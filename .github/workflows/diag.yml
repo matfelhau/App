@@ -1,0 +1,10 @@
+name: Diag
+on: { push: { branches: ['claude/ikon-diag'] } }
+jobs:
+  d:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - shell: powershell
+        run: ./diag.ps1
