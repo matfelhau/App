@@ -239,7 +239,7 @@ innstillinger(){
   P('Generelt','Slik appen oppfører seg',[own?row('Start med Windows','Appen starter stille ved klokka',sw('login',auto),'login'):'',row('Mål tiden min',own?'Fortsetter når du lukker vinduet':'La appen stå åpen eller minimert',sw('measure',!!child),'measure'),row('Utseende','',`<div class="ss" role="group" aria-label="Utseende">${[['system','Som Windows'],['light','Lyst'],['dark','Mørkt']].map(([k,n])=>`<button data-do="theme" data-id="${k}" aria-pressed="${(store.theme||'system')===k}">${n}</button>`).join('')}</div>`)])+
   P('Måling','Hva som telles, og hvordan',[row('Regn meg som borte etter','Gjelder ikke spill og video',sel('away',store.away||5,[[2,'2 minutter'],[5,'5 minutter'],[10,'10 minutter'],[20,'20 minutter']],'Borte etter'),'away'),row('Spill og programmer','Velg hva som er spill, og hva som skal skjules',btn('Endre','types')),row('Slik måles tiden','Hva appen ser, og hva den ikke ser',btn('Les','how'))])+
   P('Data','Du bestemmer over tallene dine',own?[row('Lagre en kopi','Alt som er målt, i én fil under Nedlastinger',btn('Lagre','export')),row('Mappen med dataene','',btn('Åpne','dir')),row('Slett alt som er målt','Kan ikke angres. Snarveiene blir værende',btn('Slett','wipe','red'))]:[row('Lagre og slette','Finnes i programmet på PC-en','')])+
-  (own?P('Om appen','Oppdaterer seg selv',[row(`Versjon ${esc(own.version)}`,newV?`${esc(newV)} er klar`:'',btn('Hva er nytt','news')+(newV?btn('Oppdater nå','update','bk'):btn('Se etter ny','check')))]):'')];
+  (own?P('Om appen','Ser etter ny versjon hvert 5. minutt',[row(`Versjon ${esc(own.version)}`,newV?`${esc(newV)} er klar`:'',btn('Hva er nytt','news')+(newV?btn('Oppdater nå','update','bk'):btn('Se etter ny','check')))]):'')];
 }};
 
 /* ---------- Tegning ---------- */
@@ -332,7 +332,7 @@ route();
 (async()=>{
   desk=await window.claude?.use?.('desktop')??null;if(!desk)return;
   if(!desk.fs){inst=await desk.install?.state();return status()}
-  if(desk.own){own=desk.own;document.body.classList.add('own');DIR+='/app';FILE=DIR+'/data.json';own.onUpdate(fresher);own.onQuit(async()=>{if(loaded)await save()});own.login().then(v=>{auto=v;if(page==='innstillinger')soft()}).catch(console.warn)}
+  if(desk.own){own=desk.own;try{const v=localStorage.getItem('altmulig-versjon');localStorage.setItem('altmulig-versjon',own.version);if(v&&v!==own.version)say(`Oppdatert til ${own.version}. Se hva som er nytt i Innstillinger.`)}catch{}document.body.classList.add('own');DIR+='/app';FILE=DIR+'/data.json';own.onUpdate(fresher);own.onQuit(async()=>{if(loaded)await save()});own.login().then(v=>{auto=v;if(page==='innstillinger')soft()}).catch(console.warn)}
   desk.app.dock.setIcon(icon()).catch(()=>{});desk.window.setOptions({width:1400,height:940,minWidth:420,minHeight:560}).catch(()=>{});status();
   if(await desk.permissions.state('full-access')==='granted')await run();own?.ready(); // ellers venter vi på «Kom i gang»
 })().catch(e=>say('Appdelen lastet ikke: '+e.message));
