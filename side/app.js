@@ -3,7 +3,7 @@ const nf=(x,d=0)=>x.toLocaleString('nb-NO',{maximumFractionDigits:d}),fmt=(t,o)=
 const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} t${q&&h<100?` ${q} min`:''}`:`${q} min`};
 const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k)},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)},until=s=>Math.round((from(s)-dayAt(0))/864e5);
 const PER=[[7,'Siste 7 dager'],[30,'Siste 30 dager'],[365,'Siste år'],[0,'Totalt']],WD=['man','tir','ons','tor','fre','lør','søn'],CATS=['Spill','Video','Nett','AI','Prat','Musikk','Lage','Annet'],HIDE='Ikke mål';
-const PAGES=[['oversikt','Oversikt','layout-grid'],['spill','Spill','gamepad-2'],['pc-tid','PC-tid','monitor'],['okter','Økter','history'],['snarveier','Snarveier','zap'],['innstillinger','Innstillinger','settings']],GAMLE={hjem:'oversikt',tidsbruk:'pc-tid',pc:'oversikt',ai:'oversikt'};
+const PAGES=[['oversikt','Oversikt','layout-grid'],['spill','Spill','gamepad-2'],['pc-tid','PC-tid','monitor'],['okter','Økter','history'],['samlekort','Samlekort','layers'],['snarveier','Snarveier','zap'],['innstillinger','Innstillinger','settings']],GAMLE={hjem:'oversikt',tidsbruk:'pc-tid',pc:'oversikt',ai:'oversikt'};
 
 /* ---------- Data. days[dato] = {a:{program: minutter}, h:[minutter per time], ai:[økt-id]} ---------- */
 const fresh=()=>({v:1,days:{},sess:[],apps:{},links:[],hide:[],off:false,imported:false});
@@ -146,14 +146,48 @@ const streak=()=>{let k=mins(0,'c:Spill')>=1?0:1,n=0;while(mins(k,'c:Spill')>=1)
 const gameSess=()=>store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1);
 
 /* ---------- Ikoner. Windows gir ikonet til programfilen, og det blir bare liggende i minnet. ---------- */
-const ICO=new Map,GLYPH={Minecraft:['pickaxe','#4c9a3f'],'Counter-Strike 2':['crosshair','#e08a1e'],Valheim:['axe','#3f6fb5'],'Rocket League':['car-front','#2b7de0'],'Stardew Valley':['sprout','#7a5cc4'],YouTube:['play','#d8392f'],Claude:['sparkles','#c96f4a'],ChatGPT:['sparkles','#2c9a7a'],Discord:['message-circle','#5865d8'],Spotify:['music','#2fa95a'],Steam:['gamepad-2','#34506e'],Filutforsker:['folder','#d99a2b']};
+const ICO=new Map,GLYPH={Minecraft:['pickaxe','#4c9a3f'],'Counter-Strike 2':['crosshair','#e08a1e'],Valheim:['axe','#3f6fb5'],'Rocket League':['car-front','#2b7de0'],'Stardew Valley':['sprout','#7a5cc4'],'Hades II':['skull','#b8413a'],YouTube:['play','#d8392f'],Claude:['sparkles','#c96f4a'],ChatGPT:['sparkles','#2c9a7a'],Discord:['message-circle','#5865d8'],Spotify:['music','#2fa95a'],Steam:['gamepad-2','#34506e'],Filutforsker:['folder','#d99a2b']};
 const TONE=['#4c7fd0','#8a63c8','#c7772c','#3f9a6c','#bd5277','#4d8f9d','#7d7d88'];
+const farge=n=>TONE[[...n].reduce((a,x)=>(a*31+x.codePointAt())%9973,7)%TONE.length];
 function ico(n,c=''){
   const p=has(store.apps,n)?store.apps[n].p:'';
   if(p&&own){if(!ICO.has(p)){ICO.set(p,'');desk.fs.readFile('ikon:'+p,'utf8').then(u=>{if(/^data:image\/png;base64,[\w+/=]+$/.test(u)){ICO.set(p,u);clearTimeout(ico.t);ico.t=setTimeout(soft,150)}}).catch(()=>{})}const u=ICO.get(p);if(u)return`<img class="app ${c}" src="${u}" alt="">`}
-  const g=has(GLYPH,n)&&GLYPH[n],t=g?g[1]:TONE[[...n].reduce((a,x)=>(a*31+x.codePointAt())%9973,7)%TONE.length];
+  const g=has(GLYPH,n)&&GLYPH[n],t=g?g[1]:farge(n);
   return`<i class="app ${c}" style="--t:${t}" aria-hidden="true">${g?ic(g[0]):esc([...n][0]?.toUpperCase())}</i>`;
 }
+
+/* ---------- Samlekort. Timene avgjør rammen, og samme tegning brukes på skjermen og i bildefilen. ---------- */
+const RANG=[['Holo',250,'#6d5cf0',['#ffd1f0','#c9d6ff','#b8fff0','#fff6b8','#ffc6d9','#cdbdff']],['Gull',100,'#a8740c',['#fff0b8','#e2b23c','#fff3c4','#c98f1c']],['Sølv',50,'#5d6470',['#fff','#b4bbc6','#f6f8fa','#959ca8']],['Bronse',10,'#94542a',['#ffe0c8','#c07a48','#f6cdae','#9c5a2e']]];
+const TOM=['På vei',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
+function samling(){
+  const T={};for(const k of Object.keys(store.days).sort())for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||catOf(n)!=='Spill')continue;const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
+  for(const s of store.sess)if(has(T,s.n))T[s.n].long=Math.max(T[s.n].long,s.m);
+  return Object.values(T).sort((a,b)=>b.m-a.m);
+}
+// Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
+const BIL=new Map,bilde=(k,hent)=>{if(!BIL.has(k)){BIL.set(k,null);Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|x-icon|svg\+xml)[;,]/.test(u))return;const i=new Image;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(()=>{})}return BIL.get(k)};
+const motiv=n=>{
+  const p=own&&has(store.apps,n)?store.apps[n].p:'',i=p&&bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];
+  const g=has(GLYPH,n)&&GLYPH[n][0];if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
+  return[null,0]};
+const kdur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?`${h} t ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+function tegn(x,W){
+  const H=Math.round(W*1.42),[r,,rc,F]=rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,[img,ekte]=motiv(x.n),vei=r==='På vei',tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
+  const grad=(g,L)=>{L.forEach((q,i)=>g.addColorStop(i/(L.length-1),q));return g},mix=(a,b='#fff')=>`color-mix(in srgb,${vei?'#8b8b98':tone} ${a}%,${b})`,txt=(s,X,Y,size,col,w=600,al='left',max=1e4)=>{c.font=`${w} ${size*k}px Geist,"Segoe UI",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';if(c.measureText(s).width>max){while(s&&c.measureText(s+'…').width>max)s=s.slice(0,-1);s=s.trimEnd()+'…'}c.fillText(s,X,Y)};
+  e.width=W;e.height=H;c.letterSpacing=`${-.2*k}px`;rund(c,0,0,W,H,W*.07);c.fillStyle=grad(c.createLinearGradient(0,0,W,H),F);c.fill();c.save();rund(c,p,p,iw,H-2*p,W*.045);c.clip();c.fillStyle='#fff';c.fillRect(p,p,iw,H);
+  c.save();c.beginPath();c.rect(p,ay,iw,iw);c.clip();const X=p+iw/2,Y=ay+iw/2,g=c.createRadialGradient(X,ay+iw*.46,0,X,ay+iw*.46,iw*.8);g.addColorStop(0,mix(35));g.addColorStop(.5,mix(92));g.addColorStop(1,mix(48,'#0c0c18'));c.fillStyle=g;c.fillRect(p,ay,iw,iw);
+  c.fillStyle='#ffffff21';for(let i=0;i<24;i++){const a=i*Math.PI/12,b=a+Math.PI/24;c.beginPath();c.moveTo(X,Y);c.lineTo(X+Math.cos(a)*W*1.5,Y+Math.sin(a)*W*1.5);c.lineTo(X+Math.cos(b)*W*1.5,Y+Math.sin(b)*W*1.5);c.fill()}
+  if(r==='Holo'){c.globalAlpha=.62;c.globalCompositeOperation='color-dodge';c.fillStyle=grad(c.createLinearGradient(p,ay,p+iw,ay+iw),['#ff7ad9','#7a9bff','#6bffe0','#fff27a','#ff8ab0']);c.fillRect(p,ay,iw,iw);c.globalCompositeOperation='source-over';c.fillStyle='#fff';for(let i=0;i<26;i++){const q=p+(i*.618%1)*iw,t=ay+(i*.7549%1)*iw,z=(1.5+i%4)*k;c.globalAlpha=.35+i%3*.25;c.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4,l=j%2?z*.7:z*2;c.lineTo(q+Math.cos(a)*l,t+Math.sin(a)*l)}c.fill()}c.globalAlpha=1}
+  c.shadowColor='#00000055';c.shadowOffsetY=6*k;c.shadowBlur=ekte?14*k:0;if(img){const S=iw*(ekte?.54:.62);c.globalAlpha=vei?.75:1;c.imageSmoothingQuality='high';c.drawImage(img,X-S/2,Y-S/2,S,S)}else if(!has(GLYPH,x.n))txt([...x.n][0]?.toUpperCase()||'?',X,Y+4*k,118,'#fff',700,'center');c.restore();
+  const l=p+11*k,R=W-l;c.font=`600 ${11.5*k}px Geist,"Segoe UI",sans-serif`;const rw=c.measureText(r).width;txt(r,R,p+top/2+k,11.5,rc,600,'right');txt(x.n,l,p+top/2+k,14.5,'#1b1b1f',600,'left',R-l-rw-8*k);
+  const fy=ay+iw,fh=H-p-fy,D=[[Math.round(x.m)<60?`${Math.round(x.m)} min`:`${nf(Math.floor(Math.round(x.m)/60))} t`,'spilt'],[String(x.best),x.best===1?'dag på rad':'dager på rad'],[x.long?kdur(x.long):'–','lengste økt']];
+  const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,'#74747d',400);q+=w[i]+gap});c.restore();
+  e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, på vei til bronse, ${dur(600-Math.round(x.m))} igjen`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} timer spilt, ${x.best} ${x.best===1?'dag':'dager'} på rad, lengste økt ${x.long?dur(x.long):'ukjent'}`);return e;
+}
+// Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
+const KORT=new Map;let skrift=false,valgt='';
+const kort=(x,stor)=>{const id=(stor?'S':'L')+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),!!i,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
+const settInn=()=>document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e));
 
 /* ---------- Byggeklosser ---------- */
 const empty=t=>`<p class="m empty">${t}</p>`;
@@ -228,6 +262,15 @@ okter(){
   return['Økter',L.length?`${nf(L.length)} ${L.length===1?'økt':'økter'}, ${dur(add(L.map(x=>x.m)))} til sammen.`:'Hver gang du spiller, blir det en økt.',G.length>1?sel('game',game,[['','Alle spill'],...G.map(n=>[esc(n),esc(n)])],'Spill','gamepad-2'):'',
   `<section class="tb first">${table(SH5,sesRows(L.slice(0,shown)),NOSES)}${L.length>shown?'<div class="more"><button class="bt" data-do="more">Vis flere</button></div>':''}</section>`];
 },
+samlekort(){
+  const A=samling(),K=A.filter(x=>rang(x.m)!==TOM),P=A.filter(x=>rang(x.m)===TOM),B=K.find(x=>x.n===valgt)||K[0]||P[0],N=K.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],igjen=x=>dur(over(x.m)[1]*60-Math.round(x.m));
+  const regler=`<div class="rg"><h2>Slik blir kortene bedre</h2>${[...RANG].reverse().map(r=>`<div><i style="background:linear-gradient(135deg,${r[3]})"></i><b>${r[0]}</b><span class="m">${r[1]} timer</span></div>`).join('')}</div>`;
+  const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} av 10 t</span></div>${bar(x.m/6)}</div></div>`).join('');
+  const neste='<div class="ny">'+ic('lock')+'<b>Neste kort</b><span class="m">Spill et nytt spill<br>i 10 timer</span></div>';
+  return['Samlekort',K.length?`${K.length} kort i samlingen. Hvert spill får sitt eget.`:'Hvert spill får sitt eget kort etter 10 timer.',own&&K.length?`<button class="bt bk" data-do="kortbilde">${ic('image')}Lagre som bilde</button>`:'',
+  `<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} igjen</b><span class="m">til ${esc(B.n)} blir et bronsekort</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Ditt første kort</b><span class="m">Spill ett spill i 10 timer til sammen,<br>så dukker det opp her.</span></div></div>'}${regler}</section>
+  <section>${K.length?hdr('Samlingen din','',N?`<span class="m">${esc(N.n)} er ${igjen(N)} unna ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('På vei',K.length?'':'Tiden teller av seg selv mens du spiller')}${vei}</div>`:K.length?'':hdr('På vei')+empty('Spillene du spiller, vises her med hvor langt det er igjen.')}</section></div>`];
+},
 snarveier(){
   const G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>!a-!b||a.localeCompare(b,'nb'));
   return['Snarveier','Åpne ett program, eller en hel gruppe med ett trykk.','<button class="bt bk" data-do="newlink">Ny snarvei</button>',G.map(g=>{const L=store.links.filter(l=>l.g===g);return`<section>${hdr(esc(g||'Uten gruppe'),'',g&&L.length>1?`<button class="bt" data-do="group" data-id="${esc(g)}">${ic('play')}Åpne alle ${L.length}</button>`:'')}<div class="apps">${L.map(l=>`<div class="wrap"><button class="lk" data-do="open" data-id="${l.id}">${ico(l.n)}<b class="el">${esc(l.n)}</b></button><button class="rm" data-do="dellink" data-id="${l.id}" aria-label="Fjern ${esc(l.n)}">✕</button></div>`).join('')}</div></section>`}).join('')||`<section>${empty('Lag for eksempel gruppen «Spillkveld» med Steam, Discord og Spotify, så åpner du alt på én gang.')}</section>`];
@@ -254,7 +297,7 @@ function look(){const t=store.theme||'system';if(t==='system')delete document.do
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Oppdater til ${v}`;if(page==='innstillinger')soft()}
 function draw(){
   status();const[t,s,c,h]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:'';
-  $('where').textContent=t;$('head').innerHTML=`<div><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;
+  $('where').textContent=t;$('head').innerHTML=`<div><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;settInn();
   if(!$('nav').children.length){const l=([p,n,i])=>`<a href="#${p}">${ic(i)}${n}</a>`;$('nav').innerHTML='<h6>Oversikt</h6>'+PAGES.slice(0,-1).map(l).join('');$('nav2').innerHTML=l(PAGES.at(-1))}
   const q=night(),Q=q?store.links.filter(l=>l.g===q).slice(0,6):[],qh=Q.length?`<h6>${esc(q)}</h6>${Q.map(l=>`<button data-do="open" data-id="${l.id}">${ic(l.n==='Discord'?'message-circle':l.n==='Spotify'?'music':/^http/i.test(l.u)?'globe':/^app:/.test(l.u)?'rocket':'folder')}<span class="el">${esc(l.n)}</span></button>`).join('')}`:'';if($('quick').dataset.h!==qh){$('quick').dataset.h=qh;$('quick').innerHTML=qh}
   document.querySelectorAll('#side nav a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -305,10 +348,12 @@ const DO={
   export:async()=>{try{await save();await desk.fs.copyFile(FILE,'nedlastinger:');say('Kopien ligger under Nedlastinger.')}catch(e){say('Fikk ikke lagret kopien: '+e.message)}},
   wipe:()=>{$('dlg').innerHTML='<div class="f"><h2>Slette alt som er målt?</h2><p class="m">All spilletid, PC-tid og alle økter blir borte, også kopiene appen har laget. Dette kan ikke angres. Filer fra de gamle utgavene i Claude røres ikke.</p><div class="end"><button class="bt" data-do="close">Avbryt</button><button class="bt red" data-do="wipeyes">Slett alt</button></div></div>';$('dlg').showModal()},
   wipeyes:async()=>{$('dlg').close();store={...store,days:{},sess:[],apps:{},imported:true};cur=null;last=0;try{await save();await desk.fs.writeFile('slett-kopier:','');say('Alt som var målt, er slettet.')}catch(e){say('Kopiene ble ikke slettet: '+e.message)}draw()},
-  all:()=>{all=!all;draw()},more:()=>{shown+=30;draw()},
+  all:()=>{all=!all;draw()},kort:id=>{valgt=id;draw();$('main').scrollTo({top:0,behavior:'smooth'})},
+  kortbilde:async()=>{const K=samling().filter(x=>rang(x.m)!==TOM),x=K.find(x=>x.n===valgt)||K[0];if(!x)return;try{await desk.fs.writeFile('bilde:'+x.n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim().slice(0,80),KORT.get('S'+x.n).e.toDataURL('image/png'));say('Kortet ligger under Nedlastinger.')}catch(e){say('Fikk ikke lagret kortet: '+e.message)}},
+  more:()=>{shown+=30;draw()},
   pcmore:()=>box('PC-en nå',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. På i ${info.up<48?info.up+' timer':Math.round(info.up/24)+' dager'}.</p>`:''}<h3>Bruker mest minne</h3>${perf.top.map(([n,m])=>line(n,m>=1024?nf(m/1024,1)+' GB':m+' MB',m/(perf.top[0][1]||1)*100)).join('')}<h3>Lagringsplass</h3>${(info?.disks||[]).map(([n,f,s])=>line(n+(f/s<.1?' er nesten full':''),nf(f)+' GB ledig',(1-f/s)*100)).join('')||empty('Leser diskene …')}`),
   ais:()=>box('AI-økter',`<p class="m s">Leses fra Claude Code og Codex på denne PC-en. Det bruker ingen AI og koster ingenting.</p><ul class="ls">${ais.slice(0,30).map(a=>`<li><b class="el">${esc(a.w||'Uten mappe')}</b><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><span>${Date.now()-a.t<12e4?'Jobber nå':since(a.t)}</span></li>`).join('')}</ul>`),
-  how:()=>box('Slik måles tiden',`<p class="m">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte en stund, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Alt blir på denne PC-en.</p>`),
+  how:()=>box('Slik måles tiden',`<p class="m">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte en stund, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Ikonene hentes fra programfilene, slik Filutforsker gjør. Alt blir på denne PC-en.</p>`),
   dellink:id=>drop('links',id,'snarveien'),
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Fikk ikke åpnet mappen: '+e.message)}}};
@@ -322,8 +367,9 @@ $('tb').onclick=async()=>{if(desk?.fs)return toggle();
   try{const r=await desk.install[inst==='installed'?'open':'request']();if(r==='installed')inst=r;if(r==='failed')say('Installeringen lyktes ikke. Prøv igjen.')}catch(e){say('Det gikk ikke: '+e.message)}status()};
 const route=()=>{const h=location.hash.slice(1),p=has(GAMLE,h)?GAMLE[h]:h;page=has(V,p)?p:'oversikt';draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
 const tip=$('tip'),show=(t,x,y)=>{tip.replaceChildren(...t.dataset.tip.split('\n').map(r=>{const d=document.createElement('div');d.append(...r.split('\t').map(x=>{const e=document.createElement('span');e.textContent=x;return e}));return d}));tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+18:y-h-14)+'px'};
+document.fonts.load('600 20px Geist').then(()=>{skrift=true;if(page==='samlekort')soft()});
 let mx=0,my=0;const atMouse=()=>{const t=document.elementFromPoint(mx,my)?.closest('[data-tip]');t?show(t,mx,my):tip.hidden=true};
-document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;atMouse()});document.documentElement.addEventListener('pointerleave',()=>tip.hidden=true);
+document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;atMouse();const b=page==='samlekort'&&document.querySelector('.big .kort')?.getBoundingClientRect(),i=b&&e.target.closest?.('.big'),S=$('view').style;S.setProperty('--ry',i?((mx-b.x)/b.width-.5)*26+'deg':'-13deg');S.setProperty('--rx',i?(.5-(my-b.y)/b.height)*20+'deg':'5deg')});document.documentElement.addEventListener('pointerleave',()=>tip.hidden=true);
 document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
 document.addEventListener('scroll',()=>tip.hidden=true,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)save()}else soft()});
 let W=innerWidth;addEventListener('resize',()=>{if(W!==innerWidth){W=innerWidth;soft()}});

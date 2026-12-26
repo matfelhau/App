@@ -41,6 +41,7 @@ const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep 
  p.click('#up').catch(()=>{});await until(()=>J(D+'program/state.json').ok===NY);ok('startet på nytt som ny utgave',J(D+'program/state.json').ok===NY);
  const m=J(D+'app/data.json').days,today=Object.keys(m).find(x=>m[x].a['Counter-Strike 2']);ok('målt tid ble lagret før omstart',!!today&&m['2026-12-25'].a.Valheim===90,JSON.stringify(m));ok('kopi før ny utgave',fs.existsSync(D+'app/data-for-'+NY+'.json'));
  const pid=()=>pids().split('\n').filter(Boolean);execSync(`kill ${pid().join(' ')}`);await until(()=>!pid().length);
+ ok('den forrige gode utgaven er tatt vare på',JSON.parse(J(D+'program/forrige.json').data).v===NY0);
  // ødelagt oppdatering
  fs.writeFileSync(D+'program/ny.json',sign(NY2,d=>d.files['core.js']='throw Error("ødelagt")'));fs.writeFileSync(D+'program/forrige.json',sign(NY,d=>d.files['core.js']+='\n//ny'));serve='';
  const{spawn}=require('child_process');spawn('node_modules/electron/dist/electron',['--no-sandbox','src/main.js'],{env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_PS:H+'/pwsh.sh',ALTMULIG_URL:'http://127.0.0.1:8123/x'},stdio:'ignore'});
