@@ -13,7 +13,7 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
-  const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#17191c',symbolColor:'#f2f3f5',height:48}:{color:'#e3e6e9',symbolColor:'#16181b',height:48};
+  const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141517',symbolColor:'#f2f3f5',height:42}:{color:'#f4f4f5',symbolColor:'#18181b',height:42};
   nativeTheme.on('updated',()=>{if(win&&!win.isDestroyed())try{win.setTitleBarOverlay(strip())}catch{}});
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
