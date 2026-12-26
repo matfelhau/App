@@ -1,7 +1,7 @@
 name: Bygg
 on:
   push:
-    branches: [main]
+    branches: [main, 'prove/**']
     paths-ignore: ['README.md']
 permissions:
   contents: write
@@ -28,6 +28,10 @@ jobs:
       - name: Test på Windows
         shell: powershell
         run: ./win-test.ps1
+      - name: Prøv at 0.2.0 oppdaterer seg herfra
+        if: github.ref == 'refs/heads/main'
+        shell: powershell
+        run: ./oppdatering-test.ps1
       - name: Lagre testbilder
         if: always()
         shell: bash

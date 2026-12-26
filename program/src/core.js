@@ -1,5 +1,5 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
-const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
+const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',HOUR=36e5;
 module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -12,6 +12,9 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: utenfor appens mappe')};
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
+  // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
+  const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#17191c',symbolColor:'#f2f3f5',height:48}:{color:'#e3e6e9',symbolColor:'#16181b',height:48};
+  nativeTheme.on('updated',()=>{if(win&&!win.isDestroyed())try{win.setTitleBarOverlay(strip())}catch{}});
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
   const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Åpne Alt mulig',click:show},{label:'Start med Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Oppdater til ${ready}`,click:()=>restart(true)}]:[]),{type:'separator'},{label:'Avslutt',click:()=>app.quit()}]));
@@ -50,7 +53,7 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
     const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; connect-src 'none'";
     protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
       if(n==='inter.woff2')return new Response(fs.readFileSync(path.join(base,'web',n)),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
-    win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:560,show:false,icon,title:'Alt mulig',autoHideMenuBar:true,backgroundColor:'#cdd1d6',webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
+    win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:560,show:false,icon,title:'Alt mulig',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:strip(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
     win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
     win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Målingen fortsetter. Du finner appen ved klokka nede til høyre.')}if(ready)restart(false)});

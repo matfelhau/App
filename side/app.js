@@ -279,7 +279,7 @@ document.addEventListener('toggle',e=>{if(e.target.id==='tab')tab=e.target.open}
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
 $('tb').onclick=async()=>{if(desk?.fs){if(child)return halt();if(loaded)store.off=false;if(loaded)save();return run()}
   try{const r=await desk.install[inst==='installed'?'open':'request']();if(r==='installed')inst=r;if(r==='failed')say('Installeringen lyktes ikke. Prøv igjen.')}catch(e){say('Det gikk ikke: '+e.message)}status()};
-const route=()=>{const h=location.hash.slice(1);page=has(V,h)?h:'hjem';draw();scrollTo(0,0)};addEventListener('hashchange',route);
+const route=()=>{const h=location.hash.slice(1);page=has(V,h)?h:'hjem';draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
 const tip=$('tip'),show=(t,x,y)=>{tip.textContent=t.dataset.tip;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+18:y-h-14)+'px'};
 document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');t?show(t,e.clientX,e.clientY):tip.hidden=true});
 document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
@@ -290,7 +290,7 @@ route();
 (async()=>{
   desk=await window.claude?.use?.('desktop')??null;if(!desk)return;
   if(!desk.fs){inst=await desk.install?.state();return status()}
-  if(desk.own){own=desk.own;DIR+='/app';FILE=DIR+'/data.json';own.onUpdate(fresher);own.onQuit(async()=>{if(loaded)await save()});ownPanel().catch(console.warn)}
+  if(desk.own){own=desk.own;document.body.classList.add('own');DIR+='/app';FILE=DIR+'/data.json';own.onUpdate(fresher);own.onQuit(async()=>{if(loaded)await save()});ownPanel().catch(console.warn)}
   desk.app.dock.setIcon(icon()).catch(()=>{});desk.window.setOptions({width:1400,height:940,minWidth:420,minHeight:560}).catch(()=>{});status();
   if(await desk.permissions.state('full-access')==='granted')await run();own?.ready(); // ellers venter vi på «Kom i gang»
 })().catch(e=>say('Appdelen lastet ikke: '+e.message));
