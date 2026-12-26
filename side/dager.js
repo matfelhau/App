@@ -1,7 +1,9 @@
 /* Første dagene time for time, og økter dag for dag. Settes inn foran app.js av build.py. */
+// Minuttene per time vet ikke hvilket program de kom fra. Er noe skjult med «Ikke mål», krympes de så grafen stemmer med summene.
+function hver(k){const d=store.days[key(dayAt(k))];if(!d)return Array(24).fill(0);const t=add(Object.values(d.a)),q=t>0?mins(k)/t:0;return q>.999?d.h:d.h.map(x=>x*q)}
 // De første dagene vises time for time. Spill regnes fra øktene, resten fra minuttene per time.
 function timeplott(f){
-  const a=Math.max(0,age()),now=new Date().getHours(),T=k=>+dayAt(k),S=f?gameSess():[],m=(k,i)=>{if(!f)return store.days[key(dayAt(k))]?.h[i]||0;const s=T(k)+i*36e5;return add(S.map(x=>Math.max(0,Math.min(x.e,s+36e5)-Math.max(x.s,s))/Math.max(1,x.e-x.s)*x.m))};
+  const a=Math.max(0,age()),now=new Date().getHours(),T=k=>+dayAt(k),S=f?gameSess():[],m=(k,i)=>{if(!f)return hver(k)[i];const s=T(k)+i*36e5;return add(S.map(x=>Math.max(0,Math.min(x.e,s+36e5)-Math.max(x.s,s))/Math.max(1,x.e-x.s)*x.m))};
   const f0=Math.max(0,Math.min((store.days[key(dayAt(a))]?.h||[]).findIndex(x=>x>0),a?23:now-5)),n=a*24+now-f0+1,w=$('main').clientWidth||900,st=[3,6,12,24].find(s=>n/s<=(w>940?w-460:w-110)/64)||24,B=[],N=[];
   for(let k=a;k>=0;k--)for(let i=k===a?f0:0;i<=(k?23:Math.max(now,a?0:f0+5));i++){if(!i||!B.length)N.push([B.length,near(k)]);B.push({l:i%st?'':p2(i),full:`${near(k)} kl. ${p2(i)}–${p2((i+1)%24)}`,m:m(k,i)})}
   return plot(B,'',N.map(([i,t],j)=>{const x=i/(B.length-1)*100;return x>90?'':`<div class="natt ${j?'':'en'}" style="left:${x}%">${N[j+1]&&(N[j+1][0]-i)/B.length<.12?'':`<b>${t}</b>`}</div>`}).join(''));
