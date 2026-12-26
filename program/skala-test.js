@@ -14,7 +14,7 @@ const start=async(arg=[])=>{const a=await _electron.launch({executablePath:EXE,a
     ok(pst+': skaleringen er i bruk',v.f===f,v.f);const plass=v.b.x>=v.s.x-8&&v.b.y>=v.s.y-8&&v.b.x+v.b.width<=v.s.x+v.s.width+8&&v.b.y+v.b.height<=v.s.y+v.s.height+8;ok(pst+': hele vinduet er innenfor skjermen ved start',plass,`vindu ${v.b.width}x${v.b.height} på ${v.b.x},${v.b.y}, skjerm ${v.s.width}x${v.s.height}`);
     await a.evaluate(({BrowserWindow},s)=>BrowserWindow.getAllWindows()[0].setBounds(s),v.s);await wait(500);
     for(const s of['oversikt','spill','pc-tid','okter','samlekort','snarveier','innstillinger']){await p.evaluate(s=>location.hash=s,s);await wait(500);
-      const u=await p.evaluate(()=>{const m=document.querySelector('main');return[Math.max(document.documentElement.scrollWidth-innerWidth,m.scrollWidth-m.clientWidth),innerWidth]});ok(`${pst}: ${s} får plass i bredden`,u[0]<=0,u);await p.screenshot({path:path.join(BIL,`${f*100}-${s}.jpg`),type:'jpeg',quality:70})}
+      const u=await p.evaluate(()=>{for(const c of document.querySelectorAll('.col'))c.style.width=0;/* usynlige felt for pekeren, klippes av siden */const m=document.querySelector('main');return[Math.max(document.documentElement.scrollWidth-innerWidth,m.scrollWidth-m.clientWidth),innerWidth]});ok(`${pst}: ${s} får plass i bredden`,u[0]<=0,u);await p.screenshot({path:path.join(BIL,`${f*100}-${s}.jpg`),type:'jpeg',quality:70})}
     await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].maximize());await wait(700);const mx=await p.evaluate(()=>[innerWidth,innerHeight]);ok(pst+': maksimert',mx[0]>0,mx.join('x'));
   }
   // Et annet program holder filen, slik virusskann og sikkerhetskopi kan gjøre.

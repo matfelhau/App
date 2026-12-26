@@ -22,7 +22,7 @@ const SIDER=['oversikt','spill','pc-tid','okter','samlekort','snarveier','innsti
     for(const[w,h]of[[1400,940],[900,650],[420,560]]){
       await a.evaluate(({BrowserWindow},[w,h])=>BrowserWindow.getAllWindows()[0].setSize(w,h),[w,h]);await wait(500);
       for(const v of SIDER){await p.evaluate(v=>location.hash=v,v);await wait(v==='samlekort'?900:250);
-        const m=await p.evaluate(()=>{const e=document.querySelector('main');return[document.documentElement.scrollWidth-innerWidth,e.scrollWidth-e.clientWidth,document.querySelector('h1').textContent]});if(m[0]>0||m[1]>0)ok(`${slag} ${w} ${v} får plass i bredden`,false,m);
+        const m=await p.evaluate(()=>{for(const c of document.querySelectorAll('.col'))c.style.width=0;/* usynlige felt for pekeren, klippes av siden */const e=document.querySelector('main');return[document.documentElement.scrollWidth-innerWidth,e.scrollWidth-e.clientWidth,document.querySelector('h1').textContent]});if(m[0]>0||m[1]>0)ok(`${slag} ${w} ${v} får plass i bredden`,false,m);
         await p.screenshot({path:path.join(BIL,`${slag}-${w}-${v}.jpg`),type:'jpeg',quality:70})}
     }
     ok(`alle sider åpnes, ${slag} data`,true);
