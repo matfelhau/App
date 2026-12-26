@@ -61,6 +61,13 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     const d=data(of(3).find(x=>x[0]===best.id)[1]);if(d.readUInt32BE(0)===0x89504e47)return'data:image/png;base64,'+d.toString('base64');
     const ico=Buffer.alloc(22);ico.writeUInt16LE(1,2);ico.writeUInt16LE(1,4);best.e.copy(ico,6,0,12);ico.writeUInt32LE(d.length,14);ico.writeUInt32LE(22,18);return'data:image/x-icon;base64,'+Buffer.concat([ico,d]).toString('base64')}catch{return''}finally{if(f!==undefined)fs.closeSync(f)}};
   if(dev)global.__storikon=storikon;
+  // Bildene Steam har lagt på PC-en for et spill. Bare lesing, og bare filer med kjente navn i mappen for akkurat den id-en.
+  let steam;const steammappe=()=>steam||=new Promise(r=>{if(!win32)return r(process.env.ALTMULIG_STEAM||'');let t='';const c=spawn('reg.exe',['query','HKCU\\Software\\Valve\\Steam','/v','SteamPath'],{windowsHide:true});c.stdout.on('data',d=>t+=d);c.on('error',()=>r(''));c.on('close',()=>r(/REG_SZ\s+(.+)/.exec(t)?.[1].trim()||''))}).then(s=>{if(!s)steam=null;return s});
+  const steambilde=async id=>{const s=await steammappe();if(!s||!/^\d{1,20}$/.test(id))return'';const rot=path.join(s,'appcache','librarycache'),egen=path.join(rot,id),F=[],les=d=>{try{return fs.readdirSync(d,{withFileTypes:true})}catch{return[]}};
+    for(const e of les(egen))if(e.isFile())F.push(path.join(egen,e.name));else if(e.isDirectory())for(const x of les(path.join(egen,e.name)))if(x.isFile())F.push(path.join(egen,e.name,x.name));
+    for(const n of['header','library_hero','library_600x900'])F.push(path.join(rot,`${id}_${n}.jpg`));
+    let liten='';for(const n of['header','library_hero','library_600x900'])for(const f of F.filter(f=>new RegExp(`^(${id}_)?${n}(_2x)?\\.(jpg|png)$`,'i').test(path.basename(f))))try{if(fs.statSync(f).size>8e6)continue;const i=nativeImage.createFromPath(f);if(i.isEmpty())continue;const w=i.getSize().width,u='data:image/jpeg;base64,'+(w>1280?i.resize({width:1280,quality:'good'}):i).toJPEG(84).toString('base64');if(n==='header'&&w<900){liten||=u;continue}return n==='library_600x900'&&liten||u}catch{}
+    return liten};
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   const special=(p,d)=>{
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
@@ -73,7 +80,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>tray?.setToolTip('MAYA: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
-    read:p=>String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
+    read:p=>String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');

@@ -22,12 +22,13 @@ const DO={
   dellink:id=>drop('links',id,'the shortcut'),
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Couldn’t open the folder: '+grunn(e))}}};
-Object.assign(DO,MDO,SDO);
+Object.assign(DO,MDO,SDO,BDO);
 // Er filen låst når appen starter, ville endringer blitt borte når den blir ledig. Da sier vi fra i stedet.
-const FORTIDLIG=['newlink','addlink','addnight','dellink','theme','wipe','wipeyes','mkjop','mselg'],venterPåFil=()=>own&&!loaded&&(say('Waiting for the file with your numbers. Try again in a moment.'),true);
+const FORTIDLIG=['newlink','addlink','addnight','dellink','theme','wipe','wipeyes','mkjop','mselg','bvis','bskjul','bbildevekk'],venterPåFil=()=>own&&!loaded&&(say('Waiting for the file with your numbers. Try again in a moment.'),true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!(FORTIDLIG.includes(b.dataset.do)&&venterPåFil()))DO[b.dataset.do](b.dataset.id)});
 document.addEventListener('change',e=>{const t=e.target;if((t.dataset.app!==undefined||t.id==='away')&&venterPåFil())return draw();if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Couldn’t change startup: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open)draw()}
   if(t.id==='per'||t.id==='grain'||t.id==='game'){if(t.id==='per'){per=+t.value;try{localStorage.setItem('altmulig-periode',per)}catch{}}else if(t.id==='grain')grain=t.value;else{game=t.value;shown=30}draw()}
+  if(t.id==='bsort'||t.id==='bvalg'){bibHusk(t.id,t.value);draw()}if(t.dataset.butikk)butikkAv(t.dataset.butikk,!t.checked);
   if(t.id==='away'){store.away=+t.value;save()}if(t.id==='measure')toggle()});
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
 const toggle=async()=>{if(child)return halt();if(loaded){store.off=false;save()}return run()};
