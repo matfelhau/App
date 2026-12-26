@@ -3,7 +3,7 @@ const empty=t=>`<p class="m empty">${t}</p>`;
 const delta=(a,b)=>{if(!(b>0))return'';const p=Math.round((a/b-1)*100);return`<span class="d ${p>0?'up':''}">${p>0?'+':p<0?'−':''}${nf(Math.abs(p))}%</span>`};
 const curve=p=>p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=p[i-1],m=(x-a)*.42;return`C${a+m} ${b} ${x-m} ${y} ${x} ${y}`}).join('');
 const tag=(t,h)=>`<span class="st ${h}">${t}</span>`,bar=p=>`<u class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></u>`;
-const line=(n,v,p,s=null)=>`<div class="pr"><div><b class="el">${esc(n)}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
+const line=(n,v,p,s=null,ikon='')=>`<div class="pr${ikon?' ik':''}">${ikon}<div><b class="el">${esc(n)}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
 const kpi=a=>`<div class="kp">${a.map(([i,h,n,v,d,f])=>`<div><h3><i class="${h}">${ic(i)}</i>${n}</h3><div class="v"><b>${v}</b>${d}</div><p class="el">${f}</p></div>`).join('')}</div>`;
 const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" aria-label="${l}">${o.map(([k,n])=>`<option value="${esc(String(k))}" ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>${ic('chevron-down')}</span>`;
 const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section></div>`;
@@ -18,7 +18,7 @@ function plot(B,was,extra=''){
   ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+(b.no?'\nNot tracked':'\nUsed\t'+dur(b.m))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${b.l===''||!hel&&(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}${extra}</div>`;
 }
 function chart(f,title){
-  const ny=age()<4,g=grain==='t'&&!ny?unitK():grain||unitK(),velg=sel('grain',g,Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]]),'Show chart');if(g==='t')return hdr(title,'Hour by hour for the first few days',velg)+timeplott(f);
+  const ny=age()<4,kan=!ny&&(page==='spill'||page==='pc-tid')&&kanMot(),g=kan&&!grain?'s':(grain==='t'&&!ny)||(grain==='s'&&!kan)?unitK():grain||unitK(),velg=sel('grain',g,[...(kan?[['s','With period before']]:[]),...Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]])],'Show chart');if(g==='s')return motGraf(f,title,velg);if(g==='t')return hdr(title,'Hour by hour for the first few days',velg)+timeplott(f);
   const first=Math.max(0,age()),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f),no:b.b>first})),u=GRAIN[g][1];
   return hdr(title,B[0].no?`Tracked since ${fmt(dayAt(first),SH)}`:`Per ${u}, last ${B.length} ${u}s`,velg)+plot(B,{d:'Day before',u:'Week before',m:'Month before'}[g]);
 }
