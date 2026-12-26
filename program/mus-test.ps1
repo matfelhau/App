@@ -13,10 +13,10 @@ public static double Sirkel(double sek, double r, double hz){ double L=0; int px
 '@
 Add-Type -Namespace AltMulig -Name Mus -MemberDefinition $def
 $p=Get-Process -Id $PID; function Cpu { $p.Refresh(); $p.TotalProcessorTime.TotalMilliseconds }
-function Si($t){ Write-Host "::notice::$t" }
+function Melding($t){ Write-Host "::notice::$t" }
 if(-not [AltMulig.Mus]::SetCursorPos(100,100)){ Write-Host '::error::kan ikke flytte pekeren her' }
-Start-Sleep 2; $c=Cpu; Start-Sleep 20; $grunn=(Cpu)-$c; Si "uten maaling: $grunn ms prosessortid paa 20 s"
-foreach($ms in 100,50,33){ [AltMulig.Mus]::Start($ms); [AltMulig.Mus]::On($true); Start-Sleep 1; $k=[AltMulig.Mus]::kall; $c=Cpu; Start-Sleep 20; $u=(Cpu)-$c; Si "hvert $ms ms: $u ms prosessortid paa 20 s, $([AltMulig.Mus]::kall-$k) sporsmaal"; $script:nr=$ms
- foreach($hz in 0.5,2){ [void][AltMulig.Mus]::Take(); $L=[AltMulig.Mus]::Sirkel(5,200,$hz); Start-Sleep -Milliseconds 200; $m=[AltMulig.Mus]::Take(); Si "hvert $ms ms, $hz runder/s: maalte $([math]::Round($m)) av $([math]::Round($L)) piksler ($([math]::Round(100*$m/$L,1)) %)" }
+Start-Sleep 2; $c=Cpu; Start-Sleep 20; $grunn=(Cpu)-$c; Melding "uten maaling: $grunn ms prosessortid paa 20 s"
+foreach($ms in 100,50,33){ [AltMulig.Mus]::Start($ms); [AltMulig.Mus]::On($true); Start-Sleep 1; $k=[AltMulig.Mus]::kall; $c=Cpu; Start-Sleep 20; $u=(Cpu)-$c; Melding "hvert $ms ms: $u ms prosessortid paa 20 s, $([AltMulig.Mus]::kall-$k) sporsmaal"; $script:nr=$ms
+ foreach($hz in 0.5,2){ [void][AltMulig.Mus]::Take(); $L=[AltMulig.Mus]::Sirkel(5,200,$hz); Start-Sleep -Milliseconds 200; $m=[AltMulig.Mus]::Take(); Melding "hvert $ms ms, $hz runder/s: maalte $([math]::Round($m)) av $([math]::Round($L)) piksler ($([math]::Round(100*$m/$L,1)) %)" }
  [AltMulig.Mus]::On($false); Start-Sleep 1 }
-[AltMulig.Mus]::Take()|Out-Null; $k=[AltMulig.Mus]::kall; $c=Cpu; [void][AltMulig.Mus]::Sirkel(5,200,1); $m=[AltMulig.Mus]::Take(); Si "paa pause: $m piksler, $([AltMulig.Mus]::kall-$k) sporsmaal"
+[AltMulig.Mus]::Take()|Out-Null; $k=[AltMulig.Mus]::kall; $c=Cpu; [void][AltMulig.Mus]::Sirkel(5,200,1); $m=[AltMulig.Mus]::Take(); Melding "paa pause: $m piksler, $([AltMulig.Mus]::kall-$k) sporsmaal"
