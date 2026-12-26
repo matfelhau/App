@@ -82,7 +82,7 @@ async function load(){
     store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Hentet ${c} ${c===1?'økt':'økter'} fra Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
   save();
 }
-function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store)}).catch(e=>say('Fikk ikke lagret tiden din: '+grunn(e)))}
+function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store)}).catch(e=>say('Klarte ikke å lagre: '+grunn(e)))}
 
 /* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ---------- */
 const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $u=New-Object Text.UTF8Encoding $false;
