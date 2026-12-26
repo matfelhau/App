@@ -1,0 +1,26 @@
+// Større skrift i Windows (125, 150 og 200 %) og en datafil som er låst når appen starter. Kjøres mot den installerte appen på Windows.
+const{_electron}=require(process.env.PLAYWRIGHT||'playwright-core'),fs=require('fs'),path=require('path'),{execSync,spawn}=require('child_process');
+const L=process.env.LOCALAPPDATA,EXE=path.join(L,'Programs','alt-mulig','Alt mulig.exe'),APP=path.join(L,'AltMulig','app'),FIL=path.join(APP,'data.json'),BIL=path.resolve('bilder-skala');
+fs.mkdirSync(BIL,{recursive:true});fs.mkdirSync(APP,{recursive:true});
+let feil=0;const bra=[],funn=[],ok=(n,c,x='')=>{if(c)bra.push(n+(x===''?'':` (${x})`));else{feil++;funn.push(`${n} ${String(x).slice(0,250)}`)}},wait=ms=>new Promise(r=>setTimeout(r,ms));
+const stopp=async()=>{try{execSync('taskkill /F /T /IM "Alt mulig.exe"',{stdio:'ignore'})}catch{}await wait(1500)};
+const dag=k=>{const d=new Date;d.setDate(d.getDate()-k);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const data=()=>{const s={v:1,days:{},sess:[],apps:{},links:[],hide:[],off:false,imported:true};for(const[n,m,c]of[['Genshin Impact',95,'Spill'],['Counter-Strike 2',60,'Spill'],['S.T.A.L.K.E.R. 2: Heart of Chornobyl',40,'Spill'],['Google Chrome',120,'Nett']]){s.apps[n]={c};for(let k=1;k<30;k++){const d=s.days[dag(k)]||={a:{},h:Array(24).fill(0),ai:[]};d.a[n]=m;d.h[18]+=m/8;if(c==='Spill'){const t=Date.now()-k*864e5;s.sess.push({n,s:t,e:t+m*6e4,m})}}}s.sess.sort((a,b)=>a.s-b.s);return s};
+const start=async(arg=[])=>{const a=await _electron.launch({executablePath:EXE,args:arg}),p=await a.firstWindow();p.on('pageerror',e=>ok('ingen feil på siden',false,e.message));await p.waitForSelector('h1');await wait(2500);return[a,p]};
+(async()=>{
+  for(const f of[1,1.25,1.5,2]){
+    await stopp();fs.writeFileSync(FIL,JSON.stringify(data()));const[a,p]=await start(['--force-device-scale-factor='+f]),pst=f*100+' %';
+    const v=await a.evaluate(({BrowserWindow,screen})=>{const w=BrowserWindow.getAllWindows()[0],b=w.getBounds();return{b,s:screen.getDisplayMatching(b).workArea,f:screen.getPrimaryDisplay().scaleFactor}});
+    ok(pst+': skaleringen er i bruk',v.f===f,v.f);const plass=v.b.x>=v.s.x-8&&v.b.y>=v.s.y-8&&v.b.x+v.b.width<=v.s.x+v.s.width+8&&v.b.y+v.b.height<=v.s.y+v.s.height+8;ok(pst+': hele vinduet er innenfor skjermen ved start',plass,`vindu ${v.b.width}x${v.b.height} på ${v.b.x},${v.b.y}, skjerm ${v.s.width}x${v.s.height}`);
+    await a.evaluate(({BrowserWindow},s)=>BrowserWindow.getAllWindows()[0].setBounds(s),v.s);await wait(500);
+    for(const s of['oversikt','spill','pc-tid','okter','samlekort','snarveier','innstillinger']){await p.evaluate(s=>location.hash=s,s);await wait(500);
+      const u=await p.evaluate(()=>{const m=document.querySelector('main');return[Math.max(document.documentElement.scrollWidth-innerWidth,m.scrollWidth-m.clientWidth),innerWidth]});ok(`${pst}: ${s} får plass i bredden`,u[0]<=0,u);await p.screenshot({path:path.join(BIL,`${f*100}-${s}.jpg`),type:'jpeg',quality:70})}
+    await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].maximize());await wait(700);const mx=await p.evaluate(()=>[innerWidth,innerHeight]);ok(pst+': maksimert',mx[0]>0,mx.join('x'));
+  }
+  // Et annet program holder filen, slik virusskann og sikkerhetskopi kan gjøre.
+  await stopp();fs.writeFileSync(FIL,JSON.stringify(data()));
+  const las=spawn('powershell.exe',['-NoProfile','-Command',`$f=[IO.File]::Open('${FIL}','Open','Read','None');'laast';Start-Sleep 300`]);await new Promise(r=>las.stdout.once('data',r));
+  const[,p]=await start();const m=await p.textContent('#msg');las.kill();await wait(500);const igjen=async()=>{const s=await p.textContent('#stat').catch(()=>'');return!/av|venter|stoppet/i.test(s)&&!/Fikk ikke startet/.test(await p.textContent('#msg'))};let t=0;for(;t<60&&!await igjen();t++)await wait(1000);
+  ok('låst fil: målingen starter av seg selv når filen er ledig',t<60,`melding: ${m}, status: ${await p.textContent('#stat')}`);await p.screenshot({path:path.join(BIL,'laast.jpg'),type:'jpeg',quality:70});await stopp();ok('låst fil: timene er beholdt',!!JSON.parse(fs.readFileSync(FIL)).days[dag(3)]);
+  for(let i=0;i<bra.length;i+=8)console.log('::notice::ok '+bra.slice(i,i+8).join('; '));for(let i=0;i<funn.length;i+=4)console.log('::error::FEIL '+funn.slice(i,i+4).join(' || '));process.exit(feil?1:0);
+})().catch(async e=>{console.log('::error::FEIL testen stoppet '+String(e.stack).slice(0,500)+' || '+funn.join(' || ').slice(0,1500));await stopp();process.exit(1)});
