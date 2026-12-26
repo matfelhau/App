@@ -4,7 +4,6 @@ on:
     branches: ['claude/project-thread-wyegu7']
 permissions:
   contents: write
-concurrency: team-test
 jobs:
   windows:
     strategy: { fail-fast: false, matrix: { del: [ui, hopp, skala, bremse, forste] } }
