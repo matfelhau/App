@@ -11,7 +11,7 @@ Ok 'ser vinduet foran' (@($m | Where-Object { $_.k -eq 't' -and $_.n }).Count -g
 $i=Get-Item ut\Alt-mulig-installer.exe; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3
 $exe="$env:LOCALAPPDATA\Programs\alt-mulig\Alt mulig.exe"; if(-not (Test-Path $exe)){ $exe=(Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Alt mulig.exe' | Select-Object -First 1).FullName }
 Ok 'installert' ([bool]$exe) ("$exe, installasjonsfil "+[int]($i.Length/1MB)+' MB')
-Ok 'snarvei paa skrivebordet' (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Alt mulig.lnk"); Ok 'snarvei i Start' ((Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Alt mulig.lnk').Count -gt 0)
+Ok 'snarvei paa skrivebordet' (Test-Path "$([Environment]::GetFolderPath('Desktop'))\MAYA.lnk"); Ok 'snarvei i Start' ((Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'MAYA.lnk').Count -gt 0)
 $D="$env:LOCALAPPDATA\AltMulig"; New-Item -ItemType Directory -Force $D | Out-Null; '{"v":1,"days":{"2026-12-25":{"a":{"Valheim":90,"Minecraft":1500,"Genshin Impact":3300},"h":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,45,0,0,0,0],"ai":[]}},"sess":[],"apps":{"Valheim":{"c":"Spill"},"Minecraft":{"c":"Spill"},"Genshin Impact":{"c":"Spill"}},"imported":true}' | Set-Content -Encoding ascii "$D\data.json"
 # Et liksom-Genshin med eget ikon, som bare staar i spillisten til Windows.
 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Genshin"; Application.Run(f); } }' | Set-Content g.cs
@@ -28,7 +28,7 @@ $spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 5; Bilde 'spill'
 $t0=Get-Date; do{ Start-Sleep 5; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $nye=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2').Count }until($nye -or ((Get-Date)-$t0).TotalSeconds -gt 100)
 Start-Sleep 62; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $okt=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2')[0]
 Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'vet hvor ikonet ligger' ($maalt.apps.'Counter-Strike 2'.p -like '*cs2.exe'); Ok 'ikon uten at spillet er startet' ($maalt.apps.'Genshin Impact'.p -like '*GenshinImpact.exe'); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
-Start-Process $exe; Start-Sleep 14; Bilde 'igjen'; Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('/samlekort'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; Bilde 'samlekort'
+Start-Process $exe; Start-Sleep 14; Bilde 'igjen'; Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('/cards'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; Bilde 'samlekort'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
 # Spill som kjorer som administrator, sett fra en vanlig bruker: den vanlige maaten gir tom sti, prosesslisten gir riktig sti.
 $T='C:\altmulig-test'; New-Item -ItemType Directory -Force $T | Out-Null; icacls $T /grant '*S-1-1-0:(OI)(CI)F' | Out-Null; Copy-Item GenshinImpact.exe $T
