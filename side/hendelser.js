@@ -12,6 +12,8 @@ const DO={
   logg:()=>{$('dlg').innerHTML=`<div class="f"><h2>Error log</h2><p class="m">Stored only here. Copy the text if you want to send it to whoever makes the app.</p><textarea class="in lg" readonly>${esc(LOGG.join('\n'))}</textarea><div class="end"><button class="bt" data-do="close">Close</button><button class="bt bk" data-do="logkopi">Copy</button></div></div>`;$('dlg').showModal()},
   logkopi:()=>{const t=document.querySelector('.lg');t.select();const g=document.execCommand('copy');$('dlg').close();say(g?'Error log copied.':'Couldn’t copy the error log.')},
   all:()=>{all=!all;draw()},allekort:()=>{alleKort=!alleKort;draw()},kort:id=>{valgt=id;draw();$('main').scrollTo({top:0,behavior:'smooth'})},
+  // Bildet legges på utklippstavlen, så det kan limes rett inn i en samtale.
+  kortkopi:async()=>{const K=samling().filter(x=>rang(x.m)!==TOM),x=K.find(x=>x.n===valgt)||K[0];if(!x)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((ja,nei)=>KORT.get('S'+x.n).e.toBlob(b=>b?ja(b):nei(new Error('toBlob')),'image/png'))})]);say('The card is copied. Paste it anywhere.')}catch(e){say('Couldn’t copy the card: '+grunn(e))}},
   kortbilde:async()=>{const K=samling().filter(x=>rang(x.m)!==TOM),x=K.find(x=>x.n===valgt)||K[0];if(!x)return;try{await desk.fs.writeFile('bilde:'+x.n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim().slice(0,80),KORT.get('S'+x.n).e.toDataURL('image/png'));say('The card is in Downloads.')}catch(e){say('Couldn’t save the card: '+grunn(e))}},
   more:()=>{shown+=30;draw()},
   dag:id=>{apen=apen===id?'':id;draw()},mnd:id=>{mnd=mnd===id?'':id;shown=30;draw()},mside:id=>{mside=Math.max(0,mside+ +id);draw()},
