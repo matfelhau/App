@@ -18,7 +18,7 @@ function plot(B,was,extra=''){
   ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+(b.no?'\nNot tracked':'\nUsed\t'+dur(b.m))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${b.l===''||!hel&&(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}${extra}</div>`;
 }
 function chart(f,title){
-  const ny=age()<4,g=grain==='t'&&!ny?unitK():grain||unitK(),velg=sel('grain',g,Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]]),'Show chart');if(g==='t')return hdr(title,'Hour by hour for the first few days',velg)+timeplott(f);
+  const ny=age()<4,kan=!ny&&(page==='spill'||page==='pc-tid')&&kanMot(),g=kan&&!grain?'s':(grain==='t'&&!ny)||(grain==='s'&&!kan)?unitK():grain||unitK(),velg=sel('grain',g,[...(kan?[['s','With period before']]:[]),...Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]])],'Show chart');if(g==='s')return motGraf(f,title,velg);if(g==='t')return hdr(title,'Hour by hour for the first few days',velg)+timeplott(f);
   const first=Math.max(0,age()),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f),no:b.b>first})),u=GRAIN[g][1];
   return hdr(title,B[0].no?`Tracked since ${fmt(dayAt(first),SH)}`:`Per ${u}, last ${B.length} ${u}s`,velg)+plot(B,{d:'Day before',u:'Week before',m:'Month before'}[g]);
 }
