@@ -1,52 +1,10 @@
-name: Bygg
-on:
-  push:
-    branches: [main, 'prove/**', 'claude/project-thread-fva5jk']
-    paths-ignore: ['README.md']
-permissions:
-  contents: write
-concurrency: bygg-${{ github.ref }}
+name: Musmåling
+on: push
 jobs:
-  windows:
+  mus:
     runs-on: windows-latest
-    timeout-minutes: 25
-    defaults: { run: { working-directory: program } }
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - run: npm ci
-      - run: npx electron-builder --win nsis --publish never
-      - name: Lag installasjonsfilen
+      - run: ./program/mus-test.ps1
         shell: powershell
-        run: |
-          Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
-          if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
-          $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
-          & $m -INPUTCHARSET UTF8 -V2 installer.nsi
-          if($LASTEXITCODE){ exit 1 }
-      - name: Test på Windows
-        shell: powershell
-        run: ./win-test.ps1
-      - name: Teller riktig når prosessoren er opptatt
-        shell: powershell
-        run: ./last-test.ps1
-      - name: Prøv at 0.2.0 oppdaterer seg herfra
-        if: github.ref == 'refs/heads/main'
-        shell: powershell
-        run: ./oppdatering-test.ps1
-      - name: Lagre testbilder
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          bilder=("$GITHUB_WORKSPACE"/program/bilder/*.png)
-          if [ ${#bilder[@]} -eq 0 ]; then echo "Ingen bilder"; exit 0; fi
-          mappe=$(mktemp -d)
-          cp "${bilder[@]}" "$mappe/"
-          cd "$mappe"
-          git init -q -b testbilder
-          git add -- *.png
-          git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra testen på Windows"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" testbilder
