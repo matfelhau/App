@@ -10,7 +10,7 @@ public static double Sirkel(double sek){ double L=0; int px=0,py=0; bool f=true;
 '@
 $p=Start-Process notepad -PassThru; Start-Sleep 3; $p.Refresh(); $h=$p.MainWindowHandle; [void][T.W]::ShowWindow($h,1); [void][T.W]::SetForegroundWindow($h); Start-Sleep 1
 $id=0; [void][T.W]::GetWindowThreadProcessId([T.W]::GetForegroundWindow(),[ref]$id); $navn=(Get-Process -Id $id).ProcessName.ToLower(); Ok 'et program er foran' ([bool]$navn) $navn
-function Maal($n,$liste,$skal){ [AltMulig.Mus]::Fri($liste); Start-Sleep 2; [void][AltMulig.Mus]::Take(); $k=[AltMulig.Mus]::Kall; $L=[T.W]::Sirkel(5); Start-Sleep -Milliseconds 200; $m=[AltMulig.Mus]::Take(); $k=[AltMulig.Mus]::Kall-$k; if($skal){ Ok $n ([math]::Abs($m/$L-1) -lt .03) "$([math]::Round($m)) av $([math]::Round($L)) piksler, $k spoersmaal" }else{ Ok $n ($m -eq 0 -and $k -eq 0) "$m piksler, $k spoersmaal" } }
+function Maal($n,$liste,$skal){ [AltMulig.Mus]::Fri($liste); [void][T.W]::SetCursorPos(600,350); Start-Sleep 2; [void][AltMulig.Mus]::Take(); $k=[AltMulig.Mus]::Kall; $L=[T.W]::Sirkel(5); Start-Sleep -Milliseconds 200; $m=[AltMulig.Mus]::Take(); $k=[AltMulig.Mus]::Kall-$k; if($skal){ Ok $n ([math]::Abs($m/$L-1) -lt .03) "$([math]::Round($m)) av $([math]::Round($L)) piksler, $k spoersmaal" }else{ Ok $n ($m -eq 0 -and $k -eq 0) "$m piksler, $k spoersmaal" } }
 Maal 'maaler foran et godkjent program' "|$navn|" $true
 Maal 'staar stille foran et program som ikke er godkjent' '|noeannet|' $false
 Maal 'staar stille naar listen er tom' '||' $false
