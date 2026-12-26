@@ -128,8 +128,8 @@ const span=(a,b,f)=>{let s=0;for(let k=a;k>=b;k--)s+=mins(k,f);return s};
 function group(a,b,f,by){const o=new Map;for(let k=a;k>=b;k--){const d=store.days[key(dayAt(k))];if(d)for(const n in d.a){const c=catOf(n);if(c===HIDE||f&&f!=='c:'+c&&f!=='a:'+n)continue;const g=by==='c'?c:n;o.set(g,(o.get(g)||0)+d.a[n])}}return o}
 const rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
 // Perioder og søyler
-const len=()=>per||Math.max(7,age()+1),unitK=()=>age()<21?'d':'u';
-const GRAIN={d:['Per dag','dag'],u:['Per uke','uke'],m:['Per måned','måned']};
+const len=()=>per||Math.max(7,age()+1),unitK=()=>age()<4?'t':age()<21?'d':'u';
+const GRAIN={t:['Per time','time'],d:['Per dag','dag'],u:['Per uke','uke'],m:['Per måned','måned']};
 const week=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-(d.getDay()+6)%7),j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+(j.getDay()+6)%7)/7)};
 function buckets(g){
   const lim=(n,min,max)=>Math.max(min,Math.min(max,n)),now=dayAt(0),dow=(now.getDay()+6)%7;
@@ -186,7 +186,7 @@ function tegn(x,W){
 }
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
-const kort=(x,stor)=>{const id=(stor?'S':'L')+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),!!i,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
+const kort=(x,stor,v='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),!!i,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
 const settInn=()=>document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e));
 
 /* ---------- Byggeklosser ---------- */
@@ -202,15 +202,16 @@ const hdr=(t,s,x='')=>`<div class="t"><div><h2>${t}</h2>${s?`<p class="m">${s}</
 const table=(H,R,none)=>`<div class="scroll"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${H.length}" class="m">${none}</td></tr>`}</tbody></table></div>`;
 const name=n=>`<div class="n">${ico(n)}<b class="el">${esc(n)}</b></div>`;
 // B er [{l,full,m,no}], der m er minutter og no betyr at målingen ikke hadde startet. was er navnet på punktet foran.
-function plot(B,was){
-  const n=B.length,top=Math.max(20,...B.map(b=>b.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(n-1)*100,y=m=>100-m/Y*100,P=B.map((b,i)=>[x(i),y(b.m)]).filter((_,i)=>!B[i].no),w=$('main').clientWidth||900,ev=Math.max(1,Math.ceil(n/((w>940?w-460:w-110)/70)));
+function plot(B,was,extra=''){
+  const n=B.length,top=Math.max(20,...B.map(b=>b.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(n-1)*100,y=m=>100-m/Y*100,P=B.map((b,i)=>[x(i),y(b.m)]).filter((_,i)=>!B[i].no),w=$('main').clientWidth||900,ev=Math.max(1,Math.ceil(n/((w>940?w-460:w-110)/70))),hel=B.some(b=>b.l==='');
   return`<div id="plot">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' t'}</em></div>`).join('')}
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${curve(P)}L100 100L${P[0][0]} 100Z" fill="url(#fade)"/><path class="c" d="${curve(P)}"/></svg>
-  ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+(b.no?'\nIkke målt':'\nBrukt\t'+dur(b.m))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}</div>`;
+  ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+(b.no?'\nIkke målt':'\nBrukt\t'+dur(b.m))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${b.l===''||!hel&&(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}${extra}</div>`;
 }
 function chart(f,title){
-  const g=grain||unitK(),first=Math.max(0,age()),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f),no:b.b>first})),u=GRAIN[g][1];
-  return hdr(title,B[0].no?`Målt siden ${fmt(dayAt(first),SH)}`:`Per ${u}, siste ${B.length} ${{d:'dager',u:'uker',m:'måneder'}[g]}`,sel('grain',g,Object.entries(GRAIN).map(([k,v])=>[k,v[0]]),'Vis grafen'))+plot(B,{d:'Dagen før',u:'Uka før',m:'Måneden før'}[g]);
+  const ny=age()<4,g=grain==='t'&&!ny?unitK():grain||unitK(),velg=sel('grain',g,Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]]),'Vis grafen');if(g==='t')return hdr(title,'Time for time de første dagene',velg)+timeplott(f);
+  const first=Math.max(0,age()),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f),no:b.b>first})),u=GRAIN[g][1];
+  return hdr(title,B[0].no?`Målt siden ${fmt(dayAt(first),SH)}`:`Per ${u}, siste ${B.length} ${{d:'dager',u:'uker',m:'måneder'}[g]}`,velg)+plot(B,{d:'Dagen før',u:'Uka før',m:'Måneden før'}[g]);
 }
 const klok=t=>{const d=new Date(t);return p2(d.getHours())+'.'+p2(d.getMinutes())};
 const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'nå':m<1440?dur(m)+' siden':fmt(t,SH)};
@@ -231,11 +232,12 @@ const share=(m,t)=>`<div class="dt">${bar(t?m/t*100:0)}<span class="m">${t?Math.
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
 oversikt(){
-  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),d=store.days[key(dayAt(0))],h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'Første dagen med måling':`${dur(b)} i går`;
-  const B=Array.from({length:24},(_,i)=>({l:p2(i),full:`Kl. ${p2(i)}–${p2((i+1)%24)}`,m:d?.h[i]||0})).slice(0,Math.max(h+1,8));
+  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'Første dagen med måling':`${dur(b)} i går`;
+  const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`Kl. ${p2(i)}–${p2((i+1)%24)}`,m:H[i]})).slice(f,Math.max(h,f+5)+1),X=t=>Math.max(0,Math.min(100,((t-dayAt(0))/36e5-f)/(B.length-1)*100));
+  const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${w>5.5?ico(x.n):''}${w>26?`<span class="el">${esc(x.n)}</span>`:''}</div>`}).join('');
   return['Oversikt',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
-  kpi([['monitor','bl','På PC-en i dag',dur(t),'',yes(t,y)],['gamepad-2','gr','Spilt i dag',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI i dag',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Dager på rad',st,st>1&&st===best?'<span class="d up">Rekord</span>':'',best?`Rekorden er ${best} ${best===1?'dag':'dager'} med spill`:'Teller dager med spill']])+
-  two(hdr('Dagen din','Tid på PC-en, time for time')+plot(B,''),pcNow())+
+  kpi([['monitor','bl','På PC-en i dag',dur(t),'',yes(t,y)],['gamepad-2','gr','Spilt i dag',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI i dag',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Dager på rad',st,st>1&&st===best?'<span class="d up">Rekord</span>':'',best?`Rekorden er ${best} ${best===1?'dag':'dager'}`:'Teller dager med spill']])+
+  two(hdr('Dagen din',t>=1?`Du startet rundt kl. ${p2(Math.max(0,H.findIndex(x=>x>0)))}`:'Tid på PC-en, time for time')+plot(B,'',lane),pcNow())+
   `<section class="tb">${hdr('Mest brukt i dag','','<a class="bt" href="#pc-tid">Vis mer</a>')}${table(['Program','I dag','Andel','Type'],rank(A).slice(0,6).map(([n,m])=>[name(n),dur(m),share(m,t),tag(catOf(n),hueC(catOf(n)))]),'Programmene du bruker, vises her.')}</section>`];
 },
 spill(){
@@ -260,20 +262,21 @@ spill(){
 okter(){
   const S=gameSess().reverse(),G=[...new Set(S.map(x=>x.n))];if(!G.includes(game))game='';const L=game?S.filter(x=>x.n===game):S;
   return['Økter',L.length?`${nf(L.length)} ${L.length===1?'økt':'økter'}, ${dur(add(L.map(x=>x.m)))} til sammen.`:'Hver gang du spiller, blir det en økt.',G.length>1?sel('game',game,[['','Alle spill'],...G.map(n=>[esc(n),esc(n)])],'Spill','gamepad-2'):'',
-  `<section class="tb first">${table(SH5,sesRows(L.slice(0,shown)),NOSES)}${L.length>shown?'<div class="more"><button class="bt" data-do="more">Vis flere</button></div>':''}</section>`];
+  dager(L)||`<section class="tb first">${table(SH5,[],NOSES)}</section>`];
 },
 samlekort(){
   const A=samling(),K=A.filter(x=>rang(x.m)!==TOM),P=A.filter(x=>rang(x.m)===TOM),B=K.find(x=>x.n===valgt)||K[0]||P[0],N=K.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],igjen=x=>dur(over(x.m)[1]*60-Math.round(x.m));
   const regler=`<div class="rg"><h2>Slik blir kortene bedre</h2>${[...RANG].reverse().map(r=>`<div><i style="background:linear-gradient(135deg,${r[3]})"></i><b>${r[0]}</b><span class="m">${r[1]} timer</span></div>`).join('')}</div>`;
   const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} av 10 t</span></div>${bar(x.m/6)}</div></div>`).join('');
+  const kan=!K.length&&B?`<div class="vs">${hdr(`${esc(B.n)} kan bli`,'Kortet blir finere jo mer du spiller')}<div class="vg">${[...RANG].reverse().map((r,i)=>`<div class="${i?'':'nx'}"><div aria-hidden="true">${kort({...B,m:r[1]*60},false,r[0]+':')}</div><b>${i?`${r[1]} timer`:`Om ${igjen(B)}`}</b><span class="m">${r[0]}</span></div>`).join('')}</div></div>`:'';
   const neste='<div class="ny">'+ic('lock')+'<b>Neste kort</b><span class="m">Spill et nytt spill<br>i 10 timer</span></div>';
   return['Samlekort',K.length?`${K.length} kort i samlingen. Hvert spill får sitt eget.`:'Hvert spill får sitt eget kort etter 10 timer.',own&&K.length?`<button class="bt bk" data-do="kortbilde">${ic('image')}Lagre som bilde</button>`:'',
-  `<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} igjen</b><span class="m">til ${esc(B.n)} blir et bronsekort</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Ditt første kort</b><span class="m">Spill ett spill i 10 timer til sammen,<br>så dukker det opp her.</span></div></div>'}${regler}</section>
-  <section>${K.length?hdr('Samlingen din','',N?`<span class="m">${esc(N.n)} er ${igjen(N)} unna ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('På vei',K.length?'':'Tiden teller av seg selv mens du spiller')}${vei}</div>`:K.length?'':hdr('På vei')+empty('Spillene du spiller, vises her med hvor langt det er igjen.')}</section></div>`];
+  `<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} igjen</b><span class="m">til ${esc(B.n)} blir et bronsekort</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Ditt første kort</b><span class="m">Spill ett spill i 10 timer til sammen,<br>så dukker det opp her.</span></div></div>'}${kan?'':regler}</section>
+  <section>${kan}${K.length?hdr('Samlingen din','',N?`<span class="m">${esc(N.n)} er ${igjen(N)} unna ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('På vei',K.length?'':'Tiden teller av seg selv mens du spiller')}${vei}</div>`:K.length?'':hdr('På vei')+empty('Spillene du spiller, vises her med hvor langt det er igjen.')}</section></div>`];
 },
 snarveier(){
-  const G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>!a-!b||a.localeCompare(b,'nb'));
-  return['Snarveier','Åpne ett program, eller en hel gruppe med ett trykk.','<button class="bt bk" data-do="newlink">Ny snarvei</button>',G.map(g=>{const L=store.links.filter(l=>l.g===g);return`<section>${hdr(esc(g||'Uten gruppe'),'',g&&L.length>1?`<button class="bt" data-do="group" data-id="${esc(g)}">${ic('play')}Åpne alle ${L.length}</button>`:'')}<div class="apps">${L.map(l=>`<div class="wrap"><button class="lk" data-do="open" data-id="${l.id}">${ico(l.n)}<b class="el">${esc(l.n)}</b></button><button class="rm" data-do="dellink" data-id="${l.id}" aria-label="Fjern ${esc(l.n)}">✕</button></div>`).join('')}</div></section>`}).join('')||`<section>${empty('Lag for eksempel gruppen «Spillkveld» med Steam, Discord og Spotify, så åpner du alt på én gang.')}</section>`];
+  const F=forslag(),G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>!a-!b||a.localeCompare(b,'nb'));
+  return['Snarveier','Åpne ett program, eller en hel gruppe med ett trykk.','<button class="bt bk" data-do="newlink">Ny snarvei</button>',G.map(g=>{const L=store.links.filter(l=>l.g===g);return`<section>${hdr(esc(g||'Uten gruppe'),'',g&&L.length>1?`<button class="bt" data-do="group" data-id="${esc(g)}">${ic('play')}Åpne alle ${L.length}</button>`:'')}<div class="apps">${L.map(l=>`<div class="wrap"><button class="lk" data-do="open" data-id="${l.id}">${ico(l.n)}<b class="el">${esc(l.n)}</b></button><button class="rm" data-do="dellink" data-id="${l.id}" aria-label="Fjern ${esc(l.n)}">✕</button></div>`).join('')}</div></section>`}).join('')+F||`<section>${empty('Lag for eksempel gruppen «Spillkveld» med Steam, Discord og Spotify, så åpner du alt på én gang.')}</section>`];
 },
 innstillinger(){
   const sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`,row=(n,d,r,id='')=>`<div class="row"><div><label ${id?`for="${id}"`:''}>${n}</label>${d?`<p class="m">${d}</p>`:''}</div><div class="ctl">${r}</div></div>`,btn=(t,k,c='')=>`<button class="bt ${c}" data-do="${k}">${t}</button>`;
@@ -296,7 +299,7 @@ function status(){
 function look(){const t=store.theme||'system';if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Oppdater til ${v}`;if(page==='innstillinger')soft()}
 function draw(){
-  status();const[t,s,c,h]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:'';
+  status();const[t,s,c,h]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.hash?`a[href="${a.hash}"]`:'';
   $('where').textContent=t;$('head').innerHTML=`<div><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;settInn();
   if(!$('nav').children.length){const l=([p,n,i])=>`<a href="#${p}">${ic(i)}${n}</a>`;$('nav').innerHTML='<h6>Oversikt</h6>'+PAGES.slice(0,-1).map(l).join('');$('nav2').innerHTML=l(PAGES.at(-1))}
   const q=night(),Q=q?store.links.filter(l=>l.g===q).slice(0,6):[],qh=Q.length?`<h6>${esc(q)}</h6>${Q.map(l=>`<button data-do="open" data-id="${l.id}">${ic(l.n==='Discord'?'message-circle':l.n==='Spotify'?'music':/^http/i.test(l.u)?'globe':/^app:/.test(l.u)?'rocket':'folder')}<span class="el">${esc(l.n)}</span></button>`).join('')}`:'';if($('quick').dataset.h!==qh){$('quick').dataset.h=qh;$('quick').innerHTML=qh}
@@ -354,6 +357,7 @@ const DO={
   pcmore:()=>box('PC-en nå',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. På i ${info.up<48?info.up+' timer':Math.round(info.up/24)+' dager'}.</p>`:''}<h3>Bruker mest minne</h3>${perf.top.map(([n,m])=>line(n,m>=1024?nf(m/1024,1)+' GB':m+' MB',m/(perf.top[0][1]||1)*100)).join('')}<h3>Lagringsplass</h3>${(info?.disks||[]).map(([n,f,s])=>line(n+(f/s<.1?' er nesten full':''),nf(f)+' GB ledig',(1-f/s)*100)).join('')||empty('Leser diskene …')}`),
   ais:()=>box('AI-økter',`<p class="m s">Leses fra Claude Code og Codex på denne PC-en. Det bruker ingen AI og koster ingenting.</p><ul class="ls">${ais.slice(0,30).map(a=>`<li><b class="el">${esc(a.w||'Uten mappe')}</b><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><span>${Date.now()-a.t<12e4?'Jobber nå':since(a.t)}</span></li>`).join('')}</ul>`),
   how:()=>box('Slik måles tiden',`<p class="m">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte en stund, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Ikonene hentes fra programfilene, slik Filutforsker gjør. Alt blir på denne PC-en.</p>`),
+  addnight:()=>{store.links.push(...kveld().filter(n=>!harLenke(n)).map(n=>tilLenke(n,'Spillkveld')));save();draw()},addlink:n=>{store.links.push(tilLenke(n));save();draw()},
   dellink:id=>drop('links',id,'snarveien'),
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Fikk ikke åpnet mappen: '+e.message)}}};
