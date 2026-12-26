@@ -55,12 +55,26 @@ function seen(m,now=Date.now()){
 /* ---------- Lagring på PC-en ---------- */
 const OLD='~/AppData/Local/AltMulig/data.json';let DIR='~/AppData/Local/AltMulig',FILE=OLD;let saving=Promise.resolve(),lastSave=0,dirty=false;
 const gone=e=>e.message.startsWith('ENOENT');
+// Sikkerhetskopier: data-kopi.json ved hver oppstart, og én for hver ukedag. En kopi byttes aldri ut med noe som har mindre målt tid.
+const tolk=t=>{try{const d=JSON.parse(t);return d&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)?d:null}catch{return null}},lesFil=async f=>{try{return tolk(await desk.fs.readFile(f,'utf8'))}catch{return null}};
+const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i)].map(n=>`/${n}.json`);
+let kopiert='';
+async function kopier(d){kopiert=key(Date.now());for(const f of[KOPIER[0],KOPIER[1+new Date().getDay()]]){const g=await lesFil(DIR+f);if(g&&tyngde(g)>tyngde(d)+1)continue;await desk.fs.copyFile(FILE,DIR+f).catch(console.warn)}}
+async function finnKopi(){ // den kopien som går lengst fram i tid, og så den med mest målt
+  const F=[...KOPIER];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}
+  const L=(await Promise.all(F.map(f=>lesFil(DIR+f)))).filter(d=>d&&tyngde(d)>0).map(d=>({d,dag:Object.keys(d.days).sort().at(-1),m:tyngde(d)}));return L.sort((a,b)=>b.dag.localeCompare(a.dag)||b.m-a.m)[0];
+}
 async function load(){
-  let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e}
-  if(t===null&&own)try{t=await desk.fs.readFile(OLD,'utf8');await desk.fs.writeFile(FILE,t,'utf8');say('Tok med alt som var målt fra før.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
-  let s=fresh();
-  if(t!==null){try{const d=JSON.parse(t);if(!d||typeof d.days!=='object'||!d.days)throw 0;s={...s,...d};await desk.fs.copyFile(FILE,DIR+'/data-kopi.json').catch(()=>{})}
-    catch{await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);say('Den lagrede filen var skadet. Den er tatt vare på, og appen startet på nytt.')}}
+  let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
+  let d=t===null?null:tolk(t),k=null;
+  if(d)await kopier(d);
+  else{
+    if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
+    k=await finnKopi();if(k){d=k.d;say(`Filen med dataene var ${t===null?'borte':'skadet'}. Hentet kopien fra ${fmt(from(k.dag),{day:'numeric',month:'long'})}.`)}
+    else if(t!==null)say('Den lagrede filen var skadet. Den er tatt vare på, og appen startet på nytt.');
+    else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Tok med alt som var målt fra før.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
+  }
+  const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
   store=s;loaded=true;demo=false;look();cur=null;perf=null;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
@@ -68,7 +82,7 @@ async function load(){
     store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Hentet ${c} ${c===1?'økt':'økter'} fra Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
   save();
 }
-function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE)}).catch(e=>say('Fikk ikke lagret tiden din: '+grunn(e)))}
+function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store)}).catch(e=>say('Fikk ikke lagret tiden din: '+grunn(e)))}
 
 /* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ---------- */
 const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $u=New-Object Text.UTF8Encoding $false;
@@ -123,7 +137,7 @@ async function run(){
       const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off)setTimeout(run,1e4);else say('Målingen stoppet: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:store.off?'Målingen er av':'Måler tidsbruk',click:()=>desk.window.show()}).catch(()=>{});
-  }catch(e){child=null;say(e.message.startsWith('EPERM')?'Appen trenger tilgang for å lese tidsbruk og lagre på PC-en.':'Fikk ikke startet målingen: '+grunn(e))}
+  }catch(e){child=null;say(e.message.startsWith('EPERM')?'Appen trenger tilgang for å lese tidsbruk og lagre på PC-en.':'Fikk ikke startet målingen, prøver igjen: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
   starting=false;draw();
 }
 function halt(){const c=child;child=null;cur=null;c?.kill().catch(()=>{});store.off=true;save();draw()}
