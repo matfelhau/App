@@ -17,7 +17,7 @@ $P=@(Get-Process 'Alt mulig' -ErrorAction SilentlyContinue); Ok 'appen kjorer' (
 $s=Get-Content "$D\program\state.json" -Raw | ConvertFrom-Json; Ok 'appen kom i gang' ($s.ok -eq $v) ($s | ConvertTo-Json -Compress)
 ($P | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).CloseMainWindow() | Out-Null; Start-Sleep 30
 Ok 'lever videre med lukket vindu' (@(Get-Process 'Alt mulig' -ErrorAction SilentlyContinue).Count -gt 0); Ok 'powershell maaler fortsatt' (@(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -match 'AltMulig').Count -gt 0)
-$d=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; Ok 'gamle data med' ($d.days.'2026-12-25'.a.Valheim -eq 90); Ok 'ny tid maalt' (@($d.days.PSObject.Properties | Where-Object { $_.Name -ne '2026-12-25' -and @($_.Value.a.PSObject.Properties).Count }).Count -gt 0) (($d.days | ConvertTo-Json -Compress -Depth 5) -replace '(.{300}).*','$1')
+$maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Ok 'ny tid maalt' (@($maalt.days.PSObject.Properties | Where-Object { $_.Name -ne '2026-12-25' -and @($_.Value.a.PSObject.Properties).Count }).Count -gt 0) (($maalt.days | ConvertTo-Json -Compress -Depth 5) -replace '(.{300}).*','$1')
 Start-Process $exe; Start-Sleep 6; Bilde 'igjen'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
 if($feil){exit 1}
