@@ -5,12 +5,36 @@ on:
 permissions:
   contents: read
 jobs:
-  takt:
-    strategy: { fail-fast: false, matrix: { last: [ingen, normal, hoy] } }
+  windows:
+    strategy: { fail-fast: false, matrix: { utgave: [foer, etter] } }
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    defaults: { run: { working-directory: program } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: node program/takt.js ${{ matrix.last }}
+      - if: matrix.utgave == 'foer'
+        shell: bash
+        run: |
+          git fetch -q origin main:refs/remotes/origin/main
+          git show origin/main:program/src/bundle.json > src/bundle.json
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - name: Lag installasjonsfilen
+        shell: powershell
+        run: |
+          Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
+          if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
+          $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
+          & $m -INPUTCHARSET UTF8 -V2 installer.nsi
+          if($LASTEXITCODE){ exit 1 }
+      - name: Test på Windows
+        shell: powershell
+        run: ./win-test.ps1
+      - name: Opptatt prosessor
+        shell: powershell
+        run: ./last-test.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'bilder-${{ matrix.utgave }}', path: program/bilder }

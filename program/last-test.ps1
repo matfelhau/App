@@ -1,0 +1,14 @@
+# Teller appen riktig naar spillet bruker hele prosessoren? Kjores etter win-test.ps1, med appen installert og cs2.exe bygget.
+$ErrorActionPreference='Stop'; (Get-Process -Id $PID).PriorityClass='High'
+$D="$env:LOCALAPPDATA\AltMulig"; $exe="$env:LOCALAPPDATA\Programs\alt-mulig\Alt mulig.exe"
+Get-Process 'Alt mulig',cs2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+'{"v":1,"days":{},"sess":[],"apps":{},"imported":true}' | Set-Content -Encoding ascii "$D\app\data.json"
+Start-Process $exe '--skjult'; Start-Sleep 30
+$spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 15
+$last=@(1..([Environment]::ProcessorCount*2) | ForEach-Object { Start-Process node '-e','"while(1);"' -NoNewWindow -PassThru }); Start-Sleep 150; $last | Stop-Process -Force
+Start-Sleep 70; $o=@((Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json).sess | Where-Object n -eq 'Counter-Strike 2')
+Get-Process 'Alt mulig',cs2 -ErrorAction SilentlyContinue | Stop-Process -Force
+if(-not $o){ Write-Host '::error::FEIL ingen okt maalt'; exit 1 }
+$ekte=($o[-1].e-$o[0].s)/60000; $talt=($o | Measure-Object m -Sum).Sum; $pst=[math]::Round(100*$talt/$ekte,1)
+$t="spilletid med opptatt prosessor: talte $([math]::Round($talt,2)) av $([math]::Round($ekte,2)) min ($pst %)"
+if($pst -ge 97 -and $ekte -gt 3){ Write-Host "::notice::ok $t" }else{ Write-Host "::error::FEIL $t"; exit 1 }
