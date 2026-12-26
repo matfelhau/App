@@ -41,8 +41,10 @@ jobs:
         shell: bash
         run: |
           [ -d bilder-${{ matrix.del }} ] || exit 0
-          M=testbilder/${{ matrix.del }}; cd ..
-          rm -rf $M && mkdir -p testbilder && mv program/bilder-${{ matrix.del }} $M
-          git add $M
-          git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra Team Test på Windows [skip ci]"
-          for n in 1 2 3; do git push -q origin HEAD:claude/project-thread-wyegu7 && break; git -c user.name=bygg -c user.email=bygg@users.noreply.github.com pull -q --rebase origin claude/project-thread-wyegu7; done
+          G=claude/project-thread-wyegu7; M=testbilder/${{ matrix.del }}; cp -r bilder-${{ matrix.del }} "$RUNNER_TEMP/bilder"; cd ..
+          for n in 1 2 3; do
+            git fetch -q origin $G && git checkout -q -f --detach FETCH_HEAD
+            rm -rf $M && mkdir -p $M && cp -r "$RUNNER_TEMP/bilder/." $M && git add $M
+            git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra Team Test på Windows [skip ci]" || exit 0
+            git push -q origin HEAD:$G && exit 0
+          done; exit 1

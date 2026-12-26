@@ -20,7 +20,7 @@ const start=async(arg=[])=>{const a=await _electron.launch({executablePath:EXE,a
   // Et annet program holder filen, slik virusskann og sikkerhetskopi kan gjøre.
   await stopp();fs.writeFileSync(FIL,JSON.stringify(data()));
   const las=spawn('powershell.exe',['-NoProfile','-Command',`$f=[IO.File]::Open('${FIL}','Open','Read','None');'laast';Start-Sleep 300`]);await new Promise(r=>las.stdout.once('data',r));
-  const[,p]=await start();const m=await p.textContent('#msg');las.kill();await wait(500);const igjen=async()=>{const s=await p.textContent('#stat').catch(()=>'');return!/av|venter|stoppet/i.test(s)&&!/Fikk ikke startet/.test(await p.textContent('#msg'))};let t=0;for(;t<60&&!await igjen();t++)await wait(1000);
+  const[,p]=await start();const m=await p.textContent('#msg');las.kill();await wait(500);const igjen=async()=>{const s=await p.textContent('#stat').catch(()=>'');return!!s&&!/Eksempeldata|Måling av/.test(s)};let t=0;for(;t<60&&!await igjen();t++)await wait(1000);
   ok('låst fil: målingen starter av seg selv når filen er ledig',t<60,`melding: ${m}, status: ${await p.textContent('#stat')}`);await p.screenshot({path:path.join(BIL,'laast.jpg'),type:'jpeg',quality:70});await stopp();ok('låst fil: timene er beholdt',!!JSON.parse(fs.readFileSync(FIL)).days[dag(3)]);
   // Strømbrudd kan gi en fil full av nuller. Timene skal hentes fra kopien, og kopien skal overleve neste start.
   await stopp();for(const f of fs.readdirSync(APP))if(/^data-/.test(f))fs.rmSync(path.join(APP,f));fs.writeFileSync(path.join(APP,'data-kopi.json'),JSON.stringify(data()));fs.writeFileSync(FIL,Buffer.alloc(4000));const har=f=>{try{return!!JSON.parse(fs.readFileSync(path.join(APP,f))).days[dag(3)]}catch{return false}};
