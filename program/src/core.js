@@ -1,5 +1,5 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
-const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
+const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -86,6 +86,8 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; connect-src 'none'";
     protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
       if(n==='geist.woff2')return new Response(Buffer.from(bundle.files[n],'base64'),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
+    // Uten dette henter den innebygde stavekontrollen en ordliste fra Google. Appen skal bare snakke med GitHub.
+    session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);
     win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:440,show:false,icon,title:'Alt mulig',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:strip(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
     win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
