@@ -260,8 +260,8 @@ function draw(){
   document.querySelectorAll('#side nav a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   document.querySelectorAll('[data-tip]').forEach(e=>e.setAttribute('aria-label',e.dataset.tip.replace(/\t/g,' ')));if(f)document.querySelector('#main '+f)?.focus({preventScroll:true});
 }
-// Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller leser av grafen.
-function soft(){status();if($('dlg').open||document.querySelector('#main :active')||!$('tip').hidden||document.activeElement?.matches('#main select')||getSelection()?.toString())return;draw()}
+// Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.
+function soft(){status();if($('dlg').open||document.querySelector('#main :active')||document.activeElement?.matches('#main select,.col:focus-visible')||getSelection()?.toString())return;const t=!$('tip').hidden;draw();if(t)atMouse()}
 
 /* ---------- Snarveier ---------- */
 const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u);
@@ -322,7 +322,8 @@ $('tb').onclick=async()=>{if(desk?.fs)return toggle();
   try{const r=await desk.install[inst==='installed'?'open':'request']();if(r==='installed')inst=r;if(r==='failed')say('Installeringen lyktes ikke. Prøv igjen.')}catch(e){say('Det gikk ikke: '+e.message)}status()};
 const route=()=>{const h=location.hash.slice(1),p=has(GAMLE,h)?GAMLE[h]:h;page=has(V,p)?p:'oversikt';draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
 const tip=$('tip'),show=(t,x,y)=>{tip.replaceChildren(...t.dataset.tip.split('\n').map(r=>{const d=document.createElement('div');d.append(...r.split('\t').map(x=>{const e=document.createElement('span');e.textContent=x;return e}));return d}));tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+18:y-h-14)+'px'};
-document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');t?show(t,e.clientX,e.clientY):tip.hidden=true});
+let mx=0,my=0;const atMouse=()=>{const t=document.elementFromPoint(mx,my)?.closest('[data-tip]');t?show(t,mx,my):tip.hidden=true};
+document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;atMouse()});document.documentElement.addEventListener('pointerleave',()=>tip.hidden=true);
 document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
 document.addEventListener('scroll',()=>tip.hidden=true,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)save()}else soft()});
 let W=innerWidth;addEventListener('resize',()=>{if(W!==innerWidth){W=innerWidth;soft()}});
