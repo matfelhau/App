@@ -7,7 +7,7 @@ permissions:
 concurrency: team-test
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { del: [ui, hopp, skala, bremse] } }
+    strategy: { fail-fast: false, matrix: { del: [ui, hopp, skala, bremse, forste] } }
     runs-on: windows-latest
     timeout-minutes: 25
     defaults: { run: { working-directory: program } }
@@ -38,7 +38,7 @@ jobs:
         shell: powershell
         run: ./bremse-test.ps1
       - name: Bruk appen
-        if: matrix.del == 'ui' || matrix.del == 'skala'
+        if: matrix.del != 'hopp' && matrix.del != 'bremse'
         run: node ${{ matrix.del }}-test.js
       - name: Legg bildene på grenen
         if: always() && matrix.del != 'hopp'
