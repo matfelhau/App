@@ -1,7 +1,7 @@
 const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),http=require('http'),crypto=require('crypto'),{execSync}=require('child_process');
-const NY='8.0.1',NY2='8.0.2';let f=0;const ok=(n,c,x='')=>{if(!c)f++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(x).slice(0,600))},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(fn,ms=15000)=>{for(let t=0;t<ms;t+=200){try{if(await fn())return true}catch{}await wait(200)}return false};
+const NY0='8.0.0',NY='8.0.1',NY2='8.0.2';let f=0;const ok=(n,c,x='')=>{if(!c)f++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(x).slice(0,600))},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(fn,ms=15000)=>{for(let t=0;t<ms;t+=200){try{if(await fn())return true}catch{}await wait(200)}return false};
 const H='/tmp/hjem-'+Date.now(),D=H+'/AppData/Local/AltMulig/',J=p=>JSON.parse(fs.readFileSync(p,'utf8'));fs.mkdirSync(D,{recursive:true});
-fs.writeFileSync(D+'data.json',JSON.stringify({v:1,days:{'2026-12-25':{a:{Valheim:90},h:Array(24).fill(0),ai:[]}},sess:[{n:'Valheim',s:1766690000000,e:1766695400000,m:90}],apps:{Valheim:{c:'Spill'}},imported:true}));
+fs.writeFileSync(D+'data.json',JSON.stringify({v:1,days:{'2026-12-25':{a:{Valheim:90,'Hades II':900},h:Array(24).fill(0),ai:[]}},sess:[{n:'Valheim',s:1766690000000,e:1766695400000,m:90}],apps:{Valheim:{c:'Spill'},'Hades II':{c:'Spill'}},imported:true}));
 fs.writeFileSync(H+'/pwsh.sh','#!/bin/sh\nwhile true; do node -e \'console.log(Buffer.from(JSON.stringify({k:"t",n:"cs2",p:"C:/x/cs2.exe".replaceAll("/",String.fromCharCode(92)),d:"",t:"",i:0})).toString("base64"))\'; sleep 1; done\n',{mode:0o755});
 const sign=(v,mut=x=>x,key)=>{const d=JSON.parse(fs.readFileSync('src/bundle.json'));d.v=v;mut(d);const data=JSON.stringify(d);return JSON.stringify({sig:crypto.sign(null,Buffer.from(data),key||fs.readFileSync(process.env.ALTMULIG_NOKKEL+'/privat.pem')).toString('base64'),data})};
 let serve='';const srv=http.createServer((q,r)=>{r.statusCode=serve?200:404;r.end(serve)}).listen(8123);
@@ -21,16 +21,29 @@ const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep 
  ok('ikon hentes',(await les('ikon:C:\\Spill\\cs2.exe')).startsWith('data:image/png'));for(const x of['ikon:\\\\server\\a.exe','ikon:C:\\x\\passord.txt'])ok('ikon nektes for '+x,await les(x)==='');
  await p.evaluate(()=>location.hash='innstillinger');await wait(300);await p.click('[data-do=theme][data-id=dark]');await wait(500);ok('mørkt utseende',await a.evaluate(({nativeTheme})=>nativeTheme.themeSource)==='dark'&&J(D+'program/state.json').tema==='dark');await p.screenshot({path:'/tmp/w-mork.png'});await p.click('[data-do=theme][data-id=system]');
  await a.evaluate(({shell})=>{shell.showItemInFolder=()=>{}});await p.click('[data-do=export]');ok('kopi i Nedlastinger',await until(()=>fs.readdirSync(H+'/Downloads').some(n=>/^Alt mulig .*json$/.test(n)&&J(H+'/Downloads/'+n).days)));
+ // samlekort
+ {const skriv=(n,d)=>p.evaluate(([n,d])=>claude.use('desktop').then(x=>x.fs.writeFile(n,d)).then(()=>'ok',e=>e.message),[n,d]);ok('bare bilder kan lagres som bilde',(await skriv('bilde:x','data:text/html;base64,AAAA')).startsWith('EPERM')&&(await skriv('bilde:../x','data:image/png;base64,AAAA')).startsWith('EPERM'));
+ await p.evaluate(()=>location.hash='samlekort');await wait(700);await p.screenshot({path:'/tmp/w-kort.png'});await p.click('[data-do=kortbilde]');ok('kortet lagres som bilde',await until(()=>fs.readdirSync(H+'/Downloads').some(n=>n==='Samlekort Hades II.png'&&fs.readFileSync(H+'/Downloads/'+n).subarray(1,4).toString()==='PNG')),fs.readdirSync(H+'/Downloads'));
+ const exe=process.env.PROVE_EXE;if(exe){const u=await a.evaluate((_,x)=>global.__storikon(x),exe);ok('stort ikon leses fra programfil',/^data:image\/(png|x-icon);base64,/.test(u),u);const d=await p.evaluate(u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i.naturalWidth);i.onerror=()=>r(0);i.src=u}),u);ok('stort ikon er minst 128 punkter',d>=128,d)}
+ }
  await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());await wait(3000);ok('lukking skjuler bare',await a.evaluate(({BrowserWindow})=>!BrowserWindow.getAllWindows()[0].isVisible()));
  const t=async()=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('~/AppData/Local/AltMulig/app/data.json','utf8')));
  const k=crypto.generateKeyPairSync('ed25519').privateKey;serve=sign('9.9.9',undefined,k);await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('feil signatur avvises',!fs.existsSync(D+'program/ny.json'));
  serve=sign('0.1.9');await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('eldre utgave avvises',!fs.existsSync(D+'program/ny.json'));
- await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].show());serve=sign(NY);await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('knapp når ny utgave er klar',await until(async()=>(await p.textContent('#up'))==='Oppdater til '+NY+''));await p.screenshot({path:'/tmp/w-opp.png'});
+ // bare siden er ny: byttes i det åpne vinduet, uten omstart
+ const fokus=v=>a.evaluate(({BrowserWindow},v)=>{const w=BrowserWindow.getAllWindows()[0];w.isFocused=()=>v;if(!v)w.emit('blur')},v),sjekk=()=>p.evaluate(()=>claude.use('desktop').then(d=>d.own.check())).catch(()=>{}),ver=()=>p.evaluate(()=>claude.use('desktop').then(d=>d.own.version));
+ await fokus(true);await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].show());await p.evaluate(()=>location.hash='spill');const pid0=a.process().pid,v0=await ver();serve=sign(NY0);await sjekk();await wait(800);ok('byttes ikke mens vinduet er i bruk',await ver()===v0&&await p.isVisible('#up'));
+ await p.evaluate(()=>document.getElementById('dlg').showModal());await fokus(false);await wait(3500);ok('byttes ikke med en åpen boks',await ver()===v0);await p.evaluate(()=>document.getElementById('dlg').close());await fokus(false);
+ ok('siden byttes uten omstart',await until(async()=>await ver()===NY0)&&a.process().pid===pid0&&await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isVisible()));ok('sier at den er oppdatert, på samme side',await until(async()=>(await p.textContent('#msg')).includes('Oppdatert til '+NY0)&&await p.textContent('h1')==='Spill'));
+ ok('måler videre etter byttet',await until(async()=>(await p.textContent('#stat'))==='Counter-Strike 2')&&J(D+'program/state.json').ok===NY0&&fs.existsSync(D+'app/data-for-'+NY0+'.json')&&await p.isHidden('#up'));
+ // hovedprogrammet er nytt: omstart
+ await fokus(true);serve=sign(NY,d=>d.files['core.js']+='\n//ny');await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('knapp når ny utgave er klar',await until(async()=>(await p.textContent('#up'))==='Oppdater til '+NY+''));await p.screenshot({path:'/tmp/w-opp.png'});
  p.click('#up').catch(()=>{});await until(()=>J(D+'program/state.json').ok===NY);ok('startet på nytt som ny utgave',J(D+'program/state.json').ok===NY);
  const m=J(D+'app/data.json').days,today=Object.keys(m).find(x=>m[x].a['Counter-Strike 2']);ok('målt tid ble lagret før omstart',!!today&&m['2026-12-25'].a.Valheim===90,JSON.stringify(m));ok('kopi før ny utgave',fs.existsSync(D+'app/data-for-'+NY+'.json'));
  const pid=()=>pids().split('\n').filter(Boolean);execSync(`kill ${pid().join(' ')}`);await until(()=>!pid().length);
+ ok('den forrige gode utgaven er tatt vare på',JSON.parse(J(D+'program/forrige.json').data).v===NY0);
  // ødelagt oppdatering
- fs.writeFileSync(D+'program/ny.json',sign(NY2,d=>d.files['core.js']='throw Error("ødelagt")'));fs.writeFileSync(D+'program/forrige.json',sign(NY));serve='';
+ fs.writeFileSync(D+'program/ny.json',sign(NY2,d=>d.files['core.js']='throw Error("ødelagt")'));fs.writeFileSync(D+'program/forrige.json',sign(NY,d=>d.files['core.js']+='\n//ny'));serve='';
  const{spawn}=require('child_process');spawn('node_modules/electron/dist/electron',['--no-sandbox','src/main.js'],{env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_PS:H+'/pwsh.sh',ALTMULIG_URL:'http://127.0.0.1:8123/x'},stdio:'ignore'});
  ok('ødelagt oppdatering hoppes over',await until(()=>{const s=J(D+'program/state.json');return s.bad.includes(NY2)&&s.data===NY}),fs.readFileSync(D+'program/state.json'));await wait(2500);ok('appen lever etterpå',pid().length>0);
  try{execSync(`kill ${pid().join(' ')}`)}catch{}await until(()=>!pid().length);

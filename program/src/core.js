@@ -1,12 +1,13 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
 const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
-const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',HOUR=36e5;
-module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
+const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
+module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
+  let bundle=first;
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
-  if(state.data!==bundle.v){try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
-    fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()}
-  let win,tray,quitting=false,ready=null;const kids=new Map,icon=nativeImage.createFromPath(path.join(base,'icon.png'));
+  const backup=()=>{if(state.data===bundle.v)return;try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
+    fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
+  let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map,icon=nativeImage.createFromPath(path.join(base,'icon.png'));
   protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true}}]);
   const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: utenfor appens mappe')};
@@ -18,32 +19,54 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
-  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Åpne Alt mulig',click:show},{label:'Start med Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Oppdater til ${ready}`,click:()=>restart(true)}]:[]),{type:'separator'},{label:'Avslutt',click:()=>app.quit()}]));
+  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Åpne Alt mulig',click:show},{label:'Start med Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Oppdater til ${ready}`,click:()=>apply(true)}]:[]),{type:'separator'},{label:'Avslutt',click:()=>app.quit()}]));
   const killAll=()=>{for(const c of kids.values())c.kill();kids.clear()};
   // Lagrer først, og starter så på nytt eller avslutter.
   let flushed=false;const flush=()=>new Promise(r=>{const t=setTimeout(r,2500);ipcMain.once('avsluttet',()=>{clearTimeout(t);r()});send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult').concat(vis?[]:['--skjult'])});app.quit()};
+  // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
+  let busy=false;const apply=async vis=>{
+    if(!next||busy)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
+    busy=true;await flush();busy=false;if(quitting)return;killAll();bundle=next;next=ready=null;backup();menu();win.reload();clearTimeout(watch);
+    watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
+  };
+  // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
+  const quiet=async()=>{if(!next||quitting)return;if(!win.isVisible())return apply(false);
+    if(win.isFocused()||next.files['core.js']!==bundle.files['core.js'])return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
   app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();flush().then(()=>{flushed=true;killAll();app.quit()})});
   app.on('second-instance',show);app.on('window-all-closed',()=>{});
   async function check(){
+    asked=Date.now();
     const src=[];try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
     try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache'});if(r.ok)src.push(await r.text())}catch{}
     for(const t of src){const b=lib.open(t);if(!b||b.shell>SHELL||!lib.newer(b.v,ready||bundle.v)||state.bad.includes(b.v))continue;
-      const ny=path.join(PROG,'ny.json');try{if(fs.existsSync(ny))fs.copyFileSync(ny,path.join(PROG,'forrige.json'))}catch{}put(ny,t);ready=b.v}
-    if(ready){menu();send('oppdatering',ready);if(win&&!win.isVisible())restart(false)}
-    return ready;
+      const ny=path.join(PROG,'ny.json');try{if(state.ok===bundle.v&&lib.open(fs.readFileSync(ny,'utf8'))?.v===bundle.v)fs.copyFileSync(ny,path.join(PROG,'forrige.json'))}catch{}put(ny,t);next=b;ready=b.v}
+    const v=ready;if(v){menu();send('oppdatering',v);quiet()}
+    return v;
   }
   // Installerte skall har en fast preload.js. Nye kall går derfor gjennom lesing, skriving og kopiering med egne navn.
   const ikon=async p=>{if(!/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(p))return'';const i=await app.getFileIcon(p,{size:'large'});return i.isEmpty()?'':i.toDataURL()};
+  // Største ikon i en programfil, til samlekortene. Bare lesing, og bare ikondelen av filen.
+  const storikon=p=>{if(!/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(p)&&!dev)return'';let f;try{f=fs.openSync(p,'r');
+    const rd=(o,n)=>{if(!(n>0&&n<4e6))throw 0;const b=Buffer.alloc(n);if(fs.readSync(f,b,0,n,o)<n)throw 0;return b},h=rd(rd(60,4).readUInt32LE(0),264),opt=24,dir=opt+(h.readUInt16LE(opt)===0x20b?112:96)+16,rva=h.readUInt32LE(dir),pe=rd(60,4).readUInt32LE(0),n=h.readUInt16LE(6),T=rd(pe+opt+h.readUInt16LE(20),n*40);
+    const sec=[...Array(n).keys()].map(i=>[T.readUInt32LE(i*40+12),Math.max(T.readUInt32LE(i*40+8),T.readUInt32LE(i*40+16)),T.readUInt32LE(i*40+20)]),at=r=>{const s=sec.find(s=>r>=s[0]&&r<s[0]+s[1]);if(!s)throw 0;return r-s[0]+s[2]},base=at(rva);
+    const list=o=>{const c=rd(base+o,16),k=c.readUInt16LE(12)+c.readUInt16LE(14);if(!k)return[];const b=rd(base+o+16,k*8);return Array.from({length:k},(_,i)=>[b.readUInt32LE(i*8),b.readUInt32LE(i*8+4)&0x7fffffff])};
+    const data=o=>{const d=rd(base+list(o)[0][1],8);return rd(at(d.readUInt32LE(0)),d.readUInt32LE(4))},root=list(0),of=t=>list(root.find(x=>x[0]===t)[1]),g=data(of(14)[0][1]);
+    const best=Array.from({length:g.readUInt16LE(4)},(_,i)=>{const e=g.subarray(6+i*14,20+i*14);return{e,w:e[0]||256,b:e.readUInt16LE(6),id:e.readUInt16LE(12)}}).sort((a,b)=>b.w-a.w||b.b-a.b)[0];if(best.w<96)return'';
+    const d=data(of(3).find(x=>x[0]===best.id)[1]);if(d.readUInt32BE(0)===0x89504e47)return'data:image/png;base64,'+d.toString('base64');
+    const ico=Buffer.alloc(22);ico.writeUInt16LE(1,2);ico.writeUInt16LE(1,4);best.e.copy(ico,6,0,12);ico.writeUInt32LE(d.length,14);ico.writeUInt32LE(22,18);return'data:image/x-icon;base64,'+Buffer.concat([ico,d]).toString('base64')}catch{return''}finally{if(f!==undefined)fs.closeSync(f)}};
+  if(dev)global.__storikon=storikon;
+  const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   const special=(p,d)=>{
+    if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: bare bilder');const f=path.join(ned(),`Samlekort ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: ukjent tema');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='slett-kopier:'){for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
-  const eksport=a=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});const d=new Date,f=path.join(D,`Alt mulig ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
+  const eksport=a=>{const d=new Date,f=path.join(ned(),`Alt mulig ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
   const api={
-    ready(){confirm();return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>restart(true),show,
+    ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>tray?.setToolTip('Alt mulig: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'Alt mulig',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
-    read:p=>String(p).startsWith('ikon:')?ikon(p.slice(5)):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??fs.promises.writeFile(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
+    read:p=>String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??fs.promises.writeFile(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
@@ -64,9 +87,9 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
     win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:560,show:false,icon,title:'Alt mulig',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:strip(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
     win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
-    win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Målingen fortsetter. Du finner appen ved klokka nede til høyre.')}if(ready)restart(false)});
+    win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Målingen fortsetter. Du finner appen ved klokka nede til høyre.')}quiet()});win.on('blur',quiet);win.on('focus',()=>{if(Date.now()-asked>MIN)check()});
     if(!process.argv.includes('--skjult'))win.once('ready-to-show',show);
     win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('Alt mulig');tray.on('click',show);menu();
-    setTimeout(check,dev?1500:2e4);setInterval(check,3*HOUR);
+    setTimeout(check,dev?1500:2e4);setInterval(check,5*MIN);
   });
 };
