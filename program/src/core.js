@@ -13,8 +13,9 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
-  const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141517',symbolColor:'#f2f3f5',height:42}:{color:'#f4f4f5',symbolColor:'#18181b',height:42};
+  const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141416',symbolColor:'#d8d8dd',height:52}:{color:'#f5f5f6',symbolColor:'#3a3a41',height:52};
   nativeTheme.on('updated',()=>{if(win&&!win.isDestroyed())try{win.setTitleBarOverlay(strip())}catch{}});
+  const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
   const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Åpne Alt mulig',click:show},{label:'Start med Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Oppdater til ${ready}`,click:()=>restart(true)}]:[]),{type:'separator'},{label:'Avslutt',click:()=>app.quit()}]));
@@ -32,10 +33,17 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
     if(ready){menu();send('oppdatering',ready);if(win&&!win.isVisible())restart(false)}
     return ready;
   }
+  // Installerte skall har en fast preload.js. Nye kall går derfor gjennom lesing, skriving og kopiering med egne navn.
+  const ikon=async p=>{if(!/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(p))return'';const i=await app.getFileIcon(p,{size:'large'});return i.isEmpty()?'':i.toDataURL()};
+  const special=(p,d)=>{
+    if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: ukjent tema');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
+    if(p==='slett-kopier:'){for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+    return null};
+  const eksport=a=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});const d=new Date,f=path.join(D,`Alt mulig ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
   const api={
     ready(){confirm();return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>restart(true),show,
     tray:t=>tray?.setToolTip('Alt mulig: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'Alt mulig',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
-    read:p=>fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>fs.promises.writeFile(safe(p,1),String(d)),copy:(a,b)=>fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
+    read:p=>String(p).startsWith('ikon:')?ikon(p.slice(5)):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??fs.promises.writeFile(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
@@ -52,7 +60,7 @@ module.exports=({bundle,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm
   app.whenReady().then(()=>{
     const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; connect-src 'none'";
     protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
-      if(n==='inter.woff2')return new Response(fs.readFileSync(path.join(base,'web',n)),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
+      if(n==='geist.woff2')return new Response(Buffer.from(bundle.files[n],'base64'),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
     win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:560,show:false,icon,title:'Alt mulig',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:strip(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
     win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});

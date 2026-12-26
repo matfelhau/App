@@ -22,7 +22,7 @@ Add-Type -OutputAssembly "$PWD\cs2.exe" -OutputType WindowsApplication -Referenc
 $spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 5; Bilde 'spill'
 $t0=Get-Date; do{ Start-Sleep 5; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $nye=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2').Count }until($nye -or ((Get-Date)-$t0).TotalSeconds -gt 100)
 Start-Sleep 62; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $okt=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2')[0]
-Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
+Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'vet hvor ikonet ligger' ($maalt.apps.'Counter-Strike 2'.p -like '*cs2.exe'); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
 Start-Process $exe; Start-Sleep 6; Bilde 'igjen'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
 if($feil){exit 1}

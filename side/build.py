@@ -8,6 +8,6 @@ open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <meta name="claude:search" content="Dashboard for Windows-PC som viser spilletid, PC-tid og hvordan PC-en har det, med snarveier. I nettleseren vises eksempeldata; som program leses og lagres alt lokalt.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","notifications","menu-bar"]}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>@font-face{font-family:Geist;src:url(../program/src/web/geist.woff2);font-weight:100 900}</style>
 <style>
 '''+r('stil.css')+'</style></head><body>\n'+r('body.html')+'<script type="module">\n'+js+'</script></body></html>\n')
