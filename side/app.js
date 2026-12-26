@@ -24,7 +24,7 @@ let own=null,newV='';
 let store=sample(),demo=true,desk=null,inst=null,child=null,starting=false,loaded=false,note='';
 let page='oversikt',per=7,grain='',game='',shown=30,all=false,auto=false,undone=null;
 let cur=null,last=0,perf=null,info=null,start=[],ais=[];
-function demoLive(){cur={n:'Minecraft',s:Date.now()-47*6e4};perf={c:34,g:71,r:58,top:[['Minecraft',6200],['Google Chrome',2900],['Discord',610],['Claude',540],['Spotify',320]]};
+function demoLive(){cur={n:'Minecraft',s:Date.now()-47*6e4};perf={c:34,g:71,r:58,top:[['Minecraft',6200],['Google Chrome',2900],['Discord',610],['Claude',540],['Spotify',320]]};PCL.length=0;[[18,12,41],[22,15,42],[20,40,46],[31,62,52],[28,68,55],[40,74,56],[36,70,57],[33,78,57],[45,73,58],[38,69,58],[30,75,58],[34,71,58]].forEach(([c,g,r],i)=>pcLogg({c,g,r},Date.now()-(11-i)*54e3));
   info={cpu:'Sample processor',gpu:'Sample graphics card',ram:32,up:26,disks:[['C:',212,931],['D:',1240,1863]]};ais=[{a:'c',id:'1',t:Date.now()-2e4,w:'My game'},{a:'x',id:'2',t:Date.now()-26e5,w:'Website'},{a:'c',id:'3',t:Date.now()-9e6,w:'My game'}]}
 if(location.protocol==='app:'){store=fresh();demo=false}else{demoLive();store.sess.push({n:'Minecraft',s:Date.now()-47*6e4,e:Date.now(),m:47})}
 try{const v=localStorage.getItem('altmulig-periode'),p=+v;if(v!==null&&PER.some(x=>x[0]===p))per=p}catch{}
@@ -87,7 +87,7 @@ async function load(){
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
   for(const g in NAVN){const n=NAVN[g];for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}}for(const x of s.sess)if(x?.n===g)x.n=n;if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}}
-  store=s;loaded=true;demo=false;look();cur=null;perf=null;info=null;ais=[];last=0;
+  store=s;loaded=true;demo=false;look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
     for(const x of o.sessions||[]){if(!x.n||!(x.m>0)||!x.s)continue;c++;store.sess.push({n:x.n,s:x.s,e:x.s+x.m*6e4,m:x.m});const d=day(x.s);d.a[x.n]=(has(d.a,x.n)?d.a[x.n]:0)+x.m;if(!has(store.apps,x.n))store.apps[x.n]={c:'Spill'};for(let q=0;q<x.m;q+=10)d.h[new Date(x.s+q*6e4).getHours()]+=Math.min(10,x.m-q)}
@@ -128,7 +128,7 @@ while($true){ $i++;
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
   if(m.k==='t')seen(m);
-  else if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};}
+  else if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])};
   else if(m.k==='s')start=L(m.l).filter(x=>x.n&&x.id);
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
@@ -257,7 +257,7 @@ const period=()=>sel('per',per,PER,'Period','calendar');
 const nightBtn=()=>{const q=night();return q?`<button class="bt bk" data-do="group" data-id="${esc(q)}">${ic('play')}Start ${esc(vis(q).toLowerCase())}</button>`:`<button class="bt bk" data-do="newlink" data-id="Game night">${ic('play')}Set up game night</button>`};
 const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Playing now</span><b class="el">${esc(G.n)}</b></div><span class="m">${dur(nowMin())}</span></div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Last played</span><b class="el">${esc(l.n)}</b></div><span class="m">${since(l.e)}</span></div>`:''};
 const aiBox=()=>{const a=ais[0];return a?`<button class="now" data-do="ais">${ico(a.a==='c'?'Claude':'ChatGPT')}<div><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><b class="el">${esc(a.w||'No folder')}</b></div>${Date.now()-a.t<12e4?tag('Working now','gr'):`<span class="m">${since(a.t)}</span>`}</button>`:''};
-const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">More</button>':'')+(perf?line('Processor',perf.c+'%',perf.c)+line('Graphics card',perf.g===null?'–':perf.g+'%',perf.g||0)+line('Memory',perf.r+'%',perf.r)+(D?line('Disk '+D[0],nf(D[1])+' GB free',(1-D[1]/D[2])*100):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))+aiBox()};
+const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',perf&&pcTid()?pcTid():info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">More</button>':'')+(perf?pcLinje('Processor',perf.c+'%',1,perf.c)+(perf.g===null?line('Graphics card','–',0):pcLinje('Graphics card',perf.g+'%',2,perf.g))+pcLinje('Memory',perf.r+'%',3,perf.r)+(D?line('Disk '+D[0],nf(D[1])+' GB free',(1-D[1]/D[2])*100):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))+aiBox()};
 const sesRows=S=>{const G=playing();return S.map(x=>{const on=G?.n===x.n&&Date.now()-x.e<GAP&&x===S[0];return[name(x.n),nearT(x.s),`${klok(x.s)}${on?'':'–'+klok(x.e)}`,dur(x.m),on?tag('Playing now','gr'):tag('Done','ga')]})},SH5=['Game','Day','Time','Length','Status'],NOSES='Games from Steam, Epic, Xbox and Riot show up here by themselves.';
 const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" data-app="${esc(n)}" aria-label="Type for ${esc(vis(n))}">${[...CATS,HIDE].map(x=>`<option value="${x}" ${x===c?'selected':''}>${visT(x)}</option>`).join('')}</select>`};
 const box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0">${h}</div><div class="end"><button class="bt bk" data-do="close">Close</button></div></div>`;if(!$('dlg').open)$('dlg').showModal()};
@@ -282,8 +282,7 @@ spill(){
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',period()+nightBtn(),
   kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} the period before`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
   two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`])}).join('')||empty('The games you play most show up here.'))+nowBox())+
-  `<section class="tb">${hdr('Latest sessions','','<a class="bt" href="#okter">Show all</a>')}${table(SH5,sesRows(R.slice(0,3)),NOSES)}</section>
-  ${ALL.length?`<section class="tb">${hdr('All games','','')}${table(['Game',plab(),'Total','Last played','Status'],ALL.map(n=>{const k=-until(ls[n]);return[name(n),g.get(n)?dur(g.get(n)):'–',dur(tm[n]),near(k),G?.n===n?tag('Playing now','gr'):k<7?tag('Active','bl'):tag('Paused','ga')]}),'')}</section>`:''}`];
+  spillene()];
 },
 'pc-tid'(){
   const N=len(),pv=prev(),tot=span(N-1,0),A=group(N-1,0,'','a'),L=rank(A),C=rank(group(N-1,0,'','c')),days=Math.min(N,Math.max(1,age()+1));
@@ -332,7 +331,7 @@ let feilet=false;function status(){
 }
 function look(){const t=store.theme||'system';if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Update to ${v}`;if(page==='innstillinger')soft()}
-function draw(){
+function draw(){spn=0;
   status();const[t,s,c,h]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.hash?`a[href="${a.hash}"]`:'';
   $('where').textContent=t;$('head').innerHTML=`<div><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;settInn();
   if(!$('nav').children.length){const l=([p,n,i])=>`<a href="#${p}">${ic(i)}${n}</a>`;$('nav').innerHTML='<h6>Overview</h6>'+PAGES.slice(0,-1).map(l).join('');$('nav2').innerHTML=l(PAGES.at(-1))}
@@ -362,14 +361,10 @@ function linkForm(g=''){
 /* ---------- Søk ---------- */
 let hits=[];
 function find(){
-  const q=$('q').value.trim().toLowerCase(),m=n=>n.toLowerCase().includes(q),o=[];if(q){
-    PAGES.filter(p=>m(p[1])).forEach(p=>o.push([p[1],'Page',()=>location.hash=p[0]]));
-    store.links.filter(l=>m(l.n)).forEach(l=>o.push([l.n,'Open',()=>launch(l)]));[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(vis(g))))].forEach(g=>o.push([vis(g),'Open all',()=>openAll(g)]));
-    start.filter(a=>m(a.n)).slice(0,5).forEach(a=>o.push([a.n,'Open',()=>launch({n:a.n,u:'app:'+a.id})]));
-  }
-  hits=o.filter((x,i)=>o.findIndex(y=>y[0]===x[0]&&y[1]===x[1])===i).slice(0,8);$('hits').hidden=!q;$('hits').innerHTML=hits.map(([a,b],i)=>`<button type="button" data-hit="${i}"><span class="el">${esc(a)}</span><span class="m s">${b}</span></button>`).join('');
+  const q=$('q').value.trim().toLowerCase(),G=q?treff(q):[];hits=G.flatMap(g=>g[1]);let i=0;$('hits').hidden=!q;
+  $('hits').innerHTML=G.map(([t,H])=>`<h6>${t}</h6>`+H.map(([b,n,x])=>`<button type="button" data-hit="${i}" class="${i++?'':'on'}">${b}<b class="el">${esc(n)}</b><span class="m s">${esc(x)}</span></button>`).join('')).join('')||'<p class="m empty">No matches</p>';
 }
-const pick=i=>{hits[i]?.[2]();$('q').value='';find();$('q').blur()};
+const pick=i=>{hits[i]?.[3]();$('q').value='';find();$('q').blur()};
 $('q').oninput=find;$('sf').onsubmit=e=>{e.preventDefault();pick(0)};$('hits').onclick=e=>{const b=e.target.closest('[data-hit]');if(b)pick(+b.dataset.hit)};
 addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.activeElement?.matches('input,textarea,select')&&!$('dlg').open){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&document.activeElement===$('q')){$('q').value='';find()}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sf'))$('hits').hidden=true});
@@ -387,7 +382,7 @@ const DO={
   wipeyes:async()=>{$('dlg').close();store={...store,days:{},sess:[],apps:{},imported:true};cur=null;last=0;try{await save();await desk.fs.writeFile('slett-kopier:','');say('Everything tracked has been deleted.')}catch(e){say('The backups weren’t deleted: '+grunn(e))}draw()},
   logg:()=>{$('dlg').innerHTML=`<div class="f"><h2>Error log</h2><p class="m">Stored only here. Copy the text if you want to send it to whoever makes the app.</p><textarea class="in lg" readonly>${esc(LOGG.join('\n'))}</textarea><div class="end"><button class="bt" data-do="close">Close</button><button class="bt bk" data-do="logkopi">Copy</button></div></div>`;$('dlg').showModal()},
   logkopi:()=>{const t=document.querySelector('.lg');t.select();const g=document.execCommand('copy');$('dlg').close();say(g?'Error log copied.':'Couldn’t copy the error log.')},
-  all:()=>{all=!all;draw()},kort:id=>{valgt=id;draw();$('main').scrollTo({top:0,behavior:'smooth'})},
+  all:()=>{all=!all;draw()},allekort:()=>{alleKort=!alleKort;draw()},kort:id=>{valgt=id;draw();$('main').scrollTo({top:0,behavior:'smooth'})},
   kortbilde:async()=>{const K=samling().filter(x=>rang(x.m)!==TOM),x=K.find(x=>x.n===valgt)||K[0];if(!x)return;try{await desk.fs.writeFile('bilde:'+x.n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim().slice(0,80),KORT.get('S'+x.n).e.toDataURL('image/png'));say('The card is in Downloads.')}catch(e){say('Couldn’t save the card: '+grunn(e))}},
   more:()=>{shown+=30;draw()},
   pcmore:()=>box('Your PC now',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}.</p>`:''}<h3>Using the most memory</h3>${perf.top.map(([n,m])=>line(n,m>=1024?nf(m/1024,1)+' GB':m+' MB',m/(perf.top[0][1]||1)*100)).join('')}<h3>Storage</h3>${(info?.disks||[]).map(([n,f,s])=>line(n+(f/s<.1?' is almost full':''),nf(f)+' GB free',(1-f/s)*100)).join('')||empty('Reading the disks …')}`),

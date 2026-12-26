@@ -1,0 +1,9 @@
+/* Søket: spillene dine, det du kan åpne, og sidene. Settes inn foran app.js av build.py. */
+// Hvert treff er [ikon, navn, tekst til høyre, det som skjer]. «Open all» ligger sist, så Enter aldri åpner en hel gruppe ved et uhell.
+function treff(q){
+  const m=n=>n.toLowerCase().includes(q),gå=(h,f)=>()=>{f?.();if(location.hash==='#'+h)draw();else location.hash=h},sy=i=>`<span class="sy">${ic(i)}</span>`,L=store.links.filter(l=>m(l.n)),navn=new Set(L.map(l=>l.n.toLowerCase()));
+  return[['Games',samling().filter(x=>x.m>=1&&m(x.n)).slice(0,4).map(x=>[ico(x.n),x.n,dur(x.m),gå('okter',()=>{game=x.n;shown=30})])],
+    ['Open',[...L.map(l=>[ico(l.n),l.n,vis(l.g||''),()=>launch(l)]),...start.filter(a=>m(a.n)&&!navn.has(a.n.toLowerCase())).map(a=>[ico(a.n),a.n,'',()=>launch({n:a.n,u:'app:'+a.id})])].slice(0,5)],
+    ['Pages',PAGES.filter(p=>m(p[1])).slice(0,4).map(p=>[sy(p[2]),p[1],'',gå(p[0])])],
+    ['Open a whole group',[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(vis(g))))].slice(0,2).map(g=>[sy('play'),vis(g),fl(store.links.filter(l=>l.g===g).length,'shortcut'),()=>openAll(g)])]].filter(g=>g[1].length);
+}
