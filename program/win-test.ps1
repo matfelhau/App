@@ -12,7 +12,11 @@ $i=Get-Item ut\Alt-mulig-installer.exe; Start-Process $i.FullName '/S' -Wait; St
 $exe="$env:LOCALAPPDATA\Programs\alt-mulig\Alt mulig.exe"; if(-not (Test-Path $exe)){ $exe=(Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Alt mulig.exe' | Select-Object -First 1).FullName }
 Ok 'installert' ([bool]$exe) ("$exe, installasjonsfil "+[int]($i.Length/1MB)+' MB')
 Ok 'snarvei paa skrivebordet' (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Alt mulig.lnk"); Ok 'snarvei i Start' ((Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Alt mulig.lnk').Count -gt 0)
-$D="$env:LOCALAPPDATA\AltMulig"; New-Item -ItemType Directory -Force $D | Out-Null; '{"v":1,"days":{"2026-12-25":{"a":{"Valheim":90,"Minecraft":1500},"h":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,45,0,0,0,0],"ai":[]}},"sess":[],"apps":{"Valheim":{"c":"Spill"},"Minecraft":{"c":"Spill"}},"imported":true}' | Set-Content -Encoding ascii "$D\data.json"
+$D="$env:LOCALAPPDATA\AltMulig"; New-Item -ItemType Directory -Force $D | Out-Null; '{"v":1,"days":{"2026-12-25":{"a":{"Valheim":90,"Minecraft":1500,"Genshin Impact":3300},"h":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,45,0,0,0,0],"ai":[]}},"sess":[],"apps":{"Valheim":{"c":"Spill"},"Minecraft":{"c":"Spill"},"Genshin Impact":{"c":"Spill"}},"imported":true}' | Set-Content -Encoding ascii "$D\data.json"
+# Et liksom-Genshin med eget ikon, som bare staar i spillisten til Windows.
+'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Genshin"; Application.Run(f); } }' | Set-Content g.cs
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe "/win32icon:$PWD\ut\ikon.ico" "/out:$PWD\GenshinImpact.exe" /r:System.Windows.Forms.dll g.cs
+$k='HKCU:\System\GameConfigStore\Children\alt-mulig-test'; New-Item $k -Force | Out-Null; Set-ItemProperty $k MatchedExeFullPath "$PWD\GenshinImpact.exe"
 Start-Process $exe; Start-Sleep 40; Bilde 'app'
 $P=@(Get-Process 'Alt mulig' -ErrorAction SilentlyContinue); Ok 'appen kjorer' ($P.Count -gt 0); $v=(Get-Content src\bundle.json -Raw | ConvertFrom-Json).v
 $s=Get-Content "$D\program\state.json" -Raw | ConvertFrom-Json; Ok 'appen kom i gang' ($s.ok -eq $v) ($s | ConvertTo-Json -Compress)
@@ -23,7 +27,13 @@ Add-Type -OutputAssembly "$PWD\cs2.exe" -OutputType WindowsApplication -Referenc
 $spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 5; Bilde 'spill'
 $t0=Get-Date; do{ Start-Sleep 5; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $nye=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2').Count }until($nye -or ((Get-Date)-$t0).TotalSeconds -gt 100)
 Start-Sleep 62; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $okt=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2')[0]
-Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'vet hvor ikonet ligger' ($maalt.apps.'Counter-Strike 2'.p -like '*cs2.exe'); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
+Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'vet hvor ikonet ligger' ($maalt.apps.'Counter-Strike 2'.p -like '*cs2.exe'); Ok 'ikon uten at spillet er startet' ($maalt.apps.'Genshin Impact'.p -like '*GenshinImpact.exe'); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
 Start-Process $exe; Start-Sleep 14; Bilde 'igjen'; Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('/samlekort'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; Bilde 'samlekort'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
+# Spill som kjorer som administrator: maaleren er vanlig bruker og faar ikke stien paa vanlig maate.
+$g=Start-Process "$PWD\GenshinImpact.exe" -PassThru; Start-Sleep 2
+$kode=(Get-Content src\bundle.json -Raw | ConvertFrom-Json).files.'maling.txt'; $kode=$kode.Substring(0,$kode.IndexOf('$names=@{}'))
+"$kode"+"; `$w=[string](Get-CimInstance Win32_Process -Filter 'ProcessId=$($g.Id)').ExecutablePath; `$adm=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); ('admin='+`$adm+' vanlig=['+`$w+'] ny=['+[AltMulig.Win]::PathOf($($g.Id))+']') | Out-File '$PWD\sti.txt'" | Set-Content -Encoding utf8 "$PWD\sti.ps1"
+runas /trustlevel:0x20000 "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PWD\sti.ps1"; Start-Sleep 15
+$sti="$(Get-Content sti.txt -Raw -ErrorAction SilentlyContinue)" -replace '\s+',' '; Ok 'sti til spill som kjorer som administrator' ($sti -match 'ny=\[.*GenshinImpact\.exe\]') $sti; Stop-Process $g
 if($feil){exit 1}
