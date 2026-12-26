@@ -33,5 +33,9 @@ async()=>{ // Store grupper
   ok('Spillkveld heter Game night og står først',(await p.alle('.gc h2'))[0]==='Game night',await p.alle('.gc h2'));ok('uten gruppe står sist',(await p.alle('.gc h2')).at(-1)==='No group');ok('alle snarveiene er med',await p.locator('.gi [data-do=open]').count()===23);ok('ett program har ingen Open all',await p.locator('.gc [data-do=group]').count()===1);
   for(const w of[900,600,420]){await p.setViewportSize({width:w,height:900});await p.clock.runFor(50);ok('gruppene får plass ved '+w,await p.bred())}
   await p.setViewportSize({width:1200,height:900});await p.focus('.gi [data-do=open]');await p.keyboard.press('Tab');{const f=await p.evaluate(()=>{const e=document.activeElement;return[e.className,getComputedStyle(e).opacity,e.matches(':focus-visible')]});ok('fjern-knappen synes med tastatur',f[0]==='rm'&&f[1]==='1',f)};await p.context().close()},
+async()=>{ // Forbokstaver i søket, og ikoner i Most played
+  const p=await apne(data({[dag(0)]:{'Counter-Strike 2':90,"Baldur's Gate 3":60,'Hades II':30}},{apps:sp('Counter-Strike 2',"Baldur's Gate 3",'Hades II')}),'spill');const søk=async t=>{await p.fill('#q',t);return(await p.alle('#hits button b')).join()};
+  ok('cs og cs2 finner Counter-Strike 2',await søk('cs')==='Counter-Strike 2'&&await søk('cs 2')==='Counter-Strike 2',await søk('cs'));ok('bg3 finner Baldur’s Gate 3',await søk('bg3')==="Baldur's Gate 3",await søk('bg3'));ok('én bokstav leter bare i navnene',!/Counter/.test(await søk('q')));await p.fill('#q','');
+  ok('Most played har ikonene til spillene',await p.locator('.pr.ik .app').count()===3);ok('ingen strek inntil kortet under',await p.locator('.pr:has(+.now)').evaluateAll(e=>e.every(x=>getComputedStyle(x).borderBottomWidth==='0px')));await p.context().close()},
 ].map(f=>f()));
 ok('ingen sidefeil',!errs.length,errs);await b.close();console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)})().catch(e=>{console.error(e);process.exit(2)});
