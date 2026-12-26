@@ -2,7 +2,6 @@ name: Bygg
 on:
   push:
     branches: [main]
-    tags: ['v*']
     paths-ignore: ['README.md']
 permissions:
   contents: write
@@ -17,7 +16,15 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm ci
-      - run: npm run bygg
+      - run: npx electron-builder --win nsis --publish never
+      - name: Lag installasjonsfilen
+        shell: powershell
+        run: |
+          Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
+          if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
+          $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
+          & $m -INPUTCHARSET UTF8 -V2 installer.nsi
+          if($LASTEXITCODE){ exit 1 }
       - name: Test på Windows
         shell: powershell
         run: ./win-test.ps1
@@ -36,8 +43,3 @@ jobs:
           git add -- *.png
           git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra testen på Windows"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" testbilder
-      - name: Legg ut installasjonsfilen
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$GITHUB_REF_NAME" ut/Alt-mulig-installer.exe --title "Alt mulig ${GITHUB_REF_NAME#v}" --notes "Last ned Alt-mulig-installer.exe og åpne den. Har du appen fra før, oppdaterer den seg selv."
