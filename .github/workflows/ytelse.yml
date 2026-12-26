@@ -2,6 +2,7 @@ name: Ytelse
 on:
   push:
     branches: ['claude/project-thread-fva5jk']
+    paths: ['.github/workflows/ytelse.yml', 'program/ytelse.ps1']
 permissions:
   contents: read
 jobs:
@@ -34,7 +35,7 @@ jobs:
         run: ./win-test.ps1
       - name: Opptatt prosessor
         shell: powershell
-        run: ./last-test.ps1
+        run: ./last-test.ps1 -Prioritet High
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'bilder-${{ matrix.utgave }}', path: program/bilder }
