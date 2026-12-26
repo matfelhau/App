@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\"]') }}" } }
     runs-on: windows-latest
     timeout-minutes: 25
     defaults: { run: { working-directory: program } }
@@ -23,14 +23,25 @@ jobs:
         run: ./hopp-test.ps1
       - name: Installer
         if: matrix.del != 'hopp'
-        shell: powershell
+        shell: pwsh
         run: |
           Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
           if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
           $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
           & $m -INPUTCHARSET UTF8 -V2 installer.nsi
           if($LASTEXITCODE){ exit 1 }
-          Start-Process ut\Alt-mulig-installer.exe '/S' -Wait
+          $fil=(Get-ChildItem ut -Filter *installer.exe | Select-Object -First 1).FullName
+          if('${{ matrix.del }}' -eq 'navn'){
+            # Den gamle installasjonen, slik den ligger på PC-er: navn, snarveier og det som er låst i 0.2.0.
+            Move-Item $fil ny-installer.exe; Copy-Item ../oppdatering.json ny-utgave.json; Copy-Item ut\ikon.ico ikon.ico; Remove-Item -Recurse -Force ut
+            git show 1b214f2:oppdatering.json | Out-File -Encoding utf8 for-utgave.json
+            git checkout 1b214f2 -- package.json installer.nsi src; Copy-Item test\bundle-0.2.0.json src\bundle.json -Force
+            npx electron-builder --win dir --publish never; Copy-Item ikon.ico ut\ikon.ico
+            & $m -INPUTCHARSET UTF8 -V2 installer.nsi
+            if($LASTEXITCODE){ exit 1 }
+            $fil=(Resolve-Path ut\Alt-mulig-installer.exe).Path
+          }
+          Start-Process $fil '/S' -Wait
           npm i --no-save playwright-core
       - name: Bremser appen spill
         if: matrix.del == 'bremse'
