@@ -22,3 +22,4 @@ a.lnk{color:inherit}.apps{grid-template-columns:repeat(auto-fill,minmax(172px,1f
 .own #top{app-region:drag;flex-wrap:nowrap;padding-right:150px;user-select:none}.own #top .logo,.own #top .logo+.pill{display:none}.own #top button{app-region:no-drag}
 .own #top .pill{min-height:34px;font-size:14px;overflow:hidden;text-overflow:ellipsis}.own #side,.own main{overflow-y:auto}
 @media(max-width:820px){.own #app{grid-template-rows:48px auto minmax(0,1fr);gap:0 0}.own #side{max-height:42vh;margin-bottom:10px}}
+.own #side,.own main{scrollbar-width:thin;scrollbar-color:var(--bar2) transparent}
