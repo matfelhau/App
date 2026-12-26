@@ -30,14 +30,15 @@ try{const v=localStorage.getItem('altmulig-periode'),p=+v;if(v!==null&&PER.some(
 const GAMES={'fortniteclient-win64-shipping':'Fortnite',cs2:'Counter-Strike 2',rocketleague:'Rocket League','valorant-win64-shipping':'VALORANT','league of legends':'League of Legends','minecraft.windows':'Minecraft',robloxplayerbeta:'Roblox',gta5:'Grand Theft Auto V',gta5_enhanced:'Grand Theft Auto V',r5apex:'Apex Legends',r5apex_dx12:'Apex Legends',overwatch:'Overwatch 2',wow:'World of Warcraft',cod:'Call of Duty',dota2:'Dota 2',genshinimpact:'Genshin Impact','osu!':'osu!'};
 const KIND={Nett:/^(chrome|msedge|firefox|brave|opera|opera_gx|vivaldi|arc|zen)$/,Prat:/^(discord|teams|ms-teams|slack|telegram|whatsapp.*|signal|zoom|skype|ts3client.*|teamspeak)$/,Musikk:/^(spotify|applemusic|tidal|itunes)$/,AI:/^(claude|chatgpt.*|codex|ollama.*|lm studio|cursor)$/,Video:/^(vlc|mpc-hc.*|netflix|plex.*|mpv)$/,Lage:/^(code|devenv|rider.*|idea64|blender|unity|unrealeditor|photoshop|gimp.*|figma|obs64|openshot.*|godot.*|windowsterminal|powershell|pwsh|audacity|resolve|winword|excel|powerpnt|notepad.*)$/};
 const TAGS={YouTube:'Video',Twitch:'Video',Netflix:'Video',ChatGPT:'AI',Claude:'AI',Gemini:'AI',Reddit:'Nett',Minecraft:'Spill'};
-const NOT=/^(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|unrealengine|ue_[\d.]+)$/i,FOLD=/\\(?:steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games)\\([^\\]+)\\/i;
+const NOT=/^(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|unrealengine|ue_[\d.]+)$/i,FOLD=/\\(?:steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games|amazon games\\library|battlestategames|wegame\\apps)\\([^\\]+)\\/i;
 const SKIP=/^(|idle|lockapp|logonui|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|screenclippinghost)$/;
+const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
   const k=(m.n||'').toLowerCase();if(SKIP.test(k))return null;
   if(m.t)return[m.t,TAGS[m.t]||'Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
   const f=FOLD.exec(m.p||'');if(f&&!NOT.test(f[1]))return[f[1],'Spill'];
   if(k==='explorer')return['Filutforsker','Annet'];if(k==='applicationframehost')return['Windows-app','Annet'];
-  const c=Object.keys(KIND).find(c=>KIND[c].test(k))||'Annet',d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
+  const c=Object.keys(KIND).find(c=>KIND[c].test(k))||(KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
 }
 const catOf=n=>has(store.apps,n)?store.apps[n].c:'Annet';
 const day=(t=Date.now())=>store.days[key(t)]||={a:{},h:Array(24).fill(0),ai:[]};
@@ -45,7 +46,7 @@ const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
 const AWAY=()=>(store.away||5)*60; // så mange sekunder uten mus og tastatur før vi regner deg som borte
 function seen(m,now=Date.now()){
   const dt=last?Math.min(now-last,12e3)/6e4:0;last=now;const w=who(m);if(!w){cur=null;return}
-  const[n,c]=w;if(!has(store.apps,n))store.apps[n]={c};if(m.p&&!m.t&&store.apps[n].p!==m.p)store.apps[n].p=m.p;const k=catOf(n);if(k===HIDE){cur=null;return}
+  const[n,c]=w;if(!has(store.apps,n))store.apps[n]={c};else if(c==='Spill'&&store.apps[n].c==='Annet'&&!store.apps[n].u){store.apps[n].c=c;dirty=true}if(m.p&&!m.t&&store.apps[n].p!==m.p)store.apps[n].p=m.p;const k=catOf(n);if(k===HIDE){cur=null;return}
   if(m.i>=(k==='Spill'?1e9:k==='Video'?7200:AWAY())){cur=null;return}
   if(cur?.n!==n)cur={n,s:now};if(!dt)return;const d=day(now);d.a[n]=(has(d.a,n)?d.a[n]:0)+dt;d.h[new Date(now).getHours()]+=dt;dirty=true;
   if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n);if(o&&now-o.e<GAP){o.e=now;o.m+=dt}else store.sess.push({n,s:now-dt*6e4,e:now,m:dt})}
@@ -72,13 +73,13 @@ function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return 
 /* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ---------- */
 const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $u=New-Object Text.UTF8Encoding $false;
 function Send($o){ [Console]::Out.WriteLine([Convert]::ToBase64String($u.GetBytes((ConvertTo-Json -Compress -Depth 5 -InputObject $o)))); [Console]::Out.Flush() }
-$def='[DllImport(~user32.dll~)] static extern IntPtr GetForegroundWindow(); [DllImport(~user32.dll~)] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport(~user32.dll~, CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [StructLayout(LayoutKind.Sequential)] struct LII { public uint cb; public uint t; } [DllImport(~user32.dll~)] static extern bool GetLastInputInfo(ref LII i); public static int Front(){ uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return (int)p; } public static string Title(){ StringBuilder s=new StringBuilder(512); GetWindowText(GetForegroundWindow(), s, 512); return s.ToString(); } public static int Idle(){ LII i=new LII(); i.cb=8; if(!GetLastInputInfo(ref i)) return 0; return (int)(unchecked((uint)Environment.TickCount-i.t)/1000); }'.Replace('~',[string][char]34);
+$def='[DllImport(~user32.dll~)] static extern IntPtr GetForegroundWindow(); [DllImport(~user32.dll~)] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport(~user32.dll~, CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [StructLayout(LayoutKind.Sequential)] struct LII { public uint cb; public uint t; } [DllImport(~user32.dll~)] static extern bool GetLastInputInfo(ref LII i); public static int Front(){ uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return (int)p; } public static string Title(){ StringBuilder s=new StringBuilder(512); GetWindowText(GetForegroundWindow(), s, 512); return s.ToString(); } [DllImport(~kernel32.dll~, CharSet=CharSet.Unicode)] static extern uint QueryDosDevice(string d, StringBuilder t, int n); [StructLayout(LayoutKind.Sequential)] struct PII { public IntPtr id; public ushort len; public ushort max; public IntPtr buf; } [DllImport(~ntdll.dll~)] static extern int NtQuerySystemInformation(int c, ref PII i, int n, IntPtr r); public static string PathOf(int id){ PII p=new PII(); p.id=(IntPtr)id; p.max=2080; p.buf=Marshal.AllocHGlobal(2080); try{ if(NtQuerySystemInformation(88, ref p, Marshal.SizeOf(p), IntPtr.Zero)!=0) return ~~; string s=Marshal.PtrToStringUni(p.buf, p.len/2); foreach(string d in Environment.GetLogicalDrives()){ string k=d.Substring(0,2); StringBuilder t=new StringBuilder(512); if(QueryDosDevice(k, t, 512)>0 && s.StartsWith(t.ToString()+~\\~, StringComparison.OrdinalIgnoreCase)) return k+s.Substring(t.Length); } return ~~; } finally { Marshal.FreeHGlobal(p.buf); } } public static int Idle(){ LII i=new LII(); i.cb=8; if(!GetLastInputInfo(ref i)) return 0; return (int)(unchecked((uint)Environment.TickCount-i.t)/1000); }'.Replace('~',[string][char]34);
 try{ Add-Type -Namespace AltMulig -Name Win -UsingNamespace System.Text -MemberDefinition $def -ErrorAction Stop }catch{ Send @{k='e';m=[string]$_.Exception.Message} };
 $names=@{}; $dirs=@{}; $i=-1;
 while($true){ $i++;
  $id=0; $idle=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle() }catch{}; $n=''; $x=$null; $tag='';
  if($id -gt 0){ $n=[string](Get-Process -Id $id).ProcessName; $key=[string]$id+$n; $x=$names[$key];
-  if(-not $x){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $x=@{p=$path;d=$d}; $names[$key]=$x };
+  if(-not $x){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath; if(-not $path){ try{ $path=[AltMulig.Win]::PathOf($id) }catch{} }; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $x=@{p=$path;d=$d}; $names[$key]=$x };
   if($n -match '^javaw?$'){ if([AltMulig.Win]::Title() -match 'Minecraft'){$tag='Minecraft'} }
   elseif($n -match '^(chrome|msedge|firefox|brave|opera|vivaldi|arc|zen)$'){ if([AltMulig.Win]::Title() -match '(YouTube|Twitch|Netflix|ChatGPT|Claude|Gemini|Reddit)(?=( [-\u2013\u2014] [^-\u2013\u2014]*){1,2}$| (og|and) \d+|$)'){$tag=$Matches[1]} } };
  Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle};
@@ -92,7 +93,11 @@ while($true){ $i++;
   $fs=@(Get-ChildItem (Join-Path $cc 'projects/*/*.jsonl') -File | ForEach-Object { @{a='c';f=$_} }) + @(Get-ChildItem (Join-Path $cx 'sessions') -Recurse -Filter 'rollout-*.jsonl' -File | ForEach-Object { @{a='x';f=$_} });
   $l=@($fs | Where-Object { $_.f.LastWriteTime -gt $lim } | ForEach-Object { $f=$_.f; $w=$dirs[$f.FullName]; if($w -eq $null){ $w=''; try{ $s=New-Object IO.FileStream($f.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]7); $b=New-Object byte[] 65536; $r=$s.Read($b,0,65536); $s.Close(); if($u.GetString($b,0,$r) -match '\x22cwd\x22:\x22((?:[^\x22\\]|\\.)*)\x22'){ $w=($Matches[1] -split '[\\/]+' | Where-Object { $_ } | Select-Object -Last 1) } }catch{}; if($w -or $f.Length -gt 65536){ $dirs[$f.FullName]=[string]$w } }; @{a=$_.a;id=$f.BaseName.Substring([Math]::Max(0,$f.BaseName.Length-12));t=[long]($f.LastWriteTimeUtc-[datetime]'1970-01-01').TotalMilliseconds;w=[string]$w} });
   Send @{k='a';l=$l} };
- if($i -eq 0){ Send @{k='s';l=@(Get-StartApps | ForEach-Object { @{n=$_.Name;id=$_.AppID} })} };
+ if($i -eq 0){ Send @{k='s';l=@(Get-StartApps | ForEach-Object { @{n=$_.Name;id=$_.AppID} })};
+  $r='HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache'; $g=@(Get-ChildItem 'HKCU:\System\GameConfigStore\Children' | ForEach-Object { $_.GetValue('MatchedExeFullPath') } | Where-Object { $_ }); $q=$g + @((Get-Item $r).Property | ForEach-Object { $_ -replace '\.(FriendlyAppName|ApplicationCompany)$','' });
+  $q+=@(Get-ChildItem 'HKCU:\Software\Cognosphere\HYP\*','HKCU:\Software\miHoYo\HYP\*' | ForEach-Object { $_.GetValue('GameInstallPath') } | Where-Object { $_ } | ForEach-Object { Get-ChildItem (Join-Path $_ '*.exe') } | ForEach-Object { $_.FullName });
+  $q+=@(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' | ForEach-Object { [string]$_.GetValue('DisplayIcon') -replace ',-?\d+$','' -replace '\x22','' });
+  Send @{k='p';g=$g;l=@($q | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' } | Sort-Object -Unique | Where-Object { Test-Path -LiteralPath $_ })} };
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
@@ -101,6 +106,8 @@ function take(line){
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])};
   else if(m.k==='s')start=L(m.l).filter(x=>x.n&&x.id);
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
+  else if(m.k==='p'){L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
+    const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='e')say('Tidsbruk kan ikke måles på denne PC-en: '+m.m);
   if(dirty&&Date.now()-lastSave>55e3)save();if(!document.hidden)soft();
 }
@@ -152,7 +159,7 @@ const farge=n=>TONE[[...n].reduce((a,x)=>(a*31+x.codePointAt())%9973,7)%TONE.len
 function ico(n,c=''){
   const p=has(store.apps,n)?store.apps[n].p:'';
   if(p&&own){if(!ICO.has(p)){ICO.set(p,'');desk.fs.readFile('ikon:'+p,'utf8').then(u=>{if(/^data:image\/png;base64,[\w+/=]+$/.test(u)){ICO.set(p,u);clearTimeout(ico.t);ico.t=setTimeout(soft,150)}}).catch(()=>{})}const u=ICO.get(p);if(u)return`<img class="app ${c}" src="${u}" alt="">`}
-  const g=has(GLYPH,n)&&GLYPH[n],t=g?g[1]:farge(n);
+  const g=has(GLYPH,n)?GLYPH[n]:catOf(n)==='Spill'&&['gamepad-2','#59626f'],t=g?g[1]:farge(n);
   return`<i class="app ${c}" style="--t:${t}" aria-hidden="true">${g?ic(g[0]):esc([...n][0]?.toUpperCase())}</i>`;
 }
 
@@ -168,7 +175,8 @@ function samling(){
 const BIL=new Map,bilde=(k,hent)=>{if(!BIL.has(k)){BIL.set(k,null);Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|x-icon|svg\+xml)[;,]/.test(u))return;const i=new Image;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(()=>{})}return BIL.get(k)};
 const motiv=n=>{
   const p=own&&has(store.apps,n)?store.apps[n].p:'',i=p&&bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];
-  const g=has(GLYPH,n)&&GLYPH[n][0];if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
+  const l=p&&bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2];
+  const g=has(GLYPH,n)?GLYPH[n][0]:'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
 const kdur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?`${h} t ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 function tegn(x,W){
@@ -178,7 +186,7 @@ function tegn(x,W){
   c.save();c.beginPath();c.rect(p,ay,iw,iw);c.clip();const X=p+iw/2,Y=ay+iw/2,g=c.createRadialGradient(X,ay+iw*.46,0,X,ay+iw*.46,iw*.8);g.addColorStop(0,mix(35));g.addColorStop(.5,mix(92));g.addColorStop(1,mix(48,'#0c0c18'));c.fillStyle=g;c.fillRect(p,ay,iw,iw);
   c.fillStyle='#ffffff21';for(let i=0;i<24;i++){const a=i*Math.PI/12,b=a+Math.PI/24;c.beginPath();c.moveTo(X,Y);c.lineTo(X+Math.cos(a)*W*1.5,Y+Math.sin(a)*W*1.5);c.lineTo(X+Math.cos(b)*W*1.5,Y+Math.sin(b)*W*1.5);c.fill()}
   if(r==='Holo'){c.globalAlpha=.62;c.globalCompositeOperation='color-dodge';c.fillStyle=grad(c.createLinearGradient(p,ay,p+iw,ay+iw),['#ff7ad9','#7a9bff','#6bffe0','#fff27a','#ff8ab0']);c.fillRect(p,ay,iw,iw);c.globalCompositeOperation='source-over';c.fillStyle='#fff';for(let i=0;i<26;i++){const q=p+(i*.618%1)*iw,t=ay+(i*.7549%1)*iw,z=(1.5+i%4)*k;c.globalAlpha=.35+i%3*.25;c.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4,l=j%2?z*.7:z*2;c.lineTo(q+Math.cos(a)*l,t+Math.sin(a)*l)}c.fill()}c.globalAlpha=1}
-  c.shadowColor='#00000055';c.shadowOffsetY=6*k;c.shadowBlur=ekte?14*k:0;if(img){const S=iw*(ekte?.54:.62);c.globalAlpha=vei?.75:1;c.imageSmoothingQuality='high';c.drawImage(img,X-S/2,Y-S/2,S,S)}else if(!has(GLYPH,x.n))txt([...x.n][0]?.toUpperCase()||'?',X,Y+4*k,118,'#fff',700,'center');c.restore();
+  c.shadowColor='#00000055';c.shadowOffsetY=6*k;c.shadowBlur=ekte?14*k:0;if(img){const S=iw*[.62,.54,.34][ekte];c.globalAlpha=vei?.75:1;c.imageSmoothingQuality='high';c.drawImage(img,X-S/2,Y-S/2,S,S)}c.restore();
   const l=p+11*k,R=W-l;c.font=`600 ${11.5*k}px Geist,"Segoe UI",sans-serif`;const rw=c.measureText(r).width;txt(r,R,p+top/2+k,11.5,rc,600,'right');txt(x.n,l,p+top/2+k,14.5,'#1b1b1f',600,'left',R-l-rw-8*k);
   const fy=ay+iw,fh=H-p-fy,D=[[Math.round(x.m)<60?`${Math.round(x.m)} min`:`${nf(Math.floor(Math.round(x.m)/60))} t`,'spilt'],[String(x.best),x.best===1?'dag på rad':'dager på rad'],[x.long?kdur(x.long):'–','lengste økt']];
   const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,'#74747d',400);q+=w[i]+gap});c.restore();
@@ -186,7 +194,7 @@ function tegn(x,W){
 }
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
-const kort=(x,stor,v='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),!!i,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
+const kort=(x,stor,v='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
 const settInn=()=>document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e));
 
 /* ---------- Byggeklosser ---------- */
@@ -362,7 +370,7 @@ const DO={
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Fikk ikke åpnet mappen: '+e.message)}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.id)});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Fikk ikke endret oppstart: '+x.message));if(t.dataset.app!==undefined){store.apps[t.dataset.app].c=t.value;save();if(!$('dlg').open){t.blur();draw()}}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Fikk ikke endret oppstart: '+x.message));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open){t.blur();draw()}}
   if(t.id==='per'||t.id==='grain'||t.id==='game'){if(t.id==='per'){per=+t.value;try{localStorage.setItem('altmulig-periode',per)}catch{}}else if(t.id==='grain')grain=t.value;else{game=t.value;shown=30}t.blur();draw()}
   if(t.id==='away'){store.away=+t.value;save();t.blur()}if(t.id==='measure')toggle()});
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
