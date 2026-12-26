@@ -1,6 +1,6 @@
 # Oppdaterer eldre utgaver, slik de ligger paa PC-er, til den som er ute paa GitHub naa. Dataene skal bli med.
 $ErrorActionPreference='Stop'; $feil=0; $dir="$env:LOCALAPPDATA\AltMulig"
-$ute=(((Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json').Content | ConvertFrom-Json).data | ConvertFrom-Json).v
+for($i=0;$i -lt 6;$i++){ try{ $ute=(((Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json').Content | ConvertFrom-Json).data | ConvertFrom-Json).v; break }catch{ Start-Sleep 20 } }; if(-not $ute){ throw 'GitHub svarte ikke' }
 $gml="$env:RUNNER_TEMP\gammel"; Copy-Item -Recurse ut\win-unpacked $gml
 npx --no-install asar extract "$gml\resources\app.asar" "$env:RUNNER_TEMP\kode"; Copy-Item test\bundle-0.2.0.json "$env:RUNNER_TEMP\kode\src\bundle.json" -Force
 npx --no-install asar pack "$env:RUNNER_TEMP\kode" "$gml\resources\app.asar"
