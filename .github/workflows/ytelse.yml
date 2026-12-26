@@ -2,6 +2,7 @@ name: Ytelse
 on:
   push:
     branches: ['claude/project-thread-fva5jk']
+    paths: ['.github/workflows/ytelse.yml', 'program/ytelse.ps1']
 permissions:
   contents: read
 jobs:
