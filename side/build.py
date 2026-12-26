@@ -1,7 +1,7 @@
 import os
 D=os.path.dirname(os.path.abspath(__file__))+'/'
 r=lambda f:open(D+f,encoding='utf8').read()
-js=r('app.js');assert '</script' not in js
+js=r('feil.js')+r('dager.js')+r('forslag.js')+r('app.js');assert '</script' not in js
 open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8">
 <title>Alt mulig</title>
