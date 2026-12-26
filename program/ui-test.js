@@ -15,7 +15,7 @@ function data(slag){
 }
 const stopp=()=>sh('taskkill /F /T /IM "Alt mulig.exe"');
 async function start(slag){stopp();await wait(1500);if(slag)fs.writeFileSync(path.join(APP,'data.json'),JSON.stringify(data(slag)));const a=await _electron.launch({executablePath:EXE,args:[]}),p=await a.firstWindow();p.on('pageerror',e=>ok(`feil på siden (${slag})`,false,e.message));await p.waitForSelector('h1');await wait(2500);return[a,p]}
-const SIDER=['oversikt','spill','pc-tid','okter','samlekort','snarveier','innstillinger'];
+const SIDER=['oversikt','spill','pc-tid','okter','samlekort','snarveier','challenges','innstillinger'];
 (async()=>{
   for(const slag of['tom','lite','mye']){
     const[a,p]=await start(slag);

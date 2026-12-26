@@ -5,7 +5,7 @@ function sample(){
   for(const[n,c]of A)s.apps[n]={c};
   for(let k=399;k>=0;k--){const d=dayAt(k),w=[0,5,6].includes(d.getDay())?1.35:.85,x={a:{},h:Array(24).fill(0),ai:[]};
     A.forEach(([n,,m],i)=>{if(r()<.3)return;const v=Math.round(m*w*(.35+1.3*r())*(1.05+.5*Math.sin(k/29+i*1.7)));x.a[n]=v;let h=k?12+Math.floor(r()*10):new Date().getHours();for(let z=v,c=0;z>0&&c<24;c++){const q=Math.max(0,Math.min(z,58-x.h[h]));x.h[h]+=q;z-=q;h=k?(h+1)%24:h&&h-1}});
-    for(let i=0;i<r()*7;i++)x.ai.push((r()<.65?'c':'x')+k+i);s.days[key(d)]=x}
+    for(let i=0;i<r()*7;i++)x.ai.push((r()<.65?'c':'x')+k+i);if(k<32)x.mus=110+k*k*7%19*9;s.days[key(d)]=x}
   for(let k=399;k>=0;k--){const x=s.days[key(dayAt(k))];let h=+dayAt(k)+(9+r()*10)*36e5;for(const n in x.a)if(s.apps[n].c==='Spill'){const m=x.a[n];if(h+m*6e4<Date.now()||k)s.sess.push({n,s:h,e:h+m*6e4,m});h+=(m+25)*6e4}}
   s.links=[['Steam','app:steam','Game night'],['Discord','app:discord','Game night'],['Spotify','app:spotify','Game night'],['YouTube','https://www.youtube.com/',''],['Claude','https://claude.ai/','AI'],['ChatGPT','https://chatgpt.com/','AI']].map(([n,u,g])=>({id:uid(),n,u,g}));
   return s;
