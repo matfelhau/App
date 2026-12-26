@@ -1,6 +1,7 @@
 /* Første dagene time for time, og økter dag for dag. Settes inn foran app.js av build.py. */
-// Minuttene per time vet ikke hvilket program de kom fra. Er noe skjult med «Ikke mål», krympes de så grafen stemmer med summene.
-function hver(k){const d=store.days[key(dayAt(k))];if(!d)return Array(24).fill(0);const t=add(Object.values(d.a)),q=t>0?mins(k)/t:0;return q>.999?d.h:d.h.map(x=>x*q)}
+// Skjules et program med «Ikke mål», tas minuttene ut av riktig time (d.t). Målinger fra før 0.6.1 mangler d.t, og krympes så grafen stemmer med summene.
+function hver(k){const d=store.days[key(dayAt(k))];if(!d)return Array(24).fill(0);const t=add(Object.values(d.a)),syn=mins(k);if(!(t>0))return Array(24).fill(0);if(syn/t>.999)return d.h;
+  const E=Object.entries(d.t||{}),vis=n=>catOf(n)!==HIDE,sum=(i,f)=>add(E.filter(([n])=>f(n)).map(([,o])=>o[i]||0)),V=d.h.map((_,i)=>sum(i,vis)),R=d.h.map((x,i)=>Math.max(0,x-sum(i,()=>true))),r=add(R),q=r>0?Math.max(0,Math.min(1,(syn-add(V))/r)):0;return V.map((x,i)=>x+R[i]*q)}
 // De første dagene vises time for time. Spill regnes fra øktene, resten fra minuttene per time.
 function timeplott(f){
   const a=Math.max(0,age()),now=new Date().getHours(),T=k=>+dayAt(k),S=f?gameSess():[],m=(k,i)=>{if(!f)return hver(k)[i];const s=T(k)+i*36e5;return add(S.map(x=>Math.max(0,Math.min(x.e,s+36e5)-Math.max(x.s,s))/Math.max(1,x.e-x.s)*x.m))};

@@ -23,22 +23,26 @@ let page='oversikt',per=7,grain='',game='',shown=30,all=false,auto=false,undone=
 let cur=null,last=0,perf=null,info=null,start=[],ais=[];
 function demoLive(){cur={n:'Minecraft',s:Date.now()-47*6e4};perf={c:34,g:71,r:58,top:[['Minecraft',6200],['Google Chrome',2900],['Discord',610],['Claude',540],['Spotify',320]]};
   info={cpu:'Eksempel-prosessor',gpu:'Eksempel-skjermkort',ram:32,up:26,disks:[['C:',212,931],['D:',1240,1863]]};ais=[{a:'c',id:'1',t:Date.now()-2e4,w:'Mitt spill'},{a:'x',id:'2',t:Date.now()-26e5,w:'Nettside'},{a:'c',id:'3',t:Date.now()-9e6,w:'Mitt spill'}]}
-demoLive();store.sess.push({n:'Minecraft',s:Date.now()-47*6e4,e:Date.now(),m:47});
+if(location.protocol==='app:'){store=fresh();demo=false}else{demoLive();store.sess.push({n:'Minecraft',s:Date.now()-47*6e4,e:Date.now(),m:47})}
 try{const v=localStorage.getItem('altmulig-periode'),p=+v;if(v!==null&&PER.some(x=>x[0]===p))per=p}catch{}
 
 /* ---------- Hvilket program er dette? ---------- */
-const GAMES={'fortniteclient-win64-shipping':'Fortnite',cs2:'Counter-Strike 2',rocketleague:'Rocket League','valorant-win64-shipping':'VALORANT','league of legends':'League of Legends','minecraft.windows':'Minecraft',robloxplayerbeta:'Roblox',gta5:'Grand Theft Auto V',gta5_enhanced:'Grand Theft Auto V',r5apex:'Apex Legends',r5apex_dx12:'Apex Legends',overwatch:'Overwatch 2',wow:'World of Warcraft',cod:'Call of Duty',dota2:'Dota 2',genshinimpact:'Genshin Impact','osu!':'osu!'};
+const GAMES={'fortniteclient-win64-shipping':'Fortnite',cs2:'Counter-Strike 2',rocketleague:'Rocket League','valorant-win64-shipping':'VALORANT','league of legends':'League of Legends','minecraft.windows':'Minecraft',robloxplayerbeta:'Roblox',gta5:'Grand Theft Auto V',gta5_enhanced:'Grand Theft Auto V',r5apex:'Apex Legends',r5apex_dx12:'Apex Legends',overwatch:'Overwatch 2',wow:'World of Warcraft',cod:'Call of Duty',dota2:'Dota 2',genshinimpact:'Genshin Impact','osu!':'osu!',starrail:'Honkai: Star Rail',zenlesszonezero:'Zenless Zone Zero',bh3:'Honkai Impact 3rd',yuanshen:'Genshin Impact','diablo iv':'Diablo IV',hearthstone:'Hearthstone',sc2:'StarCraft II',sc2_x64:'StarCraft II',wowclassic:'World of Warcraft',escapefromtarkov:'Escape from Tarkov',rdr2:'Red Dead Redemption 2','wuthering waves':'Wuthering Waves'};
+const NAVN={'Star Rail Games':'Honkai: Star Rail','ZenlessZoneZero Game':'Zenless Zone Zero'}; // navn eldre utgaver brukte
 const KIND={Nett:/^(chrome|msedge|firefox|brave|opera|opera_gx|vivaldi|arc|zen)$/,Prat:/^(discord|teams|ms-teams|slack|telegram|whatsapp.*|signal|zoom|skype|ts3client.*|teamspeak)$/,Musikk:/^(spotify|applemusic|tidal|itunes)$/,AI:/^(claude|chatgpt.*|codex|ollama.*|lm studio|cursor)$/,Video:/^(vlc|mpc-hc.*|netflix|plex.*|mpv)$/,Lage:/^(code|devenv|rider.*|idea64|blender|unity|unrealeditor|photoshop|gimp.*|figma|obs64|openshot.*|godot.*|windowsterminal|powershell|pwsh|audacity|resolve|winword|excel|powerpnt|notepad.*)$/};
 const TAGS={YouTube:'Video',Twitch:'Video',Netflix:'Video',ChatGPT:'AI',Claude:'AI',Gemini:'AI',Reddit:'Nett',Minecraft:'Spill'};
-const NOT=/^(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|unrealengine|ue_[\d.]+)$/i,FOLD=/\\(?:steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games|amazon games\\library|battlestategames|wegame\\apps)\\([^\\]+)\\/i;
+const NOT=/^(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|aseprite|soundpad|blender|obs studio|krita|voicemod|lossless scaling|3dmark.*|rpg maker.*|godot engine|unrealengine|ue_[\d.]+)$/i,FOLD=/\\(?:steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games|amazon games\\library|battlestategames|wegame\\apps)\\([^\\]+)\\/i;
 const SKIP=/^(|idle|lockapp|logonui|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|screenclippinghost)$/;
+const HJELP=/easyanticheat|battleye|beservice|crash(report|pad|handler|sender|dump)|unins|setup|redist|^vc_|dxsetup/; // hjelpeprogrammer som ligger i spillmappene
 const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
   const k=(m.n||'').toLowerCase();if(SKIP.test(k))return null;
   if(m.t)return[m.t,TAGS[m.t]||'Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
-  const f=FOLD.exec(m.p||'');if(f&&!NOT.test(f[1]))return[f[1],'Spill'];
+  const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[f[1],'Spill'];
+  const i=/\\itch\\apps\\([^\\]+)\\/i.exec(p);if(i&&!HJELP.test(k))return[i[1].replace(/-/g,' ').replace(/(^| )\S/g,x=>x.toUpperCase()),'Spill'];
+  const u=/\\([^\\]+?)(?: games?)?\\[^\\]+\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj)return[u[1],'Spill']; // spill laget med Unreal
   if(k==='explorer')return['Filutforsker','Annet'];if(k==='applicationframehost')return['Windows-app','Annet'];
-  const c=Object.keys(KIND).find(c=>KIND[c].test(k))||(KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
+  const c=kj||(KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
 }
 const catOf=n=>has(store.apps,n)?store.apps[n].c:'Annet';
 const day=(t=Date.now())=>store.days[key(t)]||={a:{},h:Array(24).fill(0),ai:[]};
@@ -48,7 +52,7 @@ function seen(m,now=Date.now()){
   const dt=last?Math.min(now-last,12e3)/6e4:0;last=now;const w=who(m);if(!w){cur=null;return}
   const[n,c]=w;if(!has(store.apps,n))store.apps[n]={c};else if(c==='Spill'&&store.apps[n].c==='Annet'&&!store.apps[n].u){store.apps[n].c=c;dirty=true}if(m.p&&!m.t&&store.apps[n].p!==m.p)store.apps[n].p=m.p;const k=catOf(n);if(k===HIDE){cur=null;return}
   if(m.i>=(k==='Spill'?1e9:k==='Video'?7200:AWAY())){cur=null;return}
-  if(cur?.n!==n)cur={n,s:now};if(!dt)return;const d=day(now);d.a[n]=(has(d.a,n)?d.a[n]:0)+dt;d.h[new Date(now).getHours()]+=dt;dirty=true;
+  if(cur?.n!==n)cur={n,s:now};if(!dt)return;const d=day(now);d.a[n]=(has(d.a,n)?d.a[n]:0)+dt;const t=new Date(now).getHours(),e=(d.t||={})[n]||={};d.h[t]+=dt;e[t]=(e[t]||0)+dt;dirty=true;
   if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n);if(o&&now-o.e<GAP){o.e=now;o.m+=dt}else store.sess.push({n,s:now-dt*6e4,e:now,m:dt})}
 }
 
@@ -75,6 +79,7 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Tok med alt som var målt fra før.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
+  for(const g in NAVN){const n=NAVN[g];for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}}for(const x of s.sess)if(x?.n===g)x.n=n;if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}}
   store=s;loaded=true;demo=false;look();cur=null;perf=null;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
@@ -121,7 +126,7 @@ function take(line){
   else if(m.k==='s')start=L(m.l).filter(x=>x.n&&x.id);
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
   else if(m.k==='p'){L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
-    const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
+    const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='e')say('Tidsbruk kan ikke måles på denne PC-en: '+grunn(m.m));
   if(dirty&&Date.now()-lastSave>55e3)save();if(!document.hidden)soft();
 }
@@ -137,7 +142,7 @@ async function run(){
       const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off)setTimeout(run,1e4);else say('Målingen stoppet: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:store.off?'Målingen er av':'Måler tidsbruk',click:()=>desk.window.show()}).catch(()=>{});
-  }catch(e){child=null;say(e.message.startsWith('EPERM')?'Appen trenger tilgang for å lese tidsbruk og lagre på PC-en.':'Fikk ikke startet målingen, prøver igjen: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
+  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'Appen trenger tilgang for å lese tidsbruk og lagre på PC-en.':'Fikk ikke startet målingen, prøver igjen: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
   starting=false;draw();
 }
 function halt(){const c=child;child=null;cur=null;c?.kill().catch(()=>{});store.off=true;save();draw()}
@@ -306,16 +311,16 @@ innstillinger(){
   return['Innstillinger','Alt lagres bare på denne PC-en.','',
   P('Generelt','Slik appen oppfører seg',[own?row('Start med Windows','Appen starter stille ved klokka',sw('login',auto),'login'):'',row('Mål tiden min',own?'Fortsetter når du lukker vinduet':'La appen stå åpen eller minimert',sw('measure',!!child),'measure'),row('Utseende','',`<div class="ss" role="group" aria-label="Utseende">${[['system','Som Windows'],['light','Lyst'],['dark','Mørkt']].map(([k,n])=>`<button data-do="theme" data-id="${k}" aria-pressed="${(store.theme||'system')===k}">${n}</button>`).join('')}</div>`)])+
   P('Måling','Hva som telles, og hvordan',[row('Regn meg som borte etter','Gjelder ikke spill og video',sel('away',store.away||5,[[2,'2 minutter'],[5,'5 minutter'],[10,'10 minutter'],[20,'20 minutter']],'Borte etter'),'away'),row('Spill og programmer','Velg hva som er spill, og hva som skal skjules',btn('Endre','types')),row('Slik måles tiden','Hva appen ser, og hva den ikke ser',btn('Les','how'))])+
-  P('Data','Du bestemmer over tallene dine',own?[row('Lagre en kopi','Alt som er målt, i én fil under Nedlastinger',btn('Lagre','export')),row('Mappen med dataene','',btn('Åpne','dir')),row('Slett alt som er målt','Kan ikke angres. Snarveiene blir værende',btn('Slett','wipe','red'))]:[row('Lagre og slette','Finnes i programmet på PC-en','')])+
-  (own?P('Om appen','Ser etter ny versjon hvert 5. minutt',[row(`Versjon ${esc(own.version)}`,newV?`${esc(newV)} er klar`:'',btn('Hva er nytt','news')+(newV?btn('Oppdater nå','update','bk'):btn('Se etter ny','check')))]):'')];
+  P('Data','Du bestemmer over tallene dine',own?[row('Lagre en kopi','Alt som er målt, i én fil under Nedlastinger. Filen viser også hvor programmene ligger på PC-en',btn('Lagre','export')),row('Mappen med dataene','',btn('Åpne','dir')),row('Slett alt som er målt','Kan ikke angres. Snarveiene blir værende',btn('Slett','wipe','red'))]:[row('Lagre og slette','Finnes i programmet på PC-en','')])+
+  (own?P('Om appen','Ser etter ny versjon hvert 5. minutt',[row(`Versjon ${esc(own.version)}`,newV?`${esc(newV)} er klar`:'',btn('Hva er nytt','news')+(newV?btn('Oppdater nå','update','bk'):btn('Se etter ny','check'))),LOGG.length?row('Feillogg',`${LOGG.length} feil er tatt vare på, så du kan sende dem`,btn('Vis','logg')):'']):'')];
 }};
 
 /* ---------- Tegning ---------- */
 let timer;function say(t,undo){const m=$('msg');clearTimeout(timer);m.hidden=!t;m.firstElementChild.textContent=t;$('undo').hidden=!undo;if(t)timer=setTimeout(()=>{undone=null;m.hidden=true},12e3)}
-function status(){
-  const on=!!child,s=$('stat'),t=demo?'Eksempeldata':on?(cur?cur.n:'Måler'):'Måling av';if(s.textContent!==t)s.textContent=t;
-  const b=$('tb');b.hidden=false;$('track').hidden=!!desk?.fs&&(on||starting);
-  if(desk?.fs){$('th').textContent=demo?'Ta appen i bruk':on?'Målingen er på':'Målingen er av';$('tp').textContent=demo?'Alt du ser nå, er eksempler.':'Tiden din telles ikke nå.';b.textContent=demo?'Kom i gang':on?'Stopp måling':'Start måling'}
+let feilet=false;function status(){
+  const on=!!child,s=$('stat'),t=demo?'Eksempeldata':own&&!loaded?'Venter på filen':on?(cur?cur.n:'Måler'):'Måling av';if(s.textContent!==t)s.textContent=t;
+  const b=$('tb'),venter=own&&!loaded;b.hidden=!!venter;$('track').hidden=!!desk?.fs&&(on||starting&&!feilet)||location.protocol==='app:'&&!desk;
+  if(desk?.fs){$('th').textContent=demo?'Ta appen i bruk':venter?'Venter på filen':on?'Målingen er på':'Målingen er av';$('tp').textContent=demo?'Alt du ser nå, er eksempler.':venter?'Et annet program bruker filen med tallene dine. De kommer tilbake når den er ledig.':'Tiden din telles ikke nå.';b.textContent=demo?'Kom i gang':on?'Stopp måling':'Start måling'}
   else{$('th').textContent=inst==='installed'?'Appen er installert':'Eksempel';$('tp').textContent=inst==='installed'?'Åpne den for å se dine egne tall.':'Alt du ser nå, er eksempler.';b.textContent=inst==='installed'?'Åpne appen':'Installer appen';b.hidden=!(inst==='available'||inst==='installed')}
 }
 function look(){const t=store.theme||'system';if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
@@ -373,12 +378,14 @@ const DO={
   export:async()=>{try{await save();await desk.fs.copyFile(FILE,'nedlastinger:');say('Kopien ligger under Nedlastinger.')}catch(e){say('Fikk ikke lagret kopien: '+grunn(e))}},
   wipe:()=>{$('dlg').innerHTML='<div class="f"><h2>Slette alt som er målt?</h2><p class="m">All spilletid, PC-tid og alle økter blir borte, også kopiene appen har laget. Dette kan ikke angres. Filer fra de gamle utgavene i Claude røres ikke.</p><div class="end"><button class="bt" data-do="close">Avbryt</button><button class="bt red" data-do="wipeyes">Slett alt</button></div></div>';$('dlg').showModal()},
   wipeyes:async()=>{$('dlg').close();store={...store,days:{},sess:[],apps:{},imported:true};cur=null;last=0;try{await save();await desk.fs.writeFile('slett-kopier:','');say('Alt som var målt, er slettet.')}catch(e){say('Kopiene ble ikke slettet: '+grunn(e))}draw()},
+  logg:()=>{$('dlg').innerHTML=`<div class="f"><h2>Feillogg</h2><p class="m">Lagres bare her. Kopier teksten hvis du vil sende den til den som lager appen.</p><textarea class="in lg" readonly>${esc(LOGG.join('\n'))}</textarea><div class="end"><button class="bt" data-do="close">Lukk</button><button class="bt bk" data-do="logkopi">Kopier</button></div></div>`;$('dlg').showModal()},
+  logkopi:()=>{const t=document.querySelector('.lg');t.select();const g=document.execCommand('copy');$('dlg').close();say(g?'Feilloggen er kopiert.':'Fikk ikke kopiert feilloggen.')},
   all:()=>{all=!all;draw()},kort:id=>{valgt=id;draw();$('main').scrollTo({top:0,behavior:'smooth'})},
   kortbilde:async()=>{const K=samling().filter(x=>rang(x.m)!==TOM),x=K.find(x=>x.n===valgt)||K[0];if(!x)return;try{await desk.fs.writeFile('bilde:'+x.n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim().slice(0,80),KORT.get('S'+x.n).e.toDataURL('image/png'));say('Kortet ligger under Nedlastinger.')}catch(e){say('Fikk ikke lagret kortet: '+grunn(e))}},
   more:()=>{shown+=30;draw()},
   pcmore:()=>box('PC-en nå',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. På i ${info.up<48?info.up+' timer':Math.round(info.up/24)+' dager'}.</p>`:''}<h3>Bruker mest minne</h3>${perf.top.map(([n,m])=>line(n,m>=1024?nf(m/1024,1)+' GB':m+' MB',m/(perf.top[0][1]||1)*100)).join('')}<h3>Lagringsplass</h3>${(info?.disks||[]).map(([n,f,s])=>line(n+(f/s<.1?' er nesten full':''),nf(f)+' GB ledig',(1-f/s)*100)).join('')||empty('Leser diskene …')}`),
   ais:()=>box('AI-økter',`<p class="m s">Leses fra Claude Code og Codex på denne PC-en. Det bruker ingen AI og koster ingenting.</p><ul class="ls">${ais.slice(0,30).map(a=>`<li><b class="el">${esc(a.w||'Uten mappe')}</b><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><span>${Date.now()-a.t<12e4?'Jobber nå':since(a.t)}</span></li>`).join('')}</ul>`),
-  how:()=>box('Slik måles tiden',`<p class="m">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte en stund, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Ikonene hentes fra programfilene, slik Filutforsker gjør. Alt blir på denne PC-en.</p>`),
+  how:()=>box('Slik måles tiden',`<p class="m">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte en stund, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Ikonene hentes fra programfilene, slik Filutforsker gjør. Alt som måles, blir på denne PC-en. Det eneste appen bruker nettet til, er å spørre GitHub om det finnes en ny versjon.</p>`),
   addnight:()=>{store.links.push(...kveld().filter(n=>!harLenke(n)).map(n=>tilLenke(n,'Spillkveld')));save();draw()},addlink:n=>{store.links.push(tilLenke(n));save();draw()},
   dellink:id=>drop('links',id,'snarveien'),
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
