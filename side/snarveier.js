@@ -1,0 +1,16 @@
+/* ---------- Snarveier ---------- */
+const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u);
+function launch(l){
+  if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);
+  const[c,a]=/^http/i.test(l.u)?['rundll32.exe',['url.dll,FileProtocolHandler',l.u]]:['explorer.exe',[l.u.startsWith('app:')?'shell:AppsFolder\\'+l.u.slice(4):l.u]];
+  desk.childProcess.spawn(c,a).on('error',e=>say(`Couldn’t open ${l.n}: ${grunn(e)}`));
+}
+function linkForm(g=''){
+  const G=[...new Set(store.links.map(l=>l.g).filter(Boolean))];
+  $('dlg').innerHTML=`<form id="lf"><h2>New shortcut</h2><label>Program, web address or folder<input class="in" id="lu" list="sa" required placeholder="${start.length?'For example Steam':'https:// or C:\\Games'}"><datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist></label><label>Name, optional<input class="in" id="ln" maxlength="40"></label><label>Group, optional<input class="in" id="lg" maxlength="30" value="${esc(vis(g))}" list="gr" placeholder="For example Game night"><datalist id="gr">${G.map(g=>`<option value="${esc(vis(g))}">`).join('')}</datalist></label><p id="le" class="s" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();
+  $('lf').onsubmit=e=>{e.preventDefault();let u=$('lu').value.trim(),n=$('ln').value.trim();const a=start.find(x=>x.n.toLowerCase()===u.toLowerCase());
+    if(a){n||=a.n;u='app:'+a.id}else if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;
+    if(!okUrl(u)||u.startsWith('app:')&&!a){$('le').hidden=false;$('le').textContent='Couldn’t find that program. Pick one from the list, or type a web address or a folder like C:\\Games.';return}
+    n||=/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop();store.links.push({id:uid(),n,u,g:G.find(g=>vis(g)===$('lg').value.trim())||$('lg').value.trim()});save();$('dlg').close();draw()};
+}
+
