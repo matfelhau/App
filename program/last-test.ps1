@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'; (Get-Process -Id $PID).PriorityClass='High'
 $D="$env:LOCALAPPDATA\AltMulig"; $exe="$env:LOCALAPPDATA\Programs\alt-mulig\Alt mulig.exe"
 Get-Process 'Alt mulig',cs2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
-'{"v":1,"days":{},"sess":[],"apps":{},"imported":true}' | Set-Content -Encoding ascii "$D\app\data.json"
+'{"v":1,"days":{"2026-12-25":{"a":{"Valheim":90},"h":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,45,0,0,0,0],"ai":[]}},"sess":[],"apps":{"Valheim":{"c":"Spill"}},"imported":true}' | Set-Content -Encoding ascii "$D\app\data.json"
 Start-Process $exe '--skjult'; Start-Sleep 30
 $spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 15
 $last=@(1..([Environment]::ProcessorCount*2) | ForEach-Object { Start-Process node '-e','"while(1);"' -NoNewWindow -PassThru }); Start-Sleep 150; $last | Stop-Process -Force
