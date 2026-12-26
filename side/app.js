@@ -242,7 +242,7 @@ const V={
 oversikt(){
   const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'Første dagen med måling':`${dur(b)} i går`;
   const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`Kl. ${p2(i)}–${p2((i+1)%24)}`,m:H[i]})).slice(f,Math.max(h,f+5)+1),X=t=>Math.max(0,Math.min(100,((t-dayAt(0))/36e5-f)/(B.length-1)*100));
-  const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${w>5.5?ico(x.n):''}${w>26?`<span class="el">${esc(x.n)}</span>`:''}</div>`}).join('');
+  const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${ico(x.n)}<span class="el">${esc(x.n)}</span></div>`}).join('');
   return['Oversikt',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
   kpi([['monitor','bl','På PC-en i dag',dur(t),'',yes(t,y)],['gamepad-2','gr','Spilt i dag',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI i dag',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Dager på rad',st,st>1&&st===best?'<span class="d up">Rekord</span>':'',best?`Rekorden er ${best} ${best===1?'dag':'dager'}`:'Teller dager med spill']])+
   two(hdr('Dagen din',t>=1?`Du startet rundt kl. ${p2(Math.max(0,H.findIndex(x=>x>0)))}`:'Tid på PC-en, time for time')+plot(B,'',lane),pcNow())+
