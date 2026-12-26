@@ -17,8 +17,12 @@ $P=@(Get-Process 'Alt mulig' -ErrorAction SilentlyContinue); Ok 'appen kjorer' (
 $s=Get-Content "$D\program\state.json" -Raw | ConvertFrom-Json; Ok 'appen kom i gang' ($s.ok -eq $v) ($s | ConvertTo-Json -Compress)
 ($P | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).CloseMainWindow() | Out-Null; Start-Sleep 30
 Ok 'lever videre med lukket vindu' (@(Get-Process 'Alt mulig' -ErrorAction SilentlyContinue).Count -gt 0); Ok 'powershell maaler fortsatt' (@(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -match 'AltMulig').Count -gt 0)
-# Appen lagrer omtrent hvert minutt, saa vi venter paa neste lagring.
-$t0=Get-Date; do{ Start-Sleep 5; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $nye=@($maalt.days.PSObject.Properties | Where-Object { $_.Name -ne '2026-12-25' -and @($_.Value.a.PSObject.Properties).Count }).Count }until($nye -or ((Get-Date)-$t0).TotalSeconds -gt 90); Write-Host "::notice::ok ventet $([int]((Get-Date)-$t0).TotalSeconds) s paa lagring"; Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Ok 'ny tid maalt' (@($maalt.days.PSObject.Properties | Where-Object { $_.Name -ne '2026-12-25' -and @($_.Value.a.PSObject.Properties).Count }).Count -gt 0) (($maalt.days | ConvertTo-Json -Compress -Depth 5) -replace '(.{300}).*','$1')
+# Et liksom-spill: et tomt vindu som heter cs2.exe. Spill skal telles selv om ingen roerer mus eller tastatur.
+Add-Type -OutputAssembly "$PWD\cs2.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+$spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 5; Bilde 'spill'
+$t0=Get-Date; do{ Start-Sleep 5; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $nye=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2').Count }until($nye -or ((Get-Date)-$t0).TotalSeconds -gt 100)
+Start-Sleep 62; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $okt=@($maalt.sess | Where-Object n -eq 'Counter-Strike 2')[0]
+Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
 Start-Process $exe; Start-Sleep 6; Bilde 'igjen'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
 if($feil){exit 1}
