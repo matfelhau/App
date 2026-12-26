@@ -7,7 +7,7 @@ permissions:
 concurrency: team-test
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { del: [ui, hopp, skala] } }
+    strategy: { fail-fast: false, matrix: { del: [ui, hopp, skala, bremse] } }
     runs-on: windows-latest
     timeout-minutes: 25
     defaults: { run: { working-directory: program } }
@@ -33,8 +33,12 @@ jobs:
           if($LASTEXITCODE){ exit 1 }
           Start-Process ut\Alt-mulig-installer.exe '/S' -Wait
           npm i --no-save playwright-core
+      - name: Bremser appen spill
+        if: matrix.del == 'bremse'
+        shell: powershell
+        run: ./bremse-test.ps1
       - name: Bruk appen
-        if: matrix.del != 'hopp'
+        if: matrix.del == 'ui' || matrix.del == 'skala'
         run: node ${{ matrix.del }}-test.js
       - name: Legg bildene på grenen
         if: always() && matrix.del != 'hopp'
