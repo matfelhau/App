@@ -32,7 +32,7 @@ try{const v=localStorage.getItem('altmulig-periode'),p=+v;if(v!==null&&PER.some(
 /* ---------- Hvilket program er dette? ---------- */
 const GAMES={'fortniteclient-win64-shipping':'Fortnite',cs2:'Counter-Strike 2',rocketleague:'Rocket League','valorant-win64-shipping':'VALORANT','league of legends':'League of Legends','minecraft.windows':'Minecraft',robloxplayerbeta:'Roblox',gta5:'Grand Theft Auto V',gta5_enhanced:'Grand Theft Auto V',r5apex:'Apex Legends',r5apex_dx12:'Apex Legends',overwatch:'Overwatch 2',wow:'World of Warcraft',cod:'Call of Duty',dota2:'Dota 2',genshinimpact:'Genshin Impact','osu!':'osu!',starrail:'Honkai: Star Rail',zenlesszonezero:'Zenless Zone Zero',bh3:'Honkai Impact 3rd',yuanshen:'Genshin Impact','diablo iv':'Diablo IV',hearthstone:'Hearthstone',sc2:'StarCraft II',sc2_x64:'StarCraft II',wowclassic:'World of Warcraft',escapefromtarkov:'Escape from Tarkov',rdr2:'Red Dead Redemption 2','wuthering waves':'Wuthering Waves'};
 const NAVN={'Star Rail Games':'Honkai: Star Rail','ZenlessZoneZero Game':'Zenless Zone Zero'}; // navn eldre utgaver brukte
-const KIND={Nett:/^(chrome|msedge|firefox|brave|opera|opera_gx|vivaldi|arc|zen)$/,Prat:/^(discord|teams|ms-teams|slack|telegram|whatsapp.*|signal|zoom|skype|ts3client.*|teamspeak)$/,Musikk:/^(spotify|applemusic|tidal|itunes)$/,AI:/^(claude|chatgpt.*|codex|ollama.*|lm studio|cursor)$/,Video:/^(vlc|mpc-hc.*|netflix|plex.*|mpv)$/,Lage:/^(code|devenv|rider.*|idea64|blender|unity|unrealeditor|photoshop|gimp.*|figma|obs64|openshot.*|godot.*|windowsterminal|powershell|pwsh|audacity|resolve|winword|excel|powerpnt|notepad.*)$/};
+const KIND={Nett:/^(chrome|msedge|firefox|brave|opera|opera_gx|vivaldi|arc|zen)$/,Prat:/^(discord|teams|ms-teams|slack|telegram|whatsapp.*|signal|zoom|skype|ts3client.*|teamspeak)$/,Musikk:/^(spotify|applemusic|tidal|itunes)$/,AI:/^(claude|chatgpt.*|codex|ollama.*|lm studio|cursor)$/,Video:/^(vlc|mpc-hc.*|netflix|plex.*|mpv)$/,Lage:/^(code|devenv|rider(?:64)?|idea64|blender|unity|unrealeditor|photoshop|gimp.*|figma|obs64|openshot.*|godot.*|windowsterminal|powershell|pwsh|audacity|resolve|winword|excel|powerpnt|notepad.*)$/};
 const TAGS={YouTube:'Video',Twitch:'Video',Netflix:'Video',ChatGPT:'AI',Claude:'AI',Gemini:'AI',Reddit:'Nett',Minecraft:'Spill'};
 const NOT=/^(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|aseprite|soundpad|blender|obs studio|krita|voicemod|lossless scaling|3dmark.*|rpg maker.*|godot engine|unrealengine|ue_[\d.]+)$/i,FOLD=/\\(?:steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games|amazon games\\library|battlestategames|wegame\\apps)\\([^\\]+)\\/i;
 const SKIP=/^(|idle|lockapp|logonui|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|screenclippinghost)$/;
@@ -94,7 +94,8 @@ async function load(){
     store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Imported ${fl(c,'session')} from Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
   save();
 }
-function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store)}).catch(e=>{dirty=true;say('Couldn’t save: '+grunn(e))})}
+// Svarer true når dataene ligger på disken, ellers false.
+function save(){if(!loaded)return saving.then(()=>false);dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store);return true}).catch(e=>{dirty=true;say('Couldn’t save: '+grunn(e));return false})}
 
 /* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ---------- */
 const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $u=New-Object Text.UTF8Encoding $false;
@@ -131,11 +132,11 @@ function take(line){
   else if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])};
   else if(m.k==='s')start=L(m.l).filter(x=>x.n&&x.id);
-  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
+  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
   else if(m.k==='p'){L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='e')say('Time can’t be tracked on this PC: '+grunn(m.m));
-  if(dirty&&Date.now()-lastSave>55e3)save();if(!document.hidden)soft();
+  if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;
@@ -152,7 +153,7 @@ async function run(){
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
   starting=false;draw();
 }
-function halt(){const c=child;child=null;cur=null;c?.kill().catch(()=>{});store.off=true;save();draw()}
+function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;save();draw()}
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#1c1e21';x.beginPath();x.roundRect(8,8,240,240,56);x.fill();[[62,62,'#fff'],[136,62,'#9b9fa5'],[62,136,'#9b9fa5'],[136,136,'#fff']].forEach(([a,b,f])=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,58,58,14);x.fill()});return c.toDataURL('image/png')}
 
 /* ---------- Regning ---------- */
@@ -172,11 +173,12 @@ function buckets(g){
 }
 
 // Forrige periode vises bare når det finnes målinger for hele den perioden.
-const age=()=>{const f=Object.keys(store.days).sort()[0];return f?-until(f):-1},prev=(n=per)=>n>0&&age()>=2*n-1;
+// Dager som bare har gamle AI-økter, regnes ikke som målt.
+const age=()=>{const f=Object.keys(store.days).filter(k=>{for(const n in store.days[k]?.a)if(store.days[k].a[n]>0)return true}).sort()[0];return f?-until(f):-1},prev=(n=per)=>n>0&&age()>=2*n-1;
 const plab=()=>PER.find(p=>p[0]===per)[1];
 const CHUE={Spill:'gr',Video:'or',Nett:'bl',AI:'li',Prat:'tu',Musikk:'ro'},hueC=c=>CHUE[c]||'ga';
 const streak=()=>{let k=mins(0,'c:Spill')>=1?0:1,n=0;while(mins(k,'c:Spill')>=1){n++;k++}let r=0,best=0;for(let i=age();i>=0;i--){r=mins(i,'c:Spill')>=1?r+1:0;best=Math.max(best,r)}return[n,best]};
-const gameSess=()=>store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1);
+const gameSess=()=>store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1).sort((a,b)=>a.e-b.e);
 
 /* ---------- Ikoner. Windows gir ikonet til programfilen, og det blir bare liggende i minnet. ---------- */
 const ICO=new Map,GLYPH={Minecraft:['pickaxe','#4c9a3f'],'Counter-Strike 2':['crosshair','#e08a1e'],Valheim:['axe','#3f6fb5'],'Rocket League':['car-front','#2b7de0'],'Stardew Valley':['sprout','#7a5cc4'],'Hades II':['skull','#b8413a'],YouTube:['play','#d8392f'],Claude:['sparkles','#c96f4a'],ChatGPT:['sparkles','#2c9a7a'],Discord:['message-circle','#5865d8'],Spotify:['music','#2fa95a'],Steam:['gamepad-2','#34506e'],Filutforsker:['folder','#d99a2b']};
@@ -230,7 +232,7 @@ const curve=p=>p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=p[i-1],m=(x
 const tag=(t,h)=>`<span class="st ${h}">${t}</span>`,bar=p=>`<u class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></u>`;
 const line=(n,v,p,s=null)=>`<div class="pr"><div><b class="el">${esc(n)}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
 const kpi=a=>`<div class="kp">${a.map(([i,h,n,v,d,f])=>`<div><h3><i class="${h}">${ic(i)}</i>${n}</h3><div class="v"><b>${v}</b>${d}</div><p class="el">${f}</p></div>`).join('')}</div>`;
-const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" aria-label="${l}">${o.map(([k,n])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${n}</option>`).join('')}</select>${ic('chevron-down')}</span>`;
+const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" aria-label="${l}">${o.map(([k,n])=>`<option value="${esc(String(k))}" ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>${ic('chevron-down')}</span>`;
 const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section></div>`;
 const hdr=(t,s,x='')=>`<div class="t"><div><h2>${t}</h2>${s?`<p class="m">${s}</p>`:''}</div>${x}</div>`;
 const table=(H,R,none)=>`<div class="scroll"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${H.length}" class="m">${none}</td></tr>`}</tbody></table></div>`;
@@ -249,7 +251,7 @@ function chart(f,title){
 }
 const klok=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<1440?dur(m)+' ago':fmt(t,SH)};
-const near=k=>k<=0?'Today':k===1?'Yesterday':fmt(dayAt(k),SH),nearT=t=>near(-until(key(t)));
+const near=k=>k<=0?'Today':k===1?'Yesterday':fmt(dayAt(k),dayAt(k).getFullYear()===new Date().getFullYear()?SH:{...SH,year:'numeric'}),nearT=t=>near(-until(key(t)));
 const playing=()=>cur&&catOf(cur.n)==='Spill'?cur:null;
 const nowMin=()=>{const o=store.sess.findLast(x=>x.n===cur.n);return!demo&&o&&Date.now()-o.e<GAP?o.m:(Date.now()-cur.s)/6e4};
 const night=()=>[...new Set(store.links.map(l=>l.g))].find(g=>/spill|game/i.test(g));
@@ -268,7 +270,7 @@ const V={
 oversikt(){
   const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'First day of tracking':`${dur(b)} yesterday`;
   const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1),X=t=>Math.max(0,Math.min(100,((t-dayAt(0))/36e5-f)/(B.length-1)*100));
-  const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${ico(x.n)}<span class="el">${esc(x.n)}</span></div>`}).join('');
+  const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).sort((a,b)=>(b.e-b.s)-(a.e-a.s)).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${ico(x.n)}<span class="el">${esc(x.n)}</span></div>`}).join('');
   return['Overview',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
   kpi([['monitor','bl','On the PC today',dur(t),'',yes(t,y)],['gamepad-2','gr','Played today',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Counts days with games']])+
   two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',lane),pcNow())+
@@ -295,7 +297,7 @@ spill(){
 },
 okter(){
   const S=gameSess().reverse(),G=[...new Set(S.map(x=>x.n))];if(!G.includes(game))game='';const L=game?S.filter(x=>x.n===game):S;
-  return['Sessions',L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))} in total.`:'Every time you play, it becomes a session.',G.length>1?sel('game',game,[['','All games'],...G.map(n=>[esc(n),esc(n)])],'Game','gamepad-2'):'',
+  return['Sessions',L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))} in total.`:'Every time you play, it becomes a session.',G.length>1?sel('game',game,[['','All games'],...G.map(n=>[n,n])],'Game','gamepad-2'):'',
   dager(L)||`<section class="tb first">${table(SH5,[],NOSES)}</section>`];
 },
 samlekort(){
@@ -333,7 +335,7 @@ let feilet=false;function status(){
 function look(){const t=store.theme||'system';if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Update to ${v}`;if(page==='innstillinger')soft()}
 function draw(){
-  status();const[t,s,c,h]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.hash?`a[href="${a.hash}"]`:'';
+  status();const[t,s,c,h]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
   $('where').textContent=t;$('head').innerHTML=`<div><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;settInn();
   if(!$('nav').children.length){const l=([p,n,i])=>`<a href="#${p}">${ic(i)}${n}</a>`;$('nav').innerHTML='<h6>Overview</h6>'+PAGES.slice(0,-1).map(l).join('');$('nav2').innerHTML=l(PAGES.at(-1))}
   const q=night(),Q=q?store.links.filter(l=>l.g===q).slice(0,6):[],qh=Q.length?`<h6>${esc(vis(q))}</h6>${Q.map(l=>`<button data-do="open" data-id="${l.id}">${ic(l.n==='Discord'?'message-circle':l.n==='Spotify'?'music':/^http/i.test(l.u)?'globe':/^app:/.test(l.u)?'rocket':'folder')}<span class="el">${esc(l.n)}</span></button>`).join('')}`:'';if($('quick').dataset.h!==qh){$('quick').dataset.h=qh;$('quick').innerHTML=qh}
@@ -341,7 +343,7 @@ function draw(){
   document.querySelectorAll('[data-tip]').forEach(e=>e.setAttribute('aria-label',e.dataset.tip.replace(/\t/g,' ')));if(f)document.querySelector('#main '+f)?.focus({preventScroll:true});
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.
-function soft(){status();if($('dlg').open||document.querySelector('#main :active')||document.activeElement?.matches('#main select,.col:focus-visible')||getSelection()?.toString())return;const t=!$('tip').hidden;draw();if(t)atMouse()}
+function soft(){status();if($('dlg').open||document.querySelector('#main :active')||document.querySelector(CSS.supports('selector(select:open)')?'#main select:open':'#main select:focus')||document.activeElement?.matches('.col:focus-visible')||getSelection()?.toString())return;const t=!$('tip').hidden;draw();if(t)atMouse()}
 
 /* ---------- Snarveier ---------- */
 const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u);
@@ -382,9 +384,9 @@ const DO={
   check:async()=>{say('Checking for a new version …');try{const v=await own.check();if(v)fresher(v);say(v?`${v} is ready.`:'You have the latest version.')}catch(e){say('Couldn’t check for a new version: '+grunn(e))}},
   theme:id=>{store.theme=id;look();if(loaded)save();if(own)desk.fs.writeFile('tema:',id).catch(e=>say('Couldn’t change the appearance: '+grunn(e)));draw()},
   types:()=>{const L=Object.keys(store.apps).sort((a,b)=>vis(a).localeCompare(vis(b),'en'));box('Games and programs',`<p class="m">“${visT(HIDE)}” hides the program and stops counting it.</p><div class="ty">${L.map(n=>`<div>${name(n)}${typ(n)}</div>`).join('')||empty('Programs show up once the app has tracked for a while.')}</div>`)},
-  export:async()=>{try{await save();await desk.fs.copyFile(FILE,'nedlastinger:');say('The copy is in Downloads.')}catch(e){say('Couldn’t save the copy: '+grunn(e))}},
+  export:async()=>{try{if(!await save())return say('Couldn’t save the copy. The file is locked or the disk is full.');await desk.fs.copyFile(FILE,'nedlastinger:');say('The copy is in Downloads.')}catch(e){say('Couldn’t save the copy: '+grunn(e))}},
   wipe:()=>{$('dlg').innerHTML='<div class="f"><h2>Delete everything tracked?</h2><p class="m">All game time, PC time and sessions will be gone, including the backups the app has made. This can’t be undone. Files from the old versions in Claude are left alone.</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt red" data-do="wipeyes">Delete all</button></div></div>';$('dlg').showModal()},
-  wipeyes:async()=>{$('dlg').close();store={...store,days:{},sess:[],apps:{},imported:true};cur=null;last=0;try{await save();await desk.fs.writeFile('slett-kopier:','');say('Everything tracked has been deleted.')}catch(e){say('The backups weren’t deleted: '+grunn(e))}draw()},
+  wipeyes:async()=>{$('dlg').close();const før=store;store={...store,days:{},sess:[],apps:{},imported:true,fra:Date.now()};cur=null;last=0;if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}try{await desk.fs.writeFile('slett-kopier:','');say('Everything tracked has been deleted.')}catch(e){say('The backups weren’t deleted: '+grunn(e))}draw()},
   logg:()=>{$('dlg').innerHTML=`<div class="f"><h2>Error log</h2><p class="m">Stored only here. Copy the text if you want to send it to whoever makes the app.</p><textarea class="in lg" readonly>${esc(LOGG.join('\n'))}</textarea><div class="end"><button class="bt" data-do="close">Close</button><button class="bt bk" data-do="logkopi">Copy</button></div></div>`;$('dlg').showModal()},
   logkopi:()=>{const t=document.querySelector('.lg');t.select();const g=document.execCommand('copy');$('dlg').close();say(g?'Error log copied.':'Couldn’t copy the error log.')},
   all:()=>{all=!all;draw()},kort:id=>{valgt=id;draw();$('main').scrollTo({top:0,behavior:'smooth'})},
@@ -398,9 +400,9 @@ const DO={
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Couldn’t open the folder: '+grunn(e))}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.id)});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Couldn’t change startup: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open){t.blur();draw()}}
-  if(t.id==='per'||t.id==='grain'||t.id==='game'){if(t.id==='per'){per=+t.value;try{localStorage.setItem('altmulig-periode',per)}catch{}}else if(t.id==='grain')grain=t.value;else{game=t.value;shown=30}t.blur();draw()}
-  if(t.id==='away'){store.away=+t.value;save();t.blur()}if(t.id==='measure')toggle()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Couldn’t change startup: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open)draw()}
+  if(t.id==='per'||t.id==='grain'||t.id==='game'){if(t.id==='per'){per=+t.value;try{localStorage.setItem('altmulig-periode',per)}catch{}}else if(t.id==='grain')grain=t.value;else{game=t.value;shown=30}draw()}
+  if(t.id==='away'){store.away=+t.value;save()}if(t.id==='measure')toggle()});
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
 const toggle=async()=>{if(child)return halt();if(loaded){store.off=false;save()}return run()};
 $('tb').onclick=async()=>{if(desk?.fs)return toggle();
