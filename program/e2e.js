@@ -1,0 +1,30 @@
+const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),http=require('http'),crypto=require('crypto'),{execSync}=require('child_process');
+let f=0;const ok=(n,c,x='')=>{if(!c)f++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(x).slice(0,600))},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(fn,ms=15000)=>{for(let t=0;t<ms;t+=200){try{if(await fn())return true}catch{}await wait(200)}return false};
+const H='/tmp/hjem-'+Date.now(),D=H+'/AppData/Local/AltMulig/',J=p=>JSON.parse(fs.readFileSync(p,'utf8'));fs.mkdirSync(D,{recursive:true});
+fs.writeFileSync(D+'data.json',JSON.stringify({v:1,days:{'2026-12-25':{a:{Valheim:90},h:Array(24).fill(0),ai:[]}},sess:[{n:'Valheim',s:1766690000000,e:1766695400000,m:90}],apps:{Valheim:{c:'Spill'}},imported:true}));
+fs.writeFileSync(H+'/pwsh.sh','#!/bin/sh\nwhile true; do node -e \'console.log(Buffer.from(JSON.stringify({k:"t",n:"cs2",p:"",d:"",t:"",i:0})).toString("base64"))\'; sleep 1; done\n',{mode:0o755});
+const sign=(v,mut=x=>x,key)=>{const d=JSON.parse(fs.readFileSync('src/bundle.json'));d.v=v;mut(d);const data=JSON.stringify(d);return JSON.stringify({sig:crypto.sign(null,Buffer.from(data),key||fs.readFileSync(process.env.ALTMULIG_NOKKEL+'/privat.pem')).toString('base64'),data})};
+let serve='';const srv=http.createServer((q,r)=>{r.statusCode=serve?200:404;r.end(serve)}).listen(8123);
+const start=(a=[])=>_electron.launch({executablePath:'node_modules/electron/dist/electron',args:['--no-sandbox','src/main.js',...a],env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_PS:H+'/pwsh.sh',ALTMULIG_URL:'http://127.0.0.1:8123/x'}});
+const page=async a=>{const p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));p.on('console',m=>m.type()==='error'&&console.log('konsoll',m.text()));return p};
+const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep -v grep | grep -v -- --type | awk '{print $1}'`).toString().trim();
+(async()=>{
+ let a=await start(),p=await page(a);await p.waitForSelector('h1');
+ ok('gamle data med',await until(async()=>(await p.textContent('#msg')).includes('Tok med')));ok('gammel fil urørt',J(D+'data.json').days['2026-12-25'].a.Valheim===90);
+ ok('måler',await until(async()=>(await p.textContent('#stat'))==='Counter-Strike 2'),await p.textContent('#stat'));ok('skriften lastet',await p.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('16px Inter')}));
+ ok('måler fortsatt etter sidebytte',await (async()=>{for(const v of['spill','ai','hjem']){await p.evaluate(x=>location.hash=x,v);await wait(300)}await wait(2500);return await p.textContent('#th')==='Målingen er på'})());ok('utenfor mappen nektes',await p.evaluate(async()=>{const d=await claude.use('desktop');try{await d.fs.readFile('~/.bashrc','utf8');return false}catch(e){return e.message.startsWith('EPERM')}}));
+ ok('farlig program nektes',await p.evaluate(async()=>{const d=await claude.use('desktop');return new Promise(r=>{d.childProcess.spawn('cmd.exe',['/c','calc']).on('error',e=>r(e.message.startsWith('EPERM')));setTimeout(()=>r(false),2000)})}));
+ await p.evaluate(()=>location.hash='spill');await wait(600);await p.screenshot({path:'/tmp/w-spill.png'});await p.click('#ver [data-do=news]');await wait(200);await p.screenshot({path:'/tmp/w-nytt.png'});await p.click('[data-do=close]');
+ await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());await wait(3000);ok('lukking skjuler bare',await a.evaluate(({BrowserWindow})=>!BrowserWindow.getAllWindows()[0].isVisible()));
+ const t=async()=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('~/AppData/Local/AltMulig/app/data.json','utf8')));
+ const k=crypto.generateKeyPairSync('ed25519').privateKey;serve=sign('0.2.9',undefined,k);await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('feil signatur avvises',!fs.existsSync(D+'program/ny.json'));
+ serve=sign('0.1.9');await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('eldre utgave avvises',!fs.existsSync(D+'program/ny.json'));
+ await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].show());serve=sign('0.2.1');await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('knapp når ny utgave er klar',await until(async()=>(await p.textContent('#up'))==='Oppdater til 0.2.1'));await p.screenshot({path:'/tmp/w-opp.png'});
+ p.click('#up').catch(()=>{});await until(()=>J(D+'program/state.json').ok==='0.2.1');ok('startet på nytt som 0.2.1',J(D+'program/state.json').ok==='0.2.1');
+ const m=J(D+'app/data.json').days,today=Object.keys(m).find(x=>m[x].a['Counter-Strike 2']);ok('målt tid ble lagret før omstart',!!today&&m['2026-12-25'].a.Valheim===90,JSON.stringify(m));ok('kopi før ny utgave',fs.existsSync(D+'app/data-for-0.2.1.json'));
+ const pid=()=>pids().split('\n').filter(Boolean);execSync(`kill ${pid().join(' ')}`);await until(()=>!pid().length);
+ // ødelagt oppdatering
+ fs.writeFileSync(D+'program/ny.json',sign('0.2.2',d=>d.files['core.js']='throw Error("ødelagt")'));fs.writeFileSync(D+'program/forrige.json',sign('0.2.1'));serve='';
+ const{spawn}=require('child_process');spawn('node_modules/electron/dist/electron',['--no-sandbox','src/main.js'],{env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_PS:H+'/pwsh.sh',ALTMULIG_URL:'http://127.0.0.1:8123/x'},stdio:'ignore'});
+ ok('ødelagt oppdatering hoppes over',await until(()=>{const s=J(D+'program/state.json');return s.bad.includes('0.2.2')&&s.data==='0.2.1'}),fs.readFileSync(D+'program/state.json'));await wait(2500);ok('appen lever etterpå',pid().length>0);
+ try{execSync(`kill ${pid().join(' ')}`)}catch{}srv.close();console.log(f,'feil');process.exit(f?1:0)})().catch(e=>{console.error(e);process.exit(1)});

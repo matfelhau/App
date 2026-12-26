@@ -1,0 +1,35 @@
+name: Bygg
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['README.md']
+permissions:
+  contents: write
+concurrency: bygg-${{ github.ref }}
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run bygg
+      - name: Test på Windows
+        shell: powershell
+        run: ./win-test.ps1
+      - name: Lagre testbilder
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP" && rm -rf b && mkdir b && cp "$GITHUB_WORKSPACE"/program/bilder/*.png b/ && cd b
+          git init -q -b testbilder && git add . && git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra testen på Windows"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" testbilder
+      - name: Legg ut installasjonsfilen
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" ut/Alt-mulig-installer.exe --title "Alt mulig ${GITHUB_REF_NAME#v}" --notes "Last ned Alt-mulig-installer.exe og åpne den. Har du appen fra før, oppdaterer den seg selv."

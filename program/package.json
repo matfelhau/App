@@ -1,0 +1,54 @@
+{
+ "name": "alt-mulig",
+ "version": "0.2.0",
+ "description": "Alt mulig",
+ "main": "src/main.js",
+ "keywords": [],
+ "author": "Alt mulig",
+ "license": "ISC",
+ "devDependencies": {
+  "electron": "^45.8.2",
+  "electron-builder": "^26.18.0"
+ },
+ "productName": "Alt mulig",
+ "build": {
+  "appId": "no.altmulig.app",
+  "productName": "Alt mulig",
+  "electronLanguages": [
+   "nb",
+   "en-US"
+  ],
+  "files": [
+   "src/**/*"
+  ],
+  "directories": {
+   "output": "ut",
+   "buildResources": "build"
+  },
+  "win": {
+   "target": [
+    {
+     "target": "nsis",
+     "arch": [
+      "x64"
+     ]
+    }
+   ],
+   "icon": "build/icon.png"
+  },
+  "nsis": {
+   "oneClick": true,
+   "perMachine": false,
+   "createDesktopShortcut": "always",
+   "createStartMenuShortcut": true,
+   "shortcutName": "Alt mulig",
+   "runAfterFinish": true,
+   "deleteAppDataOnUninstall": false,
+   "artifactName": "Alt-mulig-installer.exe"
+  }
+ },
+ "private": true,
+ "scripts": {
+  "bygg": "electron-builder --win nsis --publish never"
+ }
+}
