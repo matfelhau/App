@@ -167,16 +167,16 @@ const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section><
 const hdr=(t,s,x='')=>`<div class="t"><div><h2>${t}</h2>${s?`<p class="m">${s}</p>`:''}</div>${x}</div>`;
 const table=(H,R,none)=>`<div class="scroll"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${H.length}" class="m">${none}</td></tr>`}</tbody></table></div>`;
 const name=n=>`<div class="n">${ico(n)}<b class="el">${esc(n)}</b></div>`;
-// B er [{l,full,m}], der m er minutter. was er navnet på punktet foran.
+// B er [{l,full,m,no}], der m er minutter og no betyr at målingen ikke hadde startet. was er navnet på punktet foran.
 function plot(B,was){
-  const n=B.length,top=Math.max(20,...B.map(b=>b.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(n-1)*100,y=m=>100-m/Y*100,P=B.map((b,i)=>[x(i),y(b.m)]),w=$('main').clientWidth||900,ev=Math.max(1,Math.ceil(n/((w>940?w-460:w-110)/70)));
+  const n=B.length,top=Math.max(20,...B.map(b=>b.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(n-1)*100,y=m=>100-m/Y*100,P=B.map((b,i)=>[x(i),y(b.m)]).filter((_,i)=>!B[i].no),w=$('main').clientWidth||900,ev=Math.max(1,Math.ceil(n/((w>940?w-460:w-110)/70)));
   return`<div id="plot">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' t'}</em></div>`).join('')}
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${curve(P)}L100 100L0 100Z" fill="url(#fade)"/><path class="c" d="${curve(P)}"/></svg>
-  ${B.map((b,i)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+'\nBrukt\t'+dur(b.m)+(i&&was?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}</div>`;
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${curve(P)}L100 100L${P[0][0]} 100Z" fill="url(#fade)"/><path class="c" d="${curve(P)}"/></svg>
+  ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+(b.no?'\nIkke målt':'\nBrukt\t'+dur(b.m))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}</div>`;
 }
 function chart(f,title){
-  const g=grain||unitK(),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f)})),u=GRAIN[g][1];
-  return hdr(title,`Per ${u}, siste ${B.length} ${{d:'dager',u:'uker',m:'måneder'}[g]}`,sel('grain',g,Object.entries(GRAIN).map(([k,v])=>[k,v[0]]),'Vis grafen'))+plot(B,{d:'Dagen før',u:'Uka før',m:'Måneden før'}[g]);
+  const g=grain||unitK(),first=Math.max(0,age()),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f),no:b.b>first})),u=GRAIN[g][1];
+  return hdr(title,B[0].no?`Målt siden ${fmt(dayAt(first),SH)}`:`Per ${u}, siste ${B.length} ${{d:'dager',u:'uker',m:'måneder'}[g]}`,sel('grain',g,Object.entries(GRAIN).map(([k,v])=>[k,v[0]]),'Vis grafen'))+plot(B,{d:'Dagen før',u:'Uka før',m:'Måneden før'}[g]);
 }
 const klok=t=>{const d=new Date(t);return p2(d.getHours())+'.'+p2(d.getMinutes())};
 const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'nå':m<1440?dur(m)+' siden':fmt(t,SH)};
@@ -260,8 +260,8 @@ function draw(){
   document.querySelectorAll('#side nav a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   document.querySelectorAll('[data-tip]').forEach(e=>e.setAttribute('aria-label',e.dataset.tip.replace(/\t/g,' ')));if(f)document.querySelector('#main '+f)?.focus({preventScroll:true});
 }
-// Tegner på nytt når nye tall kommer, men aldri mens du velger noe eller leser av grafen.
-function soft(){status();if($('dlg').open||!$('tip').hidden||document.activeElement?.matches('#main select')||getSelection()?.toString())return;draw()}
+// Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller leser av grafen.
+function soft(){status();if($('dlg').open||document.querySelector('#main :active')||!$('tip').hidden||document.activeElement?.matches('#main select')||getSelection()?.toString())return;draw()}
 
 /* ---------- Snarveier ---------- */
 const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u);
