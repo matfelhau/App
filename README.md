@@ -1,6 +1,6 @@
-# Alt mulig
+# MAYA
 
-Windows-app som måler spilletid og tidsbruk på PC-en. Alt som måles, blir på PC-en.
+Windows-app som måler spilletid og tidsbruk på PC-en. Alt som måles, blir på PC-en. Appen het Alt mulig før, så mappene og programfilen har fortsatt det navnet. Teksten i appen er på engelsk; typer som «Spill» er lagret på norsk i dataene og oversettes når de vises.
 
 - `side/`: det du ser i appen. `program/`: Windows-programmet rundt.
 - `oppdatering.json`: signert oppdatering som installerte apper henter herfra. Appen avviser alt som ikke har riktig signatur.

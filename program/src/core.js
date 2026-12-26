@@ -10,7 +10,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map,icon=nativeImage.createFromPath(path.join(base,'icon.png'));
   protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true}}]);
   const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
-    if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: utenfor appens mappe')};
+    if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: outside the app folder')};
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
@@ -19,7 +19,12 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
-  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Åpne Alt mulig',click:show},{label:'Start med Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Oppdater til ${ready}`,click:()=>apply(true)}]:[]),{type:'separator'},{label:'Avslutt',click:()=>app.quit()}]));
+  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
+  // Appen het Alt mulig før. Gir appens egne snarveier og navnet i listen over installerte programmer nytt navn. Programfilen, id-en og mappene beholder det gamle.
+  const nyttNavn=()=>{if(!win32||dev)return;const vår=f=>{try{return shell.readShortcutLink(f).target.toLowerCase()===process.execPath.toLowerCase()}catch{return false}};let endret=state.navn!=='MAYA';
+    for(const d of[app.getPath('desktop'),path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs')])try{const a=path.join(d,'Alt mulig.lnk'),b=path.join(d,'MAYA.lnk');if(!fs.existsSync(a)||!vår(a))continue;if(!fs.existsSync(b))fs.renameSync(a,b);else if(vår(b))fs.rmSync(a);endret=true}catch(e){console.error(e)}
+    if(!endret)return;const N='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AltMulig',reg=(a,f)=>spawn('reg.exe',a,{windowsHide:true,stdio:'ignore'}).on('error',console.error).on('exit',f);
+    reg(['query',N],k=>{if(k===0)reg(['add',N,'/v','DisplayName','/d','MAYA','/f'],k=>{if(k===0){state.navn='MAYA';saveState()}})})};
   const killAll=()=>{for(const c of kids.values())c.kill();kids.clear()};
   // Lagrer først, og starter så på nytt eller avslutter.
   let flushed=false;const flush=()=>new Promise(r=>{const t=setTimeout(r,2500);ipcMain.once('avsluttet',()=>{clearTimeout(t);r()});send('avslutt')});
@@ -58,16 +63,16 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   if(dev)global.__storikon=storikon;
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   const special=(p,d)=>{
-    if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: bare bilder');const f=path.join(ned(),`Samlekort ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
-    if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: ukjent tema');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
+    if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
+    if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='slett-kopier:'){for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
-  const eksport=a=>{const d=new Date,f=path.join(ned(),`Alt mulig ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
+  const eksport=a=>{const d=new Date,f=path.join(ned(),`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
   // Tvinger dataene ned på disken før filen får sitt endelige navn, så et strømbrudd ikke gir en fil med nuller.
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
-    tray:t=>tray?.setToolTip('Alt mulig: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'Alt mulig',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
+    tray:t=>tray?.setToolTip('MAYA: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
     read:p=>String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
@@ -76,24 +81,24 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
       const u=String(a?.[a.length-1]||'');
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
       if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.on('error',e=>send('barn',id,'error',{message:e.message}));p.unref();return}
-      throw Error('EPERM: ikke tillatt');
+      throw Error('EPERM: not allowed');
     },
     kill(id){kids.get(id)?.kill();kids.delete(id)}};
   const own=e=>e.senderFrame?.url.startsWith('app://alt/');
   ipcMain.on('info',e=>{e.returnValue=own(e)?{v:bundle.v,news:bundle.news||[],platform:dev?'win32':process.platform,packaged:!dev}:{}});
-  ipcMain.handle('kall',async(e,n,...a)=>{try{if(!own(e)||!Object.hasOwn(api,n))throw Error('EPERM: ukjent kall');const r=await api[n](...a);return{ok:r&&typeof r==='object'?true:r}}catch(x){return{err:x.message}}});
+  ipcMain.handle('kall',async(e,n,...a)=>{try{if(!own(e)||!Object.hasOwn(api,n))throw Error('EPERM: unknown call');const r=await api[n](...a);return{ok:r&&typeof r==='object'?true:r}}catch(x){return{err:x.message}}});
   app.whenReady().then(()=>{
     const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; connect-src 'none'";
     protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
       if(n==='geist.woff2')return new Response(Buffer.from(bundle.files[n],'base64'),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
     // Uten dette henter den innebygde stavekontrollen en ordliste fra Google. Appen skal bare snakke med GitHub.
     session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);
-    win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:440,show:false,icon,title:'Alt mulig',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:strip(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
+    win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:440,show:false,icon,title:'MAYA',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:strip(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
     win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
-    win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Målingen fortsetter. Du finner appen ved klokka nede til høyre.')}quiet()});win.on('blur',quiet);win.on('focus',()=>{if(Date.now()-asked>MIN)check()});
+    win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find the app next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('focus',()=>{if(Date.now()-asked>MIN)check()});
     if(!process.argv.includes('--skjult'))win.once('ready-to-show',show);
-    win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('Alt mulig');tray.on('click',show);menu();
+    win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('MAYA');tray.on('click',show);menu();setTimeout(nyttNavn,5e3);
     setTimeout(check,dev?1500:2e4);setInterval(check,5*MIN);
   });
 };

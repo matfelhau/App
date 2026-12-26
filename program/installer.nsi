@@ -1,6 +1,6 @@
-; Installasjonsfilen for Alt mulig. Bygg: makensis installer.nsi (etter electron-builder --dir)
+; Installasjonsfilen for MAYA (het Alt mulig før; mappene og programfilen beholder det gamle navnet). Bygg: makensis installer.nsi (etter electron-builder --dir)
 Unicode true
-Name "Alt mulig"
+Name "MAYA"
 OutFile "ut\Alt-mulig-installer.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\alt-mulig"
@@ -20,12 +20,16 @@ Section
   Sleep 1200
   SetOutPath "$INSTDIR"
   File /r "ut\win-unpacked\*.*"
-  WriteUninstaller "$INSTDIR\Avinstaller.exe"
-  CreateShortCut "$DESKTOP\Alt mulig.lnk" "$INSTDIR\Alt mulig.exe"
-  CreateShortCut "$SMPROGRAMS\Alt mulig.lnk" "$INSTDIR\Alt mulig.exe"
-  WriteRegStr HKCU "${UN}" "DisplayName" "Alt mulig"
+  Delete "$INSTDIR\Avinstaller.exe"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  ; Snarveiene fra den gamle utgaven
+  Delete "$DESKTOP\Alt mulig.lnk"
+  Delete "$SMPROGRAMS\Alt mulig.lnk"
+  CreateShortCut "$DESKTOP\MAYA.lnk" "$INSTDIR\Alt mulig.exe"
+  CreateShortCut "$SMPROGRAMS\MAYA.lnk" "$INSTDIR\Alt mulig.exe"
+  WriteRegStr HKCU "${UN}" "DisplayName" "MAYA"
   WriteRegStr HKCU "${UN}" "DisplayIcon" "$INSTDIR\Alt mulig.exe"
-  WriteRegStr HKCU "${UN}" "UninstallString" '"$INSTDIR\Avinstaller.exe"'
+  WriteRegStr HKCU "${UN}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   IfSilent +2
   Exec '"$INSTDIR\Alt mulig.exe"'
 SectionEnd
@@ -36,6 +40,8 @@ Section "Uninstall"
   Sleep 1200
   Delete "$DESKTOP\Alt mulig.lnk"
   Delete "$SMPROGRAMS\Alt mulig.lnk"
+  Delete "$DESKTOP\MAYA.lnk"
+  Delete "$SMPROGRAMS\MAYA.lnk"
   RMDir /r "$LOCALAPPDATA\Programs\alt-mulig"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "no.altmulig.app"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Alt mulig"

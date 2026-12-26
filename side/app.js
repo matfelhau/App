@@ -1,9 +1,12 @@
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),ic=n=>`<svg class="i"><use href="#${n}"/></svg>`,p2=x=>String(x).padStart(2,'0'),has=Object.hasOwn;
-const nf=(x,d=0)=>x.toLocaleString('nb-NO',{maximumFractionDigits:d}),fmt=(t,o)=>new Date(t).toLocaleDateString('nb-NO',o),SH={day:'numeric',month:'short'},add=a=>a.reduce((x,y)=>x+y,0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} t${q&&h<100?` ${q} min`:''}`:`${q} min`};
+const nf=(x,d=0)=>x.toLocaleString('en-GB',{maximumFractionDigits:d}),fmt=(t,o)=>new Date(t).toLocaleDateString('en-GB',o),SH={day:'numeric',month:'short'},add=a=>a.reduce((x,y)=>x+y,0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} h${q&&h<100?` ${q} min`:''}`:`${q} min`};
 const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k)},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)},until=s=>Math.round((from(s)-dayAt(0))/864e5);
-const PER=[[7,'Siste 7 dager'],[30,'Siste 30 dager'],[365,'Siste år'],[0,'Totalt']],WD=['man','tir','ons','tor','fre','lør','søn'],CATS=['Spill','Video','Nett','AI','Prat','Musikk','Lage','Annet'],HIDE='Ikke mål';
-const PAGES=[['oversikt','Oversikt','layout-grid'],['spill','Spill','gamepad-2'],['pc-tid','PC-tid','monitor'],['okter','Økter','history'],['samlekort','Samlekort','layers'],['snarveier','Snarveier','zap'],['innstillinger','Innstillinger','settings']],GAMLE={hjem:'oversikt',tidsbruk:'pc-tid',pc:'oversikt',ai:'oversikt'};
+const PER=[[7,'Last 7 days'],[30,'Last 30 days'],[365,'Last year'],[0,'All time']],WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],CATS=['Spill','Video','Nett','AI','Prat','Musikk','Lage','Annet'],HIDE='Ikke mål';
+// Typene og noen navn ligger på norsk i data.json, og skal bli der. De oversettes bare når de vises.
+const EN={Spill:'Games',Nett:'Web',Prat:'Chat',Musikk:'Music',Lage:'Create',Annet:'Other','Ikke mål':'Hidden'},visT=c=>EN[c]||c,VN={Filutforsker:'File Explorer','Windows-app':'Windows app',Spillkveld:'Game night','Alt mulig':'MAYA'},vis=n=>has(VN,n)?VN[n]:n;
+const fl=(n,a,b=a+'s')=>`${nf(n)} ${n===1?a:b}`,lav=s=>/^(Today|Yesterday)$/.test(s)?s.toLowerCase():s;
+const PAGES=[['oversikt','Overview','layout-grid'],['spill','Games','gamepad-2'],['pc-tid','PC time','monitor'],['okter','Sessions','history'],['samlekort','Cards','layers'],['snarveier','Shortcuts','zap'],['innstillinger','Settings','settings']],GAMLE={hjem:'oversikt',tidsbruk:'pc-tid',pc:'oversikt',ai:'oversikt'};
 
 /* ---------- Data. days[dato] = {a:{program: minutter}, h:[minutter per time], ai:[økt-id]} ---------- */
 const fresh=()=>({v:1,days:{},sess:[],apps:{},links:[],hide:[],off:false,imported:false});
@@ -14,7 +17,7 @@ function sample(){
     A.forEach(([n,,m],i)=>{if(r()<.3)return;const v=Math.round(m*w*(.35+1.3*r())*(1.05+.5*Math.sin(k/29+i*1.7)));x.a[n]=v;let h=k?12+Math.floor(r()*10):new Date().getHours();for(let z=v,c=0;z>0&&c<24;c++){const q=Math.max(0,Math.min(z,58-x.h[h]));x.h[h]+=q;z-=q;h=k?(h+1)%24:h&&h-1}});
     for(let i=0;i<r()*7;i++)x.ai.push((r()<.65?'c':'x')+k+i);s.days[key(d)]=x}
   for(let k=399;k>=0;k--){const x=s.days[key(dayAt(k))];let h=+dayAt(k)+(9+r()*10)*36e5;for(const n in x.a)if(s.apps[n].c==='Spill'){const m=x.a[n];if(h+m*6e4<Date.now()||k)s.sess.push({n,s:h,e:h+m*6e4,m});h+=(m+25)*6e4}}
-  s.links=[['Steam','app:steam','Spillkveld'],['Discord','app:discord','Spillkveld'],['Spotify','app:spotify','Spillkveld'],['YouTube','https://www.youtube.com/',''],['Claude','https://claude.ai/','AI'],['ChatGPT','https://chatgpt.com/','AI']].map(([n,u,g])=>({id:uid(),n,u,g}));
+  s.links=[['Steam','app:steam','Game night'],['Discord','app:discord','Game night'],['Spotify','app:spotify','Game night'],['YouTube','https://www.youtube.com/',''],['Claude','https://claude.ai/','AI'],['ChatGPT','https://chatgpt.com/','AI']].map(([n,u,g])=>({id:uid(),n,u,g}));
   return s;
 }
 let own=null,newV='';
@@ -22,7 +25,7 @@ let store=sample(),demo=true,desk=null,inst=null,child=null,starting=false,loade
 let page='oversikt',per=7,grain='',game='',shown=30,all=false,auto=false,undone=null;
 let cur=null,last=0,perf=null,info=null,start=[],ais=[];
 function demoLive(){cur={n:'Minecraft',s:Date.now()-47*6e4};perf={c:34,g:71,r:58,top:[['Minecraft',6200],['Google Chrome',2900],['Discord',610],['Claude',540],['Spotify',320]]};
-  info={cpu:'Eksempel-prosessor',gpu:'Eksempel-skjermkort',ram:32,up:26,disks:[['C:',212,931],['D:',1240,1863]]};ais=[{a:'c',id:'1',t:Date.now()-2e4,w:'Mitt spill'},{a:'x',id:'2',t:Date.now()-26e5,w:'Nettside'},{a:'c',id:'3',t:Date.now()-9e6,w:'Mitt spill'}]}
+  info={cpu:'Sample processor',gpu:'Sample graphics card',ram:32,up:26,disks:[['C:',212,931],['D:',1240,1863]]};ais=[{a:'c',id:'1',t:Date.now()-2e4,w:'My game'},{a:'x',id:'2',t:Date.now()-26e5,w:'Website'},{a:'c',id:'3',t:Date.now()-9e6,w:'My game'}]}
 if(location.protocol==='app:'){store=fresh();demo=false}else{demoLive();store.sess.push({n:'Minecraft',s:Date.now()-47*6e4,e:Date.now(),m:47})}
 try{const v=localStorage.getItem('altmulig-periode'),p=+v;if(v!==null&&PER.some(x=>x[0]===p))per=p}catch{}
 
@@ -78,9 +81,9 @@ async function load(){
   if(d)await kopier(d);
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
-    k=await finnKopi();if(k){d=k.d;say(`Filen med dataene var ${t===null?'borte':'skadet'}. Hentet kopien fra ${fmt(from(k.dag),{day:'numeric',month:'long'})}.`)}
-    else if(t!==null)say('Den lagrede filen var skadet. Den er tatt vare på, og appen startet på nytt.');
-    else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Tok med alt som var målt fra før.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
+    k=await finnKopi();if(k){d=k.d;say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup from ${fmt(from(k.dag),{day:'numeric',month:'long'})}.`)}
+    else if(t!==null)say('The saved file was damaged. It has been kept, and the app started fresh.');
+    else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
   for(const g in NAVN){const n=NAVN[g];for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}}for(const x of s.sess)if(x?.n===g)x.n=n;if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}}
@@ -88,10 +91,10 @@ async function load(){
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
     for(const x of o.sessions||[]){if(!x.n||!(x.m>0)||!x.s)continue;c++;store.sess.push({n:x.n,s:x.s,e:x.s+x.m*6e4,m:x.m});const d=day(x.s);d.a[x.n]=(has(d.a,x.n)?d.a[x.n]:0)+x.m;if(!has(store.apps,x.n))store.apps[x.n]={c:'Spill'};for(let q=0;q<x.m;q+=10)d.h[new Date(x.s+q*6e4).getHours()]+=Math.min(10,x.m-q)}
-    store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Hentet ${c} ${c===1?'økt':'økter'} fra Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
+    store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Imported ${fl(c,'session')} from Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
   save();
 }
-function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store)}).catch(e=>say('Klarte ikke å lagre: '+grunn(e)))}
+function save(){if(!loaded)return saving;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store)}).catch(e=>{dirty=true;say('Couldn’t save: '+grunn(e))})}
 
 /* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ---------- */
 const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $u=New-Object Text.UTF8Encoding $false;
@@ -131,22 +134,22 @@ function take(line){
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
   else if(m.k==='p'){L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
-  else if(m.k==='e')say('Tidsbruk kan ikke måles på denne PC-en: '+grunn(m.m));
+  else if(m.k==='e')say('Time can’t be tracked on this PC: '+grunn(m.m));
   if(dirty&&Date.now()-lastSave>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;
   try{
-    if(await desk.os.platform()!=='win32')throw Error('Appen virker foreløpig bare på Windows.');
+    if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
     if(!loaded)await load();
     if(!store.off){
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;
-      c.stdout.on('data',d=>{buf+=d;const L=buf.split('\n');buf=L.pop();for(const l of L)if(l.trim())try{take(l)}catch(e){say('Fikk ikke lest tallene fra Windows: '+grunn(e))}});
+      c.stdout.on('data',d=>{buf+=d;const L=buf.split('\n');buf=L.pop();for(const l of L)if(l.trim())try{take(l)}catch(e){say('Couldn’t read the numbers from Windows: '+grunn(e))}});
       c.stderr.on('data',d=>err=(err+d).slice(-300));
-      const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off)setTimeout(run,1e4);else say('Målingen stoppet: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
+      const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off)setTimeout(run,1e4);else say('Tracking stopped: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
-    desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:store.off?'Målingen er av':'Måler tidsbruk',click:()=>desk.window.show()}).catch(()=>{});
-  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'Appen trenger tilgang for å lese tidsbruk og lagre på PC-en.':'Fikk ikke startet målingen, prøver igjen: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
+    desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:store.off?'Tracking is off':'Tracking your time',click:()=>desk.window.show()}).catch(()=>{});
+  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
   starting=false;draw();
 }
 function halt(){const c=child;child=null;cur=null;c?.kill().catch(()=>{});store.off=true;save();draw()}
@@ -159,12 +162,12 @@ function group(a,b,f,by){const o=new Map;for(let k=a;k>=b;k--){const d=store.day
 const rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
 // Perioder og søyler
 const len=()=>per||Math.max(7,age()+1),unitK=()=>age()<4?'t':age()<21?'d':'u';
-const GRAIN={t:['Per time','time'],d:['Per dag','dag'],u:['Per uke','uke'],m:['Per måned','måned']};
+const GRAIN={t:['Per hour','hour'],d:['Per day','day'],u:['Per week','week'],m:['Per month','month']};
 const week=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-(d.getDay()+6)%7),j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+(j.getDay()+6)%7)/7)};
 function buckets(g){
   const lim=(n,min,max)=>Math.max(min,Math.min(max,n)),now=dayAt(0),dow=(now.getDay()+6)%7;
-  if(g==='d')return Array.from({length:lim(age()+1,7,14)},(_,i,n=lim(age()+1,7,14))=>{const k=n-1-i,d=dayAt(k);return{a:k,b:k,l:k?n>7?fmt(d,SH):WD[(d.getDay()+6)%7]:'i dag',full:k?fmt(d,{weekday:'long',day:'numeric',month:'long'}):'I dag'}});
-  if(g==='u'){const n=lim(Math.ceil((age()+1)/7),5,12);return Array.from({length:n},(_,i)=>{const w=n-1-i,b=w?dow+1+(w-1)*7:0,a=dow+w*7,u=week(dayAt(b));return{a,b,l:'uke '+u,full:w?'Uke '+u:'Denne uka'}})}
+  if(g==='d')return Array.from({length:lim(age()+1,7,14)},(_,i,n=lim(age()+1,7,14))=>{const k=n-1-i,d=dayAt(k);return{a:k,b:k,l:k?n>7?fmt(d,SH):WD[(d.getDay()+6)%7]:'today',full:k?fmt(d,{weekday:'long',day:'numeric',month:'long'}):'Today'}});
+  if(g==='u'){const n=lim(Math.ceil((age()+1)/7),5,12);return Array.from({length:n},(_,i)=>{const w=n-1-i,b=w?dow+1+(w-1)*7:0,a=dow+w*7,u=week(dayAt(b));return{a,b,l:'wk '+u,full:w?'Week '+u:'This week'}})}
   const n=lim(Math.ceil((age()+1)/30),5,12);return Array.from({length:n},(_,i)=>{const w=n-1-i,s=new Date(now.getFullYear(),now.getMonth()-w,1),e=w?new Date(now.getFullYear(),now.getMonth()-w+1,0):now,k=t=>Math.round((now-t)/864e5);return{a:k(s),b:k(e),l:fmt(s,{month:'short'}).replace('.',''),full:fmt(s,{month:'long',year:'numeric'})}});
 }
 
@@ -187,8 +190,8 @@ function ico(n,c=''){
 }
 
 /* ---------- Samlekort. Timene avgjør rammen, og samme tegning brukes på skjermen og i bildefilen. ---------- */
-const RANG=[['Holo',250,'#6d5cf0',['#ffd1f0','#c9d6ff','#b8fff0','#fff6b8','#ffc6d9','#cdbdff']],['Gull',100,'#a8740c',['#fff0b8','#e2b23c','#fff3c4','#c98f1c']],['Sølv',50,'#5d6470',['#fff','#b4bbc6','#f6f8fa','#959ca8']],['Bronse',10,'#94542a',['#ffe0c8','#c07a48','#f6cdae','#9c5a2e']]];
-const TOM=['På vei',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
+const RANG=[['Holo',250,'#6d5cf0',['#ffd1f0','#c9d6ff','#b8fff0','#fff6b8','#ffc6d9','#cdbdff']],['Gold',100,'#a8740c',['#fff0b8','#e2b23c','#fff3c4','#c98f1c']],['Silver',50,'#5d6470',['#fff','#b4bbc6','#f6f8fa','#959ca8']],['Bronze',10,'#94542a',['#ffe0c8','#c07a48','#f6cdae','#9c5a2e']]];
+const TOM=['In progress',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
 function samling(){
   const T={};for(const k of Object.keys(store.days).sort())for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||catOf(n)!=='Spill')continue;const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
   for(const s of store.sess)if(has(T,s.n))T[s.n].long=Math.max(T[s.n].long,s.m);
@@ -201,9 +204,9 @@ const motiv=n=>{
   const l=p&&bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2];
   const g=has(GLYPH,n)?GLYPH[n][0]:'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
-const kdur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?`${h} t ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+const kdur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 function tegn(x,W){
-  const H=Math.round(W*1.42),[r,,rc,F]=rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,[img,ekte]=motiv(x.n),vei=r==='På vei',tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
+  const H=Math.round(W*1.42),[r,,rc,F]=rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,[img,ekte]=motiv(x.n),vei=r==='In progress',tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
   const grad=(g,L)=>{L.forEach((q,i)=>g.addColorStop(i/(L.length-1),q));return g},mix=(a,b='#fff')=>`color-mix(in srgb,${vei?'#8b8b98':tone} ${a}%,${b})`,txt=(s,X,Y,size,col,w=600,al='left',max=1e4)=>{c.font=`${w} ${size*k}px Geist,"Segoe UI",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';if(c.measureText(s).width>max){while(s&&c.measureText(s+'…').width>max)s=s.slice(0,-1);s=s.trimEnd()+'…'}c.fillText(s,X,Y)};
   e.width=W;e.height=H;c.letterSpacing=`${-.2*k}px`;rund(c,0,0,W,H,W*.07);c.fillStyle=grad(c.createLinearGradient(0,0,W,H),F);c.fill();c.save();rund(c,p,p,iw,H-2*p,W*.045);c.clip();c.fillStyle='#fff';c.fillRect(p,p,iw,H);
   c.save();c.beginPath();c.rect(p,ay,iw,iw);c.clip();const X=p+iw/2,Y=ay+iw/2,g=c.createRadialGradient(X,ay+iw*.46,0,X,ay+iw*.46,iw*.8);g.addColorStop(0,mix(35));g.addColorStop(.5,mix(92));g.addColorStop(1,mix(48,'#0c0c18'));c.fillStyle=g;c.fillRect(p,ay,iw,iw);
@@ -211,9 +214,9 @@ function tegn(x,W){
   if(r==='Holo'){c.globalAlpha=.62;c.globalCompositeOperation='color-dodge';c.fillStyle=grad(c.createLinearGradient(p,ay,p+iw,ay+iw),['#ff7ad9','#7a9bff','#6bffe0','#fff27a','#ff8ab0']);c.fillRect(p,ay,iw,iw);c.globalCompositeOperation='source-over';c.fillStyle='#fff';for(let i=0;i<26;i++){const q=p+(i*.618%1)*iw,t=ay+(i*.7549%1)*iw,z=(1.5+i%4)*k;c.globalAlpha=.35+i%3*.25;c.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4,l=j%2?z*.7:z*2;c.lineTo(q+Math.cos(a)*l,t+Math.sin(a)*l)}c.fill()}c.globalAlpha=1}
   c.shadowColor='#00000055';c.shadowOffsetY=6*k;c.shadowBlur=ekte?14*k:0;if(img){const S=iw*[.62,.54,.34][ekte];c.globalAlpha=vei?.75:1;c.imageSmoothingQuality='high';c.drawImage(img,X-S/2,Y-S/2,S,S)}c.restore();
   const l=p+11*k,R=W-l;c.font=`600 ${11.5*k}px Geist,"Segoe UI",sans-serif`;const rw=c.measureText(r).width;txt(r,R,p+top/2+k,11.5,rc,600,'right');txt(x.n,l,p+top/2+k,14.5,'#1b1b1f',600,'left',R-l-rw-8*k);
-  const fy=ay+iw,fh=H-p-fy,D=[[Math.round(x.m)<60?`${Math.round(x.m)} min`:`${nf(Math.floor(Math.round(x.m)/60))} t`,'spilt'],[String(x.best),x.best===1?'dag på rad':'dager på rad'],[x.long?kdur(x.long):'–','lengste økt']];
+  const fy=ay+iw,fh=H-p-fy,D=[[Math.round(x.m)<60?`${Math.round(x.m)} min`:`${nf(Math.floor(Math.round(x.m)/60))} h`,'played'],[String(x.best),x.best===1?'day in a row':'days in a row'],[x.long?kdur(x.long):'–','longest session']];
   const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,'#74747d',400);q+=w[i]+gap});c.restore();
-  e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, på vei til bronse, ${dur(600-Math.round(x.m))} igjen`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} timer spilt, ${x.best} ${x.best===1?'dag':'dager'} på rad, lengste økt ${x.long?dur(x.long):'ukjent'}`);return e;
+  e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours played, ${fl(x.best,'day')} in a row, longest session ${x.long?dur(x.long):'unknown'}`);return e;
 }
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
@@ -222,7 +225,7 @@ const settInn=()=>document.querySelectorAll('[data-kort]').forEach(e=>e.append(K
 
 /* ---------- Byggeklosser ---------- */
 const empty=t=>`<p class="m empty">${t}</p>`;
-const delta=(a,b)=>{if(!(b>0))return'';const p=Math.round((a/b-1)*100);return`<span class="d ${p>0?'up':''}">${p>0?'+':p<0?'−':''}${nf(Math.abs(p))} %</span>`};
+const delta=(a,b)=>{if(!(b>0))return'';const p=Math.round((a/b-1)*100);return`<span class="d ${p>0?'up':''}">${p>0?'+':p<0?'−':''}${nf(Math.abs(p))}%</span>`};
 const curve=p=>p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=p[i-1],m=(x-a)*.42;return`C${a+m} ${b} ${x-m} ${y} ${x} ${y}`}).join('');
 const tag=(t,h)=>`<span class="st ${h}">${t}</span>`,bar=p=>`<u class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></u>`;
 const line=(n,v,p,s=null)=>`<div class="pr"><div><b class="el">${esc(n)}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
@@ -231,109 +234,109 @@ const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" a
 const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section></div>`;
 const hdr=(t,s,x='')=>`<div class="t"><div><h2>${t}</h2>${s?`<p class="m">${s}</p>`:''}</div>${x}</div>`;
 const table=(H,R,none)=>`<div class="scroll"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${H.length}" class="m">${none}</td></tr>`}</tbody></table></div>`;
-const name=n=>`<div class="n">${ico(n)}<b class="el">${esc(n)}</b></div>`;
+const name=n=>`<div class="n">${ico(n)}<b class="el">${esc(vis(n))}</b></div>`;
 // B er [{l,full,m,no}], der m er minutter og no betyr at målingen ikke hadde startet. was er navnet på punktet foran.
 function plot(B,was,extra=''){
   const n=B.length,top=Math.max(20,...B.map(b=>b.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(n-1)*100,y=m=>100-m/Y*100,P=B.map((b,i)=>[x(i),y(b.m)]).filter((_,i)=>!B[i].no),w=$('main').clientWidth||900,ev=Math.max(1,Math.ceil(n/((w>940?w-460:w-110)/70))),hel=B.some(b=>b.l==='');
-  return`<div id="plot">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' t'}</em></div>`).join('')}
+  return`<div id="plot">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' h'}</em></div>`).join('')}
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${curve(P)}L100 100L${P[0][0]} 100Z" fill="url(#fade)"/><path class="c" d="${curve(P)}"/></svg>
-  ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+(b.no?'\nIkke målt':'\nBrukt\t'+dur(b.m))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${b.l===''||!hel&&(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}${extra}</div>`;
+  ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(n-1)}%" data-tip="${esc(b.full+(b.no?'\nNot tracked':'\nUsed\t'+dur(b.m))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${b.l===''||!hel&&(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}${extra}</div>`;
 }
 function chart(f,title){
-  const ny=age()<4,g=grain==='t'&&!ny?unitK():grain||unitK(),velg=sel('grain',g,Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]]),'Vis grafen');if(g==='t')return hdr(title,'Time for time de første dagene',velg)+timeplott(f);
+  const ny=age()<4,g=grain==='t'&&!ny?unitK():grain||unitK(),velg=sel('grain',g,Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]]),'Show chart');if(g==='t')return hdr(title,'Hour by hour for the first few days',velg)+timeplott(f);
   const first=Math.max(0,age()),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f),no:b.b>first})),u=GRAIN[g][1];
-  return hdr(title,B[0].no?`Målt siden ${fmt(dayAt(first),SH)}`:`Per ${u}, siste ${B.length} ${{d:'dager',u:'uker',m:'måneder'}[g]}`,velg)+plot(B,{d:'Dagen før',u:'Uka før',m:'Måneden før'}[g]);
+  return hdr(title,B[0].no?`Tracked since ${fmt(dayAt(first),SH)}`:`Per ${u}, last ${B.length} ${u}s`,velg)+plot(B,{d:'Day before',u:'Week before',m:'Month before'}[g]);
 }
-const klok=t=>{const d=new Date(t);return p2(d.getHours())+'.'+p2(d.getMinutes())};
-const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'nå':m<1440?dur(m)+' siden':fmt(t,SH)};
-const near=k=>k<=0?'I dag':k===1?'I går':fmt(dayAt(k),SH),nearT=t=>near(-until(key(t)));
+const klok=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<1440?dur(m)+' ago':fmt(t,SH)};
+const near=k=>k<=0?'Today':k===1?'Yesterday':fmt(dayAt(k),SH),nearT=t=>near(-until(key(t)));
 const playing=()=>cur&&catOf(cur.n)==='Spill'?cur:null;
 const nowMin=()=>{const o=store.sess.findLast(x=>x.n===cur.n);return!demo&&o&&Date.now()-o.e<GAP?o.m:(Date.now()-cur.s)/6e4};
-const night=()=>[...new Set(store.links.map(l=>l.g))].find(g=>/spill/i.test(g));
-const period=()=>sel('per',per,PER,'Periode','calendar');
-const nightBtn=()=>{const q=night();return q?`<button class="bt bk" data-do="group" data-id="${esc(q)}">${ic('play')}Start ${esc(q.toLowerCase())}</button>`:`<button class="bt bk" data-do="newlink" data-id="Spillkveld">${ic('play')}Sett opp spillkveld</button>`};
-const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Spiller nå</span><b class="el">${esc(G.n)}</b></div><span class="m">${dur(nowMin())}</span></div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Sist spilt</span><b class="el">${esc(l.n)}</b></div><span class="m">${since(l.e)}</span></div>`:''};
-const aiBox=()=>{const a=ais[0];return a?`<button class="now" data-do="ais">${ico(a.a==='c'?'Claude':'ChatGPT')}<div><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><b class="el">${esc(a.w||'Uten mappe')}</b></div>${Date.now()-a.t<12e4?tag('Jobber nå','gr'):`<span class="m">${since(a.t)}</span>`}</button>`:''};
-const pcNow=()=>{const D=info?.disks?.[0];return hdr('PC-en nå',info?`På i ${info.up<48?info.up+' timer':Math.round(info.up/24)+' dager'}`:'',perf?'<button class="bt" data-do="pcmore">Mer</button>':'')+(perf?line('Prosessor',perf.c+' %',perf.c)+line('Skjermkort',perf.g===null?'–':perf.g+' %',perf.g||0)+line('Minne',perf.r+' %',perf.r)+(D?line('Disk '+D[0],nf(D[1])+' GB ledig',(1-D[1]/D[2])*100):''):empty(child?'Venter på de første tallene fra Windows …':'Vises når målingen er på.'))+aiBox()};
-const sesRows=S=>{const G=playing();return S.map(x=>{const on=G?.n===x.n&&Date.now()-x.e<GAP&&x===S[0];return[name(x.n),nearT(x.s),`kl. ${klok(x.s)}${on?'':'–'+klok(x.e)}`,dur(x.m),on?tag('Spiller nå','gr'):tag('Ferdig','ga')]})},SH5=['Spill','Dag','Tidspunkt','Varighet','Status'],NOSES='Spill fra Steam, Epic, Xbox og Riot dukker opp her av seg selv.';
-const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" data-app="${esc(n)}" aria-label="Type for ${esc(n)}">${[...CATS,HIDE].map(x=>`<option ${x===c?'selected':''}>${x}</option>`).join('')}</select>`};
-const box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0">${h}</div><div class="end"><button class="bt bk" data-do="close">Lukk</button></div></div>`;if(!$('dlg').open)$('dlg').showModal()};
-const share=(m,t)=>`<div class="dt">${bar(t?m/t*100:0)}<span class="m">${t?Math.round(m/t*100):0} %</span></div>`;
+const night=()=>[...new Set(store.links.map(l=>l.g))].find(g=>/spill|game/i.test(g));
+const period=()=>sel('per',per,PER,'Period','calendar');
+const nightBtn=()=>{const q=night();return q?`<button class="bt bk" data-do="group" data-id="${esc(q)}">${ic('play')}Start ${esc(vis(q).toLowerCase())}</button>`:`<button class="bt bk" data-do="newlink" data-id="Game night">${ic('play')}Set up game night</button>`};
+const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Playing now</span><b class="el">${esc(G.n)}</b></div><span class="m">${dur(nowMin())}</span></div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Last played</span><b class="el">${esc(l.n)}</b></div><span class="m">${since(l.e)}</span></div>`:''};
+const aiBox=()=>{const a=ais[0];return a?`<button class="now" data-do="ais">${ico(a.a==='c'?'Claude':'ChatGPT')}<div><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><b class="el">${esc(a.w||'No folder')}</b></div>${Date.now()-a.t<12e4?tag('Working now','gr'):`<span class="m">${since(a.t)}</span>`}</button>`:''};
+const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">More</button>':'')+(perf?line('Processor',perf.c+'%',perf.c)+line('Graphics card',perf.g===null?'–':perf.g+'%',perf.g||0)+line('Memory',perf.r+'%',perf.r)+(D?line('Disk '+D[0],nf(D[1])+' GB free',(1-D[1]/D[2])*100):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))+aiBox()};
+const sesRows=S=>{const G=playing();return S.map(x=>{const on=G?.n===x.n&&Date.now()-x.e<GAP&&x===S[0];return[name(x.n),nearT(x.s),`${klok(x.s)}${on?'':'–'+klok(x.e)}`,dur(x.m),on?tag('Playing now','gr'):tag('Done','ga')]})},SH5=['Game','Day','Time','Length','Status'],NOSES='Games from Steam, Epic, Xbox and Riot show up here by themselves.';
+const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" data-app="${esc(n)}" aria-label="Type for ${esc(vis(n))}">${[...CATS,HIDE].map(x=>`<option value="${x}" ${x===c?'selected':''}>${visT(x)}</option>`).join('')}</select>`};
+const box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0">${h}</div><div class="end"><button class="bt bk" data-do="close">Close</button></div></div>`;if(!$('dlg').open)$('dlg').showModal()};
+const share=(m,t)=>`<div class="dt">${bar(t?m/t*100:0)}<span class="m">${t?Math.round(m/t*100):0}%</span></div>`;
 
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
 oversikt(){
-  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'Første dagen med måling':`${dur(b)} i går`;
-  const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`Kl. ${p2(i)}–${p2((i+1)%24)}`,m:H[i]})).slice(f,Math.max(h,f+5)+1),X=t=>Math.max(0,Math.min(100,((t-dayAt(0))/36e5-f)/(B.length-1)*100));
+  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'First day of tracking':`${dur(b)} yesterday`;
+  const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1),X=t=>Math.max(0,Math.min(100,((t-dayAt(0))/36e5-f)/(B.length-1)*100));
   const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${ico(x.n)}<span class="el">${esc(x.n)}</span></div>`}).join('');
-  return['Oversikt',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
-  kpi([['monitor','bl','På PC-en i dag',dur(t),'',yes(t,y)],['gamepad-2','gr','Spilt i dag',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI i dag',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Dager på rad',st,st>1&&st===best?'<span class="d up">Rekord</span>':'',best?`Rekorden er ${best} ${best===1?'dag':'dager'}`:'Teller dager med spill']])+
-  two(hdr('Dagen din',t>=1?`Du startet rundt kl. ${p2(Math.max(0,H.findIndex(x=>x>0)))}`:'Tid på PC-en, time for time')+plot(B,'',lane),pcNow())+
-  `<section class="tb">${hdr('Mest brukt i dag','','<a class="bt" href="#pc-tid">Vis mer</a>')}${table(['Program','I dag','Andel','Type'],rank(A).slice(0,6).map(([n,m])=>[name(n),dur(m),share(m,t),tag(catOf(n),hueC(catOf(n)))]),'Programmene du bruker, vises her.')}</section>`];
+  return['Overview',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
+  kpi([['monitor','bl','On the PC today',dur(t),'',yes(t,y)],['gamepad-2','gr','Played today',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Counts days with games']])+
+  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',lane),pcNow())+
+  `<section class="tb">${hdr('Most used today','','<a class="bt" href="#pc-tid">Show more</a>')}${table(['Program','Today','Share','Type'],rank(A).slice(0,6).map(([n,m])=>[name(n),dur(m),share(m,t),tag(visT(catOf(n)),hueC(catOf(n)))]),'The programs you use show up here.')}</section>`];
 },
 spill(){
   const S=gameSess(),N=len(),g=group(N-1,0,'c:Spill','a'),tot=span(N-1,0,'c:Spill'),pv=prev(),was=pv?span(2*per-1,per,'c:Spill'):0,today=mins(0,'c:Spill'),G=playing();
   const inn=(a,b)=>S.filter(x=>x.s>=+dayAt(a)&&(b<0||x.s<+dayAt(b))),I=inn(N-1,-1),long=l=>l.reduce((m,x)=>!m||x.m>m.m?x:m,null),L=long(I),LP=pv?long(inn(2*per-1,per-1)):null;let bk=0,bm=0;for(let k=N-1;k>=0;k--){const m=mins(k,'c:Spill');if(m>=bm){bm=m;bk=k}}
   const[st,best]=streak(),ls={},tm={};for(const k in store.days)for(const n in store.days[k].a)if(catOf(n)==='Spill'){tm[n]=(tm[n]||0)+store.days[k].a[n];if(!(ls[n]>k))ls[n]=k}
   const ALL=Object.keys(tm).sort((a,b)=>(g.get(b)||0)-(g.get(a)||0)||tm[b]-tm[a]),top=rank(g).slice(0,3),days=Math.min(N,Math.max(1,age()+1)),R=[...S].reverse();
-  return['Spill',G?`${G.n} er på skjermen nå, i ${dur(nowMin())}.`:today>=1?`Du har spilt ${dur(today)} i dag.`:'Du har ikke spilt i dag.',period()+nightBtn(),
-  kpi([['clock','bl','Spilt',dur(tot),delta(tot,was),was?`${dur(was)} forrige periode`:`${g.size} spill`],['calendar','li','Snitt per dag',dur(tot/days),delta(tot,was),bm>=1?`Mest ${near(bk).toLowerCase()}, ${dur(bm)}`:'Ingen spilling ennå'],['timer','or','Lengste økt',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${nearT(L.s).toLowerCase()}`:'Ingen økter ennå'],['flame','gr','Dager på rad',st,st>1&&st===best?'<span class="d up">Rekord</span>':'',best?`Rekorden er ${best} ${best===1?'dag':'dager'}`:'Spill i dag for å starte']])+
-  two(chart('c:Spill','Spilletid over tid'),hdr('Mest spilt',`${g.size} spill, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[`${k} ${k===1?'økt':'økter'}`,`${Math.round(m/tot*100)} % av tiden`])}).join('')||empty('Spillene du spiller mest, vises her.'))+nowBox())+
-  `<section class="tb">${hdr('Siste økter','','<a class="bt" href="#okter">Vis alle</a>')}${table(SH5,sesRows(R.slice(0,3)),NOSES)}</section>
-  ${ALL.length?`<section class="tb">${hdr('Alle spill','','')}${table(['Spill',plab(),'Totalt','Sist spilt','Status'],ALL.map(n=>{const k=-until(ls[n]);return[name(n),g.get(n)?dur(g.get(n)):'–',dur(tm[n]),near(k),G?.n===n?tag('Spiller nå','gr'):k<7?tag('Aktiv','bl'):tag('Pause','ga')]}),'')}</section>`:''}`];
+  return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',period()+nightBtn(),
+  kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} the period before`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
+  two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`])}).join('')||empty('The games you play most show up here.'))+nowBox())+
+  `<section class="tb">${hdr('Latest sessions','','<a class="bt" href="#okter">Show all</a>')}${table(SH5,sesRows(R.slice(0,3)),NOSES)}</section>
+  ${ALL.length?`<section class="tb">${hdr('All games','','')}${table(['Game',plab(),'Total','Last played','Status'],ALL.map(n=>{const k=-until(ls[n]);return[name(n),g.get(n)?dur(g.get(n)):'–',dur(tm[n]),near(k),G?.n===n?tag('Playing now','gr'):k<7?tag('Active','bl'):tag('Paused','ga')]}),'')}</section>`:''}`];
 },
 'pc-tid'(){
   const N=len(),pv=prev(),tot=span(N-1,0),A=group(N-1,0,'','a'),L=rank(A),C=rank(group(N-1,0,'','c')),days=Math.min(N,Math.max(1,age()+1));
-  const card=(i,h,n,c)=>{const f=c?'c:'+c:'',m=c?span(N-1,0,f):tot,was=pv?span(2*per-1,per,f):0,b=c?rank(group(N-1,0,f,'a'))[0]:null;return[i,h,n,dur(m),delta(m,was),c?b?`Mest ${esc(b[0])}`:'Ingenting ennå':`Snitt ${dur(tot/days)} per dag`]};
-  return['PC-tid',`Du har brukt PC-en i ${dur(mins(0))} i dag.`,period(),
-  kpi([card('monitor','bl','På PC-en',''),card('gamepad-2','gr','Spill','Spill'),card('video','or','Video','Video'),card('sparkles','li','AI','AI')])+
-  two(chart('','PC-tid over tid'),hdr('Hva tiden går til',plab())+(C.slice(0,5).map(([n,m])=>line(n,dur(m),m/tot*100)).join('')||empty('Typene vises når appen har målt litt.')))+
-  `<section class="tb">${hdr(all?'Alle programmer':'Mest brukt','',L.length>8?`<button class="bt" data-do="all">${all?'Vis færre':'Vis alle'}</button>`:'')}${table(['Program',plab(),'Andel','Type'],(all?L:L.slice(0,8)).map(([n,m])=>[name(n),dur(m),share(m,tot),typ(n)]),'Programmene du bruker, vises her.')}</section>`];
+  const card=(i,h,n,c)=>{const f=c?'c:'+c:'',m=c?span(N-1,0,f):tot,was=pv?span(2*per-1,per,f):0,b=c?rank(group(N-1,0,f,'a'))[0]:null;return[i,h,n,dur(m),delta(m,was),c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':`${dur(tot/days)} a day on average`]};
+  return['PC time',`You have used the PC for ${dur(mins(0))} today.`,period(),
+  kpi([card('monitor','bl','On the PC',''),card('gamepad-2','gr','Games','Spill'),card('video','or','Video','Video'),card('sparkles','li','AI','AI')])+
+  two(chart('','PC time over time'),hdr('Where the time goes',plab())+(C.slice(0,5).map(([n,m])=>line(visT(n),dur(m),m/tot*100)).join('')||empty('Types show up once the app has tracked for a while.')))+
+  `<section class="tb">${hdr(all?'All programs':'Most used','',L.length>8?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:'')}${table(['Program',plab(),'Share','Type'],(all?L:L.slice(0,8)).map(([n,m])=>[name(n),dur(m),share(m,tot),typ(n)]),'The programs you use show up here.')}</section>`];
 },
 okter(){
   const S=gameSess().reverse(),G=[...new Set(S.map(x=>x.n))];if(!G.includes(game))game='';const L=game?S.filter(x=>x.n===game):S;
-  return['Økter',L.length?`${nf(L.length)} ${L.length===1?'økt':'økter'}, ${dur(add(L.map(x=>x.m)))} til sammen.`:'Hver gang du spiller, blir det en økt.',G.length>1?sel('game',game,[['','Alle spill'],...G.map(n=>[esc(n),esc(n)])],'Spill','gamepad-2'):'',
+  return['Sessions',L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))} in total.`:'Every time you play, it becomes a session.',G.length>1?sel('game',game,[['','All games'],...G.map(n=>[esc(n),esc(n)])],'Game','gamepad-2'):'',
   dager(L)||`<section class="tb first">${table(SH5,[],NOSES)}</section>`];
 },
 samlekort(){
   const A=samling(),K=A.filter(x=>rang(x.m)!==TOM),P=A.filter(x=>rang(x.m)===TOM),B=K.find(x=>x.n===valgt)||K[0]||P[0],N=K.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],igjen=x=>dur(over(x.m)[1]*60-Math.round(x.m));
-  const regler=`<div class="rg"><h2>Slik blir kortene bedre</h2>${[...RANG].reverse().map(r=>`<div><i style="background:linear-gradient(135deg,${r[3]})"></i><b>${r[0]}</b><span class="m">${r[1]} timer</span></div>`).join('')}</div>`;
-  const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} av 10 t</span></div>${bar(x.m/6)}</div></div>`).join('');
-  const kan=!K.length&&B?`<div class="vs">${hdr(`${esc(B.n)} kan bli`,'Kortet blir finere jo mer du spiller')}<div class="vg">${[...RANG].reverse().map((r,i)=>`<div class="${i?'':'nx'}"><div aria-hidden="true">${kort({...B,m:r[1]*60},false,r[0]+':')}</div><b>${i?`${r[1]} timer`:`Om ${igjen(B)}`}</b><span class="m">${r[0]}</span></div>`).join('')}</div></div>`:'';
-  const neste='<div class="ny">'+ic('lock')+'<b>Neste kort</b><span class="m">Spill et nytt spill<br>i 10 timer</span></div>';
-  return['Samlekort',K.length?`${K.length} kort i samlingen. Hvert spill får sitt eget.`:'Hvert spill får sitt eget kort etter 10 timer.',own&&K.length?`<button class="bt bk" data-do="kortbilde">${ic('image')}Lagre som bilde</button>`:'',
-  `<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} igjen</b><span class="m">til ${esc(B.n)} blir et bronsekort</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Ditt første kort</b><span class="m">Spill ett spill i 10 timer til sammen,<br>så dukker det opp her.</span></div></div>'}${kan?'':regler}</section>
-  <section>${kan}${K.length?hdr('Samlingen din','',N?`<span class="m">${esc(N.n)} er ${igjen(N)} unna ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('På vei',K.length?'':'Tiden teller av seg selv mens du spiller')}${vei}</div>`:K.length?'':hdr('På vei')+empty('Spillene du spiller, vises her med hvor langt det er igjen.')}</section></div>`];
+  const regler=`<div class="rg"><h2>How cards get better</h2>${[...RANG].reverse().map(r=>`<div><i style="background:linear-gradient(135deg,${r[3]})"></i><b>${r[0]}</b><span class="m">${r[1]} hours</span></div>`).join('')}</div>`;
+  const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} of 10 h</span></div>${bar(x.m/6)}</div></div>`).join('');
+  const kan=!K.length&&B?`<div class="vs">${hdr(`What ${esc(B.n)} can become`,'The card gets nicer the more you play')}<div class="vg">${[...RANG].reverse().map((r,i)=>`<div class="${i?'':'nx'}"><div aria-hidden="true">${kort({...B,m:r[1]*60},false,r[0]+':')}</div><b>${i?`${r[1]} hours`:`In ${igjen(B)}`}</b><span class="m">${r[0]}</span></div>`).join('')}</div></div>`:'';
+  const neste='<div class="ny">'+ic('lock')+'<b>Next card</b><span class="m">Play a new game<br>for 10 hours</span></div>';
+  return['Cards',K.length?`${fl(K.length,'card')} in your collection. Every game gets its own.`:'Every game gets its own card after 10 hours.',own&&K.length?`<button class="bt bk" data-do="kortbilde">${ic('image')}Save as image</button>`:'',
+  `<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} to go</b><span class="m">until ${esc(B.n)} becomes a bronze card</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Your first card</b><span class="m">Play one game for 10 hours in total<br>and it shows up here.</span></div></div>'}${kan?'':regler}</section>
+  <section>${kan}${K.length?hdr('Your collection','',N?`<span class="m">${esc(N.n)} is ${igjen(N)} away from ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('In progress',K.length?'':'Time counts by itself while you play')}${vei}</div>`:K.length?'':hdr('In progress')+empty('The games you play show up here with how far there is to go.')}</section></div>`];
 },
 snarveier(){
-  const F=forslag(),G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>!a-!b||a.localeCompare(b,'nb'));
-  return['Snarveier','Åpne ett program, eller en hel gruppe med ett trykk.','<button class="bt bk" data-do="newlink">Ny snarvei</button>',G.map(g=>{const L=store.links.filter(l=>l.g===g);return`<section>${hdr(esc(g||'Uten gruppe'),'',g&&L.length>1?`<button class="bt" data-do="group" data-id="${esc(g)}">${ic('play')}Åpne alle ${L.length}</button>`:'')}<div class="apps">${L.map(l=>`<div class="wrap"><button class="lk" data-do="open" data-id="${l.id}">${ico(l.n)}<b class="el">${esc(l.n)}</b></button><button class="rm" data-do="dellink" data-id="${l.id}" aria-label="Fjern ${esc(l.n)}">✕</button></div>`).join('')}</div></section>`}).join('')+F||`<section>${empty('Lag for eksempel gruppen «Spillkveld» med Steam, Discord og Spotify, så åpner du alt på én gang.')}</section>`];
+  const F=forslag(),G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>!a-!b||a.localeCompare(b,'en'));
+  return['Shortcuts','Open one program, or a whole group with one click.','<button class="bt bk" data-do="newlink">New shortcut</button>',G.map(g=>{const L=store.links.filter(l=>l.g===g);return`<section>${hdr(esc(vis(g)||'No group'),'',g&&L.length>1?`<button class="bt" data-do="group" data-id="${esc(g)}">${ic('play')}Open all ${L.length}</button>`:'')}<div class="apps">${L.map(l=>`<div class="wrap"><button class="lk" data-do="open" data-id="${l.id}">${ico(l.n)}<b class="el">${esc(l.n)}</b></button><button class="rm" data-do="dellink" data-id="${l.id}" aria-label="Remove ${esc(l.n)}">✕</button></div>`).join('')}</div></section>`}).join('')+F||`<section>${empty('For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.')}</section>`];
 },
 innstillinger(){
   const sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`,row=(n,d,r,id='')=>`<div class="row"><div><label ${id?`for="${id}"`:''}>${n}</label>${d?`<p class="m">${d}</p>`:''}</div><div class="ctl">${r}</div></div>`,btn=(t,k,c='')=>`<button class="bt ${c}" data-do="${k}">${t}</button>`;
   const P=(h,d,R)=>`<section class="set"><div><h2>${h}</h2><p class="m">${d}</p></div><div class="bx">${R.join('')}</div></section>`;
-  return['Innstillinger','Alt lagres bare på denne PC-en.','',
-  P('Generelt','Slik appen oppfører seg',[own?row('Start med Windows','Appen starter stille ved klokka',sw('login',auto),'login'):'',row('Mål tiden min',own?'Fortsetter når du lukker vinduet':'La appen stå åpen eller minimert',sw('measure',!!child),'measure'),row('Utseende','',`<div class="ss" role="group" aria-label="Utseende">${[['system','Som Windows'],['light','Lyst'],['dark','Mørkt']].map(([k,n])=>`<button data-do="theme" data-id="${k}" aria-pressed="${(store.theme||'system')===k}">${n}</button>`).join('')}</div>`)])+
-  P('Måling','Hva som telles, og hvordan',[row('Regn meg som borte etter','Gjelder ikke spill og video',sel('away',store.away||5,[[2,'2 minutter'],[5,'5 minutter'],[10,'10 minutter'],[20,'20 minutter']],'Borte etter'),'away'),row('Spill og programmer','Velg hva som er spill, og hva som skal skjules',btn('Endre','types')),row('Slik måles tiden','Hva appen ser, og hva den ikke ser',btn('Les','how'))])+
-  P('Data','Du bestemmer over tallene dine',own?[row('Lagre en kopi','Alt som er målt, i én fil under Nedlastinger. Filen viser også hvor programmene ligger på PC-en',btn('Lagre','export')),row('Mappen med dataene','',btn('Åpne','dir')),row('Slett alt som er målt','Kan ikke angres. Snarveiene blir værende',btn('Slett','wipe','red'))]:[row('Lagre og slette','Finnes i programmet på PC-en','')])+
-  (own?P('Om appen','Ser etter ny versjon hvert 5. minutt',[row(`Versjon ${esc(own.version)}`,newV?`${esc(newV)} er klar`:'',btn('Hva er nytt','news')+(newV?btn('Oppdater nå','update','bk'):btn('Se etter ny','check'))),LOGG.length?row('Feillogg',`${LOGG.length} feil er tatt vare på, så du kan sende dem`,btn('Vis','logg')):'']):'')];
+  return['Settings','Everything is stored only on this PC.','',
+  P('General','How the app behaves',[own?row('Start with Windows','The app starts quietly next to the clock',sw('login',auto),'login'):'',row('Track my time',own?'Keeps going when you close the window':'Leave the app open or minimised',sw('measure',!!child),'measure'),row('Appearance','',`<div class="ss" role="group" aria-label="Appearance">${[['system','Same as Windows'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-do="theme" data-id="${k}" aria-pressed="${(store.theme||'system')===k}">${n}</button>`).join('')}</div>`)])+
+  P('Tracking','What counts, and how',[row('Count me as away after','Doesn’t apply to games and video',sel('away',store.away||5,[[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes']],'Away after'),'away'),row('Games and programs','Choose what counts as a game, and what to hide',btn('Change','types')),row('How time is tracked','What the app sees, and what it doesn’t',btn('Read','how'))])+
+  P('Data','Your numbers are yours',own?[row('Save a copy','Everything tracked, in one file in Downloads. The file also shows where programs are located on your PC',btn('Save','export')),row('Data folder','',btn('Open','dir')),row('Delete everything tracked','Can’t be undone. Your shortcuts stay',btn('Delete','wipe','red'))]:[row('Save and delete','Available in the app on your PC','')])+
+  (own?P('About the app','Checks for a new version every 5 minutes',[row(`Version ${esc(own.version)}`,newV?`${esc(newV)} is ready`:'',btn('What’s new','news')+(newV?btn('Update now','update','bk'):btn('Check now','check'))),LOGG.length?row('Error log',`${fl(LOGG.length,'error')} saved, in case you want to send ${LOGG.length===1?'it':'them'}`,btn('Show','logg')):'']):'')];
 }};
 
 /* ---------- Tegning ---------- */
 let timer;function say(t,undo){const m=$('msg');clearTimeout(timer);m.hidden=!t;m.firstElementChild.textContent=t;$('undo').hidden=!undo;if(t)timer=setTimeout(()=>{undone=null;m.hidden=true},12e3)}
 let feilet=false;function status(){
-  const on=!!child,s=$('stat'),t=demo?'Eksempeldata':own&&!loaded?'Venter på filen':on?(cur?cur.n:'Måler'):'Måling av';if(s.textContent!==t)s.textContent=t;
+  const on=!!child,s=$('stat'),t=demo?'Sample data':own&&!loaded?'Waiting for the file':on?(cur?vis(cur.n):'Tracking'):'Tracking off';if(s.textContent!==t)s.textContent=t;
   const b=$('tb'),venter=own&&!loaded;b.hidden=!!venter;$('track').hidden=!!desk?.fs&&(on||starting&&!feilet)||location.protocol==='app:'&&!desk;
-  if(desk?.fs){$('th').textContent=demo?'Ta appen i bruk':venter?'Venter på filen':on?'Målingen er på':'Målingen er av';$('tp').textContent=demo?'Alt du ser nå, er eksempler.':venter?'Et annet program bruker filen med tallene dine. De kommer tilbake når den er ledig.':'Tiden din telles ikke nå.';b.textContent=demo?'Kom i gang':on?'Stopp måling':'Start måling'}
-  else{$('th').textContent=inst==='installed'?'Appen er installert':'Eksempel';$('tp').textContent=inst==='installed'?'Åpne den for å se dine egne tall.':'Alt du ser nå, er eksempler.';b.textContent=inst==='installed'?'Åpne appen':'Installer appen';b.hidden=!(inst==='available'||inst==='installed')}
+  if(desk?.fs){$('th').textContent=demo?'Start using the app':venter?'Waiting for the file':on?'Tracking is on':'Tracking is off';$('tp').textContent=demo?'Everything you see now is sample data.':venter?'Another program is using the file with your numbers. They come back when it’s free.':'Your time isn’t being counted right now.';b.textContent=demo?'Get started':on?'Stop tracking':'Start tracking'}
+  else{$('th').textContent=inst==='installed'?'The app is installed':'Sample';$('tp').textContent=inst==='installed'?'Open it to see your own numbers.':'Everything you see now is sample data.';b.textContent=inst==='installed'?'Open the app':'Install the app';b.hidden=!(inst==='available'||inst==='installed')}
 }
 function look(){const t=store.theme||'system';if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
-function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Oppdater til ${v}`;if(page==='innstillinger')soft()}
+function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Update to ${v}`;if(page==='innstillinger')soft()}
 function draw(){
   status();const[t,s,c,h]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.hash?`a[href="${a.hash}"]`:'';
   $('where').textContent=t;$('head').innerHTML=`<div><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;settInn();
-  if(!$('nav').children.length){const l=([p,n,i])=>`<a href="#${p}">${ic(i)}${n}</a>`;$('nav').innerHTML='<h6>Oversikt</h6>'+PAGES.slice(0,-1).map(l).join('');$('nav2').innerHTML=l(PAGES.at(-1))}
-  const q=night(),Q=q?store.links.filter(l=>l.g===q).slice(0,6):[],qh=Q.length?`<h6>${esc(q)}</h6>${Q.map(l=>`<button data-do="open" data-id="${l.id}">${ic(l.n==='Discord'?'message-circle':l.n==='Spotify'?'music':/^http/i.test(l.u)?'globe':/^app:/.test(l.u)?'rocket':'folder')}<span class="el">${esc(l.n)}</span></button>`).join('')}`:'';if($('quick').dataset.h!==qh){$('quick').dataset.h=qh;$('quick').innerHTML=qh}
+  if(!$('nav').children.length){const l=([p,n,i])=>`<a href="#${p}">${ic(i)}${n}</a>`;$('nav').innerHTML='<h6>Overview</h6>'+PAGES.slice(0,-1).map(l).join('');$('nav2').innerHTML=l(PAGES.at(-1))}
+  const q=night(),Q=q?store.links.filter(l=>l.g===q).slice(0,6):[],qh=Q.length?`<h6>${esc(vis(q))}</h6>${Q.map(l=>`<button data-do="open" data-id="${l.id}">${ic(l.n==='Discord'?'message-circle':l.n==='Spotify'?'music':/^http/i.test(l.u)?'globe':/^app:/.test(l.u)?'rocket':'folder')}<span class="el">${esc(l.n)}</span></button>`).join('')}`:'';if($('quick').dataset.h!==qh){$('quick').dataset.h=qh;$('quick').innerHTML=qh}
   document.querySelectorAll('#side nav a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   document.querySelectorAll('[data-tip]').forEach(e=>e.setAttribute('aria-label',e.dataset.tip.replace(/\t/g,' ')));if(f)document.querySelector('#main '+f)?.focus({preventScroll:true});
 }
@@ -343,26 +346,26 @@ function soft(){status();if($('dlg').open||document.querySelector('#main :active
 /* ---------- Snarveier ---------- */
 const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u);
 function launch(l){
-  if(demo)return say(`I appen på PC-en åpnes ${l.n} nå.`);if(!okUrl(l.u))return say(`${l.n} har en adresse som ikke kan åpnes.`);
+  if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);
   const[c,a]=/^http/i.test(l.u)?['rundll32.exe',['url.dll,FileProtocolHandler',l.u]]:['explorer.exe',[l.u.startsWith('app:')?'shell:AppsFolder\\'+l.u.slice(4):l.u]];
-  desk.childProcess.spawn(c,a).on('error',e=>say(`Fikk ikke åpnet ${l.n}: ${grunn(e)}`));
+  desk.childProcess.spawn(c,a).on('error',e=>say(`Couldn’t open ${l.n}: ${grunn(e)}`));
 }
 function linkForm(g=''){
   const G=[...new Set(store.links.map(l=>l.g).filter(Boolean))];
-  $('dlg').innerHTML=`<form id="lf"><h2>Ny snarvei</h2><label>Program, nettadresse eller mappe<input class="in" id="lu" list="sa" required placeholder="${start.length?'Skriv for eksempel Steam':'https:// eller C:\\Spill'}"><datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist></label><label>Navn, valgfritt<input class="in" id="ln" maxlength="40"></label><label>Gruppe, valgfritt<input class="in" id="lg" maxlength="30" value="${esc(g)}" list="gr" placeholder="For eksempel Spillkveld"><datalist id="gr">${G.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label><p id="le" class="s" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Avbryt</button><button class="bt bk">Lagre</button></div></form>`;$('dlg').showModal();
+  $('dlg').innerHTML=`<form id="lf"><h2>New shortcut</h2><label>Program, web address or folder<input class="in" id="lu" list="sa" required placeholder="${start.length?'For example Steam':'https:// or C:\\Games'}"><datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist></label><label>Name, optional<input class="in" id="ln" maxlength="40"></label><label>Group, optional<input class="in" id="lg" maxlength="30" value="${esc(vis(g))}" list="gr" placeholder="For example Game night"><datalist id="gr">${G.map(g=>`<option value="${esc(vis(g))}">`).join('')}</datalist></label><p id="le" class="s" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();
   $('lf').onsubmit=e=>{e.preventDefault();let u=$('lu').value.trim(),n=$('ln').value.trim();const a=start.find(x=>x.n.toLowerCase()===u.toLowerCase());
     if(a){n||=a.n;u='app:'+a.id}else if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;
-    if(!okUrl(u)||u.startsWith('app:')&&!a){$('le').hidden=false;$('le').textContent='Fant ikke det programmet. Velg fra lista, eller skriv en nettadresse eller en mappe som C:\\Spill.';return}
-    n||=/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop();store.links.push({id:uid(),n,u,g:$('lg').value.trim()});save();$('dlg').close();draw()};
+    if(!okUrl(u)||u.startsWith('app:')&&!a){$('le').hidden=false;$('le').textContent='Couldn’t find that program. Pick one from the list, or type a web address or a folder like C:\\Games.';return}
+    n||=/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop();store.links.push({id:uid(),n,u,g:G.find(g=>vis(g)===$('lg').value.trim())||$('lg').value.trim()});save();$('dlg').close();draw()};
 }
 
 /* ---------- Søk ---------- */
 let hits=[];
 function find(){
   const q=$('q').value.trim().toLowerCase(),m=n=>n.toLowerCase().includes(q),o=[];if(q){
-    PAGES.filter(p=>m(p[1])).forEach(p=>o.push([p[1],'Side',()=>location.hash=p[0]]));
-    store.links.filter(l=>m(l.n)).forEach(l=>o.push([l.n,'Åpne',()=>launch(l)]));[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(g)))].forEach(g=>o.push([g,'Åpne alle',()=>openAll(g)]));
-    start.filter(a=>m(a.n)).slice(0,5).forEach(a=>o.push([a.n,'Åpne',()=>launch({n:a.n,u:'app:'+a.id})]));
+    PAGES.filter(p=>m(p[1])).forEach(p=>o.push([p[1],'Page',()=>location.hash=p[0]]));
+    store.links.filter(l=>m(l.n)).forEach(l=>o.push([l.n,'Open',()=>launch(l)]));[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(vis(g))))].forEach(g=>o.push([vis(g),'Open all',()=>openAll(g)]));
+    start.filter(a=>m(a.n)).slice(0,5).forEach(a=>o.push([a.n,'Open',()=>launch({n:a.n,u:'app:'+a.id})]));
   }
   hits=o.filter((x,i)=>o.findIndex(y=>y[0]===x[0]&&y[1]===x[1])===i).slice(0,8);$('hits').hidden=!q;$('hits').innerHTML=hits.map(([a,b],i)=>`<button type="button" data-hit="${i}"><span class="el">${esc(a)}</span><span class="m s">${b}</span></button>`).join('');
 }
@@ -373,35 +376,35 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sf'))$('hits'
 
 /* ---------- Hendelser ---------- */
 const openAll=g=>store.links.filter(l=>l.g===g).forEach((l,i)=>setTimeout(launch,i*500,l));
-function drop(list,id,what){const i=store[list].findIndex(x=>x.id===id);if(i<0)return;const x=store[list].splice(i,1)[0];undone=()=>store[list].splice(i,0,x);save();draw();say(`Slettet ${what}.`,true)}
+function drop(list,id,what){const i=store[list].findIndex(x=>x.id===id);if(i<0)return;const x=store[list].splice(i,1)[0];undone=()=>store[list].splice(i,0,x);save();draw();say(`Deleted ${what}.`,true)}
 const DO={
-  update:()=>own?.apply(),news:()=>box(`Nytt i ${esc(own.version)}`,`<ul class="ls">${own.news.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`),
-  check:async()=>{say('Ser etter ny versjon …');try{const v=await own.check();if(v)fresher(v);say(v?`${v} er klar.`:'Du har den nyeste versjonen.')}catch(e){say('Fikk ikke sett etter ny versjon: '+grunn(e))}},
-  theme:id=>{store.theme=id;look();if(loaded)save();if(own)desk.fs.writeFile('tema:',id).catch(e=>say('Fikk ikke byttet utseende: '+grunn(e)));draw()},
-  types:()=>{const L=Object.keys(store.apps).sort((a,b)=>a.localeCompare(b,'nb'));box('Spill og programmer',`<p class="m">«${HIDE}» skjuler programmet og slutter å telle.</p><div class="ty">${L.map(n=>`<div>${name(n)}${typ(n)}</div>`).join('')||empty('Programmene vises når appen har målt litt.')}</div>`)},
-  export:async()=>{try{await save();await desk.fs.copyFile(FILE,'nedlastinger:');say('Kopien ligger under Nedlastinger.')}catch(e){say('Fikk ikke lagret kopien: '+grunn(e))}},
-  wipe:()=>{$('dlg').innerHTML='<div class="f"><h2>Slette alt som er målt?</h2><p class="m">All spilletid, PC-tid og alle økter blir borte, også kopiene appen har laget. Dette kan ikke angres. Filer fra de gamle utgavene i Claude røres ikke.</p><div class="end"><button class="bt" data-do="close">Avbryt</button><button class="bt red" data-do="wipeyes">Slett alt</button></div></div>';$('dlg').showModal()},
-  wipeyes:async()=>{$('dlg').close();store={...store,days:{},sess:[],apps:{},imported:true};cur=null;last=0;try{await save();await desk.fs.writeFile('slett-kopier:','');say('Alt som var målt, er slettet.')}catch(e){say('Kopiene ble ikke slettet: '+grunn(e))}draw()},
-  logg:()=>{$('dlg').innerHTML=`<div class="f"><h2>Feillogg</h2><p class="m">Lagres bare her. Kopier teksten hvis du vil sende den til den som lager appen.</p><textarea class="in lg" readonly>${esc(LOGG.join('\n'))}</textarea><div class="end"><button class="bt" data-do="close">Lukk</button><button class="bt bk" data-do="logkopi">Kopier</button></div></div>`;$('dlg').showModal()},
-  logkopi:()=>{const t=document.querySelector('.lg');t.select();const g=document.execCommand('copy');$('dlg').close();say(g?'Feilloggen er kopiert.':'Fikk ikke kopiert feilloggen.')},
+  update:()=>own?.apply(),news:()=>box(`New in ${esc(own.version)}`,`<ul class="ls">${own.news.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`),
+  check:async()=>{say('Checking for a new version …');try{const v=await own.check();if(v)fresher(v);say(v?`${v} is ready.`:'You have the latest version.')}catch(e){say('Couldn’t check for a new version: '+grunn(e))}},
+  theme:id=>{store.theme=id;look();if(loaded)save();if(own)desk.fs.writeFile('tema:',id).catch(e=>say('Couldn’t change the appearance: '+grunn(e)));draw()},
+  types:()=>{const L=Object.keys(store.apps).sort((a,b)=>vis(a).localeCompare(vis(b),'en'));box('Games and programs',`<p class="m">“${visT(HIDE)}” hides the program and stops counting it.</p><div class="ty">${L.map(n=>`<div>${name(n)}${typ(n)}</div>`).join('')||empty('Programs show up once the app has tracked for a while.')}</div>`)},
+  export:async()=>{try{await save();await desk.fs.copyFile(FILE,'nedlastinger:');say('The copy is in Downloads.')}catch(e){say('Couldn’t save the copy: '+grunn(e))}},
+  wipe:()=>{$('dlg').innerHTML='<div class="f"><h2>Delete everything tracked?</h2><p class="m">All game time, PC time and sessions will be gone, including the backups the app has made. This can’t be undone. Files from the old versions in Claude are left alone.</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt red" data-do="wipeyes">Delete all</button></div></div>';$('dlg').showModal()},
+  wipeyes:async()=>{$('dlg').close();store={...store,days:{},sess:[],apps:{},imported:true};cur=null;last=0;try{await save();await desk.fs.writeFile('slett-kopier:','');say('Everything tracked has been deleted.')}catch(e){say('The backups weren’t deleted: '+grunn(e))}draw()},
+  logg:()=>{$('dlg').innerHTML=`<div class="f"><h2>Error log</h2><p class="m">Stored only here. Copy the text if you want to send it to whoever makes the app.</p><textarea class="in lg" readonly>${esc(LOGG.join('\n'))}</textarea><div class="end"><button class="bt" data-do="close">Close</button><button class="bt bk" data-do="logkopi">Copy</button></div></div>`;$('dlg').showModal()},
+  logkopi:()=>{const t=document.querySelector('.lg');t.select();const g=document.execCommand('copy');$('dlg').close();say(g?'Error log copied.':'Couldn’t copy the error log.')},
   all:()=>{all=!all;draw()},kort:id=>{valgt=id;draw();$('main').scrollTo({top:0,behavior:'smooth'})},
-  kortbilde:async()=>{const K=samling().filter(x=>rang(x.m)!==TOM),x=K.find(x=>x.n===valgt)||K[0];if(!x)return;try{await desk.fs.writeFile('bilde:'+x.n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim().slice(0,80),KORT.get('S'+x.n).e.toDataURL('image/png'));say('Kortet ligger under Nedlastinger.')}catch(e){say('Fikk ikke lagret kortet: '+grunn(e))}},
+  kortbilde:async()=>{const K=samling().filter(x=>rang(x.m)!==TOM),x=K.find(x=>x.n===valgt)||K[0];if(!x)return;try{await desk.fs.writeFile('bilde:'+x.n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim().slice(0,80),KORT.get('S'+x.n).e.toDataURL('image/png'));say('The card is in Downloads.')}catch(e){say('Couldn’t save the card: '+grunn(e))}},
   more:()=>{shown+=30;draw()},
-  pcmore:()=>box('PC-en nå',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. På i ${info.up<48?info.up+' timer':Math.round(info.up/24)+' dager'}.</p>`:''}<h3>Bruker mest minne</h3>${perf.top.map(([n,m])=>line(n,m>=1024?nf(m/1024,1)+' GB':m+' MB',m/(perf.top[0][1]||1)*100)).join('')}<h3>Lagringsplass</h3>${(info?.disks||[]).map(([n,f,s])=>line(n+(f/s<.1?' er nesten full':''),nf(f)+' GB ledig',(1-f/s)*100)).join('')||empty('Leser diskene …')}`),
-  ais:()=>box('AI-økter',`<p class="m s">Leses fra Claude Code og Codex på denne PC-en. Det bruker ingen AI og koster ingenting.</p><ul class="ls">${ais.slice(0,30).map(a=>`<li><b class="el">${esc(a.w||'Uten mappe')}</b><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><span>${Date.now()-a.t<12e4?'Jobber nå':since(a.t)}</span></li>`).join('')}</ul>`),
-  how:()=>box('Slik måles tiden',`<p class="m">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte en stund, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Ikonene hentes fra programfilene, slik Filutforsker gjør. Alt som måles, blir på denne PC-en. Det eneste appen bruker nettet til, er å spørre GitHub om det finnes en ny versjon.</p>`),
-  addnight:()=>{store.links.push(...kveld().filter(n=>!harLenke(n)).map(n=>tilLenke(n,'Spillkveld')));save();draw()},addlink:n=>{store.links.push(tilLenke(n));save();draw()},
-  dellink:id=>drop('links',id,'snarveien'),
+  pcmore:()=>box('Your PC now',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}.</p>`:''}<h3>Using the most memory</h3>${perf.top.map(([n,m])=>line(n,m>=1024?nf(m/1024,1)+' GB':m+' MB',m/(perf.top[0][1]||1)*100)).join('')}<h3>Storage</h3>${(info?.disks||[]).map(([n,f,s])=>line(n+(f/s<.1?' is almost full':''),nf(f)+' GB free',(1-f/s)*100)).join('')||empty('Reading the disks …')}`),
+  ais:()=>box('AI sessions',`<p class="m s">Read from Claude Code and Codex on this PC. It uses no AI and costs nothing.</p><ul class="ls">${ais.slice(0,30).map(a=>`<li><b class="el">${esc(a.w||'No folder')}</b><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><span>${Date.now()-a.t<12e4?'Working now':since(a.t)}</span></li>`).join('')}</ul>`),
+  how:()=>box('How time is tracked',`<p class="m">Every five seconds the app sees which window you are using. If you are away for a while, counting stops, except in games and video. YouTube, Twitch, ChatGPT and a few others are recognised by the window title, but titles are never saved. ${own?'If you close the window, tracking continues from the icon next to the clock.':'The app has to be open or minimised to count.'} It doesn’t read the games’ memory or change any game files. Icons come from the program files, the way File Explorer does it. Everything tracked stays on this PC. The only thing the app uses the internet for is asking GitHub if there is a new version.</p>`),
+  addnight:()=>{store.links.push(...kveld().filter(n=>!harLenke(n)).map(n=>tilLenke(n,'Game night')));save();draw()},addlink:n=>{store.links.push(tilLenke(n));save();draw()},
+  dellink:id=>drop('links',id,'the shortcut'),
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
-  dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Fikk ikke åpnet mappen: '+grunn(e))}}};
+  dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Couldn’t open the folder: '+grunn(e))}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.id)});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Fikk ikke endret oppstart: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open){t.blur();draw()}}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Couldn’t change startup: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open){t.blur();draw()}}
   if(t.id==='per'||t.id==='grain'||t.id==='game'){if(t.id==='per'){per=+t.value;try{localStorage.setItem('altmulig-periode',per)}catch{}}else if(t.id==='grain')grain=t.value;else{game=t.value;shown=30}t.blur();draw()}
   if(t.id==='away'){store.away=+t.value;save();t.blur()}if(t.id==='measure')toggle()});
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
 const toggle=async()=>{if(child)return halt();if(loaded){store.off=false;save()}return run()};
 $('tb').onclick=async()=>{if(desk?.fs)return toggle();
-  try{const r=await desk.install[inst==='installed'?'open':'request']();if(r==='installed')inst=r;if(r==='failed')say('Installeringen lyktes ikke. Prøv igjen.')}catch(e){say('Det gikk ikke: '+grunn(e))}status()};
+  try{const r=await desk.install[inst==='installed'?'open':'request']();if(r==='installed')inst=r;if(r==='failed')say('The installation didn’t work. Try again.')}catch(e){say('That didn’t work: '+grunn(e))}status()};
 const route=()=>{const h=location.hash.slice(1),p=has(GAMLE,h)?GAMLE[h]:h;page=has(V,p)?p:'oversikt';draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
 const tip=$('tip'),show=(t,x,y)=>{tip.replaceChildren(...t.dataset.tip.split('\n').map(r=>{const d=document.createElement('div');d.append(...r.split('\t').map(x=>{const e=document.createElement('span');e.textContent=x;return e}));return d}));tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+18:y-h-14)+'px'};
 document.fonts.load('600 20px Geist').then(()=>{skrift=true;if(page==='samlekort')soft()});
@@ -415,7 +418,7 @@ route();
 (async()=>{
   desk=await window.claude?.use?.('desktop')??null;if(!desk)return;
   if(!desk.fs){inst=await desk.install?.state();return status()}
-  if(desk.own){own=desk.own;try{const v=localStorage.getItem('altmulig-versjon');localStorage.setItem('altmulig-versjon',own.version);if(v&&v!==own.version)say(`Oppdatert til ${own.version}. Se hva som er nytt i Innstillinger.`)}catch{}document.body.classList.add('own');DIR+='/app';FILE=DIR+'/data.json';own.onUpdate(fresher);own.onQuit(async()=>{if(loaded)await save()});own.login().then(v=>{auto=v;if(page==='innstillinger')soft()}).catch(console.warn)}
-  desk.app.dock.setIcon(icon()).catch(()=>{});desk.window.setOptions({width:1400,height:940,minWidth:420,minHeight:560}).catch(()=>{});status();
+  if(desk.own){own=desk.own;try{const v=localStorage.getItem('altmulig-versjon');localStorage.setItem('altmulig-versjon',own.version);if(v&&v!==own.version)say(`Updated to ${own.version}. See what’s new in Settings.`)}catch{}document.body.classList.add('own');DIR+='/app';FILE=DIR+'/data.json';own.onUpdate(fresher);own.onQuit(async()=>{if(loaded)await save()});own.login().then(v=>{auto=v;if(page==='innstillinger')soft()}).catch(console.warn)}
+  desk.app.dock.setIcon(icon()).catch(()=>{});desk.window.setOptions({width:1400,height:940,minWidth:420,minHeight:440}).catch(()=>{});status();
   if(await desk.permissions.state('full-access')==='granted')await run();own?.ready(); // ellers venter vi på «Kom i gang»
-})().catch(e=>say('Appdelen lastet ikke: '+grunn(e)));
+})().catch(e=>say('The app part didn’t load: '+grunn(e)));
