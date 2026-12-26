@@ -39,11 +39,11 @@ function marked(){
 // Fanene i Challenges
 let fane='norge';try{const f=localStorage.getItem('altmulig-fane');if(f==='league'||f==='market')fane=f}catch{}
 function utfordringer(){const[u,h]=fane==='norge'?norgeside():fane==='league'?ligaside():marked();return['Challenges',u,`<div class="ss" role="group" aria-label="Challenge">${[['norge','Across Norway'],['market','Game Market'],['league','League']].map(([k,n])=>`<button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${n}</button>`).join('')}</div>`,h]}
-// Et spill som får nytt navn i en ny utgave, beholder andeler og plasser.
 // Kaster rader i datafilen som ikke har riktig form, så én ødelagt rad aldri kan stoppe appen.
 function renskUtfordringer(s){
   const tall=Number.isFinite,navn=L=>Array.isArray(L)?[...new Set(L.filter(n=>typeof n==='string'&&n))]:null,dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
   if(s.market!==undefined)s.market=(Array.isArray(s.market)?s.market:[]).filter(x=>Array.isArray(x)&&tall(x[0])&&typeof x[1]==='string'&&x[1]&&tall(x[2])&&tall(x[3])&&x[3]>=0);
+  if(s.serier!==undefined)s.serier=obj(s.serier)?Object.fromEntries(Object.entries(s.serier).filter(([y,L])=>/^\d{4}$/.test(y)&&Array.isArray(L)).map(([y,L])=>[y,L.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0]&&tall(x[1])).map(x=>[x[0],x[1],+x[2]||0,+x[3]||0])])):{};
   const l=s.league;if(l===undefined||l===null)return;if(!obj(l)||!dag(l.uke)||!navn(l.lag)||!Array.isArray(l.hist)){s.league=null;return}
   l.lag=navn(l.lag);l.ut=obj(l.ut)?Object.fromEntries(Object.entries(l.ut).filter(([,u])=>dag(u))):{};l.hist=l.hist.filter(h=>obj(h)&&dag(h.u)&&navn(h.L)?.length).map(h=>({...h,L:navn(h.L),m:typeof h.m==='string'?h.m:''}));
 }
