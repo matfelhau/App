@@ -14,6 +14,6 @@ function dager(L){
   const G=playing(),nå=x=>G?.n===x.n&&Date.now()-x.e<GAP&&x===L[0];
   return[...D].map(([k,S])=>{const a=+from(k),b=new Date(a);b.setDate(b.getDate()+1);const n=b-a,P=t=>(Math.max(a,Math.min(+b,t))-a)/n*100,q=-until(k);
     return`<section class="dag"><div class="t"><h2>${q<2?near(q):fmt(a,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}</h2><span class="m">${S.length} ${S.length===1?'økt':'økter'}, <b>${dur(add(S.map(x=>x.m)))}</b></span></div>
-    <div class="dgn" aria-hidden="true">${L.filter(x=>x.e>a&&x.s<+b).map(x=>{const w=P(x.e)-P(x.s);return`<i data-tip="${esc(x.n)}\nkl. ${klok(x.s)}–${klok(x.e)}\t${dur(x.m)}" style="left:${P(x.s)}%;width:${w}%;--t:${(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n)}">${w>2.6?ico(x.n):''}</i>`}).join('')}${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div>
+    <div class="dgn" aria-hidden="true">${L.filter(x=>x.e>a&&x.s<+b).map(x=>{const w=P(x.e)-P(x.s);return`<i data-tip="${esc(x.n)}\nkl. ${klok(x.s)}–${klok(x.e)}\t${dur(x.m)}" style="left:${P(x.s)}%;width:${w}%;--t:${(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n)}">${ico(x.n)}</i>`}).join('')}${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div>
     ${S.map(x=>`<div class="ok">${name(x.n)}<span>kl. ${klok(x.s)}${nå(x)?'':'–'+klok(x.e)}</span><span>${nå(x)?tag('Spiller nå','gr'):dur(x.m)}</span></div>`).join('')}</section>`}).join('')+(c<L.length?'<section><button class="bt" data-do="more">Vis flere</button></section>':'');
 }
