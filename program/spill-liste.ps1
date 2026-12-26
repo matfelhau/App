@@ -1,4 +1,4 @@
-# Finner installerte spill bare ved aa lese butikkenes egne lister. Aapner ingen spillfiler og endrer ingenting.
+﻿# Finner installerte spill bare ved aa lese butikkenes egne lister. Aapner ingen spillfiler og endrer ingenting.
 # Hvert spill: b=butikk, n=navn, d=mappe, id=det butikken trenger for aa starte det, gb=stoerrelse, s=ok|venter|borte. Feiler en butikk, kommer de andre likevel.
 function SpillListe([string]$steam,[string]$epic,[string[]]$hoyo){
  $ut=New-Object Collections.ArrayList; $les={ param($f) [IO.File]::ReadAllText($f) }
