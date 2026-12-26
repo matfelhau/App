@@ -30,10 +30,13 @@ Start-Sleep 62; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $
 Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'vet hvor ikonet ligger' ($maalt.apps.'Counter-Strike 2'.p -like '*cs2.exe'); Ok 'ikon uten at spillet er startet' ($maalt.apps.'Genshin Impact'.p -like '*GenshinImpact.exe'); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
 Start-Process $exe; Start-Sleep 14; Bilde 'igjen'; Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('/samlekort'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; Bilde 'samlekort'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
-# Spill som kjorer som administrator: maaleren er vanlig bruker og faar ikke stien paa vanlig maate.
-$g=Start-Process "$PWD\GenshinImpact.exe" -PassThru; Start-Sleep 2
+# Spill som kjorer som administrator, sett fra en vanlig bruker: den vanlige maaten gir tom sti, prosesslisten gir riktig sti.
+$T='C:\altmulig-test'; New-Item -ItemType Directory -Force $T | Out-Null; icacls $T /grant '*S-1-1-0:(OI)(CI)F' | Out-Null; Copy-Item GenshinImpact.exe $T
+$g=Start-Process "$T\GenshinImpact.exe" -PassThru; Start-Sleep 2
 $kode=(Get-Content src\bundle.json -Raw | ConvertFrom-Json).files.'maling.txt'; $kode=$kode.Substring(0,$kode.IndexOf('$names=@{}'))
-"$kode"+"; `$w=[string](Get-CimInstance Win32_Process -Filter 'ProcessId=$($g.Id)').ExecutablePath; `$adm=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); ('admin='+`$adm+' vanlig=['+`$w+'] ny=['+[AltMulig.Win]::PathOf($($g.Id))+']') | Out-File '$PWD\sti.txt'" | Set-Content -Encoding utf8 "$PWD\sti.ps1"
-runas /trustlevel:0x20000 "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PWD\sti.ps1"; Start-Sleep 15
-$sti="$(Get-Content sti.txt -Raw -ErrorAction SilentlyContinue)" -replace '\s+',' '; Ok 'sti til spill som kjorer som administrator' ($sti -match 'ny=\[.*GenshinImpact\.exe\]') $sti; Stop-Process $g
+"$kode"+"; `$w=[string](Get-CimInstance Win32_Process -Filter 'ProcessId=$($g.Id)').ExecutablePath; ('vanlig=['+`$w+'] ny=['+[AltMulig.Win]::PathOf($($g.Id))+']') | Out-File '$T\sti.txt'" | Set-Content -Encoding utf8 "$T\sti.ps1"
+$pw=ConvertTo-SecureString ([guid]::NewGuid().ToString()+'aA!') -AsPlainText -Force; New-LocalUser vanlig -Password $pw | Out-Null
+Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File $T\sti.ps1" -Credential (New-Object PSCredential 'vanlig',$pw) -WorkingDirectory $T
+for($n=0;$n -lt 30 -and -not (Test-Path "$T\sti.txt");$n++){ Start-Sleep 1 }; Start-Sleep 1
+$sti="$(Get-Content "$T\sti.txt" -Raw -ErrorAction SilentlyContinue)" -replace '\s+',' '; Ok 'sti til spill som kjorer som administrator' ($sti -match 'vanlig=\[\] ny=\[C:\\altmulig-test\\GenshinImpact\.exe\]') $sti; Stop-Process $g
 if($feil){exit 1}
