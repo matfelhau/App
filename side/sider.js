@@ -6,8 +6,7 @@ oversikt(){
   const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).sort((a,b)=>(b.e-b.s)-(a.e-a.s)).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${ico(x.n)}<span class="el">${esc(x.n)}</span></div>`}).join('');
   return['Overview',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
   kpi([['monitor','bl','On the PC today',dur(t),'',yes(t,y)],['gamepad-2','gr','Played today',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Counts days with games']])+
-  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',lane),pcNow())+
-  `<section class="tb">${hdr('Most used today','','<a class="bt" href="#pc-tid">Show more</a>')}${table(['Program','Today','Share','Type'],rank(A).slice(0,6).map(([n,m])=>[name(n),dur(m),share(m,t),tag(visT(catOf(n)),hueC(catOf(n)))]),'The programs you use show up here.')}</section>`];
+  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',lane),mestBrukt(A))+pcBand()];
 },
 spill(){
   const S=gameSess(),N=len(),g=group(N-1,0,'c:Spill','a'),tot=span(N-1,0,'c:Spill'),pv=prev(),was=pv?span(2*per-1,per,'c:Spill'):0,today=mins(0,'c:Spill'),G=playing();

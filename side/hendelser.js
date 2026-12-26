@@ -5,7 +5,7 @@ const DO={
   update:()=>own?.apply(),news:()=>box(`New in ${esc(own.version)}`,`<ul class="ls">${own.news.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`),
   check:async()=>{say('Checking for a new version …');try{const v=await own.check();if(v)fresher(v);say(v?`${v} is ready.`:'You have the latest version.')}catch(e){say('Couldn’t check for a new version: '+grunn(e))}},
   theme:id=>{store.theme=id;look();if(loaded)save();if(own)desk.fs.writeFile('tema:',id).catch(e=>say('Couldn’t change the appearance: '+grunn(e)));draw()},
-  types:()=>{const L=Object.keys(store.apps).sort((a,b)=>vis(a).localeCompare(vis(b),'en'));box('Games and programs',`<p class="m">“${visT(HIDE)}” hides the program and stops counting it.</p><div class="ty">${L.map(n=>`<div>${name(n)}${typ(n)}</div>`).join('')||empty('Programs show up once the app has tracked for a while.')}</div>`)},
+  types:typene,
   export:async()=>{try{if(!await save())return say('Couldn’t save the copy. The file is locked or the disk is full.');await desk.fs.copyFile(FILE,'nedlastinger:');say('The copy is in Downloads.')}catch(e){say('Couldn’t save the copy: '+grunn(e))}},
   wipe:()=>{$('dlg').innerHTML='<div class="f"><h2>Delete everything tracked?</h2><p class="m">All game time, PC time and sessions will be gone, including the backups the app has made. This can’t be undone. Files from the old versions in Claude are left alone.</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt red" data-do="wipeyes">Delete all</button></div></div>';$('dlg').showModal()},
   wipeyes:async()=>{$('dlg').close();const før=store;store={...store,days:{},sess:[],apps:{},imported:true,fra:Date.now()};cur=null;last=0;if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}try{await desk.fs.writeFile('slett-kopier:','');say('Everything tracked has been deleted.')}catch(e){say('The backups weren’t deleted: '+grunn(e))}draw()},
@@ -23,7 +23,7 @@ const DO={
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Couldn’t open the folder: '+grunn(e))}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.id)});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Couldn’t change startup: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open)draw()}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Couldn’t change startup: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open)draw();else if(document.querySelector('.tre'))typeByttet(t.dataset.app)}
   if(t.id==='per'||t.id==='grain'||t.id==='game'){if(t.id==='per'){per=+t.value;try{localStorage.setItem('altmulig-periode',per)}catch{}}else if(t.id==='grain')grain=t.value;else{game=t.value;shown=30}draw()}
   if(t.id==='away'){store.away=+t.value;save()}if(t.id==='measure')toggle()});
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
