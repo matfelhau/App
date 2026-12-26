@@ -23,12 +23,12 @@ const AWAY=()=>(store.away||5)*60; // så mange sekunder uten mus og tastatur f�
 // Et program som tar hele prosessoren, kan holde målingen tilbake i minutter. Er det samme foran før og etter, telles hele tiden PC-en var våken (m.b, sekunder uten dvale), ellers høyst 12 sekunder.
 const HULL=300;let forrige=null;
 function seen(m,now=Date.now()){
-  const f=last?forrige:null,vent=last?now-last:0;last=now;forrige=null;const w=who(m);if(!w){cur=null;return}
+  const bak=now<last,f=last&&!bak?forrige:null,vent=last&&!bak?now-last:0;last=now;forrige=null;const w=who(m);if(!w){cur=null;return}
   const[n,c]=w;if(!has(store.apps,n))store.apps[n]={c};else if(c==='Spill'&&store.apps[n].c==='Annet'&&!store.apps[n].u){store.apps[n].c=c;dirty=true}if(m.p&&!m.t&&store.apps[n].p!==m.p)store.apps[n].p=m.p;const k=catOf(n);if(k===HIDE){cur=null;return}
   if(m.i>=(k==='Spill'?1e9:k==='Video'?7200:AWAY())){cur=null;return}
   forrige={n,b:+m.b||0};const v=f?.n===n&&f.b&&forrige.b>f.b?forrige.b-f.b:0,dt=(v>0&&v<=HULL?v*1e3:Math.min(vent,12e3))/6e4;
   if(cur?.n!==n)cur={n,s:now};if(!dt)return;
   for(let t=now,igjen=dt;igjen>1e-9;){const h=new Date(t).setMinutes(0,0,0),del=Math.min(igjen,(t-h)/6e4||60),d=day(t-1);d.a[n]=(has(d.a,n)?d.a[n]:0)+del;const i=new Date(t-1).getHours(),e=(d.t||={})[n]||={};d.h[i]+=del;e[i]=(e[i]||0)+del;igjen-=del;t-=del*6e4}dirty=true;
-  if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n);if(o&&now-o.e<GAP){o.e=now;o.m+=dt}else store.sess.push({n,s:now-dt*6e4,e:now,m:dt})}
+  if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n);if(o&&now>=o.e&&now-o.e<GAP){o.e=now;o.m+=dt}else store.sess.push({n,s:now-dt*6e4,e:now,m:dt})}
 }
 
