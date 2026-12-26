@@ -34,7 +34,7 @@ jobs:
         run: ./win-test.ps1
       - name: Opptatt prosessor
         shell: powershell
-        run: ./last-test.ps1
+        run: ./last-test.ps1 -Prioritet High
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'bilder-${{ matrix.utgave }}', path: program/bilder }
