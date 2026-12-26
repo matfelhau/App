@@ -4,7 +4,7 @@ $ute=(((Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/ma
 $gml="$env:RUNNER_TEMP\gammel"; Copy-Item -Recurse ut\win-unpacked $gml
 npx --no-install asar extract "$gml\resources\app.asar" "$env:RUNNER_TEMP\kode"; Copy-Item test\bundle-0.2.0.json "$env:RUNNER_TEMP\kode\src\bundle.json" -Force
 npx --no-install asar pack "$env:RUNNER_TEMP\kode" "$gml\resources\app.asar"
-foreach($par in '0.2.1=2fa79f6','0.3.0=dd641e1','0.4.0=fee7ce8','0.4.1=33b3e7b','0.5.0=8deed22'){
+foreach($par in '0.2.1=2fa79f6','0.3.0=dd641e1','0.4.0=fee7ce8','0.4.1=33b3e7b','0.5.0=8deed22','0.5.1=a601273','0.5.2=5ebb63d'){
   $v,$c=$par -split '='; Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
   if(Test-Path $dir){ Remove-Item -Recurse -Force $dir }; New-Item -ItemType Directory -Force "$dir\program","$dir\app" | Out-Null
   cmd /c "git show ${c}:oppdatering.json > `"$dir\program\ny.json`""
