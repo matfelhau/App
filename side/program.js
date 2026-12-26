@@ -1,0 +1,34 @@
+/* ---------- Hvilket program er dette? ---------- */
+const GAMES={'fortniteclient-win64-shipping':'Fortnite',cs2:'Counter-Strike 2',rocketleague:'Rocket League','valorant-win64-shipping':'VALORANT','league of legends':'League of Legends','minecraft.windows':'Minecraft',robloxplayerbeta:'Roblox',gta5:'Grand Theft Auto V',gta5_enhanced:'Grand Theft Auto V',r5apex:'Apex Legends',r5apex_dx12:'Apex Legends',overwatch:'Overwatch 2',wow:'World of Warcraft',cod:'Call of Duty',dota2:'Dota 2',genshinimpact:'Genshin Impact','osu!':'osu!',starrail:'Honkai: Star Rail',zenlesszonezero:'Zenless Zone Zero',bh3:'Honkai Impact 3rd',yuanshen:'Genshin Impact','diablo iv':'Diablo IV',hearthstone:'Hearthstone',sc2:'StarCraft II',sc2_x64:'StarCraft II',wowclassic:'World of Warcraft',escapefromtarkov:'Escape from Tarkov',rdr2:'Red Dead Redemption 2','wuthering waves':'Wuthering Waves'};
+const NAVN={'Star Rail Games':'Honkai: Star Rail','ZenlessZoneZero Game':'Zenless Zone Zero'}; // navn eldre utgaver brukte
+const KIND={Nett:/^(chrome|msedge|firefox|brave|opera|opera_gx|vivaldi|arc|zen)$/,Prat:/^(discord|teams|ms-teams|slack|telegram|whatsapp.*|signal|zoom|skype|ts3client.*|teamspeak)$/,Musikk:/^(spotify|applemusic|tidal|itunes)$/,AI:/^(claude|chatgpt.*|codex|ollama.*|lm studio|cursor)$/,Video:/^(vlc|mpc-hc.*|netflix|plex.*|mpv)$/,Lage:/^(code|devenv|rider(?:64)?|idea64|blender|unity|unrealeditor|photoshop|gimp.*|figma|obs64|openshot.*|godot.*|windowsterminal|powershell|pwsh|audacity|resolve|winword|excel|powerpnt|notepad.*)$/};
+const TAGS={YouTube:'Video',Twitch:'Video',Netflix:'Video',ChatGPT:'AI',Claude:'AI',Gemini:'AI',Reddit:'Nett',Minecraft:'Spill'};
+const NOT=/^(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|aseprite|soundpad|blender|obs studio|krita|voicemod|lossless scaling|3dmark.*|rpg maker.*|godot engine|unrealengine|ue_[\d.]+)$/i,FOLD=/\\(?:steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games|amazon games\\library|battlestategames|wegame\\apps)\\([^\\]+)\\/i;
+const SKIP=/^(|idle|lockapp|logonui|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|screenclippinghost)$/;
+const HJELP=/easyanticheat|battleye|beservice|crash(report|pad|handler|sender|dump)|unins|setup|redist|^vc_|dxsetup/; // hjelpeprogrammer som ligger i spillmappene
+const KJENT=new Set; // programfiler som Windows selv har registrert som spill
+function who(m){
+  const k=(m.n||'').toLowerCase();if(SKIP.test(k))return null;
+  if(m.t)return[m.t,TAGS[m.t]||'Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
+  const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[f[1],'Spill'];
+  const i=/\\itch\\apps\\([^\\]+)\\/i.exec(p);if(i&&!HJELP.test(k))return[i[1].replace(/-/g,' ').replace(/(^| )\S/g,x=>x.toUpperCase()),'Spill'];
+  const u=/\\([^\\]+?)(?: games?)?\\[^\\]+\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj)return[u[1],'Spill']; // spill laget med Unreal
+  if(k==='explorer')return['Filutforsker','Annet'];if(k==='applicationframehost')return['Windows-app','Annet'];
+  const c=kj||(KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
+}
+const catOf=n=>has(store.apps,n)?store.apps[n].c:'Annet';
+const day=(t=Date.now())=>store.days[key(t)]||={a:{},h:Array(24).fill(0),ai:[]};
+const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
+const AWAY=()=>(store.away||5)*60; // så mange sekunder uten mus og tastatur før vi regner deg som borte
+// Et program som tar hele prosessoren, kan holde målingen tilbake i minutter. Er det samme foran før og etter, telles hele tiden PC-en var våken (m.b, sekunder uten dvale), ellers høyst 12 sekunder.
+const HULL=300;let forrige=null;
+function seen(m,now=Date.now()){
+  const f=last?forrige:null,vent=last?now-last:0;last=now;forrige=null;const w=who(m);if(!w){cur=null;return}
+  const[n,c]=w;if(!has(store.apps,n))store.apps[n]={c};else if(c==='Spill'&&store.apps[n].c==='Annet'&&!store.apps[n].u){store.apps[n].c=c;dirty=true}if(m.p&&!m.t&&store.apps[n].p!==m.p)store.apps[n].p=m.p;const k=catOf(n);if(k===HIDE){cur=null;return}
+  if(m.i>=(k==='Spill'?1e9:k==='Video'?7200:AWAY())){cur=null;return}
+  forrige={n,b:+m.b||0};const v=f?.n===n&&f.b&&forrige.b>f.b?forrige.b-f.b:0,dt=(v>0&&v<=HULL?v*1e3:Math.min(vent,12e3))/6e4;
+  if(cur?.n!==n)cur={n,s:now};if(!dt)return;
+  for(let t=now,igjen=dt;igjen>1e-9;){const h=new Date(t).setMinutes(0,0,0),del=Math.min(igjen,(t-h)/6e4||60),d=day(t-1);d.a[n]=(has(d.a,n)?d.a[n]:0)+del;const i=new Date(t-1).getHours(),e=(d.t||={})[n]||={};d.h[i]+=del;e[i]=(e[i]||0)+del;igjen-=del;t-=del*6e4}dirty=true;
+  if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n);if(o&&now-o.e<GAP){o.e=now;o.m+=dt}else store.sess.push({n,s:now-dt*6e4,e:now,m:dt})}
+}
+
