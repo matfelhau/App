@@ -1,7 +1,7 @@
 name: Bygg
 on:
   push:
-    branches: [main, 'prove/**']
+    branches: [main, 'prove/**', 'claude/project-thread-fva5jk']
     paths-ignore: ['README.md']
 permissions:
   contents: write
