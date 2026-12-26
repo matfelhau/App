@@ -1,5 +1,6 @@
 # Proever maaleskriptet og den ferdige installasjonen paa ekte Windows.
 $ErrorActionPreference='Stop'; $feil=0; New-Item -ItemType Directory -Force bilder | Out-Null
+try{ Set-DisplayResolution -Width 1920 -Height 1080 -Force }catch{ Write-Host "skjerm: $_" }
 function Ok($n,$c,$x=''){ if($c){Write-Host "::notice::ok $n $x"}else{$script:feil++;Write-Host "::error::FEIL $n $x"} }
 function Bilde($n){ Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $m=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD\bilder\$n.png") }
 $pr=Start-Process notepad -PassThru; Start-Sleep 2
