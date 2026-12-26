@@ -1,4 +1,4 @@
-# Prøver måleskriptet og den ferdige installasjonen på ekte Windows.
+# Proever maaleskriptet og den ferdige installasjonen paa ekte Windows.
 $ErrorActionPreference='Stop'; $feil=0; New-Item -ItemType Directory -Force bilder | Out-Null
 function Ok($n,$c,$x=''){ if($c){Write-Host "::notice::ok $n $x"}else{$script:feil++;Write-Host "::error::FEIL $n $x"} }
 function Bilde($n){ Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $m=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD\bilder\$n.png") }
@@ -17,7 +17,8 @@ $P=@(Get-Process 'Alt mulig' -ErrorAction SilentlyContinue); Ok 'appen kjorer' (
 $s=Get-Content "$D\program\state.json" -Raw | ConvertFrom-Json; Ok 'appen kom i gang' ($s.ok -eq $v) ($s | ConvertTo-Json -Compress)
 ($P | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).CloseMainWindow() | Out-Null; Start-Sleep 30
 Ok 'lever videre med lukket vindu' (@(Get-Process 'Alt mulig' -ErrorAction SilentlyContinue).Count -gt 0); Ok 'powershell maaler fortsatt' (@(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -match 'AltMulig').Count -gt 0)
-$maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Ok 'ny tid maalt' (@($maalt.days.PSObject.Properties | Where-Object { $_.Name -ne '2026-12-25' -and @($_.Value.a.PSObject.Properties).Count }).Count -gt 0) (($maalt.days | ConvertTo-Json -Compress -Depth 5) -replace '(.{300}).*','$1')
+# Appen lagrer omtrent hvert minutt, saa vi venter paa neste lagring.
+$t0=Get-Date; do{ Start-Sleep 5; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $nye=@($maalt.days.PSObject.Properties | Where-Object { $_.Name -ne '2026-12-25' -and @($_.Value.a.PSObject.Properties).Count }).Count }until($nye -or ((Get-Date)-$t0).TotalSeconds -gt 90); Write-Host "::notice::ok ventet $([int]((Get-Date)-$t0).TotalSeconds) s paa lagring"; Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Ok 'ny tid maalt' (@($maalt.days.PSObject.Properties | Where-Object { $_.Name -ne '2026-12-25' -and @($_.Value.a.PSObject.Properties).Count }).Count -gt 0) (($maalt.days | ConvertTo-Json -Compress -Depth 5) -replace '(.{300}).*','$1')
 Start-Process $exe; Start-Sleep 6; Bilde 'igjen'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
 if($feil){exit 1}
