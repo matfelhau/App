@@ -2,9 +2,8 @@
 $ErrorActionPreference='Stop'; $feil=0; New-Item -ItemType Directory -Force bilder | Out-Null
 function Ok($n,$c,$x=''){ if($c){Write-Host "::notice::ok $n $x"}else{$script:feil++;Write-Host "::error::FEIL $n $x"} }
 function Bilde($n){ Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $m=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD\bilder\$n.png") }
-node -e "require('fs').writeFileSync('maling.js','const f=JSON.parse(require(\'fs\').readFileSync(\'src/bundle.json\',\'utf8\')).files[\'maling.txt\'];const c=require(\'child_process\').spawn(\'powershell.exe\',[\'-NoProfile\',\'-NonInteractive\',\'-Command\',f],{windowsHide:true});let o=\'\',e=\'\';c.stdout.on(\'data\',d=>o+=d);c.stderr.on(\'data\',d=>e+=d);setTimeout(()=>{c.kill();for(const l of o.split(/\\r?\\n/).filter(Boolean))console.log(Buffer.from(l,\'base64\').toString());console.error(e)},45000)')"
 $pr=Start-Process notepad -PassThru; Start-Sleep 2
-$ut=@(node maling.js 2>feil.txt); Stop-Process $pr -ErrorAction SilentlyContinue
+$ut=@(cmd /c 'node maling.js 2>feil.txt'); Stop-Process $pr -ErrorAction SilentlyContinue
 $m=@($ut | ForEach-Object { try{$_ | ConvertFrom-Json}catch{} }); foreach($k in 't','f','i','a','s'){ $e=$m | Where-Object k -eq $k | Select-Object -Last 1; Ok "maling $k" ($null -ne $e) (($e | ConvertTo-Json -Compress -Depth 5) -replace '(.{260}).*','$1') }
 Ok 'ingen feilmelding fra maling' (-not ($m | Where-Object k -eq 'e')) ("$(Get-Content feil.txt -Raw)" -replace '\s+',' ')
 Ok 'ser vinduet foran' (@($m | Where-Object { $_.k -eq 't' -and $_.n }).Count -gt 0) ((@($m | Where-Object k -eq 't') | ForEach-Object { $_.n+'/'+$_.d } | Select-Object -Unique) -join ', ')

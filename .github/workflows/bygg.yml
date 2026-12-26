@@ -13,8 +13,8 @@ jobs:
     timeout-minutes: 25
     defaults: { run: { working-directory: program } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run bygg
@@ -25,8 +25,16 @@ jobs:
         if: always()
         shell: bash
         run: |
-          cd "$RUNNER_TEMP" && rm -rf b && mkdir b && cp "$GITHUB_WORKSPACE"/program/bilder/*.png b/ && cd b
-          git init -q -b testbilder && git add . && git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra testen på Windows"
+          set -euo pipefail
+          shopt -s nullglob
+          bilder=("$GITHUB_WORKSPACE"/program/bilder/*.png)
+          if [ ${#bilder[@]} -eq 0 ]; then echo "Ingen bilder"; exit 0; fi
+          mappe=$(mktemp -d)
+          cp "${bilder[@]}" "$mappe/"
+          cd "$mappe"
+          git init -q -b testbilder
+          git add -- *.png
+          git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra testen på Windows"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" testbilder
       - name: Legg ut installasjonsfilen
         if: startsWith(github.ref, 'refs/tags/v')
