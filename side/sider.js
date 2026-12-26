@@ -1,5 +1,6 @@
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
+challenges:()=>utfordringer(),
 oversikt(){
   const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'First day of tracking':`${dur(b)} yesterday`;
   const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1),X=t=>Math.max(0,Math.min(100,((t-dayAt(0))/36e5-f)/(B.length-1)*100));
