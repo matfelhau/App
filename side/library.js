@@ -2,13 +2,13 @@
 let STIER=[],VINDU=new Set,bvalg='inst',bsort='sist',alleBib=false,sfane='';try{sfane=localStorage.getItem('altmulig-spillfane')||'';const[a,b]=(localStorage.getItem('altmulig-bibvalg')||'').split(' ');if(a==='alle')bvalg=a;if(has(BIBSORT,b||''))bsort=b}catch{}
 const START=new Map; // spillet du trykket Play på, og når
 const bibHusk=(k,v)=>{if(k==='bsort')bsort=has(BIBSORT,v)?v:'sist';else bvalg=v;try{localStorage.setItem('altmulig-bibvalg',bvalg+' '+bsort)}catch{}};
-const synlige=()=>bibliotek().filter(x=>!(store.skjulte||[]).includes(x.n));
+const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliotek().filter(x=>!navnene(x).some(n=>S.has(n)))};
 const spillFane=()=>['bib','tid'].includes(sfane)?sfane:BIB.length?'bib':'tid';
 const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib','Library'],['tid','Time and stats']].map(([k,n])=>`<button data-do="sfane" data-id="${k}" aria-pressed="${spillFane()===k}">${n}</button>`).join('')}</div>`;
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
 const spillSti=x=>store.apps[x.m]?.p||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
-const egetBilde=x=>has(store.bilder||{},x.n)?store.bilder[x.n]:'';
+const egetBilde=x=>valgtFor(store.bilder,x);
 function spillBilde(x){
   if(!own)return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
   const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte');return s?bilde('steam:'+s.id,()=>desk.fs.readFile('steambilde:'+s.id)):null;
@@ -57,6 +57,7 @@ function dineSpill(){
 }
 const bibValg=(P,row,sw,btn)=>{const B=Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)),S=store.skjulte||[];return own&&(B.length||S.length)?P('Library','Where your games come from',[...B.map(b=>row(b,`Show games from ${b}`,sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)),...S.map(n=>row(esc(n),'Hidden from Games. Time is still counted',`<button class="bt" data-do="bvis" data-id="${esc(n)}">Show again</button>`))]):''};
 const butikkAv=(b,av)=>{if(venterPåFil())return draw();const S=new Set(store.butikkerAv||[]);av?S.add(b):S.delete(b);store.butikkerAv=[...S];save();draw()};
+const utenNavn=(o,x)=>{const N=navnene(x);return Object.fromEntries(Object.entries(o||{}).filter(([k])=>!N.includes(k)))};
 const finnSpill=id=>bibliotek().find(x=>x.id===id);
 function startSpill(x,e=x.v){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${x.n} would start now.`);
@@ -70,11 +71,11 @@ function velgBilde(x){
   const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
   f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])}),i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
-    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...store.bilder,[x.n]:n};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw()}catch(e){say(e.message==='bilde'?'That file isn’t a picture the app can read.':'Couldn’t save the picture: '+grunn(e))}};f.click();
+    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw()}catch(e){say(e.message==='bilde'?'That file isn’t a picture the app can read.':'Couldn’t save the picture: '+grunn(e))}};f.click();
 }
 function spillMeny(x,X,Y){
   $('smeny')?.remove();const m=document.createElement('div'),andre=x.k.filter(e=>e.s==='ok'&&e!==x.v&&e.b);m.id='smeny';m.setAttribute('role','menu');
-  const V=[...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...store.butikk,[x.n]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See stats',()=>BDO.spillokt(x.id)]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),['Hide from Games',()=>BDO.bskjul(x.n)]];
+  const V=[...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See stats',()=>BDO.spillokt(x.id)]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),['Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
   for(const[t,f]of V){const b=document.createElement('button');b.textContent=t;b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }
@@ -86,6 +87,6 @@ const BDO={
   sfane:k=>{sfane=k;try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;game=x.m;shown=30;location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
-  bbildevekk:id=>{const x=finnSpill(id),f=x&&egetBilde(x);if(!f)return;const{[x.n]:_,...r}=store.bilder;store.bilder=r;desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{});save();draw()},
+  bbildevekk:id=>{const x=finnSpill(id),f=x&&egetBilde(x);if(!f)return;store.bilder=utenNavn(store.bilder,x);desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{});save();draw()},
   bskjul:n=>{store.skjulte=[...new Set([...(store.skjulte||[]),n])];undone=()=>store.skjulte=store.skjulte.filter(x=>x!==n);save();draw();say(`${n} is hidden from Games. Find it again in Settings.`,true)},
   bvis:n=>{store.skjulte=(store.skjulte||[]).filter(x=>x!==n);save();draw()}};
