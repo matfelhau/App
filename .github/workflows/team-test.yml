@@ -1,0 +1,47 @@
+name: Team Test
+on:
+  push:
+    branches: ['claude/project-thread-wyegu7']
+permissions:
+  contents: write
+concurrency: team-test
+jobs:
+  windows:
+    strategy: { fail-fast: false, matrix: { del: [ui, hopp] } }
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - name: Eldre utgaver oppdaterer seg
+        if: matrix.del == 'hopp'
+        shell: powershell
+        run: ./hopp-test.ps1
+      - name: Installer
+        if: matrix.del == 'ui'
+        shell: powershell
+        run: |
+          Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
+          if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
+          $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
+          & $m -INPUTCHARSET UTF8 -V2 installer.nsi
+          if($LASTEXITCODE){ exit 1 }
+          Start-Process ut\Alt-mulig-installer.exe '/S' -Wait
+          npm i --no-save playwright-core
+      - name: Bruk appen
+        if: matrix.del == 'ui'
+        run: node ui-test.js
+      - name: Legg bildene på grenen
+        if: always() && matrix.del == 'ui'
+        shell: bash
+        run: |
+          [ -d bilder-ui ] || exit 0
+          rm -rf ../testbilder && mv bilder-ui ../testbilder && cd ..
+          git add testbilder
+          git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra Team Test på Windows [skip ci]"
+          git push -q origin HEAD:claude/project-thread-wyegu7
