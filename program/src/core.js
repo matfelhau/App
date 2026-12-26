@@ -79,6 +79,8 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
         p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('exit',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
+      // Butikkene starter sine egne spill. Bare disse to adressene slipper gjennom, med id-er og ingenting annet.
+      if(c==='rundll32.exe'&&/^(steam:\/\/rungameid\/\d{1,20}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
       if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.on('error',e=>send('barn',id,'error',{message:e.message}));p.unref();return}
       throw Error('EPERM: not allowed');
