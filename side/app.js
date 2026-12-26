@@ -2,9 +2,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const nf=(x,d=0)=>x.toLocaleString('nb-NO',{maximumFractionDigits:d}),fmt=(t,o)=>new Date(t).toLocaleDateString('nb-NO',o),SH={day:'numeric',month:'short'},add=a=>a.reduce((x,y)=>x+y,0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} t${q?` ${q} min`:''}`:`${q} min`},hrs=m=>nf(m/60,m<600?1:0);
 const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k)},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)},until=s=>Math.round((from(s)-dayAt(0))/864e5);
-const PER=[[7,'7 dager'],[30,'30 dager'],[90,'90 dager'],[365,'1 år']],WD=['man','tir','ons','tor','fre','lør','søn'],CATS=['Spill','Video','Nett','AI','Prat','Musikk','Lage','Annet'],HIDE='Ikke mål';
-const PAGES=[['hjem','Hjem','grid','Statistikk'],['spill','Spill','pad'],['tidsbruk','Tidsbruk','bars'],['pc','PC-en','pc'],['ai','AI','ai'],['snarveier','Snarveier','go','Verktøy']];
-const BLOCKS=[['now','Akkurat nå'],['kpi','Nøkkeltall'],['graph','Grafen og fordelingen'],['links','Snarveier']];
+const PER=[[7,'Uke'],[30,'Måned'],[365,'År'],[0,'Totalt']],WD=['man','tir','ons','tor','fre','lør','søn'],CATS=['Spill','Video','Nett','AI','Prat','Musikk','Lage','Annet'],HIDE='Ikke mål';
+const PAGES=[['spill','Spill','pad'],['pc-tid','PC-tid','bars'],['snarveier','Snarveier','go']],GAMLE={hjem:'spill',tidsbruk:'pc-tid',pc:'pc-tid',ai:'pc-tid'};
 
 /* ---------- Data. days[dato] = {a:{program: minutter}, h:[minutter per time], ai:[økt-id]} ---------- */
 const fresh=()=>({v:1,days:{},sess:[],apps:{},todos:[],note:'',timers:[],dates:[],links:[],hide:[],off:false,imported:false});
@@ -20,7 +19,7 @@ function sample(){
 }
 let own=null,newV='';
 let store=sample(),demo=true,desk=null,inst=null,child=null,starting=false,loaded=false,note='';
-let page='hjem',per=7,flt='',tab=false,undone=null,shown=10;
+let page='spill',per=7,flt='',tab=false,undone=null,shown=10;
 let cur=null,last=0,perf=null,hist=[],info=null,start=[],ais=[],aiSeen=false;
 function demoLive(){cur={n:'Minecraft',s:Date.now()-47*6e4};perf={c:34,g:71,r:58,top:[['Minecraft',6200],['Google Chrome',2900],['Discord',610],['Claude',540],['Spotify',320]]};hist=Array.from({length:40},(_,i)=>({c:Math.round(30+14*Math.sin(i/4)+i%5*2),g:Math.round(64+15*Math.sin(i/6)),r:Math.round(52+i/7)}));
   info={cpu:'Eksempel-prosessor',gpu:'Eksempel-skjermkort',ram:32,up:26,disks:[['C:',212,931],['D:',1240,1863]]};ais=[{a:'c',id:'1',t:Date.now()-2e4,w:'Mitt spill'},{a:'x',id:'2',t:Date.now()-26e5,w:'Nettside'},{a:'c',id:'3',t:Date.now()-9e6,w:'Mitt spill'}]}
@@ -128,81 +127,68 @@ const mins=(k,f='')=>{const d=store.days[key(dayAt(k))];if(!d)return 0;let s=0;f
 const span=(a,b,f)=>{let s=0;for(let k=a;k>=b;k--)s+=mins(k,f);return s};
 function group(a,b,f,by){const o=new Map;for(let k=a;k>=b;k--){const d=store.days[key(dayAt(k))];if(d)for(const n in d.a){const c=catOf(n);if(c===HIDE||f&&f!=='c:'+c&&f!=='a:'+n)continue;const g=by==='c'?c:n;o.set(g,(o.get(g)||0)+d.a[n])}}return o}
 const rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
+const len=()=>{if(per)return per;const f=Object.keys(store.days).sort()[0];return f?Math.max(7,1-until(f)):7};
 function buckets(){
-  if(per<=30)return Array.from({length:per},(_,i)=>{const k=per-1-i,d=dayAt(k);return{a:k,b:k,l:per===7?WD[(d.getDay()+6)%7]:fmt(d,SH),full:fmt(d,{weekday:'long',day:'numeric',month:'long'})}});
-  if(per===90)return Array.from({length:13},(_,i)=>{const b=(12-i)*7,a=Math.min(b+6,89);return{a,b,l:fmt(dayAt(a),SH),full:`${fmt(dayAt(a),SH)} til ${fmt(dayAt(b),SH)}`}});
-  const o=[];for(let k=364;k>=0;){const d=dayAt(k),e=new Date(d.getFullYear(),d.getMonth()+1,0),b=Math.max(0,Math.round((dayAt(0)-e)/864e5));o.push({a:k,b,l:fmt(d,{month:'short'}),full:fmt(d,{month:'long',year:'numeric'})});k=b-1}return o;
+  const N=len();if(N<=30)return Array.from({length:N},(_,i)=>{const k=N-1-i,d=dayAt(k);return{a:k,b:k,l:N===7?WD[(d.getDay()+6)%7]:fmt(d,SH),full:fmt(d,{weekday:'long',day:'numeric',month:'long'})}});
+  if(N<=92){const w=Math.ceil(N/7);return Array.from({length:w},(_,i)=>{const b=(w-1-i)*7,a=Math.min(b+6,N-1);return{a,b,l:fmt(dayAt(a),SH),full:`${fmt(dayAt(a),SH)} til ${fmt(dayAt(b),SH)}`}})}
+  const o=[];for(let k=N-1;k>=0;){const d=dayAt(k),e=new Date(d.getFullYear(),d.getMonth()+1,0),b=Math.max(0,Math.round((dayAt(0)-e)/864e5));o.push({a:k,b,l:fmt(d,{month:'short'}),full:fmt(d,{month:'long',year:'numeric'})});k=b-1}return o;
 }
-const unit=()=>per<=30?'dag':per===90?'uke':'måned',ptxt=()=>per===365?'det siste året':`de siste ${per} dagene`;
+const unit=()=>{const N=len();return N<=30?'dag':N<=92?'uke':'måned'},ptxt=()=>!per?'totalt':per===365?'det siste året':`de siste ${per} dagene`;
 
 /* ---------- Byggeklosser ---------- */
 const empty=(t,b='')=>`<p class="m" style="padding:18px 0">${t}</p>${b}`;
 function chart(f,title){
-  const B=buckets().map(b=>({...b,m:span(b.a,b.b,f)})),mx=Math.max(...B.map(b=>b.m)),tot=add(B.map(b=>b.m)),was=span(per*2-1,per,f),top=Math.max(1,mx/60),st=[.25,.5,1,2,5,10,20,50,100].find(s=>top/s<=4)||200,Y=Math.ceil(top/st)*st;
+  const B=buckets().map(b=>({...b,m:span(b.a,b.b,f)})),mx=Math.max(...B.map(b=>b.m)),tot=add(B.map(b=>b.m)),was=per?span(per*2-1,per,f):0,top=Math.max(1,mx/60),st=[.25,.5,1,2,5,10,20,50,100].find(s=>top/s<=4)||200,Y=Math.ceil(top/st)*st;
   const w=($('main').clientWidth||700)-120,ev=Math.max(1,Math.ceil(B.length/((innerWidth>1150?w*.6:w)/62))),hi=B.findIndex(b=>b.m===mx),avg=tot/B.length;
   return`<div class="card"><div class="ch"><h2>${title}</h2>${was?`<span class="tag">${Math.abs(Math.round((tot/was-1)*100))} % ${tot>=was?'mer':'mindre'} enn før</span>`:''}</div>
   <div id="plot">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${nf(i*st,2)}</em></div>`).join('')}<div id="cols">${B.map((b,i)=>`<div class="col ${i===hi&&mx?'hi':''}" tabindex="0" role="img" data-tip="${esc(b.full+'\n'+dur(b.m))}"><u class="${b.m?'':'no'}" style="height:${b.m/60/Y*100}%"></u>${(B.length-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}</div>${tot?`<svg id="line" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M0 ${100-avg/60/Y*100}H100" stroke="var(--dark)" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg>`:''}</div>
   <div class="leg"><span><i></i>Timer</span><span><i class="l"></i>Snitt per ${unit()}: ${dur(avg)}</span></div><details id="tab" ${tab?'open':''}><summary>Vis tallene som tabell</summary><div class="scroll"><table><thead><tr><th class="n">Periode</th><th>Tid</th></tr></thead><tbody>${B.map(b=>`<tr><td class="n">${b.full}</td><td>${dur(b.m)}</td></tr>`).join('')}</tbody></table></div></details></div>`;
 }
 function gauge(title,f,by){
-  const R=rank(group(per-1,0,f,by)),P=group(2*per-1,per,f,by),tot=add(R.map(r=>r[1])),t=R[0]||['Ingen data ennå',0],sh=tot?Math.round(t[1]/tot*100):0,nm=t[0].length>24?t[0].slice(0,23)+'…':t[0];
+  const R=rank(group(len()-1,0,f,by)),P=per?group(2*per-1,per,f,by):new Map,tot=add(R.map(r=>r[1])),t=R[0]||['Ingen data ennå',0],sh=tot?Math.round(t[1]/tot*100):0,nm=t[0].length>24?t[0].slice(0,23)+'…':t[0];
   return`<div class="card"><h2>${title}</h2><svg id="g" viewBox="0 0 340 190" role="img" aria-label="${esc(nm)}: ${sh} prosent">${Array.from({length:50},(_,i)=>{const a=Math.PI*(1-i/49),c=Math.cos(a),s=Math.sin(a),y=i<sh/2;return`<line x1="${170+c*112}" y1="${168-s*112}" x2="${170+c*156}" y2="${168-s*156}" stroke="${y?`color-mix(in srgb,var(--dark) ${45+55*i/Math.max(1,sh/2)}%,var(--bar2))`:'var(--bar2)'}" stroke-width="5" stroke-linecap="round"/>`}).join('')}<text x="170" y="142" font-size="46" font-weight="500">${sh} %</text><text x="170" y="168" font-size="15">${esc(nm)}</text></svg>
   ${R.length?`<div class="well" style="padding:3px;background:var(--main)">${R.slice(0,6).map(([n,m])=>{const d=m-(P.get(n)||0);return`<div class="row" style="background:var(--card);border-radius:12px"><span class="el" title="${esc(n)}">${esc(n)}</span><span class="ticks">${Array.from({length:20},(_,i)=>`<i class="${i<Math.round(m/t[1]*20)?'y':''}"></i>`).join('')}</span><span>${m<60?dur(m):hrs(m)+' t'}${P.size?` <span class="m">${d<0?'−':'+'}${hrs(Math.abs(d))}</span>`:''}</span></div>`}).join('')}</div>`:''}</div>`;
 }
 function heat(){
-  const H=WD.map(()=>Array(12).fill(0));for(let k=per-1;k>=0;k--){const t=dayAt(k),d=store.days[key(t)];if(d)d.h.forEach((m,h)=>H[(t.getDay()+6)%7][h>>1]+=m)}const x=Math.max(1,...H.flat());
+  const H=WD.map(()=>Array(12).fill(0));for(let k=len()-1;k>=0;k--){const t=dayAt(k),d=store.days[key(t)];if(d)d.h.forEach((m,h)=>H[(t.getDay()+6)%7][h>>1]+=m)}const x=Math.max(1,...H.flat());
   return`<div class="card"><h2>Når du bruker PC-en</h2><p class="m s">Mørkere felt betyr mer tid.</p><div id="heat">${H.map((r,d)=>`<span>${WD[d]}</span>`+r.map((v,h)=>`<i tabindex="0" role="img" data-tip="${WD[d]} kl. ${p2(h*2)}–${p2(h*2+2)}\n${dur(v)}" style="background:color-mix(in oklab,var(--dark) ${Math.round(90*v/x)}%,var(--soft))"></i>`).join('')).join('')}<span></span>${[0,6,12,18].map(h=>`<span style="grid-column:span 3">kl. ${p2(h)}</span>`).join('')}</div></div>`;
 }
 const klok=t=>{const d=new Date(t);return p2(d.getHours())+'.'+p2(d.getMinutes())};
 const link=(l,rm)=>`<div class="wrap"><button class="app" data-do="open" data-id="${l.id}"><b>${esc([...l.n][0]?.toUpperCase())}</b><span>${esc(l.n)}</span></button>${rm?`<button class="rm" data-do="dellink" data-id="${l.id}" aria-label="Fjern ${esc(l.n)}">✕</button>`:''}</div>`;
-const working=()=>ais.filter(a=>Date.now()-a.t<12e4);
 const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'nå':m<1440?dur(m)+' siden':fmt(t,SH)};
 const seg=()=>`<div class="seg" role="group" aria-label="Periode">${PER.map(([v,l])=>`<button data-do="per" data-id="${v}" aria-pressed="${v===per}">${l}</button>`).join('')}</div>`;
 const mini=(v,c='')=>{const x=Math.max(1,...v);return`<div class="mini">${v.map((m,i)=>`<div class="t" style="flex:1;border-radius:3px"><i class="${i===v.length-1?'z':''}" style="height:${m/x*100}%"></i></div>`).join('')}</div>`};
 const kpi=a=>`<div class="card four kpi">${a.map(([i,l,v,x,c])=>`<div><div class="kh"><span class="ic">${ic(i)}</span><div><p class="m s">${l}</p><b>${v}</b> <span class="m s">${x}</span></div></div>${c}</div>`).join('')}</div>`;
 
+function pcNow(){
+  if(!perf)return`<div class="card">${empty(child?'Venter på de første tallene fra Windows …':'Slå på målingen for å se hvordan PC-en har det.')}</div>`;
+  const g=(t,k,s)=>`<div class="card"><h2>${t}</h2><p class="big">${perf[k]===null?'–':perf[k]+' %'}</p><p class="m s el" title="${esc(s)}">${esc(s)}</p><div class="hist" role="img" aria-label="${t}, siste ti minutter">${hist.map(p=>`<i style="height:${p[k]||0}%"></i>`).join('')}</div></div>`,T=perf.top[0]?.[1]||1;
+  return`<div class="four" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">${g('Prosessor','c',info?.cpu||'')}${g('Skjermkort','g',info?.gpu||'')}${g('Minne','r',info?info.ram+' GB totalt':'')}</div>
+  <div class="half"><div class="card"><h2>Bruker mest minne</h2><ul class="ls">${perf.top.map(([n,m])=>`<li><span>${esc(n)}</span><span class="meter"><i style="width:${m/T*100}%"></i></span><span>${m>=1024?nf(m/1024,1)+' GB':m+' MB'}</span></li>`).join('')}</ul></div>
+  <div class="card"><h2>Lagringsplass</h2><ul class="ls">${(info?.disks||[]).map(([n,f,s])=>`<li><span>${esc(n)} ${f/s<.1?'er nesten full':''}</span><span class="meter"><i style="width:${(1-f/s)*100}%"></i></span><span>${nf(f)} GB ledig</span></li>`).join('')||'<li><span class="m">Leser diskene …</span></li>'}</ul></div></div>`;
+}
+function aiNow(){
+  const D=Array.from({length:14},(_,i)=>{const t=dayAt(13-i),a=store.days[key(t)]?.ai||[];return{t,c:a.filter(x=>x[0]==='c').length,x:a.filter(x=>x[0]==='x').length}}),mx=Math.max(1,...D.map(d=>d.c+d.x)),tid=span(6,0,'c:AI');
+  return`<div class="half"><div class="card"><div class="ch"><h2>Aktive økter per dag</h2><div class="leg"><span><i style="background:var(--dark)"></i>Claude Code</span><span><i></i>Codex</span></div></div><div style="display:flex;gap:4px;height:200px;margin-top:20px">${D.map(d=>`<div tabindex="0" role="img" data-tip="${esc(fmt(d.t,{weekday:'long',...SH}))}\nClaude Code: ${d.c}\nCodex: ${d.x}" style="flex:1;display:flex;flex-direction:column;justify-content:end;gap:2px"><i style="height:${d.x/mx*82}%;background:var(--bar);border-radius:4px"></i><i style="height:${d.c/mx*82}%;background:var(--dark);border-radius:4px"></i><span class="m" style="font-size:13px;text-align:center">${d.t.getDate()}</span></div>`).join('')}</div></div>
+  <div class="card"><h2>Tid med AI på skjermen</h2><p class="big" style="margin-top:12px">${dur(tid)}</p><p class="m">de siste 7 dagene</p><ul class="ls" style="margin-top:8px">${rank(group(6,0,'c:AI','a')).slice(0,4).map(([n,m])=>`<li><span>${esc(n)}</span><span>${dur(m)}</span></li>`).join('')||'<li><span class="m">Claude og ChatGPT telles når de er på skjermen.</span></li>'}</ul></div></div>
+  <div class="card"><h2>Siste økter</h2><p class="m s">Leses fra Claude Code og Codex på denne PC-en. Det bruker ingen AI og koster ingenting.</p><ul class="ls">${ais.slice(0,12).map(a=>`<li><span>${esc(a.w||'Uten mappe')}</span><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><span>${Date.now()-a.t<12e4?'Jobber nå':since(a.t)}</span></li>`).join('')||`<li><span class="m">${aiSeen||!child?'Fant ingen økter fra de siste 14 dagene.':'Leter etter økter …'}</span></li>`}</ul></div>`;
+}
+
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
-hjem(){
-  const h=new Date().getHours(),hi=h<5?'God natt':h<10?'God morgen':h<17?'Hei':'God kveld',on=b=>!store.hide.includes(b),W=working(),L=store.sess.findLast(x=>catOf(x.n)==='Spill'&&x.m>=1),T=rank(group(6,0,'c:Spill','a'))[0],today=mins(0),wk=Array.from({length:7},(_,i)=>mins(6-i)),gm=Array.from({length:14},(_,i)=>mins(13-i,'c:Spill'));
-  const pts=wk.map((m,i)=>`${i/6*100},${94-m/Math.max(1,...wk)*86}`).join(' ');
-  let H='';
-  if(on('now'))H+=`<div class="well"><h2>Akkurat nå</h2><div class="four">${[['tidsbruk','pc',cur?cur.n:child||demo?'Ingen program i bruk':'Målingen er av',cur?`På skjermen i ${dur((Date.now()-cur.s)/6e4)}.`:'Programmet du bruker, vises her.'],['spill','pad',L?.n||'Ingen spill ennå',L?`Sist spilt ${since(L.e)}, i ${dur(L.m)}.`:'Det siste spillet ditt vises her.'],['spill','bars',T?.[0]||'Ingen favoritt ennå',T?`Mest spilt siste 7 dager, ${dur(T[1])}.`:'Favoritten siste 7 dager vises her.'],['ai','ai',W.length?`${W.length} AI jobber`:'Ingen AI jobber',W.length?`Holder på med ${[...new Set(W.map(a=>a.w||'noe'))].join(' og ')}.`:ais[0]?`Sist aktiv ${since(ais[0].t)}.`:'Claude Code og Codex vises her.']].map(([p,i,a,b])=>`<a class="tip4" href="#${p}"><span class="r"><span class="ic" style="color:var(--ink)">${ic(i)}</span><span aria-hidden="true">›</span></span><h3 class="cl">${esc(a)}</h3><p class="m s cl">${esc(b)}</p></a>`).join('')}</div></div>`;
-  if(on('kpi'))H+=kpi([['pad','Spilt i dag',dur(gm[13]),`/ ${dur(gm[12])} i går`,mini(gm)],['clk','PC-tid i dag',dur(today),`/ ${dur(mins(1))} i går`,`<div class="mini"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,100 ${pts} 100,100" fill="var(--bar2)"/><polyline points="${pts}" fill="none" stroke="var(--dark)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`],
-    ['bars','Spilt, 7 dager',dur(add(gm.slice(7))),`/ ${dur(add(gm.slice(0,7)))} før`,mini(gm.slice(7))],
-    ['pc','Prosessor nå',perf?perf.c+' %':'–',perf?`/ ${perf.r} % minne`:'',`<div class="mini st">${hist.slice(-20).map(p=>`<i style="height:${Math.max(4,p.c)}%"></i>`).join('')}</div>`]]);
-  if(on('graph'))H+=`<div class="two">${chart('c:Spill',`Spilletimer per ${unit()}`)}${gauge('Mest spilt','c:Spill','a')}</div>`;
-  if(on('links'))H+=`<div class="card"><div class="ch"><h2>Snarveier</h2><button class="lnk" data-do="newlink">Legg til</button></div>${store.links.length?`<div class="apps">${store.links.slice(0,8).map(l=>link(l)).join('')}</div>`:empty('Legg til programmene og sidene du bruker mest.')}</div>`;
-  return[hi,`${gm[13]>=1?`Du har spilt i ${dur(gm[13])} i dag`:'Du har ikke spilt ennå i dag'}.`,`<button class="pill" data-do="tune">Tilpass</button>${seg()}`,H||empty('Du har skjult alt her. Trykk på «Tilpass» for å hente det tilbake.')];
-},
-tidsbruk(){
-  const all=rank(group(per-1,0,'','a')),L=[...new Set([...all.map(x=>x[0]),...Object.keys(store.apps).filter(n=>catOf(n)===HIDE)])],m=new Map(all);if(flt&&!CATS.some(c=>flt==='c:'+c))flt='';
-  return['Tidsbruk',`Du brukte PC-en i ${dur(span(per-1,0))} ${ptxt()}.`,`<select id="flt" aria-label="Type">${['',...CATS.map(c=>'c:'+c)].map(v=>`<option value="${v}" ${v===flt?'selected':''}>${v?v.slice(2):'Alt'}</option>`).join('')}</select>${seg()}`,
+'pc-tid'(){
+  const all=rank(group(len()-1,0,'','a')),L=[...new Set([...all.map(x=>x[0]),...Object.keys(store.apps).filter(n=>catOf(n)===HIDE)])],m=new Map(all);if(flt&&!CATS.some(c=>flt==='c:'+c))flt='';
+  return['PC-tid',`Du brukte PC-en i ${dur(span(len()-1,0))} ${ptxt()}.`,`<select id="flt" aria-label="Type">${['',...CATS.map(c=>'c:'+c)].map(v=>`<option value="${v}" ${v===flt?'selected':''}>${v?v.slice(2):'Alt'}</option>`).join('')}</select>${seg()}`,
   `<div class="two">${chart(flt,`Timer per ${unit()}${flt?', '+flt.slice(2):''}`)}${gauge(flt?'Mest brukt':'Hva tiden går til',flt,flt?'a':'c')}</div>${heat()}
   <div class="card"><h2>Programmer og sider</h2><p class="m s">Havnet noe på feil plass? Velg riktig type, så rettes all statistikk. «${HIDE}» skjuler det og slutter å telle.</p><div class="scroll"><table><thead><tr><th class="n">Navn</th><th>Tid</th><th>Type</th></tr></thead><tbody>${L.filter(n=>!flt||flt==='c:'+catOf(n)).map(n=>`<tr><td class="n">${esc(n)}</td><td>${m.has(n)?dur(m.get(n)):'–'}</td><td><select data-app="${esc(n)}" aria-label="Type for ${esc(n)}">${[...CATS,HIDE].map(c=>`<option ${c===catOf(n)?'selected':''}>${c}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td class="n" colspan="3">Ingen programmer ennå.</td></tr>'}</tbody></table></div></div>
-  <div class="card"><h2>Slik måles tiden</h2><p class="m" style="max-width:70ch">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte i fem minutter, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Alt blir på denne PC-en.</p>${desk?.fs?'<button class="lnk" style="padding-left:0" data-do="dir">Åpne mappen med dataene</button>':''}</div>`];
+  <div class="card"><h2>Slik måles tiden</h2><p class="m" style="max-width:70ch">Hvert femte sekund ser appen hvilket vindu du bruker. Er du borte i fem minutter, stopper klokka, bortsett fra i spill og video. YouTube, Twitch, ChatGPT og noen flere kjennes igjen på vindustittelen, men titlene lagres aldri. ${own?'Lukker du vinduet, fortsetter målingen fra ikonet ved klokka.':'Appen må være åpen eller minimert for å telle.'} Den leser ikke spillenes minne og endrer ingen spillfiler. Alt blir på denne PC-en.</p>${desk?.fs?'<button class="lnk" style="padding-left:0" data-do="dir">Åpne mappen med dataene</button>':''}</div>${pcNow()}${aiNow()}`];
 },
 spill(){
-  const R=rank(group(per-1,0,'c:Spill','a')),tot=add(R.map(r=>r[1])),D=[];for(let k=per-1;k>=0;k--)D.push(mins(k,'c:Spill'));let r=0,best=0;for(const m of D){r=m>=1?r+1:0;best=Math.max(best,r)}const W14=Array.from({length:14},(_,i)=>mins(13-i,'c:Spill')),tm={},ls={};for(const k in store.days)for(const n in store.days[k].a)if(catOf(n)==='Spill'){tm[n]=(tm[n]||0)+store.days[k].a[n];if(!(ls[n]>k))ls[n]=k}const ALL=rank(Object.entries(tm)),sum=add(ALL.map(x=>x[1])),pm=new Map(R),S=store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1).reverse();
+  const R=rank(group(len()-1,0,'c:Spill','a')),tot=add(R.map(r=>r[1])),D=[];for(let k=len()-1;k>=0;k--)D.push(mins(k,'c:Spill'));let r=0,best=0;for(const m of D){r=m>=1?r+1:0;best=Math.max(best,r)}const W14=Array.from({length:14},(_,i)=>mins(13-i,'c:Spill')),tm={},ls={};for(const k in store.days)for(const n in store.days[k].a)if(catOf(n)==='Spill'){tm[n]=(tm[n]||0)+store.days[k].a[n];if(!(ls[n]>k))ls[n]=k}const ALL=rank(Object.entries(tm)),sum=add(ALL.map(x=>x[1])),pm=new Map(R),S=store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1).reverse();
   return['Spill',tot?`Du spilte i ${dur(tot)} ${ptxt()}.`:`Ingen spilling ${ptxt()}.`,seg(),
   kpi([['pad','I dag',dur(mins(0,'c:Spill')),`/ ${dur(mins(1,'c:Spill'))} i går`,mini(W14)],['bars','Siste 7 dager',dur(add(W14.slice(7))),`/ ${dur(add(W14.slice(0,7)))} før`,mini(W14.slice(7))],['clk','Totalt',nf(sum/60,sum<600?1:0)+' t',`${ALL.length} spill`,mini(ALL.slice(0,10).map(x=>x[1]).reverse())],['list','Dager på rad',best,`/ ${D.filter(m=>m>=1).length} med spilling`,`<div class="mini dots">${D.slice(-28).map(m=>`<i class="${m>=1?'y':''}"></i>`).join('')}</div>`]])+
-  `<div class="two">${chart('c:Spill',`Spilletimer per ${unit()}`)}${gauge('Mest spilt','c:Spill','a')}</div><div class="card"><h2>Alle spill</h2><p class="m s">Et spill som mangler, kan legges inn under <a href="#tidsbruk" style="color:inherit">Tidsbruk</a>: sett typen til «Spill».</p><div class="scroll"><table><thead><tr><th class="n">Spill</th><th>${PER.find(p=>p[0]===per)[1]}</th><th>Totalt</th><th>Økter</th><th>Sist spilt</th></tr></thead><tbody>${ALL.map(([n,m])=>`<tr><td class="n">${esc(n)}</td><td>${pm.has(n)?dur(pm.get(n)):'–'}</td><td>${dur(m)}</td><td>${S.filter(x=>x.n===n).length||'–'}</td><td>${fmt(from(ls[n]),SH)}</td></tr>`).join('')||'<tr><td class="n" colspan="5">Spill fra Steam, Epic, Xbox og Riot dukker opp her av seg selv.</td></tr>'}</tbody></table></div></div>
+  `<div class="two">${chart('c:Spill',`Spilletimer per ${unit()}`)}${gauge('Mest spilt','c:Spill','a')}</div><div class="card"><h2>Alle spill</h2><p class="m s">Et spill som mangler, kan legges inn under <a href="#pc-tid" style="color:inherit">PC-tid</a>: sett typen til «Spill».</p><div class="scroll"><table><thead><tr><th class="n">Spill</th><th>${PER.find(p=>p[0]===per)[1]}</th><th>Totalt</th><th>Økter</th><th>Sist spilt</th></tr></thead><tbody>${ALL.map(([n,m])=>`<tr><td class="n">${esc(n)}</td><td>${pm.has(n)?dur(pm.get(n)):'–'}</td><td>${dur(m)}</td><td>${S.filter(x=>x.n===n).length||'–'}</td><td>${fmt(from(ls[n]),SH)}</td></tr>`).join('')||'<tr><td class="n" colspan="5">Spill fra Steam, Epic, Xbox og Riot dukker opp her av seg selv.</td></tr>'}</tbody></table></div></div>
   <div class="card"><h2>Spilløkter</h2><ul class="ls">${S.slice(0,shown).map(x=>`<li><span>${esc(x.n)}</span><span class="m">${fmt(x.s,{weekday:'short',...SH})} kl. ${klok(x.s)}–${klok(x.e)}</span><span>${dur(x.m)}${cur?.n===x.n&&x===store.sess.at(-1)&&child?', pågår':''}</span></li>`).join('')||'<li><span class="m">Økter på minst ett minutt vises her.</span></li>'}</ul>${S.length>shown?'<button class="lnk" data-do="more">Vis flere økter</button>':''}</div>`];
-},
-pc(){
-  if(!perf)return['PC-en','Slik har PC-en det akkurat nå.','',`<div class="card">${empty(child?'Venter på de første tallene fra Windows …':'Slå på målingen for å se hvordan PC-en har det.')}</div>`];
-  const g=(t,k,s)=>`<div class="card"><h2>${t}</h2><p class="big">${perf[k]===null?'–':perf[k]+' %'}</p><p class="m s el" title="${esc(s)}">${esc(s)}</p><div class="hist" role="img" aria-label="${t}, siste ti minutter">${hist.map(p=>`<i style="height:${p[k]||0}%"></i>`).join('')}</div></div>`,T=perf.top[0]?.[1]||1;
-  return['PC-en',`${perf.c>85||perf.g>95||perf.r>88?'PC-en jobber hardt akkurat nå':'PC-en har det fint akkurat nå'}${info?`, og har stått på i ${info.up<48?info.up+' timer':Math.round(info.up/24)+' dager'}`:''}.`,'',
-  `<div class="four" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">${g('Prosessor','c',info?.cpu||'')}${g('Skjermkort','g',info?.gpu||'')}${g('Minne','r',info?info.ram+' GB totalt':'')}</div>
-  <div class="half"><div class="card"><h2>Bruker mest minne</h2><ul class="ls">${perf.top.map(([n,m])=>`<li><span>${esc(n)}</span><span class="meter"><i style="width:${m/T*100}%"></i></span><span>${m>=1024?nf(m/1024,1)+' GB':m+' MB'}</span></li>`).join('')}</ul></div>
-  <div class="card"><h2>Lagringsplass</h2><ul class="ls">${(info?.disks||[]).map(([n,f,s])=>`<li><span>${esc(n)} ${f/s<.1?'er nesten full':''}</span><span class="meter"><i style="width:${(1-f/s)*100}%"></i></span><span>${nf(f)} GB ledig</span></li>`).join('')||'<li><span class="m">Leser diskene …</span></li>'}</ul></div></div>`];
-},
-ai(){
-  const D=Array.from({length:14},(_,i)=>{const t=dayAt(13-i),a=store.days[key(t)]?.ai||[];return{t,c:a.filter(x=>x[0]==='c').length,x:a.filter(x=>x[0]==='x').length}}),mx=Math.max(1,...D.map(d=>d.c+d.x)),W=working(),wk=add(D.slice(7).map(d=>d.c+d.x)),tid=span(6,0,'c:AI');
-  return['AI',`${W.length?`${W.length} ${W.length===1?'økt':'økter'} jobber nå`:'Ingen økter jobber nå'}. Du har hatt ${wk} aktive økter de siste 7 dagene.`,'',
-  `<div class="half"><div class="card"><div class="ch"><h2>Aktive økter per dag</h2><div class="leg"><span><i style="background:var(--dark)"></i>Claude Code</span><span><i></i>Codex</span></div></div><div style="display:flex;gap:4px;height:200px;margin-top:20px">${D.map(d=>`<div tabindex="0" role="img" data-tip="${esc(fmt(d.t,{weekday:'long',...SH}))}\nClaude Code: ${d.c}\nCodex: ${d.x}" style="flex:1;display:flex;flex-direction:column;justify-content:end;gap:2px"><i style="height:${d.x/mx*82}%;background:var(--bar);border-radius:4px"></i><i style="height:${d.c/mx*82}%;background:var(--dark);border-radius:4px"></i><span class="m" style="font-size:13px;text-align:center">${d.t.getDate()}</span></div>`).join('')}</div></div>
-  <div class="card"><h2>Tid med AI på skjermen</h2><p class="big" style="margin-top:12px">${dur(tid)}</p><p class="m">de siste 7 dagene</p><ul class="ls" style="margin-top:8px">${rank(group(6,0,'c:AI','a')).slice(0,4).map(([n,m])=>`<li><span>${esc(n)}</span><span>${dur(m)}</span></li>`).join('')||'<li><span class="m">Claude og ChatGPT telles når de er på skjermen.</span></li>'}</ul></div></div>
-  <div class="card"><h2>Siste økter</h2><p class="m s">Leses fra Claude Code og Codex på denne PC-en. Det bruker ingen AI og koster ingenting.</p><ul class="ls">${ais.slice(0,12).map(a=>`<li><span>${esc(a.w||'Uten mappe')}</span><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><span>${Date.now()-a.t<12e4?'Jobber nå':since(a.t)}</span></li>`).join('')||`<li><span class="m">${aiSeen||!child?'Fant ingen økter fra de siste 14 dagene.':'Leter etter økter …'}</span></li>`}</ul></div>`];
 },
 snarveier(){
   const G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>!a-!b||a.localeCompare(b,'nb'));
@@ -246,7 +232,6 @@ function linkForm(){
     if(!okUrl(u)||u.startsWith('app:')&&!a){$('le').hidden=false;$('le').textContent='Fant ikke det programmet. Velg fra lista, eller skriv en nettadresse eller en mappe som C:\\Spill.';return}
     n||=/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop();store.links.push({id:uid(),n,u,g:$('lg').value.trim()});save();$('dlg').close();draw()};
 }
-function tune(){$('dlg').innerHTML=`<div class="f"><h2>Hva vil du se på Hjem?</h2>${BLOCKS.map(([k,n])=>`<label class="c"><input type="checkbox" data-block="${k}" ${store.hide.includes(k)?'':'checked'}>${n}</label>`).join('')}<div class="end"><button class="go" data-do="close">Ferdig</button></div></div>`;$('dlg').showModal()}
 
 /* ---------- Søk ---------- */
 let hits=[];
@@ -270,16 +255,15 @@ const DO={
   update:()=>own?.apply(),news:()=>{$('dlg').innerHTML=`<div class="f"><h2>Nytt i ${esc(own.version)}</h2><ul class="ls">${own.news.map(n=>`<li><span style="font-weight:400">${esc(n)}</span></li>`).join('')}</ul><p class="m s">Appen ser etter nye versjoner av seg selv.</p><div class="end"><button class="go" data-do="close">Lukk</button></div></div>`;$('dlg').showModal()},
   per:id=>{per=+id;try{localStorage.setItem('altmulig-periode',per)}catch{}draw()},more:()=>{shown+=20;draw()},
   dellink:id=>drop('links',id,'snarveien'),
-  open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:linkForm,tune,close:()=>$('dlg').close(),
+  open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:linkForm,close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Fikk ikke åpnet mappen: '+e.message)}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b.dataset.id)});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=v).catch(x=>say('Fikk ikke endret oppstart: '+x.message));if(t.id==='flt'){flt=t.value;draw()}if(t.dataset.app!==undefined){store.apps[t.dataset.app]={c:t.value};save();draw()}
-  if(t.dataset.block){store.hide=store.hide.filter(x=>x!==t.dataset.block);if(!t.checked)store.hide.push(t.dataset.block);save();draw()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='login')own.login(t.checked).then(v=>t.checked=v).catch(x=>say('Fikk ikke endret oppstart: '+x.message));if(t.id==='flt'){flt=t.value;draw()}if(t.dataset.app!==undefined){store.apps[t.dataset.app]={c:t.value};save();draw()}});
 document.addEventListener('toggle',e=>{if(e.target.id==='tab')tab=e.target.open},true);
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
 $('tb').onclick=async()=>{if(desk?.fs){if(child)return halt();if(loaded)store.off=false;if(loaded)save();return run()}
   try{const r=await desk.install[inst==='installed'?'open':'request']();if(r==='installed')inst=r;if(r==='failed')say('Installeringen lyktes ikke. Prøv igjen.')}catch(e){say('Det gikk ikke: '+e.message)}status()};
-const route=()=>{const h=location.hash.slice(1);page=has(V,h)?h:'hjem';draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
+const route=()=>{const h=location.hash.slice(1),p=has(GAMLE,h)?GAMLE[h]:h;page=has(V,p)?p:'spill';draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
 const tip=$('tip'),show=(t,x,y)=>{tip.textContent=t.dataset.tip;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+18:y-h-14)+'px'};
 document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');t?show(t,e.clientX,e.clientY):tip.hidden=true});
 document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
