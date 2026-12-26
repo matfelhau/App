@@ -3,7 +3,7 @@
 const{_electron}=require(process.env.PLAYWRIGHT||'playwright-core'),fs=require('fs'),path=require('path'),os=require('os'),{execSync}=require('child_process');
 const L=process.env.LOCALAPPDATA,EXE=path.join(L,'Programs','alt-mulig','Alt mulig.exe'),APP=path.join(L,'AltMulig','app'),NED=path.join(os.homedir(),'Downloads'),BIL=path.resolve('bilder-ui');
 fs.mkdirSync(BIL,{recursive:true});fs.mkdirSync(APP,{recursive:true});
-let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log(c?`::notice::ok ${n} ${x}`:`::error::FEIL ${n} ${String(x).slice(0,400)}`)},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms=15000)=>{for(let t=0;t<ms;t+=250){try{if(await f())return true}catch{}await wait(250)}return false};
+let feil=0;const bra=[],ok=(n,c,x='')=>{if(!c)feil++;if(c)bra.push(`${n}${x===''?'':` (${x})`}`);else console.log(`::error::FEIL ${n} ${String(x).slice(0,400)}`)},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms=15000)=>{for(let t=0;t<ms;t+=250){try{if(await f())return true}catch{}await wait(250)}return false};
 const sh=c=>{try{return execSync(c,{encoding:'utf8',stdio:['ignore','pipe','ignore']})}catch{return''}},p2=n=>String(n).padStart(2,'0'),dag=k=>{const d=new Date;d.setDate(d.getDate()-k);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 const CHROME='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 function data(slag){
@@ -29,7 +29,7 @@ const SIDER=['oversikt','spill','pc-tid','okter','samlekort','snarveier','innsti
     if(slag==='lite'){
       await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1400,940));await p.evaluate(()=>location.hash='samlekort');await wait(1200);
       const ik=async f=>p.evaluate(f=>claude.use('desktop').then(d=>d.fs.readFile('storikon:'+f)).then(async u=>{if(!u)return 0;const i=new Image;i.src=u;await i.decode();return i.naturalWidth}).catch(e=>e.message),f);
-      const b=await ik(CHROME);ok('stort ikon fra Chrome',b>=128,b);const b2=await ik(EXE);ok('stort ikon fra appen selv',b2>=128,b2);ok('tomt ikon når filen er borte',await ik('C:\\Finnes\\ikke\\spill.exe')===0);
+      const b=await ik(CHROME);ok('stort ikon fra Chrome',b>=128,b);const b2=await ik(EXE);ok('stort ikon fra appen selv',b2>=128,b2);ok('tomt ikon når filen er borte',await ik('C:\\Finnes\\ikke\\spill.exe')===0);const lite=f=>p.evaluate(f=>claude.use('desktop').then(d=>d.fs.readFile('ikon:'+f)),f);ok('ikke blankt Windows-ikon på avinstallert spill',await lite('C:\\Finnes\\ikke\\spill.exe')==='');ok('lite ikon fra appen er ikke det blanke',await lite(EXE)!==await lite('C:\\Finnes\\ikke\\annet.exe'));
       // Kortet skal lagres med spillnavnet, også når navnet har tegn Windows ikke godtar.
       for(const[navn,fil]of[['Spill med ekte ikon','Samlekort Spill med ekte ikon.png'],['<b>Fet & "rar"</b>','Samlekort bFet & rarb.png'],['原神','Samlekort 原神.png']]){
         await p.evaluate(n=>{const x=[...document.querySelectorAll('[data-do=kort]')].find(e=>e.dataset.id===n);x?.click()},navn);await wait(700);await p.click('[data-do=kortbilde]');const f=path.join(NED,fil),der=await until(()=>fs.existsSync(f));let str='';if(der){const d=fs.readFileSync(f);str=`${d.readUInt32BE(16)}x${d.readUInt32BE(20)}, ${d.length} byte`;fs.copyFileSync(f,path.join(BIL,`lagret-${navn==='原神'?'kinesisk':navn[0]==='<'?'rart':'vanlig'}.png`))}
@@ -48,5 +48,5 @@ const SIDER=['oversikt','spill','pc-tid','okter','samlekort','snarveier','innsti
     if(slag==='mye'){const t=await p.evaluate(()=>{const r=[];for(const v of['oversikt','spill','pc-tid','okter','samlekort']){const s=performance.now();location.hash=v;dispatchEvent(new HashChangeEvent('hashchange'));document.body.offsetHeight;r.push(v+' '+Math.round(performance.now()-s)+' ms')}return r});ok('tid per side med 68 spill og 400 dager',true,t.join(', '))}
     stopp();
   }
-  console.log(feil,'feil');process.exit(feil?1:0);
+  for(let i=0;i<bra.length;i+=8)console.log('::notice::ok '+bra.slice(i,i+8).join('; '));console.log(feil,'feil');process.exit(feil?1:0);
 })().catch(e=>{ok('testen kjørte ferdig',false,e.stack);stopp();process.exit(1)});
