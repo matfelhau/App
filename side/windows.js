@@ -75,7 +75,7 @@ const diskRad=(row,sw)=>{
 };
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
-const STAAR=['theme','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbsett','morkt','morktV','morktTil','farge','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','meny','faner','musikk','bibdeler','bibmeny','nettsted'];
+const STAAR=['theme','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbsett','morkt','morktV','morktTil','farge','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','meny','faner','musikk','bibdeler','bibmeny','nettsted','musokt','moslutt'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};
