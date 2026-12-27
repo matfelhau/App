@@ -44,7 +44,7 @@ while($true){ $i++;
   if($o){ Send @{k='i';cpu=$cpu;gpu=$gpu;ram=[int]($o.TotalVisibleMemorySize/1MB);up=[int]((Get-Date)-$o.LastBootUpTime).TotalHours;disks=$ds} } };
  if($i % 6 -eq 0){ $h=$env:USERPROFILE; if(-not $h){$h=$env:HOME}; $cc=$env:CLAUDE_CONFIG_DIR; if(-not $cc){$cc=Join-Path $h '.claude'}; $cx=$env:CODEX_HOME; if(-not $cx){$cx=Join-Path $h '.codex'}; $lim=(Get-Date).AddDays(-14);
   $fs=@(Get-ChildItem (Join-Path $cc 'projects/*/*.jsonl') -File | ForEach-Object { @{a='c';f=$_} }) + @(Get-ChildItem (Join-Path $cx 'sessions') -Recurse -Filter 'rollout-*.jsonl' -File | ForEach-Object { @{a='x';f=$_} });
-  $l=@($fs | Where-Object { $_.f.LastWriteTime -gt $lim } | ForEach-Object { $f=$_.f; $w=$dirs[$f.FullName]; if($w -eq $null){ $w=''; try{ $s=New-Object IO.FileStream($f.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]7); $b=New-Object byte[] 65536; $r=$s.Read($b,0,65536); $s.Close(); if($u.GetString($b,0,$r) -match '\x22cwd\x22:\x22((?:[^\x22\\]|\\.)*)\x22'){ $w=($Matches[1] -split '[\\/]+' | Where-Object { $_ } | Select-Object -Last 1) } }catch{}; if($w -or $f.Length -gt 65536){ $dirs[$f.FullName]=[string]$w } }; @{a=$_.a;id=$f.BaseName.Substring([Math]::Max(0,$f.BaseName.Length-12));t=[long]($f.LastWriteTimeUtc-[datetime]'1970-01-01').TotalMilliseconds;w=[string]$w} });
+  $l=@($fs | Where-Object { $_.f.LastWriteTime -gt $lim } | ForEach-Object { $f=$_.f; $w=$dirs[$f.FullName]; if($w -eq $null){ $w=''; try{ $s=New-Object IO.FileStream($f.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]7); $b=New-Object byte[] 65536; $r=$s.Read($b,0,65536); $s.Close(); if($u.GetString($b,0,$r) -match '\x22cwd\x22:\x22((?:[^\x22\\]|\\.)*)\x22'){ $w=($Matches[1] -split '[\\/]+' | Where-Object { $_ } | Select-Object -Last 1) } }catch{}; if($w -or $f.Length -gt 65536){ $dirs[$f.FullName]=[string]$w } }; @{a=$_.a;id=$f.BaseName.Substring([Math]::Max(0,$f.BaseName.Length-12));t=[long]($f.LastWriteTimeUtc-[datetime]'1970-01-01').TotalMilliseconds;s=[long]($f.CreationTimeUtc-[datetime]'1970-01-01').TotalMilliseconds;w=[string]$w} });
   Send @{k='a';l=$l} };
  if($i % 120 -eq 0){ $ap=@(Get-StartApps | ForEach-Object { @{n=$_.Name;id=$_.AppID} }); $st=[string](Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath; Send @{k='b';l=(SpillListe $st (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests') (Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2\installations.jsonl') @('HKCU:\Software\Cognosphere\HYP','HKCU:\Software\miHoYo\HYP') $ap)} };
  if($i -eq 0){ Send @{k='s';l=$ap};
@@ -64,7 +64,7 @@ function take(line){
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);spillVakt();etterVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  pauseVakt(m);loggMaal(m);spillVakt();etterVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;

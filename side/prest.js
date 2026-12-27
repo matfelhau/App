@@ -1,6 +1,6 @@
 /* Prestasjoner og spillets egne tall fra Steam, på siden for et spill. Settes inn foran start.js av build.py. */
 // Alt ligger i prestasjoner.json, utenfor data.json, for det kan hentes igjen: {spill: {appid: {t: hentet, st: når navnene ble hentet, p, s, n, tall, h}}}.
-// p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er de ti siste endringene, [tid, tallene før].
+// p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er endringene, [tid, tallene som endret seg, slik de var før]. Hentet etter hver økt gir det tallene før og etter.
 // prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
 let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -10,17 +10,25 @@ const prListe=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof 
 async function prLes(){
   if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1'}catch{}try{d=JSON.parse(await desk.fs.readFile(PRFIL(),'utf8'))}catch{}
   PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
-  sjekkNokkel();prLeser=false;soft();
+  prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;soft();
 }
-const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{}}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
+const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
 const prHent=id=>prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
   try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
     const p=prListe(r.p,2),tall=prListe(r.t,2),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
-    PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,gml]].slice(-10):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
+    PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
   catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
 }).then(n=>{if(page==='spill'&&sideNavn)soft();return n});
+// Til stripene i Library: {appid: [klart, i alt]} for alle Steam-spillene i ett kall, høyst én gang om dagen.
+let prSumt={},prSumT=0,prSumSist=0;const prPar=v=>Array.isArray(v)&&v.every(Number.isSafeInteger)&&v[0]>=0&&v[1]>0&&v[0]<=v[1];
+function prSum(A){
+  if(!own||demo)return;if(!PR)return void prLes();const nå=Date.now(),I=[...new Set(A.map(prId).filter(id=>/^\d{1,10}$/.test(id)))];if(!prPaa||!I.length||playing()||nå-prSumT<864e5||nå-prSumSist<36e5)return;prSumSist=nå;const runde=prRunde;
+  desk.fs.readFile('steamprsum:'+I.join(),'utf8').then(t=>{if(runde!==prRunde)return;const r=JSON.parse(t);prSumt=Object.fromEntries(Object.entries(r).filter(([,v])=>prPar(v)));prSumT=nå;prSkriv();soft()}).catch(()=>{});
+}
+// Det som er hentet for akkurat det spillet, er nyere enn det felles kallet.
+const prFremd=x=>{const id=prId(x),g=id&&PR?.[id];return prHar(g)?[prAntall(g),g.s.length]:id&&has(prSumt,id)?prSumt[id]:null};
 // Siden for et spill er åpnet. Det som er hentet siste døgn, hentes ikke på nytt. Uten svar prøver vi ikke igjen før det har gått en stund.
 function prSe(x){
   if(!own||demo)return null;if(!PR){prLes();return null}const id=prId(x),g=id&&PR[id];if(!id)return null;const gammel=Date.now()-(g?.t||0)>(g?.ingen?30:g?.nekt?7:1)*864e5;
@@ -99,5 +107,5 @@ async function prIkoner(){
 }
 const prFyll=e=>{const i=new Image;i.alt='';i.src=PRI.get(e.dataset.pri);e.replaceChildren(i);delete e.dataset.pri};
 // Er et svar på vei når alt tømmes, kastes det.
-const prNullstill=()=>{prRunde++;PR={};prFeil={};PRTID.clear();return prSkriv()};
+const prNullstill=()=>{prRunde++;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
 const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};
