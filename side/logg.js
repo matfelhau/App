@@ -2,7 +2,8 @@
 // Alt regnes ut av det MAYA leser fra før. Ingen vindustitler lagres, bare navnet på programmet.
 // days[dato].o={program: {time: ganger åpnet}}, .v={program: minutter det sto åpent}, .mt={time: meter med musa},
 // .l={spill: [antall målinger, sum prosessor, målinger av skjermkort, sum skjermkort, sum minne, høyeste prosessor, høyeste skjermkort]}.
-// .f={program: [start, slutt, start, slutt, ...]}, sekunder etter midnatt, for når det var foran. .ak={økt: [c eller x, prosjekt, start, slutt, stykkene den var i arbeid]} for Claude Code og Codex.
+// .f={program: [start, slutt, start, slutt, ...]}, sekunder etter midnatt, for når det var foran. .ak={økt: [c eller x, prosjekt, start, slutt]} for Claude Code og Codex.
+// .akt={økt: [start, slutt, ...]}, stykkene den økta var i arbeid. Ligger for seg, så en eldre utgave ikke kaster økta.
 // Økta til et spill får .ap={program: minutter det sto åpent ved siden av}.
 // store.pris={dato: {spill: {halvtime: pris}}}, eldre dager {spill: [første, høyeste, laveste, siste]}. store.vekst={'butikk:id': [navn, [dato, GB], ...]}, bare når størrelsen endrer seg.
 // store.koaar=[[spill, inn i køen, ut av køen]]. Datoen er tom for det som lå der da lagringen begynte.
@@ -30,15 +31,15 @@ function loggSlaaI(L,hull,minst=0){
   const P=[];for(let i=0;i+1<L.length;i+=2)P.push([L[i],L[i+1]]);P.sort((a,b)=>a[0]-b[0]);const U=[];for(const[a,b]of P){const s=U.at(-1);if(s&&a-s[1]<hull)s[1]=Math.max(s[1],b);else U.push([a,b])}return U.filter(([a,b])=>b-a>=minst).flat();
 }
 // Øktene i Claude Code og Codex. Prosjektet er navnet på mappen, som alt vises i MAYA.
-// Er loggen skrevet i to ganger med under fem minutter mellom, jobbet økta i mellomtiden. Stykkene ligger i det femte feltet, i sekunder etter midnatt.
+// Er loggen skrevet i to ganger med under fem minutter mellom, jobbet økta i mellomtiden. Stykkene ligger i days[dato].akt, i sekunder etter midnatt.
 const AIHULL=3e5;
 function loggAiTid(id,x,fra){
-  for(let a=fra;a<x.t;){const D=new Date(a),midnatt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()),neste=+new Date(D.getFullYear(),D.getMonth(),D.getDate()+1),b=Math.min(x.t,neste),A=day(a).ak||={},g=A[id]||=[x.a,x.w||'',a,b],L=g[4]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&p-L.at(-1)<2)L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
+  for(let a=fra;a<x.t;){const D=new Date(a),midnatt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()),neste=+new Date(D.getFullYear(),D.getMonth(),D.getDate()+1),b=Math.min(x.t,neste),L=(day(a).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&p-L.at(-1)<2)L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
 }
 function loggAi(){
   for(const x of ais){
     const id=x.a+x.id;if(x.t<(store.fra||0))continue;const d=day(x.t),A=d.ak||={},g=A[id],i=store.days[key(+new Date(x.t)-864e5)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
-    if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,sist);const L=A[id]?.[4];A[id]=[x.a,x.w||'',Math.min(s,g?.[2]??s),x.t,...(L?[L]:[])];dirty=true}
+    if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,sist);A[id]=[x.a,x.w||'',Math.min(s,g?.[2]??s),x.t];dirty=true}
 }
 function loggTungt(f,nå=Date.now()){
   const n=cur?.n;if(!n||catOf(n)!=='Spill'||!Number.isFinite(f.c))return;const l=(day(nå).l||={})[n]||=[0,0,0,0,0,0,0],g=Number.isFinite(f.g)&&f.g!==null;
@@ -81,11 +82,13 @@ function loggFlytt(s,g,n){
     if(loggObj(d.l)&&has(d.l,g)){const a=d.l[g];delete d.l[g];const b=d.l[n];d.l[n]=b?a.map((x,i)=>i>4?Math.max(x,b[i]):x+b[i]):a}
   }
   for(const P of Object.values(s.pris||{}))if(has(P,g)){if(!has(P,n))P[n]=P[g];delete P[g]}for(const r of s.koaar||[])if(r[0]===g)r[0]=n;
+  for(const x of s.sess||[])if(x?.ap&&has(x.ap,g)){loggPluss(x.ap,n,x.ap[g]);delete x.ap[g]}
 }
-const loggSlett=(s,uten,N)=>{const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d){for(const f of['o','v','l','f'])uten(d[f]);for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))for(const id in d.ak||{})if(d.ak[id][0]===a)delete d.ak[id]}for(const P of Object.values(s.pris||{}))uten(P)};
+const loggSlett=(s,uten,N)=>{const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d){for(const f of['o','v','l','f'])uten(d[f]);for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))for(const id in d.ak||{})if(d.ak[id][0]===a){delete d.ak[id];delete d.akt?.[id]}}for(const x of s.sess||[])if(x?.ap)uten(x.ap);for(const P of Object.values(s.pris||{}))uten(P)};
 function renskLogg(s){
   const tall=(o,ok=v=>Number.isFinite(v)&&v>=0)=>{for(const k in o)if(!ok(o[k]))delete o[k]},dato=k=>/^\d{4}-\d\d-\d\d$/.test(k);
-  for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt','f','ak'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite));tall(d.f||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.ak||{},L=>Array.isArray(L)&&L.length===4&&/^[cx]$/.test(L[0])&&typeof L[1]==='string'&&L[2]>0&&L[3]>0)}
+  for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt','f','ak','akt'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite));tall(d.f||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.akt||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.ak||{},L=>Array.isArray(L)&&L.length===4&&/^[cx]$/.test(L[0])&&typeof L[1]==='string'&&L[2]>0&&L[3]>0)}
+  for(const x of s.sess||[])if(x?.ap!==undefined)loggObj(x.ap)?tall(x.ap):delete x.ap;
   for(const f of['pris','vekst'])if(s[f]!==undefined&&!loggObj(s[f]))delete s[f];if(s.koaar!==undefined&&!Array.isArray(s.koaar))delete s.koaar;
   for(const k in s.pris||{})if(!dato(k)||!loggObj(s.pris[k]))delete s.pris[k];else tall(s.pris[k],P=>Array.isArray(P)?P.length===4&&P.every(Number.isFinite):loggObj(P)&&Object.values(P).length>0&&Object.values(P).every(Number.isFinite));
   tall(s.vekst||{},L=>Array.isArray(L)&&L.length>1&&typeof L[0]==='string'&&L.slice(1).every(r=>Array.isArray(r)&&dato(r[0])&&Number.isFinite(r[1])));
