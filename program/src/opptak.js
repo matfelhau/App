@@ -44,7 +44,7 @@ module.exports=d=>{
   const kilde=w=>{if(d.kilde)return d.kilde(w,KLOKKE);const[b,h]=KVAL[V.kval]||KVAL.vanlig,gpu=/nvenc|amf/.test(koder);return['-filter_complex',`gfxcapture=hwnd=${w.hwnd}:max_framerate=60:width=${b}:height=${h}:resize_mode=scale_aspect:capture_cursor=1,${KLOKKE}${gpu?'':',hwdownload,format=bgra,format=nv12'}[v]`,'-map','[v]']};
 
   /* En økt: S={n, exe, m: arbeidsmappen, deler:[{p:'bilde'|'kamera', i, t0, seg:[[fil,a,b]]}], lyd:{navn:t0}, okt, vent:[[fra,til]], merker:[]}. Alle tider er millisekunder på klokka. */
-  const skrivOkt=s=>{const{n,exe,deler,lyd,okt,vent,merker,koder,ferdig}=s;try{fs.writeFileSync(path.join(s.m,'okt.json.tmp'),JSON.stringify({n,exe,deler:deler.map(({p,i,t0})=>({p,i,t0})),lyd,okt,vent,merker,koder,ferdig}));fs.renameSync(path.join(s.m,'okt.json.tmp'),path.join(s.m,'okt.json'))}catch(e){logg('okt.json: '+e.message)}};
+  const skrivOkt=s=>{const{n,exe,deler,lyd,okt,vent,merker,koder,ferdig,storr}=s;try{fs.writeFileSync(path.join(s.m,'okt.json.tmp'),JSON.stringify({n,exe,deler:deler.map(({p,i,t0})=>({p,i,t0})),lyd,okt,vent,merker,koder,ferdig,storr}));fs.renameSync(path.join(s.m,'okt.json.tmp'),path.join(s.m,'okt.json'))}catch(e){logg('okt.json: '+e.message)}};
   // Bitene som er skrevet ferdig, slik FFmpeg fører dem i listen sin.
   const lesBiter=(s,D)=>{let t='';try{t=fs.readFileSync(path.join(s.m,`${D.p}${D.i}.csv`),'utf8')}catch{}D.seg=t.split('\n').slice(0,-1).map(l=>l.trim().split(',')).filter(x=>x.length===3&&!D.bort?.has(x[0])).map(x=>[x[0],+x[1],+x[2]])};
   const ffstart=(s,p,i,args,ferdig)=>{const D={p,i,t0:0,seg:[]},c=spawn(exe,['-hide_banner','-y','-v','info','-stats_period','5',...args,...biter(p,i)],{cwd:s.m,windowsHide:true,stdio:['pipe','ignore','pipe']});let hale='',fart='';D.c=c;D.start=Date.now();s.deler.push(D);c.stdin.on('error',()=>{});
@@ -56,14 +56,17 @@ module.exports=d=>{
     c.on('error',e=>logg('hjelper: '+e.message));c.on('close',k=>{s.hjDod=true;s.lydFerdig?.();if(!s.stopper){logg(`hjelperen stoppet, kode ${k} ${feil.replace(/\s+/g,' ')}`);brudd('HJELPER',s.n);hvil(s);stopp('hjelperen stoppet')}});if(!d.hjelper)si(Buffer.from(d.kode,'utf8').toString('base64'));return{si,c}};
   function svar(s,a){
     if(a[0]==='vindu'){if(!s.stopper)startBilde(s,{hwnd:/^\d+$/.test(a[1])?a[1]:'0',pid:+a[2],b:+a[3],h:+a[4]})}
+    else if(a[0]==='storrelse')nyStorr(s,+a[1],+a[2]);
     else if(a[0]==='lyd'){if(/^(spill|mikrofon|discord)$/.test(a[1])){s.lyd[a[1]]=Math.round(+a[2]/1e3);skrivOkt(s)}}
     else if(a[0]==='ute'){if(!s.stopper){if(sisteSpill?.exe===s.exe)sisteSpill=null;stopp('spillet er lukket',s)}}
     else if(a[0]==='stoppet')s.lydFerdig?.();
     else if(a[0]==='lydfeil')logg(`lyd ${a[1]}: ${a[2]}`);else if(a[0]==='lydslutt')logg(`lyd ${a[1]} ferdig, sterkeste ${+a[2]?Math.round(20*Math.log10(a[2]/32768))+' dB':'helt stille'}`);
     else if(a[0]==='topp')s.topp[a[1]]=+a[2];else if(a[0]==='feil')logg('hjelper: '+a[1]);
   }
+  // Størrelsen på vinduet, og når den endret seg: [[tid, bredde, høyde]].
+  const nyStorr=(s,b,h)=>{const L=s.storr||=[];if(b>0&&h>0&&L.length<200&&(L.at(-1)?.[1]!==b||L.at(-1)[2]!==h)){L.push([Date.now(),b,h]);skrivOkt(s)}};
   function startBilde(s,w){
-    s.hwnd=w.hwnd;    const i=s.deler.filter(x=>x.p==='bilde').length;logg(`tar opp ${s.exe}, vindu ${w.b}x${w.h}, del ${i}`);
+    s.hwnd=w.hwnd;nyStorr(s,w.b,w.h);    const i=s.deler.filter(x=>x.p==='bilde').length;logg(`tar opp ${s.exe}, vindu ${w.b}x${w.h}, del ${i}`);
     ffstart(s,'bilde',i,[...kilde(w),...kodevalg(koder,(KVAL[V.kval]||KVAL.vanlig)[2])],(k,D)=>{
       if(s.stopper)return;s.brudd.push(Date.now()-D.start);skrivOkt(s);
       // Vinduet kan være byttet ut, som når et spill går fra oppstart til meny. Da begynner en ny del når spillet er foran igjen.
@@ -133,7 +136,8 @@ module.exports=d=>{
     await P.mkdir(mappe,{recursive:true});let f=path.join(mappe,`${navn} ${tid}${type==='okt'?' session':''}`),i=1;while(await finnes(f+(i>1?` (${i})`:'')+'.mp4'))i++;if(i>1)f+=` (${i})`;
     if(kam)try{await flytt(kam[0],f+' camera.mp4')}catch(e){logg('kamera: '+e.message);await borte(kam[0]);kam=null}try{await flytt(tmp,f+'.mp4')}catch(e){await borte(tmp);if(kam)await borte(f+' camera.mp4');throw e}
     let b=(await P.stat(f+'.mp4')).size;if(kam)b+=(await P.stat(f+' camera.mp4')).size;
-    const x={id,type,n:s.n,s:Math.round(A),l:Math.round(L*100)/100,b,f:f+'.mp4',...(kam?{k:f+' camera.mp4',ka:Math.round(kam[1]*1e3)/1e3,ks:V.kamsted||'oh',kb:V.kamstr||'vanlig'}:{}),spor,...(sang?{sang}:{}),m:type==='okt'?s.merker.filter(t=>t>A&&t<A+L*1e3).map(t=>Math.round((t-A)/1e3)):[]};await lagBilde(x).catch(e=>logg('bilde: '+e.message));lesListe().push(x);try{skrivListe()}catch(e){liste=liste.filter(y=>y!==x);await borte(f+'.mp4');if(kam)await borte(f+' camera.mp4');throw e}logg(`lagret ${type}, ${Math.round(L)} s, ${Math.round(b/1e6)} MB, lyd ${spor.join('+')||'ingen'}${kam?', kamera':''}`);status();return id;
+    const SV=s.storr||[],v0=Math.max(0,SV.findLastIndex(v=>v[0]<=A)),vindu=SV.slice(v0).filter(v=>v[0]<A+L*1e3).map(([t,b,h])=>[Math.max(0,Math.round((t-A)/100)/10),b,h]);
+    const x={id,type,n:s.n,s:Math.round(A),l:Math.round(L*100)/100,b,f:f+'.mp4',...(kam?{k:f+' camera.mp4',ka:Math.round(kam[1]*1e3)/1e3,ks:V.kamsted||'oh',kb:V.kamstr||'vanlig'}:{}),spor,...(sang?{sang}:{}),...(vindu.length?{vindu}:{}),m:type==='okt'?s.merker.filter(t=>t>A&&t<A+L*1e3).map(t=>Math.round((t-A)/1e3)):[]};await lagBilde(x).catch(e=>logg('bilde: '+e.message));lesListe().push(x);try{skrivListe()}catch(e){liste=liste.filter(y=>y!==x);await borte(f+'.mp4');if(kam)await borte(f+' camera.mp4');throw e}logg(`lagret ${type}, ${Math.round(L)} s, ${Math.round(b/1e6)} MB, lyd ${spor.join('+')||'ingen'}${kam?', kamera':''}`);status();return id;
   }
   const lagBilde=async x=>{const f=path.join(BILDER,x.id+'.jpg');await P.mkdir(BILDER,{recursive:true});await kjor(exe,['-hide_banner','-y','-v','error','-ss',String(Math.max(0,x.type==='klipp'?x.l*.7:x.l/2)),'-i',x.f,'-frames:v','1','-vf','scale=640:-2','-q:v','4',f],6e4);return f};
   // Bare hele økter du ikke har valgt å beholde, slettes av seg selv, de eldste først. Klipp røres aldri.
