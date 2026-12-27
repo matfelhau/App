@@ -4,6 +4,8 @@ const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.j
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
   let bundle=first;
+  // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.
+  app.commandLine.appendSwitch('lang','en-GB');
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
   const backup=()=>{if(state.data===bundle.v)return;try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
     fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();

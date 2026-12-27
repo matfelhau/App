@@ -3,7 +3,7 @@ const empty=t=>`<p class="m empty">${t}</p>`;
 const delta=(a,b)=>{if(!(b>0))return'';const p=Math.round((a/b-1)*100);return`<span class="d ${p>0?'up':''}">${p>0?'+':p<0?'−':''}${nf(Math.abs(p))}%</span>`};
 const curve=p=>p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=p[i-1],m=(x-a)*.42;return`C${a+m} ${b} ${x-m} ${y} ${x} ${y}`}).join('');
 const tag=(t,h)=>`<span class="st ${h}">${t}</span>`,bar=p=>`<u class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></u>`;
-const line=(n,v,p,s=null,ikon='')=>`<div class="pr${ikon?' ik':''}">${ikon}<div><b class="el">${esc(n)}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
+const line=(n,v,p,s=null,ikon='',f='')=>`<div class="pr${ikon?' ik':''}"${f?` style="--pf:${f}"`:''}>${ikon}<div><b class="el">${esc(n)}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
 const kpi=a=>`<div class="kp">${a.map(([i,h,n,v,d,f])=>`<div><h3><i class="${h}">${ic(i)}</i>${n}</h3><div class="v"><b>${v}</b>${d}</div><p class="el">${f}</p></div>`).join('')}</div>`;
 const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" aria-label="${l}">${o.map(([k,n])=>`<option value="${esc(String(k))}" ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>${ic('chevron-down')}</span>`;
 const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section></div>`;
@@ -18,7 +18,7 @@ function plot(B,was,extra=''){
   ${B.map((b,i)=>`<div class="col ${b.no?'no':P.length<2?'one':''}" tabindex="0" role="img" style="left:${x(i)}%;width:${i&&i<n-1?100/(n-1)+'%':`min(${100/(n-1)}%,40px)`}" data-tip="${esc(b.full+(b.no?'\nNot tracked':'\nUsed\t'+dur(b.m)+(b.mest?`\nMostly\t${vis(b.mest)}`:''))+(i&&was&&!B[i-1].no?`\n${was}\t${dur(B[i-1].m)}`:''))}"><u style="top:${y(b.m)}%"></u>${b.l===''||!hel&&(n-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}${extra}</div>`;
 }
 function chart(f,title){
-  const ny=age()<4,kan=!ny&&(page==='spill'||page==='pc-tid')&&kanMot(),g=kan&&!grain?'s':(grain==='t'&&!ny)||(grain==='s'&&!kan)?unitK():grain||unitK(),velg=sel('grain',g,[...(kan?[['s','With period before']]:[]),...Object.entries(GRAIN).filter(([k])=>k!=='t'||ny).map(([k,v])=>[k,v[0]])],'Show chart');if(g==='s')return motGraf(f,title,velg);if(g==='t')return hdr(title,'Hour by hour for the first few days',velg)+timeplott(f);
+  const ny=age()<4,kan=!ny&&(page==='spill'||page==='pc-tid')&&kanMot(),g=kan&&!grain?'s':(grain==='t'&&!ny)||(grain==='s'&&!kan)?unitK():grain||unitK(),velg=grainValg(g,[...(kan?['s']:[]),...Object.keys(GRAIN).filter(k=>k!=='t'||ny)]);if(g==='s')return motGraf(f,title,velg);if(g==='t')return hdr(title,'Hour by hour for the first few days',velg)+timeplott(f);
   const first=Math.max(0,age()),B=buckets(g).map(b=>({...b,m:span(b.a,b.b,f),no:b.b>first})),u=GRAIN[g][1];
   return hdr(title,B[0].no?`Tracked since ${fmt(dayAt(first),SH)}`:`Per ${u}, last ${B.length} ${u}s`,velg)+plot(B,{d:'Day before',u:'Week before',m:'Month before'}[g]);
 }
@@ -30,11 +30,11 @@ const nowMin=()=>{const o=store.sess.findLast(x=>x.n===cur.n);return!demo&&o&&Da
 const night=()=>[...new Set(store.links.map(l=>l.g))].find(g=>/spill|game/i.test(g));
 const period=()=>sel('per',per,PER,'Period','calendar');
 const nightBtn=()=>{const q=night();return q?`<span class="ikr">${store.links.filter(l=>l.g===q).slice(0,4).map(l=>`<button data-do="open" data-id="${l.id}" aria-label="Open ${esc(l.n)}" title="Open ${esc(l.n)}">${ico(l.n)}</button>`).join('')}</span><button class="bt bk" data-do="group" data-id="${esc(q)}">${ic('play')}Start ${esc(vis(q).toLowerCase())}</button>`:`<button class="bt bk" data-do="newlink" data-id="Game night">${ic('play')}Set up game night</button>`};
-const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Playing now</span><b class="el">${esc(G.n)}</b></div><span class="m">${dur(nowMin())}</span></div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Last played</span><b class="el">${esc(l.n)}</b></div><span class="m">${since(l.e)}</span></div>`:''};
+const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Playing now</span><b class="el">${esc(G.n)}</b></div><span class="m">${dur(nowMin())}</span>${oktLinje(G.n,nowMin())}</div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Last played</span><b class="el">${esc(l.n)}</b></div><span class="m">${since(l.e)}</span></div>`:''};
 const aiBox=()=>{const a=ais[0];return a?`<button class="now" data-do="ais">${ico(a.a==='c'?'Claude':'ChatGPT')}<div><span class="m">${a.a==='c'?'Claude Code':'Codex'}</span><b class="el">${esc(a.w||'No folder')}</b></div>${Date.now()-a.t<12e4?tag('Working now','gr'):`<span class="m">${since(a.t)}</span>`}</button>`:''};
 const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',perf&&pcTid()?pcTid():info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">More</button>':'')+(perf?pcLinje('Processor',perf.c+'%',1,perf.c)+(perf.g===null?line('Graphics card','–',0):pcLinje('Graphics card',perf.g+'%',2,perf.g))+pcLinje('Memory',perf.r+'%',3,perf.r)+(D?line('Disk '+D[0],nf(D[1])+' GB free',(1-D[1]/D[2])*100):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))+aiBox()};
 const NOSES='Games from Steam, Epic, Xbox and Riot show up here by themselves.';
 const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" data-app="${esc(n)}" aria-label="Type for ${esc(vis(n))}">${[...CATS,HIDE].map(x=>`<option value="${x}" ${x===c?'selected':''}>${visT(x)}</option>`).join('')}</select>`};
 const box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0">${h}</div><div class="end"><button class="bt bk" data-do="close">Close</button></div></div>`;if(!$('dlg').open)$('dlg').showModal()};
-const share=(m,t)=>`<div class="dt">${bar(t?m/t*100:0)}<span class="m">${t?Math.round(m/t*100):0}%</span></div>`;
+const share=(m,t,mest=t,f='')=>`<div class="dt ${f}">${bar(mest?m/mest*100:0)}<span class="m">${t?Math.round(m/t*100):0}%</span></div>`;
 

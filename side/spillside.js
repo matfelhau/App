@@ -28,6 +28,8 @@ function spillside(){
   const kortet=g&&g.m>=1&&catOf(n)==='Spill'?`<button class="kk" data-do="tilkort" data-id="${esc(n)}" aria-label="Open the card for ${esc(vis(n))}">${kort(g,false)}</button><p class="m">${over(g.m)?`${kvIgjen(g)} to ${over(g.m)[0].toLowerCase()}`:'Holo, the highest there is'}</p>`:'';
   return[vis(x.n),under,`<a class="bt" href="#${sideFra}">${FRA[sideFra]||'All games'}</a>`,topp+(K.length?kpi(K):'')+(g&&g.m>=1?`<div class="r ssd">${kortet?`<section>${kortet}</section>`:''}<section>${graf}</section></div>`:`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`)];
 }
-document.addEventListener('click',e=>{const s=e.target.closest('.spk[data-spill],.pr[data-spill]');if(!s||e.detail>1||e.target.closest('button,a')||getSelection()?.toString())return;const x=finnSpill(s.dataset.spill);if(x)location.hash=sideAdr(sideFor(x))});
+// Tegnes kortet på nytt mens du trykker, havner trykket på kortet i stedet for knappen. Derfor sees det etter hvor knappene ligger.
+const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
+document.addEventListener('click',e=>{const s=e.target.closest('.spk[data-spill],.pr[data-spill]');if(!s||e.detail>1||e.target.closest('button,a')||paaKnapp(s,e)||getSelection()?.toString())return;const x=finnSpill(s.dataset.spill);if(x)location.hash=sideAdr(sideFor(x))});
 // Install åpner butikken på spillet. Bare Steam har en slik adresse for alle spill.
 const VDO={installer:id=>{const e=finnSpill(id)?.k.find(e=>e.b==='Steam');if(!e)return;if(demo)return say('In the app on your PC, Steam would open now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://install/'+e.id]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)))},tilkort:n=>{serie='alle';valgt=n;location.hash='samlekort'}};
