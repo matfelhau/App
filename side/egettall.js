@@ -45,7 +45,7 @@ function etForslag(){
 }
 function etTreff(){const q=etSok.trim().toLowerCase(),S=nSkjult(),T=alleTyper().map(c=>'c:'+c),N=rank(group(Math.max(0,age()),0,'','a')).map(x=>x[0]).concat(toNavn()).filter((n,i,L)=>L.indexOf(n)===i&&!S(n)).map(n=>'a:'+n);return[...N,...T].filter(h=>!q||etNavn(h).toLowerCase().includes(q)).slice(0,8)}
 const etMot=n=>n==='d0'?[['f','Yesterday'],['v',`A usual ${ukedag(0)}`],['n','Nothing']]:[['f','The time before'],...(n==='d7'||n==='uke'?[['v','A usual week']]:[]),['n','Nothing']];
-const etKnapp=(g,id,t,på,i='')=>`<button type="button" data-do="${g}" data-id="${esc(id)}" aria-pressed="${på}">${i}${esc(t)}</button>`;
+const etKnapp=(g,id,t,på,i='')=>`<button type="button" data-do="${g}" data-id="${esc(id)}" aria-pressed="${på}">${i}<span class="el">${esc(t)}</span></button>`;
 const etValg=L=>L.length?L.map(h=>etKnapp('ethva',h,etNavn(h),etV.hva===h,h[0]==='a'?ico(h.slice(2)):'')).join(''):'<p class="m">Nothing found</p>';
 function etTegn(){
   const e=$('etv');if(!e)return;const M=etMot(etV.naar);if(!M.some(x=>x[0]===etV.mot))etV.mot='f';const r=etV.hva===null?null:etRegn(etV),fok=document.activeElement?.closest?.('#etv [data-do]')?.dataset;

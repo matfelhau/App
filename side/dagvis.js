@@ -28,6 +28,7 @@ function dagHendelser(k){
   const a=+dayAt(k),b=+dayAt(k-1),R=[],SK=skjulteNavn();for(const x of gameSess()){if(x.e<=a||x.s>=b||x.m<1||SK.has(likt(x.n)))continue;const id=x.n+x.s+'|'+Math.round(x.m);let H=DAGHN.get(id);
     if(!H){H=[];const N=nyttIOkta(x),n=esc(vis(x.n));if(!N.E.length&&foer(x.n)<1&&!Object.keys(store.days).some(d=>d<key(x.s)&&store.days[d].a[x.n]>=1))H.push([x.s,`First time in ${n}`]);if(N.ramme)H.push([x.e,`${n} is now ${N.ramme[0].toLowerCase()}`]);if(N.rekord)H.push([x.e,`Longest session in ${n}, ${dur(x.m)}`]);if(DAGHN.size>300)DAGHN.clear();DAGHN.set(id,H)}
     for(const[t,s]of H)if(t>=a&&t<b)R.push({t,L:[[t,s,x.n]]})}
+  if(!filt)for(const[t,n]of dmStopp(k))R.push({t,L:[[t,`The mouse got to ${esc(n)}`,'']]});
   R.sort((x,y)=>x.t-y.t);for(let v=9e5;R.length>1;){let i=-1,m=Infinity;for(let j=1;j<R.length;j++)if(R[j].t-R[j-1].t<m){m=R[j].t-R[j-1].t;i=j}if(m>=v&&R.length<=5)break;R[i-1].L.push(...R[i].L);R.splice(i,1)}
   return R;
 }
@@ -60,6 +61,6 @@ addEventListener('hashchange',dagNull);
 function dagPlass(f,k=0){const L=mndDager(k).map(b=>[b,mins(b,f)]).filter(x=>x[1]>=1).sort((a,b)=>Math.round(b[1])-Math.round(a[1])||b[0]-a[0]),i=L.findIndex(x=>x[0]===k);return i<0||L.length<5?null:{i,L,p:1+L.filter(x=>Math.round(x[1])>Math.round(L[i][1])).length}}
 const plassTekst=(p,hva='day')=>p===1?`Longest ${hva} this month`:`${plass(p)} longest ${hva} this month`;
 function plassTitt(f){const P=dagPlass(f);if(!P)return'';const a=Math.max(0,Math.min(P.i-1,P.L.length-3));return TTHR+`<h6>${plassTekst(P.p)}</h6>`+P.L.slice(a,a+3).map(([b,m])=>`<div class="ttr ${b?'':'jeg'}"><span>${1+P.L.filter(x=>Math.round(x[1])>Math.round(m)).length}. ${b?fmt(dayAt(b),{weekday:'long',day:'numeric'}):'Today'}</span><b>${dur(m)}</b></div>`).join('')}
-TITT.unshift(['.hnd',0,e=>{const H=dagHendelser(dagK())[+e.dataset.hnd];return H?H.L.map(([t,s,n])=>`<div class="ttr">${ico(n)}<span>${s}</span><b>${klok(t)}</b></div>`).join(''):''},e=>'hnd'+e.dataset.hnd]);
+TITT.unshift(['.hnd',0,e=>{const H=dagHendelser(dagK())[+e.dataset.hnd];return H?H.L.map(([t,s,n])=>`<div class="ttr">${n?ico(n):`<i class="app dmk">${ic('map-pin')}</i>`}<span>${s}</span><b>${klok(t)}</b></div>`).join(''):''},e=>'hnd'+e.dataset.hnd]);
 document.addEventListener('change',e=>{if(e.target.id!=='dagform')return;dagForm=e.target.value;dagNull();try{localStorage.setItem('altmulig-dagform',dagForm)}catch{}draw();$('dagform')?.focus({preventScroll:true})});
 const DVDO={dagmot:()=>motMeny(document.querySelector('[data-do=dagmot]')),dagnaa:()=>{dagNull();draw()}};
