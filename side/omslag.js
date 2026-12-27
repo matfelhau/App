@@ -7,8 +7,8 @@ function staaBilde(x){
   if(!own)return null;const s=!egetBilde(x)&&x.k.find(e=>e.b==='Steam'&&e.s!=='borte');return s&&bilde('staa:'+s.id,()=>desk.fs.readFile(`steambilde:${s.id}/staa`))||spillBilde(x);
 }
 const osBilde=(x,staa=true)=>(staa?staaBilde(x):spillBilde(x))?`<span class="bi" ${staa?'data-stp':'data-pic'}="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`;
-// Rammen du har på samlekortet. Bare gull og holo vises. Regnes ut én gang for hver tegning av siden.
-let osRamme=new Map;const osRammer=()=>osRamme=new Map(samling().map(g=>[g.n,rang(g.m)]).filter(([,r])=>['Holo','Gold'].includes(r[0])));
+// Rammen du har på samlekortet. Bare gull og bedre vises. Regnes ut én gang for hver tegning av siden.
+let osRamme=new Map;const osRammer=()=>osRamme=new Map(samling().map(g=>[g.n,rang(g.m)]).filter(([,r])=>r[1]>=100));
 const osKort=x=>{const r=osRamme.get(x.m);return r?`<button class="osk" data-do="tilkort" data-id="${esc(x.m)}" style="background:linear-gradient(135deg,${r[3].join()})" data-tip="${r[0]} card, ${heleTimer(x.min)}"></button>`:''};
 const osPrest=x=>{const a=prFremd(x);return a?`<div class="osp" data-tip="${nf(a[0])} of ${fl(a[1],'achievement')}">${ic('trophy')}${bar(a[0]/a[1]*100)}</div>`:''};
 const osNy=x=>erNy(x)?'<em class="nym">New</em>':'';

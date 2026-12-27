@@ -14,7 +14,7 @@ const jevn=(n,min,fra,x={})=>Object.fromEntries(Array.from({length:fra+1},(_,k)=
 await Promise.all([
 async()=>{ // Velge kort og dato
   const D=jevn('Valheim',60,59);D[dag(59)]={Valheim:60,Minecraft:15300,Terraria:300};const p=await apne(data(D,{apps:sp('Valheim','Minecraft','Terraria')}),'samlekort',1280);
-  await p.click('#view a[href="#jakten"]');await new Promise(r=>setTimeout(r,60));await p.clock.runFor(200);const k=await p.alle('.ks>div');ok('kort som kan jaktes på, nærmest først, uten holo',k.length===2&&/^5 h to bronze/.test(k[0])&&/^40 h to gold/.test(k[1]),k);
+  await p.click('#view a[href="#jakten"]');await new Promise(r=>setTimeout(r,60));await p.clock.runFor(200);const k=await p.alle('.ks>div');ok('kort som kan jaktes på, nærmest først, også etter holo',k.length===3&&/^5 h to bronze/.test(k[0])&&/^40 h to gold/.test(k[1])&&/to ruby/.test(k[2]),k);
   ok('Cards er valgt i menyen',/Cards/.test(await p.t('#side nav a[aria-current]')));
   const dra=v=>p.evaluate(v=>{const e=document.getElementById('jegen');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},v);
   await p.click('[data-do=jdato][data-id=Valheim]');await p.clock.runFor(50);ok('starter åtte uker fram',/20 February1 h 23 min a week/.test(await p.t('.jdr')),await p.t('.jdr'));await dra(28);ok('tallet følger datoen',/23 January3 h 3 min a week/.test(await p.t('.jdr')),await p.t('.jdr'));await dra(1);ok('første dag er i morgen, i timer til sammen',/27 December40 h in all/.test(await p.t('.jdr')),await p.t('.jdr'));
@@ -34,7 +34,7 @@ async()=>{ // Bak, over datoen, nådd, siste dag og for lite tall
    en(jevn('Valheim',30,9),J('2027-02-20'),'for lite tall',/You need 6 h 52 min a week/,/two weeks of numbers/),
    en({...jevn('Valheim',30,60),...Object.fromEntries(Array.from({length:40},(_,k)=>[dag(k),{}]))},J('2027-02-20'),'ikke spilt på fire uker',/You haven’t played it in the last four weeks/),
    en({},{},'tomt',/Play a game first/),
-   en(jevn('Valheim',600,29),{apps:sp('Valheim')},'alt i holo',/All your cards are holo already/),
+   en(jevn('Valheim',1400,44),{apps:sp('Valheim')},'alt i obsidian',/All your cards are obsidian already/),en(jevn('Valheim',600,29),{apps:sp('Valheim')},'etter holo kommer ruby',/to ruby/),
    ...[[],'x',{n:5},{n:'Valheim',r:'Platinum',til:'2027-01-01'},{n:'Valheim',r:'Gold',til:'snart'},{n:'Borte',r:'Gold',til:'2027-01-01'}].map((j,i)=>en(jevn('Valheim',30,29),{apps:sp('Valheim'),jakt:j},'skadet jakt '+i,/Pick a card/))])},
 async()=>{ // En dato rett etter nyttår: det er bare noen dager å spille på
   const p=await apne(data(jevn('Valheim',90,25),{apps:sp('Valheim')}),'jakten',1280);await p.click('[data-do=jdato][data-id=Valheim]');await p.clock.runFor(50);const dra=async v=>{await p.evaluate(v=>{const i=document.getElementById('jegen');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))},v);return p.t('#jnaa')};

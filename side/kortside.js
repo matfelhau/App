@@ -16,11 +16,11 @@ function kortNr(y,K){
 const KTALL={timer:['Hours played',x=>[Math.round(x.m)<600?kdur(x.m):heleTimer(Math.round(x.m)),'played']],rekke:['Days in a row',x=>[String(x.best),x.best===1?'day in a row':'days in a row']],lengste:['Longest session',x=>[x.long?kdur(x.long):'–','longest session']],
   dager:['Days played',x=>[nf(x.dg||0),x.dg===1?'day played':'days played']],okter:['Sessions',x=>[nf(x.ok||0),x.ok===1?'session':'sessions']],vanlig:['Usual session',x=>[x.ok?kdur(x.os/x.ok):'–','usual session']]},KSTD=['timer','rekke','lengste'];
 const kValg=()=>Array.isArray(store.ktall)&&store.ktall.length===3&&store.ktall.every(k=>has(KTALL,k))?store.ktall:KSTD;
-const kortTall=x=>(x.ramme?KSTD:kValg()).filter(k=>x.ramme||!x.serie||x.long||k!=='lengste').map(k=>KTALL[k][1](x));
+const kortTall=x=>x.kun?[KTALL.timer[1](x)]:(x.ramme?KSTD:kValg()).filter(k=>x.ramme||!x.serie||x.long||k!=='lengste').map(k=>KTALL[k][1](x));
 const tallKnapper=x=>`<span class="ktk">${kValg().map((k,i)=>`<button data-do="ktall" data-id="${i}" aria-expanded="${ktApen===i}" aria-label="Change ${KTALL[k][0].toLowerCase()}" title="Change this number"></button>`).join('')}</span>`;
 const tallMeny=x=>ktApen<0?'':`<div class="kal meny ktm" role="group" aria-label="Number on your cards">${Object.entries(KTALL).map(([k,[t,f]])=>`<button data-do="ktvelg" data-id="${k}" aria-pressed="${kValg()[ktApen]===k}"><span>${t}</span><span class="m">${f(x)[0]}</span></button>`).join('')}<p class="m">Changes all your cards</p></div>`;
-/* Play midt på kortet. Bare for spill som er installert, og aldri mens det kjører. */
-function kortPlay(n){const x=medNavn(n);if(x.v?.s!=='ok'||kjorer(x))return'';const t=x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${x.n}`;return`<button class="kpb" data-do="kortspill" data-id="${esc(n)}" aria-label="${esc(t)}" title="${esc(t)}">${ic('play')}</button>`}
+/* Play nederst på bildet. Bare for spill som er installert, og aldri mens det kjører. */
+function kortPlay(n){const x=medNavn(n);if(x.v?.s!=='ok'||kjorer(x))return'';const t=x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${x.n}`;return`<button class="kpb" data-do="kortspill" data-id="${esc(n)}" aria-label="${esc(t)}" title="${esc(t)}">${ic('play')}<span class="el">${t==='Open HoYoPlay'?t:'Play'}</span></button>`}
 // Ikonene til de andre kortene, for å bytte uten å rulle ned.
 const kortBytt=(K,B)=>K.length>1?`<span class="kby" role="group" aria-label="Choose a card">${K.slice(0,8).map(x=>`<button data-do="kortbytt" data-id="${esc(x.n)}" aria-pressed="${x===B}" aria-label="${esc(x.n)}" title="${esc(x.n)}">${ico(x.n)}</button>`).join('')}</span>`:'';
 // Rekka du er på nå, som ruter fram til rekorden. Er rekorden lang, vises den med ord.
@@ -34,17 +34,11 @@ function kortUka(K,y){
   return L.length?`<p class="kuk m"><span>This week</span>${L.slice(0,5).map(([n,m])=>`<span>${ico(n)}<b>${dur(m)}</b></span>`).join('')}</p>`:'';
 }
 // Omtrent hvor mange dager med spill som er igjen til neste ramme, i samme tempo som i år.
-function kortTempo(x){const o=over(x.m);if(!o||x.serie&&x.serie<iAar())return'';const å=iAar();let m=0,d=0;for(const k in store.days)if(k.startsWith(å)){const v=store.days[k].a[x.n];if(v>=1){m+=v;d++}}if(d<5)return'';const n=Math.ceil((o[1]*60-x.m)/(m/d));return`<span class="kte9" title="At ${dur(m/d)} each day you play it, like this year">About ${n===1?'1 more day':`${nf(n)} more days`} of playing</span>`}
+function kortTempo(x){const o=over(x.m);if(!o||x.serie&&x.serie<iAar())return'';const å=iAar();let m=0,d=0;for(const k in store.days)if(k.startsWith(å)){const v=store.days[k].a[x.n];if(v>=1){m+=v;d++}}if(d<5)return'';const n=Math.ceil((o[1]*60-x.m)/(m/d));return`\nAbout ${n===1?'1 more day':`${nf(n)} more days`} of playing`}
 /* Det neste kortet: baksiden av et kort, med spillene du har installert, men ikke spilt. */
 function nesteKortet(y){
   const L=synlige().filter(x=>x.s==='ok'&&x.v&&x.min<1&&!kjorer(x)).slice(0,4);for(const x of L)VIST.set(x.id,x);
   return`<div><div class="ny bak"><b>Next card</b>${L.length?`<span class="m">Installed, not played yet</span>${L.map(x=>`<button data-do="spillstart" data-id="${esc(x.id)}" aria-label="${esc(x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play '+x.n)}">${spillIko(x)}<span class="el">${esc(x.n)}</span>${ic('play')}</button>`).join('')}`:`<span class="m">${y==='alle'?'Play a new game<br>for 10 hours':'Play another game<br>this year'}</span>`}</div></div>`;
-}
-/* Fanen Numbers. */
-function kortFakta(x){
-  const y=x.serie||'',D=Object.keys(store.days).filter(k=>k.startsWith(y)&&store.days[k].a[x.n]>=1).sort(),S=gameSess().filter(s=>s.n===x.n&&key(s.s).startsWith(y)),U=Array(7).fill(0);let b='';for(const k of D){const m=store.days[k].a[x.n];if(!b||m>store.days[b].a[x.n])b=k;U[(from(k).getDay()+6)%7]+=m}
-  const R=[[D.length?kvDag(D[0]):'–',y?`first played in ${y}`:'first played'],[nf(D.length),D.length===1?'day played':'days played'],[nf(S.length),S.length===1?'session':'sessions'],[S.length?dur(add(S.map(s=>s.m))/S.length):'–','usual session'],[b?dur(store.days[b].a[x.n]):'–',b?`best day, ${kvDag(b)}`:'best day'],[D.length?fmt(from(pluss('2026-01-05',U.indexOf(Math.max(...U)))),{weekday:'long'}):'–','the day you play it most']];
-  return`<dl class="kfa">${R.map(([a,t])=>`<div><dd>${a}</dd><dt class="m">${t}</dt></div>`).join('')}</dl>`;
 }
 /* Hva spillet ble til i hvert år, som én stripe. */
 function kortAar(x){
@@ -55,11 +49,11 @@ function kortAar(x){
 const rammeOkt=(n,k)=>gameSess().findLast(s=>s.n===n&&(key(s.e)===k||key(s.s)===k));
 const FARGE2='#e08a1e';
 const KORTDO={kvfane:k=>{kvFane=k;motN='';draw()},motapne:()=>{motApen=!motApen;draw()},motvelg:n=>{motN=n;motApen=false;kvFane='';draw()},motstopp:()=>{motN='';draw()},
-  kortbytt:n=>{valgt=n;motN='';draw()},kortspill:n=>{const x=medNavn(n);if(x.v?.s==='ok')startSpill(x)},ktall:i=>{ktApen=ktApen===+i?-1:+i;draw()},
-  ktvelg:k=>{const L=[...kValg()],i=ktApen,j=L.indexOf(k),før=store.ktall;if(i<0)return;if(j>=0)[L[i],L[j]]=[L[j],L[i]];else L[i]=k;store.ktall=L;ktApen=-1;undone=()=>store.ktall=før;save();draw();say(`${KTALL[k][0]} is on all your cards.`,true)},
+  kortbytt:n=>{valgt=n;motN='';draw()},kortspill:n=>{const x=medNavn(n);if(x.v?.s==='ok')startSpill(x)},ktall:i=>{ktBytt=false;ktApen=ktApen===+i?-1:+i;draw()},
+  ktvelg:k=>{ktBytt=false;const L=[...kValg()],i=ktApen,j=L.indexOf(k),før=store.ktall;if(i<0)return;if(j>=0)[L[i],L[j]]=[L[j],L[i]];else L[i]=k;store.ktall=L;ktApen=-1;undone=()=>store.ktall=før;save();draw();say(`${KTALL[k][0]} is on all your cards.`,true)},
   kortstd:()=>{const før=store.korden;store.korden=undefined;undone=()=>store.korden=før;save();draw();say('Your cards are back in order of hours.',true)},
   rammedag:k=>{const[n,d]=JSON.parse(k),s=rammeOkt(n,d);if(s)UDO.ukokt(key(s.s))}};
-document.addEventListener('click',e=>{const t=e.target;if(motApen&&!t.closest?.('.motw')||ktApen>=0&&!t.closest?.('.ktk,.ktm')){motApen=false;ktApen=-1;if(page==='samlekort')draw()}});
+document.addEventListener('click',e=>{const t=e.target;if(motApen&&!t.closest?.('.motw')||ktApen>=0&&!t.closest?.('.ktk,.ktm')){motApen=false;ktApen=-1;ktBytt=false;if(page==='samlekort')draw()}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&(motApen||ktApen>=0)){const f=motApen?'[data-do=motapne]':`[data-do=ktall][data-id="${ktApen}"]`;motApen=false;ktApen=-1;draw();document.querySelector(f)?.focus({preventScroll:true})}
   const b=e.altKey&&/^Arrow(Left|Right)$/.test(e.key)&&e.target.closest?.('.ks [data-do=kort]');if(b){e.preventDefault();if(!venterPåFil())flyttKort(b.dataset.id,[...document.querySelectorAll('.ks [data-do=kort]')].indexOf(b)+(e.key==='ArrowLeft'?-1:1))}});

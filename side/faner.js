@@ -16,9 +16,16 @@ function faNavn(t){
   if(p==='pc-tid'&&t.f==='pcai')return['AI',ic('sparkles')];
   const s=FASIDER[p]||PAGES.find(q=>q[0]===p)?.slice(1);return s?[s[0],ic(s[1])]:['Overview',ic('layout-grid')];
 }
+// Fanen for et spill som er skjult eller borte, tas bort. Den du er på, blir stående til du går videre.
+const faFinnes=(t,SK)=>{if(!t.h.startsWith('spill/'))return true;try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return!!(x.m||x.k.length)&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}};
+// Der MAYA åpner: fanen du sto på sist. Er «Open MAYA where you left off» av, begynner du på nytt med Overview.
+function faStart(){
+  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;return t.h;
+}
 // Kjøres ved hver tegning: fanen du er på, følger siden.
 function tegnFaner(){
-  if(loaded&&!faLest){faLest=true;const SK=skjulteNavn();faL=faL.filter(t=>t.id===faNaa||!t.h.startsWith('spill/')||(()=>{try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return(x.m||x.k.length)&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}})())}
+  if(loaded){const SK=skjulteNavn(),L=faL.filter(t=>t.id===faNaa||faFinnes(t,SK));if(L.length<faL.length){faL=L;faHusk()}
+    if(!faLest){faLest=true;const t=faAktiv();if(t&&!faFinnes(t,SK)&&location.hash==='#'+t.h)setTimeout(()=>{location.hash='spill'});setTimeout(faTilbake)}}
   let t=faAktiv();if(!t){t={id:'f'+faNr++,h:'',f:'',r:0};faL.push(t);faNaa=t.id}
   const h=faHer(),f=faSubNaa();if(!faVei&&(t.h!==h||t.f!==f)){t.h=h;t.f=f;faHusk()}if(!faVei&&history.state?.fa!==faNaa)try{history.replaceState({...history.state,fa:faNaa},'')}catch{}
   const paa=faPaa(),mob=menyForm()==='mob',rad=$('frad'),v=paa&&!mob&&faL.length>1;$('app').classList.toggle('medfaner',v);rad.hidden=!v;$('nyfa').hidden=!paa||mob||v;
@@ -37,9 +44,9 @@ function faGaa(id){
 const faTilbake=()=>{if(faRull===null)return;const r=faRull;faRull=null;faRuller().scrollTop=r};
 addEventListener('hashchange',()=>{faVei=false},true);addEventListener('hashchange',()=>setTimeout(faTilbake));
 // Piltastene tilbake og fram går til fanen siden lå i.
-addEventListener('popstate',e=>{const id=e.state?.fa;if(!id||id===faNaa||!faL.some(t=>t.id===id))return;faTaVare();faNaa=id;faSett(faAktiv().v);faHusk();if(location.hash==='#'+page)draw()});
+addEventListener('popstate',e=>{const id=e.state?.fa;if(!id||id===faNaa||!faL.some(t=>t.id===id))return;faTaVare();faNaa=id;faSett(faAktiv().v);faRull=faAktiv().r||0;faHusk();if(location.hash==='#'+page){draw();faTilbake()}});
 function faNy(h='oversikt',f='',vis1=true){
-  if(!faPaa())return;if(faL.length>=FAMAKS)return say(`You can have ${FAMAKS} tabs open. Close one first.`);faTaVare();const t={id:'f'+faNr++,h,f,r:0,v:{...faValg(),peri:null,dagV:'',filt:'',valgt:''}};faL.splice(faL.findIndex(q=>q.id===faNaa)+1,0,t);faHusk();if(vis1)faGaa(t.id);else draw();
+  if(!faPaa())return;if($('sf').contains(document.activeElement)){document.activeElement.blur();sokLukk()}if(faL.length>=FAMAKS)return say(`You can have ${FAMAKS} tabs open. Close one first.`);faTaVare();const t={id:'f'+faNr++,h,f,r:0,v:{...faValg(),peri:null,dagV:'',filt:'',valgt:''}};faL.splice(faL.findIndex(q=>q.id===faNaa)+1,0,t);faHusk();if(vis1)faGaa(t.id);else draw();
 }
 function faBort(id){
   if(faL.length<2)return;const i=faL.findIndex(t=>t.id===id);if(i<0)return;const t=faL[i],inne=$('frad').contains(document.activeElement);if(id===faNaa)faTaVare();faLukket=[...faLukket.slice(-9),{t,i}];const neste=faL[i+1]||faL[i-1];
