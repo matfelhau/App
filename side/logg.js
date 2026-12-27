@@ -45,9 +45,9 @@ function loggTungt(f,nå=Date.now()){
   const n=cur?.n;if(!n||catOf(n)!=='Spill'||!Number.isFinite(f.c))return;const l=(day(nå).l||={})[n]||=[0,0,0,0,0,0,0],g=Number.isFinite(f.g)&&f.g!==null;
   l[0]++;l[1]+=f.c;if(g){l[2]++;l[3]+=f.g;l[6]=Math.max(l[6],f.g)}l[4]+=Number.isFinite(f.r)?f.r:0;l[5]=Math.max(l[5],f.c);dirty=true;
 }
-// Prisen i Game Market hver halvtime. Bare spill som har en pris å snakke om.
+// Prisen i Game Market hver halvtime. Bare spill som har en pris å snakke om. Med den nye regelen kan den alltid regnes ut, så da lagres ingenting.
 function loggPris(nå=Date.now()){
-  const u=new Date(nå),i=u.getHours()*2+(u.getMinutes()>=30?1:0),k=key(nå);if(loggSlot===k+i)return;loggSlot=k+i;const K=kurser(),P=(store.pris||={})[k]||={};
+  const u=new Date(nå),i=u.getHours()*2+(u.getMinutes()>=30?1:0),k=key(nå);if(nyKurs(k)||loggSlot===k+i)return;loggSlot=k+i;const K=kurser(),P=(store.pris||={})[k]||={};
   for(const g of K.keys())if(catOf(g)==='Spill'){const p=naa(K,g);if(p>10.05||has(P,g)){(P[g]||={})[i]=p;dirty=true}}
 }
 function loggVekst(B,nå=Date.now()){
