@@ -970,3 +970,4 @@ section.ukf{padding:0}.ukf>button{display:grid;grid-template-columns:140px minma
 @media(max-width:600px){.hab{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}.harl{grid-template-columns:minmax(0,1fr)}.tkart.eier{grid-template-columns:32px repeat(24,minmax(0,1fr))}.tkart.eier i{height:20px}.trs .t{flex-wrap:wrap}.had>button{grid-template-columns:86px minmax(0,1fr) 78px}}
 .hamd>i:not(.hamv){opacity:.35}
 .kp p .lnk{position:relative;z-index:2}
+.gst td{white-space:nowrap}
