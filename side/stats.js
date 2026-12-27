@@ -11,7 +11,7 @@ function livSek(f){
   const g=has(LIV,f)?LIV[f]:null;if(g&&g.k===k&&!demo){const vist=g.v+(nå-g.at)/1e3;if(vist>v&&vist-v<6)v=vist}LIV[f]={k,v,at:nå};return v;
 }
 // Hele minutter i dag, så tallet er det samme her, i grafen og på Overview.
-const iDag=f=>Math.floor(livSek(f)/60+1e-6);
+const iDag=f=>Math.floor(livSek(f)/60+.05);
 const livTekst=f=>{const s=Math.floor(livSek(f)+1e-4),e=egenTid(Math.floor(s/60));if(e)return e;return`<span class="lvt ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${dur(Math.floor(s/60))}</span><i class="lvk"></i></span>`};
 /* ---------- Mest spilt ---------- */
 const tidDelta=(m,w)=>{const d=Math.round(m)-Math.round(w);return`<span class="d ${d>0?'up':''}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</span>`};

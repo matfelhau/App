@@ -1,0 +1,5 @@
+// Tre år med tall til ytelse.ps1. Bruk: node ytelse-data.js FIL [sanger]
+const fs=require('fs'),[,,fil,sanger]=process.argv,P=['Google Chrome','Discord','Claude','Visual Studio Code','YouTube','Spotify','Steam','ChatGPT','Notepad','Explorer','Paint','OBS'],G=['Valheim','Hades II','Stardew Valley','Terraria','Minecraft'],days={},sess=[],apps={};
+P.forEach((n,i)=>apps[n]={c:['Nett','Prat','AI','Lage','Video','Musikk','Annet','AI'][i]||'Annet'});G.forEach(n=>apps[n]={c:'Spill'});
+for(let i=1095;i>0;i--){const d=new Date;d.setDate(d.getDate()-i);d.setHours(17,0,0,0);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,a={},h=Array(24).fill(0);P.forEach((n,j)=>a[n]=5+(i*7+j*13)%50);for(let j=0;j<3;j++){const n=G[(i+j)%5],m=20+(i*11+j*17)%70,s=+d+j*54e5;a[n]=(a[n]||0)+m;sess.push({n,s,e:s+m*6e4,m});h[17+j]+=30}h[12]=h[13]=h[14]=40;days[k]={a,h,ai:[]}}
+fs.mkdirSync(require('path').dirname(fil),{recursive:true});fs.writeFileSync(fil,JSON.stringify({v:1,imported:true,hide:[],off:false,links:[],days,sess,apps,...(sanger?{musokt:true}:{})}));console.log(fs.statSync(fil).size);

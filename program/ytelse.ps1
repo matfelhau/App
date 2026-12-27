@@ -1,5 +1,5 @@
 # Maaler ytelsen paa ekte Windows. -Del app: ferdig installert app. -Del skript: hva hver del av maaleskriptet koster.
-param([string]$Del='app',[int]$Sekunder=180)
+param([string]$Del='app',[int]$Sekunder=120)
 $ErrorActionPreference='Stop'
 function Vis($navn,$verdi){ $j=($verdi | ConvertTo-Json -Compress -Depth 5); Write-Host "::notice title=$navn::$j" }
 $wmi=[int](Get-CimInstance Win32_Service -Filter "Name='Winmgmt'").ProcessId
@@ -45,11 +45,20 @@ function Minne { $r=[ordered]@{}; $sum=0
     $t='hoved'; if($p.Name -eq 'powershell.exe'){$t='skript'}elseif($p.CommandLine -match '--type=([\w-]+)'){$t=$Matches[1]}
     $m=[math]::Round((Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$($p.ProcessId)").WorkingSetPrivate/1MB,1); $r[$t]=[math]::Round([double]$r[$t]+$m,1); $sum+=$m }
   $r['sum']=[math]::Round($sum,1); $r }
-function Bruk($navn){ $app=@(Get-Process 'Alt mulig' | ForEach-Object Id); $ps=@(Skriptet); $a=Tid $app; $s=Tid $ps; $w=WmiTid; $k=[Diagnostics.Stopwatch]::StartNew(); Start-Sleep $Sekunder; $e=$k.Elapsed.TotalSeconds
+function Bruk($navn){ $app=@(Get-Process 'Alt mulig' | ForEach-Object Id); $ps=@(Skriptet); $a=Tid $app; $s=Tid $ps; $w=WmiTid; $k=[Diagnostics.Stopwatch]::StartNew(); $alle=$app+$ps; $f=Tid $alle; $topp=@(); while($k.Elapsed.TotalSeconds -lt $Sekunder){ $t=$k.Elapsed.TotalSeconds; Start-Sleep 1; $n=Tid $alle; $topp+=100*($n-$f)/($k.Elapsed.TotalSeconds-$t); $f=$n }; $topp=@($topp | Sort-Object); $e=$k.Elapsed.TotalSeconds
   $a2=Tid $app; $s2=Tid $ps; $w2=WmiTid
   # Prosent av en kjerne
-  Vis $navn ([ordered]@{app_pst=[math]::Round(100*($a2-$a)/$e,2);skript_pst=[math]::Round(100*($s2-$s)/$e,2);wmi_pst=[math]::Round(100*($w2-$w)/$e,2);skript_antall=$ps.Count;kjerner=$kjerner;minne_MB=(Minne)}) }
-Start-Sleep 40; Bruk 'Vindu aapent'
-(Get-Process 'Alt mulig' | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).CloseMainWindow() | Out-Null; Start-Sleep 20
-Bruk 'Vindu lukket'
-Stopp; Start-Sleep 20; $w=WmiTid; Start-Sleep $Sekunder; Vis 'WMI uten appen' ([math]::Round(100*((WmiTid)-$w)/$Sekunder,2))
+  Vis $navn ([ordered]@{app_pst=[math]::Round(100*($a2-$a)/$e,2);skript_pst=[math]::Round(100*($s2-$s)/$e,2);wmi_pst=[math]::Round(100*($w2-$w)/$e,2);topp_sekund_pst=[math]::Round($topp[-1],1);p95_sekund_pst=[math]::Round($topp[[int]($topp.Count*.95)-1],1);skript_antall=$ps.Count;kjerner=$kjerner;minne_MB=(Minne)}) }
+# Et liksom-spill foran alt annet, og en liksom-Spotify som bytter sang hvert halve minutt.
+function Program($navn,$tekst,$foran){ Add-Type -IgnoreWarnings -OutputAssembly "$PWD\$navn.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition ('using System.Windows.Forms; public class P'+$navn+' { [System.STAThread] public static void Main(){ Form f=new Form(); int n=0; f.Text="'+$tekst+' 0"; f.TopMost='+$foran+'; Timer t=new Timer(); t.Interval=30000; t.Tick+=delegate{ n++; f.Text="'+$tekst+' "+n; }; if("'+$navn+'"=="Spotify") t.Start(); f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }') }
+Program 'cs2' 'Spill' 'true'; Program 'Spotify' 'Artist - Song' 'false'
+function Lukk { (Get-Process 'Alt mulig' | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).CloseMainWindow() | Out-Null; Start-Sleep 20 }
+Start-Sleep 30; Bruk 'Vindu aapent, lite data'
+foreach($musikk in '','ja'){
+  Stopp; node ytelse-data.js "$D\app\data.json" $musikk; if($musikk){ $sp=Start-Process "$PWD\Spotify.exe" -PassThru }
+  $k=[Diagnostics.Stopwatch]::StartNew(); $null=Start-Process $exe -PassThru
+  do{ Start-Sleep -Milliseconds 20; $h=Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } }until($h -or $k.Elapsed.TotalSeconds -gt 60)
+  if(-not $musikk){ Vis 'Oppstart ms, tre aar' ([int]$k.ElapsedMilliseconds) }; Start-Sleep 30
+  if(-not $musikk){ Bruk 'Vindu aapent, tre aar' }; Lukk; if(-not $musikk){ Bruk 'Vindu lukket, tre aar' }
+  $spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 20; Bruk ('Spill foran, tre aar'+$(if($musikk){', med sanger'}else{''})); Stop-Process $spill; if($musikk){ Stop-Process $sp } }
+Stopp; Start-Sleep 15; $w=WmiTid; Start-Sleep 60; Vis 'WMI uten appen' ([math]::Round(100*((WmiTid)-$w)/60,2))
