@@ -83,17 +83,23 @@ function rekkeGraf(){
 }
 function oktGraf(f){
   const n=len(),e=pB(),a=Math.min(e+n-1,Math.max(0,age())),P=a<e?[]:punkter(a,e,31),D=P.map(p=>velgOkt(tsOkter(p.a,p.b,f))),ord=TLEN[tallL][1],g=P.length?P.at(-1).a-P.at(-1).b+1:1,ant=D.filter(Boolean).length;if(!ant)return hdr(`${TLEN[tallL][0]} session each day`,plab(),tilbakeTid)+empty('No sessions in this period.');
-  return hdr(`${TLEN[tallL][0]} session ${g===1?'each day':g===7?'each week':`every ${g} days`}`,plab(),tilbakeTid)+linjer([{n:'',f:'var(--or)',D:D.map(x=>x?x.m:null)}],P.map((p,i)=>({...p,l:p.l,full:p.full+(D[i]?`, ${vis(D[i].n)}`:''),k:p.a===p.b&&D[i]?key(dayAt(p.a)):''})),{flate:true,ord:TLEN[tallL][0],tom:'No sessions',kl:'tsl'});
+  return hdr(`${TLEN[tallL][0]} session ${g===1?'each day':g===7?'each week':`every ${g} days`}`,plab(),tilbakeTid)+tvOkter(tsOkter(e+n-1,e,f))+linjer([{n:'',f:'var(--or)',D:D.map(x=>x?x.m:null)}],P.map((p,i)=>({...p,l:p.l,full:p.full+(D[i]?`, ${vis(D[i].n)}`:''),k:p.a===p.b&&D[i]?key(dayAt(p.a)):''})),{flate:true,ord:TLEN[tallL][0],tom:'No sessions',kl:'tsl'});
 }
 function snittGraf(f){
   const n=Math.min(12,Math.floor((age()+1)/7));if(n<2)return hdr('Average per day, week by week','',tilbakeTid)+empty('Shows up after two weeks of tracking.');
-  const P=Array.from({length:n},(_,i)=>{const b=(n-1-i)*7,a=b+6;return{a,b,l:b?fmt(dayAt(a),SH):'Now',full:pspenn(key(dayAt(a)),key(dayAt(b)))}});return hdr('Average per day, week by week',`Last ${n} weeks`,tilbakeTid)+linjer([{n:'',f:'var(--li)',D:P.map(p=>span(p.a,p.b,f)/7)}],P,{flate:true,ord:'A day',kl:'tsl'});
+  const P=Array.from({length:n},(_,i)=>{const b=(n-1-i)*7,a=b+6;return{a,b,l:b?fmt(dayAt(a),SH):'Now',full:pspenn(key(dayAt(a)),key(dayAt(b)))}});const D=P.map(p=>span(p.a,p.b,f)/7),i=D.indexOf(Math.max(...D)),j=D.indexOf(Math.min(...D)),R=(t,k)=>`<span><b>${dur(D[k])}</b>${t}, ${P[k].b?P[k].full:'now'}</span>`;return hdr('Average per day, week by week',`Last ${n} weeks`,tilbakeTid)+`<div class="lg2 tvr">${R('highest',i)}${R('lowest',j)}</div>`+linjer([{n:'',f:'var(--li)',D}],P,{flate:true,ord:'A day',kl:'tsl'});
 }
-const tallGraf=(f,t)=>{if(!tallV)return chart(f,t);GRAF=null;return tallV==='rekka'?rekkeGraf():tallV==='snitt'?snittGraf(f):oktGraf(f)};
-// Når en økt er valgt øverst, viser listen ved siden av den samme økta for hvert spill.
-function oktListe(I){
-  const L=[...new Set(I.map(x=>x.n))].map(n=>velgOkt(I.filter(x=>x.n===n))).filter(Boolean).sort((a,b)=>b.m-a.m),V=alleSpill?L:L.slice(0,5);
-  return hdr(`${TLEN[tallL][0]} in each game`,'Press one to open the session',L.length>5?`<button class="bt" data-do="allespill" aria-expanded="${alleSpill}">${alleSpill?'Show fewer':'Show all'}</button>`:'')+(V.map(x=>`<button class="tso" data-do="eogaa" data-id="${mid(x)}" data-spill="${esc(x.n)}">${ico(x.n)}<span><b class="el">${esc(vis(x.n))}</b><span class="m">${nearT(x.s)}, ${klok(x.s)}</span></span><b>${dur(x.m)}</b></button>`).join('')||empty('No sessions in this period.'));
+// Grafen med timer måles først, så feltet er like høyt og ingenting på siden flytter seg når et av tallene øverst åpnes eller lukkes.
+function tvHoyde(f,t,hoyre){
+  const v=$('view');if(!v.clientWidth)return 0;const e=document.createElement('div');e.style.cssText=`position:absolute;visibility:hidden;width:${v.clientWidth}px`;e.innerHTML=two(chart(f,t),hoyre);v.append(e);
+  const s=e.querySelector('section'),c=getComputedStyle(s),h=s.getBoundingClientRect().height-['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((a,k)=>a+parseFloat(c[k]),0);e.remove();return h;
+}
+const tallGraf=(f,t,hoyre='')=>{if(!tallV)return chart(f,t);const h=tvHoyde(f,t,hoyre);GRAF=null;return`<div class="tvo" style="height:${h}px">${tallV==='rekka'?rekkeGraf():tallV==='snitt'?snittGraf(f):oktGraf(f)}</div>`};
+addEventListener('resize',()=>{clearTimeout(tvVent);if(tallV)tvVent=setTimeout(draw,120)});let tvVent=0;
+// Under overskriften står spillene som i den vanlige grafen: den samme økta for hvert spill, og et trykk åpner den.
+function tvOkter(I){
+  const L=[...new Set(I.map(x=>x.n))].map(n=>velgOkt(I.filter(x=>x.n===n))).filter(Boolean).sort((a,b)=>b.m-a.m).slice(0,4);
+  return L.length?`<div class="lg2 tvr">${L.map(x=>`<button class="tso" data-do="eogaa" data-id="${mid(x)}" data-spill="${esc(x.n)}" data-tip="${esc(`${vis(x.n)}\n${nearT(x.s)}, ${klok(x.s)}\t${dur(x.m)}`)}">${ico(x.n)}<b class="el">${esc(vis(x.n))}</b><span>${dur(x.m)}</span></button>`).join('')}</div>`:'';
 }
 /* ---------- Most played: rekkefølgen, streken og det du drar ---------- */
 // Snittet per uke de siste fire ukene mot de fire før. Under en halvtime er det det samme.
