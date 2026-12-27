@@ -2,10 +2,11 @@
  {
   "v": "0.89.0",
   "n": [
-   "Take screenshots with MAYA: press Ctrl + Shift + P in a game, and the picture is with the others under Screenshots. Off until you turn it on in Settings"
+   "Take screenshots with MAYA: press Ctrl + Shift + P in a game, and the picture is with the others under Screenshots. Off until you turn it on in Settings",
+   "Clips remember the song that was playing, if music history is on"
   ],
   "r": [],
-  "d": "2026-12-27T22:09Z"
+  "d": "2026-12-27T22:11Z"
  },
  {
   "v": "0.87.0",
