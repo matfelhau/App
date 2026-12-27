@@ -1,5 +1,5 @@
 /* Dine egne tall på Overview: bytt ut ett av de fire tallene øverst. Settes inn foran start.js av build.py. */
-// store.egettall er [{plass: 0 til 3, hva: '' (alt), 'c:Spill' (en type) eller 'a:Valheim' (ett program), naar, mot}].
+// store.egettall er [{plass: 0 til 3, og 4 til 7 for de fire neste, hva: '' (alt), 'c:Spill' (en type) eller 'a:Valheim' (ett program), naar, mot}].
 const ETNAAR={d0:'Today',d7:'7 days',uke:'This week',mnd:'This month',aar:'This year'},ETMOT=['f','v','n'],ETFAST=[['','d0'],['c:Spill','d0'],['c:AI','d0'],['rekke','']];
 const etAlle=()=>Array.isArray(store.egettall)?store.egettall:[],etPaa=i=>etAlle().find(t=>t.plass===i);
 const etNavn=h=>h===''?'On the PC':h==='c:Spill'?'All games':h[0]==='c'?visT(h.slice(2)):vis(h.slice(2)),etTid=n=>({d0:'today',d7:'7 days',uke:'this week',mnd:'this month',aar:'this year'})[n];
@@ -34,10 +34,10 @@ function etFlis(t){
 }
 const etBlyant=i=>`<button class="etb" data-do="etapne" data-id="${i}" aria-label="Your own number" data-tip="Your own number">${ic('pencil')}</button>`;
 // De fire feltene. L er de vanlige, og et eget tall tar plassen til ett av dem.
-const etFelt=L=>L.map((h,i)=>{const t=etPaa(i);return t?etFlis(t):h.replace(/<\/div>$/,etBlyant(i)+'</div>')}).join('');
+const etFelt=(L,fra=0)=>L.map((h,j)=>{const i=fra+j,t=etPaa(i);return t?etFlis(t):h.replace(/<\/div>$/,etBlyant(i)+'</div>')}).join('');
 /* ---------- Vinduet ---------- */
 let etV=null,etSok='';
-const ETNORM=i=>['On the PC today','Played today','AI today','Days in a row'][i];
+const ETNORM=i=>['On the PC today','Played today','AI today','Days in a row',...OTNAVN][i];
 // Det du bruker mest, først: to spill, programmet med mest AI eller annet, og typene. Det som er valgt, er alltid med.
 function etForslag(){
   const S=nSkjult(),R=rank(group(Math.min(27,Math.max(0,age())),0,'','a')).map(x=>x[0]).filter(n=>!S(n)),sp=rank(group(Math.min(27,Math.max(0,age())),0,'c:Spill','a')).map(x=>x[0]).filter(n=>!S(n)).slice(0,2),pr=R.filter(n=>catOf(n)!=='Spill').slice(0,1),ty=rank(group(Math.min(27,Math.max(0,age())),0,'','c')).map(x=>x[0]).filter(c=>c!=='Spill'&&c!=='Annet'&&alleTyper().includes(c)).slice(0,2);
@@ -62,8 +62,8 @@ const etLagre=({plass,hva,naar,mot})=>etSett([...etAlle().filter(t=>t.plass!==pl
 // Et svar for et spill og en tid som går nå, kan stå på Overview.
 function etFraSok({t,n}){const naar=t.slag==='dag'?t.a===key(Date.now())&&'d0':t.slag==='uke'?t.na&&'d7':t.b>=key(Date.now())&&t.slag;return naar&&age()>=0?svRad('layout-dashboard','Show on Overview',()=>etVelgPlass(n?'a:'+n:'c:Spill',naar)):null}
 function etVelgPlass(hva,naar){
-  etV={hva,naar,mot:'f'};$('dlg').innerHTML=`<div class="f etd"><h2>Which number should it replace?</h2>${kryss}<div class="etr">${[0,1,2,3].map(i=>{const t=etPaa(i),f=ETFAST[i][0],G=t&&!etFinnes(t.hva);return`<button type="button" data-do="etplass" data-id="${i}"><b class="el">${G?'Gone':t?`${esc(etNavn(t.hva))}, ${etTid(t.naar)}`:ETNORM(i)}</b><span class="m">${G?'–':t?dur(etRegn(t).m):i===3?streak()[0]:dur(iDag(f))}</span></button>`}).join('')}</div></div>`;if(!$('dlg').open)$('dlg').showModal();
+  etV={hva,naar,mot:'f'};$('dlg').innerHTML=`<div class="f etd"><h2>Which number should it replace?</h2>${kryss}<div class="etr">${[0,1,2,3,4,5,6,7].map(i=>{const t=etPaa(i),f=ETFAST[i]?.[0],G=t&&!etFinnes(t.hva);return`<button type="button" data-do="etplass" data-id="${i}"><b class="el">${G?'Gone':t?`${esc(etNavn(t.hva))}, ${etTid(t.naar)}`:ETNORM(i)}</b><span class="m">${G?'–':t?dur(etRegn(t).m):i>3?otStd(i).v:i===3?streak()[0]:dur(iDag(f))}</span></button>`}).join('')}</div></div>`;if(!$('dlg').open)$('dlg').showModal();
 }
-function renskTall(s){if(s.egettall===undefined)return;const P=new Set;s.egettall=(Array.isArray(s.egettall)?s.egettall:[]).filter(t=>t&&Number.isInteger(t.plass)&&t.plass>=0&&t.plass<4&&!P.has(t.plass)&&typeof t.hva==='string'&&(t.hva===''||/^[ac]:./.test(t.hva))&&has(ETNAAR,t.naar)&&ETMOT.includes(t.mot)&&P.add(t.plass)).map(({plass,hva,naar,mot})=>({plass,hva,naar,mot}));if(!s.egettall.length)delete s.egettall}
+function renskTall(s){if(s.egettall===undefined)return;const P=new Set;s.egettall=(Array.isArray(s.egettall)?s.egettall:[]).filter(t=>t&&Number.isInteger(t.plass)&&t.plass>=0&&t.plass<8&&!P.has(t.plass)&&typeof t.hva==='string'&&(t.hva===''||/^[ac]:./.test(t.hva))&&has(ETNAAR,t.naar)&&ETMOT.includes(t.mot)&&P.add(t.plass)).map(({plass,hva,naar,mot})=>({plass,hva,naar,mot}));if(!s.egettall.length)delete s.egettall}
 const ETDO={etapne:etApne,ethva:h=>{etV.hva=h;etV.mer=false;etTegn()},etmer:()=>{etV.mer=true;etSok='';etTegn();$('etq').focus()},etnaar:n=>{etV.naar=n;etTegn()},etmot:m=>{etV.mot=m;etTegn()},etbruk:()=>{if(etV.hva!==null)etLagre(etV)},etnull:()=>etSett(etAlle().filter(t=>t.plass!==etV.plass),`${ETNORM(etV.plass)} is back.`),
   etplass:i=>{etLagre({...etV,plass:+i});if(location.hash!=='#oversikt')location.hash='oversikt'}};

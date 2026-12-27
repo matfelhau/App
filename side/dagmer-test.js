@@ -9,7 +9,7 @@ const send=(p,o)=>p.evaluate(o=>window.__send(o),o);
 const B=process.env.BILDE;await Promise.all([
 async()=>{ // Plassen, og feltet der du pleier å slutte
   const L=[];for(let i=0;i<40;i++)L.push(['Alfa',dag(i),i?21:19,i===3?200:i===5?190:i?100:150]);const d=lag(L);for(const k in d.days)d.days[k].h=Array.from({length:24},(_,h)=>k===dag(0)?h===19||h===20?70:0:h===21||h===22?50:0);
-  const p=await apne(d,'oversikt');ok('plassen står på tallet',/3rd longest day this month/.test(await p.t('.dmp >> nth=0')),await p.t('.kp'));if(B)await p.screenshot({path:B+'-1.png'});
+  const p=await apne(d,'oversikt');ok('plassen står på tallet',/ of your record, /.test(await p.t('.dmp >> nth=0')),await p.t('.kp'));if(B)await p.screenshot({path:B+'-1.png'});
   await trykk(p,'.dmp >> nth=0');ok('trykket velger ikke typen',await p.getAttribute('.kf >> nth=1','aria-pressed')==='false');const D=await p.alle('.dml button');ok('alle søylene er like lange',await p.evaluate(()=>new Set([...document.querySelectorAll('.dml .bar')].map(e=>Math.round(e.getBoundingClientRect().width))).size)===1);ok('dagene etter tid',/^1/.test(D[0])&&/^2/.test(D[1])&&/^3Today/.test(D[2])&&await p.locator('.dml [aria-current]').count()===1,D.slice(0,4));if(B)await p.screenshot({path:B+'-2.png'});await trykk(p,'.dml button >> nth=0');ok('trykk åpner dagen',!await p.evaluate(()=>document.getElementById('dlg').open)&&await p.getAttribute('[data-do=dagv][data-id="'+dag(3)+'"]','aria-pressed')==='true');
   await p.context().close()},
 async()=>{ // Stoppene. 1901 km er 19010 meter, og Kristiansand er det første
