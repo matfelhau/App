@@ -64,7 +64,7 @@ function take(line){
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);spillVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  pauseVakt(m);spillVakt();etterVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;
@@ -82,6 +82,6 @@ async function run(){
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
   starting=false;draw();
 }
-function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;pauseSkall();save();draw()}
+function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;pauseSkall();save();draw()}
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#1c1e21';x.beginPath();x.roundRect(8,8,240,240,56);x.fill();[[62,62,'#fff'],[136,62,'#9b9fa5'],[62,136,'#9b9fa5'],[136,136,'#fff']].forEach(([a,b,f])=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,58,58,14);x.fill()});return c.toDataURL('image/png')}
 

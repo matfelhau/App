@@ -1,5 +1,5 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
-const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
+const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -57,8 +57,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
   const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
   // Appen het Alt mulig før. Gir appens egne snarveier og navnet i listen over installerte programmer nytt navn. Programfilen, id-en og mappene beholder det gamle.
+  // Electron lager selv en snarvei for å få vise varsler. Den har id-en Windows trenger, så av to like snarveier er det den som beholdes.
   const nyttNavn=()=>{if(!win32||dev)return;const vår=f=>{try{return shell.readShortcutLink(f).target.toLowerCase()===process.execPath.toLowerCase()}catch{return false}};let endret=state.navn!=='MAYA';
-    for(const d of[app.getPath('desktop'),path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs')])try{const a=path.join(d,'Alt mulig.lnk'),b=path.join(d,'MAYA.lnk');if(!fs.existsSync(a)||!vår(a))continue;if(!fs.existsSync(b))fs.renameSync(a,b);else if(vår(b))fs.rmSync(a);endret=true}catch(e){console.error(e)}
+    for(const d of[app.getPath('desktop'),path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs')])try{const a=path.join(d,'Alt mulig.lnk'),b=path.join(d,'MAYA.lnk');if(!fs.existsSync(a)||!vår(a))continue;if(!fs.existsSync(b))fs.renameSync(a,b);else if(vår(b)){if(shell.readShortcutLink(a).appUserModelId){fs.rmSync(b);fs.renameSync(a,b)}else fs.rmSync(a)}endret=true}catch(e){console.error(e)}
     if(!endret)return;const N='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AltMulig',reg=(a,f)=>spawn('reg.exe',a,{windowsHide:true,stdio:'ignore'}).on('error',console.error).on('exit',f);
     reg(['query',N],k=>{if(k===0)reg(['add',N,'/v','DisplayName','/d','MAYA','/f'],k=>{if(k===0){state.navn='MAYA';saveState()}})})};
   const killAll=()=>{for(const c of kids.values())c.kill();kids.clear()};
@@ -152,22 +153,43 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     for(const g of[M.g||[]].flat())if(typeof g==='string'&&path.isAbsolute(g))F.push(['Genshin Impact',path.join(g,'ScreenShot'),'']);
     F.push(['Game Bar',M.c||path.join(vid,'Captures'),''],['Windows',M.s||path.join(bil,'Screenshots'),'']);
     const L=[],sett=new Set;for(const[k,d,a]of F){const N=(await lesMappe(d)).filter(e=>e.isFile()&&ER.test(e.name)).map(e=>e.name);for(let i=0;i<N.length;i+=64)await Promise.all(N.slice(i,i+64).map(async n=>{const p=path.join(d,n);if(sett.has(p))return;sett.add(p);
-      let x=KN.get(p);if(!x||x.sky)try{const s=await fs.promises.stat(p);if(!s.size)return;x={p,k,h:a||(k==='Game Bar'?n.replace(ER,'').slice(0,120):''),t:navnetid(n)||Math.round(s.mtimeMs),sky:win32&&s.blocks===0,id:createHash('sha1').update(p+'|'+s.mtimeMs).digest('hex').slice(0,16)};KN.set(p,x)}catch{return}L.push(x)}))}
+      let x=KN.get(p);if(!x||x.sky)try{const s=await fs.promises.stat(p);if(!s.size)return;x={p,k,h:a||(k==='Game Bar'?n.replace(ER,'').slice(0,120):''),t:navnetid(n)||Math.round(s.mtimeMs),b:s.size,sky:win32&&s.blocks===0,id:createHash('sha1').update(p+'|'+s.mtimeMs).digest('hex').slice(0,16)};KN.set(p,x)}catch{return}L.push(x)}))}
     for(const p of KN.keys())if(!sett.has(p))KN.delete(p);L.sort((a,b)=>b.t-a.t);BI.clear();for(const x of L.slice(0,2e4))BI.set(x.id,x);
     // En liten kopi blir borte når bildet er borte. Bilder fra Windows får aldri en kopi, for de kan være private.
     try{let N=await fs.promises.readdir(LITE);const bort=N.filter(n=>/^[0-9a-f]{16}\.jpg$/.test(n)&&!kopi(BI.get(n.slice(0,16))));for(const n of bort)await fs.promises.rm(path.join(LITE,n),{force:true});N=N.filter(n=>!bort.includes(n));if(N.length>4000){const T=await Promise.all(N.map(async n=>[(await fs.promises.stat(path.join(LITE,n))).mtimeMs,n]));for(const[,n]of T.sort((a,b)=>a[0]-b[0]).slice(0,N.length-3000))if(/^[0-9a-f]{16}\.jpg$/.test(n))await fs.promises.rm(path.join(LITE,n),{force:true})}}catch{}
-    return JSON.stringify([...BI.values()].map(x=>[x.id,x.k,x.h,x.t,x.sky?1:0]))})().finally(()=>leser=null);
+    return JSON.stringify([...BI.values()].map(x=>[x.id,x.k,x.h,x.t,x.sky?1:0,x.b]))})().finally(()=>leser=null);
   // Små utgaver lages ett og ett når siden ber om dem. Et bilde som bare ligger i skyen, lastes ikke ned for dette.
   const litebilde=async id=>{const x=BI.get(id);if(!x)return'';const f=path.join(LITE,id+'.jpg'),u=b=>'data:image/jpeg;base64,'+b.toString('base64');try{return u(await fs.promises.readFile(f))}catch{}if(x.sky)return'';
     let i=null;if(win32)try{i=await nativeImage.createThumbnailFromPath(x.p,{width:640,height:640})}catch{}if(!i||i.isEmpty()||i.getSize().width<200){const s=await fs.promises.stat(x.p);if(s.size>6e7)return'';i=nativeImage.createFromBuffer(await fs.promises.readFile(x.p));if(i.isEmpty())return'';if(i.getSize().width>640)i=i.resize({width:640,quality:'good'})}
     const b=i.toJPEG(82);if(!kopi(x))return u(b);await fs.promises.mkdir(LITE,{recursive:true});await fs.promises.writeFile(f,b).catch(()=>{});return u(b)};
+  // Favoritter, navn og skjulte bilder huskes på innholdet, så de følger bildet når filen flyttes eller får nytt navn. Et bilde i skyen lastes ikke ned for dette.
+  const bildehash=async id=>{const x=BI.get(id);if(!x||x.sky||x.b>6e7)return'';return createHash('sha1').update(await fs.promises.readFile(x.p)).digest('hex').slice(0,20)};
+  const bildeinfo=id=>{const x=BI.get(id);return x?JSON.stringify({n:path.basename(x.p),d:path.basename(path.dirname(x.p)),b:x.b}):''};
+  // Ett bilde kopieres som bilde, flere som filer. Stiene går inn til PowerShell som data, aldri som en del av kommandoen.
+  const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
+    if(L.length===1||!win32){const i=nativeImage.createFromPath(L[0].p);if(!i.isEmpty())return clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>ja(true),nei);if(!win32)throw Error('EINVAL: picture')}
+    const p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command','$ErrorActionPreference="Stop";$b=[Convert]::FromBase64String([Console]::In.ReadToEnd().Trim());$f=[string[]]@(([Text.Encoding]::UTF8.GetString($b)|ConvertFrom-Json)|ForEach-Object{[string]$_});Set-Clipboard -LiteralPath $f'],{windowsHide:true,stdio:['pipe','ignore','ignore']});
+    p.on('error',nei);p.on('exit',k=>k?nei(Error('EIO: clipboard')):ja(true));p.stdin.on('error',()=>{});p.stdin.end(Buffer.from(JSON.stringify(L.map(x=>x.p)),'utf8').toString('base64'))});
   const stortbilde=async id=>{const x=BI.get(id);if(!x)return'';if((await fs.promises.stat(x.p)).size>6e7)return'';return`data:image/${/png$/i.test(x.p)?'png':/webp$/i.test(x.p)?'webp':'jpeg'};base64,`+(await fs.promises.readFile(x.p)).toString('base64')};
   // Lesingene siden kan be om, utenom vanlige filer.
-  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?win.isFocused()?'2':'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
+  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'bildehash:':bildehash,'bildeinfo:':bildeinfo,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?win.isFocused()?'2':'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   // Ber vinduet til ett program om å lukke seg, slik krysset gjør, så det kan spørre om å lagre. Bare et navn slipper inn, aldri en kommando, og programmet tvinges aldri.
   const lukk=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const kode='Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_LUKK -and $_.MainWindowHandle -ne 0}|ForEach-Object{[void]$_.CloseMainWindow()}';
     const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',kode],{windowsHide:true,stdio:'ignore',env:{...process.env,MAYA_LUKK:n}});p.on('error',nei);p.on('exit',()=>ja())});
+  // Varsler med knapper. Siden sender bare tekst, og svaret går tilbake som nummeret på knappen. Bildene er spillets eget ikon og bildet Steam har på PC-en.
+  app.setName('MAYA'); // ellers lager Electron en egen snarvei med det gamle navnet i Start-menyen for å få vise varsler
+  let varsel=null;const VB=path.join(DIR,'varselbilder'),xml=t=>String(t).replace(/[^\t\n\x20-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu,'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),varselSvar=(id,a,v='')=>side('varsel',JSON.stringify({id,a,v}));
+  const varselfil=async(navn,data)=>{const m=/^data:image\/(png|jpeg);base64,(.+)$/.exec(data);if(!m)return'';fs.mkdirSync(VB,{recursive:true});const f=path.join(VB,createHash('sha1').update(navn+m[2].length).digest('hex').slice(0,16)+(m[1]==='png'?'.png':'.jpg'));if(!fs.existsSync(f))await fs.promises.writeFile(f,Buffer.from(m[2],'base64'));return f};
+  const toast=(o,ikonfil,bilde)=>`<toast><visual><binding template="ToastGeneric"><text>${xml(o.T)}</text><text>${xml(o.s)}</text>${ikonfil?`<image placement="appLogoOverride" src="${xml(ikonfil)}"/>`:''}${bilde?`<image placement="hero" src="${xml(bilde)}"/>`:''}</binding></visual>${o.v.length||o.k.length?`<actions>${o.v.length?`<input id="valg" type="selection" ${o.d>=0?`defaultInput="${o.d}"`:'placeHolderContent="Choose a tag"'}>${o.v.map((t,i)=>`<selection id="${i}" content="${xml(t)}"/>`).join('')}</input>`:''}${o.k.map((t,i)=>`<action activationType="foreground" arguments="type=action&amp;action=${i}&amp;tag=${o.id}" content="${xml(t)}"/>`).join('')}</actions>`:''}</toast>`;
+  const varselBort=()=>{const n=varsel;varsel=null;try{n?.close()}catch{}};
+  const visVarsel=async t=>{const x=JSON.parse(t),kort=(a,n)=>String(a??'').slice(0,n),liste=(a,n)=>(Array.isArray(a)?a:[]).slice(0,n).map(y=>kort(y,40)).filter(Boolean),o={id:String(x.id),T:kort(x.T,120),s:kort(x.s,240),v:liste(x.v,5),k:liste(x.k,3),d:Number.isInteger(x.d)?x.d:-1};if(!/^[a-z]{1,12}$/.test(o.id))throw Error('EINVAL: notice');if(spiller)return false;
+    let I='',B='';try{I=x.p?await varselfil(kort(x.p,400),await ikon(String(x.p))):'';B=/^\d{1,20}$/.test(x.b)?await varselfil('b'+x.b,await steambilde(String(x.b))):''}catch{}if(spiller)return false;
+    varselBort();const X=toast(o,I,B),n=varsel=new Notification(win32?{id:o.id,title:o.T,body:o.s,toastXml:X}:{title:o.T,body:o.s,icon});if(dev)global.__varsel={xml:X,svar:varselSvar};n.on('click',()=>varselSvar(o.id,-1));n.on('failed',(e,f)=>console.error('varsel',f));n.show();setTimeout(nyttNavn,5e3);return true};
+  if(win32)Notification.handleActivation?.(d=>{const m=/(?:^|&)action=(\d)&tag=([a-z]{1,12})$/.exec(d.arguments||'');if(d.type==='action'&&m)varselSvar(m[2],+m[1],String(d.userInputs?.valg??''))});
+  // Tallet på MAYA på oppgavelinjen, og i teksten på ikonet ved klokka.
+  let ulest='',tips='';const tipset=()=>tray?.setToolTip('MAYA: '+tips+(ulest?`. ${ulest} new`:''));
+  const settTall=t=>{const m=/^(\d\+?)\|(data:image\/png;base64,[\w+/]+=*)$/.exec(t);if(t&&(!m||t.length>2e4))throw Error('EINVAL: badge');ulest=m?m[1]:'';tipset();if(win32)win.setOverlayIcon(m?nativeImage.createFromDataURL(m[2]):null,m?`${m[1]} new notifications`:'');return true};
   // Henter fram vinduet til ett program, som når du trykker på det i oppgavelinjen. Er vinduet borte, sier vi fra.
   const hopp=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const hent='$p=@(Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_HOPP -and $_.MainWindowHandle -ne 0})[0];if(-not $p){exit 3};$w=Add-Type -PassThru -Name Hopp -Namespace Maya -MemberDefinition "[DllImport(`"user32.dll`")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport(`"user32.dll`")]public static extern bool IsIconic(IntPtr h);[DllImport(`"user32.dll`")]public static extern bool ShowWindowAsync(IntPtr h,int n);";$h=$p.MainWindowHandle;if($w::IsIconic($h)){[void]$w::ShowWindowAsync($h,9)};[void]$w::SetForegroundWindow($h)';
     const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(hent,'utf16le').toString('base64')],{windowsHide:true,stdio:'ignore',env:{...process.env,MAYA_HOPP:n}});p.on('error',nei);p.on('exit',k=>k?nei(Error('ENOENT: window')):ja(true))});
@@ -188,25 +210,26 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
-    if(p==='spiller:'){spiller=d==='1';tastReg();if(!spiller)quiet();return true}
+    if(p==='spiller:'){spiller=d==='1';if(spiller)varselBort();tastReg();if(!spiller)quiet();return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
     if(p==='spilliste:')return spilliste(String(d));
     if(p==='diskkopi:')return diskkopi(String(d));if(p==='slett-diskkopier:')return slettDiskkopier(String(d));
-    if(p==='lukk:')return lukk(String(d));
+    if(p==='lukk:')return lukk(String(d));if(p==='varsel:')return visVarsel(String(d));if(p==='varselbort:'){varselBort();return true}if(p==='tall:')return settTall(String(d));
     if(p==='hopp:')return hopp(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='tekst:'){if(!Object.hasOwn(STR,d))throw Error('EPERM: unknown size');state.tekst=d;saveState();storrelse();return true}
     if(p==='steamnokkel:')return settNokkel(String(d));
+    if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
-    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
   const eksport=a=>{const d=new Date,f=path.join(ned(),`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
   // Tvinger dataene ned på disken før filen får sitt endelige navn, så et strømbrudd ikke gir en fil med nuller.
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
-    tray:t=>tray?.setToolTip('MAYA: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
+    tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
     read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden

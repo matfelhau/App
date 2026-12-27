@@ -18,7 +18,7 @@ const sokSy=i=>`<span class="sy">${ic(i)}</span>`,gaaTil=h=>()=>{if(location.has
 const begynner=(q,n)=>n.toLowerCase().startsWith(q);
 const treff=q=>{const kort=q.replace(/\s+/g,''),G=finnTreff(n=>n.toLowerCase().includes(q)||kort.length>1&&forbokst(n).startsWith(kort),q);return G.length?G:finnTreff(n=>nesten(q,n),q)};
 /* ---------- Spill ---------- */
-const sokSist=n=>{const s=gameSess().findLast(x=>x.n===n);return s?`Last one ${near(dagerSiden(key(s.s))).replace(/^[TY]/,c=>c.toLowerCase())}`:''},sokKort=x=>samling().find(g=>g.n===x.m&&g.m>=600);
+const sokSist=n=>{const s=gameSess().findLast(x=>x.n===n);return s?`Last one ${near(dagerSiden(key(s.s))).replace(/^[TY]/,c=>c.toLowerCase())}`:''},sokKort=x=>samling().some(g=>g.n===x.m&&g.m>=600)?aaretsKort(x.m):null;
 // Valgene er de samme som når du høyreklikker på spillet.
 function sokValg(x){const k=sokKort(x),u=x.m?span(6,0,'a:'+x.m):0;return menyValg(x).map(([i,t,f])=>[sokSy(i),t,t==='Open its card'&&k?rang(k.m)[0]:t==='See its stats'&&u>=1?dur(u)+' this past week':'',f])}
 function spillUnder(x){
