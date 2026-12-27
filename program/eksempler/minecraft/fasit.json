@@ -1,0 +1,74 @@
+{
+  "1 og 3": {
+    "blocksMined": 2622,
+    "mobsKilled": 148,
+    "deaths": 6,
+    "distanceCm": 3855500,
+    "jumps": 3120,
+    "fishCaught": 4,
+    "animalsBred": 11,
+    "thingsMade": 900,
+    "playTimeTicks": 432000
+  },
+  "2 og 4": {
+    "blocksMined": 3225,
+    "mobsKilled": 179,
+    "deaths": 8,
+    "distanceCm": 4479500,
+    "jumps": 3760,
+    "fishCaught": 4,
+    "animalsBred": 11,
+    "thingsMade": 965,
+    "playTimeTicks": 540000
+  },
+  "økta, 2 minus 1": {
+    "blocksMined": 603,
+    "mobsKilled": 31,
+    "deaths": 2,
+    "distanceCm": 624000,
+    "jumps": 640,
+    "fishCaught": 0,
+    "animalsBred": 0,
+    "thingsMade": 65,
+    "playTimeTicks": 108000
+  },
+  "5": {
+    "blocksMined": 2622,
+    "mobsKilled": 148,
+    "deaths": 6,
+    "distanceCm": 3855500,
+    "jumps": 3120,
+    "fishCaught": 4,
+    "animalsBred": 11,
+    "thingsMade": 900,
+    "playTimeTicks": 432000
+  },
+  "7 New World, alt hører til økta når økta varte lenger enn 30 minutter": {
+    "blocksMined": 0,
+    "mobsKilled": 0,
+    "deaths": 0,
+    "distanceCm": 90000,
+    "jumps": 200,
+    "fishCaught": 0,
+    "animalsBred": 0,
+    "thingsMade": 0,
+    "playTimeTicks": 36000
+  },
+  "7 Modded World": {
+    "blocksMined": 2662,
+    "mobsKilled": 148,
+    "deaths": 6,
+    "distanceCm": 3860500,
+    "jumps": 3120,
+    "fishCaught": 4,
+    "animalsBred": 11,
+    "thingsMade": 900,
+    "playTimeTicks": 432000
+  },
+  "advancements i 1 (klart, uten oppskrifter)": 3,
+  "advancements i 2": 4,
+  "ny i økta": [
+    "minecraft:nether/obtain_ancient_debris",
+    "2026-12-26 22:41:07 +0100"
+  ]
+}
