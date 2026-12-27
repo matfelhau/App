@@ -43,7 +43,7 @@ function toSide(){
   `<div class="r lik"><section>${hdr('When you play them',`Time of day, last ${fl(Math.max(1,Math.min(12,Math.ceil(alder/7))),'week')}`)}${add(dg.flat())>=1?linjer(V.map((n,i)=>({n,f:F[i],D:dg[i]})),Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00 to ${p2((i+1)%24)}:00`})),{kl:'lav'}):empty('No sessions in this time.')}</section><section>${hdr('Which days','Average per weekday')}<div class="tdg">${WD.map((w,i)=>`<div tabindex="0" role="img" data-tip="${esc(`${fmt(new Date(2024,0,1+i),{weekday:'long'})}\n\u0001${A}\t${dur(uk[0][i])}\n\u0001${B}\t${dur(uk[1][i])}`)}"><div><i style="height:${uk[0][i]/ut*100}%;background:${F[0]}"></i><i style="height:${uk[1][i]/ut*100}%;background:${F[1]}"></i></div><span class="m">${w}</span></div>`).join('')}</div></section></div>`+
   `<section>${hdr('Everything else','')}<div class="toe">${rad('',ico(A),ico(B))}${rad('',ico(A),ico(B))}${rad('Sessions',nf(TA[0].o),nf(TA[1].o))}${rad('Days in a row, best',nf(X[0].best),nf(X[1].best))}${rad('Days played',nf(TA[0].d),nf(TA[1].d))}${rad('First played',dato(A),dato(B))}${rad('Card',rang(X[0].m)[0],rang(X[1].m)[0])}${rad('Weeks as league winner',nf(lv(A)),nf(lv(B)))}</div></section>`];
 }
-const toNokkel=(N,F)=>`<div class="lg2">${N.map((n,i)=>`<span><i style="border-color:${F[i]}"></i>${esc(n)}</span>`).join('')}</div>`;
+const toNokkel=(N,F)=>`<div class="lg2">${N.map((n,i)=>`<span><i style="border-color:${F[i]}"></i><span class="el">${esc(n)}</span></span>`).join('')}</div>`;
 /* ---------- I søket: «minecraft vs valheim» ---------- */
 function toSok(q){
   const D=q.split(/\s+(?:vs?\.?|versus|against|or)\s+/);if(D.length!==2||D.some(x=>!x.trim()))return null;
