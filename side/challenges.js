@@ -25,7 +25,7 @@ function kurve(P,hva,des){
 function marked(){
   const K=kurser();ryddMarked(K);const G=[...K.keys()].filter(g=>catOf(g)==='Spill').sort((a,b)=>naa(K,b)-naa(K,a)),H=handler(),igår=g=>K.get(g).at(-2)??10,V=verdi(K),U=ubrukt();
   const under='Buy the games you will play. Sell the ones you forget.',bytt=(k,n)=>H.length?`<button class="bt" data-do="mvis" data-id="${k}">${n}</button>`:'';
-  if(!G.length)return[under,`<section>${hdr('Game Market','Every game you play gets a price')}${empty('Prices appear when you have played.')}</section>`];
+  if(!G.length)return[under,`<section>${hdr('Game Market','Every game you play gets a price')}${tomSide('coins','No prices yet','Prices appear when you have played.',seSpill)}</section>`];
   if(!G.includes(aksje))aksje=G[0];const beste=[...G].sort((a,b)=>naa(K,b)/igår(b)-naa(K,a)/igår(a))[0],opp=G.filter(g=>naa(K,g)>igår(g)).length,p=naa(K,aksje),har=eier(aksje);antall=Math.max(1,antall);
   const L=K.get(aksje).slice(-30),min=store.days[key(dayAt(0))]?.a[aksje]||0,rest=Math.ceil(HOLDE(igår(aksje))-min-1e-6);
   const topp=(t,s,v)=>hdr(t,s,`<b class="pris">${v}</b>`),rad=(a,b)=>`<div class="tr"><span>${a}</span><b>${b}</b></div>`;

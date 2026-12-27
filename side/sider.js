@@ -17,7 +17,7 @@ spill(){
   const ALL=Object.keys(tm).sort((a,b)=>(g.get(b)||0)-(g.get(a)||0)||tm[b]-tm[a]),top=rank(g).slice(0,3),days=Math.min(N,Math.max(1,age()+1)),R=[...S].reverse();
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',spillFaner()+period()+nightBtn(),
   kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} the period before`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
-  two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`],ico(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`)}).join('')||empty('The games you play most show up here.'))+nowBox())+
+  two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`)}).join('')||empty('The games you play most show up here.'))+nowBox())+
   spillene()];
 },
 'pc-tid'(){
@@ -26,12 +26,12 @@ spill(){
   return['PC time',`You have used the PC for ${dur(mins(0))} today.`,period(),
   kpi([card('monitor','bl','On the PC',''),card('gamepad-2','gr','Games','Spill'),card('video','or','Video','Video'),card('sparkles','li','AI','AI')])+
   two(chart('','PC time over time'),tot>0?ringen(C,tot,N):hdr('Where the time goes',plab())+empty('Types show up once the app has tracked for a while.'))+
-  `<section class="tb">${hdr(all?'All programs':'Most used','',L.length>8?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:'')}${table(['Program',plab(),'Share','Type'],(all?L:L.slice(0,8)).map(([n,m])=>[name(n),dur(m),share(m,tot),typ(n)]),'The programs you use show up here.')}</section>`];
+  `<section class="tb">${hdr(all?'All programs':'Most used','',L.length>8?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:'')}${table(['Program',plab(),'Share','Type'],(all?L:L.slice(0,8)).map(([n,m])=>[name(n),dur(m),share(m,tot,L[0][1],hueC(catOf(n))),typ(n)]),'The programs you use show up here.')}</section>`];
 },
 okter(){
   const S0=gameSess(),S=[...S0].reverse(),G=[...new Set(S.map(x=>x.n))];if(!G.includes(game))game='';const L=game?S.filter(x=>x.n===game):S;
   return['Sessions',L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))} in total.`:'Every time you play, it becomes a session.',G.length>1?sel('game',game,[['','All games'],...G.map(n=>[n,n])],'Game','gamepad-2'):'',
-  maneder(S0,L)||`<section>${empty(NOSES)}</section>`];
+  maneder(S0,L)||`<section>${tomSide('gamepad-2','No sessions yet',NOSES,seSpill)}</section>`];
 },
 samlekort(){
   const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle'){const k=serieKort(y).filter(x=>rang(x.m)!==TOM).length;return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+(own&&k?`<button class="bt" data-do="kortkopi">${ic('copy')}Copy card</button><button class="bt bk" data-do="kortbilde">${ic('image')}Save as image</button>`:''),serieside(y)+maaneder(y)+ferdige(y)]}
@@ -46,7 +46,7 @@ samlekort(){
 },
 snarveier(){
   const F=forslag();
-  return['Shortcuts','Open one program, or a whole group with one click.','<button class="bt bk" data-do="newlink">New shortcut</button>',(store.links.length?grupper():'')+F||`<section>${empty('For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.')}</section>`];
+  return['Shortcuts','Open one program, or a whole group with one click.','<button class="bt bk" data-do="newlink">New shortcut</button>',(store.links.length?grupper():'')+F||`<section>${tomSide('zap','No shortcuts yet','For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.','<button class="bt bk" data-do="newlink">New shortcut</button>')}</section>`];
 },
 innstillinger(){
   const sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`,row=(n,d,r,id='')=>`<div class="row"><div><label ${id?`for="${id}"`:''}>${n}</label>${d?`<p class="m">${d}</p>`:''}</div><div class="ctl">${r}</div></div>`,btn=(t,k,c='')=>`<button class="bt ${c}" data-do="${k}">${t}</button>`;
