@@ -8,12 +8,14 @@ const GRATIS=['Ember Crown','Little Harbour'].map((n,i)=>({id:String(i),n:n+' (E
 const GJOR={
   skriv:async(p,v,t)=>{await p.click(v);await p.fill(v,t)},trykk:(p,v)=>p.click(v),
   dra:(p,a,b)=>p.evaluate(([a,b])=>{const f=document.querySelector(`#nav a[data-nk="${a}"]`),t=document.querySelector(`#nav a[data-nk="${b}"]`),r=t.getBoundingClientRect(),o={bubbles:true,cancelable:true,dataTransfer:new DataTransfer,clientX:r.x+20,clientY:r.y+2};f.dispatchEvent(new DragEvent('dragstart',o));t.dispatchEvent(new DragEvent('dragover',o))},[a,b])};
+// Prøvetallene har Counter-Strike 2, som ikke er i bruk lenger. Bildene bruker et annet navn.
+const SIDE=S+'bilder-side.html';fs.writeFileSync(SIDE,fs.readFileSync(S+'index.html','utf8').replaceAll('Counter-Strike 2','Stardew Valley'));process.on('exit',()=>fs.rmSync(SIDE,{force:true}));
 (async()=>{const b=await chromium.launch();for(const x of L)for(const m of['light','dark']){
-  const p=await(await b.newContext({viewport:{width:1100,height:900},deviceScaleFactor:2,locale:'en-GB',timezoneId:'Europe/Oslo',colorScheme:m})).newPage();
+  const p=await(await b.newContext({viewport:{width:1100,height:900},deviceScaleFactor:2,locale:'en-GB',timezoneId:'Europe/Oslo',colorScheme:m})).newPage();p.setDefaultTimeout(6000);
   if(x.data)await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,[FIL]:JSON.stringify(DATA),'gratis:':JSON.stringify(GRATIS)})})`);
-  await p.clock.install({time:NU});await p.goto('file://'+S+'index.html#'+x.side);await p.clock.runFor(1200);
+  await p.clock.install({time:NU});await p.goto('file://'+SIDE+'#'+x.side);await p.clock.runFor(1200);
   if(x.data){await p.evaluate(s=>{document.getElementById('tb')?.click();location.hash=s},x.side);await p.evaluate(()=>window.__send({k:'b',l:[{b:'Steam',n:'Valheim',d:'D:\\v',id:'892970',gb:1,s:'ok'}]})).catch(()=>{});await p.clock.runFor(6e5+500);await new Promise(r=>setTimeout(r,60));await p.clock.runFor(300)}
-  for(const[g,...a]of x.gjor||[]){await GJOR[g](p,...a);await p.clock.runFor(400)}
+  for(const[g,...a]of x.gjor||[]){await GJOR[g](p,...a).catch(e=>{throw Error(x.b+": "+a.join(" ")+" "+e.message.slice(0,80))});await p.clock.runFor(400)}
   await p.locator(x.ved).first().scrollIntoViewIfNeeded();const r=await p.locator(x.ved).first().boundingBox(),w=x.bredde,h=w/FORHOLD,bilde=await p.screenshot({clip:{x:Math.max(0,r.x+x.flytt[0]),y:Math.max(0,r.y+x.flytt[1]),width:w,height:h}});
   const u=await p.evaluate(async([d,F])=>{const i=new Image;i.src=d;await i.decode();const c=document.createElement('canvas');c.width=344;c.height=Math.round(344/F);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/webp',.82)},['data:image/png;base64,'+bilde.toString('base64'),FORHOLD]);
   const n=__dirname+'/'+x.b+(m==='dark'?'-m':'')+'.webp';fs.writeFileSync(n,Buffer.from(u.split(',')[1],'base64'));console.log(x.b,m,fs.statSync(n).size);await p.context().close()}
