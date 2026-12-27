@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.89.0",
+  "n": [
+   "Take screenshots with MAYA: press Ctrl + Shift + P in a game, and the picture is with the others under Screenshots. Off until you turn it on in Settings",
+   "Clips remember the song that was playing, if music history is on"
+  ],
+  "r": [],
+  "d": "2026-12-27T22:51Z"
+ },
+ {
   "v": "0.87.0",
   "n": [
    "AI has its own page: who is working, who waits for you, and every agent under each session",
