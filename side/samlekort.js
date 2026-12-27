@@ -6,6 +6,7 @@ function samling(y=''){ // y er et år, en måned («2027-01»), eller tomt for 
   if(!y)for(const n in store.foer||{})if(catOf(n)==='Spill'){const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0};x.m+=store.foer[n]} // timer fra før MAYA har ingen dato, og teller bare her
   const[Å,M]=y.split('-'),fra=y?+new Date(+Å,M?M-1:0,1):0,til=y?+new Date(M?+Å:+Å+1,M?+M:0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
   for(const s of store.sess)if(has(T,s.n))T[s.n].long=Math.max(T[s.n].long,del(s));
+  if(!y)for(const n in T)T[n].st=mestret(n);
   return Object.values(T).sort((a,b)=>b.m-a.m);
 }
 // Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
@@ -24,13 +25,14 @@ function tegn(x,W){
   c.fillStyle='#ffffff21';for(let i=0;i<24;i++){const a=i*Math.PI/12,b=a+Math.PI/24;c.beginPath();c.moveTo(X,Y);c.lineTo(X+Math.cos(a)*W*1.5,Y+Math.sin(a)*W*1.5);c.lineTo(X+Math.cos(b)*W*1.5,Y+Math.sin(b)*W*1.5);c.fill()}
   if(r==='Holo'){c.globalAlpha=.62;c.globalCompositeOperation='color-dodge';c.fillStyle=grad(c.createLinearGradient(p,ay,p+iw,ay+iw),['#ff7ad9','#7a9bff','#6bffe0','#fff27a','#ff8ab0']);c.fillRect(p,ay,iw,iw);c.globalCompositeOperation='source-over';c.fillStyle='#fff';for(let i=0;i<26;i++){const q=p+(i*.618%1)*iw,t=ay+(i*.7549%1)*iw,z=(1.5+i%4)*k;c.globalAlpha=.35+i%3*.25;c.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4,l=j%2?z*.7:z*2;c.lineTo(q+Math.cos(a)*l,t+Math.sin(a)*l)}c.fill()}c.globalAlpha=1}
   c.shadowColor='#00000055';c.shadowOffsetY=6*k;c.shadowBlur=ekte?14*k:0;if(img){const S=iw*[.62,.54,.34][ekte];c.globalAlpha=vei?.75:1;c.imageSmoothingQuality='high';c.drawImage(img,X-S/2,Y-S/2,S,S)}c.restore();
+  if(x.st&&!vei){const sx=p+iw-24*k,sy=ay+24*k;c.save();c.shadowColor='#0006';c.shadowBlur=6*k;c.shadowOffsetY=2*k;c.fillStyle='#fff';c.beginPath();c.arc(sx,sy,15*k,0,7);c.fill();c.restore();c.fillStyle='#e6a100';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=(i%2?4.3:9.6)*k;c.lineTo(sx+Math.cos(a)*q,sy+Math.sin(a)*q)}c.fill()} // stjernen: alle fem oppgavene er klart
   const l=p+11*k,R=W-l;c.font=`600 ${11.5*k}px Geist,"Segoe UI",sans-serif`;const rw=c.measureText(r).width;txt(r,R,p+top/2+k,11.5,rc,600,'right');txt(x.n,l,p+top/2+k,14.5,'#1b1b1f',600,'left',R-l-rw-8*k);
   const fy=ay+iw,fh=H-p-fy,D=[[Math.round(x.m)<600?kdur(x.m):`${nf(Math.floor(Math.round(x.m)/60))} h`,'played'],[String(x.best),x.best===1?'day in a row':'days in a row'],[x.long?kdur(x.long):'–','longest session']].slice(0,x.serie&&!x.long?2:3);
   const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,'#74747d',400);q+=w[i]+gap});c.restore();
-  e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours played, ${fl(x.best,'day')} in a row, longest session ${x.long?dur(x.long):'unknown'}`);return e;
+  e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours played, ${fl(x.best,'day')} in a row, longest session ${x.long?dur(x.long):'unknown'}${x.st?', mastered':''}`);return e;
 }
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
-const kort=(x,stor,v='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
+const kort=(x,stor,v='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,skrift,x.st||''].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
 const settInn=()=>{settBilder();settGratis();settSkjerm();document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e))};
 
