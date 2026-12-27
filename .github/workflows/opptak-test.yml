@@ -26,3 +26,18 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: opptak, path: "opptak/resultat*/**" }
+  fps:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - shell: powershell
+        run: |
+          Invoke-WebRequest https://github.com/GameTechDev/PresentMon/releases/download/v2.3.1/PresentMon-2.3.1-x64.exe -OutFile pm.exe -UseBasicParsing
+          Start-Process powershell -ArgumentList '-NoProfile -File opptak\vindu.ps1'
+          for($i=0;$i -lt 40 -and -not(Test-Path vindu.txt);$i++){Start-Sleep 1}
+          Get-Process powershell | Format-Table Id,CPU | Out-String
+          whoami /groups | Select-String 'S-1-16|544'
+          foreach($a in '--timed 4 --terminate_after_timed --output_file a.csv --no_console_stats','--timed 4 --terminate_after_timed --output_file b.csv --no_console_stats --v1_metrics --no_track_input','--timed 4 --terminate_after_timed --output_file c.csv --no_console_stats --no_track_gpu --no_track_input --no_track_display'){
+            $p=Start-Process .\pm.exe -ArgumentList $a -PassThru -NoNewWindow -Wait; "$a => $($p.ExitCode)" }
+          foreach($f in 'a.csv','b.csv','c.csv'){ "== $f"; if(Test-Path $f){ (Get-Content $f).Count; Get-Content $f -TotalCount 3 }else{ 'mangler' } }

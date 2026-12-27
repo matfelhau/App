@@ -77,7 +77,7 @@ function Bilder($sek){ # bildene i sekundet, målt av Windows sin egen hendelses
   $snitt=1000/(($m|Measure-Object -Average).Average);$tregest=$m[[math]::Floor($m.Count*.99)]
   [pscustomobject]@{fps=[math]::Round($snitt,1);lav=[math]::Round(1000/$tregest,1)}}
 function Dom($fil,$p,$sek){
-  if(-not $p.WaitForExit(20000)){$p.Kill();Skriv '  Opptaket stoppet ikke av seg selv.'}
+  if(-not $p.WaitForExit(($sek+20)*1000)){$p.Kill();Skriv '  Opptaket stoppet ikke av seg selv.'}
   $t=(Get-Content "$fil.log" -Raw);if($p.ExitCode -ne 0 -or -not(Test-Path $fil) -or (Get-Item $fil).Length -lt 1000){Skriv "  Opptaket feilet: $(($t -split "`n"|Select-Object -Last 4) -join ' ')";return $false}
   $b=[regex]::Matches($t,'frame=\s*(\d+)');$n=if($b.Count){[int]$b[$b.Count-1].Groups[1].Value}else{0};$mb=(Get-Item $fil).Length/1MB
   # Et helt svart bilde betyr at spillet ikke lot seg ta opp.
