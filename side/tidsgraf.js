@@ -32,7 +32,7 @@ function hoppPaa(B,D,P,f){
   const q=P[i-1],m=(p[0]-q[0])*.42,mx=(p[0]+q[0])/2;return[`<path class="c hpk" d="M${q[0]} ${q[1]}C${q[0]+m} ${q[1]} ${p[0]-m} ${p[1]} ${p[0]} ${p[1]}"/>`,l(mx+(mx<42?2:-2),q[1]*.55+p[1]*.45,mx<42?'v':'h')];
 }
 /* ---------- Spillene du har dratt inn ---------- */
-const iFarger=()=>{const R=['#e0609a','#1fa8a0','#f0982c','#8a63e8'],B=new Set;return iGraf.map(n=>{let c=spillfarge(n);if(B.has(c)||c==='#3478f6')c=R.find(r=>!B.has(r));B.add(c);return c})};
+const iFarger=()=>{const R=['#e0609a','#1fa8a0','#f0982c','#8a63e8'],B=['#3478f6'];return iGraf.map(n=>{let c=spillfarge(n);if(B.some(b=>likFarge(b,c)))c=R.find(r=>!B.some(b=>likFarge(b,r)))||R[0];B.push(c);return c})};
 const iVerdi=(b,D,n)=>span(b.a,b.b,'a:'+n)*(D.jevn?D.dg/(b.a-b.b+1):1);
 const iKurver=(B,D,y)=>page!=='spill'?'':iGraf.map((n,j)=>`<path class="c igc" style="stroke:${iFarger()[j]}" d="${curve(B.map((b,i)=>[D.x(i),y(iVerdi(b,D,n))]))}"/>`).join('');
 // Det som er med i grafen utenom tiden. Spillene kan tas ut igjen med krysset.
@@ -83,7 +83,7 @@ function rekkeGraf(){
   <div class="rkt">${T.map(r=>`<div>${ico(mest(r))}<div><b>${fl(r.n,'day')}</b><span class="m">${spenn(r)}</span></div>${r.n===best?tag('Record','bl'):''}</div>`).join('')}</div>`;
 }
 function oktGraf(f){
-  const n=len(),e=pB(),a=Math.min(e+n-1,Math.max(0,age())),P=punkter(a,e,31),D=P.map(p=>velgOkt(tsOkter(p.a,p.b,f))),ord=TLEN[tallL][1],g=P.at(-1).a-P.at(-1).b+1,ant=D.filter(Boolean).length;if(!ant)return hdr(`${TLEN[tallL][0]} session each day`,plab(),tilbakeTid)+empty('No sessions in this period.');
+  const n=len(),e=pB(),a=Math.min(e+n-1,Math.max(0,age())),P=a<e?[]:punkter(a,e,31),D=P.map(p=>velgOkt(tsOkter(p.a,p.b,f))),ord=TLEN[tallL][1],g=P.length?P.at(-1).a-P.at(-1).b+1:1,ant=D.filter(Boolean).length;if(!ant)return hdr(`${TLEN[tallL][0]} session each day`,plab(),tilbakeTid)+empty('No sessions in this period.');
   return hdr(`${TLEN[tallL][0]} session ${g===1?'each day':g===7?'each week':`every ${g} days`}`,plab(),tilbakeTid)+linjer([{n:'',f:'var(--or)',D:D.map(x=>x?x.m:null)}],P.map((p,i)=>({...p,l:p.l,full:p.full+(D[i]?`, ${vis(D[i].n)}`:''),k:p.a===p.b&&D[i]?key(dayAt(p.a)):''})),{flate:true,ord:TLEN[tallL][0],tom:'No sessions',kl:'tsl'});
 }
 function snittGraf(f){

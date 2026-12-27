@@ -1,6 +1,6 @@
 // Across Norway: dagen for hvert stopp, å spole tilbake, mål, kurven og hva som flytter musa. Kjør etter build.py: node side/norge-test.js
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/nyere-test.js','utf8'),i=felles.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const kode=felles.slice(0,i).replace('(async()=>{const b','const b').replace('w=1400,egen=0)','w=1400,egen=0,nu=NU)').replace('{time:NU}','{time:nu}')+`
+const kode=felles.slice(0,i).replace('(async()=>{const b','const b').replace('w=1400,egen=0)','w=1400,egen=0,nu=NU)').replace('{time:NU}','{time:nu}').replace('await p.addInitScript(','await p.addInitScript(()=>localStorage.getItem("altmulig-fane")||localStorage.setItem("altmulig-fane","norge"));await p.addInitScript(')+`
 const trykk=async(p,s)=>{await p.click(s);await p.clock.runFor(150)},les=async(p,F0=FIL)=>{await p.clock.runFor(200);await new Promise(r=>setTimeout(r,40));return JSON.parse(await p.evaluate(F=>window.__F[F],F0))},kp=(p,i)=>p.t('.kp>div >> nth='+i),stopp=(p,n)=>p.t('#nstps .stp:has(b:text-is("'+n+'"))');
 // M er meter per dag, eldst til slutt i telleren: {dager siden: meter}.
 const mus=(M,mp)=>Object.fromEntries(Object.entries(M).map(([k,m])=>[dag(+k),{a:{},h:Array(24).fill(0),ai:[],...(m?{mus:m}:{}),...(mp?.[k]?{mp:mp[k]}:{})}])),raa=(days,mer={})=>({v:1,days,sess:[],apps:{},links:[],hide:[],imported:true,...mer}),åpne=(d,w=1400,nu=NU,egen=0)=>apne(d,'challenges',w,egen,nu);

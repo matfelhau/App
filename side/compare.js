@@ -11,8 +11,8 @@ const parLikt=(a,b)=>a.length===b.length&&a.every(n=>b.includes(n)),parHer=V=>(s
 const parSynlige=()=>{const N=toNavn();return(store.par||[]).filter(p=>p.n.every(n=>N.includes(n)))};
 /* ---------- Regningen ---------- */
 // Summen dag for dag for hvert spill, fra den første dagen ett av dem ble spilt. Ledelsen teller som byttet når den nye lederen kommer minst en time foran.
-function ledelse(N){
-  const F=N.map(forsteDag).filter(Boolean).sort();if(!F.length)return null;const k0=-until(F[0]),S=N.map(()=>0),D=N.map(()=>[]),foran=N.map(()=>0),bytter=[];let leder=-1,start=-1,ny=-1;
+function ledelse(N,fra=''){
+  const F=N.map(forsteDag).filter(Boolean).sort();if(!F.length)return null;const k0=-until(F[0]<fra?fra:F[0]),S=N.map(()=>0),D=N.map(()=>[]),foran=N.map(()=>0),bytter=[];let leder=-1,start=-1,ny=-1;
   for(let k=k0;k>=0;k--){const i=k0-k;N.forEach((n,j)=>{S[j]+=mins(k,'a:'+n);D[j].push(S[j])});
     const top=Math.max(...S),L=S.map((v,j)=>top-v<1?j:-1).filter(j=>j>=0);if(L.length>1){ny=-1;continue}const j=L[0];foran[j]++;
     if(j===leder){ny=-1;continue}if(ny!==j){ny=j;start=i}const nest=Math.max(...S.filter((_,q)=>q!==j));if(top-nest>=60){if(leder>=0)bytter.push({i:start,j});leder=j;ny=-1}}
@@ -21,7 +21,7 @@ function ledelse(N){
 // Linjen under tittelen: hvem som leder foran nummer to, i sekunder når et av de to er åpent.
 function cmForan(V){
   const S=samling(),[a,b]=V.map(n=>S.find(x=>x.n===n)).sort((x,y)=>y.m-x.m),her=cur&&[a.n,b.n].includes(cur.n)&&teller('a:'+cur.n)?cur.n:'',ekstra=her?livSek('a:'+her)-mins(0,'a:'+her)*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(Math.floor(Math.max(0,s)/60));
-  if(!her)return s<60?`${esc(a.n)} and ${esc(b.n)} are level in total`:`<b>${esc(a.n)}</b> is ${t} ahead of ${esc(b.n)} in total`;
+  if(!her)return`<span>${s<60?`${esc(a.n)} and ${esc(b.n)} are level in total`:`<b>${esc(a.n)}</b> is ${t} ahead of ${esc(b.n)} in total`}</span>`;
   const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
   return`<i class="cmp"></i><span>${esc(her)} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${esc(b.n)}`:`behind ${esc(a.n)}`}</span>`;
 }
