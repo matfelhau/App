@@ -1,5 +1,9 @@
 [
  {
+  "t": "Version history: every version of MAYA, with the day it came and what was new and fixed. Find it in Settings, About the app",
+  "b": "-"
+ },
+ {
   "t": "Overview: drag across your day to see what you used in just those hours",
   "b": "dagdra",
   "side": "oversikt",
@@ -10,7 +14,14 @@
    210,
    95
   ],
-  "gjor": [["trekk","#plot",0.3,0.72]]
+  "gjor": [
+   [
+    "trekk",
+    "#plot",
+    0.3,
+    0.72
+   ]
+  ]
  },
  {
   "t": "Overview: hours, the last minutes, the whole day or the same weekday before, and breaks are marked",
