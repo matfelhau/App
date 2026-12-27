@@ -7,8 +7,8 @@ const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift 
 const liteRad=(b,n,x,f,vindu,enter='')=>{lite.push([f,vindu]);return`<button data-hit="${lite.length-1}">${b}<b class="el">${esc(n)}</b>${enter?`<kbd>${enter}</kbd>`:x?`<span class="m">${esc(x)}</span>`:''}</button>`},litIko=i=>`<span class="sy">${ic(i)}</span>`;
 function liteTom(){
   const G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>(b===night())-(a===night())),A=synlige().filter(x=>x.s==='ok'&&x.sist).sort(BIBSORT.sist).slice(0,3);
-  return G.map(g=>{const L=store.links.filter(l=>l.g===g);let h='';if(L.length>1){lite.push([()=>openAll(g)]);h=`<button class="bt" data-hit="${lite.length-1}">${ic('play')}Open all ${L.length}</button>`}
-    return`<section><header><b class="el">${esc(vis(g||'')||'Shortcuts')}</b>${h}</header><div class="lgr">${L.map(l=>{lite.push([()=>launch(l)]);return`<button data-hit="${lite.length-1}">${/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(l.n)}<span class="el">${esc(l.n)}</span></button>`}).join('')}</div></section>`}).join('')+
+  return G.map(g=>{const L=store.links.filter(l=>l.g===g);let h='';if(aapnes(g).length>1){lite.push([()=>openAll(g)]);h=`<button class="bt" data-hit="${lite.length-1}">${ic('play')}Open all ${aapnes(g).length}</button>`}
+    return`<section><header><b class="el">${esc(vis(g||'')||'Shortcuts')}</b>${h}</header><div class="lgr">${L.map(l=>{lite.push([()=>launch(l),erSide(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(l.n)}</span></button>`}).join('')}</div></section>`}).join('')+
     (A.length?`<section><h6>Played lately</h6>${A.map(x=>liteRad(spillIko(x),x.n,x.v?.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x))).join('')}</section>`:'')+
     (G.length?'':`<section>${liteRad(litIko('zap'),'Add shortcuts','They show up here',()=>location.hash='snarveier',true)}</section>`);
 }
@@ -16,12 +16,12 @@ function liteSpill(x){
   const n=x.m||x.n,k=x.m&&aaretsKort(x.m),uke=x.m?[0,1,2,3,4,5,6].reduce((s,i)=>s+mins(i,'a:'+x.m),0):0,idag=x.m?mins(0,'a:'+x.m):0,ø=store.sess.filter(s=>s.n===x.m&&s.s>=+dayAt(6)).length,gå=h=>()=>{location.hash=h;draw()};
   return`<header class="lsp">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m">${x.min>=1?timerTekst(x.min):'No time yet'}${idag>=1?`, ${dur(idag)} today`:''}</span></div></header>`+
     (x.v&&x.s==='ok'?liteRad(ic('play'),x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play','',()=>startSpill(x),false,'Enter'):'')+(x.m||x.min>=1?liteRad(ic('chart-line'),'See its stats',uke>=1?`${dur(uke)} this week`:'',gå(sideAdr(n).slice(1)),true):'')+
-    (k&&k.m>=600?liteRad(ic('layers'),'Open its card',rang(k.m)[0],()=>{motN='';VDO.tilkort(k.n);draw()},true):'')+(ø?liteRad(ic('history'),'See its sessions',`${ø} this week`,gå('okter'),true):'');
+    (k?liteRad(ic('layers'),'Open its card',rang(k.m)[0],()=>{motN='';VDO.tilkort(k.n);draw()},true):'')+(ø?liteRad(ic('history'),'See its sessions',`${ø} this week`,gå('okter'),true):'');
 }
 function liteTegn(q){
   lite=[];liteNr++;q=q.trim().toLowerCase();if(!q)return liteTom();
   const G=treff(q),spill=G.find(g=>g[0]==='Games')?.[1][0]?.[1],B=synlige(),x=spill&&B.find(x=>navnene(x).includes(likt(spill)))||B.find(x=>x.n.toLowerCase().startsWith(q)),topp=x?`<section>${liteSpill(x)}</section>`:'';
-  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!navnene(x).includes(likt(h[1]))).map(h=>[...h,g==='Games'||g==='Pages'])).slice(0,x?4:8);
+  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
   return topp+(rest.length?`<section>${x?'<h6>Also</h6>':''}${rest.map((h,i)=>liteRad(h[0],h[1],h[2],h[3],h[4],!x&&!i?'Enter':'')).join('')}</section>`:'')||'<p class="m">No matches</p>';
 }
 // [navnet på tasten, innholdet]. Uten data ennå er det bedre å si det enn å vise et tomt vindu.
