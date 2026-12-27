@@ -42,6 +42,8 @@ document.fonts.load('600 20px Geist').then(()=>{skrift=true;if(page==='samlekort
 let mx=0,my=0;const atMouse=()=>{const e=document.elementFromPoint(mx,my),t=e?.closest('[data-tip]')||pekSpill(e);t?show(t,mx,my):tip.hidden=true};
 document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;atMouse();const b=page==='samlekort'&&document.querySelector('.big .kort')?.getBoundingClientRect(),i=b&&e.target.closest?.('.big'),S=$('view').style;if(i){S.setProperty('--gx',(mx-b.x)/b.width*100+'%');S.setProperty('--gy',(my-b.y)/b.height*100+'%')}S.setProperty('--ry',i?((mx-b.x)/b.width-.5)*26+'deg':'-13deg');S.setProperty('--rx',i?(.5-(my-b.y)/b.height)*20+'deg':'5deg')});document.documentElement.addEventListener('pointerleave',()=>tip.hidden=true);
 document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
+// Boksen ved musa følger ikke med til neste side. Den kommer igjen når musa flyttes.
+addEventListener('hashchange',()=>{tip.hidden=true;mx=my=-1});
 document.addEventListener('scroll',()=>tip.hidden=true,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)save()}else soft()});
 let W=innerWidth;addEventListener('resize',()=>{if(W!==innerWidth){W=innerWidth;soft()}});
 route();
