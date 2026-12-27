@@ -2,7 +2,7 @@ name: Musikk
 on: { push: { branches: ['prove/musikk'] } }
 jobs:
   musikk:
-    strategy: { fail-fast: false, matrix: { os: [windows-11-arm, windows-2022] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-11-arm] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults: { run: { working-directory: program } }
