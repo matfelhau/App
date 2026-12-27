@@ -1,18 +1,10 @@
 [
  {
-  "t": "The tabs on Games and Cards stay in place in narrow windows too",
+  "t": "Tabs and buttons stay in place in the narrowest windows too",
   "b": "-"
  },
  {
-  "t": "Time of day no longer counts your breaks",
-  "b": "-"
- },
- {
-  "t": "Game Market: your coins can’t go below zero when you delete a game’s time",
-  "b": "-"
- },
- {
-  "t": "Battle pass is honest about the last day",
+  "t": "Sessions: Undo brings back all the songs, and a shorter session drops the songs after it",
   "b": "-"
  }
 ]
