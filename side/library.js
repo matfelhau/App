@@ -76,7 +76,7 @@ function menyValg(x,rad=[]){
 const progValg=n=>[['timer','See PC time',()=>{location.hash='pc-tid'}],['layers','Change its type',typene],['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 function meny(V,X,Y){
   $('smeny')?.remove();const m=document.createElement('div');m.id='smeny';m.setAttribute('role','menu');
-  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f]=v;const b=document.createElement('button');b.innerHTML=ic(i);b.append(t);b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
+  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f,o={}]=v,b=document.createElement('button'),s=document.createElement('span');b.innerHTML=i[0]==='<'?i:ic(i);s.className='el';s.textContent=t;b.append(s);b.setAttribute('role',o.paa===undefined?'menuitem':'menuitemcheckbox');if(o.h)b.insertAdjacentHTML('beforeend',`<span class="m">${esc(o.h)}</span>`);if(o.valgt)b.setAttribute('aria-current','true');if(o.paa!==undefined){b.setAttribute('aria-checked',o.paa);b.insertAdjacentHTML('beforeend','<i class="smb"></i>')}b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
