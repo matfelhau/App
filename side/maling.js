@@ -17,14 +17,17 @@ function Nettsted([string]$tit,$navnene){
  $ledd=@([regex]::Split($tit,'\s+[-\u2013\u2014|:\u2022\u00b7]\s+') | ForEach-Object { $_.Trim() }); $bak=@($ledd[-1]); if($edge -and $ledd.Count -gt 1){ $bak+=$ledd[-2] };
  foreach($z in $bak){ if($z -match '^(search|google|bing|duckduckgo|startpage)([ -](search|s\u00f8k|at duckduckgo))?$|[ -]s\u00f8k$'){ return '' } };
  foreach($z in @($bak)+@($ledd[0])){ if($z -match '^r/\w+$'){ $z='Reddit' }elseif($z -eq 'Google Gemini'){ $z='Gemini' }; foreach($y in $navnene){ if($y -eq $z){ return [string]$y } } }; '' }
-$sangfil=Join-Path ([IO.Path]::GetDirectoryName($musfil)) 'sang.txt'; $mgr=$null; $mgn=-1;
+$sangfil=Join-Path ([IO.Path]::GetDirectoryName($musfil)) 'sang.txt'; $mgr=$null; $mgn=-1; $musapper=@(@('spotify',''),@('applemusicwin','Apple Music'),@('tidal','TIDAL'),@('^Chrome\._crx_cinhimbnkkghhklpknlkffjgod$','YouTube Music'));
 function VentPaa($op,$ty,[int]$ms){ $oppg=$ast.MakeGenericMethod($ty).Invoke($null,@($op)); if($oppg.Wait($ms)){ $oppg.Result } }
 function Sang([int]$nr){ try{
  if(-not $global:mgr){ if($nr -lt $global:mgn){ return }; $global:mgn=$nr+60; Add-Type -AssemblyName System.Runtime.WindowsRuntime; $global:ast=@([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation*1' })[0];
   $tm=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]; $global:tme=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]; $global:mgr=VentPaa ($tm::RequestAsync()) $tm 3000; if(-not $global:mgr){ return } };
- $sp=@($global:mgr.GetSessions() | Where-Object { $_.SourceAppUserModelId -match 'spotify' -and [string]$_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' })[0]; if(-not $sp){ return };
- $eg=VentPaa ($sp.TryGetMediaPropertiesAsync()) $global:tme 500; if(-not $eg -or -not $eg.Title){ return }; $tl=$sp.GetTimelineProperties(); $pos=($tl.Position-$tl.StartTime).TotalSeconds; if($tl.LastUpdatedTime.Year -gt 2000){ $pos+=([DateTimeOffset]::Now-$tl.LastUpdatedTime).TotalSeconds };
- Send @{k='mu';t=[string]$eg.Title;a=[string]$eg.Artist;p=[int][Math]::Max(0,$pos);l=[int][Math]::Max(0,($tl.EndTime-$tl.StartTime).TotalSeconds);al=[string]$eg.AlbumTitle} }catch{ $global:mgr=$null } };
+ $alle=@($global:mgr.GetSessions() | Where-Object { [string]$_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' }); $sp=$null; $app='';
+ foreach($mm in $musapper){ $sp=@($alle | Where-Object { $_.SourceAppUserModelId -match $mm[0] })[0]; if($sp){ $app=$mm[1]; break } }; if(-not $sp){ return };
+ $eg=VentPaa ($sp.TryGetMediaPropertiesAsync()) $global:tme 500; if(-not $eg -or -not $eg.Title){ return }; $ar=[string]$eg.Artist; $alb=[string]$eg.AlbumTitle; $tl=$sp.GetTimelineProperties(); $len=($tl.EndTime-$tl.StartTime).TotalSeconds;
+ if($app){ if([string]$eg.PlaybackType -eq 'Video' -or $len -le 0 -or $len -gt 1200){ return }; if($app -eq 'Apple Music'){ $dl=$ar.IndexOf(' '+[char]0x2014+' '); if($dl -gt 0){ if(-not $alb){ $alb=$ar.Substring($dl+3) }; $ar=$ar.Substring(0,$dl) } }; $ar=$ar -replace ' - Topic$',''; if(-not $ar.Trim()){ return } };
+ $pos=($tl.Position-$tl.StartTime).TotalSeconds; if($tl.LastUpdatedTime.Year -gt 2000){ $pos+=([DateTimeOffset]::Now-$tl.LastUpdatedTime).TotalSeconds };
+ Send @{k='mu';t=[string]$eg.Title;a=$ar;p=[int][Math]::Max(0,$pos);l=[int][Math]::Max(0,$len);al=$alb;ap=$app} }catch{ $global:mgr=$null } };
 function SpillListe([string]$steam,[string]$epic,[string]$epic2,[string[]]$hoyo,$apper){ $ut=New-Object Collections.ArrayList; $sett=@{};
  $legg={ param($b,$n,$d,$id,$gb,$ferdig,$op) $s='ok'; if(-not (Test-Path -LiteralPath $d)){ $s='borte' }elseif(-not $ferdig){ $s='venter' }; if(-not $sett[$b+$id]){ $sett[$b+$id]=1; [void]$ut.Add(@{b=$b;n=$n;d=$d;id=$id;gb=[Math]::Round([double]$gb/1GB,1);s=$s;o=[double]('0'+$op)}) } };
  $felt={ param($t,$k) $m=[regex]::Match($t,'(?im)^\s*\x22'+$k+'\x22\s+\x22((?:[^\x22\\]|\\.)*)\x22'); if($m.Success){ $m.Groups[1].Value -replace '\\(.)','$1' }else{ '' } };

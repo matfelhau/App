@@ -6,7 +6,7 @@ const moPaa=()=>lyPaa(),moPar=x=>{const P=[];for(let i=0;i+1<(x.mu||[]).length;i
 function moSkriv(alt){const t=pauset||!lyPaa()?'':playing()?'1':'2';if(!t)lySist=null;if(t===moSendt&&!alt)return;moSendt=t;return desk.fs.writeFile(DIR+'/sang.txt',t).catch(()=>{moSendt=null})}
 // Den samme sangen er ett stykke til den begynner på nytt. Når den begynte, er nå minus hvor langt den er kommet, men aldri før økta eller sangen før.
 function moSett(m,nå=Date.now()){
-  const t=String(m.t||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),a=String(m.a||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),p=Math.max(0,+m.p||0);if(!moPaa()||!t||!playing())return;
+  const t=String(m.t||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),a=String(m.a||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),p=Math.max(0,+m.p||0);if(!lyMed(m)||!t||!playing())return;
   const x=store.sess.findLast(y=>y.n===cur.n);if(!x||nå-x.e>6e4||nå<x.s)return;const S=store.sanger||=[];let i=S.findIndex(s=>s[0]===t&&s[1]===a);if(i<0){if(S.length>=MOMAKS)return;i=S.push([t,a])-1}
   const l=Math.round(+m.l)||0,al=String(m.al||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),s=S[i];if(l>0&&l<36e3&&!s[2]||al&&!s[3]){S[i]=[t,a,s[2]||(l>0&&l<36e3?l:0),s[3]||al];dirty=true}
   const L=x.mu||[],før=moSist?.x===x?moSist:null,samme=L.length&&L.at(-2)===i&&!(før&&p<før.p-5);moSist={x,p};if(samme||L.length>=MOOKT*2)return;
