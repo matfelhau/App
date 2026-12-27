@@ -2,13 +2,12 @@
 const V={
 challenges:()=>utfordringer(),
 oversikt(){
-  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a'),yes=(m,b)=>age()<1?'First day of tracking':`${dur(b)} yesterday`;
-  const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1),X=t=>Math.max(0,Math.min(100,((t-dayAt(0))/36e5-f)/(B.length-1)*100));
-  const lane=gameSess().filter(x=>x.e>+dayAt(0)+f*36e5).sort((a,b)=>(b.e-b.s)-(a.e-a.s)).map(x=>{const q=Math.min(97,X(x.s)),w=Math.max(3,X(x.e)-q);return`<div class="lane" style="left:${q}%;width:${w}%">${ico(x.n)}<span class="el">${esc(x.n)}</span></div>`}).join('');
+  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a');
+  const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1);
+  const M=mestHver();B.forEach((b,i)=>{const n=M[f+i];if(n)b.mest=n});
   return['Overview',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
-  kpi([['monitor','bl','On the PC today',dur(t),'',yes(t,y)],['gamepad-2','gr','Played today',dur(g),'',yes(g,mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',yes(a,mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Counts days with games']])+
-  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',lane),pcNow())+
-  `<section class="tb">${hdr('Most used today','','<a class="bt" href="#pc-tid">Show more</a>')}${table(['Program','Today','Share','Type'],rank(A).slice(0,6).map(([n,m])=>[name(n),dur(m),share(m,t),tag(visT(catOf(n)),hueC(catOf(n)))]),'The programs you use show up here.')}</section>`+dineSpill()];
+  kpi([['monitor','bl','On the PC today',dur(t),'',vanlig(undefined,y)],['gamepad-2','gr','Played today',dur(g),'',vanlig('c:Spill',mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',vanlig('c:AI',mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?sjuDager():'Counts days with games']])+
+  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',dagLag(B,f,M,h)),mestBrukt(A))+pcBand()+dineSpill()];
 },
 spill(){
   if(spillFane()==='bib')return bibside();
@@ -41,7 +40,7 @@ samlekort(){
   const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} of 10 h</span></div>${bar(x.m/6)}</div></div>`).join('');
   const kan=!K.length&&B?`<div class="vs">${hdr(`What ${esc(B.n)} can become`,'The card gets nicer the more you play')}<div class="vg">${[...RANG].reverse().map((r,i)=>`<div class="${i?'':'nx'}"><div aria-hidden="true">${kort({...B,m:r[1]*60},false,r[0]+':')}</div><b>${i?`${r[1]} hours`:`In ${igjen(B)}`}</b><span class="m">${r[0]}</span></div>`).join('')}</div></div>`:'';
   const neste='<div class="ny">'+ic('lock')+'<b>Next card</b><span class="m">Play a new game<br>for 10 hours</span></div>';
-  return['Cards',K.length?`${fl(K.length,'card')} in your collection. ${new Date().getMonth()===11?neste1:'Every game gets its own.'}`:'Every game gets its own card after 10 hours.',serieValg()+(own&&K.length?`<button class="bt bk" data-do="kortbilde">${ic('image')}Save as image</button>`:''),
+  return['Cards',K.length?`${fl(K.length,'card')} in your collection. ${new Date().getMonth()===11?neste1:'Every game gets its own.'}`:'Every game gets its own card after 10 hours.',serieValg()+(own&&K.length?`<button class="bt" data-do="kortkopi">${ic('copy')}Copy card</button><button class="bt bk" data-do="kortbilde">${ic('image')}Save as image</button>`:''),
   K.length?kortvei(K,P,B):`<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} to go</b><span class="m">until ${esc(B.n)} becomes a bronze card</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Your first card</b><span class="m">Play one game for 10 hours in total<br>and it shows up here.</span></div></div>'}${kan?'':regler}</section>
   <section>${kan}${K.length?hdr('Your collection','',N?`<span class="m">${esc(N.n)} is ${igjen(N)} away from ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('In progress',K.length?'':'Time counts by itself while you play')}${vei}</div>`:K.length?'':hdr('In progress')+empty('The games you play show up here with how far there is to go.')}</section></div>`];
 },
