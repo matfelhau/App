@@ -5,6 +5,9 @@
    "Game Market: Today is a living graph like the short ones, and 1 and 5 minutes can be shown as candlesticks",
    "Compare on Time and stats: search for a game in the list, and what you picked follows along when you press See more",
    "The bar at the bottom is new: the song to the left, the buttons in the middle, and lyrics, volume and how hard your PC works to the right",
+   "Overview shows clearly which game you are playing: a brighter picture, with the name and icon of the game in large",
+   "The time you spend in games and programs is shown as calm blocks, with the icon in the middle and the colour as a thin line",
+   "The project your AI works on: one number for how long it worked, and your own day in fewer, wider blocks. Press a block to see everything in it",
    "Game cards are calmer: Play is one round button that never moves, and the store names are gone. Choose how large the pictures are in Settings, under Look",
    "Every long list in MAYA has a search field",
    "Time and stats: the graph shows which game you played most each day",
@@ -18,11 +21,15 @@
   "r": [
    "Time and stats, Cards and PC time open about twice as fast",
    "The box with the numbers was hidden behind the graph when it filled the window",
-   "Marking a time in Your day is right on the two days the clocks change"
+   "Marking a time in Your day is right on the two days the clocks change",
+   "The Edit button on Overview no longer turns white when you point at it",
+   "The picture on Overview stays in place while you edit the page",
+   "MAYA and Codex have their own icons in every list",
+   "Days in a row is easier to read"
   ],
   "d": "2026-12-27T21:39Z"
-  },
-  {
+ },
+ {
   "v": "0.87.0",
   "n": [
    "AI has its own page: who is working, who waits for you, and every agent under each session",

@@ -34,6 +34,18 @@
   "b": "-"
  },
  {
+  "t": "Overview shows clearly which game you are playing: a brighter picture, with the name and icon of the game in large",
+  "b": "-"
+ },
+ {
+  "t": "The time you spend in games and programs is shown as calm blocks, with the icon in the middle and the colour as a thin line",
+  "b": "-"
+ },
+ {
+  "t": "The project your AI works on: one number for how long it worked, and your own day in fewer, wider blocks. Press a block to see everything in it",
+  "b": "-"
+ },
+ {
   "t": "Game cards are calmer: Play is one round button that never moves, and the store names are gone. Choose how large the pictures are in Settings, under Look",
   "b": "-"
  },
