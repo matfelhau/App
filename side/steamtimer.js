@@ -2,7 +2,7 @@
 // Nøkkelen sendes rett til hovedprogrammet og beholdes ikke her. Timene ligger i store.foer, og store.steam er spillene som kom fra Steam.
 let harNokkel=null;
 const steamLes=async v=>JSON.parse(await desk.fs.readFile('steamtimer:'+v,'utf8'));
-const sjekkNokkel=()=>{if(own&&harNokkel===null){harNokkel=false;desk.fs.readFile('steamnokkel:','utf8').then(v=>{harNokkel=v==='1';if(page==='innstillinger'||page==='spill'&&sideNavn)soft()}).catch(()=>{})}return harNokkel};
+const sjekkNokkel=()=>{if(own&&harNokkel===null){harNokkel=false;desk.fs.readFile('steamnokkel:','utf8').then(v=>{harNokkel=v==='1';if(page==='innstillinger'||page==='spill')soft()}).catch(()=>{})}return harNokkel};
 const STEAMFEIL={form:'That doesn’t look like a Steam key. It is 32 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Steam did not accept this key.',nett:'Could not reach Steam. Try again.',privat:'Steam didn’t send any games for this account. Check that the key belongs to the same account.',lenke:'Couldn’t find that profile. Paste the whole link to your Steam profile.',svar:'Steam didn’t answer the way it should. Try again later.',mangler:'Paste your key first.'};
 const steamFeil=e=>STEAMFEIL[/STEAM: (\w+)/.exec(e.message)?.[1]]||'Something went wrong: '+grunn(e);
 // Steam-tallet har også med tiden MAYA har målt. Bare resten legges til, og aldri dobbelt.
