@@ -66,7 +66,7 @@ addEventListener('pointerup',()=>sgDrag=null);addEventListener('pointercancel',(
 const sgHvem=()=>sideFor(medNavn(sideNavn));
 
 /* Ruta til venstre: kortet eller når du spiller. Trykker du på en uke eller på Sessions, tar øktene plassen. */
-const sgSider=n=>[...(catOf(n)==='Spill'&&!sgInfo(n).ikkekort?['kort']:[]),...(age()>=7?['naar']:[])];
+const sgSider=n=>[...(catOf(n)==='Spill'&&!sgInfo(n).ikkekort?['kort']:[]),...(age()>=7?['naar']:[]),...(SBV.length?['bilder']:[])];
 function sgNaar(n,S){
   const d=[0,1,2,3,4,5,6].map(()=>[0,0]),K=Math.min(83,Math.max(0,age())),H=Array(24).fill(0);for(let k=0;k<=K;k++){const i=(dayAt(k).getDay()+6)%7;d[i][0]+=mins(k,'a:'+n);d[i][1]++}
   const s=d.map(([m,c])=>c?m/c:0),M=Math.max(1,...s),fra=+dayAt(83);
@@ -81,8 +81,8 @@ function sgOkter(x,S){
 }
 function sgRute(x,S,g){
   const n=sideFor(x);if(sgListe)return`<div class="sgx">${sgOkter(x,S)}</div>`;const A=sgSider(n);if(!A.length)return'';const v=A.includes(sgInfo(n).rute)?sgInfo(n).rute:A[0],pil=(d,t,i)=>`<button class="bt uten ikon liten" data-do="sgbla" data-id="${d}" aria-label="${t}">${ic(i)}</button>`;
-  const ak=aaretsKort(n)||g,tekst=v==='naar'?'When you play':ak.serie&&ak.serie<iAar()?`Your ${ak.serie} card. The ${iAar()} card starts when you play again`:over(ak.m)?`${kvIgjen(ak)} to ${over(ak.m)[0].toLowerCase()}`:'Holo, the highest there is';
-  const h=v==='naar'?`<div class="sgx">${sgNaar(n,S)}</div>`:`<button class="kk" data-do="tilkort" data-id="${esc(n)}" aria-label="Open the card for ${esc(vis(n))}">${kort(ak,false,ak.serie?ak.serie+':':'')}</button>`;
+  const ak=aaretsKort(n)||g,tekst=v==='bilder'?'Pictures':v==='naar'?'When you play':ak.serie&&ak.serie<iAar()?`Your ${ak.serie} card. The ${iAar()} card starts when you play again`:over(ak.m)?`${kvIgjen(ak)} to ${over(ak.m)[0].toLowerCase()}`:'Holo, the highest there is';
+  const h=v==='bilder'?sgAlbum():v==='naar'?`<div class="sgx">${sgNaar(n,S)}</div>`:`<button class="kk" data-do="tilkort" data-id="${esc(n)}" aria-label="Open the card for ${esc(vis(n))}">${kort(ak,false,ak.serie?ak.serie+':':'')}</button>`;
   return h+(A.length>1?`<div class="sgv">${pil(-1,'Show the previous one','chevron-left')}<span class="m">${tekst}</span>${pil(1,'Show the next one','chevron-right')}</div>`:v==='kort'?`<p class="m">${tekst}</p>`:'');
 }
 function sgDel(x,S,g){
@@ -131,7 +131,7 @@ const SGDO={
   sgtid:()=>sgMeny('sgtid',sgPerioder(sgHvem()).map(([k,t])=>['calendar',t,()=>{sgTid=k;sgRekke=false;draw()},{valgt:k===sgTid}])),
   sgvalg:()=>{const x=medNavn(sideNavn),n=sideFor(x),I=sgInfo(n),teller=catOf(n)!==HIDE;sgMeny('sgvalg',[
     ...(has(store.apps,n)?[['timer','Count the time',()=>{const a=store.apps[n];store.apps[n]=teller?{...a,c:HIDE,u:1}:{...a,c:'Spill',u:1};undone=()=>store.apps[n]=a;save();draw();say(teller?`${vis(n)} is no longer counted.`:`${vis(n)} is counted again.`,true)},{paa:teller}]]:[]),
-    ...(teller?[['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),null,...(I.lenker||[]).slice(0,10).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
+    ...(teller?[['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).slice(0,10).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
   sglenker:()=>{const L=sgInfo(sgHvem()).lenker||[];if(!L.length)return sgLenke();sgMeny('sglenker',[...L.slice(0,12).map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),null,['plus','Add link',()=>sgLenke()]])},
   sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgko',[['x','Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=(store.ko||[]).filter(n=>koQ(n)===q);if(!Q.length)return sgKoInn(x,0);
     sgMeny('sgko',[['plus','First',()=>sgKoInn(x,0)],...Q.slice(0,6).map((n,i)=>[spillIko(medNavn(n)),`After ${medNavn(n).n}`,()=>sgKoInn(x,i+1)]),...(Q.length>6?[['plus','Last',()=>sgKoInn(x,Q.length)]]:[])])},
