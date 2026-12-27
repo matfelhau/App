@@ -47,6 +47,7 @@ async()=>{ // Claude mens du var borte, og prosjektet du bygger på
 async()=>{ // Dag 100
   const p=await apne(DD(99),'oversikt',LS);let t=await p.t('main');ok('dag 100',/Day 100 with MAYA/.test(t)&&/Everything since Friday, 18 September 2026/.test(t),t.slice(0,400));await bilde(p,'dag100');await p.click('[data-do=rdlukk]');await p.clock.runFor(100);ok('kan lukkes',!/Day 100/.test(await p.t('main')));await p.context().close();const q=await apne(DD(98),'oversikt',LS);ok('ikke dag 99',!/with MAYA/.test(await q.t('main')));await q.context().close()},
 async()=>{ // Streken mot i går
-  const d=DD(10);d.days[dag(1)]=dagAv([['Beta',s(16),s(21)]]);const p=await apne(d,'oversikt',LS);await p.evaluate(()=>window.__send({k:'f',n:'Beta',p:'c:\\b.exe',t:'Beta',i:0})).catch(()=>{});await p.clock.runFor(6000);ok('ingen strek når du ikke spiller, eller klokka du går forbi',await p.locator('.pastr').count()===0||/5 h at \d\d:\d\d/.test(await p.t('.pastr')),await p.t('.kp'));console.log('strek:',await p.locator('.pastr').count());await p.context().close()},
+  const d=DD(10);d.days[dag(1)]=dagAv([['Beta',s(16),s(21)]]);const p=await apne(d,'oversikt',LS);ok('ingen strek når du ikke spiller',await p.locator('.pastr').count()===0);await p.evaluate(()=>window.__send({k:'t',n:'beta',p:'',d:'Beta',t:'',i:0}));await p.clock.runFor(6000);
+  ok('klokka du går forbi i går',/5 h at 22:(28|29|30)/.test(await p.t('.pastr').catch(()=>'')),await p.t('.kp'));await bilde(p,'strek','.kp');await p.context().close()},
 ].map(f=>f().catch(e=>ok('stoppet: '+e.message.slice(0,300),false))));
 ok('ingen feil på sidene',!errs.length,errs);console.log(`${pass} ok, ${feil} feil`);await b.close();process.exit(feil?1:0)})();
