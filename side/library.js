@@ -26,7 +26,7 @@ const storIko=x=>{const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i clas
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
 function settBilder(){
-  for(const e of document.querySelectorAll('[data-pic],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.ikn),i=x&&(e.dataset.pic?spillBilde(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;e.replaceChildren(k)}
+  for(const e of document.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?spillBilde(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;e.replaceChildren(k)}
 }
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
