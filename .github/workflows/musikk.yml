@@ -1,0 +1,14 @@
+name: Musikk
+on: { push: { branches: ['prove/musikk'] } }
+jobs:
+  musikk:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
+      - run: npm ci
+      - run: npx electron musikk-test.js
+        shell: bash
