@@ -1,0 +1,74 @@
+/* Sessions: visningen Year med hver dag i året, og Every session når ett spill er valgt. Settes inn foran start.js av build.py. */
+// oaV er året som vises (0 er det nyeste), asUt utsnittet i Every session som [første økt, siste økt] i tid, og asN spillet det gjelder for.
+let oaV=0,asUt=null,asN='',asDrar=null,asNett=0;
+const oaSkift=(m,p)=>pluss(p,1)===m;
+// Den lengste rekka av dager på rad i en sortert liste, som [antall, siste dag].
+function oaRekke(K){let r=0,b=[0,''],f='';for(const k of K){r=f&&oaSkift(k,f)?r+1:1;f=k;if(r>b[0])b=[r,k]}return b}
+// Dagen som er åpen under kalenderen. D er øktene per dag.
+const aapenDag=(D,L)=>{const pg=L.find(pagar);return apen&&D.has(apen)?`<section class="mdd"><h2>${fmt(from(apen),{weekday:'long',day:'numeric',month:'long',...(apen.startsWith(iAar())?{}:{year:'numeric'})})}</h2>${dagBoks(apen,D.get(apen),x=>x===pg,rekorder(),new Set([...D].filter(d=>d[1].length).map(d=>d[0])))}</section>`:''};
+const perDag=L=>{const D=new Map;for(const x of L){const k=key(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}return D};
+/* ---------- Year ---------- */
+function oaSide(S,L){
+  const nå=key(Date.now()),iår=+nå.slice(0,4),f=+key(S[0].s).slice(0,4);if(!oaV||oaV>iår||oaV<f)oaV=iår;
+  const y=String(oaV),V=L.filter(x=>key(x.s).startsWith(y)),D=perDag(V),alle=perDag(S.filter(x=>key(x.s).startsWith(y)&&delMin(x)>=.5)),K=[...D.keys()].sort(),G=perSpill(V),ett=valgteS.length===1&&valgteS[0],valg=valgteS.length||delV;
+  if(slettet?.k.startsWith(y)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
+  const fra=[y+'-01-01',Object.keys(store.days).sort()[0]||nå,key(S[0].s)].sort(),start=fra[0]===y+'-01-01'?[y+'-01-01',[fra[1],fra[2]].sort()[0]].sort()[1]:y+'-01-01',slutt=oaV===iår?nå:y+'-12-31',dager=Math.round((until(slutt)-until(start))/1)+1;
+  const[rk,re]=oaRekke(K),l=V.reduce((m,x)=>!m||x.m>m.m?x:m,null),dm=k=>fmt(from(k),{day:'numeric',month:'long'});
+  const pil=(d,t,av)=>`<button class="bt" data-do="oabla" data-id="${d}" aria-label="${t}" ${av?'aria-disabled="true"':''}>${ic('chevron-down')}</button>`;
+  // De mest spilte i året, uansett hva som er valgt, så du kan bytte med ett trykk.
+  const topp=perSpill([...alle.values()].flat()).slice(0,4);
+  const rute=k=>{const t=dm(k);if(k>nå)return'<i class="oakom"></i>';const Q=D.get(k);if(!Q?.length)return Q?`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" aria-label="${t}, deleted"></button>`:`<i class="${alle.has(k)?'oasv':'oanei'}" data-tip="${t}\n${alle.has(k)?ett?`No ${esc(vis(ett))}`:'Other games':k<start?'Before MAYA':'No games'}"></i>`;
+    const P=perSpill(Q),n=P[0]?.[0]||Q[0].n,s=dur(delSum(Q));return`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" style="--q:${spillfarge(n)}" aria-label="${t}, ${s}, most ${esc(vis(n))}" data-tip="${t}\t${s}${P.slice(0,4).map(([g,m])=>`\n${esc(vis(g))}\t${dur(m)}`).join('')}">${ico(n)}</button>`};
+  return`<section class="oah"><div class="t"><div><h2>${oaV===iår?`${y} so far`:y}</h2><p class="m">${dm(start)} to ${dm(slutt)}</p></div><div class="pil">${pil(-1,'Year before',oaV<=f)}${pil(1,'Year after',oaV>=iår)}</div></div></section>`+
+  kpi([['clock','bl',ett?`In ${esc(vis(ett))}`:'Played',dur(delSum(V)),'',fl(V.length,'session')],['calendar','li',ett?'Days with it':'Days with games',nf(K.length),'',`of ${fl(dager,'day')}${oaV===iår?' so far':''}`],['flame','or','Most days in a row',fl(rk,'day'),'',rk?re===nå||re===pluss(nå,-1)?'Still going':`Ended ${dm(re)}`:'No games yet'],['timer','li','Longest session',l?dur(l.m):'–','',l?`${ett?'':esc(vis(l.n))+', '}${dm(key(l.s))}`:'No sessions yet']])+
+  `<section>${hdr('Every day',valg?`${ett?`The days you played ${esc(vis(ett))}`:'The days that match'}. The others are faded`:'The colour is the game you played the most that day',topp.length>1?`<div class="oag" role="group" aria-label="Show one game">${topp.map(([n,m])=>`<button class="bt" data-do="oaspill" data-id="${esc(n)}" aria-pressed="${n===ett}">${ico(n)}<span class="el">${esc(vis(n))}</span><span class="m">${m<60?dur(m):nf(Math.round(m/60))+' h'}</span></button>`).join('')}</div>`:'')}
+  <div class="oar"><span></span>${Array.from({length:31},(_,i)=>`<s ${(i+1)%5&&i?'class="sm"':''}>${i+1}</s>`).join('')}<span></span>${Array.from({length:12},(_,m)=>{const ym=y+'-'+p2(m+1),n=new Date(oaV,m+1,0).getDate(),t=delSum(V.filter(x=>mkey(x.s)===ym));return`<button class="oam" data-do="mnd" data-id="${ym}" ${ym>nå.slice(0,7)||ym<mndForst(S)?'disabled':''} aria-label="Open ${mnavn(ym,{month:'long'})}">${mnavn(ym,{month:'short'}).slice(0,3)}</button>${Array.from({length:31},(_,i)=>i<n?rute(ym+'-'+p2(i+1)):'<i></i>').join('')}<b>${t>=30?nf(Math.round(t/60))+' h':t>=.5?dur(t):''}</b>`}).join('')}</div>${V.length?'':`<p class="m mdt">No sessions in ${y}${delV||valgteS.length?' with these choices':''}.</p>`}</section>`+aapenDag(D,L);
+}
+/* ---------- Every session ---------- */
+// Alle øktene i ett spill, eldst først, og de som er med i utsnittet.
+const asListe=()=>gameSess().filter(x=>x.n===valgteS[0]&&(!delV||delMin(x)>=.5)).sort((a,b)=>a.s-b.s);
+const asValgt=Q=>asUt&&asN===valgteS[0]?Q.filter(x=>x.s>=asUt[0]&&x.s<=asUt[1]):[];
+// Søylene. Få økter blir knapper, mange blir én tegning som svarer på musa. V er utsnittet, og fra er nummeret på den første.
+function asGraf(Q,V,fra,merker){
+  const N=Q.length,M=Q.map(x=>delMin(x)),st=Math.max(...M),steg=st<=45?15:st<=120?30:st<=240?60:st<=480?120:Math.ceil(st/240)*60,top=Math.max(st*1.04,steg),y=m=>m/top*100,inne=new Set(V),sti=f=>Q.map((x,i)=>f(x)?`M${(i+.12).toFixed(2)} 100V${(100-Math.max(1,y(M[i]))).toFixed(2)}h.76V100Z`:'').join(''),få=N<=62;
+  const linjer=[];for(let m=steg;m<=st;m+=steg)linjer.push(`<u style="bottom:${y(m).toFixed(2)}%"><span>${steg<60?dur(m):nf(m/60)+' h'}</span></u>`);
+  const tekst=x=>`${fmt(x.s,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}, ${klok(x.s)}`;
+  return`<div class="asg ${V.length?'aslav':''}" style="--q:${spillfarge(Q[0].n)}">${linjer.join('')}<div class="asb" data-as="${fra}" data-n="${N}">${få?Q.map((x,i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}" class="${V.length&&!inne.has(x)?'assv':''}" style="--h:${Math.max(1,y(M[i])).toFixed(2)}%" aria-label="${tekst(x)}, ${dur(M[i])}" data-tip="${tekst(x)}\t${dur(M[i])}"></button>`).join(''):`<svg viewBox="0 0 ${N} 100" preserveAspectRatio="none" role="img" aria-label="${fl(N,'session')}, the longest ${dur(st)}">${V.length?`<path d="${sti(x=>!inne.has(x))}" opacity=".28"/><path d="${sti(x=>inne.has(x))}"/>`:`<path d="${sti(()=>1)}"/>`}</svg>`}</div><div class="asa">${merker}</div></div>`;
+}
+// Månedene under søylene, så langt fra hverandre at de kan leses. Trykk viser bare den måneden.
+function asMaaneder(Q){
+  const A=[];let f='',p=-99;const bred=$('main').clientWidth>700?7:15;Q.forEach((x,i)=>{const m=mkey(x.s);if(m===f)return;f=m;const q=i/Q.length*100,å=!A.length&&!m.startsWith(iAar())||m.endsWith('-01');if(q-p>=bred&&q<=100-bred/2){A.push(`<button data-do="asmnd" data-id="${m}" style="left:${q.toFixed(2)}%" title="See ${mnavn(m,{month:'long',year:'numeric'})}">${mnavn(m,{month:'short'}).slice(0,3)}${å?' '+m.slice(0,4):''}</button>`);p=q+(å?bred*.6:0)}});return A.join('');
+}
+const asTittel=V=>{const a=key(V[0].s),b=key(V.at(-1).s),y=b.startsWith(iAar())?{}:{year:'numeric'};return a.slice(0,7)===b.slice(0,7)?asUt[2]?mnavn(asUt[2],{month:'long',...y}):a===b?fmt(from(a),{day:'numeric',month:'long',...y}):`${+a.slice(8)}–${fmt(from(b),{day:'numeric',month:'long',...y})}`:`${fmt(from(a),{...SH,...(a.slice(0,4)===b.slice(0,4)?{}:{year:'numeric'})})} – ${fmt(from(b),{...SH,...y})}`};
+const typiskM=Q=>{const M=Q.filter(x=>x.m>=5).map(x=>delMin(x)).sort((a,b)=>a-b);return M.length?M[Math.floor((M.length-1)/2)]:0};
+function alleSide(){
+  const Q=asListe(),n=valgteS[0];if(!Q.length)return'';const V=asValgt(Q);if(!V.length)asUt=null;const U=V.length?V:Q,B=[...U].sort((a,b)=>Math.round(delMin(b))-Math.round(delMin(a))||b.s-a.s),t=typiskM(U),over=U.filter(x=>delMin(x)>=120).length,dt=x=>fmt(x.s,{day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),halv=Math.floor(U.length/2),A1=U.slice(0,halv),A2=U.slice(halv);
+  return`<section class="ass">${hdr('From the first to the last',Q.length>1?'One bar for each session. Drag over the part you want to see':'The next ones show up here')}${asGraf(Q,V,0,asMaaneder(Q))}</section>${V.length?`<section class="ass">${hdr(asTittel(V),`${fl(V.length,'session')}, ${dur(delSum(V))}`,'<button class="bt" data-do="asalle">Show all</button>')}${asGraf(V,[],Q.indexOf(V[0]),V.length<=62?V.map((x,i)=>i%Math.ceil(V.length/($('main').clientWidth>700?16:7))?'':`<span style="left:${((i+.5)/V.length*100).toFixed(2)}%">${+key(x.s).slice(8)}</span>`).join(''):asMaaneder(V))}</section>`:''}`+
+  kpi([['history','bl','Sessions',nf(U.length),'',V.length?`of ${nf(Q.length)}`:`Since ${dt(Q[0])}`],['timer','or','The longest',dur(delMin(B[0])),'',dt(B[0])],['clock','li','Usual length',t?dur(t):'–','','The one in the middle'],['trending-up','gr','Over two hours',nf(over),'',`${Math.round(over/U.length*100)}% of the sessions`]])+
+  `<section class="lge en" style="--q:${spillfarge(n)}"><div>${hdr('The longest','')}${B.slice(0,8).map((x,i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(delMin(x))}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})})}</span></span>${bar(delMin(x)/delMin(B[0])*100)}</span></button>`).join('')}</div>${U.length>=20&&!V.length?`<div class="asf">${hdr('Then and now','The usual length in each half')}${[['First '+fl(A1.length,'session'),A1],['Last '+fl(A2.length,'session'),A2]].map(([o,H])=>`<div><span>${o}<span class="m">${fmt(H[0].s,{month:'short',year:'numeric'})} to ${fmt(H.at(-1).s,{month:'short',year:'numeric'})}</span></span><b>${dur(typiskM(H))}</b></div>`).join('')}</div>`:''}</section>`;
+}
+/* Musa over søylene: én økt om gangen, og dra for å se nærmere. */
+const asNr=(b,x)=>{const r=b.getBoundingClientRect(),n=+b.dataset.n;return Math.max(0,Math.min(n-1,Math.floor((x-r.left)/r.width*n)))};
+addEventListener('pointermove',e=>{
+  if(asDrar){const b=document.querySelector(`.asb[data-as="${asDrar.a}"]`);if(!b)return asDrar=null;const i=asNr(b,e.clientX);if(!asDrar.paa&&Math.abs(e.clientX-asDrar.x)<5)return;asDrar.paa=true;asDrar.til=i;const n=+b.dataset.n,[f,t]=[Math.min(asDrar.fra,i),Math.max(asDrar.fra,i)];let m=b.querySelector('.asm');if(!m){m=document.createElement('i');m.className='asm';b.append(m)}m.style.left=f/n*100+'%';m.style.width=(t-f+1)/n*100+'%';return}
+  const b=e.target.closest?.('.asb');if(!b?.querySelector('svg'))return;const x=asListe()[+b.dataset.as+asNr(b,e.clientX)];if(x)b.dataset.tip=`${fmt(x.s,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}, ${klok(x.s)}\t${dur(delMin(x))}`;
+},true);
+addEventListener('pointerdown',e=>{const b=!e.button&&e.target.closest?.('.asb');if(b&&+b.dataset.n>1)asDrar={a:b.dataset.as,x:e.clientX,fra:asNr(b,e.clientX),svg:!!b.querySelector('svg')}});
+addEventListener('pointerup',()=>{
+  const d=asDrar;asDrar=null;if(!d)return;const Q=asListe(),a=+d.a;
+  if(d.paa){asNett=Date.now();const f=Q[a+Math.min(d.fra,d.til)],t=Q[a+Math.max(d.fra,d.til)];if(f&&t){asUt=[f.s,t.s];asN=valgteS[0];draw()}}else if(d.svg&&Q[a+d.fra])OKMDO.oktlang(JSON.stringify([Q[a+d.fra].s,Q[a+d.fra].n]));
+});
+addEventListener('pointercancel',()=>{asDrar=null;document.querySelector('.asm')?.remove()});
+// Slippet etter å ha dratt er ikke et trykk på økta under musa.
+addEventListener('click',e=>{if(asNett&&Date.now()-asNett<300&&e.target.closest?.('.asb')){e.stopPropagation();e.preventDefault()}asNett=0},true);
+const OADO={oabla:d=>{const y=oaV+ +d,S=gameSess();if(!S.length||y<+key(S[0].s).slice(0,4)||y>new Date().getFullYear())return;oaV=y;apen='';draw()},
+  oaspill:n=>{valgteS=valgteS.length===1&&valgteS[0]===n?[]:[n];draw()},asalle:()=>{asUt=null;draw()},
+  asmnd:m=>{const V=asListe().filter(x=>mkey(x.s)===m);if(!V.length)return;asUt=[V[0].s,V.at(-1).s,m];asN=valgteS[0];draw()},
+  // Fra siden for økta: alle øktene i det spillet.
+  asse:n=>{svUt=null;velgSpill(n);mnd='';oktV='lengst';delV='';apen='';oktMrk='';asUt=null;location.hash='okter'}};
+// Måneden mot den før, fram til like mange dager og timer når den ikke er over.
+function motMnd(L,m,sum){
+  const f=mndFlytt(m,-1),F=Object.keys(store.days).sort()[0],nå=mkey(Date.now())===m,a=+from(f+'-01');if(!F||F>f+'-01')return'';
+  const b=Math.min(+from(m+'-01'),nå?a+Date.now()-+from(m+'-01'):Infinity),v=add(L.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b))),d=Math.round(sum)-Math.round(v),n=mnavn(f,{month:'long'})+(nå?' by now':'');
+  return`<span class="mdmot ${d>=10?'mdopp':''}" data-tip="${n}\t${dur(v)}">${Math.abs(d)<10?`About the same as ${n}`:`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${n}`}</span>`;
+}
