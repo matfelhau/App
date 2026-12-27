@@ -10,6 +10,13 @@ $mus='[DllImport(~user32.dll~)] static extern IntPtr GetForegroundWindow(); [Dll
  static void Loop(){ try{ SetThreadDpiAwarenessContext((IntPtr)(-1)); }catch{} IntPtr w=IntPtr.Zero; string s=null; bool ok=false, har=false; int i=0; PT a=new PT(), b; while(true){ IntPtr h=GetForegroundWindow(); string f=fri; if(h!=w || f!=s || ++i>=20){ if(h!=w) har=false; w=h; s=f; i=0; ok=Ok(h, f); } if(!ok){ har=false; System.Threading.Thread.Sleep(500); continue; } Kall++; if(GetCursorPos(out b)){ if(har){ double x=b.x-a.x, y=b.y-a.y; if(x!=0 || y!=0) lock(laas){ double l=Math.Sqrt(x*x+y*y), g; sum+=l; per.TryGetValue(navn, out g); per[navn]=g+l; } } a=b; har=true; } else har=false; System.Threading.Thread.Sleep(50); } }'.Replace('~',[string][char]34);
 $musok=$false; try{ Add-Type -Namespace AltMulig -Name Mus -MemberDefinition $mus -ErrorAction Stop; $musok=$true }catch{};
 $musfil=$env:ALTMULIG_MUS; if(-not $musfil){ $musfil=Join-Path $env:LOCALAPPDATA 'AltMulig/app/mus.txt' };
+$nsfil=Join-Path ([IO.Path]::GetDirectoryName($musfil)) 'nettsteder.txt'; $nsfast=@('YouTube','Twitch','Netflix','ChatGPT','Claude','Gemini','Reddit');
+function Nettsted([string]$tit,$navnene){
+ $q=[regex]::Match($tit,' [-\u2013\u2014] (Google Chrome|Microsoft\S* Edge|Mozilla Firefox|Brave|Opera|Vivaldi|Arc|Zen Browser)$','IgnoreCase'); $edge=$q.Success -and $q.Value -match 'edge'; if($q.Success){ $tit=$tit.Substring(0,$q.Index) };
+ $tit=$tit -replace ' (og|and) \d+ [^-\u2013\u2014]*(?=$| [-\u2013\u2014] )','' -replace '^\(\d+\+?\)\s*','';
+ $ledd=@([regex]::Split($tit,'\s+[-\u2013\u2014|:\u2022\u00b7]\s+') | ForEach-Object { $_.Trim() }); $bak=@($ledd[-1]); if($edge -and $ledd.Count -gt 1){ $bak+=$ledd[-2] };
+ foreach($z in $bak){ if($z -match '^(search|google|bing|duckduckgo|startpage)([ -](search|s\u00f8k|at duckduckgo))?$|[ -]s\u00f8k$'){ return '' } };
+ foreach($z in @($bak)+@($ledd[0])){ if($z -match '^r/\w+$'){ $z='Reddit' }elseif($z -eq 'Google Gemini'){ $z='Gemini' }; foreach($y in $navnene){ if($y -eq $z){ return [string]$y } } }; '' }
 function SpillListe([string]$steam,[string]$epic,[string]$epic2,[string[]]$hoyo,$apper){ $ut=New-Object Collections.ArrayList; $sett=@{};
  $legg={ param($b,$n,$d,$id,$gb,$ferdig,$op) $s='ok'; if(-not (Test-Path -LiteralPath $d)){ $s='borte' }elseif(-not $ferdig){ $s='venter' }; if(-not $sett[$b+$id]){ $sett[$b+$id]=1; [void]$ut.Add(@{b=$b;n=$n;d=$d;id=$id;gb=[Math]::Round([double]$gb/1GB,1);s=$s;o=[double]('0'+$op)}) } };
  $felt={ param($t,$k) $m=[regex]::Match($t,'(?im)^\s*\x22'+$k+'\x22\s+\x22((?:[^\x22\\]|\\.)*)\x22'); if($m.Success){ $m.Groups[1].Value -replace '\\(.)','$1' }else{ '' } };
@@ -29,13 +36,13 @@ function SpillListe([string]$steam,[string]$epic,[string]$epic2,[string[]]$hoyo,
  ,@($ut) };
 $names=@{}; $dirs=@{}; $i=-1;
 while($true){ $i++;
- $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag='';
+ $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag=''; $kn='';
  if($id -gt 0){ $n=[string](Get-Process -Id $id).ProcessName; $key=[string]$id+$n; $x=$names[$key];
   if(-not $x){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath; if(-not $path){ try{ $path=[AltMulig.Win]::PathOf($id) }catch{} }; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $x=@{p=$path;d=$d}; $names[$key]=$x };
   if($n -match '^javaw?$'){ if([AltMulig.Win]::Title() -match 'Minecraft'){$tag='Minecraft'} }
-  elseif($n -match '^(chrome|msedge|firefox|brave|opera|vivaldi|arc|zen)$'){ if([AltMulig.Win]::Title() -match '^.*(YouTube|Twitch|Netflix|ChatGPT|Claude|Gemini|Reddit)(?=( [-\u2013\u2014] [^-\u2013\u2014]*){1,2}$| (og|and) \d+|$)'){$tag=$Matches[1]} } };
+  elseif($n -match '^(chrome|msedge|firefox|brave|opera|vivaldi|arc|zen)$'){ $tit=[string][AltMulig.Win]::Title(); $ns=$nsfast; $kand=''; try{ foreach($r in [IO.File]::ReadAllLines($nsfil)){ if($r.StartsWith('?')){ $kand=$r.Substring(1) }elseif($r){ $ns+=$r } } }catch{}; $tag=[string](Nettsted $tit $ns); if($kand -and (Nettsted $tit @($kand))){ $kn=$kand } } };
  $m=0; $mq=''; if($musok){ try{ [AltMulig.Mus]::Fri([IO.File]::ReadAllText($musfil)) }catch{}; $m=[int][AltMulig.Mus]::Take(); $mq=[string][AltMulig.Mus]::Del };
- Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq};
+ Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq;kn=$kn};
  if($i % 3 -eq 0){ $o=Get-CimInstance Win32_OperatingSystem; $c=(Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter 'Name=''_Total''').PercentProcessorTime; $g=$null; $gs=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -Filter 'Name like ''%engtype_3D'''); if($gs.Count){ $g=[int][Math]::Min(100,($gs | Measure-Object UtilizationPercentage -Sum).Sum) };
   $pr=@(Get-Process); $top=@($pr | Group-Object ProcessName | ForEach-Object { @{n=$_.Name;m=[int](($_.Group | Measure-Object WorkingSet64 -Sum).Sum/1MB)} } | Sort-Object { $_.m } -Descending | Select-Object -First 6);
   if($o){ Send @{k='f';c=[int]$c;g=$g;r=[int](100-100*$o.FreePhysicalMemory/$o.TotalVisibleMemorySize);top=$top;w=@($pr | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.ProcessName.ToLowerInvariant() } | Sort-Object -Unique)} } };
@@ -55,7 +62,7 @@ while($true){ $i++;
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  if(m.k==='t'){seen(m);varselBorte(x=>x==='maaling')}musFri(m);
+  if(m.k==='t'){nsSett(m);seen(m);varselBorte(x=>x==='maaling')}musFri(m);
   if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
@@ -64,7 +71,7 @@ function take(line){
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);loggMaal(m);spillVakt();etterVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  pauseVakt(m);loggMaal(m);trayTekst();spillVakt();etterVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;
@@ -72,13 +79,13 @@ async function run(){
     if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
     if(!loaded){await load();hentAuto();hentDisk();settTast()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
     if(!store.off){
-      await friSkriv(true);
+      await friSkriv(true);await nsSkriv(true);
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;
       c.stdout.on('data',d=>{buf+=d;const L=buf.split('\n');buf=L.pop();for(const l of L)if(l.trim())try{take(l)}catch(e){say('Couldn’t read the numbers from Windows: '+grunn(e))}});
       c.stderr.on('data',d=>err=(err+d).slice(-300));
       const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
-    desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:store.off?'Tracking is off':'Tracking your time',click:()=>desk.window.show()}).catch(()=>{});
+    desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:trayHva(),click:()=>desk.window.show()}).catch(()=>{});
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
   starting=false;draw();
 }
