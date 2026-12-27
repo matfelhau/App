@@ -16,7 +16,7 @@ async function aiHent(){
   try{const o=JSON.parse(await desk.fs.readFile('ainaa:'+id));if(o.st==='spill')return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,L};aiFeil=false;if(page==='ai'&&JSON.stringify(AINAA)!==før)soft()}
   catch{if(!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{aiHenter=false}
 }
-setInterval(()=>{if(page==='ai'&&Date.now()-aiSpurt>=6e3)aiHent()},1e3);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok=''}});
+setInterval(aiHent,6e3);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok=''}});
 /* ---------- Hvor økta hører hjemme ---------- */
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. «Ferdig» finnes ikke, for det vet bare du. Uten sikker status sier vi aldri at den venter.
 function aiKol(r){
