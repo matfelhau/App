@@ -60,7 +60,9 @@ document.addEventListener('pointermove',e=>{if(!gvDrar)return;if(!(e.buttons&1))
 addEventListener('pointerup',()=>{if(gvDrar){gvDrar=null;if(!venterPåFil())save()}});addEventListener('pointercancel',()=>gvDrar=null);
 document.addEventListener('dblclick',e=>{if(e.target.closest?.('.gvh')){grafLagre({lin:0});draw()}});
 document.addEventListener('keydown',e=>{const h=e.target.closest?.('.gvh');if(!h||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();gvSett(+h.dataset.m+(e.key==='ArrowUp'?15:-15));if(!venterPåFil())save();document.querySelector('.gvh')?.focus({preventScroll:true})});
-document.addEventListener('input',e=>{if(e.target.id!=='grdager')return;grafLagre({dager:+e.target.value},true);const g=document.querySelector('.grd b');if(g)g.textContent=e.target.value+' days';draw();$('grdager')?.focus({preventScroll:true})});
+document.addEventListener('input',e=>{if(e.target.id!=='grdager')return;grafLagre({dager:+e.target.value},true);const g=document.querySelector('.grd b');if(g)g.textContent=e.target.value+' days';byttPlot()});
+// Bare grafen tegnes på nytt mens du drar, så streken du holder i, ikke blir byttet ut.
+function byttPlot(){const t=document.createElement('template');t.innerHTML=chart(uten.size?'v:Spill':'c:Spill','');for(const q of['#plot','.lg2']){const ny=t.content.querySelector(q),gml=$('plot')?.closest('section').querySelector(q);if(ny&&gml)gml.replaceWith(ny)}}
 document.addEventListener('change',e=>{if(e.target.id==='grdager'&&!venterPåFil())save()});
 /* ---------- Tallene øverst ---------- */
 const tallKnapp=(id,navn)=>`<button class="kpk" data-do="tallv" data-id="${id}" aria-pressed="${tallV===id}" aria-label="Show ${navn} in the graph"></button>${id==='lengst'?`<button class="kpa" data-do="talll" aria-haspopup="menu" aria-label="Longest, shortest or typical session">${ic('chevron-down')}</button>`:''}`;
