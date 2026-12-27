@@ -21,7 +21,7 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
-  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskMnd(s);renskSlipp(s);
+  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskMnd(s);renskSlipp(s);renskMester(s);
   for(const g in NAVN){const n=NAVN[g];for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}}for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}}
   store=s;loaded=true;demo=false;bibHent();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
@@ -31,5 +31,5 @@ async function load(){
   save();
 }
 // Svarer true når dataene ligger på disken, ellers false.
-function save(){if(!loaded)return saving.then(()=>false);laasSerier();laasMaaneder();dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store);return true}).catch(e=>{dirty=true;say('Couldn’t save: '+grunn(e));return false})}
+function save(){if(!loaded)return saving.then(()=>false);laasSerier();laasMaaneder();laasMester();dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store);return true}).catch(e=>{dirty=true;say('Couldn’t save: '+grunn(e));return false})}
 
