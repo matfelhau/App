@@ -27,7 +27,7 @@ const tsTrykk=b=>page==='spill'&&b.a===b.b&&b.m>=1?`data-do="ukokt" data-id="${k
 document.addEventListener('click',e=>{if(tsDro&&e.target.closest?.('#plot')){e.preventDefault();e.stopImmediatePropagation()}tsDro=false},true);
 function hoppPaa(B,D,P,f){
   if(!D.G.hopp||D.s&&B.length<2)return['',''];const h=hoppet(B,f);if(!h)return['',''];const i=B.findIndex(b=>h.k<=b.a&&h.k>=b.b),ett=D.dg===1&&!D.s&&i>0&&P.length===B.length,p=P[i-(B.length-P.length)];if(!p)return['',''];
-  const tekst=`+${dur(h.d)}${ett?'':` ${h.k?'on '+fmt(dayAt(h.k),SH):'today'}`}, mostly ${ico(h.n)}`,l=(x,y,k)=>`<span class="hpl ${k}" style="left:${x}%;top:${y}%">${tekst}</span>`;
+  const tekst=`+${dur(h.d)}${ett?'':` ${h.k?'on '+fmt(dayAt(h.k),SH):'today'}`}<span class="hpm">, mostly ${ico(h.n)}</span>`,l=(x,y,k)=>`<span class="hpl ${k}" style="left:${x}%;top:${y}%">${tekst}</span>`;
   if(!ett)return['',`<i class="pk hpp" style="left:${p[0]}%;top:${p[1]}%"></i>${l(p[0],p[1],'hpo '+(p[0]>66?'h':p[0]<34?'v':''))}`];
   const q=P[i-1],m=(p[0]-q[0])*.42,mx=(p[0]+q[0])/2;return[`<path class="c hpk" d="M${q[0]} ${q[1]}C${q[0]+m} ${q[1]} ${p[0]-m} ${p[1]} ${p[0]} ${p[1]}"/>`,l(mx+(mx<42?2:-2),q[1]*.55+p[1]*.45,mx<42?'v':'h')];
 }
