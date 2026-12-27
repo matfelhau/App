@@ -3,7 +3,7 @@
 // Resten huskes bare så lenge siden er åpen. sgListe er listen som ligger der kortet var, sgVindu er dagene grafen viser (talt bakover fra i dag), og sgTid er året eller måneden de fire tallene gjelder.
 let sgListe=null,sgVindu=null,sgHist=false,sgRekke=false,sgTid='';
 const sgInfo=n=>has(store.sider||{},n)?store.sider[n]:{},sgSett=(n,o)=>{store.sider={...store.sider,[n]:{...sgInfo(n),...o}};save();draw()};
-const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid='';sgFane='';sgAlleOkter=0};
+const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid='';sgFane='';sgAlleOkter=0;prNull()};
 function renskSider(s){
   if(s.sider===undefined)return;const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!obj(s.sider)){delete s.sider;return}
   s.sider=Object.fromEntries(Object.entries(s.sider).filter(([,o])=>obj(o)).map(([n,o])=>[n,{...o,lenker:(Array.isArray(o.lenker)?o.lenker:[]).filter(l=>obj(l)&&typeof l.id==='string'&&typeof l.n==='string'&&typeof l.u==='string'&&okUrl(l.u))}]));
@@ -38,7 +38,7 @@ function sgGraf(n,B){
   else if(B[bi].m>=1&&g===7){const X=x(bi),h=Math.max(...[bi-1,bi,bi+1].map(i=>B[i]?alt?B[i].u:B[i].m:0)),t=Math.max(0,y(h)-9);pynt=`<div class="sgb ${X<18?'v':X>82?'h':''}" style="left:${X}%;top:${t}%;height:${y(B[bi].m)-t}%"><span>${B[bi].m>=rekord-.5?'Best week ever':'Best of these weeks'}, ${dur(B[bi].m)}</span></div><i class="pk" style="left:${X}%;top:${y(B[bi].m)}%"></i>`}
   else if(B[bi].m>=1)pynt=`<span class="tp ${bi===N-1?'h':bi?'':'v'}" style="left:${bi===N-1?100:bi?x(bi):0}%;top:${y(B[bi].m)}%">${dur(B[bi].m)}</span>`;
   const linjer=Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' h'}</em></div>`).join('');
-  return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}</div>`,alt};
+  return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}${g===7?prMerker(B,y,x):''}</div>`,alt};
 }
 // Hvor stor del av spillingen dette spillet er, og de tre du spiller mest. Er det ikke blant dem, tar det plassen til nummer tre.
 function sgAndel(n){

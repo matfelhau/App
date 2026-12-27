@@ -1,10 +1,10 @@
 /* Siden for et spill: fanene, øktene og bildene på hver sin fane, uka time for time, og ukeduellen mot et annet spill. Settes inn foran start.js av build.py. */
 // store.sider[spill].duell er spillet det møter. Fanen huskes bare så lenge siden er åpen.
 let sgFane='',sgAlleOkter=0;
-const SGFANER={'':['Overview','layout-grid'],okter:['Sessions','history'],bilder:['Screenshots','image']};
+const SGFANER={'':['Overview','layout-grid'],okter:['Sessions','history'],bilder:['Screenshots','image'],prest:['Achievements','trophy']};
 // En fane uten innhold vises ikke. Er det bare Overview igjen, trengs ingen faner.
-const sgFanene=S=>['',...(S.length?['okter']:[]),...(SBV.length?['bilder']:[])];
-const sgFaneRad=(S,ikon=true)=>{const A=sgFanene(S),tall={okter:S.length,bilder:SBV.length};return A.length<2?'':A.map(k=>`<button data-do="sgfane" data-id="${k}" aria-pressed="${sgFane===k}">${ikon?ic(SGFANER[k][1]):''}${SGFANER[k][0]}${ikon&&tall[k]?`<span>${nf(tall[k])}</span>`:''}</button>`).join('')};
+const sgPrest=()=>prStand(medNavn(sideNavn)),sgFanene=S=>['',...(S.length?['okter']:[]),...(SBV.length?['bilder']:[]),...(sgPrest()?['prest']:[])];
+const sgFaneRad=(S,ikon=true)=>{const A=sgFanene(S),g=sgPrest(),tall={okter:nf(S.length),bilder:nf(SBV.length),prest:g?.m==='har'?`${nf(prAntall(g.g))} of ${nf(g.g.s.length)}`:g?.m==='tall'?nf(prTallene(g.g).length):''};return A.length<2?'':A.map(k=>`<button data-do="sgfane" data-id="${k}" aria-pressed="${sgFane===k}">${ikon?ic(k==='prest'&&g.m==='tall'?'trending-up':SGFANER[k][1]):''}${k==='prest'&&g.m==='tall'?'Stats':SGFANER[k][0]}${ikon&&tall[k]?`<span>${tall[k]}</span>`:''}</button>`).join('')};
 
 /* Øktene, måned for måned */
 const SGOKT=40;

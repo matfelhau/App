@@ -1,0 +1,103 @@
+/* Prestasjoner og spillets egne tall fra Steam, på siden for et spill. Settes inn foran start.js av build.py. */
+// Alt ligger i prestasjoner.json, utenfor data.json, for det kan hentes igjen: {spill: {appid: {t: hentet, st: når navnene ble hentet, p, s, n, tall, h}}}.
+// p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er de ti siste endringene, [tid, tallene før].
+// prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
+let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
+const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+// Id-en i Steam, enten spillet ligger på PC-en eller har gjort det.
+const prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x):'';
+const prListe=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q.length>=n);
+async function prLes(){
+  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1'}catch{}try{d=JSON.parse(await desk.fs.readFile(PRFIL(),'utf8'))}catch{}
+  PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
+  sjekkNokkel();prLeser=false;soft();
+}
+const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{}}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
+// Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
+const prHent=id=>prKo=prKo.then(async()=>{
+  if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
+  try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
+    const p=prListe(r.p,2),tall=prListe(r.t,2),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
+    PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,gml]].slice(-10):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
+  catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
+}).then(n=>{if(page==='spill'&&sideNavn)soft();return n});
+// Siden for et spill er åpnet. Det som er hentet siste døgn, hentes ikke på nytt. Uten svar prøver vi ikke igjen før det har gått en stund.
+function prSe(x){
+  if(!own||demo)return null;if(!PR){prLes();return null}const id=prId(x),g=id&&PR[id];if(!id)return null;const gammel=Date.now()-(g?.t||0)>(g?.ingen?30:g?.nekt?7:1)*864e5;
+  if(prPaa&&gammel&&!playing()&&Date.now()-(PRTID.get(id)||0)>6e5){PRTID.set(id,Date.now());prHent(id)}return g||null;
+}
+// Et halvt minutt etter at spillet er lukket, og en gang til etter fem minutter hvis ingenting var nytt.
+function prEtter(e,nå){
+  if(!prPaa||!PR)return;const n=nå-e.lukket,id=prId(medNavn(e.n));if(!id)return;if(!e.pr&&n>=3e4){e.pr=1;prHent(id).then(k=>{if(k)e.pr=2})}else if(e.pr===1&&n>=3e5){e.pr=2;prHent(id)}
+}
+const prHar=g=>!!g&&!g.ingen&&g.s.length>0,prAntall=g=>g.s.filter(q=>prKlar(g).has(q[0])).length,prKlar=g=>new Map(g.p);
+// Klart, det nyeste først. Uten dato sist.
+const prFaatt=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).map(q=>({id:q[0],n:q[1]||q[0],d:q[2],i:q[4],t:K.get(q[0])*1e3})).sort((a,b)=>b.t-a.t)},prIgjen=g=>{const K=prKlar(g);return g.s.filter(q=>!K.has(q[0])).map(q=>({id:q[0],n:q[3]?'Hidden achievement':q[1]||q[0],d:q[3]?'':q[2],i:q[3]?'':q[4],t:0,igjen:true}))};
+const prIkon=o=>`<i class="pri${o.igjen?' gra':''}"${o.i?` data-pri="${esc(o.i)}"`:''}>${ic('trophy')}</i>`;
+const prNaar=t=>t?fmt(t,{...SH,...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}):'Date unknown',prTimer=(x,t)=>t?sbTimer({n:x.n,t}):'';
+function prRader(x,g){
+  const q=prSok.trim().toLowerCase(),A=(prVis==='klart'?prFaatt(g):prIgjen(g)).filter(o=>!q||(o.n+' '+o.d).toLowerCase().includes(q)),L=prAlle||q?A:A.slice(0,24);
+  if(!A.length)return`<p class="m prtom">${q?'No achievement matches that.':prVis==='klart'?`None yet. ${nf(g.s.length)} to find.`:'You have them all.'}</p>`;
+  return`<div class="prl">${L.map(o=>{const b=o.t&&SBV.find(b=>Math.abs(b.t-o.t)<=12e4);return`<div>${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':`<span class="m">${prNaar(o.t)}<br>${prTimer(x,o.t)}</span>`}</div>`}).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
+}
+// Siden åpnes på nytt. Kommer du fra et treff i søket, åpnes fanen med det treffet.
+const prNull=()=>{prVis=prGaa?.igjen?'igjen':'klart';prSok=prGaa?.n||'';prAlle=false;if(prGaa)sgFane='prest';prGaa=null};
+// Et navn som bare er en kode, sier ingenting. Da vises ikke tallet.
+const prTallene=g=>{const N=new Map(g.n);return g.tall.map(([k,v])=>({k,v,n:(N.get(k)||'').trim()})).filter(o=>o.n&&o.n!==o.k&&/[a-z]/i.test(o.n)&&!/^\w*_\w*$/.test(o.n))};
+function prFane(x,g){
+  const F=prFaatt(g),D=F.filter(o=>o.t).reverse(),n=Math.min(6,D.length),V=Array.from({length:n},(_,i)=>D[n<2?0:Math.round(i*(D.length-1)/(n-1))]),alt=F.length===g.s.length,m=x.min>=1?` in ${tt(x.min)}`:'',T=prTallene(g).length;
+  // Avstanden mellom punktene følger timene, men aldri så tett at tekstene går i hverandre.
+  const S0=store.sess.filter(s=>s.n===(x.m||x.n)),T0=V.map(o=>add(S0.filter(s=>s.s<o.t).map(s=>s.m))),bredde=V.map((_,i)=>i<n-1?Math.max(1,T0[i+1]-T0[i]):alt?0:Math.max(1,(T0[i]||1)/4)),kol=bredde.map(v=>v?`minmax(72px,${Math.round(v)}fr)`:'44px').join(' ')+(alt?'':' 52px');
+  const reise=n?`<div class="prr" style="--k:${kol}">${V.map((o,i)=>`<div data-tip="${esc(o.n)}\n${prNaar(o.t)}">${prIkon(o)}<span class="m">${prTimer(x,o.t).replace(/ in.*$/,'')||prNaar(o.t)}</span></div>`).join('')}${alt?'':`<div class="ute"><i class="pri">${ic('flag')}</i><span class="m">All ${nf(g.s.length)}</span></div>`}</div>`:'';
+  return`<section>${hdr('Your journey',`${nf(F.length)} of ${fl(g.s.length,'achievement')}${m}`,`<div class="ctl prv"><input class="in" type="search" id="prq" placeholder="Search achievements" aria-label="Search achievements" value="${esc(prSok)}" autocomplete="off"><div class="ss" role="group" aria-label="Achievements"><button data-do="prdel" data-id="klart" aria-pressed="${prVis==='klart'}">Got</button><button data-do="prdel" data-id="igjen" aria-pressed="${prVis!=='klart'}">Left, ${nf(g.s.length-F.length)}</button></div></div>`)}${reise}<div id="prl">${prRader(x,g)}</div></section>`+
+    (T?prTallfelt(g):`<section class="m prtom">From Steam, updated ${prSist(g.t)}</section>`);
+}
+function prTallfelt(g){
+  const T=prTallene(g),h=g.h.at(-1)?.[1];return`<section>${hdr('Numbers from the game',`From Steam, updated ${prSist(g.t)}`)}<div class="prt">${T.slice(0,12).map(o=>`<div><span class="m el" title="${esc(o.n)}">${esc(o.n)}</span><b>${nf(o.v,o.v%1?1:0)}</b>${h&&Number.isFinite(h[o.k])&&o.v>h[o.k]?`<span class="m">${nf(o.v-h[o.k],1)} more than last time</span>`:''}</div>`).join('')}</div></section>`;
+}
+const prSist=t=>`${sbDag(t)} at ${sbKlokke(t)}`;
+// Små merker på kurven i ukene du fikk noe. Peking viser hva.
+function prMerker(B,y,x){
+  const g=PR&&prId(medNavn(sideNavn))&&PR[prId(medNavn(sideNavn))];if(!prHar(g))return'';const F=prFaatt(g).filter(o=>o.t);
+  return B.map((o,i)=>{const f=+dayAt(o.a),t=+dayAt(o.b-1),L=F.filter(q=>q.t>=f&&q.t<t);return L.length&&o.m>=1?`<button class="prm" data-do="sguke" data-id="${o.a}" style="left:${x(i)}%;top:${y(o.m)}%" aria-label="${fl(L.length,'achievement')}" data-tip="${esc(L.slice(0,6).map(q=>q.n).join('\n')+(L.length>6?`\nand ${L.length-6} more`:''))}">${L.length>1?L.length:''}</button>`:''}).join('');
+}
+// Hva fanen viser. Ingen fane når spillet ikke er fra Steam eller ikke har noe, og ingen beskjed om at noe mangler.
+function prStand(x){
+  const g=prSe(x),id=prId(x);if(!own||demo||!PR||!id)return null;const hva=prPaa&&prFeil.id===id&&prFeil.hva,nekt=prPaa&&g?.nekt;
+  if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:Object.values(PR).some(o=>!o.nekt&&!o.ingen)?'uten':'nekt'};if(hva)return{m:'stopp',why:hva};
+  return!g&&sgFane==='prest'?{m:'henter'}:null;
+}
+const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
+function prInnhold(x,o){
+  if(!o)return'';if(o.m==='av')return prBoks('trophy','See your achievements here','MAYA asks Steam with your own key after you play, and saves the dates on this PC. Your account ID is stored encrypted here and sent only to Steam.','<button class="bt" data-do="prnei">No thanks</button><button class="bt bk" data-do="prpaa">Get them from Steam</button>');
+  if(o.m==='henter')return`<section><p class="m">Getting your achievements from Steam</p><div class="prl prh">${'<div><i class="pri gra"></i><div><i></i><i></i></div></div>'.repeat(4)}</div></section>`;
+  if(o.m==='uten')return prBoks('trophy','Nothing from Steam','Steam has nothing on this game for your account.',PRIGJEN);
+  if(o.m==='nekt')return prBoks('lock','Your Steam profile hides your games','Set Game details to Public on Steam, and MAYA can read them.',`<button class="bt" data-do="prsynlig">Open Steam settings</button>${PRIGJEN}`);
+  if(o.m==='stopp')return prNokkel(o.why)?prBoks('lock','Your Steam key doesn’t work any more','Put in a new one in Settings, and MAYA can get your achievements.',PRSETT):o.why==='konto'?prBoks('lock','Which Steam account is yours?','MAYA can’t read the one it stored on this PC. Choose it again.','<button class="bt bk" data-do="prpaa">Get them from Steam</button>'):prBoks('trophy','Couldn’t get your achievements','Steam did not answer. MAYA tries again after your next session.',PRIGJEN);
+  const f=o.why,rad=f?`<section class="srad prf"><div>${f==='nekt'?'Your Steam profile hides your games now.':prNokkel(f)?'Your Steam key doesn’t work any more.':f==='konto'?'MAYA can’t read the account it stored on this PC.':'Steam did not answer.'} This is from ${prSist(o.g.t0||o.g.t)}.</div>${prNokkel(f)?PRSETT:f==='konto'?'<button class="bt" data-do="prpaa">Choose it again</button>':PRIGJEN}</section>`:'';
+  return rad+(o.m==='tall'?prTallfelt(o.g):prFane(x,o.g));
+}
+const prValg=(row,sw)=>{if(!PR)prLes();return row('Achievements from Steam','After you play, MAYA asks Steam for your achievements and the game’s own numbers. Your account ID is stored encrypted on this PC and sent only to Steam',sw('prpaa',prPaa),'prpaa')};
+// Kontoen kan være en annen enn sist, så det som lå der, tømmes og hentes på nytt.
+async function prSlaaPaa(v=''){
+  try{const r=JSON.parse(await desk.fs.readFile('steamkonto:'+v,'utf8'));if(r.velg){box('Which account is yours?',`<p class="m">Found on this PC.</p>${r.velg.map((n,i)=>`<button class="bt" data-do="prkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);return draw()}
+    $('dlg').open&&$('dlg').close();prPaa=true;await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
+  catch(e){prPaa=false;draw();say(/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}
+}
+document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
+document.addEventListener('input',e=>{if(e.target.id!=='prq')return;prSok=e.target.value;const x=medNavn(sideNavn),g=prStand(x)?.g;if(g&&$('prl')){$('prl').innerHTML=prRader(x,g);prIkoner();settSkjerm()}});
+// Søket øverst: det du har klart først. Et skjult spill og en skjult prestasjon kommer aldri fram.
+function prTreff(m){
+  if(!PR)return[];const S=nSkjult(),B=bibliotek(),R=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id));if(!x||S(x.n)||S(x.m||x.n))continue;for(const o of[...prFaatt(g),...prIgjen(g).filter(o=>o.i)])if(m(o.n))R.push([o.igjen?1:0,-o.t,x,o])}
+  return R.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,3).map(([,,x,o])=>[ic('trophy'),o.n,`${x.n}, ${o.igjen?'not yet':prNaar(o.t)}`,()=>{const h=sideAdr(sideFor(x));prGaa=o;if(location.hash===h){sgNull();draw()}else location.hash=h}]);
+}
+// Ikonene hentes ett om gangen når de trengs, og huskes av hovedprogrammet.
+let prGang=false;
+async function prIkoner(){
+  const E=()=>[...document.querySelectorAll('.pri[data-pri]')];for(const e of E())if(PRI.get(e.dataset.pri))prFyll(e);if(prGang)return;prGang=true;
+  try{for(let e;!playing()&&(e=E().find(e=>!PRI.has(e.dataset.pri)));){const u=e.dataset.pri;PRI.set(u,await desk.fs.readFile('prikon:'+u,'utf8').catch(()=>''));for(const q of E())if(q.dataset.pri===u&&PRI.get(u))prFyll(q)}}finally{prGang=false}
+}
+const prFyll=e=>{const i=new Image;i.alt='';i.src=PRI.get(e.dataset.pri);e.replaceChildren(i);delete e.dataset.pri};
+// Er et svar på vei når alt tømmes, kastes det.
+const prNullstill=()=>{prRunde++;PR={};prFeil={};PRTID.clear();return prSkriv()};
+const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};
