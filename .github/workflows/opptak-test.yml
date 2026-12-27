@@ -24,7 +24,7 @@ jobs:
         if: matrix.del == 'app'
         shell: bash
         run: |
-          npm ci
+          npm ci && node node_modules/electron/install.js
           npm i --no-save playwright@1.56.1
           node opptak-app-test.js bilder
       - if: always() && matrix.del == 'app'
