@@ -3,8 +3,8 @@ let STIER=[],VINDU=new Set,bvalg='inst',bsort='sist',alleBib=false,sfane='';try{
 const START=new Map; // spillet du trykket Play på, og når
 const bibHusk=(k,v)=>{if(k==='bsort')bsort=has(BIBSORT,v)?v:'sist';else bvalg=v;try{localStorage.setItem('altmulig-bibvalg',bvalg+' '+bsort)}catch{}};
 const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliotek().filter(x=>!navnene(x).some(n=>S.has(n)))};
-const spillFane=()=>['bib','tid'].includes(sfane)?sfane:BIB.length?'bib':'tid';
-const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib','Library'],['tid','Time and stats']].map(([k,n])=>`<button data-do="sfane" data-id="${k}" aria-pressed="${spillFane()===k}">${n}</button>`).join('')}</div>`;
+const spillFane=()=>['bib','ko','tid'].includes(sfane)?sfane:BIB.length?'bib':'tid';
+const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib','Library'],['ko','Up next'],['tid','Time and stats']].map(([k,n])=>`<button data-do="sfane" data-id="${k}" aria-pressed="${spillFane()===k}">${n}</button>`).join('')}</div>`;
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
 const spillSti=x=>store.apps[x.m]?.p||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
@@ -40,7 +40,7 @@ function spillKnapp(x,stor=false){
   if(child&&s<120&&has(HJEM,x.v.b)&&start.some(a=>HJEM[x.v.b].test(a.n)))return b('butikk',`Check ${x.v.b}`,`title="Still starting. ${x.v.b} may be updating the game, or Windows may be asking for permission."`);
   return b('spillstart',ic('play')+'Play',`aria-label="Play ${esc(x.n)}"`);
 }
-const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
+const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):`${nf(Math.floor(x.min/60))} h`:'No time yet',x.v?.b].filter(Boolean).join(', ');
 const spillKort=(x,under)=>`<article class="spk" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillIko(x)}<div><b class="el" title="${esc(x.n)}">${esc(x.n)}</b><span class="m el">${under}</span></div>${spillKnapp(x)}</div></article>`;
 const butikkListe=L=>{const B=Object.keys(BUTIKK).filter(b=>L.some(x=>x.k.some(e=>e.b===b)));return B.length>1?B.slice(0,-1).join(', ')+' and '+B.at(-1):B[0]||''};
@@ -48,17 +48,17 @@ function bibside(){
   const A=synlige(),I=A.filter(x=>x.s==='ok'),L=bvalg==='alle'?A:I,B=butikkListe(L),S=[...L].sort(BIBSORT[bsort]),h=[...I].sort(BIBSORT.sist)[0],R=bsort==='sist'?S.filter(x=>x!==h):S,vis=alleBib?R:R.slice(0,30),gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb);VIST=new Map(A.map(x=>[x.id,x]));
   const under=L.length?`${bvalg==='alle'?fl(L.length,'game'):fl(L.length,'installed game')}${B?' from '+B:''}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place';
   const topp=h?`<section class="hs"><div class="he" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:storIko(h)}<div><h2>${esc(h.n)}</h2><p>${h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${(t=>/today$/.test(t)&&h.m&&mins(0,'a:'+h.m)>=1?kjorer(h)?`${dur(mins(0,'a:'+h.m))} today.`:`You played for ${dur(mins(0,'a:'+h.m))} earlier today.`:h.sist?t.startsWith('Played')?`You ${t.toLowerCase()}.`:/ago$/.test(t)?`You played ${t}.`:`You last played on ${t}.`:'No time yet.')(spillDag(h))}</p><div class="hk">${spillKnapp(h,true)}${h.min>=1?`<button class="bt gl2" data-do="spillokt" data-id="${esc(h.id)}">See sessions</button>`:''}${own?`<button class="bt gl2" data-do="bbilde" data-id="${esc(h.id)}">${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}</div></div></div></section>`:'';
-  return['Games',under,spillFaner(),topp+`<section>${hdr(bvalg==='alle'?'All games':'Installed',gb>=1?`${ukjent?'At least ':''}${nf(gb)} GB on your PC`:'',A.length?`<div class="ctl">${sel('bvalg',bvalg,[['inst','Installed'],['alle','All']],'Show')}${sel('bsort',bsort,[['sist','Last played'],['mest','Most played'],['navn','Name']],'Sort by')}</div>`:'')}${vis.length?`<div class="lg3">${vis.map(x=>spillKort(x,spillTimer(x))).join('')}</div>`:h?'':empty(`<b>No games found yet</b><br>Games show up here when they are installed, or the first time you play them.`)}${R.length>30?`<button class="bt flere" data-do="allebib">${alleBib?'Show less':`Show all ${R.length} games`}</button>`:''}</section>`];
+  return['Games',under,spillFaner(),topp+steamRad()+`<section>${hdr(bvalg==='alle'?'All games':'Installed',gb>=1?`${ukjent?'At least ':''}${nf(gb)} GB on your PC`:'',A.length?`<div class="ctl">${sel('bvalg',bvalg,[['inst','Installed'],['alle','All']],'Show')}${sel('bsort',bsort,[['sist','Last played'],['mest','Most played'],['navn','Name']],'Sort by')}</div>`:'')}${vis.length?`<div class="lg3">${vis.map(x=>spillKort(x,spillTimer(x))).join('')}</div>`:h?'':empty(`<b>No games found yet</b><br>Games show up here when they are installed, or the first time you play them.`)}${R.length>30?`<button class="bt flere" data-do="allebib">${alleBib?'Show less':`Show all ${R.length} games`}</button>`:''}</section>`];
 }
 // Nederst på Overview: de fire siste spillene som kan startes nå.
 function dineSpill(){
-  const L=synlige().filter(x=>x.s==='ok'&&!kjorer(x)).sort(BIBSORT.sist).slice(0,4);if(!BIB.length||!L.length)return'';VIST=new Map(L.map(x=>[x.id,x]));
+  const nå=naaSpill()?.n,L=synlige().filter(x=>x.s==='ok'&&!kjorer(x)&&(!nå||x.m!==nå)).sort(BIBSORT.sist).slice(0,4);if(!BIB.length||!L.length)return'';for(const x of L)VIST.set(x.id,x);
   return`<section>${hdr('Your games','Ready to play','<button class="bt" data-do="alespill">All games</button>')}<div class="lg3 fire">${L.map(x=>spillKort(x,spillDag(x)).replace('<article',`<article title="${esc(x.v.b)}"`)).join('')}</div></section>`;
 }
-const bibValg=(P,row,sw,btn)=>{const B=Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)),S=store.skjulte||[];return own&&(B.length||S.length)?P('Library','Where your games come from',[...B.map(b=>row(b,`Show games from ${b}`,sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)),...S.map(n=>row(esc(n),'Hidden from Games. Time is still counted',`<button class="bt" data-do="bvis" data-id="${esc(n)}">Show again</button>`))]):''};
+const bibValg=(P,row,sw,btn)=>{const B=Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)),S=store.skjulte||[];return own?P('Library','Where your games come from',[...B.map(b=>row(b,`Show games from ${b}`,sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)),...S.map(n=>row(esc(n),'Hidden from Games. Time is still counted',`<button class="bt" data-do="bvis" data-id="${esc(n)}">Show again</button>`)),...foerValg(row,btn)]):''};
 const butikkAv=(b,av)=>{if(venterPåFil())return draw();const S=new Set(store.butikkerAv||[]);av?S.add(b):S.delete(b);store.butikkerAv=[...S];save();draw()};
 const utenNavn=(o,x)=>{const N=navnene(x);return Object.fromEntries(Object.entries(o||{}).filter(([k])=>!N.includes(k)))};
-const finnSpill=id=>bibliotek().find(x=>x.id===id);
+const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')?medNavn(id.slice(2)):undefined);
 function startSpill(x,e=x.v){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${x.n} would start now.`);
   if(START.has(x.id)&&Date.now()-START.get(x.id)<(e.b==='HoYoPlay'?5e3:child?3e4:1e4))return;
@@ -75,7 +75,7 @@ function velgBilde(x){
 }
 function spillMeny(x,X,Y){
   $('smeny')?.remove();const m=document.createElement('div'),andre=x.k.filter(e=>e.s==='ok'&&e!==x.v&&e.b);m.id='smeny';m.setAttribute('role','menu');
-  const V=[...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See sessions',()=>BDO.spillokt(x.id)]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),['Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
+  const V=[...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See sessions',()=>BDO.spillokt(x.id)]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),[iKo(x)>=0?'Remove from queue':'Add to queue',()=>iKo(x)>=0?utAvKo(x):leggIKo(x.n)],['Mark as finished',()=>ferdigSkjema(x.n)],['Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
   for(const[t,f]of V){const b=document.createElement('button');b.textContent=t;b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }

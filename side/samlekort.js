@@ -3,6 +3,7 @@ const RANG=[['Holo',250,'#6d5cf0',['#ffd1f0','#c9d6ff','#b8fff0','#fff6b8','#ffc
 const TOM=['In progress',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
 function samling(y=''){ // y er et år, eller tomt for alt som er målt
   const T={};for(const k of Object.keys(store.days).sort())if(k.startsWith(y))for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||catOf(n)!=='Spill')continue;const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
+  if(!y)for(const n in store.foer||{})if(catOf(n)==='Spill'){const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0};x.m+=store.foer[n]} // timer fra før MAYA har ingen dato, og teller bare her
   const fra=y?+new Date(+y,0,1):0,til=y?+new Date(+y+1,0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
   for(const s of store.sess)if(has(T,s.n))T[s.n].long=Math.max(T[s.n].long,del(s));
   return Object.values(T).sort((a,b)=>b.m-a.m);
