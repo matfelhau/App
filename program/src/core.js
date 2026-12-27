@@ -1,5 +1,5 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
-const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
+const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -149,18 +149,26 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     for(const g of[M.g||[]].flat())if(typeof g==='string'&&path.isAbsolute(g))F.push(['Genshin Impact',path.join(g,'ScreenShot'),'']);
     F.push(['Game Bar',M.c||path.join(vid,'Captures'),''],['Windows',M.s||path.join(bil,'Screenshots'),'']);
     const L=[],sett=new Set;for(const[k,d,a]of F){const N=(await lesMappe(d)).filter(e=>e.isFile()&&ER.test(e.name)).map(e=>e.name);for(let i=0;i<N.length;i+=64)await Promise.all(N.slice(i,i+64).map(async n=>{const p=path.join(d,n);if(sett.has(p))return;sett.add(p);
-      let x=KN.get(p);if(!x||x.sky)try{const s=await fs.promises.stat(p);if(!s.size)return;x={p,k,h:a||(k==='Game Bar'?n.replace(ER,'').slice(0,120):''),t:navnetid(n)||Math.round(s.mtimeMs),sky:win32&&s.blocks===0,id:createHash('sha1').update(p+'|'+s.mtimeMs).digest('hex').slice(0,16)};KN.set(p,x)}catch{return}L.push(x)}))}
+      let x=KN.get(p);if(!x||x.sky)try{const s=await fs.promises.stat(p);if(!s.size)return;x={p,k,h:a||(k==='Game Bar'?n.replace(ER,'').slice(0,120):''),t:navnetid(n)||Math.round(s.mtimeMs),b:s.size,sky:win32&&s.blocks===0,id:createHash('sha1').update(p+'|'+s.mtimeMs).digest('hex').slice(0,16)};KN.set(p,x)}catch{return}L.push(x)}))}
     for(const p of KN.keys())if(!sett.has(p))KN.delete(p);L.sort((a,b)=>b.t-a.t);BI.clear();for(const x of L.slice(0,2e4))BI.set(x.id,x);
     // En liten kopi blir borte når bildet er borte. Bilder fra Windows får aldri en kopi, for de kan være private.
     try{let N=await fs.promises.readdir(LITE);const bort=N.filter(n=>/^[0-9a-f]{16}\.jpg$/.test(n)&&!kopi(BI.get(n.slice(0,16))));for(const n of bort)await fs.promises.rm(path.join(LITE,n),{force:true});N=N.filter(n=>!bort.includes(n));if(N.length>4000){const T=await Promise.all(N.map(async n=>[(await fs.promises.stat(path.join(LITE,n))).mtimeMs,n]));for(const[,n]of T.sort((a,b)=>a[0]-b[0]).slice(0,N.length-3000))if(/^[0-9a-f]{16}\.jpg$/.test(n))await fs.promises.rm(path.join(LITE,n),{force:true})}}catch{}
-    return JSON.stringify([...BI.values()].map(x=>[x.id,x.k,x.h,x.t,x.sky?1:0]))})().finally(()=>leser=null);
+    return JSON.stringify([...BI.values()].map(x=>[x.id,x.k,x.h,x.t,x.sky?1:0,x.b]))})().finally(()=>leser=null);
   // Små utgaver lages ett og ett når siden ber om dem. Et bilde som bare ligger i skyen, lastes ikke ned for dette.
   const litebilde=async id=>{const x=BI.get(id);if(!x)return'';const f=path.join(LITE,id+'.jpg'),u=b=>'data:image/jpeg;base64,'+b.toString('base64');try{return u(await fs.promises.readFile(f))}catch{}if(x.sky)return'';
     let i=null;if(win32)try{i=await nativeImage.createThumbnailFromPath(x.p,{width:640,height:640})}catch{}if(!i||i.isEmpty()||i.getSize().width<200){const s=await fs.promises.stat(x.p);if(s.size>6e7)return'';i=nativeImage.createFromBuffer(await fs.promises.readFile(x.p));if(i.isEmpty())return'';if(i.getSize().width>640)i=i.resize({width:640,quality:'good'})}
     const b=i.toJPEG(82);if(!kopi(x))return u(b);await fs.promises.mkdir(LITE,{recursive:true});await fs.promises.writeFile(f,b).catch(()=>{});return u(b)};
+  // Favoritter, navn og skjulte bilder huskes på innholdet, så de følger bildet når filen flyttes eller får nytt navn. Et bilde i skyen lastes ikke ned for dette.
+  const bildehash=async id=>{const x=BI.get(id);if(!x||x.sky||x.b>6e7)return'';return createHash('sha1').update(await fs.promises.readFile(x.p)).digest('hex').slice(0,20)};
+  const bildeinfo=id=>{const x=BI.get(id);return x?JSON.stringify({n:path.basename(x.p),d:path.basename(path.dirname(x.p)),b:x.b}):''};
+  // Ett bilde kopieres som bilde, flere som filer. Stiene går inn til PowerShell som data, aldri som en del av kommandoen.
+  const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
+    if(L.length===1||!win32){const i=nativeImage.createFromPath(L[0].p);if(!i.isEmpty())return clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>ja(true),nei);if(!win32)throw Error('EINVAL: picture')}
+    const p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command','$ErrorActionPreference="Stop";$b=[Convert]::FromBase64String([Console]::In.ReadToEnd().Trim());$f=[string[]]@(([Text.Encoding]::UTF8.GetString($b)|ConvertFrom-Json)|ForEach-Object{[string]$_});Set-Clipboard -LiteralPath $f'],{windowsHide:true,stdio:['pipe','ignore','ignore']});
+    p.on('error',nei);p.on('exit',k=>k?nei(Error('EIO: clipboard')):ja(true));p.stdin.on('error',()=>{});p.stdin.end(Buffer.from(JSON.stringify(L.map(x=>x.p)),'utf8').toString('base64'))});
   const stortbilde=async id=>{const x=BI.get(id);if(!x)return'';if((await fs.promises.stat(x.p)).size>6e7)return'';return`data:image/${/png$/i.test(x.p)?'png':/webp$/i.test(x.p)?'webp':'jpeg'};base64,`+(await fs.promises.readFile(x.p)).toString('base64')};
   // Lesingene siden kan be om, utenom vanlige filer.
-  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?win.isFocused()?'2':'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
+  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'bildehash:':bildehash,'bildeinfo:':bildeinfo,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?win.isFocused()?'2':'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   // Ber vinduet til ett program om å lukke seg, slik krysset gjør, så det kan spørre om å lagre. Bare et navn slipper inn, aldri en kommando, og programmet tvinges aldri.
   const lukk=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const kode='Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_LUKK -and $_.MainWindowHandle -ne 0}|ForEach-Object{[void]$_.CloseMainWindow()}';
@@ -207,6 +215,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='steamnokkel:')return settNokkel(String(d));
+    if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
     if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
