@@ -83,6 +83,8 @@ function cmMaaneder(){
   <div class="tog lin">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${akseTid(i*st)||(st<60?i*st+' min':nf(i*st/60)+' h')}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" style="fill:${far}" d="${bane(b)}L${x(b.length-1)} 100L0 100Z"/><path class="c" style="stroke:${grå}" d="${bane(a)}"/><path class="c" style="stroke:${far}" d="${bane(b)}"/></svg>
   <i class="pk" style="border-color:${far};left:${x(b.length-1)}%;top:${y(b.at(-1))}%"></i>${Array.from({length:X},(_,i)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(X-1)}%" data-tip="Day ${i+1}\n${nv(B)}\t${i<b.length?dur(b[i]):'–'}\n${nv(A)}\t${i<a.length?dur(a[i]):'–'}">${i%5?'':`<s>${i+1}</s>`}</div>`).join('')}</div></section>${cmKlokka(n,A,B,far,grå,nv)}`}`];
 }
+// Fra Time and stats følger både spillene og tiden du ser på, med hit.
+function cmFoelg(){const n=len()+pB();toG=n<=7?'7':n<=84?'12':'alt';const V=toValgt();if(cmVis==='mnd'&&V)cmG=V[0]}
 /* ---------- Siden ---------- */
 const forsteDag=n=>Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort()[0];
 const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b>${vis(a)}</b><b>${vis(b)}</b></div><u>${a+b>0?`<i style="flex:${a||.0001};background:${F[0]}"></i><i style="flex:${b||.0001};background:${F[1]}"></i>`:''}</u></div>`;
@@ -127,7 +129,7 @@ const parValg=id=>{const p=(store.par||[]).find(x=>x.id===id);if(!p)return null;
   return[['chart-line',p.n.length===2?'Weeks won in Time and stats':'Hours in Time and stats',()=>parEndre(p,{w:!p.w},p.w?`${n} is off Time and stats.`:`${n} is under Your graphs in Time and stats.`),{paa:p.w}],...(p.n.length===2?[['flag','Who was ahead in Time and stats',()=>parEndre(p,{l:!p.l},p.l?'Who was ahead is off Time and stats.':'Who was ahead is under Your graphs in Time and stats.'),{paa:p.l}]]:[]),null,['x','Remove from saved',()=>{const L=store.par;store.par=L.filter(x=>x!==p);undone=()=>{store.par=L};save();draw();say(`${n} is no longer saved.`,true)}]]};
 const parMeny=e=>{const b=e?.closest?.('[data-par]');return b?parValg(b.dataset.par):null};
 const CMPDO={
-  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')draw();else location.hash='to'},cmuke:k=>{cmUke=cmUke===k?'':k;draw()},cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);draw()},
+  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>{cmUke=cmUke===k?'':k;draw()},cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);draw()},
   parvis:id=>{const p=(store.par||[]).find(x=>x.id===id);if(p)toÅpne([...p.n])()},parmeny:id=>{const V=parValg(id),r=trykket?.getBoundingClientRect();if(V&&r)meny(V,r.x,r.bottom+6)},
   parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=()=>{store.par=før};save();draw();say(`${parNavn(V)} is saved here, and under Your graphs in Time and stats.`,true)}
 };
