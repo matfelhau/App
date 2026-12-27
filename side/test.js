@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT||'playwright');const fs=require('fs');
 const has=(o,k)=>Object.hasOwn(o||{},k);let pass=0,fail=0;const ok=(n,c,x='')=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n,c?'':x)};
-const mock=(seed)=>{const F=window.__F=seed;const calls=window.__C=[];const E=()=>Promise.reject(new Error('ENOENT: no such file'));const N=p=>p;
+const mock=(seed)=>{try{if(!sessionStorage.getItem('altmulig-idel'))sessionStorage.setItem('altmulig-idel','alle')}catch{}const F=window.__F=seed;const calls=window.__C=[];const E=()=>Promise.reject(new Error('ENOENT: no such file'));const N=p=>p;
  let cb;window.__send=o=>cb(btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))))+'\n');
  const ch=()=>({stdout:{on:(e,f)=>cb=f},stderr:{on(){}},on(){},kill:async()=>calls.push(['kill'])});
  window.claude={use:async n=>n!=='desktop'?null:{own:F.__own&&{version:'0.6.4',news:[],onUpdate(){},onQuit(){},login:async()=>true,ready:async()=>true,tray(){}},install:{state:async()=>'installed'},os:{platform:async()=>'win32'},permissions:{state:async()=>F.__own?'granted':'prompt'},app:{dock:{setIcon:async()=>{}}},window:{setOptions:async()=>{},show(){window.__VIS=(window.__VIS||0)+1}},tray:{set:async o=>{window.__TRAY=o.toolTip},remove:async()=>{}},notification:{show:async o=>calls.push(['note',o.body])},shell:{openPath:async()=>{}},

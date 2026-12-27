@@ -61,7 +61,7 @@ function ylNavnBoks(i,navn,kveld,mer=''){
 function ylBytt(){$('dlg').innerHTML=`<div class="f"><h2>You have five saved looks. Replace one?</h2><div class="yubt">${store.looks.map((l,i)=>`<button class="bt" data-do="ylover" data-id="${i}">${esc(l.navn)}</button>`).join('')}</div><div class="end"><button class="bt" data-do="close">Cancel</button></div></div>`;$('dlg').showModal()}
 document.addEventListener('submit',e=>{if(e.target.id!=='ylform')return;e.preventDefault();const navn=$('ylnavn').value.trim();if(!navn)return;const i=+e.target.dataset.i,ny=e.target.dataset.ny!==undefined,kveld=$('ylkveld').checked,L=(store.looks||[]).map(l=>{const n={...l};if(kveld)delete n.kveld;return n}),v=i<0||ny?ylV:L[i],l={navn,...ylRens(v),...(kveld?{kveld:true}:{})};
   if(i<0)L.push(l);else L[i]=l;store.looks=L;if(kveld&&!store.morkt?.paa)store.morkt={...store.morkt,fra:morktFra(),til:morktSlutt(),paa:true};$('dlg').close();look();if(loaded)save();draw();say(i<0||ny?`${navn} is saved`:'Changed')});
-const YLDO={ylapne:()=>{ylV=ylNaa();draw();$('main').scrollTo(0,0)},ylut:()=>{ylV=null;draw()},
+const YLDO={ylapne:()=>{ylV=ylNaa();draw();$('main').scrollTo(0,0)},ylut:()=>{ylV=null;velgDel('Look');draw()},
   ylsett:x=>{const[k,v]=x.split('|');ylV[k]=v;draw()},ylnull:()=>{ylV=ylVanlig();draw()},
   ylbruk:()=>{const f=ylNaa();ylBruk(ylV);draw();undone=()=>{ylBruk(f);ylV=ylV&&f;draw()};say('Your new look is on',true)},
   yltaibruk:i=>{ylV=i===''?ylVanlig():ylRens(store.looks[+i]);draw()},yllagre:()=>ylSkjema(-1),ylendre:i=>ylSkjema(+i),
