@@ -30,8 +30,11 @@ const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Your week','c
   ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line'],['bilder','Screenshots','image']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
   ...UFALLE.map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Challenges',()=>{DO.fane(k);gaaTil('challenges')()}])];
 // Navnene på innstillingene leses fra siden selv, så de alltid er de samme.
-function sokInnst(){const t=document.createElement('template');t.innerHTML=V.innstillinger()[3];return[...t.content.querySelectorAll('.row')].map(r=>r.querySelector('label')?.textContent.trim()).filter(Boolean)}
-const tilInnst=n=>()=>{gaaTil('innstillinger')();let i=0;const finnRad=()=>{const r=[...document.querySelectorAll('.set .row')].find(r=>r.querySelector('label')?.textContent.trim()===n);if(!r)return ++i<20?setTimeout(finnRad,50):0;r.scrollIntoView({block:'center'});r.classList.add('lys');setTimeout(()=>r.classList.remove('lys'),2500)};setTimeout(finnRad,30)};
+// Hver rad i Settings med delen den står i, også delene som ikke er framme.
+// Radene i Settings leses én gang, og huskes mens du skriver.
+let sokInnL=null,sokInnT=0;
+function sokInnst(){if(sokInnL&&Math.abs(Date.now()-sokInnT)<2e4)return sokInnL;sokInnT=Date.now();return sokInnL=innstDeler().flatMap(d=>{const t=document.createElement('template');t.innerHTML=d.html;return[...t.content.querySelectorAll('.row')].map(r=>r.querySelector('label')?.textContent.trim()).filter(Boolean).map(n=>[n,d.n])})}
+const tilInnst=(n,del)=>()=>{ylV=null;velgDel(del);gaaTil('innstillinger')();let i=0;const finnRad=()=>{const r=[...document.querySelectorAll('.set .row')].find(r=>r.querySelector('label')?.textContent.trim()===n);if(!r)return ++i<20?setTimeout(finnRad,50):0;r.scrollIntoView({block:'center'});r.classList.add('lys');setTimeout(()=>r.classList.remove('lys'),2500)};setTimeout(finnRad,30)};
 /* ---------- Programmer og grupper ---------- */
 const apentNaa=a=>erApen({n:a.n,u:a.u||'app:'+a.id})?'Open now':'';
 const progRad=(n,u,b,h,f)=>[b,n,h,f,{pluss:{n,u},valg:()=>[[sokSy('play'),'Open','',f],...(own&&erApen({n,u})?[[sokSy('maximize'),'Go to its window','',()=>hopp(n)]]:[]),[sokSy('plus'),'Add to a group','',()=>gruppeValg({n,u}),{bli:true}],...(has(store.apps,n)?progValg(n).map(([i,t,g])=>[sokSy(i),t,'',g]):[])]}];
@@ -41,7 +44,7 @@ function finnTreff(m,q){
   // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
   const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
   return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
-    ['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(m).map(n=>[sokSy('settings'),n,'Settings',tilInnst(n)])].slice(0,4)]].filter(g=>g[1].length);
+    ['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(x=>m(x[0])).map(([n,d])=>[sokSy('settings'),n,'Settings, '+d,tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
 const SOKNETT=[['YouTube','https://www.youtube.com/results?search_query='],['Google','https://www.google.com/search?q='],['Reddit','https://www.reddit.com/search/?q=']],sokNettR=q=>SOKNETT.map(([n,u])=>[ico(n),n,'',()=>launch({n,u:u+encodeURIComponent(q)})]);

@@ -2,7 +2,7 @@
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/nyere-test.js','utf8'),i=felles.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=felles.slice(0,i).replace('(async()=>{const b','const b')+`
 const trykk=async(p,s)=>{await p.click(s);await p.clock.runFor(150)},les=async p=>{await p.clock.runFor(200);return JSON.parse(await p.evaluate(F=>window.__F[F],FIL))},rekke=p=>p.evaluate(()=>[...document.querySelectorAll('.ks [data-do=kort]')].map(b=>b.dataset.id).join());
-const fl=(L,n,x=1)=>Object.fromEntries(Array.from({length:n},(_,k)=>[dag(k),L])),serie=(p,y)=>trykk(p,'[data-do=serie][data-id="'+y+'"]');
+const fl=(L,n,x=1)=>Object.fromEntries(Array.from({length:n},(_,k)=>[dag(k),L])),serie=async(p,y)=>{await trykk(p,'[data-do=vmapne][data-id=serie]');await trykk(p,'[data-do=serie][data-id="'+y+'"]')};
 const dra=async(p,a,b)=>{await p.evaluate(([a,b])=>{const e=n=>document.querySelector('.ks [data-id="'+n+'"]'),d=new DataTransfer,f=(t,x)=>x.dispatchEvent(new DragEvent(t,{bubbles:true,cancelable:true,dataTransfer:d})),A=e(a),B=e(b);f('dragstart',A);f('dragover',B);f('drop',B);f('dragend',document.querySelector('.ks [data-id="'+a+'"]'))},[a,b]);await p.clock.runFor(150)};
 const rent=async(p,n)=>ok(n+': ingen rare tall',!/NaN|Infinity|undefined|null|Invalid/.test((await p.innerHTML('#view')).replace(/<[^>]+>/g,' ')),(await p.t('#view')).match(/.{30}(NaN|Infinity|undefined|null|Invalid).{20}/)?.[0]);
 const mappe=process.argv[2],bilde=async(p,n)=>{if(mappe)await p.screenshot({path:mappe+'/km'+n+'.png'})},ok7=(n,k,m)=>{const s=+new Date(dag(k)+'T18:00:00');return{n,s,e:s+m*6e4,m}},paaKort={position:{x:60,y:150}};

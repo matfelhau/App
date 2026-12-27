@@ -12,7 +12,7 @@ function laasSerier(){
 const valgtSerie=()=>{const Y=serieAar(),nå=iAar();return serie==='alle'||Y.includes(serie)||serie===nå?serie:Y.some(y=>y<nå)?nå:'alle'};
 const serieKort=y=>y==='alle'?samling():has(store.serier||{},y)?(A=>store.serier[y].map(([n,m,best,long])=>{const{dg=0,ok=0,os=0}=A.find(x=>x.n===n)||{};return{n,m,best,long,at:null,run:0,serie:y,dg,ok,os}}))(samling(y)):samling(y).filter(x=>x.m>=1).map(x=>({...x,serie:y}));
 const kv0=y=>y==='alle'?'':y+':';
-function serieValg(){const Y=serieAar(),nå=iAar(),v=valgtSerie();if(!Y.length)return'';if(!Y.includes(nå)&&Y.length)Y.unshift(nå);return`<div class="ss" role="group" aria-label="Series">${[...Y.slice(0,4).map(y=>[y,y]),['alle','All time']].map(([k,n])=>`<button data-do="serie" data-id="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>`}
+function serieValg(){const Y=serieAar(),år=iAar(),v=valgtSerie();if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
 // Et år: kortene med det som mangler til neste nivå, kortets vei i det året, og fjorårets album under det nye.
 function serieside(y){
   const nå=iAar(),A=kortSynlig(serieKort(y)),K=A.filter(x=>rang(x.m)!==TOM),B=A.find(x=>x.n===valgt)||K[0]||A[0],før=y===nå&&serieAar().find(a=>a<nå),låst=y<nå,F=før?kortSynlig(serieKort(før)).filter(x=>rang(x.m)!==TOM):[];
@@ -26,4 +26,4 @@ function sammenlign(a){
   const b=iAar(),til=key(Date.now()).slice(5),sum=y=>{const T=new Map;for(const k in store.days)if(k.startsWith(y+'-')&&k.slice(5)<=til)for(const n in store.days[k].a)if(catOf(n)==='Spill')T.set(n,(T.get(n)||0)+store.days[k].a[n]);return T},A=sum(a),C=sum(b),N=[...new Set([...A.keys(),...C.keys()])].filter(n=>(A.get(n)||0)>=1||(C.get(n)||0)>=1).sort((x,y)=>(C.get(y)||0)-(C.get(x)||0)||(A.get(y)||0)-(A.get(x)||0)),d=m=>m>=1?dur(m):'–';
   box(`${a} and ${b}`,`<p class="m" style="margin:2px 0 14px">Both years, from 1 January to ${fmt(Date.now(),{day:'numeric',month:'long'})}</p>`+(N.length?`<div class="sml">${table(['Game',a,b],N.map(n=>[name(n),d(A.get(n)||0),`<b>${d(C.get(n)||0)}</b>`]),'')}</div>`:empty(`No games in this part of ${a} or ${b} yet.`)));
 }
-const SDO={serie:k=>{serie=k;valgt='';motN='';draw()},album:id=>{const i=id.indexOf('|');serie=id.slice(0,i);valgt=id.slice(i+1);draw();$('main').scrollTo(0,0)},sammenlign};
+const SDO={serie:k=>{serie=k;valgt='';motN='';vmApen='';draw();vmKnapp('serie')?.focus()},album:id=>{const i=id.indexOf('|');serie=id.slice(0,i);valgt=id.slice(i+1);draw();$('main').scrollTo(0,0)},sammenlign};

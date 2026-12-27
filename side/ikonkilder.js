@@ -1,0 +1,19 @@
+/* Ikoner når det ikke finnes en programfil å spørre: det Steam alt har på PC-en, snarveien i startmenyen, og til slutt bildeserveren til Steam. Settes inn foran start.js av build.py. */
+const IKDAG='altmulig-steamikoner';let ikNok='',ikM=new Map,ikEier=null,ikHentet=false;
+// Fra listen over spill du eier: navn til app-id og ikon. Ligger på PC-en og fornyes én gang om dagen.
+function ikEide(){if(ikEier)return ikEier;ikEier=new Map;try{const o=JSON.parse(localStorage.getItem(IKDAG)||'null');for(const r of o?.L||[])if(/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&/^[0-9a-f]{40}$/.test(r[2]))ikEier.set(likt(r[1]),r)}catch{}return ikEier}
+function ikKilder(n,spill){
+  const nok=BIB.length+'|'+start.length+'|'+STIER.length+'|'+ikEide().size;if(nok!==ikNok){ikNok=nok;ikM=new Map}if(ikM.has(n))return ikM.get(n);
+  const K=[],x=spill&&medNavn(n);if(x){for(const p of ikonStier(n,spillSti(x)))K.push('ikon:'+p);const e=ikEide().get(likt(n))||ikEide().get(likt(x.n)),id=x.k.find(k=>k.b==='Steam')?.id||x.sa||e?.[0];if(/^\d{1,10}$/.test(id||''))K.push('steamikon:'+id);if(e)K.push(`prikon:https://media.steampowered.com/steamcommunity/public/images/apps/${e[0]}/${e[2]}.jpg`)}
+  if(/^[^\\/:*?"<>|]{1,80}$/.test(n))K.push('startikon:'+n);ikM.set(n,K);return K;
+}
+// Første kilde som har svart med et bilde. Den neste spørres først når den forrige er tom, og ingenting hentes fra nettet mens du spiller.
+function ikFra(n,spill){
+  for(const k of ikKilder(n,spill)){if(!ICO.has(k)){if(k.startsWith('prikon:')&&playing())return'';ICO.set(k,null);desk.fs.readFile(k,'utf8').catch(()=>'').then(u=>{ICO.set(k,/^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(u)?u:'');clearTimeout(ico.t);ico.t=setTimeout(soft,150)})}
+    const u=ICO.get(k);if(u)return u;if(u===null)return''}
+  if(spill)ikHent();return'';
+}
+async function ikHent(){
+  if(ikHentet||!own||!loaded||playing())return;ikHentet=true;try{if(JSON.parse(localStorage.getItem(IKDAG)||'null')?.d===key(Date.now()))return}catch{}
+  try{if(await desk.fs.readFile('steamauto:','utf8')!=='1')return;const R=JSON.parse(await desk.fs.readFile('steameide:','utf8')).spill;if(!Array.isArray(R))return;localStorage.setItem(IKDAG,JSON.stringify({d:key(Date.now()),L:R.filter(r=>/^[0-9a-f]{40}$/.test(r?.[3])).map(r=>[r[0],r[1],r[3]])}));ikEier=null;soft()}catch{}
+}
