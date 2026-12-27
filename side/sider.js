@@ -26,6 +26,7 @@ spill(){
   pcFaner()+kpi([card('monitor','bl',pcBare?`Only ${esc(pcTypeN(pcBare))}`:pcUt.size?'On the PC, some left out':'On the PC',''),...topptyper().map((c,i)=>card(TIKON[c]||'layers',hueC(c),'',c,i+1))])+
   two(pcMot?pcMotGraf():chart('',pcBare?pcTypeN(pcBare)+' over time':'PC time over time'),ringen())+merAv()+progDel()];})
 },
+musikk:()=>musikkside(),
 okter:()=>oktside(),
 samlekort(){
   const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+kortBunn(y)]

@@ -7,6 +7,7 @@ function sti(){
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
+  if(page==='musikk'){const a=msArtist();return a?[[...P('musikk'),'muover'],[MUFANER.muart,'musikk','muart'],[artNavnet(a)]]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
 // Bytter bare det som er nytt, så et trykk og tastaturet ikke mister plassen når et tall endres.
@@ -26,10 +27,10 @@ function likGjor(a,b){
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
 function huskFane(){
-  const f=page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:'';if(!f||history.state?.sf===f)return;
+  const f=page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()?muFane:'';if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
-addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else return;if(samme)draw()});
+addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f)){if(muFane===f)return;muFane=f}else return;if(samme)draw()});
 function tegnSti(){
   huskFane();
   const S=sti(),h=`<button class="bt ikon pil" data-do="tilbake1" aria-label="Back" title="Back" ${window.navigation&&!navigation.canGoBack?'disabled':''}>${ic('arrow-left')}</button><button class="bt ikon pil" data-do="fram1" aria-label="Forward" title="Forward" ${window.navigation&&!navigation.canGoForward?'disabled':''}>${ic('arrow-right')}</button><nav aria-label="You are here">${S.map(([n,a,f],i)=>i===S.length-1?`<b class="el" aria-current="location">${esc(n)}</b>`:`<button class="el" data-do="stitil" data-id="${a}/${f||''}">${esc(n)}</button>${ic('chevron-right')}`).join('')}</nav>`;
@@ -39,7 +40,7 @@ function tegnSti(){
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
 const kortTid=m=>m<1?'':egenTid(m)||(m<60?`${Math.floor(m)} min`:`${Math.floor(m/60)} h ${p2(Math.floor(m%60))}`);
 const menyTall={
-  spill:()=>kortTid(iDag('c:Spill')),'pc-tid':()=>kortTid(iDag('')),okter:()=>{const SK=skjulteNavn(),n=gameSess().filter(x=>key(x.e)===key(Date.now())&&!SK.has(likt(x.n))).length;return n?n+' today':''},
+  spill:()=>kortTid(iDag('c:Spill')),'pc-tid':()=>kortTid(iDag('')),musikk:()=>kortTid(add(lyDag(key(Date.now())).map(x=>x.m))/60),okter:()=>{const SK=skjulteNavn(),n=gameSess().filter(x=>key(x.e)===key(Date.now())&&!SK.has(likt(x.n))).length;return n?n+' today':''},
   // Kort som er nye siden du sist så på beskjedene.
   samlekort:()=>{const n=(Array.isArray(store.varsler)?store.varsler:[]).filter(v=>v?.t==='kort'&&!v.l&&!v.lest).length;return n?`<em>${n} new</em>`:''},
   challenges:()=>{const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,G=aapentSpill();if(!l||l.lag.length<3||!G||!l.lag.includes(G.n)||skjulteNavn().has(likt(G.n)))return'';return plass(stilling(l,l.uke).findIndex(t=>t.n===G.n)+1)}};
@@ -62,7 +63,7 @@ function tegnMeny(){
 }
 /* ---------- Statuslinjen ---------- */
 function tegnStatus(){
-  if(musDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen
+  if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
   const e=$('slin'),ingen=store.linje===false,M=musFelt(e);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
   const on=!!child,V=[],H=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   V.push(ting('innstillinger',`<i class="prikk ${on&&!pauset?'':'av'}"></i>`,demo?'Sample data':on?pauset?'Paused':'Tracking':'Tracking is off','Open Settings'));
@@ -73,7 +74,7 @@ function tegnStatus(){
   if(own)H.push(newV?ting('oppdater',ic('download'),`MAYA ${esc(newV)} is ready`,'Update now'):ting('nytt',ic('check'),`MAYA ${esc(own.version)}`,'You have the newest version. See what is new'));
   const h=`<div>${M?M+(ingen?'':V.filter(x=>x.includes('norge')).join('')):V.join('')+musHint()}</div><div>${ingen?'':H.join('')}</div>`;menySett(e,h);musFyll();
 }
-const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(UTFNAVN,f))velgFane(f);else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
+const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(MUFANER,f)){muFane=f;msAntall=1}else if(has(UTFNAVN,f))velgFane(f);else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},
   grpvis:g=>{grpBytt=grpBytt.includes(g)?grpBytt.filter(x=>x!==g):[...grpBytt,g].slice(-40);try{localStorage.setItem('altmulig-grpbytt',JSON.stringify(grpBytt))}catch{}draw()},
   mermeny:()=>{const r=document.querySelector('[data-do=mermeny]').getBoundingClientRect(),til=h=>()=>{location.hash=h};meny([['calendar','Your week',til('uka')],['flag','Coming up',til('snart')],['layers','Frames',til('jakten')],['flag','Milestones',til('milepaeler')],['versus','Compare',til('to')],['chart-line','New graph',()=>DO.gny()]],r.left,r.bottom+4)},

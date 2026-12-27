@@ -1,5 +1,24 @@
 [
  {
+  "v": "0.85.0",
+  "n": [
+   "Volume for your music sits to the right in the music bar. It only changes Spotify, never games, Discord or the PC",
+   "The music bar answers the moment you press, and follows right along when Spotify changes song",
+   "Music has its own page: hours, songs, artists and genres, by week, month and year",
+   "Every artist has a page in MAYA. Press the artist in the music bar to open it",
+   "The page for a game shows your week, months and year, and can be compared with another game"
+  ],
+  "r": [
+   "Lyrics no longer show Go to when you point at a line",
+   "A break saved the wrong way round is found and repaired from the copy"
+  ],
+  "med": [
+   "0.83.0",
+   "0.84.0"
+  ],
+  "d": "2026-12-27T20:53Z"
+ },
+ {
   "v": "0.82.1",
   "d": "2026-12-27T20:51Z",
   "n": [

@@ -4,7 +4,7 @@
 let sgListe=null,sgVindu=null,sgHist=false,sgRekke=false,sgTid='',sgMnd='';
 // ikkeover:true tar spillet ut av Playing now, Most used og Your games på Overview. Tiden telles som før.
 const sgInfo=n=>has(store.sider||{},n)?store.sider[n]:{},sgSett=(n,o)=>{store.sider={...store.sider,[n]:{...sgInfo(n),...o}};save();draw()};
-const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';sgAlleOkter=0;prNull()};
+const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';sgAlleOkter=0;sgMerNull();prNull()};
 function renskSider(s){
   if(s.sider===undefined)return;const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!obj(s.sider)){delete s.sider;return}
   s.sider=Object.fromEntries(Object.entries(s.sider).filter(([,o])=>obj(o)).map(([n,o])=>[n,{...o,lenker:(Array.isArray(o.lenker)?o.lenker:[]).filter(l=>obj(l)&&typeof l.id==='string'&&typeof l.n==='string'&&typeof l.u==='string'&&okUrl(l.u))}]));
@@ -41,12 +41,6 @@ function sgGraf(n,B){
   const linjer=Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' h'}</em></div>`).join('');
   return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}${g===7?prMerker(B,y,x):''}</div>`,alt,vanlig,over:synlig.filter(([,o])=>o.m>vanlig).length,uker:synlig.length};
 }
-// Hvor stor del av spillingen dette spillet er, og de tre du spiller mest. Er det ikke blant dem, tar det plassen til nummer tre.
-function sgAndel(n){
-  const{a,b:slutt}=sgSpenn(),b=Math.max(0,slutt),R=rank(group(a,b,'c:Spill','a')).filter(x=>x[1]>=1),sum=add(R.map(x=>x[1])),i=R.findIndex(x=>x[0]===n);if(R.length<2||i<0)return'';
-  const L=i<3?R.slice(0,3):[...R.slice(0,2),R[i]],pr=m=>{const p=m/sum*100;return p<1?'<1%':Math.round(p)+'%'};
-  return`<div class="sga"><h3>${pr(R[i][1])} of your gaming in ${sgMnd?sgMndNavn():`these ${sgEnhet()===7?'weeks':'days'}`}</h3>${L.map(([k,m])=>`<div class="${k===n?'jeg':''}">${ico(k)}<b class="el">${k===n?esc(vis(k)):tilSpill(k)}</b><span class="bar"><i style="width:${m/L.reduce((q,x)=>Math.max(q,x[1]),0)*100}%"></i></span><span>${pr(m)}</span></div>`).join('')}</div>`;
-}
 // Hele tiden du har hatt spillet, med en ramme rundt det grafen viser. Rammen flyttes og strekkes med musen eller piltastene.
 const sgForst=n=>{const f=Object.keys(store.days).filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>=1).sort()[0];return f?-until(f):0};
 const sgLengde=n=>Math.max(1,Math.ceil((sgForst(n)+1)/7)),sgKanBla=n=>sgEnhet()===7&&sgLengde(n)>12;
@@ -81,10 +75,10 @@ function sgRute(x,S,g){
 }
 function sgDel(x,S,g){
   const n=sideFor(x),B=sgUker(n),u=sgEnhet()===7,tom=!B.some(b=>b.m>=1),G=tom?null:sgGraf(n,B),kan=sgKanBla(n),snitt=!!sgInfo(n).snitt;if(!kan)sgHist=false;
-  const linje=sgMnd?`<div class="sgi"><nav class="sgsti" aria-label="What the graph shows"><button data-do="sgaar">${sgMnd.slice(0,4)}</button><i>,</i>${sgListe?`<button data-do="sglukk">${sgMndNavn()}</button><i>,</i><b>${fmt(dayAt(sgListe.a),{weekday:'long',day:'numeric'})}</b>`:`<b>${sgMndNavn()}</b>`}</nav></div>`:`<div class="sgi">${kan?`<button data-do="sghist" aria-expanded="${sgHist}">${sgNavn()}${ic('chevron-down')}</button>`:`<span>${sgNavn()}</span>`}${u&&!tom?`<button data-do="sgsnitt" aria-pressed="${snitt}">${snitt?ic('check'):''}Compare with a usual week</button>`:''}</div>`;
-  const topp=`<div class="t sgo2"><div><h2>${u?'Time per week':'Time per day'}</h2>${linje}</div><div class="sgy">${G?.alt?`<span><i></i>${esc(vis(n))}</span><span><i class="sgalt"></i>All your games</span>`:''}${G?.vanlig?`<span>${G.over} of ${fl(G.uker,'week')} over your usual ${dur(G.vanlig)}</span>`:''}${S.length?`<button class="bt" data-do="sgfane" data-id="okter">Sessions, ${nf(S.length)}</button>`:''}</div></div>`;
+  const linje=sgMnd?`<div class="sgi"><nav class="sgsti" aria-label="What the graph shows"><button data-do="sgaar">${sgMnd.slice(0,4)}</button><i>,</i>${sgListe?`<button data-do="sglukk">${sgMndNavn()}</button><i>,</i><b>${fmt(dayAt(sgListe.a),{weekday:'long',day:'numeric'})}</b>`:`<b>${sgMndNavn()}</b>`}</nav></div>`:`<div class="sgi">${kan?`<button data-do="sghist" aria-expanded="${sgHist}">${sgNavn()}${ic('chevron-down')}</button>`:`<span>${sgNavn()}</span>`}${u&&!tom?`<button data-do="sgsnitt" aria-pressed="${snitt}">${snitt?ic('check'):''}Compare with a usual week</button>`:''}</div>`,aar=sgAarV&&sgForst(n)>=21;
+  const topp=`<div class="t sgo2"><div><h2>${aar?'Your year in one ring':u?'Time per week':'Time per day'}</h2>${aar?`<p class="m">${sgRingM?'Press the month again to see the whole year':'One line for each day. Press a month to look closer'}</p>`:linje}</div><div class="sgy">${!aar&&G?.alt?`<span><i></i>${esc(vis(n))}</span><span><i class="sgalt"></i>All your games</span>`:''}${!aar&&G?.vanlig?`<span>${G.over} of ${fl(G.uker,'week')} over your usual ${dur(G.vanlig)}</span>`:''}${sgForst(n)>=21?ssg('sgaarv',aar?'aar':'',[['','Weeks'],['aar','Year']],'Weeks or the whole year'):''}</div></div>`;
   const rute=sgRute(x,S,g);
-  return`<div class="r ssd">${rute?`<section>${rute}</section>`:''}<section>${topp}${tom?empty(`Not played ${sgMnd?`in ${sgMndNavn()}`:sgSpenn().b?'in these weeks':`in the last ${u?`${B.length} weeks`:'14 days'}`}.`):G.html}${sgHist?sgStripe(n):catOf(n)==='Spill'?sgAndel(n):''}</section></div>`;
+  return`<div class="r ssd">${rute?`<section>${rute}</section>`:''}<section>${topp}${aar?sgRing(x):tom?empty(`Not played ${sgMnd?`in ${sgMndNavn()}`:sgSpenn().b?'in these weeks':`in the last ${u?`${B.length} weeks`:'14 days'}`}.`):G.html}${aar?'':sgHist?sgStripe(n):catOf(n)==='Spill'?sgAndel(n):''}</section></div>`;
 }
 
 /* Det som ligger rundt: listen ved navnet, tannhjulet, plassen i køen og lenkene. */
@@ -97,7 +91,7 @@ const sgErSpill=x=>{const n=sideFor(x);return!has(store.apps,n)||catOf(n)==='Spi
 function sgHode(){
   if(page!=='spill'||!sideNavn||komHer())return;const x=medNavn(sideNavn),n=sideFor(x),h=document.querySelector('#head h1'),p=document.querySelector('#head p');if(!h||!p)return;
   h.insertAdjacentHTML('beforeend',`<button class="sgj" data-do="sgbytt" id="sgbytt" aria-haspopup="menu" aria-label="Go to another game" title="Go to another game">${ic('chevron-down')}</button>`);
-  const P=sgPerioder(n);if(P.length>1&&sgErSpill(x))p.insertAdjacentHTML('beforeend',`<button class="sgj sgtid" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for">${P.find(q=>q[0]===sgTid)?.[1]||'All time'}${ic('chevron-down')}</button>`);
+  h.insertAdjacentHTML('afterend',sgPlass(n));const dt=sgErSpill(x)&&sgDagTip(n);if(dt&&p.firstChild?.nodeType===3){const f=p.firstChild,e=document.createElement('span');e.className='sgdt0';e.tabIndex=0;e.dataset.tip=dt;e.textContent=f.textContent;f.replaceWith(e)}const P=sgPerioder(n);if(P.length>1&&sgErSpill(x))p.insertAdjacentHTML('beforeend',`<button class="sgj sgtid" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for">${P.find(q=>q[0]===sgTid)?.[1]||'All time'}${ic('chevron-down')}</button>`);
 }
 const sgMeny=(id,V)=>{const r=$(id)?.getBoundingClientRect();if(r)meny(V,r.left,r.bottom+6)};
 function sgLenke(l=null){
