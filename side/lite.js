@@ -16,12 +16,12 @@ function liteSpill(x){
   const n=x.m||x.n,k=x.m&&aaretsKort(x.m),uke=x.m?[0,1,2,3,4,5,6].reduce((s,i)=>s+mins(i,'a:'+x.m),0):0,idag=x.m?mins(0,'a:'+x.m):0,ø=store.sess.filter(s=>s.n===x.m&&s.s>=+dayAt(6)).length,gå=h=>()=>{location.hash=h;draw()};
   return`<header class="lsp">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m">${x.min>=1?timerTekst(x.min):'No time yet'}${idag>=1?`, ${dur(idag)} today`:''}</span></div></header>`+
     (x.v&&x.s==='ok'?liteRad(ic('play'),x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play','',()=>startSpill(x),false,'Enter'):'')+(x.m||x.min>=1?liteRad(ic('chart-line'),'See its stats',uke>=1?`${dur(uke)} this week`:'',gå(sideAdr(n).slice(1)),true):'')+
-    (k&&k.m>=600?liteRad(ic('layers'),'Open its card',rang(k.m)[0],()=>{motN='';VDO.tilkort(k.n);draw()},true):'')+(ø?liteRad(ic('history'),'See its sessions',`${ø} this week`,gå('okter'),true):'');
+    (k?liteRad(ic('layers'),'Open its card',rang(k.m)[0],()=>{motN='';VDO.tilkort(k.n);draw()},true):'')+(ø?liteRad(ic('history'),'See its sessions',`${ø} this week`,gå('okter'),true):'');
 }
 function liteTegn(q){
   lite=[];liteNr++;q=q.trim().toLowerCase();if(!q)return liteTom();
   const G=treff(q),spill=G.find(g=>g[0]==='Games')?.[1][0]?.[1],B=synlige(),x=spill&&B.find(x=>navnene(x).includes(likt(spill)))||B.find(x=>x.n.toLowerCase().startsWith(q)),topp=x?`<section>${liteSpill(x)}</section>`:'';
-  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
+  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!h[4]?.under&&!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
   return topp+(rest.length?`<section>${x?'<h6>Also</h6>':''}${rest.map((h,i)=>liteRad(h[0],h[1],h[2],h[3],h[4],!x&&!i?'Enter':'')).join('')}</section>`:'')||'<p class="m">No matches</p>';
 }
 // [navnet på tasten, innholdet]. Uten data ennå er det bedre å si det enn å vise et tomt vindu.

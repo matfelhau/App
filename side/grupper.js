@@ -15,7 +15,7 @@ let aapner=null,aapT=0;
 const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!start.some(a=>a.id===l.u.slice(4)),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
 function openAll(g,L=aapnes(g)){
   if(aapner)return;const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${L[0].n} is`} already open.`:'There is nothing to open in this group.');
-  aapner={g,L:N,i:0,t:0,borte:[],n:N.length};aapSteg();
+  kveldStart(N.filter(l=>!erSide(l)));aapner={g,L:N,i:0,t:0,borte:[],n:N.length};aapSteg();
 }
 const aapFerdig=()=>aapner.L.slice(0,aapner.i).filter(l=>aapner.borte.includes(l.n)||!kanSes(l)||demo||erApen(l)).length;
 function aapSteg(){

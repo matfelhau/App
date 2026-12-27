@@ -2,7 +2,7 @@
 // Hver kurve får sin egen farge, også når to spill har den samme.
 function ulikeFarger(N){const B=new Set,R=['#8a63e8','#1fa8a0','#e0609a','#3f7df6','#f0982c','#2fae66','#b5483d','#5d6470'];return N.map(n=>{let c=spillfarge(n);if(B.has(c))c=R.find(r=>!B.has(r))||c;B.add(c);return c})}
 // Trinnene på den loddrette linjen. tid er minutter, ellers er det antall.
-function linjeAkse(top,tid){const T=tid?[10,15,30,60,120,180,300,600,1200,3000,6000,12000]:[1,2,5,10,20,50,100,200,500],st=T.find(s=>top/s<=4)||T.at(-1),Y=Math.max(1,Math.ceil(top/st))*st;return[st,Y,v=>tid?Y<=90?v+' min':nf(v/60,1)+' h':nf(v)]}
+function linjeAkse(top,tid){const T=tid?[10,15,30,60,120,180,300,600,1200,3000,6000,12000]:[1,2,5,10,20,50,100,200,500],st=T.find(s=>top/s<=4)||T.at(-1),Y=Math.max(1,Math.ceil(top/st))*st;return[st,Y,v=>tid?akseTid(v)||(Y<=90?v+' min':nf(v/60,1)+' h'):nf(v)]}
 // S er kurvene [{n, f: fargen, D: tallene eldst først, ico}], og L er punktene [{l, full}]. null i D er et brudd: da fantes det ingen måling.
 function linjer(S,L,{tid=true,vis=dur,tom='Not tracked',ende=false,kl='',flate=false,ord='Used'}={}){
   const n=L.length,[st,Y,akse]=linjeAkse(Math.max(tid?20:1,...S.flatMap(s=>s.D.map(v=>v||0))),tid),x=i=>n>1?i/(n-1)*100:50,y=v=>100-v/Y*100,ev=Math.max(1,Math.ceil(n/(($('main').clientWidth||900)<600?5:8)));

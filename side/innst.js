@@ -20,6 +20,8 @@ const INNFARGE=[['blue','Blue'],['purple','Purple'],['pink','Pink'],['orange','O
 const TIDF={kl:m=>`${nf(Math.floor(m/60))}:${p2(m%60)}`,d:m=>`${nf(m/60,1)} h`,m:m=>`${nf(m)} min`},TIDS={t:m=>`${nf(Math.floor(m/60))} h`,dt:m=>{const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return fl(d,'day')+(h?` ${h} h`:'')},d:m=>{const d=Math.round(m/144)/10;return`${nf(d,1)} ${d===1?'day':'days'}`}};
 const egenTid=m=>{const S=m>=1440&&has(TIDS,store.tidstor||'')?TIDS[store.tidstor]:has(TIDF,store.tidsform||'')?TIDF[store.tidsform]:null;return S&&S(m)};
 // Hele timer, der det ikke er plass til minuttene. Følger valget når du har gjort et.
+// Tallene langs en graf. Lange tall står uten «min», så de får plass ved siden av.
+const akseTid=m=>{const f=store.tidsform||'';return!has(TIDF,f)?'':f==='m'&&m>=1000?nf(m):TIDF[f](m)};
 const heleTimer=m=>egenTid(Math.floor(m))||`${nf(Math.floor(m/60))} h`;
 /* ---------- Borte fra PC-en ---------- */
 // store.borte={typer: {AI: 10}, prog: {'Visual Studio Code': 20}} i minutter. Et program går foran typen sin, og typen foran store.away.
@@ -50,15 +52,30 @@ function slettSkjema(){
   F.onchange=vis2;vis2();if($('sls'))$('sls').oninput=e=>{const q=e.target.value.trim().toLowerCase();F.querySelectorAll('.mgl label[data-n]').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))};
   F.onsubmit=async e=>{e.preventDefault();if($('sla').checked)return DO.wipe();const N=valgt();if(N.length&&!venterPåFil())await slettNoe(N)};if(!$('dlg').open)$('dlg').showModal();
 }
+// Legger det som er målt mellom a og b, til f: tallene legges sammen, og nye økter kommer med. f er dagene fra før slettingen.
+function tilMed(f,a,b){
+  if(Array.isArray(b)&&b.some(x=>typeof x!=='number')){for(const x of b.slice(Array.isArray(a)?a.length:0))f.push(x);return f}
+  for(const k of Object.keys(b)){const v=b[k],g=a?.[k];if(typeof v==='number'){const d=v-(Number(g)||0);if(d)f[k]=(Number(f[k])||0)+d}else if(v&&typeof v==='object')f[k]=tilMed(f[k]&&typeof f[k]==='object'?f[k]:Array.isArray(v)?[]:{},g,v);else if(v!==g)f[k]=v}
+  return f;
+}
+function medNytt(før,etter,nå){
+  const f=structuredClone(før);f.days=tilMed(f.days,etter.days,nå.days);const G=new Map((etter.sess||[]).map(x=>[x.n+'|'+x.s,x]));
+  for(const x of nå.sess||[]){const g=G.get(x.n+'|'+x.s);if(!g)f.sess.push(structuredClone(x));else if(x.m!==g.m||x.e!==g.e){const i=f.sess.findIndex(y=>y.n===x.n&&y.s===x.s);if(i>=0)f.sess[i]=structuredClone(x)}}
+  f.sess.sort((x,y)=>x.s-y.s);return f;
+}
 const heleEl=m=>m<600?dur(m):heleTimer(m);
 async function slettNoe(N){
   const m=add(N.map(maaltPaa)),navn=N.length>3?`${N.length} games and programs`:ramse(N.map(vis));$('dlg').close();if(!await save())return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.');
   if(own)try{await desk.fs.copyFile(FILE,DIR+FOER)}catch(e){return say('Nothing was deleted, because the copy couldn’t be saved: '+grunn(e))}
   const før=structuredClone(store);slettMaalt(store,N);store.tilbake=Date.now();if(own){store.tilbakeT=Date.now();store.tilbakeM=tyngde(store)}cur=null;laast='';
   if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}
+  const etter=structuredClone(store);
   draw();$('dlg').innerHTML=`<div class="f"><h2>Deleted ${heleEl(m)}</h2><p class="m">${esc(navn)} ${N.length>1?'start':'starts'} from zero again.${own?` The copies from the last seven days still have the old time${kopidisker().length?`, also on ${ogListe(kopidisker())}`:''}.`:''}</p><div class="end">${own?'<button class="bt" id="slr">Delete it from the copies too</button>':''}<button class="bt" id="slu">Undo</button><button class="bt bk" data-do="close">Done</button></div></div>`;$('dlg').showModal();
   // Har du brukt PC-en siden, blir den nye tiden med når du angrer.
-  $('slu').onclick=async()=>{const nå=store;for(const[k,d]of Object.entries(nå.days)){const f=før.days[k]||=d;if(f===d)continue;for(const n in d.a){const ny=d.a[n]-(N.includes(n)?0:has(f.a,n)?f.a[n]:0);if(ny>0)f.a[n]=(has(f.a,n)?f.a[n]:0)+ny}}store=før;store.tilbake=Date.now();cur=null;laast='';$('dlg').close();await save();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
+  $('slu').onclick=async()=>{
+    const nå=store,økt=cur;store=medNytt(før,etter,nå);store.tilbake=Date.now();cur=null;laast='';
+    if(!await save()){store=nå;cur=økt;draw();return say('Nothing was brought back. The file is locked or the disk is full, so try again in a moment.')}
+    $('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
   if($('slr'))$('slr').onclick=()=>slettFraKopier(N,navn);
 }
 // Tar det bort i hver kopi på denne PC-en. Kopiene på en annen disk kan bare slettes hele, så der lages en ny med en gang.
