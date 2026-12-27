@@ -14,8 +14,8 @@ function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x])
 // Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
 const BIL=new Map,bilde=(k,hent)=>{if(!BIL.has(k)){BIL.set(k,null);Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return;const i=new Image;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(()=>{})}return BIL.get(k)};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
-  const p=own?sti:'',i=p&&bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];
-  const l=p&&bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2];
+  const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1]}
+  for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2]}
   const g=has(GLYPH,n)?GLYPH[n][0]:'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
 const kdur=m=>{m=Math.round(m);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};

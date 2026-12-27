@@ -3,9 +3,13 @@ const ICO=new Map,GLYPH={Minecraft:['pickaxe','#4c9a3f'],'Counter-Strike 2':['cr
 const TONE=['#4c7fd0','#8a63c8','#c7772c','#3f9a6c','#bd5277','#4d8f9d','#7d7d88'];
 const farge=n=>TONE[[...n].reduce((a,x)=>(a*31+x.codePointAt())%9973,7)%TONE.length];
 const spillfarge=n=>sFarge(n)||(has(GLYPH,n)&&GLYPH[n][1])||farge(n);
+// Minecraft Java kjører i javaw.exe, som bare har ikonet til Java. Det ekte ikonet tas fra Minecraft-programmet på PC-en, der det finnes.
+const MCSTIER=['C:\\XboxGames\\Minecraft Launcher\\Content\\Minecraft.exe','C:\\Program Files (x86)\\Minecraft Launcher\\MinecraftLauncher.exe','C:\\Program Files (x86)\\Minecraft\\MinecraftLauncher.exe'];let mcFant=['',[]];
+function mcStier(){const k=Object.keys(store.apps).length+'|'+STIER.length;if(mcFant[0]!==k)mcFant=[k,[...new Set([...Object.values(store.apps).map(a=>a?.p||''),...STIER].filter(p=>/\\minecraft( ?launcher|\.windows)?\.exe$/i.test(p)).concat(MCSTIER))]];return mcFant[1]}
+const ikonStier=(n,p)=>n==='Minecraft'&&(!p||/\\javaw?\.exe$/i.test(p))?mcStier():p?[p]:[];
 function ico(n,c='',p=has(store.apps,n)?store.apps[n].p:'',spill=catOf(n)==='Spill'){
   const d=spill?` data-spill="${esc(n)}"`:has(store.apps,n)&&catOf(n)!==HIDE?` data-prog="${esc(n)}"`:'';
-  if(p&&own){if(!ICO.has(p)){ICO.set(p,'');desk.fs.readFile('ikon:'+p,'utf8').then(u=>{if(/^data:image\/png;base64,[\w+/=]+$/.test(u)){ICO.set(p,u);clearTimeout(ico.t);ico.t=setTimeout(soft,150)}}).catch(()=>{})}const u=ICO.get(p);if(u)return`<img${d} class="app ${c}" src="${u}" alt="">`}
+  if(own)for(const p2 of ikonStier(n,p)){if(!ICO.has(p2)){ICO.set(p2,'');desk.fs.readFile('ikon:'+p2,'utf8').then(u=>{if(/^data:image\/png;base64,[\w+/=]+$/.test(u)){ICO.set(p2,u);clearTimeout(ico.t);ico.t=setTimeout(soft,150)}}).catch(()=>{})}const u=ICO.get(p2);if(u)return`<img${d} class="app ${c}" src="${u}" alt="">`}
   const m=!spill&&merkeBilde(n);if(m)return`<img${d} class="app ${c}" src="${m}" alt="">`;
   const g=has(GLYPH,n)?GLYPH[n]:spill&&['gamepad-2','#59626f'],t=spill&&sFarge(n)||(g?g[1]:farge(n));
   return`<i${d} class="app ${c}" style="--t:${t}" aria-hidden="true">${g?ic(g[0]):esc([...n][0]?.toUpperCase())}</i>`;

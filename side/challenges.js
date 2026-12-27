@@ -3,8 +3,8 @@
 const COINS=1000,PRIS=(s,min)=>s*.93+min*.1,HOLDE=p=>(p-10)*.7;
 let aksje='',antall=1,mvis='t';
 const handler=()=>Array.isArray(store.market)?store.market:[];
-// Prisene hviler på dager PC-en aldri var på. store.hvile er dagen regelen kom, og dagene før den står som de er. Har MAYA vært satt på pause, var PC-en på.
-const hviler=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&!has(store.days,k)&&!store.pausedag?.includes(k);
+// Prisene hviler på dager PC-en aldri var på. store.hvile er dagen regelen kom, og dagene før den står som de er. Har MAYA vært satt på pause, var PC-en på. Dager du har satt Days in a row på pause, hviler prisene også, om du ikke spilte.
+const hviler=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&(!has(store.days,k)&&!store.pausedag?.includes(k)||rpPaa(k)&&mins(-until(k),'c:Spill')<1);
 function kurser(){ // pris per dag for hvert spill, fra første dag med måling til i dag
   const n=Math.max(0,age())+1,K=new Map,D=Array.from({length:n},(_,i)=>store.days[key(dayAt(n-1-i))]?.a||{}),R=D.map((_,i)=>hviler(key(dayAt(n-1-i))));
   const f=dagdel(Date.now()); // dagen i dag er ikke ferdig, så bare en del av fallet er kommet

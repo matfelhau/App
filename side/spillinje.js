@@ -27,8 +27,6 @@ function naaFelt(){
   const p=pleier(G.n),m=naaMaal(G.n,G.m);
   return`<section class="hs"><div class="he nspf" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${bi}<div><p class="over"><i class="gaar"></i>Playing now</p><h2>${navn}${naaTid(G)}</h2>${p?`<div class="nrad1">${naaStripe(G,p)}</div>`:''}${m?`<p class="nmaa">${esc(m.trim())}</p>`:''}${naaTall(G)}<div class="hk"><button class="bt hvit" data-do="tilspillet" data-id="${esc(G.n)}">Back to the game</button><button class="bt ikon gl2" data-do="naabilde" data-id="${esc(G.n)}" aria-label="Choose a picture for ${esc(x.n)}" title="Choose a picture">${ic('image')}</button>${naaMerker(G)}</div></div></div></section>`;
 }
-// Resten av feltet åpner Sessions, der økta ligger.
-document.addEventListener('click',e=>{if(e.target.closest?.('.nspf')&&!e.target.closest('button,a,.nmr')&&!getSelection()?.toString())location.hash='okter'});
 /* ---------- Spillinjen ---------- */
 // Fargen gjøres mørkere til hvit tekst kan leses, også i den lyse enden.
 const LTRYGG=new Map;
