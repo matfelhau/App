@@ -31,7 +31,7 @@ document.addEventListener('click',e=>{const c=e.target.matches?.('.rl[data-do=ri
 document.addEventListener('contextmenu',e=>{const c=pcTypePaa(e.target);if(!c)return;e.preventDefault();e.stopImmediatePropagation();const r=e.target.getBoundingClientRect();pcTypeMeny(c,e.clientX||r.x+20,e.clientY||r.y+20)},true);
 /* ---------- Tolv farger ---------- */
 // store.tfarge={typen: fargen}. Fargen til en egen type lå alt i store.typer, og gjelder til en annen er valgt her.
-const PCFARGE=[...FARGER,['rd','Red'],['sn','Mustard'],['ol','Olive'],['nv','Navy'],['br','Brown']],pcFargeN=f=>PCFARGE.find(x=>x[0]===f)?.[1]||'';
+const PCFARGE=FARGER,pcFargeN=f=>PCFARGE.find(x=>x[0]===f)?.[1]||'';
 function renskTfarge(s){if(s.tfarge===undefined)return;const o=s.tfarge;if(!o||typeof o!=='object'||Array.isArray(o))return void delete s.tfarge;for(const c in o)if(!PCFARGE.some(x=>x[0]===o[c])||c!=='Annet'&&!CATS.includes(c)&&!(s.typer||[]).some?.(t=>t?.n===c))delete o[c]}
 const pcFargeEier=(f,c)=>alleTyper().find(t=>t!==c&&t!=='Annet'&&hueC(t)===f);
 function pcFargeValg(c){
