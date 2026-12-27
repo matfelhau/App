@@ -1,6 +1,6 @@
 /* AI som egen side: hvem som jobber nå, prosjektene, tiden og året. Settes inn foran start.js av build.py. Tiden og prosjektene regnes ut i pcai.js. */
 // AINAA er svaret fra core.js (ainaa:): {st:'ok'|'logg', L:[{id, tit, s, e, status, hvorfor, state, lever, naa:[verktøy, fil], ferdig, ny, A: agentene, tok, filer, siste}]}. Det ligger bare i minnet, og titlene vises bare her.
-const AIFANER={ainaa:['Now','radio'],aipro:['Projects','folder'],aitid:['Time','trending-up'],aiaar:['Your year','sparkles']};
+const AIFANER={ainaa:['Now','radio'],aisak:['Codex and Claude','git-branch'],aipro:['Projects','folder'],aitid:['Time','trending-up'],aiaar:['Your year','sparkles']};
 let aiFane='ainaa',AINAA=null,aiFeil=false,aiHenter=false,aiSpurt=0,aiFlere=new Set,aiSok='',aiSort='sist',aiGraf='pro';
 const aiHer=()=>{const m=/^#ai\/([cx][0-9a-f]{12})$/.exec(location.hash);return m?.[1]||''};
 const aiW2=id=>{const x=ais.find(x=>x.a+x.id===id);return x?.w??aiAlleOkter().find(o=>o.id===id)?.w??''};
@@ -12,13 +12,13 @@ const aiFarge=w=>AIPAL[(aiFarger().get(w)??0)%AIPAL.length],aiMerke=w=>`<i class
 /* ---------- Hentingen ---------- */
 // Bare mens siden vises og ingen spill er foran. core.js spør Claude Code selv høyst hvert 15. sekund.
 async function aiHent(meny){
-  if(aiHenter||!own||demo||meny!==true&&(page!=='ai'||!['ainaa','aipro'].includes(aiFane)&&!aiHer())||document.hidden||playing())return;aiHenter=true;const id=aiHer();aiSpurt=Date.now();
+  if(aiHenter||!own||demo||meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||document.hidden||playing())return;aiHenter=true;const id=aiHer();aiSpurt=Date.now();
   try{const o=JSON.parse(await desk.fs.readFile('ainaa:'+id));if(o.st==='spill')return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,L};aiFeil=false;if(JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
   catch{if(!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{aiHenter=false}
 }
 setInterval(aiHent,6e3);
 // Tallet i menyen, «1 waits», trenger statusen også når en annen side vises. Den hentes bare når noe er skrevet i en logg den siste timen, MAYA er synlig og ingen spill er foran.
-setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(AINAA){AINAA=null;tegnMeny()}},6e4);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok=''}});
+setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(AINAA){AINAA=null;tegnMeny()}},6e4);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
 /* ---------- Hvor økta hører hjemme ---------- */
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. «Ferdig» finnes ikke, for det vet bare du. Uten sikker status sier vi aldri at den venter.
 function aiKol(r){
@@ -30,20 +30,10 @@ const aiStatT=(r,k)=>k==='vent'?({'permission prompt':r.naa?.[0]==='kjor'?'Wants
 const aiNaarT=t=>key(t)===key(Date.now())?klok(t):`${lav(nearT(t))} ${klok(t)}`,aiTitR=r=>r.tit||`Session from ${aiNaarT(r.s||r.e)}`,aiTit=r=>esc(aiTitR(r)),aiJobbet=id=>{const o=aiAlleOkter().find(o=>o.id===id);return o?.m??null};
 const aiKnapp2=(r,k)=>k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">${ic('arrow-right')}Answer</button>`:k==='jobb'||r.lever?`<button class="bt liten" data-do="aivindu" data-id="${r.id}">${ic('terminal')}Open</button>`:`<button class="bt liten" data-do="aifort" data-id="${r.id}">${ic('play')}Continue</button>`;
 const aiAgT=a=>a.e>a.s?aiTid((a.e-a.s)/6e4):'';
-const aiAgRad=a=>`<li class="aia-${a.st}">${a.st==='ferdig'?ic('check'):'<i></i>'}<span class="el" title="${esc(a.n||a.r||'Agent')}">${esc(a.n||a.r||'Agent')}</span><s>${aiAgT(a)}</s></li>`;
-function aiAgSum(A){const j=A.filter(a=>a.st==='jobber').length,f=A.filter(a=>a.st==='ferdig').length,s=A.length-j-f;return j?`${fl(j,'agent')} working${f?`, ${f} done`:''}`:f===A.length?A.length===1?'1 agent, done':`${A.length} agents, all done`:`${fl(A.length,'agent')}, ${s} stopped`}
-function aiKort1(r,k){
-  const w=aiW2(r.id),A=[...r.A].sort((a,b)=>(a.st!=='jobber')-(b.st!=='jobber')||b.s-a.s),m=aiJobbet(r.id);
-  return`<article class="aikk aik-${k}"><a href="#ai/${r.id}"><b>${aiTit(r)}</b><span class="aist"><i></i><span class="el">${aiStatT(r,k)}</span></span></a><div class="aikp2">${aiMerke(w)}<div><b class="el" title="${aiNavn(w)}">${aiNavn(w)}</b><small>${aiProg(r.id)}</small></div><span>${m===null?'':aiTid(m)}</span></div>${A.length?`<div class="aiag"><small>${aiAgSum(A)}</small><ul>${A.slice(0,3).map(aiAgRad).join('')}</ul>${A.length>3?`<a href="#ai/${r.id}">All ${A.length} agents</a>`:''}</div>`:''}<footer>${aiKnapp2(r,k)}${aiKnapp({id:r.id})}</footer></article>`;
-}
-const AIKOL=[['vent','Waits for you'],['jobb','Working'],['tur','Your turn'],['stopp','Stopped']];
 function aiNaaFane(){
   if(!own||demo||aiFeil||!AINAA)return`<section>${aiFeil?tomSide('terminal','MAYA couldn’t read the sessions','They are still counted under Projects and Time.'):!own||demo?tomSide('terminal','Only in the app','In the app on your PC, this shows every session in Claude Code and Codex.'):`<p class="m empty" role="status">Reading your sessions…</p>`}</section>`;
-  const K=Object.fromEntries(AIKOL.map(([k])=>[k,[]]));for(const r of AINAA.L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const idag=iDagAi(0),ig=iDagAi(1),d=Math.round(idag)-Math.round(ig),v=K.vent[0],ag=add(K.jobb.map(r=>r.A.filter(a=>a.st==='jobber').length));
-  if(!K.vent.length&&!K.jobb.length)return aiRolig(K);
-  return kpi([['radio','bl','Working now',K.jobb.length?fl(K.jobb.length,'session'):'None','',ag?`With ${fl(ag,'agent')} under them`:'No agents right now'],['hand','or','Waits for you',nf(K.vent.length),'',v?aiNavn(aiW2(v.id)):AINAA.st==='ok'?'Nobody needs you':'Needs a newer Claude Code'],['circle-check','gr','Your turn',nf(K.tur.length),'',K.tur.length?'Answered, ready for more':'Nothing new'],['clock','li','Worked today',dur(idag),'',d?`${dur(Math.abs(d))} ${d>0?'more':'less'} than yesterday`:'The same as yesterday']])+aiTavle(K)+aiSisteTimer(AINAA.L);
+  return ayNaa();
 }
-const aiTavle=K=>`<section class="aitv"><div>${AIKOL.map(([k,t])=>{const L=K[k],V=aiFlere.has(k)?L:L.slice(0,4);return`<div class="aik-${k}"><h2>${t}<span>${L.length}</span></h2>${V.map(r=>aiKort1(r,k)).join('')||`<p class="m">${{vent:'Nobody waits for you',jobb:'Nothing is working',tur:'No new answers',stopp:'Nothing has stopped'}[k]}</p>`}${L.length>4?`<button class="bt" data-do="aiflere" data-id="${k}">${aiFlere.has(k)?'Show fewer':`Show ${L.length-4} more`}</button>`:''}</div>`}).join('')}</div></section>`;
 function aiRolig(K){
   const L=[...K.tur,...K.stopp].sort((a,b)=>b.e-a.e),V=aiFlere.has('igjen')?L:L.slice(0,6);
   return`<div class="r lik"><section class="aird"><h2>${L.length?'Nothing is working':'No sessions today'}</h2><p class="m">Start a session in one of your projects, and it shows up here by itself, with every agent it starts.</p><div>${aiNyKnapp()}${aiSky()}</div></section><section>${hdr('Pick up again','')}${L.length?`<ul class="aipu">${V.map(r=>`<li>${aiMerke(aiW2(r.id))}<div><a class="el" href="#ai/${r.id}">${aiTit(r)}</a><small>${aiNavn(aiW2(r.id))}, ${lav0(aiStatT(r,aiKol(r)))}</small></div>${aiKnapp2(r,aiKol(r))}</li>`).join('')}</ul>${L.length>6?`<button class="bt" data-do="aiflere" data-id="igjen">${aiFlere.has('igjen')?'Show fewer':`Show all ${L.length}`}</button>`:''}`:empty('Sessions from the last day show up here.')}</section></div>`;
@@ -51,12 +41,6 @@ function aiRolig(K){
 const lav0=s=>s[0].toLowerCase()+s.slice(1);
 // Tiden der minst én økt jobbet den dagen. To samtidig teller én gang.
 const iDagAi=k=>{const d=aiDag(k);return d?.akt?aiMin(loggSlaaI(Object.values(d.akt).flat(),1)):0};
-/* ---------- De siste timene ---------- */
-function aiSisteTimer(L){
-  const nå=Date.now(),natt=k=>+dayAt(k),B=[];for(const r of L){const I=[];for(const k of[1,0])for(let a=aiDag(k)?.akt?.[r.id]||[],i=0;i+1<a.length;i+=2)I.push([natt(k)+a[i]*1e3,natt(k)+a[i+1]*1e3]);const V=I.filter(x=>x[1]>nå-3*36e5);if(V.length)B.push({r,V,m:add(V.map(x=>x[1]-x[0]))/6e4})}
-  if(!B.length)return'';const fra=Math.max(nå-3*36e5,Math.floor((Math.min(...B.flatMap(b=>b.V.map(x=>x[0])))-6e5)/18e5)*18e5),X=t=>(Math.max(fra,t)-fra)/(nå-fra)*100,T=[],steg=nå-fra>54e5?18e5:6e5;for(let t=Math.ceil(fra/steg)*steg;t<nå-steg/3;t+=steg)T.push(t);
-  return`<section>${hdr('The last hours','Solid while it works, a thin line while it stands still')}<div class="aibn"><div class="aibt">${T.map(t=>`<i style="left:${X(t)}%"><s>${klok(t)}</s></i>`).join('')}</div>${B.sort((a,b)=>b.r.e-a.r.e).slice(0,8).map(({r,V,m})=>{const w=aiW2(r.id),k=aiKol(r);return`<a href="#ai/${r.id}">${aiMerke(w)}<div><b class="el">${aiNavn(w)}</b><small class="el">${aiStatT(r,k)}</small></div><div class="aibb" style="--f:${aiFarge(w)}"><u style="left:${X(V[0][0])}%;right:${100-X(V.at(-1)[1])}%"></u>${V.map(([a,b])=>`<i style="left:${X(a)}%;width:max(3px,${X(b)-X(a)}%)" data-tip="${klok(a)} to ${klok(b)}"></i>`).join('')}</div><span>${aiTid(m)}</span></a>`}).join('')}</div></section>`;
-}
 /* ---------- Én økt ---------- */
 const aiMill=n=>n>=1e6?`${(n/1e6).toFixed(1)} million`:nf(Math.round(n));
 function aiOktSide(id){
@@ -105,10 +89,10 @@ function aiAarFane(){
 const aiSky=()=>`<a class="bt" href="https://claude.ai/code" target="_blank" rel="noopener">${ic('cloud')}Cloud sessions</a>`,aiNyKnapp=()=>own&&aiAlleOkter().length?`<button class="bt bk" data-do="aiveny" id="aiveny" aria-haspopup="menu">${ic('plus')}New session</button>`:'';
 function aiHoved(){
   const id=aiHer();if(id)return aiOktSide(id);const L=AINAA?.L||[],n=k=>L.filter(r=>aiKol(r)===k).length,j=n('jobb'),v=n('vent'),tid=aiFane==='aitid',N=len(),e=pB(),a=e+N-1,O=tid?aiOkter(a,e):null,A=aiFane==='aipro'?aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()):null;
-  const under=aiFane==='ainaa'?!AINAA?`You have used AI for ${dur(iDag('c:AI'))} today`:j||v?[j&&`${fl(j,'session')} working`,v&&`${v===1?'one waits':`${v} wait`} for you`].filter(Boolean).join(', and '):'Nothing is working right now':tid?`You have used AI for ${dur(iDag('c:AI'))} today`:aiFane==='aipro'?`${fl(A.length,'project')}, ${dur(add(A.map(p=>p.m||0)))}`:'What you built with AI this year';
-  return['AI',under,tid?pcPeriode():aiSky()+aiNyKnapp(),`<nav class="fnr pcfn" aria-label="Pages in AI">${Object.entries(AIFANER).map(([k,[t,i]])=>`<button data-do="aifane" data-id="${k}" aria-pressed="${aiFane===k}">${ic(i)}${t}</button>`).join('')}</nav>`+(tid?aiTidFane(a,e,O)+aiTidDel(a,e):aiFane==='aipro'?aiProFane():aiFane==='aiaar'?aiAarFane():aiNaaFane())];
+  const under=aiFane==='ainaa'?!AINAA?`You have used AI for ${dur(iDag('c:AI'))} today`:j||v?[j&&`${fl(j,'session')} working`,v&&`${v===1?'one waits':`${v} wait`} for you`].filter(Boolean).join(', and '):'Nothing is working right now':tid?`You have used AI for ${dur(iDag('c:AI'))} today`:aiFane==='aisak'?'Codex looks for mistakes in MAYA, and Claude checks and fixes them':aiFane==='aipro'?`${fl(A.length,'project')}, ${dur(add(A.map(p=>p.m||0)))}`:'What you built with AI this year';
+  return['AI',under,tid?pcPeriode():aiFane==='aisak'?'':aiNyKnapp()||aiSky(),`<nav class="fnr pcfn" aria-label="Pages in AI">${Object.entries(AIFANER).map(([k,[t,i]])=>`<button data-do="aifane" data-id="${k}" aria-pressed="${aiFane===k}">${ic(i)}${t}</button>`).join('')}</nav>`+(tid?aiTidFane(a,e,O)+aiTidDel(a,e):aiFane==='aipro'?aiProFane():aiFane==='aiaar'?aiAarFane():aiFane==='aisak'?aySakFane():aiNaaFane())];
 }
-const AISDO={aifane:k=>{aiFane=k;aiFlere.clear();if(location.hash==='#ai')draw();else location.hash='ai';aiHent()},aiflere:k=>{aiFlere.has(k)?aiFlere.delete(k):aiFlere.add(k);draw()},aisort:k=>{aiSort=k;draw()},aigraf:k=>{aiGraf=k;draw()},aifort:id=>aiGjor(id,'fortsett'),aiapne:id=>aiGjor(id,'mappe'),
+const AISDO={aifane:k=>{aiFane=k;aiFlere.clear();if(location.hash==='#ai')draw();else location.hash='ai';aiHent();ayHentSaker()},aiflere:k=>{aiFlere.has(k)?aiFlere.delete(k):aiFlere.add(k);draw()},aisort:k=>{aiSort=k;draw()},aigraf:k=>{aiGraf=k;draw()},aifort:id=>aiGjor(id,'fortsett'),aiapne:id=>aiGjor(id,'mappe'),
   aivindu:async id=>{try{if(await desk.fs.readFile('aivindu:'+id)==='bak')say('Windows kept the window behind this one. It is marked in the taskbar.')}catch{say(`Couldn’t find the window. ${aiProg(id)} is open in one of your terminals or editors.`)}},
-  aiveny:()=>{const r=$('aiveny')?.getBoundingClientRect(),P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).sort((a,b)=>b.e-a.e);if(!r||!P.length)return;const siste=p=>p.O.reduce((a,b)=>b.e>a.e?b:a).id;meny([...P.filter(p=>p.w).slice(0,8).map(p=>['folder',p.w,()=>aiGjor(siste(p),'ny')]),null,['folder-open','Another folder…',()=>aiGjor(siste(P[0]),'ny',true)]],r.right-250,r.bottom+6)}};
+  aiveny:()=>{const r=$('aiveny')?.getBoundingClientRect(),P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).sort((a,b)=>b.e-a.e);if(!r||!P.length)return;const siste=p=>p.O.reduce((a,b)=>b.e>a.e?b:a).id;meny([...P.filter(p=>p.w).slice(0,8).map(p=>['folder',p.w,()=>aiGjor(siste(p),'ny')]),null,['folder-open','Another folder…',()=>aiGjor(siste(P[0]),'ny',true)],['cloud','Cloud sessions',()=>window.open('https://claude.ai/code','_blank','noopener')]],r.right-250,r.bottom+6)}};
 document.addEventListener('input',e=>{if(e.target.id!=='aisok')return;aiSok=e.target.value;const p=e.target.selectionStart;draw();const i=$('aisok');i?.focus();i?.setSelectionRange(p,p)});
