@@ -6,13 +6,14 @@ try{const d=JSON.parse(localStorage.getItem('altmulig-faner')||'{}');if(Array.is
 const faPaa=()=>store.faner!==false,faAktiv=()=>faL.find(t=>t.id===faNaa);
 const faHusk=()=>{try{localStorage.setItem('altmulig-faner',JSON.stringify({i:faL.findIndex(t=>t.id===faNaa),L:faL.map(({h,f,r})=>({h,f,r}))}))}catch{}};
 const faRuller=()=>document.body.classList.contains('own')?$('main'):document.scrollingElement;
-const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:'';
+const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'&&pcFane!=='pcover'?pcFane:'';
 // Valgene som følger med fanen, så to faner kan vise hver sin periode, dag eller serie.
 const faValg=()=>({peri,per,serie,valgt,dagV,filt}),faSett=v=>{if(v){peri=v.peri;per=v.per;serie=v.serie;valgt=v.valgt;dagV=v.dagV;filt=v.filt}};
 // [navn, ikon] for en fane.
 function faNavn(t){
   const[p,...R]=t.h.split('/');if(p==='spill'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}const x=medNavn(n);return[vis(x.n),spillIko(x)]}
   if(p==='spill'&&has(FANENAVN,t.f))return[FANENAVN[t.f],ic({bib:'gamepad-2',ko:'list',tid:'chart-line',bilder:'image'}[t.f])];if(p==='challenges'&&has(UTFNAVN,t.f))return[UTFNAVN[t.f],ic({norge:'map-pin',league:'trophy',market:'trending-up',fantasy:'star',pass:'flag'}[t.f])];
+  if(p==='pc-tid'&&t.f==='pcai')return['AI',ic('sparkles')];
   const s=FASIDER[p]||PAGES.find(q=>q[0]===p)?.slice(1);return s?[s[0],ic(s[1])]:['Overview',ic('layout-grid')];
 }
 // Kjøres ved hver tegning: fanen du er på, følger siden.
@@ -30,7 +31,7 @@ function tegnFaner(){
 }
 const faTaVare=()=>{const t=faAktiv();if(t){t.r=faRuller().scrollTop;if(zoom){peri=zoom.peri;per=zoom.per;grain=zoom.grain;zoom=null}t.v=faValg()}}; // en utvidet graf følger ikke med over i en annen fane
 function faGaa(id){
-  const t=faL.find(q=>q.id===id);if(!t||id===faNaa)return;faTaVare();faNaa=id;faSett(t.v);if(t.f&&has(FANENAVN,t.f))sfane=t.f;else if(t.f&&has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;faHusk();mobLukk();
+  const t=faL.find(q=>q.id===id);if(!t||id===faNaa)return;faTaVare();faNaa=id;faSett(t.v);if(t.f&&has(FANENAVN,t.f))sfane=t.f;else if(t.f&&has(UTFNAVN,t.f))fane=t.f;pcFane=has(PCFANER,t.f)?t.f:'pcover';faRull=t.r||0;faHusk();mobLukk();
   if(location.hash==='#'+t.h||!location.hash&&t.h===page){history.pushState({fa:id,...(t.f?{sf:t.f}:{})},'');draw();faTilbake()}else{faVei=true;location.hash=t.h} // siden bytter først når adressen har byttet
 }
 const faTilbake=()=>{if(faRull===null)return;const r=faRull;faRull=null;faRuller().scrollTop=r};
