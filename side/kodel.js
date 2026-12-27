@@ -26,9 +26,11 @@ const koLagre=()=>{koTid();save();draw()};
 const lengdeFor=x=>+valgtFor(store.lengde,x)||0,igjenFor=x=>lengdeFor(x)*60-x.min,igjenT=m=>`${tt(Math.max(1,m>=60?Math.round(m/60)*60:Math.round(m)))} left`;
 const timerT=m=>tt(m);
 // Kveldene som er igjen, regnes av dagene du har spilt de siste 30. Under tre slike dager er det for lite å gå etter.
-function kvelder(x){const D=x.m?Array.from({length:30},(_,k)=>mins(k,'a:'+x.m)).filter(m=>m>=1):[],g=igjenFor(x);if(D.length<3||g<=0)return null;const n=Math.ceil(g/(add(D)/D.length));return{n,d:dayAt(-Math.ceil(n*30/D.length))}}
+function kvelder(x){
+  const q=koDatoFor(x);if(q){if(!q.d)return null;const s=x.m?Array.from({length:28},(_,k)=>mins(k,'a:'+x.m)).filter(m=>m>=1).length/28:0;return{n:s?Math.max(1,Math.ceil((q.til-q.fra)*s)):0,d:q.d}}
+  const D=x.m?Array.from({length:30},(_,k)=>mins(k,'a:'+x.m)).filter(m=>m>=1):[],g=igjenFor(x);if(D.length<3||g<=0)return null;const n=Math.ceil(g/(add(D)/D.length));return{n,d:dayAt(-Math.ceil(n*30/D.length))}}
 const koFerdigT=x=>{const k=kvelder(x);return k&&k.n<=365?`Done around ${fmt(k.d,k.d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})}`:''};
-function kvelderT(x){const k=kvelder(x);return k?`About ${k.n===1?'1 evening':nf(k.n)+' evenings'}${k.n>365?'':`, done around ${fmt(k.d,k.d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})}`}`:''}
+function kvelderT(x){const k=kvelder(x);return k?`${k.n?`About ${k.n===1?'1 evening':nf(k.n)+' evenings'}, `:''}${k.n>365?'':`done around ${fmt(k.d,k.d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})}`}`:''}
 const strek=x=>{const L=lengdeFor(x)*60;if(!L)return null;const u=Math.min(x.min,x.m?span(6,0,'a:'+x.m):0),h=Math.min(100,x.min/L*100),g=x.min?h*u/x.min:0;return[h-g,g,u]};
 const strekHtml=(x,k)=>{const s=strek(x);return s?`<span class="kst ${k||''}"><i style="width:${s[0]}%"></i><i class="uk" style="width:${s[1]}%"></i></span>`:''};
 // Det som kommer når du peker på et spill i køen.

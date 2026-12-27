@@ -74,4 +74,4 @@ function laterFelt(L,skjult){
   return`<section class="kqs">${hdr('Later',L.length?`${fl(L.length,'game')}. ${koer().some(k=>koRom(k.id,skjult))?'Drag one up when you are ready for it':'Drag one up to swap it in'}`:'Games you want to play some other time',G?`<button class="bt" data-do="gaastart">${G===1?'Go through 1 game':`Go through ${nf(G)} games`} you have not tried</button>`:N?`<button class="bt" data-do="gaastart">${nf(N)} not for you</button>`:'')}${L.length||full?`<div class="kql">${L.map(rad).join('')}${full?`<button class="kq kqn" data-do="nyko" data-id="${KOLATER}" data-kotom="${KOLATER}"><i>${ic('plus')}</i><span><b>Add a game</b><span class="m">By name or from your games</span></span></button>`:''}</div>`:''}</section>`;
 }
 const KQDO={koopp:n=>koOpp(n),koned:n=>koNed(n),parbytt:parBytt};
-document.addEventListener('change',e=>{if(e.target.id!=='kosort')return;store.kosort=e.target.value==='timer'?'timer':undefined;save();draw()});
+document.addEventListener('change',e=>{if(e.target.id!=='kosort')return;store.kosort=['timer','linje'].includes(e.target.value)?e.target.value:undefined;save();draw()});
