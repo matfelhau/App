@@ -4,7 +4,7 @@ const FFARGE={oversikt:'#3478f6',spill:'light-dark(#2fae66,#63d394)','pc-tid':'#
 // Blir vinduet smalt, byttes formen av seg selv. Valget ditt blir stående, og kommer tilbake når det er plass.
 const mittValg=()=>typeof store.meny==='string'&&has(MFORMER,store.meny)?store.meny:'liste',menyForm=()=>innerWidth<600?'mob':innerWidth<1000&&mittValg()!=='liste'?'ikoner':mittValg();
 let mobApen=false;
-for(const q of['(max-width:599.9px)','(max-width:999.9px)'])matchMedia(q).addEventListener('change',()=>{mobApen=false;mpopBort();draw()});
+for(const q of['(max-width:599.9px)','(max-width:999.9px)','(max-width:1319.9px)'])matchMedia(q).addEventListener('change',()=>{mobApen=false;mpopBort();draw()});
 const mobLukk=()=>{if(!mobApen)return;mobApen=false;$('side').classList.remove('aapen');$('mobk')?.setAttribute('aria-expanded',false)};
 addEventListener('hashchange',mobLukk);
 document.addEventListener('pointerdown',e=>{if(mobApen&&!e.target.closest?.('#side,#mobk,#smeny,#dlg'))mobLukk()});

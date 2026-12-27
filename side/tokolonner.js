@@ -6,7 +6,8 @@ const TKEKSTRA=[['uka','Your week','calendar','oversikt'],['snart','Coming up','
 let tkSkjult=false,tkUt='',tkSist='hjem';try{tkSkjult=localStorage.getItem('altmulig-skjulliste')==='1'}catch{}
 const tkHer=()=>TKDELER.some(d=>d[3].includes(page))?page:menySide(),tkDel=()=>TKDELER.find(d=>d[3].includes(tkHer()))?.[0]||'';
 // Er vinduet smalt, vises bare delene, uansett hva du har valgt.
-const tkLukket=()=>tkSkjult||innerWidth<1000,tkSider=k=>{const S=TKDELER.find(d=>d[0]===k)[3];return mrAlle().filter(p=>S.includes(p[0]))};
+// Er siden smalere enn dette, får den bedre plass når bare delene vises, og listen åpnes oppå den.
+const TKSMAL=1320,tkLukket=()=>tkSkjult||innerWidth<TKSMAL,tkSider=k=>{const S=TKDELER.find(d=>d[0]===k)[3];return mrAlle().filter(p=>S.includes(p[0]))};
 function tkUnder(k){
   if(k==='pc')return`<h6>Today</h6><dl><dt>On the PC</dt><dd>${kortTid(iDag(''))||'0 min'}</dd><dt>Music</dt><dd>${menyTall.musikk()||'0 min'}</dd></dl>`;
   if(k!=='ai')return'';
@@ -17,7 +18,7 @@ function tegnKolonner(){
   const app=$('app'),lukket=tkLukket(),her=tkHer(),del=tkDel();if(del)tkSist=del;if(!lukket)tkUt='';
   const k=tkUt||tkSist,S=tkSider(k),v=(AINAA?.L||[]).filter(r=>aiKol(r)==='vent').length;
   app.toggleAttribute('data-lukket',lukket);app.toggleAttribute('data-ut',!!tkUt);
-  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''} ${lukket?`aria-expanded="${tkUt===d}"`:''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>`).join('')+(innerWidth<1000?'':`<button class="tkb" data-do="tkbytt" data-nk="tkbytt" aria-label="${tkSkjult?'Show':'Hide'} the list of pages" data-tip="${tkSkjult?'Show':'Hide'} the list of pages">${ic(tkSkjult?'chevron-right':'chevron-left')}</button>`));
+  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''} ${lukket?`aria-expanded="${tkUt===d}"`:''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>`).join('')+(innerWidth<TKSMAL?'':`<button class="tkb" data-do="tkbytt" data-nk="tkbytt" aria-label="${tkSkjult?'Show':'Hide'} the list of pages" data-tip="${tkSkjult?'Show':'Hide'} the list of pages">${ic(tkSkjult?'chevron-right':'chevron-left')}</button>`));
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
   const spilt=page==='spill'&&sideNavn&&menySpill().some(q=>likt(q)===likt(medNavn(sideNavn).m||sideNavn));
   menySett($('nav'),S.length<2?'':S.map(([p,n,i])=>`<div class="ml"><a href="#${p}" data-nk="${p}" ${her===p&&!(p==='spill'&&spilt)?'aria-current="page"':''}>${ic(i)}<span>${n}</span></a></div>`).join(''));
