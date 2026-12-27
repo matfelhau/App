@@ -1,13 +1,18 @@
 /* Cards: jakten på neste ramme. Ett kort og én dato om gangen. Settes inn foran start.js av build.py. */
 // store.jakt={n: spill, r: rammen det jaktes på, til: 'ÅÅÅÅ-MM-DD'} eller null
-const JUKER=[4,8,12],jHvor=n=>samling().find(x=>x.n===n),jDag=k=>fmt(from(k),Math.abs(until(k))<300?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'});
+const jHvor=n=>samling().find(x=>x.n===n),jDag=k=>fmt(from(k),Math.abs(until(k))<300?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'});
 const jakten=()=>{const j=store.jakt;return j&&typeof j==='object'&&typeof j.n==='string'&&RANG.some(r=>r[0]===j.r)&&/^\d{4}-\d\d-\d\d$/.test(j.til)&&jHvor(j.n)?j:null};
 // Snittet per uke de siste fire ukene, eller null når MAYA har målt i mindre enn to uker.
 const jFart=n=>{const d=Math.min(28,age()+1);if(d<14)return null;let s=0;for(let k=0;k<d;k++){const a=store.days[key(dayAt(k))]?.a;if(a&&has(a,n))s+=a[n]}return s/d*7};
-const jTrengs=(igjen,til)=>igjen/Math.max(1,until(til)/7); // den siste uka gjelder alt som er igjen
+// Ukene du er borte, som mandager. De teller ikke når resten fordeles.
+const jFri=j=>Array.isArray(j?.fri)?j.fri.filter(u=>/^\d{4}-\d\d-\d\d$/.test(u)&&mandag(+from(u))===u):[];
+const jDager=(til,fri=[])=>until(til)-add(fri.map(u=>Math.max(0,Math.min(until(til),until(u)+6)-Math.max(1,until(u))+1)));
+const jTrengs=(igjen,til,fri)=>igjen/Math.max(1,jDager(til,fri)/7); // den siste uka gjelder alt som er igjen
+// Dagen du er framme med n dager til å spille, når de frie ukene hoppes over.
+function jFramme(n,fri){let d=0;while(n>0&&d<36500){d++;if(!fri.includes(mandag(+dayAt(-d))))n--}return key(dayAt(-d))}
 function jTall(j){
-  const x=jHvor(j.n),r=RANG.find(r=>r[0]===j.r),igjen=Math.max(0,r[1]*60-Math.round(x.m)),dager=until(j.til),trengs=Math.ceil(jTrengs(igjen,j.til)),fart=jFart(j.n);
-  return{x,r,igjen,dager,trengs,fart,nådd:!igjen,over:igjen>0&&dager<0,kort:dager<7,rute:fart!==null&&(dager<7?fart/7*Math.max(1,dager)>=igjen:Math.round(fart)>=trengs),framme:fart>=1?key(dayAt(-Math.ceil(igjen/fart*7))):''};
+  const x=jHvor(j.n),r=RANG.find(r=>r[0]===j.r),igjen=Math.max(0,r[1]*60-Math.round(x.m)),dager=until(j.til),trengs=Math.ceil(jTrengs(igjen,j.til,jFri(j))),fart=jFart(j.n);
+  return{x,r,igjen,dager,trengs,fart,nådd:!igjen,over:igjen>0&&dager<0,kort:dager<7,rute:fart!==null&&(dager<7?fart/7*Math.max(1,dager)>=igjen:Math.round(fart)>=trengs),framme:fart>=1?jFramme(Math.ceil(igjen/fart*7),jFri(j)):''};
 }
 const jMerke=t=>t.nådd?tag('Done','gr'):t.over?tag('Time’s up','or'):t.fart===null?'':t.rute?tag('On track','gr'):tag('Behind','or');
 const jTittel=t=>t.nådd?`${esc(t.x.n)} is ${t.r[0].toLowerCase()}`:t.over?`You were ${dur(t.igjen)} short`:t.kort?`${dur(t.igjen)} to go`:t.fart===null||!t.rute&&t.fart<1?`You need ${dur(t.trengs)} a week`:t.rute?`${dur(t.trengs)} a week is enough`:`${dur(Math.max(1,t.trengs-Math.round(t.fart)))} more a week`;
@@ -23,16 +28,30 @@ function jUker(n,trengs){ // timene per uke, de tolv siste, mandag til søndag
 function jaktside(){
   const A=samling().filter(x=>x.m>=1),j=jakten(),N=A.filter(x=>over(x.m)&&x.n!==(j&&!jTall(j).nådd?j.n:'')).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m);let h='';
   if(j){const t=jTall(j),før=[...RANG].reverse().filter(r=>r[1]<t.r[1]).at(-1);
-    h=`<section class="jak"><div class="big">${kort(t.x,true,'jakt:')}</div><div>${hdr(`Your hunt: ${esc(j.n)} in ${j.r.toLowerCase()}`,t.over?`The date was ${jDag(j.til)}`:`By ${jDag(j.til)}${t.nådd?'':`, ${t.dager?`${fl(t.dager,'day')} left`:'that is today'}`}`,jMerke(t))}<h2 class="pst">${jTittel(t)}</h2><p class="m">${jTekst(t)}</p>${bar(før?(t.x.m-før[1]*60)/(t.r[1]-før[1])/.6:t.x.m/t.r[1]/.6)}<div class="jua m"><span>${før?`${før[0]} at ${før[1]} h`:'Start'}</span><b>${dur(t.x.m)}</b><span>${j.r} at ${t.r[1]} h</span></div><div class="ctl">${jKnapper(t)}</div></div></section><section>${jUker(j.n,t.nådd||t.over?0:t.trengs)}</section>`}
+    h=`<section class="jak"><div class="big">${kort(t.x,true,'jakt:')}</div><div>${hdr(`Your hunt: ${esc(j.n)} in ${j.r.toLowerCase()}`,t.over?`The date was ${jDag(j.til)}`:`By ${jDag(j.til)}${t.nådd?'':`, ${t.dager?`${fl(t.dager,'day')} left`:'that is today'}`}`,jMerke(t))}<h2 class="pst">${jTittel(t)}</h2><p class="m">${jTekst(t)}</p>${jUka(j,t)}${bar(før?(t.x.m-før[1]*60)/(t.r[1]-før[1])/.6:t.x.m/t.r[1]/.6)}<div class="jua m"><span>${før?`${før[0]} at ${før[1]} h`:'Start'}</span><b>${dur(t.x.m)}</b><span>${j.r} at ${t.r[1]} h</span></div><div class="ctl">${jKnapper(t)}</div>${jUkene(j,t)}</div></section><section>${jUker(j.n,t.nådd||t.over?0:t.trengs)}</section>`}
   h+=`<section>${hdr(j?'Other cards you could hunt':'Pick a card',j?'Hours to the next frame':'Choose a date, and see how much you need to play each week')}${N.length?`<div class="kg ks">${N.slice(0,10).map(x=>`<div>${kort(x)}<p>${kvIgjen(x)} to ${over(x.m)[0].toLowerCase()}</p><button class="bt" data-do="jdato" data-id="${esc(x.n)}" aria-label="Hunt ${esc(x.n)}">Hunt this</button></div>`).join('')}</div>`:empty(j&&A.length?'No other cards to hunt right now.':A.length?'All your cards are holo already.':'Play a game first, and its card shows up here.')}</section>`;
   return['Your hunt','One card, one date.','<a class="bt" href="#samlekort">All cards</a>',h];
 }
+// Dra til datoen, og se hva den krever før du bestemmer deg.
 function jVelg(n){
-  const x=jHvor(n),r=x&&over(x.m),j=jakten();if(!r)return;const igjen=r[1]*60-Math.round(x.m),om=u=>key(dayAt(-7*u)),nå=j&&j.n===n&&JUKER.every(u=>om(u)!==j.til)&&until(j.til)>0?j.til:'',per=k=>until(k)<7?`${dur(igjen)} in all`:`${dur(Math.ceil(jTrengs(igjen,k)))} a week`;
-  skjema(`${esc(n)} in ${r[0].toLowerCase()}`,`<p class="m">${dur(igjen)} to go. When do you want it?</p><div class="jv">${JUKER.map((u,i)=>`<label><input type="radio" name="jd" value="${om(u)}" ${!nå&&i===1?'checked':''}><b>${u} weeks</b><span class="m">${jDag(om(u))}</span><span>${per(om(u))}</span></label>`).join('')}<label><input type="radio" name="jd" value="" ${nå?'checked':''}><b>Own date</b><input class="in" id="jegen" type="date" aria-label="Own date" min="${key(dayAt(-1))}" max="${key(dayAt(-3650))}" value="${nå}"><span id="jper">${nå?per(nå):''}</span></label></div>`,j&&j.n===n?'Save':'Start the hunt',()=>{
-    const v=$('dlg').querySelector('[name=jd]:checked').value||$('jegen').value;if(!v||until(v)<1){$('jper').textContent='Pick a date after today';return $('jegen').focus()}
-    store.jakt={n,r:r[0],til:v};if(loaded)save();$('dlg').close();if(page==='jakten')draw();else location.hash='jakten'});
-  $('jegen').oninput=e=>{const v=e.target.value;e.target.closest('label').querySelector('[type=radio]').checked=true;$('jper').textContent=v&&until(v)>0?per(v):''};
+  const x=jHvor(n),r=x&&over(x.m),j=jakten();if(!r)return;const igjen=r[1]*60-Math.round(x.m),min=j&&j.n===n,nå=min&&until(j.til)>0?until(j.til):0,fri=min?jFri(j):[],maks=Math.max(182,nå+28),dag=v=>key(dayAt(-v)),
+    vis=()=>{const v=+$('jegen').value,k=dag(v);$('jnaa').innerHTML=`<b>${jDag(k)}</b><b>${v<7?`${dur(igjen)} in all`:`${dur(Math.ceil(jTrengs(igjen,k,fri)))} a week`}</b>`;$('jegen').setAttribute('aria-valuetext',$('jnaa').textContent);$('jegen').style.setProperty('--v',(v-1)/(maks-1)*100+'%')};
+  skjema(`${esc(n)} in ${r[0].toLowerCase()}`,`<p class="m">${dur(igjen)} to go. Drag to the date you want.</p><div class="jdr"><div id="jnaa" class="n2"></div><input id="jegen" type="range" min="1" max="${maks}" value="${nå||56}" aria-label="Date"><div class="n2 m"><span>${jDag(dag(1))}</span><span>${jDag(dag(maks))}</span></div></div>`,min?'Save':'Start the hunt',()=>{
+    const til=dag(+$('jegen').value);store.jakt={n,r:r[0],til,...(fri.length?{fri:fri.filter(u=>u<=til)}:{})};if(loaded)save();$('dlg').close();if(page==='jakten')draw();else location.hash='jakten'});
+  $('jegen').oninput=vis;vis();
 }
-const JDO={jdato:n=>{const j=jakten();if(j&&j.n!==n&&!jTall(j).nådd&&!jTall(j).over)skjema('Change your hunt?',`<p>You are hunting ${esc(j.n)} in ${j.r.toLowerCase()}. You can only hunt one card at a time.</p>`,`Hunt ${esc(n)}`,()=>jVelg(n));else jVelg(n)},
+// Ukene fram til datoen. Trykk på en uke du er borte.
+function jUkene(j,t){
+  if(t.nådd||t.over||t.dager<7)return'';const F=jFri(j),U=[];for(let u=pluss(mandag(Date.now()),7);u<=j.til&&U.length<28;u=pluss(u,7))U.push(u);if(!U.length)return'';
+  return`<div class="jfr" role="group" aria-label="Weeks off"><p class="m">Away for a week? Click it, and the rest is worked out again.</p><div>${U.map(u=>{const f=F.includes(u);return`<button data-do="jfri" data-id="${u}" aria-pressed="${f}" aria-label="Week of ${jDag(u)}, ${f?'off':dur(t.trengs)}"><b>${fmt(from(u),SH)}</b>${f?'Off':t.trengs<60?t.trengs+' min':nf(t.trengs/60,1)+' h'}</button>`}).join('')}</div></div>`;
+}
+// Det du mangler denne uka, regnet fra det som var igjen på mandag.
+function jUka(j,t){
+  if(t.nådd||t.over)return'';const u=mandag(Date.now()),m=minutter(j.n,u,7),maal=Math.min(t.igjen+m,Math.ceil((t.igjen+m)/Math.max(1,(jDager(j.til,jFri(j))+(new Date().getDay()+6)%7)/7)));if(maal<1)return'';
+  return`<div class="juka"><b>This week</b>${bar(m/maal*100)}<span class="m">${m>=maal?`${dur(m)}, done`:`${dur(m)} of ${dur(maal)}`}</span></div>`;
+}
+function jTaFri(u){
+  const j=jakten();if(!j)return;const før=store.jakt,F=jFri(j),fri=F.includes(u)?F.filter(x=>x!==u):[...F,u].sort();if(jDager(j.til,fri)<1)return say('Keep at least one day to play.');store.jakt={...j,fri};undone=()=>store.jakt=før;save();draw();say(`The week of ${jDag(u)} is ${fri.includes(u)?'off':'back in'}.`,true);
+}
+const JDO={jfri:jTaFri,jdato:n=>{const j=jakten();if(j&&j.n!==n&&!jTall(j).nådd&&!jTall(j).over)skjema('Change your hunt?',`<p>You are hunting ${esc(j.n)} in ${j.r.toLowerCase()}. You can only hunt one card at a time.</p>`,`Hunt ${esc(n)}`,()=>jVelg(n));else jVelg(n)},
   jstopp:()=>{const j=store.jakt;store.jakt=null;undone=()=>store.jakt=j;if(loaded)save();draw();say('The hunt is over.',true)}};
