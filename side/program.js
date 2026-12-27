@@ -17,7 +17,8 @@ function who(m){
   if(k==='explorer')return['Filutforsker','Annet'];if(k==='applicationframehost')return['Windows-app','Annet'];
   const c=kj||(KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
 }
-const catOf=n=>has(store.apps,n)?store.apps[n].c:'Annet';
+// En type som er borte, teller som «Annet».
+const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
 const day=(t=Date.now())=>store.days[key(t)]||={a:{},h:Array(24).fill(0),ai:[]};
 const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
 const AWAY=()=>(store.away||5)*60; // så mange sekunder uten mus og tastatur før vi regner deg som borte
