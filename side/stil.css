@@ -1129,3 +1129,4 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 .aio li>.aimr{flex:none;margin-left:-4px}.aio li>span:nth-last-child(2):not(.m){min-width:64px;text-align:right}
 .aimg{display:flex;align-items:center;gap:11px;margin:0 -10px 10px;padding:9px 10px;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--c) 10%,var(--card));font-size:14px}.aimg>span{flex:1;min-width:0}.aimg>svg.i{width:17px;height:17px;flex:none;color:color-mix(in srgb,var(--c) 85%,var(--ink))}@media(max-width:600px){.aimg{flex-wrap:wrap}.aimg>span{flex:1 0 calc(100% - 40px)}}
 #smeny button:disabled{color:var(--mut);opacity:.6;cursor:default;flex-wrap:wrap}#smeny button:disabled small{flex-basis:100%;padding-left:26px;font-size:12.5px;text-align:left}.vkn{display:flex;gap:7px;margin-top:9px}
+.lsh{display:grid;gap:12px}.lsh p{margin:0}.lsh .end{margin:4px 0 0}

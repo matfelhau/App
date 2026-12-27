@@ -95,7 +95,7 @@ async function run(){
       const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:trayHva(),click:()=>desk.window.show()}).catch(()=>{});
-  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
+  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}
   starting=false;draw();
 }
 function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;pauseSkall();save();draw()}
