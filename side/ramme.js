@@ -76,4 +76,4 @@ const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},
   grpvis:g=>{grpBytt=grpBytt.includes(g)?grpBytt.filter(x=>x!==g):[...grpBytt,g].slice(-40);try{localStorage.setItem('altmulig-grpbytt',JSON.stringify(grpBytt))}catch{}draw()},
   mermeny:()=>{const r=document.querySelector('[data-do=mermeny]').getBoundingClientRect(),til=h=>()=>{location.hash=h};meny([['calendar','Your week',til('uka')],['flag','Coming up',til('snart')],['layers','Frames',til('jakten')],['flag','Milestones',til('milepaeler')],['versus','Compare',til('to')],['chart-line','New graph',()=>DO.gny()]],r.left,r.bottom+4)},
-  slgaa:k=>{if(k==='oppdater')return DO.update();if(k==='nytt')return DO.news();if(has(UTFNAVN,k))return FLDO.seutf(k);location.hash=k}};
+  slgaa:k=>{if(k==='oppdater')return DO.update();if(k==='nytt')return DO.news();if(has(UTFNAVN,k))return FLDO.seutf(k);if(k==='innstillinger')velgDel('General');location.hash=k}};

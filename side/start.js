@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),ic=n=>`<svg class="i"><use href="#${n}"/></svg>`,p2=x=>String(x).padStart(2,'0'),has=Object.hasOwn;
-const nf=(x,d=0)=>x.toLocaleString('en-GB',{maximumFractionDigits:d}),fmt=(t,o)=>new Date(t).toLocaleDateString('en-GB',o),SH={day:'numeric',month:'short'},add=a=>a.reduce((x,y)=>x+y,0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const nf=(x,d=0)=>x.toLocaleString('en-GB',{maximumFractionDigits:d}),fmt=(t,o)=>new Date(t).toLocaleDateString('en-GB',o).replace(/\bSept\b/,'Sep'),SH={day:'numeric',month:'short'},add=a=>a.reduce((x,y)=>x+y,0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dur=m=>{m=Math.floor(m+.05);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} h${q&&h<100?` ${q} min`:''}`:`${q} min`};
 const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k)},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
 // Datoene slås opp mange tusen ganger når siden tegnes, og er de samme hele dagen. De huskes til midnatt.
