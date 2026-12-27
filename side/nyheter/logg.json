@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.86.0",
+  "n": [
+   "Record your games: press Ctrl + Shift + S, and the last minutes are saved under Clips. Off until you turn it on",
+   "Whole sessions too, with microphone, Discord and camera if you want them. Everything stays on your PC",
+   "Clips: watch, name, cut and share what you recorded"
+  ],
+  "r": [],
+  "d": "2026-12-27T21:13Z"
+ },
+ {
   "v": "0.85.0",
   "n": [
    "Volume for your music sits to the right in the music bar. It only changes Spotify, never games, Discord or the PC",

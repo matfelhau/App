@@ -23,7 +23,7 @@ async function oqLes(){
 }
 /* ---------- Siden ---------- */
 let oqSpill='';const oqSkjult=()=>{const S=skjulteNavn();return x=>!S.has(likt(x.n))},oqTid=x=>`${stor1(sbDag(x.s))}, ${sbKlokke(x.s)}`;
-const oqBilde=(x,o='')=>`<button class="oqb" data-do="oqvis" data-id="${x.id}" data-oq="${x.id}" aria-label="Watch ${esc(x.navn||x.n)}, ${oqTid(x)}">${OQB.get(x.id)?`<img src="${OQB.get(x.id)}" alt="">`:`<i>${ic('video')}</i>`}<span>${x.type==='okt'?dur(x.l/60):oqLen(x.l)}</span>${o}</button>`;
+const oqBilde=(x,o='')=>`<button class="oqb" data-do="oqvis" data-id="${x.id}" data-oq="${x.id}" aria-label="Watch ${esc(x.navn||x.n)}, ${oqTid(x)}">${OQB.get(x.id)?`<img src="${OQB.get(x.id)}" alt="">`:`<i>${ic('video')}</i>`}<span>${x.type==='okt'&&x.l>59?dur(x.l/60):oqLen(x.l)}</span>${o}</button>`;
 const oqKort=x=>`<div class="oqc">${oqBilde(x)}<div class="sbc">${spillIko(medNavn(x.n))}<span><b class="el">${esc(x.navn||x.n)}</b><span class="m el">${oqTid(x)}</span></span><span class="m">${oqGB(x.b)}</span></div></div>`;
 const oqRad=x=>{const slutt=x.s+x.l*1e3;return`<div class="oqr">${oqBilde(x)}<div><b class="el">${esc(x.navn||x.n)}</b><span class="m">${oqTid(x)} to ${sbKlokke(slutt)}</span><span class="m">${oqGB(x.b)}</span></div><div class="oql" aria-hidden="true">${x.m.map(t=>`<i style="left:${Math.min(99,t/x.l*100).toFixed(1)}%">${ic('scissors')}</i>`).join('')}</div><button class="bt ikon oqh" data-do="oqhold" data-id="${x.id}" aria-pressed="${!!x.hold}" aria-label="Keep" title="${x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it'}">${ic('star')}</button><button class="bt" data-do="oqvis" data-id="${x.id}">${ic('play')}Watch</button></div>`};
 function oqNaa(){
