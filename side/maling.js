@@ -80,7 +80,7 @@ function take(line){
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  pauseVakt(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;
