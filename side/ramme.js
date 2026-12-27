@@ -8,7 +8,7 @@ function sti(){
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
   if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
-  if(page==='musikk'){const a=msArtist();return a?[[...P('musikk'),'muover'],[MUFANER.muart,'musikk','muart'],[artNavnet(a)]]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
+  if(page==='musikk'){const{a,hva,n}=muAdr();return a?[[...P('musikk'),'muover'],...(hva?[[artNavnet(a),artAdr(a).slice(1)],[n]]:[[MUFANER.muart,'musikk','muart'],[artNavnet(a)]])]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
 // Bytter bare det som er nytt, så et trykk og tastaturet ikke mister plassen når et tall endres.
@@ -34,14 +34,14 @@ function huskFane(){
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f)){if(muFane===f)return;muFane=f}else return;if(samme)draw()});
 function tegnSti(){
   huskFane();
-  const S=sti(),h=`<button class="bt ikon pil" data-do="tilbake1" aria-label="Back" title="Back" ${window.navigation&&!navigation.canGoBack?'disabled':''}>${ic('arrow-left')}</button><button class="bt ikon pil" data-do="fram1" aria-label="Forward" title="Forward" ${window.navigation&&!navigation.canGoForward?'disabled':''}>${ic('arrow-right')}</button><nav aria-label="You are here">${S.map(([n,a,f],i)=>i===S.length-1?`<b class="el" aria-current="location">${esc(n)}</b>`:`<button class="el" data-do="stitil" data-id="${a}/${f||''}">${esc(n)}</button>${ic('chevron-right')}`).join('')}</nav>`;
+  const S=sti(),h=`<button class="bt ikon pil" data-do="tilbake1" aria-label="Back" title="Back" ${window.navigation&&!navigation.canGoBack?'disabled':''}>${ic('arrow-left')}</button><button class="bt ikon pil" data-do="fram1" aria-label="Forward" title="Forward" ${window.navigation&&!navigation.canGoForward?'disabled':''}>${ic('arrow-right')}</button><nav aria-label="You are here">${S.map(([n,a,f],i)=>i===S.length-1?`<b class="el" aria-current="location">${esc(n)}</b>`:`<button class="el" data-do="stitil" data-id="${esc(a)}/${f||''}">${esc(n)}</button>${ic('chevron-right')}`).join('')}</nav>`;
   menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${esc(S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:h);
 }
 /* ---------- Menyen ---------- */
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
 const kortTid=m=>m<1?'':egenTid(m)||(m<60?`${Math.floor(m)} min`:`${Math.floor(m/60)} h ${p2(Math.floor(m%60))}`);
 const menyTall={
-  spill:()=>kortTid(iDag('c:Spill')),'pc-tid':()=>kortTid(iDag('')),musikk:()=>kortTid(add(lyDag(key(Date.now())).map(x=>x.m))/60),ai:()=>{const v=(AINAA?.L||[]).filter(r=>aiKol(r)==='vent').length,j=new Set(ais.filter(x=>Date.now()-x.t<12e4).map(x=>x.a+x.id)).size;return v?`<em>${v} ${v===1?'waits':'wait'}</em>`:j?`${j} working`:kortTid(iDagAi(0))},okter:()=>{const SK=skjulteNavn(),n=gameSess().filter(x=>key(x.e)===key(Date.now())&&!SK.has(likt(x.n))).length;return n?n+' today':''},
+  spill:()=>kortTid(iDag('c:Spill')),'pc-tid':()=>kortTid(iDag('')),musikk:()=>kortTid(add(lyDag(key(Date.now())).map(x=>x.m))/60),ai:()=>{const v=(AINAA?.L||[]).filter(r=>aiKol(r)==='vent').length,j=new Set(ais.filter(x=>Date.now()-x.t<12e4&&!AINAA?.L.some(r=>r.id===x.a+x.id&&ayFast(r))).map(x=>x.a+x.id)).size;return v?`<em>${v} ${v===1?'waits':'wait'}</em>`:j?`${j} working`:kortTid(iDagAi(0))},okter:()=>{const SK=skjulteNavn(),n=gameSess().filter(x=>key(x.e)===key(Date.now())&&!SK.has(likt(x.n))).length;return n?n+' today':''},
   // Kort som er nye siden du sist så på beskjedene.
   samlekort:()=>{const n=(Array.isArray(store.varsler)?store.varsler:[]).filter(v=>v?.t==='kort'&&!v.l&&!v.lest).length;return n?`<em>${n} new</em>`:''},
   challenges:()=>{const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,G=aapentSpill();if(!l||l.lag.length<3||!G||!l.lag.includes(G.n)||skjulteNavn().has(likt(G.n)))return'';return plass(stilling(l,l.uke).findIndex(t=>t.n===G.n)+1)}};
@@ -75,7 +75,7 @@ function tegnStatus(){
   if(own)H.push(newV?ting('oppdater',ic('download'),`MAYA ${esc(newV)} is ready`,'Update now'):ting('nytt',ic('check'),`MAYA ${esc(own.version)}`,'You have the newest version. See what is new'));
   const h=`<div>${M?M+(ingen?'':V.filter(x=>x.includes('norge')).join('')):V.join('')+musHint()}</div><div>${ingen?'':H.join('')}</div>`;menySett(e,h);musFyll();
 }
-const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(MUFANER,f)){muFane=f;msAntall=1}else if(has(UTFNAVN,f))velgFane(f);else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
+const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{if(/^musikk\/./.test(x)&&!has(MUFANER,x.slice(7))){location.hash=x.slice(0,-1);return}const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(MUFANER,f)){muFane=f;msAntall=1}else if(has(UTFNAVN,f))velgFane(f);else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},
   grpvis:g=>{grpBytt=grpBytt.includes(g)?grpBytt.filter(x=>x!==g):[...grpBytt,g].slice(-40);try{localStorage.setItem('altmulig-grpbytt',JSON.stringify(grpBytt))}catch{}draw()},
   mermeny:()=>{const r=document.querySelector('[data-do=mermeny]').getBoundingClientRect(),til=h=>()=>{location.hash=h};meny([['calendar','Your week',til('uka')],['flag','Coming up',til('snart')],['layers','Frames',til('jakten')],['flag','Milestones',til('milepaeler')],['versus','Compare',til('to')],['chart-line','New graph',()=>DO.gny()]],r.left,r.bottom+4)},

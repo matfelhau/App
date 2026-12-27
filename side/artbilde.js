@@ -12,7 +12,7 @@ const artBolge=(k,c='')=>msBolge(k,c).replace('<span ',`<span data-art="${esc(k)
 function settArtister(){
   for(const e of document.querySelectorAll('[data-art]')){const id=artId(e.dataset.art);if(!id||!own||demo)continue;
     if(!ARTB.has(id)){ARTB.set(id,null);artLes(id,true).then(x=>{if(!x&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{});continue}
-    const x=ARTB.get(id);if(!x?.i)continue;const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.replaceChildren(i);delete e.dataset.art;if(e.classList.contains('stor')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
+    const x=ARTB.get(id);if(!x?.i)continue;const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.replaceChildren(i);delete e.dataset.art;if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
 }
 // Først dem du ser på nå, så dem du har hørt mest på. Én om gangen, og aldri mens du spiller.
 function artNeste(){
@@ -23,5 +23,4 @@ async function hentArtist(){
   if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||Date.now()<artVent)return;const id=artNeste();if(!id){artVent=Date.now()+6e4;return}artGang=true;if(!ARTB.has(id))ARTB.set(id,null);
   try{const f=await artLes(id,true);if(!f){await artLes(id);artVent=Date.now()+8e3;if(page==='musikk')soft()}}catch{ARTB.delete(id);artVent=Date.now()+18e5}finally{artGang=false}
 }
-const artOm=k=>{const x=artInfo(k);return x?.t?`<section>${hdr('About',`<a class="under" href="${esc(x.w)}" target="_blank" rel="noopener">From Wikipedia</a>`)}<p class="komt">${esc(x.t)}</p></section>`:''};
-const artGlem=()=>{ARTB.clear();ARTKO.length=0;desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};
+const artGlem=()=>{ARTB.clear();ARTKO.length=0;ALBUM.clear();ALBKO.length=0;FOTO.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};

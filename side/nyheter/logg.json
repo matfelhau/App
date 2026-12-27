@@ -1,12 +1,51 @@
 [
  {
-  "v": "0.89.0",
+  "v": "0.91.0",
   "n": [
+   "Every song has its own page: the lyrics in big letters, following the song while it plays, and all your plays of it",
+   "Every album has its own page with the whole song list, also the ones you have not heard yet",
+   "The artist page is new: a big picture on top, your place in large numbers, and five tabs",
+   "Real album covers, saved on this PC",
+   "Click a song, an album or an artist anywhere on the Music pages to open it"
+  ],
+  "r": [
+   "On the AI timeline, a very short step no longer goes past the line for now",
+   "If the list of your programs is damaged on disk, MAYA repairs it from the copy, and the copy is never harmed"
+  ],
+  "med": [],
+  "d": "2026-12-27T23:47Z"
+ },
+ {
+  "v": "0.90.0",
+  "n": [
+   "The AI page has a new look: every session on a board, as a tree with its agents and files, or on a timeline",
+   "Every agent has its own little figure, and you see what each one does right now",
+   "Scheduled jobs have their own button on the AI page, with how often they run and how the last run went. They no longer fill the board",
+   "Codex and Claude: a new tab with the mistakes Codex finds in MAYA, and how far Claude is with fixing them",
    "Take screenshots with MAYA: press Ctrl + Shift + P in a game, and the picture is with the others under Screenshots. Off until you turn it on in Settings",
    "Clips remember the song that was playing, if music history is on"
   ],
+  "r": [
+   "Clips no longer asks for the list over and over when the disk is full",
+   "Your Steam wishlist and the games you follow can be turned on right after each other",
+   "Follow a game: when the search can’t get an answer, it says so instead of “No games found”",
+   "Time while tracking is paused, and AI time you have deleted, never comes back from the logs"
+  ],
+  "med": [
+   "0.89.0"
+  ],
+  "d": "2026-12-27T23:26Z"
+ },
+ {
+  "v": "0.88.1",
+  "n": [
+   "Short rounds in Claude Code and Codex now count with their real time",
+   "MAYA starts saving more numbers for the big statistics page: messages, tools, lines of code and tokens per model",
+   "Minecraft: what you killed, mined and crafted is saved for each session",
+   "Also saved from now on: how often you switch program, the hardest your PC has worked, restarts, GB downloaded, and how long programs use the microphone and camera. Only numbers, never sound or pictures"
+  ],
   "r": [],
-  "d": "2026-12-27T22:51Z"
+  "d": "2026-12-27T22:52Z"
  },
  {
   "v": "0.87.0",

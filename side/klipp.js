@@ -24,7 +24,7 @@ function oqStatus(t){
 }
 const oqStart=async()=>{if(!own)return;oqSend();try{oqStatus(await desk.fs.readFile('opptak:','utf8'))}catch{}};
 async function oqLes(){
-  if(!own||!loaded||oqHent||playing()&&OQL||oqNr===(OQ?.nr??0)&&OQL&&Date.now()-oqVent<6e4)return;oqHent=true;const nr=OQ?.nr??0;try{const o=JSON.parse(await desk.fs.readFile('opptakliste:','utf8'));OQL=o.l.sort((a,b)=>b.s-a.s);oqLedig=o.ledig;oqMappe=o.mappe;oqNr=nr}catch{OQL||=[]}oqVent=Date.now();oqHent=false;soft();
+  if(!own||!loaded||oqHent||playing()&&OQL||oqNr===(OQ?.nr??0)&&OQL&&Date.now()-oqVent<6e4)return;oqHent=true;const nr=OQ?.nr??0;try{const o=JSON.parse(await desk.fs.readFile('opptakliste:','utf8'));OQL=o.l.sort((a,b)=>b.s-a.s);oqLedig=o.ledig;oqMappe=o.mappe;oqNr=nr}catch{OQL||=[];oqNr=nr}oqVent=Date.now();oqHent=false;soft();
 }
 /* ---------- Siden ---------- */
 let oqSpill='';const oqSkjult=()=>{const S=skjulteNavn();return x=>!S.has(likt(x.n))},oqTid=x=>`${stor1(sbDag(x.s))}, ${sbKlokke(x.s)}`;
