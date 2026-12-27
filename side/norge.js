@@ -63,7 +63,7 @@ function nKurve(t){
   const nå=new Date(),u=(nå.getDay()+6)%7,sum=q=>add(Array.from({length:u+1},(_,i)=>nMus(key(dayAt(q+u-i)))))/10,uker=[['This week',sum(0),1],['Last week',V[0].k>key(dayAt(7))?null:sum(7),0]],topp=Math.max(1,...uker.map(x=>x[1]||0));
   return`<div class="r nrad"><section>${hdr(nSide?pspenn(D[0],D[13]):'Last 14 days',under,`<div class="ctl">${kan?sel('nprog',nProg,[['','All programs'],...pr.L.map(([n])=>[n,vis(n)])],'Program'):''}${pilKnapp('nside',1,'Earlier',V[0].k>=D[0])}${pilKnapp('nside',-1,'Later',!nSide)}</div>`)}${g}<p class="km14t"><span>${pspenn(D[0],D[0])}</span><span>${until(D[13])===0?'Today':pspenn(D[13],D[13])}</span></p></section><section>${hdr('This week',u?`Monday to ${fmt(nå,{weekday:'long'})} in both weeks`:'Monday in both weeks')}<div class="nuk">${uker.map(([n,v,c])=>`<div><span>${n}</span>${v===null?'<span class="m">Not tracked</span>':`${bar(v/topp*100).replace('class="bar','class="bar'+(c?'':' graa'))}<b>${ned0(v)} km</b>`}</div>`).join('')}</div></section></div>`;
 }
-const nMellom=(a,b)=>{const A=from(a),B=from(b);return a===b?fmt(A,{day:'numeric',month:'long'}):`${A.getMonth()===B.getMonth()&&A.getFullYear()===B.getFullYear()?A.getDate():pspenn(a,a)} to ${fmt(B,{day:'numeric',month:'long'})}`};
+const nMellom=(a,b)=>{const A=from(a),B=from(b);return a===b?fmt(A,{day:'numeric',month:'long'}):`${A.getMonth()===B.getMonth()&&A.getFullYear()===B.getFullYear()?A.getDate():fmt(A,{day:'numeric',month:'long'})} to ${fmt(B,{day:'numeric',month:'long'})}`};
 // Boksen på veien: dagene mellom to stopp, og spillene du spilte da.
 function nVeiBoks(q){
   const t=nTall(),{s}=t,a=t.naar(s.P[q][1]),siste=q>=s.i,b=siste?t.til:t.naar(s.P[q+1][1]);if(!a||!b)return'';const S=nSkjult(),G=new Map;
