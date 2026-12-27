@@ -7,9 +7,10 @@ function fordel(T,W,C){
   const R=W.map(()=>0);for(let v=W,n=0;T>1e-6&&n<2*W.length+2;n++){const A=v.map((w,i)=>C[i]-R[i]>1e-6?w:0),s=add(A);if(!(s>0)){if(v!==W)break;v=C;continue}const D=A.map((w,i)=>Math.min(C[i]-R[i],T*w/s));D.forEach((d,i)=>R[i]+=d);T-=add(D)}
   return R;
 }
+// b er pausene i økta, og de teller ikke med når minuttene fordeles på timene og dagene.
 // Trekker m minutter av n mellom to tidspunkter, og gir tilbake det som skal til for å angre: [dag, minutter, timer i t, timer i h].
-function trekk(n,fra,til,m){
-  const S=new Map;for(let t=fra;t<til;){const d=new Date(t),neste=Math.min(til,new Date(d).setMinutes(60,0,0)),k=key(t),V=S.get(k)||Array(24).fill(0);V[d.getHours()]+=neste-t;S.set(k,V);t=neste}
+function trekk(n,fra,til,m,b){
+  const S=new Map;for(let t=fra;t<til;){const d=new Date(t),neste=Math.min(til,new Date(d).setMinutes(60,0,0)),k=key(t),V=S.get(k)||Array(24).fill(0);V[d.getHours()]+=aktiv({b},t,neste);S.set(k,V);t=neste}
   const K=[...S.keys()],inne=k=>has(store.days[k]?.a||{},n)?Math.max(0,store.days[k].a[n]):0,D=fordel(m,K.map(k=>add(S.get(k))),K.map(inne));
   return K.map((k,j)=>{
     const r=D[j],d=store.days[k];if(!(r>0))return null;
@@ -31,11 +32,11 @@ function rettSlutt(x,t){
   const k=lesKlokke(t);if(!k)return'Write the time like 21:30.';const e=inniOkta(x,k);if(e===x.e)return'';
   if(!e)return`Choose a time between ${klok(x.s)} and ${klok(x.e)}. You can take time away, but not add any.`;
   const før=x.e,b=x.b,m=x.m*aktiv(x,e,før)/Math.max(1,aktiv(x,x.s,før));if(x.m-m<1)return'Less than a minute would be left. Delete the session instead.';
-  const R=trekk(x.n,e,før,m);x.e=e;x.m-=m;if(Array.isArray(b))x.b=b.filter(p=>p[0]<e).map(([p,q])=>[p,Math.min(q,e)]);
+  const R=trekk(x.n,e,før,m,b);x.e=e;x.m-=m;if(Array.isArray(b))x.b=b.filter(p=>p[0]<e).map(([p,q])=>[p,Math.min(q,e)]);
   undone=()=>{if(Array.isArray(b))x.b=[...b,...x.b.filter(p=>p[1]>før).map(([p,q])=>[Math.max(p,før),q])];x.e=Math.max(x.e,før);x.m+=m;leggTilbake(x.n,R)};save();say(`${x.n} ended at ${klok(e)}. ${dur(m)} taken away.`,true);return'';
 }
 function slettOkt(x){
-  const pågår=pagar(x),R=trekk(x.n,x.s,Math.max(x.e,x.s+1),x.m);store.sess.splice(store.sess.indexOf(x),1);slettet={x,R,k:key(x.s)};if(pågår)cur.s=Date.now();undone=null;say('');save();
+  const pågår=pagar(x),R=trekk(x.n,x.s,Math.max(x.e,x.s+1),x.m,x.b);store.sess.splice(store.sess.indexOf(x),1);slettet={x,R,k:key(x.s)};if(pågår)cur.s=Date.now();undone=null;say('');save();
 }
 function angreSlett(){
   if(!slettet)return;const{x,R}=slettet;slettet=null;leggTilbake(x.n,R);

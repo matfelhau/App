@@ -3,7 +3,6 @@
 let uke='',ukdag='',uvApen=false;
 const dagerSiden=k=>-until(k);
 const forsteUke=()=>{const f=Object.keys(store.days).filter(k=>{for(const n in store.days[k].a)if(store.days[k].a[n]>0)return true}).sort()[0];return f?mandag(+from(f)):''};
-const ukenavn=u=>{const d=dagerSiden(u);return d<7?'This week':d<14?'Last week':'Week '+week(from(u))};
 // Verdien av alt i Game Market på slutten av dagen k dager siden.
 const verdiDag=(K,k)=>{const til=+dayAt(k-1);return ubrukt(til)+[...new Set(handler().map(h=>h[1]))].reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0)};
 function ukeTall(u,k0,k1,nå,S){

@@ -534,3 +534,5 @@ dialog .wdk{display:flex;align-items:center;justify-content:space-between;gap:14
 .okb{position:relative}.okp{position:absolute;right:10px;top:12px;opacity:0;background:var(--card)}.okb:hover .okp,.okp:focus-visible{opacity:1}@media(hover:none){.okp{opacity:1}}.okr.uten{grid-template-columns:repeat(var(--n),minmax(0,1fr))}@media(max-width:900px){.okr.uten{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .snd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;margin-top:16px}.snd>div{display:flex;align-items:center;gap:12px;min-width:0}.snd>div>div{display:grid;min-width:0}.snd b{font-weight:500;font-size:14px}.snd .m{font-size:13px}@media(max-width:760px){.snd{grid-template-columns:minmax(0,1fr)}}
 .blyant{border-color:transparent;background:none}
+.okb .sfm{display:flex;align-items:flex-end;gap:5px;height:34px;margin:2px 0 6px}.okb .sfm i{flex:1;max-width:26px;width:auto;margin:0;border-radius:3px;background:color-mix(in srgb,var(--gr) 34%,var(--card))}.okb .sfm .na{background:var(--gr)}
+.okb>.okp{display:grid;place-items:center}

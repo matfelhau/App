@@ -7,8 +7,8 @@ const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[
 // «Most used» regnes ut når siden åpnes, og står stille mens den er framme.
 let snRang=new Map,avhakt=new Set,snMeny='',limInn=null;const nySnRang=()=>{snRang=new Map(store.links.map(l=>[l.id,has(store.apps,snProg(l))?span(29,0,'a:'+snProg(l)):0]))};
 const iGruppe=g=>{const L=store.links.filter(l=>l.g===g),o=grp(g).orden||'mest';return o==='min'?L:o==='az'?[...L].sort((a,b)=>a.n.localeCompare(b.n,'en')):[...L].sort((a,b)=>(snRang.get(b.id)||0)-(snRang.get(a.id)||0))};
-// Det Open all åpner. Sidene i MAYA telles ikke med, og ett trykk starter aldri mer enn ett spill.
-const aapnes=g=>{let spill=false;return store.links.filter(l=>{if(l.g!==g||erSide(l))return false;if(!/^spill:/.test(l.u))return true;const første=!spill;spill=true;return første})};
+// Det Open all åpner. Sidene i MAYA og spillene er ikke med. Et spill startes bare med Play.
+const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!/^spill:/.test(l.u));
 /* ---------- Å åpne en gruppe ---------- */
 // aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. Tallet i knappen er de som er framme.
 let aapner=null,aapT=0;

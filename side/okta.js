@@ -12,6 +12,8 @@ function oktRuter(x){
   const R=[],n=x.n,siste=x===gameSess().at(-1),år=key(x.s).slice(0,4),k0=samling(år).find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s&&key(y.s).startsWith(år)).map(y=>y.m))},før=k?rang(k.m-x.m):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
   if(nå!==før&&nå!==TOM)R.push(['ramme','layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
   if(E.length>=3&&Math.round(x.m)>Math.round(best))R.push(['rekord','timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
+  // De fem siste øktene i spillet, med denne til høyre.
+  if(E.length){const F=[...E.slice(-4),x],M=Math.max(...F.map(y=>y.m)),d=Math.round(x.m)-Math.round(E.at(-1).m);R.unshift(['forrige','history','gr',F.length>2?`Last ${F.length} sessions`:'Last time and now',`<span class="sfm">${F.map(y=>`<i class="${y===x?'na':''}" style="height:${Math.max(3,y.m/M*34)}px" data-tip="${esc(y===x?'This one':fmt(y.s,{weekday:'long',day:'numeric',month:'long'}))}\t${dur(y.m)}"></i>`).join('')}</span>`,d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than last time`:'As long as last time'])}
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;
   if(siste&&l&&lHva(l)==='tid'&&l.lag.length>=3&&l.lag.includes(n)&&x.s>=+from(l.uke)){
     const T=stilling(l,l.uke,'tid'),U=tabell(T.map(t=>({n:t.n,forrige:t.forrige,min:t.n===n?Math.max(0,t.min-x.m):t.min}))),p=T.findIndex(t=>t.n===n),q=U.findIndex(t=>t.n===n),ord=['1st','2nd','3rd'][p]||p+1+'th',a=T[p],o=T[p?p-1:1],d=Math.abs(a.min-o.min);

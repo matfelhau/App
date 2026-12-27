@@ -6,6 +6,9 @@ const add2=a=>a.reduce((x,y)=>x+y,0),near=(a,b)=>Math.abs(a-b)<.06;
 const D=(dager,sess,o={})=>{const d=data(Object.fromEntries(Object.entries(dager).map(([k,x])=>[k,x.a])),{apps:{...sp('Alfa','Beta',"Tom's & Co"),Nett:{c:'Nett'}},sess,...o});for(const k in dager){d.days[k].h=H(dager[k].h||{});if(dager[k].t)d.days[k].t=Object.fromEntries(Object.entries(dager[k].t).map(([n,x])=>[n,H(x)]))}return d};
 const les=async(p,k)=>{await p.clock.runFor(200);const s=await p.evaluate(F=>window.__F[F],FIL);const j=JSON.parse(s);return{j,d:j.days[k]}};
 await Promise.all([
+async()=>{ // En økt med pause over midnatt: minuttene tas fra dagen de ble brukt, ikke etter klokka
+  const k=dag(2),n=dag(1),x=()=>({...S('Alfa',k,'23:40','00:40',24),b:[[E(k,'23:44'),E(n,'00:20')]]}),dager=()=>({[k]:{a:{Alfa:24},h:{22:20,23:4},t:{Alfa:{22:20,23:4}}},[n]:{a:{Alfa:20},h:{0:20},t:{Alfa:{0:20}}}});
+  const p=await apne(D(dager(),[S('Alfa',k,'22:00','22:20',20),x()]),'okter');await p.evaluate(()=>0);await trykk(p,'[data-do=slett] >> nth=0');let{j}=await les(p,k);ok('slettet over midnatt: 20 min igjen før, ingenting etter',near(j.days[k].a.Alfa||0,20)&&near(j.days[n].a.Alfa||0,0)&&near(add2(j.days[k].h),20)&&near(add2(j.days[n].h),0),j.days);await p.context().close()},
 async()=>{ // Rette slutten: 54 minutter mellom 20 og 21, og Beta inni
   const k=dag(1),p=await apne(D({[k]:{a:{Alfa:54,Beta:6,Nett:20},h:{20:60,21:20},t:{Alfa:{20:54},Beta:{20:6},Nett:{21:20}}}},[S('Alfa',k,'20:00','21:00',54),S('Beta',k,'20:20','20:26',6)]),'okter');
   const rett=async t=>{if(!await p.locator('#rett').count())await trykk(p,'.ud .ok:has-text("Alfa") [data-do=rett]');await p.fill('#rett',t);await p.press('#rett','Enter');await p.clock.runFor(150)};
