@@ -1288,6 +1288,11 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 .mqf2{padding:0;overflow:hidden}.mqf2 img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
 .he.uflt{min-height:0;padding:0;background:none;color:inherit}.he.uflt::before,.he.uflt::after{content:none}.he.uflt .byt span{color:var(--mid)}.he.uflt .byt b{color:var(--ink)}
 @media(max-width:800px){#head.hbi>.hbu,#head.hbi .hbu:has(.hk){height:auto}}.utk{pointer-events:none}
+/* Torn: siden for nettspillet, og skjemaet der nøkkelen limes inn. */
+.tns{font-size:15px;font-weight:400;letter-spacing:0;color:var(--mid)}
+.tnr{display:grid;gap:8px;padding:6px 0 20px}.tnl .lnk{margin-left:-6px}.tnl .row{padding-inline:0;min-height:54px}.tnr>b{font-size:18px}.tnp>div{display:grid;grid-template-columns:1.1fr .9fr .6fr 1.8fr;gap:4px 12px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.tnp>div:first-child{border-top:0;min-height:34px;font-size:13px}.tnk{display:flex;flex-wrap:wrap;gap:6px}.tnn{padding:10px 0 4px;font-size:13px}.tnb{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;white-space:nowrap}
+.tnv{display:grid;gap:5px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--edge);border-radius:var(--d-hjorne);font-size:13px}.tnv>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}.tnv dt{color:var(--mid)}.tnv dd{margin:0}
+@media(max-width:560px){.tnp>div{grid-template-columns:1.3fr 1fr .6fr;padding-block:8px}.tnp>div>:nth-child(4){grid-column:1/-1}.tnp>div:first-child>:nth-child(4){display:none}}
 @media(max-width:1180px){.hpr{display:none}}
 
 /* AI-siden: tavle, tre og tidslinje (side/aitavle.js). Skisse: ai-siden-2 fra Team Idé. */
