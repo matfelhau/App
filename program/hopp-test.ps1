@@ -14,7 +14,7 @@ foreach($par in '0.2.1=2fa79f6','0.3.0=dd641e1','0.4.0=fee7ce8','0.4.1=33b3e7b',
     # De eldste utgavene spor bare en gang etter start, og saa etter tre timer. Svarte ikke GitHub da, startes de en gang til.
     if(-not $igjen -and $s.ok -eq $v -and ((Get-Date)-$t0).TotalSeconds -gt 60){ $igjen=$true; Write-Host "::warning::$v fikk ingen oppdatering paa 60 s, starter en gang til"; Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Start-Process "$gml\Alt mulig.exe" '--skjult' }
   }until($s.ok -eq $ute -or ((Get-Date)-$t0).TotalSeconds -gt 150)
-  if($s.ok -ne $ute -and $s.ok -ne $v){ $ute=Ute } # en ny utgave kan komme ut mens proven gaar
+  if($s.ok -ne $ute -and $s.ok -ne $v){ $ny=Ute; $ute=if([version]$s.ok -gt [version]$ny){$s.ok}else{$ny} } # en ny utgave kan komme ut mens proven gaar, og GitHub kan svare med den gamle i noen minutter
   $sek=[int]((Get-Date)-$t0).TotalSeconds; Start-Sleep 3; $d=Get-Content "$dir\app\data.json" -Raw | ConvertFrom-Json; $kopi=Test-Path "$dir\app\data-for-$ute.json"
   if($s.ok -eq $ute -and $foerst -eq $v -and $d.days.'2026-12-25'.a.Valheim -eq 90 -and $kopi){ Write-Host "::notice::ok $v ble til $ute paa $sek s, data og kopi er der" }else{ $feil++; Write-Host "::error::FEIL $v startet som $foerst, endte som $($s.ok), ventet $ute, Valheim $($d.days.'2026-12-25'.a.Valheim), kopi $kopi" }
 }
