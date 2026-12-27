@@ -63,8 +63,8 @@ function prMerker(B,y,x){
 }
 // Hva fanen viser. Ingen fane når spillet ikke er fra Steam eller ikke har noe, og ingen beskjed om at noe mangler.
 function prStand(x){
-  const g=prSe(x),id=prId(x);if(!own||demo||!PR||!id)return null;const feil=prPaa&&prFeil.id===id&&prFeil.hva,nekt=prPaa&&g?.nekt;
-  if(prHar(g))return{m:'har',g,feil:feil||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,feil};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:'nekt'};if(feil)return{m:'feil',feil};
+  const g=prSe(x),id=prId(x);if(!own||demo||!PR||!id)return null;const hva=prPaa&&prFeil.id===id&&prFeil.hva,nekt=prPaa&&g?.nekt;
+  if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:'nekt'};if(hva)return{m:'stopp',why:hva};
   return!g&&sgFane==='prest'?{m:'henter'}:null;
 }
 const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
@@ -72,8 +72,8 @@ function prInnhold(x,o){
   if(!o)return'';if(o.m==='av')return prBoks('trophy','See your achievements here','MAYA asks Steam with your own key after you play, and saves the dates on this PC. Your account ID is stored encrypted here and sent only to Steam.','<button class="bt" data-do="prnei">No thanks</button><button class="bt bk" data-do="prpaa">Get them from Steam</button>');
   if(o.m==='henter')return`<section><p class="m">Getting your achievements from Steam</p><div class="prl prh">${'<div><i class="pri gra"></i><div><i></i><i></i></div></div>'.repeat(4)}</div></section>`;
   if(o.m==='nekt')return prBoks('lock','Your Steam profile hides your games','Set Game details to Public on Steam, and MAYA can read them.',`<button class="bt" data-do="prsynlig">Open Steam settings</button>${PRIGJEN}`);
-  if(o.m==='feil')return prNokkel(o.feil)?prBoks('lock','Your Steam key doesn’t work any more','Put in a new one in Settings, and MAYA can get your achievements.',PRSETT):prBoks('trophy','Couldn’t get your achievements','Steam did not answer. MAYA tries again after your next session.',PRIGJEN);
-  const f=o.feil,rad=f?`<section class="srad prf"><div>${f==='nekt'?'Your Steam profile hides your games now.':prNokkel(f)?'Your Steam key doesn’t work any more.':'Steam did not answer.'} This is from ${prSist(o.g.t0||o.g.t)}.</div>${prNokkel(f)?PRSETT:PRIGJEN}</section>`:'';
+  if(o.m==='stopp')return prNokkel(o.why)?prBoks('lock','Your Steam key doesn’t work any more','Put in a new one in Settings, and MAYA can get your achievements.',PRSETT):prBoks('trophy','Couldn’t get your achievements','Steam did not answer. MAYA tries again after your next session.',PRIGJEN);
+  const f=o.why,rad=f?`<section class="srad prf"><div>${f==='nekt'?'Your Steam profile hides your games now.':prNokkel(f)?'Your Steam key doesn’t work any more.':'Steam did not answer.'} This is from ${prSist(o.g.t0||o.g.t)}.</div>${prNokkel(f)?PRSETT:PRIGJEN}</section>`:'';
   return rad+(o.m==='tall'?prTallfelt(o.g):prFane(x,o.g));
 }
 const prValg=(row,sw)=>{if(!PR)prLes();return row('Achievements from Steam','After you play, MAYA asks Steam for your achievements and the game’s own numbers. Your account ID is stored encrypted on this PC and sent only to Steam',sw('prpaa',prPaa),'prpaa')};
