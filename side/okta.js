@@ -10,26 +10,33 @@ const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>Math.round(y.m)>Math.round(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} of ${L.length} this month`}
 function oktRuter(x){
   const R=[],n=x.n,siste=x===gameSess().at(-1),år=key(x.s).slice(0,4),k0=samling(år).find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s&&key(y.s).startsWith(år)).map(y=>y.m))},før=k?rang(k.m-x.m):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
-  if(nå!==før&&nå!==TOM)R.push(['layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
-  if(E.length>=3&&Math.round(x.m)>Math.round(best))R.push(['timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
+  if(nå!==før&&nå!==TOM)R.push(['ramme','layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
+  if(E.length>=3&&Math.round(x.m)>Math.round(best))R.push(['rekord','timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
+  // De fem siste øktene i spillet, med denne til høyre.
+  if(E.length){const F=[...E.slice(-4),x],M=Math.max(...F.map(y=>y.m)),d=Math.round(x.m)-Math.round(E.at(-1).m);R.unshift(['forrige','history','gr',F.length>2?`Last ${F.length} sessions`:'Last time and now',`<span class="sfm">${F.map(y=>`<i class="${y===x?'na':''}" style="height:${Math.max(3,y.m/M*34)}px" data-tip="${esc(y===x?'This one':fmt(y.s,{weekday:'long',day:'numeric',month:'long'}))}\t${dur(y.m)}"></i>`).join('')}</span>`,d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than last time`:'As long as last time'])}
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;
   if(siste&&l&&lHva(l)==='tid'&&l.lag.length>=3&&l.lag.includes(n)&&x.s>=+from(l.uke)){
     const T=stilling(l,l.uke,'tid'),U=tabell(T.map(t=>({n:t.n,forrige:t.forrige,min:t.n===n?Math.max(0,t.min-x.m):t.min}))),p=T.findIndex(t=>t.n===n),q=U.findIndex(t=>t.n===n),ord=['1st','2nd','3rd'][p]||p+1+'th',a=T[p],o=T[p?p-1:1],d=Math.abs(a.min-o.min);
-    R.push(['trophy','or','League',p===q?'Still '+ord:ord,p?`${dur(Math.ceil(Math.max(0,o.min-a.min)+UAVGJORT))} to beat ${esc(o.n)}`:`Now ${dur(d)} ahead of ${esc(o.n)}`])}
-  if(siste&&handler().length&&catOf(n)==='Spill'){const K=kurser();if(K.has(n)){const p=K.get(n).at(-1),f=p-x.m*.1;if(f>=10&&p/f>=1.0005)R.push(['trending-up','gr','Game Market',`+${((p/f-1)*100).toFixed(1)}%`,`${ett(naa(K,n))} per share${eier(n)?`, you own ${nf(eier(n))}`:''}`])}}
-  const[st,rek]=streak();if(st>1)R.push(['flame','ro','Days in a row',nf(st),st===rek?'This is your record':`Your record is ${fl(rek,'day')}`]);
-  const o=k&&nå===før&&over(k.m);if(o)R.push(['layers','bl','Next frame',o[0],`${dur(o[1]*60-Math.round(k.m))} to go`]);
-  return R.slice(0,4);
+    R.push(['liga','trophy','or','League',p===q?'Still '+ord:ord,p?`${dur(Math.ceil(Math.max(0,o.min-a.min)+UAVGJORT))} to beat ${esc(o.n)}`:`Now ${dur(d)} ahead of ${esc(o.n)}`])}
+  if(siste&&handler().length&&catOf(n)==='Spill'){const K=kurser();if(K.has(n)){const p=K.get(n).at(-1),f=p-x.m*.1;if(f>=10&&p/f>=1.0005)R.push(['marked','trending-up','gr','Game Market',`+${((p/f-1)*100).toFixed(1)}%`,`${ett(naa(K,n))} per share${eier(n)?`, you own ${nf(eier(n))}`:''}`])}}
+  const[st,rek]=streak();if(st>1)R.push(['rad','flame','ro','Days in a row',nf(st),st===rek?'This is your record':`Your record is ${fl(rek,'day')}`]);
+  const o=k&&nå===før&&over(k.m);if(o)R.push(['neste','layers','bl','Next frame',o[0],`${dur(o[1]*60-Math.round(k.m))} to go`]);
+  if(E.length)R.push(['lengst','timer','li','Longest session',dur(Math.max(best,x.m)),`Your longest in ${esc(n)}`]);
+  // Resten kommer bare fram når du velger det med pila i en rute.
+  const f=siste&&store.fantasy&&Array.isArray(store.fantasy.hist)?fantasy():null;
+  if(f&&f.lag.length&&x.s>=+from(f.uke)){const A=bibliotek(),i=f.lag.findIndex(q=>{const g=fFinn(A,q);return g&&(g.m===n||g.n===n)});if(i>=0){const m=fMin(A,f.lag[i],f.uke),p=fPoeng(m,!i)-fPoeng(Math.max(0,m-x.m),!i);if(p>0)R.push(['fantasy','star','or','Fantasy',`+${fl(p,'point')}`,`${nf(fSum(A,f.lag,f.uke))} for your lineup this week`])}}
+  const km=(store.days[key(x.s)]?.mp?.[n]||0)/10;if(km>=1)R.push(['norge','map-pin','li','Across Norway',`${nf(Math.floor(km+1e-6))} km`,`In ${esc(n)} that day`]);
+  if(own&&!SB&&!sbHenter)hentSkjerm()?.then(()=>SB?.length&&page==='oversikt'&&soft());
+  const b=SB?.length?sbListe().L.filter(q=>q.t>=x.s&&q.t<=x.e+6e4&&likt(q.n)===likt(vis(n))).length:0;if(b)R.push(['bilder','image','bl','Pictures you took',nf(b),'In this session']);
+  return R;
 }
 function okta(){
   const L=dagensOkter(),x=sisteOkt()&&(L.find(y=>y.s===oktVist)||L.at(-1));if(!x)return'';
   if(oktLukket()){const s=L.at(-1);return`<section class="okt"><div class="now">${ico(s.n)}<div><b class="el">${esc(s.n)}, ${dur(s.m)}</b><span class="m">Finished at ${klok(s.e)}</span></div><button class="bt" data-do="oktigjen">Show again</button></div></section>`}
   const pl=oktPlass(x),V=L.slice(-4),velg=V.length>1?`<div class="ss okv" role="group" aria-label="Sessions today">${V.map(y=>`<button data-do="oktvis" data-id="${y.s}" aria-pressed="${y===x}" aria-label="${esc(y.n)}, ${dur(y.m)}">${ico(y.n)}${dur(y.m)}</button>`).join('')}</div>`:'';
-  const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),R=oktRuter(x);
+  const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),{A:alle,R}=oktTre(x);
   return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(x.n)}, ${dur(x.m)}${pl?` <span class="d ${/^(Longest|\d\w\w longest)/.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${velg}<button class="bt" data-do="oktlukk">Close</button></div></div>
-  <div class="okr" style="--n:${R.length}">${k?`<a class="okc" href="#samlekort" aria-label="Cards">${kort(k,false,'okt:')}</a>`:''}${R.map(([i,f,t,v,s])=>`<div class="okb"><i class="${f}">${ic(i)}</i><span class="m">${t}</span><b>${v}</b><p class="m">${s}</p></div>`).join('')}</div>${merkRad(x)}</div></section>`;
+  <div class="okr" style="--n:${R.length}">${k?`<a class="okc" href="#samlekort" aria-label="Cards">${kort(k,false,'okt:')}</a>`:''}${R.map((r,i)=>oktRute(r,i,alle.length>R.length)).join('')}</div>${merkRad(x)}</div></section>`;
 }
-// Øverst på Overview: det økta ga, ellers spillet som er foran. Er ruten lukket, står økta igjen som én linje.
-const toppFelt=()=>okta()||naaFelt();
 const ODO={oktlukk:()=>{const x=sisteOkt();if(x){lukketOkt=x.s;oktVist=0;try{localStorage.setItem('altmulig-okt',x.s)}catch{}}draw()},
   oktigjen:()=>{lukketOkt=0;try{localStorage.removeItem('altmulig-okt')}catch{}draw()},oktvis:s=>{oktVist=+s;draw()}};

@@ -25,8 +25,8 @@ function koSammen(s,G,n){
 const koLagre=()=>{koTid();save();draw()};
 
 /* Lengden skriver du selv. Ingen tall hentes på nettet, så alt som regnes ut, er «about». */
-const lengdeFor=x=>+valgtFor(store.lengde,x)||0,igjenFor=x=>lengdeFor(x)*60-x.min,igjenT=m=>m>=60?`${nf(Math.round(m/60))} h left`:`${Math.max(1,Math.round(m))} min left`;
-const timerT=m=>m<60?dur(m):nf(Math.floor(m/60))+' h';
+const lengdeFor=x=>+valgtFor(store.lengde,x)||0,igjenFor=x=>lengdeFor(x)*60-x.min,igjenT=m=>`${tt(Math.max(1,m>=60?Math.round(m/60)*60:Math.round(m)))} left`;
+const timerT=m=>tt(m);
 // Kveldene som er igjen, regnes av dagene du har spilt de siste 30. Under tre slike dager er det for lite å gå etter.
 function kvelder(x){const D=x.m?Array.from({length:30},(_,k)=>mins(k,'a:'+x.m)).filter(m=>m>=1):[],g=igjenFor(x);if(D.length<3||g<=0)return null;const n=Math.ceil(g/(add(D)/D.length));return{n,d:dayAt(-Math.ceil(n*30/D.length))}}
 function kvelderT(x){const k=kvelder(x);return k?`About ${k.n===1?'1 evening':nf(k.n)+' evenings'}${k.n>365?'':`, done around ${fmt(k.d,k.d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})}`}`:''}
@@ -47,7 +47,7 @@ function lengdeSkjema(n){
 // «About 45 h left, 1 game has no length». Trykk på den siste delen, og du skriver lengden på det første av dem.
 function koSum(K){
   const U=K.filter(x=>!lengdeFor(x)),m=add(K.map(x=>lengdeFor(x)?Math.max(0,igjenFor(x)):0)),med=K.length-U.length;if(!K.length)return'';
-  return[med?m>=1?`About ${m<60?dur(m):nf(Math.round(m/60))+' h'} left`:'No hours left':'',U.length?`<button class="kln" data-do="kolengde" data-id="${esc(U[0].n)}" title="Add how long ${esc(U[0].n)} is">${U.length} ${U.length===1?'game has':'games have'} no length</button>`:''].filter(Boolean).join(', ');
+  return[med?m>=1?`About ${tt(m<60?m:Math.round(m/60)*60)} left`:'No hours left':'',U.length?`<button class="kln" data-do="kolengde" data-id="${esc(U[0].n)}" title="Add how long ${esc(U[0].n)} is">${U.length} ${U.length===1?'game has':'games have'} no length</button>`:''].filter(Boolean).join(', ');
 }
 
 /* Nummer 1 som venter: hva du spilte i stedet. */
