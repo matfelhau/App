@@ -1,6 +1,54 @@
-[{"t": "Game Market: eight others now trade by themselves, all the time. See who is richest on the new Leaderboard", "b": "tavla", "side": "challenges", "gjor": [["trykk", "[data-do=fane][data-id=market]"], ["trykk", "[data-do=mvis][data-id=l]"]], "ved": ".ldrl", "flytt": [-10, 0], "bredde": 530},
- {"t": "Search: write a month, and go back and forth between the months", "b": "sokbla", "side": "oversikt", "gjor": [["skriv", "#q", "november"]], "ved": "#hits", "flytt": [-40, 30], "bredde": 680, "data": 1},
- {"t": "Battle pass: all your passes on one timeline when you have two or more", "b": "-"},
- {"t": "Search: the last three things you asked are ready with fresh numbers", "b": "-"},
- {"t": "Your week shows your Fantasy points", "b": "-"},
- {"t": "Delete tracked time also cleans the older backups, and Undo keeps what came after", "b": "-"}]
+[
+ {
+  "t": "Buttons that switch the view now stay in one place, on every page. Search keeps its size while you type",
+  "b": "sokro",
+  "side": "oversikt",
+  "gjor": [
+   [
+    "skriv",
+    "#q",
+    "val"
+   ]
+  ],
+  "ved": "#hits",
+  "flytt": [
+   -10,
+   -62
+  ],
+  "bredde": 930,
+  "data": 1
+ },
+ {
+  "t": "Game Market: 1 min and 5 min graphs that move live",
+  "b": "live",
+  "side": "challenges",
+  "gjor": [
+   [
+    "trykk",
+    "[data-do=fane][data-id=market]"
+   ],
+   [
+    "trykk",
+    "[data-do=prvis][data-id=x]"
+   ]
+  ],
+  "ved": ".bsh",
+  "flytt": [
+   -14,
+   -14
+  ],
+  "bredde": 640
+ },
+ {
+  "t": "Settings show one part at a time, and Overview, Sessions, Cards and League have fewer buttons on show",
+  "b": "-"
+ },
+ {
+  "t": "Real icons for more games, from Steam or your Start menu",
+  "b": "-"
+ },
+ {
+  "t": "Full screen is gone from League and Fantasy",
+  "b": "-"
+ }
+]
