@@ -9,7 +9,7 @@ function dagBit(g,k,S=store.sess.filter(x=>x.n===g)){
   return Object.assign(T=>tot>.01?M*Math.min(1,til(T)/tot):T>=Math.min(b,Date.now())?M:0,{okter:L.length,M});
 }
 // Den ekte prisen på et klokkeslett. K er prisene ved slutten av hver dag, der den siste er nå.
-function prisBane(K,g,k,S){const P=K.get(g)||[],s=(P[P.length-2-dgSiden(k)]??10)-10,m=dagBit(g,k,S);return Object.assign(T=>10+s*(1-.07*dagdel(T,k))+m(T)*.1,{okter:m.okter})}
+function prisBane(K,g,k,S){const P=K.get(g)||[],s=(P[P.length-2-dgSiden(k)]??10)-10,m=dagBit(g,k,S),fall=hviler(k)?0:.07;return Object.assign(T=>10+s*(1-fall*dagdel(T,k))+m(T)*.1,{okter:m.okter})}
 const dgSiden=k=>-until(k);
 /* ---------- Selg av seg selv ---------- */
 const selgved=()=>store.selgved&&typeof store.selgved==='object'?store.selgved:{},selgFjern=g=>{if(!has(selgved(),g))return;delete store.selgved[g];if(!Object.keys(store.selgved).length)delete store.selgved};
@@ -25,6 +25,7 @@ function selgNaar(o,g,K,nå=Date.now()){
 }
 let selgSist=0;
 function selgSjekk(nå=Date.now()){
+  if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||!Object.keys(selgved()).length||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
   for(const g of Object.keys(selgved())){
     const o=store.selgved[g],har=eier(g);if(!har||catOf(g)!=='Spill'||!K.has(g)){selgFjern(g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}
@@ -76,7 +77,7 @@ function prisDag(K,g){
 function prisHvorfor(K,g,k){
   const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=handler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
   for(const[,,n,p]of H){const s=n<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(n);o.v+=Math.abs(n)*p;D.set(s,o)}
-  return`${dgSiden(k)?fmt(from(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}${m>=1?`\n\u0001${g}\t${dur(m)}${O.slice(0,3).map(x=>`\n${x.s<a?'From the day before':`From ${klok(x.s)}`}\tto ${x.e>b?'after midnight':klok(x.e)}`).join('')}${O.length>3?`\nAnd ${fl(O.length-3,'more session','more sessions')}\t`:''}`:'\nNot played, so it fell\t'}\nPrice that day\t${ett(fr)} to ${ett(P[i])}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
+  return`${dgSiden(k)?fmt(from(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}${m>=1?`\n\u0001${g}\t${dur(m)}${O.slice(0,3).map(x=>`\n${x.s<a?'From the day before':`From ${klok(x.s)}`}\tto ${x.e>b?'after midnight':klok(x.e)}`).join('')}${O.length>3?`\nAnd ${fl(O.length-3,'more session','more sessions')}\t`:''}`:hviler(k)?'\nThe PC was off, so it stood still\t':'\nNot played, so it fell\t'}\nPrice that day\t${ett(fr)} to ${ett(P[i])}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
 }
 // Det økta har gitt andelene til nå: 0,1 per minutt for hver andel, fra den ble kjøpt. Det ligger alt i prisen.
 function tjenerNaa(g){
