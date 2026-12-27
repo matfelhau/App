@@ -1,0 +1,8 @@
+[
+{"t": "Search: type a question and send it to Claude or ChatGPT. You see the whole text before anything leaves the PC", "b": "sporsmaal", "side": "oversikt", "gjor": [["skriv", "#q", "how do I tame a wolf in Valheim?"]], "ved": "#sf", "flytt": [-6, 52], "bredde": 400},
+{"t": "Menu: drag the pages to where you want them, or right-click one to move it", "b": "menyen", "side": "oversikt", "gjor": [["dra", "samlekort", "spill"]], "ved": "#nav", "flytt": [-6, 2], "bredde": 200},
+{"t": "Shortcuts: a game in a group has a big picture and its own Play. Open all leaves the game alone", "b": "gruppe", "side": "snarveier", "gjor": [], "ved": ".gsp", "flytt": [240, -62], "bredde": 560, "data": 1},
+{"t": "Overview: the session that is running can be opened from the big picture, and a purple line shows when Claude worked while you played", "b": "dagen", "side": "oversikt", "gjor": [], "ved": ".nspf", "flytt": [-1, 130], "bredde": 520},
+{"t": "Your week: see what is missing to beat your best day", "b": "uka", "side": "uka", "gjor": [], "ved": ".ukmb", "flytt": [-170, -60], "bredde": 440},
+{"t": "Notifications: get told when there is a new free game on Epic or Steam", "b": "gratis", "side": "oversikt", "gjor": [["trykk", "[aria-label^=\"Notifications\"]"]], "ved": "#vp", "flytt": [-4, -4], "bredde": 380, "data": 1}
+]

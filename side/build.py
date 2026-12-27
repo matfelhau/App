@@ -1,9 +1,13 @@
 import os
 D=os.path.dirname(os.path.abspath(__file__))+'/'
 r=lambda f:open(D+f,encoding='utf8').read()
+b64=lambda n:base64.b64encode(open(D+'nyheter/'+n+'.webp','rb').read()).decode()
 # Rekkefølgen filene settes sammen i. Nye filer legges foran start.
 FILER='feil deler dager forslag kart norge ligabord ligamer liga challenges utfalle bibliotek library bibvalg omslag bibfilter bibpanel bibmeny bibbilde bibaar bibkol bibhylle sammen windows lite ko kodel kalender steamtimer spillside spillgraf spillbilder spillfaner prest presttall verdener maaned slipp skjermbilder mesterskap spillene pcna sok sokspor kortvei kortside kortstort kortmer kortrammer milemerker fullfort uker oktmnd oktaar ukeside okta merk rette ring mot grupper blikk typer serier skjema fantasy fanpoeng tavle pass jakt utseende forsiden rad lukk etter valgene periode stats programmer graf tidsgraf linjer to compare pctid pcdag pcliste pcai pctype egen varsler oppsett milepael titt enokt oktpek dagen dagvis overst logg dagfelt pcles flerdeler ramme musikk spillinje menyrekke menyer faner aaret soksvar marked bors coins fond steder norgemer norgekart klode globus timerute helaaret dagpaa start data program lagring maling regning merker ikoner samlekort klosser sider tegning innst snarveier sokefelt hendelser app'.split()
-js=''.join(r(f+'.js') for f in FILER);assert '</script' not in js
+# Bildene i What's new: teksten til nyheten gir bildet, lyst og mørkt.
+import json,base64
+NY={x['t']:[b64(x['b']+m) for m in('','-m')] for x in json.loads(r('nyheter/liste.json')) if os.path.exists(D+'nyheter/'+x['b']+'.webp')}
+js='const NYBILDER='+json.dumps(NY)+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>MAYA</title>
