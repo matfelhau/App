@@ -16,9 +16,9 @@ async()=>{ // Velge kort og dato
   const D=jevn('Valheim',60,59);D[dag(59)]={Valheim:60,Minecraft:15300,Terraria:300};const p=await apne(data(D,{apps:sp('Valheim','Minecraft','Terraria')}),'samlekort',1280);
   await p.click('#view a[href="#jakten"]');await new Promise(r=>setTimeout(r,60));await p.clock.runFor(200);const k=await p.alle('.ks>div');ok('kort som kan jaktes på, nærmest først, uten holo',k.length===2&&/^5 h to bronze/.test(k[0])&&/^40 h to gold/.test(k[1]),k);
   ok('Cards er valgt i menyen',/Cards/.test(await p.t('#side nav a[aria-current]')));
-  await p.click('[data-do=jdato][data-id=Valheim]');await p.clock.runFor(50);const v=await p.alle('.jv label');ok('tre forslag og egen dato',v.length===4&&/4 weeks23 January10 h a week/.test(v[0])&&/8 weeks20 February5 h a week/.test(v[1])&&/12 weeks20 March3 h 20 min a week/.test(v[2]),v);
-  await p.locator('.jv [type=radio]').nth(3).check();await p.click('#dlg .bk');await p.clock.runFor(50);ok('egen dato må fylles ut',/after today/.test(await p.t('.jv')),await p.t('.jv'));
-  await p.fill('#jegen','2027-02-20');await p.click('#dlg .bk');await p.clock.runFor(100);const s=await lagret(p);ok('jakten er lagret',JSON.stringify(s.jakt)==='{"n":"Valheim","r":"Gold","til":"2027-02-20"}',s.jakt);
+  const dra=v=>p.evaluate(v=>{const e=document.getElementById('jegen');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},v);
+  await p.click('[data-do=jdato][data-id=Valheim]');await p.clock.runFor(50);ok('starter åtte uker fram',/20 February5 h a week/.test(await p.t('.jdr')),await p.t('.jdr'));await dra(28);ok('tallet følger datoen',/23 January10 h a week/.test(await p.t('.jdr')),await p.t('.jdr'));await dra(1);ok('første dag er i morgen, i timer til sammen',/27 December40 h in all/.test(await p.t('.jdr')),await p.t('.jdr'));
+  await dra(56);await p.click('#dlg .bk');await p.clock.runFor(100);const s=await lagret(p);ok('jakten er lagret',JSON.stringify(s.jakt)==='{"n":"Valheim","r":"Gold","til":"2027-02-20"}',s.jakt);
   const t=await p.t('.jak');ok('i rute',/Valheim in gold/.test(t)&&/On track/.test(t)&&/5 h a week is enough/.test(t)&&/You play it for 7 h a week now/.test(t)&&/around 4 February/.test(t),t);ok('fra forrige ramme til neste',/Silver at 50 h60 hGold at 100 h/.test(t),t);
   ok('uker som holder, er merket',await p.locator('.juk .nok').count()>=8&&await p.locator('.juk>s').count()===1);await pass420(p,'Jakten');
   await p.click('[data-do=jdato][data-id=Terraria]');await p.clock.runFor(50);ok('spør før kortet byttes',/only hunt one card/.test(await p.t('#dlg')),await p.t('#dlg'));await p.click('#dlg .bk');await p.clock.runFor(50);await p.click('#dlg .bk');await p.clock.runFor(100);ok('byttet',(await lagret(p)).jakt.n==='Terraria'&&/Your hunt: Terraria in bronze/.test(await p.t('#view')));
@@ -30,7 +30,7 @@ async()=>{ // Bak, over datoen, nådd, siste dag og for lite tall
    en(jevn('Valheim',30,29),J('2027-02-20'),'bak',/Behind/,/53 min more a week/,/3 h 30 min a week now/),
    en(jevn('Valheim',30,29),J('2026-12-20'),'over datoen',/Time’s up/,/You were 35 h short/,/Keep going or pick another date/),
    en(jevn('Valheim',120,29),J('2026-12-20'),'nådd',/Done/,/Valheim is silver/),
-   en(jevn('Valheim',30,29),J('2026-12-26'),'siste dag',/that is today/,/more a week/),
+   en(jevn('Valheim',30,29),J('2026-12-26'),'siste dag',/that is today/,/35 h to go/),
    en(jevn('Valheim',30,9),J('2027-02-20'),'for lite tall',/You need 5 h 38 min a week/,/two weeks of numbers/),
    en({...jevn('Valheim',30,60),...Object.fromEntries(Array.from({length:40},(_,k)=>[dag(k),{}]))},J('2027-02-20'),'ikke spilt på fire uker',/You haven’t played it in the last four weeks/),
    en({},{},'tomt',/Play a game first/),

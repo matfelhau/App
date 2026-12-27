@@ -41,9 +41,9 @@ function bibside(){
   const topp=h?spillTopp(h,h.min>=1?`<a class="bt gl2" href="${sideAdr(sideFor(h))}">See stats</a>`:' ',bla):'';
   // Delene: festet, resten, ferdige og avinstallerte. Ved søk er alt samlet.
   const F=synligFerdig().map(f=>likt(f.n)),delt=!q&&!skj,P=delt?S.filter(x=>festPlass(x)>=0).sort((a,b)=>festPlass(a)-festPlass(b)):[],borte=x=>x.s==='ikke'||x.s==='borte',U=delt?S.filter(x=>!P.includes(x)&&borte(x)):[],E=delt?S.filter(x=>!P.includes(x)&&!U.includes(x)&&hørerTil(F,x)>=0):[],
-    R=S.filter(x=>!P.includes(x)&&!U.includes(x)&&!E.includes(x)&&!(delt&&bsort==='sist'&&x===h)),vis=alleBib||q?R:R.slice(0,30),t=add(U.map(x=>x.min)),hit=n=>`<div class="festhit ${n?'':'rad'}" data-festhit>${ic('pin')}${n?'Drag a game here':'Drop here to pin it first'}</div>`,
+    R=S.filter(x=>!P.includes(x)&&!U.includes(x)&&!E.includes(x)&&!(delt&&bsort==='sist'&&x===h)),vis=alleBib||q?R:R.slice(0,30),t=add(U.map(x=>x.min)),hit=n=>`<div class="festhit ${n?'':'fhr'}" data-festhit>${ic('pin')}${n?'Drag a game here':'Drop here to pin it first'}</div>`,
     knapp=skj?x=>`<button class="bt spb" data-do="bvis" data-id="${esc(SK.find(s=>s.x.id===x.id).n)}">Show again</button>`:null;
-  const ruter=!S.length?q?empty(`No games match “${esc(bsok.trim())}”.`):h?'':empty('<b>No games found yet</b><br>Games show up here when they are installed, or the first time you play them.'):
+  const ruter=!S.length?q?empty(`No games match “${esc(bsok.trim())}”.`):h?'':henterSpill()?graaKort():empty('<b>No games found yet</b><br>Games show up here when they are installed, or the first time you play them.'):
     (P.length?bibDel('Pinned','','pin')+bibRute(P,bform==='kort'&&P.length%3?hit(1):'')+(bform==='kort'&&P.length%3?'':hit(0)):delt?hit(0):'')+
     (R.length?(P.length||E.length?bibDel(E.length?'Still playing':'Everything else'):'')+bibRute(vis,'',knapp):'')+(R.length>30&&!q?`<button class="bt flere" data-do="allebib">${alleBib?'Show less':`Show all ${R.length} games`}</button>`:'')+
     (E.length?bibDel('Finished',fl(E.length,'game'))+bibRute(E):'')+(U.length?bibDel('Not installed',fl(U.length,'game')+(t>=60?`, ${nf(Math.floor(t/60))} h kept`:''))+bibRute(U):'');

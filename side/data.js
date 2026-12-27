@@ -12,7 +12,7 @@ function sample(){
 }
 let own=null,newV='';
 let store=sample(),demo=true,desk=null,inst=null,child=null,starting=false,loaded=false,note='';
-let page='oversikt',per=7,grain='',game='',shown=30,all=false,auto=false,undone=null;
+let page='oversikt',per=7,grain='',shown=30,all=false,auto=false,undone=null;
 let cur=null,last=0,perf=null,info=null,start=[],ais=[];
 function demoLive(){cur={n:'Minecraft',s:Date.now()-47*6e4};perf={c:34,g:71,r:58,top:[['Minecraft',6200],['Google Chrome',2900],['Discord',610],['Claude',540],['Spotify',320]]};PCL.length=0;[[18,12,41],[22,15,42],[20,40,46],[31,62,52],[28,68,55],[40,74,56],[36,70,57],[33,78,57],[45,73,58],[38,69,58],[30,75,58],[34,71,58]].forEach(([c,g,r],i)=>pcLogg({c,g,r},Date.now()-(11-i)*54e3));
   info={cpu:'Sample processor',gpu:'Sample graphics card',ram:32,up:26,disks:[['C:',212,931],['D:',1240,1863]]};ais=[{a:'c',id:'1',t:Date.now()-2e4,w:'My game'},{a:'x',id:'2',t:Date.now()-26e5,w:'Website'},{a:'c',id:'3',t:Date.now()-9e6,w:'My game'}]}

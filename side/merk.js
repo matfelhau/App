@@ -5,7 +5,13 @@ let mspill='';
 const merkerFor=n=>has(store.merker||{},n)&&Array.isArray(store.merker[n])?store.merker[n]:has(MERKER,n)?MERKER[n]:MSTD;
 const merkOkt=id=>{const[s,n]=JSON.parse(id);return store.sess.findLast(x=>x.s===s&&x.n===n)},mid=(x,...r)=>esc(JSON.stringify([x.s,x.n,...r]));
 const merkKnapper=x=>`<div class="mrk" role="group" aria-label="Tag">${[...new Set([...merkerFor(x.n).slice(0,3),...(x.k?[x.k]:[])])].map(t=>`<button data-do="merk" data-id="${mid(x,t)}" aria-pressed="${x.k===t}">${esc(t)}</button>`).join('')}<button data-do="nymerk" data-id="${mid(x)}">+ New</button></div>`;
-const merkRad=x=>`<div class="mrr"><span>What did you do?</span>${merkKnapper(x)}</div>`;
+// store.ikkespor er spillene MAYA ikke spør om. Merkelapper kan fortsatt settes i Sessions.
+const spor=n=>!(Array.isArray(store.ikkespor)&&store.ikkespor.includes(n));
+let mmeny=false;
+const merkRad=x=>spor(x.n)?`<div class="mrr"><span>What did you do?</span>${merkKnapper(x)}<span class="kalw mmw"><button class="bt mmk" data-do="mmeny" aria-expanded="${mmeny}" aria-label="More">${ic('ellipsis')}</button>${mmeny?`<div class="kal mml"><button data-do="slipp" data-id="${esc(x.n)}">Don’t ask for ${esc(x.n)}</button></div>`:''}</span></div>`:'';
+function settSpor(n,ja){const L=(Array.isArray(store.ikkespor)?store.ikkespor:[]).filter(y=>y!==n);store.ikkespor=ja?L:[...L,n];mmeny=false;save()}
+document.addEventListener('click',e=>{if(mmeny&&!e.target.closest?.('.mmw')){mmeny=false;draw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mmeny){mmeny=false;draw();document.querySelector('.mmk')?.focus()}});
 const merkKnapp=x=>`<button class="mkn ${x.k?'har':''}" data-do="merkvelg" data-id="${mid(x)}" aria-label="${esc(x.k?`Change tag, ${x.k}`:`Add tag to ${x.n}`)}">${x.k?esc(x.k):'Add tag'}</button>`;
 function settMerk(x,t){if(!x)return;if(t)x.k=t;else delete x.k;mspill=x.n;save();$('dlg').close();draw()}
 // Samme navn med andre store bokstaver er den samme merkelappen.
@@ -25,7 +31,8 @@ function endreMerker(n,nye){ // nye er [[gammelt navn, nytt navn]]. Tomt navn ta
 }
 const MERKDO={
   merk:id=>{const x=merkOkt(id),t=JSON.parse(id)[2];settMerk(x,x?.k===t?'':t)},
-  merkvelg:id=>{const x=merkOkt(id);if(x)box(`What did you do in ${esc(x.n)}?`,`<p class="m s">${nearT(x.s)}, ${klok(x.s)}. ${dur(x.m)}.</p>${merkKnapper(x)}`)},
+  merkvelg:id=>{const x=merkOkt(id);if(x)box(`What did you do in ${esc(x.n)}?`,`<p class="m s">${nearT(x.s)}, ${klok(x.s)}. ${dur(x.m)}.</p>${merkKnapper(x)}${spor(x.n)?'':`<p class="m msv">MAYA doesn’t ask about ${esc(x.n)} after you play. <button class="bt" data-do="sporigjen" data-id="${esc(x.n)}">Ask again</button></p>`}`)},
   nymerk:id=>{const x=merkOkt(id);if(x)skjema('New tag',`<label>Name<input class="in" maxlength="${MLANG}" placeholder="For example Building" required></label>`,'Add',()=>lagMerk(x,$('dlg').querySelector('input').value))},
+  mmeny:()=>{mmeny=!mmeny;draw()},slipp:n=>{settSpor(n,false);undone=()=>settSpor(n,true);draw();say(`MAYA won’t ask about ${n}. You can turn it on again from a tag in Sessions.`,true)},sporigjen:n=>{settSpor(n,true);$('dlg').close();draw();say(`MAYA asks about ${n} again.`)},
   merkspill:n=>{mspill=n;draw()},
   merkendre:n=>{const L=[...new Set([...merkerFor(n),...store.sess.filter(x=>x.n===n&&x.k).map(x=>x.k)])];skjema(`Tags in ${esc(n)}`,`<p class="m">New names also change your old sessions. Clear a name to remove the tag.</p>${L.map(t=>`<input class="in" maxlength="${MLANG}" value="${esc(t)}" data-t="${esc(t)}" aria-label="Tag">`).join('')}`,'Save',()=>endreMerker(n,[...$('dlg').querySelectorAll('input')].map(e=>[e.dataset.t,e.value])))}};
