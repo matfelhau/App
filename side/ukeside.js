@@ -53,7 +53,7 @@ function ukeNytt(u,k1,nå,S){
 }
 function ukeside(){
   const første=forsteUke(),denne=mandag(Date.now());if(!første)return['Your week','Monday to Sunday','',`<section>${empty('Your first week shows up here once the app has tracked for a while.')}</section>`];
-  if(!(uke>=første&&uke<=denne)||mandag(+from(uke))!==uke)uke=denne;
+  if(!(uke>=første&&uke<=denne)||mandag(+from(uke))!==uke)uke=denne;if(uke===pluss(denne,-7))ukeSett(uke);
   const nå=uke===denne,k0=dagerSiden(uke),k1=Math.max(0,k0-6),a=from(uke),b=from(pluss(uke,6)),T=+a,E=+from(pluss(uke,7)),S=gameSess().filter(x=>x.s>=T&&x.s<E),aar=b.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{};
   const pil=(d,n,av)=>`<button class="bt" data-do="ukesteg" data-id="${d}" aria-label="${n}" ${av?'aria-disabled="true"':''}>${ic('chevron-down')}</button>`;
   return['Your week',`${fmt(a,a.getMonth()===b.getMonth()?{day:'numeric'}:{day:'numeric',month:'long',...(a.getFullYear()===b.getFullYear()?{}:{year:'numeric'})})} to ${fmt(b,{day:'numeric',month:'long',...aar})}`,

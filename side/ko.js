@@ -76,7 +76,7 @@ function naaMaal(n,m){
 // Fra før: tidligere i dag, siste sju dager og totalt.
 function naaTall(G){const f='a:'+G.n,x=medNavn(G.n),L=[['Earlier today',Math.max(0,mins(0,f)-G.m)],['Last 7 days',span(6,0,f)],['In total',x.min]];return`<dl class="nt3">${L.map(([t,m])=>`<div><dt>${t}</dt><dd>${m<1?'–':m>=6000?heleTimer(m):dur(m)}</dd></div>`).join('')}</dl>`}
 function naaFelt(){
-  const G=naaSpill();if(!G)return'';const x=medNavn(G.n);VIST=new Map([[x.id,x]]);
+  const G=naaSpill();if(!G)return'';const x=medNavn(G.n);VIST.set(x.id,x);
   return`<section class="hs"><div class="he lav" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x)}<div><p class="over">${G.nå?'Playing now':'Just played'}</p><h2>${tilSpill(sideFor(x),esc(x.n))}</h2><p>${G.nå?`${dur(G.m)} in.${esc(naaMaal(G.n,G.m))}`:`You played for ${dur(G.m)}.`}</p></div>${G.nå?naaTall(G):''}</div></section>`;
 }
 const KDO={ingenting(){},nyko:q=>{koMaal=q||'';koVelg()},ferdig:n=>ferdigSkjema(n),endreferdig:id=>ferdigSkjema('',id),tilferdige:()=>{serie='alle';location.hash='samlekort';setTimeout(()=>$('ferdige')?.scrollIntoView({block:'start'}),60)}};

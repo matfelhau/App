@@ -64,6 +64,6 @@ const DAGDO={filt:c=>{filt=filt===c?'':c;draw()},time:i=>{timeV=timeV===+i?-1:+i
 document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw')){kal='';draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
-  const h=toppFelt()+oppBygg();
-  return['Overview',dagLinje(),'<a class="bt" href="#snart">Coming up</a>'+oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'})];
+  const h=oppBygg();
+  return['Overview',dagLinje(),oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'})];
 }
