@@ -69,7 +69,7 @@ function renskKort(s){const k=s.ksett;if(k===undefined)return;if(!k||typeof k!==
 function kortMeny(n,y=''){
   const x=medNavn(n),S=y||valgtSerie(),c=serieKort(S).find(q=>q.n===n),v=S===iAar()||S==='alle',nx=c&&v&&over(jHvor(n)?.m||0),har=c&&rang(c.m)!==TOM,andre=samling().filter(q=>q.n!==n&&q.m>=1),til=(f,...a)=>()=>{if(y){serie=y}valgt=n;f(...a)};
   const L=[...(v&&x.v?.s==='ok'&&!kjorer(x)?[['play',x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x)]]:[]),['arrow-right','Open game page',()=>{location.hash=sideAdr(n)}],...(har?[['maximize','View large',til(kstApne,n)]]:[]),null,
-    ...(andre.length?[['versus','Compare with',toÅpne([n,(andre.find(q=>q.n===toS.find(z=>z!==n))||andre[0]).n]),{h:'Two games'}]]:[]),...(nx&&!(jakten()?.n===n)?[['locate-fixed','Hunt '+nx[0].toLowerCase(),()=>DO.jdato(n),{h:dur(nx[1]*60-Math.round(jHvor(n).m))}]]:[]),
+    ...(andre.length?[['versus','Compare with',toÅpne([n,(andre.find(q=>q.n===toS.find(z=>z!==n))||andre[0]).n]),{h:'Compare'}]]:[]),...(nx&&!(jakten()?.n===n)?[['locate-fixed','Hunt '+nx[0].toLowerCase(),()=>DO.jdato(n),{h:dur(nx[1]*60-Math.round(jHvor(n).m))}]]:[]),
     ...(v&&har?[['sliders','Change the numbers',()=>setTimeout(()=>{valgt=n;ktApen=0;ktBytt=true;draw();document.querySelector('.kv')?.scrollIntoView({block:'nearest'});document.querySelector('.ktm button')?.focus({preventScroll:true})})]]:[]),...(v?[['trophy','Mark as finished',()=>ferdigSkjema(x.n)]]:[]),
     ...(own&&har?[null,['copy','Copy card',til(DO.kortkopi,n)],['image','Save as image',til(DO.kortbilde,n)]]:[]),...(v&&c&&!(store.kskjul||[]).includes(n)?[...(own&&har?[]:[null]),['eye-off','Hide card',()=>gjemKort(n)]]:[])];
   return L;

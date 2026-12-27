@@ -1,6 +1,6 @@
 /* Tallene på Games: tiden som teller mens du spiller, hvilke spill som er med, ukedagene, døgnet, to måneder mot hverandre og merking i grafen. Settes inn foran start.js av build.py. */
 // uten er spillene du har tatt vekk haken på. Det gjelder til appen lukkes. GRAF er punktene i grafen på siden: {a, b, m}.
-let uten=new Set,alleSpill=false,GRAF=null,merke=null,merkeFra=null,toM=['',''];
+let uten=new Set,alleSpill=false,GRAF=null,merke=null,merkeFra=null;
 /* ---------- I dag, med sekunder ---------- */
 // Teller det nå? Bare når noe er foran, og det er med i det grafen viser.
 const teller=f=>!(pcPaa&&!f&&pcEndret())&&!!cur&&(demo||!!child)&&med(cur.n,catOf(cur.n),f);
@@ -57,19 +57,6 @@ function enderPaa(f){
   const nå=new Date(),d=nå.getDate(),ant=new Date(nå.getFullYear(),nå.getMonth()+1,0).getDate(),hele=Math.min(d-1,Math.max(0,age())),til=span(Math.min(d-1,Math.max(0,age())),0,f),igjen=ant-d,a=til+(hele?span(hele,1,f)/hele*igjen:0),før=dayAt(d),k0=d,k1=d+før.getDate()-1,mn=t=>fmt(t,{month:'long'});
   return`<div class="end3"><div><span class="m">${mn(nå)} so far</span><b>${dur(til)}</b></div><div><span class="m">${igjen?'Heading for':'Ended on'}</span><b>${igjen&&hele<3?'Too early to say':igjen?`About ${a>=600?heleTimer(Math.round(a/60)*60):dur(Math.round(a/10)*10)}`:dur(til)}</b></div><div><span class="m">${mn(før)}</span><b>${age()>=k0?dur(span(Math.min(k1,age()),k0,f)):'Not tracked'}</b></div></div>`;
 }
-/* ---------- To måneder mot hverandre ---------- */
-function toMaaneder(f){
-  if(age()<0)return'';const nå=key(Date.now()),først=key(dayAt(age())).slice(0,7),L=[];for(let m=nå.slice(0,7);m>=først;m=mndFlytt(m,-1))L.push(m);if(L.length<2)return'';
-  let[A,B]=toM;if(!L.includes(B))B=L[0];if(!L.includes(A)||A===B)A=L[Math.min(L.length-1,L.indexOf(B)+1)];if(A===B)A=L[L.indexOf(B)-1];toM=[A,B];
-  const dager=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate(),sum=m=>{const k0=-until(m+'-01'),n=Math.min(dager(m),k0+1);let s=0;return Array.from({length:n},(_,i)=>s+=mins(k0-i,f))},a=sum(A),b=sum(B),n=Math.min(a.length,b.length),X=Math.max(dager(A),dager(B)),D=b[n-1]-a[n-1],nv=(m,å=A.slice(0,4)!==B.slice(0,4))=>fmt(from(m+'-01'),{month:'long',...(å?{year:'numeric'}:{})});
-  const top=Math.max(60,a.at(-1),b.at(-1)),st=[30,60,120,300,600,1200,3000,6000].find(s=>top/s<=5)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(X-1)*100,y=m=>100-m/Y*100,bane=L=>'M'+L.map((m,i)=>`${x(i).toFixed(2)} ${y(m).toFixed(2)}`).join('L'),uferdig=[A,B].find(m=>m===nå.slice(0,7)&&sumLen(m)<dager(m)),lab=(m,L)=>`${nv(m)}${L.length>n?', same day':''} <b>${dur(L[n-1])}</b>`;
-  const valg=(id,v)=>sel(id,v,L.map(m=>[m,fmt(from(m+'-01'),{month:'long',...(m.slice(0,4)===nå.slice(0,4)?{}:{year:'numeric'})})]),id==='toma'?'First month':'Second month');
-  return`<section class="tom">${hdr('Two months',uferdig?`${nv(uferdig)} is counted until today`:'Added up day by day',`<div class="ctl">${valg('toma',A)}<span class="m">vs</span>${valg('tomb',B)}</div>`)}<div class="lg2"><span><i></i>${lab(B,b)}</span><span class="stp9"><i></i>${lab(A,a)}</span></div>
-  <div class="tog">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${akseTid(i*st)||(st<60?i*st+' min':nf(i*st/60)+' h')}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${bane(b)}L${x(b.length-1)} 100L0 100Z" fill="url(#fade2)"/><path class="us" d="${bane(a)}"/><path class="c" d="${bane(b)}"/></svg>
-  <i class="pk" style="left:${x(n-1)}%;top:${y(b[n-1])}%"></i><span class="tp ${n>X*.8?'h':n<X*.2?'v':''} ${y(b[n-1])<16?'undr':''}" style="left:${x(n-1)}%;top:${y(b[n-1])}%">${Math.abs(D)<1?'The same':`${dur(Math.abs(D))} ${D<0?'behind':'ahead'}`}</span>
-  ${Array.from({length:X},(_,i)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(X-1)}%" data-tip="Day ${i+1}\n${nv(B)}\t${i<b.length?dur(b[i]):'–'}\n${nv(A)}\t${i<a.length?dur(a[i]):'–'}">${i%7?'':`<s>${i+1}</s>`}</div>`).join('')}</div></section>`;
-}
-const sumLen=m=>-until(m+'-01')+1;
 /* ---------- Merk noen dager i grafen ---------- */
 // Dra over grafen, eller hold Shift og bruk pilene. Trykk, Escape eller en ny graf tar det bort.
 const grafId=()=>GRAF&&[page,plab(),motV,GRAF.length,GRAF[0].a].join('|'),kolonner=()=>[...document.querySelectorAll('#plot>.col')];
@@ -85,5 +72,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&merke){merke=null;tegnMerke();return}const c=document.activeElement;if(!GRAF||!e.shiftKey||!/^Arrow(Left|Right)$/.test(e.key)||!c?.matches?.('#plot>.col'))return;e.preventDefault();
   const i=kolonner().indexOf(c),j=Math.max(0,Math.min(GRAF.length-1,(merke&&merke.i===i&&merke.id===grafId()?merke.j:i)+(e.key==='ArrowLeft'?-1:1)));merke=i===j?null:{i,j,id:grafId()};tegnMerke()});
 addEventListener('hashchange',()=>{merke=null;alleSpill=false});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='toma'||t.id==='tomb'){const i=t.id==='toma'?0:1;if(toM[1-i]===t.value)toM[1-i]=toM[i];toM[i]=t.value;draw()}});
 const STATDO={telle:n=>{uten.has(n)?uten.delete(n):uten.add(n);draw()},tellalle:()=>{uten.clear();draw()},allespill:()=>{alleSpill=!alleSpill;draw()}};
