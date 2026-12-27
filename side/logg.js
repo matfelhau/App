@@ -2,7 +2,8 @@
 // Alt regnes ut av det MAYA leser fra før. Ingen vindustitler lagres, bare navnet på programmet.
 // days[dato].o={program: {time: ganger åpnet}}, .v={program: minutter det sto åpent}, .mt={time: meter med musa},
 // .l={spill: [antall målinger, sum prosessor, målinger av skjermkort, sum skjermkort, sum minne, høyeste prosessor, høyeste skjermkort]}.
-// .f={program: [start, slutt, start, slutt, ...]}, sekunder etter midnatt, for når det var foran. .ak={økt: [c eller x, prosjekt, start, slutt]} for Claude Code og Codex.
+// .f={program: [start, slutt, start, slutt, ...]}, sekunder etter midnatt, for når det var foran. .ak={økt: [c eller x, prosjekt, start, slutt, stykkene den var i arbeid]} for Claude Code og Codex.
+// Økta til et spill får .ap={program: minutter det sto åpent ved siden av}.
 // store.pris={dato: {spill: {halvtime: pris}}}, eldre dager {spill: [første, høyeste, laveste, siste]}. store.vekst={'butikk:id': [navn, [dato, GB], ...]}, bare når størrelsen endrer seg.
 // store.koaar=[[spill, inn i køen, ut av køen]]. Datoen er tom for det som lå der da lagringen begynte.
 const LOGGDAGER=400,FORANDAGER=90,PRISDAGER=30,LOGGHULL=6e4,LOGGSETT=new Map,LOGGIKKE=/^(explorer|javaw?|applicationframehost|textinputhost|systemsettings)$/;let loggSist=0,loggSlot='',loggKo=null,loggDag='';
@@ -10,11 +11,11 @@ const loggObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),loggPluss=(o,k,v)=>
 // Programfilen Windows melder, og navnet MAYA bruker.
 function loggNavn(){const M=new Map;for(const n in store.apps){const f=String(store.apps[n]?.p||'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(f&&!LOGGIKKE.test(f)&&!M.has(f))M.set(f,n)}return M}
 function loggApne(W,nå=Date.now()){
-  const hull=!loggSist||nå<loggSist||nå-loggSist>LOGGHULL,dt=hull?0:(nå-loggSist)/6e4;loggSist=nå;if(hull)LOGGSETT.clear();const M=loggNavn(),d=day(nå),t=new Date(nå).getHours();
+  const hull=!loggSist||nå<loggSist||nå-loggSist>LOGGHULL,dt=hull?0:(nå-loggSist)/6e4;loggSist=nå;if(hull)LOGGSETT.clear();const M=loggNavn(),d=day(nå),t=new Date(nå).getHours();const g=cur&&catOf(cur.n)==='Spill'&&store.sess.findLast(x=>x.n===cur.n),økt=g&&nå-g.e<6e4?g:null;
   for(const f of W){
     const n=M.get(f),sist=LOGGSETT.get(f);LOGGSETT.set(f,nå);if(!n||hull||catOf(n)===HIDE)continue;
     // Et program som mister vinduet et øyeblikk mens det starter, er ikke åpnet to ganger.
-    if(sist===undefined||nå-sist>LOGGHULL){loggPluss((d.o||={})[n]||={},t,1);dirty=true}loggPluss(d.v||={},n,dt);
+    if(sist===undefined||nå-sist>LOGGHULL){loggPluss((d.o||={})[n]||={},t,1);dirty=true}loggPluss(d.v||={},n,dt);if(økt&&n!==økt.n&&catOf(n)!=='Spill')(økt.ap||={})[n]=Math.round(((økt.ap[n]||0)+dt)*100)/100;
     // Minuttene alene er ikke verdt en skriving i minuttet når ingen er ved PC-en. De blir med neste gang noe annet lagres, ellers hvert kvarter.
     if(nå-lastSave>9e5||nå<lastSave)dirty=true;
   }
@@ -29,8 +30,15 @@ function loggSlaaI(L,hull,minst=0){
   const P=[];for(let i=0;i+1<L.length;i+=2)P.push([L[i],L[i+1]]);P.sort((a,b)=>a[0]-b[0]);const U=[];for(const[a,b]of P){const s=U.at(-1);if(s&&a-s[1]<hull)s[1]=Math.max(s[1],b);else U.push([a,b])}return U.filter(([a,b])=>b-a>=minst).flat();
 }
 // Øktene i Claude Code og Codex. Prosjektet er navnet på mappen, som alt vises i MAYA.
+// Er loggen skrevet i to ganger med under fem minutter mellom, jobbet økta i mellomtiden. Stykkene ligger i det femte feltet, i sekunder etter midnatt.
+const AIHULL=3e5;
+function loggAiTid(id,x,fra){
+  for(let a=fra;a<x.t;){const D=new Date(a),midnatt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()),neste=+new Date(D.getFullYear(),D.getMonth(),D.getDate()+1),b=Math.min(x.t,neste),A=day(a).ak||={},g=A[id]||=[x.a,x.w||'',a,b],L=g[4]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&p-L.at(-1)<2)L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
+}
 function loggAi(){
-  for(const x of ais){const id=x.a+x.id;if(x.t<(store.fra||0))continue;const d=day(x.t),A=d.ak||={},g=A[id],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;A[id]=[x.a,x.w||'',Math.min(s,g?.[2]??s),x.t];dirty=true}
+  for(const x of ais){
+    const id=x.a+x.id;if(x.t<(store.fra||0))continue;const d=day(x.t),A=d.ak||={},g=A[id],i=store.days[key(+new Date(x.t)-864e5)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
+    if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,sist);const L=A[id]?.[4];A[id]=[x.a,x.w||'',Math.min(s,g?.[2]??s),x.t,...(L?[L]:[])];dirty=true}
 }
 function loggTungt(f,nå=Date.now()){
   const n=cur?.n;if(!n||catOf(n)!=='Spill'||!Number.isFinite(f.c))return;const l=(day(nå).l||={})[n]||=[0,0,0,0,0,0,0],g=Number.isFinite(f.g)&&f.g!==null;
