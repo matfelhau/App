@@ -1,7 +1,7 @@
 // Prøver skriptet som leser musikken Windows deler, mot et lite program som heter Spotify og melder fra til Windows slik det ekte gjør. Kjøres på Windows: npx electron musikk-test.js
 const{app,nativeImage}=require('electron'),{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path');let feil=0;
 const ok=(n,c,x='')=>{if(!c)feil++;console.log(`::${c?'notice':'error'}::${c?'ok':'FEIL'} ${n} ${String(x).slice(0,400)}`)},vent=ms=>new Promise(r=>setTimeout(r,ms));
-const kode=/const musikkKode=`([\s\S]*?)`;/.exec(fs.readFileSync(path.join(__dirname,'src','core.js'),'utf8'))[1];
+const kode=/const musikkKode=`([\s\S]*?)`;/.exec(fs.readFileSync(path.join(__dirname,'src','core.js'),'utf8').replace(/\r/g,''))[1];process.on('unhandledRejection',e=>{console.log('::error::prøven stoppet '+e?.stack);process.exit(1)});
 const SPILLER=`using System;using System.IO;using System.Threading;using Windows.Media;using Windows.Media.Playback;using Windows.Storage;using Windows.Storage.Streams;
 var mp=new MediaPlayer();mp.CommandManager.IsEnabled=false;var c=mp.SystemMediaTransportControls;int n=1;var start=DateTime.Now;double p=10;
 var fil=await StorageFile.GetFileFromPathAsync(args[0]);c.IsEnabled=c.IsPlayEnabled=c.IsPauseEnabled=c.IsNextEnabled=true;
