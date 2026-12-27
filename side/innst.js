@@ -105,7 +105,7 @@ function innstSide(){
 }
 const settValg=(k,v)=>{if(v)store[k]=v;else delete store[k];if(loaded)save();draw()};
 document.addEventListener('change',e=>{
-  const t=e.target,i=t.id||'';if(!/^(linje|spillinje|husk|morkt(fra|til|paa)|tidsform|tidstor|btny|b[tp]-.+)$/.test(i))return;if(i==='husk'){try{localStorage.setItem('altmulig-husk',t.checked?'1':'0')}catch{}return draw()}if(venterPåFil())return draw();
+  const t=e.target,i=t.id||'';if(!/^(linje|spillinje|faner|husk|morkt(fra|til|paa)|tidsform|tidstor|btny|b[tp]-.+)$/.test(i))return;if(i==='husk'){try{localStorage.setItem('altmulig-husk',t.checked?'1':'0')}catch{}return draw()}if(venterPåFil())return draw();
   if(i.startsWith('morkt')){store.morkt={paa:!!store.morkt?.paa,fra:morktFra(),til:morktSlutt(),[i.slice(5)]:i==='morktpaa'?t.checked:t.value};delete store.morktV;delete store.morktTil;look()}
   else if(['linje','spillinje','faner'].includes(i)){if(t.checked)delete store[i];else store[i]=false}
   else if(i==='tidsform'||i==='tidstor')return settValg(i,t.value);

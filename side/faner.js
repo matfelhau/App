@@ -1,7 +1,7 @@
 /* Faner over siden: flere sider åpne samtidig. Settes inn foran start.js av build.py. */
 // Hver fane er {id, h: adressen uten #, f: fanen inne i Games eller Challenges, r: hvor langt siden er rullet, v: valgene på siden}. Raden vises når det er to eller flere.
 const FAMAKS=12,FASIDER={uka:['Your week','calendar'],snart:['Coming up','flag'],jakten:['Your hunt','layers'],to:['Two games','versus'],graf:['Your graph','chart-line']};
-let faL=[],faNaa='',faLukket=[],faRull=null,faNr=1,faLest=false;
+let faL=[],faNaa='',faLukket=[],faRull=null,faVei=false,faNr=1,faLest=false;
 try{const d=JSON.parse(localStorage.getItem('altmulig-faner')||'{}');if(Array.isArray(d.L))faL=d.L.filter(t=>t&&typeof t.h==='string'&&/^[\w-]+(\/.*)?$/.test(t.h)).slice(0,FAMAKS).map(t=>({id:'f'+faNr++,h:t.h,f:typeof t.f==='string'?t.f:'',r:+t.r||0}));faNaa=faL[d.i]?.id||faL[0]?.id||''}catch{}
 const faPaa=()=>store.faner!==false,faAktiv=()=>faL.find(t=>t.id===faNaa);
 const faHusk=()=>{try{localStorage.setItem('altmulig-faner',JSON.stringify({i:faL.findIndex(t=>t.id===faNaa),L:faL.map(({h,f,r})=>({h,f,r}))}))}catch{}};
@@ -19,22 +19,22 @@ function faNavn(t){
 function tegnFaner(){
   if(loaded&&!faLest){faLest=true;const SK=skjulteNavn();faL=faL.filter(t=>t.id===faNaa||!t.h.startsWith('spill/')||(()=>{try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return(x.m||x.k.length)&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}})())}
   let t=faAktiv();if(!t){t={id:'f'+faNr++,h:'',f:'',r:0};faL.push(t);faNaa=t.id}
-  const h=faHer(),f=faSubNaa();if(t.h!==h||t.f!==f){t.h=h;t.f=f;faHusk()}if(history.state?.fa!==faNaa)try{history.replaceState({...history.state,fa:faNaa},'')}catch{}
+  const h=faHer(),f=faSubNaa();if(!faVei&&(t.h!==h||t.f!==f)){t.h=h;t.f=f;faHusk()}if(!faVei&&history.state?.fa!==faNaa)try{history.replaceState({...history.state,fa:faNaa},'')}catch{}
   const paa=faPaa(),mob=menyForm()==='mob',rad=$('frad'),v=paa&&!mob&&faL.length>1;$('app').classList.toggle('medfaner',v);rad.hidden=!v;$('nyfa').hidden=!paa||mob||v;
   if(v){
     const plass=Math.max(1,Math.floor((rad.clientWidth-52)/112)),N=faL.length<=plass?faL:(()=>{const n=Math.max(1,Math.floor((rad.clientWidth-52-96)/112)),L=faL.slice(0,n);if(!L.includes(t))L[n-1]=t;return L})(),igjen=faL.length-N.length;
     menySett(rad,`<div role="tablist" aria-label="Open pages">${N.map(q=>{const[n,i]=faNavn(q),a=q===t;return`<span class="fan" role="presentation" data-nk="w${q.id}"><button role="tab" id="fa-${q.id}" data-do="favelg" data-id="${q.id}" data-nk="${q.id}" aria-selected="${a}" ${a?'aria-controls="view"':'tabindex="-1"'} title="${esc(n)}">${i}<span class="el">${esc(n)}</span></button><button class="fax" data-do="falukk" data-id="${q.id}" data-nk="x${q.id}" tabindex="-1" aria-label="Close ${esc(n)}">${ic('x')}</button></span>`}).join('')}</div>${igjen?`<button class="bt" data-do="famer" data-nk="famer" aria-haspopup="menu">${igjen} more${ic('chevron-down')}</button>`:''}<button class="bt ikon pil" data-do="faany" data-nk="faany" aria-label="New tab" title="New tab (Ctrl + T)">${ic('plus')}</button>`);
     $('view').setAttribute('role','tabpanel');$('view').setAttribute('aria-labelledby','fa-'+faNaa);
-  }else{$('view').removeAttribute('role');$('view').removeAttribute('aria-labelledby')}
+  }else{menySett(rad,'');$('view').removeAttribute('role');$('view').removeAttribute('aria-labelledby')}
   menySett($('aapnefa'),mob&&paa&&faL.length>1?`<h6>Open pages</h6>${faL.map(q=>{const[n,i]=faNavn(q);return`<div class="fam"><button data-do="favelg" data-id="${q.id}" data-nk="${q.id}" ${q===t?'aria-current="page"':''}>${i}<span class="el">${esc(n)}</span></button><button class="fax" data-do="falukk" data-id="${q.id}" data-nk="x${q.id}" aria-label="Close ${esc(n)}">${ic('x')}</button></div>`}).join('')}<button class="fam2" data-do="faany" data-nk="faany">${ic('plus')}<span>New tab</span></button>`:'');
 }
-const faTaVare=()=>{const t=faAktiv();if(t){t.r=faRuller().scrollTop;t.v=faValg()}};
+const faTaVare=()=>{const t=faAktiv();if(t){t.r=faRuller().scrollTop;if(zoom){peri=zoom.peri;per=zoom.per;grain=zoom.grain;zoom=null}t.v=faValg()}}; // en utvidet graf følger ikke med over i en annen fane
 function faGaa(id){
   const t=faL.find(q=>q.id===id);if(!t||id===faNaa)return;faTaVare();faNaa=id;faSett(t.v);if(t.f&&has(FANENAVN,t.f))sfane=t.f;else if(t.f&&has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;faHusk();mobLukk();
-  if(location.hash==='#'+t.h||!location.hash&&t.h===page){history.pushState({fa:id,...(t.f?{sf:t.f}:{})},'');draw();faTilbake()}else location.hash=t.h;
+  if(location.hash==='#'+t.h||!location.hash&&t.h===page){history.pushState({fa:id,...(t.f?{sf:t.f}:{})},'');draw();faTilbake()}else{faVei=true;location.hash=t.h} // siden bytter først når adressen har byttet
 }
 const faTilbake=()=>{if(faRull===null)return;const r=faRull;faRull=null;faRuller().scrollTop=r};
-addEventListener('hashchange',()=>setTimeout(faTilbake));
+addEventListener('hashchange',()=>{faVei=false},true);addEventListener('hashchange',()=>setTimeout(faTilbake));
 // Piltastene tilbake og fram går til fanen siden lå i.
 addEventListener('popstate',e=>{const id=e.state?.fa;if(!id||id===faNaa||!faL.some(t=>t.id===id))return;faTaVare();faNaa=id;faSett(faAktiv().v);faHusk();if(location.hash==='#'+page)draw()});
 function faNy(h='oversikt',f='',vis1=true){
@@ -42,7 +42,7 @@ function faNy(h='oversikt',f='',vis1=true){
 }
 function faBort(id){
   if(faL.length<2)return;const i=faL.findIndex(t=>t.id===id);if(i<0)return;const t=faL[i],inne=$('frad').contains(document.activeElement);if(id===faNaa)faTaVare();faLukket=[...faLukket.slice(-9),{t,i}];const neste=faL[i+1]||faL[i-1];
-  if(id===faNaa)faGaa(neste.id);faL=faL.filter(q=>q!==t);faHusk();draw();if(inne)$('fa-'+(id===faNaa?neste.id:faNaa))?.focus({preventScroll:true});
+  if(id===faNaa)faGaa(neste.id);faL=faL.filter(q=>q!==t);faHusk();draw();if(inne)($('fa-'+faNaa)||$('nyfa')).focus({preventScroll:true});
 }
 function faHent(){const x=faLukket.pop();if(!x||faL.length>=FAMAKS)return;faL.splice(Math.min(x.i,faL.length),0,x.t);faGaa(x.t.id)}
 // En lenke i menyen eller på siden, åpnet med Ctrl eller midtknappen, legges i en ny fane bak.
@@ -62,7 +62,7 @@ document.addEventListener('keydown',e=>{
     const n=faL.length,i=faL.findIndex(t=>t.id===faNaa);if(n>1)faGaa(faL[(i+(e.shiftKey?n-1:1))%n].id);return;
   }
   const b=document.activeElement?.closest?.('#frad [role=tab]');if(!b||e.ctrlKey||e.altKey)return;const B=[...$('frad').querySelectorAll('[role=tab]')],i=B.indexOf(b),til=j=>{e.preventDefault();B[(j+B.length)%B.length].focus()};
-  if(e.key==='ArrowRight')til(i+1);else if(e.key==='ArrowLeft')til(i-1);else if(e.key==='Home')til(0);else if(e.key==='End')til(B.length-1);else if(e.key==='Delete'){e.preventDefault();const n=(B[i+1]||B[i-1])?.dataset.id;faBort(b.dataset.id);if(n)$('fa-'+n)?.focus()}
+  if(e.key==='ArrowRight')til(i+1);else if(e.key==='ArrowLeft')til(i-1);else if(e.key==='Home')til(0);else if(e.key==='End')til(B.length-1);else if(e.key==='Delete'){e.preventDefault();faBort(b.dataset.id)}
 });
 let faBredde=0;new ResizeObserver(([o])=>{const w=Math.floor(o.contentRect.width/112);if(w!==faBredde){faBredde=w;if(!$('frad').hidden)tegnFaner()}}).observe(document.getElementById('main'));
 addEventListener('pagehide',()=>{faTaVare();faHusk()});
