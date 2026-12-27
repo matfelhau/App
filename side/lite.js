@@ -21,7 +21,7 @@ function liteSpill(x){
 function liteTegn(q){
   lite=[];liteNr++;q=q.trim().toLowerCase();if(!q)return liteTom();
   const G=treff(q),spill=G.find(g=>g[0]==='Games')?.[1][0]?.[1],B=synlige(),x=spill&&B.find(x=>navnene(x).includes(likt(spill)))||B.find(x=>x.n.toLowerCase().startsWith(q)),topp=x?`<section>${liteSpill(x)}</section>`:'';
-  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
+  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!h[4]?.under&&!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
   return topp+(rest.length?`<section>${x?'<h6>Also</h6>':''}${rest.map((h,i)=>liteRad(h[0],h[1],h[2],h[3],h[4],!x&&!i?'Enter':'')).join('')}</section>`:'')||'<p class="m">No matches</p>';
 }
 // [navnet på tasten, innholdet]. Uten data ennå er det bedre å si det enn å vise et tomt vindu.
