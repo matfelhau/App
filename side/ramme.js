@@ -7,7 +7,7 @@ function sti(){
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
-  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?esc(r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit):'Session']]:aiFane==='ainaa'?[P('ai')]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
+  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
   if(page==='musikk'){const a=msArtist();return a?[[...P('musikk'),'muover'],[MUFANER.muart,'musikk','muart'],[artNavnet(a)]]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
