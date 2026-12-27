@@ -35,7 +35,8 @@ function rettSlutt(x,t){
   if(!e)return`Choose a time between ${klok(x.s)} and ${klok(x.e)}. You can take time away, but not add any.`;
   const før=x.e,b=x.b,m=x.m*aktiv(x,e,før)/Math.max(1,aktiv(x,x.s,før));if(x.m-m<1)return'Less than a minute would be left. Delete the session instead.';
   const R=trekk(x.n,e,før,m,b);x.e=e;x.m-=m;if(Array.isArray(b))x.b=b.filter(p=>p[0]<e).map(([p,q])=>[p,Math.min(q,e)]);
-  undone=()=>{if(Array.isArray(b))x.b=[...b,...x.b.filter(p=>p[1]>før).map(([p,q])=>[Math.max(p,før),q])];x.e=Math.max(x.e,før);x.m+=m;leggTilbake(x.n,R)};save();say(`${x.n} ended at ${klok(e)}. ${dur(m)} taken away.`,true);return'';
+  const mu=x.mu;if(mu){x.mu=moPar(x).filter(p=>p[1]*1e3<e).flat();if(!x.mu.length)delete x.mu}
+  undone=()=>{if(mu)x.mu=[...mu,...moPar(x).filter(p=>p[1]*1e3>=før).flat()].slice(0,MOOKT*2);if(Array.isArray(b))x.b=[...b,...x.b.filter(p=>p[1]>før).map(([p,q])=>[Math.max(p,før),q])];x.e=Math.max(x.e,før);x.m+=m;leggTilbake(x.n,R)};save();say(`${x.n} ended at ${klok(e)}. ${dur(m)} taken away.`,true);return'';
 }
 function slettOkt(x){
   const pågår=pagar(x),R=trekk(x.n,x.s,Math.max(x.e,x.s+1),x.m,x.b);store.sess.splice(store.sess.indexOf(x),1);slettet={x,R,k:key(x.s)};if(pågår)cur.s=Date.now();undone=null;say('');save();
@@ -43,7 +44,7 @@ function slettOkt(x){
 function angreSlett(){
   if(!slettet)return;const{x,R}=slettet;slettet=null;leggTilbake(x.n,R);
   // Spillet kan ha fortsatt i en ny økt etterpå. Da var det den samme.
-  const y=store.sess.find(y=>y.n===x.n&&y.s>=x.e-1e3&&y.s-x.e<GAP&&!y.d);if(y){store.sess.splice(store.sess.indexOf(y),1);if(Array.isArray(x.b))x.b=[...x.b,[x.e,y.s],...(y.b||[])];x.e=y.e;x.m+=y.m;if(!x.k&&y.k)x.k=y.k}
+  const y=store.sess.find(y=>y.n===x.n&&y.s>=x.e-1e3&&y.s-x.e<GAP&&!y.d);if(y){store.sess.splice(store.sess.indexOf(y),1);if(Array.isArray(x.b))x.b=[...x.b,[x.e,y.s],...(y.b||[])];x.e=y.e;x.m+=y.m;if(!x.k&&y.k)x.k=y.k;if(y.mu)x.mu=[...(x.mu||[]),...y.mu].slice(0,MOOKT*2)}
   store.sess.push(x);store.sess.sort((a,b)=>a.s-b.s);save();
 }
 const tidFelt=x=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(x.n)} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}–${klok(x.e)}</button>`;
