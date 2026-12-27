@@ -42,7 +42,7 @@ function msImens(P){
   const G=new Map;let kode=0,annet=0,dag='',U=[],O=[];const S=store.sess.filter(x=>x.m>=1&&catOf(x.n)==='Spill').sort((a,b)=>a.s-b.s);
   for(const x of P){
     if(x.k!==dag){dag=x.k;const t0=+from(dag),d=store.days[dag],alt=Object.values(d?.akt||{}).filter(Array.isArray).flat();O=S.filter(s=>s.e>=t0&&s.s<t0+9e7);U=alt.length?maBiter(loggSlaaI(alt,120),t0/1e3,60):[]}
-    const h=x.s+x.m/2,s=O.find(s=>s.s/1e3<=h&&s.e/1e3>=h);if(s)G.set(s.n,(G.get(s.n)||0)+x.m);else if(U.some(([a,b])=>a<=h&&b>=h))kode+=x.m;else annet+=x.m;
+    const h=x.s+x.m/2,s=O.find(s=>s.s/1e3<=h&&s.e/1e3>=h&&!(s.b||[]).some(([p,q])=>p/1e3<h&&q/1e3>h));if(s)G.set(s.n,(G.get(s.n)||0)+x.m);else if(U.some(([a,b])=>a<=h&&b>=h))kode+=x.m;else annet+=x.m;
   }
   return{G,spill:add([...G.values()]),kode,annet};
 }
