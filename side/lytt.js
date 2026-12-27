@@ -1,7 +1,7 @@
 /* All musikken du hører på: hver sang Spotify spiller, når den startet, og hvor lenge den faktisk ble spilt. Settes inn foran start.js av build.py. */
 // store.lytt=[[sang, artist, sekunder, album], …], hver sang én gang. Dagen har ly=[nummer i listen, start i sekunder etter midnatt, hørt i sekunder, …], tre tall per avspilling, eldst først.
 // En avspilling hører til dagen den begynte. Numrene regnes aldri om, så en dag som hentes fra en kopi, peker fortsatt på riktig sang.
-// Måleskriptet spør Windows om sangen, uten innlogging. Alt lagres bare på PC-en, og ingenting sendes ut.
+// Måleskriptet spør Windows om sangen, uten innlogging. Alt lagres bare på PC-en. Bare navnet på artisten sendes, til sjangrene i sjanger.js.
 const LYMAKS=3e4,LYDAG=1500,lyPaa=()=>!store.lyttav&&catOf('Spotify')!==HIDE;let lySist=null;
 const lyRen=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,120);
 // Mellom to målinger er det plassen i sangen som teller, ikke klokka. Står den stille, var det pause, og går den mer fram enn klokka, ble det spolt.
@@ -19,7 +19,7 @@ function lySett(m,nå=Date.now()){
   // Er det lenge siden forrige måling, vet vi bare at den spiller nå. Plassen i sangen kan være fra før pausen.
   if(L.length>=LYDAG*3)return;const h=Math.round(Math.min(p,gikk<=60?gikk:15));L.push(i,Math.max(0,n-h),h);lySist={k,n:L.length-3,i,p,t:nå};dirty=true;
 }
-function lyTom(s){delete s.lytt;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
+function lyTom(s){delete s.lytt;delete s.sjanger;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
 function renskLytt(s){
   if(s.lyttav!==undefined&&s.lyttav!==true)delete s.lyttav;if(s.musokt!==undefined)delete s.musokt; // før 0.77.0 hadde sangene i øktene sin egen bryter
   if(s.lytt===undefined&&!Object.values(s.days||{}).some(d=>d?.ly!==undefined))return;if(!Array.isArray(s.lytt))return lyTom(s);
@@ -36,5 +36,5 @@ function lyBryter(paa){
   else say(paa?'MAYA remembers your music from now on.':'No more music is remembered.');
 }
 const LYDO={lypaa:()=>lyBryter(true),lyslett:()=>{
-  const S=store.lytt,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,d.ly]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);lyTom(store);moTom(store);lySist=null;moSist=null;
-  undone=()=>{store.lytt=S;store.sanger=G;for(const[k,m]of D)if(store.days[k])store.days[k].ly=m;for(const[x,m]of M)x.mu=m};save();draw();say('Your music history is deleted.',true)}};
+  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,d.ly]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);lyTom(store);moTom(store);lySist=null;moSist=null;
+  undone=()=>{store.lytt=S;if(J)store.sjanger=J;store.sanger=G;for(const[k,m]of D)if(store.days[k])store.days[k].ly=m;for(const[x,m]of M)x.mu=m};save();draw();say('Your music history is deleted.',true)}};

@@ -4,7 +4,7 @@ let osAnt=4,osRegel='sist',osVegg='tid',osDrar=null,osHopp=0;try{const n=+localS
 const osHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Det stående bildet: ditt eget, så Steam sitt omslag, så det liggende.
 function staaBilde(x){
-  if(!own)return null;const s=!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&steamPaa(x),k=s&&'staa:'+s.id;return s&&steamBildet(k,s.id,'/staa')||(!s||BTOM.has(k)?spillBilde(x):null);
+  if(!own)return null;const s=!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&bildeSteam(x),k=s&&'staa:'+s.id;return s&&steamBildet(k,s.id,'/staa')||(!s||BTOM.has(k)?spillBilde(x):null);
 }
 const osBilde=(x,staa=true)=>(staa?staaBilde(x):spillBilde(x))?`<span class="bi" ${staa?'data-stp':'data-pic'}="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`;
 // Rammen du har på samlekortet. Bare gull og bedre vises. Regnes ut én gang for hver tegning av siden.
