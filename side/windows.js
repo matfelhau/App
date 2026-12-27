@@ -48,7 +48,13 @@ function medStart(n){
   const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));const ut=A.filter(l=>!erApen(l));if(ut.length)kveldStart(ut);ut.forEach((l,i)=>setTimeout(launch,i*500,l));
 }
 /* Kopi hver dag på en annen disk. store.diskkopi='D:', store.diskkopiT=tiden den sist gikk bra */
-let diskFeil='',diskProvd=0;
+let diskFeil='',diskProvd=0,diskFeilN=0,galtNaa='';
+// Går kopien galt to ganger på rad, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
+function diskGalt(){
+  const d=store.diskkopi,på=!!d&&!!diskFeil&&diskFeilN>1,hva=!på?'':info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`Disk ${d} isn’t connected`:`Disk ${d} ${diskFeil.replace(/\.$/,'')}`,t=på?`Today’s copy wasn’t saved\n${hva}`:'';
+  if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T:'Today’s copy wasn’t saved',s:hva+'. MAYA tries again every hour',k:['Settings','#innstillinger'],stille:true});
+  const i=new Image;i.onload=()=>{if(galtNaa!==t)return;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(i,0,0,32,32);x.fillStyle='#d92d20';x.beginPath();x.arc(22,10,10,0,7);x.fill();x.fillStyle='#fff';x.fillRect(20.5,4,3,8);x.fillRect(20.5,13.5,3,3);skall('galt',t+'|'+c.toDataURL('image/png'))};i.src=icon();
+}
 let hjemDisk='C:';const her=()=>hjemDisk,hentDisk=()=>desk.fs.readFile('hjemdisk:','utf8').then(v=>{if(/^[A-Z]:$/.test(v))hjemDisk=v}).catch(()=>{}); // disken MAYA selv ligger på
 // Kopiene på en annen disk som MAYA på denne PC-en har laget, slettes med resten hvis du vil.
 // Alle disker MAYA har kopiert til, også når kopieringen er slått av eller flyttet siden.
@@ -67,7 +73,7 @@ function spørSlettDisk(){const d=store.slettdisk?.find(d=>info?.disks.some(x=>x
 async function diskKopi(nå){
   if(own&&loaded)spørSlettDisk();
   if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Math.abs(Date.now()-diskProvd)<36e5))return;diskProvd=Date.now();
-  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';save()}catch(e){diskFeil=grunn(e)}if(page==='innstillinger')soft();
+  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';diskFeilN=0;save()}catch(e){diskFeil=grunn(e);diskFeilN++}diskGalt();if(page==='innstillinger')soft();
 }
 const diskRad=(row,sw)=>{
   if(!own)return'';const K=(info?.disks||[]).filter(d=>/^[A-Z]:$/i.test(d[0])&&d[2]>0),H=her(),A=K.filter(d=>d[0].toUpperCase()!==H),v=store.diskkopi;
@@ -118,8 +124,8 @@ let autoNy=true;const hentAuto=()=>desk.fs.readFile('auto:','utf8').then(v=>{aut
 const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start it from here. You find MAYA again next to the clock',sw('gjem',store.gjem!==false),'gjem'):'';
 const autoRad=(row,sw)=>row('Update by itself','Only when no game is running and you aren’t using MAYA',sw('autony',autoNy),'autony');
 document.addEventListener('change',e=>{const t=e.target;if(!['gjem','diskkopi','autony'].includes(t.id))return;if(t.id==='autony'){autoNy=t.checked;return skall('auto',autoNy?'1':'0')}if(venterPåFil())return draw();
-  if(t.id==='gjem'){store.gjem=t.checked;return save()}const d=(info?.disks||[]).filter(d=>d[0].toUpperCase()!==her()&&d[2]>0).sort((a,b)=>b[1]-a[1])[0];store.diskkopi=t.checked&&d?d[0]:'';store.diskkopiT=0;diskFeil='';save();draw();if(store.diskkopi)diskKopi(true)});
-const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies on ${d} are deleted.`)},dkvelg:d=>{if(d===store.diskkopi)return;store.diskkopi=d;store.diskkopiT=0;diskFeil='';save();draw();diskKopi(true)},ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},rydd:()=>lager(),
+  if(t.id==='gjem'){store.gjem=t.checked;return save()}const d=(info?.disks||[]).filter(d=>d[0].toUpperCase()!==her()&&d[2]>0).sort((a,b)=>b[1]-a[1])[0];store.diskkopi=t.checked&&d?d[0]:'';store.diskkopiT=0;diskFeil='';diskFeilN=0;diskGalt();save();draw();if(store.diskkopi)diskKopi(true)});
+const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies on ${d} are deleted.`)},dkvelg:d=>{if(d===store.diskkopi)return;store.diskkopi=d;store.diskkopiT=0;diskFeil='';diskFeilN=0;diskGalt();save();draw();diskKopi(true)},ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},rydd:()=>lager(),
   fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${x.n} disappears from Installed when it’s gone.`}};
 function renskWindows(s){
   if(s.diskkopi!==undefined&&!/^[A-Z]:$/i.test(s.diskkopi))s.diskkopi='';if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>/^[A-Z]:$/i.test(d)):[];for(const k of['tilbake','tilbakeT','tilbakeM'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;

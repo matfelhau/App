@@ -1181,3 +1181,8 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 /* Kappløpet i Your day står i en smalere spalte enn på PC time. */
 .dgr .lop{margin-top:18px}@media(min-width:701px){.dgr .lopl{grid-template-columns:20px minmax(0,132px) minmax(0,1fr)}.dgr .lops{--w:calc((100% - 200px)*var(--b)/100)}}
 .nspf .nusu{flex:none}.nspf .nstr{min-width:40px}
+/* Library: knappene for visningen står fast øverst til høyre når de andre valgene ikke får plass ved siden av overskriften */
+@media(max-width:1000px){.bib>.t{position:relative;flex-wrap:wrap;row-gap:12px}.bib>.t>:first-child{flex:1 1 100%;min-width:0;padding-right:170px}.bib>.t>.ctl{flex:1 1 100%;justify-content:flex-start}.bib>.t .ikk{position:absolute;right:0;top:0;margin:0}}
+/* Ikonene i «Name and icon» */
+.pciv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.pciv [data-ik]{padding:3px;border-radius:var(--d-hjorne);line-height:0}.pciv [data-ik] .app{width:34px;height:34px}.pciv [data-ik]:hover{background:var(--fill)}.pciv [aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+#pcekte{justify-self:start}
