@@ -21,9 +21,10 @@ function sgBildefane(){
 }
 
 /* Ruter for uke ganger timer. R er radene, [navn, langt navn, 24 tall i minutter]. Brukes også av andre sider. */
-function timekart(R){
-  const maks=Math.max(1,...R.flatMap(r=>r[2])),H=Array.from({length:24},(_,h)=>add(R.map(r=>r[2][h]))),T=Math.max(1,...H),sum=add(H)||1;
-  return`<div class="tkart" role="img" aria-label="Hours of the day">${R.map(([kort,langt,L])=>`<span class="m">${kort}</span>${L.map((m,h)=>`<i${m>=1?` style="--m:${Math.round(15+Math.sqrt(m/maks)*85)}%"`:''} data-tip="${esc(langt)}, ${p2(h)} to ${p2(h+1)}\n${m>=1?dur(m):'Nothing'}"></i>`).join('')}`).join('')}<span></span>${H.map((m,h)=>`<u data-tip="${p2(h)} to ${p2(h+1)}\n${Math.round(m/sum*100)}% of the time"><s style="height:${m/T*100}%"></s></u>`).join('')}<span></span>${Array.from({length:8},(_,i)=>`<em>${p2(i*3)}</em>`).join('')}</div>`;
+// trykk er [rad for rad, valgt '<rad>|<time>'] når rutene kan trykkes på. Da er det én rute i tabulatorrekken, og piltastene flytter mellom dem.
+function timekart(R,trykk){
+  const maks=Math.max(1,...R.flatMap(r=>r[2])),H=Array.from({length:24},(_,h)=>add(R.map(r=>r[2][h]))),T=Math.max(1,...H),sum=add(H)||1,ID=trykk&&R.flatMap((r,i)=>r[2].map((m,h)=>m>=1?`${trykk[0][i]}|${h}`:'')).filter(Boolean),tab=trykk&&(ID.includes(trykk[1])?trykk[1]:ID[0]);
+  return`<div class="tkart" role="${trykk?'group':'img'}" aria-label="Hours of the day">${R.map(([kort,langt,L],i)=>`<span class="m">${kort}</span>${L.map((m,h)=>trykk&&m>=1?`<button data-do="sgrute" data-id="${trykk[0][i]}|${h}" tabindex="${tab===`${trykk[0][i]}|${h}`?0:-1}" aria-pressed="${trykk[1]===`${trykk[0][i]}|${h}`}" style="--m:${Math.round(15+Math.sqrt(m/maks)*85)}%" data-tip="${esc(langt)}, ${p2(h)} to ${p2(h+1)}\n${dur(m)}"></button>`:`<i${m>=1?` style="--m:${Math.round(15+Math.sqrt(m/maks)*85)}%"`:''} data-tip="${esc(langt)}, ${p2(h)} to ${p2(h+1)}\n${m>=1?dur(m):'Nothing'}"></i>`).join('')}`).join('')}<span></span>${H.map((m,h)=>`<u data-tip="${p2(h)} to ${p2(h+1)}\n${Math.round(m/sum*100)}% of the time"><s style="height:${m/T*100}%"></s></u>`).join('')}<span></span>${Array.from({length:8},(_,i)=>`<em>${p2(i*3)}</em>`).join('')}</div>`;
 }
 // Minuttene i hver time for et spill, dag for dag. Dager fra før timene ble lagret, og dagen lagringen begynte midt i, regnes ut av øktene.
 function sgTimene(n,S,rad){
@@ -32,24 +33,46 @@ function sgTimene(n,S,rad){
   for(const o of S)for(let t=o.s;t<o.e;){const neste=Math.min(o.e,new Date(t).setMinutes(60,0,0)),k=key(t);if(!har.has(k))inn(k,new Date(t).getHours(),(neste-t)/6e4*Math.min(1,o.m*6e4/Math.max(1,o.e-o.s)));t=neste}
   return R;
 }
-const SGDAG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];let sgKart='uke';
+const SGDAG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];let sgKart='uke',sgTrykt=null;
+// Øktene bak ruta som er trykket på, nyeste først. En økt er med når den var i gang i den timen.
+function sgBak(){
+  if(!sgTrykt)return null;const uke=sgKart==='uke',{r,h}=sgTrykt,n=sgHvem(),t=`${uke?SGDAG[r]+'s':fmt(new Date(2026,r,1),{month:'long'})} from ${p2(h)} to ${p2((h+1)%24)}`;
+  return{t,L:store.sess.filter(s=>{if(s.n!==n||s.m<1)return false;for(let q=new Date(s.s).setMinutes(0,0,0);q<s.e;q+=36e5){const d=new Date(q);if(d.getHours()===h&&(uke?(d.getDay()+6)%7:d.getMonth())===r)return true}return false}).sort((a,b)=>b.s-a.s)};
+}
+function sgBakFelt(sum){
+  const B=sgBak();if(!B)return'';const år=iAar();return`<div class="sgbk"><div class="sgbh"><b>${B.t}</b><span class="m">${dur(sum)} in all</span><button class="bt ikon" data-do="sgrutel" aria-label="Close" title="Close">${ic('x')}</button></div>${B.L.slice(0,3).map(s=>`<button class="sgbr" data-do="eogaa" data-id="${mid(s)}"><b>${fmt(s.s,{weekday:'long',day:'numeric',month:'long',...(key(s.s).startsWith(år)?{}:{year:'numeric'})}).replace(',','')}</b><span class="m">${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}</span><span>${dur(s.m)}</span></button>`).join('')||'<p class="m">These hours are from before MAYA saved each session.</p>'}${B.L.length>3?`<button class="bt" data-do="sgrutes">Show all ${B.L.length} in Sessions</button>`:''}</div>`;
+}
+document.addEventListener('keydown',e=>{
+  const b=e.target.closest?.('.tkart button');if(!b||!/^Arrow/.test(e.key))return;e.preventDefault();const[r,h]=b.dataset.id.split('|').map(Number),B=[...b.parentElement.querySelectorAll('button')].map(x=>({x,p:x.dataset.id.split('|').map(Number)})),v=/Left|Right/.test(e.key),f=/Right|Down/.test(e.key)?1:-1;
+  const m=B.filter(({p})=>v?p[0]===r&&(p[1]-h)*f>0:(p[0]-r)*f>0).sort((x,y)=>v?(x.p[1]-y.p[1])*f:(x.p[0]-y.p[0])*f||Math.abs(x.p[1]-h)-Math.abs(y.p[1]-h))[0];if(m){b.tabIndex=-1;m.x.tabIndex=0;m.x.focus()}
+});
+addEventListener('hashchange',()=>{sgTrykt=null});
 function sgTime(n,S){
   const uke=sgKart==='uke',R=sgTimene(n,S,uke?k=>(from(k).getDay()+6)%7:k=>+k.slice(5,7)-1),MN=i=>fmt(new Date(2026,i,1),{month:'long'}),navn=i=>uke?SGDAG[i]:MN(i),I=Array.from({length:uke?7:12},(_,i)=>i).filter(i=>uke||R[i]),rader=I.map(i=>[navn(i).slice(0,3),navn(i),R[i]||Array(24).fill(0)]),sum=add(rader.flatMap(r=>r[2]));if(sum<60)return'';
   let b=[0,0,-1];for(const i of I)(R[i]||[]).forEach((m,h)=>{if(m>b[2])b=[i,h,m]});
-  return`<section>${hdr('The week, hour by hour',`You play the most ${uke?`on ${navn(b[0])}s`:`in ${navn(b[0])}`} around ${p2(b[1])}`,`<div class="ss" role="group" aria-label="Rows">${[['uke','Weekdays'],['mnd','Months']].map(([k,t])=>`<button data-do="sgkart" data-id="${k}" aria-pressed="${sgKart===k}">${t}</button>`).join('')}</div>`)}${timekart(rader)}</section>`;
+  return`<section>${hdr('The week, hour by hour',`You play the most ${uke?`on ${navn(b[0])}s`:`in ${navn(b[0])}`} around ${p2(b[1])}. Press a square to see the sessions`,`<div class="ss" role="group" aria-label="Rows">${[['uke','Weekdays'],['mnd','Months']].map(([k,t])=>`<button data-do="sgkart" data-id="${k}" aria-pressed="${sgKart===k}">${t}</button>`).join('')}</div>`)}${timekart(rader,[I,sgTrykt?`${sgTrykt.r}|${sgTrykt.h}`:''])}${sgTrykt&&R[sgTrykt.r]?.[sgTrykt.h]>=1?sgBakFelt(R[sgTrykt.r][sgTrykt.h]):''}</section>`;
 }
 
 /* Ukeduellen. Tiden er den samme som i ligaen, fra mandag til nå. Et skjult spill er aldri med. */
 const sgKanMot=()=>{const S=nSkjult();return k=>catOf(k)==='Spill'&&!S(k)&&!S(medNavn(k).n)};
+// De siste elleve hele ukene og denne. Bare uker MAYA har målt hele av.
+const SGDUKER=12;
+function sgDuellUker(n,d){
+  const nå=mandag(Date.now()),F=age()<0?'9':key(dayAt(age())),U=[];for(let i=SGDUKER-1;i>=0;i--){const u=pluss(nå,-7*i);if(!i||u>=F){const a=minutter(n,u,7),b=minutter(d,u,7);U.push({u,a,b,v:Math.abs(a-b)<UAVGJORT?'':a>b?n:d,nå:!i})}}return U;
+}
+const sgMotKan=n=>{const u=mandag(Date.now()),l=store.league?.lag||[],kan=sgKanMot();return Object.keys(store.apps).filter(k=>k!==n&&kan(k)).map(k=>[k,minutter(k,u,7),span(89,0,'a:'+k)]).filter(q=>q[2]>=1||l.includes(q[0]))};
 function sgDuell(n){
-  const d=sgInfo(n).duell;if(!d||d===n||!has(store.apps,d)||!sgKanMot()(d))return'';
-  const u=mandag(Date.now()),a=minutter(n,u,7),b=minutter(d,u,7),x=medNavn(n),y=medNavn(d),l=store.league,lik=l&&lHva(l)==='tid'&&Array.isArray(l.lag)&&l.lag.includes(n)&&l.lag.includes(d),sum=a+b,seier=Math.abs(a-b)<UAVGJORT?'':a>b?n:d;
-  const side=(g,s,m)=>`<div>${spillIko(g)}<div><b>${dur(m)}</b><span class="m el">${s===n?esc(vis(s)):tilSpill(s)}</span></div></div>`;
-  return`<section>${hdr(`This week against ${esc(vis(d))}`,sum<1?'Neither has been played since Monday':`${seier?`${esc(vis(seier))} leads by ${dur(Math.abs(a-b))}`:'It is a draw so far'}${lik?'. The same hours as in the league':''}`,`<button class="bt" data-do="sgduell" id="sgduell" aria-haspopup="menu">Change game${ic('chevron-down')}</button>`)}<div class="sgdu">${side(x,n,a)}<div class="sgdb" aria-hidden="true"><i style="flex:${sum<1?1:Math.max(a,sum*.01)};--c:${spillTone(x)}"></i><i style="flex:${sum<1?1:Math.max(b,sum*.01)};--c:${spillTone(y)}"></i></div>${side(y,d,b)}</div></section>`;
+  const d=sgInfo(n).duell;if(!sgKanMot()(n))return'';
+  if(!d||d===n||!has(store.apps,d)||!sgKanMot()(d)){const A=sgMotKan(n).filter(q=>q[2]>=1).sort((a,b)=>b[2]-a[2]);return A.length?`<section class="sgdt">${ic('versus')}<div><b>Week against week</b><span class="m">Choose a game to measure ${esc(vis(n))} against</span></div><span class="sgdf">${A.slice(0,2).map(([k])=>`<button class="bt" data-do="sgmot" data-id="${esc(k)}">${ico(k)}<span class="el">${esc(vis(k))}</span></button>`).join('')}${A.length>2?`<button class="bt ikon" data-do="sgduell" id="sgduell" aria-haspopup="menu" aria-label="More games" title="More games">${ic('ellipsis')}</button>`:''}</span></section>`:''}
+  const U=sgDuellUker(n,d),H=U.filter(w=>!w.nå),nå=U.at(-1),l=store.league,lik=l&&lHva(l)==='tid'&&Array.isArray(l.lag)&&l.lag.includes(n)&&l.lag.includes(d),S=[n,d].map(k=>H.filter(w=>w.v===k).length),M=Math.max(1,...U.map(w=>Math.max(w.a,w.b))),F=[spillfarge(n),spillfarge(d)];
+  const sum=k=>H.length?`${dur(add(U.map(w=>k===n?w.a:w.b)))} in ${fl(U.length,'week')}`:`${dur(k===n?nå.a:nå.b)} this week`,side=(k,g)=>`<div>${spillIko(g)}<div><b class="el">${k===n?esc(vis(k)):tilSpill(k)}</b><span class="m">${sum(k)}</span></div></div>`,dato=k=>fmt(from(k),SH);
+  const uke=w=>`<div class="${w.nå?'nå':''}" tabindex="0" role="img" data-tip="${esc(`${w.nå?'This week so far':pspenn(w.u,pluss(w.u,6))}\n\u0001${vis(n)}\t${dur(w.a)}\n\u0001${vis(d)}\t${dur(w.b)}`)}"><span class="sgdv">${w.nå?'Now':w.v?ico(w.v):w.a+w.b<1?'–':'Even'}</span><span class="sgds">${[w.a,w.b].map((m,i)=>`<i class="${w.v&&w.v!==[n,d][i]&&!w.nå?'tapt':''}" style="--c:${F[i]};height:${m<1?0:Math.max(2,m/M*100).toFixed(1)}%"></i>`).join('')}</span><span class="m">${dato(w.u)}</span></div>`;
+  const fot=nå.a+nå.b<1?'Neither has been played since Monday':nå.v?`${esc(vis(nå.v))} leads this week by ${dur(Math.abs(nå.a-nå.b))}`:'It is even so far this week',neste=pluss(nå.u,7),først=U.length>1?'A new week starts on Monday':`The first score comes on Monday ${fmt(from(age()>=0&&key(dayAt(age()))<=nå.u?neste:pluss(neste,7)),{day:'numeric',month:'long'})}`;
+  return`<section>${hdr('Week against week',`Ten minutes more wins the week${lik?'. The same hours as in the league':''}`,`<button class="bt sgdk" data-do="sgduell" id="sgduell" aria-haspopup="menu" aria-label="Against ${esc(vis(d))}. Change game">Against ${ico(d)}<span class="el">${esc(vis(d))}</span>${ic('chevron-down')}</button>`)}<div class="sgdu">${side(n,medNavn(n))}<div class="sgdp"><b>${H.length?S.join(' – '):'–'}</b><span class="m">${H.length?'weeks won':'no whole week yet'}</span></div>${side(d,medNavn(d))}</div>${H.length?`<div class="sgdg" style="--n:${U.length}">${U.map(uke).join('')}</div>`:''}<p class="sgdn">${nå.v?ico(nå.v):''}<b>${fot}</b><span class="m">${først}</span></p></section>`;
 }
 function sgDuellMeny(fra){
-  const n=sgHvem(),d=sgInfo(n).duell,u=mandag(Date.now()),l=store.league?.lag||[],kan=sgKanMot(),A=Object.keys(store.apps).filter(k=>k!==n&&kan(k)).map(k=>[k,minutter(k,u,7),span(89,0,'a:'+k)]).filter(q=>q[2]>=1||l.includes(q[0])).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,10);
+  const n=sgHvem(),d=sgInfo(n).duell,A=sgMotKan(n).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,10);
   sgMeny(fra,[...A.map(([k,m])=>[ico(k),vis(k),()=>sgSett(n,{duell:k}),{h:m>=1?dur(m):'',valgt:k===d}]),...(d?[null,['x','Remove from the page',()=>sgSett(n,{duell:undefined})]]:[])]);
 }
-const FANEDO={sgfane:k=>{sgFane=k;sgAlleOkter=0;sgListe=null;const m=$('main'),r=document.querySelector('.sgfa')?.getBoundingClientRect().top,sm=$('sgfl')?.classList.contains('paa');draw();if(sm&&r!==undefined){const e=document.querySelector('.sgfa');if(e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-56}},
-  sgflere:()=>{sgAlleOkter++;draw()},sgkart:k=>{sgKart=k;draw()},sgduell:()=>sgDuellMeny('sgduell')};
+const FANEDO={sgfane:k=>{sgFane=k;sgAlleOkter=0;sgListe=sgTrykt=null;const m=$('main'),r=document.querySelector('.sgfa')?.getBoundingClientRect().top,sm=$('sgfl')?.classList.contains('paa');draw();if(sm&&r!==undefined){const e=document.querySelector('.sgfa');if(e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-56}},
+  sgflere:()=>{sgAlleOkter++;draw()},sgkart:k=>{sgKart=k;sgTrykt=null;draw()},sgmot:k=>sgSett(sgHvem(),{duell:k}),sgrute:id=>{const[r,h]=id.split('|');sgTrykt=sgTrykt?.r===+r&&sgTrykt.h===+h?null:{r:+r,h:+h};draw();[...document.querySelectorAll('.tkart button')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})},sgrutel:()=>{sgTrykt=null;draw()},sgrutes:()=>{const R=sgBak();if(R)svVis(R)},sgduell:()=>sgDuellMeny('sgduell')};

@@ -66,7 +66,7 @@ document.addEventListener('pointermove',e=>{const f=e.target.closest?.('.dgr .co
 // mestV er 'typer' eller tomt for programmer. store.mestkol er kolonnen til høyre: tomt er «vs usual», 'v' sorterer etter den, og '7' og '30' er dager.
 // store.mestbort={program: 'alltid' eller den siste dagen det er skjult}. Tiden telles fortsatt, og ligger i «Everything else».
 let mestV='',typeApen='';try{mestV=localStorage.getItem('altmulig-mest')==='typer'?'typer':''}catch{}
-const KOL={'':'vs usual',v:'vs usual',7:'7 days',30:'30 days'},mestBort=n=>{const b=has(store.mestbort||{},n)?store.mestbort[n]:'';return b==='alltid'||b>=key(Date.now())};
+const KOL={'':'vs usual',v:'vs usual',7:'7 days',30:'30 days'},mestBort=n=>{if(sgInfo(n).ikkeover)return true;const b=has(store.mestbort||{},n)?store.mestbort[n]:'';return b==='alltid'||b>=key(Date.now())};
 const kolMeny=(e,V)=>{const r=e.getBoundingClientRect(),v=store.mestkol||'';meny([['','Today'],...(V?[['v','vs usual']]:[]),['7','Last 7 days'],['30','Last 30 days']].map(([k,t])=>[k===v?'check':'',t,()=>{settValg('mestkol',k)}]),r.right-200,r.bottom+4)};
 function typeListe(k){
   const T=rank(dagTil<0?group(k,k,'','c'):[...dagTilProg(k)].reduce((M,[n,m])=>M.set(catOf(n),(M.get(catOf(n))||0)+m),new Map)).filter(x=>x[1]>=1),sum=add(T.map(x=>x[1])),M=T[0]?.[1]||1,P=T.map(x=>x[1]/sum*100),H=P.map(Math.floor);[...P.keys()].sort((a,b)=>P[b]%1-P[a]%1).slice(0,Math.max(0,100-add(H))).forEach(i=>H[i]++);
