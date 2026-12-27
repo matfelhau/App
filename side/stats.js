@@ -42,7 +42,7 @@ function doegnVindu(T){
 function doegnet(){
   const v=doegnVindu(doegnTimer()),uker=Math.min(12,Math.max(1,Math.ceil(age()/7)));if(!v)return hdr('Time of day','When you play')+empty('Shows up after an hour of games.');
   const til=v.fra+v.n,D=til>24?[[0,til-24],[v.fra,24]]:[[v.fra,til]],t=Math.round(v.del*10);
-  return hdr('Time of day',`Last ${fl(uker,'week')}`)+`<div class="dgv"><b>${v.n===24?'All day':`${p2(v.fra)}:00 to ${p2(til%24)}:00`}</b><span class="m">${t>=10?'Almost all your hours are played here':`${t} of 10 hours are played here`}</span><div class="dgb" aria-hidden="true">${D.map(([a,b])=>`<i style="left:${a/24*100}%;width:${(b-a)/24*100}%"></i>`).join('')}</div><div class="dgk" aria-hidden="true">${[0,6,12,18,24].map(x=>`<span>${p2(x)}</span>`).join('')}</div></div>`;
+  return hdr('Time of day',`Last ${fl(uker,'week')}`,page==='spill'?trKnapp():'')+`<div class="dgv"><b>${v.n===24?'All day':`${p2(v.fra)}:00 to ${p2(til%24)}:00`}</b><span class="m">${t>=10?'Almost all your hours are played here':`${t} of 10 hours are played here`}</span><div class="dgb" aria-hidden="true">${D.map(([a,b])=>`<i style="left:${a/24*100}%;width:${(b-a)/24*100}%"></i>`).join('')}</div><div class="dgk" aria-hidden="true">${[0,6,12,18,24].map(x=>`<span>${p2(x)}</span>`).join('')}</div></div>`;
 }
 /* ---------- Én dag, time for time ---------- */
 function dagplott(f,k){
