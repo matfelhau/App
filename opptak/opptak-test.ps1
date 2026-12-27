@@ -70,10 +70,10 @@ function Opptak($fil,$sek){
 if($Prove){$fp=Join-Path $ut 'wgc.mp4';$q=Opptak $fp 3;$q.WaitForExit();$script:gdi=$q.ExitCode -ne 0;Skriv "Skjermfangst i Windows her: $(if($script:gdi){'nei, bruker vindusopptak til prøven'}else{'ja'})"}
 function Bilder($sek){ # bildene i sekundet, målt av Windows sin egen hendelseslogg
   $csv=Join-Path $ut 'fps.csv';Remove-Item $csv -ErrorAction SilentlyContinue
-  $k=Kjor $pm "--process_id $spid --timed $sek --terminate_after_timed --output_file `"$csv`" --no_console_stats --no_track_input --stop_existing_session --v1_metrics" (Join-Path $ut 'presentmon.log')
+  $k=Kjor $pm "--process_id $spid --timed $sek --terminate_after_timed --output_file `"$csv`" --no_console_stats --no_track_gpu --no_track_input --no_track_display --stop_existing_session" (Join-Path $ut 'presentmon.log')
   if($k -ne 0 -or -not(Test-Path $csv)){return $null}
-  $L=@(Import-Csv $csv);if($L.Count -lt 20){return $null}
-  $m=[double[]]@($L|ForEach-Object{[double]::Parse($_.msBetweenPresents,[Globalization.CultureInfo]::InvariantCulture)}|Sort-Object)
+  $L=@((Import-Csv $csv|Group-Object SwapChainAddress|Sort-Object Count -Descending|Select-Object -First 1).Group|Where-Object{$_.MsBetweenPresents -match '^[\d.]+$'});if($L.Count -lt 20){return $null}
+  $m=[double[]]@($L|ForEach-Object{[double]::Parse($_.MsBetweenPresents,[Globalization.CultureInfo]::InvariantCulture)}|Sort-Object)
   $snitt=1000/(($m|Measure-Object -Average).Average);$tregest=$m[[math]::Floor($m.Count*.99)]
   [pscustomobject]@{fps=[math]::Round($snitt,1);lav=[math]::Round(1000/$tregest,1)}}
 function Dom($fil,$p,$sek){
