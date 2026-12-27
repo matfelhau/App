@@ -9,7 +9,7 @@ addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')pcFane='
 function aiPar(){const T=group(Math.max(0,age()),0,'c:AI','a');for(const n of['Claude','ChatGPT'])if(!T.has(n)&&catOf(n)!==HIDE&&(!has(store.apps,n)||catOf(n)==='AI'))T.set(n,0);const R=n=>n==='Claude'?0:n==='ChatGPT'?1:2;return rank(T).slice(0,2).map(x=>x[0]).sort((a,b)=>R(a)-R(b))}
 // Alle øktene i perioden: {id, a: 'c' eller 'x', w: prosjektet, s: start, e: slutt, m: minutter i arbeid eller null når de ikke er lagret}. En økt over midnatt er én økt.
 function aiOkter(a,b){
-  const O=new Map;for(let k=a;k>=b;k--){const d=store.days[key(dayAt(k))];if(!d)continue;
+  const O=new Map;for(let k=a;k>=b;k--){const d=aiDag(k);if(!d)continue;
     for(const id of d.ai||[])if(!O.has(id))O.set(id,{id,a:id[0],w:null,s:0,e:0,m:null});
     for(const id in d.ak||{}){const[t,w,s,e]=d.ak[id],o=O.get(id)||{id,a:t,s:0,e:0,m:null};o.a=t;o.w=w;o.s=o.s?Math.min(o.s,s):s;o.e=Math.max(o.e,e);const L=d.akt?.[id];if(L)o.m=(o.m||0)+aiMin(L);O.set(id,o)}}
   return[...O.values()];
@@ -18,7 +18,7 @@ const aiMin=L=>{let s=0;for(let i=0;i+1<L.length;i+=2)s+=L[i+1]-L[i];return s/60
 // Tiden på et prosjekt: jobber to økter samtidig, teller tiden én gang.
 function aiProsjekter(a,b,O){
   const P=new Map;for(const o of O)if(o.w!==null){const p=P.get(o.w)||{w:o.w,O:[],e:0,m:null};p.O.push(o);p.e=Math.max(p.e,o.e);P.set(o.w,p)}
-  for(let k=a;k>=b;k--){const d=store.days[key(dayAt(k))],S=new Map;for(const id in d?.akt||{})if(d.ak?.[id])S.set(d.ak[id][1],[...(S.get(d.ak[id][1])||[]),...d.akt[id]]);for(const[w,L]of S){const p=P.get(w);if(p)p.m=(p.m||0)+aiMin(loggSlaaI(L,1))}}
+  for(let k=a;k>=b;k--){const d=aiDag(k),S=new Map;for(const id in d?.akt||{})if(d.ak?.[id])S.set(d.ak[id][1],[...(S.get(d.ak[id][1])||[]),...d.akt[id]]);for(const[w,L]of S){const p=P.get(w);if(p)p.m=(p.m||0)+aiMin(loggSlaaI(L,1))}}
   return[...P.values()].sort((x,y)=>(y.m||0)-(x.m||0)||y.e-x.e);
 }
 const aiNavn=w=>esc(w||'No folder'),aiTid=m=>m===null?'':m<1?'< 1 min':dur(m),aiNaa=o=>ais.some(x=>x.a+x.id===o.id&&Date.now()-x.t<12e4);

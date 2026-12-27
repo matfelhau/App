@@ -3,7 +3,7 @@ const fs=require('fs'),les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),før=(t,s)
 const kode=før(les('nyere-test.js'),'await Promise.all([').replace('(async()=>{const b','const b').replace('time:NU','time:d.__nu||NU').replace('{__own:1,','{__own:1,...(d.__F||{}),')+HJELP+`
 const FN='~/AppData/Local/AltMulig/app/sang.txt',fila=p=>p.evaluate(F=>window.__F[F],FN),sk=t=>{const[a,b]=t.split(':');return a*3600+b*60},CC=(id,w,k,a,b)=>[id,w,k,a,b];
 const medAi=(d,L)=>{for(const[id,w,k,a,b]of L){const D=d.days[dag(k)]||={a:{},h:Array(24).fill(0),ai:[]};D.a.Claude=60;(D.ai||=[]).push(id);(D.ak||={})[id]=['c',w,kl(dag(k),a),kl(dag(k),b)];(D.akt||={})[id]=[sk(a),sk(b)]}return d};
-const ai=async p=>{await p.gå('pc-tid');await trykk(p,'[data-do=pcfane][data-id=pcai]');await vent(p)},F=p=>p.t('.maf'),bilde=(p,n)=>process.env.BILDER?p.locator('.maf').screenshot({path:process.env.BILDER+'/'+n+'.png'}):0;
+const ai=async p=>{await p.gå('ai');await trykk(p,'[data-do=aifane][data-id=aitid]');await vent(p)},F=p=>p.t('.maf'),bilde=(p,n)=>process.env.BILDER?p.locator('.maf').screenshot({path:process.env.BILDER+'/'+n+'.png'}):0;
 await Promise.all([
 async()=>{ // Alt som spilles
   const p=await apne(lag([S('Alfa',dag(1),'18:00',90)],{apps:sp('Alfa','Spotify','Claude')}),'oversikt',1400,1),foran=n=>p.evaluate(n=>window.__send({k:'t',n,p:'C:\\\\s\\\\'+n+'.exe',d:'',t:'',i:0}),n),sang=async(t,s,x={},venter=15)=>{await p.evaluate(m=>window.__send(m),{k:'mu',t,a:'Artist '+t,p:s,l:200,al:'Fat',...x});await p.clock.runFor(venter*1e3);await foran('notepad')},ly=async()=>{await p.clock.runFor(6e4);await foran('notepad');const d=await lagret(p);return{d,L:Object.values(d.days).flatMap(x=>x.ly||[])}},hørt=L=>L.filter((_,i)=>i%3===2).join(),nr=L=>L.filter((_,i)=>i%3===0).join();
