@@ -64,6 +64,9 @@ jobs:
           New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs","$env:LOCALAPPDATA\AltMulig\app" | Out-Null
           Copy-Item -Recurse ut\win-unpacked "$env:LOCALAPPDATA\Programs\alt-mulig"
           Add-Type -OutputAssembly "$PWD\cs2.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+      - name: Musa måles, og fordeles på programmene
+        shell: powershell
+        run: ./mus-test.ps1
       - name: Teller riktig når prosessoren er opptatt
         shell: powershell
         run: ./last-test.ps1
