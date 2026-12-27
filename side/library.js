@@ -29,8 +29,8 @@ const spillPynt=x=>spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></spa
 const storIko=x=>{const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i class="stor" data-ikn="${esc(x.id)}"></i>`:spillIko(x,'stor')};
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
-function settBilder(){
-  for(const e of document.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;const u=valgtFor(store.bildeform,x)?.[e.dataset.stp?'s':'l'];if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
+function settBilder(rot=document){
+  for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;const u=valgtFor(store.bildeform,x)?.[e.dataset.stp?'s':'l'];if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
 }
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));

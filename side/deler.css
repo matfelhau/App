@@ -1,6 +1,6 @@
 /* Felles deler: knapper, faner, brytere, felt, lister, menyer, dialoger og meldinger, ett sted. Endres noe her, endres det i hele appen.
    Se alle delene på én side: kjør build.py og åpne side/deler.html. Limes inn foran stil.css, så en side kan flytte på en del, men ikke gi den et eget utseende. */
-:root{
+:root,.yuu{
   --d-hjorne:3px;                        /* avrunding på alt */
   --d-liten:28px;--d-vanlig:34px;--d-stor:42px; /* de tre høydene på knapper, lister og felt */
   --d-valgt:light-dark(#2f6df0,#5a92ff); /* hovedknappen, og det som er valgt */

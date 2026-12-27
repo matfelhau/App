@@ -4,6 +4,8 @@ const RPMAKS=14,rpPaa=k=>Array.isArray(store.rekkepause)&&store.rekkepause.inclu
 // Den første sammenhengende pausen som ikke er over: [fra, til].
 function rpNeste(){const F=rpFram();if(!F.length)return null;let i=0;while(F[i+1]&&until(F[i+1])===until(F[i])+1)i++;return[F[0],F[i]]}
 const rpDag=k=>fmt(from(k),{day:'numeric',month:'long'}),rpSpenn=(a,b)=>a===b?rpDag(a):`${rpDag(a)} to ${rpDag(b)}`,rpDager=(a,b)=>Array.from({length:Math.abs(until(b)-until(a))+1},(_,i)=>key(dayAt(-Math.min(until(a),until(b))-i)));
+// To pauser rett etter hverandre er én lang. Den kan beholdes eller kortes ned, men ikke bli lengre.
+const rpGrense=()=>Math.max(RPMAKS,rpGml.length);
 let rpA='',rpB='',rpGml=[],rpDrar=false,rpM=0;
 function rpMaaned(o){
   const s=new Date(new Date().getFullYear(),new Date().getMonth()+o,1),n=new Date(s.getFullYear(),s.getMonth()+1,0).getDate(),nå=key(Date.now()),V=rpA?new Set(rpDager(rpA,rpB)):null;
@@ -13,7 +15,7 @@ function rpMaaned(o){
 function rpTegn(){
   const e=$('rpk');if(!e)return;const st=streak()[0],n=rpA?rpDager(rpA,rpB).length:0,N=rpNeste(),fok=document.activeElement?.dataset?.rp,[a,b]=rpA?[rpA,rpB].sort():[];
   e.innerHTML=`<div class="rpb"><button type="button" class="bt ikon liten" data-do="rpbla" data-id="-1" aria-label="Month before" ${rpM<=0?'disabled':''}>${ic('chevron-left')}</button><button type="button" class="bt ikon liten" data-do="rpbla" data-id="1" aria-label="Month after" ${rpM>=11?'disabled':''}>${ic('chevron-right')}</button></div><div class="rpm">${rpMaaned(rpM)}${rpMaaned(rpM+1)}</div>`+
-    (n>RPMAKS?`<div class="rpl rpfor" role="alert">${ic('triangle-alert')}<span>You can pause up to ${RPMAKS} days at a time. This is ${n}.</span></div>`:
+    (n>rpGrense()?`<div class="rpl rpfor" role="alert">${ic('triangle-alert')}<span>You can pause up to ${RPMAKS} days at a time. This is ${n}.</span>${rpGml.length?'<button type="button" class="bt" data-do="rpav">Cancel</button>':''}</div>`:
     n?`<div class="rpl"><div><b>${rpSpenn(a,b)}</b><span class="m">${st?`${st} stays at ${st} until you are back`:'Days on pause never break a row'}</span></div><button type="button" class="bt" data-do="rpav">Cancel</button><button type="button" class="bt bk" data-do="rppaa">${ic('pause')}Pause for ${fl(n,'day')}</button></div>`:
     N?`<div class="rpl rpg2">${ic('pause')}<span>${N[0]<=key(Date.now())?`Your row is on pause until ${rpDag(N[1])}.`:`Your row is on pause from ${rpSpenn(...N)}.`} ${st?`${fl(st,'day')} ${st===1?'is':'are'} safe.`:''}${rpPaa(key(Date.now()))&&mins(0,'c:Spill')>=1?' You played today, so it counts.':''}</span><button type="button" class="bt" data-do="rpendre">Change</button><button type="button" class="bt" data-do="rpbort">Remove</button></div>`:
     // Feltet står der alltid, så kalenderen ikke flytter seg mens du drar.
@@ -33,7 +35,7 @@ const rpSett=(L,t)=>{const før=store.rekkepause;store.rekkepause=L.length?[...n
 const rpLinje=()=>{const N=rpNeste();return N&&N[0]<=key(Date.now())&&mins(0,'c:Spill')<1?`${ic('pause')}On pause until ${rpDag(N[1])}`:''};
 function renskPause(s){if(s.rekkepause===undefined)return;s.rekkepause=Array.isArray(s.rekkepause)?[...new Set(s.rekkepause.filter(k=>typeof k==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(k)))].sort().slice(-400):undefined;if(!s.rekkepause?.length)delete s.rekkepause}
 const RPDO={rekkepause:rpVindu,rpav:()=>{rpA=rpB='';rpGml=[];rpTegn()},rpbla:d=>{rpM=Math.max(0,Math.min(11,rpM+ +d));rpTegn()},
-  rppaa:()=>{if(!rpA)return;const D=rpDager(rpA,rpB);if(D.length>RPMAKS)return;rpSett([...(store.rekkepause||[]).filter(k=>!rpGml.includes(k)),...D],`Your row is on pause ${D.length>1?'from':'on'} ${rpSpenn(...[rpA,rpB].sort())}.`)},
+  rppaa:()=>{if(!rpA)return;const D=rpDager(rpA,rpB);if(D.length>rpGrense())return;rpSett([...(store.rekkepause||[]).filter(k=>!rpGml.includes(k)),...D],`Your row is on pause ${D.length>1?'from':'on'} ${rpSpenn(...[rpA,rpB].sort())}.`)},
   // Bare dagene som ikke har vært ennå, tas tilbake.
   rpbort:()=>{const N=rpNeste();if(N){const D=new Set(rpDager(...N));rpSett(store.rekkepause.filter(k=>!D.has(k)),'The pause is removed.')}},
   // Dagene som sto der fra før, byttes først når du lagrer.
