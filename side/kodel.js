@@ -1,0 +1,126 @@
+/* Up next: lengde på spill, flere køer, Always playing, linjen under køen og «New since». Settes inn foran start.js av build.py. */
+// store.koi={navn: {t:når spillet kom i køen, f:når det ble nummer 1, q:køen det står i, ok:når du svarte «Keep it»}}. store.koer=[{id, n:navn}], bare når det er mer enn én.
+// store.lengde={navn: timer}. store.alltid=[navn]. store.kosett={t:sist du så siden, g:[gratisspill du har sett], d:{id: datoen du så}}.
+const KOMAX=4,FJERN90=90*864e5;let stedAapen='',koMaal='',koInne=false,koFoer=null;
+function renskKo2(s){
+  const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),tid=v=>Number.isFinite(v)&&v>0?v:undefined,K=new Set((s.ko||[]).map(likt));
+  if(s.koer!==undefined){const S=new Set;s.koer=(Array.isArray(s.koer)?s.koer:[]).filter(k=>obj(k)&&typeof k.id==='string'&&typeof k.n==='string'&&k.n&&!S.has(k.id)&&S.add(k.id)).slice(0,KOMAX);if(s.koer.length<2||s.koer[0].id!=='')s.koer=undefined}
+  if(s.koi!==undefined)s.koi=obj(s.koi)?Object.fromEntries(Object.entries(s.koi).filter(([k,o])=>obj(o)&&K.has(k)).map(([k,o])=>[k,{t:tid(o.t),f:tid(o.f),ok:tid(o.ok),q:s.koer?.some(x=>x.id===o.q)?o.q:''}])):{};
+  if(s.lengde!==undefined)s.lengde=obj(s.lengde)?Object.fromEntries(Object.entries(s.lengde).filter(([,t])=>Number.isFinite(t)&&t>0&&t<1e5)):{};
+  if(s.alltid!==undefined)s.alltid=[...new Set((Array.isArray(s.alltid)?s.alltid:[]).filter(n=>typeof n==='string'&&n))];
+  if(s.kosett!==undefined&&!(obj(s.kosett)&&tid(s.kosett.t)))s.kosett=undefined;if(s.kosett)s.kosett={t:s.kosett.t,g:(Array.isArray(s.kosett.g)?s.kosett.g:[]).map(String).slice(0,99),d:obj(s.kosett.d)?s.kosett.d:{}};
+}
+const koInfoFor=n=>(store.koi||={})[likt(n)]||={t:Date.now(),q:''},koQ=n=>store.koer?store.koi?.[likt(n)]?.q||'':'',koer=()=>store.koer||[{id:'',n:''}];
+// Hvem som er nummer 1 i hver kø, og siden når. Spill fra før denne utgaven teller fra nå.
+// Skjulte spill beholder plassen sin, men teller ikke, så det første du ser, er nummer 1.
+const skjulteNavn=()=>new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(vis(n))]));
+function koTid(){const S=skjulteNavn(),B=S.size&&store.ko?.length?bibliotek():null,skjult=n=>!!B&&navnene(medNavn(n,B)).some(k=>S.has(k));for(const{id}of koer()){let nr=0;for(const n of store.ko||[])if(koQ(n)===id){const o=koInfoFor(n);o.t||=Date.now();if(!skjult(n)&&!nr++)o.f||=Date.now();else delete o.f}}}
+// Når to spill blir ett: plassen lengst fram i sin egen kø gjelder, med dagen det kom dit. I Always playing og i planen for året står det nye navnet én gang.
+function koSammen(s,G,n){
+  const er=x=>G.some(q=>likt(q)===likt(x)),nytt=vis(n),bytt=L=>[...new Set(L.map(x=>er(x)?nytt:x))],L=(s.ko||[]).filter(er),plass=x=>s.ko.filter(y=>koQ(y)===koQ(x)).indexOf(x);
+  if(L.length){const b=L.reduce((a,x)=>plass(x)<plass(a)?x:a),o=s.koi?.[likt(b)];s.ko=s.ko.filter(x=>x===b||!er(x)).map(x=>x===b?nytt:x);if(s.koi){s.koi={...s.koi};for(const x of L)delete s.koi[likt(x)];if(o)s.koi[likt(nytt)]=o}}
+  if(s.alltid)s.alltid=bytt(s.alltid);
+  for(const y in s.plan||{}){let sett=false;s.plan[y]=Object.fromEntries(Object.entries(s.plan[y]).map(([m,x])=>[m,er(x)?nytt:x]).filter(([,x])=>x!==nytt||!sett&&(sett=true)))}for(const y in s.plannei||{})s.plannei[y]=bytt(s.plannei[y]);
+}
+const koLagre=()=>{koTid();save();draw()};
+
+/* Lengden skriver du selv. Ingen tall hentes på nettet, så alt som regnes ut, er «about». */
+const lengdeFor=x=>+valgtFor(store.lengde,x)||0,igjenFor=x=>lengdeFor(x)*60-x.min,igjenT=m=>`${tt(Math.max(1,m>=60?Math.round(m/60)*60:Math.round(m)))} left`;
+const timerT=m=>tt(m);
+// Kveldene som er igjen, regnes av dagene du har spilt de siste 30. Under tre slike dager er det for lite å gå etter.
+function kvelder(x){const D=x.m?Array.from({length:30},(_,k)=>mins(k,'a:'+x.m)).filter(m=>m>=1):[],g=igjenFor(x);if(D.length<3||g<=0)return null;const n=Math.ceil(g/(add(D)/D.length));return{n,d:dayAt(-Math.ceil(n*30/D.length))}}
+function kvelderT(x){const k=kvelder(x);return k?`About ${k.n===1?'1 evening':nf(k.n)+' evenings'}${k.n>365?'':`, done around ${fmt(k.d,k.d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})}`}`:''}
+const strek=x=>{const L=lengdeFor(x)*60;if(!L)return null;const u=Math.min(x.min,x.m?span(6,0,'a:'+x.m):0),h=Math.min(100,x.min/L*100),g=x.min?h*u/x.min:0;return[h-g,g,u]};
+const strekHtml=(x,k)=>{const s=strek(x);return s?`<span class="kst ${k||''}"><i style="width:${s[0]}%"></i><i class="uk" style="width:${s[1]}%"></i></span>`:''};
+// Det som kommer når du peker på et spill i køen.
+function koPek(id){
+  const x=finnSpill(id),L=x&&lengdeFor(x);if(!x)return'';if(!L)return`<div><b>${esc(x.n)}</b></div><div><span>${x.min>=1?timerT(x.min)+' so far':'Not started'}</span></div><div><span>Right-click to add how long it is</span></div>`;
+  const s=strek(x),g=igjenFor(x),k=kvelderT(x);return`<div><b>${timerT(x.min)} of about ${nf(L)} h</b><span>${g>0?igjenT(g):'Past your guess'}</span></div>${strekHtml(x,'bred')}${s[2]>=1?`<div class="ku"><span>${dur(s[2])} this week</span></div>`:''}${k?`<div><span>${k}</span></div>`:''}`;
+}
+function lengdeSkjema(n){
+  const x=medNavn(n),L=lengdeFor(x);
+  $('dlg').innerHTML=`<form id="lf"><h2>How long is ${esc(x.n)}?</h2><p class="m">${x.min>=1?`You have played ${timerT(x.min)}. `:''}A rough guess is fine.</p><label>Hours in total<input class="in" id="lt" inputmode="numeric" maxlength="6" autocomplete="off" value="${L||''}"></label><p class="fm" id="lfe" role="alert" hidden></p><div class="end">${L?'<button type="button" class="bt red" id="lx">Remove the length</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
+  const sett=v=>{const gml=store.lengde;store.lengde={...utenNavn(store.lengde,x),...(v?{[fastNavn(x)]:v}:{})};undone=()=>store.lengde=gml;save();$('dlg').close();draw();say(v?`${x.n} is about ${nf(v)} h.`:`Removed the length of ${x.n}.`,true)};
+  if(L)$('lx').onclick=()=>sett(0);$('lf').onsubmit=e=>{e.preventDefault();const v=Math.round(+$('lt').value.trim().replace(/\s*h(ours?)?$/i,'').replace(',','.'));if(!(v>0&&v<1e5)){$('lfe').hidden=false;$('lfe').textContent='Write the hours as a number, like 45.';return $('lt').focus()}sett(v)};
+  if(!$('dlg').open)$('dlg').showModal();$('lt').focus();$('lt').select();
+}
+// «About 45 h left, 1 game has no length». Trykk på den siste delen, og du skriver lengden på det første av dem.
+function koSum(K){
+  const U=K.filter(x=>!lengdeFor(x)),m=add(K.map(x=>lengdeFor(x)?Math.max(0,igjenFor(x)):0)),med=K.length-U.length;if(!K.length)return'';
+  return[med?m>=1?`About ${tt(m<60?m:Math.round(m/60)*60)} left`:'No hours left':'',U.length?`<button class="kln" data-do="kolengde" data-id="${esc(U[0].n)}" title="Add how long ${esc(U[0].n)} is">${U.length} ${U.length===1?'game has':'games have'} no length</button>`:''].filter(Boolean).join(', ');
+}
+
+/* Nummer 1 som venter: hva du spilte i stedet. */
+const spiltSiden=(x,t)=>gameSess().filter(s=>s.e>t&&s.n===x.m);
+function ventet(x,n){const f=store.koi?.[likt(n)]?.f;if(!f||kjorer(x)||spiltSiden(x,f).length)return 0;return-until(key(f))}
+function istedet(x,n){
+  const f=store.koi[likt(n)].f,M=new Map;for(const s of gameSess())if(s.e>f)M.set(s.n,(M.get(s.n)||0)+(s.s>=f?s.m:s.m*(s.e-f)/Math.max(1,s.e-s.s)));
+  const L=[...M].filter(([k,m])=>m>=1&&k!==x.m).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return`<div class="kvg" id="kvg"><b>Played while ${esc(x.n)} waited</b><p class="m">Since ${fmt(f,{day:'numeric',month:'long'})}, when it became number 1</p>${L.map(([k,m])=>{const y=medNavn(k);return`<div class="kvr">${ico(k)}<span class="el">${esc(vis(k))}</span><i><i style="width:${m/L[0][1]*100}%;background:${spillTone(y)}"></i></i><b>${dur(m)}</b></div>`}).join('')||'<p class="m">Nothing else either.</p>'}</div>`;
+}
+// Spør én gang når et spill har stått i 90 dager uten at du har spilt det. «Keep it» gjelder i 180 dager.
+function venterLenge(K){
+  const nå=Date.now(),L=K.filter(x=>{const o=store.koi?.[likt(x.kn)];return o&&nå-o.t>FJERN90&&!(nå-(o.ok||0)<2*FJERN90)&&nå-x.sist>FJERN90&&!kjorer(x)}).sort((a,b)=>store.koi[likt(a.kn)].t-store.koi[likt(b.kn)].t);if(!L.length)return'';const x=L[0],t=store.koi[likt(x.kn)].t;
+  return`<div class="kln2">${spillPynt(x)}<span><b class="el">Still want to play ${esc(x.n)}?</b><span class="m el">It has been in your queue since ${fmt(t,{day:'numeric',month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})}</span></span><button class="bt" data-do="kobort" data-id="${esc(x.kn)}">Remove</button><button class="bt" data-do="kobehold" data-id="${esc(x.kn)}">Keep it</button></div>`;
+}
+
+/* Flere køer og Always playing. Begge settes med høyreklikk på et spill. */
+function koFlytt(n,q){const gml=koInfoFor(n).q,o=koInfoFor(n),K=store.ko,i=K.indexOf(n);if(i<0)return;const før=[...K];store.ko=[...K.filter(m=>m!==n),n];o.q=q;delete o.f;undone=()=>{store.ko=før;o.q=gml;koTid()};koLagre();say(`${medNavn(n).n} is in ${koer().find(k=>k.id===q)?.n||'your queue'} now.`,true)}
+function nyKo(n){
+  const alt=!!store.koer;$('dlg').innerHTML=`<form id="nk"><h2>New queue</h2><p class="m">${esc(medNavn(n).n)} moves to the new queue.</p><label>Name<input class="in" id="nkn" required maxlength="30" autocomplete="off" placeholder="Weekends"></label>${alt?'':'<label>Name of the queue you have<input class="in" id="nkg" required maxlength="30" autocomplete="off" placeholder="Weekdays"></label>'}<div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Make the queue</button></div></form>`;
+  $('nk').onsubmit=e=>{e.preventDefault();const a=$('nkn').value.trim(),b=alt?'':$('nkg').value.trim();if(!a||!alt&&!b)return;const id=uid(),før=store.koer,F=før||[{id:'',n:b}];store.koer=[...F,{id,n:a}];$('dlg').close();koFlytt(n,id);const u=undone;undone=()=>{u();store.koer=før;koTid()}};
+  $('dlg').showModal();$('nkn').focus();
+}
+function koNavn(id){
+  const k=store.koer?.find(k=>k.id===id);if(!k)return;const ut=!!id;
+  $('dlg').innerHTML=`<form id="nk"><h2>${esc(k.n)}</h2><label>Name<input class="in" id="nkn" required maxlength="30" autocomplete="off" value="${esc(k.n)}"></label>${ut?`<p class="m">If you remove this queue, its games move to ${esc(store.koer[0].n)}.</p>`:''}<div class="end">${ut?'<button type="button" class="bt red" id="nkx">Remove the queue</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
+  if(ut)$('nkx').onclick=()=>{const før=store.koer,G=(store.ko||[]).filter(n=>koQ(n)===id);for(const n of G)koInfoFor(n).q='';store.koer=før.length>2?før.filter(x=>x!==k):undefined;undone=()=>{store.koer=før;for(const n of G)koInfoFor(n).q=id;koTid()};$('dlg').close();koLagre();say(`${k.n} is gone. The games are still in your queue.`,true)};
+  $('nk').onsubmit=e=>{e.preventDefault();const a=$('nkn').value.trim();if(!a)return;k.n=a;$('dlg').close();koLagre()};$('dlg').showModal();$('nkn').focus();$('nkn').select();
+}
+const iAlltid=x=>(store.alltid||[]).findIndex(n=>navnene(x).includes(likt(n)));
+function alltidInn(x){const A=store.alltid,K=store.ko,i=iKo(x);if(iAlltid(x)>=0)return;store.alltid=[...(A||[]),vis(x.m||x.n)];if(i>=0)store.ko=K.filter((_,j)=>j!==i);undone=()=>{store.alltid=A;store.ko=K;koTid()};koLagre();say(`${x.n} is in Always playing${i>=0?', and out of your queue':', under Up next'}.`,true)}
+function alltidUt(x){const A=store.alltid,i=iAlltid(x);if(i<0)return;store.alltid=A.filter((_,j)=>j!==i);undone=()=>store.alltid=A;save();draw();say(`${x.n} is out of Always playing.`,true)}
+function alltidFelt(B,SK){
+  const L=(store.alltid||[]).map(n=>medNavn(n,B)).filter(x=>!navnene(x).some(n=>SK.has(n)));for(const x of L)VIST.set(x.id,x);
+  return L.length?`<h3 class="kov">Always playing</h3><div class="lg3 fire">${L.map(x=>`<article class="spk" data-alltid data-spill="${esc(x.id)}">${spillPynt(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${x.min>=1?timerT(x.min):'No time yet'}</span></div>${spillKnapp(x)}</div></article>`).join('')}</div>`:'';
+}
+const lengdeValg=x=>['clock',lengdeFor(x)?'Change length':'Add length',()=>lengdeSkjema(x.n)],startValg=x=>x.v&&x.s==='ok'&&!kjorer(x)?[['play',x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x)]]:steamId(x)?[['download','Install',()=>VDO.installer(x.id)]]:[];
+// Menyen på et kort i køen. null er en strek.
+function koMeny(e){
+  const a=e.closest('[data-alltid]'),k=e.closest('[data-ko]');if(!a&&!k)return null;const x=finnSpill((a||k).dataset.spill);if(!x)return null;if(a)return[...startValg(x),lengdeValg(x),null,['list','Move to your queue',()=>{const A=store.alltid,K=store.ko,i=iAlltid(x);store.alltid=A.filter((_,j)=>j!==i);if(iKo(x)<0)koInn(vis(x.m||x.n));undone=()=>{store.alltid=A;store.ko=K;koTid()};koLagre();say(`${x.n} is in your queue.`,true)}],['x','Take out of Always playing',()=>alltidUt(x)]];
+  const n=store.ko[+k.dataset.ko],q=koQ(n);return[...startValg(x),['check','Finished',()=>ferdigSkjema(x.n)],lengdeValg(x),null,...koer().filter(o=>o.id!==q).map(o=>['list',`Move to ${o.n}`,()=>koFlytt(n,o.id)]),['infinity','Always playing',()=>alltidInn(x)],...(koer().length<KOMAX?[['plus','New queue',()=>nyKo(n)]]:[]),null,['x','Take out of the queue',()=>utAvKo(x)]];
+}
+
+/* Add a game: skriv et navn, eller velg blant dem du har. */
+const harSteam=()=>!!store.steam?.length;
+function koVelg(){
+  const A=synlige().filter(x=>iKo(x)<0).sort((a,b)=>b.sist-a.sist||b.min-a.min),inne=A.filter(x=>x.s==='ok'),U=inne.filter(x=>x.min<1&&x.v.b==='Steam'),prov=harSteam()&&U.length,R=(prov?U:inne).slice(0,3),B=A.filter(x=>x.s!=='ok'&&x.s!=='venter').sort((a,b)=>a.n.localeCompare(b.n,'en'));let bort=false;for(const x of A)VIST.set(x.id,x);
+  const rad=x=>`<div class="hl">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m el">${[x.gb>0?gbTekst(x.gb):'',x.min>=1?timerT(x.min):'Not played yet'].filter(Boolean).join(', ')}</span></div><button type="button" class="bt" data-n="${esc(x.n)}">Add</button></div>`;
+  $('dlg').innerHTML=`<div class="f"><form id="kf"><h2>Add a game${store.koer?` to ${esc(koer().find(k=>k.id===koMaal)?.n||'')}`:''}</h2><label class="kso">${ic('search')}<input class="in" id="kn" maxlength="80" autocomplete="off" placeholder="Type a name" aria-label="Game"></label><div id="kfl"></div></form>${kryss}</div>`;
+  const tegn=()=>{const t=$('kn').value.trim(),q=t.toLowerCase();let h='';
+    if(q){let T=A.filter(x=>spillPasser(q,x));if(!T.length)T=A.filter(x=>nesten(q,x.n));const alt=medNavn(t);h=T.slice(0,5).map(rad).join('')+(T.some(x=>x.n.toLowerCase()===q)?'':iKo(alt)>=0?`<p class="m">${esc(alt.n)} is already in your queue.</p>`:`<div class="hl"><i class="app">${ic('gamepad-2')}</i><div><b class="el">${esc(t)}</b><span class="m">Not in MAYA</span></div><button type="button" class="bt" data-n="${esc(t)}">Add</button></div>`)}
+    else h=(R.length?`<div class="t"><div><h3 class="kov">${prov?'Ready to try':'On your PC'}</h3><p class="m">${prov?'On your PC, no play time on Steam':'Installed, and not in your queue'}</p></div></div><div class="kpr">${R.map(x=>`<div>${spillPynt(x)}<b class="el" title="${esc(x.n)}">${esc(x.n)}</b><span class="m el">${x.gb>0?gbTekst(x.gb):x.min>=1?timerT(x.min):x.v.b||''}</span><span>${prov?`<button type="button" class="bt liten" data-p="${esc(x.id)}">Try</button>`:''}<button type="button" class="bt liten" data-n="${esc(x.n)}">Add</button></span></div>`).join('')}</div>`:'')+(B.length?`<button type="button" class="kni" aria-expanded="${bort}">Not installed <span class="m">${B.length} ${B.length===1?'game':'games'}</span>${ic('chevron-down')}</button>${bort?`<div class="knl">${B.map(rad).join('')}</div>`:''}`:'')||'<p class="m">Any name works, also games that are not on your PC.</p>';
+    $('kfl').innerHTML=h;$('kfl').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('dlg').close();leggIKo(b.dataset.n)});$('kfl').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const x=finnSpill(b.dataset.p);$('dlg').close();if(x?.v)startSpill(x)});const k=$('kfl').querySelector('.kni');if(k)k.onclick=()=>{bort=!bort;tegn();$('kfl').querySelector('.kni').focus()};settBilder()};
+  $('kn').oninput=tegn;$('kf').onsubmit=e=>{e.preventDefault();$('kn').value.trim()&&$('kfl').querySelector('[data-n]')?.click()};tegn();$('dlg').showModal();$('kn').focus();
+}
+
+/* Etter Finished: hva nå? Høyst tre, først fra køen og så fra Always playing. */
+function nesteSpill(ferdig,meld){
+  const S=new Set,H=skjulteNavn(),L=[...(store.ko||[]),...(store.alltid||[])].map(n=>medNavn(n)).filter(x=>x.id!==ferdig.id&&!navnene(x).some(k=>H.has(k))&&!S.has(x.id)&&S.add(x.id)&&(x.v&&x.s==='ok'||steamId(x))&&!kjorer(x)).slice(0,3);if(!L.length||playing())return meld();
+  for(const x of L)VIST.set(x.id,x);let v=0;const klar=x=>x.v&&x.s==='ok',tekst=x=>klar(x)?x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${esc(x.n)}`:`Install ${esc(x.n)}`;
+  $('dlg').innerHTML=`<div class="f"><h2>${esc(ferdig.n)} is finished</h2><p class="m">What do you want to play next?</p><div class="kpr valg" role="group" aria-label="Next game">${L.map((x,i)=>`<button type="button" aria-pressed="${!i}">${spillPynt(x)}<b class="el">${esc(x.n)}</b></button>`).join('')}</div><div class="end"><button class="bt" data-do="close">Not now</button><button class="bt bk" id="nsp">${tekst(L[0])}</button></div></div>`;
+  const B=[...$('dlg').querySelectorAll('.valg button')];B.forEach((b,i)=>b.onclick=()=>{v=i;B.forEach((c,j)=>c.setAttribute('aria-pressed',i===j));$('nsp').innerHTML=tekst(L[i])});
+  $('nsp').onclick=()=>{const x=finnSpill(L[v].id);$('dlg').close();if(x)klar(x)?startSpill(x):VDO.installer(x.id)};$('dlg').addEventListener('close',meld,{once:true});settBilder();$('dlg').showModal();$('nsp').focus();
+}
+
+/* «New since Wednesday» øverst, i stedet for undertittelen. Regnes mot forrige gang du var på siden, og er borte neste gang. */
+function koNytt(){
+  if(demo||!loaded)return'';const G=GRATIS&&GRATIS.map(x=>String(x.id));if(!koInne){koInne=true;koFoer=store.kosett||null;store.kosett={t:Date.now(),g:koFoer?.g||[],d:Object.fromEntries((store.slipp||[]).map(x=>[x.id,x.d]))};dirty=true}
+  if(G&&G.some(i=>!store.kosett.g.includes(i))){store.kosett.g=G;dirty=true}if(!koFoer)return'';
+  const E=new Set(bibliotek().flatMap(navnene)),fl=(store.slipp||[]).filter(x=>!x.e&&x.d.length===10&&!erUte(x)&&has(koFoer.d,x.id)&&koFoer.d[x.id]!==x.d),ut=(store.slipp||[]).filter(x=>erUte(x)&&x.d>key(koFoer.t)),g=(GRATIS||[]).filter(x=>!koFoer.g.includes(String(x.id))&&!E.has(likt(x.n))).length;
+  const D=[...ut.map(x=>`${x.n} is out`),...fl.map(x=>`${x.n} moved to ${slippTekst(x.d,true)}`)],T=[...D.slice(0,g?1:2),...(g?[g===1&&!D.length?'1 game is free':`${nf(g)} ${g===1?'game is':'games are'} free`]:[])];if(!T.length)return'';
+  const k=-until(key(koFoer.t));return`New since ${k<=0?'earlier today':k===1?'yesterday':fmt(koFoer.t,k<7?{weekday:'long'}:{day:'numeric',month:'long'})}: ${T.join(', and ')}`;
+}
+addEventListener('hashchange',()=>{koInne=false;stedAapen=''});
+const KODO={kolengde:lengdeSkjema,kovent:n=>{stedAapen=stedAapen===n?'':n;draw()},konavn:koNavn,kobort:n=>utAvKo(medNavn(n)),kobehold:n=>{const o=koInfoFor(n),gml=o.ok;o.ok=Date.now();undone=()=>o.ok=gml;save();draw();say(`${medNavn(n).n} stays in your queue.`,true)},
+  kofram:i=>koSteg(+i,1),kotilbake:i=>koSteg(+i,-1),kout:i=>{const n=store.ko[+i];if(n!==undefined)utAvKo(medNavn(n))},slippko:id=>{const x=(store.slipp||[]).find(x=>x.id===id);if(x){koMaal='';leggIKo(x.n)}},gratisko:id=>{const x=(demo?GRATISPROVE():GRATIS||[]).find(x=>String(x.id)===id);if(x){koMaal='';leggIKo(x.n)}}};

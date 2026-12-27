@@ -21,7 +21,7 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
-  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskMnd(s);renskSlipp(s);renskMester(s);renskWindows(s);renskLite(s);renskTyper(s);renskGrafer(s);renskVarsler(s);renskNorge(s);renskInnst(s);
+  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskMnd(s);renskSlipp(s);renskMester(s);renskWindows(s);renskLite(s);renskTyper(s);renskGrafer(s);renskVarsler(s);renskNorge(s);renskInnst(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   store=s;loaded=true;demo=false;bibHent();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der

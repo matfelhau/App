@@ -70,27 +70,27 @@ function menyValg(x,rad=[]){
     ...andre.map(e=>['play',H(e)?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),
     ...(x.min>=1?[['trending-up','See its stats',()=>{location.hash=sideAdr(sideFor(x))}]]:[]),...(målt?[['layers','Open its card',()=>VDO.tilkort(x.m)]]:[]),...(målt&&store.sess.some(s=>s.n===x.m)?[['history','See its sessions',()=>BDO.spillokt(x.id)]]:[]),
     ...((x.k.length||x.m)&&!rad.length?[festPlass(x)>=0?['pin','Unpin',()=>losne(x)]:['pin','Pin it first in Library',()=>{fest(x);say(`${x.n} is pinned in Library.`)}]]:[]),
-    iKo(x)>=0?['list','Remove from your queue',()=>utAvKo(x)]:['list','Add to your queue',()=>leggIKo(x.n)],['trophy','Mark as finished',()=>ferdigSkjema(x.n)],
+    iKo(x)>=0?['list','Remove from your queue',()=>utAvKo(x)]:['list','Add to your queue',()=>leggIKo(x.n)],iAlltid(x)>=0?['infinity','Take out of Always playing',()=>alltidUt(x)]:['infinity','Always playing',()=>alltidInn(x)],['trophy','Mark as finished',()=>ferdigSkjema(x.n)],
     ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x)]]:[]),...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['image','Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
 }
 const progValg=n=>[['timer','See PC time',()=>{location.hash='pc-tid'}],['layers','Change its type',typene],['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 function meny(V,X,Y){
   $('smeny')?.remove();const m=document.createElement('div');m.id='smeny';m.setAttribute('role','menu');
-  for(const[i,t,f]of V){const b=document.createElement('button');b.innerHTML=ic(i);b.append(t);b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
+  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f]=v;const b=document.createElement('button');b.innerHTML=ic(i);b.append(t);b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
 function menyFor(e){
   const sn=e?.closest?.('[data-sn]');if(sn)return snValg(sn.dataset.sn);
-  if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
+  if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e);if(kø)return kø;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
   if(!k&&d.dataset.prog!==undefined)return progValg(d.dataset.prog);const id=k?k.dataset.id:d.dataset.spill,x=finnSpill(id)||medNavn(id);return x.k.length||x.m||/^k:/.test(id)?menyValg(x,radMeny(e)):null;
 }
 document.addEventListener('contextmenu',e=>{const V=menyFor(e.target);if(!V)return;e.preventDefault();const r=e.target.getBoundingClientRect();if(!venterPåFil())meny(V,e.clientX||r.x+20,e.clientY||r.y+20)});
 addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
-document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const K=[...m.children],i=K.indexOf(document.activeElement);if(e.key==='Escape'||e.key==='Tab')m.remove();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
+document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const K=[...m.querySelectorAll('button')],i=K.indexOf(document.activeElement);if(e.key==='Escape'||e.key==='Tab')m.remove();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
 const BDO={
-  sfane:k=>{sfane=k;try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
+  sfane:k=>{sfane=k;koInne=false;stedAapen='';try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id),f=x&&egetBilde(x);if(!f)return;store.bilder=utenNavn(store.bilder,x);desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{});save();draw()},

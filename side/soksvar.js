@@ -29,7 +29,7 @@ function svDager(a,b,n){
 function svPeriode({t,n}){
   const idag=key(Date.now()),først=key(dayAt(Math.max(0,age()))),b=t.b>idag?idag:t.b,f=n?'a:'+n:'c:Spill',mn=(k,o={month:'long'})=>fmt(from(k),k.slice(0,4)===idag.slice(0,4)?o:{...o,year:'numeric'}),pag=t.b>=idag&&t.a<=idag;
   const navn=t.slag==='dag'?svLang(t.a):t.slag==='uke'?t.na?'last 7 days':ukeSpenn(t.a):t.slag==='aar'?t.a.slice(0,4)+(pag?' so far':''):mn(t.a,{month:'long'})+(pag?' so far':''),h=n?`${esc(vis(n))}${t.slag==='mnd'||t.slag==='aar'?' in':','} ${t.slag==='dag'&&t.a===idag?'today':navn}`:t.slag==='uke'?`All games, ${navn}`:navn;
-  if(t.a>idag)return{h,stor:'Not yet',ved:'That day hasn’t come',fig:'',H:[]};if(age()<0||t.b<først)return{h,stor:'Not tracked',ved:age()<0?'MAYA has no numbers yet':`MAYA started tracking on ${fmt(from(først),{day:'numeric',month:'long',year:'numeric'})}`,fig:'',H:[]};
+  if(t.a>idag)return{h,stor:'Not yet',ved:{dag:'That day hasn’t come',uke:'That week hasn’t come',mnd:'That month hasn’t come',aar:'That year hasn’t come'}[t.slag],fig:'',H:[]};if(age()<0||t.b<først)return{h,stor:'Not tracked',ved:age()<0?'MAYA has no numbers yet':`MAYA started tracking on ${fmt(from(først),{day:'numeric',month:'long',year:'numeric'})}`,fig:'',H:[]};
   if(t.slag==='dag'&&!store.days[t.a])return{h,stor:t.a===idag?dur(0):'Not tracked',ved:t.a===idag?'No games yet today':'The PC wasn’t used, or MAYA was closed',fig:'',H:[]};
   const x=dagerSiden(t.a<først?først:t.a),y=dagerSiden(b),m=span(x,y,f),G=rank(group(x,y,'c:Spill','a')).filter(g=>g[1]>=1&&svSpill(g[0])),H=[];let ved='played',fig='';
   if(n){let d=0;for(let k=x;k>=y;k--)if(mins(k,f)>=1)d++;ved=t.slag==='dag'?m>=1?'played':'Not played that day':m>=1?`played on ${fl(d,'day')}`:'Not played then'}
