@@ -1,8 +1,8 @@
-/* Søk i lange nedtrekkslister. Alle lister i appen med flere valg enn VSMIN åpnes med et søkefelt øverst, uten at siden som lager listen trenger å gjøre noe. Settes inn foran start.js av build.py. */
+/* Søk i lange nedtrekkslister. Alle lister i appen med flere valg enn VSMIN, bortsett fra typene (.st), åpnes med et søkefelt øverst, uten at siden som lager listen trenger å gjøre noe. Settes inn foran start.js av build.py. */
 // Selve <select> er der fortsatt, og får verdien og «change» som før. vsA er listen som er åpen: {id, sel, e, L, i}.
 const VSMIN=8;
 let vsA=null;
-const vsKan=s=>s?.matches?.('select')&&!s.disabled&&!s.multiple&&s.options.length>VSMIN;
+const vsKan=s=>s?.matches?.('select')&&!s.disabled&&!s.multiple&&s.options.length>VSMIN&&!s.matches('.st');
 // Siden kan være tegnet på nytt mens listen er åpen. Da finnes den samme listen igjen på navnet sitt.
 const vsSel=()=>vsA.sel.isConnected?vsA.sel:vsA.sel.id?document.getElementById(vsA.sel.id):null;
 function vsApne(sel,start=''){
