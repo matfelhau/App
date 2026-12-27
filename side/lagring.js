@@ -20,7 +20,7 @@ async function load(){
     else if(t!==null)say('The saved file was damaged. It has been kept, and the app started fresh.');
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
-  const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
+  const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
   renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskGrafer(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   store=s;loaded=true;demo=false;bibHent();prLes();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
