@@ -11,7 +11,7 @@ const GRAIN={t:['Per hour','hour'],d:['Per day','day'],u:['Per week','week'],m:[
 const week=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-(d.getDay()+6)%7),j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+(j.getDay()+6)%7)/7)};
 function buckets(g,P=null){
   if(P){ // bare dagene i perioden: hver dag, sju og sju dager talt bakfra, eller hver måned
-    const e=pB(),n=len(),T=(a,b)=>a===b?fmt(dayAt(a),{weekday:'long',day:'numeric',month:'long'}):spenn(key(dayAt(a)),key(dayAt(b)));
+    const e=pB(),n=len(),T=(a,b)=>a===b?fmt(dayAt(a),{weekday:'long',day:'numeric',month:'long'}):pspenn(key(dayAt(a)),key(dayAt(b)));
     if(g==='m'){const L=[];for(let m=P.fra.slice(0,7);m<=P.til.slice(0,7);m=mndFlytt(m,1)){const a=-until([m+'-01',P.fra].sort()[1]),b=-until([pluss(mndFlytt(m,1)+'-01',-1),P.til].sort()[0]);L.push({a,b,l:fmt(from(m+'-01'),{month:'short'}),full:fmt(from(m+'-01'),{month:'long',year:'numeric'})})}return L}
     const s=g==='u'?7:1,L=[];for(let b=e;b<e+n;b+=s){const a=Math.min(b+s,e+n)-1;L.unshift({a,b,l:s===1&&!b?'today':fmt(dayAt(a),SH),full:T(a,b)})}return L}
   const lim=(n,min,max)=>Math.max(min,Math.min(max,n)),now=dayAt(0),dow=(now.getDay()+6)%7;

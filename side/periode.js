@@ -5,11 +5,11 @@ let peri=null,perApen='',perM='',perV=[],motV='f';
 const valgtPeri=()=>{if(!peri)return null;const nå=key(Date.now());return peri.m&&peri.m>=nå.slice(0,7)?{...peri,til:nå}:peri},pB=()=>{const p=valgtPeri();return p?-until(p.til):0};
 const len=()=>{const p=valgtPeri();return p?until(p.til)-until(p.fra)+1:per||Math.max(7,age()+1)};
 // Med to like år i navnet står året bare én gang, og i år står det ikke.
-function spenn(a,b){
+function pspenn(a,b){
   const A=from(a),B=from(b),å=B.getFullYear()===new Date().getFullYear()&&A.getFullYear()===B.getFullYear()?{}:{year:'numeric'};
   return a===b?fmt(B,{...SH,...å}):`${fmt(A,A.getFullYear()!==B.getFullYear()?{...SH,year:'numeric'}:A.getMonth()===B.getMonth()?{day:'numeric'}:SH)}–${fmt(B,{...SH,...å})}`;
 }
-const plab=()=>{const p=valgtPeri();return!p?PER.find(q=>q[0]===per)[1]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):spenn(p.fra,p.til)},plabI=()=>valgtPeri()?plab():plab().toLowerCase();
+const plab=()=>{const p=valgtPeri();return!p?PER.find(q=>q[0]===per)[1]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>valgtPeri()?plab():plab().toLowerCase();
 // Forrige periode vises bare når det finnes målinger for hele den perioden.
 const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n-1;
 // De samme dagene i fjor: 52 uker før, så ukedagene er like.
@@ -32,7 +32,7 @@ const period=()=>`<span class="kalw pew"><button class="bt" id="per" data-do="pe
 /* De fire siste ukene på rad. Bare når du ser på sju dager som er en av dem. */
 function ukeRekka(f){
   const N=len(),b0=pB();if(N!==7||b0%7||b0>21||age()<7)return'';
-  const U=[3,2,1,0].filter(u=>age()>=u*7+6);return U.length<2?'':`<div class="urk" role="group" aria-label="Weeks" style="--n:${U.length}">${U.map(u=>`<button data-do="peruke" data-id="${u}" aria-pressed="${b0===u*7}"><span class="m">${spenn(key(dayAt(u*7+6)),key(dayAt(u*7)))}</span><b>${dur(span(u*7+6,u*7,f))}</b></button>`).join('')}</div>`;
+  const U=[3,2,1,0].filter(u=>age()>=u*7+6);return U.length<2?'':`<div class="urk" role="group" aria-label="Weeks" style="--n:${U.length}">${U.map(u=>`<button data-do="peruke" data-id="${u}" aria-pressed="${b0===u*7}"><span class="m">${pspenn(key(dayAt(u*7+6)),key(dayAt(u*7)))}</span><b>${dur(span(u*7+6,u*7,f))}</b></button>`).join('')}</div>`;
 }
 const PERDO={
   perapne:()=>{perApen=perApen?'':peri?.m?'m':'d';perV=peri&&!peri.m?[peri.fra,peri.til]:[];perM=(valgtPeri()?.til||key(Date.now())).slice(0,7);draw()},per:n=>velgPeri(null,+n),permodus:k=>{perApen=k;draw()},
@@ -66,3 +66,5 @@ const datoGaa=k=>{if(!datoOkter(k).length)return;datoM='';datoQ='';UDO.ukokt(k);
 Object.assign(PERDO,{datoapne:()=>{datoM=datoM?'':key(Date.now()).slice(0,7);datoQ='';draw();$('gdato')?.focus()},datobla:d=>{datoM=mndFlytt(datoM,+d);$('gkal').innerHTML=datoKal();document.querySelector(`#gkal .kpl[data-id="${d}"]:enabled`)?.focus({preventScroll:true})},datogaa:datoGaa});
 document.addEventListener('input',e=>{if(e.target.id==='gdato'){datoQ=e.target.value;const k=lesDato(datoQ);if(k&&k<=key(Date.now()))datoM=k.slice(0,7);$('gsvar').textContent=datoSvar(datoQ);$('gkal').innerHTML=datoKal()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const k=lesDato(datoQ);if(k)datoGaa(k)}});
+// Menyene i overskriften holder seg inne på siden, uansett hvor knappen står.
+function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}

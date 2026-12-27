@@ -6,22 +6,21 @@ jakten:()=>jaktside(),
 oversikt:()=>forsiden(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();
-  const S=gameSess(),N=len(),g=group(N-1,0,'c:Spill','a'),tot=span(N-1,0,'c:Spill'),pv=prev(),was=pv?span(2*per-1,per,'c:Spill'):0,today=mins(0,'c:Spill'),G=playing();
-  const inn=(a,b)=>S.filter(x=>x.s>=+dayAt(a)&&(b<0||x.s<+dayAt(b))),I=inn(N-1,-1),long=l=>l.reduce((m,x)=>!m||x.m>m.m?x:m,null),L=long(I),LP=pv?long(inn(2*per-1,per-1)):null;let bk=0,bm=0;for(let k=N-1;k>=0;k--){const m=mins(k,'c:Spill');if(m>=bm){bm=m;bk=k}}
-  const[st,best]=streak(),ls={},tm={};for(const k in store.days)for(const n in store.days[k].a)if(catOf(n)==='Spill'){tm[n]=(tm[n]||0)+store.days[k].a[n];if(!(ls[n]>k))ls[n]=k}
-  const ALL=Object.keys(tm).sort((a,b)=>(g.get(b)||0)-(g.get(a)||0)||tm[b]-tm[a]),top=rank(g).slice(0,3),days=Math.min(N,Math.max(1,age()+1)),R=[...S].reverse();
+  const N=len(),e=pB(),sk=skift(),f=uten.size?'v:Spill':'c:Spill',g=group(e+N-1,e,f,'a'),tot=span(e+N-1,e,f),was=sk?span(e+N-1+sk,e+sk,f):0,today=iDag('c:Spill'),G=playing(),S=gameSess().filter(x=>!uten.has(x.n));
+  const inn=(a,b)=>S.filter(x=>x.s>=+dayAt(a)&&(b<0||x.s<+dayAt(b))),I=gameSess().filter(x=>x.s>=+dayAt(e+N-1)&&(!e||x.s<+dayAt(e-1))),long=l=>l.reduce((m,x)=>!m||x.m>m.m?x:m,null),L=long(inn(e+N-1,e-1)),LP=sk?long(inn(e+N-1+sk,e+sk-1)):null;let bk=e,bm=0;for(let k=e+N-1;k>=e;k--){const m=mins(k,f);if(m>=bm){bm=m;bk=k}}
+  const[st,best]=streak(),days=Math.min(N,Math.max(1,age()+1-e)),før=iFjor()?'the same days last year':'the period before';
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',spillFaner()+period()+nightBtn(),
-  kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} the period before`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
-  two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`)}).join('')||empty('The games you play most show up here.'))+nowBox())+
-  merkdel()+spillene()];
+  ukeRekka(f)+kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} ${før}`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
+  two(chart(f,'Game time over time'),mestSpilt(I,tot)+nowBox())+
+  `<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`+toMaaneder(f)+merkdel()+spillene()];
 },
 'pc-tid'(){
-  const N=len(),pv=prev(),tot=span(N-1,0),A=group(N-1,0,'','a'),L=rank(A),C=rank(group(N-1,0,'','c')),days=Math.min(N,Math.max(1,age()+1));
-  const card=(i,h,n,c)=>{const f=c?'c:'+c:'',m=c?span(N-1,0,f):tot,was=pv?span(2*per-1,per,f):0,b=c?rank(group(N-1,0,f,'a'))[0]:null;return[i,h,n,dur(m),delta(m,was),c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':`${dur(tot/days)} a day on average`]};
-  return['PC time',`You have used the PC for ${dur(mins(0))} today.`,period(),
+  const N=len(),e=pB(),sk=skift(),tot=span(e+N-1,e),C=rank(group(e+N-1,e,'','c')),days=Math.min(N,Math.max(1,age()+1-e)),A=group(e+N-1,e,'','a');
+  // Prosenten står ved tallet, og timene under. Fra null finnes ingen prosent.
+  const card=(i,h,n,c)=>{const f=c?'c:'+c:'',m=c?span(e+N-1,e,f):tot,was=sk?span(e+N-1+sk,e+sk,f):0,b=c?rank(group(e+N-1,e,f,'a'))[0]:null,d=Math.round(m)-Math.round(was);return[i,h,n,dur(m),sk&&was<1&&m>=1?'<span class="d up">New</span>':delta(m,was),sk&&(was>=1||m>=1)?d?`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${førT(1)}`:`The same as ${førT(1)}`:c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':`${dur(tot/days)} a day on average`]};
+  return['PC time',`You have used the PC for ${dur(iDag(''))} today.`,period(),
   kpi([card('monitor','bl','On the PC',''),card('gamepad-2','gr','Games','Spill'),card('video','or','Video','Video'),card('sparkles','li','AI','AI')])+
-  two(chart('','PC time over time'),tot>0?ringen(C,tot,N):hdr('Where the time goes',plab())+empty('Types show up once the app has tracked for a while.'))+
-  `<section class="tb">${hdr(all?'All programs':'Most used','',L.length>8?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:'')}${table(['Program',plab(),'Share','Type'],(all?L:L.slice(0,8)).map(([n,m])=>[name(n),dur(m),share(m,tot,L[0][1],hueC(catOf(n))),typ(n)]),'The programs you use show up here.')}</section>`];
+  two(chart('','PC time over time'),A.size&&tot>0?ringen(C,tot):hdr('Where the time goes',plab())+empty('Types show up once the app has tracked for a while.'))+merAv()+progDel()];
 },
 okter:()=>oktside(),
 samlekort(){
