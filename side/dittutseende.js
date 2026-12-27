@@ -40,7 +40,7 @@ function ylTegn(){
   const id=[ylV.meny,W,H,Math.floor(Date.now()/6e4),store.sess.length].join('|');
   if(id!==ylSist||!skygge.firstChild){
     ylSist=id;const p=page,m=store.meny;let a,s;try{page='oversikt';store.meny=ylV.meny;tegnMeny();a=$('app').cloneNode(true);s=V.oversikt()}finally{page=p;if(m===undefined)delete store.meny;else store.meny=m;tegnMeny()}
-    const q=i=>a.querySelector('#'+i),[t,u,c,h,o=t,r='']=s;q('head').innerHTML=`<div><h1>${esc(o)}</h1><p class="m">${r||esc(enSetning(u))}</p></div><div class="ctl">${c}</div>`;q('view').innerHTML=h;q('msg').hidden=true;const sti=q('where')?.querySelector('nav');if(sti)sti.innerHTML='<b>Overview</b>';
+    const q=i=>a.querySelector('#'+i),[t,u,c,h,o=t,r='']=s;q('head').innerHTML=`<div><h1>${esc(o)}</h1><p class="m">${r||esc(enSetning(u))}</p></div><div class="ctl">${c}</div>`;q('view').innerHTML=h;q('msg').hidden=true;const sti=q('where')?.querySelector('nav');if(sti)sti.innerHTML='<b>Overview</b>';const mob=q('mobk')?.querySelector('.el');if(mob)mob.textContent='Overview';
     const k=document.createElement('div');k.className=document.documentElement.className+' yuk0';k.append(a);skygge.replaceChildren(document.querySelector('symbol').closest('svg').cloneNode(true),...[...document.querySelectorAll('style')].map(x=>x.cloneNode(true)),k);settBilder(skygge);
   }
   const skaler=()=>{const f=plass.clientWidth/W;if(!f)return;plass.style.height=H*f+'px';skygge.lastChild.style.cssText=`width:${W}px;height:${H}px;transform:scale(${f});transform-origin:0 0;overflow:hidden;background:var(--frame);color:var(--ink)`;skygge.lastChild.firstChild.style.cssText=`height:${H}px;min-height:0`};

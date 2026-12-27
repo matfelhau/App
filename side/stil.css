@@ -990,7 +990,7 @@ section.ukf{padding:0}.ukf>button{display:grid;grid-template-columns:140px minma
 @media(max-width:900px){.habb{height:70px}.habb .bi .stor{width:24px;height:24px}.habb>b{left:4px;font-size:12px}}
 @media(max-width:600px){.hab{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}.harl{grid-template-columns:minmax(0,1fr)}.tkart.eier{grid-template-columns:32px repeat(24,minmax(0,1fr))}.tkart.eier i{height:20px}.trs .t{flex-wrap:wrap}.had>button{grid-template-columns:86px minmax(0,1fr) 78px}}
 .hamd>i:not(.hamv){opacity:.35}
-.kp p .lnk{position:relative;z-index:2}
+.kp p .lnk{position:relative;z-index:2;margin:0;padding:0;height:auto;font:inherit;line-height:inherit}
 .gst td{white-space:nowrap}
 /* Sessions: Year og Every session */
 .oah{padding-block:16px 4px;border-bottom:0}.oah .pil{display:flex;gap:6px}.oah .pil .bt:first-child svg{rotate:90deg}.oah .pil .bt:last-child svg{rotate:-90deg}
