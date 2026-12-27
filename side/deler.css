@@ -93,7 +93,7 @@ select.st option::before{content:"";display:inline-block;width:9px;height:9px;ma
 .meny button.red{color:var(--d-fare)}
 #smeny svg.i,.meny svg.i{width:16px;height:16px;flex:none}
 .meny [aria-pressed=true]{color:var(--ink);font-weight:500}.meny [aria-pressed=true]:not(:has(>i:first-child))::after{content:"";margin-left:auto;width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -2px}
-.meny hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+:is(.meny,#smeny) hr{border:0;border-top:1px solid var(--line);margin:5px 0}
 
 /* DIALOGER. box() i klosser.js lager en med kryss, bekreft() i deler.js spør før noe slettes. Knappene ligger i .end, den viktigste sist. */
 dialog{margin:auto;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:inherit;padding:22px;width:min(500px,92vw);box-shadow:0 20px 70px #0005}

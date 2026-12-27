@@ -11,26 +11,34 @@ function renskKo(s){
 // Et navn i køen eller blant de fullførte er enten et spill i biblioteket eller bare et navn.
 const medNavn=(n,B=bibliotek())=>{const l=likt(n);return B.find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0}};
 const iKo=x=>(store.ko||[]).findIndex(n=>navnene(x).includes(likt(n)));
-function leggIKo(n){const x=medNavn(n);if(iKo(x)>=0)return say(`${x.n} is already in your queue.`);store.ko=[...(store.ko||[]),vis(x.m||x.n)];save();draw();say(`${x.n} is in your queue.`)}
-function utAvKo(x){const i=iKo(x);if(i<0)return;const n=store.ko[i];store.ko=store.ko.filter((_,j)=>j!==i);undone=()=>store.ko.splice(i,0,n);save();draw();say(`${x.n} is out of your queue.`,true)}
-function flyttKo(i,j){const K=[...store.ko];if(i===j||j<0||j>=K.length)return;K.splice(j,0,K.splice(i,1)[0]);store.ko=K;save();draw()}
+// Et navn settes bakerst i køen, med dagen det kom dit.
+function koInn(n,q=''){store.ko=[...(store.ko||[]),n];store.koi={...store.koi,[likt(n)]:{t:Date.now(),q:koer().some(k=>k.id===q)?q:''}};koTid()}
+function leggIKo(n){const x=medNavn(n);if(iKo(x)>=0)return say(`${x.n} is already in your queue.`);const A=store.alltid,K=store.ko,i=iAlltid(x);koInn(vis(x.m||x.n),koMaal);if(i>=0)store.alltid=A.filter((_,j)=>j!==i);undone=()=>{store.ko=K;store.alltid=A;koTid()};save();draw();say(`${x.n} is in your queue.`,true)}
+function utAvKo(x){const i=iKo(x);if(i<0)return;const n=store.ko[i];store.ko=store.ko.filter((_,j)=>j!==i);undone=()=>{store.ko.splice(Math.min(i,store.ko.length),0,n);koTid()};koLagre();say(`${x.n} is out of your queue.`,true)}
+// i og j er plassene i store.ko. Slippes et spill på et kort i en annen kø, flytter det dit.
+function flyttKo(i,j,q){const K=[...store.ko];if(i===j||j<0||j>=K.length)return;const n=K[i],o=koInfoFor(n),til=q??koQ(K[j]);if(koQ(n)!==til)delete o.f;K.splice(j,0,K.splice(i,1)[0]);store.ko=K;o.q=til;koLagre()}
+// Slippes det på den tomme plassen, går det bakerst i den køen.
+function koBakerst(i,q){const n=store.ko[i],o=koInfoFor(n);store.ko=[...store.ko.filter((_,j)=>j!==i),n];if(koQ(n)!==q)delete o.f;o.q=q;koLagre()}
+// Ett steg fram eller bak blant kortene som vises i den samme køen.
+function koSteg(i,d){const n=store.ko[i],R=[...document.querySelectorAll('[data-ko]')].map(e=>+e.dataset.ko).filter(k=>koQ(store.ko[k])===koQ(n)),j=R[R.indexOf(i)+d];if(j===undefined)return;flyttKo(i,j);return j}
 const koTilstand=x=>x.min<1?'Not started':x.sist&&Date.now()-x.sist<14*864e5?`Playing, ${x.min<600?dur(x.min):nf(Math.floor(x.min/60))+' h'}`:'Paused';
+const koUnder=x=>{const L=lengdeFor(x);if(L){const g=igjenFor(x);return g>0?igjenT(g):'Past your guess'}return x.s!=='ok'&&x.gb>0?gbTekst(x.gb):koTilstand(x)};
 function koside(){
-  const B=bibliotek(),SK=new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(vis(n))])),K=(store.ko||[]).map((n,i)=>({...medNavn(n,B),ki:i})).filter(x=>!navnene(x).some(n=>SK.has(n))),F=synligFerdig().length;VIST=new Map(K.map(x=>[x.id,x]));
-  return['Games','What to play now, and what is coming',spillFaner(),`<section>${hdr('Your queue',K.length>1?'Drag to change the order':'',`<div class="ctl">${F?`<button class="bt" data-do="tilferdige">Finished, ${F}</button>`:''}<button class="bt" data-do="nyko">Add a game</button></div>`)}${K.length?`<div class="lg3 fire ko">${K.map((x,i)=>`<article class="spk" draggable="true" data-ko="${x.ki}" data-spill="${esc(x.id)}">${spillPynt(x)}<button class="bt ferdig" data-do="ferdig" data-id="${esc(x.n)}">Finished</button><div><button class="nr" data-flytt="${x.ki}" data-do="ingenting" data-id="${x.ki}" aria-label="${esc(x.n)}, number ${i+1}. Move it with the arrow keys">${i+1}</button><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${koTilstand(x)}</span></div>${spillKnapp(x,false).replace('bt spb ',`bt spb ${i?'':'ba'} `)}</div></article>`).join('')}</div>`:empty('Your queue is empty. Add a game you want to play.')}</section>${nesteFelt()}`];
+  koTid();const B=bibliotek(),SK=skjulteNavn(),K=(store.ko||[]).map((n,i)=>({...medNavn(n,B),ki:i,kn:n,q:koQ(n)})).filter(x=>!navnene(x).some(n=>SK.has(n))),F=synligFerdig().length,Q=koer();VIST=new Map(K.map(x=>[x.id,x]));
+  const pil=(k,i,t,x,av)=>`<button data-do="${k}" data-id="${x.ki}" aria-label="${t}" title="${t}" ${av?'disabled':''}>${ic(i)}</button>`,kort=(x,i,R)=>{const v=i?0:ventet(x,x.kn);return`<article class="spk" draggable="true" data-ko="${x.ki}" data-spill="${esc(x.id)}"><div class="kbi">${spillPynt(x)}${strekHtml(x)}<div class="kfl"><button class="bt ferdig" data-do="ferdig" data-id="${esc(x.n)}">Finished</button>${pil('kotilbake','chevron-left',`Move ${esc(x.n)} forward in the queue`,x,!i)}${pil('kofram','chevron-right',`Move ${esc(x.n)} back in the queue`,x,i===R.length-1)}${pil('kout','x',`Take ${esc(x.n)} out of the queue`,x)}</div></div><div><button class="nr" data-flytt="${x.ki}" data-do="ingenting" data-id="${x.ki}" title="Drag to change the order" aria-label="${esc(x.n)}, number ${i+1}. Move it with the arrow keys">${i+1}</button><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b>${v>=1?`<button class="m kven" data-do="kovent" data-id="${esc(x.kn)}" aria-expanded="${stedAapen===x.kn}">Waited ${v===1?'1 day':nf(v)+' days'}${ic('chevron-down')}</button>`:`<span class="m el">${koUnder(x)}</span>`}</div>${spillKnapp(x,false).replace('bt spb ',`bt spb ${x===K[0]?'ba':''} `)}</div></article>`};
+  const rad=k=>{const R=K.filter(x=>x.q===k.id),v=R[0]&&stedAapen===R[0].kn&&ventet(R[0],R[0].kn)>=1;return`${k.n?`<h3 class="kov"><button data-do="konavn" data-id="${esc(k.id)}" title="Rename or remove this queue">${esc(k.n)}</button></h3>`:''}<div class="lg3 fire ko">${R.map(kort).join('')}<article class="spk" data-kotom="${esc(k.id)}"><button class="ktom" data-do="nyko" data-id="${esc(k.id)}" aria-label="Add a game${k.n?' to '+esc(k.n):''}">${ic('plus')}</button><div><span class="nr">${R.length+1}</span><div><b>Add a game</b><span class="m el">By name or from your games</span></div></div></article></div>${v?istedet(R[0],R[0].kn):''}`};
+  return['Games',koNytt()||'What to play now, and what is coming',spillFaner(),`<section>${hdr('Your queue',koSum(K)||'Put the games you want to play in order',F?`<div class="ctl"><button class="bt" data-do="tilferdige">Finished, ${F}</button></div>`:'')}${Q.map(rad).join('')}${stedAapen?'':venterLenge(K)}${alltidFelt(B,SK)}</section>${nesteFelt()}`];
 }
 const spillValg=()=>`<datalist id="sv">${[...new Set(bibliotek().map(x=>x.n))].sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
-function koSkjema(){
-  $('dlg').innerHTML=`<form id="kf"><h2>Add a game</h2><label>Game<input class="in" id="kn" list="sv" required maxlength="80" autocomplete="off" placeholder="Pick one, or type any name">${spillValg()}</label><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Add to queue</button></div></form>`;
-  $('kf').onsubmit=e=>{e.preventDefault();const n=$('kn').value.trim();if(!n)return;$('dlg').close();leggIKo(n)};$('dlg').showModal();$('kn').focus();
-}
 // Timene på et fullført-kort er dem som er målt til og med datoen, pluss det fra før MAYA. De fryses.
 const timerTil=(x,d)=>{let s=foer(x.m)||foer(x.n);if(x.m)for(const k in store.days)if(k<=d)s+=store.days[k].a[x.m]||0;return s>=1?Math.round(s):null};
+// Navnet, en del av det, eller de første bokstavene i hvert ord.
+const spillPasser=(q,x)=>{const l=likt(q),k=q.replace(/\s+/g,'');return x.n.toLowerCase().includes(q)||!!l&&navnene(x).some(n=>n.includes(l))||k.length>1&&forbokst(x.n).startsWith(k)};
 // Skriv de første bokstavene, og trykk Finished på spillet.
 function ferdigVelg(){
-  const B=bibliotek(),S=new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].map(likt)),A=[...B].filter(x=>!S.has(likt(x.n))).sort((a,b)=>b.sist-a.sist||b.min-a.min),passer=(q,x)=>{const L=navnene(x),n=x.n.toLowerCase(),k=q.replace(/\s+/g,'');return n.includes(q)||L.some(l=>l.includes(likt(q)))||k.length>1&&forbokst(x.n).startsWith(k)},sist=x=>x.sist?-until(key(x.sist))<2?`played ${lav(near(-until(key(x.sist))))}`:`last played ${near(-until(key(x.sist)))}`:'not played yet';
+  const B=bibliotek(),S=new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].map(likt)),A=[...B].filter(x=>!S.has(likt(x.n))).sort((a,b)=>b.sist-a.sist||b.min-a.min),sist=x=>x.sist?-until(key(x.sist))<2?`played ${lav(near(-until(key(x.sist))))}`:`last played ${near(-until(key(x.sist)))}`:'not played yet';
   $('dlg').innerHTML=`<div class="f"><h2>Which game did you finish?</h2><input class="in" id="fn" maxlength="80" autocomplete="off" placeholder="Type the first letters" aria-label="Game" autofocus><div id="ffl"></div>${kryss}</div>`;
-  const vis=()=>{const t=$('fn').value.trim(),q=t.toLowerCase();let T=q?A.filter(x=>passer(q,x)):A;if(q&&!T.length)T=A.filter(x=>nesten(q,x.n));T=T.slice(0,q?5:3);
+  const vis=()=>{const t=$('fn').value.trim(),q=t.toLowerCase();let T=q?A.filter(x=>spillPasser(q,x)):A;if(q&&!T.length)T=A.filter(x=>nesten(q,x.n));T=T.slice(0,q?5:3);
     $('ffl').innerHTML=T.map(x=>`<div class="hl">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m el">${x.min>=1?dur(x.min)+', ':''}${sist(x)}</span></div><button class="bt" data-n="${esc(x.n)}">${ic('check')}Finished</button></div>`).join('')+(t&&!T.some(x=>x.n.toLowerCase()===q)?`<div class="hl"><i class="app">${ic('gamepad-2')}</i><div><b class="el">${esc(t)}</b><span class="m">Not in MAYA</span></div><button class="bt" data-n="${esc(t)}">${ic('check')}Finished</button></div>`:'');
     $('ffl').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('dlg').close();ferdigSkjema(b.dataset.n)})};
   $('fn').oninput=vis;$('fn').onkeydown=e=>{if(e.key==='Enter'&&$('fn').value.trim()){e.preventDefault();$('ffl').querySelector('button')?.click()}};vis();$('dlg').showModal();
@@ -45,11 +53,11 @@ function ferdigSkjema(n='',id=''){
   $('ff').onsubmit=e=>{e.preventDefault();const d=$('fd').value,navn=F?F.n:n;if(!navn||!/^\d{4}-\d\d-\d\d$/.test(d)||d>idag)return;const x=medNavn(navn),e2=alt(navn,d);if(e2&&!F){$('dlg').close();return ferdigSkjema('',e2.id)}if(e2){$('ffe').hidden=false;$('ffe').textContent=`${x.n} already has a finished card for that day.`;return}
     if(F){const f={...F,d,k,m:d===F.d?F.m:timerTil(x,d)};store.fullfort=store.fullfort.map(y=>y===F?f:y);if(ko&&iKo(x)>=0){const i=iKo(x);store.ko=store.ko.filter((_,j)=>j!==i)}save();$('dlg').close();draw();return say('Saved.')}
     const f={id:uid(),n:x.n,d,k,m:timerTil(x,d)},i=iKo(x),gml=i>=0?store.ko[i]:'';store.fullfort=[...(store.fullfort||[]),f];if(gml)store.ko=store.ko.filter((_,j)=>j!==i);
-    undone=()=>{store.fullfort=store.fullfort.filter(y=>y.id!==f.id);if(gml)store.ko.splice(i,0,gml)};save();$('dlg').close();draw();say(`${x.n} is finished. The card is on the Cards page.`,true)};
+    undone=()=>{store.fullfort=store.fullfort.filter(y=>y.id!==f.id);if(gml)store.ko.splice(Math.min(i,store.ko.length),0,gml);koTid()};const angre=undone,meld=()=>{undone=angre;say(`${x.n} is finished. The card is on the Cards page.`,true)};koTid();save();$('dlg').close();draw();d===idag?nesteSpill(x,meld):meld()};
   $('dlg').showModal();
 }
 // Skjules spillet, skjules kortet også, men det slettes ikke.
-const synligFerdig=()=>{const S=new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(vis(n))]));return(store.fullfort||[]).filter(f=>!S.has(likt(f.n)))};
+const synligFerdig=()=>{const S=skjulteNavn();return(store.fullfort||[]).filter(f=>!S.has(likt(f.n)))};
 const foerMaaling=(x,d)=>!Object.keys(store.days).some(k=>k<=d&&store.days[k].a[x.m]>0);
 function ferdige(y){
   const A=synligFerdig().filter(f=>y==='alle'||f.d.startsWith(y)).sort((a,b)=>b.d.localeCompare(a.d)),B=A.length?bibliotek():[],X=A.map(f=>({...medNavn(f.n,B),f}));for(const x of X)VIST.set(x.id,x);
@@ -71,9 +79,9 @@ function naaFelt(){
   const G=naaSpill();if(!G)return'';const x=medNavn(G.n);VIST=new Map([[x.id,x]]);
   return`<section class="hs"><div class="he lav" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x)}<div><p class="over">${G.nå?'Playing now':'Just played'}</p><h2>${tilSpill(sideFor(x),esc(x.n))}</h2><p>${G.nå?`${dur(G.m)} in.${esc(naaMaal(G.n,G.m))}`:`You played for ${dur(G.m)}.`}</p></div>${G.nå?naaTall(G):''}</div></section>`;
 }
-const KDO={ingenting(){},nyko:koSkjema,ferdig:n=>ferdigSkjema(n),endreferdig:id=>ferdigSkjema('',id),tilferdige:()=>{serie='alle';location.hash='samlekort';setTimeout(()=>$('ferdige')?.scrollIntoView({block:'start'}),60)}};
+const KDO={ingenting(){},nyko:q=>{koMaal=q||'';koVelg()},ferdig:n=>ferdigSkjema(n),endreferdig:id=>ferdigSkjema('',id),tilferdige:()=>{serie='alle';location.hash='samlekort';setTimeout(()=>$('ferdige')?.scrollIntoView({block:'start'}),60)}};
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-ko]');if(!k)return;drar=k.dataset.ko;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');k.classList.add('drar')});
-document.addEventListener('dragover',e=>{if(drar!==''&&e.target.closest?.('[data-ko]'))e.preventDefault()});
-document.addEventListener('drop',e=>{const k=drar!==''&&e.target.closest?.('[data-ko]');if(!k)return;e.preventDefault();const i=+drar;drar='';flyttKo(i,+k.dataset.ko)});
+document.addEventListener('dragover',e=>{if(drar!==''&&e.target.closest?.('[data-ko],[data-kotom]'))e.preventDefault()});
+document.addEventListener('drop',e=>{const k=drar!==''&&e.target.closest?.('[data-ko],[data-kotom]');if(!k)return;e.preventDefault();const i=+drar;drar='';if(venterPåFil())return;k.dataset.kotom===undefined?flyttKo(i,+k.dataset.ko):koBakerst(i,k.dataset.kotom)});
 document.addEventListener('dragend',()=>{drar='';document.querySelector('.drar')?.classList.remove('drar')});
-document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-flytt]'),d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!b||!d||venterPåFil())return;e.preventDefault();const i=+b.dataset.flytt,j=i+d;if(j<0||j>=store.ko.length)return;flyttKo(i,j);document.querySelector(`[data-flytt="${j}"]`)?.focus()});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-flytt]'),d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!b||!d||venterPåFil())return;e.preventDefault();const j=koSteg(+b.dataset.flytt,d);if(j===undefined)return;document.querySelector(`[data-flytt="${j}"]`)?.focus()});

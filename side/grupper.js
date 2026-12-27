@@ -2,17 +2,17 @@
 // store.grp={gruppe: {ord: ordet i søket, orden: 'mest' | 'min' | 'az'}}. Uten orden er det «mest». Disse er innstillinger, og blir stående når målingene slettes.
 const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],erSide=l=>/^side:/.test(l.u);
 // Sidene i MAYA som kan ligge blant snarveiene, som u:'side:okter'.
-const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Your hunt','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(l.n)};
+const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Your hunt','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
 /* ---------- Rekkefølgen ---------- */
 // «Most used» regnes ut når siden åpnes, og står stille mens den er framme.
-let snRang=new Map,avhakt=new Set,snMeny='',limInn=null;const nySnRang=()=>{snRang=new Map(store.links.map(l=>[l.id,has(store.apps,l.n)?span(29,0,'a:'+l.n):0]))};
+let snRang=new Map,avhakt=new Set,snMeny='',limInn=null;const nySnRang=()=>{snRang=new Map(store.links.map(l=>[l.id,has(store.apps,snProg(l))?span(29,0,'a:'+snProg(l)):0]))};
 const iGruppe=g=>{const L=store.links.filter(l=>l.g===g),o=grp(g).orden||'mest';return o==='min'?L:o==='az'?[...L].sort((a,b)=>a.n.localeCompare(b.n,'en')):[...L].sort((a,b)=>(snRang.get(b.id)||0)-(snRang.get(a.id)||0))};
 // Det Open all åpner. Sidene i MAYA telles ikke med, og ett trykk starter aldri mer enn ett spill.
 const aapnes=g=>{let spill=false;return store.links.filter(l=>{if(l.g!==g||erSide(l))return false;if(!/^spill:/.test(l.u))return true;const første=!spill;spill=true;return første})};
 /* ---------- Å åpne en gruppe ---------- */
 // aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. Tallet i knappen er de som er framme.
 let aapner=null,aapT=0;
-const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!start.some(a=>a.id===l.u.slice(4)),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(l.n);
+const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!start.some(a=>a.id===l.u.slice(4)),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
 function openAll(g,L=aapnes(g)){
   if(aapner)return;const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${L[0].n} is`} already open.`:'There is nothing to open in this group.');
   aapner={g,L:N,i:0,t:0,borte:[],n:N.length};aapSteg();
@@ -36,25 +36,25 @@ function aapKnapp(g){
 function valgtGruppe(){let b='',m=0;for(const g of grpNavn()){const n=aapnes(g).filter(erApen).length;if(n>m){m=n;b=g}}return b}
 const grFarge=g=>g===night()?'gr':/^ai$/i.test(g)?'li':g?'bl':'ga',grSort=(a,b)=>(b===night())-(a===night())||!a-!b||a.localeCompare(b,'en');
 function grVelger(){const G=grpNavn().sort(grSort);if(G.length<2)return'';const v=valgtGruppe();return G.length>4?sel('grbytt',v,[...(v?[]:[['','Switch to']]),...G.map(g=>[g,vis(g)])],'Switch to a group'):`<div class="ss grv" role="group" aria-label="Switch to a group">${G.map(g=>`<button data-do="grbytt" data-id="${esc(g)}" aria-pressed="${g===v}"><i style="--g:var(--${grFarge(g)})"></i>${esc(vis(g))}</button>`).join('')}</div>`}
-// Et bytte ber programmene i de andre gruppene om å lukke seg, og åpner den nye. Er vi i tvil om et program, blir det stående.
-const IKKEBYTT=/^(code|code - insiders|cursor|devenv|rider\w*|idea\w*|pycharm\w*|webstorm\w*|sublime_text|notepad\+\+|claude|codex|chatgpt|obs\w*|qbittorrent|utorrent|bittorrent|deluge|filezilla|winword|excel|powerpnt|photoshop|premiere.*|afterfx|blender|unity|unreal\w*|resolve)$/i;
+// Et bytte ber programmene i de andre gruppene om å lukke seg, og åpner den nye. Bare programmer som ikke har noe ulagret eller noe på gang, bes om det. Alt annet blir stående.
+const TRYGT=/^(discord\w*|slack|ms-teams|teams|telegram|whatsapp(\.root)?|signal|messenger|skype|element|spotify|deezer|tidal\w*|itunes|applemusic|amazon music|vlc|notion|notion calendar|obsidian|todoist|trello|calculatorapp|weather)$/i;
 async function byttTil(g){
   if(aapner||!grpNavn().includes(g))return;const ny=aapnes(g),behold=new Set(ny.map(vinduTil).filter(Boolean)),L=store.links.filter(l=>l.g&&l.g!==g&&!erSide(l)&&erApen(l)&&!behold.has(vinduTil(l))),sett=new Set,lukket=[],står=[];
   if(demo)return say(`In the app on your PC, ${vis(g)} would open, and the other groups would close.`);
-  for(const l of L){const n=vinduTil(l);if(sett.has(n))continue;sett.add(n);if(!kanLukkes(n)||IKKEBYTT.test(n)){står.push(l.n);continue}try{await desk.fs.writeFile('lukk:',n);lukket.push(l.n)}catch{står.push(l.n)}}
-  if(ny.some(l=>!erApen(l)))openAll(g);const t=[lukket.length&&`Closed ${lukket.length>3?lukket.length:ramse(lukket)}.`,står.length&&`${ramse(står)} ${står.length>1?'are':'is'} still open.`].filter(Boolean).join(' ');if(t)say(t);
+  for(const l of L){const n=vinduTil(l);if(sett.has(n))continue;sett.add(n);if(!kanLukkes(n)||!TRYGT.test(n)){står.push(l.n);continue}try{await desk.fs.writeFile('lukk:',n);lukket.push(l.n)}catch{står.push(l.n)}}
+  if(ny.some(l=>!erApen(l)))openAll(g);const t=[lukket.length&&`Asked ${lukket.length>3?lukket.length+' programs':ramse(lukket)} to close.`,står.length&&`${ramse(står)} ${står.length>1?'are':'is'} still open.`].filter(Boolean).join(' ');if(t)say(t);
 }
 /* ---------- Åpne programmer som kan bli en gruppe ---------- */
 // Kortet vises når minst tre programmer er åpne og de ikke alt er en gruppe. Krysset tar det bort for de programmene.
 const adresseTil=n=>{const a=finn(n);return a?'app:'+a.id:has(store.apps,n)&&okUrl(store.apps[n].p||'')?store.apps[n].p:''};
-function naaGruppe(){const N=apneProg().filter(n=>catOf(n)!=='Spill'&&adresseTil(n)).sort(),k=N.map(likt).join();if(N.length<3||(store.naaNei||[]).includes(k)||grpNavn().some(g=>{const S=new Set(aapnes(g).map(l=>likt(l.n)));return N.every(n=>S.has(likt(n)))}))return null;return{N,k}}
+function naaGruppe(){const N=apneProg().filter(n=>catOf(n)!=='Spill'&&adresseTil(n)).sort(),k=N.map(likt).join();if(N.length<3||(store.naaNei||[]).includes(k)||grpNavn().some(g=>{const S=new Set(aapnes(g).map(l=>likt(snProg(l))));return N.every(n=>S.has(likt(n)))}))return null;return{N,k}}
 const naaKort=()=>{const x=naaGruppe();if(!x)return'';return`<div class="gnaa"><div class="ik">${x.N.slice(0,5).map(n=>ico(n)).join('')}</div><div><b>${x.N.length} programs are open</b><p class="m el">${ramse(x.N.length>5?[...x.N.slice(0,4).map(n=>esc(vis(n))),`${x.N.length-4} more`]:x.N.map(n=>esc(vis(n))))}</p></div><button class="bt" data-do="naany">Save as a group</button><button class="lx" data-do="naanei" aria-label="Hide this">✕</button></div>`};
 /* ---------- Siden ---------- */
 function grupper(){
   const q=night(),G=[...new Set(store.links.map(l=>l.g))].sort(grSort),stor=g=>g===q||store.links.filter(l=>l.g===g).length>2,smaa=G.filter(g=>!stor(g)),alene=smaa.length%2?smaa.at(-1):null; // et lite kort uten nabo får hele bredden
-  return naaKort()+`<div class="gg">${G.map(g=>{const L=iGruppe(g),w=stor(g)||g===alene,k=w?Math.max(4,Math.min(6,L.length+1)):Math.min(3,L.length+1),M=g?medFor(g).map(m=>medNavn(m)).filter(x=>x.m||x.k.length).map(x=>esc(x.n)):[],tid=add([...new Set(L.map(l=>l.n))].map(snIdag));
+  return naaKort()+`<div class="gg">${G.map(g=>{const L=iGruppe(g),w=stor(g)||g===alene,k=w?Math.max(4,Math.min(6,L.length+1)):Math.min(3,L.length+1),M=g?medFor(g).map(m=>medNavn(m)).filter(x=>x.m||x.k.length).map(x=>esc(x.n)):[],tid=add([...new Set(L.map(snProg))].map(snIdag));
     return`<div class="gc ${w?'w':''}" data-g="${esc(g)}" style="--g:var(--${grFarge(g)})">${hdr(esc(vis(g)||'No group'),M.length?`Opens with ${ramse(M.length>3?[...M.slice(0,2),`${M.length-2} more`]:M)}`:tid>=1?dur(tid)+' today':'',g?aapKnapp(g):'')}
-    <div class="gi" style="--k:${k}">${L.map(l=>{const t=snIdag(l.n),å=erApen(l);return`<button draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"><span class="ap">${lenkeIko(l)}${å?'<u role="img" aria-label="Open now"></u>':''}</span><b class="el">${esc(l.n)}</b>${t>=1&&!erSide(l)?`<small class="m">${dur(t)}</small>`:''}</button>`}).join('')}${limInn?.g===g?`<div class="pn lim"><kbd>Ctrl + V</kbd><b class="el">${esc(limInn.n)}</b><button class="bt bk" data-do="limja">Add</button></div>`:`<button class="pn" data-do="newlink" data-id="${esc(g)}" data-tip="Or press Ctrl + V to paste an address"><u>${ic('plus')}</u>Add</button>`}</div></div>`}).join('')}</div>`;
+    <div class="gi" style="--k:${k}">${L.map(l=>{const t=snIdag(snProg(l)),å=erApen(l);return`<button draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"><span class="ap">${lenkeIko(l)}${å?'<u role="img" aria-label="Open now"></u>':''}</span><b class="el">${esc(l.n)}</b>${t>=1&&!erSide(l)?`<small class="m">${dur(t)}</small>`:''}</button>`}).join('')}${limInn?.g===g?`<div class="pn lim"><kbd>Ctrl + V</kbd><b class="el">${esc(limInn.n)}</b><button class="bt bk" data-do="limja">Add</button></div>`:`<button class="pn" data-do="newlink" data-id="${esc(g)}" data-tip="Or press Ctrl + V to paste an address"><u>${ic('plus')}</u>Add</button>`}</div></div>`}).join('')}</div>`;
 }
 const snIdag=n=>has(store.apps,n)?mins(0,'a:'+n):0;
 /* ---------- Edit group ---------- */
@@ -78,7 +78,7 @@ function snValg(id){const l=store.links.find(l=>l.id===id);if(!l)return null;ret
 const snEndre=(l,ny,t)=>{const før=store.links;store.links=før.map(x=>x.id===l.id?{...x,...ny}:x);undone=()=>store.links=før;save();draw();say(t,true)};
 function snFelt(l,k){
   const app=/^app:/.test(l.u);$('dlg').innerHTML=`<form id="lf"><h2>${k==='n'?'Rename':'Change address'}</h2><label>${k==='n'?'Name':'Program, web address or folder'}<input class="in" id="lu" ${k==='n'?'maxlength="40"':'list="sa"'} required value="${esc(k==='n'?l.n:app?start.find(a=>a.id===l.u.slice(4))?.n||'':l.u)}">${k==='u'?`<datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist>`:''}</label><p id="le" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();$('lu').select();
-  $('lf').onsubmit=e=>{e.preventDefault();const v=$('lu').value.trim();if(!v)return;if(k==='n'){$('dlg').close();return snEndre(l,{n:v},`Renamed to ${v}.`)}const a=adresse(v);if(!a){$('le').hidden=false;$('le').textContent=UGYLDIG;return}$('dlg').close();snEndre(l,{u:a.u},`${l.n} has a new address.`)};
+  $('lf').onsubmit=e=>{e.preventDefault();const v=$('lu').value.trim();if(!v)return;if(k==='n'){$('dlg').close();return snEndre(l,{n:v,p:snProg(l)},`Renamed to ${v}.`)}const a=adresse(v);if(!a){$('le').hidden=false;$('le').textContent=UGYLDIG;return}$('dlg').close();snEndre(l,{u:a.u,p:undefined},`${l.n} has a new address.`)};
 }
 function snFlytt(l){
   $('dlg').innerHTML=`<form id="lf"><h2>Move ${esc(l.n)}</h2><div class="gfl">${[...grpNavn().sort(grSort),''].filter(g=>g!==l.g).map(g=>`<button type="button" class="bt" data-do="snflytt" data-id="${esc(l.id+'\n'+g)}">${esc(vis(g)||'No group')}</button>`).join('')}</div><label>New group<input class="in" id="lg" maxlength="30"></label><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Move</button></div></form>`;$('dlg').showModal();

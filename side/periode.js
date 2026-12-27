@@ -51,7 +51,7 @@ function lesDato(t){
   t=t.trim().toLowerCase();if(t==='today')return key(dayAt(0));if(t==='yesterday')return key(dayAt(1));
   const mnd=s=>/^\d+$/.test(s)?+s:MNDNO[s.slice(0,3)]||MNDER.indexOf(s.slice(0,3))+1;let d,m,y,x;
   if(x=/^(\d{4})-(\d\d?)-(\d\d?)$/.exec(t))[y,m,d]=[+x[1],+x[2],+x[3]];
-  else if(x=/^(\d\d?)(?:st|nd|rd|th)?[\s./-]*(\d\d?|[a-z]{3,})\.?(?:[\s./,-]+(\d{4}|\d\d))?$/.exec(t))[d,m,y]=[+x[1],mnd(x[2]),x[3]?+x[3]:0];
+  else if(x=/^(\d\d?)(?:st|nd|rd|th)?(?:[\s./-]+(?=\d)|[\s./-]*(?=[a-z]))(\d\d?|[a-z]{3,})\.?(?:[\s./,-]+(\d{4}|\d\d))?$/.exec(t))[d,m,y]=[+x[1],mnd(x[2]),x[3]?+x[3]:0];
   else if(x=/^([a-z]{3,})\.?\s*(\d\d?)(?:[\s,]+(\d{4}))?$/.exec(t))[d,m,y]=[+x[2],mnd(x[1]),x[3]?+x[3]:0];else return'';
   if(y&&y<100)y+=2000;const nå=new Date(),lag=å=>{const D=new Date(å,m-1,d);return m>0&&D.getMonth()===m-1&&D.getDate()===d?key(D):''};if(y)return lag(y);
   for(let i=0;i<9;i++){const k=lag(nå.getFullYear()-i);if(k&&k<=key(nå))return k}return'';
