@@ -9,6 +9,8 @@ function samling(y=''){ // y er et år, en måned («2027-01»), eller tomt for 
   if(!y)for(const n in T)T[n].st=mestret(n);
   return Object.values(T).sort((a,b)=>b.m-a.m);
 }
+// Årets kort. Hvert spill begynner på null 1. januar, og spill fra før er med uten timer til de spilles igjen. alt er timene i alle år.
+function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x]));return alt.map(x=>({...x,...(Å.get(x.n)||{m:0,run:0,best:0,long:0,dg:0,ok:0,os:0,at:null}),alt:x.m})).sort((a,b)=>b.m-a.m)}
 // Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
 const BIL=new Map,bilde=(k,hent)=>{if(!BIL.has(k)){BIL.set(k,null);Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return;const i=new Image;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(()=>{})}return BIL.get(k)};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{

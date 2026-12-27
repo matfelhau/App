@@ -61,7 +61,7 @@ function naaSpill(){
   const o=gameSess().at(-1);return!demo&&o&&Date.now()-o.e<3e5&&Date.now()>=o.e?{n:o.n,m:o.m,nå:kjorer(medNavn(o.n)),o}:null;
 }
 function naaMaal(n,m){
-  const S=gameSess(),u=+dayAt((new Date().getDay()+6)%7),sp=S.findLast(x=>x.n===n),denne=sp&&(demo||Date.now()-sp.e<GAP)?sp:null,mest=L=>Math.max(0,...L.filter(x=>x!==denne).map(x=>x.m)),x=samling().find(x=>x.n===n),r=x&&over(x.m);
+  const S=gameSess(),u=+dayAt((new Date().getDay()+6)%7),sp=S.findLast(x=>x.n===n),denne=sp&&(demo||Date.now()-sp.e<GAP)?sp:null,mest=L=>Math.max(0,...L.filter(x=>x!==denne).map(x=>x.m)),x=aarets().find(x=>x.n===n),r=x&&over(x.m);
   for(const[d,t]of[[mest(S.filter(x=>x.s>=u))-m,'and this is your longest session this week'],[mest(S.filter(x=>x.n===n))-m,`and this is your longest session in ${n}`],[r?r[1]*60-x.m:-1,r?`and the card turns ${r[0].toLowerCase()}`:'']])if(d>0&&d<=60)return` ${Math.max(1,Math.ceil(d))} more ${t}.`;
   return'';
 }

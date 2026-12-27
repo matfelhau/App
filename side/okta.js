@@ -9,7 +9,7 @@ const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 // Plassen blant øktene i det samme spillet denne måneden. Like lange deler plass.
 function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>Math.round(y.m)>Math.round(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} of ${L.length} this month`}
 function oktRuter(x){
-  const R=[],n=x.n,siste=x===gameSess().at(-1),k0=samling().find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s).map(y=>y.m))},før=k?rang(k.m-x.m):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
+  const R=[],n=x.n,siste=x===gameSess().at(-1),år=key(x.s).slice(0,4),k0=samling(år).find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s&&key(y.s).startsWith(år)).map(y=>y.m))},før=k?rang(k.m-x.m):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
   if(nå!==før&&nå!==TOM)R.push(['layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
   if(E.length>=3&&Math.round(x.m)>Math.round(best))R.push(['timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;
@@ -25,7 +25,7 @@ function okta(){
   const L=dagensOkter(),x=sisteOkt()&&(L.find(y=>y.s===oktVist)||L.at(-1));if(!x)return'';
   if(oktLukket()){const s=L.at(-1);return`<section class="okt"><div class="now">${ico(s.n)}<div><b class="el">${esc(s.n)}, ${dur(s.m)}</b><span class="m">Finished at ${klok(s.e)}</span></div><button class="bt" data-do="oktigjen">Show again</button></div></section>`}
   const pl=oktPlass(x),V=L.slice(-4),velg=V.length>1?`<div class="ss okv" role="group" aria-label="Sessions today">${V.map(y=>`<button data-do="oktvis" data-id="${y.s}" aria-pressed="${y===x}" aria-label="${esc(y.n)}, ${dur(y.m)}">${ico(y.n)}${dur(y.m)}</button>`).join('')}</div>`:'';
-  const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling().find(y=>y.n===x.n),R=oktRuter(x);
+  const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),R=oktRuter(x);
   return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(x.n)}, ${dur(x.m)}${pl?` <span class="d ${/^(Longest|\d\w\w longest)/.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${velg}<button class="bt" data-do="oktlukk">Close</button></div></div>
   <div class="okr" style="--n:${R.length}">${k?`<a class="okc" href="#samlekort" aria-label="Cards">${kort(k,false,'okt:')}</a>`:''}${R.map(([i,f,t,v,s])=>`<div class="okb"><i class="${f}">${ic(i)}</i><span class="m">${t}</span><b>${v}</b><p class="m">${s}</p></div>`).join('')}</div>${merkRad(x)}</div></section>`;
 }

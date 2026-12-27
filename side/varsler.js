@@ -28,10 +28,10 @@ function varselSjekk(){
   varselBorte(id=>id.startsWith('utgave')&&id!=='utgave'+newV);
   // Kortene som har fått ny ramme. Kommer mange på én gang, som når timene hentes fra Steam, blir det én rad.
   // Bare timer som er spilt siden sist, gir et varsel. Et spill som vises igjen, slås sammen eller får timer fra Steam, har ikke nådd noe nå.
-  const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,F=obj2(M.r),R={...F},N=[];
-  for(const x of samling()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått)N.push([x.n,navn])}
-  M.r=R;M.t=nå;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'You find them in your collection',k:['Show','#samlekort']});
-  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r,n,T:`${vis(n)} is ${r.toLowerCase()}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'The card has a new frame',k:['Show','#samlekort']})}
+  const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,ÅR=iAar(),F=M.y===ÅR?obj2(M.r):{},R={...F},N=[];
+  for(const x of aarets()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått)N.push([x.n,navn])}
+  M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'You find them in your collection',k:['Show','#samlekort']});
+  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'The card has a new frame',k:['Show','#samlekort']})}
   const S=gameSess(),o=S.at(-1);if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);if(!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m)))varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','#okter']});M.o=o.s}
   const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won the League`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
   // Små disker, som minnepinner, er ikke med.
