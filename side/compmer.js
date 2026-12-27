@@ -17,7 +17,7 @@ const cmOm=(m,dager)=>{const[,d]=cmEnh();return d?m/Math.max(1,dager)*d:m},cmOmT
 /* ---------- Ukene: søyler ut fra midten, eller de klareste seirene ---------- */
 function cmSeire(V,F,U,M,open){
   const spilt=M.filter(m=>m[0]||m[1]),v=[0,1].map(i=>spilt.filter(m=>m[i]>m[1-i]).length),D=M.map(m=>m[0]-m[1]),opp=Math.max(0,...D),ned=Math.max(0,...D.map(d=>-d)),sum=opp+ned||1,mid=opp/sum*100,størst=D.reduce((b,d,i)=>Math.abs(d)>Math.abs(D[b])?i:b,0),storst=CMV.seier==='storst'&&v[0]+v[1]>=4,ev=Math.max(1,Math.ceil(U.length/6));
-  const topp=hdr('Weeks won',`${esc(V[0])} ${v[0]}, ${esc(V[1])} ${v[1]}. ${storst?'Clearest wins first':'Tall bars are clear wins'}`,cmSs('Show','seier',[['uker','Weeks'],['storst','Biggest',v[0]+v[1]<4?'Ready after four weeks with a winner':'']]));
+  const topp=hdr('Weeks won',`${esc(V[0])} ${v[0]}, ${esc(V[1])} ${v[1]}. ${storst?'Clearest wins first':'High bars are clear wins'}`,cmSs('Show','seier',[['uker','Weeks'],['storst','Biggest',v[0]+v[1]<4?'Ready after four weeks with a winner':'']]));
   if(age()<6||!spilt.length)return topp+empty(age()<6?'Shows up after a week.':'No weeks with either of them yet.');
   const tip=(b,m)=>esc(`${b.full}\n\u0001${V[0]}\t${dur(m[0])}\n\u0001${V[1]}\t${dur(m[1])}`);
   if(storst){const L=D.map((d,i)=>[i,d]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6),mx=Math.abs(L[0][1]);return topp+`<div class="cst">${L.map(([i,d])=>`<div tabindex="0" data-tip="${tip(U[i],M[i])}"><span>${esc(U[i].full)}</span>${ico(V[d>0?0:1])}<span class="bar"><i style="width:${Math.abs(d)/mx*100}%;background:${F[d>0?0:1]}"></i></span><b>${dur(Math.abs(d))}</b></div>`).join('')}</div>`}
