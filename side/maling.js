@@ -70,7 +70,7 @@ async function run(){
   if(child||starting)return;starting=true;
   try{
     if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
-    if(!loaded){await load();hentAuto();hentDisk()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
+    if(!loaded){await load();hentAuto();hentDisk();settTast()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
     if(!store.off){
       await friSkriv(true);
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;
