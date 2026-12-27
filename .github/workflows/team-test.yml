@@ -5,7 +5,15 @@ on:
 permissions:
   contents: write
 jobs:
+  mappe:
+    if: contains(github.event.head_commit.message, 'bare:mappe')
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node program/oktmappe-test.js
   windows:
+    if: "!contains(github.event.head_commit.message, 'bare:mappe')"
     strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || contains(github.event.head_commit.message, 'bare:snarvei') && '[\"snarvei\"]' || contains(github.event.head_commit.message, 'bare:tavle') && '[\"tavle\"]' || contains(github.event.head_commit.message, 'bare:minecraft') && '[\"minecraft\"]' || contains(github.event.head_commit.message, 'bare:hopp') && '[\"hopp\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\",\"snarvei\",\"tavle\",\"minecraft\"]') }}" } }
     runs-on: windows-latest
     timeout-minutes: 25
