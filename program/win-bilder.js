@@ -8,5 +8,8 @@ const{spawn}=require('child_process'),wait=ms=>new Promise(r=>setTimeout(r,ms));
   const svar=await new Promise(r=>{w.onmessage=e=>r(JSON.parse(e.data));w.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:js,awaitPromise:true,returnByValue:true}}))});
   // Åpner en dialog, så prøven kan se at feltet bak vindusknappene dimmes med resten. Punktene er rett til venstre og rett til høyre for kanten.
   const dim=await new Promise(r=>{w.onmessage=e=>r(JSON.parse(e.data));w.send(JSON.stringify({id:2,method:'Runtime.evaluate',params:{expression:`(()=>{const d=document.querySelector('#dlg');d.innerHTML='<div class="f"><h2>Test</h2></div>';d.showModal();const r=navigator.windowControlsOverlay.getTitlebarAreaRect(),p=devicePixelRatio;return[[r.right-6,6],[r.right+4,6]].map(([x,y])=>[Math.round((screenX+x)*p),Math.round((screenY+y)*p)].join()).join(' ')})()`,returnByValue:true}}))});
+  // Dialogen tones inn, og maskinene på GitHub tegner sakte. Bildet av skjermen tas først når den har stått litt, og bare hvis den fortsatt er åpen.
+  await wait(3000);const apen=await new Promise(r=>{w.onmessage=e=>r(JSON.parse(e.data));w.send(JSON.stringify({id:3,method:'Runtime.evaluate',params:{expression:`document.querySelector('#dlg').open&&document.visibilityState==='visible'`,returnByValue:true}}))});
+  if(!apen.result?.result?.value)throw Error('dialogen er ikke åpen: '+JSON.stringify(apen));
   require('fs').writeFileSync('dim.txt',String(dim.result?.result?.value||JSON.stringify(dim)));console.log(svar.result?.result?.value||JSON.stringify(svar));process.exit(0);
 })().catch(e=>{console.log('feil: '+e.message);process.exit(1)});
