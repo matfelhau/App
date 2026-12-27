@@ -18,7 +18,7 @@ function tittPek(m){
 }
 document.addEventListener('pointermove',e=>tittPek(e.target));document.addEventListener('focusin',e=>e.target.matches?.(':focus-visible')&&tittPek(e.target));
 document.addEventListener('scroll',e=>e.target.id!=='titt'&&tittBort(),true);addEventListener('hashchange',tittBort);addEventListener('resize',tittBort);document.documentElement.addEventListener('pointerleave',()=>!tittFast&&tittBort());
-document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,[data-do=kplass]'))tittBort()});
+document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,.ufq,[data-do=lgtrone],[data-do=kplass]'))tittBort()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tittVed&&!$('titt')?.hidden){e.stopImmediatePropagation();e.preventDefault();tittBort()}});
 // Stillingen i en utfordring, når du peker på fanen.
 function faneTitt(k){

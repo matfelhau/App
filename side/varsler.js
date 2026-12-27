@@ -14,7 +14,7 @@ function renskVarsler(s){
 }
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
 function varsle(t,{id,T,s='',n,k,stille}){
-  if(demo||!loaded)return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
+  if(demo||!loaded||t==='utfordring'&&utfSkjult(k?.[1]==='liga'?'league':'market'))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
   // Kort og rekorder står i varselet om økten, så Windows aldri viser to på rad.
   const iOkt=t==='kort'&&vValg('okt').w&&(n||etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
   if(v.w&&!stille&&!g&&!playing()&&!iOkt)if(id==='maaling')winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});else desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});if(!v.m)return;
@@ -37,7 +37,7 @@ function varselSjekk(){
   else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'The card has a new frame',k:['Show','#samlekort']})}
   aarVarsel(M);
   const S=gameSess(),o=S.at(-1);if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);if(!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m)))varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','#okter']});M.o=o.s}
-  const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won the League`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
+  cup();const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won the League`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
   // Små disker, som minnepinner, er ikke med.
   for(const[n,fri,alt]of info?.disks||[]){const id='disk'+n;if(alt>=100&&fri<DISKGB){if(!(store.varsler||[]).some(v=>v.id===id)&&M[id]!==key(Date.now())){M[id]=key(Date.now());varsle('disk',{id,T:`Disk ${n} is almost full`,s:`${nf(fri)} GB left`,k:['See your games','#spill']})}}else if(fri>=DISKGB+2){varselBorte(x=>x===id);delete M[id]}}
   const likt2=JSON.stringify({...M,t:0})===JSON.stringify({...store.varselMinne,t:0});store.varselMinne=M;if(!likt2)dirty=true
