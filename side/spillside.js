@@ -19,7 +19,7 @@ function spillside(){
   sgNyTid(sideFor(medNavn(sideNavn)));
   const x=medNavn(sideNavn),n=sideFor(x),g=samling().find(y=>y.n===n),S=store.sess.filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e),F=synligFerdig().filter(f=>navnene(x).includes(likt(f.n))).at(-1),første=Object.keys(store.days).filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>0).sort()[0];VIST=new Map([[x.id,x]]);
   const mnd=k=>fmt(from(k),from(k).getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'}),butikk=x.v?.b?`On ${x.v.b}`:'',siden=første?`${butikk?', since':'Since'} ${mnd(første)}`:'',under=butikk+siden+(F?`${butikk||siden?'. ':''}Finished ${mnd(F.d)}${F.k?`, ${F.k} of 10`:''}`:'')||'Not played yet';
-  sgBildene(x);const topp=spillTopp(x,'',sgPynt(x))+sgFest(x),K=[];
+  sgBildene(x);const topp=spillTopp(x,'',sgPynt(x))+sgFest(x,S),K=[];if(!sgFanene(S).includes(sgFane))sgFane='';const faner=sgFaneRad(S),rad=faner&&`<nav class="sgfa" aria-label="Parts of the page">${faner}</nav>`;
   if(g&&g.m>=1){
     const uke=span(6,0,'a:'+n),r=besteRekke(n,sgTid),i=sgTid?samling(sgTid).find(y=>y.n===n)||{m:0,long:0}:g,M=kurser(),l=store.league?liga():null,spiller=catOf(n)==='Spill';
     K.push(['clock','bl','Played',tt(i.m),'',uke>=1?`${dur(uke)} the last 7 days`:'Not played the last 7 days']);
@@ -29,7 +29,7 @@ function spillside(){
     if(K.length<4&&i.long)K.push(['timer','ro','Longest session',dur(i.long),'',nearT(S.find(s=>s.m===i.long)?.s??S.findLast(s=>key(s.e).startsWith(sgTid))?.s??Date.now())]);
   }
   const valg=`<button class="bt ikon" data-do="sgvalg" id="sgvalg" aria-haspopup="menu" aria-label="Settings for this game" title="Settings for this game">${ic('settings')}</button>`;
-  return[vis(x.n),under,`${valg}<a class="bt" href="#${sideFra}">${FRA[sideFra]||'All games'}</a>`,topp+(K.length?kpi(K):'')+(g&&g.m>=1?sgDel(x,S,g):`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`)];
+  return[vis(x.n),under,`${valg}<a class="bt" href="#${sideFra}">${FRA[sideFra]||'All games'}</a>`,topp+rad+(sgFane==='okter'?sgOktfane(x,S):sgFane==='bilder'?sgBildefane():(K.length?kpi(K):'')+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`))];
 }
 // Tegnes kortet på nytt mens du trykker, havner trykket på kortet i stedet for knappen. Derfor sees det etter hvor knappene ligger.
 const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});

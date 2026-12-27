@@ -13,4 +13,11 @@ function minneListe(){
 const pcMer=()=>{box('Your PC now',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}.</p>`:''}<h3>Using the most memory</h3>${minneListe()}<p class="m s">Programs are asked to close, so they can save first.</p><h3>Storage</h3>${(info?.disks||[]).map(([n,f,s])=>diskLinje(n,f,s)).join('')||empty('Reading the disks …')}`)};
 // Listen følger med mens vinduet er åpent. Kalles hver gang nye tall kommer.
 const minneNy=()=>{const e=$('mliste');if(!e||!$('dlg').open)return;const f=document.activeElement?.dataset?.id;e.outerHTML=minneListe();if(f)document.querySelector(`#mliste [data-id="${CSS.escape(f)}"]`)?.focus()};
-const LUKKDO={pcmore:pcMer,lukkprog:async n=>{if(demo)return say(`In the app on your PC, ${n} would close now.`);if(!kanLukkes(n))return;LUKKER.set(n.toLowerCase(),Date.now());const e=$('mliste');if(e)e.outerHTML=minneListe();try{await desk.fs.writeFile('lukk:',n)}catch(f){LUKKER.delete(n.toLowerCase());say(`Couldn’t close ${n}: ${grunn(f)}`)}}};
+// Et spill lukkes bare fra siden sin, etter et trykk. Det blir bedt pent først. Står det igjen etter ti sekunder, spør MAYA før det tvinges.
+let spillLukkes='';
+async function spillukk(x,tving=0){
+  if(spillLukkes)return;spillLukkes=x.n;say(tving?`Forcing ${x.n} to close …`:`Asked ${x.n} to close …`);let s;try{s=await desk.fs.readFile('spillukk:'+JSON.stringify({sti:spillSti(x),tving}),'utf8')}catch(e){say(`Couldn’t close ${x.n}: ${grunn(e)}`);return}finally{spillLukkes=''}
+  if(s==='borte')return say(`${x.n} is closed.`);if(s==='nekt'||tving)return say(`Windows didn’t let MAYA close ${x.n}. You can close it in Task Manager with Ctrl + Shift + Esc.`);
+  const spør=()=>bekreft(`Force ${x.n} to close?`,'It hasn’t closed yet. It may be asking if you want to save. Anything you have not saved is lost if you force it.','Force it to close','sgtving',x.n);$('dlg').open||$('smeny')||playing()?sayFast(`${x.n} is still open.`,'Force it to close',spør):spør();
+}
+const LUKKDO={sgtving:n=>{$('dlg').close();const x=medNavn(n);if(x)spillukk(x,1)},pcmore:pcMer,lukkprog:async n=>{if(demo)return say(`In the app on your PC, ${n} would close now.`);if(!kanLukkes(n))return;LUKKER.set(n.toLowerCase(),Date.now());const e=$('mliste');if(e)e.outerHTML=minneListe();try{await desk.fs.writeFile('lukk:',n)}catch(f){LUKKER.delete(n.toLowerCase());say(`Couldn’t close ${n}: ${grunn(f)}`)}}};

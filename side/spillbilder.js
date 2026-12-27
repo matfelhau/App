@@ -14,8 +14,8 @@ function sgPynt(x){
   const S=sgSkift(x),B=SBB[0],siste=gameSess().findLast(s=>s.n===sideFor(x)),L=B?B.L.slice(0,3).reverse():[];if(sk.n!==x.n)sk={n:x.n,i:0,t:Date.now()};if(sk.i>=S.length)sk.i=0;
   return`${S.length?`<div class="sgst"><div>${S.map((b,i)=>`<button data-do="sgskift" data-id="${i}" aria-label="Show your picture from ${sgFra(b.t)}"><i></i></button>`).join('')}</div><span id="sgsd"></span></div>`:''}${L.length?`<div class="sgs3"><span>${siste&&B.s===siste?'Last time':`From ${sgFra(B.L[0].t)}`}</span><div>${L.map(b=>`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="${esc(sbNavn(b))}"><i>${ic(b.sky?'globe':'image')}</i></button>`).join('')}</div></div>`:''}`;
 }
-const sgFest=x=>`<div class="sgfl" id="sgfl" inert><div>${spillIko(x)}<b class="el">${esc(x.n)}</b><span class="m">${x.min>=1?spillTimer(x):''}</span>${x.v||x.s!=='ikke'?spillKnapp(x):''}</div></div>`;
-const sgAlbum=()=>`<div class="sgx"><div class="sgt"><h2>Pictures</h2><p class="m">${fl(SBV.length,'picture')}</p></div><div class="sgp6">${SBV.slice(0,8).map(b=>`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="${esc(sbNavn(b))}"><i>${ic(b.sky?'globe':'image')}</i></button>`).join('')}</div><button class="bt" data-do="sgalle">See all in Screenshots</button></div>`;
+const sgFest=(x,S)=>`<div class="sgfl" id="sgfl" inert><div>${spillIko(x)}<b class="el">${esc(x.n)}</b><span class="m">${x.min>=1?spillTimer(x):''}</span><nav aria-label="Parts of the page">${sgFaneRad(S,false)}</nav>${x.v||x.s!=='ikke'?spillKnapp(x):''}</div></div>`;
+const sgAlbum=()=>`<div class="sgx"><button class="sbk" data-do="sgfane" data-id="bilder" data-sb="${SBV[0].id}" aria-label="Show your pictures from this game"><i>${ic(SBV[0].sky?'globe':'image')}</i></button><p class="m">${stor1(sbDag(SBV[0].t,true))}, ${sbKlokke(SBV[0].t)}</p></div>`;
 
 // Et bilde fra et spill kan være flere megabyte, så det gjøres mindre før det brukes. Ingenting lagres.
 async function skBilde(b){
