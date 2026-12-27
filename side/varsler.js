@@ -15,7 +15,9 @@ function renskVarsler(s){
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
 function varsle(t,{id,T,s='',n,k}){
   if(demo||!loaded)return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
-  if(v.w&&!g&&!playing())if(id==='maaling')winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});else desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});if(!v.m)return;
+  // Kort og rekorder står i varselet om økten, så Windows aldri viser to på rad.
+  const iOkt=t==='kort'&&vValg('okt').w&&(n||etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
+  if(v.w&&!g&&!playing()&&!iOkt)if(id==='maaling')winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});else desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});if(!v.m)return;
   if(g){if(g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
   else{const N=[{id,t,T,s,at:nå,l:false,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N}
   dirty=true;tegnVarsler();
