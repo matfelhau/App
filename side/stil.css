@@ -336,3 +336,6 @@ dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur
 @media(max-width:1000px){.kvn.kvn{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:600px){.kby{flex:none;gap:7px;margin:0}.kvc{flex:none;max-width:50%}.kvc:has(.kby>:nth-child(4)) .kby{flex-wrap:wrap}.krk span{margin-left:0}}
 #dlg .lx{text-align:center;padding:0}
 @media(max-width:600px){.kv .t:has(>.kvc){flex-wrap:wrap}.kv .t>.kvc{max-width:100%}}
+/* Mesterskap */
+.mso ul{list-style:none;margin-top:8px}.mso li{display:flex;align-items:center;gap:13px;min-height:46px;border-bottom:1px solid var(--line)}.mso li:last-child{border:0}.mso li b{flex:1;font-weight:500}.mso li>i{width:21px;height:21px;border-radius:3px;border:1.5px solid light-dark(#b9bcc6,#6a6a74);display:grid;place-items:center;flex:none}.mso .ja>i{background:light-dark(#1b8a4e,#23965a);border-color:transparent;color:#fff}.mso li svg.i{width:14px;height:14px;stroke-width:3}.mso li .m{text-align:right}
+.msb{background:color-mix(in srgb,var(--acc) 12%,var(--card));color:light-dark(#2563d8,#7aa7ff);border-radius:3px;padding:5px 13px;font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center;white-space:nowrap}.msb.ja{background:light-dark(#fff3d1,#4a3a12);color:light-dark(#8a5c00,#ffd674)}.msb svg.i{width:14px;height:14px;fill:currentColor}
