@@ -24,10 +24,10 @@ function slippUnder(x){
 let slippProvd=0;
 async function hentSlipp(){
   const L=(store.slipp||[]).filter(x=>!x.e&&(x.q||x.s)&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
-  try{const R=JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.map(x=>({q:x.q,s:x.s}))),'utf8'));for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>!x.e&&(r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s));if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;nyDato(x,r.d)}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
+  try{const R=JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.map(x=>({q:x.q,s:x.s}))),'utf8'));for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>!x.e&&(r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s));if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;const f=x.d;if(nyDato(x,r.d)&&x.f===f&&x.d)varsle('slipp',{id:'slipp'+x.id+x.d,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']})}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
 }
 // Et spill som er ute, eller som du har hentet gratis, kan rett i køen.
-const koKnapp=(x,g)=>{const y=medNavn(x.n);return iKo(y)>=0?'<b class="m">In your queue</b>':iAlltid(y)>=0?'':`<button class="bt" data-do="${g}" data-id="${esc(x.id)}" aria-label="Add ${esc(x.n)} to your queue">Add to queue</button>`};
+const koKnapp=(x,g)=>{const y=medNavn(x.n);return iKo(y)>=0?`<b class="m">${iLater(y)?'In Later':'In your queue'}</b>`:iAlltid(y)>=0?'':`<button class="bt" data-do="${g}" data-id="${esc(x.id)}" aria-label="Add ${esc(x.n)} to Later">Add to Later</button>`};
 function slippFelt(){
   const L=slippVises();return`<section>${hdr('Coming soon',L.length?'Games you follow':'','<button class="bt" data-do="folg">Follow a game</button>')}${L.length?`<div class="kliste">${L.map(x=>erUte(x)?`<div class="krad"><button class="kns" data-do="slippendre" data-id="${esc(x.id)}"><b class="el">${esc(x.n)}</b><span class="m el">${esc(slippUnder(x))}</span></button>${koKnapp(x,'slippko')}</div>`:`<button class="krad" data-do="slippendre" data-id="${esc(x.id)}"><span><b class="el">${esc(x.n)}</b><span class="m el">${esc(slippUnder(x))}</span></span><b class="${x.d?'':'m'}">${esc(slippTekst(x.d))}</b></button>`).join('')}</div>`:empty('Follow a game that is not out yet.')}</section>`;
 }
