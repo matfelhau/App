@@ -37,8 +37,10 @@ function marked(){
   (mvis==='c'&&H.length?C():T())+`<section class="tb mk">${hdr('All games','A price falls at midnight and rises while you play')}${table(['Game','Price','Since yesterday','Last 30 days','You own'],G.map(g=>{const e=eier(g);return[`<button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&mvis==='t'}">${name(g)}</button>`,ett(naa(K,g)),pst(naa(K,g),igår(g)),mini(K.get(g)),e?`<b>${nf(e)}</b>, worth ${nf(e*naa(K,g))}`:'–']}),'')}</section>`];
 }
 // Fanene i Challenges
-let fane='norge';try{const f=localStorage.getItem('altmulig-fane');if(['league','market','fantasy','pass'].includes(f))fane=f}catch{}
-function utfordringer(){const[u,h]=fane==='norge'?norgeside():fane==='league'?ligaside():fane==='fantasy'?fantasyside():fane==='pass'?passide():marked();return['Challenges',u,`<div class="ss" role="group" aria-label="Challenge">${[['norge','Across Norway'],['market','Game Market'],['league','League'],['fantasy','Fantasy'],['pass','Battle pass']].map(([k,n])=>`<button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${n}</button>`).join('')}</div>`,h]}
+// Battle pass er skjult til Mathias har bestemt om den skal være med. Prøvene slår den på.
+let medPass=false;try{medPass=localStorage.getItem('altmulig-pass')==='1'}catch{}
+let fane='norge';try{const f=localStorage.getItem('altmulig-fane');if(['league','market','fantasy',...(medPass?['pass']:[])].includes(f))fane=f}catch{}
+function utfordringer(){const[u,h]=fane==='norge'?norgeside():fane==='league'?ligaside():fane==='fantasy'?fantasyside():fane==='pass'?passide():marked();return['Challenges',u,`<div class="ss" role="group" aria-label="Challenge">${[['norge','Across Norway'],['market','Game Market'],['league','League'],['fantasy','Fantasy'],...(medPass?[['pass','Battle pass']]:[])].map(([k,n])=>`<button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${n}</button>`).join('')}</div>`,h]}
 // Kaster rader i datafilen som ikke har riktig form, så én ødelagt rad aldri kan stoppe appen.
 function renskUtfordringer(s){
   const tall=Number.isFinite,navn=L=>Array.isArray(L)?[...new Set(L.filter(n=>typeof n==='string'&&n))]:null,dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
