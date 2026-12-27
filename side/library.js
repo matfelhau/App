@@ -18,11 +18,11 @@ function steamBildet(k,id,slag=''){return bilde(k,async()=>{
   try{const u=await desk.fs.readFile(`steambilde:${id}${slag}`);if(u)return u;if(!/^\d{1,10}$/.test(id))return senere();if(playing()){setTimeout(()=>BIL.delete(k),6e4);return''}return await desk.fs.readFile(`varebilde:${id}${slag}`)||senere()}catch{return senere()}})}
 function spillBilde(x){
   if(!own)return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):bhSkjerm(x);
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||bhSkjerm(x);
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
-function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&bildeSteam(x);return s&&steamBildet(`steam:${s.id}/scene`,s.id,'/scene')||own&&!x.sa&&!egetBilde(x)&&!bildeSteam(x)&&bhSkjerm(x,true)||spillBilde(x)}
+function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&bildeSteam(x);return s&&steamBildet(`steam:${s.id}/scene`,s.id,'/scene')||own&&!x.sa&&!egetBilde(x)&&!bildeSteam(x)&&!hoyoBilde(x)&&bhSkjerm(x,true)||spillBilde(x)}
 // Fargen hentes fra ikonet, og gjøres så mørk at hvit tekst alltid kan leses.
 const TON=new Map;
 function spillTone(x){
@@ -39,7 +39,7 @@ const storIko=x=>{const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i clas
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
 function settBilder(rot=document){
-  for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT||e.closest('.plb')?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;const u=valgtFor(store.bildeform,x)?.[e.dataset.stp?'s':'l'];if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
+  for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT||e.closest('.plb')?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
 }
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));

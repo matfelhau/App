@@ -13,9 +13,10 @@ const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return;try{await des
 const oqSett=o=>{store.opptak={...oq(),...o};save();oqSend().then(()=>{oqNr=-1;oqLes()});draw()};
 // Kalles for hver måling. Bare et spill som står foran akkurat nå, blir meldt, med navnet på programmet.
 // Sangen Spotify spiller, følger med til klippet når Music history er på. Målingen er den MAYA alt gjør.
-let oqSang=null;const oqLytt=m=>{oqSang=lyMed(m)&&m.t?{v:[m.t,m.a||''].map(t=>String(t).replace(/\s+/g,' ').trim().slice(0,120)),t:Date.now()}:null},oqSangNaa=()=>lyPaa()&&oqSang&&Date.now()-oqSang.t<7e4?oqSang.v:undefined;
+let oqSang=null;const oqLytt=m=>{oqSang=lyMed(m)&&m.t?{v:[m.t,m.a||'',lyAppen(m)].map(t=>String(t).replace(/\s+/g,' ').trim().slice(0,120)),t:Date.now()}:null},oqSangNaa=()=>lyPaa()&&oqSang&&Date.now()-oqSang.t<7e4?oqSang.v:undefined;
 // Slettes musikkhistorikken, går sangene på klippene også. Svaret er det som må til for å angre.
-const oqSangBort=()=>{oqSang=null;if(!own||!store.opptak)return()=>{};const skriv=t=>desk.fs.writeFile('opptaksang:',t).then(()=>{oqNr=-1;oqVent=0}),f=desk.fs.readFile('opptakliste:','utf8').then(async t=>{const F=Object.fromEntries(JSON.parse(t).l.filter(x=>x.sang).map(x=>[x.id,x.sang]));await skriv('');return F});f.catch(e=>say('Couldn’t remove the songs from your clips: '+grunn(e)));return()=>f.then(F=>Object.keys(F).length&&skriv(JSON.stringify(F))).catch(()=>{})};
+// A er musikkappene det gjelder, og uten A gjelder det alle.
+const oqSangBort=A=>{oqSang=null;if(!own)return()=>{};const skriv=t=>desk.fs.writeFile('opptaksang:',t).then(()=>{oqNr=-1;oqVent=0}),f=desk.fs.readFile('opptakliste:','utf8').then(async t=>{const L=JSON.parse(t||'{"l":[]}').l.filter(x=>x.sang&&(!A||A.includes(x.sang[2]||'Spotify')));if(!A)await skriv('');else if(L.length)await skriv(JSON.stringify(Object.fromEntries(L.map(x=>[x.id,null]))));return Object.fromEntries(L.map(x=>[x.id,x.sang]))});f.catch(e=>/ENOENT/.test(e.message)||say('Couldn’t remove the songs from your clips: '+grunn(e)));return()=>f.then(F=>Object.keys(F).length&&skriv(JSON.stringify(F))).catch(()=>{})};
 function oqMaal(m){if(m.k!=='t'||!own||!oqPaa()&&!oq().bilde)return;const G=playing();if(G&&m.n&&!m.t)desk.fs.writeFile('opptakspill:',JSON.stringify({n:vis(G.n),exe:m.n,sang:oqSangNaa()})).catch(()=>{})}
 function oqStatus(t){
   let o;try{o=JSON.parse(t)}catch{return}const f=OQ;OQ=o;

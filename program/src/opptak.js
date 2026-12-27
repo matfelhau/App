@@ -160,8 +160,8 @@ module.exports=d=>{
     sperr=null;if(!V.paa){bruddet='';stopp('slått av');
       // Også når opptak er av, lages det som lå igjen etter et krasj, ferdig. Da lastes det aldri ned noe.
       if(!hentet)finnes(exe).then(j=>{if((j||d.ffmpeg)&&!hentet){hentet=arbeid();return gjenopprett()}}).catch(()=>{})}else{klar().then(()=>{if(hentet!==arbeid()){hentet=arbeid();return gjenopprett()}}).catch(()=>{});if(sisteSpill)spill(sisteSpill)}if(['tast','okttast','bilde','bildetast'].some(k=>før[k]!==V[k]))d.taster();status();return true};
-  // Sangen som gikk da klippet ble lagret, [sang, artist]. Siden sender den bare når Music history er på. Uten innhold slettes den fra alle klipp, og {id: sang} setter den tilbake.
-  const erSang=x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==='string'&&t.length<121)&&!!x[0],sanger=t=>{const o=t?JSON.parse(t):{};if(!t&&S)S.sang=undefined;for(const x of lesListe())if(!t)delete x.sang;else if(erSang(o[x.id]))x.sang=o[x.id];skrivListe();status();return true};
+  // Sangen som gikk da klippet ble lagret, [sang, artist, app]. Siden sender den bare når Music history er på. Uten innhold slettes den fra alle klipp, {id: null} sletter fra ett, og {id: sang} setter den tilbake.
+  const erSang=x=>Array.isArray(x)&&(x.length===2||x.length===3)&&x.every(t=>typeof t==='string'&&t.length<121)&&!!x[0],sanger=t=>{const o=t?JSON.parse(t):{};let ny=false;if(S)S.sang=undefined;for(const x of lesListe())if(!t||o[x.id]===null){if(x.sang){delete x.sang;ny=true}}else if(erSang(o[x.id])){x.sang=o[x.id];ny=true}if(ny){skrivListe();status()}return true};
   const finn=id=>{const x=lesListe().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
   const slett=async I=>{for(const id of I.split(',')){const x=finn(id);for(const f of[x.f,x.k])if(f&&await finnes(f))await d.papirkurv(f);await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x)}skrivListe();status();return true};
   // Et utsnitt av noe som er tatt opp. Bildet kopieres, så det begynner på nærmeste hele bilde, høyst to sekunder før.
