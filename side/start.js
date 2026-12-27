@@ -4,7 +4,7 @@ const dur=m=>{m=Math.floor(m+.05);const e=egenTid(m);if(e)return e;const h=Math.
 const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k)},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)},until=s=>Math.round((from(s)-dayAt(0))/864e5);
 const PER=[[7,'Last 7 days'],[30,'Last 30 days'],[365,'Last year'],[0,'All time']],WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],CATS=['Spill','Video','Nett','AI','Prat','Musikk','Lage','Annet'],HIDE='Ikke mål';
 // Typene og noen navn ligger på norsk i data.json, og skal bli der. De oversettes bare når de vises.
-const EN={Spill:'Games',Nett:'Web',Prat:'Chat',Musikk:'Music',Lage:'Create',Annet:'Other','Ikke mål':'Hidden'},visT=c=>has(EN,c)?EN[c]:c,VN={Filutforsker:'File Explorer','Windows-app':'Windows app',Spillkveld:'Game night','Alt mulig':'MAYA'},vis=n=>has(VN,n)?VN[n]:n;
+const EN={Spill:'Games',Nett:'Web',Prat:'Chat',Musikk:'Music',Lage:'Create',Annet:'Other','Ikke mål':'Hidden'},visT=c=>has(EN,c)?EN[c]:c,VN={Filutforsker:'File Explorer','Windows-app':'Windows app',Spillkveld:'Game night','Alt mulig':'MAYA'},visEkte=n=>has(VN,n)?VN[n]:n,vis=n=>has(store.apps,n)&&store.apps[n]?.navn||visEkte(n);
 const fl=(n,a,b=a+'s')=>`${nf(n)} ${n===1?a:b}`,lav=s=>/^(Today|Yesterday)$/.test(s)?s.toLowerCase():s;
 const PAGES=[['oversikt','Overview','layout-grid'],['spill','Games','gamepad-2'],['pc-tid','PC time','monitor'],['okter','Sessions','history'],['samlekort','Cards','layers'],['snarveier','Shortcuts','zap'],['challenges','Challenges','trophy'],['innstillinger','Settings','settings']],GAMLE={hjem:'oversikt',tidsbruk:'pc-tid',pc:'oversikt',ai:'oversikt'};
 
