@@ -48,10 +48,10 @@ function medStart(n){
   const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));const ut=A.filter(l=>!erApen(l));if(ut.length)kveldStart(ut);ut.forEach((l,i)=>setTimeout(launch,i*500,l));
 }
 /* Kopi hver dag på en annen disk. store.diskkopi='D:', store.diskkopiT=tiden den sist gikk bra */
-let diskFeil='',diskProvd=0,diskFeilN=0,galtNaa='';
+let diskFeil='',diskProvd=0,diskFeilN=0,galtNaa=null; // null: merket kan stå igjen fra før siden ble lastet på nytt, så det tas bort første gang
 // Går kopien galt to ganger på rad, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
 function diskGalt(){
-  const d=store.diskkopi,på=!!d&&!!diskFeil&&diskFeilN>1,hva=!på?'':info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`Disk ${d} isn’t connected`:`Disk ${d} ${diskFeil.replace(/\.$/,'')}`,t=på?`Today’s copy wasn’t saved\n${hva}`:'';
+  const d=store.diskkopi,på=!!d&&!!diskFeil&&diskFeilN>1,hva=!på?'':info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`Disk ${d} isn’t connected`:/full/.test(diskFeil)?`Disk ${d} is full`:`Disk ${d} can’t be written to right now`,t=på?`Today’s copy wasn’t saved\n${hva}`:'';
   if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T:'Today’s copy wasn’t saved',s:hva+'. MAYA tries again every hour',k:['Settings','#innstillinger'],stille:true});
   const i=new Image;i.onload=()=>{if(galtNaa!==t)return;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(i,0,0,32,32);x.fillStyle='#d92d20';x.beginPath();x.arc(22,10,10,0,7);x.fill();x.fillStyle='#fff';x.fillRect(20.5,4,3,8);x.fillRect(20.5,13.5,3,3);skall('galt',t+'|'+c.toDataURL('image/png'))};i.src=icon();
 }
