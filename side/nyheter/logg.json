@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.88.1",
+  "n": [
+   "Short rounds in Claude Code and Codex now count with their real time",
+   "MAYA starts saving more numbers for the big statistics page: messages, tools, lines of code and tokens per model",
+   "Minecraft: what you killed, mined and crafted is saved for each session",
+   "Also saved from now on: how often you switch program, the hardest your PC has worked, restarts, GB downloaded, and how long programs use the microphone and camera. Only numbers, never sound or pictures"
+  ],
+  "r": [],
+  "d": "2026-12-27T22:52Z"
+ },
+ {
   "v": "0.87.0",
   "n": [
    "AI has its own page: who is working, who waits for you, and every agent under each session",
