@@ -38,7 +38,7 @@ function fjernTid(n,s,før){
   }cur=null}
 const startetHer=x=>{sistStartet={id:x.id,t:Date.now()};medStart(x.m||x.n)};
 function spillVakt(){
-  if(!own)return;const G=playing(),s=G?'1':'';if(G)sistSpill={n:G.n,t:Date.now()};else if(venterKopi){const v=venterKopi;venterKopi=null;gaaTilbake(v)}if(s!==spillerSendt){spillerSendt=s;skall('spiller',s);if(!s)linje()}
+  if(!own)return;const G=playing(),s=G?'1':sistSpill&&Math.abs(Date.now()-sistSpill.t)<6e5?'2':'';if(G)sistSpill={n:G.n,t:Date.now()};else if(venterKopi){const v=venterKopi;venterKopi=null;gaaTilbake(v)}if(s!==spillerSendt){spillerSendt=s;skall('spiller',s);if(!G){linje();if(Math.abs(Date.now()-kopiT)>6e5)kopiT=0}}
   if(G&&sistStartet&&Date.now()-sistStartet.t<9e5&&finnSpill(sistStartet.id)?.m===G.n){sistStartet=null;if(store.gjem!==false)skall('gjem')}
 }
 // Programmene i en gruppe åpnes sammen med spillene du har valgt. store.medspill={gruppe: [navn uten tegn]}
@@ -66,7 +66,7 @@ async function slettDisk(D){
 function spørSlettDisk(){const d=store.slettdisk?.find(d=>info?.disks.some(x=>x[0]===d));if(!d||$('dlg').open)return;store.slettdisk=store.slettdisk.filter(x=>x!==d);store.kopidisk=[...new Set([...(store.kopidisk||[]),d])];save();bekreft(`Delete the old copies on ${d}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
 async function diskKopi(nå){
   if(own&&loaded)spørSlettDisk();
-  if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Date.now()-diskProvd<36e5))return;diskProvd=Date.now();
+  if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Math.abs(Date.now()-diskProvd)<36e5))return;diskProvd=Date.now();
   try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';save()}catch(e){diskFeil=grunn(e)}if(page==='innstillinger')soft();
 }
 const diskRad=(row,sw)=>{

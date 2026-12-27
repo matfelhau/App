@@ -38,7 +38,7 @@ function loggAiTid(id,x,fra){
 }
 function loggAi(){
   for(const x of ais){
-    const id=x.a+x.id;if(x.t<(store.fra||0))continue;const d=day(x.t),A=d.ak||={},g=A[id],i=store.days[key(+new Date(x.t)-864e5)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
+    const id=x.a+x.id;if(x.t<(store.fra||0))continue;const d=day(x.t),A=d.ak||={},g=A[id],i=store.days[pluss(key(x.t),-1)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
     if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,sist);A[id]=[x.a,x.w||'',Math.min(s,g?.[2]??s),x.t];dirty=true}
 }
 function loggTungt(f,nå=Date.now()){

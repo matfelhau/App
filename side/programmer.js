@@ -2,7 +2,7 @@
 // pq er det du søker etter, og typeInne er typen ringen viser programmene i.
 let pq='',typeInne='';
 // Egne typer ligger i store.typer=[{n: navn, f: farge}]. Programmene peker på navnet, slik de gjør på de andre typene.
-const FARGER=[['gr','Green'],['or','Orange'],['bl','Blue'],['li','Purple'],['tu','Teal'],['ro','Pink'],['ga','Grey']];
+const FARGER=[['gr','Green'],['or','Orange'],['bl','Blue'],['li','Purple'],['tu','Teal'],['ro','Pink'],['ga','Grey'],['rd','Red'],['sn','Mustard'],['ol','Olive'],['nv','Navy'],['br','Brown']];
 const egneTyper=()=>store.typer||[],alleTyper=()=>[...CATS.slice(0,-1),...egneTyper().map(t=>t.n),CATS.at(-1)];
 function renskTyper(s){
   if(s.typer===undefined)return;const S=new Set([...CATS,HIDE].flatMap(c=>[c,visT(c)]).map(x=>x.toLowerCase()));
