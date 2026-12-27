@@ -5,7 +5,7 @@ const sideAdr=n=>'#spill/'+encodeURIComponent(n),tilSpill=(n,h=esc(vis(n)))=>`<a
 const spillTopp=(h,mer='')=>`<section class="hs"><div class="he" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:storIko(h)}<div><h2>${mer?tilSpill(sideFor(h),esc(h.n)):esc(h.n)}</h2><p>${mer&&h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${sistSpilt(h,!mer)}</p><div class="hk">${h.v||h.s!=='ikke'?spillKnapp(h,true):''}${mer}${own?`<button class="bt gl2" data-do="bbilde" data-id="${esc(h.id)}">${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}</div></div></div></section>`;
 // «Played 9 days ago for 1 h 38 min.» Lengden er den siste økten.
 function sistSpilt(h,lengde){
-  const t=spillDag(h),i=h.m?mins(0,'a:'+h.m):0;if(i>=1)return kjorer(h)?`${dur(i)} today.`:`You played for ${dur(i)} earlier today.`;if(!h.sist)return'No time yet.';
+  const t=spillDag(h),i=h.m?mins(0,'a:'+h.m):0;if(i>=1)return kjorer(h)?`${dur(i)} today.`:`You played for ${dur(i)} earlier today.`;if(!h.sist)return h.min>=1?'Played before MAYA.':'No time yet.';
   const o=lengde&&gameSess().findLast(s=>s.n===h.m),f=o&&key(o.e)===key(h.sist)?` for ${dur(o.m)}`:'';return t.startsWith('Played')?`You ${t.toLowerCase()}${f}.`:/ago$/.test(t)?`You played ${t}${f}.`:`You last played on ${t}${f}.`;
 }
 // Den lengste rekken med dager på rad, og måneden den sluttet i.
