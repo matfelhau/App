@@ -32,7 +32,7 @@ async()=>{ // Håndtaket
 async()=>{ // Strekk, prikker og plass
  const p=await apne(full(),'oversikt');ok('lengst uten pause',await p.locator('.strk').count()===1&&/Without a break\s*2 h 44 min/.test(await p.getAttribute('.col >> nth=4','data-tip')),await p.getAttribute('.col >> nth=4','data-tip'));
  const n=await p.locator('.hnd').count();ok('prikker, høyst fem',n>=1&&n<=5,n);await p.hover('.hnd >> nth=0');await p.clock.runFor(100);ok('prikken sier hva',/Longest session in Alfa/.test(await p.t('#titt')),await p.t('#titt'));
- await p.hover('.kf >> nth=0');await p.clock.runFor(300);ok('plassen i måneden',/Longest day this month1\. Today/.test(await p.t('#titt')),await p.t('#titt'));ok('de tre øverste tar over linjen',/Longest day this month/.test(await p.t('.kp>div >> nth=0')),await p.t('.kp'));await bilde(p,'dv5');await p.context().close();
+ await p.hover('.kf >> nth=0');await p.clock.runFor(300);ok('plassen i måneden',/Longest day this month$/.test(await p.t('#titt')),await p.t('#titt'));ok('de tre øverste tar over linjen',/Longest day this month/.test(await p.t('.kp>div >> nth=0')),await p.t('.kp'));await bilde(p,'dv5');await p.context().close();
  const q=await apne(full({pcti:undefined}),'oversikt');ok('eldre målinger uten nøyaktige pauser: ingen strek',!await q.locator('.strk').count());await q.context().close()},
 async()=>{ // Første dag, og ødelagt
  const p=await apne(data({[dag(0)]:{Alfa:20}},{apps:sp('Alfa')}),'oversikt');await p.selectOption('#dagform','sum');await p.clock.runFor(60);await rent(p,'første dag');ok('ingenting å måle mot',!await p.locator('[data-do=dagmot]').count());await p.context().close();

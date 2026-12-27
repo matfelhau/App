@@ -13,7 +13,7 @@ function mandagFelt(velg=''){
 // Ingenting spilles: de samme fire spillene som i Your games, med store bilder. Da vises ikke Your games lenger nede.
 const storRad=()=>{const R=dineSpill(true);return R?`<section class="hs">${R}</section>`:''};
 // Er et spill åpent, står det øverst, også når du har vært lenge i MAYA.
-const opptattFelt=()=>(aapentSpill()?naaFelt():'')||okta()||naaFelt()||dagStart();
+const opptattFelt=()=>(aapentSpill()?naaFelt():'')||okta()||naaFelt()||mandagFelt()&&dagStart()||aarFelt()||dagStart();
 /* ---------- Rutene etter en økt. Pila i hver rute bytter hva som står der. ---------- */
 // store.oktrute er det du har valgt for de tre rutene. Har valget ikke noe å vise, står det vanlige der.
 const oktValgte=()=>Array.from({length:3},(_,i)=>{const v=Array.isArray(store.oktrute)?store.oktrute[i]:null;return typeof v==='string'&&v?v:null});
