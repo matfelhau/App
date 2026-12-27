@@ -75,7 +75,7 @@ function spillVelger(S){
 function oktside(){
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));
   const L=S0.filter(x=>(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse();
-  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delV?`${{0:'at night',6:'in the morning',12:'in the afternoon',18:'in the evening'}[delV]}.`:'in total.'}`:'Every time you play, it becomes a session.',spillVelger(S0),
+  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delV?`${{0:'at night',6:'in the morning',12:'in the afternoon',18:'in the evening'}[delV]}.`:'in total.'}`:'Every time you play, it becomes a session.',(S0.length?datoKnapp():'')+spillVelger(S0),
   maneder(S0,L)||(slettet?`<section>${slettRad(slettet.k)}</section>`:'')||`<section>${tomSide('gamepad-2','No sessions yet',NOSES,seSpill)}</section>`];
 }
 // Linjen øverst når du har rullet ned: måneden du ser på, og veien opp igjen.

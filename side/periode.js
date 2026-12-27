@@ -1,0 +1,71 @@
+/* Perioden på Games og PC time: de faste valgene, dine egne datoer, en måned, eller en av de siste ukene. Settes inn foran start.js av build.py. */
+// peri er perioden du har valgt selv: {fra, til} som 'ÅÅÅÅ-MM-DD', og m når det er en måned. null er et av de faste valgene i PER.
+// perApen er '' når menyen er lukket, 'd' når den viser datoer og 'm' når den viser måneder. perV er datoene du holder på å velge.
+let peri=null,perApen='',perM='',perV=[],motV='f';
+const valgtPeri=()=>{if(!peri)return null;const nå=key(Date.now());return peri.m&&peri.m>=nå.slice(0,7)?{...peri,til:nå}:peri},pB=()=>{const p=valgtPeri();return p?-until(p.til):0};
+const len=()=>{const p=valgtPeri();return p?until(p.til)-until(p.fra)+1:per||Math.max(7,age()+1)};
+// Med to like år i navnet står året bare én gang, og i år står det ikke.
+function pspenn(a,b){
+  const A=from(a),B=from(b),å=B.getFullYear()===new Date().getFullYear()&&A.getFullYear()===B.getFullYear()?{}:{year:'numeric'};
+  return a===b?fmt(B,{...SH,...å}):`${fmt(A,A.getFullYear()!==B.getFullYear()?{...SH,year:'numeric'}:A.getMonth()===B.getMonth()?{day:'numeric'}:SH)}–${fmt(B,{...SH,...å})}`;
+}
+const plab=()=>{const p=valgtPeri();return!p?PER.find(q=>q[0]===per)[1]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>valgtPeri()?plab():plab().toLowerCase();
+// Forrige periode vises bare når det finnes målinger for hele den perioden.
+const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n-1;
+// De samme dagene i fjor: 52 uker før, så ukedagene er like.
+const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,skift=()=>motV==='a'&&kanFjor()?364:prev()?len():kanFjor()?364:0;
+const kanMot=()=>!!peri||per>0&&per<=30&&skift()>0;
+function velgPeri(p,n){peri=p;if(!p&&n!==undefined){per=n;try{localStorage.setItem('altmulig-periode',per)}catch{}}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
+const pilKnapp=(gjør,d,t,av)=>`<button class="kpl" data-do="${gjør}" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
+// Rutene i en måned. av sier om dagen ikke kan velges, og trykt om den er valgt.
+function kalRuter(ym,gjør,av,klasse){
+  const[y,m]=ym.split('-'),s=new Date(+y,m-1,1),n=new Date(+y,+m,0).getDate();
+  return`<div class="kag">${WD.map(d=>`<span>${d.slice(0,2)}</span>`).join('')}${'<i></i>'.repeat((s.getDay()+6)%7)}${Array.from({length:n},(_,i)=>{const k=`${ym}-${p2(i+1)}`,c=klasse(k);return`<button data-do="${gjør}" data-id="${k}" class="${c}" ${av(k)?'disabled':''} aria-pressed="${/\bvd\b/.test(c)}" aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}">${i+1}</button>`}).join('')}</div>`;
+}
+function perMeny(){
+  const nå=key(Date.now()),først=key(dayAt(Math.max(0,age()))),[a,b=a]=[...perV].sort(),dager=a?until(b)-until(a)+1:0,å=+perM.slice(0,4);
+  const kal=perApen==='d'?`<div class="kat"><b>${fmt(from(perM+'-01'),{month:'long',year:'numeric'})}</b>${pilKnapp('perbla',-1,'Month before',perM<=først.slice(0,7))}${pilKnapp('perbla',1,'Month after',perM>=nå.slice(0,7))}</div>${kalRuter(perM,'perdag',k=>k>nå||k<først,k=>k===a||k===b?`vd ${a===b?'':k===a?'vf':'vt'}`:k>a&&k<b?'vm':'')}<div class="pes"><span class="m">${dager?fl(dager,'day'):'Pick the first and the last day'}</span><button class="bt" data-do="pervis" ${dager?'':'disabled'}>Show</button></div>`
+    :`<div class="kat"><b>${å}</b>${pilKnapp('perbla',-12,'Year before',å<=+først.slice(0,4))}${pilKnapp('perbla',12,'Year after',å>=+nå.slice(0,4))}</div><div class="pea">${Array.from({length:12},(_,i)=>{const m=`${å}-${p2(i+1)}`;return`<button data-do="permnd" data-id="${m}" aria-pressed="${valgtPeri()?.m===m}" aria-label="${fmt(from(m+'-01'),{month:'long',year:'numeric'})}" ${m<først.slice(0,7)||m>nå.slice(0,7)?'disabled':''}>${fmt(from(m+'-01'),{month:'short'}).slice(0,3)}</button>`}).join('')}</div>`;
+  return`<div class="kal pem" role="dialog" aria-label="Choose a period"><div class="pev">${PER.map(([n,t])=>`<button data-do="per" data-id="${n}" aria-pressed="${!peri&&per===n}">${t}</button>`).join('')}</div><div class="ss" role="group" aria-label="Choose by">${[['d','Dates'],['m','Months']].map(([k,t])=>`<button data-do="permodus" data-id="${k}" aria-pressed="${perApen===k}">${t}</button>`).join('')}</div>${kal}</div>`;
+}
+const period=()=>`<span class="kalw pew"><button class="bt" id="per" data-do="perapne" data-per="${peri?'egen':per}" aria-label="Period, ${esc(plab())}" aria-expanded="${!!perApen}">${ic('calendar')}<span>${esc(plab())}</span>${ic('chevron-down')}</button>${perApen?perMeny():''}</span>`;
+/* De fire siste ukene på rad. Bare når du ser på sju dager som er en av dem. */
+function ukeRekka(f){
+  const N=len(),b0=pB();if(N!==7||b0%7||b0>21||age()<7)return'';
+  const U=[3,2,1,0].filter(u=>age()>=u*7+6);return U.length<2?'':`<div class="urk" role="group" aria-label="Weeks" style="--n:${U.length}">${U.map(u=>`<button data-do="peruke" data-id="${u}" aria-pressed="${b0===u*7}"><span class="m">${pspenn(key(dayAt(u*7+6)),key(dayAt(u*7)))}</span><b>${dur(span(u*7+6,u*7,f))}</b></button>`).join('')}</div>`;
+}
+const PERDO={
+  perapne:()=>{perApen=perApen?'':peri?.m?'m':'d';perV=peri&&!peri.m?[peri.fra,peri.til]:[];perM=(valgtPeri()?.til||key(Date.now())).slice(0,7);draw()},per:n=>velgPeri(null,+n),permodus:k=>{perApen=k;draw()},
+  perbla:d=>{const nå=key(Date.now()).slice(0,7),f=key(dayAt(Math.max(0,age()))).slice(0,7);perM=[[mndFlytt(perM,+d),f].sort()[1],nå].sort()[0];draw();if(document.activeElement===document.body)document.querySelector('.pem .kpl:enabled')?.focus({preventScroll:true})},
+  perdag:k=>{perV=perV.length===1?[perV[0],k]:[k];draw()},pervis:()=>{const[a,b=a]=[...perV].sort();if(a)velgPeri({fra:a,til:b})},
+  permnd:m=>{const f=key(dayAt(Math.max(0,age())));velgPeri({fra:[m+'-01',f].sort()[1],til:pluss(mndFlytt(m,1)+'-01',-1),m})},
+  peruke:u=>{+u?velgPeri({fra:key(dayAt(u*7+6)),til:key(dayAt(u*7))}):velgPeri(null,7);document.querySelector(`[data-do=peruke][data-id="${u}"]`)?.focus({preventScroll:true})}};
+document.addEventListener('click',e=>{if(perApen&&e.target.isConnected&&!e.target.closest?.('.pew')){perApen='';draw()}if(datoM&&e.target.isConnected&&!e.target.closest?.('.gdw')){datoM='';draw()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(perApen){perApen='';draw();$('per')?.focus()}else if(datoM){datoM='';draw();document.querySelector('[data-do=datoapne]')?.focus()}});
+addEventListener('hashchange',()=>{perApen='';datoM=''});
+/* Gå til en dato i Sessions: skriv den, eller pek i kalenderen. */
+let datoM='',datoQ='';
+const MNDER=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],MNDNO={mai:5,okt:10,des:12};
+// «14 nov», «nov 14», «14.11», «14/11/2025», «2026-11-14», «today» og «yesterday». Uten år er det den siste gangen datoen var. Svaret er 'ÅÅÅÅ-MM-DD' eller ''.
+function lesDato(t){
+  t=t.trim().toLowerCase();if(t==='today')return key(dayAt(0));if(t==='yesterday')return key(dayAt(1));
+  const mnd=s=>/^\d+$/.test(s)?+s:MNDNO[s.slice(0,3)]||MNDER.indexOf(s.slice(0,3))+1;let d,m,y,x;
+  if(x=/^(\d{4})-(\d\d?)-(\d\d?)$/.exec(t))[y,m,d]=[+x[1],+x[2],+x[3]];
+  else if(x=/^(\d\d?)(?:st|nd|rd|th)?[\s./-]*(\d\d?|[a-z]{3,})\.?(?:[\s./,-]+(\d{4}|\d\d))?$/.exec(t))[d,m,y]=[+x[1],mnd(x[2]),x[3]?+x[3]:0];
+  else if(x=/^([a-z]{3,})\.?\s*(\d\d?)(?:[\s,]+(\d{4}))?$/.exec(t))[d,m,y]=[+x[2],mnd(x[1]),x[3]?+x[3]:0];else return'';
+  if(y&&y<100)y+=2000;const nå=new Date(),lag=å=>{const D=new Date(å,m-1,d);return m>0&&D.getMonth()===m-1&&D.getDate()===d?key(D):''};if(y)return lag(y);
+  for(let i=0;i<9;i++){const k=lag(nå.getFullYear()-i);if(k&&k<=key(nå))return k}return'';
+}
+const datoOkter=k=>gameSess().filter(x=>key(x.s)===k),datoSvar=t=>{if(!t.trim())return'';const k=lesDato(t);if(!k)return'For example 14 Nov';const L=datoOkter(k);return L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))}`:'No sessions that day'};
+function datoKal(){
+  const S=new Set(gameSess().map(x=>key(x.s))),F=[...S].sort(),nå=key(Date.now()).slice(0,7),v=lesDato(datoQ);
+  return`<div class="kat"><b>${fmt(from(datoM+'-01'),{month:'long',year:'numeric'})}</b>${pilKnapp('datobla',-1,'Month before',datoM<=(F[0]||nå).slice(0,7))}${pilKnapp('datobla',1,'Month after',datoM>=nå)}</div>${kalRuter(datoM,'datogaa',k=>!S.has(k),k=>k===v?'vd':'')}`;
+}
+const datoKnapp=()=>`<span class="kalw gdw"><button class="bt" data-do="datoapne" aria-expanded="${!!datoM}">${ic('calendar')}Go to date</button>${datoM?`<div class="kal gdk" role="dialog" aria-label="Go to a date"><div class="gdf"><input class="in" id="gdato" value="${esc(datoQ)}" placeholder="14 Nov" aria-label="Date" autocomplete="off" maxlength="30"><span class="m" id="gsvar" aria-live="polite">${datoSvar(datoQ)}</span></div><div id="gkal">${datoKal()}</div></div>`:''}</span>`;
+const datoGaa=k=>{if(!datoOkter(k).length)return;datoM='';datoQ='';UDO.ukokt(k);if(page==='okter')draw()};
+const DATODO={datoapne:()=>{datoM=datoM?'':key(Date.now()).slice(0,7);datoQ='';draw();$('gdato')?.focus()},datobla:d=>{datoM=mndFlytt(datoM,+d);$('gkal').innerHTML=datoKal();document.querySelector(`#gkal .kpl[data-id="${d}"]:enabled`)?.focus({preventScroll:true})},datogaa:datoGaa};
+document.addEventListener('input',e=>{if(e.target.id==='gdato'){datoQ=e.target.value;const k=lesDato(datoQ);if(k&&k<=key(Date.now()))datoM=k.slice(0,7);$('gsvar').textContent=datoSvar(datoQ);$('gkal').innerHTML=datoKal()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const k=lesDato(datoQ);if(k)datoGaa(k)}});
+addEventListener('resize',()=>plasserKal());
+// Menyene i overskriften holder seg inne på siden, uansett hvor knappen står.
+function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}
