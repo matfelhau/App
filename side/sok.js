@@ -56,7 +56,7 @@ const hopp=n=>{if(demo)return say(`In the app on your PC, ${n} would come to the
 const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.includes('dark')&&!/light/.test(getComputedStyle(document.documentElement).colorScheme)||document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches;
 function tomtSok(){
   const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
-  return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[]),
+  return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(sqbSiste()||(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[])),
     ['Do something',[q?[ic('play'),`Start ${vis(q).toLowerCase()}`,'',()=>openAll(q)]:[ic('play'),'Set up game night','',()=>linkForm('Game night')],[ic('plus'),'New shortcut','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])],'svg4']];
 }
 /* ---------- Legg et program i en gruppe ---------- */

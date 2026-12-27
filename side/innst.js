@@ -58,8 +58,14 @@ function tilMed(f,a,b){
   for(const k of Object.keys(b)){const v=b[k],g=a?.[k];if(typeof v==='number'){const d=v-(Number(g)||0);if(d)f[k]=(Number(f[k])||0)+d}else if(v&&typeof v==='object')f[k]=tilMed(f[k]&&typeof f[k]==='object'?f[k]:Array.isArray(v)?[]:{},g,v);else if(v!==g)f[k]=v}
   return f;
 }
+// Legger tilbake bare det slettingen endret, fra etter til før, og lar alt nytt i nå stå.
+function trefletting(før,etter,nå){
+  const J=x=>JSON.stringify(x),kopi=x=>x===undefined?x:structuredClone(x),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);if(J(før)===J(etter))return kopi(nå);if(J(nå)===J(etter))return kopi(før);
+  if(Array.isArray(før)&&Array.isArray(nå)){const E=new Set((etter||[]).map(J)),N=new Set(nå.map(J)),F=new Set(før.map(J));return kopi([...før.filter(x=>!E.has(J(x))||N.has(J(x))),...nå.filter(x=>!E.has(J(x))&&!F.has(J(x)))])}
+  if(!obj(før)||!obj(nå))return kopi(nå===undefined?før:nå);const f={};for(const k of new Set([...Object.keys(før),...Object.keys(nå)])){const v=trefletting(før[k],etter?.[k],nå[k]);if(v!==undefined)f[k]=v}return f;
+}
 function medNytt(før,etter,nå){
-  const f=structuredClone(før);f.days=tilMed(f.days,etter.days,nå.days);const G=new Map((etter.sess||[]).map(x=>[x.n+'|'+x.s,x]));
+  const uten=({days,sess,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};f.days=tilMed(f.days,etter.days,nå.days);const G=new Map((etter.sess||[]).map(x=>[x.n+'|'+x.s,x]));
   for(const x of nå.sess||[]){const g=G.get(x.n+'|'+x.s);if(!g)f.sess.push(structuredClone(x));else if(x.m!==g.m||x.e!==g.e){const i=f.sess.findIndex(y=>y.n===x.n&&y.s===x.s);if(i>=0)f.sess[i]=structuredClone(x)}}
   f.sess.sort((x,y)=>x.s-y.s);return f;
 }
@@ -80,8 +86,10 @@ async function slettNoe(N){
 }
 // Tar det bort i hver kopi på denne PC-en. Kopiene på en annen disk kan bare slettes hele, så der lages en ny med en gang.
 async function slettFraKopier(N,navn){
-  $('dlg').close();let feil=0;for(const f of[...KOPIER,FOER]){const d=await lesFil(DIR+f);if(!d)continue;try{await desk.fs.writeFile(DIR+f+'.tmp',JSON.stringify(slettMaalt(d,N)),'utf8');await desk.fs.rename(DIR+f+'.tmp',DIR+f)}catch{feil++}}
-  store.tilbakeT=undefined;store.tilbakeM=undefined;const D=kopidisker();if(D.length){if(!await slettDisk(D))return;diskProvd=0;await diskKopi(true)}save();draw();say(feil?`${fl(feil,'copy','copies')} couldn’t be changed. Try again in a moment.`:`${navn} ${N.length>1?'are':'is'} gone from the copies too.`);
+  $('dlg').close();let feil=0,uleste=0;let S=[];try{S=JSON.parse(await desk.fs.readFile('skadet:','utf8')).map(n=>'/'+n)}catch{}
+  const L=await Promise.all([...KOPIER,FOER,...utgaveKopier(),...S].map(async f=>{try{return[f,await desk.fs.readFile(DIR+f,'utf8')]}catch(e){if(!gone(e))feil++;return[f,null]}}));
+  for(const[f,t]of L){if(t===null)continue;const d=tolk(t);if(!d){uleste++;continue}try{await desk.fs.writeFile(DIR+f+'.tmp',JSON.stringify(slettMaalt(d,N)),'utf8');await desk.fs.rename(DIR+f+'.tmp',DIR+f)}catch{feil++}}
+  store.tilbakeT=undefined;store.tilbakeM=undefined;const D=kopidisker();if(D.length){if(!await slettDisk(D))return;diskProvd=0;await diskKopi(true)}save();draw();const rest=uleste?` ${fl(uleste,'copy is','copies are')} damaged and couldn’t be checked.`:'';if(feil){undone=()=>slettFraKopier(N,navn);return say(`${fl(feil,'copy','copies')} couldn’t be changed, so the old time is still there.${rest}`,true,'Try again')}say(`${navn} ${N.length>1?'are':'is'} gone from the copies too.${rest}`);
 }
 /* ---------- What's new ---------- */
 // Tegningen til venstre følger det nyheten handler om.
