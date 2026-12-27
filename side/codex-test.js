@@ -14,13 +14,20 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   const x=store.sess[0],sum=add(Object.values(store.days).map(d=>d.a.Spill||0));ok('#18 én økt med én pause',store.sess.length===1&&x.b.length===1,store.sess);ok('#18 aktiv tid er like lang som det som er målt',Math.abs(lag.aktiv(x,x.s,x.e)/6e4-x.m)<.001&&Math.abs(sum-x.m)<.001,[lag.aktiv(x,x.s,x.e)/6e4,x.m,sum]);
 }
 { // #19
-  const store={days:{}},src=les('pckal.js'),K=new Function('store','from','pluss','key','catOf','HIDE','add','aiMin','loggSlaaI','PKHULL','PKMIN','p2',mellom(src,'const pkVegg=','const pkSpenn=')+mellom(src,'const pkKl=','function pkOkt').replace(/,pkDagN=[^\n]*/,';')+';return{pkDag,pkKl,pkHel}')(store,from,pluss,key,()=>'Annet','-',add,L=>{let s=0;for(let i=0;i+1<L.length;i+=2)s+=L[i+1]-L[i];return s/60},L=>L,300,60,p2);
+  const store={days:{}},src=les('pckal.js'),K=new Function('store','from','pluss','key','catOf','HIDE','add','aiMin','loggSlaaI','PKHULL','PKMIN','p2',mellom(src,'const pkVegg=','const pkSpenn=')+mellom(src,'const pkT=','function pkOkt').replace(/,pkDagN=[^\n]*/,';')+';return{pkDag,pkKl,pkT,pkHel}')(store,from,pluss,key,()=>'Annet','-',add,L=>{let s=0;for(let i=0;i+1<L.length;i+=2)s+=L[i+1]-L[i];return s/60},L=>L,300,60,p2);
   for(const[k,navn]of[['2026-03-29','om våren'],['2026-10-25','om høsten'],['2026-10-26','en vanlig dag']]){const m=+from(k),a=(+new Date(+m).setHours(15)-m)/1e3;store.days={[k]:{a:{X:30},f:{X:[a,a+1800]}}};const H=K.pkHel(k,K.pkDag(k).B[0]);ok('#19 klokka '+navn,K.pkKl(H.a)==='15:00'&&K.pkKl(H.b)==='15:30'&&(H.e-H.s)/6e4===30,H)}
   const k='2026-10-25',n='2026-10-26',m=+from(k),lengde=(+from(n)-m)/1e3;store.days={[k]:{a:{X:60},f:{X:[lengde-3600,lengde]}},[n]:{a:{X:30},f:{X:[0,1800]}}};const H=K.pkHel(k,K.pkDag(k).B[0]);ok('#19 over midnatt den lange dagen',K.pkKl(H.a)==='23:00'&&K.pkKl(H.b)==='00:30'&&H.til===n&&(H.e-H.s)/6e4===90,H);
+  store.days={[k]:{a:{X:20},f:{X:[10200,11400]}}};const V=K.pkHel(k,K.pkDag(k).B[0]);ok('#33 klokka stilles tilbake midt i',K.pkT(V.s)==='02:50'&&K.pkT(V.e)==='02:10',[K.pkT(V.s),K.pkT(V.e)]);
 }
 { // #13
   const kjor=(a,b)=>{const store={days:{}},day=t=>store.days[key(t)]||={a:{}};let ais=[];const f=new Function('store','day','key','pluss','hent',`let dirty=false;const playing=()=>null;`+mellom(les('logg.js'),'const AIHULL=','function loggTungt').replace('of ais)','of hent())')+';return loggAi')(store,day,key,pluss,()=>ais);for(const t of[a,b]){ais=[{a:'c',id:'økt',w:'Prosjekt',s:+a,t:+t}];f()}return Object.values(store.days).map(d=>Object.values(d.akt||{}).flat())};
   for(const[a,n]of[[new Date(2026,2,29,23,59),'etter sommertid'],[new Date(2026,9,25,23,59),'etter vintertid'],[new Date(2026,11,20,23,59),'en vanlig kveld']]){const d=kjor(a,new Date(+a+12e4)),m=d.map(L=>L.length===2?L[1]-L[0]:0);ok('#13 ett minutt på hver dag over midnatt '+n,lik(m,[60,60]),d)}
+}
+{ // #32
+  const src=les('lagring.js'),redd=new Function('add','vis',mellom(src,'const erObj=','\nfunction reddDager')+'\n'+mellom(src,'const helOkt=','async function load')+';return(d,K)=>{reddOkter(d,K);return d.sess}')(add),t=(h,m)=>+new Date(2026,11,26,h,m),A=()=>({n:'A',s:t(12,0),e:t(13,0),m:55,b:[[t(12,20),t(12,25)]]}),uten=k=>{const x=A();delete x[k];return x},r=(x,k)=>{const y=redd({sess:[x]},k?{sess:[k]}:undefined)[0];return Object.fromEntries(['n','s','e','m','b'].filter(k=>k in y).map(k=>[k,y[k]]))};
+  ok('#32 uten minuttall, med kopi',lik(r(uten('m'),A()),A()),r(uten('m'),A()));ok('#32 uten minuttall, uten kopi',lik(r(uten('m')),A()),r(uten('m')));ok('#32 uten slutt, med og uten kopi',lik(r(uten('e'),A()),A())&&lik(r(uten('e')),A()),r(uten('e')));
+  ok('#32 en ødelagt pause hentes fra kopien',lik(r({...A(),b:[null]},A()),A()));ok('#32 uten kopi: minuttene står, og pausene er ukjente',(x=>x.m===55&&!('b'in x))(r({...A(),b:[null]})));
+  const kort={...A(),e:t(12,30),m:25};ok('#32 en kopi fra midt i økta brukes ikke',r(uten('m'),kort).m===55);ok('#32 pauser som er kortere enn null',r({...A(),b:[[t(12,25),t(12,20)]]}).m===55);
 }
 { // #21
   const store={};

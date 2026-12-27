@@ -86,21 +86,24 @@ function cmMaaneder(){
 /* ---------- Siden ---------- */
 const forsteDag=n=>Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort()[0];
 const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b>${vis(a)}</b><b>${vis(b)}</b></div><u>${a+b>0?`<i style="flex:${a||.0001};background:${F[0]}"></i><i style="flex:${b||.0001};background:${F[1]}"></i>`:''}</u></div>`;
-// Raden under tittelen: spill eller måneder, og parene du har lagret.
+// Spill eller måneder. Står sist øverst til høyre, som fanene på de andre sidene, så de ikke flytter seg.
+const cmFane=()=>`<div class="ss" role="group" aria-label="Compare">${[['spill','Games'],['mnd','Months']].map(([k,t])=>`<button data-do="cmvis" data-id="${k}" aria-pressed="${cmVis===k}">${t}</button>`).join('')}</div>`;
+// Raden under tittelen: parene du har lagret.
 function cmRad(V){
   const P=parSynlige(),her=V&&parHer(V);
-  return`<div class="cmf"><div class="ss" role="group" aria-label="Compare">${[['spill','Games'],['mnd','Months']].map(([k,t])=>`<button data-do="cmvis" data-id="${k}" aria-pressed="${cmVis===k}">${t}</button>`).join('')}</div>${P.map(p=>`<button class="bt" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}" ${cmVis==='spill'&&her===p?'aria-current="true"':''}><span class="cmi">${p.n.map(n=>ico(n)).join('')}</span><span class="el">${esc(parNavn(p.n))}</span></button>`).join('')}${cmVis!=='spill'||!V?'':her?`<button class="bt" data-do="parmeny" data-id="${esc(her.id)}" aria-haspopup="menu">${ic('check')}Saved${ic('chevron-down')}</button>`:`<button class="bt" data-do="parlagre">${ic('plus')}Save</button>`}</div>`;
+  if(!P.length&&(cmVis!=='spill'||!V))return'';
+  return`<div class="cmf">${P.map(p=>`<button class="bt" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}" ${cmVis==='spill'&&her===p?'aria-current="true"':''}><span class="cmi">${p.n.map(n=>ico(n)).join('')}</span><span class="el">${esc(parNavn(p.n))}</span></button>`).join('')}${cmVis!=='spill'||!V?'':her?`<button class="bt" data-do="parmeny" data-id="${esc(her.id)}" aria-haspopup="menu">${ic('check')}Saved${ic('chevron-down')}</button>`:`<button class="bt" data-do="parlagre">${ic('plus')}Save</button>`}</div>`;
 }
 function toSide(){
-  const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x,cmRad(V)+h]}
-  if(!V)return['Compare','Everything side by side','',cmRad(null)+`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
+  const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),cmRad(V)+h]}
+  if(!V)return['Compare','Everything side by side',cmFane(),cmRad(null)+`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
   const F=ulikeFarger(V),S=samling(),X=V.map(n=>S.find(x=>x.n===n)),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A,B]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),fri=N.filter(n=>!V.includes(n));
   const g=toG==='7'?'d':toG==='12'?'u':alder<84?'u':'m';let P=toG==='7'?punkter(Math.min(6,alder),0,7):toG==='12'?buckets('u').filter(b=>b.b<=alder):buckets(alder<84?'u':'m').filter(b=>b.b<=alder);
   // Alt som er målt, også det som er eldre enn tolv måneder.
   if(toG==='alt'&&alder>=84){P=[];const s=dayAt(alder),nå=new Date();for(let y=s.getFullYear(),m=s.getMonth();new Date(y,m,1)<=nå;m++){const f=new Date(y,m,1),e=new Date(y,m+1,0);P.push({a:Math.min(alder,-until(key(f))),b:Math.max(0,-until(key(e))),l:fmt(f,{month:'short'}),full:fmt(f,{month:'long',year:'numeric'})})}}
   const kurver=V.map((n,i)=>({n,f:F[i],D:P.map(p=>span(p.a,p.b,'a:'+n))})),uker=`Last ${fl(Math.max(1,Math.min(12,Math.ceil(alder/7))),'week')}`;
   const graf=hdr(`Hours per ${{d:'day',u:'week',m:'month'}[g]}`,{7:'Last 7 days',12:`Last ${fl(P.length,'week')}`,alt:'Since MAYA started tracking'}[toG],`<div class="ss" role="group" aria-label="Show">${[['7','7 days'],['12','12 weeks'],['alt','All time']].map(([k,t])=>`<button data-do="tog" data-id="${k}" aria-pressed="${toG===k}">${t}</button>`).join('')}</div>`)+toNokkel(V,F)+(P.length>1?linjer(kurver,P):empty('Shows up after two days.'));
-  const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1]):`<span class="cmub">${toVelg(i,N,n,V[i?0:1])}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${esc(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(V.length<4&&fri.length?toVelg(-1,fri,'',A):''),hode=h=>['Compare','',velgere,h,undefined,`<span class="cmh">${cmForan(V)}</span>`];
+  const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1]):`<span class="cmub">${toVelg(i,N,n,V[i?0:1])}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${esc(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(V.length<4&&fri.length?toVelg(-1,fri,'',A):''),hode=h=>['Compare','',velgere+cmFane(),h,undefined,`<span class="cmh">${cmForan(V)}</span>`];
   if(!to)return hode(cmRad(V)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`);
   const U=buckets('u').filter(b=>b.b<=alder),M=U.map(b=>V.map(n=>Math.round(span(b.a,b.b,'a:'+n))));
   const dato=n=>{const k=forsteDag(n);return k?fmt(from(k),{day:'numeric',month:'short',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})}):'–'},H=Array.isArray(store.league?.hist)?store.league.hist:[],lv=n=>H.filter(h=>h.m===n).length,rad=(t,a,b)=>`<div><span class="m">${t}</span><b>${a}</b><b>${b}</b></div>`;
