@@ -20,7 +20,7 @@ const mestHver=k=>{const T=progTimer(k).filter(([n])=>!filt||catOf(n)===filt);re
 function dagTall(){
   const[st,best]=streak(),ny=age()<1;
   const F=(i,h,n,c)=>{const f=c?'c:'+c:'',m=mins(0,f),d=Math.round(m)-Math.round(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),s=sidenTekst(['','Spill','AI'].indexOf(c));
-    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':s?s:P&&P.p===1&&!rekordTekst(f).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f)||(ny?'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday')}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
+    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':(c==='Spill'&&igarStrek())||(s?s:P&&P.p===1&&!rekordTekst(f).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f)||(ny?'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'))}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
   return`<div class="kp">${otSide?etFelt(otFire(),4):etFelt([F('monitor','bl','On the PC today',''),F('gamepad-2','gr','Played today','Spill'),F('sparkles','li','AI today','AI'),`<div><h3><i class="or">${ic('flame')}</i>Days in a row</h3><div class="v"><b>${st}</b>${st>1&&st===best?'<span class="d up">Record</span>':''}</div><p class="el">${rpLinje()||(best?sjuDager():'Counts days with games')}</p><button class="kfp" data-do="rekkepause" aria-label="Days in a row. Pause it for days you are away"></button></div>`])}</div>${otBla()}`;
 }
 /* Kalenderen. kal er måneden den viser, 'ÅÅÅÅ-MM', eller tom når den er lukket. */
@@ -65,11 +65,12 @@ function folden(k,n){
   return`<div class="fld"><div>${D.map(d=>`<span role="img" aria-label="${esc(near(d.b))}, ${dur(d.m)}"><b>${d.m>=1?nf(Math.round(d.m)):'–'}</b><u style="height:${Math.max(3,d.m/M*62)}px"></u><span>${d.b?WD[(dayAt(d.b).getDay()+6)%7]:'Today'}</span></span>`).join('')}</div><p class="m">Minutes per day, ${dur(add(D.map(d=>d.m)))} in all</p></div>`;
 }
 const DAGDO={filt:c=>{filt=filt===c?'':c;draw()},time:i=>{timeV=timeV===+i?-1:+i;draw()},fold:n=>{foldP=foldP===n?'':n;draw()},aapne:apneProgram,
-  kalapne:()=>{kalMot=false;kal=kal?'':(dagV||key(Date.now())).slice(0,7);draw()},kalm:d=>{kal=mndFlytt(kal,+d);draw()},dagv:d=>{dagNull();if(kalMot){kalMot=false;kal='';dagMot=d;draw();document.querySelector('[data-do=dagmot]')?.focus({preventScroll:true});return}dagV=d===key(Date.now())?'':d;kal='';timeV=-1;draw();document.querySelector('[data-do=kalapne]')?.focus({preventScroll:true})}};
+  kalapne:()=>{kalMot=false;kal=kal?'':(dagV||key(Date.now())).slice(0,7);draw()},kalm:d=>{kal=mndFlytt(kal,+d);draw()},dagv:d=>{heVis='';dagNull();if(kalMot){kalMot=false;kal='';dagMot=d;draw();document.querySelector('[data-do=dagmot]')?.focus({preventScroll:true});return}dagV=d===key(Date.now())?'':d;kal='';timeV=-1;draw();document.querySelector('[data-do=kalapne]')?.focus({preventScroll:true})}};
 // Trykk utenfor kalenderen, eller Escape, lukker den. Timene i grafen kan også velges med tastaturet.
 document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw,#smeny')&&e.target.isConnected){kal='';kalMot=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
-  const h=oppBygg();
-  return['Overview','',oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),dliHtml()];
+  if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+oppKnapp()+nightBtn(),u.h,u.t,u.u]}
+  const h=naaLinje()+oppBygg();
+  return['Overview','',heBryter()+oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),dliHtml()];
 }

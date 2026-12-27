@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.86.0",
+  "n": [
+   "Overview: the picture of the game you play, or played last today, sits behind the date",
+   "Overview: Today, Week or Month, with the same numbers, graph and list for each",
+   "What stands out: a page with days, weeks and programs that were unlike your usual",
+   "Overview tells you when it matters: what Claude did while you were away, the project you are building, and round days with MAYA",
+   "What you have planned for tonight sits on top of your games in the menu"
+  ],
+  "r": [
+   "Delete all also resets the coins MAYA gave back",
+   "The race in Your day is right on the night the clocks go back"
+  ],
+  "d": "2026-12-27T21:29Z"
+ },
+ {
   "v": "0.85.0",
   "n": [
    "Volume for your music sits to the right in the music bar. It only changes Spotify, never games, Discord or the PC",
