@@ -1288,3 +1288,4 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 .mqf2{padding:0;overflow:hidden}.mqf2 img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
 .he.uflt{min-height:0;padding:0;background:none;color:inherit}.he.uflt::before,.he.uflt::after{content:none}.he.uflt .byt span{color:var(--mid)}.he.uflt .byt b{color:var(--ink)}
 @media(max-width:800px){#head.hbi>.hbu,#head.hbi .hbu:has(.hk){height:auto}}.utk{pointer-events:none}
+@media(max-width:1180px){.hpr{display:none}}
