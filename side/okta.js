@@ -4,7 +4,10 @@ let lukketOkt=0;try{lukketOkt=+localStorage.getItem('altmulig-okt')||0}catch{}
 let oktVist=0;
 const dagensOkter=()=>{const SK=skjulteNavn();return playing()?[]:gameSess().filter(x=>x.m>=15&&key(x.e)===key(Date.now())&&!SK.has(likt(x.n)))};
 const sisteSynlig=()=>{const SK=skjulteNavn();return gameSess().findLast(x=>!SK.has(likt(x.n)))};
-function sisteOkt(){const L=dagensOkter(),s=sisteSynlig();return L.length&&L.at(-1)===s?s:null}
+// Åpner du et spill et par minutter etterpå, står den lange økta der fortsatt.
+const sisteOkt=()=>dagensOkter().at(-1)||null;
+// Den du har trykket på, også når den er kortere enn 15 minutter. Ellers den siste.
+const visteOkt=()=>{const s=sisteOkt();return s&&(oktVist&&dagsOkter().find(y=>y.s===oktVist)||s)};
 const oktLukket=()=>sisteOkt()?.s===lukketOkt;
 const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 // Plassen blant øktene i det samme spillet denne måneden. Like lange deler plass.
@@ -39,7 +42,7 @@ function oktRuter(x){
 // Etter Close står bare én linje, og de fire spillene kommer under.
 function oktIgjen(){const s=oktLukket()&&sisteOkt();return s?`<section class="okt"><div class="now">${ico(s.n)}<div><b class="el">${esc(s.n)}, ${dur(s.m)}</b><span class="m">Finished at ${klok(s.e)}</span></div><button class="bt" data-do="oktigjen">Show again</button></div></section>`:''}
 function okta(){
-  const L=dagensOkter(),x=sisteOkt()&&(L.find(y=>y.s===oktVist)||L.at(-1));if(!x)return'';
+  const x=visteOkt();if(!x)return'';
   if(oktLukket())return'';if(heleDagen())return dagenFelt();
   const pl=oktPlass(x);
   const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),{A:alle,R}=oktTre(x);

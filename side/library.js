@@ -77,6 +77,7 @@ function menyValg(x,rad=[]){
     ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x)]]:[]),...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['image','Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
 }
 const progValg=n=>[['timer','See PC time',()=>{location.hash='pc-tid'}],['layers','Change its type',typene],['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
+// Escape gir fokus tilbake til knappen som åpnet menyen.
 function meny(V,X,Y){
   const fra=$('smeny')?.fra||document.activeElement;$('smeny')?.remove();const m=document.createElement('div');m.id='smeny';m.fra=fra;m.setAttribute('role','menu');
   for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f,o={}]=v,b=document.createElement('button'),s=document.createElement('span');b.innerHTML=i[0]==='<'?i:i?ic(i):'<i></i>';s.className='el';s.textContent=t;b.append(s);b.setAttribute('role',o.paa===undefined?'menuitem':'menuitemcheckbox');if(o.h)b.insertAdjacentHTML('beforeend',`<span class="m">${esc(o.h)}</span>`);if(o.valgt)b.setAttribute('aria-current','true');if(o.paa!==undefined){b.setAttribute('aria-checked',o.paa);b.insertAdjacentHTML('beforeend','<i class="smb"></i>')}b.onclick=()=>{m.remove();f()};m.append(b)}
