@@ -8,7 +8,7 @@ let feilet=false;function status(){
 }
 function look(){const t=store.theme||'system';if(t==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Update to ${v}`;nyUtgave(v);if(page==='innstillinger')soft()}
-function draw(){spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
+function draw(){spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
   status();const[t,s,c,h,H=t]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
   $('where').textContent=t;$('head').innerHTML=`<div><h1>${esc(H)}</h1><p class="m">${esc(s)}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;settInn();
   if(!$('nav').children.length){const l=([p,n,i])=>`<a href="#${p}">${ic(i)}${n}</a>`;$('nav').innerHTML='<h6>Overview</h6>'+PAGES.slice(0,-1).map(l).join('');$('nav2').innerHTML=l(PAGES.at(-1)).replace('<a ','<a aria-label="Settings" ')}
