@@ -48,17 +48,18 @@ const musBoble=x=>{const u=$('musspol'),b=u.querySelector('s'),t=musVedX(x);b.te
 document.addEventListener('pointerup',()=>{if(musDra===null)return;const s=musDra;musDra=null;$('musspol')?.classList.remove('dras');musSpol(s);tegnStatus()});document.addEventListener('pointercancel',()=>{if(musDra===null)return;musDra=null;$('musspol')?.classList.remove('dras');musFyll()});
 document.addEventListener('keydown',e=>{if(!MUS||e.target.id!=='musspol')return;const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key],s=e.key==='Home'?0:e.key==='End'?MUS.d-1:d&&(musDra??musTid())+d;if(s===undefined)return;e.preventDefault();musDra=Math.max(0,Math.min(MUS.d-1,s));musFyll();clearTimeout(musPil);musPil=setTimeout(()=>{if(musDra===null)return;const s=musDra;musDra=null;musSpol(s)},350)});
 // Volumet til Spotify i lydmikseren til Windows, aldri hovedvolumet. Skyv, musehjul, piltaster, og trykk på høyttaleren for å dempe.
-let volDra=null,volSist=50,volT=0,volSendt=0;
+let volDra=null,volSist=50,volT=0,volSendt=0,volRort=0; // volSist er volumet høyttaleren går tilbake til: det var før du begynte å dra eller rulle, ikke et tall på vei ned
+const volHusk=()=>{if(MUS.v>0&&!MUS.vm)volSist=MUS.v};
 const volNaa=()=>volDra??(MUS.vm?0:MUS.v??0),volIkon=v=>v<1?'volume-x':v<50?'volume-1':'volume-2';
 const musVolum=M=>M.n===''||M.n===undefined?'':`<div class="mzv" ${M.v===null?`title="${M.s==='spiller'?'Waiting for the volume from Windows':'Press Play first. Spotify has no sound yet'}"`:''}><button class="mzk" data-do="musdemp" aria-label="Mute" aria-pressed="false" ${M.v===null?'disabled':''}>${ic('volume-2')}</button><input type="range" id="musvol" min="0" max="100" step="1" value="50" aria-label="Spotify volume" ${M.v===null?'disabled':''}></div>`;
 function musVolFyll(){
-  const i=$('musvol');if(!i||MUS.v===null)return;const v=Math.round(volNaa()),b=i.previousElementSibling,u=b.querySelector('use'),n='#'+volIkon(v);if(MUS.v>0&&!MUS.vm)volSist=MUS.v;
+  const i=$('musvol');if(!i||MUS.v===null)return;const v=Math.round(volNaa()),b=i.previousElementSibling,u=b.querySelector('use'),n='#'+volIkon(v);if(volDra===null&&Date.now()-volRort>1500)volHusk();
   if(+i.value!==v)i.value=v;i.style.setProperty('--v',v+'%');i.setAttribute('aria-valuetext',v?v+'%':'Muted');i.title=v?`Spotify ${v}%`:'Spotify is muted';if(u&&u.getAttribute('href')!==n)u.setAttribute('href',n);b.setAttribute('aria-pressed',!v);b.setAttribute('aria-label',v?'Mute':'Unmute');b.title=v?'Mute':'Unmute';
 }
 // Mens du drar, sendes det høyst hvert 60. millisekund, og alltid det siste.
-const volSett=v=>{if(!MUS||MUS.v===null)return;v=Math.round(Math.max(0,Math.min(100,v)));MUS.v=v;MUS.vm=false;musVil.v=[v,Date.now()+1500];musVil.vm=[false,Date.now()+1500];musVolFyll();clearTimeout(volT);const send=()=>{volSendt=Date.now();musTrykk('volum '+v)};if(Date.now()-volSendt>=60)send();else volT=setTimeout(send,60)};
+const volSett=v=>{if(!MUS||MUS.v===null)return;v=Math.round(Math.max(0,Math.min(100,v)));if(volDra===null&&Date.now()-volRort>1500)volHusk();volRort=Date.now();MUS.v=v;MUS.vm=false;musVil.v=[v,Date.now()+1500];musVil.vm=[false,Date.now()+1500];musVolFyll();clearTimeout(volT);const send=()=>{volSendt=Date.now();musTrykk('volum '+v)};if(Date.now()-volSendt>=60)send();else volT=setTimeout(send,60)};
 document.addEventListener('input',e=>{if(e.target.id!=='musvol')return;if(volDra!==null)volDra=+e.target.value;volSett(+e.target.value)});
-document.addEventListener('pointerdown',e=>{if(e.target.id==='musvol'&&MUS)volDra=volNaa()});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(volDra!==null){volDra=null;tegnStatus()}});
+document.addEventListener('pointerdown',e=>{if(e.target.id==='musvol'&&MUS){volHusk();volDra=volNaa()}});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(volDra!==null){volDra=null;volRort=0;if(MUS?.v>0)volHusk();tegnStatus()}});
 document.addEventListener('wheel',e=>{if(!MUS||MUS.v===null||!e.deltaY||e.ctrlKey||!e.target.closest?.('.mzv'))return;e.preventDefault();volSett(volNaa()+(e.deltaY<0?5:-5))},{passive:false});
 // Klokkene går bare mens det er noe å spørre om, og bare mens sangen vises.
 let musT1=0,musT2=0;
