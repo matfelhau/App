@@ -1,0 +1,1133 @@
+[
+ {
+  "v": "0.82.1",
+  "d": "2026-12-27T20:51Z",
+  "n": [
+   "Version history: every version of MAYA, with the day it came and what was new and fixed. Find it in Settings, About the app"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.82.0",
+  "d": "2026-12-27T20:55Z",
+  "n": [
+   "Overview: drag across your day to see what you used in just those hours",
+   "Overview: hours, the last minutes, the whole day or the same weekday before, and breaks are marked",
+   "Overview: keep a program in the graph with the pin in Most used",
+   "Overview: records under the numbers, and four more numbers you can page to",
+   "The calendar on Overview has a strip with your last days"
+  ],
+  "r": [
+   "Your day: the marking from another graph no longer lies on top"
+  ]
+ },
+ {
+  "v": "0.81.0",
+  "d": "2026-12-27T20:43Z",
+  "n": [
+   "More games have a picture: newer Steam games, games from other stores that are also on Steam, and your own screenshots from Honkai: Star Rail and Zenless Zone Zero",
+   "Music from Apple Music, TIDAL and the YouTube Music app is counted too, and MAYA finds the genres of the artists you listen to",
+   "Pictures in Library show up one by one as soon as they are ready, also for games you own but have not installed"
+  ],
+  "r": [
+   "Library stays still whatever you filter, sort or search for"
+  ],
+  "med": [
+   "0.79.0",
+   "0.80.0"
+  ]
+ },
+ {
+  "v": "0.78.0",
+  "d": "2026-12-27T20:04Z",
+  "n": [
+   "Time and stats: see how long you usually play at a time, and press a bar to see those sessions"
+  ],
+  "r": [
+   "Settings: the heading and the list on the left stay put while you scroll",
+   "Buttons that are turned off no longer react to the mouse, and tell you why",
+   "Short messages now show at the bottom right, never on top of the song"
+  ]
+ },
+ {
+  "v": "0.77.0",
+  "d": "2026-12-27T19:50Z",
+  "n": [
+   "MAYA now remembers all the music you play in Spotify, also outside games: song, artist, album and how long you listened. On this PC only, and you can turn it off in Settings, Menu and bars",
+   "PC time, AI: the music while Claude Code works, against the music while you play"
+  ],
+  "r": [
+   "The slider in the song is easier to grab, shows the time under the mouse, and no longer jumps back",
+   "Music after a long pause is not counted twice"
+  ]
+ },
+ {
+  "v": "0.76.0",
+  "d": "2026-12-27T19:32Z",
+  "n": [
+   "Name and icon: choose between the icons a program comes with, or a picture of your own",
+   "The notification after a game shows your own picture of it",
+   "The icon by the clock gets a mark when the daily copy to another disk fails",
+   "MAYA remembers the folder of each Claude Code session, so you can start a new one there after its log is gone"
+  ],
+  "r": [
+   "Library: the layout buttons stay in place in narrow windows",
+   "A repaired session keeps its breaks"
+  ]
+ },
+ {
+  "v": "0.75.0",
+  "d": "2026-12-27T19:20Z",
+  "n": [
+   "Overview: choose Race on Your day to see which program or game took the lead, hour by hour"
+  ],
+  "r": [
+   "Compare and Time and stats: the buttons stay where they are when you switch",
+   "Game Market: old purchases disappear from the live graph"
+  ]
+ },
+ {
+  "v": "0.74.0",
+  "d": "2026-12-27T18:51Z",
+  "n": [
+   "Screenshots can be shown as a calendar, with your pictures on the days you took them",
+   "Games you follow show their release date on Overview",
+   "PC time can group the list by type",
+   "Your battle pass level sits next to Play on the page for a game"
+  ],
+  "r": [
+   "A song without an artist no longer keeps looking for lyrics"
+  ]
+ },
+ {
+  "v": "0.73.1",
+  "d": "2026-12-27T18:26Z",
+  "n": [],
+  "r": [
+   "Tabs and buttons stay in place in the narrowest windows too",
+   "Sessions: Undo brings back all the songs, and a shorter session drops the songs after it"
+  ]
+ },
+ {
+  "v": "0.73.0",
+  "d": "2026-12-27T18:15Z",
+  "n": [
+   "Lyrics: press Lyrics at the bottom, and the words follow the song in Spotify",
+   "Lyrics: press a line to go there, in a small box or on the right side",
+   "Spotify: shuffle, repeat, and drag to another place in the song",
+   "Spotify: press the artist to find them in Spotify"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.72.0",
+  "d": "2026-12-27T17:57Z",
+  "n": [
+   "Library: the wall shows a picture for every Steam game, also games that are not installed",
+   "Library: games you haven't started get their own shelf with covers under the wall"
+  ],
+  "r": [
+   "Library: small games on the wall are never squeezed, and tools like Crosshair X are not counted as games",
+   "A damaged day or session is repaired, and never replaces a good copy",
+   "Calendar shows the right time on days when the clocks change"
+  ]
+ },
+ {
+  "v": "0.71.1",
+  "d": "2026-12-27T17:45Z",
+  "n": [],
+  "r": [
+   "The tabs on Games and Cards stay in place in narrow windows too",
+   "Time of day no longer counts your breaks",
+   "Game Market: your coins can’t go below zero when you delete a game’s time",
+   "Battle pass is honest about the last day"
+  ]
+ },
+ {
+  "v": "0.71.0",
+  "d": "2026-12-27T17:26Z",
+  "n": [
+   "Game Market: 1 min and 5 min graphs that move live",
+   "Settings show one part at a time, and Overview, Sessions, Cards and League have fewer buttons on show",
+   "Real icons for more games, from Steam or your Start menu",
+   "Full screen is gone from League and Fantasy"
+  ],
+  "r": [
+   "Buttons that switch the view stay in one place, on every page. Search keeps its size while you type"
+  ]
+ },
+ {
+  "v": "0.70.1",
+  "d": "2026-12-27T16:47Z",
+  "n": [],
+  "r": [
+   "Library: the buttons on a game picture can be read on every picture, and never lie under the icon",
+   "Library: a game without a picture shows its icon beside the name, with its own colours behind"
+  ]
+ },
+ {
+  "v": "0.70.0",
+  "d": "2026-12-27T16:19Z",
+  "n": [
+   "Game Market: eight others now trade by themselves, all the time. See who is richest on the new Leaderboard",
+   "Search: write a month, and go back and forth between the months",
+   "Battle pass: all your passes on one timeline when you have two or more",
+   "Search: the last three things you asked are ready with fresh numbers",
+   "Your week shows your Fantasy points"
+  ],
+  "r": [
+   "Delete tracked time also cleans the older backups, and Undo keeps what came after"
+  ]
+ },
+ {
+  "v": "0.69.0",
+  "d": "2026-12-27T15:51Z",
+  "n": [
+   "Rename a program right in the list on PC time",
+   "Flip through the screenshots from the same evening",
+   "Twelve colours for new types, and the fastest growing game in Library"
+  ],
+  "r": [
+   "A copy every hour, and a save when Windows shuts down",
+   "MAYA says so when a copy could not be made, and helps when the file cannot be opened",
+   "MAYA waits with updates until the game is closed, also when you switch to another program"
+  ]
+ },
+ {
+  "v": "0.68.0",
+  "d": "2026-12-27T15:30Z",
+  "n": [
+   "Search: write top games 2026 to see your whole year, with the winner of every month",
+   "Search: write the name of a game and pictures, and look through your screenshots from it",
+   "Search: write fridays to see what a usual Friday goes to",
+   "Search: write close to close programs one by one, the heaviest first. They can save before they close"
+  ],
+  "r": [
+   "MAYA uses less of your PC while you play"
+  ]
+ },
+ {
+  "v": "0.67.0",
+  "d": "2026-12-27T14:47Z",
+  "n": [
+   "Long term on PC time: a race between your programs, month by month",
+   "Continue a Claude Code session right from MAYA, in the right folder",
+   "The bell tells you when Claude Code has stopped, and never while you play",
+   "See when in the day you use Claude and ChatGPT"
+  ],
+  "r": [
+   "Through the day and Calendar are calmer, and say it when the hours are missing",
+   "MAYA looks for updates less, and never while a game is open"
+  ]
+ },
+ {
+  "v": "0.66.0",
+  "d": "2026-12-27T14:36Z",
+  "n": [
+   "Your week: plan the games for this week and the next. Drag a game to a day, and say how long you want to play",
+   "Settings: Your look. Choose colour, corners, big numbers and menu, see it on MAYA itself first, and save up to five looks",
+   "Time and stats: Hours from day one lets your games start on the same day, so you see which one took you fastest",
+   "Time and stats: Achievements shows what you unlocked this year, month by month, and which day it was. Needs your Steam key",
+   "All of 2026: press a weekday, an hour, a month and a game at the same time, and every graph follows"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.65.0",
+  "d": "2026-12-27T14:10Z",
+  "n": [
+   "PC time has a calendar: your week hour by hour, with every program at the time you used it",
+   "Through the day shows who takes each hour, when you sit down and stop, and what you use around your games",
+   "Add your own websites, so they count by name on PC time",
+   "Songs in your sessions: turn it on in Settings, and MAYA remembers what Spotify played",
+   "The page for a game shows the last 12 weeks against another game",
+   "Press a square in the week to see the sessions behind it"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.64.0",
+  "d": "2026-12-27T13:50Z",
+  "n": [
+   "Overview: choose Pictures over Your day to see the day as fields, one for each game and program. Press one to open it",
+   "Overview: point at one of the four numbers and press the pencil to make your own, for a game, a program or a type",
+   "Overview: going away? Press Days in a row and drag over the days, and your row waits for you",
+   "Time and stats: Hour by hour shows every hour of the week, or of each month, in the colour of the game you play most then",
+   "Your year so far: All of 2026 has its own page, with your main game each month, your days, your hours and your records",
+   "Sessions: Year shows every day in the colour of the game you played most. Press a game to see only that, or a day to open it",
+   "Sessions: pick one game and choose Every session to see them all, from the first to the last",
+   "Search: the game you stand on shows up beside the list, with its picture, its last 12 weeks and Play",
+   "Ask Claude or ChatGPT from the search: type a question, and see the whole text before anything leaves the PC",
+   "Menu: drag the pages to where you want them, or right-click one to move it",
+   "Shortcuts: a game in a group has a big picture and its own Play. Open all leaves the game alone",
+   "Overview: the session that is running can be opened from the big picture, and a purple line shows when Claude worked while you played",
+   "Your week: see what is missing to beat your best day",
+   "Notifications: get told when there is a new free game on Epic or Steam"
+  ],
+  "r": [
+   "Minecraft Java gets its real icon, from the Minecraft program on your PC"
+  ]
+ },
+ {
+  "v": "0.63.0",
+  "d": "2026-12-27T13:37Z",
+  "n": [
+   "Across Norway: the map can be zoomed and dragged, and it turns into a globe when you want to see the whole trip",
+   "Across Norway: five stages with the stops inside, how fast you were on each stretch, and when each stage was done",
+   "Across Norway: add your own stops. Search for a place, or pick it on the map, and make it your goal",
+   "Across Norway: Album shows the stops you have passed, with a picture you took that day and what you played",
+   "Across Norway: Games shares out the map between your games, one field for every five hours this year, or puts them on the road",
+   "Across Norway: Show weeks gives each week on the road its own colour",
+   "Across Norway: see how fast the mouse moves right now, what a usual day is, and which weekday it moves the most"
+  ],
+  "r": [],
+  "med": [
+   "0.59.1"
+  ]
+ },
+ {
+  "v": "0.62.0",
+  "d": "2026-12-27T13:27Z",
+  "n": [
+   "Up next has three games in the queue. The rest wait in Later, further down the page. Drag between them",
+   "Go through the games you have not tried, one at a time: Add to queue, Ask me again or Not for me",
+   "Press Plan in the calendar and drag a game to the day you want to play it",
+   "A game you follow has its own page, with the date, the size, the demo and the game before it",
+   "Timeline shows about when each game in your queue is done, and the dates move when you change the order",
+   "A long game can take two or three months in your year. Right-click it and choose Plan for",
+   "Get your Steam wishlist in one press, and choose what to follow or add to your queue",
+   "Right-click a game in the queue and choose Take turns with, and MAYA keeps track of whose turn it is",
+   "Sort the queue by the hours you played since Monday",
+   "See how much space a game needs before you install it, and if your queue fits on the disk",
+   "Get told when a game you follow gets a new release date",
+   "The calendar has a row of months that shows when the games you follow come out",
+   "Search the calendar for a game. Turn on Usual time under Show to see how long you play on each weekday",
+   "Hide free games you do not want"
+  ],
+  "r": [
+   "Hidden games are left out of the plan"
+  ],
+  "med": [
+   "0.60.0",
+   "0.61.0"
+  ]
+ },
+ {
+  "v": "0.59.0",
+  "d": "2026-12-27T12:51Z",
+  "n": [
+   "Game Market: the price now has candles, like a real exchange. Pick 1 h, Today, 1 week, 1 month or All, and drag the strip under it to go back",
+   "Game Market: Compare with puts two games in the same graph, as prices or from the same start",
+   "Game Market: All games shows the change for a day, a week and a month, and Tiles shows your games as squares",
+   "Game Market: Automatic can sell at a price, buy when it falls, and buy every Monday",
+   "Your coins: every share you own is a card with the picture of the game",
+   "Your coins: see if you beat the whole market, day by day",
+   "Play against MAYA: pick who it is and how long the match lasts. The richest at the end wins",
+   "Make your own fund: put two to eight games together, and buy and sell them like one game",
+   "Levels: Trader, Broker and Legend give your line and your name a new colour"
+  ],
+  "r": [
+   "Sessions opens fast again when you have many sessions",
+   "You keep your coins when a game gets a new name"
+  ]
+ },
+ {
+  "v": "0.58.0",
+  "d": "2026-12-27T12:26Z",
+  "n": [
+   "Minecraft Java: turn on Your worlds on the page for the game, and see blocks, mobs, distance and deaths for each world",
+   "See what you did in your worlds week by week, what you mined and made the most, and what beat you",
+   "After you close Minecraft, the page for the session shows what you did in it",
+   "MAYA reads two small files in each world, only when the game is closed. It never changes them"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.57.1",
+  "d": "2026-12-27T12:11Z",
+  "n": [],
+  "r": [
+   "Full screen in League and Fantasy no longer shows a stray word when there is nothing to show yet"
+  ]
+ },
+ {
+  "v": "0.57.0",
+  "d": "2026-12-27T11:55Z",
+  "n": [
+   "Challenges opens on one page with all of them: where you are, what is next, and which ones count your game right now",
+   "Challenges: Edit tabs hides the ones you don’t use, and you can drag them into your own order. The question mark shows the rules",
+   "League: see how the table stood after each day, the last five places of every game, and how much of your time each one has",
+   "League: the throne shows who you have played most the last 7 days, and for how long",
+   "League: Let in a game yourself. There is room for eight. Press a name to see its weeks and who it beats",
+   "League: Apps lets your programs meet each other the same way",
+   "League: Own record sets each game against its own best week, Cup is a knockout with a new winner every Sunday, and Year is the race for game of the year",
+   "Fantasy: watch the points come in hour by hour, next to any earlier week. Press a jump to open the session",
+   "Fantasy: every week shows how far it is from your average, the hours behind it, and the month",
+   "Fantasy: turn on a budget, and your team has to fit the prices in Game Market",
+   "League and Fantasy: Full screen puts the table on the whole screen"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.56.0",
+  "d": "2026-12-27T11:44Z",
+  "n": [
+   "Steam games that count things themselves, like deaths or wins, show them week by week under Achievements",
+   "See what went up in the game during a session, on the page for that session",
+   "Point at one of the four big numbers on the page for a game, and swap it for a number from the game itself",
+   "Press the name of a shelf to see its hours month by month, and compare it with another shelf",
+   "Drag, fold or turn off the parts of the Library",
+   "Edit menu is last when you right-click a game. Remove what you never use, and drag the rest into your order"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.55.0",
+  "d": "2026-12-27T11:30Z",
+  "n": [
+   "Choose the picture and colour of a game: the banner, the scene, the cover or your own. Move it and zoom in until it fits",
+   "See your year in the Library: one band for each game, made from its picture, thickest in the months you played most",
+   "Choose the columns in the list, up to six. Press a heading to sort",
+   "Make a shortcut to a game on the desktop or in the Start menu, with the game’s picture",
+   "Update shows on Steam games that wait for one, and three steps show while a game starts",
+   "When you finish a game, you can free up its space at once"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.54.0",
+  "d": "2026-12-27T11:09Z",
+  "n": [
+   "Time and stats: Customise now has two simple choices, what sits behind the curve and what is marked on it",
+   "Time and stats: Press one of the four numbers at the top to see it as its own graph",
+   "Time and stats: Drag a game onto the graph, or onto another game to compare them",
+   "Time and stats: Press a day to open the sessions you played that day",
+   "Time and stats: Set your usual day by dragging its line up or down",
+   "Compare: set up to four games side by side, with one table and the difference between them",
+   "Compare: see who was ahead, who owns each hour, and which days you played both. Press a week to see its days",
+   "Compare: Months puts two months side by side, for all games or just one",
+   "Compare: Save the games you compare. They become tabs, and show under Your graphs"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.53.0",
+  "d": "2026-12-27T10:59Z",
+  "n": [
+   "Library: press a picture and the game opens beside the others, with your hours, the last 12 weeks and Play. Press the name to go to its page",
+   "Filter your games by hours, card, size and last played, or write it in the search, like over 100 hours",
+   "Make your own shelves, and drag games to them. You can also group by last played or card frame",
+   "Right-click has fewer rows, with Plan, Open and On Steam as their own menus. Drag a game to put it in Up next, mark it finished or hide it",
+   "Storage shows your disks and games in one window"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.52.0",
+  "d": "2026-12-27T10:48Z",
+  "n": [
+   "Cards has three pages: Cards, Frames and Milestones. Frames shows when each card got its frame, and Milestones counts your hours, days and sessions",
+   "Press a finished game to see the way to the credits, day by day. You can pick your own picture for it",
+   "Sessions is new: weeks fold into one line, and there is a view for months and one for your longest sessions",
+   "Every session has its own page, with the evening around it, what was open, and your other sessions in the same game",
+   "Compare two sessions, or split one in two. Right-click a session for all the choices",
+   "Press Space on a session to see it without leaving the list. The arrow keys show the next one",
+   "Everything that day shows what you used outside games",
+   "Some milestones are hidden until you find them"
+  ],
+  "r": [],
+  "med": [
+   "0.50.0"
+  ]
+ },
+ {
+  "v": "0.51.0",
+  "d": "2026-12-27T10:33Z",
+  "n": [
+   "See the song Spotify is playing at the bottom, with buttons for pause, next and previous. Turn it off in Settings, Menu and bars",
+   "PC time has a page for AI: Claude and ChatGPT day by day, the weeks each of them won, and your Claude Code projects with the time worked",
+   "Press a colour in the ring on PC time to show one type alone, leave it out, put two together or compare two. Every type can have one of twelve colours"
+  ],
+  "r": [
+   "In a narrow window, Look at each on PC time opens the list of programs"
+  ]
+ },
+ {
+  "v": "0.49.0",
+  "d": "2026-12-27T10:21Z",
+  "n": [
+   "Turn the big card over and see the whole year, day by day. Press the arrows on it to see it large",
+   "Three new frames after holo: Ruby at 500 hours, Diamond at 750 and Obsidian at 1000",
+   "A new Months tab on Cards shows which months gave the card its hours",
+   "Press the hours on a card to see your last sessions, or a number under Numbers to compare all your cards",
+   "Point at the curve to see your best weeks and your longest session",
+   "The mastery tasks show how far you are, and you can change one of them on each card",
+   "Right-click a card to compare, hunt, copy, save or hide it"
+  ],
+  "r": [
+   "Your tabs open the way you left them when MAYA restarts"
+  ]
+ },
+ {
+  "v": "0.48.0",
+  "d": "2026-12-27T09:40Z",
+  "n": [
+   "PC time: press a day in the graph and the ring shows that day. Under each day you see when you sat down and when you left",
+   "This week and Last week, from Monday, and one word that says if the week was usual for you",
+   "Choose what Most used shows: days used, share, how often you opened it, change, last used or all time. Press a heading to sort",
+   "Give a program your own name, and new programs get a suggested type you can accept with one press"
+  ],
+  "r": [
+   "AI sessions are still there after a restart"
+  ],
+  "med": [
+   "0.46.0"
+  ]
+ },
+ {
+  "v": "0.47.0",
+  "d": "2026-12-27T09:11Z",
+  "n": [
+   "Tabs: keep more than one page open. Press + at the top, or Ctrl + T",
+   "Hold Ctrl and click a page in the menu to open it in a new tab. Ctrl + Tab moves between them, Ctrl + W closes one",
+   "Each tab remembers where you were on the page, and your tabs are still there after a restart",
+   "Don’t want tabs? Turn them off in Settings, Menu and bars"
+  ],
+  "r": [
+   "Game Market: prices stand still on days your PC is off",
+   "Sessions fits a narrow window again"
+  ]
+ },
+ {
+  "v": "0.45.0",
+  "d": "2026-12-27T09:00Z",
+  "n": [
+   "Your 2026: your year in games as big pages you flip through. Open it from Time and stats or Cards",
+   "Your game is a line at the top of every page, in its own colour. Back to the game brings its window to the front",
+   "Playing now is bigger on Overview: a clock that ticks, how far you are into a usual session, and tags",
+   "Back and forward at the top, next to where you are. The menu shows today’s numbers and your last three games",
+   "A line at the bottom shows the league, the next stop on the trip and how your PC is doing",
+   "Choose between four menus in Settings, Menu and bars: List, Tiles, Icons and On top",
+   "In a narrow window the menu is behind the page name at the top"
+  ],
+  "r": [
+   "A short session after a long one no longer hides the long one on Overview"
+  ]
+ },
+ {
+  "v": "0.44.0",
+  "d": "2026-12-27T08:49Z",
+  "n": [
+   "MAYA keeps copies of your numbers for longer: one a week for three months, and one a month for a year",
+   "It also remembers when each program was in front, and when your AI sessions started. You will see it on new pages later",
+   "Windows no longer shows new card frames and records on its own. You can turn it on again in Settings"
+  ],
+  "r": [
+   "A damaged day in the file no longer stops tracking"
+  ]
+ },
+ {
+  "v": "0.43.0",
+  "d": "2026-12-27T08:35Z",
+  "n": [
+   "Library shows upright covers. Drag the corner of a picture to make them bigger or smaller",
+   "The big game at the top slides, with the next one waiting at the edge. Choose which game comes first",
+   "Wall: every game as a picture, as big as the time you have spent on it, or the space it takes",
+   "Your achievements and your gold and holo cards show on the covers"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.42.0",
+  "d": "2026-12-27T08:23Z",
+  "n": [
+   "MAYA now remembers how often you open programs, how big your games are and the price of every game through the day. You will see them on new pages later"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.41.0",
+  "d": "2026-12-27T08:08Z",
+  "n": [
+   "Press a month under the graph for a game to see it day by day, and a day to see its sessions"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.40.0",
+  "d": "2026-12-27T07:57Z",
+  "n": [
+   "See your Steam achievements on the page for a game: when you got them, and how many hours in you were",
+   "Search for an achievement from anywhere in MAYA",
+   "The numbers the game keeps itself are there too, when it has any",
+   "It is off until you turn it on in Settings, and uses your own Steam key"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.39.0",
+  "d": "2026-12-27T07:42Z",
+  "n": [
+   "The page for a game has tabs now, with every session and every picture from the game",
+   "See which hours of the week you play, by weekday or by month",
+   "Pick another game and follow who gets the most time this week",
+   "Is a game stuck? Close it from its page. MAYA asks it nicely first, and never forces it without asking you"
+  ],
+  "r": [
+   "Hidden games are left out of the weekly duel",
+   "The pointer on the graph hits the right week"
+  ],
+  "med": [
+   "0.36.0"
+  ]
+ },
+ {
+  "v": "0.38.0",
+  "d": "2026-12-27T07:23Z",
+  "n": [
+   "Your day: drag the small handle under the graph to go back hour by hour. The numbers and Most used follow along",
+   "Added up: see the day as one line that grows, next to a usual day",
+   "Compare: click the name above the graph to choose yesterday, last week, your longest day or any other day",
+   "Your longest stretch without a break is a thicker line, and small dots mark records and new cards",
+   "Yesterday: what you did is ready at the top when you start the day",
+   "All today: half an hour after your last game, the top shows everything you played",
+   "Your PC now: point at one curve to read all three at the same moment",
+   "Fold: close a part of Overview to one line with the arrow",
+   "Edit: Game Market, Fantasy, Across Norway, Battle pass and your queue can be boxes on Overview"
+  ],
+  "r": [],
+  "med": [
+   "0.37.0"
+  ]
+ },
+ {
+  "v": "0.35.0",
+  "d": "2026-12-27T07:06Z",
+  "n": [
+   "Screenshots are gathered per session. Move the mouse over a stack to look through it",
+   "Heart the best ones, give a picture a name, and hide the ones you don’t want to see",
+   "The page for a game shows your own pictures, and changes between them by itself",
+   "See how many hours you had in the game when you took it",
+   "Copy one or many at once, or use one as the picture for the game",
+   "Choose how big the pictures are, and pick a game from the row at the top"
+  ],
+  "r": [
+   "Private names stay out of search, and hidden pictures stay hidden",
+   "The hours at a screenshot are right when the clocks change"
+  ],
+  "med": [
+   "0.33.0"
+  ]
+ },
+ {
+  "v": "0.34.0",
+  "d": "2026-12-27T06:53Z",
+  "n": [
+   "Overview: four games with big pictures at the top when nothing is running",
+   "Icons: the thin frame around every icon is gone, and Twitch, YouTube, ChatGPT and other sites have their real icons",
+   "Your day: the last seven days are one click away, and you can click a session in the graph",
+   "Most used: compared with a usual day, by program or by type",
+   "Point at a number, a dot or a program to see what is behind it",
+   "After a game: use the small arrow to choose what each box shows",
+   "Your week: last week is ready at the top on Monday",
+   "Edit: the pencil also has Coming up and Not tried yet",
+   "Open all: opens the programs in a group, and leaves games alone until you press Play",
+   "Settings: a new part for how MAYA looks, with everything in a better order",
+   "Colour: choose between blue, purple, pink, orange, green and grey for the buttons and graphs. Games keep their own colours",
+   "Dark in the evening: MAYA goes dark and back again at the times you pick",
+   "Text size: small, normal or large in the whole app",
+   "How time is written: choose 1 h 45 min, 1:45, 1.8 h or 105 min, and how hours above a day look",
+   "Away from the PC: set a time for each type, like AI or Web, and for single programs",
+   "Delete tracked time: remove just one game or program, with a copy first and an undo",
+   "Open where you left off: MAYA starts on the page you were on last",
+   "What’s new: the list you are reading has small drawings now"
+  ],
+  "r": [
+   "Deleting a session with a break over midnight no longer takes minutes from the wrong day"
+  ],
+  "med": [
+   "0.32.0"
+  ]
+ },
+ {
+  "v": "0.31.0",
+  "d": "2026-12-27T06:39Z",
+  "n": [
+   "After a game, Windows shows how long you played, and you can tag the session right there",
+   "After game night, MAYA asks if the programs it opened should close",
+   "A new page for every game: your weeks with everything you play behind, and the best week marked",
+   "Click a week, Sessions or Best streak to see the days behind the numbers",
+   "Put a game in your queue, finish it, and keep your own links for it, right from its page",
+   "You are told once if tracking has been off for an hour, and the MAYA icon shows how many notifications you have not read"
+  ],
+  "r": [
+   "Only one MAYA in the Start menu",
+   "Your numbers are stored before an update, and copies are never written over"
+  ]
+ },
+ {
+  "v": "0.30.0",
+  "d": "2026-12-27T06:01Z",
+  "n": [
+   "Up next has a calendar: releases, free games, passes and the days you played",
+   "Plan the year with one main game for each month. MAYA suggests games from your queue"
+  ],
+  "r": [
+   "The small window no longer shows the same choice twice",
+   "Search uses this year’s card"
+  ]
+ },
+ {
+  "v": "0.29.0",
+  "d": "2026-12-27T05:49Z",
+  "n": [
+   "Search answers questions: try yesterday, november, longest session, over 4 h or a game and this month",
+   "Press Tab in search to see everything you can do with a game or program",
+   "Search finds settings, and can look on YouTube, Google and Reddit when nothing is found",
+   "Search shows the programs you have open, and jumps to them",
+   "Hold Alt in search and press a number to pick a row",
+   "Shortcuts: switch between groups at the top, and see how far Open all has come",
+   "Shortcuts: skip one program, change the order, and pick your own search word under Edit group",
+   "Shortcuts: drag to move, right-click to change, or press Ctrl + V to add an address"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.28.1",
+  "d": "2026-12-27T05:23Z",
+  "n": [
+   "Up next: write how long a game is, and see how many hours your queue has left",
+   "Make more than one queue, and keep the games you always play in their own row. Right-click a game",
+   "Add a game shows the ones you have not tried yet",
+   "When you finish a game, pick the next one right away",
+   "Games that are out, or free, go straight into your queue"
+  ],
+  "r": [],
+  "med": [
+   "0.27.0"
+  ]
+ },
+ {
+  "v": "0.28.0",
+  "d": "2026-12-27T05:11Z",
+  "n": [
+   "Across Norway: see the day you reached each stop, and drag the line to go back in time",
+   "Across Norway: choose a stop as your goal, and see when you get there",
+   "Across Norway: the graph shows which programs move the mouse, and this week next to last week",
+   "Across Norway: point at the road to see what you played on the way"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.26.0",
+  "d": "2026-12-27T04:50Z",
+  "n": [
+   "Game Market: the price moves live while you play, and MAYA can sell at a price you choose",
+   "League: pick any week, see who beat who, and the sessions behind each time",
+   "Fantasy: next week’s team starts with this week’s, and the 2x badge changes captain",
+   "Next frame, Coming up and the hunt follow this year’s card, which starts again on 1 January"
+  ],
+  "r": [
+   "Days in a row keep counting across New Year",
+   "The League table is no longer cramped in narrow windows"
+  ]
+ },
+ {
+  "v": "0.25.0",
+  "d": "2026-12-27T04:39Z",
+  "n": [
+   "Click MAYA next to the clock for a small window with your shortcuts, your latest games and search",
+   "Open it from anywhere with Ctrl Space. You can change or turn off the shortcut in Settings"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.24.0",
+  "d": "2026-12-27T04:22Z",
+  "n": [
+   "Notifications: the bell on top collects what happens, and stays quiet while you play",
+   "Make Overview your own: press Edit to move, hide and add boxes",
+   "Three new boxes for Overview: your queue, the League this week and your next card",
+   "Coming up: see when you reach your next cards and records",
+   "The numbers on Overview count live, down to the second"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.23.0",
+  "d": "2026-12-27T04:12Z",
+  "n": [
+   "Right-click MAYA on the taskbar to start one of your latest games",
+   "MAYA hides when you start a game from it, and waits next to the clock. You can turn it off in Settings",
+   "Installed games and Free up space, at the bottom of Library, help you make room for something new",
+   "Pause tracking until you start a game: right-click MAYA next to the clock",
+   "Copy your numbers to another disk every day, and go back to an earlier copy",
+   "Open a group of shortcuts together with a game you choose"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.22.0",
+  "d": "2026-12-27T03:53Z",
+  "n": [
+   "Buttons, fields and menus look the same in the whole app",
+   "Customise the graph in Games: curve, bars or list, zoom in, or fill the window",
+   "Compare two games side by side, also by searching for “minecraft vs valheim”",
+   "Build your own graphs and keep them under Time and stats",
+   "PC time: choose the three types on top, and click a program to see it day by day"
+  ],
+  "r": [
+   "Menus fit in narrow windows"
+  ]
+ },
+ {
+  "v": "0.21.0",
+  "d": "2026-12-27T03:42Z",
+  "n": [
+   "Merge two games that are really the same: drag one onto the other in Library",
+   "Drag a game to the menu on the left, and start it from any page",
+   "Right-click a game to open its folder"
+  ],
+  "r": [
+   "Hours from Steam and hours you added yourself are kept when you merge two games"
+  ]
+ },
+ {
+  "v": "0.20.0",
+  "d": "2026-12-27T03:32Z",
+  "n": [
+   "Pick any dates or a whole month as the period",
+   "New Time and stats page: weeks, your days, time of day and two months side by side",
+   "PC time shows what you use more and less than before",
+   "Make your own types, and drag programs to them",
+   "Go to a date in Sessions"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.19.0",
+  "d": "2026-12-27T03:21Z",
+  "n": [
+   "Library: pin your favourite games first. Drag them there, or right-click",
+   "Find a game, switch between cards and a list, and see what fills your disks",
+   "Finished games and games you have removed get their own place at the bottom",
+   "Right-click a game or a program on any page for the same menu",
+   "Add a game MAYA has missed, from the programs you have used"
+  ],
+  "r": [
+   "The corner behind the window buttons no longer stays bright when a dialog is open",
+   "Messages no longer cover buttons",
+   "The icon in Library no longer lies on top of the name in narrow windows"
+  ]
+ },
+ {
+  "v": "0.18.1",
+  "d": "2026-12-27T02:58Z",
+  "n": [
+   "New look on every dropdown, the same in the whole app"
+  ],
+  "r": [
+   "Long names are shortened in dropdowns"
+  ]
+ },
+ {
+  "v": "0.18.0",
+  "d": "2026-12-27T02:45Z",
+  "n": [
+   "Your games on Overview: drag them where you want",
+   "Change when a session ended, or delete it. You can undo both",
+   "Drag your cards, compare two games, and pick the numbers on your cards",
+   "See your weeks one by one, and if they were longer than usual",
+   "A new look, and a bigger search",
+   "Pick several games at once in Sessions, or only the evening",
+   "Your week shows the hours for every day. Click a day to see its sessions"
+  ],
+  "r": [
+   "A break follows along when you shorten a session"
+  ],
+  "med": [
+   "0.17.0"
+  ]
+ },
+ {
+  "v": "0.16.0",
+  "d": "2026-12-27T02:34Z",
+  "n": [
+   "Mastery: five tasks on every card about how you play. Do them all and the card gets a star"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.15.0",
+  "d": "2026-12-27T02:23Z",
+  "n": [
+   "Hunt your next frame: pick a card and a date, and see how much you need to play",
+   "Your week: open any week and see how it went",
+   "See what each session gave you, right after you play",
+   "Fantasy: pick five games each week and beat your own best",
+   "Battle pass: see if you will make it before it ends"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.12.1",
+  "d": "2026-12-27T02:12Z",
+  "n": [
+   "League has a podium for your top three games, and wide lines you can follow week by week",
+   "Across Norway shows the whole road, and a line between the stops",
+   "Games you have not tried yet are gray in the Library until you start them"
+  ],
+  "r": [
+   "Time in a game’s own launcher no longer counts as playing"
+  ]
+ },
+ {
+  "v": "0.12.0",
+  "d": "2026-12-27T02:01Z",
+  "n": [
+   "All your screenshots from Steam, Minecraft, Genshin Impact and Windows in one place, under Games",
+   "Follow games that are not out yet, and see when the date moves",
+   "Free games you can keep, under Up next"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.10.1",
+  "d": "2026-12-27T01:48Z",
+  "n": [
+   "Now playing and Up next: the game you are in, and a queue of what to play",
+   "Every game has its own page, with your time, streak and place in the League",
+   "A card for every game you finish, and a new card every month",
+   "Bring in your hours from before MAYA, from Steam with your own key or by hand"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.9.1",
+  "d": "2026-12-27T01:26Z",
+  "n": [
+   "Overview shows what you used most, hour by hour",
+   "Bigger numbers, compared with a usual day",
+   "Your last seven days as dots",
+   "Open Steam, Discord or Spotify right from the top",
+   "One wide search field"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.9.0",
+  "d": "2026-12-27T00:45Z",
+  "n": [
+   "Library: every installed game from Steam, Epic, HoYoPlay and Xbox in one place, with Play on each",
+   "Your last four games are ready at the bottom of Overview",
+   "Choose your own picture for any game",
+   "Right-click a game to hide it from Games"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.8.2",
+  "d": "2026-12-27T00:29Z",
+  "n": [
+   "What you use most now sits next to your day",
+   "Games, programs and hidden each have their own column",
+   "Copy a card and paste it into Discord",
+   "Search forgives typos and shows your latest games"
+  ],
+  "r": [
+   "Tab closes the list of search results"
+  ]
+ },
+ {
+  "v": "0.8.1",
+  "d": "2026-12-27T00:18Z",
+  "n": [
+   "Cards: a new series every year. The 2027 series starts on 1 January",
+   "This year's cards are locked in their own album when the year ends, and nothing is lost",
+   "Compare the new year with the last one, up to the same date"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.8.0",
+  "d": "2026-12-27T00:07Z",
+  "n": [
+   "Challenges: a new page with three challenges built on your own numbers",
+   "Across Norway: your mouse walks from Lindesnes to North Cape. It is paused in games",
+   "Game Market: every game has a price that follows how much you play",
+   "League: your six most played games meet every week"
+  ],
+  "r": [
+   "The numbers in the League table line up"
+  ]
+ },
+ {
+  "v": "0.7.1",
+  "d": "2026-12-26T23:35Z",
+  "n": [
+   "Cards show the road from bronze to holo",
+   "Sessions are grouped by week, and you can jump to any month",
+   "PC time shows where the time goes as a ring",
+   "Charts compare with the period before",
+   "Shortcuts have big icons in groups"
+  ],
+  "r": [
+   "Narrow windows, Shortcuts and Sessions: several things that did not fit"
+  ]
+ },
+ {
+  "v": "0.7.0",
+  "d": "2026-12-26T23:15Z",
+  "n": [
+   "Your games are now cards, each with its own trend",
+   "Search finds your games",
+   "Your PC now shows the last 10 minutes"
+  ],
+  "r": [
+   "Long names fit in search and on the game cards"
+  ]
+ },
+ {
+  "v": "0.6.4",
+  "d": "2026-12-26T23:00Z",
+  "n": [],
+  "r": [
+   "The daily average is right even if you have old AI sessions",
+   "The filter on Sessions works for every game, like Baldur’s Gate 3",
+   "Deleting and copying your data tells you if the file is locked",
+   "Playing now and Last played show the right game when you switch between games",
+   "Dates from last year show the year"
+  ]
+ },
+ {
+  "v": "0.6.3",
+  "d": "2026-12-26T22:39Z",
+  "n": [
+   "The app is now called MAYA",
+   "Everything is in English",
+   "Your hours and settings are unchanged"
+  ],
+  "r": [
+   "Time is counted correctly even when a game uses the whole processor",
+   "More games get the right name, and ordinary programs are no longer taken for games",
+   "Saving is safer if the power goes out",
+   "Your day is right also when you hide a program"
+  ],
+  "med": [
+   "0.6.1",
+   "0.6.2"
+  ]
+ },
+ {
+  "v": "0.6.0",
+  "d": "2026-12-26T21:49Z",
+  "n": [
+   "Sessions are shown day by day",
+   "Your day shows which games you played and when",
+   "Cards show what the card can become",
+   "Shortcuts come with ready suggestions",
+   "Error messages in plain words"
+  ],
+  "r": [
+   "Long game names, the menu and times fit where they should"
+  ]
+ },
+ {
+  "v": "0.5.3",
+  "d": "2026-12-26T21:30Z",
+  "n": [
+   "A new backup every day"
+  ],
+  "r": [
+   "If the file with your numbers is damaged or gone, the app fetches the last good copy by itself"
+  ]
+ },
+ {
+  "v": "0.5.2",
+  "d": "2026-12-26T21:15Z",
+  "n": [
+   "More games are recognised by themselves, also outside Steam and Epic",
+   "Games without an icon get a tidy mark instead of a letter"
+  ],
+  "r": [
+   "Games that run as administrator, like Genshin Impact, show their real icon"
+  ]
+ },
+ {
+  "v": "0.5.1",
+  "d": "2026-12-26T20:43Z",
+  "n": [
+   "Cards: the card you picked stays in view when you scroll"
+  ],
+  "r": [
+   "Time is counted correctly also when the game uses the whole processor",
+   "The menu fits on one line in a narrow window"
+  ]
+ },
+ {
+  "v": "0.5.0",
+  "d": "2026-12-26T19:49Z",
+  "n": [
+   "Cards: every game becomes a card that goes from bronze to silver, gold and holo the more you play",
+   "Save a card as a picture"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.4.1",
+  "d": "2026-12-26T19:39Z",
+  "n": [
+   "Looks for a new version every 5 minutes and updates itself, mostly without a restart"
+  ],
+  "r": [
+   "The numbers keep up, also while the mouse rests on the graph",
+   "Buttons always answer the first press",
+   "Graphs start on the day tracking started"
+  ]
+ },
+ {
+  "v": "0.4.0",
+  "d": "2026-12-26T19:06Z",
+  "n": [
+   "A new look: grey frame, white panel and blue curves",
+   "A new Overview with your day, your PC now and your AI sessions",
+   "A page for all your sessions",
+   "Settings: start with Windows, light or dark, when you count as away, save a copy or delete everything",
+   "Games show their real icons"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.3.0",
+  "d": "2026-12-26T18:04Z",
+  "n": [
+   "A new look: a calm dashboard with curves",
+   "The menu is now Games, PC time and Shortcuts",
+   "See when in the day you play, and if you play more or less than before",
+   "Start game night opens all your programs with one press",
+   "A new period: All time"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.2.1",
+  "d": "2026-12-26T16:58Z",
+  "n": [
+   "The title bar at the top is gone",
+   "Drag the empty strip at the top to move the window"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.2.0",
+  "d": "2026-12-26T05:42Z",
+  "n": [
+   "MAYA becomes a Windows program with its own window and icon. It was called Alt mulig back then",
+   "Tracking goes on when you close the window",
+   "The app updates itself",
+   "Can start together with Windows",
+   "The clock, the countdown and the to-do list were taken out"
+  ],
+  "r": []
+ }
+]

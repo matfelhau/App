@@ -10,4 +10,9 @@ const core=fs.readFileSync(path.join(M,'program/src/core.js'),'utf8'),b=JSON.par
 let feil=0;const ok=(n,v)=>{console.log(v?'ok  ':'FEIL',n);if(!v)feil++};
 ok(`samme versjon (${b.v}, ${o.v})`,b.v===o.v);
 for(const[n,p]of[['bundle.json',b],['oppdatering.json',o]]){ok(n+': siden er den koden bygger',p.files['index.html']===side);ok(n+': core.js er den i koden',p.files['core.js']===core)}
+// Versjonsloggen: hver utgave har en egen del øverst, på engelsk, i rekkefølge, og ingen gammel utgave er tatt bort.
+const V=JSON.parse(fs.readFileSync(path.join(M,'side/nyheter/logg.json'),'utf8')),tall=v=>v.split('.').reduce((s,x)=>s*1000+ +x,0),tekst=[...V[0].n,...V[0].r];
+ok(`versjonsloggen begynner med ${o.v}`,V[0].v===o.v);ok('nyhetene i pakken er de samme som i loggen',JSON.stringify(tekst)===JSON.stringify(o.news)&&tekst.length>0);
+ok('loggen er i rekkefølge, uten hull i historien',V.length>=84&&V.at(-1).v==='0.2.0'&&V.every((x,i)=>!i||tall(x.v)<tall(V[i-1].v)&&x.d<=V[i-1].d));
+ok('hver utgave har dato og tekst',V.every(x=>/^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(x.d)&&Array.isArray(x.n)&&Array.isArray(x.r)&&x.n.length+x.r.length>0));ok('loggen er på engelsk',!V.some(x=>[...x.n,...x.r].some(t=>/[æøå]/i.test(t))));
 process.exit(feil?1:0);
