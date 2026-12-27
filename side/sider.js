@@ -1,7 +1,7 @@
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
 challenges:()=>utfordringer(),
-uka:()=>ukeside(),
+uka:()=>ukeside(),utenom:()=>utside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),
 to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),
