@@ -5,7 +5,8 @@ function renskSpilldag(s){
   if(s.kalvanlig!==undefined&&s.kalvanlig!==true)s.kalvanlig=undefined;if(s.spilldag===undefined)return;const o=s.spilldag,eldst=key(dayAt(400));
   s.spilldag=o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,L])=>/^\d{4}-\d\d-\d\d$/.test(k)&&k>=eldst&&Array.isArray(L)).map(([k,L])=>[k,[...new Set(L.filter(n=>typeof n==='string'&&n&&n.length<=160))].slice(0,DAGMAKS)]).filter(([,L])=>L.length)):{};
 }
-const planPaa=k=>store.spilldag?.[k]||[],planEr=(k,x)=>planPaa(k).find(n=>navnene(x).includes(likt(n)));
+// Skjulte spill beholder dagen sin, men vises ikke.
+const kalSkjult=()=>{const S=skjulteNavn(),B=S.size&&bibliotek();return n=>!!B&&navnene(medNavn(n,B)).some(k=>S.has(k))},planSynlig=(k,skjult=kalSkjult())=>planPaa(k).filter(n=>!skjult(n)),planPaa=k=>store.spilldag?.[k]||[],planEr=(k,x)=>planPaa(k).find(n=>navnene(x).includes(likt(n)));
 // Om et planlagt spill ble spilt den dagen: minuttene, 0 når det ikke ble det.
 const planSpilt=(k,x)=>k<=key(Date.now())&&x.m?mins(-until(k),'a:'+x.m):0;
 // Setter et spill på en dag. Med fra flyttes det fra den dagen. Gir en funksjon som angrer.
@@ -29,7 +30,7 @@ function planRad(){
 }
 // Det som er planlagt på dagen du har valgt, en rad for hvert spill.
 function planListe(k,idag){
-  const L=planPaa(k);if(!L.length||!kalVises('plan'))return'';
+  const L=planSynlig(k);if(!L.length||!kalVises('plan'))return'';
   return`<div class="kliste kpr3">${L.map(n=>{const x=medNavn(n),m=planSpilt(k,x);VIST.set(x.id,x);return`<div class="krad" data-spill="${esc(x.id)}">${spillIko(x)}<span><b class="el">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${m>=1?`Played ${dur(m)}`:k<idag?'Not played':k===idag?'Planned for today':'Planned'}</span></span>${k===idag&&m<1&&x.v&&x.s==='ok'?spillKnapp(x):''}<button class="bt ikon" data-do="planbort" data-id="${esc(k+'|'+n)}" aria-label="Take ${esc(x.n)} off this day" title="Take off this day">${ic('x')}</button></div>`}).join('')}</div>`;
 }
 

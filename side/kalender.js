@@ -19,7 +19,7 @@ function kalHendelser(fra,til){
     for(const p of passer())inn(p.slutt,{k:'k',t:`${vis(p.n)} pass ends`,l:`The battle pass in ${vis(p.n)}${p.s?`, ${p.s},`:''} ends`,n:p.n});
     for(let ym=fra.slice(0,7);ym<=til.slice(0,7);ym=mNeste(ym)){if(ym>=MND0)inn(ym+'-01',{k:'k',t:`${mNavn(ym)} card`,l:`A new month card: ${mRegel(ym)[0].toLowerCase()}`});if(ym.endsWith('-01')&&+ym.slice(0,4)>=2027)inn(ym+'-01',{k:'k',t:`${ym.slice(0,4)} cards`,l:`A new series of cards for ${ym.slice(0,4)}`})}
   }
-  if(kalVises('plan'))for(const k in store.spilldag||{})for(const n of store.spilldag[k])inn(k,{k:'p',t:vis(n),n});
+  if(kalVises('plan')){const s=kalSkjult();for(const k in store.spilldag||{})for(const n of planSynlig(k,s))inn(k,{k:'p',t:vis(n),n})}
   return H;
 }
 const kalMnd=()=>{const n=new Date;return new Date(n.getFullYear(),n.getMonth()+kalSteg,1)};
