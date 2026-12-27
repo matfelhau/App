@@ -1,0 +1,13 @@
+// Er siden i pakken den samme som koden bygger? Kjør: node side/pakke-test.js [mappe]
+// side/index.html ligger ikke i git, så en gammel side kan bli med i pakken uten at noe annet blir rødt.
+const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
+const M=path.resolve(process.argv[2]||path.join(__dirname,'..')),T=fs.mkdtempSync(path.join(os.tmpdir(),'pakke-'));
+fs.cpSync(path.join(M,'side'),path.join(T,'side'),{recursive:true});fs.rmSync(path.join(T,'side/index.html'),{force:true});
+execFileSync('python3',[path.join(T,'side/build.py')]);
+const side=fs.readFileSync(path.join(T,'side/index.html'),'utf8').replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
+fs.rmSync(T,{recursive:true});
+const core=fs.readFileSync(path.join(M,'program/src/core.js'),'utf8'),b=JSON.parse(fs.readFileSync(path.join(M,'program/src/bundle.json'),'utf8')),o=JSON.parse(JSON.parse(fs.readFileSync(path.join(M,'oppdatering.json'),'utf8')).data);
+let feil=0;const ok=(n,v)=>{console.log(v?'ok  ':'FEIL',n);if(!v)feil++};
+ok(`samme versjon (${b.v}, ${o.v})`,b.v===o.v);
+for(const[n,p]of[['bundle.json',b],['oppdatering.json',o]]){ok(n+': siden er den koden bygger',p.files['index.html']===side);ok(n+': core.js er den i koden',p.files['core.js']===core)}
+process.exit(feil?1:0);
