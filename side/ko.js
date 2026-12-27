@@ -21,7 +21,7 @@ function flyttKo(i,j,q){const K=[...store.ko];if(i===j||j<0||j>=K.length)return;
 function koBakerst(i,q){const n=store.ko[i],o=koInfoFor(n);store.ko=[...store.ko.filter((_,j)=>j!==i),n];if(koQ(n)!==q)delete o.f;o.q=q;koLagre()}
 // Ett steg fram eller bak blant kortene som vises i den samme køen.
 function koSteg(i,d){const n=store.ko[i],R=[...document.querySelectorAll('[data-ko]')].map(e=>+e.dataset.ko).filter(k=>koQ(store.ko[k])===koQ(n)),j=R[R.indexOf(i)+d];if(j===undefined)return;flyttKo(i,j);return j}
-const koTilstand=x=>x.min<1?'Not started':x.sist&&Date.now()-x.sist<14*864e5?`Playing, ${x.min<600?dur(x.min):nf(Math.floor(x.min/60))+' h'}`:'Paused';
+const koTilstand=x=>x.min<1?'Not started':x.sist&&Date.now()-x.sist<14*864e5?`Playing, ${x.min<600?dur(x.min):heleTimer(x.min)}`:'Paused';
 const koUnder=x=>{const L=lengdeFor(x);if(L){const g=igjenFor(x);return g>0?igjenT(g):'Past your guess'}return x.s!=='ok'&&x.gb>0?gbTekst(x.gb):koTilstand(x)};
 function koside(){
   if(koVis!=='liste'){hentGratis();hentSlipp();VIST=new Map;return['Games',koVis==='aar'?`Your ${planAar()}: one main game for each month`:'What to play now, and what is coming',spillFaner(),koVis==='aar'?aarSide():kalSide()]}
@@ -62,7 +62,7 @@ const synligFerdig=()=>{const S=skjulteNavn();return(store.fullfort||[]).filter(
 const foerMaaling=(x,d)=>!Object.keys(store.days).some(k=>k<=d&&store.days[k].a[x.m]>0);
 function ferdige(y){
   const A=synligFerdig().filter(f=>y==='alle'||f.d.startsWith(y)).sort((a,b)=>b.d.localeCompare(a.d)),B=A.length?bibliotek():[],X=A.map(f=>({...medNavn(f.n,B),f}));for(const x of X)VIST.set(x.id,x);
-  return`<section id="ferdige">${hdr('Finished games',A.length?`${A.length} ${y==='alle'?'in total':y===iAar()?'this year':'in '+y}`:'','<button class="bt" data-do="ferdig" data-id="">Mark a game as finished</button>')}${A.length?`<div class="lg3">${X.map(x=>`<button class="fkort" data-do="endreferdig" data-id="${esc(x.f.id)}">${spillPynt(x)}<span><span><b class="el">${esc(x.f.n)}</b><span class="m el">Finished ${fmt(from(x.f.d),y==='alle'&&!x.f.d.startsWith(iAar())?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long'})}${x.f.m===null?'':`, ${x.f.m<600?dur(x.f.m):nf(Math.floor(x.f.m/60))+' h'}${foerMaaling(x,x.f.d)?' before MAYA':''}`}</span></span>${x.f.k?`<span class="poeng"><b>${x.f.k}</b> of 10</span>`:''}</span></button>`).join('')}</div>`:empty('No finished games yet. Mark one when you see the credits.')}</section>`;
+  return`<section id="ferdige">${hdr('Finished games',A.length?`${A.length} ${y==='alle'?'in total':y===iAar()?'this year':'in '+y}`:'','<button class="bt" data-do="ferdig" data-id="">Mark a game as finished</button>')}${A.length?`<div class="lg3">${X.map(x=>`<button class="fkort" data-do="endreferdig" data-id="${esc(x.f.id)}">${spillPynt(x)}<span><span><b class="el">${esc(x.f.n)}</b><span class="m el">Finished ${fmt(from(x.f.d),y==='alle'&&!x.f.d.startsWith(iAar())?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long'})}${x.f.m===null?'':`, ${x.f.m<600?dur(x.f.m):heleTimer(x.f.m)}${foerMaaling(x,x.f.d)?' before MAYA':''}`}</span></span>${x.f.k?`<span class="poeng"><b>${x.f.k}</b> of 10</span>`:''}</span></button>`).join('')}</div>`:empty('No finished games yet. Mark one when you see the credits.')}</section>`;
 }
 /* Nå spiller du: øverst på Overview når et spill er foran, eller var det for under fem minutter siden. */
 function naaSpill(){
@@ -75,7 +75,7 @@ function naaMaal(n,m){
   return'';
 }
 // Fra før: tidligere i dag, siste sju dager og totalt.
-function naaTall(G){const f='a:'+G.n,x=medNavn(G.n),L=[['Earlier today',Math.max(0,mins(0,f)-G.m)],['Last 7 days',span(6,0,f)],['In total',x.min]];return`<dl class="nt3">${L.map(([t,m])=>`<div><dt>${t}</dt><dd>${m<1?'–':m>=6000?nf(Math.floor(m/60))+' h':dur(m)}</dd></div>`).join('')}</dl>`}
+function naaTall(G){const f='a:'+G.n,x=medNavn(G.n),L=[['Earlier today',Math.max(0,mins(0,f)-G.m)],['Last 7 days',span(6,0,f)],['In total',x.min]];return`<dl class="nt3">${L.map(([t,m])=>`<div><dt>${t}</dt><dd>${m<1?'–':m>=6000?heleTimer(m):dur(m)}</dd></div>`).join('')}</dl>`}
 function naaFelt(){
   const G=naaSpill();if(!G)return'';const x=medNavn(G.n);VIST=new Map([[x.id,x]]);
   return`<section class="hs"><div class="he lav" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x)}<div><p class="over">${G.nå?'Playing now':'Just played'}</p><h2>${tilSpill(sideFor(x),esc(x.n))}</h2><p>${G.nå?`${dur(G.m)} in.${esc(naaMaal(G.n,G.m))}`:`You played for ${dur(G.m)}.`}</p></div>${G.nå?naaTall(G):''}</div></section>`;
