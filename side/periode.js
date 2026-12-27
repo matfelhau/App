@@ -15,7 +15,7 @@ const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n
 // De samme dagene i fjor: 52 uker før, så ukedagene er like.
 const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,skift=()=>motV==='a'&&kanFjor()?364:prev()?len():kanFjor()?364:0;
 const kanMot=()=>!!peri||per>0&&per<=30&&skift()>0;
-function velgPeri(p,n){peri=p;if(!p&&n!==undefined){per=n;try{localStorage.setItem('altmulig-periode',per)}catch{}}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
+function velgPeri(p,n){zoom=null;peri=p;if(!p&&n!==undefined){per=n;try{localStorage.setItem('altmulig-periode',per)}catch{}}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
 const pilKnapp=(gjør,d,t,av)=>`<button class="kpl" data-do="${gjør}" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
 // Rutene i en måned. av sier om dagen ikke kan velges, og trykt om den er valgt.
 function kalRuter(ym,gjør,av,klasse){
@@ -25,7 +25,7 @@ function kalRuter(ym,gjør,av,klasse){
 function perMeny(){
   const nå=key(Date.now()),først=key(dayAt(Math.max(0,age()))),[a,b=a]=[...perV].sort(),dager=a?until(b)-until(a)+1:0,å=+perM.slice(0,4);
   const kal=perApen==='d'?`<div class="kat"><b>${fmt(from(perM+'-01'),{month:'long',year:'numeric'})}</b>${pilKnapp('perbla',-1,'Month before',perM<=først.slice(0,7))}${pilKnapp('perbla',1,'Month after',perM>=nå.slice(0,7))}</div>${kalRuter(perM,'perdag',k=>k>nå||k<først,k=>k===a||k===b?`vd ${a===b?'':k===a?'vf':'vt'}`:k>a&&k<b?'vm':'')}<div class="pes"><span class="m">${dager?fl(dager,'day'):'Pick the first and the last day'}</span><button class="bt" data-do="pervis" ${dager?'':'disabled'}>Show</button></div>`
-    :`<div class="kat"><b>${å}</b>${pilKnapp('perbla',-12,'Year before',å<=+først.slice(0,4))}${pilKnapp('perbla',12,'Year after',å>=+nå.slice(0,4))}</div><div class="pea">${Array.from({length:12},(_,i)=>{const m=`${å}-${p2(i+1)}`;return`<button data-do="permnd" data-id="${m}" aria-pressed="${valgtPeri()?.m===m}" aria-label="${fmt(from(m+'-01'),{month:'long',year:'numeric'})}" ${m<først.slice(0,7)||m>nå.slice(0,7)?'disabled':''}>${fmt(from(m+'-01'),{month:'short'}).slice(0,3)}</button>`}).join('')}</div>`;
+    :`<div class="kat"><b>${å}</b>${pilKnapp('perbla',-12,'Year before',å<=+først.slice(0,4))}${pilKnapp('perbla',12,'Year after',å>=+nå.slice(0,4))}</div><div class="pea vk">${Array.from({length:12},(_,i)=>{const m=`${å}-${p2(i+1)}`;return`<button data-do="permnd" data-id="${m}" aria-pressed="${valgtPeri()?.m===m}" aria-label="${fmt(from(m+'-01'),{month:'long',year:'numeric'})}" ${m<først.slice(0,7)||m>nå.slice(0,7)?'disabled':''}>${fmt(from(m+'-01'),{month:'short'}).slice(0,3)}</button>`}).join('')}</div>`;
   return`<div class="kal pem" role="dialog" aria-label="Choose a period"><div class="pev">${PER.map(([n,t])=>`<button data-do="per" data-id="${n}" aria-pressed="${!peri&&per===n}">${t}</button>`).join('')}</div><div class="ss" role="group" aria-label="Choose by">${[['d','Dates'],['m','Months']].map(([k,t])=>`<button data-do="permodus" data-id="${k}" aria-pressed="${perApen===k}">${t}</button>`).join('')}</div>${kal}</div>`;
 }
 const period=()=>`<span class="kalw pew"><button class="bt" id="per" data-do="perapne" data-per="${peri?'egen':per}" aria-label="Period, ${esc(plab())}" aria-expanded="${!!perApen}">${ic('calendar')}<span>${esc(plab())}</span>${ic('chevron-down')}</button>${perApen?perMeny():''}</span>`;
@@ -68,4 +68,4 @@ document.addEventListener('input',e=>{if(e.target.id==='gdato'){datoQ=e.target.v
 document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const k=lesDato(datoQ);if(k)datoGaa(k)}});
 addEventListener('resize',()=>plasserKal());
 // Menyene i overskriften holder seg inne på siden, uansett hvor knappen står.
-function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}
+function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk,.gpk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}

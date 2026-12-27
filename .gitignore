@@ -3,3 +3,4 @@ ut/
 *.pem
 !program/src/offentlig.pem
 side/index.html
+side/deler.html

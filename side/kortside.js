@@ -18,7 +18,7 @@ const KTALL={timer:['Hours played',x=>[Math.round(x.m)<600?kdur(x.m):`${nf(Math.
 const kValg=()=>Array.isArray(store.ktall)&&store.ktall.length===3&&store.ktall.every(k=>has(KTALL,k))?store.ktall:KSTD;
 const kortTall=x=>(x.ramme?KSTD:kValg()).filter(k=>x.ramme||!x.serie||x.long||k!=='lengste').map(k=>KTALL[k][1](x));
 const tallKnapper=x=>`<span class="ktk">${kValg().map((k,i)=>`<button data-do="ktall" data-id="${i}" aria-expanded="${ktApen===i}" aria-label="Change ${KTALL[k][0].toLowerCase()}" title="Change this number"></button>`).join('')}</span>`;
-const tallMeny=x=>ktApen<0?'':`<div class="kal ktm" role="group" aria-label="Number on your cards">${Object.entries(KTALL).map(([k,[t,f]])=>`<button data-do="ktvelg" data-id="${k}" aria-pressed="${kValg()[ktApen]===k}"><span>${t}</span><span class="m">${f(x)[0]}</span></button>`).join('')}<p class="m">Changes all your cards</p></div>`;
+const tallMeny=x=>ktApen<0?'':`<div class="kal meny ktm" role="group" aria-label="Number on your cards">${Object.entries(KTALL).map(([k,[t,f]])=>`<button data-do="ktvelg" data-id="${k}" aria-pressed="${kValg()[ktApen]===k}"><span>${t}</span><span class="m">${f(x)[0]}</span></button>`).join('')}<p class="m">Changes all your cards</p></div>`;
 /* Play midt på kortet. Bare for spill som er installert, og aldri mens det kjører. */
 function kortPlay(n){const x=medNavn(n);if(x.v?.s!=='ok'||kjorer(x))return'';const t=x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${x.n}`;return`<button class="kpb" data-do="kortspill" data-id="${esc(n)}" aria-label="${esc(t)}" title="${esc(t)}">${ic('play')}</button>`}
 // Ikonene til de andre kortene, for å bytte uten å rulle ned.

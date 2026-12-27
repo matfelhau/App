@@ -1,0 +1,30 @@
+<!-- Alle de felles delene på én side, lyst og mørkt. build.py setter inn ikonene og utseendet og lager side/deler.html. Kom en ny variant i deler.css, vis den her. -->
+<style>body{overflow:auto!important;height:auto!important;display:grid;grid-template-columns:1fr 1fr;min-width:1200px}.dv{padding:28px 34px 60px;background:var(--card);color:var(--ink)}.dv h1{font-size:26px;margin-bottom:6px}.dv h2{font-size:15px;margin:26px 0 10px}.dv code{font-size:12px;color:var(--mut)}.dvr{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:8px}.dv .kal,.dv .meny{position:static}.dv .in{width:220px}.dv #msg,.dv .dvm{position:static;translate:none}.dv .dvd{border:1px solid var(--edge);border-radius:var(--d-hjorne);padding:22px;max-width:440px;position:relative}.dv .kpl{display:inline-grid}.dv .lx{position:static}</style>
+<template id="deler">
+<h1>Shared parts</h1><p class="m">deler.css. Heights 28, 34 and 42. One corner size, one blue.</p>
+<h2>Buttons <code>.bt + bk | red | uten + liten | stor | ikon</code></h2>
+<div class="dvr"><button class="bt liten">Small</button><button class="bt">Normal</button><button class="bt stor">Large</button><button class="bt"><svg class="i"><use href="#calendar"/></svg>With icon</button></div>
+<div class="dvr"><button class="bt bk liten">Small</button><button class="bt bk">Main</button><button class="bt bk stor">Large main</button><button class="bt red">Delete</button><button class="bt uten">No border</button></div>
+<div class="dvr"><button class="bt ikon liten" aria-label="More" title="More"><svg class="i"><use href="#ellipsis"/></svg></button><button class="bt ikon" aria-label="More" title="More"><svg class="i"><use href="#ellipsis"/></svg></button><button class="bt ikon stor" aria-label="More" title="More"><svg class="i"><use href="#ellipsis"/></svg></button><button class="kpl" aria-label="Back"><svg class="i"><use href="#chevron-down"/></svg></button><button class="kpl" aria-label="Forward"><svg class="i"><use href="#chevron-down"/></svg></button><button class="lx" aria-label="Close">✕</button></div>
+<div class="dvr"><button class="bt" disabled>Disabled</button><button class="bt bk" disabled>Disabled main</button></div>
+<h2>Pick one of two to five <code>.ss</code></h2>
+<div class="dvr"><div class="ss"><button aria-pressed="true">Compare</button><button aria-pressed="false">Day</button><button aria-pressed="false">Week</button></div></div>
+<h2>Pick a tile <code>.vk</code></h2>
+<div class="dvr vk"><button aria-pressed="false">Mon 21</button><button aria-pressed="true">Tue 22</button><button aria-pressed="false">Wed 23</button><button disabled>Thu 24</button></div>
+<h2>Tabs <code>.fnr</code></h2>
+<div class="fnr" style="padding:0"><button aria-pressed="true">Across Norway</button><button aria-pressed="false">Game Market</button><button aria-pressed="false">League</button></div>
+<h2>Switch, tick and choice <code>.sw</code></h2>
+<div class="dvr"><input type="checkbox" class="sw" aria-label="Off"><input type="checkbox" class="sw" checked aria-label="On"><input type="checkbox" class="sw" disabled aria-label="Disabled"><input type="checkbox" checked aria-label="Tick"><input type="radio" checked aria-label="Choice"></div>
+<h2>Fields <code>.in, .fm</code></h2>
+<div class="dvr"><input class="in" placeholder="School" aria-label="Name"><input class="in" value="25:00" aria-invalid="true" aria-label="Time"><button class="bt bk">Add</button></div><p class="fm">Write a time between 00:00 and 23:59.</p>
+<h2>Dropdown <code>sel()</code></h2>
+<div class="dvr"><span class="bt sel"><select aria-label="Period"><button><selectedcontent></selectedcontent></button><option>Last 7 days</option><option>Last 30 days</option><option>S.T.A.L.K.E.R. 2: Heart of Chornobyl, Ultimate Edition</option></select><svg class="i"><use href="#chevron-down"/></svg></span><select class="st gr" aria-label="Type"><button><selectedcontent></selectedcontent></button><option class="gr">Games</option><option class="or">Video</option><option class="li">AI</option></select><span class="st gr">Playing now</span></div>
+<h2>Menu <code>.meny</code></h2>
+<div class="dvr" style="align-items:start"><div class="meny" style="width:220px"><button><svg class="i"><use href="#pin"/></svg>Pin it first</button><button><svg class="i"><use href="#layers"/></svg>Open its card</button><hr><button class="red"><svg class="i"><use href="#trash-2"/></svg>Delete</button></div><div class="meny" style="width:220px"><button aria-pressed="true">All games</button><button aria-pressed="false">Minecraft</button><button aria-pressed="false">Valheim</button></div></div>
+<h2>Question before something is deleted <code>bekreft()</code></h2>
+<div class="dvd f"><h2 style="margin:0;font-size:18px">Delete this session?</h2><p class="m">Minecraft, 14 November, 2 h 10 min.</p><div class="end"><button class="bt">Cancel</button><button class="bt red">Delete session</button></div></div>
+<h2>Message <code>say()</code></h2>
+<div class="dvr"><div id="msg"><span>Session deleted.</span><button class="lnk">Undo</button></div></div>
+</template>
+<section class="dv" style="color-scheme:light"></section><section class="dv" style="color-scheme:dark"></section>
+<script>for(const s of document.querySelectorAll('.dv'))s.append(document.getElementById('deler').content.cloneNode(true))</script>

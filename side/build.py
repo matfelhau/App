@@ -2,7 +2,7 @@ import os
 D=os.path.dirname(os.path.abspath(__file__))+'/'
 r=lambda f:open(D+f,encoding='utf8').read()
 # Rekkefølgen filene settes sammen i. Nye filer legges foran start.
-FILER='feil dager forslag kart norge liga challenges bibliotek library bibvalg ko steamtimer spillside maaned slipp skjermbilder mesterskap spillene pcna sok kortvei kortside uker ukeside okta merk rette ring mot grupper blikk typer serier skjema fantasy pass jakt utseende forsiden rad lukk valgene periode stats programmer start data program lagring maling regning ikoner samlekort klosser sider tegning snarveier sokefelt hendelser app'.split()
+FILER='feil deler dager forslag kart norge liga challenges bibliotek library bibvalg sammen ko steamtimer spillside maaned slipp skjermbilder mesterskap spillene pcna sok kortvei kortside uker ukeside okta merk rette ring mot grupper blikk typer serier skjema fantasy pass jakt utseende forsiden rad lukk valgene periode stats programmer graf linjer to pctid egen start data program lagring maling regning ikoner samlekort klosser sider tegning snarveier sokefelt hendelser app'.split()
 js=''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -12,4 +12,7 @@ open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","notifications","menu-bar"]}</script>
 <style>@font-face{font-family:Geist;src:url(../program/src/web/geist.woff2);font-weight:100 900}</style>
 <style>
-'''+r('stil.css')+r('deler.css')+'</style></head><body>\n'+r('body.html')+'<script type="module">\n'+js+'</script></body></html>\n')
+'''+r('deler.css')+r('stil.css')+'</style></head><body>\n'+r('body.html')+'<script type="module">\n'+js+'</script></body></html>\n')
+# Alle felles deler på én side, til å se på når noe endres.
+ikoner=r('body.html');ikoner=ikoner[ikoner.index('<svg width="0"'):]
+open(D+'deler.html','w',encoding='utf8').write('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Shared parts</title><style>@font-face{font-family:Geist;src:url(../program/src/web/geist.woff2);font-weight:100 900}\n'+r('deler.css')+r('stil.css')+'</style>'+ikoner+r('deler-vis.html'))

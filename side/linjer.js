@@ -1,0 +1,18 @@
+/* Flere kurver i samme graf, og prikkene under dem. Brukes av Two games, egne grafer og den åpne raden i PC time. Settes inn foran start.js av build.py. */
+// Hver kurve får sin egen farge, også når to spill har den samme.
+function ulikeFarger(N){const B=new Set,R=['#8a63e8','#1fa8a0','#e0609a','#3f7df6','#f0982c','#2fae66','#b5483d','#5d6470'];return N.map(n=>{let c=spillfarge(n);if(B.has(c))c=R.find(r=>!B.has(r))||c;B.add(c);return c})}
+// Trinnene på den loddrette linjen. tid er minutter, ellers er det antall.
+function linjeAkse(top,tid){const T=tid?[10,15,30,60,120,180,300,600,1200,3000,6000,12000]:[1,2,5,10,20,50,100,200,500],st=T.find(s=>top/s<=4)||T.at(-1),Y=Math.max(1,Math.ceil(top/st))*st;return[st,Y,v=>tid?Y<=90?v+' min':nf(v/60,1)+' h':nf(v)]}
+// S er kurvene [{n, f: fargen, D: tallene eldst først, ico}], og L er punktene [{l, full}]. null i D er et brudd: da fantes det ingen måling.
+function linjer(S,L,{tid=true,vis=dur,tom='Not tracked',ende=false,kl='',flate=false}={}){
+  const n=L.length,[st,Y,akse]=linjeAkse(Math.max(tid?20:1,...S.flatMap(s=>s.D.map(v=>v||0))),tid),x=i=>n>1?i/(n-1)*100:50,y=v=>100-v/Y*100,ev=Math.max(1,Math.ceil(n/(($('main').clientWidth||900)<600?5:8)));
+  const bane=D=>{const R=[];let r=[];D.forEach((v,i)=>{if(v===null){if(r.length)R.push(r);r=[]}else r.push([x(i),y(v)])});if(r.length)R.push(r);return R.map(r=>r.length>1?curve(r):`M${r[0][0]-.6} ${r[0][1]}h1.2`)};
+  // Ikonene ytterst til høyre skyves fra hverandre når kurvene slutter på samme sted.
+  const E=ende?S.map((s,i)=>({i,t:y(s.D.at(-1)||0)})).sort((a,b)=>a.t-b.t):[];E.forEach((e,i)=>{if(i)e.t=Math.max(e.t,E[i-1].t+9)});const for_mye=E.length?Math.max(0,E.at(-1).t-100):0;
+  return`<div class="tog lin ${kl} ${ende?'ende':''}">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${akse(i*st)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.map(s=>bane(s.D).map(d=>(flate?`<path class="fl" style="fill:${s.f}" d="${d}L${x(n-1)} 100L${x(0)} 100Z"/>`:'')+`<path class="c" style="stroke:${s.f}" d="${d}"/>`).join('')).join('')}</svg>
+  ${E.map(e=>`<span class="lie" style="top:${e.t-for_mye}%">${S[e.i].ico||ico(S[e.i].n)}</span>`).join('')}${L.map((l,i)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${i&&i<n-1?100/(n-1)+'%':`min(${100/Math.max(1,n-1)}%,28px)`}" data-tip="${esc(l.full+S.map(s=>`\n${S.length>1?'\u0001':''}${S.length>1?s.n:'Used'}\t${s.D[i]===null?tom:vis(s.D[i])}`).join(''))}">${(n-1-i)%ev?'':`<s>${esc(l.l)}</s>`}</div>`).join('')}</div>`;
+}
+// Dagene fra a til b (b er nærmest i dag), delt i høyst maks punkter. Det første punktet får resten.
+function punkter(a,b,maks=14){
+  const n=a-b+1,g=Math.max(1,Math.ceil(n/maks)),L=[];for(let q=b;q<=a;q+=g){const p=Math.min(a,q+g-1);L.unshift({a:p,b:q,l:!q?'Today':n<=7&&!b?WD[(dayAt(q).getDay()+6)%7]:fmt(dayAt(g===1?q:p),SH),full:p===q?q?fmt(dayAt(q),{weekday:'long',day:'numeric',month:'long'}):'Today':pspenn(key(dayAt(p)),key(dayAt(q)))})}return L;
+}

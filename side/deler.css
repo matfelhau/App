@@ -1,19 +1,77 @@
-/* Felles deler: utseendet på det som går igjen i hele appen, ett sted. Endres noe her, endres det overalt. Limes inn etter stil.css av build.py. */
+/* Felles deler: knapper, faner, brytere, felt, lister, menyer, dialoger og meldinger, ett sted. Endres noe her, endres det i hele appen.
+   Se alle delene på én side: kjør build.py og åpne side/deler.html. Limes inn foran stil.css, så en side kan flytte på en del, men ikke gi den et eget utseende. */
 :root{
-  --d-hjorne:3px;                       /* avrunding på knapper, lister og felt */
-  --d-valgt:light-dark(#2f6df0,#3f7df0);/* det som er valgt */
-  --d-peker:light-dark(#eef3fe,#2a303d);/* det du peker på */
-  --d-skygge:0 14px 38px #0000002e;     /* alt som åpnes oppå siden */
-  --d-rad:36px;                         /* høyden på en linje i en liste */
+  --d-hjorne:3px;                        /* avrunding på alt */
+  --d-liten:28px;--d-vanlig:34px;--d-stor:42px; /* de tre høydene på knapper, lister og felt */
+  --d-valgt:light-dark(#2f6df0,#5a92ff); /* hovedknappen, og det som er valgt */
+  --d-paa:light-dark(#fff,#10131c);      /* teksten oppå den */
+  --d-peker:light-dark(#eef3fe,#2a303d); /* det du peker på i en liste eller meny */
+  --d-fare:light-dark(#b93228,#ff8d82);  /* sletting og feil */
+  --d-sperret:.45;                       /* gjennomsiktighet når noe ikke kan trykkes */
+  --d-skygge:0 14px 38px #0000002e;      /* alt som åpnes oppå siden */
+  --d-rad:36px;                          /* høyden på en linje i en liste eller meny */
 }
-/* Nedtrekkslister. Bruk <select> som før, eller sel() i klosser.js. Listen som åpnes, får dette av seg selv. */
-select,.sel select,::picker(select){appearance:base-select}
-select::picker-icon{content:"";width:6px;height:6px;margin-left:8px;border:solid;border-width:0 1.75px 1.75px 0;rotate:45deg;translate:0 -2px;opacity:.7}.sel select::picker-icon{display:none}
+
+/* KNAPPER. class="bt", og så: bk = hovedknapp (én per gruppe), red = sletter noe, uten = uten ramme.
+   Størrelse: liten eller stor. ikon = bare et ikon, og da alltid med aria-label og title. */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--d-vanlig);padding:0 14px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);font-size:13.5px;white-space:nowrap}
+.bt:hover{background:var(--soft)}
+.bt svg.i{width:14px;height:14px;flex:none}
+.bt.liten,.lkr .bt{height:var(--d-liten);padding:0 11px;font-size:13px}
+.bt.stor,.hk .bt,.kjs .bt,.gc .t .bt{height:var(--d-stor);padding:0 20px;font-size:14.5px;font-weight:500}
+.bt:is(.bk,.ba),.spk .bt.ba,.krad .ba{border-color:#0000;background:var(--d-valgt);color:var(--d-paa);font-weight:500}
+.bt:is(.bk,.ba):hover{filter:brightness(1.08)}
+.bt.red{color:var(--d-fare)}
+.bt.uten{border-color:#0000;background:none}.bt.uten:hover{background:var(--fill)}
+.bt.ikon,.mk .pil .bt,.mmk{width:var(--d-vanlig);padding:0}.bt.ikon.liten{width:var(--d-liten)}.bt.ikon.stor{width:var(--d-stor)}
+/* Pilene som blar, og krysset som lukker. */
+.kpl,.lx,.stk button{display:grid;place-items:center;width:var(--d-vanlig);height:var(--d-vanlig);padding:0;border-radius:var(--d-hjorne);background:var(--fill);color:var(--mid);text-align:center}
+.kpl:hover,.lx:hover,.stk button:hover{color:var(--ink);background:var(--sel)}
+.kpl{width:var(--d-liten);height:var(--d-liten)}.kpl svg.i{width:14px;height:14px;transform:rotate(90deg)}.kpl+.kpl svg.i{transform:rotate(-90deg)}
+.lx{position:absolute;right:14px;top:14px;font-size:14px}.stk button{font-size:17px}
+/* Sperret ser likt ut overalt. Bruk aria-disabled når knappen skal kunne si hvorfor. */
+:is(.bt,.kpl,.lx,.stk button,.ss button,.vk button,.in,.sw):is(:disabled,[aria-disabled=true]){opacity:var(--d-sperret);cursor:default;filter:none}
+
+/* KNAPPER PÅ RAD (.ss): velg én av to til fem. Flere enn det er en nedtrekksliste. */
+.ss{display:flex;width:max-content;max-width:100%;height:var(--d-vanlig);padding:2px;border-radius:var(--d-hjorne);background:var(--fill);font-size:13px;overflow-x:auto;scrollbar-width:none}
+.ss button{flex:none;padding:0 12px;border-radius:var(--d-hjorne);color:var(--mid);white-space:nowrap}
+.ss button:hover{color:var(--ink)}
+.ss [aria-pressed=true]{background:light-dark(#fff,#48484f);color:var(--ink);box-shadow:0 1px 2px #0000001f}
+/* VALGKNAPPER (.vk rundt): like store ruter, der den valgte blir blå. */
+.vk button{height:var(--d-vanlig);padding:0 12px;border-radius:var(--d-hjorne);background:var(--fill);font-size:13px;text-align:center;white-space:nowrap}
+.vk button:hover:enabled{background:var(--sel)}
+.vk [aria-pressed=true],.vk [aria-pressed=true]:hover:enabled{background:var(--d-valgt);color:var(--d-paa)}
+/* FANER (.fnr): bytter hele siden under. */
+.fnr{display:flex;gap:24px;padding:0 22px;overflow-x:auto;scrollbar-width:none}
+.fnr button{flex:none;padding:9px 1px 11px;color:var(--mid);white-space:nowrap;border-bottom:2px solid #0000;outline-offset:-3px}
+.fnr button:hover{color:var(--ink)}
+.fnr [aria-pressed=true]{color:var(--ink);font-weight:500;border-color:var(--d-valgt)}
+
+/* BRYTER: <input type="checkbox" class="sw">. Virker med en gang. */
+.sw{appearance:none;flex:none;width:38px;height:22px;border-radius:22px;background:light-dark(#d3d3d9,#4a4a52);position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:18px;background:#fff;box-shadow:0 1px 2px #0003;transition:translate .15s}
+.sw:checked{background:var(--d-valgt)}.sw:checked::after{translate:16px}
+input:is([type=checkbox],[type=radio]):not(.sw){accent-color:var(--d-valgt)}
+
+/* FELT: class="in". Feilen står rett under, i <p class="fm" role="alert">, og sier hvordan det rettes. */
+.in{height:var(--d-vanlig);width:100%;padding:0 12px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--soft);font-size:13.5px}
+.in::placeholder{color:var(--mut)}
+.in:focus{border-color:var(--d-valgt)}
+.in[aria-invalid=true]{border-color:var(--d-fare)}
+.fm{color:var(--d-fare);font-size:13px;line-height:18px}.fm:empty{display:none}
+
+/* NEDTREKKSLISTER. Bruk sel() i klosser.js. En egen <select> må ha <button><selectedcontent></selectedcontent></button> først, ellers kortes ikke lange navn av. */
+.sel{position:relative;padding:0;gap:0;color:var(--mid)}
+.sel select{border:0;background:none;height:100%;padding:0 32px 0 13px;cursor:pointer;outline-offset:0;border-radius:inherit;max-width:240px;white-space:nowrap}
+.sel>svg{position:absolute;pointer-events:none;right:12px}.sel>svg:not(:last-child){right:auto;left:13px}.sel>svg:not(:last-child)+select{padding-left:36px}
+/* Med ikonet til et spill foran: class="bt sel medspill". */
+.medspill>:first-child{position:absolute;left:7px;width:20px;height:20px;border-radius:var(--d-hjorne);pointer-events:none}.medspill>.app svg.i{width:12px;height:12px}.medspill select{padding-left:36px;max-width:190px}
+select,::picker(select){appearance:base-select}
 select{display:inline-flex;align-items:center;text-align:left}
-/* Et langt navn kortes av med … både i knappen og i listen. */
-.sel select{white-space:nowrap}select>button{display:block;min-width:0;flex:1;padding:0;font:inherit;color:inherit;pointer-events:none}selectedcontent{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sel:has(select:open){border-color:var(--acc);background:var(--card)}.sel>svg:last-child{transition:rotate .15s}.sel:has(select:open)>svg:last-child{rotate:180deg}
-.sel select:focus-visible{outline:2px solid var(--acc)}
+select::picker-icon{content:"";width:6px;height:6px;margin-left:8px;border:solid;border-width:0 1.75px 1.75px 0;rotate:45deg;translate:0 -2px;opacity:.7}.sel select::picker-icon{display:none}
+select>button{display:block;min-width:0;flex:1;padding:0;font:inherit;color:inherit;pointer-events:none}selectedcontent{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel:has(select:open){border-color:var(--d-valgt);background:var(--card)}.sel>svg:last-child{transition:rotate .15s}.sel:has(select:open)>svg:last-child{rotate:180deg}
+.sel select:focus-visible{outline:2px solid var(--d-valgt)}
 ::picker(select){margin:7px 0;padding:6px;min-width:max(anchor-size(width),190px);max-width:min(340px,92vw);max-height:min(400px,62vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:var(--d-hjorne);box-shadow:var(--d-skygge)}
 select option{display:block;position:relative;min-height:0;height:var(--d-rad);padding:0 36px 0 10px;border-radius:var(--d-hjorne);background:none;color:var(--mid);font:400 13.5px/var(--d-rad) Geist,"Segoe UI",sans-serif;letter-spacing:-.005em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 select option+option{margin-top:1px}
@@ -21,6 +79,28 @@ select option:is(:hover,:focus){background:var(--d-peker);color:var(--ink);outli
 select option:checked{color:var(--ink);font-weight:500}
 select option::checkmark{content:"";position:absolute;right:13px;top:calc(50% - 5px);width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg}
 select option:not(:checked)::checkmark{visibility:hidden}
-/* Typene har fargen sin foran seg. */
+/* MERKER (.st) har fargen til typen. Er merket en liste, står fargen foran hvert valg. */
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;border-radius:var(--d-hjorne);padding:0 10px;font-size:12.5px;font-weight:500;white-space:nowrap;background:color-mix(in srgb,var(--c) 12%,var(--card));color:color-mix(in srgb,var(--c) 52%,var(--ink))}
+span.st::before{content:"";width:5px;height:5px;border-radius:var(--d-hjorne);background:var(--c)}
+select.st{border:0;cursor:pointer;height:var(--d-liten);max-width:180px}
 select.st option::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:var(--d-hjorne);background:var(--c)}
+
+/* MENYER (.meny): et trykk gjør noe. Knappene ligger rett inni. valgt = aria-pressed, og får en hake (ikke når raden har sin egen avkryssing først). skille = <hr>. */
+.meny,#smeny{display:grid;gap:1px;min-width:190px;padding:6px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);box-shadow:var(--d-skygge)}
+#smeny{position:fixed;z-index:30}
+.meny button,#smeny button,.pev button{display:flex;align-items:center;gap:11px;width:100%;min-height:var(--d-rad);padding:0 10px;border-radius:var(--d-hjorne);color:var(--mid);font-size:13.5px;text-align:left}
+:is(.meny,#smeny,.pev) button:is(:hover,:focus-visible){background:var(--d-peker);color:var(--ink)}:is(.meny,#smeny) button:focus{background:var(--d-peker);color:var(--ink);outline:0}
+.meny button.red{color:var(--d-fare)}
+#smeny svg.i,.meny svg.i{width:16px;height:16px;flex:none}
+.meny [aria-pressed=true]{color:var(--ink);font-weight:500}.meny [aria-pressed=true]:not(:has(>i:first-child))::after{content:"";margin-left:auto;width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -2px}
+.meny hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+
+/* DIALOGER. box() i klosser.js lager en med kryss, bekreft() i deler.js spør før noe slettes. Knappene ligger i .end, den viktigste sist. */
+dialog{margin:auto;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:inherit;padding:22px;width:min(500px,92vw);box-shadow:0 20px 70px #0005}
+dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur(9px)}
+
+/* MELDINGEN nederst på midten: say() i tegning.js. Undo når det går an. */
+#msg{position:fixed;left:50%;bottom:24px;translate:-50% 0;width:max-content;z-index:9;display:flex;gap:16px;align-items:center;min-height:38px;max-width:min(520px,calc(100vw - 28px));padding:10px 18px;border-radius:var(--d-hjorne);background:light-dark(#232327,#36363c);color:#fff;font-size:13.5px;box-shadow:0 12px 36px #0000003d}
+@media(max-width:820px){#msg{bottom:14px}}
+
 @media(prefers-reduced-motion:no-preference){::picker(select){opacity:0;translate:0 -5px;transition:opacity .13s,translate .13s,display .13s allow-discrete,overlay .13s allow-discrete}::picker(select):popover-open{opacity:1;translate:0 0}@starting-style{::picker(select):popover-open{opacity:0;translate:0 -5px}}}

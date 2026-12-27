@@ -6,7 +6,7 @@ function renskKo(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),L=a=>Array.isArray(a)?a:[];
   if(s.ko!==undefined)s.ko=[...new Set(L(s.ko).filter(n=>typeof n==='string'&&n))];
   if(s.fullfort!==undefined)s.fullfort=L(s.fullfort).filter(x=>obj(x)&&typeof x.id==='string'&&typeof x.n==='string'&&x.n&&/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>({...x,k:x.k>=1&&x.k<=10?Math.round(x.k):0,m:Number.isFinite(x.m)?x.m:null}));
-  if(s.foer!==undefined)s.foer=obj(s.foer)?Object.fromEntries(Object.entries(s.foer).filter(([,m])=>Number.isFinite(m)&&m>0)):{};
+  if(s.haand!==undefined)s.haand=obj(s.haand)?Object.fromEntries(Object.entries(s.haand).filter(([,m])=>Number.isFinite(m)&&m>0)):{};if(s.foer!==undefined)s.foer=obj(s.foer)?Object.fromEntries(Object.entries(s.foer).filter(([,m])=>Number.isFinite(m)&&m>0)):{};
 }
 // Et navn i køen eller blant de fullførte er enten et spill i biblioteket eller bare et navn.
 const medNavn=(n,B=bibliotek())=>{const l=likt(n);return B.find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0}};
@@ -39,7 +39,7 @@ function ferdigSkjema(n='',id=''){
   if(!n&&!id)return ferdigVelg();
   // Ett kort per spill per dag. Er spillet alt fullført i dag, åpnes det kortet.
   const alt=(navn,d)=>{const N=navnene(medNavn(navn));return(store.fullfort||[]).find(f=>f.id!==id&&f.d===d&&N.includes(likt(f.n)))},idag=key(Date.now()),ko=!id&&n;if(ko)id=alt(n,idag)?.id||'';const F=(store.fullfort||[]).find(f=>f.id===id);let k=F?.k||0;
-  $('dlg').innerHTML=`<form id="ff"><h2>${F?esc(F.n):`You finished ${esc(n)}`}</h2><label>Date<input class="in" id="fd" type="date" required max="${idag}" value="${F?.d||idag}"></label><fieldset class="kar"><legend>Your score, optional</legend>${Array.from({length:10},(_,i)=>`<button type="button" aria-pressed="${k===i+1}">${i+1}</button>`).join('')}</fieldset><p class="m advar" id="ffe" role="alert" hidden></p><div class="end">${F?'<button type="button" class="bt red" id="fx">Remove</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
+  $('dlg').innerHTML=`<form id="ff"><h2>${F?esc(F.n):`You finished ${esc(n)}`}</h2><label>Date<input class="in" id="fd" type="date" required max="${idag}" value="${F?.d||idag}"></label><fieldset class="kar vk"><legend>Your score, optional</legend>${Array.from({length:10},(_,i)=>`<button type="button" aria-pressed="${k===i+1}">${i+1}</button>`).join('')}</fieldset><p class="fm" id="ffe" role="alert" hidden></p><div class="end">${F?'<button type="button" class="bt red" id="fx">Remove</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
   const K=[...document.querySelectorAll('.kar button')];K.forEach((b,i)=>b.onclick=()=>{k=k===i+1?0:i+1;K.forEach((c,j)=>c.setAttribute('aria-pressed',k===j+1))});
   if(F)$('fx').onclick=()=>{const i=store.fullfort.indexOf(F);store.fullfort=store.fullfort.filter(f=>f!==F);undone=()=>store.fullfort.splice(i,0,F);save();$('dlg').close();draw();say(`Removed the finished card for ${F.n}.`,true)};
   $('ff').onsubmit=e=>{e.preventDefault();const d=$('fd').value,navn=F?F.n:n;if(!navn||!/^\d{4}-\d\d-\d\d$/.test(d)||d>idag)return;const x=medNavn(navn),e2=alt(navn,d);if(e2&&!F){$('dlg').close();return ferdigSkjema('',e2.id)}if(e2){$('ffe').hidden=false;$('ffe').textContent=`${x.n} already has a finished card for that day.`;return}
