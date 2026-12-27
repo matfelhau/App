@@ -43,7 +43,7 @@ function osToppen(I){
 }
 const osPlass=(i,n)=>n<2?'':`transform:translateX(calc(${i}*(-88% - 12px)${i===n-1?' + 12%':''}))`;
 function osTopp(T){
-  const i=Math.max(0,T.findIndex(x=>x.id===btopp)),n=T.length,regel=`<button class="bt gl2" data-do="osregel" id="osregel" aria-haspopup="menu">${OSREGLER.find(r=>r[0]===(osRegel.startsWith('v:')?'valgt':osRegel))?.[1]||'Last played'}${ic('chevron-down')}</button>`;if(!n)return'';
+  const i=Math.max(0,T.findIndex(x=>x.id===btopp)),n=T.length,regel=`<button class="bt gl2 osrg" data-do="osregel" aria-haspopup="menu">${OSREGLER.find(r=>r[0]===(osRegel.startsWith('v:')?'valgt':osRegel))?.[1]||'Last played'}${ic('chevron-down')}</button>`;if(!n)return'';
   return`<section class="hs"><div class="hvi"><div class="hbn" data-i="${i}" style="${osPlass(i,n)}">${T.map((h,j)=>spillHe(h,h.min>=1?`<a class="bt gl2" href="${sideAdr(sideFor(h))}">See stats</a>`:' ',n>1?`<div class="hbl">${j+1} of ${n}${[[-1,'chevron-left','Previous game'],[1,'chevron-right','Next game']].map(([d,k,t])=>`<button class="bt gl2" data-do="bbla" data-id="${d}" aria-label="${t}">${ic(k)}</button>`).join('')}</div>`:'',regel).replace('<div class="he',`<div ${j===i?'':'inert '}class="${n>1?'':'ene '}he`)).join('')}</div>${n>1?'<button class="hkant" data-do="bbla" data-id="1" tabindex="-1" aria-hidden="true"></button>':''}</div></section>`;
 }
 function osBla(d){
@@ -51,7 +51,7 @@ function osBla(d){
   b.dataset.i=i;b.setAttribute('style',osPlass(i,n));[...b.children].forEach((h,j)=>h.toggleAttribute('inert',j!==i));if(fok)b.children[i].querySelector(`.hbl [data-id="${d}"]`)?.focus({preventScroll:true});
 }
 function osRegelMeny(){
-  const r=document.querySelector('.hbn>:not([inert]) #osregel')?.getBoundingClientRect();if(!r)return;const T=osToppen(synlige().filter(x=>x.s==='ok')),h=T.find(x=>x.id===btopp)||T[0],sett=v=>{osRegel=v;osHusk('bibtopp',v);btopp='';draw()};
+  const r=document.querySelector('.hbn>:not([inert]) .osrg')?.getBoundingClientRect();if(!r)return;const T=osToppen(synlige().filter(x=>x.s==='ok')),h=T.find(x=>x.id===btopp)||T[0],sett=v=>{osRegel=v;osHusk('bibtopp',v);btopp='';draw()};
   meny([...OSREGLER.slice(0,3).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]],r.right-230,r.bottom+6);
 }
 /* Veggen. Deler en flate så arealet følger tallet, og rutene blir så nær firkanter som mulig. Gir [x, y, bredde, høyde] i prosent, i samme rekkefølge som tallene. */
@@ -62,7 +62,7 @@ function veggDel(V,forhold=1.75){
   return ut.map(([a,b,c,d])=>[a/forhold,b,c/forhold,d]);
 }
 function osVeggen(A){
-  const gb=osVegg==='gb',I=gb?A.filter(x=>x.s==='ok'):A,tall=x=>gb?x.gb||0:x.min,S=I.filter(x=>tall(x)>=1).sort((a,b)=>tall(b)-tall(a)),sum=add(S.map(tall)),stor=S.filter((x,i)=>i<14&&tall(x)>=sum*.012),V=S.length-stor.length>1?stor:S.slice(0,stor.length+1),R=S.slice(V.length),uten=I.filter(x=>tall(x)<1),vis=t=>gb?gbTekst(Math.round(t)):t<600?dur(t):heleTimer(t);
+  const gb=osVegg==='gb',I=gb?A.filter(x=>x.s==='ok'):A,tall=x=>gb?x.gb||0:x.min,S=I.filter(x=>tall(x)>=1).sort((a,b)=>tall(b)-tall(a)),sum=add(S.map(tall)),stor=S.filter((x,i)=>i<60&&tall(x)>=sum*.012),V=S.length-stor.length>1?stor:S.slice(0,stor.length+1),R=S.slice(V.length),uten=I.filter(x=>tall(x)<1),vis=t=>gb?gbTekst(Math.round(t)):t<600?dur(t):heleTimer(t);
   const M=veggDel([...V.map(tall),...(R.length?[add(R.map(tall))]:[])].map(t=>Math.max(t,sum*.012))),st=([x,y,w,h],i)=>`left:${x.toFixed(3)}%;top:${y.toFixed(3)}%;width:${w.toFixed(3)}%;height:${h.toFixed(3)}%`;
   const ruter=V.map((x,i)=>{const p=Math.round(tall(x)/sum*100),u=gb?x.min>=1?`${x.min<600?dur(x.min):heleTimer(x.min)} played`:'No time yet':`${p<1?'Under 1':p}% of your time`;return`<a href="${sideAdr(sideFor(x))}" data-spill="${esc(x.id)}" style="${st(M[i])}">${osBilde(x,M[i][2]*1.75<M[i][3])}<span><span class="el">${esc(x.n)}</span><b>${vis(tall(x))}</b><small class="el">${u}</small></span></a>`}).join('')+(R.length?`<button class="vgr" data-do="osresten" style="${st(M[V.length])}" data-tip="${esc(R.slice(0,12).map(x=>`${x.n}\t${vis(tall(x))}`).join('\n')+(R.length>12?`\nand ${R.length-12} more`:''))}"><span><span class="el">${fl(R.length,'other')}</span><b>${vis(add(R.map(tall)))}</b></span></button>`:'');
   return[gb?'Size on disk':'Time played',S.length?`${vis(sum)} in ${fl(S.length,'game')}`:'',`<div class="ss" role="group" aria-label="What the size shows">${[['tid','Time played'],['gb','Size on disk']].map(([k,t])=>`<button data-do="osvegg" data-id="${k}" aria-pressed="${osVegg===k}">${t}</button>`).join('')}</div>`,
