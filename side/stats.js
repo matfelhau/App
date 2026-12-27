@@ -32,8 +32,8 @@ function ukedager(f){
 }
 // Den korteste delen av døgnet der minst 80 % av tiden er. Den kan gå over midnatt. Regnet av øktene, i klokketimene der du er.
 function doegnTimer(n=''){
-  const T=Array(24).fill(0),a=+dayAt(84);for(const x of gameSess()){if(x.e<=a||(n?x.n!==n:uten.has(x.n)))continue;const L=Math.max(1,x.e-x.s);
-    for(let t=Math.max(a,x.s);t<x.e;){const d=new Date(t),h=d.getHours(),n=Math.min(x.e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[h]+=(n-t)/L*x.m;t=n}}
+  const T=Array(24).fill(0),a=+dayAt(84);for(const x of gameSess()){if(x.e<=a||(n?x.n!==n:uten.has(x.n)))continue;const L=Math.max(1,aktiv(x,x.s,x.e));
+    for(let t=Math.max(a,x.s);t<x.e;){const d=new Date(t),h=d.getHours(),n=Math.min(x.e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[h]+=aktiv(x,t,n)/L*x.m;t=n}}
   return T;
 }
 function doegnVindu(T){
@@ -47,7 +47,7 @@ function doegnet(){
 /* ---------- Én dag, time for time ---------- */
 function dagplott(f,k){
   const a=+dayAt(k),spill=/Spill/.test(f),S=spill?gameSess().filter(x=>med(x.n,'Spill',f)&&x.e>a&&x.s<+dayAt(k-1)):[],T=spill?Array(24).fill(0):hver(k);
-  if(spill)for(const x of S)for(let t=Math.max(a,x.s),e=Math.min(x.e,+dayAt(k-1));t<e;){const d=new Date(t),n=Math.min(e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[d.getHours()]+=(n-t)/Math.max(1,x.e-x.s)*x.m;t=n}
+  if(spill)for(const x of S)for(let t=Math.max(a,x.s),e=Math.min(x.e,+dayAt(k-1));t<e;){const d=new Date(t),n=Math.min(e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[d.getHours()]+=aktiv(x,t,n)/Math.max(1,aktiv(x,x.s,x.e))*x.m;t=n}
   if(add(T)<1)return empty(spill?'No games that day.':'The PC wasn’t used that day.');
   const f0=Math.max(0,T.findIndex(x=>x>0)-1),til=Math.min(23,Math.max(f0+5,T.findLastIndex(x=>x>0)+1));return plot(Array.from({length:til-f0+1},(_,i)=>({l:p2(f0+i),full:`${p2(f0+i)}:00–${p2((f0+i+1)%24)}:00`,m:Math.min(60,T[f0+i])})),'');
 }

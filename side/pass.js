@@ -6,8 +6,8 @@ const opp1=x=>Math.ceil(x*10-1e-9)/10,ned1=x=>Math.floor(x*10+1e-9)/10,nivå=x=>
 // Farten regnes mellom første og siste gang nivået ble skrevet inn, og først når det er minst ett døgn mellom dem.
 function passTall(p){
   const[t0,l0]=p.L[0],[t1,naa]=p.L.at(-1),igjen=Math.max(0,p.max-naa),dager=Math.max(1,until(p.slutt)),d=(t1-t0)/864e5,trengs=igjen/dager,fart=d>=.99?(naa-l0)/d:null;
-  const klarer=!igjen||fart!==null&&fart>=trengs-1e-9,klar=igjen&&fart>0?Math.ceil(igjen/fart-1e-9):0,mangler=Math.max(.1,ned1(opp1(trengs)-ned1(fart||0)));
-  return{naa,igjen,dager,trengs,fart,klarer,klar,fra:t0,over:until(p.slutt)<0,tekst:!igjen?'You made it':fart===null?`You need ${nivå(opp1(trengs))} a day`:klarer?'You will make it':`You need ${nf(mangler,1)} more ${mangler===1?'level':'levels'} a day`};
+  const sist=until(p.slutt)===0,klarer=!igjen||!sist&&fart!==null&&fart>=trengs-1e-9,klar=igjen&&fart>0?Math.ceil(igjen/fart-1e-9):0,mangler=Math.max(.1,ned1(opp1(trengs)-ned1(fart||0)));
+  return{naa,igjen,dager,trengs,fart,klarer,klar,fra:t0,over:until(p.slutt)<0,tekst:!igjen?'You made it':sist?`You need ${nivå(igjen)} today`:fart===null?`You need ${nivå(opp1(trengs))} a day`:klarer?'You will make it':`You need ${nf(mangler,1)} more ${mangler===1?'level':'levels'} a day`};
 }
 function passRing(a,b){const r=44,o=2*Math.PI*r,d=Math.min(1,a/b);return`<div class="prg"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}"/>${d?`<circle class="f" cx="50" cy="50" r="${r}" stroke-dasharray="${o*d} ${o}"/>`:''}</svg><div><b>${nf(a)}</b><span class="m">of ${nf(b)}</span></div></div>`}
 // Med to pass eller flere ligger alle på samme tidslinje, og et trykk på en linje velger passet.
