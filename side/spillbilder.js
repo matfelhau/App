@@ -23,11 +23,12 @@ async function skBilde(b){
   SKB.set(b.id,c);if(SKB.size>SKMAKS+1)SKB.delete(SKB.keys().next().value);return c;
 }
 const skRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let skGang=0; // går bare mens siden for et spill er åpen
 // Settes inn etter hver tegning, så bildet ikke forsvinner når tallene på siden er nye.
 function settSkift(){
-  sgFolger?.disconnect();if(page!=='spill'||!sideNavn){SKB.clear();skNaa=null;return}
+  sgFolger?.disconnect();clearInterval(skGang);if(page!=='spill'||!sideNavn){SKB.clear();skNaa=null;return}
   const he=document.querySelector('#view .hs>.he'),fl=$('sgfl');if(fl&&he){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(he)}
-  if(he&&document.querySelector('.sgst'))skVis(false);
+  if(he&&document.querySelector('.sgst')){skVis(false);skGang=setInterval(skNeste,1e3)}
 }
 async function skVis(myk=true){
   const x=medNavn(sideNavn),S=sgSkift(x),b=S[sk.i],n=sk.n;if(!b)return;let c;try{c=await skBilde(b)}catch{c=null}
@@ -36,7 +37,7 @@ async function skVis(myk=true){
   he.querySelectorAll('.sgst button').forEach((q,i)=>{q.classList.toggle('sgse',i<sk.i);q.classList.toggle('sgna',i===sk.i);q.setAttribute('aria-current',i===sk.i)});if($('sgsd'))$('sgsd').textContent=`Your picture from ${sgFra(b.t)}`;
 }
 // Bytter aldri mens et spill er foran, mens noe er åpent oppå siden, eller når Windows er satt til å vise færre bevegelser.
-setInterval(()=>{if(page!=='spill'||!sideNavn||!document.querySelector('.sgst')||Date.now()-sk.t<SKT||skRolig()||document.hidden||playing()||$('dlg').open||$('smeny'))return;const N=document.querySelectorAll('.sgst button').length;sk.t=Date.now();if($('sgfl')?.classList.contains('paa'))return;sk.i=(sk.i+1)%N;skVis()},1e3);
+function skNeste(){if(page!=='spill'||!sideNavn||!document.querySelector('.sgst')||Date.now()-sk.t<SKT||skRolig()||document.hidden||playing()||$('dlg').open||$('smeny'))return;const N=document.querySelectorAll('.sgst button').length;sk.t=Date.now();if($('sgfl')?.classList.contains('paa'))return;sk.i=(sk.i+1)%N;skVis()}
 
 // Vinduet for å velge toppbilde: seks av dine egne bilder, favorittene først, og en fil.
 function sgVelgBilde(){

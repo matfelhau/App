@@ -21,12 +21,15 @@ function sbListe(){
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||Date.now()-sbSist<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
   try{const t=await desk.fs.readFile('skjermbilder:','utf8');if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}}catch(e){if(!SB){SB=[];sbNr++;nytt=true}console.warn(e)}
-  sbHenter=false;if(page==='spill'&&(nytt||!sideNavn&&spillFane()==='bilder'))soft();
+  sbHenter=false;if(page==='spill'&&(nytt||!sideNavn&&spillFane()==='bilder')||page==='innstillinger'&&nytt&&harSkjult())soft();
 }
 function renskBild(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(s.bild!==undefined)s.bild=obj(s.bild)?Object.fromEntries(Object.entries(s.bild).filter(([k,o])=>/^[0-9a-f]{20}$/.test(k)&&obj(o)&&(o.f||o.h||o.n)).map(([k,o])=>[k,{...o,n:typeof o.n==='string'?o.n.slice(0,80):undefined}])):{};
   if(s.sbkol!==undefined&&![3,4,5,6].includes(s.sbkol))delete s.sbkol;if(s.sbsett!==undefined&&!Number.isFinite(s.sbsett))delete s.sbsett;
 }
+
+// Når alt slettes, skal et bilde du har skjult, fortsatt være skjult, men uten navn.
+const bareSkjult=B=>B&&Object.fromEntries(Object.entries(B).filter(([,o])=>o.h).map(([k,{i,b,s}])=>[k,{i,b,h:1,...(s?{s}:{})}]));
 
 /* Favoritter, navn og skjulte bilder følger innholdet i bildet. Bare bilder med samme størrelse som et vi husker, leses for å sjekke det. */
 const sbNokkel=async id=>{if(!SBN.has(id)){const h=await desk.fs.readFile('bildehash:'+id).catch(()=>'');if(!/^[0-9a-f]{20}$/.test(h))return'';SBN.set(id,h)}return SBN.get(id)};
@@ -54,7 +57,7 @@ function sbBunker(L){
 const SBT=new Map;
 function sbTimer(x){
   let o=SBT.get(x.n);if(!o){const m=medNavn(x.n),n=m.m,D=n?Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort():[];let s=0;const E={};for(const k of[...D].reverse()){E[k]=s;s+=store.days[k].a[n]}o={n,D,E,sum:s,foer:n?foer(n):0,S:n?store.sess.filter(q=>q.n===n):[]};SBT.set(x.n,o)}
-  const k=key(x.t);if(!o.D.length||k<o.D[0])return'';const d=+from(k),i=o.D.findLast(q=>q<=k);let etter=o.E[i];if(i===k)etter+=Math.min(store.days[k].a[o.n],add(o.S.filter(s=>s.e>x.t&&s.s<d+864e5).map(s=>s.m*Math.max(0,Math.min(s.e,d+864e5)-Math.max(x.t,s.s))/Math.max(1,s.e-s.s))));
+  const k=key(x.t);if(!o.D.length||k<o.D[0])return'';const u=new Date(x.t),slutt=+new Date(u.getFullYear(),u.getMonth(),u.getDate()+1),i=o.D.findLast(q=>q<=k);let etter=o.E[i];if(i===k)etter+=Math.min(store.days[k].a[o.n],add(o.S.filter(s=>s.e>x.t&&s.s<slutt).map(s=>s.m*Math.max(0,Math.min(s.e,slutt)-Math.max(x.t,s.s))/Math.max(1,s.e-s.s))));
   const m=o.sum-etter+o.foer;return m<1?'':`${tt(m)} in${o.foer?'':' MAYA'}`;
 }
 const sbKlokke=t=>`${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}`,SBD=new Map,sbDag=(t,lang)=>{const n=key(t),k=n+lang+key(Date.now());if(!SBD.has(k)){if(SBD.size>9e3)SBD.clear();SBD.set(k,sbDagen(t,-until(n),lang))}return SBD.get(k)},sbDagen=(t,k,lang)=>k===0?'today':k===1?'yesterday':!lang&&k>1&&k<7?fmt(t,{weekday:'long'}):fmt(t,{day:'numeric',month:lang?'long':'short',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}),stor1=s=>s.replace(/^./,c=>c.toUpperCase());
@@ -170,10 +173,10 @@ function sbMeny(e){
   const b=e.closest?.('#view .sbo');if(!b)return null;const x=sbFinn(b.querySelector('.sbk').dataset.sb),L=SBM.get(b.dataset.bunke);if(!x||!L)return null;const g=medNavn(x.n);
   return[['heart',x.f?'Remove from favourites':'Favourite',()=>GDO.sbhjerte(x.id)],...(g.m||g.k.length?[['image','Use as game picture',()=>{if(!venterPåFil())sbSomBilde(x)}]]:[]),['copy','Copy',()=>sbKopier([x.id]).then(()=>say('Picture copied.'),sbUkjent)],['folder','Show in folder',()=>sbMappe(x.id)],...(b.querySelector('.sbring')?[['check','Select',()=>GDO.sbring(b.dataset.bunke)]]:[]),null,sbBare==='skjult'?['undo-2','Show again',()=>sbGjem([x.id])]:['eye-off','Hide',()=>sbGjem([x.id])]];
 }
-const sbValg=(row,sw)=>row('Screenshots outside games','Include pictures from Windows that were taken when no game was running. They may be private',sw('vanlige',!!store.vanlige),'vanlige')+(sbSkjulte()?row('Hidden pictures',`${fl(sbSkjulte(),'picture')} you have hidden from Screenshots`,'<button class="bt" data-do="sbskjulte">Show them</button>'):''),sbSkjulte=()=>Object.values(store.bild||{}).filter(o=>o.h&&!o.s).length;
+const sbValg=(row,sw)=>row('Screenshots outside games','Include pictures from Windows that were taken when no game was running. They may be private',sw('vanlige',!!store.vanlige),'vanlige')+(sbSkjulte()?row('Hidden pictures',`${fl(sbSkjulte(),'picture')} you have hidden from Screenshots`,'<button class="bt" data-do="sbskjulte">Show them</button>'):''),harSkjult=()=>Object.values(store.bild||{}).some(o=>o.h&&!o.s),sbSkjulte=()=>{if(!harSkjult())return 0;hentSkjerm(3e5);return sbListe().H.length};
 document.addEventListener('change',e=>{if(e.target.id!=='vanlige')return;if(venterPåFil())return draw();store.vanlige=e.target.checked;save()});
-// Bilder med navn i søket. Listen over filer hentes først når bildet skal åpnes.
-const sbTreff=m=>Object.values(store.bild||{}).filter(o=>o.n&&!o.h&&!o.s&&m(o.n)).slice(0,3).map(o=>[ic('image'),o.n,'Screenshot',()=>sbAapne(o.i)]);
+// Bilder med navn i søket, bare de som også vises på siden. Et navn på et privat bilde eller et skjult spill kommer aldri fram her.
+const sbTreff=m=>{if(!Object.values(store.bild||{}).some(o=>o.n&&!o.h&&!o.s&&m(o.n)))return[];if(!SB)hentSkjerm().then(()=>SB&&q0()&&find());const T=new Map;for(const x of sbListe().L)if(x.navn&&m(x.navn)&&!T.has(SBR.get(x.id)))T.set(SBR.get(x.id),x);return[...T.values()].slice(0,3).map(x=>[ic('image'),x.navn,'Screenshot',()=>sbAapne(x.id)])};
 async function sbAapne(id){
   sfane='bilder';sbSpill='';if(page==='spill'&&!sideNavn)draw();else location.hash='spill';for(let i=0;i<50&&!(page==='spill'&&document.querySelector('.sbw')&&sbFinn(id));i++)await new Promise(r=>setTimeout(r,100));
   if(page!=='spill'||sideNavn||spillFane()!=='bilder')return;sbFinn(id)?GDO.sbapne(id):sbUkjent();

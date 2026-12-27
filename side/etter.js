@@ -6,7 +6,7 @@ const winVarsel=(o,f)=>{if(!own||playing())return;vSvar={id:o.id,f};skall('varse
 function varselSvar(t){let o;try{o=JSON.parse(t)}catch{return}if(vSvar?.id!==o.id)return desk.window.show();const f=vSvar.f;vSvar=null;if(!venterPåFil())f(+o.a,typeof o.v==='string'?o.v:'')}
 
 /* Økta er ferdig */
-let etter=null,spillkveld=null; // etter={n, lukket: når spillet ble borte, sagt}. spillkveld={L: snarveiene MAYA åpnet, t}.
+const oktNytt=new Map;let etter=null,spillkveld=null; // etter={n, lukket: når spillet ble borte, sagt}. spillkveld={L: snarveiene MAYA åpnet, t}.
 // Et spill som bare er minimert, er ikke ferdig. For Java vet vi bare at noe med Java er åpent, og da venter vi.
 const spillApent=x=>kjorer(x)||/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
 function etterVakt(){
@@ -22,7 +22,8 @@ const denneUka=n=>span((new Date().getDay()+6)%7,0,'a:'+n);
 async function oktVarsel(n){
   const o=gameSess().findLast(x=>x.n===n);if(!o||o.m<5||Date.now()-o.e>GAP||!vValg('okt').w||await desk.fs.readFile('synlig:','utf8').catch(()=>'')==='2'||playing())return; // ser du på MAYA, står det alt der
   const x=medNavn(n),L=spor(n)?merkValg(o):[],s=x.k.find(e=>e.b==='Steam')?.id||'',id=JSON.stringify([o.s,o.n]);
-  winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:store.apps[n]?.p||'',b:s},(a,v)=>{
+  const ny=oktNytt.get(n),nytt=ny&&ny.at>=o.s?ny.T.replace(vis(n)+' r','R')+'. ':'';oktNytt.delete(n);
+  winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:store.apps[n]?.p||'',b:s},(a,v)=>{
     if(L.length&&!a){const t=L[+v],y=merkOkt(id);if(v!==''&&t&&y)settMerk(y,t);return}UDO.ukokt(key(o.s));desk.window.show()});
 }
 
