@@ -27,7 +27,7 @@ async function oktVarsel(n){
 }
 
 /* Lukk alt etter spillkvelden */
-const ingenLukk=/^(windowsterminal|openconsole|conhost|cmd|powershell|pwsh|wt|bash|wsl|mintty|alacritty|wezterm.*|code|devenv|msiexec|.*(setup|install|update).*)$/i;
+const ingenLukk=/^(windowsterminal|openconsole|conhost|cmd|powershell|pwsh|wt|bash|wsl|mintty|alacritty|wezterm.*|code( - insiders)?|codium|vscodium|cursor|windsurf|zed|antigravity|kiro|devenv|sublime_text|notepad|notepad\+\+|idea\d*|pycharm\d*|webstorm\d*|phpstorm\d*|rider\d*|clion\d*|goland\d*|studio\d*|androidstudio|eclipse|unity|unityhub|unrealeditor|godot.*|blender|winword|excel|powerpnt|photoshop|illustrator|premiere.*|afterfx.*|resolve|krita|gimp.*|obs(32|64)?|msiexec|.*(setup|install|update).*)$/i;
 const kveldStart=L=>{if(own)spillkveld={L:[...new Map([...(spillkveld&&Date.now()-spillkveld.t<12*36e5?spillkveld.L:[]),...L].map(l=>[l.id,l])).values()],t:Date.now()}};
 // Programmet bak snarveien, hvis det har et vindu og kan lukkes. Er vi i tvil, blir det stående.
 const kveldProg=l=>{if(/^(https?|spill):/i.test(l.u))return'';const p=[filnavn(l.n),l.n.toLowerCase().replace(/\s+/g,'')].find(x=>x&&VINDU.has(x));return p&&kanLukkes(p)&&!KIND.Nett.test(p)?p:''};

@@ -10,7 +10,9 @@ Start-Process $exe '--skjult'
 for($i=0;$i -lt 24 -and -not $x;$i++){ Start-Sleep 5; try{ $x=(@([Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('no.altmulig.app')) | ForEach-Object { $_.Content.GetXml() }) -join "`n" }catch{ $sist=[string]$_ } }
 Ok 'varselet om at maalingen staar av, er kommet' ($x -match 'Tracking is off') "$x $sist"
 Ok 'begge knappene er med' ($x -match 'Turn on' -and $x -match 'Leave it off')
-$N=@(Get-ChildItem $S -Recurse -Filter *.lnk | Where-Object { $w.CreateShortcut($_.FullName).TargetPath -eq $exe } | ForEach-Object { $_.Name }); Ok 'bare en snarvei i Start-menyen' ($N.Count -eq 1 -and $N[0] -eq 'MAYA.lnk') ($N -join ', ')
+function Snarveier { @(Get-ChildItem $S -Recurse -Filter *.lnk | Where-Object { $w.CreateShortcut($_.FullName).TargetPath -eq $exe } | ForEach-Object { $_.Name }) }
+for($i=0;$i -lt 15 -and (Snarveier) -contains 'Alt mulig.lnk';$i++){ Start-Sleep 2 }
+$N=@(Snarveier); Ok 'bare en snarvei i Start-menyen' ($N.Count -eq 1 -and $N[0] -eq 'MAYA.lnk') ($N -join ', ')
 # Trykker paa knappen hvis Windows viser varselet paa denne maskinen
 try{ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes; $k=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,'Turn on'); $b=$null
  for($i=0;$i -lt 5 -and -not $b;$i++){ $b=[Windows.Automation.AutomationElement]::RootElement.FindFirst('Descendants',$k); if(-not $b){ Start-Sleep 1 } }
