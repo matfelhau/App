@@ -2,7 +2,7 @@
 const V={
 challenges:()=>utfordringer(),
 uka:()=>ukeside(),
-jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),
+jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),
 to:()=>toSide(),graf:()=>egenSide(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),
 spill(){
