@@ -13,7 +13,8 @@ function mesterRegn(n){
   }
   let lengst=0;for(const s of store.sess)if(s.n===n&&s.s<=Date.now()){lengst=Math.max(lengst,s.m);if(s.m>=MIN3-.005&&(!d[1]||key(s.s)<d[1]))d[1]=key(s.s)}
   const dag=new Date().getDay(),l=pluss(idag,dag===6?0:-(dag+1)),går=sist&&pluss(sist,1)>=idag?rad:0,hg=helg&&pluss(helg,7)>=l?helger:0;
-  return{d,fram:[`${går} of 7, 15 min or more a day`,lengst>=1?`Longest is ${dur(lengst)}`:'Not yet',`${Math.min(3,hg)} of 4`,`${Math.min(5,maan.size)} of 6`,!vært?'Not yet':borte>=30?'Play it again to finish':borte?`Away for ${borte} of 30 days`:'Take a long break, then come back']};
+  const fram=[`${går} of 7, 15 min or more a day`,lengst>=1?`${dur(lengst)} of 3 h`:'Not yet',`${Math.min(3,hg)} of 4`,`${Math.min(5,maan.size)} of 6`,!vært?'Not yet':borte>=30?'Play it again to finish':borte?`${borte} of 30 days`:'Not yet'],andel=[går/7,lengst/MIN3,hg/4,maan.size/6,Math.min(29,borte)/30],b=mByttet(n);
+  if(b)[d[b[0]],fram[b[0]],andel[b[0]]]=mBytteRegn(n)[b[1]];return{d,fram,andel,mnd:maan.size};
 }
 const mesterDatoer=n=>{const L=has(store.mester||{},n)?store.mester[n]:null;return demo?mesterRegn(n).d:L||['','','','','']},mestret=n=>{const L=mesterDatoer(n);return L.every(Boolean)?[...L].sort().at(-1):''};
 // Kjøres når det lagres. Første gang regnes alle spill, senere bare dem du har spilt i dag eller i går.
@@ -34,6 +35,6 @@ function mesterNytt(){
   if(!N.length)return;store.mesterSett=[...S,...N];say(N.length===1?`You mastered ${vis(N[0])}. The card has a star now.`:`You mastered ${fl(N.length,'game')}. The cards have a star now.`);save();
 }
 function mesterFelt(n){
-  const L=mesterDatoer(n),F=mesterRegn(n).fram,k=L.filter(Boolean).length,når=x=>fmt(from(x),{day:'numeric',month:'long',...(x.slice(0,4)===iAar()?{}:{year:'numeric'})});
-  return`<section class="mso">${hdr(`${esc(vis(n))} mastery`,k===5?`Mastered on ${når(mestret(n))}`:'Five tasks about how you play, not only how long',`<b class="msb ${k===5?'ja':''}">${k===5?ic('star')+'Mastered':`${k} of 5`}</b>`)}<ul>${MOPP.map((t,i)=>`<li class="${L[i]?'ja':''}"><i>${L[i]?ic('check'):''}</i><b>${t}</b><span class="m">${L[i]?`Done ${når(L[i])}`:F[i]}</span></li>`).join('')}</ul></section>`;
+  const L=mesterDatoer(n),{fram:F,andel:A}=mesterRegn(n),bytt=mByttet(n),k=L.filter(Boolean).length,når=x=>fmt(from(x),{day:'numeric',month:'long',...(x.slice(0,4)===iAar()?{}:{year:'numeric'})});
+  return`<section class="mso">${hdr(`${esc(vis(n))} mastery`,k===5?`Mastered on ${når(mestret(n))}`:'Five tasks about how you play, not only how long',`<b class="msb ${k===5?'ja':''}">${k===5?ic('star')+'Mastered':`${k} of 5`}</b>`)}<ul>${MOPP.map((_,i)=>{const t=mOpp(n,i),mnd=i===3&&bytt?.[0]!==3;return`<li class="${L[i]?'ja':''}"${mnd?` data-mmnd="${esc(n)}"`:''}><i>${L[i]?ic('check'):''}</i>${mnd?`<button class="mok" data-do="kvmnd">${t}</button>`:`<b>${t}</b>`}${!L[i]&&!bytt?`<button class="bt mbk" data-do="mbytt" data-id="${esc(JSON.stringify([n,i]))}" aria-haspopup="menu" aria-label="Change the task: ${t}">Change</button>`:''}<span class="m">${L[i]?`Done ${når(L[i])}`:F[i]}</span>${L[i]?'':mStrek(A[i])}</li>`}).join('')}</ul></section>`;
 }

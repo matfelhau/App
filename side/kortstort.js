@@ -27,9 +27,10 @@ function kortFaktaRader(x){
   return[['Hours played',Math.round(x.m)<600?dur(x.m):heleTimer(Math.round(x.m))],['Days played',nf(D.length)],['Sessions',nf(S.length)],['Usual session',S.length?dur(add(S.map(s=>s.m))/S.length):'–'],['Longest session',x.long?dur(x.long):'–'],['Days in a row',nf(x.best)],
     ...(q?[[`${r[0]} since`,q[2]?'Before MAYA':kvDag(q[0])]]:[]),['Best week',W.size?dur(Math.max(...W.values())):'–'],['Best day',b?`${dur(store.days[b].a[x.n])}, ${kvDag(b)}`:'–'],['First played',D.length?kvDag(D[0]):'–'],['Played most on',D.length?fmt(from(pluss('2026-01-05',U.indexOf(Math.max(...U)))),{weekday:'long'}):'–']];
 }
-const kortListe=x=>`<dl class="kft">${kortFaktaRader(x).map(([t,a])=>`<div><dt class="m">${t}</dt><dd>${a}</dd></div>`).join('')}</dl>`;
+// Et tall som kan sammenlignes, er en knapp som viser det samme tallet for alle kortene.
+const kortListe=x=>`<dl class="kft">${kortFaktaRader(x).map(([t,a])=>`<div><dt class="m">${t}</dt><dd>${has(KPLASS,t)&&a!=='–'?`<button data-do="kplass" data-id="${esc(JSON.stringify([t,x.n]))}" title="Compare with your other cards">${a}</button>`:a}</dd></div>`).join('')}</dl>`;
 /* Kortet stort, midt i vinduet. Pilene går til neste kort, og Escape lukker. */
-const kstRekke=()=>{const y=valgtSerie();return kortRekke(serieKort(y).filter(x=>rang(x.m)!==TOM))};
+const kstRekke=()=>{const y=valgtSerie();return kortRekke(kortSynlig(serieKort(y)).filter(x=>rang(x.m)!==TOM))};
 function kstTegn(){
   const y=valgtSerie(),K=kstRekke(),i=K.findIndex(x=>x.n===kstN),x=K[i]||serieKort(y).find(x=>x.n===kstN);if(!x)return $('kst').close();const r=rang(x.m),pil=(d,t,n)=>K.length>1?`<button class="ksp" data-do="kstbla" data-id="${d}" aria-label="${t}" title="${t}">${ic(n)}</button>`:'';
   const a=document.activeElement?.closest?.('#kst [data-do]'),f=a&&`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`;
@@ -67,7 +68,7 @@ function kortMeny(n,y=''){
   const L=[...(v&&x.v?.s==='ok'&&!kjorer(x)?[['play',x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x)]]:[]),['arrow-right','Open game page',()=>{location.hash=sideAdr(n)}],...(har?[['maximize','View large',til(kstApne,n)]]:[]),null,
     ...(andre.length?[['versus','Compare with',toÅpne([n,(andre.find(q=>q.n===toS.find(z=>z!==n))||andre[0]).n]),{h:'Two games'}]]:[]),...(nx&&!(jakten()?.n===n)?[['locate-fixed','Hunt '+nx[0].toLowerCase(),()=>DO.jdato(n),{h:dur(nx[1]*60-Math.round(jHvor(n).m))}]]:[]),
     ...(v&&har?[['sliders','Change the numbers',()=>setTimeout(()=>{valgt=n;ktApen=0;ktBytt=true;draw();document.querySelector('.kv')?.scrollIntoView({block:'nearest'});document.querySelector('.ktm button')?.focus({preventScroll:true})})]]:[]),...(v?[['trophy','Mark as finished',()=>ferdigSkjema(x.n)]]:[]),
-    ...(own&&har?[null,['copy','Copy card',til(DO.kortkopi,n)],['image','Save as image',til(DO.kortbilde,n)]]:[])];
+    ...(own&&har?[null,['copy','Copy card',til(DO.kortkopi,n)],['image','Save as image',til(DO.kortbilde,n)]]:[]),...(v&&c&&!(store.kskjul||[]).includes(n)?[...(own&&har?[]:[null]),['eye-off','Hide card',()=>gjemKort(n)]]:[])];
   return L;
 }
 const kortVedMus=e=>{const a=e.closest('.kg.al [data-do=album],.kfj');if(a){const i=a.dataset.id.indexOf('|');return kortMeny(a.dataset.id.slice(i+1),a.dataset.id.slice(0,i))}const s=e.closest('.kv .big'),k=e.closest('.ks [data-do=kort]');return page!=='samlekort'?null:s?kortMeny(s.querySelector('.kst1').dataset.id):k?kortMeny(k.dataset.id):null};
