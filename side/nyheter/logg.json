@@ -21,6 +21,32 @@
    "Marking a time in Your day is right on the two days the clocks change"
   ],
   "d": "2026-12-27T21:39Z"
+  },
+  {
+  "v": "0.87.0",
+  "n": [
+   "AI has its own page: who is working, who waits for you, and every agent under each session",
+   "AI: a page for each session, your projects, your hours and your year",
+   "AI sessions from before MAYA are counted too, as far back as the logs go. You can turn it off in Settings",
+   "Record your games: press Ctrl + Shift + S, and the last minutes are saved under Clips. Off until you turn it on in Settings",
+   "Whole sessions too, with microphone, Discord and camera if you want them. Everything stays on your PC",
+   "Clips: watch, name, cut and share what you recorded",
+   "Genshin Impact and Honkai: Star Rail have proper pictures, the same ones HoYoPlay shows",
+   "Your artists have pictures, and a few lines about them from Wikipedia",
+   "Library finds games with their own installer too, such as Brown Dust 2, VALORANT and Battle.net games",
+   "The top of Library moves on by itself. Point at it to stop, or turn it off with the button",
+   "Follow a game: type the name, and MAYA fills in the picture, the studio and the date",
+   "Free games come straight from Epic and Steam",
+   "Your Steam wishlist and the games you follow on Steam are switches in Settings, and show up in Coming soon"
+  ],
+  "r": [
+   "Time in Claude Code no longer stops while only an agent is working",
+   "Deleting the time for one music app no longer deletes music from the others",
+   "Damaged songs and AI days are repaired from the backup",
+   "Music during a break is no longer counted as played in the game",
+   "Answer on the AI page brings the right window to the front"
+  ],
+  "d": "2026-12-27T22:35Z"
  },
  {
   "v": "0.86.0",

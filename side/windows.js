@@ -16,7 +16,7 @@ function linje(){
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
 const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok')startSpill(x);else{desk.window.show();say(bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
-globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
+globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */
 let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 // Pausen slutter av seg selv når et spill starter. Når spillet er lukket, kan du si at det ikke var deg.
@@ -81,7 +81,7 @@ const diskRad=(row,sw)=>{
 };
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
-const STAAR=['theme','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','meny','menyrekke','egettall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
+const STAAR=['theme','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','meny','menyrekke','egettall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};

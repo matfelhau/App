@@ -23,6 +23,23 @@ function lySett(m,nå=Date.now()){
   if(L.length>=LYDAG*3)return;const h=Math.round(Math.min(p,gikk<=60?gikk:15));L.push(i,Math.max(0,n-h),h);lySist={k,n:L.length-3,i,p,t:nå};dirty=true;
 }
 function lyTom(s){delete s.lytt;delete s.sjanger;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
+// Sletter du tiden til én musikkapp, går bare det den spilte. Raden tømmes og blir stående, for numrene regnes aldri om. Sangene i øktene sier ikke hvilken app de kom fra, så det slås opp her. Står de ikke her, er de fra den gangen bare Spotify ble husket.
+function musSlett(s,N){
+  const A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n));if(!A.length)return;if(s===store)lySist=moSist=null;
+  const S=Array.isArray(s.lytt)?s.lytt:[],vk=x=>x[0]+'\n'+x[1],ut=x=>A.includes(lyAppen({ap:x[4]})),app=new Map(S.filter(x=>x?.[0]).map(x=>[vk(x),ut(x)])),bort=i=>!S[i]?.[0]||ut(S[i]);
+  if(!S.some((x,i)=>!bort(i)))lyTom(s);else{
+    for(const k in s.days||{}){const L=s.days[k]?.ly;if(!Array.isArray(L))continue;const M=[];for(let i=0;i+2<L.length;i+=3)if(!bort(L[i]))M.push(L[i],L[i+1],L[i+2]);if(M.length)s.days[k].ly=M;else delete s.days[k].ly}
+    s.lytt=S.map((x,i)=>bort(i)?['','',0,'']:x);const igjen=new Set(s.lytt.map(x=>sjNokkel(x[1])));for(const a in s.sjanger||{})if(!igjen.has(a))delete s.sjanger[a]}
+  const G=Array.isArray(s.sanger)?s.sanger:[],vekk=G.map(x=>!x||(app.get(vk(x))??A.includes('Spotify')));if(!vekk.includes(false))return moTom(s);if(!vekk.includes(true))return;
+  for(const x of s.sess||[])if(Array.isArray(x?.mu)){const M=[];for(let i=0;i+1<x.mu.length;i+=2)if(vekk[x.mu[i]]===false)M.push(x.mu[i],x.mu[i+1]);if(M.length)x.mu=M;else delete x.mu}
+  s.sanger=G.map((x,i)=>vekk[i]?['','']:x);
+}
+// En skadet rad hentes fra kopien når resten av listen er lik, ellers går bare den. mus er begge listene.
+const helSang=x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string',helMus=s=>['lytt','sanger'].every(f=>s[f]===undefined||Array.isArray(s[f])&&s[f].every(helSang));
+function reddMus(s,K){
+  for(const f of['lytt','sanger']){const k=K?.[f];if(s[f]===undefined)continue;if(!Array.isArray(s[f])){delete s[f];continue}
+    if(!Array.isArray(k)||!s[f].every((x,i)=>!helSang(x)||!helSang(k[i])||x[0]===k[i][0]&&x[1]===k[i][1]))continue;s[f]=s[f].map((x,i)=>helSang(x)||!helSang(k[i])?x:[...k[i]])}
+}
 function renskLytt(s){
   if(s.lyttav!==undefined&&s.lyttav!==true)delete s.lyttav;if(s.musokt!==undefined)delete s.musokt; // før 0.77.0 hadde sangene i øktene sin egen bryter
   if(s.lytt===undefined&&!Object.values(s.days||{}).some(d=>d?.ly!==undefined))return;if(!Array.isArray(s.lytt))return lyTom(s);
@@ -39,5 +56,5 @@ function lyBryter(paa){
   else say(paa?'MAYA remembers your music from now on.':'No more music is remembered.');
 }
 const LYDO={lypaa:()=>lyBryter(true),lyslett:()=>{
-  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,d.ly]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);lyTom(store);moTom(store);lySist=null;moSist=null;
+  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,d.ly]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);artGlem();lyTom(store);moTom(store);lySist=null;moSist=null;
   undone=()=>{store.lytt=S;if(J)store.sjanger=J;store.sanger=G;for(const[k,m]of D)if(store.days[k])store.days[k].ly=m;for(const[x,m]of M)x.mu=m};save();draw();say('Your music history is deleted.',true)}};

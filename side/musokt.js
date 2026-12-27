@@ -15,7 +15,7 @@ function moSett(m,nå=Date.now()){
 function moTom(s){delete s.sanger;for(const x of s.sess||[])if(x?.mu!==undefined)delete x.mu}
 // Sanger ingen økt bruker lenger, går ut, og numrene regnes om i samme slengen.
 function renskMusokt(s){
-  if(s.moslutt!==undefined&&s.moslutt!==true)delete s.moslutt;const G=Array.isArray(s.sanger)&&s.sanger.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string')?s.sanger:null;if(!G){if(s.sanger!==undefined||(s.sess||[]).some(x=>x?.mu!==undefined))moTom(s);return}
+  if(s.moslutt!==undefined&&s.moslutt!==true)delete s.moslutt;const G=Array.isArray(s.sanger)?s.sanger.map(x=>helSang(x)?x:null):null;if(!G){if(s.sanger!==undefined||(s.sess||[]).some(x=>x?.mu!==undefined))moTom(s);return}
   const N=new Map,ny=[];for(const x of s.sess||[]){if(x?.mu===undefined)continue;const M=[];if(Array.isArray(x.mu))for(let i=0;i+1<x.mu.length;i+=2){const[a,b]=[x.mu[i],x.mu[i+1]];if(!G[a]||!Number.isFinite(b))continue;if(!N.has(a))N.set(a,ny.push(G[a])-1);M.push(N.get(a),b)}if(M.length)x.mu=M;else delete x.mu}
   if(ny.length)s.sanger=ny;else delete s.sanger;
 }
