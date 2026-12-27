@@ -1004,3 +1004,8 @@ section.ukf{padding:0}.ukf>button{display:grid;grid-template-columns:140px minma
 .gsp>a::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b122000 25%,#0b1220d9 88%)}.gsp>a>span:last-child{position:absolute;z-index:1;left:14px;right:122px;bottom:12px;display:grid;line-height:19px}.gsp>a>span b{font-weight:500;font-size:15px}.gsp>a>span .m{color:#ffffffd9}.gsp>:is(.bt,.nst){position:absolute;z-index:1;right:12px;bottom:12px}.gsp>.nst{color:#fff;font-size:13px;bottom:14px;border:0;margin:0;padding:0}.gsp.mål{outline:2px solid var(--acc);outline-offset:2px}.gsp.drar{opacity:.4}
 /* What's new: et bilde ved hver nyhet */
 .nybi{flex:none;width:172px;height:76px;object-fit:cover;border:1px solid var(--edge);border-radius:var(--d-hjorne)}@media(max-width:520px){.nybi{width:112px;height:50px}}
+/* En rute i Tiles som er for smal for tekst, viser bare bildet. Navnet står ved peking. */
+.bsv>.bsmi{padding:0}.bsv>.bsmi>:not(.bi){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.bsc>.bt{max-width:100%;min-width:0}.cnd .vg1{display:flex;align-items:center;gap:10px;min-width:0}
+@media(max-width:600px){.cnr2 .t:has(>.ss){flex-wrap:wrap}}
+@media(max-width:600px){#view{overflow-x:clip;overflow-clip-margin:0}}

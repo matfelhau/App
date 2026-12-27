@@ -84,10 +84,12 @@ function cnHandler(K){
 }
 let cnAlle=false;
 const cnRegel=mot=>CNMOT[mot][3];
+// Hvorfor den som leder, leder: på dette spillet har den fått a, og den andre b. Står en av dem på null, har den ikke hatt spillet, og da nevnes bare den andre.
+const cnHvorfor=(n,d,a,b,maya)=>{const[L,T]=maya?['MAYA','You have']:['you','MAYA has'],m=v=>fl(Math.round(Math.abs(v)),'coin');return Math.abs(a)<.5&&b<0?`${T} lost ${m(b)} on ${esc(n)}.`:Math.abs(b)<.5&&a>0?`${esc(n)} has given ${L} ${m(a)}.`:`${esc(n)} has given ${L} ${m(d)} more than ${maya?'you':'MAYA'}.`};
 function cnKamp(K,m,M,V){
   const du=V.at(-1),ma=M.V.at(-1),a=-until(key(m.t)),fra=+dayAt(a),nå=Date.now(),pr=g=>naa(K,g),gev=(g,min)=>{const T=min?handler().filter(h=>h[1]===g&&h[0]>=m.t).map(h=>[h[2],h[3]]):M.N.filter(x=>x.g===g).map(x=>[x.n,x.p]),e0=min?eier(g,m.t):0;return(min?eier(g):M.E.get(g)||0)*pr(g)-e0*(K.get(g)?.at(-1-a)??10)-add(T.map(([n,p])=>n*p))};
   const G=[...new Set([...handler().map(h=>h[1]),...M.N.map(x=>x.g)])],E=G.filter(g=>eier(g)>0||M.E.get(g)>0).sort((x,y)=>Math.max(eier(y),M.E.get(y)||0)*pr(y)-Math.max(eier(x),M.E.get(x)||0)*pr(x)).slice(0,6),s=ma>du?1:-1,W=G.map(g=>({g,d:s*(gev(g,false)-gev(g,true))})).sort((x,y)=>y.d-x.d)[0],leder=Math.abs(ma-du)<.5?'':s>0?'MAYA':'You',sist=M.N.at(-1),igjen=until(m.slutt);
-  const hvorfor=!leder?'You have the same number of coins.':W&&W.d>=1?`${esc(cnNavn(W.g))} has given ${s>0?'MAYA':'you'} ${fl(Math.round(W.d),'coin')} more than ${s>0?'you':'MAYA'}.`:`${s>0?'MAYA has':'You have'} lost less.`;
+  const hvorfor=!leder?'You have the same number of coins.':W&&W.d>=1?cnHvorfor(cnNavn(W.g),W.d,gev(W.g,s<0),gev(W.g,s>0),s>0):`${s>0?'MAYA has':'You have'} lost less.`;
   return hdr('You against MAYA',`${igjen>0?`${fl(igjen,'day')} left. Richest on ${fmt(from(m.slutt),{day:'numeric',month:'long'})} wins`:'Ends tonight. The richest wins'}`)+
     `<div class="cnv"><div><span class="m">You</span><b>${nf(du)}</b></div><span class="m">against</span><div><span class="m">MAYA</span><b>${nf(ma)}</b></div></div><div class="now cnr">${ic(CNMOT[m.mot][1])}<div><b>${CNMOT[m.mot][0]}</b><span class="m">${cnRegel(m.mot)}</span></div></div>`+
     `<table class="cnd"><thead><tr><th>Shares</th><th>You</th><th>MAYA</th></tr></thead><tbody>${E.map(g=>`<tr><td>${fnEr(g)?`<span class="vg1">${cnIko(g)}<b class="el">${esc(cnNavn(g))}</b></span>`:name(g)}</td><td>${eier(g)||'–'}</td><td>${M.E.get(g)||'–'}</td></tr>`).join('')}<tr><td class="m">Not used</td><td>${nf(Math.max(0,ubrukt()))}</td><td>${nf(Math.max(0,M.c))}</td></tr></tbody></table>`+
