@@ -45,7 +45,7 @@ const koTilstand=x=>x.min<1?'Not started':x.sist&&Date.now()-x.sist<14*864e5?`Pl
 const koUnder=x=>{const L=lengdeFor(x);if(L){const g=igjenFor(x);return g>0?igjenT(g):'Past the usual length'}return koTilstand(x)};
 function koside(){
   if(koVis!=='liste'){hentGratis();hentSlipp();VIST=new Map;return['Games',koVis==='aar'?`Your ${planAar()}: one main game for each month`:'What to play now, and what is coming',spillFaner(),koVis==='aar'?aarSide():kalSide()]}
-  koTid();if(onskePaa){VIST=new Map;return['Games','What to play now, and what is coming',spillFaner(),onskeFelt()]}if(gaaPaa){VIST=new Map;const g=gaaFelt();if(g)return['Games','What to play now, and what is coming',spillFaner(),g]}
+  koTid();if(gaaPaa){VIST=new Map;const g=gaaFelt();if(g)return['Games','What to play now, and what is coming',spillFaner(),g]}
   hentEide();const B=bibliotek(),SK=skjulteNavn(),skjult=x=>navnene(x).some(n=>SK.has(n)),A=(store.ko||[]).map((n,i)=>({...medNavn(n,B),ki:i,kn:n,q:koQ(n),l:koErL(n)})).filter(x=>!skjult(x)),K=A.filter(x=>!x.l),L=A.filter(x=>x.l),F=synligFerdig().length,Q=koer(),timer=store.kosort==='timer',linje=store.kosort==='linje';VIST=new Map(A.map(x=>[x.id,x]));hentVare(A);
   const pil=(k,i,t,x,av)=>`<button data-do="${k}" data-id="${x.ki}" aria-label="${t}" title="${t}" ${av?'disabled':''}>${ic(i)}</button>`,maks=Math.max(1,...K.map(ukeTid));
   const kort=(x,i,R,E)=>{

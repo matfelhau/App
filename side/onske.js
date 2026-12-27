@@ -1,26 +1,37 @@
-/* Ønskelisten på Steam, hentet med din egen nøkkel når du trykker. Settes inn foran start.js av build.py. */
-// Listen ligger bare i minnet. ONSKE er {liste:[[id, navn, dato]]}, {velg:[konto]}, {feil} eller null mens den hentes.
-const ONSKEMAKS=100;let onskePaa=false,ONSKE=null,onskeQ='',onskeKonto='';
-async function hentOnske(valg=onskeKonto){
-  ONSKE=null;draw();if(demo){ONSKE={feil:'demo'};return draw()}
-  try{const r=JSON.parse(await desk.fs.readFile('steamonske:'+valg,'utf8'));if(Array.isArray(r.velg))ONSKE={velg:r.velg.map(String)};else{onskeKonto=valg;ONSKE={liste:(Array.isArray(r.liste)?r.liste:[]).filter(x=>/^\d{1,10}$/.test(x?.[0])&&typeof x[1]==='string'&&x[1]).map(([i,n,d])=>[i,n,DATO.test(d)?d:''])}}}
-  catch(e){ONSKE={feil:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'}}if(onskePaa)draw();
+/* Ønskelisten og spillene du følger på Steam, som valg i Settings. Spillene som ikke er ute, kommer i Coming soon. Settes inn foran start.js av build.py. */
+// store.steamliste={o: ønskelisten er på, f: spill du følger er på, k: hvilken konto på PC-en, t: sist hentet}. Et spill som kom herfra, har w:'o' eller w:'f' i store.slipp.
+// store.slippnei er Steam-id-ene til spill du har sluttet å følge. De kommer ikke tilbake av seg selv. MAYA endrer aldri noe på Steam.
+const SLKALL={o:'steamonske:',f:'steamfulgt:'},SLMAKS=200;let slGang=false,slProvd=0;
+const slPaa=k=>!!store.steamliste?.[k],slAntall=k=>(store.slipp||[]).filter(x=>x.w===k&&!erUte(x)).length;
+function renskSteamliste(s){
+  if(s.steamliste!==undefined){const x=s.steamliste;if(!x||typeof x!=='object'||Array.isArray(x)||!x.o&&!x.f)delete s.steamliste;else s.steamliste={...(x.o?{o:1}:{}),...(x.f?{f:1}:{}),k:/^\d{1,2}$/.test(x.k)?x.k:'',t:Number.isFinite(x.t)?x.t:0}}
+  if(s.slippnei!==undefined)s.slippnei=(Array.isArray(s.slippnei)?s.slippnei:[]).filter(x=>/^\d{1,10}$/.test(x)).slice(-500);
 }
-const onskeKnapp=()=>sjekkNokkel()?'<button class="bt" data-do="onske">Steam wishlist</button>':'';
-function onskeRader(){
-  const q=onskeQ.trim().toLowerCase(),A=ONSKE.liste.filter(r=>!q||r[1].toLowerCase().includes(q)||nesten(q,r[1])),B=bibliotek(),har=new Map(B.flatMap(x=>[...navnene(x),...x.k.filter(e=>e.b==='Steam').map(e=>'#'+e.id)].map(k=>[k,x])));
-  return A.slice(0,ONSKEMAKS).map(([id,n,d])=>{
-    const y=har.get('#'+id)||har.get(likt(n)),f=(store.slipp||[]).find(s=>s.s===id||likt(s.n)===likt(n)),x={id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,sa:id},ute=d.length===10&&until(d)<=0,i=iKo(x);VIST.set(x.id,x);
-    const h=y?`<b class="m">${y.v?.b&&y.v.b!=='Steam'?`On ${y.v.b}`:'In your Library'}</b>`:i>=0?`<b class="m">${iLater(x)?'In Later':'In your queue'}</b>`:ute?`<button class="bt" data-do="onskeko" data-id="${id}" aria-label="Add ${esc(n)} to your queue">Add to queue</button>`:f?`<b class="m onf">${ic('check')}Following</b>`:`<button class="bt" data-do="onskefolg" data-id="${id}" aria-label="Follow ${esc(n)}">Follow</button>`;
-    return`<div class="krad kfor ${y?'har':''}">${spillPynt(x)}<span><b class="el">${esc(n)}</b><span class="m el">${ute?'Out now':esc(slippTekst(d,true))}</span></span>${h}</div>`}).join('')+(A.length>ONSKEMAKS?`<p class="m">The first ${ONSKEMAKS} of ${nf(A.length)}. Search to find the rest.</p>`:!A.length?'<p class="m">No game with that name on your wishlist.</p>':'');
+// Listen fra Steam inn i Coming soon. Det som ikke står der lenger, går ut igjen, så sant det kom derfra og du ikke har rettet datoen selv.
+function slInn(w,liste){
+  const R=(Array.isArray(liste)?liste:[]).filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&DATO.test(r[2])),I=new Set(R.map(r=>r[0])),nei=new Set(store.slippnei||[]),har=new Set(bibliotek().filter(x=>x.k.length).flatMap(navnene));
+  store.slipp=(store.slipp||[]).filter(x=>x.w!==w||x.e||I.has(x.s));
+  let ny=0;for(const[s,n,d]of R){const f=store.slipp.find(x=>x.s===s||likt(x.n)===likt(n));if(f){if(f.w)slippFlytt(f,d);continue}if(nei.has(s)||har.has(likt(n))||d.length===10&&until(d)<=0||store.slipp.filter(x=>x.w).length>=SLMAKS)continue;store.slipp.push({id:uid(),n:n.slice(0,120),q:'',s,d,f:'',w});ny++}
+  return ny;
 }
-function onskeFelt(){
-  const L=ONSKE?.liste,F=ONSKE?.feil,lukk='<button class="bt" data-do="onskelukk">Close</button>';
-  const inn=!ONSKE?'<p class="m" role="status">Asking Steam …</p>':ONSKE.velg?`<p class="m">Which account is yours?</p><div class="ctl onk">${ONSKE.velg.map((n,i)=>`<button class="bt" data-do="onskekonto" data-id="${i}">${esc(n)}</button>`).join('')}</div>`:F==='privat'?'<p>Your wishlist is private on Steam.</p><p class="m">Open Steam, go to your profile, Edit profile, Privacy settings, and set Game details to Public. Then try again.</p><div class="ctl onk"><button class="bt" data-do="onskeaapne">Open Steam’s page</button><button class="bt" data-do="onske">Try again</button></div>':F==='demo'?'<p class="m">Available in the app on your PC.</p>':F?`<p class="m">${esc(steamFeil({message:'STEAM: '+F}))}</p><div class="ctl onk"><button class="bt" data-do="onske">Try again</button></div>`:!L.length?'<p class="m">Your Steam wishlist is empty.</p>':`<div class="kliste" id="onl">${onskeRader()}</div>`;
-  return`<section>${hdr('Your Steam wishlist',L?.length?`${fl(L.length,'game')}. Games that are not out go to Coming soon, the rest to your queue`:'',`<div class="ctl">${L?.length>8?`<label class="kso">${ic('search')}<input class="in" id="onq" maxlength="60" autocomplete="off" placeholder="Find a game" aria-label="Find a game on your wishlist" value="${esc(onskeQ)}"></label>`:''}${lukk}</div>`)}${inn}</section>`;
+const slFjern=w=>{store.slipp=(store.slipp||[]).filter(x=>x.w!==w||x.e)};
+async function hentSteamliste(naa=false){
+  const S=store.steamliste;if(!S||!own||demo||!loaded||slGang||!naa&&(playing()||!sjekkNokkel()||Date.now()-S.t<DOGN||Date.now()-slProvd<36e5))return;slGang=true;slProvd=Date.now();
+  try{for(const k of['o','f'])if(S[k]){const r=JSON.parse(await desk.fs.readFile(SLKALL[k]+S.k,'utf8'));if(store.steamliste!==S)return;if(Array.isArray(r.velg)){if(naa)slVelg(r.velg.map(String));return}slInn(k,r.liste)}S.t=Date.now();save();soft();return true}
+  catch(e){if(naa)throw e;console.warn(e)}finally{slGang=false}
 }
-document.addEventListener('input',e=>{if(e.target.id!=='onq')return;onskeQ=e.target.value;$('onl').innerHTML=onskeRader();settInn()});
-const onskeRad=id=>ONSKE?.liste?.find(r=>r[0]===id);
-addEventListener('hashchange',()=>{onskePaa=false});
-const ONSKEDO={onske:()=>{onskePaa=true;onskeQ='';hentOnske()},onskelukk:()=>{onskePaa=false;draw()},onskekonto:i=>hentOnske(i),onskeaapne:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),
-  onskefolg:id=>{const r=onskeRad(id);if(r)leggSlipp({n:r[1],s:id,d:r[2]})},onskeko:id=>{const r=onskeRad(id);if(r)leggIKo(r[1],{s:id})}};
+const slVelg=N=>box('Which account is yours?',`<p class="m">Found on this PC.</p>${N.map((n,i)=>`<button class="bt" data-do="slkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);
+async function slBytt(k,paa){
+  const f=store.steamliste;if(!paa){const S={...f};delete S[k];slFjern(k);store.steamliste=S.o||S.f?S:undefined;save();draw();return say(k==='o'?'Your wishlist is no longer in Coming soon.':'Games you follow on Steam are no longer in Coming soon.')}
+  store.steamliste={k:'',...f,[k]:1,t:0};draw();await slHent(k,f);
+}
+async function slHent(k,f){
+  try{if(!await hentSteamliste(true))return;const n=slAntall(k);say(n?`${fl(n,'game')} from Steam in Coming soon.`:'Nothing there that isn’t out yet.')}
+  catch(e){store.steamliste=f;say(/STEAM: privat/.test(e.message)?'Nothing found, or your Steam profile is private.':/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}save();draw();
+}
+const slValg=(row,sw)=>{const u=(k,av)=>slPaa(k)?`${fl(slAntall(k),'game')} not out yet${store.steamliste.t?'. Checked once a day':''}`:av;
+  return[row('Your Steam wishlist',u('o','Games on it that aren’t out yet show up in Coming soon. MAYA never changes your wishlist'),sw('slo',slPaa('o')),'slo'),row('Games you follow on Steam',u('f','The ones that aren’t out yet show up in Coming soon'),sw('slf',slPaa('f')),'slf')]};
+document.addEventListener('change',e=>{const k={slo:'o',slf:'f'}[e.target.id];if(k)slBytt(k,e.target.checked)});
+setInterval(()=>hentSteamliste(),6e5);
+// Avbrytes valget av konto, står bryteren på uten konto. Da spørres det igjen neste gang den slås på.
+const ONSKEDO={slkonto:i=>{const S=store.steamliste;if(!S)return;S.k=String(i);$('dlg').close();slHent(S.o?'o':'f')}};

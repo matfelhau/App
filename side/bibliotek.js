@@ -50,6 +50,7 @@ function egneSett(L,R=[]){
   const sti=/^[a-z]:\\[^"<>|?*]+$/i,ut=new Map,kjente=new Map(Object.values(GAMES).map(n=>[likt(n),n])),legg=(n,d,p)=>{const l=egetNavn(n);if(!l||NOT.test(n)||erVerktoy({b:'',n})||/^(maya|altmulig)$/.test(l))return;const x=ut.get(l);if(!x||!x.p&&p)ut.set(l,{n,d,p})};
   for(const x of L){const p=String(x?.p||''),f=p.split('\\').pop().replace(/\.exe$/i,'');if(!sti.test(p)||HJELP.test(f.toLowerCase())||FORAN.test(f.toLowerCase()))continue;const w=who({n:f,p,d:String(x.n||'')});if(!w||!['Spill','Annet'].includes(w[1]))continue;
     KJENT.add(p.toLowerCase());legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
+  for(const p of STIER){const f=p.split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(!sti.test(p)||HJELP.test(f)||FORAN.test(f)||/\\(steamapps|epic games|windowsapps|xboxgames)\\/i.test(p)||KJENT.has(p.toLowerCase())&&!has(GAMES,f)&&!FOLD.test(p))continue;const w=who({n:f,p});if(w?.[1]==='Spill')legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const x of R){const d=String(x?.p||''),n=String(x?.n||'').trim(),f=FOLD.exec(d+'\\x\\');if(!sti.test(d)||!n)continue;const k=kjente.get(likt(n));if(k||f&&!/launcher|client|connect|redist/i.test(n))legg(k||n,d,'')}
   EGNE=[...ut.values()];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';dirty=true}}
   try{localStorage.setItem('altmulig-egne',JSON.stringify(EGNE))}catch{}

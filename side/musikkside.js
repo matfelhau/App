@@ -56,7 +56,7 @@ function msListe(R){return`<ol class="mql">${R.join('')}</ol>`}
 function artFlytt(F){
   const M=F&&new Map(F.A.map((x,i)=>[x.k,i])),sett=F&&new Set(msAlle().filter(x=>x.k<F.a).map(x=>x.ar));return(k,i)=>{if(!F)return'';const j=M.get(k);if(j===undefined)return sett.has(k)?'<span class="m">Back</span>':'<span class="mqn">New</span>';return j===i?'<span class="m">Same</span>':j>i?`<span class="mqn">Up ${j-i}</span>`:`<span class="m">Down ${i-j}</span>`};
 }
-const artRad=(x,i,til='',nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${msBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}</div><span>${msTid(x.m)}</span>${til===null?'':`<span class="mqf">${til}</span>`}</li>`;
+const artRad=(x,i,til='',nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${artBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}</div><span>${msTid(x.m)}</span>${til===null?'':`<span class="mqf">${til}</span>`}</li>`;
 const sangRad=(s,i,hoyre=fl(s.c,'time'),nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${msBolge(sjNokkel(s.a))}<div><b class="el" title="${esc(s.t)}">${esc(s.t)}</b><small>${artLenke(s.a)}</small></div><span>${hoyre}</span></li>`;
 const msMer=(n,av)=>n<av?`<button class="bt mqm" data-do="msflere">Show ${Math.min(MSVIS,av-n)} more</button>`:'';
 /* ---------- Grafen ---------- */
@@ -94,7 +94,7 @@ function msOversikt(p,P,F){
 }
 function msArtister(p,P,F){
   const T=msSum(P),Q=F&&{...msSum(msInni(F)),a:F.a},f=artFlytt(Q),V=T.A.slice(0,MSVIS*msAntall),M=T.A[0]?.m||1;
-  return`<section>${hdr(fl(T.A.length,'artist'),`Everyone you heard ${msIPer(p)}`)}${msListe(V.map((x,i)=>`<li class="bred"><em>${i+1}</em>${msBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}<small>${esc(sjNavn(sjFor(x.k)[0]||''))||fl(x.S.size,'song')}</small></div><span class="bar" style="--f:${artFarge(x.k)}"><i style="width:${(x.m/M*100).toFixed(1)}%"></i></span><span>${msTid(x.m)}</span><span class="m">${fl(x.c,'play')}</span>${Q?`<span class="mqf">${f(x.k,i)}</span>`:''}</li>`))}${msMer(V.length,T.A.length)}</section>`;
+  return`<section>${hdr(fl(T.A.length,'artist'),`Everyone you heard ${msIPer(p)}`)}${msListe(V.map((x,i)=>`<li class="bred"><em>${i+1}</em>${artBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}<small>${esc(sjNavn(sjFor(x.k)[0]||''))||fl(x.S.size,'song')}</small></div><span class="bar" style="--f:${artFarge(x.k)}"><i style="width:${(x.m/M*100).toFixed(1)}%"></i></span><span>${msTid(x.m)}</span><span class="m">${fl(x.c,'play')}</span>${Q?`<span class="mqf">${f(x.k,i)}</span>`:''}</li>`))}${msMer(V.length,T.A.length)}</section>`;
 }
 const msIPer=p=>msPer==='alt'?`since ${fmt(from(p.f),{day:'numeric',month:'long',year:'numeric'})}`:msPer==='uke'?/week/.test(p.n)?p.n.toLowerCase():esc(p.n):'in '+esc(p.n);
 function msSanger(p,P){
@@ -109,7 +109,7 @@ function sjBaand(p,P,G,f){
 function msSjangrer(p,P){
   const G=sjSum(P),f=sjFarger();if(G.kjent<60)return`<section>${sjVenter(P)}</section>`;const flere=until(p.b)-until(p.a)>62,navn=new Map(P.map(x=>[x.ar,x.a]));
   const best=g=>{const M=new Map,A=new Map;for(const x of P){const s=sjFor(x.ar)[0],m=x.k.slice(0,7);if(!s)continue;A.set(m,(A.get(m)||0)+x.m);if(s===g)M.set(m,(M.get(m)||0)+x.m)}const[m,v]=[...M].map(([m,v])=>[m,v/A.get(m)]).sort((a,b)=>b[1]-a[1])[0];return`Biggest in ${fmt(from(m+'-01'),{month:'long'})}, ${Math.round(v*100)}%`};
-  return(flere?sjBaand(p,P,G,f):'')+`<section>${hdr('All genres',SJKILDE)}${msListe(G.L.map(x=>`<li class="sj"><i class="mqp" style="--f:${f(x.g)}"></i><div><b>${esc(sjNavn(x.g))}</b></div><span class="sja">${rank(x.A).slice(0,2).map(([k])=>`<a href="${artAdr(navn.get(k))}">${msBolge(k)}<span class="el">${esc(navn.get(k))}</span></a>`).join('')}</span><span class="m sjb">${flere?best(x.g):fl(x.A.size,'artist')}</span><span>${msTid(x.m)}</span><span class="mqf m">${msPst(x.m,G.kjent)}</span></li>`))}${G.ukjent>=60?`<p class="m mqu">${msTid(G.ukjent)} from artists without a known genre</p>`:''}</section>`;
+  return(flere?sjBaand(p,P,G,f):'')+`<section>${hdr('All genres',SJKILDE)}${msListe(G.L.map(x=>`<li class="sj"><i class="mqp" style="--f:${f(x.g)}"></i><div><b>${esc(sjNavn(x.g))}</b></div><span class="sja">${rank(x.A).slice(0,2).map(([k])=>`<a href="${artAdr(navn.get(k))}">${artBolge(k)}<span class="el">${esc(navn.get(k))}</span></a>`).join('')}</span><span class="m sjb">${flere?best(x.g):fl(x.A.size,'artist')}</span><span>${msTid(x.m)}</span><span class="mqf m">${msPst(x.m,G.kjent)}</span></li>`))}${G.ukjent>=60?`<p class="m mqu">${msTid(G.ukjent)} from artists without a known genre</p>`:''}</section>`;
 }
 function msHistorie(p,P){
   const D=new Map;for(const x of P){D.has(x.k)||D.set(x.k,[]);D.get(x.k).push(x)}const K=[...D.keys()].sort().reverse();if(!K.length)return'';let igjen=MSVIS*2*msAntall;const h=[];

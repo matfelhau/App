@@ -56,5 +56,5 @@ function lyBryter(paa){
   else say(paa?'MAYA remembers your music from now on.':'No more music is remembered.');
 }
 const LYDO={lypaa:()=>lyBryter(true),lyslett:()=>{
-  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,d.ly]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);lyTom(store);moTom(store);lySist=null;moSist=null;
+  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,d.ly]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);artGlem();lyTom(store);moTom(store);lySist=null;moSist=null;
   undone=()=>{store.lytt=S;if(J)store.sjanger=J;store.sanger=G;for(const[k,m]of D)if(store.days[k])store.days[k].ly=m;for(const[x,m]of M)x.mu=m};save();draw();say('Your music history is deleted.',true)}};
