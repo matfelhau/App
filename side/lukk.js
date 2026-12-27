@@ -12,7 +12,7 @@ function minneListe(){
 }
 const pcMer=()=>{box('Your PC now',`${info?`<p class="m s">${esc(info.cpu)}. ${esc(info.gpu)}. On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}.</p>`:''}<h3>Using the most memory</h3>${minneListe()}<p class="m s">Programs are asked to close, so they can save first.</p><h3>Storage</h3>${(info?.disks||[]).map(([n,f,s])=>diskLinje(n,f,s)).join('')||empty('Reading the disks …')}`)};
 // Listen følger med mens vinduet er åpent. Kalles hver gang nye tall kommer.
-const minneNy=()=>{const e=$('mliste');if(!e||!$('dlg').open)return;const f=document.activeElement?.dataset?.id;e.outerHTML=minneListe();if(f)document.querySelector(`#mliste [data-id="${CSS.escape(f)}"]`)?.focus()};
+const minneNy=()=>{sqvNy();const e=$('mliste');if(!e||!$('dlg').open)return;const f=document.activeElement?.dataset?.id;e.outerHTML=minneListe();if(f)document.querySelector(`#mliste [data-id="${CSS.escape(f)}"]`)?.focus()};
 // Et spill lukkes bare fra siden sin, etter et trykk. Det blir bedt pent først. Står det igjen etter ti sekunder, spør MAYA før det tvinges.
 let spillLukkes='';
 async function spillukk(x,tving=0){

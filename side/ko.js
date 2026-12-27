@@ -11,8 +11,8 @@ function renskKo(s){
 // Et navn i køen eller blant de fullførte er enten et spill i biblioteket eller bare et navn.
 // Mens en side tegnes, lages biblioteket én gang, og hvert navn slås opp én gang. En lang liste med økter spør om de samme spillene hele tida.
 let bibBuf=null;
-const medNavn=(n,B)=>{const T=B?null:bibBuf;if(T?.M.has(n))return T.M.get(n);const l=likt(n),x=(B||(T?T.B||=bibliotek():bibliotek())).find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,...(s=>s?{sa:s}:{})(store.koi?.[l]?.s||(store.slipp||[]).find(x=>x.s&&likt(x.n)===l)?.s)};T&&T.M.set(n,x);return x};
-const medBuf=f=>{bibBuf={B:null,M:new Map};try{return f()}finally{bibBuf=null}};
+const medNavn=(n,B)=>{const T=B?null:bibBuf;if(T?.M.has(n))return T.M.get(n);const l=likt(n),x=(B||bibliotek()).find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,...(s=>s?{sa:s}:{})(store.koi?.[l]?.s||(store.slipp||[]).find(x=>x.s&&likt(x.n)===l)?.s)};T&&T.M.set(n,x);return x};
+const medBuf=f=>{if(bibBuf)return f();bibBuf={B:null,M:new Map};try{return f()}finally{bibBuf=null}};
 const iKo=x=>(store.ko||[]).findIndex(n=>navnene(x).includes(likt(n)));
 // Et navn settes bakerst i køen eller i Later, med dagen det kom dit.
 function koInn(n,q='',o={}){store.ko=[...(store.ko||[]),n];store.koi={...store.koi,[likt(n)]:{t:Date.now(),q:koer().some(k=>k.id===q)?q:'',...o}};koTid()}
