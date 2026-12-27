@@ -3,7 +3,7 @@ const V={
 challenges:()=>utfordringer(),
 uka:()=>ukeside(),
 jakten:()=>jaktside(),
-to:()=>toSide(),graf:()=>egenSide(),
+to:()=>toSide(),graf:()=>egenSide(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();
@@ -44,7 +44,7 @@ innstillinger(){
   const P=(h,d,R)=>`<section class="set"><div><h2>${h}</h2><p class="m">${d}</p></div><div class="bx">${R.join('')}</div></section>`;
   return['Settings','Everything is stored only on this PC.','',
   P('General','How the app behaves',[own?row('Start with Windows','The app starts quietly next to the clock',sw('login',auto),'login'):'',row('Track my time',own?'Keeps going when you close the window':'Leave the app open or minimised',sw('measure',!!child),'measure'),gjemRad(row,sw),tastRad(row,sw),row('Appearance','',temaValg(store.theme||'system'))])+
-  P('Tracking','What counts, and how',[row('Count me as away after','Doesn’t apply to games and video',sel('away',store.away||5,[[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes']],'Away after'),'away'),row('Games and programs','Choose what counts as a game, and what to hide',btn('Change','types')),row('How time is tracked','What the app sees, and what it doesn’t',btn('Read','how'))])+bibValg(P,row,sw,btn)+
+  P('Tracking','What counts, and how',[row('Count me as away after','Doesn’t apply to games and video',sel('away',store.away||5,[[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes']],'Away after'),'away'),row('Games and programs','Choose what counts as a game, and what to hide',btn('Change','types')),row('Notifications','What you get told, in MAYA and from Windows',btn('Choose','vvalg')),row('How time is tracked','What the app sees, and what it doesn’t',btn('Read','how'))])+bibValg(P,row,sw,btn)+
   P('Data','Your numbers are yours',own?[row('Save a copy','Everything tracked, in one file in Downloads. The file also shows where programs are located on your PC',btn('Save','export')),diskRad(row,sw),row('Go back to a copy','MAYA keeps one for each of the last seven days',(kanAngre()?btn('Undo','angrekopi'):'')+btn('Choose','hentkopi')),row('Data folder','',btn('Open','dir')),row('Delete everything tracked','Can’t be undone. Your shortcuts stay',btn('Delete','wipe','red'))]:[row('Save and delete','Available in the app on your PC','')])+
   (own?P('About the app','Checks for a new version every 5 minutes',[row(`Version ${esc(own.version)}`,newV?`${esc(newV)} is ready`:'',btn('What’s new','news')+(newV?btn('Update now','update','bk'):btn('Check now','check'))),autoRad(row,sw),LOGG.length?row('Error log',`${fl(LOGG.length,'error')} saved, in case you want to send ${LOGG.length===1?'it':'them'}`,btn('Show','logg')):'']):'')];
 }};
