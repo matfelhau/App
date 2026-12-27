@@ -80,7 +80,8 @@ module.exports=d=>{
     if(!V.paa||S?.exe===x.exe||sisteSpill?.exe!==x.exe)return;if(S)await stopp('et annet spill',S);try{await klar()}catch{return}if(!V.paa||sisteSpill?.exe!==x.exe)return;
     const l=await ledigNaa(utmappe()).catch(()=>-1);if(l<0)return brudd('MAPPE','');if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB ledig')};
     const m=path.join(arbeid(),Date.now().toString(36));try{huskMappe(arbeid());await P.mkdir(m,{recursive:true})}catch(e){return brudd('MAPPE',e.message)}
-    iBruk.add(m);bruddet='';ryddet=0;const s=S={n:x.n,exe:x.exe,m,koder,deler:[],lyd:{},topp:{},vent:[],merker:[],brudd:[],okt:0,t0:0,laas:0,ferdig:[],start:Date.now(),foran:Date.now(),klar(){if(modus(s.n)==='okt'&&!s.okt)s.okt=s.t0;d.taster()}};skrivOkt(s);s.hj=hjelper(s);s.hj.si('vindu',s.exe);s.klokke=setInterval(()=>puls(s).catch(e=>logg('puls: '+e.message)),5e3);status();
+    // Ble opptak slått av, eller et annet spill kom foran, mens dette ble gjort klart, begynner det ikke.
+    if(!V.paa||sisteSpill?.exe!==x.exe)return borte(m);iBruk.add(m);bruddet='';ryddet=0;const s=S={n:x.n,exe:x.exe,m,koder,deler:[],lyd:{},topp:{},vent:[],merker:[],brudd:[],okt:0,t0:0,laas:0,ferdig:[],start:Date.now(),foran:Date.now(),klar(){if(modus(s.n)==='okt'&&!s.okt)s.okt=s.t0;d.taster()}};skrivOkt(s);s.hj=hjelper(s);s.hj.si('vindu',s.exe);s.klokke=setInterval(()=>puls(s).catch(e=>logg('puls: '+e.message)),5e3);status();
   }
   // Så mye tar det som er tatt opp, når det skal lagres. H.264 trenger nesten dobbelt så mye som AV1.
   const lagres=s=>s.deler.reduce((a,D)=>a+D.seg.reduce((a,g)=>a+g[2]-g[1],0)*(parseFloat(maksbit(koder,D.p==='kamera'?2.5:(KVAL[V.kval]||KVAL.vanlig)[2]))+(D.p==='kamera'?0:1))*1.25e5,0);
