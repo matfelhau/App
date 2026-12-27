@@ -11,9 +11,10 @@ function spenn(d){
   return d.length===4?[d+'-01-01',d+'-12-31']:[key(new Date(y,m,1)),key(new Date(y,m+(q?3:1),0))];
 }
 const slippTekst=(d,lang)=>{const a=lang?'long':'short';if(!d)return'No date yet';if(/Q/.test(d))return`${d.slice(5)} ${d.slice(0,4)}`;if(d.length===4)return d;if(d.length===7)return fmt(from(d+'-01'),{month:a,year:'numeric'});return fmt(from(d),{day:'numeric',month:a,...(d.slice(0,4)===iAar()?{}:{year:'numeric'})})};
+// Er spillet ute, godtas bare en ny dato som ligger fram i tid: da var den gamle feil.
 // Kommer det en ny dato, er spillet bare flyttet når den ikke passer med den gamle. Fra «Q1» til 12. mars er ikke en flytting.
 function nyDato(x,d){
-  if(d===x.d||x.d.length===10&&until(x.d)<=0)return false;const a=spenn(x.d),b=spenn(d);if(a&&!(b&&b[0]<=a[1]&&b[1]>=a[0])){x.f=x.d;x.fd=key(Date.now())}x.d=d;return true;
+  const a=spenn(x.d),b=spenn(d);if(d===x.d||erUte(x)&&!(b&&until(b[0])>0))return false;if(a&&!(b&&b[0]<=a[1]&&b[1]>=a[0])){x.f=x.d;x.fd=key(Date.now())}x.d=d;return true;
 }
 const erUte=x=>x.d.length===10&&until(x.d)<=0,slippVises=()=>(store.slipp||[]).filter(x=>!(erUte(x)&&until(x.d)<=-14)).sort((a,b)=>rekke(spenn(a.d)?.[1],spenn(b.d)?.[1])||a.n.localeCompare(b.n,'en'));
 function slippUnder(x){
@@ -22,7 +23,7 @@ function slippUnder(x){
 }
 let slippProvd=0;
 async function hentSlipp(){
-  const L=(store.slipp||[]).filter(x=>!x.e&&(x.q||x.s)&&!erUte(x));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
+  const L=(store.slipp||[]).filter(x=>!x.e&&(x.q||x.s)&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
   try{const R=JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.map(x=>({q:x.q,s:x.s}))),'utf8'));for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>!x.e&&(r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s));if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;nyDato(x,r.d)}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
 }
 function slippFelt(){
@@ -56,7 +57,7 @@ function gratisRens(L){
   const idag=key(Date.now());return L.filter(x=>x&&x.t==='Game'&&/\bPC\b/.test(x.p)&&/epic|steam/i.test(x.p)&&!/\bkey\b|free weekend/i.test(x.n)&&/^https:\/\/www\.gamerpower\.com\//.test(x.u)&&!(/^\d{4}-\d\d-\d\d/.test(x.e)&&x.e.slice(0,10)<idag)).map(x=>({id:x.id,n:gratisNavn(x.n),u:x.u,b:/epic/i.test(x.p)?'Epic':'Steam',d:/^\d{4}-\d\d-\d\d/.test(x.e)?x.e.slice(0,10):''}));
 }
 async function hentGratis(){
-  if(!own||Date.now()-gratisT<(GRATIS?216e5:6e5))return;gratisT=Date.now();let L=null;try{L=gratisRens(JSON.parse(await desk.fs.readFile('gratis:','utf8')))}catch{}const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;if(ny)soft();
+  if(!own||playing()||Date.now()-gratisT<(GRATIS?216e5:6e5))return;gratisT=Date.now();let L=null;try{L=gratisRens(JSON.parse(await desk.fs.readFile('gratis:','utf8')))}catch{}const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;if(ny)soft();
 }
 const gratisTil=x=>{if(!x.d)return`On ${x.b}`;const k=until(x.d);return`On ${x.b} until ${k<=0?'today':k===1?'tomorrow':fmt(from(x.d),k<7?{weekday:'long'}:{day:'numeric',month:'long'})}`};
 function gratisFelt(){

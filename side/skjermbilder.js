@@ -2,13 +2,17 @@
 // Hovedprogrammet gir [id, kilde, hint, tid, i skyen]. Siden får aldri vite hvor filene ligger, og kan bare vise dem.
 let SB=null,sbRaa='',sbSist=0,sbSpill='',sbNr=0,sbTegnet=-1,sbApen=-1,sbHenter=false;
 const SBI=new Map,SBK=[];let sbJobb=0,sbSer=null;
+// Et bilde fra Windows kan vise hva som helst. Det regnes bare som et spill når spillet beviselig var foran akkurat da: ikke i en pause, og ikke i en gammel økt der vi ikke vet når pausene var.
+const sbForan=(s,t)=>t>=s.s+12e3&&t<=s.e&&(Array.isArray(s.b)?!s.b.some(p=>t>=p[0]-1e3&&t<=p[1]+1e3):s.e-s.s-s.m*6e4<1e3);
+// Game Bar skriver navnet på vinduet i filnavnet. Det må være navnet på spillet og ingenting mer.
+const sbVindu=h=>likt(h.replace(/(\s*\(\d+\))?$/,'').replace(/[\s_]+\d{1,4}[-_. \/]\d{1,2}[-_. \/]\d{1,4}[-_, ]+\d{1,2}[-_. ]\d\d[-_. ]\d\d(\s*[ap]\.?m\.?)?$/i,'').replace(/^(minecraft)\*? \d[\d.]*( - .*)?$/i,'$1'));
 // Først mappen, så navnet på filen, så spillet som gikk da bildet ble tatt. Bilder fra Windows uten et spill er ikke med før det er slått på i Settings.
 function sbListe(){
   if(!SB)return{L:[],ute:0};const B=bibliotek(),S=gameSess(),skjult=new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(vis(n))])),steam=new Map,navn=new Map;
   for(const e of BIB)if(e.b==='Steam')steam.set(e.id,e.n);for(const n in store.apps)if(catOf(n)==='Spill')navn.set(likt(n),vis(n));for(const x of B){for(const n of navnene(x))navn.set(n,x.n);for(const e of x.k)if(e.b==='Steam')steam.set(e.id,x.n)}
-  const N=[...navn.keys()].filter(n=>n.length>2).sort((a,b)=>b.length-a.length),vedTid=t=>{let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].e<t-6e4?a=m+1:b=m}for(let i=a;i<Math.min(a+4,S.length);i++)if(S[i].s-6e4<=t)return vis(S[i].n);return''};
-  let ute=0;const L=[];for(const[id,k,h,t,sky]of SB){const win=k==='Windows'||k==='Game Bar';let n='',gjett=false;if(k==='Steam')n=steam.get(h)||'';else if(k==='Game Bar'){const l=likt(h),f=N.find(x=>l.startsWith(x));n=f?navn.get(f):''}else if(!win)n=navn.get(likt(k))||k;
-    if(!n){n=vedTid(t);gjett=!!n}if(n&&skjult.has(likt(n)))continue;if(!n&&win&&!store.vanlige){ute++;continue}L.push({id,k,t,sky,n:n||(win?'Other':'Steam'),gjett})}
+  const vedTid=(t,sikkert)=>{let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].e<t-6e4?a=m+1:b=m}for(let i=a;i<Math.min(a+4,S.length);i++)if(sikkert?sbForan(S[i],t):S[i].s-6e4<=t)return vis(S[i].n);return''};
+  let ute=0;const L=[];for(const[id,k,h,t,sky]of SB){const win=k==='Windows'||k==='Game Bar';let n='',gjett=false;if(k==='Steam')n=steam.get(h)||'';else if(k==='Game Bar')n=navn.get(sbVindu(h))||'';else if(!win)n=navn.get(likt(k))||k;
+    if(!n&&k!=='Game Bar'){n=vedTid(t,win);gjett=!!n}if(n&&skjult.has(likt(n)))continue;if(!n&&win&&!store.vanlige){ute++;continue}L.push({id,k,t,sky,n:n||(win?'Other':'Steam'),gjett})}
   return{L,ute};
 }
 async function hentSkjerm(){
