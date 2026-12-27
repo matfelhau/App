@@ -61,8 +61,16 @@ function gratisRens(L){
   const idag=key(Date.now());return L.filter(x=>x&&x.t==='Game'&&/\bPC\b/.test(x.p)&&/epic|steam/i.test(x.p)&&!/\bkey\b|free weekend/i.test(x.n)&&/^https:\/\/www\.gamerpower\.com\//.test(x.u)&&!(/^\d{4}-\d\d-\d\d/.test(x.e)&&x.e.slice(0,10)<idag)).map(x=>({id:x.id,n:gratisNavn(x.n),u:x.u,b:/epic/i.test(x.p)?'Epic':'Steam',d:/^\d{4}-\d\d-\d\d/.test(x.e)?x.e.slice(0,10):''}));
 }
 async function hentGratis(){
-  if(!own||playing()||Date.now()-gratisT<(GRATIS?216e5:6e5))return;gratisT=Date.now();let L=null;try{L=gratisRens(JSON.parse(await desk.fs.readFile('gratis:','utf8')))}catch{}const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;if(ny)soft();
+  if(!own||playing()||Date.now()-gratisT<(GRATIS?216e5:6e5))return;gratisT=Date.now();let L=null;try{L=gratisRens(JSON.parse(await desk.fs.readFile('gratis:','utf8')))}catch{}const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;gratisVarsel();if(ny)soft();
 }
+// Nye gratisspill gir én beskjed. store.gratissett er det det alt er sagt fra om. Første gang huskes lista bare, og et spill du har, nevnes ikke.
+function gratisVarsel(){
+  if(!GRATIS||!loaded||demo)return;const S=Array.isArray(store.gratissett)?store.gratissett:null,N=GRATIS.filter(x=>!S?.includes(String(x.id)));if(S&&!N.length)return;
+  store.gratissett=[...(S||[]),...N.map(x=>String(x.id))].slice(-200);const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene)),V=S&&!(page==='spill'&&!sideNavn&&spillFane()==='ko')?N.filter(x=>!H.has(x.id)&&!gratisNei(x)&&!E.has(likt(x.n))):[];if(!V.length)return save();
+  varsle('gratis',{id:'gratis'+V[0].id,T:V.length>1?`${V.length} new free games`:`${V[0].n} is free`,s:V.length>1?ramse(V.length>3?[...V.slice(0,2).map(x=>x.n),`${V.length-2} more`]:V.map(x=>x.n)):`${gratisTil(V[0])}, yours to keep`,k:['Show','gratis']});save()
+}
+// Lista hentes også når Up next er lukket, så sant du vil ha beskjeden.
+const gratisSjekk=()=>{const v=vValg('gratis');if((v.m||v.w)&&loaded&&!demo)hentGratis()};
 const gratisTil=x=>{if(!x.d)return`On ${x.b}`;const k=until(x.d);return`On ${x.b} until ${k<=0?'today':k===1?'tomorrow':fmt(from(x.d),k<7?{weekday:'long'}:{day:'numeric',month:'long'})}`};
 function gratisFelt(){
   const idag=key(Date.now()),AL=(demo?GRATISPROVE():GRATIS||[]).filter(x=>!x.d||x.d>=idag),A=AL.filter(x=>!gratisNei(x)),N=AL.filter(gratisNei);if(!AL.length)return'';const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene)),har=x=>H.has(x.id)||E.has(likt(x.n)),L=[...A].sort((a,b)=>har(a)-har(b)||rekke(a.d,b.d)),V=alleGratis?L:L.slice(0,4);
@@ -71,7 +79,7 @@ function gratisFelt(){
 const GRATISPROVE=()=>[['Ember Crown','Epic',4],['Orbit League','Steam',2],['Little Harbour','Epic',4]].map(([n,b,k],i)=>({id:'p'+i,n,b,u:'https://www.gamerpower.com/',d:key(dayAt(-k))}));
 function settGratis(){for(const e of document.querySelectorAll('[data-gratis]')){const id=e.dataset.gratis,i=own&&bilde('gratis:'+id,()=>desk.fs.readFile('gratisbilde:'+id));if(!i){e.innerHTML=ic('gamepad-2');continue}const k=new Image;k.src=i.src;k.alt='';e.replaceChildren(k)}}
 function nesteFelt(){hentGratis();hentSlipp();const g=gratisFelt();return g?`<div class="topar">${slippFelt()}${g}</div>`:slippFelt()}
-setInterval(hentSlipp,6e5);
+setInterval(hentSlipp,6e5);setInterval(gratisSjekk,6e5);
 const PDO={folg:folgSkjema,slippvelg:i=>{const{n,q,s,d}=slippTreff[i]||{};if(!n)return;$('dlg').close();leggSlipp({n,q:q||'',s:s||'',d})},slipphand:()=>slippHand(),slippendre:slippHand,allegratis:()=>{alleGratis=!alleGratis;draw()},
   gratishent:id=>{if(demo)return say('In the app on your PC, the store page would open now.');const x=(GRATIS||[]).find(x=>x.id===id);if(!x)return;launch({n:x.n,u:x.u});gratisKlikk.add(id);draw()},
   gratishar:id=>{store.hentet=[...(store.hentet||[]).slice(-99),id];undone=()=>store.hentet=store.hentet.filter(x=>x!==id);save();draw();say('Marked as yours.',true)}};

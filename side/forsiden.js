@@ -21,7 +21,7 @@ function dagTall(){
   const[st,best]=streak(),ny=age()<1;
   const F=(i,h,n,c)=>{const f=c?'c:'+c:'',m=mins(0,f),d=Math.round(m)-Math.round(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),s=sidenTekst(['','Spill','AI'].indexOf(c));
     return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':s?s:P&&P.p<=3&&P.i>=0&&P.L.length>=8?`<span class="up9">${plassTekst(P.p)}</span>`:ny?'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
-  return`<div class="kp">${F('monitor','bl','On the PC today','')}${F('gamepad-2','gr','Played today','Spill')}${F('sparkles','li','AI today','AI')}<div><h3><i class="or">${ic('flame')}</i>Days in a row</h3><div class="v"><b>${st}</b>${st>1&&st===best?'<span class="d up">Record</span>':''}</div><p class="el">${best?sjuDager():'Counts days with games'}</p></div></div>`;
+  return`<div class="kp">${etFelt([F('monitor','bl','On the PC today',''),F('gamepad-2','gr','Played today','Spill'),F('sparkles','li','AI today','AI'),`<div><h3><i class="or">${ic('flame')}</i>Days in a row</h3><div class="v"><b>${st}</b>${st>1&&st===best?'<span class="d up">Record</span>':''}</div><p class="el">${rpLinje()||(best?sjuDager():'Counts days with games')}</p><button class="kfp" data-do="rekkepause" aria-label="Days in a row. Pause it for days you are away"></button></div>`])}</div>`;
 }
 /* Kalenderen. kal er måneden den viser, 'ÅÅÅÅ-MM', eller tom når den er lukket. */
 const mndFlytt=(m,d)=>{const[y,n]=m.split('-');return key(new Date(+y,n-1+d,1)).slice(0,7)};
@@ -33,7 +33,7 @@ function kalender(){
 function dagLag(k,B,f,M,L){
   const n=B.length-1,top=Math.max(20,...B.map(b=>Math.max(b.m,b.u||0))),st=[10,20,30,60,120,180,300,600].find(s=>top/s<=3.4)||1200,Y=Math.ceil(top/st)*st,x=i=>i/n*100,P=t=>Math.max(0,Math.min(100,(t-f-.5)/n*100)),kl=t=>{const d=t-dayAt(k);return d<0?0:t>=dayAt(k-1)?24:new Date(t).getHours()+new Date(t).getMinutes()/60};
   const felt=(a,b,h)=>P(b)-P(a)>.4?`<div class="${h}" style="left:${P(a)}%;width:${P(b)-P(a)}%`:'';
-  const S=filt&&filt!=='Spill'?[]:gameSess().filter(o=>o.e>+dayAt(k)&&o.s<+dayAt(k-1)&&o.m>=1),lag=S.map(o=>{const h=felt(kl(o.s),kl(o.e),'spf');return h&&h.replace('<div ',`<div data-s="${o.s}" data-n="${esc(o.n)}" `)+`;--q:${spillfarge(o.n)}">${ico(o.n)}</div>`}).join('');
+  const S=filt&&filt!=='Spill'?[]:gameSess().filter(o=>o.e>+dayAt(k)&&o.s<+dayAt(k-1)&&o.m>=1),lag=S.map(o=>{const h=felt(kl(o.s),kl(o.e),'spf');return h&&h.replace('<div ',`<div data-s="${o.s}" data-n="${esc(o.n)}" `)+`;--q:${spillfarge(o.n)}">${ico(o.n)}${aiBaand(key(dayAt(k)),o,kl,P)}</div>`}).join('');
   // Timene et program ble brukt. De lyser når du peker på raden.
   const T=Object.fromEntries(progTimer(k)),når=L.map((p,r)=>{const o=T[p]||{};let h='';for(let i=0;i<24;i++)if((o[i]||0)>=1){let j=i;while((o[j+1]||0)>=1)j++;h+=(s=>s&&s+`" data-r="${r}"></div>`)(felt(i,j+1,'nrb'));i=j}return h}).join('');
   const h=k?-1:new Date().getHours()-f,m=B[h]?.m||0,y=100-m/Y*100;
@@ -43,7 +43,9 @@ function dagLag(k,B,f,M,L){
 // Hvor langt foran eller bak du ligger, regnet til nå i timen.
 function dagForan(V,H,U,nå){const u=(nå?U[nå-1]:0)+V.T[nå]*new Date().getMinutes()/60,d=Math.round(H[nå])-Math.round(u),n=V.navn.replace(/^(A |Yester|Longest|The )/,x=>x.toLowerCase());return d?`${dur(Math.abs(d))} ${d>0?'ahead of':'behind'} ${n}`:`The same as ${n}`}
 function dagDeler(){
-  const k=dagK(),nå=new Date().getHours();if(timeV>=0&&(!k&&timeV>nå||hver(k)[timeV]<1))timeV=-1;if(dagTil>=0&&(dagForm||!kjentTime(k)||!k&&dagTil>nå))dagNull();
+  const k=dagK(),nå=new Date().getHours(),tomt=!k&&mins(0)<1,velger=()=>`<div class="ctl">${dagRad(k)}${dagKal(k)}${sel('dagform',dagForm,DAGFORM,'How to show the day')}</div>`;
+  if(tomt||dagForm==='bilde'){dagNull();timeV=-1;const først=zbStykker(k)[0],d=k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})+', ':'';return{kl:'',mest:mestListe(k).h,dag:hdr('Your day',tomt?'':først&&!zbKjent(k)?'The order inside each hour is not known for this day':(filt?`${d}${FT[filt]}, ${dur(mins(k,'c:'+filt))}`:k?d+dur(mins(k))+' on the PC':først&&zbKjent(k)?`You started around ${zbKl(først.a)}`:'Time on the PC, one field for each program'),velger())+(tomt?zbTomt():zbBand(k))}}
+  if(timeV>=0&&(!k&&timeV>nå||hver(k)[timeV]<1))timeV=-1;if(dagTil>=0&&(dagForm||!kjentTime(k)||!k&&dagTil>nå))dagNull();
   const kjent=!filt||kjentTime(k),c=kjent?filt:'',H0=timerFor(k,c),A=hver(k),V=motTimer(k,c),H=dagForm?dagSum(H0):H0,U=V&&(dagForm?dagSum(V.T):V.T),strk=dagForm||c?null:lengstStrekk(k),først=Math.max(0,A.findIndex(x=>x>0)),sist=k?A.findLastIndex(x=>x>0):nå,f=Math.max(0,Math.min(først,sist-5)),M=mestHver(k),mest=mestListe(k);
   const B=Array.from({length:24},(_,i)=>({l:p2(i),full:dagForm?`By ${p2((i+1)%24)}:00`:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i],u:U?.[i],un:V&&V.v!=='v'?V.navn:'',ek:strk&&+dayAt(k)+(i+1)*36e5>strk[0]&&+dayAt(k)+i*36e5<strk[1]?`\nWithout a break\t${dur((strk[1]-strk[0])/6e4)}`:'',mest:M[i]||undefined,do:A[i]>=1?`data-do="time" data-id="${i}" aria-pressed="${timeV===i}"`:''})).slice(f,Math.max(sist,f+5)+1);
   const t=mins(k,c&&'c:'+c),dag=k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})+', ':'',tekst=filt?`${dag}${FT[filt]}${kjent?`, ${dur(t)}`:'. Types weren’t tracked by the hour back then, so this is everything'}`:k?dag+dur(t)+' on the PC':t>=1&&dagForm&&V?dagForan(V,H,U,nå):t>=1?`You started around ${p2(først)}:00`:'Time on the PC, hour by hour';
@@ -67,5 +69,5 @@ document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw,#smeny'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
   const h=oppBygg();
-  return['Overview',dagLinje(),oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'})];
+  return['Overview','',oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),dliHtml()];
 }

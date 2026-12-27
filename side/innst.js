@@ -86,7 +86,7 @@ async function slettFraKopier(N,navn){
 /* ---------- What's new ---------- */
 // Tegningen til venstre følger det nyheten handler om.
 const NYIKON=[[/search|alt\b/i,'search'],[/shortcut|group/i,'zap'],[/market|share|coin/i,'trending-up'],[/league|fantasy|challenge/i,'trophy'],[/norway|mouse|stop/i,'map-pin'],[/card|frame/i,'layers'],[/session/i,'history'],[/screenshot|picture/i,'image'],[/up next|queue|release|free/i,'list'],[/notif|told/i,'bell'],[/copy|copies|backup|delete/i,'download'],[/colou?r|dark|text|look|settings/i,'settings'],[/week|month|calendar/i,'calendar'],[/pc time|program/i,'monitor'],[/time|hour|graph/i,'chart-line'],[/game|library/i,'gamepad-2']];
-const nyheter=N=>`<div class="nyl">${N.map(t=>{const[a,...b]=t.split(/:\s+/),kort=b.length&&a.length<28;return`<div><i>${ic(NYIKON.find(([r])=>r.test(t))?.[1]||'star')}</i><p>${kort?`<b>${esc(a)}</b>${esc(b.join(': ').replace(/^./,c=>c.toUpperCase()))}`:esc(t)}</p></div>`}).join('')}</div>`;
+const nyheter=N=>`<div class="nyl">${N.map(t=>{const[a,...b]=t.split(/:\s+/),kort=b.length&&a.length<28,B=has(NYBILDER,t)&&NYBILDER[t];return`<div>${B?`<img class="nybi" alt="" src="data:image/webp;base64,${B[morkNaa()?1:0]}">`:`<i>${ic(NYIKON.find(([r])=>r.test(t))?.[1]||'star')}</i>`}<p>${kort?`<b>${esc(a)}</b>${esc(b.join(': ').replace(/^./,c=>c.toUpperCase()))}`:esc(t)}</p></div>`}).join('')}</div>`;
 /* ---------- Siden ---------- */
 const TIMER24=Array.from({length:24},(_,h)=>`${p2(h)}:00`);
 function innstSide(){
