@@ -71,7 +71,7 @@ async function diskKopi(nå){
 }
 const diskRad=(row,sw)=>{
   if(!own)return'';const K=(info?.disks||[]).filter(d=>/^[A-Z]:$/i.test(d[0])&&d[2]>0),H=her(),A=K.filter(d=>d[0].toUpperCase()!==H),v=store.diskkopi;
-  return row('Copy every day to another disk',diskFeil&&v?`Couldn’t copy to ${esc(v)} ${esc(diskFeil)}`:v?store.diskkopiT?`Last copied ${lav(nearT(store.diskkopiT))} at ${klok(store.diskkopiT)}`:'The first copy is on its way':A.length?'Keeps the last seven days, in a folder called MAYA backup':'Needs a second disk',A.length||v?sw('diskkopi',!!v):'','diskkopi')+(v&&K.length?`<div class="row dkv"><div class="dks" role="group" aria-label="Disk">${K.map(d=>{const h=d[0].toUpperCase()===H;return`<button data-do="dkvelg" data-id="${esc(d[0])}" aria-pressed="${d[0]===v}" ${h?'disabled':''}><b>${esc(d[0])}</b><span class="m">${h?'This is where MAYA is':nf(d[1])+' GB free'}</span></button>`}).join('')}</div></div>`:'');
+  return row('Copy every day to another disk',diskFeil&&v?`Couldn’t copy to ${esc(v)} ${esc(diskFeil)}`:v?'Every day, by itself':A.length?'Keeps the last seven days, in a folder called MAYA backup':'Needs a second disk',A.length||v?sw('diskkopi',!!v):'','diskkopi')+(v&&K.length?`<div class="row dkv"><div class="dks" role="group" aria-label="Disk">${K.map(d=>{const h=d[0].toUpperCase()===H;return`<button data-do="dkvelg" data-id="${esc(d[0])}" aria-pressed="${d[0]===v}" ${h?'disabled':''}><b>${esc(d[0])}</b><span class="m">${h?'This is where MAYA is':nf(d[1])+' GB free'}</span></button>`}).join('')}</div></div>`:'');
 };
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
