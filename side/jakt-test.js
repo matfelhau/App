@@ -30,7 +30,7 @@ async()=>{ // Bak, over datoen, nådd, siste dag og for lite tall
    en(jevn('Valheim',30,29),J('2027-02-20'),'bak',/Behind/,/53 min more a week/,/3 h 30 min a week now/),
    en(jevn('Valheim',30,29),J('2026-12-20'),'over datoen',/Time’s up/,/You were 35 h short/,/Keep going or pick another date/),
    en(jevn('Valheim',120,29),J('2026-12-20'),'nådd',/Done/,/Valheim is silver/),
-   en(jevn('Valheim',30,29),J('2026-12-26'),'siste dag',/that is today/,/more a week/),
+   en(jevn('Valheim',30,29),J('2026-12-26'),'siste dag',/that is today/,/35 h to go/),
    en(jevn('Valheim',30,9),J('2027-02-20'),'for lite tall',/You need 5 h 38 min a week/,/two weeks of numbers/),
    en({...jevn('Valheim',30,60),...Object.fromEntries(Array.from({length:40},(_,k)=>[dag(k),{}]))},J('2027-02-20'),'ikke spilt på fire uker',/You haven’t played it in the last four weeks/),
    en({},{},'tomt',/Play a game first/),

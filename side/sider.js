@@ -3,14 +3,7 @@ const V={
 challenges:()=>utfordringer(),
 uka:()=>ukeside(),
 jakten:()=>jaktside(),
-oversikt(){
-  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a');
-  const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1);
-  const M=mestHver();B.forEach((b,i)=>{const n=M[f+i];if(n)b.mest=n});
-  return['Overview',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
-  toppFelt()+kpi([['monitor','bl','On the PC today',dur(t),'',vanlig(undefined,y)],['gamepad-2','gr','Played today',dur(g),'',vanlig('c:Spill',mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',vanlig('c:AI',mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?sjuDager():'Counts days with games']])+
-  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour','<a class="bt" href="#uka">Your week</a>')+plot(B,'',dagLag(B,f,M,h)),mestBrukt(A))+pcBand()+dineSpill()];
-},
+oversikt:()=>forsiden(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();
   const S=gameSess(),N=len(),g=group(N-1,0,'c:Spill','a'),tot=span(N-1,0,'c:Spill'),pv=prev(),was=pv?span(2*per-1,per,'c:Spill'):0,today=mins(0,'c:Spill'),G=playing();
@@ -54,7 +47,7 @@ innstillinger(){
   const sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`,row=(n,d,r,id='')=>`<div class="row"><div><label ${id?`for="${id}"`:''}>${n}</label>${d?`<p class="m">${d}</p>`:''}</div><div class="ctl">${r}</div></div>`,btn=(t,k,c='')=>`<button class="bt ${c}" data-do="${k}">${t}</button>`;
   const P=(h,d,R)=>`<section class="set"><div><h2>${h}</h2><p class="m">${d}</p></div><div class="bx">${R.join('')}</div></section>`;
   return['Settings','Everything is stored only on this PC.','',
-  P('General','How the app behaves',[own?row('Start with Windows','The app starts quietly next to the clock',sw('login',auto),'login'):'',row('Track my time',own?'Keeps going when you close the window':'Leave the app open or minimised',sw('measure',!!child),'measure'),row('Appearance','',`<div class="ss" role="group" aria-label="Appearance">${[['system','Same as Windows'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-do="theme" data-id="${k}" aria-pressed="${(store.theme||'system')===k}">${n}</button>`).join('')}</div>`)])+
+  P('General','How the app behaves',[own?row('Start with Windows','The app starts quietly next to the clock',sw('login',auto),'login'):'',row('Track my time',own?'Keeps going when you close the window':'Leave the app open or minimised',sw('measure',!!child),'measure'),row('Appearance','',temaValg(store.theme||'system'))])+
   P('Tracking','What counts, and how',[row('Count me as away after','Doesn’t apply to games and video',sel('away',store.away||5,[[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes']],'Away after'),'away'),row('Games and programs','Choose what counts as a game, and what to hide',btn('Change','types')),row('How time is tracked','What the app sees, and what it doesn’t',btn('Read','how'))])+bibValg(P,row,sw,btn)+
   P('Data','Your numbers are yours',own?[row('Save a copy','Everything tracked, in one file in Downloads. The file also shows where programs are located on your PC',btn('Save','export')),row('Data folder','',btn('Open','dir')),row('Delete everything tracked','Can’t be undone. Your shortcuts stay',btn('Delete','wipe','red'))]:[row('Save and delete','Available in the app on your PC','')])+
   (own?P('About the app','Checks for a new version every 5 minutes',[row(`Version ${esc(own.version)}`,newV?`${esc(newV)} is ready`:'',btn('What’s new','news')+(newV?btn('Update now','update','bk'):btn('Check now','check'))),LOGG.length?row('Error log',`${fl(LOGG.length,'error')} saved, in case you want to send ${LOGG.length===1?'it':'them'}`,btn('Show','logg')):'']):'')];

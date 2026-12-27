@@ -8,6 +8,8 @@ $ut=@(cmd /c 'node maling.js 2>feil.txt'); Stop-Process $pr -ErrorAction Silentl
 $m=@($ut | ForEach-Object { try{$_ | ConvertFrom-Json}catch{} }); foreach($k in 't','f','i','a','s'){ $e=$m | Where-Object k -eq $k | Select-Object -Last 1; Ok "maling $k" ($null -ne $e) (($e | ConvertTo-Json -Compress -Depth 5) -replace '(.{260}).*','$1') }
 Ok 'ingen feilmelding fra maling' (-not ($m | Where-Object k -eq 'e')) ("$(Get-Content feil.txt -Raw)" -replace '\s+',' ')
 Ok 'ser vinduet foran' (@($m | Where-Object { $_.k -eq 't' -and $_.n }).Count -gt 0) ((@($m | Where-Object k -eq 't') | ForEach-Object { $_.n+'/'+$_.d } | Select-Object -Unique) -join ', ')
+# Close-knappen: samme kommando som appen bruker, mot et ekte vindu.
+$kode=[regex]::Match((Get-Content src\core.js -Raw),"const kode='([^']+)'").Groups[1].Value; Start-Process notepad; Start-Sleep 4; $foer=@(Get-Process notepad -ErrorAction SilentlyContinue).Count; $env:MAYA_LUKK='notepad'; powershell.exe -NoProfile -NonInteractive -Command $kode; Start-Sleep 4; $etter=@(Get-Process notepad -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }).Count; Ok 'et program lukkes naar det blir spurt' ($foer -gt 0 -and $etter -eq 0) "$foer foer, $etter etter"; $env:MAYA_LUKK=''
 $i=Get-Item ut\Alt-mulig-installer.exe; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3
 $exe="$env:LOCALAPPDATA\Programs\alt-mulig\Alt mulig.exe"; if(-not (Test-Path $exe)){ $exe=(Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Alt mulig.exe' | Select-Object -First 1).FullName }
 Ok 'installert' ([bool]$exe) ("$exe, installasjonsfil "+[int]($i.Length/1MB)+' MB')
