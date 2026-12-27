@@ -4,7 +4,7 @@ const likFarge=(a,b)=>{const t=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));re
 // Hver kurve får sin egen farge, også når to spill har nesten den samme.
 function ulikeFarger(N){const B=[],R=['#8a63e8','#1fa8a0','#e0609a','#3f7df6','#f0982c','#2fae66','#b5483d','#5d6470'];return N.map(n=>{let c=spillfarge(n);if(B.some(b=>likFarge(b,c)))c=R.find(r=>!B.some(b=>likFarge(b,r)))||c;B.push(c);return c})}
 // Trinnene på den loddrette linjen. tid er minutter, ellers er det antall.
-function linjeAkse(top,tid){const T=tid?[10,15,30,60,120,180,300,600,1200,3000,6000,12000]:[1,2,5,10,20,50,100,200,500],st=T.find(s=>top/s<=4)||T.at(-1),Y=Math.max(1,Math.ceil(top/st))*st;return[st,Y,v=>tid?akseTid(v)||(Y<=90?v+' min':nf(v/60,1)+' h'):nf(v)]}
+function linjeAkse(top,tid){const tier=10**Math.max(0,Math.floor(Math.log10(Math.max(1,top)))-1),T=tid?[10,15,30,60,120,180,300,600,1200,3000,6000,12000]:[1,2,5,10,20,50,100].map(v=>v*tier),st=T.find(s=>top/s<=4)||T.at(-1),Y=Math.max(1,Math.ceil(top/st))*st;return[st,Y,v=>tid?akseTid(v)||(Y<=90?v+' min':nf(v/60,1)+' h'):v>=1e4||Y>=1e4&&v?v>=1e6||Y>=1e7?nf(v/1e6,1)+'M':nf(v/1e3,1)+'k':nf(v)]}
 // S er kurvene [{n, f: fargen, D: tallene eldst først, ico}], og L er punktene [{l, full}]. null i D er et brudd: da fantes det ingen måling.
 function linjer(S,L,{tid=true,vis=dur,tom='Not tracked',ende=false,kl='',flate=false,ord='Used'}={}){
   const n=L.length,[st,Y,akse]=linjeAkse(Math.max(tid?20:1,...S.flatMap(s=>s.D.map(v=>v||0))),tid),x=i=>n>1?i/(n-1)*100:50,y=v=>100-v/Y*100,ev=Math.max(1,Math.ceil(n/(($('main').clientWidth||900)<600?5:8)));
