@@ -4,7 +4,8 @@ let serie='',laast='';
 const iAar=()=>String(new Date().getFullYear()),serieAar=()=>[...new Set(Object.keys(store.days).filter(k=>{for(const n in store.days[k].a)if(catOf(n)==='Spill'&&store.days[k].a[n]>=1)return true}).map(k=>k.slice(0,4)).concat(Object.keys(store.serier||{})))].filter(y=>y<=iAar()).sort().reverse();
 // Første gang appen går i et nytt år, låses de forrige. Sto klokka feil, fjernes en serie som ikke er over likevel.
 function laasSerier(){
-  const nå=iAar();if(laast===nå)return;laast=nå;const S={...store.serier};for(const y in S)if(y>=nå)delete S[y];
+  // Går et spill akkurat ved nyttår, låses ikke året før økta er slutt.
+  const nå=iAar();if(laast===nå)return;const G=playing(),o=G&&store.sess.findLast(s=>s.n===G.n);if(o&&key(o.s)<nå&&Date.now()-o.e<GAP)return;laast=nå;const S={...store.serier};for(const y in S)if(y>=nå)delete S[y];
   for(const y of new Set(Object.keys(store.days).map(k=>k.slice(0,4))))if(y<nå&&!has(S,y)){const L=samling(y).filter(x=>x.m>=1);if(L.length)S[y]=L.map(x=>[x.n,x.m,x.best,x.long])}
   if(Object.keys(S).length||store.serier)store.serier=S;
 }

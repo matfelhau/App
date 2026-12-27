@@ -22,7 +22,6 @@ function oktTre(x){
   return{A,R:V.map(v=>v||R.shift()).filter(Boolean)};
 }
 const oktRute=(r,i,flere)=>{const[id,ik,f,t,v,s]=r;return`<div class="okb" data-rute="${id}"><i class="${f}">${ic(ik)}</i>${flere?`<button class="bt ikon liten okp" data-do="oktbytt" data-id="${i}" aria-haspopup="menu" aria-label="Show something else than ${t}">${ic('chevron-down')}</button>`:''}<span class="m">${t}</span><b>${v}</b><p class="m">${s}</p></div>`};
-const visteOkt=()=>{const L=dagensOkter();return sisteOkt()&&(L.find(y=>y.s===oktVist)||L.at(-1))};
 const OVDO={mandagse:()=>{const u=pluss(mandag(Date.now()),-7);ukeSett(u);UDO.uke(u)},mandaglukk:()=>{ukeSett(pluss(mandag(Date.now()),-7));if(visIgar())DFDO.igarlukk();else draw()},
   oktbytt:i=>{const x=visteOkt();if(!x)return;const{A,R}=oktTre(x),b=document.querySelector(`[data-do=oktbytt][data-id="${i}"]`),r=b?.getBoundingClientRect(),inne=new Set(R.map(y=>y[0]));if(!r)return;
     meny(A.filter(y=>!inne.has(y[0])).map(y=>[y[1],y[3],()=>{store.oktrute=R.map((z,j)=>j===+i?y[0]:z[0]);save();draw();document.querySelector(`[data-do=oktbytt][data-id="${i}"]`)?.focus({preventScroll:true})}]),r.right-190,r.bottom+4)}};

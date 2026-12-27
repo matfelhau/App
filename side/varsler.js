@@ -3,7 +3,7 @@
 // store.varsel={typen: {m: i MAYA, w: i Windows}}. store.varselMinne er det det alt er sagt fra om.
 const VTYPER=[['feil','triangle-alert','ro','Something went wrong','Tracking and saving',true,true],['utgave','download','bl','New version','When it is ready to use',true,false],['kort','layers','li','Cards and records','New frame, longest session',true,true],['utfordring','trophy','gr','Challenges','The League is decided, or a game is sold',true,false],['disk','hard-drive','or','Disk almost full','Less than 20 GB left',true,false],['okt','gamepad-2','gr','After a game','How long you played, with a tag to choose',false,true],['lukk','x','or','After game night','Asks if the programs should close',false,true]];
 const KUNWIN=new Set(['okt','lukk']); // disse finnes bare som varsler fra Windows
-const VMAKS=60,DISKGB=20,VGJOR={update:()=>own?.apply(),maal:()=>run(),liga:()=>{fane='league';if(page==='challenges')draw();else location.hash='challenges'},marked:()=>{fane='market';if(page==='challenges')draw();else location.hash='challenges'}};
+const VMAKS=60,DISKGB=20,VGJOR={update:()=>own?.apply(),maal:()=>run(),liga:()=>{fane='league';if(page==='challenges')draw();else location.hash='challenges'},aaret:()=>aarApne(),marked:()=>{fane='market';if(page==='challenges')draw();else location.hash='challenges'}};
 const obj2=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let vApen='',vHtml='',vSjekket=0;
 const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:v?.w??!!d?.[6]}};
 // Et spill du har skjult, nevnes ikke her heller. Vises det igjen, er varslene tilbake.
@@ -13,11 +13,11 @@ function renskVarsler(s){
   for(const k of['varsel','varselMinne'])if(s[k]!==undefined&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
 }
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
-function varsle(t,{id,T,s='',n,k}){
+function varsle(t,{id,T,s='',n,k,stille}){
   if(demo||!loaded)return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
   // Kort og rekorder står i varselet om økten, så Windows aldri viser to på rad.
   const iOkt=t==='kort'&&vValg('okt').w&&(n||etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
-  if(v.w&&!g&&!playing()&&!iOkt)if(id==='maaling')winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});else desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});if(!v.m)return;
+  if(v.w&&!stille&&!g&&!playing()&&!iOkt)if(id==='maaling')winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});else desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});if(!v.m)return;
   if(g){if(g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
   else{const N=[{id,t,T,s,at:nå,l:false,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N}
   dirty=true;tegnVarsler();
@@ -35,6 +35,7 @@ function varselSjekk(){
   for(const x of aarets()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått)N.push([x.n,navn])}
   M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'You find them in your collection',k:['Show','#samlekort']});
   else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'The card has a new frame',k:['Show','#samlekort']})}
+  aarVarsel(M);
   const S=gameSess(),o=S.at(-1);if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);if(!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m)))varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','#okter']});M.o=o.s}
   const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won the League`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
   // Små disker, som minnepinner, er ikke med.
