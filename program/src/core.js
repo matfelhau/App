@@ -59,13 +59,13 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(!endret)return;const N='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AltMulig',reg=(a,f)=>spawn('reg.exe',a,{windowsHide:true,stdio:'ignore'}).on('error',console.error).on('exit',f);
     reg(['query',N],k=>{if(k===0)reg(['add',N,'/v','DisplayName','/d','MAYA','/f'],k=>{if(k===0){state.navn='MAYA';saveState()}})})};
   const killAll=()=>{for(const c of kids.values())c.kill();kids.clear()};
-  // Lagrer først, og starter så på nytt eller avslutter.
-  let flushed=false;const flush=()=>new Promise(r=>{const t=setTimeout(r,2500);ipcMain.once('avsluttet',()=>{clearTimeout(t);r()});send('avslutt')});
+  // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
+  let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
-    if(!next||busy)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
-    busy=true;await flush();busy=false;if(quitting)return;killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
+    if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
+    killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
     watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
@@ -207,6 +207,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='spiller:'){spiller=d==='1';if(spiller)varselBort();tastReg();if(!spiller)quiet();return true}
+    if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
     if(p==='spilliste:')return spilliste(String(d));
     if(p==='diskkopi:')return diskkopi(String(d));if(p==='slett-diskkopier:')return slettDiskkopier(String(d));
@@ -219,7 +220,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
     if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
-  const eksport=a=>{const d=new Date,f=path.join(ned(),`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
+  const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    // En kopi du har fra før, skrives aldri over.
+    for(let i=1;;i++){const f=path.join(ned(),`${n}${i>1?` (${i})`:''}.json`);try{fs.copyFileSync(safe(a),f,fs.constants.COPYFILE_EXCL)}catch(e){if(e.code==='EEXIST'&&i<1e3)continue;throw e}shell.showItemInFolder(f);return true}};
   // Tvinger dataene ned på disken før filen får sitt endelige navn, så et strømbrudd ikke gir en fil med nuller.
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
   const api={

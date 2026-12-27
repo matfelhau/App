@@ -28,7 +28,7 @@ const brukt=(a,b,bak)=>{const P=store.pc||=[],x=P.at(-1);if(x&&!bak&&a>=x[0]&&a-
 const HULL=300;let forrige=null;
 function seen(m,now=Date.now()){
   const bak=now<last,f=last&&!bak?forrige:null,vent=last&&!bak?now-last:0;last=now;forrige=null;const w=who(m);if(!w){cur=null;return}
-  const n=sammeSom(w[0]),c=n===w[0]?w[1]:'Spill';if(!has(store.apps,n))store.apps[n]={c};else if(c==='Spill'&&store.apps[n].c==='Annet'&&!store.apps[n].u){store.apps[n].c=c;dirty=true}if(m.p&&!m.t&&store.apps[n].p!==m.p&&(n===w[0]||!store.apps[n].p))store.apps[n].p=m.p;const k=catOf(n);if(k===HIDE){cur=null;return}if(pauset){if(k!=='Spill'||pauseSpill===n){cur=null;return}pauseSlutt={n,s:now};settPause(false,true)}
+  const n=sammeSom(w[0]),c=n===w[0]?w[1]:'Spill';if(!has(store.apps,n))store.apps[n]={c};else if(c==='Spill'&&store.apps[n].c==='Annet'&&!store.apps[n].u){store.apps[n].c=c;dirty=true}if(m.p&&!m.t&&store.apps[n].p!==m.p&&(n===w[0]||!store.apps[n].p))store.apps[n].p=m.p;const k=catOf(n);if(k===HIDE){cur=null;return}if(pauset){if(k!=='Spill'||pauseSpill===n){cur=null;return}const f=store.sess.findLast(x=>x.n===n);pauseSlutt={n,s:now,f:f&&{s:f.s,e:f.e,m:f.m}};settPause(false,true)}
   if(m.i>=(k==='Spill'?1e9:k==='Video'?7200:AWAY())){cur=null;return}
   forrige={n,b:+m.b||0};const v=f?.n===n&&f.b&&forrige.b>f.b?forrige.b-f.b:0,dt=(v>0&&v<=HULL?v*1e3:Math.min(vent,12e3))/6e4;
   if(cur?.n!==n)cur={n,s:now};if(!dt)return;
