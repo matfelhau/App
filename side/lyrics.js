@@ -31,7 +31,7 @@ function lyrTegn(){
   const side=lyrSide(),nk=[MUS.t,MUS.a,MUS.nr,!!MUS.bilde?.naturalWidth,lyrKan(),teksth,side,!!store.lyrside,lyrPlass()].join('\n');e.className=side?'side':'';e.hidden=false;if(lyrBredde(side))draw();
   if(nk!==lyrVist){
     const f=e.contains(document.activeElement)&&(document.activeElement.dataset.do||'e');lyrVist=nk;lyrNaa=-2;lyrFri=false;const[h,u]=lyrInnhold();
-    e.innerHTML=`<header><span class="lyo">${MUS.bilde?.naturalWidth?'':ico('Spotify')}</span><div><b class="el" title="${esc(MUS.t)}">${esc(MUS.t)}</b>${MUS.a?`<button class="el mza" data-do="musartist" title="Find ${esc(MUS.a)} in Spotify">${esc(MUS.a)}</button>`:''}</div>${lyrKnapper()}</header>${h}<footer><span>${u}</span><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB</span></footer>`;
+    e.innerHTML=`<header><span class="lyo">${MUS.bilde?.naturalWidth?'':ico('Spotify')}</span><div><b class="el" title="${esc(MUS.t)}">${esc(MUS.t)}</b>${MUS.a?`<button class="el mza" data-do="musartist" title="Open ${esc(MUS.a)}">${esc(MUS.a)}</button>`:''}</div>${lyrKnapper()}</header>${h}<footer><span>${u}</span><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB</span></footer>`;
     if(MUS.bilde?.naturalWidth){const i=new Image;i.src=MUS.bilde.src;i.alt='';e.querySelector('.lyo').append(i)}if(f)(f!=='e'&&e.querySelector(`[data-do="${f}"]:not([tabindex="-1"])`)||e).focus({preventScroll:true});
   }
   lyrTikk();
