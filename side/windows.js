@@ -16,14 +16,18 @@ function linje(){
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
 const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok')startSpill(x);else{desk.window.show();say(bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
-globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset,document.hidden)};
+globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset)};
 /* Et spill startes eller avsluttes */
 let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 // Pausen slutter av seg selv når et spill starter. Når spillet er lukket, kan du si at det ikke var deg.
 function pauseVakt(m){
   if(pauset){const k=key(Date.now());if(!Object.values(store.days[k]?.a||{}).some(v=>v>=1)){if(!store.pausedag?.includes(k)){store.pausedag=[...(store.pausedag||[]).slice(-400),k];dirty=true}}if(pauseSpill&&pauseExe&&m.k==='f'&&!VINDU.has(pauseExe)){pauseSpill='';try{localStorage.setItem('altmulig-pausespill','["",""]')}catch{}}}
   else if(store.pausedag?.at(-1)===key(Date.now())&&Object.values(store.days[key(Date.now())]?.a||{}).some(v=>v>=1)){store.pausedag=store.pausedag.slice(0,-1);dirty=true}
-  if(pauseSlutt&&!pauset&&!document.hidden&&playing()?.n!==pauseSlutt.n){const P=pauseSlutt;pauseSlutt=null;undone=()=>{fjernTid(P.n,P.s);settPause(true,true)};say(`Tracking came back on when ${vis(P.n)} started.`,true,'That wasn’t me')}
+  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n)desk.fs.readFile('synlig:','utf8').then(v=>v==='1'&&pauseBeskjed()).catch(()=>{});
+}
+// document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt om vinduet synes.
+function pauseBeskjed(){
+  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n){const P=pauseSlutt;pauseSlutt=null;undone=()=>{fjernTid(P.n,P.s);settPause(true,true)};say(`Tracking came back on when ${vis(P.n)} started.`,true,'That wasn’t me')}
 }
 // Tar bort alt som er målt på et spill siden et tidspunkt.
 function fjernTid(n,s){
@@ -57,7 +61,7 @@ async function slettDiskValg(){
   $('dlg').querySelector('.end').insertAdjacentHTML('beforebegin',`<label class="wdk" for="wdk"><span>${n===null?`Also delete the copies on disk ${esc(d)}<span class="m">The disk isn’t connected. MAYA asks again when it is.</span>`:`Also delete ${n===1?'the copy':`${n} copies`} on disk ${esc(d)}`}</span><input type="checkbox" class="sw" role="switch" id="wdk" checked></label>`);
 }
 async function slettDisk(d){try{await desk.fs.writeFile('slett-diskkopier:',d);store.slettdisk='';return true}catch{store.slettdisk=d;save();say(`Everything on this PC has been deleted. Disk ${d} isn’t connected, so the copies there are left.`);return false}}
-function spørSlettDisk(){const d=store.slettdisk;if(!d||document.hidden||$('dlg').open||!info?.disks.some(x=>x[0]===d))return;store.slettdisk='';save();bekreft(`Delete the old copies on ${d}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
+function spørSlettDisk(){const d=store.slettdisk;if(!d||$('dlg').open||!info?.disks.some(x=>x[0]===d))return;store.slettdisk='';save();bekreft(`Delete the old copies on ${d}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
 async function diskKopi(nå){
   if(own&&loaded)spørSlettDisk();
   if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Date.now()-diskProvd<36e5))return;diskProvd=Date.now();
