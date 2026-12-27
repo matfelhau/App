@@ -21,7 +21,7 @@ function slaaSkjema(a,b){
   $('dlg').innerHTML=`<form id="slf"><h2>Merge two games?</h2><div class="slp"><span>${spillIko(a)}<b class="el">${esc(a.n)}</b><span class="m">${spillTimer(a)}</span></span>${ic('chevron-right')}<span>${spillIko(b)}<b class="el">${esc(b.n)}</b><span class="m">${spillTimer(b)}</span></span></div><p class="m">They become one game called ${esc(b.n)}, with ${timerTekst(a.min+b.min)} in total. Time you play in either one is counted there from now on. They can’t be split again later.</p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Merge</button></div></form>`;
   $('slf').onsubmit=e=>{e.preventDefault();$('dlg').close();const x=finnSpill(a.id),y=finnSpill(b.id);if(kanSlaas(x,y)&&!venterPåFil())slaaSammen(x,y)};$('dlg').showModal();
 }
-const timerTekst=m=>m<1?'no time':m<600?dur(m):`${nf(Math.floor(m/60))} h`;
+const timerTekst=m=>m<1?'no time':m<600?dur(m):heleTimer(m);
 // Mappen spillet ligger i: den butikken oppgir, ellers der programfilen ligger.
 const spillMappe=x=>{const d=x.v?.s==='ok'&&x.v.d||x.k.find(e=>e.s==='ok'&&e.d)?.d||spillSti(x).replace(/\\[^\\]*$/,'');return/^[a-z]:\\[^"<>|?*]*$/i.test(d)?d:''};
 function aapneMappe(x){const d=spillMappe(x);if(!d)return;if(demo)return say('In the app on your PC, the folder would open now.');desk.childProcess.spawn('explorer.exe',[d]).on('error',e=>say('Couldn’t open the folder: '+grunn(e)))}

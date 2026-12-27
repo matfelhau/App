@@ -41,7 +41,7 @@ function spillKnapp(x,stor=false){
   return b('spillstart',ic('play')+'Play',`aria-label="Play ${esc(x.n)}"`);
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
-const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):`${nf(Math.floor(x.min/60))} h`:'No time yet',x.v?.b].filter(Boolean).join(', ');
+const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):'No time yet',x.v?.b].filter(Boolean).join(', ');
 // Ikonet står bare én gang: på flaten når spillet ikke har bilde, ellers ved navnet. Et spill du ikke har prøvd, er dempet.
 const spillKort=(x,under,knapp=spillKnapp(x))=>`<article class="spk${x.min<1&&!kjorer(x)?' usp':''}" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillBilde(x)?spillIko(x):''}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${knapp}</div></article>`;
 const butikkListe=L=>{const B=Object.keys(BUTIKK).filter(b=>L.some(x=>x.k.some(e=>e.b===b)));return B.length>1?B.slice(0,-1).join(', ')+' and '+B.at(-1):B[0]||''};

@@ -55,7 +55,7 @@ function dagplott(f,k){
 // Det som er spilt, pluss snittet av de hele dagene i måneden ganger dagene som er igjen. Den siste dagen er det det samme som er målt.
 function enderPaa(f){
   const nå=new Date(),d=nå.getDate(),ant=new Date(nå.getFullYear(),nå.getMonth()+1,0).getDate(),hele=Math.min(d-1,Math.max(0,age())),til=span(Math.min(d-1,Math.max(0,age())),0,f),igjen=ant-d,a=til+(hele?span(hele,1,f)/hele*igjen:0),før=dayAt(d),k0=d,k1=d+før.getDate()-1,mn=t=>fmt(t,{month:'long'});
-  return`<div class="end3"><div><span class="m">${mn(nå)} so far</span><b>${dur(til)}</b></div><div><span class="m">${igjen?'Heading for':'Ended on'}</span><b>${igjen&&hele<3?'Too early to say':igjen?`About ${a>=600?nf(Math.round(a/60))+' h':dur(Math.round(a/10)*10)}`:dur(til)}</b></div><div><span class="m">${mn(før)}</span><b>${age()>=k0?dur(span(Math.min(k1,age()),k0,f)):'Not tracked'}</b></div></div>`;
+  return`<div class="end3"><div><span class="m">${mn(nå)} so far</span><b>${dur(til)}</b></div><div><span class="m">${igjen?'Heading for':'Ended on'}</span><b>${igjen&&hele<3?'Too early to say':igjen?`About ${a>=600?heleTimer(Math.round(a/60)*60):dur(Math.round(a/10)*10)}`:dur(til)}</b></div><div><span class="m">${mn(før)}</span><b>${age()>=k0?dur(span(Math.min(k1,age()),k0,f)):'Not tracked'}</b></div></div>`;
 }
 /* ---------- To måneder mot hverandre ---------- */
 function toMaaneder(f){

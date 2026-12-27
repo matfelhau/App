@@ -1,0 +1,104 @@
+/* Settings: utseendet (mørkt om kvelden, farge, tekststørrelse), hvordan tid skrives, når du regnes som borte, siden MAYA åpner på, og å slette bare noe. Settes inn foran start.js av build.py. */
+/* ---------- Mørkt om kvelden ---------- */
+// store.morkt={paa, fra: '20:00', til: '07:00'}. Bytter du selv mens det er kveld, gjelder det til kvelden er over: store.morktV er valget og store.morktTil når det går ut.
+const klMin=t=>{const[h,m]=String(t).split(':');return+h*60+ +m},morktFra=()=>store.morkt?.fra||'20:00',morktSlutt=()=>store.morkt?.til||'07:00';
+const erKveld=(t=new Date())=>{const M=store.morkt,a=klMin(morktFra()),b=klMin(morktSlutt()),n=t.getHours()*60+t.getMinutes();return!!M?.paa&&a!==b&&(a<b?n>=a&&n<b:n>=a||n<b)};
+const kveldSlutt=()=>{const d=new Date(),m=klMin(morktSlutt());d.setHours(Math.floor(m/60),m%60,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);return+d};
+const tema=()=>erKveld()?store.morktTil>Date.now()&&store.morktV?store.morktV:'dark':store.theme||'system';
+let temaVist='',temaSendt='';
+function velgTema(id){if(erKveld()){store.morktV=id;store.morktTil=kveldSlutt()}else{store.theme=id;delete store.morktV;delete store.morktTil}look();if(loaded)save();draw()}
+// Vinduet rundt siden følger med, og husker det til neste gang MAYA starter.
+function look(){
+  const t=tema(),R=document.documentElement;temaVist=t;if(t==='system')delete R.dataset.theme;else R.dataset.theme=t;const f=INNFARGE.some(x=>x[0]===store.farge)&&store.farge!=='blue'?store.farge:'';if(f)R.dataset.farge=f;else delete R.dataset.farge;
+  if(own&&loaded&&t!==temaSendt){temaSendt=t;desk.fs.writeFile('tema:',t).catch(e=>say('Couldn’t change the appearance: '+grunn(e)))}if(own&&loaded&&(store.tekst||'n')!==tekstSendt){tekstSendt=store.tekst||'n';desk.fs.writeFile('tekst:',tekstSendt).catch(e=>say('Couldn’t change the text size: '+grunn(e)))}
+}
+setInterval(()=>{if(tema()!==temaVist){look();soft()}},2e4);
+/* ---------- Farge og tekst ---------- */
+const INNFARGE=[['blue','Blue'],['purple','Purple'],['pink','Pink'],['orange','Orange'],['green','Green'],['grey','Grey']],TEKST=[['s','Small'],['n','Normal'],['l','Large']];let tekstSendt='n';
+/* ---------- Slik skrives tiden ---------- */
+// store.tidsform gjelder alle tall, og store.tidstor det som er over et døgn. Uten noe er det «1 h 45 min».
+const TIDF={kl:m=>`${nf(Math.floor(m/60))}:${p2(m%60)}`,d:m=>`${nf(m/60,1)} h`,m:m=>`${nf(m)} min`},TIDS={t:m=>`${nf(Math.floor(m/60))} h`,dt:m=>{const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return fl(d,'day')+(h?` ${h} h`:'')},d:m=>{const d=Math.round(m/144)/10;return`${nf(d,1)} ${d===1?'day':'days'}`}};
+const egenTid=m=>{const S=m>=1440&&has(TIDS,store.tidstor||'')?TIDS[store.tidstor]:has(TIDF,store.tidsform||'')?TIDF[store.tidsform]:null;return S&&S(m)};
+// Hele timer, der det ikke er plass til minuttene. Følger valget når du har gjort et.
+const heleTimer=m=>egenTid(Math.floor(m))||`${nf(Math.floor(m/60))} h`;
+/* ---------- Borte fra PC-en ---------- */
+// store.borte={typer: {AI: 10}, prog: {'Visual Studio Code': 20}} i minutter. Et program går foran typen sin, og typen foran store.away.
+const BORTE=[2,5,10,20,30,60],gyldigBorte=v=>BORTE.includes(v)?v:0,borteEtter=(n,k)=>60*(gyldigBorte(has(store.borte?.prog||{},n)?store.borte.prog[n]:0)||gyldigBorte(has(store.borte?.typer||{},k)?store.borte.typer[k]:0)||store.away||5);
+function borteBoks(){
+  const V=v=>[['',`Same as above`],...BORTE.map(m=>[m,m===60?'1 hour':m+' minutes'])],P=Object.keys(store.borte?.prog||{}).filter(n=>has(store.apps,n)&&!['Spill','Video',HIDE].includes(catOf(n))),K=['Nett','AI','Lage','Prat','Musikk','Annet'].filter(k=>Object.keys(store.apps).some(n=>catOf(n)===k)),kan=[...rank(group(89,0,'','a'))].map(x=>x[0]).filter(n=>!P.includes(n)&&!['Spill','Video',HIDE].includes(catOf(n))).slice(0,40);
+  return`<div class="row brt"><div>${K.map(k=>`<div><span class="sy">${ic(TIKON[k]||(k==='Lage'?'pencil':'layers'))}</span><b>${visT(k)}</b>${sel('bt-'+k,store.borte?.typer?.[k]||'',V(),visT(k)+', away after')}</div>`).join('')}<div><span class="sy">${ic('gamepad-2')}</span><b>Games</b><span class="m">Never stops</span></div><div><span class="sy">${ic('video')}</span><b>Video</b><span class="m">2 hours</span></div>${P.map(n=>`<div>${ico(n)}<b class="el">${esc(vis(n))}</b><span class="ctl">${sel('bp-'+n,store.borte.prog[n],V().slice(1),vis(n)+', away after')}<button class="lx" data-do="bortefri" data-id="${esc(n)}" aria-label="Remove ${esc(vis(n))}">✕</button></span></div>`).join('')}${kan.length?`<div><span class="sy">${ic('plus')}</span>${sel('btny','',[['','Add a program'],...kan.map(n=>[n,vis(n)])],'Add a program')}</div>`:''}</div></div>`;
+}
+/* ---------- Der du var sist ---------- */
+// Ligger i vinduet og ikke i filen, så siden er klar før tallene er lest. Et spill huskes ikke, for det kan være borte.
+const husk=()=>{try{return localStorage.getItem('altmulig-husk')!=='0'}catch{return false}},sistSide=()=>{try{const s=localStorage.getItem('altmulig-side');return PAGES.find(p=>p[0]===s)?s:''}catch{return''}};
+let sisteSide=sistSide();const huskSide=()=>{try{const s=PAGES.find(p=>p[0]===page)?page:'';if(s&&s!=='innstillinger')localStorage.setItem('altmulig-side',s)}catch{}};
+const startSide=()=>{if(location.protocol==='app:'&&!location.hash&&husk()&&sisteSide)history.replaceState(null,'','#'+sisteSide)};
+/* ---------- Slett bare noe ---------- */
+// Fjerner alt som er målt på spillene og programmene i N fra s. Det du har laget selv, som snarveier og «finished», blir stående.
+function slettMaalt(s,N){
+  const S=new Set(N),uten=o=>{if(o&&typeof o==='object')for(const n of N)if(has(o,n))delete o[n]};
+  for(const d of Object.values(s.days||{})){if(!d?.a)continue;for(const n of N){if(!has(d.a,n))continue;const T=has(d.t||{},n)?d.t[n]:null,H=Array.isArray(d.h)?d.h:[],sum=add(H.map(x=>x||0));H.forEach((x,i)=>{H[i]=Math.max(0,x-(T?T[i]||0:sum?d.a[n]*x/sum:0))});delete d.a[n]}uten(d.t);uten(d.mp)}
+  s.sess=(s.sess||[]).filter(x=>!S.has(x?.n));for(const k of['foer','haand','mester','selgved'])uten(s[k]);uten(s.varselMinne?.r);if(Array.isArray(s.steam))s.steam=s.steam.filter(n=>!S.has(n));if(Array.isArray(s.market))s.market=s.market.filter(h=>!S.has(h[1]));
+  for(const y in s.serier||{}){s.serier[y]=s.serier[y].filter(x=>!S.has(x[0]));if(!s.serier[y].length)delete s.serier[y]}for(const x of Object.values(s.mnd||{}))if(S.has(x?.n))for(const k of['n','m','b','l'])delete x[k];
+  if(S.has(s.jakt?.n))s.jakt=null;if(Array.isArray(s.varsler))s.varsler=s.varsler.filter(v=>!S.has(v?.n));if(Array.isArray(s.mesterSett))s.mesterSett=s.mesterSett.filter(n=>!S.has(n));return s;
+}
+const maaltPaa=n=>add(Object.values(store.days).map(d=>has(d.a,n)?d.a[n]:0))+foer(n);
+function slettSkjema(){
+  const L=[...new Set([...Object.keys(store.foer||{}),...Object.values(store.days).flatMap(d=>Object.keys(d.a))])].map(n=>[n,maaltPaa(n)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]);
+  $('dlg').innerHTML=`<form id="slf"><h2>Delete tracked time</h2>${L.length>8?'<input class="in" id="sls" placeholder="Find a game or program" aria-label="Find a game or program">':''}<div class="mgl" tabindex="0">${L.map(([n,m])=>`<label data-n="${esc(vis(n).toLowerCase())}"><input type="checkbox" value="${esc(n)}">${ico(n)}<span><b class="el">${esc(vis(n))}</b></span><span class="gb">${heleEl(m)}</span></label>`).join('')}<label class="alt"><input type="checkbox" id="sla"><span><b>Everything</b></span><span class="gb">Your shortcuts stay</span></label></div><p class="m" id="slt"></p>${kryss.replace('<button','<button type="button"')}<div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt red" id="slk" disabled>Delete</button></div></form>`;
+  const F=$('slf'),valgt=()=>[...F.querySelectorAll('.mgl input:checked:not(#sla)')].map(e=>e.value),vis2=()=>{const N=valgt(),A=$('sla').checked;F.querySelectorAll('.mgl input:not(#sla)').forEach(e=>e.disabled=A);$('slk').disabled=!A&&!N.length;$('slk').textContent=A?'Delete everything':N.length?`Delete ${heleEl(add(N.map(maaltPaa)))}`:'Delete';$('slt').textContent=A?'This can’t be undone, and no copy is saved first.':'MAYA saves a copy first, so you can get it back.'};
+  F.onchange=vis2;vis2();if($('sls'))$('sls').oninput=e=>{const q=e.target.value.trim().toLowerCase();F.querySelectorAll('.mgl label[data-n]').forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))};
+  F.onsubmit=async e=>{e.preventDefault();if($('sla').checked)return DO.wipe();const N=valgt();if(N.length&&!venterPåFil())await slettNoe(N)};if(!$('dlg').open)$('dlg').showModal();
+}
+const heleEl=m=>m<600?dur(m):heleTimer(m);
+async function slettNoe(N){
+  const m=add(N.map(maaltPaa)),navn=N.length>3?`${N.length} games and programs`:ramse(N.map(vis));$('dlg').close();if(!await save())return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.');
+  if(own)try{await desk.fs.copyFile(FILE,DIR+FOER)}catch(e){return say('Nothing was deleted, because the copy couldn’t be saved: '+grunn(e))}
+  const før=structuredClone(store);slettMaalt(store,N);store.tilbake=Date.now();if(own){store.tilbakeT=Date.now();store.tilbakeM=tyngde(store)}cur=null;laast='';
+  if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}
+  draw();$('dlg').innerHTML=`<div class="f"><h2>Deleted ${heleEl(m)}</h2><p class="m">${esc(navn)} ${N.length>1?'start':'starts'} from zero again.${own?` The copies from the last seven days still have the old time${kopidisker().length?`, also on ${ogListe(kopidisker())}`:''}.`:''}</p><div class="end">${own?'<button class="bt" id="slr">Delete it from the copies too</button>':''}<button class="bt" id="slu">Undo</button><button class="bt bk" data-do="close">Done</button></div></div>`;$('dlg').showModal();
+  // Har du brukt PC-en siden, blir den nye tiden med når du angrer.
+  $('slu').onclick=async()=>{const nå=store;for(const[k,d]of Object.entries(nå.days)){const f=før.days[k]||=d;if(f===d)continue;for(const n in d.a){const ny=d.a[n]-(N.includes(n)?0:has(f.a,n)?f.a[n]:0);if(ny>0)f.a[n]=(has(f.a,n)?f.a[n]:0)+ny}}store=før;store.tilbake=Date.now();cur=null;laast='';$('dlg').close();await save();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
+  if($('slr'))$('slr').onclick=()=>slettFraKopier(N,navn);
+}
+// Tar det bort i hver kopi på denne PC-en. Kopiene på en annen disk kan bare slettes hele, så der lages en ny med en gang.
+async function slettFraKopier(N,navn){
+  $('dlg').close();let feil=0;for(const f of[...KOPIER,FOER]){const d=await lesFil(DIR+f);if(!d)continue;try{await desk.fs.writeFile(DIR+f+'.tmp',JSON.stringify(slettMaalt(d,N)),'utf8');await desk.fs.rename(DIR+f+'.tmp',DIR+f)}catch{feil++}}
+  store.tilbakeT=undefined;store.tilbakeM=undefined;const D=kopidisker();if(D.length){if(!await slettDisk(D))return;diskProvd=0;await diskKopi(true)}save();draw();say(feil?`${fl(feil,'copy','copies')} couldn’t be changed. Try again in a moment.`:`${navn} ${N.length>1?'are':'is'} gone from the copies too.`);
+}
+/* ---------- What's new ---------- */
+// Tegningen til venstre følger det nyheten handler om.
+const NYIKON=[[/search|alt\b/i,'search'],[/shortcut|group/i,'zap'],[/market|share|coin/i,'trending-up'],[/league|fantasy|challenge/i,'trophy'],[/norway|mouse|stop/i,'map-pin'],[/card|frame/i,'layers'],[/session/i,'history'],[/screenshot|picture/i,'image'],[/up next|queue|release|free/i,'list'],[/notif|told/i,'bell'],[/copy|copies|backup|delete/i,'download'],[/colou?r|dark|text|look|settings/i,'settings'],[/week|month|calendar/i,'calendar'],[/pc time|program/i,'monitor'],[/time|hour|graph/i,'chart-line'],[/game|library/i,'gamepad-2']];
+const nyheter=N=>`<div class="nyl">${N.map(t=>{const[a,...b]=t.split(/:\s+/),kort=b.length&&a.length<28;return`<div><i>${ic(NYIKON.find(([r])=>r.test(t))?.[1]||'star')}</i><p>${kort?`<b>${esc(a)}</b>${esc(b.join(': ').replace(/^./,c=>c.toUpperCase()))}`:esc(t)}</p></div>`}).join('')}</div>`;
+/* ---------- Siden ---------- */
+const TIMER24=Array.from({length:24},(_,h)=>`${p2(h)}:00`);
+function innstSide(){
+  const sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`,row=(n,d,r,id='')=>`<div class="row"><div><label ${id?`for="${id}"`:''}>${n}</label>${d?`<p class="m">${d}</p>`:''}</div><div class="ctl">${r}</div></div>`,btn=(t,k,c='')=>`<button class="bt ${c}" data-do="${k}">${t}</button>`;
+  const P=(h,d,R)=>`<section class="set"><div><h2>${h}</h2><p class="m">${d}</p></div><div class="bx">${R.join('')}</div></section>`,ss=(k,v,O,l)=>`<div class="ss" role="group" aria-label="${l}">${O.map(([i,n])=>`<button data-do="${k}" data-id="${i}" aria-pressed="${i===v}">${n}</button>`).join('')}</div>`,M=store.morkt||{},lik=morktFra()===morktSlutt(),S=PAGES.find(p=>p[0]===sistSide()),t0=Math.max(iDag('c:Spill'),iDag('')),mest=samling()[0],eks=t0>=1?t0:105,stor=mest?.m>=1440?mest.m:19404;
+  const tid=(f,g,m)=>{const a=store.tidsform,b=store.tidstor;store.tidsform=f;store.tidstor=g;const r=dur(m);store.tidsform=a;store.tidstor=b;if(a===undefined)delete store.tidsform;if(b===undefined)delete store.tidstor;return r};
+  return['Settings','Everything is stored only on this PC.','',
+  P('General','How the app behaves',[own?row('Start with Windows','The app starts quietly next to the clock',sw('login',auto),'login'):'',row('Track my time',own?'Keeps going when you close the window':'Leave the app open or minimised',sw('measure',!!child),'measure'),own?row('Open MAYA where I left off',husk()?S?`Last time you were on ${S[1]}`:'':'Opens on Overview',sw('husk',husk()),'husk'):'',gjemRad(row,sw),tastRad(row,sw),row('Notifications','What you get told, in MAYA and from Windows',btn('Choose','vvalg'))])+
+  P('Look','Light, dark, colour and size',[row('Appearance',erKveld()?`It is evening. What you pick now lasts until ${morktSlutt()}`:'',temaValg(tema())),row('Dark in the evening',lik&&M.paa?'Pick two different times':'Goes dark and back again at these times',`${sel('morktfra',morktFra(),TIMER24.map(t=>[t,t]),'Dark from')}<span class="m">to</span>${sel('morkttil',morktSlutt(),TIMER24.map(t=>[t,t]),'Dark until')}${sw('morktpaa',!!M.paa)}`,'morktpaa'),
+    row('Colour','Buttons and graphs. Games keep their own colours',`<div class="frg" role="group" aria-label="Colour">${INNFARGE.map(([k,n])=>`<button data-do="farge" data-id="${k}" data-farge="${k}" aria-pressed="${(store.farge||'blue')===k}" aria-label="${n}" title="${n}">${ic('check')}</button>`).join('')}</div>`),own?row('Text size','',ss('tekst',store.tekst||'n',TEKST,'Text size')):'',
+    row('How time is written',`${t0>=1?'Today':'For example'}: ${dur(eks)}`,sel('tidsform',store.tidsform||'',[['',tid('','',105)],...Object.keys(TIDF).map(k=>[k,tid(k,'',105)])],'How time is written')),row('Large numbers',`${mest?.m>=1440?esc(vis(mest.n))+' in total':'For example'}: ${dur(stor)}`,sel('tidstor',store.tidstor||'',[['','Same as the rest'],...Object.keys(TIDS).map(k=>[k,tid('',k,19404)])],'Large numbers'))])+
+  P('Tracking','What counts, and how',[row('Count me as away after','Doesn’t apply to games and video',sel('away',store.away||5,BORTE.slice(0,4).map(m=>[m,m+' minutes']),'Away after'),'away'),borteBoks(),row('Games and programs','Choose what counts as a game, and what to hide',btn('Change','types')),row('How time is tracked','What the app sees, and what it doesn’t',btn('Read','how'))])+bibValg(P,row,sw,btn)+
+  P('Data','Your numbers are yours',own?[diskRad(row,sw),row('Go back to a copy','MAYA keeps one for each of the last seven days',(kanAngre()?btn('Undo','angrekopi'):'')+btn('Choose day','hentkopi')),row('Save a copy now','Everything tracked, in one file in Downloads. The file also shows where programs are located on your PC',btn('Save','export')),row('Data folder','',btn('Open','dir')),row('Delete tracked time','One game, one program or everything',btn('Delete','slettnoe','red'))]:[row('Save and delete','Available in the app on your PC','')])+
+  (own?P('About the app','Checks for a new version every 5 minutes',[row(`Version ${esc(own.version)}`,newV?`${esc(newV)} is ready`:'You have the newest version',btn('What’s new','news')+(newV?btn('Update now','update','bk'):btn('Check now','check'))),autoRad(row,sw),LOGG.length?row('Error log',`${fl(LOGG.length,'error')} saved, in case you want to send ${LOGG.length===1?'it':'them'}`,btn('Show','logg')):'']):'')];
+}
+const settValg=(k,v)=>{if(v)store[k]=v;else delete store[k];if(loaded)save();draw()};
+document.addEventListener('change',e=>{
+  const t=e.target,i=t.id||'';if(!/^(husk|morkt(fra|til|paa)|tidsform|tidstor|btny|b[tp]-.+)$/.test(i))return;if(i==='husk'){try{localStorage.setItem('altmulig-husk',t.checked?'1':'0')}catch{}return draw()}if(venterPåFil())return draw();
+  if(i.startsWith('morkt')){store.morkt={paa:!!store.morkt?.paa,fra:morktFra(),til:morktSlutt(),[i.slice(5)]:i==='morktpaa'?t.checked:t.value};delete store.morktV;delete store.morktTil;look()}
+  else if(i==='tidsform'||i==='tidstor')return settValg(i,t.value);
+  else{const typer={...store.borte?.typer},prog={...store.borte?.prog};if(i==='btny'){if(!t.value)return;prog[t.value]=store.away||5}else{const o=i[1]==='t'?typer:prog,n=i.slice(3);if(t.value)o[n]=+t.value;else delete o[n]}store.borte={typer,prog}}
+  if(loaded)save();draw();
+});
+const INDO={farge:k=>{store.farge=k;look();if(loaded)save();draw()},tekst:k=>{store.tekst=k;look();if(loaded)save();draw()},bortefri:n=>{const prog={...store.borte?.prog};delete prog[n];store.borte={...store.borte,prog};if(loaded)save();draw()},slettnoe:slettSkjema};
+// Det som er lagret, må ha riktig form når filen er endret eller skadet.
+function renskInnst(s){
+  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),kl=t=>TIMER24.includes(t);if(s.morkt!==undefined)s.morkt=obj(s.morkt)?{paa:s.morkt.paa===true,fra:kl(s.morkt.fra)?s.morkt.fra:'20:00',til:kl(s.morkt.til)?s.morkt.til:'07:00'}:undefined;if(!['system','light','dark'].includes(s.morktV))delete s.morktV;if(!Number.isFinite(s.morktTil))delete s.morktTil;
+  if(!INNFARGE.some(x=>x[0]===s.farge))delete s.farge;if(!TEKST.some(x=>x[0]===s.tekst))delete s.tekst;if(!has(TIDF,String(s.tidsform)))delete s.tidsform;if(!has(TIDS,String(s.tidstor)))delete s.tidstor;
+  if(s.borte!==undefined){const R=o=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>BORTE.includes(v))):{};s.borte=obj(s.borte)?{typer:R(s.borte.typer),prog:R(s.borte.prog)}:undefined}
+  if(s.grp!==undefined)s.grp=obj(s.grp)?Object.fromEntries(Object.entries(s.grp).filter(([,o])=>obj(o)).map(([g,o])=>[g,{...(typeof o.ord==='string'&&o.ord?{ord:o.ord.slice(0,30)}:{}),...(['mest','min','az'].includes(o.orden)?{orden:o.orden}:{})}])):undefined;if(s.naaNei!==undefined&&!Array.isArray(s.naaNei))delete s.naaNei;
+  if(s.pc!==undefined)s.pc=Array.isArray(s.pc)?s.pc.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>=x[0]):undefined;if(s.ledig!==undefined&&!obj(s.ledig))delete s.ledig;
+}
