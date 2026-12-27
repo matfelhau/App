@@ -16,7 +16,7 @@ function linje(){
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
 const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok')startSpill(x);else{desk.window.show();say(bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
-globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
+globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */
 let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 // Pausen slutter av seg selv når et spill starter. Når spillet er lukket, kan du si at det ikke var deg.
@@ -44,7 +44,7 @@ function spillVakt(){
 const MED=new Map,medFor=g=>Array.isArray(store.medspill?.[g])?store.medspill[g]:[];
 function medStart(n){
   const x=medNavn(n),N=navnene(x);if(demo||Date.now()-(MED.get(x.id)||0)<9e5)return;MED.set(x.id,Date.now());
-  store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m))&&!erApen(l)).forEach((l,i)=>setTimeout(launch,i*500,l));
+  const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));if(A.length)kveldStart(A);A.filter(l=>!erApen(l)).forEach((l,i)=>setTimeout(launch,i*500,l));
 }
 const medRad=g=>{const M=medFor(g).map(m=>medNavn(m)).filter(x=>x.m||x.k.length);return`<div class="mdr2">${ic('gamepad-2')}<span>Open when I start</span><div>${M.map(x=>`<button class="bt" data-do="medbort" data-id="${esc(g+'\n'+x.id)}" data-tip="Remove" aria-label="Don’t open with ${esc(x.n)}">${spillIko(x)}${esc(x.n)}</button>`).join('')}<button class="bt" data-do="medny" data-id="${esc(g)}" aria-label="Choose a game">${ic('plus')}${M.length?'':'Choose a game'}</button></div></div>`};
 function medSkjema(g){

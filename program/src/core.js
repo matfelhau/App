@@ -164,6 +164,19 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Ber vinduet til ett program om å lukke seg, slik krysset gjør, så det kan spørre om å lagre. Bare et navn slipper inn, aldri en kommando, og programmet tvinges aldri.
   const lukk=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const kode='Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_LUKK -and $_.MainWindowHandle -ne 0}|ForEach-Object{[void]$_.CloseMainWindow()}';
     const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',kode],{windowsHide:true,stdio:'ignore',env:{...process.env,MAYA_LUKK:n}});p.on('error',nei);p.on('exit',()=>ja())});
+  // Varsler med knapper. Siden sender bare tekst, og svaret går tilbake som nummeret på knappen. Bildene er spillets eget ikon og bildet Steam har på PC-en.
+  app.setName('MAYA'); // ellers lager Electron en egen snarvei med det gamle navnet i Start-menyen for å få vise varsler
+  let varsel=null;const VB=path.join(DIR,'varselbilder'),xml=t=>String(t).replace(/[^\t\n\x20-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu,'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),varselSvar=(id,a,v='')=>side('varsel',JSON.stringify({id,a,v}));
+  const varselfil=async(navn,data)=>{const m=/^data:image\/(png|jpeg);base64,(.+)$/.exec(data);if(!m)return'';fs.mkdirSync(VB,{recursive:true});const f=path.join(VB,createHash('sha1').update(navn+m[2].length).digest('hex').slice(0,16)+(m[1]==='png'?'.png':'.jpg'));if(!fs.existsSync(f))await fs.promises.writeFile(f,Buffer.from(m[2],'base64'));return f};
+  const toast=(o,ikonfil,bilde)=>`<toast><visual><binding template="ToastGeneric"><text>${xml(o.T)}</text><text>${xml(o.s)}</text>${ikonfil?`<image placement="appLogoOverride" src="${xml(ikonfil)}"/>`:''}${bilde?`<image placement="hero" src="${xml(bilde)}"/>`:''}</binding></visual>${o.v.length||o.k.length?`<actions>${o.v.length?`<input id="valg" type="selection" ${o.d>=0?`defaultInput="${o.d}"`:'placeHolderContent="Choose a tag"'}>${o.v.map((t,i)=>`<selection id="${i}" content="${xml(t)}"/>`).join('')}</input>`:''}${o.k.map((t,i)=>`<action activationType="foreground" arguments="type=action&amp;action=${i}&amp;tag=${o.id}" content="${xml(t)}"/>`).join('')}</actions>`:''}</toast>`;
+  const varselBort=()=>{const n=varsel;varsel=null;try{n?.close()}catch{}};
+  const visVarsel=async t=>{const x=JSON.parse(t),kort=(a,n)=>String(a??'').slice(0,n),liste=(a,n)=>(Array.isArray(a)?a:[]).slice(0,n).map(y=>kort(y,40)).filter(Boolean),o={id:String(x.id),T:kort(x.T,120),s:kort(x.s,240),v:liste(x.v,5),k:liste(x.k,3),d:Number.isInteger(x.d)?x.d:-1};if(!/^[a-z]{1,12}$/.test(o.id))throw Error('EINVAL: varsel');if(spiller)return false;
+    let I='',B='';try{I=x.p?await varselfil(kort(x.p,400),await ikon(String(x.p))):'';B=/^\d{1,20}$/.test(x.b)?await varselfil('b'+x.b,await steambilde(String(x.b))):''}catch{}if(spiller)return false;
+    varselBort();const X=toast(o,I,B),n=varsel=new Notification(win32?{id:o.id,title:o.T,body:o.s,toastXml:X}:{title:o.T,body:o.s,icon});if(dev)global.__varsel={xml:X,svar:varselSvar};n.on('click',()=>varselSvar(o.id,-1));n.on('failed',(e,f)=>console.error('varsel',f));n.show();return true};
+  if(win32)Notification.handleActivation?.(d=>{const m=/(?:^|&)action=(\d)&tag=([a-z]{1,12})$/.exec(d.arguments||'');if(d.type==='action'&&m)varselSvar(m[2],+m[1],String(d.userInputs?.valg??''))});
+  // Tallet på MAYA på oppgavelinjen, og i teksten på ikonet ved klokka.
+  let ulest='',tips='';const tipset=()=>tray?.setToolTip('MAYA: '+tips+(ulest?`. ${ulest} new`:''));
+  const settTall=t=>{const m=/^(\d\+?)\|(data:image\/png;base64,[\w+/]+=*)$/.exec(t);if(t&&(!m||t.length>2e4))throw Error('EINVAL: tall');ulest=m?m[1]:'';tipset();if(win32)win.setOverlayIcon(m?nativeImage.createFromDataURL(m[2]):null,m?`${m[1]} new notifications`:'');return true};
   // Spillene du spilte sist, i menyen på oppgavelinjen. Har du fjernet et av dem der, legges det ikke inn igjen.
   const spilliste=t=>{const L=JSON.parse(t).filter(x=>x&&typeof x.id==='string'&&x.id.length<200&&typeof x.n==='string'&&x.n);if(!win32)return true;const bort=new Set((app.getJumpListSettings().removedItems||[]).map(x=>x.args)),items=L.map(x=>({type:'task',title:x.n.slice(0,80),description:`Start ${x.n.slice(0,80)}`,program:process.execPath,args:'--spill='+encodeURIComponent(x.id),iconPath:/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(x.p)&&fs.existsSync(x.p)?x.p:process.execPath,iconIndex:0})).filter(x=>!bort.has(x.args)).slice(0,5);
     if(!items.length){app.setJumpList(null);return true}if(app.setJumpList([{type:'custom',name:'Your games',items}])!=='ok')app.setJumpList([{type:'tasks',items}]);return true};
@@ -181,23 +194,23 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
-    if(p==='spiller:'){spiller=d==='1';tastReg();if(!spiller)quiet();return true}
+    if(p==='spiller:'){spiller=d==='1';if(spiller)varselBort();tastReg();if(!spiller)quiet();return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
     if(p==='spilliste:')return spilliste(String(d));
     if(p==='diskkopi:')return diskkopi(String(d));if(p==='slett-diskkopier:')return slettDiskkopier(String(d));
-    if(p==='lukk:')return lukk(String(d));
+    if(p==='lukk:')return lukk(String(d));if(p==='varsel:')return visVarsel(String(d));if(p==='varselbort:'){varselBort();return true}if(p==='tall:')return settTall(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='steamnokkel:')return settNokkel(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
-    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
   const eksport=a=>{const d=new Date,f=path.join(ned(),`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
   // Tvinger dataene ned på disken før filen får sitt endelige navn, så et strømbrudd ikke gir en fil med nuller.
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
-    tray:t=>tray?.setToolTip('MAYA: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
+    tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
     read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden

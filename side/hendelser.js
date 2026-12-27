@@ -1,6 +1,6 @@
 /* ---------- Hendelser ---------- */
 // Ett trykk starter aldri mer enn ett spill.
-const openAll=g=>store.links.filter((l,i,L)=>l.g===g&&(!/^spill:/.test(l.u)||L.findIndex(x=>x.g===g&&/^spill:/.test(x.u))===i)).forEach((l,i)=>setTimeout(launch,i*500,l));
+const openAll=g=>{const A=store.links.filter((l,i,L)=>l.g===g&&(!/^spill:/.test(l.u)||L.findIndex(x=>x.g===g&&/^spill:/.test(x.u))===i));kveldStart(A);A.forEach((l,i)=>setTimeout(launch,i*500,l))};
 function drop(list,id,what){const i=store[list].findIndex(x=>x.id===id);if(i<0)return;const x=store[list].splice(i,1)[0];undone=()=>store[list].splice(i,0,x);save();draw();say(`Deleted ${what}.`,true)}
 const DO={
   update:()=>own?.apply(),news:()=>box(`New in ${esc(own.version)}`,`<ul class="ls">${own.news.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`),
