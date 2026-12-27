@@ -33,7 +33,7 @@ const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VIND
 const HJEM={Steam:/^steam$/i,Epic:/^epic games launcher$/i,Xbox:/^xbox$/i};
 function spillKnapp(x,stor=false){
   const b=(k,t,o='')=>`<button class="bt spb ${stor?'ba':''}" data-do="${k}" data-id="${esc(x.id)}" ${o}>${t}</button>`,ro=t=>`<span class="m nst">${t}</span>`,H=x.v?.b==='HoYoPlay';
-  if(x.s!=='ok')return ro(x.s==='venter'?'Not ready':x.s==='borte'&&info?.disks?.length&&!info.disks.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))?'Drive not connected':'Not installed');
+  if(stor&&x.s==='borte'&&x.v?.b==='Steam'&&info?.disks?.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase())))return b('installer','Install',`aria-label="Install ${esc(x.n)} from Steam"`);if(x.s!=='ok')return ro(x.s==='venter'?'Not ready':x.s==='borte'&&info?.disks?.length&&!info.disks.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))?'Drive not connected':'Not installed');
   const t=START.get(x.id),s=t?(Date.now()-t)/1e3:1e9;if(kjorer(x)){START.delete(x.id);return ro('Running')}
   if(H){if(s<5)return b('spillstart','Opening','disabled');return b('spillstart',stor?'Open HoYoPlay':'HoYoPlay',`aria-label="Open HoYoPlay for ${esc(x.n)}"`)}
   if(s<(child?30:10))return b('spillstart','Starting','disabled');
@@ -42,12 +42,12 @@ function spillKnapp(x,stor=false){
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):`${nf(Math.floor(x.min/60))} h`:'No time yet',x.v?.b].filter(Boolean).join(', ');
-const spillKort=(x,under)=>`<article class="spk" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillIko(x)}<div><b class="el" title="${esc(x.n)}">${esc(x.n)}</b><span class="m el">${under}</span></div>${spillKnapp(x)}</div></article>`;
+const spillKort=(x,under)=>`<article class="spk" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillIko(x)}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${spillKnapp(x)}</div></article>`;
 const butikkListe=L=>{const B=Object.keys(BUTIKK).filter(b=>L.some(x=>x.k.some(e=>e.b===b)));return B.length>1?B.slice(0,-1).join(', ')+' and '+B.at(-1):B[0]||''};
 function bibside(){
   const A=synlige(),I=A.filter(x=>x.s==='ok'),L=bvalg==='alle'?A:I,B=butikkListe(L),S=[...L].sort(BIBSORT[bsort]),h=[...I].sort(BIBSORT.sist)[0],R=bsort==='sist'?S.filter(x=>x!==h):S,vis=alleBib?R:R.slice(0,30),gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb);VIST=new Map(A.map(x=>[x.id,x]));
   const under=L.length?`${bvalg==='alle'?fl(L.length,'game'):fl(L.length,'installed game')}${B?' from '+B:''}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place';
-  const topp=h?`<section class="hs"><div class="he" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:storIko(h)}<div><h2>${esc(h.n)}</h2><p>${h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${(t=>/today$/.test(t)&&h.m&&mins(0,'a:'+h.m)>=1?kjorer(h)?`${dur(mins(0,'a:'+h.m))} today.`:`You played for ${dur(mins(0,'a:'+h.m))} earlier today.`:h.sist?t.startsWith('Played')?`You ${t.toLowerCase()}.`:/ago$/.test(t)?`You played ${t}.`:`You last played on ${t}.`:'No time yet.')(spillDag(h))}</p><div class="hk">${spillKnapp(h,true)}${h.min>=1?`<button class="bt gl2" data-do="spillokt" data-id="${esc(h.id)}">See sessions</button>`:''}${own?`<button class="bt gl2" data-do="bbilde" data-id="${esc(h.id)}">${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}</div></div></div></section>`:'';
+  const topp=h?spillTopp(h,h.min>=1?`<a class="bt gl2" href="${sideAdr(sideFor(h))}">See stats</a>`:''):'';
   return['Games',under,spillFaner(),topp+steamRad()+`<section>${hdr(bvalg==='alle'?'All games':'Installed',gb>=1?`${ukjent?'At least ':''}${nf(gb)} GB on your PC`:'',A.length?`<div class="ctl">${sel('bvalg',bvalg,[['inst','Installed'],['alle','All']],'Show')}${sel('bsort',bsort,[['sist','Last played'],['mest','Most played'],['navn','Name']],'Sort by')}</div>`:'')}${vis.length?`<div class="lg3">${vis.map(x=>spillKort(x,spillTimer(x))).join('')}</div>`:h?'':empty(`<b>No games found yet</b><br>Games show up here when they are installed, or the first time you play them.`)}${R.length>30?`<button class="bt flere" data-do="allebib">${alleBib?'Show less':`Show all ${R.length} games`}</button>`:''}</section>`];
 }
 // Nederst på Overview: de fire siste spillene som kan startes nå.
@@ -75,7 +75,7 @@ function velgBilde(x){
 }
 function spillMeny(x,X,Y){
   $('smeny')?.remove();const m=document.createElement('div'),andre=x.k.filter(e=>e.s==='ok'&&e!==x.v&&e.b);m.id='smeny';m.setAttribute('role','menu');
-  const V=[...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See sessions',()=>BDO.spillokt(x.id)]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),[iKo(x)>=0?'Remove from queue':'Add to queue',()=>iKo(x)>=0?utAvKo(x):leggIKo(x.n)],['Mark as finished',()=>ferdigSkjema(x.n)],['Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
+  const V=[...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See stats',()=>{location.hash=sideAdr(sideFor(x))}]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),[iKo(x)>=0?'Remove from queue':'Add to queue',()=>iKo(x)>=0?utAvKo(x):leggIKo(x.n)],['Mark as finished',()=>ferdigSkjema(x.n)],['Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
   for(const[t,f]of V){const b=document.createElement('button');b.textContent=t;b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }
