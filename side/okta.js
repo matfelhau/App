@@ -2,16 +2,22 @@
 let lukketOkt=0;try{lukketOkt=+localStorage.getItem('altmulig-okt')||0}catch{}
 // Øktene i dag på minst 15 minutter, aldri mens et spill er foran. Den siste vises, og du kan trykke deg til de andre.
 let oktVist=0;
-const dagensOkter=()=>playing()?[]:gameSess().filter(x=>x.m>=15&&key(x.e)===key(Date.now()));
-function sisteOkt(){const L=dagensOkter(),s=gameSess().at(-1);return L.length&&L.at(-1)===s?s:null}
+const dagensOkter=()=>{const SK=skjulteNavn();return playing()?[]:gameSess().filter(x=>x.m>=15&&key(x.e)===key(Date.now())&&!SK.has(likt(x.n)))};
+const sisteSynlig=()=>{const SK=skjulteNavn();return gameSess().findLast(x=>!SK.has(likt(x.n)))};
+function sisteOkt(){const L=dagensOkter(),s=sisteSynlig();return L.length&&L.at(-1)===s?s:null}
 const oktLukket=()=>sisteOkt()?.s===lukketOkt;
 const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 // Plassen blant øktene i det samme spillet denne måneden. Like lange deler plass.
 function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>Math.round(y.m)>Math.round(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} of ${L.length} this month`}
+// Det økta førte til: ny ramme på årets kort, eller den lengste økta i spillet når det finnes minst tre fra før.
+function nyttIOkta(x){
+  const n=x.n,år=key(x.s).slice(0,4),k0=samling(år).find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s&&key(y.s).startsWith(år)).map(y=>y.m))},før=k?rang(k.m-x.m):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
+  return{k,før,nå,E,best,ramme:nå!==før&&nå!==TOM?nå:null,rekord:E.length>=3&&Math.round(x.m)>Math.round(best)};
+}
 function oktRuter(x){
-  const R=[],n=x.n,siste=x===gameSess().at(-1),år=key(x.s).slice(0,4),k0=samling(år).find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s&&key(y.s).startsWith(år)).map(y=>y.m))},før=k?rang(k.m-x.m):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
-  if(nå!==før&&nå!==TOM)R.push(['ramme','layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
-  if(E.length>=3&&Math.round(x.m)>Math.round(best))R.push(['rekord','timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
+  const R=[],n=x.n,siste=x===gameSess().at(-1),N=nyttIOkta(x),{k,før,nå,E,best}=N;
+  if(N.ramme)R.push(['ramme','layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
+  if(N.rekord)R.push(['rekord','timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
   // De fem siste øktene i spillet, med denne til høyre.
   if(E.length){const F=[...E.slice(-4),x],M=Math.max(...F.map(y=>y.m)),d=Math.round(x.m)-Math.round(E.at(-1).m);R.unshift(['forrige','history','gr',F.length>2?`Last ${F.length} sessions`:'Last time and now',`<span class="sfm">${F.map(y=>`<i class="${y===x?'na':''}" style="height:${Math.max(3,y.m/M*34)}px" data-tip="${esc(y===x?'This one':fmt(y.s,{weekday:'long',day:'numeric',month:'long'}))}\t${dur(y.m)}"></i>`).join('')}</span>`,d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than last time`:'As long as last time'])}
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;
@@ -30,13 +36,15 @@ function oktRuter(x){
   const b=SB?.length?sbListe().L.filter(q=>q.t>=x.s&&q.t<=x.e+6e4&&likt(q.n)===likt(vis(n))).length:0;if(b)R.push(['bilder','image','bl','Pictures you took',nf(b),'In this session']);
   return R;
 }
+// Etter Close står bare én linje, og de fire spillene kommer under.
+function oktIgjen(){const s=oktLukket()&&sisteOkt();return s?`<section class="okt"><div class="now">${ico(s.n)}<div><b class="el">${esc(s.n)}, ${dur(s.m)}</b><span class="m">Finished at ${klok(s.e)}</span></div><button class="bt" data-do="oktigjen">Show again</button></div></section>`:''}
 function okta(){
   const L=dagensOkter(),x=sisteOkt()&&(L.find(y=>y.s===oktVist)||L.at(-1));if(!x)return'';
-  if(oktLukket()){const s=L.at(-1);return`<section class="okt"><div class="now">${ico(s.n)}<div><b class="el">${esc(s.n)}, ${dur(s.m)}</b><span class="m">Finished at ${klok(s.e)}</span></div><button class="bt" data-do="oktigjen">Show again</button></div></section>`}
-  const pl=oktPlass(x),V=L.slice(-4),velg=V.length>1?`<div class="ss okv" role="group" aria-label="Sessions today">${V.map(y=>`<button data-do="oktvis" data-id="${y.s}" aria-pressed="${y===x}" aria-label="${esc(y.n)}, ${dur(y.m)}">${ico(y.n)}${dur(y.m)}</button>`).join('')}</div>`:'';
+  if(oktLukket())return'';if(heleDagen())return dagenFelt();
+  const pl=oktPlass(x);
   const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),{A:alle,R}=oktTre(x);
-  return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(x.n)}, ${dur(x.m)}${pl?` <span class="d ${/^(Longest|\d\w\w longest)/.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${velg}<button class="bt" data-do="oktlukk">Close</button></div></div>
+  return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(x.n)}, ${dur(x.m)}${pl?` <span class="d ${/^(Longest|\d\w\w longest)/.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${oktVelg(false,x)}<button class="bt" data-do="oktlukk">Close</button></div></div>
   <div class="okr" style="--n:${R.length}">${k?`<a class="okc" href="#samlekort" aria-label="Cards">${kort(k,false,'okt:')}</a>`:''}${R.map((r,i)=>oktRute(r,i,alle.length>R.length)).join('')}</div>${merkRad(x)}</div></section>`;
 }
-const ODO={oktlukk:()=>{const x=sisteOkt();if(x){lukketOkt=x.s;oktVist=0;try{localStorage.setItem('altmulig-okt',x.s)}catch{}}draw()},
-  oktigjen:()=>{lukketOkt=0;try{localStorage.removeItem('altmulig-okt')}catch{}draw()},oktvis:s=>{oktVist=+s;draw()}};
+const ODO={oktlukk:()=>{const x=sisteOkt();if(x){lukketOkt=x.s;oktVist=0;oktVis='';try{localStorage.setItem('altmulig-okt',x.s)}catch{}}draw()},
+  oktigjen:()=>{lukketOkt=0;try{localStorage.removeItem('altmulig-okt')}catch{}draw()},oktvis:s=>{oktVist=+s;oktVis='okt';draw()}};

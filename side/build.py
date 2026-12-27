@@ -2,7 +2,7 @@ import os
 D=os.path.dirname(os.path.abspath(__file__))+'/'
 r=lambda f:open(D+f,encoding='utf8').read()
 # Rekkefølgen filene settes sammen i. Nye filer legges foran start.
-FILER='feil deler dager forslag kart norge liga challenges bibliotek library bibvalg sammen windows lite ko kodel kalender steamtimer spillside spillgraf spillbilder spillfaner maaned slipp skjermbilder mesterskap spillene pcna sok kortvei kortside uker ukeside okta merk rette ring mot grupper blikk typer serier skjema fantasy pass jakt utseende forsiden rad lukk etter valgene periode stats programmer graf linjer to pctid egen varsler oppsett milepael titt dagen overst soksvar marked start data program lagring maling regning merker ikoner samlekort klosser sider tegning innst snarveier sokefelt hendelser app'.split()
+FILER='feil deler dager forslag kart norge liga challenges bibliotek library bibvalg sammen windows lite ko kodel kalender steamtimer spillside spillgraf spillbilder spillfaner maaned slipp skjermbilder mesterskap spillene pcna sok kortvei kortside uker ukeside okta merk rette ring mot grupper blikk typer serier skjema fantasy pass jakt utseende forsiden rad lukk etter valgene periode stats programmer graf linjer to pctid egen varsler oppsett milepael titt dagen dagvis overst dagfelt pcles flerdeler soksvar marked start data program lagring maling regning merker ikoner samlekort klosser sider tegning innst snarveier sokefelt hendelser app'.split()
 js=''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
