@@ -21,7 +21,7 @@ function pcTips(a,b){
 }
 /* ---------- Dagen du trykker på ---------- */
 const pcTrykk=b=>page==='pc-tid'&&b.a===b.b&&!b.no?`data-do="pcdag" data-id="${key(dayAt(b.a))}" aria-pressed="${pcDagK()===b.a}"`:'';
-const pcMerke=(B,x,y)=>{const i=pcDagK()<0?-1:B.findIndex(b=>b.a===b.b&&b.a===pcDagK());return i<0?'':`<i class="pcs" style="left:${x(i)}%"></i><i class="pk" style="left:${x(i)}%;top:${y(B[i].m)}%"></i><span class="tp ${i===B.length-1?'h':i?'':'v'}" style="left:${x(i)}%;top:${y(B[i].m)}%">${dur(B[i].m)}</span>`};
+const pcMerke=(B,x,y)=>{const i=pcDagK()<0?-1:B.findIndex(b=>b.a===b.b&&b.a===pcDagK());return i<0?'':`<i class="pcstr" style="left:${x(i)}%"></i><i class="pk" style="left:${x(i)}%;top:${y(B[i].m)}%"></i><span class="tp ${i===B.length-1?'h':i?'':'v'}" style="left:${x(i)}%;top:${y(B[i].m)}%">${dur(B[i].m)}</span>`};
 function pcVelgDag(k){pcDag=pcDagK()===-until(k)?'':k;draw();document.querySelector(`#plot>.col[data-id="${k}"]`)?.focus({preventScroll:true})}
 function pcDagBort(){const k=pcDag;pcDag='';draw();document.querySelector(`#plot>.col[data-id="${k}"]`)?.focus({preventScroll:true})}
 const PCDAGDO={pcdag:pcVelgDag,pcdagbort:pcDagBort};
