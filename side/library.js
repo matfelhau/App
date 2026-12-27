@@ -86,7 +86,7 @@ function meny(V,X,Y){
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
 function menyFor(e){
   const sn=e?.closest?.('[data-sn]');if(sn)return snValg(sn.dataset.sn);const sb=e&&sbMeny(e);if(sb)return sb;
-  if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e);if(kø)return kø;const kt=kortVedMus(e);if(kt)return kt;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
+  if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e);if(kø)return kø;const om=oktMeny(e);if(om)return om;const kt=kortVedMus(e);if(kt)return kt;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
   if(!k&&d.dataset.prog!==undefined)return progValg(d.dataset.prog);const id=k?k.dataset.id:d.dataset.spill,x=finnSpill(id)||medNavn(id);return x.k.length||x.m||/^k:/.test(id)?menyValg(x,radMeny(e)):null;
 }
 document.addEventListener('contextmenu',e=>{let V=mestMeny(e.target,menyFor(e.target));if(!V&&page==='oversikt'&&!oppRed&&e.target.closest?.('#view,.hd')&&!e.target.closest('input,textarea'))V=[['pencil','Edit Overview',OPPDO.oppred]];if(!V)return;e.preventDefault();const r=e.target.getBoundingClientRect();if(!venterPåFil())meny(V,e.clientX||r.x+20,e.clientY||r.y+20)});

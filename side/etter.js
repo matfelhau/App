@@ -24,7 +24,7 @@ async function oktVarsel(n){
   const x=medNavn(n),L=spor(n)?merkValg(o):[],s=x.k.find(e=>e.b==='Steam')?.id||'',id=JSON.stringify([o.s,o.n]);
   const ny=oktNytt.get(n),nytt=ny&&ny.at>=o.s?ny.T.replace(vis(n)+' r','R')+'. ':'';oktNytt.delete(n);
   winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:store.apps[n]?.p||'',b:s},(a,v)=>{
-    if(L.length&&!a){const t=L[+v],y=merkOkt(id);if(v!==''&&t&&y)settMerk(y,t);return}UDO.ukokt(key(o.s));desk.window.show()});
+    if(L.length&&!a){const t=L[+v],y=merkOkt(id);if(v!==''&&t&&y)settMerk(y,t);return}eoGaa(o);desk.window.show()});
 }
 
 /* Lukk alt etter spillkvelden */
