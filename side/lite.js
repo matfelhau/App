@@ -1,6 +1,8 @@
 /* Det lille vinduet ved klokka: snarveiene, de siste spillene og søket. Tegnes her og vises av skallet. Settes inn foran start.js av build.py. */
 // Skallet sender {q} når noe skrives og {i} når noe velges. Her lages innholdet, så det alltid er det samme som i appen.
-let lite=[],liteNr=0;
+let lite=[],liteNr=0,liteTil=0;
+// Går noe galt etter et trykk i det lille vinduet, står beskjeden i MAYA. Da må MAYA fram, ellers ser det ut som om ingenting skjedde.
+const liteFeil=t=>{if(Date.now()<liteTil&&/can’t|n’t (open|find|start|be)|isn’t/.test(t)){liteTil=0;desk?.window?.show()}};
 const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift Space'],['Control+Shift+M','Ctrl Shift M'],['Control+Shift+K','Ctrl Shift K']],tasten=()=>store.tast===undefined?TASTER[0][0]:store.tast;
 const liteRad=(b,n,x,f,vindu,enter='')=>{lite.push([f,vindu]);return`<button data-hit="${lite.length-1}">${b}<b class="el">${esc(n)}</b>${enter?`<kbd>${enter}</kbd>`:x?`<span class="m">${esc(x)}</span>`:''}</button>`},litIko=i=>`<span class="sy">${ic(i)}</span>`;
 function liteTom(){
@@ -24,7 +26,7 @@ function liteTegn(q){
 }
 // [navnet på tasten, innholdet]. Uten data ennå er det bedre å si det enn å vise et tomt vindu.
 const liteVis=q=>{const h=loaded?liteTegn(q):'<p class="m">Loading your numbers</p>';return skall('panel',JSON.stringify([TASTER.find(t=>t[0]===tasten())?.[1]||'',h,liteNr]))};
-function liteKall(v){let o;try{o=JSON.parse(v)}catch{return}if(typeof o.q==='string')return liteVis(o.q);const h=o.g===liteNr&&lite[o.i];if(!h)return;h[0]();if(h[1])desk.window.show()}
+function liteKall(v){let o;try{o=JSON.parse(v)}catch{return}if(typeof o.q==='string')return liteVis(o.q);const h=o.g===liteNr&&lite[o.i];if(!h)return;if(h[1]&&$('dlg').open)$('dlg').close();liteTil=Date.now()+1e4;h[0]();if(h[1])desk.window.show()}
 /* Tasten som åpner vinduet fra hvor som helst. Den er borte mens et spill er foran, med mindre du har slått det på. */
 let tastFeil=false;
 const settTast=async()=>{if(!own)return;try{await desk.fs.writeFile('tast:',tasten()+(store.tastspill?'|1':''));tastFeil=false}catch{tastFeil=true}if(page==='innstillinger')soft()};
