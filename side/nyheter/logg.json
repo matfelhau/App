@@ -9,10 +9,11 @@
    "Click a song, an album or an artist anywhere on the Music pages to open it"
   ],
   "r": [
-   "On the AI timeline, a very short step no longer goes past the line for now"
+   "On the AI timeline, a very short step no longer goes past the line for now",
+   "If the list of your programs is damaged on disk, MAYA repairs it from the copy, and the copy is never harmed"
   ],
   "med": [],
-  "d": "2026-12-27T23:44Z"
+  "d": "2026-12-27T23:47Z"
  },
  {
   "v": "0.90.0",
