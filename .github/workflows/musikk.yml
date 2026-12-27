@@ -2,7 +2,8 @@ name: Musikk
 on: { push: { branches: ['prove/musikk'] } }
 jobs:
   musikk:
-    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { os: [windows-11-arm, windows-2022] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults: { run: { working-directory: program } }
     steps:
@@ -10,5 +11,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
       - run: npm ci
+      - run: ./diag.ps1
+        shell: powershell
       - run: npx electron musikk-test.js
         shell: bash
