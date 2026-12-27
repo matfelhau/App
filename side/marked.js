@@ -57,7 +57,7 @@ function prisTikk(){
   const E=document.querySelectorAll('[data-pris]');if(!E.length||!pSist.g){clearInterval(prisKl);prisKl=0;return}if(document.hidden)return;
   const K=kurser();if(!K.has(pSist.g))return;const nå=Date.now(),p=naa(K,pSist.g),d=p-pSist.v,sov=nå-pSist.t>4e3||nå<pSist.t;pSist.t=nå;pSist.v=sov||Math.abs(d)<.0015||matchMedia('(prefers-reduced-motion:reduce)').matches?p:kr3(pSist.v+d*(.2+Math.random()*.6));
   // De små hoppene er bare for øyet, og de står stille mens et spill er foran.
-  const rolig=blStille(),v0=rolig?pSist.v:Math.max(10,pSist.v+blDrag(pSist.g,Math.floor(nå/1e3),pSist.v));if(!rolig)blTikk(K,pSist.g,v0);
+  const rolig=blStille(),v0=rolig?pSist.v:Math.max(10,pSist.v+blDrag(pSist.g,Math.floor(nå/1e3),pSist.v));if(!rolig){blTikk(K,pSist.g,v0);bljTikk(v0)}
   for(const e of E){const t=tre(v0),før=+e.textContent.replaceAll(',','');if(e.textContent===t)continue;e.textContent=t;e.className=v0>før?'blo':'bln';setTimeout(()=>e.isConnected&&(e.className=''),420)}
   const T=document.querySelector('[data-tjent]'),v=T&&tjenerNaa(pSist.g);if(v)T.textContent=tjentTall(v.sum);
 }

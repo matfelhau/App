@@ -1,9 +1,10 @@
 /* ---------- Regning ---------- */
 // Et filter: '' er alt, 'c:Spill' en type, 'a:Valheim' ett program, og 'v:Spill' typen uten spillene du har tatt vekk hakene på.
 const med=(n,c,f)=>c!==HIDE&&(!f&&pcMed(c)||f==='c:'+c||f[0]==='s'&&f[1]===':'&&f.slice(2).split('|').includes(c)||f==='a:'+n||f==='v:'+c&&!uten.has(n));
-const mins=(k,f='')=>{const d=store.days[dagNk(k)];if(!d)return 0;let s=0;for(const n in d.a)if(med(n,catOf(n),f))s+=d.a[n];return s};
+// Mens siden tegnes, regnes hver dag bare én gang for hvert filter.
+const mins=(k,f='')=>{if(!bibBuf||!(k>=0)||!f&&pcPaa&&pcEndret())return minsLag(k,f);const T=bibBuf.D||=new Map;let r=T.get(f);if(!r)T.set(f,r=[]);return r[k]??=minsLag(k,f)},minsLag=(k,f)=>{const d=store.days[dagNk(k)];if(!d)return 0;let s=0;for(const n in d.a)if(med(n,catOf(n),f))s+=d.a[n];return s};
 const span=(a,b,f)=>{let s=0;for(let k=a;k>=b;k--)s+=mins(k,f);return s};
-function group(a,b,f,by){const o=new Map;for(let k=a;k>=b;k--){const d=store.days[key(dayAt(k))];if(d)for(const n in d.a){const c=catOf(n);if(!med(n,c,f))continue;const g=by==='c'?c:n;o.set(g,(o.get(g)||0)+d.a[n])}}return o}
+function group(a,b,f,by){const o=new Map;for(let k=a;k>=b;k--){const d=store.days[dagNk(k)];if(d)for(const n in d.a){const c=catOf(n);if(!med(n,c,f))continue;const g=by==='c'?c:n;o.set(g,(o.get(g)||0)+d.a[n])}}return o}
 const rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
 // Perioder og søyler
 const unitK=()=>age()<4?'t':age()<21?'d':'u';
@@ -27,5 +28,6 @@ const CHUE={Spill:'gr',Video:'or',Nett:'bl',AI:'li',Prat:'tu',Musikk:'ro'},hueC=
 // En dag på pause bryter aldri rekka. Spiller du likevel, teller den.
 const pausedag=k=>{const d=key(+dayAt(k));return!!store.pausedag?.includes(d)||rpPaa(d)};
 const streak=()=>{let k=mins(0,'c:Spill')>=1?0:1,n=0;while(mins(k,'c:Spill')>=1||pausedag(k)){if(mins(k,'c:Spill')>=1)n++;k++}let r=0,best=0;for(let i=age();i>=0;i--){const m=mins(i,'c:Spill')>=1;if(!m&&pausedag(i))continue;r=m?r+1:0;best=Math.max(best,r)}return[n,best]};
-const gameSess=()=>store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1).sort((a,b)=>a.e-b.e);
+// Øktene er de samme mens siden tegnes. Ikke endre listen du får.
+const gameSess=()=>bibBuf?bibBuf.S||=gameSessLag():gameSessLag(),gameSessLag=()=>store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1).sort((a,b)=>a.e-b.e);
 

@@ -19,19 +19,21 @@ function blTegn(K,g,nå){
   // Aksen står stille til linjen går utenfor, eller blir veldig flat.
   if(!blAkse||blAkse.n!==n||lo<blAkse.A||hi>blAkse.Y||v<(blAkse.Y-blAkse.A)*.22){const st=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50].find(s=>v/s<=3.2)||100,A=Math.floor((lo-v*.15)/st)*st;blAkse={n,st,A,Y:Math.max(A+st*2,Math.ceil((hi+v*.15)/st)*st)}}
   const{st,A,Y}=blAkse,y=p=>100-(p-A)/(Y-A)*100,x=i=>(i-1)/n*100,d=st<.01?3:st<.1?2:st<1?1:0;
-  return{n,T,y,linje:T.map((p,i)=>`${i?'L':'M'}${nf2(x(i))} ${nf2(y(p))}`).join(''),slutt:T.at(-1),opp:T.at(-1)>=T[1],akse:Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join(''),id:[n,A,Y].join()};
+  return{n,T,y,lys:blForm==='lys'?blLys(T,nå,n,y):'',linje:T.map((p,i)=>`${i?'L':'M'}${nf2(x(i))} ${nf2(y(p))}`).join(''),slutt:T.at(-1),opp:T.at(-1)>=T[1],akse:Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join(''),id:[n,A,Y].join()};
 }
-const blFlate=o=>`<path class="blf" d="${o.linje}V100H${nf2(-100/o.n)}Z"/><path class="c" d="${o.linje}"/>`;
+// Lysene trenger plass til det som ikke er ferdig ennå.
+const blBredde=o=>o.n+(o.lys?BLLYS[bsV]:0);
+const blFlate=o=>o.lys||`<path class="blf" d="${o.linje}V100H${nf2(-100/o.n)}Z"/><path class="c" d="${o.linje}"/>`;
 const blTekst=o=>{const d=o.T.at(-1)-o.T[1],L=o.T.slice(1);return`<span class="${d>=0?'opp':'ned'}">${d>=0?'+':'−'}${tre(Math.abs(d))}</span><span>Low ${tre(Math.min(...L))}</span><span>High ${tre(Math.max(...L))}</span>`};
 function blGraf(K,g){
   const nå=Math.floor(Date.now()/1e3),o=blTegn(K,g,nå),N=BLNAVN[bsV],H=handler().filter(h=>h[1]===g&&h[0]/1e3>nå-o.n);blKlar=nå;
-  return`<div class="bsg bll ${o.opp?'':'n'}" id="bll" data-akse="${o.id}" role="img" aria-label="Price the last ${bsV==='x'?'minute':'5 minutes'}, ${tre(o.slutt)} now"><div id="bla">${o.akse}</div><div class="blk"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="bls">${blFlate(o)}</svg></div><div class="bsl" id="ble" style="top:${nf2(o.y(o.slutt))}%"><i></i><b>${tre(o.slutt)}</b></div>${H.map(([t,,a])=>`<i class="hpk ${a<0?'s':'b'}" style="left:${nf2(100-(nå-t/1e3)/o.n*100)}%;bottom:0" title="${a<0?'You sold':'You bought'} at ${klok(t)}"></i>`).join('')}${N.map((t,i)=>`<s style="left:${nf2(i/(N.length-1)*100)}%">${t}</s>`).join('')}</div><p class="m blt" id="blt">${blTekst(o)}</p>`;
+  return`<div class="bsg bll ${o.lys?'blc':''} ${o.opp?'':'n'}" id="bll" data-akse="${o.id}" role="img" aria-label="Price the last ${bsV==='x'?'minute':'5 minutes'}, ${tre(o.slutt)} now"><div id="bla">${o.akse}</div><div class="blk"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="bls">${blFlate(o)}</svg></div><div class="bsl" id="ble" style="top:${nf2(o.y(o.slutt))}%"><i></i><b>${tre(o.slutt)}</b></div>${H.map(([t,,a])=>`<i class="hpk ${a<0?'s':'b'}" style="left:${nf2((o.n-(nå-t/1e3))/blBredde(o)*100)}%;bottom:0" title="${a<0?'You sold':'You bought'} at ${klok(t)}"></i>`).join('')}${N.map((t,i)=>`<s style="left:${nf2(i/(N.length-1)*100)}%">${t}</s>`).join('')}</div><p class="m blt" id="blt">${blTekst(o)}</p>`;
 }
 // Hvert sekund, fra prisTikk. Ingenting tegnes når siden er skjult, eller mens et spill er foran.
 function blTikk(K,g,v0){
   const E=$('bll');if(!E||!blPaa())return;const nå=Math.floor(Date.now()/1e3);if(nå===blKlar)return;const gikk=nå-blKlar,ett1=gikk===1;blKlar=nå;blFyll(K,g,nå-1);blP.set(nå,v0);
   const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;s.innerHTML=blFlate(o);E.classList.toggle('n',!o.opp);
   const e=$('ble');e.style.transition=lik&&ett1?'':'none';e.style.top=nf2(o.y(o.slutt))+'%';e.lastChild.textContent=tre(o.slutt);$('blt').innerHTML=blTekst(o);
-  if(lik&&ett1)s.animate([{transform:`translateX(${100/o.n}%)`},{transform:'none'}],{duration:1000});
-  for(const h of E.querySelectorAll('.hpk')){const x=parseFloat(h.style.left)-gikk*100/o.n;x<0?h.remove():h.style.left=x+'%'}
+  if(lik&&ett1)s.animate([{transform:`translateX(${100/blBredde(o)}%)`},{transform:'none'}],{duration:1000});
+  for(const h of E.querySelectorAll('.hpk')){const x=parseFloat(h.style.left)-gikk*100/blBredde(o);x<0?h.remove():h.style.left=x+'%'}
 }

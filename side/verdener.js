@@ -1,14 +1,11 @@
 /* Minecraft Java: det du har gjort i verdenene dine. Slå på, velge mapper, lese etter hver økt, fanen på siden for spillet, og tallene under økta. Settes inn foran start.js av build.py. */
 // Summene ligger i verdener.json, for de kan leses igjen: {t: sist lest, t0: første gang, mapper: {id: navn}, borte: [navn], v: {id: {n, t: sist lagret av spillet, l: sist lest, tall, g, adv, feil, kopi, f: første dato i advancements, m: når mappen ble laget, bort: da verdenen ble borte}}, les: [øktene som er lest]}. En slettet verden ligger under «id~f».
-// Det hver økt ga, kan ikke hentes igjen, så det ligger i data.json: store.mcokt=[[tid, verden, navn, {b, m, d, r, h, f, a, l, t}, [nye advancements], {b, m, l, d, c, x}?]]. Det siste er hva økta ga per type, fra 0.89.0: gravd, drept, laget, drept av, spillets egne tall og ødelagte verktøy, som [[type, antall]] uten «minecraft:». Tiden er da spillet lagret verdenen.
+// Det hver økt ga, kan ikke hentes igjen, så det ligger i data.json: store.mcokt=[[tid, verden, navn, {b, m, d, r, h, f, a, l, t}, [nye advancements]]]. Tiden er da spillet lagret verdenen.
 // b er blokker, m er mobs, d er dødsfall, r er centimeter, h er hopp, f er fisk, a er dyr, l er ting du har laget, og t er tiden i spillet, 20 per sekund.
 let MC=null,mcPaa=false,mcLaster=false,mcLeser=false,mcVelg=null,mcVerden='',mcGraf='b',mcFeil=false,mcFilKo=Promise.resolve();
 const MCFIL=()=>DIR+'/verdener.json',mcObj=o=>o&&typeof o==='object'&&!Array.isArray(o),mcTallene=o=>Object.fromEntries('b m d r h f a l t'.split(' ').map(k=>[k,Math.max(0,+o?.[k]||0)]));
-const mcPar=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])).slice(0,n),mcRensV=o=>({n:String(o.n||'A world'),t:+o.t||0,l:+o.l||0,...(mcObj(o.tall)?{tall:mcTallene(o.tall),g:Object.fromEntries(['b','m','r','l','d',...'cxup'].filter(k=>'bmrld'.includes(k)||Array.isArray(o.g?.[k])).map(k=>[k,mcPar(o.g?.[k],400)])),adv:mcPar(o.adv,3000)}:{}),...(o.feil?{feil:String(o.feil)}:{}),...(+o.kopi?{kopi:+o.kopi}:{}),...(+o.f?{f:+o.f}:{}),...(+o.m?{m:+o.m}:{}),...(+o.bort?{bort:+o.bort}:{})});
-const renskMcokt=L=>(Array.isArray(L)?L:[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[0])&&typeof r[1]==='string'&&mcObj(r[3])).map(r=>[r[0],r[1],String(r[2]||'A world'),Object.fromEntries(Object.entries(r[3]).filter(([k,v])=>/^[bmdrhfalt]$/.test(k)&&v>0)),(Array.isArray(r[4])?r[4]:[]).map(String),...mcTyperRens(r[5])]);
-// Det en økt ga per type. Mangler en gruppe fra forrige gang, hoppes den over, ellers ville alt fra før ha havnet på denne økta.
-const MCTYPER='bmldcx',mcTyperRens=o=>{const T=mcObj(o)?Object.fromEntries([...MCTYPER].map(k=>[k,mcPar(o[k],80).filter(q=>q[1]>0)]).filter(([,L])=>L.length)):{};return Object.keys(T).length?[T]:[]};
-const mcTyper=(ny,før)=>Object.fromEntries([...MCTYPER].filter(k=>Array.isArray(ny?.[k])&&(!før||Array.isArray(før[k]))).map(k=>{const F=new Map(før?.[k]||[]);return[k,ny[k].map(([n,v])=>[n.replace(/^minecraft:/,''),v-(F.get(n)||0)]).filter(([n,v])=>v>0&&!/^time_since_|^(play|total_world)_time$/.test(n)).sort((a,b)=>b[1]-a[1])]}));
+const mcPar=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])).slice(0,n),mcRensV=o=>({n:String(o.n||'A world'),t:+o.t||0,l:+o.l||0,...(mcObj(o.tall)?{tall:mcTallene(o.tall),g:Object.fromEntries('b m r l d'.split(' ').map(k=>[k,mcPar(o.g?.[k],400)])),adv:mcPar(o.adv,3000)}:{}),...(o.feil?{feil:String(o.feil)}:{}),...(+o.kopi?{kopi:+o.kopi}:{}),...(+o.f?{f:+o.f}:{}),...(+o.m?{m:+o.m}:{}),...(+o.bort?{bort:+o.bort}:{})});
+const renskMcokt=L=>(Array.isArray(L)?L:[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[0])&&typeof r[1]==='string'&&mcObj(r[3])).map(r=>[r[0],r[1],String(r[2]||'A world'),Object.fromEntries(Object.entries(r[3]).filter(([k,v])=>/^[bmdrhfalt]$/.test(k)&&v>0)),(Array.isArray(r[4])?r[4]:[]).map(String)]);
 const mcSpill=x=>(x?.m||x?.n)==='Minecraft',mcMitt=()=>medNavn('Minecraft');
 const mcHer=()=>{if(!own||demo||!loaded||!mcSpill(medNavn(sideNavn)))return false;if(!MC)mcLast();return true};
 async function mcLast(){
@@ -40,11 +37,11 @@ function mcInn(r){
     if(!g&&w.tall&&w.f){const L=Object.entries(MC.v).filter(([,v])=>v.f===w.f&&v.tall),gml=L.find(([k])=>!ute.has(k));if(gml){mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
     if(w.feil||!w.tall){if(g){if(w.feil!=='tom')g.feil=w.feil}else if(w.feil==='gammel'||w.feil==='feil')MC.v[o.id]={n:w.n,t:0,l:nå,feil:w.feil};continue}
     const S=mcOkt(w.t),kjent=new Set((g?.adv||[]).map(a=>a[0])),nye=w.adv.filter(a=>!kjent.has(a[0])).map(a=>a[0]).slice(0,60);
-    if(!g?.tall){if(S&&!kopiAv&&hva!=='annen'&&!MC.pause&&w.tall.t/1200<=S.m+1&&!(w.f&&w.f<S.s-6e4))rader.push([w.t,o.id,w.n,mcTallene(w.tall),nye,mcTyper(w.g)]);else if(!første)rader.push([w.t,o.id,w.n,{},[]])}
+    if(!g?.tall){if(S&&!kopiAv&&hva!=='annen'&&!MC.pause&&w.tall.t/1200<=S.m+1&&!(w.f&&w.f<S.s-6e4))rader.push([w.t,o.id,w.n,mcTallene(w.tall),nye]);else if(!første)rader.push([w.t,o.id,w.n,{},[]])}
     else if(hva==='kopi'){w.kopi=nå}
     // Var lesingen slått av en stund, hører forskjellen til flere økter, og ingen av dem får den.
     else if(MC.pause){if(g.kopi)w.kopi=g.kopi}
-    else{const D=Object.fromEntries(Object.entries(w.tall).map(([k,v])=>[k,v-g.tall[k]]).filter(([,v])=>v>0));if(Object.keys(D).length||nye.length)rader.push([w.t,o.id,w.n,D,nye,mcTyper(w.g,g.g)]);if(g.kopi)w.kopi=g.kopi}
+    else{const D=Object.fromEntries(Object.entries(w.tall).map(([k,v])=>[k,v-g.tall[k]]).filter(([,v])=>v>0));if(Object.keys(D).length||nye.length)rader.push([w.t,o.id,w.n,D,nye]);if(g.kopi)w.kopi=g.kopi}
     if(w.kopi&&w.kopi!==nå&&rader.some(q=>q[1]===o.id))delete w.kopi;MC.v[o.id]=w;
   }
   const siste=store.sess.findLast(s=>s.n==='Minecraft');if(siste&&siste.e<=nå&&siste.e>(MC.t||0)&&!r.borte?.length&&!Object.keys(MC.v).some(k=>ute.has(k)&&MC.v[k].feil&&MC.v[k].feil!=='gammel'))MC.les=[...(MC.les||[]),siste.s].slice(-2000);

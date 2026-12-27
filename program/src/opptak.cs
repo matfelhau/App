@@ -71,13 +71,10 @@ public class Hjelper{
  // Det øverste Discord-programmet eier alle de andre, og lyden kommer fra ett av dem.
  static int Discord(){Dictionary<uint,uint> D=new Dictionary<uint,uint>();IntPtr s=CreateToolhelp32Snapshot(2,0);PE p=new PE();p.cb=(uint)Marshal.SizeOf(typeof(PE));
   if(Process32First(s,ref p))do{if(p.fil.StartsWith("Discord",StringComparison.OrdinalIgnoreCase))D[p.pid]=p.forelder;}while(Process32Next(s,ref p));CloseHandle(s);foreach(KeyValuePair<uint,uint> x in D)if(!D.ContainsKey(x.Value))return (int)x.Key;return 0;}
- static IntPtr vindu=IntPtr.Zero;static int vb=0,vh=0;
  static void Se(){int i=0;while(true){try{
    string e=exe;if(e!=""){IntPtr h=GetForegroundWindow();uint p;GetWindowThreadProcessId(h,out p);RC r;
     // Bare et vindu som hører til akkurat dette programmet, og som står foran, blir noen gang tatt opp.
-    if(p!=0&&!IsIconic(h)&&GetClientRect(h,out r)&&r.r>=320&&r.b>=200&&Navn((int)p).Equals(e,StringComparison.OrdinalIgnoreCase)){exe="";spill=(int)p;vindu=h;vb=r.r;vh=r.b;Si("vindu\t"+h.ToInt64()+"\t"+p+"\t"+r.r+"\t"+r.b);}}
-   // Endrer vinduet størrelse, noteres det, så steder i bildet kan finnes igjen senere.
-   if(vindu!=IntPtr.Zero&&!IsIconic(vindu)){RC q;if(GetClientRect(vindu,out q)&&q.r>0&&q.b>0&&(q.r!=vb||q.b!=vh)){vb=q.r;vh=q.b;Si("storrelse\t"+vb+"\t"+vh);}}
+    if(p!=0&&!IsIconic(h)&&GetClientRect(h,out r)&&r.r>=320&&r.b>=200&&Navn((int)p).Equals(e,StringComparison.OrdinalIgnoreCase)){exe="";spill=(int)p;Si("vindu\t"+h.ToInt64()+"\t"+p+"\t"+r.r+"\t"+r.b);}}
    if(spill!=0&&Navn(spill)==""){int q=spill;spill=0;Si("ute\t"+q);}
    if(discord!=""&&i%10==0){int d=Discord();if(d!=0){string m=discord;discord="";lock(L)L.Add(new Lyd("discord",d,m));}}
    if(i%20==19)lock(L)foreach(Lyd l in L)Si("topp\t"+l.Navn+"\t"+l.Topp);
