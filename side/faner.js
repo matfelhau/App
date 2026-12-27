@@ -1,12 +1,12 @@
 /* Faner over siden: flere sider åpne samtidig. Settes inn foran start.js av build.py. */
 // Hver fane er {id, h: adressen uten #, f: fanen inne i Games eller Challenges, r: hvor langt siden er rullet, v: valgene på siden}. Raden vises når det er to eller flere.
-const FAMAKS=12,FASIDER={uka:['Your week','calendar'],snart:['Coming up','flag'],jakten:['Your hunt','layers'],to:['Two games','versus'],graf:['Your graph','chart-line']};
+const FAMAKS=12,FASIDER={uka:['Your week','calendar'],snart:['Coming up','flag'],jakten:['Frames','layers'],milepaeler:['Milestones','flag'],ferdig:['Finished game','flag'],to:['Two games','versus'],graf:['Your graph','chart-line']};
 let faL=[],faNaa='',faLukket=[],faRull=null,faVei=false,faNr=1,faLest=false;
 try{const d=JSON.parse(localStorage.getItem('altmulig-faner')||'{}');if(Array.isArray(d.L))faL=d.L.filter(t=>t&&typeof t.h==='string'&&/^[\w-]+(\/.*)?$/.test(t.h)).slice(0,FAMAKS).map(t=>({id:'f'+faNr++,h:t.h,f:typeof t.f==='string'?t.f:'',r:+t.r||0}));faNaa=faL[d.i]?.id||faL[0]?.id||''}catch{}
 const faPaa=()=>store.faner!==false,faAktiv=()=>faL.find(t=>t.id===faNaa);
 const faHusk=()=>{try{localStorage.setItem('altmulig-faner',JSON.stringify({i:faL.findIndex(t=>t.id===faNaa),L:faL.map(({h,f,r})=>({h,f,r}))}))}catch{}};
 const faRuller=()=>document.body.classList.contains('own')?$('main'):document.scrollingElement;
-const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:'';
+const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):['ferdig','milepaeler'].includes(page)?location.hash.slice(1):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:'';
 // Valgene som følger med fanen, så to faner kan vise hver sin periode, dag eller serie.
 const faValg=()=>({peri,per,serie,valgt,dagV,filt}),faSett=v=>{if(v){peri=v.peri;per=v.per;serie=v.serie;valgt=v.valgt;dagV=v.dagV;filt=v.filt}};
 // [navn, ikon] for en fane.
