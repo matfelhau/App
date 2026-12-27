@@ -2,19 +2,24 @@
 // peri er perioden du har valgt selv: {fra, til} som 'ÅÅÅÅ-MM-DD', og m når det er en måned. null er et av de faste valgene i PER.
 // perApen er '' når menyen er lukket, 'd' når den viser datoer og 'm' når den viser måneder. perV er datoene du holder på å velge.
 let peri=null,perApen='',perM='',perV=[],motV='f';
-const valgtPeri=()=>{if(!peri)return null;const nå=key(Date.now());return peri.m&&peri.m>=nå.slice(0,7)?{...peri,til:nå}:peri},pB=()=>{const p=valgtPeri();return p?-until(p.til):0};
+// Et fast valg har navnet i v, og datoene regnes ut hver gang, så «This week» følger med når dagen skifter.
+const FASTPER={idag:'Today',uke:'This week',forrige:'Last week',mnd:'This month',aar:'This year'};
+function fastPeri(v){
+  const nå=key(Date.now()),man=pluss(nå,-((new Date().getDay()+6)%7)),[a,b]={idag:[nå,nå],uke:[man,nå],forrige:[pluss(man,-7),pluss(man,-1)],mnd:[nå.slice(0,7)+'-01',nå],aar:[nå.slice(0,4)+'-01-01',nå]}[v],f=key(dayAt(Math.max(0,age())));return b<f?null:{v,fra:a<f?f:a,til:b};
+}
+const valgtPeri=()=>{if(!peri)return null;if(peri.v)return fastPeri(peri.v)||peri;const nå=key(Date.now());return peri.m&&peri.m>=nå.slice(0,7)?{...peri,til:nå}:peri},pB=()=>{const p=valgtPeri();return p?-until(p.til):0};
 const len=()=>{const p=valgtPeri();return p?until(p.til)-until(p.fra)+1:per||Math.max(7,age()+1)};
 // Med to like år i navnet står året bare én gang, og i år står det ikke.
 function pspenn(a,b){
   const A=from(a),B=from(b),å=B.getFullYear()===new Date().getFullYear()&&A.getFullYear()===B.getFullYear()?{}:{year:'numeric'};
   return a===b?fmt(B,{...SH,...å}):`${fmt(A,A.getFullYear()!==B.getFullYear()?{...SH,year:'numeric'}:A.getMonth()===B.getMonth()?{day:'numeric'}:SH)}–${fmt(B,{...SH,...å})}`;
 }
-const plab=()=>{const p=valgtPeri();return!p?PER.find(q=>q[0]===per)[1]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>valgtPeri()?plab():plab().toLowerCase();
+const plab=()=>{const p=valgtPeri();return!p?PER.find(q=>q[0]===per)[1]:p.v?FASTPER[p.v]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>valgtPeri()?plab():plab().toLowerCase();
 // Forrige periode vises bare når det finnes målinger for hele den perioden.
 const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n-1;
 // De samme dagene i fjor: 52 uker før, så ukedagene er like.
-const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,skift=()=>motV==='a'&&kanFjor()?364:prev()?len():kanFjor()?364:0;
-const kanMot=()=>!!peri||per>0&&per<=30&&skift()>0;
+const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,ukeSkift=()=>/^(uke|forrige)$/.test(peri?.v||'')&&age()>=pB()+len()-1+7,skift=()=>motV==='a'&&kanFjor()?364:ukeSkift()?7:prev()?len():kanFjor()?364:0;
+const kanMot=()=>(!!peri||per>0&&per<=30)&&skift()>0;
 function velgPeri(p,n){zoom=null;peri=p;if(!p&&n!==undefined){per=n;try{localStorage.setItem('altmulig-periode',per)}catch{}}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
 const pilKnapp=(gjør,d,t,av)=>`<button class="kpl" data-do="${gjør}" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
 // Rutene i en måned. av sier om dagen ikke kan velges, og trykt om den er valgt.
@@ -26,16 +31,17 @@ function perMeny(){
   const nå=key(Date.now()),først=key(dayAt(Math.max(0,age()))),[a,b=a]=[...perV].sort(),dager=a?until(b)-until(a)+1:0,å=+perM.slice(0,4);
   const kal=perApen==='d'?`<div class="kat"><b>${fmt(from(perM+'-01'),{month:'long',year:'numeric'})}</b>${pilKnapp('perbla',-1,'Month before',perM<=først.slice(0,7))}${pilKnapp('perbla',1,'Month after',perM>=nå.slice(0,7))}</div>${kalRuter(perM,'perdag',k=>k>nå||k<først,k=>k===a||k===b?`vd ${a===b?'':k===a?'vf':'vt'}`:k>a&&k<b?'vm':'')}<div class="pes"><span class="m">${dager?fl(dager,'day'):'Pick the first and the last day'}</span><button class="bt" data-do="pervis" ${dager?'':'disabled'}>Show</button></div>`
     :`<div class="kat"><b>${å}</b>${pilKnapp('perbla',-12,'Year before',å<=+først.slice(0,4))}${pilKnapp('perbla',12,'Year after',å>=+nå.slice(0,4))}</div><div class="pea vk">${Array.from({length:12},(_,i)=>{const m=`${å}-${p2(i+1)}`;return`<button data-do="permnd" data-id="${m}" aria-pressed="${valgtPeri()?.m===m}" aria-label="${fmt(from(m+'-01'),{month:'long',year:'numeric'})}" ${m<først.slice(0,7)||m>nå.slice(0,7)?'disabled':''}>${fmt(from(m+'-01'),{month:'short'}).slice(0,3)}</button>`}).join('')}</div>`;
-  return`<div class="kal pem" role="dialog" aria-label="Choose a period"><div class="pev">${PER.map(([n,t])=>`<button data-do="per" data-id="${n}" aria-pressed="${!peri&&per===n}">${t}</button>`).join('')}</div><div class="ss" role="group" aria-label="Choose by">${[['d','Dates'],['m','Months']].map(([k,t])=>`<button data-do="permodus" data-id="${k}" aria-pressed="${perApen===k}">${t}</button>`).join('')}</div>${kal}</div>`;
+  return`<div class="kal pem" role="dialog" aria-label="Choose a period"><div class="pev">${PER.map(([n,t])=>`<button data-do="per" data-id="${n}" aria-pressed="${!peri&&per===n}" ${n===7&&page==='pc-tid'?'class="smal"':''}>${t}</button>`).join('')}${page==='pc-tid'?Object.entries(FASTPER).map(([v,t])=>`<button data-do="perfast" data-id="${v}" aria-pressed="${peri?.v===v}" ${/uke|forrige/.test(v)?'class="smal"':''} ${fastPeri(v)?'':'disabled'}>${t}</button>`).join(''):''}</div><div class="ss" role="group" aria-label="Choose by">${[['d','Dates'],['m','Months']].map(([k,t])=>`<button data-do="permodus" data-id="${k}" aria-pressed="${perApen===k}">${t}</button>`).join('')}</div>${kal}</div>`;
 }
-const period=()=>`<span class="kalw pew"><button class="bt" id="per" data-do="perapne" data-per="${peri?'egen':per}" aria-label="Period, ${esc(plab())}" aria-expanded="${!!perApen}">${ic('calendar')}<span>${esc(plab())}</span>${ic('chevron-down')}</button>${perApen?perMeny():''}</span>`;
+// vist er false når navnet alt står på en knapp ved siden av.
+const period=(vist=true)=>`<span class="kalw pew ${vist?'':'uten'}"><button class="bt" id="per" data-do="perapne" data-per="${peri?'egen':per}" aria-label="Period, ${esc(plab())}" aria-expanded="${!!perApen}">${ic('calendar')}<span>${esc(plab())}</span>${ic('chevron-down')}</button>${perApen?perMeny():''}</span>`;
 /* De fire siste ukene på rad. Bare når du ser på sju dager som er en av dem. */
 function ukeRekka(f){
   const N=len(),b0=pB();if(N!==7||b0%7||b0>21||age()<7)return'';
   const U=[3,2,1,0].filter(u=>age()>=u*7+6);return U.length<2?'':`<div class="urk" role="group" aria-label="Weeks" style="--n:${U.length}">${U.map(u=>`<button data-do="peruke" data-id="${u}" aria-pressed="${b0===u*7}"><span class="m">${pspenn(key(dayAt(u*7+6)),key(dayAt(u*7)))}</span><b>${dur(span(u*7+6,u*7,f))}</b></button>`).join('')}</div>`;
 }
 const PERDO={
-  perapne:()=>{perApen=perApen?'':peri?.m?'m':'d';perV=peri&&!peri.m?[peri.fra,peri.til]:[];perM=(valgtPeri()?.til||key(Date.now())).slice(0,7);draw()},per:n=>velgPeri(null,+n),permodus:k=>{perApen=k;draw()},
+  perapne:()=>{perApen=perApen?'':peri?.m?'m':'d';perV=peri&&!peri.m&&!peri.v?[peri.fra,peri.til]:[];perM=(valgtPeri()?.til||key(Date.now())).slice(0,7);draw()},per:n=>velgPeri(null,+n),perfast:v=>{const p=fastPeri(v);if(p)velgPeri(p)},permodus:k=>{perApen=k;draw()},
   perbla:d=>{const nå=key(Date.now()).slice(0,7),f=key(dayAt(Math.max(0,age()))).slice(0,7);perM=[[mndFlytt(perM,+d),f].sort()[1],nå].sort()[0];draw();if(document.activeElement===document.body)document.querySelector('.pem .kpl:enabled')?.focus({preventScroll:true})},
   perdag:k=>{perV=perV.length===1?[perV[0],k]:[k];draw()},pervis:()=>{const[a,b=a]=[...perV].sort();if(a)velgPeri({fra:a,til:b})},
   permnd:m=>{const f=key(dayAt(Math.max(0,age())));velgPeri({fra:[m+'-01',f].sort()[1],til:pluss(mndFlytt(m,1)+'-01',-1),m})},
