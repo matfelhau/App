@@ -10,8 +10,8 @@ async function aiGjor(id,hva,velg){
   const w=aiAlleOkter().find(o=>o.id===id)?.w||'';
   if(s==='ok'){if(hva!=='mappe')say(hva==='ny'?`Opening a new session in ${velg?'the folder':aiW(w)}.`:`Opening the session in ${velg?'the folder':aiW(w)}.`)}
   else if(s==='opptatt')say('This session is still working, or it stopped less than two minutes ago.');
-  else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='pc-tid'||pcFane!=='pcai')AIDO.ais()}
-  if(page==='pc-tid')draw();
+  else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='ai')AIDO.ais()}
+  if(page==='ai')draw();
 }
 // Programmet husker mappen til hver økt, for loggen er borte etter omtrent en måned. Id-ene sendes når det er kommet nye, og ikke mens du spiller. Økter fra før du slettet alt, er ikke med.
 let aiSendt='';
