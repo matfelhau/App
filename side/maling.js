@@ -58,19 +58,19 @@ function take(line){
   if(m.k==='t')seen(m);musFri(m);
   if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])};
-  else if(m.k==='s')start=L(m.l).filter(x=>x.n&&x.id);
+  else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
-  else if(m.k==='b')bibSett(L(m.l));
+  else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='e')say('Time can’t be tracked on this PC: '+grunn(m.m));
-  if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  pauseVakt(m);spillVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;
   try{
     if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
-    if(!loaded)await load();
+    if(!loaded){await load();hentAuto();hentDisk()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
     if(!store.off){
       await friSkriv(true);
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;
@@ -82,6 +82,6 @@ async function run(){
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
   starting=false;draw();
 }
-function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;save();draw()}
+function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;pauseSkall();save();draw()}
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#1c1e21';x.beginPath();x.roundRect(8,8,240,240,56);x.fill();[[62,62,'#fff'],[136,62,'#9b9fa5'],[62,136,'#9b9fa5'],[136,136,'#fff']].forEach(([a,b,f])=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,58,58,14);x.fill()});return c.toDataURL('image/png')}
 

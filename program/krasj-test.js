@@ -12,7 +12,8 @@ const alle=()=>execSync('ps -eo pid,args').toString().split('\n').filter(l=>l.in
 (async()=>{
  const a=await _electron.launch({executablePath:'node_modules/electron/dist/electron',args:['--no-sandbox','src/main.js'],env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_PS:H+'/pwsh.sh',ALTMULIG_URL:`http://127.0.0.1:${PORT}/x`}}),p=await a.firstWindow();
  ok('måler',await until(async()=>(await p.textContent('#stat'))==='Counter-Strike 2'));
- const bytt=async s=>{serve=s;await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check())).catch(()=>{});await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];w.isFocused=()=>false;w.show();w.emit('blur')})};
+ const bytt=async s=>{serve=s;await wait(1500);await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:',''))).catch(()=>{}); // spillet er over, ellers venter oppdateringen
+  await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check())).catch(()=>{});await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];w.isFocused=()=>false;w.show();w.emit('blur')})};
  await bytt(sign(GOD));ok('god side byttes inn',await until(()=>state().ok===GOD));await wait(3000);
  const gammel=String(a.process().pid);await bytt(sign(DARLIG,d=>d.files['index.html']='<!DOCTYPE html><h1>x</h1><script>throw Error("ødelagt")</script>'));
  ok('ødelagt side legges bort',await until(()=>state().bad.includes(DARLIG),45000));ok('starter på nytt',await until(()=>{const q=pids();return q.length&&!q.includes(gammel)}),pids());await wait(4000);
