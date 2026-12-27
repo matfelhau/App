@@ -31,7 +31,7 @@ function reddDager(D,K={}){
     if(!helTimer(x.h)){const T=erObj(x.t)?Object.values(x.t).filter(erObj):[];x.h=g?[...g.h]:Array.from({length:24},(_,i)=>add(T.map(o=>Number.isFinite(o[i])?o[i]:0)))}}
 }
 // Det samme gjelder øktene: hver må ha et spill, en start, en slutt og en lengde. Slutt eller lengde som mangler, regnes ut av den andre. Resten hentes fra kopien, men aldri flere enn det som er borte.
-const helOkt=x=>erObj(x)&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)));
+const helOkt=x=>erObj(x)&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0]));
 const helFil=d=>Object.values(d.days).every(helDag)&&(d.sess===undefined||Array.isArray(d.sess)&&d.sess.every(helOkt));
 // y er den samme økta i kopien. Den brukes bare når den slutter likt, for den kan være tatt mens økta fortsatt gikk. Pausene som er hele, blir stående og telles ikke som spilletid.
 // Er en pause ødelagt, og kopien ikke har den, vet vi ikke lenger når du var borte. Da må hele listen vekk, ellers kunne et privat bilde fra pausen bli regnet som et bilde fra spillet.
