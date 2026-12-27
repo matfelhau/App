@@ -6,7 +6,7 @@ const LYMAKS=3e4,LYDAG=1500,lyPaa=()=>!store.lyttav&&catOf('Spotify')!==HIDE;let
 const lyRen=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,120);
 // Mellom to målinger er det plassen i sangen som teller, ikke klokka. Står den stille, var det pause, og går den mer fram enn klokka, ble det spolt.
 function lySett(m,nå=Date.now()){
-  const t=lyRen(m.t),a=lyRen(m.a),al=lyRen(m.al),l=Math.round(+m.l)||0,bra=l>0&&l<36e3;if(!lyPaa()||pauset||!t)return;
+  const t=lyRen(m.t),a=lyRen(m.a),al=lyRen(m.al),l=Math.round(+m.l)||0,bra=l>0&&l<36e3;if(!lyPaa()||pauset){lySist=null;return}if(!t)return;
   const S=store.lytt||=[];let i=lySist&&S[lySist.i]?.[0]===t&&S[lySist.i][1]===a?lySist.i:S.findIndex(s=>s[0]===t&&s[1]===a);if(i<0){if(S.length>=LYMAKS)return;i=S.push([t,a,bra?l:0,al])-1;dirty=true}
   const s=S[i];if(bra&&!s[2]||al&&!s[3]){S[i]=[t,a,s[2]||(bra?l:0),s[3]||al];dirty=true}
   const len=S[i][2]||1/0,p=Math.min(len,Math.max(0,+m.p||0)),q=lySist,gikk=q?Math.max(0,(nå-q.t)/1e3):1/0,L0=q&&store.days[q.k]?.ly,legg=x=>{if(L0&&x>0){L0[q.n+2]=Math.round(Math.min(S[q.i]?.[2]||1/0,L0[q.n+2]+x));dirty=true}};
@@ -16,7 +16,8 @@ function lySett(m,nå=Date.now()){
   const k=key(nå),d=day(nå),L=d.ly||=[],n=Math.round((nå-+from(k))/1e3);
   // MAYA ble startet på nytt midt i sangen: fortsett på den samme avspillingen.
   if(!q&&L.length&&L.at(-3)===i&&p>=L.at(-1)-5&&n-L.at(-2)-L.at(-1)<600){lySist={k,n:L.length-3,i,p,t:nå};return}
-  if(L.length>=LYDAG*3)return;const h=Math.round(Math.min(p,gikk));L.push(i,Math.max(0,n-h),h);lySist={k,n:L.length-3,i,p,t:nå};dirty=true;
+  // Er det lenge siden forrige måling, vet vi bare at den spiller nå. Plassen i sangen kan være fra før pausen.
+  if(L.length>=LYDAG*3)return;const h=Math.round(Math.min(p,gikk<=60?gikk:15));L.push(i,Math.max(0,n-h),h);lySist={k,n:L.length-3,i,p,t:nå};dirty=true;
 }
 function lyTom(s){delete s.lytt;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
 function renskLytt(s){
