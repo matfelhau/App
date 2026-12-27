@@ -38,6 +38,6 @@ function maaneder(y){
     ut+=`<section class="mdk"><div>${x?mTegn(nå,x,false):`<div class="ny">${ic('lock')}<b>${mNavn(nå)}</b><span class="m">Play a game<br>to see the card</span></div>`}</div><div><h2>${mNavn(nå)} card</h2><p class="m">Only this month. It never comes back.</p><b class="mgo">${T[0]}</b><p class="m">${slutt}</p>${ruter}</div></section>`;
   }
   const F=Object.keys(M).filter(k=>k<nå&&(y==='alle'||k.startsWith(y))).sort().reverse(),tatt=F.filter(k=>mFerdig(M[k])).length+(R&&mFerdig(M[nå])?1:0);
-  if(F.length)ut+=`<section>${hdr('Cards of the month',`${tatt} of ${F.length+(R&&mFerdig(M[nå])?1:0)}${y==='alle'?'':y===iAar()?' this year':' in '+y}`)}<div class="kg al mdr">${F.map(k=>`<div>${mFerdig(M[k])&&M[k].n?mTegn(k,M[k],false):`<div class="ny">${ic('lock')}<b>Missed</b></div>`}<b>${mNavn(k,y==='alle'&&!k.startsWith(iAar()))}</b><span class="m">${mRegel(k)[1]}</span></div>`).join('')}</div></section>`;
+  if(F.length)ut+=`<section>${hdr('Cards of the month',`${tatt} of ${F.length+(R&&mFerdig(M[nå])?1:0)}${y==='alle'?'':y===iAar()?' this year':' in '+y}`)}<div class="kg al mdr">${F.map(k=>`<div>${mFerdig(M[k])&&M[k].n?mTegn(k,M[k],false):`<div class="ny">${ic('lock')}<b>${mFerdig(M[k])?'Almost ready':'Missed'}</b>${mFerdig(M[k])?'<span class="m">When this session<br>is over</span>':''}</div>`}<b>${mNavn(k,y==='alle'&&!k.startsWith(iAar()))}</b><span class="m">${mRegel(k)[1]}</span></div>`).join('')}</div></section>`;
   return ut;
 }
