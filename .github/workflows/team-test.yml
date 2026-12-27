@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || contains(github.event.head_commit.message, 'bare:hopp') && '[\"hopp\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\"]') }}" } }
     runs-on: windows-latest
     timeout-minutes: 25
     defaults: { run: { working-directory: program } }
