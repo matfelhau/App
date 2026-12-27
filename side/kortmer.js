@@ -76,7 +76,7 @@ function mVelg(ym){
 }
 const mndSett=n=>{const ym=mNaa(),før=store.mndvalg,L=samling(ym).filter(x=>x.m>=1);store.mndvalg={...før,[ym]:n};if(L[0]?.n===n)delete store.mndvalg[ym];undone=()=>store.mndvalg=før;save();draw();say(`${vis(n)} is on the ${mNavn(ym)} card.`,true)};
 const kortBunn=y=>{const[kort,L]=maaneder(y),f=ferdige(y,!!L);return kort+(L?`<div class="kto">${L}${f}</div>`:f)};
-const seAlle=(k,n)=>`<button class="lnk ksa" data-do="ktoalt" data-id="${k}" aria-expanded="${ktoAlt===k}">${ktoAlt===k?'Show fewer':`See all ${n}`}</button>`;
+const seAlle=(k,n)=>`<button class="lnk ksa" data-do="ktoalt" data-id="${k}" aria-expanded="${ktoAlt===k}">${ktoAlt===k?'Show fewer':`Show all ${n}`}</button>`;
 function renskKortMer(s){
   if(s.kmnd!==undefined&&s.kmnd!=='ruter')delete s.kmnd;if(s.kskjul!==undefined)s.kskjul=(Array.isArray(s.kskjul)?s.kskjul:[]).filter(x=>typeof x==='string');
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.entries(o):[];
