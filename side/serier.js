@@ -17,7 +17,8 @@ function serieValg(){const Y=serieAar(),nå=iAar(),v=valgtSerie();if(!Y.length)r
 function serieside(y){
   const nå=iAar(),A=serieKort(y),K=A.filter(x=>rang(x.m)!==TOM),B=A.find(x=>x.n===valgt)||K[0]||A[0],før=y===nå&&serieAar().find(a=>a<nå),låst=y<nå,F=før?serieKort(før).filter(x=>rang(x.m)!==TOM):[];
   const under=låst?'Locked. These cards never change.':'Every game starts at zero on 1 January';
-  return(A.length?kortvei(A,[],B,y,under):`<section>${hdr('Series '+y,under)}${empty(`Your ${y} cards start here. Play for 10 hours to get your first.`)}</section>`)+
+  const nytt=F.length&&new Date().getMonth()===0&&new Date().getDate()<8?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:'';
+  return nytt+(A.length?kortvei(A,[],B,y,under):`<section>${hdr('Series '+y,under)}${tomSide('layers',`No ${y===nå?'':y+' '}cards yet`,låst?'No games were tracked that year.':'Play a game for 10 hours to get its card.')}</section>`)+
   (F.length?`<section>${hdr('Series '+før,'Locked. These cards never change.',`<button class="bt" data-do="sammenlign" data-id="${før}">Compare with ${nå}</button>`)}<div class="kg al">${F.map(x=>`<button data-do="album" data-id="${esc(før+'|'+x.n)}">${kort(x,false,før+':')}</button>`).join('')}</div></section>`:'');
 }
 // Samme dato i begge årene, så januar ikke måles mot et helt år.
