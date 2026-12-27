@@ -21,7 +21,7 @@ function sbListe(){
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||Date.now()-sbSist<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
   try{const t=await desk.fs.readFile('skjermbilder:','utf8');if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}}catch(e){if(!SB){SB=[];sbNr++;nytt=true}console.warn(e)}
-  sbHenter=false;if(page==='spill'&&!sideNavn&&(nytt||spillFane()==='bilder'))soft();
+  sbHenter=false;if(page==='spill'&&(nytt||!sideNavn&&spillFane()==='bilder'))soft();
 }
 function renskBild(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(s.bild!==undefined)s.bild=obj(s.bild)?Object.fromEntries(Object.entries(s.bild).filter(([k,o])=>/^[0-9a-f]{20}$/.test(k)&&obj(o)&&(o.f||o.h||o.n)).map(([k,o])=>[k,{...o,n:typeof o.n==='string'?o.n.slice(0,80):undefined}])):{};
@@ -164,7 +164,7 @@ document.addEventListener('input',e=>{if(e.target.id==='sbz')document.querySelec
 const sbKopier=I=>desk.fs.writeFile('kopierbilder:',I.join('\n')),sbUkjent=()=>say('Couldn’t find the file. It may have been moved or deleted.');
 const sbMappe=id=>desk.fs.writeFile('visbilde:',id).catch(sbUkjent);
 const sbFinn=id=>SBV.find(x=>x.id===id),sbGjem=I=>{const skj=sbBare==='skjult';sbValgt.clear();return sbNoter(I,{h:skj?0:1},n=>`${n===1?'Picture':nf(n)+' pictures'} ${skj?'back in Screenshots':'hidden'}.`)};
-async function sbSomBilde(x){try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u))throw Error('bilde');const g=medNavn(x.n);if(await settSpillbilde(g,u))say(`This is the picture for ${g.n} now.`)}catch(e){sbUkjent()}}
+async function sbSomBilde(x){try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u))throw Error('bilde');const g=medNavn(x.n);if(await settSpillbilde(g,u)){const n=sideFor(g);if(sgInfo(n).skift)sgSett(n,{skift:undefined});say(`This is the picture for ${g.n} now.`)}}catch(e){sbUkjent()}}
 // Høyreklikk på et bilde. En bunke gjelder bildet som ligger øverst akkurat nå.
 function sbMeny(e){
   const b=e.closest?.('#view .sbo');if(!b)return null;const x=sbFinn(b.querySelector('.sbk').dataset.sb),L=SBM.get(b.dataset.bunke);if(!x||!L)return null;const g=medNavn(x.n);
