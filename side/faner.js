@@ -12,7 +12,7 @@ const faValg=()=>({peri,per,serie,valgt,dagV,filt}),faSett=v=>{if(v){peri=v.peri
 // [navn, ikon] for en fane.
 function faNavn(t){
   const[p,...R]=t.h.split('/');if(p==='spill'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}const x=medNavn(n);return[vis(x.n),spillIko(x)]}
-  if(p==='spill'&&has(FANENAVN,t.f))return[FANENAVN[t.f],ic({bib:'gamepad-2',ko:'list',tid:'chart-line',bilder:'image'}[t.f])];if(p==='challenges'&&has(UTFNAVN,t.f))return[UTFNAVN[t.f],ic({norge:'map-pin',league:'trophy',market:'trending-up',fantasy:'star',pass:'flag'}[t.f])];
+  if(p==='spill'&&has(FANENAVN,t.f))return[FANENAVN[t.f],ic({bib:'gamepad-2',ko:'list',tid:'chart-line',bilder:'image'}[t.f])];if(p==='challenges'&&t.f!=='alt'&&has(UTFNAVN,t.f))return[UTFNAVN[t.f],ic(UFIKON[t.f])];
   if(p==='pc-tid'&&t.f==='pcai')return['AI',ic('sparkles')];
   const s=FASIDER[p]||PAGES.find(q=>q[0]===p)?.slice(1);return s?[s[0],ic(s[1])]:['Overview',ic('layout-grid')];
 }
@@ -57,7 +57,7 @@ function faHent(){const x=faLukket.pop();if(!x||faL.length>=FAMAKS)return;faL.sp
 function faLenke(e){
   if(!faPaa()||menyForm()==='mob'||$('dlg').open)return false;const a=e.target.closest?.('a[href^="#"]'),b=!a&&e.target.closest?.('[data-do=undertil],#mpop [data-do=slgaa],[data-do=stitil]');if(!a&&!b)return false;let h='',f='';
   if(a)h=a.getAttribute('href').slice(1);else if(b.dataset.do==='undertil'){h='spill';f=b.dataset.id}else if(b.dataset.do==='stitil')[h,f]=b.dataset.id.split('/');else if(has(UTFNAVN,b.dataset.id)){h='challenges';f=b.dataset.id}else h=b.dataset.id;
-  if(!h)return false;if(!f&&h==='spill')f=spillFane();else if(!f&&h==='challenges')f=fane;e.preventDefault();e.stopImmediatePropagation();faNy(h,f,false);return true;
+  if(!h)return false;if(!f&&h==='spill')f=spillFane();else if(!f&&h==='challenges')f='alt';e.preventDefault();e.stopImmediatePropagation();faNy(h,f,false);return true;
 }
 document.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey)faLenke(e)},true);
 document.addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest?.('a[href^="#"],.fan'))e.preventDefault()});

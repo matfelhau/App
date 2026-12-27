@@ -51,8 +51,9 @@ function fSoyle(A,h,T,venstre,nr,av){
   return`<i class="fsy" style="height:${høy}px">${s&&h.p?R.filter(x=>x.p).sort((a,b)=>a.p-b.p).map(x=>`<s style="flex:${x.p};--c:${spillfarge(x.n)}"></s>`).join(''):''}${nr&&høy>=24?`<em>${plass(nr)}</em>`:''}</i><div class="flb ${venstre?'':'vn'}"><h6>Week ${h.w}${nr?`<span class="m">${nr===1?'Best':`${plass(nr)} best`} of ${nf(av)}</span>`:''}</h6>${[...R].sort((a,b)=>b.p-a.p).map(x=>`<span class="${x.p?'':'nul'}">${fIko(A,x.n)}<b class="el">${esc(vis(x.n))}</b>${x.k?'<em class="f2x">2x</em>':''}<u>${nf(x.p)}</u></span>`).join('')}</div>`;
 }
 // Hvor du ligger an mot forrige uke på samme ukedag og klokkeslett.
+const fSammeTid=(A,h)=>{const n=new Date,d=dayAt(7),T=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),n.getHours(),n.getMinutes());return add(fPerTil(A,h.L,h.u,key(d),T))};
 function fMot(A,f,p){
-  const h=f.hist.at(-1),u=pluss(f.uke,-7);if(h?.u!==u)return'';const n=new Date,k=key(dayAt(7)),d=dayAt(7),T=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),n.getHours(),n.getMinutes()),x=p-add(fPerTil(A,h.L,u,k,T));
+  const h=f.hist.at(-1),u=pluss(f.uke,-7);if(h?.u!==u)return'';const n=new Date,x=p-fSammeTid(A,h);
   return`<div class="fmo"><b class="${x>0?'opp':x<0?'ned':''}">${x?`${fl(Math.abs(x),'point')} ${x>0?'ahead':'behind'}`:'Level'}</b><span class="m">Compared with last ${fmt(n,{weekday:'long'})} at this time</span></div>`;
 }
 let fSist=null;

@@ -1,0 +1,110 @@
+/* League: siden. Tabellen dag for dag, pallen, tronen, hvem som får slippe inn, mestrene, boksen for et spill, og den samme ligaen for programmer. Reglene ligger i liga.js. Settes inn foran start.js av build.py. */
+// Seks spill er med av seg selv. Slipper du inn flere, er det plass til åtte.
+const LGMAKS=8;
+// lgDag er hvor mange av dagene i uka tabellen viser, og 0 er alt som er spilt. lgTit er mesteren som er åpen i listen.
+let lgApp=false,lgDag=0,lgAppHva='tid',lgTit='',lgTitAlle=false,lgMester=false,lgVent=false;
+const lgErProg=n=>!['Spill','Annet',HIDE].includes(catOf(n)),lgIko=n=>has(store.apps,n)?ico(n):spillIko(medNavn(n));
+// Året til en uke er året torsdagen ligger i, så uka over nyttår hører til ett år.
+const lgAar=u=>from(pluss(u,3)).getFullYear();
+// Den første uka som er målt fra mandag til søndag.
+function lgHelUke(){let f='';for(const k in store.days){const a=store.days[k]?.a;if(a&&(!f||k<f)&&Object.values(a).some(m=>m>0))f=k}if(!f)return'';const u=mandag(from(f));return u===f?u:pluss(u,7)}
+function lgUkeSum(u,ok){const M=new Map;for(let i=0,k=u;i<7;i++,k=pluss(k,1))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(ok(n))M.set(n,(M.get(n)||0)+m);return M}
+// Programmene møtes som spillene gjør. Ingenting lagres: hver uke er de seks du brukte mest.
+function appLiga(){
+  const SK=skjulteNavn(),ok=n=>lgErProg(n)&&!SK.has(likt(n)),uke=mandag(Date.now()),hist=[],mest=(M,min=1)=>rank(M).filter(x=>x[1]>=min).slice(0,LAG);
+  const F=new Map;for(let i=0,k=key(dayAt(27));i<28;i++,k=pluss(k,1))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(ok(n))F.set(n,(F.get(n)||0)+m);const lag=mest(F).map(x=>x[0]);
+  for(let u=lgHelUke();u&&u<uke;u=pluss(u,7)){const L=mest(lgUkeSum(u,ok));if(L.length>1)hist.push({u,L:tabell(L.map(([n,min],i)=>({n,min,forrige:i}))).map(x=>x.n),m:L[0][0]})}
+  return{uke,lag,hist,hva:lgAppHva,app:true};
+}
+// Hvem som vant hver uke det året. Uker fra før ligaen begynte, regnes ut fra timene.
+function lgVinnere(l,aar){
+  const SK=skjulteNavn(),ut=[];for(let u=lgHelUke();u&&u<l.uke;u=pluss(u,7)){if(lgAar(u)!==aar)continue;const h=l.hist.find(h=>h.u===u),m=h?h.m:l.app?'':rank(lgUkeSum(u,n=>catOf(n)==='Spill'&&!SK.has(likt(n)))).filter(x=>x[1]>=1)[0]?.[0];if(m)ut.push({u,m,h:!!h})}return ut;
+}
+// Den som har mest tid de siste sju dagene, dag for dag. Er to like, blir den som sitter der, sittende.
+function lgTrone(app){
+  const SK=skjulteNavn(),ok=n=>(app?lgErProg(n):catOf(n)==='Spill')&&!SK.has(likt(n)),n=Math.min(400,Math.max(0,age())),M=new Map,L=[];let sitter='';
+  const legg=(k,f)=>{for(const[g,m]of Object.entries(store.days[k]?.a||{}))if(ok(g))M.set(g,(M.get(g)||0)+m*f)};
+  for(let d=n;d>=0;d--){legg(key(dayAt(d)),1);legg(key(dayAt(d+7)),-1);const T=g=>Math.floor((M.get(g)||0)+1e-6);let b=sitter;for(const g of M.keys())if(T(g)>(b?T(b):0))b=g;sitter=b&&T(b)>=1?b:'';L.push(sitter)}
+  if(!sitter)return null;let dager=0;while(L.at(-1-dager)===sitter)dager++;return{n:sitter,dager,L:L.slice(-30),S:rank(M).map(([g,m])=>[g,Math.floor(m+1e-6)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]||(b[0]===sitter)-(a[0]===sitter)).slice(0,3)};
+}
+function lgTroneBoks(){
+  const t=lgTrone(lgApp);if(!t)return'';const R=[];for(const g of t.L)R.at(-1)?.g===g?R.at(-1).d++:R.push({g,d:1});
+  return`<h6>Most ${lgApp?'used':'played'}, last 7 days</h6>${t.S.map(([g,m],i)=>`<div class="ttr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${dur(m)}</b></div>${i?`<p class="m lgto">${dur(t.S[0][1]-m+1)} takes the throne</p>`:''}`).join('')}<h6 class="lgtd">On the throne, last ${t.L.length===1?'day':t.L.length+' days'}</h6><div class="lgts">${R.map(x=>`<i style="flex:${x.d};background:${x.g?spillfarge(x.g):'var(--fill)'}" title="${x.g?esc(vis(x.g)):'Nobody'}, ${fl(x.d,'day')}"></i>`).join('')}</div><p class="m lgte"><span>${pspenn(key(dayAt(t.L.length-1)),key(dayAt(t.L.length-1)))}</span><span>Today</span></p>`;
+}
+// Uker på rad med det samme: vunnet, samme plass, eller slått den nest beste. Bare ferdige uker der begge er spilt.
+function lgRekke(H){
+  const F=h=>new Set(h.L.filter(n=>minutter(n,h.u,7)>=1)),s=H.at(-1);if(!s)return null;const S=H.slice(-60).map(h=>({h,F:F(h)})),antall=f=>{let n=0;while(n<S.length&&f(S.at(-1-n)))n++;return n},pl=s.L.map((n,i)=>({n,i,k:antall(x=>x.h.L[i]===n&&x.F.has(n))})).filter(x=>x.k>=3);
+  if(pl[0]?.i===0)return{n:s.L[0],t:`has won the league ${fl(pl[0].k,'week')} in a row`};const b=pl.sort((a,b)=>b.k-a.k)[0];if(b)return{n:b.n,t:`has been ${['first','second','third','fourth','fifth','sixth','seventh','eighth'][b.i]} ${fl(b.k,'week')} in a row`};
+  const P=s.L.slice(0,-1).map((n,i)=>({n,m:s.L[i+1],k:antall(x=>x.F.has(n)&&x.F.has(s.L[i+1])&&x.h.L.indexOf(n)<x.h.L.indexOf(s.L[i+1]))})).sort((a,b)=>b.k-a.k)[0];return P?.k>=3?{n:P.n,t:`has beaten ${vis(P.m)} ${fl(P.k,'week')} in a row`}:null;
+}
+/* ---------- Uka som vises ---------- */
+function lgVisning(l){
+  const fjor=l.app?null:ifjor(l),i=l.hist.findIndex(h=>h.u===lgUke),iFjor=i<0&&fjor?.u===lgUke,nå=i<0&&!iFjor;if(nå)lgUke='';
+  const uke=nå?l.uke:lgUke,h=iFjor?fjor:l.hist[i],hva=nå?lHva(l):has(LHVA,h.h)?h.h:'tid',slutt=nå?1-until(uke):7;if(lgDag>=slutt)lgDag=0;
+  const F=(nå?l.hist.at(-1):iFjor?null:l.hist[i-1])?.L,N=lgDag||7,T=lgDag?stillingAv(nå?l.lag:h.L,F||[],uke,hva,N):nå?stilling(l,uke,hva):ferdigUke(h);
+  return{fjor,i,iFjor,nå,uke,h,hva,slutt,F,N,T,S:T.filter(x=>x.min>=1)};
+}
+const lgBilde=(l,n)=>{if(l.app)return`<span class="bi uten" style="--t:${spillfarge(n)}">${ico(n,'stor')}</span>`;const x=medNavn(n);VIST.set(x.id,x);return spillPynt(x)};
+// De tre beste med bildet sitt. Play kommer når du peker på dem, og navnet åpner boksen for spillet.
+function lgPall(l,v){
+  if(v.S.length<3)return'';const V=LHVA[v.hva][4];
+  return`<div class="pll">${[1,0,2].map(i=>{const x=v.T[i],g=!l.app&&v.nå&&!lgDag?medNavn(x.n):null;return`<div class="p${i+1}">${lgNavn(l,x.n)}<span class="m">${x.min>=1?V(x.val):'No time yet'}</span><div class="plb">${lgBilde(l,x.n)}<em aria-label="Number ${i+1}">${i+1}</em>${g?.s==='ok'&&!kjorer(g)?spillKnapp(g):''}</div></div>`}).join('')}</div>`;
+}
+const lgNavn=(l,n)=>l.app?`<b class="el">${esc(vis(n))}</b>`:`<button class="lgn el" data-do="lgspill" data-id="${esc(n)}" title="See ${esc(vis(n))} in the league">${esc(vis(n))}</button>`;
+function lgTopp(l,v){
+  const{fjor,uke,nå,hva}=v,valgt=lgUke||l.uke,linje=(u,vinner,n=ukeNavn(u))=>`<button data-do="lguke" data-id="${u===l.uke?'':u}" aria-current="${u===valgt}"><span>${u===l.uke?'This week':n}</span>${vinner?ico(vinner):''}</button>`,navn=nå?'This week':v.iFjor?fjor.navn:ukeNavn(uke),leder=nå&&!lgDag?v.S.length?v.T[0].n:'':(t=>t[0]?.min>=1?t[0].n:'')(stilling(l,l.uke));
+  const hel=lgHelUke(),tittel=l.hist.length||fjor?`<span class="kalw lgw"><button class="lgb" data-do="lgapne" id="lgb" aria-expanded="${lgApen}">${navn}${ic('chevron-down')}</button>${lgApen?`<span class="kal meny lgm" role="group" aria-label="Choose a week">${linje(l.uke,leder)}${[...l.hist].reverse().map(h=>linje(h.u,h.u<hel?'':h.m)).join('')}${fjor?`<hr>${linje(fjor.u,fjor.m,fjor.navn)}`:''}</span>`:''}</span>`:navn;
+  const hvem=nå?`<div class="ss" role="group" aria-label="What wins">${Object.entries(LHVA).filter(([k])=>!l.app||k!=='okt').map(([k,x])=>`<button data-do="lhva" data-id="${k}" aria-pressed="${k===hva}">${x[0]}</button>`).join('')}</div>`:'',halv=!v.iFjor&&hel&&uke<hel?'. Not a full week':'';
+  const D=[...WD.slice(0,v.slutt-1).map((t,i)=>[i+1,t]),[0,nå?'Now':WD[6]]],dager=v.slutt>1?`<div class="vk lgdg" role="group" aria-label="How the table stood after each day">${D.map(([k,t])=>`<button data-do="lgdag" data-id="${k}" aria-pressed="${k===lgDag}">${t}</button>`).join('')}</div>`:'<span></span>',tr=nå?lgTrone(l.app):null;
+  return hdr(tittel,(lgDag?`As it stood when ${fmt(from(pluss(uke,lgDag-1)),{weekday:'long'})} was over`:nå?LHVA[hva][1]:pspenn(uke,pluss(uke,6))+(hva==='tid'?'':`. ${LHVA[hva][1]}`))+halv,hvem)+`<div class="lgx">${dager}${tr?`<button class="lgt9" data-do="lgtrone" aria-label="On the throne, last 7 days: ${esc(vis(tr.n))}, for ${fl(tr.dager,'day')}">${ico(tr.n)}<span>On the throne, last 7 days: <b>${esc(vis(tr.n))}</b>, ${tr.dager<2?'since today':`for ${fl(tr.dager,'day')}`}</span></button>`:''}</div>`+lgPall(l,v);
+}
+function ligaTabell(l,v,fare){
+  const{T,S,hva,nå,iFjor,uke,F,N,i}=v,V=LHVA[hva],topp=Math.max(1,...T.map(x=>x.val)),spiller=nå&&!lgDag&&(playing()?.n||aapentSpill()?.n),DV=dagerVunnet(T.map(x=>x.n),uke,N),sum=add(T.map(x=>x.min))||1;lgTab={T,hva,uke};
+  // Poengene fra alle ukene til og med den som vises. De følger alltid tida, uansett hva som ga plassene.
+  const M=new Map(),pl=x=>M.set(x.n,(M.get(x.n)||0)+x.p),før=nå?l.hist:l.hist.slice(0,Math.max(0,i));if(!iFjor){før.forEach(h=>ferdigUke(h,true).forEach(pl));(nå||lgDag?hva==='tid'?T:stillingAv(T.map(x=>x.n),F||[],uke,'tid',N):ferdigUke(v.h,true)).forEach(pl)}
+  const pil=(x,j)=>{const f=F?F.indexOf(x.n):-1,d=f<0?0:f-j,t=`${d>0?'Up':'Down'} ${fl(Math.abs(d),'place')} since the week before`;return d?`<i class="lpl ${d>0?'opp':'ned'}" role="img" title="${t}" aria-label="${t}">${ic(d>0?'arrow-up':'arrow-down')}</i>`:'<i class="lpl"></i>'};
+  // Plassen de siste fem ukene, den nyeste til høyre. En uke uten spilling er en strek.
+  const U=iFjor?[]:[...før.slice(-4).map(h=>({u:h.u,L:h.L,N:7})),{u:uke,L:T.map(x=>x.n),N}],ruter=n=>U.length<2?'':`<span class="lgf">${U.map(h=>{const p=h.L.indexOf(n)+1,på=p&&minutter(n,h.u,h.N)>=1;return`<i ${på&&p===1?'class="lgf1"':''} title="${h.u===l.uke?'This week':ukeNavn(h.u)}: ${på?plass(p):p?`not ${l.app?'used':'played'}`:'not in the league'}">${på?p:'–'}</i>`}).join('')}</span>`;
+  const K=[l.app?'Program':'Game',V[2],'Of its usual','Won','Points',...(iFjor?[]:['All weeks'])],farger=ulikeFarger(T.map(x=>x.n)),andel=x=>hva==='tid'?x.min/sum:x.val/(add(T.map(x=>x.val))||1);
+  const stripe=hva!=='okt'&&S.length>1?`<div class="lga" role="img" aria-label="${esc(S.map(x=>`${vis(x.n)} ${nf(andel(x)*100)}%`).join(', '))}">${T.map((x,j)=>x.min>=1?`<i style="flex:${Math.max(.004,andel(x))};background:${farger[j]}" data-tip="${esc(`${vis(x.n)}\t${nf(andel(x)*100)}%`)}"></i>`:'').join('')}</div>`:'';
+  const r=iFjor?null:lgRekke(nå?l.hist:l.hist.slice(0,i+1));
+  return stripe+`<div class="scroll"><table class="lgta"><thead><tr>${K.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${T.map((x,j)=>{const p=avVanlig(x,uke),b=x.val>=1?Math.max(2,x.val/topp*100):0;return`<tr class="${!j&&S.length?'en':fare&&x===fare?'ut':''}" data-lhvem="${esc(x.n)}" tabindex="0" aria-label="${esc(ligaDuell(T,hva,x.n).map(d=>d.t+' '+d.d).join(', '))}"><td><div class="n"><em>${j+1}</em>${pil(x,j)}${lgIko(x.n)}<div>${lgNavn(l,x.n)}${ruter(x.n)}</div></div></td><td><button class="lgt" data-do="lgokt" data-id="${esc(x.n)}" title="${l.app?'See the days':'See the sessions'}" style="--c:${farger[j]}"><span>${V[4](x.val)}${hva==='tid'&&x.min>=1?`<em>${nf(x.min/sum*100)}%</em>`:''}</span><i><u style="width:${b}%"></u>${spiller===x.n?`<s style="left:${Math.max(2,b)}%"></s>`:''}</i></button></td><td>${p===null?'<span class="m" title="Too early to say">Too early</span>':`<span class="${p>=125?'opp':p<=75?'ned':''}">${p>999?'Over 999':nf(p)}%</span>`}</td><td>${DV.get(x.n)}</td><td><b>${x.p}</b></td>${iFjor?'':`<td>${nf(M.get(x.n))}</td>`}</tr>`}).join('')}</tbody></table></div>${r?`<p class="lgrk">${ic('flame')}<span><b>${esc(vis(r.n))}</b> ${esc(r.t)}</span></p>`:''}`;
+}
+/* ---------- Venter, og mestrene ---------- */
+const lgFire=n=>minutter(n,key(dayAt(27)),28),lgSistSpilt=n=>Object.keys(store.days).filter(k=>store.days[k]?.a?.[n]>=1).sort().at(-1)||'';
+// Den som må ut når ligaen er full: færrest timer de fire siste ukene, og er to like, den som er lengst siden.
+const lgUt=l=>l.lag.length<LGMAKS?'':[...l.lag].sort((a,b)=>lgFire(a)-lgFire(b)||lgSistSpilt(a).localeCompare(lgSistSpilt(b)))[0];
+function lgVenter(l){
+  const SK=skjulteNavn(),W=venter(l,key(dayAt(-1))).filter(x=>!SK.has(likt(x.n))),inne=new Set([...l.lag,...W.map(x=>x.n)].flatMap(n=>navnene(medNavn(n)))),B=BIB.length?synlige().filter(x=>x.s==='ok'&&x.min<1&&!navnene(x).some(n=>inne.has(n))).map(x=>({n:fNavn(x),x})):[],A=[...W,...B],ut=lgUt(l),L=lgVent?A:A.slice(0,3);
+  const sp=n=>{const k=lgSistSpilt(n),d=k?-until(k):0;return d<1?'Played today':d===1?'Played yesterday':`Last played ${fl(d,'day')} ago`};
+  return hdr('Waiting to get in',A.length?ut?'Eight games are in, so one has to leave':'Most played first':'',A.length>3?`<button class="lnk" data-do="lgvent">${lgVent?'Show fewer':`Show all ${A.length}`}</button>`:'')+(L.map(x=>`<div class="hl lgin">${x.x?spillIko(x.x):ico(x.n)}<div><b class="el">${esc(vis(x.n))}</b><span class="m">${x.x?'Not played yet':sp(x.n)}</span></div><button class="bt" data-do="lgslipp" data-id="${esc(x.n)}" aria-label="Let ${esc(vis(x.n))} in${ut?`, ${esc(vis(ut))} leaves`:''}">Let in${ut?`, ${esc(vis(ut))} leaves`:''}</button></div>`).join('')||empty('Every game you play is already in the league.'));
+}
+function lgMestre(l){
+  let aar=lgAar(l.uke),V=lgVinnere(l,aar);const nytt=!V.length&&lgVinnere(l,aar-1).length;if(nytt)V=lgVinnere(l,--aar);
+  const M=new Map;for(const v of V)M.set(v.m,(M.get(v.m)||0)+1);const R=rank(M),L=lgMester?R:R.slice(0,3);
+  return hdr(`Champions ${aar}`,M.size?nytt?`The first one in ${aar+1} is crowned on Sunday night`:'Most weeks on top':'',R.length>3?`<button class="lnk" data-do="lgmester">${lgMester?'Show fewer':'Show all'}</button>`:'')+(L.map(([n,k])=>{const å=lgTit===n,U=V.filter(v=>v.m===n).reverse(),S=lgTitAlle?U:U.slice(0,6);return`<button class="hl lgc" data-do="lgtit" data-id="${esc(n)}" aria-expanded="${å}">${ico(n)}<div><b class="el">${esc(vis(n))}</b></div><b>${fl(k,'week')}</b>${ic('chevron-down')}</button>${å?`<p class="m lgu">${k===1?'Week':'Weeks'} ${S.map(v=>v.h?`<button data-do="lguke" data-id="${v.u}" title="See week ${week(from(v.u))}">${week(from(v.u))}</button>`:week(from(v.u))).join(', ')}${U.length>S.length?` <button data-do="lgtitalle">Show all</button>`:''}</p>`:''}`}).join('')||empty('The first champion is crowned on Sunday night.'));
+}
+/* ---------- Boksen for et spill ---------- */
+// Kampene mot et annet spill, fra ukene der begge var med.
+function lgMot(l,a,b){let v=0,u=0,t=0;for(const h of l.hist)if(h.L.includes(a)&&h.L.includes(b)){const T=ferdigUke(h),x=T.find(q=>q.n===a),y=T.find(q=>q.n===b);if(x.min<1&&y.min<1)continue;const d=x.val-y.val;Math.abs(d)<LHVA[has(LHVA,h.h)?h.h:'tid'][3]?u++:d>0?v++:t++}return{v,u,t}}
+function lgSpill(n){
+  const l=liga();if(!l||venterPåFil())return;const x=medNavn(n),aar=lgAar(l.uke),vant=lgVinnere(l,aar).filter(v=>v.m===n).length,rad=(a,b)=>`<div class="lgq"><span>${a}</span><b>${b}</b></div>`;VIST.set(x.id,x);
+  let best=null,sum=0,ant=0;const f=førsteUke(n);for(let u=f;u&&u<=l.uke;u=pluss(u,7)){const m=minutter(n,u,7);if(!best||m>best.m)best={u,m};if(u<l.uke){sum+=m;ant++}}
+  const M=l.lag.filter(g=>g!==n).map(g=>({g,...lgMot(l,n,g)}));
+  $('dlg').innerHTML=`<div class="f lgs"><button class="lx" data-do="close" aria-label="Close" title="Close">${ic('x')}</button><div class="lgsh">${spillPynt(x)}<div><h2>${esc(vis(n))}</h2><p class="m">${fl(vant,'week')} won in ${aar}</p></div></div>${best?.m>=1?rad('Best week',`${dur(best.m)}, ${best.u===l.uke?'this week':ukeNavn(best.u).replace(/^W/,'w')}`)+(ant?rad('A normal week',dur(sum/ant)):''):`<p class="m">Not played yet.</p>`}${M.map(o=>rad(`Against ${esc(vis(o.g))}`,o.v+o.u+o.t?`${nf(o.v)} won, ${nf(o.t)} lost${o.u?`, ${nf(o.u)} even`:''}`:'Not met yet')).join('')}<div class="end"><a class="bt bk" href="${sideAdr(sideFor(x))}" data-lgut>Open game page</a></div></div>`;
+  if(!$('dlg').open)$('dlg').showModal();settBilder();
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-lgut]'))$('dlg').close()});
+function lgSlipp(n){
+  const l=liga();if(!l||l.lag.includes(n))return;const før={uke:l.uke,lag:[...l.lag],ut:{...l.ut}},ut=lgUt(l);if(ut){l.lag[l.lag.indexOf(ut)]=n;l.ut[ut]=l.uke}else l.lag.push(n);
+  undone=()=>{const x=store.league;if(x?.uke===før.uke){x.lag=før.lag;x.ut=før.ut}};if(loaded)save();draw();say(`${vis(n)} is in the league${ut?`, and ${vis(ut)} is out`:''}.`,true);
+}
+const LGBDO={lgapp:k=>{lgApp=k==='a';lgUke='';lgDag=0;lgApen=false;lgTit='';draw()},lgdag:k=>{lgDag=+k;draw()},lgtrone:()=>{const e=document.querySelector('.lgt9');if(e)tittFast&&tittVed==='trone'?tittBort():tittVis(e,'trone',lgTroneBoks(),true)},lgspill:lgSpill,lgslipp:lgSlipp,lgvent:()=>{lgVent=!lgVent;draw()},lgmester:()=>{lgMester=!lgMester;draw()},lgtit:n=>{lgTit=lgTit===n?'':n;lgTitAlle=false;draw()},lgtitalle:()=>{lgTitAlle=true;draw()}};
+function ligaside(){
+  const under=`Week ${week(new Date)}. Ends Sunday at midnight.`,valg=`<section class="lgv"><div class="ss" role="group" aria-label="Who plays">${[['s','Games'],['a','Apps']].map(([k,t])=>`<button data-do="lgapp" data-id="${k}" aria-pressed="${(k==='a')===lgApp}">${t}</button>`).join('')}</div></section>`;
+  const l=lgApp?appLiga():liga();
+  if(lgApp&&l.lag.length<3)return[under,valg+`<section>${hdr('League of programs','The six you use most meet every week')}${empty('Starts when you have used three programs.')}</section>`];
+  if(!l||l.lag.length<3)return[under,valg+`<section>${hdr('League','Six games meet every week. The one you play most wins')}${(()=>{const G=[...new Set([...(l?l.lag:[]),...venter({lag:l?l.lag:[],ut:{}},key(dayAt(-1))).map(x=>x.n)])].slice(0,2),u=mandag(Date.now());return G.map((n,i)=>`<div class="hl"><em>${i+1}</em>${ico(n)}<div><b class="el">${esc(n)}</b><span class="m">${dur(minutter(n,pluss(u,-21),28))} in the last four weeks</span></div></div>`).join('')+empty(G.length?`Play ${G.length===1?'two more games':'one more game'} to start the league.`:'League starts when you have three games.')})()}</section>`];
+  const v=lgVisning(l),fare=!l.app&&v.nå&&!lgDag&&l.lag.length>=LAG&&venter(l,key(dayAt(-1))).length&&v.S.length>=4?v.T.at(-1):null,topp=lgTopp(l,v),tab=ligaTabell(l,v,fare);
+  return[under,valg+`<div class="lgom"><section class="lgo1">${topp}</section><section class="lgo2">${l.app?'':`<div>${lgVenter(l)}</div>`}<div>${lgMestre(l)}</div></section><section class="lt tb lgo3">${tab}</section></div>${ukeForUke(l,v.nå&&!lgDag?v.T:stilling(l,l.uke))}`];
+}

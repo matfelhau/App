@@ -14,7 +14,7 @@ function renskVarsler(s){
 }
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
 function varsle(t,{id,T,s='',n,k,stille}){
-  if(demo||!loaded)return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
+  if(demo||!loaded||t==='utfordring'&&utfSkjult(k?.[1]==='liga'?'league':'market'))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
   // Kort og rekorder står i varselet om økten, så Windows aldri viser to på rad.
   const iOkt=t==='kort'&&vValg('okt').w&&(n||etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
   if(v.w&&!stille&&!g&&!playing()&&!iOkt)if(id==='maaling')winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});else desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});if(!v.m)return;
