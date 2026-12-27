@@ -1,5 +1,6 @@
 name: Ytelse
 on:
+  workflow_dispatch:
   push:
     branches: ['claude/project-thread-fva5jk']
     paths: ['.github/workflows/ytelse.yml', 'program/ytelse.ps1']
