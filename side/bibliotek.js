@@ -16,9 +16,11 @@ function renskBibliotek(s){
   if(s.bilder!==undefined)s.bilder=tekst(s.bilder,/^spillbilde-\w+\.txt$/);if(s.samme!==undefined){s.samme=tekst(s.samme,/./);for(const k in s.samme)if(has(s.samme,s.samme[k]))delete s.samme[k]}if(s.butikk!==undefined)s.butikk=tekst(s.butikk,/^\w+$/);
 }
 // Ett kort per spill. Spillet kjennes igjen på mappen programmet ligger i, og på navnet når mappen ikke hjelper.
-function bibliotek(){
+// Mens siden tegnes, brukes den samme listen hele veien (bibBuf i ko.js).
+const bibliotek=()=>bibBuf?bibBuf.B||=bibLag():bibLag();
+function bibLag(){
   const S=Object.keys(store.apps).filter(n=>n!==undefined&&store.apps[n]),tid=new Map,sist=new Map,G=new Map;
-  for(const k in store.days)for(const n in store.days[k].a){const v=store.days[k].a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1)sist.set(n,Math.max(sist.get(n)||0,+from(k)))}for(const x of store.sess)sist.set(x.n,Math.max(sist.get(x.n)||0,x.e));
+  for(const k in store.days){const a=store.days[k].a,t=+from(k);for(const n in a){const v=a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1&&!(sist.get(n)>=t))sist.set(n,t)}}for(const x of store.sess)sist.set(x.n,Math.max(sist.get(x.n)||0,x.e));
   for(const e of BIB){if((store.butikkerAv||[]).includes(e.b))continue;
     const d=e.d.toLowerCase().replace(/\\+$/,'')+'\\',al=sammeSom(e.n),l=likt(al),m=al!==e.n&&S.includes(al)?al:S.find(n=>d.length>4&&String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>likt(n)===l)||'';if(m&&catOf(m)===HIDE)continue;
     const g=m?'m:'+m:'l:'+l,x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?vis(al):e.n,m,k:[e]})}
