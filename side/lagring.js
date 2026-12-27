@@ -23,13 +23,30 @@ async function lesHjelp(feil=''){
   box('MAYA can’t open your numbers',`<div class="lsh"><p>The file is there, but Windows doesn’t let MAYA read it. Another program may be using it, or the disk may be damaged. MAYA keeps trying, and nothing is tracked until it works.</p>${feil?`<p class="fm" role="alert">${esc(feil)}</p>`:''}${k?`<p class="m">The newest copy ${k.dag?`goes up to ${esc(fmt(from(k.dag),{weekday:'long',day:'numeric',month:'long'}))}`:'has no days yet'}. If you use it, the file stays in the same folder under another name.</p><div class="end"><button type="button" class="bt bk" id="lsk">Use the copy</button></div>`:'<p class="m">There is no copy to use instead.</p>'}</div>`);
   if(k)$('lsk').focus();if(k)$('lsk').onclick=async()=>{$('dlg').close();if(loaded)return;try{await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))try{await desk.fs.rename(FILE,DIR+`/data-ulest-${Date.now()}.json`)}catch(e){return lesHjelp('The file couldn’t be moved: '+grunn(e).replace(/\.$/,'')+'. Try again in a moment.')}}run()};
 }
+// En dag må ha minutter for hvert program og 24 timer, ellers stopper både tegningen og målingen. Mangler det noe, hentes dagen fra kopien, eller timene regnes ut på nytt fra det hvert program har.
+const erObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),helMin=v=>Number.isFinite(v)&&v>-1,helTall=o=>erObj(o)&&Object.values(o).every(helMin),helTimer=h=>Array.isArray(h)&&h.length===24&&h.every(Number.isFinite),helDag=x=>erObj(x)&&helTall(x.a)&&helTimer(x.h);
+function reddDager(D,K={}){
+  for(const k of Object.keys(D)){const x=D[k],g=helDag(K[k])?K[k]:null;if(helDag(x))continue;if(!erObj(x)){if(g)D[k]=g;else delete D[k];continue}
+    if(!erObj(x.a))x.a=g?{...g.a}:{};for(const n in x.a)if(!helMin(x.a[n])){if(helMin(g?.a[n]))x.a[n]=g.a[n];else delete x.a[n]}
+    if(!helTimer(x.h)){const T=erObj(x.t)?Object.values(x.t).filter(erObj):[];x.h=g?[...g.h]:Array.from({length:24},(_,i)=>add(T.map(o=>Number.isFinite(o[i])?o[i]:0)))}}
+}
+// Det samme gjelder øktene: hver må ha et spill, en start, en slutt og en lengde. Slutt eller lengde som mangler, regnes ut av den andre. Resten hentes fra kopien, men aldri flere enn det som er borte.
+const helOkt=x=>erObj(x)&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)));
+const helFil=d=>Object.values(d.days).every(helDag)&&(d.sess===undefined||Array.isArray(d.sess)&&d.sess.every(helOkt));
+function reddOkter(d,K){
+  if(d.sess===undefined)return;const k=Array.isArray(K?.sess)?K.sess.filter(helOkt):[];if(!Array.isArray(d.sess)){d.sess=k;return}
+  const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)){if(Number.isFinite(x.s)){if(!(Number.isFinite(x.m)&&x.m>=0))x.m=(x.e-x.s)/6e4;if(!(x.e>=x.s))x.e=x.s+x.m*6e4}if(x.b!==undefined)delete x.b}helOkt(x)?L.push(x):borte++}
+  if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
+}
 async function load(){
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=t===null?null:tolk(t),k=null;
-  if(d)await kopier(d);
+  // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
+  if(d&&!helFil(d)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;reddDager(d.days,K?.days);reddOkter(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
+  else if(d)await kopier(d);
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
-    k=await finnKopi();if(k){d=k.d;const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
+    k=await finnKopi();if(k){d=k.d;reddDager(d.days);reddOkter(d);const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
     else if(t!==null)say('The saved file was damaged. It has been kept, and the app started fresh.');
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }

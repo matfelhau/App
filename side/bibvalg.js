@@ -33,7 +33,7 @@ const bibRute=(L,o={})=>bform==='liste'?`<div class="bli">${bkHode()}${L.map(x=>
 const bibDel=(t,m='',i='')=>`<h3 class="bgr">${i&&ic(i)}${t}${m?`<span class="m">${m}</span>`:''}</h3>`;
 const skjulteSpill=()=>{const B=bibliotek(),S=new Map;for(const n of store.skjulte||[]){const x=medNavn(n,B);if(!S.has(x.id))S.set(x.id,{x,n})}return[...S.values()]};
 function bibside(){
-  const A=synlige(),I=A.filter(x=>x.s==='ok'),SK=skjulteSpill();if(bvalg!=='skjult'||!SK.length)bvalg='inst';bfRammer();osRammer();prSum(A);
+  const A=synlige(),I=A.filter(x=>x.s==='ok'),SK=skjulteSpill();if(bvalg!=='skjult'||!SK.length)bvalg='inst';bfRammer();osRammer();prSum(A);hentEide();
   const skj=bvalg==='skjult',L=skj?SK.map(s=>s.x):A,q=likt(bsok),filt=!skj&&!!bfAntall(),B=butikkListe(I.length?I:L),nye=x=>bsort==='sist'&&erNy(x),forsl=!skj&&bfForslag(bsok).length,S=[...L].sort((a,b)=>nye(b)-nye(a)||BIBSORT[bsort](a,b)).filter(x=>(!q||navnene(x).some(n=>n.includes(q)))&&(!filt||bfTreff(x)));
   // Passer det du skriver bare til et forslag, blir spillene stående til du har valgt.
   if(q&&!S.length&&forsl)S.push(...[...L].sort(BIBSORT[bsort]).filter(x=>!filt||bfTreff(x)));
