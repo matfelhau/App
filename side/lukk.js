@@ -1,10 +1,10 @@
 /* Your PC now, More: hva som bruker minnet, og en knapp som lukker ett program om gangen. Settes inn foran start.js av build.py. */
 // Programmet blir bedt om å lukke seg, slik krysset i vinduet gjør, og kan spørre om å lagre først. Det tvinges aldri.
 const LUKKER=new Map; // programnavn med små bokstaver → når det ble bedt om å lukke seg
-const ALDRI=/^(maya|alt ?mulig|electron|explorer|steam|steamwebhelper|epicgameslauncher|epicwebhelper|riotclient\w*|hyp|hoyoplay|ubisoftconnect|upc|eadesktop|battle\.net|galaxyclient|msedgewebview2|applicationframehost|textinputhost|shellexperiencehost|searchhost|startmenuexperiencehost|systemsettings|taskmgr|dwm|vgtray|vgc|faceit\w*|.*anticheat.*|be(service|client).*)$/i;
+const ALDRI=/^(maya|alt ?mulig|electron|explorer|steam|steamwebhelper|epicgameslauncher|epicwebhelper|riotclient\w*|hyp|hoyoplay|ubisoftconnect|upc|eadesktop|battle\.net|galaxyclient|msedgewebview2|applicationframehost|textinputhost|shellexperiencehost|searchhost|startmenuexperiencehost|systemsettings|taskmgr|dwm|vgtray|vgc|faceit\w*|.*anticheat.*|be(service|client).*|windowsterminal|openconsole|conhost|cmd|powershell|powershell_ise|pwsh|bash|wsl\w*|ubuntu\w*|mintty|alacritty|wezterm\S*|putty|hyper|tabby|warp|msiexec|\w*(setup|install|unins)\w*|xboxpcapp|winstore\.app|itch|minecraftlauncher)$/i;
 const filnavn=n=>(has(store.apps,n)?store.apps[n].p||'':'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
 const erSpillprosess=n=>{const l=n.toLowerCase();return has(GAMES,l)||Object.keys(store.apps).some(a=>catOf(a)==='Spill'&&(filnavn(a)===l||likt(a)===likt(n)))};
-const kanLukkes=n=>demo?['Google Chrome','Discord','Claude','Spotify'].includes(n):!!child&&/^[\w .+()&-]{1,60}$/.test(n)&&!ALDRI.test(n)&&!ingenLukk.test(n)&&!erSpillprosess(n)&&VINDU.has(n.toLowerCase());
+const kanLukkes=n=>demo?['Google Chrome','Discord','Claude','Spotify'].includes(n):!!child&&/^[\w .+()&-]{1,60}$/.test(n)&&!ALDRI.test(n)&&!erSpillprosess(n)&&VINDU.has(n.toLowerCase());
 const visProsess=n=>Object.keys(store.apps).find(a=>filnavn(a)===n.toLowerCase())||n;
 function minneListe(){
   const T=perf?.top||[],M=T[0]?.[1]||1;for(const[n,t]of LUKKER)if(Date.now()-t>6e4||!T.some(x=>x[0].toLowerCase()===n))LUKKER.delete(n);

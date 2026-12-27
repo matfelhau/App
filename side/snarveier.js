@@ -1,6 +1,13 @@
 /* ---------- Snarveier ---------- */
-const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u)||/^spill:./.test(u);
-function launch(l){
+const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u)||/^spill:./.test(u)||/^side:[a-z-]+$/.test(u);
+// adresse() gjør det du skrev eller limte inn om til {u, n}, eller gir null. streng tar bare nettadresser og mapper, ikke navn på programmer.
+const UGYLDIG='Couldn’t find that program. Pick one from the list, or type a web address or a folder like C:\\Games.';
+function adresse(t,streng){
+  let u=t;const a=!streng&&start.find(x=>x.n.toLowerCase()===t.toLowerCase());if(a)return{u:'app:'+a.id,n:a.n};if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)&&!(streng&&!/\.[a-z]{2,}(\/|$)/i.test(u)))u='https://'+u;
+  if(!/^https?:/i.test(u)&&!/^[a-z]:\\/i.test(u)||!okUrl(u))return null;try{return{u,n:/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop()}}catch{return null}
+}
+function launch(l,stille){
+  if(erSide(l)){location.hash=l.u.slice(5);return}if(demo&&stille)return;
   if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);
   if(/^spill:/.test(l.u))return startLenke(l);
   const[c,a]=/^http/i.test(l.u)?['rundll32.exe',['url.dll,FileProtocolHandler',l.u]]:['explorer.exe',[l.u.startsWith('app:')?'shell:AppsFolder\\'+l.u.slice(4):l.u]];
@@ -8,10 +15,7 @@ function launch(l){
 }
 function linkForm(g=''){
   const G=[...new Set(store.links.map(l=>l.g).filter(Boolean))];
-  $('dlg').innerHTML=`<form id="lf"><h2>New shortcut</h2><label>Program, web address or folder<input class="in" id="lu" list="sa" required placeholder="${start.length?'For example Steam':'https:// or C:\\Games'}"><datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist></label><label>Name, optional<input class="in" id="ln" maxlength="40"></label><label>Group, optional<input class="in" id="lg" maxlength="30" value="${esc(vis(g))}" list="gr" placeholder="For example Game night"><datalist id="gr">${G.map(g=>`<option value="${esc(vis(g))}">`).join('')}</datalist></label><p id="le" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();
-  $('lf').onsubmit=e=>{e.preventDefault();let u=$('lu').value.trim(),n=$('ln').value.trim();const a=start.find(x=>x.n.toLowerCase()===u.toLowerCase());
-    if(a){n||=a.n;u='app:'+a.id}else if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;
-    if(!okUrl(u)||u.startsWith('app:')&&!a){$('le').hidden=false;$('le').textContent='Couldn’t find that program. Pick one from the list, or type a web address or a folder like C:\\Games.';return}
-    n||=/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop();store.links.push({id:uid(),n,u,g:G.find(g=>vis(g)===$('lg').value.trim())||$('lg').value.trim()});save();$('dlg').close();draw()};
+  $('dlg').innerHTML=`<form id="lf"><h2>New shortcut</h2><label>Program, web address or folder<input class="in" id="lu" list="sa" required placeholder="${start.length?'For example Steam':'https:// or C:\\Games'}"><datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist></label><label>Name, optional<input class="in" id="ln" maxlength="40"></label><label>Group, optional<input class="in" id="lg" maxlength="30" value="${esc(vis(g))}" list="gr" placeholder="For example Game night"><datalist id="gr">${G.map(g=>`<option value="${esc(vis(g))}">`).join('')}</datalist></label><p id="le" class="fm" role="alert" hidden></p><h3>Pages in MAYA</h3><div class="gsi">${SNSIDER().map(([k,n,i])=>`<button type="button" class="bt" data-do="nyside" data-id="${esc(k+'\n'+g)}">${ic(i)}${n}</button>`).join('')}</div><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();
+  $('lf').onsubmit=e=>{e.preventDefault();const a=adresse($('lu').value.trim());if(!a){$('le').hidden=false;$('le').textContent=UGYLDIG;return}const u=a.u,n=$('ln').value.trim()||a.n;store.links.push({id:uid(),n,u,...(n!==a.n&&/^app:/.test(u)?{p:a.n}:{}),g:G.find(g=>vis(g)===$('lg').value.trim())||$('lg').value.trim()});save();$('dlg').close();draw()};
 }
 
