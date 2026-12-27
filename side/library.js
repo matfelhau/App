@@ -11,7 +11,7 @@ const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
 function spillBilde(x){
   if(!own)return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa));const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte'),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?bilde('steam:'+s.id,()=>desk.fs.readFile('steambilde:'+s.id)):null;
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte'),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?bilde('steam:'+s.id,()=>desk.fs.readFile('steambilde:'+s.id)):null;
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
