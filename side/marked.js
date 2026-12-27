@@ -2,7 +2,7 @@
 // Det finnes én ekte pris. Fallet på 7 % er fordelt jevnt over døgnet, så prisen ved midnatt er den samme som før. Tallet på skjermen beveger seg bare mellom to ekte priser.
 // store.selgved={spill: {p: tallet, opp: om prisen skal stige til det, t: sjekket fram til}}
 const dagdel=(T,k=key(T))=>{const a=+from(k),b=+from(pluss(k,1));return Math.max(0,Math.min(1,(T-a)/(b-a)))},tre=x=>x.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3}),kr3=x=>Math.round(x*1000)/1000;
-let prvis='d',pSist={g:'',v:0,t:0},selgUt=null;try{if(localStorage.getItem('altmulig-prisvis')==='m')prvis='m'}catch{}
+let pSist={g:'',v:0,t:0},selgUt=null;
 // Minuttene av et spill som var spilt den dagen fram til et klokkeslett. Øktene gir formen, og dagens tall gir summen.
 function dagBit(g,k,S=store.sess.filter(x=>x.n===g)){
   const a=+from(k),b=+from(pluss(k,1)),M=has(store.days[k]?.a||{},g)?store.days[k].a[g]:0,L=S.filter(x=>x.e>a&&x.s<b).map(x=>({x,v:x.m/Math.max(1,aktiv(x,x.s,x.e)),s:Math.max(a,x.s),e:Math.min(b,x.e)})),til=T=>L.reduce((s,o)=>s+(T>o.s?aktiv(o.x,o.s,Math.min(T,o.e))*o.v:0),0),tot=til(b);
@@ -26,13 +26,14 @@ function selgNaar(o,g,K,nå=Date.now()){
 let selgSist=0;
 function selgSjekk(nå=Date.now()){
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
-  if(demo||!loaded||!Object.keys(selgved()).length||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
+  if(demo||!loaded||![selgved(),kjopved(),mandagsk()].some(o=>Object.keys(o).length)||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
   for(const g of Object.keys(selgved())){
     const o=store.selgved[g],har=eier(g);if(!har||catOf(g)!=='Spill'||!K.has(g)){selgFjern(g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}
-    const x=selgNaar(o,g,K,nå);if(!x){o.t=nå;continue}
-    store.market.push([x.t,g,-har,kr3(x.p)]);selgFjern(g);const d=key(x.t)===key(nå)?`at ${klok(x.t)}`:`on ${fmt(x.t,{weekday:'long',day:'numeric',month:'long'})} at ${klok(x.t)}`;
+    const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;const x=selgNaar({...o,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=nå;continue}
+    store.market.push([x.t,g,-har,kr3(x.p)]);autoHandlet(g,x.t);selgFjern(g);const d=key(x.t)===key(nå)?`at ${klok(x.t)}`:`on ${fmt(x.t,{weekday:'long',day:'numeric',month:'long'})} at ${klok(x.t)}`;
     varsle('utfordring',{id:'salg'+x.t+g,n:g,T:`Sold ${fl(har,'share')} of ${vis(g)}`,s:`For ${nf(x.p,2)} coins each, ${d}`,k:['Show','marked']});save();
   }
+  kjopSjekk(K,nå);
 }
 const lesTall=v=>{const t=String(v).trim().replace(',','.');return/^\d+(\.\d+)?$|^\.\d+$/.test(t)?Math.round(+t*100)/100:NaN};
 // Hva som skjer med tallet som er skrevet inn. gyldig er falsk når knappen skal være av.
@@ -55,24 +56,16 @@ const visPris=(g,p)=>pSist.g===g&&!demo&&Date.now()-pSist.t<4e3&&Date.now()>=pSi
 function prisTikk(){
   const E=document.querySelectorAll('[data-pris]');if(!E.length||!pSist.g){clearInterval(prisKl);prisKl=0;return}if(document.hidden)return;
   const K=kurser();if(!K.has(pSist.g))return;const nå=Date.now(),p=naa(K,pSist.g),d=p-pSist.v,sov=nå-pSist.t>4e3||nå<pSist.t;pSist.t=nå;pSist.v=sov||Math.abs(d)<.0015||matchMedia('(prefers-reduced-motion:reduce)').matches?p:kr3(pSist.v+d*(.2+Math.random()*.6));
-  for(const e of E){const t=tre(pSist.v);if(e.textContent!==t)e.textContent=t}
+  // De små hoppene er bare for øyet, og de står stille mens et spill er foran.
+  const rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||!!playing(),v0=rolig?pSist.v:Math.max(10,pSist.v+(Math.random()-.5)*Math.max(.006,pSist.v*4e-4));
+  for(const e of E){const t=tre(v0),før=+e.textContent.replaceAll(',','');if(e.textContent===t)continue;e.textContent=t;e.className=v0>før?'blo':'bln';setTimeout(()=>e.isConnected&&(e.className=''),420)}
   const T=document.querySelector('[data-tjent]'),v=T&&tjenerNaa(pSist.g);if(v)T.textContent=tjentTall(v.sum);
 }
 // Klokka går bare mens et slikt tall vises.
 let prisKl=0;const prisStart=()=>{prisKl||=setInterval(prisTikk,1000)};
 /* ---------- Dagen i dag, og handlene ---------- */
-// Punktene for det du har kjøpt og solgt. Hva og hvor mye står i boksen for dagen.
-const handelPunkter=H=>H.map(h=>`<i class="hpk ${h.n<0?'s':'b'}" style="left:${h.x}%;top:${h.y}%"></i>`).join('');
 // Første dagen et spill er på børsen. Da begynner dagen når det først ble spilt.
 const førsteDag=(K,g)=>{const P=K.get(g);return!!P&&P.slice(0,-1).every(p=>p===10)};
-function prisDag(K,g){
-  const nå=Date.now(),k=key(nå),B=prisBane(K,g,k),d0=new Date(+from(k)),t=h=>+new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),h),ny=førsteDag(K,g),f=ny&&store.sess.find(x=>x.n===g&&x.e>t(0)),start=f?Math.max(t(0),f.s):t(0);
-  const h0=f?new Date(start).getHours():0,h1=f?Math.min(24,Math.max(h0+2,new Date(nå).getHours()+1)):24,a=t(h0),b=h1===24?+from(pluss(k,1)):t(h1),hopp=Math.max(1,Math.ceil((h1-h0)/4)),V=[];for(let T=start;T<nå;T+=3e5)V.push([T,B(T)]);V.push([nå,naa(K,g)]);
-  const P=V.map(v=>v[1]),lo=Math.min(...P),hi=Math.max(...P),st=[.1,.2,.5,1,2,5,10,20,50,100].find(s=>(hi-lo+s*.4)/s<=4)||200,A=Math.max(0,Math.floor((lo-st*.2)/st)*st),Y=Math.max(A+st,Math.ceil((hi+st*.1)/st)*st),x=T=>(T-a)/(b-a)*100,y=v=>100-(v-A)/(Y-A)*100,d='M'+V.map(v=>x(v[0]).toFixed(2)+' '+y(v[1]).toFixed(2)).join('L');
-  const timer=Array.from({length:h1-h0},(_,i)=>h0+i).map(h=>[h,Math.max(start,t(h))]).filter(([h,T])=>T<=nå&&(!f||T>start||h===h0)),merker=Array.from({length:Math.floor((h1-h0)/hopp)+1},(_,i)=>h0+i*hopp);
-  return`<div id="plot" class="pdag">${Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/(Y-A)*100}%"><em>${nf(A+i*st,st<1?1:0)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".2"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${d}L${x(nå)} 100L${x(start)} 100Z" fill="url(#fade)"/><path class="c" d="${d}"/></svg>
-  ${timer.map(([h,T])=>`<div class="col" tabindex="0" role="img" style="left:${x(T)}%;width:${100/(h1-h0)}%" data-tip="${klok(T)}\nPrice\t${tre(B(T))}${h&&T>start&&(o=>o>=.5?`\nPlayed the hour before\t${dur(o)}`:'')(dagBit(g,k)(T)-dagBit(g,k)(t(h-1)))||''}"><u style="top:${y(B(T))}%"></u></div>`).join('')}${merker.map(h=>`<s class="pdx" style="left:${h===24?100:x(t(h))}%">${p2(h%24)}:00</s>`).join('')}<i class="lvp" style="left:${x(nå)}%;top:${y(P.at(-1))}%;animation-delay:-${nå%2000}ms"></i></div>`;
-}
 // Hvorfor prisen ble som den ble: øktene den dagen, prisen før og etter, og det du handlet.
 function prisHvorfor(K,g,k){
   const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=handler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
@@ -94,4 +87,4 @@ function nykommer(K,G){
 // Snittprisen på andelene du har nå. Selger du alt og kjøper igjen, begynner den på nytt.
 function kostnad(g){let n=0,k=0;for(const[,s,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(s===g){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k}
 let mandel=0;
-const MARKDO={mkjopny:g=>{if(handle(g,1))say(`Bought 1 share of ${g} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()},prvis:k=>{prvis=k;try{localStorage.setItem('altmulig-prisvis',k)}catch{}draw()},mdel:d=>{mandel=+d;antall=Math.max(1,Math.floor(ubrukt()*d/naa(kurser(),aksje)+1e-9));draw()},selgendre:()=>{const o=selgved()[aksje];selgUt={g:aksje,v:o?String(o.p):''};draw();$('savp')?.select()}};
+const MARKDO={mkjopny:g=>{if(handle(g,1))say(`Bought 1 share of ${g} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()},mdel:d=>{mandel=+d;antall=Math.max(1,Math.floor(ubrukt()*d/naa(kurser(),aksje)+1e-9));draw()},selgendre:()=>{const o=selgved()[aksje];selgUt={g:aksje,v:o?String(o.p):''};draw();$('savp')?.select()}};
