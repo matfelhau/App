@@ -16,12 +16,12 @@ spill(){
   `<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`+toLiten()+mineGrafer()+toMaaneder(f)+merkdel()+spillene()];
 },
 'pc-tid'(){
-  const N=len(),e=pB(),sk=skift(),tot=span(e+N-1,e),C=rank(group(e+N-1,e,'','c')),days=Math.min(N,Math.max(1,age()+1-e)),A=group(e+N-1,e,'','a');
+  const N=len(),e=pB(),sk=skift(),tot=span(e+N-1,e),days=Math.min(N,Math.max(1,age()+1-e));
   // Prosenten står ved tallet, og timene under. Fra null finnes ingen prosent.
-  const card=(i,h,n,c,nr)=>{const f=c?'c:'+c:'',m=c?span(e+N-1,e,f):tot,was=sk?span(e+N-1+sk,e+sk,f):0,b=c?rank(group(e+N-1,e,f,'a'))[0]:null,d=Math.round(m)-Math.round(was);return[i,h,nr?toppHode(nr,c):n,dur(m),sk&&was<1&&m>=1?'<span class="d up">New</span>':delta(m,was),sk&&(was>=1||m>=1)?d?`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${førT(1)}`:`The same as ${førT(1)}`:c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':`${dur(tot/days)} a day on average`]};
-  return['PC time',`You have used the PC for ${dur(iDag(''))} today.`,period(),
+  const card=(i,h,n,c,nr)=>{const f=c?'c:'+c:'',m=c?span(e+N-1,e,f):tot,was=sk?span(e+N-1+sk,e+sk,f):0,b=c?rank(group(e+N-1,e,f,'a'))[0]:null,d=Math.round(m)-Math.round(was),ord=pcOrd(f),tekst=t=>ord?`<span class="el">${t}</span>${ord}`:t;return[i,h,nr?toppHode(nr,c):n,dur(m),sk&&was<1&&m>=1?'<span class="d up">New</span>':delta(m,was),tekst(sk&&(was>=1||m>=1)?d?`${dur(Math.abs(d))} ${d>0?'more':'less'}${ord?'':' than '+førT(1)}`:ord?'The same':`The same as ${førT(1)}`:c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':`${dur(tot/days)} a day on average`)]};
+  return['PC time',`You have used the PC for ${dur(iDag(''))} today.`,pcPeriode(),
   kpi([card('monitor','bl','On the PC',''),...topptyper().map((c,i)=>card(TIKON[c]||'layers',hueC(c),'',c,i+1))])+
-  two(chart('','PC time over time'),A.size&&tot>0?ringen(C,tot):hdr('Where the time goes',plab())+empty('Types show up once the app has tracked for a while.'))+merAv()+progDel()];
+  two(chart('','PC time over time'),ringen())+merAv()+progDel()];
 },
 okter:()=>oktside(),
 samlekort(){
