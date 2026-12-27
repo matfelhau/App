@@ -8,21 +8,28 @@ permissions:
 # Maskinen har ikke skjermkort, så dette prøver bare at skriptet virker, ikke hvor raskt det er.
 jobs:
   windows:
+    strategy: { fail-fast: false, matrix: { del: [fps, lyd] } }
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - shell: powershell
+        env: { DEL: "${{ matrix.del }}" }
         run: |
           Start-Process powershell -ArgumentList '-NoProfile -File opptak\vindu.ps1'
           for($i=0;$i -lt 40 -and -not(Test-Path vindu.txt);$i++){Start-Sleep 1}
           if(Test-Path vindu-feil.txt){ Get-Content vindu-feil.txt }
           Start-Sleep 2;$h=(Get-Content vindu.txt).Trim()
-          ./opptak/opptak-test.ps1 -Prove -Vindu $h -Sekunder 10
-          ./opptak/opptak-test.ps1 -Prove -Bare
-          Get-ChildItem opptak -Recurse -Include *.log,*.csv | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName -Tail 25 }
+          if($env:DEL -eq 'fps'){ ./opptak/opptak-test.ps1 -Prove -Vindu $h -Sekunder 10 }
+          else{
+            # Maskinen har ikke lydkort. Tjenesten startes, og resten av svaret sier hva som gikk.
+            Start-Service AudioEndpointBuilder,Audiosrv; Get-Service Audiosrv | Out-String
+            Get-CimInstance Win32_SoundDevice | Select-Object Name,Status | Out-String
+            Start-Process powershell -ArgumentList '-NoProfile -File opptak\tone.ps1'
+            ./opptak/opptak-test.ps1 -Prove -Bare }
+          Get-ChildItem opptak -Recurse -Include *.log | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName -Tail 25 }
           $r=Get-ChildItem opptak -Recurse -Filter resultat.txt | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
-          if(-not($r -match 'SAMLET') -or $r -match 'feilet'){ throw 'Testen ga ikke et helt resultat' }
+          if($r -match 'Opptaket feilet' -or -not($r -match 'SAMLET|Ferdig')){ throw 'Testen ga ikke et helt resultat' }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: opptak, path: "opptak/resultat*/**" }
+        with: { name: "opptak-${{ matrix.del }}", path: "opptak/resultat*/**" }

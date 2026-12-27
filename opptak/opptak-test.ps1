@@ -50,6 +50,16 @@ $kam=@([IO.File]::ReadAllLines($sjekk,[Text.Encoding]::UTF8)|ForEach-Object{if($
 Skriv ('Kameraer: '+$(if($kam){$kam -join ', '}else{'ingen'}));Remove-Item $sjekk -ErrorAction SilentlyContinue
 if(-not $Prove -and $kam -and -not $Kamera){for($i=0;$i -lt $kam.Count;$i++){Write-Host "  $($i+1): $($kam[$i])"};$s=Read-Host 'Skriv tallet for å ta med kameraet i den siste runden, eller trykk Enter for uten';if($s -match '^\d+$' -and [int]$s -ge 1 -and [int]$s -le $kam.Count){$Kamera=$kam[[int]$s-1]}}
 
+# Lyd: spillet er alltid med. Mikrofonen og Discord bare hvis du svarer ja.
+Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path $her 'lyd.cs')))
+$mik=$false;$disc=0
+if($Bare){
+  if($Prove){$mik=$true}else{
+    $mik=(Read-Host 'Ta med mikrofonen? Skriv J for ja, eller trykk Enter for nei') -match '^[jy]'
+    # Det øverste Discord-programmet eier alle de andre, og lyden kommer fra ett av dem.
+    $dp=@(Get-CimInstance Win32_Process -Filter "Name LIKE 'Discord%.exe'");$rot=$dp|Where-Object{$_.ParentProcessId -notin $dp.ProcessId}|Select-Object -First 1
+    if($rot -and (Read-Host 'Ta med Discord? Da blir stemmene til de andre tatt opp også. Skriv J for ja, eller trykk Enter for nei') -match '^[jy]'){$disc=[int]$rot.ProcessId}}}
+
 # Finn spillet: et vindu som står foran i åtte sekunder. Vanlige programmer som Discord og nettleseren hoppes over.
 $ikkeSpill='^(discord.*|explorer|chrome|msedge.*|firefox|opera.*|brave|vivaldi|arc|zen|steam|steamwebhelper|epicgameslauncher|battle\.net|hyp|hoyoplay|launcher|riotclient.*|medal.*|obs64|spotify|slack|teams|ms-teams|whatsapp.*|telegram|claude|chatgpt|code|cursor|notepad.*|taskmgr|applicationframehost|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|lockapp|nvidia.*|alt mulig|maya|electron|minecraftlauncher)$'
 if(-not $Prove){$ikkeSpill=$ikkeSpill -replace '\)\$$','|powershell|pwsh|cmd|conhost|openconsole|windowsterminal)$'}
@@ -71,9 +81,10 @@ $r=New-Object Vin+R;[void][Vin]::GetClientRect($h,[ref]$r);Skriv "Program: $navn
 if(-not $Bare -and $navn -match '^(VALORANT|League of Legends|LeagueClient|GenshinImpact|YuanShen|StarRail|ZenlessZoneZero|2XKO|FortniteClient|EscapeFromTarkov|RustClient)'){Skriv 'Dette spillet har streng juksebeskyttelse. Bruk den andre testen, som bare tar opp vinduet.';if(-not $Prove){Read-Host 'Trykk Enter for å lukke'|Out-Null};exit 1}
 function Opptak($fil,$sek){
   $f="gfxcapture=hwnd=$($h.ToInt64()):max_framerate=60:width=1920:height=1080:resize_mode=scale_aspect:capture_cursor=1"
+  $f+=",setpts='PTS+0*if(eq(N,0),print(RTCTIME),0)'"
   if(-not $gpu){$f+=',hwdownload,format=bgra,format=nv12'}
   # Maskinen hos GitHub har ikke skjermkort, så der prøves alt annet med et vanlig vindusopptak når skjermfangsten ikke går.
-  $inn="-filter_complex `"$f[v]`" -map [v]";if($script:gdi){$inn="-f gdigrab -framerate 30 -i title=Opptaksprove -vf scale=1920:1080,format=nv12"}
+  $inn="-filter_complex `"$f[v]`" -map [v]";if($script:gdi){$inn="-f gdigrab -framerate 30 -i title=Opptaksprove -vf scale=1920:1080,format=nv12,setpts='PTS+0*if(eq(N,0),print(RTCTIME),0)'"}
   $rate=if($kode -like 'av1*'){'8M'}elseif($kode -like 'hevc*'){'12M'}else{'20M'}
   $p=Start-Process $ff -ArgumentList "-hide_banner -y -v info -stats_period 5 $inn -c:v $kode -b:v $rate -maxrate $rate -bufsize $rate -g 120 -t $sek -movflags +frag_keyframe+empty_moov `"$fil`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$fil.log";[void]$p.Handle;$p}
 if($Prove){$fp=Join-Path $ut 'wgc.mp4';$q=Opptak $fp 3;$q.WaitForExit();$script:gdi=$q.ExitCode -ne 0;Skriv "Skjermfangst i Windows her: $(if($script:gdi){'nei, bruker vindusopptak til prøven'}else{'ja'})"}
@@ -95,7 +106,26 @@ function Dom($fil,$p,$sek){
   Skriv ("  Opptak: {0} bilder på {1} s, {2:n1} MB, {3:n1} GB i timen, {4:n0} s svart" -f $n,$sek,$mb,($mb/$sek*3600/1024),$sv);return $true}
 
 if($Bare){
-  $fil=Join-Path $ut 'opptak.mp4';$p=Opptak $fil 20;$ok=Dom $fil $p 20;Pip 3;Skriv $(if($ok){'Ferdig. Se på opptak.mp4: er det spillet?'}else{'Ferdig, men opptaket virket ikke.'})
+  $sek=20;$spor=@([pscustomobject]@{navn='Game';hva='Spillet';l=(New-Object Lyd ([int]$spid),(Join-Path $ut 'lyd-spill.wav'))})
+  if($disc){$spor+=[pscustomobject]@{navn='Discord';hva='Discord';l=(New-Object Lyd $disc,(Join-Path $ut 'lyd-discord.wav'))}}
+  if($mik){$spor+=[pscustomobject]@{navn='Microphone';hva='Mikrofonen';l=(New-Object Lyd 0,(Join-Path $ut 'lyd-mikrofon.wav'))}}
+  Start-Sleep 1;$v0=[int64]([DateTime]::UtcNow.Ticks-621355968000000000)/10
+  $fil=Join-Path $ut 'bilde.mp4';$p=Opptak $fil $sek;$ok=Dom $fil $p $sek;foreach($x in $spor){$x.l.Slutt()}
+  # Første bilde skriver klokka i loggen. Da kan lyden legges på riktig sted.
+  $m=[regex]::Match((Get-Content "$fil.log" -Raw),'(?m)^\[[^\]]*setpts[^\]]*\]\s*([\d.]{12,})');if($m.Success){$v0=[double]::Parse($m.Groups[1].Value,[Globalization.CultureInfo]::InvariantCulture)}else{Skriv '  Fant ikke tiden for første bilde, så lyd og bilde kan være litt forskjøvet.'}
+  $god=@();foreach($x in $spor){$l=$x.l
+    if($l.Feil){Skriv "  Lyd, $($x.hva): feilet, $($l.Feil)";continue}
+    $db=if($l.Topp){[math]::Round(20*[math]::Log10($l.Topp/32768),0)}else{$null}
+    Skriv "  Lyd, $($x.hva): $([math]::Round($l.Bilder/48000,1)) s, $(if($null -eq $db){'helt stille'}else{"sterkeste lyd $db dB"}), startet $([math]::Round(($v0-$l.Start)/1000)) ms før bildet";$god+=$x}
+  if($ok -and $god){
+    # Først alt blandet, for vanlige spillere hører bare det første sporet. Så hvert spor for seg.
+    $inn="-i `"$fil`"";$flt='';$blanding='';$kart='';$navnene='-metadata:s:a:0 handler_name="All" -metadata:s:a:0 title="All"';$n=0
+    foreach($x in $god){$n++;$d=($v0-$x.l.Start)/1e6;$t=([math]::Abs($d)).ToString('0.000000',[Globalization.CultureInfo]::InvariantCulture);$inn+=if($d -ge 0){" -ss $t -i `"$($x.l.Fil)`""}else{" -itsoffset $t -i `"$($x.l.Fil)`""}
+      $flt+="[$($n):a]asplit=2[m$n][s$n];";$blanding+="[m$n]";$kart+=" -map [s$n]";$navnene+=" -metadata:s:a:$n handler_name=`"$($x.navn)`" -metadata:s:a:$n title=`"$($x.navn)`""}
+    $flt+="$($blanding)amix=inputs=$($n):normalize=0:duration=longest[alt]";$ferdig=Join-Path $ut 'opptak.mp4'
+    $r=Kjor $ff "-hide_banner -y $inn -filter_complex `"$flt`" -map 0:v -map [alt]$kart -c:v copy -c:a aac -b:a 160k -t $sek -movflags +faststart $navnene `"$ferdig`"" "$ferdig.log"
+    if($r -eq 0){Skriv "  Lyd og bilde er satt sammen, med $($n+1) lydspor";Remove-Item $fil;foreach($x in $god){Remove-Item $x.l.Fil}}else{Skriv "  Lyd og bilde feilet sammen: $((Get-Content "$ferdig.log"|Select-Object -Last 3) -join ' ')"}}
+  Pip 3;Skriv $(if($ok){'Ferdig. Spill av opptak.mp4: hører du spillet, og passer lyden med bildet?'}else{'Ferdig, men opptaket virket ikke.'})
 }else{
   $uten=@();$med=@()
   for($i=1;$i -le 4;$i++){
