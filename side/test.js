@@ -48,6 +48,7 @@ const D='~/AppData/Local/AltMulig/data.json';
  const p=await mk(1440,1000,{'~/AppData/Local/Spilldagbok/okter.json':JSON.stringify({v:1,sessions:[{n:'Valheim',s:t0,m:90}]})});
  ok('venter på Kom i gang',await p.textContent('#tb')==='Get started');await p.click('#tb');await p.clock.runFor(100);
  ok('eksempeldata borte',!(await p.textContent('#stat')).includes('Sample'));ok('Spilldagbok hentet',(await p.textContent('#msg')).includes('Imported 1 session'));
+ {const q=await mk(1000,800,{'~/AppData/Local/Spilldagbok/okter.json':JSON.stringify({v:1,sessions:[{n:'Valheim',s:+new Date('2026-12-24T23:50:00+01:00'),m:80}]})});await q.click('#tb');await q.clock.runFor(200);const d=await q.evaluate(()=>JSON.parse(window.__F['~/AppData/Local/AltMulig/data.json'])),A=d.days['2026-12-24'],B=d.days['2026-12-25'];ok('økt over midnatt deles på dag og time',A.a.Valheim===10&&A.h[23]===10&&B.a.Valheim===70&&B.h[0]===60&&B.h[1]===10&&d.sess.length===1,JSON.stringify([d.days,d.sess]));await q.close()}
  const send=o=>p.evaluate(o=>window.__send(o),o);
  const cs={k:'t',n:'cs2',p:'D:\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\cs2.exe',d:'',t:'',i:900};
  for(let i=0;i<=120;i++){await send(cs);await p.clock.runFor(5000)}
