@@ -250,10 +250,10 @@ while($true){
     if(m[4]){const r=await dialog.showOpenDialog(win,{title:'Choose the folder',properties:['openDirectory']});if(r.canceled||!r.filePaths[0])return'avbrutt';mappe=r.filePaths[0]}if(!erMappe(mappe))return'flyttet';
     if(m[3]==='mappe')return await shell.openPath(mappe)?'flyttet':'ok';if(m[3]==='fortsett'&&Date.now()-x.t<12e4)return'opptatt';
     const n=m[1]==='c'?'claude':'codex',d=finnProgram(n);if(!d)return'uten';const K=[n,...(m[3]==='ny'?[]:m[1]==='c'?['--resume',x.id]:['resume',x.id])],env={...process.env,PATH:(process.env.PATH||'')+path.delimiter+d};
-    // cmd ser i arbeidsmappen før PATH. Ligger det en fil med samme navn der, skal den ikke kjøres.
-    if(['.exe','.cmd','.bat','.com'].some(e=>fs.existsSync(path.join(mappe,n+e))))env.NoDefaultCurrentDirectoryInExePath='1';
+    // cmd ser ellers i arbeidsmappen før PATH, og da kunne en fil i et prosjekt fra nettet ha kjørt i stedet. Derfor full sti til cmd, og beskjed om å la mappen være. Det gjelder også det claude selv starter gjennom cmd.
+    env.NoDefaultCurrentDirectoryInExePath='1';
     if(!win32){global.__aiokt={K,mappe};return'ok'}
-    return new Promise((ja,nei)=>{const p=spawn('cmd.exe',['/d','/c','start','""','cmd.exe','/k',...K],{cwd:mappe,env,windowsHide:true,windowsVerbatimArguments:true,stdio:'ignore'});p.on('error',nei);p.on('close',k=>k?nei(Error('EIO: terminal')):ja('ok'))})};
+    return new Promise((ja,nei)=>{const cmd=path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),p=spawn(cmd,['/d','/c','start','""',`"${cmd}"`,'/k',...K],{cwd:mappe,env,windowsHide:true,windowsVerbatimArguments:true,stdio:'ignore'});p.on('error',nei);p.on('close',k=>k?nei(Error('EIO: terminal')):ja('ok'))})};
   // En snarvei til ett spill, på skrivebordet eller i startmenyen. Steam og Epic får sin egen adresse, resten starter gjennom MAYA. Adressen lages her, aldri av siden, og en fil som finnes, byttes bare når siden sier «bytt».
   const snarvei=t=>{const o=JSON.parse(t),n=String(o.n||'').replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80).replace(/[. ]+$/,''),id=String(o.id||'');if(!n||!id||id.length>200||!['skrivebord','start'].includes(o.hvor))throw Error('EINVAL: shortcut');
     const mappe=!win32?path.join(HOME,o.hvor==='start'?'Start Menu':'Desktop'):o.hvor==='start'?path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs'):app.getPath('desktop'),u=/^\d{1,20}$/.test(o.steam||'')?'steam://rungameid/'+o.steam:/^[\w.-]+:[\w.-]+:[\w.-]+$/.test(o.epic||'')?`com.epicgames.launcher://apps/${o.epic.split(':').join('%3A')}?action=launch&silent=true`:'',f=path.join(mappe,n+(u?'.url':'.lnk')),har=fs.existsSync(f);if(har&&!o.bytt)return'finnes';
