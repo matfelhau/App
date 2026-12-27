@@ -1,22 +1,25 @@
 /* Boksen som kommer når du peker på en rad eller en fane, eller trykker på et tall. Én boks for hele appen. Settes inn foran start.js av build.py. */
 // Står boksen fast, er den åpnet med et trykk, og den lukkes med Escape eller et trykk utenfor.
 let tittVed='',tittFast=false,tittOm=0;
-const tittBort=()=>{clearTimeout(tittOm);tittVed='';tittFast=false;const b=$('titt');if(b)b.hidden=true};
-function tittVis(e,id,html,fast=false){
+const tittBort=()=>{clearTimeout(tittOm);tittVed='';tittFast=false;const b=$('titt');if(b){b.hidden=true;if(b.popover)b.removeAttribute('popover')}};
+// side: ved siden av i stedet for under. I et vindu som ligger øverst, må boksen løftes over det.
+function tittVis(e,id,html,fast=false,side=false){
   clearTimeout(tittOm);let b=$('titt');if(!html)return tittBort();if(!b){b=document.createElement('div');b.id='titt';b.className='meny';document.body.append(b)}
-  b.innerHTML=html;b.hidden=false;b.classList.toggle('fast',fast);tittVed=id;tittFast=fast;const r=e.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
+  b.innerHTML=html;b.hidden=false;b.classList.toggle('fast',fast);if(e.closest('dialog')){b.popover='manual';b.showPopover()}else if(b.popover)b.removeAttribute('popover');tittVed=id;tittFast=fast;const r=e.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
   b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';b.style.top=(r.bottom+6+h>innerHeight-8&&r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';
+  if(side){b.style.left=(r.right+10+w<=innerWidth-8?r.right+10:Math.max(8,r.left-w-10))+'px';b.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top))+'px'}
 }
 // Det det går an å peke på: [velgeren, ventetiden, innholdet]. Id er teksten som skiller dem fra hverandre.
-const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei]];
+const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei],
+  ['.ks.alle [data-do=kort] .kort',400,e=>mBoks(e.closest('[data-do]').dataset.id),e=>'mester'+e.closest('[data-do]').dataset.id,true],['li[data-mmnd]',250,e=>mMndBoks(e.dataset.mmnd),e=>'mmnd'+e.dataset.mmnd]];
 function tittPek(m){
-  if(tittFast)return;const t=m?.closest?.('.lgt')?null:TITT.map(([v,ms,f,id])=>{const e=m?.closest?.(v);return e&&{e,ms,f,id:id(e)}}).find(Boolean);
-  if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,t.f(t.e))};t.ms?tittOm=setTimeout(vis,t.ms):vis();
+  if(tittFast)return;const t=m?.closest?.('.lgt')?null:TITT.map(([v,ms,f,id,side])=>{const e=m?.closest?.(v);return e&&{e,ms,f,id:id(e),side}}).find(Boolean);
+  if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,t.f(t.e),false,t.side)};t.ms?tittOm=setTimeout(vis,t.ms):vis();
 }
 document.addEventListener('pointermove',e=>tittPek(e.target));document.addEventListener('focusin',e=>e.target.matches?.(':focus-visible')&&tittPek(e.target));
 document.addEventListener('scroll',e=>e.target.id!=='titt'&&tittBort(),true);addEventListener('hashchange',tittBort);addEventListener('resize',tittBort);document.documentElement.addEventListener('pointerleave',()=>!tittFast&&tittBort());
-document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt'))tittBort()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tittVed&&!$('titt')?.hidden){e.stopImmediatePropagation();tittBort()}});
+document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,[data-do=kplass]'))tittBort()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tittVed&&!$('titt')?.hidden){e.stopImmediatePropagation();e.preventDefault();tittBort()}});
 // Stillingen i en utfordring, når du peker på fanen.
 function faneTitt(k){
   const rad=(a,b,c='')=>`<div class="ttr"><span>${a}</span><b class="${c}">${b}</b></div>`,sp=(n,v,i)=>`<div class="ttr">${i?`<em>${i}</em>`:''}${ico(n)}<span class="el">${esc(vis(n))}</span><b>${v}</b></div>`,topp=t=>`<h6>${t}</h6>`,tom=t=>`<p class="m">${t}</p>`;
