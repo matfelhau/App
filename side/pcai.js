@@ -29,7 +29,7 @@ function aiside(){
   const kort=`<div class="kp aikp">${tall('AI, '+aiPer(),dur(tot),mot(tot,sk?span(a+sk,e+sk,'c:AI'):0),pcOrd('c:AI'))}${par.map(n=>[n,span(a,e,'a:'+n)]).map(([n,m])=>tall(esc(vis(n)),dur(m),mot(m,sk?span(a+sk,e+sk,'a:'+n):0))).join('')}${tall(x&&!c?'Codex sessions':x?'AI sessions':'Claude Code sessions',nf(O.length),x&&c?`${nf(c)} in Claude Code, ${nf(x)} in Codex`:F?mot(O.length,F.length,nf):'')}</div>`;
   const P=punkter(til,e),S=par.map(n=>({n:vis(n),f:spillfarge(n),D:P.map(p=>span(p.a,p.b,'a:'+n)/(p.a-p.b+1))})),noe=S.some(s=>s.D.some(m=>m>=1));
   const graf=`<section class="aig">${hdr(par.map(n=>esc(vis(n))).join(' and '),P.some(p=>p.a>p.b)?'Minutes a day, on average':'',`<div class="aileg">${S.map(s=>`<span><i style="background:${s.f}"></i>${esc(s.n)}</span>`).join('')}</div>`)}${noe&&P.length>1?linjer(S,P,{flate:true}):noe?`<div class="aien">${S.map(s=>`<div><i style="background:${s.f}"></i><b>${esc(s.n)}</b><span>${dur(s.D[0])}</span></div>`).join('')}</div>`:empty('AI shows up here once you have used Claude or ChatGPT in this period.')}${aiUker(par)}</section>`;
-  return['PC time',`You have used AI for ${dur(iDag('c:AI'))} today.`,pcPeriode(),pcFaner()+kort+graf+aiDogn(par,til,e)+aiKode(a,e,O)];
+  return['PC time',`You have used AI for ${dur(iDag('c:AI'))} today.`,pcPeriode(),pcFaner()+kort+graf+aiDogn(par,til,e)+aiKode(a,e,O)+maFelt(a,e)];
 }
 /* ---------- Når på dagen ---------- */
 // Minuttene i hver time, snitt per dag i perioden. Dager uten timer per program er ikke med.

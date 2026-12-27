@@ -51,7 +51,7 @@ while($true){ $i++;
   elseif($n -match '^(chrome|msedge|firefox|brave|opera|vivaldi|arc|zen)$'){ $tit=[string][AltMulig.Win]::Title(); $ns=$nsfast; $kand=''; try{ foreach($r in [IO.File]::ReadAllLines($nsfil)){ if($r.StartsWith('?')){ $kand=$r.Substring(1) }elseif($r){ $ns+=$r } } }catch{}; $tag=[string](Nettsted $tit $ns); if($kand -and (Nettsted $tit @($kand))){ $kn=$kand } } };
  $m=0; $mq=''; if($musok){ try{ [AltMulig.Mus]::Fri([IO.File]::ReadAllText($musfil)) }catch{}; $m=[int][AltMulig.Mus]::Take(); $mq=[string][AltMulig.Mus]::Del };
  Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq;kn=$kn};
- if($i % 6 -eq 3){ try{ if([IO.File]::ReadAllText($sangfil) -eq '1'){ Sang $i } }catch{} };
+ if($i % 3 -eq 0){ try{ $sf=[IO.File]::ReadAllText($sangfil); if($sf -eq '2' -or ($sf -eq '1' -and $i % 6 -eq 3)){ Sang $i } }catch{} };
  if($i % 3 -eq 0){ $o=Get-CimInstance Win32_OperatingSystem; $c=(Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter 'Name=''_Total''').PercentProcessorTime; $g=$null; $gs=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -Filter 'Name like ''%engtype_3D'''); if($gs.Count){ $g=[int][Math]::Min(100,($gs | Measure-Object UtilizationPercentage -Sum).Sum) };
   $pr=@(Get-Process); $top=@($pr | Group-Object ProcessName | ForEach-Object { @{n=$_.Name;m=[int](($_.Group | Measure-Object WorkingSet64 -Sum).Sum/1MB)} } | Sort-Object { $_.m } -Descending | Select-Object -First 6);
   if($o){ Send @{k='f';c=[int]$c;g=$g;r=[int](100-100*$o.FreePhysicalMemory/$o.TotalVisibleMemorySize);top=$top;w=@($pr | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.ProcessName.ToLowerInvariant() } | Sort-Object -Unique)} } };
@@ -72,7 +72,7 @@ while($true){ $i++;
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
   if(m.k==='t'){nsSett(m);seen(m);varselBorte(x=>x==='maaling')}musFri(m);
-  if(m.k==='mu')moSett(m);if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
+  if(m.k==='mu'){lySett(m);moSett(m)}if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}aiHusk()}
