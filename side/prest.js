@@ -20,7 +20,7 @@ const prHent=id=>prKo=prKo.then(async()=>{
     const p=prListe(r.p,2),tall=prListe(r.t,2),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
     PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
   catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
-}).then(n=>{if(page==='spill'&&sideNavn)soft();return n});
+}).then(n=>{if(page==='spill'&&sideNavn||page==='okt')soft();return n});
 // Til stripene i Library: {appid: [klart, i alt]} for alle Steam-spillene i ett kall, høyst én gang om dagen.
 let prSumt={},prSumT=0,prSumSist=0;const prPar=v=>Array.isArray(v)&&v.every(Number.isSafeInteger)&&v[0]>=0&&v[1]>0&&v[0]<=v[1];
 function prSum(A){

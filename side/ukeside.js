@@ -61,7 +61,7 @@ function ukeside(){
 }
 const UDO={uke:u=>{uke=u;ukdag='';uvApen=false;if(page==='uka')draw();else location.hash='uka'},ukesteg:d=>{const u=pluss(uke,7*d);if(u>=forsteUke()&&u<=mandag(Date.now())){uke=u;ukdag='';draw()}},
   uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>{ukdag=ukdag===k?'':k;draw()},
-  ukokt:k=>{svUt=null;apen=k;mnd='';valgteS=[];delV='';ukevis=false;shown=Math.max(30,Math.ceil(gameSess().filter(x=>x.e>=+from(k)).length/2)+1);location.hash='okter';setTimeout(()=>document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'center'}),60)}};
+  ukokt:k=>{svUt=null;apen=k;mnd='';oktV='';oktMrk='';valgteS=[];delV='';shown=30;ukeBare(k);location.hash='okter';setTimeout(()=>document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'center'}),60)}};
 document.addEventListener('click',e=>{const t=e.target;if(uvApen&&!t.closest?.('.uvw')||ukdag&&!t.closest?.('.ukc')){uvApen=false;if(!t.closest?.('.ukc'))ukdag='';if(page==='uka')draw()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||page!=='uka')return;if(uvApen){uvApen=false;draw();$('uvelg')?.focus()}else if(ukdag){const k=ukdag;ukdag='';draw();document.querySelector(`[data-do=ukdag][data-id="${k}"]`)?.focus()}});
 addEventListener('hashchange',()=>{uvApen=false;ukdag=''});
