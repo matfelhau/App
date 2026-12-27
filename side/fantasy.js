@@ -26,31 +26,46 @@ const fBilde=(A,n)=>{const x=fFinn(A,n);return x?spillPynt(x):`<span class="bi u
 // Minuttene fram til et klokkeslett den dagen, i uka u. Brukes til å skille ut i dag, og til samme tid forrige uke.
 const fMinTil=(A,n,u,k,T)=>{const m=fFinn(A,n)?.m,N=m&&m!==n?[n,m]:[n],d=Math.round((from(k)-from(u))/864e5);return Math.floor(add(N.map(x=>minutter(x,u,d)+(T?dagBit(x,k)(T):0)))+1e-6)},fPerTil=(A,L,u,k,T)=>L.map((n,i)=>fPoeng(fMinTil(A,n,u,k,T),!i));
 const fKort=(A,n,under,h,x='',kl='')=>`<article class="spk ${kl}">${fBilde(A,n)}${x}<div>${fIko(A,n)}<div><b class="el" title="${esc(vis(n))}">${esc(vis(n))}</b><span class="m el">${under}</span></div>${h}</div></article>`;
+// Spill fra Up next som kan fylle de ledige plassene. Skjulte spill, og spill som ikke er ute ennå, er ikke med.
+const fKo=(A,L)=>{const V=new Set;return(store.ko||[]).map(n=>medNavn(n,A)).filter(x=>{const n=fNavn(x),i=(store.slipp||[]).find(s=>likt(s.n)===likt(x.n));if(V.has(n)||L.includes(x.n)||L.includes(x.m)||(store.skjulte||[]).includes(x.n)||catOf(n)===HIDE||i&&!erUte(i))return false;V.add(n);return true})};
+// fApen er den åpne listen: {i: plassen den står ved, n: spillet som skal byttes ut, eller tom}. fKap er menyen på kapteinsmerket.
+let fApen=null,fKap=false;
 function fVelg(A,f){ // siden der laget settes sammen
-  const L=fUtkast(f),n=L.length,nå=fApent(A,f)&&fApent(A,f,L),når=f.lag.length&&nå?'Counts as soon as you have five':nå?'Starts today':'Starts on Monday';
-  return`<section>${hdr(f.lag.length&&!nå?'Next week’s team':'Pick your team',`${n} of ${FEM} chosen. ${n<FEM&&f.lag.length?`This week’s team plays on until you have ${FEM}.`:'Your captain counts double.'}`,f.lag.length?'<button class="bt" data-do="fplan">Back to this week</button>':`<span class="m">${når}</span>`)}<div class="lg3 fem">${Array.from({length:FEM},(_,i)=>i<n?fKort(A,L[i],`${i?`<button class="lnk fk" data-do="fkapt" data-id="${esc(L[i])}">Make captain</button>`:'Captain'}<button class="lnk fk" data-do="fbytt" data-id="${esc(L[i])}" aria-label="Change ${esc(vis(L[i]))}">Change</button>`,'',`<button class="fx" data-do="fbort" data-id="${esc(L[i])}" aria-label="Remove ${esc(vis(L[i]))}">✕</button>`):`<button class="ftom" data-do="fvelg"${i>n?' tabindex="-1"':''}><b>Game ${i+1}</b><span class="m">Choose</span></button>`).join('')}</div></section>`;
+  const L=fUtkast(f),n=L.length,nå=fApent(A,f)&&fApent(A,f,L),når=nå&&!f.lag.length?'Starts today':nå?'Counts as soon as you have five':'Starts on Monday',m=pluss(f.uke,7),neste=f.lag.length&&!nå,Q=fKo(A,L);
+  const under=n<FEM?`${n} of ${FEM} chosen. ${f.lag.length?`This week’s team plays on until you have ${FEM}.`:'Your captain counts double.'}`:neste?`${fmt(from(m),dMnd)} to ${fmt(from(pluss(m,6)),dMnd)}. ${f.neste.length?'Saved as you change it.':'Filled in from this week, saved as you change it.'}`:'Your captain counts double.';
+  const merke=n?`<span class="kalw f2k"><button class="f2x" data-do="fkapm" id="fkb" aria-expanded="${fKap}" aria-label="Captain, counts double. Change captain" title="Change captain">2x${ic('chevron-down')}</button>${fKap?`<span class="kal meny" role="group" aria-label="Captain">${L.map((n,i)=>`<button data-do="fkapt" data-id="${esc(n)}" aria-pressed="${!i}">${fIko(A,n)}<span class="el">${esc(vis(n))}</span>${i?'':ic('check')}</button>`).join('')}</span>`:''}</span>`:'';
+  const plass=i=>{
+    if(i<n)return fKort(A,L[i],`<button class="lnk fk" data-do="fbytt" data-id="${esc(L[i])}" aria-label="Change ${esc(vis(L[i]))}" aria-expanded="${fApen?.i===i}">Change</button>`,'',i?'':merke);
+    const q=Q[i-n];if(q){VIST.set(q.id,q);return fKort(A,fNavn(q),'In Up next',`<button class="bt liten ikon" data-do="fta" data-id="${esc(fNavn(q))}" aria-label="Add ${esc(q.n)}" title="Add">${ic('plus')}</button>`,`<button class="fkv" data-do="fvelg" data-id="${i}" aria-label="Choose another game" title="Choose another game"></button>`,'kof')}
+    return`<button class="ftom" data-do="fvelg" data-id="${i}"><b>Game ${i+1}</b><span class="m">Choose</span></button>`};
+  return`<section class="fvs">${hdr(neste?'Next week’s team':'Pick your team',under,f.lag.length?'<button class="bt" data-do="fplan">Back to this week</button>':`<span class="m">${når}</span>`)}<div class="lg3 fem">${Array.from({length:FEM},(_,i)=>`<div class="fpl5">${plass(i)}${fApen?.i===i?fListe(A,L,i):''}</div>`).join('')}</div></section>`;
 }
-// Søylen for en uke, delt i spillene poengene kom fra, og boksen med hele laget.
-function fSoyle(A,h,T,venstre){
-  const P=fPer(A,h.L,h.u),s=add(P),R=h.L.map((n,i)=>({n,p:P[i],k:!i}));
-  return`<i class="fsy" style="height:${Math.max(4,h.p/T*150)}px">${s&&h.p?R.filter(x=>x.p).sort((a,b)=>a.p-b.p).map(x=>`<s style="flex:${x.p};--c:${spillfarge(x.n)}"></s>`).join(''):''}</i><div class="flb ${venstre?'':'vn'}">${[...R].sort((a,b)=>b.p-a.p).map(x=>`<span>${fIko(A,x.n)}<b class="el">${esc(vis(x.n))}</b>${x.k?'<em>Captain</em>':''}<u>${nf(x.p)}</u></span>`).join('')}</div>`;
+// Listen der et spill velges, med det spillene ga de fem siste ukene. Haken tar et spill ut av laget.
+function fListe(A,L,i){
+  const denne=mandag(Date.now()),U=[5,4,3,2,1].map(i=>pluss(denne,-7*i)),V=fValg(A),inne=x=>L.find(n=>n===x.m||n===x.n);for(const n of L)if(!V.some(x=>inne(x)===n)){const x=fFinn(A,n);V.push(x||medNavn(n,A))}
+  V.sort((a,b)=>!!inne(b)-!!inne(a));return`<div class="kal fpv ${i>2?'h':i===2?'mi':''}" role="group" aria-label="Pick a game"><div class="fvh m"><b>${fApen.n?`Instead of ${esc(vis(fApen.n))}`:L.length?'Pick a game':'Pick your captain'}</b>${U.map(u=>`<u>wk ${week(from(u))}</u>`).join('')}<i></i></div><div class="fvr">${V.map(x=>{const n=inne(x);return`<button class="fvl" data-do="${n?'fbort':'fta'}" data-id="${esc(n||fNavn(x))}" aria-pressed="${!!n}" title="${n?'Take it off the team':'Add'}">${fIko(A,n||fNavn(x))}<b class="el">${esc(vis(x.n))}</b>${fPleier(A,x,U)}<i>${ic(n?'check':'plus')}</i></button>`}).join('')}</div></div>`;
+}
+// Søylen for en uke, delt i spillene poengene kom fra, og boksen med hele laget. nr er plassen blant alle ukene, når det er minst tre.
+function fSoyle(A,h,T,venstre,nr,av){
+  const P=fPer(A,h.L,h.u),s=add(P),R=h.L.map((n,i)=>({n,p:P[i],k:!i})),høy=Math.max(4,h.p/T*150);
+  return`<i class="fsy" style="height:${høy}px">${s&&h.p?R.filter(x=>x.p).sort((a,b)=>a.p-b.p).map(x=>`<s style="flex:${x.p};--c:${spillfarge(x.n)}"></s>`).join(''):''}${nr&&høy>=24?`<em>${plass(nr)}</em>`:''}</i><div class="flb ${venstre?'':'vn'}"><h6>Week ${h.w}${nr?`<span class="m">${nr===1?'Best':`${plass(nr)} best`} of ${nf(av)}</span>`:''}</h6>${[...R].sort((a,b)=>b.p-a.p).map(x=>`<span class="${x.p?'':'nul'}">${fIko(A,x.n)}<b class="el">${esc(vis(x.n))}</b>${x.k?'<em class="f2x">2x</em>':''}<u>${nf(x.p)}</u></span>`).join('')}</div>`;
 }
 // Hvor du ligger an mot forrige uke på samme ukedag og klokkeslett.
 function fMot(A,f,p){
   const h=f.hist.at(-1),u=pluss(f.uke,-7);if(h?.u!==u)return'';const n=new Date,k=key(dayAt(7)),d=dayAt(7),T=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),n.getHours(),n.getMinutes()),x=p-add(fPerTil(A,h.L,u,k,T));
   return`<div class="fmo"><b class="${x>0?'opp':x<0?'ned':''}">${x?`${fl(Math.abs(x),'point')} ${x>0?'ahead':'behind'}`:'Level'}</b><span class="m">Compared with last ${fmt(n,{weekday:'long'})} at this time</span></div>`;
 }
-let fSist=null,fBytter='';
+let fSist=null;
 // Hva spillet ga de fem siste hele ukene, uten kapteinen. Uker før spillet kom inn, står tomme.
 function fPleier(A,x,U){
   const N=[x.n,x.m].filter(Boolean);let først='';for(const k of Object.keys(store.days).sort())if(N.some(n=>store.days[k].a?.[n]>=1)){først=k;break}
-  const V=U.map(u=>først&&pluss(u,6)>=først?fPoeng(fMin(A,fNavn(x),u),false):null);return V.filter(v=>v!==null).length<2?'<span class="m ftt">Too early to say</span>':V.map((v,i)=>`<u class="${i===4?'ny':''}">${v===null?'–':nf(v)}</u>`).join('');
+  const V=U.map(u=>først&&pluss(u,6)>=først?fPoeng(fMin(A,fNavn(x),u),false):null);return V.filter(v=>v!==null).length<2?'<span class="m ftt">Too early to say</span>':V.map((v,i)=>`<u class="${i===4?'si':''}">${v===null?'–':nf(v)}</u>`).join('');
 }
 function fUker(f,p,A,mot=''){
   const H=[...f.hist.slice(-7).map(h=>({w:week(from(h.u)),p:h.p,u:h.u,L:h.L})),...(p===null?[]:[{w:week(from(f.uke)),p,na:true,u:f.uke,L:f.lag}])];
   if(!f.hist.length)return`<section>${hdr('Your weeks','')}<div class="hl ftl"><i class="app ftr">${ic('trophy')}</i><div><b>${f.lag.length?'This is your first week':'Your first week is waiting for a team'}</b><span class="m">After that you play against your own best.</span></div></div></section>`;
-  const T=Math.max(1,...H.map(h=>h.p)),b=Math.max(...f.hist.map(h=>h.p)),m=H.findIndex(h=>!h.na&&h.p===b);
-  return`<section>${hdr('Your weeks',`Points, last ${H.length} weeks`,mot)}<div class="fuk" style="--n:${H.length}">${H.map((h,i)=>`<div class="${h.na?'na':i===m&&b?'be':''}" tabindex="0" aria-label="Week ${h.w}, ${fl(h.p,'point')}"><b>${nf(h.p)}</b>${fSoyle(A,h,T,i<H.length/2)}<span class="m">wk ${h.w}</span></div>`).join('')}</div></section>`;
+  const T=Math.max(1,...H.map(h=>h.p)),alle=[...f.hist.map(h=>h.p),...(p===null?[]:[p])],nr=h=>alle.length>2&&h.p?1+alle.filter(v=>v>h.p).length:0;
+  return`<section>${hdr('Your weeks',`Points, last ${H.length} weeks`,mot)}<div class="fuk" style="--n:${H.length}">${H.map((h,i)=>`<div class="${h.na?'na':''}" tabindex="0" aria-label="Week ${h.w}, ${fl(h.p,'point')}"><b>${nf(h.p)}</b>${fSoyle(A,h,T,i<H.length/2,nr(h),alle.length)}<span class="m">wk ${h.w}</span></div>`).join('')}</div></section>`;
 }
 function fantasyside(){
   const under='Pick five games on Monday. Every hour gives points.',A=bibliotek(),f=fantasy(A),V=fValg(A);VIST=new Map(A.map(x=>[x.id,x]));
@@ -64,9 +79,13 @@ function fantasyside(){
   return[under,topp+`<section>${hdr('Your team',åpent?'You can still change it. It locks when you start one of these games.':f.neste.length===FEM?'Locked until Monday. Next week’s team is ready':'Locked until Monday',`<button class="bt" data-do="fplan">${åpent?'Change team':'Plan next week'}</button>`)}<div class="lg3 fem">${f.lag.map((n,i)=>fKort(A,n,M[i]?dur(M[i]):'Not played yet',`<b class="fp">${nf(P[i])}${før&&P[i]>før[i]?`<i class="fpl" aria-hidden="true">+${nf(P[i]-før[i])}</i>`:''}</b>`,i?'':'<span class="f2x" title="Captain, counts double">2x</span>',M[i]?'':'usp')).join('')}</div></section>`+fUker(f,p,A,fMot(A,f,p))];
 }
 const FDO={
-  fplan:()=>{fplan=!fplan;fTomt=false;draw()},
-  fvelg:(ut)=>{fBytter=ut||'';const A=bibliotek(),L=fUtkast(fantasy(A)),denne=mandag(Date.now()),U=[5,4,3,2,1].map(i=>pluss(denne,-7*i)),V=fValg(A).filter(x=>!L.includes(x.m)&&!L.includes(x.n));box(fBytter?`Instead of ${vis(fBytter)}`:L.length?'Choose a game':'Choose your captain',V.length?`<div class="fvh m"><span>Points it usually gives</span>${U.map(u=>`<u>wk ${week(from(u))}</u>`).join('')}<i></i></div>`+V.map(x=>`<button class="hl fvl" data-do="fta" data-id="${esc(fNavn(x))}">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m">${spillTimer(x)}</span></div>${fPleier(A,x,U)}<i class="bt liten ikon">${ic('plus')}</i></button>`).join(''):''||empty('Every game you have is on the team already.'))},
-  fbytt:n=>FDO.fvelg(n),
-  fta:n=>{const L=fUtkast(fantasy());$('dlg').close();if(fBytter&&L.includes(fBytter)&&!L.includes(n))return fSett(L.map(x=>x===fBytter?n:x));if(L.length<FEM&&!L.includes(n))fSett([...L,n])},
-  fbort:n=>{const L=fUtkast(fantasy()).filter(x=>x!==n);fSett(L)},
-  fkapt:n=>{const L=fUtkast(fantasy());if(L.includes(n))fSett([n,...L.filter(x=>x!==n)])}};
+  fplan:()=>{fplan=!fplan;fApen=null;fKap=false;fTomt=false;draw()},
+  fvelg:i=>{fKap=false;fApen=fApen&&fApen.i===+i?null:{i:+i,n:''};draw();document.querySelector('.fpv .fvl')?.focus()},
+  fbytt:n=>{const i=fUtkast(fantasy()).indexOf(n);fKap=false;fApen=fApen?.i===i?null:{i,n};draw();document.querySelector('.fpv .fvl')?.focus()},
+  fta:n=>{const L=fUtkast(fantasy()),ut=fApen?.n;if(L.includes(n))return;if(ut&&L.includes(ut)){fApen=null;return fSett(L.map(x=>x===ut?n:x))}if(L.length>=FEM)return;if(fApen)fApen=L.length+1<FEM?{i:L.length+1,n:''}:null;fSett([...L,n])},
+  fbort:n=>{const L=fUtkast(fantasy()).filter(x=>x!==n);if(fApen)fApen={i:L.length,n:''};fSett(L)},
+  fkapm:()=>{fApen=null;fKap=!fKap;draw();fKap?document.querySelector('.f2k [aria-pressed=true]')?.focus():$('fkb')?.focus()},
+  fkapt:n=>{fKap=false;const L=fUtkast(fantasy());if(L.includes(n))fSett([n,...L.filter(x=>x!==n)]);$('fkb')?.focus()}};
+document.addEventListener('click',e=>{if((fApen||fKap)&&e.target.isConnected&&!e.target.closest('.fpv,.f2k')){fApen=null;fKap=false;draw()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(fApen||fKap)){e.stopImmediatePropagation();const i=fApen?.i,k=fKap;fApen=null;fKap=false;draw();(k?$('fkb'):document.querySelectorAll('.fpl5')[i]?.querySelector('.fk,.fkv,.ftom'))?.focus()}});
+addEventListener('hashchange',()=>{fApen=null;fKap=false});
