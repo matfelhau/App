@@ -24,7 +24,7 @@ function Sang([int]$nr){ try{
   $tm=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]; $global:tme=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]; $global:mgr=VentPaa ($tm::RequestAsync()) $tm 3000; if(-not $global:mgr){ return } };
  $sp=@($global:mgr.GetSessions() | Where-Object { $_.SourceAppUserModelId -match 'spotify' -and [string]$_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' })[0]; if(-not $sp){ return };
  $eg=VentPaa ($sp.TryGetMediaPropertiesAsync()) $global:tme 500; if(-not $eg -or -not $eg.Title){ return }; $tl=$sp.GetTimelineProperties(); $pos=($tl.Position-$tl.StartTime).TotalSeconds; if($tl.LastUpdatedTime.Year -gt 2000){ $pos+=([DateTimeOffset]::Now-$tl.LastUpdatedTime).TotalSeconds };
- Send @{k='mu';t=[string]$eg.Title;a=[string]$eg.Artist;p=[int][Math]::Max(0,$pos)} }catch{ $global:mgr=$null } };
+ Send @{k='mu';t=[string]$eg.Title;a=[string]$eg.Artist;p=[int][Math]::Max(0,$pos);l=[int][Math]::Max(0,($tl.EndTime-$tl.StartTime).TotalSeconds);al=[string]$eg.AlbumTitle} }catch{ $global:mgr=$null } };
 function SpillListe([string]$steam,[string]$epic,[string]$epic2,[string[]]$hoyo,$apper){ $ut=New-Object Collections.ArrayList; $sett=@{};
  $legg={ param($b,$n,$d,$id,$gb,$ferdig,$op) $s='ok'; if(-not (Test-Path -LiteralPath $d)){ $s='borte' }elseif(-not $ferdig){ $s='venter' }; if(-not $sett[$b+$id]){ $sett[$b+$id]=1; [void]$ut.Add(@{b=$b;n=$n;d=$d;id=$id;gb=[Math]::Round([double]$gb/1GB,1);s=$s;o=[double]('0'+$op)}) } };
  $felt={ param($t,$k) $m=[regex]::Match($t,'(?im)^\s*\x22'+$k+'\x22\s+\x22((?:[^\x22\\]|\\.)*)\x22'); if($m.Success){ $m.Groups[1].Value -replace '\\(.)','$1' }else{ '' } };
@@ -75,7 +75,7 @@ function take(line){
   if(m.k==='mu')moSett(m);if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
-  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}}
+  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}aiHusk()}
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}

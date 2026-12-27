@@ -33,9 +33,16 @@ function reddDager(D,K={}){
 // Det samme gjelder øktene: hver må ha et spill, en start, en slutt og en lengde. Slutt eller lengde som mangler, regnes ut av den andre. Resten hentes fra kopien, men aldri flere enn det som er borte.
 const helOkt=x=>erObj(x)&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)));
 const helFil=d=>Object.values(d.days).every(helDag)&&(d.sess===undefined||Array.isArray(d.sess)&&d.sess.every(helOkt));
+// y er den samme økta i kopien. Den brukes bare når den slutter likt, for den kan være tatt mens økta fortsatt gikk. Pausene som er hele, blir stående og telles ikke som spilletid.
+// Er en pause ødelagt, og kopien ikke har den, vet vi ikke lenger når du var borte. Da må hele listen vekk, ellers kunne et privat bilde fra pausen bli regnet som et bilde fra spillet.
+function reddOkt(x,y){
+  const helM=()=>Number.isFinite(x.m)&&x.m>=0,helE=()=>Number.isFinite(x.e)&&x.e>=x.s,lik=y&&(helE()?Math.abs(y.e-x.e)<1e3:!helM()||Math.abs(y.m-x.m)<.02)?y:null;
+  const helP=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0],P=(Array.isArray(x.b)?x.b:[]).filter(helP),alle=x.b===undefined||Array.isArray(x.b)&&P.length===x.b.length,B=!alle&&lik?.b?lik.b:P,borte=add(B.map(p=>p[1]-p[0]));
+  if(!helE())x.e=lik?lik.e:helM()?x.s+x.m*6e4+borte:NaN;if(!helM())x.m=lik?lik.m:Math.max(0,(x.e-x.s-borte)/6e4);if(!alle){if(lik?.b)x.b=lik.b.map(p=>[...p]);else delete x.b}
+}
 function reddOkter(d,K){
   if(d.sess===undefined)return;const k=Array.isArray(K?.sess)?K.sess.filter(helOkt):[];if(!Array.isArray(d.sess)){d.sess=k;return}
-  const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)){if(Number.isFinite(x.s)){if(!(Number.isFinite(x.m)&&x.m>=0))x.m=(x.e-x.s)/6e4;if(!(x.e>=x.s))x.e=x.s+x.m*6e4}if(x.b!==undefined)delete x.b}helOkt(x)?L.push(x):borte++}
+  const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
   if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
 }
 async function load(){
