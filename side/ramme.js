@@ -61,7 +61,7 @@ function tegnMeny(){
 }
 /* ---------- Statuslinjen ---------- */
 function tegnStatus(){
-  const e=$('slin');e.hidden=store.linje===false;if(e.hidden)return;
+  const e=$('slin'),ingen=store.linje===false,M=musFelt(e);e.hidden=ingen&&!M;if(e.hidden)return menySett(e,'');
   const on=!!child,V=[],H=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   V.push(ting('innstillinger',`<i class="prikk ${on&&!pauset?'':'av'}"></i>`,demo?'Sample data':on?pauset?'Paused':'Tracking':'Tracking is off','Open Settings'));
   const SK=skjulteNavn(),l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;if(l&&lHva(l)==='tid'&&l.lag.length>=3){const T=stilling(l,l.uke,'tid').filter(t=>!SK.has(likt(t.n))),d=T.length>1?T[0].min-T[1].min:0;if(d>=1&&T[0].min>=1)V.push(ting('league',ic('trophy'),`${esc(vis(T[0].n))} leads by ${dur(d)}`,'Open League'))}
@@ -69,7 +69,7 @@ function tegnStatus(){
   if(perf){H.push(ting('oversikt',ic('cpu'),perf.c+'%','Processor'));if(perf.g!==null)H.push(ting('oversikt',ic('gauge'),perf.g+'%','Graphics card'))}
   const D=info?.disks?.[0];if(D)H.push(ting('oversikt',ic('hard-drive'),`${nf(D[1])} GB free`,'Disk '+D[0]));
   if(own)H.push(newV?ting('oppdater',ic('download'),`MAYA ${esc(newV)} is ready`,'Update now'):ting('nytt',ic('check'),`MAYA ${esc(own.version)}`,'You have the newest version. See what is new'));
-  const h=`<div>${V.join('')}</div><div>${H.join('')}</div>`;menySett(e,h);
+  const h=`<div>${M?M+(ingen?'':V.filter(x=>x.includes('norge')).join('')):V.join('')+musHint()}</div><div>${ingen?'':H.join('')}</div>`;menySett(e,h);musFyll();
 }
 const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{const[a,f]=x.split('/');if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},
