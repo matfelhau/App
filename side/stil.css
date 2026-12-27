@@ -536,3 +536,13 @@ dialog .wdk{display:flex;align-items:center;justify-content:space-between;gap:14
 .blyant{border-color:transparent;background:none}
 .okb .sfm{display:flex;align-items:flex-end;gap:5px;height:34px;margin:2px 0 6px}.okb .sfm i{flex:1;max-width:26px;width:auto;margin:0;border-radius:3px;background:color-mix(in srgb,var(--gr) 34%,var(--card))}.okb .sfm .na{background:var(--gr)}
 .okb>.okp{display:grid;place-items:center}
+
+/* Your day: laget over kurven, og håndtaket */
+.dgr .lg2 button{display:flex;align-items:center;gap:8px;color:inherit;font-size:13px;border-radius:var(--d-hjorne)}.dgr .lg2 button i{border-top:2.5px dashed light-dark(#9a9aa4,#7d7d88)}.dgr .lg2 button svg.i{width:13px;height:13px;margin-left:-3px}.dgr .lg2 button:hover{color:var(--ink)}
+.dgr.samlet #plot:has(.tmr){margin-left:62px}.dgr.samlet #plot:has(.tmr) .gl{display:block}.kal>.bt{width:100%;justify-content:center;margin-top:10px}.kal>.m{font-size:12.5px;margin-top:8px}
+.strk{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.strk path{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hnd{position:absolute;z-index:2;width:22px;height:22px;margin:-11px;display:grid;place-items:center;border-radius:50%}.hnd::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--or);box-shadow:0 0 0 2px var(--card)}.hnd:is(:hover,:focus-visible)::after{width:12px;height:12px}
+.dhd{position:absolute;z-index:3;top:100%;width:24px;height:26px;translate:-50% -50%;display:grid;place-items:center;border-radius:var(--d-hjorne);background:var(--card);border:1.5px solid var(--acc);color:var(--acc);cursor:ew-resize;touch-action:none;opacity:0;transition:opacity .15s}.dhd svg.i{width:13px;height:13px}.dgr #plot:hover .dhd,.dhd:focus-visible,.dht~.dhd{opacity:1}@media(hover:none){.dhd{opacity:1}}.dhdra,.dhdra *{cursor:ew-resize!important;user-select:none}
+.dht{position:absolute;top:-6px;bottom:0;right:-8px;background:color-mix(in srgb,var(--card) 66%,transparent);pointer-events:none}.dhs{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none}
+#titt .jeg{color:var(--acc)}#titt .jeg>span:first-child{color:inherit}
+#plot .naat{z-index:2}

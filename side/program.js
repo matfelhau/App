@@ -24,7 +24,8 @@ const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
 const AWAY=(n,k)=>borteEtter(n,k); // så mange sekunder uten mus og tastatur før vi regner deg som borte
 // Et program som tar hele prosessoren, kan holde målingen tilbake i minutter. Er det samme foran før og etter, telles hele tiden PC-en var våken (m.b, sekunder uten dvale), ellers høyst 12 sekunder.
 // Hvert stykke PC-en er i bruk, som [start, slutt]. Et opphold på under 30 minutter er samme stykke. Rettes klokka bakover, begynner et nytt.
-const brukt=(a,b,bak)=>{const P=store.pc||=[],x=P.at(-1);if(x&&!bak&&a>=x[0]&&a-x[1]<18e5)x[1]=Math.max(x[1],Math.round(b));else P.push([Math.round(a),Math.round(b)])};
+// En pause på ti minutter deler bitene, som for økter. store.pcti er dagen det begynte. Før det måtte pausen være en halvtime.
+const brukt=(a,b,bak)=>{store.pcti||=key(Date.now());const P=store.pc||=[],x=P.at(-1);if(x&&!bak&&a>=x[0]&&a-x[1]<GAP)x[1]=Math.max(x[1],Math.round(b));else P.push([Math.round(a),Math.round(b)])};
 const HULL=300;let forrige=null;
 function seen(m,now=Date.now()){
   const bak=now<last,f=last&&!bak?forrige:null,vent=last&&!bak?now-last:0;last=now;forrige=null;const w=who(m);if(!w){cur=null;return}

@@ -118,5 +118,5 @@ function renskInnst(s){
   if(s.borte!==undefined){const R=o=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>BORTE.includes(v))):{};s.borte=obj(s.borte)?{typer:R(s.borte.typer),prog:R(s.borte.prog)}:undefined}
   if(!has(KOL,String(s.mestkol)))delete s.mestkol;if(s.mestbort!==undefined)s.mestbort=obj(s.mestbort)?Object.fromEntries(Object.entries(s.mestbort).filter(([,v])=>v==='alltid'||/^\d{4}-\d\d-\d\d$/.test(v)&&v>=key(Date.now()))):undefined;
   if(s.grp!==undefined)s.grp=obj(s.grp)?Object.fromEntries(Object.entries(s.grp).filter(([,o])=>obj(o)).map(([g,o])=>[g,{...(typeof o.ord==='string'&&o.ord?{ord:o.ord.slice(0,30)}:{}),...(['mest','min','az'].includes(o.orden)?{orden:o.orden}:{})}])):undefined;if(s.naaNei!==undefined&&!Array.isArray(s.naaNei))delete s.naaNei;
-  if(s.pc!==undefined)s.pc=Array.isArray(s.pc)?s.pc.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>=x[0]):undefined;if(s.ledig!==undefined&&!obj(s.ledig))delete s.ledig;
+  if(s.pc!==undefined)s.pc=Array.isArray(s.pc)?s.pc.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>=x[0]):undefined;if(s.pcti!==undefined&&!/^\d{4}-\d\d-\d\d$/.test(s.pcti))delete s.pcti;if(s.ledig!==undefined&&!obj(s.ledig))delete s.ledig;
 }
