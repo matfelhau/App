@@ -5,7 +5,7 @@ const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screensh
 function sti(){
   const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={uka:['oversikt','Your week'],snart:['oversikt','Coming up'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
-  if(page==='spill')return sideNavn?[P('spill'),[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
+  if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }

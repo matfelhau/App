@@ -94,7 +94,7 @@ const sgNyTid=n=>{if(sgTid&&!sgPerioder(n).some(q=>q[0]===sgTid))sgTid=sgPeriode
 const sgErSpill=x=>{const n=sideFor(x);return!has(store.apps,n)||catOf(n)==='Spill'};
 // Settes inn etter at toppen er tegnet, fordi overskriften på alle andre sider er ren tekst.
 function sgHode(){
-  if(page!=='spill'||!sideNavn)return;const x=medNavn(sideNavn),n=sideFor(x),h=document.querySelector('#head h1'),p=document.querySelector('#head p');if(!h||!p)return;
+  if(page!=='spill'||!sideNavn||komHer())return;const x=medNavn(sideNavn),n=sideFor(x),h=document.querySelector('#head h1'),p=document.querySelector('#head p');if(!h||!p)return;
   h.insertAdjacentHTML('beforeend',`<button class="sgj" data-do="sgbytt" id="sgbytt" aria-haspopup="menu" aria-label="Go to another game" title="Go to another game">${ic('chevron-down')}</button>`);
   const P=sgPerioder(n);if(P.length>1&&sgErSpill(x))p.insertAdjacentHTML('beforeend',`<button class="sgj sgtid" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for">${P.find(q=>q[0]===sgTid)?.[1]||'All time'}${ic('chevron-down')}</button>`);
 }

@@ -16,6 +16,7 @@ const plassNr=i=>i+(i%100>10&&i%100<14?'th':['th','st','nd','rd'][i%10]||'th');
 // Kortet følger året, som på Cards. Til spillet er spilt i det nye året, vises det siste kortet det fikk, med årstallet under.
 function aaretsKort(n){for(const y of serieAar()){const k=serieKort(y).find(x=>x.n===n&&x.m>=1);if(k)return k}return null}
 function spillside(){
+  const kom=komHer();if(kom)return kommerSide(kom);
   sgNyTid(sideFor(medNavn(sideNavn)));
   const x=medNavn(sideNavn),n=sideFor(x),g=samling().find(y=>y.n===n),S=store.sess.filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e),F=synligFerdig().filter(f=>navnene(x).includes(likt(f.n))).at(-1),første=Object.keys(store.days).filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>0).sort()[0];VIST=new Map([[x.id,x]]);
   const mnd=k=>fmt(from(k),from(k).getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'}),butikk=x.v?.b?`On ${x.v.b}`:'',siden=første?`${butikk?', since':'Since'} ${mnd(første)}`:'',under=butikk+siden+(F?`${butikk||siden?'. ':''}Finished ${mnd(F.d)}${F.k?`, ${F.k} of 10`:''}`:'')||'Not played yet';

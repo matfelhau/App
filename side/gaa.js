@@ -1,7 +1,7 @@
 /* Go through: spill du har, men ikke har prøvd, ett om gangen. Settes inn foran start.js av build.py. */
 // store.gaa={spill: {v:'nei' eller 'om', t}}. «nei» tar det bare ut av forslagene. «om» spør igjen etter en måned.
 const GAAMIN=30,GAADAG=30*864e5;let gaaPaa=false,gaaI=0,gaaN=0,gaaNei=false,EIDE=[],eideT=0;
-function renskGaa(s){if(s.gaa!==undefined)s.gaa=s.gaa&&typeof s.gaa==='object'&&!Array.isArray(s.gaa)?Object.fromEntries(Object.entries(s.gaa).filter(([,o])=>o&&['nei','om'].includes(o.v)&&Number.isFinite(o.t)).map(([k,o])=>[k,{v:o.v,t:o.t,...(typeof o.n==='string'?{n:o.n}:{})}])):{};if(s.vgb!==undefined)s.vgb=s.vgb&&typeof s.vgb==='object'&&!Array.isArray(s.vgb)?Object.fromEntries(Object.entries(s.vgb).filter(([k,g])=>/^\d{1,10}$/.test(k)&&Number.isFinite(g)&&g>=0)):{};if(s.kosort!=='timer')delete s.kosort}
+function renskGaa(s){if(s.gaa!==undefined)s.gaa=s.gaa&&typeof s.gaa==='object'&&!Array.isArray(s.gaa)?Object.fromEntries(Object.entries(s.gaa).filter(([,o])=>o&&['nei','om'].includes(o.v)&&Number.isFinite(o.t)).map(([k,o])=>[k,{v:o.v,t:o.t,...(typeof o.n==='string'?{n:o.n}:{})}])):{};if(s.vgb!==undefined)s.vgb=s.vgb&&typeof s.vgb==='object'&&!Array.isArray(s.vgb)?Object.fromEntries(Object.entries(s.vgb).filter(([k,g])=>/^\d{1,10}$/.test(k)&&Number.isFinite(g)&&g>=0)):{};if(!['timer','linje'].includes(s.kosort))delete s.kosort}
 // Med Steam-nøkkelen kommer også spillene du eier, men ikke har installert. Listen blir bare i minnet.
 async function hentEide(){
   if(!own||!loaded||demo||playing()||!sjekkNokkel()||Date.now()-eideT<216e5)return;eideT=Date.now();
