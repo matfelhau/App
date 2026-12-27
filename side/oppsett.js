@@ -1,0 +1,48 @@
+/* Overview slik du vil ha den: delene kan flyttes og skjules, på siden og i en liste. Settes inn foran start.js av build.py. */
+// store.oppsett={r: rekkefølgen, av: de som er skjult, nye: de som er kommet til siden sist}. b er hvor mye av bredden en del tar: 3 er alt.
+const ODELER={tall:['Your four numbers',3],dag:['Your day',2],mest:['Most used today',1],pc:['Your PC now',3],spill:['Your games',3],ko:['Next in your queue',1],liga:['League this week',1],kort:['Your next card',1]},DELAV=['ko','liga','kort'];
+let oppRed=false,oppPos=[0,0],oppFra='';
+function oppsett(){
+  const o=store.oppsett,alle=Object.keys(ODELER);if(!o||typeof o!=='object'||!Array.isArray(o.r))return{r:alle,av:DELAV,nye:[]};
+  const r=[...new Set(o.r)].filter(x=>has(ODELER,x)),nye=alle.filter(x=>!r.includes(x));return{r:[...r,...nye],av:(Array.isArray(o.av)?o.av:[]).filter(x=>has(ODELER,x)),nye:[...new Set([...(Array.isArray(o.nye)?o.nye:[]).filter(x=>r.includes(x)),...nye])]};
+}
+function oppLagre(o){store.oppsett={r:o.r,av:o.av,...(o.nye.length?{nye:o.nye}:{})};if(loaded)save();draw()}
+const delVis=id=>{const o=oppsett();o.av=o.av.includes(id)?o.av.filter(x=>x!==id):[...o.av,id];oppLagre(o)};
+function delFlytt(id,til,etter){if(id===til)return;const o=oppsett(),r=o.r.filter(x=>x!==id);r.splice(r.indexOf(til)+(etter?1:0),0,id);if(r.join()!==o.r.join())oppLagre({...o,r})}
+/* ---------- De små delene ---------- */
+function koDel(){const n=store.ko?.[0];if(!n)return hdr('Next in your queue','')+empty('Add a game to your queue, and it shows up here.');const x=medNavn(n);VIST.set(x.id,x);return hdr('Next in your queue',store.ko.length>1?`${fl(store.ko.length-1,'more game','more games')} after this one`:'','<button class="bt" data-do="sekoen">Up next</button>')+`<div class="lg3 enk">${spillKort(x,koTilstand(x))}</div>`}
+function ligaDel(){const l=liga();if(!l||l.lag.length<3)return hdr('League this week','')+empty('Starts when you have played three games.');const T=stilling(l,l.uke),d=Math.max(0,until(pluss(l.uke,6)));return hdr('League this week',d?`${fl(d,'day')} left`:'Decided at midnight','<button class="bt" data-do="seligaen">See the table</button>')+T.slice(0,3).map((x,i)=>`<div class="hl"><em>${i+1}</em>${ico(x.n)}<div><b class="el">${esc(x.n)}</b><span class="m">${x.min>=1?dur(x.min):'Not played yet'}</span></div><b>${fl(x.p,'point')}</b></div>`).join('')}
+function kortDel(){
+  const j=jakten(),A=samling(),x=j&&!jTall(j).nådd?A.find(x=>x.n===j.n):A.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],r=x&&(j&&j.n===x.n?RANG.find(r=>r[0]===j.r):over(x.m));if(!r)return hdr('Your next card','')+empty(A.length?'Every card has the best frame.':'Play a game for 10 hours to get its card.');
+  const fra=[0,...RANG.map(r=>r[1])].filter(h=>h<r[1]).sort((a,b)=>b-a).find(h=>h*60<=x.m)||0,d=milDato(x.n,r[1]*60-Math.round(x.m),r[0]);return hdr('Your next card',j&&j.n===x.n?'The one you are hunting':'The closest one','<a class="bt" href="#samlekort">Cards</a>')+`<div class="nkd">${ico(x.n)}<div><b class="el">${esc(x.n)} in ${r[0].toLowerCase()}</b><span class="m">${dur(r[1]*60-Math.round(x.m))} left${d?`, around ${jDag(d)}`:''}</span></div></div>${bar((x.m-fra*60)/((r[1]-fra)*60)*100)}`;
+}
+/* ---------- Siden ---------- */
+function oppBygg(){
+  const o=oppsett(),V=o.r.filter(x=>!o.av.includes(x)),D=V.some(x=>x==='dag'||x==='mest')?dagDeler():null,ut=[];VIST=new Map(VIST);
+  const inni={tall:dagTall,dag:()=>D.dag,mest:()=>D.mest,pc:pcBand,spill:dineSpill,ko:koDel,liga:ligaDel,kort:kortDel};
+  const ett=id=>{const h=inni[id](),hel=ODELER[id][1]===3;if(!oppRed)return hel?h:`<section>${h}</section>`;return`<div class="opd" draggable="true" data-del="${id}"><div class="opk"><span class="bt liten ikon" aria-hidden="true">${ic('grip')}</span><button class="bt liten ikon" data-do="delvis" data-id="${id}" aria-label="Hide ${ODELER[id][0]}" title="Hide">${ic('eye-off')}</button></div><div inert>${hel?h||`<section>${hdr(ODELER[id][0],'')}${empty('Nothing to show yet.')}</section>`:`<section>${h}</section>`}</div></div>`};
+  for(let i=0;i<V.length;i++){const a=V[i],b=V[i+1],A=ODELER[a][1],B=b?ODELER[b][1]:3;if(A===3){ut.push(ett(a));continue}
+    const par=B<3&&A+B<=3;ut.push(`<div class="r ${[a,par?b:''].some(x=>x==='dag'||x==='mest')?`dgr ${D.kl}`:''} ${!par?'alene':A===B?'lik':A<B?'bak':''}">${ett(a)}${par?ett(b):''}</div>`);if(par)i++}
+  return ut.join('')||`<section>${tomSide('layout-grid','Your Overview is empty','Everything is hidden. Add what you want to see.','<button class="bt bk" data-do="oppred">Add a box</button>')}</section>`;
+}
+function oppKnapp(){
+  const o=oppsett();return`<span class="kalw opw"><button class="bt" data-do="oppred" id="opb" aria-expanded="${oppRed}">${ic(oppRed?'check':'layout-grid')}${oppRed?'Done':'Edit'}</button>${oppRed?`<div class="kal opl" role="dialog" aria-label="Your Overview" style="translate:${oppPos[0]}px ${oppPos[1]}px"><div class="opt" data-tip="Drag to move this list"><b>Your Overview</b>${store.oppsett?'<button class="bt liten" data-do="oppnull">Reset</button>':''}</div>${o.r.map(id=>`<div class="opr ${o.av.includes(id)?'av':''}" draggable="true" data-opl="${id}"><button data-opg="${id}" id="opg-${id}" aria-label="Move ${ODELER[id][0]}, use the arrow keys">${ic('grip')}</button><label for="ops-${id}">${ODELER[id][0]}${o.nye.includes(id)?' <span class="nym">New</span>':''}</label><input type="checkbox" class="sw" id="ops-${id}" data-opv="${id}" ${o.av.includes(id)?'':'checked'}></div>`).join('')}</div>`:''}</span>`;
+}
+const oppFerdig=()=>{oppRed=false;oppPos=[0,0];oppFra='';drar='';const o=store.oppsett;if(o?.nye){delete o.nye;if(loaded)save()}};
+const OPPDO={oppred:()=>{if(oppRed)oppFerdig();else{oppRed=true;const o=oppsett();if(store.oppsett&&o.nye.length)store.oppsett={r:o.r,av:o.av,nye:o.nye}}draw();$('opb')?.focus({preventScroll:true})},delvis:delVis,oppnull:()=>{const før=store.oppsett;delete store.oppsett;undone=()=>store.oppsett=før;if(loaded)save();draw();say('Overview is back to how it was from the start.',true)},
+  sekoen:()=>{sfane='ko';location.hash='spill'},seligaen:()=>{fane='league';location.hash='challenges'}};
+document.addEventListener('change',e=>{const id=e.target.dataset?.opv;if(id)venterPåFil()?draw():delVis(id)});
+// Dra på siden eller i listen. Rekkefølgen er den samme begge steder.
+const oppMål=e=>{const m=oppFra&&e.target.closest?.('[data-del],[data-opl]'),id=m&&(m.dataset.del||m.dataset.opl);if(!id||id===oppFra)return null;const r=m.getBoundingClientRect(),side=m.dataset.del&&ODELER[id][1]<3&&m.parentElement.children.length>1&&ODELER[oppFra][1]<3;return{m,id,etter:side?e.clientX>r.x+r.width/2:e.clientY>r.y+r.height/2,side}};
+const oppRydd=()=>document.querySelectorAll('.opf,.ope').forEach(x=>x.classList.remove('opf','ope','ops'));
+document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-del],[data-opl]');if(!k)return;if(venterPåFil())return e.preventDefault();oppFra=k.dataset.del||k.dataset.opl;drar='opp';tip.hidden=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');k.classList.add('drar')});
+document.addEventListener('dragover',e=>{if(!oppFra)return;const x=oppMål(e);oppRydd();if(!x)return;e.preventDefault();x.m.classList.add(x.etter?'ope':'opf');if(x.side)x.m.classList.add('ops')});
+document.addEventListener('drop',e=>{const x=oppFra&&oppMål(e);if(!x)return;e.preventDefault();const id=oppFra;oppFra='';drar='';delFlytt(id,x.id,x.etter)});
+document.addEventListener('dragend',()=>{if(!oppFra)return;oppFra='';drar='';oppRydd();document.querySelectorAll('.opd.drar,.opr.drar').forEach(x=>x.classList.remove('drar'))});
+document.addEventListener('keydown',e=>{
+  const id=e.target.dataset?.opg;if(id&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const r=oppsett().r,i=r.indexOf(id),j=i+(e.key==='ArrowUp'?-1:1);if(r[j]&&!venterPåFil()){delFlytt(id,r[j],j>i);$('opg-'+id)?.focus()}}
+  if(e.key==='Escape'&&oppRed&&!drar&&!$('dlg').open&&!$('sf').contains(e.target)){oppFerdig();draw();$('opb')?.focus()}
+});
+// Listen kan flyttes unna, så den ikke dekker det du drar.
+document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.opt');if(!t||e.target.closest('button'))return;e.preventDefault();const l=t.parentElement,r=l.getBoundingClientRect(),[x,y]=oppPos,f=m=>{oppPos=[x+Math.max(8-r.x,Math.min(innerWidth-r.right-8,m.clientX-e.clientX)),y+Math.max(8-r.y,Math.min(innerHeight-60-r.y,m.clientY-e.clientY))];l.style.translate=`${oppPos[0]}px ${oppPos[1]}px`},s=()=>{removeEventListener('pointermove',f);removeEventListener('pointerup',s);removeEventListener('pointercancel',s)};addEventListener('pointermove',f);addEventListener('pointerup',s);addEventListener('pointercancel',s)});
+addEventListener('hashchange',()=>{if(oppRed)oppFerdig()});

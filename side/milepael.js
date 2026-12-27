@@ -1,0 +1,42 @@
+/* Coming up: det du når snart hvis du spiller som nå. Settes inn foran start.js av build.py. */
+let milV='5';
+const MILDAGER=[7,14,30,50,100,150,200,250,300,365,500,730,1000],MILTIMER=[25,350,500,750,1000,1500,2000,3000,5000];
+// Datoen du er framme med m minutter igjen av et spill. Den samme utregningen som jakten bruker, så et mål aldri får to datoer.
+function milDato(n,m,r=''){
+  const j=jakten();if(r&&j&&j.n===n&&j.r===r){const t=jTall(j);return milNylig(n)?t.framme:''}
+  const f=jFart(n);return f>=1&&milNylig(n)?jFramme(Math.ceil(m/f*7),[]):'';
+}
+// Er det ikke spilt på to uker, finnes det ingen dato.
+const milNylig=n=>{for(let k=0;k<14;k++)if(mins(k,n?'a:'+n:'c:Spill')>=1)return true;return false};
+function milepaeler(){
+  const L=[],S=samling(),d=Math.min(28,age()+1);if(d<14)return null;const legg=(o)=>L.push({...o,dager:o.dato?until(o.dato):null});
+  // Alle spillene til sammen, til neste hele hundre timer.
+  const sum=add(S.map(x=>x.m)),spd=span(d-1,0,'c:Spill')/d,mål=(Math.floor(Math.round(sum)/6000)+1)*6000;
+  if(sum>=60)legg({id:'alt',i:'clock',h:'bl',T:`${nf(mål/60)} hours of games`,kort:`${nf(mål/60)} hours`,hva:'All games',s:`You are at ${nf(Math.floor(sum/60))} hours, and you play about ${dur(spd)} a day.`,igjen:dur(mål-Math.round(sum)),p:(sum-mål+6000)/60,dato:spd>=1&&milNylig('')?jFramme(Math.ceil((mål-sum)/spd),[]):''});
+  // Dager på rad. Datoen er sikker så lenge du spiller hver dag.
+  const[st,best]=streak();if(st>=3){const base=mins(0,'c:Spill')>=1?0:-1,til=n=>key(dayAt(-(n-st)-base-0)),n=MILDAGER.find(x=>x>st);if(n&&n!==best+1)legg({id:'rad',i:'flame',h:'or',T:`${n} days in a row`,kort:`${n} days in a row`,hva:'Day streak',s:`You are on ${st}, and it counts as long as you play every day.`,igjen:fl(n-st,'day'),p:st/n*100,dato:til(n)});if(best>st)legg({id:'rekord',i:'flame',h:'or',T:'Longest day streak ever',kort:'Longest streak ever',hva:`${best+1} days in a row`,s:`Your record is ${best} days, you are on ${st}.`,igjen:fl(best+1-st,'day'),p:st/(best+1)*100,dato:til(best+1)})}
+  for(const x of S){
+    const r=over(x.m),dg=Math.max(0,x.dg),nd=[50,100,200,300,400,500,750,1000].find(v=>v>dg);let k=0;for(let i=0;i<d;i++)if(mins(i,'a:'+x.n)>=1)k++;
+    if(r&&x.m>=60)legg({id:'r'+x.n,n:x.n,T:`${x.n} in ${r[0].toLowerCase()}`,kort:`In ${r[0].toLowerCase()}`,hva:x.n,s:`${dur(r[1]*60-Math.round(x.m))} left on the card.`,igjen:dur(r[1]*60-Math.round(x.m)),p:x.m/(r[1]*60)*100,dato:milDato(x.n,r[1]*60-Math.round(x.m),r[0])});
+    if(!r){const t=MILTIMER.find(t=>t*60>x.m);if(t)legg({id:'t'+x.n,n:x.n,T:`${x.n}, ${nf(t)} hours`,kort:`${nf(t)} hours`,hva:x.n,s:`You are at ${nf(Math.floor(x.m/60))} hours.`,igjen:dur(t*60-Math.round(x.m)),p:x.m/(t*60)*100,dato:milDato(x.n,t*60-Math.round(x.m))})}
+    if(nd&&dg>=20)legg({id:'d'+x.n,n:x.n,T:`${nd} days with ${x.n}`,kort:`${nd} days played`,hva:x.n,s:`You have played it on ${dg} days.`,igjen:fl(nd-dg,'day'),p:dg/nd*100,dato:k&&milNylig(x.n)?jFramme(Math.ceil((nd-dg)/(k/d)),[]):''});
+  }
+  return L.filter(x=>x.dager===null||x.dager>=0&&x.dager<=1100).sort((a,b)=>(a.dager??1e6)-(b.dager??1e6)||b.p-a.p);
+}
+const milIko=x=>x.n?ico(x.n):`<i class="vik ${x.h}">${ic(x.i)}</i>`,milNår=x=>x.dager===0?'Today':x.dager===1?'Tomorrow':(x.id==='rad'||x.id==='rekord'?'':'Around ')+jDag(x.dato);
+// Tidslinjen. Kortene ligger annenhver gang over og under, og det som ikke får plass, står i listen.
+function milLinje(L,dager){
+  const w=Math.max(300,($('main').clientWidth||900)-60),B=208,slutt=[-99,-99],vis=[],x0=d=>d/dager*w;let side=0;
+  for(const m of L){const x=x0(m.dager),v=Math.max(0,Math.min(w-B,x-26));let s=side;if(v<slutt[s]+8)s=1-s;if(v<slutt[s]+8||vis.length>7)continue;slutt[s]=v+B;vis.push({m,x,v,s});side=1-s}
+  const S=dager>60?Array.from({length:12},(_,i)=>{const n=new Date,d=new Date(n.getFullYear(),n.getMonth()+i+1,1);return[-Math.round((dayAt(0)-d)/864e5),fmt(d,{month:'short'})]}):[1,2,3,4,5].map(u=>[u*7,fmt(dayAt(-u*7),SH)]);
+  return[vis.map(v=>v.m),`<div class="mil"><u></u><s style="left:0">Today</s>${S.filter(([d])=>d>dager*.06&&d<=dager*.97).map(([d,t])=>`<s style="left:${d/dager*100}%">${t}</s>`).join('')}${vis.map(({m,x,v,s})=>`<i class="mlp" style="left:${x/w*100}%"></i><i class="mls ${s?'u':''}" style="left:${x/w*100}%"></i><div class="mlk ${s?'u':''}" style="left:${v/w*100}%">${milIko(m)}<div><b class="el">${esc(m.kort)}</b><span class="m"><i class="el">${esc(m.hva)}</i><s>, ${m.dager?fmt(from(m.dato),SH):'today'}</s></span></div></div>`).join('')}</div>`];
+}
+function snartSide(){
+  const L=milepaeler(),i=new Date,år=i.getFullYear()+(i.getMonth()===11?1:0),knapper=`<div class="ss" role="group" aria-label="Show">${[['5','Next 5 weeks'],['a',år]].map(([k,t])=>`<button data-do="milv" data-id="${k}" aria-pressed="${milV===k}">${t}</button>`).join('')}</div>`,topp=['Coming up','What you will reach soon if you play like you do now'];
+  if(!L||!L.length)return[...topp,'',`<section>${tomSide('calendar','Nothing to show yet',L?'Play a few games, and this page shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`];
+  const dager=milV==='5'?35:until(`${år}-12-31`),D=L.filter(x=>x.dager!==null),inn=D.filter(x=>x.dager<=dager),f=D[0],[vist,linje]=milLinje(inn,dager),bred=($('main').clientWidth||900)>=720,rest=L.filter(x=>!(bred&&vist.includes(x))&&x!==f);
+  return[...topp,knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${esc(f.T)}</h2><p class="m">${esc(f.s)}</p></div>${milIko(f)}</section>`:'')+
+    (bred&&inn.length?`<section>${hdr(milV==='5'?'The next 5 weeks':`Until the end of ${år}`,'The dates move with how much you play')}${linje}</section>`:'')+
+    (rest.length?`<section>${hdr('Further ahead','At the pace of the last 4 weeks')}${rest.slice(0,milV==='5'?8:20).map(x=>`<div class="mlr">${milIko(x)}<div><b class="el">${esc(x.T)}</b><span class="m">${esc(x.igjen)} left</span></div>${bar(x.p)}<b>${x.dato?milNår(x):'<span class="m">Not played lately</span>'}</b></div>`).join('')}</section>`:'')];
+}
+const MILDO={milv:k=>{milV=k;draw()}};

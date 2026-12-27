@@ -1,0 +1,60 @@
+/* Varslene: bjella øverst, listen, og hva du vil få beskjed om. Settes inn foran start.js av build.py. */
+// store.varsler=[{id, t: typen, T: tittel, s: tekst, n: spill, k: [knappen, det den gjør], at, l: lest, a: antall}], nyeste først.
+// store.varsel={typen: {m: i MAYA, w: i Windows}}. store.varselMinne er det det alt er sagt fra om.
+const VTYPER=[['feil','triangle-alert','ro','Something went wrong','Tracking and saving',true,true],['utgave','download','bl','New version','When it is ready to use',true,false],['kort','layers','li','Cards and records','New frame, longest session',true,true],['utfordring','trophy','gr','Challenges','When the League is decided',true,false],['disk','hard-drive','or','Disk almost full','Less than 20 GB left',true,false]];
+const VMAKS=60,DISKGB=20,VGJOR={update:()=>own?.apply(),maal:()=>run(),liga:()=>{fane='league';location.hash='challenges'}};
+const obj2=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let vApen='',vHtml='',vSjekket=0;
+const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:v?.w??!!d?.[6]}};
+// Et spill du har skjult, nevnes ikke her heller. Vises det igjen, er varslene tilbake.
+const synVarsler=()=>(store.varsler||[]).filter(v=>!v.n||catOf(v.n)!==HIDE),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
+function renskVarsler(s){
+  if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{})})).slice(0,VMAKS);
+  for(const k of['varsel','varselMinne'])if(s[k]!==undefined&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
+}
+// Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
+function varsle(t,{id,T,s='',n,k}){
+  if(demo||!loaded)return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
+  if(v.w&&!g&&!playing())desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});if(!v.m)return;
+  if(g){if(g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
+  else{const N=[{id,t,T,s,at:nå,l:false,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N}
+  dirty=true;tegnVarsler();
+}
+// Det som er i orden igjen, forsvinner.
+function varselBorte(f){const L=store.varsler;if(!L?.length)return;const N=L.filter(v=>!f(v.id));if(N.length===L.length)return;store.varsler=N;dirty=true;tegnVarsler()}
+/* ---------- Det MAYA sier fra om ---------- */
+function varselSjekk(){
+  if(demo||!own||!loaded||Date.now()-vSjekket<3e4)return;vSjekket=Date.now();const M={...store.varselMinne},først=!store.varselMinne;
+  if(newV&&M.v!==newV){M.v=newV;varsle('utgave',{id:'utgave'+newV,T:`MAYA ${newV} is ready`,s:'It takes a few seconds, and tracking goes on',k:['Update','update']})}
+  varselBorte(id=>id.startsWith('utgave')&&id!=='utgave'+newV);
+  // Kortene som har fått ny ramme. Kommer mange på én gang, som når timene hentes fra Steam, blir det én rad.
+  // Bare timer som er spilt siden sist, gir et varsel. Et spill som vises igjen, slås sammen eller får timer fra Steam, har ikke nådd noe nå.
+  const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,F=obj2(M.r),R={...F},N=[];
+  for(const x of samling()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått)N.push([x.n,navn])}
+  M.r=R;M.t=nå;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'You find them in your collection',k:['Show','#samlekort']});
+  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r,n,T:`${vis(n)} is ${r.toLowerCase()}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'The card has a new frame',k:['Show','#samlekort']})}
+  const S=gameSess(),o=S.at(-1);if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);if(!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m)))varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','#okter']});M.o=o.s}
+  const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won the League`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
+  // Små disker, som minnepinner, er ikke med.
+  for(const[n,fri,alt]of info?.disks||[]){const id='disk'+n;if(alt>=100&&fri<DISKGB){if(!(store.varsler||[]).some(v=>v.id===id)&&M[id]!==key(Date.now())){M[id]=key(Date.now());varsle('disk',{id,T:`Disk ${n} is almost full`,s:`${nf(fri)} GB left`,k:['See your games','#spill']})}}else if(fri>=DISKGB+2){varselBorte(x=>x===id);delete M[id]}}
+  const likt2=JSON.stringify({...M,t:0})===JSON.stringify({...store.varselMinne,t:0});store.varselMinne=M;if(!likt2)dirty=true
+}
+/* ---------- Bjella og listen ---------- */
+const vIkon=v=>{const t=VTYPER.find(x=>x[0]===v.t);return v.n?ico(v.n):`<i class="vik ${t[2]}">${ic(t[1])}</i>`};
+function vListe(){
+  const L=synVarsler(),må=L.filter(v=>v.t==='feil'||v.t==='disk'),G=new Map(må.length?[['Needs you',må]]:[]);for(const v of L)if(!må.includes(v)){const d=near(until(key(v.at))*-1);G.set(d,[...(G.get(d)||[]),v])}
+  return`<div class="vat"><h2>Notifications</h2>${ulesteVarsler()?'<button class="bt liten" data-do="vlest">Mark all as read</button>':''}<button class="bt liten ikon" data-do="vvalg" aria-label="Choose what you get told" title="Choose what you get told">${ic('settings')}</button></div>`+
+    ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${V.map(v=>`<div class="var ${v.l?'':'ulest'}">${vIkon(v)}<div><b>${esc(v.T)}</b><span class="m">${esc(v.s)}${v.a>1&&v.t==='feil'?`${v.s?', ':''}${nf(v.a)} times`:''}</span></div>${v.k?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:''}<u>${v.l?'':'<span class="vis0">Not read</span>'}</u></div>`).join('')}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
+}
+const vBrytere=()=>`<div class="vat"><button class="bt liten ikon" data-do="vtilbake" aria-label="Back to the list" title="Back">${ic('chevron-left')}</button><h2>What you get told</h2></div><div class="vab m" aria-hidden="true"><span>In MAYA</span><span>Windows</span></div>${VTYPER.map(([t,i,h,T,s])=>{const v=vValg(t);return`<div class="var vav"><i class="vik ${h}">${ic(i)}</i><div><b>${T}</b><span class="m">${s}</span></div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>`<input type="checkbox" class="sw" id="vb-${t}-${k}" data-vars="${t}-${k}" aria-label="${T}, ${n}" ${v[k]?'checked':''}>`).join('')}</div>`}).join('')}<div class="vro"><b>Quiet while you play</b><span class="m">Everything waits here until you close the game.</span></div>`;
+function tegnVarsler(){
+  const n=demo?0:ulesteVarsler(),b=$('bja');b.hidden=!n;b.textContent=n>9?'9+':n;$('bj').setAttribute('aria-label',n?`Notifications, ${n} not read`:'Notifications');$('bj').setAttribute('aria-expanded',!!vApen);
+  const h=vApen==='l'?vListe():vApen==='v'?vBrytere():'';$('vp').hidden=!vApen;if(h!==vHtml){const f=$('vp').contains(document.activeElement)&&(document.activeElement.id?'#'+document.activeElement.id:document.activeElement.dataset.do?`[data-do=${document.activeElement.dataset.do}]`:'');vHtml=h;$('vp').innerHTML=h;if(f)($('vp').querySelector(f)||$('vp').querySelector('button'))?.focus()}
+}
+const vLest=()=>{if(!ulesteVarsler())return;store.varsler=store.varsler.map(v=>({...v,l:true}));if(loaded)save()};
+// Det du har sett, er lest når du lukker listen.
+function vLukk(){if(!vApen)return;if(vApen==='l')vLest();vApen='';tegnVarsler()}
+const VARDO={varsler:()=>{if(vApen)vLukk();else{vApen='l';tegnVarsler()}},vlest:()=>{vLest();tegnVarsler()},vvalg:()=>{vLest();vApen='v';tegnVarsler()},vtilbake:()=>{vApen='l';tegnVarsler()},
+  vgjor:id=>{const v=(store.varsler||[]).find(x=>x.id===id);if(!v?.k)return;const g=v.k[1];vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]()}};
+document.addEventListener('change',e=>{const d=e.target.dataset?.vars;if(!d)return;if(venterPåFil())return tegnVarsler();const[t,k]=d.split('-');store.varsel={...store.varsel,[t]:{...vValg(t),[k]:e.target.checked}};if(loaded)save();tegnVarsler()});
+document.addEventListener('click',e=>{if(vApen&&e.target.isConnected&&!e.target.closest('#vk')&&!e.target.closest('[data-do=vvalg]'))vLukk()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vApen){e.stopImmediatePropagation();vLukk();$('bj').focus()}});

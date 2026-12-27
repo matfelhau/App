@@ -20,7 +20,7 @@ const mestHver=k=>{const T=progTimer(k).filter(([n])=>!filt||catOf(n)===filt);re
 function dagTall(){
   const[st,best]=streak(),ny=age()<1;
   const F=(i,h,n,c)=>{const f=c?'c:'+c:'',m=mins(0,f),d=Math.round(m)-Math.round(mins(1,f)),L=like(0),R=[['Last 7 days',span(6,0,f)],...(prev(7)?[['The 7 days before',span(13,7,f)]]:[]),['This month',span(Math.min(new Date().getDate()-1,Math.max(0,age())),0,f)],...(L.length>=4?[[`A usual ${ukedag(0)}`,add(L.map(d=>mins(d,f)))/L.length]]:[])];
-    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${n}</h3><div class="v"><b>${dur(iDag(f))}</b></div><p class="el">${ny?'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" data-tip="${esc([n,...R.map(([t,v])=>`${t}\t${dur(v)}`)].join('\n'))}"></button></div>`};
+    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${n}</h3><div class="v"><b>${teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${ny?'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" data-tip="${esc([n,...R.map(([t,v])=>`${t}\t${dur(v)}`)].join('\n'))}"></button></div>`};
   return`<div class="kp">${F('monitor','bl','On the PC today','')}${F('gamepad-2','gr','Played today','Spill')}${F('sparkles','li','AI today','AI')}<div><h3><i class="or">${ic('flame')}</i>Days in a row</h3><div class="v"><b>${st}</b>${st>1&&st===best?'<span class="d up">Record</span>':''}</div><p class="el">${best?sjuDager():'Counts days with games'}</p></div></div>`;
 }
 /* Kalenderen. kal er måneden den viser, 'ÅÅÅÅ-MM', eller tom når den er lukket. */
@@ -40,12 +40,13 @@ function dagLag(k,B,f,M,L){
   const h=k?-1:new Date().getHours()-f,m=B[h]?.m||0,y=100-m/Y*100;
   return lag+når+(timeV>=0?(s=>s&&s+'"></div>')(felt(timeV,timeV+1,'tmv')):'')+`<div class="tmr" style="--k:${n}">${B.map((_,i)=>M[f+i]?`<div class="tme" style="left:${x(i)}%">${ico(M[f+i])}</div>`:'').join('')}</div>`+(m>=1?`<i class="naa" style="left:${x(h)}%;top:${y}%"></i><span class="naat ${h<1?'v':h>n-1?'h':''}" style="left:${x(h)}%;top:${y}%">${dur(m)} this hour</span>`:'');
 }
-function dagen(){
+// De to delene som hører sammen: dagen din, og det du brukte mest. kl er fargen når bare én type vises.
+function dagDeler(){
   const k=dagK(),nå=new Date().getHours();if(timeV>=0&&(!k&&timeV>nå||hver(k)[timeV]<1))timeV=-1;
   const kjent=!filt||kjentTime(k),c=kjent?filt:'',H=timerFor(k,c),A=hver(k),V=vanligDag(k,c),først=Math.max(0,A.findIndex(x=>x>0)),sist=k?A.findLastIndex(x=>x>0):nå,f=Math.max(0,Math.min(først,sist-5)),M=mestHver(k),mest=mestListe(k);
   const B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i],u:V?.[i],mest:M[i]||undefined,do:A[i]>=1?`data-do="time" data-id="${i}" aria-pressed="${timeV===i}"`:''})).slice(f,Math.max(sist,f+5)+1);
   const t=mins(k,c&&'c:'+c),dag=k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})+', ':'',tekst=filt?`${dag}${FT[filt]}${kjent?`, ${dur(t)}`:'. Types weren’t tracked by the hour back then, so this is everything'}`:k?dag+dur(t)+' on the PC':t>=1?`You started around ${p2(først)}:00`:'Time on the PC, hour by hour';
-  return`<div class="r dgr ${c?hueC(c):''}"><section>${hdr('Your day',tekst,`<div class="ctl">${dagKnapp(k)}<a class="bt" href="#uka">Your week</a></div>`)}${V?`<p class="lg2"><span><i></i>${k?fmt(dayAt(k),SH):'Today'}</span><span><i></i>A usual ${ukedag(k)}</span></p>`:''}${plot(B,'',dagLag(k,B,f,M,mest.L))}</section><section>${mest.h}</section></div>`;
+  return{kl:c?hueC(c):'',mest:mest.h,dag:`${hdr('Your day',tekst,`<div class="ctl">${dagKnapp(k)}<a class="bt" href="#uka">Your week</a></div>`)}${V?`<p class="lg2"><span><i></i>${k?fmt(dayAt(k),SH):'Today'}</span><span><i></i>A usual ${ukedag(k)}</span></p>`:''}${plot(B,'',dagLag(k,B,f,M,mest.L))}`};
 }
 /* Det du brukte mest, i dag og de siste sju dagene, eller i én time. */
 const kanApne=n=>{if(demo)return true;const x=catOf(n)==='Spill'&&medNavn(n);if(x?.v?.s==='ok')return true;const p=store.apps[n]?.p||'';return!!finn(vis(n))||has(NETT,n)||/^[a-z]:\\/i.test(p)&&!/\\windowsapps\\/i.test(p)};
@@ -70,6 +71,6 @@ const DAGDO={filt:c=>{filt=filt===c?'':c;draw()},time:i=>{timeV=timeV===+i?-1:+i
 document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw')){kal='';draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
-  const g=mins(0,'c:Spill'),h=toppFelt()+dagTall()+dagen()+pcBand()+dineSpill();
-  return['Overview',g>=1?`${dur(g)} played so far`:'No games played yet today',nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'})];
+  const g=mins(0,'c:Spill'),h=toppFelt()+oppBygg();
+  return['Overview',g>=1?`${dur(g)} played so far`:'No games played yet today','<a class="bt" href="#snart">Coming up</a>'+oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'})];
 }
