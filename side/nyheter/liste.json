@@ -1,15 +1,31 @@
 [
  {
-  "t": "Overview: choose Race on Your day to see which program or game took the lead, hour by hour",
-  "b": "race",
-  "side": "oversikt",
-  "ved": ".lopr",
-  "bredde": 640,
-  "flytt": [-16, -12],
-  "gjor": [["valg", "#dagform", "lop"], ["skriv", "[data-lopd=dag]", "4.8"]]
+  "t": "Time and stats: see how long you usually play at a time, and press a bar to see those sessions",
+  "b": "lengder",
+  "side": "spill",
+  "ved": ".lnb",
+  "bredde": 860,
+  "flytt": [
+   -16,
+   -12
+  ],
+  "gjor": [
+   [
+    "trykk",
+    "[data-do=sfane][data-id=tid]"
+   ]
+  ]
  },
  {
-  "t": "Compare and Time and stats: the buttons stay where they are when you switch",
+  "t": "Settings: the heading and the list on the left stay put while you scroll",
+  "b": "-"
+ },
+ {
+  "t": "Buttons that are turned off no longer react to the mouse, and tell you why",
+  "b": "-"
+ },
+ {
+  "t": "Short messages now show at the bottom right, never on top of the song",
   "b": "-"
  }
 ]

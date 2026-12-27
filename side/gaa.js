@@ -7,7 +7,7 @@ async function hentEide(){
   if(!own||!loaded||demo||!sjekkNokkel())return;if(!EIDID.size)try{for(const[n,id]of JSON.parse(localStorage.getItem('altmulig-eide')))if(/^\d{1,10}$/.test(id))EIDID.set(String(n),id)}catch{}if(playing()||Date.now()-eideT<216e5)return;eideT=Date.now();
   try{const R=JSON.parse(await desk.fs.readFile('steameide:','utf8')).spill;if(!Array.isArray(R))return;EIDID=new Map(R.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]).map(r=>[likt(r[1]),r[0]]));try{localStorage.setItem('altmulig-eide',JSON.stringify([...EIDID]))}catch{}EIDE=R.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&r[2]<GAAMIN);if(EIDID.size){bhVent=0;soft()}}catch{eideT=Date.now()-21e6}
 }
-function eideGlem(){EIDE=[];EIDID=new Map;eideT=0;try{localStorage.removeItem('altmulig-eide');localStorage.removeItem('altmulig-bildenavn');BNAVN.clear()}catch{}}
+function eideGlem(){EIDE=[];EIDID=new Map;eideT=0;try{localStorage.removeItem('altmulig-eide');localStorage.removeItem('altmulig-bildenavn');localStorage.removeItem('altmulig-bildehent2');BNAVN.clear();BHHAR=null}catch{}}
 function gaaListe(alle=false){
   const S=skjulteNavn(),F=new Set((store.fullfort||[]).map(f=>likt(f.n))),nå=Date.now(),V=store.gaa||{},B=bibliotek(),svar=N=>N.map(k=>V[k]).find(Boolean),opptatt=new Set([...(store.ko||[]),...(store.alltid||[])].map(likt));
   const med=N=>{const v=svar(N);return!N.some(k=>S.has(k)||F.has(k)||opptatt.has(k))&&(alle?v?.v==='nei':!v||v.v==='om'&&nå-v.t>GAADAG)};
