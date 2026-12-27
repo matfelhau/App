@@ -63,7 +63,7 @@ function tegnMeny(){
 }
 /* ---------- Statuslinjen ---------- */
 function tegnStatus(){
-  if(musDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen
+  if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
   const e=$('slin'),ingen=store.linje===false,M=musFelt(e);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
   const on=!!child,V=[],H=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   V.push(ting('innstillinger',`<i class="prikk ${on&&!pauset?'':'av'}"></i>`,demo?'Sample data':on?pauset?'Paused':'Tracking':'Tracking is off','Open Settings'));
