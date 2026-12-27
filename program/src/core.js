@@ -20,7 +20,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   // Et spill valgt på oppgavelinjen kommer som --spill=<id>. Siden starter det bare hvis det står i Library.
   const spillArg=A=>{const x=A.find(a=>/^--spill=[\w.%~!*'()-]{1,600}$/.test(a));try{return x?decodeURIComponent(x.slice(8)):''}catch{return''}};let vent=spillArg(process.argv),pause='',spiller=false;
   // Det lille vinduet ved klokka. Siden lager innholdet, og dette vinduet viser det bare. Det har ingen tilgang til noe: alt det kan, er å sette en tittel, som sier hva som er skrevet eller valgt.
-  let lite,liteKlar=false,liteLukket=0,liteH=0;
+  let lite,liteKlar=false,liteLukket=0;
   const LITE_CSS=`html,body{height:auto;margin:0;background:var(--card);overflow:hidden}#lh{max-height:min(560px,calc(100vh - 54px));overflow-y:auto;padding:8px;box-sizing:border-box;scrollbar-width:thin}#lh section{padding:0;border:0}#lh section+section{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}#lh header{display:flex;align-items:center;gap:12px;padding:8px 10px;font-size:15px}#lh header b{font-weight:500;flex:1;min-width:0}#lh .lsp .app{width:36px;height:36px}#lh .lsp div{flex:1;min-width:0;display:grid;line-height:19px}#lh .lsp .m{font-size:13px}#lh h6{padding:6px 10px 4px}#lh section>button{display:flex;align-items:center;gap:12px;width:100%;height:42px;padding:0 10px;border-radius:var(--d-hjorne);font-size:14px;text-align:left}#lh section>button>b{font-weight:400;flex:1;min-width:0}#lh section>button>svg.i{width:17px;height:17px;margin:0 3px;flex:none}#lh .app,#lh .sy{width:26px;height:26px;flex:none}#lh .m{font-size:13px;white-space:nowrap}#lh section>button>.m{max-width:45%;overflow:hidden;text-overflow:ellipsis}#lh p.m{padding:12px 10px;margin:0}#lh .lgr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#lh .lgr button{display:grid;justify-items:center;gap:8px;padding:12px 6px;border-radius:var(--d-hjorne);font-size:13px;min-width:0}#lh .lgr span{max-width:100%}#lh .lgr .app{width:40px;height:40px}#lh .lgr .app svg.i{width:20px;height:20px}#lh button:not(.bt):hover,#lh button.on{background:var(--fill)}#lf0{display:flex;align-items:center;gap:12px;height:53px;padding:0 14px 0 20px;border-top:1px solid var(--line)}#lf0 input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:14.5px}#lf0 kbd:not([hidden]),#lh kbd{display:inline-block;white-space:nowrap;border:1px solid var(--edge);border-radius:var(--d-hjorne);padding:3px 8px;color:var(--mid)}`;
   const LITE_JS=`let nr=0;const H=document.getElementById('lh'),q=document.getElementById('lq'),send=o=>document.title=(++nr)+' '+JSON.stringify(o),B=()=>[...H.querySelectorAll('[data-hit]')],velg=b=>{B().forEach(x=>x.classList.toggle('on',x===b));b?.scrollIntoView({block:'nearest'})};
 let gen=0;globalThis.vis=(k,h,g)=>{gen=g;document.getElementById('lk').textContent=k;document.getElementById('lk').hidden=!k;H.innerHTML=h;H.scrollTop=0;if(q.value.trim())velg(B()[0]);send({h:H.scrollHeight+54})};globalThis.tom=()=>{q.value='';q.focus();send({q:''})};
@@ -29,16 +29,14 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const liteSide=()=>{const h=bundle.files['index.html'],css=h.slice(h.lastIndexOf('<style>')+7,h.lastIndexOf('</style>')),i=h.indexOf('<svg width="0"'),ik=h.slice(i,h.indexOf('</defs></svg>',i)+13);return`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>0 {}</title><style>@font-face{font-family:Geist;src:url(app://alt/geist.woff2);font-weight:100 900}\n${css}${LITE_CSS}</style>${ik}<div id="lh"></div><div id="lf0"><svg class="i"><use href="#search"/></svg><input id="lq" placeholder="Search" aria-label="Search games, programs and pages" autocomplete="off" spellcheck="false"><kbd id="lk" hidden></kbd><button id="lo" class="bt">Open MAYA</button></div><script>${LITE_JS}</script></html>`};
   const liteLukk=()=>{if(lite&&!lite.isDestroyed()&&lite.isVisible()){lite.hide();liteLukket=Date.now()}};
   // Står rett ved ikonet, innenfor det Windows ikke bruker selv, uansett hvilken kant oppgavelinjen ligger på.
-  const STR={s:.9,n:1,l:1.15},forst=()=>STR[state.tekst]||1;
-  // h er i sidens egne piksler, og tekststørrelsen forstørrer begge vinduene.
-  const liteSted=h=>{h=Math.ceil(h*forst());const t=tray.getBounds(),p=t.width?{x:Math.round(t.x+t.width/2),y:Math.round(t.y+t.height/2)}:screen.getCursorScreenPoint(),a=screen.getDisplayNearestPoint(p).workArea,b=Math.min(Math.round(380*forst()),a.width-24),H=Math.min(h,a.height-24),x=Math.max(a.x+12,Math.min(p.x-b/2,a.x+a.width-b-12)),y=p.y>a.y+a.height/2?a.y+a.height-H-12:a.y+12;return{x:Math.round(x),y:Math.round(y),width:b,height:Math.round(H)}};
+  const liteSted=h=>{const t=tray.getBounds(),p=t.width?{x:Math.round(t.x+t.width/2),y:Math.round(t.y+t.height/2)}:screen.getCursorScreenPoint(),a=screen.getDisplayNearestPoint(p).workArea,b=380,H=Math.min(h,a.height-24),x=Math.max(a.x+12,Math.min(p.x-b/2,a.x+a.width-b-12)),y=p.y>a.y+a.height/2?a.y+a.height-H-12:a.y+12;return{x:Math.round(x),y:Math.round(y),width:b,height:Math.round(H)}};
   const liteSend=o=>{if(win&&!win.isDestroyed())win.webContents.executeJavaScript(`globalThis.MAYALITE?.(${JSON.stringify(JSON.stringify(o))})`).catch(()=>{})};
   let liteBes=false;const liteApne=()=>{
     if(!lite||lite.isDestroyed()){
       liteKlar=false;lite=new BrowserWindow({width:380,height:400,show:false,frame:false,resizable:false,maximizable:false,minimizable:false,fullscreenable:false,skipTaskbar:true,alwaysOnTop:true,icon,title:'MAYA',backgroundColor:strip().color,webPreferences:{sandbox:true,contextIsolation:true,backgroundThrottling:false}});
       lite.webContents.setWindowOpenHandler(()=>({action:'deny'}));lite.webContents.on('will-navigate',e=>e.preventDefault());lite.on('blur',liteLukk);lite.on('close',e=>{if(!quitting){e.preventDefault();liteLukk()}});
       lite.on('page-title-updated',(e,t)=>{e.preventDefault();let o;try{o=JSON.parse(t.slice(t.indexOf(' ')+1))}catch{return}
-        if(typeof o.q==='string')liteSend({q:o.q.slice(0,80)});else if(Number.isInteger(o.i)){liteLukk();liteSend({i:o.i,g:o.g})}else if(o.apne){liteLukk();show()}else if(o.lukk)liteLukk();else if(o.h>0){lite.setBounds(liteSted(liteH=o.h));if(liteBes){liteBes=false;lite.show();lite.focus()}}});
+        if(typeof o.q==='string')liteSend({q:o.q.slice(0,80)});else if(Number.isInteger(o.i)){liteLukk();liteSend({i:o.i,g:o.g})}else if(o.apne){liteLukk();show()}else if(o.lukk)liteLukk();else if(o.h>0){lite.setBounds(liteSted(o.h));if(liteBes){liteBes=false;lite.show();lite.focus()}}});
       lite.webContents.on('did-finish-load',()=>{liteKlar=true;lite.webContents.executeJavaScript('tom()').catch(()=>{})});lite.loadURL('app://alt/lite.html');liteBes=true;return}
     liteBes=true;if(liteKlar)lite.webContents.executeJavaScript('tom()').catch(()=>{});
   };
@@ -50,8 +48,6 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Feltet bak vindusknappene er gjennomsiktig, så det dimmes sammen med resten når en dialog er åpen.
   const knapper=()=>({...strip(),color:'rgba(0,0,0,0)'});
   nativeTheme.on('updated',()=>{if(win&&!win.isDestroyed())try{win.setTitleBarOverlay(knapper());win.setBackgroundColor(strip().color)}catch{}});
-  // Tekststørrelsen er en forstørring av hele siden, så alt følger med. Vinduet kan ikke bli smalere enn at siden får plass.
-  const storrelse=()=>{const f=forst();if(liteH&&lite&&!lite.isDestroyed())lite.setBounds(liteSted(liteH));win.webContents.setZoomFactor(f);win.setMinimumSize(Math.round(420*Math.max(1,f)),440);win.setTitleBarOverlay(knapper())};
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
@@ -63,13 +59,13 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(!endret)return;const N='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AltMulig',reg=(a,f)=>spawn('reg.exe',a,{windowsHide:true,stdio:'ignore'}).on('error',console.error).on('exit',f);
     reg(['query',N],k=>{if(k===0)reg(['add',N,'/v','DisplayName','/d','MAYA','/f'],k=>{if(k===0){state.navn='MAYA';saveState()}})})};
   const killAll=()=>{for(const c of kids.values())c.kill();kids.clear()};
-  // Lagrer først, og starter så på nytt eller avslutter.
-  let flushed=false;const flush=()=>new Promise(r=>{const t=setTimeout(r,2500);ipcMain.once('avsluttet',()=>{clearTimeout(t);r()});send('avslutt')});
+  // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
+  let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
-    if(!next||busy)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
-    busy=true;await flush();busy=false;if(quitting)return;killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
+    if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
+    killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
     watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
@@ -211,6 +207,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='spiller:'){spiller=d==='1';if(spiller)varselBort();tastReg();if(!spiller)quiet();return true}
+    if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
     if(p==='spilliste:')return spilliste(String(d));
     if(p==='diskkopi:')return diskkopi(String(d));if(p==='slett-diskkopier:')return slettDiskkopier(String(d));
@@ -218,13 +215,14 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(p==='hopp:')return hopp(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
-    if(p==='tekst:'){if(!Object.hasOwn(STR,d))throw Error('EPERM: unknown size');state.tekst=d;saveState();storrelse();return true}
     if(p==='steamnokkel:')return settNokkel(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
     if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
-  const eksport=a=>{const d=new Date,f=path.join(ned(),`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);fs.copyFileSync(safe(a),f);shell.showItemInFolder(f);return true};
+  const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    // En kopi du har fra før, skrives aldri over.
+    for(let i=1;;i++){const f=path.join(ned(),`${n}${i>1?` (${i})`:''}.json`);try{fs.copyFileSync(safe(a),f,fs.constants.COPYFILE_EXCL)}catch(e){if(e.code==='EEXIST'&&i<1e3)continue;throw e}shell.showItemInFolder(f);return true}};
   // Tvinger dataene ned på disken før filen får sitt endelige navn, så et strømbrudd ikke gir en fil med nuller.
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
   const api={
@@ -257,7 +255,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
     win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find the app next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('focus',()=>{if(Date.now()-asked>MIN)check()});
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
-    win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttNavn,5e3);
+    win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttNavn,5e3);
     setTimeout(check,dev?1500:2e4);setInterval(check,5*MIN);
   });
 };

@@ -27,11 +27,12 @@ function pauseVakt(m){
 }
 // document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt om vinduet synes.
 function pauseBeskjed(){
-  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n){const P=pauseSlutt;pauseSlutt=null;sayFast(`Tracking came back on when ${vis(P.n)} started.`,'That wasn’t me',()=>{fjernTid(P.n,P.s);settPause(true,true)})}
+  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n){const P=pauseSlutt;pauseSlutt=null;sayFast(`Tracking came back on when ${vis(P.n)} started.`,'That wasn’t me',()=>{fjernTid(P.n,P.s,P.f);settPause(true,true)})}
 }
-// Tar bort alt som er målt på et spill siden et tidspunkt.
-function fjernTid(n,s){
+// Tar bort alt som er målt på et spill siden et tidspunkt. før er økten som var der fra før: ble den fortsatt, er det bare det nye som tas bort.
+function fjernTid(n,s,før){
   for(const x of store.sess.filter(x=>x.n===n&&x.e>s)){
+    if(før&&x.s===før.s){const m=Math.max(0,x.m-før.m);trekk(n,Math.max(før.e,s-12e3),x.e,m);x.m=før.m;x.e=før.e;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<før.e);continue}
     if(x.s>=s-12e4){trekk(n,x.s,Math.max(x.e,x.s+1),x.m);store.sess.splice(store.sess.indexOf(x),1);continue}
     const m=x.m*aktiv(x,s,x.e)/Math.max(1,aktiv(x,x.s,x.e));trekk(n,s,x.e,m);x.m-=m;x.e=s;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<s).map(([a,b])=>[a,Math.min(b,s)]);
   }cur=null}
@@ -74,7 +75,7 @@ const diskRad=(row,sw)=>{
 };
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
-const STAAR=['theme','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','butikkerAv','varsel','varsler','vanlige','morkt','morktV','morktTil','farge','tidsform','tidstor','borte','grp'];
+const STAAR=['theme','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','butikkerAv','varsel','varsler','vanlige'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};
@@ -83,8 +84,10 @@ const navneliste=L=>L.length>3?`${L.slice(0,3).join(', ')} and ${L.length-3} mor
 const tidUlik=(a,b)=>{let x=0,y=0;const t=(s,k)=>add(Object.values(s.days[k]?.a||{}).filter(Number.isFinite));for(const k of new Set([...Object.keys(a.days),...Object.keys(b.days)])){const d=t(a,k)-t(b,k);d>0?x+=d:y-=d}return[x,y]};
 const kanAngre=()=>own&&store.tilbakeT&&Date.now()-store.tilbakeT<864e5;
 const FOER='/data-kopi-foer.json',spilt=d=>add(Object.values(d.days).flatMap(x=>Object.entries(x?.a||{}).filter(([n])=>d.apps?.[n]?.c==='Spill').map(([,m])=>m).filter(Number.isFinite)));
+// En kopi uten målt tid har ingen dag i seg. Da er det navnet på filen, som er ukedagen, som sier når den ble laget.
+const kopiDag=f=>{const u=/-(\d)\.json$/.exec(f);return key(dayAt(u?(new Date().getDay()-u[1]+7)%7:0))};
 async function kopiSkjema(angre){
-  const nå=store,L=(await Promise.all([...KOPIER.slice(1),FOER].map(async f=>({f,d:await lesFil(DIR+f)})))).filter(x=>x.d).map(x=>({...x,dag:Object.keys(x.d.days).sort().at(-1)||''})).filter(x=>x.dag),D=L.filter(x=>x.f!==FOER).sort((a,b)=>a.dag.localeCompare(b.dag)),F=kanAngre()&&L.find(x=>x.f===FOER),G=!F&&L.find(x=>x.f===FOER);if(G)D.unshift(G);const A=[...D,...(F?[F]:[])];
+  const nå=store,L=(await Promise.all([...KOPIER.slice(1),FOER].map(async f=>({f,d:await lesFil(DIR+f)})))).filter(x=>x.d).map(x=>({...x,dag:Object.keys(x.d.days).sort().at(-1)||kopiDag(x.f)})),D=L.filter(x=>x.f!==FOER).sort((a,b)=>a.dag.localeCompare(b.dag)),F=kanAngre()&&L.find(x=>x.f===FOER),G=!F&&L.find(x=>x.f===FOER);if(G)D.unshift(G);const A=[...D,...(F?[F]:[])];
   if(!A.length)return say('There are no copies yet. MAYA makes one every day.');let v=angre===true&&F||D.at(-2)||A.at(-1);
   const tegn=()=>{const t=x=>nf(Math.floor(spilt(x)/60))+' h',s=x=>nf((x.sess||[]).length),[tap,inntid]=v===F&&Number.isFinite(nå.tilbakeM)?[tyngde(nå)-nå.tilbakeM,tyngde(v.d)-nå.tilbakeM]:tidUlik(nå,v.d),inn=bareI(v.d,nå),ut=bareI(nå,v.d),ny=v.d.utg&&nyereUtg(v.d.utg);
     $('dlg').innerHTML=`<div class="f"><h2>Go back to a copy</h2><div class="kpd" role="group" aria-label="Copy">${A.map((x,i)=>`<button data-kopi="${i}" aria-pressed="${x===v}">${x===F?'<span class="m">Last</span><b>Undo</b>':`<span class="m">${fmt(from(x.dag),{weekday:'short'})}</span><b>${from(x.dag).getDate()}</b>`}</button>`).join('')}</div><table class="kpt"><thead><tr><th></th><th>Now</th><th>${v===F?'Before you went back':'Back to '+fmt(from(v.dag),{weekday:'long'})}</th></tr></thead><tbody><tr><td>Played</td><td>${t(nå)}</td><td><b>${t(v.d)}</b></td></tr><tr><td>Sessions</td><td>${s(nå)}</td><td><b>${s(v.d)}</b></td></tr></tbody></table><ul class="kpul m">${tap>=1?`<li>You lose ${dur(tap)} ${v===F?'since you went back':`since ${fmt(from(v.dag),{day:'numeric',month:'long'})}`}</li>`:''}${inntid>=1?`<li>${dur(inntid)} comes back</li>`:''}${ut.length?`<li>Goes away: ${esc(navneliste(ut))}</li>`:''}${inn.length?`<li>Comes back: ${esc(navneliste(inn))}</li>`:''}<li>Stays as it is: Steam key, look and settings</li></ul><p class="m">${ny?'Made by a newer MAYA. Update first.':playing()?`MAYA waits until you close ${esc(vis(playing().n))}.`:'You can undo it for 24 hours.'}</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt bk" id="kpg" ${ny?'disabled':''}>${v===F?'Undo':'Go back'}</button></div></div>`;

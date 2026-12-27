@@ -13,7 +13,7 @@ function kortNr(y,K){
   const L=[...g,...ny.map(x=>[x.n,kvLop(x.n,x.serie).nar.Bronze?.[0]||'']).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0).map(x=>x[0])];if(loaded&&!demo){store.knr={...store.knr,[y]:L};dirty=true}return L;
 }
 /* Tallene på kortet. */
-const KTALL={timer:['Hours played',x=>[Math.round(x.m)<600?kdur(x.m):heleTimer(Math.round(x.m)),'played']],rekke:['Days in a row',x=>[String(x.best),x.best===1?'day in a row':'days in a row']],lengste:['Longest session',x=>[x.long?kdur(x.long):'–','longest session']],
+const KTALL={timer:['Hours played',x=>[Math.round(x.m)<600?kdur(x.m):`${nf(Math.floor(Math.round(x.m)/60))} h`,'played']],rekke:['Days in a row',x=>[String(x.best),x.best===1?'day in a row':'days in a row']],lengste:['Longest session',x=>[x.long?kdur(x.long):'–','longest session']],
   dager:['Days played',x=>[nf(x.dg||0),x.dg===1?'day played':'days played']],okter:['Sessions',x=>[nf(x.ok||0),x.ok===1?'session':'sessions']],vanlig:['Usual session',x=>[x.ok?kdur(x.os/x.ok):'–','usual session']]},KSTD=['timer','rekke','lengste'];
 const kValg=()=>Array.isArray(store.ktall)&&store.ktall.length===3&&store.ktall.every(k=>has(KTALL,k))?store.ktall:KSTD;
 const kortTall=x=>(x.ramme?KSTD:kValg()).filter(k=>x.ramme||!x.serie||x.long||k!=='lengste').map(k=>KTALL[k][1](x));
@@ -49,7 +49,7 @@ function kortFakta(x){
 /* Hva spillet ble til i hvert år, som én stripe. */
 function kortAar(x){
   const L=serieAar().filter(y=>/^\d{4}$/.test(y)).sort().map(y=>[y,serieKort(y).find(q=>q.n===x.n)?.m||0]).filter(q=>q[1]>=1);if(L.length<2)return'';
-  return`<div class="kaa">${L.map(([y,m])=>{const r=rang(m);return`<button data-do="album" data-id="${esc(y+'|'+x.n)}" style="flex-grow:${Math.max(m,add(L.map(q=>q[1]))*.14).toFixed(1)}" title="See the ${y} card"><i style="background:linear-gradient(90deg,${r[3]})"></i><b>${y}</b><span class="m">${r===TOM?'No frame':r[0]}, ${m<600?dur(m):heleTimer(m)}</span></button>`}).join('')}</div>`;
+  return`<div class="kaa">${L.map(([y,m])=>{const r=rang(m);return`<button data-do="album" data-id="${esc(y+'|'+x.n)}" style="flex-grow:${Math.max(m,add(L.map(q=>q[1]))*.14).toFixed(1)}" title="See the ${y} card"><i style="background:linear-gradient(90deg,${r[3]})"></i><b>${y}</b><span class="m">${r===TOM?'No frame':r[0]}, ${m<600?dur(m):nf(Math.floor(m/60))+' h'}</span></button>`}).join('')}</div>`;
 }
 // Økta som ga rammen, eller null når den ikke finnes i Sessions.
 const rammeOkt=(n,k)=>gameSess().findLast(s=>s.n===n&&(key(s.e)===k||key(s.s)===k));

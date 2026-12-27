@@ -14,7 +14,7 @@ function steamRegn(spill){
 }
 // store.haand={navn: minutter}: den delen av store.foer som du selv har skrevet inn, på et spill som også har timer fra Steam. Oppstår når to spill slås sammen.
 const haand=n=>has(store.haand||{},n)?store.haand[n]:0,utenSteam=()=>{const F={...store.foer};for(const n of store.steam||[])if(haand(n))F[n]=haand(n);else delete F[n];return F};
-const tt=m=>egenTid(Math.round(m))||(m<60?`${Math.round(m)} min`:heleTimer(m));
+const tt=m=>m<60?`${Math.round(m)} min`:`${nf(Math.floor(m/60))} h`;
 function steamVis(spill){
   const R=steamRegn(spill),sum=add(R.map(r=>r.pluss));if(!R.length){$('dlg').innerHTML='<div class="f"><h2>Nothing to add</h2><p class="m">MAYA already has all the hours Steam knows about.</p><div class="end"><button class="bt bk" data-do="close">Close</button></div></div>';return}
   $('dlg').innerHTML=`<div class="f"><h2>${tt(sum)} from before MAYA</h2><p class="m">Steam only gives a total, so these hours count in your totals and cards, not in your graphs.</p><div class="sc" tabindex="0">${R.map(r=>`<div class="hl">${spillIko(r.x)}<div><b class="el">${esc(r.navn)}</b><span class="m">${tt(r.min)} on Steam, ${r.maalt>=1?tt(r.maalt)+' in MAYA':'new to MAYA'}</span></div><b>+ ${tt(r.pluss)}</b></div>`).join('')}</div><div class="end"><button class="bt" data-do="close">Not now</button><button class="bt bk" id="sj">Add ${tt(sum)}</button></div></div>`;
