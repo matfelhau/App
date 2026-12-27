@@ -15,11 +15,12 @@ const nyKurs=k=>!!store.nykurs&&k>store.nykurs.d,bkBunn=()=>nyKurs(key(Date.now(
 const bkKast=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296};
 const bkNorm=t=>{const u=Math.max(1e-9,bkKast(t+'a')),v=bkKast(t+'b');return Math.max(-2.5,Math.min(2.5,Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)))};
 const bkFro=(g,k)=>`${store.nykurs.f}|${store.nykurs.n?.[g]??g}|${k}`;
-const bkDagN=new Map,bkDagNorm=fro=>{let v=bkDagN.get(fro);if(v===undefined){if(bkDagN.size>2e5)bkDagN.clear();bkDagN.set(fro,v=bkNorm(fro))}return v};
-const bkNeste=(S,fro)=>S*2**(-1/BK.TILBAKE)+BK.SVING*bkDagNorm(fro);
+const BKHALV=2**(-1/BK.TILBAKE),bkNeste=(S,norm)=>S*BKHALV+BK.SVING*norm;
+// Dagens kast for et spill, regnet én gang.
+const bkDagN=new Map,bkKastene=g=>{const b=bkFro(g,'');let M=bkDagN.get(b);if(!M)bkDagN.set(b,M=new Map);return k=>{let v=M.get(k);if(v===undefined)M.set(k,v=bkNorm(b+k));return v}};
 // Svingningen når f av dagen er gått. Halver tiden igjen og igjen, så samme sekund alltid gir samme svar, uansett hva som vises.
 function bkSving(S,fro,f){
-  let a=0,b=1,A=S,B=bkNeste(S,fro),i=1;
+  let a=0,b=1,A=S,B=bkNeste(S,bkNorm(fro)),i=1;
   for(let n=0;n<17;n++){const m=(a+b)/2,M=(A+B)/2+BK.SVING*Math.sqrt(b-a)/2*bkNorm(fro+':'+i);if(f<m){b=m;B=M;i=2*i}else{a=m;A=M;i=2*i+1}}
   return A+(B-A)*(f-a)/(b-a);
 }
@@ -36,12 +37,12 @@ const bkPris=(s,m,f,fro,pause)=>Math.max(1,bkGrunn(s,m,f,pause)*Math.exp(bkSving
 const bkAv=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&!has(store.days,k)&&!store.pausedag?.includes(k),bkPause=k=>rpPaa(k)&&mins(-until(k),'c:Spill')<1;
 // Prisene for ett spill fra dag i0, som er den første med den nye regelen. M er minuttene hver dag, P prisene før, og fra dagen spillet kom på børsen.
 function bkRekke(g,M,P,i0,fra,D,del){
-  const n=M.length,T=[],Z=fra<i0?M.slice(Math.max(0,i0-13),i0):[],a=1-2**(-1/BK.HALV);let s=null;
+  const n=M.length,T=[],Z=fra<i0?M.slice(Math.max(0,i0-13),i0):[],a=1-2**(-1/BK.HALV),kast=bkKastene(g);let s=null;
   for(let i=i0;i<n;i++){
     if(!s){if(fra<0||i<fra){P[i]=BK.NY;continue}s=fra<i0?{L:P[i0-1],E:add(M.slice(Math.max(0,i0-28),i0))/4,topp:P[i0-1],alder:99,S:0}:{L:BK.NY,E:0,topp:BK.NY,alder:0,S:0}}
-    s={...s,w:bkSum(Z,6),w14:bkSum(Z,13)};T[i]=s;const m=M[i],{k,av,pause}=D[i],fro=bkFro(g,k);
-    if(i===n-1){P[i]=bkPris(s,m,del,fro,pause);break}
-    if(!av){const L=bkGrunn(s,m,1,pause);Z.push(m);s={L,E:s.alder<14?bkSum(Z,13)/Math.min(13,Z.length)*7:s.E+a*(7*m-s.E),topp:Math.max(s.topp,L),alder:s.alder+1,S:bkNeste(s.S,fro)}}
+    s={...s,w:bkSum(Z,6),w14:bkSum(Z,13)};T[i]=s;const m=M[i],{k,av,pause}=D[i];
+    if(i===n-1){P[i]=bkPris(s,m,del,bkFro(g,k),pause);break}
+    if(!av){const L=bkGrunn(s,m,1,pause);Z.push(m);s={L,E:s.alder<14?bkSum(Z,13)/Math.min(13,Z.length)*7:s.E+a*(7*m-s.E),topp:Math.max(s.topp,L),alder:s.alder+1,S:bkNeste(s.S,kast(k))}}
     P[i]=Math.max(1,s.L*Math.exp(s.S));
   }
   if(fra>=i0)for(let i=0;i<fra;i++)P[i]=BK.NY; // før det kom på børsen, står det på startprisen
