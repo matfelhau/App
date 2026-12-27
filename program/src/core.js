@@ -1,5 +1,5 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
-const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
+const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -19,6 +19,30 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const side=(n,v='')=>{if(win&&!win.isDestroyed())win.webContents.executeJavaScript(`globalThis.MAYAKALL?.(${JSON.stringify(n)},${JSON.stringify(String(v))})`).catch(()=>{})};
   // Et spill valgt på oppgavelinjen kommer som --spill=<id>. Siden starter det bare hvis det står i Library.
   const spillArg=A=>{const x=A.find(a=>/^--spill=[\w.%~!*'()-]{1,600}$/.test(a));try{return x?decodeURIComponent(x.slice(8)):''}catch{return''}};let vent=spillArg(process.argv),pause='',spiller=false;
+  // Det lille vinduet ved klokka. Siden lager innholdet, og dette vinduet viser det bare. Det har ingen tilgang til noe: alt det kan, er å sette en tittel, som sier hva som er skrevet eller valgt.
+  let lite,liteKlar=false,liteLukket=0;
+  const LITE_CSS=`html,body{height:auto;margin:0;background:var(--card);overflow:hidden}#lh{max-height:min(560px,calc(100vh - 54px));overflow-y:auto;padding:8px;box-sizing:border-box;scrollbar-width:thin}#lh section{padding:0;border:0}#lh section+section{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}#lh header{display:flex;align-items:center;gap:12px;padding:8px 10px;font-size:15px}#lh header b{font-weight:500;flex:1;min-width:0}#lh .lsp .app{width:36px;height:36px}#lh .lsp div{flex:1;min-width:0;display:grid;line-height:19px}#lh .lsp .m{font-size:13px}#lh h6{padding:6px 10px 4px}#lh section>button{display:flex;align-items:center;gap:12px;width:100%;height:42px;padding:0 10px;border-radius:var(--d-hjorne);font-size:14px;text-align:left}#lh section>button>b{font-weight:400;flex:1;min-width:0}#lh section>button>svg.i{width:17px;height:17px;margin:0 3px;flex:none}#lh .app,#lh .sy{width:26px;height:26px;flex:none}#lh .m{font-size:13px;white-space:nowrap}#lh section>button>.m{max-width:45%;overflow:hidden;text-overflow:ellipsis}#lh p.m{padding:12px 10px;margin:0}#lh .lgr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#lh .lgr button{display:grid;justify-items:center;gap:8px;padding:12px 6px;border-radius:var(--d-hjorne);font-size:13px;min-width:0}#lh .lgr span{max-width:100%}#lh .lgr .app{width:40px;height:40px}#lh .lgr .app svg.i{width:20px;height:20px}#lh button:not(.bt):hover,#lh button.on{background:var(--fill)}#lf0{display:flex;align-items:center;gap:12px;height:53px;padding:0 14px 0 20px;border-top:1px solid var(--line)}#lf0 input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:14.5px}#lf0 kbd:not([hidden]),#lh kbd{display:inline-block;white-space:nowrap;border:1px solid var(--edge);border-radius:var(--d-hjorne);padding:3px 8px;color:var(--mid)}`;
+  const LITE_JS=`let nr=0;const H=document.getElementById('lh'),q=document.getElementById('lq'),send=o=>document.title=(++nr)+' '+JSON.stringify(o),B=()=>[...H.querySelectorAll('[data-hit]')],velg=b=>{B().forEach(x=>x.classList.toggle('on',x===b));b?.scrollIntoView({block:'nearest'})};
+let gen=0;globalThis.vis=(k,h,g)=>{gen=g;document.getElementById('lk').textContent=k;document.getElementById('lk').hidden=!k;H.innerHTML=h;H.scrollTop=0;if(q.value.trim())velg(B()[0]);send({h:H.scrollHeight+54})};globalThis.tom=()=>{q.value='';q.focus();send({q:''})};
+q.oninput=()=>send({q:q.value});H.onclick=e=>{const b=e.target.closest('[data-hit]');if(b)send({i:+b.dataset.hit,g:gen})};document.getElementById('lo').onclick=()=>send({apne:1});
+addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains('on'));if(e.key==='Escape')send({lukk:1});else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(L.length)velg(L[(i+(e.key==='ArrowDown'?1:i<0?0:-1)+L.length)%L.length])}else if(e.key==='Enter'&&document.activeElement===q){e.preventDefault();if(i>=0)send({i:+L[i].dataset.hit,g:gen})}});`;
+  const liteSide=()=>{const h=bundle.files['index.html'],css=h.slice(h.lastIndexOf('<style>')+7,h.lastIndexOf('</style>')),i=h.indexOf('<svg width="0"'),ik=h.slice(i,h.indexOf('</defs></svg>',i)+13);return`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>0 {}</title><style>@font-face{font-family:Geist;src:url(app://alt/geist.woff2);font-weight:100 900}\n${css}${LITE_CSS}</style>${ik}<div id="lh"></div><div id="lf0"><svg class="i"><use href="#search"/></svg><input id="lq" placeholder="Search" aria-label="Search games, programs and pages" autocomplete="off" spellcheck="false"><kbd id="lk" hidden></kbd><button id="lo" class="bt">Open MAYA</button></div><script>${LITE_JS}</script></html>`};
+  const liteLukk=()=>{if(lite&&!lite.isDestroyed()&&lite.isVisible()){lite.hide();liteLukket=Date.now()}};
+  // Står rett ved ikonet, innenfor det Windows ikke bruker selv, uansett hvilken kant oppgavelinjen ligger på.
+  const liteSted=h=>{const t=tray.getBounds(),p=t.width?{x:Math.round(t.x+t.width/2),y:Math.round(t.y+t.height/2)}:screen.getCursorScreenPoint(),a=screen.getDisplayNearestPoint(p).workArea,b=380,H=Math.min(h,a.height-24),x=Math.max(a.x+12,Math.min(p.x-b/2,a.x+a.width-b-12)),y=p.y>a.y+a.height/2?a.y+a.height-H-12:a.y+12;return{x:Math.round(x),y:Math.round(y),width:b,height:Math.round(H)}};
+  const liteSend=o=>{if(win&&!win.isDestroyed())win.webContents.executeJavaScript(`globalThis.MAYALITE?.(${JSON.stringify(JSON.stringify(o))})`).catch(()=>{})};
+  let liteBes=false;const liteApne=()=>{
+    if(!lite||lite.isDestroyed()){
+      liteKlar=false;lite=new BrowserWindow({width:380,height:400,show:false,frame:false,resizable:false,maximizable:false,minimizable:false,fullscreenable:false,skipTaskbar:true,alwaysOnTop:true,icon,title:'MAYA',backgroundColor:strip().color,webPreferences:{sandbox:true,contextIsolation:true,backgroundThrottling:false}});
+      lite.webContents.setWindowOpenHandler(()=>({action:'deny'}));lite.webContents.on('will-navigate',e=>e.preventDefault());lite.on('blur',liteLukk);lite.on('close',e=>{if(!quitting){e.preventDefault();liteLukk()}});
+      lite.on('page-title-updated',(e,t)=>{e.preventDefault();let o;try{o=JSON.parse(t.slice(t.indexOf(' ')+1))}catch{return}
+        if(typeof o.q==='string')liteSend({q:o.q.slice(0,80)});else if(Number.isInteger(o.i)){liteLukk();liteSend({i:o.i,g:o.g})}else if(o.apne){liteLukk();show()}else if(o.lukk)liteLukk();else if(o.h>0){lite.setBounds(liteSted(o.h));if(liteBes){liteBes=false;lite.show();lite.focus()}}});
+      lite.webContents.on('did-finish-load',()=>{liteKlar=true;lite.webContents.executeJavaScript('tom()').catch(()=>{})});lite.loadURL('app://alt/lite.html');liteBes=true;return}
+    liteBes=true;if(liteKlar)lite.webContents.executeJavaScript('tom()').catch(()=>{});
+  };
+  const liteBytt=()=>{if(lite&&!lite.isDestroyed()&&lite.isVisible())liteLukk();else if(Date.now()-liteLukket>300)liteApne()};
+  // Windows sier fra bare når akkurat denne kombinasjonen trykkes. MAYA hører ingen andre taster, og gir den fra seg mens et spill er foran.
+  let tast='',tastSpill=false;const TASTER=['Control+Space','Control+Shift+Space','Control+Shift+M','Control+Shift+K'],tastReg=()=>{globalShortcut.unregisterAll();return!tast||spiller&&!tastSpill||globalShortcut.register(tast,liteBytt)};
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
   const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141416',symbolColor:'#d8d8dd',height:52}:{color:'#e9f0fd',symbolColor:'#3a3a41',height:52};
   // Feltet bak vindusknappene er gjennomsiktig, så det dimmes sammen med resten når en dialog er åpen.
@@ -40,14 +64,14 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
-    busy=true;await flush();busy=false;if(quitting)return;killAll();bundle=next;next=ready=null;backup();menu();win.reload();clearTimeout(watch);
+    busy=true;await flush();busy=false;if(quitting)return;killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
     watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next||quitting||spiller||state.auto===false)return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||next.files['core.js']!==bundle.files['core.js'])return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
   app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();flush().then(()=>{flushed=true;killAll();app.quit()})});
-  app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):show()});app.on('window-all-closed',()=>{});
+  app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   async function check(){
     asked=Date.now();
     const src=[];try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
@@ -155,7 +179,9 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const special=(p,d)=>{
     if(p==='gjem:'){win.hide();return true}
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
-    if(p==='spiller:'){spiller=d==='1';if(!spiller)quiet();return true}
+    if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
+    if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
+    if(p==='spiller:'){spiller=d==='1';tastReg();if(!spiller)quiet();return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
     if(p==='spilliste:')return spilliste(String(d));
     if(p==='diskkopi:')return diskkopi(String(d));if(p==='slett-diskkopier:')return slettDiskkopier(String(d));
@@ -185,12 +211,12 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
       throw Error('EPERM: not allowed');
     },
     kill(id){kids.get(id)?.kill();kids.delete(id)}};
-  const own=e=>e.senderFrame?.url.startsWith('app://alt/');
+  const own=e=>e.sender===win?.webContents&&e.senderFrame?.url.startsWith('app://alt/');
   ipcMain.on('info',e=>{e.returnValue=own(e)?{v:bundle.v,news:bundle.news||[],platform:dev?'win32':process.platform,packaged:!dev}:{}});
   ipcMain.handle('kall',async(e,n,...a)=>{try{if(!own(e)||!Object.hasOwn(api,n))throw Error('EPERM: unknown call');const r=await api[n](...a);return{ok:r&&typeof r==='object'?true:r}}catch(x){return{err:x.message}}});
   app.whenReady().then(()=>{
     const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; connect-src 'none'";
-    protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
+    protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='lite.html')return new Response(liteSide(),{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
       if(n==='geist.woff2')return new Response(Buffer.from(bundle.files[n],'base64'),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
     // Uten dette henter den innebygde stavekontrollen en ordliste fra Google. Appen skal bare snakke med GitHub.
     session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);
@@ -199,7 +225,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
     win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find the app next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('focus',()=>{if(Date.now()-asked>MIN)check()});
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
-    win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('MAYA');tray.on('click',show);menu();setTimeout(nyttNavn,5e3);
+    win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttNavn,5e3);
     setTimeout(check,dev?1500:2e4);setInterval(check,5*MIN);
   });
 };
