@@ -1,0 +1,71 @@
+/* Library: de stående bildene, størrelsen på dem, toppen som glir mellom spillene, og veggen der størrelsen er tida. Settes inn foran start.js av build.py. */
+// Valgene ligger i nettleserlageret, som de andre valgene i Library: hvor mange i bredden, hva toppen starter på, og hva veggen viser.
+let osAnt=4,osRegel='sist',osVegg='tid',osDrar=null,osHopp=0;try{const n=+localStorage.getItem('altmulig-bibbredde');if(n>=3&&n<=8)osAnt=Math.round(n);osRegel=localStorage.getItem('altmulig-bibtopp')||'sist';if(localStorage.getItem('altmulig-bibvegg')==='gb')osVegg='gb'}catch{}
+const osHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
+// Det stående bildet: ditt eget, så Steam sitt omslag, så det liggende.
+function staaBilde(x){
+  if(!own)return null;const s=!egetBilde(x)&&x.k.find(e=>e.b==='Steam'&&e.s!=='borte');return s&&bilde('staa:'+s.id,()=>desk.fs.readFile(`steambilde:${s.id}/staa`))||spillBilde(x);
+}
+const osBilde=(x,staa=true)=>(staa?staaBilde(x):spillBilde(x))?`<span class="bi" ${staa?'data-stp':'data-pic'}="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`;
+// Rammen du har på samlekortet. Bare gull og holo vises. Regnes ut én gang for hver tegning av siden.
+let osRamme=new Map;const osRammer=()=>osRamme=new Map(samling().map(g=>[g.n,rang(g.m)]).filter(([,r])=>['Holo','Gold'].includes(r[0])));
+const osKort=x=>{const r=osRamme.get(x.m);return r?`<button class="osk" data-do="tilkort" data-id="${esc(x.m)}" style="background:linear-gradient(135deg,${r[3].join()})" data-tip="${r[0]} card, ${heleTimer(x.min)}"></button>`:''};
+const osPrest=x=>{const a=prFremd(x);return a?`<div class="osp" data-tip="${nf(a[0])} of ${fl(a[1],'achievement')}">${ic('trophy')}${bar(a[0]/a[1]*100)}</div>`:''};
+const osNy=x=>erNy(x)?'<em class="nym">New</em>':'';
+// Ett spill. Er bildene små, ligger knappen på bildet og kommer når du peker, for navnet trenger plassen.
+function omslag(x,o={}){
+  const lite=o.lite||osAnt>4,k=o.knapp||spillKnapp(x),tall=bsort==='mest'&&x.min>=1&&!o.lite,b=butikkNavn(x),under=tall?b||'&nbsp;':x.v?.b?spillTimer(x).replace(new RegExp(x.v.b+'$'),b):spillTimer(x),dempet=x.min<1&&!kjorer(x)&&o.spilt;
+  return`<article class="spk os${dempet?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x)}${osNy(x)}${tall?`<span class="ost">${x.min<600?dur(x.min):heleTimer(x.min)}</span>`:''}${osKort(x)}${lite?`<div class="osf">${k}</div>`:''}${o.lite?'':`<button class="osh" aria-label="Picture size, ${osAnt} in a row" title="Drag to change the size">${ic('grip')}</button>`}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${lite?'':k}</div></article>`;
+}
+const osRute=(L,o={})=>`<div class="lg3 osl${o.lite?' osm':osAnt>4?' oss':''}" style="--n:${osAnt}">${L.map(x=>omslag(x,{...o,knapp:o.knapp?.(x)})).join('')}</div>`;
+// Dra i hjørnet på et bilde. Smalner vinduet, blir det færre i bredden, men valget ditt står.
+const osSett=n=>{osAnt=Math.max(3,Math.min(8,n));osHusk('bibbredde',osAnt)};
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest?.('.osh');if(!h||e.button)return;e.preventDefault();const r=h.closest('.osl').getBoundingClientRect(),k=h.closest('.os').getBoundingClientRect();osDrar={x:e.clientX,w:k.width,W:r.width,n:osAnt};h.closest('.osl').classList.add('drares');osVis(e);
+});
+const osVis=e=>{tip.classList.remove('pek');tip.textContent=`${osDrar.n} in a row`;tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=e.clientY-44+'px'};
+document.addEventListener('pointermove',e=>{
+  if(!osDrar)return;e.stopPropagation();const w=Math.max(90,osDrar.w+e.clientX-osDrar.x);osDrar.n=Math.max(3,Math.min(8,Math.round((osDrar.W+16)/(w+16))));document.querySelectorAll('.osl:not(.osm)').forEach(l=>l.style.setProperty('--n',osDrar.n));osVis(e);
+},true);
+const osSlipp=lagre=>{if(!osDrar)return;const n=osDrar.n;osDrar=null;tip.hidden=true;if(lagre)osSett(n);osHopp=Date.now();draw()};
+document.addEventListener('pointerup',()=>osSlipp(true));document.addEventListener('pointercancel',()=>osSlipp(false));
+document.addEventListener('dragstart',e=>{if(osDrar||e.target.closest?.('.osh')){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('.osh')||Date.now()-osHopp<60){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&osDrar){e.preventDefault();return osSlipp(false)}if(!e.target.matches?.('.osh')||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const id=e.target.closest('.os').dataset.spill;osSett(osAnt+(e.key==='ArrowLeft'?1:-1));draw();document.querySelector(`.os[data-spill="${CSS.escape(id)}"] .osh`)?.focus({preventScroll:true});
+});
+/* Toppen. Spillet du har valgt en regel for, står først, og du blar videre derfra. Den glir bare når du blar. */
+const OSREGLER=[['sist','Last played'],['uke','Most played this week'],['ko','First in your queue'],['valgt','One you pick']];
+const osUke=x=>x.m?add(Array.from({length:7},(_,d)=>mins(d,'a:'+x.m))):0;
+function osToppen(I){
+  const S=[...I].sort(BIBSORT.sist);let f=null;if(osRegel==='uke')f=[...S].sort((a,b)=>osUke(b)-osUke(a)).find(x=>osUke(x)>=1);else if(osRegel==='ko')f=S.filter(x=>iKo(x)>=0).sort((a,b)=>iKo(a)-iKo(b))[0];else if(osRegel.startsWith('v:'))f=S.find(x=>navnene(x).includes(osRegel.slice(2)));
+  return(f?[f,...S.filter(x=>x!==f)]:S).slice(0,5);
+}
+const osPlass=(i,n)=>n<2?'':`transform:translateX(calc(${i}*(-88% - 12px)${i===n-1?' + 12%':''}))`;
+function osTopp(T){
+  const i=Math.max(0,T.findIndex(x=>x.id===btopp)),n=T.length,regel=`<button class="bt gl2" data-do="osregel" id="osregel" aria-haspopup="menu">${OSREGLER.find(r=>r[0]===(osRegel.startsWith('v:')?'valgt':osRegel))?.[1]||'Last played'}${ic('chevron-down')}</button>`;if(!n)return'';
+  return`<section class="hs"><div class="hvi"><div class="hbn" data-i="${i}" style="${osPlass(i,n)}">${T.map((h,j)=>spillHe(h,h.min>=1?`<a class="bt gl2" href="${sideAdr(sideFor(h))}">See stats</a>`:' ',n>1?`<div class="hbl">${j+1} of ${n}${[[-1,'chevron-left','Previous game'],[1,'chevron-right','Next game']].map(([d,k,t])=>`<button class="bt gl2" data-do="bbla" data-id="${d}" aria-label="${t}">${ic(k)}</button>`).join('')}</div>`:'',regel).replace('<div class="he',`<div ${j===i?'':'inert '}class="${n>1?'':'ene '}he`)).join('')}</div>${n>1?'<button class="hkant" data-do="bbla" data-id="1" tabindex="-1" aria-hidden="true"></button>':''}</div></section>`;
+}
+function osBla(d){
+  const T=osToppen(synlige().filter(x=>x.s==='ok')),n=T.length,b=document.querySelector('.hbn');if(n<2)return;const i=(Math.max(0,T.findIndex(x=>x.id===btopp))+ +d+n)%n,fok=document.activeElement?.closest?.('.hbl');btopp=T[i].id;if(!b||b.children.length!==n)return draw();
+  b.dataset.i=i;b.setAttribute('style',osPlass(i,n));[...b.children].forEach((h,j)=>h.toggleAttribute('inert',j!==i));if(fok)b.children[i].querySelector(`.hbl [data-id="${d}"]`)?.focus({preventScroll:true});
+}
+function osRegelMeny(){
+  const r=document.querySelector('.hbn>:not([inert]) #osregel')?.getBoundingClientRect();if(!r)return;const T=osToppen(synlige().filter(x=>x.s==='ok')),h=T.find(x=>x.id===btopp)||T[0],sett=v=>{osRegel=v;osHusk('bibtopp',v);btopp='';draw()};
+  meny([...OSREGLER.slice(0,3).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]],r.right-230,r.bottom+6);
+}
+/* Veggen. Deler en flate så arealet følger tallet, og rutene blir så nær firkanter som mulig. Gir [x, y, bredde, høyde] i prosent, i samme rekkefølge som tallene. */
+function veggDel(V,forhold=1.75){
+  const sum=add(V)||1,W=forhold*100,H=100,A=V.map(v=>v/sum*W*H),ut=[];let x=0,y=0,w=W,h=H,i=0;
+  const verst=(R,s)=>{const t=add(R)/s;return Math.max(...R.map(a=>Math.max(t/(a/t),a/t/t)))};
+  while(i<A.length){const s=Math.min(w,h),R=[A[i++]];while(i<A.length&&verst([...R,A[i]],s)<=verst(R,s))R.push(A[i++]);const t=add(R)/s;let p=0;for(const a of R){const l=a/t;ut.push(w>=h?[x,y+p,t,l]:[x+p,y,l,t]);p+=l}if(w>=h){x+=t;w-=t}else{y+=t;h-=t}}
+  return ut.map(([a,b,c,d])=>[a/forhold,b,c/forhold,d]);
+}
+function osVeggen(A){
+  const gb=osVegg==='gb',I=gb?A.filter(x=>x.s==='ok'):A,tall=x=>gb?x.gb||0:x.min,S=I.filter(x=>tall(x)>=1).sort((a,b)=>tall(b)-tall(a)),sum=add(S.map(tall)),stor=S.filter((x,i)=>i<14&&tall(x)>=sum*.012),V=S.length-stor.length>1?stor:S.slice(0,stor.length+1),R=S.slice(V.length),uten=I.filter(x=>tall(x)<1),vis=t=>gb?gbTekst(Math.round(t)):t<600?dur(t):heleTimer(t);
+  const M=veggDel([...V.map(tall),...(R.length?[add(R.map(tall))]:[])].map(t=>Math.max(t,sum*.012))),st=([x,y,w,h],i)=>`left:${x.toFixed(3)}%;top:${y.toFixed(3)}%;width:${w.toFixed(3)}%;height:${h.toFixed(3)}%`;
+  const ruter=V.map((x,i)=>{const p=Math.round(tall(x)/sum*100),u=gb?x.min>=1?`${x.min<600?dur(x.min):heleTimer(x.min)} played`:'No time yet':`${p<1?'Under 1':p}% of your time`;return`<a href="${sideAdr(sideFor(x))}" data-spill="${esc(x.id)}" style="${st(M[i])}">${osBilde(x,M[i][2]*1.75<M[i][3])}<span><span class="el">${esc(x.n)}</span><b>${vis(tall(x))}</b><small class="el">${u}</small></span></a>`}).join('')+(R.length?`<button class="vgr" data-do="osresten" style="${st(M[V.length])}" data-tip="${esc(R.slice(0,12).map(x=>`${x.n}\t${vis(tall(x))}`).join('\n')+(R.length>12?`\nand ${R.length-12} more`:''))}"><span><span class="el">${fl(R.length,'other')}</span><b>${vis(add(R.map(tall)))}</b></span></button>`:'');
+  return[gb?'Size on disk':'Time played',S.length?`${vis(sum)} in ${fl(S.length,'game')}`:'',`<div class="ss" role="group" aria-label="What the size shows">${[['tid','Time played'],['gb','Size on disk']].map(([k,t])=>`<button data-do="osvegg" data-id="${k}" aria-pressed="${osVegg===k}">${t}</button>`).join('')}</div>`,
+    (S.length?`<div class="vgg">${ruter}</div>`:empty(gb?'No sizes yet. MAYA finds them where your games are installed.':'No time yet. The wall fills up as you play.'))+(uten.length?`<div class="vgu"><span class="m">${gb?'Size not known':'No time yet'}</span>${uten.slice(0,8).map(x=>`<a class="bt" href="${sideAdr(sideFor(x))}">${spillIko(x)}<span class="el">${esc(x.n)}</span></a>`).join('')}${uten.length>8?`<span class="m">and ${uten.length-8} more</span>`:''}</div>`:'')];
+}
+const OSDO={bbla:osBla,osregel:osRegelMeny,osvegg:k=>{osVegg=k;osHusk('bibvegg',k);draw()},osresten:()=>{bvalg='alle';bibHusk('bsort','mest');BVDO.bform('liste')}};
