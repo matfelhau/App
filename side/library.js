@@ -53,7 +53,7 @@ function startSpill(x,e=x.v){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${x.n} would start now.`);
   if(START.has(x.id)&&Date.now()-START.get(x.id)<(e.b==='HoYoPlay'?5e3:child?3e4:1e4))return;
   const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${x.n} can’t be started from here.`);
-  START.set(x.id,Date.now());setTimeout(soft,e.b==='HoYoPlay'?5100:child?30100:10100);
+  startetHer(x);START.set(x.id,Date.now());setTimeout(soft,e.b==='HoYoPlay'?5100:child?30100:10100);
   desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${x.n}: ${grunn(f)}`);soft()});draw();
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.

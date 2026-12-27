@@ -13,7 +13,7 @@ function timerFor(k,c=''){
   const L=progTimer(k).filter(([n])=>catOf(n)===c).map(x=>x[1]);return Array.from({length:24},(_,i)=>Math.min(60,add(L.map(o=>o[i]||0))));
 }
 function vanligDag(k,c=''){const L=like(k).map(d=>timerFor(d,c)).filter(Boolean);return L.length>=4?Array.from({length:24},(_,i)=>add(L.map(o=>o[i]))/L.length):null}
-const sjuDager=()=>`<span class="prk" role="img" aria-label="Last 7 days, games on ${[6,5,4,3,2,1,0].filter(b=>mins(b,'c:Spill')>=1).length} of them">${[6,5,4,3,2,1,0].map(b=>`<i class="${mins(b,'c:Spill')>=1?'ja':b?'':'na'}">${WD[(dayAt(b).getDay()+6)%7][0]}</i>`).join('')}</span>`;
+const sjuDager=()=>`<span class="prk" role="img" aria-label="Last 7 days, games on ${[6,5,4,3,2,1,0].filter(b=>mins(b,'c:Spill')>=1).length} of them">${[6,5,4,3,2,1,0].map(b=>`<i class="${mins(b,'c:Spill')>=1?'ja':b?'':'na'}"${pausedag(b)?' data-tip="Paused"':''}>${WD[(dayAt(b).getDay()+6)%7][0]}</i>`).join('')}</span>`;
 // Programmet du brukte mest i hver time, eller null. Skjulte programmer er ikke med.
 const mestHver=k=>{const T=progTimer(k).filter(([n])=>!filt||catOf(n)===filt);return Array.from({length:24},(_,i)=>{let b=null,m=1;for(const[n,o]of T)if((o[i]||0)>=m){m=o[i];b=n}return b})};
 /* Tallene øverst. Trykk på et tall for å se bare det i dagen din, og pek på det for å se uka og måneden. */
