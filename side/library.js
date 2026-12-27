@@ -71,7 +71,7 @@ function menyValg(x,rad=[]){
     ...(x.min>=1?[['trending-up','See its stats',()=>{location.hash=sideAdr(sideFor(x))}]]:[]),...(målt?[['layers','Open its card',()=>VDO.tilkort(x.m)]]:[]),...(målt&&store.sess.some(s=>s.n===x.m)?[['history','See its sessions',()=>BDO.spillokt(x.id)]]:[]),
     ...((x.k.length||x.m)&&!rad.length?[festPlass(x)>=0?['pin','Unpin',()=>losne(x)]:['pin','Pin it first in Library',()=>{fest(x);say(`${x.n} is pinned in Library.`)}]]:[]),
     iKo(x)>=0?['list','Remove from your queue',()=>utAvKo(x)]:['list','Add to your queue',()=>leggIKo(x.n)],['trophy','Mark as finished',()=>ferdigSkjema(x.n)],
-    ...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['image','Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
+    ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x)]]:[]),...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['image','Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
 }
 const progValg=n=>[['timer','See PC time',()=>{location.hash='pc-tid'}],['layers','Change its type',typene],['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 function meny(V,X,Y){

@@ -1,7 +1,8 @@
 /* ---------- Snarveier ---------- */
-const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u);
+const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u)||/^spill:./.test(u);
 function launch(l){
   if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);
+  if(/^spill:/.test(l.u))return startLenke(l);
   const[c,a]=/^http/i.test(l.u)?['rundll32.exe',['url.dll,FileProtocolHandler',l.u]]:['explorer.exe',[l.u.startsWith('app:')?'shell:AppsFolder\\'+l.u.slice(4):l.u]];
   desk.childProcess.spawn(c,a).on('error',e=>say(`Couldn’t open ${l.n}: ${grunn(e)}`));
 }
