@@ -38,5 +38,4 @@ const NOSES='Games from Steam, Epic, Xbox and Riot show up here by themselves.';
 const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" data-app="${esc(n)}" aria-label="Type for ${esc(vis(n))}"><button><selectedcontent></selectedcontent></button>${[...alleTyper(),HIDE].map(x=>`<option class="${hueC(x)}" value="${esc(x)}" ${x===c?'selected':''}>${esc(visT(x))}</option>`).join('')}<option value="+">New type…</option></select>`};
 // Krysset øverst til høyre, som i Windows. Det ligger sist, så teksten får fokus først.
 const kryss='<button class="lx" data-do="close" aria-label="Close">✕</button>',box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0" autofocus>${h}</div>${kryss}</div>`;if(!$('dlg').open)$('dlg').showModal()};
-const share=(m,t,mest=t,f='')=>`<div class="dt ${f}">${bar(mest?m/mest*100:0)}<span class="m">${t?Math.round(m/t*100):0}%</span></div>`;
 
