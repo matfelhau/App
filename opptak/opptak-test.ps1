@@ -112,10 +112,10 @@ if($Bare){
   Start-Sleep 1;$v0=[int64]([DateTime]::UtcNow.Ticks-621355968000000000)/10
   $fil=Join-Path $ut 'bilde.mp4';$p=Opptak $fil $sek;$ok=Dom $fil $p $sek;foreach($x in $spor){$x.l.Slutt()}
   # Første bilde skriver klokka i loggen. Da kan lyden legges på riktig sted.
-  $m=[regex]::Match((Get-Content "$fil.log" -Raw),'(?m)^\[[^\]]*setpts[^\]]*\]\s*([\d.]{12,})');if($m.Success){$v0=[double]::Parse($m.Groups[1].Value,[Globalization.CultureInfo]::InvariantCulture)}else{Skriv '  Fant ikke tiden for første bilde, så lyd og bilde kan være litt forskjøvet.'}
+  $m=[regex]::Match((Get-Content "$fil.log" -Raw),'(?m)^\[Eval[^\]]*\]\s*([\d.]{12,})');if($m.Success){$v0=[double]::Parse($m.Groups[1].Value,[Globalization.CultureInfo]::InvariantCulture)}else{Skriv '  Fant ikke tiden for første bilde, så lyd og bilde kan være litt forskjøvet.'}
   $god=@();foreach($x in $spor){$l=$x.l
     if($l.Feil){Skriv "  Lyd, $($x.hva): feilet, $($l.Feil)";continue}
-    $db=if($l.Topp){[math]::Round(20*[math]::Log10($l.Topp/32768),0)}else{$null}
+    $db=if($l.Topp -gt 10){[math]::Round(20*[math]::Log10($l.Topp/32768),0)}else{$null}
     Skriv "  Lyd, $($x.hva): $([math]::Round($l.Bilder/48000,1)) s, $(if($null -eq $db){'helt stille'}else{"sterkeste lyd $db dB"}), startet $([math]::Round(($v0-$l.Start)/1000)) ms før bildet";$god+=$x}
   if($ok -and $god){
     # Først alt blandet, for vanlige spillere hører bare det første sporet. Så hvert spor for seg.
