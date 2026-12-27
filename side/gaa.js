@@ -1,11 +1,11 @@
 /* Go through: spill du har, men ikke har prøvd, ett om gangen. Settes inn foran start.js av build.py. */
 // store.gaa={spill: {v:'nei' eller 'om', t}}. «nei» tar det bare ut av forslagene. «om» spør igjen etter en måned.
-const GAAMIN=30,GAADAG=30*864e5;let gaaPaa=false,gaaI=0,gaaN=0,gaaNei=false,EIDE=[],eideT=0;
+const GAAMIN=30,GAADAG=30*864e5;let gaaPaa=false,gaaI=0,gaaN=0,gaaNei=false,EIDE=[],eideT=0,EIDID=new Map;
 function renskGaa(s){if(s.gaa!==undefined)s.gaa=s.gaa&&typeof s.gaa==='object'&&!Array.isArray(s.gaa)?Object.fromEntries(Object.entries(s.gaa).filter(([,o])=>o&&['nei','om'].includes(o.v)&&Number.isFinite(o.t)).map(([k,o])=>[k,{v:o.v,t:o.t,...(typeof o.n==='string'?{n:o.n}:{})}])):{};if(s.vgb!==undefined)s.vgb=s.vgb&&typeof s.vgb==='object'&&!Array.isArray(s.vgb)?Object.fromEntries(Object.entries(s.vgb).filter(([k,g])=>/^\d{1,10}$/.test(k)&&Number.isFinite(g)&&g>=0)):{};if(!['timer','linje'].includes(s.kosort))delete s.kosort}
 // Med Steam-nøkkelen kommer også spillene du eier, men ikke har installert. Listen blir bare i minnet.
 async function hentEide(){
   if(!own||!loaded||demo||playing()||!sjekkNokkel()||Date.now()-eideT<216e5)return;eideT=Date.now();
-  try{const R=JSON.parse(await desk.fs.readFile('steameide:','utf8')).spill;if(!Array.isArray(R))return;EIDE=R.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&r[2]<GAAMIN);if(EIDE.length)soft()}catch{}
+  try{const R=JSON.parse(await desk.fs.readFile('steameide:','utf8')).spill;if(!Array.isArray(R))return;EIDID=new Map(R.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]).map(r=>[likt(r[1]),r[0]]));EIDE=R.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&r[2]<GAAMIN);if(EIDID.size)soft()}catch{}
 }
 function gaaListe(alle=false){
   const S=skjulteNavn(),F=new Set((store.fullfort||[]).map(f=>likt(f.n))),nå=Date.now(),V=store.gaa||{},B=bibliotek(),svar=N=>N.map(k=>V[k]).find(Boolean),opptatt=new Set([...(store.ko||[]),...(store.alltid||[])].map(likt));

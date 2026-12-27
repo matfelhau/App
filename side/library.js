@@ -9,13 +9,20 @@ const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib',
 const spillSti=x=>store.apps[x.m]?.p||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
+// Spillet på Steam, også når det ikke er installert: da kjennes det igjen på navnet blant spillene du eier.
+const steamPaa=x=>{const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte');if(s||!EIDID.size||x.k.some(e=>e.b&&e.b!=='Steam'))return s;const n=navnene(x).find(n=>EIDID.has(n));return n&&{id:EIDID.get(n)}};
+// Steam har bare bildene av spillene du har sett på der, liggende på PC-en. Mangler det, hentes det fra butikken, men aldri mens du spiller. BTOM er dem som ikke finnes noe sted.
+const BTOM=new Set;
+function steamBildet(k,id,slag=''){return bilde(k,async()=>{
+  const senere=()=>{BTOM.add(k);setTimeout(()=>{BIL.delete(k);BTOM.delete(k)},18e5);return''};
+  try{const u=await desk.fs.readFile(`steambilde:${id}${slag}`);if(u)return u;if(playing()||!/^\d{1,10}$/.test(id))return senere();return await desk.fs.readFile(`varebilde:${id}${slag}`)||senere()}catch{return senere()}})}
 function spillBilde(x){
   if(!own)return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte'),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?bilde('steam:'+s.id,()=>desk.fs.readFile('steambilde:'+s.id)):null;
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=steamPaa(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id):null;
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
-function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&x.k.find(e=>e.b==='Steam'&&e.s!=='borte');return s&&bilde(`steam:${s.id}/scene`,()=>desk.fs.readFile(`steambilde:${s.id}/scene`))||spillBilde(x)}
+function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&steamPaa(x);return s&&bilde(`steam:${s.id}/scene`,()=>desk.fs.readFile(`steambilde:${s.id}/scene`))||spillBilde(x)}
 // Fargen hentes fra ikonet, og gjøres så mørk at hvit tekst alltid kan leses.
 const TON=new Map;
 function spillTone(x){
