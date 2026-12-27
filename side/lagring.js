@@ -4,11 +4,22 @@ const gone=e=>e.message.startsWith('ENOENT');
 // Sikkerhetskopier: data-kopi.json ved hver oppstart, én for hver ukedag, én for hver av de tretten siste ukene (u) og én for hver måned i et år (m). Uken og måneden vi er i, følger med dag for dag. En kopi byttes aldri ut med noe som har mindre målt tid.
 const tolk=t=>{try{const d=JSON.parse(t);return d&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)?d:null}catch{return null}},lesFil=async f=>{try{return tolk(await desk.fs.readFile(f,'utf8'))}catch{return null}};
 const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i),...Array.from({length:13},(_,i)=>'data-kopi-u'+i),...Array.from({length:12},(_,i)=>'data-kopi-m'+i)].map(n=>`/${n}.json`);
-let kopiert='';
-async function kopier(d){kopiert=key(Date.now());const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);for(const f of[KOPIER[0],KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]){const g=await lesFil(DIR+f);if(g&&(g.tilbake||0)===(d.tilbake||0)&&tyngde(g)>tyngde(d)+1)continue;await desk.fs.copyFile(FILE,DIR+f).catch(console.warn)}}
+// kopiert er dagen de fire kopiene sist ble tatt. data-kopi.json tas i tillegg hver time, så en ødelagt fil på kvelden ikke koster hele dagen. Svikter det, prøves det igjen etter en time.
+let kopiert='',kopiFeil='',kopiT=0;
+async function kopier(d,alle=true){kopiT=Date.now();const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);for(const f of[KOPIER[0],...(alle?[KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]:[])]){const g=await lesFil(DIR+f);if(g&&(g.tilbake||0)===(d.tilbake||0)&&tyngde(g)>tyngde(d)+1)continue;try{await desk.fs.copyFile(FILE,DIR+f);if(f===KOPIER[0])kopiFeil=''}catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}}if(alle)kopiert=key(nå)}
+const kopiTid=()=>Math.abs(Date.now()-kopiT)>=36e5;
 async function finnKopi(){ // den kopien som går lengst fram i tid, og så den med mest målt. En kopi uten målt tid kan ha snarveier og valg, og teller også
   const F=[...KOPIER];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}
   const L=(await Promise.all(F.map(f=>lesFil(DIR+f)))).filter(Boolean).map(d=>({d,dag:Object.keys(d.days).sort().at(-1)||'',m:tyngde(d)}));return L.sort((a,b)=>(b.d.tilbake||0)-(a.d.tilbake||0)||b.dag.localeCompare(a.dag)||b.m-a.m)[0];
+}
+// Filen finnes, men lar seg ikke lese. Etter et minutt får du valget om å bruke den nyeste kopien. Filen blir liggende under et annet navn.
+// Lukker du vinduet, kommer det igjen etter fem minutter, så lenge filen er låst. Det prøves hvert tiende sekund.
+let lesFeil=0,lesNeste=6;
+function lesSvikt(){if(++lesFeil===6)desk.notification?.show?.({title:'MAYA',body:'MAYA can’t open your numbers. Nothing is tracked until it can'});if(lesFeil>=lesNeste&&!$('dlg').open){lesNeste=lesFeil+30;lesHjelp()}}
+async function lesHjelp(feil=''){
+  if(loaded)return;const k=await finnKopi();if(loaded)return;
+  box('MAYA can’t open your numbers',`<div class="lsh"><p>The file is there, but Windows doesn’t let MAYA read it. Another program may be using it, or the disk may be damaged. MAYA keeps trying, and nothing is tracked until it works.</p>${feil?`<p class="fm" role="alert">${esc(feil)}</p>`:''}${k?`<p class="m">The newest copy ${k.dag?`goes up to ${esc(fmt(from(k.dag),{weekday:'long',day:'numeric',month:'long'}))}`:'has no days yet'}. If you use it, the file stays in the same folder under another name.</p><div class="end"><button type="button" class="bt bk" id="lsk">Use the copy</button></div>`:'<p class="m">There is no copy to use instead.</p>'}</div>`);
+  if(k)$('lsk').focus();if(k)$('lsk').onclick=async()=>{$('dlg').close();if(loaded)return;try{await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))try{await desk.fs.rename(FILE,DIR+`/data-ulest-${Date.now()}.json`)}catch(e){return lesHjelp('The file couldn’t be moved: '+grunn(e).replace(/\.$/,'')+'. Try again in a moment.')}}run()};
 }
 async function load(){
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
@@ -23,7 +34,7 @@ async function load(){
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];s.links=s.links.filter(l=>l&&typeof l.u==='string'&&typeof l.n==='string').map(l=>typeof l.g==='string'&&l.id?l:{...l,id:l.id||uid(),g:typeof l.g==='string'?l.g:''});if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
   renskNavn(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskFond(s);renskUtf(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskKort(s);renskKortMer(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
-  store=s;loaded=true;demo=false;bibHent();prLes();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
+  store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();prLes();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
     for(const x of o.sessions||[]){if(!x.n||!(x.m>0)||!x.s)continue;c++;store.sess.push({n:x.n,s:x.s,e:x.s+x.m*6e4,m:x.m});if(!has(store.apps,x.n))store.apps[x.n]={c:'Spill'};for(let t=x.s,slutt=x.s+x.m*6e4;t<slutt;){const neste=Math.min(slutt,new Date(t).setMinutes(60,0,0)),d=day(t),m=(neste-t)/6e4;d.a[x.n]=(has(d.a,x.n)?d.a[x.n]:0)+m;d.h[new Date(t).getHours()]+=m;t=neste}}
@@ -31,5 +42,5 @@ async function load(){
   save();
 }
 // Svarer true når dataene ligger på disken, ellers false.
-function save(){if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,function(k,v){const d=k==='3'&&typeof this[1]==='string'?1e3:100;return typeof v==='number'?Math.round(v*d)/d:v}),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store);lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying'});return false})}
+function save(){if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,function(k,v){const d=k==='3'&&typeof this[1]==='string'?1e3:100;return typeof v==='number'?Math.round(v*d)/d:v}),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);{const ny=kopiert!==key(Date.now());if(kopiTid()||ny&&!kopiFeil)await kopier(store,ny)}lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying'});return false})}
 

@@ -23,7 +23,7 @@ function spillside(){
   sgBildene(x);const topp=spillTopp(x,'',sgPynt(x))+sgFest(x,S),K=[];if(!sgFanene(S).includes(sgFane))sgFane='';const faner=sgFaneRad(S),rad=faner&&`<nav class="sgfa" aria-label="Parts of the page">${faner}</nav>`;
   if(g&&g.m>=1){
     const uke=span(6,0,'a:'+n),r=besteRekke(n,sgTid),i=sgTid?samling(sgTid).find(y=>y.n===n)||{m:0,long:0}:g,M=kurser(),l=store.league?liga():null,spiller=catOf(n)==='Spill';
-    K.push(['clock','bl','Played',tt(i.m),'',uke>=1?`${dur(uke)} the last 7 days`:'Not played the last 7 days']);
+    K.push(['clock','bl','Played',tt(i.m),'',sgTid?sgTid.length===4?`In ${sgTid}`:`In ${fmt(from(sgTid+'-01'),{month:'long',year:'numeric'})}`:uke>=1?`${dur(uke)} the last 7 days`:'Not played the last 7 days']);
     if(spiller&&l&&Array.isArray(l.lag)&&l.lag.length>=3&&l.lag.includes(n)&&Array.isArray(l.hist)&&l.uke===mandag(Date.now())){const p=stilling(l,l.uke).findIndex(y=>y.n===n),f=l.hist.at(-1)?.L.indexOf(n)??-1;K.push(['trophy','or','League',plassNr(p+1),'',f<0?'New this week':f===p?'Same place as last week':`${f>p?'Up':'Down'} ${Math.abs(f-p)===1?'one place':fl(Math.abs(f-p),'place')}`])}
     if(spiller&&M.has(n)){const e=eier(n),P=M.get(n);K.push(['trending-up','gr','Game Market',ett(naa(M,n)),P.length>1?`<span class="d">${pst(naa(M,n),P.at(-2))}</span>`:'',e?`You own ${fl(e,'share')}`:'You own no shares'])}
     if(r.b)K.push(['calendar','li','Best streak',fl(r.b,'day'),`<button class="kf sgk2" data-do="sgrekke" aria-pressed="${sgRekke}" aria-label="Show the days in the graph"></button>`,r.naa?'Right now':`In ${fmt(from(r.slutt),{month:'long',...(r.slutt.startsWith(iAar())?{}:{year:'numeric'})})}`]);

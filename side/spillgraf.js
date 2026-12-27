@@ -21,7 +21,7 @@ function sgUker(n,{a,b}=sgSpenn()){
 const sgMndNavn=()=>fmt(from(sgMnd+'-01'),{month:'long'}),sgNavn=()=>{const{a,b}=sgSpenn(),g=sgEnhet();return sgMnd?`${sgMndNavn()} ${sgMnd.slice(0,4)}`:b?pspenn(key(dayAt(a)),key(dayAt(b))):`Last ${(a+1)/g} ${g===7?'weeks':'days'}`};
 const sgMidt=L=>{const S=[...L].sort((x,y)=>x-y),i=S.length>>1;return S.length?S.length%2?S[i]:(S[i-1]+S[i])/2:0};
 function sgGraf(n,B){
-  const g=sgEnhet(),N=B.length,{a,b}=sgSpenn(),spill=catOf(n)==='Spill',alt=g===7&&spill&&B.some(x=>x.u-x.m>=1),top=Math.max(20,...B.map(x=>alt?x.u:x.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,y=m=>100-m/Y*100,x=i=>g===7?i/(N-1)*100:(i+.5)/N*100;
+  const g=sgEnhet(),N=B.length,{a,b}=sgSpenn(),spill=catOf(n)==='Spill',alt=g===7&&spill&&!sgInfo(n).snitt&&B.some(x=>x.u-x.m>=1),top=Math.max(20,...B.map(x=>alt?x.u:x.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,y=m=>100-m/Y*100,x=i=>g===7?i/(N-1)*100:(i+.5)/N*100;
   // Hvor en dag ligger i grafen. Punktet for en uke er midt i uka.
   const vedDag=k=>Math.max(0,Math.min(100,g===7?((a-k-3)/7)/(N-1)*100:(a-k)/N*100)),synlig=B.map((o,i)=>[i,o]).filter(([,o])=>!o.no),P=synlig.map(([i,o])=>[x(i),y(o.m)]),U=synlig.map(([i,o])=>[x(i),y(o.u)]),flate=L=>`${curve(L)}L${L.at(-1)[0]} 100L${L[0][0]} 100Z`;
   const vanlig=g===7&&sgInfo(n).snitt?sgMidt(synlig.map(([,o])=>o.m)):0,bi=B.reduce((q,o,i)=>o.m>=B[q].m?i:q,0),alder=Math.max(0,age());
@@ -39,7 +39,7 @@ function sgGraf(n,B){
   else if(B[bi].m>=1&&g===7){const X=x(bi),h=Math.max(...[bi-1,bi,bi+1].map(i=>B[i]?alt?B[i].u:B[i].m:0)),t=Math.max(0,y(h)-9);pynt=`<div class="sgb ${X<18?'v':X>82?'h':''}" style="left:${X}%;top:${t}%;height:${y(B[bi].m)-t}%"><span>${B[bi].m>=rekord-.5?'Best week ever':'Best of these weeks'}, ${dur(B[bi].m)}</span></div><i class="pk" style="left:${X}%;top:${y(B[bi].m)}%"></i>`}
   else if(B[bi].m>=1)pynt=`<span class="tp ${bi===N-1?'h':bi?'':'v'}" style="left:${bi===N-1?100:bi?x(bi):0}%;top:${y(B[bi].m)}%">${dur(B[bi].m)}</span>`;
   const linjer=Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' h'}</em></div>`).join('');
-  return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}${g===7?prMerker(B,y,x):''}</div>`,alt};
+  return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}${g===7?prMerker(B,y,x):''}</div>`,alt,vanlig,over:synlig.filter(([,o])=>o.m>vanlig).length,uker:synlig.length};
 }
 // Hvor stor del av spillingen dette spillet er, og de tre du spiller mest. Er det ikke blant dem, tar det plassen til nummer tre.
 function sgAndel(n){
@@ -82,7 +82,7 @@ function sgRute(x,S,g){
 function sgDel(x,S,g){
   const n=sideFor(x),B=sgUker(n),u=sgEnhet()===7,tom=!B.some(b=>b.m>=1),G=tom?null:sgGraf(n,B),kan=sgKanBla(n),snitt=!!sgInfo(n).snitt;if(!kan)sgHist=false;
   const linje=sgMnd?`<div class="sgi"><nav class="sgsti" aria-label="What the graph shows"><button data-do="sgaar">${sgMnd.slice(0,4)}</button><i>,</i>${sgListe?`<button data-do="sglukk">${sgMndNavn()}</button><i>,</i><b>${fmt(dayAt(sgListe.a),{weekday:'long',day:'numeric'})}</b>`:`<b>${sgMndNavn()}</b>`}</nav></div>`:`<div class="sgi">${kan?`<button data-do="sghist" aria-expanded="${sgHist}">${sgNavn()}${ic('chevron-down')}</button>`:`<span>${sgNavn()}</span>`}${u&&!tom?`<button data-do="sgsnitt" aria-pressed="${snitt}">${snitt?ic('check'):''}Compare with a usual week</button>`:''}</div>`;
-  const topp=`<div class="t sgo2"><div><h2>${u?'Time per week':'Time per day'}</h2>${linje}</div><div class="sgy">${G?.alt?`<span><i></i>${esc(vis(n))}</span><span><i class="sgalt"></i>All your games</span>`:''}${S.length?`<button class="bt" data-do="sgfane" data-id="okter">Sessions, ${nf(S.length)}</button>`:''}</div></div>`;
+  const topp=`<div class="t sgo2"><div><h2>${u?'Time per week':'Time per day'}</h2>${linje}</div><div class="sgy">${G?.alt?`<span><i></i>${esc(vis(n))}</span><span><i class="sgalt"></i>All your games</span>`:''}${G?.vanlig?`<span>${G.over} of ${fl(G.uker,'week')} over your usual ${dur(G.vanlig)}</span>`:''}${S.length?`<button class="bt" data-do="sgfane" data-id="okter">Sessions, ${nf(S.length)}</button>`:''}</div></div>`;
   const rute=sgRute(x,S,g);
   return`<div class="r ssd">${rute?`<section>${rute}</section>`:''}<section>${topp}${tom?empty(`Not played ${sgMnd?`in ${sgMndNavn()}`:sgSpenn().b?'in these weeks':`in the last ${u?`${B.length} weeks`:'14 days'}`}.`):G.html}${sgHist?sgStripe(n):catOf(n)==='Spill'?sgAndel(n):''}</section></div>`;
 }
