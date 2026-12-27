@@ -41,9 +41,10 @@ function ukeListe(u,k0,k1,nå){
 }
 // Det som ble nådd i uka, viktigst først: ny ramme, ny rekord, dager på rad.
 function ukeNytt(u,k1,nå,S){
-  const slutt=pluss(u,7),G=Object.entries(store.foer||{}).filter(([n])=>catOf(n)==='Spill'),A=new Map(G),B=new Map(G),R=[]; // timer fra før MAYA teller med på kortet
-  for(const k in store.days)if(k<slutt)for(const n in store.days[k].a)if(catOf(n)==='Spill'){const m=store.days[k].a[n];B.set(n,(B.get(n)||0)+m);if(k<u)A.set(n,(A.get(n)||0)+m)}
-  for(const[n,m]of rank(B)){const r=rang(m);if(r!==TOM&&r!==rang(A.get(n)||0))R.push(['layers',spillfarge(n),'New frame',`${n} is now ${r[0].toLowerCase()}`])}
+  const R=[],slutt=pluss(u,7);
+  // Rammene gjelder kortet for året. En uke over nyttår ser på begge årene hver for seg.
+  for(const å of new Set([u.slice(0,4),pluss(u,6).slice(0,4)])){const A=new Map,B=new Map;for(const k in store.days)if(k<slutt&&k.startsWith(å))for(const n in store.days[k].a)if(catOf(n)==='Spill'){const m=store.days[k].a[n];B.set(n,(B.get(n)||0)+m);if(k<u)A.set(n,(A.get(n)||0)+m)}
+    for(const[n,m]of rank(B)){const r=rang(m);if(r!==TOM&&r!==rang(A.get(n)||0))R.push(['layers',spillfarge(n),'New frame',`${n} is now ${r[0].toLowerCase()}`])}}
   const T=+from(u),før=new Map;for(const x of gameSess())if(x.s<T){const f=før.get(x.n)||[0,0];f[0]++;f[1]=Math.max(f[1],x.m);før.set(x.n,f)}
   const rek=S.filter(x=>{const f=før.get(x.n);return f?.[0]>=3&&Math.round(x.m)>Math.round(f[1])}).sort((a,b)=>b.m-a.m)[0];if(rek)R.push(['timer','var(--li)','New record',`Longest ${rek.n} session, ${dur(rek.m)}`]);
   for(const f of synligFerdig().filter(f=>f.d>=u&&f.d<slutt))R.push(['trophy',spillfarge(f.n),'Finished',`You finished ${f.n}${f.k?`, ${f.k} of 10`:''}`]);

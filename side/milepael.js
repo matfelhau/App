@@ -1,23 +1,26 @@
 /* Coming up: det du når snart hvis du spiller som nå. Settes inn foran start.js av build.py. */
 let milV='5';
 const MILDAGER=[7,14,30,50,100,150,200,250,300,365,500,730,1000],MILTIMER=[25,350,500,750,1000,1500,2000,3000,5000];
-// Datoen du er framme med m minutter igjen av et spill. Den samme utregningen som jakten bruker, så et mål aldri får to datoer.
-function milDato(n,m,r=''){
-  const j=jakten();if(r&&j&&j.n===n&&j.r===r){const t=jTall(j);return milNylig(n)?t.framme:''}
-  const f=jFart(n);return f>=1&&milNylig(n)?jFramme(Math.ceil(m/f*7),[]):'';
-}
+// Datoen du er framme med m minutter igjen av et spill, med farten de siste fire ukene.
+const milDato=(n,m)=>{const f=jFart(n);return f>=1&&milNylig(n)?jFramme(Math.ceil(m/f*7),[]):''};
 // Er det ikke spilt på to uker, finnes det ingen dato.
 const milNylig=n=>{for(let k=0;k<14;k++)if(mins(k,n?'a:'+n:'c:Spill')>=1)return true;return false};
+// Neste ramme på årets kort, eller på den jakten går etter. Rekkes den ikke i år med farten nå, begynner kortet for neste år på null, og det er bronse der som kommer først.
+function nesteRamme(x){
+  const j=jakten();if(j&&j.n===x.n){const t=jTall(j);if(!t.nådd&&!t.over)return{r:t.r,m:t.x.m,dato:milNylig(x.n)?t.framme:'',ny:t.start?t.x.serie:'',jakt:true}}
+  const r=over(x.m),f=jFart(x.n),går=f>=1&&milNylig(x.n),d=r&&går?jFramme(Math.ceil((r[1]*60-Math.round(x.m))/f*7),[]):'';if(r&&(!går||d.startsWith(iAar())))return{r,m:x.m,dato:d,ny:''};
+  if(!går)return null;const b=RANG.at(-1),y=String(+iAar()+1);return{r:b,m:0,dato:jFramme(Math.ceil(b[1]*60/f*7),[],until(y+'-01-01')-1),ny:y};
+}
 function milepaeler(){
-  const L=[],S=samling(),d=Math.min(28,age()+1);if(d<14)return null;const legg=(o)=>L.push({...o,dager:o.dato?until(o.dato):null});
+  const L=[],S=samling(),ÅR=new Map(aarets().map(x=>[x.n,x])),d=Math.min(28,age()+1);if(d<14)return null;const legg=(o)=>L.push({...o,dager:o.dato?until(o.dato):null});
   // Alle spillene til sammen, til neste hele hundre timer.
   const sum=add(S.map(x=>x.m)),spd=span(d-1,0,'c:Spill')/d,mål=(Math.floor(Math.round(sum)/6000)+1)*6000;
   if(sum>=60)legg({id:'alt',i:'clock',h:'bl',T:`${nf(mål/60)} hours of games`,kort:`${nf(mål/60)} hours`,hva:'All games',s:`You are at ${nf(Math.floor(sum/60))} hours, and you play about ${dur(spd)} a day.`,igjen:dur(mål-Math.round(sum)),p:(sum-mål+6000)/60,dato:spd>=1&&milNylig('')?jFramme(Math.ceil((mål-sum)/spd),[]):''});
   // Dager på rad. Datoen er sikker så lenge du spiller hver dag.
   const[st,best]=streak();if(st>=3){const base=mins(0,'c:Spill')>=1?0:-1,til=n=>key(dayAt(-(n-st)-base-0)),n=MILDAGER.find(x=>x>st);if(n&&n!==best+1)legg({id:'rad',i:'flame',h:'or',T:`${n} days in a row`,kort:`${n} days in a row`,hva:'Day streak',s:`You are on ${st}, and it counts as long as you play every day.`,igjen:fl(n-st,'day'),p:st/n*100,dato:til(n)});if(best>st)legg({id:'rekord',i:'flame',h:'or',T:'Longest day streak ever',kort:'Longest streak ever',hva:`${best+1} days in a row`,s:`Your record is ${best} days, you are on ${st}.`,igjen:fl(best+1-st,'day'),p:st/(best+1)*100,dato:til(best+1)})}
   for(const x of S){
-    const r=over(x.m),dg=Math.max(0,x.dg),nd=[50,100,200,300,400,500,750,1000].find(v=>v>dg);let k=0;for(let i=0;i<d;i++)if(mins(i,'a:'+x.n)>=1)k++;
-    if(r&&x.m>=60)legg({id:'r'+x.n,n:x.n,T:`${x.n} in ${r[0].toLowerCase()}`,kort:`In ${r[0].toLowerCase()}`,hva:x.n,s:`${dur(r[1]*60-Math.round(x.m))} left on the card.`,igjen:dur(r[1]*60-Math.round(x.m)),p:x.m/(r[1]*60)*100,dato:milDato(x.n,r[1]*60-Math.round(x.m),r[0])});
+    const q=x.m>=60?nesteRamme(ÅR.get(x.n)):null,r=over(x.m),dg=Math.max(0,x.dg),nd=[50,100,200,300,400,500,750,1000].find(v=>v>dg);let k=0;for(let i=0;i<d;i++)if(mins(i,'a:'+x.n)>=1)k++;
+    if(q){const v=dur(q.r[1]*60-Math.round(q.m)),navn=q.r[0].toLowerCase()+(q.ny?` in ${q.ny}`:'');legg({id:'r'+x.n,n:x.n,T:`${x.n} ${q.ny?'reaches':'in'} ${navn}`,kort:q.ny?`${q.r[0]} in ${q.ny}`:`In ${navn}`,hva:x.n,s:q.ny?jNytt(q.ny):`${v} left on the card.`,igjen:v,p:q.m/(q.r[1]*60)*100,dato:q.dato})}
     if(!r){const t=MILTIMER.find(t=>t*60>x.m);if(t)legg({id:'t'+x.n,n:x.n,T:`${x.n}, ${nf(t)} hours`,kort:`${nf(t)} hours`,hva:x.n,s:`You are at ${nf(Math.floor(x.m/60))} hours.`,igjen:dur(t*60-Math.round(x.m)),p:x.m/(t*60)*100,dato:milDato(x.n,t*60-Math.round(x.m))})}
     if(nd&&dg>=20)legg({id:'d'+x.n,n:x.n,T:`${nd} days with ${x.n}`,kort:`${nd} days played`,hva:x.n,s:`You have played it on ${dg} days.`,igjen:fl(nd-dg,'day'),p:dg/nd*100,dato:k&&milNylig(x.n)?jFramme(Math.ceil((nd-dg)/(k/d)),[]):''});
   }

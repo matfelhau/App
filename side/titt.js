@@ -1,0 +1,28 @@
+/* Boksen som kommer når du peker på en rad eller en fane, eller trykker på et tall. Én boks for hele appen. Settes inn foran start.js av build.py. */
+// Står boksen fast, er den åpnet med et trykk, og den lukkes med Escape eller et trykk utenfor.
+let tittVed='',tittFast=false,tittOm=0;
+const tittBort=()=>{clearTimeout(tittOm);tittVed='';tittFast=false;const b=$('titt');if(b)b.hidden=true};
+function tittVis(e,id,html,fast=false){
+  clearTimeout(tittOm);let b=$('titt');if(!html)return tittBort();if(!b){b=document.createElement('div');b.id='titt';b.className='meny';document.body.append(b)}
+  b.innerHTML=html;b.hidden=false;b.classList.toggle('fast',fast);tittVed=id;tittFast=fast;const r=e.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
+  b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';b.style.top=(r.bottom+6+h>innerHeight-8&&r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';
+}
+// Det det går an å peke på: [velgeren, ventetiden, innholdet]. Id er teksten som skiller dem fra hverandre.
+const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem]];
+function tittPek(m){
+  if(tittFast)return;const t=m?.closest?.('.lgt')?null:TITT.map(([v,ms,f,id])=>{const e=m?.closest?.(v);return e&&{e,ms,f,id:id(e)}}).find(Boolean);
+  if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,t.f(t.e))};t.ms?tittOm=setTimeout(vis,t.ms):vis();
+}
+document.addEventListener('pointermove',e=>tittPek(e.target));document.addEventListener('focusin',e=>e.target.matches?.(':focus-visible')&&tittPek(e.target));
+document.addEventListener('scroll',e=>e.target.id!=='titt'&&tittBort(),true);addEventListener('hashchange',tittBort);addEventListener('resize',tittBort);document.documentElement.addEventListener('pointerleave',()=>!tittFast&&tittBort());
+document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt'))tittBort()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tittVed&&!$('titt')?.hidden){e.stopImmediatePropagation();tittBort()}});
+// Stillingen i en utfordring, når du peker på fanen.
+function faneTitt(k){
+  const rad=(a,b,c='')=>`<div class="ttr"><span>${a}</span><b class="${c}">${b}</b></div>`,sp=(n,v,i)=>`<div class="ttr">${i?`<em>${i}</em>`:''}${ico(n)}<span class="el">${esc(vis(n))}</span><b>${v}</b></div>`,topp=t=>`<h6>${t}</h6>`,tom=t=>`<p class="m">${t}</p>`;
+  if(k==='league'){const l=liga();if(!l||l.lag.length<3)return topp('League')+tom('Starts when you have three games.');const h=lHva(l),T=stilling(l,l.uke);return topp('This week')+T.slice(0,3).map((x,i)=>sp(x.n,LHVA[h][4](x.val),i+1)).join('')}
+  if(k==='market'){const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return topp('Game Market')+tom('Prices appear when you have played.');const V=verdi(K),i=g=>K.get(g).at(-2)??10,b=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a))[0];return topp('Your coins')+rad('You have',nf(V))+rad('To spend',nf(ubrukt()))+`<div class="ttr">${ico(b)}<span class="el">${esc(vis(b))}</span><b>${pst(naa(K,b),i(b))}</b></div>`}
+  if(k==='fantasy'){const A=bibliotek(),f=fantasy(A);if(!f.lag.length)return topp('Fantasy')+tom('Pick five games to start.');const P=fPer(A,f.lag,f.uke);return topp('This week')+rad('Points',nf(add(P)))+f.lag.map((n,i)=>({n,p:P[i]})).sort((a,b)=>b.p-a.p).slice(0,3).map(x=>sp(x.n,nf(x.p))).join('')}
+  if(k==='pass'){const N=passer().filter(p=>until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt)),p=N.find(x=>x.id===pvalgt)||N[0];if(!p)return topp('Battle pass')+tom('Add a battle pass to see if you will make it.');const t=passTall(p);return topp(esc(p.n))+rad('Level',`${nf(t.naa)} of ${nf(p.max)}`)+tom(t.tekst)}
+  const m=add(Object.values(store.days).map(d=>d.mus>0?d.mus:0)),r=reise(m);return topp('Across Norway')+rad(r.tur?'This trip':'Travelled',`${ned0(r.km)} of ${nf(REISE)} km`)+rad('Next stop',r.neste)+tom(`${opp0(r.igjen)} km away`);
+}

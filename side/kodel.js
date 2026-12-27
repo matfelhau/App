@@ -12,7 +12,16 @@ function renskKo2(s){
 }
 const koInfoFor=n=>(store.koi||={})[likt(n)]||={t:Date.now(),q:''},koQ=n=>store.koer?store.koi?.[likt(n)]?.q||'':'',koer=()=>store.koer||[{id:'',n:''}];
 // Hvem som er nummer 1 i hver kø, og siden når. Spill fra før denne utgaven teller fra nå.
-function koTid(){for(const{id}of koer())(store.ko||[]).filter(n=>koQ(n)===id).forEach((n,i)=>{const o=koInfoFor(n);o.t||=Date.now();if(!i)o.f||=Date.now();else delete o.f})}
+// Skjulte spill beholder plassen sin, men teller ikke, så det første du ser, er nummer 1.
+const skjulteNavn=()=>new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(vis(n))]));
+function koTid(){const S=skjulteNavn(),B=S.size&&store.ko?.length?bibliotek():null,skjult=n=>!!B&&navnene(medNavn(n,B)).some(k=>S.has(k));for(const{id}of koer()){let nr=0;for(const n of store.ko||[])if(koQ(n)===id){const o=koInfoFor(n);o.t||=Date.now();if(!skjult(n)&&!nr++)o.f||=Date.now();else delete o.f}}}
+// Når to spill blir ett: plassen lengst fram i sin egen kø gjelder, med dagen det kom dit. I Always playing og i planen for året står det nye navnet én gang.
+function koSammen(s,G,n){
+  const er=x=>G.some(q=>likt(q)===likt(x)),nytt=vis(n),bytt=L=>[...new Set(L.map(x=>er(x)?nytt:x))],L=(s.ko||[]).filter(er),plass=x=>s.ko.filter(y=>koQ(y)===koQ(x)).indexOf(x);
+  if(L.length){const b=L.reduce((a,x)=>plass(x)<plass(a)?x:a),o=s.koi?.[likt(b)];s.ko=s.ko.filter(x=>x===b||!er(x)).map(x=>x===b?nytt:x);if(s.koi){s.koi={...s.koi};for(const x of L)delete s.koi[likt(x)];if(o)s.koi[likt(nytt)]=o}}
+  if(s.alltid)s.alltid=bytt(s.alltid);
+  for(const y in s.plan||{}){let sett=false;s.plan[y]=Object.fromEntries(Object.entries(s.plan[y]).map(([m,x])=>[m,er(x)?nytt:x]).filter(([,x])=>x!==nytt||!sett&&(sett=true)))}for(const y in s.plannei||{})s.plannei[y]=bytt(s.plannei[y]);
+}
 const koLagre=()=>{koTid();save();draw()};
 
 /* Lengden skriver du selv. Ingen tall hentes på nettet, så alt som regnes ut, er «about». */
@@ -97,7 +106,7 @@ function koVelg(){
 
 /* Etter Finished: hva nå? Høyst tre, først fra køen og så fra Always playing. */
 function nesteSpill(ferdig,meld){
-  const S=new Set,L=[...(store.ko||[]),...(store.alltid||[])].map(n=>medNavn(n)).filter(x=>x.id!==ferdig.id&&!S.has(x.id)&&S.add(x.id)&&(x.v&&x.s==='ok'||steamId(x))&&!kjorer(x)).slice(0,3);if(!L.length||playing())return meld();
+  const S=new Set,H=skjulteNavn(),L=[...(store.ko||[]),...(store.alltid||[])].map(n=>medNavn(n)).filter(x=>x.id!==ferdig.id&&!navnene(x).some(k=>H.has(k))&&!S.has(x.id)&&S.add(x.id)&&(x.v&&x.s==='ok'||steamId(x))&&!kjorer(x)).slice(0,3);if(!L.length||playing())return meld();
   for(const x of L)VIST.set(x.id,x);let v=0;const klar=x=>x.v&&x.s==='ok',tekst=x=>klar(x)?x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${esc(x.n)}`:`Install ${esc(x.n)}`;
   $('dlg').innerHTML=`<div class="f"><h2>${esc(ferdig.n)} is finished</h2><p class="m">What do you want to play next?</p><div class="kpr valg" role="group" aria-label="Next game">${L.map((x,i)=>`<button type="button" aria-pressed="${!i}">${spillPynt(x)}<b class="el">${esc(x.n)}</b></button>`).join('')}</div><div class="end"><button class="bt" data-do="close">Not now</button><button class="bt bk" id="nsp">${tekst(L[0])}</button></div></div>`;
   const B=[...$('dlg').querySelectorAll('.valg button')];B.forEach((b,i)=>b.onclick=()=>{v=i;B.forEach((c,j)=>c.setAttribute('aria-pressed',i===j));$('nsp').innerHTML=tekst(L[i])});

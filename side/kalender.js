@@ -46,12 +46,13 @@ function planen(y){
   for(const m in V)ta(+m,V[m],'valgt');
   for(const x of [...(store.slipp||[])].sort((a,b)=>rekke(a.d,b.d))){const m=slippMnd(x,y);if(m&&!P[m]&&fri(medNavn(x.n)))ta(m,x.n,'slipp')}
   // Forslagene er fra køen, høyst tre, og aldri et spill som er ferdig.
-  const F=new Set((store.fullfort||[]).flatMap(f=>navnene(medNavn(f.n)))),S=new Set((store.skjulte||[]).map(likt));let k=0;for(const n of store.ko||[]){if(k===3)break;const x=medNavn(n);if(!fri(x)||navnene(x).some(q=>F.has(q)||S.has(q)))continue;const m=P.findIndex((p,i)=>i>=min&&!p);if(m<0)break;ta(m,n,'forslag');k++}
+  const F=new Set((store.fullfort||[]).flatMap(f=>navnene(medNavn(f.n)))),S=skjulteNavn();let k=0;for(const n of store.ko||[]){if(k===3)break;const x=medNavn(n);if(!fri(x)||navnene(x).some(q=>F.has(q)||S.has(q)))continue;const m=P.findIndex((p,i)=>i>=min&&!p);if(m<0)break;ta(m,n,'forslag');k++}
   return P;
 }
-const nesteRamme=x=>{const r=over(x.min);return x.m&&x.min>=60&&r?`${nf(Math.ceil(r[1]-x.min/60))} h to ${r[0].toLowerCase()}`:''};
+// Kortet begynner på null hvert år, så dette vises bare for året som går.
+const tilRammen=(x,y)=>{const k=x.m&&y===new Date().getFullYear()?aaretsKort(x.m):null,r=k&&k.serie===iAar()&&k.m>=60?over(k.m):null;return r?`${nf(Math.ceil(r[1]-k.m/60))} h to ${r[0].toLowerCase()}`:''};
 function planTekst(p,y){
-  if(p.h==='forslag')return'suggested';const s=(store.slipp||[]).find(x=>likt(x.n)===likt(p.n));if(s&&s.d&&!erUte(s))return`out ${slippTekst(s.d,true).replace(' '+y,'')}`;if(lengdeFor(p.x)&&igjenFor(p.x)>0)return igjenT(igjenFor(p.x));return nesteRamme(p.x)||koTilstand(p.x).replace(/^./,c=>c.toLowerCase());
+  if(p.h==='forslag')return'suggested';const s=(store.slipp||[]).find(x=>likt(x.n)===likt(p.n));if(s&&s.d&&!erUte(s))return`out ${slippTekst(s.d,true).replace(' '+y,'')}`;if(lengdeFor(p.x)&&igjenFor(p.x)>0)return igjenT(igjenFor(p.x));return tilRammen(p.x,y)||koTilstand(p.x).replace(/^./,c=>c.toLowerCase());
 }
 // Timene per måned i året før, bare fra den første måneden MAYA målte.
 function aarKurve(y){

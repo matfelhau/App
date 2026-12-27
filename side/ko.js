@@ -25,7 +25,7 @@ const koTilstand=x=>x.min<1?'Not started':x.sist&&Date.now()-x.sist<14*864e5?`Pl
 const koUnder=x=>{const L=lengdeFor(x);if(L){const g=igjenFor(x);return g>0?igjenT(g):'Past your guess'}return x.s!=='ok'&&x.gb>0?gbTekst(x.gb):koTilstand(x)};
 function koside(){
   if(koVis!=='liste'){hentGratis();hentSlipp();VIST=new Map;return['Games',koVis==='aar'?`Your ${planAar()}: one main game for each month`:'What to play now, and what is coming',spillFaner(),koVis==='aar'?aarSide():kalSide()]}
-  koTid();const B=bibliotek(),SK=new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(vis(n))])),K=(store.ko||[]).map((n,i)=>({...medNavn(n,B),ki:i,kn:n,q:koQ(n)})).filter(x=>!navnene(x).some(n=>SK.has(n))),F=synligFerdig().length,Q=koer();VIST=new Map(K.map(x=>[x.id,x]));
+  koTid();const B=bibliotek(),SK=skjulteNavn(),K=(store.ko||[]).map((n,i)=>({...medNavn(n,B),ki:i,kn:n,q:koQ(n)})).filter(x=>!navnene(x).some(n=>SK.has(n))),F=synligFerdig().length,Q=koer();VIST=new Map(K.map(x=>[x.id,x]));
   const pil=(k,i,t,x,av)=>`<button data-do="${k}" data-id="${x.ki}" aria-label="${t}" title="${t}" ${av?'disabled':''}>${ic(i)}</button>`,kort=(x,i,R)=>{const v=i?0:ventet(x,x.kn);return`<article class="spk" draggable="true" data-ko="${x.ki}" data-spill="${esc(x.id)}"><div class="kbi">${spillPynt(x)}${strekHtml(x)}<div class="kfl"><button class="bt ferdig" data-do="ferdig" data-id="${esc(x.n)}">Finished</button>${pil('kotilbake','chevron-left',`Move ${esc(x.n)} forward in the queue`,x,!i)}${pil('kofram','chevron-right',`Move ${esc(x.n)} back in the queue`,x,i===R.length-1)}${pil('kout','x',`Take ${esc(x.n)} out of the queue`,x)}</div></div><div><button class="nr" data-flytt="${x.ki}" data-do="ingenting" data-id="${x.ki}" title="Drag to change the order" aria-label="${esc(x.n)}, number ${i+1}. Move it with the arrow keys">${i+1}</button><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b>${v>=1?`<button class="m kven" data-do="kovent" data-id="${esc(x.kn)}" aria-expanded="${stedAapen===x.kn}">Waited ${v===1?'1 day':nf(v)+' days'}${ic('chevron-down')}</button>`:`<span class="m el">${koUnder(x)}</span>`}</div>${spillKnapp(x,false).replace('bt spb ',`bt spb ${x===K[0]?'ba':''} `)}</div></article>`};
   const rad=k=>{const R=K.filter(x=>x.q===k.id),v=R[0]&&stedAapen===R[0].kn&&ventet(R[0],R[0].kn)>=1;return`${k.n?`<h3 class="kov"><button data-do="konavn" data-id="${esc(k.id)}" title="Rename or remove this queue">${esc(k.n)}</button></h3>`:''}<div class="lg3 fire ko">${R.map(kort).join('')}<article class="spk" data-kotom="${esc(k.id)}"><button class="ktom" data-do="nyko" data-id="${esc(k.id)}" aria-label="Add a game${k.n?' to '+esc(k.n):''}">${ic('plus')}</button><div><span class="nr">${R.length+1}</span><div><b>Add a game</b><span class="m el">By name or from your games</span></div></div></article></div>${v?istedet(R[0],R[0].kn):''}`};
   return['Games',koNytt()||'What to play now, and what is coming',spillFaner(),`<section>${hdr('Your queue',koSum(K)||'Put the games you want to play in order',`<div class="ctl">${F?`<button class="bt" data-do="tilferdige">Finished, ${F}</button>`:''}${koBytt()}</div>`)}${Q.map(rad).join('')}${stedAapen?'':venterLenge(K)}${alltidFelt(B,SK)}</section>${nesteFelt()}`];
@@ -58,7 +58,7 @@ function ferdigSkjema(n='',id=''){
   $('dlg').showModal();
 }
 // Skjules spillet, skjules kortet også, men det slettes ikke.
-const synligFerdig=()=>{const S=new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(vis(n))]));return(store.fullfort||[]).filter(f=>!S.has(likt(f.n)))};
+const synligFerdig=()=>{const S=skjulteNavn();return(store.fullfort||[]).filter(f=>!S.has(likt(f.n)))};
 const foerMaaling=(x,d)=>!Object.keys(store.days).some(k=>k<=d&&store.days[k].a[x.m]>0);
 function ferdige(y){
   const A=synligFerdig().filter(f=>y==='alle'||f.d.startsWith(y)).sort((a,b)=>b.d.localeCompare(a.d)),B=A.length?bibliotek():[],X=A.map(f=>({...medNavn(f.n,B),f}));for(const x of X)VIST.set(x.id,x);
@@ -70,7 +70,7 @@ function naaSpill(){
   const o=gameSess().at(-1);return!demo&&o&&Date.now()-o.e<3e5&&Date.now()>=o.e?{n:o.n,m:o.m,nå:kjorer(medNavn(o.n)),o}:null;
 }
 function naaMaal(n,m){
-  const S=gameSess(),u=+dayAt((new Date().getDay()+6)%7),sp=S.findLast(x=>x.n===n),denne=sp&&(demo||Date.now()-sp.e<GAP)?sp:null,mest=L=>Math.max(0,...L.filter(x=>x!==denne).map(x=>x.m)),x=samling().find(x=>x.n===n),r=x&&over(x.m);
+  const S=gameSess(),u=+dayAt((new Date().getDay()+6)%7),sp=S.findLast(x=>x.n===n),denne=sp&&(demo||Date.now()-sp.e<GAP)?sp:null,mest=L=>Math.max(0,...L.filter(x=>x!==denne).map(x=>x.m)),x=aarets().find(x=>x.n===n),r=x&&over(x.m);
   for(const[d,t]of[[mest(S.filter(x=>x.s>=u))-m,'and this is your longest session this week'],[mest(S.filter(x=>x.n===n))-m,`and this is your longest session in ${n}`],[r?r[1]*60-x.m:-1,r?`and the card turns ${r[0].toLowerCase()}`:'']])if(d>0&&d<=60)return` ${Math.max(1,Math.ceil(d))} more ${t}.`;
   return'';
 }
