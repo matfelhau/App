@@ -10,7 +10,7 @@ function sti(){
 }
 // Bytter bare det som er nytt, så et trykk og tastaturet ikke mister plassen når et tall endres.
 function menySett(e,h){
-  if(e.dataset.h===h)return;e.dataset.h=h;const n=document.createElement('div');n.innerHTML=h;likGjor(e,n);
+  if(e.dataset.h===h)return;e.dataset.h=h;const n=document.createElement('div');n.innerHTML=h;const f=e.contains(document.activeElement)&&document.activeElement.dataset.nk;likGjor(e,n);if(f&&!e.contains(document.activeElement))e.querySelector(`[data-nk="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
 }
 function likGjor(a,b){
   const N=[...b.childNodes];
@@ -32,7 +32,7 @@ addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=loc
 function tegnSti(){
   huskFane();
   const S=sti(),h=`<button class="bt ikon pil" data-do="tilbake1" aria-label="Back" title="Back" ${window.navigation&&!navigation.canGoBack?'disabled':''}>${ic('arrow-left')}</button><button class="bt ikon pil" data-do="fram1" aria-label="Forward" title="Forward" ${window.navigation&&!navigation.canGoForward?'disabled':''}>${ic('arrow-right')}</button><nav aria-label="You are here">${S.map(([n,a,f],i)=>i===S.length-1?`<b class="el" aria-current="location">${esc(n)}</b>`:`<button class="el" data-do="stitil" data-id="${a}/${f||''}">${esc(n)}</button>${ic('chevron-right')}`).join('')}</nav>`;
-  menySett($('where'),h);
+  menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${esc(S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:h);
 }
 /* ---------- Menyen ---------- */
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
@@ -48,11 +48,13 @@ const menySide=()=>({uka:'oversikt',snart:'oversikt',jakten:'samlekort',to:'spil
 // De tre spillene du spilte sist, uten de skjulte.
 function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(const x of[...(G?[{n:G.n}]:[]),...gameSess().slice(-200).reverse()]){const k=likt(x.n);if(V.has(k)||SK.has(k)||SK.has(likt(vis(x.n))))continue;V.add(k);L.push(x.n);if(L.length===3)break}return L}
 function tegnMeny(){
+  const F=menyForm(),bred=F==='liste'||F==='fliser'||F==='mob',app=$('app');app.dataset.meny=F;if(bred&&F!=='mob'&&underApen)app.dataset.under='';else delete app.dataset.under;
   const her=menySide();
-  const lenke=([p,n,i])=>`<div class="ml"><a href="#${p}" data-nk="${p}" ${her===p&&!(p==='spill'&&sideNavn&&menySpill().some(q=>likt(q)===likt(medNavn(sideNavn).m||sideNavn)))?'aria-current="page"':''}>${ic(i)}<span>${n}</span><small>${loaded||demo?menyTall[p]?.()||'':''}</small></a>${p==='spill'?`<button data-do="under" data-nk="under" aria-expanded="${underApen}" aria-label="Pages in Games">${ic('chevron-down')}</button>`:''}</div>${p==='spill'&&underApen?`<div class="mu2">${Object.entries(FANENAVN).map(([k,t])=>`<button data-do="undertil" data-id="${k}" data-nk="u-${k}" ${page==='spill'&&!sideNavn&&spillFane()===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`:''}`;
-  menySett($('nav'),PAGES.slice(0,-1).map(lenke).join('')+`<div class="ml"><button data-do="mermeny" data-nk="mer" aria-haspopup="menu">${ic('ellipsis')}<span>More</span></button></div>`);
+  const nGr=new Set(store.links.map(l=>l.g).filter(Boolean)).size;
+  const lenke=([p,n,i])=>`<div class="ml"${F==='fliser'?` style="--fk:${FFARGE[p]||'var(--acc)'}"`:''}><a href="#${p}" data-nk="${p}" ${her===p&&!(p==='spill'&&sideNavn&&menySpill().some(q=>likt(q)===likt(medNavn(sideNavn).m||sideNavn)))?'aria-current="page"':''}>${ic(i)}<span>${n}</span><small>${loaded||demo?menyTall[p]?.()||(F==='fliser'&&p==='snarveier'&&nGr?fl(nGr,'group'):''):''}</small></a>${p==='spill'&&bred?`<button data-do="under" data-nk="under" aria-expanded="${underApen}" aria-label="Pages in Games">${ic('chevron-down')}</button>`:''}</div>${p==='spill'&&underApen&&bred?`<div class="mu2">${Object.entries(FANENAVN).map(([k,t])=>`<button data-do="undertil" data-id="${k}" data-nk="u-${k}" ${page==='spill'&&!sideNavn&&spillFane()===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`:''}`;
+  menySett($('nav'),(F==='mob'?PAGES:PAGES.slice(0,-1)).map(lenke).join('')+`<div class="ml"><button data-do="mermeny" data-nk="mer" aria-haspopup="menu">${ic('ellipsis')}<span>More</span></button></div>`);
   const G=aapentSpill(),L=menySpill(),her2=page==='spill'&&sideNavn?likt(medNavn(sideNavn).m||sideNavn):'';
-  menySett($('minespill'),L.length?`<h6>Your games</h6>${L.map(n=>{const m=mins(0,'a:'+n);return`<a href="${sideAdr(sideFor(medNavn(n)))}" data-nk="s-${esc(n)}" ${likt(n)===her2?'aria-current="page"':''}>${spillIko(medNavn(n))}<span class="el">${esc(vis(n))}</span><small>${G?.n===n?`<i class="gaar" role="img" aria-label="Running"></i>${naaTid(G)}`:kortTid(m)}</small></a>`}).join('')}`:'');
+  menySett($('minespill'),L.length?`<h6>Your games</h6>${L.map(n=>{const m=mins(0,'a:'+n);return`<a href="${sideAdr(sideFor(medNavn(n)))}" data-nk="s-${esc(n)}" ${F==='ikoner'?`data-tip="${esc(vis(n))}" `:''}${likt(n)===her2?'aria-current="page"':''}>${spillIko(medNavn(n))}<span class="el">${esc(vis(n))}</span><small>${G?.n===n?`<i class="gaar" role="img" aria-label="Running"></i>${naaTid(G)}`:kortTid(m)}</small></a>`}).join('')}`:'');
   const q=night(),N=[...new Set(store.links.map(l=>l.g).filter(Boolean))].sort((a,b)=>(b===q)-(a===q)),aapen=(g,i)=>(i===0)!==grpBytt.includes(g);
   menySett($('quick'),N.map((g,i)=>{const S=store.links.filter(l=>l.g===g),o=aapen(g,i);return`<h6><button data-do="grpvis" data-id="${esc(g)}" data-nk="g-${esc(g)}" aria-expanded="${o}">${esc(vis(g))}${ic('chevron-down')}</button></h6>${o?`<div class="qik">${S.slice(0,12).map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}" title="${esc(l.n)}">${lenkeIko(l)}<span class="skjul">${esc(l.n)}</span></button>`).join('')}</div>`:''}`}).join(''));
   const t=$('inng');if(page==='innstillinger')t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');
