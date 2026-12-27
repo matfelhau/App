@@ -24,7 +24,7 @@ function nyType(n){
 }
 function slettType(t){
   const E=egneTyper(),i=E.findIndex(x=>x.n===t);if(i<0)return;const P=Object.keys(store.apps).filter(n=>store.apps[n].c===t);
-  store.typer=E.filter(x=>x.n!==t);for(const n of P)store.apps[n].c='Annet';if(typeInne===t)typeInne='';$('dlg').close();save();draw();
+  store.typer=E.filter(x=>x.n!==t);for(const n of P)store.apps[n].c='Annet';if(typeInne===t)typeInne='';pcUt.delete(t);if(pcBare===t)pcBare='';if(pcSam?.includes(t))pcSam=null;if(pcMot?.includes(t))pcMot=null;$('dlg').close();save();draw();
   undone=()=>{store.typer=[...egneTyper().slice(0,i),E[i],...egneTyper().slice(i)];for(const n of P)if(has(store.apps,n)&&store.apps[n].c==='Annet')store.apps[n].c=t};say(`${t} is deleted.${P.length?` ${fl(P.length,'program')} moved to Other.`:''}`,true);
 }
 /* ---------- Mer og mindre enn før ---------- */
@@ -35,7 +35,7 @@ function merAv(){
 }
 /* ---------- Programlisten ---------- */
 const progDel=()=>{const e=pB(),N=len(),n=group(e+N-1,e,'','a').size;return`<section class="tb tett">${hdr(all?'All programs':'Most used','',`<div class="ctl"><label class="sfl">${ic('search')}<input class="in" id="pfinn" type="search" value="${esc(pq)}" placeholder="Find a program" aria-label="Find a program" autocomplete="off" maxlength="60"></label>${n>12?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:''}</div>`)}<div class="tyd" aria-hidden="true">${[...alleTyper(),HIDE].map(c=>`<span class="${hueC(c)}" data-tildel="${esc(c)}"><i></i>${esc(visT(c))}</span>`).join('')}</div>${pcNyLinje()}<div id="pgl">${progListe()}</div></section>`};
-document.addEventListener('input',e=>{if(e.target.id==='pfinn'){pq=e.target.value;$('pgl').innerHTML=progListe()}});
+document.addEventListener('input',e=>{if(e.target.id==='pfinn'){pq=e.target.value;$('pgl').innerHTML=pcUtvalg(progListe)}});
 addEventListener('hashchange',()=>{pq='';typeInne=''});
 // Dra et program opp på en type. Typene kommer fram først når du drar.
 let progFra='';const mål=e=>progFra&&e.target.closest?.('[data-tildel]');
