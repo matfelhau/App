@@ -1295,3 +1295,4 @@ section:has(>.gpd){position:relative}.gpk0>:not(.gpd){visibility:hidden}.gpd{pos
 .gpb{position:relative;width:300px;max-width:100%;height:30px;margin-top:10px;border-radius:var(--d-hjorne);background:var(--fill);overflow:hidden}.gpb i{position:absolute;top:0;bottom:0;border-radius:3px}.gpa{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:3px}.gpl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.gpl span{display:inline-flex;align-items:center;gap:6px}.gpl .app{width:18px;height:18px;margin:0}.tkart i[data-ekt]{cursor:pointer}
 .gstor :is(#titt,#tip){z-index:21}.gsv{flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:700px){.ukg.dhsp>div{grid-template-columns:84px minmax(0,1fr) 100px;gap:10px}.ghf>b{display:none}.gvi .app{width:18px;height:18px}}
+section:has(>:is(.dhg,.dhw,.dhi))>.t{flex-wrap:wrap}section:has(>:is(.dhg,.dhw,.dhi))>.t>:first-child{flex:1 0 auto}

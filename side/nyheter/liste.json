@@ -1,52 +1,84 @@
 [
  {
-  "t": "Overview: the picture of the game you play, or played last today, sits behind the date",
-  "b": "bakdato",
-  "side": "oversikt",
+  "t": "Time and stats: the graph shows which game you played most each day",
+  "b": "vinner",
+  "side": "spill",
   "data": 1,
-  "ved": "#head",
-  "bredde": 850,
+  "ved": "#plot",
+  "bredde": 860,
   "flytt": [
-   0,
-   0
-  ]
- },
- {
-  "t": "Overview: Today, Week or Month, with the same numbers, graph and list for each",
-  "b": "hukemnd",
-  "side": "oversikt",
-  "data": 1,
-  "ved": "#main",
-  "bredde": 850,
-  "flytt": [
-   0,
-   0
+   -60,
+   -30
   ],
   "gjor": [
    [
     "trykk",
-    "[data-do=hevis][data-id=uke]"
+    "[data-do=sfane][data-id=tid]"
    ]
   ]
  },
  {
-  "t": "What stands out: a page with days, weeks and programs that were unlike your usual",
-  "b": "utenom",
-  "side": "utenom",
+  "t": "Customise the graph with up to two extras: your biggest days, your best days in a row, evenings, share of your PC time, four weeks at once, new card frames and holidays",
+  "b": "tillegg",
+  "side": "spill",
   "data": 1,
-  "ved": "#view",
-  "bredde": 850,
+  "ved": "#plot",
+  "bredde": 860,
   "flytt": [
-   0,
-   0
+   -60,
+   -30
+  ],
+  "gjor": [
+   [
+    "trykk",
+    "[data-do=sfane][data-id=tid]"
+   ],
+   [
+    "trykk",
+    "[data-do=gapne]"
+   ],
+   [
+    "trykk",
+    "[data-do=gtil][data-id=n]"
+   ],
+   [
+    "trykk",
+    "[data-do=gtil][data-id=g]"
+   ],
+   [
+    "trykk",
+    "[data-do=gapne]"
+   ]
   ]
  },
  {
-  "t": "Overview tells you when it matters: what Claude did while you were away, the project you are building, and round days with MAYA",
+  "t": "Time of day for each game, as lines or waves, and today next to your usual time",
+  "b": "doegnspill",
+  "side": "spill",
+  "data": 1,
+  "ved": ".dhg",
+  "bredde": 460,
+  "flytt": [
+   -14,
+   -10
+  ],
+  "gjor": [
+   [
+    "trykk",
+    "[data-do=sfane][data-id=tid]"
+   ]
+  ]
+ },
+ {
+  "t": "Your days shows the calmest, the average and the biggest of every weekday",
   "b": "-"
  },
  {
-  "t": "What you have planned for tonight sits on top of your games in the menu",
+  "t": "Point at a day in the graph and the list next to it shows that day. Point at a week above to see it, or press an hour in Hour by hour to see the games behind it",
+  "b": "-"
+ },
+ {
+  "t": "Your games: choose 7 days, 4 weeks, 12 weeks or a year for the cards",
   "b": "-"
  }
 ]

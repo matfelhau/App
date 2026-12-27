@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.88.0",
+  "n": [
+   "Time and stats: the graph shows which game you played most each day",
+   "Customise the graph with up to two extras: your biggest days, your best days in a row, evenings, share of your PC time, four weeks at once, new card frames and holidays",
+   "Time of day for each game, as lines or waves, and today next to your usual time",
+   "Your days shows the calmest, the average and the biggest of every weekday",
+   "Point at a day in the graph and the list next to it shows that day. Point at a week above to see it, or press an hour in Hour by hour to see the games behind it",
+   "Your games: choose 7 days, 4 weeks, 12 weeks or a year for the cards"
+  ],
+  "r": [
+   "Time and stats, Cards and PC time open about twice as fast",
+   "The box with the numbers was hidden behind the graph when it filled the window"
+  ],
+  "d": "2026-12-27T21:39Z"
+ },
+ {
   "v": "0.86.0",
   "n": [
    "Overview: the picture of the game you play, or played last today, sits behind the date",
