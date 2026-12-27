@@ -2,7 +2,7 @@
 // Et filter: '' er alt, 'c:Spill' en type, 'a:Valheim' ett program, og 'v:Spill' typen uten spillene du har tatt vekk hakene på.
 const med=(n,c,f)=>c!==HIDE&&(!f&&pcMed(c)||f==='c:'+c||f[0]==='s'&&f[1]===':'&&f.slice(2).split('|').includes(c)||f==='a:'+n||f==='v:'+c&&!uten.has(n));
 // Mens siden tegnes, regnes hver dag bare én gang for hvert filter.
-const mins=(k,f='')=>{if(!bibBuf||!(k>=0))return minsLag(k,f);const T=bibBuf.D||=new Map;let r=T.get(f);if(!r)T.set(f,r=[]);return r[k]??=minsLag(k,f)},minsLag=(k,f)=>{const d=store.days[dagNk(k)];if(!d)return 0;let s=0;for(const n in d.a)if(med(n,catOf(n),f))s+=d.a[n];return s};
+const mins=(k,f='')=>{if(!bibBuf||!(k>=0)||!f&&pcPaa&&pcEndret())return minsLag(k,f);const T=bibBuf.D||=new Map;let r=T.get(f);if(!r)T.set(f,r=[]);return r[k]??=minsLag(k,f)},minsLag=(k,f)=>{const d=store.days[dagNk(k)];if(!d)return 0;let s=0;for(const n in d.a)if(med(n,catOf(n),f))s+=d.a[n];return s};
 const span=(a,b,f)=>{let s=0;for(let k=a;k>=b;k--)s+=mins(k,f);return s};
 function group(a,b,f,by){const o=new Map;for(let k=a;k>=b;k--){const d=store.days[dagNk(k)];if(d)for(const n in d.a){const c=catOf(n);if(!med(n,c,f))continue;const g=by==='c'?c:n;o.set(g,(o.get(g)||0)+d.a[n])}}return o}
 const rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
