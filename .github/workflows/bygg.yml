@@ -46,7 +46,9 @@ jobs:
           git init -q -b testbilder
           git add -- *.png
           git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra testen på Windows"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" testbilder
+          # To kjøringer kan skrive hit samtidig. Da vinner én, og den andre prøver igjen. Bildene feller aldri en grønn prøve.
+          for i in 1 2 3 4; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" testbilder && exit 0; sleep $((i*5)); done
+          echo "::warning::Testbildene ble ikke lagret denne gangen"
   maaling:
     runs-on: windows-latest
     timeout-minutes: 25
