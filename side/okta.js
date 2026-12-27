@@ -13,8 +13,8 @@ function oktRuter(x){
   if(nå!==før&&nå!==TOM)R.push(['layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
   if(E.length>=3&&Math.round(x.m)>Math.round(best))R.push(['timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;
-  if(siste&&l&&l.lag.length>=3&&l.lag.includes(n)&&x.s>=+from(l.uke)){
-    const T=stilling(l,l.uke),U=tabell(T.map(t=>({n:t.n,forrige:t.forrige,min:t.n===n?Math.max(0,t.min-x.m):t.min}))),p=T.findIndex(t=>t.n===n),q=U.findIndex(t=>t.n===n),ord=['1st','2nd','3rd'][p]||p+1+'th',a=T[p],o=T[p?p-1:1],d=Math.abs(a.min-o.min);
+  if(siste&&l&&lHva(l)==='tid'&&l.lag.length>=3&&l.lag.includes(n)&&x.s>=+from(l.uke)){
+    const T=stilling(l,l.uke,'tid'),U=tabell(T.map(t=>({n:t.n,forrige:t.forrige,min:t.n===n?Math.max(0,t.min-x.m):t.min}))),p=T.findIndex(t=>t.n===n),q=U.findIndex(t=>t.n===n),ord=['1st','2nd','3rd'][p]||p+1+'th',a=T[p],o=T[p?p-1:1],d=Math.abs(a.min-o.min);
     R.push(['trophy','or','League',p===q?'Still '+ord:ord,p?`${dur(Math.ceil(Math.max(0,o.min-a.min)+UAVGJORT))} to beat ${esc(o.n)}`:`Now ${dur(d)} ahead of ${esc(o.n)}`])}
   if(siste&&handler().length&&catOf(n)==='Spill'){const K=kurser();if(K.has(n)){const p=K.get(n).at(-1),f=p-x.m*.1;if(f>=10&&p/f>=1.0005)R.push(['trending-up','gr','Game Market',`+${((p/f-1)*100).toFixed(1)}%`,`${ett(naa(K,n))} per share${eier(n)?`, you own ${nf(eier(n))}`:''}`])}}
   const[st,rek]=streak();if(st>1)R.push(['flame','ro','Days in a row',nf(st),st===rek?'This is your record':`Your record is ${fl(rek,'day')}`]);

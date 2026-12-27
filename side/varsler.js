@@ -1,8 +1,8 @@
 /* Varslene: bjella øverst, listen, og hva du vil få beskjed om. Settes inn foran start.js av build.py. */
 // store.varsler=[{id, t: typen, T: tittel, s: tekst, n: spill, k: [knappen, det den gjør], at, l: lest, a: antall}], nyeste først.
 // store.varsel={typen: {m: i MAYA, w: i Windows}}. store.varselMinne er det det alt er sagt fra om.
-const VTYPER=[['feil','triangle-alert','ro','Something went wrong','Tracking and saving',true,true],['utgave','download','bl','New version','When it is ready to use',true,false],['kort','layers','li','Cards and records','New frame, longest session',true,true],['utfordring','trophy','gr','Challenges','When the League is decided',true,false],['disk','hard-drive','or','Disk almost full','Less than 20 GB left',true,false]];
-const VMAKS=60,DISKGB=20,VGJOR={update:()=>own?.apply(),maal:()=>run(),liga:()=>{fane='league';location.hash='challenges'}};
+const VTYPER=[['feil','triangle-alert','ro','Something went wrong','Tracking and saving',true,true],['utgave','download','bl','New version','When it is ready to use',true,false],['kort','layers','li','Cards and records','New frame, longest session',true,true],['utfordring','trophy','gr','Challenges','The League is decided, or a game is sold',true,false],['disk','hard-drive','or','Disk almost full','Less than 20 GB left',true,false]];
+const VMAKS=60,DISKGB=20,VGJOR={update:()=>own?.apply(),maal:()=>run(),liga:()=>{fane='league';if(page==='challenges')draw();else location.hash='challenges'},marked:()=>{fane='market';if(page==='challenges')draw();else location.hash='challenges'}};
 let vApen='',vHtml='',vSjekket=0;
 const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:v?.w??!!d?.[6]}};
 const ulesteVarsler=()=>(store.varsler||[]).filter(v=>!v.l).length;
