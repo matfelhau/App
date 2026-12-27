@@ -4,7 +4,7 @@ let osAnt=4,osRegel='sist',osVegg='tid',osDrar=null,osHopp=0;try{const n=+localS
 const osHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Det stående bildet: ditt eget, så Steam sitt omslag, så det liggende.
 function staaBilde(x){
-  if(!own)return null;const s=!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&steamPaa(x),k=s&&'staa:'+s.id;return s&&steamBildet(k,s.id,'/staa')||(!s||BTOM.has(k)?spillBilde(x):null);
+  if(!own)return null;const s=!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&bildeSteam(x),k=s&&'staa:'+s.id;return s&&steamBildet(k,s.id,'/staa')||(!s||BTOM.has(k)?spillBilde(x):null);
 }
 const osBilde=(x,staa=true)=>(staa?staaBilde(x):spillBilde(x))?`<span class="bi" ${staa?'data-stp':'data-pic'}="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`;
 // Rammen du har på samlekortet. Bare gull og bedre vises. Regnes ut én gang for hver tegning av siden.
@@ -14,7 +14,7 @@ const osPrest=x=>{const a=prFremd(x);return a?`<div class="osp" data-tip="${nf(a
 const osNy=x=>nyttInn(x)?`<em class="nym" data-tip="${opTekst(x)}">Update</em>`:erNy(x)?'<em class="nym">New</em>':'';
 // Ett spill. Er bildene små, ligger knappen på bildet og kommer når du peker, for navnet trenger plassen.
 function omslag(x,o={}){
-  const lite=o.lite||osAnt>4,k=o.knapp||spillKnapp(x),tall=bsort==='mest'&&x.min>=1&&!o.lite,b=butikkNavn(x),under=tall?b||'&nbsp;':x.v?.b?spillTimer(x).replace(new RegExp(x.v.b+'$'),b):spillTimer(x),dempet=x.min<1&&!kjorer(x)&&o.spilt;
+  const lite=o.lite||osAnt>4,k=o.knapp||spillKnapp(x),tall=bsort==='mest'&&x.min>=1&&!o.lite,b=butikkNavn(x),under=tall?b||'&nbsp;':x.v?.b?spillTimer(x).replace(new RegExp(x.v.b+'$'),b):spillTimer(x),dempet=x.min<1&&!x.sist&&!kjorer(x)&&o.spilt;
   return`<article class="spk os${bpan===x.id?' valgt':''}${dempet?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x)}<button class="osv" data-do="bpan" data-id="${esc(x.id)}" aria-label="Look at ${esc(x.n)}" aria-pressed="${bpan===x.id}"></button>${osNy(x)}${tall?`<span class="ost">${x.min<600?dur(x.min):heleTimer(x.min)}</span>`:''}${osKort(x)}${lite?`<div class="osf">${k}</div>`:''}${o.lite?'':`<button class="osh" aria-label="Picture size, ${osAnt} in a row" title="Drag to change the size">${ic('grip')}</button>`}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${lite?'':k}</div>${stSteg(x)}</article>`;
 }
 const osRute=(L,o={})=>`<div class="lg3 osl${o.lite?' osm':osAnt>4?' oss':''}" style="--n:${osAnt}">${L.map(x=>omslag(x,{...o,knapp:o.knapp?.(x)})).join('')}</div>`;
