@@ -1,6 +1,6 @@
 /* Library: de stående bildene, størrelsen på dem, toppen som glir mellom spillene, og veggen der størrelsen er tida. Settes inn foran start.js av build.py. */
 // Valgene ligger i nettleserlageret, som de andre valgene i Library: hvor mange i bredden, hva toppen starter på, og hva veggen viser.
-let osAnt=4,osRegel='sist',osVegg='tid',osDrar=null,osHopp=0;try{const n=+localStorage.getItem('altmulig-bibbredde');if(n>=3&&n<=8)osAnt=Math.round(n);osRegel=localStorage.getItem('altmulig-bibtopp')||'sist';if(localStorage.getItem('altmulig-bibvegg')==='gb')osVegg='gb'}catch{}
+let osAnt=4,osRegel='sist',osVegg='tid';try{const n=+localStorage.getItem('altmulig-bibbredde');if(n>=3&&n<=8)osAnt=Math.round(n);osRegel=localStorage.getItem('altmulig-bibtopp')||'sist';if(localStorage.getItem('altmulig-bibvegg')==='gb')osVegg='gb'}catch{}
 const osHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Det stående bildet: ditt eget, så Steam sitt omslag, så det liggende.
 function staaBilde(x){
@@ -12,28 +12,15 @@ let osRamme=new Map;const osRammer=()=>osRamme=new Map([...bfRamme].filter(([,r]
 const osKort=x=>{const r=osRamme.get(x.m);return r?`<button class="osk" data-do="tilkort" data-id="${esc(x.m)}" style="background:linear-gradient(135deg,${r[3].join()})" data-tip="${r[0]} card, ${heleTimer(x.min)}"></button>`:''};
 const osPrest=x=>{const a=prFremd(x);return a?`<div class="osp" data-tip="${nf(a[0])} of ${fl(a[1],'achievement')}">${ic('trophy')}${bar(a[0]/a[1]*100)}</div>`:''};
 const osNy=x=>nyttInn(x)?`<em class="nym" data-tip="${opTekst(x)}">Update</em>`:erNy(x)?'<em class="nym">New</em>':'';
-// Ett spill. Er bildene små, ligger knappen på bildet og kommer når du peker, for navnet trenger plassen.
+// Ett spill. Knappen står ved navnet i alle størrelser. En egen knapp (som «Show again») får sin egen linje under.
 function omslag(x,o={}){
-  const lite=o.lite||osAnt>4,k=o.knapp||spillKnapp(x),tall=bsort==='mest'&&x.min>=1&&!o.lite,b=butikkNavn(x),under=tall?b||'&nbsp;':x.v?.b?spillTimer(x).replace(new RegExp(x.v.b+'$'),b):spillTimer(x),dempet=x.min<1&&!x.sist&&!kjorer(x)&&o.spilt;
-  return`<article class="spk os${bpan===x.id?' valgt':''}${dempet?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x)}<button class="osv" data-do="bpan" data-id="${esc(x.id)}" aria-label="Look at ${esc(x.n)}" aria-pressed="${bpan===x.id}"></button>${osNy(x)}${tall?`<span class="ost">${x.min<600?dur(x.min):heleTimer(x.min)}</span>`:''}${osKort(x)}${lite?`<div class="osf">${k}</div>`:''}${o.lite?'':`<button class="osh" aria-label="Picture size, ${osAnt} in a row" title="Drag to change the size">${ic('grip')}</button>`}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${lite?'':k}</div>${stSteg(x)}</article>`;
+  const tall=bsort==='mest'&&x.min>=1&&!o.lite,under=kortStand(x).replace('Not installed','')||(tall?sistTekst(x):spillTid(x)),dempet=x.min<1&&!x.sist&&!kjorer(x)&&o.spilt;
+  return`<article class="spk os${bpan===x.id?' valgt':''}${dempet?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x)}<button class="osv" data-do="bpan" data-id="${esc(x.id)}" aria-label="Look at ${esc(x.n)}" aria-pressed="${bpan===x.id}"></button>${osNy(x)}${tall?`<span class="ost">${spillTid(x)}</span>`:''}${osKort(x)}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${o.knapp?'':kortKnapp(x)}</div>${o.knapp?`<div class="osk2">${o.knapp}</div>`:''}${stSteg(x)}</article>`;
 }
 const osRute=(L,o={})=>`<div class="lg3 osl${o.lite?' osm':osAnt>4?' oss':''}" style="--n:${osAnt}">${L.map(x=>omslag(x,{...o,knapp:o.knapp?.(x)})).join('')}</div>`;
-// Dra i hjørnet på et bilde. Smalner vinduet, blir det færre i bredden, men valget ditt står.
-const osSett=n=>{osAnt=Math.max(3,Math.min(8,n));osHusk('bibbredde',osAnt)};
-document.addEventListener('pointerdown',e=>{
-  const h=e.target.closest?.('.osh');if(!h||e.button)return;e.preventDefault();const r=h.closest('.osl').getBoundingClientRect(),k=h.closest('.os').getBoundingClientRect();osDrar={x:e.clientX,w:k.width,W:r.width,n:osAnt};h.closest('.osl').classList.add('drares');osVis(e);
-});
-const osVis=e=>{tip.classList.remove('pek');tip.textContent=`${osDrar.n} in a row`;tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=e.clientY-44+'px'};
-document.addEventListener('pointermove',e=>{
-  if(!osDrar)return;e.stopPropagation();const w=Math.max(90,osDrar.w+e.clientX-osDrar.x);osDrar.n=Math.max(3,Math.min(8,Math.round((osDrar.W+16)/(w+16))));document.querySelectorAll('.osl:not(.osm)').forEach(l=>l.style.setProperty('--n',osDrar.n));osVis(e);
-},true);
-const osSlipp=lagre=>{if(!osDrar)return;const n=osDrar.n;osDrar=null;tip.hidden=true;if(lagre)osSett(n);osHopp=Date.now();draw()};
-document.addEventListener('pointerup',()=>osSlipp(true));document.addEventListener('pointercancel',()=>osSlipp(false));
-document.addEventListener('dragstart',e=>{if(osDrar||e.target.closest?.('.osh')){e.preventDefault();e.stopImmediatePropagation()}},true);
-document.addEventListener('click',e=>{if(e.target.closest?.('.osh')||Date.now()-osHopp<60){e.preventDefault();e.stopImmediatePropagation()}},true);
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&osDrar){e.preventDefault();return osSlipp(false)}if(!e.target.matches?.('.osh')||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const id=e.target.closest('.os').dataset.spill;osSett(osAnt+(e.key==='ArrowLeft'?1:-1));draw();document.querySelector(`.os[data-spill="${CSS.escape(id)}"] .osh`)?.focus({preventScroll:true});
-});
+// Hvor store bildene er, velges i Settings under Look. Smalner vinduet, blir det færre i bredden, men valget ditt står.
+const OSBREDDE=[[3,'Largest, 3 in a row'],[4,'Large, 4 in a row'],[5,'Medium, 5 in a row'],[6,'Medium, 6 in a row'],[7,'Small, 7 in a row'],[8,'Smallest, 8 in a row']],osSett=n=>{osAnt=Math.max(3,Math.min(8,+n||4));osHusk('bibbredde',osAnt)};
+document.addEventListener('change',e=>{if(e.target.id==='osbredde'){osSett(e.target.value);draw()}});
 /* Toppen. Spillet du har valgt en regel for, står først, og du blar videre derfra. Den glir bare når du blar. */
 const OSREGLER=[['sist','Last played'],['uke','Most played this week'],['ko','First in your queue'],['valgt','One you pick']];
 const osUke=x=>x.m?add(Array.from({length:7},(_,d)=>mins(d,'a:'+x.m))):0;
