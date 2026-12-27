@@ -89,16 +89,16 @@ select.st option::before{content:"";display:inline-block;width:9px;height:9px;ma
 .meny button,#smeny button,.pev button{display:flex;align-items:center;gap:11px;width:100%;min-height:var(--d-rad);padding:0 10px;border-radius:var(--d-hjorne);color:var(--mid);font-size:13.5px;text-align:left}
 :is(.meny,#smeny,.pev) button:is(:hover,:focus-visible){background:var(--d-peker);color:var(--ink)}:is(.meny,#smeny) button:focus{background:var(--d-peker);color:var(--ink);outline:0}
 .meny button.red{color:var(--d-fare)}
-.meny svg.i{width:16px;height:16px;flex:none}
+#smeny svg.i,.meny svg.i{width:16px;height:16px;flex:none}
 .meny [aria-pressed=true]{color:var(--ink);font-weight:500}.meny [aria-pressed=true]::after{content:"";margin-left:auto;width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -2px}
 .meny hr{border:0;border-top:1px solid var(--line);margin:5px 0}
 
-/* DIALOGER. box() i klosser.js lager en med kryss, spor() i deler.js spør før noe slettes. Knappene ligger i .end, den viktigste sist. */
+/* DIALOGER. box() i klosser.js lager en med kryss, bekreft() i deler.js spør før noe slettes. Knappene ligger i .end, den viktigste sist. */
 dialog{margin:auto;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:inherit;padding:22px;width:min(500px,92vw);box-shadow:0 20px 70px #0005}
 dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur(9px)}
 
-/* MELDINGEN nederst til høyre: say() i tegning.js. Undo når det går an. */
-#msg{position:fixed;right:40px;bottom:34px;z-index:9;display:flex;gap:16px;align-items:center;min-height:38px;max-width:min(520px,calc(100vw - 28px));padding:10px 18px;border-radius:var(--d-hjorne);background:light-dark(#232327,#36363c);color:#fff;font-size:13.5px;box-shadow:0 12px 36px #0000003d}
-@media(max-width:820px){#msg{right:14px;bottom:14px}}
+/* MELDINGEN nederst på midten: say() i tegning.js. Undo når det går an. */
+#msg{position:fixed;left:50%;bottom:24px;translate:-50% 0;width:max-content;z-index:9;display:flex;gap:16px;align-items:center;min-height:38px;max-width:min(520px,calc(100vw - 28px));padding:10px 18px;border-radius:var(--d-hjorne);background:light-dark(#232327,#36363c);color:#fff;font-size:13.5px;box-shadow:0 12px 36px #0000003d}
+@media(max-width:820px){#msg{bottom:14px}}
 
 @media(prefers-reduced-motion:no-preference){::picker(select){opacity:0;translate:0 -5px;transition:opacity .13s,translate .13s,display .13s allow-discrete,overlay .13s allow-discrete}::picker(select):popover-open{opacity:1;translate:0 0}@starting-style{::picker(select):popover-open{opacity:0;translate:0 -5px}}}

@@ -21,7 +21,7 @@ function motVanlig(u,A){
 }
 const ukeSpill=(P,s)=>`<span class="m uspi">${P.slice(0,3).map(([n,m])=>`<span data-tip="${esc(n)}\t${dur(m)}">${ico(n)}${dur(m)}</span>`).join('')}${P.length>3?`<span data-tip="${P.slice(3,11).map(([n,m])=>`${esc(n)}\t${dur(m)}`).join('\n')}">+${P.length-3}</span>`:''}<b>${s?dur(s):'No games'}</b></span>`;
 // Alle dagene i uka under dagen som er åpen.
-const dagVelg=(k,D)=>`<div class="ukb" role="group" aria-label="Days this week">${WD.map((d,i)=>{const q=pluss(mandag(+from(k)),i);return`<button data-do="dagi" data-id="${q}" aria-pressed="${q===k}" ${D.has(q)?'':'disabled'}>${d} <span>${+q.slice(8)}</span></button>`}).join('')}</div>`;
+const dagVelg=(k,D)=>`<div class="ukb vk" role="group" aria-label="Days this week">${WD.map((d,i)=>{const q=pluss(mandag(+from(k)),i);return`<button data-do="dagi" data-id="${q}" aria-pressed="${q===k}" ${D.has(q)?'':'disabled'}>${d} <span>${+q.slice(8)}</span></button>`}).join('')}</div>`;
 // L er øktene som vises, nyest først. A er de samme uten månedsvalget. fra og til er første og siste dag det kan stå noe på.
 function uker(L,A=L,til=key(Date.now()),fra=''){
   const D=new Map;let c=0;for(const x of L){const k=key(x.s);if(!D.has(k)){if(c>=shown*2)break;D.set(k,[])}D.get(k).push(x);c++}
@@ -70,7 +70,7 @@ function maneder(S,L){
 let MSUM=new Map;
 function spillVelger(S){
   const T=new Map;for(const x of S)T.set(x.n,(T.get(x.n)||0)+x.m);const R=rank(T);if(R.length<2)return'';
-  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${valgteS.length?valgteS.length===1?esc(valgteS[0]):valgteS.length+' games':'All games'}</span>${ic('chevron-down')}</button>${gApen?`<div class="kal gvl" role="group" aria-label="Games to show"><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(n)}</b><span class="m">${dur(m)}</span></button>`).join('')}</div>`:''}</span>`;
+  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${valgteS.length?valgteS.length===1?esc(valgteS[0]):valgteS.length+' games':'All games'}</span>${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="Games to show"><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(n)}</b><span class="m">${dur(m)}</span></button>`).join('')}</div>`:''}</span>`;
 }
 function oktside(){
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));

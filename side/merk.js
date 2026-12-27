@@ -4,11 +4,11 @@ const MERKER={Minecraft:['Building','Mining','With friends'],'Counter-Strike 2':
 let mspill='';
 const merkerFor=n=>has(store.merker||{},n)&&Array.isArray(store.merker[n])?store.merker[n]:has(MERKER,n)?MERKER[n]:MSTD;
 const merkOkt=id=>{const[s,n]=JSON.parse(id);return store.sess.findLast(x=>x.s===s&&x.n===n)},mid=(x,...r)=>esc(JSON.stringify([x.s,x.n,...r]));
-const merkKnapper=x=>`<div class="mrk" role="group" aria-label="Tag">${[...new Set([...merkerFor(x.n).slice(0,3),...(x.k?[x.k]:[])])].map(t=>`<button data-do="merk" data-id="${mid(x,t)}" aria-pressed="${x.k===t}">${esc(t)}</button>`).join('')}<button data-do="nymerk" data-id="${mid(x)}">+ New</button></div>`;
+const merkKnapper=x=>`<div class="mrk vk" role="group" aria-label="Tag">${[...new Set([...merkerFor(x.n).slice(0,3),...(x.k?[x.k]:[])])].map(t=>`<button data-do="merk" data-id="${mid(x,t)}" aria-pressed="${x.k===t}">${esc(t)}</button>`).join('')}<button data-do="nymerk" data-id="${mid(x)}">+ New</button></div>`;
 // store.ikkespor er spillene MAYA ikke spør om. Merkelapper kan fortsatt settes i Sessions.
 const spor=n=>!(Array.isArray(store.ikkespor)&&store.ikkespor.includes(n));
 let mmeny=false;
-const merkRad=x=>spor(x.n)?`<div class="mrr"><span>What did you do?</span>${merkKnapper(x)}<span class="kalw mmw"><button class="bt mmk" data-do="mmeny" aria-expanded="${mmeny}" aria-label="More">${ic('ellipsis')}</button>${mmeny?`<div class="kal mml"><button data-do="slipp" data-id="${esc(x.n)}">Don’t ask for ${esc(x.n)}</button></div>`:''}</span></div>`:'';
+const merkRad=x=>spor(x.n)?`<div class="mrr"><span>What did you do?</span>${merkKnapper(x)}<span class="kalw mmw"><button class="bt mmk" data-do="mmeny" aria-expanded="${mmeny}" aria-label="More">${ic('ellipsis')}</button>${mmeny?`<div class="kal meny mml"><button data-do="slipp" data-id="${esc(x.n)}">Don’t ask for ${esc(x.n)}</button></div>`:''}</span></div>`:'';
 function settSpor(n,ja){const L=(Array.isArray(store.ikkespor)?store.ikkespor:[]).filter(y=>y!==n);store.ikkespor=ja?L:[...L,n];mmeny=false;save()}
 document.addEventListener('click',e=>{if(mmeny&&!e.target.closest?.('.mmw')){mmeny=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mmeny){mmeny=false;draw();document.querySelector('.mmk')?.focus()}});
