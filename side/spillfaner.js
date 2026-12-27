@@ -25,10 +25,10 @@ function timekart(R){
   const maks=Math.max(1,...R.flatMap(r=>r[2])),H=Array.from({length:24},(_,h)=>add(R.map(r=>r[2][h]))),T=Math.max(1,...H),sum=add(H)||1;
   return`<div class="tkart" role="img" aria-label="Hours of the day">${R.map(([kort,langt,L])=>`<span class="m">${kort}</span>${L.map((m,h)=>`<i${m>=1?` style="--m:${Math.round(15+Math.sqrt(m/maks)*85)}%"`:''} data-tip="${esc(langt)}, ${p2(h)} to ${p2(h+1)}\n${m>=1?dur(m):'Nothing'}"></i>`).join('')}`).join('')}<span></span>${H.map((m,h)=>`<u data-tip="${p2(h)} to ${p2(h+1)}\n${Math.round(m/sum*100)}% of the time"><s style="height:${m/T*100}%"></s></u>`).join('')}<span></span>${Array.from({length:8},(_,i)=>`<em>${p2(i*3)}</em>`).join('')}</div>`;
 }
-// Minuttene i hver time for et spill, dag for dag. Dager fra før timene ble lagret, regnes ut av øktene.
+// Minuttene i hver time for et spill, dag for dag. Dager fra før timene ble lagret, og dagen lagringen begynte midt i, regnes ut av øktene.
 function sgTimene(n,S,rad){
-  const R={},inn=(k,h,m)=>{const r=R[rad(k)]||=Array(24).fill(0);r[h]+=m},har=new Set;
-  for(const k in store.days){const t=store.days[k].t;if(!t||!has(t,n))continue;har.add(k);for(const h in t[n])if(+h>=0&&+h<24)inn(k,+h,t[n][h])}
+  const R={},inn=(k,h,m)=>{const r=R[rad(k)]||=Array(24).fill(0);r[h]+=m},har=new Set,oktdag=new Set(S.flatMap(o=>[key(o.s),key(o.e-1)]));
+  for(const k in store.days){const t=store.days[k].t;if(!t||!has(t,n)||oktdag.has(k)&&add(Object.values(t[n]))+1<(store.days[k].a?.[n]||0))continue;har.add(k);for(const h in t[n])if(+h>=0&&+h<24)inn(k,+h,t[n][h])}
   for(const o of S)for(let t=o.s;t<o.e;){const neste=Math.min(o.e,new Date(t).setMinutes(60,0,0)),k=key(t);if(!har.has(k))inn(k,new Date(t).getHours(),(neste-t)/6e4*Math.min(1,o.m*6e4/Math.max(1,o.e-o.s)));t=neste}
   return R;
 }
@@ -39,15 +39,16 @@ function sgTime(n,S){
   return`<section>${hdr('The week, hour by hour',`You play the most ${uke?`on ${navn(b[0])}s`:`in ${navn(b[0])}`} around ${p2(b[1])}`,`<div class="ss" role="group" aria-label="Rows">${[['uke','Weekdays'],['mnd','Months']].map(([k,t])=>`<button data-do="sgkart" data-id="${k}" aria-pressed="${sgKart===k}">${t}</button>`).join('')}</div>`)}${timekart(rader)}</section>`;
 }
 
-/* Ukeduellen. Tiden er den samme som i ligaen, fra mandag til nå. */
+/* Ukeduellen. Tiden er den samme som i ligaen, fra mandag til nå. Et skjult spill er aldri med. */
+const sgKanMot=()=>{const S=nSkjult();return k=>catOf(k)==='Spill'&&!S(k)&&!S(medNavn(k).n)};
 function sgDuell(n){
-  const d=sgInfo(n).duell;if(!d||d===n||!has(store.apps,d)||catOf(d)!=='Spill')return'';
+  const d=sgInfo(n).duell;if(!d||d===n||!has(store.apps,d)||!sgKanMot()(d))return'';
   const u=mandag(Date.now()),a=minutter(n,u,7),b=minutter(d,u,7),x=medNavn(n),y=medNavn(d),l=store.league,lik=l&&lHva(l)==='tid'&&Array.isArray(l.lag)&&l.lag.includes(n)&&l.lag.includes(d),sum=a+b,seier=Math.abs(a-b)<UAVGJORT?'':a>b?n:d;
   const side=(g,s,m)=>`<div>${spillIko(g)}<div><b>${dur(m)}</b><span class="m el">${s===n?esc(vis(s)):tilSpill(s)}</span></div></div>`;
   return`<section>${hdr(`This week against ${esc(vis(d))}`,sum<1?'Neither has been played since Monday':`${seier?`${esc(vis(seier))} leads by ${dur(Math.abs(a-b))}`:'It is a draw so far'}${lik?'. The same hours as in the league':''}`,`<button class="bt" data-do="sgduell" id="sgduell" aria-haspopup="menu">Change game${ic('chevron-down')}</button>`)}<div class="sgdu">${side(x,n,a)}<div class="sgdb" aria-hidden="true"><i style="flex:${sum<1?1:Math.max(a,sum*.01)};--c:${spillTone(x)}"></i><i style="flex:${sum<1?1:Math.max(b,sum*.01)};--c:${spillTone(y)}"></i></div>${side(y,d,b)}</div></section>`;
 }
 function sgDuellMeny(fra){
-  const n=sgHvem(),d=sgInfo(n).duell,u=mandag(Date.now()),l=store.league?.lag||[],A=Object.keys(store.apps).filter(k=>k!==n&&catOf(k)==='Spill').map(k=>[k,minutter(k,u,7),span(89,0,'a:'+k)]).filter(q=>q[2]>=1||l.includes(q[0])).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,10);
+  const n=sgHvem(),d=sgInfo(n).duell,u=mandag(Date.now()),l=store.league?.lag||[],kan=sgKanMot(),A=Object.keys(store.apps).filter(k=>k!==n&&kan(k)).map(k=>[k,minutter(k,u,7),span(89,0,'a:'+k)]).filter(q=>q[2]>=1||l.includes(q[0])).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,10);
   sgMeny(fra,[...A.map(([k,m])=>[ico(k),vis(k),()=>sgSett(n,{duell:k}),{h:m>=1?dur(m):'',valgt:k===d}]),...(d?[null,['x','Remove from the page',()=>sgSett(n,{duell:undefined})]]:[])]);
 }
 const FANEDO={sgfane:k=>{sgFane=k;sgAlleOkter=0;sgListe=null;const m=$('main'),r=document.querySelector('.sgfa')?.getBoundingClientRect().top,sm=$('sgfl')?.classList.contains('paa');draw();if(sm&&r!==undefined){const e=document.querySelector('.sgfa');if(e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-56}},
