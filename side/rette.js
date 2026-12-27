@@ -9,7 +9,9 @@ function fordel(T,W,C){
 }
 // b er pausene i økta, og de teller ikke med når minuttene fordeles på timene og dagene.
 // Trekker m minutter av n mellom to tidspunkter, og gir tilbake det som skal til for å angre: [dag, minutter, timer i t, timer i h].
+// Tida tas bort med vilje, så kopiene skal følge etter: med nytt tilbake holdes ikke en kopi med mer tid igjen.
 function trekk(n,fra,til,m,b){
+  if(m>0)store.tilbake=Date.now();
   const S=new Map;for(let t=fra;t<til;){const d=new Date(t),neste=Math.min(til,new Date(d).setMinutes(60,0,0)),k=key(t),V=S.get(k)||Array(24).fill(0);V[d.getHours()]+=aktiv({b},t,neste);S.set(k,V);t=neste}
   const K=[...S.keys()],inne=k=>has(store.days[k]?.a||{},n)?Math.max(0,store.days[k].a[n]):0,D=fordel(m,K.map(k=>add(S.get(k))),K.map(inne));
   return K.map((k,j)=>{
