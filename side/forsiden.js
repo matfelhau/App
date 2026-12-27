@@ -33,7 +33,7 @@ function kalender(){
 function dagLag(k,B,f,M,L){
   const n=B.length-1,top=Math.max(20,...B.map(b=>Math.max(b.m,b.u||0))),st=[10,20,30,60,120,180,300,600].find(s=>top/s<=3.4)||1200,Y=Math.ceil(top/st)*st,x=i=>i/n*100,P=t=>Math.max(0,Math.min(100,(t-f-.5)/n*100)),kl=t=>{const d=t-dayAt(k);return d<0?0:t>=dayAt(k-1)?24:new Date(t).getHours()+new Date(t).getMinutes()/60};
   const felt=(a,b,h)=>P(b)-P(a)>.4?`<div class="${h}" style="left:${P(a)}%;width:${P(b)-P(a)}%`:'';
-  const S=filt&&filt!=='Spill'?[]:gameSess().filter(o=>o.e>+dayAt(k)&&o.s<+dayAt(k-1)&&o.m>=1),lag=S.map(o=>{const h=felt(kl(o.s),kl(o.e),'spf');return h&&h.replace('<div ',`<div data-s="${o.s}" data-n="${esc(o.n)}" `)+`;--q:${spillfarge(o.n)}">${ico(o.n)}</div>`}).join('');
+  const S=filt&&filt!=='Spill'?[]:gameSess().filter(o=>o.e>+dayAt(k)&&o.s<+dayAt(k-1)&&o.m>=1),lag=S.map(o=>{const h=felt(kl(o.s),kl(o.e),'spf');return h&&h.replace('<div ',`<div data-s="${o.s}" data-n="${esc(o.n)}" `)+`;--q:${spillfarge(o.n)}">${ico(o.n)}${aiBaand(key(dayAt(k)),o,kl,P)}</div>`}).join('');
   // Timene et program ble brukt. De lyser når du peker på raden.
   const T=Object.fromEntries(progTimer(k)),når=L.map((p,r)=>{const o=T[p]||{};let h='';for(let i=0;i<24;i++)if((o[i]||0)>=1){let j=i;while((o[j+1]||0)>=1)j++;h+=(s=>s&&s+`" data-r="${r}"></div>`)(felt(i,j+1,'nrb'));i=j}return h}).join('');
   const h=k?-1:new Date().getHours()-f,m=B[h]?.m||0,y=100-m/Y*100;
@@ -67,5 +67,5 @@ document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw,#smeny'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
   const h=oppBygg();
-  return['Overview',dagLinje(),oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'})];
+  return['Overview','',oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),dliHtml()];
 }
