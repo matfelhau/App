@@ -49,7 +49,7 @@ function kortSnu(){
 /* De sju siste dagene under hvert kort. Det som sto under kortet før, står i boksen. */
 function kortSju(x){
   if(x.serie&&x.serie<iAar())return'';const L=Array.from({length:7},(_,i)=>(store.days[key(dayAt(6-i))]?.a?.[x.n]||0)>=1&&(!x.serie||key(dayAt(6-i)).startsWith(x.serie))),n=L.filter(Boolean).length;
-  return`<span class="ksi" style="--q:${spillfarge(x.n)}" role="img" data-tip="${n?`Played ${n} of the last 7 days`:'Not played in the last 7 days'}\n${kvSist(x)}${kortTempo(x)}">${L.map(p=>`<i${p?' class="ja"':''}></i>`).join('')}</span>`;
+  return`<span class="ksi" style="--q:${spillfarge(x.n)}" role="img" data-tip="${n?`Played ${n} of the last 7 days`:'Not played in the last 7 days'}\n${kvSist(x)}${kortTempo(x)}${kortUka(x)}">${L.map(p=>`<i${p?' class="ja"':''}></i>`).join('')}</span>`;
 }
 document.addEventListener('focusin',e=>{const q=e.target.matches?.('.ks [data-do=kort]:focus-visible')&&e.target.querySelector('.ksi');if(q){const r=q.getBoundingClientRect();show(q,r.x+r.width/2,r.y)}});
 /* Et nytt kort lyser til du har sett det: to sekunder på skjermen mens MAYA er foran. store.ksett={serie:spill: rammen du har sett} */
