@@ -1,31 +1,31 @@
 [
  {
-  "t": "Time and stats: see how long you usually play at a time, and press a bar to see those sessions",
-  "b": "lengder",
-  "side": "spill",
-  "ved": ".lnb",
-  "bredde": 860,
+  "t": "Overview: drag across your day to see what you used in just those hours",
+  "b": "dagdra",
+  "side": "oversikt",
+  "data": 1,
+  "ved": ".dgr",
+  "bredde": 730,
   "flytt": [
-   -16,
-   -12
+   210,
+   95
   ],
-  "gjor": [
-   [
-    "trykk",
-    "[data-do=sfane][data-id=tid]"
-   ]
-  ]
+  "gjor": [["trekk","#plot",0.3,0.72]]
  },
  {
-  "t": "Settings: the heading and the list on the left stay put while you scroll",
+  "t": "Overview: hours, the last minutes, the whole day or the same weekday before, and breaks are marked",
   "b": "-"
  },
  {
-  "t": "Buttons that are turned off no longer react to the mouse, and tell you why",
+  "t": "Overview: keep a program in the graph with the pin in Most used",
   "b": "-"
  },
  {
-  "t": "Short messages now show at the bottom right, never on top of the song",
+  "t": "Overview: records under the numbers, and four more numbers you can page to",
+  "b": "-"
+ },
+ {
+  "t": "The calendar on Overview has a strip with your last days",
   "b": "-"
  }
 ]
