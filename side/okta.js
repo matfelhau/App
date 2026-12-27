@@ -2,8 +2,9 @@
 let lukketOkt=0;try{lukketOkt=+localStorage.getItem('altmulig-okt')||0}catch{}
 // Øktene i dag på minst 15 minutter, aldri mens et spill er foran. Den siste vises, og du kan trykke deg til de andre.
 let oktVist=0;
-const dagensOkter=()=>playing()?[]:gameSess().filter(x=>x.m>=15&&key(x.e)===key(Date.now()));
-function sisteOkt(){const L=dagensOkter(),s=gameSess().at(-1);return L.length&&L.at(-1)===s?s:null}
+const dagensOkter=()=>{const SK=skjulteNavn();return playing()?[]:gameSess().filter(x=>x.m>=15&&key(x.e)===key(Date.now())&&!SK.has(likt(x.n)))};
+const sisteSynlig=()=>{const SK=skjulteNavn();return gameSess().findLast(x=>!SK.has(likt(x.n)))};
+function sisteOkt(){const L=dagensOkter(),s=sisteSynlig();return L.length&&L.at(-1)===s?s:null}
 const oktLukket=()=>sisteOkt()?.s===lukketOkt;
 const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 // Plassen blant øktene i det samme spillet denne måneden. Like lange deler plass.

@@ -25,7 +25,7 @@ function lengstStrekk(k){
 // Ny ramme, ny rekord og nytt spill, på klokkeslettet økta sluttet eller begynte. Ligger de tett, blir de én prikk.
 const DAGHN=new Map;
 function dagHendelser(k){
-  const a=+dayAt(k),b=+dayAt(k-1),R=[];for(const x of gameSess()){if(x.e<=a||x.s>=b||x.m<1)continue;const id=x.n+x.s+'|'+Math.round(x.m);let H=DAGHN.get(id);
+  const a=+dayAt(k),b=+dayAt(k-1),R=[],SK=skjulteNavn();for(const x of gameSess()){if(x.e<=a||x.s>=b||x.m<1||SK.has(likt(x.n)))continue;const id=x.n+x.s+'|'+Math.round(x.m);let H=DAGHN.get(id);
     if(!H){H=[];const N=nyttIOkta(x),n=esc(vis(x.n));if(!N.E.length&&foer(x.n)<1&&!Object.keys(store.days).some(d=>d<key(x.s)&&store.days[d].a[x.n]>=1))H.push([x.s,`First time in ${n}`]);if(N.ramme)H.push([x.e,`${n} is now ${N.ramme[0].toLowerCase()}`]);if(N.rekord)H.push([x.e,`Longest session in ${n}, ${dur(x.m)}`]);if(DAGHN.size>300)DAGHN.clear();DAGHN.set(id,H)}
     for(const[t,s]of H)if(t>=a&&t<b)R.push({t,L:[[t,s,x.n]]})}
   R.sort((x,y)=>x.t-y.t);for(let v=9e5;R.length>1;){let i=-1,m=Infinity;for(let j=1;j<R.length;j++)if(R[j].t-R[j-1].t<m){m=R[j].t-R[j-1].t;i=j}if(m>=v&&R.length<=5)break;R[i-1].L.push(...R[i].L);R.splice(i,1)}

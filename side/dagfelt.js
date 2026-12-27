@@ -23,8 +23,8 @@ function dagStart(){
 /* ---------- Hele dagen etter den siste økta ---------- */
 // '' er det som passer best: hele dagen når det er gått en halvtime, ellers økta.
 let oktVis='';
-const dagsOkter=()=>gameSess().filter(x=>key(x.e)===key(Date.now())&&x.m>=1),heleDagen=()=>dagsOkter().length>1&&(oktVis==='alt'||!oktVis&&Date.now()-gameSess().at(-1).e>=18e5);
-const oktVelg=(alt,x)=>dagsOkter().length>1?`<div class="ss" role="group" aria-label="Show">${[['okt',!x||x===gameSess().at(-1)?'Last session':'One session'],['alt','All today']].map(([k,n])=>`<button data-do="oktvisning" data-id="${k}" aria-pressed="${alt===(k==='alt')}">${n}</button>`).join('')}</div>`:'';
+const dagsOkter=()=>{const SK=skjulteNavn();return gameSess().filter(x=>key(x.e)===key(Date.now())&&x.m>=1&&!SK.has(likt(x.n)))},heleDagen=()=>dagsOkter().length>1&&(oktVis==='alt'||!oktVis&&Date.now()-sisteSynlig().e>=18e5);
+const oktVelg=(alt,x)=>dagsOkter().length>1?`<div class="ss" role="group" aria-label="Show">${[['okt',!x||x===sisteSynlig()?'Last session':'One session'],['alt','All today']].map(([k,n])=>`<button data-do="oktvisning" data-id="${k}" aria-pressed="${alt===(k==='alt')}">${n}</button>`).join('')}</div>`:'';
 function dagenFelt(){
   const L=dagsOkter(),G=new Map;for(const x of L)G.set(x.n,(G.get(x.n)||0)+x.m);const S=[...G].sort((a,b)=>b[1]-a[1]),tot=add(L.map(x=>x.m)),time=36e5,a=Math.floor(L[0].s/time)*time,slutt=Math.max(...L.map(x=>x.e)),b=Math.max(a+2*time,Math.ceil(slutt/time)*time),P=t=>(t-a)/(b-a)*100,n=Math.round((b-a)/time),ev=Math.ceil(n/12);
   return`<section class="okt"><div class="okk"><div class="t"><div><h2>You played for ${dur(tot)} today</h2><p class="m">${klok(L[0].s)} to ${klok(slutt)}, ${fl(L.length,'session')} in ${fl(S.length,'game')}</p></div><div class="ctl">${oktVelg(true)}<button class="bt" data-do="oktlukk">Close</button></div></div>
