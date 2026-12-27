@@ -72,3 +72,21 @@ function motMnd(L,m,sum){
   const b=Math.min(+from(m+'-01'),nå?a+Date.now()-+from(m+'-01'):Infinity),v=add(L.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b))),d=Math.round(sum)-Math.round(v),n=mnavn(f,{month:'long'})+(nå?' by now':'');
   return`<span class="mdmot ${d>=10?'mdopp':''}" data-tip="${n}\t${dur(v)}">${Math.abs(d)<10?`About the same as ${n}`:`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${n}`}</span>`;
 }
+/* ---------- På dagslinjene i Weeks: når PC-en var på, og når du pleier å begynne ---------- */
+// Tida PC-en var i bruk, der opphold under en halvtime er samme felt. Regnes ut én gang per endring.
+let opFor='',opL=[];
+function oktPc(k,a,b){
+  if(store.oktpc===false||!store.pcti||k<=store.pcti)return'';const P=store.pc||[],id=P.length+'|'+P.at(-1);
+  if(id!==opFor){opFor=id;opL=[];for(const[s,e]of P.filter(x=>Array.isArray(x)&&x[1]>=x[0]).sort((x,y)=>x[0]-y[0])){const f=opL.at(-1);if(f&&s-f[1]<18e5)f[1]=Math.max(f[1],e);else opL.push([s,e])}}
+  return opL.filter(x=>x[1]>a&&x[0]<b).map(([s,e])=>{const f=Math.max(a,s),t=Math.min(b,e);return t-f<6e4?'':`<u class="opc" style="left:${((f-a)/(b-a)*100).toFixed(2)}%;width:${((t-f)/(b-a)*100).toFixed(2)}%"></u>`}).join('');
+}
+// Klokka du pleier å begynne: den midterste av første økt hver dag de siste åtte ukene. Døgnet skifter kl. 05, så en sen kveld ikke blir en tidlig morgen. L er øktene som vises.
+let pbFor=null,pbSvar=null;
+function pleierBegynne(L){
+  if(delV)return null;if(pbFor===L)return pbSvar;pbFor=L;const F=new Map,g=Date.now()-56*864e5;
+  for(const x of L){if(x.s<g)continue;const k=key(x.s-5*36e5);if(!F.has(k)||x.s<F.get(k))F.set(k,x.s)}
+  const M=s=>{const d=new Date(s);return(d.getHours()*60+d.getMinutes()+1140)%1440},mid2=A=>A.length<5?null:(A.sort((a,b)=>a-b)[Math.floor((A.length-1)/2)]+300)%1440,A=[...F.values()],helg=A.filter(s=>[0,6].includes(new Date(s-5*36e5).getDay()));
+  const m=mid2(A.map(M));return pbSvar=m===null?null:{m,h:mid2(helg.map(M)),u:mid2(A.filter(s=>!helg.includes(s)).map(M))};
+}
+const pbStrek=L=>{const p=pleierBegynne(L);if(!p)return'';const k=m=>tidTekst(Math.round(m/5)*5%1440);return`<u class="opb" style="left:${(p.m/1440*100).toFixed(2)}%" data-tip="You usually start at ${k(p.m)}${p.u!==null?`\nWeekdays\t${k(p.u)}`:''}${p.h!==null?`\nWeekends\t${k(p.h)}`:''}"></u>`};
+OADO.oktpc=()=>{store.oktpc=store.oktpc===false?undefined:false;save();draw()};
