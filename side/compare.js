@@ -108,11 +108,9 @@ function toSide(){
   const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1]):`<span class="cmub">${toVelg(i,N,n,V[i?0:1])}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${esc(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(V.length<4&&fri.length?toVelg(-1,fri,'',A):''),hode=h=>['Compare','',velgere+cmFane(),h,undefined,`<span class="cmh">${cmForan(V)}</span>`];
   if(!to)return hode(cmNaa(V)+cmRad(V)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
   const U=buckets('u').filter(b=>b.b<=alder),M=U.map(b=>V.map(n=>Math.round(span(b.a,b.b,'a:'+n))));
-  const dato=n=>{const k=forsteDag(n);return k?fmt(from(k),{day:'numeric',month:'short',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})}):'–'},H=Array.isArray(store.league?.hist)?store.league.hist:[],lv=n=>H.filter(h=>h.m===n).length,rad=(t,a,b)=>`<div><span class="m">${t}</span><b>${a}</b><b>${b}</b></div>`;
   const sk=cmSkille(V,alder),d7=Math.min(7,alder+1);
   return hode(cmNaa(V)+cmRad(V)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${cmKort('Longest session',TA[0].l,TA[1].l,d,F)}${cmKort('Average session',TA[0].s,TA[1].s,d,F)}</div>`+
-  two(graf,cmUker(V,F,U,M))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder)+
-  `<section>${hdr('Everything else','')}<div class="toe">${rad('',ico(A),ico(B))}${rad('',ico(A),ico(B))}${rad('Sessions',nf(TA[0].o),nf(TA[1].o))}${rad('Days in a row, best',nf(X[0].best),nf(X[1].best))}${rad('Days played',nf(TA[0].d),nf(TA[1].d))}${rad('First played',dato(A),dato(B))}${rad(`Card in ${iAar()}`,rang(jHvor(A)?.m||0)[0],rang(jHvor(B)?.m||0)[0])}${rad('Weeks as league winner',nf(lv(A)),nf(lv(B)))}</div></section>`);
+  two(graf,cmUker(V,F,U,M))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder));
 }
 /* ---------- Blant Your graphs ---------- */
 // Et par viser hvor mange uker hvert spill vant. Tre eller fire viser timene per uke. Hvem som ledet, er et eget kort.
