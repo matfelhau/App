@@ -23,6 +23,8 @@ function buckets(g,P=null){
 // Dager som bare har gamle AI-økter, regnes ikke som målt.
 const age=()=>{const f=Object.keys(store.days).filter(k=>{for(const n in store.days[k]?.a)if(store.days[k].a[n]>0)return true}).sort()[0];return f?-until(f):-1};
 const CHUE={Spill:'gr',Video:'or',Nett:'bl',AI:'li',Prat:'tu',Musikk:'ro'},hueC=c=>has(CHUE,c)?CHUE[c]:store.typer?.find(t=>t.n===c)?.f||'ga';
-const streak=()=>{let k=mins(0,'c:Spill')>=1?0:1,n=0;while(mins(k,'c:Spill')>=1){n++;k++}let r=0,best=0;for(let i=age();i>=0;i--){r=mins(i,'c:Spill')>=1?r+1:0;best=Math.max(best,r)}return[n,best]};
+// Dager med hel pause teller ikke, og bryter ikke dager på rad.
+const pausedag=k=>!!store.pausedag?.includes(key(+dayAt(k)));
+const streak=()=>{let k=mins(0,'c:Spill')>=1?0:1,n=0;while(mins(k,'c:Spill')>=1||pausedag(k)){if(!pausedag(k))n++;k++}let r=0,best=0;for(let i=age();i>=0;i--){if(pausedag(i))continue;r=mins(i,'c:Spill')>=1?r+1:0;best=Math.max(best,r)}return[n,best]};
 const gameSess=()=>store.sess.filter(x=>catOf(x.n)==='Spill'&&x.m>=1).sort((a,b)=>a.e-b.e);
 

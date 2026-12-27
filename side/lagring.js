@@ -21,7 +21,7 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
-  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskMnd(s);renskSlipp(s);renskMester(s);renskWindows(s);renskTyper(s);
+  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskMnd(s);renskSlipp(s);renskMester(s);renskWindows(s);renskTyper(s);renskGrafer(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   store=s;loaded=true;demo=false;bibHent();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
@@ -31,5 +31,5 @@ async function load(){
   save();
 }
 // Svarer true når dataene ligger på disken, ellers false.
-function save(){if(!loaded)return saving.then(()=>false);laasSerier();laasMaaneder();laasMester();dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store);return true}).catch(e=>{dirty=true;say('Couldn’t save: '+grunn(e));return false})}
+function save(){if(!loaded)return saving.then(()=>false);laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(kopiert!==key(Date.now()))await kopier(store);return true}).catch(e=>{dirty=true;say('Couldn’t save: '+grunn(e));return false})}
 

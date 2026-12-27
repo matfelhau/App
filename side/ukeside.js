@@ -30,7 +30,7 @@ function ukeDag(k){
 function ukeVelger(første,denne){
   const M=new Map;if(uvApen)for(const k in store.days){let s=0;for(const n in store.days[k].a)if(catOf(n)==='Spill')s+=store.days[k].a[n];const u=mandag(+from(k));M.set(u,(M.get(u)||0)+s)}
   const U=[];if(uvApen)for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);const år=u=>from(pluss(u,3)).getFullYear(),navn=u=>`Week ${week(from(u))}${år(u)===år(denne)?'':', '+år(u)}`;
-  return`<span class="kalw uvw"><button class="bt" id="uvelg" data-do="uvelg" aria-expanded="${uvApen}">${ic('calendar-days')}${navn(uke)}${ic('chevron-down')}</button>${uvApen?`<div class="kal gvl uvl" role="group" aria-label="Choose a week">${U.map(u=>`<button data-do="uke" data-id="${u}" aria-pressed="${u===uke}"><b>${navn(u)}</b><span class="m el">${ukeSpenn(u).replace(/ \d{4}$/,'')}</span><b>${M.get(u)>=1?dur(M.get(u)):'–'}</b></button>`).join('')}</div>`:''}</span>`;
+  return`<span class="kalw uvw"><button class="bt" id="uvelg" data-do="uvelg" aria-expanded="${uvApen}">${ic('calendar-days')}${navn(uke)}${ic('chevron-down')}</button>${uvApen?`<div class="kal meny gvl uvl" role="group" aria-label="Choose a week">${U.map(u=>`<button data-do="uke" data-id="${u}" aria-pressed="${u===uke}"><b>${navn(u)}</b><span class="m el">${ukeSpenn(u).replace(/ \d{4}$/,'')}</span><b>${M.get(u)>=1?dur(M.get(u)):'–'}</b></button>`).join('')}</div>`:''}</span>`;
 }
 function ukeListe(u,k0,k1,nå){
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,i=l?nå?l.hist.length:l.hist.findIndex(h=>h.u===u):-1;
