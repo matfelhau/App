@@ -4,12 +4,14 @@ const gone=e=>e.message.startsWith('ENOENT');
 // Sikkerhetskopier: data-kopi.json ved hver oppstart, én for hver ukedag, én for hver av de tretten siste ukene (u) og én for hver måned i et år (m). Uken og måneden vi er i, følger med dag for dag. En kopi byttes aldri ut med noe som har mindre målt tid.
 const tolk=t=>{try{const d=JSON.parse(t);return d&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)?d:null}catch{return null}},lesFil=async f=>{try{return tolk(await desk.fs.readFile(f,'utf8'))}catch{return null}};
 const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i),...Array.from({length:13},(_,i)=>'data-kopi-u'+i),...Array.from({length:12},(_,i)=>'data-kopi-m'+i)].map(n=>`/${n}.json`);
+// Hovedprogrammet lager en kopi for hver ny utgave. De hentes fram når alt annet mangler, så de må også være med når noe slettes fra kopiene.
+const utgaveKopier=()=>{const F=[];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}return F};
 // kopiert er dagen de fire kopiene sist ble tatt. data-kopi.json tas i tillegg hver time, så en ødelagt fil på kvelden ikke koster hele dagen. Svikter det, prøves det igjen etter en time.
 let kopiert='',kopiFeil='',kopiT=0;
 async function kopier(d,alle=true){kopiT=Date.now();const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);for(const f of[KOPIER[0],...(alle?[KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]:[])]){const g=await lesFil(DIR+f);if(g&&(g.tilbake||0)===(d.tilbake||0)&&tyngde(g)>tyngde(d)+1)continue;try{await desk.fs.copyFile(FILE,DIR+f);if(f===KOPIER[0])kopiFeil=''}catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}}if(alle)kopiert=key(nå)}
 const kopiTid=()=>Math.abs(Date.now()-kopiT)>=36e5;
 async function finnKopi(){ // den kopien som går lengst fram i tid, og så den med mest målt. En kopi uten målt tid kan ha snarveier og valg, og teller også
-  const F=[...KOPIER];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}
+  const F=[...KOPIER,...utgaveKopier()];
   const L=(await Promise.all(F.map(f=>lesFil(DIR+f)))).filter(Boolean).map(d=>({d,dag:Object.keys(d.days).sort().at(-1)||'',m:tyngde(d)}));return L.sort((a,b)=>(b.d.tilbake||0)-(a.d.tilbake||0)||b.dag.localeCompare(a.dag)||b.m-a.m)[0];
 }
 // Filen finnes, men lar seg ikke lese. Etter et minutt får du valget om å bruke den nyeste kopien. Filen blir liggende under et annet navn.
@@ -21,18 +23,42 @@ async function lesHjelp(feil=''){
   box('MAYA can’t open your numbers',`<div class="lsh"><p>The file is there, but Windows doesn’t let MAYA read it. Another program may be using it, or the disk may be damaged. MAYA keeps trying, and nothing is tracked until it works.</p>${feil?`<p class="fm" role="alert">${esc(feil)}</p>`:''}${k?`<p class="m">The newest copy ${k.dag?`goes up to ${esc(fmt(from(k.dag),{weekday:'long',day:'numeric',month:'long'}))}`:'has no days yet'}. If you use it, the file stays in the same folder under another name.</p><div class="end"><button type="button" class="bt bk" id="lsk">Use the copy</button></div>`:'<p class="m">There is no copy to use instead.</p>'}</div>`);
   if(k)$('lsk').focus();if(k)$('lsk').onclick=async()=>{$('dlg').close();if(loaded)return;try{await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))try{await desk.fs.rename(FILE,DIR+`/data-ulest-${Date.now()}.json`)}catch(e){return lesHjelp('The file couldn’t be moved: '+grunn(e).replace(/\.$/,'')+'. Try again in a moment.')}}run()};
 }
+// En dag må ha minutter for hvert program og 24 timer, ellers stopper både tegningen og målingen. Mangler det noe, hentes dagen fra kopien, eller timene regnes ut på nytt fra det hvert program har.
+const erObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),helMin=v=>Number.isFinite(v)&&v>-1,helTall=o=>erObj(o)&&Object.values(o).every(helMin),helTimer=h=>Array.isArray(h)&&h.length===24&&h.every(Number.isFinite),helDag=x=>erObj(x)&&helTall(x.a)&&helTimer(x.h);
+function reddDager(D,K={}){
+  for(const k of Object.keys(D)){const x=D[k],g=helDag(K[k])?K[k]:null;if(helDag(x))continue;if(!erObj(x)){if(g)D[k]=g;else delete D[k];continue}
+    if(!erObj(x.a))x.a=g?{...g.a}:{};for(const n in x.a)if(!helMin(x.a[n])){if(helMin(g?.a[n]))x.a[n]=g.a[n];else delete x.a[n]}
+    if(!helTimer(x.h)){const T=erObj(x.t)?Object.values(x.t).filter(erObj):[];x.h=g?[...g.h]:Array.from({length:24},(_,i)=>add(T.map(o=>Number.isFinite(o[i])?o[i]:0)))}}
+}
+// Det samme gjelder øktene: hver må ha et spill, en start, en slutt og en lengde. Slutt eller lengde som mangler, regnes ut av den andre. Resten hentes fra kopien, men aldri flere enn det som er borte.
+const helOkt=x=>erObj(x)&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)));
+const helFil=d=>Object.values(d.days).every(helDag)&&(d.sess===undefined||Array.isArray(d.sess)&&d.sess.every(helOkt));
+// y er den samme økta i kopien. Den brukes bare når den slutter likt, for den kan være tatt mens økta fortsatt gikk. Pausene som er hele, blir stående og telles ikke som spilletid.
+// Er en pause ødelagt, og kopien ikke har den, vet vi ikke lenger når du var borte. Da må hele listen vekk, ellers kunne et privat bilde fra pausen bli regnet som et bilde fra spillet.
+function reddOkt(x,y){
+  const helM=()=>Number.isFinite(x.m)&&x.m>=0,helE=()=>Number.isFinite(x.e)&&x.e>=x.s,lik=y&&(helE()?Math.abs(y.e-x.e)<1e3:!helM()||Math.abs(y.m-x.m)<.02)?y:null;
+  const helP=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0],P=(Array.isArray(x.b)?x.b:[]).filter(helP),alle=x.b===undefined||Array.isArray(x.b)&&P.length===x.b.length,B=!alle&&lik?.b?lik.b:P,borte=add(B.map(p=>p[1]-p[0]));
+  if(!helE())x.e=lik?lik.e:helM()?x.s+x.m*6e4+borte:NaN;if(!helM())x.m=lik?lik.m:Math.max(0,(x.e-x.s-borte)/6e4);if(!alle){if(lik?.b)x.b=lik.b.map(p=>[...p]);else delete x.b}
+}
+function reddOkter(d,K){
+  if(d.sess===undefined)return;const k=Array.isArray(K?.sess)?K.sess.filter(helOkt):[];if(!Array.isArray(d.sess)){d.sess=k;return}
+  const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
+  if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
+}
 async function load(){
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=t===null?null:tolk(t),k=null;
-  if(d)await kopier(d);
+  // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
+  if(d&&!helFil(d)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;reddDager(d.days,K?.days);reddOkter(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
+  else if(d)await kopier(d);
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
-    k=await finnKopi();if(k){d=k.d;const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
+    k=await finnKopi();if(k){d=k.d;reddDager(d.days);reddOkter(d);const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
     else if(t!==null)say('The saved file was damaged. It has been kept, and the app started fresh.');
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];s.links=s.links.filter(l=>l&&typeof l.u==='string'&&typeof l.n==='string').map(l=>typeof l.g==='string'&&l.id?l:{...l,id:l.id||uid(),g:typeof l.g==='string'?l.g:''});if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
-  renskNavn(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskFond(s);renskUtf(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskKort(s);renskKortMer(s);
+  renskNavn(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskUtf(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskSjanger(s);renskKort(s);renskKortMer(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();prLes();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der

@@ -62,7 +62,8 @@ function tegnMeny(){
 }
 /* ---------- Statuslinjen ---------- */
 function tegnStatus(){
-  const e=$('slin'),ingen=store.linje===false,M=musFelt(e);e.hidden=ingen&&!M;if(e.hidden)return menySett(e,'');
+  if(musDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen
+  const e=$('slin'),ingen=store.linje===false,M=musFelt(e);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
   const on=!!child,V=[],H=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   V.push(ting('innstillinger',`<i class="prikk ${on&&!pauset?'':'av'}"></i>`,demo?'Sample data':on?pauset?'Paused':'Tracking':'Tracking is off','Open Settings'));
   const SK=skjulteNavn(),l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;if(l&&lHva(l)==='tid'&&l.lag.length>=3){const T=stilling(l,l.uke,'tid').filter(t=>!SK.has(likt(t.n))),d=T.length>1?T[0].min-T[1].min:0;if(d>=1&&T[0].min>=1)V.push(ting('league',ic('trophy'),`${esc(vis(T[0].n))} leads by ${dur(d)}`,'Open League'))}
@@ -76,4 +77,4 @@ const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},
   grpvis:g=>{grpBytt=grpBytt.includes(g)?grpBytt.filter(x=>x!==g):[...grpBytt,g].slice(-40);try{localStorage.setItem('altmulig-grpbytt',JSON.stringify(grpBytt))}catch{}draw()},
   mermeny:()=>{const r=document.querySelector('[data-do=mermeny]').getBoundingClientRect(),til=h=>()=>{location.hash=h};meny([['calendar','Your week',til('uka')],['flag','Coming up',til('snart')],['layers','Frames',til('jakten')],['flag','Milestones',til('milepaeler')],['versus','Compare',til('to')],['chart-line','New graph',()=>DO.gny()]],r.left,r.bottom+4)},
-  slgaa:k=>{if(k==='oppdater')return DO.update();if(k==='nytt')return DO.news();if(has(UTFNAVN,k))return FLDO.seutf(k);location.hash=k}};
+  slgaa:k=>{if(k==='oppdater')return DO.update();if(k==='nytt')return DO.news();if(has(UTFNAVN,k))return FLDO.seutf(k);if(k==='innstillinger')velgDel('General');location.hash=k}};

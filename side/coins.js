@@ -1,5 +1,5 @@
 /* Game Market: siden Your coins, med andelene, kurven mot hele børsen, kampen mot MAYA og nivåene. Settes inn foran start.js av build.py. */
-let cnDel='s',cnMot='b',cnVelg='',cnHvor='m'; // cnMot: hvem forspranget måles mot, b er hele børsen og m er MAYA
+let cnDel='s',cnMot='b'; // cnMot: hvem forspranget måles mot, b er hele børsen og m er MAYA
 try{const v=localStorage.getItem('altmulig-coinsdel');if('saln'.includes(v||'-'))cnDel=v}catch{}
 const CNDEL={s:'Shares',f:'Funds',a:'Against the market',l:'Levels'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${nf(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
 /* ---------- Nivåene ---------- */
@@ -15,9 +15,9 @@ function cnBors(K,n){
   const L=G.map(g=>{const f=prisBane(K,g,key(t),store.sess.filter(x=>x.n===g));return[g,!f.okter&&key(t)===key(Date.now())?naa(K,g):f(t)]}).filter(x=>x[1]>10);if(!L.length)return Array(n).fill(COINS);return Array.from({length:n},(_,i)=>COINS*add(L.map(([g,p])=>pr(g,n-1-i)/p))/L.length);
 }
 /* ---------- MAYA ---------- */
+// En kamp mot MAYA som er i gang fra før, går til den er ferdig. Nye startes ikke, for alle spiller mot alle på Leaderboard (spillere.js).
 // store.maya={t: startet, v: myntene begge begynte med, mot: hvem, slutt: siste dag, f: [spill, andeler, pris] kjøpt med en gang}. Resten av handlene regnes ut av prisene, så ingen dag kan handles to ganger.
-const CNMOT={folger:['The follower','trending-up','gr','Every night it moves everything to the game that rose most that day.'],billig:['The bargain hunter','coins','or','Buys the cheapest game you have played lately, and holds on to it.'],falt:['The Monday buyer','calendar','bl','Every Monday it puts a tenth of its coins in the game that fell most.']},CNLENGDE={u:'One week',m:'One month',k:'Three months'};
-const cnSlutt=(k,nå=Date.now())=>{if(k==='u')return pluss(key(nå),7);const d=new Date(nå),m=d.getMonth()+(k==='k'?3:1);return key(new Date(d.getFullYear(),m,Math.min(d.getDate(),new Date(d.getFullYear(),m+1,0).getDate())))};
+const CNMOT={folger:['The follower','trending-up','gr','Every night it moves everything to the game that rose most that day.'],billig:['The bargain hunter','coins','or','Buys the cheapest game you have played lately, and holds on to it.'],falt:['The Monday buyer','calendar','bl','Every Monday it puts a tenth of its coins in the game that fell most.']};
 // Det MAYA kjøper når dag d (dager siden) er over. d er 0 mens dagen går.
 function cnPlukk(K,mot,d){
   const G=[...K.keys()].filter(g=>catOf(g)==='Spill'),pr=(g,k)=>K.get(g).at(-1-k)??10;let best=null;
@@ -36,8 +36,6 @@ function cnMaya(K,m,til=0){
   }
   return{V,E,c,N};
 }
-const cnForst=(K,mot,v)=>{const g=mot==='falt'?null:cnPlukk(K,mot,0),p=g&&naa(K,g),n=g?Math.floor(v/p+1e-9):0;return n?[g,n,p]:null};
-function cnStart(){const K=kurser(),v=Math.round(verdi(K)*1e3)/1e3,mot=CNMOT[cnVelg]?cnVelg:'folger';store.maya={t:Date.now(),v,mot,slutt:cnSlutt(cnHvor),f:cnForst(K,mot,v)};cnMot='m';if(loaded)save();draw()}
 // Kampen gjøres opp til prisene da siste dag var over. Så lagres resultatet, og det endres ikke mer.
 function cnOppgjor(K,nå){
   const m=store.maya;if(!m||key(nå)<=m.slutt)return;const til=-until(m.slutt),du=Math.round(verdiRekke(K,til+1)[0]),ma=Math.round(cnMaya(K,m,til).V.at(-1));
@@ -47,7 +45,8 @@ function cnOppgjor(K,nå){
 // Nivået og kampen, sammen med de andre varslene. Første gang sies ingenting om nivåer du alt har.
 let cnSist=0;
 function coinsSjekk(nå=Date.now()){
-  if(demo||!loaded||!handler().length&&!store.maya||nå-cnSist<3e4&&nå>=cnSist)return;cnSist=nå;const K=kurser();cnOppgjor(K,nå);const før=store.borstopp,t=Math.round(cnTopp(K)*100)/100;if(t<=(før||0))return;store.borstopp=t;dirty=true;
+  if(demo||!loaded||nå-cnSist<3e4&&nå>=cnSist)return;cnSist=nå;if(!handler().length&&!store.maya){if(!store.ldr&&age()>=0){store.ldr={t:key(dayAt(ldrFra())),p:0,m:key(nå).slice(0,7)};save()}return}
+  const K=kurser();cnOppgjor(K,nå);ldrSjekk(K,nå);const før=store.borstopp,t=Math.round(cnTopp(K)*100)/100;if(t<=(før||0))return;store.borstopp=t;dirty=true;
   const i=CNIVA.findLastIndex(n=>t>=n[1]);if(før&&i>0&&før<CNIVA[i][1]){varsle('utfordring',{id:'niva'+i,T:`You are now a ${CNIVA[i][0]}`,s:`You reached ${nf(CNIVA[i][1])} coins`,k:['Show','cnniva']});save()}
 }
 function renskCoins(s){
@@ -95,13 +94,10 @@ function cnKamp(K,m,M,V){
     `<table class="cnd"><thead><tr><th>Shares</th><th>You</th><th>MAYA</th></tr></thead><tbody>${E.map(g=>`<tr><td>${fnEr(g)?`<span class="vg1">${cnIko(g)}<b class="el">${esc(cnNavn(g))}</b></span>`:name(g)}</td><td>${eier(g)||'–'}</td><td>${M.E.get(g)||'–'}</td></tr>`).join('')}<tr><td class="m">Not used</td><td>${nf(Math.max(0,ubrukt()))}</td><td>${nf(Math.max(0,M.c))}</td></tr></tbody></table>`+
     `<p class="cnh"><b>${leder?`Why ${leder==='You'?'you lead':'MAYA leads'}`:'Even'}</b><span class="m">${hvorfor}${sist?` MAYA last ${sist.n>0?'bought':'sold'} ${fl(Math.abs(sist.n),'share')} of ${esc(vis(sist.g))} ${(d=>d===0?'today':d===1?'yesterday':'on '+near(d))(-until(key(sist.t)))}.`:' MAYA has not bought anything yet.'}</span></p><button class="bt" data-do="cnslutt">End the match</button>`;
 }
-function cnVelger(K){
-  const n=Math.min(30,Math.max(0,age())),v=verdi(K),val=CNMOT[cnVelg]?cnVelg:'folger',H=(store.mayahist||[]).slice(-4).reverse(),prøv=mot=>{const t=+dayAt(n)+1,g=mot==='falt'?null:cnPlukk(K,mot,n),p=g?K.get(g).at(-1-n):0,q=g?Math.floor(COINS/p+1e-9):0;return cnMaya(K,{t,v:COINS,mot,f:q?[g,q,p]:null}).V.at(-1)};
-  return hdr('Play against MAYA',`You both start with ${fl(Math.round(v),'coin')}`)+`<div class="cno" role="radiogroup" aria-label="Who do you want to play against?">${Object.entries(CNMOT).map(([k,[t,i,h,r]])=>`<button role="radio" aria-checked="${k===val}" data-do="cnvelg" data-id="${k}"><i class="${h}">${ic(i)}</i><b>${t}</b><span class="m">${r}</span>${n>=7?`<em><span>${fl(COINS,'coin')} ${fl(n,'day')} ago</span><b>${nf(prøv(k))} now</b></em>`:''}</button>`).join('')}</div><div class="cns"><div class="ss" role="group" aria-label="How long">${Object.entries(CNLENGDE).map(([k,t])=>`<button data-do="cnhvor" data-id="${k}" aria-pressed="${cnHvor===k}">${t}</button>`).join('')}</div><button class="bt bk" data-do="cnstart">Start the match</button></div>${H.length?`<h3 class="cnhh">Matches before</h3>${H.map(h=>`<div class="tr"><span>${h.du===h.ma?'Even':h.du>h.ma?'You won':'MAYA won'} <span class="m">${CNMOT[h.mot][0]}, ${pspenn(h.fra,h.til)}</span></span><b>${nf(h.du)} to ${nf(h.ma)}</b></div>`).join('')}`:''}`;
-}
 function cnMotDel(K,V,B,M,niv){
   const F=CNIVA[niv][2],m=store.maya,L=[['You',F,V],['The whole market','light-dark(#e08a24,#f0a850)',B,'st'],...(M?[['MAYA','var(--ink)',M.V,'cnmv']]:[])],mot=cnMot==='m'&&M?M.V:B,navn=cnMot==='m'&&M?'MAYA':'The market',d=V.at(-1)-mot.at(-1);
-  return`<div class="r cnr2"><section>${hdr('Your coins',cnDager()>1?`Since ${near(V.length-1)==='Yesterday'?'yesterday':near(V.length-1)}`:'You started today',`<b class="pris">${nf(V.at(-1))}</b>`)}${cnTegn(L)}${cnLinjer(L)}<p class="m cnx">The whole market is 1,000 coins split evenly on every game you had when you started, and never touched again.</p>${hdr('Your lead',Math.abs(d)<.5?'Even right now':d>0?`You are ${fl(Math.round(d),'coin')} ahead of ${navn==='MAYA'?navn:'the market'}`:`${navn} is ${fl(Math.round(-d),'coin')} ahead`,M?`<div class="ss" role="group" aria-label="Compare with">${[['b','The market'],['m','MAYA']].map(([k,t])=>`<button data-do="cnmot" data-id="${k}" aria-pressed="${k===cnMot}">${t}</button>`).join('')}</div>`:'')}${cnForsprang(V,mot,navn)}</section><section>${m&&M?cnKamp(K,m,M,V):cnVelger(K)}</section></div>`;
+  const H=(store.mayahist||[]).slice(-4).reverse(),kurve=`${hdr('Your coins',cnDager()>1?`Since ${near(V.length-1)==='Yesterday'?'yesterday':near(V.length-1)}`:'You started today',`<b class="pris">${nf(V.at(-1))}</b>`)}${cnTegn(L)}${cnLinjer(L)}<p class="m cnx">The whole market is 1,000 coins split evenly on every game you had when you started, and never touched again.</p>`,led=`${hdr('Your lead',Math.abs(d)<.5?'Even right now':d>0?`You are ${fl(Math.round(d),'coin')} ahead of ${navn==='MAYA'?navn:'the market'}`:`${navn} is ${fl(Math.round(-d),'coin')} ahead`,M?`<div class="ss" role="group" aria-label="Compare with">${[['b','The market'],['m','MAYA']].map(([k,t])=>`<button data-do="cnmot" data-id="${k}" aria-pressed="${k===cnMot}">${t}</button>`).join('')}</div>`:'')}${cnForsprang(V,mot,navn)}`,før=H.length?`<h3 class="cnhh">Matches before</h3>${H.map(h=>`<div class="tr"><span>${h.du===h.ma?'Even':h.du>h.ma?'You won':'MAYA won'} <span class="m">${CNMOT[h.mot][0]}, ${pspenn(h.fra,h.til)}</span></span><b>${nf(h.du)} to ${nf(h.ma)}</b></div>`).join('')}`:'';
+  return`<div class="r cnr2">${m&&M?`<section>${kurve+led}</section><section>${cnKamp(K,m,M,V)}</section>`:`<section>${kurve}</section><section>${led+før}</section>`}</div>`;
 }
 function cnNivaer(K,niv){
   const t=cnTopp(K),n=CNIVA[niv+1],del=n?(t-CNIVA[niv][1])/(n[1]-CNIVA[niv][1]):0,bredde=n?(niv+Math.min(1,Math.max(0,del)))/CNIVA.length*100:100;
@@ -112,6 +108,6 @@ function coinside(K,niv){
   return{topp:`<section class="lgv"><div class="ss" role="group" aria-label="Your coins">${Object.entries(CNDEL).map(([k,t])=>`<button data-do="cndel" data-id="${k}" aria-pressed="${k===cnDel}">${t}</button>`).join('')}</div></section>`,V,B:[...først,...cnBors(K,n)],M,
     html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='f'?fnSide(K):cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
 }
-const CNDO={cndel:k=>{cnDel=k;bsHusk('coinsdel',k);draw()},cnalle:()=>{cnAlle=!cnAlle;draw()},cnmot:k=>{cnMot=k;draw()},cnvelg:k=>{cnVelg=k;draw();document.querySelector(`[data-do=cnvelg][data-id=${k}]`)?.focus()},cnhvor:k=>{cnHvor=k;draw()},cnstart:()=>cnStart(),
+const CNDO={cndel:k=>{cnDel=k;bsHusk('coinsdel',k);draw()},cnalle:()=>{cnAlle=!cnAlle;draw()},cnmot:k=>{cnMot=k;draw()},
   cnslutt:()=>{const m=store.maya;if(!m)return;delete store.maya;if(loaded)save();draw();undone=()=>{store.maya=m};say('Match ended. It does not count.',true)}};
 const cnAapne=d=>{fane='market';mvis='c';cnDel=d;if(page==='challenges')draw();else location.hash='challenges'};

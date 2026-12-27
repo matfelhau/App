@@ -11,10 +11,10 @@ const kalSkjult=()=>{const S=skjulteNavn(),B=S.size&&bibliotek();return n=>!!B&&
 const planSpilt=(k,x)=>k<=key(Date.now())&&x.m?mins(-until(k),'a:'+x.m):0;
 // Setter et spill på en dag. Med fra flyttes det fra den dagen. Gir en funksjon som angrer.
 function planPutt(k,n,fra=''){
-  const gml=store.spilldag,x=medNavn(n),P={...gml};if(fra)P[fra]=(P[fra]||[]).filter(m=>!navnene(x).includes(likt(m)));if(!planEr(k,x)){if((P[k]||[]).length>=DAGMAKS)return null;P[k]=[...(P[k]||[]),vis(x.m||x.n)]}for(const d in P)if(!P[d].length)delete P[d];
-  const tid=planTidFlytt(k,n,fra);store.spilldag=P;return()=>{store.spilldag=gml;tid()};
+  const gml=store.spilldag,x=medNavn(n),P={...gml},ny=!planEr(k,x);if(fra)P[fra]=(P[fra]||[]).filter(m=>!navnene(x).includes(likt(m)));if(!planEr(k,x)){if((P[k]||[]).length>=DAGMAKS)return null;P[k]=[...(P[k]||[]),vis(x.m||x.n)]}for(const d in P)if(!P[d].length)delete P[d];
+  const tid=planTidFlytt(k,n,fra,ny);store.spilldag=P;return()=>{store.spilldag=gml;tid()};
 }
-function planBort(k,n){const gml=store.spilldag,x=medNavn(n),P={...gml,[k]:planPaa(k).filter(m=>!navnene(x).includes(likt(m)))};if(!P[k].length)delete P[k];store.spilldag=P;return()=>store.spilldag=gml}
+function planBort(k,n){const gml=store.spilldag,x=medNavn(n),P={...gml,[k]:planPaa(k).filter(m=>!navnene(x).includes(likt(m)))};if(!P[k].length)delete P[k];const tid=planSettTid(k,n,0);store.spilldag=P;return()=>{store.spilldag=gml;tid()}}
 const dagNavn=k=>k===key(Date.now())?'today':k===key(dayAt(-1))?'tomorrow':fmt(from(k),{weekday:'long',day:'numeric',month:'long',...(k.slice(0,4)===iAar()?{}:{year:'numeric'})});
 function planGjor(k,n,fra=''){
   if(venterPåFil()||k===fra)return;const x=medNavn(n);if(k<key(Date.now()))return say('That day has passed. Choose today or later.');if(planEr(k,x))return say(`${x.n} is there already.`);

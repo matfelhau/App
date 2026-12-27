@@ -14,7 +14,7 @@ function fantasy(A=bibliotek()){ // gjør opp ukene som er ferdige, én etter é
   // En skadet fil, eller en klokke som har stått feil, skal ikke låse fanen.
   if(!fDag(f.uke)||f.uke>naaU){f.uke=naaU;endret=true}
   f.hist=f.hist.filter(h=>h&&fDag(h.u)&&Array.isArray(h.L)&&Number.isFinite(h.p));fRensBud(f);f.lag=fGyldig(f.lag);f.neste=fGyldig(f.neste);if(f.lag.length<FEM-1)f.lag=[]; // fire igjen: to av spillene er slått sammen
-  while(f.uke<naaU){if(f.lag.length)f.hist.push({u:f.uke,L:f.lag,p:fSum(A,f.lag,f.uke)});f.uke=pluss(f.uke,7);fTaOver(A,f,f.uke);endret=true}
+  while(f.uke<naaU){if(f.lag.length&&!f.hist.some(h=>h.u===f.uke))f.hist.push({u:f.uke,L:f.lag,p:fSum(A,f.lag,f.uke)});f.uke=pluss(f.uke,7);fTaOver(A,f,f.uke);endret=true}
   store.fantasy=f;if(endret&&loaded)save();return f;
 }
 // Laget kan byttes til det første av spillene får tid, og aldri etter mandag.
@@ -64,7 +64,7 @@ function fantasyside(){
   const før=fSist?.k===f.uke+f.lag.join('\n')&&Date.now()-fSist.t<2e4?fSist.P:null;fSist={k:f.uke+f.lag.join('\n'),P,t:Date.now()};
   if(fplan)return[under,topp+fVelg(A,f)+fUker(f,p,A)];
   const K=f.bud?kurser():null;
-  return[under,topp+`<section>${hdr('Your team',(åpent?'You can still change it. It locks when you start one of these games.':f.neste.length===FEM?'Locked until Monday. Next week’s team is ready':'Locked until Monday')+(f.bud?`. ${en1(fKoster(A,f.lag,f.uke,K))} of ${f.bud} coins used`:''),`<span class="lgv2"><button class="bt" data-do="tavle" data-id="fantasy">${ic('maximize')}Full screen</button><button class="bt" data-do="fplan">${åpent?'Change team':'Plan next week'}</button></span>`)}${fDyrt(f)}<div class="lg3 fem">${f.lag.map((n,i)=>fKort(A,n,(M[i]?dur(M[i]):'Not played yet')+(f.bud?`, ${en1(fPris(A,n,f.uke,K))} coins`:''),`<b class="fp">${nf(P[i])}${før&&P[i]>før[i]?`<i class="fpl" aria-hidden="true">+${nf(P[i]-før[i])}</i>`:''}</b>`,i?'':'<span class="f2x" title="Captain, counts double">2x</span>',M[i]?'':'usp',fFast(A,f,n,P[i],M[i]))).join('')}${Array.from({length:FEM-f.lag.length},()=>'<div class="ftom tomt"><span class="m">Empty this week</span></div>').join('')}</div></section>`+fKommer(A,f,p)+fUker(f,p,A)];
+  return[under,topp+`<section>${hdr('Your team',(åpent?'You can still change it. It locks when you start one of these games.':f.neste.length===FEM?'Locked until Monday. Next week’s team is ready':'Locked until Monday')+(f.bud?`. ${en1(fKoster(A,f.lag,f.uke,K))} of ${f.bud} coins used`:''),`<span class="lgv2"><button class="bt" data-do="fplan">${åpent?'Change team':'Plan next week'}</button></span>`)}${fDyrt(f)}<div class="lg3 fem">${f.lag.map((n,i)=>fKort(A,n,(M[i]?dur(M[i]):'Not played yet')+(f.bud?`, ${en1(fPris(A,n,f.uke,K))} coins`:''),`<b class="fp">${nf(P[i])}${før&&P[i]>før[i]?`<i class="fpl" aria-hidden="true">+${nf(P[i]-før[i])}</i>`:''}</b>`,i?'':'<span class="f2x" title="Captain, counts double">2x</span>',M[i]?'':'usp',fFast(A,f,n,P[i],M[i]))).join('')}${Array.from({length:FEM-f.lag.length},()=>'<div class="ftom tomt"><span class="m">Empty this week</span></div>').join('')}</div></section>`+fKommer(A,f,p)+fUker(f,p,A)];
 }
 const FDO={
   fplan:()=>{fplan=!fplan;fApen=null;fKap=false;fTomt=false;draw()},

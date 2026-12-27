@@ -7,15 +7,15 @@ to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();
-  if(pqAar&&pqKan()){const n=spillFaner()+aarKnapp()+nightBtn();return['Games','Your achievements from Steam, with the day you got them.',n,pqSide()]}
-  if(haAar&&haAarene().includes(haAar)){const G=playing();return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:`Everything you played in ${haAar}${haAar===iAar()?' so far':''}.`,spillFaner()+period()+aarKnapp(haAar)+nightBtn(),haaret()]}
+  if(pqAar&&pqKan()){const n=aarKnapp()+spillFaner();return['Games','Your achievements from Steam, with the day you got them.',n,pqSide()]}
+  if(haAar&&haAarene().includes(haAar)){const G=playing();return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:`Everything you played in ${haAar}${haAar===iAar()?' so far':''}.`,period()+aarKnapp(haAar)+spillFaner(),haaret()]}
   const N=len(),e=pB(),sk=skift(),f=uten.size?'v:Spill':'c:Spill',g=group(e+N-1,e,f,'a'),tot=span(e+N-1,e,f),was=sk?span(e+N-1+sk,e+sk,f):0,today=iDag('c:Spill'),G=playing(),S=gameSess().filter(x=>!uten.has(x.n));
   const inn=(a,b)=>S.filter(x=>x.s>=+dayAt(a)&&(b<0||x.s<+dayAt(b))),I=gameSess().filter(x=>x.s>=+dayAt(e+N-1)&&(!e||x.s<+dayAt(e-1))),L=velgOkt(inn(e+N-1,e-1)),LP=sk?velgOkt(inn(e+N-1+sk,e+sk-1)):null;let bk=e,bm=0;for(let k=e+N-1;k>=e;k--){const m=mins(k,f);if(m>=bm){bm=m;bk=k}}
   const[st,best]=streak(),days=Math.min(N,Math.max(1,age()+1-e)),før=iFjor()?'the same days last year':'the period before';
-  return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',spillFaner()+period()+pqKnapp()+aarKnapp()+nightBtn(),
+  return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',period()+pqKnapp()+aarKnapp()+spillFaner(),
   ukeRekka(f)+kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} ${før}`:fl(g.size,'game'),tallV?tallKnapp('','hours'):''],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet',tallKnapp('snitt','the daily average')],['timer','or',`${TLEN[tallL][0]} session`,L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:tot?'No session started then':'No sessions yet',tallKnapp('lengst','the '+TLEN[tallL][1])],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?haAarene().length?`<button class="lnk" data-do="harekorder">Your record is ${fl(best,'day')}</button>`:`Your record is ${fl(best,'day')}`:'Play today to start',tallKnapp('rekka','days in a row')]])+
   two(tallGraf(f,'Game time over time'),(tallV==='lengst'?oktListe(I.filter(x=>!uten.has(x.n))):mestSpilt(I,tot))+nowBox())+
-  (trPaa&&gameSess().length?timeruter():`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+toLiten()+dagen1()+mineGrafer()+merkdel()+spillene()];
+  (trPaa&&gameSess().length?timeruter():`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+lengder()+toLiten()+dagen1()+mineGrafer()+merkdel()+spillene()];
 },
 'pc-tid'(){
   if(pcFane==='pcai')return aiside();if(pcFane==='pckal')return pckalside();if(pcFane==='pcdogn')return pcdognside();if(pcFane==='kapplop')return kapplopside();
@@ -28,13 +28,13 @@ spill(){
 },
 okter:()=>oktside(),
 samlekort(){
-  const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',kortVelger('samlekort')+serieValg()+aarKnapp(y),serieside(y)+kortBunn(y)]
+  const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+kortBunn(y)]
   const A=kortSynlig(samling()),K=A.filter(x=>rang(x.m)!==TOM),P=A.filter(x=>rang(x.m)===TOM),B=K.find(x=>x.n===valgt)||K[0]||P[0],N=K.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],igjen=x=>dur(over(x.m)[1]*60-Math.round(x.m));
   const regler=`<div class="rg"><h2>How cards get better</h2>${[...RANG].reverse().map(r=>`<div><i style="background:linear-gradient(135deg,${r[3]})"></i><b>${r[0]}</b><span class="m">${r[1]} hours</span></div>`).join('')}</div>`;
   const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} of 10 h</span></div>${bar(x.m/6)}</div></div>`).join('');
   const kan=!K.length&&B?`<div class="vs">${hdr(`What ${esc(B.n)} can become`,'The card gets nicer the more you play')}<div class="vg">${[...RANG].reverse().slice(0,4).map((r,i)=>`<div class="${i?'':'nx'}"><div aria-hidden="true">${kort({...B,m:r[1]*60},false,r[0]+':')}</div><b>${i?`${r[1]} hours`:`In ${igjen(B)}`}</b><span class="m">${r[0]}</span></div>`).join('')}</div></div>`:'';
   const neste='<div class="ny">'+ic('lock')+'<b>Next card</b><span class="m">Play a new game<br>for 10 hours</span></div>';
-  return['Cards',K.length?`${fl(K.length,'card')} in your collection. ${new Date().getMonth()===11?neste1:'Every game gets its own.'}`:'Every game gets its own card after 10 hours.',kortVelger('samlekort')+serieValg()+aarKnapp(),
+  return['Cards',K.length?`${fl(K.length,'card')} in your collection. ${new Date().getMonth()===11?neste1:'Every game gets its own.'}`:'Every game gets its own card after 10 hours.',serieValg()+aarKnapp()+kortVelger('samlekort'),
   (K.length?kortvei(K,P,B):`<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} to go</b><span class="m">until ${esc(B.n)} becomes a bronze card</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Your first card</b><span class="m">Play one game for 10 hours in total<br>and it shows up here.</span></div></div>'}${kan?'':regler}</section>
   <section>${kan}${K.length?hdr('Your collection','',N?`<span class="m">${esc(N.n)} is ${igjen(N)} away from ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('In progress',K.length?'':'Time counts by itself while you play')}${vei}</div>`:K.length?'':hdr('In progress')+empty('The games you play show up here with how far there is to go.')}</section></div>`)+(K.length?'':kortSkjulte('alle'))+kortBunn('alle')];
 },

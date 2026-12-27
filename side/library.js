@@ -6,16 +6,23 @@ const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliot
 const spillFane=()=>['bib','ko','tid','bilder'].includes(sfane)?sfane:BIB.length?'bib':'tid';
 const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()]].map(([k,n,a])=>`<button data-do="sfane" data-id="${k}" aria-pressed="${spillFane()===k}">${n}${a?`<em class="sbant" aria-label="${nf(a)} new">${nf(a)}</em>`:''}</button>`).join('')}</div>`;
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
-const spillSti=x=>store.apps[x.m]?.p||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
+const spillSti=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(n=>n?store.apps[n].p:'')(Object.keys(store.apps).find(n=>store.apps[n]?.p&&catOf(n)==='Spill'&&navnene(x).includes(likt(n))))||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
+// Spillet på Steam, også når det ikke er installert: da kjennes det igjen på navnet blant spillene du eier.
+const steamPaa=x=>{const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte');if(s||!EIDID.size||x.k.some(e=>e.b&&e.b!=='Steam'))return s;const n=navnene(x).find(n=>EIDID.has(n));return n&&{id:EIDID.get(n)}};
+// Steam har bare bildene av spillene du har sett på der, liggende på PC-en. Mangler det, hentes det fra butikken, men aldri mens du spiller. BTOM er dem som ikke finnes noe sted.
+const BTOM=new Set;
+function steamBildet(k,id,slag=''){return bilde(k,async()=>{
+  const senere=()=>{BTOM.add(k);setTimeout(()=>{BIL.delete(k);BTOM.delete(k)},18e5);return''};
+  try{const u=await desk.fs.readFile(`steambilde:${id}${slag}`);if(u)return u;if(!/^\d{1,10}$/.test(id))return senere();if(playing()){setTimeout(()=>BIL.delete(k),6e4);return''}return await desk.fs.readFile(`varebilde:${id}${slag}`)||senere()}catch{return senere()}})}
 function spillBilde(x){
   if(!own)return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte'),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?bilde('steam:'+s.id,()=>desk.fs.readFile('steambilde:'+s.id)):null;
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):bhSkjerm(x);
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
-function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&x.k.find(e=>e.b==='Steam'&&e.s!=='borte');return s&&bilde(`steam:${s.id}/scene`,()=>desk.fs.readFile(`steambilde:${s.id}/scene`))||spillBilde(x)}
+function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&bildeSteam(x);return s&&steamBildet(`steam:${s.id}/scene`,s.id,'/scene')||own&&!x.sa&&!egetBilde(x)&&!bildeSteam(x)&&bhSkjerm(x,true)||spillBilde(x)}
 // Fargen hentes fra ikonet, og gjøres så mørk at hvit tekst alltid kan leses.
 const TON=new Map;
 function spillTone(x){
@@ -26,6 +33,8 @@ function spillTone(x){
   return TON.get(i.src);
 }
 const spillPynt=x=>spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`;
+// Uten bilde: spillets eget ikon, stort og uskarpt, som farge bak navnet.
+const ikonBak=x=>motiv(x.m||x.n,spillSti(x))[1]?`<i class="ikb" data-ikn="${esc(x.id)}"></i>`:'';
 const storIko=x=>{const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i class="stor" data-ikn="${esc(x.id)}"></i>`:spillIko(x,'stor')};
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
@@ -47,7 +56,7 @@ function spillKnapp(x,stor=false){
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):'No time yet',x.v?.b].filter(Boolean).join(', ');
 // Ikonet står bare én gang: på flaten når spillet ikke har bilde, ellers ved navnet. Et spill du ikke har prøvd, er dempet.
-const spillKort=(x,under,knapp=spillKnapp(x))=>`<article class="spk${x.min<1&&!kjorer(x)?' usp':''}" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillBilde(x)?spillIko(x):''}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${knapp}</div></article>`;
+const spillKort=(x,under,knapp=spillKnapp(x))=>`<article class="spk${x.min<1&&!x.sist&&!kjorer(x)?' usp':''}" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillBilde(x)?spillIko(x):''}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${knapp}</div></article>`;
 const butikkListe=L=>{const B=Object.keys(BUTIKK).filter(b=>L.some(x=>x.k.some(e=>e.b===b)));return B.length>1?B.slice(0,-1).join(', ')+' and '+B.at(-1):B[0]||''};
 const bibValg=(P,row,sw,btn)=>{const B=Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)),S=store.skjulte||[];return own?P('Library','Where your games come from',[...B.map(b=>row(b,`Show games from ${b}`,sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)),...S.map(n=>row(esc(n),'Hidden from Games. Time is still counted',`<button class="bt" data-do="bvis" data-id="${esc(n)}">Show again</button>`)),...foerValg(row,btn,sw),sbValg(row,sw)]):''};
 const butikkAv=(b,av)=>{if(venterPåFil())return draw();const S=new Set(store.butikkerAv||[]);av?S.add(b):S.delete(b);store.butikkerAv=[...S];save();draw()};
@@ -80,7 +89,7 @@ function menyValg(x,rad=[]){
     ...(x.k.length||x.m?[['layers','Shelf',()=>{hyMeny(x,smSist.left,smSist.top)},{g:'plan',h:hyFor(x).map(h=>h.n).join(', ')}]]:[]),iKo(x)>=0?['list','Remove from your queue',()=>utAvKo(x),{g:'plan'}]:['list','Add to your queue',()=>leggIKo(x.n),{g:'plan'}],iAlltid(x)>=0?['infinity','Take out of Always playing',()=>alltidUt(x),{g:'plan'}]:['infinity','Always playing',()=>alltidInn(x),{g:'plan'}],['trophy','Mark as finished',()=>ferdigSkjema(x.n)],
     ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x),{g:'aapne',k:'Game folder'}]]:[]),['image','Picture and colour',()=>bvVindu(x.id)],...(x.s==='ok'?[['plus','Create shortcut',()=>lsMeny(x),{g:'aapne'}]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
 }
-const progValg=n=>[page==='pc-tid'?[progApen===n?'minimize':'maximize',progApen===n?'Close':'Open',()=>PCDO.progapne(n)]:['timer','See PC time',()=>{location.hash='pc-tid'}],...(catOf(n)==='Spill'?[]:[['pencil','Rename',()=>pcNavn(n)]]),['layers','Change its type',typene],...nsValg(n),['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
+const progValg=n=>[page==='pc-tid'?[progApen===n?'minimize':'maximize',progApen===n?'Close':'Open',()=>PCDO.progapne(n)]:['timer','See PC time',()=>{location.hash='pc-tid'}],...(catOf(n)==='Spill'?[]:[['pencil','Name and icon',()=>pcNavn(n)]]),['layers','Change its type',typene],...nsValg(n),['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 // Escape gir fokus tilbake til knappen som åpnet menyen.
 let smSist={left:200,top:200};
 function menyRader(m,V,rot){

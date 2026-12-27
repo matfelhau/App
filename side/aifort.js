@@ -13,11 +13,14 @@ async function aiGjor(id,hva,velg){
   else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='pc-tid'||pcFane!=='pcai')AIDO.ais()}
   if(page==='pc-tid')draw();
 }
+// Programmet husker mappen til hver økt, for loggen er borte etter omtrent en måned. Id-ene sendes når det er kommet nye, og ikke mens du spiller. Økter fra før du slettet alt, er ikke med.
+let aiSendt='';
+function aiHusk(){if(!own||!loaded||playing())return;const t=ais.filter(x=>x.t>=(store.fra||0)).map(x=>x.a+x.id).filter(x=>/^[cx][0-9a-f]{12}$/.test(x)).slice(0,400).sort().join();if(!t||t===aiSendt)return;aiSendt=t;skall('aimapper',t)}
 const aiAlleOkter=()=>aiOkter(Math.max(0,age()),0);
 // Hva som mangler, over øktene i prosjektet det gjelder.
 function aiMangler(L){
   const f=aiMelding;if(!f||!L.some(o=>o.id===f.id))return'';const andre=L.find(o=>o.id!==f.id&&o.id[0]===f.id[0]&&Date.now()-o.e<12096e5),P=aiProg(f.id);
-  const[i,t,k,c]=f.s==='flyttet'?['folder-x',`Can’t find the folder for ${esc(aiW(f.w))}. It may have been moved.`,`<button class="bt" data-do="aivelg">Choose the folder</button>`,'or']:f.s==='borte'?['terminal',`${P} has deleted its log of this session, so it can’t be opened again.`,andre?`<button class="bt" data-do="ainy" data-id="${andre.id}">New session here</button>`:'','bl']:f.s==='uten'?['download',`${P} was not found on this PC.`,`<a class="bt" href="${f.id[0]==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">${ic('arrow-up-right')}How to install it</a>`,'or']:['triangle-alert','Windows couldn’t open it. Try again in a moment.','','or'];
+  const[i,t,k,c]=f.s==='flyttet'?['folder-x',`Can’t find the folder for ${esc(aiW(f.w))}. It may have been moved.`,`<button class="bt" data-do="aivelg">Choose the folder</button>`,'or']:f.s.startsWith('borte')?['terminal',`${P} has deleted its log of this session, so it can’t be opened again.`,andre||f.s==='bortemappe'?`<button class="bt" data-do="ainy" data-id="${f.s==='bortemappe'?f.id:andre.id}">New session here</button>`:'','bl']:f.s==='uten'?['download',`${P} was not found on this PC.`,`<a class="bt" href="${f.id[0]==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">${ic('arrow-up-right')}How to install it</a>`,'or']:['triangle-alert','Windows couldn’t open it. Try again in a moment.','','or'];
   return`<div class="aimg ${c}" role="status">${ic(i)}<span>${t}</span>${k}<button class="bt liten ikon" data-do="ailukk" aria-label="Close" title="Close">${ic('x')}</button></div>`;
 }
 const aiKnapp=o=>own?`<button class="bt ikon aimr" data-do="aimer" data-id="${o.id}" aria-haspopup="menu" aria-label="More for this session" title="More for this session">${ic('ellipsis')}</button>`:'';

@@ -33,12 +33,12 @@ const bibRute=(L,o={})=>bform==='liste'?`<div class="bli">${bkHode()}${L.map(x=>
 const bibDel=(t,m='',i='')=>`<h3 class="bgr">${i&&ic(i)}${t}${m?`<span class="m">${m}</span>`:''}</h3>`;
 const skjulteSpill=()=>{const B=bibliotek(),S=new Map;for(const n of store.skjulte||[]){const x=medNavn(n,B);if(!S.has(x.id))S.set(x.id,{x,n})}return[...S.values()]};
 function bibside(){
-  const A=synlige(),I=A.filter(x=>x.s==='ok'),SK=skjulteSpill();if(bvalg!=='skjult'||!SK.length)bvalg='inst';bfRammer();osRammer();prSum(A);
+  const A=synlige(),I=A.filter(x=>x.s==='ok'),SK=skjulteSpill();if(bvalg!=='skjult'||!SK.length)bvalg='inst';bfRammer();osRammer();prSum(A);hentEide();
   const skj=bvalg==='skjult',L=skj?SK.map(s=>s.x):A,q=likt(bsok),filt=!skj&&!!bfAntall(),B=butikkListe(I.length?I:L),nye=x=>bsort==='sist'&&erNy(x),forsl=!skj&&bfForslag(bsok).length,S=[...L].sort((a,b)=>nye(b)-nye(a)||BIBSORT[bsort](a,b)).filter(x=>(!q||navnene(x).some(n=>n.includes(q)))&&(!filt||bfTreff(x)));
   // Passer det du skriver bare til et forslag, blir spillene stående til du har valgt.
   if(q&&!S.length&&forsl)S.push(...[...L].sort(BIBSORT[bsort]).filter(x=>!filt||bfTreff(x)));
-  bkVist=false;const vegg=['vegg','aar'].includes(bform)&&!skj,grp=skj||q?'':bgNaa(),T=osToppen(I),px=!vegg&&bpan?finnSpill(bpan):null,lukket=!!px||bfAapen()||filt||!!grp||!!q||skj;if(bpan&&!px&&!vegg)bpan='';const h=lukket?null:T.find(x=>x.id===btopp)||T[0],gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb),spilt=A.some(x=>x.min>=1);VIST=new Map([...A,...SK.map(s=>s.x)].map(x=>[x.id,x]));
-  const under=L.length?`${skj?fl(L.length,'hidden game'):I.length?fl(I.length,'installed game'):fl(L.length,'game')}${B?' from '+B:''}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place',topp=vegg||lukket?'':osTopp(T);
+  bkVist=false;const vegg=['vegg','aar'].includes(bform)&&!skj,grp=skj||q?'':bgNaa(),T=osToppen(I),px=!vegg&&bpan?finnSpill(bpan):null,lukket=!T.length;if(bpan&&!px&&!vegg)bpan='';const gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb),spilt=A.some(x=>x.min>=1);VIST=new Map([...A,...SK.map(s=>s.x)].map(x=>[x.id,x]));
+  const under=L.length?`${skj?fl(L.length,'hidden game'):I.length?fl(I.length,'installed game'):fl(L.length,'game')}${B?' from '+B:''}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place',topp=lukket?'':osTopp(T);
   // Delene: festet, gruppene eller resten, ferdige og avinstallerte. Ved søk og filter er alt samlet.
   const F=synligFerdig().map(f=>likt(f.n)),hele=q||skj||filt,delt=!hele&&(!grp||grp==='hyller'),P=!hele?S.filter(x=>festPlass(x)>=0).sort((a,b)=>festPlass(a)-festPlass(b)):[],borte=x=>x.s==='ikke'||x.s==='borte',HY=grp==='hyller'?hyller().map(h=>[h,S.filter(x=>hyPaa(h,x))]).filter(g=>g[1].length||!filt):[],paaH=x=>HY.some(g=>g[1].includes(x)),
     U=delt?S.filter(x=>!P.includes(x)&&!paaH(x)&&borte(x)):[],E=delt?S.filter(x=>!P.includes(x)&&!paaH(x)&&!U.includes(x)&&hørerTil(F,x)>=0):[],R=S.filter(x=>!P.includes(x)&&!U.includes(x)&&!E.includes(x)&&!paaH(x)),GR=grp&&grp!=='hyller'?bgGrupper(R):[],vis=alleBib||hele?R:R.slice(0,30),t=add(U.map(x=>x.min)),hit=`<div class="festhit fhr" data-festhit>${ic('pin')}Drop here to pin it first</div>`,
@@ -52,11 +52,12 @@ function bibside(){
       ferdig:E.length?[bdHode('ferdig',fl(E.length,'game')),bibRute(E,{lite:true,spilt:bform==='liste'&&spilt})]:null,
       borte:U.length?[bdHode('borte',fl(U.length,'game')+(t>=60?`, ${heleTimer(t)} kept`:'')),bibRute(U,{lite:true,spilt:bform==='liste'&&spilt})]:null},!!hele);
   const velger=`<div class="ss ikk" role="group" aria-label="Layout">${[['kort','layout-grid','Grid'],['liste','list','List'],['vegg','layout-dashboard','Wall'],['aar','calendar','Year']].map(([k,i,n])=>`<button data-do="bform" data-id="${k}" aria-pressed="${(vegg?bform:['vegg','aar'].includes(bform)?'kort':bform)===k}" aria-label="${n}" title="${n}">${ic(i)}</button>`).join('')}</div>`,
-    filter=`<button class="bt${bfAntall()?' paa':''}" data-do="bfapne" aria-haspopup="dialog" aria-expanded="${bfAapen()}">${ic('sliders')}Filter${bfAntall()?`<b>${bfAntall()}</b>`:''}</button>`,noe=filt||q,antall=noe&&!(q&&forsl)?`${nf(S.length)} of ${fl(L.length,'game')}. <button class="lnk" data-do="bfnull">Show all</button>`:'';
-  if(vegg){const V=filt?A.filter(x=>bfTreff(x)):A,[a,b,c,d]=bform==='aar'?baAaret(V):osVeggen(V);return['Games',under,spillFaner(),`<section class="bib">${hdr(a,filt?`${nf(V.length)} of ${fl(A.length,'game')}. <button class="lnk" data-do="bfnull">Show all</button>`:b,`<div class="ctl">${filter}${c}${velger}</div>`)}${filt?bfSok(A):''}${V.length||!filt?d:bfTomt(A)}</section>`]}
-  const sok=bfSok(A),ctl=A.length||SK.length?`<div class="ctl">${filt?'':sok}${skj?'<button class="bt" data-do="bfnull">Back to your games</button>':filter}<button class="bt" data-do="bgmeny" aria-haspopup="menu">${BGSORT.find(s=>s[0]===bsort)[1]}${ic('chevron-down')}</button>${velger}</div>`:'';
-  const midt=(px?'':steamRad())+`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${filt?sok:''}${hele||px?'':plassFelt(I)}${ruter}${hele?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button><button class="bt" data-do="bdvis">${ic('sliders')}Edit parts</button>`:''}</span></p>`}</section>`;
-  return['Games',under,spillFaner(),px?`<div class="bpv"><div class="bpi">${midt}</div>${bpanel(px)}</div>`:topp+midt];
+    filter=`<button class="bt bfkn${bfAntall()?' paa':''}" data-do="bfapne" aria-haspopup="dialog" aria-expanded="${bfAapen()}">${ic('sliders')}Filter${bfAntall()?`<b>${bfAntall()}</b>`:''}</button>`,noe=filt||q,brikker=filt?`<span class="bfks">${bfMerker().map(([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`).join('')}</span>`:'',antall=noe&&!(q&&forsl)?`${nf(S.length)} of ${fl(L.length,'game')}${brikker}<button class="lnk" data-do="bfnull">Show all</button>`:'';
+  // Toppen er den samme i alle visningene og med alle filtre: det store feltet, tallene, søket, knappene og lagringen. Bare spillene under bytter.
+  const ctl=A.length||SK.length?`<div class="ctl">${bfSok(A)}${skj?'<button class="bt bfkn" data-do="bfnull">Back to your games</button>':filter}<button class="bt bfso" data-do="bgmeny" aria-haspopup="menu" ${vegg?'disabled data-tip="The biggest comes first here"':''}>${BGSORT.find(s=>s[0]===bsort)[1]}${ic('chevron-down')}</button>${velger}</div>`:'';
+  let inn=ruter;if(vegg){const V=noe?S:A,[a,b,c,d]=bform==='aar'?baAaret(V):osVeggen(V);inn=V.length||!noe?`<div class="bvh">${hdr(a,b,`<div class="ctl">${c}</div>`)}</div>${d}`:ruter}
+  const midt=`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${plassFelt(I)}${inn}${hele||vegg?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button><button class="bt" data-do="bdvis">${ic('sliders')}Edit parts</button>`:''}</span></p>`}</section>`;
+  return['Games',under,spillFaner(),topp+steamRad()+(px?`<div class="bpv"><div class="bpi">${midt}</div>${bpanel(px)}</div>`:midt)];
 }
 // Programmer du har brukt, som ikke er regnet som spill ennå.
 function manglerSkjema(){
@@ -69,8 +70,8 @@ function manglerSkjema(){
 }
 const BVDO={
   bform:k=>{bform=k;if(['vegg','aar'].includes(k))bpan='';try{localStorage.setItem('altmulig-bibform',k)}catch{}draw()},bmangler:manglerSkjema};
-document.addEventListener('input',e=>{if(e.target.id!=='bsok'||e.isComposing)return;bsok=e.target.value;bfNr=0;draw();bfTegn()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='bsok'&&bsok){e.preventDefault();bsok='';draw()}});
+document.addEventListener('input',e=>{if(e.target.id!=='bsok'||e.isComposing)return;bsok=e.target.value;bfNr=0;bfHold();bfTegn()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='bsok'&&bsok){e.preventDefault();bsok='';bfHold()}});
 // Dra et spill: øverst fester det, over et annet spill slår dem sammen, og på menyen legger det en snarvei der.
 const festet=x=>!!x&&festPlass(x)>=0;
 // Hva som skjer der pekeren er. På et festet spill er venstre kant «legg foran» og resten «slå sammen».

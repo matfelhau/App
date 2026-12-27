@@ -17,7 +17,8 @@ const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON
 const prHent=id=>prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
   try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
-    const p=prListe(r.p,2),tall=prListe(r.t,2),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
+    // Det Steam ikke svarte på, beholdes slik det var.
+    const p=r.p?prListe(r.p,2):g?.p||[],tall=r.t?prListe(r.t,2):g?.tall||[],før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
     PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
   catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
 }).then(n=>{if(page==='spill'&&sideNavn||page==='okt')soft();return n});
@@ -72,7 +73,7 @@ function prStand(x){
   if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:Object.values(PR).some(o=>!o.nekt&&!o.ingen)?'uten':'nekt'};if(hva)return{m:'stopp',why:hva};
   return!g&&sgFane==='prest'?{m:'henter'}:null;
 }
-const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
+const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger" data-del="Library">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
 function prInnhold(x,o){
   if(!o)return'';if(o.m==='av')return prBoks('trophy','See your achievements here','MAYA asks Steam with your own key after you play, and saves the dates on this PC. Your account ID is stored encrypted here and sent only to Steam.','<button class="bt" data-do="prnei">No thanks</button><button class="bt bk" data-do="prpaa">Get them from Steam</button>');
   if(o.m==='henter')return`<section><p class="m">Getting your achievements from Steam</p><div class="prl prh">${'<div><i class="pri gra"></i><div><i></i><i></i></div></div>'.repeat(4)}</div></section>`;

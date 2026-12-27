@@ -28,10 +28,10 @@ function kortRekka(x){
   let n=0,k=x.serie&&x.serie<iAar()?1e6:has(store.days[key(dayAt(0))]?.a||{},x.n)&&store.days[key(dayAt(0))].a[x.n]>=1?0:1;while((store.days[key(dayAt(k))]?.a?.[x.n]||0)>=1){n++;k++}const b=Math.max(n,x.best);if(!b)return'';
   const t=n>1?`${n} days in a row now`:n?'1 day in a row now':'Not on a streak now';return`<div class="krk" role="img" aria-label="${t}, your best is ${b}">${b>1&&b<=21?Array.from({length:b},(_,i)=>`<i class="${i<n?'ja':''}"></i>`).join(''):''}<span class="m">${t}${n<b||b>21?`, your best is ${b}`:''}</span></div>`;
 }
-// Det du har spilt siden mandag.
-function kortUka(K,y){
-  if(y!=='alle'&&y!==iAar())return'';const u=mandag(Date.now()),L=K.map(x=>{let s=0;for(let i=0,k=u;i<7;i++,k=pluss(k,1))if(y==='alle'||k.startsWith(y)){const a=store.days[k]?.a;if(a&&has(a,x.n))s+=a[x.n]}return[x.n,s]}).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]);
-  return L.length?`<p class="kuk m"><span>This week</span>${L.slice(0,5).map(([n,m])=>`<span>${ico(n)}<b>${dur(m)}</b></span>`).join('')}</p>`:'';
+// Det du har spilt siden mandag, i boksen på kortet. Ingen linje når det er null.
+function kortUka(x){
+  if(x.serie&&x.serie!==iAar())return'';const u=mandag(Date.now());let s=0;for(let i=0,k=u;i<7;i++,k=pluss(k,1))if(!x.serie||k.startsWith(x.serie)){const a=store.days[k]?.a;if(a&&has(a,x.n))s+=a[x.n]}
+  return s>=1?`\nThis week\t${dur(s)}`:'';
 }
 // Omtrent hvor mange dager med spill som er igjen til neste ramme, i samme tempo som i år.
 function kortTempo(x){const o=over(x.m);if(!o||x.serie&&x.serie<iAar())return'';const å=iAar();let m=0,d=0;for(const k in store.days)if(k.startsWith(å)){const v=store.days[k].a[x.n];if(v>=1){m+=v;d++}}if(d<5)return'';const n=Math.ceil((o[1]*60-x.m)/(m/d));return`\nAbout ${n===1?'1 more day':`${nf(n)} more days`} of playing`}
@@ -48,7 +48,7 @@ function kortAar(x){
 // Økta som ga rammen, eller null når den ikke finnes i Sessions.
 const rammeOkt=(n,k)=>gameSess().findLast(s=>s.n===n&&(key(s.e)===k||key(s.s)===k));
 const FARGE2='#e08a1e';
-const KORTDO={kvfane:k=>{kvFane=k;motN='';draw()},motapne:()=>{motApen=!motApen;draw()},motvelg:n=>{motN=n;motApen=false;kvFane='';draw()},motstopp:()=>{motN='';draw()},
+const KORTDO={kvfane:k=>{kvFane=k;motN='';draw()},motapne:()=>{motApen=!motApen;draw();if(motApen)document.querySelector('.motm a')?.focus()},motvelg:n=>{motN=n;motApen=false;kvFane='';draw()},motstopp:()=>{motN='';draw()},
   kortbytt:n=>{valgt=n;motN='';draw()},kortspill:n=>{const x=medNavn(n);if(x.v?.s==='ok')startSpill(x)},ktall:i=>{ktBytt=false;ktApen=ktApen===+i?-1:+i;draw()},
   ktvelg:k=>{ktBytt=false;const L=[...kValg()],i=ktApen,j=L.indexOf(k),før=store.ktall;if(i<0)return;if(j>=0)[L[i],L[j]]=[L[j],L[i]];else L[i]=k;store.ktall=L;ktApen=-1;undone=()=>store.ktall=før;save();draw();say(`${KTALL[k][0]} is on all your cards.`,true)},
   kortstd:()=>{const før=store.korden;store.korden=undefined;undone=()=>store.korden=før;save();draw();say('Your cards are back in order of hours.',true)},

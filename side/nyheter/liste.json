@@ -1,5 +1,31 @@
-[{"t": "Search: write top games 2026 to see your whole year, with the winner of every month", "b": "soktopp", "side": "oversikt", "gjor": [["skriv", "#q", "top games 2026"]], "ved": "#hits", "flytt": [-40, 30], "bredde": 680, "data": 1},
- {"t": "Search: write the name of a game and pictures, and look through your screenshots from it", "b": "-"},
- {"t": "Search: write fridays to see what a usual Friday goes to", "b": "sokdag", "side": "oversikt", "gjor": [["skriv", "#q", "fridays"]], "ved": "#hits", "flytt": [-10, -6], "bredde": 620, "data": 1},
- {"t": "Search: write close to close programs one by one, the heaviest first. They can save before they close", "b": "-"},
- {"t": "MAYA uses less of your PC while you play", "b": "-"}]
+[
+ {
+  "t": "Time and stats: see how long you usually play at a time, and press a bar to see those sessions",
+  "b": "lengder",
+  "side": "spill",
+  "ved": ".lnb",
+  "bredde": 860,
+  "flytt": [
+   -16,
+   -12
+  ],
+  "gjor": [
+   [
+    "trykk",
+    "[data-do=sfane][data-id=tid]"
+   ]
+  ]
+ },
+ {
+  "t": "Settings: the heading and the list on the left stay put while you scroll",
+  "b": "-"
+ },
+ {
+  "t": "Buttons that are turned off no longer react to the mouse, and tell you why",
+  "b": "-"
+ },
+ {
+  "t": "Short messages now show at the bottom right, never on top of the song",
+  "b": "-"
+ }
+]

@@ -1,8 +1,10 @@
 /* Alle spillene på ett sted: listene fra butikkene koblet sammen med det MAYA har målt. Settes inn foran start.js av build.py. */
 // Hver oppføring fra måleskriptet: b=butikk, n=navn, d=mappe, id, gb, s=ok|venter|borte. Bare id-er i kjent form slipper gjennom.
 let BIB=[],bibKlar=false;
+// Verktøy som selges i spillbutikkene. De er ikke spill, om du ikke selv har valgt det.
+const VERKTOY=new Set(['crosshairx','crosshairv2','wallpaperengine','losslessscaling','3dmark','soundpad','aseprite','blender','obsstudio','fpsmonitor','steamvr','vtubestudio','sharemouse','displayfusion','borderlessgaming','steamworkscommonredistributables']),erVerktoy=e=>VERKTOY.has(likt(e.n))||e.b==='Epic'&&/^(UE_\d|Unreal Engine)/i.test(e.n);
 const BUTIKK={Steam:/^\d{1,20}$/,Epic:/^[\w.-]+:[\w.-]+:[\w.-]+$/,HoYoPlay:/^\w+$/,Xbox:/^[\w.-]+![\w.-]+$/};
-function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
+function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
 const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
 const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
@@ -10,8 +12,9 @@ function renskBibliotek(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),tekst=(o,re)=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==='string'&&re.test(v))):{};
   // En dag uten innhold skal ikke stoppe resten.
   if(obj(s.days))for(const k in s.days){const d=s.days[k];if(!obj(d))delete s.days[k];else if(!obj(d.a))d.a={}}
-  for(const k of['skjulte','butikkerAv','steam','festet'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
+  for(const k of['skjulte','butikkerAv','steam','festet','spurt'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
   if(s.sfarge!==undefined)s.sfarge=tekst(s.sfarge,/^(rod|gronn|blaa|lilla|gul|tur)$/);if(s.bildetype!==undefined)s.bildetype=tekst(s.bildetype,/^(banner|scene|staa)$/);if(s.bildeform!==undefined)s.bildeform=obj(s.bildeform)?Object.fromEntries(Object.entries(s.bildeform).filter(([,v])=>obj(v)).map(([k,v])=>[k,Object.fromEntries(['s','l'].filter(f=>Array.isArray(v[f])&&v[f].length===3&&v[f].every(Number.isFinite)).map(f=>[f,[Math.max(0,Math.min(100,v[f][0])),Math.max(0,Math.min(100,v[f][1])),Math.max(1,Math.min(4,v[f][2]))]]))])):{};
+  if(obj(s.apps))for(const n in s.apps){const a=s.apps[n];if(obj(a)&&a.c==='Spill'&&!a.u&&VERKTOY.has(likt(n)))a.c='Annet'}
   if(s.hyller!==undefined)s.hyller=renskHyller(s.hyller);if(s.sgtall!==undefined)s.sgtall=renskSgtall(s.sgtall);if(s.mcokt!==undefined)s.mcokt=renskMcokt(s.mcokt);if(s.bibdeler!==undefined)s.bibdeler=renskDeler(s.bibdeler);if(s.bibmeny!==undefined)s.bibmeny=renskMeny(s.bibmeny);
   if(s.bilder!==undefined)s.bilder=tekst(s.bilder,/^spillbilde-\w+\.txt$/);if(s.samme!==undefined){s.samme=tekst(s.samme,/./);for(const k in s.samme)if(has(s.samme,s.samme[k]))delete s.samme[k]}if(s.butikk!==undefined)s.butikk=tekst(s.butikk,/^\w+$/);
 }

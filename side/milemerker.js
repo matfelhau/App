@@ -4,7 +4,7 @@ const rundeTimer=t=>t<50?[10,25,50].find(v=>v>t):t<1000?(Math.floor(t/50)+1)*50:
 const MMTRAPP=[1,3,5,10,25,50,100,250,500,1000],mmStige=(L,steg)=>v=>L.find(x=>x>v)??(Math.floor(v/steg)+1)*steg,mmTrinn=(neste,v)=>{let i=0,x=0;while(i<400&&(x=neste(x))<=v)i++;return i};
 // De seks tallene: [id, navn, ikon, farge, tallet nå, neste, tekst for et tall, hvor mye det øker på en dag].
 function mmTall(){
-  const S=samling(),G=gameSess(),d=Math.min(28,age()+1),mus=k=>{const m=store.days[key(dayAt(k))]?.mus;return m>0?m:0},km=m=>m/10,alleMus=add(Object.values(store.days).map(x=>x.mus>0?x.mus:0)),siden=+dayAt(d-1),uker=(!demo&&store.league?.hist||[]).filter(h=>h.m).length,rammer=add(S.map(x=>RANG.filter(r=>Math.round(x.m)>=r[1]*60).length)),[,best]=streak();
+  const S=samling(),G=gameSess(),d=Math.min(28,age()+1),mus=k=>{const m=store.days[key(dayAt(k))]?.mus;return m>0?m:0},km=m=>m/10,alleMus=add(Object.entries(store.days).map(([k,x])=>k<=key(Date.now())&&x.mus>0?x.mus:0)),siden=+dayAt(d-1),uker=(!demo&&store.league?.hist||[]).filter(h=>h.m).length,rammer=add(S.map(x=>RANG.filter(r=>Math.round(x.m)>=r[1]*60).length)),[,best]=streak();
   let museDager=0;for(let i=0;i<d;i++)museDager+=mus(i);const t=v=>`${nf(v)} ${v===1?'hour':'hours'}`;
   return[['timer','Hours played','gamepad-2','#2fae66',add(S.map(x=>x.m))/60,rundeTimer,v=>nf(Math.floor(v))+' h',span(d-1,0,'c:Spill')/60/d,v=>`${dur(v*60)} to`,t,'hours played'],
     ['rekke','Days in a row','flame','#f0962b',best,mmStige([3,7,14,30,50,75,100,150,200,250,300,365],100),v=>fl(v,'day'),0,v=>`${fl(v,'more day')} to`,v=>fl(v,'day'),'days in a row'],

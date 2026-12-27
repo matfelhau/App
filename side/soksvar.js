@@ -38,6 +38,7 @@ function svPeriode({t,n}){
   else if(t.slag==='mnd'&&!pag){const p=svTid(SVM[(+t.a.slice(5,7)+10)%12]+' '+(t.a.slice(5,7)==='01'?+t.a.slice(0,4)-1:t.a.slice(0,4)));if(p.a>=først){const v=span(dagerSiden(p.a),dagerSiden(p.b),f),d=Math.round(m)-Math.round(v);ved=`played, ${Math.abs(d)<1?'the same as':`${dur(Math.abs(d))} ${d>0?'more':'less'} than`} ${mn(p.a,{month:'long'})}`}}
   else if(m<1)ved=t.slag==='dag'&&t.a===idag?'No games yet today':'No games';
   if(m>=1){if(!n)fig=t.slag==='aar'?svSoyler(G,10)+sqvAar(t.a.slice(0,4)):svSoyler(G);if(t.slag==='uke'||n&&t.slag==='mnd')fig+=svDager(t.a,t.b,n)}
+  if(t.slag==='mnd'){ved+=sqbPiler(t.m,n);fig+=sqbAar(t.m,n)}
   const Ø=gameSess().filter(s=>key(s.s)>=t.a&&key(s.s)<=b&&(!n||s.n===n)),okter=()=>{if(t.slag==='mnd'){mnd=t.m;oktV='mnd';apen='';delV='';oktMrk='';shown=30}else{UDO.ukokt(key(Ø.at(-1).s))}valgteS=n?[n]:[];svUt=null;location.hash==='#okter'?draw():location.hash='okter'};
   if(t.slag==='dag'){if(Ø.length)H.push(svRad('history','See the day in Sessions',okter))}else if(n){if(Ø.length)H.push(svRad('history','See the sessions',okter))}
   else H.push(svRad('chart-line',`See ${t.slag==='uke'?'the week':t.slag==='aar'?t.a.slice(0,4):fmt(from(t.a),{month:'long'})} in Time and stats`,()=>{zoom=null;if(t.slag==='uke'&&t.na){peri=null;per=7}else peri={fra:t.a<først?først:t.a,til:b,...(t.slag==='mnd'?{m:t.m}:{})};sfane='tid';location.hash==='#spill'?draw():location.hash='spill'}));
