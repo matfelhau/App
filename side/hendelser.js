@@ -23,7 +23,7 @@ const DO={
   dellink:id=>drop('links',id,'the shortcut'),
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Couldn’t open the folder: '+grunn(e))}}};
-Object.assign(DO,UDO,ODO,MERKDO,JDO,MDO,SDO,BDO,KDO,TDO,VDO,VALGDO,FDO,PASSDO,PDO,GDO,DAGDO,RADDO,LUKKDO,RETTDO,OKTDO,KORTDO,PERDO,STATDO,PROGDO);
+Object.assign(DO,UDO,ODO,MERKDO,JDO,MDO,SDO,BDO,KDO,TDO,VDO,VALGDO,FDO,PASSDO,PDO,GDO,DAGDO,RADDO,LUKKDO,RETTDO,OKTDO,KORTDO,PERDO,DATODO,STATDO,PROGDO);
 // Er filen låst når appen starter, ville endringer blitt borte når den blir ledig. Da sier vi fra i stedet.
 const FORTIDLIG=['radloss','ktvelg','kortstd','jfri','rettok','slett','slettangre','slipp','sporigjen','newlink','addlink','addnight','dellink','theme','wipe','wipeyes','mkjop','mselg','merk','nymerk','fvelg','fta','fbort','fkapt','pny','pniva','pendre','pneste','pslett','jdato','jstopp','bvis','bskjul','bbildevekk','nyko','ferdig','endreferdig','steamtimer','steamnei','steamfjern','timerhand','folg','slippvelg','slipphand','slippendre','gratishar','sbvanlige','slettype'],venterPåFil=()=>own&&!loaded&&(say('Waiting for the file with your numbers. Try again in a moment.'),true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!(FORTIDLIG.includes(b.dataset.do)&&venterPåFil()))DO[b.dataset.do](b.dataset.id)});

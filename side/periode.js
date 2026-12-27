@@ -63,8 +63,9 @@ function datoKal(){
 }
 const datoKnapp=()=>`<span class="kalw gdw"><button class="bt" data-do="datoapne" aria-expanded="${!!datoM}">${ic('calendar')}Go to date</button>${datoM?`<div class="kal gdk" role="dialog" aria-label="Go to a date"><div class="gdf"><input class="in" id="gdato" value="${esc(datoQ)}" placeholder="14 Nov" aria-label="Date" autocomplete="off" maxlength="30"><span class="m" id="gsvar" aria-live="polite">${datoSvar(datoQ)}</span></div><div id="gkal">${datoKal()}</div></div>`:''}</span>`;
 const datoGaa=k=>{if(!datoOkter(k).length)return;datoM='';datoQ='';UDO.ukokt(k);if(page==='okter')draw()};
-Object.assign(PERDO,{datoapne:()=>{datoM=datoM?'':key(Date.now()).slice(0,7);datoQ='';draw();$('gdato')?.focus()},datobla:d=>{datoM=mndFlytt(datoM,+d);$('gkal').innerHTML=datoKal();document.querySelector(`#gkal .kpl[data-id="${d}"]:enabled`)?.focus({preventScroll:true})},datogaa:datoGaa});
+const DATODO={datoapne:()=>{datoM=datoM?'':key(Date.now()).slice(0,7);datoQ='';draw();$('gdato')?.focus()},datobla:d=>{datoM=mndFlytt(datoM,+d);$('gkal').innerHTML=datoKal();document.querySelector(`#gkal .kpl[data-id="${d}"]:enabled`)?.focus({preventScroll:true})},datogaa:datoGaa};
 document.addEventListener('input',e=>{if(e.target.id==='gdato'){datoQ=e.target.value;const k=lesDato(datoQ);if(k&&k<=key(Date.now()))datoM=k.slice(0,7);$('gsvar').textContent=datoSvar(datoQ);$('gkal').innerHTML=datoKal()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const k=lesDato(datoQ);if(k)datoGaa(k)}});
+addEventListener('resize',()=>plasserKal());
 // Menyene i overskriften holder seg inne på siden, uansett hvor knappen står.
 function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}
