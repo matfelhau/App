@@ -7,7 +7,7 @@ $ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue'
 $her=Split-Path -Parent $MyInvocation.MyCommand.Path;$verk=Join-Path $her 'verktoy';$ut=Join-Path $her ('resultat '+(Get-Date -Format 'yyyy-MM-dd HH.mm.ss'))
 New-Item -ItemType Directory -Force $verk,$ut|Out-Null
 $logg=Join-Path $ut 'resultat.txt'
-function Si($t){Write-Host $t;Add-Content -LiteralPath $logg -Value $t -Encoding UTF8}
+function Skriv($t){Write-Host $t;Add-Content -LiteralPath $logg -Value $t -Encoding UTF8}
 function Pip($n){if(-not $Prove){for($i=0;$i -lt $n;$i++){[Console]::Beep(880,140);Start-Sleep -Milliseconds 90}}}
 Add-Type @'
 using System;using System.Runtime.InteropServices;
@@ -37,17 +37,17 @@ function Kjor($prog,$arg,$feil){ # venter til programmet er ferdig og gir koden
 
 # Maskinen
 $os=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-Si "Windows build $($os.CurrentBuild)";Si ('Skjermkort: '+((Get-CimInstance Win32_VideoController|ForEach-Object Name) -join ', '));Si ('Prosessor: '+(Get-CimInstance Win32_Processor|Select-Object -First 1).Name.Trim())
+Skriv "Windows build $($os.CurrentBuild)";Skriv ('Skjermkort: '+((Get-CimInstance Win32_VideoController|ForEach-Object Name) -join ', '));Skriv ('Prosessor: '+(Get-CimInstance Win32_Processor|Select-Object -First 1).Name.Trim())
 # Hver koder prøves på ordentlig, for listen i FFmpeg sier bare hva som er bygget inn.
 $kode=$null;$sjekk=Join-Path $ut 'koder.log'
 foreach($k in 'av1_nvenc','av1_amf','hevc_nvenc','hevc_amf','h264_nvenc','h264_amf','av1_qsv','hevc_qsv','h264_qsv','h264_mf'){
   $r=Kjor $ff "-hide_banner -v error -f lavfi -i testsrc2=s=1920x1080:r=60 -frames:v 30 -pix_fmt nv12 -c:v $k -f null -" $sjekk
-  if($r -eq 0){Si "Koder som virker: $k";if(-not $kode){$kode=$k}}}
-if(-not $kode){Si 'Fant ingen koder som virker.';exit 1}
+  if($r -eq 0){Skriv "Koder som virker: $k";if(-not $kode){$kode=$k}}}
+if(-not $kode){Skriv 'Fant ingen koder som virker.';exit 1}
 $gpu=$kode -match 'nvenc|amf'
 [void](Kjor $ff '-hide_banner -list_devices true -f dshow -i dummy' $sjekk)
 $kam=@([IO.File]::ReadAllLines($sjekk,[Text.Encoding]::UTF8)|ForEach-Object{if($_ -match '"([^"@]+)" \(video\)'){$Matches[1]}})
-Si ('Kameraer: '+$(if($kam){$kam -join ', '}else{'ingen'}));Remove-Item $sjekk -ErrorAction SilentlyContinue
+Skriv ('Kameraer: '+$(if($kam){$kam -join ', '}else{'ingen'}));Remove-Item $sjekk -ErrorAction SilentlyContinue
 if(-not $Prove -and $kam -and -not $Kamera){for($i=0;$i -lt $kam.Count;$i++){Write-Host "  $($i+1): $($kam[$i])"};$s=Read-Host 'Skriv tallet for å ta med kameraet i den siste runden, eller trykk Enter for uten';if($s -match '^\d+$' -and [int]$s -ge 1 -and [int]$s -le $kam.Count){$Kamera=$kam[[int]$s-1]}}
 
 # Finn spillet: vinduet som står foran når nedtellingen er ferdig
@@ -56,8 +56,10 @@ if($Vindu){$h=[IntPtr]([Convert]::ToInt64($Vindu))}else{
   if(-not $Bare){Write-Host "Spill helt vanlig i rundt $([math]::Ceiling($Sekunder*4/60+0.7)) minutter, helst på samme sted. Tre pip betyr ferdig."}
   Start-Sleep 25;$h=[Vin]::GetForegroundWindow();Pip 2}
 [uint32]$spid=0;[void][Vin]::GetWindowThreadProcessId($h,[ref]$spid);$navn=(Get-Process -Id $spid).ProcessName
-$r=New-Object Vin+R;[void][Vin]::GetClientRect($h,[ref]$r);Si "Program: $navn, $($r.r)x$($r.b)"
+$r=New-Object Vin+R;[void][Vin]::GetClientRect($h,[ref]$r);Skriv "Program: $navn, $($r.r)x$($r.b)"
 
+# Spill med streng juksebeskyttelse får aldri et måleprogram ved siden av seg.
+if(-not $Bare -and $navn -match '^(VALORANT|League of Legends|LeagueClient|GenshinImpact|YuanShen|StarRail|ZenlessZoneZero|2XKO|FortniteClient|EscapeFromTarkov|RustClient)'){Skriv 'Dette spillet har streng juksebeskyttelse. Bruk den andre testen, som bare tar opp vinduet.';if(-not $Prove){Read-Host 'Trykk Enter for å lukke'|Out-Null};exit 1}
 function Opptak($fil,$sek){
   $f="gfxcapture=hwnd=$($h.ToInt64()):max_framerate=60:width=1920:height=1080:resize_mode=scale_aspect:capture_cursor=1"
   if(-not $gpu){$f+=',hwdownload,format=bgra,format=nv12'}
@@ -72,30 +74,30 @@ function Bilder($sek){ # bildene i sekundet, målt av Windows sin egen hendelses
   $snitt=1000/(($m|Measure-Object -Average).Average);$tregest=$m[[math]::Floor($m.Count*.99)]
   [pscustomobject]@{fps=[math]::Round($snitt,1);lav=[math]::Round(1000/$tregest,1)}}
 function Dom($fil,$p,$sek){
-  if(-not $p.WaitForExit(20000)){$p.Kill();Si '  Opptaket stoppet ikke av seg selv.'}
-  $t=(Get-Content "$fil.log" -Raw);if($p.ExitCode -ne 0 -or -not(Test-Path $fil) -or (Get-Item $fil).Length -lt 1000){Si "  Opptaket feilet: $(($t -split "`n"|Select-Object -Last 4) -join ' ')";return $false}
+  if(-not $p.WaitForExit(20000)){$p.Kill();Skriv '  Opptaket stoppet ikke av seg selv.'}
+  $t=(Get-Content "$fil.log" -Raw);if($p.ExitCode -ne 0 -or -not(Test-Path $fil) -or (Get-Item $fil).Length -lt 1000){Skriv "  Opptaket feilet: $(($t -split "`n"|Select-Object -Last 4) -join ' ')";return $false}
   $b=[regex]::Matches($t,'frame=\s*(\d+)');$n=if($b.Count){[int]$b[$b.Count-1].Groups[1].Value}else{0};$mb=(Get-Item $fil).Length/1MB
   # Et helt svart bilde betyr at spillet ikke lot seg ta opp.
   $l=Join-Path $ut 'svart.log';[void](Kjor $ff "-hide_banner -i `"$fil`" -vf blackdetect=d=1:pix_th=0.05 -an -f null -" $l);$sv=0;foreach($q in [regex]::Matches((Get-Content $l -Raw),'black_duration:([\d.]+)')){$sv+=[double]::Parse($q.Groups[1].Value,[Globalization.CultureInfo]::InvariantCulture)};Remove-Item $l
-  Si ("  Opptak: {0} bilder på {1} s, {2:n1} MB, {3:n1} GB i timen, {4:n0} s svart" -f $n,$sek,$mb,($mb/$sek*3600/1024),$sv);return $true}
+  Skriv ("  Opptak: {0} bilder på {1} s, {2:n1} MB, {3:n1} GB i timen, {4:n0} s svart" -f $n,$sek,$mb,($mb/$sek*3600/1024),$sv);return $true}
 
 if($Bare){
-  $fil=Join-Path $ut 'opptak.mp4';$p=Opptak $fil 20;$ok=Dom $fil $p 20;Pip 3;Si $(if($ok){'Ferdig. Se på opptak.mp4: er det spillet?'}else{'Ferdig, men opptaket virket ikke.'})
+  $fil=Join-Path $ut 'opptak.mp4';$p=Opptak $fil 20;$ok=Dom $fil $p 20;Pip 3;Skriv $(if($ok){'Ferdig. Se på opptak.mp4: er det spillet?'}else{'Ferdig, men opptaket virket ikke.'})
 }else{
   $uten=@();$med=@()
   for($i=1;$i -le 4;$i++){
-    if(-not [Vin]::IsWindow($h)){Si 'Spillet ble lukket, så testen stopper.';break}
-    if($i%2){$x=Bilder $Sekunder;if($x){$uten+=$x;Si "Uten opptak: $($x.fps) FPS, de tregeste 1 %: $($x.lav)"}else{Si 'Fikk ikke målt FPS.'}}
+    if(-not [Vin]::IsWindow($h)){Skriv 'Spillet ble lukket, så testen stopper.';break}
+    if($i%2){$x=Bilder $Sekunder;if($x){$uten+=$x;Skriv "Uten opptak: $($x.fps) FPS, de tregeste 1 %: $($x.lav)"}else{Skriv 'Fikk ikke målt FPS.'}}
     else{
       $fil=Join-Path $ut "opptak-$($i/2).mp4";$p=Opptak $fil ($Sekunder+6);$kp=$null
       if($i -eq 4 -and $Kamera){$kf=Join-Path $ut 'kamera.mp4';$kp=Start-Process $ff -ArgumentList "-hide_banner -y -f dshow -rtbufsize 200M -i video=`"$Kamera`" -t $Sekunder -vf format=nv12 -c:v $kode -b:v 3M `"$kf`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$kf.log";[void]$kp.Handle}
       Start-Sleep 3;$x=Bilder $Sekunder
-      if($x){$med+=$x;Si "Med opptak$(if($kp){' og kamera'}): $($x.fps) FPS, de tregeste 1 %: $($x.lav)"}else{Si 'Fikk ikke målt FPS.'}
-      [void](Dom $fil $p ($Sekunder+6));if($kp){if(-not $kp.WaitForExit(20000)){$kp.Kill()};Si $(if($kp.ExitCode -eq 0){'  Kamera: virket, se kamera.mp4'}else{'  Kamera: feilet, se kamera.mp4.log'})}}
+      if($x){$med+=$x;Skriv "Med opptak$(if($kp){' og kamera'}): $($x.fps) FPS, de tregeste 1 %: $($x.lav)"}else{Skriv 'Fikk ikke målt FPS.'}
+      [void](Dom $fil $p ($Sekunder+6));if($kp){if(-not $kp.WaitForExit(20000)){$kp.Kill()};Skriv $(if($kp.ExitCode -eq 0){'  Kamera: virket, se kamera.mp4'}else{'  Kamera: feilet, se kamera.mp4.log'})}}
   }
   if($uten -and $med){$a=($uten|Measure-Object fps -Average).Average;$b=($med|Measure-Object fps -Average).Average;$c=($uten|Measure-Object lav -Average).Average;$d=($med|Measure-Object lav -Average).Average
-    Si ("SAMLET: {0:n1} FPS uten, {1:n1} med. Endring {2:n1} %. De tregeste 1 %: {3:n1} uten, {4:n1} med." -f $a,$b,(($b/$a-1)*100),$c,$d)}
+    Skriv ("SAMLET: {0:n1} FPS uten, {1:n1} med. Endring {2:n1} %. De tregeste 1 %: {3:n1} uten, {4:n1} med." -f $a,$b,(($b/$a-1)*100),$c,$d)}
   Remove-Item (Join-Path $ut 'fps.csv') -ErrorAction SilentlyContinue;Pip 3
 }
-Si "Alt ligger i: $ut"
+Skriv "Alt ligger i: $ut"
 if(-not $Prove){Read-Host 'Trykk Enter for å lukke'|Out-Null}
