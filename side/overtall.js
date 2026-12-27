@@ -1,8 +1,8 @@
 /* Overview: rekorden bak hvert tall, uka når du peker, fire tall til, det du pleier på denne ukedagen, mest på lenge, og året ditt i romjula. Settes inn foran start.js av build.py. */
 const otDag=k=>fmt(dayAt(k),{day:'numeric',month:'long',...(dayAt(k).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});
 /* ---------- Mot rekorddagen ---------- */
-// Trenger tre tidligere dager med tid. Uten dem finnes det ingen rekord å måle mot.
-function rekordDag(f){let b=0,m=0,n=0;for(let k=age();k>=1;k--){const x=mins(k,f);if(x<1)continue;n++;if(x>=m){m=x;b=k}}return n>=3?{k:b,m}:null}
+// Trenger seks tidligere dager med tid. Uten dem finnes det ingen rekord å måle mot.
+function rekordDag(f){let b=0,m=0,n=0;for(let k=age();k>=1;k--){const x=mins(k,f);if(x<1)continue;n++;if(x>=m){m=x;b=k}}return n>=6?{k:b,m}:null}
 function rekordLinje(f){
   const r=rekordDag(f),m=iDag(f);if(!r)return'';if(m<1)return`Your record is ${dur(r.m)}, ${otDag(r.k)}`;if(Math.round(m)>Math.round(r.m))return`<span class="up9">New record</span>, it was ${dur(r.m)}`;
   return`<b class="otp">${Math.min(99,Math.floor(m/r.m*100))}%</b> of your record, ${otDag(r.k)}`;
@@ -52,7 +52,7 @@ let otAar='';try{otAar=localStorage.getItem('altmulig-aarfelt')||''}catch{}
 function aarFelt(){
   const d=new Date(),m=d.getMonth(),n=d.getDate();if(!(m===11&&n>=25||!m&&n<=7))return'';const y=String(d.getFullYear()-(m?0:1));if(otAar===y||!yKlare().includes(y))return'';
   const Y=yData(y);if(Y.sum<60)return'';const x=Y.G[0].x;VIST.set(x.id,x);
-  return`<section class="hs"><div class="he lav otaa" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x)}<div><p class="over">${yNavn(y)}</p><h2>${y}</h2><p>${yTimer(Y.sum)} in ${fl(Y.G.length,'game')}, over ${fl(Y.D.size,'day')}</p></div><button class="bt otse" data-do="aaret" data-id="${y}">${ic('play')}See your year</button><button class="bt ikon otx" data-do="otaar" data-id="${y}" aria-label="Close" title="Close. You find it on Cards">${ic('x')}</button></div></section>`;
+  return`<section class="hs"><div class="he lav otaa" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x)}<div><p class="over">${yNavn(y)}</p><h2>${y}</h2><p>${yTimer(Y.sum)} in ${fl(Y.G.length,'game')}, over ${fl(Y.D.size,'day')}${Y.sen?`, since ${yDag(Y.start)}`:''}</p></div><button class="bt otse" data-do="aaret" data-id="${y}">${ic('play')}See your year</button><button class="bt ikon otx" data-do="otaar" data-id="${y}" aria-label="Close" title="Close. You find it on Cards">${ic('x')}</button></div></section>`;
 }
 const OTDO={otbla:i=>{otSide=+i;try{sessionStorage.setItem('altmulig-tall',i)}catch{}draw();document.querySelector(`[data-do=otbla]:not(:disabled)`)?.focus({preventScroll:true})},
   otaar:y=>{otAar=y;try{localStorage.setItem('altmulig-aarfelt',y)}catch{}draw()}};
