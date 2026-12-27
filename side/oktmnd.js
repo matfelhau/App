@@ -11,7 +11,7 @@ function ingenOkter(S){
 }
 // S er alle øktene, eldst først. L er øktene for de valgte spillene, nyest først.
 function maneder(S,L){
-  if(!S.length)return'';const ett=oktV==='lengst'&&valgteS.length===1&&L.length,topp=(oktV==='aar'||ett?'':mndKurve(S,L))+verktoy();if(oktV==='aar')return topp+oaSide(S,L);if(ett)return topp+alleSide();
+  if(!S.length)return'';const ett=oktV==='lengst'&&valgteS.length===1&&L.length,topp=verktoy()+(oktV==='aar'||ett?'':mndKurve(S,L));if(oktV==='aar')return topp+oaSide(S,L);if(ett)return topp+alleSide();
   return topp+(oktV==='mnd'?mndSide(S,L):!L.length&&!slettet?ingenOkter(S):oktV==='lengst'?lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div>${uker(L)}</div>`);
 }
 const mndForst=S=>mkey(S[0].s);
