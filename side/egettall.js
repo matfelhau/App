@@ -10,7 +10,7 @@ const etIko=h=>h[0]==='a'?ico(h.slice(2)):h===''?`<i class="bl">${ic('monitor')}
 function etSpenn(naar){
   const nå=new Date(),y=nå.getFullYear(),m=nå.getMonth(),i=k=>-until(key(k));
   if(naar==='d0')return{a:0,A:1,B:1,før:'yesterday'};if(naar==='d7')return{a:6,A:13,B:7,før:'the 7 days before'};
-  if(naar==='uke'){const a=(nå.getDay()+6)%7;return{a,A:a+7,B:7,før:'last week by now'}}
+  if(naar==='uke'){const a=(nå.getDay()+6)%7;return{a,A:a+7,B:7,før:'last week'}}
   const mnd=naar==='mnd',s=mnd?new Date(y,m,1):new Date(y,0,1),f=mnd?new Date(y,m-1,1):new Date(y-1,0,1),slutt=mnd?new Date(y,m-1,Math.min(nå.getDate(),new Date(y,m,0).getDate())):new Date(y-1,m,Math.min(nå.getDate(),new Date(y-1,m+1,0).getDate()));
   return{a:i(s),A:i(f),B:i(slutt),før:mnd?'last month by now':'last year by now'};
 }

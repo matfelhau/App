@@ -9,9 +9,9 @@ function maRegn(a,b){
     const U=maBiter(loggSlaaI(alt,120),t0,60);for(const x of M){const m=maKutt(x,U);if(m<20)continue;sek+=m;const[t,r]=S[x.i];A.set(r,(A.get(r)||0)+m);const q=T.get(x.i)||{i:x.i,t,a:r,n:0};q.n++;T.set(x.i,q)}}
   return{O:[...O.values()].sort((x,y)=>y.L.at(-1).s-x.L.at(-1).s),A,T:[...T.values()],sek};
 }
-// Musikken mens et spill var i gang i perioden, og hvilke sanger det var.
+// Musikken mens et spill var i gang i perioden, og hvilke sanger det var. Pausene i økta er ikke med.
 function maSpill(a,b){
-  const S=store.lytt||[],A=new Map,I=new Set,fra=+dayAt(a),til=+dayAt(b-1),X=store.sess.filter(x=>x.e>fra&&x.s<til).map(x=>[x.s/1e3,x.e/1e3]);let sek=0;
+  const S=store.lytt||[],A=new Map,I=new Set,fra=+dayAt(a),til=+dayAt(b-1),X=store.sess.filter(x=>x.e>fra&&x.s<til).flatMap(x=>{const U=[];let s=x.s;for(const[p,q]of[...(x.b||[])].sort((a,b)=>a[0]-b[0])){if(p>s)U.push([s/1e3,p/1e3]);s=Math.max(s,q)}if(x.e>s)U.push([s/1e3,x.e/1e3]);return U});let sek=0;
   for(let k=a;X.length&&k>=b;k--)for(const x of lyDag(key(dayAt(k)))){const m=maKutt(x,X);if(m<20)continue;I.add(x.i);sek+=m;A.set(S[x.i][1],(A.get(S[x.i][1])||0)+m)}return{A,I,sek};
 }
 /* ---------- På fanen AI ---------- */

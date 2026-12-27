@@ -5,7 +5,7 @@ on:
     paths: ['program/src/opptak.*', 'program/opptak-test.js', 'program/opptak-app-test.js', 'side/klipp.*', '.github/workflows/opptak-test.yml']
 jobs:
   opptak:
-    strategy: { fail-fast: false, matrix: { del: ['1', '2', '3', 'app'] } }
+    strategy: { fail-fast: false, matrix: { del: ['1', '2', '3', '4', '5', 'app'] } }
     runs-on: windows-latest
     timeout-minutes: 12
     defaults: { run: { working-directory: program } }
