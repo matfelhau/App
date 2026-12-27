@@ -26,7 +26,7 @@ function spillUnder(x){
   if(o)r('history','Sessions',o,()=>BDO.spillokt(x.id));if(k)r('layers','Card',rang(k.m)[0],()=>VDO.tilkort(x.m));if(!o&&iKo(x)<0)r('list','Add to Up next','',()=>leggIKo(x.n));return H;
 }
 /* ---------- Sidene og innstillingene ---------- */
-const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Your week','calendar','Overview',gaaTil('uka')],['Coming up','flag','Overview',gaaTil('snart')],['Your hunt','layers','Cards',gaaTil('jakten')],['Two games','versus','Games',gaaTil('to')],
+const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Your week','calendar','Overview',gaaTil('uka')],['Coming up','flag','Overview',gaaTil('snart')],['Your hunt','layers','Cards',gaaTil('jakten')],...yKlare().map(y=>[yNavn(y),'sparkles','Games',()=>aarApne(y)]),['Two games','versus','Games',gaaTil('to')],
   ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line'],['bilder','Screenshots','image']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
   ...[['norge','Across Norway','map-pin'],['market','Game Market','trending-up'],['league','League','trophy'],['fantasy','Fantasy','star'],['pass','Battle pass','flame']].map(([k,n,i])=>[n,i,'Challenges',()=>{DO.fane(k);gaaTil('challenges')()}])];
 // Navnene på innstillingene leses fra siden selv, så de alltid er de samme.

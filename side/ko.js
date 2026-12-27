@@ -71,15 +71,11 @@ function naaSpill(){
 }
 function naaMaal(n,m){
   const S=gameSess(),u=+dayAt((new Date().getDay()+6)%7),sp=S.findLast(x=>x.n===n),denne=sp&&(demo||Date.now()-sp.e<GAP)?sp:null,mest=L=>Math.max(0,...L.filter(x=>x!==denne).map(x=>x.m)),x=aarets().find(x=>x.n===n),r=x&&over(x.m);
-  for(const[d,t]of[[mest(S.filter(x=>x.s>=u))-m,'and this is your longest session this week'],[mest(S.filter(x=>x.n===n))-m,`and this is your longest session in ${n}`],[r?r[1]*60-x.m:-1,r?`and the card turns ${r[0].toLowerCase()}`:'']])if(d>0&&d<=60)return` ${Math.max(1,Math.ceil(d))} more ${t}.`;
+  for(const[d,t]of[[mest(S.filter(x=>x.s>=u))-m,'and this is your longest session this week'],[mest(S.filter(x=>x.n===n))-m,`and this is your longest session in ${n}`],[r?r[1]*60-x.m:-1,r?`and the card turns ${r[0].toLowerCase()}`:'']])if(d>0&&d<=60)return` ${fl(Math.max(1,Math.ceil(d)),'more minute')} ${t}.`;
   return'';
 }
 // Fra før: tidligere i dag, siste sju dager og totalt.
 function naaTall(G){const f='a:'+G.n,x=medNavn(G.n),L=[['Earlier today',Math.max(0,mins(0,f)-G.m)],['Last 7 days',span(6,0,f)],['In total',x.min]];return`<dl class="nt3">${L.map(([t,m])=>`<div><dt>${t}</dt><dd>${m<1?'–':m>=6000?heleTimer(m):dur(m)}</dd></div>`).join('')}</dl>`}
-function naaFelt(){
-  const G=naaSpill();if(!G)return'';const x=medNavn(G.n);VIST.set(x.id,x);
-  return`<section class="hs"><div class="he lav" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x)}<div><p class="over">${G.nå?'Playing now':'Just played'}</p><h2>${tilSpill(sideFor(x),esc(x.n))}</h2><p>${G.nå?`${dur(G.m)} in.${esc(naaMaal(G.n,G.m))}`:`You played for ${dur(G.m)}.`}</p></div>${G.nå?naaTall(G):''}</div></section>`;
-}
 const KDO={ingenting(){},nyko:q=>{koMaal=q||'';koVelg()},ferdig:n=>ferdigSkjema(n),endreferdig:id=>ferdigSkjema('',id),tilferdige:()=>{serie='alle';location.hash='samlekort';setTimeout(()=>$('ferdige')?.scrollIntoView({block:'start'}),60)}};
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-ko]');if(!k)return;drar=k.dataset.ko;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');k.classList.add('drar')});
 document.addEventListener('dragover',e=>{if(drar!==''&&e.target.closest?.('[data-ko],[data-kotom]'))e.preventDefault()});
