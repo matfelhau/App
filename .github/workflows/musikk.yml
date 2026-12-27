@@ -1,0 +1,17 @@
+name: Musikk
+on: { push: { branches: ['prove/sang'] } }
+jobs:
+  musikk:
+    strategy: { fail-fast: false, matrix: { os: [windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
+      - run: npm ci
+      - run: ./diag.ps1
+        shell: powershell
+      - run: npx electron musikk-test.js
+        shell: bash
