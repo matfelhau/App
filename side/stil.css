@@ -739,3 +739,6 @@ img.app{filter:drop-shadow(0 0 1px light-dark(#0000,#ffffff70))}
 @media(max-width:600px){.kms{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 6px;min-height:0}.kms>div{height:130px}.kmq{grid-template-columns:repeat(3,minmax(0,1fr))}.kmq>div{height:74px;padding:9px 11px}.kmq b{font-size:17px}}
 /* Toppen på smale vinduer: knappene beholder bredden, og søket får resten */
 #top>#nyfa{flex:none}@media(max-width:800px){.brand{width:auto;padding-right:6px}}
+.kp.kp:has(+.r #grain) p:has(>.ovl){padding-right:20px}
+/* Up next: valget mellom List, Calendar og Year får sin egen linje når det er smalt */
+@media(max-width:600px){.t:has(>.ctl>.ss [data-do=kovis]){flex-wrap:wrap;gap:10px}.t>.ctl:has(>.ss [data-do=kovis]){flex:1 1 100%;flex-wrap:wrap}}

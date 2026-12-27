@@ -20,7 +20,7 @@ const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n
 // De samme dagene i fjor: 52 uker før, så ukedagene er like.
 const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,ukeSkift=()=>/^(uke|forrige)$/.test(peri?.v||'')&&age()>=pB()+len()-1+7,skift=()=>motV==='a'&&kanFjor()?364:ukeSkift()?7:prev()?len():kanFjor()?364:0;
 const kanMot=()=>(!!peri||per>0&&per<=30)&&skift()>0;
-function velgPeri(p,n){zoom=null;peri=p;if(!p&&n!==undefined){per=n;try{localStorage.setItem('altmulig-periode',per)}catch{}}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
+function velgPeri(p,n){zoom=null;peri=p;if(!p&&n!==undefined)per=n;if(p?p.v:n!==undefined)try{localStorage.setItem('altmulig-periode',p?p.v:per)}catch{}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
 const pilKnapp=(gjør,d,t,av)=>`<button class="kpl" data-do="${gjør}" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
 // Rutene i en måned. av sier om dagen ikke kan velges, og trykt om den er valgt.
 function kalRuter(ym,gjør,av,klasse){
