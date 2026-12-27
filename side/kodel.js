@@ -17,6 +17,7 @@ function koSammen(s,G,n){
   const er=x=>G.some(q=>likt(q)===likt(x)),nytt=vis(n),bytt=L=>[...new Set(L.map(x=>er(x)?nytt:x))],L=(s.ko||[]).filter(er),plass=x=>s.ko.filter(y=>koQ(y)===koQ(x)).indexOf(x);
   if(L.length){const b=L.reduce((a,x)=>plass(x)<plass(a)?x:a),o=s.koi?.[likt(b)];s.ko=s.ko.filter(x=>x===b||!er(x)).map(x=>x===b?nytt:x);if(s.koi){s.koi={...s.koi};for(const x of L)delete s.koi[likt(x)];if(o){s.koi[likt(nytt)]=o;const p=o.par&&s.koi[o.par];if(p)s.koi[o.par]={...p,par:likt(nytt)}}}}
   if(s.alltid)s.alltid=bytt(s.alltid);
+  for(const k in s.spilldag||{})s.spilldag={...s.spilldag,[k]:bytt(s.spilldag[k])};
   for(const y in s.plan||{}){let sett=false;s.plan[y]=Object.fromEntries(Object.entries(s.plan[y]).map(([m,x])=>[m,er(x)?nytt:x]).filter(([,x])=>x!==nytt||!sett&&(sett=true)))}for(const y in s.plannei||{})s.plannei[y]=bytt(s.plannei[y]);
 }
 const koLagre=()=>{koTid();save();draw()};
@@ -115,12 +116,12 @@ function nesteSpill(ferdig,meld,tom=null){
 
 /* «New since Wednesday» øverst, i stedet for undertittelen. Regnes mot forrige gang du var på siden, og er borte neste gang. */
 function koNytt(){
-  if(demo||!loaded)return'';const G=GRATIS&&GRATIS.map(x=>String(x.id));if(!koInne){koInne=true;koFoer=store.kosett||null;store.kosett={t:Date.now(),g:koFoer?.g||[],d:Object.fromEntries((store.slipp||[]).map(x=>[x.id,x.d]))};dirty=true}
+  if(demo||!loaded)return'';const G=GRATIS&&GRATIS.filter(x=>!gratisNei(x)).map(x=>String(x.id));if(!koInne){koInne=true;koFoer=store.kosett||null;store.kosett={t:Date.now(),g:koFoer?.g||[],d:Object.fromEntries((store.slipp||[]).map(x=>[x.id,x.d]))};dirty=true}
   if(G&&G.some(i=>!store.kosett.g.includes(i))){store.kosett.g=G;dirty=true}if(!koFoer)return'';
-  const E=new Set(bibliotek().flatMap(navnene)),fl=(store.slipp||[]).filter(x=>!x.e&&x.d.length===10&&!erUte(x)&&has(koFoer.d,x.id)&&koFoer.d[x.id]!==x.d),ut=(store.slipp||[]).filter(x=>erUte(x)&&x.d>key(koFoer.t)),g=(GRATIS||[]).filter(x=>!koFoer.g.includes(String(x.id))&&!E.has(likt(x.n))).length;
+  const E=new Set(bibliotek().flatMap(navnene)),fl=(store.slipp||[]).filter(x=>!x.e&&x.d.length===10&&!erUte(x)&&has(koFoer.d,x.id)&&koFoer.d[x.id]!==x.d),ut=(store.slipp||[]).filter(x=>erUte(x)&&x.d>key(koFoer.t)),g=(GRATIS||[]).filter(x=>!gratisNei(x)&&!koFoer.g.includes(String(x.id))&&!E.has(likt(x.n))).length;
   const D=[...ut.map(x=>`${x.n} is out`),...fl.map(x=>`${x.n} moved to ${slippTekst(x.d,true)}`)],T=[...D.slice(0,g?1:2),...(g?[g===1&&!D.length?'1 game is free':`${nf(g)} ${g===1?'game is':'games are'} free`]:[])];if(!T.length)return'';
   const k=-until(key(koFoer.t));return`New since ${k<=0?'earlier today':k===1?'yesterday':fmt(koFoer.t,k<7?{weekday:'long'}:{day:'numeric',month:'long'})}: ${T.join(', and ')}`;
 }
-addEventListener('hashchange',()=>{koInne=false;koVis='liste';stedAapen=''});
+addEventListener('hashchange',()=>{koInne=false;koVis='liste';kalNullstill();stedAapen=''});
 const KODO={kolengde:lengdeSkjema,kovent:n=>{stedAapen=stedAapen===n?'':n;draw()},konavn:koNavn,kobort:n=>utAvKo(medNavn(n)),kobehold:n=>{const o=koInfoFor(n),gml=o.ok;o.ok=Date.now();undone=()=>o.ok=gml;save();draw();say(`${medNavn(n).n} stays in your queue.`,true)},
   kofram:i=>koSteg(+i,1),kotilbake:i=>koSteg(+i,-1),kout:i=>{const n=store.ko[+i];if(n!==undefined)utAvKo(medNavn(n))},slippko:id=>{const x=(store.slipp||[]).find(x=>x.id===id);if(x)leggIKo(x.n,{topp:true,s:x.s})},gratisko:id=>{const x=(demo?GRATISPROVE():GRATIS||[]).find(x=>String(x.id)===id);if(x)leggIKo(x.n,{topp:true})}};

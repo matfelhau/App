@@ -9,7 +9,7 @@ function renskKo(s){
   if(s.haand!==undefined)s.haand=obj(s.haand)?Object.fromEntries(Object.entries(s.haand).filter(([,m])=>Number.isFinite(m)&&m>0)):{};if(s.foer!==undefined)s.foer=obj(s.foer)?Object.fromEntries(Object.entries(s.foer).filter(([,m])=>Number.isFinite(m)&&m>0)):{};
 }
 // Et navn i køen eller blant de fullførte er enten et spill i biblioteket eller bare et navn.
-const medNavn=(n,B=bibliotek())=>{const l=likt(n);return B.find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,...(store.koi?.[l]?.s?{sa:store.koi[l].s}:{})}};
+const medNavn=(n,B=bibliotek())=>{const l=likt(n);return B.find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,...(s=>s?{sa:s}:{})(store.koi?.[l]?.s||(store.slipp||[]).find(x=>x.s&&likt(x.n)===l)?.s)}};
 const iKo=x=>(store.ko||[]).findIndex(n=>navnene(x).includes(likt(n)));
 // Et navn settes bakerst i køen eller i Later, med dagen det kom dit.
 function koInn(n,q='',o={}){store.ko=[...(store.ko||[]),n];store.koi={...store.koi,[likt(n)]:{t:Date.now(),q:koer().some(k=>k.id===q)?q:'',...o}};koTid()}
