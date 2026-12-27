@@ -1,7 +1,7 @@
 /* ---------- Regning ---------- */
 // Et filter: '' er alt, 'c:Spill' en type, 'a:Valheim' ett program, og 'v:Spill' typen uten spillene du har tatt vekk hakene på.
 const med=(n,c,f)=>c!==HIDE&&(!f&&pcMed(c)||f==='c:'+c||f[0]==='s'&&f[1]===':'&&f.slice(2).split('|').includes(c)||f==='a:'+n||f==='v:'+c&&!uten.has(n));
-const mins=(k,f='')=>{const d=store.days[key(dayAt(k))];if(!d)return 0;let s=0;for(const n in d.a)if(med(n,catOf(n),f))s+=d.a[n];return s};
+const mins=(k,f='')=>{const d=store.days[dagNk(k)];if(!d)return 0;let s=0;for(const n in d.a)if(med(n,catOf(n),f))s+=d.a[n];return s};
 const span=(a,b,f)=>{let s=0;for(let k=a;k>=b;k--)s+=mins(k,f);return s};
 function group(a,b,f,by){const o=new Map;for(let k=a;k>=b;k--){const d=store.days[key(dayAt(k))];if(d)for(const n in d.a){const c=catOf(n);if(!med(n,c,f))continue;const g=by==='c'?c:n;o.set(g,(o.get(g)||0)+d.a[n])}}return o}
 const rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
@@ -21,7 +21,7 @@ function buckets(g,P=null){
 }
 
 // Dager som bare har gamle AI-økter, regnes ikke som målt.
-const age=()=>{const f=Object.keys(store.days).filter(k=>{for(const n in store.days[k]?.a)if(store.days[k].a[n]>0)return true}).sort()[0];return f?-until(f):-1};
+const age=()=>bibBuf?bibBuf.A??=ageLag():ageLag(),ageLag=()=>{let f='';for(const k in store.days)if(!f||k<f){const a=store.days[k]?.a;for(const n in a)if(a[n]>0){f=k;break}}return f?-until(f):-1};
 const CHUE={Spill:'gr',Video:'or',Nett:'bl',AI:'li',Prat:'tu',Musikk:'ro'},hueC=c=>store.tfarge&&has(store.tfarge,c)?store.tfarge[c]:has(CHUE,c)?CHUE[c]:store.typer?.find(t=>t.n===c)?.f||'ga';
 // Dager med hel pause teller ikke, og bryter ikke dager på rad.
 // En dag på pause bryter aldri rekka. Spiller du likevel, teller den.
