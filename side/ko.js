@@ -6,7 +6,7 @@ function renskKo(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),L=a=>Array.isArray(a)?a:[];
   if(s.ko!==undefined)s.ko=[...new Set(L(s.ko).filter(n=>typeof n==='string'&&n))];
   if(s.fullfort!==undefined)s.fullfort=L(s.fullfort).filter(x=>obj(x)&&typeof x.id==='string'&&typeof x.n==='string'&&x.n&&/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>({...x,k:x.k>=1&&x.k<=10?Math.round(x.k):0,m:Number.isFinite(x.m)?x.m:null}));
-  if(s.foer!==undefined)s.foer=obj(s.foer)?Object.fromEntries(Object.entries(s.foer).filter(([,m])=>Number.isFinite(m)&&m>0)):{};
+  if(s.haand!==undefined)s.haand=obj(s.haand)?Object.fromEntries(Object.entries(s.haand).filter(([,m])=>Number.isFinite(m)&&m>0)):{};if(s.foer!==undefined)s.foer=obj(s.foer)?Object.fromEntries(Object.entries(s.foer).filter(([,m])=>Number.isFinite(m)&&m>0)):{};
 }
 // Et navn i køen eller blant de fullførte er enten et spill i biblioteket eller bare et navn.
 const medNavn=(n,B=bibliotek())=>{const l=likt(n);return B.find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0}};

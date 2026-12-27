@@ -6,11 +6,13 @@ function flyttSpill(s,g,n){
   for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}}
   for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}
 }
+// Timene før MAYA som ikke kom fra Steam. Er de skrevet inn på et Steam-spill før timene er hentet, er det Steam sine timer, og de byttes ut når de hentes.
+const egneTimer=x=>{const n=foer(x.m)?x.m:x.n;return store.steam?.includes(n)?haand(n):!store.steam&&x.k.some(e=>e.b==='Steam')?0:foer(n)};
 const kanSlaas=(a,b)=>!!a&&!!b&&a.id!==b.id;
 function slaaSammen(a,b){
-  const før=structuredClone(store),n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store;
+  const før=structuredClone(store),n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store,h=egneTimer(a)+egneTimer(b);
   s.samme={...s.samme};delete s.samme[n];for(const k in s.samme)if(G.includes(s.samme[k]))s.samme[k]=n;for(const x of G)s.samme[x]=n;
-  for(const x of G)flyttSpill(s,x,n);if(b.n!==n&&has(s.foer||{},b.n))delete s.foer[b.n];if(f+g>0)s.foer={...s.foer,[n]:f+g};
+  for(const x of G)flyttSpill(s,x,n);if(b.n!==n&&has(s.foer||{},b.n))delete s.foer[b.n];if(f+g>0)s.foer={...s.foer,[n]:f+g};if(s.haand||h){s.haand={...s.haand};for(const x of[...G,n,b.n])delete s.haand[x];if(h)s.haand[n]=h}
   if(s.ko)s.ko=[...new Set(s.ko.map(x=>G.some(q=>likt(q)===likt(x))?vis(n):x))];for(const x of s.fullfort||[])if(G.some(q=>likt(q)===likt(x.n)))x.n=vis(n);
   if(has(s.apps,n)&&s.apps[n].c==='Annet')s.apps[n]={...s.apps[n],c:'Spill',u:1};
   cur=null;undone=()=>{store=før;cur=null};save();draw();say(`${a.n} is now part of ${b.n}.`,true);

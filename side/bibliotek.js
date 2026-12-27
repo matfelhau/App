@@ -5,19 +5,19 @@ const BUTIKK={Steam:/^\d{1,20}$/,Epic:/^[\w.-]+:[\w.-]+:[\w.-]+$/,HoYoPlay:/^\w+
 function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte'})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
 const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
-const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n)].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
+const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
 function renskBibliotek(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),tekst=(o,re)=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==='string'&&re.test(v))):{};
   for(const k of['skjulte','butikkerAv','steam','festet'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
-  if(s.bilder!==undefined)s.bilder=tekst(s.bilder,/^spillbilde-\w+\.txt$/);if(s.butikk!==undefined)s.butikk=tekst(s.butikk,/^\w+$/);
+  if(s.bilder!==undefined)s.bilder=tekst(s.bilder,/^spillbilde-\w+\.txt$/);if(s.samme!==undefined){s.samme=tekst(s.samme,/./);for(const k in s.samme)if(has(s.samme,s.samme[k]))delete s.samme[k]}if(s.butikk!==undefined)s.butikk=tekst(s.butikk,/^\w+$/);
 }
 // Ett kort per spill. Spillet kjennes igjen på mappen programmet ligger i, og på navnet når mappen ikke hjelper.
 function bibliotek(){
   const S=Object.keys(store.apps).filter(n=>n!==undefined&&store.apps[n]),tid=new Map,sist=new Map,G=new Map;
   for(const k in store.days)for(const n in store.days[k].a){const v=store.days[k].a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1)sist.set(n,Math.max(sist.get(n)||0,+from(k)))}for(const x of store.sess)sist.set(x.n,Math.max(sist.get(x.n)||0,x.e));
   for(const e of BIB){if((store.butikkerAv||[]).includes(e.b))continue;
-    const d=e.d.toLowerCase().replace(/\\+$/,'')+'\\',l=likt(e.n),m=S.find(n=>d.length>4&&String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>likt(n)===l)||'';if(m&&catOf(m)===HIDE)continue;
-    const g=m?'m:'+m:'l:'+l,x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:e.n,m,k:[e]})}
+    const d=e.d.toLowerCase().replace(/\\+$/,'')+'\\',al=sammeSom(e.n),l=likt(al),m=al!==e.n&&S.includes(al)?al:S.find(n=>d.length>4&&String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>likt(n)===l)||'';if(m&&catOf(m)===HIDE)continue;
+    const g=m?'m:'+m:'l:'+l,x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?vis(al):e.n,m,k:[e]})}
   for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:vis(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }

@@ -64,10 +64,17 @@ const BVDO={
   bbla:d=>{const T=synlige().filter(x=>x.s==='ok').sort(BIBSORT.sist).slice(0,5),i=Math.max(0,T.findIndex(x=>x.id===btopp));if(T.length)btopp=T[(i+ +d+T.length)%T.length].id;draw()}};
 document.addEventListener('input',e=>{if(e.target.id!=='bsok'||e.isComposing)return;bsok=e.target.value;draw()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='bsok'&&bsok){e.preventDefault();bsok='';draw()}});
-// Dra et spill til den øverste raden for å feste det. Slippes det på et festet spill, legger det seg foran.
-const festMaal=e=>festDrar&&e.target.closest?.('[data-festhit],[data-fest]'),festNaa=k=>k&&(k.dataset.festhit!==undefined||(store.festet||[]).includes(k.dataset.fest)||hørerTil(store.festet||[],finnSpill(k.dataset.spill)||{n:'',k:[]})>=0);
-document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-fest]');if(!k)return;festDrar=drar='f:'+k.dataset.spill;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');setTimeout(()=>{if(festDrar)$('view').classList.add('drarfest')},0)});
-document.addEventListener('dragover',e=>{const k=festMaal(e);document.querySelectorAll('.over').forEach(o=>o!==k&&o.classList.remove('over'));if(!festNaa(k))return;e.preventDefault();k.classList.add('over')});
-const festSlutt=()=>{if(!festDrar)return;festDrar=drar='';$('view').classList.remove('drarfest');document.querySelectorAll('.over').forEach(o=>o.classList.remove('over'))};
-document.addEventListener('drop',e=>{const k=festMaal(e);if(!festNaa(k))return;e.preventDefault();const x=finnSpill(festDrar.slice(2)),m=k.dataset.spill&&finnSpill(k.dataset.spill);festSlutt();if(!x||m&&m.id===x.id||venterPåFil())return;fest(x,m?(store.festet||[])[festPlass(m)]:'')});
+// Dra et spill: øverst fester det, over et annet spill slår dem sammen, og på menyen legger det en snarvei der.
+const festet=x=>!!x&&festPlass(x)>=0;
+// Hva som skjer der pekeren er. På et festet spill er venstre kant «legg foran» og resten «slå sammen».
+function festHva(e){
+  if(!festDrar)return null;const t=e.target.closest?.('#leggher,[data-festhit],[data-fest]'),x=finnSpill(festDrar.slice(2));if(!t||!x)return null;if(t.id==='leggher')return{t,x,h:'meny'};if(t.dataset.festhit!==undefined)return{t,x,h:'fest'};
+  const y=finnSpill(t.dataset.spill);if(!y||y.id===x.id)return null;const r=t.getBoundingClientRect();if(festet(y)&&(festet(x)||e.clientX<r.x+r.width*.3))return{t,x,y,h:'foran'};return{t,x,y,h:'slaa'};
+}
+const festRydd=k=>document.querySelectorAll('.over,.foran').forEach(o=>o!==k&&(o.classList.remove('over','foran'),o.removeAttribute('data-hint')));
+document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-fest]');if(!k)return;festDrar=drar='f:'+k.dataset.spill;tip.hidden=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');
+  setTimeout(()=>{if(!festDrar)return;$('view').classList.add('drarfest');const q=$('quick'),d=document.createElement('div');if(!q.querySelector('h6'))d.append(Object.assign(document.createElement('h6'),{textContent:'Game night'}));const h=document.createElement('div');h.id='leggher';h.innerHTML=ic('plus')+'Add here';d.id='leggboks';d.append(h);q.append(d)},0)});
+document.addEventListener('dragover',e=>{const v=festHva(e);festRydd(v?.t);if(!v)return;e.preventDefault();v.t.classList.toggle('foran',v.h==='foran');v.t.classList.toggle('over',v.h!=='foran');if(v.h==='slaa')v.t.dataset.hint=`Drop to merge, ${timerTekst(v.x.min+v.y.min)} in total`;else v.t.removeAttribute('data-hint')});
+const festSlutt=()=>{if(!festDrar)return;festDrar=drar='';$('view').classList.remove('drarfest');$('leggboks')?.remove();festRydd()};
+document.addEventListener('drop',e=>{const v=festHva(e);if(!v)return;e.preventDefault();festSlutt();if(venterPåFil())return;if(v.h==='meny')spillLenke(v.x);else if(v.h==='slaa')slaaSkjema(v.x,v.y);else fest(v.x,v.y?(store.festet||[])[festPlass(v.y)]:'')});
 document.addEventListener('dragend',festSlutt);
