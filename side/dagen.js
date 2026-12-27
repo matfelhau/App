@@ -52,7 +52,7 @@ function radTitt(n){
   const k=dagK(),L=like(k).filter(d=>mins(d)>=1),b=bruktNaar(k,n),v=L.length>=4&&L.some(d=>mins(d,'a:'+n)>=1)?add(L.map(d=>mins(d,'a:'+n)))/L.length:null;
   return`<h6>${esc(vis(n))}</h6>`+(b?`<p class="m">${b}</p>`:'')+(v===null?'':ttL(`A usual ${ukedag(k)}`,dur(v)))+ttL('Last 7 days',dur(span(k+6,k,'a:'+n)))+ukeKurve(n,k,typeFarge(catOf(n)));
 }
-TITT.push(['.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest]);
+TITT.push(['button.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest]);
 /* ---------- Økta i grafen ---------- */
 // Trykk på et farget felt viser økta. Utenfor feltene velger trykket timen, som før.
 function oktBoks(e,s){
