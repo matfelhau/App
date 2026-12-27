@@ -5,10 +5,10 @@ const gone=e=>e.message.startsWith('ENOENT');
 const tolk=t=>{try{const d=JSON.parse(t);return d&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)?d:null}catch{return null}},lesFil=async f=>{try{return tolk(await desk.fs.readFile(f,'utf8'))}catch{return null}};
 const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i)].map(n=>`/${n}.json`);
 let kopiert='';
-async function kopier(d){kopiert=key(Date.now());for(const f of[KOPIER[0],KOPIER[1+new Date().getDay()]]){const g=await lesFil(DIR+f);if(g&&tyngde(g)>tyngde(d)+1)continue;await desk.fs.copyFile(FILE,DIR+f).catch(console.warn)}}
+async function kopier(d){kopiert=key(Date.now());for(const f of[KOPIER[0],KOPIER[1+new Date().getDay()]]){const g=await lesFil(DIR+f);if(g&&(g.tilbake||0)===(d.tilbake||0)&&tyngde(g)>tyngde(d)+1)continue;await desk.fs.copyFile(FILE,DIR+f).catch(console.warn)}}
 async function finnKopi(){ // den kopien som går lengst fram i tid, og så den med mest målt
   const F=[...KOPIER];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}
-  const L=(await Promise.all(F.map(f=>lesFil(DIR+f)))).filter(d=>d&&tyngde(d)>0).map(d=>({d,dag:Object.keys(d.days).sort().at(-1),m:tyngde(d)}));return L.sort((a,b)=>b.dag.localeCompare(a.dag)||b.m-a.m)[0];
+  const L=(await Promise.all(F.map(f=>lesFil(DIR+f)))).filter(d=>d&&tyngde(d)>0).map(d=>({d,dag:Object.keys(d.days).sort().at(-1),m:tyngde(d)}));return L.sort((a,b)=>(b.d.tilbake||0)-(a.d.tilbake||0)||b.dag.localeCompare(a.dag)||b.m-a.m)[0];
 }
 async function load(){
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
@@ -21,7 +21,7 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];if(!s.apps||typeof s.apps!=='object')s.apps={};
-  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskMnd(s);renskSlipp(s);renskMester(s);
+  renskUtfordringer(s);renskBibliotek(s);renskKo(s);renskMnd(s);renskSlipp(s);renskMester(s);renskWindows(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   store=s;loaded=true;demo=false;bibHent();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der

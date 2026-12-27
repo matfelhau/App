@@ -15,6 +15,10 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: outside the app folder')};
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
+  // Den eneste veien inn til siden utenfra: et fast navn og en tekst.
+  const side=(n,v='')=>{if(win&&!win.isDestroyed())win.webContents.executeJavaScript(`globalThis.MAYAKALL?.(${JSON.stringify(n)},${JSON.stringify(String(v))})`).catch(()=>{})};
+  // Et spill valgt på oppgavelinjen kommer som --spill=<id>. Siden starter det bare hvis det står i Library.
+  const spillArg=A=>{const x=A.find(a=>/^--spill=[\w.%~!*'()-]{1,600}$/.test(a));try{return x?decodeURIComponent(x.slice(8)):''}catch{return''}};let vent=spillArg(process.argv),pause='',spiller=false;
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
   const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141416',symbolColor:'#d8d8dd',height:52}:{color:'#e9f0fd',symbolColor:'#3a3a41',height:52};
   // Feltet bak vindusknappene er gjennomsiktig, så det dimmes sammen med resten når en dialog er åpen.
@@ -23,7 +27,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
-  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
+  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
   // Appen het Alt mulig før. Gir appens egne snarveier og navnet i listen over installerte programmer nytt navn. Programfilen, id-en og mappene beholder det gamle.
   const nyttNavn=()=>{if(!win32||dev)return;const vår=f=>{try{return shell.readShortcutLink(f).target.toLowerCase()===process.execPath.toLowerCase()}catch{return false}};let endret=state.navn!=='MAYA';
     for(const d of[app.getPath('desktop'),path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs')])try{const a=path.join(d,'Alt mulig.lnk'),b=path.join(d,'MAYA.lnk');if(!fs.existsSync(a)||!vår(a))continue;if(!fs.existsSync(b))fs.renameSync(a,b);else if(vår(b))fs.rmSync(a);endret=true}catch(e){console.error(e)}
@@ -32,7 +36,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const killAll=()=>{for(const c of kids.values())c.kill();kids.clear()};
   // Lagrer først, og starter så på nytt eller avslutter.
   let flushed=false;const flush=()=>new Promise(r=>{const t=setTimeout(r,2500);ipcMain.once('avsluttet',()=>{clearTimeout(t);r()});send('avslutt')});
-  const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult').concat(vis?[]:['--skjult'])});app.quit()};
+  const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
@@ -40,10 +44,10 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
-  const quiet=async()=>{if(!next||quitting)return;if(!win.isVisible())return apply(false);
+  const quiet=async()=>{if(!next||quitting||spiller||state.auto===false)return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||next.files['core.js']!==bundle.files['core.js'])return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
   app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();flush().then(()=>{flushed=true;killAll();app.quit()})});
-  app.on('second-instance',show);app.on('window-all-closed',()=>{});
+  app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):show()});app.on('window-all-closed',()=>{});
   async function check(){
     asked=Date.now();
     const src=[];try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
@@ -131,12 +135,25 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     const b=i.toJPEG(82);if(!kopi(x))return u(b);await fs.promises.mkdir(LITE,{recursive:true});await fs.promises.writeFile(f,b).catch(()=>{});return u(b)};
   const stortbilde=async id=>{const x=BI.get(id);if(!x)return'';if((await fs.promises.stat(x.p)).size>6e7)return'';return`data:image/${/png$/i.test(x.p)?'png':/webp$/i.test(x.p)?'webp':'jpeg'};base64,`+(await fs.promises.readFile(x.p)).toString('base64')};
   // Lesingene siden kan be om, utenom vanlige filer.
-  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'stortbilde:':stortbilde},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
+  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   // Ber vinduet til ett program om å lukke seg, slik krysset gjør, så det kan spørre om å lagre. Bare et navn slipper inn, aldri en kommando, og programmet tvinges aldri.
   const lukk=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const kode='Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_LUKK -and $_.MainWindowHandle -ne 0}|ForEach-Object{[void]$_.CloseMainWindow()}';
     const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',kode],{windowsHide:true,stdio:'ignore',env:{...process.env,MAYA_LUKK:n}});p.on('error',nei);p.on('exit',()=>ja())});
+  // Spillene du spilte sist, i menyen på oppgavelinjen. Har du fjernet et av dem der, legges det ikke inn igjen.
+  const spilliste=t=>{const L=JSON.parse(t).filter(x=>x&&typeof x.id==='string'&&x.id.length<200&&typeof x.n==='string'&&x.n);if(!win32)return true;const bort=new Set((app.getJumpListSettings().removedItems||[]).map(x=>x.args)),items=L.map(x=>({type:'task',title:x.n.slice(0,80),description:`Start ${x.n.slice(0,80)}`,program:process.execPath,args:'--spill='+encodeURIComponent(x.id),iconPath:/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(x.p)&&fs.existsSync(x.p)?x.p:process.execPath,iconIndex:0})).filter(x=>!bort.has(x.args)).slice(0,5);
+    if(!items.length){app.setJumpList(null);return true}if(app.setJumpList([{type:'custom',name:'Your games',items}])!=='ok')app.setJumpList([{type:'tasks',items}]);return true};
+  // Daglig kopi på en disk du har valgt. De sju siste beholdes, og bare filer MAYA selv har laget, byttes ut.
+  const diskkopi=async d=>{if(!/^[a-z]:$/i.test(d))throw Error('EINVAL: disk');const M=dev?path.join(HOME,'disk-'+d[0]):path.join(d+'\\','MAYA backup'),n=new Date,f=path.join(M,`MAYA ${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`);
+    await fs.promises.mkdir(M,{recursive:true});await fs.promises.copyFile(path.join(DATA,'data.json'),f+'.tmp');await fs.promises.rename(f+'.tmp',f);
+    for(const g of(await fs.promises.readdir(M)).filter(x=>/^MAYA \d{4}-\d\d-\d\d\.json$/.test(x)).sort().slice(0,-7))await fs.promises.rm(path.join(M,g),{force:true});return true};
   const special=(p,d)=>{
+    if(p==='gjem:'){win.hide();return true}
+    if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
+    if(p==='spiller:'){spiller=d==='1';if(!spiller)quiet();return true}
+    if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
+    if(p==='spilliste:')return spilliste(String(d));
+    if(p==='diskkopi:')return diskkopi(String(d));
     if(p==='lukk:')return lukk(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
@@ -156,8 +173,8 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
         p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('exit',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
-      // Butikkene starter sine egne spill. Bare disse to adressene slipper gjennom, med id-er og ingenting annet.
-      if(c==='rundll32.exe'&&/^(steam:\/\/rungameid\/\d{1,20}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
+      // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
+      if(c==='rundll32.exe'&&/^(steam:\/\/rungameid\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
       if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.on('error',e=>send('barn',id,'error',{message:e.message}));p.unref();return}
       throw Error('EPERM: not allowed');
@@ -176,7 +193,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
     win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find the app next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('focus',()=>{if(Date.now()-asked>MIN)check()});
-    if(!process.argv.includes('--skjult'))win.once('ready-to-show',show);
+    if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
     win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('MAYA');tray.on('click',show);menu();setTimeout(nyttNavn,5e3);
     setTimeout(check,dev?1500:2e4);setInterval(check,5*MIN);
   });
