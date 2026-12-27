@@ -11,13 +11,14 @@ function skrivefeil(q,o){
 // Én feil i korte ord og to i lange. Første bokstav må stemme, ellers blir det for mange gale treff.
 const nesten=(q,n)=>{const f=q.length<4?0:q.length<8?1:2,O=n.toLowerCase().split(/[^\p{L}\p{N}’']+/u).filter(Boolean);return f>0&&O.some((_,i)=>{const o=O.slice(i).join(' ');return o[0]===q[0]&&skrivefeil(q,o)<=f})};
 // Før du skriver noe, står de siste spillene dine klare.
-const siste=()=>{const uke=group(6,0,'c:Spill','a'),N=[...new Set(gameSess().map(x=>x.n).reverse())].slice(0,4);return N.length?[['Played lately',N.map(n=>[ico(n),n,uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilOkter(n)])]]:[]};
-const tilOkter=n=>()=>{game=n;shown=30;if(location.hash==='#okter')draw();else location.hash='okter'};
+const siste=()=>{const uke=group(6,0,'c:Spill','a'),N=[...new Set(gameSess().map(x=>x.n).reverse())].slice(0,4);return N.length?[['Played lately',N.map(n=>[ico(n),n,uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n)])]]:[]};
+let sok=false; // siden til et spill ble åpnet fra søket
+const tilSide=n=>()=>{sok=true;location.hash=sideAdr(n);if(sideNavn===n)sok=false};
 const treff=q=>{const kort=q.replace(/\s+/g,''),G=finnTreff(n=>n.toLowerCase().includes(q)||kort.length>1&&forbokst(n).startsWith(kort));return G.length?G:finnTreff(n=>nesten(q,n))};
 function finnTreff(m){
   const gå=h=>()=>{if(location.hash==='#'+h)draw();else location.hash=h},sy=i=>`<span class="sy">${ic(i)}</span>`,L=store.links.filter(l=>m(l.n)),B=synlige().filter(x=>x.s==='ok'&&m(x.n)&&!L.some(l=>likt(l.n)===likt(x.n))),navn=new Set([...L,...B].map(l=>l.n.toLowerCase()));
-  return[['Games',samling().filter(x=>x.m>=1&&m(x.n)).slice(0,4).map(x=>[ico(x.n),x.n,dur(x.m),tilOkter(x.n)])],
+  return[['Games',samling().filter(x=>x.m>=1&&m(x.n)).slice(0,4).map(x=>[ico(x.n),x.n,dur(x.m),tilSide(x.n)])],
     ['Open',[...L.map(l=>[ico(l.n),l.n,vis(l.g||''),()=>launch(l)]),...start.filter(a=>m(a.n)&&!navn.has(a.n.toLowerCase())).map(a=>[ico(a.n),a.n,'',()=>launch({n:a.n,u:'app:'+a.id})]),...B.map(x=>[spillIko(x),x.n,x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x)])].slice(0,5)],
-    ['Pages',PAGES.filter(p=>m(p[1])).slice(0,4).map(p=>[sy(p[2]),p[1],'',gå(p[0])])],
+    ['Pages',[...PAGES,['uka','Your week','calendar'],['jakten','Your hunt','layers']].filter(p=>m(p[1])).slice(0,4).map(p=>[sy(p[2]),p[1],'',gå(p[0])])],
     ['Open a whole group',[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(vis(g))))].slice(0,2).map(g=>[sy('play'),vis(g),fl(store.links.filter(l=>l.g===g).length,'shortcut'),()=>openAll(g)])]].filter(g=>g[1].length);
 }

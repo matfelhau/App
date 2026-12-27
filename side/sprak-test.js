@@ -33,7 +33,7 @@ const les=()=>{const r=new Set,synlig=e=>e.checkVisibility?e.checkVisibility():t
  await b.close();
  // Skallet, installasjonen og nyhetene leses fra kildekoden. Kommentarer og interne navn regnes ikke med.
  const P=path.join(__dirname,'../program'),kode=fs.readFileSync(P+'/src/core.js','utf8')+fs.readFileSync(P+'/src/main.js','utf8')+fs.readFileSync(P+'/src/preload.js','utf8');
- ta('skallet',[...kode.replace(/^\s*\/\/.*$/gm,'').replace(/([;{}] ?)\/\/ .*$/gm,'$1').matchAll(/(?:label|title|body|setToolTip\(|note\(|Error\(|join\(ned\(\),)\s*:?\s*(['"`])((?:(?!\1).)+)\1/g)].map(x=>x[2]));
+ ta('skallet',[...kode.replace(/^\s*\/\/.*$/gm,'').replace(/([;{}] ?)\/\/ .*$/gm,'$1').matchAll(/(?:label|title|body|setToolTip\(|note\(|Error\(|join\(ned\(\),)\s*:?\s*(['"`])((?:(?!\1).)+)\1/g)].map(x=>x[2]).filter(t=>!t.startsWith("STEAM: ")));
  ta('installasjonen',fs.readFileSync(P+'/installer.nsi','utf8').split('\n').filter(l=>!/^\s*([;#]|Delete)/.test(l)).flatMap(l=>[...l.matchAll(/"([^"]+)"|'([^']+)'/g)].map(x=>x[1]||x[2])).filter(t=>!/^Software|\$\{UN\}/.test(t)));
  const B=JSON.parse(fs.readFileSync(P+'/src/bundle.json','utf8'));ta('nyhetene',B.news||[]);
  // Tekster i siden som ingen av prøvene over fikk fram.

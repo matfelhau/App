@@ -25,7 +25,7 @@ function kurve(P,hva,des){
 function marked(){
   const K=kurser();ryddMarked(K);const G=[...K.keys()].filter(g=>catOf(g)==='Spill').sort((a,b)=>naa(K,b)-naa(K,a)),H=handler(),igår=g=>K.get(g).at(-2)??10,V=verdi(K),U=ubrukt();
   const under='Buy the games you will play. Sell the ones you forget.',bytt=(k,n)=>H.length?`<button class="bt" data-do="mvis" data-id="${k}">${n}</button>`:'';
-  if(!G.length)return[under,`<section>${hdr('Game Market','Every game you play gets a price')}${empty('Prices appear when you have played.')}</section>`];
+  if(!G.length)return[under,`<section>${hdr('Game Market','Every game you play gets a price')}${tomSide('coins','No prices yet','Prices appear when you have played.',seSpill)}</section>`];
   if(!G.includes(aksje))aksje=G[0];const beste=[...G].sort((a,b)=>naa(K,b)/igår(b)-naa(K,a)/igår(a))[0],opp=G.filter(g=>naa(K,g)>igår(g)).length,p=naa(K,aksje),har=eier(aksje);antall=Math.max(1,antall);
   const L=K.get(aksje).slice(-30),min=store.days[key(dayAt(0))]?.a[aksje]||0,rest=Math.ceil(HOLDE(igår(aksje))-min-1e-6);
   const topp=(t,s,v)=>hdr(t,s,`<b class="pris">${v}</b>`),rad=(a,b)=>`<div class="tr"><span>${a}</span><b>${b}</b></div>`;
@@ -37,8 +37,8 @@ function marked(){
   (mvis==='c'&&H.length?C():T())+`<section class="tb mk">${hdr('All games','A price falls at midnight and rises while you play')}${table(['Game','Price','Since yesterday','Last 30 days','You own'],G.map(g=>{const e=eier(g);return[`<button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&mvis==='t'}">${name(g)}</button>`,ett(naa(K,g)),pst(naa(K,g),igår(g)),mini(K.get(g)),e?`<b>${nf(e)}</b>, worth ${nf(e*naa(K,g))}`:'–']}),'')}</section>`];
 }
 // Fanene i Challenges
-let fane='norge';try{const f=localStorage.getItem('altmulig-fane');if(f==='league'||f==='market')fane=f}catch{}
-function utfordringer(){const[u,h]=fane==='norge'?norgeside():fane==='league'?ligaside():marked();return['Challenges',u,`<div class="ss" role="group" aria-label="Challenge">${[['norge','Across Norway'],['market','Game Market'],['league','League']].map(([k,n])=>`<button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${n}</button>`).join('')}</div>`,h]}
+let fane='norge';try{const f=localStorage.getItem('altmulig-fane');if(['league','market','fantasy','pass'].includes(f))fane=f}catch{}
+function utfordringer(){const[u,h]=fane==='norge'?norgeside():fane==='league'?ligaside():fane==='fantasy'?fantasyside():fane==='pass'?passide():marked();return['Challenges',u,`<div class="ss" role="group" aria-label="Challenge">${[['norge','Across Norway'],['market','Game Market'],['league','League'],['fantasy','Fantasy'],['pass','Battle pass']].map(([k,n])=>`<button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${n}</button>`).join('')}</div>`,h]}
 // Kaster rader i datafilen som ikke har riktig form, så én ødelagt rad aldri kan stoppe appen.
 function renskUtfordringer(s){
   const tall=Number.isFinite,navn=L=>Array.isArray(L)?[...new Set(L.filter(n=>typeof n==='string'&&n))]:null,dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -47,7 +47,7 @@ function renskUtfordringer(s){
   const l=s.league;if(l===undefined||l===null)return;if(!obj(l)||!dag(l.uke)||!navn(l.lag)||!Array.isArray(l.hist)){s.league=null;return}
   l.lag=navn(l.lag);l.ut=obj(l.ut)?Object.fromEntries(Object.entries(l.ut).filter(([,u])=>dag(u))):{};l.hist=l.hist.filter(h=>obj(h)&&dag(h.u)&&navn(h.L)?.length).map(h=>({...h,L:navn(h.L),m:typeof h.m==='string'?h.m:''}));
 }
-function nyttSpillnavn(s,g,n){for(const y in s.serier||{}){const L=s.serier[y];if(!L.some(x=>x[0]===n))for(const x of L)if(x[0]===g)x[0]=n}if(Array.isArray(s.market))for(const x of s.market)if(x[1]===g)x[1]=n;const l=s.league,b=L=>[...new Set(L.map(x=>x===g?n:x))];if(l&&Array.isArray(l.lag)&&Array.isArray(l.hist)){l.lag=b(l.lag);for(const h of l.hist){h.L=b(h.L);if(h.m===g)h.m=n}}}
+function nyttSpillnavn(s,g,n){const F=s.fantasy,bytt=L=>Array.isArray(L)?[...new Set(L.map(x=>x===g?n:x))]:L;if(F&&typeof F==='object'){F.lag=bytt(F.lag);F.neste=bytt(F.neste);for(const h of Array.isArray(F.hist)?F.hist:[])if(h)h.L=bytt(h.L)}for(const p of Array.isArray(s.pass)?s.pass:[])if(p?.n===g)p.n=n;if(s.jakt?.n===g)s.jakt.n=n;if(s.merker&&has(s.merker,g)){if(!has(s.merker,n))s.merker[n]=s.merker[g];delete s.merker[g]}if(has(s.foer||{},g)){s.foer[n]=Math.max(s.foer[n]||0,s.foer[g]);delete s.foer[g]}if(Array.isArray(s.steam))s.steam=[...new Set(s.steam.map(x=>x===g?n:x))];for(const k in s.mnd||{})if(s.mnd[k].n===g)s.mnd[k].n=n;for(const y in s.serier||{}){const L=s.serier[y];if(!L.some(x=>x[0]===n))for(const x of L)if(x[0]===g)x[0]=n}if(Array.isArray(s.market))for(const x of s.market)if(x[1]===g)x[1]=n;const l=s.league,b=L=>[...new Set(L.map(x=>x===g?n:x))];if(l&&Array.isArray(l.lag)&&Array.isArray(l.hist)){l.lag=b(l.lag);for(const h of l.hist){h.L=b(h.L);if(h.m===g)h.m=n}}}
 const MDO={
   fane:k=>{fane=k;try{localStorage.setItem('altmulig-fane',k)}catch{}draw();$('main').scrollTo(0,0)},
   mvis:k=>{mvis=k;draw()},maksje:g=>{aksje=g;antall=1;mvis='t';draw();$('main').scrollTo({top:0,behavior:'smooth'})},mant:d=>{antall=Math.max(1,antall+ +d);draw()},
