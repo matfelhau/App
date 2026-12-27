@@ -1,12 +1,13 @@
 /* Rammen rundt siden: pilene og stien øverst, menyen med levende tall, og statuslinjen nederst. Settes inn foran start.js av build.py. */
 /* ---------- Pilene og stien ---------- */
-const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy',pass:'Battle pass'};
+const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy',pass:'Battle pass'};
 // Stien er alltid den samme for en side, uansett hvordan du kom dit. Hvert ledd er [navn, adresse, det som skal åpnes først].
 function sti(){
   const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={uka:['oversikt','Your week'],snart:['oversikt','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
+  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
   if(page==='musikk'){const a=msArtist();return a?[[...P('musikk'),'muover'],[MUFANER.muart,'musikk','muart'],[artNavnet(a)]]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
@@ -27,7 +28,7 @@ function likGjor(a,b){
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
 function huskFane(){
-  const f=page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()?muFane:'';if(!f||history.state?.sf===f)return;
+  const f=page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()?muFane:page==='ai'&&!aiHer()?aiFane:'';if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f)){if(muFane===f)return;muFane=f}else return;if(samme)draw()});
@@ -40,7 +41,7 @@ function tegnSti(){
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
 const kortTid=m=>m<1?'':egenTid(m)||(m<60?`${Math.floor(m)} min`:`${Math.floor(m/60)} h ${p2(Math.floor(m%60))}`);
 const menyTall={
-  spill:()=>kortTid(iDag('c:Spill')),'pc-tid':()=>kortTid(iDag('')),musikk:()=>kortTid(add(lyDag(key(Date.now())).map(x=>x.m))/60),okter:()=>{const SK=skjulteNavn(),n=gameSess().filter(x=>key(x.e)===key(Date.now())&&!SK.has(likt(x.n))).length;return n?n+' today':''},
+  spill:()=>kortTid(iDag('c:Spill')),'pc-tid':()=>kortTid(iDag('')),musikk:()=>kortTid(add(lyDag(key(Date.now())).map(x=>x.m))/60),ai:()=>{const v=(AINAA?.L||[]).filter(r=>aiKol(r)==='vent').length,j=new Set(ais.filter(x=>Date.now()-x.t<12e4).map(x=>x.a+x.id)).size;return v?`<em>${v} ${v===1?'waits':'wait'}</em>`:j?`${j} working`:kortTid(iDagAi(0))},okter:()=>{const SK=skjulteNavn(),n=gameSess().filter(x=>key(x.e)===key(Date.now())&&!SK.has(likt(x.n))).length;return n?n+' today':''},
   // Kort som er nye siden du sist så på beskjedene.
   samlekort:()=>{const n=(Array.isArray(store.varsler)?store.varsler:[]).filter(v=>v?.t==='kort'&&!v.l&&!v.lest).length;return n?`<em>${n} new</em>`:''},
   challenges:()=>{const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,G=aapentSpill();if(!l||l.lag.length<3||!G||!l.lag.includes(G.n)||skjulteNavn().has(likt(G.n)))return'';return plass(stilling(l,l.uke).findIndex(t=>t.n===G.n)+1)}};

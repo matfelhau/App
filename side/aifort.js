@@ -10,13 +10,13 @@ async function aiGjor(id,hva,velg){
   const w=aiAlleOkter().find(o=>o.id===id)?.w||'';
   if(s==='ok'){if(hva!=='mappe')say(hva==='ny'?`Opening a new session in ${velg?'the folder':aiW(w)}.`:`Opening the session in ${velg?'the folder':aiW(w)}.`)}
   else if(s==='opptatt')say('This session is still working, or it stopped less than two minutes ago.');
-  else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='pc-tid'||pcFane!=='pcai')AIDO.ais()}
-  if(page==='pc-tid')draw();
+  else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='ai')AIDO.ais()}
+  if(page==='ai')draw();
 }
 // Programmet husker mappen til hver økt, for loggen er borte etter omtrent en måned. Id-ene sendes når det er kommet nye, og ikke mens du spiller. Økter fra før du slettet alt, er ikke med.
 let aiSendt='';
 function aiHusk(){if(!own||!loaded||playing())return;const t=ais.filter(x=>x.t>=(store.fra||0)).map(x=>x.a+x.id).filter(x=>/^[cx][0-9a-f]{12}$/.test(x)).slice(0,400).sort().join();if(!t||t===aiSendt)return;aiSendt=t;skall('aimapper',t)}
-const aiAlleOkter=()=>aiOkter(Math.max(0,age()),0);
+const aiAlleOkter=()=>aiOkter(Math.max(0,aiAlder()),0);
 // Hva som mangler, over øktene i prosjektet det gjelder.
 function aiMangler(L){
   const f=aiMelding;if(!f||!L.some(o=>o.id===f.id))return'';const andre=L.find(o=>o.id!==f.id&&o.id[0]===f.id[0]&&Date.now()-o.e<12096e5),P=aiProg(f.id);

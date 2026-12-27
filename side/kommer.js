@@ -33,7 +33,7 @@ function kommerSide(x){
 }
 const slippMed=id=>(store.slipp||[]).find(x=>x.id===id);
 function slippSlutt(id){
-  const x=slippMed(id);if(!x)return;const i=store.slipp.indexOf(x);store.slipp=store.slipp.filter(y=>y!==x);undone=()=>store.slipp.splice(i,0,x);save();if(page==='spill'&&sideNavn&&likt(sideNavn)===likt(x.n))KMDO.tilko();else draw();say(`You no longer follow ${x.n}.`,true);
+  const x=slippMed(id);if(!x)return;const i=store.slipp.indexOf(x),nei=store.slippnei;store.slipp=store.slipp.filter(y=>y!==x);if(x.s)store.slippnei=[...(nei||[]).filter(s=>s!==x.s),x.s].slice(-500);undone=()=>{store.slipp.splice(i,0,x);store.slippnei=nei};save();if(page==='spill'&&sideNavn&&likt(sideNavn)===likt(x.n))KMDO.tilko();else draw();say(`You no longer follow ${x.n}.`,true);
 }
 // Menyen på et spill du følger. Et spill som er ute og ligger på PC-en, har den vanlige menyen på siden sin.
 function slippMeny(e){

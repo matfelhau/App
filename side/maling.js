@@ -45,15 +45,21 @@ function SpillListe([string]$steam,[string]$epic,[string]$epic2,[string[]]$hoyo,
   foreach($k in @(Get-ChildItem $hoyo -Recurse -ErrorAction SilentlyContinue)){ $d=[string]$k.GetValue('GameInstallPath'); $n=$h[($k.PSChildName -split '_')[0]]; if($d -and $n){ & $legg 'HoYoPlay' $n $d $k.PSChildName 0 $true } } }catch{};
  try{ foreach($p in @(Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { $_.InstallLocation -and -not $_.IsFramework -and (Test-Path -LiteralPath (Join-Path $_.InstallLocation 'MicrosoftGame.config')) })){ $a=@($apper | Where-Object { $_.id -like ($p.PackageFamilyName+'!*') })[0]; if($a){ & $legg 'Xbox' $a.n $p.InstallLocation $a.id 0 $true } } }catch{};
  ,@($ut) };
+function EgneSpill([string[]]$rot,[string[]]$exe){ $fant=@{}; $sett=@{}; $ut=New-Object Collections.ArrayList; $nei=@($env:ProgramFiles,[Environment]::GetEnvironmentVariable('ProgramFiles(x86)'),$env:ProgramData,$env:LOCALAPPDATA,$env:APPDATA,$env:USERPROFILE,(Join-Path $env:LOCALAPPDATA 'Programs') | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') });
+ $se={ param($d) if($sett[$d] -or $sett.Count -gt 4000){ return }; $sett[$d]=1; try{ if([IO.File]::Exists($d+'\UnityPlayer.dll')){ foreach($f in [IO.Directory]::GetFiles($d,'*.exe')){ if([IO.Directory]::Exists($f.Substring(0,$f.Length-4)+'_Data')){ $fant[$f]=1 } } }; $w=$d+'\Binaries\Win64'; if([IO.Directory]::Exists($w)){ foreach($f in [IO.Directory]::GetFiles($w,'*-Shipping.exe')){ $fant[$f]=1 } } }catch{} };
+ foreach($p in $exe){ try{ & $se ([IO.Path]::GetDirectoryName($p)); if($p -match '-Shipping\.exe$'){ $fant[$p]=1 } }catch{} };
+ foreach($d in @($rot | ForEach-Object { ([string]$_).Replace('/','\').Trim([char]34,[char]32).TrimEnd('\') } | Where-Object { $_ -match '^[a-z]:\\.' -and $_ -notmatch '^[a-z]:\\Windows(\\|$)|\\(steamapps|WindowsApps|Microsoft[^\\]*)(\\|$)' -and $nei -notcontains $_ } | Sort-Object -Unique)){ try{ if(-not [IO.Directory]::Exists($d)){ continue }; & $se $d; foreach($a in @([IO.Directory]::GetDirectories($d) | Select-Object -First 40)){ & $se $a; foreach($c in @([IO.Directory]::GetDirectories($a) | Select-Object -First 40)){ & $se $c } } }catch{} };
+ foreach($f in @($fant.Keys | Sort-Object | Select-Object -First 300)){ $v=$null; try{ $v=[Diagnostics.FileVersionInfo]::GetVersionInfo($f) }catch{}; $n=[string]$v.ProductName; if(-not $n.Trim()){ $n=[string]$v.FileDescription }; [void]$ut.Add(@{p=$f;n=$n.Trim()}) };
+ ,@($ut) };
 $names=@{}; $dirs=@{}; $i=-1;
 while($true){ $i++;
  $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag=''; $kn='';
  if($id -gt 0){ $n=[string](Get-Process -Id $id).ProcessName; $key=[string]$id+$n; $x=$names[$key];
-  if(-not $x){ $path=''; try{ $path=[string][AltMulig.Win]::PathOf($id) }catch{}; if(-not $path){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath }; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $x=@{p=$path;d=$d}; $names[$key]=$x };
+  if(-not $x){ $path=''; try{ $path=[string][AltMulig.Win]::PathOf($id) }catch{}; if(-not $path){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath }; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $un=0; try{ if($path -and [IO.File]::Exists((Join-Path (Split-Path $path) 'UnityPlayer.dll'))){ $un=1 } }catch{}; $x=@{p=$path;d=$d;u=$un}; $names[$key]=$x };
   if($n -match '^javaw?$'){ if([AltMulig.Win]::Title() -match 'Minecraft'){$tag='Minecraft'} }
   elseif($n -match '^(chrome|msedge|firefox|brave|opera|vivaldi|arc|zen)$'){ $tit=[string][AltMulig.Win]::Title(); $ns=$nsfast; $kand=''; try{ foreach($r in [IO.File]::ReadAllLines($nsfil)){ if($r.StartsWith('?')){ $kand=$r.Substring(1) }elseif($r){ $ns+=$r } } }catch{}; $tag=[string](Nettsted $tit $ns); if($kand -and (Nettsted $tit @($kand))){ $kn=$kand } } };
  $m=0; $mq=''; if($musok){ try{ [AltMulig.Mus]::Fri([IO.File]::ReadAllText($musfil)) }catch{}; $m=[int][AltMulig.Mus]::Take(); $mq=[string][AltMulig.Mus]::Del };
- Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq;kn=$kn};
+ Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq;kn=$kn;u=[int]$x.u};
  if($i % 3 -eq 0){ try{ $sf=[IO.File]::ReadAllText($sangfil); if($sf -eq '2' -or ($sf -eq '1' -and $i % 6 -eq 3)){ Sang $i } }catch{} };
  if($i % 3 -eq 0){ $o=Get-CimInstance Win32_OperatingSystem; $c=(Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter 'Name=''_Total''').PercentProcessorTime; $g=$null; $gs=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -Filter 'Name like ''%engtype_3D'''); if($gs.Count){ $g=[int][Math]::Min(100,($gs | Measure-Object UtilizationPercentage -Sum).Sum) };
   $pr=@(Get-Process); $top=@($pr | Group-Object ProcessName | ForEach-Object { @{n=$_.Name;m=[int](($_.Group | Measure-Object WorkingSet64 -Sum).Sum/1MB)} } | Sort-Object { $_.m } -Descending | Select-Object -First 6);
@@ -62,8 +68,8 @@ while($true){ $i++;
   $ds=@(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object { $_.Size } | ForEach-Object { @{n=$_.DeviceID;f=[int]($_.FreeSpace/1GB);s=[int]($_.Size/1GB)} });
   if($o){ Send @{k='i';cpu=$cpu;gpu=$gpu;ram=[int]($o.TotalVisibleMemorySize/1MB);up=[int]((Get-Date)-$o.LastBootUpTime).TotalHours;disks=$ds} } };
  if($i % 6 -eq 0){ $h=$env:USERPROFILE; if(-not $h){$h=$env:HOME}; $cc=$env:CLAUDE_CONFIG_DIR; if(-not $cc){$cc=Join-Path $h '.claude'}; $cx=$env:CODEX_HOME; if(-not $cx){$cx=Join-Path $h '.codex'}; $lim=(Get-Date).AddDays(-14);
-  $fs=@(Get-ChildItem (Join-Path $cc 'projects/*/*.jsonl') -File | ForEach-Object { @{a='c';f=$_} }) + @(Get-ChildItem (Join-Path $cx 'sessions') -Recurse -Filter 'rollout-*.jsonl' -File | ForEach-Object { @{a='x';f=$_} });
-  $l=@($fs | Where-Object { $_.f.LastWriteTime -gt $lim } | ForEach-Object { $f=$_.f; $w=$dirs[$f.FullName]; if($w -eq $null){ $w=''; try{ $s=New-Object IO.FileStream($f.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]7); $b=New-Object byte[] 65536; $r=$s.Read($b,0,65536); $s.Close(); if($u.GetString($b,0,$r) -match '\x22cwd\x22:\x22((?:[^\x22\\]|\\.)*)\x22'){ $w=($Matches[1] -split '[\\/]+' | Where-Object { $_ } | Select-Object -Last 1) } }catch{}; if($w -or $f.Length -gt 65536){ $dirs[$f.FullName]=[string]$w } }; @{a=$_.a;id=$f.BaseName.Substring([Math]::Max(0,$f.BaseName.Length-12));t=[long]($f.LastWriteTimeUtc-[datetime]'1970-01-01').TotalMilliseconds;s=[long]($f.CreationTimeUtc-[datetime]'1970-01-01').TotalMilliseconds;w=[string]$w} });
+  $ag=@{}; Get-ChildItem (Join-Path $cc 'projects/*/*/subagents') -Recurse -Filter 'agent-*.jsonl' -File | ForEach-Object { if($_.FullName -match '[\\/]([^\\/]+)[\\/]subagents[\\/]' -and (-not $ag[$Matches[1]] -or $ag[$Matches[1]] -lt $_.LastWriteTimeUtc)){ $ag[$Matches[1]]=$_.LastWriteTimeUtc } }; $fs=@(Get-ChildItem (Join-Path $cc 'projects/*/*.jsonl') -File | ForEach-Object { @{a='c';f=$_} }) + @(Get-ChildItem (Join-Path $cx 'sessions') -Recurse -Filter 'rollout-*.jsonl' -File | ForEach-Object { @{a='x';f=$_} });
+  $l=@($fs | Where-Object { $_.f.LastWriteTime -gt $lim } | ForEach-Object { $f=$_.f; $sk=$f.LastWriteTimeUtc; if($_.a -eq 'c' -and $ag[$f.BaseName] -gt $sk){ $sk=$ag[$f.BaseName] }; $w=$dirs[$f.FullName]; if($w -eq $null){ $w=''; try{ $s=New-Object IO.FileStream($f.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]7); $b=New-Object byte[] 65536; $r=$s.Read($b,0,65536); $s.Close(); if($u.GetString($b,0,$r) -match '\x22cwd\x22:\x22((?:[^\x22\\]|\\.)*)\x22'){ $w=($Matches[1] -split '[\\/]+' | Where-Object { $_ } | Select-Object -Last 1) } }catch{}; if($w -or $f.Length -gt 65536){ $dirs[$f.FullName]=[string]$w } }; @{a=$_.a;id=$f.BaseName.Substring([Math]::Max(0,$f.BaseName.Length-12));t=[long]($sk-[datetime]'1970-01-01').TotalMilliseconds;s=[long]($f.CreationTimeUtc-[datetime]'1970-01-01').TotalMilliseconds;w=[string]$w} });
   Send @{k='a';l=$l} };
  if($i % 120 -eq 0){ $ap=@(Get-StartApps | ForEach-Object { @{n=$_.Name;id=$_.AppID} }); $st=[string](Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath; Send @{k='b';l=(SpillListe $st (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests') (Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2\installations.jsonl') @('HKCU:\Software\Cognosphere\HYP','HKCU:\Software\miHoYo\HYP') $ap)} };
  if($i -eq 0){ Send @{k='s';l=$ap};
@@ -71,6 +77,11 @@ while($true){ $i++;
   $q+=@(Get-ChildItem 'HKCU:\Software\Cognosphere\HYP\*','HKCU:\Software\miHoYo\HYP\*' | ForEach-Object { $_.GetValue('GameInstallPath') } | Where-Object { $_ } | ForEach-Object { Get-ChildItem (Join-Path $_ '*.exe') } | ForEach-Object { $_.FullName });
   $q+=@(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' | ForEach-Object { [string]$_.GetValue('DisplayIcon') -replace ',-?\d+$','' -replace '\x22','' });
   Send @{k='p';g=$g;l=@($q | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' } | Sort-Object -Unique | Where-Object { Test-Path -LiteralPath $_ })} };
+ if($i % 720 -eq 2){ try{ $av=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and $_.SystemComponent -ne 1 });
+  $mapper=@($av | ForEach-Object { if($_.InstallLocation){ [string]$_.InstallLocation }else{ $ik=([string]$_.DisplayIcon -replace ',-?\d+$','').Trim([char]34); if($ik -match '^[a-z]:\\.+\\'){ $ik.Substring(0,$ik.LastIndexOf('\')) } } }); $sni=@($ap | ForEach-Object { [string]$_.id } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' });
+  try{ $ws=New-Object -ComObject WScript.Shell; foreach($sk in 'Desktop','CommonDesktopDirectory','Programs','CommonPrograms'){ $sd=[Environment]::GetFolderPath($sk); if($sd){ $sni+=@(Get-ChildItem -LiteralPath $sd -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 400 | ForEach-Object { try{ [string]$ws.CreateShortcut($_.FullName).TargetPath }catch{} } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }) } } }catch{};
+  $mapper+=@($sni | ForEach-Object { $_.Substring(0,$_.LastIndexOf('\')) });
+  Send @{k='x';l=(EgneSpill $mapper @(@($q)+$sni | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }));r=@($av | Where-Object { $_.InstallLocation -and $_.DisplayName } | ForEach-Object { @{p=([string]$_.InstallLocation).Replace('/','\').Trim([char]34).TrimEnd('\');n=[string]$_.DisplayName} })} }catch{ Send @{k='x';l=@();r=@();f=[string]$_} } };
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
@@ -78,18 +89,19 @@ function take(line){
   if(m.k==='mu'){lySett(m);moSett(m)}if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
-  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!d.ai.includes(id)){d.ai.push(id);dirty=true}}aiHusk()}
+  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){d.ai.push(id);dirty=true}}aiHusk()}
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
+  else if(m.k==='x')egneSett(L(m.l),L(m.r));
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();hentArtist();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
   if(child||starting)return;starting=true;
   try{
     if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
-    if(!loaded){await load();hentAuto();hentDisk();settTast()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
+    if(!loaded){await load();hentAuto();hentDisk();settTast();oqStart()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
     if(!store.off){
       await friSkriv(true);await nsSkriv(true);await moSkriv(true);
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;
