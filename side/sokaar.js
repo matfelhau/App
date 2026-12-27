@@ -1,4 +1,4 @@
-/* Mer i svarene i søket: vinneren av hver måned under et år, og bildene fra ett spill, fire om gangen. Settes inn etter soksvar.js av build.py. */
+/* Mer i svarene i søket: året med vinneren av hver måned, bildene fra ett spill, en vanlig ukedag, og «close». Settes inn etter soksvar.js av build.py. */
 const TOPPSOK=/^(?:my )?(?:top(?: \d+)? games?|most played(?: games?)?)$/;
 // Tolv ruter. En måned før målingen startet, eller som ikke er kommet, er tom.
 function sqvAar(å){
@@ -21,3 +21,22 @@ function sqvBilder(q){
 }
 // Småbildene hentes slik som på Screenshots, og aldri mens et spill er foran.
 function sqvHent(){const E=$('hits').querySelectorAll('[data-sb]');if(!E.length)return;for(const e of E){e.synes=true;sbHent(e)}sbKjor()}
+// «fridays» og «valheim fridays»: snittet av de siste tolv, også dagene uten spill. Dager MAYA ikke var i gang, teller ikke med.
+function sqvUkedag(q){
+  const o=/^(?:my )?(?:(.+?)\s+(?:on )?)?(mon|tues|wednes|thurs|fri|satur|sun)days$/.exec(q);if(!o)return null;const n=o[1]&&!/^(all )?games$/.test(o[1])?svNavn(o[1]):'';if(o[1]&&!n&&!/^(all )?games$/.test(o[1]))return null;
+  const u=SVU.indexOf(o[2]+'day'),navn=SVU[u][0].toUpperCase()+SVU[u].slice(1)+'s',f=n?'a:'+n:'c:Spill',K=[],h=n?`${esc(vis(n))}, ${navn}`:navn;
+  for(let k=(new Date().getDay()-u+7)%7||7;k<=age()&&K.length<12;k+=7)if(store.days[key(dayAt(k))])K.push(k);
+  if(K.length<4)return{h,stor:'Not enough yet',ved:`MAYA needs four ${navn} first, and has ${K.length}`,fig:'',H:[]};
+  const snitt=add(K.map(k=>mins(k,f)))/K.length,G=new Map;if(!n)for(const k of K)for(const[a,m]of group(k,k,'c:Spill','a'))if(svSpill(a))G.set(a,(G.get(a)||0)+m/K.length);const R=rank(G).filter(g=>g[1]>=1),D=[...K].reverse(),top=Math.max(1,...D.map(k=>mins(k,f)));
+  const fig=snitt>=1?(R.length?svSoyler(R):'')+`<div class="svd" style="--c:${n?spillfarge(n):'var(--acc)'}">${D.map(k=>{const m=mins(k,f);return`<div data-tip="${esc(`${svLang(key(dayAt(k)))}\t${m>=1?dur(m):'No games'}`)}"><i style="height:${m>=1?Math.max(3,m/top*72):2}px"></i></div>`}).join('')}</div><p class="svf m"><span>${fmt(dayAt(D[0]),SH)}</span><span>${fmt(dayAt(D.at(-1)),SH)}</span></p>`:'';
+  return{h,stor:dur(snitt),ved:`on average, the last ${K.length}`,fig,H:[svRad('history',`See the last ${navn.slice(0,-1)}`,()=>svDagen(key(dayAt(K[0]))))]};
+}
+// «close» viser det som kan lukkes, det tyngste først. Ingen rad er valgt før du velger selv. Det lukkes slik krysset i vinduet gjør, og søket blir stående.
+function sqvLukk(q){
+  const o=/^close(?:\s+(.+))?$/.exec(q);if(!o)return null;const S=nSkjult(),M=new Map;for(const[n,m]of perf?.top||[])if(kanLukkes(n))M.set(n.toLowerCase(),[n,m]);for(const a of apneProg()){const n=demo?a:filnavn(a);if(!M.has(n.toLowerCase())&&kanLukkes(n))M.set(n.toLowerCase(),[n,0])}
+  const L=[...M.values()].map(([n,m])=>({n,m,v:visProsess(n)})).filter(x=>!S(x.v)&&(!o[1]||vis(x.v).toLowerCase().includes(o[1])||x.n.toLowerCase().startsWith(o[1]))).sort((a,b)=>b.m-a.m).slice(0,8);
+  if(!L.length)return o[1]?null:{h:'',under:'Close a program',tom:'Nothing here can be closed',H:[]};
+  return{h:'',under:'Close a program',enter:'Close',ingen:!o[1],H:L.map(({n,m,v})=>{const t=LUKKER.get(n.toLowerCase()),gaar=t&&Date.now()-t<12e3;return[ico(v),vis(v),gaar?'Closing …':t?'Still open. It may be asking if you want to save':m>=1024?nf(m/1024,1)+' GB':m?m+' MB':'',()=>{if(!gaar)LUKKDO.lukkprog(n);find();$('q').focus()},{bli:true}]})};
+}
+// Lista følger med mens den står åpen.
+const sqvNy=()=>{if($('sf').classList.contains('stor')&&!sokVed&&/^close\b/.test(q0()))find()};

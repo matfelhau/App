@@ -64,7 +64,7 @@ function sokSvar(q){
   let x;if(q==='play'||(x=/^play\s+(.+)$/.exec(q)))return svPlay(x?x[1]:'');if(q==='sessions')return svSiste();
   if(/^(longest( sessions?)?|records?|my records?)$/.test(q))return svRekord('');if(x=/^longest\s+(.+?)(?:\s+sessions?)?$/.exec(q)||/^(.+?)\s+(?:longest(?: session)?|record)$/.exec(q)){const n=svNavn(x[1]);if(n)return svRekord(n)}
   if(x=/^(?:days\s+)?(?:over|more than)\s+(\d+(?:[.,]\d+)?)\s*(h|hours?|hrs?|m|min|minutes?)?$/.exec(q)){const v=+x[1].replace(',','.')*(/^m/.test(x[2]||'')?1:60);if(v<1440)return svOver(v)}
-  const d=svDel(q);return d?svPeriode(d):sqvBilder(q);
+  const l=sqvLukk(q)||sqvUkedag(q);if(l)return l;const d=svDel(q);return d?svPeriode(d):sqvBilder(q);
 }
 /* ---------- Et utvalg i Sessions, åpnet fra søket ---------- */
 // svUt er {t: overskriften, D: dagene} eller {t, L: øktene, lengst først}. Det gjelder til du viser alt eller går til en annen side.
