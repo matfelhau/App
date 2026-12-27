@@ -22,7 +22,7 @@ function oppBygg(){
   const inni={tall:dagTall,dag:()=>D.dag,mest:()=>D.mest,pc:pcBand,spill:dineSpill,ko:koDel,liga:ligaDel,kort:kortDel};
   const ett=id=>{const h=inni[id](),hel=ODELER[id][1]===3;if(!oppRed)return hel?h:`<section>${h}</section>`;return`<div class="opd" draggable="true" data-del="${id}"><div class="opk"><span class="bt liten ikon" aria-hidden="true">${ic('grip')}</span><button class="bt liten ikon" data-do="delvis" data-id="${id}" aria-label="Hide ${ODELER[id][0]}" title="Hide">${ic('eye-off')}</button></div><div inert>${hel?h||`<section>${hdr(ODELER[id][0],'')}${empty('Nothing to show yet.')}</section>`:`<section>${h}</section>`}</div></div>`};
   for(let i=0;i<V.length;i++){const a=V[i],b=V[i+1],A=ODELER[a][1],B=b?ODELER[b][1]:3;if(A===3){ut.push(ett(a));continue}
-    const par=B<3&&A+B<=3;ut.push(`<div class="r ${a==='dag'||par&&b==='dag'?`dgr ${D.kl}`:''} ${!par?'alene':A===B?'lik':A<B?'bak':''}">${ett(a)}${par?ett(b):''}</div>`);if(par)i++}
+    const par=B<3&&A+B<=3;ut.push(`<div class="r ${[a,par?b:''].some(x=>x==='dag'||x==='mest')?`dgr ${D.kl}`:''} ${!par?'alene':A===B?'lik':A<B?'bak':''}">${ett(a)}${par?ett(b):''}</div>`);if(par)i++}
   return ut.join('')||`<section>${tomSide('layout-grid','Your Overview is empty','Everything is hidden. Add what you want to see.','<button class="bt bk" data-do="oppred">Add a box</button>')}</section>`;
 }
 function oppKnapp(){
