@@ -22,7 +22,7 @@ const ukeSpenn=u=>{const m=from(u),s=from(pluss(u,6));return`${fmt(m,m.getMonth(
 const ukeTittel=u=>{const d=dagerSiden(u);return d<7?'This week':d<14?'Last week':ukeSpenn(u)};
 // Den vanlige uka: snittet av de åtte ukene før, når minst fire av dem er målt. Den aller første teller bare hvis den er hel. Uka som pågår, måles mot like mange dager og timer. A er alle øktene for de valgte spillene.
 function vanligUke(u,A){
-  const M=new Set(Object.keys(store.days).filter(k=>add(Object.values(store.days[k].a))>=1).map(k=>mandag(+from(k)))),F=forsteUke(),f=Object.keys(store.days).sort()[0],hel=F===f?F:pluss(F,7),U=[1,2,3,4,5,6,7,8].map(i=>pluss(u,-7*i)).filter(k=>F&&k>=hel&&M.has(k));if(U.length<4)return null;
+  const F=forsteUke(),f=Object.keys(store.days).sort()[0],hel=F===f?F:pluss(F,7),U=[1,2,3,4,5,6,7,8].map(i=>pluss(u,-7*i)).filter(k=>F&&k>=hel&&harMaalt(k));if(U.length<4)return null;
   const nå=dagerSiden(u)<7,lengde=Date.now()-+from(u),sum=k=>{const a=+from(k),b=nå?a+lengde:+from(pluss(k,7));return add(A.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b)))},W=U.map(k=>[k,sum(k)]),v=add(W.map(w=>w[1]))/U.length,m=sum(u);return{W,v,m,nå,d:Math.round(m)-Math.round(v)};
 }
 let UKA=[];

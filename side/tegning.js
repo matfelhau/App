@@ -10,8 +10,8 @@ let feilet=false;function status(){
 }
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Update to ${v}`;nyUtgave(v);if(page==='innstillinger')soft()}
 function draw(){spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
-  status();const[t,s,c,h,H=t]=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
-  $('head').innerHTML=`<div><h1>${esc(H)}</h1><p class="m">${esc(enSetning(s))}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;sgHode();settInn();
+  status();const[t,s,c,h,H=t,p='']=V[page](),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
+  $('head').innerHTML=`<div><h1>${esc(H)}</h1><p class="m">${p||esc(enSetning(s))}</p></div><div class="ctl">${c}</div>`;$('view').innerHTML=h;sgHode();settInn();
   tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnSpillinje();tegnVarsler();ksVakt();
   document.querySelectorAll('[data-tip]').forEach(e=>e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\|/g,'').replace(/\t/g,' ')));if(f)[...document.querySelectorAll('#main '+f)].find(e=>!e.closest('[inert]'))?.focus({preventScroll:true});if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
