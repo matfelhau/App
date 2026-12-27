@@ -1,0 +1,26 @@
+/* Felles deler: utseendet på det som går igjen i hele appen, ett sted. Endres noe her, endres det overalt. Limes inn etter stil.css av build.py. */
+:root{
+  --d-hjorne:3px;                       /* avrunding på knapper, lister og felt */
+  --d-valgt:light-dark(#2f6df0,#3f7df0);/* det som er valgt */
+  --d-peker:light-dark(#eef3fe,#2a303d);/* det du peker på */
+  --d-skygge:0 14px 38px #0000002e;     /* alt som åpnes oppå siden */
+  --d-rad:36px;                         /* høyden på en linje i en liste */
+}
+/* Nedtrekkslister. Bruk <select> som før, eller sel() i klosser.js. Listen som åpnes, får dette av seg selv. */
+select,.sel select,::picker(select){appearance:base-select}
+select::picker-icon{content:"";width:6px;height:6px;margin-left:8px;border:solid;border-width:0 1.75px 1.75px 0;rotate:45deg;translate:0 -2px;opacity:.7}.sel select::picker-icon{display:none}
+select{display:inline-flex;align-items:center;text-align:left}
+/* Et langt navn kortes av med … både i knappen og i listen. */
+.sel select{white-space:nowrap}select>button{display:block;min-width:0;flex:1;padding:0;font:inherit;color:inherit;pointer-events:none}selectedcontent{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel:has(select:open){border-color:var(--acc);background:var(--card)}.sel>svg:last-child{transition:rotate .15s}.sel:has(select:open)>svg:last-child{rotate:180deg}
+.sel select:focus-visible{outline:2px solid var(--acc)}
+::picker(select){margin:7px 0;padding:6px;min-width:max(anchor-size(width),190px);max-width:min(340px,92vw);max-height:min(400px,62vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:var(--d-hjorne);box-shadow:var(--d-skygge)}
+select option{display:block;position:relative;min-height:0;height:var(--d-rad);padding:0 36px 0 10px;border-radius:var(--d-hjorne);background:none;color:var(--mid);font:400 13.5px/var(--d-rad) Geist,"Segoe UI",sans-serif;letter-spacing:-.005em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+select option+option{margin-top:1px}
+select option:is(:hover,:focus){background:var(--d-peker);color:var(--ink);outline:0}
+select option:checked{color:var(--ink);font-weight:500}
+select option::checkmark{content:"";position:absolute;right:13px;top:calc(50% - 5px);width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg}
+select option:not(:checked)::checkmark{visibility:hidden}
+/* Typene har fargen sin foran seg. */
+select.st option::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:var(--d-hjorne);background:var(--c)}
+@media(prefers-reduced-motion:no-preference){::picker(select){opacity:0;translate:0 -5px;transition:opacity .13s,translate .13s,display .13s allow-discrete,overlay .13s allow-discrete}::picker(select):popover-open{opacity:1;translate:0 0}@starting-style{::picker(select):popover-open{opacity:0;translate:0 -5px}}}
