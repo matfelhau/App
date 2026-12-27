@@ -29,9 +29,9 @@ function blGraf(K,g){
 }
 // Hvert sekund, fra prisTikk. Ingenting tegnes når siden er skjult, eller mens et spill er foran.
 function blTikk(K,g,v0){
-  const E=$('bll');if(!E||!blPaa())return;const nå=Math.floor(Date.now()/1e3);if(nå===blKlar)return;const ett1=nå===blKlar+1;blKlar=nå;blFyll(K,g,nå-1);blP.set(nå,v0);
+  const E=$('bll');if(!E||!blPaa())return;const nå=Math.floor(Date.now()/1e3);if(nå===blKlar)return;const gikk=nå-blKlar,ett1=gikk===1;blKlar=nå;blFyll(K,g,nå-1);blP.set(nå,v0);
   const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;s.innerHTML=blFlate(o);E.classList.toggle('n',!o.opp);
   const e=$('ble');e.style.transition=lik&&ett1?'':'none';e.style.top=nf2(o.y(o.slutt))+'%';e.lastChild.textContent=tre(o.slutt);$('blt').innerHTML=blTekst(o);
   if(lik&&ett1)s.animate([{transform:`translateX(${100/o.n}%)`},{transform:'none'}],{duration:1000});
-  for(const h of E.querySelectorAll('.hpk'))h.style.left=parseFloat(h.style.left)-100/o.n+'%';
+  for(const h of E.querySelectorAll('.hpk'))h.style.left=parseFloat(h.style.left)-gikk*100/o.n+'%';
 }
