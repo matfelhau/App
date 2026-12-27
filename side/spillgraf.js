@@ -94,7 +94,7 @@ const sgNyTid=n=>{if(sgTid&&!sgPerioder(n).some(q=>q[0]===sgTid))sgTid=sgPeriode
 const sgErSpill=x=>{const n=sideFor(x);return!has(store.apps,n)||catOf(n)==='Spill'};
 // Settes inn etter at toppen er tegnet, fordi overskriften på alle andre sider er ren tekst.
 function sgHode(){
-  if(page!=='spill'||!sideNavn)return;const x=medNavn(sideNavn),n=sideFor(x),h=document.querySelector('#head h1'),p=document.querySelector('#head p');if(!h||!p)return;
+  if(page!=='spill'||!sideNavn||komHer())return;const x=medNavn(sideNavn),n=sideFor(x),h=document.querySelector('#head h1'),p=document.querySelector('#head p');if(!h||!p)return;
   h.insertAdjacentHTML('beforeend',`<button class="sgj" data-do="sgbytt" id="sgbytt" aria-haspopup="menu" aria-label="Go to another game" title="Go to another game">${ic('chevron-down')}</button>`);
   const P=sgPerioder(n);if(P.length>1&&sgErSpill(x))p.insertAdjacentHTML('beforeend',`<button class="sgj sgtid" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for">${P.find(q=>q[0]===sgTid)?.[1]||'All time'}${ic('chevron-down')}</button>`);
 }
@@ -111,8 +111,8 @@ function sgLenke(l=null){
 }
 // Et spill settes på plass i i køen du ser på siden, den første.
 function sgKoInn(x,i){
-  const før=store.ko,A=store.alltid,a=iAlltid(x),koi=structuredClone(store.koi);if(iKo(x)>=0)return;koInn(vis(x.m||x.n));const ny=store.ko.at(-1),q=koer()[0].id,Q=store.ko.filter(n=>n!==ny&&koQ(n)===q),foran=Q[i],R=store.ko.filter(n=>n!==ny);R.splice(foran===undefined?R.length:R.indexOf(foran),0,ny);store.ko=R;if(a>=0)store.alltid=A.filter((_,j)=>j!==a);
-  undone=()=>{store.ko=før;store.alltid=A;store.koi=koi;koTid()};koLagre();say(`${x.n} is ${i?'in your queue':'first in your queue'}.`,true);
+  const u=koHusk(),a=iAlltid(x),q=koer()[0].id,n=vis(x.m||x.n);if(iKo(x)>=0)return;const foran=koForan(q)[i];koInn(n,q);koSett(n,{q,foer:foran});if(a>=0)store.alltid=store.alltid.filter((_,j)=>j!==a);const F=new Set(store.ko.filter(m=>!koErL(m)));undone=u;koLagre();
+  const ut=store.ko.find(m=>m!==n&&F.has(m)&&koErL(m));say(koErL(n)?`Your queue is full, so ${x.n} is in Later.`:`${x.n} is ${i?'in your queue':'first in your queue'}.${ut?` ${medNavn(ut).n} moved to Later.`:''}`,true);
 }
 // Året i stien: ukene i det året, eller de siste tolv når alt får plass der.
 function sgAaret(n){const å=sgMnd.slice(0,4),a=Math.min(Math.max(0,age()),-until(å+'-01-01')),b=Math.max(0,-until(å+'-12-31'));sgMnd='';sgListe=null;sgVindu=null;if(!sgKanBla(n))return;const N=sgLengde(n),til=Math.floor(b/7),l=Math.min(SGMAKS,N-til,Math.max(SGMIN,Math.ceil((a+1)/7)-til));if(l>=SGMIN&&(l>12||til))sgVindu={a:(til+l)*7-1,b:til*7}}
@@ -129,8 +129,8 @@ const SGDO={
     ...(has(store.apps,n)?[['timer','Count the time',()=>{const a=store.apps[n];store.apps[n]=teller?{...a,c:HIDE,u:1}:{...a,c:'Spill',u:1};undone=()=>store.apps[n]=a;save();draw();say(teller?`${vis(n)} is no longer counted.`:`${vis(n)} is counted again.`,true)},{paa:teller}]]:[]),
     ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).slice(0,10).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
   sglenker:()=>{const L=sgInfo(sgHvem()).lenker||[];if(!L.length)return sgLenke();sgMeny('sglenker',[...L.slice(0,12).map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),null,['plus','Add link',()=>sgLenke()]])},
-  sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgko',[['x','Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=(store.ko||[]).filter(n=>koQ(n)===q);if(!Q.length)return sgKoInn(x,0);
-    sgMeny('sgko',[['plus','First',()=>sgKoInn(x,0)],...Q.slice(0,6).map((n,i)=>[spillIko(medNavn(n)),`After ${medNavn(n).n}`,()=>sgKoInn(x,i+1)]),...(Q.length>6?[['plus','Last',()=>sgKoInn(x,Q.length)]]:[])])},
+  sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgko',[['x',iLater(x)?'Take out of Later':'Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=koForan(q);if(!Q.length)return sgKoInn(x,0);
+    sgMeny('sgko',[['plus','First',()=>sgKoInn(x,0)],...Q.slice(0,KOPLASS-1).map((n,i)=>[spillIko(medNavn(n)),`After ${medNavn(n).n}`,()=>sgKoInn(x,i+1)]),['history','Later',()=>leggIKo(x.n,{l:true})]])},
 };
 document.addEventListener('keydown',e=>{
   const c=e.target.closest?.(':is(.sgc,.sgm)[role=button]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return DO[c.dataset.do](c.dataset.id)}

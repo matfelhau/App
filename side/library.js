@@ -11,8 +11,11 @@ const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
 function spillBilde(x){
   if(!own)return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
-  const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte'),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?bilde('steam:'+s.id,()=>desk.fs.readFile('steambilde:'+s.id)):null;
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa));const s=x.k.find(e=>e.b==='Steam'&&e.s!=='borte'),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?bilde('steam:'+s.id,()=>desk.fs.readFile('steambilde:'+s.id)):null;
 }
+// Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
+const BREDT=700;
+function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&x.k.find(e=>e.b==='Steam'&&e.s!=='borte');return s&&bilde(`steam:${s.id}/scene`,()=>desk.fs.readFile(`steambilde:${s.id}/scene`))||spillBilde(x)}
 // Fargen hentes fra ikonet, og gjøres så mørk at hvit tekst alltid kan leses.
 const TON=new Map;
 function spillTone(x){
@@ -27,7 +30,7 @@ const storIko=x=>{const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i clas
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
 function settBilder(){
-  for(const e of document.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?spillBilde(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;const u=valgtFor(store.bildeform,x)?.[e.dataset.stp?'s':'l'];if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
+  for(const e of document.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;const u=valgtFor(store.bildeform,x)?.[e.dataset.stp?'s':'l'];if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
 }
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
@@ -91,7 +94,7 @@ function meny(V,X,Y){
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
 function menyFor(e){
   const sn=e?.closest?.('[data-sn]');if(sn)return snValg(sn.dataset.sn);const sb=e&&sbMeny(e);if(sb)return sb;
-  if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e);if(kø)return kø;const om=oktMeny(e);if(om)return om;const pm=parMeny(e);if(pm)return pm;const kt=kortVedMus(e);if(kt)return kt;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
+  if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e)||slippMeny(e)||planMeny(e);if(kø)return kø;const om=oktMeny(e);if(om)return om;const pm=parMeny(e);if(pm)return pm;const kt=kortVedMus(e);if(kt)return kt;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
   if(!k&&d.dataset.prog!==undefined)return progValg(d.dataset.prog);const id=k?k.dataset.id:d.dataset.spill,x=finnSpill(id)||medNavn(id);return x.k.length||x.m||/^k:/.test(id)?menyDelt(menyValg(x,radMeny(e)),x):null;
 }
 document.addEventListener('contextmenu',e=>{let V=tsMeny(e.target,mestMeny(e.target,menyFor(e.target)));if(!V&&page==='oversikt'&&!oppRed&&e.target.closest?.('#view,.hd')&&!e.target.closest('input,textarea'))V=[['pencil','Edit Overview',OPPDO.oppred]];if(!V)return;e.preventDefault();const r=e.target.getBoundingClientRect();if(!venterPåFil())meny(V,e.clientX||r.x+20,e.clientY||r.y+20)});
@@ -99,7 +102,7 @@ addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const u=document.activeElement?.closest?.('.smu')||m,K=[...u.querySelectorAll(':scope>button')],i=K.indexOf(document.activeElement),rad=m.querySelector(':scope>[aria-expanded=true]');if(e.key==='ArrowRight'&&u===m&&K[i]?.getAttribute('aria-haspopup')){e.preventDefault();K[i].click()}else if(u!==m&&(e.key==='ArrowLeft'||e.key==='Escape')){e.preventDefault();e.stopImmediatePropagation();smLukkUnder(m);rad?.focus()}else if(e.key==='Escape'||e.key==='Tab'){m.remove();if(e.key==='Escape'&&m.fra?.isConnected)m.fra.focus({preventScroll:true})}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
 const BDO={
-  sfane:k=>{sfane=k;koInne=false;stedAapen='';if(koVis!=='liste')koVis='liste';try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
+  sfane:k=>{sfane=k;koInne=false;stedAapen='';if(koVis!=='liste'){koVis='liste';kalNullstill()}try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id),f=x&&egetBilde(x);if(!f)return;store.bilder=utenNavn(store.bilder,x);store.bildeform=utenNavn(store.bildeform,x);desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{});save();draw()},

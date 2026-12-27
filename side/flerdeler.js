@@ -1,6 +1,6 @@
 /* Køen, og boksene fra Challenges som kan slås på i Edit. Settes inn foran start.js av build.py. */
-const koRad=()=>{const SK=skjulteNavn();return(store.ko||[]).map(n=>medNavn(n)).filter(x=>!navnene(x).some(q=>SK.has(q))).slice(0,4)};
-function koDel(){const K=koRad(),n=(store.ko||[]).length-K.length;for(const x of K)VIST.set(x.id,x);return`<section>${hdr('Your queue',K.length?n>0&&K.length===4?`${fl(n,'more game','more games')} after these`:'What you want to play next':'','<button class="bt" data-do="sekoen">Up next</button>')}${K.length?`<div class="lg3 fire">${K.map(x=>spillKort(x,koTilstand(x))).join('')}</div>`:empty('Add a game to your queue, and it shows up here.')}</section>`}
+const koRad=()=>{const SK=skjulteNavn();return(store.ko||[]).map(n=>medNavn(n)).filter(x=>!navnene(x).some(q=>SK.has(q))&&!iLater(x)).slice(0,4)};
+function koDel(){const K=koRad(),n=(store.ko||[]).filter(koErL).length;for(const x of K)VIST.set(x.id,x);return`<section>${hdr('Your queue',K.length?n>0?`${fl(n,'more game','more games')} in Later`:'What you want to play next':'','<button class="bt" data-do="sekoen">Up next</button>')}${K.length?`<div class="lg3 ${K.length>3?'fire':''}">${K.map(x=>spillKort(x,koTilstand(x))).join('')}</div>`:empty('Add a game to your queue, and it shows up here.')}</section>`}
 const delLenke=(k,t)=>`<button class="bt" data-do="seutf" data-id="${k}">${t}</button>`,delRad=(ikon,n,u,v,kl='')=>`<div class="hl">${ikon}<div><b class="el">${n}</b>${u?`<span class="m">${u}</span>`:''}</div><b class="${kl}">${v}</b></div>`;
 // Spillene du eier først, så de som steg eller falt mest i dag.
 function markedDel(){
