@@ -63,8 +63,11 @@ if(-not $Bare -and $navn -match '^(VALORANT|League of Legends|LeagueClient|Gensh
 function Opptak($fil,$sek){
   $f="gfxcapture=hwnd=$($h.ToInt64()):max_framerate=60:width=1920:height=1080:resize_mode=scale_aspect:capture_cursor=1"
   if(-not $gpu){$f+=',hwdownload,format=bgra,format=nv12'}
+  # Maskinen hos GitHub har ikke skjermkort, så der prøves alt annet med et vanlig vindusopptak når skjermfangsten ikke går.
+  $inn="-filter_complex `"$f[v]`" -map [v]";if($script:gdi){$inn="-f gdigrab -framerate 30 -i title=Opptaksprove -vf scale=1920:1080,format=nv12"}
   $rate=if($kode -like 'av1*'){'8M'}elseif($kode -like 'hevc*'){'12M'}else{'20M'}
-  $p=Start-Process $ff -ArgumentList "-hide_banner -y -v info -stats_period 5 -filter_complex `"$f[v]`" -map [v] -c:v $kode -b:v $rate -maxrate $rate -bufsize $rate -g 120 -t $sek `"$fil`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$fil.log";[void]$p.Handle;$p}
+  $p=Start-Process $ff -ArgumentList "-hide_banner -y -v info -stats_period 5 $inn -c:v $kode -b:v $rate -maxrate $rate -bufsize $rate -g 120 -t $sek `"$fil`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$fil.log";[void]$p.Handle;$p}
+if($Prove){$fp=Join-Path $ut 'wgc.mp4';$q=Opptak $fp 3;$q.WaitForExit();$script:gdi=$q.ExitCode -ne 0;Skriv "Skjermfangst i Windows her: $(if($script:gdi){'nei, bruker vindusopptak til prøven'}else{'ja'})"}
 function Bilder($sek){ # bildene i sekundet, målt av Windows sin egen hendelseslogg
   $csv=Join-Path $ut 'fps.csv';Remove-Item $csv -ErrorAction SilentlyContinue
   $k=Kjor $pm "--process_id $spid --timed $sek --terminate_after_timed --output_file `"$csv`" --no_console_stats --no_track_input --stop_existing_session --v1_metrics" (Join-Path $ut 'presentmon.log')
@@ -97,7 +100,7 @@ if($Bare){
   }
   if($uten -and $med){$a=($uten|Measure-Object fps -Average).Average;$b=($med|Measure-Object fps -Average).Average;$c=($uten|Measure-Object lav -Average).Average;$d=($med|Measure-Object lav -Average).Average
     Skriv ("SAMLET: {0:n1} FPS uten, {1:n1} med. Endring {2:n1} %. De tregeste 1 %: {3:n1} uten, {4:n1} med." -f $a,$b,(($b/$a-1)*100),$c,$d)}
-  Remove-Item (Join-Path $ut 'fps.csv') -ErrorAction SilentlyContinue;Pip 3
+  if(-not $Prove){Remove-Item (Join-Path $ut 'fps.csv') -ErrorAction SilentlyContinue};Pip 3
 }
 Skriv "Alt ligger i: $ut"
 if(-not $Prove){Read-Host 'Trykk Enter for å lukke'|Out-Null}
