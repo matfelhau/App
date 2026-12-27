@@ -28,5 +28,5 @@ function spillInfo(n){
   const x=samling().find(x=>x.n===n);if(!x)return'';const u=span(6,0,'a:'+n);
   return`<div class="xh">${ico(n)}<div><b>${esc(n)}</b><span>${dur(x.m)}${playing()?.n===n?', playing now':x.at===null?'':`, last played ${lav(near(-x.at))}`}</span></div></div><div><span>Last 7 days</span><b>${u>=1?dur(u):'–'}</b></div><div><span>Longest session</span><b>${x.long>=1?dur(x.long):'–'}</b></div>`;
 }
-const pekSpill=e=>{const r=e?.closest('#view')&&!e.closest('.kort,select,.bt')&&(e.closest('[data-spill]')||e.closest('.pr.ik,.n,.mu>div,.hl,.vei')?.querySelector('[data-spill]'));return r||null};
+const pekSpill=e=>{const r=e?.closest('#view')&&!e.closest('.kort,select,.bt,[data-lhvem]')&&(e.closest('[data-spill]')||e.closest('.pr.ik,.n,.mu>div,.hl,.vei')?.querySelector('[data-spill]'));return r||null};
 const VALGDO={grain:k=>{grain=k;draw()},korte:k=>{korteVis=korteVis===k?'':k;draw()}};
