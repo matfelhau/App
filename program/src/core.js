@@ -211,6 +211,8 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     F.push(['Minecraft',path.join(roam,'.minecraft','screenshots'),'']);for(const u of await under(path.join(roam,'Minecraft Bedrock','Users')))for(const x of await under(path.join(u,'games','com.mojang','Screenshots')))F.push(['Minecraft',x,'']);
     // HoYoverse-spillene legger bildene du tar i spillet, i sin egen mappe. Bare den mappen leses.
     const HOYO={hk4e:['Genshin Impact','ScreenShot'],hkrpg:['Honkai: Star Rail','StarRail_Data/ScreenShots','Games/StarRail_Data/ScreenShots'],nap:['Zenless Zone Zero','ScreenShot']};for(const g of[M.g||[]].flat()){const[,k,d]=/^(\w+)\|(.+)$/.exec(g)||[];if(HOYO[k]&&path.isAbsolute(d))for(const u of HOYO[k].slice(1))F.push([HOYO[k][0],path.join(d,u),''])}
+    // Bildene MAYA selv tar, ligger i en mappe for hvert spill.
+    for(const u of await under(path.join(bil,'MAYA Screenshots')))F.push([path.basename(u),u,'']);
     F.push(['Game Bar',M.c||path.join(vid,'Captures'),''],['Windows',M.s||path.join(bil,'Screenshots'),'']);
     const L=[],sett=new Set;for(const[k,d,a]of F){const N=(await lesMappe(d)).filter(e=>e.isFile()&&ER.test(e.name)).map(e=>e.name);for(let i=0;i<N.length;i+=64)await Promise.all(N.slice(i,i+64).map(async n=>{const p=path.join(d,n);if(sett.has(p))return;sett.add(p);
       let x=KN.get(p);if(!x||x.sky)try{const s=await fs.promises.stat(p);if(!s.size)return;x={p,k,h:a||(k==='Game Bar'?n.replace(ER,'').slice(0,120):''),t:navnetid(n)||Math.round(s.mtimeMs),b:s.size,sky:win32&&s.blocks===0,id:createHash('sha1').update(p+'|'+s.mtimeMs).digest('hex').slice(0,16)};KN.set(p,x)}catch{return}L.push(x)}))}
@@ -508,7 +510,7 @@ while($true){
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
   // Opptaket ligger i sin egen fil. Går den ikke å laste, er bare opptaket borte, og alt annet virker som før.
   let opptak=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['opptak.js'])(m,require,process);
-    opptak=m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),kode:bundle.files['opptak.cs'],videoer:()=>dev?path.join(HOME,'Videos'):app.getPath('videos'),nedlastinger:ned,papirkurv:f=>shell.trashItem(f),vis:f=>shell.showItemInFolder(f),apne:f=>shell.openPath(f),pip:()=>shell.beep(),si:t=>side('opptak',t),taster:()=>tastReg(),...(dev?global.__opptak||{}:{})})}catch(e){console.error('opptak',e)}
+    opptak=m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),kode:bundle.files['opptak.cs'],videoer:()=>dev?path.join(HOME,'Videos'):app.getPath('videos'),bilder:()=>dev?path.join(HOME,'Pictures'):app.getPath('pictures'),nedlastinger:ned,papirkurv:f=>shell.trashItem(f),vis:f=>shell.showItemInFolder(f),apne:f=>shell.openPath(f),pip:()=>shell.beep(),si:t=>side('opptak',t),taster:()=>tastReg(),...(dev?global.__opptak||{}:{})})}catch(e){console.error('opptak',e)}
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
