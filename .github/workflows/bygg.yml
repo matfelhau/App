@@ -70,6 +70,9 @@ jobs:
       - name: Teller riktig når prosessoren er opptatt
         shell: powershell
         run: ./last-test.ps1
+      - name: Kommer varselet med knapper
+        shell: powershell
+        run: ./varsel-test.ps1
       - name: Prøv at 0.2.0 oppdaterer seg herfra
         if: github.ref == 'refs/heads/main'
         shell: powershell
