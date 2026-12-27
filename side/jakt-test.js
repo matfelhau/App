@@ -36,6 +36,9 @@ async()=>{ // Bak, over datoen, nådd, siste dag og for lite tall
    en({},{},'tomt',/Play a game first/),
    en(jevn('Valheim',600,29),{apps:sp('Valheim')},'alt i holo',/All your cards are holo already/),
    ...[[],'x',{n:5},{n:'Valheim',r:'Platinum',til:'2027-01-01'},{n:'Valheim',r:'Gold',til:'snart'},{n:'Borte',r:'Gold',til:'2027-01-01'}].map((j,i)=>en(jevn('Valheim',30,29),{apps:sp('Valheim'),jakt:j},'skadet jakt '+i,/Pick a card/))])},
+async()=>{ // En dato rett etter nyttår: det er bare noen dager å spille på
+  const p=await apne(data(jevn('Valheim',90,25),{apps:sp('Valheim')}),'jakten',1280);await p.click('[data-do=jdato][data-id=Valheim]');await p.clock.runFor(50);const dra=async v=>{await p.evaluate(v=>{const i=document.getElementById('jegen');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))},v);return p.t('#jnaa')};
+  ok('3. januar er timer i alt',/3 January10 h in all/.test(await dra(8)),await dra(8));ok('20. januar er timer i uka',/20 January.*a week/.test(await dra(25)),await dra(25));await p.context().close()},
 async()=>{ // 1. januar: alle sidene følger årets kort
   const NY=+new Date('2027-01-01T12:00:00+01:00'),D=jevn('Valheim',90,25,{Terraria:30}),o={apps:sp('Valheim','Terraria'),varselMinne:{y:'2026',r:{Valheim:['Bronze',2300]},t:NY-6e4,o:1,l:'x'},oversikt:undefined};
   const p=await apne(data(D,o),'jakten',1280,NY);let k=await p.alle('.ks>div');ok('begge kortene begynner på null',k.length===2&&k.every(x=>/^10 h to bronze/.test(x)),k);await p.gå('snart');const t=await p.t('#view');ok('Coming up: bronse, ikke rammen fra i fjor',!/silver|gold/i.test(t)&&/bronze/i.test(t),t);ok('ingen rare tall',!/NaN|undefined|Infinity/.test(t));
