@@ -37,7 +37,7 @@ function svPeriode({t,n}){
   else if(t.slag==='mnd'&&!pag){const p=svTid(SVM[(+t.a.slice(5,7)+10)%12]+' '+(t.a.slice(5,7)==='01'?+t.a.slice(0,4)-1:t.a.slice(0,4)));if(p.a>=først){const v=span(dagerSiden(p.a),dagerSiden(p.b),f),d=Math.round(m)-Math.round(v);ved=`played, ${Math.abs(d)<1?'the same as':`${dur(Math.abs(d))} ${d>0?'more':'less'} than`} ${mn(p.a,{month:'long'})}`}}
   else if(m<1)ved=t.slag==='dag'&&t.a===idag?'No games yet today':'No games';
   if(m>=1){if(!n)fig=svSoyler(G);if(t.slag==='uke'||n&&t.slag==='mnd')fig+=svDager(t.a,t.b,n)}
-  const Ø=gameSess().filter(s=>key(s.s)>=t.a&&key(s.s)<=b&&(!n||s.n===n)),okter=()=>{if(t.slag==='mnd'){mnd=t.m;apen=null;delV='';ukevis=false;shown=60}else{UDO.ukokt(key(Ø.at(-1).s))}valgteS=n?[n]:[];svUt=null;location.hash==='#okter'?draw():location.hash='okter'};
+  const Ø=gameSess().filter(s=>key(s.s)>=t.a&&key(s.s)<=b&&(!n||s.n===n)),okter=()=>{if(t.slag==='mnd'){mnd=t.m;oktV='mnd';apen='';delV='';oktMrk='';shown=30}else{UDO.ukokt(key(Ø.at(-1).s))}valgteS=n?[n]:[];svUt=null;location.hash==='#okter'?draw():location.hash='okter'};
   if(t.slag==='dag'){if(Ø.length)H.push(svRad('history','See the day in Sessions',okter))}else if(n){if(Ø.length)H.push(svRad('history','See the sessions',okter))}
   else H.push(svRad('chart-line',`See ${t.slag==='uke'?'the week':t.slag==='aar'?t.a.slice(0,4):fmt(from(t.a),{month:'long'})} in Time and stats`,()=>{zoom=null;if(t.slag==='uke'&&t.na){peri=null;per=7}else peri={fra:t.a<først?først:t.a,til:b,...(t.slag==='mnd'?{m:t.m}:{})};sfane='tid';location.hash==='#spill'?draw():location.hash='spill'}));
   if(n)H.push([`<span class="sy">${ic('gamepad-2')}</span>`,'Open the game page','',tilSide(n)]);return{h,stor:m>=1?dur(m):dur(0),ved,fig,H};
@@ -68,7 +68,7 @@ function sokSvar(q){
 /* ---------- Et utvalg i Sessions, åpnet fra søket ---------- */
 // svUt er {t: overskriften, D: dagene} eller {t, L: øktene, lengst først}. Det gjelder til du viser alt eller går til en annen side.
 let svUt=null;
-const svVis=u=>{svUt=u;mnd='';valgteS=[];delV='';ukevis=false;apen=null;shown=30;location.hash==='#okter'?draw():location.hash='okter'};
+const svVis=u=>{svUt=u;mnd='';oktV='';ukeBare('');valgteS=[];delV='';apen='';oktMrk='';shown=30;location.hash==='#okter'?draw():location.hash='okter'};
 function svSide(S){
   const G=svUt.L?svUt.L.filter(x=>S.includes(x)):S.filter(x=>svUt.D.has(key(x.s))).reverse(),D=svUt.D?[...svUt.D].sort().reverse():[],rad=x=>`<button class="svo" data-do="svdag" data-id="${key(x.s)}">${ico(x.n)}<b class="el">${esc(vis(x.n))}</b><span class="m">${svLang(key(x.s))}, ${klok(x.s)}–${klok(x.e)}</span><b>${dur(x.m)}</b></button>`;
   const inn=svUt.L?G.slice(0,shown).map(rad).join(''):D.slice(0,shown).map(k=>{const P=perSpill(S.filter(x=>key(x.s)===k));return`<button class="svo" data-do="svdag" data-id="${k}"><span class="svi">${P.slice(0,3).map(p=>ico(p[0])).join('')}</span><b>${svLang(k)}</b><span class="m el">${P.map(p=>`${esc(vis(p[0]))} ${dur(p[1])}`).join(', ')}</span><b>${dur(mins(dagerSiden(k),'c:Spill'))}</b></button>`}).join('');
