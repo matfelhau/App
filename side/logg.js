@@ -13,7 +13,9 @@ function loggApne(W,nå=Date.now()){
   for(const f of W){
     const n=M.get(f),sist=LOGGSETT.get(f);LOGGSETT.set(f,nå);if(!n||hull||catOf(n)===HIDE)continue;
     // Et program som mister vinduet et øyeblikk mens det starter, er ikke åpnet to ganger.
-    if(sist===undefined||nå-sist>LOGGHULL)loggPluss((d.o||={})[n]||={},t,1);loggPluss(d.v||={},n,dt);dirty=true;
+    if(sist===undefined||nå-sist>LOGGHULL){loggPluss((d.o||={})[n]||={},t,1);dirty=true}loggPluss(d.v||={},n,dt);
+    // Minuttene alene er ikke verdt en skriving i minuttet når ingen er ved PC-en. De blir med neste gang noe annet lagres, ellers hvert kvarter.
+    if(nå-lastSave>9e5||nå<lastSave)dirty=true;
   }
 }
 function loggTungt(f,nå=Date.now()){
@@ -27,7 +29,9 @@ function loggPris(nå=Date.now()){
 }
 function loggVekst(B,nå=Date.now()){
   const S=new Set(B.map(e=>e.b)),V=store.vekst||={},inn=(k,n,gb)=>{const L=V[k],sist=L?.at(-1)?.[1];if(L?Math.abs(sist-gb)<.1:!gb)return;const d=key(nå);if(!L)V[k]=[n,[d,gb]];else if(L.at(-1)[0]===d)L.at(-1)[1]=gb;else{L.push([d,gb]);if(L.length>LOGGDAGER)L.splice(1,1)}dirty=true};
-  for(const e of B)if(e.s==='ok'&&e.gb>0)inn(e.b+':'+e.id,e.n,e.gb);
+  const skjult=n=>{const l=likt(n),a=Object.keys(store.apps).find(k=>likt(k)===l||store.samme?.[k]===n);return!!a&&catOf(a)===HIDE};
+  for(const k in V)if(skjult(V[k][0])){delete V[k];dirty=true}
+  for(const e of B)if(e.s==='ok'&&e.gb>0&&!skjult(e.n))inn(e.b+':'+e.id,e.n,e.gb);
   // Borte fra listen til butikken er avinstallert. En disk som er koblet fra, melder spillet som «borte» og endrer ingenting. Svarer ikke butikken, vet vi ikke.
   for(const k in V)if(S.has(k.split(':')[0])&&!B.some(e=>e.b+':'+e.id===k))inn(k,V[k][0],0);
 }
@@ -53,7 +57,7 @@ function loggFlytt(s,g,n){
   }
   for(const P of Object.values(s.pris||{}))if(has(P,g)){if(!has(P,n))P[n]=P[g];delete P[g]}for(const r of s.koaar||[])if(r[0]===g)r[0]=n;
 }
-const loggSlett=(s,uten)=>{for(const d of Object.values(s.days||{}))if(d)for(const f of['o','v','l'])uten(d[f]);for(const P of Object.values(s.pris||{}))uten(P)};
+const loggSlett=(s,uten,N)=>{const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d)for(const f of['o','v','l'])uten(d[f]);for(const P of Object.values(s.pris||{}))uten(P)};
 function renskLogg(s){
   const tall=(o,ok=v=>Number.isFinite(v)&&v>=0)=>{for(const k in o)if(!ok(o[k]))delete o[k]},dato=k=>/^\d{4}-\d\d-\d\d$/.test(k);
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite))}
