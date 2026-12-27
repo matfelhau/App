@@ -11,7 +11,7 @@ function liteTom(){
     (G.length?'':`<section>${liteRad(litIko('zap'),'Add shortcuts','They show up here',()=>location.hash='snarveier',true)}</section>`);
 }
 function liteSpill(x){
-  const n=x.m||x.n,k=samling().find(y=>y.n===x.m),uke=x.m?mins(0,x.m)+[1,2,3,4,5,6].reduce((s,i)=>s+mins(i,x.m),0):0,idag=x.m?mins(0,x.m):0,ø=store.sess.filter(s=>s.n===x.m&&s.s>=+dayAt(6)).length,gå=h=>()=>{location.hash=h;draw()};
+  const n=x.m||x.n,k=samling().find(y=>y.n===x.m),uke=x.m?[0,1,2,3,4,5,6].reduce((s,i)=>s+mins(i,'a:'+x.m),0):0,idag=x.m?mins(0,'a:'+x.m):0,ø=store.sess.filter(s=>s.n===x.m&&s.s>=+dayAt(6)).length,gå=h=>()=>{location.hash=h;draw()};
   return`<header class="lsp">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m">${x.min>=1?timerTekst(x.min):'No time yet'}${idag>=1?`, ${dur(idag)} today`:''}</span></div></header>`+
     (x.v&&x.s==='ok'?liteRad(ic('play'),x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play','',()=>startSpill(x),false,'Enter'):'')+(x.m||x.min>=1?liteRad(ic('chart-line'),'See its stats',uke>=1?`${dur(uke)} this week`:'',gå(sideAdr(n).slice(1)),true):'')+
     (k&&k.m>=600?liteRad(ic('layers'),'Open its card',rang(k.m)[0],()=>{valgt=k.n;motN='';location.hash='samlekort';draw()},true):'')+(ø?liteRad(ic('history'),'See its sessions',`${ø} this week`,gå('okter'),true):'');
