@@ -89,7 +89,7 @@ addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const K=[...m.querySelectorAll('button')],i=K.indexOf(document.activeElement);if(e.key==='Escape'||e.key==='Tab')m.remove();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
 const BDO={
-  sfane:k=>{sfane=k;koInne=false;stedAapen='';try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
+  sfane:k=>{sfane=k;koInne=false;stedAapen='';if(koVis!=='liste')koVis='liste';try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id),f=x&&egetBilde(x);if(!f)return;store.bilder=utenNavn(store.bilder,x);desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{});save();draw()},

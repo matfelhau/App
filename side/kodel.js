@@ -112,6 +112,6 @@ function koNytt(){
   const D=[...ut.map(x=>`${x.n} is out`),...fl.map(x=>`${x.n} moved to ${slippTekst(x.d,true)}`)],T=[...D.slice(0,g?1:2),...(g?[g===1&&!D.length?'1 game is free':`${nf(g)} ${g===1?'game is':'games are'} free`]:[])];if(!T.length)return'';
   const k=-until(key(koFoer.t));return`New since ${k<=0?'earlier today':k===1?'yesterday':fmt(koFoer.t,k<7?{weekday:'long'}:{day:'numeric',month:'long'})}: ${T.join(', and ')}`;
 }
-addEventListener('hashchange',()=>{koInne=false;stedAapen=''});
+addEventListener('hashchange',()=>{koInne=false;koVis='liste';stedAapen=''});
 const KODO={kolengde:lengdeSkjema,kovent:n=>{stedAapen=stedAapen===n?'':n;draw()},konavn:koNavn,kobort:n=>utAvKo(medNavn(n)),kobehold:n=>{const o=koInfoFor(n),gml=o.ok;o.ok=Date.now();undone=()=>o.ok=gml;save();draw();say(`${medNavn(n).n} stays in your queue.`,true)},
   kofram:i=>koSteg(+i,1),kotilbake:i=>koSteg(+i,-1),kout:i=>{const n=store.ko[+i];if(n!==undefined)utAvKo(medNavn(n))},slippko:id=>{const x=(store.slipp||[]).find(x=>x.id===id);if(x){koMaal='';leggIKo(x.n)}},gratisko:id=>{const x=(demo?GRATISPROVE():GRATIS||[]).find(x=>String(x.id)===id);if(x){koMaal='';leggIKo(x.n)}}};
