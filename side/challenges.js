@@ -3,10 +3,12 @@
 const COINS=1000,PRIS=(s,min)=>s*.93+min*.1,HOLDE=p=>(p-10)*.7;
 let aksje='',antall=1,mvis='t';
 const handler=()=>Array.isArray(store.market)?store.market:[];
+// Prisene hviler på dager PC-en aldri var på. store.hvile er dagen regelen kom, og dagene før den står som de er. Har MAYA vært satt på pause, var PC-en på.
+const hviler=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&!has(store.days,k)&&!store.pausedag?.includes(k);
 function kurser(){ // pris per dag for hvert spill, fra første dag med måling til i dag
-  const n=Math.max(0,age())+1,K=new Map,D=Array.from({length:n},(_,i)=>store.days[key(dayAt(n-1-i))]?.a||{});
+  const n=Math.max(0,age())+1,K=new Map,D=Array.from({length:n},(_,i)=>store.days[key(dayAt(n-1-i))]?.a||{}),R=D.map((_,i)=>hviler(key(dayAt(n-1-i))));
   const f=dagdel(Date.now()); // dagen i dag er ikke ferdig, så bare en del av fallet er kommet
-  for(const g of new Set(D.flatMap(Object.keys))){let s=0,tot=0;const P=D.map((a,i)=>{const m=has(a,g)?a[g]:0;tot+=m;if(i===n-1)return 10+s*(1-.07*f)+m*.1;return 10+(s=PRIS(s,m))});if(tot>=1)K.set(g,P)}
+  for(const g of new Set(D.flatMap(Object.keys))){let s=0,tot=0;const P=D.map((a,i)=>{const m=has(a,g)?a[g]:0;tot+=m;if(i===n-1)return 10+s*(1-.07*f)+m*.1;return 10+(s=R[i]?s:PRIS(s,m))});if(tot>=1)K.set(g,P)}
   return K;
 }
 const eier=(g,til=Infinity)=>handler().reduce((s,[t,n,a])=>n===g&&t<til?s+a:s,0),ubrukt=(til=Infinity)=>COINS-handler().reduce((s,[t,,a,p])=>t<til?s+a*p:s,0);
@@ -39,7 +41,7 @@ function marked(){
     const R=[...new Set(H.map(h=>h[1]))].map(g=>{const h=H.filter(x=>x[1]===g),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk-ns;return{g,kj:ut/nk,hva:e?`worth ${nf(naa(K,g))}`:`sold at ${nf(inn/ns)}`,r:inn+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
     return two(topp('Your coins',n>1?`Since you started, ${n>14?fl(Math.floor((n-1)/7),'week'):fl(n-1,'day')} ago`:'You started today',nf(V))+kurve(P.slice(-120),'Coins'),hdr('Your trades','Best first',bytt('t','Trade'))+R.slice(0,5).map(x=>`<div class="hl">${ico(x.g)}<div><b class="el">${esc(x.g)}</b><span class="m">Bought at ${nf(x.kj)}, ${x.hva}</span></div><b class="${x.r>=.5?'opp':x.r<=-.5?'ned':''}">${x.r>=.5?'+':x.r<=-.5?'−':''}${nf(Math.abs(x.r))}</b></div>`).join(''))};
   return[under,kpi([['coins','bl','You have',nf(V),Math.round((V/COINS-1)*100)?delta(V,COINS):'',`Coins, started with ${nf(COINS)}`],['layers','li','To spend',nf(U),'','Coins you have not used'],['trending-up','gr','Best today',esc(beste),'',`${pst(naa(K,beste),igår(beste))} since yesterday`],['flame','or','Going up',`${opp} of ${G.length}`,'','Games you play enough']])+
-  (mvis==='c'&&H.length?C():T())+nykommer(K,G)+`<section class="tb mk">${hdr('All games','A price falls a little all day and rises while you play')}${table(['Game','Price','Since yesterday','Last 30 days','You own'],G.map(g=>{const e=eier(g);return[`<button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&mvis==='t'}">${name(g)}</button>`,ett(naa(K,g)),pst(naa(K,g),igår(g)),mini(K.get(g)),e?`<b>${nf(e)}</b>, worth ${nf(e*naa(K,g))}`:'–']}),'')}</section>`];
+  (mvis==='c'&&H.length?C():T())+nykommer(K,G)+`<section class="tb mk">${hdr('All games','A price falls a little every day the PC is on, and rises while you play')}${table(['Game','Price','Since yesterday','Last 30 days','You own'],G.map(g=>{const e=eier(g);return[`<button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&mvis==='t'}">${name(g)}</button>`,ett(naa(K,g)),pst(naa(K,g),igår(g)),mini(K.get(g)),e?`<b>${nf(e)}</b>, worth ${nf(e*naa(K,g))}`:'–']}),'')}</section>`];
 }
 // Fanene i Challenges
 let fane='norge';try{const f=localStorage.getItem('altmulig-fane');if(['league','market','fantasy','pass'].includes(f))fane=f}catch{}
@@ -49,6 +51,7 @@ function renskUtfordringer(s){
   const tall=Number.isFinite,navn=L=>Array.isArray(L)?[...new Set(L.filter(n=>typeof n==='string'&&n))]:null,dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
   if(s.market!==undefined)s.market=(Array.isArray(s.market)?s.market:[]).filter(x=>Array.isArray(x)&&tall(x[0])&&typeof x[1]==='string'&&x[1]&&tall(x[2])&&tall(x[3])&&x[3]>=0);
   if(s.serier!==undefined)s.serier=obj(s.serier)?Object.fromEntries(Object.entries(s.serier).filter(([y,L])=>/^\d{4}$/.test(y)&&Array.isArray(L)).map(([y,L])=>[y,L.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0]&&tall(x[1])).map(x=>[x[0],x[1],+x[2]||0,+x[3]||0])])):{};
+  if(s.hvile!==undefined&&!dag(s.hvile))delete s.hvile;
   if(s.selgved!==undefined)s.selgved=obj(s.selgved)?Object.fromEntries(Object.entries(s.selgved).filter(([,o])=>obj(o)&&tall(o.p)&&tall(o.t)&&typeof o.opp==='boolean').map(([g,o])=>[g,{p:o.p,opp:o.opp,t:o.t}])):{};
   const l=s.league;if(l===undefined||l===null)return;if(!obj(l)||!dag(l.uke)||!navn(l.lag)||!Array.isArray(l.hist)){s.league=null;return}
   l.lag=navn(l.lag);l.ut=obj(l.ut)?Object.fromEntries(Object.entries(l.ut).filter(([,u])=>dag(u))):{};l.hist=l.hist.filter(h=>obj(h)&&dag(h.u)&&navn(h.L)?.length).map(h=>({...h,L:navn(h.L),m:typeof h.m==='string'?h.m:''})).map(h=>{if(!Array.isArray(h.R)||h.R.length!==h.L.length||!h.R.every(r=>Array.isArray(r)&&r.length===5&&r.every(tall)))delete h.R;if(!has(LHVA,h.h))delete h.h;return h});if(!has(LHVA,l.hva))delete l.hva;
