@@ -1,36 +1,51 @@
 /* Minecraft Java: det du har gjort i verdenene dine. Slå på, velge mapper, lese etter hver økt, fanen på siden for spillet, og tallene under økta. Settes inn foran start.js av build.py. */
-// Summene ligger i verdener.json, for de kan leses igjen: {t: sist lest, t0: første gang, mapper: {id: navn}, borte: [navn], v: {id: {n, t: sist lagret av spillet, l: sist lest, tall, g, adv, feil, kopi}}}.
+// Summene ligger i verdener.json, for de kan leses igjen: {t: sist lest, t0: første gang, mapper: {id: navn}, borte: [navn], v: {id: {n, t: sist lagret av spillet, l: sist lest, tall, g, adv, feil, kopi, f: første dato i advancements, m: når mappen ble laget, bort: da verdenen ble borte}}, les: [øktene som er lest]}. En slettet verden ligger under «id~f».
 // Det hver økt ga, kan ikke hentes igjen, så det ligger i data.json: store.mcokt=[[tid, verden, navn, {b, m, d, r, h, f, a, l, t}, [nye advancements]]]. Tiden er da spillet lagret verdenen.
 // b er blokker, m er mobs, d er dødsfall, r er centimeter, h er hopp, f er fisk, a er dyr, l er ting du har laget, og t er tiden i spillet, 20 per sekund.
 let MC=null,mcPaa=false,mcLaster=false,mcLeser=false,mcVelg=null,mcVerden='',mcGraf='b',mcFeil=false,mcFilKo=Promise.resolve();
 const MCFIL=()=>DIR+'/verdener.json',mcObj=o=>o&&typeof o==='object'&&!Array.isArray(o),mcTallene=o=>Object.fromEntries('b m d r h f a l t'.split(' ').map(k=>[k,Math.max(0,+o?.[k]||0)]));
-const mcPar=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])).slice(0,n),mcRensV=o=>({n:String(o.n||'A world'),t:+o.t||0,l:+o.l||0,...(mcObj(o.tall)?{tall:mcTallene(o.tall),g:Object.fromEntries('b m r l d'.split(' ').map(k=>[k,mcPar(o.g?.[k],400)])),adv:mcPar(o.adv,3000)}:{}),...(o.feil?{feil:String(o.feil)}:{}),...(+o.kopi?{kopi:+o.kopi}:{})});
+const mcPar=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])).slice(0,n),mcRensV=o=>({n:String(o.n||'A world'),t:+o.t||0,l:+o.l||0,...(mcObj(o.tall)?{tall:mcTallene(o.tall),g:Object.fromEntries('b m r l d'.split(' ').map(k=>[k,mcPar(o.g?.[k],400)])),adv:mcPar(o.adv,3000)}:{}),...(o.feil?{feil:String(o.feil)}:{}),...(+o.kopi?{kopi:+o.kopi}:{}),...(+o.f?{f:+o.f}:{}),...(+o.m?{m:+o.m}:{}),...(+o.bort?{bort:+o.bort}:{})});
 const renskMcokt=L=>(Array.isArray(L)?L:[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[0])&&typeof r[1]==='string'&&mcObj(r[3])).map(r=>[r[0],r[1],String(r[2]||'A world'),Object.fromEntries(Object.entries(r[3]).filter(([k,v])=>/^[bmdrhfalt]$/.test(k)&&v>0)),(Array.isArray(r[4])?r[4]:[]).map(String)]);
 const mcSpill=x=>(x?.m||x?.n)==='Minecraft',mcMitt=()=>medNavn('Minecraft');
 const mcHer=()=>{if(!own||demo||!loaded||!mcSpill(medNavn(sideNavn)))return false;if(!MC)mcLast();return true};
 async function mcLast(){
   if(MC||mcLaster||!own||!loaded)return;mcLaster=true;let d={};try{mcPaa=await desk.fs.readFile('minecraft:paa','utf8')==='1'}catch{}try{d=JSON.parse(await desk.fs.readFile(MCFIL(),'utf8'))}catch{}
-  MC={t:+d?.t||0,t0:+d?.t0||0,mapper:mcObj(d?.mapper)?d.mapper:{},borte:Array.isArray(d?.borte)?d.borte.map(String):[],v:Object.fromEntries(Object.entries(mcObj(d?.v)?d.v:{}).filter(([,o])=>mcObj(o)).map(([k,o])=>[k,mcRensV(o)]).filter(([,o])=>o.tall||o.feil))};mcLaster=false;soft();
+  MC={t:+d?.t||0,t0:+d?.t0||0,mapper:mcObj(d?.mapper)?d.mapper:{},borte:Array.isArray(d?.borte)?d.borte.map(String):[],les:(Array.isArray(d?.les)?d.les:[]).filter(Number.isFinite),v:Object.fromEntries(Object.entries(mcObj(d?.v)?d.v:{}).filter(([,o])=>mcObj(o)).map(([k,o])=>[k,mcRensV(o)]).filter(([,o])=>o.tall||o.feil))};mcLaster=false;soft();setTimeout(mcIgjen,3e3);
 }
+// Ble PC-en slått av rett etter spillet, er den siste økta aldri lest. Da leses den neste gang MAYA starter.
+function mcIgjen(){const s=store.sess.findLast(s=>s.n==='Minecraft');if(mcPaa&&MC?.t&&s&&s.e>MC.t&&Date.now()-s.e>=3e4&&!etter)mcLes()}
+setTimeout(()=>{if(own&&!demo&&loaded&&store.sess.some(s=>s.n==='Minecraft'))mcLast()},2e4);
 const mcSkriv=()=>mcFilKo=mcFilKo.then(()=>desk.fs.writeFile(MCFIL()+'.tmp',JSON.stringify(MC),'utf8')).then(()=>desk.fs.rename(MCFIL()+'.tmp',MCFIL())).catch(e=>console.warn(e));
 // Er Minecraft åpent, eller noe med Java, leses ingenting.
 const mcApent=()=>{const x=mcMitt();return cur?.n==='Minecraft'||spillApent(x)};
 const mcOkt=t=>store.sess.findLast(s=>s.n==='Minecraft'&&t>=s.s&&t<=s.e+GAP);
+// Er verdenen som ligger i mappen nå, den samme som sist? Den første datoen i advancements endrer seg aldri i en verden, og følger med når den flyttes eller kopieres.
+// Regelen og prøvene ligger hos Team Research. w er lest nå, g er lagret. Tiden i spillet er 20 per sekund.
+const mcFaar=(w,fra)=>w.tall.t*50<=w.t-fra+6e4;
+function mcHva(w,g){
+  const mindre=w.tall.t<g.tall.t;if(w.f&&g.f){if(w.f===g.f)return mindre?'kopi':'samme';if(w.f<=g.t)return'annen';if(mcFaar(w,w.f))return'ny';return mindre?'annen':'samme'}
+  if(w.m&&w.m>g.t&&w.m!==g.m&&mcFaar(w,w.m))return'ny';return mindre?'kopi':'samme';
+}
+const mcNokkel=(fra,til)=>{MC.v[til]=MC.v[fra];delete MC.v[fra];for(const q of store.mcokt||[])if(q[1]===fra)q[1]=til};
 // Tar imot det som ble lest, og finner hva som er nytt siden sist.
 function mcInn(r){
-  const nå=Date.now(),første=!MC.t0,rader=[];
+  const nå=Date.now(),første=!MC.t0,rader=[],ute=new Set((Array.isArray(r?.v)?r.v:[]).map(o=>o?.id));
   for(const o of Array.isArray(r?.v)?r.v:[]){
     if(!mcObj(o)||typeof o.id!=='string')continue;const w=mcRensV({...o,l:nå});let g=MC.v[o.id];
-    // Er mappen flyttet, er det den samme verdenen når navnet er likt og den gamle ikke finnes lenger.
-    if(!g){const gml=Object.entries(MC.v).find(([k,v])=>v.n===w.n&&!r.v.some(y=>y.id===k));if(gml&&(!w.tall||!gml[1].tall||w.tall.t>=gml[1].tall.t)){delete MC.v[gml[0]];g=gml[1];MC.v[o.id]=g;for(const q of store.mcokt||[])if(q[1]===gml[0])q[1]=o.id}}
+    // Ligger det en annen verden i mappen nå, beholdes den gamle for seg selv. Er mappen flyttet, eller hentet tilbake, kjennes verdenen på datoen.
+    let hva=g?.tall&&w.tall?mcHva(w,g):'',kopiAv=false;if(hva==='ny'||hva==='annen'){let k=o.id+'~'+(g.f||g.t);while(MC.v[k])k+='1';g.bort=nå;mcNokkel(o.id,k);g=undefined}
+    if(!g&&w.tall&&w.f){const L=Object.entries(MC.v).filter(([,v])=>v.f===w.f&&v.tall),gml=L.find(([k])=>!ute.has(k));if(gml){mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
     if(w.feil||!w.tall){if(g){if(w.feil!=='tom')g.feil=w.feil}else if(w.feil==='gammel'||w.feil==='feil')MC.v[o.id]={n:w.n,t:0,l:nå,feil:w.feil};continue}
     const S=mcOkt(w.t),kjent=new Set((g?.adv||[]).map(a=>a[0])),nye=w.adv.filter(a=>!kjent.has(a[0])).map(a=>a[0]).slice(0,60);
-    if(!g?.tall){if(S&&w.tall.t/1200<=S.m+1)rader.push([w.t,o.id,w.n,mcTallene(w.tall),nye]);else if(!første)rader.push([w.t,o.id,w.n,{},[]])}
-    else if(w.tall.t<g.tall.t){w.kopi=nå}
+    if(!g?.tall){if(S&&!kopiAv&&hva!=='annen'&&!MC.pause&&w.tall.t/1200<=S.m+1&&!(w.f&&w.f<S.s-6e4))rader.push([w.t,o.id,w.n,mcTallene(w.tall),nye]);else if(!første)rader.push([w.t,o.id,w.n,{},[]])}
+    else if(hva==='kopi'){w.kopi=nå}
+    // Var lesingen slått av en stund, hører forskjellen til flere økter, og ingen av dem får den.
+    else if(MC.pause){if(g.kopi)w.kopi=g.kopi}
     else{const D=Object.fromEntries(Object.entries(w.tall).map(([k,v])=>[k,v-g.tall[k]]).filter(([,v])=>v>0));if(Object.keys(D).length||nye.length)rader.push([w.t,o.id,w.n,D,nye]);if(g.kopi)w.kopi=g.kopi}
     if(w.kopi&&w.kopi!==nå&&rader.some(q=>q[1]===o.id))delete w.kopi;MC.v[o.id]=w;
   }
-  MC.t=nå;MC.t0||=nå;MC.borte=(Array.isArray(r?.borte)?r.borte:[]).map(id=>MC.mapper[id]||'your folder');
+  const siste=store.sess.findLast(s=>s.n==='Minecraft');if(siste&&siste.e<=nå&&siste.e>(MC.t||0)&&!r.borte?.length&&!Object.keys(MC.v).some(k=>ute.has(k)&&MC.v[k].feil&&MC.v[k].feil!=='gammel'))MC.les=[...(MC.les||[]),siste.s].slice(-2000);
+  delete MC.pause;MC.t=nå;MC.t0||=nå;MC.borte=(Array.isArray(r?.borte)?r.borte:[]).map(id=>MC.mapper[id]||'your folder');
   if(rader.length){store.mcokt=[...(store.mcokt||[]),...renskMcokt(rader)].slice(-6000);save()}mcSkriv();return(r?.v||[]).some(o=>o.feil==='apen');
 }
 // Gir true når en verden fortsatt var åpen, så det prøves en gang til.
@@ -55,8 +70,8 @@ const mcAlt=(id,n,A)=>A.length>n?`<button class="bt" data-do="mcalle" data-id="$
 function mcAdv(W){const M=new Map;for(const w of W)for(const[id,t]of w.adv){const g=M.get(id);if(!g||t&&t<g.t)M.set(id,{id,t,w:w.n})}return[...M.values()].sort((a,b)=>b.t-a.t)}
 function mcDoed(W){const A=mcSlaa(W,'d'),alt=add(W.map(w=>w.tall.d)),rest=alt-add(A.map(a=>a[1]));return{A,rest:rest>0?rest:0,alt}}
 const mcAdvRad=o=>`<div><i class="pri">${ic('trophy')}</i><div><b class="el">${esc(mcNavn(o.id))}</b><span class="m el">${esc(o.w)}</span></div><span class="m">${o.t?mcDag(o.t):'Date unknown'}</span></div>`;
-// Økter der ingen verden endret seg, siden det ble slått på. Har du også Minecraft fra Xbox, vet vi ikke hvilke det er, og da vises ingenting.
-function mcServere(){if(!MC?.t0||mcVerden||!/^javaw?$/.test(exe(mcMitt()))||mcMitt().k?.some(k=>k.b==='Xbox')||mcVerdenene().some(w=>w.feil==='apen'))return[];const R=store.mcokt||[];return store.sess.filter(s=>s.n==='Minecraft'&&s.m>=1&&s.s>=MC.t0&&s.e<MC.t&&!R.some(r=>r[0]>=s.s&&r[0]<=s.e+GAP))}
+// Økter som ble lest, uten at noen verden hadde endret seg. Har du også Minecraft fra Xbox, vet vi ikke hvilke det er, og da vises ingenting.
+function mcServere(){if(!MC?.t0||mcVerden||!/^javaw?$/.test(exe(mcMitt()))||mcMitt().k?.some(k=>k.b==='Xbox')||mcVerdenene().some(w=>w.feil==='apen'))return[];const R=store.mcokt||[];return store.sess.filter(s=>s.n==='Minecraft'&&s.m>=1&&s.s>=MC.t0&&(MC.les||[]).includes(s.s)&&!R.some(r=>r[0]>=s.s&&r[0]<=s.e+GAP))}
 function mcKurve(x){
   const R=mcRaderne(),[navn,,,,ord]=MCTALL[mcGraf],vis=mcGraf==='r'?v=>mcKm(v*1e5):v=>nf(v),start=mandag(MC.t0),U=[];for(let u=start;u<=mandag(Date.now());u=pluss(u,7))U.push(u);const D=U.map(u=>add(R.filter(r=>mandag(r[0])===u).map(r=>r[3][mcGraf]||0))/(mcGraf==='r'?1e5:1)).slice(-26),V=U.slice(-26);
   const topp=`<div class="ss" role="group" aria-label="What the graph shows">${[['b','Blocks'],['m','Mobs'],['r','Distance'],['d','Deaths']].map(([k,n])=>`<button data-do="mcgraf" data-id="${k}" aria-pressed="${mcGraf===k}">${n}</button>`).join('')}</div>`;
@@ -65,8 +80,8 @@ function mcKurve(x){
 }
 function mcTabell(){
   const W=mcVerdenene().filter(w=>w.tall||w.feil).sort((a,b)=>(b.tall?.t||0)-(a.tall?.t||0)),S=mcServere(),strek='<td class="m">–</td>',tid=w=>w.tall.t>=1200?tt(w.tall.t/1200):'–';
-  const under=w=>w.feil==='gammel'?'Made before Minecraft 1.13. Open it once in a newer version to see it here':w.feil==='apen'?`Open when MAYA looked${w.tall?`. This is from ${lav(sbDag(w.l))}`:''}`:w.feil?w.tall?`Not read since ${lav(sbDag(w.l))}. MAYA tries again after your next session`:'MAYA could not read this one. It tries again after your next session':w.kopi?`Put back from a copy, seen ${lav(sbDag(w.kopi))}. MAYA counts on from there`:'';
-  return`<section class="tb mct">${hdr('World by world','Press one to see only that world. Time is without pauses',mcVerden?'<button class="bt" data-do="mcverden" data-id="">Show all worlds</button>':'')}<div class="scroll"><table><thead><tr><th>World</th><th>Time</th><th>Blocks</th><th>Mobs</th><th>Travelled</th><th>Deaths</th><th>Advancements</th><th>Last played</th></tr></thead><tbody>${W.map(w=>{const u=under(w);return`<tr${w.id===mcVerden?' class="paa"':''}><td>${w.tall?`<button class="mcn" data-do="mcverden" data-id="${w.id}" aria-pressed="${w.id===mcVerden}">`:'<div class="mcn">'}${w.feil?ic('triangle-alert'):''}<span class="el">${esc(w.n)}</span>${w.tall?'</button>':'</div>'}${u?`<p class="m">${u}</p>`:''}</td>${w.tall?`<td>${tid(w)}</td><td>${nf(w.tall.b)}</td><td>${nf(w.tall.m)}</td><td>${mcKm(w.tall.r)}</td><td>${nf(w.tall.d)}</td><td>${nf(w.adv.length)}</td><td>${mcDag(w.t)}</td>`:strek.repeat(7)}</tr>`}).join('')}${S.length?`<tr><td><div class="mcn">${ic('server')}<span>On servers</span><span class="m">since ${fmt(MC.t0,{day:'numeric',month:'long'})}</span></div></td><td>${tt(add(S.map(s=>s.m)))}</td>${strek.repeat(5)}<td>${mcDag(S.at(-1).e)}</td></tr>`:''}</tbody></table></div></section>`;
+  const under=w=>w.feil==='gammel'?'Made before Minecraft 1.13. Open it once in a newer version to see it here':w.feil==='apen'?`Open when MAYA looked${w.tall?`. This is from ${lav(sbDag(w.l))}`:''}`:w.feil?w.tall?`Not read since ${lav(sbDag(w.l))}. MAYA tries again after your next session`:'MAYA could not read this one. It tries again after your next session':w.bort?`Not on this PC any more, seen ${lav(sbDag(w.bort))}`:w.kopi?`Put back from a copy, seen ${lav(sbDag(w.kopi))}. MAYA counts on from there`:'';
+  return`<section class="tb mct">${hdr('World by world','Named after their folders. Press one to see only that world. Time is without pauses',mcVerden?'<button class="bt" data-do="mcverden" data-id="">Show all worlds</button>':'')}<div class="scroll"><table><thead><tr><th>World</th><th>Time</th><th>Blocks</th><th>Mobs</th><th>Travelled</th><th>Deaths</th><th>Advancements</th><th>Last played</th></tr></thead><tbody>${W.map(w=>{const u=under(w);return`<tr${w.id===mcVerden?' class="paa"':''}><td>${w.tall?`<button class="mcn" data-do="mcverden" data-id="${w.id}" aria-pressed="${w.id===mcVerden}">`:'<div class="mcn">'}${w.feil?ic('triangle-alert'):''}<span class="el">${esc(w.n)}</span>${w.tall?'</button>':'</div>'}${u?`<p class="m">${u}</p>`:''}</td>${w.tall?`<td>${tid(w)}</td><td>${nf(w.tall.b)}</td><td>${nf(w.tall.m)}</td><td>${mcKm(w.tall.r)}</td><td>${nf(w.tall.d)}</td><td>${nf(w.adv.length)}</td><td>${mcDag(w.t)}</td>`:strek.repeat(7)}</tr>`}).join('')}${S.length?`<tr><td><div class="mcn">${ic('server')}<span>On servers</span><span class="m">since ${fmt(MC.t0,{day:'numeric',month:'long'})}</span></div></td><td>${tt(add(S.map(s=>s.m)))}</td>${strek.repeat(5)}<td>${mcDag(S.at(-1).e)}</td></tr>`:''}</tbody></table></div></section>`;
 }
 const mcBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`;
 function mcMapper(){
@@ -98,14 +113,14 @@ async function mcFinn(hva){
   catch(e){say('Couldn’t look for your worlds: '+grunn(e))}
 }
 async function mcBruk(){
-  const V=mcVelg;try{await desk.fs.writeFile('minecraft:',JSON.stringify([...V.paa]),'utf8')}catch(e){return say('Couldn’t save the folders: '+grunn(e))}mcPaa=true;MC.mapper=Object.fromEntries(V.L.filter(k=>V.paa.has(k.id)).map(k=>[k.id,k.n]));MC.borte=[];mcVelg=null;mcSkriv();draw();mcLes();
+  const V=mcVelg;try{await desk.fs.writeFile('minecraft:',JSON.stringify([...V.paa]),'utf8')}catch(e){return say('Couldn’t save the folders: '+grunn(e))}if(!mcPaa&&MC.t0)MC.pause=true;mcPaa=true;MC.mapper=Object.fromEntries(V.L.filter(k=>V.paa.has(k.id)).map(k=>[k.id,k.n]));MC.borte=[];mcVelg=null;mcSkriv();draw();mcLes();
 }
 const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
 async function mcAv(slett){
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;
   if(slett){await mcTom();store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
 }
-const mcTom=()=>{MC={t:0,t0:0,mapper:{},borte:[],v:{}};mcVerden='';return mcSkriv()};
+const mcTom=()=>{MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return mcSkriv()};
 // Slett alt: også verdenene, og bryteren, så ingenting leses før det slås på igjen.
 const mcGlem=async()=>{if(!own)return;try{await desk.fs.writeFile('minecraft:','','utf8')}catch{}mcPaa=false;mcVelg=null;await mcTom()};
 function mcMeny(id){
