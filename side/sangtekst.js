@@ -1,0 +1,17 @@
+/* Sangteksten til sangen som spilles. Settes inn foran start.js av build.py. */
+// Hentes bare når teksten er åpen, og lagres aldri. SANGT er {t, a, L: [[sekund, linje], ...] når den følger sangen, ellers R: [linje, ...], instr} eller null. teksth er 'henter', 'klar', 'ingen' eller 'feil'.
+let SANGT=null,teksth='',tekstFor='';
+// «[01:02.50][02:10.00] linje» gir en rad for hver tid. Tomme linjer er pauser i sangen, og beholdes.
+function lesLrc(s){
+  const L=[];let skyv=0;for(const r of String(s||'').split(/\r?\n/)){const o=/^\[offset:\s*([+-]?\d+)\]/i.exec(r);if(o){skyv=+o[1]/1e3;continue}
+    const T=[...r.matchAll(/\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g)];if(!T.length)continue;const t=r.replace(/^(\s*\[[^\]]*\])+/,'').replace(/<\d+:\d+(\.\d+)?>/g,'').trim();for(const[,m,s]of T)L.push([Math.max(0,+m*60+ +s.replace(':','.')-skyv),t])}
+  return L.sort((a,b)=>a[0]-b[0]);
+}
+// Linjen som synges nå, eller -1 før den første.
+const linjeNaa=(L,s)=>{let a=0,b=L.length;while(a<b){const m=(a+b)>>1;if(L[m][0]<=s)a=m+1;else b=m}return a-1};
+async function tekstHent(){
+  if(!MUS||!own||playing())return;const k=MUS.t+'\n'+MUS.a;if(k===tekstFor&&teksth!=='feil')return;tekstFor=k;SANGT=null;teksth='henter';
+  try{const v=await desk.fs.readFile('sangtekst:','utf8'),o=v?JSON.parse(v):null;if(tekstFor!==k)return;if(!o||o.t+'\n'+o.a!==k){tekstFor='';teksth='';return}
+    const L=lesLrc(o.synk),R=L.length?[]:String(o.tekst||'').split(/\r?\n/).map(x=>x.trim());SANGT={t:o.t,a:o.a,L,R:R.some(Boolean)?R:[],instr:!!o.instr};teksth=L.length||SANGT.R.length||SANGT.instr?'klar':'ingen'}
+  catch{if(tekstFor===k)teksth='feil'}
+}

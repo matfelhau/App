@@ -12,7 +12,7 @@ function pkDag(k){
   for(let i=0;i<24;i++){let t=i*3600;for(const[n,m]of N.map(n=>[n,d.t?.[n]?.[i]||0]).filter(x=>x[1]>=2).sort((x,y)=>y[1]-x[1])){const b=Math.min((i+1)*3600,t+m*60);if(b-t<60)break;B.push({n,a:t,b,g:true,i,m});t=b}}return{B,g};
 }
 const pkSpenn=(u,s=pluss(u,6))=>{const a=from(u),b=from(s),y=b.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'};return a.getMonth()===b.getMonth()?`${a.getDate()} to ${fmt(b,{day:'numeric',month:'long',...y})}`:`${fmt(a,{day:'numeric',month:'long',...(a.getFullYear()===b.getFullYear()?{}:{year:'numeric'})})} to ${fmt(b,{day:'numeric',month:'long',...y})}`};
-const pkKl=s=>`${p2(Math.floor(s/3600)%24)}:${p2(Math.floor(s%3600/60))}`,pkDagN=k=>fmt(from(k),{weekday:'long',day:'numeric',month:'long'}),pkSmal=()=>innerWidth<=700;
+const pkKl=s=>`${p2(Math.floor(s/3600)%24)}:${p2(Math.floor(s%3600/60))}`,pkDagN=k=>fmt(from(k),{weekday:'long',day:'numeric',month:'long'}),pkSmal=()=>sideB()<=700;
 // Hele stykket, også det som begynte før midnatt eller går inn i neste dag.
 function pkHel(k,b){
   const S={fra:k,a:b.a,til:k,b:b.b,s:b.s,e:b.e};if(b.g)return S;if(b.a<PKHULL){const q=pkDag(pluss(k,-1)).B.findLast(x=>x.n===b.n&&!x.g&&x.b>86400-PKHULL);if(q){S.fra=pluss(k,-1);S.a=q.a;S.s=q.s}}
