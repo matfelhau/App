@@ -8,14 +8,14 @@ function staaBilde(x){
 }
 const osBilde=(x,staa=true)=>(staa?staaBilde(x):spillBilde(x))?`<span class="bi" ${staa?'data-stp':'data-pic'}="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`;
 // Rammen du har på samlekortet. Bare gull og bedre vises. Regnes ut én gang for hver tegning av siden.
-let osRamme=new Map;const osRammer=()=>osRamme=new Map(samling().map(g=>[g.n,rang(g.m)]).filter(([,r])=>r[1]>=100));
+let osRamme=new Map;const osRammer=()=>osRamme=new Map([...bfRamme].filter(([,r])=>r[1]>=100));
 const osKort=x=>{const r=osRamme.get(x.m);return r?`<button class="osk" data-do="tilkort" data-id="${esc(x.m)}" style="background:linear-gradient(135deg,${r[3].join()})" data-tip="${r[0]} card, ${heleTimer(x.min)}"></button>`:''};
 const osPrest=x=>{const a=prFremd(x);return a?`<div class="osp" data-tip="${nf(a[0])} of ${fl(a[1],'achievement')}">${ic('trophy')}${bar(a[0]/a[1]*100)}</div>`:''};
 const osNy=x=>erNy(x)?'<em class="nym">New</em>':'';
 // Ett spill. Er bildene små, ligger knappen på bildet og kommer når du peker, for navnet trenger plassen.
 function omslag(x,o={}){
   const lite=o.lite||osAnt>4,k=o.knapp||spillKnapp(x),tall=bsort==='mest'&&x.min>=1&&!o.lite,b=butikkNavn(x),under=tall?b||'&nbsp;':x.v?.b?spillTimer(x).replace(new RegExp(x.v.b+'$'),b):spillTimer(x),dempet=x.min<1&&!kjorer(x)&&o.spilt;
-  return`<article class="spk os${dempet?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x)}${osNy(x)}${tall?`<span class="ost">${x.min<600?dur(x.min):heleTimer(x.min)}</span>`:''}${osKort(x)}${lite?`<div class="osf">${k}</div>`:''}${o.lite?'':`<button class="osh" aria-label="Picture size, ${osAnt} in a row" title="Drag to change the size">${ic('grip')}</button>`}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${lite?'':k}</div></article>`;
+  return`<article class="spk os${bpan===x.id?' valgt':''}${dempet?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x)}<button class="osv" data-do="bpan" data-id="${esc(x.id)}" aria-label="Look at ${esc(x.n)}" aria-pressed="${bpan===x.id}"></button>${osNy(x)}${tall?`<span class="ost">${x.min<600?dur(x.min):heleTimer(x.min)}</span>`:''}${osKort(x)}${lite?`<div class="osf">${k}</div>`:''}${o.lite?'':`<button class="osh" aria-label="Picture size, ${osAnt} in a row" title="Drag to change the size">${ic('grip')}</button>`}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${lite?'':k}</div></article>`;
 }
 const osRute=(L,o={})=>`<div class="lg3 osl${o.lite?' osm':osAnt>4?' oss':''}" style="--n:${osAnt}">${L.map(x=>omslag(x,{...o,knapp:o.knapp?.(x)})).join('')}</div>`;
 // Dra i hjørnet på et bilde. Smalner vinduet, blir det færre i bredden, men valget ditt står.
@@ -68,4 +68,4 @@ function osVeggen(A){
   return[gb?'Size on disk':'Time played',S.length?`${vis(sum)} in ${fl(S.length,'game')}`:'',`<div class="ss" role="group" aria-label="What the size shows">${[['tid','Time played'],['gb','Size on disk']].map(([k,t])=>`<button data-do="osvegg" data-id="${k}" aria-pressed="${osVegg===k}">${t}</button>`).join('')}</div>`,
     (S.length?`<div class="vgg">${ruter}</div>`:empty(gb?'No sizes yet. MAYA finds them where your games are installed.':'No time yet. The wall fills up as you play.'))+(uten.length?`<div class="vgu"><span class="m">${gb?'Size not known':'No time yet'}</span>${uten.slice(0,8).map(x=>`<a class="bt" href="${sideAdr(sideFor(x))}">${spillIko(x)}<span class="el">${esc(x.n)}</span></a>`).join('')}${uten.length>8?`<span class="m">and ${uten.length-8} more</span>`:''}</div>`:'')];
 }
-const OSDO={bbla:osBla,osregel:osRegelMeny,osvegg:k=>{osVegg=k;osHusk('bibvegg',k);draw()},osresten:()=>{bvalg='alle';bibHusk('bsort','mest');BVDO.bform('liste')}};
+const OSDO={bbla:osBla,osregel:osRegelMeny,osvegg:k=>{osVegg=k;osHusk('bibvegg',k);draw()},osresten:()=>{bibHusk('bsort','mest');BVDO.bform('liste')}};

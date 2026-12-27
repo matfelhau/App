@@ -113,24 +113,13 @@ function iButikk(x,ut){
 const SLIK={Steam:'In Steam, choose Manage, then Uninstall',Epic:'In Epic, choose Uninstall next to the game',HoYoPlay:'In HoYoPlay, open the game’s settings and choose Uninstall',Xbox:'Windows shows the game with an Uninstall button'};
 const kanFjernes=()=>synlige().filter(x=>x.s==='ok'&&x.v?.b);
 const fjernRad=(x,k)=>`<div class="fjr">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m">${spillTimer(x)}</span></div><span class="m">${x.gb?gbTekst(x.gb):''}</span>${k}</div>`;
-function fjernListe(){
-  const L=kanFjernes().sort((a,b)=>b.gb-a.gb||a.n.localeCompare(b.n,'en')),g=add(L.map(x=>x.gb));
-  box('Installed games',`<p class="m">${g>=1?`${nf(g)} GB on your PC. Biggest first. `:''}The button opens the store, and you uninstall the game there. Your hours stay in MAYA.</p>${L.map(x=>fjernRad(x,`<button class="bt" data-do="fjern" data-id="${esc(x.id)}" aria-label="Uninstall ${esc(x.n)} in ${x.v.b}">Uninstall</button>`)).join('')||empty('No installed games found.')}<p class="m" id="fjs" role="status"></p>`);
-}
-function ryddSkjema(){
-  const L=kanFjernes().filter(x=>x.gb>0).sort((a,b)=>a.sist-b.sist||a.min-b.min||b.gb-a.gb);
-  $('dlg').innerHTML=`<form id="ryf"><h2>Free up space</h2><p class="m">Least played first. Your hours stay in MAYA.</p>${L.length?`<div class="mgl" tabindex="0">${L.map(x=>`<label><input type="checkbox" value="${esc(x.id)}">${spillIko(x)}<span><b class="el">${esc(x.n)}</b><span class="m">${sistTekst(x)}, ${x.v.b}</span></span><span class="gb">${gbTekst(x.gb)}</span></label>`).join('')}</div>`:empty('No games with a known size.')}<div class="end"><b id="rys" class="rys">Nothing selected</b><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="ryk" disabled>Uninstall</button></div></form>`;
-  const V=()=>[...$('ryf').querySelectorAll(':checked')].map(e=>L.find(x=>x.id===e.value));$('ryf').onchange=()=>{const v=V();$('ryk').disabled=!v.length;$('ryk').textContent=v.length?`Uninstall ${fl(v.length,'game')}`:'Uninstall';$('rys').textContent=v.length?`${gbTekst(add(v.map(x=>x.gb)))} selected`:'Nothing selected'};
-  $('ryf').onsubmit=e=>{e.preventDefault();const v=V();if(!v.length)return;box(`Uninstall ${fl(v.length,'game')}`,`<p class="m">Take them one at a time. The button opens the store, and you uninstall the game there. Check that your saves are in the cloud first.</p>${v.map(x=>fjernRad(x,`<button class="bt" data-do="fjern" data-id="${esc(x.id)}">Open ${x.v.b==='Xbox'?'Windows settings':x.v.b}</button>`)).join('')}<p class="m" id="fjs" role="status"></p>`)};
-  if(!$('dlg').open)$('dlg').showModal();
-}
 /* Radene i Settings */
 let autoNy=true;const hentAuto=()=>desk.fs.readFile('auto:','utf8').then(v=>{autoNy=v!=='0';if(page==='innstillinger')soft()}).catch(()=>{});
 const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start it from here. You find MAYA again next to the clock',sw('gjem',store.gjem!==false),'gjem'):'';
 const autoRad=(row,sw)=>row('Update by itself','Only when no game is running and you aren’t using MAYA',sw('autony',autoNy),'autony');
 document.addEventListener('change',e=>{const t=e.target;if(!['gjem','diskkopi','autony'].includes(t.id))return;if(t.id==='autony'){autoNy=t.checked;return skall('auto',autoNy?'1':'0')}if(venterPåFil())return draw();
   if(t.id==='gjem'){store.gjem=t.checked;return save()}const d=(info?.disks||[]).filter(d=>d[0].toUpperCase()!==her()&&d[2]>0).sort((a,b)=>b[1]-a[1])[0];store.diskkopi=t.checked&&d?d[0]:'';store.diskkopiT=0;diskFeil='';save();draw();if(store.diskkopi)diskKopi(true)});
-const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies on ${d} are deleted.`)},dkvelg:d=>{if(d===store.diskkopi)return;store.diskkopi=d;store.diskkopiT=0;diskFeil='';save();draw();diskKopi(true)},ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},fjernliste:fjernListe,rydd:ryddSkjema,
+const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies on ${d} are deleted.`)},dkvelg:d=>{if(d===store.diskkopi)return;store.diskkopi=d;store.diskkopiT=0;diskFeil='';save();draw();diskKopi(true)},ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},rydd:()=>lager(),
   fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${x.n} disappears from Installed when it’s gone.`}};
 function renskWindows(s){
   if(s.diskkopi!==undefined&&!/^[A-Z]:$/i.test(s.diskkopi))s.diskkopi='';if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>/^[A-Z]:$/i.test(d)):[];for(const k of['tilbake','tilbakeT','tilbakeM'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
