@@ -22,7 +22,7 @@ function lyrInnhold(){
   if(teksth==='feil')return[lyrTom('wifi-off','No contact right now','The song keeps playing.','<button class="bt" data-do="lyrigjen">Try again</button>'),''];
   if(teksth==='ingen')return[lyrTom('search','No lyrics for this song','They may show up later.',`<button class="bt" data-do="musapne">${ico('Spotify')}Open Spotify</button>`),''];
   if(teksth!=='klar'||!SANGT)return['<div class="lyt" role="status"><span class="m">Finding the lyrics</span></div>',''];
-  if(SANGT.L.length){const k=lyrKan();return[`<div class="lyl" tabindex="-1">${SANGT.L.map(([s,t],i)=>k?`<button data-do="lyrgaa" data-id="${i}" tabindex="-1" data-g="Go to ${musKlokke(s)}"><span>${t?esc(t):'♪'}</span></button>`:`<p>${t?esc(t):'♪'}</p>`).join('')}</div><button class="bt bk lyb2" data-do="lyrfolg" hidden>Back to the song</button>`,k?'Press a line to go there':'']}
+  if(SANGT.L.length){const k=lyrKan();return[`<div class="lyl" tabindex="-1">${SANGT.L.map(([s,t],i)=>k?`<button data-do="lyrgaa" data-id="${i}" tabindex="-1" aria-description="Go to ${musKlokke(s)}"><span>${t?esc(t):'♪'}</span></button>`:`<p>${t?esc(t):'♪'}</p>`).join('')}</div><button class="bt bk lyb2" data-do="lyrfolg" hidden>Back to the song</button>`,k?'Press a line to go there':'']}
   if(SANGT.R.length)return[`<div class="lyl fri" tabindex="0">${SANGT.R.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`,'Scroll to read. This song has no timing'];
   return[lyrTom('music','Just music','This one has no words.'),''];
 }

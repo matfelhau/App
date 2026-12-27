@@ -1,5 +1,9 @@
-// Lager bundle.json (innebygd utgave) og oppdatering.json (signert). Bruk: node pakk.js 0.2.0 "nyhet" "nyhet"
-const fs=require('fs'),crypto=require('crypto'),[v,...news]=process.argv.slice(2),A=__dirname+'/../side/',K=process.env.ALTMULIG_NOKKEL+'/';
+// Lager bundle.json (innebygd utgave) og oppdatering.json (signert). Bruk: node pakk.js 0.2.0
+// Hva som er nytt (n) og rettet (r), står øverst i side/nyheter/logg.json, på enkelt engelsk. Uten det blir det ingen utgave. What's new får de samme linjene.
+const fs=require('fs'),crypto=require('crypto'),v=process.argv[2],LF=__dirname+'/../side/nyheter/logg.json',LOGG=JSON.parse(fs.readFileSync(LF,'utf8')),NY=LOGG[0];
+if(NY.v!==v||!Array.isArray(NY.n)||!Array.isArray(NY.r)||!(NY.n.length+NY.r.length)){console.error(`Skriv ${v} øverst i side/nyheter/logg.json først: {"v":"${v}","n":["nytt"],"r":["rettet"]}`);process.exit(1)}
+// Klokka settes når det pakkes. Den siste pakkingen er den som sendes ut.
+NY.d=new Date().toISOString().slice(0,16)+'Z';fs.writeFileSync(LF,JSON.stringify(LOGG,null,1)+'\n');const news=[...NY.n,...NY.r],A=__dirname+'/../side/',K=process.env.ALTMULIG_NOKKEL+'/';
 // Siden ligger ikke i git. Den bygges alltid her, så en gammel side fra en annen gren aldri kan bli med ut.
 require('child_process').execFileSync(process.platform==='win32'?'python':'python3',[A+'build.py'],{stdio:'ignore'});
 let h=fs.readFileSync(A+'index.html','utf8');h=h.replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
