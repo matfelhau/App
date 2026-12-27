@@ -14,7 +14,7 @@ function fantasy(A=bibliotek()){ // gjør opp ukene som er ferdige, én etter é
   // En skadet fil, eller en klokke som har stått feil, skal ikke låse fanen.
   if(!fDag(f.uke)||f.uke>naaU){f.uke=naaU;endret=true}
   f.hist=f.hist.filter(h=>h&&fDag(h.u)&&Array.isArray(h.L)&&Number.isFinite(h.p));fRensBud(f);f.lag=fGyldig(f.lag);f.neste=fGyldig(f.neste);if(f.lag.length<FEM-1)f.lag=[]; // fire igjen: to av spillene er slått sammen
-  while(f.uke<naaU){if(f.lag.length)f.hist.push({u:f.uke,L:f.lag,p:fSum(A,f.lag,f.uke)});f.uke=pluss(f.uke,7);fTaOver(A,f,f.uke);endret=true}
+  while(f.uke<naaU){if(f.lag.length&&!f.hist.some(h=>h.u===f.uke))f.hist.push({u:f.uke,L:f.lag,p:fSum(A,f.lag,f.uke)});f.uke=pluss(f.uke,7);fTaOver(A,f,f.uke);endret=true}
   store.fantasy=f;if(endret&&loaded)save();return f;
 }
 // Laget kan byttes til det første av spillene får tid, og aldri etter mandag.

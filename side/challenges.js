@@ -2,6 +2,9 @@
 // Poengene bak prisen faller 7 % hver dag og stiger 0,1 per minutt. Bare handlene lagres: store.market=[[tid, spill, antall (minus er salg), pris]]. Resten regnes ut.
 const COINS=1000,PRIS=(s,min)=>s*.93+min*.1,HOLDE=p=>(p-10)*.7;
 let aksje='',antall=1,mvis='t';
+// Slettes et spill, forsvinner handlene med det. Var gevinsten alt brukt på andre spill, kvitteres den, så saldoen aldri blir under null.
+const kvittet=s=>s.mkvitt>0&&Number.isFinite(s.mkvitt)?s.mkvitt:0;
+function mkKvitt(s){let v=COINS+kvittet(s),lav=0;for(const[,,a,p]of [...s.market].sort((x,y)=>x[0]-y[0])){v-=a*p;lav=Math.min(lav,v)}if(lav<-1e-6)s.mkvitt=kvittet(s)-lav}
 const handler=()=>Array.isArray(store.market)?store.market:[];
 // Prisene hviler på dager PC-en aldri var på. store.hvile er dagen regelen kom, og dagene før den står som de er. Har MAYA vært satt på pause, var PC-en på. Dager du har satt Days in a row på pause, hviler prisene også, om du ikke spilte.
 const hviler=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&(!has(store.days,k)&&!store.pausedag?.includes(k)||rpPaa(k)&&mins(-until(k),'c:Spill')<1);
@@ -11,7 +14,7 @@ function kurser(){ // pris per dag for hvert spill, fra første dag med måling 
   for(const g of new Set(D.flatMap(Object.keys))){let s=0,tot=0;const P=D.map((a,i)=>{const m=has(a,g)?a[g]:0;tot+=m;if(i===n-1)return 10+s*(1-.07*f)+m*.1;return 10+(s=R[i]?s:PRIS(s,m))});if(tot>=1)K.set(g,P)}
   return fnKurser(K,n);
 }
-const eier=(g,til=Infinity)=>handler().reduce((s,[t,n,a])=>n===g&&t<til?s+a:s,0),ubrukt=(til=Infinity)=>COINS-handler().reduce((s,[t,,a,p])=>t<til?s+a*p:s,0);
+const eier=(g,til=Infinity)=>handler().reduce((s,[t,n,a])=>n===g&&t<til?s+a:s,0),ubrukt=(til=Infinity)=>COINS+kvittet(store)-handler().reduce((s,[t,,a,p])=>t<til?s+a*p:s,0);
 const naa=(K,g)=>Math.round((K.get(g)?.at(-1)??10)*1000)/1000,verdi=K=>ubrukt()+[...new Set(handler().map(h=>h[1]))].reduce((s,g)=>s+eier(g)*naa(K,g),0);
 function handle(g,a,K=kurser()){const p=bsPris(K,g);if(!a||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g))return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);save();return true}
 // Et spill som skjules eller får en annen type, forlater markedet. Andelene selges til siste pris.
