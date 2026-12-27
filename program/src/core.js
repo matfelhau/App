@@ -4,6 +4,8 @@ const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.j
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
   let bundle=first;
+  // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.
+  app.commandLine.appendSwitch('lang','en-GB');
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
   const backup=()=>{if(state.data===bundle.v)return;try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
     fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
@@ -14,7 +16,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
-  const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141416',symbolColor:'#d8d8dd',height:52}:{color:'#f5f5f6',symbolColor:'#3a3a41',height:52};
+  const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141416',symbolColor:'#d8d8dd',height:52}:{color:'#e9f0fd',symbolColor:'#3a3a41',height:52};
   nativeTheme.on('updated',()=>{if(win&&!win.isDestroyed())try{win.setTitleBarOverlay(strip())}catch{}});
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
@@ -129,7 +131,11 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   // Lesingene siden kan be om, utenom vanlige filer.
   const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'stortbilde:':stortbilde},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
+  // Ber vinduet til ett program om å lukke seg, slik krysset gjør, så det kan spørre om å lagre. Bare et navn slipper inn, aldri en kommando, og programmet tvinges aldri.
+  const lukk=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const kode='Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_LUKK -and $_.MainWindowHandle -ne 0}|ForEach-Object{[void]$_.CloseMainWindow()}';
+    const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',kode],{windowsHide:true,stdio:'ignore',env:{...process.env,MAYA_LUKK:n}});p.on('error',nei);p.on('exit',()=>ja())});
   const special=(p,d)=>{
+    if(p==='lukk:')return lukk(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='steamnokkel:')return settNokkel(String(d));
@@ -142,7 +148,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>tray?.setToolTip('MAYA: '+String(t).slice(0,60)),note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
-    read:p=>lesNy(String(p))?lesNy(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
+    read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');

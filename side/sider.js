@@ -1,14 +1,9 @@
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
 challenges:()=>utfordringer(),
-oversikt(){
-  const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a');
-  const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1);
-  const M=mestHver();B.forEach((b,i)=>{const n=M[f+i];if(n)b.mest=n});
-  return['Overview',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
-  naaFelt()+kpi([['monitor','bl','On the PC today',dur(t),'',vanlig(undefined,y)],['gamepad-2','gr','Played today',dur(g),'',vanlig('c:Spill',mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',vanlig('c:AI',mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?sjuDager():'Counts days with games']])+
-  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',dagLag(B,f,M,h)),mestBrukt(A))+pcBand()+dineSpill()];
-},
+uka:()=>ukeside(),
+jakten:()=>jaktside(),
+oversikt:()=>forsiden(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();
   const S=gameSess(),N=len(),g=group(N-1,0,'c:Spill','a'),tot=span(N-1,0,'c:Spill'),pv=prev(),was=pv?span(2*per-1,per,'c:Spill'):0,today=mins(0,'c:Spill'),G=playing();
@@ -17,8 +12,8 @@ spill(){
   const ALL=Object.keys(tm).sort((a,b)=>(g.get(b)||0)-(g.get(a)||0)||tm[b]-tm[a]),top=rank(g).slice(0,3),days=Math.min(N,Math.max(1,age()+1)),R=[...S].reverse();
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',spillFaner()+period()+nightBtn(),
   kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} the period before`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
-  two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`],ico(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`)}).join('')||empty('The games you play most show up here.'))+nowBox())+
-  spillene()];
+  two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`)}).join('')||empty('The games you play most show up here.'))+nowBox())+
+  merkdel()+spillene()];
 },
 'pc-tid'(){
   const N=len(),pv=prev(),tot=span(N-1,0),A=group(N-1,0,'','a'),L=rank(A),C=rank(group(N-1,0,'','c')),days=Math.min(N,Math.max(1,age()+1));
@@ -26,13 +21,9 @@ spill(){
   return['PC time',`You have used the PC for ${dur(mins(0))} today.`,period(),
   kpi([card('monitor','bl','On the PC',''),card('gamepad-2','gr','Games','Spill'),card('video','or','Video','Video'),card('sparkles','li','AI','AI')])+
   two(chart('','PC time over time'),tot>0?ringen(C,tot,N):hdr('Where the time goes',plab())+empty('Types show up once the app has tracked for a while.'))+
-  `<section class="tb">${hdr(all?'All programs':'Most used','',L.length>8?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:'')}${table(['Program',plab(),'Share','Type'],(all?L:L.slice(0,8)).map(([n,m])=>[name(n),dur(m),share(m,tot),typ(n)]),'The programs you use show up here.')}</section>`];
+  `<section class="tb">${hdr(all?'All programs':'Most used','',L.length>8?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:'')}${table(['Program',plab(),'Share','Type'],(all?L:L.slice(0,8)).map(([n,m])=>[name(n),dur(m),share(m,tot,L[0][1],hueC(catOf(n))),typ(n)]),'The programs you use show up here.')}</section>`];
 },
-okter(){
-  const S0=gameSess(),S=[...S0].reverse(),G=[...new Set(S.map(x=>x.n))];if(!G.includes(game))game='';const L=game?S.filter(x=>x.n===game):S;
-  return['Sessions',L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))} in total.`:'Every time you play, it becomes a session.',G.length>1?sel('game',game,[['','All games'],...G.map(n=>[n,n])],'Game','gamepad-2'):'',
-  maneder(S0,L)||`<section>${empty(NOSES)}</section>`];
-},
+okter:()=>oktside(),
 samlekort(){
   const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle'){const k=serieKort(y).filter(x=>rang(x.m)!==TOM).length;return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+(own&&k?`<button class="bt" data-do="kortkopi">${ic('copy')}Copy card</button><button class="bt bk" data-do="kortbilde">${ic('image')}Save as image</button>`:''),serieside(y)+maaneder(y)+ferdige(y)]}
   const A=samling(),K=A.filter(x=>rang(x.m)!==TOM),P=A.filter(x=>rang(x.m)===TOM),B=K.find(x=>x.n===valgt)||K[0]||P[0],N=K.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],igjen=x=>dur(over(x.m)[1]*60-Math.round(x.m));
@@ -46,13 +37,13 @@ samlekort(){
 },
 snarveier(){
   const F=forslag();
-  return['Shortcuts','Open one program, or a whole group with one click.','<button class="bt bk" data-do="newlink">New shortcut</button>',(store.links.length?grupper():'')+F||`<section>${empty('For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.')}</section>`];
+  return['Shortcuts','Open one program, or a whole group with one click.','<button class="bt bk" data-do="newlink">New shortcut</button>',(store.links.length?grupper():'')+F||`<section>${tomSide('zap','No shortcuts yet','For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.','<button class="bt bk" data-do="newlink">New shortcut</button>')}</section>`];
 },
 innstillinger(){
   const sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`,row=(n,d,r,id='')=>`<div class="row"><div><label ${id?`for="${id}"`:''}>${n}</label>${d?`<p class="m">${d}</p>`:''}</div><div class="ctl">${r}</div></div>`,btn=(t,k,c='')=>`<button class="bt ${c}" data-do="${k}">${t}</button>`;
   const P=(h,d,R)=>`<section class="set"><div><h2>${h}</h2><p class="m">${d}</p></div><div class="bx">${R.join('')}</div></section>`;
   return['Settings','Everything is stored only on this PC.','',
-  P('General','How the app behaves',[own?row('Start with Windows','The app starts quietly next to the clock',sw('login',auto),'login'):'',row('Track my time',own?'Keeps going when you close the window':'Leave the app open or minimised',sw('measure',!!child),'measure'),row('Appearance','',`<div class="ss" role="group" aria-label="Appearance">${[['system','Same as Windows'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-do="theme" data-id="${k}" aria-pressed="${(store.theme||'system')===k}">${n}</button>`).join('')}</div>`)])+
+  P('General','How the app behaves',[own?row('Start with Windows','The app starts quietly next to the clock',sw('login',auto),'login'):'',row('Track my time',own?'Keeps going when you close the window':'Leave the app open or minimised',sw('measure',!!child),'measure'),row('Appearance','',temaValg(store.theme||'system'))])+
   P('Tracking','What counts, and how',[row('Count me as away after','Doesn’t apply to games and video',sel('away',store.away||5,[[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes']],'Away after'),'away'),row('Games and programs','Choose what counts as a game, and what to hide',btn('Change','types')),row('How time is tracked','What the app sees, and what it doesn’t',btn('Read','how'))])+bibValg(P,row,sw,btn)+
   P('Data','Your numbers are yours',own?[row('Save a copy','Everything tracked, in one file in Downloads. The file also shows where programs are located on your PC',btn('Save','export')),row('Data folder','',btn('Open','dir')),row('Delete everything tracked','Can’t be undone. Your shortcuts stay',btn('Delete','wipe','red'))]:[row('Save and delete','Available in the app on your PC','')])+
   (own?P('About the app','Checks for a new version every 5 minutes',[row(`Version ${esc(own.version)}`,newV?`${esc(newV)} is ready`:'',btn('What’s new','news')+(newV?btn('Update now','update','bk'):btn('Check now','check'))),LOGG.length?row('Error log',`${fl(LOGG.length,'error')} saved, in case you want to send ${LOGG.length===1?'it':'them'}`,btn('Show','logg')):'']):'')];

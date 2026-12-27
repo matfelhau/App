@@ -42,18 +42,14 @@ function spillKnapp(x,stor=false){
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):`${nf(Math.floor(x.min/60))} h`:'No time yet',x.v?.b].filter(Boolean).join(', ');
-const spillKort=(x,under)=>`<article class="spk" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillIko(x)}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${spillKnapp(x)}</div></article>`;
+// Ikonet står bare én gang: på flaten når spillet ikke har bilde, ellers ved navnet. Et spill du ikke har prøvd, er dempet.
+const spillKort=(x,under)=>`<article class="spk${x.min<1&&!kjorer(x)?' usp':''}" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillBilde(x)?spillIko(x):''}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${spillKnapp(x)}</div></article>`;
 const butikkListe=L=>{const B=Object.keys(BUTIKK).filter(b=>L.some(x=>x.k.some(e=>e.b===b)));return B.length>1?B.slice(0,-1).join(', ')+' and '+B.at(-1):B[0]||''};
 function bibside(){
   const A=synlige(),I=A.filter(x=>x.s==='ok'),L=bvalg==='alle'?A:I,B=butikkListe(L),S=[...L].sort(BIBSORT[bsort]),h=[...I].sort(BIBSORT.sist)[0],R=bsort==='sist'?S.filter(x=>x!==h):S,vis=alleBib?R:R.slice(0,30),gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb);VIST=new Map(A.map(x=>[x.id,x]));
   const under=L.length?`${bvalg==='alle'?fl(L.length,'game'):fl(L.length,'installed game')}${B?' from '+B:''}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place';
   const topp=h?spillTopp(h,h.min>=1?`<a class="bt gl2" href="${sideAdr(sideFor(h))}">See stats</a>`:''):'';
-  return['Games',under,spillFaner(),topp+steamRad()+`<section>${hdr(bvalg==='alle'?'All games':'Installed',gb>=1?`${ukjent?'At least ':''}${nf(gb)} GB on your PC`:'',A.length?`<div class="ctl">${sel('bvalg',bvalg,[['inst','Installed'],['alle','All']],'Show')}${sel('bsort',bsort,[['sist','Last played'],['mest','Most played'],['navn','Name']],'Sort by')}</div>`:'')}${vis.length?`<div class="lg3">${vis.map(x=>spillKort(x,spillTimer(x))).join('')}</div>`:h?'':empty(`<b>No games found yet</b><br>Games show up here when they are installed, or the first time you play them.`)}${R.length>30?`<button class="bt flere" data-do="allebib">${alleBib?'Show less':`Show all ${R.length} games`}</button>`:''}</section>`];
-}
-// Nederst på Overview: de fire siste spillene som kan startes nå.
-function dineSpill(){
-  const nå=naaSpill()?.n,L=synlige().filter(x=>x.s==='ok'&&!kjorer(x)&&(!nå||x.m!==nå)).sort(BIBSORT.sist).slice(0,4);if(!BIB.length||!L.length)return'';for(const x of L)VIST.set(x.id,x);
-  return`<section>${hdr('Your games','Ready to play','<button class="bt" data-do="alespill">All games</button>')}<div class="lg3 fire">${L.map(x=>spillKort(x,spillDag(x)).replace('<article',`<article title="${esc(x.v.b)}"`)).join('')}</div></section>`;
+  return['Games',under,spillFaner(),topp+steamRad()+`<section>${hdr(bvalg==='alle'?'All games':'Installed',gb>=1?`${ukjent?'At least ':''}${nf(gb)} GB on your PC`:'',A.length?`<div class="ctl">${sel('bvalg',bvalg,[['inst','Installed'],['alle','All']],'Show')}${sel('bsort',bsort,[['sist','Last played'],['mest','Most played'],['navn','Name']],'Sort by')}</div>`:'')}${vis.length?`<div class="lg3">${vis.map(x=>spillKort(x,spillTimer(x))).join('')}</div>`:h?'':henterSpill()?graaKort():empty(`<b>No games found yet</b><br>Games show up here when they are installed, or the first time you play them.`)}${R.length>30?`<button class="bt flere" data-do="allebib">${alleBib?'Show less':`Show all ${R.length} games`}</button>`:''}</section>`];
 }
 const bibValg=(P,row,sw,btn)=>{const B=Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)),S=store.skjulte||[];return own?P('Library','Where your games come from',[...B.map(b=>row(b,`Show games from ${b}`,sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)),...S.map(n=>row(esc(n),'Hidden from Games. Time is still counted',`<button class="bt" data-do="bvis" data-id="${esc(n)}">Show again</button>`)),...foerValg(row,btn),sbValg(row,sw)]):''};
 const butikkAv=(b,av)=>{if(venterPåFil())return draw();const S=new Set(store.butikkerAv||[]);av?S.add(b):S.delete(b);store.butikkerAv=[...S];save();draw()};
@@ -73,20 +69,20 @@ function velgBilde(x){
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
     await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw()}catch(e){say(e.message==='bilde'?'That file isn’t a picture the app can read.':'Couldn’t save the picture: '+grunn(e))}};f.click();
 }
-function spillMeny(x,X,Y){
+function spillMeny(x,X,Y,fra){
   $('smeny')?.remove();const m=document.createElement('div'),andre=x.k.filter(e=>e.s==='ok'&&e!==x.v&&e.b);m.id='smeny';m.setAttribute('role','menu');
-  const V=[...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See stats',()=>{location.hash=sideAdr(sideFor(x))}]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),[iKo(x)>=0?'Remove from queue':'Add to queue',()=>iKo(x)>=0?utAvKo(x):leggIKo(x.n)],['Mark as finished',()=>ferdigSkjema(x.n)],['Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
+  const V=[...radMeny(fra),...andre.map(e=>[e.b==='HoYoPlay'?'Open HoYoPlay':`Play from ${e.b}`,()=>{store.butikk={...utenNavn(store.butikk,x),[fastNavn(x)]:e.b};save();startSpill(x,e)}]),...(x.min>=1?[['See stats',()=>{location.hash=sideAdr(sideFor(x))}]]:[]),...(own?[[egetBilde(x)?'Change picture':'Choose picture',()=>velgBilde(x)]]:[]),...(egetBilde(x)?[['Remove picture',()=>BDO.bbildevekk(x.id)]]:[]),[iKo(x)>=0?'Remove from queue':'Add to queue',()=>iKo(x)>=0?utAvKo(x):leggIKo(x.n)],['Mark as finished',()=>ferdigSkjema(x.n)],['Hide from Games',()=>BDO.bskjul(vis(x.m||x.n))]];
   for(const[t,f]of V){const b=document.createElement('button');b.textContent=t;b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }
-document.addEventListener('contextmenu',e=>{const k=e.target.closest?.('[data-spill]'),x=k&&finnSpill(k.dataset.spill);if(!x)return;e.preventDefault();const r=k.getBoundingClientRect();if(!venterPåFil())spillMeny(x,e.clientX||r.x+20,e.clientY||r.y+20)});
+document.addEventListener('contextmenu',e=>{const k=e.target.closest?.('.spk[data-spill],.he[data-spill]')||e.target.closest?.('[data-spill]'),x=k&&finnSpill(k.dataset.spill);if(!x)return;e.preventDefault();const r=k.getBoundingClientRect();if(!venterPåFil())spillMeny(x,e.clientX||r.x+20,e.clientY||r.y+20,k)});
 addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const K=[...m.children],i=K.indexOf(document.activeElement);if(e.key==='Escape'||e.key==='Tab')m.remove();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
 const BDO={
   sfane:k=>{sfane=k;try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
-  spillokt:id=>{const x=finnSpill(id);if(!x)return;game=x.m;shown=30;location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
+  spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id),f=x&&egetBilde(x);if(!f)return;store.bilder=utenNavn(store.bilder,x);desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{});save();draw()},
   bskjul:n=>{store.skjulte=[...new Set([...(store.skjulte||[]),n])];undone=()=>store.skjulte=store.skjulte.filter(x=>x!==n);save();draw();say(`${n} is hidden from Games. Find it again in Settings.`,true)},
   bvis:n=>{store.skjulte=(store.skjulte||[]).filter(x=>x!==n);save();draw()}};
