@@ -17,7 +17,7 @@ function maSpill(a,b){
 /* ---------- På fanen AI ---------- */
 function maFelt(a,b){
   const hode=(u,x='')=>hdr('Music while Claude works',u,x);
-  if(!lyPaa())return'';if(!store.lytt?.length)return own?`<section class="maf">${hode('The songs show up here when Spotify plays while Claude Code is working')}</section>`:'';
+  if(!lyPaa())return'';if(!store.lytt?.length)return own?`<section class="maf">${hode('The songs show up here when you play music while Claude Code is working')}</section>`:'';
   const R=maRegn(a,b),G=maSpill(a,b),S=store.lytt;if(!R.O.length)return`<section class="maf">${hode('No songs while Claude worked in this period')}</section>`;
   const beg=R.T.filter(q=>G.I.has(q.i)).length,topp=rank(R.A).filter(x=>x[0])[0],mest=R.T.sort((x,y)=>y.n-x.n)[0];
   const velg=`<div class="ss" role="group" aria-label="Show">${[['','By session'],['1','Against gaming']].map(([k,n])=>`<button data-do="mavis" data-id="${k}" aria-pressed="${maMot===!!k}">${n}</button>`).join('')}</div>`;

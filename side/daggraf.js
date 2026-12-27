@@ -11,7 +11,7 @@ function borteLag(k,P){
   let sist=-99;return dagBorte(k).map(([a,b])=>{const v=P(a),w=P(b)-v,m=(b-a)*60,midt=v+w/2;if(w<.15)return'';const t=midt-sist>9;if(t)sist=midt;return`<div class="dgpa" style="left:${v}%;width:${w}%">${t?`<span>${dur(m)}</span>`:''}</div>`}).join('');
 }
 /* ---------- Båndet under grafen ---------- */
-const dgBand=(k,P)=>zbStykker(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v;return w<.25?'':`<div class="tmb" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}">${ico(x.n)}</div>`}).join('');
+const dgBand=(k,P)=>zbStykker(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v;return w<.25?'':`<div class="tmb" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${ico(x.n)}</div>`}).join('');
 // Alt du brukte i en time, til boksen ved peking.
 const dgTime=(T,i)=>{const L=T.map(([n,o])=>[n,Math.min(60,o[i]||0)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]),r=L.slice(5);return L.slice(0,5).map(([n,m])=>`\n\u0001${n}\t${dur(m)}`).join('')+(r.length?`\n${r.length} more\t${dur(add(r.map(x=>x[1])))}`:'')};
 /* ---------- Dra over et stykke ---------- */

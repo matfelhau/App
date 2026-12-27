@@ -18,12 +18,14 @@ function bfForslag(q){
 }
 const bfTekst=o=>bfMerker({...BFTOM(),...o})[0]?.[1]||'';
 let bfListe=[];
-const bfTa=i=>{const o=bfListe[i];if(!o)return;bfV=bfSett(o);bsok='';bfNr=0;draw();$('bsok')?.focus({preventScroll:true});bfTegn()};
-const bfNull=()=>{bfV=BFTOM();bsok='';bfNr=0;if(bvalg==='skjult')bibHusk('bvalg','inst');draw();bfTegn()};
-// Søkefeltet. Har du merker, får det en egen rad med merkene inni.
+// Blir det færre spill, skal siden likevel ikke rulle av seg selv: den får luft nederst til du ruller opp.
+function bfHold(){const m=faRuller(),r=m.scrollTop;draw();for(let i=0,n;i<4&&(n=r-(m.scrollHeight-m.clientHeight))>0;i++)ssSett(ssLuft+n);if(m.scrollTop!==r)m.scrollTo({top:r,behavior:'instant'})}
+const bfTa=i=>{const o=bfListe[i];if(!o)return;bfV=bfSett(o);bsok='';bfNr=0;bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()};
+const bfNull=()=>{bfV=BFTOM();bsok='';bfNr=0;if(bvalg==='skjult')bibHusk('bvalg','inst');bfHold();bfTegn()};
+// Søkefeltet står på samme sted og er like stort uansett. Merkene står ved antallet.
 function bfSok(A){
-  const M=bfMerker();bfListe=bvalg==='skjult'?[]:bfForslag(bsok);bfNr=Math.min(bfNr,Math.max(0,bfListe.length-1));
-  return`<div class="bfs${M.length?' bred':''}"><label class="bsk">${ic('search')}${M.map(([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`).join('')}<input id="bsok" type="search" value="${esc(bsok)}" placeholder="${M.length?'':'Find a game'}" aria-label="Find a game" autocomplete="off" spellcheck="false"${bfListe.length?` aria-controls="bfut" aria-activedescendant="bfu${bfNr}"`:''}></label>${bfListe.length?`<div class="bfut" id="bfut" role="listbox" aria-label="Filters">${bfListe.map((o,i)=>`<button role="option" id="bfu${i}" tabindex="-1" aria-selected="${i===bfNr}" data-do="bfta" data-id="${i}"><span class="el">${esc(bfTekst(o))}</span><span class="m">${nf(A.filter(x=>bfTreff(x,bfSett(o))).length)}</span></button>`).join('')}</div>`:''}</div>`;
+  bfListe=bvalg==='skjult'?[]:bfForslag(bsok);bfNr=Math.min(bfNr,Math.max(0,bfListe.length-1));
+  return`<div class="bfs"><label class="bsk">${ic('search')}<input id="bsok" type="search" value="${esc(bsok)}" placeholder="Find a game" aria-label="Find a game" autocomplete="off" spellcheck="false"${bfListe.length?` aria-controls="bfut" aria-activedescendant="bfu${bfNr}"`:''}></label>${bfListe.length?`<div class="bfut" id="bfut" role="listbox" aria-label="Filters">${bfListe.map((o,i)=>`<button role="option" id="bfu${i}" tabindex="-1" aria-selected="${i===bfNr}" data-do="bfta" data-id="${i}"><span class="el">${esc(bfTekst(o))}</span><span class="m">${nf(A.filter(x=>bfTreff(x,bfSett(o))).length)}</span></button>`).join('')}</div>`:''}</div>`;
 }
 document.addEventListener('keydown',e=>{if(e.target.id!=='bsok'||e.isComposing)return;
   if(bfListe.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();bfNr=(bfNr+(e.key==='ArrowDown'?1:bfListe.length-1))%bfListe.length;draw()}
@@ -50,7 +52,7 @@ function bfTegn(skyver=true){
 function bfApne(){
   if(bfAapen())return bfLukk(true);bpan='';const b=document.createElement('div');b.id='bfil';b.setAttribute('role','dialog');b.setAttribute('aria-label','Filter');document.body.append(b);draw();bfTegn();bfPlass();$('bfr').focus({preventScroll:true});
 }
-document.addEventListener('input',e=>{if(e.target.id!=='bfr')return;bfV=bfSett({over:BFTRINN[+e.target.value],under:0});draw();bfTegn(false)});
+document.addEventListener('input',e=>{if(e.target.id!=='bfr')return;bfV=bfSett({over:BFTRINN[+e.target.value],under:0});bfHold();bfTegn(false)});
 document.addEventListener('pointerdown',e=>{if(bfAapen()&&!e.target.closest?.('#bfil,.bib,#msg,#tip'))bfLukk()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bfAapen()&&!$('smeny')&&!$('dlg').open&&e.target.id!=='bsok'){e.preventDefault();e.stopImmediatePropagation();bfLukk(true)}},true);
 addEventListener('hashchange',()=>{if(page!=='spill'||sideNavn||spillFane()!=='bib')bfLukk()});addEventListener('resize',bfPlass);document.addEventListener('scroll',bfPlass,true);
@@ -87,6 +89,6 @@ function hySkjema(id='',med=null){
   $('dlg').showModal();$('hyn').focus();
 }
 const hyRad=(h,L,rute)=>{const t=add(L.map(x=>x.min));return`<section class="bhy${L.length<3&&bform!=='liste'?' smal':''}" data-hylle="${h.id}" aria-label="${esc(h.n)}"${L.length<3&&bform!=='liste'?` style="--k:${Math.max(1,L.length)}"`:''}><h3 class="bgr"><a class="til el" href="${hsAdr(h)}">${esc(h.n)}</a><span class="m">${fl(L.length,'game')}${t>=60?`, ${heleTimer(t)}`:''}</span><button class="bt ikon" data-do="hyendre" data-id="${h.id}" aria-label="Edit ${esc(h.n)}" title="Edit shelf">${ic('pencil')}</button></h3>${L.length?rute(L):`<p class="m hyt">Drag a game here</p>`}</section>`};
-const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};draw();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});draw();bfTegn()},bfikke:k=>{bfV=bfSett({ikke:k});draw();bfTegn()},
-  bfgb:k=>{bfV=bfSett({gbo:k[0]==='o'?+k.slice(1):0,gbu:k[0]==='u'?+k.slice(1):0});draw();bfTegn()},bfskjulte:()=>{bfV=BFTOM();bsok='';bibHusk('bvalg','skjult');bfLukk()},bgmeny:bgMeny,hyny:()=>hySkjema(),hyendre:id=>hySkjema(id),
+const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});bfHold();bfTegn()},bfikke:k=>{bfV=bfSett({ikke:k});bfHold();bfTegn()},
+  bfgb:k=>{bfV=bfSett({gbo:k[0]==='o'?+k.slice(1):0,gbu:k[0]==='u'?+k.slice(1):0});bfHold();bfTegn()},bfskjulte:()=>{bfV=BFTOM();bsok='';bibHusk('bvalg','skjult');bfLukk()},bgmeny:bgMeny,hyny:()=>hySkjema(),hyendre:id=>hySkjema(id),
   hyslett:id=>{const h=hyller().find(h=>h.id===id);$('dlg').close();if(h&&!venterPåFil())hyLagre(hyller().filter(g=>g!==h),`${h.n} is gone. The games are still here.`)}};
