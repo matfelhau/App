@@ -1,13 +1,13 @@
 /* Rekkefølgen på sidene i menyen: dra en side dit du vil ha den, eller høyreklikk på den. PAGES står som den er, for søket og startsiden bruker den også. Settes inn foran menyer.js av build.py. */
 // store.menyrekke er sidene i din rekkefølge. Settings er aldri med, og en side som er ny i en senere utgave, kommer rett etter den den står etter i PAGES.
 function menySider(){
-  const P=PAGES.slice(0,-1),V=Array.isArray(store.menyrekke)?[...new Set(store.menyrekke)].filter(k=>P.some(p=>p[0]===k)):[];if(!V.length)return P;
+  const P=PAGES.slice(0,-1).filter(tnVis),V=Array.isArray(store.menyrekke)?[...new Set(store.menyrekke)].filter(k=>P.some(p=>p[0]===k)):[];if(!V.length)return P;
   P.forEach(([k],i)=>{if(!V.includes(k))V.splice(i?V.indexOf(P[i-1][0])+1:0,0,k)});return V.map(k=>P.find(p=>p[0]===k));
 }
 // til er siden den slippes ved, og etter sier hvilken side av den.
 function menyFlytt(k,til,etter){
   const N=menySider().map(p=>p[0]),V=N.filter(x=>x!==k),i=V.indexOf(til);if(k===til||i<0||!N.includes(k))return;V.splice(i+(etter?1:0),0,k);if(V.join()===N.join())return;
-  const før=store.menyrekke;store.menyrekke=V.join()===PAGES.slice(0,-1).map(p=>p[0]).join()?undefined:V;undone=()=>store.menyrekke=før;save();draw();say(`Moved ${PAGES.find(p=>p[0]===k)[1]}.`,true);
+  const før=store.menyrekke;store.menyrekke=V.join()===PAGES.slice(0,-1).filter(tnVis).map(p=>p[0]).join()?undefined:V;undone=()=>store.menyrekke=før;save();draw();say(`Moved ${PAGES.find(p=>p[0]===k)[1]}.`,true);
 }
 const mrNull=()=>{const før=store.menyrekke;store.menyrekke=undefined;undone=()=>store.menyrekke=før;save();draw();say('The menu is back in its first order.',true)};
 function mrValg(k){
