@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.91.0",
+  "n": [
+   "Every song has its own page: the lyrics in big letters, following the song while it plays, and all your plays of it",
+   "Every album has its own page with the whole song list, also the ones you have not heard yet",
+   "The artist page is new: a big picture on top, your place in large numbers, and five tabs",
+   "Real album covers, saved on this PC",
+   "Click a song, an album or an artist anywhere on the Music pages to open it"
+  ],
+  "r": [
+   "On the AI timeline, a very short step no longer goes past the line for now"
+  ],
+  "med": [],
+  "d": "2026-12-27T23:44Z"
+ },
+ {
   "v": "0.90.0",
   "n": [
    "The AI page has a new look: every session on a board, as a tree with its agents and files, or on a timeline",
