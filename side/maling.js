@@ -46,7 +46,7 @@ $names=@{}; $dirs=@{}; $i=-1;
 while($true){ $i++;
  $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag=''; $kn='';
  if($id -gt 0){ $n=[string](Get-Process -Id $id).ProcessName; $key=[string]$id+$n; $x=$names[$key];
-  if(-not $x){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath; if(-not $path){ try{ $path=[AltMulig.Win]::PathOf($id) }catch{} }; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $x=@{p=$path;d=$d}; $names[$key]=$x };
+  if(-not $x){ $path=''; try{ $path=[string][AltMulig.Win]::PathOf($id) }catch{}; if(-not $path){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath }; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $x=@{p=$path;d=$d}; $names[$key]=$x };
   if($n -match '^javaw?$'){ if([AltMulig.Win]::Title() -match 'Minecraft'){$tag='Minecraft'} }
   elseif($n -match '^(chrome|msedge|firefox|brave|opera|vivaldi|arc|zen)$'){ $tit=[string][AltMulig.Win]::Title(); $ns=$nsfast; $kand=''; try{ foreach($r in [IO.File]::ReadAllLines($nsfil)){ if($r.StartsWith('?')){ $kand=$r.Substring(1) }elseif($r){ $ns+=$r } } }catch{}; $tag=[string](Nettsted $tit $ns); if($kand -and (Nettsted $tit @($kand))){ $kn=$kand } } };
  $m=0; $mq=''; if($musok){ try{ [AltMulig.Mus]::Fri([IO.File]::ReadAllText($musfil)) }catch{}; $m=[int][AltMulig.Mus]::Take(); $mq=[string][AltMulig.Mus]::Del };

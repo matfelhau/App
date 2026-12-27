@@ -12,7 +12,8 @@ function samling(y=''){ // y er et år, en måned («2027-01»), eller tomt for 
 // Årets kort. Hvert spill begynner på null 1. januar, og spill fra før er med uten timer til de spilles igjen. alt er timene i alle år.
 function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x]));return alt.map(x=>({...x,...(Å.get(x.n)||{m:0,run:0,best:0,long:0,dg:0,ok:0,os:0,at:null}),alt:x.m})).sort((a,b)=>b.m-a.m)}
 // Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
-const BIL=new Map,bilde=(k,hent)=>{if(!BIL.has(k)){BIL.set(k,null);Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return;const i=new Image;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(()=>{})}return BIL.get(k)};
+// Bilder fra nettet (nett) venter til spillet er lukket, og et som ikke kom, prøves igjen etter en halv time.
+const BIL=new Map,bilde=(k,hent,nett)=>{if(!BIL.has(k)){if(nett&&playing())return null;BIL.set(k,null);const borte=()=>{if(nett)setTimeout(()=>BIL.delete(k),18e5)};Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return borte();const i=new Image;i.onerror=borte;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(borte)}return BIL.get(k)};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
   const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1]}
   for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2]}
