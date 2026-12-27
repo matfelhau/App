@@ -1,0 +1,27 @@
+name: Opptak-test
+on:
+  push:
+    branches: ['claude/project-thread-h4btm9']
+    paths: ['opptak/**', '.github/workflows/opptak-test.yml']
+permissions:
+  contents: read
+# Maskinen har ikke skjermkort, så dette prøver bare at skriptet virker, ikke hvor raskt det er.
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - shell: powershell
+        run: |
+          Start-Process powershell -ArgumentList '-NoProfile -File opptak\vindu.ps1'
+          for($i=0;$i -lt 40 -and -not(Test-Path vindu.txt);$i++){Start-Sleep 1}
+          Start-Sleep 2;$h=(Get-Content vindu.txt).Trim()
+          ./opptak/opptak-test.ps1 -Prove -Vindu $h -Sekunder 10
+          ./opptak/opptak-test.ps1 -Prove -Bare -Vindu $h
+          Get-ChildItem opptak -Recurse -Filter *.log | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName -Tail 25 }
+          $r=Get-ChildItem opptak -Recurse -Filter resultat.txt | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
+          if(-not($r -match 'SAMLET') -or $r -match 'feilet'){ throw 'Testen ga ikke et helt resultat' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: opptak, path: "opptak/resultat*/**" }
