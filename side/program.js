@@ -33,7 +33,7 @@ function seen(m,now=Date.now()){
   if(m.i>=(k==='Spill'?1e9:k==='Video'?7200:AWAY(n,k))){cur=null;return}
   forrige={n,b:+m.b||0};const v=f?.n===n&&f.b&&forrige.b>f.b?forrige.b-f.b:0,dt=(v>0&&v<=HULL?v*1e3:Math.min(vent,12e3))/6e4;
   if(cur?.n!==n)cur={n,s:now};if(!dt)return;
-  for(let t=now,igjen=dt;igjen>1e-9;){const h=new Date(t).setMinutes(0,0,0),del=Math.min(igjen,(t-h)/6e4||60),d=day(t-1);d.a[n]=(has(d.a,n)?d.a[n]:0)+del;const i=new Date(t-1).getHours(),e=(d.t||={})[n]||={};d.h[i]+=del;e[i]=(e[i]||0)+del;igjen-=del;t-=del*6e4}dirty=true;brukt(now-dt*6e4,now,bak);
+  for(let t=now,igjen=dt;igjen>1e-9;){const h=new Date(t).setMinutes(0,0,0),del=Math.min(igjen,(t-h)/6e4||60),d=day(t-1);d.a[n]=(has(d.a,n)?d.a[n]:0)+del;const i=new Date(t-1).getHours(),e=(d.t||={})[n]||={};d.h[i]+=del;e[i]=(e[i]||0)+del;igjen-=del;t-=del*6e4}dirty=true;brukt(now-dt*6e4,now,bak);loggForan(n,now-dt*6e4,now);
   if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n);if(o&&now>=o.e&&now-o.e<GAP){if(o.b&&now-dt*6e4-o.e>1e3)o.b.length<200?o.b.push([o.e,now]):o.b[199][1]=now;o.e=now;o.m+=dt}else{store.sess.push({n,s:now-dt*6e4,e:now,m:dt,b:[]});medStart(n)}} // b er pausene i økten, så et bilde tatt i en annen app aldri regnes som et bilde av spillet
 }
 // Ledig plass på hver disk, det siste tallet for hver dag. Kurven kan ikke lages for dagene før vi begynte.

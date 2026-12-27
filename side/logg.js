@@ -2,9 +2,10 @@
 // Alt regnes ut av det MAYA leser fra før. Ingen vindustitler lagres, bare navnet på programmet.
 // days[dato].o={program: {time: ganger åpnet}}, .v={program: minutter det sto åpent}, .mt={time: meter med musa},
 // .l={spill: [antall målinger, sum prosessor, målinger av skjermkort, sum skjermkort, sum minne, høyeste prosessor, høyeste skjermkort]}.
+// .f={program: [start, slutt, start, slutt, ...]}, sekunder etter midnatt, for når det var foran. .ak={økt: [c eller x, prosjekt, start, slutt]} for Claude Code og Codex.
 // store.pris={dato: {spill: {halvtime: pris}}}, eldre dager {spill: [første, høyeste, laveste, siste]}. store.vekst={'butikk:id': [navn, [dato, GB], ...]}, bare når størrelsen endrer seg.
 // store.koaar=[[spill, inn i køen, ut av køen]]. Datoen er tom for det som lå der da lagringen begynte.
-const LOGGDAGER=400,PRISDAGER=30,LOGGHULL=6e4,LOGGSETT=new Map,LOGGIKKE=/^(explorer|javaw?|applicationframehost|textinputhost|systemsettings)$/;let loggSist=0,loggSlot='',loggKo=null,loggDag='';
+const LOGGDAGER=400,FORANDAGER=90,PRISDAGER=30,LOGGHULL=6e4,LOGGSETT=new Map,LOGGIKKE=/^(explorer|javaw?|applicationframehost|textinputhost|systemsettings)$/;let loggSist=0,loggSlot='',loggKo=null,loggDag='';
 const loggObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),loggPluss=(o,k,v)=>{o[k]=(has(o,k)?o[k]:0)+v};
 // Programfilen Windows melder, og navnet MAYA bruker.
 function loggNavn(){const M=new Map;for(const n in store.apps){const f=String(store.apps[n]?.p||'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(f&&!LOGGIKKE.test(f)&&!M.has(f))M.set(f,n)}return M}
@@ -17,6 +18,19 @@ function loggApne(W,nå=Date.now()){
     // Minuttene alene er ikke verdt en skriving i minuttet når ingen er ved PC-en. De blir med neste gang noe annet lagres, ellers hvert kvarter.
     if(nå-lastSave>9e5||nå<lastSave)dirty=true;
   }
+}
+// Når et program var foran. Kommer det tilbake innen ett minutt, er det det samme stykket, så et raskt bytte ikke fyller filen.
+function loggForan(n,fra,til){
+  for(let a=fra;a<til;){const midnatt=+new Date(new Date(a).setHours(0,0,0,0)),neste=+new Date(new Date(midnatt).setDate(new Date(midnatt).getDate()+1)),b=Math.min(til,neste),L=(day(a).f||={})[n]||=[],x=Math.round((a-midnatt)/1e3),y=Math.round((b-midnatt)/1e3);
+    if(L.length&&x>=L.at(-2)&&x-L.at(-1)<60)L[L.length-1]=Math.max(L.at(-1),y);else L.push(x,y);a=b}
+}
+// Stykker som ligger nærmere hverandre enn hull, blir ett. De som er kortere enn minst etterpå, tas bort.
+function loggSlaaI(L,hull,minst=0){
+  const P=[];for(let i=0;i+1<L.length;i+=2)P.push([L[i],L[i+1]]);P.sort((a,b)=>a[0]-b[0]);const U=[];for(const[a,b]of P){const s=U.at(-1);if(s&&a-s[1]<hull)s[1]=Math.max(s[1],b);else U.push([a,b])}return U.filter(([a,b])=>b-a>=minst).flat();
+}
+// Øktene i Claude Code og Codex. Prosjektet er navnet på mappen, som alt vises i MAYA.
+function loggAi(){
+  for(const x of ais){const id=x.a+x.id;if(x.t<(store.fra||0))continue;const d=day(x.t),A=d.ak||={},g=A[id],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;A[id]=[x.a,x.w||'',Math.min(s,g?.[2]??s),x.t];dirty=true}
 }
 function loggTungt(f,nå=Date.now()){
   const n=cur?.n;if(!n||catOf(n)!=='Spill'||!Number.isFinite(f.c))return;const l=(day(nå).l||={})[n]||=[0,0,0,0,0,0,0],g=Number.isFinite(f.g)&&f.g!==null;
@@ -42,25 +56,28 @@ function loggKoen(nå=Date.now()){
 // Én gang i døgnet: eldre tall slås sammen, så filen ikke vokser for alltid.
 function loggRydd(nå=Date.now()){
   const k=key(nå);if(loggDag===k)return;loggDag=k;const g=pluss(k,-LOGGDAGER),p=pluss(k,-PRISDAGER);
-  for(const q in store.days)if(q<g){const d=store.days[q];for(const n in d.o||{})if(!has(d.o[n],'s')){d.o[n]={s:add(Object.values(d.o[n]))};dirty=true}if(d.mt){delete d.mt;dirty=true}}
+  for(const q in store.days)if(q<g){const d=store.days[q];for(const n in d.o||{})if(!has(d.o[n],'s')){d.o[n]={s:add(Object.values(d.o[n]))};dirty=true}for(const f of['mt','f'])if(d[f]){delete d[f];dirty=true}}
+  // Etter tre måneder holder det med de lange stykkene.
+  const fg=pluss(k,-FORANDAGER);for(const q in store.days)if(q<fg&&q>=g&&store.days[q].f&&!store.days[q].fk){const d=store.days[q];for(const n in d.f){d.f[n]=loggSlaaI(d.f[n],600,120);if(!d.f[n].length)delete d.f[n]}d.fk=1;dirty=true}
   for(const q in store.pris||{})if(q<g){delete store.pris[q];dirty=true}else if(q<p)for(const n in store.pris[q]){const P=store.pris[q][n];if(Array.isArray(P))continue;const v=Object.keys(P).sort((a,b)=>a-b).map(i=>P[i]);store.pris[q][n]=[v[0],Math.max(...v),Math.min(...v),v.at(-1)];dirty=true}
 }
 function loggMaal(m){
-  if(!loaded||demo||pauset)return;if(m.k==='f'){loggApne(VINDU);loggTungt(perf);loggKoen();loggRydd();if(!playing())loggPris()}else if(m.k==='b'&&BIB.length)loggVekst(BIB);
+  if(!loaded||demo||pauset)return;if(m.k==='f'){loggApne(VINDU);loggTungt(perf);loggKoen();loggRydd();if(!playing())loggPris()}else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='a')loggAi();
 }
 const loggMus=(d,meter)=>loggPluss(d.mt||={},new Date().getHours(),meter);
 // Når to navn blir ett spill.
 function loggFlytt(s,g,n){
   for(const d of Object.values(s.days)){
     if(!d)continue;if(loggObj(d.o)&&has(d.o,g)){const a=d.o[g];delete d.o[g];const b=d.o[n]||={};for(const t in a)loggPluss(b,t,a[t])}if(loggObj(d.v)&&has(d.v,g)){const v=d.v[g];delete d.v[g];d.v[n]=Math.max(v,d.v[n]||0)}
+    if(loggObj(d.f)&&has(d.f,g)){const a=d.f[g];delete d.f[g];d.f[n]=loggSlaaI([...a,...(d.f[n]||[])],60)}
     if(loggObj(d.l)&&has(d.l,g)){const a=d.l[g];delete d.l[g];const b=d.l[n];d.l[n]=b?a.map((x,i)=>i>4?Math.max(x,b[i]):x+b[i]):a}
   }
   for(const P of Object.values(s.pris||{}))if(has(P,g)){if(!has(P,n))P[n]=P[g];delete P[g]}for(const r of s.koaar||[])if(r[0]===g)r[0]=n;
 }
-const loggSlett=(s,uten,N)=>{const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d)for(const f of['o','v','l'])uten(d[f]);for(const P of Object.values(s.pris||{}))uten(P)};
+const loggSlett=(s,uten,N)=>{const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d){for(const f of['o','v','l','f'])uten(d[f]);for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))for(const id in d.ak||{})if(d.ak[id][0]===a)delete d.ak[id]}for(const P of Object.values(s.pris||{}))uten(P)};
 function renskLogg(s){
   const tall=(o,ok=v=>Number.isFinite(v)&&v>=0)=>{for(const k in o)if(!ok(o[k]))delete o[k]},dato=k=>/^\d{4}-\d\d-\d\d$/.test(k);
-  for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite))}
+  for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt','f','ak'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite));tall(d.f||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.ak||{},L=>Array.isArray(L)&&L.length===4&&/^[cx]$/.test(L[0])&&typeof L[1]==='string'&&L[2]>0&&L[3]>0)}
   for(const f of['pris','vekst'])if(s[f]!==undefined&&!loggObj(s[f]))delete s[f];if(s.koaar!==undefined&&!Array.isArray(s.koaar))delete s.koaar;
   for(const k in s.pris||{})if(!dato(k)||!loggObj(s.pris[k]))delete s.pris[k];else tall(s.pris[k],P=>Array.isArray(P)?P.length===4&&P.every(Number.isFinite):loggObj(P)&&Object.values(P).length>0&&Object.values(P).every(Number.isFinite));
   tall(s.vekst||{},L=>Array.isArray(L)&&L.length>1&&typeof L[0]==='string'&&L.slice(1).every(r=>Array.isArray(r)&&dato(r[0])&&Number.isFinite(r[1])));

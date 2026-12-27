@@ -1,6 +1,6 @@
 /* Prestasjoner og spillets egne tall fra Steam, på siden for et spill. Settes inn foran start.js av build.py. */
 // Alt ligger i prestasjoner.json, utenfor data.json, for det kan hentes igjen: {spill: {appid: {t: hentet, st: når navnene ble hentet, p, s, n, tall, h}}}.
-// p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er de ti siste endringene, [tid, tallene før].
+// p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er endringene, [tid, tallene som endret seg, slik de var før]. Hentet etter hver økt gir det tallene før og etter.
 // prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
 let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -18,7 +18,7 @@ const prHent=id=>prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
   try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
     const p=prListe(r.p,2),tall=prListe(r.t,2),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
-    PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,gml]].slice(-10):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
+    PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
   catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
 }).then(n=>{if(page==='spill'&&sideNavn)soft();return n});
 // Til stripene i Library: {appid: [klart, i alt]} for alle Steam-spillene i ett kall, høyst én gang om dagen.
