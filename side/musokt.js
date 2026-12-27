@@ -1,5 +1,5 @@
 /* Musikk per økt: sangene Spotify spilte mens et spill var foran. Av til du slår det på. Settes inn foran start.js av build.py. */
-// store.sanger=[[sang, artist], …], hver sang én gang. På økta: mu=[nummer i listen, sekunder siden 1970, nummer, sekunder, …], eldst først.
+// store.sanger=[[sang, artist, sekunder, album], …], hver sang én gang. De to siste mangler på sanger fra før 0.76.0, og fylles på når sangen spilles igjen. På økta: mu=[nummer i listen, sekunder siden 1970, nummer, sekunder, …], eldst først.
 // Måleskriptet leser bare når sang.txt er 1, og den er bare 1 når dette er på og et spill er foran. Bildet hentes aldri her, og ingenting sendes ut.
 const MOLANG=120,MOMAKS=8000,MOOKT=400,MOVIS=7;let moSendt=null,moSist=null,moAlle='';
 const moPaa=()=>!!store.musokt&&catOf('Spotify')!==HIDE,moPar=x=>{const P=[];for(let i=0;i+1<(x.mu||[]).length;i+=2)P.push([x.mu[i],x.mu[i+1]]);return P};
@@ -8,6 +8,7 @@ function moSkriv(alt){const t=moPaa()&&!pauset&&playing()?'1':'';if(t===moSendt&
 function moSett(m,nå=Date.now()){
   const t=String(m.t||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),a=String(m.a||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),p=Math.max(0,+m.p||0);if(!moPaa()||!t||!playing())return;
   const x=store.sess.findLast(y=>y.n===cur.n);if(!x||nå-x.e>6e4||nå<x.s)return;const S=store.sanger||=[];let i=S.findIndex(s=>s[0]===t&&s[1]===a);if(i<0){if(S.length>=MOMAKS)return;i=S.push([t,a])-1}
+  const l=Math.round(+m.l)||0,al=String(m.al||'').replace(/\s+/g,' ').trim().slice(0,MOLANG),s=S[i];if(l>0&&l<36e3&&!s[2]||al&&!s[3]){S[i]=[t,a,s[2]||(l>0&&l<36e3?l:0),s[3]||al];dirty=true}
   const L=x.mu||[],før=moSist?.x===x?moSist:null,samme=L.length&&L.at(-2)===i&&!(før&&p<før.p-5);moSist={x,p};if(samme||L.length>=MOOKT*2)return;
   x.mu=[...L,i,Math.floor(Math.max(x.s,(L.at(-1)||0)*1e3,nå-p*1e3)/1e3)];dirty=true;
 }

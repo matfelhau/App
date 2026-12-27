@@ -57,8 +57,9 @@ function pcNyAlle(){
 }
 /* ---------- Eget navn ---------- */
 // Navnet ligger i store.apps[program].navn. Alt annet peker fortsatt på det ekte navnet, som også kan søkes opp.
-function pcNavnSett(n,v){
-  if(venterPåFil()||!has(store.apps,n))return;v=v.trim().replace(/\s+/g,' ');const ekte=visEkte(n),før=store.apps[n].navn;if(v&&v!==ekte)store.apps[n].navn=v;else delete store.apps[n].navn;$('dlg').close();pcSkriv=null;save();draw();if((store.apps[n].navn||'')!==(før||'')){undone=()=>{if(has(store.apps,n)){if(før)store.apps[n].navn=før;else delete store.apps[n].navn}};say(store.apps[n].navn?`${ekte} is now called ${v}.`:`Back to ${ekte}.`,true)}
+// ik er ikonet du har valgt selv, '' for det vanlige, og undefined når bare navnet er endret. Det ligger som et lite bilde i store.apps[program].ik.
+function pcNavnSett(n,v,ik){
+  if(venterPåFil()||!has(store.apps,n))return;v=v.trim().replace(/\s+/g,' ');const ekte=visEkte(n),før=store.apps[n].navn,ikf=store.apps[n].ik;if(ik)store.apps[n].ik=ik;else if(ik==='')delete store.apps[n].ik;if(v&&v!==ekte)store.apps[n].navn=v;else delete store.apps[n].navn;$('dlg').close();pcSkriv=null;save();draw();const nn=(store.apps[n].navn||'')!==(før||'');if(nn||(store.apps[n].ik||'')!==(ikf||'')){undone=()=>{if(has(store.apps,n)){if(før)store.apps[n].navn=før;else delete store.apps[n].navn;if(ikf)store.apps[n].ik=ikf;else delete store.apps[n].ik}};say(!nn?`${vis(n)} has ${store.apps[n].ik?'a new icon':'its own icon back'}.`:store.apps[n].navn?`${ekte} is now called ${v}.`:`Back to ${ekte}.`,true)}
 }
 // Blyanten gjør navnet i lista om til et felt. pcSkriv husker det som er skrevet hvis lista tegnes på nytt imens.
 let pcSkriv=null;
@@ -71,10 +72,23 @@ document.addEventListener('submit',e=>{const n=e.target.dataset.pcnf;if(n===unde
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='pcri'){e.preventDefault();e.stopPropagation();pcRett('')}},true);
 addEventListener('hashchange',()=>{pcSkriv=null});
 function pcNavn(n){
-  if(!has(store.apps,n))return;const ekte=visEkte(n),nå=store.apps[n].navn||'',sett=v=>pcNavnSett(n,v);
-  skjema('Rename',`<label class="fld1">Name<input class="in" id="pcnv" maxlength="40" autocomplete="off" value="${esc(nå||ekte)}"></label><p class="m">The program is called ${esc(ekte)}. You can still search for that name.</p>${nå?`<button type="button" class="bt" id="pcekte">Use the real name</button>`:''}`,'Save',()=>sett($('pcnv').value));if(nå)$('pcekte').onclick=()=>sett('');$('pcnv').select();
+  if(!has(store.apps,n))return;const ekte=visEkte(n),nå=store.apps[n].navn||'',sett=v=>pcNavnSett(n,v,ik);let ik;
+  skjema('Name and icon',`<label class="fld1">Name<input class="in" id="pcnv" maxlength="40" autocomplete="off" value="${esc(nå||ekte)}"></label><p class="m">The program is called ${esc(ekte)}. You can still search for that name.</p><div class="fld1">Icon<div class="pciv" id="pciv" role="group" aria-label="Icon"></div></div>${nå?`<button type="button" class="bt" id="pcekte">Use the real name</button>`:''}`,'Save',()=>sett($('pcnv').value));if(nå)$('pcekte').onclick=()=>sett('');$('pcnv').select();pcIkoner(n,v=>ik=v);
 }
-function renskNavn(s){for(const n in s.apps){const a=s.apps[n];if(!a||a.navn===undefined)continue;const v=typeof a.navn==='string'?a.navn.trim().slice(0,40):'';if(v)a.navn=v;else delete a.navn}}
+// Ikonene du kan velge mellom: det programmet har nå, de andre som ligger i programfilen, og et bilde du finner selv.
+async function pcIkoner(n,valgt){
+  const eget=store.apps[n].ik||'',p=store.apps[n].p||'',e=$('pciv'),vanlig=ico(n,'',p,false,true).replace(/ data-prog="[^"]*"/,'');let L=[],nå=eget;
+  const tegn=()=>{if(!e.isConnected)return;e.innerHTML=[['',vanlig,'The usual icon'],...L.map((u,i)=>[u,`<img class="app" src="${u}" alt="">`,`Icon ${i+2}`])].map(([u,h,t])=>`<button type="button" data-ik="${u}" aria-pressed="${u===nå}" aria-label="${t}">${h}</button>`).join('')+`<button type="button" class="bt" id="pcif">${ic('image')}Choose a picture</button>`;$('pcif').onclick=fil};
+  const med=u=>{if(u&&!L.includes(u))L.push(u)},velg=u=>{nå=u;valgt(u);tegn()};e.onclick=x=>{const b=x.target.closest('[data-ik]');if(b){velg(b.dataset.ik);[...e.querySelectorAll('[data-ik]')].find(q=>q.dataset.ik===nå)?.focus()}};
+  function fil(){const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp,image/x-icon,.ico';f.onchange=async()=>{const a=f.files[0];if(!a)return;const u=URL.createObjectURL(a);try{const i=await pcLite(u);med(i);velg(i)}catch{say('That file isn’t a picture MAYA can read.')}finally{URL.revokeObjectURL(u)}};f.click()}
+  med(eget);tegn();if(!own||!p)return;let R=[];try{R=JSON.parse(await desk.fs.readFile('ikoner:'+p,'utf8'))}catch{}
+  // Det første i filen er det samme som det vanlige.
+  for(const u of(Array.isArray(R)?R:[]).slice(1))if(/^data:image\/(png|x-icon);base64,[\w+/]+=*$/.test(u))try{med(await pcLite(u))}catch{}tegn();
+}
+// Gjør et bilde om til et ikon på 64 punkter, uten å strekke det.
+async function pcLite(u){const i=new Image;i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight,s=64/Math.max(w,h),c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,(64-w*s)/2,(64-h*s)/2,w*s,h*s);return c.toDataURL('image/png')}
+function renskNavn(s){for(const n in s.apps){const a=s.apps[n];if(!a||a.navn===undefined)continue;const v=typeof a.navn==='string'?a.navn.trim().slice(0,40):'';if(v)a.navn=v;else delete a.navn}
+  for(const n in s.apps){const a=s.apps[n];if(a?.ik!==undefined&&!(typeof a.ik==='string'&&a.ik.length<4e4&&/^data:image\/png;base64,[\w+/]+=*$/.test(a.ik)))delete a.ik}}
 /* ---------- Trykk ---------- */
 function pcKolMeny(i,e){
   const r=e.getBoundingClientRect(),ny=i<0,andre=pcKol.filter((_,j)=>j!==i),velg=k=>()=>{pcKolSett(ny?[...pcKol,k]:pcKol.map((x,j)=>j===i?k:x));document.querySelector(`.pckn[data-do=pckol][data-id="${ny?pcKol.length-1:i}"]`)?.focus({preventScroll:true})};
