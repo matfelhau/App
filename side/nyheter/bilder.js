@@ -18,6 +18,7 @@ const SIDE=S+'bilder-side.html';fs.writeFileSync(SIDE,fs.readFileSync(S+'index.h
   await p.clock.install({time:NU});await p.goto('file://'+SIDE+'#'+x.side);await p.clock.runFor(1200);
   if(x.data){await p.evaluate(s=>{document.getElementById('tb')?.click();location.hash=s},x.side);await p.evaluate(()=>window.__send({k:'b',l:[{b:'Steam',n:'Valheim',d:'D:\\v',id:'892970',gb:1,s:'ok'}]})).catch(()=>{});await p.clock.runFor(6e5+500);await new Promise(r=>setTimeout(r,60));await p.clock.runFor(300)}
   for(const[g,...a]of x.gjor||[]){await GJOR[g](p,...a).catch(e=>{throw Error(x.b+": "+a.join(" ")+" "+e.message.slice(0,80))});await p.clock.runFor(400)}
+  await new Promise(r=>setTimeout(r,700)); // søyler og felter som glir, skal være framme
   await p.locator(x.ved).first().scrollIntoViewIfNeeded();const r=await p.locator(x.ved).first().boundingBox(),w=x.bredde,h=w/FORHOLD,bilde=await p.screenshot({clip:{x:Math.max(0,r.x+x.flytt[0]),y:Math.max(0,r.y+x.flytt[1]),width:w,height:h}});
   const u=await p.evaluate(async([d,F])=>{const i=new Image;i.src=d;await i.decode();const c=document.createElement('canvas');c.width=344;c.height=Math.round(344/F);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/webp',.82)},['data:image/png;base64,'+bilde.toString('base64'),FORHOLD]);
   const n=__dirname+'/'+x.b+(m==='dark'?'-m':'')+'.webp';fs.writeFileSync(n,Buffer.from(u.split(',')[1],'base64'));console.log(x.b,m,fs.statSync(n).size);await p.context().close()}

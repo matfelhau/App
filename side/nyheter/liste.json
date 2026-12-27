@@ -1,10 +1,15 @@
 [
  {
-  "t": "Tabs and buttons stay in place in the narrowest windows too",
-  "b": "-"
+  "t": "Overview: choose Race on Your day to see which program or game took the lead, hour by hour",
+  "b": "race",
+  "side": "oversikt",
+  "ved": ".lopr",
+  "bredde": 640,
+  "flytt": [-16, -12],
+  "gjor": [["valg", "#dagform", "lop"], ["skriv", "[data-lopd=dag]", "4.8"]]
  },
  {
-  "t": "Sessions: Undo brings back all the songs, and a shorter session drops the songs after it",
+  "t": "Compare and Time and stats: the buttons stay where they are when you switch",
   "b": "-"
  }
 ]
