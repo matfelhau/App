@@ -167,7 +167,7 @@ document.addEventListener('input',e=>{if(e.target.id==='sbz')document.querySelec
 const sbKopier=I=>desk.fs.writeFile('kopierbilder:',I.join('\n')),sbUkjent=()=>say('Couldn’t find the file. It may have been moved or deleted.');
 const sbMappe=id=>desk.fs.writeFile('visbilde:',id).catch(sbUkjent);
 const sbFinn=id=>SBV.find(x=>x.id===id),sbGjem=I=>{const skj=sbBare==='skjult';sbValgt.clear();return sbNoter(I,{h:skj?0:1},n=>`${n===1?'Picture':nf(n)+' pictures'} ${skj?'back in Screenshots':'hidden'}.`)};
-async function sbSomBilde(x){try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u))throw Error('bilde');const g=medNavn(x.n);if(await settSpillbilde(g,u)){const n=sideFor(g);if(sgInfo(n).skift)sgSett(n,{skift:undefined});say(`This is the picture for ${g.n} now.`)}}catch(e){sbUkjent()}}
+async function sbSomBilde(x){try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u))throw Error('bilde');const g=medNavn(x.n);if(await settSpillbilde(g,u))say(`This is the picture for ${g.n} now.`)}catch(e){sbUkjent()}}
 // Høyreklikk på et bilde. En bunke gjelder bildet som ligger øverst akkurat nå.
 function sbMeny(e){
   const b=e.closest?.('#view .sbo');if(!b)return null;const x=sbFinn(b.querySelector('.sbk').dataset.sb),L=SBM.get(b.dataset.bunke);if(!x||!L)return null;const g=medNavn(x.n);

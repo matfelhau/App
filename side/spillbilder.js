@@ -1,12 +1,12 @@
 /* Dine egne bilder på siden for et spill: de tre fra sist, vinduet for å velge toppbilde, toppbildet som bytter av seg selv, bildene i ruta til venstre, og linjen som følger med når du ruller. Settes inn foran start.js av build.py. */
 // store.sider[spill].skift er true eller false når du har valgt om toppbildet skal bytte. Uten valg bytter det når du ikke har valgt et bilde selv.
-const SKT=9e3,SKMIN=3,SKMAKS=5,SKB=new Map;let sk={n:'',i:0,t:0},skNaa=null,sgFolger=null;
+const SKT=9e3,SKMIN=3,SKMAKS=5,SKB=new Map,SKFEIL=new Set;let sk={n:'',i:0,t:0},skNaa=null,sgFolger=null;
 // Bildene av spillet, det nyeste først. De ligger også klare for det store bildet, så piltastene går gjennom dem.
 function sgBildene(x){hentSkjerm(3e5);SBT.clear();SBV=sbListe().L.filter(b=>b.n===x.n);SBB=sbBunker(SBV);return SBV}
 const sgSkifter=x=>sgInfo(sideFor(x)).skift??!egetBilde(x);
 // Toppbildet bytter bare mellom bilder som spillet selv, Steam eller Minecraft har lagret. Et bilde fra Windows vises aldri uten at du ber om det.
 function sgSkift(x){
-  if(!sgSkifter(x))return[];const A=SBV.filter(b=>!b.sky&&b.k!=='Windows'&&b.k!=='Game Bar'),F=A.filter(b=>b.f).slice(0,SKMAKS),R=A.filter(b=>!b.f),n=Math.min(SKMAKS-F.length,R.length),L=[...F,...Array.from({length:n},(_,i)=>R[Math.floor(i*R.length/n)])];return L.length<SKMIN?[]:L;
+  if(!sgSkifter(x))return[];const A=SBV.filter(b=>!b.sky&&!SKFEIL.has(b.id)&&b.k!=='Windows'&&b.k!=='Game Bar'),F=A.filter(b=>b.f).slice(0,SKMAKS),R=A.filter(b=>!b.f),n=Math.min(SKMAKS-F.length,R.length),L=[...F,...Array.from({length:n},(_,i)=>R[Math.floor(i*R.length/n)])];return L.length<SKMIN?[]:L;
 }
 const sgFra=t=>sbDag(t,true).replace(/^(?=\d)/,'');
 // Det som ligger oppå toppbildet: strekene, knappen og de tre fra sist.
@@ -32,8 +32,8 @@ function settSkift(){
 }
 async function skVis(myk=true){
   const x=medNavn(sideNavn),S=sgSkift(x),b=S[sk.i],n=sk.n;if(!b)return;let c;try{c=await skBilde(b)}catch{c=null}
-  const he=document.querySelector('#view .hs>.he');if(!he||sk.n!==n||S[sk.i]!==b||page!=='spill'||!sideNavn)return;if(!c){if(S.length>1&&!sk.feil){sk.feil=true;sk.i=(sk.i+1)%S.length;skVis(myk)}return}sk.feil=false;
-  const e=document.createElement('span'),gml=he.querySelectorAll('.sgsk');e.className='bi sgsk'+(myk&&!skRolig()?' inn':'');const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);e.append(k);const siste=he.querySelector(':scope>.sgsk:last-of-type');siste?siste.after(e):he.prepend(e);he.classList.add('harsk');gml.length&&setTimeout(()=>gml.forEach(g=>g.remove()),myk?900:0);
+  const he=document.querySelector('#view .hs>.he');if(!he||sk.n!==n||S[sk.i]!==b||page!=='spill'||!sideNavn)return;if(!c){SKFEIL.add(b.id);draw();return}
+  const e=document.createElement('span'),gml=he.querySelectorAll('.sgsk');e.className='bi sgsk'+(myk&&!skRolig()?' inn':'');const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);e.append(k);const siste=[...he.querySelectorAll(':scope>.bi')].at(-1);siste?siste.after(e):he.prepend(e);he.classList.add('harsk');gml.length&&setTimeout(()=>gml.forEach(g=>g.remove()),myk?900:0);
   he.querySelectorAll('.sgst button').forEach((q,i)=>{q.classList.toggle('sgse',i<sk.i);q.classList.toggle('sgna',i===sk.i);q.setAttribute('aria-current',i===sk.i)});if($('sgsd'))$('sgsd').textContent=`Your picture from ${sgFra(b.t)}`;
 }
 // Bytter aldri mens et spill er foran, mens noe er åpent oppå siden, eller når Windows er satt til å vise færre bevegelser.
