@@ -1,7 +1,7 @@
 /* Det lille vinduet ved klokka: snarveiene, de siste spillene og søket. Tegnes her og vises av skallet. Settes inn foran start.js av build.py. */
 // Skallet sender {q} når noe skrives og {i} når noe velges. Her lages innholdet, så det alltid er det samme som i appen.
 let lite=[],liteNr=0;
-const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift Space'],['Control+Alt+Space','Ctrl Alt Space'],['Control+Alt+M','Ctrl Alt M']],tasten=()=>store.tast===undefined?TASTER[0][0]:store.tast;
+const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift Space'],['Control+Shift+M','Ctrl Shift M'],['Control+Shift+K','Ctrl Shift K']],tasten=()=>store.tast===undefined?TASTER[0][0]:store.tast;
 const liteRad=(b,n,x,f,vindu,enter='')=>{lite.push([f,vindu]);return`<button data-hit="${lite.length-1}">${b}<b class="el">${esc(n)}</b>${enter?`<kbd>${enter}</kbd>`:x?`<span class="m">${esc(x)}</span>`:''}</button>`},litIko=i=>`<span class="sy">${ic(i)}</span>`;
 function liteTom(){
   const G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>(b===night())-(a===night())),A=synlige().filter(x=>x.s==='ok'&&x.sist).sort(BIBSORT.sist).slice(0,3);

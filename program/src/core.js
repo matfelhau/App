@@ -42,7 +42,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   };
   const liteBytt=()=>{if(lite&&!lite.isDestroyed()&&lite.isVisible())liteLukk();else if(Date.now()-liteLukket>300)liteApne()};
   // Windows sier fra bare når akkurat denne kombinasjonen trykkes. MAYA hører ingen andre taster, og gir den fra seg mens et spill er foran.
-  let tast='',tastSpill=false;const TASTER=['Control+Space','Control+Shift+Space','Control+Alt+Space','Control+Alt+M'],tastReg=()=>{globalShortcut.unregisterAll();return!tast||spiller&&!tastSpill||globalShortcut.register(tast,liteBytt)};
+  let tast='',tastSpill=false;const TASTER=['Control+Space','Control+Shift+Space','Control+Shift+M','Control+Shift+K'],tastReg=()=>{globalShortcut.unregisterAll();return!tast||spiller&&!tastSpill||globalShortcut.register(tast,liteBytt)};
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
   const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141416',symbolColor:'#d8d8dd',height:52}:{color:'#e9f0fd',symbolColor:'#3a3a41',height:52};
   // Feltet bak vindusknappene er gjennomsiktig, så det dimmes sammen med resten når en dialog er åpen.
