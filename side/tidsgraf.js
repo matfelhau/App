@@ -28,7 +28,7 @@ document.addEventListener('click',e=>{if(tsDro&&e.target.closest?.('#plot')){e.p
 function hoppPaa(B,D,P,f){
   if(!D.G.hopp||D.s&&B.length<2)return['',''];const h=hoppet(B,f);if(!h)return['',''];const i=B.findIndex(b=>h.k<=b.a&&h.k>=b.b),ett=D.dg===1&&!D.s&&i>0&&P.length===B.length,p=P[i-(B.length-P.length)];if(!p)return['',''];
   const tekst=`+${dur(h.d)}${ett?'':` ${h.k?'on '+fmt(dayAt(h.k),SH):'today'}`}, mostly ${ico(h.n)}`,l=(x,y,k)=>`<span class="hpl ${k}" style="left:${x}%;top:${y}%">${tekst}</span>`;
-  if(!ett)return['',`<i class="pk hpp" style="left:${p[0]}%;top:${p[1]}%"></i>${l(p[0],p[1],'over '+(p[0]>66?'h':p[0]<34?'v':''))}`];
+  if(!ett)return['',`<i class="pk hpp" style="left:${p[0]}%;top:${p[1]}%"></i>${l(p[0],p[1],'hpo '+(p[0]>66?'h':p[0]<34?'v':''))}`];
   const q=P[i-1],m=(p[0]-q[0])*.42,mx=(p[0]+q[0])/2;return[`<path class="c hpk" d="M${q[0]} ${q[1]}C${q[0]+m} ${q[1]} ${p[0]-m} ${p[1]} ${p[0]} ${p[1]}"/>`,l(mx+(mx<42?2:-2),q[1]*.55+p[1]*.45,mx<42?'v':'h')];
 }
 /* ---------- Spillene du har dratt inn ---------- */
@@ -48,8 +48,8 @@ function førNavn(){
   const a=e+n-1+sk;if(n===7&&dayAt(a).getDay()===1){const[u,å]=mandagU(a);return`Week ${u} in ${å}`}return pspenn(key(dayAt(a)),key(dayAt(e+sk)));
 }
 function førValg(){
-  const nær=prev()||ukeSkift(),n=len(),e=pB(),V=[];if(nær)V.push(['',ukeSkift()?'The week before':n===1?'The day before':`The ${n} days before`,()=>{motV='f';draw()},{paa:motV!=='a'}]);
-  if(kanFjor())V.push(['',`The same ${n===1?'day':'days'} in ${dayAt(e+364).getFullYear()}`,()=>{motV='a';draw()},{paa:motV==='a'||!nær}]);if(page==='spill')V.push(['','Nothing',()=>{grafLagre({bak:''});draw()},{paa:false}]);return V;
+  const nær=prev()||ukeSkift(),n=len(),e=pB(),V=[];if(nær)V.push(['',ukeSkift()?'The week before':n===1?'The day before':`The ${n} days before`,()=>{motV='f';draw()},{valgt:motV!=='a'}]);
+  if(kanFjor())V.push(['',`The same ${n===1?'day':'days'} in ${dayAt(e+364).getFullYear()}`,()=>{motV='a';draw()},{valgt:motV==='a'||!nær}]);if(page==='spill')V.push(['','Nothing',()=>{grafLagre({bak:''});draw()},{valgt:false}]);return V;
 }
 const førKnapp=sum=>{const t=`<i></i>${førNavn()} <b>${dur(sum)}</b>`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
 /* ---------- Streken for en vanlig dag ---------- */
@@ -149,6 +149,6 @@ const vedKnapp=()=>{const r=trykket?.getBoundingClientRect?.()||{left:200,bottom
 const TGDO={
   gbak:k=>{grafLagre({bak:k});iGraf=[];draw()},gpaa:k=>{grafLagre({paa:k});iGraf=[];draw()},gto:k=>{grafLagre({to:k});draw()},
   motmeny:()=>meny(førValg(),...vedKnapp()),igut:n=>{iGraf=iGraf.filter(x=>x!==n);draw()},
-  tallv:k=>{tallV=tallV===k?'':k;alleSpill=false;draw()},talll:()=>{const[x,y]=vedKnapp();meny(Object.entries(TLEN).map(([k,v])=>['',v[0],()=>{tallL=k;tallV='lengst';draw()},{paa:tallL===k}]),x,y)},
-  tssort:()=>{const[x,y]=vedKnapp(),s=grafValg().sort;meny(TSORT.filter(([k])=>k!=='e'||skift()).filter(([k])=>k!=='n'||age()>=56).map(([k,t])=>['',t,()=>{grafLagre({sort:k});draw()},{paa:s===k}]),x,y)}};
+  tallv:k=>{tallV=tallV===k?'':k;alleSpill=false;draw()},talll:()=>{const[x,y]=vedKnapp();meny(Object.entries(TLEN).map(([k,v])=>['',v[0],()=>{tallL=k;tallV='lengst';draw()},{valgt:tallL===k}]),x,y)},
+  tssort:()=>{const[x,y]=vedKnapp(),s=grafValg().sort;meny(TSORT.filter(([k])=>k!=='e'||skift()).filter(([k])=>k!=='n'||age()>=56).map(([k,t])=>['',t,()=>{grafLagre({sort:k});draw()},{valgt:s===k}]),x,y)}};
 addEventListener('hashchange',()=>{sistKortM=['',''];iGraf=[];tallV='';tsStripe=gvDrar=null});
