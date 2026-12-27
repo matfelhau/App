@@ -55,7 +55,7 @@ while($true){ $i++;
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  if(m.k==='t')seen(m);musFri(m);
+  if(m.k==='t'){seen(m);varselBorte(x=>x==='maaling')}musFri(m);
   if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])};
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
@@ -63,7 +63,7 @@ function take(line){
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
-  else if(m.k==='e')say('Time can’t be tracked on this PC: '+grunn(m.m));
+  else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
   pauseVakt(m);spillVakt();diskKopi();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
 }
 async function run(){
@@ -76,7 +76,7 @@ async function run(){
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;
       c.stdout.on('data',d=>{buf+=d;const L=buf.split('\n');buf=L.pop();for(const l of L)if(l.trim())try{take(l)}catch(e){say('Couldn’t read the numbers from Windows: '+grunn(e))}});
       c.stderr.on('data',d=>err=(err+d).slice(-300));
-      const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off)setTimeout(run,1e4);else say('Tracking stopped: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
+      const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:store.off?'Tracking is off':'Tracking your time',click:()=>desk.window.show()}).catch(()=>{});
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own)setTimeout(run,1e4)}
