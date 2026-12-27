@@ -50,11 +50,20 @@ $kam=@([IO.File]::ReadAllLines($sjekk,[Text.Encoding]::UTF8)|ForEach-Object{if($
 Skriv ('Kameraer: '+$(if($kam){$kam -join ', '}else{'ingen'}));Remove-Item $sjekk -ErrorAction SilentlyContinue
 if(-not $Prove -and $kam -and -not $Kamera){for($i=0;$i -lt $kam.Count;$i++){Write-Host "  $($i+1): $($kam[$i])"};$s=Read-Host 'Skriv tallet for å ta med kameraet i den siste runden, eller trykk Enter for uten';if($s -match '^\d+$' -and [int]$s -ge 1 -and [int]$s -le $kam.Count){$Kamera=$kam[[int]$s-1]}}
 
-# Finn spillet: vinduet som står foran når nedtellingen er ferdig
+# Finn spillet: et vindu som står foran i åtte sekunder. Vanlige programmer som Discord og nettleseren hoppes over.
+$ikkeSpill='^(discord.*|explorer|chrome|msedge.*|firefox|opera.*|brave|vivaldi|arc|zen|steam|steamwebhelper|epicgameslauncher|battle\.net|hyp|hoyoplay|launcher|riotclient.*|medal.*|obs64|spotify|slack|teams|ms-teams|whatsapp.*|telegram|claude|chatgpt|code|cursor|notepad.*|taskmgr|applicationframehost|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|lockapp|nvidia.*|alt mulig|maya|electron|minecraftlauncher)$'
+if(-not $Prove){$ikkeSpill=$ikkeSpill -replace '\)\$$','|powershell|pwsh|cmd|conhost|openconsole|windowsterminal)$'}
 if($Vindu){$h=[IntPtr]([Convert]::ToInt64($Vindu))}else{
-  Write-Host "`nGå inn i spillet nå. Når du hører to pip, begynner testen med det vinduet som er foran."
-  if(-not $Bare){Write-Host "Spill helt vanlig i rundt $([math]::Ceiling($Sekunder*4/60+0.7)) minutter, helst på samme sted. Tre pip betyr ferdig."}
-  Start-Sleep 25;$h=[Vin]::GetForegroundWindow();Pip 2}
+  Write-Host "`nGå inn i spillet nå. Testen venter til spillet har stått foran i åtte sekunder, og starter med to pip."
+  if(-not $Bare){Write-Host "Spill helt vanlig i rundt $([math]::Ceiling($Sekunder*4/60+0.7)) minutter, helst på samme sted, og bli i spillet. Tre pip betyr ferdig."}
+  $h=[IntPtr]::Zero;$sist=[IntPtr]::Zero;$like=0;$vist='';$frist=(Get-Date).AddMinutes(5)
+  while($h -eq [IntPtr]::Zero){
+    if((Get-Date) -gt $frist){Skriv 'Fant ikke noe spill på fem minutter, så testen stopper.';if(-not $Prove){Read-Host 'Trykk Enter for å lukke'|Out-Null};exit 1}
+    Start-Sleep 1;$n=[Vin]::GetForegroundWindow();if($n -eq [IntPtr]::Zero){continue}
+    [uint32]$q=0;[void][Vin]::GetWindowThreadProcessId($n,[ref]$q);$m=[string](Get-Process -Id $q -ErrorAction SilentlyContinue).ProcessName
+    if(-not $m -or $m -match $ikkeSpill){$like=0;$sist=[IntPtr]::Zero;if($m -and $m -ne $vist){Write-Host "  $m er foran. Venter på et spill ...";$vist=$m};continue}
+    if($n -eq $sist){$like++}else{$sist=$n;$like=1;Write-Host "  Ser $m ..."};if($like -ge 8){$h=$n}}
+  Pip 2}
 [uint32]$spid=0;[void][Vin]::GetWindowThreadProcessId($h,[ref]$spid);$navn=(Get-Process -Id $spid).ProcessName
 $r=New-Object Vin+R;[void][Vin]::GetClientRect($h,[ref]$r);Skriv "Program: $navn, $($r.r)x$($r.b)"
 
@@ -66,11 +75,12 @@ function Opptak($fil,$sek){
   # Maskinen hos GitHub har ikke skjermkort, så der prøves alt annet med et vanlig vindusopptak når skjermfangsten ikke går.
   $inn="-filter_complex `"$f[v]`" -map [v]";if($script:gdi){$inn="-f gdigrab -framerate 30 -i title=Opptaksprove -vf scale=1920:1080,format=nv12"}
   $rate=if($kode -like 'av1*'){'8M'}elseif($kode -like 'hevc*'){'12M'}else{'20M'}
-  $p=Start-Process $ff -ArgumentList "-hide_banner -y -v info -stats_period 5 $inn -c:v $kode -b:v $rate -maxrate $rate -bufsize $rate -g 120 -t $sek `"$fil`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$fil.log";[void]$p.Handle;$p}
+  $p=Start-Process $ff -ArgumentList "-hide_banner -y -v info -stats_period 5 $inn -c:v $kode -b:v $rate -maxrate $rate -bufsize $rate -g 120 -t $sek -movflags +frag_keyframe+empty_moov `"$fil`"" -PassThru -WindowStyle Hidden -RedirectStandardError "$fil.log";[void]$p.Handle;$p}
 if($Prove){$fp=Join-Path $ut 'wgc.mp4';$q=Opptak $fp 3;$q.WaitForExit();$script:gdi=$q.ExitCode -ne 0;Skriv "Skjermfangst i Windows her: $(if($script:gdi){'nei, bruker vindusopptak til prøven'}else{'ja'})"}
 function Bilder($sek){ # bildene i sekundet, målt av Windows sin egen hendelseslogg
   $csv=Join-Path $ut 'fps.csv';Remove-Item $csv -ErrorAction SilentlyContinue
-  $k=Kjor $pm "--process_id $spid --timed $sek --terminate_after_timed --output_file `"$csv`" --no_console_stats --no_track_gpu --no_track_input --no_track_display --stop_existing_session" (Join-Path $ut 'presentmon.log')
+  $foran=[Vin]::GetForegroundWindow() -eq $h;$k=Kjor $pm "--process_id $spid --timed $sek --terminate_after_timed --output_file `"$csv`" --no_console_stats --no_track_gpu --no_track_input --no_track_display --stop_existing_session" (Join-Path $ut 'presentmon.log')
+  if(-not $Prove -and -not($foran -and [Vin]::GetForegroundWindow() -eq $h)){Skriv '  Spillet var ikke foran hele tiden, så disse tallene er usikre.'}
   if($k -ne 0 -or -not(Test-Path $csv)){return $null}
   $L=@((Import-Csv $csv|Group-Object SwapChainAddress|Sort-Object Count -Descending|Select-Object -First 1).Group|Where-Object{$_.MsBetweenPresents -match '^[\d.]+$'});if($L.Count -lt 20){return $null}
   $m=[double[]]@($L|ForEach-Object{[double]::Parse($_.MsBetweenPresents,[Globalization.CultureInfo]::InvariantCulture)}|Sort-Object)
@@ -78,7 +88,7 @@ function Bilder($sek){ # bildene i sekundet, målt av Windows sin egen hendelses
   [pscustomobject]@{fps=[math]::Round($snitt,1);lav=[math]::Round(1000/$tregest,1)}}
 function Dom($fil,$p,$sek){
   if(-not $p.WaitForExit(($sek+20)*1000)){$p.Kill();Skriv '  Opptaket stoppet ikke av seg selv.'}
-  $t=(Get-Content "$fil.log" -Raw);if($p.ExitCode -ne 0 -or -not(Test-Path $fil) -or (Get-Item $fil).Length -lt 1000){Skriv "  Opptaket feilet: $(($t -split "`n"|Select-Object -Last 4) -join ' ')";return $false}
+  $t=(Get-Content "$fil.log" -Raw);if($p.ExitCode -ne 0 -or -not(Test-Path $fil) -or (Get-Item $fil).Length -lt 1000){Skriv "  Opptaket feilet med kode 0x$('{0:X}' -f $p.ExitCode): $(($t -split "`n"|Select-Object -Last 4) -join ' ')";return $false}
   $b=[regex]::Matches($t,'frame=\s*(\d+)');$n=if($b.Count){[int]$b[$b.Count-1].Groups[1].Value}else{0};$mb=(Get-Item $fil).Length/1MB
   # Et helt svart bilde betyr at spillet ikke lot seg ta opp.
   $l=Join-Path $ut 'svart.log';[void](Kjor $ff "-hide_banner -i `"$fil`" -vf blackdetect=d=1:pix_th=0.05 -an -f null -" $l);$sv=0;foreach($q in [regex]::Matches((Get-Content $l -Raw),'black_duration:([\d.]+)')){$sv+=[double]::Parse($q.Groups[1].Value,[Globalization.CultureInfo]::InvariantCulture)};Remove-Item $l
