@@ -9,7 +9,7 @@ const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" a
 const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section></div>`;
 const hdr=(t,s,x='')=>`<div class="t"><div><h2>${t}</h2>${s?`<p class="m">${s}</p>`:''}</div>${x}</div>`;
 const table=(H,R,none)=>`<div class="scroll"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${H.length}" class="m">${none}</td></tr>`}</tbody></table></div>`;
-const name=n=>`<div class="n">${ico(n)}<b class="el">${esc(vis(n))}</b></div>`;
+const name=(n,side)=>`<div class="n">${ico(n)}<b class="el">${side?tilSpill(n):esc(vis(n))}</b></div>`;
 // B er [{l,full,m,no}], der m er minutter og no betyr at målingen ikke hadde startet. was er navnet på punktet foran.
 function plot(B,was,extra=''){
   const n=B.length,top=Math.max(20,...B.map(b=>b.m)),st=[10,20,30,60,120,180,300,600,1200,3000,6000].find(s=>top/s<=3.4)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(n-1)*100,y=m=>100-m/Y*100,P=B.map((b,i)=>[x(i),y(b.m)]).filter((_,i)=>!B[i].no),w=$('main').clientWidth||900,ev=Math.max(1,Math.ceil(n/((w>940?w-460:w-110)/70))),hel=B.some(b=>b.l==='');

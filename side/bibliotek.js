@@ -8,7 +8,7 @@ const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/g
 const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n)].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
 function renskBibliotek(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),tekst=(o,re)=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==='string'&&re.test(v))):{};
-  for(const k of['skjulte','butikkerAv'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
+  for(const k of['skjulte','butikkerAv','steam'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
   if(s.bilder!==undefined)s.bilder=tekst(s.bilder,/^spillbilde-\w+\.txt$/);if(s.butikk!==undefined)s.butikk=tekst(s.butikk,/^\w+$/);
 }
 // Ett kort per spill. Spillet kjennes igjen på mappen programmet ligger i, og på navnet når mappen ikke hjelper.
@@ -18,8 +18,8 @@ function bibliotek(){
   for(const e of BIB){if((store.butikkerAv||[]).includes(e.b))continue;
     const d=e.d.toLowerCase().replace(/\\+$/,'')+'\\',l=likt(e.n),m=S.find(n=>d.length>4&&String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>likt(n)===l)||'';if(m&&catOf(m)===HIDE)continue;
     const g=m?'m:'+m:'l:'+l,x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:e.n,m,k:[e]})}
-  for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)>=1){const a=fraStart(n);G.set('m:'+n,{n:vis(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
-  return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:tid.get(x.m)||0,sist:sist.get(x.m)||0}});
+  for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:vis(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
+  return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }
 const BIBSORT={sist:(a,b)=>b.sist-a.sist||a.n.localeCompare(b.n,'en'),mest:(a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en'),navn:(a,b)=>a.n.localeCompare(b.n,'en')};
 // Kommandoen som starter spillet gjennom butikken. HoYoPlay kan ikke starte et spill utenfra, så der åpnes bare launcheren.

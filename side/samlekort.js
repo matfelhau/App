@@ -1,9 +1,10 @@
 /* ---------- Samlekort. Timene avgjør rammen, og samme tegning brukes på skjermen og i bildefilen. ---------- */
 const RANG=[['Holo',250,'#6d5cf0',['#ffd1f0','#c9d6ff','#b8fff0','#fff6b8','#ffc6d9','#cdbdff']],['Gold',100,'#a8740c',['#fff0b8','#e2b23c','#fff3c4','#c98f1c']],['Silver',50,'#5d6470',['#fff','#b4bbc6','#f6f8fa','#959ca8']],['Bronze',10,'#94542a',['#ffe0c8','#c07a48','#f6cdae','#9c5a2e']]];
 const TOM=['In progress',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
-function samling(y=''){ // y er et år, eller tomt for alt som er målt
+function samling(y=''){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
   const T={};for(const k of Object.keys(store.days).sort())if(k.startsWith(y))for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||catOf(n)!=='Spill')continue;const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
-  const fra=y?+new Date(+y,0,1):0,til=y?+new Date(+y+1,0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
+  if(!y)for(const n in store.foer||{})if(catOf(n)==='Spill'){const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0};x.m+=store.foer[n]} // timer fra før MAYA har ingen dato, og teller bare her
+  const[Å,M]=y.split('-'),fra=y?+new Date(+Å,M?M-1:0,1):0,til=y?+new Date(M?+Å:+Å+1,M?+M:0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
   for(const s of store.sess)if(has(T,s.n))T[s.n].long=Math.max(T[s.n].long,del(s));
   return Object.values(T).sort((a,b)=>b.m-a.m);
 }
@@ -16,7 +17,7 @@ const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
   return[null,0]};
 const kdur=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 function tegn(x,W){
-  const H=Math.round(W*1.42),[r,,rc,F]=rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,[img,ekte]=motiv(x.n),vei=r==='In progress',tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
+  const H=Math.round(W*1.42),[r,,rc,F]=x.ramme||rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,[img,ekte]=motiv(x.n),vei=r==='In progress',tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
   const grad=(g,L)=>{L.forEach((q,i)=>g.addColorStop(i/(L.length-1),q));return g},mix=(a,b='#fff')=>`color-mix(in srgb,${vei?'#8b8b98':tone} ${a}%,${b})`,txt=(s,X,Y,size,col,w=600,al='left',max=1e4)=>{c.font=`${w} ${size*k}px Geist,"Segoe UI",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';if(c.measureText(s).width>max){while(s&&c.measureText(s+'…').width>max)s=s.slice(0,-1);s=s.trimEnd()+'…'}c.fillText(s,X,Y)};
   e.width=W;e.height=H;c.letterSpacing=`${-.2*k}px`;rund(c,0,0,W,H,W*.07);c.fillStyle=grad(c.createLinearGradient(0,0,W,H),F);c.fill();c.save();rund(c,p,p,iw,H-2*p,W*.045);c.clip();c.fillStyle='#fff';c.fillRect(p,p,iw,H);
   c.save();c.beginPath();c.rect(p,ay,iw,iw);c.clip();const X=p+iw/2,Y=ay+iw/2,g=c.createRadialGradient(X,ay+iw*.46,0,X,ay+iw*.46,iw*.8);g.addColorStop(0,mix(35));g.addColorStop(.5,mix(92));g.addColorStop(1,mix(48,'#0c0c18'));c.fillStyle=g;c.fillRect(p,ay,iw,iw);
