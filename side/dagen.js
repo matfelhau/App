@@ -9,9 +9,9 @@ const typeFarge=c=>`var(--${hueC(c)})`;
 /* ---------- Hva som er vanlig ---------- */
 // De samme ukedagene de siste åtte ukene, og for i dag bare fram til klokka nå. Dager PC-en ikke var på, er ikke med. Under fire dager finnes det ikke noe vanlig.
 // Er programmet nytt, finnes det ikke i svaret, for null minutter er ikke det vanlige for noe du nettopp begynte med.
-function vanligMest(k){
-  const nå=new Date(),t=k?24:nå.getHours()+nå.getMinutes()/60,D=like(k).filter(d=>mins(d)>=1&&(k||kjentTime(d)));if(D.length<4)return null;const M=new Map;
-  for(const d of D)for(const[n,m]of k?group(d,d,'','a'):progTimer(d).map(([n,o])=>[n,add(Array.from({length:Math.floor(t)},(_,i)=>o[i]||0))+(o[Math.floor(t)]||0)*(t%1)]))M.set(n,(M.get(n)||0)+m/D.length);return M;
+function vanligMest(k,til=-1){
+  const nå=new Date(),t=til>=0?til:k?24:nå.getHours()+nå.getMinutes()/60,D=like(k).filter(d=>mins(d)>=1&&(k&&til<0||kjentTime(d)));if(D.length<4)return null;const M=new Map;
+  for(const d of D)for(const[n,m]of k&&til<0?group(d,d,'','a'):progTimer(d).map(([n,o])=>[n,add(Array.from({length:Math.floor(t)},(_,i)=>o[i]||0))+(o[Math.floor(t)]||0)*(t%1)]))M.set(n,(M.get(n)||0)+m/D.length);return M;
 }
 const mestMot=(m,v)=>{if(v===undefined)return'<b class="mu7 m">–</b>';const d=Math.round(m)-Math.round(v);return`<b class="mu7 ${d>0?'up9':'m'}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</b>`};
 /* ---------- De sju siste dagene ---------- */
@@ -38,7 +38,7 @@ const ttL=(a,b)=>`<div class="ttr"><span>${a}</span><b>${b}</b></div>`,ttP=(n,m)
 // Et av de tre første tallene: hva det består av, så uka, måneden og det vanlige.
 function tallTitt(c){
   const f=c?'c:'+c:'',R=rank(group(0,0,f,'a')).filter(x=>x[1]>=1),L=like(0),rest=R.slice(4);
-  return R.slice(0,4).map(x=>ttP(...x)).join('')+(rest.length?ttL(`${rest.length} more`,dur(add(rest.map(x=>x[1])))):'')+(R.length?TTHR:'')+ttL('Last 7 days',dur(span(6,0,f)))+ttL('This month',dur(span(Math.min(new Date().getDate()-1,Math.max(0,age())),0,f)))+(L.length>=4?ttL(`A usual ${ukedag(0)}`,dur(add(L.map(d=>mins(d,f)))/L.length)):'');
+  return R.slice(0,4).map(x=>ttP(...x)).join('')+(rest.length?ttL(`${rest.length} more`,dur(add(rest.map(x=>x[1])))):'')+(R.length?TTHR:'')+ttL('Last 7 days',dur(span(6,0,f)))+ttL('This month',dur(span(Math.min(new Date().getDate()-1,Math.max(0,age())),0,f)))+(L.length>=4?ttL(`A usual ${ukedag(0)}`,dur(add(L.map(d=>mins(d,f)))/L.length)):'')+plassTitt(f);
 }
 const prikkTitt=b=>{const R=rank(group(b,b,'c:Spill','a')).filter(x=>x[1]>=1);return`<h6>${b?fmt(dayAt(b),{weekday:'long',day:'numeric',month:'long'}):'Today'}</h6>`+(R.slice(0,4).map(x=>ttP(...x)).join('')||`<p class="m">${pausedag(b)?'Paused':b>age()?'Not tracked':'No games'}</p>`)};
 // Når det ble brukt: spill har økter med klokkeslett, andre programmer bare minuttene per time.
@@ -69,12 +69,12 @@ let mestV='',typeApen='';try{mestV=localStorage.getItem('altmulig-mest')==='type
 const KOL={'':'vs usual',v:'vs usual',7:'7 days',30:'30 days'},mestBort=n=>{const b=has(store.mestbort||{},n)?store.mestbort[n]:'';return b==='alltid'||b>=key(Date.now())};
 const kolMeny=(e,V)=>{const r=e.getBoundingClientRect(),v=store.mestkol||'';meny([['','Today'],...(V?[['v','vs usual']]:[]),['7','Last 7 days'],['30','Last 30 days']].map(([k,t])=>[k===v?'check':'',t,()=>{settValg('mestkol',k)}]),r.right-200,r.bottom+4)};
 function typeListe(k){
-  const T=rank(group(k,k,'','c')).filter(x=>x[1]>=1),sum=add(T.map(x=>x[1])),M=T[0]?.[1]||1,P=T.map(x=>x[1]/sum*100),H=P.map(Math.floor);[...P.keys()].sort((a,b)=>P[b]%1-P[a]%1).slice(0,Math.max(0,100-add(H))).forEach(i=>H[i]++);
-  return T.map(([c,m],i)=>{const a=typeApen===c;return`<div class="tyr ${hueC(c)}"><button data-do="typeapne" data-id="${esc(c)}" aria-expanded="${a}"><b class="el">${esc(visT(c))}</b><span>${dur(m)}</span><span class="m">${H[i]}%</span>${ic('chevron-down')}${bar(m/M*100)}</button>${a?`<div>${rank(group(k,k,'c:'+c,'a')).filter(x=>x[1]>=1).map(x=>`<p>${ico(x[0])}<span class="el">${catOf(x[0])==='Spill'?tilSpill(x[0]):esc(vis(x[0]))}</span><span>${dur(x[1])}</span></p>`).join('')}</div>`:''}</div>`}).join('');
+  const T=rank(dagTil<0?group(k,k,'','c'):[...dagTilProg(k)].reduce((M,[n,m])=>M.set(catOf(n),(M.get(catOf(n))||0)+m),new Map)).filter(x=>x[1]>=1),sum=add(T.map(x=>x[1])),M=T[0]?.[1]||1,P=T.map(x=>x[1]/sum*100),H=P.map(Math.floor);[...P.keys()].sort((a,b)=>P[b]%1-P[a]%1).slice(0,Math.max(0,100-add(H))).forEach(i=>H[i]++);
+  return T.map(([c,m],i)=>{const a=typeApen===c;return`<div class="tyr ${hueC(c)}"><button data-do="typeapne" data-id="${esc(c)}" aria-expanded="${a}"><b class="el">${esc(visT(c))}</b><span>${dur(m)}</span><span class="m">${H[i]}%</span>${ic('chevron-down')}${bar(m/M*100)}</button>${a?`<div>${rank(dagTil<0?group(k,k,'c:'+c,'a'):new Map([...dagTilProg(k)].filter(([n])=>catOf(n)===c))).filter(x=>x[1]>=1).map(x=>`<p>${ico(x[0])}<span class="el">${catOf(x[0])==='Spill'?tilSpill(x[0]):esc(vis(x[0]))}</span><span>${dur(x[1])}</span></p>`).join('')}</div>`:''}</div>`}).join('');
 }
 function mestListe(k){
   const f=filt?'c:'+filt:'',time=timeV>=0,typer=mestV&&!time&&!filt,valg=store.mestkol||'',N=valg==='30'?29:6;
-  const D=time?new Map(progTimer(k).filter(([n])=>!filt||catOf(n)===filt).map(([n,o])=>[n,o[timeV]||0])):group(k,k,f,'a'),V=time?null:vanligMest(k),lang=!time&&(valg==='7'||valg==='30'||!V),U=time?new Map:group(Math.min(k+N,Math.max(k,age())),k,f,'a');
+  const D=time?new Map(progTimer(k).filter(([n])=>!filt||catOf(n)===filt).map(([n,o])=>[n,o[timeV]||0])):dagTil>=0?new Map([...dagTilProg(k)].filter(([n])=>!filt||catOf(n)===filt)):group(k,k,f,'a'),V=time?null:vanligMest(k,dagTil),lang=!time&&(valg==='7'||valg==='30'||!V),U=time?new Map:group(Math.min(k+N,Math.max(k,age())),k,f,'a');
   const skj=n=>!time&&mestBort(n),idag=rank(D).filter(x=>x[1]>=1),tom=!idag.length&&!time,alle=(tom||lang&&valg?rank(U).filter(x=>x[1]>=1).map(([n])=>[n,D.get(n)||0]):idag);
   const L0=alle.filter(x=>!skj(x[0]));if(valg==='v'&&V)L0.sort((a,b)=>(V.has(b[0])?b[1]-V.get(b[0]):-1e9)-(V.has(a[0])?a[1]-V.get(a[0]):-1e9));
   const R=L0.slice(0,5),L=R.map(x=>x[0]),mål=([n,m])=>lang&&(valg||tom)?U.get(n)||0:m,M=Math.max(1,...R.map(x=>Math.max(mål(x),!lang&&V?.get(x[0])||0))),rest=time||tom?[]:idag.filter(x=>!L.includes(x[0]));
@@ -83,7 +83,7 @@ function mestListe(k){
   const topp=time?hdr(`${p2(timeV)}:00 to ${p2((timeV+1)%24)}:00`,`${dur(hver(k)[timeV])} on the PC`,'<button class="bt" data-do="time" data-id="-1">Whole day</button>'):hdr(`<a href="#pc-tid" data-tip="Open PC time">${filt?`Most used ${{Spill:'games',AI:'AI'}[filt]}`:'Most used'}</a>`,'',filt?'':velg);
   const bort=oppRed?Object.keys(store.mestbort||{}).filter(mestBort):[],vist=bort.length?`<div class="mbo"><span class="m">Hidden here</span>${bort.map(n=>`<button class="bt liten" data-do="mestvis" data-id="${esc(n)}">Show ${esc(vis(n))}</button>`).join('')}</div>`:'';
   if(typer){const T=typeListe(k);return{L:[],h:topp+(T?`<div class="tyl">${T}</div>`:empty('The programs you use show up here.'))+vist}}
-  return{L,h:topp+(L.length?`${time?'':`<div class="muh"><span>${k?fmt(dayAt(k),SH):'Today'}</span><button data-do="mestkol" data-id="${V?1:''}" aria-haspopup="menu" aria-label="Sort by, ${KOL[lang?valg==='30'?30:7:valg]}">${KOL[lang?valg==='30'?30:7:valg]}${ic('chevron-down')}</button></div>`}<div class="mu ${time?'en':''}">${R.map(rad).join('')}</div>${rest.length?`<a class="mre" href="#pc-tid"><span class="ik">${rest.slice(0,2).map(x=>ico(x[0])).join('')}</span><span>Everything else, ${fl(rest.length,'program')}</span><b>${dur(add(rest.map(x=>x[1])))}</b></a>`:''}`:empty(time&&!kjentTime(k)?'MAYA didn’t keep track of each program by the hour back then, only the total.':rest.length?'Everything you used today is hidden from this list.':'The programs you use show up here.'))+vist};
+  return{L,h:topp+(L.length?`${time?'':`<div class="muh"><span>${dagTil>=0?`By ${p2(dagTil)}:00`:k?fmt(dayAt(k),SH):'Today'}</span><button data-do="mestkol" data-id="${V?1:''}" aria-haspopup="menu" aria-label="Sort by, ${KOL[lang?valg==='30'?30:7:valg]}">${KOL[lang?valg==='30'?30:7:valg]}${ic('chevron-down')}</button></div>`}<div class="mu ${time?'en':''}">${R.map(rad).join('')}</div>${rest.length?`<a class="mre" href="#pc-tid"><span class="ik">${rest.slice(0,2).map(x=>ico(x[0])).join('')}</span><span>Everything else, ${fl(rest.length,'program')}</span><b>${dur(add(rest.map(x=>x[1])))}</b></a>`:''}`:empty(time&&!kjentTime(k)?'MAYA didn’t keep track of each program by the hour back then, only the total.':rest.length?'Everything you used today is hidden from this list.':'The programs you use show up here.'))+vist};
 }
 // Høyreklikk på en rad: ta den ut av listen, eller bytt type.
 const mestSkjul=(n,v)=>{const før=store.mestbort;store.mestbort={...før,[n]:v};undone=()=>store.mestbort=før;save();draw();say(`${vis(n)} is hidden from this list${v==='alltid'?'. Get it back with Edit':v===key(Date.now())?' today':' for a week'}. The time still counts.`,true)};
