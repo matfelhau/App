@@ -16,7 +16,7 @@ function sbListe(){
   const vedTid=(t,sikkert)=>{let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].e<t-6e4?a=m+1:b=m}for(let i=a;i<Math.min(a+4,S.length);i++)if(sikkert?sbForan(S[i],t):S[i].s-6e4<=t)return vis(S[i].n);return''};
   let ute=0;const L=[],H=[];for(const[id,k,h,t,sky,b]of SB){const win=k==='Windows'||k==='Game Bar';let n='',gjett=false;if(k==='Steam')n=steam.get(h)||'';else if(k==='Game Bar')n=navn.get(sbVindu(h))||'';else if(!win)n=navn.get(likt(k))||k;
     if(!n&&k!=='Game Bar'){n=vedTid(t,win);gjett=!!n}if(n&&skjult.has(likt(n)))continue;if(!n&&win&&!store.vanlige){ute++;continue}const o=store.bild?.[SBR.get(id)]||{};(o.h?H:L).push({id,k,t,sky,b,n:n||(win?'Other':'Steam'),gjett,f:!!o.f,navn:o.n||''})}
-  return{L,H,ute};
+  const nyest=(a,b)=>b.t-a.t;L.sort(nyest);H.sort(nyest);return{L,H,ute};
 }
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||Date.now()-sbSist<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
@@ -98,7 +98,7 @@ addEventListener('resize',()=>{if(page==='spill'&&!sideNavn&&document.querySelec
 // Tallet på fanen: bilder som er kommet siden du sist så på siden. Går du bort fra siden, er de sett.
 const sbNull=()=>{sbNyFra=null;sbBunke=sbBare='';sbValgt.clear();sbAlle.clear();sbTittVekk()};
 function sbNye(){if(spillFane()==='bilder')return 0;sbNull();if(!own||demo)return 0;hentSkjerm(3e5);const s=store.sbsett;return s===undefined||!SB?.some(x=>x[3]>s)?0:sbListe().L.filter(x=>x.t>s).length}
-addEventListener('hashchange',()=>{if(page!=='spill')sbNull()});
+addEventListener('hashchange',()=>{if(location.hash!=='#spill')sbNull()});
 
 /* Bildene i rutene. Samme bilde kan stå flere steder, så hver rute får sin egen kopi av det som er hentet. */
 const sbFyll=(e,i)=>{const k=i.cloneNode();e.firstElementChild.replaceChildren(k);e.dataset.vist=e.dataset.sb};
@@ -121,8 +121,9 @@ function sbBla(o,i){
   b.dataset.sb=b.dataset.id=x.id;b.synes=true;b.setAttribute('aria-label',sbNavn(x));const s=c=>b.querySelector(c),hj=o.querySelector('.sbhj'),nr=s('.sbnr'),m=o.nextElementSibling?.matches('.sbc')&&o.nextElementSibling.querySelector('.m');if(nr)nr.textContent=i===null&&!o.matches('[class*=sbn]')?`${L.length} in a row`:`${j+1} of ${L.length}`;
   if(s('.sbin'))s('.sbin').textContent=sbTimer(x);if(s('.sbkl'))s('.sbkl').textContent=x.navn||sbKlokke(x.t);if(m)m.textContent=sbNaar(x.t);hj.dataset.id=x.id;hj.setAttribute('aria-pressed',x.f);sbHent(b);sbKjor();
 }
-document.addEventListener('pointermove',e=>{const o=e.pointerType!=='touch'&&e.target.closest?.('.sbo');if(!o||!SBM.has(o.dataset.bunke)||e.target.closest('.sbring,.sbhj'))return;const r=o.getBoundingClientRect(),N=SBM.get(o.dataset.bunke).length;if(N>1)sbBla(o,Math.floor((e.clientX-r.left)/r.width*N))});
-document.addEventListener('pointerout',e=>{const o=e.target.closest?.('.sbo');if(o&&!o.contains(e.relatedTarget)&&o!==document.activeElement?.closest('.sbo:has(:focus-visible)')&&!$('smeny'))sbBla(o,null)});
+let sbOver=null;const sbForlat=()=>{const o=sbOver;if(!o||$('smeny'))return;sbOver=null;if(o.isConnected&&!o.querySelector(':focus-visible'))sbBla(o,null)};
+document.addEventListener('pointermove',e=>{const o=e.pointerType!=='touch'&&e.target.closest?.('.sbo');if(o!==sbOver&&sbOver)sbForlat();if(!o||!SBM.has(o.dataset.bunke)||e.target.closest('.sbring,.sbhj'))return;sbOver=o;const r=o.getBoundingClientRect(),N=SBM.get(o.dataset.bunke).length;if(N>1)sbBla(o,Math.floor((e.clientX-r.left)/r.width*N))});
+document.documentElement.addEventListener('pointerleave',sbForlat);
 document.addEventListener('focusout',e=>{const o=e.target.closest?.('.sbo');if(o&&!o.contains(e.relatedTarget)&&!o.matches(':hover')&&!e.relatedTarget?.closest?.('#smeny'))sbBla(o,null)});
 
 /* Titt inn i en måned fra linjen til høyre. */
@@ -171,6 +172,12 @@ function sbMeny(e){
 }
 const sbValg=(row,sw)=>row('Screenshots outside games','Include pictures from Windows that were taken when no game was running. They may be private',sw('vanlige',!!store.vanlige),'vanlige')+(sbSkjulte()?row('Hidden pictures',`${fl(sbSkjulte(),'picture')} you have hidden from Screenshots`,'<button class="bt" data-do="sbskjulte">Show them</button>'):''),sbSkjulte=()=>Object.values(store.bild||{}).filter(o=>o.h&&!o.s).length;
 document.addEventListener('change',e=>{if(e.target.id!=='vanlige')return;if(venterPåFil())return draw();store.vanlige=e.target.checked;save()});
+// Bilder med navn i søket. Listen over filer hentes først når bildet skal åpnes.
+const sbTreff=m=>Object.values(store.bild||{}).filter(o=>o.n&&!o.h&&!o.s&&m(o.n)).slice(0,3).map(o=>[ic('image'),o.n,'Screenshot',()=>sbAapne(o.i)]);
+async function sbAapne(id){
+  sfane='bilder';sbSpill='';if(page==='spill'&&!sideNavn)draw();else location.hash='spill';for(let i=0;i<50&&!(page==='spill'&&document.querySelector('.sbw')&&sbFinn(id));i++)await new Promise(r=>setTimeout(r,100));
+  if(page!=='spill'||sideNavn||spillFane()!=='bilder')return;sbFinn(id)?GDO.sbapne(id):sbUkjent();
+}
 const GDO={sbapne:id=>sbVis(SBV.findIndex(x=>x.id===id)),sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
   sbhopp:id=>{sbTittVekk();$('sb-'+id)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},sbspill:n=>{sbSpill=n;sbBunke='';sbAlle.clear();draw()},
   sbflere:()=>{const T=new Map;for(const x of sbListe()[sbBare==='skjult'?'H':'L'])T.set(x.n,(T.get(x.n)||0)+1);const synes=new Set([...document.querySelectorAll('[data-do=sbspill]')].map(b=>b.dataset.id)),r=document.querySelector('[data-do=sbflere]').getBoundingClientRect();meny([...T].filter(([n])=>!synes.has(n)).sort((a,b)=>b[1]-a[1]).map(([n,a])=>[spillIko(medNavn(n)),n,()=>GDO.sbspill(n),{h:nf(a)}]),r.left,r.bottom+4)},
