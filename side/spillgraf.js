@@ -2,6 +2,7 @@
 // store.sider={spill: {rute:'bilder' når ruta viser det nyeste bildet, ikkekort:true når kortet er skjult, snitt:true når grafen viser de vanlige ukene, lenker:[{id,n,u}]}}.
 // Resten huskes bare så lenge siden er åpen. sgListe er listen som ligger der kortet var, sgVindu er dagene grafen viser (talt bakover fra i dag), sgTid er året eller måneden de fire tallene gjelder, og sgMnd er måneden grafen er åpnet på, dag for dag.
 let sgListe=null,sgVindu=null,sgHist=false,sgRekke=false,sgTid='',sgMnd='';
+// ikkeover:true tar spillet ut av Playing now, Most used og Your games på Overview. Tiden telles som før.
 const sgInfo=n=>has(store.sider||{},n)?store.sider[n]:{},sgSett=(n,o)=>{store.sider={...store.sider,[n]:{...sgInfo(n),...o}};save();draw()};
 const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';sgAlleOkter=0;prNull()};
 function renskSider(s){
@@ -127,7 +128,7 @@ const SGDO={
   sgtid:()=>sgMeny('sgtid',sgPerioder(sgHvem()).map(([k,t])=>['calendar',t,()=>{sgTid=k;sgRekke=false;draw()},{valgt:k===sgTid}])),
   sgvalg:()=>{const x=medNavn(sideNavn),n=sideFor(x),I=sgInfo(n),teller=catOf(n)!==HIDE;sgMeny('sgvalg',[
     ...(has(store.apps,n)?[['timer','Count the time',()=>{const a=store.apps[n];store.apps[n]=teller?{...a,c:HIDE,u:1}:{...a,c:'Spill',u:1};undone=()=>store.apps[n]=a;save();draw();say(teller?`${vis(n)} is no longer counted.`:`${vis(n)} is counted again.`,true)},{paa:teller}]]:[]),
-    ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).slice(0,10).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
+    ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layout-grid','Show on Overview',()=>sgSett(n,{ikkeover:!I.ikkeover}),{paa:!I.ikkeover}],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).slice(0,10).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
   sglenker:()=>{const L=sgInfo(sgHvem()).lenker||[];if(!L.length)return sgLenke();sgMeny('sglenker',[...L.slice(0,12).map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),null,['plus','Add link',()=>sgLenke()]])},
   sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgko',[['x',iLater(x)?'Take out of Later':'Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=koForan(q);if(!Q.length)return sgKoInn(x,0);
     sgMeny('sgko',[['plus','First',()=>sgKoInn(x,0)],...Q.slice(0,KOPLASS-1).map((n,i)=>[spillIko(medNavn(n)),`After ${medNavn(n).n}`,()=>sgKoInn(x,i+1)]),['history','Later',()=>leggIKo(x.n,{l:true})]])},

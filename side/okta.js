@@ -42,7 +42,7 @@ function oktRuter(x){
 // Etter Close står bare én linje, og de fire spillene kommer under.
 function oktIgjen(){const s=oktLukket()&&sisteOkt();return s?`<section class="okt"><div class="now">${ico(s.n)}<div><b class="el">${esc(s.n)}, ${dur(s.m)}</b><span class="m">Finished at ${klok(s.e)}</span></div><button class="bt" data-do="oktigjen">Show again</button></div></section>`:''}
 function okta(){
-  const x=visteOkt();if(!x)return'';
+  const x=visteOkt();if(!x||sgInfo(x.n).ikkeover&&!heleDagen())return'';
   if(oktLukket())return'';if(heleDagen())return dagenFelt();
   const pl=oktPlass(x);
   const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),{A:alle,R}=oktTre(x);

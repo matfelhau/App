@@ -10,7 +10,7 @@ const FORAN=/launcher(64|_x64)?$|^dowser$/; // spillets eget startvindu: tiden d
 const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
   const k=(m.n||'').toLowerCase();if(SKIP.test(k))return null;
-  if(m.t)return[m.t,TAGS[m.t]||'Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
+  if(m.t&&(has(TAGS,m.t)||nsHar(m.t)))return[m.t,TAGS[m.t]||'Nett'];if(has(GAMES,k))return[GAMES[k],'Spill'];
   const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&FORAN.test(k))return[m.n,'Annet'];if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[f[1],'Spill'];
   const i=/\\itch\\apps\\([^\\]+)\\/i.exec(p);if(i&&!HJELP.test(k))return[i[1].replace(/-/g,' ').replace(/(^| )\S/g,x=>x.toUpperCase()),'Spill'];
   const u=/\\([^\\]+?)(?: games?)?\\[^\\]+\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj)return[u[1],'Spill']; // spill laget med Unreal
