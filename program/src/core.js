@@ -1,5 +1,5 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
-const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem,dialog}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
+const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem,dialog,powerMonitor}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -615,6 +615,7 @@ while($true){
   // Opptaket ligger i sin egen fil. Går den ikke å laste, er bare opptaket borte, og alt annet virker som før.
   let opptak=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['opptak.js'])(m,require,process);
     opptak=m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),kode:bundle.files['opptak.cs'],videoer:()=>dev?path.join(HOME,'Videos'):app.getPath('videos'),bilder:()=>dev?path.join(HOME,'Pictures'):app.getPath('pictures'),nedlastinger:ned,papirkurv:f=>shell.trashItem(f),vis:f=>shell.showItemInFolder(f),apne:f=>shell.openPath(f),pip:()=>shell.beep(),si:t=>side('opptak',t),taster:()=>tastReg(),...(dev?global.__opptak||{}:{})})}catch(e){console.error('opptak',e)}
+  powerMonitor.on('suspend',()=>opptak?.sovner());
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
