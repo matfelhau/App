@@ -11,6 +11,7 @@ function renskBibliotek(s){
   // En dag uten innhold skal ikke stoppe resten.
   if(obj(s.days))for(const k in s.days){const d=s.days[k];if(!obj(d))delete s.days[k];else if(!obj(d.a))d.a={}}
   for(const k of['skjulte','butikkerAv','steam','festet'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
+  if(s.hyller!==undefined)s.hyller=renskHyller(s.hyller);
   if(s.bilder!==undefined)s.bilder=tekst(s.bilder,/^spillbilde-\w+\.txt$/);if(s.samme!==undefined){s.samme=tekst(s.samme,/./);for(const k in s.samme)if(has(s.samme,s.samme[k]))delete s.samme[k]}if(s.butikk!==undefined)s.butikk=tekst(s.butikk,/^\w+$/);
 }
 // Ett kort per spill. Spillet kjennes igjen på mappen programmet ligger i, og på navnet når mappen ikke hjelper.
