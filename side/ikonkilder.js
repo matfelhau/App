@@ -4,7 +4,7 @@ const IKDAG='altmulig-steamikoner';let ikNok='',ikM=new Map,ikEier=null,ikHentet
 function ikEide(){if(ikEier)return ikEier;ikEier=new Map;try{const o=JSON.parse(localStorage.getItem(IKDAG)||'null');for(const r of o?.L||[])if(/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&/^[0-9a-f]{40}$/.test(r[2]))ikEier.set(likt(r[1]),r)}catch{}return ikEier}
 function ikKilder(n,spill){
   const nok=BIB.length+'|'+start.length+'|'+STIER.length+'|'+ikEide().size;if(nok!==ikNok){ikNok=nok;ikM=new Map}if(ikM.has(n))return ikM.get(n);
-  const K=[],x=spill&&medNavn(n);if(x){const p=spillSti(x);if(p)K.push('ikon:'+p);const e=ikEide().get(likt(n))||ikEide().get(likt(x.n)),id=x.k.find(k=>k.b==='Steam')?.id||x.sa||e?.[0];if(/^\d{1,10}$/.test(id||''))K.push('steamikon:'+id);if(e)K.push(`prikon:https://media.steampowered.com/steamcommunity/public/images/apps/${e[0]}/${e[2]}.jpg`)}
+  const K=[],x=spill&&medNavn(n);if(x){for(const p of ikonStier(n,spillSti(x)))K.push('ikon:'+p);const e=ikEide().get(likt(n))||ikEide().get(likt(x.n)),id=x.k.find(k=>k.b==='Steam')?.id||x.sa||e?.[0];if(/^\d{1,10}$/.test(id||''))K.push('steamikon:'+id);if(e)K.push(`prikon:https://media.steampowered.com/steamcommunity/public/images/apps/${e[0]}/${e[2]}.jpg`)}
   if(/^[^\\/:*?"<>|]{1,80}$/.test(n))K.push('startikon:'+n);ikM.set(n,K);return K;
 }
 // Første kilde som har svart med et bilde. Den neste spørres først når den forrige er tom, og ingenting hentes fra nettet mens du spiller.

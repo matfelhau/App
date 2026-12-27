@@ -5,12 +5,13 @@ const blPaa=()=>!!BLSEK[bsV]&&!bsFri&&!bsMed;
 // Den ekte prisen endrer seg bare når du spiller. Det lille draget rundt den er for øyet, og er likt hver gang du ser på det samme sekundet.
 const blKast=(g,n)=>{let h=2166136261^n;for(let i=0;i<g.length;i++)h=Math.imul(h^g.charCodeAt(i),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/2147483648-1};
 const blBolge=(g,s,T)=>{const i=Math.floor(s/T),f=s/T-i,u=f*f*(3-2*f);return blKast(g+T,i)*(1-u)+blKast(g+T,i+1)*u};
-const blDrag=(g,s,p)=>{const v=(blBolge(g,s,47)*.5+blBolge(g,s,13)*.32+blBolge(g,s,4)*.18)*Math.max(.012,p*1e-3);return p-10<.02?Math.abs(v):v};
+const blDrag=(g,s,p)=>{const v=(blBolge(g,s,47)*.5+blBolge(g,s,13)*.32+blBolge(g,s,4)*.18)*Math.max(.008,p*2e-4);return p-10<.02?Math.abs(v):v};
 const blStille=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||!!playing()&&!document.hasFocus();
+// av er tiden som er målt, men ikke hører til en økt ennå. Den legges på hele linjen, så enden alltid er prisen nå.
 // Fyller inn sekundene som mangler, også dem fra før du åpnet siden.
 function blFyll(K,g,nå){
-  if(blG!==g){blG=g;blP=new Map;blAkse=null}const S=store.sess.filter(x=>x.n===g),B=new Map,T=[],ny=førsteDag(K,g);for(const s of blP.keys())if(s<nå-301||s>nå)blP.delete(s);
-  for(let s=nå-301;s<=nå;s++){if(!blP.has(s)){const k=key(s*1e3);if(!B.has(k))B.set(k,!ny||until(k)===0?prisBane(K,g,k,S):()=>10);const p=B.get(k)(s*1e3);blP.set(s,Math.max(10,p+blDrag(g,s,p)))}T.push(blP.get(s))}
+  if(blG!==g){blG=g;blP=new Map;blAkse=null}const S=store.sess.filter(x=>x.n===g),B=new Map,T=[],ny=førsteDag(K,g),av=naa(K,g)-prisBane(K,g,key(nå*1e3),S)(nå*1e3);for(const s of blP.keys())if(s<nå-301||s>nå)blP.delete(s);
+  for(let s=nå-301;s<=nå;s++){if(!blP.has(s)){const k=key(s*1e3);if(!B.has(k))B.set(k,!ny||until(k)===0?prisBane(K,g,k,S):()=>10);const p=B.get(k)(s*1e3)+av;blP.set(s,Math.max(10,p+blDrag(g,s,p)))}T.push(blP.get(s))}
   return T;
 }
 function blTegn(K,g,nå){

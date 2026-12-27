@@ -7,7 +7,7 @@ const sign=(v,mut=x=>x,key)=>{const d=JSON.parse(fs.readFileSync('src/bundle.jso
 let serve='';const srv=http.createServer((q,r)=>{r.statusCode=serve?200:404;r.end(serve)}).listen(8123);
 const start=(a=[])=>_electron.launch({executablePath:'node_modules/electron/dist/electron',args:['--no-sandbox','src/main.js',...a],env:{...process.env,PATH:H+'/bin:/usr/bin:/bin',CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:H,ALTMULIG_PS:H+'/pwsh.sh',ALTMULIG_STEAM:H+'/Steam',ALTMULIG_STEAMAPI:'http://127.0.0.1:8124',ALTMULIG_NETT:'http://127.0.0.1:8125',ALTMULIG_URL:'http://127.0.0.1:8123/x'}});
 fs.mkdirSync(H+'/bin',{recursive:true});fs.symlinkSync(process.execPath,H+'/bin/node'); // bare node, så et ekte claude på maskinen ikke er med
-const page=async a=>{const p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));p.on('console',m=>m.type()==='error'&&console.log('konsoll',m.text()));return p};
+const page=async a=>{const p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));p.on('console',m=>m.type()==='error'&&console.log('konsoll',m.text()));await p.waitForSelector('h1');await p.evaluate(()=>sessionStorage.setItem('altmulig-idel','alle')).catch(()=>{});return p};
 const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep -v grep | grep -v -- --type | awk '{print $1}'`).toString().trim();
 (async()=>{
  let a=await start(),p=await page(a);await p.waitForSelector('h1');

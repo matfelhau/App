@@ -12,7 +12,7 @@ function laasSerier(){
 const valgtSerie=()=>{const Y=serieAar(),nå=iAar();return serie==='alle'||Y.includes(serie)||serie===nå?serie:Y.some(y=>y<nå)?nå:'alle'};
 const serieKort=y=>y==='alle'?samling():has(store.serier||{},y)?(A=>store.serier[y].map(([n,m,best,long])=>{const{dg=0,ok=0,os=0}=A.find(x=>x.n===n)||{};return{n,m,best,long,at:null,run:0,serie:y,dg,ok,os}}))(samling(y)):samling(y).filter(x=>x.m>=1).map(x=>({...x,serie:y}));
 const kv0=y=>y==='alle'?'':y+':';
-function serieValg(){const Y=serieAar(),nå=iAar(),v=valgtSerie();if(!Y.length)return'';if(!Y.includes(nå)&&Y.length)Y.unshift(nå);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
+function serieValg(){const Y=serieAar(),år=iAar(),v=valgtSerie();if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
 // Et år: kortene med det som mangler til neste nivå, kortets vei i det året, og fjorårets album under det nye.
 function serieside(y){
   const nå=iAar(),A=kortSynlig(serieKort(y)),K=A.filter(x=>rang(x.m)!==TOM),B=A.find(x=>x.n===valgt)||K[0]||A[0],før=y===nå&&serieAar().find(a=>a<nå),låst=y<nå,F=før?kortSynlig(serieKort(før)).filter(x=>rang(x.m)!==TOM):[];
