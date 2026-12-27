@@ -2,16 +2,23 @@
  {
   "v": "0.88.0",
   "n": [
+   "Game Market: Today is a living graph like the short ones, and 1 and 5 minutes can be shown as candlesticks",
+   "Compare on Time and stats: search for a game in the list, and what you picked follows along when you press See more",
+   "The bar at the bottom is new: the song to the left, the buttons in the middle, and lyrics, volume and how hard your PC works to the right",
+   "Game cards are calmer: Play is one round button that never moves, and the store names are gone. Choose how large the pictures are in Settings, under Look",
+   "Every long list in MAYA has a search field",
    "Time and stats: the graph shows which game you played most each day",
    "Customise the graph with up to two extras: your biggest days, your best days in a row, evenings, share of your PC time, four weeks at once, new card frames and holidays",
    "Time of day for each game, as lines or waves, and today next to your usual time",
+   "Time and stats: Daily average, Days in a row and Longest session look alike, and nothing moves when you switch between them",
    "Your days shows the calmest, the average and the biggest of every weekday",
    "Point at a day in the graph and the list next to it shows that day. Point at a week above to see it, or press an hour in Hour by hour to see the games behind it",
    "Your games: choose 7 days, 4 weeks, 12 weeks or a year for the cards"
   ],
   "r": [
    "Time and stats, Cards and PC time open about twice as fast",
-   "The box with the numbers was hidden behind the graph when it filled the window"
+   "The box with the numbers was hidden behind the graph when it filled the window",
+   "Marking a time in Your day is right on the two days the clocks change"
   ],
   "d": "2026-12-27T21:39Z"
  },

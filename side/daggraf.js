@@ -13,13 +13,15 @@ function borteLag(k,P){
 /* ---------- Båndet under grafen ---------- */
 const dgBand=(k,P)=>zbStykker(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v;return w<.25?'':`<div class="tmb" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${ico(x.n)}</div>`}).join('');
 // Alt du brukte i en time, til boksen ved peking.
-const dgTime=(T,i)=>{const L=T.map(([n,o])=>[n,Math.min(60,o[i]||0)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]),r=L.slice(5);return L.slice(0,5).map(([n,m])=>`\n\u0001${n}\t${dur(m)}`).join('')+(r.length?`\n${r.length} more\t${dur(add(r.map(x=>x[1])))}`:'')};
+const dgTime=(T,i)=>{const L=T.map(([n,o])=>[n,Math.min(120,o[i]||0)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]),r=L.slice(5);return L.slice(0,5).map(([n,m])=>`\n\u0001${n}\t${dur(m)}`).join('')+(r.length?`\n${r.length} more\t${dur(add(r.map(x=>x[1])))}`:'')};
 /* ---------- Dra over et stykke ---------- */
 // dagStykke er [fra, til] i timer, eller null. Den følger ikke med til en annen dag.
 let dagStykke=null,dsFra=null,dsStopp=false;
+// Sekunder fra midnatt til et klokkeslett. De to dagene klokken stilles, er det ikke det samme som timen ganger 3600.
+const dagSek=(k,h)=>{const d=dayAt(k);return(new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(h),0,Math.round(h%1*3600))-d)/1e3};
 function stykkeProg(k,a,b){
   const M=new Map,D=store.days[key(dayAt(k))]||{},ok=n=>catOf(n)!==HIDE&&(!filt||catOf(n)===filt);
-  if(zbKjent(k)){for(const n in D.f)if(ok(n)){let s=0;const L=D.f[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(b*3600,L[i+1])-Math.max(a*3600,L[i]));if(s>=30)M.set(n,s/60)}}
+  if(zbKjent(k)){const A=dagSek(k,a),B=dagSek(k,b);for(const n in D.f)if(ok(n)){let s=0;const L=D.f[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(B,L[i+1])-Math.max(A,L[i]));if(s>=30)M.set(n,s/60)}}
   else for(const[n,o]of progTimer(k))if(ok(n)){let m=0;for(let h=Math.floor(a);h<b;h++)m+=(o[h]||0)*(Math.min(b,h+1)-Math.max(a,h));if(m>=.5)M.set(n,m)}
   return M;
 }
