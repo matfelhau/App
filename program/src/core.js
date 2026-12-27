@@ -274,9 +274,11 @@ while($true){
         const C=S['minecraft:custom']||{},c=k=>Number.isFinite(C['minecraft:'+k])?C['minecraft:'+k]:0;
         w.tall={b:mcSum(S['minecraft:mined']),m:c('mob_kills'),d:c('deaths'),r:mcSum(C,k=>k.endsWith('_one_cm')),h:c('jump'),f:c('fish_caught'),a:c('animals_bred'),l:mcSum(S['minecraft:crafted']),t:c('play_time')||c('play_one_minute')};
         w.g={b:mcTopp(S['minecraft:mined']),m:mcTopp(S['minecraft:killed']),r:mcTopp(C,k=>k.endsWith('_one_cm')?k.slice(0,-7):''),l:mcTopp(S['minecraft:crafted']),d:mcTopp(S['minecraft:killed_by'])};
-        w.adv=[];try{const A=await mcTall(path.join(w.d,w.F.m.replace(/stats$/,'advancements'),w.u));for(const[k,v]of Object.entries(A))if(v?.done===true&&!/(^|[:/])recipes\//.test(k)){const T=Object.values(v.criteria||{}).map(x=>+new Date(String(x).replace(/^(\S+) (\S+) ([+-]\d\d)(\d\d)$/,'$1T$2$3:$4'))).filter(x=>x>0);w.adv.push([k.slice(0,120),T.length?Math.max(...T):0])}}catch{}
+        // Den første datoen i filen, også fra oppskrifter og det som ikke er ferdig, er den samme så lenge verdenen finnes. Den skiller en ny verden fra en gammel med samme navn.
+        w.f1=0;w.m=Math.round((await fs.promises.stat(w.d).catch(()=>null))?.birthtimeMs)||0;const dato=v=>Object.values(v?.criteria||{}).map(x=>+new Date(String(x).replace(/^(\S+) (\S+) ([+-]\d\d)(\d\d)$/,'$1T$2$3:$4'))).filter(x=>x>0);
+        w.adv=[];try{const A=await mcTall(path.join(w.d,w.F.m.replace(/stats$/,'advancements'),w.u));for(const[k,v]of Object.entries(A)){if(!v||typeof v!=='object')continue;const T=dato(v);for(const x of T)if(!w.f1||x<w.f1)w.f1=x;if(v.done===true&&!/(^|[:/])recipes\//.test(k))w.adv.push([k.slice(0,120),T.length?Math.max(...T):0])}}catch{}
       }catch{w.feil='feil'}
-    return JSON.stringify({v:W.map(({id,n,t,tall,g,adv,feil})=>feil?{id,n,feil}:{id,n,t,tall,g,adv}),borte})})().finally(()=>mcLeser=null);
+    return JSON.stringify({v:W.map(({id,n,t,tall,g,adv,feil,f1,m})=>feil?{id,n,feil}:{id,n,t,tall,g,adv,f:f1,m}),borte})})().finally(()=>mcLeser=null);
   const minecraft=async t=>{
     if(t==='paa')return mcValg().paa?'1':'';if(t==='finn')return mcUt(await mcKilder());if(t==='les')return mcLes();
     if(t==='mappe'){const r=await dialog.showOpenDialog(win,{title:'Choose the folder with your worlds',properties:['openDirectory']});if(r.canceled||!r.filePaths[0])return'';const E=await mcEgne(r.filePaths[0]);if(!E.length)return'{"ingen":1}';const V=mcValg();V.egne=[...new Set([...V.egne,...E])].slice(-60);V.valgt=[...new Set([...V.valgt,...E.map(mcId)])];mcLagre(V);return mcUt(await mcKilder())}
