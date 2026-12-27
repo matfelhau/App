@@ -17,11 +17,11 @@ const livTekst=f=>{const s=Math.floor(livSek(f)+1e-4),e=egenTid(Math.floor(s/60)
 const tidDelta=(m,w)=>{const d=Math.round(m)-Math.round(w);return`<span class="d ${d>0?'up':''}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</span>`};
 function mestSpilt(I,tot){
   const e=pB(),N=len(),sk=skift(),A=group(e+N-1,e,'c:Spill','a'),W=sk?group(e+N-1+sk,e+sk,'c:Spill','a'):new Map;
-  const L=[...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>x[1]>=1||x[2]>=1).sort((a,b)=>b[1]-a[1]||b[2]-a[2]),V=alleSpill?L:L.slice(0,3),U=L.filter(x=>uten.has(x[0])),mest=Math.max(1,...L.map(x=>x[1])),flere=L.length>1;
+  const L=mestSort([...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>x[1]>=1||x[2]>=1).sort((a,b)=>b[1]-a[1]||b[2]-a[2]),I),V=alleSpill?L:L.slice(0,3),lenge=grafValg().sort==='n',U=L.filter(x=>uten.has(x[0])),mest=Math.max(1,...L.map(x=>x[1])),flere=L.length>1;
   const under=U.length?`${dur(tot)}, without ${U.length===1?esc(U[0][0]):fl(U.length,'game')}`:sk?`Compared with ${førT()}`:`${fl(A.size,'game')}, ${plabI()}`;
-  return hdr('Most played',under,U.length?'<button class="bt" data-do="tellalle">Count all</button>':L.length>3?`<button class="bt" data-do="allespill" aria-expanded="${alleSpill}">${alleSpill?'Show fewer':'Show all'}</button>`:'')+
+  return hdr('Most played',under,`<div class="ctl">${U.length?'<button class="bt" data-do="tellalle">Count all</button>':L.length>3?`<button class="bt" data-do="allespill" aria-expanded="${alleSpill}">${alleSpill?'Show fewer':'Show all'}</button>`:''}${flere?sortKnapp():''}</div>`)+
     (V.map(([n,m,w])=>{const k=I.filter(x=>x.n===n).length,av=uten.has(n);
-      return`<div class="msp ${av?'av':''}">${flere?`<button class="hkb" role="checkbox" aria-checked="${!av}" data-do="telle" data-id="${esc(n)}" aria-label="Count ${esc(n)}">${ic('check')}</button>`:''}${line(n,dur(m),m/mest*100,[fl(k,'session'),'\u0002'],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`).replace('<span>\u0002</span>',()=>av?'<span>Not counted</span>':sk?tidDelta(m,w):`<span>${Math.round(m/Math.max(1,tot)*100)}% of the time</span>`)}</div>`}).join('')||empty('The games you play most show up here.'));
+      return`<div class="msp ${av?'av':''} ${U.length?'':'gjemt'}" draggable="true" data-msp="${esc(n)}">${flere?`<button class="hkb" role="checkbox" aria-checked="${!av}" data-do="telle" data-id="${esc(n)}" aria-label="Count ${esc(n)}">${ic('check')}</button>`:''}${line(n,dur(m),m/mest*100,[fl(k,'session'),'\u0002'],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`).replace('<span>\u0002</span>',()=>av?'<span>Not counted</span>':lenge?lengeTekst(n):sk?tidDelta(m,w):`<span>${Math.round(m/Math.max(1,tot)*100)}% of the time</span>`).replace(bar(m/mest*100),()=>mestStrek(n,m,mest,I))}</div>`}).join('')||empty('The games you play most show up here.'));
 }
 /* ---------- Ukedagene og døgnet ---------- */
 // Snittet for hver ukedag de siste tolv ukene. Dager uten spill er med, men ikke dagene før målingen startet, og ikke i dag.
@@ -80,10 +80,10 @@ function tegnMerke(){
 }
 document.addEventListener('pointerdown',e=>{const c=e.button===0&&e.target.closest?.('#plot>.col');merkeFra=null;if(!c||!GRAF){return}merkeFra={i:kolonner().indexOf(c),x:e.clientX,dro:false}});
 document.addEventListener('pointermove',e=>{if(!merkeFra||!GRAF||!(e.buttons&1))return;const r=$('plot')?.getBoundingClientRect();if(!r||Math.abs(e.clientX-merkeFra.x)<6&&!merkeFra.dro)return;const n=GRAF.length-1,q=(e.clientX-r.left)/r.width,j=Math.max(0,Math.min(n,grafValg().v==='s'?Math.floor(q*(n+1)):Math.round(q*n)));merkeFra.dro=true;$('plot').classList.add('drag');if(j===merkeFra.i){merke=null}else merke={i:merkeFra.i,j,id:grafId()};tegnMerke()});
-document.addEventListener('pointerup',()=>{$('plot')?.classList.remove('drag');if(merkeFra&&!merkeFra.dro&&merke){merke=null;tegnMerke()}merkeFra=null});
+document.addEventListener('pointerup',()=>{tsDro=!!merkeFra?.dro;$('plot')?.classList.remove('drag');if(merkeFra&&!merkeFra.dro&&merke){merke=null;tegnMerke()}merkeFra=null});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&merke){merke=null;tegnMerke();return}const c=document.activeElement;if(!GRAF||!e.shiftKey||!/^Arrow(Left|Right)$/.test(e.key)||!c?.matches?.('#plot>.col'))return;e.preventDefault();
   const i=kolonner().indexOf(c),j=Math.max(0,Math.min(GRAF.length-1,(merke&&merke.i===i&&merke.id===grafId()?merke.j:i)+(e.key==='ArrowLeft'?-1:1)));merke=i===j?null:{i,j,id:grafId()};tegnMerke()});
 addEventListener('hashchange',()=>{merke=null;alleSpill=false});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='motv'){motV=t.value;draw()}else if(t.id==='toma'||t.id==='tomb'){const i=t.id==='toma'?0:1;if(toM[1-i]===t.value)toM[1-i]=toM[i];toM[i]=t.value;draw()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='toma'||t.id==='tomb'){const i=t.id==='toma'?0:1;if(toM[1-i]===t.value)toM[1-i]=toM[i];toM[i]=t.value;draw()}});
 const STATDO={telle:n=>{uten.has(n)?uten.delete(n):uten.add(n);draw()},tellalle:()=>{uten.clear();draw()},allespill:()=>{alleSpill=!alleSpill;draw()}};

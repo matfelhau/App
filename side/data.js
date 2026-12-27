@@ -18,5 +18,5 @@ let cur=null,last=0,perf=null,info=null,start=[],ais=[];
 function demoLive(){cur={n:'Minecraft',s:Date.now()-47*6e4};perf={c:34,g:71,r:58,top:[['Minecraft',6200],['Google Chrome',2900],['Discord',610],['Claude',540],['Spotify',320]]};PCL.length=0;[[18,12,41],[22,15,42],[20,40,46],[31,62,52],[28,68,55],[40,74,56],[36,70,57],[33,78,57],[45,73,58],[38,69,58],[30,75,58],[34,71,58]].forEach(([c,g,r],i)=>pcLogg({c,g,r},Date.now()-(11-i)*54e3));
   info={cpu:'Sample processor',gpu:'Sample graphics card',ram:32,up:26,disks:[['C:',212,931],['D:',1240,1863]]};ais=[{a:'c',id:'1',t:Date.now()-2e4,w:'My game'},{a:'x',id:'2',t:Date.now()-26e5,w:'Website'},{a:'c',id:'3',t:Date.now()-9e6,w:'My game'}]}
 if(location.protocol==='app:'){store=fresh();demo=false}else{BIB=[['Xbox','Minecraft','a!b',1],['Steam','Counter-Strike 2','730',58],['Steam','Valheim','892970',2],['Epic','Rocket League','a:b:c',24],['Steam','Hades II','1145350',12]].map(([b,n,id,gb])=>({b,n,d:'',id,gb,s:'ok'}));demoLive();store.sess.push({n:'Minecraft',s:Date.now()-47*6e4,e:Date.now(),m:47})}
-try{const v=localStorage.getItem('altmulig-periode'),p=+v;if(v!==null&&PER.some(x=>x[0]===p))per=p}catch{}
+try{const v=localStorage.getItem('altmulig-periode'),p=+v;if(v!==null&&PER.some(x=>x[0]===p))per=p;else if(has(FASTPER,v||''))peri={v}}catch{}
 
