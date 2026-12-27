@@ -1,4 +1,4 @@
-/* Hovedgrafen for perioden som er valgt, med perioden før som grå flate bak. Settes inn foran app.js av build.py. */
+/* Hovedgrafen for perioden som er valgt, med perioden før som stiplet strek. Settes inn foran app.js av build.py. */
 const kanMot=()=>prev()&&per<=30;
 function motGraf(f,title,velg){
   // 30 dager gir en urolig strek, så der er hvert punkt tre dager.
@@ -7,7 +7,7 @@ function motGraf(f,title,velg){
   return hdr(title,Math.abs(D)<1?`The same as the ${n} days before`:`${dur(Math.abs(D))} ${D<0?'less':'more'} so far than the ${n} days before`,velg)+
   `<div class="lg2"><span><i></i>${plab()} <b>${dur(now)}</b></span><span class="f"><i></i>${n} days before <b>${dur(was)}</b></span></div>
   <div id="plot">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' h'}</em></div>`).join('')}
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path class="fr" d="${curve(Q)}L100 100L0 100Z"/><path d="${curve(P)}L100 100L0 100Z" fill="url(#fade)"/><path class="c" d="${curve(P)}"/></svg>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${curve(P)}L100 100L0 100Z" fill="url(#fade)"/><path class="fr" d="${curve(Q)}"/><path class="c" d="${curve(P)}"/></svg>
   ${b0.m>=1?`<i class="pk" style="left:${x(bi)}%;top:${y(b0.m)}%"></i><span class="tp ${bi===N-1?'h':bi?'':'v'}" style="left:${x(bi)}%;top:${y(b0.m)}%">${dur(b0.m)}</span>`:''}
   ${B.map((b,i)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(N-1)}%" data-tip="${esc(`${b.full}\n${f?'Played':'Used'}\t${dur(b.m)}\n${b.ff}\t${dur(b.w)}`)}"><u style="top:${y(b.m)}%"></u>${(N-1-i)%ev?'':`<s>${b.l}</s>`}</div>`).join('')}</div>`;
 }

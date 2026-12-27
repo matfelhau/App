@@ -30,6 +30,15 @@ Start-Sleep 62; $maalt=Get-Content "$D\app\data.json" -Raw | ConvertFrom-Json; $
 Ok 'spilloekt maalt' ($okt.m -gt 0.8) (($okt | ConvertTo-Json -Compress)+" etter $([int]((Get-Date)-$t0).TotalSeconds) s"); Ok 'vet hvor ikonet ligger' ($maalt.apps.'Counter-Strike 2'.p -like '*cs2.exe'); Ok 'ikon uten at spillet er startet' ($maalt.apps.'Genshin Impact'.p -like '*GenshinImpact.exe'); Ok 'gamle data med' ($maalt.days.'2026-12-25'.a.Valheim -eq 90); Stop-Process $spill
 Start-Process $exe; Start-Sleep 14; Bilde 'igjen'; Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('/cards'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; Bilde 'samlekort'
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Process $i.FullName '/S' -Wait; Start-Sleep 3; Ok 'ny installasjon beholder data' ((Get-Content "$D\app\data.json" -Raw) -match 'Valheim')
+# Skjermbilder: Screenshots er flyttet til en mappe med norske bokstaver, og Genshin ligger i sin egen mappe.
+Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+$B="C:\altmulig-bilder\Skjermbilder $([char]0xF8)$([char]0xE6)$([char]0xE5)"; $gn='C:\altmulig-bilder\Genshin'; $mc="$env:APPDATA\.minecraft\screenshots"; New-Item -ItemType Directory -Force $B,"$gn\ScreenShot",$mc | Out-Null
+Add-Type -AssemblyName System.Drawing; $m=New-Object Drawing.Bitmap 1920,1080; $gr=[Drawing.Graphics]::FromImage($m); $gr.Clear([Drawing.Color]::SeaGreen); $gr.FillEllipse([Drawing.Brushes]::Gold,600,200,700,700)
+$m.Save("$B\Screenshot 2026-12-23 185203.png"); $m.Save("$gn\ScreenShot\a.png"); $m.Save("$gn\aldri.png"); $m.Save("$mc\2026-12-24_10.11.12.png")
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' '{B7BEDE81-DF94-4682-A7D8-57A52620B86F}' $B
+New-Item 'HKCU:\Software\Cognosphere\HYP\1_0\hk4e_global' -Force | Out-Null; Set-ItemProperty 'HKCU:\Software\Cognosphere\HYP\1_0\hk4e_global' GameInstallPath $gn
+$r=[string](cmd /c "node win-bilder.js ""$exe"" 2>&1"); $l=@(); try{ $l=@($r | ConvertFrom-Json | ForEach-Object { $_ }) }catch{}; Ok 'skjermbilder fra riktige mapper' ($l.Count -eq 3 -and @($l | Where-Object { $_.k -in 'Windows','Genshin Impact','Minecraft' }).Count -eq 3) $r
+Ok 'smaa og store skjermbilder' (@($l | Where-Object { $_.lite -ge 200 -and $_.lite -le 640 -and $_.stor -eq 1920 -and $_.sky -eq 0 }).Count -eq 3) $r; Bilde 'skjermbilder'; Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force
 # Spill som kjorer som administrator, sett fra en vanlig bruker: den vanlige maaten gir tom sti, prosesslisten gir riktig sti.
 $T='C:\altmulig-test'; New-Item -ItemType Directory -Force $T | Out-Null; icacls $T /grant '*S-1-1-0:(OI)(CI)F' | Out-Null; Copy-Item GenshinImpact.exe $T
 $g=Start-Process "$T\GenshinImpact.exe" -PassThru; Start-Sleep 2

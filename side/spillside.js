@@ -5,7 +5,7 @@ const sideAdr=n=>'#spill/'+encodeURIComponent(n),tilSpill=(n,h=esc(vis(n)))=>`<a
 const spillTopp=(h,mer='')=>`<section class="hs"><div class="he" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:storIko(h)}<div><h2>${mer?tilSpill(sideFor(h),esc(h.n)):esc(h.n)}</h2><p>${mer&&h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${sistSpilt(h,!mer)}</p><div class="hk">${h.v||h.s!=='ikke'?spillKnapp(h,true):''}${mer}${own?`<button class="bt gl2" data-do="bbilde" data-id="${esc(h.id)}">${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}</div></div></div></section>`;
 // «Played 9 days ago for 1 h 38 min.» Lengden er den siste økten.
 function sistSpilt(h,lengde){
-  const t=spillDag(h),i=h.m?mins(0,'a:'+h.m):0;if(i>=1)return kjorer(h)?`${dur(i)} today.`:`You played for ${dur(i)} earlier today.`;if(!h.sist)return'No time yet.';
+  const t=spillDag(h),i=h.m?mins(0,'a:'+h.m):0;if(i>=1)return kjorer(h)?`${dur(i)} today.`:`You played for ${dur(i)} earlier today.`;if(!h.sist)return h.min>=1?'Played before MAYA.':'No time yet.';
   const o=lengde&&gameSess().findLast(s=>s.n===h.m),f=o&&key(o.e)===key(h.sist)?` for ${dur(o.m)}`:'';return t.startsWith('Played')?`You ${t.toLowerCase()}${f}.`:/ago$/.test(t)?`You played ${t}${f}.`:`You last played on ${t}${f}.`;
 }
 // Den lengste rekken med dager på rad, og måneden den sluttet i.
@@ -28,6 +28,6 @@ function spillside(){
   const kortet=g&&g.m>=1&&catOf(n)==='Spill'?`<button class="kk" data-do="tilkort" data-id="${esc(n)}" aria-label="Open the card for ${esc(vis(n))}">${kort(g,false)}</button><p class="m">${over(g.m)?`${kvIgjen(g)} to ${over(g.m)[0].toLowerCase()}`:'Holo, the highest there is'}</p>`:'';
   return[vis(x.n),under,`<a class="bt" href="#${sideFra}">${FRA[sideFra]||'All games'}</a>`,topp+(K.length?kpi(K):'')+(g&&g.m>=1?`<div class="r ssd">${kortet?`<section>${kortet}</section>`:''}<section>${graf}</section></div>`:`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`)];
 }
-document.addEventListener('click',e=>{const s=e.target.closest('.spk[data-spill],.pr[data-spill]');if(!s||e.target.closest('button,a')||getSelection()?.toString())return;const x=finnSpill(s.dataset.spill);if(x)location.hash=sideAdr(sideFor(x))});
+document.addEventListener('click',e=>{const s=e.target.closest('.spk[data-spill],.pr[data-spill]');if(!s||e.detail>1||e.target.closest('button,a')||getSelection()?.toString())return;const x=finnSpill(s.dataset.spill);if(x)location.hash=sideAdr(sideFor(x))});
 // Install åpner butikken på spillet. Bare Steam har en slik adresse for alle spill.
 const VDO={installer:id=>{const e=finnSpill(id)?.k.find(e=>e.b==='Steam');if(!e)return;if(demo)return say('In the app on your PC, Steam would open now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://install/'+e.id]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)))},tilkort:n=>{serie='alle';valgt=n;location.hash='samlekort'}};

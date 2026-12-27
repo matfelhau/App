@@ -18,10 +18,12 @@ function mMaal(ym){
   return{i,maal,n,d,H,spill};
 }
 const mKort=ym=>{const g=samling(ym).find(x=>x.m>=1);return g&&{n:g.n,m:g.m,b:g.best,l:g.long}};
+// En økt som startet i måneden og fortsatt går, kan nå målet etter midnatt. Da avgjøres måneden først når økten er slutt.
+const mVarer=k=>gameSess().some(s=>s.s>=+mDato(k)&&s.s<+mDato(mNeste(k))&&Date.now()-s.e<GAP);
 // Kortet er sikret når målet er nådd. Hvilket spill som står på det, avgjøres når måneden er over. Sto klokka feil fram i tid, fjernes måneder som ikke er kommet.
 function laasMaaneder(){
   const nå=mNaa();if(!loaded&&own||demo)return;const M={...store.mnd};let e=false;for(const k in M)if(k>nå||k<MND0||k===nå&&!mFerdig(M[k])){delete M[k];e=true}
-  if(nå>=MND0&&age()>=0)for(let k=[MND0,key(dayAt(age())).slice(0,7)].sort()[1];k<=nå;k=mNeste(k)){if(!has(M,k)){const d=mMaal(k).d;if(d||k<nå){M[k]={d};e=true}}if(k<nå&&mFerdig(M[k])&&!M[k].n){const x=mKort(k);if(x){M[k]={...x,d:M[k].d};e=true}}}
+  if(nå>=MND0&&age()>=0)for(let k=[MND0,key(dayAt(age())).slice(0,7)].sort()[1];k<=nå;k=mNeste(k)){if(!has(M,k)){const d=mMaal(k).d;if(d||k<nå&&!mVarer(k)){M[k]={d};e=true}}if(k<nå&&mFerdig(M[k])&&!M[k].n&&!mVarer(k)){const x=mKort(k);if(x){M[k]={...x,d:M[k].d};e=true}}}
   if(e)store.mnd=M;
 }
 function renskMnd(s){if(s.mnd===undefined)return;const o=s.mnd;s.mnd=o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,x])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)&&x&&typeof x==='object'&&(x.d===''||/^\d{4}-\d\d-\d\d$/.test(x.d)&&(x.n===undefined||typeof x.n==='string'&&x.n&&Number.isFinite(x.m)))).map(([k,x])=>[k,x.d&&!x.n?{d:x.d}:x.d?{n:x.n,m:x.m,b:+x.b||0,l:+x.l||0,d:x.d}:{d:''}])):{}}
@@ -36,6 +38,6 @@ function maaneder(y){
     ut+=`<section class="mdk"><div>${x?mTegn(nå,x,false):`<div class="ny">${ic('lock')}<b>${mNavn(nå)}</b><span class="m">Play a game<br>to see the card</span></div>`}</div><div><h2>${mNavn(nå)} card</h2><p class="m">Only this month. It never comes back.</p><b class="mgo">${T[0]}</b><p class="m">${slutt}</p>${ruter}</div></section>`;
   }
   const F=Object.keys(M).filter(k=>k<nå&&(y==='alle'||k.startsWith(y))).sort().reverse(),tatt=F.filter(k=>mFerdig(M[k])).length+(R&&mFerdig(M[nå])?1:0);
-  if(F.length)ut+=`<section>${hdr('Cards of the month',`${tatt} of ${F.length+(R&&mFerdig(M[nå])?1:0)}${y==='alle'?'':y===iAar()?' this year':' in '+y}`)}<div class="kg al mdr">${F.map(k=>`<div>${mFerdig(M[k])&&M[k].n?mTegn(k,M[k],false):`<div class="ny">${ic('lock')}<b>Missed</b></div>`}<b>${mNavn(k,y==='alle'&&!k.startsWith(iAar()))}</b><span class="m">${mRegel(k)[1]}</span></div>`).join('')}</div></section>`;
+  if(F.length)ut+=`<section>${hdr('Cards of the month',`${tatt} of ${F.length+(R&&mFerdig(M[nå])?1:0)}${y==='alle'?'':y===iAar()?' this year':' in '+y}`)}<div class="kg al mdr">${F.map(k=>`<div>${mFerdig(M[k])&&M[k].n?mTegn(k,M[k],false):`<div class="ny">${ic('lock')}<b>${mFerdig(M[k])?'Almost ready':'Missed'}</b>${mFerdig(M[k])?'<span class="m">When this session<br>is over</span>':''}</div>`}<b>${mNavn(k,y==='alle'&&!k.startsWith(iAar()))}</b><span class="m">${mRegel(k)[1]}</span></div>`).join('')}</div></section>`;
   return ut;
 }
