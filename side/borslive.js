@@ -33,5 +33,5 @@ function blTikk(K,g,v0){
   const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;s.innerHTML=blFlate(o);E.classList.toggle('n',!o.opp);
   const e=$('ble');e.style.transition=lik&&ett1?'':'none';e.style.top=nf2(o.y(o.slutt))+'%';e.lastChild.textContent=tre(o.slutt);$('blt').innerHTML=blTekst(o);
   if(lik&&ett1)s.animate([{transform:`translateX(${100/o.n}%)`},{transform:'none'}],{duration:1000});
-  for(const h of E.querySelectorAll('.hpk'))h.style.left=parseFloat(h.style.left)-gikk*100/o.n+'%';
+  for(const h of E.querySelectorAll('.hpk')){const x=parseFloat(h.style.left)-gikk*100/o.n;x<0?h.remove():h.style.left=x+'%'}
 }

@@ -1,7 +1,7 @@
 /* Your day: time for time eller lagt sammen, hva dagen måles mot, håndtaket som går tilbake i dagen, den lengste tida uten pause, det som skjedde, og plassen i måneden. Settes inn foran start.js av build.py. */
 // dagForm er '' eller 'sum'. dagMot er 'v' (det vanlige), 'i' (dagen før), 'u' (samme ukedag uka før), 'l' (den lengste i måneden) eller en dag. En valgt dag huskes ikke til neste gang.
-let dagForm='',dagMot='v',dagTil=-1,kalMot=false;try{dagForm=(v=>['sum','bilde'].includes(v)?v:'')(localStorage.getItem('altmulig-dagform'));const m=localStorage.getItem('altmulig-dagmot');if(['v','i','u','l'].includes(m))dagMot=m}catch{}
-const DAGFORM=[['','Hours'],['sum','Added up'],['bilde','Pictures']],dagSum=T=>{let s=0;return T.map(x=>s+=x)};
+let dagForm='',dagMot='v',dagTil=-1,kalMot=false;try{dagForm=(v=>['sum','lop','bilde'].includes(v)?v:'')(localStorage.getItem('altmulig-dagform'));const m=localStorage.getItem('altmulig-dagmot');if(['v','i','u','l'].includes(m))dagMot=m}catch{}
+const DAGFORM=[['','Hours'],['sum','Added up'],['lop','Race'],['bilde','Pictures']],dagSum=T=>{let s=0;return T.map(x=>s+=x)};
 /* ---------- Hva dagen måles mot ---------- */
 const mndDager=k=>{const d=dayAt(k),n=d.getDate(),siste=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),R=[];for(let i=n-siste;i<n;i++){const b=k+i;if(b>=0&&b<=age()&&mins(b)>=1)R.push(b)}return R};
 function motDag(k,v){
