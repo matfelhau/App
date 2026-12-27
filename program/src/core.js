@@ -1,5 +1,5 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
-const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
+const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem,dialog}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -231,7 +231,48 @@ while($true){
     let ikonfil='';const b=/^data:image\/png;base64,([\w+/=]{100,2000000})$/.exec(o.bilde||''),p=b&&Buffer.from(b[1],'base64');if(p&&p.readUInt32BE(0)===0x89504e47){const h=Buffer.alloc(22);h.writeUInt16LE(1,2);h.writeUInt16LE(1,4);h.writeUInt16LE(1,10);h.writeUInt16LE(32,12);h.writeUInt32LE(p.length,14);h.writeUInt32LE(22,18);const d=path.join(DIR,'snarveier');fs.mkdirSync(d,{recursive:true});ikonfil=path.join(d,require('crypto').createHash('sha1').update(id).digest('hex').slice(0,16)+'.ico');fs.writeFileSync(ikonfil,Buffer.concat([h,p]))}
     if(u){const T=['[InternetShortcut]','URL='+u,...(ikonfil?['IconFile='+ikonfil,'IconIndex=0']:[]),''].join('\r\n');fs.writeFileSync(f,/^[\x00-\x7f]*$/.test(T)?T:Buffer.concat([Buffer.from([0xff,0xfe]),Buffer.from(T,'utf16le')]))}
     else if(!win32)fs.writeFileSync(f,'--spill='+encodeURIComponent(id));else if(!shell.writeShortcutLink(f,har?'replace':'create',{target:process.execPath,args:'--spill='+encodeURIComponent(id),description:`Start ${n}`,icon:ikonfil||process.execPath,iconIndex:0}))throw Error('EIO: shortcut');return'ok'};
-  const LES={'snarvei:':snarvei,'musikk:':musikk,'musikkbilde:':()=>mus?.bilde||'','steamkonto:':steamkonto,'steamauto:':()=>harNokkel()&&fs.existsSync(SKONTO)?'1':'','steampr:':steampr,'steamprsum:':steamprsum,'prikon:':prikon,'spillukk:':spillukk,'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'bildehash:':bildehash,'bildeinfo:':bildeinfo,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?win.isFocused()?'2':'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
+  /* Minecraft Java: to små filer i hver verden, bare etter at det er slått på, og bare når verdenen er lukket. Alt åpnes for lesing, og filene med innlogging røres aldri. Siden får en id, aldri stien. */
+  const MCVALG=path.join(DIR,'minecraft.json'),mcValg=()=>{try{const o=JSON.parse(fs.readFileSync(MCVALG,'utf8'));return{valgt:Array.isArray(o.valgt)?o.valgt.map(String):[],egne:Array.isArray(o.egne)?o.egne.filter(p=>typeof p==='string'&&path.isAbsolute(p)):[],paa:!!o.paa}}catch{return{valgt:[],egne:[],paa:false}}},mcLagre=o=>put(MCVALG,JSON.stringify(o));
+  const mcId=t=>createHash('sha1').update(t.toLowerCase()).digest('hex').slice(0,12),mcFinnes=f=>fs.promises.stat(f).then(s=>s,()=>null),mcUnder=async d=>(await lesMappe(d)).filter(e=>e.isDirectory()||e.isSymbolicLink()).map(e=>e.name).slice(0,500);
+  const mcVerdener=async saves=>{const R=[];for(const n of await mcUnder(saves)){const N=(await lesMappe(path.join(saves,n))).map(e=>e.name);if(['level.dat','session.lock','players','stats'].some(k=>N.includes(k)))R.push(n)}return R.slice(0,200)};
+  // Kjente steder: spillmappen til Minecraft, og en mappe per oppsett hos de andre startprogrammene. Egne mapper godtas når de har saves i seg, eller når undermappene har det.
+  const mcKilder=async()=>{
+    const hjem=dev?HOME:app.getPath('home'),roam=dev?path.join(HOME,'AppData','Roaming'):app.getPath('appData'),R=[],sett=new Set,V=mcValg();
+    const legg=async(n,saves,alltid)=>{const id=mcId(saves);if(sett.has(id))return;const v=await mcVerdener(saves);if(!v.length&&!alltid)return;sett.add(id);const kort=path.relative(hjem,saves);R.push({id,n,s:!kort||kort.startsWith('..')||path.isAbsolute(kort)?saves:kort,w:v.length,saves,v,borte:!await mcFinnes(saves)})};
+    if(await mcFinnes(path.join(roam,'.minecraft')))await legg('Minecraft Launcher',path.join(roam,'.minecraft','saves'),true);
+    for(const[n,d]of[['Prism',path.join(roam,'PrismLauncher','instances')],['Prism',path.join(hjem,'scoop','persist','prismlauncher','instances')],['Modrinth',path.join(roam,'ModrinthApp','profiles')],['Modrinth',path.join(roam,'com.modrinth.theseus','profiles')],['CurseForge',path.join(hjem,'curseforge','minecraft','Instances')],['ATLauncher',path.join(roam,'ATLauncher','instances')]]){
+      if(!await mcFinnes(d))continue;const før=R.length;for(const i of await mcUnder(d))for(const u of['','.minecraft','minecraft'])await legg(`${n}, ${i}`,path.join(d,i,u,'saves'));if(R.length===før){const kort=path.relative(hjem,d);R.push({id:mcId(d),n,s:kort,w:0,saves:'',v:[],tom:1})}}
+    for(const d of V.egne)await legg(path.basename(path.dirname(d))||d,d,true);
+    return{R,V}};
+  const mcEgne=async d=>{const har=async p=>await mcFinnes(path.join(p,'saves'))?path.join(p,'saves'):'';if(path.basename(d).toLowerCase()==='saves')return[d];if((await mcVerdener(d)).length)return[d];
+    const R=[],s=await har(d);if(s)return[s];for(const a of await mcUnder(d)){const s=await har(path.join(d,a));if(s){R.push(s);continue}for(const b of['.minecraft','minecraft']){const s=await har(path.join(d,a,b));if(s)R.push(s)}}return R.slice(0,50)};
+  const mcUt=({R,V})=>JSON.stringify(R.map(k=>({id:k.id,n:k.n,s:k.s,w:k.w,...(V.valgt.includes(k.id)?{v:1}:{}),...(k.borte?{borte:1}:{}),...(k.tom?{tom:1}:{})})));
+  const MCF=/^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}\.json$/i,mcSum=(o,f=()=>true)=>o&&typeof o==='object'?Object.entries(o).reduce((a,[k,v])=>a+(Number.isFinite(v)&&v>0&&f(k)?v:0),0):0;
+  const mcTopp=(o,f=k=>k)=>{const M=new Map;for(const[k,v]of Object.entries(o&&typeof o==='object'?o:{}))if(Number.isFinite(v)&&v>0){const n=f(k);if(n)M.set(n,(M.get(n)||0)+v)}return[...M].sort((a,b)=>b[1]-a[1]).slice(0,400)};
+  // Låst betyr at verdenen er åpen. Vi leser én byte og prøver aldri å låse den selv.
+  const mcLaast=async d=>{let h;try{h=await fs.promises.open(path.join(d,'session.lock'),'r');await h.read(Buffer.alloc(1),0,1,0);return false}catch(e){return['EBUSY','EPERM','EACCES'].includes(e.code)}finally{await h?.close().catch(()=>{})}};
+  const mcFiler=async d=>{for(const m of[path.join('players','stats'),'stats']){const N=(await lesMappe(path.join(d,m))).filter(e=>e.isFile()&&MCF.test(e.name)).map(e=>e.name);if(N.length)return{m,N}}return null};
+  const mcTall=async f=>{const s=await fs.promises.stat(f);if(s.size>5e6)throw Error('stor');return JSON.parse(await fs.promises.readFile(f,'utf8'))};
+  let mcLeser;const mcLes=()=>mcLeser||=(async()=>{
+    const K=await mcKilder(),paa=K.R.filter(k=>K.V.valgt.includes(k.id)),W=[],tell=new Map,borte=K.V.valgt.filter(id=>!K.R.some(k=>k.id===id&&!k.borte));if(!K.V.paa)throw Error('EPERM: off');
+    for(const k of paa)for(const n of k.v){const d=path.join(k.saves,n),w={id:mcId(d),n,d};W.push(w);if(await mcLaast(d)){w.feil='apen';continue}w.F=await mcFiler(d);if(!w.F){w.feil='tom';continue}for(const u of w.F.N)tell.set(u,(tell.get(u)||0)+1)}
+    // Har flere spilt i verdenen, er det den som går igjen i flest verdener. Id-en sendes aldri til siden.
+    for(const w of W)if(w.F){w.u=[...w.F.N].sort((a,b)=>tell.get(b)-tell.get(a)||a.localeCompare(b))[0];w.f=path.join(w.d,w.F.m,w.u);w.s=await mcFinnes(w.f)}
+    if(W.some(w=>w.s))await new Promise(r=>setTimeout(r,2000));
+    for(const w of W)if(w.F)try{const s=await fs.promises.stat(w.f);if(!w.s||s.size!==w.s.size||s.mtimeMs!==w.s.mtimeMs){w.feil='apen';continue}w.t=Math.round(s.mtimeMs);const j=await mcTall(w.f),S=j?.stats;if(!S||typeof S!=='object'){w.feil=j&&typeof j==='object'&&Object.keys(j).some(k=>/^stat\./.test(k))?'gammel':'feil';continue}
+        const C=S['minecraft:custom']||{},c=k=>Number.isFinite(C['minecraft:'+k])?C['minecraft:'+k]:0;
+        w.tall={b:mcSum(S['minecraft:mined']),m:c('mob_kills'),d:c('deaths'),r:mcSum(C,k=>k.endsWith('_one_cm')),h:c('jump'),f:c('fish_caught'),a:c('animals_bred'),l:mcSum(S['minecraft:crafted']),t:c('play_time')||c('play_one_minute')};
+        w.g={b:mcTopp(S['minecraft:mined']),m:mcTopp(S['minecraft:killed']),r:mcTopp(C,k=>k.endsWith('_one_cm')?k.slice(0,-7):''),l:mcTopp(S['minecraft:crafted']),d:mcTopp(S['minecraft:killed_by'])};
+        w.adv=[];try{const A=await mcTall(path.join(w.d,w.F.m.replace(/stats$/,'advancements'),w.u));for(const[k,v]of Object.entries(A))if(v?.done===true&&!/(^|[:/])recipes\//.test(k)){const T=Object.values(v.criteria||{}).map(x=>+new Date(String(x).replace(/^(\S+) (\S+) ([+-]\d\d)(\d\d)$/,'$1T$2$3:$4'))).filter(x=>x>0);w.adv.push([k.slice(0,120),T.length?Math.max(...T):0])}}catch{}
+      }catch{w.feil='feil'}
+    return JSON.stringify({v:W.map(({id,n,t,tall,g,adv,feil})=>feil?{id,n,feil}:{id,n,t,tall,g,adv}),borte})})().finally(()=>mcLeser=null);
+  const minecraft=async t=>{
+    if(t==='paa')return mcValg().paa?'1':'';if(t==='finn')return mcUt(await mcKilder());if(t==='les')return mcLes();
+    if(t==='mappe'){const r=await dialog.showOpenDialog(win,{title:'Choose the folder with your worlds',properties:['openDirectory']});if(r.canceled||!r.filePaths[0])return'';const E=await mcEgne(r.filePaths[0]);if(!E.length)return'{"ingen":1}';const V=mcValg();V.egne=[...new Set([...V.egne,...E])].slice(-60);V.valgt=[...new Set([...V.valgt,...E.map(mcId)])];mcLagre(V);return mcUt(await mcKilder())}
+    throw Error('EINVAL: minecraft')};
+  // Tom tekst slår av og glemmer mappene. Ellers en liste med id-er fra mcKilder.
+  const settMinecraft=d=>{if(d===''){fs.rmSync(MCVALG,{force:true});return true}const L=JSON.parse(d);if(!Array.isArray(L)||L.length>200||!L.every(x=>/^[0-9a-f]{12}$/.test(x)))throw Error('EINVAL: minecraft');mcLagre({...mcValg(),valgt:L,paa:true});return true};
+  const LES={'minecraft:':minecraft,'snarvei:':snarvei,'musikk:':musikk,'musikkbilde:':()=>mus?.bilde||'','steamkonto:':steamkonto,'steamauto:':()=>harNokkel()&&fs.existsSync(SKONTO)?'1':'','steampr:':steampr,'steamprsum:':steamprsum,'prikon:':prikon,'spillukk:':spillukk,'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'bildehash:':bildehash,'bildeinfo:':bildeinfo,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?win.isFocused()?'2':'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   // Ber vinduet til ett program om å lukke seg, slik krysset gjør, så det kan spørre om å lagre. Bare et navn slipper inn, aldri en kommando, og programmet tvinges aldri.
   const lukk=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const kode='Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_LUKK -and $_.MainWindowHandle -ne 0}|ForEach-Object{[void]$_.CloseMainWindow()}';
@@ -270,6 +311,7 @@ while($true){
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
+    if(p==='minecraft:')return settMinecraft(String(d));
     if(p==='spiller:'){spiller=d==='1';if(spiller){varselBort();musSlutt()}tastReg();if(!spiller)quiet();return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
