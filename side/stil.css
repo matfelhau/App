@@ -1239,7 +1239,7 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 #head.hbi>.bi,#head.hbi>.ikb{position:absolute;inset:0;z-index:-1}#head.hbi>.bi::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b1220e0,#0b1220a6 45%,#0b122033),linear-gradient(90deg,#0b122099,#0b122000 70%)}
 #head.hbi>.stor{position:absolute;right:30px;bottom:24px;width:84px;height:84px;border-radius:var(--d-hjorne)}
 /* Knappene ligger i samme rekke som uten bilde, så de står stille. Datoen flyttes ned uten å dytte på dem. */
-#head.hbi>.hbu{order:9;flex:0 0 100%;min-width:0;height:84px;display:flex;flex-direction:column;justify-content:flex-end}@media(min-width:801px){#head.hbi>.hbt{translate:0 64px}}@media(min-width:1241px){#head.hbi>.hbt{min-height:71px;padding-top:5px}}#head.hbi:has(.hk){min-height:290px}#head.hbi .hbu:has(.hk){height:142px}
+#head.hbi:has(>.stor)>.hbu{padding-right:118px}#head.hbi>.hbu{order:9;flex:0 0 100%;min-width:0;height:84px;display:flex;flex-direction:column;justify-content:flex-end}@media(min-width:801px){#head.hbi>.hbt{translate:0 64px}}@media(min-width:1241px){#head.hbi>.hbt{min-height:71px;padding-top:5px}}#head.hbi:has(.hk){min-height:290px}#head.hbi .hbu:has(.hk){height:142px}
 #head.hbi h1{color:#fff}#head.hbi>div>.m,#head.hbi .dli{color:#ffffffe6}
 #head.hbi .ctl{position:relative;z-index:1}#head.hbs{cursor:pointer}#head.hbs .ctl{cursor:default}
 .hbl2{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:14px;color:#ffffffe6;min-width:0}.hbl2 .app{width:22px;height:22px;flex:none}.hbl2 b{font-weight:500;color:#fff}.hbl2>span:last-child{flex:0 1 auto;min-width:0}#head.hbi .hbl2 .gaar{background:#7fe39a;box-shadow:0 0 0 4px #7fe39a38;margin:0 4px}#head.hbi .hk{margin-top:12px;gap:8px}
