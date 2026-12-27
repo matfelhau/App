@@ -20,7 +20,10 @@ function dagRader(k,S,rad,naa){
 // En side uten innhold: ikon, overskrift, hva som skal til, og en knapp til neste steg.
 const tomSide=(i,t,s,k='')=>`<div class="tms"><i>${ic(i)}</i><b>${t}</b><p>${s}</p>${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
 // Har snarveien et vindu åpent nå? Windows gir navnet på programfilen, og Steam sitt vindu eies av steamwebhelper.
-const erApen=l=>{if(demo)return['Steam','Discord'].includes(l.n);if(!child||/^http/i.test(l.u))return false;const e=(has(store.apps,l.n)?store.apps[l.n].p||'':'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase(),n=l.n.toLowerCase().replace(/\s+/g,'');return[e,n,n==='steam'?'steamwebhelper':''].some(x=>x&&VINDU.has(x))};
+// vinduTil gir navnet på programfilen som har vinduet, eller ''.
+// Snarveien kan ha fått et eget navn. snProg gir navnet på programmet bak den.
+const snProg=l=>/^app:/.test(l.u)&&start.find(a=>a.id===l.u.slice(4))?.n||/^[a-z]:\\/i.test(l.u)&&Object.keys(store.apps).find(a=>store.apps[a].p&&store.apps[a].p.toLowerCase()===l.u.toLowerCase())||typeof l.p==='string'&&l.p||l.n;
+const vinduTil=l=>{if(!child||!/^(app:|[a-z]:\\)/i.test(l.u))return'';const N=snProg(l),e=filnavn(N),n=N.toLowerCase().replace(/\s+/g,'');return[e,n,n==='steam'?'steamwebhelper':''].find(x=>x&&VINDU.has(x))||''},erApen=l=>demo?['Steam','Discord'].includes(snProg(l)):!!vinduTil(l);
 // Et kort som nettopp fikk ny ramme, lyser i tre dager.
 const nyRamme=x=>{const r=rang(x.m);if(r===TOM)return false;const d=kvLop(x.n,x.serie).nar[r[0]];return!!d&&-until(d[0])<3};
 // Pek på et spill: hva du har spilt, sist, siste uke og lengste økt.

@@ -27,10 +27,9 @@ async function oktVarsel(n){
 }
 
 /* Lukk alt etter spillkvelden */
-const ingenLukk=/^(windowsterminal|openconsole|conhost|cmd|powershell|pwsh|wt|bash|wsl|mintty|alacritty|wezterm.*|code( - insiders)?|codium|vscodium|cursor|windsurf|zed|antigravity|kiro|devenv|sublime_text|notepad|notepad\+\+|idea\d*|pycharm\d*|webstorm\d*|phpstorm\d*|rider\d*|clion\d*|goland\d*|studio\d*|androidstudio|eclipse|unity|unityhub|unrealeditor|godot.*|blender|winword|excel|powerpnt|photoshop|illustrator|premiere.*|afterfx.*|resolve|krita|gimp.*|obs(32|64)?|msiexec|.*(setup|install|update).*)$/i;
 const kveldStart=L=>{if(own)spillkveld={L:[...new Map([...(spillkveld&&Date.now()-spillkveld.t<12*36e5?spillkveld.L:[]),...L].map(l=>[l.id,l])).values()],t:Date.now()}};
 // Programmet bak snarveien, hvis det har et vindu og kan lukkes. Er vi i tvil, blir det stående.
-const kveldProg=l=>{if(/^(https?|spill):/i.test(l.u))return'';const p=[filnavn(l.n),l.n.toLowerCase().replace(/\s+/g,'')].find(x=>x&&VINDU.has(x));return p&&kanLukkes(p)&&!KIND.Nett.test(p)?p:''};
+const kveldProg=l=>{const p=vinduTil(l);return p&&kanLukkes(p)&&TRYGT.test(p)?p:''};
 function lukkSpor(){
   if(!spillkveld||Date.now()-spillkveld.t>12*36e5||!vValg('lukk').w||playing()||synlige().some(spillApent))return;const P=new Map;for(const l of spillkveld.L){const p=kveldProg(l);if(p)P.set(p,l.n)}if(!P.size)return;
   const N=[...P.values()],n=N.length;winVarsel({id:'lukk',T:'Done playing for tonight?',s:`${ogListe(N)} ${n>1?'are':'is'} still open.`,v:[],k:[n===1?`Close ${N[0].slice(0,24)}`:n===2?'Close both':`Close all ${n}`,'Keep open'],p:'',b:''},a=>{if(a<0)return desk.window.show();spillkveld=null;if(!a)lukkAlle(P)});

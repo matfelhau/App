@@ -1,15 +1,44 @@
 /* ---------- Søk ---------- */
-let hits=[];
-function find(){
-  const q=$('q').value.trim().toLowerCase(),M=q&&toSok(q),G=M?[['',[[`<span class="sy">${ic('versus')}</span>`,'See everything side by side','Enter',toÅpne(M)]]]]:q?treff(q):siste();hits=G.flatMap(g=>g[1]);let i=0;$('hits').hidden=!q&&(!G.length||document.activeElement!==$('q'));
-  $('hits').innerHTML=(M?toSokKort(M):'')+G.map(([t,H])=>(t?`<h6>${t}</h6>`:'')+H.map(([b,n,x])=>`<button type="button" data-hit="${i}" class="${i++||!q?'':'on'}">${b}<b class="el">${esc(n)}</b><span class="m s">${esc(x)}</span></button>`).join('')).join('')||'<p class="m empty">No matches</p>';
+// hits er radene som kan velges, sokI den som er valgt, og sokVed er valgene for én av dem: {ikon, navn, H, sp}.
+let hits=[],sokI=-1,sokVed=null,sokGml='';
+const q0=()=>$('q').value.trim().toLowerCase();
+// Det som vises: [overskrift, rader, form]. Et svar står alene, men et spill eller program som begynner på det du skrev, står over.
+function sokDeler(q){
+  if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||h[1].toLowerCase().includes(q))]]};if(!q)return{G:tomtSok()};
+  const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
+  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[[A.under||'',A.H]]}}
+  return{G:[...T,nettDel($('q').value.trim(),T.length>0)]};
 }
+function sokRad(h,i,q){
+  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''}">${b}<b class="el">${esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Add to a group">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
+}
+function find(){
+  const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokI=q||sokVed?0:-1}sokI=Math.min(sokI,hits.length-1);let i=0;
+  const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A,valgt=hits[sokI],enter=A?.enter&&!D.F?.length?A.enter:sokVed||!valgt?'':'Open',taster=valgt&&(q||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${enter||'Open'}</span>${valgt[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:'';
+  $('hits').hidden=!q&&document.activeElement!==$('q')&&!sokVed;$('hits').setAttribute('role','listbox');
+  $('hits').innerHTML=(D.kort||'')+(D.F||[]).map(del).join('')+(A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||'No matches'}</p>`))+taster;
+  $('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search games, programs and pages';sokMerk();
+}
+const sokMerk=()=>{const o=$('q');document.activeElement===o&&hits[sokI]?o.setAttribute('aria-activedescendant','hit'+sokI):o.removeAttribute('aria-activedescendant')};
+function sokFlytt(d){if(!hits.length)return;sokI=(sokI+d+hits.length+(sokI<0&&d<0?1:0))%hits.length;find();$('hit'+sokI)?.scrollIntoView({block:'nearest'})}
+// Valgene tar over listen. Esc går tilbake til treffene.
+function sokInn(v){sokVed={...v,før:sokVed?.før??$('q').value,i:sokVed?.i??sokI};$('q').value='';sokGml='\0';$('q').focus();sokStort(true)}
+function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();sokI=i;find();$('q').focus()}
 // Søket ligger øverst, og åpner seg stort midt på siden når du bruker det.
-const sokStort=p=>{$('sf').classList.toggle('stor',p);if(p)find();else $('hits').hidden=true},sokLukk=()=>{$('q').value='';$('q').blur();find();sokStort(false)};
-const pick=i=>{const h=hits[i];sokLukk();h?.[3]()};
-$('q').oninput=find;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if($('q').value.trim())pick(0)};$('hits').onclick=e=>{const b=e.target.closest('[data-hit]');if(b)pick(+b.dataset.hit)};
-addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.activeElement?.matches('input,textarea,select')&&!$('dlg').open){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&$('sf').contains(document.activeElement)){document.activeElement.blur();sokLukk()}});
+const sokStort=p=>{$('sf').classList.toggle('stor',p);if(p)find();else{sokVed=null;sokAlt(false);$('hits').hidden=true;$('sfv').hidden=true;$('q').placeholder='Search games, programs and pages'}},sokLukk=()=>{sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
+const pick=i=>{const h=hits[i];if(!h)return;if(h[4]?.bli)return h[3]();sokLukk();h[3]()};
+$('q').oninput=find;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(q0()||sokVed||sokI>=0)pick(sokI)};
+$('hits').onclick=e=>{const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)gruppeValg(hits[+p.dataset.pluss][4].pluss);else if(b)pick(+b.dataset.hit)};
+addEventListener('keydown',e=>{
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.activeElement?.matches('input,textarea,select')&&!$('dlg').open){e.preventDefault();return $('q').focus()}
+  if(!$('sf').contains(document.activeElement)||!$('sf').classList.contains('stor'))return;const iFelt=document.activeElement===$('q');
+  if(e.key==='Escape'){e.preventDefault();if(sokVed)return sokUt();document.activeElement.blur();return sokLukk()}
+  if(e.key==='Alt'){e.preventDefault();return sokAlt(true)}
+  if(e.altKey&&/^Digit[1-9]$/.test(e.code)){e.preventDefault();sokAlt(false);return pick(+e.code[5]-1)}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();$('q').focus();return sokFlytt(e.key==='ArrowDown'?1:-1)}
+  if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&iFelt&&q0()&&!sokVed&&hits[sokI]?.[4]?.valg){e.preventDefault();const h=hits[sokI];sokInn({ikon:h[0],navn:h[1],H:h[4].valg()})}
+});
+addEventListener('keyup',e=>{if(e.key==='Alt'){if($('sf').classList.contains('alt'))e.preventDefault();sokAlt(false)}});addEventListener('blur',()=>sokAlt(false));
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sf')||e.target===$('sf'))sokStort(false)});
 // Tab ut av feltet lukker lista. Treffene selv kan fortsatt nås med Tab.
 $('sf').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('sf').contains(e.relatedTarget))sokStort(false)});
-

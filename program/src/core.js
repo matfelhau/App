@@ -178,6 +178,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Tallet på MAYA på oppgavelinjen, og i teksten på ikonet ved klokka.
   let ulest='',tips='';const tipset=()=>tray?.setToolTip('MAYA: '+tips+(ulest?`. ${ulest} new`:''));
   const settTall=t=>{const m=/^(\d\+?)\|(data:image\/png;base64,[\w+/]+=*)$/.exec(t);if(t&&(!m||t.length>2e4))throw Error('EINVAL: badge');ulest=m?m[1]:'';tipset();if(win32)win.setOverlayIcon(m?nativeImage.createFromDataURL(m[2]):null,m?`${m[1]} new notifications`:'');return true};
+  // Henter fram vinduet til ett program, som når du trykker på det i oppgavelinjen. Er vinduet borte, sier vi fra.
+  const hopp=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const hent='$p=@(Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_HOPP -and $_.MainWindowHandle -ne 0})[0];if(-not $p){exit 3};$w=Add-Type -PassThru -Name Hopp -Namespace Maya -MemberDefinition "[DllImport(`"user32.dll`")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport(`"user32.dll`")]public static extern bool IsIconic(IntPtr h);[DllImport(`"user32.dll`")]public static extern bool ShowWindowAsync(IntPtr h,int n);";$h=$p.MainWindowHandle;if($w::IsIconic($h)){[void]$w::ShowWindowAsync($h,9)};[void]$w::SetForegroundWindow($h)';
+    const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(hent,'utf16le').toString('base64')],{windowsHide:true,stdio:'ignore',env:{...process.env,MAYA_HOPP:n}});p.on('error',nei);p.on('exit',k=>k?nei(Error('ENOENT: window')):ja(true))});
   // Spillene du spilte sist, i menyen på oppgavelinjen. Har du fjernet et av dem der, legges det ikke inn igjen.
   const spilliste=t=>{const L=JSON.parse(t).filter(x=>x&&typeof x.id==='string'&&x.id.length<200&&typeof x.n==='string'&&x.n);if(!win32)return true;const bort=new Set((app.getJumpListSettings().removedItems||[]).map(x=>x.args)),items=L.map(x=>({type:'task',title:x.n.slice(0,80),description:`Start ${x.n.slice(0,80)}`,program:process.execPath,args:'--spill='+encodeURIComponent(x.id),iconPath:/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(x.p)&&fs.existsSync(x.p)?x.p:process.execPath,iconIndex:0})).filter(x=>!bort.has(x.args)).slice(0,5);
     if(!items.length){app.setJumpList(null);return true}if(app.setJumpList([{type:'custom',name:'Your games',items}])!=='ok')app.setJumpList([{type:'tasks',items}]);return true};
@@ -200,6 +203,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(p==='spilliste:')return spilliste(String(d));
     if(p==='diskkopi:')return diskkopi(String(d));if(p==='slett-diskkopier:')return slettDiskkopier(String(d));
     if(p==='lukk:')return lukk(String(d));if(p==='varsel:')return visVarsel(String(d));if(p==='varselbort:'){varselBort();return true}if(p==='tall:')return settTall(String(d));
+    if(p==='hopp:')return hopp(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='steamnokkel:')return settNokkel(String(d));
