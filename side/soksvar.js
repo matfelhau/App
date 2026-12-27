@@ -17,10 +17,11 @@ function svTid(t){
 const svDag=k=>({slag:'dag',a:k,b:k});
 // «valheim yesterday» er et spill og en tid. «games» og ingenting er alle spillene.
 function svDel(q){
-  const O=q.split(/\s+/);for(let i=0;i<O.length;i++){const t=svTid(O.slice(i).join(' '));if(!t)continue;const s=O.slice(0,i).join(' ').replace(/\s+(in|on|from|for)$/,'').trim();if(!s||/^(all )?(games|gaming|played|time)$|^all$/.test(s))return{t,n:''};const n=svNavn(s);return n?{t,n}:null}return null;
+  if(TOPPSOK.test(q))return{t:svTid('this year'),n:''};
+  const O=q.split(/\s+/);for(let i=0;i<O.length;i++){const t=svTid(O.slice(i).join(' '));if(!t)continue;const s=O.slice(0,i).join(' ').replace(/\s+(in|on|from|for)$/,'').trim();if(!s||/^(all )?(games|gaming|played|time)$|^all$/.test(s)||TOPPSOK.test(s))return{t,n:''};const n=svNavn(s);return n?{t,n}:null}return null;
 }
 function svNavn(s){const k=s.replace(/\s+/g,''),L=toNavn().filter(svSpill);return L.find(n=>n.toLowerCase()===s)||L.find(n=>n.toLowerCase().startsWith(s))||L.find(n=>s.length>2&&n.toLowerCase().includes(s))||L.find(n=>k.length>1&&forbokst(n).startsWith(k))||''}
-const svSoyler=G=>`<div class="svs">${G.slice(0,5).map(([n,m])=>`<div>${ico(n)}<b class="el">${esc(vis(n))}</b><u><i style="width:${m/G[0][1]*100}%;background:${spillfarge(n)}"></i></u><span>${dur(m)}</span></div>`).join('')}</div>`;
+const svSoyler=(G,n=5)=>`<div class="svs">${G.slice(0,n).map(([n,m])=>`<div>${ico(n)}<b class="el">${esc(vis(n))}</b><u><i style="width:${m/G[0][1]*100}%;background:${spillfarge(n)}"></i></u><span>${dur(m)}</span></div>`).join('')}</div>`;
 // Hver dag som en søyle. Dagene som ikke er kommet, og de før målingen startet, er tomme.
 function svDager(a,b,n){
   const D=[],f=n?'a:'+n:'c:Spill',idag=key(Date.now()),først=key(dayAt(Math.max(0,age())));for(let k=a;k<=b;k=pluss(k,1))D.push([k,k>idag||k<først?null:mins(dagerSiden(k),f)]);const top=Math.max(1,...D.map(d=>d[1]||0)),uke=D.length===7,kort=m=>m>=60?`${Math.floor(m/60)} h${uke&&Math.floor(m%60)?' '+Math.floor(m%60):''}`:Math.floor(m)+' min';
@@ -36,7 +37,7 @@ function svPeriode({t,n}){
   else if(t.slag==='uke'&&t.na&&age()>=13){const v=span(13,7,f),p=v>=1?Math.round((m-v)/v*100):0;ved=v>=1&&Math.abs(p)<1000?p?`${Math.abs(p)}% ${p>0?'more':'less'} than the week before`:'the same as the week before':'played'}
   else if(t.slag==='mnd'&&!pag){const p=svTid(SVM[(+t.a.slice(5,7)+10)%12]+' '+(t.a.slice(5,7)==='01'?+t.a.slice(0,4)-1:t.a.slice(0,4)));if(p.a>=først){const v=span(dagerSiden(p.a),dagerSiden(p.b),f),d=Math.round(m)-Math.round(v);ved=`played, ${Math.abs(d)<1?'the same as':`${dur(Math.abs(d))} ${d>0?'more':'less'} than`} ${mn(p.a,{month:'long'})}`}}
   else if(m<1)ved=t.slag==='dag'&&t.a===idag?'No games yet today':'No games';
-  if(m>=1){if(!n)fig=svSoyler(G);if(t.slag==='uke'||n&&t.slag==='mnd')fig+=svDager(t.a,t.b,n)}
+  if(m>=1){if(!n)fig=t.slag==='aar'?svSoyler(G,10)+sqvAar(t.a.slice(0,4)):svSoyler(G);if(t.slag==='uke'||n&&t.slag==='mnd')fig+=svDager(t.a,t.b,n)}
   const Ø=gameSess().filter(s=>key(s.s)>=t.a&&key(s.s)<=b&&(!n||s.n===n)),okter=()=>{if(t.slag==='mnd'){mnd=t.m;oktV='mnd';apen='';delV='';oktMrk='';shown=30}else{UDO.ukokt(key(Ø.at(-1).s))}valgteS=n?[n]:[];svUt=null;location.hash==='#okter'?draw():location.hash='okter'};
   if(t.slag==='dag'){if(Ø.length)H.push(svRad('history','See the day in Sessions',okter))}else if(n){if(Ø.length)H.push(svRad('history','See the sessions',okter))}
   else H.push(svRad('chart-line',`See ${t.slag==='uke'?'the week':t.slag==='aar'?t.a.slice(0,4):fmt(from(t.a),{month:'long'})} in Time and stats`,()=>{zoom=null;if(t.slag==='uke'&&t.na){peri=null;per=7}else peri={fra:t.a<først?først:t.a,til:b,...(t.slag==='mnd'?{m:t.m}:{})};sfane='tid';location.hash==='#spill'?draw():location.hash='spill'}));
@@ -63,7 +64,7 @@ function sokSvar(q){
   let x;if(q==='play'||(x=/^play\s+(.+)$/.exec(q)))return svPlay(x?x[1]:'');if(q==='sessions')return svSiste();
   if(/^(longest( sessions?)?|records?|my records?)$/.test(q))return svRekord('');if(x=/^longest\s+(.+?)(?:\s+sessions?)?$/.exec(q)||/^(.+?)\s+(?:longest(?: session)?|record)$/.exec(q)){const n=svNavn(x[1]);if(n)return svRekord(n)}
   if(x=/^(?:days\s+)?(?:over|more than)\s+(\d+(?:[.,]\d+)?)\s*(h|hours?|hrs?|m|min|minutes?)?$/.exec(q)){const v=+x[1].replace(',','.')*(/^m/.test(x[2]||'')?1:60);if(v<1440)return svOver(v)}
-  const d=svDel(q);return d&&svPeriode(d);
+  const d=svDel(q);return d?svPeriode(d):sqvBilder(q);
 }
 /* ---------- Et utvalg i Sessions, åpnet fra søket ---------- */
 // svUt er {t: overskriften, D: dagene} eller {t, L: øktene, lengst først}. Det gjelder til du viser alt eller går til en annen side.
