@@ -17,7 +17,7 @@ function find(){
   const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A,valgt=hits[sokI],enter=A?.enter&&!D.F?.length?A.enter:sokVed||!valgt?'':'Open',taster=valgt&&(q||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${enter||'Open'}</span>${valgt[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:'';
   $('hits').hidden=!q&&document.activeElement!==$('q')&&!sokVed;$('hits').setAttribute('role','listbox');
   $('hits').innerHTML=(D.kort||'')+(D.F||[]).map(del).join('')+(A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||'No matches'}</p>`))+taster;
-  $('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search games, programs and pages';sokMerk();
+  $('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;soktVis();$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search games, programs and pages';sokMerk();
 }
 const sokMerk=()=>{const o=$('q');document.activeElement===o&&hits[sokI]?o.setAttribute('aria-activedescendant','hit'+sokI):o.removeAttribute('aria-activedescendant')};
 function sokFlytt(d){if(!hits.length)return;sokI=(sokI+d+hits.length+(sokI<0&&d<0?1:0))%hits.length;find();$('hit'+sokI)?.scrollIntoView({block:'nearest'})}
@@ -25,7 +25,7 @@ function sokFlytt(d){if(!hits.length)return;sokI=(sokI+d+hits.length+(sokI<0&&d<
 function sokInn(v){sokVed={...v,før:sokVed?.før??$('q').value,i:sokVed?.i??sokI};$('q').value='';sokGml='\0';$('q').focus();sokStort(true)}
 function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();sokI=i;find();$('q').focus()}
 // Søket ligger øverst, og åpner seg stort midt på siden når du bruker det.
-const sokStort=p=>{$('sf').classList.toggle('stor',p);if(p)find();else{sokVed=null;sokAlt(false);$('hits').hidden=true;$('sfv').hidden=true;$('q').placeholder='Search games, programs and pages'}},sokLukk=()=>{sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
+const sokStort=p=>{$('sf').classList.toggle('stor',p);if(p)find();else{sokVed=null;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder='Search games, programs and pages'}},sokLukk=()=>{sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
 const pick=i=>{const h=hits[i];if(!h)return;if(h[4]?.bli)return h[3]();sokLukk();h[3]()};
 $('q').oninput=find;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(q0()||sokVed||sokI>=0)pick(sokI)};
 $('hits').onclick=e=>{const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)gruppeValg(hits[+p.dataset.pluss][4].pluss);else if(b)pick(+b.dataset.hit)};

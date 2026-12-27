@@ -37,7 +37,7 @@ const apentNaa=a=>erApen({n:a.n,u:a.u||'app:'+a.id})?'Open now':'';
 const progRad=(n,u,b,h,f)=>[b,n,h,f,{pluss:{n,u},valg:()=>[[sokSy('play'),'Open','',f],...(own&&erApen({n,u})?[[sokSy('maximize'),'Go to its window','',()=>hopp(n)]]:[]),[sokSy('plus'),'Add to a group','',()=>gruppeValg({n,u}),{bli:true}],...(has(store.apps,n)?progValg(n).map(([i,t,g])=>[sokSy(i),t,'',g]):[])]}];
 function finnTreff(m,q){
   const L=store.links.filter(l=>m(l.n)),S=nSkjult(),B=bibliotek().filter(x=>m(x.n)&&!S(x.n)&&!S(x.m||x.n)&&(x.min>=1||x.k.length)).sort((a,b)=>begynner(q,b.n)-begynner(q,a.n)||b.min-a.min||b.sist-a.sist),X=B.slice(0,4),sett=new Set([...L.map(l=>likt(snProg(l))),...B.flatMap(navnene)]),
-    G=X.map(x=>[spillIko(x),x.n,x.min>=1?timerTekst(x.min):'Not played yet',tilSide(sideFor(x)),{valg:()=>sokValg(x)}]);if(B.length===1)G.push(...spillUnder(B[0]));
+    G=X.map(x=>[spillIko(x),x.n,x.min>=1?timerTekst(x.min):'Not played yet',tilSide(sideFor(x)),{valg:()=>sokValg(x),sp:x}]);if(B.length===1&&!sokPlass())G.push(...spillUnder(B[0]));
   // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
   const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
   return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
@@ -56,7 +56,7 @@ const hopp=n=>{if(demo)return say(`In the app on your PC, ${n} would come to the
 const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.includes('dark')&&!/light/.test(getComputedStyle(document.documentElement).colorScheme)||document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches;
 function tomtSok(){
   const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
-  return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n))}])]]:[]),
+  return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[]),
     ['Do something',[q?[ic('play'),`Start ${vis(q).toLowerCase()}`,'',()=>openAll(q)]:[ic('play'),'Set up game night','',()=>linkForm('Game night')],[ic('plus'),'New shortcut','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])],'svg4']];
 }
 /* ---------- Legg et program i en gruppe ---------- */

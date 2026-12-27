@@ -10,7 +10,7 @@ const GJOR={
   dra:(p,a,b)=>p.evaluate(([a,b])=>{const f=document.querySelector(`#nav a[data-nk="${a}"]`),t=document.querySelector(`#nav a[data-nk="${b}"]`),r=t.getBoundingClientRect(),o={bubbles:true,cancelable:true,dataTransfer:new DataTransfer,clientX:r.x+20,clientY:r.y+2};f.dispatchEvent(new DragEvent('dragstart',o));t.dispatchEvent(new DragEvent('dragover',o))},[a,b])};
 // Prøvetallene har Counter-Strike 2, som ikke er i bruk lenger. Bildene bruker et annet navn.
 const SIDE=S+'bilder-side.html';fs.writeFileSync(SIDE,fs.readFileSync(S+'index.html','utf8').replaceAll('Counter-Strike 2','Stardew Valley'));process.on('exit',()=>fs.rmSync(SIDE,{force:true}));
-(async()=>{const b=await chromium.launch();for(const x of L)for(const m of['light','dark']){
+(async()=>{const b=await chromium.launch();for(const x of L.filter(x=>x.ved))for(const m of['light','dark']){
   const p=await(await b.newContext({viewport:{width:1100,height:900},deviceScaleFactor:2,locale:'en-GB',timezoneId:'Europe/Oslo',colorScheme:m})).newPage();p.setDefaultTimeout(6000);
   if(x.data)await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,[FIL]:JSON.stringify(DATA),'gratis:':JSON.stringify(GRATIS)})})`);
   await p.clock.install({time:NU});await p.goto('file://'+SIDE+'#'+x.side);await p.clock.runFor(1200);
