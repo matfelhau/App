@@ -60,7 +60,7 @@ if($Vindu){$h=[IntPtr]([Convert]::ToInt64($Vindu))}else{
   while($h -eq [IntPtr]::Zero){
     if((Get-Date) -gt $frist){Skriv 'Fant ikke noe spill på fem minutter, så testen stopper.';if(-not $Prove){Read-Host 'Trykk Enter for å lukke'|Out-Null};exit 1}
     Start-Sleep 1;$n=[Vin]::GetForegroundWindow();if($n -eq [IntPtr]::Zero){continue}
-    [uint32]$q=0;[void][Vin]::GetWindowThreadProcessId($n,[ref]$q);$m=[string](Get-Process -Id $q -ErrorAction SilentlyContinue).ProcessName
+    [uint32]$eier=0;[void][Vin]::GetWindowThreadProcessId($n,[ref]$eier);$m=[string](Get-Process -Id $eier -ErrorAction SilentlyContinue).ProcessName
     if(-not $m -or $m -match $ikkeSpill){$like=0;$sist=[IntPtr]::Zero;if($m -and $m -ne $vist){Write-Host "  $m er foran. Venter på et spill ...";$vist=$m};continue}
     if($n -eq $sist){$like++}else{$sist=$n;$like=1;Write-Host "  Ser $m ..."};if($like -ge 8){$h=$n}}
   Pip 2}
