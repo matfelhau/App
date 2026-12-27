@@ -3,6 +3,7 @@
 let iGraf=[],tallV='',tallL='l',tsDrar='',tsStripe=null,tsDro=false;
 const TLEN={l:['Longest','longest session'],k:['Shortest','shortest session'],v:['Typical','typical session']},TSORT=[['t','Time played'],['o','Sessions'],['l','Average session'],['e','Biggest change'],['s','Last played'],['n','More or less lately']],IMAKS=3;
 /* ---------- Bak kurven og på kurven ---------- */
+const GBAK=[['f','The period before'],['r','Smooth'],['o','Sessions'],['h','Weekends'],['','Nothing']],GPAA=[['h','Biggest jump'],['u','Your usual day'],['b','Best day'],['t','Numbers'],['','Nothing']];
 // Snittet av de siste dagene for hver dag, så hverdagene ikke gjør kurven urolig. I dag er ikke ferdig, og er ikke med.
 function rolig(B,D,f,y){
   const n=D.G.dager,a=Math.min(B[0].a,Math.max(0,age())),b=B.at(-1).b,M=[];for(let k=0;k<a-b+n+1;k++)M.push(mins(b+k,f));
@@ -33,7 +34,7 @@ function hoppPaa(B,D,P,f){
 /* ---------- Spillene du har dratt inn ---------- */
 const iFarger=()=>{const R=['#e0609a','#1fa8a0','#f0982c','#8a63e8'],B=['#3478f6'];return iGraf.map(n=>{let c=spillfarge(n);if(B.some(b=>likFarge(b,c)))c=R.find(r=>!B.some(b=>likFarge(b,r)))||R[0];B.push(c);return c})};
 const iVerdi=(b,D,n)=>span(b.a,b.b,'a:'+n)*(D.jevn?D.dg/(b.a-b.b+1):1);
-const iKurver=(B,D,y)=>page!=='spill'?'':gtSvg(B,D,y)+iGraf.map((n,j)=>`<path class="c igc" style="stroke:${iFarger()[j]}" d="${curve(B.map((b,i)=>[D.x(i),y(iVerdi(b,D,n))]))}"/>`).join('');
+const iKurver=(B,D,y)=>page!=='spill'?'':iGraf.map((n,j)=>`<path class="c igc" style="stroke:${iFarger()[j]}" d="${curve(B.map((b,i)=>[D.x(i),y(iVerdi(b,D,n))]))}"/>`).join('');
 // Det som er med i grafen utenom tiden. Spillene kan tas ut igjen med krysset.
 function tsForkl(B,D,f){
   if(page!=='spill')return'';const F=iFarger();return(D.G.r?`<span class="lgr"><i></i>Average of ${D.G.dager} days</span>`:'')+(D.G.o?`<span class="lgo ${D.G.to==='l'?'lin':''}"><i></i>Sessions <b>${nf(add(tsAntall(B,f)))}</b></span>`:'')
@@ -83,23 +84,17 @@ function rekkeGraf(){
 }
 function oktGraf(f){
   const n=len(),e=pB(),a=Math.min(e+n-1,Math.max(0,age())),P=a<e?[]:punkter(a,e,31),D=P.map(p=>velgOkt(tsOkter(p.a,p.b,f))),ord=TLEN[tallL][1],g=P.length?P.at(-1).a-P.at(-1).b+1:1,ant=D.filter(Boolean).length;if(!ant)return hdr(`${TLEN[tallL][0]} session each day`,plab(),tilbakeTid)+empty('No sessions in this period.');
-  return hdr(`${TLEN[tallL][0]} session ${g===1?'each day':g===7?'each week':`every ${g} days`}`,plab(),tilbakeTid)+tvOkter(tsOkter(e+n-1,e,f))+linjer([{n:'',f:'var(--or)',D:D.map(x=>x?x.m:null)}],P.map((p,i)=>({...p,l:p.l,full:p.full+(D[i]?`, ${vis(D[i].n)}`:''),k:p.a===p.b&&D[i]?key(dayAt(p.a)):''})),{flate:true,ord:TLEN[tallL][0],tom:'No sessions',kl:'tsl'});
+  return hdr(`${TLEN[tallL][0]} session ${g===1?'each day':g===7?'each week':`every ${g} days`}`,plab(),tilbakeTid)+linjer([{n:'',f:'var(--or)',D:D.map(x=>x?x.m:null)}],P.map((p,i)=>({...p,l:p.l,full:p.full+(D[i]?`, ${vis(D[i].n)}`:''),k:p.a===p.b&&D[i]?key(dayAt(p.a)):''})),{flate:true,ord:TLEN[tallL][0],tom:'No sessions',kl:'tsl'});
 }
 function snittGraf(f){
   const n=Math.min(12,Math.floor((age()+1)/7));if(n<2)return hdr('Average per day, week by week','',tilbakeTid)+empty('Shows up after two weeks of tracking.');
-  const P=Array.from({length:n},(_,i)=>{const b=(n-1-i)*7,a=b+6;return{a,b,l:b?fmt(dayAt(a),SH):'Now',full:pspenn(key(dayAt(a)),key(dayAt(b)))}});const D=P.map(p=>span(p.a,p.b,f)/7),i=D.indexOf(Math.max(...D)),j=D.indexOf(Math.min(...D)),R=(t,k)=>`<span><b>${dur(D[k])}</b>${t}, ${P[k].b?P[k].full:'now'}</span>`;return hdr('Average per day, week by week',`Last ${n} weeks`,tilbakeTid)+`<div class="lg2 tvr">${R('highest',i)}${R('lowest',j)}</div>`+linjer([{n:'',f:'var(--li)',D}],P,{flate:true,ord:'A day',kl:'tsl'});
+  const P=Array.from({length:n},(_,i)=>{const b=(n-1-i)*7,a=b+6;return{a,b,l:b?fmt(dayAt(a),SH):'Now',full:pspenn(key(dayAt(a)),key(dayAt(b)))}});return hdr('Average per day, week by week',`Last ${n} weeks`,tilbakeTid)+linjer([{n:'',f:'var(--li)',D:P.map(p=>span(p.a,p.b,f)/7)}],P,{flate:true,ord:'A day',kl:'tsl'});
 }
-// Grafen med timer måles først, så feltet er like høyt og ingenting på siden flytter seg når et av tallene øverst åpnes eller lukkes.
-function tvHoyde(f,t,hoyre){
-  const v=$('view');if(!v.clientWidth)return 0;const e=document.createElement('div');e.style.cssText=`position:absolute;visibility:hidden;width:${v.clientWidth}px`;e.innerHTML=two(chart(f,t),hoyre);v.append(e);
-  const s=e.querySelector('section'),c=getComputedStyle(s),h=s.getBoundingClientRect().height-['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((a,k)=>a+parseFloat(c[k]),0);e.remove();return h;
-}
-const tallGraf=(f,t,hoyre='')=>{if(!tallV)return chart(f,t);const h=tvHoyde(f,t,hoyre);GRAF=null;return`<div class="tvo" style="height:${h}px">${tallV==='rekka'?rekkeGraf():tallV==='snitt'?snittGraf(f):oktGraf(f)}</div>`};
-addEventListener('resize',()=>{clearTimeout(tvVent);if(tallV)tvVent=setTimeout(draw,120)});let tvVent=0;
-// Under overskriften står spillene som i den vanlige grafen: den samme økta for hvert spill, og et trykk åpner den.
-function tvOkter(I){
-  const L=[...new Set(I.map(x=>x.n))].map(n=>velgOkt(I.filter(x=>x.n===n))).filter(Boolean).sort((a,b)=>b.m-a.m).slice(0,4);
-  return L.length?`<div class="lg2 tvr">${L.map(x=>`<button class="tso" data-do="eogaa" data-id="${mid(x)}" data-spill="${esc(x.n)}" data-tip="${esc(`${vis(x.n)}\n${nearT(x.s)}, ${klok(x.s)}\t${dur(x.m)}`)}">${ico(x.n)}<b class="el">${esc(vis(x.n))}</b><span>${dur(x.m)}</span></button>`).join('')}</div>`:'';
+const tallGraf=(f,t)=>{if(!tallV)return chart(f,t);GRAF=null;return tallV==='rekka'?rekkeGraf():tallV==='snitt'?snittGraf(f):oktGraf(f)};
+// Når en økt er valgt øverst, viser listen ved siden av den samme økta for hvert spill.
+function oktListe(I){
+  const L=[...new Set(I.map(x=>x.n))].map(n=>velgOkt(I.filter(x=>x.n===n))).filter(Boolean).sort((a,b)=>b.m-a.m),V=alleSpill?L:L.slice(0,5);
+  return hdr(`${TLEN[tallL][0]} in each game`,'Press one to open the session',L.length>5?`<button class="bt" data-do="allespill" aria-expanded="${alleSpill}">${alleSpill?'Show fewer':'Show all'}</button>`:'')+(V.map(x=>`<button class="tso" data-do="eogaa" data-id="${mid(x)}" data-spill="${esc(x.n)}">${ico(x.n)}<span><b class="el">${esc(vis(x.n))}</b><span class="m">${nearT(x.s)}, ${klok(x.s)}</span></span><b>${dur(x.m)}</b></button>`).join('')||empty('No sessions in this period.'));
 }
 /* ---------- Most played: rekkefølgen, streken og det du drar ---------- */
 // Snittet per uke de siste fire ukene mot de fire før. Under en halvtime er det det samme.
@@ -154,7 +149,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- Trykk ---------- */
 const vedKnapp=()=>{const r=trykket?.getBoundingClientRect?.()||{left:200,bottom:200};return[r.left,r.bottom+6]};
 const TGDO={
-  gto:k=>{grafLagre({to:k});draw()},
+  gbak:k=>{grafLagre({bak:k});iGraf=[];draw()},gpaa:k=>{grafLagre({paa:k});iGraf=[];draw()},gto:k=>{grafLagre({to:k});draw()},
   motmeny:()=>meny(førValg(),...vedKnapp()),igut:n=>{iGraf=iGraf.filter(x=>x!==n);draw()},
   tallv:k=>{tallV=tallV===k?'':k;alleSpill=false;draw()},talll:()=>{const[x,y]=vedKnapp();meny(Object.entries(TLEN).map(([k,v])=>['',v[0],()=>{tallL=k;tallV='lengst';draw()},{valgt:tallL===k}]),x,y)},
   tssort:()=>{const[x,y]=vedKnapp(),s=grafValg().sort;meny(TSORT.filter(([k])=>k!=='e'||skift()).filter(([k])=>k!=='n'||age()>=56).map(([k,t])=>['',t,()=>{grafLagre({sort:k});draw()},{valgt:s===k}]),x,y)}};

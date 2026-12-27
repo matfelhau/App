@@ -20,7 +20,7 @@ function radFlytt(fra,til){
 function radLoss(i){const før=store.rad,F=radFest(),n=F[i];if(!n)return;F[i]=null;store.rad=F.some(Boolean)?F:undefined;undone=()=>store.rad=før;save();draw();say(`${vis(n)} is no longer pinned.`,true)}
 function dineSpill(stor=false){
   const R=BIB.length?radSpill():[];if(!R.length)return'';for(const r of R)VIST.set(r.x.id,r.x);
-  const kort=r=>spillKort(r.x,r.hva==='ko'?'Next in your queue':r.hva==='glemt'?'Been a while, '+spillDag(r.x).replace(/^Played before MAYA$/,'').replace(/^(\d+ [A-Z])/,'$1'):spillDag(r.x)).replace('<article',`<article draggable="true" data-rad="${r.i}"`).replace('</article>',ofteRad(r.x)+'</article>').replace('</article>',r.hva==='fest'?`<button class="nal" data-do="radloss" data-id="${r.i}" data-tip="Pinned here. Click to let MAYA choose" aria-label="Unpin ${esc(r.x.n)}">${ic('pin')}</button></article>`:'</article>');
+  const kort=r=>spillKort(r.x,r.hva==='ko'?'Next in your queue':r.hva==='glemt'?'Been a while, '+spillDag(r.x).replace(/^Played before MAYA$/,'').replace(/^(\d+ [A-Z])/,'$1'):spillDag(r.x)).replace('<article',`<article draggable="true" data-rad="${r.i}" title="${esc(r.x.v.b)}"`).replace('</article>',ofteRad(r.x)+'</article>').replace('</article>',r.hva==='fest'?`<button class="nal" data-do="radloss" data-id="${r.i}" data-tip="Pinned here. Click to let MAYA choose" aria-label="Unpin ${esc(r.x.n)}">${ic('pin')}</button></article>`:'</article>');
   if(stor)return`<div class="lg3 fire rad storr">${R.map(kort).join('')}</div>`;
   return`<section>${hdr('Your games','Drag a game to keep it in a spot','<button class="bt" data-do="alespill">All games</button>')}<div class="lg3 fire rad">${R.map(kort).join('')}</div></section>`;
 }

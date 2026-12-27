@@ -3,6 +3,14 @@
    days[dato].mic og .cam = {program: minutter mikrofonen eller kameraet var i bruk}. Windows fører det selv. Aldri lyd eller bilde.
    store.oppe = når Windows startet sist. Kortene i PC-en får en id som bare ligger i minnet. */
 let pxSist='',pxNett=null,pxNettT=0,pxBrukt=new Map,pxBruktT={};
+// store.pauser=[[fra,til]]: når målingen sto på pause eller var av. Slutten er 0 mens den varer. AI-loggene og Windows forteller også om den tiden, og den skal ikke telles.
+function pauseMerk(nå=Date.now()){
+  if(!loaded)return;const av=pauset||!!store.off,L=store.pauser||[],s=L.at(-1),aapen=s&&!s[1];if(av===!!aapen)return;
+  if(av)store.pauser=[...L.slice(-399),[!pauset&&store.avT>(s?.[1]||0)&&store.avT<nå?store.avT:nå,0]];else s[1]=Math.max(s[0],nå);dirty=true;
+}
+setInterval(pauseMerk,5e3);
+// Det som er igjen av et tidsrom når pausene er tatt bort.
+function utenPause(a,b){let R=[[a,b]];for(const[x,y]of store.pauser||[]){const z=y||Infinity;if(x>=b||z<=a)continue;R=R.flatMap(([p,q])=>[[p,Math.min(q,x)],[Math.max(p,z),q]].filter(r=>r[1]>r[0]))}return R}
 const pxDag=()=>day(Date.now()).px||={},pxMaks=(k,v)=>{if(!Number.isFinite(v)||v<=0)return;const x=pxDag();if(v>(x[k]||0)){x[k]=v;dirty=true}};
 function pxMaal(m){
   if(m.k==='t'){const n=String(m.n||'').toLowerCase();if(!n||LOGGIKKE.test(n))return;if(pxSist&&pxSist!==n)loggPluss(pxDag(),'b',1);pxSist=n}
@@ -22,12 +30,12 @@ function pxNettet(L,nå=Date.now()){
 }
 // Windows husker bare den siste gangen hvert program brukte mikrofonen. Det som var før MAYA startet, telles ikke. Er slutten 0, er den i bruk nå.
 function pxBruk(f,L,nå=Date.now()){
-  const M=loggNavn(),sist=pxBruktT[f]||nå;pxBruktT[f]=nå;for(const x of Array.isArray(L)?L:L?[L]:[]){
+  pauseMerk(nå);  const M=loggNavn(),sist=pxBruktT[f]||nå;pxBruktT[f]=nå;for(const x of Array.isArray(L)?L:L?[L]:[]){
     const fil=String(x?.n||'').toLowerCase(),s=+x?.s,e=+x?.e||nå,id=f+fil;if(!fil||!(s>1e12)||e>nå+6e4)continue;const g=pxBrukt.get(id),start=Math.max(s,g??sist,store.fra||0);pxBrukt.set(id,Math.max(e,g??sist));
     const n=M.get(fil)||String(x.n).slice(0,80);if(e<=start||e-start>864e5||catOf(n)===HIDE)continue;
-    for(let a=start;a<e;){const neste=+new Date(new Date(a).setHours(24,0,0,0)),b=Math.min(e,neste),D=day(a)[f]||={};D[n]=Math.round(((has(D,n)?D[n]:0)+(b-a)/6e4)*100)/100;a=b}dirty=true}
+    for(const[p,q]of utenPause(start,e))for(let a=p;a<q;){const neste=+new Date(new Date(a).setHours(24,0,0,0)),b=Math.min(q,neste),D=day(a)[f]||={};D[n]=Math.round(((has(D,n)?D[n]:0)+(b-a)/6e4)*100)/100;a=b}dirty=true}
 }
 function pxRens(s){
-  const nr=v=>Number.isFinite(v)&&v>=0;if(s.oppe!==undefined&&!(s.oppe>1e12))delete s.oppe;
+  const nr=v=>Number.isFinite(v)&&v>=0;if(s.oppe!==undefined&&!(s.oppe>1e12))delete s.oppe;if(s.pauser!==undefined)s.pauser=Array.isArray(s.pauser)?s.pauser.filter((r,i,A)=>Array.isArray(r)&&r.length===2&&nr(r[0])&&(r[1]>=r[0]||r[1]===0&&i===A.length-1)):undefined;
   for(const d of Object.values(s.days))if(loggObj(d))for(const f of['px','mic','cam'])if(d[f]!==undefined){if(!loggObj(d[f])){delete d[f];continue}for(const k in d[f])if(!nr(d[f][k])||f==='px'&&!/^[bwcgmouds]$/.test(k))delete d[f][k]}
 }

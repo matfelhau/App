@@ -14,7 +14,7 @@ spill(){
   const[st,best]=streak(),days=Math.min(N,Math.max(1,age()+1-e)),før=iFjor()?'the same days last year':'the period before';
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',period()+pqKnapp()+aarKnapp()+spillFaner(),
   ukeRekka(f)+kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} ${før}`:fl(g.size,'game'),tallV?tallKnapp('','hours'):''],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet',tallKnapp('snitt','the daily average')],['timer','or',`${TLEN[tallL][0]} session`,L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:tot?'No session started then':'No sessions yet',tallKnapp('lengst','the '+TLEN[tallL][1])],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?haAarene().length?`<button class="lnk" data-do="harekorder">Your record is ${fl(best,'day')}</button>`:`Your record is ${fl(best,'day')}`:'Play today to start',tallKnapp('rekka','days in a row')]])+
-  two(tallGraf(f,'Game time over time',mestSpilt(I,tot)+nowBox()),mestSpilt(I,tot)+nowBox())+
+  two(tallGraf(f,'Game time over time'),(tallV==='lengst'?oktListe(I.filter(x=>!uten.has(x.n))):mestSpilt(I,tot))+nowBox())+
   (trPaa&&gameSess().length?timeruter():`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+lengder()+toLiten()+dagen1()+mineGrafer()+merkdel()+spillene()];
 },
 'pc-tid'(){
@@ -28,6 +28,7 @@ spill(){
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
+torn:()=>tnSide(),
 okter:()=>oktside(),
 samlekort(){
   const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+kortBunn(y)]
