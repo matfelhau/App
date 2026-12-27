@@ -4,7 +4,7 @@ const START=new Map; // spillet du trykket Play på, og når
 const bibHusk=(k,v)=>{if(k==='bsort')bsort=has(BIBSORT,v)?v:'sist';else bvalg=v;try{localStorage.setItem('altmulig-bibvalg',bvalg+' '+bsort)}catch{}};
 const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliotek().filter(x=>!navnene(x).some(n=>S.has(n)))};
 const spillFane=()=>['bib','ko','tid','bilder'].includes(sfane)?sfane:BIB.length?'bib':'tid';
-const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots']].map(([k,n])=>`<button data-do="sfane" data-id="${k}" aria-pressed="${spillFane()===k}">${n}</button>`).join('')}</div>`;
+const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()]].map(([k,n,a])=>`<button data-do="sfane" data-id="${k}" aria-pressed="${spillFane()===k}">${n}${a?`<em class="sbant" aria-label="${nf(a)} new">${nf(a)}</em>`:''}</button>`).join('')}</div>`;
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
 const spillSti=x=>store.apps[x.m]?.p||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
@@ -59,9 +59,12 @@ function startSpill(x,e=x.v){
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x){
   const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
-  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])}),i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
+  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});await settSpillbilde(x,u)}catch{say('That file isn’t a picture the app can read.')}};f.click();
+}
+async function settSpillbilde(x,u){
+  try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
-    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw()}catch(e){say(e.message==='bilde'?'That file isn’t a picture the app can read.':'Couldn’t save the picture: '+grunn(e))}};f.click();
+    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture the app can read.':'Couldn’t save the picture: '+grunn(e));return false}
 }
 // Den samme menyen på alle spill og programmer, uansett hvilken side de står på.
 function menyValg(x,rad=[]){
@@ -81,7 +84,7 @@ function meny(V,X,Y){
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
 function menyFor(e){
-  const sn=e?.closest?.('[data-sn]');if(sn)return snValg(sn.dataset.sn);
+  const sn=e?.closest?.('[data-sn]');if(sn)return snValg(sn.dataset.sn);const sb=e&&sbMeny(e);if(sb)return sb;
   if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e);if(kø)return kø;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
   if(!k&&d.dataset.prog!==undefined)return progValg(d.dataset.prog);const id=k?k.dataset.id:d.dataset.spill,x=finnSpill(id)||medNavn(id);return x.k.length||x.m||/^k:/.test(id)?menyValg(x,radMeny(e)):null;
 }
