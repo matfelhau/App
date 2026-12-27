@@ -31,7 +31,7 @@ function enOktSide(){
 function eoVanlig(x,t,B,na){
   const P=eoPrest(x),A=eoAapent(x),pst=t.dag?Math.round(x.m/t.dag*100):100,N=nyttIOkta(x),L=[...(N.ramme?[['layers',`${N.ramme[0]} frame`,`${esc(vis(x.n))} passed ${N.ramme[1]} hours`]]:[]),...(N.rekord?[['timer','Your longest so far',`The longest was ${dur(N.best)}`]]:[])];
   return kpi([['timer','or','Among your sessions',plass(t.plassen),'',t.E.length<2?`Your only one in ${esc(vis(x.n))}`:`longest of ${nf(t.E.length)} in ${esc(vis(x.n))}`],['history','bl','Since the last time',eoSiden(t),'',`Session number ${nf(t.i+1)}`],['clock','li',na?'In the game now':'In the game by then',fsT(t.etter),'',t.før>=1?`${fsT(t.før)} before you started`:'You had not played it before'],['calendar','gr','Of that day’s games',pst+'%','',`${dur(t.dag)} on ${fmt(x.s,{weekday:'long'})}`]])
-    +(L.length?`<section class="eon">${L.map(([i,a,b])=>`<div><i>${ic(i)}</i><b>${a}</b><span class="m">${b}</span></div>`).join('')}</section>`:'')+eoKveld(x,t,P)+ptOktFelt(x)+mcOktFelt(x)
+    +(L.length?`<section class="eon">${L.map(([i,a,b])=>`<div><i>${ic(i)}</i><b>${a}</b><span class="m">${b}</span></div>`).join('')}</section>`:'')+eoKveld(x,t,P)+ptOktFelt(x)+mcOktFelt(x)+moOktFelt(x)
     +(A.length?`<div class="r"><section>${eoSiste(x,t)}</section><section>${hdr('Open at the same time','While you played')}${A.map(([n,m])=>`<div class="eoa" style="--q:${spillfarge(n)}">${ico(n)}<div><span><b class="el">${esc(vis(n))}</b><b>${dur(m)}</b></span>${bar(m/A[0][1]*100)}</div></div>`).join('')}</section></div>`:`<section>${eoSiste(x,t)}</section>`)
     +(P.length?`<section>${hdr('Achievements',`${fl(P.length,'new one')} in this session`)}<div class="eop">${P.map(o=>`<div>${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el">${esc(o.d)}</span></div><span class="m">${klok(o.t)}</span></div>`).join('')}</div></section>`:'')
     +(B.length?`<section>${hdr('Pictures you took',fl(B.length,'picture'))}<div class="eob">${B.slice(0,8).map(b=>`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="Open the picture from ${klok(b.t)}"><i>${ic('image')}</i></button>`).join('')}</div></section>`:'')
@@ -70,11 +70,11 @@ const eoNabo=x=>{const L=store.sess.filter(y=>y.n===x.n);return x.d&&L.findLast(
 const eoDeler=(x,t)=>{const a=x.m*aktiv(x,x.s,t)/Math.max(1,aktiv(x,x.s,x.e));return[a,x.m-a]};
 function eoDelOkt(x,t){
   if(!store.sess.includes(x)||pagar(x))return;const[a,b]=eoDeler(x,t);if(a<1||b<1)return say('Each part must be at least one minute.');const e=x.e,m=x.m,q=b/m,B=Array.isArray(x.b)?x.b:null,ny={n:x.n,s:t,e,m:b,d:1};
-  if(B){ny.b=B.filter(p=>p[1]>t).map(([p,r])=>[Math.max(p,t),r]);x.b=B.filter(p=>p[0]<t).map(([p,r])=>[p,Math.min(r,t)])}if(x.k)ny.k=x.k;if(x.ap){ny.ap={};for(const n in x.ap){ny.ap[n]=x.ap[n]*q;x.ap[n]-=ny.ap[n]}}
+  if(B){ny.b=B.filter(p=>p[1]>t).map(([p,r])=>[Math.max(p,t),r]);x.b=B.filter(p=>p[0]<t).map(([p,r])=>[p,Math.min(r,t)])}if(x.k)ny.k=x.k;if(x.mu){const P=moPar(x);ny.mu=P.filter(p=>p[1]*1e3>=t).flat();x.mu=P.filter(p=>p[1]*1e3<t).flat();for(const y of[x,ny])if(!y.mu.length)delete y.mu}if(x.ap){ny.ap={};for(const n in x.ap){ny.ap[n]=x.ap[n]*q;x.ap[n]-=ny.ap[n]}}
   x.e=t;x.m=a;store.sess.push(ny);store.sess.sort((p,r)=>p.s-r.s);undone=()=>{const l=page==='okt'&&eoHer()===ny;eoSlaaSammen(ny,true);if(l)eoGaa(x)};save();draw();say(`Split into ${dur(a)} and ${dur(b)}.`,true);
 }
 function eoSlaaSammen(x,stille){
-  const y=eoNabo(x);if(!y)return;const[a,b]=x.s<y.s?[x,y]:[y,x];store.sess.splice(store.sess.indexOf(b),1);a.e=Math.max(a.e,b.e);a.m+=b.m;if(Array.isArray(a.b)||Array.isArray(b.b))a.b=[...(a.b||[]),...(b.b||[])].reduce((L,p)=>{const s=L.at(-1);if(s&&p[0]-s[1]<1)s[1]=p[1];else L.push([...p]);return L},[]);if(!a.k&&b.k)a.k=b.k;
+  const y=eoNabo(x);if(!y)return;const[a,b]=x.s<y.s?[x,y]:[y,x];store.sess.splice(store.sess.indexOf(b),1);a.e=Math.max(a.e,b.e);a.m+=b.m;if(Array.isArray(a.b)||Array.isArray(b.b))a.b=[...(a.b||[]),...(b.b||[])].reduce((L,p)=>{const s=L.at(-1);if(s&&p[0]-s[1]<1)s[1]=p[1];else L.push([...p]);return L},[]);if(!a.k&&b.k)a.k=b.k;if(b.mu)a.mu=[...(a.mu||[]),...b.mu];
   if(b.ap)for(const n in b.ap)(a.ap||={})[n]=(a.ap[n]||0)+b.ap[n];if(stille)return;undone=()=>eoDelOkt(a,b.s);save();if(page==='okt'&&!eoHer())eoGaa(a);else draw();say('The two parts are one session again.',true);
 }
 function eoDelVindu(x){

@@ -13,7 +13,7 @@ const progDager=n=>{const e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),P=punkt
 const progStrek=n=>{const[,D]=progDager(n),M=Math.max(1,...D);return D.length<2?'<span class="m">–</span>':`<svg class="pgs" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${curve(D.map((m,i)=>[i/(D.length-1)*100,27-m/M*24]))}"/></svg>`};
 function progMer(n){
   const[P,D]=progDager(n),e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),van=vanligSnitt('a:'+n);let t=e;for(let k=e;k<=a;k++)if(mins(k,'a:'+n)>mins(t,'a:'+n))t=k;
-  return`<div class="pgm">${D.length>1?linjer([{n,f:spillfarge(n),D}],P,{vis:m=>dur(m)+(P.some(p=>p.a>p.b)?' a day':''),kl:'lav'}):''}<dl><dt>Most</dt><dd><b>${dur(mins(t,'a:'+n))}</b> ${lav(near(t))}</dd>${van===null?'':`<dt>On a usual day</dt><dd><b>${dur(van)}</b></dd>`}</dl></div>`;
+  return`<div class="pgm">${D.length>1?linjer([{n,f:spillfarge(n),D}],P,{vis:m=>dur(m)+(P.some(p=>p.a>p.b)?' a day':''),kl:'lav'}):''}<dl><dt>Most</dt><dd><b>${dur(mins(t,'a:'+n))}</b> ${lav(near(t))}</dd>${van===null?'':`<dt>On a usual day</dt><dd><b>${dur(van)}</b></dd>`}</dl>${nsMer(n)}</div>`;
 }
 const PCDO={toppapne:i=>{toppApen=toppApen===+i?0:+i;draw()},toppvelg:toppVelg,progapne:n=>{progApen=progApen===n?'':n;draw()}};
 document.addEventListener('click',e=>{
