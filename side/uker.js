@@ -11,7 +11,7 @@ function delMin(x,til=Infinity){
 const delSum=L=>add(L.map(x=>delMin(x)));
 // Timene til hvert spill, mest først.
 const perSpill=L=>{const M=new Map;for(const x of L)M.set(x.n,(M.get(x.n)||0)+delMin(x));return rank(M).filter(x=>x[1]>=.5)};
-const ukeSpenn=u=>{const m=from(u),s=from(pluss(u,6));return`${fmt(m,m.getMonth()===s.getMonth()?{day:'numeric'}:SH)}–${fmt(s,{day:'numeric',month:'long',...(s.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})}`};
+const ukeSpenn=u=>{const m=from(u),s=from(pluss(u,6));return`${fmt(m,m.getMonth()===s.getMonth()?{day:'numeric'}:SH)}–${fmt(s,{day:'numeric',month:m.getMonth()===s.getMonth()?'long':'short',...(s.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})}`};
 const ukeTittel=u=>{const d=dagerSiden(u);return d<7?'This week':d<14?'Last week':ukeSpenn(u)};
 // Den vanlige uka: snittet av de åtte ukene før, når minst fire av dem er målt. Den aller første teller bare hvis den er hel. Uka som pågår, måles mot like mange dager og timer. A er alle øktene for de valgte spillene.
 function motVanlig(u,A){
@@ -25,7 +25,7 @@ const dagVelg=(k,D)=>`<div class="ukb" role="group" aria-label="Days this week">
 // L er øktene som vises, nyest først. A er de samme uten månedsvalget. fra og til er første og siste dag det kan stå noe på.
 function uker(L,A=L,til=key(Date.now()),fra=''){
   const D=new Map;let c=0;for(const x of L){const k=key(x.s);if(!D.has(k)){if(c>=shown*2)break;D.set(k,[])}D.get(k).push(x);c++}
-  if(slettet&&!D.has(slettet.k)&&slettet.k<=til&&slettet.k>=(fra||[...D.keys()].at(-1)||slettet.k))D.set(slettet.k,[]);
+  if(slettet&&!D.has(slettet.k)&&slettet.k<=til&&slettet.k>=(c<L.length?[...D.keys()].at(-1):fra))D.set(slettet.k,[]);
   if(!D.size)return'';const sistDag=c<L.length||!fra?[...D.keys()].sort()[0]:fra;
   // Dager uten spill får sin egen rad, men bare når PC-en faktisk ble målt den dagen.
   if(!valgteS.length&&!delV)for(let k=til;k>=sistDag;k=pluss(k,-1))if(!D.has(k)&&store.days[k]&&add(Object.values(store.days[k].a))>=1)D.set(k,[]);
