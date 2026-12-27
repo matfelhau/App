@@ -1,6 +1,6 @@
 /* Rammen rundt siden: pilene og stien øverst, menyen med levende tall, og statuslinjen nederst. Settes inn foran start.js av build.py. */
 /* ---------- Pilene og stien ---------- */
-const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy',pass:'Battle pass'};
+const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy',pass:'Battle pass'};
 // Stien er alltid den samme for en side, uansett hvordan du kom dit. Hvert ledd er [navn, adresse, det som skal åpnes først].
 function sti(){
   const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={uka:['oversikt','Your week'],snart:['oversikt','Coming up'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];

@@ -16,7 +16,7 @@ module.exports=d=>{
   const utmappe=()=>V.disk?path.join(d.disk?d.disk(V.disk):V.disk+'\\','MAYA Clips'):path.join(d.videoer(),'MAYA Clips'),arbeid=()=>path.join(utmappe(),'Recording now');
   const lesListe=()=>{if(!liste){try{liste=JSON.parse(fs.readFileSync(LISTE,'utf8')).filter(x=>x&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string')}catch{liste=[]}}return liste},skrivListe=()=>{fs.mkdirSync(ROT,{recursive:true});fs.writeFileSync(LISTE+'.tmp',JSON.stringify(liste));fs.renameSync(LISTE+'.tmp',LISTE);nr++};
   const ledig=async m=>{while(!await finnes(m)){const o=path.dirname(m);if(o===m)break;m=o}const s=await P.statfs(m);return s.bavail*s.bsize},ledigNaa=d.ledig||ledig;
-  const status=()=>{const s={paa:!!V.paa,verktoy,pst,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
+  const status=()=>{const s={paa:!!V.paa,verktoy,pst,koder,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
   const brudd=(kode,t)=>{bruddet=kode;logg(`FEIL ${kode} ${t||''}`);status()},
   // Etter en feil prøves ikke det samme spillet igjen med en gang.
     hvil=s=>{sperr={exe:s.exe,til:Date.now()+6e5}};
