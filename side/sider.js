@@ -15,7 +15,7 @@ spill(){
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',period()+pqKnapp()+aarKnapp()+spillFaner(),
   ukeRekka(f)+kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} ${før}`:fl(g.size,'game'),tallV?tallKnapp('','hours'):''],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet',tallKnapp('snitt','the daily average')],['timer','or',`${TLEN[tallL][0]} session`,L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:tot?'No session started then':'No sessions yet',tallKnapp('lengst','the '+TLEN[tallL][1])],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?haAarene().length?`<button class="lnk" data-do="harekorder">Your record is ${fl(best,'day')}</button>`:`Your record is ${fl(best,'day')}`:'Play today to start',tallKnapp('rekka','days in a row')]])+
   two(tallGraf(f,'Game time over time'),(tallV==='lengst'?oktListe(I.filter(x=>!uten.has(x.n))):mestSpilt(I,tot))+nowBox())+
-  (trPaa&&gameSess().length?timeruter():`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+toLiten()+dagen1()+mineGrafer()+merkdel()+spillene()];
+  (trPaa&&gameSess().length?timeruter():`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+lengder()+toLiten()+dagen1()+mineGrafer()+merkdel()+spillene()];
 },
 'pc-tid'(){
   if(pcFane==='pcai')return aiside();if(pcFane==='pckal')return pckalside();if(pcFane==='pcdogn')return pcdognside();if(pcFane==='kapplop')return kapplopside();
