@@ -1,7 +1,8 @@
 /* Torn, nettspillet: hvor mye energy, nerve, happy og life du har, hvor du er, og beskjed når noe er klart. Settes inn foran start.js av build.py. */
 // Alt kommer fra det offisielle API-et, aldri fra en side i nettleseren, og MAYA gjør ingenting i spillet. Lenker går bare til forsiden, og ingen bilder er fra Torn: det er reglene deres.
 // store.torn={av: {e: true}, naar: {e: 75}, m: det det alt er sagt fra om, fly: reisemåten i planen, bok: 25 % kortere reise}. Tallene fra Torn ligger bare i minnet.
-let tnHar=null,tnInfo={},tnD=null,tnFeil='',tnHenter=false,tnNeste=0,tnTry=0,tnSist=0;
+// Siden er ikke ferdig tegnet. Til den er det, synes ingenting av Torn, og ingenting spørres.
+const TNKLAR=false;let tnHar=null,tnInfo={},tnD=null,tnFeil='',tnHenter=false,tnNeste=0,tnTry=0,tnSist=0;
 const TNBAR=[['e','Energy','zap','or'],['n','Nerve','flame','ro'],['h','Happy','sun','gr'],['l','Life','heart','bl']],TNAV=new Set(['h']),TNSI=[['land','Landed','When you arrive, and what is full when you get home'],['oc','Organized crime','When your OC is ready'],['drug','Drug cooldown','When it is over']];
 const TNFLY={Standard:'Standard',Airstrip:'Airstrip',Private:'Private jet',Business:'Business class'};
 // Minutter én vei, fra Torns egen wiki: Standard, Airstrip, Private, Business.
@@ -44,7 +45,7 @@ async function tnHent(){
   finally{tnHenter=false}if(page==='torn')soft();
 }
 function tnTikk(){
-  if(demo||!own||!loaded)return;if(tnHar===null){tnHar=false;desk.fs.readFile('torninfo:','utf8').then(v=>{tnHar=!!v;tnInfo=v?JSON.parse(v):{};if(tnHar){tnHent();soft()}}).catch(e=>{tnFeil=tnKode(e)});return}
+  if(!TNKLAR)return;  if(demo||!own||!loaded)return;if(tnHar===null){tnHar=false;desk.fs.readFile('torninfo:','utf8').then(v=>{tnHar=!!v;tnInfo=v?JSON.parse(v):{};if(tnHar){tnHent();soft()}}).catch(e=>{tnFeil=tnKode(e)});return}
   if(!tnHar)return;const nå=Date.now(),alder=tnD?Math.abs(nå-tnSist):Infinity;if(playing()){if(tnD)tnSjekk(tnEst(tnD));return}
   if(nå>=tnNeste&&(alder>=(page==='torn'?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else if(page==='torn')soft();
 }
@@ -59,7 +60,7 @@ function tnSkjema(){
     catch(x){if(!$('tne'))return;$('tne').hidden=false;$('tne').textContent=TNFEIL[tnKode(x)];g.disabled=false;g.textContent='Connect'}};
   if(!$('dlg').open)$('dlg').showModal();
 }
-const tnValg=(row,btn)=>own?[row('Torn, the browser game',tnHar?`Connected with a ${esc((tnInfo.niva||'').replace(' Access','').toLowerCase()||'saved')} key, stored encrypted on this PC and sent only to Torn`:'Energy, nerve, travel and notifications, with your own key',tnHar?btn('Open','tnside')+btn('Remove key','tnglem'):btn('Connect','tnkoble'))]:[];
+const tnValg=(row,btn)=>own&&TNKLAR?[row('Torn, the browser game',tnHar?`Connected with a ${esc((tnInfo.niva||'').replace(' Access','').toLowerCase()||'saved')} key, stored encrypted on this PC and sent only to Torn`:'Energy, nerve, travel and notifications, with your own key',tnHar?btn('Open','tnside')+btn('Remove key','tnglem'):btn('Connect','tnkoble'))]:[];
 /* ---------- Siden ---------- */
 // Over et døgn fram sier klokkeslettet ingenting uten dagen, så da står bare hvor lenge det er til.
 const tnOm=(t,nå=Date.now())=>`${t-nå<864e5?klok(t)+', ':''}in ${dur(Math.max(1,(t-nå)/6e4))}`,tnFull=(t,nå)=>`Full ${t-nå<864e5?'at ':''}${tnOm(t,nå)}`;

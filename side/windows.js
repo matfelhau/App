@@ -6,7 +6,7 @@ const skall=(n,v='')=>own?desk.fs.writeFile(n+':',String(v)).catch(e=>console.wa
 let pauset=false,pauseSpill='',pauseExe='',pauseSlutt=null;try{pauset=localStorage.getItem('altmulig-pause')==='1';[pauseSpill,pauseExe]=JSON.parse(localStorage.getItem('altmulig-pausespill')||'["",""]')}catch{}
 const pauseSkall=()=>skall('pause',store.off||!loaded?'':pauset?'1':'0');
 function settPause(p,stille){
-  if(p===pauset)return;const G=p&&(playing()||sistSpill&&Date.now()-sistSpill.t<GAP&&sistSpill);pauset=p;pauseSpill=G?G.n:'';pauseExe=G?String(store.apps[G.n]?.p||'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase():'';
+  if(p===pauset)return;const G=p&&(playing()||sistSpill&&Date.now()-sistSpill.t<GAP&&sistSpill);pauset=p;pauseMerk();pauseSpill=G?G.n:'';pauseExe=G?String(store.apps[G.n]?.p||'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase():'';
   try{localStorage.setItem('altmulig-pause',p?'1':'0');localStorage.setItem('altmulig-pausespill',JSON.stringify([pauseSpill,pauseExe]))}catch{}if(p){cur=null;pauseSlutt=null}pauseSkall();if(!stille){draw();say(p?'Paused. Tracking starts again when you start a game.':'Tracking is on again.')}}
 /* Listen når du høyreklikker på MAYA på oppgavelinjen */
 let linjeSendt=null;
@@ -81,7 +81,7 @@ const diskRad=(row,sw)=>{
 };
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
-const STAAR=['theme','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','meny','menyrekke','egettall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
+const STAAR=['theme','pauser','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','meny','menyrekke','egettall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};
