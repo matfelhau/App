@@ -1,4 +1,4 @@
-/* Spillet som er åpent: det store feltet på Overview, og spillinjen under topplinjen. Settes inn foran start.js av build.py. */
+/* Spillet som er åpent: merkelappene, og spillinjen under topplinjen. Settes inn foran start.js av build.py. */
 // Er MAYA foran, måles ikke spillet. Er det fortsatt åpent, er det likevel spillet du holder på med.
 function aapentSpill(){
   const G=naaSpill();if(G?.nå)return G;if(G)return null;
@@ -21,12 +21,6 @@ function naaMerker(G){
   const N=new Map;for(const y of store.sess)if(y.n===G.n&&y.k)N.set(y.k,(N.get(y.k)||0)+1);const A=merkerFor(G.n),T=[...A].sort((a,b)=>(N.get(b)||0)-(N.get(a)||0)).slice(0,3);
   return`<div class="nmr" role="group" aria-label="What are you doing?">${[...new Set([...T,...(x.k?[x.k]:[])])].map(t=>`<button data-do="merk" data-id="${mid(x,t)}" aria-pressed="${x.k===t}">${esc(t)}</button>`).join('')}<button class="ikon" data-do="merkalle" data-id="${mid(x)}" aria-label="All tags" title="All tags" aria-haspopup="menu">${ic('plus')}</button></div>`;
 }
-function naaFelt(){
-  const G=aapentSpill()||naaSpill();if(!G||sgInfo(G.n).ikkeover)return'';const x=medNavn(G.n),SK=skjulteNavn();if(SK.has(likt(G.n))||SK.has(likt(x.n)))return'';const b=spillBilde(x),bi=b?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x),navn=tilSpill(sideFor(x),esc(x.n));VIST.set(x.id,x);
-  if(!G.nå)return`<section class="hs"><div class="he lav" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${bi}<div><p class="over">Just played</p><h2>${navn}</h2><p>You played for ${dur(G.m)}.</p></div></div></section>`;
-  const p=pleier(G.n),m=naaMaal(G.n,G.m);
-  return`<section class="hs"><div class="he nspf" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${bi}<div><p class="over"><i class="gaar"></i>Playing now</p><h2>${navn}${naaTid(G)}</h2>${p?`<div class="nrad1">${naaStripe(G,p)}</div>`:''}${m?`<p class="nmaa">${esc(m.trim())}</p>`:''}${naaTall(G)}<div class="hk"><button class="bt hvit" data-do="tilspillet" data-id="${esc(G.n)}">Back to the game</button><button class="bt ikon gl2" data-do="naabilde" data-id="${esc(G.n)}" aria-label="Choose a picture for ${esc(x.n)}" title="Choose a picture">${ic('image')}</button>${naaMerker(G)}</div></div></div></section>`;
-}
 /* ---------- Spillinjen ---------- */
 // Fargen gjøres mørkere til hvit tekst kan leses, også i den lyse enden.
 const LTRYGG=new Map;
@@ -35,9 +29,9 @@ function tryggFarge(f){
   const L=c=>{const[r,g,b]=c.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},svart=L(c)<.012;while(1.05/(L(c)+.05)<4.6)c=c.map(v=>Math.floor(v*.97));
   const s=q=>`rgb(${c.map(v=>Math.round(v*q)).join()})`,r=svart?'linear-gradient(90deg,#17171b,#26262c)':`linear-gradient(90deg,${s(.42)},${s(.8)} 55%,${s(1)})`;LTRYGG.set(f,r);return r;
 }
-let gbFolger=null,gbFelt=true,gbNavn=null;
+let gbNavn=null;
 function gbVis(){
-  const e=$('gbar'),v=!!e.innerHTML&&!(document.querySelector('#view .nspf')&&gbFelt);if(e.hidden===!v)return;
+  const e=$('gbar'),v=!!e.innerHTML;if(e.hidden===!v)return;
   // Linjen skyver siden ned. Da rulles det like langt, margen under medregnet, så det du leser, blir stående.
   const m=document.body.classList.contains('own')?$('main'):document.scrollingElement,f=m.scrollTop,høyde=()=>e.offsetHeight+(parseFloat(getComputedStyle(e).marginBottom)||0);
   if(v){e.hidden=false;if(f>0)m.scrollTop=f+høyde()}else{const h=høyde();e.hidden=true;if(f>0)m.scrollTop=f-h}
@@ -52,8 +46,6 @@ function tegnSpillinje(){
   menySett(e,h);
   // Sies én gang når spillet starter, ikke hver gang tallene endres.
   const n=vis2?G.n:'';if(n!==gbNavn){if(gbNavn!==null)$('gsi').textContent=n?`${vis(n)} is running`:'';gbNavn=n}
-  // På Overview kommer linjen først når det store feltet er rullet bort.
-  gbFolger?.disconnect();const s=document.querySelector('#view .nspf');if(s){gbFolger=new IntersectionObserver(([o])=>{gbFelt=o.isIntersecting;gbVis()},{root:document.body.classList.contains('own')?$('main'):null});gbFolger.observe(s)}else gbFelt=true;
   gbVis();
 }
 const NADO={tilspillet:n=>hopp(n),naabilde:n=>velgBilde(medNavn(n)),

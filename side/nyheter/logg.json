@@ -1,13 +1,33 @@
 [
  {
-  "v": "0.86.0",
+  "v": "0.87.0",
   "n": [
-   "Record your games: press Ctrl + Shift + S, and the last minutes are saved under Clips. Off until you turn it on",
+   "AI has its own page: who is working, who waits for you, and every agent under each session",
+   "AI: a page for each session, your projects, your hours and your year",
+   "AI sessions from before MAYA are counted too, as far back as the logs go. You can turn it off in Settings",
+   "Record your games: press Ctrl + Shift + S, and the last minutes are saved under Clips. Off until you turn it on in Settings",
    "Whole sessions too, with microphone, Discord and camera if you want them. Everything stays on your PC",
    "Clips: watch, name, cut and share what you recorded"
   ],
-  "r": [],
-  "d": "2026-12-27T21:34Z"
+  "r": [
+   "Time in Claude Code no longer stops while only an agent is working"
+  ],
+  "d": "2026-12-27T21:40Z"
+ },
+ {
+  "v": "0.86.0",
+  "n": [
+   "Overview: the picture of the game you play, or played last today, sits behind the date",
+   "Overview: Today, Week or Month, with the same numbers, graph and list for each",
+   "What stands out: a page with days, weeks and programs that were unlike your usual",
+   "Overview tells you when it matters: what Claude did while you were away, the project you are building, and round days with MAYA",
+   "What you have planned for tonight sits on top of your games in the menu"
+  ],
+  "r": [
+   "Delete all also resets the coins MAYA gave back",
+   "The race in Your day is right on the night the clocks go back"
+  ],
+  "d": "2026-12-27T21:29Z"
  },
  {
   "v": "0.85.0",

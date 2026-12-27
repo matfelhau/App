@@ -16,7 +16,7 @@ function mpopInn(p,n){
   if(p==='spill'){const G=aapentSpill(),L=menySpill().filter(q=>q!==G?.n).slice(0,2).map(q=>medNavn(q));for(const x of L)VIST.set(x.id,x);
     return topp+(L.length?`<div class="mpg">${L.map(x=>`<a href="${sideAdr(sideFor(x))}">${spillPynt(x)}<span class="el">${esc(vis(x.n))}</span></a>`).join('')}</div>`:'')+`<div class="mpl">${[['bib','layout-grid'],['ko','list'],['tid','chart-line'],['bilder','image'],['klipp','video']].map(([k,i])=>rad(k,FANENAVN[k],i,'undertil')).join('')}</div>`}
   if(p==='challenges')return topp+`<div class="mpl">${utfRekke().map(k=>rad(k,UTFNAVN[k],UFIKON[k],'slgaa')).join('')}</div>`;
-  if(p==='oversikt')return topp+`<div class="mpl">${rad('uka','Your week','calendar','slgaa')}${rad('snart','Coming up','flag','slgaa')}</div>`;
+  if(p==='oversikt')return topp+`<div class="mpl">${rad('uka','Your week','calendar','slgaa')}${rad('snart','Coming up','flag','slgaa')}${rad('utenom','What stands out','sparkles','slgaa')}</div>`;
   if(p==='samlekort')return topp+`<div class="mpl">${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}</div>`;
   if(p==='snarveier'){const N=[...new Set(store.links.map(l=>l.g).filter(Boolean))];return topp+N.slice(0,5).map(g=>`<h6>${esc(vis(g))}</h6>${menyGruppe(g)}`).join('')}
   return topp;

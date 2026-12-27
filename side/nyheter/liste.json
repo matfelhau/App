@@ -1,42 +1,52 @@
 [
  {
-  "t": "Version history: every version of MAYA, with the day it came and what was new and fixed. Find it in Settings, About the app",
-  "b": "-"
- },
- {
-  "t": "Overview: drag across your day to see what you used in just those hours",
-  "b": "dagdra",
+  "t": "Overview: the picture of the game you play, or played last today, sits behind the date",
+  "b": "bakdato",
   "side": "oversikt",
   "data": 1,
-  "ved": ".dgr",
-  "bredde": 730,
+  "ved": "#head",
+  "bredde": 850,
   "flytt": [
-   210,
-   95
+   0,
+   0
+  ]
+ },
+ {
+  "t": "Overview: Today, Week or Month, with the same numbers, graph and list for each",
+  "b": "hukemnd",
+  "side": "oversikt",
+  "data": 1,
+  "ved": "#main",
+  "bredde": 850,
+  "flytt": [
+   0,
+   0
   ],
   "gjor": [
    [
-    "trekk",
-    "#plot",
-    0.3,
-    0.72
+    "trykk",
+    "[data-do=hevis][data-id=uke]"
    ]
   ]
  },
  {
-  "t": "Overview: hours, the last minutes, the whole day or the same weekday before, and breaks are marked",
+  "t": "What stands out: a page with days, weeks and programs that were unlike your usual",
+  "b": "utenom",
+  "side": "utenom",
+  "data": 1,
+  "ved": "#view",
+  "bredde": 850,
+  "flytt": [
+   0,
+   0
+  ]
+ },
+ {
+  "t": "Overview tells you when it matters: what Claude did while you were away, the project you are building, and round days with MAYA",
   "b": "-"
  },
  {
-  "t": "Overview: keep a program in the graph with the pin in Most used",
-  "b": "-"
- },
- {
-  "t": "Overview: records under the numbers, and four more numbers you can page to",
-  "b": "-"
- },
- {
-  "t": "The calendar on Overview has a strip with your last days",
+  "t": "What you have planned for tonight sits on top of your games in the menu",
   "b": "-"
  }
 ]

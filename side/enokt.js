@@ -109,5 +109,5 @@ document.addEventListener('click',e=>{if(eoVelg&&!e.target.closest?.('.eov')){eo
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&eoVelg){eoVelg=false;draw();$('eovelg')?.focus()}});
 addEventListener('hashchange',()=>{eoMot='';eoVelg=false;eoDagen=''});
 const EODO={eogaa:id=>eoGaa(merkOkt(id)),eomot:k=>{eoMot=k;eoVelg=false;draw();document.querySelector('.eov button')?.closest('section').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},eovelg:()=>{eoVelg=!eoVelg;draw()},eorad:k=>{eoRad=k;draw()},
-  eoalle:n=>OADO.asse(n),eoalt:k=>{eoDagen=eoDagen===k?'':k;draw()},eodag:k=>{dagNull();dagV=k===key(Date.now())?'':k;location.hash='oversikt'},
+  eoalle:n=>OADO.asse(n),eoalt:k=>{eoDagen=eoDagen===k?'':k;draw()},eodag:k=>{heVis='';dagNull();dagV=k===key(Date.now())?'':k;location.hash='oversikt'},
   eomer:()=>{const x=eoHer(),r=trykket?.getBoundingClientRect?.()||{x:200,bottom:120};if(x)meny(oktValg(x),r.x,r.bottom+6)}};
