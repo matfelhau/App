@@ -10,15 +10,56 @@ function skrivefeil(q,o){
 }
 // Én feil i korte ord og to i lange. Første bokstav må stemme, ellers blir det for mange gale treff.
 const nesten=(q,n)=>{const f=q.length<4?0:q.length<8?1:2,O=n.toLowerCase().split(/[^\p{L}\p{N}’']+/u).filter(Boolean);return f>0&&O.some((_,i)=>{const o=O.slice(i).join(' ');return o[0]===q[0]&&skrivefeil(q,o)<=f})};
-// Før du skriver noe, står de siste spillene dine klare.
-const siste=()=>{const uke=group(6,0,'c:Spill','a'),N=[...new Set(gameSess().map(x=>x.n).reverse())].slice(0,4);return N.length?[['Played lately',N.map(n=>[ico(n),n,uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n)])]]:[]};
 let sok=false; // siden til et spill ble åpnet fra søket
 const tilSide=n=>()=>{sok=true;location.hash=sideAdr(n);if(sideNavn===n)sok=false};
-const treff=q=>{const kort=q.replace(/\s+/g,''),G=finnTreff(n=>n.toLowerCase().includes(q)||kort.length>1&&forbokst(n).startsWith(kort));return G.length?G:finnTreff(n=>nesten(q,n))};
-function finnTreff(m){
-  const gå=h=>()=>{if(location.hash==='#'+h)draw();else location.hash=h},sy=i=>`<span class="sy">${ic(i)}</span>`,L=store.links.filter(l=>m(l.n)),B=synlige().filter(x=>x.s==='ok'&&m(x.n)&&!L.some(l=>likt(l.n)===likt(x.n))),navn=new Set([...L,...B].map(l=>l.n.toLowerCase()));
-  return[['Games',samling().filter(x=>x.m>=1&&m(x.n)).slice(0,4).map(x=>[ico(x.n),x.n,dur(x.m),tilSide(x.n)])],
-    ['Open',[...L.map(l=>[ico(l.n),l.n,vis(l.g||''),()=>launch(l)]),...start.filter(a=>m(a.n)&&!navn.has(a.n.toLowerCase())).map(a=>[ico(a.n),a.n,'',()=>launch({n:a.n,u:'app:'+a.id})]),...B.map(x=>[spillIko(x),x.n,x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x)])].slice(0,5)],
-    ['Pages',[...PAGES,['uka','Your week','calendar'],['jakten','Your hunt','layers']].filter(p=>m(p[1])).slice(0,4).map(p=>[sy(p[2]),p[1],'',gå(p[0])])],
-    ['Open a whole group',[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(vis(g))))].slice(0,2).map(g=>[sy('play'),vis(g),fl(store.links.filter(l=>l.g===g).length,'shortcut'),()=>openAll(g)])]].filter(g=>g[1].length);
+// h er [ikon, navn, tekst til høyre, det som skjer, {under: rad under et spill, valg: det Tab viser, pluss: kan legges i en gruppe, to: linje to}].
+const sokSy=i=>`<span class="sy">${ic(i)}</span>`,gaaTil=h=>()=>{if(location.hash==='#'+h)draw();else location.hash=h};
+// Er q hele navnet eller begynnelsen av det?
+const begynner=(q,n)=>n.toLowerCase().startsWith(q);
+const treff=q=>{const kort=q.replace(/\s+/g,''),G=finnTreff(n=>n.toLowerCase().includes(q)||kort.length>1&&forbokst(n).startsWith(kort),q);return G.length?G:finnTreff(n=>nesten(q,n),q)};
+/* ---------- Spill ---------- */
+const sokSist=n=>{const s=gameSess().findLast(x=>x.n===n);return s?`Last one ${near(dagerSiden(key(s.s))).replace(/^[TY]/,c=>c.toLowerCase())}`:''},sokKort=x=>samling().find(g=>g.n===x.m&&g.m>=600);
+// Valgene er de samme som når du høyreklikker på spillet.
+function sokValg(x){const k=sokKort(x),u=x.m?span(6,0,'a:'+x.m):0;return menyValg(x).map(([i,t,f])=>[sokSy(i),t,t==='Open its card'&&k?rang(k.m)[0]:t==='See its stats'&&u>=1?dur(u)+' this past week':'',f])}
+function spillUnder(x){
+  const H=[],k=sokKort(x),o=x.m?sokSist(x.m):'',r=(i,t,h,f)=>H.push([ic(i),t,h,f,{under:true}]);if(x.v&&x.s==='ok'&&!kjorer(x))r('play',x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play','',()=>startSpill(x));
+  if(o)r('history','Sessions',o,()=>BDO.spillokt(x.id));if(k)r('layers','Card',rang(k.m)[0],()=>VDO.tilkort(x.m));if(!o&&iKo(x)<0)r('list','Add to Up next','',()=>leggIKo(x.n));return H;
+}
+/* ---------- Sidene og innstillingene ---------- */
+const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Your week','calendar','Overview',gaaTil('uka')],['Coming up','flag','Overview',gaaTil('snart')],['Your hunt','layers','Cards',gaaTil('jakten')],['Two games','versus','Games',gaaTil('to')],
+  ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line'],['bilder','Screenshots','image']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
+  ...[['norge','Across Norway','map-pin'],['market','Game Market','trending-up'],['league','League','trophy'],['fantasy','Fantasy','star'],['pass','Battle pass','flame']].map(([k,n,i])=>[n,i,'Challenges',()=>{DO.fane(k);gaaTil('challenges')()}])];
+// Navnene på innstillingene leses fra siden selv, så de alltid er de samme.
+function sokInnst(){const t=document.createElement('template');t.innerHTML=V.innstillinger()[3];return[...t.content.querySelectorAll('.row')].map(r=>r.querySelector('label')?.textContent.trim()).filter(Boolean)}
+const tilInnst=n=>()=>{gaaTil('innstillinger')();setTimeout(()=>{const r=[...document.querySelectorAll('.set .row')].find(r=>r.querySelector('label')?.textContent.trim()===n);if(!r)return;r.scrollIntoView({block:'center'});r.classList.add('lys');setTimeout(()=>r.classList.remove('lys'),2500)},80)};
+/* ---------- Programmer og grupper ---------- */
+const apentNaa=a=>erApen({n:a.n,u:a.u||'app:'+a.id})?'Open now':'';
+const progRad=(n,u,b,h,f)=>[b,n,h,f,{pluss:{n,u},valg:()=>[[sokSy('play'),'Open','',f],...(own&&erApen({n,u})?[[sokSy('maximize'),'Go to its window','',()=>hopp(n)]]:[]),[sokSy('plus'),'Add to a group','',()=>gruppeValg({n,u}),{bli:true}],...(has(store.apps,n)?progValg(n).map(([i,t,g])=>[sokSy(i),t,'',g]):[])]}];
+function finnTreff(m,q){
+  const L=store.links.filter(l=>m(l.n)),S=nSkjult(),B=bibliotek().filter(x=>m(x.n)&&!S(x.n)&&!S(x.m||x.n)&&(x.min>=1||x.k.length)).sort((a,b)=>begynner(q,b.n)-begynner(q,a.n)||b.min-a.min||b.sist-a.sist),X=B.slice(0,4),sett=new Set([...L.map(l=>likt(l.n)),...B.flatMap(navnene)]),
+    G=X.map(x=>[spillIko(x),x.n,x.min>=1?timerTekst(x.min):'Not played yet',tilSide(sideFor(x)),{valg:()=>sokValg(x)}]);if(B.length===1)G.push(...spillUnder(B[0]));
+  const grupper=[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(vis(g))))].slice(0,2).map(g=>[sokSy('play'),vis(g),`Open all ${store.links.filter(l=>l.g===g).length}`,()=>openAll(g)]);
+  return[['Games',G],['Open',[...L.filter(l=>!B.some(x=>navnene(x).includes(likt(l.n)))).map(l=>progRad(l.n,l.u,ico(l.n),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
+    ['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(m).map(n=>[sokSy('settings'),n,'Settings',tilInnst(n)])].slice(0,4)]].filter(g=>g[1].length);
+}
+/* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
+const SOKNETT=[['YouTube','https://www.youtube.com/results?search_query='],['Google','https://www.google.com/search?q='],['Reddit','https://www.reddit.com/search/?q=']],sokNettR=q=>SOKNETT.map(([n,u])=>[ico(n),n,'',()=>launch({n,u:u+encodeURIComponent(q)})]);
+const nettDel=(q,noe)=>['On the web',noe?[[sokSy('globe'),`Search the web for “${q}”`,'YouTube, Google or Reddit',()=>sokInn({ikon:sokSy('globe'),navn:q,H:sokNettR(q),sp:'Where do you want to search?'}),{bli:true}]]:sokNettR(q)];
+/* ---------- Før du skriver noe ---------- */
+// Programmene med et vindu åpent, de du bruker mest i dag først. Bare navnet på programmet vises, aldri tittelen.
+function apneNaa(){
+  if(demo)return['Google Chrome','Discord','Spotify','Visual Studio Code'];const S=nSkjult(),N=new Map;for(const n of Object.keys(store.apps)){const f=filnavn(n);if(f&&VINDU.has(f)&&!S(n)&&!/^(alt mulig|maya|electron|explorer|applicationframehost)$/.test(f)&&!SKIP.test(f))N.set(n,mins(0,'a:'+n))}
+  return rank(N).slice(0,5).map(x=>x[0]);
+}
+const hopp=n=>{if(demo)return say(`In the app on your PC, ${n} would come to the front.`);desk.fs.writeFile('hopp:',filnavn(n)).catch(()=>say(`Couldn’t find the window of ${vis(n)}. It may have been closed.`))};
+const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.includes('dark')&&!/light/.test(getComputedStyle(document.documentElement).colorScheme)||document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches;
+function tomtSok(){
+  const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
+  return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n))}])]]:[]),
+    ['Do something',[q?[ic('play'),`Start ${vis(q).toLowerCase()}`,'',()=>openAll(q)]:[ic('play'),'Set up game night','',()=>linkForm('Game night')],[ic('plus'),'New shortcut','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])],'svg4']];
+}
+/* ---------- Legg et program i en gruppe ---------- */
+function gruppeValg({n,u}){
+  const G=[...new Set(store.links.map(l=>l.g).filter(Boolean))],i=g=>store.links.some(l=>l.g===g&&(l.u===u||likt(l.n)===likt(n)));if(!G.length)G.push('Game night');
+  sokInn({ikon:ico(n),navn:n,sp:'Which group?',H:G.map(g=>[sokSy(i(g)?'check':'folder'),vis(g),i(g)?'Already there':fl(store.links.filter(l=>l.g===g).length,'shortcut'),()=>{if(i(g))return say(`${vis(n)} is already in ${vis(g)}.`);if(venterPåFil())return;const før=store.links;store.links=[...før,{id:uid(),n,u,g}];undone=()=>store.links=før;save();draw();say(`Added ${vis(n)} to ${vis(g)}.`,true)}])});
 }
