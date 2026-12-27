@@ -1,9 +1,9 @@
 /* Fanen AI på PC time: tiden i Claude og ChatGPT, ukene de vant, og prosjektene i Claude Code. Settes inn foran start.js av build.py. */
 // Navn på økter vises aldri. En økt heter når den begynte, og prosjektet er navnet på mappen, som MAYA alt leser.
-const PCFANER={pcover:'Overview',pcai:'AI'};
+const PCFANER={pcover:'Overview',pckal:'Calendar',pcdogn:'Through the day',pcai:'AI'};
 let pcFane='pcover',aiValgt='',aiAlle=false;
 const aiPer=()=>{const t=plabI();return/^(This|Last) /.test(t)?t[0].toLowerCase()+t.slice(1):t};
-const pcFaner=()=>`<div class="fnr pcfn" role="group" aria-label="PC time">${[['pcover','layout-grid'],['pcai','sparkles']].map(([k,i])=>`<button data-do="pcfane" data-id="${k}" aria-pressed="${pcFane===k}">${ic(i)}${PCFANER[k]}</button>`).join('')}</div>`;
+const pcFaner=()=>`<div class="fnr pcfn" role="group" aria-label="PC time">${[['pcover','layout-grid'],['pckal','calendar'],['pcdogn','clock'],['pcai','sparkles']].map(([k,i])=>`<button data-do="pcfane" data-id="${k}" aria-pressed="${pcFane===k}">${ic(i)}${PCFANER[k]}</button>`).join('')}</div>`;
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid'){pcFane='pcover';aiValgt='';aiAlle=false}});
 // De to du bruker mest. Claude og ChatGPT er med til andre har mer tid.
 function aiPar(){const T=group(Math.max(0,age()),0,'c:AI','a');for(const n of['Claude','ChatGPT'])if(!T.has(n)&&catOf(n)!==HIDE&&(!has(store.apps,n)||catOf(n)==='AI'))T.set(n,0);const R=n=>n==='Claude'?0:n==='ChatGPT'?1:2;return rank(T).slice(0,2).map(x=>x[0]).sort((a,b)=>R(a)-R(b))}

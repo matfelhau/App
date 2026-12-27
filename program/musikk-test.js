@@ -8,7 +8,7 @@ var fil=await StorageFile.GetFileFromPathAsync(args[0]);c.IsEnabled=c.IsPlayEnab
 void Tid(){c.UpdateTimelineProperties(new SystemMediaTransportControlsTimelineProperties{StartTime=TimeSpan.Zero,MinSeekTime=TimeSpan.Zero,Position=TimeSpan.FromSeconds(p),EndTime=TimeSpan.FromSeconds(200),MaxSeekTime=TimeSpan.FromSeconds(200)});start=DateTime.Now;}
 void Vis(){var d=c.DisplayUpdater;d.Type=MediaPlaybackType.Music;d.MusicProperties.Title="Blåbær "+n;d.MusicProperties.Artist="Østre “Kor”";d.Thumbnail=RandomAccessStreamReference.CreateFromFile(fil);d.Update();Tid();}
 c.ButtonPressed+=(_,e)=>{Console.WriteLine("trykk "+e.Button);if(e.Button==SystemMediaTransportControlsButton.Next){n++;p=0;Vis();}else if(e.Button==SystemMediaTransportControlsButton.Pause){p+=(DateTime.Now-start).TotalSeconds;c.PlaybackStatus=MediaPlaybackStatus.Paused;Tid();}else if(e.Button==SystemMediaTransportControlsButton.Play){c.PlaybackStatus=MediaPlaybackStatus.Playing;Tid();}};
-c.PlaybackStatus=MediaPlaybackStatus.Playing;Vis();Console.WriteLine("klar");Thread.Sleep(180000);`;
+c.PlaybackStatus=MediaPlaybackStatus.Playing;Vis();Console.WriteLine("klar");Thread.Sleep(900000);`;
 app.whenReady().then(async()=>{
   const m0=fs.mkdtempSync(path.join(fs.realpathSync.native(app.getPath('temp')),'musikk-')),f=path.join(m0,'bilde.png');fs.writeFileSync(f,nativeImage.createFromBitmap(Buffer.alloc(300*300*4,150),{width:300,height:300}).toPNG());
   fs.writeFileSync(path.join(m0,'s.csproj'),'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>Spotify</AssemblyName><TargetFramework>net8.0-windows10.0.19041.0</TargetFramework></PropertyGroup></Project>');fs.writeFileSync(path.join(m0,'p.cs'),SPILLER);
