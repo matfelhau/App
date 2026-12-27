@@ -9,7 +9,7 @@ const ned0=x=>nf(Math.floor(x+1e-6)),opp0=x=>nf(Math.ceil(x-1e-6));
 const FRI=new Set,MUSNAVN=new Map;let friSendt=null,friKlar=false;
 function musFri(m){
   if(m.k==='p')friKlar=true;if(m.k!=='t')return;
-  const px=+m.m;if(px>0){const d=day();d.mus=(d.mus||0)+px/PIKSLER;loggMus(d,px/PIKSLER);musDel(d,px/PIKSLER,m.q);dirty=true}
+  const px=pauset?0:+m.m;if(px>0){const d=day();d.mus=(d.mus||0)+px/PIKSLER;loggMus(d,px/PIKSLER);musDel(d,px/PIKSLER,m.q);dirty=true}
   const n=(m.n||'').toLowerCase(),w=who(m);if(n&&w)MUSNAVN.set(n,m.t?who({...m,t:''})?.[0]||w[0]:w[0]);if(!n||!friKlar)return;
   !w||m.t==='Minecraft'||/^(javaw?|applicationframehost)$/.test(n)||['Spill',HIDE].includes(catOf(w[0]))?FRI.delete(n):FRI.add(n);friSkriv();
 }
