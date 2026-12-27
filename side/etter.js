@@ -13,7 +13,7 @@ function etterVakt(){
   if(!own||!loaded||pauset)return;const G=playing(),nå=Date.now();
   if(G){if(etter?.sagt&&etter.n===G.n)winBort('okt');winBort('lukk');if(etter?.n!==G.n||etter.lukket)etter={n:G.n,lukket:0,sagt:false};return}
   if(!etter)return;if(spillApent(medNavn(etter.n))){etter.lukket=0;return}etter.lukket||=nå;
-  if(!etter.sagt&&nå-etter.lukket>=6e4){etter.sagt=true;oktVarsel(etter.n)}
+  prEtter(etter,nå);if(!etter.sagt&&nå-etter.lukket>=6e4){etter.sagt=true;oktVarsel(etter.n)}
   if(nå-etter.lukket>=GAP){etter=null;lukkSpor()}
 }
 // Høyst fem merkelapper, dem du bruker mest i spillet først. Windows har ikke plass til flere.

@@ -41,7 +41,7 @@ function finnTreff(m,q){
   // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
   const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
   return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
-    ['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(m).map(n=>[sokSy('settings'),n,'Settings',tilInnst(n)])].slice(0,4)]].filter(g=>g[1].length);
+    ['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(m).map(n=>[sokSy('settings'),n,'Settings',tilInnst(n)])].slice(0,4)]].filter(g=>g[1].length);
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
 const SOKNETT=[['YouTube','https://www.youtube.com/results?search_query='],['Google','https://www.google.com/search?q='],['Reddit','https://www.reddit.com/search/?q=']],sokNettR=q=>SOKNETT.map(([n,u])=>[ico(n),n,'',()=>launch({n,u:u+encodeURIComponent(q)})]);

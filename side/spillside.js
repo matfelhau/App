@@ -29,7 +29,7 @@ function spillside(){
     if(K.length<4&&i.long)K.push(['timer','ro','Longest session',dur(i.long),'',nearT(S.find(s=>s.m===i.long)?.s??S.findLast(s=>key(s.e).startsWith(sgTid))?.s??Date.now())]);
   }
   const valg=`<button class="bt ikon" data-do="sgvalg" id="sgvalg" aria-haspopup="menu" aria-label="Settings for this game" title="Settings for this game">${ic('settings')}</button>`;
-  return[vis(x.n),under,`${valg}<a class="bt" href="#${sideFra}">${FRA[sideFra]||'All games'}</a>`,topp+rad+(sgFane==='okter'?sgOktfane(x,S):sgFane==='bilder'?sgBildefane():(K.length?kpi(K):'')+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`))];
+  return[vis(x.n),under,`${valg}<a class="bt" href="#${sideFra}">${FRA[sideFra]||'All games'}</a>`,topp+rad+(sgFane==='okter'?sgOktfane(x,S):sgFane==='bilder'?sgBildefane():sgFane==='prest'?prInnhold(x,sgPrest()):(K.length?kpi(K):'')+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`))];
 }
 // Tegnes kortet på nytt mens du trykker, havner trykket på kortet i stedet for knappen. Derfor sees det etter hvor knappene ligger.
 const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});

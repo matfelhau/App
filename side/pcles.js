@@ -22,6 +22,6 @@ const foldKnapp=(id,lukket)=>`<button class="bt ikon fok" data-do="delfold" data
 function medFold(id,h){
   if(!FOLDES.includes(id)||!h)return h;
   if(foldet(id))return`<section class="lukd"><h2>${ODELER[id][0]}</h2><p class="el">${foldLinje[id]().map(([a,b])=>`<span>${esc(a)}${b?` <b>${esc(b)}</b>`:''}</span>`).join('')}</p>${foldKnapp(id,true)}</section>`;
-  const d=document.createElement('div');d.innerHTML=h;const t=d.querySelector('.t');if(!t)return h;let c=t.querySelector(':scope>.ctl');if(!c){c=document.createElement('div');c.className='ctl';c.append(...[...t.children].slice(1));t.append(c)}c.insertAdjacentHTML('beforeend',foldKnapp(id,false));return d.innerHTML;
+  const d=document.createElement('div');d.innerHTML=h;const t=d.querySelector('.t');if(!t)return h;let c=t.querySelector(':scope>.ctl');if(!c){c=document.createElement('div');c.className='ctl';c.append(...[...t.children].slice(1));t.append(c)}c.insertAdjacentHTML('afterbegin',foldKnapp(id,false));return d.innerHTML;
 }
 const FODO={delfold:id=>{store.fold=foldet(id)?store.fold.filter(x=>x!==id):[...(Array.isArray(store.fold)?store.fold:[]),id];if(!store.fold.length)delete store.fold;if(loaded)save();draw();document.querySelector(`[data-do=delfold][data-id="${id}"]`)?.focus({preventScroll:true})}};
