@@ -46,10 +46,10 @@ const prNaar=t=>t?fmt(t,{...SH,...(new Date(t).getFullYear()===new Date().getFul
 function prRader(x,g){
   const q=prSok.trim().toLowerCase(),A=(prVis==='klart'?prFaatt(g):prIgjen(g)).filter(o=>!q||(o.n+' '+o.d).toLowerCase().includes(q)),L=prAlle||q?A:A.slice(0,24);
   if(!A.length)return`<p class="m prtom">${q?'No achievement matches that.':prVis==='klart'?`None yet. ${nf(g.s.length)} to find.`:'You have them all.'}</p>`;
-  return`<div class="prl">${L.map(o=>{const b=o.t&&SBV.find(b=>Math.abs(b.t-o.t)<=12e4);return`<div>${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':`<span class="m">${prNaar(o.t)}<br>${prTimer(x,o.t)}</span>`}</div>`}).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
+  return`<div class="prl">${L.map(o=>{const b=o.t&&SBV.find(b=>Math.abs(b.t-o.t)<=12e4);return`<div>${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':(til=>`${til||'<span class="m">'}${prNaar(o.t)}<br>${prTimer(x,o.t)}${til?'</button>':'</span>'}`)(o.t?ptTil(o.t):'')}</div>`}).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
 }
 // Siden åpnes på nytt. Kommer du fra et treff i søket, åpnes fanen med det treffet.
-const prNull=()=>{prVis=prGaa?.igjen?'igjen':'klart';prSok=prGaa?.n||'';prAlle=false;if(prGaa)sgFane='prest';prGaa=null};
+const prNull=()=>{ptValgt='';ptAlle=false;prVis=prGaa?.igjen?'igjen':'klart';prSok=prGaa?.n||'';prAlle=false;if(prGaa)sgFane='prest';prGaa=null};
 // Et navn som bare er en kode, sier ingenting. Da vises ikke tallet.
 const prTallene=g=>{const N=new Map(g.n);return g.tall.map(([k,v])=>({k,v,n:(N.get(k)||'').trim()})).filter(o=>o.n&&o.n!==o.k&&/[a-z]/i.test(o.n)&&!/^\w*_\w*$/.test(o.n))};
 function prFane(x,g){
@@ -59,9 +59,6 @@ function prFane(x,g){
   const reise=n?`<div class="prr" style="--k:${kol}">${V.map((o,i)=>`<div data-tip="${esc(o.n)}\n${prNaar(o.t)}">${prIkon(o)}<span class="m">${prTimer(x,o.t).replace(/ in.*$/,'')||prNaar(o.t)}</span></div>`).join('')}${alt?'':`<div class="ute"><i class="pri">${ic('flag')}</i><span class="m">All ${nf(g.s.length)}</span></div>`}</div>`:'';
   return`<section>${hdr('Your journey',`${nf(F.length)} of ${fl(g.s.length,'achievement')}${m}`,`<div class="ctl prv"><input class="in" type="search" id="prq" placeholder="Search achievements" aria-label="Search achievements" value="${esc(prSok)}" autocomplete="off"><div class="ss" role="group" aria-label="Achievements"><button data-do="prdel" data-id="klart" aria-pressed="${prVis==='klart'}">Got</button><button data-do="prdel" data-id="igjen" aria-pressed="${prVis!=='klart'}">Left, ${nf(g.s.length-F.length)}</button></div></div>`)}${reise}<div id="prl">${prRader(x,g)}</div></section>`+
     (T?prTallfelt(g):`<section class="m prtom">From Steam, updated ${prSist(g.t)}</section>`);
-}
-function prTallfelt(g){
-  const T=prTallene(g),h=g.h.at(-1)?.[1];return`<section>${hdr('Numbers from the game',`From Steam, updated ${prSist(g.t)}`)}<div class="prt">${T.slice(0,12).map(o=>`<div><span class="m el" title="${esc(o.n)}">${esc(o.n)}</span><b>${nf(o.v,o.v%1?1:0)}</b>${h&&Number.isFinite(h[o.k])&&o.v>h[o.k]?`<span class="m">${nf(o.v-h[o.k],1)} more than last time</span>`:''}</div>`).join('')}</div></section>`;
 }
 const prSist=t=>`${sbDag(t)} at ${sbKlokke(t)}`;
 // Små merker på kurven i ukene du fikk noe. Peking viser hva.

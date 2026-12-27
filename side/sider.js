@@ -3,7 +3,7 @@ const V={
 challenges:()=>utfordringer(),
 uka:()=>ukeside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),
-to:()=>toSide(),graf:()=>egenSide(),snart:()=>snartSide(),
+to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();

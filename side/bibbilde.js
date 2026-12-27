@@ -26,7 +26,7 @@ function bvFlytt(id,form='s'){
 }
 /* Snarveien. Bildet er omslaget, beskåret til en firkant. */
 async function lsIkon(x){
-  try{const i=staaBilde(x)||motiv(x.m||x.n,spillSti(x))[0];if(!i)return'';const c=document.createElement('canvas'),g=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight,s=Math.min(w,h);c.width=c.height=256;g.imageSmoothingQuality='high';g.drawImage(i,(w-s)/2,(h-s)*.3,s,s,0,0,256,256);return c.toDataURL('image/png')}catch{return''}
+  try{const i=staaBilde(x)||motiv(x.m||x.n,spillSti(x))[0];if(!i)return'';const c=document.createElement('canvas'),g=c.getContext('2d'),w=i.naturalWidth,h=i.naturalHeight,s=Math.min(w,h);c.width=c.height=256;g.imageSmoothingQuality='high';g.drawImage(i,(w-s)/2,(h-s)*.3,s,s,0, 0,256, 256);return c.toDataURL('image/png')}catch{return''}
 }
 async function lsLag(x,hvor,bytt=false){
   if(demo)return say('In the app on your PC, you get a shortcut now.');const sted=hvor==='start'?'the Start menu':'your desktop',e=x.v||{};
