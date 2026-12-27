@@ -1,15 +1,16 @@
 /* ---------- Samlekort. Timene avgjør rammen, og samme tegning brukes på skjermen og i bildefilen. ---------- */
 const RANG=[['Holo',250,'#6d5cf0',['#ffd1f0','#c9d6ff','#b8fff0','#fff6b8','#ffc6d9','#cdbdff']],['Gold',100,'#a8740c',['#fff0b8','#e2b23c','#fff3c4','#c98f1c']],['Silver',50,'#5d6470',['#fff','#b4bbc6','#f6f8fa','#959ca8']],['Bronze',10,'#94542a',['#ffe0c8','#c07a48','#f6cdae','#9c5a2e']]];
 const TOM=['In progress',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
-function samling(){
-  const T={};for(const k of Object.keys(store.days).sort())for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||catOf(n)!=='Spill')continue;const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
-  for(const s of store.sess)if(has(T,s.n))T[s.n].long=Math.max(T[s.n].long,s.m);
+function samling(y=''){ // y er et år, eller tomt for alt som er målt
+  const T={};for(const k of Object.keys(store.days).sort())if(k.startsWith(y))for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||catOf(n)!=='Spill')continue;const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
+  const fra=y?+new Date(+y,0,1):0,til=y?+new Date(+y+1,0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
+  for(const s of store.sess)if(has(T,s.n))T[s.n].long=Math.max(T[s.n].long,del(s));
   return Object.values(T).sort((a,b)=>b.m-a.m);
 }
 // Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
-const BIL=new Map,bilde=(k,hent)=>{if(!BIL.has(k)){BIL.set(k,null);Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|x-icon|svg\+xml)[;,]/.test(u))return;const i=new Image;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(()=>{})}return BIL.get(k)};
-const motiv=n=>{
-  const p=own&&has(store.apps,n)?store.apps[n].p:'',i=p&&bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];
+const BIL=new Map,bilde=(k,hent)=>{if(!BIL.has(k)){BIL.set(k,null);Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return;const i=new Image;i.onload=()=>{BIL.set(k,i);clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(()=>{})}return BIL.get(k)};
+const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
+  const p=own?sti:'',i=p&&bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];
   const l=p&&bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2];
   const g=has(GLYPH,n)?GLYPH[n][0]:'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
@@ -23,12 +24,12 @@ function tegn(x,W){
   if(r==='Holo'){c.globalAlpha=.62;c.globalCompositeOperation='color-dodge';c.fillStyle=grad(c.createLinearGradient(p,ay,p+iw,ay+iw),['#ff7ad9','#7a9bff','#6bffe0','#fff27a','#ff8ab0']);c.fillRect(p,ay,iw,iw);c.globalCompositeOperation='source-over';c.fillStyle='#fff';for(let i=0;i<26;i++){const q=p+(i*.618%1)*iw,t=ay+(i*.7549%1)*iw,z=(1.5+i%4)*k;c.globalAlpha=.35+i%3*.25;c.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4,l=j%2?z*.7:z*2;c.lineTo(q+Math.cos(a)*l,t+Math.sin(a)*l)}c.fill()}c.globalAlpha=1}
   c.shadowColor='#00000055';c.shadowOffsetY=6*k;c.shadowBlur=ekte?14*k:0;if(img){const S=iw*[.62,.54,.34][ekte];c.globalAlpha=vei?.75:1;c.imageSmoothingQuality='high';c.drawImage(img,X-S/2,Y-S/2,S,S)}c.restore();
   const l=p+11*k,R=W-l;c.font=`600 ${11.5*k}px Geist,"Segoe UI",sans-serif`;const rw=c.measureText(r).width;txt(r,R,p+top/2+k,11.5,rc,600,'right');txt(x.n,l,p+top/2+k,14.5,'#1b1b1f',600,'left',R-l-rw-8*k);
-  const fy=ay+iw,fh=H-p-fy,D=[[Math.round(x.m)<600?kdur(x.m):`${nf(Math.floor(Math.round(x.m)/60))} h`,'played'],[String(x.best),x.best===1?'day in a row':'days in a row'],[x.long?kdur(x.long):'–','longest session']];
+  const fy=ay+iw,fh=H-p-fy,D=[[Math.round(x.m)<600?kdur(x.m):`${nf(Math.floor(Math.round(x.m)/60))} h`,'played'],[String(x.best),x.best===1?'day in a row':'days in a row'],[x.long?kdur(x.long):'–','longest session']].slice(0,x.serie&&!x.long?2:3);
   const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,'#74747d',400);q+=w[i]+gap});c.restore();
   e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours played, ${fl(x.best,'day')} in a row, longest session ${x.long?dur(x.long):'unknown'}`);return e;
 }
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
 const kort=(x,stor,v='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
-const settInn=()=>document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e));
+const settInn=()=>{settBilder();document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e))};
 
