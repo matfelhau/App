@@ -85,6 +85,11 @@ span.st::before{content:"";width:5px;height:5px;border-radius:var(--d-hjorne);ba
 select.st{border:0;cursor:pointer;height:var(--d-liten);max-width:180px}
 select.st option::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:var(--d-hjorne);background:var(--c)}
 
+/* BLOKKER: tid i et program, class="blokk" og --q = fargen. Flaten er nøytral, og fargen er en smal kant nederst, så ikonet står rent med like mye luft rundt. */
+.blokk{display:grid;place-items:center;padding:0 0 3px;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--ink) 8%,var(--card))!important;box-shadow:inset 0 -3px 0 var(--q),inset -1px 0 0 var(--card);color:var(--ink);overflow:hidden}
+button.blokk:hover{background:color-mix(in srgb,var(--ink) 14%,var(--card))!important}
+.blokk .app{width:22px;height:22px;flex:none;margin:0;border-radius:5px;box-shadow:none;filter:none}.blokk .app svg.i{width:13px;height:13px}
+
 /* MENYER (.meny): et trykk gjør noe. Knappene ligger rett inni. valgt = aria-pressed, og får en hake (ikke når raden har sin egen avkryssing først). skille = <hr>. */
 .meny,#smeny{display:grid;gap:1px;min-width:190px;padding:6px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);box-shadow:var(--d-skygge)}
 #smeny{position:fixed;z-index:30}
