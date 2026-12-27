@@ -7,10 +7,10 @@ function sokDeler(q){
   if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||h[1].toLowerCase().includes(q))]]};if(!q)return{G:tomtSok()};
   const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
   const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[[A.under||'',A.H]]}}
-  return{G:[...T,nettDel($('q').value.trim(),T.length>0)]};
+  return{G:nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
-  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''}">${b}<b class="el">${esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Add to a group">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
+  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Add to a group">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
 }
 function find(){
   const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokI=q||sokVed?0:-1}sokI=Math.min(sokI,hits.length-1);let i=0;

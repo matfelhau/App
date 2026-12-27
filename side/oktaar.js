@@ -89,4 +89,4 @@ function pleierBegynne(L){
   const m=mid2(A.map(M));return pbSvar=m===null?null:{m,h:mid2(helg.map(M)),u:mid2(A.filter(s=>!helg.includes(s)).map(M))};
 }
 const pbStrek=L=>{const p=pleierBegynne(L);if(!p)return'';const k=m=>tidTekst(Math.round(m/5)*5%1440);return`<u class="opb" style="left:${(p.m/1440*100).toFixed(2)}%" data-tip="You usually start at ${k(p.m)}${p.u!==null?`\nWeekdays\t${k(p.u)}`:''}${p.h!==null?`\nWeekends\t${k(p.h)}`:''}"></u>`};
-OADO.oktpc=()=>{store.oktpc=store.oktpc===false?undefined:false;save();draw()};
+Object.assign(OADO,{oktpc:()=>{store.oktpc=store.oktpc===false?undefined:false;save();draw()}});
