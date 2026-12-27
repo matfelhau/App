@@ -41,7 +41,7 @@ function spillKnapp(x,stor=false){
   return b('spillstart',ic('play')+'Play',`aria-label="Play ${esc(x.n)}"`);
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
-const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):`${nf(Math.floor(x.min/60))} h`:'No time yet',x.v?.b].filter(Boolean).join(', ');
+const spillTimer=x=>[x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):'No time yet',x.v?.b].filter(Boolean).join(', ');
 // Ikonet står bare én gang: på flaten når spillet ikke har bilde, ellers ved navnet. Et spill du ikke har prøvd, er dempet.
 const spillKort=(x,under,knapp=spillKnapp(x))=>`<article class="spk${x.min<1&&!kjorer(x)?' usp':''}" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillBilde(x)?spillIko(x):''}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${knapp}</div></article>`;
 const butikkListe=L=>{const B=Object.keys(BUTIKK).filter(b=>L.some(x=>x.k.some(e=>e.b===b)));return B.length>1?B.slice(0,-1).join(', ')+' and '+B.at(-1):B[0]||''};
@@ -79,7 +79,7 @@ function menyValg(x,rad=[]){
 const progValg=n=>[['timer','See PC time',()=>{location.hash='pc-tid'}],['layers','Change its type',typene],['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 function meny(V,X,Y){
   $('smeny')?.remove();const m=document.createElement('div');m.id='smeny';m.setAttribute('role','menu');
-  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f,o={}]=v,b=document.createElement('button'),s=document.createElement('span');b.innerHTML=i[0]==='<'?i:ic(i);s.className='el';s.textContent=t;b.append(s);b.setAttribute('role',o.paa===undefined?'menuitem':'menuitemcheckbox');if(o.h)b.insertAdjacentHTML('beforeend',`<span class="m">${esc(o.h)}</span>`);if(o.valgt)b.setAttribute('aria-current','true');if(o.paa!==undefined){b.setAttribute('aria-checked',o.paa);b.insertAdjacentHTML('beforeend','<i class="smb"></i>')}b.onclick=()=>{m.remove();f()};m.append(b)}
+  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f,o={}]=v,b=document.createElement('button'),s=document.createElement('span');b.innerHTML=i[0]==='<'?i:i?ic(i):'<i></i>';s.className='el';s.textContent=t;b.append(s);b.setAttribute('role',o.paa===undefined?'menuitem':'menuitemcheckbox');if(o.h)b.insertAdjacentHTML('beforeend',`<span class="m">${esc(o.h)}</span>`);if(o.valgt)b.setAttribute('aria-current','true');if(o.paa!==undefined){b.setAttribute('aria-checked',o.paa);b.insertAdjacentHTML('beforeend','<i class="smb"></i>')}b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
@@ -88,7 +88,7 @@ function menyFor(e){
   if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e);if(kø)return kø;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
   if(!k&&d.dataset.prog!==undefined)return progValg(d.dataset.prog);const id=k?k.dataset.id:d.dataset.spill,x=finnSpill(id)||medNavn(id);return x.k.length||x.m||/^k:/.test(id)?menyValg(x,radMeny(e)):null;
 }
-document.addEventListener('contextmenu',e=>{const V=menyFor(e.target);if(!V)return;e.preventDefault();const r=e.target.getBoundingClientRect();if(!venterPåFil())meny(V,e.clientX||r.x+20,e.clientY||r.y+20)});
+document.addEventListener('contextmenu',e=>{let V=mestMeny(e.target,menyFor(e.target));if(!V&&page==='oversikt'&&!oppRed&&e.target.closest?.('#view,.hd')&&!e.target.closest('input,textarea'))V=[['pencil','Edit Overview',OPPDO.oppred]];if(!V)return;e.preventDefault();const r=e.target.getBoundingClientRect();if(!venterPåFil())meny(V,e.clientX||r.x+20,e.clientY||r.y+20)});
 addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const K=[...m.querySelectorAll('button')],i=K.indexOf(document.activeElement);if(e.key==='Escape'||e.key==='Tab')m.remove();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});

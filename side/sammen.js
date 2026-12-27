@@ -4,7 +4,7 @@ const sammeSom=n=>has(store.samme||{},n)?store.samme[n]:n;
 // Flytter alt som er målt på ett navn, over til et annet. Brukes også når appen lærer det riktige navnet på et spill.
 function flyttSpill(s,g,n){
   for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}const q=s.days[k]?.mp;if(q&&has(q,g)){q[n]=(has(q,n)?q[n]:0)+q[g];delete q[g]}}
-  sgFlytt(s,g,n);for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}
+  sgFlytt(s,g,n);for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}if(s.mestbort&&has(s.mestbort,g)){s.mestbort={...s.mestbort,[n]:s.mestbort[g]};delete s.mestbort[g]}
 }
 // Timene før MAYA som ikke kom fra Steam. Er de skrevet inn på et Steam-spill før timene er hentet, er det Steam sine timer, og de byttes ut når de hentes.
 const egneTimer=x=>{const n=foer(x.m)?x.m:x.n;return store.steam?.includes(n)?haand(n):!store.steam&&x.k.some(e=>e.b==='Steam')?0:foer(n)};
@@ -21,7 +21,7 @@ function slaaSkjema(a,b){
   $('dlg').innerHTML=`<form id="slf"><h2>Merge two games?</h2><div class="slp"><span>${spillIko(a)}<b class="el">${esc(a.n)}</b><span class="m">${spillTimer(a)}</span></span>${ic('chevron-right')}<span>${spillIko(b)}<b class="el">${esc(b.n)}</b><span class="m">${spillTimer(b)}</span></span></div><p class="m">They become one game called ${esc(b.n)}, with ${timerTekst(a.min+b.min)} in total. Time you play in either one is counted there from now on. They can’t be split again later.</p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Merge</button></div></form>`;
   $('slf').onsubmit=e=>{e.preventDefault();$('dlg').close();const x=finnSpill(a.id),y=finnSpill(b.id);if(kanSlaas(x,y)&&!venterPåFil())slaaSammen(x,y)};$('dlg').showModal();
 }
-const timerTekst=m=>m<1?'no time':m<600?dur(m):`${nf(Math.floor(m/60))} h`;
+const timerTekst=m=>m<1?'no time':m<600?dur(m):heleTimer(m);
 // Mappen spillet ligger i: den butikken oppgir, ellers der programfilen ligger.
 const spillMappe=x=>{const d=x.v?.s==='ok'&&x.v.d||x.k.find(e=>e.s==='ok'&&e.d)?.d||spillSti(x).replace(/\\[^\\]*$/,'');return/^[a-z]:\\[^"<>|?*]*$/i.test(d)?d:''};
 function aapneMappe(x){const d=spillMappe(x);if(!d)return;if(demo)return say('In the app on your PC, the folder would open now.');desk.childProcess.spawn('explorer.exe',[d]).on('error',e=>say('Couldn’t open the folder: '+grunn(e)))}
