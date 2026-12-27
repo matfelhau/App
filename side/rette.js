@@ -24,12 +24,15 @@ function leggTilbake(n,R){for(const[k,r,ut,H]of R){const d=day(+from(k));d.a[n]=
 function lesKlokke(t){const m=/^\s*(\d{1,2})(?:[:. ]?(\d{2}))?\s*(?:([ap])\.?m\.?)?\s*$/i.exec(t);if(!m)return null;let h=+m[1];const q=+(m[2]||0);if(m[3]){if(h<1||h>12)return null;h=h%12+(/p/i.test(m[3])?12:0)}return h<24&&q<60?[h,q]:null}
 // Tidspunktet inne i økta med dette klokkeslettet, eller null. Går økta over midnatt, prøves begge dagene.
 function inniOkta(x,[h,q]){for(let d=from(key(x.e));key(+d)>=key(x.s);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)){const t=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,q);if(klok(t)===klok(x.e)&&Math.abs(t-x.e)<6e4)return x.e;if(t<x.e&&t>x.s)return t}return null}
+// Tiden mellom to tidspunkter i økta, uten pausene. x.b er pausene, [fra, til], når de er kjent.
+const aktiv=(x,a,b)=>Math.max(0,b-a)-add((Array.isArray(x.b)?x.b:[]).map(([p,q])=>Math.max(0,Math.min(b,q)-Math.max(a,p))));
 const pagar=x=>playing()?.n===x.n&&Date.now()-x.e<GAP&&store.sess.findLast(y=>y.n===x.n)===x;
 function rettSlutt(x,t){
   const k=lesKlokke(t);if(!k)return'Write the time like 21:30.';const e=inniOkta(x,k);if(e===x.e)return'';
   if(!e)return`Choose a time between ${klok(x.s)} and ${klok(x.e)}. You can take time away, but not add any.`;
-  const før=x.e,m=x.m*(før-e)/Math.max(1,før-x.s);if(x.m-m<1)return'Less than a minute would be left. Delete the session instead.';
-  const R=trekk(x.n,e,før,m);x.e=e;x.m-=m;undone=()=>{x.e=Math.max(x.e,før);x.m+=m;leggTilbake(x.n,R)};save();say(`${x.n} ended at ${klok(e)}. ${dur(m)} taken away.`,true);return'';
+  const før=x.e,b=x.b,m=x.m*aktiv(x,e,før)/Math.max(1,aktiv(x,x.s,før));if(x.m-m<1)return'Less than a minute would be left. Delete the session instead.';
+  const R=trekk(x.n,e,før,m);x.e=e;x.m-=m;if(Array.isArray(b))x.b=b.filter(p=>p[0]<e).map(([p,q])=>[p,Math.min(q,e)]);
+  undone=()=>{if(Array.isArray(b))x.b=[...b,...x.b.filter(p=>p[1]>før).map(([p,q])=>[Math.max(p,før),q])];x.e=Math.max(x.e,før);x.m+=m;leggTilbake(x.n,R)};save();say(`${x.n} ended at ${klok(e)}. ${dur(m)} taken away.`,true);return'';
 }
 function slettOkt(x){
   const pågår=pagar(x),R=trekk(x.n,x.s,Math.max(x.e,x.s+1),x.m);store.sess.splice(store.sess.indexOf(x),1);slettet={x,R,k:key(x.s)};if(pågår)cur.s=Date.now();undone=null;say('');save();
@@ -37,7 +40,7 @@ function slettOkt(x){
 function angreSlett(){
   if(!slettet)return;const{x,R}=slettet;slettet=null;leggTilbake(x.n,R);
   // Spillet kan ha fortsatt i en ny økt etterpå. Da var det den samme.
-  const y=store.sess.find(y=>y.n===x.n&&y.s>=x.e-1e3&&y.s-x.e<GAP);if(y){store.sess.splice(store.sess.indexOf(y),1);x.e=y.e;x.m+=y.m;if(!x.k&&y.k)x.k=y.k}
+  const y=store.sess.find(y=>y.n===x.n&&y.s>=x.e-1e3&&y.s-x.e<GAP);if(y){store.sess.splice(store.sess.indexOf(y),1);if(Array.isArray(x.b))x.b=[...x.b,[x.e,y.s],...(y.b||[])];x.e=y.e;x.m+=y.m;if(!x.k&&y.k)x.k=y.k}
   store.sess.push(x);store.sess.sort((a,b)=>a.s-b.s);save();
 }
 const tidFelt=x=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(x.n)} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}–${klok(x.e)}</button>`;

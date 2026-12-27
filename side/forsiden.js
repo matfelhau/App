@@ -54,9 +54,9 @@ function apneProgram(n){
   const a=finn(vis(n));launch({n:vis(n),u:a?'app:'+a.id:has(NETT,n)?NETT[n]:store.apps[n]?.p||''});
 }
 function mestListe(k){
-  const time=timeV>=0,D=time?new Map(progTimer(k).map(([n,o])=>[n,o[timeV]||0])):group(k,k,'','a'),U=time?new Map:group(Math.min(k+6,Math.max(k,age())),k,'','a'),idag=rank(D).filter(x=>x[1]>=1),R=(idag.length||time?idag:rank(U).filter(x=>x[1]>=1)).slice(0,5),L=R.map(x=>x[0]),M=R[0]?.[1];
+  const f=filt?'c:'+filt:'',time=timeV>=0,D=time?new Map(progTimer(k).filter(([n])=>!filt||catOf(n)===filt).map(([n,o])=>[n,o[timeV]||0])):group(k,k,f,'a'),U=time?new Map:group(Math.min(k+6,Math.max(k,age())),k,f,'a'),idag=rank(D).filter(x=>x[1]>=1),R=(idag.length||time?idag:rank(U).filter(x=>x[1]>=1)).slice(0,5),L=R.map(x=>x[0]),M=R[0]?.[1];
   const rad=([n,m])=>{const op=!time&&foldP===n,d=idag.length?m:0,kn=kanApne(n);return`<div class="${hueC(catOf(n))} ${op?'op':''}">${kn?`<button class="apk" data-do="aapne" data-id="${esc(n)}" data-tip="Open ${esc(vis(n))}">${ico(n)}<i>${ic('arrow-up-right')}</i></button>`:ico(n)}<b class="el">${catOf(n)==='Spill'?tilSpill(n):esc(vis(n))}</b>${time?`<span>${dur(m)}</span>`:`<button class="mtd" data-do="fold" data-id="${esc(n)}" aria-expanded="${op}" aria-label="${esc(vis(n))}, ${d?dur(d):'not used'}. Show the last 7 days">${d?dur(d):'–'}</button><b class="mu7">${dur(U.get(n)||0)}</b>`}${bar(m/M*100)}${op?folden(k,n):''}</div>`};
-  const topp=time?hdr(`${p2(timeV)}:00 to ${p2((timeV+1)%24)}:00`,`${dur(hver(k)[timeV])} on the PC`,'<button class="bt" data-do="time" data-id="-1">Whole day</button>'):hdr('Most used','','<a class="bt" href="#pc-tid">Show more</a>');
+  const topp=time?hdr(`${p2(timeV)}:00 to ${p2((timeV+1)%24)}:00`,`${dur(hver(k)[timeV])} on the PC`,'<button class="bt" data-do="time" data-id="-1">Whole day</button>'):hdr(filt?`Most used ${{Spill:'games',AI:'AI'}[filt]}`:'Most used','','<a class="bt" href="#pc-tid">Show more</a>');
   return{L,h:topp+(L.length?`${time?'':`<div class="muh" aria-hidden="true"><span>${k?fmt(dayAt(k),SH):'Today'}</span><span>7 days</span></div>`}<div class="mu ${time?'en':''}">${R.map(rad).join('')}</div>`:empty(time&&!kjentTime(k)?'MAYA didn’t keep track of each program by the hour back then, only the total.':'The programs you use show up here.'))};
 }
 // Uka til ett program, under raden.
