@@ -17,7 +17,7 @@ function faNavn(t){
   const s=FASIDER[p]||PAGES.find(q=>q[0]===p)?.slice(1);return s?[s[0],ic(s[1])]:['Overview',ic('layout-grid')];
 }
 // Fanen for et spill som er skjult eller borte, tas bort. Den du er på, blir stående til du går videre.
-const faFinnes=(t,SK)=>{if(!t.h.startsWith('spill/'))return true;try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return!!(x.m||x.k.length)&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}};
+const faFinnes=(t,SK)=>{if(!t.h.startsWith('spill/'))return true;try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return!!(x.m||x.k.length||komSpill(x.n))&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}};
 // Der MAYA åpner: fanen du sto på sist. Er «Open MAYA where you left off» av, begynner du på nytt med Overview.
 function faStart(){
   if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;return t.h;

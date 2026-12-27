@@ -6,7 +6,7 @@ const mock=fs.readFileSync(S+'test.js','utf8').match(/const mock=(\(seed\)=>\{[\
 const DATA={v:1,imported:true,hide:[],off:false,sess:[],gratissett:[],links:[l('1','Discord','app:discord'),l('2','Spotify','app:spotify'),l('3','Valheim','spill:Valheim')],apps:{Valheim:{c:'Spill'},Discord:{c:'Prat'}},days:{'2026-12-26':{a:{Valheim:75,Discord:20},h:Array(24).fill(0),ai:[]}}};
 const GRATIS=['Ember Crown','Little Harbour'].map((n,i)=>({id:String(i),n:n+' (Epic Games) Giveaway',u:'https://www.gamerpower.com/open/x',p:'PC, Epic Games Store',e:'2026-12-31 23:59:00',t:'Game'}));
 const GJOR={
-  skriv:async(p,v,t)=>{await p.click(v);await p.fill(v,t)},trykk:(p,v)=>p.click(v),
+  skriv:async(p,v,t)=>{await p.click(v);await p.fill(v,t)},trykk:(p,v)=>p.click(v),valg:(p,v,x)=>p.selectOption(v,x),
   dra:(p,a,b)=>p.evaluate(([a,b])=>{const f=document.querySelector(`#nav a[data-nk="${a}"]`),t=document.querySelector(`#nav a[data-nk="${b}"]`),r=t.getBoundingClientRect(),o={bubbles:true,cancelable:true,dataTransfer:new DataTransfer,clientX:r.x+20,clientY:r.y+2};f.dispatchEvent(new DragEvent('dragstart',o));t.dispatchEvent(new DragEvent('dragover',o))},[a,b])};
 // Prøvetallene har Counter-Strike 2, som ikke er i bruk lenger. Bildene bruker et annet navn.
 const SIDE=S+'bilder-side.html';fs.writeFileSync(SIDE,fs.readFileSync(S+'index.html','utf8').replaceAll('Counter-Strike 2','Stardew Valley'));process.on('exit',()=>fs.rmSync(SIDE,{force:true}));

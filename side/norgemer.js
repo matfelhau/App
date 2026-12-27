@@ -64,7 +64,7 @@ function renskNorge2(o){
   if(o.egne===undefined)return;const S=new Set(KART.T.map(t=>likt(t.n)));o.egne=(Array.isArray(o.egne)?o.egne:[]).filter(e=>e&&typeof e.n==='string'&&e.n.trim()&&Number.isFinite(e.km)&&e.km>0&&e.km<REISE&&!S.has(likt(e.n))&&S.add(likt(e.n))).map(e=>({n:e.n.trim().slice(0,24),km:e.km})).slice(0,20);if(!o.egne.length)delete o.egne;
 }
 const NMDO={netp:i=>{const t=nTall(),E=t.s.nord?NETAPPER:[...NETAPPER].reverse(),nå=Math.max(0,E.slice(0,-1).findLastIndex(n=>t.s.km>=t.s.P.find(p=>p[0]===n)[1]-1e-9)),a=nEtp===null?nå:nEtp;nEtp=a===+i?-1:+i;draw()},
-  nny:()=>{nNy={q:'',km:0,n:'',kart:false};nSpor=null;draw();$('nnyq')?.focus()},nnyav:()=>{nNy=null;draw();$('nnyk')?.focus()},nnykart:()=>{nNy={q:'',km:0,n:nNy?.q||'',kart:true};nVis='kart';nGlobe=false;draw()},
+  nny:()=>{nNy={q:'',km:0,n:'',kart:false};nSpor=null;draw();$('nnyq')?.focus()},nnyav:()=>{nNy=null;draw();$('nnyk')?.focus()},nnykart:()=>{nNy={q:'',km:0,n:nNy?.q||'',kart:true};nVis='kart';nGlobe=false;draw();if(innerWidth<1180)document.querySelector('.nkart')?.scrollIntoView({block:'start'})},
   nstinn:n=>{const x=nSteder().find(s=>s.n===n);if(x&&!nHeter(n))nLeggTil(n,x.km)},nstmaal:j=>{const n=nSpor;nSpor=null;if(j)nTa(()=>{store.norge={...store.norge,maal:{n,tur:nTall().r.tur}}});else draw()},
   nstbort:n=>{const gml=store.norge;undone=()=>{store.norge=gml};if(nStopp===n)nStopp='';nTa(()=>{const{maal,...o}=store.norge;store.norge={...o,...(maal&&maal.n!==n?{maal}:{}),egne:nEgne().filter(e=>e.n!==n)}});say(`${n} is off the road.`,true)},
   nukev:k=>{nUkeV=k;draw()}};

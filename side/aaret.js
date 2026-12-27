@@ -83,7 +83,7 @@ function yTegn(vei=0){
 // Bildene settes inn som ferdige bilder, som ellers i appen.
 function yFyllInn(e){
   const X=new Map;for(const p of ySer)if(p.x)X.set(p.x.id,p.x);const finn=id=>{if(!X.has(id))X.set(id,bibliotek().find(x=>x.id===id));return X.get(id)};
-  for(const q of e.querySelectorAll('[data-yp]')){const x=finn(q.dataset.yp),i=x&&spillBilde(x);if(!i||q.dataset.ok)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;q.replaceChildren(k);q.dataset.ok=1}
+  for(const q of e.querySelectorAll('[data-yp]')){const x=finn(q.dataset.yp),i=x&&(q.clientWidth>BREDT?stortBilde:spillBilde)(x);if(!i||q.dataset.ok)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;q.replaceChildren(k);q.dataset.ok=1}
   for(const q of e.querySelectorAll('[data-yi]')){const x=finn(q.dataset.yi),[i,ekte]=x?motiv(x.m||x.n,spillSti(x)):[];if(!i||!ekte||q.dataset.ok)continue;const k=new Image;k.src=i.src;k.alt='';q.replaceChildren(k);q.dataset.ok=1}
   for(const q of e.querySelectorAll('[data-kort]'))q.prepend(KORT.get(q.dataset.kort).e);for(const q of e.querySelectorAll('[data-sb]')){q.synes=true;sbHent(q)}sbKjor();
 }
