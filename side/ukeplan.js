@@ -10,7 +10,8 @@ function renskSpilltid(s){
 const planTid=(k,n)=>{const T=store.spilltid?.[k];if(!T)return 0;const N=navnene(medNavn(n)),q=Object.keys(T).find(q=>N.includes(q));return q?T[q]:0};
 function planSettTid(k,n,m){const gml=store.spilltid,x=medNavn(n),N=navnene(x),T=Object.fromEntries(Object.entries(gml?.[k]||{}).filter(([q])=>!N.includes(q)));if(m)T[likt(vis(x.m||x.n))]=m;const A={...gml,[k]:T};if(!Object.keys(T).length)delete A[k];store.spilltid=Object.keys(A).length?A:undefined;return()=>store.spilltid=gml}
 // Flyttes et spill til en annen dag, følger tida med. Brukes av planPutt i kalplan.js.
-function planTidFlytt(k,n,fra){const gml=store.spilltid,m=fra&&planTid(fra,n);if(m){planSettTid(fra,n,0);planSettTid(k,n,m)}return()=>store.spilltid=gml}
+// En tid som lå igjen på dagen fra før, blir ikke med på en ny plan.
+function planTidFlytt(k,n,fra,ny){const gml=store.spilltid,m=fra?planTid(fra,n):0;if(m)planSettTid(fra,n,0);if(m||ny)planSettTid(k,n,m);return()=>store.spilltid=gml}
 // En vanlig økt av spillet, rundet til en halvtime.
 function upVanlig(x){const A=gameSess().filter(s=>s.n===x.m&&s.m>=10).slice(-20).map(s=>s.m).sort((a,b)=>a-b);return A.length>=3?Math.max(30,Math.min(UPMAKS,Math.round(A[A.length>>1]/30)*30)):0}
 const upDager=u=>Array.from({length:7},(_,i)=>pluss(u,i)),upHar=u=>{const s=kalSkjult();return upDager(u).some(k=>planSynlig(k,s).length)};
@@ -20,7 +21,7 @@ function upPutt(k,n,fra=''){
   if(k===fra)return;const x=medNavn(n);if(k<key(Date.now()))return say('That day has passed. Choose today or later.');if(planEr(k,x))return say(`${x.n} is there already.`);if(planPaa(k).length>=DAGMAKS)return say(`That day has ${DAGMAKS} games already.`);
   upGjor(()=>{const t=store.spilltid,u=planPutt(k,n,fra);if(!u)return null;if(!fra){const m=upVanlig(x);if(m)planSettTid(k,n,m)}return()=>{u();store.spilltid=t}},`${x.n} is planned for ${dagNavn(k)}.`);
 }
-function upTa(k,n){const x=medNavn(n);upGjor(()=>{const t=planSettTid(k,n,0),u=planBort(k,n);return()=>{t();u()}},`${x.n} is off ${dagNavn(k)}.`)}
+function upTa(k,n){const x=medNavn(n);upGjor(()=>planBort(k,n),`${x.n} is off ${dagNavn(k)}.`)}
 const upTidVelg=(k,n,m)=>upGjor(()=>planSettTid(k,n,m),`${medNavn(n).n}, ${m?dur(m):'no limit'} ${/^to/.test(dagNavn(k))?dagNavn(k):'on '+dagNavn(k)}.`);
 // Den samme ukedagen de neste åtte ukene, der det er plass.
 function upHver(k,n){const x=medNavn(n),m=planTid(k,n);upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(let i=1;i<8;i++){const q=pluss(k,7*i);if(!planEr(q,x)&&planPutt(q,n)&&m)planSettTid(q,n,m)}return()=>{store.spilldag=g;store.spilltid=t}},`${x.n} is planned every ${fmt(from(k),{weekday:'long'})} for eight weeks.`)}

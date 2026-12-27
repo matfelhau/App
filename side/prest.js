@@ -17,7 +17,8 @@ const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON
 const prHent=id=>prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
   try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
-    const p=prListe(r.p,2),tall=prListe(r.t,2),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
+    // Det Steam ikke svarte på, beholdes slik det var.
+    const p=r.p?prListe(r.p,2):g?.p||[],tall=r.t?prListe(r.t,2):g?.tall||[],før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
     PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
   catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
 }).then(n=>{if(page==='spill'&&sideNavn||page==='okt')soft();return n});
