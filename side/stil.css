@@ -606,4 +606,4 @@ img.app{filter:drop-shadow(0 0 1px light-dark(#0000,#ffffff70))}
 .pct{display:flex;align-items:center;gap:8px}.pcfo{display:flex;align-items:center;gap:5px;height:26px;padding:0 9px;border:1.5px dashed color-mix(in srgb,var(--c) 55%,var(--card));border-radius:var(--d-hjorne);font-size:13px;white-space:nowrap}.pcfo:hover{background:color-mix(in srgb,var(--c) 14%,var(--card))}.pcfo svg.i{width:13px;height:13px;stroke-width:2.4}
 .pcny{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 22px;border-top:1px solid var(--line)}.pcny b{font-weight:500}.pcny>div{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:200px}.pcny span{background:var(--fill);border-radius:var(--d-hjorne);padding:4px 9px;font-size:13px}.pcf{padding:10px 22px 14px;font-size:13px}
 .tp .lvk::after{color:inherit;opacity:.85}
-@media(max-width:600px){.tett table{min-width:0}.tett :is(th,td):nth-child(n+3){display:none}.pcny .bt{flex:1}}
+@media(max-width:600px){.tett table{min-width:0}.tett th:first-child{width:64%}.tett :is(th,td):nth-child(n+3){display:none}.pcny .bt{flex:1}}
