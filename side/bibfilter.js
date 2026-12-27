@@ -1,0 +1,92 @@
+/* Library: filteret og ordene i søket, gruppene og hyllene. Settes inn foran start.js av build.py. */
+// Ett filter med to innganger: det du velger i vinduet og det du skriver i søket, er de samme merkene. Gjelder til du lukker MAYA.
+const BFTOM=()=>({over:0,under:0,ikke:'',ram:'',gbo:0,gbu:0});
+let bfV=BFTOM(),bfNr=0;const BFTRINN=[0,1,5,10,25,50,100,200,500,1000];
+const BFIKKE={maaned:'Not played this month',aar:'Not played this year',aldri:'Never played'},bfMinst=()=>new Set(RANG.map(r=>r[0]));
+const bfTreff=(x,V=bfV)=>(!V.over||x.min>=V.over*60)&&(!V.under||x.min<V.under*60)&&(!V.ikke||(V.ikke==='aldri'?x.min<1&&!kjorer(x):!kjorer(x)&&!(x.sist&&key(x.sist).startsWith(key(Date.now()).slice(0,V.ikke==='aar'?4:7)))))&&(!V.ram||(bfRamme.get(x.m)||TOM)[0]===V.ram)&&(!V.gbo||x.gb>V.gbo)&&(!V.gbu||x.gb>0&&x.gb<V.gbu);
+let bfRamme=new Map;const bfRammer=()=>bfRamme=new Map(samling().map(g=>[g.n,rang(g.m)]));
+const bfMerker=(V=bfV)=>[...(V.over?[['over',`Over ${fl(V.over,'hour')}`]]:[]),...(V.under?[['under',`Under ${fl(V.under,'hour')}`]]:[]),...(V.ikke?[['ikke',BFIKKE[V.ikke]]]:[]),...(V.ram?[['ram',`${V.ram} card`]]:[]),...(V.gbo?[['gbo',`Over ${nf(V.gbo)} GB`]]:[]),...(V.gbu?[['gbu',`Under ${nf(V.gbu)} GB`]]:[])];
+const bfAntall=()=>bfMerker().length;
+// Å velge over fjerner under, og omvendt, for begge deler sammen gir ofte ingenting.
+const bfSett=o=>{const V={...bfV,...o};if(o.over)V.under=0;if(o.under)V.over=0;if(o.gbo)V.gbu=0;if(o.gbu)V.gbo=0;return V};
+// Det du skriver, blir forslag: «over 100 h», «under 20 gb», «not pl», «gold».
+function bfForslag(q){
+  q=q.trim().toLowerCase().replace(/\s+/g,' ');if(q.length<2)return[];const L=[],t=/^(over|more than|at least|under|less than)(?: (\d{1,5}))?(?: ?(h|hours?|hrs?|gb?|gigs?))?$/.exec(q);
+  if(t){const o=/^(under|less)/.test(t[1]),n=+t[2]||0,e=t[3]||'';if(!t[2]||n>0){if(!/^g/.test(e))L.push({[o?'under':'over']:n||(o?10:100)});if(!/^h/.test(e))L.push({[o?'gbu':'gbo']:n||(o?20:50)})}}
+  else{const A=[...Object.keys(BFIKKE).map(k=>[BFIKKE[k],{ikke:k}]),['Over 100 hours',{over:100}],['Under 10 hours',{under:10}],['Over 50 GB',{gbo:50}],['Under 20 GB',{gbu:20}],...RANG.map(r=>[r[0]+' card',{ram:r[0]}])];L.push(...A.filter(([t])=>t.toLowerCase().startsWith(q)||t.toLowerCase().startsWith('not '+q)).map(a=>a[1]))}
+  return L.slice(0,6);
+}
+const bfTekst=o=>bfMerker({...BFTOM(),...o})[0]?.[1]||'';
+let bfListe=[];
+const bfTa=i=>{const o=bfListe[i];if(!o)return;bfV=bfSett(o);bsok='';bfNr=0;draw();$('bsok')?.focus({preventScroll:true});bfTegn()};
+const bfNull=()=>{bfV=BFTOM();bsok='';bfNr=0;if(bvalg==='skjult')bibHusk('bvalg','inst');draw();bfTegn()};
+// Søkefeltet. Har du merker, får det en egen rad med merkene inni.
+function bfSok(A){
+  const M=bfMerker();bfListe=bvalg==='skjult'?[]:bfForslag(bsok);bfNr=Math.min(bfNr,Math.max(0,bfListe.length-1));
+  return`<div class="bfs${M.length?' bred':''}"><label class="bsk">${ic('search')}${M.map(([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`).join('')}<input id="bsok" type="search" value="${esc(bsok)}" placeholder="${M.length?'':'Find a game'}" aria-label="Find a game" autocomplete="off" spellcheck="false"${bfListe.length?` aria-controls="bfut" aria-activedescendant="bfu${bfNr}"`:''}></label>${bfListe.length?`<div class="bfut" id="bfut" role="listbox" aria-label="Filters">${bfListe.map((o,i)=>`<button role="option" id="bfu${i}" tabindex="-1" aria-selected="${i===bfNr}" data-do="bfta" data-id="${i}"><span class="el">${esc(bfTekst(o))}</span><span class="m">${nf(A.filter(x=>bfTreff(x,bfSett(o))).length)}</span></button>`).join('')}</div>`:''}</div>`;
+}
+document.addEventListener('keydown',e=>{if(e.target.id!=='bsok'||e.isComposing)return;
+  if(bfListe.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();bfNr=(bfNr+(e.key==='ArrowDown'?1:bfListe.length-1))%bfListe.length;draw()}
+  else if(e.key==='Enter'&&bfListe.length){e.preventDefault();bfTa(bfNr)}
+  else if(e.key==='Backspace'&&!e.target.value&&bfAntall()){e.preventDefault();bfV={...bfV,[bfMerker().at(-1)[0]]:BFTOM()[bfMerker().at(-1)[0]]};draw();bfTegn()}});
+// Når ingenting passer, sier siden hva som er nærmest.
+function bfTomt(A){
+  const M=bfMerker(),q=bsok.trim(),n=bfV.over&&M.length===1&&!q?[...A].sort((a,b)=>b.min-a.min)[0]:null;
+  return`<div class="bftom"><b>${n?`No games over ${fl(bfV.over,'hour')}`:'No games fit'}</b><p class="m">${n&&n.min>=1?`${esc(n.n)} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.'}</p><button class="bt" data-do="bfnull">Show all</button></div>`;
+}
+/* Vinduet ligger utenfor siden, så skyveren ikke tegnes på nytt mens du drar i den. */
+const bfAapen=()=>!!$('bfil');
+function bfLukk(tilbake=false){const b=$('bfil');if(!b)return;b.remove();if(page==='spill'&&!sideNavn)draw();if(tilbake)document.querySelector('[data-do=bfapne]')?.focus({preventScroll:true})}
+function bfPlass(){const b=$('bfil'),k=document.querySelector('[data-do=bfapne]')?.getBoundingClientRect();if(!b||!k)return;b.style.left=Math.max(8,Math.min(k.left,innerWidth-b.offsetWidth-8))+'px';b.style.top=Math.max(8,Math.min(k.bottom+6,innerHeight-b.offsetHeight-8))+'px'}
+const bfOver=()=>bfV.under?`Under ${nf(bfV.under)}`:bfV.over?`Over ${nf(bfV.over)}`:'Any';
+function bfTegn(skyver=true){
+  const b=$('bfil');if(!b)return;const A=synlige(),n=A.filter(x=>bfTreff(x)).length,SK=skjulteSpill().length,R=RANG.map(r=>r[0]).reverse().filter(r=>[...bfRamme.values()].some(x=>x[0]===r)),gb=bfV.gbo?`Over ${nf(bfV.gbo)} GB`:bfV.gbu?`Under ${nf(bfV.gbu)} GB`:'',
+    rad=(t,k,L,v)=>`<div><h3>${t}</h3><div class="ss" role="group" aria-label="${t}">${L.map(([i,n])=>`<button data-do="${k}" data-id="${i}" aria-pressed="${v===i}">${n}</button>`).join('')}</div></div>`;
+  const G=[['','Any'],['u20','Under 20 GB'],['o50','Over 50 GB']],g=bfV.gbo?'o'+bfV.gbo:bfV.gbu?'u'+bfV.gbu:'';if(gb&&!G.some(x=>x[0]===g))G.push([g,gb]);const fok=document.activeElement?.closest?.('#bfil')&&[document.activeElement.dataset.do,document.activeElement.dataset.id];
+  const under=`${R.length?rad('Card frame','bframme',[['','Any'],...R.slice(-4).map(r=>[r,r])],bfV.ram):''}${rad('Size','bfgb',G,g)}${rad('Last played','bfikke',[['','Any'],['maaned','Not this month'],['aar','Not this year'],['aldri','Never']],bfV.ikke)}${SK?`<button class="lnk bfsk" data-do="bfskjulte">${fl(SK,'hidden game')}</button>`:''}<div class="bfb"><button class="bt" data-do="bfnull">Show all</button><span class="m" role="status">${nf(n)} of ${fl(A.length,'game')}</span></div>`;
+  if(!b.firstChild)b.innerHTML=`<div><h3>Hours played<b id="bft"></b></h3><input type="range" id="bfr" min="0" max="${BFTRINN.length-1}" step="1" aria-label="Hours played"></div><div id="bfu"></div>`;
+  $('bft').textContent=bfOver();const r=$('bfr');if(skyver)r.value=BFTRINN.reduce((a,t,i)=>Math.abs(t-bfV.over)<Math.abs(BFTRINN[a]-bfV.over)?i:a,0);r.setAttribute('aria-valuetext',bfOver());r.style.setProperty('--p',r.value/(BFTRINN.length-1)*100+'%');$('bfu').innerHTML=under;if(fok?.[0])$('bfu').querySelector(`[data-do="${fok[0]}"][data-id="${fok[1]||''}"]`)?.focus({preventScroll:true});
+}
+function bfApne(){
+  if(bfAapen())return bfLukk(true);bpan='';const b=document.createElement('div');b.id='bfil';b.setAttribute('role','dialog');b.setAttribute('aria-label','Filter');document.body.append(b);draw();bfTegn();bfPlass();$('bfr').focus({preventScroll:true});
+}
+document.addEventListener('input',e=>{if(e.target.id!=='bfr')return;bfV=bfSett({over:BFTRINN[+e.target.value],under:0});draw();bfTegn(false)});
+document.addEventListener('pointerdown',e=>{if(bfAapen()&&!e.target.closest?.('#bfil,.bib,#msg,#tip'))bfLukk()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bfAapen()&&!$('smeny')&&!$('dlg').open&&e.target.id!=='bsok'){e.preventDefault();e.stopImmediatePropagation();bfLukk(true)}},true);
+addEventListener('hashchange',()=>{if(page!=='spill'||sideNavn||spillFane()!=='bib')bfLukk()});addEventListener('resize',bfPlass);document.addEventListener('scroll',bfPlass,true);
+/* Gruppene. Hyllene er én av dem, og slås på av seg selv med den første hylla. */
+let bgrp='';try{const g=localStorage.getItem('altmulig-bibgruppe');if(['hyller','sist','ramme'].includes(g))bgrp=g}catch{}
+const bgSett=g=>{bgrp=g;osHusk('bibgruppe',g);draw()},bgNaa=()=>bgrp==='hyller'&&!hyller().length?'':bgrp,BGSORT=[['sist','Last played'],['lenge','Longest ago'],['mest','Most played'],['navn','Name']];
+function bgGrupper(S){
+  const G=new Map,legg=(k,x)=>G.has(k)?G.get(k).push(x):G.set(k,[x]);
+  if(bgrp==='ramme'){for(const[n]of RANG)G.set(n+' cards',[]);for(const x of S){const r=bfRamme.get(x.m)||TOM;legg(r===TOM?'No frame yet':r[0]+' cards',x)}}
+  else{const u=mandag(Date.now()),m=key(Date.now()).slice(0,7);for(const k of['Playing now','This week','This month',`Earlier in ${m.slice(0,4)}`,'Before this year','Before MAYA','Never played'])G.set(k,[]);for(const x of S){const k=x.sist?key(x.sist):'';legg(kjorer(x)?'Playing now':!k?x.min>=1?'Before MAYA':'Never played':k>=u?'This week':k.startsWith(m)?'This month':k.startsWith(m.slice(0,4))?`Earlier in ${m.slice(0,4)}`:'Before this year',x)}}
+  return[...G].filter(g=>g[1].length);
+}
+function bgMeny(){
+  const r=document.querySelector('[data-do=bgmeny]')?.getBoundingClientRect();if(!r)return;const H=hyller().length;
+  meny(['Sort by',...BGSORT.map(([k,t])=>['',t,()=>{bibHusk('bsort',k);draw()},{valgt:bsort===k}]),'Group by',...[['','Nothing'],...(H?[['hyller','Shelves']]:[]),['sist','Last played'],['ramme','Card frame']].map(([k,t])=>['',t,()=>bgSett(k),{valgt:bgNaa()===k}])],r.right-210,r.bottom+6);
+}
+/* Hyllene. store.hyller=[{id, n: navnet, s: [spillene, uten tegn i navnet]}]. Et spill kan stå på flere. */
+const hyller=()=>store.hyller||[],hyPaa=(h,x)=>navnene(x).some(n=>h.s.includes(n)),hyFor=x=>hyller().filter(h=>hyPaa(h,x));
+const renskHyller=L=>{const S=new Set;return Array.isArray(L)?L.filter(h=>h&&typeof h==='object'&&typeof h.id==='string'&&/^\w+$/.test(h.id)&&!S.has(h.id)&&S.add(h.id)&&typeof h.n==='string'&&h.n.trim()&&Array.isArray(h.s)).slice(0,60).map(h=>({id:h.id,n:h.n.trim().slice(0,40),s:[...new Set(h.s.filter(n=>typeof n==='string'&&n))]})):[]};
+const hyLagre=(L,t)=>{const gml=store.hyller;store.hyller=L;undone=()=>store.hyller=gml;save();draw();if(t)say(t,true)};
+function hyBytt(id,x,paa){
+  const h=hyller().find(h=>h.id===id);if(!h||venterPåFil())return;const N=navnene(x),har=hyPaa(h,x);if(har===paa)return paa&&say(`${x.n} is already on ${h.n}.`);
+  hyLagre(hyller().map(g=>g===h?{...h,s:paa?[...h.s,fastNavn(x)]:h.s.filter(n=>!N.includes(n))}:g),paa?`${x.n} is on ${h.n}.`:`${x.n} is off ${h.n}.`);
+}
+// Menyen med hyllene, fra høyreklikk og fra panelet.
+const hyMeny=(x,X,Y)=>meny([...hyller().map(h=>['layers',h.n,()=>hyBytt(h.id,finnSpill(x.id)||x,!hyPaa(h,x)),{paa:hyPaa(h,x)}]),...(hyller().length?[null]:[]),['plus','New shelf',()=>hySkjema('',x)]],X,Y);
+function hySkjema(id='',med=null){
+  const h=hyller().find(h=>h.id===id),A=[...synlige()].sort((a,b)=>h?hyPaa(h,b)-hyPaa(h,a)||BIBSORT.sist(a,b):BIBSORT.sist(a,b));for(const x of A)VIST.set(x.id,x);const paa=x=>h?hyPaa(h,x):!!med&&med.id===x.id;
+  $('dlg').innerHTML=`<form id="hyf"><h2>${h?'Edit shelf':'New shelf'}</h2><p class="m">A game can be on more than one</p><input class="in" id="hyn" maxlength="40" placeholder="Name" aria-label="Name" autocomplete="off" value="${esc(h?.n||'')}">${A.length?`<div class="hyg" tabindex="0">${A.map(x=>`<label title="${esc(x.n)}"><input type="checkbox" value="${esc(x.id)}" ${paa(x)?'checked':''} aria-label="${esc(x.n)}">${osBilde(x)}<span class="el">${esc(x.n)}</span></label>`).join('')}</div>`:''}<p class="er" id="hye" role="alert"></p><div class="end">${h?`<button type="button" class="bt hysl" data-do="hyslett" data-id="${h.id}">Delete shelf</button>`:''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="hyk">${h?'Save':'Make the shelf'}</button></div></form>`;
+  settBilder();const klar=()=>$('hyk').disabled=!$('hyn').value.trim();klar();$('hyn').oninput=()=>{$('hye').textContent='';klar()};
+  $('hyf').onsubmit=e=>{e.preventDefault();const n=$('hyn').value.trim().replace(/\s+/g,' ');if(!n||venterPåFil())return;if(hyller().some(g=>g.id!==id&&g.n.toLowerCase()===n.toLowerCase())){$('hye').textContent='You already have a shelf with that name.';return}
+    const V=[...$('hyf').querySelectorAll('.hyg :checked')].map(i=>A.find(x=>x.id===i.value)),alle=new Set(A.flatMap(navnene)),g={id:h?.id||uid(),n,s:[...(h?h.s.filter(k=>!alle.has(k)):[]),...V.map(fastNavn)]};$('dlg').close();if(!h){bgrp='hyller';osHusk('bibgruppe',bgrp)}
+    hyLagre(h?hyller().map(y=>y.id===h.id?g:y):[...hyller(),g],h?`${n} is saved.`:`${n} is on your Library page.`)};
+  $('dlg').showModal();$('hyn').focus();
+}
+const hyRad=(h,L,rute)=>{const t=add(L.map(x=>x.min));return`<section class="bhy${L.length<3&&bform!=='liste'?' smal':''}" data-hylle="${h.id}" aria-label="${esc(h.n)}"${L.length<3&&bform!=='liste'?` style="--k:${Math.max(1,L.length)}"`:''}><h3 class="bgr"><span class="el">${esc(h.n)}</span><span class="m">${fl(L.length,'game')}${t>=60?`, ${heleTimer(t)}`:''}</span><button class="bt ikon" data-do="hyendre" data-id="${h.id}" aria-label="Edit ${esc(h.n)}" title="Edit shelf">${ic('pencil')}</button></h3>${L.length?rute(L):`<p class="m hyt">Drag a game here</p>`}</section>`};
+const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};draw();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});draw();bfTegn()},bfikke:k=>{bfV=bfSett({ikke:k});draw();bfTegn()},
+  bfgb:k=>{bfV=bfSett({gbo:k[0]==='o'?+k.slice(1):0,gbu:k[0]==='u'?+k.slice(1):0});draw();bfTegn()},bfskjulte:()=>{bfV=BFTOM();bsok='';bibHusk('bvalg','skjult');bfLukk()},bgmeny:bgMeny,hyny:()=>hySkjema(),hyendre:id=>hySkjema(id),
+  hyslett:id=>{const h=hyller().find(h=>h.id===id);$('dlg').close();if(h&&!venterPåFil())hyLagre(hyller().filter(g=>g!==h),`${h.n} is gone. The games are still here.`)}};
