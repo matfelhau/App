@@ -10,7 +10,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const backup=()=>{if(state.data===bundle.v)return;try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
     fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
   let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map,icon=nativeImage.createFromPath(path.join(base,'icon.png'));
-  protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true}}]);
+  protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,stream:true}}]);
   const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: outside the app folder')};
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
@@ -44,7 +44,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   };
   const liteBytt=()=>{if(lite&&!lite.isDestroyed()&&lite.isVisible())liteLukk();else if(Date.now()-liteLukket>300)liteApne()};
   // Windows sier fra bare når akkurat denne kombinasjonen trykkes. MAYA hører ingen andre taster, og gir den fra seg mens et spill er foran.
-  let tast='',tastSpill=false;const TASTER=['Control+Space','Control+Shift+Space','Control+Shift+M','Control+Shift+K'],tastReg=()=>{globalShortcut.unregisterAll();return!tast||spiller&&!tastSpill||globalShortcut.register(tast,liteBytt)};
+  let tast='',tastSpill=false;const TASTER=['Control+Space','Control+Shift+Space','Control+Shift+M','Control+Shift+K'],tastReg=()=>{globalShortcut.unregisterAll();if(spiller)opptak?.taster((t,f)=>{try{return globalShortcut.register(t,f)}catch{return false}});return!tast||spiller&&!tastSpill||globalShortcut.register(tast,liteBytt)};
   // Ingen tittellinje: Windows tegner bare de tre knappene, i samme farge som appen.
   const strip=()=>nativeTheme.shouldUseDarkColors?{color:'#141416',symbolColor:'#d8d8dd',height:52}:{color:'#e9f0fd',symbolColor:'#3a3a41',height:52};
   // Feltet bak vindusknappene er gjennomsiktig, så det dimmes sammen med resten når en dialog er åpen.
@@ -73,9 +73,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
-  const quiet=async()=>{if(!next||quitting||spillApent||state.auto===false)return;if(!win.isVisible())return apply(false);
+  const quiet=async()=>{if(!next||quitting||spillApent||opptak?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||next.files['core.js']!==bundle.files['core.js'])return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
-  app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>{flushed=true;killAll();app.quit()})});
+  app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt()]).catch(()=>{}).then(()=>{flushed=true;killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
   let svikt=0;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
@@ -492,6 +492,7 @@ while($true){
     if(p==='lukk:')return lukk(String(d));if(p==='varsel:')return visVarsel(String(d));if(p==='varselbort:'){varselBort();return true}if(p==='tall:')return settTall(String(d));if(p==='galt:')return settGalt(String(d));if(p==='aimapper:')return huskAi(String(d));
     if(p==='hopp:')return hopp(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
+    if(opptak&&Object.hasOwn(opptak.SKRIV,p))return opptak.SKRIV[p](String(d));
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='tekst:'){if(!Object.hasOwn(STR,d))throw Error('EPERM: unknown size');state.tekst=d;saveState();storrelse();return true}
     if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');fs.rmSync(SKONTO,{force:true});return true}
@@ -505,10 +506,14 @@ while($true){
     for(let i=1;;i++){const f=path.join(ned(),`${n}${i>1?` (${i})`:''}.json`);try{fs.copyFileSync(safe(a),f,fs.constants.COPYFILE_EXCL)}catch(e){if(e.code==='EEXIST'&&i<1e3)continue;throw e}shell.showItemInFolder(f);return true}};
   // Tvinger dataene ned på disken før filen får sitt endelige navn, så et strømbrudd ikke gir en fil med nuller.
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
+  // Opptaket ligger i sin egen fil. Går den ikke å laste, er bare opptaket borte, og alt annet virker som før.
+  let opptak=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['opptak.js'])(m,require,process);
+    opptak=m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),kode:bundle.files['opptak.cs'],videoer:()=>dev?path.join(HOME,'Videos'):app.getPath('videos'),nedlastinger:ned,papirkurv:f=>shell.trashItem(f),vis:f=>shell.showItemInFolder(f),apne:f=>shell.openPath(f),pip:()=>shell.beep(),si:t=>side('opptak',t),taster:()=>tastReg(),...(dev?global.__opptak||{}:{})})}catch(e){console.error('opptak',e)}
+  const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
-    read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
+    read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
@@ -525,8 +530,9 @@ while($true){
   ipcMain.on('info',e=>{e.returnValue=own(e)?{v:bundle.v,news:bundle.news||[],platform:dev?'win32':process.platform,packaged:!dev}:{}});
   ipcMain.handle('kall',async(e,n,...a)=>{try{if(!own(e)||!Object.hasOwn(api,n))throw Error('EPERM: unknown call');const r=await api[n](...a);return{ok:r&&typeof r==='object'?true:r}}catch(x){return{err:x.message}}});
   app.whenReady().then(()=>{
-    const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; connect-src 'none'";
+    const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; media-src app:; connect-src 'none'";
     protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='lite.html')return new Response(liteSide(),{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
+      if(n.startsWith('opptak/'))return opptak?.fil(n.slice(7),r.headers.get('range')).then(x=>x?new Response(x.strom?require('stream').Readable.toWeb(x.strom()):null,{status:x.kode,headers:x.hode}):new Response('',{status:404})).catch(()=>new Response('',{status:500}));
       if(n==='geist.woff2')return new Response(Buffer.from(bundle.files[n],'base64'),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
     // Uten dette henter den innebygde stavekontrollen en ordliste fra Google. Appen skal bare snakke med GitHub.
     session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);
