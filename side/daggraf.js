@@ -24,16 +24,16 @@ function stykkeProg(k,a,b){
   return M;
 }
 const dsLag=P=>{if(!dagStykke)return'';const[a,b]=dagStykke,v=P(a),h=P(b);return`<div class="dgs" style="left:${v}%;width:${h-v}%"><s>${dgKl(a)}</s><s>${dgKl(b)}</s></div>`};
-const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,`${dur(add([...D.values()]))} used in ${dur(Math.round((dagStykke[1]-dagStykke[0])*60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
+const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagStykke[1]-dagStykke[0])*60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
 // Klokka under musa. Helt ute i kanten er det hele den første eller den siste timen.
 function dsTid(x){
   const p=document.querySelector('.dgr #plot');if(!p)return null;const r=p.getBoundingClientRect(),C=p.querySelectorAll('.col[data-t]'),f=+C[0].dataset.t,n=C.length-1,q=(x-r.left)/r.width,nå=dagK()?24:zbNaa()/3600;
   return Math.max(f,Math.min(nå,q<=.004?f:q>=.996?f+n+1:Math.round((q*n+f+.5)*12)/12));
 }
-document.addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.dgr #plot .col[data-t]')||!kjentTime(dagK()))return;dsFra={x:e.clientX,t:dsTid(e.clientX),d:false};dsStopp=false});
+document.addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.dgr #plot')?.querySelector('.col[data-t]')||e.target.closest('button')||!kjentTime(dagK()))return;dsFra={x:e.clientX,t:dsTid(e.clientX),d:false};dsStopp=false});
 addEventListener('pointermove',e=>{
   if(!dsFra)return;if(!dsFra.d){if(Math.abs(e.clientX-dsFra.x)<8)return;dsFra.d=true;timeV=-1;dagNull();document.body.classList.add('dgdra')}
-  const t=dsTid(e.clientX);if(t===null)return;const a=Math.min(t,dsFra.t),b=Math.max(t,dsFra.t);if(b-a<1/12||dagStykke&&dagStykke[0]===a&&dagStykke[1]===b)return;dagStykke=[a,b];tip.hidden=true;tittBort();draw();
+  const t=dsTid(e.clientX);if(t===null)return;const a=Math.min(t,dsFra.t),b=Math.max(t,dsFra.t);if(b-a<.08||dagStykke&&dagStykke[0]===a&&dagStykke[1]===b)return;dagStykke=[a,b];tip.hidden=true;tittBort();draw();
 });
 for(const t of['pointerup','pointercancel','blur'])addEventListener(t,()=>{if(!dsFra)return;const d=dsFra.d;dsFra=null;document.body.classList.remove('dgdra');if(d){dsStopp=true;setTimeout(()=>{dsStopp=false},60)}else if(dagStykke){dagStykke=null;dsStopp=true;setTimeout(()=>{dsStopp=false},60);draw()}});
 document.addEventListener('click',e=>{if(dsStopp){dsStopp=false;e.stopPropagation();e.preventDefault()}else if(dagStykke&&e.isTrusted&&!e.target.closest?.('.dgr,#smeny,#msg')){dagStykke=null;if(page==='oversikt')draw()}},true);
@@ -47,7 +47,7 @@ function festLag(k,B,f,Y){
   const T=festTimer(k);if(!T||!add(T)||!kjentTime(k))return'';const V=dagForm==='sum'?dagSum(T):T,n=B.length-1,L=B.map((b,i)=>b.no?null:[i/n*100,Math.max(0,100-V[f+i]/Y*100)]).filter(Boolean),c=curve(L),q=spillfarge(dgFest());
   return`<svg class="dgf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--q:${q}"><path class="u" d="${c}L${L.at(-1)[0]} 100L${L[0][0]} 100Z"/><path d="${c}"/></svg>`;
 }
-const festLeg=k=>{const n=dgFest();if(!n)return'';const m=kjentTime(k)&&mins(k,'a:'+n);return`<button class="dgl" data-do="dagfest" data-id="${esc(n)}" aria-label="Take ${esc(vis(n))} out of the graph" title="Take it out of the graph" style="--q:${spillfarge(n)}"><i></i>${esc(vis(n))}${m>=1?'':k?', not that day':', not today'}${ic('x')}</button>`};
+const festLeg=k=>{const n=dgFest();if(!n)return'';const m=kjentTime(k)&&mins(k,'a:'+n);return`<button class="dgl" data-do="dagfest" data-id="${esc(n)}" aria-label="Take ${esc(vis(n))} out of the graph" title="Take it out of the graph" style="--q:${spillfarge(n)}"><i></i>${esc(vis(n))}${m>=1?'':!kjentTime(k)?', hours not saved that day':k?', not that day':', not today'}${ic('x')}</button>`};
 /* ---------- Minutt for minutt ---------- */
 // Én rad for hver time, med seksti ruter. Det du har festet, står klart, og resten blekt.
 function dgMinutt(k){
