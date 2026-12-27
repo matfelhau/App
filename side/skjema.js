@@ -1,0 +1,2 @@
+/* Et vindu med felter, Cancel og en knapp. Settes inn foran start.js av build.py. */
+const skjema=(t,h,k,f)=>{$('dlg').innerHTML=`<form class="f" method="dialog"><h2>${t}</h2>${h}<div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">${k}</button></div></form>`;if(!$('dlg').open)$('dlg').showModal();$('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();f()};$('dlg').querySelector('input')?.focus()};

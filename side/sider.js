@@ -1,13 +1,15 @@
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
 challenges:()=>utfordringer(),
+uka:()=>ukeside(),
+jakten:()=>jaktside(),
 oversikt(){
   const t=mins(0),y=mins(1),g=mins(0,'c:Spill'),a=mins(0,'c:AI'),[st,best]=streak(),h=new Date().getHours(),A=group(0,0,'','a');
   const H=hver(0),f=Math.max(0,Math.min(H.findIndex(x=>x>0),h-5)),B=Array.from({length:24},(_,i)=>({l:p2(i),full:`${p2(i)}:00–${p2((i+1)%24)}:00`,m:H[i]})).slice(f,Math.max(h,f+5)+1);
   const M=mestHver();B.forEach((b,i)=>{const n=M[f+i];if(n)b.mest=n});
   return['Overview',fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()),nightBtn(),
-  naaFelt()+kpi([['monitor','bl','On the PC today',dur(t),'',vanlig(undefined,y)],['gamepad-2','gr','Played today',dur(g),'',vanlig('c:Spill',mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',vanlig('c:AI',mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?sjuDager():'Counts days with games']])+
-  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour')+plot(B,'',dagLag(B,f,M,h)),mestBrukt(A))+pcBand()+dineSpill()];
+  toppFelt()+kpi([['monitor','bl','On the PC today',dur(t),'',vanlig(undefined,y)],['gamepad-2','gr','Played today',dur(g),'',vanlig('c:Spill',mins(1,'c:Spill'))],['sparkles','li','AI today',dur(a),'',vanlig('c:AI',mins(1,'c:AI'))],['flame','or','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?sjuDager():'Counts days with games']])+
+  two(hdr('Your day',t>=1?`You started around ${p2(Math.max(0,H.findIndex(x=>x>0)))}:00`:'Time on the PC, hour by hour','<a class="bt" href="#uka">Your week</a>')+plot(B,'',dagLag(B,f,M,h)),mestBrukt(A))+pcBand()+dineSpill()];
 },
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();
@@ -18,7 +20,7 @@ spill(){
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',spillFaner()+period()+nightBtn(),
   kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} the period before`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
   two(chart('c:Spill','Game time over time'),hdr('Most played',`${fl(g.size,'game')}, ${plab().toLowerCase()}`)+(top.map(([n,m])=>{const k=I.filter(x=>x.n===n).length;return line(n,dur(m),m/tot*100,[fl(k,'session'),`${Math.round(m/tot*100)}% of the time`],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`)}).join('')||empty('The games you play most show up here.'))+nowBox())+
-  spillene()];
+  merkdel()+spillene()];
 },
 'pc-tid'(){
   const N=len(),pv=prev(),tot=span(N-1,0),A=group(N-1,0,'','a'),L=rank(A),C=rank(group(N-1,0,'','c')),days=Math.min(N,Math.max(1,age()+1));
