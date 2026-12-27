@@ -76,7 +76,7 @@ function menyValg(x,rad=[]){
 const progValg=n=>[['timer','See PC time',()=>{location.hash='pc-tid'}],['layers','Change its type',typene],['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 function meny(V,X,Y){
   $('smeny')?.remove();const m=document.createElement('div');m.id='smeny';m.setAttribute('role','menu');
-  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f]=v;const b=document.createElement('button');b.innerHTML=ic(i);b.append(t);b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
+  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}const[i,t,f]=v;const b=document.createElement('button');b.innerHTML=i?ic(i):'<i></i>';b.append(t);b.setAttribute('role','menuitem');b.onclick=()=>{m.remove();f()};m.append(b)}
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.firstChild.focus();
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
@@ -85,7 +85,7 @@ function menyFor(e){
   if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const kø=koMeny(e);if(kø)return kø;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
   if(!k&&d.dataset.prog!==undefined)return progValg(d.dataset.prog);const id=k?k.dataset.id:d.dataset.spill,x=finnSpill(id)||medNavn(id);return x.k.length||x.m||/^k:/.test(id)?menyValg(x,radMeny(e)):null;
 }
-document.addEventListener('contextmenu',e=>{const V=menyFor(e.target);if(!V)return;e.preventDefault();const r=e.target.getBoundingClientRect();if(!venterPåFil())meny(V,e.clientX||r.x+20,e.clientY||r.y+20)});
+document.addEventListener('contextmenu',e=>{const V=mestMeny(e.target,menyFor(e.target));if(!V)return;e.preventDefault();const r=e.target.getBoundingClientRect();if(!venterPåFil())meny(V,e.clientX||r.x+20,e.clientY||r.y+20)});
 addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const K=[...m.querySelectorAll('button')],i=K.indexOf(document.activeElement);if(e.key==='Escape'||e.key==='Tab')m.remove();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
