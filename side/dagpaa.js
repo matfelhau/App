@@ -7,7 +7,8 @@ function vanligSlutt(k=0){
   const T=like(k).map(d=>{const o=hver(d);for(let i=23;i>=0;i--)if((o[i]||0)>=5)return i+1;return 0}).filter(Boolean).sort((a,b)=>a-b);return T.length>=4?T[Math.floor((T.length-1)/2)]:0;
 }
 function dagLinjer(){
-  const L=[{t:dagLinje()}],s=vanligSlutt(),nå=new Date().getHours(),m=(milepaeler()||[]).find(x=>x.dager!==null&&x.dager<=7);
+  const L=[{t:dagLinje()}],s=vanligSlutt(),nå=new Date().getHours(),M=milepaeler()||[],m=M.find(x=>x.dager!==null&&x.dager<=7&&!x.slipp),ute=M.find(x=>x.slipp&&x.dager<=30);
+  if(ute)L.push({t:`${ute.T} ${ute.dager>1?'on '+jDag(ute.dato):ute.dager?'tomorrow':'today'}`,h:sideAdr(ute.n)});
   if(m)L.push({t:`${m.T}, ${milNår(m).replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}`,h:'#snart'});
   if(s>nå&&s-nå<=6&&mins(0)>=1)L.push({t:`You usually stop around ${p2(s%24)}:00 on a ${ukedag(0)}`});
   return L.filter((x,i)=>L.findIndex(y=>y.t===x.t)===i);

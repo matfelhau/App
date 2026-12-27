@@ -1,4 +1,4 @@
-// Feil Codex har funnet, så de ikke kommer igjen (GitHub #14, #18, #19, #20 og #21). Kjører koden rett fra filene. Kjør: node side/codex-test.js
+// Feil Codex har funnet, så de ikke kommer igjen (GitHub #13, #14, #18, #19, #20 og #21). Kjører koden rett fra filene. Kjør: node side/codex-test.js
 process.env.TZ='Europe/Oslo';
 const fs=require('fs'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8');let pass=0,feil=0;const ok=(n,c,x)=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.stringify(x))},lik=(a,b)=>JSON.stringify(a)===JSON.stringify(b),mellom=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error('fant ikke '+a);return s.slice(i,j)};
 const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2,'0'),key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=k=>{const[a,b,c]=k.split('-');return new Date(a,b-1,c)},pluss=(k,n)=>{const d=from(k);d.setDate(d.getDate()+n);return key(d)};
@@ -17,6 +17,10 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   const store={days:{}},src=les('pckal.js'),K=new Function('store','from','pluss','key','catOf','HIDE','add','aiMin','loggSlaaI','PKHULL','PKMIN','p2',mellom(src,'const pkVegg=','const pkSpenn=')+mellom(src,'const pkKl=','function pkOkt').replace(/,pkDagN=[^\n]*/,';')+';return{pkDag,pkKl,pkHel}')(store,from,pluss,key,()=>'Annet','-',add,L=>{let s=0;for(let i=0;i+1<L.length;i+=2)s+=L[i+1]-L[i];return s/60},L=>L,300,60,p2);
   for(const[k,navn]of[['2026-03-29','om våren'],['2026-10-25','om høsten'],['2026-10-26','en vanlig dag']]){const m=+from(k),a=(+new Date(+m).setHours(15)-m)/1e3;store.days={[k]:{a:{X:30},f:{X:[a,a+1800]}}};const H=K.pkHel(k,K.pkDag(k).B[0]);ok('#19 klokka '+navn,K.pkKl(H.a)==='15:00'&&K.pkKl(H.b)==='15:30'&&(H.e-H.s)/6e4===30,H)}
   const k='2026-10-25',n='2026-10-26',m=+from(k),lengde=(+from(n)-m)/1e3;store.days={[k]:{a:{X:60},f:{X:[lengde-3600,lengde]}},[n]:{a:{X:30},f:{X:[0,1800]}}};const H=K.pkHel(k,K.pkDag(k).B[0]);ok('#19 over midnatt den lange dagen',K.pkKl(H.a)==='23:00'&&K.pkKl(H.b)==='00:30'&&H.til===n&&(H.e-H.s)/6e4===90,H);
+}
+{ // #13
+  const kjor=(a,b)=>{const store={days:{}},day=t=>store.days[key(t)]||={a:{}};let ais=[];const f=new Function('store','day','key','pluss','hent',`let dirty=false;const playing=()=>null;`+mellom(les('logg.js'),'const AIHULL=','function loggTungt').replace('of ais)','of hent())')+';return loggAi')(store,day,key,pluss,()=>ais);for(const t of[a,b]){ais=[{a:'c',id:'økt',w:'Prosjekt',s:+a,t:+t}];f()}return Object.values(store.days).map(d=>Object.values(d.akt||{}).flat())};
+  for(const[a,n]of[[new Date(2026,2,29,23,59),'etter sommertid'],[new Date(2026,9,25,23,59),'etter vintertid'],[new Date(2026,11,20,23,59),'en vanlig kveld']]){const d=kjor(a,new Date(+a+12e4)),m=d.map(L=>L.length===2?L[1]-L[0]:0);ok('#13 ett minutt på hver dag over midnatt '+n,lik(m,[60,60]),d)}
 }
 { // #21
   const store={};
