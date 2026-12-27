@@ -1,7 +1,7 @@
 [
-{"t": "Your week: plan the games for this week and the next. Drag a game to a day, and say how long you want to play", "b": "ukeplan", "side": "uka", "gjor": [], "ved": ".upl", "flytt": [0, 0], "bredde": 620},
+{"t": "Your week: plan the games for this week and the next. Drag a game to a day, and say how long you want to play", "b": "ukeplan", "side": "uka", "gjor": [["trykk", "[aria-label=\"Week after\"]"]], "ved": ".upl", "flytt": [0, 0], "bredde": 820, "data": 1},
 {"t": "Settings: Your look. Choose colour, corners, big numbers and menu, see it on MAYA itself first, and save up to five looks", "b": "yourlook", "side": "innstillinger", "gjor": [["trykk", "[data-do=ylapne]"], ["trykk", "[data-id=\"farge|purple\"]"], ["trykk", "[data-id=\"theme|dark\"]"], ["trykk", "[data-id=\"ramme|lilla\"]"]], "ved": ".yus", "flytt": [0, 10], "bredde": 830},
-{"t": "Time and stats: Hours from day one lets your games start on the same day, so you see which one took you fastest", "b": "dagen1", "side": "spill", "gjor": [["trykk", "[data-do=sfane][data-id=tid]"]], "ved": ".d1", "flytt": [0, 60], "bredde": 620},
+{"t": "Time and stats: Hours from day one lets your games start on the same day, so you see which one took you fastest", "b": "dagen1", "side": "spill", "gjor": [["trykk", "[data-do=sfane][data-id=tid]"]], "ved": ".d1", "flytt": [0, 0], "bredde": 800, "data": 1},
 {"t": "Time and stats: Achievements shows what you unlocked this year, month by month, and which day it was. Needs your Steam key", "b": "-"},
 {"t": "All of 2026: press a weekday, an hour, a month and a game at the same time, and every graph follows", "b": "flerevalg", "side": "spill", "gjor": [["trykk", "[data-do=sfane][data-id=tid]"], ["trykk", "#per"], ["trykk", "[data-do=haaar]"], ["trykk", "[data-do=havelg][data-id=\"dag|4\"]"], ["trykk", ".han >> nth=0"]], "ved": ".had", "flytt": [-20, -60], "bredde": 640}
 ]
