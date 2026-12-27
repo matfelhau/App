@@ -2,7 +2,7 @@
 // Alt ligger i prestasjoner.json, utenfor data.json, for det kan hentes igjen: {spill: {appid: {t: hentet, st: når navnene ble hentet, p, s, n, tall, h}}}.
 // p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er de ti siste endringene, [tid, tallene før].
 // prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
-let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve();
+let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // Id-en i Steam, enten spillet ligger på PC-en eller har gjort det.
 const prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x):'';
@@ -12,14 +12,14 @@ async function prLes(){
   PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   sjekkNokkel();prLeser=false;soft();
 }
-const prSkriv=()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR}),'utf8').then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
+const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{}}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
 const prHent=id=>prKo=prKo.then(async()=>{
-  if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
-  try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
+  if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
+  try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
     const p=prListe(r.p,2),tall=prListe(r.t,2),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
     PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,gml]].slice(-10):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
-  catch(e){prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
+  catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
 }).then(n=>{if(page==='spill'&&sideNavn)soft();return n});
 // Siden for et spill er åpnet. Det som er hentet siste døgn, hentes ikke på nytt. Uten svar prøver vi ikke igjen før det har gått en stund.
 function prSe(x){
@@ -64,22 +64,24 @@ function prMerker(B,y,x){
 // Hva fanen viser. Ingen fane når spillet ikke er fra Steam eller ikke har noe, og ingen beskjed om at noe mangler.
 function prStand(x){
   const g=prSe(x),id=prId(x);if(!own||demo||!PR||!id)return null;const hva=prPaa&&prFeil.id===id&&prFeil.hva,nekt=prPaa&&g?.nekt;
-  if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:'nekt'};if(hva)return{m:'stopp',why:hva};
+  if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:Object.values(PR).some(o=>!o.nekt&&!o.ingen)?'uten':'nekt'};if(hva)return{m:'stopp',why:hva};
   return!g&&sgFane==='prest'?{m:'henter'}:null;
 }
 const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
 function prInnhold(x,o){
   if(!o)return'';if(o.m==='av')return prBoks('trophy','See your achievements here','MAYA asks Steam with your own key after you play, and saves the dates on this PC. Your account ID is stored encrypted here and sent only to Steam.','<button class="bt" data-do="prnei">No thanks</button><button class="bt bk" data-do="prpaa">Get them from Steam</button>');
   if(o.m==='henter')return`<section><p class="m">Getting your achievements from Steam</p><div class="prl prh">${'<div><i class="pri gra"></i><div><i></i><i></i></div></div>'.repeat(4)}</div></section>`;
+  if(o.m==='uten')return prBoks('trophy','Nothing from Steam','Steam has nothing on this game for your account.',PRIGJEN);
   if(o.m==='nekt')return prBoks('lock','Your Steam profile hides your games','Set Game details to Public on Steam, and MAYA can read them.',`<button class="bt" data-do="prsynlig">Open Steam settings</button>${PRIGJEN}`);
-  if(o.m==='stopp')return prNokkel(o.why)?prBoks('lock','Your Steam key doesn’t work any more','Put in a new one in Settings, and MAYA can get your achievements.',PRSETT):prBoks('trophy','Couldn’t get your achievements','Steam did not answer. MAYA tries again after your next session.',PRIGJEN);
-  const f=o.why,rad=f?`<section class="srad prf"><div>${f==='nekt'?'Your Steam profile hides your games now.':prNokkel(f)?'Your Steam key doesn’t work any more.':'Steam did not answer.'} This is from ${prSist(o.g.t0||o.g.t)}.</div>${prNokkel(f)?PRSETT:PRIGJEN}</section>`:'';
+  if(o.m==='stopp')return prNokkel(o.why)?prBoks('lock','Your Steam key doesn’t work any more','Put in a new one in Settings, and MAYA can get your achievements.',PRSETT):o.why==='konto'?prBoks('lock','Which Steam account is yours?','MAYA can’t read the one it stored on this PC. Choose it again.','<button class="bt bk" data-do="prpaa">Get them from Steam</button>'):prBoks('trophy','Couldn’t get your achievements','Steam did not answer. MAYA tries again after your next session.',PRIGJEN);
+  const f=o.why,rad=f?`<section class="srad prf"><div>${f==='nekt'?'Your Steam profile hides your games now.':prNokkel(f)?'Your Steam key doesn’t work any more.':f==='konto'?'MAYA can’t read the account it stored on this PC.':'Steam did not answer.'} This is from ${prSist(o.g.t0||o.g.t)}.</div>${prNokkel(f)?PRSETT:f==='konto'?'<button class="bt" data-do="prpaa">Choose it again</button>':PRIGJEN}</section>`:'';
   return rad+(o.m==='tall'?prTallfelt(o.g):prFane(x,o.g));
 }
 const prValg=(row,sw)=>{if(!PR)prLes();return row('Achievements from Steam','After you play, MAYA asks Steam for your achievements and the game’s own numbers. Your account ID is stored encrypted on this PC and sent only to Steam',sw('prpaa',prPaa),'prpaa')};
+// Kontoen kan være en annen enn sist, så det som lå der, tømmes og hentes på nytt.
 async function prSlaaPaa(v=''){
   try{const r=JSON.parse(await desk.fs.readFile('steamkonto:'+v,'utf8'));if(r.velg){box('Which account is yours?',`<p class="m">Found on this PC.</p>${r.velg.map((n,i)=>`<button class="bt" data-do="prkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);return draw()}
-    $('dlg').open&&$('dlg').close();prPaa=true;PRTID.clear();draw();say('Your achievements show up on the page for each Steam game.')}
+    $('dlg').open&&$('dlg').close();prPaa=true;await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
   catch(e){prPaa=false;draw();say(/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}
 }
 document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
@@ -96,5 +98,6 @@ async function prIkoner(){
   try{for(let e;!playing()&&(e=E().find(e=>!PRI.has(e.dataset.pri)));){const u=e.dataset.pri;PRI.set(u,await desk.fs.readFile('prikon:'+u,'utf8').catch(()=>''));for(const q of E())if(q.dataset.pri===u&&PRI.get(u))prFyll(q)}}finally{prGang=false}
 }
 const prFyll=e=>{const i=new Image;i.alt='';i.src=PRI.get(e.dataset.pri);e.replaceChildren(i);delete e.dataset.pri};
-const prNullstill=()=>{PR={};PRTID.clear();return desk.fs.writeFile(PRFIL(),'{}','utf8')};
+// Er et svar på vei når alt tømmes, kastes det.
+const prNullstill=()=>{prRunde++;PR={};prFeil={};PRTID.clear();return prSkriv()};
 const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};
