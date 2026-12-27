@@ -1,54 +1,18 @@
 [
  {
-  "t": "Buttons that switch the view now stay in one place, on every page. Search keeps its size while you type",
-  "b": "sokro",
-  "side": "oversikt",
-  "gjor": [
-   [
-    "skriv",
-    "#q",
-    "val"
-   ]
-  ],
-  "ved": "#hits",
-  "flytt": [
-   -10,
-   -62
-  ],
-  "bredde": 930,
-  "data": 1
- },
- {
-  "t": "Game Market: 1 min and 5 min graphs that move live",
-  "b": "live",
-  "side": "challenges",
-  "gjor": [
-   [
-    "trykk",
-    "[data-do=fane][data-id=market]"
-   ],
-   [
-    "trykk",
-    "[data-do=prvis][data-id=x]"
-   ]
-  ],
-  "ved": ".bsh",
-  "flytt": [
-   -14,
-   -14
-  ],
-  "bredde": 640
- },
- {
-  "t": "Settings show one part at a time, and Overview, Sessions, Cards and League have fewer buttons on show",
+  "t": "The tabs on Games and Cards stay in place in narrow windows too",
   "b": "-"
  },
  {
-  "t": "Real icons for more games, from Steam or your Start menu",
+  "t": "Time of day no longer counts your breaks",
   "b": "-"
  },
  {
-  "t": "Full screen is gone from League and Fantasy",
+  "t": "Game Market: your coins can’t go below zero when you delete a game’s time",
+  "b": "-"
+ },
+ {
+  "t": "Battle pass is honest about the last day",
   "b": "-"
  }
 ]
