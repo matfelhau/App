@@ -2,7 +2,7 @@
 let sideNavn='',sideFra='spill';
 const FRA={samlekort:'Cards',okter:'Sessions',oversikt:'Overview'};
 const sideAdr=n=>'#spill/'+encodeURIComponent(n),tilSpill=(n,h=esc(vis(n)))=>`<a class="til" href="${sideAdr(n)}">${h}</a>`,sideFor=x=>x.m||x.n;
-const spillTopp=(h,mer='')=>`<section class="hs"><div class="he" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:storIko(h)}<div><h2>${mer?tilSpill(sideFor(h),esc(h.n)):esc(h.n)}</h2><p>${mer&&h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${sistSpilt(h,!mer)}</p><div class="hk">${h.v||h.s!=='ikke'?spillKnapp(h,true):''}${mer}${own?`<button class="bt gl2" data-do="bbilde" data-id="${esc(h.id)}">${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}</div></div></div></section>`;
+const spillTopp=(h,mer='',bla='')=>`<section class="hs"><div class="he${bla?' blas':''}" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:storIko(h)}<div><h2>${mer?tilSpill(sideFor(h),esc(h.n)):esc(h.n)}</h2><p>${mer&&h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${sistSpilt(h,!mer)}</p><div class="hk">${h.v||h.s!=='ikke'?spillKnapp(h,true):''}${mer}${own?`<button class="bt gl2" data-do="bbilde" data-id="${esc(h.id)}">${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}</div></div>${bla}</div></section>`;
 // «Played 9 days ago for 1 h 38 min.» Lengden er den siste økten.
 function sistSpilt(h,lengde){
   const t=spillDag(h),i=h.m?mins(0,'a:'+h.m):0;if(i>=1)return kjorer(h)?`${dur(i)} today.`:`You played for ${dur(i)} earlier today.`;if(!h.sist)return h.min>=1?'Played before MAYA.':'No time yet.';
@@ -30,6 +30,6 @@ function spillside(){
 }
 // Tegnes kortet på nytt mens du trykker, havner trykket på kortet i stedet for knappen. Derfor sees det etter hvor knappene ligger.
 const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
-document.addEventListener('click',e=>{const s=e.target.closest('.spk[data-spill],.pr[data-spill]');if(!s||e.detail>1||e.target.closest('button,a')||paaKnapp(s,e)||getSelection()?.toString())return;const x=finnSpill(s.dataset.spill);if(x)location.hash=sideAdr(sideFor(x))});
-// Install åpner butikken på spillet. Bare Steam har en slik adresse for alle spill.
-const VDO={installer:id=>{const e=finnSpill(id)?.k.find(e=>e.b==='Steam');if(!e)return;if(demo)return say('In the app on your PC, Steam would open now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://install/'+e.id]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)))},tilkort:n=>{serie='alle';valgt=n;location.hash='samlekort'}};
+document.addEventListener('click',e=>{const s=e.target.closest('.spk[data-spill],.pr[data-spill],.blr[data-spill]');if(!s||e.detail>1||e.target.closest('button,a')||paaKnapp(s,e)||getSelection()?.toString())return;const x=finnSpill(s.dataset.spill);if(x)location.hash=sideAdr(sideFor(x))});
+// Steam spør om å installere når et spill som ikke ligger på PC-en, startes. Adressen steam://install slipper ikke gjennom core.js.
+const VDO={installer:id=>{const x=finnSpill(id),s=x&&steamId(x);if(!s)return;if(demo)return say('In the app on your PC, Steam would open now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://rungameid/'+s]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)))},tilkort:n=>{serie='alle';valgt=n;location.hash='samlekort'}};

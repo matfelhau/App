@@ -24,9 +24,9 @@ const DO={
   dellink:id=>drop('links',id,'the shortcut'),
   open:id=>launch(store.links.find(l=>l.id===id)),group:openAll,newlink:id=>linkForm(id||''),close:()=>$('dlg').close(),
   dir:async()=>{try{await desk.fs.mkdir(DIR,{recursive:true});await desk.shell.openPath(DIR)}catch(e){say('Couldn’t open the folder: '+grunn(e))}}};
-Object.assign(DO,UDO,ODO,MERKDO,JDO,MDO,SDO,BDO,KDO,TDO,VDO,VALGDO,FDO,PASSDO,PDO,GDO);
+Object.assign(DO,UDO,ODO,MERKDO,JDO,MDO,SDO,BDO,KDO,TDO,VDO,BVDO,VALGDO,FDO,PASSDO,PDO,GDO);
 // Er filen låst når appen starter, ville endringer blitt borte når den blir ledig. Da sier vi fra i stedet.
-const FORTIDLIG=['newlink','addlink','addnight','dellink','theme','wipe','wipeyes','mkjop','mselg','merk','nymerk','fvelg','fta','fbort','fkapt','pny','pniva','pendre','pneste','pslett','jdato','jstopp','bvis','bskjul','bbildevekk','nyko','ferdig','endreferdig','steamtimer','steamnei','steamfjern','timerhand','folg','slippvelg','slipphand','slippendre','gratishar','sbvanlige'],venterPåFil=()=>own&&!loaded&&(say('Waiting for the file with your numbers. Try again in a moment.'),true);
+const FORTIDLIG=['newlink','addlink','addnight','dellink','theme','wipe','wipeyes','mkjop','mselg','merk','nymerk','fvelg','fta','fbort','fkapt','pny','pniva','pendre','pneste','pslett','jdato','jstopp','bvis','bmangler','bskjul','bbildevekk','nyko','ferdig','endreferdig','steamtimer','steamnei','steamfjern','timerhand','folg','slippvelg','slipphand','slippendre','gratishar','sbvanlige'],venterPåFil=()=>own&&!loaded&&(say('Waiting for the file with your numbers. Try again in a moment.'),true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!(FORTIDLIG.includes(b.dataset.do)&&venterPåFil()))DO[b.dataset.do](b.dataset.id)});
 document.addEventListener('change',e=>{const t=e.target;if((t.dataset.app!==undefined||t.id==='away')&&venterPåFil())return draw();if(t.id==='login')own.login(t.checked).then(v=>t.checked=auto=v).catch(x=>say('Couldn’t change startup: '+grunn(x)));if(t.dataset.app!==undefined){Object.assign(store.apps[t.dataset.app],{c:t.value,u:1});save();if(!$('dlg').open)draw();else if(document.querySelector('.tre'))typeByttet(t.dataset.app)}
   if(t.id==='per'||t.id==='game'){if(t.id==='per'){per=+t.value;try{localStorage.setItem('altmulig-periode',per)}catch{}}else{game=t.value;shown=30}draw()}

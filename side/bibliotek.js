@@ -2,13 +2,13 @@
 // Hver oppføring fra måleskriptet: b=butikk, n=navn, d=mappe, id, gb, s=ok|venter|borte. Bare id-er i kjent form slipper gjennom.
 let BIB=[],bibKlar=false;
 const BUTIKK={Steam:/^\d{1,20}$/,Epic:/^[\w.-]+:[\w.-]+:[\w.-]+$/,HoYoPlay:/^\w+$/,Xbox:/^[\w.-]+![\w.-]+$/};
-function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte'})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
+function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte'})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
 const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
 const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n)].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
 function renskBibliotek(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),tekst=(o,re)=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==='string'&&re.test(v))):{};
-  for(const k of['skjulte','butikkerAv','steam'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
+  for(const k of['skjulte','butikkerAv','steam','festet'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
   if(s.bilder!==undefined)s.bilder=tekst(s.bilder,/^spillbilde-\w+\.txt$/);if(s.butikk!==undefined)s.butikk=tekst(s.butikk,/^\w+$/);
 }
 // Ett kort per spill. Spillet kjennes igjen på mappen programmet ligger i, og på navnet når mappen ikke hjelper.
@@ -21,7 +21,7 @@ function bibliotek(){
   for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:vis(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }
-const BIBSORT={sist:(a,b)=>b.sist-a.sist||a.n.localeCompare(b.n,'en'),mest:(a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en'),navn:(a,b)=>a.n.localeCompare(b.n,'en')};
+const BIBSORT={lenge:(a,b)=>a.sist-b.sist||a.n.localeCompare(b.n,'en'),sist:(a,b)=>b.sist-a.sist||a.n.localeCompare(b.n,'en'),mest:(a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en'),navn:(a,b)=>a.n.localeCompare(b.n,'en')};
 // Kommandoen som starter spillet gjennom butikken. HoYoPlay kan ikke starte et spill utenfra, så der åpnes bare launcheren.
 function startKommando(e){
   if(!e||e.s!=='ok')return null;const app=id=>['explorer.exe',['shell:AppsFolder\\'+id]],url=u=>['rundll32.exe',['url.dll,FileProtocolHandler',u]];
