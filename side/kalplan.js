@@ -6,7 +6,7 @@ function renskSpilldag(s){
   s.spilldag=o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,L])=>/^\d{4}-\d\d-\d\d$/.test(k)&&k>=eldst&&Array.isArray(L)).map(([k,L])=>[k,[...new Set(L.filter(n=>typeof n==='string'&&n&&n.length<=160))].slice(0,DAGMAKS)]).filter(([,L])=>L.length)):{};
 }
 // Skjulte spill beholder dagen sin, men vises ikke.
-const planSynlig=(k,skjult=koSkjult())=>planPaa(k).filter(n=>!skjult(n)),planPaa=k=>store.spilldag?.[k]||[],planEr=(k,x)=>planPaa(k).find(n=>navnene(x).includes(likt(n)));
+const kalSkjult=()=>{const S=skjulteNavn(),B=S.size&&bibliotek();return n=>!!B&&navnene(medNavn(n,B)).some(k=>S.has(k))},planSynlig=(k,skjult=kalSkjult())=>planPaa(k).filter(n=>!skjult(n)),planPaa=k=>store.spilldag?.[k]||[],planEr=(k,x)=>planPaa(k).find(n=>navnene(x).includes(likt(n)));
 // Om et planlagt spill ble spilt den dagen: minuttene, 0 når det ikke ble det.
 const planSpilt=(k,x)=>k<=key(Date.now())&&x.m?mins(-until(k),'a:'+x.m):0;
 // Setter et spill på en dag. Med fra flyttes det fra den dagen. Gir en funksjon som angrer.
