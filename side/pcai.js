@@ -29,7 +29,14 @@ function aiside(){
   const kort=`<div class="kp aikp">${tall('AI, '+aiPer(),dur(tot),mot(tot,sk?span(a+sk,e+sk,'c:AI'):0),pcOrd('c:AI'))}${par.map(n=>[n,span(a,e,'a:'+n)]).map(([n,m])=>tall(esc(vis(n)),dur(m),mot(m,sk?span(a+sk,e+sk,'a:'+n):0))).join('')}${tall(x&&!c?'Codex sessions':x?'AI sessions':'Claude Code sessions',nf(O.length),x&&c?`${nf(c)} in Claude Code, ${nf(x)} in Codex`:F?mot(O.length,F.length,nf):'')}</div>`;
   const P=punkter(til,e),S=par.map(n=>({n:vis(n),f:spillfarge(n),D:P.map(p=>span(p.a,p.b,'a:'+n)/(p.a-p.b+1))})),noe=S.some(s=>s.D.some(m=>m>=1));
   const graf=`<section class="aig">${hdr(par.map(n=>esc(vis(n))).join(' and '),P.some(p=>p.a>p.b)?'Minutes a day, on average':'',`<div class="aileg">${S.map(s=>`<span><i style="background:${s.f}"></i>${esc(s.n)}</span>`).join('')}</div>`)}${noe&&P.length>1?linjer(S,P,{flate:true}):noe?`<div class="aien">${S.map(s=>`<div><i style="background:${s.f}"></i><b>${esc(s.n)}</b><span>${dur(s.D[0])}</span></div>`).join('')}</div>`:empty('AI shows up here once you have used Claude or ChatGPT in this period.')}${aiUker(par)}</section>`;
-  return['PC time',`You have used AI for ${dur(iDag('c:AI'))} today.`,pcPeriode(),pcFaner()+kort+graf+aiKode(a,e,O)];
+  return['PC time',`You have used AI for ${dur(iDag('c:AI'))} today.`,pcPeriode(),pcFaner()+kort+graf+aiDogn(par,til,e)+aiKode(a,e,O)];
+}
+/* ---------- Når på dagen ---------- */
+// Minuttene i hver time, snitt per dag i perioden. Dager uten timer per program er ikke med.
+function aiDogn(par,a,b){
+  const{P,uten}=pdTimer(a,b),D=par.map(n=>P.map(M=>M.get(n)||0)),T=P.map((_,i)=>add(D.map(x=>x[i]))),F=T.findIndex(m=>m>=1),L=T.findLastIndex(m=>m>=1),dager=Math.max(1,a-b+1-uten);if(F<0)return'';
+  const f=Math.max(0,Math.min(F,L-5)),l=Math.max(L,Math.min(23,f+5)),S=par.map((n,i)=>({n:vis(n),f:spillfarge(n),D:D[i].slice(f,l+1).map(m=>m/dager)})),topp=par.map((n,i)=>[n,D[i].indexOf(Math.max(...D[i])),add(D[i])]).filter(x=>x[2]>=1).map(([n,h])=>`${esc(vis(n))} around ${p2(h)}`);
+  return`<section class="aig">${hdr('When you use them',`Most ${topp.join(', ')}${dager>1?'. Minutes a day in each hour, on average':''}`)}${linjer(S,Array.from({length:l-f+1},(_,i)=>({l:p2(f+i),full:`${p2(f+i)}:00 to ${p2((f+i+1)%24)}:00`})),{flate:true,kl:'pdl',vis:v=>v>0&&v<1?'< 1 min':dur(v)})}</section>`;
 }
 /* ---------- Weeks won ---------- */
 // Tolv uker fra mandag. Søylen er hvor mye uka ble vunnet med. Uka som går, er blek og teller ikke ennå.
