@@ -5,7 +5,7 @@ const radFest=()=>Array.from({length:PLASSER},(_,i)=>{const n=Array.isArray(stor
 // Et glemt spill: minst fem timer til sammen, og ikke rørt på tre uker til et halvt år. Er det flere, byttes de på dag for dag.
 function glemtSpill(L){const G=L.filter(x=>{const d=x.sist?-until(key(x.sist)):0;return x.min>=300&&d>=21&&d<=183}).sort(BIBSORT.mest);return G.length?G[Math.floor(+dayAt(0)/864e5+.5)%G.length]:null}
 function radSpill(){
-  const nå=naaSpill()?.n,B=synlige().filter(x=>x.s==='ok'&&!kjorer(x)&&(!nå||x.m!==nå)),R=Array(PLASSER).fill(null),brukt=new Set,har=n=>B.find(x=>navnene(x).includes(likt(n)));
+  const nå=naaSpill()?.n,iKøen=new Set(oppsett().av.includes('ko')?[]:koRad().map(x=>x.id)),B=synlige().filter(x=>x.s==='ok'&&!iKøen.has(x.id)&&!kjorer(x)&&(!nå||x.m!==nå)),R=Array(PLASSER).fill(null),brukt=new Set,har=n=>B.find(x=>navnene(x).includes(likt(n)));
   const ta=(x,i,hva)=>{if(!x||brukt.has(x.id)||i<0)return;brukt.add(x.id);R[i]={x,hva}},ledig=()=>R.indexOf(null);
   radFest().forEach((n,i)=>n&&ta(har(n),i,'fest'));
   const kø=(store.ko||[]).map(har).find(x=>x&&!brukt.has(x.id)),S=[...B].sort(BIBSORT.sist),glemt=glemtSpill(B.filter(x=>x!==kø&&!brukt.has(x.id)));
