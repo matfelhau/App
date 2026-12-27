@@ -3,7 +3,7 @@
 let uten=new Set,alleSpill=false,GRAF=null,merke=null,merkeFra=null,toM=['',''];
 /* ---------- I dag, med sekunder ---------- */
 // Teller det nå? Bare når noe er foran, og det er med i det grafen viser.
-const teller=f=>!!cur&&(demo||!!child)&&med(cur.n,catOf(cur.n),f);
+const teller=f=>!(pcPaa&&!f&&pcEndret())&&!!cur&&(demo||!!child)&&med(cur.n,catOf(cur.n),f);
 let LIV={};
 // Målingen kommer hvert femte sekund. Imellom teller siden selv, og tallet går aldri tilbake når den neste kommer.
 function livSek(f){
