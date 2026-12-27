@@ -5,8 +5,10 @@ b64=lambda n:base64.b64encode(open(D+'nyheter/'+n+'.webp','rb').read()).decode()
 # Rekkefølgen filene settes sammen i. Nye filer legges foran start.
 FILER='feil deler dager forslag kart norge ligabord ligamer liga challenges utfalle bibliotek library bibvalg omslag bibfilter bibpanel bibmeny bibbilde bibaar bibkol bibhylle bildehent sjanger sammen windows lite ko kodel kolater gaa kalender kalplan kommer kolinje onske steamtimer spillside spillgraf spillbilder spillfaner prest presttall verdener maaned slipp skjermbilder skjermkal mesterskap spillene pcna sok sokspor kortvei kortside kortstort kortmer kortrammer milemerker fullfort uker oktmnd oktaar ukeside okta merk rette ring mot grupper blikk typer serier skjema fantasy fanpoeng pass jakt utseende forsiden rad lukk etter valgene periode stats programmer graf tidsgraf linjer to compare pctid pcdag pcliste pcai aifort pctype nettsted musokt lytt musai pckal pcdogn kapplop egen varsler oppsett milepael titt enokt oktpek dagen dagvis dagkapplop lengder overst logg dagfelt pcles flerdeler ramme musikk sangtekst lyrics spillinje menyrekke menyer faner aaret soksvar sokaar soksist marked bors borslive coins spillere fond steder norgemer norgekart klode globus timerute helaaret dagpaa pause egettall bildedag ukeplan prestaar dagen1 dittutseende dagmer ikonkilder start data program lagring maling regning merker ikoner samlekort klosser sider tegning innst innstdel valgmeny staarstille toppen snarveier sokefelt soktitt hendelser app'.split()
 # Bildene i What's new: teksten til nyheten gir bildet, lyst og mørkt.
-import json,base64
+import json,base64,re
 NY={x['t']:[b64(x['b']+m) for m in('','-m')] for x in json.loads(r('nyheter/liste.json')) if os.path.exists(D+'nyheter/'+x['b']+'.webp')}
+# Noe som er slått av, skal aldri reagere på musa. :where gjør at regelen ellers gjelder akkurat som før.
+hover=lambda c:re.sub(r':hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c)
 js='const NYBILDER='+json.dumps(NY)+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -16,7 +18,7 @@ open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","notifications","menu-bar"]}</script>
 <style>@font-face{font-family:Geist;src:url(../program/src/web/geist.woff2);font-weight:100 900}</style>
 <style>
-'''+r('deler.css')+r('stil.css')+'</style></head><body>\n'+r('body.html')+'<script type="module">\n'+js+'</script></body></html>\n')
+'''+hover(r('deler.css')+r('stil.css'))+'</style></head><body>\n'+r('body.html')+'<script type="module">\n'+js+'</script></body></html>\n')
 # Alle felles deler på én side, til å se på når noe endres.
 ikoner=r('body.html');ikoner=ikoner[ikoner.index('<svg width="0"'):]
-open(D+'deler.html','w',encoding='utf8').write('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Shared parts</title><style>@font-face{font-family:Geist;src:url(../program/src/web/geist.woff2);font-weight:100 900}\n'+r('deler.css')+r('stil.css')+'</style>'+ikoner+r('deler-vis.html'))
+open(D+'deler.html','w',encoding='utf8').write('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Shared parts</title><style>@font-face{font-family:Geist;src:url(../program/src/web/geist.woff2);font-weight:100 900}\n'+hover(r('deler.css')+r('stil.css'))+'</style>'+ikoner+r('deler-vis.html'))
