@@ -27,7 +27,7 @@ function kortFaktaRader(x){
   return[['Hours played',Math.round(x.m)<600?dur(x.m):heleTimer(Math.round(x.m))],['Days played',nf(D.length)],['Sessions',nf(S.length)],['Usual session',S.length?dur(add(S.map(s=>s.m))/S.length):'–'],['Longest session',x.long?dur(x.long):'–'],['Days in a row',nf(x.best)],
     ...(q?[[`${r[0]} since`,q[2]?'Before MAYA':kvDag(q[0])]]:[]),['Best week',W.size?dur(Math.max(...W.values())):'–'],['Best day',b?`${dur(store.days[b].a[x.n])}, ${kvDag(b)}`:'–'],['First played',D.length?kvDag(D[0]):'–'],['Played most on',D.length?fmt(from(pluss('2026-01-05',U.indexOf(Math.max(...U)))),{weekday:'long'}):'–']];
 }
-const kortListe=x=>`<dl class="kfl">${kortFaktaRader(x).map(([t,a])=>`<div><dt class="m">${t}</dt><dd>${a}</dd></div>`).join('')}</dl>`;
+const kortListe=x=>`<dl class="kft">${kortFaktaRader(x).map(([t,a])=>`<div><dt class="m">${t}</dt><dd>${a}</dd></div>`).join('')}</dl>`;
 /* Kortet stort, midt i vinduet. Pilene går til neste kort, og Escape lukker. */
 const kstRekke=()=>{const y=valgtSerie();return kortRekke(serieKort(y).filter(x=>rang(x.m)!==TOM))};
 function kstTegn(){
