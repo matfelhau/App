@@ -23,11 +23,11 @@ let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 function pauseVakt(m){
   if(pauset){const k=key(Date.now());if(!Object.values(store.days[k]?.a||{}).some(v=>v>=1)){if(!store.pausedag?.includes(k)){store.pausedag=[...(store.pausedag||[]).slice(-400),k];dirty=true}}if(pauseSpill&&pauseExe&&m.k==='f'&&!VINDU.has(pauseExe)){pauseSpill='';try{localStorage.setItem('altmulig-pausespill','["",""]')}catch{}}}
   else if(store.pausedag?.at(-1)===key(Date.now())&&Object.values(store.days[key(Date.now())]?.a||{}).some(v=>v>=1)){store.pausedag=store.pausedag.slice(0,-1);dirty=true}
-  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n)desk.fs.readFile('synlig:','utf8').then(v=>v==='1'&&pauseBeskjed()).catch(()=>{});
+  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n)desk.fs.readFile('synlig:','utf8').then(v=>v==='2'&&pauseBeskjed()).catch(()=>{});
 }
 // document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt om vinduet synes.
 function pauseBeskjed(){
-  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n){const P=pauseSlutt;pauseSlutt=null;undone=()=>{fjernTid(P.n,P.s);settPause(true,true)};say(`Tracking came back on when ${vis(P.n)} started.`,true,'That wasn’t me')}
+  if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n){const P=pauseSlutt;pauseSlutt=null;sayFast(`Tracking came back on when ${vis(P.n)} started.`,'That wasn’t me',()=>{fjernTid(P.n,P.s);settPause(true,true)})}
 }
 // Tar bort alt som er målt på et spill siden et tidspunkt.
 function fjernTid(n,s){
@@ -56,16 +56,23 @@ function medSkjema(g){
 let diskFeil='',diskProvd=0;
 let hjemDisk='C:';const her=()=>hjemDisk,hentDisk=()=>desk.fs.readFile('hjemdisk:','utf8').then(v=>{if(/^[A-Z]:$/.test(v))hjemDisk=v}).catch(()=>{}); // disken MAYA selv ligger på
 // Kopiene på en annen disk som MAYA på denne PC-en har laget, slettes med resten hvis du vil.
-async function slettDiskValg(){
-  const d=store.diskkopi;if(!own||!d)return;let n=null;try{n=+await desk.fs.readFile('diskkopier:'+d,'utf8')}catch{}if(n===0||!$('dlg').open||!$('dlg').querySelector('[data-do=wipeyes]'))return;
-  $('dlg').querySelector('.end').insertAdjacentHTML('beforebegin',`<label class="wdk" for="wdk"><span>${n===null?`Also delete the copies on disk ${esc(d)}<span class="m">The disk isn’t connected. MAYA asks again when it is.</span>`:`Also delete ${n===1?'the copy':`${n} copies`} on disk ${esc(d)}`}</span><input type="checkbox" class="sw" role="switch" id="wdk" checked></label>`);
+// Alle disker MAYA har kopiert til, også når kopieringen er slått av eller flyttet siden.
+const kopidisker=()=>[...new Set([...(store.kopidisk||[]),...(store.slettdisk||[])])].sort(),ogListe=L=>L.length>1?L.slice(0,-1).join(', ')+' and '+L.at(-1):L[0];
+function slettDiskValg(){
+  const D=own?kopidisker():[];if(!D.length)return;const navn=`${D.length>1?'disks':'disk'} ${ogListe(D)}`;
+  $('dlg').querySelector('.end').insertAdjacentHTML('beforebegin',`<label class="wdk" for="wdk"><span><span id="wdt">Also delete the copies on ${navn}</span><span class="m" id="wdm"></span></span><input type="checkbox" class="sw" role="switch" id="wdk" checked></label>`);
+  // Tallet kommer når diskene har svart. Raden og valget står der fra start, så en treg disk aldri blir glemt.
+  Promise.all(D.map(d=>desk.fs.readFile('diskkopier:'+d,'utf8').then(Number).catch(()=>null))).then(N=>{if(!$('wdt'))return;const borte=D.filter((d,i)=>N[i]===null),n=add(N.filter(Boolean));if(n)$('wdt').textContent=`Also delete ${n===1?'the copy':`${n} copies`} on ${navn}`;if(borte.length)$('wdm').textContent=`${ogListe(borte)} isn’t connected. MAYA asks again when it is.`});
 }
-async function slettDisk(d){try{await desk.fs.writeFile('slett-diskkopier:',d);store.slettdisk='';return true}catch{store.slettdisk=d;save();say(`Everything on this PC has been deleted. Disk ${d} isn’t connected, so the copies there are left.`);return false}}
-function spørSlettDisk(){const d=store.slettdisk;if(!d||$('dlg').open||!info?.disks.some(x=>x[0]===d))return;store.slettdisk='';save();bekreft(`Delete the old copies on ${d}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
+async function slettDisk(D){
+  const igjen=[];for(const d of D)try{await desk.fs.writeFile('slett-diskkopier:',d)}catch{igjen.push(d)}
+  store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));store.diskkopiT=0;save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen)} isn’t connected, so the copies there are left.`);return false;
+}
+function spørSlettDisk(){const d=store.slettdisk?.find(d=>info?.disks.some(x=>x[0]===d));if(!d||$('dlg').open)return;store.slettdisk=store.slettdisk.filter(x=>x!==d);store.kopidisk=[...new Set([...(store.kopidisk||[]),d])];save();bekreft(`Delete the old copies on ${d}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
 async function diskKopi(nå){
   if(own&&loaded)spørSlettDisk();
   if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Date.now()-diskProvd<36e5))return;diskProvd=Date.now();
-  try{if(!await save())throw Error('EIO');await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';save()}catch(e){diskFeil=grunn(e)}if(page==='innstillinger')soft();
+  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';save()}catch(e){diskFeil=grunn(e)}if(page==='innstillinger')soft();
 }
 const diskRad=(row,sw)=>{
   if(!own)return'';const K=(info?.disks||[]).filter(d=>/^[A-Z]:$/i.test(d[0])&&d[2]>0),H=her(),A=K.filter(d=>d[0].toUpperCase()!==H),v=store.diskkopi;
@@ -73,18 +80,20 @@ const diskRad=(row,sw)=>{
 };
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
-const STAAR=['theme','tekst','away','off','gjem','diskkopi','diskkopiT','slettdisk','steamnei','butikkerAv','varsel','varsler','vanlige'];
+const STAAR=['theme','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','butikkerAv','varsel','varsler','vanlige'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};
 const navneliste=L=>L.length>3?`${L.slice(0,3).join(', ')} and ${L.length-3} more`:L.length>1?L.slice(0,-1).join(', ')+' and '+L.at(-1):L[0];
+// Minutter som bare er i a, og minutter som bare er i b, dag for dag. Et spill som har skiftet navn, er den samme tiden.
+const tidUlik=(a,b)=>{let x=0,y=0;const t=(s,k)=>add(Object.values(s.days[k]?.a||{}).filter(Number.isFinite));for(const k of new Set([...Object.keys(a.days),...Object.keys(b.days)])){const d=t(a,k)-t(b,k);d>0?x+=d:y-=d}return[x,y]};
 const kanAngre=()=>own&&store.tilbakeT&&Date.now()-store.tilbakeT<864e5;
 const FOER='/data-kopi-foer.json',spilt=d=>add(Object.values(d.days).flatMap(x=>Object.entries(x?.a||{}).filter(([n])=>d.apps?.[n]?.c==='Spill').map(([,m])=>m).filter(Number.isFinite)));
 async function kopiSkjema(angre){
   const nå=store,L=(await Promise.all([...KOPIER.slice(1),FOER].map(async f=>({f,d:await lesFil(DIR+f)})))).filter(x=>x.d).map(x=>({...x,dag:Object.keys(x.d.days).sort().at(-1)||''})).filter(x=>x.dag),D=L.filter(x=>x.f!==FOER).sort((a,b)=>a.dag.localeCompare(b.dag)),F=kanAngre()&&L.find(x=>x.f===FOER),G=!F&&L.find(x=>x.f===FOER);if(G)D.unshift(G);const A=[...D,...(F?[F]:[])];
   if(!A.length)return say('There are no copies yet. MAYA makes one every day.');let v=angre===true&&F||D.at(-2)||A.at(-1);
-  const tegn=()=>{const t=x=>nf(Math.floor(spilt(x)/60))+' h',s=x=>nf((x.sess||[]).length),tap=tyngde(nå)-tyngde(v.d),inn=bareI(v.d,nå),ut=bareI(nå,v.d),ny=v.d.utg&&nyereUtg(v.d.utg);
-    $('dlg').innerHTML=`<div class="f"><h2>Go back to a copy</h2><div class="kpd" role="group" aria-label="Copy">${A.map((x,i)=>`<button data-kopi="${i}" aria-pressed="${x===v}">${x===F?'<span class="m">Last</span><b>Undo</b>':`<span class="m">${fmt(from(x.dag),{weekday:'short'})}</span><b>${from(x.dag).getDate()}</b>`}</button>`).join('')}</div><table class="kpt"><thead><tr><th></th><th>Now</th><th>${v===F?'Before you went back':'Back to '+fmt(from(v.dag),{weekday:'long'})}</th></tr></thead><tbody><tr><td>Played</td><td>${t(nå)}</td><td><b>${t(v.d)}</b></td></tr><tr><td>Sessions</td><td>${s(nå)}</td><td><b>${s(v.d)}</b></td></tr></tbody></table><ul class="kpul m">${tap>=1?`<li>You lose ${dur(tap)} ${v===F?'since you went back':`since ${fmt(from(v.dag),{day:'numeric',month:'long'})}`}</li>`:tap<=-1?`<li>${dur(-tap)} comes back</li>`:''}${ut.length?`<li>Goes away: ${esc(navneliste(ut))}</li>`:''}${inn.length?`<li>Comes back: ${esc(navneliste(inn))}</li>`:''}<li>Stays as it is: Steam key, look and settings</li></ul><p class="m">${ny?'Made by a newer MAYA. Update first.':playing()?`MAYA waits until you close ${esc(vis(playing().n))}.`:'You can undo it for 24 hours.'}</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt bk" id="kpg" ${ny?'disabled':''}>${v===F?'Undo':'Go back'}</button></div></div>`;
+  const tegn=()=>{const t=x=>nf(Math.floor(spilt(x)/60))+' h',s=x=>nf((x.sess||[]).length),[tap,inntid]=tidUlik(nå,v.d),inn=bareI(v.d,nå),ut=bareI(nå,v.d),ny=v.d.utg&&nyereUtg(v.d.utg);
+    $('dlg').innerHTML=`<div class="f"><h2>Go back to a copy</h2><div class="kpd" role="group" aria-label="Copy">${A.map((x,i)=>`<button data-kopi="${i}" aria-pressed="${x===v}">${x===F?'<span class="m">Last</span><b>Undo</b>':`<span class="m">${fmt(from(x.dag),{weekday:'short'})}</span><b>${from(x.dag).getDate()}</b>`}</button>`).join('')}</div><table class="kpt"><thead><tr><th></th><th>Now</th><th>${v===F?'Before you went back':'Back to '+fmt(from(v.dag),{weekday:'long'})}</th></tr></thead><tbody><tr><td>Played</td><td>${t(nå)}</td><td><b>${t(v.d)}</b></td></tr><tr><td>Sessions</td><td>${s(nå)}</td><td><b>${s(v.d)}</b></td></tr></tbody></table><ul class="kpul m">${tap>=1?`<li>You lose ${dur(tap)} ${v===F?'since you went back':`since ${fmt(from(v.dag),{day:'numeric',month:'long'})}`}</li>`:''}${inntid>=1?`<li>${dur(inntid)} comes back</li>`:''}${ut.length?`<li>Goes away: ${esc(navneliste(ut))}</li>`:''}${inn.length?`<li>Comes back: ${esc(navneliste(inn))}</li>`:''}<li>Stays as it is: Steam key, look and settings</li></ul><p class="m">${ny?'Made by a newer MAYA. Update first.':playing()?`MAYA waits until you close ${esc(vis(playing().n))}.`:'You can undo it for 24 hours.'}</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt bk" id="kpg" ${ny?'disabled':''}>${v===F?'Undo':'Go back'}</button></div></div>`;
     $('dlg').querySelectorAll('[data-kopi]').forEach(b=>b.onclick=()=>{v=A[+b.dataset.kopi];tegn();$('dlg').querySelector(`[data-kopi="${b.dataset.kopi}"]`).focus()});$('kpg').onclick=async()=>{$('dlg').close();if(playing()){venterKopi=v;return say(`MAYA goes back when you close ${vis(playing().n)}.`)}await gaaTilbake(v)}};
   tegn();$('dlg').showModal();
 }
@@ -123,10 +132,10 @@ const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start i
 const autoRad=(row,sw)=>row('Update by itself','Only when no game is running and you aren’t using MAYA',sw('autony',autoNy),'autony');
 document.addEventListener('change',e=>{const t=e.target;if(!['gjem','diskkopi','autony'].includes(t.id))return;if(t.id==='autony'){autoNy=t.checked;return skall('auto',autoNy?'1':'0')}if(venterPåFil())return draw();
   if(t.id==='gjem'){store.gjem=t.checked;return save()}const d=(info?.disks||[]).filter(d=>d[0].toUpperCase()!==her()&&d[2]>0).sort((a,b)=>b[1]-a[1])[0];store.diskkopi=t.checked&&d?d[0]:'';store.diskkopiT=0;diskFeil='';save();draw();if(store.diskkopi)diskKopi(true)});
-const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk(d)){store.diskkopiT=0;say(`The copies on ${d} are deleted.`)}},dkvelg:d=>{if(d===store.diskkopi)return;store.diskkopi=d;store.diskkopiT=0;diskFeil='';save();draw();diskKopi(true)},ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},fjernliste:fjernListe,rydd:ryddSkjema,medny:medSkjema,
+const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies on ${d} are deleted.`)},dkvelg:d=>{if(d===store.diskkopi)return;store.diskkopi=d;store.diskkopiT=0;diskFeil='';save();draw();diskKopi(true)},ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},fjernliste:fjernListe,rydd:ryddSkjema,medny:medSkjema,
   medbort:v=>{const[g,id]=v.split('\n'),x=finnSpill(id),gml=store.medspill;if(!x)return;store.medspill={...gml,[g]:medFor(g).filter(m=>!navnene(x).includes(m))};undone=()=>store.medspill=gml;save();draw();say(`${vis(g)} no longer opens with ${x.n}.`,true)},
   fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${x.n} disappears from Installed when it’s gone.`}};
 function renskWindows(s){
-  if(s.diskkopi!==undefined&&!/^[A-Z]:$/i.test(s.diskkopi))s.diskkopi='';for(const k of['slettdisk','utg'])if(s[k]!==undefined&&typeof s[k]!=='string')delete s[k];for(const k of['tilbake','tilbakeT'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
+  if(s.diskkopi!==undefined&&!/^[A-Z]:$/i.test(s.diskkopi))s.diskkopi='';if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>/^[A-Z]:$/i.test(d)):[];for(const k of['tilbake','tilbakeT'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
   if(m!==undefined)s.medspill=m&&typeof m==='object'&&!Array.isArray(m)?Object.fromEntries(Object.entries(m).filter(([,L])=>Array.isArray(L)).map(([g,L])=>[g,L.filter(n=>typeof n==='string'&&n)])):{};
 }
