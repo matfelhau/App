@@ -1,0 +1,130 @@
+/* Siden Compare: to til fire spill side om side, eller det samme i to måneder, og parene du har tatt vare på. Settes inn foran start.js av build.py. */
+// store.par=[{id, n: to til fire spill, w: seierne blant Your graphs, l: hvem som ledet blant Your graphs}], høyst fem.
+const PARMAKS=5;
+let cmVis='spill',cmUke='',cmDager='snitt',cmLed='l',cmDiff=false,cmG='',cmM=['',''];
+function renskPar(s){
+  if(s.par===undefined)return;const T=new Set;
+  s.par=(Array.isArray(s.par)?s.par:[]).filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.n)).map(p=>({id:p.id,n:[...new Set(p.n.filter(x=>typeof x==='string'&&x))].slice(0,4),w:p.w!==false,l:p.l===true})).filter(p=>p.n.length>1&&!T.has(p.id)&&T.add(p.id)).slice(0,PARMAKS);
+}
+const parLikt=(a,b)=>a.length===b.length&&a.every(n=>b.includes(n)),parHer=V=>(store.par||[]).find(p=>parLikt(p.n,V)),parNavn=N=>N.length===2?N.join(' vs '):N.length===3?N.join(', '):`${N[0]} and ${N.length-1} more`;
+// Par med et spill som er skjult eller borte, vises ikke før spillet er tilbake.
+const parSynlige=()=>{const N=toNavn();return(store.par||[]).filter(p=>p.n.every(n=>N.includes(n)))};
+/* ---------- Regningen ---------- */
+// Summen dag for dag for hvert spill, fra den første dagen ett av dem ble spilt. Ledelsen teller som byttet når den nye lederen kommer minst en time foran.
+function ledelse(N){
+  const F=N.map(forsteDag).filter(Boolean).sort();if(!F.length)return null;const k0=-until(F[0]),S=N.map(()=>0),D=N.map(()=>[]),foran=N.map(()=>0),bytter=[];let leder=-1,start=-1,ny=-1;
+  for(let k=k0;k>=0;k--){const i=k0-k;N.forEach((n,j)=>{S[j]+=mins(k,'a:'+n);D[j].push(S[j])});
+    const top=Math.max(...S),L=S.map((v,j)=>top-v<1?j:-1).filter(j=>j>=0);if(L.length>1){ny=-1;continue}const j=L[0];foran[j]++;
+    if(j===leder){ny=-1;continue}if(ny!==j){ny=j;start=i}const nest=Math.max(...S.filter((_,q)=>q!==j));if(top-nest>=60){if(leder>=0)bytter.push({i:start,j});leder=j;ny=-1}}
+  return{k0,D,foran,bytter,leder};
+}
+// Linjen under tittelen: hvem som leder foran nummer to, i sekunder når et av de to er åpent.
+function cmForan(V){
+  const S=samling(),[a,b]=V.map(n=>S.find(x=>x.n===n)).sort((x,y)=>y.m-x.m),her=cur&&[a.n,b.n].includes(cur.n)&&teller('a:'+cur.n)?cur.n:'',ekstra=her?livSek('a:'+her)-mins(0,'a:'+her)*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(Math.floor(Math.max(0,s)/60));
+  if(!her)return s<60?`${esc(a.n)} and ${esc(b.n)} are level in total`:`<b>${esc(a.n)}</b> is ${t} ahead of ${esc(b.n)} in total`;
+  const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
+  return`<i class="cmp"></i><span>${esc(her)} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${esc(b.n)}`:`behind ${esc(a.n)}`}</span>`;
+}
+/* ---------- Delene for to spill ---------- */
+function cmUker(V,F,U,M){
+  const[A,B]=V,spilt=M.filter(m=>m[0]||m[1]),v=[0,1].map(i=>spilt.filter(m=>m[i]>m[1-i]).length),åpen=U.findIndex(b=>key(dayAt(b.a))===cmUke);
+  let ut='';if(åpen>=0){const b=U[åpen],m=M[åpen],man=dayAt(b.a),dow=(man.getDay()+6)%7,D=Array.from({length:7},(_,i)=>{const k=b.a+dow-i;return k<0||k>age()?null:V.map(n=>mins(k,'a:'+n))}),top=Math.max(1,...D.flatMap(d=>d||[0])),d=Math.abs(m[0]-m[1]);
+    ut=`<div class="cmu"><div><b>${pspenn(key(dayAt(b.a+dow)),key(dayAt(b.a+dow-6)))}</b><span class="m">${m[0]===m[1]?'Level':`${esc(V[m[0]>m[1]?0:1])} by ${dur(d)}`}</span></div>${cmSoyler(D,V,F,top,i=>fmt(dayAt(b.a+dow-i),{weekday:'long',day:'numeric',month:'long'}))}</div>`}
+  return hdr('Weeks won',U.length?'Most hours that week. Press a week to see its days':'Most hours that week')+`<div class="tuv"><div>${ico(A)}<b>${v[0]}</b></div><span class="m">of ${fl(spilt.length,'week')}</span><div>${ico(B)}<b>${v[1]}</b></div></div><div class="tur">${U.map((b,i)=>{const m=M[i],w=m[0]===m[1]?-1:m[0]>m[1]?0:1;return`<button data-do="cmuke" data-id="${key(dayAt(b.a))}" aria-expanded="${i===åpen}" aria-label="${esc(b.full)}" style="${w<0?'':`background:${F[w]}`}" data-tip="${esc(`${b.full}\n\u0001${A}\t${dur(m[0])}\n\u0001${B}\t${dur(m[1])}`)}"></button>`}).join('')}</div>${ut}`;
+}
+const cmSoyler=(D,[A,B],F,top,navn)=>`<div class="tdg">${WD.map((w,i)=>{const d=D[i]||[0,0];return`<div tabindex="0" role="img" data-tip="${esc(navn(i)+(D[i]?`\n\u0001${A}\t${dur(d[0])}\n\u0001${B}\t${dur(d[1])}`:'\nNothing tracked'))}"><div>${[0,1].map(q=>`<i style="height:${d[q]/top*100}%;background:${F[q]}"></i>`).join('')}</div><span class="m">${w}</span></div>`}).join('')}</div>`;
+// Timene på døgnet. Den lengste pausen uten spilling klippes bort, så kvelden henger sammen også når den går over midnatt.
+function cmTimer(V,F,uker){
+  const T=V.map(n=>doegnTimer(n)),brukt=T[0].map((x,i)=>x>=.5||T[1][i]>=.5),ant=brukt.filter(Boolean).length;if(!ant)return hdr('Who owns the hour',uker)+empty('No sessions in this time.');
+  let fra=0,lengst=-1;for(let i=0;i<24;i++){let n=0;while(n<24&&!brukt[(i+n)%24])n++;if(n>lengst){lengst=n;fra=(i+n)%24}}const n=Math.max(8,24-Math.max(0,lengst)),L=Array.from({length:n},(_,i)=>(fra+i)%24),top=Math.max(1,...T.flat()),v=[0,1].map(i=>T[i].filter((x,h)=>x-T[1-i][h]>=.5).length),q=v[0]>=v[1]?0:1;
+  return hdr('Who owns the hour',v[0]===v[1]?`Both lead ${fl(v[0],'hour')}, ${uker.toLowerCase()}`:`${esc(V[q])} leads ${v[q]} of ${fl(ant,'hour')}, ${uker.toLowerCase()}`)+`<div class="cmd">${L.map((h,i)=>{const a=T[0][h],b=T[1][h],bl=(x,y)=>y-x>=.5;return`<div tabindex="0" role="img" data-tip="${esc(`${p2(h)}:00 to ${p2((h+1)%24)}:00\n\u0001${V[0]}\t${dur(a)}\n\u0001${V[1]}\t${dur(b)}`)}"><u><i class="${bl(a,b)?'cmbl':''}" style="--c:${F[0]};height:${a/top*100}%"></i></u><u><i class="${bl(b,a)?'cmbl':''}" style="--c:${F[1]};height:${b/top*100}%"></i></u><span class="m">${n<=15||i%2===0?p2(h):''}</span></div>`}).join('')}</div>`;
+}
+function cmUkedager(V,F,alder){
+  const knapp=`<div class="ss" role="group" aria-label="Show">${[['snitt','Average'],['dag','Day by day']].map(([k,t])=>`<button data-do="cmdager" data-id="${k}" aria-pressed="${cmDager===k}">${t}</button>`).join('')}</div>`;
+  if(cmDager==='snitt'){const uk=V.map(n=>{const s=Array(7).fill(0),c=Array(7).fill(0);for(let k=Math.min(84,alder);k>=1;k--){const i=(dayAt(k).getDay()+6)%7;s[i]+=mins(k,'a:'+n);c[i]++}return s.map((x,i)=>c[i]?x/c[i]:0)});return hdr('Which days','Average per weekday',knapp)+cmSoyler(WD.map((_,i)=>[uk[0][i],uk[1][i]]),V,F,Math.max(1,...uk.flat()),i=>fmt(new Date(2024,0,1+i),{weekday:'long'}))}
+  const dow=(dayAt(0).getDay()+6)%7,k0=dow+28;let begge=0,n=0;
+  const R=Array.from({length:35},(_,i)=>{const k=k0-i;if(k<0)return'<i class="cmx"></i>';const d=dayAt(k),full=fmt(d,{weekday:'long',day:'numeric',month:'long'});if(k>alder)return`<i class="cmx cmf" data-tip="${esc(full)}\nBefore MAYA started tracking"></i>`;
+    const m=V.map(x=>mins(k,'a:'+x)),s=m.map(x=>x>=1);n++;if(s[0]&&s[1])begge++;return`<i tabindex="0" role="img" class="${s[0]&&s[1]?'cmb':s[0]||s[1]?'cme':''}" style="--a:${F[0]};--b:${F[1]};--c:${s[0]?F[0]:F[1]}" data-tip="${esc(`${full}\n\u0001${V[0]}\t${dur(m[0])}\n\u0001${V[1]}\t${dur(m[1])}`)}">${d.getDate()}</i>`}).join('');
+  return hdr('Which days',`You played both on ${begge} of the last ${fl(n,'day')}`,knapp)+`<div class="cmr">${WD.map(w=>`<span class="m">${w}</span>`).join('')}${R}</div>`;
+}
+// Forspranget gjennom hele tiden, med dagene de byttet plass. Samme regning som ledelse() gir for flere spill.
+function cmLedet(V,F){
+  const L=ledelse(V);if(!L||L.D[0].length<2)return'';const n=L.D[0].length,ut=Math.max(1,Math.ceil(n/140)),I=[];for(let i=n-1;i>=0;i-=ut)I.unshift(i);if(I[0])I.unshift(0);const d=L.D[0].map((x,i)=>x-L.D[1][i]),dato=(i,o={})=>fmt(dayAt(L.k0-i),{day:'numeric',month:'long',...(dayAt(L.k0-i).getFullYear()===dayAt(0).getFullYear()?{}:{year:'numeric'}),...o}),x=i=>i/(n-1)*100,smal=($('main').clientWidth||900)<620;
+  const lead=cmLed==='l',Y=lead?d:L.D.flat(),mx=Math.max(0,...Y),mn=Math.min(0,...Y),[st]=linjeAkse(Math.max(20,mx,-mn),true),opp=Math.max(st,Math.ceil(mx/st)*st),ned=mn<0?Math.ceil(-mn/st)*st:0,y=v=>(opp-v)/(opp+ned)*100,bane=D=>'M'+I.map(i=>`${x(i).toFixed(2)} ${y(D[i]).toFixed(2)}`).join('L'),akse=v=>v?akseTid(Math.abs(v))||(st<60?Math.abs(v)+' min':nf(Math.abs(v)/60,1)+' h'):lead?'Even':'0 h';
+  // Bare så mange lapper som får plass, de nyeste først. Strekene står på alle.
+  const B=lead?L.bytter:[],vis=[];for(let i=B.length-1;i>=0&&vis.length<(smal?1:3);i--)if(vis.every(q=>x(B[q].i)-x(B[i].i)>=25))vis.push(i);
+  const streker=[];for(let v=opp;v>=-ned-.1;v-=st)streker.push(v);const steg=Math.max(1,Math.ceil(I.length/(smal?4:8))),nå=d[n-1];
+  return`<section>${hdr('Who was ahead',`Total hours since ${dato(0)}${L.bytter.length?`, changed ${L.bytter.length===1?'once':L.bytter.length===2?'twice':L.bytter.length+' times'}`:''}`,`<div class="ss" role="group" aria-label="Show">${[['l','Lead'],['t','Totals']].map(([k,t])=>`<button data-do="cmled" data-id="${k}" aria-pressed="${cmLed===k}">${t}</button>`).join('')}</div>`)}${lead?'':toNokkel(V,F)}
+  <div class="tog lin cml ${lead?'fors':''}">${streker.map(v=>`<div class="gl ${v?'':'null'}" style="bottom:auto;top:${y(v)}%"><em>${akse(v)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lead?`<clipPath id="cmo"><rect x="0" y="-5" width="100" height="${y(0)+5}"/></clipPath><clipPath id="cmn"><rect x="0" y="${y(0)}" width="100" height="110"/></clipPath>${['cmo','cmn'].map((k,q)=>`<g clip-path="url(#${k})"><path class="fl" style="fill:${F[q]}" d="${bane(d)}L100 ${y(0)}L0 ${y(0)}Z"/><path class="c" style="stroke:${F[q]}" d="${bane(d)}"/></g>`).join('')}`:V.map((_,q)=>`<path class="c" style="stroke:${F[q]}" d="${bane(L.D[q])}"/>`).join('')}</svg>
+  ${B.map((b,q)=>`<i class="cmv" style="left:${x(b.i)}%;--c:${F[b.j]}"></i>${vis.includes(q)?`<span class="cmw ${x(b.i)>78?'h':''}" style="left:${x(b.i)}%">${ico(V[b.j])}<span><b class="el">${esc(V[b.j])}</b><small class="m">Passed ${dato(b.i,{month:'short'})}</small></span></span>`:''}`).join('')}
+  ${I.map((i,q)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/Math.max(1,I.length-1)}%" data-tip="${esc(`${i===n-1?'Today':dato(i)}\n\u0001${V[0]}\t${dur(L.D[0][i])}\n\u0001${V[1]}\t${dur(L.D[1][i])}\n${Math.abs(d[i])<1?'Level':`${V[d[i]>0?0:1]} ahead by\t${dur(Math.abs(d[i]))}`}`)}">${(I.length-1-q)%steg?'':`<s>${i===n-1?'Today':fmt(dayAt(L.k0-i),SH)}</s>`}</div>`).join('')}</div>
+  <div class="cmk">${[0,1].map(q=>`<div>${ico(V[q])}<span><b class="el">${esc(V[q])}</b><small class="m">Days ahead</small></span><b>${nf(L.foran[q])}</b></div>`).join('')}<div>${Math.abs(nå)<1?'':ico(V[nå>0?0:1])}<span><b class="el">${Math.abs(nå)<1?'Level':esc(V[nå>0?0:1])}</b><small class="m">Lead right now</small></span><b>${dur(Math.abs(nå))}</b></div></div></section>`;
+}
+/* ---------- Tabellen for tre og fire ---------- */
+function cmTabell(V,F,X,T7,TA){
+  const d=v=>v>=1?dur(v):'–',t=v=>nf(v),R=[['In total',X.map(x=>x.m),d],['Last 7 days',T7.map(x=>x.m),d],['Longest session',TA.map(x=>x.l),d],['Average session',TA.map(x=>x.s),d],['Sessions',TA.map(x=>x.o),t],['Days played',TA.map(x=>x.d),t],['Most days in a row',X.map(x=>x.best),t]].map(([n,L,f])=>[n,L.map(Math.round),f]);
+  const forskj=(v,a,f)=>v===a?'Same':`${v>a?'+':'−'}${f(Math.abs(v-a))}`;
+  return`<section class="cmtb"><table><thead><tr><th scope="col"><label><input type="checkbox" class="sw" id="cmdiff" ${cmDiff?'checked':''}><span>${cmDiff?`Difference from ${esc(V[0])}`:'Show differences'}</span></label></th>${V.map(n=>`<th scope="col"><span>${ico(n)}<span class="el">${esc(n)}</span></span></th>`).join('')}</tr></thead><tbody>${R.map(([n,L,f])=>{const top=Math.max(...L),en=top>0&&L.filter(x=>x===top).length===1;return`<tr><th scope="row">${n}</th>${L.map((v,i)=>{const m=en&&v===top;return`<td>${cmDiff&&i?`<span class="${v>L[0]?'cmpl':'m'}">${forskj(v,L[0],f)}</span>`:`<span class="${m&&!cmDiff||cmDiff?'cmb1':''}">${f(v)}</span>${m&&!cmDiff?`<i style="background:${F[i]}" role="img" aria-label="Most"></i>`:''}`}</td>`}).join('')}</tr>`}).join('')}</tbody></table></section>`;
+}
+/* ---------- To måneder ---------- */
+function cmMaaneder(){
+  const nå=key(Date.now()),alder=age(),først=alder<0?nå.slice(0,7):key(dayAt(alder)).slice(0,7),L=[];for(let m=nå.slice(0,7);m>=først;m=mndFlytt(m,-1))L.push(m);
+  if(L.length<2)return['Added up day by day','',`<section>${tomSide('calendar','Two months are needed','Come back next month, and you can compare it with this one.')}</section>`];
+  const N=toNavn(),n=N.includes(cmG)?cmG:ALLE,f=toFilter(n);let[A,B]=cmM;if(!L.includes(B))B=L[0];if(!L.includes(A)||A===B)A=L[Math.min(L.length-1,L.indexOf(B)+1)];if(A===B)A=L[L.indexOf(B)-1];cmM=[A,B];
+  // Måneden som ikke er ferdig, måles mot de samme dagene i den andre. Er begge ferdige, er hele måneden med.
+  const dager=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate(),sum=m=>{const k0=-until(m+'-01'),q=Math.min(dager(m),k0+1);let s=0;return Array.from({length:q},(_,i)=>s+=mins(k0-i,f))},a=sum(A),b=sum(B),halv=[A,B].some(m=>m===nå.slice(0,7)&&-until(m+'-01')+1<dager(m)),lik=halv?Math.min(a.length,b.length):31,na=Math.min(a.length,lik),nb=Math.min(b.length,lik),X=Math.max(dager(A),dager(B)),D=b[nb-1]-a[na-1],år=A.slice(0,4)!==B.slice(0,4),nv=m=>fmt(from(m+'-01'),{month:'long',...(år?{year:'numeric'}:{})});
+  const tall=(m,q)=>{const k=-until(m+'-01');return toTall(n,k,k-q+1)},TB=tall(B,nb),TA=tall(A,na),far=n===ALLE?'var(--acc)':spillfarge(n),grå='light-dark(#a0a0aa,#7d7d88)',d=v=>v>=1?dur(v):'–';
+  const top=Math.max(60,a.at(-1),b.at(-1)),st=[30,60,120,300,600,1200,3000,6000].find(s=>top/s<=5)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(X-1)*100,y=m=>100-m/Y*100,bane=L=>'M'+L.map((m,i)=>`${x(i).toFixed(2)} ${y(m).toFixed(2)}`).join('L');
+  const valg=(i,v)=>`<span class="bt sel"><i class="cmq" style="background:${i?far:grå}"></i><select id="cmm${i}" aria-label="${i?'Month':'Compared with'}"><button><selectedcontent></selectedcontent></button>${L.map(m=>{const k=-until(m+'-01');return`<option value="${m}" ${m===v?'selected':''}>${fmt(from(m+'-01'),{month:'long',...(m.slice(0,4)===nå.slice(0,4)?{}:{year:'numeric'})})}<small>${d(span(k,Math.max(0,k-dager(m)+1),f))}</small></option>`}).join('')}</select>${ic('chevron-down')}</span>`;
+  const spill=`<span class="bt sel medspill">${n===ALLE?`<span class="sy">${ic('gamepad-2')}</span>`:ico(n)}<select id="cmg" aria-label="Game"><button><selectedcontent></selectedcontent></button><option value="" ${n===ALLE?'selected':''}>All games</option>${N.map(q=>`<option value="${esc(q)}" ${q===n?'selected':''}>${esc(q)}</option>`).join('')}</select>${ic('chevron-down')}</span>`,T=[far,grå];
+  return[`${n===ALLE?'All games':n}, ${halv?`the first ${fl(lik,'day')} of each month`:'the whole of each month'}`,spill+valg(1,B)+'<span class="m">vs</span>'+valg(0,A),
+  `<div class="tkr">${cmKort('Played',TB.m,TA.m,d,T)}${cmKort('Days played',TB.d,TA.d,nf,T)}${cmKort('Longest session',TB.l,TA.l,d,T)}${cmKort('Average session',TB.s,TA.s,d,T)}</div>
+  <section class="cmmd">${hdr('Added up, day by day',Math.abs(D)<1?`The same${halv?` after ${fl(lik,'day')}`:''}`:`${nv(D<0?A:B)} had ${dur(Math.abs(D))} more${halv?` after ${fl(lik,'day')}`:''}`)}<div class="lg2"><span><i style="border-color:${far}"></i>${nv(B)} <b>${dur(b[nb-1])}</b></span><span><i style="border-color:${grå}"></i>${nv(A)}${a.length>na?', same day':''} <b>${dur(a[na-1])}</b></span></div>
+  <div class="tog lin">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${akseTid(i*st)||(st<60?i*st+' min':nf(i*st/60)+' h')}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" style="fill:${far}" d="${bane(b)}L${x(b.length-1)} 100L0 100Z"/><path class="c" style="stroke:${grå}" d="${bane(a)}"/><path class="c" style="stroke:${far}" d="${bane(b)}"/></svg>
+  <i class="pk" style="border-color:${far};left:${x(b.length-1)}%;top:${y(b.at(-1))}%"></i>${Array.from({length:X},(_,i)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(X-1)}%" data-tip="Day ${i+1}\n${nv(B)}\t${i<b.length?dur(b[i]):'–'}\n${nv(A)}\t${i<a.length?dur(a[i]):'–'}">${i%5?'':`<s>${i+1}</s>`}</div>`).join('')}</div></section>`];
+}
+/* ---------- Siden ---------- */
+const forsteDag=n=>Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort()[0];
+const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b>${vis(a)}</b><b>${vis(b)}</b></div><u>${a+b>0?`<i style="flex:${a||.0001};background:${F[0]}"></i><i style="flex:${b||.0001};background:${F[1]}"></i>`:''}</u></div>`;
+// Raden under tittelen: spill eller måneder, og parene du har lagret.
+function cmRad(V){
+  const P=parSynlige(),her=V&&parHer(V);
+  return`<div class="cmf"><div class="ss" role="group" aria-label="Compare">${[['spill','Games'],['mnd','Months']].map(([k,t])=>`<button data-do="cmvis" data-id="${k}" aria-pressed="${cmVis===k}">${t}</button>`).join('')}</div>${P.map(p=>`<button class="bt" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}" ${cmVis==='spill'&&her===p?'aria-current="true"':''}><span class="cmi">${p.n.map(n=>ico(n)).join('')}</span><span class="el">${esc(parNavn(p.n))}</span></button>`).join('')}${cmVis!=='spill'||!V?'':her?`<button class="bt" data-do="parmeny" data-id="${esc(her.id)}" aria-haspopup="menu">${ic('check')}Saved${ic('chevron-down')}</button>`:`<button class="bt" data-do="parlagre">${ic('plus')}Save</button>`}</div>`;
+}
+function toSide(){
+  const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x,cmRad(V)+h]}
+  if(!V)return['Compare','Everything side by side','',cmRad(null)+`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
+  const F=ulikeFarger(V),S=samling(),X=V.map(n=>S.find(x=>x.n===n)),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A,B]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),fri=N.filter(n=>!V.includes(n));
+  const g=toG==='7'?'d':toG==='12'?'u':alder<84?'u':'m';let P=toG==='7'?punkter(Math.min(6,alder),0,7):toG==='12'?buckets('u').filter(b=>b.b<=alder):buckets(alder<84?'u':'m').filter(b=>b.b<=alder);
+  // Alt som er målt, også det som er eldre enn tolv måneder.
+  if(toG==='alt'&&alder>=84){P=[];const s=dayAt(alder),nå=new Date();for(let y=s.getFullYear(),m=s.getMonth();new Date(y,m,1)<=nå;m++){const f=new Date(y,m,1),e=new Date(y,m+1,0);P.push({a:Math.min(alder,-until(key(f))),b:Math.max(0,-until(key(e))),l:fmt(f,{month:'short'}),full:fmt(f,{month:'long',year:'numeric'})})}}
+  const kurver=V.map((n,i)=>({n,f:F[i],D:P.map(p=>span(p.a,p.b,'a:'+n))})),uker=`Last ${fl(Math.max(1,Math.min(12,Math.ceil(alder/7))),'week')}`;
+  const graf=hdr(`Hours per ${{d:'day',u:'week',m:'month'}[g]}`,{7:'Last 7 days',12:`Last ${fl(P.length,'week')}`,alt:'Since MAYA started tracking'}[toG],`<div class="ss" role="group" aria-label="Show">${[['7','7 days'],['12','12 weeks'],['alt','All time']].map(([k,t])=>`<button data-do="tog" data-id="${k}" aria-pressed="${toG===k}">${t}</button>`).join('')}</div>`)+toNokkel(V,F)+(P.length>1?linjer(kurver,P):empty('Shows up after two days.'));
+  const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1]):`<span class="cmub">${toVelg(i,N,n,V[i?0:1])}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${esc(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(V.length<4&&fri.length?toVelg(-1,fri,'',A):''),hode=h=>['Compare','',velgere,h,undefined,`<span class="cmh">${cmForan(V)}</span>`];
+  if(!to)return hode(cmRad(V)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`);
+  const U=buckets('u').filter(b=>b.b<=alder),M=U.map(b=>V.map(n=>Math.round(span(b.a,b.b,'a:'+n))));
+  const dato=n=>{const k=forsteDag(n);return k?fmt(from(k),{day:'numeric',month:'short',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})}):'–'},H=Array.isArray(store.league?.hist)?store.league.hist:[],lv=n=>H.filter(h=>h.m===n).length,rad=(t,a,b)=>`<div><span class="m">${t}</span><b>${a}</b><b>${b}</b></div>`;
+  return hode(cmRad(V)+`<div class="tkr">${cmKort('In total',X[0].m,X[1].m,d,F)}${cmKort('Last 7 days',T7[0].m,T7[1].m,d,F)}${cmKort('Longest session',TA[0].l,TA[1].l,d,F)}${cmKort('Average session',TA[0].s,TA[1].s,d,F)}</div>`+
+  two(graf,cmUker(V,F,U,M))+`<div class="r lik"><section>${cmTimer(V,F,uker)}</section><section>${cmUkedager(V,F,alder)}</section></div>`+cmLedet(V,F)+
+  `<section>${hdr('Everything else','')}<div class="toe">${rad('',ico(A),ico(B))}${rad('',ico(A),ico(B))}${rad('Sessions',nf(TA[0].o),nf(TA[1].o))}${rad('Days in a row, best',nf(X[0].best),nf(X[1].best))}${rad('Days played',nf(TA[0].d),nf(TA[1].d))}${rad('First played',dato(A),dato(B))}${rad(`Card in ${iAar()}`,rang(jHvor(A)?.m||0)[0],rang(jHvor(B)?.m||0)[0])}${rad('Weeks as league winner',nf(lv(A)),nf(lv(B)))}</div></section>`);
+}
+/* ---------- Blant Your graphs ---------- */
+// Et par viser hvor mange uker hvert spill vant. Tre eller fire viser timene per uke. Hvem som ledet, er et eget kort.
+function parKort(){
+  const alder=Math.max(0,age()),U=buckets('u').filter(b=>b.b<=alder),K=(p,s,h)=>`<button class="cmg" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}"><b class="el">${esc(parNavn(p.n))}</b><span class="m">${s}</span>${h}</button>`,strek=(D,F,mn,mx,bunn)=>`<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${D.map((d,i)=>`<path style="stroke:${F[i]}" d="M${d.map((m,j)=>`${(j/(d.length-1)*100).toFixed(2)} ${(38-(m-mn)/(mx-mn)*36).toFixed(2)}`).join('L')}"/>`).join('')}${bunn||''}</svg>`;
+  return parSynlige().flatMap(p=>{const F=ulikeFarger(p.n),R=[];
+    if(p.w){const M=U.map(b=>p.n.map(n=>Math.round(span(b.a,b.b,'a:'+n))));if(p.n.length===2){const v=[0,1].map(i=>M.filter(m=>m[i]>m[1-i]).length);R.push(K(p,`Weeks won, last ${U.length}`,`<span class="cms">${ico(p.n[0])}<b>${v[0]} – ${v[1]}</b>${ico(p.n[1])}</span><span class="cmy">${v[0]+v[1]?v.map((x,i)=>`<i style="flex:${x||.0001};background:${F[i]}"></i>`).join(''):''}</span>`))}
+      else R.push(K(p,'Hours per week',U.length<2?'':strek(p.n.map((_,i)=>M.map(m=>m[i])),F,0,Math.max(1,...M.flat()))))}
+    if(p.l&&p.n.length===2){const L=ledelse(p.n);if(L&&L.D[0].length>1){const n=L.D[0].length,u=Math.max(1,Math.ceil(n/100)),d=L.D[0].map((x,i)=>x-L.D[1][i]).filter((_,i)=>(n-1-i)%u===0),mx=Math.max(1,...d),mn=Math.min(0,...d),nå=d.at(-1);R.push(K(p,Math.abs(nå)<1?'Who was ahead: level now':`Who was ahead: ${esc(p.n[nå>0?0:1])} by ${dur(Math.abs(nå))}`,strek([d],[nå>=0?F[0]:F[1]],mn,mx,`<path class="cm0" d="M0 ${(38+mn/(mx-mn)*36).toFixed(2)}H100"/>`)))}}
+    return R}).join('');
+}
+const parEndre=(p,o,t)=>{const før=store.par;store.par=før.map(x=>x===p?{...p,...o}:x);undone=()=>{store.par=før};save();draw();say(t,true)};
+const parValg=id=>{const p=(store.par||[]).find(x=>x.id===id);if(!p)return null;const n=parNavn(p.n);
+  return[['chart-line',p.n.length===2?'Weeks won in Time and stats':'Hours in Time and stats',()=>parEndre(p,{w:!p.w},p.w?`${n} is off Time and stats.`:`${n} is under Your graphs in Time and stats.`),{paa:p.w}],...(p.n.length===2?[['flag','Who was ahead in Time and stats',()=>parEndre(p,{l:!p.l},p.l?'Who was ahead is off Time and stats.':'Who was ahead is under Your graphs in Time and stats.'),{paa:p.l}]]:[]),null,['x','Remove from saved',()=>{const L=store.par;store.par=L.filter(x=>x!==p);undone=()=>{store.par=L};save();draw();say(`${n} is no longer saved.`,true)}]]};
+const parMeny=e=>{const b=e?.closest?.('[data-par]');return b?parValg(b.dataset.par):null};
+const CMPDO={
+  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')draw();else location.hash='to'},cmuke:k=>{cmUke=cmUke===k?'':k;draw()},cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);draw()},
+  parvis:id=>{const p=(store.par||[]).find(x=>x.id===id);if(p)toÅpne([...p.n])()},parmeny:id=>{const V=parValg(id),r=trykket?.getBoundingClientRect();if(V&&r)meny(V,r.x,r.bottom+6)},
+  parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=()=>{store.par=før};save();draw();say(`${parNavn(V)} is saved here, and under Your graphs in Time and stats.`,true)}
+};
+document.addEventListener('change',e=>{const t=e.target,m=/^cmm([01])$/.exec(t.id);if(m){const i=+m[1];if(cmM[1-i]===t.value)cmM[1-i]=cmM[i];cmM[i]=t.value;draw()}else if(t.id==='cmg'){cmG=t.value;draw()}else if(t.id==='tosny'&&t.value){toS=[...toS,t.value];draw()}else if(t.id==='cmdiff'){cmDiff=t.checked;draw();$('cmdiff')?.focus()}});
