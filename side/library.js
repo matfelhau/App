@@ -81,6 +81,7 @@ function meny(V,X,Y){
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
 function menyFor(e){
+  const sn=e?.closest?.('[data-sn]');if(sn)return snValg(sn.dataset.sn);
   if(!e?.closest||!e.closest('#view')||e.closest('input,textarea'))return null;const k=e.closest('[data-do=kort],[data-do=tilkort]'),d=k||e.closest('[data-spill],[data-prog]')||e.closest('tr,.pr.ik,.n,.mu>div,.hl,.vei,li')?.querySelector('[data-spill],[data-prog]');if(!d)return null;
   if(!k&&d.dataset.prog!==undefined)return progValg(d.dataset.prog);const id=k?k.dataset.id:d.dataset.spill,x=finnSpill(id)||medNavn(id);return x.k.length||x.m||/^k:/.test(id)?menyValg(x,radMeny(e)):null;
 }

@@ -7,8 +7,8 @@ const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift 
 const liteRad=(b,n,x,f,vindu,enter='')=>{lite.push([f,vindu]);return`<button data-hit="${lite.length-1}">${b}<b class="el">${esc(n)}</b>${enter?`<kbd>${enter}</kbd>`:x?`<span class="m">${esc(x)}</span>`:''}</button>`},litIko=i=>`<span class="sy">${ic(i)}</span>`;
 function liteTom(){
   const G=[...new Set(store.links.map(l=>l.g))].sort((a,b)=>(b===night())-(a===night())),A=synlige().filter(x=>x.s==='ok'&&x.sist).sort(BIBSORT.sist).slice(0,3);
-  return G.map(g=>{const L=store.links.filter(l=>l.g===g);let h='';if(L.length>1){lite.push([()=>openAll(g)]);h=`<button class="bt" data-hit="${lite.length-1}">${ic('play')}Open all ${L.length}</button>`}
-    return`<section><header><b class="el">${esc(vis(g||'')||'Shortcuts')}</b>${h}</header><div class="lgr">${L.map(l=>{lite.push([()=>launch(l)]);return`<button data-hit="${lite.length-1}">${/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(l.n)}<span class="el">${esc(l.n)}</span></button>`}).join('')}</div></section>`}).join('')+
+  return G.map(g=>{const L=store.links.filter(l=>l.g===g);let h='';if(aapnes(g).length>1){lite.push([()=>openAll(g)]);h=`<button class="bt" data-hit="${lite.length-1}">${ic('play')}Open all ${aapnes(g).length}</button>`}
+    return`<section><header><b class="el">${esc(vis(g||'')||'Shortcuts')}</b>${h}</header><div class="lgr">${L.map(l=>{lite.push([()=>launch(l),erSide(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(l.n)}</span></button>`}).join('')}</div></section>`}).join('')+
     (A.length?`<section><h6>Played lately</h6>${A.map(x=>liteRad(spillIko(x),x.n,x.v?.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x))).join('')}</section>`:'')+
     (G.length?'':`<section>${liteRad(litIko('zap'),'Add shortcuts','They show up here',()=>location.hash='snarveier',true)}</section>`);
 }

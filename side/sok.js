@@ -38,8 +38,9 @@ const progRad=(n,u,b,h,f)=>[b,n,h,f,{pluss:{n,u},valg:()=>[[sokSy('play'),'Open'
 function finnTreff(m,q){
   const L=store.links.filter(l=>m(l.n)),S=nSkjult(),B=bibliotek().filter(x=>m(x.n)&&!S(x.n)&&!S(x.m||x.n)&&(x.min>=1||x.k.length)).sort((a,b)=>begynner(q,b.n)-begynner(q,a.n)||b.min-a.min||b.sist-a.sist),X=B.slice(0,4),sett=new Set([...L.map(l=>likt(l.n)),...B.flatMap(navnene)]),
     G=X.map(x=>[spillIko(x),x.n,x.min>=1?timerTekst(x.min):'Not played yet',tilSide(sideFor(x)),{valg:()=>sokValg(x)}]);if(B.length===1)G.push(...spillUnder(B[0]));
-  const grupper=[...new Set(store.links.map(l=>l.g).filter(g=>g&&m(vis(g))))].slice(0,2).map(g=>[sokSy('play'),vis(g),`Open all ${store.links.filter(l=>l.g===g).length}`,()=>openAll(g)]);
-  return[['Games',G],['Open',[...L.filter(l=>!B.some(x=>navnene(x).includes(likt(l.n)))).map(l=>progRad(l.n,l.u,ico(l.n),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
+  // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
+  const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
+  return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(l.n)))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
     ['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(m).map(n=>[sokSy('settings'),n,'Settings',tilInnst(n)])].slice(0,4)]].filter(g=>g[1].length);
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
@@ -47,10 +48,10 @@ const SOKNETT=[['YouTube','https://www.youtube.com/results?search_query='],['Goo
 const nettDel=(q,noe)=>['On the web',noe?[[sokSy('globe'),`Search the web for “${q}”`,'YouTube, Google or Reddit',()=>sokInn({ikon:sokSy('globe'),navn:q,H:sokNettR(q),sp:'Where do you want to search?'}),{bli:true}]]:sokNettR(q)];
 /* ---------- Før du skriver noe ---------- */
 // Programmene med et vindu åpent, de du bruker mest i dag først. Bare navnet på programmet vises, aldri tittelen.
-function apneNaa(){
-  if(demo)return['Google Chrome','Discord','Spotify','Visual Studio Code'];const S=nSkjult(),N=new Map;for(const n of Object.keys(store.apps)){const f=filnavn(n);if(f&&VINDU.has(f)&&!S(n)&&!/^(alt mulig|maya|electron|explorer|applicationframehost)$/.test(f)&&!SKIP.test(f))N.set(n,mins(0,'a:'+n))}
-  return rank(N).slice(0,5).map(x=>x[0]);
+function apneProg(){
+  if(demo)return['Google Chrome','Discord','Spotify','Visual Studio Code'];const S=nSkjult(),N=new Map;for(const n of Object.keys(store.apps)){const f=filnavn(n);if(f&&VINDU.has(f)&&!S(n)&&!/^(alt mulig|maya|electron|explorer|applicationframehost)$/.test(f)&&!SKIP.test(f))N.set(n,mins(0,'a:'+n))}return rank(N).map(x=>x[0]);
 }
+const apneNaa=()=>apneProg().slice(0,5);
 const hopp=n=>{if(demo)return say(`In the app on your PC, ${n} would come to the front.`);desk.fs.writeFile('hopp:',filnavn(n)).catch(()=>say(`Couldn’t find the window of ${vis(n)}. It may have been closed.`))};
 const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.includes('dark')&&!/light/.test(getComputedStyle(document.documentElement).colorScheme)||document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches;
 function tomtSok(){

@@ -6,7 +6,7 @@ const q0=()=>$('q').value.trim().toLowerCase();
 function sokDeler(q){
   if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||h[1].toLowerCase().includes(q))]]};if(!q)return{G:tomtSok()};
   const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
-  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>g[0]==='Games'||g[0]==='Open').map(([t,H])=>[t,H.filter(h=>!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[[A.under||'',A.H]]}}
+  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[[A.under||'',A.H]]}}
   return{G:[...T,nettDel($('q').value.trim(),T.length>0)]};
 }
 function sokRad(h,i,q){
