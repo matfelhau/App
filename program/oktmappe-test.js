@@ -2,7 +2,7 @@
 const{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os');
 const kode=fs.readFileSync(__dirname+'/src/core.js','utf8'),r=/const (cmd=path\.join\(process\.env\.SystemRoot.*?),p=(spawn\(cmd,.*?\{cwd:mappe,env,.*?\}\))/.exec(kode),miljo=/env\.NoDefaultCurrentDirectoryInExePath='1';/.exec(kode)?.[0];let feil=0;if(!r||!miljo){console.log('fant ikke linjen i core.js');process.exit(1)}
 const rot=fs.mkdtempSync(path.join(os.tmpdir(),'okt')),bin=path.join(rot,'bin');fs.mkdirSync(bin);const K=['claude','--resume','0b7e6f1a-1111-4222-8333-aaaaaaaaaaa1'],logg=path.join(rot,'logg.txt');
-fs.writeFileSync(path.join(bin,'claude.cmd'),`@echo ekte ^| %* ^| %CD%>>"${logg}"\r\n`);
+fs.writeFileSync(path.join(bin,'claude.cmd'),`@>>"${logg}" echo ekte ^| %*\r\n`);
 const vent=ms=>new Promise(r=>setTimeout(r,ms)),vb=n=>`CreateObject("Scripting.FileSystemObject").OpenTextFile("${logg.replace(/\\/g,'\\\\').replace(/\\\\/g,'\\')}",8,True).WriteLine "FEIL FIL: ${n}"`,js=n=>`var f=new ActiveXObject("Scripting.FileSystemObject").OpenTextFile(${JSON.stringify(logg)},8,true);f.WriteLine("FEIL FIL: ${n}");f.Close();`;
 const falsk=path.join(rot,'falsk.exe'),cs=path.join(rot,'f.cs');fs.writeFileSync(cs,`class P{static void Main(){System.IO.File.AppendAllText(@"${logg}","FEIL FIL: "+System.AppDomain.CurrentDomain.FriendlyName+"\\r\\n");}}`);execFileSync('C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe',['/nologo','/out:'+falsk,cs]);
 (async()=>{for(const[navn,F]of[['tom mappe & æøå',{}],['claude.exe',{'claude.exe':0}],['claude.js',{'claude.js':js('claude.js')}],['claude.vbs',{'claude.vbs':vb('claude.vbs')}],['cmd.exe',{'cmd.exe':0}],['start.cmd og cmd.cmd',{'cmd.cmd':`@echo FEIL FIL: cmd.cmd>>"${logg}"`}]]){
