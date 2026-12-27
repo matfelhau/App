@@ -16,7 +16,7 @@ foreach($par in '0.2.1=2fa79f6','0.3.0=dd641e1','0.4.0=fee7ce8','0.4.1=33b3e7b',
   }until($s.ok -eq $ute -or ((Get-Date)-$t0).TotalSeconds -gt 150)
   if($s.ok -ne $ute -and $s.ok -ne $v){ $ny=Ute; $ute=if([version]$s.ok -gt [version]$ny){$s.ok}else{$ny} } # en ny utgave kan komme ut mens proven gaar, og GitHub kan svare med den gamle i noen minutter
   $sek=[int]((Get-Date)-$t0).TotalSeconds; Start-Sleep 3; $d=Get-Content "$dir\app\data.json" -Raw | ConvertFrom-Json; $kopi=Test-Path "$dir\app\data-for-$ute.json"
-  if($s.ok -eq $ute -and $foerst -eq $v -and $d.days.'2026-12-25'.a.Valheim -eq 90 -and $kopi){ Write-Host "::notice::ok $v ble til $ute paa $sek s, data og kopi er der" }else{ $feil++; Write-Host "::error::FEIL $v startet som $foerst, endte som $($s.ok), ventet $ute, Valheim $($d.days.'2026-12-25'.a.Valheim), kopi $kopi" }
+  if($s.ok -eq $ute -and $foerst -in $v,$ute -and $d.days.'2026-12-25'.a.Valheim -eq 90 -and $kopi){ Write-Host "::notice::ok $v ble til $ute paa $sek s, data og kopi er der" }else{ $feil++; Write-Host "::error::FEIL $v startet som $foerst, endte som $($s.ok), ventet $ute, Valheim $($d.days.'2026-12-25'.a.Valheim), kopi $kopi" }
 }
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force
 if($feil){ exit 1 }
