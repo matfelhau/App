@@ -32,5 +32,5 @@ function tegn(x,W){
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
 const kort=(x,stor,v='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,skrift].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}"></span>`};
-const settInn=()=>{settBilder();document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e))};
+const settInn=()=>{settBilder();settGratis();settSkjerm();document.querySelectorAll('[data-kort]').forEach(e=>e.append(KORT.get(e.dataset.kort).e))};
 
