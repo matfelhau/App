@@ -38,7 +38,7 @@ function nsFeil(v){
 function nsTegn(){
   const f=$('nsv');if(!f)return;const v=nsRent(f.value),e=nsFeil(v),l=v.toLowerCase();f.setAttribute('aria-invalid',!!e);$('nsok').disabled=!v||!!e;
   document.querySelectorAll('.nsf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id.toLowerCase()===l));
-  $('nsst').className=e?'nss gal':nsSettI?'nss sett':'nss m';
+  $('nsst').className=e?'nss gal':nsSettI?'nss seen':'nss m';
   $('nsst').innerHTML=!v?'':e?esc(e.t)+(e.d?` Did you mean <button type="button" class="lnk" data-do="nsforslag" data-id="${esc(e.d)}">${esc(e.d)}</button>?`:''):nsSettI?`${ic('check')}MAYA sees it in ${esc(vis(nsSettI))} now.`:`${ic('eye')}Open the site now, so MAYA can check that its name is in the window.`;
 }
 const nsSkrevet=()=>{const v=nsRent($('nsv').value);if(v!==nsProv){nsProv=v;nsSettI='';nsSkriv()}nsTegn()};
