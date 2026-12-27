@@ -31,7 +31,9 @@ function nyeDel(){
 /* ---------- Siden ---------- */
 function oppBygg(){
   VIST=new Map;
-  const o=oppsett(),paa=x=>!o.av.includes(x),felt=paa('topp')?opptattFelt():'',rad=paa('topp')&&!felt&&paa('spill')&&!oppRed?storRad():'',stor=paa('topp')&&!felt?oktIgjen()+rad:'',V=o.r.filter(x=>paa(x)&&(x!=='topp'||oppRed||felt||stor)&&(x!=='spill'||!rad)),D=V.some(x=>x==='dag'||x==='mest')?dagDeler():null,ut=[];
+  const o=oppsett(),paa=x=>!o.av.includes(x),felt=paa('topp')?opptattFelt():'',rad=paa('topp')&&!felt&&paa('spill')&&!oppRed?storRad():'',stor=paa('topp')&&!felt?oktIgjen()+rad:'',V=o.r.filter(x=>paa(x)&&(x!=='topp'||oppRed||felt||stor)&&(x!=='spill'||!rad)),pi=V.indexOf('pc'),D=V.some(x=>x==='dag'||x==='mest')?dagDeler():null,ut=[];
+  // Mens et spill er åpent, ligger PC-en rett under det. Har du valgt en rekkefølge selv, gjelder den.
+  if(!store.oppsett&&!oppRed&&felt&&pi>1&&naaSpill()?.nå)V.splice(1,0,...V.splice(pi,1));
   const inni={topp:()=>felt||stor,snart:snartDel,nye:nyeDel,tall:dagTall,dag:()=>D.dag,mest:()=>D.mest,pc:pcBand,spill:dineSpill,ko:koDel,liga:ligaDel,kort:kortDel,marked:markedDel,fantasy:fantasyDel,norge:norgeDel,pass:passDel};
   const ett=id=>{const h=inni[id](),hel=ODELER[id][1]===3;if(!oppRed)return hel?medFold(id,h):`<section>${h}</section>`;return`<div class="opd" draggable="true" data-del="${id}"><div class="opk"><span class="bt liten ikon" aria-hidden="true">${ic('grip')}</span><button class="bt liten ikon" data-do="delvis" data-id="${id}" aria-label="Hide ${ODELER[id][0]}" title="Hide">${ic('eye-off')}</button></div><div inert>${hel?h||`<section>${hdr(ODELER[id][0],'')}${empty(id==='topp'?'Your games show up here with big pictures when nothing is open.':'Nothing to show yet.')}</section>`:`<section>${h}</section>`}</div></div>`};
   for(let i=0;i<V.length;i++){const a=V[i],b=V[i+1],A=ODELER[a][1],B=b?ODELER[b][1]:3;if(A===3){ut.push(ett(a));continue}
