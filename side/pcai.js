@@ -1,9 +1,9 @@
 /* Fanen AI på PC time: tiden i Claude og ChatGPT, ukene de vant, og prosjektene i Claude Code. Settes inn foran start.js av build.py. */
 // Navn på økter vises aldri. En økt heter når den begynte, og prosjektet er navnet på mappen, som MAYA alt leser.
-const PCFANER={pcover:'Overview',pckal:'Calendar',pcdogn:'Through the day',pcai:'AI'};
+const PCFANER={pcover:'Overview',pckal:'Calendar',pcdogn:'Through the day',kapplop:'Long term',pcai:'AI'};
 let pcFane='pcover',aiValgt='',aiAlle=false;
 const aiPer=()=>{const t=plabI();return/^(This|Last) /.test(t)?t[0].toLowerCase()+t.slice(1):t};
-const pcFaner=()=>`<div class="fnr pcfn" role="group" aria-label="PC time">${[['pcover','layout-grid'],['pckal','calendar'],['pcdogn','clock'],['pcai','sparkles']].map(([k,i])=>`<button data-do="pcfane" data-id="${k}" aria-pressed="${pcFane===k}">${ic(i)}${PCFANER[k]}</button>`).join('')}</div>`;
+const pcFaner=()=>`<div class="fnr pcfn" role="group" aria-label="PC time">${[['pcover','layout-grid'],['pckal','calendar'],['pcdogn','clock'],['kapplop','trending-up'],['pcai','sparkles']].map(([k,i])=>`<button data-do="pcfane" data-id="${k}" aria-pressed="${pcFane===k}">${ic(i)}${PCFANER[k]}</button>`).join('')}</div>`;
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid'){pcFane='pcover';aiValgt='';aiAlle=false}});
 // De to du bruker mest. Claude og ChatGPT er med til andre har mer tid.
 function aiPar(){const T=group(Math.max(0,age()),0,'c:AI','a');for(const n of['Claude','ChatGPT'])if(!T.has(n)&&catOf(n)!==HIDE&&(!has(store.apps,n)||catOf(n)==='AI'))T.set(n,0);const R=n=>n==='Claude'?0:n==='ChatGPT'?1:2;return rank(T).slice(0,2).map(x=>x[0]).sort((a,b)=>R(a)-R(b))}
@@ -46,4 +46,4 @@ function aiKode(a,b,O){
   const rad=o=>{const nå=aiNaa(o),k=-until(key(o.s)),dag=k>1&&k<7?fmt(dayAt(k),{weekday:'long'}):near(k);return`<li>${ico(o.a==='c'?'Claude':'ChatGPT')}<b>${dag}, ${klok(o.s)}</b>${nå?'<span class="ainaa">Working now</span>':''}<span class="m">${nå||o.e-o.s<6e4?'':`to ${klok(o.e)}`}</span><span>${aiTid(o.m)}</span></li>`};
   return`<div class="r aip"><section>${hdr(navn,M>0?`Time worked, ${aiPer()}`:plab())}<div role="group" aria-label="Projects">${P.slice(0,8).map(p=>`<button data-do="aipros" data-id="${esc(p.w)}" aria-pressed="${p===v}"><span><b class="el">${aiNavn(p.w)}</b><span>${aiTid(p.m)}</span></span>${p.m&&M?`<u><i style="width:${Math.max(1,p.m/M*100)}%;background:${farge(p)}"></i></u>`:''}<span class="m">${fl2(p.O.length)}${p.m===null?`, last used ${lav(nearT(p.e))}`:''}</span></button>`).join('')}</div></section><section>${hdr(aiNavn(v.w),`Last used ${lav(nearT(v.e))}, ${klok(v.e)}`)}<ul class="aio">${vis2.map(rad).join('')}</ul>${L.length>6?`<button class="bt" data-do="aialle">${aiAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}</section></div>`;
 }
-const AIDO={pcfane:k=>{pcFane=k;pcDag='';if(page==='pc-tid')draw();else location.hash='pc-tid'},ais:()=>AIDO.pcfane('pcai'),aipros:w=>{aiValgt=w;aiAlle=false;draw()},aialle:()=>{aiAlle=!aiAlle;draw()}};
+const AIDO={pcfane:k=>{pcFane=k;pcDag='';if(page==='pc-tid'){draw();const b=document.querySelector('.pcfn [aria-pressed=true]'),f=b?.parentElement;if(f&&f.scrollWidth>f.clientWidth)f.scrollLeft=b.offsetLeft-f.offsetLeft-20}else location.hash='pc-tid'},ais:()=>AIDO.pcfane('pcai'),aipros:w=>{aiValgt=w;aiAlle=false;draw()},aialle:()=>{aiAlle=!aiAlle;draw()}};
