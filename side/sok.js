@@ -31,7 +31,9 @@ const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Your week','c
   ...UFALLE.map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Challenges',()=>{DO.fane(k);gaaTil('challenges')()}])];
 // Navnene på innstillingene leses fra siden selv, så de alltid er de samme.
 // Hver rad i Settings med delen den står i, også delene som ikke er framme.
-function sokInnst(){return innstDeler().flatMap(d=>{const t=document.createElement('template');t.innerHTML=d.html;return[...t.content.querySelectorAll('.row')].map(r=>r.querySelector('label')?.textContent.trim()).filter(Boolean).map(n=>[n,d.n])})}
+// Radene i Settings leses én gang, og huskes mens du skriver.
+let sokInnL=null,sokInnT=0;
+function sokInnst(){if(sokInnL&&Math.abs(Date.now()-sokInnT)<2e4)return sokInnL;sokInnT=Date.now();return sokInnL=innstDeler().flatMap(d=>{const t=document.createElement('template');t.innerHTML=d.html;return[...t.content.querySelectorAll('.row')].map(r=>r.querySelector('label')?.textContent.trim()).filter(Boolean).map(n=>[n,d.n])})}
 const tilInnst=(n,del)=>()=>{ylV=null;velgDel(del);gaaTil('innstillinger')();let i=0;const finnRad=()=>{const r=[...document.querySelectorAll('.set .row')].find(r=>r.querySelector('label')?.textContent.trim()===n);if(!r)return ++i<20?setTimeout(finnRad,50):0;r.scrollIntoView({block:'center'});r.classList.add('lys');setTimeout(()=>r.classList.remove('lys'),2500)};setTimeout(finnRad,30)};
 /* ---------- Programmer og grupper ---------- */
 const apentNaa=a=>erApen({n:a.n,u:a.u||'app:'+a.id})?'Open now':'';
