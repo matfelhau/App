@@ -4,11 +4,12 @@ const STEAMSIDER=[['arrow-up-right','Open in Steam',''],['list','Guides','https:
 const bmSteam=x=>x.k.find(e=>e.b==='Steam')?.id||steamId(x);
 const bmSide=(x,id,u)=>{if(!u)return x.k.some(e=>e.b==='Steam')?iButikk({...x,v:x.k.find(e=>e.b==='Steam')}):bmSide(x,id,STEAMSIDER[4][2]);const a=u.replace('#',id);if(demo)return say('In the app on your PC, the page would open now.');launch({n:'the page',u:a})};
 function menyDelt(V,x){
-  const G=k=>V.filter(v=>v[3]?.g===k).map(([i,t,f,o])=>[i,o.k||t,f,o]),id=bmSteam(x),hoved=V.filter(v=>v&&!v[3]?.g),bort=hoved.filter(v=>v[0]==='eye-off'),spill=hoved.filter(v=>v[0]==='play'),rest=hoved.filter(v=>!bort.includes(v)&&!spill.includes(v)),
-    U=[['list','Plan',G('plan').sort((a,b)=>(a[1]==='Shelf')-(b[1]==='Shelf'))],['arrow-right','Open',G('aapne')],['globe','On Steam',id?STEAMSIDER.map(([i,t,u])=>[i,t,()=>bmSide(x,id,u)]):[]],['image',G('bilde').length?'Picture':'',G('bilde')]].filter(u=>u[2].length).map(([i,t,L])=>[i,t,null,{under:L}]),
+  const G=k=>V.filter(v=>v[3]?.g===k).map(([i,t,f,o])=>[i,o.k||t,f,o]),id=bmSteam(x),hoved=V.filter(v=>v&&!v[3]?.g),bort=hoved.filter(v=>v[0]==='eye-off'),spill=hoved.filter(v=>v[0]==='play'),bild=hoved.filter(v=>v[1]==='Picture and colour'),rest=hoved.filter(v=>!bort.includes(v)&&!spill.includes(v)&&!bild.includes(v)),
+    U=[['list','Plan',G('plan').sort((a,b)=>(a[1]==='Shelf')-(b[1]==='Shelf'))],['arrow-right','Open',G('aapne')],['globe','On Steam',id?STEAMSIDER.map(([i,t,u])=>[i,t,()=>bmSide(x,id,u)]).concat(x.v?.b==='Steam'&&x.s==='ok'&&!kjorer(x)?[['check','Check files',()=>bmSjekk(x)]]:[]):[]]].filter(u=>u[2].length).map(([i,t,L])=>[i,t,null,{under:L}]),
     B=x.s==='ok'&&x.v?.b?[['trash','Uninstall',()=>lager(x.id),{fare:true}]]:[];
-  return[...spill,...(spill.length?[null]:[]),...rest,...U.slice(0,1),...(U.length>1?[null]:[]),...U.slice(1),null,...bort,...B];
+  return[...spill,...(spill.length?[null]:[]),...rest,...U.slice(0,1),...(U.length>1?[null]:[]),...U.slice(1),...bild,null,...bort,...B];
 }
+const bmSjekk=x=>{if(demo)return say('In the app on your PC, Steam would check the files now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://validate/'+x.v.id]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)));say(`Steam is checking the files for ${x.n}. You can follow it in Steam.`)};
 // Undermenyen ligger inni raden sin meny, så et trykk i den aldri lukker den store først.
 let smTid=0,smPaa=null;
 // Kommer menyen opp under pekeren, skal ingenting åpnes før du flytter den selv.

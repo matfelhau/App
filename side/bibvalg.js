@@ -1,6 +1,6 @@
 /* Library: hele siden. Festede spill, søk, plass på diskene, kort eller liste, og egne deler for ferdige, skjulte og avinstallerte spill. Settes inn foran start.js av build.py. */
 // store.festet=[navn uten tegn], i den rekkefølgen de står.
-let bsok='',btopp='',bform='kort',festDrar='';try{const f=localStorage.getItem('altmulig-bibform');if(['liste','vegg'].includes(f))bform=f}catch{}
+let bsok='',btopp='',bform='kort',festDrar='';try{const f=localStorage.getItem('altmulig-bibform');if(['liste','vegg','aar'].includes(f))bform=f}catch{}
 const hørerTil=(L,x)=>{const N=navnene(x);return L.findIndex(n=>N.includes(n))},festPlass=x=>hørerTil(store.festet||[],x);
 function fest(x,foran=''){
   const N=navnene(x),L=(store.festet||[]).filter(n=>!N.includes(n)),i=foran?L.indexOf(foran):-1;L.splice(i<0?L.length:i,0,fastNavn(x));store.festet=L;save();draw();
@@ -29,8 +29,7 @@ function plassFelt(I){
 }
 const butikkNavn=x=>x.v?.b?`<button class="btk" data-do="ibutikk" data-id="${esc(x.id)}" title="Open ${esc(x.v.b==='Steam'?x.n+' in Steam':x.v.b)}">${x.v.b}</button>`:'';
 const sistTekst=x=>x.sist?spillDag(x):x.min>=1?'Before MAYA':'Never played';
-const spillRad=(x,knapp=spillKnapp(x),spilt=true)=>`<div class="blr${bpan===x.id?' valgt':''}${spilt&&x.min<1&&!kjorer(x)?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}">${spillIko(x)}<b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}${erNy(x)?'<em class="nym">New</em>':''}</b><span class="m el">${butikkNavn(x)}</span><span class="m">${x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):'No time yet'}</span><span class="m el">${sistTekst(x)}</span><span class="m">${x.s==='ok'&&x.gb?gbTekst(x.gb):''}</span>${knapp}</div>`;
-const bibRute=(L,o={})=>bform==='liste'?`<div class="bli">${L.map(x=>spillRad(x,o.knapp?.(x),o.spilt!==false)).join('')}</div>`:osRute(L,o);
+const bibRute=(L,o={})=>bform==='liste'?`<div class="bli">${bkHode()}${L.map(x=>spillRad(x,o.knapp?.(x),o.spilt!==false)).join('')}</div>`:osRute(L,o);
 const bibDel=(t,m='',i='')=>`<h3 class="bgr">${i&&ic(i)}${t}${m?`<span class="m">${m}</span>`:''}</h3>`;
 const skjulteSpill=()=>{const B=bibliotek(),S=new Map;for(const n of store.skjulte||[]){const x=medNavn(n,B);if(!S.has(x.id))S.set(x.id,{x,n})}return[...S.values()]};
 function bibside(){
@@ -38,7 +37,7 @@ function bibside(){
   const skj=bvalg==='skjult',L=skj?SK.map(s=>s.x):A,q=likt(bsok),filt=!skj&&!!bfAntall(),B=butikkListe(I.length?I:L),nye=x=>bsort==='sist'&&erNy(x),forsl=!skj&&bfForslag(bsok).length,S=[...L].sort((a,b)=>nye(b)-nye(a)||BIBSORT[bsort](a,b)).filter(x=>(!q||navnene(x).some(n=>n.includes(q)))&&(!filt||bfTreff(x)));
   // Passer det du skriver bare til et forslag, blir spillene stående til du har valgt.
   if(q&&!S.length&&forsl)S.push(...[...L].sort(BIBSORT[bsort]).filter(x=>!filt||bfTreff(x)));
-  const vegg=bform==='vegg'&&!skj,grp=skj||q?'':bgNaa(),T=osToppen(I),px=!vegg&&bpan?finnSpill(bpan):null,lukket=!!px||bfAapen()||filt||!!grp||!!q||skj;if(bpan&&!px&&!vegg)bpan='';const h=lukket?null:T.find(x=>x.id===btopp)||T[0],gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb),spilt=A.some(x=>x.min>=1);VIST=new Map([...A,...SK.map(s=>s.x)].map(x=>[x.id,x]));
+  bkVist=false;const vegg=['vegg','aar'].includes(bform)&&!skj,grp=skj||q?'':bgNaa(),T=osToppen(I),px=!vegg&&bpan?finnSpill(bpan):null,lukket=!!px||bfAapen()||filt||!!grp||!!q||skj;if(bpan&&!px&&!vegg)bpan='';const h=lukket?null:T.find(x=>x.id===btopp)||T[0],gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb),spilt=A.some(x=>x.min>=1);VIST=new Map([...A,...SK.map(s=>s.x)].map(x=>[x.id,x]));
   const under=L.length?`${skj?fl(L.length,'hidden game'):I.length?fl(I.length,'installed game'):fl(L.length,'game')}${B?' from '+B:''}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place',topp=vegg||lukket?'':osTopp(T);
   // Delene: festet, gruppene eller resten, ferdige og avinstallerte. Ved søk og filter er alt samlet.
   const F=synligFerdig().map(f=>likt(f.n)),hele=q||skj||filt,delt=!hele&&(!grp||grp==='hyller'),P=!hele?S.filter(x=>festPlass(x)>=0).sort((a,b)=>festPlass(a)-festPlass(b)):[],borte=x=>x.s==='ikke'||x.s==='borte',HY=grp==='hyller'?hyller().map(h=>[h,S.filter(x=>hyPaa(h,x))]).filter(g=>g[1].length||!filt):[],paaH=x=>HY.some(g=>g[1].includes(x)),
@@ -50,9 +49,9 @@ function bibside(){
     (HY.length?`<div class="bhr${bform==='liste'?'':' osl lg3'}" style="--n:${osAnt}">${HY.map(([h,L])=>hyRad(h,L,L=>bibRute(L,{spilt}))).join('')}</div>`:'')+
     (GR.length?GR.map(([n,L])=>hdel(n,L)).join(''):R.length?(P.length||E.length||HY.length?bibDel('Everything else'):'')+bibRute(vis,{knapp,spilt}):'')+(!GR.length&&R.length>30&&!hele?`<button class="bt flere" data-do="allebib">${alleBib?'Show less':`Show all ${R.length} games`}</button>`:'')+
     (E.length||U.length?`<div class="osr">${E.length?`<div>${bibDel('Finished',fl(E.length,'game'))+bibRute(E,{lite:true,spilt:bform==='liste'&&spilt})}</div>`:''}${U.length?`<div>${bibDel('Not installed',fl(U.length,'game')+(t>=60?`, ${heleTimer(t)} kept`:''))+bibRute(U,{lite:true,spilt:bform==='liste'&&spilt})}</div>`:''}</div>`:'');
-  const velger=`<div class="ss ikk" role="group" aria-label="Layout">${[['kort','layout-grid','Grid'],['liste','list','List'],['vegg','layout-dashboard','Wall']].map(([k,i,n])=>`<button data-do="bform" data-id="${k}" aria-pressed="${(vegg?'vegg':bform==='vegg'?'kort':bform)===k}" aria-label="${n}" title="${n}">${ic(i)}</button>`).join('')}</div>`,
+  const velger=`<div class="ss ikk" role="group" aria-label="Layout">${[['kort','layout-grid','Grid'],['liste','list','List'],['vegg','layout-dashboard','Wall'],['aar','calendar','Year']].map(([k,i,n])=>`<button data-do="bform" data-id="${k}" aria-pressed="${(vegg?bform:['vegg','aar'].includes(bform)?'kort':bform)===k}" aria-label="${n}" title="${n}">${ic(i)}</button>`).join('')}</div>`,
     filter=`<button class="bt${bfAntall()?' paa':''}" data-do="bfapne" aria-haspopup="dialog" aria-expanded="${bfAapen()}">${ic('sliders')}Filter${bfAntall()?`<b>${bfAntall()}</b>`:''}</button>`,noe=filt||q,antall=noe&&!(q&&forsl)?`${nf(S.length)} of ${fl(L.length,'game')}. <button class="lnk" data-do="bfnull">Show all</button>`:'';
-  if(vegg){const V=filt?A.filter(x=>bfTreff(x)):A,[a,b,c,d]=osVeggen(V);return['Games',under,spillFaner(),`<section class="bib">${hdr(a,filt?`${nf(V.length)} of ${fl(A.length,'game')}. <button class="lnk" data-do="bfnull">Show all</button>`:b,`<div class="ctl">${filter}${c}${velger}</div>`)}${filt?bfSok(A):''}${V.length||!filt?d:bfTomt(A)}</section>`]}
+  if(vegg){const V=filt?A.filter(x=>bfTreff(x)):A,[a,b,c,d]=bform==='aar'?baAaret(V):osVeggen(V);return['Games',under,spillFaner(),`<section class="bib">${hdr(a,filt?`${nf(V.length)} of ${fl(A.length,'game')}. <button class="lnk" data-do="bfnull">Show all</button>`:b,`<div class="ctl">${filter}${c}${velger}</div>`)}${filt?bfSok(A):''}${V.length||!filt?d:bfTomt(A)}</section>`]}
   const sok=bfSok(A),ctl=A.length||SK.length?`<div class="ctl">${filt?'':sok}${skj?'<button class="bt" data-do="bfnull">Back to your games</button>':filter}<button class="bt" data-do="bgmeny" aria-haspopup="menu">${BGSORT.find(s=>s[0]===bsort)[1]}${ic('chevron-down')}</button>${velger}</div>`:'';
   const midt=(px?'':steamRad())+`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${filt?sok:''}${hele||px?'':plassFelt(I)}${ruter}${hele?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button>`:''}</span></p>`}</section>`;
   return['Games',under,spillFaner(),px?`<div class="bpv"><div class="bpi">${midt}</div>${bpanel(px)}</div>`:topp+midt];
@@ -67,7 +66,7 @@ function manglerSkjema(){
   $('dlg').showModal();
 }
 const BVDO={
-  bform:k=>{bform=k;if(k==='vegg')bpan='';try{localStorage.setItem('altmulig-bibform',k)}catch{}draw()},bmangler:manglerSkjema};
+  bform:k=>{bform=k;if(['vegg','aar'].includes(k))bpan='';try{localStorage.setItem('altmulig-bibform',k)}catch{}draw()},bmangler:manglerSkjema};
 document.addEventListener('input',e=>{if(e.target.id!=='bsok'||e.isComposing)return;bsok=e.target.value;bfNr=0;draw();bfTegn()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='bsok'&&bsok){e.preventDefault();bsok='';draw()}});
 // Dra et spill: øverst fester det, over et annet spill slår dem sammen, og på menyen legger det en snarvei der.
