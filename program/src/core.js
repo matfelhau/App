@@ -198,6 +198,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
 $as=@([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq "AsTask" -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -like "IAsyncOperation*1" })[0]
 function Vent($op,$t){ $k=$as.MakeGenericMethod($t).Invoke($null,@($op)); if($k.Wait(3000)){ $k.Result } }
 $tM=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]; $tE=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]; $tS=[Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime]
+$tI=[Windows.Storage.Streams.IInputStream,Windows.Storage.Streams,ContentType=WindowsRuntime]; $strom=[System.IO.WindowsRuntimeStreamExtensions].GetMethod("AsStreamForRead",[type[]]@($tI))
 $M=Vent ($tM::RequestAsync()) $tM; if(-not $M){ $ut.WriteLine('{"s":"nei"}'); exit }
 $les=$inn.ReadLineAsync(); $sang=""; $prov=0; $bilde=""
 while($true){
@@ -206,7 +207,7 @@ while($true){
     $i=$S.GetPlaybackInfo(); $e=Vent ($S.TryGetMediaPropertiesAsync()) $tE; $t=$S.GetTimelineProperties(); $spiller=([string]$i.PlaybackStatus -eq "Playing"); $p=($t.Position-$t.StartTime).TotalSeconds; $d=($t.EndTime-$t.StartTime).TotalSeconds
     if($spiller -and $t.LastUpdatedTime.Year -gt 2000){ $p+=([DateTimeOffset]::Now-$t.LastUpdatedTime).TotalSeconds }; if($d -gt 0){ $p=[Math]::Min($p,$d) }
     $ny=[string]$e.Title+[char]10+[string]$e.Artist; if($ny -ne $sang){ $sang=$ny; $prov=0; $bilde="" }; $o=@{ s=$(if($spiller){"spiller"}else{"pause"}); t=[string]$e.Title; a=[string]$e.Artist; p=[Math]::Round([Math]::Max(0,$p),1); d=[Math]::Round($d,1); k=@([bool]$i.Controls.IsPreviousEnabled,[bool]($i.Controls.IsPlayPauseToggleEnabled -or $i.Controls.IsPauseEnabled -or $i.Controls.IsPlayEnabled),[bool]$i.Controls.IsNextEnabled); id=[string]$S.SourceAppUserModelId }
-    if(-not $bilde -and $prov -lt 4 -and $e.Thumbnail){ $prov++; $r=Vent ($e.Thumbnail.OpenReadAsync()) $tS; if($r -and $r.Size -lt 4000000){ $n=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($r); $minne=New-Object IO.MemoryStream; $n.CopyTo($minne); $n.Dispose(); if($minne.Length){ $bilde="ja"; $o.b=[Convert]::ToBase64String($minne.ToArray()) } } }
+    if(-not $bilde -and $prov -lt 4 -and $e.Thumbnail){ $prov++; $r=Vent ($e.Thumbnail.OpenReadAsync()) $tS; if($r){ $n=$strom.Invoke($null,@($r)); $minne=New-Object IO.MemoryStream; $n.CopyTo($minne); $n.Dispose(); if($minne.Length -and $minne.Length -lt 4000000){ $bilde="ja"; $o.b=[Convert]::ToBase64String($minne.ToArray()) } } }
     $ut.WriteLine(($o | ConvertTo-Json -Compress)) }
   if($les.Wait(1500)){ $c=$les.Result; if($c -eq $null){ exit }; if($S){ if($c -eq "toggle"){ [void](Vent ($S.TryTogglePlayPauseAsync()) ([bool])) } elseif($c -eq "next"){ [void](Vent ($S.TrySkipNextAsync()) ([bool])) } elseif($c -eq "previous"){ [void](Vent ($S.TrySkipPreviousAsync()) ([bool])) }; Start-Sleep -Milliseconds 250 }; $les=$inn.ReadLineAsync() } }`;
   let mus=null;const musSlutt=()=>{const m=mus;mus=null;if(m){clearInterval(m.vakt);m.p.kill()}};
