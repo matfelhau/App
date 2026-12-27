@@ -26,6 +26,8 @@ function spillTone(x){
   return TON.get(i.src);
 }
 const spillPynt=x=>spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`;
+// Uten bilde: spillets eget ikon, stort og uskarpt, som farge bak navnet.
+const ikonBak=x=>motiv(x.m||x.n,spillSti(x))[1]?`<i class="ikb" data-ikn="${esc(x.id)}"></i>`:'';
 const storIko=x=>{const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i class="stor" data-ikn="${esc(x.id)}"></i>`:spillIko(x,'stor')};
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
