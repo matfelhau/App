@@ -135,7 +135,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     const b=i.toJPEG(82);if(!kopi(x))return u(b);await fs.promises.mkdir(LITE,{recursive:true});await fs.promises.writeFile(f,b).catch(()=>{});return u(b)};
   const stortbilde=async id=>{const x=BI.get(id);if(!x)return'';if((await fs.promises.stat(x.p)).size>6e7)return'';return`data:image/${/png$/i.test(x.p)?'png':/webp$/i.test(x.p)?'webp':'jpeg'};base64,`+(await fs.promises.readFile(x.p)).toString('base64')};
   // Lesingene siden kan be om, utenom vanlige filer.
-  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
+  const LES={'gratis:':gratis,'gratisbilde:':gratisbilde,'slippsok:':t=>slippsok(t.trim()),'slipp:':slipp,'skjermbilder:':skjermbilder,'litebilde:':litebilde,'stortbilde:':stortbilde,'startspill:':()=>{const s=vent;vent='';return s},'auto:':()=>state.auto===false?'0':'1','diskkopier:':async d=>String((await mineKopier(diskMappe(d))).length),'synlig:':()=>win?.isVisible()&&!win.isMinimized()?win.isFocused()?'2':'1':'0','hjemdisk:':()=>/^[a-z]:/i.exec(DATA)?.[0].toUpperCase()||'C:'},lesNy=p=>{const k=Object.keys(LES).find(k=>p.startsWith(k));return k&&(()=>LES[k](p.slice(k.length)))};
   const ned=()=>{const D=dev?path.join(HOME,'Downloads'):app.getPath('downloads');fs.mkdirSync(D,{recursive:true});return D};
   // Ber vinduet til ett program om å lukke seg, slik krysset gjør, så det kan spørre om å lagre. Bare et navn slipper inn, aldri en kommando, og programmet tvinges aldri.
   const lukk=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const kode='Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_LUKK -and $_.MainWindowHandle -ne 0}|ForEach-Object{[void]$_.CloseMainWindow()}';
@@ -147,10 +147,10 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   // Navnet på filen har en merkelapp for denne installasjonen, så kopier fra en annen PC aldri byttes ut eller slettes.
   const inst=()=>{if(!/^[0-9a-f]{6}$/.test(state.inst)){state.inst=require('crypto').randomBytes(3).toString('hex');saveState()}return state.inst};
   const diskMappe=d=>{if(!/^[a-z]:$/i.test(d))throw Error('EINVAL: disk');if(dev)return path.join(HOME,'disk-'+d[0]);if(!fs.existsSync(d+'\\'))throw Error('ENOENT: disk');return path.join(d+'\\','MAYA backup')};
-  const mineKopier=async M=>(await fs.promises.readdir(M).catch(e=>{if(e.code==='ENOENT'&&!dev)return[];throw e})).filter(x=>new RegExp(`^MAYA \\d{4}-\\d\\d-\\d\\d ${inst()}\\.json$`).test(x)).sort();
-  const slettDiskkopier=async d=>{const M=diskMappe(d);for(const n of await mineKopier(M))await fs.promises.rm(path.join(M,n),{force:true});return true};
+  const mineKopier=async(M,tmp)=>(await fs.promises.readdir(M).catch(e=>{if(e.code==='ENOENT'&&!dev)return[];throw e})).filter(x=>new RegExp(`^MAYA \\d{4}-\\d\\d-\\d\\d ${inst()}\\.json${tmp?'\\.tmp':''}$`).test(x)).sort();
+  const slettDiskkopier=async d=>{const M=diskMappe(d);for(const n of[...await mineKopier(M),...await mineKopier(M,true)])await fs.promises.rm(path.join(M,n),{force:true});return true};
   const diskkopi=async d=>{const M=diskMappe(d),n=new Date,f=path.join(M,`MAYA ${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')} ${inst()}.json`);
-    await fs.promises.mkdir(M,{recursive:true});await fs.promises.copyFile(path.join(DATA,'data.json'),f+'.tmp');await fs.promises.rename(f+'.tmp',f);
+    await fs.promises.mkdir(M,{recursive:true});for(const g of await mineKopier(M,true))await fs.promises.rm(path.join(M,g),{force:true});await fs.promises.copyFile(path.join(DATA,'data.json'),f+'.tmp');await fs.promises.rename(f+'.tmp',f);
     for(const g of(await mineKopier(M)).slice(0,-7))await fs.promises.rm(path.join(M,g),{force:true});return true};
   const special=(p,d)=>{
     if(p==='gjem:'){win.hide();return true}
