@@ -1,0 +1,66 @@
+/* PC time, Most used: kolonnene du velger, sortering, forslag til type på nye programmer, og eget navn. Settes inn foran start.js av build.py. */
+// Program, tid og Type står fast. Mellom dem er én kolonne som kan byttes, og plusset gir én til. Valget huskes på PC-en.
+const PCKOL={dag:'Day by day',brukt:'Days used',andel:'Share',apnet:'Opened',endring:'Change',sist:'Last used',alt:'All time'};
+let pcKol=['dag'],pcSort={k:'tid',ned:true};
+try{const L=JSON.parse(localStorage.getItem('altmulig-pckol')||'[]');if(Array.isArray(L)){const R=[...new Set(L.filter(k=>Object.hasOwn(PCKOL,k)))].slice(0,2);if(R.length)pcKol=R}}catch{}
+const pcKolSett=L=>{pcKol=L;if(!['navn','tid','type',...L].includes(pcSort.k))pcSort={k:'tid',ned:true};try{localStorage.setItem('altmulig-pckol',JSON.stringify(L))}catch{}draw()};
+// Kolonnen Change sier det samme som More og Less than before, så de to listene er borte så lenge den vises.
+const pcEndring=()=>pcKol.includes('endring')||pcSort.k==='endring';
+/* ---------- Tallene ---------- */
+// Alt en rad kan vise, regnet én gang per tegning. Åpnet og «var åpent» finnes bare fra dagen MAYA begynte å telle dem.
+function pcTall(){
+  const e=pB(),a=e+len()-1,sk=skift(),K=new Set([...pcKol,pcSort.k]),A=group(a,e,'','a'),W=sk?group(a+sk,e+sk,'','a'):new Map,tot=add([...A.values()]),T=new Map([...A].map(([n,m])=>[n,{n,m,w:W.get(n)||0,d:0,o:0,t:{},v:0,alt:0,sist:''}])),f=dayAt(a),t=dayAt(e),fra=key(f),til=key(t);let harO=false;
+  if(['brukt','andel','apnet','sist','alt'].some(k=>K.has(k)))for(const k in store.days){const d=store.days[k],inn=k>=fra&&k<=til;for(const n in d.a){const x=T.get(n);if(!x||!(d.a[n]>=1))continue;x.alt+=d.a[n];if(k>x.sist)x.sist=k;if(inn)x.d++}
+    if(!inn)continue;if(d.o)harO=true;for(const n in d.o||{}){const x=T.get(n);if(x)for(const h in d.o[n]){x.o+=d.o[n][h];if(h!=='s')x.t[h]=(x.t[h]||0)+d.o[n][h]}}for(const n in d.v||{}){const x=T.get(n);if(x)x.v+=d.v[n]}}
+  const plass=M=>new Map(rank(M).map(([n],i)=>[n,i]));return{T,tot,sk,harO,NA:plass(A),FØ:plass(W),e,a,topp:Math.max(1,...[...T.values()].map(x=>Math.max(x.m,x.v)))};
+}
+const pcVerdi={navn:x=>vis(x.n).toLowerCase(),tid:x=>x.m,type:x=>visT(catOf(x.n)).toLowerCase(),dag:x=>x.m,brukt:x=>x.d,andel:x=>x.m,apnet:x=>x.o,endring:x=>x.m-x.w,sist:x=>x.sist,alt:x=>x.alt};
+const pcSortert=L=>{const v=pcVerdi[pcSort.k],s=pcSort.ned?-1:1;return[...L].sort((a,b)=>{const x=v(a),y=v(b);return x<y?-s:x>y?s:b.m-a.m})};
+function pcRute(k,x,S){
+  if(k==='dag')return progStrek(x.n);
+  if(k==='brukt'){const N=S.a-S.e+1;return N>7?`${x.d} of ${N} days`:`<span class="dbr" role="img" aria-label="${x.d} of ${fl(N,'day')}">${Array.from({length:N},(_,i)=>{const q=S.a-i,m=mins(q,'a:'+x.n);return`<i class="${m>=1?hueC(catOf(x.n)):'av'}" title="${esc(near(q))}, ${m>=1?dur(m):'not used'}"></i>`}).join('')}</span>`}
+  if(k==='andel'){const p=S.tot?x.m/S.tot*100:0;return`<span class="and ${hueC(catOf(x.n))}" title="${esc(`${dur(x.m)} used${x.v>x.m?`, open for ${dur(x.v)}`:''}`)}"><u><i style="width:${Math.max(x.m,x.v)/S.topp*100}%"></i><b style="width:${x.m/S.topp*100}%"></b></u><em>${p&&p<1?'<1':Math.round(p)}%</em></span>`}
+  if(k==='apnet'){const h=Object.entries(x.t).sort((a,b)=>b[1]-a[1])[0];return x.o?`${fl(x.o,'time')}${h&&x.o>2?`<span class="m">, most at ${p2(+h[0])}</span>`:''}`:'<span class="m">–</span>'}
+  if(k==='endring')return!S.sk?'<span class="m">–</span>':x.w<1&&x.m>=1?'<span class="d up">New</span>':tidDelta(x.m,x.w);
+  if(k==='sist')return x.sist?near(-until(x.sist)):'–';return dur(x.alt);
+}
+// Pila foran navnet: gått opp eller ned minst to plasser siden perioden før.
+const pcPil=(n,S)=>{if(!S.sk||!S.FØ.has(n))return'';const d=S.FØ.get(n)-S.NA.get(n);return Math.abs(d)<2?'':`<i class="pcp ${d>0?'opp':''}" title="${d>0?'Up':'Down'} ${fl(Math.abs(d),'place')}" aria-label="${d>0?'Up':'Down'} ${fl(Math.abs(d),'place')}">${ic('chevron-down')}</i>`};
+/* ---------- Listen ---------- */
+const pcHode=(k,t,i=-1)=>`<th aria-sort="${pcSort.k===k?pcSort.ned?'descending':'ascending':'none'}"><span class="pch"><button data-do="pcsort" data-id="${k}">${t}${pcSort.k===k?ic(pcSort.ned?'arrow-down':'arrow-up'):''}</button>${i<0?'':`<button class="pcb" data-do="pckol" data-id="${i}" aria-haspopup="menu" aria-label="Change what this column shows">${ic('chevron-down')}</button>`}${i===pcKol.length-1&&i===0?`<button class="pcb" data-do="pckolny" aria-haspopup="menu" aria-label="Add a column" title="Add a column">${ic('plus')}</button>`:''}</span></th>`;
+function progListe(){
+  const S=pcTall(),L=pcSortert(S.T.values()),q=pq.trim().toLowerCase(),F=q?L.filter(({n})=>vis(n).toLowerCase().includes(q)||n.toLowerCase().includes(q)||visT(catOf(n)).toLowerCase()===q):L,V=q||all?F:F.slice(0,12),n=4+pcKol.length-1,NY=new Map(pcNye().map(x=>[x.n,x.c]));
+  const rad=x=>{const a=progApen===x.n,c=NY.get(x.n);return`<tr draggable="true" data-prog="${esc(x.n)}" class="${a?'apen':''}"><td><span class="pcn"><button class="n" data-do="progapne" data-id="${esc(x.n)}" aria-expanded="${a}">${ico(x.n)}<b class="el">${esc(vis(x.n))}</b></button>${pcPil(x.n,S)}${catOf(x.n)==='Spill'?'':`<button class="pcb pen" data-do="pcnavn" data-id="${esc(x.n)}" aria-label="Rename ${esc(vis(x.n))}" title="Rename">${ic('pencil')}</button>`}</span></td><td>${dur(x.m)}</td>${pcKol.map(k=>`<td>${pcRute(k,x,S)}</td>`).join('')}<td><span class="pct">${c?`<button class="fors ${hueC(c)}" data-do="typeja" data-id="${esc(x.n)}" title="Move it to ${esc(visT(c))}">${ic('check')}${esc(visT(c))}?</button>`:''}${typ(x.n)}</span></td></tr>${a?`<tr class="pgr"><td colspan="${n}">${progMer(x.n)}</td></tr>`:''}`};
+  return`<div class="scroll"><table><thead><tr>${pcHode('navn','Program')}${pcHode('tid',esc(plab()))}${pcKol.map((k,i)=>pcHode(k,PCKOL[k],i)).join('')}${pcHode('type','Type')}</tr></thead><tbody>${V.map(rad).join('')||`<tr><td colspan="${n}" class="m">${q?`No programs match “${esc(pq.trim())}” in this period.`:'The list fills in while you use the PC.'}</td></tr>`}</tbody></table></div>${pcKol.includes('apnet')&&!S.harO&&L.length?'<p class="m pcf">MAYA has not counted openings in this period. It counts them from now on.</p>':''}`;
+}
+/* ---------- Nye programmer ---------- */
+// Bare en fast liste her i MAYA. Navnet på et program sendes aldri ut for å finne typen.
+const PCTYPER={Lage:/^(obsidian|notion|krita|inkscape|aseprite|clipstudiopaint|photo|designer|publisher|lightroom|adobe premiere pro|afterfx|illustrator|indesign|cinema 4d|houdini.*|3dsmax|zbrush|reaper|fl64|fl|ableton live.*|studio one|cubase.*|webstorm64|pycharm64|goland64|clion64|phpstorm64|rubymine64|studio64|sublime_text|acrobat|acrord32|onenote|soffice\.bin|swriter|scalc|postman|githubdesktop|gitkraken|sourcetree|ultimaker-cura|prusa-slicer|bambu-studio|orca-slicer|fusion360|freecad|capcut|paintdotnet|mspaint|streamlabs obs|wezterm-gui|alacritty|zed)$/,Video:/^(potplayer.*|kodi|wmplayer|stremio.*|jellyfin.*|mpc-be.*|microsoft\.media\.player|smplayer|disney.*|primevideo)$/,Musikk:/^(foobar2000|musicbee|winamp|aimp|deezer|qobuz|youtube music|amazon music|cider)$/,Prat:/^(element|guilded|messenger|viber|wechat|line|thunderbird|outlook|olk|vesktop|beeper)$/,Nett:/^(waterfox|librewolf|chromium|thorium|floorp|duckduckgo|tor)$/,AI:/^(perplexity|jan|msty|windsurf|gpt4all|comfyui|copilot|gemini)$/};
+const pcForslag=n=>{const a=store.apps[n];if(!a||a.u||a.c!=='Annet')return'';const f=String(a.p||n).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();return Object.keys(PCTYPER).find(c=>PCTYPER[c].test(f))||''};
+// Bare programmer du brukte første gang de siste to ukene.
+function pcNye(){
+  const N=Object.keys(store.apps).map(n=>({n,c:pcForslag(n)})).filter(x=>x.c);if(!N.length)return[];const g=key(dayAt(13)),G=new Set,I=new Set;for(const k in store.days)for(const x of N)if(store.days[k].a[x.n]>=1)(k<g?G:I).add(x.n);return N.filter(x=>I.has(x.n)&&!G.has(x.n));
+}
+let pcNyLukket=false;
+function pcNyLinje(){
+  const N=pcNye();if(pcNyLukket||N.length<3)return'';const V=N.slice(0,5);
+  return`<div class="pcny"><b>${N.length} new programs. Do these fit?</b><div>${V.map(x=>`<span>${esc(vis(x.n))}, ${esc(visT(x.c))}</span>`).join('')}${N.length>5?`<span>${N.length-5} more</span>`:''}</div><button class="bt" data-do="nyhver">Look at each</button><button class="bt bk" data-do="nyalle">Yes to all</button></div>`;
+}
+function pcNyAlle(){
+  const N=pcNye();if(!N.length)return;for(const x of N)Object.assign(store.apps[x.n],{c:x.c,u:1});save();draw();undone=()=>{for(const x of N)if(has(store.apps,x.n)){store.apps[x.n].c='Annet';delete store.apps[x.n].u}};say(`${fl(N.length,'program')} moved to the right type.`,true);
+}
+/* ---------- Eget navn ---------- */
+// Navnet ligger i store.apps[program].navn. Alt annet peker fortsatt på det ekte navnet, som også kan søkes opp.
+function pcNavn(n){
+  if(!has(store.apps,n))return;const ekte=visEkte(n),nå=store.apps[n].navn||'';
+  const sett=v=>{if(venterPåFil())return;const før=store.apps[n].navn;if(v&&v!==ekte)store.apps[n].navn=v;else delete store.apps[n].navn;$('dlg').close();save();draw();if((store.apps[n].navn||'')!==(før||'')){undone=()=>{if(has(store.apps,n)){if(før)store.apps[n].navn=før;else delete store.apps[n].navn}};say(store.apps[n].navn?`${ekte} is now called ${v}.`:`Back to ${ekte}.`,true)}};
+  skjema('Rename',`<label class="fld1">Name<input class="in" id="pcnv" maxlength="40" autocomplete="off" value="${esc(nå||ekte)}"></label><p class="m">The program is called ${esc(ekte)}. You can still search for that name.</p>${nå?`<button type="button" class="bt" id="pcekte">Use the real name</button>`:''}`,'Save',()=>sett($('pcnv').value.trim().replace(/\s+/g,' ')));if(nå)$('pcekte').onclick=()=>sett('');$('pcnv').select();
+}
+function renskNavn(s){for(const n in s.apps){const a=s.apps[n];if(!a||a.navn===undefined)continue;const v=typeof a.navn==='string'?a.navn.trim().slice(0,40):'';if(v)a.navn=v;else delete a.navn}}
+/* ---------- Trykk ---------- */
+function pcKolMeny(i,e){
+  const r=e.getBoundingClientRect(),ny=i<0,andre=pcKol.filter((_,j)=>j!==i),velg=k=>()=>{pcKolSett(ny?[...pcKol,k]:pcKol.map((x,j)=>j===i?k:x));document.querySelector(`.pcb[data-do=pckol][data-id="${ny?pcKol.length-1:i}"]`)?.focus({preventScroll:true})};
+  meny([...Object.entries(PCKOL).filter(([k])=>!andre.includes(k)).map(([k,t])=>['',t,velg(k),{valgt:!ny&&pcKol[i]===k}]),...(!ny&&pcKol.length>1?[null,['x','Take this column away',()=>pcKolSett(pcKol.filter((_,j)=>j!==i))]]:[])],r.left,r.bottom+4);
+}
+const PCLDO={pcsort:k=>{pcSort={k,ned:pcSort.k===k?!pcSort.ned:!/navn|type/.test(k)};draw()},pckol:i=>pcKolMeny(+i,document.querySelector(`.pcb[data-do=pckol][data-id="${i}"]`)),pckolny:()=>pcKolMeny(-1,document.querySelector('.pcb[data-do=pckolny]')),pcnavn:pcNavn,typeja:n=>{const c=pcForslag(n);if(c)settType(n,c)},nyhver:()=>{pcNyLukket=true;draw();document.querySelector('.fors')?.focus()},nyalle:pcNyAlle};
+addEventListener('hashchange',()=>{pcSort={k:'tid',ned:true}});
