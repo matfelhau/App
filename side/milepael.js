@@ -14,8 +14,8 @@ function nesteRamme(x){
 function milepaeler(){
   const L=[],S=samling(),ÅR=new Map(aarets().map(x=>[x.n,x])),d=Math.min(28,age()+1);if(d<14)return null;const legg=(o)=>L.push({...o,dager:o.dato?until(o.dato):null});
   // Alle spillene til sammen, til neste hele hundre timer.
-  const sum=add(S.map(x=>x.m)),spd=span(d-1,0,'c:Spill')/d,mål=(Math.floor(Math.round(sum)/6000)+1)*6000;
-  if(sum>=60)legg({id:'alt',i:'clock',h:'bl',T:`${nf(mål/60)} hours of games`,kort:`${nf(mål/60)} hours`,hva:'All games',s:`You are at ${nf(Math.floor(sum/60))} hours, and you play about ${dur(spd)} a day.`,igjen:dur(mål-Math.round(sum)),p:(sum-mål+6000)/60,dato:spd>=1&&milNylig('')?jFramme(Math.ceil((mål-sum)/spd),[]):''});
+  const sum=add(S.map(x=>x.m)),spd=span(d-1,0,'c:Spill')/d,mål=rundeTimer(Math.round(sum)/60)*60;
+  if(sum>=60)legg({id:'alt',i:'clock',h:'bl',T:`${nf(mål/60)} hours of games`,kort:`${nf(mål/60)} hours`,hva:'All games',s:`You are at ${nf(Math.floor(sum/60))} hours, and you play about ${dur(spd)} a day.`,igjen:dur(mål-Math.round(sum)),p:sum/mål*100,dato:spd>=1&&milNylig('')?jFramme(Math.ceil((mål-sum)/spd),[]):''});
   // Dager på rad. Datoen er sikker så lenge du spiller hver dag.
   const[st,best]=streak();if(st>=3){const base=mins(0,'c:Spill')>=1?0:-1,til=n=>key(dayAt(-(n-st)-base-0)),n=MILDAGER.find(x=>x>st);if(n&&n!==best+1)legg({id:'rad',i:'flame',h:'or',T:`${n} days in a row`,kort:`${n} days in a row`,hva:'Day streak',s:`You are on ${st}, and it counts as long as you play every day.`,igjen:fl(n-st,'day'),p:st/n*100,dato:til(n)});if(best>st)legg({id:'rekord',i:'flame',h:'or',T:'Longest day streak ever',kort:'Longest streak ever',hva:`${best+1} days in a row`,s:`Your record is ${best} days, you are on ${st}.`,igjen:fl(best+1-st,'day'),p:st/(best+1)*100,dato:til(best+1)})}
   for(const x of S){
