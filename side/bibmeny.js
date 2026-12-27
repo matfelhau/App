@@ -7,7 +7,10 @@ function menyDelt(V,x){
   const G=k=>V.filter(v=>v[3]?.g===k).map(([i,t,f,o])=>[i,o.k||t,f,o]),id=bmSteam(x),hoved=V.filter(v=>v&&!v[3]?.g),bort=hoved.filter(v=>v[0]==='eye-off'),spill=hoved.filter(v=>v[0]==='play'),bild=hoved.filter(v=>v[1]==='Picture and colour'),rest=hoved.filter(v=>!bort.includes(v)&&!spill.includes(v)&&!bild.includes(v)),
     U=[['list','Plan',G('plan').sort((a,b)=>(a[1]==='Shelf')-(b[1]==='Shelf'))],['arrow-right','Open',G('aapne')],['globe','On Steam',id?STEAMSIDER.map(([i,t,u])=>[i,t,()=>bmSide(x,id,u)]).concat(x.v?.b==='Steam'&&x.s==='ok'&&!kjorer(x)?[['check','Check files',()=>bmSjekk(x)]]:[]):[]]].filter(u=>u[2].length).map(([i,t,L])=>[i,t,null,{under:L}]),
     B=x.s==='ok'&&x.v?.b?[['trash','Uninstall',()=>lager(x.id),{fare:true}]]:[];
-  return[...spill,...(spill.length?[null]:[]),...rest,...U.slice(0,1),...(U.length>1?[null]:[]),...U.slice(1),...bild,null,...bort,...B];
+  const ed=['pencil','Edit menu',()=>{bmPlass={x:smSist.left,y:smSist.top};bmRed()}];if(!store.bibmeny)return[...spill,...(spill.length?[null]:[]),...rest,...U.slice(0,1),...(U.length>1?[null]:[]),...U.slice(1),...bild,null,...bort,...B,ed];
+  // Med din egen rekkefølge står radene slik du har satt dem. Det som hører til stedet, som Move left, står alltid øverst.
+  const u=t=>U.filter(v=>v[1]===t),fest=rest.filter(v=>['Unpin','Pin it first in Library'].includes(v[1])),ferdig=rest.filter(v=>v[1]==='Mark as finished'),K={spill,fest,ferdig,plan:u('Plan'),aapne:u('Open'),steam:u('On Steam'),bilde:bild,skjul:bort},d=bmSett(),mine=d.r.filter(k=>!d.b.includes(k)).flatMap(k=>K[k]);
+  return[...rest.filter(v=>!fest.includes(v)&&!ferdig.includes(v)),...mine,...(mine.length?[null]:[]),...B,ed];
 }
 const bmSjekk=x=>{if(demo)return say('In the app on your PC, Steam would check the files now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://validate/'+x.v.id]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)));say(`Steam is checking the files for ${x.n}. You can follow it in Steam.`)};
 // Undermenyen ligger inni raden sin meny, så et trykk i den aldri lukker den store først.

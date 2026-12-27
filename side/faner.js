@@ -1,17 +1,17 @@
 /* Faner over siden: flere sider åpne samtidig. Settes inn foran start.js av build.py. */
 // Hver fane er {id, h: adressen uten #, f: fanen inne i Games eller Challenges, r: hvor langt siden er rullet, v: valgene på siden}. Raden vises når det er to eller flere.
-const FAMAKS=12,FASIDER={uka:['Your week','calendar'],snart:['Coming up','flag'],jakten:['Frames','layers'],milepaeler:['Milestones','flag'],ferdig:['Finished game','flag'],okt:['Session','history'],to:['Two games','versus'],graf:['Your graph','chart-line']};
+const FAMAKS=12,FASIDER={uka:['Your week','calendar'],snart:['Coming up','flag'],jakten:['Frames','layers'],milepaeler:['Milestones','flag'],ferdig:['Finished game','flag'],okt:['Session','history'],to:['Two games','versus'],graf:['Your graph','chart-line'],hylle:['Shelf','layers']};
 let faL=[],faNaa='',faLukket=[],faRull=null,faVei=false,faNr=1,faLest=false;
 try{const d=JSON.parse(localStorage.getItem('altmulig-faner')||'{}');if(Array.isArray(d.L))faL=d.L.filter(t=>t&&typeof t.h==='string'&&/^[\w-]+(\/.*)?$/.test(t.h)).slice(0,FAMAKS).map(t=>({id:'f'+faNr++,h:t.h,f:typeof t.f==='string'?t.f:'',r:+t.r||0}));faNaa=faL[d.i]?.id||faL[0]?.id||''}catch{}
 const faPaa=()=>store.faner!==false,faAktiv=()=>faL.find(t=>t.id===faNaa);
 const faHusk=()=>{try{localStorage.setItem('altmulig-faner',JSON.stringify({i:faL.findIndex(t=>t.id===faNaa),L:faL.map(({h,f,r})=>({h,f,r}))}))}catch{}};
 const faRuller=()=>document.body.classList.contains('own')?$('main'):document.scrollingElement;
-const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):['ferdig','milepaeler','okt'].includes(page)?location.hash.slice(1):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'&&pcFane!=='pcover'?pcFane:'';
+const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):['ferdig','milepaeler','okt','hylle'].includes(page)?location.hash.slice(1):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'&&pcFane!=='pcover'?pcFane:'';
 // Valgene som følger med fanen, så to faner kan vise hver sin periode, dag eller serie.
 const faValg=()=>({peri,per,serie,valgt,dagV,filt}),faSett=v=>{if(v){peri=v.peri;per=v.per;serie=v.serie;valgt=v.valgt;dagV=v.dagV;filt=v.filt}};
 // [navn, ikon] for en fane.
 function faNavn(t){
-  const[p,...R]=t.h.split('/');if(p==='spill'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}const x=medNavn(n);return[vis(x.n),spillIko(x)]}
+  const[p,...R]=t.h.split('/');if(p==='hylle'){const N=R.map(i=>hyller().find(h=>h.id===i)?.n).filter(Boolean);return[esc(N.join(' and ')||'Shelf'),ic('layers')]}if(p==='spill'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}const x=medNavn(n);return[vis(x.n),spillIko(x)]}
   if(p==='spill'&&has(FANENAVN,t.f))return[FANENAVN[t.f],ic({bib:'gamepad-2',ko:'list',tid:'chart-line',bilder:'image'}[t.f])];if(p==='challenges'&&has(UTFNAVN,t.f))return[UTFNAVN[t.f],ic({norge:'map-pin',league:'trophy',market:'trending-up',fantasy:'star',pass:'flag'}[t.f])];
   if(p==='pc-tid'&&t.f==='pcai')return['AI',ic('sparkles')];
   const s=FASIDER[p]||PAGES.find(q=>q[0]===p)?.slice(1);return s?[s[0],ic(s[1])]:['Overview',ic('layout-grid')];
