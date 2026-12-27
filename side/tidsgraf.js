@@ -3,7 +3,6 @@
 let iGraf=[],tallV='',tallL='l',tsDrar='',tsStripe=null,tsDro=false;
 const TLEN={l:['Longest','longest session'],k:['Shortest','shortest session'],v:['Typical','typical session']},TSORT=[['t','Time played'],['o','Sessions'],['l','Average session'],['e','Biggest change'],['s','Last played'],['n','More or less lately']],IMAKS=3;
 /* ---------- Bak kurven og på kurven ---------- */
-const GBAK=[['f','The period before'],['r','Smooth'],['o','Sessions'],['h','Weekends'],['','Nothing']],GPAA=[['h','Biggest jump'],['u','Your usual day'],['b','Best day'],['t','Numbers'],['','Nothing']];
 // Snittet av de siste dagene for hver dag, så hverdagene ikke gjør kurven urolig. I dag er ikke ferdig, og er ikke med.
 function rolig(B,D,f,y){
   const n=D.G.dager,a=Math.min(B[0].a,Math.max(0,age())),b=B.at(-1).b,M=[];for(let k=0;k<a-b+n+1;k++)M.push(mins(b+k,f));
@@ -34,7 +33,7 @@ function hoppPaa(B,D,P,f){
 /* ---------- Spillene du har dratt inn ---------- */
 const iFarger=()=>{const R=['#e0609a','#1fa8a0','#f0982c','#8a63e8'],B=['#3478f6'];return iGraf.map(n=>{let c=spillfarge(n);if(B.some(b=>likFarge(b,c)))c=R.find(r=>!B.some(b=>likFarge(b,r)))||R[0];B.push(c);return c})};
 const iVerdi=(b,D,n)=>span(b.a,b.b,'a:'+n)*(D.jevn?D.dg/(b.a-b.b+1):1);
-const iKurver=(B,D,y)=>page!=='spill'?'':iGraf.map((n,j)=>`<path class="c igc" style="stroke:${iFarger()[j]}" d="${curve(B.map((b,i)=>[D.x(i),y(iVerdi(b,D,n))]))}"/>`).join('');
+const iKurver=(B,D,y)=>page!=='spill'?'':gtSvg(B,D,y)+iGraf.map((n,j)=>`<path class="c igc" style="stroke:${iFarger()[j]}" d="${curve(B.map((b,i)=>[D.x(i),y(iVerdi(b,D,n))]))}"/>`).join('');
 // Det som er med i grafen utenom tiden. Spillene kan tas ut igjen med krysset.
 function tsForkl(B,D,f){
   if(page!=='spill')return'';const F=iFarger();return(D.G.r?`<span class="lgr"><i></i>Average of ${D.G.dager} days</span>`:'')+(D.G.o?`<span class="lgo ${D.G.to==='l'?'lin':''}"><i></i>Sessions <b>${nf(add(tsAntall(B,f)))}</b></span>`:'')
@@ -149,7 +148,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- Trykk ---------- */
 const vedKnapp=()=>{const r=trykket?.getBoundingClientRect?.()||{left:200,bottom:200};return[r.left,r.bottom+6]};
 const TGDO={
-  gbak:k=>{grafLagre({bak:k});iGraf=[];draw()},gpaa:k=>{grafLagre({paa:k});iGraf=[];draw()},gto:k=>{grafLagre({to:k});draw()},
+  gto:k=>{grafLagre({to:k});draw()},
   motmeny:()=>meny(førValg(),...vedKnapp()),igut:n=>{iGraf=iGraf.filter(x=>x!==n);draw()},
   tallv:k=>{tallV=tallV===k?'':k;alleSpill=false;draw()},talll:()=>{const[x,y]=vedKnapp();meny(Object.entries(TLEN).map(([k,v])=>['',v[0],()=>{tallL=k;tallV='lengst';draw()},{valgt:tallL===k}]),x,y)},
   tssort:()=>{const[x,y]=vedKnapp(),s=grafValg().sort;meny(TSORT.filter(([k])=>k!=='e'||skift()).filter(([k])=>k!=='n'||age()>=56).map(([k,t])=>['',t,()=>{grafLagre({sort:k});draw()},{valgt:s===k}]),x,y)}};
