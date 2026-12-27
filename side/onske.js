@@ -16,9 +16,11 @@ function slInn(w,liste){
 }
 const slFjern=w=>{store.slipp=(store.slipp||[]).filter(x=>x.w!==w||x.e)};
 async function hentSteamliste(naa=false){
+  // Slås begge bryterne på rett etter hverandre, venter den siste på tur og henter begge.
+  while(naa&&slGang)await new Promise(r=>setTimeout(r,200));
   const S=store.steamliste;if(!S||!own||demo||!loaded||slGang||!naa&&(playing()||!sjekkNokkel()||Date.now()-S.t<DOGN||Date.now()-slProvd<36e5))return;slGang=true;slProvd=Date.now();
   try{for(const k of['o','f'])if(S[k]){const r=JSON.parse(await desk.fs.readFile(SLKALL[k]+S.k,'utf8'));if(store.steamliste!==S)return;if(Array.isArray(r.velg)){if(naa)slVelg(r.velg.map(String));return}slInn(k,r.liste)}S.t=Date.now();save();soft();return true}
-  catch(e){if(naa)throw e;console.warn(e)}finally{slGang=false}
+  catch(e){if(naa&&store.steamliste!==S)return;if(naa)throw e;console.warn(e)}finally{slGang=false}
 }
 const slVelg=N=>box('Which account is yours?',`<p class="m">Found on this PC.</p>${N.map((n,i)=>`<button class="bt" data-do="slkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);
 async function slBytt(k,paa){
