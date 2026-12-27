@@ -63,7 +63,9 @@ input:is([type=checkbox],[type=radio]):not(.sw){accent-color:var(--d-valgt)}
 /* NEDTREKKSLISTER. Bruk sel() i klosser.js. En egen <select> må ha <button><selectedcontent></selectedcontent></button> først, ellers kortes ikke lange navn av. */
 .sel{position:relative;padding:0;gap:0;color:var(--mid)}
 .sel select{border:0;background:none;height:100%;padding:0 32px 0 13px;cursor:pointer;outline-offset:0;border-radius:inherit;max-width:240px;white-space:nowrap}
-.sel svg{position:absolute;pointer-events:none;right:12px}.sel svg:not(:last-child){right:auto;left:13px}.sel svg:not(:last-child)+select{padding-left:36px}
+.sel>svg{position:absolute;pointer-events:none;right:12px}.sel>svg:not(:last-child){right:auto;left:13px}.sel>svg:not(:last-child)+select{padding-left:36px}
+/* Med ikonet til et spill foran: class="bt sel medspill". */
+.medspill>:first-child{position:absolute;left:7px;width:20px;height:20px;border-radius:var(--d-hjorne);pointer-events:none}.medspill>.app svg.i{width:12px;height:12px}.medspill select{padding-left:36px;max-width:190px}
 select,::picker(select){appearance:base-select}
 select{display:inline-flex;align-items:center;text-align:left}
 select::picker-icon{content:"";width:6px;height:6px;margin-left:8px;border:solid;border-width:0 1.75px 1.75px 0;rotate:45deg;translate:0 -2px;opacity:.7}.sel select::picker-icon{display:none}

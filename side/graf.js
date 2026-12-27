@@ -2,14 +2,14 @@
 // store.graf er valgene. De gjelder grafen på Games. v er utseendet: k kurve, s søyler, l liste.
 const GSTD={v:'k',u:false,d:false,f:true,t:false,h:false,b:true},GVALG=[['u','Your usual day'],['d','More or less than usual'],['f','The period before'],['t','Numbers on the curve'],['h','Weekends marked'],['b','Best day']];
 const grafValg=()=>{const v=page==='spill'&&store.graf;return v&&typeof v==='object'?{...GSTD,...v,v:['k','s','l'].includes(v.v)?v.v:'k'}:GSTD};
-// gApent: vinduet med valgene er åpent. grafStor: grafen fyller hele vinduet. zoom: perioden du zoomet inn fra, {peri, per, fra, til}.
-let gApent=false,grafStor=false,zoom=null;
+// grApent: vinduet med valgene er åpent. grafStor: grafen fyller hele vinduet. zoom: perioden du zoomet inn fra, {peri, per, fra, til}.
+let grApent=false,grafStor=false,zoom=null;
 // Snittet av hele dager de siste tolv ukene. Dager uten noe er med. null før det er tre dager å regne av.
-const vanligDag=f=>{const n=Math.min(84,age());return n<3?null:span(n,1,f)/n};
+const vanligSnitt=f=>{const n=Math.min(84,age());return n<3?null:span(n,1,f)/n};
 /* ---------- Det som tegnes ---------- */
 // B er punktene, val gir høyden, og dg er hvor mange dager hvert punkt er. Alt som er felles for grafene, regnes her.
 function grafPlan(B,f,val,dg){
-  const G=grafValg(),n=B.length,s=G.v==='s',van=G.u||G.d?vanligDag(f):null;
+  const G=grafValg(),n=B.length,s=G.v==='s',van=G.u||G.d?vanligSnitt(f):null;
   return{G,n,s,van:van===null?null:van*dg,dg,val,x:s?i=>(i+.5)/n*100:i=>i/(n-1)*100,br:s?100/n:100/(n-1)};
 }
 const vanligNavn=dg=>dg===1?'Usual day':dg===7?'Usual week':dg>28?'Usual month':`Usual ${dg} days`;
@@ -24,14 +24,14 @@ function grafPynt(B,D,y,foer){
   const{G,n,s,x,br,val,van}=D,tynn=n>14?Math.ceil(n/8):1;
   return(G.h&&D.dg===1?B.map((b,i)=>[0,6].includes(dayAt(b.a).getDay())?`<i class="ghe" style="left:${Math.max(0,x(i)-br/2)}%;width:${Math.min(100,x(i)+br/2)-Math.max(0,x(i)-br/2)}%"></i>`:'').join(''):'')+
     (s?B.map((b,i)=>b.no?'':`${foer?`<i class="gsl f" style="left:${x(i)-br*.38}%;width:${br*.3}%;top:${y(foer(b))}%"></i>`:''}<i class="gsl ${G.d&&van!==null?val(b)>van?'o':'u':''} ${b.liv?'lys':''}" style="left:${foer?x(i)-br*.02:x(i)-br*.3}%;width:${br*(foer?.4:.6)}%;top:${y(val(b))}%"></i>`).join(''):'')+
-    (van!==null&&(G.u||G.d)?`<i class="gvl" style="top:${y(van)}%"><span>${vanligNavn(D.dg)}, ${dur(van)}</span></i>`:'')+
+    (van!==null&&(G.u||G.d)?`<i class="gvn" style="top:${y(van)}%"><span>${vanligNavn(D.dg)}, ${dur(van)}</span></i>`:'')+
     (G.t?B.map((b,i)=>b.no||(n-1-i)%tynn||b.liv?'':`<span class="gtl ${i?i===n-1?'h':'':'v'}" style="left:${x(i)}%;top:${y(val(b))}%">${dur(b.m)}</span>`).join(''):'');
 }
 // Det samme som en liste: én rad per punkt, eldst først.
 const grafListe=(B,foer,hode)=>`<div class="gli"><table><thead><tr><th></th><th>${esc(hode[0])}</th>${foer?`<th>${esc(hode[1])}</th><th>Change</th>`:''}</tr></thead><tbody>${B.map(b=>`<tr><td>${esc(b.full)}</td><td><b>${b.no?'Not tracked':dur(b.m)}</b></td>${foer?`<td class="m">${dur(foer(b))}</td><td>${tidDelta(b.m,foer(b))}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
 /* ---------- Knappene over grafen ---------- */
 function grafKnapper(velg){
-  const G=grafValg();return`<div class="ctl gtop">${velg}${page==='spill'?`<span class="kalw gpw"><button class="bt" data-do="gapne" aria-expanded="${gApent}">${ic('sliders')}Customise</button>${gApent?`<div class="kal gpk" role="dialog" aria-label="Customise graph"><div class="gph"><b>Customise graph</b><span class="m">Saved</span></div><div class="ss" role="group" aria-label="Draw it as">${[['k','Curve'],['s','Bars'],['l','List']].map(([k,t])=>`<button data-do="gvis" data-id="${k}" aria-pressed="${G.v===k}">${t}</button>`).join('')}</div>${GVALG.map(([k,t])=>`<label><span>${t}</span><input type="checkbox" class="sw" id="gv-${k}" data-graf="${k}" ${G[k]?'checked':''} ${G.v==='l'&&k!=='f'?'disabled':''}></label>`).join('')}<div class="gph"><span class="m">Used on the graph in Games</span><button class="bt liten" data-do="gnull">Reset</button></div></div>`:''}</span>`:''}<button class="bt ${grafStor?'':'ikon'}" data-do="gstor" aria-label="${grafStor?'Close':'Fill the window'}" title="${grafStor?'Close':'Fill the window'}">${ic(grafStor?'minimize':'maximize')}${grafStor?'Close':''}</button></div>`;
+  const G=grafValg();return`<div class="ctl gtop">${velg}${page==='spill'?`<span class="kalw gpw"><button class="bt" data-do="gapne" aria-expanded="${grApent}">${ic('sliders')}Customise</button>${grApent?`<div class="kal gpk" role="dialog" aria-label="Customise graph"><div class="gph"><b>Customise graph</b><span class="m">Saved</span></div><div class="ss" role="group" aria-label="Draw it as">${[['k','Curve'],['s','Bars'],['l','List']].map(([k,t])=>`<button data-do="gvis" data-id="${k}" aria-pressed="${G.v===k}">${t}</button>`).join('')}</div>${GVALG.map(([k,t])=>`<label><span>${t}</span><input type="checkbox" class="sw" id="gv-${k}" data-graf="${k}" ${G[k]?'checked':''} ${G.v==='l'&&k!=='f'?'disabled':''}></label>`).join('')}<div class="gph"><span class="m">Used on the graph in Games</span><button class="bt liten" data-do="gnull">Reset</button></div></div>`:''}</span>`:''}<button class="bt ${grafStor?'':'ikon'}" data-do="gstor" aria-label="${grafStor?'Close':'Fill the window'}" title="${grafStor?'Close':'Fill the window'}">${ic(grafStor?'minimize':'maximize')}${grafStor?'Close':''}</button></div>`;
 }
 /* ---------- Zoom ---------- */
 // Under grafen ligger hele perioden, med en ramme rundt det du ser. Trykk et sted på den for å flytte rammen dit.
@@ -52,11 +52,11 @@ document.addEventListener('pointerdown',e=>{
 });
 /* ---------- Hendelser ---------- */
 document.addEventListener('change',e=>{const k=e.target.dataset?.graf;if(!k)return;if(venterPåFil())return draw();store.graf={...grafValg(),[k]:e.target.checked};save();draw()});
-document.addEventListener('click',e=>{if(gApent&&!grafStor&&e.target.isConnected&&!e.target.closest?.('.gpw')){gApent=false;draw()}});
+document.addEventListener('click',e=>{if(grApent&&!grafStor&&e.target.isConnected&&!e.target.closest?.('.gpw')){grApent=false;draw()}});
 // Escape lukker det som ligger øverst først: merket, valgene, det store vinduet og så zoomen.
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||merke||perApen||$('dlg').open||$('smeny')||$('sf').contains(e.target)||document.querySelector('select:open'))return;
-  if(gApent){gApent=false;draw();document.querySelector('[data-do=gapne]')?.focus()}else if(grafStor){grafStor=false;draw();document.querySelector('[data-do=gstor]')?.focus()}else if(zoom&&(page==='spill'||page==='pc-tid'))zoomUt();
+  if(grApent){grApent=false;draw();document.querySelector('[data-do=gapne]')?.focus()}else if(grafStor){grafStor=false;draw();document.querySelector('[data-do=gstor]')?.focus()}else if(zoom&&(page==='spill'||page==='pc-tid'))zoomUt();
 },true);
-addEventListener('hashchange',()=>{gApent=grafStor=false;if(zoom){peri=zoom.peri;per=zoom.per;grain=zoom.grain;zoom=null}});
-const GRAFDO={gapne:()=>{gApent=!gApent;draw()},gstor:()=>{grafStor=!grafStor;gApent=false;draw()},gvis:k=>{store.graf={...grafValg(),v:k};save();draw()},gnull:()=>{delete store.graf;save();draw()},zoominn:zoomInn,zoomut:zoomUt};
+addEventListener('hashchange',()=>{grApent=grafStor=false;if(zoom){peri=zoom.peri;per=zoom.per;grain=zoom.grain;zoom=null}});
+const GRAFDO={gapne:()=>{grApent=!grApent;draw()},gstor:()=>{grafStor=!grafStor;grApent=false;draw()},gvis:k=>{store.graf={...grafValg(),v:k};save();draw()},gnull:()=>{delete store.graf;save();draw()},zoominn:zoomInn,zoomut:zoomUt};

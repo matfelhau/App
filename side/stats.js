@@ -31,8 +31,8 @@ function ukedager(f){
   return hdr('Your days',`Average per day, last ${fl(uker,'week')}`)+`<div class="ukg">${M.map((m,i)=>`<div><span>${fmt(new Date(2024,0,1+i),{weekday:'long'})}</span>${bar(m/top*100)}<b>${m===null?'–':dur(m)}</b></div>`).join('')}</div>`;
 }
 // Den korteste delen av døgnet der minst 80 % av tiden er. Den kan gå over midnatt. Regnet av øktene, i klokketimene der du er.
-function doegnTimer(){
-  const T=Array(24).fill(0),a=+dayAt(84);for(const x of gameSess()){if(x.e<=a||uten.has(x.n))continue;const L=Math.max(1,x.e-x.s);
+function doegnTimer(n=''){
+  const T=Array(24).fill(0),a=+dayAt(84);for(const x of gameSess()){if(x.e<=a||(n?x.n!==n:uten.has(x.n)))continue;const L=Math.max(1,x.e-x.s);
     for(let t=Math.max(a,x.s);t<x.e;){const d=new Date(t),h=d.getHours(),n=Math.min(x.e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[h]+=(n-t)/L*x.m;t=n}}
   return T;
 }
@@ -76,10 +76,10 @@ const grafId=()=>GRAF&&[page,plab(),motV,GRAF.length,GRAF[0].a].join('|'),kolonn
 function tegnMerke(){
   document.querySelector('.mkf')?.remove();if(merke&&merke.id!==grafId())merke=null;const p=$('plot');if(!merke||!p||!GRAF)return;
   const[i,j]=[merke.i,merke.j].sort((a,b)=>a-b),A=GRAF[i],B=GRAF[j],n=GRAF.length-1,navn=k=>!k?'today':GRAF.length===7&&k<7&&!GRAF[6].b?WD[(dayAt(k).getDay()+6)%7]:fmt(dayAt(k),SH),mid=(i+j)/2/n,e=document.createElement('div');
-  e.className='mkf '+(mid<.2?'v':mid>.8?'h':'');e.style.left=i/n*100+'%';e.style.width=(j-i)/n*100+'%';e.innerHTML=`<span role="status"><b>${dur(add(GRAF.slice(i,j+1).map(x=>x.m)))}</b> ${navn(A.a)} to ${navn(B.b)}</span>`;p.append(e);
+  e.className='mkf '+(mid<.2?'v':mid>.8?'h':'');const K=kolonner(),lft=k=>parseFloat(K[k].style.left),søl=grafValg().v==='s',hb=søl?parseFloat(K[0].style.width)/2:0;e.style.left=lft(i)-hb+'%';e.style.width=lft(j)-lft(i)+2*hb+'%';e.innerHTML=`<div><span role="status"><b>${dur(add(GRAF.slice(i,j+1).map(x=>x.m)))}</b> ${navn(A.a)} to ${navn(B.b)}</span>${i===j?'':`<button class="bt bk liten" data-do="zoominn">${ic('zoom-in')}Zoom in</button>`}</div>`;p.append(e);
 }
 document.addEventListener('pointerdown',e=>{const c=e.button===0&&e.target.closest?.('#plot>.col');merkeFra=null;if(!c||!GRAF){return}merkeFra={i:kolonner().indexOf(c),x:e.clientX,dro:false}});
-document.addEventListener('pointermove',e=>{if(!merkeFra||!GRAF||!(e.buttons&1))return;const r=$('plot')?.getBoundingClientRect();if(!r||Math.abs(e.clientX-merkeFra.x)<6&&!merkeFra.dro)return;const n=GRAF.length-1,j=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));merkeFra.dro=true;$('plot').classList.add('drag');if(j===merkeFra.i){merke=null}else merke={i:merkeFra.i,j,id:grafId()};tegnMerke()});
+document.addEventListener('pointermove',e=>{if(!merkeFra||!GRAF||!(e.buttons&1))return;const r=$('plot')?.getBoundingClientRect();if(!r||Math.abs(e.clientX-merkeFra.x)<6&&!merkeFra.dro)return;const n=GRAF.length-1,q=(e.clientX-r.left)/r.width,j=Math.max(0,Math.min(n,grafValg().v==='s'?Math.floor(q*(n+1)):Math.round(q*n)));merkeFra.dro=true;$('plot').classList.add('drag');if(j===merkeFra.i){merke=null}else merke={i:merkeFra.i,j,id:grafId()};tegnMerke()});
 document.addEventListener('pointerup',()=>{$('plot')?.classList.remove('drag');if(merkeFra&&!merkeFra.dro&&merke){merke=null;tegnMerke()}merkeFra=null});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&merke){merke=null;tegnMerke();return}const c=document.activeElement;if(!GRAF||!e.shiftKey||!/^Arrow(Left|Right)$/.test(e.key)||!c?.matches?.('#plot>.col'))return;e.preventDefault();

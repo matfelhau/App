@@ -3,6 +3,7 @@ const V={
 challenges:()=>utfordringer(),
 uka:()=>ukeside(),
 jakten:()=>jaktside(),
+to:()=>toSide(),
 oversikt:()=>forsiden(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();
@@ -12,7 +13,7 @@ spill(){
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',spillFaner()+period()+nightBtn(),
   ukeRekka(f)+kpi([['clock','bl','Played',dur(tot),delta(tot,was),was?`${dur(was)} ${før}`:fl(g.size,'game')],['calendar','li','Daily average',dur(tot/days),delta(tot,was),bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet'],['timer','or','Longest session',L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(L.n)}, ${lav(nearT(L.s))}`:tot?'No session started then':'No sessions yet'],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?`Your record is ${fl(best,'day')}`:'Play today to start']])+
   two(chart(f,'Game time over time'),mestSpilt(I,tot)+nowBox())+
-  `<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`+toMaaneder(f)+merkdel()+spillene()];
+  `<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`+toLiten()+toMaaneder(f)+merkdel()+spillene()];
 },
 'pc-tid'(){
   const N=len(),e=pB(),sk=skift(),tot=span(e+N-1,e),C=rank(group(e+N-1,e,'','c')),days=Math.min(N,Math.max(1,age()+1-e)),A=group(e+N-1,e,'','a');

@@ -15,7 +15,7 @@ const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n
 // De samme dagene i fjor: 52 uker før, så ukedagene er like.
 const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,skift=()=>motV==='a'&&kanFjor()?364:prev()?len():kanFjor()?364:0;
 const kanMot=()=>!!peri||per>0&&per<=30&&skift()>0;
-function velgPeri(p,n){peri=p;if(!p&&n!==undefined){per=n;try{localStorage.setItem('altmulig-periode',per)}catch{}}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
+function velgPeri(p,n){zoom=null;peri=p;if(!p&&n!==undefined){per=n;try{localStorage.setItem('altmulig-periode',per)}catch{}}perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
 const pilKnapp=(gjør,d,t,av)=>`<button class="kpl" data-do="${gjør}" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
 // Rutene i en måned. av sier om dagen ikke kan velges, og trykt om den er valgt.
 function kalRuter(ym,gjør,av,klasse){
@@ -68,4 +68,4 @@ document.addEventListener('input',e=>{if(e.target.id==='gdato'){datoQ=e.target.v
 document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const k=lesDato(datoQ);if(k)datoGaa(k)}});
 addEventListener('resize',()=>plasserKal());
 // Menyene i overskriften holder seg inne på siden, uansett hvor knappen står.
-function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}
+function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk,.gpk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}
