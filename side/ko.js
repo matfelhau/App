@@ -29,6 +29,7 @@ function koside(){
   const rad=k=>{const R=K.filter(x=>x.q===k.id),v=R[0]&&stedAapen===R[0].kn&&ventet(R[0],R[0].kn)>=1;return`${k.n?`<h3 class="kov"><button data-do="konavn" data-id="${esc(k.id)}" title="Rename or remove this queue">${esc(k.n)}</button></h3>`:''}<div class="lg3 fire ko">${R.map(kort).join('')}<article class="spk" data-kotom="${esc(k.id)}"><button class="ktom" data-do="nyko" data-id="${esc(k.id)}" aria-label="Add a game${k.n?' to '+esc(k.n):''}">${ic('plus')}</button><div><span class="nr">${R.length+1}</span><div><b>Add a game</b><span class="m el">By name or from your games</span></div></div></article></div>${v?istedet(R[0],R[0].kn):''}`};
   return['Games',koNytt()||'What to play now, and what is coming',spillFaner(),`<section>${hdr('Your queue',koSum(K)||'Put the games you want to play in order',F?`<div class="ctl"><button class="bt" data-do="tilferdige">Finished, ${F}</button></div>`:'')}${Q.map(rad).join('')}${stedAapen?'':venterLenge(K)}${alltidFelt(B,SK)}</section>${nesteFelt()}`];
 }
+const spillValg=()=>`<datalist id="sv">${[...new Set(bibliotek().map(x=>x.n))].sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 // Timene på et fullført-kort er dem som er målt til og med datoen, pluss det fra før MAYA. De fryses.
 const timerTil=(x,d)=>{let s=foer(x.m)||foer(x.n);if(x.m)for(const k in store.days)if(k<=d)s+=store.days[k].a[x.m]||0;return s>=1?Math.round(s):null};
 // Navnet, en del av det, eller de første bokstavene i hvert ord.
