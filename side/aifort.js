@@ -13,9 +13,9 @@ async function aiGjor(id,hva,velg){
   else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='pc-tid'||pcFane!=='pcai')AIDO.ais()}
   if(page==='pc-tid')draw();
 }
-// Programmet husker mappen til hver økt, for loggen er borte etter omtrent en måned. Id-ene sendes når det er kommet nye, og ikke mens du spiller.
+// Programmet husker mappen til hver økt, for loggen er borte etter omtrent en måned. Id-ene sendes når det er kommet nye, og ikke mens du spiller. Økter fra før du slettet alt, er ikke med.
 let aiSendt='';
-function aiHusk(){if(!own||!loaded||playing())return;const t=ais.map(x=>x.a+x.id).filter(x=>/^[cx][0-9a-f]{12}$/.test(x)).slice(0,400).sort().join();if(!t||t===aiSendt)return;aiSendt=t;skall('aimapper',t)}
+function aiHusk(){if(!own||!loaded||playing())return;const t=ais.filter(x=>x.t>=(store.fra||0)).map(x=>x.a+x.id).filter(x=>/^[cx][0-9a-f]{12}$/.test(x)).slice(0,400).sort().join();if(!t||t===aiSendt)return;aiSendt=t;skall('aimapper',t)}
 const aiAlleOkter=()=>aiOkter(Math.max(0,age()),0);
 // Hva som mangler, over øktene i prosjektet det gjelder.
 function aiMangler(L){
