@@ -84,7 +84,7 @@ function alsKurve(M){
 // De første ukene er det for få måneder til en kurve. Da vises dagene, og i dag er den som går.
 function alsDagene(){
   const N=Math.min(28,Math.max(0,age())+1),L=Array.from({length:N},(_,i)=>[N-1-i,mins(N-1-i,'c:Spill')]),T=Math.max(1,...L.map(x=>x[1])),d=k=>k?fmt(dayAt(k),SH):'Today';
-  return`<div class="alsw"><div class="alsdg alsdd">${L.map(([k,m])=>`<i class="${k?'':'topp'}" style="height:${Math.max(1,m/T*100)}%" data-tip="${k?esc(fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})):'Today'}\t${dur(m)}"></i>`).join('')}</div><div class="alsm alsto">${N>1?`<span>${d(N-1)}</span>`:''}<span>Today</span></div></div>`;
+  return`<div class="alsw" style="max-width:${N*64}px"><div class="alsdg alsdd">${L.map(([k,m])=>`<i class="${k?'':'topp'}" style="height:${Math.max(1,m/T*100)}%" data-tip="${k?esc(fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})):'Today'}\t${dur(m)}"></i>`).join('')}</div><div class="alsm${N>1?' alsto':''}">${N>1?`<span>${d(N-1)}</span>`:''}<span>Today</span></div></div>`;
 }
 const ALSBILDE={
   games(F){
