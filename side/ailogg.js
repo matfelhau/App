@@ -29,6 +29,8 @@ function aiDagFor(x,n,r){
   const etter=aiKjentFra(x.id,pluss(n,1)),fra=Math.max(r[5],aiSlettT(x.id),store.ailoggT||0),slutt=Math.min(r[6],+from(pluss(n,1))-1);if(!etter||!(slutt>=fra)||!utenPause(fra,slutt+1).length)return null;
   const d=day(+from(n));(d.ak||={})[x.id]=[x.id[0],etter[1],fra,slutt];if(!(d.ai||=[]).includes(x.id))d.ai.push(x.id);return d;
 }
+// Nye historiske økter kommer også etter første oppslag. Køen tilhører bare denne filen.
+const aiTilOppslag=new WeakMap;
 function aiTaTelling(o){
   const nr=v=>Number.isFinite(v)&&v>=0,F=store.aifor,ny=!store.fra&&!store.aiforav&&store.ailogg2!==2;pauseMerk();let endret=false;
   // Grensen settes én gang: den første dagen MAYA selv målte når øktene jobbet. Dagene før den hentes, dagene etter er MAYA sine egne.
@@ -49,6 +51,10 @@ function aiTaTelling(o){
         L=etter;start=Math.max(slettD,start);endret=true;
       }
       if(!L.length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),start,r[6]];d.akt[x.id]=L}
+    if(x.id[0]==='x'){
+      if(!aiTilOppslag.has(store))aiTilOppslag.set(store,new Set);
+      aiTilOppslag.get(store).add(x.id)
+    }
     const g=d.ax?.[x.id];if(g&&(x.kuttet&&g[0]>=ax[0]||ax[0]<g[0]))continue; // en logg vokser bare, så et lavere tall betyr at noe av den er slettet
     if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
     if(aj&&(!slettD||n!==key(slettD))&&JSON.stringify(d.aj?.[x.id])!==JSON.stringify(aj)){(d.aj||={})[x.id]=aj;endret=true}if(n>=til&&aiFraLogg(d,x.id,r[0],n))endret=true}}
