@@ -125,7 +125,7 @@ function alsEtter(){
 // Helt nede er det den siste. Den du trykket på, er merket til du ruller selv, også når den ikke rekker opp til toppen.
 let alsFast=false;for(const t of['wheel','touchmove','pointerdown','keydown'])document.addEventListener(t,()=>{alsFast=false},{capture:true,passive:true});
 function alsRull(){
-  const M=$('main'),S=[...document.querySelectorAll('#view [data-alsg]')];if(page!=='stats'||!S.length||alsFast)return;const y=Math.max(0,M.getBoundingClientRect().top)+120;
+  const M=$('main'),S=[...document.querySelectorAll('#view [data-alsg]')];if(page!=='stats'||!S.length||alsFast||alsHer().v)return;const y=Math.max(0,M.getBoundingClientRect().top)+120;
   let g=S[0];for(const s of S)if(s.getBoundingClientRect().top<=y)g=s;if(M.scrollTop>0&&M.scrollTop+M.clientHeight>=M.scrollHeight-2)g=S.at(-1);alsMerkGr(g.dataset.alsg)
 }
 function alsMerkGr(k){
