@@ -8,7 +8,7 @@ function sti(){
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
   if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
-  if(page==='musikk'){const{a,hva,n}=muAdr();return a?[[...P('musikk'),'muover'],...(hva?[[artNavnet(a),artAdr(a).slice(1)],[n]]:[[MUFANER.muart,'musikk','muart'],[artNavnet(a)]])]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
+  if(page==='musikk'){const{a,hva,n}=muAdr(),l=lstHer();return l?[[...P('musikk'),'muover'],[MUFANER.mulister,'musikk','mulister'],[l.n]]:a?[[...P('musikk'),'muover'],...(hva?[[artNavnet(a),artAdr(a).slice(1)],[n]]:[[MUFANER.muart,'musikk','muart'],[artNavnet(a)]])]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
 // Bytter bare det som er nytt, så et trykk og tastaturet ikke mister plassen når et tall endres.
@@ -28,7 +28,7 @@ function likGjor(a,b){
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
 function huskFane(){
-  const f=page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()?muFane:page==='ai'&&!aiHer()?aiFane:'';if(!f||history.state?.sf===f)return;
+  const f=page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?muFane:page==='ai'&&!aiHer()?aiFane:'';if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f)){if(muFane===f)return;muFane=f}else return;if(samme)draw()});
@@ -36,6 +36,8 @@ function tegnSti(){
   huskFane();
   const S=sti(),h=`<button class="bt ikon pil" data-do="tilbake1" aria-label="Back" title="Back" ${window.navigation&&!navigation.canGoBack?'disabled':''}>${ic('arrow-left')}</button><button class="bt ikon pil" data-do="fram1" aria-label="Forward" title="Forward" ${window.navigation&&!navigation.canGoForward?'disabled':''}>${ic('arrow-right')}</button><nav aria-label="You are here">${S.map(([n,a,f],i)=>i===S.length-1?`<b class="el" aria-current="location">${esc(n)}</b>`:`<button class="el" data-do="stitil" data-id="${esc(a)}/${f||''}">${esc(n)}</button>${ic('chevron-right')}`).join('')}</nav>`;
   menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${esc(S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:h);
+  // Er det ikke plass til hele stien, går leddet i midten ut, så navnet på siden kan leses.
+  if(S.length>2){const kort=()=>{const N=$('where').querySelector('nav');if(!N)return;N.classList.remove('stiut');N.classList.toggle('forst',page==='musikk'&&!!muAdr().hva);N.classList.toggle('stiut',[...N.querySelectorAll('.el')].some(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width>e.getBoundingClientRect().width+.05}))};kort();requestAnimationFrame(kort)}
 }
 /* ---------- Menyen ---------- */
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
@@ -51,15 +53,15 @@ const menySide=()=>({uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',
 // De tre spillene du spilte sist, uten de skjulte.
 function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(const x of[...(G?[{n:G.n}]:[]),...gameSess().slice(-200).reverse()]){const k=likt(x.n);if(V.has(k)||SK.has(k)||SK.has(likt(vis(x.n))))continue;V.add(k);L.push(x.n);if(L.length===3)break}return L}
 function tegnMeny(){
-  const F=menyForm(),bred=F==='liste'||F==='fliser'||F==='mob',app=$('app');app.dataset.meny=F;if(bred&&F!=='mob'&&underApen)app.dataset.under='';else delete app.dataset.under;
-  const her=menySide();
+  const F=menyForm(),kol=F==='liste',bred=F==='fliser'||F==='mob',app=$('app');app.dataset.meny=F;if(bred&&F!=='mob'&&underApen)app.dataset.under='';else delete app.dataset.under;
+  const her=menySide(),k=kol?tegnKolonner():(tkRydd(),'');
   const nGr=new Set(store.links.map(l=>l.g).filter(Boolean)).size;
   const lenke=([p,n,i])=>`<div class="ml"${F==='fliser'?` style="--fk:${FFARGE[p]||'var(--acc)'}"`:''}><a href="#${p}" data-nk="${p}" ${her===p&&!(p==='spill'&&sideNavn&&menySpill().some(q=>likt(q)===likt(medNavn(sideNavn).m||sideNavn)))?'aria-current="page"':''}>${ic(i)}<span>${n}</span><small>${loaded||demo?menyTall[p]?.()||(F==='fliser'&&p==='snarveier'&&nGr?fl(nGr,'group'):''):''}</small></a>${p==='spill'&&bred?`<button data-do="under" data-nk="under" aria-expanded="${underApen}" aria-label="Pages in Games">${ic('chevron-down')}</button>`:''}</div>${p==='spill'&&underApen&&bred?`<div class="mu2">${Object.entries(FANENAVN).map(([k,t])=>`<button data-do="undertil" data-id="${k}" data-nk="u-${k}" ${page==='spill'&&!sideNavn&&spillFane()===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`:''}`;
-  menySett($('nav'),(F==='mob'?[...menySider(),PAGES.at(-1)]:menySider()).map(lenke).join('')+`<div class="ml"><button data-do="mermeny" data-nk="mer" aria-haspopup="menu">${ic('ellipsis')}<span>More</span></button></div>`);
+  if(!kol)menySett($('nav'),(F==='mob'?[...menySider(),PAGES.at(-1)]:menySider()).map(lenke).join('')+`<div class="ml"><button data-do="mermeny" data-nk="mer" aria-haspopup="menu">${ic('ellipsis')}<span>More</span></button></div>`);
   const G=aapentSpill(),L=menySpill(),her2=page==='spill'&&sideNavn?likt(medNavn(sideNavn).m||sideNavn):'';
-  menySett($('minespill'),L.length||planIdag()?`<h6>Your games</h6>${menyPlan(F==='ikoner')}${L.filter(n=>n!==planIdag()).map(n=>{const m=mins(0,'a:'+n);return`<a href="${sideAdr(sideFor(medNavn(n)))}" data-nk="s-${esc(n)}" ${F==='ikoner'?`data-tip="${esc(vis(n))}" `:''}${likt(n)===her2?'aria-current="page"':''}>${spillIko(medNavn(n))}<span class="el">${esc(vis(n))}</span><small>${G?.n===n?`<i class="gaar" role="img" aria-label="Running"></i>${naaTid(G)}`:kortTid(m)}</small></a>`}).join('')}`:'');
+  menySett($('minespill'),(!kol||k==='spille')&&(L.length||planIdag())?`<h6>Your games</h6>${menyPlan(F==='ikoner')}${L.filter(n=>n!==planIdag()).map(n=>{const m=mins(0,'a:'+n);return`<a href="${sideAdr(sideFor(medNavn(n)))}" data-nk="s-${esc(n)}" ${F==='ikoner'?`data-tip="${esc(vis(n))}" `:''}${likt(n)===her2?'aria-current="page"':''}>${kol?`<span class="tki">${spillIko(medNavn(n))}${G?.n===n?'<i class="gaar" role="img" aria-label="Running"></i>':''}</span><span class="tks"><b class="el">${esc(vis(n))}</b><small>${G?.n===n?naaTid(G):kortTid(m)||'Not today'}</small></span>`:`${spillIko(medNavn(n))}<span class="el">${esc(vis(n))}</span><small>${G?.n===n?`<i class="gaar" role="img" aria-label="Running"></i>${naaTid(G)}`:kortTid(m)}</small>`}</a>`}).join('')}`:'');
   const q=night(),N=[...new Set(store.links.map(l=>l.g).filter(Boolean))].sort((a,b)=>(b===q)-(a===q)),aapen=(g,i)=>(i===0)!==grpBytt.includes(g);
-  menySett($('quick'),N.map((g,i)=>{const S=store.links.filter(l=>l.g===g),o=aapen(g,i);return`<h6><button data-do="grpvis" data-id="${esc(g)}" data-nk="g-${esc(g)}" aria-expanded="${o}">${esc(vis(g))}${ic('chevron-down')}</button></h6>${o?`<div class="qik">${S.slice(0,12).map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}" title="${esc(l.n)}">${lenkeIko(l)}<span class="skjul">${esc(l.n)}</span></button>`).join('')}</div>`:''}`}).join(''));
+  menySett($('quick'),kol&&k!=='hjem'?'':N.map((g,i)=>{const S=store.links.filter(l=>l.g===g),o=aapen(g,i);return`<h6><button data-do="grpvis" data-id="${esc(g)}" data-nk="g-${esc(g)}" aria-expanded="${o}">${esc(vis(g))}${ic('chevron-down')}</button></h6>${o?`<div class="qik">${S.slice(0,12).map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}" title="${esc(l.n)}">${lenkeIko(l)}<span class="skjul">${esc(l.n)}</span></button>`).join('')}</div>`:''}`}).join(''));
   const t=$('inng');if(menySide()==='innstillinger')t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');
 }
 /* ---------- Bunnlinjen ---------- */
@@ -72,7 +74,7 @@ function tegnStatus(){
   const on=!!child,V=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   V.push(ting('innstillinger',`<i class="prikk ${on&&!pauset?'':'av'}"></i>`,demo?'Sample data':on?pauset?'Paused':'Tracking':'Tracking is off','Open Settings'));
   const SK=skjulteNavn(),l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;if(l&&lHva(l)==='tid'&&l.lag.length>=3){const T=stilling(l,l.uke,'tid').filter(t=>!SK.has(likt(t.n))),d=T.length>1?T[0].min-T[1].min:0;if(d>=1&&T[0].min>=1)V.push(ting('league',ic('trophy'),`${esc(vis(T[0].n))} leads by ${dur(d)}`,'Open League'))}
-  menySett(e,`<div class="slv">${V.join('')}${musHint()}</div><div class="slh">${own&&newV?ting('oppdater',ic('download'),`MAYA ${esc(newV)} is ready`,'Update now'):''}${R}</div>`);
+  menySett(e,`<div class="slv">${V.join('')}${musHint()}</div><div class="slh">${own&&newV?ting('oppdater',ic('download'),'An update is ready','Update'):''}${R}</div>`);
 }
 const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{if(/^musikk\/./.test(x)&&!has(MUFANER,x.slice(7))){location.hash=x.slice(0,-1);return}const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(MUFANER,f)){muFane=f;msAntall=1}else if(has(UTFNAVN,f))velgFane(f);else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},

@@ -31,7 +31,7 @@ function motVanlig(u,A){
   return`<span class="st ukvn ${d>=10?'gr':'ga'}" data-ukvn="${u}" tabindex="0" aria-label="${Math.abs(d)<10?'About as usual':`${dur(Math.abs(d))} ${d>0?'more':'less'} than usual`}. A usual week${nå?' by now':''} is ${dur(v)}">${Math.abs(d)<10?'About as usual':`${dur(Math.abs(d))} ${d>0?'more':'less'} than usual`}</span>`;
 }
 // live er sekundene uka er kommet til mens du spiller.
-const ukeSpill=(P,s,live='')=>`<span class="m uspi">${P.slice(0,3).map(([n,m])=>`<span data-uspi="${esc(n)}" data-tip="${esc(n)}\t${dur(m)}">${ico(n)}${dur(m)}</span>`).join('')}${P.length>3?`<span data-tip="${P.slice(3,11).map(([n,m])=>`${esc(n)}\t${dur(m)}`).join('\n')}">+${P.length-3}</span>`:''}<b>${live||(s?dur(s):'No games')}</b></span>`;
+const ukeSpill=(P,s,live='')=>`<span class="m uspi">${P.slice(0,3).map(([n,m])=>`<span data-uspi="${esc(n)}" data-tip="${esc(n)}\t${dur(m)}">${ico(n)}${P.length>1?dur(m):''}</span>`).join('')}${P.length>3?`<span data-tip="${P.slice(3,11).map(([n,m])=>`${esc(n)}\t${dur(m)}`).join('\n')}">+${P.length-3}</span>`:''}<b>${live||(s?dur(s):'No games')}</b></span>`;
 // Alle dagene i uka under dagen som er åpen.
 const dagVelg=(k,D)=>`<div class="ukb vk" role="group" aria-label="Days this week">${WD.map((d,i)=>{const q=pluss(mandag(+from(k)),i);return`<button data-do="dagi" data-id="${q}" aria-pressed="${q===k}" ${D.has(q)?'':'disabled'}>${d} <span>${+q.slice(8)}</span></button>`}).join('')}</div>`;
 // Den ene timeren for dagen og uka som pågår: minuttene fra før, og økta som teller.

@@ -1,0 +1,36 @@
+// Bakgrunnsjobbene i MAYA: én felles kø for alt tungt arbeid, som å lese opptak, og senere å laste opp.
+// En jobb går bare når ingen spill er åpne og ingenting tas opp, og én om gangen. Starter et spill, stoppes jobben med en gang, og den fortsetter der den slapp.
+// Hver type sier selv hva som er ugjort (finn), så køen kan ikke miste noe og ikke gjøre noe to ganger. Her lagres bare pausen, spillene som er sett, og jobber som har feilet.
+module.exports=d=>{
+  const{fs,path,DIR,spawn,win32}=d,FIL=path.join(DIR,'opptak','jobber.json'),TYPER=[],logg=d.logg||(()=>{}),VENT=d.venter||{tikk:6e4,start:12e4,feil:[6e5,36e5]};
+  let D={pause:false,feil:{},spill:[]};try{const x=JSON.parse(fs.readFileSync(FIL,'utf8'));D={pause:x.pause===true,feil:x.feil&&typeof x.feil==='object'?x.feil:{},spill:Array.isArray(x.spill)?x.spill.filter(t=>typeof t==='string').slice(-200):[]}}catch{}
+  const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('jobber.json: '+e.message)}};
+  let nå=null,venter=[],opptatt=false,tidligst=Date.now()+VENT.start,sagt='',slutt=false,hvorfor='',igjen=false;
+  const status=()=>{const t=JSON.stringify({pause:D.pause,hvorfor,na:nå?{type:nå.type,...nå.vis,pst:nå.pst}:null,venter:venter.length,feilet:venter.filter(j=>D.feil[j.id]?.n>=3).length});if(t!==sagt){sagt=t;d.si?.(t)}return t};
+  // Et spill kan være åpent uten å ha vært foran på lenge. Derfor sjekkes også programmene som er tatt opp før, mot listen i Windows.
+  const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,'')));r(D.spill.some(s=>N.has(s)))})});
+  const kan=async()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':await apent()?'spill':'';
+  // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
+  const finn=async()=>{const ut=[];for(const T of TYPER)for(const j of await T.finn())ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});return ut.filter(j=>!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
+  const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopper ${nå.id}: ${h}`);nå.stopp.abort()}};
+  async function runde(){
+    if(opptatt||slutt)return void(igjen=true);opptatt=true;
+    try{for(;;){igjen=false;venter=await finn();for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';status();
+      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!(D.feil[j.id]?.neste>Date.now()));if(!j||hvorfor||slutt||Date.now()<tidligst)break;
+      nå={...j,pst:0,stopp:new AbortController};status();const vakt=setInterval(()=>kan().then(h=>{if(h){hvorfor=h;stopp(h)}}),d.vakt||15e3);
+      try{logg('begynner '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});logg('ferdig '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
+      catch(e){if(!nå.stopp.signal.aborted){const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`FEIL ${j.id}, forsøk ${n}: ${e.message}`)}}
+      finally{clearInterval(vakt);nå=null}}}
+    catch(e){logg('køen: '+e.message)}finally{opptatt=false;status();if(igjen&&!slutt)setTimeout(runde,1e3)}
+  }
+  const klokke=setInterval(runde,VENT.tikk);klokke.unref?.();
+  return{
+    LES:{'jobber:':()=>status()},
+    SKRIV:{'jobberpause:':t=>{D.pause=t==='1';lagre();if(D.pause){hvorfor='pause';stopp('pause')}else tidligst=0;status();runde();return true},'jobberigjen:':()=>{D.feil={};lagre();runde();return true}},
+    // type={navn, finn():[{for, v, vis}], kjor(jobb,{stopp, pst}), etter:['andre typer']}. Kjor skal kunne stoppes når som helst og begynne igjen der den slapp.
+    type:T=>{TYPER.push(T)},runde,
+    // Kalles når et spill kommer foran eller lukkes. exe huskes, så MAYA ser at spillet er åpent også når det ligger i bakgrunnen.
+    spill:exe=>{if(exe){const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}if(d.spiller()){hvorfor='spill';stopp('spill');status()}else setTimeout(runde,1e3)},
+    // Er jobben gitt opp etter tre forsøk?
+    gittOpp:id=>D.feil[id]?.n>=3,gjor:()=>nå,slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA avslutter')}};
+};

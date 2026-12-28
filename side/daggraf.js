@@ -13,7 +13,7 @@ function borteLag(k,P){
 /* ---------- Båndet under grafen ---------- */
 const dgBand=(k,P)=>zbStykker(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v;return w<.25?'':`<div class="tmb blokk" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${ico(x.n)}</div>`}).join('');
 // Alt du brukte i en time, til boksen ved peking.
-const dgTime=(T,i)=>{const L=T.map(([n,o])=>[n,Math.min(120,o[i]||0)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]),r=L.slice(5);return L.slice(0,5).map(([n,m])=>`\n\u0001${n}\t${dur(m)}`).join('')+(r.length?`\n${r.length} more\t${dur(add(r.map(x=>x[1])))}`:'')};
+const dgTime=(T,i)=>{return tipListe(T.map(([n,o])=>[n,Math.min(120,o[i]||0)]).sort((a,b)=>b[1]-a[1]))};
 /* ---------- Dra over et stykke ---------- */
 // dagStykke er [fra, til] i timer, eller null. Den følger ikke med til en annen dag.
 let dagStykke=null,dsFra=null,dsStopp=false;
@@ -26,7 +26,7 @@ function stykkeProg(k,a,b){
   return M;
 }
 const dsLag=P=>{if(!dagStykke)return'';const[a,b]=dagStykke,v=P(a),h=P(b);return`<div class="dgs" style="left:${v}%;width:${h-v}%"><s>${dgKl(a)}</s><s>${dgKl(b)}</s></div>`};
-const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagStykke[1]-dagStykke[0])*60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
+const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagSek(k,dagStykke[1])-dagSek(k,dagStykke[0]))/60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
 // Klokka under musa. Helt ute i kanten er det hele den første eller den siste timen.
 function dsTid(x){
   const p=document.querySelector('.dgr #plot');if(!p)return null;const r=p.getBoundingClientRect(),C=p.querySelectorAll('.col[data-t]'),f=+C[0].dataset.t,n=C.length-1,q=(x-r.left)/r.width,nå=dagK()?24:zbNaa()/3600;

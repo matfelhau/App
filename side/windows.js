@@ -16,7 +16,7 @@ function linje(){
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
 const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok')startSpill(x);else{desk.window.show();say(bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
-globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='torn')location.hash='torn'};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
+globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber')bjStatus(v);else if(n==='torn')location.hash='torn'};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */
 let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 // Pausen slutter av seg selv når et spill starter. Når spillet er lukket, kan du si at det ikke var deg.
@@ -113,7 +113,7 @@ async function hentFiler(F,d){
   if(erObj(P))try{await prFilKo;const a=await les('prestasjoner.json'),S={...O(P.spill)};for(const[id,x]of Object.entries(O(a.spill))){const y=S[id];if(!erObj(x))continue;if(!erObj(y)){S[id]=x;continue}const H=new Map([...A(y.h),...A(x.h)].filter(q=>Array.isArray(q)&&Number.isFinite(q[0])).map(q=>[q[0],q]));S[id]={...((+y.t||0)>(+x.t||0)?y:x),h:[...H.values()].sort((p,q)=>p[0]-q[0])}}
     await skriv('prestasjoner.json',{...P,...a,spill:S,sum:{...O(P.sum),...O(a.sum)}});PR=null;prLeser=false}catch(e){feil++;console.warn(e)}
   if(erObj(M))try{await mcFilKo;const a=await les('verdener.json'),V={...O(M.v)};for(const[id,x]of Object.entries(O(a.v)))if(!erObj(V[id])||(+x?.l||0)>=(+V[id].l||0))V[id]=x;await skriv('verdener.json',{...M,...a,t:Math.max(+a.t||0,+M.t||0),t0:Math.min(+a.t0||Infinity,+M.t0||Infinity)===Infinity?0:Math.min(+a.t0||Infinity,+M.t0||Infinity),mapper:{...O(M.mapper),...O(a.mapper)},borte:[...new Set([...A(M.borte),...A(a.borte)])],les:[...new Set([...A(M.les),...A(a.les)])].sort((p,q)=>p-q),v:V});MC=null;mcLaster=false}catch(e){feil++;console.warn(e)}
-  for(const n of new Set(Object.values(O(d.bilder)))){const t=F[n];if(!/^spillbilde-\w+\.txt$/.test(n)||typeof t!=='string'||!/^data:image\/jpeg;base64,[\w+/]+=*$/.test(t))continue;try{let nå='';try{nå=await desk.fs.readFile(DIR+'/'+n,'utf8')}catch(e){if(!gone(e))throw e}if(!nå)await desk.fs.writeFile(DIR+'/'+n,t,'utf8')}catch(e){feil++;console.warn(e)}}
+  for(const n of new Set([...Object.values(O(d.bilder)),...Object.values(O(d.musbild)).map(x=>x?.f)])){const t=F[n];if(!/^spillbilde-\w+\.txt$/.test(n)||typeof t!=='string'||!/^data:image\/jpeg;base64,[\w+/]+=*$/.test(t))continue;try{let nå='';try{nå=await desk.fs.readFile(DIR+'/'+n,'utf8')}catch(e){if(!gone(e))throw e}if(!nå)await desk.fs.writeFile(DIR+'/'+n,t,'utf8')}catch(e){feil++;console.warn(e)}}
   if(Array.isArray(K)&&K.length)try{await desk.fs.writeFile('opptakhent:',JSON.stringify(K),'utf8')}catch(e){feil++;console.warn(e)}
   return feil;
 }
