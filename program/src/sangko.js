@@ -1,0 +1,82 @@
+// Sanger og spillelister startet fra MAYA. Spotify brukes bare gjennom sine egne lenker (spotify:track: og spotify:playlist:), aldri gjennom innlogging eller API.
+// Lenken til en sang finnes hos ListenBrainz ut fra artist, album og navn. Når du hørte på den, sendes aldri.
+// MAYA åpner én sang om gangen og ser på det Windows sier om musikken for å vite når den neste skal i gang. Ingenting åpnes mens et spill er foran.
+module.exports=d=>{
+  const{fs,path,ARTDIR,nettJson,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:500,vent:9e3,...d.tid};
+  const vask=s=>String(s||'').replace(/[\r\n]+/g,' ').trim(),lik=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')||String(s||'').toLowerCase().trim();
+  const GJEST=/\s*[([](?:feat\.?|ft\.?|with)\s+([^)\]]+)[)\]]/i,ren=t=>t.replace(GJEST,'').trim(),kort=t=>ren(t).replace(/\s+[-–]\s+(?:\d{4}\s+)?(?:remaster(?:ed)?|single version|radio edit|original mix|deluxe).*$/i,'').trim();
+  const nokkel=s=>lik(s.a)+'|'+lik(s.t);
+
+  /* ---------- Fra navn til lenke ---------- */
+  // Husk={nøkkel: {i:[id, …], d: når}}. En tom liste betyr at sangen ikke fantes, og da spørres det igjen etter en måned. Ligger sammen med artistbildene og slettes med dem.
+  let Husk=null,neste=0,kø=Promise.resolve();
+  const husk=()=>{if(!Husk){try{Husk=JSON.parse(fs.readFileSync(FIL(),'utf8'))}catch{}if(!Husk||typeof Husk!=='object'||Array.isArray(Husk))Husk={}}return Husk};
+  const lagre=()=>{try{fs.mkdirSync(ARTDIR,{recursive:true});fs.writeFileSync(FIL()+'.tmp',JSON.stringify(Husk));fs.renameSync(FIL()+'.tmp',FIL())}catch{}};
+  const kjent=s=>{const x=husk()[nokkel(s)];return x&&Array.isArray(x.i)&&(x.i.length||Date.now()-x.d<MND)?x.i:null};
+  // Windows gir ofte bare den første artisten, mens tjenesten vil ha alle. Derfor prøves gjestene fra parentesen, og så navnet uten den.
+  function former(s){
+    const g=GJEST.exec(s.t),V=[[s.a,s.al,s.t]];if(g){const alle=[s.a,...g[1].split(/\s*(?:,|&|\sand\s)\s*/)].filter(Boolean).join(', ');V.push([alle,'',s.t],[alle,'',ren(s.t)],[s.a,'',ren(s.t)])}
+    if(kort(s.t)!==ren(s.t))V.push([s.a,'',kort(s.t)]);if(s.al&&!g)V.push([s.a,'',s.t]);return V;
+  }
+  async function slaaOpp(s){
+    const før=kjent(s);if(før)return før;let I=[];
+    for(const[a,r,t]of former(s)){
+      if(d.spiller())throw Error('SPILL');const v=neste-Date.now();neste=Math.max(Date.now(),neste)+T.takt;if(v>0)await new Promise(r=>setTimeout(r,v));
+      const x=await nettJson('labs.api.listenbrainz.org','/spotify-id-from-metadata/json?'+new URLSearchParams({artist_name:a,release_name:r,track_name:t}),d.ADRESSE);
+      if(!Array.isArray(x))throw Error('NETT: svar');I=(x[0]?.spotify_track_ids||[]).filter(i=>/^[A-Za-z0-9]{22}$/.test(i)).slice(0,4);if(I.length)break;
+    }
+    husk()[nokkel(s)]={i:I,d:Date.now()};lagre();return I;
+  }
+  // Ett oppslag om gangen, også når mange sanger spørres om samtidig.
+  const finn=s=>{const p=kø.then(()=>slaaOpp(s));kø=p.catch(()=>{});return p};
+  const sang=x=>{const s=Array.isArray(x)?x:[],u={t:tekst(vask(s[0]),200),a:tekst(vask(s[1]),200),al:tekst(vask(s[2]),200)};return u.t&&u.a?u:null};
+
+  /* ---------- Avspillingen ---------- */
+  // K={L: sangene, i: den som er i gang, prøvd: lenker prøvd på den, til: frist for at den skal høres, hørt, rest: sekunder igjen sist}. Status til siden: {s:'finner'|'aapnet'|'spiller'|'ferdig'|'trykk'|'ukjent'|'spill'|'nett'|'byttet', i, n, t, a}.
+  let K=null,klokke=null,status={s:''};
+  const si=(s,o={})=>{const x=K?.L[K.i];status={s,i:K?.i??0,n:K?.L.length??0,id:K?.id||'',t:x?.t||'',a:x?.a||'',hopp:K?.hopp||0,...o}};
+  const slutt=s=>{si(s);K=null;clearInterval(klokke);klokke=null};
+  const samme=(m,s)=>{const a=lik(m.a),b=lik(s.a);return lik(kort(String(m.t||'')))===lik(kort(s.t))&&(!a||!b||a.includes(b)||b.includes(a))};
+  async function start(k){
+    const s=k.L[k.i];si('finner');let I;try{I=await finn(s)}catch(e){if(K===k)slutt(e.message==='SPILL'?'spill':'nett');return}
+    if(K!==k||k.L[k.i]!==s)return;if(d.spiller())return slutt('spill');
+    if(!I.length){k.hopp++;if(k.L.length===1||k.i+1>=k.L.length)return slutt(k.L.length===1||k.hopp===k.L.length?'ukjent':'ferdig');k.i++;return start(k)}
+    k.I=I;k.prøvd=0;await aapne(k);
+  }
+  async function aapne(k){const m=d.mus();k.før=m?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.til=Date.now()+T.vent;si('aapnet');await d.apne('spotify:track:'+k.I[k.prøvd])}
+  const videre=()=>{const k=K;if(k.i+1>=k.L.length)return slutt('ferdig');k.i++;k.I=null;start(k)};
+  function tikk(){
+    const k=K;if(!k)return;if(d.spiller())return slutt('spill');if(!k.I)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
+    if(her&&samme(m,s)&&(m.s==='spiller'||k.hørt)){
+      const p=(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0),rest=m.d>0?m.d-p:1/0;
+      if(!k.hørt){k.hørt=true;if(k.prøvd){husk()[nokkel(s)]={i:[k.I[k.prøvd],...k.I.filter((_,i)=>i!==k.prøvd)],d:Date.now()};lagre()}si('spiller');if(k.L.length===1)return slutt('spiller')}
+      // Rett før slutten, eller når Spotify har stoppet på slutten, er det neste sin tur. Står sangen på null etter å ha vært nær slutten, er den også ferdig.
+      if(m.s==='spiller'?rest<=.9:rest<=3||k.rest<=4&&p<1)return videre();if(m.s==='spiller')k.rest=rest;return;
+    }
+    if(k.hørt){
+      // En annen sang er i gang. Var vi nær slutten, gikk Spotify videre av seg selv. Ellers valgte du noe annet, og da slipper MAYA lista.
+      if(!her){k.borte||=Date.now();if(Date.now()-k.borte>T.vent)slutt('byttet');return}k.borte=0;return k.rest<=8?videre():slutt('byttet');
+    }
+    // Feil sang ble åpnet: prøv den neste lenken. Er det fortsatt den gamle, venter vi til fristen.
+    if(her&&m.s==='spiller'&&`${m.t}\n${m.a}`!==k.før&&Date.now()>k.til-T.vent+T.vent/6){if(k.prøvd+1<Math.min(3,k.I.length)){k.prøvd++;return void aapne(k)}return slutt('trykk')}
+    if(Date.now()>k.til)slutt('trykk');
+  }
+  // {L:[[sang, artist, album], …], i: hvor den begynner, id: lista}. Et nytt trykk avløser det gamle.
+  function spill(t){
+    if(d.spiller()){status={s:'spill'};return false}const o=JSON.parse(t),L=(Array.isArray(o.L)?o.L:[]).slice(0,1000).map(sang),i=Number.isInteger(o.i)&&o.i>=0&&o.i<L.length?o.i:0;if(!L.length||L.some(x=>!x))throw Error('EINVAL: songs');
+    K={L,i,id:/^[a-z0-9]{1,20}$/.test(o.id)?o.id:'',hopp:0,I:null};klokke||=setInterval(tikk,T.tikk);start(K);return true;
+  }
+  return{
+    paa:()=>!!K,
+    LES:{
+      'sangko:':()=>JSON.stringify(status),
+      // En sang per linje som JSON. Svaret er lenkene som alt er kjent, null der det ikke er spurt ennå.
+      'sanglenker:':t=>JSON.stringify(JSON.parse(t).slice(0,1000).map(x=>{const s=sang(x),I=s&&kjent(s);return I?I[0]||'':null})),
+      'sanglenke:':async t=>{const s=sang(JSON.parse(t));if(!s)throw Error('EINVAL: song');return(await finn(s))[0]||''}},
+    SKRIV:{
+      'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t),
+      // En hel spilleliste som ligger i Spotify. Den går av seg selv, også mens du spiller.
+      'spotifyliste:':async t=>{if(!/^[A-Za-z0-9]{22}$/.test(t))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');await d.apne('spotify:playlist:'+t);return true}},
+    // Navnene er borte når musikkhistorikken slettes.
+    glem:()=>{Husk={}}};
+};

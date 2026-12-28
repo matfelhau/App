@@ -8,7 +8,7 @@ function renskPlan(s){
   if(s.plan!==undefined)s.plan=aar(v=>obj(v)?Object.fromEntries(Object.entries(v).filter(([m,n])=>+m>=1&&+m<=12&&typeof n==='string'&&n)):{})(s.plan);
   if(s.plannei!==undefined)s.plannei=aar(v=>(Array.isArray(v)?v:[]).filter(n=>typeof n==='string'&&n))(s.plannei);
 }
-const koBytt=()=>`<div class="ss" role="group" aria-label="View">${[['liste','List'],['kal','Calendar'],['aar','Year']].map(([k,n])=>`<button data-do="kovis" data-id="${k}" aria-pressed="${koVis===k}">${n}</button>`).join('')}</div>`;
+const koBytt=()=>`<div class="ss" role="group" aria-label="View">${[['liste','List'],['kal','Calendar'],['aar','Year'],['live','Live']].map(([k,n])=>`<button data-do="kovis" data-id="${k}" aria-pressed="${koVis===k}">${n}</button>`).join('')}</div>`;
 const kalVises=k=>!(store.kalskjul||[]).includes(k),kortDag=(ym,d)=>ym+'-'+String(d).padStart(2,'0');
 // Det som skjer på hver dag. Bare det som er kjent: slipp med eksakt dag, siste dag for gratisspill og battle pass, og nye kort.
 function kalHendelser(fra,til){

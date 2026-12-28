@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.97.0",
+  "n": [
+   "Write to a session from MAYA even when it is open in Codex or in a window. Your message goes on in a copy, and the open one is left alone",
+   "A session opens wide, with the whole conversation easy to read, links to issues that open here, and Open in Codex when you want that",
+   "Click outside a panel or a box to close it, or press Esc. What you have written is kept",
+   "Click a project on the AI page to see its sessions, issues and hours in one place",
+   "Change picture on an artist or an album: drag one in, paste it or choose a file, and move it into place. It stays on this PC",
+   "Playlists under Music: make your own lists, and add songs from what is playing, Songs, History, albums and artists",
+   "Start a song or a whole list from MAYA. It plays in Spotify, one song after the other, and never while a game is in front",
+   "See how much is left of your week in Claude and Codex, at the top of the AI page. MAYA can tell you when only 20% is left",
+   "Sessions on the AI page open at once. MAYA reads them in the background while you are not playing",
+   "History under Music shows one day at a time, split into the times you listened. Open one to see the songs, or search in everything you have heard",
+   "Follow streamers on Twitch, like xQc, Caedrel and Thebausffs: a row on Overview, a list under Up next, and a notification when they start. Connect it in Settings, Streamers",
+   "Cards show the cover of the game, and gold cards are filled with it. If a card has no picture, MAYA finds one or lets you choose",
+   "Click a Torn notification to open the page, and get told when your booster or medical cooldown is over",
+   "Clips can read your Resin, Trailblaze Power and Battle Pass level from your recordings, only while no game is open. If MAYA is not sure, you can correct it",
+   "League and VALORANT can be recorded too. Both are off until you turn them on in Settings, Recording",
+   "MAYA starts saving more for the summary of 2027: clips and screenshots per game, what your games had when the year began, and how you use MAYA. Only numbers and names, never what you search for"
+  ],
+  "r": [
+   "Artist pictures are much sharper, and fade softly into the page. Small ones you already had are fetched again",
+   "Continue on a project opens the session you last wrote in, not a scheduled job",
+   "Point at an hour under Who takes each hour, and every line has the colour of its type, like Web or Video",
+   "Point at when you last played, and the box says the time of day without repeating the length. Click it to see the sessions",
+   "A session that was busy when MAYA looked is counted the next time, so no time is lost",
+   "Taking MAYA’s rules out of Codex never joins two of your own lines",
+   "A program that ran past midnight three months ago is counted once, not twice",
+   "The board on the AI page only shows columns with something in them, and leaves out the small checks Codex runs by itself",
+   "Covers and song lists are found for more albums, also songs from special editions",
+   "The artist page shows one place at the top, and the explaining lines on the Music pages are gone",
+   "The same song in Spotify and TIDAL is now kept apart, so deleting one keeps the other",
+   "Downloaded and uploaded data is no longer rounded for each reading, so the total for the day is right"
+  ],
+  "d": "2026-12-28T02:48Z"
+ },
+ {
   "v": "0.96.1",
   "n": [],
   "r": [
