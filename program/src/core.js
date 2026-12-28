@@ -88,7 +88,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const quiet=async()=>{if(!next||quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
   app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
-  app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
+  app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
   let svikt=0;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
   async function check(){
@@ -777,12 +777,12 @@ while($true){
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
-        p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('exit',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
+        p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('close',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
       if(c==='rundll32.exe'&&/^(steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
-      if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.on('error',e=>send('barn',id,'error',{message:e.message}));p.unref();return}
+      if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){return new Promise((ja,nei)=>{const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})})}
       throw Error('EPERM: not allowed');
     },
     kill(id){kids.get(id)?.kill();kids.delete(id)}};
