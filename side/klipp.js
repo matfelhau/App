@@ -55,7 +55,7 @@ function oqKjor(){if(playing())return;while(oqJobb<2&&OQK.length){const id=OQK.s
 /* ---------- Avspilleren ---------- */
 let oqX=null,oqA=null,oqE=null;const oqV=()=>$('oqv');
 function oqVis(id){
-  const x=OQL?.find(x=>x.id===id);if(!x)return;oqX=x;oqA=oqE=null;const st=x.ks||'oh';
+  const x=OQL?.find(x=>x.id===id);if(!x)return;adSpilt(id);oqX=x;oqA=oqE=null;const st=x.ks||'oh';
   $('dlg').innerHTML=`<div class="f sbv oqd"><div class="oqw" id="oqw"><video id="oqv" controls controlslist="nofullscreen nodownload noremoteplayback" disablepictureinpicture autoplay src="app://alt/opptak/${x.id}.mp4"></video>${x.k?`<video id="oqk" class="${st} ${x.kb||'vanlig'}" muted src="app://alt/opptak/${x.id}-k.mp4" aria-label="Your camera"></video>`:''}</div>
   <label class="sbnv">${ic('pencil')}<input class="in" id="oqnavn" maxlength="80" placeholder="Give it a name" aria-label="Name" autocomplete="off" value="${esc(x.navn||'')}"></label>
   <div class="oqk"><button class="bt" data-do="oqfra">Start here</button><button class="bt" data-do="oqtil">End here</button><span class="m" id="oqu"></span><button class="bt bk" id="oqlag" data-do="oqlag" disabled>${ic('scissors')}Save as a new clip</button>${x.k?`<button class="bt" data-do="oqkam" aria-pressed="true" id="oqkb">${ic('video')}Camera</button>`:''}<button class="bt ikon" data-do="oqfull" aria-label="Full screen" title="Full screen">${ic('maximize')}</button></div>
