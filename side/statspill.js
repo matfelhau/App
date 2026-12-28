@@ -149,10 +149,7 @@ function stsKoen(){
 function stsMer(n,D){
   const R=[],x=medNavn(n),u=stsUke(),N=new Set(navnene(x));
   if(own&&!demo){if(!SB)hentSkjerm();else{const L=(bibBuf?bibBuf.SS||=sbListe():sbListe()).L.filter(b=>N.has(likt(b.n)));if(L.length){const dag=b=>key(b.t),fra=dag(L.at(-1));R.push({id:'bilder',navn:'Screenshots',v:L.length,f:'tall',uke:L.filter(b=>dag(b)>=u).length,pluss:true,siden:fra,mnd:()=>{const M=stsSamlet(L,dag);return stsMaaneder(fra,m=>M.get(m)?.length||0)},sok:'pictures'})}}}
-  // Kroner per time som på Spending: bare det som er kjøpt etter at MAYA begynte å telle timene, og ikke abonnementer.
-  const P=pzAlt().filter(p=>p.n===n),fra=pzDag1(),kjopt=P.filter(p=>p.t!=='abo'&&p.d>=fra),sum=L=>add(L.map(p=>p.b)),t=add(D.map(d=>d.m))/60;
-  if(P.length){const f=P.map(p=>p.d).sort()[0];R.push({id:'brukt',navn:'Money spent',v:sum(P),f:pzKr,uke:sum(P.filter(p=>p.d>=u)),pluss:true,siden:f,mnd:()=>{const M=stsSamlet(P,p=>p.d);return stsMaaneder(f,m=>sum(M.get(m)||[]))},sok:'spending price'})}
-  if(kjopt.length&&t>=1&&sum(kjopt)>0)R.push({id:'per-time',navn:'Money per hour',v:sum(kjopt)/t,f:pzKr,sok:'price cost spending'});
+  // Penger står bare på Spending, aldri her eller i søket.
   const F=(store.fullfort||[]).filter(f=>N.has(likt(f.n))&&dekDato(f.d)).sort((a,b)=>a.d<b.d?1:-1)[0];if(F)R.push({id:'ferdig',navn:'Finished',v:fmt(from(F.d),{day:'numeric',month:'long',...(F.d.startsWith(iAar())?{}:{year:'numeric'})}),sok:'completed done'});
   return R;
 }

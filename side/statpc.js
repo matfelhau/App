@@ -5,7 +5,6 @@ const spIDag=()=>key(Date.now()),spStart=()=>mandag(Date.now()),spMnd=k=>k.slice
 // D er alltid [[dato, tall, spill], …] med den eldste først, bare for dager der tallet er målt.
 const spSum=D=>add(D.map(x=>x[1])),spSnitt=D=>D.length?spSum(D)/D.length:null,spUka=D=>{const m=spStart();return D.filter(x=>x[0]>=m)};
 const spBest=(D,min)=>{let b=null;for(const x of D)if(!b||(min?x[1]<=b[1]:x[1]>=b[1]))b=x;return b};
-const spHalv=D=>{const L=D.map(x=>x[1]).sort((a,b)=>a-b),i=L.length>>1;return!L.length?null:L.length%2?L[i]:(L[i-1]+L[i])/2};
 // Måned for måned fra den første målte dagen. regn får dagene i måneden, og en måned uten målte dager er null, ikke 0.
 function spMaaneder(D,regn,tom=null){
   if(!D.length)return[];const M=new Map,til=spMnd(spIDag());for(const x of D){const m=spMnd(x[0]);M.has(m)?M.get(m).push(x):M.set(m,[x])}
@@ -34,7 +33,7 @@ function spBiter(){
 function spTid(B){
   const D=B.filter(x=>x.m>=1).map(x=>[x.k,x.m]),H=D.filter(x=>x[0]<spIDag());
   return{id:'time',navn:'Time',rader:[spTall('timer','Hours at the PC','tid',D,{sok:'total time used'}),spTall('dager','Days at the PC','tall',D.map(x=>[x[0],1])),
-    spAv('snitt','Average day','tid',H,spSnitt),spAv('median','Median day','tid',H,spHalv),spRekord('mest','Busiest day','tid',D,{sok:'most longest day record'}),spRekord('minst','Quietest day','tid',H,{best:'min',sok:'least shortest day'}),spAv('helg','On weekends','pst',D,spHelg)]};
+    spAv('snitt','Average day','tid',H,spSnitt),spRekord('mest','Busiest day','tid',D,{sok:'most longest day record'}),spRekord('minst','Quietest day','tid',H,{best:'min',sok:'least shortest day'}),spAv('helg','On weekends','pst',D,spHelg)]};
 }
 // Dager på rad ved PC-en. Som ellers i MAYA bryter en dag på pause ikke rekka, og teller ikke. Det gjør heller ikke i dag før dagen er over.
 function spRekke(B){
@@ -94,7 +93,7 @@ function spTrykk(B){
 }
 function spMus(B){
   const D=B.filter(x=>x.d.mus>0).map(x=>[x.k,x.d.mus]),T=new Map(B.map(x=>[x.k,x.m])),tim=L=>{const t=add(L.map(x=>T.get(x[0])||0))/60;return t>=1?spSum(L)/t:null},mar=spSum(D)/42195;
-  return{id:'mouse',navn:'Mouse',rader:[spTall('mus','Distance',spKm,D,{sok:'mouse metres km moved'}),spRekord('musdag','Furthest in one day',spKm,D,{sok:'mouse metres km'}),spAv('mustime','Per hour at the PC',spKm,D,tim,{sok:'mouse metres'}),spRad('maraton','Marathons',spEn,mar>=.1?mar:null,D,{sok:'mouse km'})]};
+  return{id:'mouse',navn:'Mouse',rader:[spTall('mus','Distance',spKm,D,{sok:'mouse metres km moved'}),spRekord('musdag','Furthest in one day',spKm,D,{sok:'mouse metres km'}),spAv('mustime','Per hour at the PC',spKm,D,tim,{sok:'mouse metres'}),spRad('maraton','Marathons',spEn,mar>=1?mar:null,D,{sok:'mouse km'})]};
 }
 function spLager(){
   const i=spIDag(),L=Object.entries(store.ledig||{}).filter(([k])=>pzErDag(k)&&k<=i).sort((a,b)=>a[0]<b[0]?-1:1),rader=[],skj=nSkjult();

@@ -27,7 +27,7 @@ const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles
   {const p=await apne(grunn),G=await S(p),R=rader(G);lik('gruppene på The PC',G.map(g=>g.id),['time','habits','breaks','programs','load','mouse','storage']);
     lik('timene, uten det som er skjult',[R.timer.v,R.timer.uke,R.timer.siden,R.timer.pluss],[705.4,135.4,'2026-10-30',true]);
     lik('en måned uten målte dager er ikke 0',[m(R.timer,'2026-10')[1],m(R.timer,'2026-11')[1],m(R.timer,'2026-12')[1]],[30,null,675.4]);
-    lik('dager',[R.dager.v,R.dager.uke],[7,3]);lik('snitt og median av hele dager',[R.snitt.v,R.median.v,R.snitt.uke].map(Math.round),[115,75,60]);
+    lik('dager',[R.dager.v,R.dager.uke],[7,3]);lik('snitt av hele dager',[R.snitt.v,R.snitt.uke].map(Math.round),[115,60]);
     lik('travleste dag',[R.mest.v,R.mest.naar,R.mest.uke],[360,{k:'2026-12-19'},90.4]);lik('roligste dag er ikke i dag',[R.minst.v,R.minst.naar.k,R.minst.best],[30,'2026-12-23','min']);
     ok('helgen',Math.abs(R.helg.v-495/705.4*100)<1e-9&&Math.abs(R.helg.uke-15/135.4*100)<1e-9,R.helg.v+' '+R.helg.uke);
     lik('dager på rad, og når det tok slutt',[R.rekke.v,R.rekke.naar],[3,{k:'2026-12-20',slutt:true}]);lik('dagen og timen',[R.ukedag.v,R.ukedag.uke,R.time.v,R.time.uke],['Saturday','Tuesday','19:00','21:00']);
@@ -73,7 +73,7 @@ const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles
   {// Lite data: det som ikke er målt, vises ikke
     const p=await apne({days:{},apps:{},pc:undefined,pcti:undefined}),R=rader(await S(p));ok('første gang: ingen fane og ingen bilder',!R.timer&&await p.evaluate(()=>STATOMR.pc.forside())===null&&await p.evaluate(()=>STATOMR.maya.forside())===null,JSON.stringify(Object.keys(R)));
     const M=await S(p,'maya');ok('MAYA er tom',!M.some(g=>['cards','clips'].includes(g.id)),JSON.stringify(M.map(g=>[g.id,g.rader.map(r=>r.id)])));await p.close()}
-  {const p=await apne({days:{'2026-12-25':dag({Notepad:20},{12:20})},apps:APPS}),G=await S(p),R=rader(G);lik('én dag: bare det som er målt',Object.keys(R),['timer','dager','snitt','median','mest','minst','helg','rekke','ulike'].concat(Object.keys(R).filter(k=>/^(ledig|lavest|spillgb|storst)/.test(k))));lik('målt null er 0',[R.helg.v,R.helg.uke],[0,0]);ok('rekka går fortsatt',R.rekke.v===1&&!R.rekke.naar);ok('ingen tall som ikke er tall',!/NaN|Infinity/.test(JSON.stringify(G)));await p.close()}
+  {const p=await apne({days:{'2026-12-25':dag({Notepad:20},{12:20})},apps:APPS}),G=await S(p),R=rader(G);lik('én dag: bare det som er målt',Object.keys(R),['timer','dager','snitt','mest','minst','helg','rekke','ulike'].concat(Object.keys(R).filter(k=>/^(ledig|lavest|spillgb|storst)/.test(k))));lik('målt null er 0',[R.helg.v,R.helg.uke],[0,0]);ok('rekka går fortsatt',R.rekke.v===1&&!R.rekke.naar);ok('ingen tall som ikke er tall',!/NaN|Infinity/.test(JSON.stringify(G)));await p.close()}
   {// En ødelagt gruppe tar ikke med seg de andre
     const p=await apne(grunn);await p.evaluate(()=>{store.ledig={'2026-12-20':null}});ok('en feil i én gruppe',(await S(p)).some(g=>g.id==='time'));await p.close()}
   {// Fem år
