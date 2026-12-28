@@ -15,9 +15,8 @@ async function agHent(naa){
 // Én gang for hver uke, når det er lite igjen.
 function agVarsle(){for(const k in AGN){const v=agUke(k);varselBorte(id=>id.startsWith('aigrense'+k)&&(!v||agIgjen(v)>AGLITE));if(!v||agIgjen(v)>AGLITE)continue;const M=store.varselMinne||{},m='aig'+k,r=Math.round(v[2]/36e5);if(Math.abs((M[m]||0)-r)<=2)continue;store.varselMinne={...M,[m]:r};dirty=true;varsle('aigrense',{id:'aigrense'+k,T:`${agIgjen(v)}% of ${AGN[k]} left ${agLengde(v[0])}`,s:v[2]?`Resets ${agNaar(v[2])}`:'',k:['Show','#ai']})}}
 function agRad(k){
-  const g=store.aigrense?.[k],s=agSt[k],u=agUke(k),h=agKort(k),hoved=u||h;if(s==='uten'||s===undefined&&!g)return'';
-  const gml=g&&Date.now()-g.t>18e5?`Read ${agNaar(g.t).replace(/^today /,'at ')}`:'',tekst=s==='ut'?'Not signed in':s==='ingen'?'No limit to show':g&&!hoved?'Started over since it was read':'It didn’t give a number';
-  if(!hoved)return`<div class="agk">${ico(k==='c'?'Claude':'ChatGPT')}<div><b>${AGN[k]}</b><span class="m">${tekst}</span></div></div>`;
+  const g=store.aigrense?.[k],u=agUke(k),h=agKort(k),hoved=u||h;if(!hoved)return'';
+  const gml=g&&Date.now()-g.t>18e5?`Read ${agNaar(g.t).replace(/^today /,'at ')}`:'';
   const p=agIgjen(hoved),M=agVindu(k).filter(v=>v[3]),tip=[`${AGN[k]}`,...agVindu(k).map(v=>`${v[3]?`${v[3]}, ${agLengde(v[0])}`:agLengde(v[0]).replace(/^./,c=>c.toUpperCase())}\t${agIgjen(v)}% left`),`Read\t${agNaar(g.t)}`].join('\n');
   return`<div class="agk ${p<=AGLITE?'lite':''}" tabindex="0" data-tip="${esc(tip)}">${ico(k==='c'?'Claude':'ChatGPT')}<div><b>${AGN[k]}</b><span class="m">${hoved[2]?`Resets ${agNaar(hoved[2])}`:''}</span></div><div class="agm"><p><b>${p}%</b> left ${agLengde(hoved[0])}</p><span class="bar"><i style="width:${p}%"></i></span><span class="m">${[u&&h?`${agIgjen(h)}% left of the ${h[0]%60?'short limit':fl(h[0]/60,'hour')}`:'',...M.filter(v=>agIgjen(v)<p).slice(0,1).map(v=>`${esc(v[3])} ${agIgjen(v)}%`),gml].filter(Boolean).join(', ')}</span></div></div>`;
 }
