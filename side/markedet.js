@@ -41,20 +41,21 @@ const LMS={
 const lmRuter=k=>LDRS.flatMap((B,i)=>[...new Set(Array.from({length:LMS[B.id].n},(_,j)=>LM.FRA+Math.floor(bkKast(`${store.nykurs.f}|${B.id}|${k}|${j}`)*(LM.TIL-LM.FRA))))].map(r=>[r/64,i])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
 const lmKopi=L=>L.map(o=>({c:o.c,E:new Map(o.E),kost:{...o.kost},N:[...o.N],V:[...o.V],ink:o.ink||0,ut:o.ut||''}));
 // Handlene én dag. d er dager siden, og bare det som har skjedd ennå, regnes.
-function lmHandle(K,G,L,d,R,økt,spilt,minne){
+// fi er sant når det er en som jobber for deg. Da handler hun bare med det hun fikk, og flytter aldri prisen.
+function lmHandle(K,G,L,d,R,økt,spilt,minne,fi){
   const k=key(dayAt(d)),a=+from(k),l=+from(pluss(k,1))-a,nå=Date.now(),q=(g,n)=>K.get(g)?.at(-1-n)??BK.NY;let nr=minne?.nr||0;
   if(d||nr<R.length&&a+R[nr][0]*l<=nå){
     // Utbyttet kommer før de handler, og coins fra spilling samtidig som dine.
     const mon=mandag(a);if(myPaa(pluss(mon,-1)))for(const S of L)if(S.ut!==mon){S.ut=mon;utbAndre(K,S,mon,g=>q(g,d+1))}
-    const tid=myPaa(k)?myTid(k,økt):null,faa=(S,c)=>{if(c>S.ink){S.c+=c-S.ink;S.ink=c}};if(!nr)for(const S of L)S.ink=0;
+    const tid=!fi&&myPaa(k)?myTid(k,økt):null,faa=(S,c)=>{if(c>S.ink){S.c+=c-S.ink;S.ink=c}};if(!nr)for(const S of L)S.ink=0;
     const M=G.filter(g=>paaBors(K,g,d+1)),bane=new Map,tr=(g,n)=>paaBors(K,g,d+n)?n:0;
     for(;nr<R.length;nr++){
       const[f,i]=R[nr],T=a+f*l;if(T>nå)break;const S=L[i];if(tid)faa(S,tid(T));const P=new Map,p=g=>{let v=P.get(g);if(v===undefined){if(!bane.has(g))bane.set(g,prisBane(K,g,k,økt(g)));P.set(g,v=kr3(bane.get(g)(T)))}return v},sum=()=>S.c+add([...S.E].map(([g,n])=>n*p(g)));
-      const flytt=(g,m)=>K.st.get(g)?.[K.get(g).length-1-d]?.o?.h.push([f,LM.TRYKK*Math.tanh(m/LM.STORT)]);
+      const flytt=(g,m)=>fi||K.st.get(g)?.[K.get(g).length-1-d]?.o?.h.push([f,LM.TRYKK*Math.tanh(m/LM.STORT)]);
       const x={G:M,E:S.E,p,c:()=>S.c,sum,rom:()=>S.c/sum(),del:g=>(S.E.get(g)||0)*p(g)/sum(),gev:g=>p(g)/S.kost[g]-1,tr:(g,n)=>tr(g,n)?p(g)/q(g,d+n)-1:null,topp:(g,n)=>{let h=0;for(let j=1;j<=n&&paaBors(K,g,d+j);j++)h=Math.max(h,q(g,d+j));return h?p(g)/h-1:null},spilt:(g,n)=>spilt(g,d,n),
         kjop:(g,m)=>{const v=p(g),n=Math.floor(Math.min(m,S.c)/v+1e-9)||(v<=S.c&&v<sum()*.4?1:0);if(n<1)return;const før=S.E.get(g)||0;S.kost[g]=(før*(S.kost[g]||0)+n*v)/(før+n);S.c-=n*v;S.E.set(g,før+n);S.N.push([T,g,n,v]);flytt(g,n*v)},
         selg:(g,del=1)=>{const har=S.E.get(g),n=del<1?Math.max(1,Math.floor(har*del)):har,v=p(g);S.c+=n*v;S.N.push([T,g,-n,v]);if(n<har)S.E.set(g,har-n);else{S.E.delete(g);delete S.kost[g]}flytt(g,-n*v)}};
-      LMS[LDRS[i].id].gjor(x);
+      LMS[S.fi||LDRS[i].id].gjor(x);
     }
     if(d&&tid)for(const S of L)faa(S,myDagen(k));
   }

@@ -4,10 +4,12 @@
 const utbRad=h=>typeof h[4]==='string'&&h[4][0]==='u',utbHandler=()=>handler().filter(h=>!utbRad(h)),utbKl=k=>{const d=from(k);return+new Date(d.getFullYear(),d.getMonth(),d.getDate(),GM.UTBKL)};
 /* ---------- Satsen ---------- */
 // uke er mandagen uken begynte. Var PC-en av hele uken, er satsen null.
-function utbSpill(K,g,uke){
+// Hvor mye du spilte av det du pleier den uken, fra 0 til 1, eller null når PC-en var av hele uken.
+function utbAndel(K,g,uke){
   const n=K.get(g)?.length||0,T=K.st?.get(g);let M=0,s=null,på=false;for(let j=0;j<7;j++){const k=pluss(uke,j),i=n-1-dgSiden(k);if(i<0||i>=n)continue;if(!bkAv(k))på=true;M+=store.days[k]?.a?.[g]||0;s||=T?.[i]}
-  if(!på)return 0;const U=s?.alder>=14?Math.max(GM.UTBMIN,s.E):Math.max(BK.MINUKE,s?.E||0);return GM.UTB+GM.UTBTILL*Math.min(1,M/U);
+  if(!på)return null;const U=s?.alder>=14?Math.max(GM.UTBMIN,s.E):Math.max(BK.MINUKE,s?.E||0);return Math.min(1,M/U);
 }
+const utbSpill=(K,g,uke)=>{const a=utbAndel(K,g,uke);return a===null?0:GM.UTB+GM.UTBTILL*a};
 // Et fond får snittet av det som er i det, vektet slik fondet er.
 function utbSats(K,g,uke){
   const S=K.utb||=new Map,id=g+'|'+uke;let v=S.get(id);if(v!==undefined)return v;
@@ -28,7 +30,8 @@ function utbSjekk(nå=Date.now()){
   const R=[];if(!(m.ut>mon)&&myPaa(pluss(mon,-1))){const K=kurser(),grunn='u'+mon;for(const g of new Set(handler().map(h=>h[1]))){
     if(!K.has(g)||!omsettes(g)||handler().some(h=>h[1]===g&&h[4]===grunn))continue;const c=myRund(utbMine(K,g,pluss(mon,-7)).c);if(c<.01)continue;
     if(eier(g)>0&&utbValg(g)==='m')R.push([nå,g,Math.round(c/naa(K,g)*1e6)/1e6,0,grunn,c]);else R.push([nå,g,0,c,grunn,c])}}
-  m.ut=mon;dirty=true;if(!R.length)return;store.market=[...handler(),...R];save();
+  const F=!(m.ut>mon)?fiUke(mon,nå):[];m.ut=mon;dirty=true;if(!R.length&&!F.length)return;if(R.length)store.market=[...handler(),...R];save();
+  if(F.length){const s=utbVist([...R.map(h=>h[5]),...F.map(x=>x.c)]);if(s>=.05)varsle('utfordring',{id:'utb'+mon,T:`You got ${utbTall(s)} coins`,s:R.length?'From your company and your shares':'From your company',k:['Show',R.length?'utbvis':'fivis']});return}
   const sum=utbVist(R.map(h=>h[5])),best=[...R].sort((a,b)=>b[5]-a[5])[0];varsle('utfordring',{id:'utb'+mon,T:`Your shares paid ${utbTall(sum)} coins`,s:R.length>1?`Most from ${cnNavn(best[1])}`:`From ${cnNavn(best[1])}`,k:['Show','utbvis']});
 }
 // De andre spillerne får det samme på det samme tidspunktet, og kjøper alltid mer. S.N er handlene, S.E det de har.
