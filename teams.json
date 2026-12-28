@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:13:59Z",
+ "updated": "2026-12-28T20:16:31Z",
  "teams": [
   {
    "id": "development",
@@ -425,10 +425,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Checked every way into the big stats page",
-   "updated": "2026-12-28T19:08:13Z",
+   "status": "working",
+   "doing": "Fixing cut names and hidden buttons on the game pages",
+   "updated": "2026-12-28T20:16:30Z",
    "log": [
+    [
+     "waiting",
+     "Checked every way into the big stats page",
+     "2026-12-28T19:08:13Z"
+    ],
     [
      "waiting",
      "Fixes from the page check are ready for review",
@@ -473,11 +478,6 @@
      "waiting",
      "Every way into the tidied pages works, waiting for the next version",
      "2026-12-28T16:37:06Z"
-    ],
-    [
-     "working",
-     "Checking every way into pages that were tidied away",
-     "2026-12-28T16:27:26Z"
     ]
    ]
   },
