@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:52:34Z",
+ "updated": "2026-12-28T21:52:37Z",
  "teams": [
   {
    "id": "development",
@@ -597,16 +597,7 @@
      "2026-12-28T15:51:50Z"
     ]
    ],
-   "asks": [
-    {
-     "k": "try",
-     "t": "Your own numbers next to the logo",
-     "s": "Check that they are right, and pick the ones you want",
-     "p": "oversikt",
-     "at": "2026-12-28T20:56:14Z"
-    }
-   ],
-   "asked": "2026-12-28T20:56:14Z"
+   "asked": "2026-12-28T21:52:36Z"
   },
   {
    "id": "codex",
