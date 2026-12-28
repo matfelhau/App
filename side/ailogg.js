@@ -80,6 +80,7 @@ function aiForRens(s){
   for(const D of[s.days,s.aifor?.d])for(const d of Object.values(loggObj(D)?D:{}))if(loggObj(d)&&d.aj!==undefined){if(!loggObj(d.aj)){delete d.aj;continue}for(const id in d.aj){const a=aiMerRen(d.aj[id]);if(a)d.aj[id]=a;else delete d.aj[id]}}
   if(s.aislett!==undefined&&!loggObj(s.aislett))delete s.aislett;else for(const k in s.aislett||{})if(!/^[cx]$/.test(k)||!(s.aislett[k]>0))delete s.aislett[k];if(s.ailoggT!==undefined&&!(s.ailoggT>0))delete s.ailoggT;
   if(s.ailest!==undefined&&!(Number.isSafeInteger(s.ailest)&&s.ailest>0))delete s.ailest;const F=s.aifor;if(F===undefined)return;if(!loggObj(F)||!/^\d{4}-\d\d-\d\d$/.test(F.til)||!loggObj(F.d)){delete s.aifor;return}
-  for(const n in F.d){const d=F.d[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!loggObj(d)||!loggObj(d.ak)||!loggObj(d.akt)){delete F.d[n];continue}if(!loggObj(d.ax))d.ax={};ax(d.ax);for(const id in d.ak){const a=d.ak[id],t=d.akt[id];if(!/^[cx]$/.test(a?.[0])||typeof a[1]!=='string'||!(a[2]>0)||!(a[3]>0)||!Array.isArray(t)||t.length%2||!t.every(v=>Number.isFinite(v)&&v>=0)){delete d.ak[id];delete d.akt[id];delete d.ax[id];if(d.aj)delete d.aj[id]}}}
+  feltAi(F);
+  for(const d of Object.values(F.d)){if(!loggObj(d.ax))d.ax={};ax(d.ax)}
 }
 const aiForSlett=(s,t)=>{if(t==='x')delete s.aiunder;s.aislett={...s.aislett,[t]:Date.now()};for(const D of[s.days,s.aifor?.d])for(const d of Object.values(D||{})){if(Array.isArray(d?.ai))d.ai=d.ai.filter(id=>id?.[0]!==t);for(const f of['ak','akt','ax','aj'])for(const id in d?.[f]||{})if(id[0]===t)delete d[f][id]}if(s===store)ais=ais.filter(x=>x.a!==t)};

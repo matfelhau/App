@@ -44,14 +44,19 @@ async function lesHjelp(feil=''){
   if(k)$('lsk').focus();if(k)$('lsk').onclick=async()=>{$('dlg').close();if(loaded)return;try{await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))try{await desk.fs.rename(FILE,DIR+`/data-ulest-${Date.now()}.json`)}catch(e){return lesHjelp('The file couldn’t be moved: '+grunn(e).replace(/\.$/,'')+'. Try again in a moment.')}}run()};
 }
 // En dag må ha minutter for hvert program og 24 timer, ellers stopper både tegningen og målingen. Mangler det noe, hentes dagen fra kopien, eller timene regnes ut på nytt fra det hvert program har.
-const erObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),helMin=v=>Number.isFinite(v)&&v>-1,helTall=o=>erObj(o)&&Object.values(o).every(helMin),helTimer=h=>Array.isArray(h)&&h.length===24&&h.every(Number.isFinite),helTid=o=>helTall(o)||Array.isArray(o)&&o.every(v=>v==null||helMin(v)),helKart=t=>erObj(t)&&Object.values(t).every(helTid),helDag=x=>erObj(x)&&helTall(x.a)&&helTimer(x.h)&&(x.t===undefined||helKart(x.t))&&(x.ai===undefined||Array.isArray(x.ai));
+const erObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),helMin=v=>Number.isFinite(v)&&v>-1,helTall=o=>erObj(o)&&Object.values(o).every(helMin),helTimer=h=>Array.isArray(h)&&h.length===24&&h.every(Number.isFinite),helTid=o=>helTall(o)||Array.isArray(o)&&o.every(v=>v==null||helMin(v)),helKart=t=>erObj(t)&&Object.values(t).every(helTid),helDag=x=>erObj(x)&&helTall(x.a)&&helTimer(x.h)&&(x.t===undefined||helKart(x.t))&&(x.ai===undefined||Array.isArray(x.ai)&&x.ai.every(id=>typeof id==='string'));
 function reddDager(D,K={}){
   for(const k of Object.keys(D)){const x=D[k],g=helDag(K[k])?K[k]:null;if(helDag(x))continue;if(!erObj(x)){if(g){D[k]=structuredClone(g);if(g.ly!==undefined)D[k].ly=null}else delete D[k];continue}
     if(!erObj(x.a))x.a=g?{...g.a}:{};for(const n in x.a)if(!helMin(x.a[n])){if(helMin(g?.a[n]))x.a[n]=g.a[n];else delete x.a[n]}
     if(!helTimer(x.h)){const T=erObj(x.t)?Object.values(x.t).filter(erObj):[];x.h=g?[...g.h]:Array.from({length:24},(_,i)=>add(T.map(o=>Number.isFinite(o[i])?o[i]:0)))}
     // Kartet over timene per program og listen over AI-økter er ekstra. Det skadde hentes fra kopien, ellers går bare det bort.
     if(x.t!==undefined&&!erObj(x.t)){if(g?.t)x.t=structuredClone(g.t);else delete x.t}for(const n in x.t)if(!helTid(x.t[n])){if(helTid(g?.t?.[n]))x.t[n]=structuredClone(g.t[n]);else delete x.t[n]}
-    if(x.ai!==undefined&&!Array.isArray(x.ai))x.ai=g?.ai?[...g.ai]:[]}
+    if(x.ai!==undefined&&!Array.isArray(x.ai))x.ai=g?.ai?[...g.ai]:[];
+    else if(x.ai?.some(id=>typeof id!=='string')){
+      const L=x.ai.filter(id=>typeof id==='string'),B=(g?.ai||[]).filter(id=>!L.includes(id));
+      x.ai=L.length+1===x.ai.length&&B.length===1?x.ai.map(id=>typeof id==='string'?id:B[0]):L
+    }
+  }
 }
 // Det samme gjelder øktene: hver må ha et spill, en start, en slutt og en lengde. Slutt eller lengde som mangler, regnes ut av den andre. Resten hentes fra kopien, men aldri flere enn det som er borte.
 const helOkt=x=>erObj(x)&&(x.ap===undefined||erObj(x.ap)&&Object.values(x.ap).every(t=>Number.isFinite(t)&&t>=0))&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0]));
@@ -285,13 +290,133 @@ function feltSkadet(d,K){
     return form?kopi===form&&feltForm(d[k])!==form:d[k]!==null&&!feltForm(d[k]);
   });
 }
+// Manglende valg betyr ofte at brukeren har fjernet dem. En kopi er ingen liste over obligatoriske felt.
+const feltGrupper={
+  tall:'oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
+  ja:'avSagt brikke faner gjem imported kalvanlig linje lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
+  tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
+  navn:'ktall linjetall mesterSett aistille alltid butikkerAv festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
+  liste:'aistopp egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp typer varsler',
+  rader:'koaar pauser',
+  kart:'aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  andre:'aiforav gpunaa lestVenter oktrute rad',
+};
+const feltSlag=new Map(Object.entries(feltGrupper).flatMap(([t,L])=>L.split(' ').map(k=>[k,t])));
+const feltNavn=x=>typeof x==='string',feltRad=(k,x)=>{
+  if(k==='rad'||k==='oktrute')return x===null||feltNavn(x);
+  if(k==='gpunaa')return Number.isFinite(x)||feltNavn(x);
+  if(k==='lestVenter')return feltNavn(x);
+  if(k==='gratissett'||k==='gratisnei')return feltNavn(x)||Number.isFinite(x);
+  if(k==='pauser')return Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)&&(!x[1]||x[1]>=x[0]);
+  if(k==='koaar')return Array.isArray(x)&&feltNavn(x[0]);
+  if(k==='mcokt')return Array.isArray(x)&&Number.isFinite(x[0]);
+  if(feltSlag.get(k)==='navn')return feltNavn(x);
+  if(!erObj(x))return false;
+  if(k==='lister')return feltNavn(x.id)&&/^[a-z0-9]{1,20}$/.test(x.id)&&feltNavn(x.n)&&Array.isArray(x.s)&&x.s.every(feltSang);
+  if(k==='links')return feltNavn(x.n)&&feltNavn(x.u);
+  if(k==='fullfort')return feltNavn(x.n)&&feltNavn(x.d)&&/^\d{4}-\d\d-\d\d$/.test(x.d);
+  if(['koer','typer','nettsted','slipp','hyller'].includes(k))return feltNavn(x.n);
+  return true
+};
+const feltSang=x=>Array.isArray(x)&&feltNavn(x[0])&&!!x[0]&&feltNavn(x[1])&&!!x[1];
+// Kart med like rader. I et sammensatt valg kan underfeltene ha forskjellige typer.
+const feltVerdi=new Map;
+for(const [test,navn] of [
+  [Number.isFinite,'aibort aislett foer haand klspilt lengde planlengde vgb'],
+  [feltNavn,'aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg'],
+  [Array.isArray,'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag'],
+  [erObj,'aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall']
+])for(const k of navn.split(' '))feltVerdi.set(k,test);
+// aifor følger kalenderen på PC-en. Siste sekund kan være 82800 eller 90000.
+function feltDogn(n){
+  if(typeof n!=='string'||!/^\d{4}-\d\d-\d\d$/.test(n))return 0;
+  const [y,m,d]=n.split('-').map(Number),a=new Date(y,m-1,d);
+  return a.getDate()===d&&a.getMonth()===m-1?(new Date(y,m-1,d+1)-a)/1000:0
+}
+const feltAiOkt=a=>Array.isArray(a)&&a.length===4&&['c','x'].includes(a[0])&&feltNavn(a[1])&&Number.isFinite(a[2])&&a[2]>0&&Number.isFinite(a[3])&&a[3]>=a[2];
+const feltAiTid=(t,maks)=>Array.isArray(t)&&!(t.length%2)&&t.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=maks&&(!i||v>=t[i-1]));
+function feltAi(F,B){
+  if(!F)return false;
+  let skade=false;
+  for(const n of Object.keys(F.d)){
+    let d=F.d[n];const maks=feltDogn(n),b=B?.d?.[n];
+    if(!maks){delete F.d[n];skade=true;continue}
+    if(!erObj(d)||!erObj(d.ak)||!erObj(d.akt)){
+      skade=true;
+      if(!erObj(b)||!erObj(b.ak)||!erObj(b.akt)){delete F.d[n];continue}
+      if(!erObj(d))d=F.d[n]=structuredClone(b);
+      for(const f of ['ak','akt'])if(!erObj(d[f]))d[f]=structuredClone(b[f])
+    }
+    for(const id of Object.keys(d.akt))if(!Object.hasOwn(d.ak,id)){delete d.akt[id];skade=true}
+    for(const id of Object.keys(d.ak)){
+      if(feltAiOkt(d.ak[id])&&feltAiTid(d.akt[id],maks))continue;
+      skade=true;
+      if(feltAiOkt(b?.ak?.[id])&&feltAiTid(b?.akt?.[id],maks)){
+        if(!feltAiOkt(d.ak[id]))d.ak[id]=[...b.ak[id]];
+        if(!feltAiTid(d.akt[id],maks))d.akt[id]=[...b.akt[id]]
+      }else for(const f of ['ak','akt','ax','aj'])if(erObj(d[f]))delete d[f][id]
+    }
+  }
+  return skade
+}
+function feltHel(k,v){
+  if(k==='aifor')return erObj(v)&&!!feltDogn(v.til)&&erObj(v.d);
+  if(v===null&&['league','jakt','bibmeny'].includes(k))return true;
+  if(k==='aiforav')return v===1||typeof v==='boolean';
+  if(k==='lestVenter'&&v==='alt')return true;
+  switch(feltSlag.get(k)){
+    case 'ja':return typeof v==='boolean';
+    case 'tall':return Number.isFinite(v);
+    case 'tekst':return feltNavn(v);
+    case 'kart':return erObj(v)&&(!feltVerdi.has(k)||Object.values(v).every(feltVerdi.get(k)));
+    case undefined:return true;
+    default:return Array.isArray(v)&&v.every(x=>feltRad(k,x))
+  }
+}
+// Bare entydige treff. Verken en ny rekkefølge eller en slettet rad skal kunne hente tilbake en annen sang.
+function feltRedd(d,K){
+  let skade=false;
+  for(const k of Object.keys(d)){
+    const v=d[k];if(v===undefined||feltHel(k,v))continue;
+    skade=true;const b=K?.[k];
+    if(erObj(v)&&feltVerdi.has(k)){
+      const hel=feltVerdi.get(k);
+      for(const n of Object.keys(v))if(!hel(v[n])){
+        if(erObj(b)&&Object.hasOwn(b,n)&&hel(b[n]))v[n]=structuredClone(b[n]);else delete v[n]
+      }
+    }else if(Array.isArray(v)&&['liste','navn','rader'].includes(feltSlag.get(k))){
+      const rader=Array.isArray(b)?b:[];
+      for(const [i,x] of v.entries()){
+        if(feltRad(k,x))continue;
+        const id=erObj(x)&&feltNavn(x.id)?x.id:null,lik=y=>y?.id===id;
+        const treff=id!==null&&v.filter(lik).length===1?rader.filter(lik):[];
+        const y=treff.length===1?treff[0]:null;
+        if(k==='lister'&&y&&feltRad(k,y)){
+          if(!feltNavn(x.n))x.n=y.n;
+          if(!Array.isArray(x.s))x.s=structuredClone(y.s);
+          else for(const [j,r] of x.s.entries())if(!feltSang(r)&&Array.isArray(r)){
+            const passer=s=>[0,1].every(h=>!feltNavn(r[h])||!r[h]||s[h]===r[h]);
+            const L=y.s.filter(passer);
+            if(L.length===1&&r.slice(0,2).some(t=>feltNavn(t)&&t)&&x.s.filter(s=>Array.isArray(s)&&passer(s)).length===1)x.s[j]=structuredClone(L[0])
+          }
+        }else if(y&&feltRad(k,y))v[i]=structuredClone(y);
+      }
+    }else if(b!==undefined&&feltHel(k,b))d[k]=structuredClone(b);
+    else delete d[k];
+  }
+  const samme=JSON.stringify(d.aislett)===JSON.stringify(K?.aislett);
+  return feltAi(d.aifor,samme?K?.aifor:null)||skade
+}
 async function load(){
   await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=await litenLes(t,t===null?null:tolk(t)),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
-  if(d)delete d._med;let friskStart=false;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
-  if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddDekning(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
+  if(d)delete d._med;let friskStart=false;
+  const første=d&&await lesFil(DIR+KOPIER[0]),K0=(første?.tilbake||0)===(d?.tilbake||0)?første:null;
+  // Er selve merket skadet, kan vi redde merket, men ikke avgjøre om resten tilhører samme sletting.
+  const skade=d&&feltRedd(d,K0||{tilbake:første?.tilbake}),F0=d?feltSkadet(d,K0).filter(k=>!feltSlag.has(k)):[];
+  if(d&&(skade||!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddDekning(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
   else if(d){friskStart=!!d.imported;await kopier(d,true,t)}
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
