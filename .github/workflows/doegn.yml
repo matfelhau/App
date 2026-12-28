@@ -6,11 +6,11 @@ on:
 permissions:
   contents: read
 concurrency: { group: 'doegn-${{ github.sha }}' }
-# main er utgaven som er ute, og ny er det som ligger på grenen. Måleverktøyet er det samme for begge.
-env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67 }
+# main er utgaven som er ute, og ny er en commit på grenen, uten sider som ikke er ute ennå. Måleverktøyet er det samme for begge.
+env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67, NY: 55b12fd3eaec7bb04b84b6daf9ef3e800fc7e381 }
 jobs:
   timer:
-    strategy: { fail-fast: false, matrix: { utgave: [main] } }
+    strategy: { fail-fast: false, matrix: { utgave: [ny] } }
     runs-on: windows-latest
     timeout-minutes: 330
     defaults: { run: { working-directory: program } }
@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/maal"; cp doegn.ps1 doegn-les.js liksomlogger.js ytelse-data.js "$RUNNER_TEMP/maal/"
-          if [ ${{ matrix.utgave }} = main ]; then git checkout -q -f "$MAIN"; fi; cp "$RUNNER_TEMP/maal/"* .; git log --oneline -1
+          if [ ${{ matrix.utgave }} = main ]; then git checkout -q -f "$MAIN"; else git checkout -q -f "$NY"; fi; cp "$RUNNER_TEMP/maal/"* .; git log --oneline -1
           mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
           ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
           npm ci && npx electron-builder --win dir --publish never
