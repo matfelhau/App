@@ -1,5 +1,5 @@
 /* Veien tilbake: siden over står foran navnet når du er inne i noe, som «Library / Honkai: Star Rail». Hovedsider og faner har ingenting. Samme ord på samme side, uansett hvor du kom fra. Settes inn foran start.js av build.py. */
-// [navnet på siden over, handlingen, det handlingen gjelder]
+// [navnet på siden over, handlingen, det handlingen gjelder, siden over den igjen]. Den siste vises bare når veien har sin egen linje.
 function tvOver(){
   const til=(n,sted)=>[n,'stitil',sted];
   if(page==='spill')return sideNavn?komHer()?til(FANENAVN.ko,'spill/ko'):til(FANENAVN.bib,'spill/bib'):null;
@@ -11,15 +11,15 @@ function tvOver(){
   if(page==='versjoner')return til('Settings','innstillinger/');
   if(page==='utenom')return utNavn?['What stands out','utnavn','']:til('Overview','oversikt/');
   if(page==='pc-tid')return pcProg()?til('PC time','pc-tid/pcover'):null;
-  if(page==='ai'){const id=aiHer(),w=id&&aiW2(id);return id?w?[w,'veiprosjekt',aiVId(w)]:til('AI','ai/ainaa'):aiFane==='aipro'&&aiValgt?til(AIFANER.aipro[0],'ai/aipro'):null}
-  if(page==='musikk'){const{a,hva}=muAdr();return lstHer()?til(MUFANER.mulister,'musikk/mulister'):!a?null:hva?til(artNavnet(a),artAdr(a).slice(1)+'/'):til(MUFANER.muart,'musikk/muart')}
+  if(page==='ai'){const id=aiHer(),w=id&&aiW2(id);return id?w?[w,'veiprosjekt',aiVId(w),['AI','stitil','ai/ainaa']]:til('AI','ai/ainaa'):aiFane==='aipro'&&aiValgt?til(AIFANER.aipro[0],'ai/aipro'):null}
   return null;
 }
 // Settes inn etter at siden er tegnet, foran navnet: i sidehodet, eller der navnet står når det er lenger nede.
 function tvTegn(){
+  if(page==='musikk')return muVei();
   const v=tvOver(),paaBilde=document.querySelector('#view .snhn'),h=paaBilde?.querySelector('h1')||document.querySelector('#view .aiph h2')||document.querySelector('#head h1');if(!v||!h)return;
   if(paaBilde){const s=paaBilde.querySelector(':scope>span');if(s&&!s.querySelector('em'))s.remove()}
-  h.insertAdjacentHTML('beforebegin',`<div class="tvei"><button class="el" data-do="${v[1]}" data-id="${esc(v[2])}" title="${esc(v[0])}">${esc(v[0])}</button><i aria-hidden="true">/</i></div>`);
+  h.insertAdjacentHTML('beforebegin',`<div class="tvei">${[v[3]&&[...v[3],'tvforst'],v].filter(Boolean).map(([n,g,id,c])=>`<button class="el ${c==='tvforst'?c:''}" data-do="${g}" data-id="${esc(id)}" title="${esc(n)}">${esc(n)}</button><i aria-hidden="true">/</i>`).join('')}</div>`);
   // Der valgene under navnet deler linjen sin (flex), får ordet og navnet en egen boks, så de fortsatt står som løpende tekst.
   let e=h.parentElement;if(e.querySelector(':scope>.sgpl')){e=document.createElement('div');e.className='tvnavn';h.before(e);e.append(e.previousElementSibling,h)}
   e.classList.add('medvei');tvPlass();
@@ -28,7 +28,31 @@ function tvTegn(){
 function tvPlass(){
   const e=document.querySelector('#head .medvei');if(!e)return;e.classList.remove('over');const h=e.querySelector('h1'),c=$('head').querySelector('.ctl'),q=document.createRange();q.selectNodeContents(h);
   const bred=()=>$('main').scrollWidth>$('main').clientWidth+1||c&&[c,...c.children].some(k=>k.scrollWidth>k.clientWidth+1&&k.clientWidth);
-  const R=[...q.getClientRects()].filter(r=>r.width>1);if(R[0]?.top>=e.querySelector('.tvei button').getBoundingClientRect().bottom-3||R.some(r=>r.top>R[0].bottom-6)||bred())e.classList.add('over');
+  const R=[...q.getClientRects()].filter(r=>r.width>1);if(R[0]?.top>=e.querySelector('.tvei button:not(.tvforst)').getBoundingClientRect().bottom-3||R.some(r=>r.top>R[0].bottom-6)||bred())e.classList.add('over');
 }
 addEventListener('resize',tvPlass);
+/* ---------- Music ---------- */
+// I Music kan en sang åpnes fra mange steder, så hele veien står øverst, og den følger dit du kom fra: «Music / Playlists / Late night / Get Free».
+// Kom du rett hit, fra søket eller linjen nederst, er det artisten og albumet. muSpor er {adressen: leddene foran}, og et ledd er [navn, adressen, fanen i Music].
+const muSpor=new Map;let muFra=location.hash;
+const muDel=h=>{try{const L=/^#musikk\/\/([a-z0-9]{1,20})$/.exec(h),[m,a,hva='',n='']=h.slice(1).split('/').map(decodeURIComponent);return m!=='musikk'?null:L?{liste:L[1],niv:1}:!a?{niv:0}:{a:a.trim(),hva,n,niv:!hva?2:hva==='album'?3:4}}catch{return null}};
+const muHode=['Music','#musikk','muover'],muKey=h=>{const d=muDel(h);return!d?'':d.liste||[d.a||'',d.hva||'',d.n||''].map(likN).join('\n')},muSamme=(x,y)=>x[1]==='#musikk'||y[1]==='#musikk'?x[1]===y[1]&&x[2]===y[2]:muKey(x[1])===muKey(y[1]);
+// Leddene for siden selv, uten det som står foran.
+const muLedd=(h,d=muDel(h))=>d.liste?[(store.lister||[]).find(l=>l.id===d.liste)?.n||'Playlist',h]:[d.n||artNavnet(d.a),h];
+function muStandard(h,d=muDel(h)){
+  if(d.liste)return[muHode,[MUFANER.mulister,'#musikk','mulister']];if(d.niv===2)return[muHode];const ar=[artNavnet(d.a),artAdr(artNavnet(d.a))],al=d.niv===4&&(msAlle().findLast(x=>x.ar===sjNokkel(d.a)&&likN(x.t)===likN(d.n)&&x.al)?.al||albMed(sjNokkel(d.a),likN(d.n)));
+  return[muHode,ar,...(al?[[al,albAdr(ar[0],al)]]:[])];
+}
+const muSti=h=>muSpor.get(muKey(h))||muStandard(h);
+addEventListener('hashchange',()=>{
+  const til=location.hash,fra=muFra,T=muDel(til),F=muDel(fra);muFra=til;if(!T?.niv)return;const k=muKey(til);if(!F){muSpor.delete(k);return}
+  const S=F.niv?[...muSti(fra),muLedd(fra)]:muFane==='muover'?[]:[muHode,[MUFANER[muFane],'#musikk',muFane]],i=S.findIndex(x=>muSamme(x,['',til]));
+  // Opp igjen: resten faller bort. Lenger inn: siden du kom fra, legges til. Bortover til noe annet, som den andre sangen nederst, gjelder den vanlige veien.
+  if(i>=0)muSpor.set(k,S.slice(0,i));else if(S.length&&F.niv<T.niv)muSpor.set(k,S);else muSpor.delete(k);
+});
+function muVei(){
+  const h=location.hash,d=muDel(h),topp=document.querySelector('#view :is(.snh,.arbn)');if(!d?.niv||!topp)return;
+  const ledd=([n,a,f])=>f?`<button class="el" data-do="stitil" data-id="musikk/${f}" title="${esc(n)}">${esc(n)}</button>`:`<a class="el" href="${esc(a)}" title="${esc(n)}">${esc(n)}</a>`,naa=topp.querySelector('h1')?.textContent||'';
+  topp.classList.add('medvei');topp.insertAdjacentHTML('afterbegin',`<nav class="muvei" aria-label="Where you are">${muSti(h).map(x=>ledd(x)+'<i aria-hidden="true">/</i>').join('')}<b class="el" aria-current="page" title="${esc(naa)}">${esc(naa)}</b></nav>`);
+}
 const TVDO={veiprosjekt:w=>{aiValgt=w;aiFane='aipro';if(location.hash==='#ai')draw();else location.hash='ai'}};
