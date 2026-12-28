@@ -13,7 +13,7 @@ const oktLukket=()=>sisteOkt()?.s===lukketOkt;
 const oktKortet=o=>{const x=visteOkt();return!!x&&x.s===o?.s&&!oktLukket()&&!heleDagen()&&!sgInfo(x.n).ikkeover};
 const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 // Plassen blant øktene i det samme spillet denne måneden. Like lange deler plass.
-function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>Math.round(y.m)>Math.round(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} of ${L.length} this month`}
+function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>Math.round(y.m)>Math.round(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} longest of ${L.length} this month`}
 // Det økta førte til: ny ramme på årets kort, eller den lengste økta i spillet når det finnes minst tre fra før.
 function nyttIOkta(x){
   const n=x.n,år=key(x.s).slice(0,4),k0=samling(år).find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s&&key(y.s).startsWith(år)).map(y=>y.m))},før=k?rang(k.m-x.m):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
@@ -30,7 +30,7 @@ function oktRuter(x){
     const T=stilling(l,l.uke,'tid'),U=tabell(T.map(t=>({n:t.n,forrige:t.forrige,min:t.n===n?Math.max(0,t.min-x.m):t.min}))),p=T.findIndex(t=>t.n===n),q=U.findIndex(t=>t.n===n),ord=['1st','2nd','3rd'][p]||p+1+'th',a=T[p],o=T[p?p-1:1],d=Math.abs(a.min-o.min);
     R.push(['liga','trophy','or','League',p===q?'Still '+ord:ord,p?`${dur(Math.ceil(Math.max(0,o.min-a.min)+UAVGJORT))} to beat ${esc(visX(o))}`:`Now ${dur(d)} ahead of ${esc(visX(o))}`])}
   if(siste&&handler().length&&catOf(n)==='Spill'){const K=kurser();if(K.has(n)){const p=K.get(n).at(-1),ny=nyKurs(key(Date.now())),f=ny?prisBane(K,n,key(x.s),store.sess.filter(y=>y.n===n))(x.s):p-x.m*.1,d=(p/f-1)*100;if(ny?Math.abs(d)>=.05:f>=10&&d>=.05)R.push(['marked',d<0?'trending-down':'trending-up',d<0?'ro':'gr','Game Market',`${d<0?'−':'+'}${Math.abs(d).toFixed(1)}%`,`${ett(naa(K,n))} per share${eier(n)?`, you own ${nf(eier(n))}`:''}`])}}
-  const[st,rek]=streak();if(st>1)R.push(['rad','flame','ro','Days in a row',nf(st),st===rek?'This is your record':`Your record is ${fl(rek,'day')}`]);
+  const[st,rek]=streak();if(st>1)R.push(['rad','flame','ro','Days in a row, any game',nf(st),st===rek?'This is your record':`Your record is ${fl(rek,'day')}`]);
   const o=k&&nå===før&&over(k.m);if(o)R.push(['neste','layers','bl','Next frame',o[0],`${dur(o[1]*60-Math.round(k.m))} to go`]);
   if(E.length)R.push(['lengst','timer','li','Longest session',dur(Math.max(best,x.m)),`Your longest in ${esc(n)}`]);
   // Resten kommer bare fram når du velger det med pila i en rute.
@@ -48,7 +48,7 @@ function okta(){
   if(oktLukket())return'';if(heleDagen())return dagenFelt();
   const pl=oktPlass(x);
   const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),{A:alle,R}=oktTre(x);
-  return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(vis(x.n))}, ${dur(x.m)}${pl?` <span class="d ${/^(Longest|\d\w\w longest)/.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${oktVelg(false,x)}<button class="bt" data-do="oktlukk">Close</button></div></div>
+  return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(vis(x.n))}, ${dur(x.m)}${pl?` <span class="d ${/longest this month$/i.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${oktVelg(false,x)}<button class="bt" data-do="oktlukk">Close</button></div></div>
   <div class="okr" style="--n:${R.length}">${k?`<a class="okc" href="#samlekort" aria-label="Cards">${kort(k,false,'okt:')}</a>`:''}${R.map((r,i)=>oktRute(r,i,alle.length>R.length)).join('')}</div>${merkRad(x)}</div></section>`;
 }
 const ODO={oktlukk:()=>{const x=sisteOkt();if(x){lukketOkt=x.s;oktVist=0;oktVis='';try{localStorage.setItem('altmulig-okt',x.s)}catch{}}draw()},
