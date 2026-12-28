@@ -19,7 +19,7 @@ const pjsTit=(o,r)=>r?aiTit(r):esc(AUN.get(o.id)||`Session from ${lav0(`${nearT(
 function pjsOkter(v){
   // Det som venter på deg eller jobber, står øverst og sier hva det gjør.
   const R=o=>AINAA?.L.find(r=>r.id===o.id),K=new Map(v.O.map(o=>[o,R(o)?aiKol(R(o)):aiNaa(o)?'jobb':''])),rang=o=>({vent:0,jobb:1})[K.get(o)]??2,L=[...v.O].sort((x,y)=>rang(x)-rang(y)||y.e-x.e),V=aiAlle?L:L.slice(0,10);setTimeout(auNavn,0,V.filter(o=>!R(o)).map(o=>o.id));
-  return`<section>${hdr('Sessions','')}${aiMangler(L)}<ul class="aio aipo">${V.map(o=>{const r=R(o),k=K.get(o);return`<li>${ico(o.a==='c'?'Claude':'ChatGPT')}<div class="pjso"><button class="el" data-do="acapne" data-id="${o.id}">${pjsTit(o,r)}</button>${r?`<small class="el">${rang(o)<2?aiStatT(r,k):`Last used ${lav0(aiNaarT(r.e))}`}</small>`:''}</div>${rang(o)<2?ayPil(k):''}<span>${aiTid(o.m)}</span>${aiKnapp(o)}</li>`}).join('')}</ul>${L.length>10?`<button class="bt" data-do="aialle">${aiAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`;
+  return`<section>${hdr('Sessions','')}${aiMangler(L)}<ul class="aio aipo">${V.map(o=>{const r=R(o),k=K.get(o);return`<li>${ico(o.a==='c'?'Claude':'ChatGPT')}<div class="pjso"><button class="el" data-do="acapne" data-id="${o.id}">${pjsTit(o,r)}</button>${r?`<small class="el">${rang(o)<2||AYRO.includes(k)?aiStatT(r,k):`Last used ${lav0(aiNaarT(r.e))}`}</small>`:''}</div>${rang(o)<2||k==='lagt'?ayPil(k):''}<span>${aiTid(o.m)}</span>${aiKnapp(o)}</li>`}).join('')}</ul>${L.length>10?`<button class="bt" data-do="aialle">${aiAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`;
 }
 function pjsEndringer(v){
   const D=PJSE.get(v.w),V=D?(pjsMer?D.L:D.L.slice(0,10)):[];

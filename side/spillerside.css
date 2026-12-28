@@ -4,4 +4,11 @@
 .ldrs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:360px}.ldrs button{padding:3px;border:0;border-radius:11px;background:none;cursor:pointer}.ldrs button:hover{background:var(--fill)}.ldrs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
 .ldrn2{margin-top:26px}button.hl{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}button.hl+button.hl{border-top:1px solid var(--line)}button.hl:hover b{color:var(--acc)}
 .cna .cnb .m :is(.opp,.ned){margin-left:4px}
+/* Kortene skyves tettere når de ikke har plass, så de aldri dekker navnet. */
+.cna .cnk{--kb:72px;--ko:-46px;container-type:inline-size}.cna .cnk>i+i{margin-left:min(var(--ko),(100cqw - var(--kb))/(var(--ant) - 1) - var(--kb))}@media(max-width:600px){.cna .cnk{--kb:54px;--ko:-34px}}
 @media(max-width:900px){.ldre{grid-template-columns:auto minmax(0,1fr)}.ldrs{grid-column:1/-1;justify-content:flex-start;max-width:none}}
+
+/* Konkurs: i fare, og det som er borte. */
+.bsta td:first-child:has(.knm){white-space:nowrap}.vg1:has(.knm){display:inline-flex;align-items:center}.knm{margin-left:10px;padding:2px 8px;border-radius:var(--d-hjorne);font-size:12px;font-weight:500;color:color-mix(in srgb,var(--rd) 80%,var(--ink));background:color-mix(in srgb,var(--rd) 13%,var(--card))}
+.kna{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 14px;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--rd) 9%,var(--card))}.kna svg.i{width:20px;height:20px;flex:none;color:var(--rd)}.kna b,.kna .m{display:block}.kna b{font-weight:500}
+.knt{display:grid;place-items:center}section>.knb:first-child{margin-top:0}.knb{margin-top:26px}.knb .hl .app{filter:grayscale(1);opacity:.6}

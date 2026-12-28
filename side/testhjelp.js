@@ -10,6 +10,7 @@ const ro=p=>p.evaluate(()=>new Promise(r=>{let n=0;const f=()=>{const o=new Inte
 // Bevegelsene i bevegelse.js er ferdige med en gang, så prøven måler siden slik den blir stående. De har sin egen prøve, bevegelse-test.js.
 const utenGlid=p=>p.addInitScript(()=>{const a=Element.prototype.animate;Element.prototype.animate=function(...x){const r=a.apply(this,x);if(r.id==='glid')r.finish();return r};document.startViewTransition=undefined});
 function rolig(p){
+  p.setDefaultNavigationTimeout?.(9e4); // En travel maskin kan bruke over et halvt minutt på å åpne siden.
   // Med klokka stoppet viser også performance.now() det samme hele tiden. Prøver som måler fart, må bruke __ekteTid().
   const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await utenGlid(p);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
   for(const n of['click','hover','setViewportSize']){const f=p[n].bind(p);p[n]=async(...a)=>{const v=await f(...a);await ro(p);return v}}
