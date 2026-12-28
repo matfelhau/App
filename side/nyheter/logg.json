@@ -1,7 +1,7 @@
 [
  {
   "v": "0.141.0",
-  "d": "2026-12-28T21:58Z",
+  "d": "2026-12-28T22:02Z",
   "n": [
    "Search finds your songs, artists and albums, and new songs you haven’t heard",
    "Playlists keep playing, with shuffle and repeat, and MAYA picks songs you like when they end",
@@ -12,6 +12,8 @@
    "Press a game in Your team to open its page"
   ],
   "r": [
+   "A recording continues by itself when MAYA restarts while you play",
+   "Dailies read from a recording show as done on Overview and Next right away",
    "In All stats, the menu stays when you choose one game, so you can go straight back",
    "Game Market shows what you can spend, what is in shares, and the sum",
    "All games in Game Market no longer opens a box when you point at a game"
