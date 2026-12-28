@@ -5,12 +5,12 @@ const NY=path.resolve(process.argv[2]),del=process.argv[3],exe=/\.exe$/i.test(NY
 const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n,c?'':typeof x==='string'?x:JSON.stringify(x))},vent=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=2e4)=>{for(const t=Date.now();Date.now()-t<ms;){try{const v=await f();if(v)return v}catch{}await vent(200)}return false};
 const les=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}},sum=f=>{try{return crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')}catch{return''}},p2=n=>String(n).padStart(2,'0'),dagen=(d=new Date)=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 // Ti år med dager, så lesingen av en kopi er tung nok til at den ville merkes i vinduet.
-const DATA=()=>{const days={};for(let i=0;i<3650;i++){const a={},t={};for(let j=0;j<60;j++){a['Program '+j]=10+j/8;if(j<12)t['Program '+j]=Array(24).fill(.4)}days[dagen(new Date(Date.now()-(i+2)*864e5))]={a,t,h:Array(24).fill(1.25),ai:[]}}return{v:1,days,sess:[{n:'Minecraft',s:Date.now()-2e10,e:Date.now()-2e10+36e5,m:60}],apps:{Minecraft:{c:'Spill'}},imported:true}};
+const DATA=()=>{const days={};for(let i=0;i<3650;i++){const a={},t={};for(let j=0;j<60;j++){a['Program '+j]=10+j/4;if(j<12)t['Program '+j]=Array(24).fill(.4)}days[dagen(new Date(Date.now()-(i+2)*864e5))]={a,t,h:Array(24).fill(1.25),ai:[]}}return{v:1,days,sess:[{n:'Minecraft',s:Date.now()-2e10,e:Date.now()-2e10+36e5,m:60}],apps:{Minecraft:{c:'Spill'}},imported:true}};
 // Ligger foran MAYA i hovedprosessen, og kan stoppe for alltid rett før en ferdig kopi får navnet sitt.
 const FOR=`const fs=require('fs'),path=require('path'),P=fs.promises,K=process.env.PROVE_LOGG,flytt=P.rename.bind(P);P.rename=async(a,c)=>{let s='';try{s=fs.readFileSync(K+'.stopp','utf8')}catch{}if(s&&path.basename(String(c))===s){fs.writeFileSync(K+'.naadd',s);await new Promise(()=>{})}return flytt(a,c)};`;
-const H=fs.mkdtempSync(path.join(os.tmpdir(),'kopi-')),D=path.join(H,'AppData','Local','AltMulig'),A=path.join(D,'app'),M=path.join(H,'utenfor'),K=path.join(H,'logg');
+const H=fs.mkdtempSync(path.join(os.tmpdir(),'kopi-')),D=path.join(H,'AppData','Local','AltMulig'),A=path.join(D,'app'),M=path.join(H,win32?'utenfor':'disk-K'),STED=win32?M:'K:',K=path.join(H,'logg');
 fs.mkdirSync(A,{recursive:true});fs.mkdirSync(path.join(D,'program'),{recursive:true});fs.mkdirSync(M);fs.writeFileSync(path.join(D,'program','state.json'),JSON.stringify({inst:'123456',kopimapper:[M]}));
-const første=DATA();fs.writeFileSync(A+'/data.json',JSON.stringify({...første,diskkopi:M}));fs.writeFileSync(H+'/for.js',FOR);fs.writeFileSync(H+'/pwsh.sh','#!/bin/sh\nwhile true; do node -e \'console.log(Buffer.from(JSON.stringify({k:"t",n:"notepad",p:"C:/x/notepad.exe",d:"Notepad",t:"",i:0})).toString("base64"))\'; sleep 1; done\n',{mode:0o755});
+const første=DATA();fs.writeFileSync(A+'/data.json',JSON.stringify({...første,diskkopi:STED}));fs.writeFileSync(H+'/for.js',FOR);fs.writeFileSync(H+'/pwsh.sh','#!/bin/sh\nwhile true; do node -e \'console.log(Buffer.from(JSON.stringify({k:"t",n:"notepad",p:"C:/x/notepad.exe",d:"Notepad",t:"",i:0})).toString("base64"))\'; sleep 1; done\n',{mode:0o755});
 const gammel=(f,d,dager)=>{fs.writeFileSync(f,d);const t=new Date(Date.now()-dager*864e5);fs.utimesSync(f,t,t)},halv=JSON.stringify(første).slice(0,1e6);
 // En kopi fra i sommer som er skadet, og som skal bli liggende akkurat som den er. Og en gammel, hel kopi.
 const SKADET=A+'/data-for-0.90.0.json',HEL=A+'/data-for-0.91.0.json';gammel(SKADET,halv,30);gammel(HEL,JSON.stringify(første),20);
@@ -27,7 +27,7 @@ const DEL={
   async runde(){const s=await klar();console.log('     data.json er',(fs.statSync(A+'/data.json').size/1e6).toFixed(1),'MB');
     await heng(s,()=>vent(500));const r=await heng(s,()=>dom(s.p,'data-kopi.json'));console.log('     kontrollen tok',r.ms,'ms, hovedprosessen sto',r.hoved,'ms, siden',r.side,'ms');
     ok('arbeidstråden starter, og sier at en hel kopi er hel',['ok','ulik','endret'].includes(r.v.svar),r.v);ok('hovedprosessen og siden merker ikke lesingen',r.hoved<250&&r.side<250,r);
-    ok('en halv kopi kjennes igjen',(await dom(s.p,path.basename(SKADET))).svar==='skadet');ok('kopien utenfor MAYA kan leses',['ok','ulik','endret'].includes((await dom(s.p,'ute:'+M)).svar));
+    ok('en halv kopi kjennes igjen',(await dom(s.p,path.basename(SKADET))).svar==='skadet');ok('kopien utenfor MAYA kan leses',['ok','ulik','endret'].includes((await dom(s.p,'ute:'+STED)).svar));
     ok('en fil MAYA ikke kjenner, blir ikke åpnet',(await dom(s.p,'../program/state.json')).svar==='ukjent');
     const a=sum(SKADET),b=sum(HEL);fs.writeFileSync(A+'/'+DAG,halv);fs.writeFileSync(UTE(),halv);const igår=path.join(M,`MAYA ${dagen(new Date(Date.now()-864e5))} 123456.json`);fs.writeFileSync(igår,JSON.stringify(første));const c=sum(igår);
     // To minutter uten bruk, og så én fil i minuttet.
@@ -37,6 +37,8 @@ const DEL={
   async drept(){for(const[navn,f]of[['utenfor MAYA',UTE()],['fra i dag',A+'/'+DAG]]){
       const s=await klar();fs.writeFileSync(f,halv);const a=sum(f);fs.rmSync(K+'.naadd',{force:true});fs.writeFileSync(K+'.stopp',path.basename(f));
       ok(`${navn}: runden kom til byttet`,await til(()=>fs.existsSync(K+'.naadd'),13*6e4));ok(`${navn}: den nye ligger ved siden av, og den gamle er ikke rørt`,fs.existsSync(f+'.tmp')&&sum(f)===a);await drep(s.pid);fs.rmSync(K+'.stopp');
+      // Kopien utenfor tas én gang om dagen, så den er hel igjen dagen etter. Resten lages på nytt ved start.
+      if(f===UTE()){const d=les(A+'/data.json');d.diskkopiT-=864e5;fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true})}
       const n=await start();ok(`${navn}: kopien er hel etter ny start`,await til(()=>hel(f),9e4));ok(`${navn}: den halvferdige filen er borte`,await til(()=>!fs.existsSync(f+'.tmp'),3e4));ok(`${navn}: ingen melding om skade`,!fs.readdirSync(A).some(x=>/skadet/.test(x)));ok(`${navn}: alle dagene er der`,hel(A+'/data.json'));await drep(n.pid);
       // Samme dag prøves runden bare én gang, så neste omgang får en ny dag å begynne på.
       const d=les(A+'/data.json');delete d.kopisjekk;fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true})}},

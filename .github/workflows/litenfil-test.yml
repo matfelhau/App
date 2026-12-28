@@ -6,7 +6,7 @@ on:
     paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', '.github/workflows/litenfil-test.yml']
 permissions: { contents: read }
 env:
-  NY: 946ffce2
+  NY: 5855b407
   GAMMEL: 38f0b745
 jobs:
   prove:
