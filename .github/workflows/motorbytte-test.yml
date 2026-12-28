@@ -5,7 +5,6 @@ on:
     branches: ['claude/project-thread-h4btm9']
     paths: ['program/motorbytte/**', '.github/workflows/motorbytte-test.yml']
 permissions: { contents: read }
-concurrency: { group: motorbytte, cancel-in-progress: true }
 env:
   GAMMEL: 07690cd0
   NY: 7284b066
