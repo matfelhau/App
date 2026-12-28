@@ -1742,3 +1742,4 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 @media(max-width:480px){.kp>div>p.el{white-space:normal}}
 /* Boksen for et spill kan trykkes når musa er inne på den. */
 :is(#tip,#titt).inne{pointer-events:auto;cursor:pointer}:is(#tip,#titt).inne .pekb-n b{color:var(--acc)}.app.apner{cursor:pointer}
+:is(#tip,#titt) .pekb-n b{display:flex;align-items:center;gap:4px;min-width:0}:is(#tip,#titt) .pekb-n b span.el:not(.x){color:inherit;font-size:inherit}:is(#tip,#titt) .pekb-n b svg.i{width:15px;height:15px;flex:none;color:var(--mut)}:is(#tip,#titt).inne .pekb-n b svg.i{color:inherit}
