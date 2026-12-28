@@ -19,8 +19,8 @@ const fil='~/AppData/Local/AltMulig/app/data.json';
       }
     }
     const html=les(__dirname+'/index.html').replaceAll("location.protocol==='app:'","location.protocol=='http:'").replace('</script></body>',()=>'\n('+hjelp+')();</script></body>');
-    p.on("pageerror",e=>console.error(e.message));
-    await p.route('**/*',r=>r.request().url()===adr?r.fulfill({contentType:'text/html; charset=utf-8',body:html}):r.abort());
+    const feil=[];p.on('pageerror',e=>feil.push(e.message));
+    await p.route('**/*',r=>r.request().url()===adr?r.fulfill({contentType:'text/html; charset=utf-8',body:html}):r.request().url()===adr+'program/src/web/geist.woff2'?r.fulfill({path:__dirname+'/../program/src/web/geist.woff2'}):r.abort());
     await p.addInitScript('('+mock+')('+JSON.stringify({__own:1,[fil]:JSON.stringify({days:{},apps:{},sess:[],imported:true,v:1})})+')');
     await p.clock.install({time:new Date('2026-12-31T23:50:00+01:00')});
     await p.clock.pauseAt(new Date('2026-12-31T23:59:50+01:00'));await p.goto(adr);await p.clock.runFor(1500);
@@ -35,6 +35,6 @@ const fil='~/AppData/Local/AltMulig/app/data.json';
     a.match(await p.evaluate(()=>hode()),/1 January/);a.equal(await p.evaluate(()=>rull.scrollTop),y);
     await p.clock.fastForward(25000);a.equal(await p.evaluate(()=>tegnet),1);
     await p.clock.fastForward(86400000);await p.clock.runFor(21000);a.match(await p.evaluate(()=>hode()),/2 January/);a.equal(await p.evaluate(()=>tegnet),2);
-    console.log('OK: årsskifte, skjult, dialog, skriving, rulling, fokus og tidsur')
+    a.deepEqual(feil,[]);console.log('OK: årsskifte, skjult, dialog, skriving, rulling, fokus og tidsur')
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
