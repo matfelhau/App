@@ -37,6 +37,37 @@ async function prøve(n,f){
 (async()=>{
   // Den vanlige oppdateringen tåler en side som er taus tre ganger. Motoren krever alltid et positivt svar.
   const core=fs.readFileSync(__dirname+'/src/core.js','utf8'),ipc=new EventEmitter;
+  // Kjør de virkelige portene i core, også når siden melder klar før første måling.
+  const feltSjekk=core.slice(core.indexOf('let motorBytter='),core.indexOf('const api={',core.indexOf('let motorBytter=')));
+  const meld=core.split('\n').find(l=>l.includes("if(p==='spiller:')"));
+  const måling=fs.readFileSync(__dirname+'/../side/maling.js','utf8');
+  const første=new Function('pauset','store','playing',`
+    const sendt=[],skall=(k,v)=>sendt.push([k,v]),seen=()=>{},own=true,loaded=true,demo=false,spillerSendt='';
+    ${måling.slice(måling.indexOf('let spillSjekket='),måling.indexOf('function take('))}
+    maalForan({});maalForan({n:'Test'});maalForan({n:'Test'});return sendt
+  `);
+  a.deepEqual(første(true,{},()=>null),[]);
+  a.deepEqual(første(false,{off:true},()=>null),[]);
+  a.deepEqual(første(false,{},()=>({n:'Test'})),[]); // spillVakt melder selve spillet
+  a.deepEqual(første(false,{},()=>null),[['spiller','']]);
+  console.log('ok første bekreftelse uten spill, bare én gang');ant++;
+  const lagVakt=new Function(`
+    let spiller=false,spillApent=false,pause='0',quitting=false,asked=0,side,ant=0,bytter=0;
+    const win32=true,dev=false,bundle={files:{'skall.js':1}},PROG='',state={},saveState=null,put=null,lib={},next=null,busy=false,opptak=null,aichat=null,jobber=null,MIN=60000;
+    const tom=()=>{},quiet=tom,sjekk=tom,varselBort=tom,musSlutt=tom,tastReg=tom,menu=tom,win={isVisible:()=>true};
+    const last=(n,o)=>{side=o;return{prøv:async()=>ant++,klar:()=>true,bytt:async()=>bytter++,avbryt:tom}};
+    ${feltSjekk}
+    sideKlar=true;
+    return {svar(d){const p='spiller:';${meld}},pause:v=>pause=v,fri:side.fri,async prøv(){await motorSjekk();await byttMotor(true);return [ant,bytter]}}
+  `);
+  for(const [navn,pause,svar] of [['åpent spill','0','1'],['spillet nettopp lukket','0','2'],['sent svar','0',''],['pause fra sist','1',null],['avslått','',null],['ingen måling','0',null]]){
+    const x=lagVakt();x.pause(pause);
+    a.equal(x.fri(),false,navn);a.deepEqual(await x.prøv(),[0,0],navn);
+    if(svar!==null)x.svar(svar);
+    a.equal(x.fri(),svar==='',navn);a.deepEqual(await x.prøv(),svar===''?[1,1]:[0,0],navn);
+    if(svar==='1'){x.svar('2');a.ok(!x.fri());x.svar('');a.ok(x.fri())}
+    console.log('ok',navn);ant++
+  }
   const svar=new Function('ipcMain','send','setTimeout','clearTimeout',
     core.slice(core.indexOf('let flushed='),core.indexOf('const restart='))+';return {flush,sett:v=>lagret=v}')(
       ipc,()=>{},f=>setImmediate(f),clearImmediate);
