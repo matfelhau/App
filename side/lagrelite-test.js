@@ -21,7 +21,7 @@ function prøve(s={days:{},sess:[]},nå=start){
  const disk={
   readFile:async f=>{if(!M.has(f))throw Error('ENOENT');return M.get(f)},
   writeFile:async(f,t)=>{if(f===F+'.tmp'&&D.full)throw Error('ENOSPC');if(D.feil)throw Error(D.feil);M.set(f,t);steg.push(new Map(M));D.under?.()},
-  rename:async(f,g)=>{if(g===F&&D.låstFil)throw Error('EBUSY');if(D.lås)throw Error('EBUSY');a.ok(M.has(f));M.set(g,M.get(f));M.delete(f);steg.push(new Map(M))}
+  rename:async(f,g)=>{if(g===F&&D.låstFil)throw Error('EBUSY');if(D.lås||g===L&&D.litenLås)throw Error('EBUSY');a.ok(M.has(f));M.set(g,M.get(f));M.delete(f);steg.push(new Map(M))}
  };
  const ny=()=>lag(s,{fs:disk},F,class extends Date{static now(){return tid.nå}},D),x=ny();
  async function les(m=M){const t=m.get(F);return lag(s,{fs:{readFile:async f=>m.get(f)??''}},F,Date,D).les(t,JSON.parse(t))}
@@ -42,6 +42,14 @@ async function test(){
    const r=prøve();await r.x.skriv();r.s.n=2;
    if(feil==='EBUSY')r.D.lås=true;else r.D.feil=feil;
    await a.rejects(r.x.skriv(liten),new RegExp(feil));a.equal((await r.les()).n,undefined);a.equal(r.D.ant,1)
+ }
+ {
+   const r=prøve();await r.x.skriv();r.s.n=1;await r.x.skriv(true);const gammel=r.M.get(L);
+   r.D.litenLås=true;r.s.n=2;await r.x.skriv(true);
+   a.equal(r.M.get(L),gammel);a.equal((await r.les()).n,2);
+   r.D.kopi=true;r.s.n=3;await r.x.skriv(true);a.equal(r.D.ant,2);a.equal((await r.les()).n,3);
+   r.D.kopi=r.D.litenLås=false;await r.x.skriv();a.ok(!r.M.has(L));
+   r.s.n=4;await r.x.skriv(true);a.ok(r.M.has(L));a.equal((await r.les()).n,4)
  }
  for(const feil of ['låstFil','full']){
    const r=prøve();await r.x.skriv();const før=r.M.get(F);

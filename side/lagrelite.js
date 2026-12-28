@@ -56,8 +56,9 @@ async function litenSkriv(minutt){
   if(minutt&&own&&litenSum&&!kopi&&!litenFrist(nå)&&litenLagret===litenEndring){
     const t=litenTekst(store,litenFra);
     litenFinnes=true;
-    await litenBytt(litenFil(),await litenPakk(litenSum,litenFra,t));
-    return;
+    const pakke=await litenPakk(litenSum,litenFra,t);
+    try{await litenBytt(litenFil(),pakke);return}
+    catch{} // Bare minuttfilen kan være låst. Prøv hele filen med en gang.
   }
   // En gammel dag kan endres mens disken arbeider. Kvitter bare for det
   // som faktisk ble gjort før JSON.stringify, også når flere lagringer står i kø.
@@ -78,7 +79,8 @@ async function litenSkriv(minutt){
   }
   litenGrunn=st;litenTilbake=tilbake;
   litenLest=false;
-  await litenFjern();
+  // Hele filen er trygg. Behold litenFinnes ved feil og prøv ryddingen igjen senere.
+  try{await litenFjern()}catch{}
   litenTid=nå;litenDato=dato;litenFra=pluss(dato,-3);litenLagret=nr;
   if(own&&globalThis.crypto?.subtle)litenSum=await litenSha(t).catch(()=>'');
   if(kopi)await kopier(store,ny);
