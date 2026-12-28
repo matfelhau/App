@@ -24,6 +24,9 @@ const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');retu
   const stopp=await prov(()=>o.SKRIV['opptaknavn:']('aaaaaa|Neste'));
   ok('ingen fremdrift beholder listen, kopien og minnet',stopp instanceof Error&&kall===2&&paa()[0]?.navn===navn&&likListe()&&o.liste()[0].navn===navn);
   FS.writeSync=fs.writeSync;ok('kan prøve igjen',await o.SKRIV['opptaknavn:']('aaaaaa|Troll')===true&&paa()[0].navn==='Troll'&&likListe());
+  // Stjernen på et klipp: den huskes, og rydder ikke bort en annen økt enn før.
+  {const R=async hold=>{const F=[x('stjerne1',{type:'klipp',s:1e12,b:12e9}),x('gammel01',{s:11e11,b:12e9}),x('nyere001',{s:12e11,b:12e9})],før=paa();fs.writeFileSync(LISTE,JSON.stringify(F));fs.writeFileSync(LISTE+'.kopi',JSON.stringify(F));o=ny();if(hold)await o.SKRIV['opptakhold:']('stjerne1|1');const husket=paa()[0].hold;await o.SKRIV['opptakvalg:'](JSON.stringify({paa:false,plass:25}));await o._.rydd();const I=paa().map(y=>y.id).join();fs.writeFileSync(LISTE,JSON.stringify(før));fs.writeFileSync(LISTE+'.kopi',JSON.stringify(før));o=ny();return[husket,I]};
+    const uten=await R(false),med=await R(true);ok('stjernen på et klipp huskes',med[0]===1&&uten[0]===undefined,[uten,med]);ok('og endrer ikke hvilke økter som slettes',uten[1]===med[1]&&uten[1]==='stjerne1,nyere001',[uten,med])}
   // #112: to utsnitt med lik start, med omstart mellom
   const snitt=(a,b)=>o.SKRIV['opptaksnitt:'](JSON.stringify({id:'aaaaaa',a,b}));
   o=ny();await snitt(15,25);o=ny();await snitt(15,45);let K=paa().filter(y=>y.type==='klipp');ok('to utsnitt får hver sin id',K.length===2&&K[0].id!==K[1].id&&K[0].l===10&&K[1].l===30,K);
