@@ -1,10 +1,12 @@
 /* Sessions: kurven med månedene, visningen Month, og de lengste øktene i hvert spill. Settes inn foran start.js av build.py. */
 // mndSort er '' (måned for måned) eller 'timer' (mest først), og langN hvor mange spill Longest viser.
 let mndSort='',langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-mndgraf')==='1'}catch{} // mndGraf: kurven i stedet for strekene
-// Visningene ligger i sidehodet. Linjen under har tiden på døgnet, og helt til høyre valgene som bare gjelder visningen du er i.
+// Visningene ligger i sidehodet. Tiden på døgnet ligger i menyen med spillene. Linjen under har bare valgene som gjelder visningen du er i, og vises ikke uten.
 const oktVelger=()=>sideFaner('Sessions','oktvis2',oktV,[['','Weeks'],['mnd','Month'],['aar','Year'],['lengst','Longest'],['vaner','Habits'],['alle','All']]);
-const delVelger=()=>`<div class="ss" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
-const verktoy=()=>`<section class="okv2">${delVelger()}${oktV===''?ukevVelger():oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?oaVelger():''}</section>`;
+const delVelger=()=>`<div class="vk gvd" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
+const verktoy=()=>{const v=oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?oaVelger():'';return v&&`<section class="okv2">${v}</section>`};
+// Timene i hver måned, for linjen som viser måneden du ser på når du har rullet ned.
+const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=mkey(x.s);MSUM.set(k,(MSUM.get(k)||0)+delMin(x))}};
 // Ingen økter passer til valgene. De blir stående, så du ser hvorfor.
 function ingenOkter(S){
   const alle=S.filter(x=>!valgteS.length||valgteS.includes(x.n)),l=alle.reduce((a,x)=>!a||x.m>a.m?x:a,null);
@@ -12,7 +14,7 @@ function ingenOkter(S){
 }
 // S er alle øktene, eldst først. L er øktene for de valgte spillene, nyest først.
 function maneder(S,L){
-  if(!S.length)return'';const topp=verktoy()+(oktV==='aar'||oktV==='alle'||oktV==='vaner'||oktV==='lengst'&&langVis?'':mndKurve(S,L));if(oktV==='aar')return topp+oaSide(S,L);
+  if(!S.length)return'';mndSummer(L);const topp=verktoy();if(oktV==='aar')return topp+oaSide(S,L);
   return topp+(oktV==='mnd'?mndSide(S,L):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='vaner'?vaneSide(S,L):oktV==='lengst'?langVis?dagerSide(S,L):lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div><div class="okuw"><div class="okul">${ukedagV===null?uker(L):ukedagSide(L)}</div>${mndKant(S,L)}</div></div>`);
 }
 const mndForst=S=>mkey(S[0].s);
