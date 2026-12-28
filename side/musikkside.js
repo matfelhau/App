@@ -45,6 +45,7 @@ function msGrunnlag(H){
     (!s||s===H.s&&s.e===H.e&&s.m===H.m&&s.n===H.n&&(s.b||[]).length===H.b.length&&!(s.b||[]).some(([a,b],i)=>a!==H.b[i][0]||b!==H.b[i][1])))return H;
   return{lagring:saving,dager:store.days,S,ant:S.length,dag,logg,s,e:s?.e,m:s?.m,n:s?.n,b:(s?.b||[]).map(p=>p.slice())};
 }
+// Bare her fordeles hvert sekund på én aktivitet. Spill går foran kode.
 function msImens(P){
   const H=msGrunnlag(msFordelt);
   if(H.P?.length===P.length&&P.every((x,i)=>x===H.P[i]))return H.svar;

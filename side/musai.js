@@ -21,17 +21,18 @@ function maKoding(k,M){
 const maBiter=T=>{const U=[],R=loggSlaaI(T,1);for(let i=0;i<R.length;i+=2)U.push([R[i],R[i+1]]);return U};
 function maLedig(x,U,X){let m=0;maKutt(x,U,(s,e)=>{m+=e-s-maKutt({s,e},X)});return Math.max(0,m)}
 // Øktene med sangene sine, og sekunder per artist og sang. Jobber to økter samtidig, teller tiden én gang.
-function maRegn(a,b,X=maAktive(store.sess)){
+// På AI teller også arbeid under spill. Korte treff gir tid, men ikke egne sangrader.
+function maRegn(a,b){
   const S=store.lytt||[],O=new Map,A=new Map,T=new Map;let sek=0;
   for(let k=a;k>=b;k--){const n=key(dayAt(k)),M=lyDag(n);if(!M.length)continue;const alt=[];
-    for(const[id,{ak,T}]of maKoding(n,M)){alt.push(...T);const U=maBiter(T),V=M.map(x=>({...x,m:maLedig(x,U,X)})).filter(x=>x.m>0);if(!V.length)continue;const o=O.get(id)||{id,a:ak[0],w:ak[1],s:ak[2],L:[]};o.s=Math.min(o.s,ak[2]);o.L.push(...V);O.set(id,o)}
-    const U=maBiter(alt);for(const x of M){const m=maLedig(x,U,X);if(!m)continue;sek+=m;const[t,r]=S[x.i];A.set(r,(A.get(r)||0)+m);const q=T.get(x.i)||{i:x.i,t,a:r,n:0};q.n++;T.set(x.i,q)}}
+    for(const[id,{ak,T}]of maKoding(n,M)){alt.push(...T);const U=maBiter(T),V=M.map(x=>({...x,m:maKutt(x,U)})).filter(x=>x.m>=20);if(!V.length)continue;const o=O.get(id)||{id,a:ak[0],w:ak[1],s:ak[2],L:[]};o.s=Math.min(o.s,ak[2]);o.L.push(...V);O.set(id,o)}
+    const U=maBiter(alt);for(const x of M){const m=maKutt(x,U);if(!m)continue;sek+=m;const[t,r]=S[x.i];A.set(r,(A.get(r)||0)+m);if(m<20)continue;const q=T.get(x.i)||{i:x.i,t,a:r,n:0};q.n++;T.set(x.i,q)}}
   return{O:[...O.values()].sort((x,y)=>y.L.at(-1).s-x.L.at(-1).s),A,T:[...T.values()],sek};
 }
 // Musikken mens et spill var i gang i perioden, og hvilke sanger det var. Pausene i økta er ikke med.
 function maSpill(a,b,X=maAktive(store.sess)){
   const S=store.lytt||[],A=new Map,I=new Set;let sek=0;
-  for(let k=a;X.length&&k>=b;k--)for(const x of lyDag(key(dayAt(k)))){const m=maKutt(x,X);if(!m)continue;I.add(x.i);sek+=m;A.set(S[x.i][1],(A.get(S[x.i][1])||0)+m)}return{A,I,sek};
+  for(let k=a;X.length&&k>=b;k--)for(const x of lyDag(key(dayAt(k)))){const m=maKutt(x,X);if(!m)continue;if(m>=20)I.add(x.i);sek+=m;A.set(S[x.i][1],(A.get(S[x.i][1])||0)+m)}return{A,I,sek};
 }
 /* ---------- På fanen AI ---------- */
 let maHusk=null;
@@ -39,12 +40,12 @@ function maFelt(a,b){
   const hode=(u,x='')=>hdr('Music while Claude works',u,x);
   if(!lyPaa())return'';if(!store.lytt?.length)return own?`<section class="maf">${hode('The songs show up here when you play music while Claude Code is working')}</section>`:'';
   const H=msGrunnlag(maHusk);
-  if(H.a!==a||H.bak!==b||!H.R){const X=maAktive(store.sess);H.a=a;H.bak=b;H.R=maRegn(a,b,X);H.G=maSpill(a,b,X);maHusk=H}
-  const {R,G}=H,S=store.lytt;if(!R.O.length)return`<section class="maf">${hode('No songs while Claude worked in this period')}</section>`;
+  if(H.a!==a||H.bak!==b||!H.R){H.a=a;H.bak=b;H.R=maRegn(a,b);H.G=maSpill(a,b);maHusk=H}
+  const {R,G}=H,S=store.lytt;if(!R.sek)return`<section class="maf">${hode('No songs while Claude worked in this period')}</section>`;
   const beg=R.T.filter(q=>G.I.has(q.i)).length,topp=rank(R.A).filter(x=>x[0])[0],mest=R.T.sort((x,y)=>y.n-x.n)[0];
   const velg=`<div class="ss" role="group" aria-label="Show">${[['','By session'],['1','Against gaming']].map(([k,n])=>`<button data-do="mavis" data-id="${k}" aria-pressed="${maMot===!!k}">${n}</button>`).join('')}</div>`;
-  const under=[dur(R.sek/60),topp&&`mostly ${esc(topp[0])}`,mest.n>2&&`${esc(mest.t)} played ${mest.n} times`,beg&&`${beg} of ${fl(R.T.length,'song')} also in your games`].filter(Boolean).join(', ');
-  return`<section class="maf">${hode(under,velg)}${maMot?maDuell(R,G):maOkter(R.O,S)}</section>`;
+  const under=[dur(R.sek/60),topp&&`mostly ${esc(topp[0])}`,mest?.n>2&&`${esc(mest.t)} played ${mest.n} times`,beg&&`${beg} of ${fl(R.T.length,'song')} also in your games`].filter(Boolean).join(', ');
+  return`<section class="maf">${hode(under,velg)}${maMot?maDuell(R,G):R.O.length?maOkter(R.O,S):''}</section>`;
 }
 function maOkter(O,S){
   const V=maAlle?O:O.slice(0,MAVIS),M=Math.max(...V.map(o=>add(o.L.map(x=>x.m)))),når=t=>{const k=-until(key(t));return`${k>1&&k<7?fmt(dayAt(k),{weekday:'long'}):near(k)}, ${klok(t)}`};
