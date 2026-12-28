@@ -4,7 +4,7 @@ const del=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);sjekk(i>=0&&j>i);ret
 const lag=new Function('K','spor',`
   ${fs.readFileSync(__dirname+"/dekning.js","utf8")}
   const helMus=()=>true,helPenger=()=>true,helGacha=()=>true,reddMus=()=>{},reddPenger=()=>{},reddGacha=()=>{},has=Object.hasOwn;
-  const FILE='data',DIR='',KOPIER=['kopi'],lesFil=async()=>K,finnKopi=async()=>({d:K}),say=()=>{};
+  const t='',FILE='data',DIR='',KOPIER=['kopi'],lesFil=async()=>K,finnKopi=async()=>({d:K}),say=()=>{};
   const desk={fs:{copyFile:async()=>spor.push('skadet')}},kopier=async()=>spor.push('kopiert');let kopiT=1;
   ${del('const erObj=','async function load()')}
   return {helFil,les:async d=>{${del('if(d)delete d._med','else{\n    if(t!==null)')}return d}};

@@ -24,6 +24,9 @@ async function test(){
   const x=ny();delete x.installert;delete x.gpue;delete x.days[k].hs;const før=structuredClone(x);await rett(x,ny(),false);a.deepEqual(x,før);
   const y=ny();y.days[k].hs={0:null};y.installert=[['C',null]];y.gpue=[[900,null]];
   await rett(y);a.deepEqual(y.days[k].hs,{0:4});a.ok(!y.gpue&&!y.installert);
+  // Åpen tid for spill: et skadet stykke hentes fra kopien, det hele står, og et spill som mangler er slettet.
+  const med=A=>{const o=ny();o.days[k].aap=A;return o},å=med({A:[10,null,300,400],B:[5,9]});
+  await rett(å,med({A:[10,200],B:[5,9],C:[1,2]}));a.deepEqual(å.days[k].aap,{A:[10,200,300,400],B:[5,9]});
   console.log('OK: skadde felt, flytting, tvetydige treff, nyere rader og sletting');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

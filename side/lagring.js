@@ -1,14 +1,34 @@
 /* ---------- Lagring på PC-en ---------- */
 const OLD='~/AppData/Local/AltMulig/data.json';let DIR='~/AppData/Local/AltMulig',FILE=OLD;let saving=Promise.resolve(),lastSave=0,dirty=false;
 const gone=e=>e.message.startsWith('ENOENT');
-// Sikkerhetskopier: data-kopi.json ved hver oppstart, én for hver ukedag, én for hver av de tretten siste ukene (u) og én for hver måned i et år (m). Uken og måneden vi er i, følger med dag for dag. En kopi byttes aldri ut med noe som har mindre målt tid.
+// Sikkerhetskopier: data-kopi.json ved hver oppstart, én for hver ukedag, én for hver av de tretten siste ukene (u) og én for hver måned i et år (m). Uken og måneden vi er i, følger med dag for dag. Den siste plassen er reservert for en eldre kopi med mer målt tid.
 const tolk=t=>{try{const d=JSON.parse(t);return d&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)?d:null}catch{return null}},lesFil=async f=>{try{return tolk(await desk.fs.readFile(f,'utf8'))}catch{return null}};
-const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i),...Array.from({length:13},(_,i)=>'data-kopi-u'+i),...Array.from({length:12},(_,i)=>'data-kopi-m'+i)].map(n=>`/${n}.json`);
+const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i),...Array.from({length:13},(_,i)=>'data-kopi-u'+i),...Array.from({length:12},(_,i)=>'data-kopi-m'+i),'data-kopi-vern'].map(n=>`/${n}.json`);
 // Hovedprogrammet lager en kopi for hver ny utgave. De hentes fram når alt annet mangler, så de må også være med når noe slettes fra kopiene.
 const utgaveKopier=()=>{const F=[];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}return F};
 // kopiert er dagen de fire kopiene sist ble tatt. data-kopi.json tas i tillegg hver time, så en ødelagt fil på kvelden ikke koster hele dagen. Svikter det, prøves det igjen etter en time.
 let kopiert='',kopiFeil='',kopiT=0;
-async function kopier(d,alle=true){kopiT=Date.now();const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);for(const f of[KOPIER[0],...(alle?[KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]:[])]){const g=await lesFil(DIR+f);if(g&&(g.tilbake||0)===(d.tilbake||0)&&tyngde(g)>tyngde(d)+1)continue;try{await desk.fs.copyFile(FILE,DIR+f);if(f===KOPIER[0])kopiFeil=''}catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}}if(alle)kopiert=key(nå)}
+async function kopier(d,alle=true,t,kan=()=>true){
+  if(litenLest)return;
+  if(!helFil(d)){kopiFeil='The current file couldn’t be checked.';return}
+  kopiT=Date.now();const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);
+  let vernFeil='';
+  for(const f of[KOPIER[0],...(alle?[KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]:[])]){
+    try{
+      let g,r;
+      try{r=await desk.fs.readFile(DIR+f,'utf8');g=tolk(r)}catch(e){if(!gone(e))throw e}
+      if(g&&(g.tilbake||0)===(d.tilbake||0)&&ksMer(g,d)&&helFil(g)){
+        // Kan ikke den eldre kopien tas vare på, blir den stående der den er.
+        try{if(!await ksVern(g,DIR+f,r,kan))continue}catch(e){vernFeil=grunn(e);continue}
+      }
+      t??=await desk.fs.readFile(FILE,'utf8');
+      if(!kan()||!await ksBytt(DIR+f,t,kan))return;
+      if(f===KOPIER[0])kopiFeil=''
+    }catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}
+  }
+  if(vernFeil){kopiFeil=vernFeil;kopiT=Date.now()-59*6e4;return} // prøv de samme plassene igjen om ett minutt
+  if(alle)kopiert=key(nå)
+}
 const kopiTid=()=>Math.abs(Date.now()-kopiT)>=36e5;
 async function finnKopi(){ // den kopien som går lengst fram i tid, og så den med mest målt. En kopi uten målt tid kan ha snarveier og valg, og teller også
   const F=[...KOPIER,...utgaveKopier()];
@@ -34,7 +54,7 @@ function reddDager(D,K={}){
     if(x.ai!==undefined&&!Array.isArray(x.ai))x.ai=g?.ai?[...g.ai]:[]}
 }
 // Det samme gjelder øktene: hver må ha et spill, en start, en slutt og en lengde. Slutt eller lengde som mangler, regnes ut av den andre. Resten hentes fra kopien, men aldri flere enn det som er borte.
-const helOkt=x=>erObj(x)&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0]));
+const helOkt=x=>erObj(x)&&(x.ap===undefined||erObj(x.ap)&&Object.values(x.ap).every(t=>Number.isFinite(t)&&t>=0))&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0]));
 // Typen og stien til hvert program. Er kartet blitt en liste, forsvinner nye spill når det lagres, så da er det skadet selv om den er tom. Det som er borte, hentes fra kopien, ellers spørres det etter som for et nytt program.
 const helApp=x=>erObj(x)&&(x.c===undefined||typeof x.c==='string'),helApps=d=>d.apps===undefined||erObj(d.apps)&&Object.values(d.apps).every(helApp);
 function reddApps(d,K){
@@ -50,7 +70,7 @@ function helBiter(L){
 }
 const loggListe=n=>v=>Array.isArray(v)&&v.length===n&&v.every(loggTall),loggTre=loggListe(3),loggFem=loggListe(5),loggAatte=loggListe(8);
 const loggTime=(v,k)=>/^(1?\d|2[0-3])$/.test(k)&&loggTall(v);
-const loggFelt={f:helBiter,akt:helBiter,mic:loggTall,cam:loggTall,v:loggTall,mt:loggTall,mp:loggTall,
+const loggFelt={f:helBiter,aap:helBiter,akt:helBiter,mic:loggTall,cam:loggTall,v:loggTall,mt:loggTall,mp:loggTall,
   l:v=>Array.isArray(v)&&v.length===7&&v.every(Number.isFinite),
   ak:v=>Array.isArray(v)&&v.length===4&&['c','x'].includes(v[0])&&typeof v[1]==='string'&&Number.isFinite(v[2])&&v[2]>0&&Number.isFinite(v[3])&&v[3]>0,
   kl:v=>Array.isArray(v)&&v.length===5&&v.slice(0,4).every(loggTall)&&Array.isArray(v[4])&&v[4].every(loggTall),
@@ -214,7 +234,7 @@ function reddLogg(d,K){
       if(ok(M[n],n))continue;
       const b=has(B,n)?B[n]:undefined;
       if((f==='o'||f==='my'&&n==='s')&&erObj(M[n]))M[n]=rett(M[n],b,loggTall);
-      else if((f==='f'||f==='akt')&&Array.isArray(M[n])&&M[n].length)M[n]=reddBiter(M[n],b,true).flat();
+      else if((f==='f'||f==='aap'||f==='akt')&&Array.isArray(M[n])&&M[n].length)M[n]=reddBiter(M[n],b,true).flat();
       else if(ok(b,n))M[n]=structuredClone(b);
       if(!ok(M[n],n))delete M[n];
     }
@@ -241,6 +261,12 @@ function reddOkter(d,K){
   // Ved en hel økt fra kopien må også friske sangnumre knyttes til hovedfilens tabell.
   const hent=x=>x.mu===undefined?{...x}:{...x,mu:null};
   if(d.sess===undefined)return;const k=Array.isArray(K?.sess)?K.sess.filter(helOkt):[];if(!Array.isArray(d.sess)){d.sess=k.map(hent);return}
+  // Ikke fyll på programmer som er fjernet med vilje. Hent bare skadde rader fra en entydig økt.
+  for(const x of d.sess)if(erObj(x)&&x.ap!==undefined&&!helOkt(x)){
+    const lik=y=>y?.n===x.n&&y.s===x.s&&y.e===x.e,treff=k.filter(lik),ap=treff.length===1&&d.sess.filter(lik).length===1?treff[0].ap:null;
+    if(!erObj(x.ap)){if(ap)x.ap={...ap};else delete x.ap}
+    else for(const [n,t] of Object.entries(x.ap))if(!Number.isFinite(t)||t<0){if(ap&&Object.hasOwn(ap,n))x.ap[n]=ap[n];else delete x.ap[n]}
+  }
   const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
   if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte).map(hent));d.sess=L.sort((a,b)=>a.s-b.s);
 }
@@ -262,11 +288,11 @@ function feltSkadet(d,K){
 async function load(){
   await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
-  let d=t===null?null:tolk(t),k=null;
+  let d=await litenLes(t,t===null?null:tolk(t)),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
-  if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
+  if(d)delete d._med;let friskStart=false;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
   if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddDekning(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
-  else if(d)await kopier(d);
+  else if(d){friskStart=!!d.imported;await kopier(d,true,t)}
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
     k=await finnKopi();if(k){d=k.d;reddDager(d.days);reddOkter(d);reddApps(d);const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
@@ -278,15 +304,39 @@ async function load(){
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   // Et kjent spill som ble målt under navnet på programfilen før MAYA kjente det igjen, får tiden sin på det riktige navnet.
   for(const g of Object.keys(s.apps)){const a=s.apps[g],n=has(GAMES,g.toLowerCase())?GAMES[g.toLowerCase()]:'';if(a?.c==='Annet'&&!a.u&&n&&n!==g){flyttSpill(s,g,n);if(s.apps[n]&&!s.apps[n].u)s.apps[n].c='Spill'}}
-  store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();oktMangler();prLes();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;verdenStart();
+  ksRens(s);store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();oktMangler();prLes();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;verdenStart();
   setTimeout(()=>hverFor(stTikk,tnTikk)); // Tilkoblingene leses med en gang. Ellers sto de som ikke koblet til i opptil ti sekunder, til den første runden.
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
     for(const x of o.sessions||[]){if(!x.n||!(x.m>0)||!x.s)continue;c++;store.sess.push({n:x.n,s:x.s,e:x.s+x.m*6e4,m:x.m});if(!has(store.apps,x.n))store.apps[x.n]={c:'Spill'};for(let t=x.s,slutt=x.s+x.m*6e4;t<slutt;){const neste=Math.min(slutt,new Date(t).setMinutes(60,0,0)),d=day(t),m=(neste-t)/6e4;d.a[x.n]=(has(d.a,x.n)?d.a[x.n]:0)+m;d.h[new Date(t).getHours()]+=m;t=neste}}
     store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Imported ${fl(c,'session')} from Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
-  save();
+  // En import, redning eller gjenoppretting skal fortsatt skrives med en gang.
+  save(friskStart&&starting&&!dirty&&!litenLest&&!litenFinnes&&!kopiFeil?'start':undefined);
 }
+// Den første hele skrivingen kan deles frem til øyeblikksbildet tas.
+// Nye kall (også ved avslutning) slipper den straks gjennom og får samme svar.
+let startKø=null;
 // Svarer true når dataene ligger på disken, ellers false.
 // Andelene i et fond lagres nøyaktig. Ellers ville kursen flyttet seg litt hver gang fila leses inn.
-function save(){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u)));await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v}),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);{const ny=kopiert!==key(Date.now());if(kopiTid()||ny&&!kopiFeil)await kopier(store,ny)}lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying',k:['Try again','lagre']});return false})}
+function lagreTekst(s){const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u)));return JSON.stringify(s,function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v})}
+function save(slag){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();
+  if(startKø){
+    startKø.klar();
+    if(startKø.s===store)return saving;
+    startKø=null
+  }
+  const kø=slag==='start'?{s:store}:null;
+  if(kø){
+    startKø=kø;
+    kø.vent=new Promise(ok=>{
+      kø.klar=ok;
+      if(globalThis.scheduler?.postTask)scheduler.postTask(ok,{priority:'background',delay:150}).catch(ok);
+      else ok()
+    })
+  }
+  return saving=saving.then(async()=>{
+    if(kø)await kø.vent;
+    try{await desk.fs.mkdir(DIR,{recursive:true})}finally{if(kø&&startKø===kø)startKø=null}
+    if(kø&&kø.s!==store)return false;
+    await litenSkriv(slag==='minutt');lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying',k:['Try again','lagre']});return false})}
 
