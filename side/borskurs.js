@@ -78,8 +78,8 @@ function bkDager(n){
   return{i0,D:N.map((k,i)=>i<i0?null:{k,av:bkAv(k),pause:bkPause(k),liv:levende(k),ny:myPaa(k)&&levende(k),ud:(from(k).getDay()+6)%7})};
 }
 // Den ekte prisen på et klokkeslett den dagen.
-function bkBane(K,g,k,S){
-  const P=K.get(g)||[],i=P.length-1-dgSiden(k),s=K.st?.get(g)?.[i],m=dagBit(g,k,S);if(!s)return Object.assign(()=>P[i]??BK.NY,{okter:m.okter,m});
+function bkBane(K,g,k,S,graf){
+  const P=K.get(g)||[],i=P.length-1-dgSiden(k),s=K.st?.get(g)?.[i],m=dagBit(g,k,S,graf);if(!s)return Object.assign(()=>P[i]??BK.NY,{okter:m.okter,m});
   if(bkAv(k)){const p=Math.max(1,s.L*Math.exp(s.S));return Object.assign(()=>p,{okter:m.okter,m})}
   const fro=bkFro(g,k),pause=bkPause(k),a=+from(k);return Object.assign(T=>bkPris(s,m(T)+bkTillegg(g,k,(T-a)/1e3),dagdel(T,k),fro,pause),{okter:m.okter,m});
 }

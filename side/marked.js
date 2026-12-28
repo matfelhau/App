@@ -5,12 +5,20 @@
 let ddK='',ddA=0,ddB=1;const dagdel=(T,k=key(T))=>{if(k!==ddK){ddK=k;ddA=+from(k);ddB=+from(pluss(k,1))}return Math.max(0,Math.min(1,(T-ddA)/(ddB-ddA)))},tre=x=>x.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3}),kr3=x=>Math.round(x*1000)/1000;
 let pSist={g:'',v:0,t:0};
 // Minuttene av et spill som var spilt den dagen fram til et klokkeslett. Øktene gir formen, og dagens tall gir summen.
-function dagBit(g,k,S=store.sess.filter(x=>x.n===g)){
-  const a=+from(k),b=+from(pluss(k,1)),M=has(store.days[k]?.a||{},g)?store.days[k].a[g]:0,L=S.filter(x=>x.e>a&&x.s<b).map(x=>({x,v:x.m/Math.max(1,aktiv(x,x.s,x.e)),s:Math.max(a,x.s),e:Math.min(b,x.e)})),til=T=>L.reduce((s,o)=>s+(T>o.s?aktiv(o.x,o.s,Math.min(T,o.e))*o.v:0),0),tot=til(b);
-  return Object.assign(T=>tot>.01?M*Math.min(1,til(T)/tot):T>=Math.min(b,Date.now())?M:0,{okter:L.length,M});
+// Med graf=true får også programmer formen sin. De har ingen økter, så uten den ligger alle minuttene på slutten av dagen. Bare for det som tegnes: handlene bruker prisen nå.
+function dagBit(g,k,S=store.sess.filter(x=>x.n===g),graf=false){
+  const a=+from(k),b=+from(pluss(k,1)),M=has(store.days[k]?.a||{},g)?store.days[k].a[g]:0,L=S.filter(x=>x.e>a&&x.s<b).map(x=>({x,v:x.m/Math.max(1,aktiv(x,x.s,x.e)),s:Math.max(a,x.s),e:Math.min(b,x.e)})),til=T=>L.reduce((s,o)=>s+(T>o.s?aktiv(o.x,o.s,Math.min(T,o.e))*o.v:0),0),tot=til(b),F=graf&&M&&!(tot>.01)?progForm(g,k):null;
+  return Object.assign(T=>F?M*F(T):tot>.01?M*Math.min(1,til(T)/tot):T>=Math.min(b,Date.now())?M:0,{okter:L.length,M});
+}
+// Hvor stor del av dagens minutter i et program som var brukt fram til et klokkeslett. days[k].t har minuttene i hver time, og days[k].f når det lå foran. Null når ingen av dem finnes.
+function progForm(g,k){
+  const d=store.days[k],D=from(k),kl=i=>+new Date(D.getFullYear(),D.getMonth(),D.getDate(),i),nå=Date.now(),L=[],F=[],f=loggSlaaI(bkListe(d?.f,g),0),t=d?.t&&has(d.t,g)?d.t[g]:null;for(let i=0;i<f.length;i+=2)F.push([+D+f[i]*1e3,Math.min(nå,+D+f[i+1]*1e3)]);
+  if(t)for(const i in t){const a=kl(+i),b=Math.min(nå,kl(+i+1)),m=t[i];if(!(m>0)||b<=a)continue;const B=F.map(([x,y])=>[Math.max(a,x),Math.min(b,y)]).filter(([x,y])=>y>x),v=add(B.map(([x,y])=>y-x));if(v>=m*3e4)for(const[x,y]of B)L.push([x,y,m*(y-x)/v]);else L.push([a,b,m])}
+  else for(const[x,y]of F)if(y>x)L.push([x,y,(y-x)/6e4]);
+  const sum=add(L.map(o=>o[2]));return sum>.01?T=>Math.min(1,L.reduce((s,[x,y,m])=>T>x?s+m*Math.min(1,(T-x)/(y-x)):s,0)/sum):null;
 }
 // Den ekte prisen på et klokkeslett. K er prisene ved slutten av hver dag, der den siste er nå.
-function prisBane(K,g,k,S){if(nyKurs(k))return bkBane(K,g,k,S);const P=K.get(g)||[],s=(P[P.length-2-dgSiden(k)]??10)-10,m=dagBit(g,k,S),fall=hviler(k)?0:.07;return Object.assign(T=>10+s*(1-fall*dagdel(T,k))+m(T)*.1,{okter:m.okter})}
+function prisBane(K,g,k,S,graf){if(nyKurs(k))return bkBane(K,g,k,S,graf);const P=K.get(g)||[],s=(P[P.length-2-dgSiden(k)]??10)-10,m=dagBit(g,k,S,graf),fall=hviler(k)?0:.07;return Object.assign(T=>10+s*(1-fall*dagdel(T,k))+m(T)*.1,{okter:m.okter})}
 const dgSiden=k=>-until(k);
 /* ---------- Selg av seg selv ---------- */
 const selgved=()=>store.selgved&&typeof store.selgved==='object'?store.selgved:{},selgFjern=g=>{if(!has(selgved(),g))return;delete store.selgved[g];if(!Object.keys(store.selgved).length)delete store.selgved};
