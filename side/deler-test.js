@@ -2,6 +2,9 @@
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/nyere-test.js','utf8'),i=felles.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=felles.slice(0,i).replace('(async()=>{const b','const b')+`
 const L=Object.fromEntries(Array.from({length:20},(_,k)=>[dag(k),{Alfa:60,Beta:40}])),sann=ms=>new Promise(r=>setTimeout(r,ms));
+{ // Rullefeltet: ett felles utseende. Skrives scrollbar-width:thin eller scrollbar-color noe sted, tegner Windows sitt eget med piler der.
+  const R=fs.readdirSync(__dirname).filter(f=>/\\.css$/.test(f)||/\\.js$/.test(f)&&!/-test\\.js$/.test(f)).filter(f=>/scrollbar-width:(?!none)|scrollbarWidth|scrollbar-color/.test(fs.readFileSync(__dirname+'/'+f,'utf8').replace(/\\/\\*[^]*?\\*\\//g,'')));
+  ok('rullefeltet er vårt eget overalt',!R.length&&/::-webkit-scrollbar-button\\{display:none/.test(fs.readFileSync(__dirname+'/index.html','utf8')),R)}
 await Promise.all([
 async()=>{ // Nedtrekkslistene tegnes av oss, og ikke av Windows
   const p=await apne(data(L,{apps:sp('Alfa','Beta')}),'pc-tid'),åpen=()=>p.evaluate(()=>!!document.querySelector('select:open'));
@@ -20,7 +23,7 @@ async()=>{ // Tre høyder og én blåfarge på alle sidene, i lyst og mørkt
   const S=Array.from({length:12},(_,k)=>{const s=Date.parse(dag(k)+'T18:00:00+01:00');return{n:'Alfa',s,e:s+36e5,m:60}}),p=await apne(data(L,{apps:sp('Alfa','Beta'),sess:S,links:[{id:'a',n:'Steam',u:'app:x.Steam',g:'Spillkveld'}]}),'oversikt'),farger=new Set;
   const se=async navn=>{const r=await p.evaluate(()=>{const ut=[],blå=[];for(const e of document.querySelectorAll('.bt,.ss,.in,.vk button,.kpl,.lx,select.st')){const b=e.getBoundingClientRect(),s=getComputedStyle(e);if(!b.width||e.matches('textarea'))continue;const h=Math.round(parseFloat(s.height));if(![28,34,42].includes(h)&&!e.closest('.pea,.ukb,.tett,.gdf'))ut.push(e.className+' '+h+' '+e.textContent.trim().slice(0,20));if(e.matches('.bk,.ba,.vk [aria-pressed=true]'))blå.push(s.backgroundColor);if(![s.borderTopLeftRadius].every(x=>x==='3px'))ut.push('hjørne '+e.className)}return[ut,blå]});ok('tre høyder: '+navn,!r[0].length,r[0].slice(0,6));r[1].forEach(x=>farger.add(x))};
   for(const s of['oversikt','spill','pc-tid','okter','samlekort','snarveier','innstillinger','challenges']){await p.gå(s);await se(s)}
-  for(const f of['market','league','fantasy','pass']){await p.click('[data-do=fane][data-id='+f+']');await p.clock.runFor(150);await se(f)}
+  for(const f of['market','league','fantasy']){await p.click('[data-do=fane][data-id='+f+']');await p.clock.runFor(150);await se(f)}
   await p.gå('spill');for(const f of['ko','tid','bilder'])if(await p.locator('[data-do=sfane][data-id='+f+']').count()){await p.click('[data-do=sfane][data-id='+f+']');await p.clock.runFor(150);await se(f)}
   for(const[s,å,vent]of[['pc-tid','#per','.pem'],['okter','#gvelg','.gvl'],['okter','[data-do=datoapne]','.gdk'],['samlekort','.ktk button','.ktm']]){await p.gå(s);if(!await p.locator(å).count())continue;await p.locator(å).first().click();await p.clock.runFor(150);ok('menyen er åpen: '+å,await p.locator(vent).count()===1);await se('menyen '+å);if(vent==='.gvl')ok('én hake per spill',await p.$$eval('.gvl button',B=>B.every(b=>['none','normal'].includes(getComputedStyle(b,'::after').content))));if(vent==='.pem'){await p.click('[data-do=permodus][data-id=m]');await p.clock.runFor(100);await se('månedene')}await p.keyboard.press('Escape')}
   await p.gå('snarveier');await p.click('[data-do=newlink]');await p.clock.runFor(100);await se('dialog');ok('én blåfarge',farger.size===1,[...farger]);await p.context().close()},

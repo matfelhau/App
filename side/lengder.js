@@ -22,7 +22,7 @@ function lnListe(L){
 // Halvparten av øktene ligger innenfor streken. Alle strekene har samme målestokk.
 function lnHvert(N,A){
   const R=N.map(n=>{const S=A.filter(x=>x.n===n).map(x=>x.m).sort((a,b)=>a-b);return{n,k:S.length,a:lnDel(S,.25),m:lnDel(S,.5),b:lnDel(S,.75)}}).filter(r=>r.k>=3).slice(0,4),M=Math.max(60,...R.map(r=>r.b))*1.15;
-  return hdr(N.length>1?'Each game':'A usual session',N.length>1?'What a session usually looks like':'The last 12 weeks')+(R.map(r=>{const a=dur(r.a),b=dur(r.b);return`<div class="lnh" style="--q:${spillfarge(r.n)}"><div>${ico(r.n)}<b class="el">${tilSpill(r.n)}</b><span>${dur(r.m)}</span></div><u aria-hidden="true"><i style="left:${(r.a/M*100).toFixed(1)}%;width:${Math.max(1.5,(r.b-r.a)/M*100).toFixed(1)}%"></i></u><p class="m">${a===b?`Mostly ${a}`:`Mostly between ${a} and ${b}`}</p></div>`}).join('')||empty('Shows up after three sessions in a game.'));
+  return hdr(N.length>1?'Each game':'A usual session',N.length>1?'':'The last 12 weeks')+(R.map(r=>{const a=dur(r.a),b=dur(r.b);return`<div class="lnh" style="--q:${spillfarge(r.n)}"><div>${ico(r.n)}<b class="el">${tilSpill(r.n)}</b><span>${dur(r.m)}</span></div><u aria-hidden="true"><i style="left:${(r.a/M*100).toFixed(1)}%;width:${Math.max(1.5,(r.b-r.a)/M*100).toFixed(1)}%"></i></u><p class="m">${a===b?`Mostly ${a}`:`Mostly between ${a} and ${b}`}</p></div>`}).join('')||empty('Shows up after three sessions in a game.'));
 }
 document.addEventListener('change',e=>{if(e.target.id!=='lnspill')return;lnSpill=e.target.value;lnValgt=-1;lnAlle=false;draw();$('lnspill')?.focus({preventScroll:true})});
 addEventListener('hashchange',()=>{lnValgt=-1;lnAlle=false});

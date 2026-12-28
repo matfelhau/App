@@ -18,7 +18,7 @@ function kveldFor(k){
 }
 function kveldBoks(k){
   const S=kveldFor(k);if(S.length<2||delV||valgteS.length)return'';const a=S[0].s,b=Math.max(...S.map(x=>x.e)),m=add(S.map(x=>x.m)),G=perSpill(S),pause=Math.max(0,(b-a)/6e4-m);
-  return`<div class="kvo"><div class="t"><div><b>The whole evening</b><span class="m">${klok(a)} to ${S.some(pagar)?'now':klok(b)}</span></div><span class="sg">${G.slice(0,4).map(g=>ico(g[0])).join('')}</span></div><div class="kvs" aria-hidden="true">${S.map(x=>`<i style="left:${((x.s-a)/(b-a)*100).toFixed(2)}%;width:${((x.e-x.s)/(b-a)*100).toFixed(2)}%;background:${spillfarge(x.n)}"></i>`).join('')}</div><p><b>${dur(m)} in ${fl(G.length,'game')}</b>${pause>=1?` <span class="m">${dur(pause)} of breaks</span>`:''}</p></div>`;
+  return`<div class="kvo"><div class="t"><div><a class="kvoa" href="#kveld/${k}"><b>The whole evening</b>${ic('chevron-right')}</a><span class="m">${klok(a)} to ${S.some(pagar)?'now':klok(b)}</span></div><span class="sg">${G.slice(0,4).map(g=>ico(g[0])).join('')}</span></div><div class="kvs" aria-hidden="true">${S.map(x=>`<i style="left:${((x.s-a)/(b-a)*100).toFixed(2)}%;width:${((x.e-x.s)/(b-a)*100).toFixed(2)}%;background:${spillfarge(x.n)}"></i>`).join('')}</div><p><b>${dur(m)} in ${fl(G.length,'game')}</b>${pause>=1?` <span class="m">${dur(pause)} of breaks</span>`:''}</p></div>`;
 }
 /* ---------- Høyreklikk ---------- */
 // Det samme på streken, i den åpne dagen og på siden for økta.

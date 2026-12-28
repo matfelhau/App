@@ -76,7 +76,7 @@ function rekkene(){
 }
 const tilbakeTid='<button class="bt" data-do="tallv" data-id="">Back to hours</button>';
 function rekkeGraf(){
-  const R=rekkene().filter(r=>r.n>1),n=Math.max(27,Math.min(364,age())),best=Math.max(0,...R.map(r=>r.n)),x=k=>(n-k+.0)/(n+1)*100,M=[];if(!R.length)return hdr('Days in a row','Two days with a game is a row',tilbakeTid)+empty('Shows up when you have played two days in a row.');
+  const R=rekkene().filter(r=>r.n>1),n=Math.max(27,Math.min(364,age())),best=Math.max(0,...R.map(r=>r.n)),x=k=>(n-k+.0)/(n+1)*100,M=[];if(!R.length)return hdr('Days in a row','',tilbakeTid)+empty('Shows up when you have played two days in a row.');
   for(let d=new Date(+dayAt(n)),m=new Date(d.getFullYear(),d.getMonth()+1,1);m<=new Date;m=new Date(m.getFullYear(),m.getMonth()+1,1))M.push(m);const hopp=Math.ceil(M.length/6),spenn=r=>r.b?pspenn(key(dayAt(r.a)),key(dayAt(r.b))):`${fmt(dayAt(r.a),SH)} to today`,mest=r=>rank(group(r.a,r.b,'c:Spill','a'))[0]?.[0]||'';
   const T=[...R].sort((a,b)=>b.n-a.n||a.b-b.b).slice(0,5);return hdr('Days in a row',`${fl(R.length,'row')} in the last ${n>=364?'12 months':n+1+' days'}`,tilbakeTid)+`<div class="rkl"><div>${R.map(r=>{const a=Math.min(n,r.a);return`<i class="${r.n===best?'best':''}" tabindex="0" role="img" style="left:${x(a)}%;width:${(a-r.b+1)/(n+1)*100}%" data-tip="${esc(`${fl(r.n,'day')}\n${spenn(r)}\n\u0001${mest(r)}\tmost played`)}"></i>`}).join('')}</div><div aria-hidden="true">${M.map((m,i)=>i%hopp?'':`<s style="left:${x(-until(key(m)))}%">${fmt(m,{month:'short'})}</s>`).join('')}</div></div>
   <div class="rkt">${T.map(r=>`<div>${ico(mest(r))}<div><b>${fl(r.n,'day')}</b><span class="m">${spenn(r)}</span></div>${r.n===best?tag('Record','bl'):''}</div>`).join('')}</div>`;

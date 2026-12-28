@@ -1,9 +1,9 @@
 /* Sessions: én linje per dag, samlet i uker under samme klokke, og en kurve med måneder å hoppe til. Settes inn foran app.js av build.py. */
-// apen er dagen som er foldet ut, valgteS spillene som vises (tom er alle), delV delen av døgnet ('18', eller '1020-1290' i minutter når du har dratt på klokka), og oktV visningen: '' er uker, 'mnd' en måned og 'lengst' de lengste.
+// apen er dagen som er foldet ut, valgteS spillene som vises (tom er alle), delV delen av døgnet ('18', eller '1020-1290' i minutter når du har dratt på klokka), og oktV visningen: '' er uker, 'mnd' en måned, 'aar' et år, 'lengst' de lengste og 'alle' tabellen.
 let apen=null,valgteS=[],gApen=false,delV='',oktV='';
 // Denne uka og forrige står åpne, og eldre uker er én linje. ukeOp er det du har åpnet og lukket selv, og ukeKun uka du ble sendt til fra et annet sted.
 let ukeOp=new Map,ukeKun='';
-const ukeErOp=u=>ukeOp.has(u)?ukeOp.get(u):ukeKun?u===ukeKun:dagerSiden(u)<14,ukeBare=k=>{ukeOp=new Map;ukeKun=k?mandag(+from(k)):''};
+const ukeErOp=u=>ukeOp.has(u)?ukeOp.get(u):ukeKun?u===ukeKun:dagerSiden(u)<14,ukeBare=k=>{ukedagV=null;if(k)ukeVis='';ukeOp=new Map;ukeKun=k?mandag(+from(k)):''};
 const DELER=[['','All day'],['0','Night'],['6','Morning'],['12','Afternoon'],['18','Evening']];
 // Valgt del av døgnet som [fra, til] i minutter, eller null for hele.
 const delTid=()=>!delV?null:delV.includes('-')?delV.split('-').map(Number):[+delV*60,+delV*60+360];
@@ -44,13 +44,13 @@ function uker(L,A=L){
   // Dagen står åpen fra start bare når det er den første dagen med spill.
   if(apen===null)apen=D.size===1&&A.length===L.length?[...D.keys()][0]:'';else if(apen&&!D.get(apen)?.length&&slettet?.k!==apen)apen='';
   const første=[mandag(+from([...D.keys()].sort()[0])),...(ukeKun?[ukeKun]:[])].sort()[0],denne=mandag(Date.now()),U=[];for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);while(U.length>1&&!uM.has(U[0])&&slettet?.u!==U[0]&&!harMaalt(U[0]))U.shift();
-  const til=Math.max(NUKER(),apen?U.indexOf(mandag(+from(apen)))+1:0,ukeKun?U.indexOf(ukeKun)+1:0),V=U.slice(0,til),pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),top=Math.max(1,...V.map(u=>delSum(uM.get(u)||[])));
+  const til=Math.max(NUKER(),apen?U.indexOf(mandag(+from(apen)))+1:0,ukeKun?U.indexOf(ukeKun)+1:0),V=U.slice(0,til),pg=L.find(pagar),na=x=>x===pg,rek=rekorder();
   const ramR=eoRammer(V.filter(ukeErOp).flatMap(u=>uM.get(u)||[]));
   return V.map(u=>{const S=uM.get(u)||[],sum=delSum(S);
-    if(!ukeErOp(u))return`<section class="ukf"><button data-do="ukeapen" data-id="${u}" data-k="${pluss(u,6)>nå?nå:pluss(u,6)}" aria-expanded="false" ${S.length?'':'disabled'} aria-label="${ukeTittel(u)}, ${S.length?dur(sum):'no games'}"><b>${ukeTittel(u)}</b><i><u style="width:${(sum/top*100).toFixed(1)}%"></u></i>${ukeSpill(perSpill(S),sum)}${ic('chevron-down')}</button></section>`;
+    if(!ukeErOp(u))return`<section class="ukf"><button data-do="ukeapen" data-id="${u}" data-k="${pluss(u,6)>nå?nå:pluss(u,6)}" aria-expanded="false" ${S.length?'':'disabled'} aria-label="${ukeTittel(u)}, ${S.length?dur(sum):'no games'}"><b>${ukeTittel(u)}</b>${ukeStripe(u,S)}${ukeSpill(perSpill(S),sum)}${ic('chevron-down')}</button></section>`;
     const R=[];for(let i=6;i>=0;i--){const k=pluss(u,i);if(k>nå)continue;const Q=D.get(k);if(Q)R.push([k,Q]);else if(!valgteS.length&&!delV&&maaltDag(k))R.push([k,[]])}
     const live=S.includes(pg)&&okLive(pg,sum),gml=dagerSiden(u)>=14;
-    return`<section class="uk" data-k="${R[0]?.[0]||pluss(u,6)}" data-uke="${u}"><div class="t">${gml||ukeOp.has(u)?`<h2><button data-do="ukeapen" data-id="${u}" aria-expanded="true">${ukeTittel(u)}${ic('chevron-down')}</button></h2>`:`<h2>${ukeTittel(u)}</h2>`}${motVanlig(u,A)}${ukeSpill(perSpill(S),sum,live)}<button class="bt" data-do="uke" data-id="${u}">See the week</button></div>${R.length?`
+    return`<section class="uk" data-k="${R[0]?.[0]||pluss(u,6)}" data-uke="${u}"><div class="t">${gml||ukeOp.has(u)?`<h2><button data-do="ukeapen" data-id="${u}" aria-expanded="true">${ukeTittel(u)}${ic('chevron-down')}</button></h2>`:`<h2>${ukeTittel(u)}</h2>`}${motVanlig(u,A)}${ukeSpill(perSpill(S),sum,live)}<button class="bt" data-do="uke" data-id="${u}">See the week</button></div>${ukeVis==='spill'?ukeSpillene(u,S):R.length?`
     <div class="ak" aria-hidden="true"><i></i><div class="akl" title="Drag to choose a time">${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div><i></i><i></i><i></i></div>
     ${R.map(([k,S])=>ukeRad(k,S,L,D,na,rek,pg,ramR)).join('')}`:''}</section>`}).join('')+(V.length<U.length?'<section><button class="bt" data-do="more">Show more</button></section>':'');
 }
@@ -58,7 +58,7 @@ const maaltDag=k=>!!store.days[k]&&add(Object.values(store.days[k].a))>=1,harMaa
 function ukeRad(k,S,L,D,na,rek,pg,ramR){
   const a=+from(k),b=+from(pluss(k,1)),P=t=>(Math.max(a,Math.min(b,t))-a)/(b-a)*100,q=dagerSiden(k),op=k===apen,I=L.filter(x=>x.e>a&&x.s<b).sort((x,y)=>(y.e-y.s)-(x.e-x.s)),sum=delSum(S),SP=perSpill(S).map(x=>x[0]),v=delTid();
   const blokk=(x,s,e,svak)=>e>s?`<i data-do="oktmrk" data-id="${mid(x)}" data-okt="${mid(x)}" data-n="${esc(x.n)}" class="${svak?'svak ':''}${na(x)&&!svak?'okn ':''}${oktMrk===JSON.stringify([x.s,x.n])?'okm':''}" style="left:${P(s)}%;width:${P(e)-P(s)}%;--t:${spillfarge(x.n)}">${svak||x.s<a?'':eoMerke(x,ramR)}</i>`:'',A=new Date(a),t=m=>+new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,m),F=v&&t(v[0]),T=v&&t(v[1]);
-  const linje=`<div class="dgn">${oktPc(k,a,b)}${pbStrek(L)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,navn=`<b>${q<2?near(q):ukedag(q)}<small>${fmt(a,{...SH,...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})})}</small></b>`;
+  const linje=`<div class="dgn">${oktPc(k,a,b)}${pbStrek(L)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,navn=`<b><span role="button" tabindex="0" data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${ukedagV===null?`Only ${fmt(a,{weekday:'long'})}s`:'Every day'}">${q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'})}</span><small>${fmt(a,{...SH,...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})})}</small></b>`;
   if(!S.length&&slettet?.k!==k)return`<div class="ur tomd" data-k="${k}">${navn}${linje}<span class="sg"></span><b>${I.length?`Until ${klok(Math.max(...I.map(x=>x.e)))}`:'No games'}</b></div>`;
   const live=S.includes(pg)&&okLive(pg,sum);
   return`<button class="ur" data-do="dag" data-id="${k}" data-k="${k}" aria-expanded="${op}">${navn}${linje}<span class="sg">${(SP.length>3?`<span class="m">+${SP.length-2}</span>`:'')+SP.slice(0,SP.length>3?2:3).map(n=>ico(n)).join('')}</span><b>${live||(S.length?dur(sum):'–')}</b>${ic('chevron-down')}</button>${op?dagBoks(k,S,na,rek,new Set([...D].filter(d=>d[1].length).map(d=>d[0]))):''}`;
@@ -76,12 +76,12 @@ function spillVelger(S){
 function oktside(){
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));
   const L=S0.filter(x=>(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse();
-  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?datoKnapp():'')+spillVelger(S0),
+  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?oktVelger()+datoKnapp():'')+spillVelger(S0),
   (svUt?svSide(S0):'')||maneder(S0,L)||(slettet?`<section>${slettRad(slettet.k)}</section>`:'')||`<section>${tomSide('gamepad-2','No sessions yet','Your first session shows up when you close a game.',seSpill)}</section>`];
 }
 // Linjen øverst når du har rullet ned: måneden du ser på, og veien opp igjen.
 function tilbakeLinje(){
-  const e=document.querySelector('.tbk'),K=[...document.querySelectorAll('.ukw [data-k]')];if(!e)return;const vis=e.parentElement.getBoundingClientRect().top<-160,r=vis&&(K.find(x=>x.getBoundingClientRect().bottom>70)||K.at(-1));e.hidden=!r;if(!r)return;
+  kantMerk();  const e=document.querySelector('.tbk'),K=[...document.querySelectorAll('.ukw [data-k]')];if(!e)return;const vis=e.parentElement.getBoundingClientRect().top<-160,r=vis&&(K.find(x=>x.getBoundingClientRect().bottom>70)||K.at(-1));e.hidden=!r;if(!r)return;
   const m=r.dataset.k.slice(0,7);e.querySelector('b').textContent=mnavn(m,{month:'long',year:'numeric'});e.querySelector('.m').textContent=MSUM.has(m)?dur(MSUM.get(m)):'';
 }
 addEventListener('scroll',tilbakeLinje,{capture:true,passive:true});
@@ -89,7 +89,7 @@ const tilTopp=()=>{scrollTo({top:0,behavior:'smooth'});$('main').scrollTo({top:0
 const velgSpill=n=>{valgteS=n?[n]:[];shown=30;gApen=false;ukeBare('')};
 const OKTDO={del:k=>{delV=k;shown=30;draw()},gvelg:()=>{gApen=!gApen;draw()},
   gta:n=>{const t=document.querySelector('.gvl')?.scrollTop;valgteS=!n?[]:valgteS.includes(n)?valgteS.filter(x=>x!==n):[...valgteS,n];shown=30;draw();const l=document.querySelector('.gvl');if(l)l.scrollTop=t},
-  dagi:k=>{apen=k;rettV='';oktMrk='';draw();document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'nearest'});document.querySelector(`[data-do=dagi][data-id="${k}"]`)?.focus({preventScroll:true})},
+  dagi:k=>{if(ukedagV!==null&&(from(k).getDay()+6)%7!==ukedagV){ukedagV=null;ukeOp.set(mandag(+from(k)),true)}apen=k;rettV='';oktMrk='';draw();document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'nearest'});document.querySelector(`[data-do=dagi][data-id="${k}"]`)?.focus({preventScroll:true})},
   tilidag:()=>{mnd='';oktV='';ukeBare('');apen='';oktMrk='';shown=30;draw();tilTopp();document.querySelector('.ur[data-do=dag]')?.focus({preventScroll:true})}};
 document.addEventListener('click',e=>{if(gApen&&!e.target.closest?.('.gvw')){gApen=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gApen){gApen=false;draw();$('gvelg')?.focus()}});

@@ -11,4 +11,4 @@
 .stkode{display:block;text-align:center;font-size:30px;line-height:44px;font-weight:600;letter-spacing:.14em;padding:10px;border-radius:var(--d-hjorne);background:var(--fill);user-select:text}.stpv{display:grid;gap:12px}.stpv>div{display:grid}
 @media(max-width:900px){.str{grid-template-columns:36px minmax(0,1fr) repeat(3,auto);padding-block:9px}.str>.stu{grid-column:1/-1;order:9;margin-top:9px}.stu:empty,.stak{display:none}.stko{flex-wrap:wrap}}
 /* I et veldig lavt vindu er listen over deler høyere enn siden. Da ruller den for seg selv. */
-@media(min-width:761px) and (max-height:520px){.idl{max-height:calc(100dvh - 110px);overflow-y:auto}}
+@media(min-width:761px) and (max-height:520px){.idv{max-height:calc(100dvh - 110px);overflow-y:auto}}
