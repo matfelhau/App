@@ -39,7 +39,7 @@ function bsGraf(K,g,R,V){
   const n=V.length,E=V.filter(Boolean),p=naa(K,g),lav=Math.min(...E.map(x=>x.l)),høy=Math.max(...E.map(x=>x.h)),strek=bsStrek(R,V,bsSkala(lav,høy)[2]-bsSkala(lav,høy)[1]),Q=strek&&bsPunkter(K,g,R,V),[st,A,Y]=strek?bsSkala(Math.min(...Q.map(q=>q[1])),Math.max(...Q.map(q=>q[1]))):bsSkala(lav,høy),y=v=>100-(v-A)/(Y-A)*100,w=100/n,mest=Math.max(1,...E.map(x=>x.m)),d=st<1?st<.1?2:1:0,H=handler().filter(h=>h[1]===g);
   const lys=strek?bsLinje(Q,y):V.map((x,i)=>{if(!x)return'';const ned=x.c<x.o-1e-9,t=y(Math.max(x.o,x.c)),h=Math.max(.9,Math.abs(y(x.o)-y(x.c))),c=ned?'n':'o',m=(i+.5)*w;return`<path class="${c}" d="M${nf2(m)} ${nf2(y(x.h))}V${nf2(y(x.l))}"/><rect class="${c}" x="${nf2(m-w*.29)}" y="${nf2(t)}" width="${nf2(w*.58)}" height="${nf2(h)}"/>`}).join('');
   const felt=V.map((x,i)=>{if(!x)return'';const D=new Map;for(const[t,,a,q]of H)if(t>=x.t0&&t<x.t1){const s=a<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(a);o.v+=Math.abs(a)*q;D.set(s,o)}
-    const k=key(x.t0),tip=R.type==='m'?prisHvorfor(K,g,k):`${bsNaar(R,x)}\nPrice\t${ett(x.o)} to ${ett(x.c)}${x.m>=1?`\nPlayed\t${dur(x.m)}`:''}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`,dag=R.type==='m';
+    const k=key(x.t0),tip=R.type==='m'?prisHvorfor(K,g,k):`${bsNaar(R,x)}\nPrice\t${ett(x.o)} to ${ett(x.c)}${x.m>=1?`\n${catOf(g)==='Spill'?'Played':'Used'}\t${dur(x.m)}`:''}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`,dag=R.type==='m';
     return`<${dag?`button data-do="ukokt" data-id="${k}"`:`div role="img" tabindex="${n>60?-1:0}"`} class="col" style="left:${nf2((i+.5)*w)}%;width:${nf2(w)}%" data-tip="${esc(tip)}">${x.m>=1?`<i class="bsm ${x.c<x.o-1e-9?'n':'o'}" style="height:${nf2(Math.max(3,x.m/mest*38))}px"></i>`:''}${[...D].map(([s],j)=>`<i class="hpk ${s==='You sold'?'s':'b'}" style="top:calc(${nf2(y(x.l))}% + ${12+j*11}px)"></i>`).join('')}</${dag?'button':'div'}>`}).join('');
   return`<div class="bsg${strek?` blj ${Q.at(-1)[1]<Q[0][1]?'n':''}`:''}" id="bsg" ${bsFri?'data-fri="1"':''} style="--n:${n}">${Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lys}</svg><div class="bsl ${p<(E[0]?.o??p)?'n':''}" style="top:${nf2(y(p))}%">${strek?`<i style="left:${nf2(Q.at(-1)[0])}%"></i>`:''}<b>${ett(p)}</b></div>${felt}${bsMerker(R)}</div>`;
 }
@@ -76,7 +76,7 @@ function bsDag(){const d=bsSiden?-until(bsSiden):0;return d>=2&&d<=60?{d,t:'Sinc
 const bsEndring=(K,g,d)=>{const f=bsDa(K,g,d);return f===null?null:naa(K,g)/f-1};
 function bsListe(K,G){
   const D=bsDag(),v={pris:g=>naa(K,g),dag:g=>bsEndring(K,g,D.d),uke:g=>bsEndring(K,g,7),mnd:g=>bsEndring(K,g,30),eier:g=>eier(g)}[bsSort.k],L=[...G].sort((a,b)=>{const x=v(a),y=v(b);return x===null?1:y===null?-1:(x-y)*bsSort.o||naa(K,b)-naa(K,a)}),hode=(k,t)=>`<th aria-sort="${bsSort.k===k?bsSort.o<0?'descending':'ascending':'none'}"><button data-do="bssort" data-id="${k}">${t}${bsSort.k===k?ic(bsSort.o<0?'arrow-down':'arrow-up'):''}</button></th>`,e=(g,d)=>(f=>f===null?'<span class="m">–</span>':pst(naa(K,g),f))(bsDa(K,g,d));
-  return`<div class="scroll"><table class="bsta"><thead><tr><th>Game</th>${hode('pris','Price')}${hode('dag',D.t)}${hode('uke','Week')}${hode('mnd','Month')}${hode('eier','You have')}</tr></thead><tbody>${L.map(g=>`<tr><td><button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&mvis==='t'}">${name(g)}</button></td><td>${ett(naa(K,g))}</td><td>${e(g,D.d)}</td><td>${e(g,7)}</td><td>${e(g,30)}</td><td>${(n=>n?`<span title="Worth ${nf(n*naa(K,g))} coins">${nf(n)}</span>`:'<span class="m">None</span>')(eier(g))}</td></tr>`).join('')}</tbody></table></div>`;
+  return`<div class="scroll"><table class="bsta"><thead><tr><th>${mvis==='p'?'Program':'Game'}</th>${hode('pris','Price')}${hode('dag',D.t)}${hode('uke','Week')}${hode('mnd','Month')}${hode('eier','You have')}</tr></thead><tbody>${L.map(g=>`<tr><td><button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&'tp'.includes(mvis)}">${name(g)}</button></td><td>${ett(naa(K,g))}</td><td>${e(g,D.d)}</td><td>${e(g,7)}</td><td>${e(g,30)}</td><td>${(n=>n?`<span title="Worth ${nf(n*naa(K,g))} coins">${nf(n)}</span>`:'<span class="m">None</span>')(eier(g))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 /* ---------- Tiles ---------- */
 // Deler flaten slik at hver rute får sin del, og ingen blir for smale. V er [navn, størrelse], størst først.
@@ -92,7 +92,7 @@ function bsFliser(K,G){
 }
 /* ---------- What moves the market ---------- */
 function bsNytt(K,G){
-  const nå=playing()?.n,tekst=g=>{const m=store.days[key(dayAt(0))]?.a?.[g]||0;if(m>=1){if(g===nå)return`You played ${dur(nowMin()||m)} just now`;const x=store.sess.findLast(s=>s.n===g&&s.e>+dayAt(0));return`${dur(m)} ${x?(h=>h<12?'this morning':h<18?'this afternoon':'this evening')(new Date(x.e).getHours()):'today'}`}let d=1;while(d<400&&!((store.days[key(dayAt(d))]?.a?.[g]||0)>=1))d++;return d<2?'No hours today':d>=400?'No hours yet':`No hours for ${fl(d,'day')}`};
+  const nå=playing()?.n,tekst=g=>{const m=store.days[key(dayAt(0))]?.a?.[g]||0;if(m>=1){if(g===nå)return`${catOf(g)==='Spill'?'You played ':''}${dur(nowMin()||m)} just now`;const x=store.sess.findLast(s=>s.n===g&&s.e>+dayAt(0));return`${dur(m)} ${x?(h=>h<12?'this morning':h<18?'this afternoon':'this evening')(new Date(x.e).getHours()):'today'}`}let d=1;while(d<400&&!((store.days[key(dayAt(d))]?.a?.[g]||0)>=1))d++;return d<2?'No hours today':d>=400?'No hours yet':`No hours for ${fl(d,'day')}`};
   const L=G.map(g=>({g,d:naa(K,g)-(K.get(g).at(-2)??10)})).filter(x=>Math.abs(x.d)>=.05).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,5);
   return hdr('What moves the market','Since midnight')+(L.map(({g,d})=>`<div class="hl">${ico(g)}<div><b class="el">${esc(vis(g))}</b><span class="m">${tekst(g)}</span></div><b class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${ett(Math.abs(d))}</b></div>`).join('')||empty('Quiet so far today.'));
 }
@@ -109,13 +109,13 @@ const autoNaar=(t,nå)=>key(t)===key(nå)?`at ${klok(t)}`:`on ${fmt(t,{weekday:'
 // Salget er gjort først. Så kjøp når prisen har falt, og til sist mandagskjøpet.
 function kjopSjekk(K,nå){
   for(const g of Object.keys(kjopved())){
-    const o=store.kjopved[g];if(catOf(g)!=='Spill'||!K.has(g)){autoFjern('kjopved',g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;
+    const o=store.kjopved[g];if(!omsettes(g)||!K.has(g)){autoFjern('kjopved',g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;
     const x=selgNaar({p:o.p,opp:false,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=nå;continue}autoFjern('kjopved',g);
     if(o.n*x.p>ubrukt()+1e-6)varsle('utfordring',{id:'kjop'+x.t+g,n:g,T:`Not enough coins for ${vis(g)}`,s:`The price fell to ${nf(x.p,2)}, and ${fl(o.n,'share')} cost ${nf(o.n*x.p)}`,k:['Show','marked']});
     else{store.market=[...handler(),[x.t,g,o.n,kr3(x.p)]];autoHandlet(g,x.t);varsle('utfordring',{id:'kjop'+x.t+g,n:g,T:`Bought ${fl(o.n,'share')} of ${vis(g)}`,s:`For ${nf(x.p,2)} coins each, ${autoNaar(x.t,nå)}`,k:['Show','marked']})}save();
   }
   const u=mandag(nå);for(const g of Object.keys(mandagsk())){
-    const o=store.mandag[g];if(catOf(g)!=='Spill'){autoFjern('mandag',g);dirty=true;continue}if(o.sist>=u||!autoFri(g,nå))continue;o.sist=u;const p=naa(K,g);
+    const o=store.mandag[g];if(!omsettes(g)){autoFjern('mandag',g);dirty=true;continue}if(o.sist>=u||!autoFri(g,nå))continue;o.sist=u;const p=naa(K,g);
     if(o.n*p>ubrukt()+1e-6)varsle('utfordring',{id:'man'+u+g,n:g,T:`Not enough coins for Monday’s ${vis(g)}`,s:`${fl(o.n,'share')} cost ${nf(o.n*p)}, and you have ${nf(ubrukt())}`,k:['Show','marked']});
     else{store.market=[...handler(),[nå,g,o.n,p]];autoHandlet(g,nå);varsle('utfordring',{id:'man'+u+g,n:g,T:`Bought ${fl(o.n,'share')} of ${vis(g)}`,s:`Your Monday buy, for ${nf(p,2)} coins each`,k:['Show','marked']})}save();
   }
