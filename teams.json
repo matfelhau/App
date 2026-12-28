@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:30:06Z",
+ "updated": "2026-12-28T23:36:54Z",
  "teams": [
   {
    "id": "development",
@@ -721,10 +721,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Testing all animations again after a fix to menus",
-   "updated": "2026-12-28T22:51:23Z",
-   "next": "Back to testing",
+   "doing": "Last test round for the calmer AI page header",
+   "updated": "2026-12-28T23:36:53Z",
    "log": [
+    [
+     "working",
+     "Testing all animations again after a fix to menus",
+     "2026-12-28T22:51:23Z"
+    ],
     [
      "waiting",
      "All 24 animations are built, waiting for testing",
