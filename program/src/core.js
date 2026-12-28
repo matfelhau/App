@@ -169,7 +169,8 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
       if(!K.length)throw Error('STEAM: konto');if(K.length>1&&!valg){const P=(await steamkall('ISteamUser/GetPlayerSummaries/v2',{steamids:K.slice(0,20).join()})).players||[];return{velg:K.slice(0,20).map((k,i)=>String(P.find(p=>p.steamid===k)?.personaname||`Account ${i+1}`).slice(0,60))}}id=K[+valg||0];if(!id)throw Error('STEAM: konto')}
     else{const m=/^(?:https:\/\/steamcommunity\.com\/(?:profiles\/(\d{17})|id\/([\w-]{2,64}))\/?|(\d{17}))$/.exec(valg);if(!m)throw Error('STEAM: lenke');id=m[1]||m[3]||(await steamkall('ISteamUser/ResolveVanityURL/v1',{vanityurl:m[2]})).steamid;if(!/^\d{17}$/.test(id||''))throw Error('STEAM: lenke')}
     return{id}};
-  const steamtimer=async valg=>{const{velg,id}=await finnKonto(valg);if(velg)return JSON.stringify({velg});
+  // «min» er kontoen du har valgt for prestasjoner.
+  const steamtimer=async valg=>{const{velg,id}=valg==='min'?{id:await steamId()}:await finnKonto(valg);if(valg==='min'&&!id)throw Error('STEAM: konto');if(velg)return JSON.stringify({velg});
     const g=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:1})).games;if(!Array.isArray(g))throw Error('STEAM: privat');
     return JSON.stringify({spill:g.filter(x=>x&&Number.isSafeInteger(x.appid)&&x.playtime_forever>0&&typeof x.name==='string').map(x=>[String(x.appid),x.name.slice(0,120),Math.round(x.playtime_forever)])})};
   // Torn (nettspillet): bare det offisielle API-et, bare lesing, og bare med nøkkelen du selv har laget. Ingen andre adresser hos Torn kalles. Reglene deres: ingen sider som ikke er åpne, ingen handlinger i spillet.
@@ -214,7 +215,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Svaret er {ingen:1} når spillet ikke har noe, {nekt:1} når Steam ikke vil gi det ut, ellers {p:[[id, sekunder]], s:[[id, navn, forklaring, skjult, ikon]], n:[[id, navn]], t:[[id, tall]]}.
   const steampr=async t=>{const m=/^(\d{1,10})(\|s)?$/.exec(t);if(!m)throw Error('EINVAL: app');const id=await steamId();if(!id)throw Error('STEAM: konto');
     const spør=async(vei,q)=>{const r=await steamspor(vei,q);if(r.status===401)throw Error('STEAM: nokkel');if(r.status===429||r.status>=500)throw Error('STEAM: svar');let j={};try{j=await r.json()}catch{if(r.ok)throw Error('STEAM: svar')}return{k:r.status,j:j&&typeof j==='object'?j:{}}},s=(v,n)=>String(v??'').slice(0,n),L=a=>Array.isArray(a)?a:[],q={steamid:id,appid:m[1],l:'english'};
-    const a=await spør('ISteamUserStats/GetPlayerAchievements/v1',q),p=a.j.playerstats;if(a.k===403)return'{"nekt":1}';if(a.k===200&&!p)throw Error('STEAM: svar');const ut={p:L(p?.achievements).filter(x=>x?.achieved).slice(0,5e3).map(x=>[s(x.apiname,120),Number.isSafeInteger(x.unlocktime)?x.unlocktime:0])};
+    const a=await spør('ISteamUserStats/GetPlayerAchievements/v1',q),p=a.j.playerstats;if(a.k===403)return'{"nekt":1}';if(a.k===200&&!p)throw Error('STEAM: svar');const ut={};if(a.k===200&&p.success!==false)ut.p=L(p.achievements).filter(x=>x?.achieved).slice(0,5e3).map(x=>[s(x.apiname,120),Number.isSafeInteger(x.unlocktime)?x.unlocktime:0]);
     if(m[2]){const g=(await spør('ISteamUserStats/GetSchemaForGame/v2',{appid:m[1],l:'english'})).j.game?.availableGameStats;ut.s=L(g?.achievements).slice(0,5e3).map(x=>[s(x.name,120),s(x.displayName,120),s(x.description,240),x.hidden?1:0,IKONVEI.test(x.icon)?x.icon:'']);ut.n=L(g?.stats).slice(0,500).map(x=>[s(x.name,120),s(x.displayName,80)]);if(!ut.s.length&&!ut.n.length)return'{"ingen":1}'}
     const u=await spør('ISteamUserStats/GetUserStatsForGame/v2',{steamid:id,appid:m[1]});if(u.k!==200||u.j.playerstats)ut.t=L(u.j.playerstats?.stats).filter(x=>Number.isFinite(x?.value)).slice(0,500).map(x=>[s(x.name,120),x.value]);return JSON.stringify(ut)};
   // Hvor langt du er kommet i mange spill på én gang: {appid: [klart, i alt]}. Hundre spill i hvert kall.
@@ -682,10 +683,10 @@ while($true){
   const mcFiler=async d=>{for(const m of[path.join('players','stats'),'stats']){const N=(await lesMappe(path.join(d,m))).filter(e=>e.isFile()&&MCF.test(e.name)).map(e=>e.name);if(N.length)return{m,N}}return null};
   const mcTall=async f=>{const s=await fs.promises.stat(f);if(s.size>5e6)throw Error('stor');return JSON.parse(await fs.promises.readFile(f,'utf8'))};
   let mcLeser;const mcLes=()=>mcLeser||=(async()=>{
-    const K=await mcKilder(),paa=K.R.filter(k=>K.V.valgt.includes(k.id)),W=[],tell=new Map,borte=K.V.valgt.filter(id=>!K.R.some(k=>k.id===id&&!k.borte));if(!K.V.paa)throw Error('EPERM: off');
-    for(const k of paa)for(const n of k.v){const d=path.join(k.saves,n),w={id:mcId(d),n,d};W.push(w);if(await mcLaast(d)){w.feil='apen';continue}w.F=await mcFiler(d);if(!w.F){w.feil='tom';continue}for(const u of w.F.N)tell.set(u,(tell.get(u)||0)+1)}
-    // Har flere spilt i verdenen, er det den som går igjen i flest verdener. Id-en sendes aldri til siden.
-    for(const w of W)if(w.F){w.u=[...w.F.N].sort((a,b)=>tell.get(b)-tell.get(a)||a.localeCompare(b))[0];w.f=path.join(w.d,w.F.m,w.u);w.s=await mcFinnes(w.f)}
+    const K=await mcKilder(),paa=K.R.filter(k=>K.V.valgt.includes(k.id)),W=[],tell=new Map,sett=new Set,borte=K.V.valgt.filter(id=>!K.R.some(k=>k.id===id&&!k.borte));if(!K.V.paa)throw Error('EPERM: off');
+    for(const k of paa)for(const n of k.v){const d=path.join(k.saves,n),w={id:mcId(d),n,d},e=(await fs.promises.realpath(d).catch(()=>d)).toLowerCase();if(sett.has(e))continue;sett.add(e);W.push(w);if(await mcLaast(d)){w.feil='apen';continue}w.F=await mcFiler(d);if(!w.F){w.feil='tom';continue}for(const u of w.F.N)tell.set(u,(tell.get(u)||0)+1)}
+    // Har flere spilt i verdenen, er det den som går igjen i flest verdener, og står det likt, den som var der først. Id-en sendes aldri til siden.
+    for(const w of W)if(w.F){const først=new Map;if(w.F.N.length>1)for(const u of w.F.N)først.set(u,(await mcFinnes(path.join(w.d,w.F.m,u)))?.birthtimeMs||0);w.u=[...w.F.N].sort((a,b)=>tell.get(b)-tell.get(a)||først.get(a)-først.get(b)||a.localeCompare(b))[0];w.f=path.join(w.d,w.F.m,w.u);w.s=await mcFinnes(w.f)}
     if(W.some(w=>w.s))await new Promise(r=>setTimeout(r,2000));
     for(const w of W)if(w.F)try{const s=await fs.promises.stat(w.f);if(!w.s||s.size!==w.s.size||s.mtimeMs!==w.s.mtimeMs){w.feil='apen';continue}w.t=Math.round(s.mtimeMs);const j=await mcTall(w.f),S=j?.stats;if(!S||typeof S!=='object'){w.feil=j&&typeof j==='object'&&Object.keys(j).some(k=>/^stat\./.test(k))?'gammel':'feil';continue}
         const C=S['minecraft:custom']||{},c=k=>Number.isFinite(C['minecraft:'+k])?C['minecraft:'+k]:0;
