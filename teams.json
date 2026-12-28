@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:35:39Z",
+ "updated": "2026-12-28T19:37:32Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.130.0 while Windows finishes 0.129.0",
-   "updated": "2026-12-28T19:33:06Z",
-   "version": "0.130.0",
+   "status": "idle",
+   "doing": "Approved 0.129.0",
+   "updated": "2026-12-28T19:37:31Z",
    "log": [
+    [
+     "working",
+     "Testing 0.130.0 while Windows finishes 0.129.0",
+     "2026-12-28T19:33:06Z"
+    ],
     [
      "working",
      "Testing 0.129.0 on Windows, with the big statistics page",
@@ -172,11 +176,6 @@
      "waiting",
      "Waiting for 0.127.0 with the new Torn colours",
      "2026-12-28T18:35:05Z"
-    ],
-    [
-     "working",
-     "Testing the new Torn colours and Game Market in 0.127.0",
-     "2026-12-28T18:32:09Z"
     ]
    ]
   },
