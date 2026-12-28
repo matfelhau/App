@@ -52,7 +52,7 @@ function aiRad(L,ny){
   varsle('ai',{id:'ai',T,s:sp?ramse(ko(L.map(s=>`${aiW(s.w)} at ${klok(s.t)}`))):L.length>1?ramse(ko(P)):`${aiW(L[0].w)}, worked for ${dur(L[0].m)}`,n:n==='Codex'?'ChatGPT':'Claude',k:L.length>1?['Show them','aivis']:['Continue','aifort'],stille:!ny});
   if(!ny){const v=(store.varsler||[]).find(v=>v.id==='ai');if(v){v.at=før.at;v.l=før.l;store.varsler=[...store.varsler].sort((a,b)=>b.at-a.at);tegnVarsler()}}
 }
-const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiFane='aipro';aiValgt=s.w;draw()}};
+const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiFane='aipro';aiValgt=aiVId(s.w);draw()}};
 const aiFort=()=>{const s=store.aistopp?.[0];if(s)acApne(s.id)};
 const AIFDO={aimer:aiMeny,aivelg:()=>{const f=aiMelding;if(f)aiGjor(f.id,f.hva,1)},ailukk:()=>{aiMelding=null;draw()},
   aimappe:()=>{const s=store.aistopp?.[0];vLukk();if(s)aiGjor(s.id,'mappe')},
