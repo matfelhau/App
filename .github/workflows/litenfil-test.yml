@@ -3,16 +3,16 @@ name: Prøv minuttlagringen og kopiene på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', '.github/workflows/litenfil-test.yml']
+    paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', 'program/rik.json', '.github/workflows/litenfil-test.yml']
 permissions: { contents: read }
 env:
-  NY: 709363ed7febc550c3d2fd660579484df9ff0903
-  GAMMEL: dafeb3e3
+  NY: de639c05c9bba9f1b5fd4b51f0b561f6a89accc8
+  GAMMEL: f8960619
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, kopi-runde, kopi-laast, kopi-vern, enkel] } }
+    strategy: { fail-fast: false, matrix: { del: [kopi-steder, kopi-oppgrader, kopi-runde, kopi-laast, nyttaar-natt, nyttaar-mandag] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -48,7 +48,7 @@ jobs:
         run: node p/program/litenfil-app-test.js ny/program gml/program ${{ matrix.del }}
       - if: ${{ startsWith(matrix.del, 'kopi') && matrix.del != 'kopi-pakket' }}
         shell: bash
-        run: del=${{ matrix.del }}; node p/program/kopisjekk-app-test.js ny/program "${del#kopi-}"
+        run: del=${{ matrix.del }}; node p/program/kopisjekk-app-test.js ny/program "${del#kopi-}" gml/program
       - if: matrix.del == 'kopi-pakket'
         shell: bash
         run: (cd ny/program && npx electron-builder --win dir --publish never) && node p/program/kopisjekk-app-test.js "ny/program/ut/win-unpacked/Alt mulig.exe" runde
