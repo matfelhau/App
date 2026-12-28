@@ -6,6 +6,7 @@ function renskVerden(s){
   const v=s.norge?.verden;if(v===undefined)return;
   if(!verdenDato(v?.fra)){delete s.norge.verden;return}
   s.norge.verden={fra:v.fra,snudd:Number.isFinite(v.snudd)&&v.snudd>=0?v.snudd:0};
+  if(Number.isInteger(v.vist)&&v.vist>0&&v.vist<=59)s.norge.verden.vist=v.vist;
 }
 const verdenMus=k=>verdenDato(k)&&Number.isFinite(nMus(k))?nMus(k):0;
 function verdenVei(til,meter){

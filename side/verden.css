@@ -17,3 +17,9 @@
 .veflate :is(h2,.vewl,.vewp){z-index:1}.velinje>span{font-variant-numeric:tabular-nums;min-width:94px}
 @container(max-width:690px){.veflate:after{background:linear-gradient(transparent 70%,#091627da)}.velinje label{flex-basis:100%}.velinje>span{margin-right:auto}}
 .velinje input{accent-color:var(--acc)}
+.vebrev{position:absolute;inset:0;display:grid;place-items:center;background:#0008;z-index:3}
+.vebrev>div{box-sizing:border-box;width:min(440px,92%);border-radius:14px;padding:34px 34px 28px;text-align:center;background:light-dark(#f9f5ea,#23262c);color:var(--ink);box-shadow:0 24px 70px #000a}
+.vebrev figure{margin:0;color:var(--c)}.vebrev svg{width:210px;height:210px;transform:rotate(-7deg)}
+.vebrev h3{margin:16px 0 4px;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em}.vebrev p{margin:0 0 22px;font-size:16px;color:var(--mid)}
+.vebrev .bt{height:42px;padding:0 20px;font-size:15px;background:var(--acc);color:light-dark(#fff,#10131c)}
+@container(max-width:690px){.vebrev{bottom:auto;height:400px}.vebrev>div{padding:16px}.vebrev svg{width:142px;height:142px}.vebrev h3{font-size:23px}}

@@ -18,11 +18,22 @@ function veRammer(){
   return feil;
 }
 function vePrøve(n){
-  cur=null;demo=false;store=fresh();velgFane('norge');
-  const i=VERDENBYER.findIndex(x=>x.n===n),km=n==='tom'?0:n==='start'?25:n==='ferdig'?59894:1901+add(VERDENBYER.slice(0,i+1).map(x=>x.km))+188;
+  veLukk();cur=null;demo=false;store=fresh();velgFane('norge');
+  const i=VERDENBYER.findIndex(x=>x.n===(n==='velkommen'?'Luxor':n)),km=n==='tom'?0:n==='start'?25:n==='ferdig'?59894:1901+add(VERDENBYER.slice(0,i+1).map(x=>x.km))+188;
   store.apps={'Game one':{c:'Spill'},'Game two':{c:'Spill'}};
   for(let j=n==='start'?1:99;j>0&&km;j--)store.days[key(dayAt(j))]={a:{[j%2?'Game one':'Game two']:40},h:Array(24).fill(0),mus:km*10/(n==='start'?1:99)};
+  const ny=n==='velkommen';
+  if(ny)cur={n:'Game one'};
+  else{verdenStart(key(Date.now()));store.norge.verden.vist=59}
   draw();
+  if(ny){
+    const før=[!!document.querySelector('.vebrev'),store.norge?.verden?.vist||0];
+    cur=null;
+    const åpent=aapentSpill;
+    try{aapentSpill=()=>({n:'Game one'});draw();før.push(!!document.querySelector('.vebrev'),store.norge.verden.vist||0)}
+    finally{aapentSpill=åpent}
+    draw();return [...før,store.norge.verden.vist];
+  }
   const g=veHent(),t=verdenTall(g),p=verdenPass(g,t);
   return [t.r.P[t.r.i][0],p.length,document.querySelectorAll('.vews figure').length,Math.abs(KLODELIB().geoInterpolate([141,43],[-150,61])(.5)[0])];
 }
@@ -32,7 +43,7 @@ function vePrøve(n){
     for(const tema of ['light','dark']){
       const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1400,height:1410}});
       p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});
-      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.vePrøve='+vePrøve+';</script></body>')}));
+      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.vePrøve='+vePrøve+';window.veIgjen=()=>{veLukk();store=structuredClone(store);renskNorge(store);draw();return store.norge.verden.vist};</script></body>')}));
       await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       p.setDefaultTimeout(90000);await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
       const vis=n=>p.evaluate(n=>window.vePrøve(n),n);
@@ -43,10 +54,10 @@ function vePrøve(n){
         a.ok(await p.evaluate(()=>{const c=document.querySelector('#vekart'),x=c.getContext('2d');return c.width>100&&x.getImageData(c.width/2,c.height/2,1,1).data[3]>0&&document.querySelector('.vefelt').scrollWidth<=document.querySelector('.vefelt').clientWidth+1}),String(w));
         console.log(tema,w,'ok');
       }
-      await p.click('[data-do=vepass]');a.equal(await p.locator('.vews figure').count(),23);
+      await p.click('[data-do=vepass]');a.equal(await p.locator('.vews figure:not(.tom)').count(),23);a.equal(await p.locator('.vews .tom').count(),36);
       await p.locator('#velinje').evaluate(i=>{i.value=0;i.dispatchEvent(new Event('change'))});
-      a.equal(await p.locator('.vews figure').count(),1);
-      await p.click('[data-do=veidag]');a.equal(await p.locator('.vews figure').count(),23);
+      a.equal(await p.locator('.vews figure:not(.tom)').count(),1);a.equal(await p.locator('.vews .tom').count(),58);
+      await p.click('[data-do=veidag]');a.equal(await p.locator('.vews figure:not(.tom)').count(),23);a.equal(await p.locator('.vews .tom').count(),36);
       await p.setViewportSize({width:1400,height:1450});
       const bilde=async n=>{if(!mappe)return;await p.clock.runFor(250);await p.screenshot({path:mappe+'/'+tema+'-'+n+'.jpg',quality:89})};
       await vis('Luxor');await p.click('[data-do=vezoom]');await bilde('zoom');
@@ -66,6 +77,24 @@ function vePrøve(n){
       if(mappe){await p.setViewportSize({width:1400,height:2900});await bilde('pass')}
       a.equal((await vis('tom'))[1],0);
       await p.click('[data-do=venorge]');a.equal(await p.locator('#nkart').count(),1);
+      for(const w of [1400,420]){
+        await p.setViewportSize({width:w,height:1410});
+        const opp=()=>p.evaluate(()=>document.getElementById('main').scrollTop=0);
+        await opp();a.deepEqual(await vis('velkommen'),[false,0,false,0,23]);
+        a.equal(await p.locator('#vehei').textContent(),'Welcome to Egypt');
+        await bilde('hei'+w);await p.click('[data-do=vehele]');
+        a.equal(await p.locator('.vews .tom').count(),36);
+        a.equal(await p.locator('.vebrev').count(),0);
+        if(mappe){
+          const høyde=await p.locator('.vewpas').evaluate(e=>e.offsetHeight+240);
+          await p.setViewportSize({width:w,height:høyde});await p.clock.runFor(250);
+          await p.locator('.vewpas').screenshot({path:mappe+'/'+tema+'-hele'+w+'.jpg'});
+          await p.setViewportSize({width:w,height:1410});
+        }
+        a.equal(await p.evaluate(()=>window.veIgjen()),23);a.equal(await p.locator('.vebrev').count(),0);
+        await opp();await vis('start');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),58);
+        await opp();await vis('tom');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),59);
+      }
       await p.close();
     }
     a.deepEqual(feil,[]);
