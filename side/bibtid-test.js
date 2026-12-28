@@ -10,6 +10,16 @@ const velg=async(p,t)=>{await p.trykk('[data-do=btmeny]');await p.vent();await p
  await p.fill('#bsok','valh');await p.vent();ok('søket går på tvers',(await navn(p)).join()==='Valheim'&&!(await deler(p)).length,await navn(p));await p.fill('#bsok','');await p.vent();/* Lagringen bæres over, se kovisning-test.js */await p.addInitScript(l=>{for(const k in l)localStorage.setItem(k,l[k])},await p.evaluate(()=>({...localStorage})));await p.reload();for(let i=0;i<20&&!await p.locator('[data-do=btmeny]').count();i++){await p.vent();await p.send({k:'b',l:L}).catch(()=>{});await p.vent()}ok('valget huskes',await p.textContent('[data-do=btmeny]')==='This month');
  for(const w of[1100,760,420]){await p.setViewportSize({width:w,height:1000});await p.vent();ok('får plass på '+w,await flyt(p));await ta(p,'tw'+w)}await p.context().close()}
 {const p=await bib({days:{}});await velg(p,'This week');ok('ingenting spilt',/Nothing played this week yet/.test(await p.textContent('.bib'))&&(await navn(p)).length===6,await p.textContent('.bib'));await p.context().close()}
+// Mandag i Oslo, fremdeles søndag i UTC. Bare timene i perioden til og med i dag teller.
+{const p=await bib({days:{'2025-12-31':dg({Valheim:300}),'2026-01-01':dg({Valheim:180}),'2026-12-13':dg({Valheim:600}),'2026-12-28':dg({Valheim:120}),'2026-12-29':dg({Terraria:180}),'2027-01-10':dg({'Hades II':90})}});
+ await p.clock.setSystemTime(new Date('2026-12-28T00:30:00+01:00'));
+ for(const [t,h] of [['This week',2],['This month',12],['2026',15]]){
+   await velg(p,t);const m=await p.locator('.bib .bgr .m').first().textContent(),L=await navn(p);
+   ok(t+': bare Valheim, uten spill fra i morgen eller neste år',m.startsWith('1 game,')&&L[0]==='Valheim',[m,L]);
+   ok(t+': bare timene i perioden',m==='1 game, '+h+' h',m);
+ }
+ const D=(await dt(p)).days;ok('dagene fra feil klokke er bevart',D['2026-12-29']?.a.Terraria===180&&D['2027-01-10']?.a['Hades II']===90);
+ await p.context().close()}
 {const S='https://store.steampowered.com/app/',svar=(n,s,d)=>JSON.stringify([{q:'',s,n,o:'x',d}]),p=await bib({},{['slippsok:'+S+'4814120']:svar('ANANTA','4814120','2027'),['slippsok:'+S+'570']:svar('Dota 2','570','2013-07-09'),['slippsok:'+S+'999']:'[]',['slippsok:'+S+'888']:'!NETT: nett'});
  const les=()=>p.evaluate(()=>document.getElementById('msg').firstElementChild.textContent),dra=async(u,{slipp=true,egen=false,hvor='#view'}={})=>{await p.evaluate(([u,slipp,egen,hvor])=>{const t=new DataTransfer;t.setData('text/uri-list',u);const e=document.querySelector(hvor),f=k=>e.dispatchEvent(new DragEvent(k,{bubbles:true,cancelable:true,dataTransfer:t}));if(egen)f('dragstart');f('dragover');if(slipp)f('drop');if(egen)f('dragend')},[u,slipp,egen,hvor]);await p.vent()};
  await dra(S+'570',{slipp:false});ok('i Library skjer ingenting',!await p.locator('#sdslipp').count());await p.trykk('[data-do=sfane][data-id=ko]');await p.vent();
