@@ -25,8 +25,10 @@ function oqLinje(A){
 }
 const oqTreffene=(A,L)=>oqDager(L)+(A.length&&!L.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="oqalle">Show everything</button></p>`:'');
 function klippside(){
-  oqLes();oqTegnet=oqTegn();const A=(OQL||[]).filter(oqSkjult());for(const id of oqValgt)if(!A.some(x=>x.id===id))oqValgt.delete(id);
-  const lin=oqLinje(A),L=oqUtvalg(A),K=A.filter(x=>x.type==='klipp').length,O=A.length-K,under=[K?fl(K,'clip'):'',O?fl(O,'whole session'):''].filter(Boolean).join(' and '),naa=OQ?oqNaa():'';
+  oqLes();oqTegnet=oqTegn();const A=(OQL||[]).filter(oqSkjult());if(!A.some(x=>x.n===oqSpill))oqSpill='';const L=oqUtvalg(A);
+  // Det som ikke er i listen som vises, er aldri valgt. Ellers kunne Delete ta noe du ikke ser.
+  {const I=new Set(L.map(x=>x.id));for(const id of oqValgt)if(!I.has(id))oqValgt.delete(id)}
+  const lin=oqLinje(A),K=A.filter(x=>x.type==='klipp').length,O=A.length-K,under=[K?fl(K,'clip'):'',O?fl(O,'whole session'):''].filter(Boolean).join(' and '),naa=OQ?oqNaa():'';
   if(!A.length&&oqPaa()&&!naa&&!lin)return['Games','',spillFaner(),`<section class="oqs">${OQL?tomSide('video','No clips yet',`Press ${oqTast(OQTAST,oq().tast)} while you play`):empty('Looking for your clips…')}</section>`];
   const av=!oqPaa()?`<p class="oqav">You have disabled recording. Turn it on in <button class="lnk" data-do="oqinn">Settings</button>.</p>`:!A.length?OQL?tomSide('video','No clips yet',`Press ${oqTast(OQTAST,oq().tast)} while you play`):empty('Looking for your clips…'):'';
   return['Games',under,spillFaner(),`<div class="oqs${oqValgt.size?' velger':''}">${naa}${lin}${av}<div id="oqres">${oqTreffene(A,L)}</div></div>`];
