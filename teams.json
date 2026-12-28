@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:16:31Z",
+ "updated": "2026-12-28T20:22:18Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.130.0, with safer recordings",
-   "updated": "2026-12-28T19:38:02Z",
+   "status": "idle",
+   "doing": "0.130.0 is out",
+   "updated": "2026-12-28T20:22:17Z",
    "log": [
+    [
+     "working",
+     "Testing 0.130.0, with safer recordings",
+     "2026-12-28T19:38:02Z"
+    ],
     [
      "idle",
      "0.129.0 is out",
@@ -53,11 +58,6 @@
      "idle",
      "0.125.0 is out",
      "2026-12-28T18:01:37Z"
-    ],
-    [
-     "working",
-     "Getting 0.125.0 ready to go out, and putting together 0.126.0",
-     "2026-12-28T17:51:32Z"
     ]
    ]
   },
