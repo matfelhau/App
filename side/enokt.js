@@ -107,7 +107,10 @@ document.addEventListener('close',()=>{for(const r of document.querySelectorAll(
 const eoRader=()=>[...document.querySelectorAll('.okx')];
 document.addEventListener('keydown',e=>{
   const t=e.target,k=t.closest?.('.eok');if(k){const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(e.key===' '){e.preventDefault();$('dlg').close();const r=eoRader().find(r=>r.dataset.okt===eoTittId);r?.focus()}else if(e.key==='Enter'){e.preventDefault();$('dlg').close();eoGaa(merkOkt(eoTittId))}else if(d){e.preventDefault();const R=eoRader(),n=R[R.findIndex(r=>r.dataset.okt===eoTittId)+d];if(n)eoTitt(merkOkt(n.dataset.okt))}return}
-  if(!t.matches?.('.okx')||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key===' '){e.preventDefault();eoTitt(merkOkt(t.dataset.okt))}else if(e.key==='Enter'){e.preventDefault();eoGaa(merkOkt(t.dataset.okt))}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const R=eoRader(),n=R[R.indexOf(t)+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();n.focus()}}
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  // Med musa holder det å peke på økta, når ingenting annet er valgt.
+  if(e.key===' '&&(t===document.body||t.id==='main')&&!$('dlg').open){const r=eoRader().find(r=>r.matches(':hover'));if(r){e.preventDefault();eoTitt(merkOkt(r.dataset.okt))}return}
+  if(!t.matches?.('.okx'))return;if(e.key===' '){e.preventDefault();eoTitt(merkOkt(t.dataset.okt))}else if(e.key==='Enter'){e.preventDefault();eoGaa(merkOkt(t.dataset.okt))}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const R=eoRader(),n=R[R.indexOf(t)+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();n.focus()}}
 });
 document.addEventListener('click',e=>{if(eoVelg&&!e.target.closest?.('.eov')){eoVelg=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&eoVelg){eoVelg=false;draw();$('eovelg')?.focus()}});

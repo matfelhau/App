@@ -70,7 +70,7 @@ function stmSanger(P,T,V){
   // Hørt ut er å høre minst ni tideler. Bare avspillinger av sanger der lengden er kjent, er med.
   const ut=Q=>{let n=0,t=0;for(const x of Q){const l=S[x.i]?.[2];if(!(l>0)||!stmTalt(x))continue;t++;if(x.m>=l*.9)n++}return t?n/t*100:null},u=mandag(Date.now());
   if(ut(P)!==null)R.push({id:'ut',navn:'Heard to the end',v:ut(P),f:'pst',uke:ut(P.filter(x=>x.k>=u))??undefined,siden,mnd:mnd(ut),sok:'finished songs percent'});
-  const H=stmHopp();if(H.length){const M=stsSamlet(H,h=>h.k),sum=L=>add(L.map(h=>h.v));R.push({id:'hopp',navn:'Skipped before halfway',v:sum(H),f:'tall',uke:sum(H.filter(h=>h.k>=u)),pluss:true,siden:H[0].k,mnd:()=>stsMaaneder(H[0].k,m=>M.has(m)?sum(M.get(m)):0),sok:'songs skips'})}
+  const H=stmHopp();if(H.length){const M=stsSamlet(H,h=>h.k),sum=L=>add(L.map(h=>h.v));R.push({id:'hopp',navn:'Skipped before halfway',v:sum(H),f:'tall',uke:sum(H.filter(h=>h.k>=u)),pluss:true,siden:H[0].k,mnd:()=>mnd(()=>0)().filter(([m])=>m>=H[0].k.slice(0,7)).map(([m,v])=>[m,M.has(m)?sum(M.get(m)):v]),sok:'songs skips'})}
   return{id:'sangene',navn:'Songs',alle:T.S.length,rader:R,liste:T.S.map(s=>({navn:s.t,under:s.a,v:s.c,f:v=>fl(v,'play'),gaa:s.a?stmAdr(sangAdr(s.a,s.t)):undefined,get ikon(){return stmSang(s).ikon}}))};
 }
 function stmAlbum(P,U){
