@@ -63,7 +63,10 @@ function slettDiskValg(){
   const D=own?kopidisker():[];if(!D.length)return;const navn=D.every(erDisk)?`${D.length>1?'disks':'disk'} ${ogListe(D)}`:ogListe(D.map(stedNavn));
   $('dlg').querySelector('.wdk').insertAdjacentHTML('beforebegin',`<label class="wdk" for="wdk"><span><span id="wdt">Also delete the copies on ${navn}</span><span class="m" id="wdm">Leave this off, and you can get your data back from there for about six days. Then newer copies replace them.</span></span><input type="checkbox" class="sw" role="switch" id="wdk"></label>`);
   // Tallet kommer når diskene har svart. Raden og valget står der fra start, så en treg disk aldri blir glemt.
-  Promise.all(D.map(d=>desk.fs.readFile('diskkopier:'+d,'utf8').then(Number).catch(()=>null))).then(N=>{if(!$('wdt'))return;const borte=D.filter((d,i)=>N[i]===null),n=add(N.filter(Boolean));if(n)$('wdt').textContent=`Also delete ${n===1?'the copy':`${n} copies`} on ${navn}`;if(!n&&!borte.length)$('wdm').textContent='There are no copies there now, so nothing can be brought back.';if(borte.length)$('wdm').textContent=`${ogListe(borte.map(b=>erDisk(b)?b:stedNavn(b)))} isn’t connected. MAYA asks again when it is.`});
+  let borte=[],n=null;const tegn=()=>{if(!$('wdm'))return;const L=borte.map(b=>erDisk(b)?b:stedNavn(b)),fra=L.length?`${ogListe(L)} ${L.length>1?'aren’t':'isn’t'} connected. `:'';
+    $('wdm').textContent=n===0&&!L.length?'There are no copies there now, so nothing can be brought back.':$('wdk').checked?fra?fra+`MAYA asks again when ${L.length>1?'they are':'it is'}.`:'Your data can’t be brought back from there afterwards.':fra+'Leave this off, and you can get your data back from there for about six days. Then newer copies replace them.'};
+  $('wdk').onchange=tegn;tegn();
+  Promise.all(D.map(d=>desk.fs.readFile('diskkopier:'+d,'utf8').then(Number).catch(()=>null))).then(N=>{if(!$('wdt'))return;borte=D.filter((d,i)=>N[i]===null);n=add(N.filter(Boolean));if(n)$('wdt').textContent=`Also delete ${n===1?'the copy':`${n} copies`} on ${navn}`;tegn()});
 }
 async function slettDisk(D){
   const igjen=[];for(const d of D)try{await desk.fs.writeFile('slett-diskkopier:',d)}catch{igjen.push(d)}

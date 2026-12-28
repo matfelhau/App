@@ -14,7 +14,7 @@ function aiMerRen(a){
   const V={},M={};for(const k of AIVERKT)if(has(a[1],k)&&a[1][k]>0&&nr(a[1][k]))V[k]=a[1][k];for(const k of Object.keys(a[2]).slice(0,40)){const v=a[2][k];if(/^[a-z0-9][\w.:-]{0,59}$/i.test(k)&&Array.isArray(v)&&v.length===3&&v.every(nr)&&v.some(n=>n>0))M[k]=v}
   return a[0].some(n=>n>0)||Object.keys(V).length||Object.keys(M).length?[a[0],V,M]:null;
 }
-let aiTeller=false,aiTeltT=0,aiVentet=0;
+let aiTeller=false,aiTeltT=0,aiVentet=0,aiForValg=0;
 // MAYA ser etter nye linjer hvert halve minutt, så korte runder ble nesten borte. Loggen har de riktige tidene, og de slås sammen med det MAYA alt har målt.
 // Når øktene til Claude eller ChatGPT sist ble slettet. Loggene har dem fortsatt, men det som var før, skal ikke komme tilbake.
 const aiSlettT=id=>Math.max(store.fra||0,store.aislett?.[id[0]]||0);
@@ -61,13 +61,16 @@ async function aiTell(){
   // Codex byttet måte å skrive meldinger på, og MAYA telte null. Loggene leses derfor én gang til (store.ailogg3), og bare økter som finnes fra før, rettes.
   if(!store.ailogg3){store.ailogg3=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
   // Dagene før midnatt som manglet, hentes én gang fra loggene som finnes (store.ailogg4).
-  if(!store.ailogg4){store.ailogg4=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store;
-  try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
+  if(!store.ailogg4){store.ailogg4=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
+  try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
+  // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.
+  // Flere valg mens vi ventet trenger bare én lesing fra starten.
+  if(st===store&&valgt!==aiForValg){if(!store.aiforav)return aiTell();return}
   if(mer)setTimeout(aiTell,3e3);else if(lest&&st===store&&store.ailogg2===2){store.ailogg2=1;dirty=true}
 }
 setTimeout(aiTell,45e3);setInterval(()=>{if(Date.now()-aiTeltT>=(ais.some(x=>x.t>aiTeltT)?115e3:6e5))aiTell()},6e4);
 // Bryteren i Settings. Av sletter de gamle øktene, på henter dem på nytt så langt loggene finnes.
-function aiForBryter(paa){store.aifor=undefined;store.ailest=undefined;store.aiforav=paa?undefined:1;aiFargeM=null;save();draw();if(paa)aiTell()}
+function aiForBryter(paa){aiForValg++;store.aifor=undefined;store.ailest=undefined;store.aiforav=paa?undefined:1;aiFargeM=null;save();draw();if(paa)aiTell()}
 // Rydder felt som ikke er slik de skal, og tar bort øktene til et program du sletter.
 function aiForRens(s){
   auRens(s);  const ax=o=>{if(o!==undefined)for(const id in o)if(!Array.isArray(o[id])||o[id].length!==6||!o[id].every(v=>Number.isFinite(v)&&v>=0))delete o[id]};for(const d of Object.values(s.days||{}))if(loggObj(d)&&d.ax!==undefined){if(loggObj(d.ax))ax(d.ax);else delete d.ax}

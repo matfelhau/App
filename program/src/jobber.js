@@ -12,16 +12,16 @@ module.exports=d=>{
   const kan=async()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':await apent()?'spill':'';
   // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
   const finn=async()=>{const ut=[];for(const T of TYPER)for(const j of await T.finn())ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});return ut.filter(j=>!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
-  const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopper ${nå.id}: ${h}`);nå.stopp.abort()}};
+  const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopping ${nå.id}: ${h}`);nå.stopp.abort()}};
   async function runde(){
     if(opptatt||slutt)return void(igjen=true);opptatt=true;
     try{for(;;){igjen=false;venter=await finn();for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';status();
       const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!(D.feil[j.id]?.neste>Date.now()));if(!j||hvorfor||slutt||Date.now()<tidligst)break;
       nå={...j,pst:0,stopp:new AbortController};status();const vakt=setInterval(()=>kan().then(h=>{if(h){hvorfor=h;stopp(h)}}),d.vakt||15e3);
-      try{logg('begynner '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});logg('ferdig '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
-      catch(e){if(!nå.stopp.signal.aborted){const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`FEIL ${j.id}, forsøk ${n}: ${e.message}`)}}
+      try{logg('starting '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});logg('done '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
+      catch(e){if(!nå.stopp.signal.aborted){const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`ERROR ${j.id}, attempt ${n}: ${e.message}`)}}
       finally{clearInterval(vakt);nå=null}}}
-    catch(e){logg('køen: '+e.message)}finally{opptatt=false;status();if(igjen&&!slutt)setTimeout(runde,1e3)}
+    catch(e){logg('queue: '+e.message)}finally{opptatt=false;status();if(igjen&&!slutt)setTimeout(runde,1e3)}
   }
   const klokke=setInterval(runde,VENT.tikk);klokke.unref?.();
   return{
@@ -30,7 +30,7 @@ module.exports=d=>{
     // type={navn, finn():[{for, v, vis}], kjor(jobb,{stopp, pst}), etter:['andre typer']}. Kjor skal kunne stoppes når som helst og begynne igjen der den slapp.
     type:T=>{TYPER.push(T)},runde,
     // Kalles når et spill kommer foran eller lukkes. exe huskes, så MAYA ser at spillet er åpent også når det ligger i bakgrunnen.
-    spill:exe=>{if(exe){const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}if(d.spiller()){hvorfor='spill';stopp('spill');status()}else setTimeout(runde,1e3)},
+    spill:exe=>{if(exe){const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}if(d.spiller()){hvorfor='spill';stopp('game');status()}else setTimeout(runde,1e3)},
     // Er jobben gitt opp etter tre forsøk?
-    gittOpp:id=>D.feil[id]?.n>=3,gjor:()=>nå,slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA avslutter')}};
+    gittOpp:id=>D.feil[id]?.n>=3,gjor:()=>nå,slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA is closing')}};
 };
