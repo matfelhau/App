@@ -1,5 +1,24 @@
 [
  {
+  "v": "0.113.0",
+  "d": "2026-12-28T09:44Z",
+  "n": [
+   "Boss of the week in Arcade: fight a new boss with your games, music and coding, and earn its card"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.112.0",
+  "d": "2026-12-28T09:29Z",
+  "n": [],
+  "r": [
+   "Cleaning up old recordings never deletes more than it should",
+   "Clips opens fast with a thousand clips",
+   "A full disk is cleaned up before a new recording starts",
+   "Tracking goes on after an error, and starts again by itself if it hangs"
+  ]
+ },
+ {
   "v": "0.111.0",
   "d": "2026-12-28T08:55Z",
   "n": [
