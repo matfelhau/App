@@ -5,7 +5,7 @@ let arPer='',arFane='o',saFane='l',alSort='nr';const ARPER={mnd:'Month',aar:'Yea
 const muAdr=()=>{const[h,...R]=location.hash.slice(1).split('/');if(h!=='musikk'||!R[0])return{};try{const D=R.map(decodeURIComponent);return{a:D[0].trim(),hva:D[1]||'',n:D[2]||''}}catch{return{}}};
 const msArtist=()=>muAdr().a||'';let arSist='';
 addEventListener('hashchange',()=>{const a=msArtist();if(a!==arSist){arSist=a;arPer='';arFane='o'}saFane='l';msAntall=1;sangGlem()});
-const artNavnet=a=>msAlle().findLast(x=>x.ar===sjNokkel(a))?.a||a,sangAdr=(a,t)=>artAdr(a)+'/song/'+encodeURIComponent(t),albAdr=(a,t)=>artAdr(a)+'/album/'+encodeURIComponent(t);
+const artNavnet=a=>msAlle().findLast(x=>x.ar===sjNokkel(a))?.a||a,sangAdr=(a,t)=>artAdr(a)+'/song/'+encodeURIComponent(lyHel(t)),albAdr=(a,t)=>artAdr(a)+'/album/'+encodeURIComponent(lyHel(t));
 // kn er knappen for å spille når den skal gjøre noe annet enn å starte bare den sangen.
 const sangL=(s,kn)=>s.a?`<a class="el" href="${sangAdr(s.a,s.t)}" title="${esc(s.t)}"><b>${esc(s.t)}</b></a>${kn===undefined?lstKn(s):kn?`<span class="lstk">${kn}</span>`:''}`:`<b class="el" title="${esc(s.t)}">${esc(s.t)}</b>`,albL=(a,al)=>al&&!a?`<span class="el">${esc(al)}</span>`:al?`<a class="el" href="${albAdr(a,al)}">${esc(al)}</a>`:'';
 // Toppen er lik på alle tre. bilde er omslaget eller fotografiet, plass er det store tallet til høyre.
@@ -52,7 +52,7 @@ function albumside(navn,alb){
     `<section>${hdr(x?.T?hørt===x.T.length?'You have heard every song':`You have heard ${nf(hørt)} of ${nf(x.T.length)}`:'The songs you have heard',x?.T?'':albStatus(n,alb),`<span class="mqper">${R.length?lstAlle('album',()=>R.map(r=>({t:r.t,a:n,al:vn,d:r.d}))):''}${x?.T?`<div class="ss" role="group" aria-label="Order">${[['nr','Album order'],['mest','Most played']].map(([k,t])=>`<button data-do="alsort" data-id="${k}" aria-pressed="${alSort===k}">${t}</button>`).join('')}</div>`:''}</span>`)}${R.length?liste(R,true):empty('You haven’t heard anything from it on this PC yet.')}</section>${x?.T&&egne.length?`<section>${hdr('Also heard','')}${liste(egne,false)}</section>`:''}`];
 }
 /* ---------- Sangen ---------- */
-const sangNaa=(a,t)=>!!MUS&&sjNokkel(MUS.a)===sjNokkel(a)&&likN(MUS.t)===likN(t);let sangSpilte=null;
+const sangNaa=(a,t)=>!!MUS&&sjNokkel(lyRen(MUS.a))===sjNokkel(a)&&likN(lyRen(MUS.t))===likN(t);let sangSpilte=null;
 function sangside(navn,sang){
   const ar=sjNokkel(navn),lik=likN(sang),A=msAlle(),I=A.filter(x=>x.ar===ar&&likN(x.t)===lik),n=A.findLast(x=>x.ar===ar)?.a||navn,s=[...muSanger(I).values()][0],f=artFarge(ar),al=I.findLast(x=>x.al)?.al||albMed(ar,lik),x=albInfo(n,al),d=s?.d||x?.T?.find(q=>likN(q[0])===lik)?.[1]||0;
   const M=new Map;for(const q of A)if(q.m>=MSFULL){const k=q.ar+'\n'+likN(q.t);M.set(k,(M.get(k)||0)+1)}const Rk=rank(M),nr=Rk.findIndex(q=>q[0]===ar+'\n'+lik)+1,nå=sangSpilte=sangNaa(n,sang),mange=(s?.c||0)>2,vn=s?.t||sang;
@@ -64,6 +64,6 @@ function sangside(navn,sang){
     inn=(mange&&L.length>1?`<section>${hdr('Times played',mnd?'Month by month':'Day by day')}<div class="sns" style="--f:${f}">${L.map((l,i,_,topp=L.findLastIndex(q=>D.get(q.k)===mk))=>`<u data-tip="${esc(`${l.full}\nPlayed\t${fl(D.get(l.k)||0,'time')}`)}"><b>${i===topp?mk:''}</b><i style="height:${(D.get(l.k)||0)/mk*100}%"></i><s>${L.length<16||i%Math.ceil(L.length/8)===0?l.l:''}</s></u>`).join('')}</div></section>`:'')+`<div class="r lik"><section>${hdr('Where you hear it','')}${muHvor(I,f)}</section><section>${hdr('Every time','')}${msListe([...I].reverse().slice(0,10*msAntall).map(q=>`<li><div>${near(-until(q.k))}</div><span class="m">${klok(q.s*1e3)}</span><span class="mqf" style="width:88px">${d&&q.m>=d*.9?'Whole song':musKlokke(q.m)}</span></li>`))}${I.length>10*msAntall?'<button class="bt mqm" data-do="msflere">Show more</button>':''}</section></div>`}
   return[vn,'','',topp+muFn(F,fa,'safane')+inn];
 }
-const ARDO={arper:k=>{arPer=k;draw()},arfane:k=>{arFane=k;msAntall=1;draw()},safane:k=>{saFane=k;msAntall=1;draw()},alsort:k=>{alSort=k;draw()},musartist:()=>{if(MUS?.a)location.hash=artAdr(MUS.a).slice(1)},sangigjen:()=>{SANGX=null;draw()},sangfolg:()=>{sangFri=false;sangTakt(true)},albigjen:()=>{albVent=0;const q=muAdr();ALBUM.delete(albKey(q.a,q.n));draw()}};
+const ARDO={arper:k=>{arPer=k;draw()},arfane:k=>{arFane=k;msAntall=1;draw()},safane:k=>{saFane=k;msAntall=1;draw()},alsort:k=>{alSort=k;draw()},musartist:()=>{if(MUS?.a)location.hash=artAdr(lyRen(MUS.a)).slice(1)},sangigjen:()=>{SANGX=null;draw()},sangfolg:()=>{sangFri=false;sangTakt(true)},albigjen:()=>{albVent=0;const q=muAdr();ALBUM.delete(albKey(q.a,q.n));draw()}};
 // I søket: artistene du har hørt, de du hører mest på først.
 const artTreff=m=>msSum(msAlle()).A.filter(x=>m(x.n)).slice(0,3).map(x=>[msBolge(x.k),x.n,msTid(x.m),gaaTil(artAdr(x.n).slice(1))]);

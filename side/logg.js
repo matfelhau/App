@@ -21,10 +21,12 @@ function loggApne(W,nå=Date.now()){
     if(nå-lastSave>9e5||nå<lastSave)dirty=true;
   }
 }
+// Hører sekundet x til det siste stykket i L? Klokka kan rettes litt bakover, men er den flyttet mer, er PC-en i en ny tidssone eller stilt, og da begynner et nytt stykke. Ellers ble tiden etter en reise vestover borte.
+const loggSamme=(L,x,hull)=>x>=L.at(-2)&&x-L.at(-1)<hull&&L.at(-1)-x<60;
 // Når et program var foran. Kommer det tilbake innen ett minutt, er det det samme stykket, så et raskt bytte ikke fyller filen.
 function loggForan(n,fra,til){
   for(let a=fra;a<til;){const midnatt=+new Date(new Date(a).setHours(0,0,0,0)),neste=+new Date(new Date(midnatt).setDate(new Date(midnatt).getDate()+1)),b=Math.min(til,neste),L=(day(a).f||={})[n]||=[],x=Math.round((a-midnatt)/1e3),y=Math.round((b-midnatt)/1e3);
-    if(L.length&&x>=L.at(-2)&&x-L.at(-1)<60)L[L.length-1]=Math.max(L.at(-1),y);else L.push(x,y);a=b}
+    if(L.length&&loggSamme(L,x,60))L[L.length-1]=Math.max(L.at(-1),y);else L.push(x,y);a=b}
 }
 // Stykker som ligger nærmere hverandre enn hull, blir ett. De som er kortere enn minst etterpå, tas bort.
 function loggSlaaI(L,hull,minst=0){
@@ -34,9 +36,10 @@ function loggSlaaI(L,hull,minst=0){
 // Er loggen skrevet i to ganger med under fem minutter mellom, jobbet økta i mellomtiden. Stykkene ligger i days[dato].akt, i sekunder etter midnatt.
 const AIHULL=3e5;
 function loggAiTid(id,x,fra){
-  for(let a=fra;a<x.t;){const D=new Date(a),midnatt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()),neste=+new Date(D.getFullYear(),D.getMonth(),D.getDate()+1),b=Math.min(x.t,neste),L=(day(a).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&p-L.at(-1)<2)L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
+  for(let a=fra;a<x.t;){const D=new Date(a),midnatt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()),neste=+new Date(D.getFullYear(),D.getMonth(),D.getDate()+1),b=Math.min(x.t,neste),L=(day(a).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&loggSamme(L,p,2))L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
 }
 function loggAi(){
+  soneSjekk();
   for(const x of ais){
     const id=x.a+x.id,fra=aiSlettT(id);if(x.t<fra)continue;const d=day(x.t),A=d.ak||={},g=A[id],i=store.days[pluss(key(x.t),-1)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
     if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,Math.max(fra,sist));A[id]=[x.a,x.w||'',Math.max(fra,Math.min(s,g?.[2]??s)),x.t];dirty=true}
