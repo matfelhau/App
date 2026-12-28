@@ -54,7 +54,7 @@ function EgneSpill([string[]]$rot,[string[]]$exe){ $fant=@{}; $sett=@{}; $ut=New
 function Nett(){ @([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | Where-Object { [string]$_.OperationalStatus -eq 'Up' -and [string]$_.NetworkInterfaceType -ne 'Loopback' -and @($_.GetIPProperties().GatewayAddresses | Where-Object { [string]$_.Address -notin '0.0.0.0','::' }).Count } | ForEach-Object { $s=$_.GetIPStatistics(); @{i=[string]$_.Id;d=[double]$s.BytesReceived;u=[double]$s.BytesSent} }) };
 function Bruk([string]$hva,$aapne){ $rot='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\'+$hva; $ms={ param($v) if($v){ [Math]::Floor(([double]$v-116444736000000000)/10000) }else{ 0 } };
  @(foreach($k in @(Get-ChildItem $rot,($rot+'\NonPackaged') -ErrorAction SilentlyContinue)){ $s=$k.GetValue('LastUsedTimeStart'); if(-not $s){ continue }; $e=$k.GetValue('LastUsedTimeStop'); $n=$k.PSChildName; if($n -match '#'){ $n=($n -split '#')[-1] -replace '\.exe$','' }else{ $n=($n -split '_')[0]; if(-not $e){ continue } }; if(-not $e -and $aapne -notcontains $n){ continue }; $a=& $ms $s; if($a -gt ([DateTimeOffset]::Now.ToUnixTimeMilliseconds()-172800000)){ @{n=$n;s=$a;e=(& $ms $e)} } }) };
-$names=@{}; $dirs=@{}; $i=-1;
+$names=@{}; $dirs=@{}; $web=@{}; $vei=@{}; $i=-1;
 while($true){ $i++;
  $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag=''; $kn='';
  if($id -gt 0){ $n=[string](Get-Process -Id $id).ProcessName; $key=[string]$id+$n; $x=$names[$key];
@@ -65,7 +65,12 @@ while($true){ $i++;
  Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq;kn=$kn;u=[int]$x.u};
  if($i % 3 -eq 0){ try{ $sf=[IO.File]::ReadAllText($sangfil); if($sf -eq '2' -or ($sf -eq '1' -and $i % 6 -eq 3)){ Sang $i } }catch{} };
  if($i % 3 -eq 0){ $o=Get-CimInstance Win32_OperatingSystem; $c=(Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter 'Name=''_Total''').PercentProcessorTime; $g=$null; $gs=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -Filter 'Name like ''%engtype_3D'''); if($gs.Count){ $g=[int][Math]::Min(100,($gs | Measure-Object UtilizationPercentage -Sum).Sum) };
-  $pr=@(Get-Process); $top=@($pr | Group-Object ProcessName | ForEach-Object { @{n=$_.Name;m=[int](($_.Group | Measure-Object WorkingSet64 -Sum).Sum/1MB)} } | Sort-Object { $_.m } -Descending | Select-Object -First 6);
+  $pr=@(Get-Process);
+  if(@($pr | Where-Object { $_.ProcessName -eq 'msedgewebview2' -and -not $web.ContainsKey([int]$_.Id) }).Count){ $far=@{}; $nav=@{}; $web=@{}; Get-CimInstance Win32_Process -Filter 'Name=''msedgewebview2.exe''' -Property ProcessId,ParentProcessId | ForEach-Object { $far[[int]$_.ProcessId]=[int]$_.ParentProcessId }; foreach($q in $pr){ $nav[[int]$q.Id]=[string]$q.ProcessName }; foreach($q in $pr){ if($q.ProcessName -eq 'msedgewebview2'){ $a=[int]$q.Id; for($z=0;$z -lt 8 -and $far.ContainsKey($a);$z++){ $a=$far[$a] }; $web[[int]$q.Id]=[string]$nav[$a] } } };
+  $sys=0; $gr=@($pr | Group-Object { if($_.ProcessName -eq 'msedgewebview2' -and $web[[int]$_.Id]){ $web[[int]$_.Id] }else{ $_.ProcessName } } | ForEach-Object { $nm=[string]$_.Name; $mb=($_.Group | Measure-Object WorkingSet64 -Sum).Sum/1MB; $v=$vei[$nm];
+   if(-not $v){ $q=@($_.Group | Where-Object { $_.ProcessName -eq $nm })[0]; $sti=''; if($q){ try{ $sti=[string][AltMulig.Win]::PathOf($q.Id) }catch{} }; $v=@{p=$sti;d=$null;w=[bool]$(if($sti){ $sti -like ($env:windir+'\*') }else{ $q -and $q.SessionId -eq 0 })}; if($q){ $vei[$nm]=$v } };
+   if($v.w){ $sys+=$mb }else{ @{n=$nm;m=[int]$mb;v=$v} } } | Sort-Object { $_.m } -Descending | Select-Object -First 12);
+  $top=@($gr | ForEach-Object { $v=$_.v; if($null -eq $v.d){ $v.d=''; if($v.p){ try{ $v.d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($v.p).FileDescription }catch{} } }; @{n=$_.n;m=$_.m;p=$v.p;d=$v.d} }); if($sys -ge 1){ $top+=@{n='Windows';m=[int]$sys;w=1} };
   if($o){ Send @{k='f';c=[int]$c;g=$g;r=[int](100-100*$o.FreePhysicalMemory/$o.TotalVisibleMemorySize);top=$top;w=@($pr | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.ProcessName.ToLowerInvariant() } | Sort-Object -Unique)} } };
  if($i % 24 -eq 0){ $o=Get-CimInstance Win32_OperatingSystem; if(-not $cpu){ $cpu=[string](Get-CimInstance Win32_Processor | Select-Object -First 1).Name; $gpu=[string]((Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ', ') };
   $ds=@(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object { $_.Size } | ForEach-Object { @{n=$_.DeviceID;f=[int]($_.FreeSpace/1GB);s=[int]($_.Size/1GB)} });
@@ -90,7 +95,7 @@ while($true){ $i++;
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
   if(m.k==='t'){nsSett(m);seen(m);varselBorte(x=>x==='maaling')}musFri(m);
-  if(m.k==='mu'){lySett(m);moSett(m);oqLytt(m)}if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
+  if(m.k==='mu'){lySett(m);moSett(m);oqLytt(m)}if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m,{p:String(x.p||''),d:String(x.d||''),w:!!x.w}]).sort((a,b)=>b[1]-a[1])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){d.ai.push(id);dirty=true}}aiHusk()}
