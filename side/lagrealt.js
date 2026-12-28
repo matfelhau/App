@@ -36,7 +36,7 @@ function laGachaRens(x){
 }
 // To navn blir ett spill: y blir stående. Det du haket av selv, går foran det som er lest.
 function laGachaFlytt(x,y){
-  for(const k of['hd','hu'])for(const d in x[k]||{}){const H=y[k]||={},a=x[k][d],b=H[d];H[d]=b===undefined?a:b===1||a===1?1:Math.max(a,b)}
+  for(const k of['hd','hu'])for(const d in x[k]||{}){const H=y[k]||={},a=x[k][d],b=H[d];H[d]=b===undefined?a:b===1||a===1?1:Math.min(a,b)}
   if(x.he)y.he=[...x.he,...(y.he||[])].sort((a,b)=>a[0]-b[0]);const har=new Set((y.ev||[]).map(e=>e[0])),E=(x.ev||[]).filter(e=>!har.has(e[0]));if(E.length)y.ev=[...(y.ev||[]),...E];
 }
 /* ---------- Sletting og rens ---------- */
