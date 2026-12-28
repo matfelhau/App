@@ -48,11 +48,14 @@ async function prøve(n,f){
     ${vindu.slice(vindu.indexOf('function spillVakt('),vindu.indexOf('// Programmene i en gruppe'))}
     ${måling.slice(måling.indexOf('let spillSjekket='),måling.indexOf('// Hvert steg for seg'))}
     if(store.off)maalSpill({});
-    return {sendt,senere(){sistSpill.t-=600001},t(n='Test',g=null){foran=g;maalSpill({k:'t',n})},f(b){bak=b;maalSpill({k:'f'})},fortsett(){pauset=false}}
+    return {sendt,senere(){sistSpill.t-=600001},t(n='Test',g=null){foran=g;maalSpill({k:'t',n})},f(b){bak=b;maalSpill({k:'f'})},pause(){pauset=true}}
   `);
   const fri=første(false,{});fri.t();fri.t();a.deepEqual(fri.sendt,[]);fri.f(false);fri.f(false);a.deepEqual(fri.sendt,['']);
   const omvendt=første(false,{});omvendt.f(false);omvendt.t('');a.deepEqual(omvendt.sendt,[]);omvendt.t();a.deepEqual(omvendt.sendt,['']);
-  const vent=første(true,{});vent.t();vent.f(false);a.deepEqual(vent.sendt,[]);vent.fortsett();vent.t();vent.f(false);a.deepEqual(vent.sendt,['']);
+  const vent=første(true,{});vent.t();a.deepEqual(vent.sendt,[]);vent.f(false);a.deepEqual(vent.sendt,['']);
+  // Pause rett etter et spill: de ti minuttene går, og så slippes varsler og oppdatering til.
+  const etterPause=første(false,{});etterPause.t('Spill',{n:'Spill'});etterPause.f(true);etterPause.pause();etterPause.t();etterPause.f(false);a.deepEqual(etterPause.sendt,['1','2']);etterPause.senere();etterPause.t();a.deepEqual(etterPause.sendt,['1','2','']);
+  const apentPause=første(true,{});apentPause.t();apentPause.f(true);a.deepEqual(apentPause.sendt,['3']);apentPause.f(false);a.deepEqual(apentPause.sendt,['3','']);
   a.deepEqual(første(false,{off:true}).sendt,['']);
   const aktiv=første(false,{});aktiv.t('Spill',{n:'Spill'});aktiv.f(true);a.deepEqual(aktiv.sendt,['1']);aktiv.t();a.deepEqual(aktiv.sendt,['1','2']);aktiv.senere();aktiv.t();a.deepEqual(aktiv.sendt,['1','2','3']);
   const bak=første(false,{});bak.t();bak.f(true);bak.t();bak.f(true);a.deepEqual(bak.sendt,['3']);
