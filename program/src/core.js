@@ -90,11 +90,11 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
-  let svikt=0;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
+  let svikt=0,sviktet;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
   async function check(){
     asked=Date.now();
     const src=[];try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
-    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw 0;src.push(await r.text());svikt=0}catch{svikt++}
+    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw Error('HTTP '+r.status);src.push(await r.text());svikt=0}catch(e){svikt++;sviktet=e}
     for(const t of src){if(lest.includes(t))continue;lest.push(t);if(lest.length>2)lest.shift();const b=lib.open(t);if(!b||b.shell>SHELL||!lib.newer(b.v,ready||bundle.v)||state.bad.includes(b.v))continue;
       const ny=path.join(PROG,'ny.json');try{if(state.ok===bundle.v&&lib.open(fs.readFileSync(ny,'utf8'))?.v===bundle.v)fs.copyFileSync(ny,path.join(PROG,'forrige.json'))}catch{}try{await skriv(ny+'.tmp',t);fs.renameSync(ny+'.tmp',ny)}catch{put(ny,t)}next=b;ready=b.v}
     const v=ready;if(v){menu();send('oppdatering',v);quiet()}
@@ -821,7 +821,9 @@ while($true){
       liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
   const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   const api={
-    ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
+    ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
+    // Trykker du selv, skal du få vite at det ikke gikk an å spørre.
+    check:async()=>{const v=await check();if(!v&&svikt)throw sviktet;return v},apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
     read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():lesTwitch(String(p))?lesTwitch(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){

@@ -136,6 +136,7 @@ const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep 
  }
  await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());await wait(3000);ok('lukking skjuler bare',await a.evaluate(({BrowserWindow})=>!BrowserWindow.getAllWindows()[0].isVisible()));
  const t=async()=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('~/AppData/Local/AltMulig/app/data.json','utf8')));
+ serve='';ok('spør du selv uten nett, får du vite det',await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()).then(()=>'',e=>e.message))!=='');
  const k=crypto.generateKeyPairSync('ed25519').privateKey;serve=sign('9.9.9',undefined,k);await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('feil signatur avvises',!fs.existsSync(D+'program/ny.json'));
  serve=sign('0.1.9');await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('eldre utgave avvises',!fs.existsSync(D+'program/ny.json'));
  // bare siden er ny: byttes i det åpne vinduet, uten omstart

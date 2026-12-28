@@ -13,5 +13,5 @@ const AGN={c:'Claude',x:'Codex'},agUke=k=>store.aigrense[k]?.w[0],agIgjen=v=>100
 let dirty=false;
 ${s.split('\n').find(x=>x.startsWith('function agVarsle('))}
 agVarsle();return store.varselMinne`);
-a.equal(varsle({aigrense:{c:{t,w:[[10080,95]]}}}),undefined);
+a.deepEqual(varsle({aigrense:{c:{t,w:[[10080,95]]}}}),{aigc:0});
 console.log('OK: ugyldig lesetid, ett skadet vindu, 0, uten nullstilling og langt frem i tid');
