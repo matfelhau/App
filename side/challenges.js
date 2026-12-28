@@ -45,7 +45,7 @@ function marked(){
 // Fanen som er åpen. «alt» er siden som viser alle.
 let fane='alt';try{const f=localStorage.getItem('altmulig-fane');if(['norge','league','market','fantasy','pass'].includes(f))fane=f}catch{}
 const velgFane=k=>{fane=k;nLukk();try{localStorage.setItem('altmulig-fane',k)}catch{}};
-function utfordringer(){const[u,h]={alt:utfAlt,norge:norgeside,market:marked,league:ligaside,fantasy:fantasyside,pass:passide}[fane]();return['Challenges',u,'',utfFaner()+h]}
+function utfordringer(){const[u,h]={alt:utfAlt,norge:norgeside,market:marked,league:ligaside,fantasy:fantasyside,pass:passide}[fane]();return['Arcade',u,'',utfFaner()+h]}
 // Kaster rader i datafilen som ikke har riktig form, så én ødelagt rad aldri kan stoppe appen.
 function renskUtfordringer(s){
   const tall=Number.isFinite,navn=L=>Array.isArray(L)?[...new Set(L.filter(n=>typeof n==='string'&&n))]:null,dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
