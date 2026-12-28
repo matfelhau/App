@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:38:25Z",
+ "updated": "2026-12-28T22:45:33Z",
  "teams": [
   {
    "id": "development",
@@ -482,10 +482,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Kampene i Star Rail-opptak lagres i bakgrunnen, prøves på Windows",
-   "updated": "2026-12-28T22:14:38Z",
-   "next": "Stjerner, poeng og karakterliste fra opptakene",
+   "doing": "Testing the Star Rail statistics pages on Windows",
+   "updated": "2026-12-28T22:45:33Z",
+   "next": "Character levels and gear, once there are recordings of those screens",
    "log": [
+    [
+     "working",
+     "Kampene i Star Rail-opptak lagres i bakgrunnen, prøves på Windows",
+     "2026-12-28T22:14:38Z"
+    ],
     [
      "working",
      "Reading Star Rail battles from recordings",
@@ -530,11 +535,6 @@
      "working",
      "Testing backups on Windows with one disk locked and one unplugged",
      "2026-12-28T16:51:45Z"
-    ],
-    [
-     "waiting",
-     "Storage changes pass on Windows, two small findings reported",
-     "2026-12-28T16:13:57Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
