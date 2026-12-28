@@ -2,26 +2,26 @@
    Teksten havner i feltet, så du kan se over den før du sender. Den sendes aldri av seg selv. Mikrofonen er bare på fra du trykker til du trykker igjen, og lyden blir på PC-en (program/src/tale.js). */
 // TA={f: id-en til feltet, id: økta feltet hører til, st: 'aapner' | 'hor' | 'skriver', t0, rec, strom, kt, nivaa}
 let TA=null,taSt=null,taVil='';const TAMAKS=6e5;
-const taKnapp=f=>`<span class="tan" hidden></span><button class="bt ikon tak" data-do="tale" data-id="${f}" aria-pressed="false" aria-label="Speak your message" title="Speak your message">${ic('mic')}</button>`;
+const taKnapp=f=>`<span class="tan" hidden></span><button class="tak" data-do="tale" data-id="${f}" aria-pressed="false" aria-label="Speak your message" title="Speak your message">${ic('mic')}</button>`;
 const taMinst=()=>{const s=Math.floor((Date.now()-TA.t0)/1e3);return`${Math.floor(s/60)}:${p2(s%60)}`};
 function taTegn(){
-  for(const b of document.querySelectorAll('.tak')){const T=TA?.f===b.dataset.id&&taHer()?TA:null,n=b.previousElementSibling,t=!T?'Speak your message':T.st==='skriver'?'Writing it down':'Stop and write it down';b.setAttribute('aria-pressed',!!T&&T.st!=='skriver');b.disabled=T?.st==='skriver'||T?.st==='aapner';if(b.title!==t){b.title=t;b.setAttribute('aria-label',t)}
-    n.hidden=!T||T.st==='aapner';if(n.hidden)n.textContent='';else if(T.st==='skriver'){if(!n.querySelector('svg'))n.innerHTML=`${aySpinn}Writing…`}else{if(!n.querySelector('b'))n.innerHTML='<i></i><i></i><i></i><i></i><b role="timer"></b>';n.querySelector('b').textContent=taMinst()}}
+  for(const b of document.querySelectorAll('.tak')){const T=TA?.f===b.dataset.id&&taHer()?TA:null,n=b.previousElementSibling,t=!T?'Speak your message':T.st==='skriver'?'Writing it down':'Stop and write it down';b.setAttribute('aria-pressed',!!T&&T.st!=='skriver');if(b.title!==t){b.title=t;b.setAttribute('aria-label',t)}
+    n.hidden=T?.st!=='hor';if(n.hidden)n.textContent='';else{if(!n.querySelector('b'))n.innerHTML='<i></i><i></i><i></i><i></i><b role="timer"></b>';n.querySelector('b').textContent=taMinst()}sfTegn(b.dataset.id)}
 }
 // Feltet i en samtale er det samme for alle øktene, så det må også være den økta du begynte å snakke i.
 const taHer=()=>!!TA&&(TA.f==='acf'?acId===TA.id&&!!$('acf'):!!$(TA.f));
 async function taStatus(){try{taSt=JSON.parse(await desk.fs.readFile('tale:'))}catch{taSt={st:'mangler',feil:'',pst:0,mb:0}}return taSt}
 /* ---------- Opptaket ---------- */
 const taOrd=()=>[...new Set(['MAYA','Claude Code','Claude','Codex','ChatGPT','GitHub','Spotify',...nyProsjekter().slice(0,8).map(p=>p.w),...samling().slice(0,12).map(x=>vis(x.n))])];
-const taFeil=e=>say(e?.name==='NotAllowedError'?'Windows doesn’t let MAYA use the microphone. Turn it on in Windows Settings, Privacy, Microphone, for desktop apps.':e?.name==='NotFoundError'?'MAYA didn’t find a microphone.':'The microphone didn’t start. Another program may be using it.');
+const taFeil=(f,e)=>sfFeil(f,...(e?.name==='NotAllowedError'?['Windows blocks the microphone','Windows doesn’t let MAYA use the microphone. Turn it on in Windows Settings, Privacy, Microphone, for desktop apps.']:e?.name==='NotFoundError'?['No microphone found','MAYA didn’t find a microphone. Connect one, and try again.']:['Try again','The microphone didn’t start. Another program may be using it.']));
 async function taKnappen(f){
   if(!own||demo)return;if(TA){if(TA.st==='hor'&&TA.f===f&&taHer())return taFerdig();if(TA.st!=='hor')return;taAvbryt()}
   const T=TA={f,id:f==='acf'?acId:'',st:'aapner',t0:Date.now()};taTegn();let s='feil';try{s=await desk.fs.writeFile('talestart:',taOrd().join('\n'))}catch{}if(TA!==T)return;
-  if(s!=='ok'){TA=null;taTegn();if(s==='mangler'){taVil=f;return taHentVindu()}return say(s==='spill'?'MAYA doesn’t listen while a game is in front.':'Speech didn’t start. Try again in a moment.')}
+  if(s!=='ok'){TA=null;taTegn();if(s==='mangler'){taVil=f;return taHentVindu()}return sfFeil(f,...(s==='spill'?['Close the game to speak','MAYA doesn’t listen while a game is open.']:['Try again','Speech didn’t start. Try again in a moment.']))}
   try{const strom=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(TA!==T){strom.getTracks().forEach(t=>t.stop());return}
     T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TA===T&&T.st==='hor')taFerdig()};
     T.kt=new AudioContext;const a=T.an=T.kt.createAnalyser();a.fftSize=512;T.kt.createMediaStreamSource(strom).connect(a);T.rec.start(1000);T.st='hor';T.t0=Date.now();T.topp=0;taTegn();$(f)?.focus({preventScroll:true});taNivaa(T)}
-  catch(e){if(TA===T){taAvbryt();taFeil(e)}else taSlipp(T)}
+  catch(e){if(TA===T){taAvbryt();taFeil(f,e)}else taSlipp(T)}
 }
 // Strekene følger stemmen, så det synes at mikrofonen hører deg.
 function taNivaa(T){
@@ -38,10 +38,11 @@ async function taWav(blob){
   for(let i=0;i<l.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,l[i]))*32767,true);return u.toBase64();
 }
 async function taFerdig(){
-  const T=TA;if(!T||T.st!=='hor')return;T.st='skriver';const stille=T.topp<.002,kort=Date.now()-T.t0<400;T.rec.stop();const b=await T.lyd;taSlipp(T);if(kort||stille){taAvbryt();return stille&&!kort?say('MAYA didn’t hear anything. Check which microphone Windows uses.'):0}
+  const T=TA;if(!T||T.st!=='hor')return;T.st='skriver';const stille=T.topp<.002,kort=Date.now()-T.t0<400;T.rec.stop();const b=await T.lyd;taSlipp(T);if(kort||stille){taAvbryt();return stille&&!kort?sfFeil(T.f,'No words heard','MAYA didn’t hear anything. Check which microphone Windows uses.'):0}
   taTegn();let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('talelyd:',await taWav(b)))}catch{desk.fs.writeFile('taleavbryt:','').catch(()=>{})}if(TA!==T)return;const her=taHer();TA=null;taTegn();
-  if(r.st==='ok')taInn(T,r.tekst,her);else if(r.st==='tomt')say('MAYA didn’t hear any words.');else say('MAYA couldn’t write it down. Try again.');
+  if(r.st==='ok')taInn(T,r.tekst,her);else if(r.st==='tomt')taGalt(T,her,'No words heard','MAYA didn’t hear any words. Try again, a little closer to the microphone.');else taGalt(T,her,'Try again','MAYA couldn’t write it down. Your text is still here.');
 }
+const taGalt=(T,her,t,h)=>her?sfFeil(T.f,t,h):say(h);
 // Teksten settes inn der markøren står. Har du gått til en annen økt imens, legges den i utkastet til den du snakket i.
 function taInn(T,t,her){
   const f=her&&$(T.f);if(!f){if(T.f==='acf')acUtk.set(T.id,taLim(acUtk.get(T.id)||'',t));else nyUtkast=taLim(nyUtkast,t);return}
