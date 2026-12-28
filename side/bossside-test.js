@@ -44,7 +44,12 @@ function eksempel(tilstand){
             a.equal(await p.locator('.ukbossr b').last().innerText(),'12');
             await p.click('[data-do=bosslag]');
           }
-          if(s==='spill')a.equal(await p.locator('[data-do=bosslag]').count(),0);
+          if(s==='spill')a.ok(await p.locator('[data-do=bosslag]').isDisabled());
+          if(s==='vanlig'){
+            const [lag,skade,sam]=await p.evaluate(()=>[...document.querySelectorAll('.ukbosst h2,.ukbosssam h2')].map(x=>x.getBoundingClientRect().toJSON()));
+            if(w===420)a.equal(lag.left,sam.left);
+            if(w>=1000)a.equal(lag.top,skade.top);
+          }
           if(s==='venter')a.equal(await p.locator('.ukbosskort').count(),3);
           if(s==='tom'||s==='venter')a.match(await p.innerText('#view'),/first hour/);
           else if(s==='seier')a.equal(await p.locator('.ukbossfolie').count(),2);
@@ -57,11 +62,13 @@ function eksempel(tilstand){
           a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.getElementById('main').scrollWidth<=document.getElementById('main').clientWidth+1),s+' '+w);
           if(mappe&&([1440,1400,420].includes(w)||s==='vanlig'))await p.screenshot({path:mappe+'/'+tema+'-'+w+'-'+s+'.jpg',quality:88});
           if(s==='lag'){
-            a.equal(await p.locator('.ukbossvalg input:checked').count(),3);
-            a.equal(await p.locator('.ukbossvalg label').nth(3).innerText(),'Extra 7');
-            await p.fill('#bossq','extra 7');a.equal(await p.locator('.ukbossvalg label:visible').count(),1);
-            await p.locator('.ukbossvalg input:not(:checked)').first().check();await p.fill('#bossq','');a.ok(await p.locator('#dlg .bk').isDisabled());
-            await p.locator('.ukbossvalg input').first().uncheck();await p.click('#dlg .bk');await p.waitForSelector('#dlg',{state:'hidden'});a.equal(await p.locator('.ukbossk article').count(),3);
+            a.equal(await p.locator('.ukbossvalg [aria-checked=true]').count(),3);
+            a.equal(await p.locator('.ukbossvalg button').nth(3).innerText(),'Extra 7');
+            await p.fill('#bossq','extra 7');a.equal(await p.locator('.ukbossvalg button:visible').count(),4);
+            const ny=p.locator('.ukbossvalg [aria-checked=false]:visible').first();a.ok(await ny.isDisabled());
+            await p.locator('.ukbossvalg [aria-checked=true]').first().click();a.ok(await ny.isEnabled());
+            await ny.click();await p.fill('#bossq','');a.equal(await p.locator('.ukbossvalg button:disabled').count(),17);
+            await p.click('#dlg .bk');await p.waitForSelector('#dlg',{state:'hidden'});a.equal(await p.locator('.ukbossk article').count(),3);
           }
           if(s==='seier'){await p.click('[data-do=bosskort]');a.ok(await p.isVisible('#dlg .ukbosskort'));await p.keyboard.press('Escape')}
         }

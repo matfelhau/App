@@ -37,24 +37,39 @@ function bossSide(r=bossSjekk()){
     ${!liv?bossSeiersfelt(kort[0]):`<h2>${bossNavnet(r.id)}</h2>${sv?`<div class="ukbosssv">Weak to <b>${ic(ikon)}${sv}</b></div>`:''}
     ${L.length?`<div class="ukbosssl"><h3>Last hits</h3>${r.treff.slice(0,4).map(treff).join('')}</div>`:''}
     <div class="ukbossliv"><p><b>${nf(Math.ceil(r.igjen))}</b> of ${nf(Math.round(r.liv))} left<em>Day ${dag}</em></p><div class="ukbossba"><i style="width:${liv}%"></i><u style="left:${liv}%;width:${siste}%"></u><s></s></div></div>`}
-    </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length&&!playing()?'<button class="bt" data-do="bosslag">Change</button>':''}</div>
+    </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length?`<button class="bt" data-do="bosslag" ${playing()?sperret('Change','Close the game to change your team.'):''}>Change</button>`:''}</div>
     ${r.lag.length?`<div class="ukbossk">${r.lag.map(lag).join('')}</div>`:'<p class="m">Play a game to add it to your team.</p>'}</section>
     <section><div class="ukbosst"><h2>${store.boss.dager?'Damage so far':'Damage this week'}</h2></div>${L.length?`<div class="ukbossr">${R.map(rad).join('')}</div>`:'<p class="m">Play a game, code or listen to music to deal damage.</p>'}</section></div>
     ${bossSamling(kort)}`;
 }
 function bossLagvalg(){
-  const r=bossSjekk();if(!r)return;
+  const r=bossSjekk();if(!r||playing())return;
   const tid=group(27,0,'','a'),skj=skjulteNavn(),L=Object.keys(store.apps).filter(n=>bossSynlig(n,skj)).sort((a,b)=>r.lag.includes(b)-r.lag.includes(a)||(tid.get(b)||0)-(tid.get(a)||0)||vis(a).localeCompare(vis(b)));
-  const felt=L.map((n,i)=>`<label><input type="checkbox" name="lag" value="${i}" ${r.lag.includes(n)?'checked':''}>${ico(n)}<span class="el">${esc(vis(n))}</span></label>`).join('');
-  skjema('Your team',`<p class="m">Choose up to three games. Changes apply from now on.</p>${L.length>12?`<label class="sfl">${ic('search')}<input class="in" id="bossq" type="search" placeholder="Find a game" aria-label="Find a game"></label>`:''}<div class="ukbossvalg">${felt}</div>`,'Save',()=>{
-    const lag=[...$('dlg').querySelectorAll('input:checked')].map(e=>L[e.value]);
+  const felt=L.map((n,i)=>`<button type="button" role="checkbox" aria-checked="${r.lag.includes(n)}" value="${i}"><i class="hkb" aria-hidden="true">${ic('check')}</i>${ico(n)}<span class="el">${esc(vis(n))}</span></button>`).join('');
+  skjema('Your team',`<p class="m">Up to three games</p>${L.length>12?`<label class="sfl ukbossok">${ic('search')}<input class="in" id="bossq" type="search" placeholder="Find a game" aria-label="Find a game"></label>`:''}<div class="gva ukbossvalg">${felt}</div>`,'Save',()=>{
+    const lag=[...$('dlg').querySelectorAll('.ukbossvalg [aria-checked=true]')].map(e=>L[e.value]);
     if(!lag.length||lag.length>3||!bossBytt(lag))return;
     $('dlg').close();if(loaded)save();draw();
   });
   const rot=$('dlg').querySelector('.ukbossvalg'),knapp=$('dlg').querySelector('.bk');
   const q=$('bossq');
-  if(q)q.oninput=()=>{for(const e of rot.children)e.hidden=!e.textContent.toLowerCase().includes(q.value.trim().toLowerCase())};
-  rot.onchange=()=>{const n=rot.querySelectorAll(':checked').length;knapp.setAttribute('aria-disabled',String(!n||n>3));if(!n||n>3)knapp.dataset.tip='Save\nChoose one to three games';else delete knapp.dataset.tip};rot.onchange();
+  function visLag(){
+    const n=rot.querySelectorAll('[aria-checked=true]').length;
+    for(const e of rot.children){
+      const valgt=e.getAttribute('aria-checked')==='true';
+      e.disabled=!valgt&&n>=3;
+      e.hidden=!valgt&&!!q&&!e.textContent.toLowerCase().includes(q.value.trim().toLowerCase());
+      e.style.order=valgt?-1:0;
+    }
+    knapp.setAttribute('aria-disabled',String(!n));
+    if(!n)knapp.dataset.tip='Save\nChoose at least one game';else delete knapp.dataset.tip;
+  }
+  if(q)q.oninput=visLag;
+  rot.onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    b.setAttribute('aria-checked',String(b.getAttribute('aria-checked')!=='true'));visLag();
+  };
+  visLag();
 }
 function bossVisKort(){
   const x=bossSjekk()?.hist.at(-1);if(!x)return;
