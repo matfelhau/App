@@ -1743,3 +1743,4 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 .twland::before{content:", "}
 @container(max-width:600px){.twmat>span:nth-last-child(n+5){display:none}.twk .twmat>span:is(:first-child,:nth-last-child(4)){margin-left:0}.twland{display:block;white-space:nowrap}.twland::before{content:none}}
 @media(max-width:480px){.kp>div>p.el{white-space:normal}}
+#head.hsmal .medvei:not(.over) :is(.tvei,h1){font-size:26px;line-height:34px}
