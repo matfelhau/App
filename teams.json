@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:58:26Z",
+ "updated": "2026-12-28T19:58:35Z",
  "teams": [
   {
    "id": "development",
@@ -604,11 +604,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Making MAYA leave a page alone when nothing on it has changed",
-   "updated": "2026-12-28T19:58:26Z",
-   "next": "Older sessions that could be lost when a date is damaged",
+   "status": "idle",
+   "doing": "Measured what MAYA redraws and how it starts with five years of data",
+   "updated": "2026-12-28T19:58:34Z",
+   "next": "Making MAYA leave a page alone when nothing on it has changed",
    "log": [
+    [
+     "working",
+     "Making MAYA leave a page alone when nothing on it has changed",
+     "2026-12-28T19:58:26Z"
+    ],
     [
      "idle",
      "Measured what MAYA redraws and how it starts with five years of data",
@@ -653,11 +658,6 @@
      "working",
      "Building a tougher year-long test, with power cuts and clock changes",
      "2026-12-28T17:20:59Z"
-    ],
-    [
-     "waiting",
-     "Fifteen fixes and safer backups are built, and wait for a test on Windows",
-     "2026-12-28T17:20:56Z"
     ]
    ]
   },
