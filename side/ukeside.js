@@ -4,7 +4,7 @@ let uke='',ukdag='',uvApen=false;
 const dagerSiden=k=>-until(k);
 const forsteUke=()=>{const f=Object.keys(store.days).filter(k=>{for(const n in store.days[k].a)if(store.days[k].a[n]>0)return true}).sort()[0];return f?mandag(+from(f)):''};
 // Verdien av alt i Game Market på slutten av dagen k dager siden.
-const verdiDag=(K,k)=>{const til=+dayAt(k-1);return ubrukt(til)+fiVerdi(K,k)+[...new Set(handler().map(h=>h[1]))].reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0)};
+const verdiDag=(K,k)=>{const til=+dayAt(k-1);return ubrukt(til)+[...new Set(handler().map(h=>h[1]))].reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0)};
 function ukeTall(u,k0,k1,nå,S){
   const n=k0-k1+1,tot=span(k0,k1,'c:Spill'),fu=forsteUke(),før=u>fu&&(pluss(u,-7)>fu||!!store.days[fu]),was=før?span(k0+7,k1+7,'c:Spill'):0,R=[['clock','bl','Played',dur(tot),delta(tot,was),was>=1?nå&&n<7?`${dur(was)} by ${WD[n-1]} last week`:`${dur(was)} the week before`:`${fl(S.length,'session')}`]];
   if(handler().some(h=>h[0]<+dayAt(k1-1))){const K=kurser(),a=verdiDag(K,k0+1),b=verdiDag(K,k1),d=Math.round(b-a);R.push(['trending-up','gr','Game Market',(d>0?'+':d<0?'−':'')+nf(Math.abs(d)),'',`${nf(b)} coins in total`])}

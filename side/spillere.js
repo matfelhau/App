@@ -1,15 +1,15 @@
 /* Game Market: Leaderboard. Åtte spillere som handler av seg selv etter hver sin regel, og du. Reglene her gjelder til og med dagen i store.nykurs.m, og siden de i markedet.js. Settes inn etter coins.js av build.py. */
 // Handlene deres lagres ikke. De regnes ut av prisene, så det samme skjer uansett om MAYA var åpen, og ingen kan handle på noe som ikke har skjedd ennå.
-// store.ldr={r: da de nye reglene i LMN begynte, t: dagen alle begynte, p: plassen din sist, m: måneden som sist er gjort opp}
+// store.ldr={t: dagen alle begynte, p: plassen din sist, m: måneden som sist er gjort opp}
 let ldrV='alt',ldrHvem='',ldrAlle=false,ldrMinne=null;
 const LDRTID={alt:'All time',mnd:'Month',uke:'Week'};
 // Hver regel får x: k er dager siden, w er ukedagen, q(g,d) er prisen da dagen for d dager siden var over, og spilt(g,n) er minuttene de siste n dagene før.
 const ldrBest=(G,f)=>{let b=null,v=0;for(const g of G){const x=f(g);if(x!==null&&(b===null||x>v)){b=g;v=x}}return b},ldrOpp=(x,g,n)=>paaBors(x.K,g,x.k+1+n)?x.q(g,x.k+1)/x.q(g,x.k+1+n)-1:null;
 const LDRS=[
   {id:'maya',s:'Follows the trend',n:'Maya',i:'sparkles',f:'#3f7df6',t:8,r:'Buys what has risen for a few days, and sells when it turns.',gjor(x){const g=ldrBest(x.G,g=>(v=>v>.0005?v:null)(ldrOpp(x,g,1)));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
-  {id:'viktor',s:'Everything on one game',n:'Mathilde',i:'flame',f:'#d9534a',t:18,r:'Puts everything on the hottest game, and moves on when it drops 5% or another gets hotter.',gjor(x){const g=ldrBest(x.G,g=>x.q(g,x.k+1));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
+  {id:'viktor',s:'Everything on one game',n:'Mathilde',i:'flame',f:'#d9534a',t:18,r:'Puts everything on the hottest game, and gets out when it drops 5%.',gjor(x){const g=ldrBest(x.G,g=>x.q(g,x.k+1));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
   {id:'luna',s:'A little of everything',n:'Hedda',i:'layers',f:'#8a63e8',t:20,r:'Spreads the coins over the six games you play most, and keeps them even.',gjor(x){if(x.w)return;const L=x.G.map(g=>[g,ldrOpp(x,g,7)]).filter(o=>o[1]>.0005).sort((a,b)=>b[1]-a[1]).slice(0,5);if(!L.length)return;x.selgAlt();const del=x.c()/L.length;for(const[g]of L)x.kjop(g,del)}},
-  {id:'otto',s:'Hunts bargains',n:'Emilie',i:'coins',f:'#d08a12',t:12,r:'Buys the cheapest of the games you play, and sells at 7% up.',gjor(x){if(x.w!==1)return;const g=ldrBest(x.G,g=>x.spilt(g,30)>=1?-x.q(g,x.k+1):null);if(g)x.kjop(g,x.sum()*.25)}},
+  {id:'otto',s:'Hunts bargains',n:'Emilie',i:'coins',f:'#d08a12',t:12,r:'Buys games you still play after a big fall, and sells at 7% up.',gjor(x){if(x.w!==1)return;const g=ldrBest(x.G,g=>x.spilt(g,30)>=1?-x.q(g,x.k+1):null);if(g)x.kjop(g,x.sum()*.25)}},
   {id:'iris',s:'Buys small dips',n:'Nora',i:'calendar',f:'#1b9a90',t:9,r:'Buys a little when a game falls, and sells half when it is up 4%.',gjor(x){if(x.w!==1)return;const g=ldrBest(x.G,g=>(v=>v<-.0005?-v:null)(ldrOpp(x,g,7)));if(g)x.kjop(g,x.sum()*.1)}},
   {id:'nova',s:'Plays what you play',n:'Mia',i:'zap',f:'#d6568f',t:17,r:'Buys the games you have played the last three days, and sells what you put away.',gjor(x){if(x.w===1)return x.selgAlt();if(x.w!==5||x.E.size)return;const g=ldrBest(x.G,g=>(m=>m>=1?m:null)(x.spilt(g,7)));if(g)x.kjop(g,x.c())}},
   {id:'felix',s:'In and out',n:'Sofie',i:'trending-up',f:'#5a9e3a',t:21,r:'Trades many times a day. Sells at 3% up or 2% down.',gjor(x){const solgt=[...x.E.keys()];for(const g of solgt){const v=x.p(g)/x.S.kost[g];if(v<1.1&&v>.93)return;x.selg(g)}const g=ldrBest(x.G.filter(g=>!solgt.includes(g)),g=>(v=>v>.0005?v:null)(ldrOpp(x,g,3)));if(g)x.kjop(g,x.c())}},
@@ -77,7 +77,7 @@ function ldrKort(D){
 }
 // Første gang huskes dagen, plassen og måneden uten å si noe. Siden sies det fra når du tar eller mister ledelsen, og når en måned er over.
 function ldrSjekk(K,nå){
-  const m=key(nå).slice(0,7);let lagre=false;if(!store.ldr){store.ldr={t:key(dayAt(ldrFra())),p:0,m};lagre=true}if(!(store.ldr.r>0&&store.ldr.r<=nå)){store.ldr.r=nå;lagre=true;K=kurser()}const D=ldrTavle(K),o=store.ldr,p=D.plass;
+  const m=key(nå).slice(0,7);let lagre=false;if(!store.ldr){store.ldr={t:key(dayAt(ldrFra())),p:0,m};lagre=true}const D=ldrTavle(K),o=store.ldr,p=D.plass;
   if(o.m<m){const x=ldrMnder(D.L)[0];o.m=m;lagre=true;if(x&&handler().length)varsle('utfordring',{id:'ldrm'+x.m,T:x.v.id==='du'?`You won ${fmt(from(x.m+'-01'),{month:'long'})} in Game Market`:`${x.v.n} won ${fmt(from(x.m+'-01'),{month:'long'})} in Game Market`,s:x.v.id==='du'?`You earned ${mtFl(x.s)}`:`You came ${ldrNr(x.plass)} of ${D.R.length}`,k:['Show','ldrvis']})}
   if(p!==o.p){if(o.p&&(p===1||o.p===1)&&handler().length&&Math.abs(D.nå(D.R[0])-D.nå(D.R[1]))>=1)varsle('utfordring',{id:'ldr'+key(nå),T:p===1?'You lead Game Market':`${D.R[0].n} took the lead in Game Market`,s:p===1?`${D.R[1].n} is right behind you`:`You are ${ldrNr(p)} now`,k:['Show','ldrvis']});o.p=p;lagre=true}
   if(lagre)save();
