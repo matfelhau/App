@@ -29,7 +29,7 @@ function veiKart(drar){
   ${veiDag?L.filter(q=>q.til-q.naa>=1).map(q=>`<u class="vnaa" style="${pst(veiPunkt(M,veiSted(M,q.naa)[0]))};--q:${spillfarge(q.x.n)}"></u>`).join(''):''}
   ${L.map(q=>{const r=rang(q.til),n=q.x.n,o=over(q.til),m=drar?rang(q.x.m)===r?q.x.m:r[1]*60:q.til,tip=`${esc(vis(n))}\n${q.til<600?dur(q.til):heleTimer(q.til)}${o?`\n${dur(o[1]*60-Math.round(q.til))} to ${o[0].toLowerCase()}`:''}`,st=`style="${pst(veiPunkt(M,q.s))}" data-tip="${tip}" aria-label="${tip.replace(/\n/g,', ')}"`;return r===TOM?`<a class="vikk" href="${sideAdr(n)}" ${st}>${ico(n)}</a>`:rang(q.naa)===TOM?`<span class="vko" role="img" ${st}>${kort({...q.x,m},false,'vei:')}</span>`:`<button class="vko" data-do="veikort" data-id="${esc(n)}" ${st}>${kort({...q.x,m},false,'vei:')}</button>`}).join('')}</div>`;
 }
-const veiTittel=()=>hdr(veiDag?`On ${fmt(dayAt(-veiDag),{day:'numeric',month:'long',year:'numeric'})}`:'Today',veiDag?'If you keep this pace':'');
+const veiTittel=()=>hdr(veiDag?`On ${fmt(dayAt(-veiDag),{day:'numeric',month:'long',year:'numeric'})}`:'Today');
 function veiside(){
   const kan=age()+1>=VEIMIN;if(!kan)veiDag=0;const topp=['Cards','',kortVelger('veien')];
   if(!veiSpill().length)return[...topp,`<section>${tomSide('route','No games on the road yet','They start here the first time you play.')}</section>`];
