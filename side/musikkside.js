@@ -37,14 +37,29 @@ function sjFarger(){const T=new Map;for(const x of msAlle()){const g=sjFor(x.ar)
 // Bare artister med kjent sjanger er med i prosentene.
 function sjSum(P){const T=new Map;let kjent=0,ukjent=0;for(const x of P){const g=sjFor(x.ar)[0];if(!g){ukjent+=x.m;continue}kjent+=x.m;const r=T.get(g)||{g,m:0,A:new Map};r.m+=x.m;r.A.set(x.ar,(r.A.get(x.ar)||0)+x.m);T.set(g,r)}return{kjent,ukjent,L:[...T.values()].sort((a,b)=>b.m-a.m)}}
 /* ---------- Hva du gjorde imens ---------- */
-// En avspilling telles ett sted: i spillet som var i gang da halve sangen var spilt, ellers mens Claude Code jobbet, ellers resten.
+// Artist og Music gjenbruker avspillingene fra msAlle. Rettelser lagres, men siste økt og dagens logg kan endres før lagring.
+let msFordelt=null;
+function msGrunnlag(H){
+  const S=store.sess,s=S.at(-1),dag=key(Date.now()),d=store.days[dag],logg=JSON.stringify([d?.akt,d?.ly?.length,d?.ly?.at(-1),store.lytt?.length]);
+  if(H&&H.lagring===saving&&H.dager===store.days&&H.S===S&&H.ant===S.length&&H.dag===dag&&H.logg===logg&&
+    (!s||s===H.s&&s.e===H.e&&s.m===H.m&&s.n===H.n&&(s.b||[]).length===H.b.length&&!(s.b||[]).some(([a,b],i)=>a!==H.b[i][0]||b!==H.b[i][1])))return H;
+  return{lagring:saving,dager:store.days,S,ant:S.length,dag,logg,s,e:s?.e,m:s?.m,n:s?.n,b:(s?.b||[]).map(p=>p.slice())};
+}
+// Bare her fordeles hvert sekund på én aktivitet. Spill går foran kode.
 function msImens(P){
-  const G=new Map;let kode=0,annet=0,dag='',U=[],O=[];const S=store.sess.filter(x=>x.m>=1&&catOf(x.n)==='Spill').sort((a,b)=>a.s-b.s);
-  for(const x of P){
-    if(x.k!==dag){dag=x.k;const t0=+from(dag),d=store.days[dag],alt=Object.values(d?.akt||{}).filter(Array.isArray).flat();O=S.filter(s=>s.e>=t0&&s.s<t0+9e7);U=alt.length?maBiter(loggSlaaI(alt,120),t0/1e3,60):[]}
-    const h=x.s+x.m/2,s=O.find(s=>s.s/1e3<=h&&s.e/1e3>=h&&!(s.b||[]).some(([p,q])=>p/1e3<h&&q/1e3>h));if(s)G.set(s.n,(G.get(s.n)||0)+x.m);else if(U.some(([a,b])=>a<=h&&b>=h))kode+=x.m;else annet+=x.m;
+  const H=msGrunnlag(msFordelt);
+  if(H.P?.length===P.length&&P.every((x,i)=>x===H.P[i]))return H.svar;
+  const G=new Map,D=new Map,X=maAktive(store.sess);let kode=0,annet=0;
+  for(const x of P){if(!D.has(x.k))D.set(x.k,[]);D.get(x.k).push(x)}
+  for(const[k,M]of D){
+    const U=maBiter([...maKoding(k,M).values()].flatMap(o=>o.T));
+    for(const x of M){
+      const m=maKutt(x,X,(a,b,n)=>G.set(n,(G.get(n)||0)+(b-a))),c=maLedig(x,U,X);
+      kode+=c;annet+=Math.max(0,x.m-m-c);
+    }
   }
-  return{G,spill:add([...G.values()]),kode,annet};
+  const svar={G,spill:add([...G.values()]),kode,annet};
+  H.P=P.slice();H.svar=svar;msFordelt=H;return svar;
 }
 /* ---------- Byggeklosser ---------- */
 const msPst=(m,s)=>{const p=s>0?m/s*100:0;return p>0&&p<1?'<1%':Math.round(p)+'%'},msTid=s=>dur(s/60),artNavn=a=>esc(a||'Unknown artist');

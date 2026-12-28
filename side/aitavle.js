@@ -90,7 +90,7 @@ const ayFastPanel=G=>`<aside class="ayz" aria-label="Scheduled jobs"><header><h2
 const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{weekday:'long'})+' '};
 /* ---------- Fanen ---------- */
 function ayNaa(){
-  ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)),K={vent:[],jobb:[],tur:[],stopp:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length;
+  ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)),K={vent:[],jobb:[],tur:[],stopp:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length;
   const alle=[...K.vent,...K.jobb,...K.tur,...K.stopp],topp=`<div class="ayn"><div></div>${G.length?`<button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled<span class="ovl">${G.length}</span></button>`:''}${rolig?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`}</div>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
   return`<section class="ay" style="--ayd:-${Date.now()%66e3}ms">${topp}${rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):ayTavle(K)}${ayPanel&&G.length?ayFastPanel(G):''}</section>${rolig?aiRolig(K):''}`;

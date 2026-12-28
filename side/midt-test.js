@@ -1,0 +1,9 @@
+// Helt tomme sider: beskjeden står midt på. Kjør etter build.py: node side/midt-test.js
+const fs=require('fs'),felles=fs.readFileSync(__dirname+'/nyere-test.js','utf8'),i=felles.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const kode=felles.slice(0,i).replace('(async()=>{const b','const b')+`
+const maal=p=>p.evaluate(()=>{const m=document.getElementById('main'),t=document.querySelector('#view :is(.tms,.sbtom,.pasm,.empty)');if(!t)return null;const M=m.getBoundingClientRect(),h=document.getElementById('head').getBoundingClientRect(),e=t.getBoundingClientRect();return{midt:m.classList.contains('midt'),x:(e.left+e.right-M.left-M.right)/2,y:(e.top+e.bottom-h.bottom-M.bottom)/2,rull:m.scrollHeight-m.clientHeight}});
+{const p=await apne(data({[dag(2)]:{Alfa:60},[dag(0)]:{Alfa:3}},{apps:sp('Alfa')}),'oversikt');
+ for(const w of[1400,900,420])for(const[s,f]of[['pc-tid','kapplop'],['okter'],['to'],['ai'],['musikk'],['torn']]){await p.setViewportSize({width:w,height:850});await p.gå(s);if(f)await p.evaluate(f=>document.querySelector('[data-id='+f+']').click(),f);await p.clock.runFor(200);const r=await maal(p);ok(s+' ved '+w,r&&r.midt&&Math.abs(r.x)<2&&Math.abs(r.y)<2&&r.rull<=0,r)}
+ await p.gå('oversikt');ok('en side med innhold røres ikke',!await p.locator('#main.midt').count());await p.setViewportSize({width:900,height:440});await p.gå('okter');ok('i et lavt vindu kan alt nås',await p.evaluate(()=>{const m=document.getElementById('main'),h=document.getElementById('head').getBoundingClientRect(),e=document.querySelector('.tms').getBoundingClientRect();return e.top>=h.bottom-1}));await p.context().close()}
+ok('ingen feil på siden',!errs.length,errs);await b.close();console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)`;
+new AsyncF('require','__dirname','process',kode)(require,__dirname,process);

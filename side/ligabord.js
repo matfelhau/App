@@ -45,10 +45,10 @@ function lgVisning(l){
   return{fjor,i,iFjor,nå,uke,h,hva,slutt,F,N,T,S:T.filter(x=>x.min>=1)};
 }
 const lgBilde=(l,n)=>{if(l.app)return`<span class="bi uten" style="--t:${spillfarge(n)}">${ico(n,'stor')}</span>`;const x=medNavn(n);VIST.set(x.id,x);return spillPynt(x)};
-// De tre beste med bildet sitt. Play kommer når du peker på dem, og navnet åpner boksen for spillet.
+// De tre beste med bildet sitt. En plass ingen har tatt ennå, står tom, så pallen er lik hele uka. Play kommer når du peker på dem, og navnet åpner boksen for spillet.
 function lgPall(l,v){
-  if(v.S.length<3)return'';const V=LHVA[v.hva][4];
-  return`<div class="pll">${[1,0,2].map(i=>{const x=v.T[i],g=!l.app&&v.nå&&!lgDag?medNavn(x.n):null;return`<div class="p${i+1}">${lgNavn(l,x.n)}<span class="m">${x.min>=1?V(x.val):'No time yet'}</span><div class="plb">${lgBilde(l,x.n)}<em aria-label="Number ${i+1}">${i+1}</em>${g?.s==='ok'&&!kjorer(g)?spillKnapp(g):''}</div></div>`}).join('')}</div>`;
+  const V=LHVA[v.hva][4];
+  return`<div class="pll">${[1,0,2].map(i=>{const x=v.T[i];if(!(x?.min>=1))return`<div class="p${i+1} plt"><b class="m">${v.nå&&!lgDag?'Open spot':'Nobody'}</b><span class="m">&nbsp;</span><div class="plb"><em aria-label="Number ${i+1}">${i+1}</em></div></div>`;const g=!l.app&&v.nå&&!lgDag?medNavn(x.n):null;return`<div class="p${i+1}">${lgNavn(l,x.n)}<span class="m">${V(x.val)}</span><div class="plb">${lgBilde(l,x.n)}<em aria-label="Number ${i+1}">${i+1}</em>${g?.s==='ok'&&!kjorer(g)?spillKnapp(g):''}</div></div>`}).join('')}</div>`;
 }
 const lgNavn=(l,n)=>l.app?`<b class="el">${esc(vis(n))}</b>`:`<button class="lgn el" data-do="lgspill" data-id="${esc(n)}" title="See ${esc(vis(n))} in the league">${esc(vis(n))}</button>`;
 function lgTopp(l,v){
