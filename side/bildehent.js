@@ -21,12 +21,13 @@ async function bnFinn(x){
 // Svaret er id-en, tomt når spillet ikke finnes på Steam, eller null når nettet ikke svarte.
 async function bnSpor(x){
   let id;try{id=await desk.fs.readFile('steamnavn:'+x.n,'utf8')}catch{BNFEIL.set(x.n,Date.now());return null}id=/^\d{1,10}$/.test(id)?id:'';BNFEIL.delete(x.n);BNAVN.set(x.n,[id,Date.now()]);try{localStorage.setItem('altmulig-bildenavn2',JSON.stringify([...BNAVN].slice(-3e3)))}catch{}return id}
+// Også spill du bare følger og som ikke er ute, slås opp på navnet når de ikke har et nummer fra før.
 // Hvert spill på Steam får bildene sine hentet én gang, noen om gangen, og aldri mens du spiller. De lagres av core.js.
 let BHHAR=null,bhGang=false,bhVent=0;const BHFEIL=new Map,bhHusk=()=>{try{localStorage.setItem('altmulig-bildehent3',JSON.stringify([...BHHAR].slice(-5e3)))}catch{}};
 async function forhent(){
   if(bhGang||!own||demo||!loaded||playing()||Date.now()<bhVent)return;if(!BHHAR){BHHAR=new Set;try{for(const k of JSON.parse(localStorage.getItem('altmulig-bildehent3')))BHHAR.add(String(k))}catch{}}
   hentEide();bhGang=true;bnTell=0;let n=0;
-  try{for(const x of synlige()){await bnFinn(x);const id=(bildeSteam(x)||{}).id;if(!id||!/^\d{1,10}$/.test(id)||BHHAR.has(id)||Date.now()-BHFEIL.get(id)<18e5)continue;if(playing())break;
+  try{for(const x of[...synlige(),...slippVises().map(slippSpill)]){await bnFinn(x);const id=(bildeSteam(x)||{}).id||x.sa;if(!id||!/^\d{1,10}$/.test(id)||BHHAR.has(id)||Date.now()-BHFEIL.get(id)<18e5)continue;if(playing())break;
     // Kommer ett bilde ikke, skal det ikke holde igjen de andre. Det prøves igjen om en halvtime.
     try{for(const s of['/staa','','/scene'])if(!await desk.fs.readFile(`steambilde:${id}${s}`))await desk.fs.readFile(`varebilde:${id}${s}`);BHHAR.add(id)}catch{BHFEIL.set(id,Date.now())}if(++n>=4)break}
     if(n)bhHusk();if(!n&&!bnTell)bhVent=Date.now()+6e5}catch(e){bhVent=Date.now()+3e5;if(n)bhHusk()}finally{bhGang=false}

@@ -51,7 +51,7 @@ function nFartTekst(){
 }
 function nFartTikk(){const E=document.querySelectorAll('[data-nfart]');if(!E.length){clearInterval(nFartKl);nFartKl=0;return}if(document.hidden)return;const t=nFartTekst();for(const e of E)if(e.textContent!==t)e.textContent=t}
 // De ekte meterne på pulten.
-const nMeter=m=>`${m>=1e4?`${nf(m/1e3,1)} km`:fl(Math.floor(m),'metre')} on your desk${m>=105?`\nAcross a football pitch ${m>=210?`${nf(Math.floor(m/105))} times`:'once'}`:''}`;
+const nMeter=m=>`On your desk\t${m>=1e3?`${nf(m/1e3,1)} km`:fl(Math.floor(m),'metre')}`;
 /* ---------- En vanlig dag, og ukedagene ---------- */
 // Snittet av dagene musa har gått, de siste fire ukene uten i dag.
 function nVanlig(V){const L=V.filter(v=>{const d=-until(v.k);return d>0&&d<=28});return L.length>=5?add(L.map(v=>nMus(v.k)))/L.length/10:0}

@@ -3,7 +3,6 @@
 // Filen hoyobilde-<spillet>.txt er [adressen, bildet]. Adressen sjekkes én gang i uka, og bildet hentes bare når den er ny. HOYOUT er utsnittet, så ansiktene er med: stående og liggende.
 const HOYONAVN={'Genshin Impact':'hk4e_global','Honkai: Star Rail':'hkrpg_global'},HOYOUT={hk4e_global:{s:[55,20,1],l:[50,18,1]},hkrpg_global:{s:[68,20,1],l:[50,18,1]}},HOYOUKE=7*864e5;
 // Ikonet til disse spillene har en svart stripe med navnet på selskapet nederst. I liten størrelse blir den bare en strek, så den kuttes. Det store ikonet fra programfilen brukes når det finnes, så det er skarpt.
-const hoyoLesIkon=(n,p)=>(has(HOYONAVN,n)?desk.fs.readFile('storikon:'+p,'utf8').catch(()=>'').then(u=>u||desk.fs.readFile('ikon:'+p,'utf8')).then(hoyoKutt):desk.fs.readFile('ikon:'+p,'utf8'));
 async function hoyoKutt(u){
   try{const i=new Image;i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=w;c.height=h;g.drawImage(i,0,0);
     const svart=y=>[.03,.06,.94,.97].every(x=>{const d=g.getImageData(Math.floor(x*w),y,1,1).data;return d[3]>200&&d[0]+d[1]+d[2]<120});let y=Math.floor(h*.93);if(!svart(y))return u;while(y>h*.78&&svart(y-1))y--;

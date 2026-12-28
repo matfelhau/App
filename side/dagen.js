@@ -1,10 +1,4 @@
 /* Overview, dagen din og det du brukte mest: de sju siste dagene, hva som er vanlig for klokka, typene, boksene ved peking og økta i grafen. Settes inn foran start.js av build.py. */
-/* ---------- Uka som kurve ---------- */
-// Sju dager for ett program, der dag k er den siste. Samme kurve i alle boksene.
-function ukeKurve(n,k,farge){
-  const V=[6,5,4,3,2,1,0].map(b=>mins(k+b,'a:'+n)),M=Math.max(1,...V),x=i=>4+i*32,y=m=>44-m/M*38,P=V.map((m,i)=>[x(i),y(m)]);
-  return`<div class="uku"><svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M${P.map(([a,b],i)=>i?`C${a-16} ${P[i-1][1].toFixed(1)} ${a-16} ${b.toFixed(1)} ${a} ${b.toFixed(1)}`:`${a} ${b.toFixed(1)}`).join('')}" style="stroke:${farge}"/></svg><p><span>${WD[(dayAt(k+6).getDay()+6)%7]}</span><span>${k?WD[(dayAt(k).getDay()+6)%7]:'Today'}</span></p></div>`;
-}
 const typeFarge=c=>`var(--${hueC(c)})`;
 /* ---------- Hva som er vanlig ---------- */
 // De samme ukedagene de siste åtte ukene, og for i dag bare fram til klokka nå. Dager PC-en ikke var på, er ikke med. Under fire dager finnes det ikke noe vanlig.
@@ -51,7 +45,8 @@ function bruktNaar(k,n){
 }
 function radTitt(n){
   const k=dagK(),L=like(k).filter(d=>mins(d)>=1),b=bruktNaar(k,n),v=L.length>=4&&L.some(d=>mins(d,'a:'+n)>=1)?add(L.map(d=>mins(d,'a:'+n)))/L.length:null;
-  return`<h6>${esc(vis(n))}</h6>`+(b?`<p class="m">${b}</p>`:'')+(v===null?'':ttL(`A usual ${ukedag(k)}`,dur(v)))+(L2=>L2?TTHR+L2:ttL('Last 7 days',dur(span(k+6,k,'a:'+n)))+ukeKurve(n,k,typeFarge(catOf(n))))(paaLengeTitt('a:'+n,k));
+  const x=samling().find(x=>x.n===n),lang=paaLengeTitt('a:'+n,k);
+  return pekBoks(n,{under:'',linje:b,tall:[k?[fmt(dayAt(k),{day:'numeric',month:'short'}),pekTid(mins(k,'a:'+n))]:['Today',pekTid(mins(0,'a:'+n))],['Last 7 days',pekTid(span(k+6,k,'a:'+n))],v===null?['All time',dur(x?.m||span(age(),0,'a:'+n))]:[`A usual ${fmt(dayAt(k),{weekday:'short'})}`,dur(v)]],D:PEKB.map(q=>mins(k+q,'a:'+n)),L:pekDager(k),idag:6,mer:lang});
 }
 TITT.push(['button.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest]);
 /* ---------- Økta i grafen ---------- */

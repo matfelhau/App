@@ -40,7 +40,7 @@ const UFRAD={
     return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:`<div class="ufv"><i><u style="width:${r.km/REISE*100}%"></u></i><span>${r.P[0][0]}</span>${x>18&&x<78?`<span style="left:${x}%">${esc(n[0])}</span>`:''}<span>${r.P.at(-1)[0]}</span></div>`,neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100}},
   market(){
     const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return{tom:'Prices start when you have played a game.'};
-    const H=handler();if(!H.length){const i=g=>K.get(g).at(-2)??10,L=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a)).slice(0,3);return{stort:`${nf(COINS)} coins`,under:'Not used yet',graf:L.map(g=>`<div class="ufb pr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${ett(naa(K,g))}</b><span>${pst(naa(K,g),i(g))}</span></div>`).join(''),neste:'Buy your first game'}}
+    const H=handler();if(!H.length){const i=g=>K.get(g).at(-2)??10,L=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a)).slice(0,3);return{stort:`${nf(COINS)} coins`,under:'Not used yet',graf:L.map(g=>`<div class="ufb ufpr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${ett(naa(K,g))}</b><span>${pst(naa(K,g),i(g))}</span></div>`).join(''),neste:'Buy your first game'}}
     const n=Math.min(30,-until(key(H[0][0]))+1),P=verdiRekke(K,Math.max(2,n)),v=P.at(-1),d=Math.round(v)-Math.round(P.at(-2)),til=TRINN.find(t=>t>v)||Math.ceil((v+1)/1e5)*1e5,fra=TRINN.findLast(t=>t<=v)||(v<COINS?0:til-1e5);
     return{stort:`${nf(v)} coins`,under:d?`<span class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${nf(Math.abs(d))} today</span>`:'Same as yesterday',graf:ufStreng(P,v>=P[0]?'':'ne'),neste:`${nf(til-v)} coins to ${nf(til)}`,pst:(v-fra)/(til-fra)*100}},
   league(){

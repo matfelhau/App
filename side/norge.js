@@ -67,7 +67,7 @@ function norgeside(){
   const t=nTall(),{V,m,r}=t,D=V.map(v=>v.k),idag=nMus(t.idag);
   // «New» står til neste gang du åpner siden.
   if(!nInne){nInne=true;nFra=store.norge?.sett??m}if(store.norge?.sett!==m){store.norge={...store.norge,sett:m};if(m)dirty=true}
-  const mål=nMaalet(r),igjenKm=(mål?mål[1]:REISE)-r.km,bredt=ned0(r.km)+' km',bredt2=`<span data-tip="${esc(nMeter(r.km*10))}">${bredt}</span>`;nFartKl||=setInterval(nFartTikk,1000);
+  const mål=nMaalet(r),igjenKm=(mål?mål[1]:REISE)-r.km,bredt=ned0(r.km)+' km',bredt2=`<span data-tip="${esc(nMeter(r.km*10)+(r.igjen>0?`\nNext stop\t${r.neste}, ${opp0(r.igjen)} km`:''))}">${bredt}</span>`;nFartKl||=setInterval(nFartTikk,1000);
   // Ankomst: etter sju dager med måling, med snittet av de siste 14 kalenderdagene.
   const S=Array.from({length:14},(_,i)=>nMus(key(dayAt(13-i)))/10),n=D.length?Math.min(14,-until(D[0])+1):0,snitt=n?add(S.slice(-n))/n:0,dager=D.length>=7&&snitt>0?Math.ceil(igjenKm/snitt):0,når=dager?dayAt(-dager):null,dato=d=>fmt(d,{day:'numeric',month:'long',...(d.getFullYear()!==new Date().getFullYear()&&Math.abs(d-Date.now())>300*864e5?{year:'numeric'}:{})});
   const sist=r.tur?nNaar(V,t.t0):'',start=r.tur>1?nNaar(V,t.t0-TUR):D[0],nådd=r.nord?'Lindesnes':'North Cape',nylig=sist&&-until(sist)<7,brukt=sist?Math.round((from(sist)-from(start))/864e5)+1:0;

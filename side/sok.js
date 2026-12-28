@@ -61,10 +61,10 @@ const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.include
 function tomtSok(){
   const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
   return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(sqbSiste()||(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[])),
-    ['Do something',[q?[ic('play'),`Start ${vis(q).toLowerCase()}`,'',()=>openAll(q)]:[ic('play'),'Set up game night','',()=>linkForm('Game night')],[ic('plus'),'New shortcut','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])],'svg4']];
+    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'New shortcut','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4']];
 }
 /* ---------- Legg et program i en gruppe ---------- */
 function gruppeValg({n,u}){
-  const G=[...new Set(store.links.map(l=>l.g).filter(Boolean))],i=g=>store.links.some(l=>l.g===g&&(l.u===u||likt(snProg(l))===likt(n)));if(!G.length)G.push('Game night');
+  const G=[...new Set(store.links.map(l=>l.g).filter(Boolean))],i=g=>store.links.some(l=>l.g===g&&(l.u===u||likt(snProg(l))===likt(n)));if(!G.length)G.push('Games');
   sokInn({ikon:ico(n),navn:n,sp:'Which group?',H:G.map(g=>[sokSy(i(g)?'check':'folder'),vis(g),i(g)?'Already there':fl(store.links.filter(l=>l.g===g).length,'shortcut'),()=>{if(i(g))return say(`${vis(n)} is already in ${vis(g)}.`);if(venterPåFil())return;const før=store.links;store.links=[...før,{id:uid(),n,u,g}];undone=()=>store.links=før;save();draw();say(`Added ${vis(n)} to ${vis(g)}.`,true)}])});
 }

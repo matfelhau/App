@@ -9,10 +9,11 @@ function ikKilder(n,spill){
 }
 // Første kilde som har svart med et bilde. Den neste spørres først når den forrige er tom, og ingenting hentes fra nettet mens du spiller.
 function ikFra(n,spill){
-  for(const k of ikKilder(n,spill)){if(!ICO.has(k)){if(/^(pr|nett)ikon:/.test(k)&&playing())return'';ICO.set(k,null);(k.startsWith('ikon:')?hoyoLesIkon(n,k.slice(5)):desk.fs.readFile(k,'utf8')).catch(()=>'').then(u=>{ICO.set(k,/^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(u)?u:'');clearTimeout(ico.t);ico.t=setTimeout(soft,150)})}
-    const u=ICO.get(k);if(u)return u;if(u===null)return''}
+  for(const k of ikKilder(n,spill)){const u=ikKilde(k,()=>k.startsWith('ikon:')?ikFil(n,k.slice(5)):desk.fs.readFile(k,'utf8'),/^(pr|nett)ikon:/.test(k));if(u)return u;if(u===null)return''}
   if(spill)ikHent();return'';
 }
+// Hentes det første ikonet fortsatt, vises en tom flate, ikke et tegn som straks byttes ut.
+const ikVenter=(n,spill)=>own&&ikKilder(n,spill).some(k=>ICO.get(k)===null);
 async function ikHent(){
   if(ikHentet||!own||!loaded||playing())return;ikHentet=true;try{if(JSON.parse(localStorage.getItem(IKDAG)||'null')?.d===key(Date.now()))return}catch{}
   try{if(await desk.fs.readFile('steamauto:','utf8')!=='1')return;const R=JSON.parse(await desk.fs.readFile('steameide:','utf8')).spill;if(!Array.isArray(R))return;localStorage.setItem(IKDAG,JSON.stringify({d:key(Date.now()),L:R.filter(r=>/^[0-9a-f]{40}$/.test(r?.[3])).map(r=>[r[0],r[1],r[3]])}));ikEier=null;soft()}catch{}
