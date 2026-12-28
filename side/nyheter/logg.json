@@ -7,6 +7,8 @@
    "History under Music shows one day at a time, split into the times you listened. Open one to see the songs, or search in everything you have heard",
    "Follow streamers on Twitch, like xQc, Caedrel and Thebausffs: a row on Overview, a list under Up next, and a notification when they start. Connect it in Settings, Streamers",
    "Click a Torn notification to open the page, and get told when your booster or medical cooldown is over",
+   "Clips can read your Resin, Trailblaze Power and Battle Pass level from your recordings, only while no game is open. If MAYA is not sure, you can correct it",
+   "League and VALORANT can be recorded too. Both are off until you turn them on in Settings, Recording",
    "MAYA starts saving more for the summary of 2027: clips and screenshots per game, what your games had when the year began, and how you use MAYA. Only numbers and names, never what you search for"
   ],
   "r": [
@@ -15,7 +17,7 @@
    "The same song in Spotify and TIDAL is now kept apart, so deleting one keeps the other",
    "Downloaded and uploaded data is no longer rounded for each reading, so the total for the day is right"
   ],
-  "d": "2026-12-28T01:51Z"
+  "d": "2026-12-28T01:55Z"
  },
  {
   "v": "0.95.0",
