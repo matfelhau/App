@@ -45,10 +45,10 @@ let fiMinne={};
 function fiJobb(K,a){
   const M=K.fi||=new Map;if(M.has(a))return M.get(a);
   const nr=LDRS.findIndex(B=>B.id===a.id),d0=Math.min(Math.max(0,dgSiden(key(a.t))),Math.max(0,age())),d1=a.ut?dgSiden(key(a.ut[0])):0,id=[a.id,a.t,a.m,a.ut?.[0]].join('|'),merke=(lmHusk?.merke||'')+key(Date.now()),Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),øk=new Map;
-  const økt=g=>{if(!øk.size){øk.set('',[]);for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x)}}return øk.get(g)||[]},spilt=(g,d,m)=>{let s=0;for(let j=1;j<=m;j++)s+=store.days[key(dayAt(d+j))]?.a?.[g]||0;return s};
+  const økt=g=>{if(!øk.size){øk.set('',[]);for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x)}}return øk.get(g)||[]},spilt=(g,d,m)=>{const L=K.min.get(g);if(!L)return 0;let s=0;for(let j=1;j<=m;j++)s+=L[L.length-1-d-j]||0;return s};
   const dag=(S,d)=>{const k=key(dayAt(d));if(nyKurs(k)&&!bkAv(k)&&lmHusk){const x=+from(k),l=+from(pluss(k,1))-x,R=lmRuter(k).filter(([f,i])=>i===nr&&x+f*l>a.t&&(!a.ut||x+f*l<a.ut[0])).map(([f,,ny])=>[f,0,ny]);lmHandle(K,Sp,[S],d,R,økt,spilt,null,true)}S.V.push(S.c+add([...S.E].map(([g,n])=>n*(d?K.get(g)?.at(-1-d)??BK.NY:naa(K,g)))))};
   if(fiMinne.merke!==merke)fiMinne={merke,S:{}};let f=fiMinne.S[id];
-  if(!f){f={c:a.m,E:new Map,kost:{},N:[],V:[],ut:mandag(a.t)};for(let d=d0;d>Math.max(0,d1-1)&&d>=d1;d--)dag(f,d);fiMinne.S[id]=f}
+  if(!f){f={c:a.m,E:new Map,kost:{},N:[],V:[],ut:mandag(a.t),fi:a.id};for(let d=d0;d>Math.max(0,d1-1)&&d>=d1;d--)dag(f,d);fiMinne.S[id]=f}
   const S={c:f.c,E:new Map(f.E),kost:{...f.kost},N:[...f.N],V:[...f.V],ut:f.ut,fi:a.id};if(!d1)dag(S,0);if(a.ut)S.V[S.V.length-1]=a.ut[1];M.set(a,S);return S;
 }
 const fiHvem=id=>LDRS.find(B=>B.id===id),fiNaa=(K,a)=>fiJobb(K,a).V.at(-1);
@@ -118,8 +118,8 @@ function fiTegn(){
 }
 const fiAapne=v=>{if(demo||!loaded)return say('This is only sample data.');fiV=v;fiTegn();if(v.v==='navn')$('finv').select();else($('dlg').querySelector('.fzy:not(:disabled)')||$('dlg').querySelector('[aria-pressed=true]')||$('dlg').querySelector('.fzx0'))?.focus({preventScroll:true})};
 const fiFirma=()=>store.firma||={},fiVis=()=>{fane='market';mvis='f';if(page==='challenges')draw();else location.hash='challenges'};
-// Kopien brukes når du angrer.
-const fiGjor=(f,t)=>{const før=structuredClone(store.firma);f(fiFirma());undone=()=>{if(før)store.firma=før;else delete store.firma};save();draw();say(t,true)};
+// Kopien brukes når du angrer. Kom det en mandag imens, tas den på nytt. Rader som alt er der, kommer aldri to ganger.
+const fiGjor=(f,t)=>{const før=structuredClone(store.firma),ut=store.mynt?.ut;f(fiFirma());undone=()=>{if(før)store.firma=før;else delete store.firma;if(store.mynt&&store.mynt.ut!==ut){if(ut)store.mynt.ut=ut;else delete store.mynt.ut}};save();draw();say(t,true)};
 document.getElementById('dlg').addEventListener('close',()=>{if(fiV&&!$('dlg').open)fiV=null});
 document.getElementById('dlg').addEventListener('input',e=>{if(e.target.id!=='finv'||!fiV)return;const n=e.target.value.trim().slice(0,28);if(fiV.v==='by'){fiV.eget=!!n;if(n)fiV.n=n}else if(fiV.v==='b'){const b=fiLev().find(b=>b.id===fiV.id);if(b&&n&&!venterPåFil()){b.n=n;save();draw()}}});
 document.getElementById('dlg').addEventListener('submit',e=>{if(e.target.id!=='finf')return;e.preventDefault();if(venterPåFil())return;const n=$('finv').value.trim().slice(0,28),F=fiFirma();if(n)F.n=n;else delete F.n;save();$('dlg').close();draw()});

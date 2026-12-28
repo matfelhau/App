@@ -21,7 +21,7 @@ function lmDag(g,k,s,kast){
   return{u,M,n:kast(k)*LM.EGET+M.n*LM.FELLES,j:(t<.5?-1:1)*(a+(b-a)*(t*2%1)),jm:borte?20:Math.max(90,.6*Math.max(BK.MINUKE,s.E)),h:[]};
 }
 // Svingningen gjennom dagen er delt likt som dagen selv. Ellers ville det lønne seg å kjøpe det som falt mest akkurat nå.
-const lmBit=(o,fro,i)=>{let v=o.M.b.get(i);if(v===undefined){v=bkNorm(o.M.f+i);if(i<4096)o.M.b.set(i,v)}return bkNorm(fro+':'+i)*LM.EGET+v*LM.FELLES};
+const lmBit=(o,fro,i)=>{let v=o.M.b.get(i);if(v===undefined){v=bkNorm(o.M.f+i);if(i<4096)o.M.b.set(i,v)}if(o.F!==fro){o.F=fro;o.H=bkHak(fro+':')}return bkNorm(''+i,o.H)*LM.EGET+v*LM.FELLES};
 const lmNytt=(o,m)=>m>o.jm?o.j*Math.min(1,(m-o.jm)/10):0,lmHopp=(o,f)=>{let v=0;for(const[t,x]of o.h)if(f>t)v+=x*Math.min(1,(f-t)/LM.RAMPE);return v};
 // Minuttene som teller i dag: litt av det du spiller nå, og en syvendedel av den vanlige uken din de siste to ukene.
 const lmVane=(s,m,f,U,T=s.ny?myTell:bkTeller)=>LM.STRAKS*(T(s.w+m,U)-T(s.w,U))+(1-LM.STRAKS)*T(s.w14/Math.max(1,Math.min(13,s.alder))*7,U)/7*f;
