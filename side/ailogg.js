@@ -14,7 +14,7 @@ function aiMerRen(a){
   const V={},M={};for(const k of AIVERKT)if(has(a[1],k)&&a[1][k]>0&&nr(a[1][k]))V[k]=a[1][k];for(const k of Object.keys(a[2]).slice(0,40)){const v=a[2][k];if(/^[a-z0-9][\w.:-]{0,59}$/i.test(k)&&Array.isArray(v)&&v.length===3&&v.every(nr)&&v.some(n=>n>0))M[k]=v}
   return a[0].some(n=>n>0)||Object.keys(V).length||Object.keys(M).length?[a[0],V,M]:null;
 }
-let aiTeller=false,aiTeltT=0;
+let aiTeller=false,aiTeltT=0,aiVentet=0,aiForValg=0;
 // MAYA ser etter nye linjer hvert halve minutt, så korte runder ble nesten borte. Loggen har de riktige tidene, og de slås sammen med det MAYA alt har målt.
 // Når øktene til Claude eller ChatGPT sist ble slettet. Loggene har dem fortsatt, men det som var før, skal ikke komme tilbake.
 const aiSlettT=id=>Math.max(store.fra||0,store.aislett?.[id[0]]||0);
@@ -22,16 +22,22 @@ function aiFraLogg(d,id,L,n){
   const[y,m,dg]=n.split('-').map(Number),natt=+new Date(y,m-1,dg),f=Math.max(aiSlettT(id),store.ailoggT||0),N=[];for(let i=0;i<L.length;i+=2){const a=Math.max(f,natt+L[i]*1e3),b=natt+L[i+1]*1e3;if(b>a)for(const[p,q]of utenPause(a,b)){const x=Math.ceil((p-natt)/1e3),z=Math.floor((q-natt)/1e3);if(z>x)N.push(x,z)}}if(!N.length)return false;
   const g=d.akt?.[id]||[],ny=loggSlaaI([...g,...N],1);if(JSON.stringify(ny)===JSON.stringify(g))return false;(d.akt||={})[id]=ny;return true;
 }
+// Begynte økta mens MAYA var lukket, og gikk den over midnatt, kjenner MAYA den bare fra en senere dag, for Windows sier bare når den skrev sist. Dagen før får det loggen har.
+// Bare økter MAYA kjenner, og aldri det som var før slettingen, før ailoggT eller i en pause. Var MAYA lukket hele dagen, lages dagen.
+const aiKjentFra=(id,n)=>Object.keys(store.days).filter(m=>m>=n).sort().map(m=>store.days[m]?.ak?.[id]).find(Boolean);
+function aiDagFor(x,n,r){
+  const etter=aiKjentFra(x.id,pluss(n,1)),fra=Math.max(r[5],aiSlettT(x.id),store.ailoggT||0),slutt=Math.min(r[6],+from(pluss(n,1))-1);if(!etter||!(slutt>=fra)||!utenPause(fra,slutt+1).length)return null;
+  const d=day(+from(n));(d.ak||={})[x.id]=[x.id[0],etter[1],fra,slutt];if(!(d.ai||=[]).includes(x.id))d.ai.push(x.id);return d;
+}
 function aiTaTelling(o){
   const nr=v=>Number.isFinite(v)&&v>=0,F=store.aifor,ny=!store.fra&&!store.aiforav&&store.ailogg2!==2;pauseMerk();let endret=false;
   // Grensen settes én gang: den første dagen MAYA selv målte når øktene jobbet. Dagene før den hentes, dagene etter er MAYA sine egne.
   const til=F?.til||Object.keys(store.days).filter(n=>Object.keys(store.days[n]?.akt||{}).length).sort()[0]||key(Date.now());
   for(const x of o.L||[]){if(!/^[cx][0-9a-f]{12}$/.test(x?.id)||!loggObj(x.D))continue;for(const n of Object.keys(x.D).sort().reverse()){const r=x.D[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!Array.isArray(r)||!Array.isArray(r[0])||r[0].length%2||!r[0].every(nr)||!Array.isArray(r[1])||r[1].length!==3||![...r[1],...r.slice(2,7)].every(nr)||r.length<7||r.length>8)continue;
     const aj=aiMerRen(r[7]),ax=[...r[1],r[2],r[3],r[4]],slettD=store.aislett?.[x.id[0]];let d;if(slettD&&n<key(slettD))continue;
-    if(n>=til){d=store.days[n];
-      // Begynte økta mens MAYA var lukket, og gikk den over midnatt, kjenner MAYA den bare fra dagen etter. Da får dagen før det loggen har, når det er noe igjen etter pauser og sletting.
-      if(d&&!has(d.ak||{},x.id)){const etter=store.days[pluss(n,1)]?.ak?.[x.id];if(!etter||!r[0].length||store.fra&&n<key(store.fra)||!aiFraLogg(d,x.id,r[0],n))continue;(d.ak||={})[x.id]=[x.id[0],etter[1],r[5],r[6]];endret=true}
-      if(!d?.ak)continue}
+    if(n>=til){d=store.days[n];if(!d?.ak||!has(d.ak,x.id)){d=aiDagFor(x,n,r);if(d)endret=true;
+      // Er økta så ny at målingen ikke har sett den ennå, leses loggen en gang til.
+      else{if(r[6]>Math.max(aiSlettT(x.id),Date.now()-13*864e5)&&!aiKjentFra(x.id,n))o.vent=true;continue}}}
     else if(!ny){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
     else{
       // Ved ny innlesing etter midnatt kan også selve slettedagen ha blitt en gammel dag.
@@ -43,7 +49,8 @@ function aiTaTelling(o){
         L=etter;start=Math.max(slettD,start);endret=true;
       }
       if(!L.length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),start,r[6]];d.akt[x.id]=L}
-    const g=d.ax?.[x.id];if(g&&x.kuttet&&g[0]>=ax[0])continue;if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
+    const g=d.ax?.[x.id];if(g&&(x.kuttet&&g[0]>=ax[0]||ax[0]<g[0]))continue; // en logg vokser bare, så et lavere tall betyr at noe av den er slettet
+    if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
     if(aj&&(!slettD||n!==key(slettD))&&JSON.stringify(d.aj?.[x.id])!==JSON.stringify(aj)){(d.aj||={})[x.id]=aj;endret=true}if(n>=til&&aiFraLogg(d,x.id,r[0],n))endret=true}}
   return endret;
 }
@@ -52,13 +59,18 @@ async function aiTell(){
   if(aiTeller||!own||demo||!loaded||playing())return;aiTeller=true;aiTeltT=Date.now();// Loggene leses én gang til for de nye tallene (2 mens det pågår). Økter fra før MAYA som er borte, kan være slettet, så da lages ingen nye.
   if(!store.ailogg2){store.ailogg2=store.ailest?2:1;store.ailoggT=Date.now();store.ailest=undefined;dirty=true}
   // Codex byttet måte å skrive meldinger på, og MAYA telte null. Loggene leses derfor én gang til (store.ailogg3), og bare økter som finnes fra før, rettes.
-  if(!store.ailogg3){store.ailogg3=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store;
-  try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&o.st==='ok'){lest=true;const e=aiTaTelling(o);if(Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=o.mer===true&&(o.L||[]).length>0}}catch{}finally{aiTeller=false}
+  if(!store.ailogg3){store.ailogg3=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
+  // Dagene før midnatt som manglet, hentes én gang fra loggene som finnes (store.ailogg4).
+  if(!store.ailogg4){store.ailogg4=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
+  try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
+  // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.
+  // Flere valg mens vi ventet trenger bare én lesing fra starten.
+  if(st===store&&valgt!==aiForValg){if(!store.aiforav)return aiTell();return}
   if(mer)setTimeout(aiTell,3e3);else if(lest&&st===store&&store.ailogg2===2){store.ailogg2=1;dirty=true}
 }
 setTimeout(aiTell,45e3);setInterval(()=>{if(Date.now()-aiTeltT>=(ais.some(x=>x.t>aiTeltT)?115e3:6e5))aiTell()},6e4);
 // Bryteren i Settings. Av sletter de gamle øktene, på henter dem på nytt så langt loggene finnes.
-function aiForBryter(paa){store.aifor=undefined;store.ailest=undefined;store.aiforav=paa?undefined:1;aiFargeM=null;save();draw();if(paa)aiTell()}
+function aiForBryter(paa){aiForValg++;store.aifor=undefined;store.ailest=undefined;store.aiforav=paa?undefined:1;aiFargeM=null;save();draw();if(paa)aiTell()}
 // Rydder felt som ikke er slik de skal, og tar bort øktene til et program du sletter.
 function aiForRens(s){
   auRens(s);  const ax=o=>{if(o!==undefined)for(const id in o)if(!Array.isArray(o[id])||o[id].length!==6||!o[id].every(v=>Number.isFinite(v)&&v>=0))delete o[id]};for(const d of Object.values(s.days||{}))if(loggObj(d)&&d.ax!==undefined){if(loggObj(d.ax))ax(d.ax);else delete d.ax}

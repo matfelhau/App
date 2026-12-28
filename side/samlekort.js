@@ -52,12 +52,31 @@ const KORT=new Map;let skrift=false,valgt='';
 const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),x.nr||'',skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp()))KORT.set(id,{s,e:kortLag(x,stor?966:480,fx)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
 const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();yTegn();kortInn(document);kxSnart()};
 // Et lite kort tegnes først når det er på vei inn i bildet, og slippes når det er langt unna. Et ferdig kort er over 1 MB, så med noen hundre spill ble det mye minne.
-const KORTNAER=900;let kortSer=null,kortRot;
-function kortLag(x,W,naa){const e=document.createElement('canvas');e.width=W;e.height=Math.round(W*1.42);e.lite=W<600;e.style.aspectRatio=`${W}/${e.height}`;e.tegnes=()=>{e.tegnet=true;tegn(x,W,naa,e)};kortTekst(e,x);return e}
-const kortSlipp=e=>{if(!e.tegnet)return;e.tegnet=false;e.kx=undefined;e.classList.remove('kx');e.width=50;e.height=71};
+const KORTNAER=1500;let kortSer=null,kortRot;
+// Klassen kx settes før kortet er på siden. Stilen til hele siden regnes på nytt når den endres, så det må ikke skje mens du ruller.
+// Et lite kort er halvannen gang så stort som ruta på skjermen. Det er skarpt nok, og mye lettere enn 480 punkter til en rute på 150.
+const kortBredde=b=>Math.max(200,Math.min(480,Math.ceil(b*devicePixelRatio*1.5/20)*20));
+function kortLag(x,W,naa){const e=document.createElement('canvas');e.width=W;e.height=Math.round(W*1.42);e.lite=W<600;if(e.lite&&kxKan(x))e.classList.add('kx');e.style.aspectRatio=`${W}/${e.height}`;e.tegnes=(b=0)=>{e.tegnet=true;tegn(x,e.lite&&b?kortBredde(b):W,naa,e)};kortTekst(e,x);return e}
+const kortSlipp=e=>{if(!e.tegnet)return;e.tegnet=false;e.kx=undefined;const w=e.width,h=e.height;e.width=1;e.height=1;e.width=w;e.height=h};
+// Å slippe et kort får siden til å males på nytt. Det gjøres derfor først når du ikke har rullet på en stund, noen få om gangen.
+const KORTUT=new Set;let kortUtT=0;
+const kortRydd=(ms=400)=>{if(!kortUtT&&KORTUT.size)kortUtT=setTimeout(()=>{kortUtT=0;if(performance.now()-kxRull<300)return kortRydd();let n=0;for(const e of KORTUT){KORTUT.delete(e);kortSlipp(e);if(++n>9)break}kortRydd(60)},ms)};
+// Blir rutene større, tegnes kortene om, så de fortsatt er skarpe.
+const kortLite=e=>e.lite&&e.tegnet&&e.isConnected&&e.width<480&&$('main').contains(e)&&kortBredde(e.clientWidth)>e.width;
+addEventListener('resize',()=>{for(const{e}of KORT.values())if(kortLite(e)&&!KORTUT.has(e)){e.tegnet=false;KORTKO.add(e)}kortNeste()});
+// Når du ruller, tegnes ett kort i hvert bilde, det nærmeste foran deg først, så rullingen ikke hakker. Er de snart framme, tas det flere, så ingen ruter er tomme når de synes.
+const KORTKO=new Set;let kortT=0,kortTopp=0,kortNed=true;
+const kortNeste=()=>{if(!kortT&&KORTKO.size)kortT=requestAnimationFrame(()=>{
+  kortT=0;const y=kortRot?.scrollTop??scrollY,L=[];if(y!==kortTopp){kortNed=y>kortTopp;kortTopp=y}
+  for(const e of KORTKO){if(e.tegnet||!e.isConnected){KORTKO.delete(e);continue}const r=e.getBoundingClientRect(),ned=r.top-innerHeight,opp=-r.bottom;L.push([Math.max(0,ned,opp)+((kortNed?opp:ned)>0?1e4:0),e,r.width])}
+  L.sort((a,b)=>a[0]-b[0]);const n=!L.length?0:L[0][0]<=0?8:L[0][0]<500?2:1;
+  if(n){medBuf(()=>{for(const[,e,b]of L.slice(0,n)){KORTKO.delete(e);e.tegnes(b)}});kxSnart()}kortNeste()})};
 function kortInn(rot,alle=false){
   const m=$('main'),H=[...rot.querySelectorAll('[data-kort]')].map(q=>{const{e}=KORT.get(q.dataset.kort);q.prepend(e);return e}),fri=e=>alle||!e.lite||!m.contains(e),r0=document.body.classList.contains('own')?m:null;
-  if(kortRot!==r0||!kortSer){kortSer?.disconnect();kortRot=r0;kortSer=new IntersectionObserver(L=>medBuf(()=>{for(const o of L){const e=o.target;if(!e.isConnected)kortSer.unobserve(e);if(!o.isIntersecting)kortSlipp(e);else if(!e.tegnet)e.tegnes()}kxSnart()}),{root:r0,rootMargin:KORTNAER+'px'})}
-  const T=H.filter(e=>!e.tegnet&&(fri(e)||(r=>r.width&&r.bottom>-KORTNAER&&r.top<innerHeight+KORTNAER)(e.getBoundingClientRect())));medBuf(()=>T.forEach(e=>e.tegnes()));for(const e of H)if(!fri(e))kortSer.observe(e);
+  if(kortRot!==r0||!kortSer){kortSer?.disconnect();kortRot=r0;kortSer=new IntersectionObserver(L=>{for(const o of L){const e=o.target;if(!e.isConnected)kortSer.unobserve(e);if(!o.isIntersecting){KORTKO.delete(e);if(e.tegnet)KORTUT.add(e)}else{KORTUT.delete(e);if(kortLite(e))e.tegnet=false;if(!e.tegnet)KORTKO.add(e)}}kortNeste();kortRydd()},{root:r0,rootMargin:KORTNAER+'px'})}
+  const T=H.filter(e=>!e.tegnet).map(e=>[e,fri(e)?null:e.getBoundingClientRect()]).filter(([,r])=>!r||r.width&&r.bottom>-KORTNAER&&r.top<innerHeight+KORTNAER);medBuf(()=>T.forEach(([e,r])=>e.tegnes(r?.width)));
+  // Lerretet får størrelsen sin med en gang. Endres den mens du ruller, må siden males på nytt.
+  const B=H.filter(e=>!fri(e)&&!e.tegnet).map(e=>[e,e.clientWidth]);for(const[e,b]of B)if(b&&e.width!==kortBredde(b)){e.width=kortBredde(b);e.height=Math.round(e.width*1.42)}
+  for(const e of H)if(!fri(e))kortSer.observe(e);
 }
 

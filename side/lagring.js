@@ -103,6 +103,13 @@ function helSpor(L,S,n){
   return true;
 }
 const loggId=x=>JSON.stringify([x[0],x[1],x[4]||'Spotify']);
+const hoppNr=(S,i)=>String(+i)===i&&Number.isInteger(+i)&&+i>=0&&loggSang(S?.[i]);
+function heleHopp(M,S){
+  if(M===undefined)return true;
+  if(!erObj(M))return false;
+  for(const i in M)if(!hoppNr(S,i)||!loggTall(M[i]))return false;
+  return true;
+}
 function reddSpor(d,K){
   // Registrer bare entydige treff. Numrene i kopien kan peke på helt andre sanger nå.
   const kart={};
@@ -128,7 +135,20 @@ function reddSpor(d,K){
     }
     if(M.length)x[f]=M;else delete x[f];
   }
-  for(const k in d.days)rett(d.days[k],K?.days?.[k],'ly','lytt',3);
+  for(const k in d.days){
+    const x=d.days[k],y=K?.days?.[k];
+    rett(x,y,'ly','lytt',3);
+    if(heleHopp(x.hs,d.lytt))continue;
+    const M={},B=y?.hs;
+    if(erObj(B))for(const i in B){
+      if(!hoppNr(K.lytt,i)||!loggTall(B[i]))continue;
+      const j=flytt('lytt',i);
+      if(j!=null&&(!erObj(x.hs)||has(x.hs,j)))M[j]=has(M,j)?null:B[i];
+    }
+    for(const i in M)if(M[i]===null)delete M[i];
+    if(erObj(x.hs))for(const i in x.hs)if(hoppNr(d.lytt,i)&&loggTall(x.hs[i]))M[i]=x.hs[i];
+    if(Object.keys(M).length)x.hs=M;else delete x.hs;
+  }
   if(!Array.isArray(d.sess))return;
   const id=x=>JSON.stringify([x.n,x.s,x.e]);let Y;
   for(const x of d.sess)if(erObj(x)&&!helSpor(x.mu,d.sanger,2)){
@@ -139,13 +159,15 @@ function reddSpor(d,K){
     rett(x,Y.get(id(x)),'mu','sanger',2);
   }
 }
+const loggRader={installert:r=>plOk(r),gpue:r=>stmOk(r)};
 function helLogg(d){
+  for(const f in loggRader)if(d[f]!==undefined&&(!Array.isArray(d[f])||!d[f].every(loggRader[f])))return false;
   if(Array.isArray(d.gacha)&&!d.gacha.every(helHistorikk))return false;
   if(Array.isArray(d.sess)&&!d.sess.every(x=>helSpor(x.mu,d.sanger,2)))return false;
   if(d.pc!==undefined&&(!Array.isArray(d.pc)||!d.pc.every(helPc)))return false;
   for(const k in d.days){
     const x=d.days[k];
-    if(x.mus!==undefined&&!loggTall(x.mus)||x.tf!==undefined&&!helTf(x.tf)||!helSpor(x.ly,d.lytt,3))return false;
+    if(!heleHopp(x.hs,d.lytt)||x.mus!==undefined&&!loggTall(x.mus)||x.tf!==undefined&&!helTf(x.tf)||!helSpor(x.ly,d.lytt,3))return false;
     for(const f in loggFelt){
       const M=x[f];if(M===undefined)continue;if(!erObj(M))return false;
       for(const n in M)if(!loggFelt[f](M[n],n))return false;
@@ -166,6 +188,24 @@ function reddBiter(L,K,flat){
   return R;
 }
 function reddLogg(d,K){
+  // Navn eller starttid identifiserer raden. En hel liste som mangler er slettet.
+  for(const f in loggRader){
+    const L=d[f],ok=loggRader[f];
+    if(L===undefined||Array.isArray(L)&&L.every(ok))continue;
+    const B=Array.isArray(K?.[f])?K[f]:[],R=[];
+    if(!Array.isArray(L)){d[f]=structuredClone(B.filter(ok));if(!d[f].length)delete d[f];continue}
+    const treff=new Map,brukt=new Set;
+    for(const y of B)if(ok(y))treff.set(y[0],treff.has(y[0])?null:y);
+    for(const x of L)if(ok(x))brukt.add(x[0]);
+    for(const [i,x] of L.entries()){
+      if(ok(x)){R.push(x);continue}
+      const id=Array.isArray(x)?x[0]:null,y=id==null?B[i]:treff.get(id);
+      if(!ok(y)||brukt.has(y[0]))continue;
+      if(Array.isArray(x)&&x[1]!=null&&x[1]!==y[1]&&ok([x[0],x[1],...y.slice(2)]))continue;
+      R.push(y);brukt.add(y[0]);
+    }
+    if(R.length)d[f]=structuredClone(R);else delete d[f];
+  }
   if(d.pc!==undefined&&(!Array.isArray(d.pc)||!d.pc.every(helPc)))d.pc=reddBiter(d.pc,K?.pc,false);
   function rett(M,B,ok,f){
     if(!erObj(B))B={};
