@@ -10,20 +10,63 @@ function ksMer(g,d){
   return false
 }
 const ksSum=x=>Object.values(x?.a||{}).reduce((s,m)=>Number.isFinite(m)?s+m:s,0);
-// Behold vernekopien og ta med hele dager fra den andre. Aldri legg sammen to versjoner av samme dag.
-// Svarer true når det trygt kan skrives over f.
+// G og B er ferske lesinger fra disk. Ingen av dem er store.
+// Behold hele filen når alle tidligere dager finnes der med minst like mye tid.
+function ksFlett(G,B){
+  const mangler=(a,b)=>Object.keys(a.days).filter(k=>!Object.hasOwn(b.days,k)||ksSum(a.days[k])>ksSum(b.days[k]));
+  if(!mangler(B,G).length)return G;
+  if(!mangler(G,B).length&&Object.keys(B.days).length>Object.keys(G.days).length&&(B.sess?.length||0)>=(G.sess?.length||0))return B;
+  const sist=o=>Object.keys(o.days).reduce((a,b)=>a>b?a:b,'');
+  const [ny,før]=sist(B)>sist(G)?[B,G]:[G,B],dager=new Set(mangler(før,ny));
+  // Tall i ly, hs og mu er indekser, ikke navn. Slå bare sammen helt like spor.
+  const kart=new Map;
+  function nummer(tab,i){
+    const sang=før[tab]?.[i];if(!Array.isArray(sang)||!sang[0])throw Error('EIO: song');
+    const L=ny[tab]||=[];
+    if(!kart.has(tab))kart.set(tab,new Map(L.map((x,j)=>[JSON.stringify(x),j])));
+    const M=kart.get(tab),id=JSON.stringify(sang);
+    if(!M.has(id)){
+      if(L.length>=(tab==='lytt'?100000:30000))throw Error('EIO: music');
+      M.set(id,L.length);L.push(sang)
+    }
+    return M.get(id)
+  }
+  for(const k of dager){
+    const d=før.days[k];
+    for(let i=0;i<(d.ly?.length||0);i+=3)d.ly[i]=nummer('lytt',d.ly[i]);
+    if(d.hs){
+      const H={};for(const [i,n] of Object.entries(d.hs)){
+        const j=nummer('lytt',i);if(Object.hasOwn(H,j))throw Error('EIO: song');H[j]=n
+      }
+      d.hs=H
+    }
+    ny.days[k]=d;
+    if(før.dekning?.[k])(ny.dekning||={})[k]=før.dekning[k]
+  }
+  if(før.apps)ny.apps={...før.apps,...ny.apps};
+  const id=x=>JSON.stringify([x.n,x.s]),økter=ny.sess||[],sett=new Map(økter.map((x,i)=>[id(x),i]));
+  for(const x of før.sess||[]){
+    if(!dager.has(key(x.s)))continue;
+    const k=id(x),j=sett.get(k);if(j!==undefined&&økter[j].e>=x.e)continue;
+    for(let i=0;i<(x.mu?.length||0);i+=2)x.mu[i]=nummer('sanger',x.mu[i]);
+    if(j===undefined){sett.set(k,økter.length);økter.push(x)}else økter[j]=x
+  }
+  if(økter.length)ny.sess=økter.sort((a,b)=>a.s-b.s);
+  return ny
+}
 async function ksVern(g,f,t,kan){
   const v=DIR+KOPIER.at(-1);
-  let b;
-  try{b=tolk(await desk.fs.readFile(v,'utf8'))}catch(e){if(!gone(e))throw e}
+  let b,før;
+  try{før=await desk.fs.readFile(v,'utf8');b=tolk(før)}catch(e){if(!gone(e))throw e}
   if(b&&helFil(b)){
-    let endret=false;
-    for(const k in g.days)if(!Object.hasOwn(b.days,k)||ksSum(g.days[k])>ksSum(b.days[k])){
-      b.days[k]=g.days[k];endret=true
+    if((b.tilbake||0)>(g.tilbake||0))throw Error('EIO: older backup');
+    if((b.tilbake||0)===(g.tilbake||0)){
+      const samlet=ksFlett(g,b);
+      if(!helFil(samlet))throw Error('EIO: backup');
+      const tekst=JSON.stringify(samlet);
+      if(tekst===før)return true;
+      if(tekst!==t)return kan()&&ksBytt(v,tekst,kan,null)
     }
-    if(!endret)return true;
-    if(!helFil(b))throw Error('EIO: backup');
-    return kan()&&ksBytt(v,JSON.stringify(b),kan,null)
   }
   return kan()&&ksBytt(v,t,kan,f)
 }
