@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:52:48Z",
+ "updated": "2026-12-28T18:53:31Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.128.0, and going through every page of the app",
-   "updated": "2026-12-28T18:46:03Z",
-   "version": "0.128.0",
+   "status": "idle",
+   "doing": "Approved 0.127.0",
+   "updated": "2026-12-28T18:53:31Z",
+   "version": "0.127.0",
    "log": [
+    [
+     "working",
+     "Testing 0.128.0, and going through every page of the app",
+     "2026-12-28T18:46:03Z"
+    ],
     [
      "working",
      "Trying 0.127.0 on Windows",
@@ -173,11 +178,6 @@
      "idle",
      "Approved 0.124.0",
      "2026-12-28T17:33:31Z"
-    ],
-    [
-     "working",
-     "Testing 0.124.0 on Windows, looking into two red runs",
-     "2026-12-28T17:21:20Z"
     ]
    ]
   },
