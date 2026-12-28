@@ -21,7 +21,8 @@ const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
   const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];const g=has(GLYPH,n)?GLYPH[n][0]:'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
 const kdur=m=>{m=Math.round(m);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
-function tegn(x,W){
+// naa: effekten på kortet med en gang, til bildefilen. Ellers kommer den når kortet synes (korteffekt.js).
+function tegn(x,W,naa){
   const H=Math.round(W*1.42),[r,,rc,F]=x.ramme||rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,B=kortMotiv(x.n),[img,ekte]=B?[null,0]:motiv(x.n),vei=r==='In progress',fullt=!!B&&RANG.findIndex(q=>q[0]===r)>-1&&rang(x.m)[1]>=100&&!x.ramme,tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
   const grad=(g,L)=>{L.forEach((q,i)=>g.addColorStop(i/(L.length-1),q));return g},mix=(a,b='#fff')=>`color-mix(in srgb,${vei?'#8b8b98':tone} ${a}%,${b})`,txt=(s,X,Y,size,col,w=600,al='left',max=1e4)=>{c.font=`${w} ${size*k}px Geist,"Segoe UI",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';if(c.measureText(s).width>max){while(s&&c.measureText(s+'…').width>max)s=s.slice(0,-1);s=s.trimEnd()+'…'}c.fillText(s,X,Y)};
   e.width=W;e.height=H;c.letterSpacing=`${-.2*k}px`;rund(c,0,0,W,H,W*.07);c.fillStyle=grad(c.createLinearGradient(0,0,W,H),F);c.fill();c.save();rund(c,p,p,iw,H-2*p,W*.045);c.clip();c.fillStyle='#fff';c.fillRect(p,p,iw,H);
@@ -33,10 +34,10 @@ function tegn(x,W){
   const l=p+11*k,R=W-l;c.font=`600 ${11.5*k}px Geist,"Segoe UI",sans-serif`;const rw=fullt&&x.nr?54*k:c.measureText(r).width;const fy=ay+iw,ty=fullt?fy-9*k:p+top/2+k;if(!(fullt&&x.nr))txt(r,R,ty,11.5,fullt?F[0]:rc,600,'right');txt(x.n,l,ty,14.5,fullt?'#fff':'#1b1b1f',600,'left',R-l-rw-8*k);
   const fh=H-p-fy,D=kortTall(x);
   const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,fullt?'#fff':'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,fullt?'#ffffffbf':'#74747d',400);q+=w[i]+gap});c.restore();
-  e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours played, ${fl(x.best,'day')} in a row, longest session ${x.long?dur(x.long):'unknown'}${x.st?', mastered':''}`);return e;
+  e.setAttribute('role','img');e.setAttribute('aria-label',vei?`${x.n}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${x.n}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours played, ${fl(x.best,'day')} in a row, longest session ${x.long?dur(x.long):'unknown'}${x.st?', mastered':''}`);return kxFest(e,x,W,naa);
 }
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
-const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,kortBildeNr(x.n),x.nr||'',skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
-const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();yTegn();document.querySelectorAll('[data-kort]').forEach(e=>e.prepend(KORT.get(e.dataset.kort).e))};
+const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,kortBildeNr(x.n),x.nr||'',skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp()))KORT.set(id,{s,e:tegn(x,stor?966:480,fx)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
+const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();yTegn();document.querySelectorAll('[data-kort]').forEach(e=>e.prepend(KORT.get(e.dataset.kort).e));kxSnart()};
 
