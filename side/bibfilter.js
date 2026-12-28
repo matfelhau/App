@@ -39,7 +39,8 @@ function bfTomt(A){
 /* Vinduet ligger utenfor siden, så skyveren ikke tegnes på nytt mens du drar i den. */
 const bfAapen=()=>!!$('bfil');
 function bfLukk(tilbake=false){const b=$('bfil');if(!b)return;b.remove();if(page==='spill'&&!sideNavn)draw();if(tilbake)document.querySelector('[data-do=bfapne]')?.focus({preventScroll:true})}
-function bfPlass(){const b=$('bfil'),k=document.querySelector('[data-do=bfapne]')?.getBoundingClientRect();if(!b||!k)return;b.style.left=Math.max(8,Math.min(k.left,innerWidth-b.offsetWidth-8))+'px';b.style.top=Math.max(8,Math.min(k.bottom+6,innerHeight-b.offsetHeight-8))+'px'}
+// Er det ikke plass under knappen, står vinduet over den, så det aldri ligger oppå knappen som lukker det.
+function bfPlass(){const b=$('bfil'),k=document.querySelector('[data-do=bfapne]')?.getBoundingClientRect();if(!b||!k)return;b.style.left=Math.max(8,Math.min(k.left,innerWidth-b.offsetWidth-8))+'px';const h=b.offsetHeight,u=k.bottom+6,o=k.top-6-h;b.style.top=(u+h>innerHeight-8&&o>=8?o:Math.max(8,Math.min(u,innerHeight-h-8)))+'px'}
 const bfOver=()=>bfV.under?`Under ${nf(bfV.under)}`:bfV.over?`Over ${nf(bfV.over)}`:'Any';
 function bfTegn(skyver=true){
   const b=$('bfil');if(!b)return;const A=synlige(),n=A.filter(x=>bfTreff(x)).length,SK=skjulteSpill().length,R=RANG.map(r=>r[0]).reverse().filter(r=>[...bfRamme.values()].some(x=>x[0]===r)),gb=bfV.gbo?`Over ${nf(bfV.gbo)} GB`:bfV.gbu?`Under ${nf(bfV.gbu)} GB`:'',
@@ -67,7 +68,7 @@ function bgGrupper(S){
 }
 function bgMeny(){
   const r=document.querySelector('[data-do=bgmeny]')?.getBoundingClientRect();if(!r)return;const H=hyller().length;
-  meny(['Sort by',...BGSORT.map(([k,t])=>['',t,()=>{bibHusk('bsort',k);draw()},{valgt:bsort===k}]),'Group by',...[['','Nothing'],...(H?[['hyller','Shelves']]:[]),['sist','Last played'],['ramme','Card frame']].map(([k,t])=>['',t,()=>bgSett(k),{valgt:bgNaa()===k}])],r.right-210,r.bottom+6);
+  meny(['Sort by',...BGSORT.map(([k,t])=>['',t,()=>{bibHusk('bsort',k);draw()},{valgt:bsort===k}]),'Group by',...[['','Nothing'],...(H?[['hyller','Shelves']]:[]),['sist','Last played'],['ramme','Card frame']].map(([k,t])=>['',t,()=>bgSett(k),{valgt:bgNaa()===k}]),null,['hard-drive','Storage',()=>lager()]],r.right-210,r.bottom+6);
 }
 /* Hyllene. store.hyller=[{id, n: navnet, s: [spillene, uten tegn i navnet]}]. Et spill kan stå på flere. */
 const hyller=()=>store.hyller||[],hyPaa=(h,x)=>navnene(x).some(n=>h.s.includes(n)),hyFor=x=>hyller().filter(h=>hyPaa(h,x));

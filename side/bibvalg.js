@@ -20,12 +20,10 @@ function steamId(x){
   const N=navnene(x),k=Object.keys(SETT).find(k=>k.startsWith('Steam:')&&N.includes(likt(SETT[k][1]))),id=k?k.slice(6):'';return BUTIKK.Steam.test(id)&&!BIB.some(e=>e.b==='Steam'&&e.id===id&&e.s!=='borte')?id:'';
 }
 const gbTekst=g=>g<1?'Under 1 GB':`${nf(g)} GB`;
-// Én stripe for alle spillene, og én for hver disk.
+// Én stripe for alle spillene, øverst i Storage. Diskene står under den der.
 function plassFelt(I){
-  const G=I.filter(x=>x.gb>0).sort((a,b)=>b.gb-a.gb),V=G.length>5?G.slice(0,4):G,r=add(G.slice(V.length).map(x=>x.gb)),ulik=ulikeFarger(V.map(sideFor)),D=[...V.map((x,i)=>[x.n,x.gb,ulik[i]]),...(r?[[`${G.length-V.length} others`,r,'var(--ga)']]:[])],K=(info?.disks||[]).filter(d=>d[2]>0);
-  if(!K.length&&D.length<2)return'';
-  const paa=new Set(I.map(x=>/^[a-z]:/i.exec(x.v?.d||'')?.[0].toUpperCase())),V2=K.filter(d=>paa.has(String(d[0]).toUpperCase())),F=(V2.length?V2:K).slice(0,3);
-  return`<div class="bpl">${D.length>1?`<div class="bst" aria-hidden="true">${D.map(d=>`<i style="flex:${d[1]};background:${d[2]}"></i>`).join('')}</div>`:''}<div class="bsf">${D.length>1?D.map(d=>`<span><i style="background:${d[2]}"></i><span class="el">${esc(d[0])}</span><span class="m">${gbTekst(d[1])}</span></span>`).join(''):''}<span class="bsd">${F.map(d=>`<span>${nf(d[1])} GB free on ${esc(d[0])}</span>`).join('')}<button class="lnk" data-do="rydd">Storage</button></span></div></div>`;
+  const G=I.filter(x=>x.gb>0).sort((a,b)=>b.gb-a.gb),V=G.length>5?G.slice(0,4):G,r=add(G.slice(V.length).map(x=>x.gb)),ulik=ulikeFarger(V.map(sideFor)),D=[...V.map((x,i)=>[x.n,x.gb,ulik[i]]),...(r?[[`${G.length-V.length} others`,r,'var(--ga)']]:[])];
+  return D.length<2?'':`<div class="bpl"><div class="bst" aria-hidden="true">${D.map(d=>`<i style="flex:${d[1]};background:${d[2]}"></i>`).join('')}</div><div class="bsf">${D.map(d=>`<span><i style="background:${d[2]}"></i><span class="el">${esc(d[0])}</span><span class="m">${gbTekst(d[1])}</span></span>`).join('')}</div></div>`;
 }
 const butikkNavn=x=>x.v?.b?`<button class="btk" data-do="ibutikk" data-id="${esc(x.id)}" title="Open ${esc(x.v.b==='Steam'?x.n+' in Steam':x.v.b)}">${x.v.b}</button>`:'';
 const sistTekst=x=>x.sist?spillDag(x):x.min>=1?'Before MAYA':'Never played';
@@ -56,7 +54,7 @@ function bibside(){
   // Toppen vises bare når du har valgt et spill for den, for uka er tatt bort (Mathias 28.12.2026). Den er den samme i alle visningene og med alle filtre: det store feltet, tallene, søket, knappene og lagringen. Bare spillene under bytter.
   const ctl=A.length||SK.length?`<div class="ctl">${bfSok(A)}${skj?'<button class="bt bfkn" data-do="bfnull">Back to your games</button>':filter+btKnapp(vegg)}<button class="bt bfso" data-do="bgmeny" aria-haspopup="menu" ${vegg?'disabled data-tip="The biggest comes first here"':''}>${BGSORT.find(s=>s[0]===bsort)[1]}${ic('chevron-down')}</button>${velger}</div>`:'';
   let inn=ruter;if(vegg){const V=noe?S:A,[a,b,c,d]=bform==='aar'?baAaret(V):osVeggen(V);inn=V.length||!noe?`<div class="bvh">${hdr(a,b,`<div class="ctl">${c}</div>`)}</div>${d}`:ruter}
-  const midt=`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${plassFelt(I)}${inn}${hele||vegg?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button>`:''}</span></p>`}</section>`;
+  const midt=`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${inn}${hele||vegg?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button>`:''}</span></p>`}</section>`;
   return['Games',under,spillFaner(),topp+steamRad()+(px?`<div class="bpv"><div class="bpi">${midt}</div>${bpanel(px)}</div>`:midt)];
 }
 // Programmer du har brukt, som ikke er regnet som spill ennå.
