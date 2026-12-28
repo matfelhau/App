@@ -70,6 +70,14 @@ function eksempel(tilstand){
             await ny.click();await p.fill('#bossq','');a.equal(await p.locator('.ukbossvalg button:disabled').count(),17);
             await p.click('#dlg .bk');await p.waitForSelector('#dlg',{state:'hidden'});a.equal(await p.locator('.ukbossk article').count(),3);
           }
+          if(s==='seier')for(const v of w===420?[420]:[w,1100,760]){
+            // Kortet og et langt spillnavn har luft på begge sider
+            await p.setViewportSize({width:v,height:1330});
+            await p.evaluate(()=>{document.querySelector('.ukbossslag .el').firstChild.data='A very long game name that goes on and on, Definitive Anniversary Edition'});
+            const L=await p.evaluate(()=>{const f=document.querySelector('.ukboss').getBoundingClientRect(),r=q=>document.querySelector(q).getBoundingClientRect(),k=r('.ukbossseier .ukbosskort'),t=r('.ukbossslag');return[k.left-f.left,f.right-k.right,f.right-t.right]});
+            a.ok(L.every(x=>x>=15.5),'luft '+v+' '+L);
+            await p.setViewportSize({width:w,height:w===420?1500:1330});
+          }
           if(s==='seier'){await p.click('[data-do=bosskort]');a.ok(await p.isVisible('#dlg .ukbosskort'));await p.keyboard.press('Escape')}
         }
         console.log(tema,w,'ok');
