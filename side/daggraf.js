@@ -18,7 +18,15 @@ const dgTime=(T,i)=>{return tipListe(T.map(([n,o])=>[n,Math.min(120,o[i]||0)]).s
 // dagStykke er [fra, til] i timer, eller null. Den følger ikke med til en annen dag.
 let dagStykke=null,dsFra=null,dsStopp=false;
 // Sekunder fra midnatt til et klokkeslett. De to dagene klokken stilles, er det ikke det samme som timen ganger 3600.
-const dagSek=(k,h)=>{const d=k instanceof Date?k:dayAt(k);return(new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(h),0,Math.round(h%1*3600))-d)/1e3};
+function dagSek(k,h){
+  const d=k instanceof Date?k:dayAt(k),s=Math.round(h*3600),t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,s);
+  // Date skyver manglende klokkeslett forbi hoppet. Hele gapet skal peke på selve overgangen.
+  const sprang=t.getHours()*3600+t.getMinutes()*60+t.getSeconds()-s;
+  if(sprang<=0)return(t-d)/1e3;
+  let a=+t-sprang*1000,b=+t;
+  while(b-a>1000){const m=a+Math.floor((b-a)/2000)*1000;if(new Date(m).getTimezoneOffset()===t.getTimezoneOffset())b=m;else a=m}
+  return(b-d)/1e3
+}
 // Mellom klokkens timer og faktiske tidspunkt. Ved to like klokkeslett kan
 // økten vi trykket på fortelle hvilken av de to timene det er.
 function dagPunkt(k,h,ref){
@@ -40,12 +48,16 @@ function dagTreff(k,h,[s,e]){
 
 function stykkeProg(k,a,b){
   const M=new Map,D=store.days[key(dayAt(k))]||{},ok=n=>catOf(n)!==HIDE&&(!filt||catOf(n)===filt);
-  if(zbKjent(k)){const A=dagSek(k,a),B=dagSek(k,b);for(const n in D.f)if(ok(n)){let s=0;const L=D.f[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(B,L[i+1])-Math.max(A,L[i]));if(s>=30)M.set(n,s/60)}}
+  const A=dagSek(k,a),B=dagSek(k,b);if(B<=A)return M;
+  if(zbKjent(k)){for(const n in D.f)if(ok(n)){let s=0;const L=D.f[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(B,L[i+1])-Math.max(A,L[i]));if(s>=30)M.set(n,s/60)}}
   else for(const[n,o]of progTimer(k))if(ok(n)){let m=0;for(let h=Math.floor(a);h<b;h++)m+=(o[h]||0)*(Math.min(b,h+1)-Math.max(a,h));if(m>=.5)M.set(n,m)}
   return M;
 }
 const dsLag=P=>{if(!dagStykke)return'';const[a,b]=dagStykke,v=P(a),h=P(b);return`<div class="dgs" style="left:${v}%;width:${h-v}%"><s>${dgKl(a)}</s><s>${dgKl(b)}</s></div>`};
-const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagSek(k,dagStykke[1])-dagSek(k,dagStykke[0]))/60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
+function dsTopp(k,D){
+  const [a,b]=dagStykke,s=dagSek(k,b)-dagSek(k,a);
+  return hdr(`${dgKl(a)} to ${dgKl(b)}`,!s?'This hour didn’t exist that day':!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round(s/60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>')
+}
 // Klokka under musa. Helt ute i kanten er det hele den første eller den siste timen.
 function dsTid(x){
   const p=document.querySelector('.dgr #plot');if(!p)return null;const{f,til,q,t}=dagKlokke(p,x),nå=dagK()?24:zbNaa()/3600;
@@ -63,7 +75,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dagStykke&&page==='
 // store.dagfest er navnet på programmet. Det ligger som en egen kurve til du tar det bort.
 const dgFest=()=>typeof store.dagfest==='string'&&store.dagfest&&!nSkjult()(store.dagfest)?store.dagfest:'';
 const dgNaal=n=>{const p=dgFest()===n;return`<button class="dgna" data-do="dagfest" data-id="${esc(n)}" aria-pressed="${p}" aria-label="${p?'Take':'Keep'} ${esc(vis(n))} ${p?'out of':'in'} the graph" title="${p?'Take it out of the graph':'Keep it in the graph'}">${ic('pin')}</button>`};
-const festTimer=k=>{const n=dgFest(),o=n&&progTimer(k).find(x=>x[0]===n)?.[1];return n&&Array.from({length:24},(_,i)=>Math.min(60,o?.[i]||0))};
+const dgMinTak=(k,h,m)=>m?Math.min(m,(dagPunkt(k,h+1)-dagPunkt(k,h))/6e4):0;
+const festTimer=k=>{const n=dgFest(),o=n&&progTimer(k).find(x=>x[0]===n)?.[1];return n&&Array.from({length:24},(_,i)=>dgMinTak(k,i,o?.[i]))};
 function festLag(k,B,f,Y){
   const T=festTimer(k);if(!T||!add(T)||!kjentTime(k))return'';const V=dagForm==='sum'?dagSum(T):T,n=B.length-1,L=B.map((b,i)=>b.no||b.kort?null:[b.px??i/n*100,Math.max(0,100-(b.px===undefined?V[f+i]:Math.min(60,V[f+i]/b.gaatt*60))/Y*100)]).filter(Boolean),c=curve(L),q=spillfarge(dgFest());
   return`<svg class="dgf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--q:${q}"><path class="u" d="${c}L${L.at(-1)[0]} 100L${L[0][0]} 100Z"/>${toBiter(c,B.some(b=>b.stip)&&'stip')}</svg>`;
@@ -74,7 +87,7 @@ const festLeg=k=>{const n=dgFest();if(!n)return'';const m=kjentTime(k)&&mins(k,'
 function dgMinutt(k){
   const L=zbKlokke(k);if(!L.length)return'<p class="tomt">'+(kjentTime(k)?'Nothing of this kind that day':'Only the hours were tracked back then, not the programs')+'</p>';
   const nå=k?86400:zbNaa(),a=Math.floor(L[0].a/3600),b=Math.min(23,Math.floor(((k?L.reduce((b,x)=>Math.max(b,x.b),0):nå)-1)/3600)),F=dgFest(),harF=F&&L.some(x=>x.n===F),H=hver(k);
-  return`<div class="dgm ${harF?'fest':''}"><div class="dgx" aria-hidden="true"><s></s><p>${[0,15,30,45].map(m=>`<span>:${p2(m)}</span>`).join('')}</p><b></b></div>${Array.from({length:b-a+1},(_,i)=>{const h=a+i,s=h*3600,m=filt?Math.min(60,add(progTimer(k).filter(([n])=>catOf(n)===filt).map(([,o])=>o[h]||0))):Math.min(60,H[h]||0);
+  return`<div class="dgm ${harF?'fest':''}"><div class="dgx" aria-hidden="true"><s></s><p>${[0,15,30,45].map(m=>`<span>:${p2(m)}</span>`).join('')}</p><b></b></div>${Array.from({length:b-a+1},(_,i)=>{const h=a+i,s=h*3600,m=dgMinTak(k,h,filt?add(progTimer(k).filter(([n])=>catOf(n)===filt).map(([,o])=>o[h]||0)):H[h]);
     return`<div class="dgq"><s>${p2(h)}</s><p>${L.filter(x=>x.a<s+3600&&x.b>s).map(x=>{const v=Math.max(0,x.a-s)/36,w=Math.min(3600,x.b-s)/36-v,g=catOf(x.n)==='Spill'&&medNavn(x.n),bi=g&&staaBilde(g);if(g)VIST.set(g.id,g);return`<i class="${x.n===F?'med':''}" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${bi?`<span class="bi" data-stp="${esc(g.id)}"></span>`:''}${w>7?ico(x.n):''}</i>`}).join('')}${!k&&h===b?`<u style="left:${(nå-s)/36}%"></u>`:''}</p><b>${dur(m)}</b></div>`}).join('')}</div>`;
 }
 /* ---------- De samme ukedagene ---------- */

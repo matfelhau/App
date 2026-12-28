@@ -108,11 +108,14 @@ function lstKoble(l){
   if(venterPåFil())return;skjema('Keep it playing in games',`<ol class="lsts"><li><span>Copy the songs</span><button type="button" class="bt" id="lstc">${ic('copy')}Copy ${fl(l.s.length,'song')}</button></li><li><span>Open ${l.sp?'the playlist in Spotify, empty it,':'a new, empty playlist in Spotify'} and press Ctrl + V in it</span></li><li><span>In Spotify, choose Share, then Copy link to playlist, and paste it here</span><input class="in" id="lsto" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/playlist/…" aria-label="Link to the playlist" value="${l.sp?'https://open.spotify.com/playlist/'+l.sp:''}"></li></ol>`,'Save',()=>{
     const v=$('lsto').value.trim(),m=/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)([A-Za-z0-9]{22})(?:\?.*)?$/.exec(v);if(v&&!m){$('lsto').setCustomValidity('This is not a link to a Spotify playlist.');$('lsto').reportValidity();return}
     if(m){l.sp=m[1];l.spn=kopiert||l.spn||lstMerke(l.s)}else{delete l.sp;delete l.spn}$('dlg').close();save();draw();say(m?`Play now starts ${l.n} in Spotify.`:'The link is removed.')});
-  let kopiert='';$('lsto').oninput=()=>$('lsto').setCustomValidity('');
-  $('lstc').onclick=async()=>{
-    const b=$('lstc'),S=l.s.map(x=>x.slice(0,3));b.disabled=true;let I=[],mangler=0;try{I=JSON.parse(await desk.fs.readFile('sanglenker:'+JSON.stringify(S),'utf8'));for(let i=0;i<S.length;i++){if(!b.isConnected)return;if(I[i]===null){b.textContent=`Finding ${i+1} of ${S.length}`;I[i]=await desk.fs.readFile('sanglenke:'+JSON.stringify(S[i]),'utf8')}if(!I[i])mangler++}
-      const U=I.filter(Boolean).map(i=>'https://open.spotify.com/track/'+i);if(!U.length){b.textContent='None were found on Spotify';return}await navigator.clipboard.writeText(U.join('\n'));kopiert=lstMerke(l.s);if(!b.isConnected)return;b.innerHTML=`${ic('check')}Copied ${fl(U.length,'song')}${mangler?`, ${mangler} not found`:''}`}
-    catch{if(b.isConnected)b.textContent='Couldn’t copy. Try again'}finally{b.disabled=false}};
+  let kopiert='',bestilling=0;$('lsto').oninput=()=>$('lsto').setCustomValidity('');
+  $('lstc').onclick=async e=>{
+    const b=e.currentTarget,før=b.innerHTML,nr=++bestilling,S=l.s.map(x=>x.slice(0,3)),gjelder=()=>nr===bestilling&&b.isConnected&&$('dlg').open&&$('lstc')===b;
+    b.disabled=true;let I=[],mangler=0;try{I=JSON.parse(await desk.fs.readFile('sanglenker:'+JSON.stringify(S),'utf8'));for(let i=0;i<S.length;i++){if(!gjelder())return;if(I[i]===null){b.textContent=`Finding ${i+1} of ${S.length}`;I[i]=await desk.fs.readFile('sanglenke:'+JSON.stringify(S[i]),'utf8')}if(!I[i])mangler++}
+      if(!gjelder())return;if(S.length!==l.s.length||S.some((x,i)=>x.some((v,j)=>v!==l.s[i][j]))){b.innerHTML=før;return}
+      const U=I.filter(Boolean).map(i=>'https://open.spotify.com/track/'+i);if(!U.length){b.textContent='None were found on Spotify';return}
+      await navigator.clipboard.writeText(U.join('\n'));if(!gjelder())return;kopiert=lstMerke(S);b.innerHTML=`${ic('check')}Copied ${fl(U.length,'song')}${mangler?`, ${mangler} not found`:''}`}
+    catch{if(gjelder())b.textContent='Couldn’t copy. Try again'}finally{if(nr===bestilling)b.disabled=false}};
 }
 /* ---------- Flytt en sang ---------- */
 function lstFlytt(l,fra,til){if(til<0||til>=l.s.length||fra===til)return;const S=[...l.s];S.splice(til,0,...S.splice(fra,1));l.s=S;save();draw()}
