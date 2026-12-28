@@ -766,7 +766,7 @@ while($true){
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
-    if(p==='spiller:'){spillMålt=d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='spiller:'){spillBak=d==='3';spillMålt=spillBak||d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent||spillBak)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();else motor?.avbryt();return true}
     if(p==='spilliste:')return spilliste(String(d));
@@ -834,8 +834,8 @@ while($true){
       liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
   const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Bare feltet i den aktive utgaven. En ny vanlig oppdatering går alltid først.
-  let motorBytter=false,sideKlar=false,spillMålt=false;
-  const motorFri=()=>sideKlar&&spillMålt&&!spillApent&&!quitting&&!next;
+  let motorBytter=false,sideKlar=false,spillMålt=false,spillBak=false;
+  const motorFri=()=>sideKlar&&spillMålt&&!spillBak&&!spillApent&&!quitting&&!next;
   const motor=win32&&!dev&&bundle.files['skall.js']?last('skall.js',{
     PROG,state,saveState,put,adresse:'https://github.com/matfelhau/App/releases/download/',
     hent:(u,o)=>net.fetch(u,o),versjonNå:process.versions.electron,nyere:lib.newer,
