@@ -41,4 +41,4 @@ async function kbFinn(){
   const n=kbGang.n;kbGang=null;soft();if(feil>=3)say('No contact with Steam right now. MAYA tries again by itself.');else if(!kbStans)say(n?`Found ${fl(n,'picture')}.`:'No new pictures. You can choose one yourself.');
   for(const ms of[60,900,2500])setTimeout(kbTegn,ms);
 }
-const KBDO={kbvis:kbVindu,kbfinn:kbFinn,kbstans:()=>{kbStans=true},kbvelg:id=>{const x=finnSpill(id);if(!x||venterPåFil())return;velgBilde(x,()=>{soft();for(const ms of[60,600])setTimeout(kbTegn,ms)})}};
+const KBDO={kbvis:()=>medBuf(kbVindu),kbfinn:kbFinn,kbstans:()=>{kbStans=true},kbvelg:id=>{const x=finnSpill(id);if(!x||venterPåFil())return;velgBilde(x,()=>{soft();for(const ms of[60,600])setTimeout(kbTegn,ms)})}};
