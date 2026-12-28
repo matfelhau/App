@@ -1,11 +1,11 @@
 // Jobben som henter kampene fra ferdige opptak av Honkai: Star Rail. Den går etter at de andre tallene i opptaket er lest, i den samme køen, og stopper når et spill starter.
 // Lesingene ligger i opptak/kamper/<id>.json, slik de sto på skjermen. Ingen bilder lagres. Tallene regnes ut av kamper.js når noen spør.
 const VERSJON=1,SPILL=/star ?rail/i,tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x);
-module.exports=({fs,path,ROT,opptak,KM,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg})=>{
+module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg})=>{
   const MAPPE=path.join(ROT,'kamper'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null;
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
     for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(gyldig(o))M.set(m[1],o)}catch{logg(`${n} is damaged`)}}return cache=M};
-  const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.k)&&o.k.every(k=>erO(k)&&tall(k.t0)&&k.fps>0&&k.fps<=30&&Number.isInteger(k.n)&&k.n>=0&&k.n<1e6&&erO(k.f)&&Object.values(k.f).every(L=>Array.isArray(L)&&L.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&Number.isInteger(x[1])&&typeof x[2]==='string')));
+  const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.k)&&o.k.every(k=>erO(k)&&tall(k.t0)&&k.fps>0&&k.fps<=30&&Number.isInteger(k.n)&&k.n>=0&&k.n<1e6&&erO(k.f)&&Object.values(k.f).every(L=>Array.isArray(L)&&L.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&Number.isInteger(x[1])&&typeof x[2]==='string'))&&(k.lag===undefined||Array.isArray(k.lag)&&k.lag.every(t=>typeof t==='string'))&&(k.sted===undefined||erO(k.sted))&&(k.res===undefined||Array.isArray(k.res)&&k.res.every(r=>erO(r)&&tall(r.t))));
   const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}return L.filter(x=>SPILL.test(x.n)&&fs.existsSync(x.f)&&!slettet(x.id)&&!((alle().get(x.id)?.v||0)>=VERSJON)&&!dekket(x,L)).sort((a,b)=>b.s-a.s)};
   const jobb={navn:'kamp',etter:['les'],finn:()=>ugjort().map(x=>({for:x.id,v:VERSJON,vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
@@ -16,7 +16,8 @@ module.exports=({fs,path,ROT,opptak,KM,klar,kjor,les,skriv,iro,slettet,dekket,pa
       const o={v:VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,k:A.k};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`fights in ${x.id}: ${KM_antall(o)}`)}};
   const KM_antall=o=>o.k.reduce((a,k)=>a+KM.kamper(KM.utvid(k)).length,0);
   // Hver kamp for seg, eldste først, med når den var. Er den med i to opptak, telles den én gang.
-  const kamper=()=>KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k)).map(({t,til,...x})=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:k.lag||[],navn:(k.f.navn||[]).map(([i,,t])=>[+(k.t0+i/k.fps).toFixed(1),t]),...x})))));
+  const NV=SR?KM.navneverk(SR):null;
+  const kamper=()=>KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k),NV?.angrep).map(({t,til,...x},i,A)=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:(k.lag||[]).map(n=>({n,id:NV?.karakter(n)||null})),...(k.sted||{}),res:(k.res||[]).filter(r=>r.t>=t&&r.t<(A[i+1]?.t??1/0)).at(-1)||null,...x})))));
   return{jobb,VERSJON,kamper,ferdig:x=>!SPILL.test(x.n)||(alle().get(x.id)?.v||0)>=VERSJON,ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries(alle()),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),

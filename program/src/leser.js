@@ -35,21 +35,24 @@ module.exports=async({ort,kode,verk,si})=>{
   async function strom(ff,foran,etter,n,ved){const c=spawn(ff,['-hide_banner','-v','error','-threads','2',...foran,'-map','0:v:0','-an',...etter,'-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});try{require('os').setPriority(c.pid,19)}catch{}
     const slutt=new Promise((r,j)=>{c.on('error',j);c.on('close',r)});slutt.catch(()=>{});const buf=Buffer.allocUnsafe(n);let har=0,nr=0;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har===n){har=0;await ved(buf,nr++)}}}if(await slutt!==0)throw Error('VIDEO');return nr}
   async function kamper({ff,fil,l,V=null,fra=0}){
-    const[w,h]=await maal(ff,fil);if(Math.abs(w/h-16/9)>.01)return si({V:[],K:[],ferdig:true});const s=w/1920,px=u=>u.map(x=>Math.round(x*s)),like={};let sagt=Date.now();
+    const[w,h]=await maal(ff,fil);if(Math.abs(w/h-16/9)>.01)return si({V:[],K:[],ferdig:true});const s=w/1920,px=u=>u.map(x=>Math.round(x*s)),like={},norm=L=>L.map(o=>({...o,x:o.x/s,y:o.y/s,b:o.b/s,h:o.h/s})),flest=L=>{const n={};for(const x of L)n[x.join('|')]=(n[x.join('|')]||0)+1;const b=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];return b?b[0].split('|'):[]};let sagt=Date.now();
     if(!V){
       // Ett bilde hvert andre sekund, og bare hjørnet der tallene står.
       const u=px([1400,190,518,174]),W=u[2]&~1,H=u[3]&~1,M=[];await strom(ff,['-discard:v','nokey','-i',fil],['-vf',`fps=1/2,crop=${W}:${H}:${u[0]}:${u[1]}`],W*H*4,async(d,i)=>{const B={w:W,h:H,d},b=k=>{const x=px(KF[k]);return[Math.max(0,x[0]-u[0]),Math.max(0,x[1]-u[1]),Math.min(W-Math.max(0,x[0]-u[0]),x[2]),Math.min(H-Math.max(0,x[1]-u[1]),x[3])]};if(erAv(await T.linje(B,b('av')))||erTot(await T.linje(B,b('tot'))))M.push(i*2);if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:Math.min(20,i*2/Math.max(1,l)*20)})}});
       // Ett tall alene kan være noe annet, så det må stå der minst to ganger.
-      V=[];for(const t of M){const v=V.at(-1);if(v&&t-v[1]<=30){v[1]=t;v[2]++}else V.push([t,t,1])}V=V.filter(v=>v[2]>1).map(([a,b])=>[Math.max(0,a-8),Math.min(l,b+8)]);si({V})}
+      V=[];for(const t of M){const v=V.at(-1);if(v&&t-v[1]<=30){v[1]=t;v[2]++}else V.push([t,t,1])}V=V.filter(v=>v[2]>1).map(([a,b])=>[Math.max(0,a-8),Math.min(l,b+20)]);si({V})}
     const sum=V.reduce((a,[x,y])=>a+y-x,0)||1;let gjort=V.slice(0,fra).reduce((a,[x,y])=>a+y-x,0);
     for(let nr=fra;nr<V.length;nr++){const[a,b]=V[nr],R=[];
-      // Navnene på laget står til høyre før kampen begynner.
-      const lag=[];{const u=px([1480,270,340,390]),W=u[2]&~1,H=u[3]&~1,a0=Math.max(0,a-40);await strom(ff,['-ss',String(a0),'-t',String(a+10-a0),'-i',fil],['-vf',`fps=1/4,crop=${W}:${H}:${u[0]}:${u[1]}`],W*H*4,async d=>{const L=(await T.les({w:W,h:H,d},null,640)).filter(x=>x.p>=.9&&/[a-z]{3}/i.test(x.t)).map(x=>x.t);if(L.length>2&&L.length<9&&!lag.some(x=>x.join()===L.join()))lag.push(L)})}
+      // Rett før og etter at kampen begynner: hvor den er, og navnene på laget til høyre. UID-en nederst er aldri med.
+      const lag=[];let sted=null;const res=[];{const W=w,H=Math.round(O.HEL*s)&~1,a0=Math.max(0,a-40);await strom(ff,['-ss',String(a0),'-t',String(a+10-a0),'-i',fil],['-vf',`fps=1/3,crop=${W}:${H}:0:0`],W*H*4,async d=>{const L=norm(await T.les({w:W,h:H,d},null,1920)),n=KM.lagnavn(L),q=KM.sted(L);if(n)lag.push(n);if(q)sted=q.sted||q.modus?q:{...sted,...q}})}
       await strom(ff,['-ss',String(a),'-t',String(b-a),'-i',fil],['-vf',`fps=${FPS}`],w*h*4,async(d,i)=>{const B={w,h,d},r={t:+(a+i/FPS).toFixed(2)};
         for(const k in KF){if(i%2&&(k==='hp'||k==='av'))continue;const u=px(KF[k]),nå=ruter(B,u),m=like[k];if(m&&ulike(nå,m.r,1)===0){r[k]=m.x;continue}const x=await T.linje(B,u);r[k]=[x.t,x.p];like[k]={r:nå,x:r[k]}}
         // Annethvert bilde leser ikke disse to, og da gjelder det som sto der.
-        for(const k of['hp','av'])if(!r[k]&&R.length)r[k]=R.at(-1)[k];R.push(r);if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:20+(gjort+i/FPS)/sum*80})}});
-      gjort+=b-a;si({nr,K:R.length?{...KM.pakk(R,FPS),lag}:null})}
+        for(const k of['hp','av'])if(!r[k]&&R.length)r[k]=R.at(-1)[k];R.push(r);
+        // Resultatet står midt på skjermen når kampen er over. Det letes bare mens ingen av tallene i kampen er synlige.
+        if(i%5===0&&!(r.tot?.[1]>=.85)&&!(r.av?.[1]>=.95)){const x=KM.resultat(norm(await T.les(B,px([500,120,920,860]),920)));if(x){const q=res.at(-1),k=JSON.stringify(x);if(q&&JSON.stringify(q.x)===k)q.n++;else res.push({x,n:1,t:r.t})}}
+        if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:20+(gjort+i/FPS)/sum*80})}});
+      gjort+=b-a;si({nr,K:R.length?{...KM.pakk(R,FPS),lag:flest(lag),...(sted?{sted}:{}),res:res.filter(x=>x.n>1).map(({x,t})=>({t,...x}))}:null})}
     si({ferdig:true})}
   // Et prøvebilde er det øverste av et bilde, og svaret er kjent. h er høyden på hele spillbildet.
   const prov=async({ff,fil,spill,felt,h})=>{const[w,H]=await maal(ff,fil),d=await new Promise((r,j)=>{const D=[],c=spawn(ff,['-v','error','-i',fil,'-frames:v','1','-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});c.stdout.on('data',b=>D.push(b));c.on('error',j);c.on('close',()=>r(Buffer.concat(D)))});si({svar:await lesFelt(O.finnSpill(spill).les.find(o=>o.felt===felt),{w,h:H,d},h||H)})};

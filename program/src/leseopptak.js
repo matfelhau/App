@@ -52,7 +52,7 @@ module.exports=d=>{
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
       const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
       skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
-  const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
+  const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
@@ -76,6 +76,8 @@ module.exports=d=>{
     const brukt=new Set(nokler.map(x=>x.k));for(const h of H)if(!h.nokkel){let k=`${h.spill}|${h.type}|${h.id}|${h.t}`;while(brukt.has(k))k+='b';brukt.add(k);h.nokkel=k;nokler.push({k,fra:h.fraKl,til:h.kl});nytt=true}
     if(nytt){nokler=nokler.sort((a,b)=>a.til-b.til).slice(-50000);skrivNokler()}return A};
   const hendelser=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of f.e)if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const h of O.hendelser(o,O.kjede(o,L)))ut.push({nokkel:'',spill:G.navn,...h})}return nokkel(ut.sort((a,b)=>b.kl-a.kl).slice(0,500))};
+  // Stjernene i utfordringene som går i runder, slik de sto hver gang: {spill, felt, navn, kl, v, tak, slutt når spillet viste hvor lenge runden varer}.
+  const runder=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){if(!O.RUNDER[o.felt])continue;const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of f.e)if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const e of O.kjede(o,L))ut.push({spill:G.navn,felt:o.felt,navn:O.RUNDER[o.felt],kl:e.kl,v:e.v,tak:e.tak,...(Number.isFinite(e.igjenMin)?{slutt:e.kl+e.igjenMin*6e4}:{})})}return ut.sort((a,b)=>a.kl-b.kl)};
   async function rett(t){
     const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
     skriv(fil(o.id),x);d.si?.();
@@ -117,6 +119,6 @@ module.exports=d=>{
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
     glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
-    alt,LES:{'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),...(KJ?{'lestkamper:':()=>JSON.stringify(KJ.kamper())}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
+    alt,LES:{'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
     SKRIV:{'lestvalg:':t=>{paa=t==='1';d.endret?.();return true},'lestrett:':rett,'lestslett:':slettTall,'lesthent:':hent}};
 };

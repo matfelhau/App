@@ -25,7 +25,7 @@ function turverdi(R){
 // Navnet på angrepet står på skjermen rett før skaden. finn(tekst) gir {hvem, navn} eller null.
 function hvem(R,A,finn){
   const N=[];for(const r of R){if(!r.navn||r.navn[1]<.8)continue;const s=finn(r.navn[0]);if(!s)continue;const c=N.at(-1);if(c&&c.navn===s.navn&&c.hvem===s.hvem&&r.t-c.til<1.2)c.til=r.t;else N.push({...s,t:r.t,til:r.t})}
-  return A.map(a=>{const n=N.filter(n=>n.t<=a.t+.6).at(-1);return n&&a.t-n.til<3.5?{...a,hvem:n.hvem,navn:n.navn}:a})}
+  return A.map(a=>{const n=N.filter(n=>n.t<=a.t+.6).at(-1);return n&&a.t-n.til<3.5?{...a,hvem:n.hvem,navn:n.navn,...(n.type?{type:n.type}:{})}:a})}
 // Deler et opptak i kamper: en kamp slutter når ingen av feltene i kampen har vært lest på en stund.
 function kamper(R,finn=()=>null){
   const ut=[];let K=null;for(const r of R){if(!(r.tot?.[1]>=.85&&/\d{3}$/.test(r.tot[0].replace(/[\s,.]/g,''))||r.av?.[1]>=.95&&/^\d{1,4}$/.test(r.av[0])))continue;if(!K||r.t-K.til>PAUSE)ut.push(K={t:r.t,til:r.t});K.til=r.t}
@@ -37,4 +37,26 @@ function pakk(R,fps=5){
 function utvid(K){const R=Array.from({length:K.n},(_,i)=>({t:+(K.t0+i/K.fps).toFixed(2)}));for(const k in FELT)for(const[i,n,t]of K.f?.[k]||[])for(let j=i;j<Math.min(i+n,K.n);j++)R[j][k]=[t,1];return R}
 // Samme kamp kan være med i to opptak. L er [{s (når den begynte, ms), e, ...}]. Den lengste gjelder, og de som overlapper den, telles ikke.
 function uten(L){const ut=[];for(const x of[...L].sort((a,b)=>(b.e-b.s)-(a.e-a.s)))if(!ut.some(y=>x.s<y.e&&y.s<x.e))ut.push(x);return ut.sort((a,b)=>a.s-b.s)}
-module.exports={pakk,utvid,uten,angrep,skillpoints,turverdi,hvem,kamper};
+// Hvor kampen er, ut fra det spillet selv skriver rett før den begynner. Bare disse linjene tas med, aldri annen tekst fra skjermen. L er linjene [{t, x, y, b, h, p}] i 1920 x 1080.
+const MODUS='Apocalyptic Shadow|Pure Fiction|Memory of Chaos|Forgotten Hall|Anomaly Arbitration|Isee.?s Odyssey',ren=t=>t.replace(/^[^A-Za-z(]+/,'').replace(/[\s.…·]+$/,'').replace(/\s+/g,' '),lin=re=>new RegExp('^\\W*(?:'+re+')\\W*$','i');
+const RE_MODUS=lin(`(${MODUS})\\s*:\\s*([A-Z][\\w' -]{3,40})`),RE_GRAD=lin(`([A-Z][\\w' ]{3,40}?)\\s*:\\s*(?:Difficulty|Stage)\\s*(\\d{1,2})`),RE_NODE=/^\W*Node\s*([1-4])\s+([A-Z].{3,60})$/i,RE_STED=/^\W*((?:Calyx\s*\([A-Z][a-z]+\)|Stagnant Shadow|Cavern of Corrosion|Echo of War)\s*:\s*[A-Z].{2,50})$/i;
+function sted(L){const s={};for(const{t,p}of L){if(p<.93)continue;let m;if(m=RE_STED.exec(t))s.sted=ren(m[1]);else if(m=RE_MODUS.exec(t)){s.modus=ren(m[1]);s.runde=ren(m[2])}else if(m=RE_GRAD.exec(t)){s.runde=ren(m[1]);s.grad=+m[2]}else if(m=RE_NODE.exec(t)){s.node=+m[1];s.mot=ren(m[2])}}return Object.keys(s).length?s:null}
+// Laget står i en rad til høyre: tre eller fire navn under hverandre. Et navn kan gå over to linjer.
+const lagnavn=L=>{const N=L.filter(l=>l.p>=.9&&l.x>1590&&l.x<1790&&l.y>285&&l.y<650&&/[a-z]{3}/i.test(l.t)&&l.t.length<26).sort((a,b)=>a.y-b.y),ut=[];for(const l of N){const f=ut.at(-1);if(f&&l.y-f.y<=52)f.t+=' '+l.t,f.y=l.y;else ut.push({t:l.t,y:l.y})}return ut.length>2&&ut.length<5?ut.map(x=>ren(x.t)):null};
+// Resultatet etter en kamp i endgame. Poengene for hver node må gå opp med summen, ellers er det ikke sikkert og tas ikke med.
+function resultat(L){
+  if(!L.some(l=>/challenge\s*(ended|failed|complete)/i.test(l.t)&&l.h>50))return null;const s={};let m;
+  for(const l of L){if(l.p<.9)continue;if(m=/^\W*score\s*:?\s*(\d{3,6})\b/i.exec(l.t)){if(l.p>=.93)s.poeng=+m[1]}else if(m=RE_GRAD.exec(l.t)){s.runde=ren(m[1]);s.grad=+m[2]}else if(m=new RegExp(`^return to\\s*(${MODUS})`,'i').exec(l.t))s.modus=m[1];else if(/^\W*starward\s*mode/i.test(l.t))s.starward=true;if(/new\s*record/i.test(l.t))s.rekord=true}
+  // Vanskegraden kan stå som to linjer ved siden av hverandre.
+  if(!s.grad){const a=L.find(l=>/:\s*difficulty\W*$/i.test(l.t)),b=a&&L.find(l=>/^\W*\d\W*$/.test(l.t)&&l.x>=a.x+a.b-12&&l.x<a.x+a.b+40&&Math.abs(l.y+l.h/2-a.y-a.h/2)<a.h);if(b){s.runde=ren(a.t.replace(/:.*/,''));s.grad=+b.t.replace(/\D/g,'')}}
+  const N=[];for(const l of L)if(m=/^\W*node\s*([1-4])\W*$/i.exec(l.t)){const v=L.find(x=>x.x>l.x+400&&Math.abs(x.y+x.h/2-l.y-l.h/2)<16&&/^\d{2,6}$/.test(x.t.trim()));if(v&&v.p>=.93)N[+m[1]-1]=+v.t}
+  if(s.poeng!==undefined&&N.length&&!N.includes(undefined)&&[...N].every(Number.isFinite)&&N.reduce((a,b)=>a+b,0)===s.poeng)s.noder=N;
+  return s.poeng===undefined?null:s}
+// Finner karakteren og angrepet i navnelisten (srnavn.js), også når ett eller to tegn er lest feil. Er to navn like nære, blir svaret null.
+function navneverk(SR){
+  const u=s=>s.toLowerCase().replace(/α/g,'a').replace(/[^a-z0-9]/g,''),A=new Map,C=new Map;for(const[id,[n,,,,T]]of Object.entries(SR)){if(!C.has(u(n)))C.set(u(n),id);for(const[type,L]of Object.entries(T))for(const x of L)if(u(x).length>3&&!A.has(u(x)))A.set(u(x),{hvem:id,navn:x,type})}
+  const av=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p.at(-1)},husk=new Map;
+  const let_=(M,k,min)=>{if(M.has(k))return M.get(k);if(k.length<min)return null;const maks=Math.max(1,Math.floor(k.length*.15));let b=null,d=9,likt=false;for(const[q,x]of M){if(Math.abs(q.length-k.length)>maks)continue;const v=av(q,k);if(v<d){d=v;b=x;likt=false}else if(v===d)likt=true}return d<=maks&&!likt?b:null};
+  const med=(f,t)=>{if(!husk.has(f+t)){if(husk.size>5e3)husk.clear();husk.set(f+t,f==='a'?let_(A,u(t.replace(/^U(?=[A-Z])/,'').replace(/\d+%?$/,'')),6)||let_(A,u(t),6):let_(C,u(t),5))}return husk.get(f+t)};
+  return{angrep:t=>med('a',t),karakter:t=>med('k',t)}}
+module.exports={navneverk,sted,lagnavn,resultat,pakk,utvid,uten,angrep,skillpoints,turverdi,hvem,kamper};
