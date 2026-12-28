@@ -6,6 +6,8 @@ function msgPlass(){
   const r=$('main').getBoundingClientRect(),l=$('slin'),bunn=Math.min(r.bottom,innerHeight-(l.hidden?0:l.offsetHeight)),v=document.querySelector('.sbb')?.offsetHeight||0,s=$('msg').style,y=$('lyrics'),L=y.hidden?null:y.getBoundingClientRect();
   // Er boksen med sangteksten åpen, står beskjeden til venstre for den når det er plass.
   const h=Math.max(14,innerWidth-r.right+18,L&&L.left-r.left>300?innerWidth-L.left+12:0);
-  s.setProperty('--msgh',h+'px');s.setProperty('--msgb',Math.max(14,innerHeight-bunn+18+(v?v+18:0))+'px');
+  // Er en økt åpen i panelet, står beskjeden til venstre for det, eller over skrivefeltet når det ikke er plass.
+  const p=$('aich')?.getBoundingClientRect(),ved=p&&p.left-r.left>300,over=p&&!ved?innerHeight-$('aich').querySelector('footer').getBoundingClientRect().top+10:0;
+  s.setProperty('--msgh',(ved?Math.max(h,innerWidth-p.left+12):h)+'px');s.setProperty('--msgb',Math.max(14,innerHeight-bunn+18+(v?v+18:0),over)+'px');
 }
 const toppSe=new ResizeObserver(()=>{toppFast();msgPlass()});for(const n of['main','view','slin','lyrics'])toppSe.observe($(n));addEventListener('resize',msgPlass);
