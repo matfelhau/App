@@ -36,7 +36,7 @@ function oktRuter(x){
   // Resten kommer bare fram når du velger det med pila i en rute.
   const f=siste&&store.fantasy&&Array.isArray(store.fantasy.hist)?fantasy():null;
   if(f&&f.lag.length&&x.s>=+from(f.uke)){const A=bibliotek(),i=f.lag.findIndex(q=>{const g=fFinn(A,q);return g&&(g.m===n||g.n===n)});if(i>=0){const m=fMin(A,f.lag[i],f.uke),p=fPoeng(m,!i)-fPoeng(Math.max(0,m-x.m),!i);if(p>0)R.push(['fantasy','star','or','Fantasy',`+${fl(p,'point')}`,`${nf(fSum(A,f.lag,f.uke))} for your lineup this week`])}}
-  const km=(store.days[key(x.s)]?.mp?.[n]||0)/10;if(km>=1)R.push(['norge','map-pin','li','Across Norway',`${nf(Math.floor(km+1e-6))} km`,`In ${esc(n)} that day`]);
+  const km=(store.days[key(x.s)]?.mp?.[n]||0)/10;if(km>=1)R.push(['norge','map-pin','li','World',`${nf(Math.floor(km+1e-6))} km`,`In ${esc(n)} that day`]);
   if(own&&!SB&&!sbHenter)hentSkjerm()?.then(()=>SB?.length&&page==='oversikt'&&soft());
   const b=SB?.length?sbListe().L.filter(q=>q.t>=x.s&&q.t<=x.e+6e4&&likt(q.n)===likt(vis(n))).length:0;if(b)R.push(['bilder','image','bl','Pictures you took',nf(b),'In this session']);
   return R;
