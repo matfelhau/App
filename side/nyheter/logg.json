@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.132.0",
+  "d": "2026-12-28T20:12Z",
+  "n": [],
+  "r": [
+   "The percentage in the number boxes is next to the title, so all the boxes line up",
+   "Days with games in Your week says the time is on average",
+   "Your graphs has the same name everywhere, and the way back leads there",
+   "Spending shows how the price per hour was worked out",
+   "Four numbers on All stats count the right things"
+  ]
+ },
+ {
   "v": "0.131.0",
   "d": "2026-12-28T19:52Z",
   "n": [
