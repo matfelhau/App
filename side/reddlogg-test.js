@@ -2,6 +2,7 @@
 const fs=require('node:fs'),sjekk=require('node:assert/strict'),src=fs.readFileSync(__dirname+'/lagring.js','utf8').replaceAll('\r\n','\n');
 const del=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);sjekk(i>=0&&j>i);return src.slice(i,j)};
 const lag=new Function('K','spor',`
+  ${fs.readFileSync(__dirname+"/dekning.js","utf8")}
   const helMus=()=>true,helPenger=()=>true,helGacha=()=>true,reddMus=()=>{},reddPenger=()=>{},reddGacha=()=>{},has=Object.hasOwn;
   const FILE='data',DIR='',KOPIER=['kopi'],lesFil=async()=>K,finnKopi=async()=>({d:K}),say=()=>{};
   const desk={fs:{copyFile:async()=>spor.push('skadet')}},kopier=async()=>spor.push('kopiert');let kopiT=1;
