@@ -1,6 +1,6 @@
 /* Game Market: kursen med lys og stripe, to spill i samme kurs, listen med dag, uke og måned, Tiles, det som flytter markedet, og kjøp når prisen faller. Settes inn foran start.js av build.py. */
 const BSVALG={x:'1 min',f:'5 min',h:'1 h',d:'Today',w:'1 week',m:'1 month',a:'All'};
-let bsV='d',bsFri=null,bsMed='',bsMeny=false,bsLik=false,bsDra=null,bsSort={k:'pris',o:-1},bsFlis=false,bsLaas=null,bsSiden=''; // bsFri er det du har dratt fram i stripen: {a, b}, dager siden, eldst først
+let bsV='d',bsFri=null,bsMed='',bsMeny=false,bsLik=false,bsDra=null,bsSort={k:'pris',o:-1},bsFlis=false,bsMine=false,bsLaas=null,bsSiden=''; // bsFri er det du har dratt fram i stripen: {a, b}, dager siden, eldst først
 try{const v=localStorage.getItem('altmulig-prisvis'),s=JSON.parse(localStorage.getItem('altmulig-prissort')||'null'),sist=localStorage.getItem('altmulig-prissett');if('xfhdwma'.includes(v||'-'))bsV=v;if(s&&['pris','dag','uke','mnd','eier'].includes(s.k)&&Math.abs(s.o)===1)bsSort={k:s.k,o:s.o};if(/^\d{4}-\d\d-\d\d$/.test(sist||''))bsSiden=sist}catch{}
 const bsHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 /* ---------- Lysene ---------- */
@@ -122,4 +122,4 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-do=mkjo
 const bsPris=(K,g)=>bsLaas?.g===g&&Date.now()-bsLaas.t<3e3&&Date.now()>=bsLaas.t?bsLaas.p:naa(K,g);
 addEventListener('hashchange',()=>{bsMeny=false;bsDra=null});
 const BSDO={prvis:k=>{bsV=k;bsFri=null;if(BLSEK[k])bsMed='';bsHusk('prisvis',k);draw()},bslik:k=>{bsLik=k==='1';draw()},bsmeny:()=>{bsMeny=!bsMeny;draw();if(bsMeny)document.querySelector('.bskm .meny button')?.focus()},bsmed:g=>{bsMed=g;if(g&&BLSEK[bsV])bsV='h';bsMeny=false;draw()},
-  bssort:k=>{bsSort=bsSort.k===k?{k,o:-bsSort.o}:{k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));draw()},bsflis:k=>{bsFlis=k==='1';draw()},bstid:k=>{bsTid=k;draw()}};
+  bssort:k=>{bsSort=bsSort.k===k?{k,o:-bsSort.o}:{k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));draw()},bsflis:k=>{bsFlis=k==='1';bsMine=k==='2';draw()},bstid:k=>{bsTid=k;draw()}};

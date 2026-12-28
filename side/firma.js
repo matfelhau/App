@@ -76,7 +76,7 @@ function fiBy(){
   // Et skilt som er løftet over byen, får plass under navnet og tallet.
   const over=Math.max(0,...L.map(x=>y0+hø-x.sy))/W*100;
   const uke=add(B.map(fiVanlig))-add(fiFolk().map(fiLonn));
-  return`<section class="fzh"><div class="fzt"><button data-do="finavn" aria-label="Change the name"><h2>${esc(store.firma?.n||'Your company')}</h2>${ic('pencil')}</button><span>${B.length} of ${T} plots</span></div>${B.length?`<div class="fzs"><b>${uke<0?'−':'+'}${mtal(Math.abs(uke))}</b><span>coins a week</span></div>`:''}<div class="fzby ${C>3?'fzmange':''}" style="--r:${nf2(W/H)};--o:${nf2(over)}">${b('brett'+C,0,br[0],br[1],br)}${R.map(x=>b(x.k,x.f,x.X,x.Y,x.v)).join('')}${R.map(pin).join('')}</div></section>`;
+  return`<section class="fzh"><div class="fzt"><h2 class="bto"><button data-do="finavn" data-tip="Change the name">${esc(store.firma?.n||'Your company')}${ic('pencil')}</button></h2><span>${B.length} of ${T} plots</span></div>${B.length?`<div class="fzs"><b>${uke<0?'−':'+'}${mtal(Math.abs(uke))}</b><span>coins a week</span></div>`:''}<div class="fzby ${C>3?'fzmange':''}" style="--r:${nf2(W/H)};--o:${nf2(over)}">${b('brett'+C,0,br[0],br[1],br)}${R.map(x=>b(x.k,x.f,x.X,x.Y,x.v)).join('')}${R.map(pin).join('')}</div></section>`;
 }
 /* ---------- Siden ---------- */
 const fiKnapp=(gjor,id,t,pris,av)=>`<button class="bt" data-do="${gjor}" data-id="${id}" ${av||pris>ubrukt()+1e-6?'disabled':''}>${t}<em>${ic('coins')}${fiKort(pris)}</em></button>`;
