@@ -1,7 +1,7 @@
 /* Game Market: siden Your coins, med andelene, kurven mot hele børsen, kampen mot MAYA og nivåene. Settes inn foran start.js av build.py. */
 let cnDel='s',cnMot='b'; // cnMot: hvem forspranget måles mot, b er hele børsen og m er MAYA
-try{const v=localStorage.getItem('altmulig-coinsdel');if('saln'.includes(v||'-'))cnDel=v}catch{}
-const CNDEL={s:'Shares',f:'Funds',a:'Against the market',l:'Levels'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${nf(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
+try{const v=localStorage.getItem('altmulig-coinsdel');if('salnr'.includes(v||'-'))cnDel=v}catch{}
+const CNDEL={s:'Shares',f:'Funds',a:'Against the market',l:'Levels',r:'Buying by itself'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${nf(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
 /* ---------- Nivåene ---------- */
 // store.borstopp er det meste du har hatt. Nivået regnes av det, så det går aldri ned. Det endrer bare fargen på kurven din og merket.
 const CNIVA=[['Beginner',COINS,'light-dark(#3f7df6,#6b9bff)','Blue'],['Trader',1250,'light-dark(#1b9a90,#3fc7bb)','Teal'],['Broker',1600,'light-dark(#8a63e8,#ab8cf5)','Purple'],['Legend',2500,'light-dark(#d08a12,#f0b445)','Gold']];
@@ -76,8 +76,8 @@ function cnAndeler(K){
   const L=[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0).sort((a,b)=>b[1]*naa(K,b[0])-a[1]*naa(K,a[0])),sum=add(L.map(([g,n])=>n*naa(K,g))),plass=($('main').clientWidth||900)<620?6:12;
   if(!L.length)return hdr('What you own','Every share is a card')+tomSide('layers','No shares yet','Buy a game, and its cards land here.',`<button class="bt bk" data-do="mvis" data-id="t">See the prices</button>`);
   return hdr('What you own',`${fl(Math.round(sum),'coin')} in ${cnHva(L.map(x=>x[0]))}`)+L.map(([g,n])=>{
-    const ind=inEr(g),v=ind?1:Math.min(n,plass),x=fnEr(g)||ind?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):spillTone(medNavn(fnBland(fnFinn(g))[0]?.[0]||g))}">${ic('layers')}</span>`;
-    return`<button class="cna" data-do="${x?'maksje':ind?'invelg':'fnapne'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${ind?inTall(n)+' shares':fl(n,'share')} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&n>v?`<em>+${nf(n-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${ind?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${nf(n*naa(K,g))} coins</span></span></button>`}).join('');
+    const ind=inEr(g),v=ind?1:Math.max(1,Math.min(Math.floor(n),plass)),x=fnEr(g)||ind?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):spillTone(medNavn(fnBland(fnFinn(g))[0]?.[0]||g))}">${ic('layers')}</span>`;
+    return`<button class="cna" data-do="${x?'maksje':ind?'invelg':'fnapne'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${nf(n*naa(K,g))} coins</span></span></button>`}).join('');
 }
 function cnHandler(K){
   const H=handler(),R=[...new Set(H.map(h=>h[1]))].map(g=>{const h=H.filter(x=>x[1]===g),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk-ns;return{g,kj:ut/nk,hva:e>0?`worth ${ett(naa(K,g))}`:`sold at ${ett(inn/ns)}`,r:inn+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
@@ -108,7 +108,7 @@ function cnNivaer(K,niv){
 function coinside(K,niv){
   const n=cnDager(),først=n===1?[COINS]:[],V=[...først,...verdiRekke(K,n)],m=store.maya,M=m?cnMaya(K,m):null;
   return{topp:`<section class="lgv"><div class="ss" role="group" aria-label="Your coins">${Object.entries(CNDEL).filter(([k])=>k!=='f'||fnLev().length||fnRed||cnDel==='f').map(([k,t])=>`<button data-do="cndel" data-id="${k}" aria-pressed="${k===cnDel}">${t}</button>`).join('')}</div></section>`,V,B:[...først,...cnBors(K,n)],M,
-    html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='f'?fnSide(K):cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
+    html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='f'?fnSide(K):cnDel==='r'?krSide():cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
 }
 const CNDO={cndel:k=>{cnDel=k;bsHusk('coinsdel',k);draw()},cnalle:()=>{cnAlle=!cnAlle;draw()},cnmot:k=>{cnMot=k;draw()},
   cnslutt:()=>{const m=store.maya;if(!m)return;delete store.maya;if(loaded)save();draw();undone=()=>{store.maya=m};say('Match ended. It does not count.',true)}};
