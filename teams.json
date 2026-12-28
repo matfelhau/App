@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:14:00Z",
+ "updated": "2026-12-28T21:15:15Z",
  "teams": [
   {
    "id": "development",
@@ -362,11 +362,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Building the For you view on the AI page",
-   "updated": "2026-12-28T20:56:30Z",
-   "next": "Pictures to Ideas, then Testing",
+   "status": "idle",
+   "doing": "For you on the AI page is ready for testing",
+   "updated": "2026-12-28T21:15:15Z",
    "log": [
+    [
+     "working",
+     "Building the For you view on the AI page",
+     "2026-12-28T20:56:30Z"
+    ],
     [
      "waiting",
      "Program graphs in Game Market and pictures on Boss are ready for Test",
@@ -411,11 +415,6 @@
      "working",
      "Fixing one mistake in the daily backup to several places",
      "2026-12-28T16:51:45Z"
-    ],
-    [
-     "waiting",
-     "Daily backup to several places is built. Waiting for review",
-     "2026-12-28T16:37:51Z"
     ]
    ]
   },
