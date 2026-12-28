@@ -1,4 +1,4 @@
-/* Hver økt på klokkeslettet du spilte: hele perioden på ett lerret, med zoom inn til én uke der øktene har bilde. Brukes av Timeline på Sessions, og kan brukes på siden for et spill. Settes inn foran start.js av build.py. */
+/* Hver økt på klokkeslettet du spilte: hele perioden på ett lerret, med zoom inn til én uke. Øktene har fargen til spillet, og bildet bare der blokken er høy nok til at det kan sees. Brukes av Timeline på Sessions, og kan brukes på siden for et spill. Settes inn foran start.js av build.py. */
 // Slik brukes den: legg dklDel({id, S, fra, til, del, visFra}) i siden. Med visFra står den første dagen under tittelen når alt vises. S er øktene (n, s, e, m), fra og til er første og siste dag, og del er [fra, til] i minutter når bare en del av døgnet vises.
 // id er navnet på stedet. Utsnittet huskes per id til perioden er en annen. Er S bare ett spill, vises ikke navnene.
 const DKLNAER=14,DKLUKE=7,DKLSYN=new Map;let dklN=null,dklDrar=null,dklRull=0,dklVakt=null;
@@ -33,6 +33,8 @@ function dklDel({id,S,fra,til,del=null,min=x=>x.m,visFra=false}){
 /* ---------- Tegningen ---------- */
 // Lerretet kan ikke lese farger som er ulike i lyst og mørkt, så de slås opp én gang.
 const dklFarger=()=>{const M=new Map,e=document.createElement('i');e.hidden=true;$('dklf').append(e);for(const n of new Set(dklN.B.map(s=>s.x.n))){e.style.color='';e.style.color=spillfarge(n);M.set(n,getComputedStyle(e).color)}e.remove();return M};
+// Om hvit tekst kan leses på fargen.
+const dklMork=c=>{const v=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(q=>{q/=255;return q<=.03928?q/12.92:((q+.055)/1.055)**2.4});return 1.05/(v[0]*.2126+v[1]*.7152+v[2]*.0722+.05)>=4.5};
 function dklFlate(c){const r=c.parentElement.getBoundingClientRect(),q=devicePixelRatio||1,w=Math.round(r.width),h=Math.round(r.height);if(c.width!==Math.round(w*q))c.width=Math.round(w*q);if(c.height!==Math.round(h*q))c.height=Math.round(h*q);const g=c.getContext('2d');g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
 // Etter at siden er tegnet, og når utsnittet endres.
 function dklEtter(){
@@ -45,7 +47,7 @@ function dklVis(){
   D.querySelector('[data-do=dklzoom][data-id="1"]').setAttribute('aria-disabled',hele);D.querySelector('[data-do=dklzoom][data-id="-1"]').setAttribute('aria-disabled',trang);D.querySelector('[data-do=dklalt]').setAttribute('aria-disabled',hele);f.classList.toggle('kan',!hele);
   // Et stykke er aldri tynnere enn at det synes, og aldri så kort at det blir borte.
   if(!naer){const bw=Math.max(1.6,Math.min(26,dag*.68));for(const s of B){if(s.i+1<a||s.i>b)continue;const x=(s.i+.5-a)*dag-bw/2,p=y(s.a),h=Math.max(2,y(s.e)-p);if(s.e<=t0||s.a>=t1)continue;g.fillStyle=F.get(s.x.n);if(bw>5&&h>5&&g.roundRect){g.beginPath();g.roundRect(x,p,bw,h,2);g.fill()}else g.fillRect(x,p,bw,h)}}
-  const bl=f.querySelector('.dklb');bl.innerHTML=naer?B.filter(s=>s.i>=a&&s.i<b&&s.e>t0&&s.a<t1).map(s=>{const x=medNavn(s.x.n),p=y(s.a),h=Math.max(4,y(s.e)-p);VIST.set(x.id,x);const v=`${fmt(s.x.s,{weekday:'long',day:'numeric',month:'long'})}`;return`<button data-do="eogaa" data-id="${mid(s.x)}" data-okt="${mid(s.x)}" style="left:${(s.i-a)/(b-a)*100}%;width:${100/(b-a)}%;top:${p.toFixed(1)}px;height:${h.toFixed(1)}px" data-tip="${esc(vis(s.x.n))}\t${dur(s.x.m)}\n${v}\t${klok(s.x.s)} to ${klok(s.x.e)}" aria-label="${esc(vis(s.x.n))}, ${v}, ${klok(s.x.s)} to ${klok(s.x.e)}, ${dur(s.x.m)}"><span ${h<34?'class="lav"':''} style="--t:${spillTone(x)}">${spillPynt(x)}${h>=20&&dag>54?`<b>${dur(s.x.m)}</b>`:''}</span></button>`}).join(''):'';if(naer)settBilder(bl);
+  const T1=new Set(dklN.S.map(x=>x.n)).size,bl=f.querySelector('.dklb');bl.innerHTML=naer?B.filter(s=>s.i>=a&&s.i<b&&s.e>t0&&s.a<t1).map(s=>{const x=medNavn(s.x.n),p=y(s.a),h=Math.max(6,y(s.e)-p);VIST.set(x.id,x);const bi=T1>1&&h>=64&&dag/h<=3&&spillBilde(x),t=F.get(s.x.n),v=`${fmt(s.x.s,{weekday:'long',day:'numeric',month:'long'})}`;return`<button data-do="eogaa" data-id="${mid(s.x)}" data-okt="${mid(s.x)}" style="left:${(s.i-a)/(b-a)*100}%;width:${100/(b-a)}%;top:${p.toFixed(1)}px;height:${h.toFixed(1)}px" data-tip="${esc(vis(s.x.n))}\t${dur(s.x.m)}\n${v}\t${klok(s.x.s)} to ${klok(s.x.e)}" aria-label="${esc(vis(s.x.n))}, ${v}, ${klok(s.x.s)} to ${klok(s.x.e)}, ${dur(s.x.m)}"><span class="${bi?'':'flat'}${h<34?' lav':''}${dklMork(t)?'':' lys'}" style="--t:${t}">${bi?spillPynt(x):''}${h>=20&&dag>54?`<b>${dur(s.x.m)}</b>`:''}</span></button>`}).join(''):'';if(naer)settBilder(bl);
   D.querySelector('.dklx').innerHTML=dklMerker(dag,naer);const k=D.querySelector('.dklk');if(k)dklKart(k,F);
 }
 // Under: dagene når du er helt inne, ellers mandagene eller månedene. En måned er en knapp som går inn i den.
