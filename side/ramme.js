@@ -3,7 +3,7 @@
 const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy'};
 // Stien er alltid den samme for en side, uansett hvordan du kom dit. Hvert ledd er [navn, adresse, det som skal åpnes først].
 function sti(){
-  const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={next:['oversikt','Next'],uka:['oversikt','Your week'],snart:['samlekort','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
+  const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={next:['oversikt','Next'],uka:['oversikt','Your week'],snart:['samlekort','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],kveld:['okter',page==='kveld'&&afHer()?afTittel(afHer()):'Evening'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:page==='klippvis'?[FANENAVN.klipp,'spill','klipp']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcProg())return[[...P('pc-tid'),'pcover'],[vis(pcProg())]];
@@ -34,7 +34,7 @@ function huskFane(){
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f)){if(muFane===f)return;muFane=f}else return;if(samme)draw()});
 // Inne i noe (et spill, en økt, et prosjekt, en artist) fører pilen til siden over, og sier hvilken. Ellers går den dit du var.
-const iNoe=()=>page==='spill'?!!sideNavn:page==='ai'?!!aiHer()||aiFane==='aipro'&&!!aiValgt:page==='musikk'?!!msArtist()||!!lstHer():['okt','hylle','versjoner','utenom','ferdig','snart','klippvis'].includes(page);
+const iNoe=()=>page==='spill'?!!sideNavn:page==='ai'?!!aiHer()||aiFane==='aipro'&&!!aiValgt:page==='musikk'?!!msArtist()||!!lstHer():['okt','kveld','hylle','versjoner','utenom','ferdig','snart','klippvis'].includes(page);
 function tegnSti(){
   huskFane();
   const S=sti(),kan=!window.navigation||navigation.canGoBack,opp=page==='utenom'&&utNavn?['What stands out','utnavn','']:page==='spill'&&sideNavn&&FRA[sideFra]?[FRA[sideFra],'stitil',sideFra+'/']:iNoe()&&S.length>1?[S.at(-2)[0],'stitil',`${S.at(-2)[1]}/${S.at(-2)[2]||''}`]:null;
@@ -57,7 +57,7 @@ const menyTall={
   challenges:()=>{const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,G=aapentSpill();if(!l||l.lag.length<3||!G||!l.lag.includes(G.n)||skjulteNavn().has(likt(G.n)))return'';return plass(stilling(l,l.uke).findIndex(t=>t.n===G.n)+1)}};
 let underApen=false;try{underApen=localStorage.getItem('altmulig-under')==='1'}catch{}
 let grpBytt=[];try{grpBytt=JSON.parse(localStorage.getItem('altmulig-grpbytt')||'[]');if(!Array.isArray(grpBytt))grpBytt=[]}catch{}
-const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',ferdig:'samlekort',okt:'okter',to:'spill',graf:'spill',hylle:'spill'})[page]||page;
+const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',ferdig:'samlekort',okt:'okter',kveld:'okter',to:'spill',graf:'spill',hylle:'spill'})[page]||page;
 // De tre spillene du spilte sist, uten de skjulte.
 function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(const x of[...(G?[{n:G.n}]:[]),...gameSess().slice(-200).reverse()]){const k=likt(x.n);if(V.has(k)||SK.has(k)||SK.has(likt(vis(x.n))))continue;V.add(k);L.push(x.n);if(L.length===3)break}return L}
 function tegnMeny(){

@@ -1,5 +1,5 @@
-/* Hver økt på kldkleslettet du spilte: hele perioden på ett lerret, med zoom inn til én uke der øktene har bilde. Brukes av Timeline på Sessions, og kan brukes på siden for et spill. Settes inn foran start.js av build.py. */
-// Slik brukes den: legg dklDel({id, S, fra, til, del}) i siden. S er øktene (n, s, e, m), fra og til er første og siste dag, og del er [fra, til] i minutter når bare en del av døgnet vises.
+/* Hver økt på klokkeslettet du spilte: hele perioden på ett lerret, med zoom inn til én uke der øktene har bilde. Brukes av Timeline på Sessions, og kan brukes på siden for et spill. Settes inn foran start.js av build.py. */
+// Slik brukes den: legg dklDel({id, S, fra, til, del, visFra}) i siden. Med visFra står den første dagen under tittelen når alt vises. S er øktene (n, s, e, m), fra og til er første og siste dag, og del er [fra, til] i minutter når bare en del av døgnet vises.
 // id er navnet på stedet. Utsnittet huskes per id til perioden er en annen. Er S bare ett spill, vises ikke navnene.
 const DKLNAER=14,DKLUKE=7,DKLSYN=new Map;let dklN=null,dklDrar=null,dklRull=0,dklVakt=null;
 const dklNr=(fra,k)=>Math.round((from(k)-from(fra))/864e5),dklDag=i=>pluss(dklN.fra,i),dklKl=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600};
@@ -7,7 +7,7 @@ const dklNr=(fra,k)=>Math.round((from(k)-from(fra))/864e5),dklDag=i=>pluss(dklN.
 function dklStykker(S,fra,N){
   const B=[];for(const x of S){let i=dklNr(fra,key(x.s)),a=dklKl(x.s);const j=dklNr(fra,key(x.e)),z=dklKl(x.e);for(;i<=j;i++,a=0){const e=i===j?z:24;if(i>=0&&i<N&&e>a)B.push({x,i,a,e})}}return B.sort((p,q)=>p.i-q.i||p.a-q.a);
 }
-// Kldkla langs siden: fra den tidligste til den seneste timen, på hele partall, og minst åtte timer.
+// Klokka langs siden: fra den tidligste til den seneste timen, på hele partall, og minst åtte timer.
 function dklTimer(B,del){
   if(del)return[del[0]/60,del[1]/60];if(!B.length)return[8,24];let a=24,b=0;for(const s of B){a=Math.min(a,s.a);b=Math.max(b,s.e)}a=Math.floor(a/2)*2;b=Math.ceil(b/2)*2;while(b-a<8){if(b<24)b+=2;if(b-a<8&&a>0)a-=2}return[a,b];
 }
@@ -24,8 +24,8 @@ function dklTittel(){
   return a===b?fmt(from(a),{day:'numeric',month:'long',...år}):`${fmt(from(a),a.slice(0,7)===b.slice(0,7)?{day:'numeric'}:{...SH,...(a.slice(0,4)===b.slice(0,4)?{}:{year:'numeric'})})} to ${fmt(from(b),{day:'numeric',month:a.slice(0,7)===b.slice(0,7)?'long':'short',...år})}`;
 }
 const dklSum=()=>{const V=dklN.S.filter(x=>{const i=dklNr(dklN.fra,key(x.s));return i+1>dklN.a+1e-6&&i<dklN.b-1e-6});return V.length?`${dur(add(V.map(x=>dklN.min(x))))} in ${fl(V.length,'session')}`:'No sessions here'};
-function dklDel({id,S,fra,til,del=null,min=x=>x.m}){
-  const N=Math.max(1,dklNr(fra,til)+1),B=dklStykker(S,fra,N),h=DKLSYN.get(id),[t0,t1]=dklTimer(B,del),T=perSpill(S);dklN={id,S,fra,til,N,B,t0,t1,min,a:0,b:N};
+function dklDel({id,S,fra,til,del=null,min=x=>x.m,visFra=false}){
+  const N=Math.max(1,dklNr(fra,til)+1),B=dklStykker(S,fra,N),h=DKLSYN.get(id),[t0,t1]=dklTimer(B,del),T=perSpill(S);dklN={visFra,id,S,fra,til,N,B,t0,t1,min,a:0,b:N};
   if(h&&h.fra===fra){const helt=h.a<=0&&h.b>=dklNr(fra,h.til)+1;if(!helt)dklSett(h.a,h.b)}else DKLSYN.delete(id);
   return`<div class="dkl" style="--h:${t1-t0}"><div class="t"><div><h2 id="dklt"></h2><p class="m" id="dkls"></p></div><div class="ctl">${T.length>1?`<span class="dkln">${T.slice(0,4).map(([n])=>`<span><i style="background:${spillfarge(n)}"></i><span class="el">${esc(vis(n))}</span></span>`).join('')}${T.length>4?`<span>+${T.length-4}</span>`:''}</span>`:''}<button class="bt ikon" data-do="dklzoom" data-id="1" aria-label="Zoom out">${ic('minus')}</button><button class="bt ikon" data-do="dklzoom" data-id="-1" aria-label="Zoom in">${ic('plus')}</button><button class="bt" data-do="dklalt">Show all</button></div></div>
   <div class="dklf" id="dklf" tabindex="0" role="group" aria-label="Sessions by time of day. Plus and minus zoom, and the arrow keys move"><div class="dklr" aria-hidden="true">${Array.from({length:Math.floor((t1-t0)/2)+1},(_,i)=>t0+i*2).map(t=>`<u style="top:${(t-t0)/(t1-t0)*100}%"><s>${p2(t)}</s></u>`).join('')}</div><canvas></canvas><div class="dklb"></div><i class="dklu" hidden></i></div><div class="dklx"></div>${N>DKLNAER?`<div class="dklk" aria-hidden="true"><canvas></canvas><i></i></div>`:''}</div>`;
@@ -40,7 +40,7 @@ function dklEtter(){
 }
 function dklVis(){
   const f=$('dklf');if(!f||!dklN)return;const{a,b,t0,t1,B,N}=dklN,F=dklN.F||=dklFarger(),[g,W,H]=dklFlate(f.querySelector('canvas')),dag=W/(b-a),y=t=>(Math.max(t0,Math.min(t1,t))-t0)/(t1-t0)*H,naer=dklNaer();dklN.w=W;
-  $('dklt').textContent=dklTittel();$('dkls').textContent=dklSum();const hele=dklHele(),D=document.querySelector('.dkl'),trang=b-a<=dklMin();
+  $('dklt').textContent=dklTittel();$('dkls').textContent=(dklN.visFra&&dklHele()?`From ${fmt(from(dklN.fra),{day:'numeric',month:'long',...(dklN.fra.startsWith(iAar())?{}:{year:'numeric'})})}, `:'')+dklSum();const hele=dklHele(),D=document.querySelector('.dkl'),trang=b-a<=dklMin();
   D.querySelector('[data-do=dklzoom][data-id="1"]').setAttribute('aria-disabled',hele);D.querySelector('[data-do=dklzoom][data-id="-1"]').setAttribute('aria-disabled',trang);D.querySelector('[data-do=dklalt]').setAttribute('aria-disabled',hele);f.classList.toggle('kan',!hele);
   // Et stykke er aldri tynnere enn at det synes, og aldri så kort at det blir borte.
   if(!naer){const bw=Math.max(1.6,Math.min(26,dag*.68));for(const s of B){if(s.i+1<a||s.i>b)continue;const x=(s.i+.5-a)*dag-bw/2,p=y(s.a),h=Math.max(2,y(s.e)-p);if(s.e<=t0||s.a>=t1)continue;g.fillStyle=F.get(s.x.n);if(bw>5&&h>5&&g.roundRect){g.beginPath();g.roundRect(x,p,bw,h,2);g.fill()}else g.fillRect(x,p,bw,h)}}
