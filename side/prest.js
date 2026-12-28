@@ -47,7 +47,10 @@ const prNaar=t=>t?fmt(t,{...SH,...(new Date(t).getFullYear()===new Date().getFul
 function prRader(x,g){
   const q=prSok.trim().toLowerCase(),A=(prVis==='klart'?prFaatt(g):prIgjen(g)).filter(o=>!q||(o.n+' '+o.d).toLowerCase().includes(q)),L=prAlle||q?A:A.slice(0,24);
   if(!A.length)return`<p class="m prtom">${q?'No achievement matches that.':prVis==='klart'?`None yet. ${nf(g.s.length)} to find.`:'You have them all.'}</p>`;
-  return`<div class="prl">${L.map(o=>{const b=o.t&&SBV.find(b=>Math.abs(b.t-o.t)<=12e4);return`<div>${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':(til=>`${til||'<span class="m">'}${prNaar(o.t)}<br>${prTimer(x,o.t)}${til?'</button>':'</span>'}`)(o.t?ptTil(o.t):'')}</div>`}).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
+  const rad=o=>{const b=o.t&&SBV.find(b=>Math.abs(b.t-o.t)<=12e4);return`<div data-prid="${esc(o.id)}">${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':(til=>`${til||'<span class="m">'}${prNaar(o.t)}<br>${prTimer(x,o.t)}${til?'</button>':'</span>'}`)(o.t?ptTil(o.t):'')}</div>`};
+  // Det du har, står måned for måned. Et søk, og det som er igjen, er én liste.
+  if(prVis==='klart'&&!q)return prMaaneder(x,A,rad);
+  return`<div class="prl">${L.map(rad).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
 }
 // Siden åpnes på nytt. Kommer du fra et treff i søket, åpnes fanen med det treffet.
 const prNull=()=>{ptValgt='';ptAlle=false;prVis=prGaa?.igjen?'igjen':'klart';prSok=prGaa?.n||'';prAlle=false;if(prGaa)sgFane='prest';prGaa=null};
