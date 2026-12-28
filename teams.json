@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:27:27Z",
+ "updated": "2026-12-28T16:27:41Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying 0.122.0: the new calendar in PC time, and every page in four sizes",
-   "updated": "2026-12-28T16:12:14Z",
-   "next": "0.123.0, a safer way to save",
-   "version": "0.122.0",
+   "doing": "0.122.0 passed every test. Trying clock times in AI chats and the new Cards page",
+   "updated": "2026-12-28T16:27:41Z",
+   "version": "0.123.0",
    "log": [
+    [
+     "working",
+     "Trying 0.122.0: the new calendar in PC time, and every page in four sizes",
+     "2026-12-28T16:12:14Z"
+    ],
     [
      "working",
      "Trying a safer way to save: sudden shutdowns, and whether every number is still there",
@@ -175,11 +179,6 @@
      "working",
      "Testing 0.110.0. One part on Windows is running again",
      "2026-12-28T08:52:04Z"
-    ],
-    [
-     "working",
-     "Testing that MAYA uses less of the PC when its window is closed",
-     "2026-12-28T07:51:53Z"
     ]
    ]
   },
