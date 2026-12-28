@@ -75,13 +75,13 @@ async function slettNoe(N){
   if(own)try{await desk.fs.copyFile(FILE,DIR+FOER)}catch(e){return say('Nothing was deleted, because the copy couldn’t be saved: '+grunn(e))}
   const før=structuredClone(store);slettMaalt(store,N);store.tilbake=Date.now();if(own){store.tilbakeT=Date.now();store.tilbakeM=tyngde(store)}cur=null;laast='';
   if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}
-  const etter=structuredClone(store),A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n)),klipp=A.length?oqSangBort(A):null;
+  const etter=structuredClone(store),A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n)),klipp=A.length?oqSangBort(A):null,lestTilbake=await laLestSlett(N);
   draw();$('dlg').innerHTML=`<div class="f"><h2>Deleted ${heleEl(m)}</h2><p class="m">${esc(navn)} ${N.length>1?'start':'starts'} from zero again.${own?` The older copies still have the old time${kopidisker().length?`, also on ${ogListe(kopidisker())}`:''}.`:''}</p><div class="end">${own?'<button class="bt" id="slr">Delete it from the copies too</button>':''}<button class="bt" id="slu">Undo</button><button class="bt bk" data-do="close">Done</button></div></div>`;$('dlg').showModal();
   // Har du brukt PC-en siden, blir den nye tiden med når du angrer.
   $('slu').onclick=async()=>{
     const nå=store,økt=cur;store=medNytt(før,etter,nå);store.tilbake=Date.now();cur=null;laast='';
     if(!await save()){store=nå;cur=økt;draw();return say('Nothing was brought back. The file is locked or the disk is full, so try again in a moment.')}
-    klipp?.();$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
+    klipp?.();lestTilbake();$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
   if($('slr'))$('slr').onclick=()=>slettFraKopier(N,navn);
 }
 // Tar det bort i hver kopi på denne PC-en. Kopiene på en annen disk kan bare slettes hele, så der lages en ny med en gang.
