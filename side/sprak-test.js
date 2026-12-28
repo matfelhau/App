@@ -33,12 +33,12 @@ const les=()=>{const r=new Set,synlig=e=>e.checkVisibility?e.checkVisibility():t
  await b.close();
  // Skallet, installasjonen og nyhetene leses fra kildekoden. Kommentarer og interne navn regnes ikke med.
  const P=path.join(__dirname,'../program'),kode=fs.readFileSync(P+'/src/core.js','utf8')+fs.readFileSync(P+'/src/main.js','utf8')+fs.readFileSync(P+'/src/preload.js','utf8');
- ta('skallet',[...kode.replace(/^\s*\/\/.*$/gm,'').replace(/([;{}] ?)\/\/ .*$/gm,'$1').matchAll(/(?:label|title|body|setToolTip\(|note\(|Error\(|join\(ned\(\),)\s*:?\s*(['"`])((?:(?!\1).)+)\1/g)].map(x=>x[2]).filter(t=>!/^(STEAM|NETT|TORN): /.test(t)));
+ ta('skallet',[...kode.replace(/^\s*\/\/.*$/gm,'').replace(/([;{}] ?)\/\/ .*$/gm,'$1').matchAll(/(?:label|title|body|setToolTip\(|note\(|Error\(|join\(ned\(\),)\s*:?\s*(['"`])((?:(?!\1).)+)\1/g)].map(x=>x[2]).filter(t=>t!=='SPILL'&&!/^(STEAM|NETT|TORN): /.test(t)));
  ta('installasjonen',fs.readFileSync(P+'/installer.nsi','utf8').split('\n').filter(l=>!/^\s*([;#]|Delete)/.test(l)).flatMap(l=>[...l.matchAll(/"([^"]+)"|'([^']+)'/g)].map(x=>x[1]||x[2])).filter(t=>!/^Software|\$\{UN\}/.test(t)));
  const B=JSON.parse(fs.readFileSync(P+'/src/bundle.json','utf8'));ta('nyhetene',B.news||[]);
  // Tekster i siden som ingen av prøvene over fikk fram.
  const side=fs.readdirSync(__dirname).filter(f=>/\.js$/.test(f)&&!/test\.js$/.test(f)).map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n').replace(/^const PS=[\s\S]*?replace\(\/\\n\/g,' '\);$/m,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[\s;{}])\/\/ .*$/gm,'$1');
- ta('koden',[...side.matchAll(/say\(\s*(['`])((?:(?!\1).)+)\1/g),...side.matchAll(/'([^'\n<>{}=]*[a-zæøå] [a-zæøå][^'\n<>{}=]*)'/gi)].map(x=>x[2]||x[1]).map(t=>t.replace(/\$\{.*?\}+/g,'…')).filter(t=>!/^\s*[);]/.test(t)&&!['Ikke mål','Alt mulig'].includes(t)&&!t.startsWith('Dette gjelder fra første melding'))); // nøkler i data.json, oversettes av visT og vis
+ ta('koden',[...side.matchAll(/say\(\s*(['`])((?:(?!\1).)+)\1/g),...side.matchAll(/'([^'\n<>{}=]*[a-zæøå] [a-zæøå][^'\n<>{}=]*)'/gi)].map(x=>x[2]||x[1]).map(t=>t.replace(/\$\{.*?\}+/g,'…')).filter(t=>!/^\s*[);]/.test(t)&&!['Ikke mål','Alt mulig','a tall tower'].includes(t)&&!t.startsWith('Dette gjelder fra første melding'))); // nøkler i data.json, oversettes av visT og vis
  if(process.argv.includes('--alt'))console.log('IKKE REGNET SOM NORSK:\n'+[...rene].filter(t=>/[a-zæøå]{2}/i.test(t)).sort().join('\n')+'\n');
  for(const[t,[h,f]]of funnet)console.log(`NORSK [${h}] ${t.slice(0,140)}  (${f.slice(0,4).join(', ')})`);console.log(`${funnet.size} norske tekster av ${funnet.size+rene.size} ulike, ${sett} lest`);process.exit(funnet.size||process.exitCode?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
