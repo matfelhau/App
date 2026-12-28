@@ -1,5 +1,25 @@
 [
  {
+  "v": "0.126.0",
+  "d": "2026-12-28T17:43Z",
+  "n": [
+   "League has This week, Cup and Year. Open Best of seven from a game",
+   "Achievements shows them by month or on a wall",
+   "Compare any dates: two periods next to each other, or where your time went. In Games you can also pick programs, types and teams",
+   "Choose more than one place for the daily backup in Settings",
+   "In Library, the covers keep their size when a game is open next to them, and the one you picked stays still"
+  ],
+  "r": [
+   "Own record is gone from League",
+   "A game you’ve hidden shows as Hidden game everywhere, except in the list of hidden games. Its time still counts",
+   "Delete everything also clears the lists MAYA fetched from the web",
+   "Undo on Got it brings the whole list back",
+   "A session that ends at midnight belongs to the day before",
+   "A clip that is in use stays in Clips when it can’t be deleted",
+   "A late answer from Steam no longer changes a form you’ve moved on from"
+  ]
+ },
+ {
   "v": "0.125.0",
   "d": "2026-12-28T17:34Z",
   "n": [

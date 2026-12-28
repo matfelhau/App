@@ -21,9 +21,9 @@ function ledelse(N,fra=''){
 // Linjen under tittelen: hvem som leder foran nummer to, i sekunder når et av de to er åpent.
 function cmForan(V){
   const[a,b]=V.map(hvTall).sort((x,y)=>y.m-x.m),G=cur?[a.n,b.n].filter(n=>teller(toFilter(n))):[],her=G.length===1?G[0]:'',ekstra=her?livSek(toFilter(her))-mins(0,toFilter(her))*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(Math.floor(Math.max(0,s)/60));
-  if(!her)return`<span>${s<60?`${esc(visX(a))} and ${esc(visX(b))} are level in total`:`<b>${esc(visX(a))}</b> ${n1(a.n)} ${t} ahead of ${esc(visX(b))} in total`}</span>`;
+  if(!her)return`<span>${s<60?`${hvE(a.n)} and ${hvE(b.n)} are level in total`:`<b>${hvE(a.n)}</b> ${n1(a.n)} ${t} ahead of ${hvE(b.n)} in total`}</span>`;
   const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
-  return`<i class="cmp"></i><span>${her===ALLE?'A game':esc(hvType(her)?visT(her.slice(2)):vis(cur.n))} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${esc(visX(b))}`:`behind ${esc(visX(a))}`}</span>`;
+  return`<i class="cmp"></i><span>${her===ALLE?'A game':esc(hvType(her)?visT(her.slice(2)):vis(cur.n))} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${hvE(b.n)}`:`behind ${hvE(a.n)}`}</span>`;
 }
 const n1=n=>n===ALLE||hvLag(n)?'are':'is',cmDagSeire=(V,alder)=>{const S=[0,0];for(let k=alder;k>=0;k--){const d=mins(k,toFilter(V[0]))-mins(k,toFilter(V[1]));if(d>=1)S[0]++;else if(d<=-1)S[1]++}return S};
 /* ---------- Delene for to spill ---------- */
