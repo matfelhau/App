@@ -11,7 +11,5 @@
 .lvt.glteller{position:relative}.lvt.glteller::before{color:#0000}.gllive{position:absolute;left:0;top:0}
 @media(prefers-reduced-motion:no-preference){
   .bt{transition:scale .12s}.bt:active:not(:disabled,[aria-disabled=true]){scale:.96}
-  #msg{transition:opacity .2s,translate .2s,display .2s allow-discrete}#msg[hidden]{opacity:0;translate:0 18px}
-  @starting-style{#msg:not([hidden]){opacity:0;translate:0 18px}}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 }

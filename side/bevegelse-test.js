@@ -39,7 +39,7 @@ async()=>{const p=await apne('oversikt');
 async()=>{const p=await apne('oversikt');
  await sjekk('valget i Today og Week glir',p,klikk('[data-do=hevis][data-id=uke]'),[/glplate/]);
  await sjekk('bjella vokser fram',p,klikk('#bj'),[/#vp/]);await sjekk('og toner ut',p,klikk('#bj'),[/glut/]);
- await sjekk('beskjeden glir opp',p,"say('Hello there')",[/#msg/]);await p.waitForTimeout(260);await sjekk('og ned igjen',p,"say('')",[/#msg/]);ok('teksten står mens den glir ned',await p.e("$('msg').firstElementChild.textContent")==='Hello there');
+ await sjekk('beskjeden glir opp',p,"say('Hello there')",[/#msg/]);await p.waitForTimeout(260);await sjekk('og ned igjen',p,"say('')",[/glut/]);
  await sjekk('bjella nikker når noe er nytt',p,"$('bja').hidden=false;$('bja').textContent='7'",[/^\.i$/]);
  await p.waitForTimeout(600);ok('men ikke når tallet går ned',!(await p.etter("$('bja').textContent='2'")).some(x=>x.e==='.i'));
  {const S=await sjekk('sifrene ruller',p,klikk('[data-do=hevis][data-id=""]'),[/glrull/]);ok('teksten er den samme etterpå',await p.e("document.querySelector('#view .kp .v b').textContent")==='0 min')}const S=await sjekk('søylene går fra gammel til ny høyde',p,"document.querySelectorAll('[data-do=dagv]')[4].click()",[/./]);ok('søyler på vei',S.some(x=>x.k?.some(k=>'minHeight'in k)),S);const S2=await sjekk('en dag til',p,"document.querySelectorAll('[data-do=dagv]')[2].click()",[/./]);ok('fra høyden de hadde',S2.some(x=>x.k?.[0].minHeight&&parseFloat(x.k[0].height)>0),S2);ok('radene bytter plass',S2.some(x=>x.ms===300),S2.map(x=>x.e).join(' '));

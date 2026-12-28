@@ -11,7 +11,7 @@ NY={x['t']:[b64(x['b']+m) for m in('','-m')] for x in json.loads(r('nyheter/list
 # Noe som er slått av, skal aldri reagere på musa. :where gjør at regelen ellers gjelder akkurat som før.
 # (hover:hover) i en @media er ikke musa over noe, og må stå som det er. Ellers gjelder ikke reglene i den.
 # En meny som lukkes, toner ut som en kopi uten id (bevegelse.js). Kopien har klassen gl-<id>, og stilen gjelder begge.
-hover=lambda c:re.sub(r'#(smeny|bfil|mpop|vp)(?![\w-])',r':is(#\1,.gl-\1)',re.sub(r'(?<!\(hover):hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c))
+hover=lambda c:re.sub(r'#(smeny|bfil|mpop|vp|msg)(?![\w-])',r':is(#\1,.gl-\1)',re.sub(r'(?<!\(hover):hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c))
 js='const NYBILDER='+json.dumps(NY)+',VLOGG='+json.dumps(json.loads(r('nyheter/logg.json')),ensure_ascii=False,separators=(',',':'))+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 # Samme kontroller i bakgrunnen som ved innlasting. Bygget skal feile hvis en grense flyttes.
 def delkode(f,a,b=None):
