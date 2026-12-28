@@ -1,5 +1,5 @@
 /* Game Market: coins fra spilling, og alle satsene på ett sted. Settes inn etter markedet.js av build.py. */
-// store.mynt={d: dagen regelen kom, u: {mandagen: {s: coins for en vanlig uke, v: minutter i en vanlig uke, d: coins hver av de sju dagene}}, ut: mandagen utbyttet sist kom, uc: true når utbyttet blir coins, ug: {spill: 'c' eller 'm'}}.
+// store.mynt={d: dagen regelen kom, u: {mandagen: {s: coins for en vanlig uke, v: minutter i en vanlig uke, d: coins hver av de sju dagene}}, ut: mandagen utbyttet sist kom, uc: true når utbyttet blir coins, ug: {spill: 'c' eller 'm'}, sett: det du har fått se (oyeblikk.js)}.
 // Alt gjelder fra midnatt etter d. En uke har bare én inntekt, og den kan bare vokse mot taket sitt, så verken gjenåpning eller en sikkerhetskopi gir den to ganger.
 const GM={
   ANDELER:2,BUNN:30,        // en vanlig uke gir coins til to andeler av et typisk spill du spiller, og en andel regnes aldri under 30 coins
@@ -53,7 +53,7 @@ function myStart(nå=Date.now()){if(demo||!loaded||store.mynt)return;store.mynt=
 function renskMynt(s){
   const m=s.mynt,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),dag=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),tall=Number.isFinite;if(m===undefined)return;if(!obj(m)||!dag(m.d)){delete s.mynt;return}
   const U=Object.entries(obj(m.u)?m.u:{}).filter(([k,u])=>dag(k)&&mandag(+from(k))===k&&obj(u)&&tall(u.s)&&u.s>0&&tall(u.v)&&u.v>=0&&Array.isArray(u.d)&&u.d.length===7&&u.d.every(c=>tall(c)&&c>=0)).map(([k,u])=>[k,{s:u.s,v:u.v,d:[...u.d]}]);
-  s.mynt={d:m.d,u:Object.fromEntries(U),...(dag(m.ut)?{ut:m.ut}:{}),...(m.uc===true?{uc:true}:{}),...(obj(m.ug)&&Object.values(m.ug).some(v=>v==='c'||v==='m')?{ug:Object.fromEntries(Object.entries(m.ug).filter(([,v])=>v==='c'||v==='m'))}:{})};
+  s.mynt={d:m.d,u:Object.fromEntries(U),...(dag(m.ut)?{ut:m.ut}:{}),...(m.uc===true?{uc:true}:{}),...(obj(m.sett)&&tall(m.sett.n)?{sett:{u:dag(m.sett.u)?m.sett.u:'',n:Math.max(0,Math.min(7,Math.floor(m.sett.n)))}}:{}),...(obj(m.ug)&&Object.values(m.ug).some(v=>v==='c'||v==='m')?{ug:Object.fromEntries(Object.entries(m.ug).filter(([,v])=>v==='c'||v==='m'))}:{})};
 }
 /* ---------- Store tall ---------- */
 // 9,950, så 12.4K, 1.3M og 2.1B.

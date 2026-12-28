@@ -4,7 +4,7 @@ try{const v=localStorage.getItem('altmulig-coinsdel');if('salru'.includes(v||'-'
 const CNDEL={s:'Shares',u:'Dividends',a:'Against the market',l:'Levels',r:'Buying by itself'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${mtal(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
 /* ---------- Nivåene ---------- */
 // store.borstopp er det meste du har hatt. Nivået regnes av det, så det går aldri ned. Det endrer bare fargen på kurven din og merket.
-const CNIVA=[['Beginner',COINS,'light-dark(#3f7df6,#6b9bff)','Blue'],['Trader',1250,'light-dark(#1b9a90,#3fc7bb)','Teal'],['Broker',1600,'light-dark(#8a63e8,#ab8cf5)','Purple'],['Legend',2500,'light-dark(#d08a12,#f0b445)','Gold'],['Tycoon',1e4,'light-dark(#c8453a,#f28b80)','Red'],['Magnate',1e5,'light-dark(#c23a7e,#f07fb4)','Pink'],['Millionaire',1e6,'light-dark(#3f8f3a,#79c873)','Green'],['Billionaire',1e9,'light-dark(#33424f,#c3cfda)','Steel']];
+const CNIVA=[['Beginner',COINS,'light-dark(#3f7df6,#6b9bff)','Blue','#2f62d9'],['Trader',1250,'light-dark(#1b9a90,#3fc7bb)','Teal','#148a7b'],['Broker',1600,'light-dark(#8a63e8,#ab8cf5)','Purple','#6d2fd0'],['Legend',2500,'light-dark(#d08a12,#f0b445)','Gold','#b8791a'],['Tycoon',1e4,'light-dark(#cf4a18,#ff8f63)','Orange','#c22f14'],['Magnate',1e5,'light-dark(#c23a7e,#f07fb4)','Pink','#c21f56'],['Millionaire',1e6,'light-dark(#24809f,#7fd3ee)','Ice blue','#3a8fb0'],['Billionaire',1e9,'light-dark(#2c2618,#f3dc9a)','Black and gold','#5a4413']];
 const cnDager=()=>{const t=Math.min(handler()[0]?.[0]??Infinity,store.maya?.t??Infinity);return Number.isFinite(t)?Math.max(1,-until(key(t))+1):1};
 const cnTopp=K=>Math.max(COINS,store.borstopp||0,...(store.borstopp?[verdi(K)]:verdiRekke(K,cnDager())));
 const cnNiva=K=>{const t=cnTopp(K);return Math.max(0,CNIVA.findLastIndex(n=>t>=n[1]-1e-6))},cnMerke=i=>`<span class="cnm" style="--nf:${CNIVA[i][2]}">${CNIVA[i][0]}</span>`;
@@ -107,7 +107,7 @@ function cnMotDel(K,V,B,M,niv){
   return`<div class="r cnr2">${m&&M?`<section>${kurve+led}</section><section>${cnKamp(K,m,M,V)}</section>`:`<section>${kurve}</section><section>${led+før}</section>`}</div>`;
 }
 function cnNivaer(K,niv){
-  const t=cnTopp(K),n=CNIVA[niv+1],del=n?Math.min(1,Math.max(0,(t-CNIVA[niv][1])/(n[1]-CNIVA[niv][1]))):1,rad=r=>`<div class="cnl"><div class="cnl0"><u style="width:${nf2(Math.max(0,Math.min(4,niv+del-r))/4*100)}%;background:${CNIVA[niv][2]}"></u></div>${CNIVA.slice(r,r+4).map(([navn,v,f,farge],q)=>(i=>`<div class="${i<=niv?'tatt':''}"><i style="--nf:${f}">${ic(i<=niv?'check':'lock')}</i><b>${navn}</b><span>${mtal(v)} coins</span><span class="m">${i===niv?'You are here':`${farge} line and badge`}</span></div>`)(r+q)).join('')}</div>`;
+  const t=cnTopp(K),n=CNIVA[niv+1],del=n?Math.min(1,Math.max(0,(t-CNIVA[niv][1])/(n[1]-CNIVA[niv][1]))):1,rad=r=>`<div class="cnl"><div class="cnl0"><u style="width:${nf2(Math.max(0,Math.min(4,niv+del-r))/4*100)}%;background:${CNIVA[niv][2]}"></u></div>${CNIVA.slice(r,r+4).map(([navn,v,,farge],q)=>(i=>`<div class="${i<=niv?'tatt':''}">${oyMerke(i,i<=niv?'':'igjen')}<b>${navn}</b><span>${mtal(v)} coins</span><span class="m">${i===niv?'You are here':`${farge} line and badge`}</span></div>`)(r+q)).join('')}</div>`;
   return`<section>${hdr('Levels',n?`${mtFl(Math.ceil(n[1]-t-1e-6))} more to ${n[0]}`:'You are at the top',cnMerke(niv))}${rad(0)}${rad(4)}<div class="now">${ic('trophy')}<div><b>The most you have had is ${mtFl(t)}</b></div></div></section>`;
 }
 function coinside(K,niv){
