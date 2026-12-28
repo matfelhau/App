@@ -81,8 +81,10 @@ async spill(){
 async bak(){
   const T0=process.env.RUNNER_TEMP,start1=n=>{const c=spawn(path.join(T0,n),[],{detached:true,stdio:'ignore'});c.unref();return c.pid},stopp=p=>{try{process.kill(p)}catch{}};T.melding=F+'/ny.json';
   const foran=()=>ps(`Add-Type -Namespace A -Name B -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(System.IntPtr h, out int p);'; $i=0; [void][A.B]::GetWindowThreadProcessId([A.B]::GetForegroundWindow(),[ref]$i); (Get-Process -Id $i).ProcessName`);
-  await gammel('ny.json');const p=start1('cs2.exe');await vent(3e3);const q=start1('foran.exe');await vent(3e3);ok('et annet vindu er foran spillet',foran()==='foran',foran());
-  const s=await frem();for(let i=0;i<3;i++){await vent(5e4);await s.sjekk()}ok('spill åpent bak et annet vindu: ingenting hentes',T.hentet===0&&er(FRA)&&!!hoved(),T);
+  // MAYA kjenner bare spill du har spilt eller har i Library, så først er spillet foran i litt over et minutt.
+  await gammel('ny.json');const p=start1('cs2.exe');let s=await frem();ok('siden ser spillet mens det er foran',await til(async()=>await s.kjor(`/Counter-Strike 2/.test(document.body.innerText)`)===true,60,1e3));await vent(9e4);s.lukk();await avslutt();ok('MAYA er lukket, og husker spillet',!gaar()&&!!json(DATA).apps?.['Counter-Strike 2'],json(DATA).apps);ok('ingenting er hentet så langt',T.hentet===0,T);
+  const q=start1('foran.exe');await vent(3e3);ok('et annet vindu er foran spillet',foran()==='foran',foran());
+  s=await frem();for(let i=0;i<3;i++){await vent(5e4);await s.sjekk()}ok('spill åpent bak et annet vindu: ingenting hentes',T.hentet===0&&er(FRA)&&!!hoved(),T);
   stopp(p);const t=Date.now();ok('når spillet er lukket, hentes den av seg selv',await til(()=>T.hentet,1080,1e3),T);si(`hentet ${((Date.now()-t)/6e4).toFixed(1)} min etter at spillet ble lukket`);ok('og byttet kommer',await til(nyMotor,240),mapper());await helt('spill bak et vindu',TIL);stopp(q);s.lukk();
 },
 // Er målingen slått av, kan ikke MAYA se spill i det hele tatt. Da skal motoren likevel komme.
