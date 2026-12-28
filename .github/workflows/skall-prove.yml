@@ -25,6 +25,7 @@ jobs:
           $f='program/skall-test.ps1';$L=Get-Content $f
           $L=$L|ForEach-Object{if($_.StartsWith('$v = ')){"`$v = '$((node -p "require('./program/package-lock.json').packages['node_modules/electron'].version"))'"}else{$_}}
           Set-Content $f $L;Get-Content $f|Select-Object -First 13
+          $n='program/installer.nsi';$T=[IO.File]::ReadAllText("$pwd/$n");$N=$T.Replace('$SYSDIR\WindowsPowerShell','$WINDIR\Sysnative\WindowsPowerShell');if($N -eq $T){throw 'ikke byttet'};[IO.File]::WriteAllText("$pwd/$n",$N)
           ./program/skall-test.ps1 "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
       - name: Prøv i Windows PowerShell
         if: failure()
