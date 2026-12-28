@@ -22,7 +22,7 @@ module.exports=d=>{
   // Ingenting fra siden blir en del av kommandoen. Teksten går inn som inndata, og id-en er lest fra loggen.
   const start=(K,cwd,stdio)=>{const m=d.finnProgram('claude');if(!m)return null;const exe=path.join(m,win32?'claude.exe':'claude'),env={...process.env,PATH:(process.env.PATH||'')+path.delimiter+m,NoDefaultCurrentDirectoryInExePath:'1'};
     // Med en nøkkel på PC-en kunne bruken ha gått på API-et og kostet penger, i stedet for på abonnementet.
-    delete env.ANTHROPIC_API_KEY;for(const k of Object.keys(env))if(/^(CLAUDECODE|CLAUDE_CODE_ENTRYPOINT)$/i.test(k))delete env[k];
+    for(const k of Object.keys(env))if(/^ANTHROPIC_(API_KEY|AUTH_TOKEN)$/i.test(k))delete env[k];for(const k of Object.keys(env))if(/^(CLAUDECODE|CLAUDE_CODE_ENTRYPOINT)$/i.test(k))delete env[k];
     return fs.existsSync(exe)?spawn(exe,K,{cwd,env,windowsHide:true,stdio}):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),['/d','/c','claude',...K],{cwd,env,windowsHide:true,stdio})};
   const kjor=(K,cwd,ms)=>new Promise(ja=>{const p=start(K,cwd,'ignore');if(!p)return ja(-1);const v=setTimeout(()=>p.kill(),ms);p.on('error',()=>{clearTimeout(v);ja(-1)});p.on('close',k=>{clearTimeout(v);ja(k)})});
   // Hva som går med økta akkurat nå. Er vi i tvil, sier vi nei: en melding til en økt som er åpen et annet sted, forsvinner uten at noen sier fra.

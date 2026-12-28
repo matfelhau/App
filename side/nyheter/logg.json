@@ -1,9 +1,15 @@
 [
  {
-  "v": "0.93.0",
+  "v": "0.94.0",
   "n": [
    "Write to a Claude Code session from the AI page. Press Chat on a session, and it goes on right where it was",
-   "When a session needs a yes, MAYA can show you the whole question with Allow once and Deny. You turn it on yourself, and MAYA never says yes for you"
+   "When a session needs a yes, MAYA can show you the whole question with Allow once and Deny. You turn it on yourself, and MAYA never says yes for you",
+   "New project: write a name and pick your rules, and Claude, Claude Code or Codex opens with the first message ready. You press send yourself. Find it under Projects on the AI page, or in search",
+   "Change any rule, add your own, and go back to the original when you want",
+   "Everywhere: put the same rules in Claude Code and Codex, so every new session follows them. You see the whole text first, and Remove takes it out again",
+   "Torn has its own page: energy, nerve, happy, life, money, points, level and travel, with networth, battle stats and your organized crime",
+   "Get told when your energy or nerve is full. It waits until you are home if you are flying",
+   "Sell an item: type it, and MAYA opens Torn Exchange with the buyers"
   ],
   "r": [
    "Recording: if the PC goes to sleep, the session ends there and a new one starts when it wakes up. Before, you got one video with hours of a frozen picture",
@@ -14,9 +20,10 @@
    "On the AI timeline, nothing goes past the line for now"
   ],
   "med": [
+   "0.93.0",
    "0.92.0"
   ],
-  "d": "2026-12-28T00:13Z"
+  "d": "2026-12-28T00:32Z"
  },
  {
   "v": "0.91.0",
