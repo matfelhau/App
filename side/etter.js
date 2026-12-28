@@ -14,7 +14,8 @@ function etterVakt(){
   if(G){if(etter?.sagt&&etter.n===G.n)winBort('okt');winBort('lukk');if(etter?.n!==G.n||etter.lukket)etter={n:G.n,lukket:0,sagt:false};return}
   if(!etter)return;if(spillApent(medNavn(etter.n))){etter.lukket=0;return}etter.lukket||=nå;
   prEtter(etter,nå);mcEtter(etter,nå);if(!etter.sagt&&nå-etter.lukket>=6e4){etter.sagt=true;oktVarsel(etter.n)}
-  if(nå-etter.lukket>=GAP){etter=null;lukkSpor()}
+  // Har PC-en sovet imens, er kvelden over, og da spørres det ikke.
+  if(nå-etter.lukket>=GAP){const sent=nå-etter.lukket>GAP*2;etter=null;if(!sent)lukkSpor()}
 }
 // Høyst fem merkelapper, dem du bruker mest i spillet først. Windows har ikke plass til flere.
 const merkValg=o=>{const T=new Map;for(const x of gameSess())if(x.n===o.n&&x.k)T.set(x.k,(T.get(x.k)||0)+1);return[...new Set([...(o.k?[o.k]:[]),...rank(T).map(x=>x[0]),...merkerFor(o.n)])].slice(0,5)};
@@ -47,7 +48,7 @@ async function lukkAlle(P){
 
 /* Målingen står av. Sies én gang, en time etter at den ble slått av. En pause du har valgt, er ikke det samme. */
 function avVakt(){
-  if(!own||!loaded)return;if(!store.off){if(store.avT||store.avSagt){delete store.avT;delete store.avSagt;save()}return}
+  if(!own||!loaded)return;if(!store.off){winBort('av');if(store.avT||store.avSagt){delete store.avT;delete store.avSagt;save()}return}
   if(!store.avT){store.avT=Date.now();save();return}if(store.avSagt||Date.now()-store.avT<36e5||!vValg('feil').w)return;store.avSagt=true;save();const d=-until(key(store.avT));
   winVarsel({id:'av',T:'Tracking is off',s:`Nothing has counted since ${d?`${lav(near(d))} at `:''}${klok(store.avT)}.`,v:[],k:['Turn on','Leave it off'],p:'',b:''},a=>{if(a<0)return desk.window.show();if(!a&&store.off){store.off=false;save();run()}});
 }

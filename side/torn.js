@@ -30,8 +30,10 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
   for(const[k,c]of TNCD)if(E.C[c]>0)M[k]=1;else if(M[k]){delete M[k];if(F&&E.harC)si(k,{id:k,T:`Your ${k} cooldown is over`,s:''})}
   if(prøv)return JSON.stringify(M)!==JSON.stringify(F||{});
   varselBorte(i=>{const m=/^torn-bar-([enhl]+)-/.exec(i);return m&&![...m[1]].some(k=>M[k])});
+  // Forbrytelsen er gjort, medisinen er tatt på nytt, eller du er på vei videre: da gjelder ikke beskjeden lenger.
+  varselBorte(i=>i.startsWith('torn-oc-')&&!E.ocKlar||i.startsWith('torn-land-')&&E.flyr||TNCD.some(([k,c])=>i.startsWith(`torn-${k}-`)&&E.C[c]>0));
   if(!F||JSON.stringify(M)!==JSON.stringify(F)){store.torn={...tnS(),m:M};dirty=true}
-  for(const x of S){varselBorte(i=>i.startsWith('torn-'+x.id.split('-')[0]));varsle('torn',{id:`torn-${x.id}-${nå}`,T:x.T,s:x.s,k:['Show','#torn']})}
+  for(const x of S){varselBorte(i=>i.startsWith(`torn-${x.id.split('-')[0]}-`));varsle('torn',{id:`torn-${x.id}-${nå}`,T:x.T,s:x.s,k:['Show','#torn']})}
 }
 const tnI=l=>/^(United Kingdom|UAE|Cayman Islands)$/.test(l)?'the '+l:l;
 /* ---------- Henting ---------- */
