@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:49:22Z",
+ "updated": "2026-12-28T17:49:26Z",
  "teams": [
   {
    "id": "development",
@@ -599,10 +599,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Engine updates are built, and wait for a test on Windows",
-   "updated": "2026-12-28T17:49:21Z",
+   "status": "working",
+   "doing": "Fixing four small bugs in music, clips and the AI page",
+   "updated": "2026-12-28T17:49:25Z",
+   "next": "A year of Game Market played through in one test",
    "log": [
+    [
+     "waiting",
+     "Engine updates are built, and wait for a test on Windows",
+     "2026-12-28T17:49:21Z"
+    ],
     [
      "working",
      "Building a tougher year-long test, with power cuts and clock changes",
@@ -647,11 +653,6 @@
      "working",
      "Fixing the check of backups, and making slow pages open faster",
      "2026-12-28T12:51:45Z"
-    ],
-    [
-     "working",
-     "14 fixes are out in 0.114.0. MAYA will remember how long it tracked each day",
-     "2026-12-28T11:52:29Z"
     ]
    ]
   },
