@@ -16,6 +16,12 @@ const fs=require('fs'),path=require('path'),os=require('os');let ok=0,feil=0;con
   S=lag();n=U.length;t('ligger der etter omstart',(await les(4)).b==='Tekst 4'&&U.length===n);
   nå+=6e5;svarNede=true;I[1]={...I[1],updated_at:iso(1),comments:2};K.push(svar(15,2,1));L=await liste();t('listen kommer selv om svarene ikke gjør det',L.L.find(x=>x.nr===2).n===2);svarNede=false;x=await les(2,'|lager');t('sier fra når et svar mangler',x.hel===false&&x.K.length===1,x);x=await les(2);t('og henter det når saken åpnes',x.K.length===2&&x.hel);n=U.length;await les(2);t('én gang',U.length===n);
   nå+=6e5;K=K.filter(c=>c.id!==15);I[1]={...I[1],updated_at:iso(1),comments:1};await liste();x=await les(2);t('et slettet svar forsvinner',x.K.length===1&&x.K[0][2]==='Svar 14',x);
+  nå+=6e5;svarNede=true;I[1]={...I[1],updated_at:iso(1)};
+  K=K.map(c=>c.id===14?{...c,body:'Etter',updated_at:iso(1)}:c);
+  await liste();x=await les(2,'|lager');t('redigert svar venter ved nettfeil',!x.hel&&x.K[0][2]==='Svar 14',x);
+  S=lag();svarNede=false;n=U.length;await liste();t('ingen ekstra kall før neste runde',n===U.length);
+  nå+=6e5;await liste();x=await les(2,'|lager');t('redigering hentes etter omstart selv med samme antall svar',x.hel&&x.K[0][2]==='Etter',x);
+  n=U.length;nå+=6e5;await liste();t('tilbake til ett kall etterpå',U.length===n+1);
   nå+=6e5;nede=true;f='';try{await liste()}catch(e){f=e.message}t('uten nett står det gamle',/NETT/.test(f)&&(await liste('')).L.length===4&&(await les(4)).b==='Tekst 4');nede=false;
   nå+=864e5;I=I.filter(x=>x.number!==4);L=await liste();t('hele listen på nytt én gang i døgnet',!L.L.some(x=>x.nr===4)&&/state=closed/.test(U.join()));
   I.push(...Array.from({length:150},(_,i)=>sak(100+i,1,{updated_at:iso(-1)})));nå+=6e5;L=await liste();t('mye nytt på én gang gir hele listen',L.L.length===102,L.L.length);
