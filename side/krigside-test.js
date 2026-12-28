@@ -65,13 +65,15 @@ function krigPrøve(K){
         await bilde(w);console.log(tema,w,'OK');
       }
       await p.setViewportSize({width:1400,height:1590});
-      await velg(1);await bilde('start');await velg(14);await p.locator('#twoy').hover();await bilde('midt');
+      await velg(1);await bilde('start');
+      // Vinneren kåres når måneden er over, aldri mens den siste dagen teller
+      a.match(await p.locator('.twv').innerText(),/^Game \d+ won November\n+\d+ of 612 land$/);await p.setViewportSize({width:430,height:1760});await bilde('start430');await p.setViewportSize({width:1400,height:1590});await velg(14);await p.locator('#twoy').hover();await bilde('midt');
       a.ok(await p.locator('.twb').isVisible());
-      await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.ok(await p.locator('.twv').isVisible());
+      await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.equal(await p.locator('.twv').count(),0);a.match(await p.locator('.twn').innerText(),/of 36 left, last day/);
       await p.click('.twr');a.equal(await p.locator('.twr').getAttribute('aria-expanded'),'true');
       await p.click('#twspill');await p.waitForFunction(()=>+document.querySelector('.twg input').value>=2);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
       a.deepEqual(await p.evaluate(()=>window.twSlett()),[true,true,true]);
-      a.equal(await lag(7),0);await bilde('tom');
+      a.equal(await lag(7),0);a.match(await p.locator('#view').innerText(),/at least an hour played. You have 7 so far/);await bilde('tom');
       for(const k of [8,20,60,40])a.equal(await lag(k),Math.min(k,40));
       a.ok(await p.evaluate(()=>window.twStans()));console.log('40 spill, median ms (kart, dag, zoom)',await p.evaluate(()=>window.twMaal()));
       await p.close();
