@@ -48,11 +48,12 @@ module.exports=d=>{
   const slutter=g=>{let en=false;return()=>{if(en)return;en=true;holder--;g.venter=false;g.p=null}};
   const claude=async(g,K,mappe,tekst,slutt)=>{
     const egen=await egneValg(),p=start(['-p',...K,'--output-format','stream-json','--verbose',...(egen?['--settings',egen]:[])],mappe,['pipe','pipe','pipe']);if(!p)return false;g.p=p;g.venter=false;
-      let rest='',feil='';const linje=l=>{let e;try{e=JSON.parse(l)}catch{return}
+      // Svaret kommer før programmet er lukket. Tilstanden byttes først når det er borte, ellers sto det ferdig mens neste melding fikk «opptatt». Lukkes det ikke på to sekunder, går vi videre likevel.
+      let rest='',feil='',svar=null,lukket=false;const lukk=()=>{if(lukket)return;lukket=true;if(svar)g.stoppet?g.st='stoppet':svar();slutt();ferdig(g)},linje=l=>{let e;try{e=JSON.parse(l)}catch{return}
         if(e?.type==='assistant'&&!e.error&&!e.message?.isApiErrorMessage&&g.st==='sender'){g.st='jobber';g.sendt=Date.now()}
-        else if(e?.type==='result'){if(e.is_error||e.subtype&&e.subtype!=='success'){g.st='feil';g.feil=synlig(typeof e.result==='string'&&e.result||(Array.isArray(e.errors)?e.errors.join('\n'):'')||'').slice(0,400)}else{g.st='ferdig';g.sendt||=Date.now()}}};
+        else if(e?.type==='result'){const galt=e.is_error||e.subtype&&e.subtype!=='success',f=galt?synlig(typeof e.result==='string'&&e.result||(Array.isArray(e.errors)?e.errors.join('\n'):'')||'').slice(0,400):'';svar=()=>{g.st=galt?'feil':'ferdig';if(galt)g.feil=f;else g.sendt||=Date.now()};setTimeout(lukk,2e3)}};
       p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');p.stdout.on('data',b=>{rest+=b;for(let i;(i=rest.indexOf('\n'))>=0;rest=rest.slice(i+1))linje(rest.slice(0,i));if(rest.length>3e7)rest=''});p.stderr.on('data',b=>{if(feil.length<2e3)feil+=b});
-      p.on('error',()=>{if(g.st!=='ferdig')g.st='feil';slutt();ferdig(g)});p.on('close',()=>{linje(rest);if(g.st==='sender'||g.st==='jobber'){g.st=g.stoppet?'stoppet':'feil';if(!g.stoppet)g.feil=synlig(feil.trim()).slice(0,400)}slutt();ferdig(g)});
+      p.on('error',()=>{if(!svar)g.st='feil';lukk()});p.on('exit',()=>{if(svar)lukk()});p.on('close',()=>{linje(rest);if(!lukket&&!svar&&(g.st==='sender'||g.st==='jobber')){g.st=g.stoppet?'stoppet':'feil';if(!g.stoppet)g.feil=synlig(feil.trim()).slice(0,400)}lukk()});
       p.stdin.on('error',()=>{});p.stdin.end(tekst);return true};
   // Codex har en egen vei for programmer som vil vise øktene, «codex app-server», den samme som utvidelsen i VS Code bruker. Den går over inndata og utdata, og innloggingen er Codex sin egen.
   // Er økta åpen et annet sted, holder Codex selv låsen på den, og da får vi nei. Svarer 'sender', 'vindu', 'uten' eller 'feil'. Er id-en tom, lages en ny økt, og «ny» får den. Med «kopi» går samtalen videre i en ny økt, og den åpne røres ikke.

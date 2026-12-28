@@ -11,9 +11,20 @@ function tittVis(e,id,html,fast=false,side=false){
 }
 // Den felles formen: ikonet til venstre, navnet og tallet på første linje, det lille under, så en tynn linje og merkene.
 const boksTopp=(ikon,navn,tall,under='')=>`<div class="bxh">${ikon}<b class="el">${navn}</b><strong>${tall}</strong>${under?`<span class="m">${under}</span>`:''}</div>`,boksMerker=L=>L.length?`<div class="bxm">${L.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'';
+// Teksten i data-tip får den samme formen i hele appen: overskriften og tallet øverst, en strek, og så radene med tallene rett under hverandre.
+// \t skiller navnet fra tallet, \n er ny linje, \u0001 foran et navn gir ikonet, og \u0002klasse| gir en fargeprikk. En linje uten tall er en merknad. Et spill eller program på en rad får alltid ikonet sitt.
+const TIPTALL=/^(under |over |about )?[−+]?[\d.,]+ ?(h|min|s|%|coins?|days?|sessions?|km|m|times?)?( \d+ (min|s))?$/i;
+function tipFyll(tip,tekst){
+  const L=tekst.replace(/(\d\d:\d\d)–(?=\d\d:\d\d)/g,'$1 to ').split('\n').map((r,nr)=>{const ik=r[0]==='\u0001',pr=r[0]==='\u0002',i=r.indexOf('|');const D=(ik?r.slice(1):pr?r.slice(i+1):r).split('\t');return{ik:ik||!pr&&nr>0&&D.length>1&&has(store.apps,D[0]),pr:pr?r.slice(1,i):'',D}});
+  // Står tallet alene på linjen under overskriften, hører det til den.
+  if(L[1]&&L[0].D.length===1&&L[1].D.length===1&&!L[1].ik&&!L[1].pr&&TIPTALL.test(L[1].D[0]))L[0].D.push(...L.splice(1,1)[0].D);
+  const rad=x=>x.ik||x.pr||x.D.length>1&&x.D[1]!=='';let foer='hode';tip.classList.toggle('en',L.length===1&&!rad(L[0]));
+  tip.replaceChildren(...L.map((x,i)=>{const d=document.createElement('div'),type=!i&&!x.ik&&!x.pr?'hode':rad(x)?'rad':'merk';d.className=(type==='hode'?'tph':type==='rad'?'ts':'tpn')+(x.pr?' tt':'')+(i&&type==='rad'&&foer!=='rad'||type==='merk'&&foer==='rad'?' tpd':'');foer=type;
+    if(x.ik)d.innerHTML=ico(x.D[0]);else if(x.pr)d.innerHTML=`<i class="${esc(x.pr)}"></i>`;d.append(...x.D.map(v=>{const e=document.createElement('span');e.textContent=v;return e}));return d}));
+}
 // Det det går an å peke på: [velgeren, ventetiden, innholdet]. Id er teksten som skiller dem fra hverandre.
 // En boks som bare sier hva et tydelig ikon gjør, vises ikke, verken vår egen eller den Windows lager av title. Navnet blir stående for skjermlesere.
-const TIPLAGT=/^(Play|Line|Candles|Starting|Install|Close|Search|Back|Forward|Earlier|Later|Settings|Notifications|Remove|Edit|Change|Hide|(Next|Previous|More|Opens?)( .*)?|Edit Overview|(Show|Hide) the list of pages)$/;
+const TIPLAGT=/^(Play|Line|Candles|Starting|Install|Close|Search|Back|Forward|Earlier|Later|Settings|Notifications|Remove|Edit|Change|Hide|(Next|Previous|More|Opens?)( .*)?|Edit Overview)$/;
 document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[title]');if(!t||!TIPLAGT.test(t.title))return;if(!t.hasAttribute('aria-label')&&!t.textContent.trim())t.setAttribute('aria-label',t.title);t.removeAttribute('title')},true);
 const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei],
   ['.ks.alle [data-do=kort] .kort',400,e=>mBoks(e.closest('[data-do]').dataset.id),e=>'mester'+e.closest('[data-do]').dataset.id,true],['li[data-mmnd]',250,e=>mMndBoks(e.dataset.mmnd),e=>'mmnd'+e.dataset.mmnd]];
@@ -31,6 +42,5 @@ function faneTitt(k){
   if(k==='league'){const l=liga();if(!l||l.lag.length<3)return topp('League')+tom('Starts when you have three games.');const h=lHva(l),T=stilling(l,l.uke);return topp('This week')+T.slice(0,3).map((x,i)=>sp(x.n,LHVA[h][4](x.val),i+1)).join('')}
   if(k==='market'){const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return topp('Game Market')+tom('Prices appear when you have played.');const V=verdi(K),i=g=>K.get(g).at(-2)??10,b=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a))[0];return topp('Your coins')+rad('You have',nf(V))+rad('Your place',(D=>`${ldrNr(D.plass)} of ${D.R.length}`)(ldrTavle(K)))+rad('To spend',nf(ubrukt()))+`<div class="ttr">${ico(b)}<span class="el">${esc(vis(b))}</span><b>${pst(naa(K,b),i(b))}</b></div>`}
   if(k==='fantasy'){const A=bibliotek(),f=fantasy(A);if(!f.lag.length)return topp('Fantasy')+tom('Pick five games to start.');const P=fPer(A,f.lag,f.uke);return topp('This week')+rad('Points',nf(add(P)))+f.lag.map((n,i)=>({n,p:P[i]})).sort((a,b)=>b.p-a.p).slice(0,3).map(x=>sp(x.n,nf(x.p))).join('')}
-  if(k==='pass'){const N=passer().filter(p=>until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt)),p=N.find(x=>x.id===pvalgt)||N[0];if(!p)return topp('Battle pass')+tom('Add a battle pass to see if you will make it.');const t=passTall(p);return topp(esc(p.n))+rad('Level',`${nf(t.naa)} of ${nf(p.max)}`)+tom(t.tekst)}
   const m=add(Object.values(store.days).map(d=>d.mus>0?d.mus:0)),r=reise(m);return topp('Across Norway')+rad(r.tur?'This trip':'Travelled',`${ned0(r.km)} of ${nf(REISE)} km`)+rad('Next stop',r.neste)+tom(`${opp0(r.igjen)} km away`);
 }

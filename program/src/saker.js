@@ -1,0 +1,40 @@
+// Sakene på GitHub i prosjektene dine, hentet i bakgrunnen, så de er klare når du åpner dem. Bare åpne lagre, uten innlogging.
+// GitHub svarer på 60 spørsmål i timen uten innlogging. Derfor hentes alt én gang i døgnet, og ellers bare det som er endret siden sist.
+// aisaker.json: {lager: listen siden viser}. aisaktekst.json: {lager: {full, siden, ks, T: {nr: [hvem, teksten]}, K: {nr: {id: [hvem, når, teksten]}}}}.
+module.exports=({fs,path,DIR,nettJson,tekst,spiller,nå=()=>Date.now()})=>{
+  const REP=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i,LISTE=path.join(DIR,'aisaker.json'),TEKST=path.join(DIR,'aisaktekst.json'),VERT='api.github.com',DOGN=864e5;
+  const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),liste=x=>Array.isArray(x)?x:[],tid=x=>Date.parse(x)||0,gaar=new Map;let H=null,B=null;
+  const les=f=>{try{const o=JSON.parse(fs.readFileSync(f,'utf8'));return obj(o)?o:{}}catch{return{}}},hode=()=>H||=les(LISTE),lager=()=>B||=les(TEKST);
+  const skriv=(f,o)=>{const t=f+'.ny';fs.writeFileSync(t,JSON.stringify(o));fs.renameSync(t,f)};
+  const siste=(O,n)=>Object.fromEntries(Object.entries(O).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,n));
+  // Teksten er skrevet av andre. Skjulte kommentarer, styretegn og tegn som snur leseretningen tas bort.
+  const kort=s=>{s=String(s||'').replace(/\r\n?/g,'\n').replace(/<!--[\s\S]*?-->/g,'').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();return s.length>2e4?s.slice(0,2e4)+'\n…':s};
+  const rad=x=>({nr:+x.number,cx:/^\[codex\]/i.test(x.title)?1:0,t:tekst(String(x.title).replace(/^\[codex\]\s*/i,''),200),lukket:x.state==='closed',ikke:x.state_reason==='not_planned'?1:0,merk:liste(x.labels).map(l=>tekst(l?.name,40)).filter(Boolean).slice(0,8),n:+x.comments||0,laget:tid(x.created_at),endret:tid(x.updated_at),slutt:tid(x.closed_at)});
+  const sak=x=>x&&!x.pull_request&&x.number>0,svar=c=>[tekst(c?.user?.login,60),tid(c?.created_at),kort(c?.body)];
+  const nok=(b,x)=>Object.keys(b.K[x.nr]||{}).length>=x.n;
+  async function hent(r,k){
+    const V=`/repos/${r}/issues`,h=hode()[k],g=lager()[k],delvis=h&&obj(g?.T)&&obj(g.K)&&g.siden&&nå()-g.full<DOGN;let L,b,ny=[];
+    if(delvis){const x=liste(await nettJson(VERT,`${V}?state=all&sort=updated&direction=desc&since=${new Date(g.siden).toISOString()}&per_page=100`));if(x.length<100){ny=x.filter(sak);b=structuredClone(g);const M=new Map(h.L.map(q=>[q.nr,q]));ny=ny.filter(q=>{const f=M.get(+q.number),n=rad(q);M.set(n.nr,n);return!f||f.endret!==n.endret||!b.T[n.nr]});L=[...M.values()];b.siden=Math.max(b.siden,...x.map(q=>tid(q?.updated_at)))}}
+    if(!L){const o=liste(await nettJson(VERT,V+'?state=open&per_page=100')),l=liste(await nettJson(VERT,V+'?state=closed&sort=updated&per_page=60'));ny=[...o,...l].filter(sak);L=ny.map(rad);b={full:nå(),siden:Math.max(1,...[...o,...l].map(q=>tid(q?.updated_at))),ks:0,T:{},K:obj(g?.K)?structuredClone(g.K):{},mer:l.length===60?1:0,sist:h?.sist||0}}
+    for(const x of ny)b.T[+x.number]=[tekst(x.user?.login,60),kort(x.body)];
+    L=[...L.filter(x=>!x.lukket).sort((p,q)=>q.nr-p.nr).slice(0,200),...L.filter(x=>x.lukket).sort((p,q)=>q.endret-p.endret).slice(0,60)];const med=new Map(L.map(x=>[String(x.nr),x]));
+    // Svarene i alle sakene kommer i ett kall. Går det galt, står sakene der likevel, og svarene hentes når en sak åpnes.
+    if(ny.some(x=>x.comments>0))try{for(let s=1;s<=(b.ks?1:3);s++){const K=liste(await nettJson(VERT,`${V}/comments?sort=updated&direction=desc&per_page=100${b.ks?`&since=${new Date(b.ks).toISOString()}`:''}&page=${s}`));
+      for(const c of K){const n=/\/issues\/(\d+)$/.exec(c?.issue_url)?.[1];b.sist=Math.max(b.sist||0,tid(c?.created_at));if(n&&med.has(n)&&c.id>0)(b.K[n]||={})[c.id]=svar(c)}
+      b.nyks=Math.max(b.nyks||0,...K.map(c=>tid(c?.updated_at)));if(K.length<100||L.every(x=>nok(b,x)))break}b.ks=b.nyks||b.ks}catch{}delete b.nyks;
+    for(const x of L)if(Object.keys(b.K[x.nr]||{}).length>x.n)delete b.K[x.nr]; // et svar er slettet
+    for(const F of[b.T,b.K])for(const n in F)if(!med.has(n))delete F[n];
+    const y={t:nå(),r:tekst(r,140),L,mer:b.mer||0,sist:b.sist||0};b.t=nå();hode()[k]=y;lager()[k]=b;H=siste(H,20);B=siste(B,8);skriv(LISTE,H);skriv(TEKST,B);return JSON.stringify(y);
+  }
+  const aisaker=async t=>{const[r,ny]=t.split('|');if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase(),x=hode()[k];if(!ny||spiller())return x?JSON.stringify(x):'null';if(x&&nå()-x.t<3e5)return JSON.stringify(x);if(!gaar.has(k))gaar.set(k,hent(r,k).finally(()=>gaar.delete(k)));return gaar.get(k)};
+  // Med «|lager» svares det bare med det som er hentet fra før. hel sier om alle svarene er med.
+  const aisak=async t=>{const m=/^(.+)#(\d{1,7})(\|lager)?$/.exec(t);if(!m||!REP.test(m[1]))throw Error('EINVAL: issue');const k=m[1].toLowerCase(),n=String(+m[2]),b=lager()[k],x=hode()[k]?.L.find(x=>x.nr===+n),T=b?.T?.[n];
+    if(x&&T){const K=Object.values(b.K?.[n]||{}).sort((p,q)=>p[1]-q[1]),hel=K.length>=Math.min(100,x.n);if(hel||m[3])return JSON.stringify({nr:x.nr,t:x.t,lukket:x.lukket,av:T[0],laget:x.laget,b:T[1],K:K.slice(0,100),n:x.n,hel})}
+    if(m[3])return'null';if(spiller())throw Error('EBUSY');const V=`/repos/${m[1]}/issues/${n}`,q=await nettJson(VERT,V),R=q.comments?liste(await nettJson(VERT,V+'/comments?per_page=100')):[];
+    if(x&&b){b.T[n]=[tekst(q.user?.login,60),kort(q.body)];b.K[n]=Object.fromEntries(R.filter(c=>c?.id>0).map(c=>[c.id,svar(c)]));try{skriv(TEKST,B)}catch{}}
+    return JSON.stringify({nr:+n,t:tekst(q.title,250),lukket:q.state==='closed',av:tekst(q.user?.login,60),laget:tid(q.created_at),b:kort(q.body),K:R.map(svar),n:+q.comments||0,hel:true})};
+  // Teamene som jobber på MAYA i skyen. De skriver selv en kort status i en åpen fil, og den leses høyst hvert femte minutt. Bare ren tekst og kjente tilstander slipper gjennom.
+  let TM=null;const aiteam=async()=>{if(TM&&nå()-TM.lest<3e5||spiller())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
+    TM={lest:nå(),L:liste(o.teams).slice(0,30).filter(x=>obj(x)&&['working','waiting','idle'].includes(x.status)&&tid(x.updated)).map(x=>[tekst(x.name,40),x.status,tekst(x.doing,160),tid(x.updated)])};return JSON.stringify(TM)};
+  return{REP,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
+};

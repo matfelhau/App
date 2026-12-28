@@ -26,7 +26,7 @@ module.exports=d=>{
   const navn=t=>{const L=[...new Set(String(t).split(',').filter(Boolean))].slice(0,100);if(!L.length||!L.every(l=>LOGIN.test(l)))throw feil('navn');return L},spm=(k,L)=>L.map(l=>k+'='+l).join('&');
   /* ---------- Innloggingen: du skriver en kode på siden til Twitch ---------- */
   const start=async t=>{const id=t||(await les())?.id||'';if(!/^[a-z0-9]{20,40}$/.test(id))throw feil('form');if(!await laas.kan())throw feil('kryptering');const g=++gang,{k,j}=await post('device',{client_id:id,scopes:'',scope:''});if(g!==gang)throw feil('mangler');
-    if(k===400||k===401||k===403)throw feil('id');if(k!==200||typeof j?.device_code!=='string'||!/^[A-Z0-9]{4,12}$/.test(j.user_code))throw feil('svar');let u='';try{const x=new URL(j.verification_uri);if(x.protocol==='https:'&&x.hostname==='www.twitch.tv')u=x.href}catch{}if(!u)throw feil('svar');
+    if(k===400||k===401||k===403)throw feil(/client/i.test(j?.message)?'id':'avvist');if(k!==200||typeof j?.device_code!=='string'||!/^[A-Z0-9]{4,12}$/.test(j.user_code))throw feil('svar');let u='';try{const x=new URL(j.verification_uri);if(x.protocol==='https:'&&x.hostname==='www.twitch.tv')u=x.href}catch{}if(!u)throw feil('svar');
     kode={id,k:j.device_code,ut:nå()+Math.min(1800,Number(j.expires_in)||1800)*1e3,hvert:Math.max(5,Number(j.interval)||5)*1e3,neste:0};return JSON.stringify({kode:j.user_code,url:u})};
   // Svarer «vent» til du har godkjent på siden til Twitch, og «1» når det er gjort.
   const vent=async()=>{const x=kode,g=gang;if(!x)throw feil('mangler');if(nå()>x.ut){kode=null;throw feil('utlopt')}if(nå()<x.neste)return'vent';x.neste=nå()+x.hvert;

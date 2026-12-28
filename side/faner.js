@@ -1,6 +1,6 @@
 /* Faner over siden: flere sider åpne samtidig. Settes inn foran start.js av build.py. */
 // Hver fane er {id, h: adressen uten #, f: fanen inne i Games eller Challenges, r: hvor langt siden er rullet, v: valgene på siden}. Raden vises når det er to eller flere.
-const FAMAKS=12,FASIDER={uka:['Your week','calendar'],snart:['Coming up','flag'],utenom:['What stands out','sparkles'],versjoner:['Version history','history'],jakten:['Frames','layers'],milepaeler:['Milestones','flag'],ferdig:['Finished game','flag'],okt:['Session','history'],to:['Compare','versus'],graf:['Your graph','chart-line'],hylle:['Shelf','layers']};
+const FAMAKS=12,FASIDER={next:['Next','circle-check'],uka:['Your week','calendar'],snart:['Coming up','flag'],utenom:['What stands out','sparkles'],versjoner:['Version history','history'],jakten:['Frames','layers'],milepaeler:['Milestones','flag'],ferdig:['Finished game','flag'],okt:['Session','history'],to:['Compare','versus'],graf:['Your graph','chart-line'],hylle:['Shelf','layers']};
 let faL=[],faNaa='',faLukket=[],faRull=null,faVei=false,faNr=1,faLest=false;
 try{const d=JSON.parse(localStorage.getItem('altmulig-faner')||'{}');if(Array.isArray(d.L))faL=d.L.filter(t=>t&&typeof t.h==='string'&&/^[\w-]+(\/.*)?$/.test(t.h)).slice(0,FAMAKS).map(t=>({id:'f'+faNr++,h:t.h,f:typeof t.f==='string'?t.f:'',r:+t.r||0}));faNaa=faL[d.i]?.id||faL[0]?.id||''}catch{}
 const faPaa=()=>store.faner!==false,faAktiv=()=>faL.find(t=>t.id===faNaa);
@@ -21,7 +21,7 @@ function faNavn(t){
 const faFinnes=(t,SK)=>{if(!t.h.startsWith('spill/'))return true;try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return!!(x.m||x.k.length||komSpill(x.n))&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}};
 // Der MAYA åpner: fanen du sto på sist. Er «Open MAYA where you left off» av, begynner du på nytt med Overview.
 function faStart(){
-  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;return t.h;
+  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(t.f==='pass'){t.h='gacha';delete t.f}else if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;return t.h;
 }
 // Kjøres ved hver tegning: fanen du er på, følger siden.
 function tegnFaner(){
@@ -29,7 +29,7 @@ function tegnFaner(){
     if(!faLest){faLest=true;const t=faAktiv();if(t&&!faFinnes(t,SK)&&location.hash==='#'+t.h)setTimeout(()=>{location.hash='spill'});setTimeout(faTilbake)}}
   let t=faAktiv();if(!t){t={id:'f'+faNr++,h:'',f:'',r:0};faL.push(t);faNaa=t.id}
   const h=faHer(),f=faSubNaa();if(!faVei&&(t.h!==h||t.f!==f)){t.h=h;t.f=f;faHusk()}if(!faVei&&history.state?.fa!==faNaa)try{history.replaceState({...history.state,fa:faNaa},'')}catch{}
-  const paa=faPaa(),mob=menyForm()==='mob',rad=$('frad'),v=paa&&!mob&&faL.length>1;$('app').classList.toggle('medfaner',v);rad.hidden=!v;$('nyfa').hidden=!paa||mob||v;
+  const paa=faPaa(),mob=menyForm()==='mob',rad=$('frad'),v=paa&&!mob&&faL.length>1;$('app').classList.toggle('medfaner',v);rad.hidden=!v;$('nyfa').hidden=true;
   if(v){
     const plass=Math.max(1,Math.floor((rad.clientWidth-52)/112)),N=faL.length<=plass?faL:(()=>{const n=Math.max(1,Math.floor((rad.clientWidth-52-96)/112)),L=faL.slice(0,n);if(!L.includes(t))L[n-1]=t;return L})(),igjen=faL.length-N.length;
     menySett(rad,`<div role="tablist" aria-label="Open pages">${N.map(q=>{const[n,i]=faNavn(q),a=q===t;return`<span class="fan" role="presentation" data-nk="w${q.id}"><button role="tab" id="fa-${q.id}" data-do="favelg" data-id="${q.id}" data-nk="${q.id}" aria-selected="${a}" ${a?'aria-controls="view"':'tabindex="-1"'} title="${esc(n)}">${i}<span class="el">${esc(n)}</span></button><button class="fax" data-do="falukk" data-id="${q.id}" data-nk="x${q.id}" tabindex="-1" aria-label="Close ${esc(n)}">${ic('x')}</button></span>`}).join('')}</div>${igjen?`<button class="bt" data-do="famer" data-nk="famer" aria-haspopup="menu">${igjen} more${ic('chevron-down')}</button>`:''}<button class="bt ikon pil" data-do="faany" data-nk="faany" aria-label="New tab" title="New tab (Ctrl + T)">${ic('plus')}</button>`);

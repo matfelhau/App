@@ -44,7 +44,7 @@ function ukeForUke(l,T){
   }
   const N=[...new Set(H.flatMap(h=>h.L))],R=Math.max(...H.map(h=>h.L.length)),x=i=>i/(n-1)*100,y=p=>p/(R-1)*100,inn=H[0].L,M=new Map(N.map(g=>[g,H.map(h=>minutter(g,h.u,7))])),mest=Math.max(1,...[...M.values()].flat()),b=(g,i)=>.5+M.get(g)[i]/mest*4;
   const band=d=>{const o=d.length>1?d:[[d[0][0]-1,d[0][1],d[0][2]],[d[0][0]+1,d[0][1],d[0][2]]];return curve(o.map(([x,y,t])=>[x,y-t]))+curve([...o].reverse().map(([x,y,t])=>[x,y+t])).replace('M','L')+'Z'};
-  return`<section class="uu">${topp('The place of each game. A thicker band means more hours')}<div class="plass" role="img" aria-label="${esc(T.map((x,i)=>`${i+1}. ${x.n}`).join(', '))}">${Array.from({length:R},(_,i)=>`<div class="gl" style="top:${y(i)}%"><em>${i+1}</em></div>`).join('')}
+  return`<section class="uu">${topp('A thicker band means more hours')}<div class="plass" role="img" aria-label="${esc(T.map((x,i)=>`${i+1}. ${x.n}`).join(', '))}">${Array.from({length:R},(_,i)=>`<div class="gl" style="top:${y(i)}%"><em>${i+1}</em></div>`).join('')}
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${N.map(g=>{const D=[];let d=[];H.forEach((h,i)=>{const p=h.L.indexOf(g);if(p<0){if(d.length)D.push(d);d=[]}else d.push([x(i),y(p),b(g,i)])});if(d.length)D.push(d);return D.map(d=>`<path style="fill:${spillfarge(g)}" d="${band(d)}"/>`).join('')}).join('')}</svg>
   ${H.map((h,i)=>`<div class="plk" style="left:${x(i)+(i?i<n-1?0:-25/(n-1):25/(n-1))}%;width:${(i&&i<n-1?100:50)/(n-1)}%" data-tip="${esc((h.u===l.uke?'This week':ukeNavn(h.u))+h.L.map(g=>`\n\u0001${g}\t${M.get(g)[i]>=1?dur(M.get(g)[i]):'Not played'}`).join(''))}"></div>`).join('')}${inn.map((g,i)=>`<span class="inn" style="top:${y(i)}%">${ico(g)}</span>`).join('')}${T.map((t,i)=>`<span style="top:${y(i)}%">${ico(t.n)}</span>`).join('')}${H.map((h,i)=>`<s style="left:${x(i)}%">wk ${week(from(h.u))}</s>`).join('')}</div></section>`;
 }
@@ -67,7 +67,7 @@ function ligaDuell(T,hva,g){
   const x=T.find(t=>t.n===g);if(!x)return[];const[,,,lik]=LHVA[hva],v=a=>hva==='dager'?fl(a,'day'):dur(a);
   return T.filter(t=>t!==x).map(t=>{const d=(x.val??x.min)-(t.val??t.min),e=Math.abs(d)<lik;return{n:t.n,t:`${e?'Even with':d>0?'Beat':'Lost to'} ${vis(t.n)}`,d:e?Math.abs(d)<1?'':`${v(Math.abs(d))} apart`:`by ${v(Math.abs(d))}`,k:e?'m':d>0?'opp':'ned'}});
 }
-const ligaHvem=g=>lgTab?ligaDuell(lgTab.T,lgTab.hva,g).map(d=>`<div class="ttr">${ico(d.n)}<span class="el">${esc(d.t)}</span><b class="${d.k}">${d.d}</b></div>`).join(''):'';
+const ligaHvem=g=>lgTab?ligaInfo(g,lgTab.T,lgTab.uke,ligaDuell(lgTab.T,lgTab.hva,g).map(d=>`<div class="ttr">${ico(d.n)}<span class="el">${esc(d.t)}</span><b class="${d.k}">${d.d}</b></div>`).join(''),lgDag||7):'';
 function ligaOkter(g){
   if(lgApp)return Array.from({length:lgDag||7},(_,i)=>pluss(lgTab.uke,i)).filter(k=>store.days[k]?.a?.[g]>=1).reverse().map(k=>`<div class="ttr"><span class="el">${fmt(from(k),{weekday:'long'})}</span><b>${dur(store.days[k].a[g])}</b></div>`).join('')||'<p class="m">Not used this week.</p>';
   const u=lgTab?.uke;if(!u)return'';const a=+from(u),b=+from(pluss(u,lgDag||7)),O=store.sess.filter(x=>x.n===g&&x.s>=a&&x.s<b&&x.m>=1).reverse(),R=O.slice(0,7);

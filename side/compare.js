@@ -89,7 +89,7 @@ function cmFoelg(){const n=len()+pB();toG=n<=7?'7':n<=84?'12':'alt';const V=toVa
 const forsteDag=n=>Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort()[0];
 const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b>${vis(a)}</b><b>${vis(b)}</b></div><u>${a+b>0?`<i style="flex:${a||.0001};background:${F[0]}"></i><i style="flex:${b||.0001};background:${F[1]}"></i>`:''}</u></div>`;
 // Spill eller måneder. Står sist øverst til høyre, som fanene på de andre sidene, så de ikke flytter seg.
-const cmFane=()=>`<div class="ss" role="group" aria-label="Compare">${[['spill','Games'],['mnd','Months']].map(([k,t])=>`<button data-do="cmvis" data-id="${k}" aria-pressed="${cmVis===k}">${t}</button>`).join('')}</div>`;
+const cmFane=()=>sideFaner('Compare','cmvis',cmVis,[['spill','Games'],['mnd','Months']]);
 // Raden under tittelen: parene du har lagret.
 function cmRad(V){
   const P=parSynlige(),her=V&&parHer(V);
@@ -105,12 +105,12 @@ function toSide(){
   if(toG==='alt'&&alder>=84){P=[];const s=dayAt(alder),nå=new Date();for(let y=s.getFullYear(),m=s.getMonth();new Date(y,m,1)<=nå;m++){const f=new Date(y,m,1),e=new Date(y,m+1,0);P.push({a:Math.min(alder,-until(key(f))),b:Math.max(0,-until(key(e))),l:fmt(f,{month:'short'}),full:fmt(f,{month:'long',year:'numeric'})})}}
   const kurver=V.map((n,i)=>({n,f:F[i],D:P.map(p=>span(p.a,p.b,'a:'+n))})),uker=`Last ${fl(Math.max(1,Math.min(12,Math.ceil(alder/7))),'week')}`;
   const G=cmGraf(V,kurver,P,g,{7:'Last 7 days',12:`Last ${fl(P.length,'week')}`,alt:'Since MAYA started tracking'}[toG]),graf=hdr(`Hours per ${{d:'day',u:'week',m:'month'}[g]}`,G.tekst,`<div class="ctl cgk">${G.knapp}${cmSkalaKnapp(to)}<div class="ss" role="group" aria-label="Show">${[['7','7 days'],['12','12 weeks'],['alt','All time']].map(([k,t])=>`<button data-do="tog" data-id="${k}" aria-pressed="${toG===k}">${t}</button>`).join('')}</div></div>`)+toNokkel(V,F)+G.html;
-  const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1]):`<span class="cmub">${toVelg(i,N,n,V[i?0:1])}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${esc(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(V.length<4&&fri.length?toVelg(-1,fri,'',A):''),hode=h=>['Compare','',velgere+cmFane(),h,undefined,`<span class="cmh">${cmForan(V)}</span>`];
+  const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1]):`<span class="cmub">${toVelg(i,N,n,V[i?0:1])}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${esc(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(V.length<4&&fri.length?toVelg(-1,fri,'',A):''),hode=h=>['Compare','',cmFane(),`<section class="cmvl"><div class="ctl">${velgere}</div><span class="cmh m">${cmForan(V)}</span></section>`+h];
   if(!to)return hode(cmNaa(V)+cmRad(V)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
   const U=buckets('u').filter(b=>b.b<=alder),M=U.map(b=>V.map(n=>Math.round(span(b.a,b.b,'a:'+n))));
   const sk=cmSkille(V,alder),d7=Math.min(7,alder+1);
   return hode(cmNaa(V)+cmRad(V)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${cmKort('Longest session',TA[0].l,TA[1].l,d,F)}${cmKort('Average session',TA[0].s,TA[1].s,d,F)}</div>`+
-  two(graf,cmUker(V,F,U,M))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder));
+  (alder<6?`<section>${hdr('Hours per week and Weeks won',`Show up after a week of tracking, ${(d=>d===1?'tomorrow':`in ${d} days`)(6-alder)}`)}</section>`:two(graf,cmUker(V,F,U,M)))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder));
 }
 /* ---------- Blant Your graphs ---------- */
 // Et par viser hvor mange uker hvert spill vant. Tre eller fire viser timene per uke. Hvem som ledet, er et eget kort.

@@ -1,6 +1,8 @@
 /* Bildet på samlekortene, og oversikten over kort som mangler bilde. Settes inn foran start.js av build.py. */
 // Kortet bruker det samme stående bildet og det samme utsnittet som Library: ditt eget først, så omslaget fra Steam, så det spillet ellers har.
-function kortMotiv(n){const x=own&&medNavn(n);if(!x)return null;const i=staaBilde(x);return i?{i,u:valgtFor(store.bildeform,x)?.s||hoyoUtsnitt(x,'s')||null}:null}
+function kortMotiv(n){const x=own&&medNavn(n);if(!x)return null;const i=staaBilde(x);return i?{i,logo:i.naturalHeight>i.naturalWidth&&i===BIL.get('staa:'+bildeSteam(x)?.id),u:valgtFor(store.bildeform,x)?.s||hoyoUtsnitt(x,'s')||null}:null}
+// Er omslaget på vei for første gang, er ruta tom så lenge, så ikonet ikke rekker å stå der først.
+const kortVenter=n=>{const x=own&&medNavn(n),s=x&&!kortMotiv(n)&&bildeSteam(x);return!!s&&BVENT.has('staa:'+s.id)};
 // Noe som endrer seg når bildet eller utsnittet er nytt, så kortet tegnes på nytt.
 const kortBildeNr=n=>{const b=kortMotiv(n);return b?b.i.src.length+'/'+(b.u||''):''};
 // Fyller ruta uten å strekke bildet. Et stående bilde i en firkant vises litt over midten, der ansikter og navn er.
