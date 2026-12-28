@@ -13,7 +13,7 @@ const lagret=async p=>{await p.clock.runFor(200);return JSON.parse(await p.evalu
 const dager=p=>lagret(p).then(d=>JSON.stringify(Object.entries(d.days).map(([k,d])=>[k,Object.entries(d.a).map(([n,m])=>[n,+m.toFixed(4)]).sort()]))),okter=(p,n='Alfa')=>lagret(p).then(d=>d.sess.filter(x=>x.n===n).map(x=>[x.s,x.e,+x.m.toFixed(3),x.d||0]));
 await Promise.all([
 async()=>{ // Tallene og kvelden
-  const p=await apne(lag(A),adr(X));let t=await V(p);ok('spillet og lengden er tittelen',/^Alfa, 1 h 30 min/.test(await H(p)),await H(p));ok('dag og klokkeslett',/25 December, 18:00–19:30/.test(await p.t('body')));
+  const p=await apne(lag(A),adr(X));let t=await V(p);ok('spillet og lengden er tittelen',/^Alfa, 1 h 30 min/.test(await H(p)),await H(p));ok('dag og klokkeslett på bildet, ingen undertittel',/25 December, 18:00–19:30/.test(await p.t('.fshp'))&&!await p.locator('#head p').count());
   ok('plassen blant øktene',/2nd.*longest of 3 in Alfa/.test(t),t.slice(0,500));ok('dagene siden sist',/2 days.*Session number 3/.test(t));ok('timene i spillet etterpå og før',/5 h.*3 h 30 min before you started/.test(t),t.slice(0,500));ok('delen av dagens spilling',/56%.*2 h 40 min on Friday/.test(t),t.slice(0,500));
   ok('tre økter på linjen',await p.locator('.afg>button').count()===2&&await p.locator('.afg>b').count()===1);ok('det som sto åpent, uten spillet selv og nuller',(await p.alle('.eoa .el')).join()==='Musikk,Kode',await p.alle('.eoa .el'));
   ok('øktene i spillet, denne er merket',await p.locator('.eos>*').count()===3&&await p.locator('.eos .na').count()===1);await trykk(p,'[data-do=eorad][data-id=mnd]');ok('lengste først i måneden',(await p.alle('.eos>* span')).join()==='2:30,1:30,1:00',await p.alle('.eos>* span'));
