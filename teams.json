@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:05:15Z",
+ "updated": "2026-12-28T23:11:32Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.141.0 on Windows, with song search and the missing games",
-   "updated": "2026-12-28T22:51:22Z",
-   "next": "0.142.0 with a new top of Overview and a page for each game",
-   "version": "0.141.0",
+   "status": "idle",
+   "doing": "0.141.0 is out",
+   "updated": "2026-12-28T23:11:31Z",
    "log": [
+    [
+     "working",
+     "Testing 0.141.0 on Windows, with song search and the missing games",
+     "2026-12-28T22:51:22Z"
+    ],
     [
      "working",
      "Adding missing games to Library in the next version",
@@ -55,11 +58,6 @@
      "idle",
      "0.134.0 is out",
      "2026-12-28T21:06:33Z"
-    ],
-    [
-     "working",
-     "Making songs start in Spotify without it showing up",
-     "2026-12-28T20:42:35Z"
     ]
    ]
   },
