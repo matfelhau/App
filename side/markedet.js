@@ -21,7 +21,7 @@ function lmDag(g,k,s,kast){
   return{u,M,n:kast(k)*LM.EGET+M.n*LM.FELLES,j:(t<.5?-1:1)*(a+(b-a)*(t*2%1)),jm:borte?20:Math.max(90,.6*Math.max(BK.MINUKE,s.E)),h:[]};
 }
 // Svingningen gjennom dagen er delt likt som dagen selv. Ellers ville det lønne seg å kjøpe det som falt mest akkurat nå.
-const lmBit=(o,fro,i)=>{let v=o.M.b.get(i);if(v===undefined){v=bkNorm(o.M.f+i);if(i<4096)o.M.b.set(i,v)}return bkNorm(fro+':'+i)*LM.EGET+v*LM.FELLES};
+const lmBit=(o,fro,i)=>{let v=o.M.b.get(i);if(v===undefined){v=bkNorm(o.M.f+i);if(i<4096)o.M.b.set(i,v)}if(o.F!==fro){o.F=fro;o.H=bkHak(fro+':')}return bkNorm(''+i,o.H)*LM.EGET+v*LM.FELLES};
 const lmNytt=(o,m)=>m>o.jm?o.j*Math.min(1,(m-o.jm)/10):0,lmHopp=(o,f)=>{let v=0;for(const[t,x]of o.h)if(f>t)v+=x*Math.min(1,(f-t)/LM.RAMPE);return v};
 // Minuttene som teller i dag: litt av det du spiller nå, og en syvendedel av den vanlige uken din de siste to ukene.
 const lmVane=(s,m,f,U,T=s.ny?myTell:bkTeller)=>LM.STRAKS*(T(s.w+m,U)-T(s.w,U))+(1-LM.STRAKS)*T(s.w14/Math.max(1,Math.min(13,s.alder))*7,U)/7*f;
@@ -60,7 +60,7 @@ function lmHandle(K,G,L,d,R,økt,spilt,minne,fi){
   const k=key(dayAt(d)),a=+from(k),l=+from(pluss(k,1))-a,nå=Date.now(),q=(g,n)=>K.get(g)?.at(-1-n)??BK.NY;let nr=minne?.nr||0;
   const mon=mandag(a),venter=nå>=utbKl(mon)&&myPaa(pluss(mon,-1))&&L.some(S=>S.ut!==mon);
   if(d||venter||nr<R.length&&a+R[nr][0]*l<=nå){
-    // Utbyttet kommer klokka åtte på mandag, og coins fra spilling samtidig som dine.
+    // Utbyttet kommer mandag klokka GM.UTBKL, og coins fra spilling samtidig som dine.
     const utb=()=>{if(myPaa(pluss(mon,-1)))for(const S of L)if(S.ut!==mon){S.ut=mon;utbAndre(K,S,mon,g=>q(g,d+1))}};
     const tid=!fi&&myPaa(k)?myTid(k,økt):null,faa=(S,c)=>{if(c>S.ink){S.c+=c-S.ink;S.ink=c}};if(!nr)for(const S of L)S.ink=0;
     const M=G.filter(g=>paaBors(K,g,d+1)),bane=new Map,tr=(g,n)=>paaBors(K,g,d+n)?n:0;

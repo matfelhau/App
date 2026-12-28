@@ -23,6 +23,8 @@ const utbMine=(K,g,uke)=>{const sats=utbSats(K,g,uke);return{sats,c:utbSnitt(han
 function utbUke(nå=Date.now()){if(!store.mynt)return'';const m=mandag(nå);return nå<utbKl(m)&&myPaa(pluss(m,-1))?pluss(m,-7):m}
 /* ---------- Utbetalingen ---------- */
 const utbValg=g=>store.mynt?.ug?.[g]||(store.mynt?.uc?'c':'m');
+// Valget følger med når et spill får nytt navn.
+function utbNavn(s,g,n){const V=s.mynt?.ug;if(!V||!has(V,g))return;if(!has(V,n))V[n]=V[g];delete V[g]}
 let utbSist=0;
 function utbSjekk(nå=Date.now()){
   if(demo||!loaded||!store.mynt||nå-utbSist<2e4&&nå>=utbSist)return;utbSist=nå;const m=store.mynt,mon=mandag(nå);if(m.ut===mon||nå<utbKl(mon))return;
