@@ -19,9 +19,32 @@ async function mbLes(fil,maks=1920){
   const i=new Image;i.src=await filTekst(fil);await i.decode();if(i.naturalWidth<40)throw 0;const s=Math.min(1,maks/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.92);
 }
 const mbTom=f=>{MBI.delete(f);desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{})};
+// Bare pågående skrivinger. Et nytt valg på samme nøkkel erstatter den forrige.
+const mbVenter=new Map;
 // Utsnittet i toppen hører til bildet det ble valgt på, så det går ut sammen med det.
-function mbFjern(k){const M={...store.musbild},f=M[k]?.f;delete M[k];if(k[0]==='a'&&!M['t'+k.slice(1)]?.f)delete M['t'+k.slice(1)];if(Object.keys(M).length)store.musbild=M;else delete store.musbild;if(f)mbTom(f)}
-async function mbSkriv(k,bilde,u){const f=`spillbilde-${uid()}.txt`;await desk.fs.writeFile(`${DIR}/${f}`,bilde,'utf8');mbFjern(k);store.musbild={...store.musbild,[k]:{f,u}};save()}
+function mbFjern(k){mbVenter.delete(k);const M={...store.musbild},f=M[k]?.f;delete M[k];if(k[0]==='a'&&!M['t'+k.slice(1)]?.f)delete M['t'+k.slice(1)];if(Object.keys(M).length)store.musbild=M;else delete store.musbild;if(f)mbTom(f)}
+async function mbSkriv(k,bilde,u){
+  const s=store,f=`spillbilde-${uid()}.txt`,gml=mbRad(k),gjelder=()=>store===s&&mbVenter.get(k)===f&&mbRad(k)===gml;
+  mbVenter.set(k,f);
+  try{
+    try{await desk.fs.writeFile(`${DIR}/${f}`,bilde,'utf8')}catch(e){if(gjelder())throw e;return false}
+    if(!gjelder()){mbTom(f);return false}
+    const M={...store.musbild,[k]:{f,u}},t='t'+k.slice(1),topp=M[t];
+    if(k[0]==='a'&&!topp?.f)delete M[t];
+    store.musbild=M;
+    if(!await save()){
+      if(store===s&&mbRad(k)?.f===f){
+        const B={...store.musbild};if(gml)B[k]=gml;else delete B[k];
+        if(k[0]==='a'&&topp&&!B[t])B[t]=topp;
+        if(Object.keys(B).length)store.musbild=B;else delete store.musbild;
+        mbTom(f);throw Error('EIO')
+      }
+      return false
+    }
+    if(gml?.f)mbTom(gml.f);
+    return store===s&&mbVenter.get(k)===f
+  }finally{if(mbVenter.get(k)===f)mbVenter.delete(k)}
+}
 async function mbHent(k){for(let i=0;i<40&&mbBilde(k)===null;i++)await new Promise(r=>setTimeout(r,50))}
 function mbVindu(k){
   if(venterPåFil())return;const har=mbRad(k),bilde=har&&mbBilde(k),a=k[0]!=='b';let U=[...mbU(k)],ny='',d=null;
@@ -36,8 +59,12 @@ function mbVindu(k){
   R.onkeydown=e=>{const p={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(p){e.preventDefault();mot(...p)}};$('mbz').oninput=e=>{U[2]=e.target.value/100;vis()};
   const ferdig=()=>{dlg.close();save();draw()};
   if($('mbx'))$('mbx').onclick=()=>{if(venterPåFil())return;mbFjern(k);ferdig()};
-  $('mbo').onclick=async()=>{if(venterPåFil())return;const u=U.map(v=>Math.round(v*100)/100),gml=mbRad(k);if(!ny){if(gml)store.musbild[k]={...gml,u};return ferdig()}
-    $('mbo').disabled=true;try{await mbSkriv(k,ny,u)}catch(e){$('mbo').disabled=false;$('mber').textContent='Couldn’t save the picture: '+grunn(e);return}ferdig()};
+  $('mbo').onclick=async()=>{if(venterPåFil())return;const u=U.map(v=>Math.round(v*100)/100),gml=mbRad(k);if(!ny){mbVenter.delete(k);if(gml)store.musbild[k]={...gml,u};return ferdig()}
+    const samme=()=>dlg.open&&$('mbr')===R;
+    $('mbo').disabled=true;
+    try{if(!await mbSkriv(k,ny,u))return}catch(e){if(samme()){$('mbo').disabled=false;$('mber').textContent='Couldn’t save the picture: '+grunn(e)}return}
+    if(samme())dlg.close();draw()
+  };
   sett(bilde?bilde.src:'');if(!dlg.open)dlg.showModal();(bilde?R:$('mbf')).focus();
 }
 const MBIDO={mbivelg:mbVindu};
