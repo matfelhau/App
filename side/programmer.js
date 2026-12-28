@@ -11,8 +11,8 @@ function renskTyper(s){
 const typeFeil=v=>!v?'Give the type a name.':v==='+'?'Pick another name.':[...alleTyper(),HIDE].some(c=>[c,visT(c)].some(x=>x.toLowerCase()===v.toLowerCase()))?'There is already a type with that name.':'';
 // Bytter type på et program. Det kan angres, også når programmet ble skjult.
 function settType(n,c){
-  if(!has(store.apps,n)||catOf(n)===c)return draw();const a=store.apps[n],før={c:a.c,u:a.u};Object.assign(a,{c,u:1});const ny=c==='Spill'?oktFraFoer(n):[];save();draw();
-  undone=()=>{oktTilbake(ny);if(has(store.apps,n)){store.apps[n].c=før.c;if(før.u===undefined)delete store.apps[n].u;else store.apps[n].u=før.u}};say(c===HIDE?`${vis(n)} is hidden and not counted.`:`${vis(n)} is in ${visT(c)} now.`,true);
+  if(!has(store.apps,n)||catOf(n)===c)return draw();const a=store.apps[n],før={c:a.c,u:a.u};Object.assign(a,{c,u:1});save();draw();
+  undone=()=>{if(has(store.apps,n)){store.apps[n].c=før.c;if(før.u===undefined)delete store.apps[n].u;else store.apps[n].u=før.u}};say(c===HIDE?`${vis(n)} is hidden and not counted.`:`${vis(n)} is in ${visT(c)} now.`,true);
 }
 function nyType(n){
   const fraDlg=$('dlg').open,E=egneTyper();

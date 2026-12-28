@@ -18,9 +18,10 @@ const sjuDager=()=>`<span class="prk" role="img" aria-label="Last 7 days, games 
 const mestHver=k=>{const T=progTimer(k).filter(([n])=>!filt||catOf(n)===filt);return Array.from({length:24},(_,i)=>{let b=null,m=1;for(const[n,o]of T)if((o[i]||0)>=m){m=o[i];b=n}return b})};
 /* Tallene øverst. Trykk på et tall for å se bare det i dagen din, og pek på det for å se uka og måneden. */
 function dagTall(){
+  let rek;
   const ny=age()<1;
-  const F=(i,h,n,c)=>{const f=c?'c:'+c:'',m=mins(0,f),d=Math.round(m)-Math.round(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),s=sidenTekst(['','Spill','AI'].indexOf(c));
-    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':(c==='Spill'&&igarStrek())||(s?s:P&&P.p===1&&!rekordTekst(f).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f)||(ny?'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'))}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
+  const F=(i,h,n,c)=>{const f=c?'c:'+c:'',m=mins(0,f),d=Math.round(m)-Math.round(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),j=['','Spill','AI'].indexOf(c),s=sidenTekst(j),r=til||s?null:(rek??=rekordDager())[j];
+    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':(c==='Spill'&&igarStrek())||(s?s:P&&P.p===1&&!rekordTekst(f,r).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f,r)||(ny?'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'))}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
   return`<div class="kp">${etFelt([F('monitor','bl','On the PC today',''),F('gamepad-2','gr','Played today','Spill'),F('sparkles','li','AI today','AI'),etSpesFlis('s:rekke')])}</div>`;
 }
 /* Kalenderen. kal er måneden den viser, 'ÅÅÅÅ-MM', eller tom når den er lukket. */
