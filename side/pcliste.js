@@ -76,8 +76,8 @@ function pcNavn(n){
   skjema('Name and icon',`<label class="fld1">Name<input class="in" id="pcnv" maxlength="40" autocomplete="off" value="${esc(nå||ekte)}"></label><p class="m">The program is called ${esc(ekte)}. You can still search for that name.</p><div class="fld1">Icon<div class="pciv" id="pciv" role="group" aria-label="Icon"></div></div>${nå?`<button type="button" class="bt" id="pcekte">Use the real name</button>`:''}`,'Save',()=>sett($('pcnv').value));if(nå)$('pcekte').onclick=()=>sett('');$('pcnv').select();pcIkoner(n,v=>ik=v);
 }
 // Ikonene du kan velge mellom: det programmet har nå, de andre som ligger i programfilen, og et bilde du finner selv.
-async function pcIkoner(n,valgt){
-  const eget=store.apps[n].ik||'',p=store.apps[n].p||'',e=$('pciv'),vanlig=ico(n,'',p,false,true).replace(/ data-prog="[^"]*"/,'');let L=[],nå=eget;
+async function pcIkoner(n,valgt,spill){
+  const eget=spill?spillIk(n):store.apps[n].ik||'',p=spill?spillSti(spill)||'':store.apps[n].p||'',e=$('pciv'),vanlig=ico(n,'',p,!!spill,true).replace(/ data-(prog|spill)="[^"]*"/,'');let L=[],nå=eget;
   const tegn=()=>{if(!e.isConnected)return;e.innerHTML=[['',vanlig,'The usual icon'],...L.map((u,i)=>[u,`<img class="app" src="${u}" alt="">`,`Icon ${i+2}`])].map(([u,h,t])=>`<button type="button" data-ik="${u}" aria-pressed="${u===nå}" aria-label="${t}">${h}</button>`).join('')+`<button type="button" class="bt" id="pcif">${ic('image')}Choose a picture</button>`;$('pcif').onclick=fil};
   const med=u=>{if(u&&!L.includes(u))L.push(u)},velg=u=>{nå=u;valgt(u);tegn()};e.onclick=x=>{const b=x.target.closest('[data-ik]');if(b){velg(b.dataset.ik);[...e.querySelectorAll('[data-ik]')].find(q=>q.dataset.ik===nå)?.focus()}};
   function fil(){const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp,image/x-icon,.ico';f.onchange=async()=>{const a=f.files[0];if(!a)return;const u=URL.createObjectURL(a);try{const i=await pcLite(u);med(i);velg(i)}catch{say('That file isn’t a picture MAYA can read.')}finally{URL.revokeObjectURL(u)}};f.click()}

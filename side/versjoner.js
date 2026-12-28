@@ -4,7 +4,7 @@ let vlVis='',vlSok='',vlAlle=false;
 const VLFORST=15,vlTekst=t=>{const[a,...b]=t.split(/:\s+/);return b.length&&a.length<28?`<b>${esc(a)}:</b> ${esc(b.join(': '))}`:esc(t)};
 function vlTreff(){
   const q=vlSok.trim().toLowerCase(),med=t=>!q||t.toLowerCase().includes(q);
-  return VLOGG.map(x=>{const hel=q&&(x.v.startsWith(q.replace(/^maya\s*/,''))||x.med?.includes(q)),L=k=>vlVis&&vlVis!==k?[]:(x[k]||[]).filter(t=>hel||med(t));return{...x,n:L('n'),r:L('r')}}).filter(x=>x.n.length||x.r.length);
+  return VLOGG.map(x=>{const hel=q&&(x.v.startsWith(q.replace(/^maya\s*/,''))||x.med?.includes(q)),L=k=>vlVis&&vlVis!==k?[]:x[k].filter(t=>hel||med(t));return{...x,n:L('n'),r:L('r')}}).filter(x=>x.n.length||x.r.length);
 }
 const vlDel=(L,t,c,i)=>L.length?`<h4 class="${c}">${ic(i)}${t}</h4><ul>${L.map(x=>`<li>${vlTekst(x)}</li>`).join('')}</ul>`:'';
 function vlListe(){

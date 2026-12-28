@@ -27,7 +27,7 @@ function oktRuter(x){
   if(siste&&l&&lHva(l)==='tid'&&l.lag.length>=3&&l.lag.includes(n)&&x.s>=+from(l.uke)){
     const T=stilling(l,l.uke,'tid'),U=tabell(T.map(t=>({n:t.n,forrige:t.forrige,min:t.n===n?Math.max(0,t.min-x.m):t.min}))),p=T.findIndex(t=>t.n===n),q=U.findIndex(t=>t.n===n),ord=['1st','2nd','3rd'][p]||p+1+'th',a=T[p],o=T[p?p-1:1],d=Math.abs(a.min-o.min);
     R.push(['liga','trophy','or','League',p===q?'Still '+ord:ord,p?`${dur(Math.ceil(Math.max(0,o.min-a.min)+UAVGJORT))} to beat ${esc(o.n)}`:`Now ${dur(d)} ahead of ${esc(o.n)}`])}
-  if(siste&&handler().length&&catOf(n)==='Spill'){const K=kurser();if(K.has(n)){const p=K.get(n).at(-1),ny=nyKurs(key(Date.now())),f=ny?prisBane(K,n,key(x.s),store.sess.filter(y=>y.n===n))(x.s):p-x.m*.1,d=(p/f-1)*100;if(ny?Math.abs(d)>=.05:f>=10&&d>=.05)R.push(['marked',d<0?'trending-down':'trending-up',d<0?'ro':'gr','Game Market',`${d<0?'−':'+'}${Math.abs(d).toFixed(1)}%`,`${ett(naa(K,n))} per share${eier(n)?`, you own ${nf(eier(n))}`:''}`])}}
+  if(siste&&handler().length&&catOf(n)==='Spill'){const K=kurser();if(K.has(n)){const p=K.get(n).at(-1),f=p-x.m*.1;if(f>=10&&p/f>=1.0005)R.push(['marked','trending-up','gr','Game Market',`+${((p/f-1)*100).toFixed(1)}%`,`${ett(naa(K,n))} per share${eier(n)?`, you own ${nf(eier(n))}`:''}`])}}
   const[st,rek]=streak();if(st>1)R.push(['rad','flame','ro','Days in a row',nf(st),st===rek?'This is your record':`Your record is ${fl(rek,'day')}`]);
   const o=k&&nå===før&&over(k.m);if(o)R.push(['neste','layers','bl','Next frame',o[0],`${dur(o[1]*60-Math.round(k.m))} to go`]);
   if(E.length)R.push(['lengst','timer','li','Longest session',dur(Math.max(best,x.m)),`Your longest in ${esc(n)}`]);

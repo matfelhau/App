@@ -4,7 +4,7 @@
 let ldrV='alt',ldrHvem='',ldrAlle=false,ldrMinne=null;
 const LDRTID={alt:'All time',mnd:'Month',uke:'Week'};
 // Hver regel får x: k er dager siden, w er ukedagen, q(g,d) er prisen da dagen for d dager siden var over, og spilt(g,n) er minuttene de siste n dagene før.
-const ldrBest=(G,f)=>{let b=null,v=0;for(const g of G){const x=f(g);if(x!==null&&(b===null||x>v)){b=g;v=x}}return b},ldrOpp=(x,g,n)=>paaBors(x.K,g,x.k+1+n)?x.q(g,x.k+1)/x.q(g,x.k+1+n)-1:null;
+const ldrBest=(G,f)=>{let b=null,v=0;for(const g of G){const x=f(g);if(x!==null&&(b===null||x>v)){b=g;v=x}}return b},ldrOpp=(x,g,n)=>x.q(g,x.k+1+n)>10?x.q(g,x.k+1)/x.q(g,x.k+1+n)-1:null;
 const LDRS=[
   {id:'maya',s:'Follows the fastest riser',n:'MAYA',i:'sparkles',f:'#3f7df6',t:8,r:'Moves everything to the game that rose most yesterday.',gjor(x){const g=ldrBest(x.G,g=>(v=>v>.0005?v:null)(ldrOpp(x,g,1)));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
   {id:'viktor',s:'All in on the most expensive',n:'Viktor',i:'flame',f:'#d9534a',t:18,r:'Goes all in on the most expensive game.',gjor(x){const g=ldrBest(x.G,g=>x.q(g,x.k+1));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
@@ -20,7 +20,7 @@ function ldrDag(K,G,B,S,k,økt){
   const d=dayAt(k),T=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),B.t),nå=Date.now(),q=(g,n)=>K.get(g)?.at(-1-n)??10;
   if(T<=nå){
     const dk=key(d),bane=new Map,p=g=>{if(!bane.has(g))bane.set(g,Math.round(prisBane(K,g,dk,økt(g))(T)*1000)/1000);return bane.get(g)};
-    const x={k,w:d.getDay(),dato:d.getDate(),K,G:G.filter(g=>paaBors(K,g,k+1,10.0005)),E:S.E,S,q,p,c:()=>S.c,sum:()=>S.c+add([...S.E].map(([g,n])=>n*p(g))),
+    const x={k,w:d.getDay(),dato:d.getDate(),G:G.filter(g=>q(g,k+1)>10.0005),E:S.E,S,q,p,c:()=>S.c,sum:()=>S.c+add([...S.E].map(([g,n])=>n*p(g))),
       spilt:(g,n)=>{let s=0;for(let i=1;i<=n;i++)s+=store.days[key(dayAt(k+i))]?.a?.[g]||0;return s},
       kjop:(g,m)=>{const v=p(g),n=Math.floor(Math.min(m,S.c)/v+1e-9);if(n<1)return;const før=S.E.get(g)||0;S.kost[g]=(før*(S.kost[g]||0)+n*v)/(før+n);S.c-=n*v;S.E.set(g,før+n);S.N.push([T,g,n,v])},
       selg:g=>{const n=S.E.get(g),v=p(g);S.c+=n*v;S.E.delete(g);delete S.kost[g];S.N.push([T,g,-n,v])},selgAlt:()=>{for(const g of[...S.E.keys()])x.selg(g)}};B.gjor(x);
