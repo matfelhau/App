@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:35:48Z",
+ "updated": "2026-12-28T21:36:39Z",
  "teams": [
   {
    "id": "development",
@@ -680,9 +680,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "The song row in playlists is fixed and waits for a release",
-   "updated": "2026-12-28T21:25:43Z",
+   "doing": "Song search and playlists that keep playing are built and wait for testing",
+   "updated": "2026-12-28T21:36:29Z",
    "log": [
+    [
+     "waiting",
+     "The song row in playlists is fixed and waits for a release",
+     "2026-12-28T21:25:43Z"
+    ],
     [
      "working",
      "Building a side panel for songs in Music",
@@ -727,11 +732,6 @@
      "working",
      "Fixing small mistakes in PC time and the notifications",
      "2026-12-28T17:51:33Z"
-    ],
-    [
-     "working",
-     "Fixing small bugs in PC time and notifications",
-     "2026-12-28T17:51:28Z"
     ]
    ]
   },
