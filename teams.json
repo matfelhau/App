@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:02:41Z",
+ "updated": "2026-12-28T18:11:08Z",
  "teams": [
   {
    "id": "development",
@@ -661,10 +661,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Fixing small mistakes in PC time and the notifications",
-   "updated": "2026-12-28T17:51:33Z",
+   "status": "waiting",
+   "doing": "Small fixes are ready for testing",
+   "updated": "2026-12-28T18:11:07Z",
    "log": [
+    [
+     "working",
+     "Fixing small mistakes in PC time and the notifications",
+     "2026-12-28T17:51:33Z"
+    ],
     [
      "working",
      "Fixing small bugs in PC time and notifications",
@@ -709,11 +714,6 @@
      "working",
      "Cleaning up open findings",
      "2026-12-28T13:51:21Z"
-    ],
-    [
-     "waiting",
-     "Notifications fixed, waiting for testing",
-     "2026-12-28T13:21:42Z"
     ]
    ]
   }
