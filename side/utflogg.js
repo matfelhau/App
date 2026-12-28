@@ -24,8 +24,9 @@ function utflogg(nå=Date.now()){
     for(const x of F){const id=x.n+'|'+x.s;if(m.F.has(id))continue;m.F.add(id);const N=nyttIOkta(x);if(N.rekord)ulLegg(x.e,'r',x.n,Math.round(x.m),Math.round(N.best));
       if(m.pris?.n===x.n){const p=m.pris.etter,f=m.pris.p;if(p!==undefined&&Math.abs(p-f)>2)ulLegg(x.e,'p',x.n,p,f)}}
   }
-  // Prisen rett før du begynte, og den siste mens du spilte. En ny økt i samme spill innen ti minutter er den samme økta.
-  if(v&&omsettes(v)){const p=()=>{const K=kurser();return K.has(v)?ul1(naa(K,v)):undefined};if(m.pris?.n!==v||m.pris.t&&nå-m.pris.t>=GAP){const q=p();m.pris=q===undefined?null:{n:v,p:q,etter:q}}else m.pris.etter=p()??m.pris.etter;if(m.pris)m.pris.t=nå}
+  // Prisen regnes bare ut når du begynner og når du slutter, aldri mens du spiller. En ny økt i samme spill innen ti minutter er den samme økta.
+  const P=n=>{const K=kurser();return K.has(n)?ul1(naa(K,n)):undefined};if(m.pris&&m.pris.n!==v&&m.pris.gaar){m.pris.etter=P(m.pris.n);m.pris.gaar=false}
+  if(v&&omsettes(v)){if(m.pris?.n!==v||nå-m.pris.t>=GAP){const p=P(v);m.pris=p===undefined?null:{n:v,p}}if(m.pris){m.pris.t=nå;m.pris.gaar=true}}
   m.uke=l?.uke;m.R=R;m.r={tur:r.tur,km:r.km,P:r.P};ulMin=m;
 }
 const ul1=x=>Math.round(x*10)/10;
