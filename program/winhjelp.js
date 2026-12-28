@@ -1,5 +1,5 @@
 // Felles for prøvene som starter hele MAYA: nyttaar-test.js og kopihent-test.js.
-const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),win32=process.platform==='win32';
+const fs=require('fs'),path=require('path'),{execFileSync,spawn}=require('child_process'),win32=process.platform==='win32';
 const J=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 // En kopi av src/ med det som ligger i lageret nå, også når utgaven ikke er pakket ennå, og en liten åpning inn i siden så prøven kan se det den husker.
 function byggSrc(navn,apning){
@@ -13,4 +13,7 @@ function byggSrc(navn,apning){
 const ps=(k,o={})=>execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',k],{encoding:'utf8',...o});
 // Et tomt vindu med navnet til et program.
 const byggExe=(mappe,navn)=>{const f=path.join(mappe,navn+'.exe');ps(`Add-Type -OutputAssembly '${f}' -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="${navn}"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'`);return f};
-module.exports={byggSrc,ps,byggExe,win32,J};
+// Rører musa, og holder programmet med nummeret i foran.txt foran, slik du gjør når du trykker på det. Et vindu startet fra Node legger seg ellers bak.
+const musOgForan=M0=>{fs.writeFileSync(path.join(M0,'mus.ps1'),`Add-Type -Namespace R -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e); [DllImport("user32.dll")] public static extern void keybd_event(byte k,byte s,int f,int e); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();'; $i=0; while($true){ $i++; [R.M]::mouse_event(1,$(if($i%2){40}else{-40}),0,0,0); try{ $n=[IO.File]::ReadAllText('${path.join(M0,'foran.txt')}'); if($n){ $h=(Get-Process -Id $n -ErrorAction Stop).MainWindowHandle; if($h -ne 0 -and [R.M]::GetForegroundWindow() -ne $h){ [R.M]::keybd_event(18,0,0,0); [void][R.M]::SetForegroundWindow($h); [R.M]::keybd_event(18,0,2,0) } } }catch{}; Start-Sleep -Milliseconds 1000 }`);
+  return spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(M0,'mus.ps1')],{stdio:'ignore'})};
+module.exports={byggSrc,ps,byggExe,musOgForan,win32,J};
