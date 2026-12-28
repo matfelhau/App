@@ -24,7 +24,7 @@ function ukSjelden(u,S){
   const A=gameSess(),T=+from(u);for(const x of [...S].sort((a,b)=>b.m-a.m).slice(0,12)){
     if(x.m<45)continue;const F=A.filter(y=>y.n===x.n&&y.s<x.s);if(F.length<5)continue;const y=F.findLast(y=>Math.round(y.m)>=Math.round(x.m));
     // Rekorden i et spill står allerede som New record.
-    if(y&&y.s<T)legg(`Your longest ${esc(vis(x.n))} session since ${naar(dagerSiden(key(y.s)))}`,`${dur(x.m)} on ${fmt(x.s,{weekday:'long'})}`,dagerSiden(key(y.s))-dagerSiden(key(x.s)),F.length-1-F.indexOf(y),['eogaa',mid(x)]);
+    if(y&&y.s<T)legg(`Your longest ${esc(vis(x.n))} session since ${naar(dagerSiden(key(y.s)))}`,`${dur(x.m)} on ${fmt(x.s,{weekday:'long'})}`,dagerSiden(key(y.s))-dagerSiden(key(x.s)),F.length-1-F.indexOf(y),['eogaa',JSON.stringify([x.s,x.n])]);
   }
   return K.sort((a,b)=>b.slo-a.slo)[0]||null;
 }
