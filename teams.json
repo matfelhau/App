@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:00:55Z",
+ "updated": "2026-12-28T18:00:58Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.125.0",
-   "updated": "2026-12-28T18:00:54Z",
-   "version": "0.125.0",
+   "status": "working",
+   "doing": "Testing that open time and played time are right in 0.126.0",
+   "updated": "2026-12-28T18:00:57Z",
+   "version": "0.126.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.125.0",
+     "2026-12-28T18:00:54Z"
+    ],
     [
      "working",
      "A last look at 0.125.0, and time a game is open",
@@ -174,11 +179,6 @@
      "working",
      "Looking over the last parts of 0.123.0 before the Windows run",
      "2026-12-28T16:36:56Z"
-    ],
-    [
-     "working",
-     "0.122.0 passed every test. Trying clock times in AI chats and the new Cards page",
-     "2026-12-28T16:27:41Z"
     ]
    ]
   },
