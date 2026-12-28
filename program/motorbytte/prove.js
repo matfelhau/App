@@ -6,7 +6,7 @@ const LA=process.env.LOCALAPPDATA,APP=LA+'\\Programs\\alt-mulig',EXE=APP+'\\Alt 
 const vent=ms=>new Promise(r=>setTimeout(r,ms)),les=f=>{try{return fs.readFileSync(f,'utf8')}catch{return''}},json=f=>{try{return JSON.parse(les(f))}catch{return{}}},finnes=f=>fs.existsSync(f);
 const til=async(f,s=60,hver=250)=>{for(const t=Date.now();Date.now()-t<s*1e3;){try{const v=await f();if(v)return v}catch{}await vent(hver)}return false};
 let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'::notice::ok ':'::error::FEIL ')+n+(c&&!x?'':' '+(typeof x==='string'?x:JSON.stringify(x))))},si=t=>console.log('     '+t);
-const ps=k=>execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',k],{encoding:'utf8',maxBuffer:1e8}).trim();
+const ps=k=>execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',k+'; exit 0'],{encoding:'utf8',maxBuffer:1e8}).trim();
 const pros=()=>JSON.parse('['+ps(`(Get-CimInstance Win32_Process -Filter "Name='Alt mulig.exe'" | % { [pscustomobject]@{id=$_.ProcessId;c=$_.CommandLine;p=$_.ExecutablePath} | ConvertTo-Json -Compress }) -join ','`)+']').filter(x=>(x.p||'').toLowerCase()===EXE.toLowerCase()),hoved=()=>pros().find(x=>!/--type=/.test(x.c||'')),gaar=()=>/Alt mulig\.exe/.test(execFileSync('tasklist.exe',['/FI','IMAGENAME eq Alt mulig.exe','/FO','CSV','/NH'],{encoding:'utf8'}));
 const motor=(d=APP)=>{try{return ps(`(Get-Item '${d}\\Alt mulig.exe').VersionInfo.ProductVersion`)}catch{return''}},runonce=()=>ps(`(Get-ItemProperty '${RUN}' -ErrorAction SilentlyContinue).'!MAYA-rett'`),state=()=>json(PROG+'\\state.json'),mapper=()=>fs.readdirSync(LA+'\\Programs').filter(n=>/^alt-mulig/i.test(n)).sort();
 // Dreper bare MAYA og installasjonsfilen MAYA har hentet. PowerShell-barna til MAYA stopper selv.
