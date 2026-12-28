@@ -15,6 +15,8 @@ let feil=0;const ok=(n,v,t='')=>{if(!v)feil++;console.log(v?'ok   ':'FAIL ',n,v?
   await les(()=>{BDO.bskjul('zyq2');pcNavnSett('zyq2','Zyqwer Two');location.hash='spill/zyq2'});await p.clock.runFor(400);
   const navn=()=>les(()=>[$('head').querySelector('h1').textContent,faNavn({h:'spill/zyq2'})[0],visX(medNavn('zyq2'))]);
   const N=await navn();ok('overskrift og fane skjuler spillet',N.every(n=>n==='Hidden game'),N);
+  const filter=await les(()=>{const før=[page,sideNavn,bvalg];try{page='spill';sideNavn='';bvalg='skjult';return [faNavn({h:'spill/zyq2'})[0],medSkjulte(()=>visX(medNavn('zyq2')))]}finally{[page,sideNavn,bvalg]=før}});
+  ok('bare listen viser navnet når skjulte spill er framme',filter[0]==='Hidden game'&&filter[1]==='Zyqwer Two',filter);
   const filnavn=()=>les(async()=>{const skriv=desk.fs.writeFile;let navn;desk.fs.writeFile=async f=>{if(f.startsWith('bilde:'))navn=f};try{await DO.kortbilde('zyq2');return navn}finally{desk.fs.writeFile=skriv}});
   const F=await filnavn();ok('lagret kort røper ikke navnet',/^bilde:Hidden game/.test(F),F);
   await les(()=>{store.skjulte=[];draw()});const A=await navn();ok('visning av spillet igjen bruker det nye navnet',A.every(n=>n==='Zyqwer Two'),A);

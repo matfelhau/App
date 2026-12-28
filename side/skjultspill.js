@@ -6,9 +6,11 @@ function skjultSpill(n){
 }
 // Listen over skjulte spill er det ene stedet de har navnet sitt.
 const medSkjulte=f=>{const før=skjVises;skjVises=true;try{return f()}finally{skjVises=før}};
+// Bare medSkjulte slipper gjennom navn. Fanene tegnes også når listen er framme.
+const skjultNavnX=x=>skjultSpill(typeof x.m==='string'&&x.m||x.n);
+const visX=x=>skjultNavnX(x)?SKJULTNAVN:x.n;
 // Bildene fylles inn etter at siden er tegnet, så de spør om listen over skjulte er framme.
-const skjultX=x=>!(page==='spill'&&!sideNavn&&bvalg==='skjult')&&skjultSpill(typeof x.m==='string'&&x.m||x.n);
-const visX=x=>skjultX(x)?SKJULTNAVN:x.n;
+const skjultX=x=>!(page==='spill'&&!sideNavn&&bvalg==='skjult')&&skjultNavnX(x);
 // Varsler fra før spillet ble skjult, har navnet i teksten. Har spillet fått et nytt navn, gjelder både det gamle og det nye. Bare hele ord teller, så «Rust» ikke treffer «Rusty».
 function nevnerSkjult(t){
   if(!store?.skjulte?.length||typeof t!=='string')return false;const ord=/[\p{L}\p{N}]/u;
