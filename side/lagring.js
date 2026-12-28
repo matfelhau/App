@@ -284,9 +284,9 @@ async function load(){
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=await litenLes(t,t===null?null:tolk(t)),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
-  if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
+  if(d)delete d._med;let friskStart=false;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
   if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddDekning(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
-  else if(d)await kopier(d,true,t);
+  else if(d){friskStart=!!d.imported;await kopier(d,true,t)}
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
     k=await finnKopi();if(k){d=k.d;reddDager(d.days);reddOkter(d);reddApps(d);const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
@@ -303,10 +303,33 @@ async function load(){
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
     for(const x of o.sessions||[]){if(!x.n||!(x.m>0)||!x.s)continue;c++;store.sess.push({n:x.n,s:x.s,e:x.s+x.m*6e4,m:x.m});if(!has(store.apps,x.n))store.apps[x.n]={c:'Spill'};for(let t=x.s,slutt=x.s+x.m*6e4;t<slutt;){const neste=Math.min(slutt,new Date(t).setMinutes(60,0,0)),d=day(t),m=(neste-t)/6e4;d.a[x.n]=(has(d.a,x.n)?d.a[x.n]:0)+m;d.h[new Date(t).getHours()]+=m;t=neste}}
     store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Imported ${fl(c,'session')} from Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
-  save();
+  // En import, redning eller gjenoppretting skal fortsatt skrives med en gang.
+  save(friskStart&&starting&&!dirty&&!litenLest&&!litenFinnes&&!kopiFeil?'start':undefined);
 }
+// Den første hele skrivingen kan deles frem til øyeblikksbildet tas.
+// Nye kall (også ved avslutning) slipper den straks gjennom og får samme svar.
+let startKø=null;
 // Svarer true når dataene ligger på disken, ellers false.
 // Andelene i et fond lagres nøyaktig. Ellers ville kursen flyttet seg litt hver gang fila leses inn.
 function lagreTekst(s){const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u)));return JSON.stringify(s,function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v})}
-function save(slag){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await litenSkriv(slag==='minutt');lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying'});return false})}
+function save(slag){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();
+  if(startKø){
+    startKø.klar();
+    if(startKø.s===store)return saving;
+    startKø=null
+  }
+  const kø=slag==='start'?{s:store}:null;
+  if(kø){
+    startKø=kø;
+    kø.vent=new Promise(ok=>{
+      kø.klar=ok;
+      if(globalThis.scheduler?.postTask)scheduler.postTask(ok,{priority:'background',delay:150}).catch(ok);
+      else ok()
+    })
+  }
+  return saving=saving.then(async()=>{
+    if(kø)await kø.vent;
+    try{await desk.fs.mkdir(DIR,{recursive:true})}finally{if(kø&&startKø===kø)startKø=null}
+    if(kø&&kø.s!==store)return false;
+    await litenSkriv(slag==='minutt');lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying'});return false})}
 
