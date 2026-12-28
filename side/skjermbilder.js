@@ -42,7 +42,7 @@ async function sbKjenn(){
       if(await sbNokkel(id)===h){SBR.set(id,h);i=id===o.i?id:i||id}
     }
     // Finnes ikke bildet, kan mappen ligge på en disk som er koblet fra. Et bilde du har skjult, glemmes aldri, for da ville det vist seg igjen. Favoritter og navn ligger stille i et år.
-    if(i?o.i!==i||o.s:!o.s||naa-o.s>=30*864e5)rett.push([h,o,i])
+    if(i?o.i!==i||o.s:!o.s||!o.h&&naa-o.s>=365*864e5)rett.push([h,o,i])
   }
   // Er alt slettet imens, skrives ingenting. Bildene er likevel kjent igjen, så de skjulte forblir skjult.
   if(store!==st)return;
@@ -53,7 +53,7 @@ async function sbKjenn(){
     ny||={...st.bild};
     if(i){ny[h]={...x,i};delete ny[h].s}
     else if(!x.s)ny[h]={...x,s:naa};
-    else if(o.h||naa-o.s<365*864e5)ny[h]=o;else endret=true}x===o)delete ny[h]
+    else if(x===o)delete ny[h]
   }
   if(ny){st.bild=ny;save()}
 }
