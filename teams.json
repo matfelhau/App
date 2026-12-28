@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:14:37Z",
+ "updated": "2026-12-28T19:14:42Z",
  "teams": [
   {
    "id": "development",
@@ -597,10 +597,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Recordings now survive a sudden stop in four more cases, being tested on Windows",
-   "updated": "2026-12-28T19:14:36Z",
+   "status": "working",
+   "doing": "Finding the slowest parts of MAYA and making them faster",
+   "updated": "2026-12-28T19:14:41Z",
+   "next": "Fixes for eight new findings",
    "log": [
+    [
+     "waiting",
+     "Recordings now survive a sudden stop in four more cases, being tested on Windows",
+     "2026-12-28T19:14:36Z"
+    ],
     [
      "working",
      "Finding the slowest parts of MAYA and making them faster",
@@ -645,11 +651,6 @@
      "working",
      "Fixing three small calendar and session bugs, and building a test that plays through a whole year",
      "2026-12-28T16:48:18Z"
-    ],
-    [
-     "working",
-     "Making backups safer: MAYA checks every saved field at startup before it makes a copy",
-     "2026-12-28T16:07:06Z"
     ]
    ]
   },
