@@ -33,7 +33,7 @@ document.addEventListener('change',e=>{const t=e.target;if((t.dataset.app!==unde
   if(t.id==='away'){store.away=+t.value;save()}if(t.id==='measure')toggle()});
 $('msgok').onclick=()=>{fast=null;undone=null;say('')};
 $('undo').onclick=()=>{undone?.();undone=null;save();say('');draw()};
-const toggle=async()=>{if(pauset&&child)return settPause(false);if(child)return halt();if(loaded){store.off=false;save()}return run()};
+const toggle=async()=>{if(pauset&&child)return settPause(false);if(child)return halt();if(loaded){store.off=false;dekValg();save()}return run()};
 $('tb').onclick=async()=>{if(desk?.fs)return toggle();
   try{const r=await desk.install[inst==='installed'?'open':'request']();if(r==='installed')inst=r;if(r==='failed')say('The installation didn’t work. Try again.')}catch(e){say('That didn’t work: '+grunn(e))}status()};
 const route=()=>{const[h,...R]=location.hash.slice(1).split('/'),p=has(GAMLE,h)?GAMLE[h]:h;const førSide=sideNavn;sideNavn='';if(p==='spill'&&R.length)try{sideNavn=decodeURIComponent(R.join('/'))}catch{}if(sideNavn!==førSide)sgNull();page=has(V,p)?p:'oversikt';huskSide();draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
