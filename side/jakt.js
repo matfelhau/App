@@ -1,13 +1,13 @@
 /* Cards: jakten på neste ramme. Ett kort og én dato om gangen. Settes inn foran start.js av build.py. */
 // store.jakt={n: spill, r: rammen det jaktes på, til: 'ÅÅÅÅ-MM-DD'} eller null
 const jHvor=n=>aarets().find(x=>x.n===n),jDag=k=>fmt(from(k),Math.abs(until(k))<300?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'});
-const jakten=()=>{const j=store.jakt;return j&&typeof j==='object'&&typeof j.n==='string'&&RANG.some(r=>r[0]===j.r)&&/^\d{4}-\d\d-\d\d$/.test(j.til)&&jHvor(j.n)?j:null};
+const jakten=()=>{const j=store.jakt;return j&&typeof j==='object'&&typeof j.n==='string'&&RANG.some(r=>r[0]===j.r)&&dekDato(j.til)&&jHvor(j.n)?j:null};
 // Kortet jakten gjelder, er det for året datoen er i. Er det neste år, begynner det på null, og dagene telles fra 1. januar.
 const jSerie=(n,k)=>{const x=jHvor(n),y=k.slice(0,4);if(!x||y===iAar())return x;const s=y<iAar()&&samling(y).find(q=>q.n===n);return{...x,...(s||{m:0,run:0,best:0,long:0,dg:0,ok:0,os:0}),serie:y}},jStart=k=>k.slice(0,4)>iAar()?until(k.slice(0,4)+'-01-01')-1:0;
 // Snittet per uke de siste fire ukene, eller null når MAYA har målt i mindre enn to uker.
 const jFart=n=>{const d=Math.min(28,age()+1);if(d<14)return null;let s=0;for(let k=0;k<d;k++){const a=store.days[key(dayAt(k))]?.a;if(a&&has(a,n))s+=a[n]}return s/d*7};
 // Ukene du er borte, som mandager. De teller ikke når resten fordeles.
-const jFri=j=>Array.isArray(j?.fri)?j.fri.filter(u=>/^\d{4}-\d\d-\d\d$/.test(u)&&mandag(+from(u))===u):[];
+const jFri=j=>Array.isArray(j?.fri)?j.fri.filter(u=>dekDato(u)&&mandag(+from(u))===u):[];
 const jDager=(til,fri=[],s=jStart(til))=>until(til)-s-add(fri.map(u=>Math.max(0,Math.min(until(til),until(u)+6)-Math.max(1+s,until(u))+1)));
 const jTrengs=(igjen,til,fri)=>igjen/Math.max(1,jDager(til,fri)/7); // den siste uka gjelder alt som er igjen
 // Dagen du er framme med n dager til å spille, når de frie ukene hoppes over.

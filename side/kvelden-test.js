@@ -9,7 +9,7 @@ const min=t=>{const h=/(\\d+) h/.exec(t),m=/(\\d+) min/.exec(t);return(h?+h[1]*6
 const adr=x=>'okt/'+x.s+'/'+encodeURIComponent(x.n),H=p=>p.t('h1'),V=p=>p.t('#view'),her=p=>p.evaluate(()=>location.hash),vent=async p=>{for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,25));await p.clock.runFor(120)}};
 const mnyg=async(p,t)=>{await trykk(p,'[data-do=eomer]');await p.locator('#smeny button',{hasText:t}).click();await vent(p)};
 const A=[S('Alfa',dag(6),'19:00',60),S('Alfa',dag(3),'18:00',150),S('Beta',dag(1),'17:00',40),S('Alfa',dag(1),'18:00',90,{ap:{Kode:45,Musikk:80,Alfa:9,Null:0}}),S('Gamma',dag(1),'20:30',30)],X=A[3];
-const lagret=async p=>{await p.clock.runFor(200);return JSON.parse(await p.evaluate(F=>__F[F]||__F[F.replace('AltMulig/','AltMulig/app/')],FIL))};
+const lagret=async p=>{await p.clock.runFor(200);return JSON.parse(await p.evaluate(F=>__F[F]||__lagret(F.replace('AltMulig/','AltMulig/app/')),FIL))};
 const dager=p=>lagret(p).then(d=>JSON.stringify(Object.entries(d.days).map(([k,d])=>[k,Object.entries(d.a).map(([n,m])=>[n,+m.toFixed(4)]).sort()]))),okter=(p,n='Alfa')=>lagret(p).then(d=>d.sess.filter(x=>x.n===n).map(x=>[x.s,x.e,+x.m.toFixed(3),x.d||0]));
 const rent=async p=>!/NaN|Infinity|undefined|null/.test(await V(p)),L0=[S('Alfa',dag(1),'18:40',80),S('Beta',dag(1),'20:10',45),S('Gamma',dag(1),'22:00',150)],b0=L0[0].s/1e3;
 // Sju sanger: to artister, og én i den siste økta. Bilder: to rett etter hverandre, ett etter midnatt, ett dagen etter. Ett klipp.
