@@ -42,6 +42,11 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   ok('#32 en ødelagt pause hentes fra kopien',lik(r({...A(),b:[null]},A()),A()));ok('#32 uten kopi: minuttene står, og pausene er ukjente',(x=>x.m===55&&!('b'in x))(r({...A(),b:[null]})));
   const kort={...A(),e:t(12,30),m:25};ok('#32 en kopi fra midt i økta brukes ikke',r(uten('m'),kort).m===55);ok('#32 pauser som er kortere enn null',r({...A(),b:[[t(12,25),t(12,20)]]}).m===55);
 }
+{ // #44: den samme sangen i to apper
+  const T0=+new Date('2026-12-27T00:00:00+01:00'),store={days:{},sess:[{mu:[0,10,1,20,2,30]}],sanger:[['A','X',0,'','Spotify'],['A','X',0,'','TIDAL'],['A','X']]},f=new Function('store','day','key','from','pauset','dirty',`let moSist=null;const HIDE='-',catOf=()=>'Musikk',sjNokkel=a=>String(a).trim().toLowerCase();`+mellom(les('lytt.js'),'const LYMAKS=','/* ---------- Av og på')+mellom(les('musokt.js'),'function moTom','/* ----------')+';return{lySett,musSlett,lyDag}')(store,()=>store.days.d||={},()=>'d',()=>T0,false,false),lik=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  f.lySett({t:'A',a:'X',p:40,l:200,ap:'Spotify'},T0+1e5);f.lySett({t:'A',a:'X',p:10,l:200,ap:'TIDAL'},T0+2e5);ok('#44 en rad per app',store.lytt.length===2&&store.lytt[1][4]==='TIDAL'&&store.days.d.ly[3]===1,store);ok('#44 men én sang på siden',lik(f.lyDag('d').map(x=>x.i),[0,0]),f.lyDag('d'));
+  f.musSlett(store,['Spotify']);ok('#44 TIDAL står igjen når Spotify slettes',store.days.d.ly.length===3&&store.days.d.ly[0]===1&&store.lytt[1][0]==='A',store);ok('#44 det gamle uten app gjettes ikke bort',lik(store.sess[0].mu,[1,20,2,30]),store);
+}
 { // #21
   const store={};
   const f=new Function('store','medNavn','navnene','likt','vis','skjulteNavn','bibliotek','key','until','mins','DAGMAKS',mellom(les('ukeplan.js'),'const planTid=','// En vanlig økt')+mellom(les('kalplan.js'),'const kalSkjult=','\nfunction planBort')+'\n'+mellom(les('kalplan.js'),'function planBort','\n')+';return{planTid,planSettTid,planPutt,planBort,planEr}')(store,n=>({n,m:n,k:[]}),x=>[x.n.toLowerCase()],n=>n.toLowerCase(),n=>n,()=>new Set,()=>[],key,()=>0,()=>0,9);

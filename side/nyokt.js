@@ -1,7 +1,7 @@
 /* En ny økt i Claude Code eller Codex, skrevet og fulgt i MAYA. Settes inn foran start.js av build.py.
    Panelet er det samme som samtalen (aichat.js). Når den første meldingen er sendt, går det over i samtalen med den nye økta. Mappen velges av programmet, siden får aldri se den. */
 // NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c' eller 'x', sender, feil}
-let NY=null,nyKan=null;const nyW=new Map;
+let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
 const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).slice(0,30).map(p=>{const o=p.O.reduce((a,b)=>b.e>a.e?b:a);return{w:p.w,id:o.id}});
 const nyFinnes=k=>!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
 // fra er en økt i prosjektet. Uten den tas det siste prosjektet du jobbet i.
@@ -9,10 +9,11 @@ async function nyApne(fra){
   if(!own)return;const P=nyProsjekter(),w=fra?aiW2(fra):P[0]?.w,id=fra||P[0]?.id||'';npLukk();acLukk();ayPanel=false;NY={fra:id,w:w||'',k:(id||'x')[0],feil:'',sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf')?.focus();
   try{nyKan=JSON.parse(await desk.fs.readFile('prosjektmulig:'));if(NY&&!nyFinnes(NY.k)&&nyFinnes(NY.k==='c'?'x':'c'))NY.k=NY.k==='c'?'x':'c';nyTegn()}catch{}
 }
-function nyLukk(){if(!NY)return;NY=null;nyTegn();$('aiveny')?.focus({preventScroll:true})}
+let nyUtkast='';
+function nyLukk(){if(!NY)return;nyUtkast=$('nyf')?.value||'';NY=null;nyTegn();$('aiveny')?.focus({preventScroll:true})}
 function nyTegn(){
   let e=$('nyo');if(!NY){e?.remove();return}
-  if(!e){e=document.createElement('aside');e.id='nyo';e.className='acp';e.tabIndex=-1;e.setAttribute('aria-label','New session');e.innerHTML=`<header><h2>New session</h2><button class="bt ikon" data-do="nylukk" aria-label="Close" title="Close">${ic('x')}</button></header><div class="acr"></div><footer><p class="er" id="nyer" role="alert"></p><div class="acf"><textarea id="nyf" rows="3" maxlength="20000" aria-label="Your first message"></textarea><button class="bt bk ikon" data-do="nysend" aria-label="Start" title="Start">${ic('arrow-up')}</button></div><p id="nyu"></p></footer>`;document.body.append(e);acPlass()}
+  if(!e){e=document.createElement('aside');e.id='nyo';e.className='acp';e.tabIndex=-1;e.setAttribute('aria-label','New session');e.innerHTML=`<header><h2>New session</h2><button class="bt ikon" data-do="nylukk" aria-label="Close" title="Close">${ic('x')}</button></header><div class="acr"></div><footer><p class="er" id="nyer" role="alert"></p><div class="acf"><textarea id="nyf" rows="3" maxlength="20000" aria-label="Your first message"></textarea><button class="bt bk ikon" data-do="nysend" aria-label="Start" title="Start">${ic('arrow-up')}</button></div><p id="nyu"></p></footer>`;document.body.append(e);acPlass();$('nyf').value=nyUtkast;nyUtkast=''}
   const P=nyProsjekter(),med=P.some(p=>p.w===NY.w),n=aiProg(NY.k),mangler=!nyFinnes(NY.k),f=document.activeElement?.dataset,h=`<section><h3>Project</h3><div class="nyp">${(med||!NY.w?P:[{w:NY.w,id:NY.fra},...P]).slice(0,8).map(p=>`<button data-do="nypro" data-id="${esc(p.id)}" aria-pressed="${p.w===NY.w}">${aiMerke(p.w)}<span class="el">${esc(p.w)}</span></button>`).join('')}<button data-do="nymappe">${ic('folder-open')}<span class="el">Another folder…</span></button></div></section>
    <section><h3>With</h3><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([k,i])=>`<button data-do="nyk" data-id="${k}" aria-pressed="${NY.k===k}">${ic(i)}${aiProg(k)}</button>`).join('')}</div>${mangler?`<p class="m">${n} was not found on this PC. <a class="under" href="${NY.k==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">How to install it</a></p>`:''}</section>`,R=e.querySelector('.acr');
   if(R.acH!==h){R.acH=h;R.innerHTML=h;if(f?.do)[...R.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true})}
@@ -20,7 +21,9 @@ function nyTegn(){
   $('nyu').innerHTML=NY.sender?`${aySpinn} Starting ${n}…`:`It runs here in MAYA, and asks you here when it needs a yes. ${NY.fra&&/^[cx]/.test(NY.fra)&&NY.fra.length===13?'<button class="under" data-do="nyvindu">Open it in a window instead</button>':''}`;
 }
 // Starter økta og husker hva den heter til loggen er lest. Brukes av New project også.
-async function nyStart(k,fra,tekst,w){let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('ainy:',JSON.stringify({k,fra,tekst}))||'null')||r}catch{}if(r.st==='sender'){if(!/^[cx][0-9a-f]{12}$/.test(r.id))return{st:'feil'};nyW.set(r.id,w);acFor.set(r.id,tekst);acG.add(r.id)}return r}
+async function nyStart(k,fra,tekst,w){let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('ainy:',JSON.stringify({k,fra,tekst}))||'null')||r}catch{}if(r.st==='sender'){if(!/^[cx][0-9a-f]{12}$/.test(r.id))return{st:'feil'};nyW.set(r.id,w);nyFra.set(r.id,{fra,w,k});acFor.set(r.id,tekst);acG.add(r.id)}return r}
+// Døde økta før den rakk å skrive noe, finnes det ingen samtale å vise. Da kommer teksten tilbake i feltet, med den samme mappen.
+function nyTilbake(id,tekst,feil){const N=nyFra.get(id);if(!N)return false;nyFra.delete(id);acG.delete(id);acLukk();NY={...N,feil:`${aiProg(N.k)} stopped before it could start. ${feil?feil+' ':''}Your message is still here.`,sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf').value=tekst;$('nyf').dispatchEvent(new Event('input',{bubbles:true}));$('nyf').focus();return true}
 const nyFeil=(st,k)=>({spill:'MAYA doesn’t start anything while a game is in front.',flyttet:'The folder of this project has been moved. Choose it with Another folder.',uten:`${aiProg(k)} was not found on this PC.`})[st]||`${aiProg(k)} didn’t start. Check that you are signed in to it, and try again.`;
 async function nySend(){
   const t=$('nyf')?.value.trim(),N=NY;if(!t||!N?.fra||N.sender||!nyFinnes(N.k))return;N.sender=true;N.feil='';nyTegn();const r=await nyStart(N.k,N.fra,t,N.w);N.sender=false;

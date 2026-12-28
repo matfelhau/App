@@ -1,0 +1,33 @@
+/* Sanger og lister startet fra MAYA: oppslaget, køen og reglene, uten Spotify. Kjør: node program/sangko-test.js */
+const fs=require('fs'),path=require('path'),os=require('os');let ok=0,feil=0;const t=(n,x,m='')=>{x?ok++:feil++;console.log((x?'ok   ':'FAIL ')+n+(x?'':' '+JSON.stringify(m)))},vent=ms=>new Promise(r=>setTimeout(r,ms));
+const ID=c=>c.repeat(22);
+(async()=>{
+  const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'sk-')),K=[],A=[];let spiller=false,M={s:'ingen'},svar={},nede=false;
+  const lag=()=>require('./src/sangko.js')({fs,path,ARTDIR:path.join(DIR,'artister'),ADRESSE:' ( adresse )',tekst:(x,n=120)=>String(x??'').slice(0,n),spiller:()=>spiller,mus:()=>M,apne:async u=>{A.push(u)},tid:{takt:1,tikk:10,vent:400},
+    nettJson:async(v,u,ua)=>{const q=new URLSearchParams(u.split('?')[1]);K.push([v,q.get('artist_name'),q.get('release_name'),q.get('track_name'),ua]);if(nede)throw Error('NETT: nett');return[{spotify_track_ids:svar[q.get('artist_name')+'|'+q.get('track_name')]||[]}]}});
+  let S=lag();const st=()=>JSON.parse(S.LES['sangko:']()),lenke=x=>S.LES['sanglenke:'](JSON.stringify(x)),gaa=(L,i=0)=>S.SKRIV['sangko:'](JSON.stringify({L,i,id:'l1'})),spill=(t,a,p=0,d=200)=>{M={s:'spiller',t,a,p,d,at:Date.now()}};
+  // Oppslaget
+  svar={'A|En':[ID('1'),'for kort',ID('2')],'Daft Punk, Pharrell Williams, Nile Rodgers|Get Lucky (feat. Pharrell Williams and Nile Rodgers)':[ID('3')],'Q|Sang':[ID('4')],'A|To':[ID('5')],'A|Tre':[ID('6')]};
+  t('finner lenken',await lenke(['En','A','Plata'])===ID('1'));t('adressen sendes med',K[0][4]===' ( adresse )'&&K[0][0]==='labs.api.listenbrainz.org',K[0]);t('albumet sendes først',K[0][2]==='Plata');
+  const n=K.length;await lenke(['En','A','Plata']);t('huskes',K.length===n);t('gjestene fra parentesen',await lenke(['Get Lucky (feat. Pharrell Williams and Nile Rodgers)','Daft Punk',''])===ID('3'));
+  t('uten Remastered',await lenke(['Sang - Remastered 2011','Q','X'])===ID('4'));t('finnes ikke',await lenke(['Ukjent','A',''])==='');t('kjente lenker',S.LES['sanglenker:'](JSON.stringify([['En','A'],['Ukjent','A'],['Ny','A']]))===JSON.stringify([ID('1'),'',null]));
+  nede=true;t('feil på nettet er ikke «finnes ikke»',await lenke(['To','A']).then(()=>false,()=>true)&&S.LES['sanglenker:'](JSON.stringify([['To','A']]))==='[null]');nede=false;
+  const m=K.length;S=lag();t('huskes etter omstart',await lenke(['En','A'])===ID('1')&&K.length===m);
+  spiller=true;t('ingen oppslag i spill',await lenke(['To','A']).then(()=>false,e=>e.message==='SPILL')&&K.length===m);t('starter ikke i spill',gaa([['En','A']])===false&&st().s==='spill'&&!A.length);t('heller ikke en hel liste',await S.SKRIV['spotifyliste:'](ID('x'))===false&&!A.length);spiller=false;
+  // Én sang
+  spill('Gammel','X',50);gaa([['En','A']]);await vent(40);t('åpner sangen',A.join()===`spotify:track:${ID('1')}`&&st().s==='aapnet',[A,st()]);spill('En (feat. B)','A, B');await vent(40);t('ser at den spiller',st().s==='spiller'&&!S.paa(),st());
+  // Åpner bare siden
+  A.length=0;spill('Gammel','X',50);gaa([['En','A']]);await vent(600);t('sier fra når du må trykke Play selv',st().s==='trykk'&&A.length===1&&!S.paa(),[A,st()]);
+  // Feil sang først
+  A.length=0;gaa([['En','A']]);await vent(100);spill('Coveren','Kopiband');await vent(60);t('prøver den neste lenken',A[1]===`spotify:track:${ID('2')}`,A);spill('En','A');await vent(40);t('og husker den som var riktig',await lenke(['En','A'])===ID('2'));
+  // En liste
+  const L=[['En','A'],['Ukjent','A'],['To','A'],['Tre','A']];A.length=0;spill('Gammel','X');gaa(L);await vent(40);spill('En','A',10);await vent(40);t('første i gang',st().s==='spiller'&&st().i===0&&S.paa(),st());
+  M={...M,p:199.3,at:Date.now()};await vent(60);t('neste rett før slutten, og den som mangler hoppes over',A.at(-1)===`spotify:track:${ID('5')}`&&st().i===2&&st().hopp===1,[A,st()]);spill('To','A',195);await vent(30);spill('Noe Spotify valgte','Y');await vent(40);t('Spotify gikk videre selv: neste fra lista',A.at(-1)===`spotify:track:${ID('6')}`,A);
+  spill('Tre','A',100);await vent(40);M={...M,s:'pause'};await vent(60);t('pause midt i er bare pause',S.paa()&&st().i===3);spill('Tre','A',100);await vent(30);const a=A.length;spill('Valgt selv','Z');await vent(40);t('velger du noe annet, slipper MAYA lista',!S.paa()&&st().s==='byttet'&&A.length===a,st());
+  gaa([['To','A'],['Tre','A']]);await vent(30);spill('To','A',198);await vent(30);M={...M,s:'pause',p:199.5};await vent(40);t('stoppet på slutten: neste',A.at(-1)===`spotify:track:${ID('6')}`&&st().i===1);spill('Tre','A',5);await vent(30);spiller=true;await vent(40);t('et spill stopper lista',!S.paa()&&st().s==='spill');spiller=false;
+  gaa([['To','A'],['Tre','A']],1);await vent(30);t('kan begynne midt i',A.at(-1)===`spotify:track:${ID('6')}`);t('stopp',S.SKRIV['sangko:']('')&&!S.paa());
+  gaa([['Ukjent','A']]);await vent(30);t('ukjent sang',st().s==='ukjent');
+  A.length=0;t('hel liste i Spotify',await S.SKRIV['spotifyliste:'](ID('Z'))&&A[0]==='spotify:playlist:'+ID('Z'));t('bare gyldig id',await S.SKRIV['spotifyliste:']('x&calc').then(()=>false,()=>true)&&A.length===1);
+  let f=0;for(const x of['{}','{"L":[["",""]]}','[]'])try{S.SKRIV['sangko:'](x)}catch{f++}t('avviser rot',f===3);
+  S.glem();fs.rmSync(path.join(DIR,'artister'),{recursive:true});t('glemt',S.LES['sanglenker:'](JSON.stringify([['En','A']]))==='[null]');fs.rmSync(DIR,{recursive:true});console.log(`${ok} ok ${feil} feil`);process.exit(feil?1:0)
+})();
