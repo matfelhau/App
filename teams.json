@@ -1,90 +1,364 @@
 {
  "v": 1,
- "updated": "2026-12-28T05:52:00Z",
+ "updated": "2026-12-28T06:31:39Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Testing 0.103.0 on Windows: artist banner, new message field, and hiding or deleting a project",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "0.103.0 is out. Handing the next parts to 0.104.0",
+   "updated": "2026-12-28T06:14:54Z",
+   "log": [
+    [
+     "working",
+     "Testing 0.103.0 on Windows: artist banner, new message field, and hiding or deleting a project",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Putting 0.101.0 together: the microphone, a calendar in Screenshots and tidier Projects",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Testing 0.99.1: faster songs, your own artist pictures and a better playlist window",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Testing 0.99.0 before it goes out",
+     "2026-12-28T03:52:00Z"
+    ]
+   ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Putting 0.104.0 together. 0.102.0 is ready and waiting for approval",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "Version 0.102.0 is out, testing 0.104.0",
+   "updated": "2026-12-28T06:01:43Z",
+   "log": [
+    [
+     "working",
+     "Putting 0.104.0 together. 0.102.0 is ready and waiting for approval",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Building a bar for the game that is running. 0.100.0 is waiting for Testing",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Putting 0.100.0 together with the new icon, Next and Gacha",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Fixing the trade buttons in Game Market and testing the Next page",
+     "2026-12-28T03:52:00Z"
+    ],
+    [
+     "working",
+     "Finishing the Next page and the new Settings search",
+     "2026-12-28T03:46:00Z"
+    ]
+   ]
   },
   {
    "id": "testing",
    "name": "Testing",
    "status": "working",
    "doing": "Testing 0.103.0, starting with deleting a project folder",
-   "updated": "2026-12-28T05:52:00Z"
+   "updated": "2026-12-28T05:52:00Z",
+   "log": [
+    [
+     "working",
+     "Checking 0.100.0, and how every page looks in different window sizes",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Checking 0.99.1 before it goes out",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Checking the clip page, Library and Up next",
+     "2026-12-28T03:52:00Z"
+    ],
+    [
+     "working",
+     "Checking the new PC time pages",
+     "2026-12-28T03:46:00Z"
+    ]
+   ]
   },
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Sketches of celebrations in Game Market are ready",
-   "updated": "2026-12-28T05:52:00Z"
+   "status": "idle",
+   "doing": "Details about each team approved and handed over",
+   "updated": "2026-12-28T06:30:26Z",
+   "log": [
+    [
+     "waiting",
+     "Sketches of celebrations in Game Market are ready",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Comparing the next version with the approved sketches",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Drawing a clearer usage box for Claude and Codex",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Comparing 0.99.0 with the chosen designs",
+     "2026-12-28T03:52:00Z"
+    ],
+    [
+     "idle",
+     "Finished the sketches for the top bar and timeline",
+     "2026-12-28T03:20:00Z"
+    ]
+   ]
   },
   {
    "id": "research",
    "name": "Research",
    "status": "working",
    "doing": "Measuring a new speech model that handles English names better",
-   "updated": "2026-12-28T05:52:00Z"
+   "updated": "2026-12-28T05:52:00Z",
+   "log": [
+    [
+     "working",
+     "Finding out how the microphone can understand English names in Norwegian speech",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Finding free maps for Around the World",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Finding out why Claude gives no usage number",
+     "2026-12-28T03:52:00Z"
+    ],
+    [
+     "idle",
+     "Finished the list of gacha games",
+     "2026-12-28T02:58:00Z"
+    ]
+   ]
   },
   {
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Coordinating the next three releases",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "Planning a storage-only release so no data is lost",
+   "updated": "2026-12-28T06:14:50Z",
+   "log": [
+    [
+     "working",
+     "Coordinating the next three releases",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Coordinating the next releases and sharing out the open bug reports",
+     "2026-12-28T04:51:47Z"
+    ],
+    [
+     "working",
+     "Handing out the next tasks",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "idle",
+     "Handed out the latest tasks",
+     "2026-12-28T02:51:00Z"
+    ]
+   ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Building the new coin balance and dividends in Game Market",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "Building Company in Game Market",
+   "updated": "2026-12-28T06:21:03Z",
+   "log": [
+    [
+     "working",
+     "Building the new coin balance and dividends in Game Market",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "The new Sessions page is built. Running the last tests",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Testing the new Sessions page with a shared timeline",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Starting on the new Sessions page. Gacha is built and waits for testing",
+     "2026-12-28T03:52:00Z"
+    ]
+   ]
   },
   {
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Starting on the League page",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "Building new views in League",
+   "updated": "2026-12-28T05:52:44Z",
+   "log": [
+    [
+     "working",
+     "Starting on the League page",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Testing Library: real icons for more games, and groups you can close",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Testing the new History tab on the page for a game",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Starting on part two of the page for a game",
+     "2026-12-28T03:52:00Z"
+    ]
+   ]
   },
   {
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Starting on the rest of the project page",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "Making MAYA keep every number for later",
+   "updated": "2026-12-28T06:26:18Z",
+   "log": [
+    [
+     "working",
+     "Starting on the rest of the project page",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Linking the Screenshots calendar to the whole evening",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Testing a calendar in Screenshots with every day played",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "working",
+     "Starting on Screenshots. The new clip page is being tested",
+     "2026-12-28T03:52:00Z"
+    ],
+    [
+     "waiting",
+     "The new clip page is built and waits for testing",
+     "2026-12-28T03:44:00Z"
+    ]
+   ]
   },
   {
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Building more ways to make your own graphs in Time and stats",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "Putting programs next to games in Compare",
+   "updated": "2026-12-28T06:12:25Z",
+   "log": [
+    [
+     "working",
+     "Building more ways to make your own graphs in Time and stats",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Building cards for programs, and the back of each card",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "PC time is ready for 0.100.0. Now safer storage of keys, then Cards",
+     "2026-12-28T04:27:00Z"
+    ],
+    [
+     "waiting",
+     "The new PC time pages are built and wait for testing",
+     "2026-12-28T03:50:00Z"
+    ],
+    [
+     "working",
+     "Testing the new PC time overview",
+     "2026-12-28T03:46:00Z"
+    ]
+   ]
   },
   {
    "id": "codex",
    "name": "Codex",
    "status": "working",
    "doing": "First two fixes are out in 0.101.0. Has the next bugs and mini games",
-   "updated": "2026-12-28T05:52:00Z"
+   "updated": "2026-12-28T05:52:00Z",
+   "log": [
+    [
+     "working",
+     "Four deliveries approved. Territory War is being prepared next",
+     "2026-12-28T04:52:00Z"
+    ],
+    [
+     "working",
+     "Fixing a bug it found in how PC history is saved, then Boss of the week",
+     "2026-12-28T04:23:00Z"
+    ]
+   ]
   },
   {
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Building one window for everything automatic in Game Market",
-   "updated": "2026-12-28T05:52:00Z"
+   "doing": "Adding a second speech model as a choice in Settings",
+   "updated": "2026-12-28T06:31:36Z",
+   "log": [
+    [
+     "working",
+     "Building one window for everything automatic in Game Market",
+     "2026-12-28T05:52:00Z"
+    ],
+    [
+     "working",
+     "Building the new message field for AI sessions",
+     "2026-12-28T04:51:45Z"
+    ],
+    [
+     "idle",
+     "The microphone button is built and waits for a version",
+     "2026-12-28T04:21:00Z"
+    ],
+    [
+     "working",
+     "Building the microphone button for the chat",
+     "2026-12-28T03:52:00Z"
+    ]
+   ]
   }
  ]
 }
