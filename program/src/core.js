@@ -66,15 +66,16 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
+  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js'].some(n=>next.files[n]!==bundle.files[n]);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
-    if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(next.files['core.js']!==bundle.files['core.js'])return restart(vis);
+    if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
     killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
     watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
-  const quiet=async()=>{if(!next||quitting||spillApent||opptak?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
-    if(win.isFocused()||next.files['core.js']!==bundle.files['core.js'])return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
+  const quiet=async()=>{if(!next||quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
+    if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
   app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt()]).catch(()=>{}).then(()=>{flushed=true;killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
@@ -442,7 +443,7 @@ while($true){
   const aiAgenter=async f=>{const m=path.join(f.slice(0,-6),'subagents');try{return(await fs.promises.readdir(m,{recursive:true})).filter(n=>/^agent-[\w-]{1,80}\.jsonl$/.test(path.basename(n))).map(n=>path.join(m,n))}catch{return[]}};
   // Statusen fra Claude Code selv, høyst hvert 15. sekund. Eldre utgaver kjenner ikke valget, og da holder loggen. Det koster ingenting av kvoten.
   let aiStatT=0,aiStat=null,aiStatG=null;
-  const aiStatus=()=>{if(aiStatG)return aiStatG;if(Date.now()-aiStatT<(aiStat===null&&aiStatT?6e5:15e3))return aiStat;const d=finnProgram('claude');if(!d){aiStatT=Date.now();return aiStat=null}
+  const aiStatus=fersk=>{if(aiStatG)return fersk?aiStatG.then(()=>aiStatus(true)):aiStatG;if(!fersk&&Date.now()-aiStatT<(aiStat===null&&aiStatT?6e5:15e3))return aiStat;const d=finnProgram('claude');if(!d){aiStatT=Date.now();return aiStat=null}
     return aiStatG=new Promise(ja=>{const env={...process.env,NoDefaultCurrentDirectoryInExePath:'1',PATH:(process.env.PATH||'')+path.delimiter+d},exe=path.join(d,win32?'claude.exe':'claude'),direkte=fs.existsSync(exe),K=['agents','--json','--all'];let ut='';
       const p=direkte?spawn(exe,K,{cwd:DIR,env,windowsHide:true,stdio:['ignore','pipe','ignore']}):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),['/d','/c','claude',...K],{cwd:DIR,env,windowsHide:true,stdio:['ignore','pipe','ignore']}),v=setTimeout(()=>p.kill(),12e3);
       p.stdout.setEncoding('utf8');p.stdout.on('data',x=>{ut+=x;if(ut.length>4e6)p.kill()});const slutt=()=>{clearTimeout(v);aiStatT=Date.now();let L=null;try{L=JSON.parse(ut)}catch{}aiStat=Array.isArray(L)?L.filter(x=>x&&typeof x==='object').slice(0,300):null;aiStatG=null;ja(aiStat)};p.on('error',slutt);p.on('close',slutt)})};
@@ -583,6 +584,7 @@ while($true){
     await fs.promises.mkdir(M,{recursive:true});for(const g of await mineKopier(M,true))await fs.promises.rm(path.join(M,g),{force:true});await fs.promises.copyFile(path.join(DATA,'data.json'),f+'.tmp');await fs.promises.rename(f+'.tmp',f);
     for(const g of(await mineKopier(M)).slice(0,-7))await fs.promises.rm(path.join(M,g),{force:true});return true};
   const special=(p,d)=>{
+    if(aichat&&Object.hasOwn(aichat.SKRIV,p))return aichat.SKRIV[p](String(d));
     if(p==='gjem:'){win.hide();return true}
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
@@ -616,10 +618,13 @@ while($true){
   let opptak=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['opptak.js'])(m,require,process);
     opptak=m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),kode:bundle.files['opptak.cs'],videoer:()=>dev?path.join(HOME,'Videos'):app.getPath('videos'),bilder:()=>dev?path.join(HOME,'Pictures'):app.getPath('pictures'),nedlastinger:ned,papirkurv:f=>shell.trashItem(f),vis:f=>shell.showItemInFolder(f),apne:f=>shell.openPath(f),pip:()=>shell.beep(),si:t=>side('opptak',t),taster:()=>tastReg(),...(dev?global.__opptak||{}:{})})}catch(e){console.error('opptak',e)}
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
+  // Skrive og svare på AI-siden. Også i sin egen fil, av samme grunn.
+  let aichat=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['aichat.js'])(m,require,process);aichat=m.exports({fs,path,spawn,http:require('http'),crypto:require('crypto'),DIR,HOME,win32,finnProgram,logg:aiLogg,erMappe,status:aiStatus,spiller:()=>spiller})}catch(e){console.error('aichat',e)}
+  const lesAichat=p=>{const i=p.indexOf(':')+1,f=aichat&&Object.hasOwn(aichat.LES,p.slice(0,i))&&aichat.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
-    read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
+    read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
