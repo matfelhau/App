@@ -1,14 +1,17 @@
 /* Boksen som kommer når du peker på en rad eller en fane, eller trykker på et tall. Én boks for hele appen. Settes inn foran start.js av build.py. */
 // Står boksen fast, er den åpnet med et trykk, og den lukkes med Escape eller et trykk utenfor.
-let tittVed='',tittFast=false,tittOm=0;
+let tittVed='',tittFast=false,tittOm=0,tittRad=null;
 const tittBort=()=>{clearTimeout(tittOm);tittVed='';tittFast=false;const b=$('titt');if(b){b.hidden=true;if(b.popover)b.removeAttribute('popover')}};
 // side: ved siden av i stedet for under, når det er plass. I et vindu som ligger øverst, må boksen løftes over det.
+// Boksen dekker aldri linjen nederst.
+const boksBunn=()=>{const r=document.querySelector('#slin:not([hidden])')?.getBoundingClientRect();return r?.height&&r.top>innerHeight/2?r.top:innerHeight};
 function tittVis(e,id,html,fast=false,side=false){
   clearTimeout(tittOm);let b=$('titt');if(!html)return tittBort();if(!b){b=document.createElement('div');b.id='titt';b.className='meny';document.body.append(b)}
-  b.innerHTML=html;b.hidden=false;b.classList.toggle('fast',fast);if(e.closest('dialog')){b.popover='manual';b.showPopover()}else if(b.popover)b.removeAttribute('popover');tittVed=id;tittFast=fast;const r=e.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
-  b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';b.style.top=(r.bottom+6+h>innerHeight-8&&r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';
+  b.innerHTML=html;b.hidden=false;b.classList.toggle('fast',fast);if(e.closest('dialog')){b.popover='manual';b.showPopover()}else if(b.popover)b.removeAttribute('popover');tittVed=id;tittFast=fast;// I en liste er det hele raden boksen skal ligge ved siden av, så den ikke dekker tallene i den.
+  tittRad=side?e.closest('li,tr'):null;const r=(tittRad||e).getBoundingClientRect(),bunn=boksBunn(),w=b.offsetWidth,h=b.offsetHeight;
+  b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';b.style.top=(r.bottom+6+h>bunn-8&&r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';
   const høyre=r.right+10+w<=innerWidth-8,venstre=r.left-w-10>=8;b.classList.toggle('under',!høyre&&!venstre);
-  if(side&&(høyre||venstre)){b.style.left=(høyre?r.right+10:r.left-w-10)+'px';b.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top))+'px'}
+  if(side&&(høyre||venstre)){b.style.left=(høyre?r.right+10:r.left-w-10)+'px';b.style.top=Math.max(8,Math.min(bunn-h-8,r.top))+'px'}
 }
 // Den felles formen: ikonet til venstre, navnet og tallet på første linje, det lille under, så en tynn linje og merkene.
 const boksTopp=(ikon,navn,tall,under='')=>`<div class="bxh">${ikon}<b class="el">${navn}</b><strong>${tall}</strong>${under?`<span class="m">${under}</span>`:''}</div>`,boksMerker=L=>L.length?`<div class="bxm">${L.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'';
@@ -41,7 +44,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tittVed&&!$('titt')
 function faneTitt(k){
   const rad=(a,b,c='')=>`<div class="ttr"><span>${a}</span><b class="${c}">${b}</b></div>`,sp=(n,v,i)=>`<div class="ttr">${i?`<em>${i}</em>`:''}${ico(n)}<span class="el">${esc(vis(n))}</span><b>${v}</b></div>`,topp=t=>`<h6>${t}</h6>`,tom=t=>`<p class="m">${t}</p>`;
   if(k==='league'){const l=liga();if(!l||l.lag.length<3)return topp('League')+tom('Starts when you have three games.');const h=lHva(l),T=stilling(l,l.uke);return topp('This week')+T.slice(0,3).map((x,i)=>sp(x.n,LHVA[h][4](x.val),i+1)).join('')}
-  if(k==='market'){const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&!mkSkjult(g));if(!G.length)return topp('Game Market')+tom('Prices appear when you have played.');const V=verdi(K),i=g=>K.get(g).at(-2)??10,b=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a))[0];return topp('Your coins')+rad('You have',nf(V))+rad('Your place',(D=>`${ldrNr(D.plass)} of ${D.R.length}`)(ldrTavle(K)))+rad('To spend',nf(ubrukt()))+`<div class="ttr">${ico(b)}<span class="el">${esc(vis(b))}</span><b>${pst(naa(K,b),i(b))}</b></div>`}
+  if(k==='market'){const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&!mkSkjult(g));if(!G.length)return topp('Game Market')+tom('Prices appear when you have played.');const V=verdi(K),i=g=>K.get(g).at(-2)??10,b=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a))[0];return topp('Your coins')+(o=>rad('To spend',nf(o.u))+rad(o.f>0?'In shares and Company':'In shares',nf(o.a+o.f))+rad('In all',nf(V)))(cnHar(K))+rad('Your place',(D=>`${ldrNr(D.plass)} of ${D.R.length}`)(ldrTavle(K)))+`<div class="ttr">${ico(b)}<span class="el">${esc(vis(b))}</span><b>${pst(naa(K,b),i(b))}</b></div>`}
   if(k==='fantasy'){const A=bibliotek(),f=fantasy(A);if(!f.lag.length)return topp('Fantasy')+tom('Pick five games to start.');const P=fPer(A,f.lag,f.uke);return topp('This week')+rad('Points',nf(add(P)))+f.lag.map((n,i)=>({n,p:P[i]})).sort((a,b)=>b.p-a.p).slice(0,3).map(x=>sp(x.n,nf(x.p))).join('')}
   const m=veVei().m,r=reise(m);return topp('World')+rad(r.tur?'This trip':'Travelled',`${ned0(r.km)} of ${nf(r.P.at(-1)[1])} km`)+rad('Next stop',r.neste)+tom(`${opp0(r.igjen)} km away`);
 }
