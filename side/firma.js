@@ -73,8 +73,10 @@ function fiBy(){
   const bred=$('main').clientWidth||900,smal=innerWidth<=600,u=Math.min(bred-(smal?8:56),smal?1e9:W/H*500)/W,hø=(smal?33:40)/u,L=[];
   for(const x of R){if(x.k==='park'||x.k.startsWith('hk'))continue;const s=x.b?fiAapen(x.b)?C>3&&smal?'':fiKort(fiVanlig(x.b)):smal?'':'Opens tomorrow':'Build',q=x.b?1:0;x.sx=x.x+(q?x.t[1]?-.8:1:0);x.sy=q?x.Y+(x.k==='bygg'?.75:.4):x.y+.3;x.sb=(s?(smal?46:56)+s.length*(smal?7:8):smal?34:44)/u;L.push(x)}
   L.sort((a,b)=>b.sy-a.sy);for(let i=1;i<L.length;i++)for(let n=0,j=0;j<i&&n<40;j++){const a=L[i],b=L[j];if(Math.abs(a.sx-b.sx)<(a.sb+b.sb)/2&&Math.abs(a.sy-b.sy)<hø){a.sy=b.sy-hø;j=-1;n++}}
+  // Et skilt som er løftet over byen, får plass under navnet og tallet.
+  const over=Math.max(0,...L.map(x=>y0+hø-x.sy))/W*100;
   const uke=add(B.map(fiVanlig))-add(fiFolk().map(fiLonn));
-  return`<section class="fzh"><div class="fzt"><button data-do="finavn" aria-label="Change the name"><h2>${esc(store.firma?.n||'Your company')}</h2>${ic('pencil')}</button><span>${B.length} of ${T} plots</span></div>${B.length?`<div class="fzs"><b>${uke<0?'−':'+'}${mtal(Math.abs(uke))}</b><span>coins a week</span></div>`:''}<div class="fzby ${C>3?'fzmange':''}" style="--r:${nf2(W/H)}">${b('brett'+C,0,br[0],br[1],br)}${R.map(x=>b(x.k,x.f,x.X,x.Y,x.v)).join('')}${R.map(pin).join('')}</div></section>`;
+  return`<section class="fzh"><div class="fzt"><button data-do="finavn" aria-label="Change the name"><h2>${esc(store.firma?.n||'Your company')}</h2>${ic('pencil')}</button><span>${B.length} of ${T} plots</span></div>${B.length?`<div class="fzs"><b>${uke<0?'−':'+'}${mtal(Math.abs(uke))}</b><span>coins a week</span></div>`:''}<div class="fzby ${C>3?'fzmange':''}" style="--r:${nf2(W/H)};--o:${nf2(over)}">${b('brett'+C,0,br[0],br[1],br)}${R.map(x=>b(x.k,x.f,x.X,x.Y,x.v)).join('')}${R.map(pin).join('')}</div></section>`;
 }
 /* ---------- Siden ---------- */
 const fiKnapp=(gjor,id,t,pris,av)=>`<button class="bt" data-do="${gjor}" data-id="${id}" ${av||pris>ubrukt()+1e-6?'disabled':''}>${t}<em>${ic('coins')}${fiKort(pris)}</em></button>`;
