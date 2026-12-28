@@ -31,6 +31,8 @@ function chart(f,title){
   return hdr(title,overVanlig(B,D)||(egen?`Per ${u}, ${plab()}`:`Per ${u}, last ${B.filter(b=>!b.no).length} ${u}s`),grafKnapper(velg))+(g==='m'&&!egen?enderPaa(f):'')+(FL?`<div class="lg2">${FL}</div>`:'')+(D.G.v==='l'?grafListe(B,null,[egen?plab():{d:'Day',u:'Week',m:'Month'}[g]]):gtLinje(B,D)+(gtFire(B,D)||plot(B,{d:'dag',u:'the week before',m:'the month before'}[g],g==='d'?pcMerke(B,D.x,m=>100-m/plotTopp(B,D)*100):'',Object.assign(D,{topp}))))+zoomStripe(f);
 }
 const klok=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+// Når en økt sluttet. Varte den et døgn eller mer, står datoen også, ellers ser den ut som noen timer.
+const klokE=x=>klok(x.e)+(x.e-x.s>=864e5?' on '+fmt(x.e,SH):'');
 const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<1440?dur(m)+' ago':fmt(t,SH)};
 const near=k=>k<=0?'Today':k===1?'Yesterday':fmt(dayAt(k),dayAt(k).getFullYear()===new Date().getFullYear()?SH:{...SH,year:'numeric'}),nearT=t=>near(-until(key(t)));
 const playing=()=>cur&&catOf(cur.n)==='Spill'?cur:null;
