@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:00:26Z",
+ "updated": "2026-12-28T21:00:29Z",
  "teams": [
   {
    "id": "development",
@@ -624,9 +624,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Pages no longer redraw when nothing has changed, being checked",
-   "updated": "2026-12-28T21:00:24Z",
+   "doing": "Newer AI sessions are kept when a date is damaged, being checked",
+   "updated": "2026-12-28T21:00:29Z",
    "log": [
+    [
+     "waiting",
+     "Pages no longer redraw when nothing has changed, being checked",
+     "2026-12-28T21:00:24Z"
+    ],
     [
      "working",
      "Making MAYA leave a page alone when nothing on it has changed",
@@ -671,11 +676,6 @@
      "working",
      "Fixing recordings that could be lost when MAYA closes too soon",
      "2026-12-28T17:50:16Z"
-    ],
-    [
-     "working",
-     "Fixing four small bugs in music, clips and the AI page",
-     "2026-12-28T17:49:25Z"
     ]
    ]
   },
