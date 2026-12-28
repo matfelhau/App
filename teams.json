@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:05:29Z",
+ "updated": "2026-12-28T16:07:47Z",
  "teams": [
   {
    "id": "development",
@@ -128,11 +128,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Going through every page of 0.121.0, also on Windows",
-   "updated": "2026-12-28T15:51:50Z",
-   "next": "Deleting the time for one game",
-   "version": "0.121.0",
+   "doing": "Trying a safer way to save: sudden shutdowns, and whether every number is still there",
+   "updated": "2026-12-28T16:06:48Z",
+   "version": "0.122.0",
    "log": [
+    [
+     "working",
+     "Going through every page of 0.121.0, also on Windows",
+     "2026-12-28T15:51:50Z"
+    ],
     [
      "working",
      "Approved 0.119.0. Testing a whole year in Arcade",
@@ -177,11 +181,6 @@
      "working",
      "Testing Company in Game Market. 0.104.1 and 0.106.0 are approved",
      "2026-12-28T06:51:45Z"
-    ],
-    [
-     "working",
-     "Testing 0.103.0, starting with deleting a project folder",
-     "2026-12-28T05:52:00Z"
     ]
    ]
   },
@@ -606,11 +605,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Testing safer saving and a check of every saved number on Windows",
-   "updated": "2026-12-28T15:51:50Z",
-   "next": "Fix what the tests find",
-   "version": "0.122.0",
+   "doing": "Making backups safer: MAYA checks every saved field at startup before it makes a copy",
+   "updated": "2026-12-28T16:07:06Z",
+   "next": "Minecraft worlds copied twice, and backups when you change disk",
    "log": [
+    [
+     "working",
+     "Testing safer saving and a check of every saved number on Windows",
+     "2026-12-28T15:51:50Z"
+    ],
     [
      "working",
      "Fixing three ways data could be lost, before the safer saving goes out",
@@ -655,11 +658,6 @@
      "working",
      "Building Around the World and Territory War in the cloud",
      "2026-12-28T06:51:34Z"
-    ],
-    [
-     "working",
-     "First two fixes are out in 0.101.0. Has the next bugs and mini games",
-     "2026-12-28T05:52:00Z"
     ]
    ]
   },
