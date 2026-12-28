@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:20:04Z",
+ "updated": "2026-12-28T19:29:45Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "The big statistics page is with Test and Ideas",
-   "updated": "2026-12-28T19:01:48Z",
+   "status": "waiting",
+   "doing": "The big statistics page is ready and waits for the next release",
+   "updated": "2026-12-28T19:29:45Z",
    "log": [
+    [
+     "working",
+     "The big statistics page is with Test and Ideas",
+     "2026-12-28T19:01:48Z"
+    ],
     [
      "working",
      "Putting the big statistics page together from every team",
@@ -112,11 +117,6 @@
      "working",
      "Tidying up Overview",
      "2026-12-28T15:16:48Z"
-    ],
-    [
-     "working",
-     "Rows in Sessions and the game card are fixed. Running all the tests",
-     "2026-12-28T14:51:28Z"
     ]
    ]
   },
