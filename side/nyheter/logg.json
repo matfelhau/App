@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.104.1",
+  "d": "2026-12-28T06:50Z",
+  "n": [
+   "Press a team under Now in AI to see what it does next, which version it works on, and what it did before"
+  ],
+  "r": [
+   "Helpers that Codex starts are counted with the session they belong to, not as sessions of their own",
+   "The first message in an AI session is only shown once",
+   "Older sessions in Projects show their names"
+  ]
+ },
+ {
   "v": "0.104.0",
   "d": "2026-12-28T06:21Z",
   "n": [
