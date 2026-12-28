@@ -30,6 +30,21 @@ jobs:
           grep -q "save('minutt')" ny/side/maling.js
           for d in ny gml; do (cd $d/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js); done
           cd p/program && npm i --no-save playwright@1.56.1
+      # Spillet klikker på sitt eget vindu, ellers regner Windows maskinen som forlatt, og MAYA teller ingen minutter.
       - shell: powershell
-        run: Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Liksom-spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+        run: |
+          $k = @"
+          using System; using System.Drawing; using System.Runtime.InteropServices; using System.Windows.Forms;
+          public class P {
+            [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+            [STAThread] public static void Main() {
+              Form f = new Form(); f.Text = "Liksom-spill"; f.TopMost = true; f.StartPosition = FormStartPosition.Manual; f.Location = new Point(20, 20);
+              Timer t = new Timer(); t.Interval = 5000;
+              t.Tick += delegate { Point p = f.PointToScreen(new Point(100, 100)); SetCursorPos(p.X, p.Y); mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); };
+              f.Shown += delegate { f.Activate(); t.Start(); }; Application.Run(f);
+            }
+          }
+          "@
+          Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition $k
       - run: node p/program/litenfil-app-test.js ny/program gml/program ${{ matrix.del }}
