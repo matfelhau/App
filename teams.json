@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:37:52Z",
+ "updated": "2026-12-28T16:46:02Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Looking over the last parts of 0.123.0 before the Windows run",
-   "updated": "2026-12-28T16:36:56Z",
+   "doing": "Testing 0.123.0 on Windows: all pages look right, waiting for the last runs",
+   "updated": "2026-12-28T16:46:02Z",
+   "next": "0.124.0 with the new storage",
    "version": "0.123.0",
    "log": [
+    [
+     "working",
+     "Looking over the last parts of 0.123.0 before the Windows run",
+     "2026-12-28T16:36:56Z"
+    ],
     [
      "working",
      "0.122.0 passed every test. Trying clock times in AI chats and the new Cards page",
@@ -174,11 +180,6 @@
      "working",
      "Testing cheaper tracking on Windows. 0.112.0 and 0.113.0 are approved",
      "2026-12-28T10:52:01Z"
-    ],
-    [
-     "working",
-     "Testing 0.112.0 and Boss of the week",
-     "2026-12-28T09:51:58Z"
     ]
    ]
   },
