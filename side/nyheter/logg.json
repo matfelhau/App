@@ -1,5 +1,42 @@
 [
  {
+  "v": "0.102.0",
+  "d": "2026-12-28T05:07Z",
+  "n": [
+   "The game you have open is at the top of every page, with a red dot when it is recorded. Press it to save the last minutes, stop or start recording the session, or go back to the game",
+   "Connections in Settings has every service in one place: Steam, Twitch, Torn, Minecraft, music, Claude and Codex, and what is sent without signing in",
+   "Your evening as one line: games, songs, clips and pictures",
+   "Sessions has its views at the top, with Habits, and you can type a date to go to it",
+   "Your week shows your sessions with pictures, your projects, the rarest things you did, and a suggestion for next week",
+   "Each game's page has History: when you play, long sessions, how fast you come back, and what it has won",
+   "The groups in Library close and open with one press, and MAYA remembers it"
+  ],
+  "r": [
+   "The game stays at the top when you switch between it and MAYA, also Honkai: Star Rail",
+   "Honkai: Star Rail and other games from HoYoPlay have their real icon",
+   "The times in Your games are in line and written the same way",
+   "The message on an empty page is in the middle",
+   "League shows the podium from the first day of the week",
+   "Long names in Your week no longer cover the time",
+   "The choices for the calendar in Up next, Library and the right-click menu are now in Settings, Pages",
+   "Your keys are ready for the next version of the engine MAYA runs on"
+  ]
+ },
+ {
+  "v": "0.101.0",
+  "d": "2026-12-28T04:47Z",
+  "n": [
+   "Speak your messages on the AI page: press the microphone, talk, and press it again. MAYA writes it down in Norwegian on this PC, and you can change it before you send it. The first time it downloads 1.1 GB",
+   "The calendar in Screenshots has every day you played, with pictures, clips and sessions"
+  ],
+  "r": [
+   "The line for Claude and Codex next to the tabs changes colour as you run low, and the box behind it is new",
+   "The grey field when you point at a row in Built this week has room on both sides, and the projects have room under the search",
+   "All the tabs at the top show in narrower windows, like Playlists in Music and Long term on PC time",
+   "The rule about Codex in New project fits how Codex works now"
+  ]
+ },
+ {
   "v": "0.100.0",
   "d": "2026-12-28T04:39Z",
   "n": [
@@ -40,7 +77,7 @@
    "The title on Your week was cut off",
    "A button in Library did nothing when no games were installed"
   ],
-  "d": "2026-12-28T04:21Z"
+  "d": "2026-12-28T04:32Z"
  },
  {
   "v": "0.99.0",

@@ -57,12 +57,10 @@ function tnSkjema(){
     catch(x){if(!$('tne'))return;$('tne').hidden=false;$('tne').textContent=TNFEIL[tnKode(x)];g.disabled=false;g.textContent='Connect'}};
   if(!$('dlg').open)$('dlg').showModal();
 }
-// Delen «Torn» i Settings: nøkkelen, og hva du får beskjed om. Uten tall fra Torn står grensene i prosent.
+// Delen «Torn» i Settings: hva du får beskjed om. Vises når Torn er koblet til, og det gjøres i Connections. Uten tall fra Torn står grensene i prosent.
 function tnDel(P,row,sw,btn){
-  const niva=esc((tnInfo.niva||'').replace(' Access','').toLowerCase()||'saved'),K=row('Your key',tnHar?`Connected with a ${niva} key, stored encrypted on this PC and sent only to Torn${tnD&&!(tnD.p&&tnD.bs)?`. It doesn’t give ${ogListe([...(tnD.p?[]:['money','points']),...(tnD.bs?[]:['battle stats'])])}`:''}`:tnFeil==='nokkel'?TNFEIL.nokkel:'Not connected. MAYA only reads, and you do everything in Torn yourself',tnHar?btn('Open the page','tnside')+btn('Remove key','tnglem'):btn('Connect','tnkoble','bk'));
-  if(!tnHar)return P('Torn','The browser game',[K]);
   const B=tnD?.b||{},V=vValg('torn');
-  return P('Torn','The browser game',[K,row('Notifications',V.m||V.w?'Energy, nerve, happy and life wait until you are home':'All notifications from Torn are off',btn('In MAYA or from Windows','tnbjelle')),
+  return P('Torn','The browser game',[row('Notifications',V.m||V.w?'Energy, nerve, happy and life wait until you are home':'All notifications from Torn are off',btn('In MAYA or from Windows','tnbjelle')),
     ...TNBAR.filter(([k])=>!tnD||B[k]).map(([k,n])=>row(n,'',sel('tnm-'+k,tnS().naar?.[k]||'',[['','When full'],...[75,50,25].map(p=>[p,B[k]?`From ${nf(Math.ceil(B[k][1]*p/100))}`:`From ${p}%`])],n+', tell me')+sw('tn-'+k,tnPaa(k)),'tn-'+k)),
     ...TNSI.filter(([k])=>!tnD||(k==='land'?tnD.r:k==='oc'?tnD.o!==null:tnD.c)).map(([k,n,s])=>row(n,s,sw('tn-'+k,tnPaa(k)),'tn-'+k))]);
 }
@@ -143,7 +141,7 @@ const tnHentVarer=async()=>{if(tnVarer||!tnInfo.i||playing())return;tnVarer=[];t
 document.addEventListener('focusin',e=>{if(e.target.id==='tnsok')tnHentVarer()});document.addEventListener('input',e=>{if(e.target.id==='tnsok')tnSok=e.target.value});document.addEventListener('submit',e=>{if(e.target.id==='tnsf'){e.preventDefault();tnFinn($('tnsok').value)}});
 function tnSide(){
   const inn=`<a class="bt" href="#innstillinger" data-del="Torn">${ic('settings')}Settings</a><button class="bt" data-do="tnapne">${ic('arrow-up-right')}Open Torn</button>`;
-  if(!tnHar)return['Torn','Energy, nerve, travel and more from the browser game.','',`<section>${tomSide('swords','Connect Torn',tnFeil==='nokkel'?TNFEIL.nokkel:'See your energy, nerve and travel here, and get told when something is ready. You connect in Settings.','<a class="bt bk" href="#innstillinger" data-del="Torn">Open Settings</a>')}</section>`];
+  if(!tnHar)return['Torn','Energy, nerve, travel and more from the browser game.','',`<section>${tomSide('swords','Connect Torn',tnFeil==='nokkel'?TNFEIL.nokkel:'See your energy, nerve and travel here, and get told when something is ready. You connect in Settings.','<a class="bt bk" href="#innstillinger" data-del="Connections">Open Settings</a>')}</section>`];
   if(!tnD)return['Torn',maa(tnFeil?TNFEIL[tnFeil]:'Asking Torn …'),inn+(tnFeil?'<button class="bt bk" data-do="tnigjen">Try again</button>':''),`<section>${empty(tnFeil?'Your numbers show up when Torn answers.':'Waiting for the first numbers.')}</section>`];
   const nå=Date.now(),D=tnD,E=tnEst(D,nå),H=E.flyr?E.sted==='Torn'?'On your way home':`Flying to ${tnI(E.sted)}`:E.hjemme?'In Torn':`In ${tnI(E.sted)}`,gammel=tnFeil?`${TNFEIL[tnFeil]} These numbers are from ${klok(D.t)}.`:playing()?`Waiting while you play. Counted on from ${klok(D.t)}.`:'';
   const barer=TNBAR.filter(([k])=>E.B[k]).map(([k,n,i,h])=>{const b=E.B[k];return`<div class="${h}"><b class="tnh"><i>${ic(i)}</i>${n}</b><em>${nf(b.c)}<small> / ${nf(b.m)}</small></em><u><i style="width:${Math.min(100,b.c/b.m*100)}%"></i></u><span class="m">${b.c>=b.m?b.c>b.m?'Above full':'Full':b.full<Infinity?tnFull(b.full,nå):''}</span></div>`}).join('');
@@ -153,7 +151,7 @@ function tnSide(){
   return['Torn',maa(gammel||H+(E.flyr?`, lands at ${klok(E.an)}`:'')),`<button class="bt" data-do="tnpaneler">${ic('layout-grid')}Panels</button>`+inn,`<div class="tnbr">${barer}</div>${S.length?`<div class="tnst">${S.map(([a,b,x])=>`<div${x?' class="paa"':''}><span class="m">${a}</span><b>${b}</b></div>`).join('')}</div>`:''}${tnKnapper()}${tnSelg()}${!E.hjemme&&tnPan('reise')?tnReise(E,nå):''}${tnPan('tid')?tnTid(E,nå):''}${valg}${nederst.length?`<div class="tnpg">${nederst.join('')}</div>`:''}`];
 }
 const tnSett=(k,v)=>{if(venterPåFil())return;store.torn={...tnS(),[k]:v};if(loaded)save();draw()};
-const TNDO={tnvelg:()=>{vLukk();velgDel('Torn');if(page==='innstillinger')draw();else location.hash='innstillinger'},tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
+const TNDO={tnvelg:()=>{vLukk();velgDel(tnHar?'Torn':'Connections');if(page==='innstillinger')draw();else location.hash='innstillinger'},tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
   tnglem:async()=>{try{await tnGlem();save();draw();say('The key is removed from this PC. Delete it on Torn too if you don’t need it.')}catch(e){say('Couldn’t remove the key: '+grunn(e))}}};
 document.addEventListener('change',e=>{
   const i=e.target.id||'',q=/^tnp-(\w+)$/.exec(i);if(q)return tnSett('pan',{...tnS().pan,[q[1]]:e.target.checked});
