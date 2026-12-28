@@ -1,0 +1,12 @@
+/* Your day time for time. Klassene begynner med dsy. */
+#plot.dsy{margin:26px 10px 76px 52px;box-shadow:0 1px 0 var(--edge)}
+.dsyr{position:absolute;left:0;right:0;border-top:1px dashed var(--edge);pointer-events:none}.dsyr em{position:absolute;right:calc(100% + 8px);top:-9px;font-style:normal;font-size:12.5px;line-height:18px;color:var(--mut);white-space:nowrap}
+.dsy .col p,.dsy .col>u{position:absolute;left:50%;top:auto;bottom:0;translate:-50% 0;width:min(100% - 6px,56px);max-width:none;margin:0;border:0;border-radius:0}
+.dsy .col p{top:0;display:flex;flex-direction:column-reverse;gap:2px;opacity:.9}.dsy .col p i{display:block;flex:none;box-sizing:border-box;min-height:2px}.dsy .col p i:last-child{border-radius:6px 6px 0 0}.dsy .col:is(:hover,:focus-visible) p{opacity:1}
+.dsy .col>u{top:0;bottom:auto;height:auto;opacity:1;border-radius:6px 6px 0 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mut) 24%,transparent) 0 1px,transparent 1px 6px)}
+#plot.dsy .col::before{content:none}#plot.dsy .col s{left:0;translate:none}#plot.dsy .nrb,#plot.dsy .tmv{z-index:-1}
+.dgr .lg2.dsyl{gap:6px 20px;margin-top:12px;font-size:13.5px;color:var(--mid)}.dgr .lg2.dsyl span i{width:9px;height:9px;border:0;border-radius:3px}.dsyl b{font-weight:500;color:var(--ink)}
+.tmb[data-s]{cursor:pointer}.tmb[data-s]:is(:hover,:focus-visible){filter:brightness(.96)}
+@media(max-width:600px){#plot.dsy{margin-left:46px;margin-right:0}}
+/* Målerne i vinduet Your PC now. */
+.pcm>p:first-child{margin-top:0}#pcmaal{margin-top:4px}#pcmaal .pb{margin-top:10px}

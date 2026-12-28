@@ -17,6 +17,17 @@ function utfTeller(){
   if(store.league?.lag?.includes?.(n))S.add('league');const f=store.fantasy;if(f&&Array.isArray(f.lag)&&f.lag.length&&fFinnes(f.lag,n))S.add('fantasy');return S;
 }
 const fFinnes=(L,n)=>L.includes(n)||(x=>L.includes(x.n)||L.includes(x.m))(medNavn(n));
+// Tiden for spillene i N slettes: navnet går ut av League, Cup og Fantasy, og et spill i Finished mister timene. Resultatene til de andre står.
+// Spillet kan stå under navnet det har i biblioteket også, så navnene slås opp før tiden er borte, og de samme brukes i kopiene. Boss og War har sine egne (bossSlett og krig.slett).
+const utfNavn=N=>new Set(N.flatMap(n=>[likt(n),...navnene(medNavn(n))]));
+function utfSlett(s,alle){
+  const bort=n=>typeof n==='string'&&!!n&&alle.has(likt(n)),L=x=>Array.isArray(x)?x:[],uten=x=>L(x).filter(n=>!bort(n)),l=s.league,c=s.cup,f=s.fantasy;
+  if(Array.isArray(l?.lag)){l.lag=uten(l.lag);for(const n in l.ut||{})if(bort(n))delete l.ut[n];for(const h of L(l.hist)){if(!Array.isArray(h?.L))continue;if(Array.isArray(h.R))h.R=h.R.filter((_,i)=>!bort(h.L[i]));h.L=uten(h.L);if(bort(h.m))h.m=''}}
+  if(c&&typeof c==='object'){if(Array.isArray(c.L))c.L=c.L.map(n=>bort(n)?'':n);for(const h of L(c.hist))if(bort(h?.m))h.m=''}
+  // Poengene for ukene som er ferdige, står. Var spillet kaptein, er plassen tom, så ingen andre får doblet.
+  if(f&&typeof f==='object'){f.lag=uten(f.lag);if(f.lag.length<FEM-1)f.lag=[];f.neste=uten(f.neste);for(const h of L(f.hist))if(Array.isArray(h?.L))h.L=h.L.flatMap((n,i)=>bort(n)?i?[]:['']:[n])}
+  for(const x of L(s.fullfort))if(bort(x?.n))x.m=null;
+}
 /* ---------- Fanene ---------- */
 const UFREGLER={
   krig:['How War works',[['map','Up to 40 games with an hour played before the month, most recent first'],['gamepad-2','Play for 10 minutes in a day to earn soldiers. Playing more than usual helps'],['moon','Countries sleep after four active days away. Their land costs less to take'],['flag','A sleeping capital can fall at six tiles or fewer. Play again to come back'],['trophy','Most land at the end of the month wins. The last to gain land wins a tie']]],

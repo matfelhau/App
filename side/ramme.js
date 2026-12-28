@@ -71,7 +71,7 @@ function tegnMeny(){
 }
 /* ---------- Bunnlinjen ---------- */
 // Hvor hardt PC-en jobber, som en ring som fylles.
-const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));return`<button class="slr ${n.toLowerCase()}" data-do="slgaa" data-id="oversikt" data-nk="slr${n}" data-tip="${hva}. Open Overview" aria-label="${hva} ${v}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(v*.9425).toFixed(1)} 95"/></svg><span><b>${v}%</b><small>${n}</small></span></button>`};
+const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));return`<button class="slr ${n.toLowerCase()}" data-do="pcmore" data-nk="slr${n}" data-tip="${hva}. Open Your PC now" aria-label="${hva} ${v}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(v*.9425).toFixed(1)} 95"/></svg><span><b>${v}%</b><small>${n}</small></span></button>`};
 function tegnStatus(){
   if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
   const ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
