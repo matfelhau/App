@@ -91,7 +91,7 @@ select option:not(:checked)::checkmark{visibility:hidden}
 /* MERKER (.st) har fargen til typen. Er merket en liste, står fargen foran hvert valg. */
 .st{display:inline-flex;align-items:center;gap:6px;height:24px;border-radius:var(--d-hjorne);padding:0 10px;font-size:12.5px;font-weight:500;white-space:nowrap;background:color-mix(in srgb,var(--c) 12%,var(--card));color:color-mix(in srgb,var(--c) 52%,var(--ink))}
 span.st::before{content:"";width:5px;height:5px;border-radius:var(--d-hjorne);background:var(--c)}
-select.st{border:0;cursor:pointer;height:var(--d-liten);max-width:180px}
+select.st{border:0;cursor:pointer;height:var(--d-liten);max-width:180px}select.st>button{flex:1;min-width:0;text-align:left}select.st::picker-icon{margin-left:auto;flex:none;opacity:.35}:is(tr,li):hover select.st::picker-icon,select.st:is(:hover,:focus-visible,:open)::picker-icon{opacity:.8}
 select.st option::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:var(--d-hjorne);background:var(--c)}
 
 /* BLOKKER: tid i et program, class="blokk" og --q = fargen. Flaten er nøytral, og fargen er en smal kant nederst, så ikonet står rent med like mye luft rundt. */

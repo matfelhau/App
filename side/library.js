@@ -6,7 +6,9 @@ const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliot
 const spillFane=()=>['bib','ko','tid','bilder','klipp'].includes(sfane)?sfane:BIB.length?'bib':'tid';
 const spillFaner=()=>sideFaner('Games','sfane',spillFane(),[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']]);
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
-const spillSti=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(n=>n?store.apps[n].p:'')(Object.keys(store.apps).find(n=>store.apps[n]?.p&&catOf(n)==='Spill'&&navnene(x).includes(likt(n))))||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
+// Spill med juksevern lar ikke Windows si hvor programfilen ligger. Da brukes navnet på prosessen, og mappen HoYoPlay oppgir.
+const prosess=x=>store.apps[x.m]?.f||(L=>L.find(k=>VINDU.has(k))||L[0])(Object.keys(GAMES).filter(k=>likt(GAMES[k])===likt(x.n)))||'';
+const spillSti=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(n=>n?store.apps[n].p:'')(Object.keys(store.apps).find(n=>store.apps[n]?.p&&catOf(n)==='Spill'&&navnene(x).includes(likt(n))))||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||(p=>p&&x.k.map(e=>e.b==='HoYoPlay'&&e.d?e.d.replace(/\\+$/,'')+'\\'+p+'.exe':'').find(Boolean))(prosess(x))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
 // Spillet på Steam, også når det ikke er installert: da kjennes det igjen på navnet blant spillene du eier.
@@ -41,7 +43,7 @@ let VIST=new Map;
 function settBilder(rot=document){
   for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT||e.closest('.plb,.uvb,.pekb')?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.decoding='sync';k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
 }
-const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
+const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()||prosess(x);
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
 const HJEM={Steam:/^steam$/i,Epic:/^epic games launcher$/i,Xbox:/^xbox$/i};
 function spillKnapp(x,stor=false){
@@ -60,7 +62,7 @@ function kortKnapp(x){
   return`<button class="bt spb rund" data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${x.v?.b==='HoYoPlay'&&!av?'Opens HoYoPlay':k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
-const spillTid=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):'No time yet',spillTimer=x=>[spillTid(x),x.v?.b].filter(Boolean).join(', ');
+const spillTid=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):x.min>0?'Under 1 min':'No time yet',spillTimer=x=>[spillTid(x),x.v?.b].filter(Boolean).join(', ');
 // Ikonet står bare én gang: på flaten når spillet ikke har bilde, ellers ved navnet. Et spill du ikke har prøvd, er dempet.
 const spillKort=(x,under,knapp=kortKnapp(x))=>`<article class="spk${x.min<1&&!x.sist&&!kjorer(x)?' usp':''}" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillBilde(x)?spillIko(x):''}<div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${kortStand(x)||under}</span></div>${knapp}</div></article>`;
 const bibValg=(P,row,sw,btn)=>{const B=Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)),S=store.skjulte||[];return own?P('Library','Where your games come from',[...B.map(b=>row(b,`Show games from ${b}`,sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)),...S.map(n=>row(esc(n),'Hidden from Games. Time is still counted',`<button class="bt" data-do="bvis" data-id="${esc(n)}">Show again</button>`)),...foerValg(row,btn,sw),sbValg(row,sw)]):''};

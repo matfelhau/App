@@ -13,12 +13,12 @@ function ikKilde(k,les,nett=false){
   if(ICO.has(k))return ICO.get(k);const før=ikLes().get(k);if(nett&&playing())return før??null;
   ICO.set(k,før??null);les().catch(()=>'').then(u=>{u=IKBILDE.test(u)?u:'';if(!u&&før)return;if(u===før)return;ICO.set(k,u);ikGjem(k,u);ikTegn()});return ICO.get(k);
 }
-// Det store ikonet i programfilen, gjort om til 128 punkter. Windows gir bare 32, og det blir uskarpt på en skjerm med skalering.
+// Det store ikonet i programfilen, gjort om til 128 punkter og til PNG. Windows gir bare 32, og det blir uskarpt på en skjerm med skalering. Et ikon i formatet til Windows (.ico) kan ikke lagres som det er.
 async function ikLiten(u){
   try{const i=new Image;i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight;if(!w||w<=128&&h<=128&&/^data:image\/png/.test(u))return u;
     const s=Math.min(1,128/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/png')}catch{return''}
 }
-const ikFil=async(n,p)=>{const stor=await desk.fs.readFile('storikon:'+p,'utf8').catch(()=>'');if(stor){const u=has(HOYONAVN,n)?await hoyoKutt(stor):await ikLiten(stor);if(u)return u}const u=await desk.fs.readFile('ikon:'+p,'utf8');return has(HOYONAVN,n)?hoyoKutt(u):u};
+const ikFil=async(n,p)=>{const stor=await desk.fs.readFile('storikon:'+p,'utf8').catch(()=>'');if(stor){const u=await ikLiten(has(HOYONAVN,n)?await hoyoKutt(stor):stor);if(u)return u}const u=await desk.fs.readFile('ikon:'+p,'utf8');return has(HOYONAVN,n)?hoyoKutt(u):u};
 // Det du har brukt de siste ukene, gjøres klart i ro etter oppstart, så ikonene er der før du åpner siden.
 let ikKlart=false;
 function ikForvarm(){

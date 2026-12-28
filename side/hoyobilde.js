@@ -13,6 +13,10 @@ let hoyoSett=null,hoyoGang=false,hoyoVent=0;
 const hoyoId=x=>{if(x.sa||bildeSteam(x))return'';const e=x.k.find(e=>e.b==='HoYoPlay'&&/^[a-z0-9]{2,12}_global$/.test(e.id));return e?e.id:has(HOYONAVN,x.n)?HOYONAVN[x.n]:''};
 const hoyoFil=b=>`${DIR}/hoyobilde-${b}.txt`,hoyoLes=async b=>{const r=JSON.parse(await desk.fs.readFile(hoyoFil(b),'utf8'));if(!Array.isArray(r)||!/^data:image\/jpeg;base64,/.test(r[1]))throw Error('bilde');return r};
 function hoyoBilde(x){const b=own&&!demo&&hoyoId(x);return b?bilde('hoyo:'+b,async()=>{try{return(await hoyoLes(b))[1]}catch{return''}}):null}
+// Finnes ikonet verken i programfilen eller på startmenyen, brukes det HoYoPlay selv viser. Det hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en.
+async function hoyoIkon(b){
+  const f=`${DIR}/hoyoikon-${b}.txt`,png=u=>/^data:image\/png;base64,/.test(u)?u:'';try{const u=png(await desk.fs.readFile(f,'utf8'));if(u)return u}catch{}
+  const r=JSON.parse(await desk.fs.readFile(`hoyoikon:${b}`,'utf8'));if(!/^data:image\/(png|webp|jpeg);base64,/.test(r.b||''))return'';const u=png(await ikLiten(await hoyoKutt(r.b)));if(u)await desk.fs.writeFile(f,u,'utf8').catch(()=>{});return u}
 const hoyoUtsnitt=(x,f)=>{const b=!egetBilde(x)&&hoyoId(x);return b&&BIL.get('hoyo:'+b)?HOYOUT[b]?.[f]:undefined};
 function hoyoHusk(){if(hoyoSett)return;hoyoSett={};try{const o=JSON.parse(localStorage.getItem('altmulig-hoyobilde'));for(const k in o)if(Number.isFinite(o[k]))hoyoSett[k]=o[k]}catch{}}
 async function hentHoyo(){

@@ -21,7 +21,7 @@ function sbListe(){
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||Date.now()-sbSist<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
   try{const t=await desk.fs.readFile('skjermbilder:','utf8');if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}}catch(e){if(!SB){SB=[];sbNr++;nytt=true}console.warn(e)}
-  sbHenter=false;if(['ferdig','samlekort','okt','challenges'].includes(page)&&nytt||page==='spill'&&(nytt||!sideNavn&&spillFane()==='bilder')||page==='innstillinger'&&nytt&&harSkjult())soft();
+  sbHenter=false;if(['ferdig','samlekort','okt','kveld','challenges'].includes(page)&&nytt||page==='spill'&&(nytt||!sideNavn&&spillFane()==='bilder')||page==='innstillinger'&&nytt&&harSkjult())soft();
 }
 function renskBild(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(s.bild!==undefined)s.bild=obj(s.bild)?Object.fromEntries(Object.entries(s.bild).filter(([k,o])=>/^[0-9a-f]{20}$/.test(k)&&obj(o)&&(o.f||o.h||o.n)).map(([k,o])=>[k,{...o,n:typeof o.n==='string'?o.n.slice(0,80):undefined}])):{};
@@ -99,7 +99,7 @@ function skjermside(){
 const sbLinje=()=>`<div class="sbb" id="sbb" role="toolbar" aria-label="Selected pictures"${sbValgt.size?'':' hidden'}><span>${nf(sbValgt.size)} selected</span><button data-do="sbkopi">${ic('copy')}Copy</button><button data-do="sbskjul">${ic('eye-off')}${sbBare==='skjult'?'Show again':'Hide'}</button><button data-do="sbnull">Clear</button></div>`;
 function sbMerk(){for(const b of document.querySelectorAll('.sbring'))b.setAttribute('aria-pressed',(SBM.get(b.dataset.id)||[]).every(x=>sbValgt.has(x.id)));$('view').classList.toggle('sbvelg',!!sbValgt.size);if($('sbb'))$('sbb').outerHTML=sbLinje()}
 // Siden har ingen tall som går, så den tegnes bare på nytt når listen er ny. Da hopper den ikke mens du ruller.
-const sbTegn=()=>sbNr+'|'+(sbkV==='1'?[oqNr,OQL?.length,store.sess.length]:'')+'|'+moMerke()+'|'+(store.vanlige?1:0)+'|'+sbKol(),sbRolig=()=>page==='spill'&&!sideNavn&&!sok&&spillFane()==='bilder'&&sbTegnet===sbTegn()&&!!document.querySelector('.sbw')&&(hentSkjerm(),true);
+const sbTegn=()=>sbNr+'|'+(sbkV==='1'?[oqNr,OQL?.length,store.sess.length]:'')+'|'+moMerke()+'|'+(store.vanlige?1:0)+'|'+sbKol(),sbRolig=()=>page==='spill'&&!sideNavn&&spillFane()==='bilder'&&sbTegnet===sbTegn()&&!!document.querySelector('.sbw')&&(hentSkjerm(),true);
 addEventListener('resize',()=>{if(page==='spill'&&!sideNavn&&document.querySelector('.sbw')&&sbTegnet!==sbTegn())soft()});
 // Tallet på fanen: bilder som er kommet siden du sist så på siden. Går du bort fra siden, er de sett.
 const sbNull=()=>{sbNyFra=null;sbkM=sbkD='';sbBunke=sbBare=sbSok='';sbValgt.clear();sbAlle.clear();sbTittVekk()};
@@ -187,7 +187,8 @@ async function sbAapne(id){
   sfane='bilder';sbSpill='';if(page==='spill'&&!sideNavn)draw();else location.hash='spill';for(let i=0;i<50&&!(page==='spill'&&document.querySelector('.sbw')&&sbFinn(id));i++)await new Promise(r=>setTimeout(r,100));
   if(page!=='spill'||sideNavn||spillFane()!=='bilder')return;sbFinn(id)?GDO.sbapne(id):sbUkjent();
 }
-const GDO={sbapne:id=>sbVis(SBV.findIndex(x=>x.id===id)),sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
+// Et bilde på linjen for kvelden kan være utenfor søket. Da blar du i alle bildene.
+const GDO={sbapne:id=>{if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(SBV)}sbVis(SBV.findIndex(x=>x.id===id))},sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
   sbhopp:id=>{sbTittVekk();$('sb-'+id)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},sbspill:n=>{sbSpill=n;sbBunke='';sbAlle.clear();draw()},
   sbflere:()=>{const T=new Map;for(const x of sbListe()[sbBare==='skjult'?'H':'L'])T.set(x.n,(T.get(x.n)||0)+1);const synes=new Set([...document.querySelectorAll('[data-do=sbspill]')].map(b=>b.dataset.id)),r=document.querySelector('[data-do=sbflere]').getBoundingClientRect();meny([...T].filter(([n])=>!synes.has(n)).sort((a,b)=>b[1]-a[1]).map(([n,a])=>[spillIko(medNavn(n)),n,()=>GDO.sbspill(n),{h:nf(a)}]),r.left,r.bottom+4)},
   sbbred:id=>{sbBunke=sbBunke===id?'':id;draw()},sballe:id=>{sbAlle.add(id);draw()},sbfav:()=>{sbBare=sbBare==='fav'?'':'fav';draw()},sbtilbake:()=>{sbBare='';sbValgt.clear();draw()},
