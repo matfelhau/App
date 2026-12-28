@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:51:23Z",
+ "updated": "2026-12-28T22:58:03Z",
  "teams": [
   {
    "id": "development",
@@ -127,10 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.141.0 and the new page for each game",
-   "updated": "2026-12-28T22:51:22Z",
-   "next": "The 24 animations again",
+   "doing": "Testing 0.141.0 on Windows",
+   "updated": "2026-12-28T22:58:02Z",
+   "version": "0.141.0",
    "log": [
+    [
+     "working",
+     "Testing 0.141.0 and the new page for each game",
+     "2026-12-28T22:51:22Z"
+    ],
     [
      "working",
      "Testing the new top of Overview",
@@ -175,11 +180,6 @@
      "working",
      "Trying 0.135.0 on Windows",
      "2026-12-28T21:04:04Z"
-    ],
-    [
-     "idle",
-     "Approved 0.134.0",
-     "2026-12-28T21:03:58Z"
     ]
    ]
   },
