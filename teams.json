@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:17:07Z",
+ "updated": "2026-12-28T22:17:29Z",
  "teams": [
   {
    "id": "development",
@@ -723,10 +723,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Building the 24 approved animations",
-   "updated": "2026-12-28T20:54:28Z",
+   "status": "waiting",
+   "doing": "All 24 animations are built, waiting for testing",
+   "updated": "2026-12-28T22:17:29Z",
    "log": [
+    [
+     "working",
+     "Building the 24 approved animations",
+     "2026-12-28T20:54:28Z"
+    ],
     [
      "waiting",
      "24 small animations to try, ready for a yes or no",
