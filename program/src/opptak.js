@@ -254,7 +254,27 @@ module.exports=d=>{
   const finn=id=>{const x=lesListe().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
   // Er disken eller mappen borte for godt, kan raden tas ut av listen. Selve filen røres aldri, så den er der fortsatt hvis disken kommer tilbake.
   const glem=async id=>{const fri=await d.slipp?.([id]);try{const x=finn(id);if(await paaDisk(x))throw Error('TILKOBLET');await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)}finally{fri?.();skrivListe();status()}return true};
-  const slett=async I=>{const fri=await d.slipp?.(I.split(','));try{for(const id of I.split(',')){const x=finn(id);if(!await paaDisk(x))throw Error('FRAKOBLET');for(const f of[x.f,x.k])if(f&&await finnes(f))await d.papirkurv(f);await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)}}finally{fri?.();skrivListe();status()}return true};
+  // Bare et sikkert fravær betyr at filen alt er borte. En lås kan gå over.
+  const finnesVedSletting=f=>P.access(f).then(()=>true,e=>{if(e.code==='ENOENT'||e.code==='ENOTDIR')return false;throw e});
+  const slett=async I=>{
+    const ids=I.split(','),fri=await d.slipp?.(ids);let feil;
+    try{
+      for(const id of ids)try{
+        const x=finn(id);
+        if(!await finnesVedSletting(path.parse(x.f).root||'/')||!await finnesVedSletting(path.dirname(path.dirname(x.f))))throw Error('FRAKOBLET');
+        // Sjekk begge før vi flytter noen. Behold hovedfilen til slutt, så raden også tåler en ny lasting.
+        const hoved=await finnesVedSletting(x.f),kamera=x.k&&await finnesVedSletting(x.k);
+        if(kamera)await d.papirkurv(x.k);
+        if(x.k)for(const k of ['k','ka','ks','kb','kp'])delete x[k];
+        if(hoved)try{await d.papirkurv(x.f)}catch(e){
+          if(kamera)try{x.b=(await P.stat(x.f)).size}catch{}
+          throw e
+        }
+        await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)
+      }catch(e){feil??=e}
+    }finally{fri?.();skrivListe();status()}
+    if(feil)throw feil;return true
+  };
   // Et utsnitt av noe som er tatt opp. Bildet kopieres, så det begynner på nærmeste hele bilde, høyst to sekunder før.
   const utsnitt=t=>{const o=JSON.parse(t),x=finn(o.id),a=Math.max(0,+o.a),b=Math.min(x.l,+o.b);if(!(b-a>=1))throw Error('EINVAL: length');return ibygg(async()=>{const id=nyId(Math.round(x.s+a*1e3).toString(36)+'u'+(nr%36).toString(36),lesListe());
     const brukt=new Set(lesListe().flatMap(y=>[y.f,y.k])),opptatt=f=>brukt.has(f)||P.access(f).then(()=>true,e=>{if(e.code==='ENOENT')return false;throw e});
