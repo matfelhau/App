@@ -21,3 +21,5 @@
 .vebrev figure{margin:0;color:var(--c)}.vebrev svg{width:210px;height:210px;transform:rotate(-7deg)}
 .vebrev h3{margin:16px 0 4px;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em}.vebrev p{margin:0 0 22px;font-size:16px;color:var(--mid)}
 @container(max-width:690px){.vebrev{bottom:auto;height:400px}.vebrev>div{padding:16px}.vebrev svg{width:142px;height:142px}.vebrev h3{font-size:23px}}
+/* Spillbildet bak teksten på kortene i Boss og på vinneren i War. */
+.ukbossk article,.twv{isolation:isolate}.ukbossk article>.bi,.twv>.bi{position:absolute;inset:0;margin:0;z-index:-1}

@@ -1,7 +1,59 @@
 [
  {
+  "v": "0.137.0",
+  "d": "2026-12-28T21:08Z",
+  "n": [],
+  "r": [
+   "MAYA no longer freezes when you press Against on a game’s page",
+   "The graph for programs in Game Market is right for 1 h, Today and 1 week",
+   "Bosses and the winner in War have their pictures back",
+   "The song that’s playing keeps its name in a playlist",
+   "The box you get when you point at a game or an artist never covers the row it belongs to"
+  ]
+ },
+ {
+  "v": "0.135.0",
+  "d": "2026-12-28T20:48Z",
+  "n": [
+   "Play and Add to playlist fade in when you point at a song, and Add to playlist is at the far right"
+  ],
+  "r": [
+   "Names in Music, Library, Up next and Clips wrap instead of being cut in the middle of a word",
+   "An album counts only the songs you’ve heard, and the genre percentages match the bars",
+   "The difference from the week before in PC time matches the two numbers",
+   "A game’s page no longer breaks when Steam doesn’t answer",
+   "The tabs on a game’s page, the list in Library and the calendars fit smaller windows",
+   "The big picture in Screenshots fits the window",
+   "Game Market and Arcade show the same numbers in every place, and nothing sits on top of anything else",
+   "The box you get when you point at a game or an artist works in more places"
+  ]
+ },
+ {
+  "v": "0.134.0",
+  "d": "2026-12-28T20:42Z",
+  "n": [
+   "Pick a song in MAYA, and Spotify stays in the background"
+  ],
+  "r": [
+   "Songs that MAYA said weren’t on Spotify are found, such as the ones on newer albums",
+   "Songs on the page are looked up faster, so they start sooner when you press them"
+  ]
+ },
+ {
+  "v": "0.132.0",
+  "d": "2026-12-28T20:12Z",
+  "n": [],
+  "r": [
+   "The percentage in the number boxes is next to the title, so all the boxes line up",
+   "Days with games in Your week says the time is on average",
+   "Your graphs has the same name everywhere, and the way back leads there",
+   "Spending shows how the price per hour was worked out",
+   "Four numbers on All stats count the right things"
+  ]
+ },
+ {
   "v": "0.131.0",
-  "d": "2026-12-28T19:42Z",
+  "d": "2026-12-28T19:52Z",
   "n": [
    "Your numbers next to the logo at the top. Pick up to five of them"
   ],

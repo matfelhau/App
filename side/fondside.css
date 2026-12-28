@@ -5,3 +5,6 @@
 @media(max-width:600px){.inet .bsh>.ini{display:none}}
 .inkk .ink{box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
 .fsen>section:first-child{display:flex;flex-direction:column}.fsen .cng.cng{flex:1 0 auto;height:auto;min-height:270px}
+/* Tabellene, grafen og fondene i Game Market: tall og overskrifter på samme linje, og ingenting oppå noe annet. */
+.bsta .vg1{display:block}.bsta th:not(:first-child):not(:last-child){padding-right:14px}.bsta th button{position:relative}.bsta th:nth-child(n+2) button svg.i{position:absolute;left:100%;margin-left:1px}
+.bsg .gl.bak em{visibility:hidden}.bsc{column-gap:5px}.ini>:is(.app,em,.m){flex:none}.ini em{white-space:nowrap}

@@ -72,7 +72,7 @@ function alsGruppe(o,v,g){
 /* ---------- Ett område ---------- */
 function alsOmrade(o,v){
   const H=alsHver(o),valgt=v&&H?.L.find(x=>x.id===v),G=alsRegn(o,valgt?v:''),her=G.some(g=>g.id===alsGr)?alsGr:G[0]?.id;
-  const venstre=`<nav class="alsv" aria-label="${ALSNAVN[o]}">${G.map(g=>`<button data-do="alsgr" data-id="${esc(g.id)}" ${g.id===her?'aria-current="true"':''}>${esc(g.navn)}</button>`).join('')}${H?.L.length?`<h6>${esc(H.navn)}</h6>${H.L.map(x=>`<a class="alsj" href="${alsAdr(o,x.id)}" ${x===valgt?'aria-current="page"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span></a>`).join('')}`:''}</nav>`;
+  const venstre=`<nav class="alsv" aria-label="${ALSNAVN[o]}">${G.map(g=>`<button data-do="alsgr" data-id="${esc(g.id)}" ${g.id===her?'aria-current="true"':''}>${esc(g.navn)}</button>`).join('')}${H?.L.length?`<h6>${esc(H.navn)}</h6>${H.L.map(x=>`<a class="alsj" ${x.n&&o==='games'?`data-spill="${esc(x.n)}"`:''} href="${alsAdr(o,x.id)}" ${x===valgt?'aria-current="page"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span></a>`).join('')}`:''}</nav>`;
   return`<div class="alsS">${venstre}<div class="alsR">${valgt?`<div class="alsvn">${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2><a class="lnk" href="${alsAdr(o)}">${ALSNAVN[o]==='Games'?'All games':'Show all'}</a></div>`:''}${G.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC')}</section>`}</div></div>`;
 }
 /* ---------- Oversikten ---------- */
@@ -89,9 +89,9 @@ function alsDagene(){
 const ALSBILDE={
   games(F){
     const T=(F.topp||[]).filter(x=>!skjultSpill(x.n)).slice(0,3),M=F.mnd||[];
-    return`<div>${alsStor('games',F)}${T.length?`<div class="alst">${T.map(x=>`<a href="${alsAdr('games',x.n)}" title="${esc(vis(x.n))}" aria-label="${esc(vis(x.n))}, ${tt(x.m)}">${(g=>{VIST.set(g.id,g);return osBilde(g)})(medNavn(x.n))}<span class="m">${tt(x.m)}</span></a>`).join('')}</div>`:''}</div>${M.length>2?alsKurve(M):alsDagene()}`;
+    return`<div>${alsStor('games',F)}${T.length?`<div class="alst">${T.map(x=>`<a href="${alsAdr('games',x.n)}" data-spill="${esc(x.n)}" aria-label="${esc(vis(x.n))}, ${tt(x.m)}">${(g=>{VIST.set(g.id,g);return osBilde(g)})(medNavn(x.n))}<span class="m">${tt(x.m)}</span></a>`).join('')}</div>`:''}</div>${M.length>2?alsKurve(M):alsDagene()}`;
   },
-  music:F=>alsStor('music',F,F.topp?.length?`<div class="alsl">${F.topp.slice(0,3).map(x=>`<div>${x.bilde||''}<span><b class="el">${esc(x.navn)}</b><span class="m el">${esc(x.under||'')}</span></span><em>${esc(x.v)}</em></div>`).join('')}</div>`:''),
+  music:F=>alsStor('music',F,F.topp?.length?`<div class="alsl">${F.topp.slice(0,3).map(x=>`${x.gaa?`<a href="#${esc(x.gaa)}" ${x.artist?`data-artist="${esc(x.artist)}"`:''}>`:'<div>'}${x.bilde||''}<span><b class="el">${esc(x.navn)}</b><span class="m el">${esc(x.under||'')}</span></span><em>${esc(x.v)}</em></${x.gaa?'a':'div'}>`).join('')}</div>`:''),
   ai(F){const L=(F.linjer||[]).slice(0,3),T=Math.max(1e-9,...L.map(x=>x.m));return alsStor('ai',F,L.length?`<div class="alsb">${L.map(x=>`<div><span>${esc(x.navn)}</span><em>${tt(x.m)}</em><u><i style="width:${x.m/T*100}%;background:${x.farge||'var(--ink)'}"></i></u></div>`).join('')}</div>`:'')},
   coding(F){
     const D=(F.dager||[]).slice(-ALSDAGER),T=Math.max(1,...D.map(x=>x||0)),u=(new Date().getDay()+6)%7,N=[...D.slice(-(ALSDAGER-6+u)),...Array(6-u).fill(undefined)],n=v=>v===undefined?-1:!v?0:Math.min(4,1+Math.floor(v/T*3.999));

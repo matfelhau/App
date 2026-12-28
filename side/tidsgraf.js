@@ -64,7 +64,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='grdager')return;grafLagr
 function byttPlot(){const t=document.createElement('template');t.innerHTML=chart(uten.size?'v:Spill':'c:Spill','');for(const q of['#plot','.lg2']){const ny=t.content.querySelector(q),gml=$('plot')?.closest('section').querySelector(q);if(ny&&gml)gml.replaceWith(ny)}}
 document.addEventListener('change',e=>{if(e.target.id==='grdager'&&!venterPåFil())save()});
 /* ---------- Tallene øverst ---------- */
-const tallKnapp=(id,navn)=>`<button class="kpk" data-do="tallv" data-id="${id}" aria-pressed="${tallV===id}" aria-label="Show ${navn} in the graph"></button>${id==='lengst'?`<button class="kpa" data-do="talll" aria-haspopup="menu" aria-label="Longest, shortest or typical session">${ic('chevron-down')}</button>`:''}`;
+const tallKnapp=(id,navn)=>`<button class="kpk" data-do="tallv" data-id="${id}" aria-pressed="${tallV===id}" aria-label="Show ${navn} in the graph"></button>`,tallPil=()=>`<button class="kpa" data-do="talll" aria-haspopup="menu" aria-label="Longest, shortest or typical session">${ic('chevron-down')}</button>`;
 // Under fem minutter er en økt bare et blunk, og da sier den korteste ingenting. Den vanligste er den midterste i lengde.
 function velgOkt(L,l=tallL){
   if(l==='l')return L.reduce((m,x)=>!m||x.m>m.m?x:m,null);const S=L.filter(x=>x.m>=5&&!pagar(x)).sort((a,b)=>a.m-b.m);return S[l==='k'?0:Math.floor((S.length-1)/2)]||null;
