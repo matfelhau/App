@@ -1,7 +1,14 @@
 /* Challenges: Across Norway. Musa går fra Lindesnes til North Cape. Settes inn foran app.js av build.py. */
 // Måleskriptet melder lengden musepekeren har gått, i piksler ved 100 % skalering. Bare lengden lagres, aldri hvor: day.mus er meterne den dagen, og day.mp er de samme meterne fordelt på programmene.
 const PIKSLER=3780,REISE=1901;
-function reise(m){ // 1 meter med musa er 100 meter på reisen, og hver tur går motsatt vei av den forrige
+function reise(m,lokalt=false){
+  if(!lokalt&&store.norge?.verden){
+    const P=nStopper().map(t=>[t.n,t.km]);
+    for(const by of VERDENBYER.slice(1))P.push([by.n,P.at(-1)[1]+by.km]);
+    return nStilt({P,tur:0,nord:true},Math.min(m/10,P.at(-1)[1]));
+  }
+  // Tidligere turer i Norge kan fortsatt åpnes i kartet og albumet.
+  // 1 meter med musa er 100 meter på reisen, og hver tur går motsatt vei av den forrige
   const T=nStopper().map(t=>[t.n,t.km]),alt=m/10+1e-9,tur=Math.floor(alt/REISE),nord=tur%2===0,km=Math.max(0,alt-tur*REISE),P=nord?T:[...T].reverse().map(([n,k])=>[n,REISE-k]),i=P.findLastIndex(([,k])=>k<=km);
   return{km,nord,tur,P,i,neste:P[i+1][0],igjen:P[i+1][1]-km}}
 const ned0=x=>nf(Math.floor(x+1e-6)),opp0=x=>nf(Math.ceil(x-1e-6));
@@ -33,7 +40,7 @@ function nMaalet(r){const o=store.norge?.maal,p=o&&o.tur===r.tur&&r.P.find(([n,k
 const nSkjult=()=>{const S=new Set((store.skjulte||[]).map(likt));return n=>catOf(n)===HIDE||S.has(likt(n))||S.has(likt(vis(n)))};
 // Alt siden trenger. r er der musa er nå, og s er der den var dagen du ser på.
 function nTall(){
-  const{V,m}=nVei(),r=reise(m),t0=r.tur*TUR,idag=key(Date.now()),start=V.find(v=>v.m>t0+1e-6)?.k||idag;if(nSpol&&(nSpol<start||nSpol>=idag))nSpol='';
+  const{V,m}=nVei(),r=reise(m,true),t0=r.tur*TUR,idag=key(Date.now()),start=V.find(v=>v.m>t0+1e-6)?.k||idag;if(nSpol&&(nSpol<start||nSpol>=idag))nSpol='';
   const m1=nSpol?Math.max(t0,Math.min(m,nPaa(V,nSpol))):m,s=nSpol?nStilt(r,(m1-t0)/10):r;return{V,m,r,s,t0,m1,start,idag,til:nSpol||idag,naar:km=>km?nNaar(V,t0+km*10):start};
 }
 const nStilt=(r,km)=>{const i=r.P.findLastIndex(([,k])=>k<=km+1e-9);return{km,nord:r.nord,tur:r.tur,P:r.P,i,neste:r.P[Math.min(i+1,r.P.length-1)][0],igjen:r.P[Math.min(i+1,r.P.length-1)][1]-km}};
@@ -63,7 +70,7 @@ function nVeiBoks(q){
   return`<h6>${s.P[q][0]} to ${s.P[Math.min(q+1,s.P.length-1)][0]}</h6><p class="m">${a===b?nLang(a):`${fmt(from(a),{day:'numeric',month:'long'})} to ${until(b)===0?'today':fmt(from(b),{day:'numeric',month:'long'})}`}</p>${L.slice(0,6).map(([n,x])=>`<div class="ttr">${ico(n)}<span class="el">${esc(vis(n))}</span><b>${dur(x)}</b></div>`).join('')||'<p class="m">No games those days</p>'}${L.length>6?`<p class="m">And ${fl(L.length-6,'more game')}</p>`:''}`;
 }
 const nSporet=t=>`<i style="width:${t.s.km/REISE*100}%"></i>`;
-function norgeside(){
+function norgedel(){
   const t=nTall(),{V,m,r}=t,D=V.map(v=>v.k),idag=nMus(t.idag);
   // «New» står til neste gang du åpner siden.
   if(!nInne){nInne=true;nFra=store.norge?.sett??m}if(store.norge?.sett!==m){store.norge={...store.norge,sett:m};if(m)dirty=true}
@@ -79,7 +86,7 @@ function norgeside(){
 // Mens du drar, byttes bare kartet, stoppene og streken, så håndtaket ikke slippes.
 function nOppdater(){const t=nTall(),i=$('nspol');document.querySelector('#nkart .nkf').innerHTML=nKart(t);if(nGlobe)settKlode();$('nstps').innerHTML=nStoppene(t);$('nspor').innerHTML=nSporet(t);i.parentElement.classList.toggle('spolt',!!nSpol);i.style.setProperty('--v',t.s.km/REISE*100+'%');i.setAttribute('aria-valuetext',`${nLang(t.til)}, ${ned0(t.s.km)} km`);return t}
 function nBla(d){const t=nTall(),k=pluss(t.til,d);nSpol=k>=t.idag?'':k<t.start?t.start:k}
-const nLukk=()=>{nSpol=nStopp='';nSide=0;nMaal=nInne=false;nProg='';nEtp=nNy=nSpor=nZ=nDrar=null;nAlb='';nGlobe=nKartPaa=false},nTa=(f)=>{if(venterPåFil())return draw();f();save();draw()};
+const nLukk=()=>{veLukk();nSpol=nStopp='';nSide=0;nMaal=nInne=false;nProg='';nEtp=nNy=nSpor=nZ=nDrar=null;nAlb='';nGlobe=nKartPaa=false},nTa=(f)=>{if(venterPåFil())return draw();f();save();draw()};
 const NORDO={nbla:d=>{nBla(+d);draw()},nidag:()=>{nSpol='';draw()},nnaer:()=>{if(nGlobe)return klode?.her();nTa(()=>{const på=!!store.norge?.naer&&!nZ;nZ=null;store.norge={...store.norge,naer:!på}})},
   nmaal:()=>{nMaal=!nMaal;draw();nMaal?document.querySelector('.nmw .meny [aria-pressed=true]')?.focus():$('nmk')?.focus()},
   nmvelg:n=>{nMaal=false;nTa(()=>{const r=nTall().r;store.norge={...store.norge,maal:n?{n,tur:r.tur}:undefined}});$('nmk')?.focus()},
@@ -93,6 +100,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(nMaal&&e.target.isConnected&&!e.target.closest('.nmw')){nMaal=false;draw()}});
 addEventListener('hashchange',nLukk);
 function renskNorge(s){
+  renskVerden(s);
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),o=s.norge;if(o!==undefined){if(!obj(o))delete s.norge;else{if(!(Number.isFinite(o.sett)&&o.sett>=0))delete o.sett;if(!obj(o.maal)||typeof o.maal.n!=='string'||!Number.isInteger(o.maal.tur))delete o.maal;o.naer=o.naer===true;renskNorge2(o);renskAlbum(o)}}
   for(const d of Object.values(s.days))if(obj(d)&&d.mp!==undefined){if(!obj(d.mp))delete d.mp;else for(const n in d.mp)if(!(Number.isFinite(d.mp[n])&&d.mp[n]>0))delete d.mp[n]}
 }

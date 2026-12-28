@@ -32,7 +32,8 @@ a.ok(fly.fly);a.equal(fly.andel,.5);a.ok(fly.fra[0]>140&&fly.til[0]<-140);
 s.days[D].mus=ank*10-1e-8;a.equal(nå().r.neste,'Vancouver');
 s.days[D].mus=598940;
 a.equal(verdenEtappe(nå()),null);a.equal(verdenPass(verdenGrunn(D),nå()).length,59);a.equal(nå().r.igjen,0);a.equal(nå().r.P.at(-1)[0],'Oslo');
-s.days[D].mus+=10;a.equal(nå().m,598950);a.equal(nå().r.km,59894);
+s.days[D].mus=598940-1e-9;a.equal(nå().r.igjen,0);a.equal(nå().r.km,59894);
+s.days[D].mus=598940+10;a.equal(nå().m,598950);a.equal(nå().r.km,59894);
 // Gammel fil, eget stopp, passert North Cape og halvveis hjem.
 const k1='2025-12-29',k2='2025-12-30',k3='2025-12-31';
 s.days={[k1]:{mus:1000,a:{A:120}},[k2]:{mus:18010},[k3]:{mus:9505,a:{A:100}},[D]:{mus:50,a:{A:60}}};
@@ -41,7 +42,7 @@ const gammel=structuredClone(s),N=reise(28515);a.equal(N.nord,false);a.ok(Math.a
 verdenStart(D);const g=verdenGrunn(D),t=verdenTall(g);
 a.deepEqual(s.days,gammel.days);a.deepEqual(s.norge.egne,gammel.norge.egne);
 a.deepEqual(s.norge.verden,{fra:D,snudd:955.5});a.equal(t.r.km,2916.5);
-a.deepEqual(t.r.P.slice(0,N.P.length),reise(0).P);
+a.deepEqual(t.r.P.slice(0,N.P.length),N.P.slice().reverse().map(([n,k])=>[n,1901-k]));a.deepEqual(t.r.P,reise(0).P);
 a.equal(t.naar(80),k1);a.equal(t.naar(1901),k2);a.equal(t.naar(1901+B[1].km),k3);
 a.equal(verdenTall(g,k3).r.km,2851.5);a.equal(verdenTall(g,k2).naar(1902),undefined);
 a.deepEqual(verdenPass(g,verdenTall(g,k2)),[{land:'Norway',by:'Lindesnes',k:k1,spill:'A'}]);

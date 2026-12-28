@@ -58,7 +58,6 @@ function verdenGrunn(idag=key(Date.now())){
   const skjult=nSkjult(),meter=k=>verdenMus(k)+(verdenDato(k)&&k>=v.fra?10*verdenTid(k,store.days[k]||{},skjult):0);
   const {V,m}=verdenVei(idag,k=>k===idag?0:meter(k));
   const r=reise(0);
-  for(const by of VERDENBYER.slice(1))r.P.push([by.n,r.P.at(-1)[1]+by.km]);
   return{V,m,meter,idag,r};
 }
 function verdenTall(g,til=g?.idag){
@@ -67,7 +66,7 @@ function verdenTall(g,til=g?.idag){
   // Også returen fra North Cape gir ankomster på dagen musa faktisk gikk.
   const r=nStilt(g.r,Math.min(m/10,g.r.P.at(-1)[1]));
   // Bruk samme toleranse som nNaar ved summering av brøkdeler av en meter.
-  if(r.igjen>0&&r.igjen<=1e-7)Object.assign(r,nStilt(g.r,r.P[r.i+1][1]));
+  if(r.igjen>0&&r.igjen<=1e-7)Object.assign(r,nStilt(g.r,r.P[Math.min(r.i+1,r.P.length-1)][1]));
   const naar=km=>{
     const x=km*10;if(!m||x>m+1e-6)return;
     return nNaar(V,x)||idag;

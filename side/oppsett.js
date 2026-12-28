@@ -1,6 +1,6 @@
 /* Overview slik du vil ha den: delene kan flyttes og skjules, på siden og i en liste. Settes inn foran start.js av build.py. */
 // store.oppsett={r: rekkefølgen, av: de som er skjult, nye: de som er kommet til siden sist}. b er hvor mye av bredden en del tar: 3 er alt.
-const ODELER={topp:['Top picture',3],tall:['Your four numbers',3],dag:['Your day',2],mest:['Most used',1],pc:['Your PC now',3],spill:['Your games',3],ko:['Your queue',3],liga:['League this week',1],kort:['Your next card',1],snart:['Coming up',3],nye:['Not tried yet',3],marked:['Game Market',1],fantasy:['Fantasy',1],norge:['Across Norway',1],pass:['Battle pass',1],vegg:['Your week in pictures',3]},DELAV=['ko','liga','kort','snart','nye','marked','fantasy','norge','pass','vegg'];
+const ODELER={topp:['Top picture',3],tall:['Your four numbers',3],dag:['Your day',2],mest:['Most used',1],pc:['Your PC now',3],spill:['Your games',3],ko:['Your queue',3],liga:['League this week',1],kort:['Your next card',1],snart:['Coming up',3],nye:['Not tried yet',3],marked:['Game Market',1],fantasy:['Fantasy',1],norge:['World',1],pass:['Battle pass',1],vegg:['Your week in pictures',3]},DELAV=['ko','liga','kort','snart','nye','marked','fantasy','norge','pass','vegg'];
 let oppRed=false,oppPos=[0,0],oppFra='';
 function oppsett(){
   const o=store.oppsett,alle=Object.keys(ODELER);if(!o||typeof o!=='object'||!Array.isArray(o.r))return{r:alle,av:DELAV,nye:[]};
