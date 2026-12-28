@@ -1,11 +1,13 @@
 /* Library: filteret og ordene i søket, gruppene og hyllene. Settes inn foran start.js av build.py. */
 // Ett filter med to innganger: det du velger i vinduet og det du skriver i søket, er de samme merkene. Gjelder til du lukker MAYA.
-const BFTOM=()=>({over:0,under:0,ikke:'',ram:'',gbo:0,gbu:0});
-let bfV=BFTOM(),bfNr=0;const BFTRINN=[0,1,5,10,25,50,100,200,500,1000];
+const BFTOM=()=>({over:0,under:0,ikke:'',ram:'',gbo:0,gbu:0,type:'',utv:''});
+let bfV=BFTOM(),bfNr=0,bfFra='';const BFTRINN=[0,1,5,10,25,50,100,200,500,1000];
 const BFIKKE={maaned:'Not played this month',aar:'Not played this year',aldri:'Never played'},bfMinst=()=>new Set(RANG.map(r=>r[0]));
-const bfTreff=(x,V=bfV)=>(!V.over||x.min>=V.over*60)&&(!V.under||x.min<V.under*60)&&(!V.ikke||(V.ikke==='aldri'?x.min<1&&!kjorer(x):!kjorer(x)&&!(x.sist&&key(x.sist).startsWith(key(Date.now()).slice(0,V.ikke==='aar'?4:7)))))&&(!V.ram||(bfRamme.get(x.m)||TOM)[0]===V.ram)&&(!V.gbo||x.gb>V.gbo)&&(!V.gbu||x.gb>0&&x.gb<V.gbu);
+const bfTreff=(x,V=bfV)=>(!V.over||x.min>=V.over*60)&&(!V.under||x.min<V.under*60)&&(!V.ikke||(V.ikke==='aldri'?x.min<1&&!kjorer(x):!kjorer(x)&&!(x.sist&&key(x.sist).startsWith(key(Date.now()).slice(0,V.ikke==='aar'?4:7)))))&&(!V.ram||(bfRamme.get(x.m)||TOM)[0]===V.ram)&&(!V.gbo||x.gb>V.gbo)&&(!V.gbu||x.gb>0&&x.gb<V.gbu)&&(!V.type||omTyper(x).includes(V.type))&&(!V.utv||omLaget(x).some(u=>likt(u)===likt(V.utv)));
+// Kategoriene spillene dine har, den største først: [[navn, antall]].
+const bfTyper=()=>{const M=new Map;for(const x of synlige())for(const t of omTyper(x))M.set(t,(M.get(t)||0)+1);return[...M].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en'))};
 let bfRamme=new Map;const bfRammer=()=>bfRamme=new Map(samling().map(g=>[g.n,rang(g.m)]));
-const bfMerker=(V=bfV)=>[...(V.over?[['over',`Over ${fl(V.over,'hour')}`]]:[]),...(V.under?[['under',`Under ${fl(V.under,'hour')}`]]:[]),...(V.ikke?[['ikke',BFIKKE[V.ikke]]]:[]),...(V.ram?[['ram',`${V.ram} card`]]:[]),...(V.gbo?[['gbo',`Over ${nf(V.gbo)} GB`]]:[]),...(V.gbu?[['gbu',`Under ${nf(V.gbu)} GB`]]:[])];
+const bfMerker=(V=bfV)=>[...(V.over?[['over',`Over ${fl(V.over,'hour')}`]]:[]),...(V.under?[['under',`Under ${fl(V.under,'hour')}`]]:[]),...(V.ikke?[['ikke',BFIKKE[V.ikke]]]:[]),...(V.ram?[['ram',`${V.ram} card`]]:[]),...(V.gbo?[['gbo',`Over ${nf(V.gbo)} GB`]]:[]),...(V.gbu?[['gbu',`Under ${nf(V.gbu)} GB`]]:[]),...(V.type?[['type',V.type]]:[]),...(V.utv?[['utv',V.utv]]:[])];
 const bfAntall=()=>bfMerker().length;
 // Å velge over fjerner under, og omvendt, for begge deler sammen gir ofte ingenting.
 const bfSett=o=>{const V={...bfV,...o};if(o.over)V.under=0;if(o.under)V.over=0;if(o.gbo)V.gbu=0;if(o.gbu)V.gbo=0;return V};
@@ -13,7 +15,7 @@ const bfSett=o=>{const V={...bfV,...o};if(o.over)V.under=0;if(o.under)V.over=0;i
 function bfForslag(q){
   q=q.trim().toLowerCase().replace(/\s+/g,' ');if(q.length<2)return[];const L=[],t=/^(over|more than|at least|under|less than)(?: (\d{1,5}))?(?: ?(h|hours?|hrs?|gb?|gigs?))?$/.exec(q);
   if(t){const o=/^(under|less)/.test(t[1]),n=+t[2]||0,e=t[3]||'';if(!t[2]||n>0){if(!/^g/.test(e))L.push({[o?'under':'over']:n||(o?10:100)});if(!/^h/.test(e))L.push({[o?'gbu':'gbo']:n||(o?20:50)})}}
-  else{const A=[...Object.keys(BFIKKE).map(k=>[BFIKKE[k],{ikke:k}]),['Over 100 hours',{over:100}],['Under 10 hours',{under:10}],['Over 50 GB',{gbo:50}],['Under 20 GB',{gbu:20}],...RANG.map(r=>[r[0]+' card',{ram:r[0]}])];L.push(...A.filter(([t])=>t.toLowerCase().startsWith(q)||t.toLowerCase().startsWith('not '+q)).map(a=>a[1]))}
+  else{const A=[...Object.keys(BFIKKE).map(k=>[BFIKKE[k],{ikke:k}]),['Over 100 hours',{over:100}],['Under 10 hours',{under:10}],['Over 50 GB',{gbo:50}],['Under 20 GB',{gbu:20}],...RANG.map(r=>[r[0]+' card',{ram:r[0]}]),...bfTyper().map(([t])=>[t,{type:t}])];L.push(...A.filter(([t])=>t.toLowerCase().startsWith(q)||t.toLowerCase().startsWith('not '+q)).map(a=>a[1]))}
   return L.slice(0,6);
 }
 const bfTekst=o=>bfMerker({...BFTOM(),...o})[0]?.[1]||'';
@@ -21,7 +23,7 @@ let bfListe=[];
 // Blir det færre spill, skal siden likevel ikke rulle av seg selv: den får luft nederst til du ruller opp.
 function bfHold(){const m=faRuller(),r=m.scrollTop;draw();for(let i=0,n;i<4&&(n=r-(m.scrollHeight-m.clientHeight))>0;i++)ssSett(ssLuft+n);if(m.scrollTop!==r)m.scrollTo({top:r,behavior:'instant'})}
 const bfTa=i=>{const o=bfListe[i];if(!o)return;if(o.ikke&&btid){btid='';osHusk('bibtid','')}bfV=bfSett(o);bsok='';bfNr=0;bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()};
-const bfNull=()=>{if(bpan&&btid){btid='';osHusk('bibtid','')}bfV=BFTOM();bsok='';bfNr=0;if(bvalg==='skjult')bibHusk('bvalg','inst');bfHold();bfTegn()};
+const bfNull=()=>{if(bpan&&btid){btid='';osHusk('bibtid','')}bfV=BFTOM();bfFra='';bsok='';bfNr=0;if(bvalg==='skjult')bibHusk('bvalg','inst');bfHold();bfTegn()};
 // Søkefeltet står på samme sted og er like stort uansett. Merkene står ved antallet.
 function bfSok(A){
   bfListe=bvalg==='skjult'?[]:bfForslag(bsok);bfNr=Math.min(bfNr,Math.max(0,bfListe.length-1));
@@ -36,6 +38,8 @@ function bfTomt(A){
   const M=bfMerker(),q=bsok.trim(),n=bfV.over&&M.length===1&&!q?[...A].sort((a,b)=>b.min-a.min)[0]:null;
   return`<div class="bftom"><b>${n?`No games over ${fl(bfV.over,'hour')}`:'No games fit'}</b><p class="m">${n&&n.min>=1?`${esc(visX(n))} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.'}</p><button class="bt" data-do="bfnull">Show all</button></div>`;
 }
+// Kommer du fra About, står kategorien eller utvikleren for seg selv over spillene, med veien tilbake.
+const bfLinje=()=>bfV.type||bfV.utv?`<div class="bfvei">${bfFra?`<button class="bt" data-do="omtilbake">${ic('arrow-left')}<span class="el">${esc(vis(bfFra))}</span></button>`:''}${bfMerker().filter(([k])=>['type','utv'].includes(k)).map(bfMerke).join('')}</div>`:'',bfMerke=([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`;
 /* Vinduet ligger utenfor siden, så skyveren ikke tegnes på nytt mens du drar i den. */
 const bfAapen=()=>!!$('bfil');
 function bfLukk(tilbake=false){const b=$('bfil');if(!b)return;b.remove();if(page==='spill'&&!sideNavn)draw();if(tilbake)document.querySelector('[data-do=bfapne]')?.focus({preventScroll:true})}
@@ -47,12 +51,12 @@ function bfTegn(skyver=true){
     rad=(t,k,L,v)=>`<div><h3>${t}</h3><div class="ss" role="group" aria-label="${t}">${L.map(([i,n])=>`<button data-do="${k}" data-id="${i}" aria-pressed="${v===i}">${n}</button>`).join('')}</div></div>`;
   const G=[['','Any'],['u20','Under 20 GB'],['o50','Over 50 GB']],g=bfV.gbo?'o'+bfV.gbo:bfV.gbu?'u'+bfV.gbu:'';if(gb&&!G.some(x=>x[0]===g))G.push([g,gb]);const fok=document.activeElement?.closest?.('#bfil')&&[document.activeElement.dataset.do,document.activeElement.dataset.id];
   // Med panelet åpent er det ikke plass til knappen for perioden, så da velges den her.
-  const under=`${bpan?rad('Played','btvelg',['','uke','maaned','aar'].map(k=>[k,k?btNavn(k):'Any time']),btid):''}${R.length?rad('Card frame','bframme',[['','Any'],...R.slice(-4).map(r=>[r,r])],bfV.ram):''}${rad('Size','bfgb',G,g)}${rad('Last played','bfikke',[['','Any'],['maaned','Not this month'],['aar','Not this year'],['aldri','Never']],bfV.ikke)}${SK?`<button class="lnk bfsk" data-do="bfskjulte">${fl(SK,'hidden game')}</button>`:''}<div class="bfb"><button class="bt" data-do="bfnull">Show all</button><span class="m" role="status">${nf(n)} of ${fl(A.length,'game')}</span></div>`;
+  const TY=bfTyper(),under=`${bpan?rad('Played','btvelg',['','uke','maaned','aar'].map(k=>[k,k?btNavn(k):'Any time']),btid):''}${R.length?rad('Card frame','bframme',[['','Any'],...R.slice(-4).map(r=>[r,r])],bfV.ram):''}${rad('Size','bfgb',G,g)}${rad('Last played','bfikke',[['','Any'],['maaned','Not this month'],['aar','Not this year'],['aldri','Never']],bfV.ikke)}${TY.length?`<div><h3>Category</h3><div class="bfty" role="group" aria-label="Category">${TY.map(([t])=>`<button data-do="bftype" data-id="${esc(t)}" aria-pressed="${bfV.type===t}">${esc(t)}</button>`).join('')}</div></div>`:''}${SK?`<button class="lnk bfsk" data-do="bfskjulte">${fl(SK,'hidden game')}</button>`:''}<div class="bfb"><button class="bt" data-do="bfnull">Show all</button><span class="m" role="status">${nf(n)} of ${fl(A.length,'game')}</span></div>`;
   if(!b.firstChild)b.innerHTML=`<div><h3>Hours played<b id="bft"></b></h3><input type="range" id="bfr" min="0" max="${BFTRINN.length-1}" step="1" aria-label="Hours played"></div><div id="bfu"></div>`;
   $('bft').textContent=bfOver();const r=$('bfr');if(skyver)r.value=BFTRINN.reduce((a,t,i)=>Math.abs(t-bfV.over)<Math.abs(BFTRINN[a]-bfV.over)?i:a,0);r.setAttribute('aria-valuetext',bfOver());r.style.setProperty('--p',r.value/(BFTRINN.length-1)*100+'%');$('bfu').innerHTML=under;if(fok?.[0])$('bfu').querySelector(`[data-do="${fok[0]}"][data-id="${fok[1]||''}"]`)?.focus({preventScroll:true});
 }
 function bfApne(){
-  if(bfAapen())return bfLukk(true);const b=document.createElement('div');b.id='bfil';b.setAttribute('role','dialog');b.setAttribute('aria-label','Filter');document.body.append(b);draw();bfTegn();bfPlass();$('bfr').focus({preventScroll:true});
+  if(bfAapen())return bfLukk(true);const b=document.createElement('div');b.id='bfil';b.setAttribute('role','dialog');b.setAttribute('aria-label','Filter');document.body.append(b);omAlle();draw();bfTegn();bfPlass();$('bfr').focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{if(e.target.id!=='bfr')return;bfV=bfSett({over:BFTRINN[+e.target.value],under:0});bfHold();bfTegn(false)});
 document.addEventListener('pointerdown',e=>{if(bfAapen()&&!e.target.closest?.('#bfil,.bib,#msg,#tip'))bfLukk()});
@@ -91,6 +95,6 @@ function hySkjema(id='',med=null){
   $('dlg').showModal();$('hyn').focus();
 }
 const hyRad=(h,L,rute)=>{const t=add(L.map(x=>x.min));return`<section class="bhy${L.length<3&&bform!=='liste'?' smal':''}" data-hylle="${h.id}" aria-label="${esc(h.n)}"${L.length<3&&bform!=='liste'?` style="--k:${Math.max(1,L.length)}"`:''}><h3 class="bgr"><button class="bdf" data-do="bdfold" data-id="hylle:${h.id}" aria-expanded="${!bdLukket('hylle:'+h.id)}" aria-label="${esc(h.n)}">${ic('chevron-right')}</button><a class="til el" href="${hsAdr(h)}">${esc(h.n)}</a><span class="m">${fl(L.length,'game')}${t>=60?`, ${heleTimer(t)}`:''}</span><button class="bt ikon" data-do="hyendre" data-id="${h.id}" aria-label="Edit ${esc(h.n)}" title="Edit shelf">${ic('pencil')}</button></h3>${bdLukket('hylle:'+h.id)?'':L.length?rute(L):`<p class="m hyt">Drag a game here</p>`}</section>`};
-const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});bfHold();bfTegn()},bfikke:k=>{if(k&&btid){btid='';osHusk('bibtid','')}bfV=bfSett({ikke:k});bfHold();bfTegn()},
+const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bftype:t=>{bfV=bfSett({type:bfV.type===t?'':t});bfHold();bfTegn()},bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};if(!bfV.type&&!bfV.utv)bfFra='';bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});bfHold();bfTegn()},bfikke:k=>{if(k&&btid){btid='';osHusk('bibtid','')}bfV=bfSett({ikke:k});bfHold();bfTegn()},
   bfgb:k=>{bfV=bfSett({gbo:k[0]==='o'?+k.slice(1):0,gbu:k[0]==='u'?+k.slice(1):0});bfHold();bfTegn()},bfskjulte:()=>{bfV=BFTOM();bsok='';bibHusk('bvalg','skjult');bfLukk()},bgmeny:bgMeny,hyny:()=>hySkjema(),hyendre:id=>hySkjema(id),
   hyslett:id=>{const h=hyller().find(h=>h.id===id);$('dlg').close();if(h&&!venterPåFil())hyLagre(hyller().filter(g=>g!==h),`${h.n} is gone. The games are still here.`)}};
