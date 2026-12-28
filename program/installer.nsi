@@ -20,7 +20,7 @@ UninstPage instfiles
 !include /CHARSET=UTF8 "ut\skall.nsh"
 !define RUN "Software\Microsoft\Windows\CurrentVersion\RunOnce"
 !define EXE "Alt mulig.exe"
-!define PS "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"
+Var powershell
 !ifdef SKALLTEST
   !define NAVN "!MAYA-test"
   !define DATA "$LOCALAPPDATA\MAYA-test\data"
@@ -50,7 +50,7 @@ Var brukt
 ; Bruk bare prosesser fra akkurat denne mappen. Vent på at også underprosessene er ute.
 Function vent
   System::Call 'kernel32::SetEnvironmentVariableW(w "MAYA_INSTALL_EXE", w "$INSTDIR\${EXE}")'
-  nsExec::ExecToStack /TIMEOUT=35000 '"${PS}" -NoProfile -NonInteractive -Command "$$frist=[DateTime]::UtcNow.AddSeconds(30); do { if (!(Get-Process -Name $\'Alt mulig$\' -ErrorAction SilentlyContinue | Where-Object Path -eq $$env:MAYA_INSTALL_EXE)) {exit 0}; Start-Sleep -Milliseconds 250 } while ([DateTime]::UtcNow -lt $$frist); exit 1"'
+  nsExec::ExecToStack /TIMEOUT=35000 '"$powershell" -NoProfile -NonInteractive -Command "$$frist=[DateTime]::UtcNow.AddSeconds(30); do { if (!(Get-Process -Name $\'Alt mulig$\' -ErrorAction SilentlyContinue | Where-Object Path -eq $$env:MAYA_INSTALL_EXE)) {exit 0}; Start-Sleep -Milliseconds 250 } while ([DateTime]::UtcNow -lt $$frist); exit 1"'
   Pop $0
   Pop $1
 FunctionEnd
@@ -98,6 +98,10 @@ klar:
 FunctionEnd
 
 Section
+  ; 32-biters PowerShell ser ikke stien til en 64-biters MAYA.
+  StrCpy $powershell "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+  IfFileExists "$powershell" +2
+  StrCpy $powershell "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"
   ; Ikke la en /D-parameter flytte byttet eller oppryddingen til en annen mappe.
 !ifdef SKALLTEST
   StrCpy $INSTDIR "$LOCALAPPDATA\MAYA-test\alt-mulig"
@@ -180,7 +184,7 @@ harprogram:
   StrCmp $modus "bytt" vent
   ; Be en allerede åpen MAYA lagre og lukke seg.
   System::Call 'kernel32::SetEnvironmentVariableW(w "MAYA_INSTALL_EXE", w "$INSTDIR\${EXE}")'
-  nsExec::Exec '"${PS}" -NoProfile -NonInteractive -Command "if (!(Get-Process -Name $\'Alt mulig$\' -ErrorAction SilentlyContinue | Where-Object Path -eq $$env:MAYA_INSTALL_EXE)) {exit 1}"'
+  nsExec::Exec '"$powershell" -NoProfile -NonInteractive -Command "if (!(Get-Process -Name $\'Alt mulig$\' -ErrorAction SilentlyContinue | Where-Object Path -eq $$env:MAYA_INSTALL_EXE)) {exit 1}"'
   Pop $0
   StrCmp $0 0 0 vent
   Exec '"$INSTDIR\${EXE}" --avslutt-for-installasjon --skjult'
@@ -239,7 +243,7 @@ harreserve:
 tilbake:
   ; Bare den nye utgaven, aldri andre program eller installasjonsprosessen.
   System::Call 'kernel32::SetEnvironmentVariableW(w "MAYA_INSTALL_EXE", w "$INSTDIR\${EXE}")'
-  nsExec::Exec '"${PS}" -NoProfile -NonInteractive -Command "Get-Process -Name $\'Alt mulig$\' -ErrorAction SilentlyContinue | Where-Object Path -eq $$env:MAYA_INSTALL_EXE | Stop-Process -Force"'
+  nsExec::Exec '"$powershell" -NoProfile -NonInteractive -Command "Get-Process -Name $\'Alt mulig$\' -ErrorAction SilentlyContinue | Where-Object Path -eq $$env:MAYA_INSTALL_EXE | Stop-Process -Force"'
   Pop $0
   Call vent
   StrCmp $0 0 +2

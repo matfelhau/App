@@ -8,7 +8,8 @@ $app = "$rot\alt-mulig"
 $d = "$rot\data"
 $pakke = "$rot\ut\win-unpacked"
 $i = "$rot\ut\Alt-mulig-installer.exe"
-$v = (Get-Content "$PSScriptRoot\package-lock.json" -Raw | ConvertFrom-Json).packages.'node_modules/electron'.version
+$v = node -p "require(process.argv[1]).packages['node_modules/electron'].version" (Join-Path $PSScriptRoot 'package-lock.json')
+if ($LASTEXITCODE -ne 0 -or !$v) { throw 'Kan ikke lese Electron-versjonen' }
 function Krev($ja,$tekst) { if (!$ja) { throw $tekst } }
 function Kjor($valg,[int]$kode=0) {
   $p = Start-Process $i -ArgumentList "/S $valg" -PassThru
