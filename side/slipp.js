@@ -24,7 +24,7 @@ function slippUnder(x){
 }
 // Datoen kilden sier nå. Har du skrevet din egen, blir den stående. Flyttes spillet, får du én beskjed.
 function slippFlytt(x,d){
-  if(x.e){x.sd=d;return}const f=x.d;if(nyDato(x,d)&&x.f===f&&x.d){varselBorte(i=>i==='slipp'+x.id+f);varsle('slipp',{id:'slipp'+x.id+x.d,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']})}
+  if(x.e){x.sd=d;return}const f=x.d;if(nyDato(x,d)&&x.f===f&&x.d){varselBorte(i=>i==='slipp'+x.id+f);varsle('slipp',{id:'slipp'+x.id+x.d,n:x.n,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']})}
 }
 let slippProvd=0;
 async function hentSlipp(){
