@@ -70,6 +70,7 @@ module.exports=d=>{
       else if(!/^data-kopi(?:-(?:vern|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json$/.test(n)&&!JSON.parse(await utgaver()).includes(n))return ukjent;
       if(r!==nr||arbeid)return ukjent;
       const info={fil:path.join(M,n),grunn:path.join(DATA,'data.json'),ute,dag:ute?n.slice(5,15):'',maks:MAKS};
+      // V8: 512 MiB for gamle og 32 MiB for nye objekter. RSS har også buffere og tråden selv.
       w=arbeid=new (require('node:worker_threads').Worker)('const lesData=('+lesData.toString()+');\n'+d.kontroll,{eval:true,workerData:info,resourceLimits:{maxOldGenerationSizeMb:512,maxYoungGenerationSizeMb:32}});
       const x=await new Promise(ok=>{
         t=setTimeout(()=>ok(null),15000);w.once('message',ok);w.once('error',()=>ok(null));w.once('exit',()=>ok(null))
