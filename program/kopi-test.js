@@ -7,6 +7,22 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require(
  ok('uten skylagring: ingen forslag',await LES['kopisteder:']()==='[]');fs.mkdirSync(G+'/.shortcut-targets-by-id',{recursive:true});fs.mkdirSync(G+'/Min disk');fs.mkdirSync(G+'/Delte disker');fs.mkdirSync(OD);
  const S=JSON.parse(await LES['kopisteder:']());ok('Google Disk først, så OneDrive',S.map(x=>x.navn).join()==='Google Drive,OneDrive'&&S[0].sti===path.join(G,'Min disk','MAYA backup'),S);
  ok('en mappe siden finner på selv, avvises',/EINVAL/.test(await feil(()=>SKRIV['diskkopi:'](R+'/hvor som helst'))));await SKRIV['diskkopi:'](S[0].sti);const N=fs.readdirSync(S[0].sti),k=J(S[0].sti+'/'+N[0]),T=JSON.stringify(k);
+ {
+  const M=S[0].sti,h=path.join(M,N[0]),g=fs.promises.rename;
+  let låst=Date.now()+1000,ant=0;
+  fs.promises.rename=async(a,b)=>{if(b===h&&Date.now()<låst){ant++;throw Object.assign(Error('EPERM'),{code:'EPERM'})}return g(a,b)};
+  try{
+    await SKRIV['kopirest:']('data-kopi-2.json.tmp');
+    ok('andre arbeidsfiler er fredet',/EINVAL/.test(await feil(()=>SKRIV['kopirest:']('data-kopi-naa.json.tmp'))));
+    W(h,'skadet');await SKRIV['diskkopi:'](M);ok('lås slipper etter ett sekund',ant>0&&J(h).days);
+    låst=Infinity;W(h,'før');W(h+'.tmp','rest');W(M+'/annen.tmp','min');
+    const L=await Promise.allSettled(S.map(x=>SKRIV['diskkopi:'](x.sti)));
+    ok('to steder, én lås',L[0].status==='rejected'&&L[1].status==='fulfilled');
+    ok('den gamle filen og andres tmp står',fs.readFileSync(h,'utf8')==='før'&&!fs.existsSync(h+'.tmp')&&fs.existsSync(M+'/annen.tmp'));
+    fs.unlinkSync(M+'/annen.tmp')
+  }finally{fs.promises.rename=g}
+  await SKRIV['diskkopi:'](M)
+ }
  ok('én fil med alt',N.length===1&&/^MAYA \d{4}-\d\d-\d\d [0-9a-f]{6}\.json$/.test(N[0])&&k.days['2026-12-20'].a.Valheim===60&&Object.keys(k._med.filer).sort().join()==='liste.json,prestasjoner.json,spillbilde-ab1.txt,spillbilde-mus1.txt,verdener.json'&&k.lister[0].n==='Kveld',Object.keys(k._med.filer));ok('aldri nøkler eller webhooks',!/NOKKEL|HEMMELIG/.test(T)&&k.apps['Secret token'].c==='Spill',T);
  for(let i=1;i<10;i++)W(S[0].sti+`/MAYA 2026-01-0${i} ${state.inst}.json`,'{}');W(S[0].sti+'/MAYA 2026-01-01 abcdef.json','{}');W(S[0].sti+'/ferie.jpg','x');await SKRIV['diskkopi:'](S[0].sti);const N2=fs.readdirSync(S[0].sti);ok('de sju siste, og andre filer er urørt',N2.filter(x=>x.includes(state.inst)).length===7&&N2.includes('MAYA 2026-01-01 abcdef.json')&&N2.includes('ferie.jpg')&&await LES['diskkopier:'](S[0].sti)==='7',N2);
  // Tallene fra opptakene og hvor prosjektene ligger blir med. Et tomt sett lages det ikke noe av.

@@ -21,4 +21,18 @@ const les=async(K,L)=>Object.fromEntries(JSON.parse(await K.ailogg(L?'|'+(typeof
  let kast='';try{await K.ailogg('12a')}catch(e){kast=e.message}ok('andre svar enn en tid avvises',/EINVAL/.test(kast));
  // Listen endres mens AI-siden leser de samme loggene.
  const Q=lag(),[,G]=await Promise.all([Q.ainaa(''),les(Q,S)]);ok('listen kan endres mens loggene leses',JSON.stringify(G)===JSON.stringify(D),[G[C(1)],D[C(1)]]);
+ // Rett PC-klokken etter at første fil ble lest. Bare den andre er ny.
+ const naa=Date.now(),fram=naa+864e5,skrivTid=(i,tid,m=1)=>{
+   claude(i,rekke(naa-600000,m));const f=path.join(rot,'c','projects','p',uid(i)+'.jsonl');
+   fs.utimesSync(f,new Date(tid),new Date(tid))
+ };
+ skrivTid(31,fram);skrivTid(32,naa-1000);
+ const lesNy=async(k,t)=>JSON.parse(await k.ailogg(String(t)));
+ for(const k of [K,lag()]){
+   const x=await lesNy(k,fram);
+   ok('etter klokkehopp finnes den nye filen og leseposisjonen er rett',x.L.some(r=>r.id===C(32))&&x.til<=Date.now());
+   ok('framtidig stempel leses ikke om igjen',!(await lesNy(k,x.til)).L.length);
+   skrivTid(31,fram,3);ok('større fil med samme stempel leses', (await lesNy(k,x.til)).L.some(r=>r.id===C(31)));
+   skrivTid(31,fram)
+ }
 }catch(e){ok('prøven gikk til ende',false,e.stack)}fs.rmSync(rot,{recursive:true,force:true});console.log(n-feil,'ok',feil,'feil');process.exit(feil?1:0)})();

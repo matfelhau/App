@@ -92,8 +92,8 @@ function oktPc(k,a,b){
 let pbFor=null,pbSvar=null;
 function pleierBegynne(L){
   if(delV)return null;if(pbFor===L)return pbSvar;pbFor=L;const F=new Map,g=Date.now()-56*864e5;
-  for(const x of L){if(x.s<g)continue;const k=key(x.s-5*36e5);if(!F.has(k)||x.s<F.get(k))F.set(k,x.s)}
-  const M=s=>{const d=new Date(s);return(d.getHours()*60+d.getMinutes()+1140)%1440},mid2=A=>A.length<5?null:(A.sort((a,b)=>a-b)[Math.floor((A.length-1)/2)]+300)%1440,A=[...F.values()],helg=A.filter(s=>[0,6].includes(new Date(s-5*36e5).getDay()));
+  for(const x of L){if(x.s<g)continue;const k=dagFraFem(x.s);if(!F.has(k)||x.s<F.get(k))F.set(k,x.s)}
+  const M=s=>{const d=new Date(s);return(d.getHours()*60+d.getMinutes()+1140)%1440},mid2=A=>A.length<5?null:(A.sort((a,b)=>a-b)[Math.floor((A.length-1)/2)]+300)%1440,A=[...F.values()],helg=[...F].filter(([k])=>[0,6].includes(from(k).getDay())).map(([,s])=>s);
   const m=mid2(A.map(M));return pbSvar=m===null?null:{m,h:mid2(helg.map(M)),u:mid2(A.filter(s=>!helg.includes(s)).map(M))};
 }
 const pbStrek=L=>{const p=pleierBegynne(L);if(!p)return'';const k=m=>tidTekst(Math.round(m/5)*5%1440);return`<u class="opb" style="left:${(p.m/1440*100).toFixed(2)}%" data-tip="You usually start at ${k(p.m)}${p.u!==null?`\nWeekdays\t${k(p.u)}`:''}${p.h!==null?`\nWeekends\t${k(p.h)}`:''}"></u>`};

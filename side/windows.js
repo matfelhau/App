@@ -37,8 +37,9 @@ function fjernTid(n,s,før){
     const m=x.m*aktiv(x,s,x.e)/Math.max(1,aktiv(x,x.s,x.e));trekk(n,s,x.e,m,x.b);x.m-=m;x.e=s;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<s).map(([a,b])=>[a,Math.min(b,s)]);
   }cur=null}
 const startetHer=x=>{sistStartet={id:x.id,t:Date.now()};medStart(x.m||x.n)};
-function spillVakt(){
-  if(!own)return;const G=playing(),s=G?'1':sistSpill&&Math.abs(Date.now()-sistSpill.t)<6e5?'2':'';if(G)sistSpill={n:G.n,t:Date.now()};else if(venterKopi){const v=venterKopi;venterKopi=null;gaaTilbake(v)}if(s!==spillerSendt){spillerSendt=s;skall('spiller',s);if(!G){linje();if(Math.abs(Date.now()-kopiT)>6e5)kopiT=0}}
+// 1 er foran, 2 er de ti minuttene etterpå. 3 holder bare motoren igjen.
+function spillVakt(bak=false,første=false){
+  if(!own)return;const G=playing(),s=G?'1':sistSpill&&Math.abs(Date.now()-sistSpill.t)<6e5?'2':bak?'3':'';if(G)sistSpill={n:G.n,t:Date.now()};else if(venterKopi){const v=venterKopi;venterKopi=null;gaaTilbake(v)}if(første||s!==spillerSendt){spillerSendt=s;skall('spiller',s);if(!G){linje();if(Math.abs(Date.now()-kopiT)>6e5)kopiT=0}}
   if(G&&sistStartet&&Date.now()-sistStartet.t<9e5&&finnSpill(sistStartet.id)?.m===G.n){sistStartet=null;if(store.gjem!==false)skall('gjem')}
 }
 // Programmene i en gruppe åpnes sammen med spillene du har valgt. store.medspill={gruppe: [navn uten tegn]}
@@ -129,7 +130,7 @@ function kopiFra(d){
 async function velgMappe(){let m;try{const t=await desk.fs.readFile('kopimappe:','utf8');if(!t)return draw();m=JSON.parse(t)}catch(e){draw();return say(/own folder/.test(e.message)?'That is MAYA’s own folder. Choose another one.':'Couldn’t use that folder: '+grunn(e))}if(venterPåFil())return draw();kopiSky.set(m.sti,m.sky);return kopiTil(m.sti)}
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
-const STAAR=['npregler','skyteam','aibort','sakrep','idepanel','theme','pauser','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','diskmer','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbuten','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','brikke','meny','menyrekke','egettall','linjetall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
+const STAAR=['npregler','skyteam','aibort','sakrep','idepanel','theme','pauser','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','diskmer','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbuten','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','brikke','meny','menyrekke','egettall','linjetall','topptall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};

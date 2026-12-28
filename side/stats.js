@@ -14,7 +14,7 @@ function livSek(f){
 const iDag=f=>Math.floor(livSek(f)/60+.05);
 const livTekst=f=>{const s=Math.floor(livSek(f)+1e-4),e=egenTid(Math.floor(s/60));if(e)return e;return`<span class="lvt ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${dur(Math.floor(s/60))}</span><i class="lvk"></i></span>`};
 /* ---------- Mest spilt ---------- */
-const tidDelta=(m,w)=>{const d=Math.round(m)-Math.round(w);return`<span class="d ${d>0?'up':''}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</span>`};
+const tidDelta=(m,w)=>{const d=visDiff(m,w);return`<span class="d ${d>0?'up':''}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</span>`};
 function mestSpilt(I,tot){
   const e=pB(),N=len(),sk=skift(),A=group(e+N-1,e,'c:Spill','a'),W=sk?group(e+N-1+sk,e+sk,'c:Spill','a'):new Map;
   const L=mestSort([...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>x[1]>=1||x[2]>=1).sort((a,b)=>b[1]-a[1]||b[2]-a[2]),I),V=alleSpill?L:L.slice(0,3),lenge=grafValg().sort==='n',U=L.filter(x=>uten.has(x[0])),mest=Math.max(1,...L.map(x=>x[1])),flere=L.length>1;

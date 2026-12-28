@@ -1,6 +1,6 @@
 // Fanene over siden: åpne, bytte, lukke, hente tilbake, tastatur, plass, rulling, omstart, skjulte spill og smalt vindu. Kjør etter build.py: node side/faner-test.js [mappe for bilder]
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const mappe=process.argv[2],vent=p=>async()=>{for(let i=0;i<4;i++){await p.clock.runFor(120);await new Promise(r=>setTimeout(r,15))}},start=async(x,f)=>{const p=await apne(x,f);p.vent=vent(p);await p.vent();p.k=async k=>{await p.keyboard.press(k);await p.vent()};p.kl=async(s,o)=>{await p.click(s,o);await p.vent()};return p};
 const fan=p=>p.evaluate(()=>[...document.querySelectorAll('#frad [role=tab]')].map(b=>(b.getAttribute('aria-selected')==='true'?'*':'')+b.textContent).join()),her=p=>p.evaluate(()=>location.hash),ta=async(p,n)=>{if(mappe)await p.screenshot({path:mappe+'/fa'+n+'.png'})},synlig=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return!!e&&!!e.getBoundingClientRect().width},s);
 

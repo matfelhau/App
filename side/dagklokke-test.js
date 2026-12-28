@@ -27,6 +27,20 @@ function prøve(){
    }
    sjekk(dato,'hele døgnet',dagSek(k,24)===(+dayAt(k-1)-dayAt(k))/1000)
  }
+ // Fire helgedager fra før, lørdagen medregnet. Bare fra 05.00 blir det en femte.
+ const klokke=Date.now;
+ try{
+   for(const dato of ['2026-03-29','2026-10-25','2026-10-18']){
+     Date.now=()=>+from(pluss(dato,1));
+     const økt=(j,h)=>({s:+new Date(pluss(dato,-j)+'T'+h+':00')});
+     for(const h of ['04:30','04:59','05:00','05:30']){
+       const L=[1,7,8,14].map(j=>økt(j,'18:30')),p=pleierBegynne([...L,økt(0,h)]);
+       sjekk(dato,'første økt '+h,h<'05:00'?p===null:p?.m===1110&&p.h===1110&&p.u===null)
+     }
+     const U=pleierBegynne([1,2,3,4,5].map(j=>økt(j,'18:30')).concat(økt(6,'04:59')));
+     sjekk(dato,'søndag før mandag',U?.u===null)
+   }
+ }finally{Date.now=klokke}
  return feil
 }
 (async()=>{
