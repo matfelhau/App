@@ -66,7 +66,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js'].some(n=>next.files[n]!==bundle.files[n]);
+  const annenKode=()=>['core.js','opptak.js','opptak.cs','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','aichat.js','prosjekt.js'].some(n=>next.files[n]!==bundle.files[n]);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
@@ -76,7 +76,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next||quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
-  app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt()]).catch(()=>{}).then(()=>{flushed=true;killAll();app.quit()})});
+  app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
   let svikt=0;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
@@ -641,14 +641,14 @@ while($true){
     await fs.promises.mkdir(M,{recursive:true});for(const g of await mineKopier(M,true))await fs.promises.rm(path.join(M,g),{force:true});await fs.promises.copyFile(path.join(DATA,'data.json'),f+'.tmp');await fs.promises.rename(f+'.tmp',f);
     for(const g of(await mineKopier(M)).slice(0,-7))await fs.promises.rm(path.join(M,g),{force:true});return true};
   const special=(p,d)=>{
-    for(const m of[aichat,prosjekt])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
+    for(const m of[aichat,prosjekt,jobber,tallfra])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
     if(p==='gjem:'){win.hide();return true}
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
-    if(p==='spiller:'){spiller=d==='1';spillApent=spiller||d==='2';if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='spiller:'){spiller=d==='1';spillApent=spiller||d==='2';jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
     if(p==='spilliste:')return spilliste(String(d));
@@ -656,7 +656,7 @@ while($true){
     if(p==='lukk:')return lukk(String(d));if(p==='varsel:')return visVarsel(String(d));if(p==='varselbort:'){varselBort();return true}if(p==='tall:')return settTall(String(d));if(p==='galt:')return settGalt(String(d));if(p==='aimapper:')return huskAi(String(d));
     if(p==='hopp:')return hopp(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
-    if(opptak&&Object.hasOwn(opptak.SKRIV,p))return opptak.SKRIV[p](String(d));
+    if(opptak&&Object.hasOwn(opptak.SKRIV,p)){if(p==='opptakspill:'&&d)jobber?.spill(JSON.parse(d).exe);return opptak.SKRIV[p](String(d))}
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='tekst:'){if(!Object.hasOwn(STR,d))throw Error('EPERM: unknown size');state.tekst=d;saveState();storrelse();return true}
     if(p==='omslagkopi:')return lagreOmslag(String(d));
@@ -681,7 +681,11 @@ while($true){
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
   const aichat=last('aichat.js',{http:require('http'),logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   const prosjekt=last('prosjekt.js',{navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
-  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  // Køen for tungt arbeid i bakgrunnen, og jobben som leser tall fra opptakene. Går bare når ingen spill er åpne.
+  const jobber=opptak&&last('jobber.js',{apent:global.__opptak&&dev?global.__opptak.apent:undefined,vakt:dev&&global.__opptak?.vakt,venter:dev&&global.__opptak?.jobbvent,logg:opptak.logg,spiller:()=>spillApent,opptatt:()=>opptak.opptatt(),si:t=>side('jobber',t)});
+  let tallfra=null;if(jobber)try{const kode={};for(const n of['leser.js','lesbilde.js','oppskrifter.js','battlepass.js'])kode[n]=bundle.files[n];const m={exports:{}};new Function('module','require','process',kode['battlepass.js'])(m,require,process);
+    tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl(tallfra);tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
