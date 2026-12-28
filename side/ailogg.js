@@ -4,7 +4,7 @@
 // days[dato].aj[økt] = [[meldinger, linjer lagt til, linjer fjernet, nye filer, lengste tur i sekunder, avbrutt, feil, avslag], {verktøy: antall}, {modell: [skrevet, lest første gang, lest på nytt]}]. Tallene kom i 0.89.0, og loggene leses én gang til for dem (store.ailogg2).
 // store.aifor = {til: dato, d: {dato: {ak, akt, ax}}} er øktene fra før MAYA målte dem. De ligger for seg, så ingen andre tall endres, ingen dag telles to ganger, og de kan tas bort igjen.
 // store.ailest er hvor langt i loggene vi har lest. store.aiforav = 1 når de gamle øktene er slått av.
-const aiForDag=n=>{const F=store.aifor;return F&&!store.aiforav&&n<F.til&&F.d&&has(F.d,n)?F.d[n]:null},aiDag=k=>{const n=key(dayAt(k)),d=store.days[n],f=aiForDag(n);return f?{...(d||{}),...f}:d};
+const aiForDag=n=>{const F=store.aifor;return F&&!store.aiforav&&n<F.til&&F.d&&has(F.d,n)?F.d[n]:null},aiDag=k=>{const n=key(dayAt(k)),d=store.days[n],f=aiForDag(n);return store.aiunder&&(f||d)?auDag(f?{...(d||{}),...f}:d):f?{...(d||{}),...f}:d};
 // Så mange dager tilbake det finnes noe om AI.
 const aiAlder=()=>{const F=store.aiforav?null:store.aifor;let m=age();if(F?.d)for(const n in F.d)if(n<F.til)m=Math.max(m,-until(n));return m};
 const AIVERKT=['les','endre','kjor','sok','nett','agent','spor','annet'];
@@ -46,10 +46,10 @@ setTimeout(aiTell,45e3);setInterval(()=>{if(Date.now()-aiTeltT>=(ais.some(x=>x.t
 function aiForBryter(paa){store.aifor=undefined;store.ailest=undefined;store.aiforav=paa?undefined:1;aiFargeM=null;save();draw();if(paa)aiTell()}
 // Rydder felt som ikke er slik de skal, og tar bort øktene til et program du sletter.
 function aiForRens(s){
-  const ax=o=>{if(o!==undefined)for(const id in o)if(!Array.isArray(o[id])||o[id].length!==6||!o[id].every(v=>Number.isFinite(v)&&v>=0))delete o[id]};for(const d of Object.values(s.days||{}))if(loggObj(d)&&d.ax!==undefined){if(loggObj(d.ax))ax(d.ax);else delete d.ax}
+  auRens(s);  const ax=o=>{if(o!==undefined)for(const id in o)if(!Array.isArray(o[id])||o[id].length!==6||!o[id].every(v=>Number.isFinite(v)&&v>=0))delete o[id]};for(const d of Object.values(s.days||{}))if(loggObj(d)&&d.ax!==undefined){if(loggObj(d.ax))ax(d.ax);else delete d.ax}
   for(const D of[s.days,s.aifor?.d])for(const d of Object.values(loggObj(D)?D:{}))if(loggObj(d)&&d.aj!==undefined){if(!loggObj(d.aj)){delete d.aj;continue}for(const id in d.aj){const a=aiMerRen(d.aj[id]);if(a)d.aj[id]=a;else delete d.aj[id]}}
   if(s.aislett!==undefined&&!loggObj(s.aislett))delete s.aislett;else for(const k in s.aislett||{})if(!/^[cx]$/.test(k)||!(s.aislett[k]>0))delete s.aislett[k];if(s.ailoggT!==undefined&&!(s.ailoggT>0))delete s.ailoggT;
   if(s.ailest!==undefined&&!(Number.isSafeInteger(s.ailest)&&s.ailest>0))delete s.ailest;const F=s.aifor;if(F===undefined)return;if(!loggObj(F)||!/^\d{4}-\d\d-\d\d$/.test(F.til)||!loggObj(F.d)){delete s.aifor;return}
   for(const n in F.d){const d=F.d[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!loggObj(d)||!loggObj(d.ak)||!loggObj(d.akt)){delete F.d[n];continue}if(!loggObj(d.ax))d.ax={};ax(d.ax);for(const id in d.ak){const a=d.ak[id],t=d.akt[id];if(!/^[cx]$/.test(a?.[0])||typeof a[1]!=='string'||!(a[2]>0)||!(a[3]>0)||!Array.isArray(t)||t.length%2||!t.every(v=>Number.isFinite(v)&&v>=0)){delete d.ak[id];delete d.akt[id];delete d.ax[id];if(d.aj)delete d.aj[id]}}}
 }
-const aiForSlett=(s,t)=>{s.aislett={...s.aislett,[t]:Date.now()};for(const D of[s.days,s.aifor?.d])for(const d of Object.values(D||{}))for(const f of['ak','akt','ax','aj'])for(const id in d?.[f]||{})if(id[0]===t)delete d[f][id]};
+const aiForSlett=(s,t)=>{if(t==='x')delete s.aiunder;s.aislett={...s.aislett,[t]:Date.now()};for(const D of[s.days,s.aifor?.d])for(const d of Object.values(D||{}))for(const f of['ak','akt','ax','aj'])for(const id in d?.[f]||{})if(id[0]===t)delete d[f][id]};

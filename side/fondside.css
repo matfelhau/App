@@ -3,5 +3,5 @@
 .fsv{display:flex;align-items:baseline;gap:9px;min-width:0}.fsv button{font:inherit;font-weight:400;color:var(--mid);padding:0 4px;margin:0 -4px;border-radius:var(--d-hjorne)}.fsv button:hover{background:var(--fill)}.fsv i{font-style:normal;font-weight:400;color:var(--edge)}
 .fsvei{display:grid;gap:8px;margin:16px 0 4px;justify-items:start}.inkk+.inkk{border-top:1px solid var(--line)}
 @media(max-width:600px){.inet .bsh>.ini{display:none}}
-.inkk{background:var(--card)}.inkk .ink{box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+.inkk .ink{box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
 .fsen>section:first-child{display:flex;flex-direction:column}.fsen .cng.cng{flex:1 0 auto;height:auto;min-height:270px}
