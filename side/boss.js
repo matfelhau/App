@@ -121,7 +121,7 @@ function bossSvak(U,topp,forrige,fro){
 }
 // Splitt ved bytter og halv helse, også når flere ting gir skade samtidig.
 function bossKamp(b,L){
-  const punkt=new Map,aktive=new Set,treff=[];
+  const punkt=new Map,aktive=new Set,treff=new Set,siste=new Map;
   function legg(t){if(!punkt.has(t))punkt.set(t,{inn:[],ut:[]});return punkt.get(t)}
   for(const x of L){legg(x.s).inn.push(x);legg(x.e).ut.push(x)}
   for(const x of b.bytter)legg(x.t/1000).lag=x.lag;
@@ -137,13 +137,19 @@ function bossKamp(b,L){
       }
       const skade=(t-fra)*sum/60,rom=igjen-grense,treffTid=skade>=rom?Math.min(t,fra+rom*60/sum):t;
       igjen=skade>=rom?grense:igjen-skade;
-      slag=[navn,Math.round(treffTid*1000)];treff.push({slag,skade:Math.min(rom,skade),svak});fra=treffTid;
+      // Flytt et samlet treff sist, også når andre aktiviteter kom imellom.
+      const sist=siste.get(navn),del=sist&&fra-sist.til<1800?sist.del:{skade:0,svak:false};
+      slag=[navn,Math.round(treffTid*1000)];
+      del.slag=slag;del.skade+=Math.min(rom,skade);del.svak||=svak;
+      treff.delete(del);treff.add(del);siste.set(navn,{til:treffTid,del});
+      if(halv&&igjen===grense)siste.clear();
+      fra=treffTid;
     }
     if(!igjen)break;
     for(const x of o.ut)aktive.delete(x);for(const x of o.inn)aktive.add(x);
     if(o.lag)lag=o.lag;fra=t;
   }
-  return{igjen,slag,treff:treff.slice(-5).reverse()};
+  return{igjen,slag,treff:[...treff].reverse()};
 }
 // Frøet følger uka. Omstart eller ny beregning gir ikke et nytt kast på kortet.
 const bossFro=f=>(Math.imul(f,1664525)+1013904223)>>>0;

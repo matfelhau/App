@@ -49,6 +49,14 @@ const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a
   const b={liv:240,igjen:240,lag:[],topp:['A'],bytter:[],sv:['favoritt','kveld']};
   const r=bossKamp(b,[{s:0,e:12000,type:'spill',p:1,kveld:true,n:'A'}]);
   assert.equal(r.igjen,0);assert.deepEqual(r.slag,['A',140*60000]); // 60 min dobbelt, så 80 min med kveldsbonus
+  assert.deepEqual(r.treff.map(x=>x.skade),[120,120]);
+  const del=(n,s,e,p=1)=>({n,s:s*60,e:e*60,p,type:'kode'});
+  const kamp=bossKamp(b,[del('Coding',0,40),del('Musikk',5,15,.2),del('B',40,45),
+    del('Coding',69,70),del('Coding',100,101),del('C',102,103),del('D',104,105),del('E',106,107)]);
+  assert.deepEqual(kamp.treff.map(x=>[...x.slag,x.skade]),[
+    ['E',107*60000,1],['D',105*60000,1],['C',103*60000,1],
+    ['Coding',101*60000,1],['Coding',70*60000,43],['B',45*60000,5]]);
+  assert.equal(kamp.treff.reduce((sum,x)=>sum+x.skade,0),b.igjen-kamp.igjen);
   const hist=[1,2,3,4].map(i=>({u:uke(-i),sjelden:false}));
   assert(bossSeier({hist,fra:u,id:'lag',fro:1,dager:0},['A',tid(u)]).sjelden);
 }
