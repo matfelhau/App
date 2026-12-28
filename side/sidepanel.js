@@ -30,27 +30,28 @@ function sipTell(e,fra,ms,vent=0){
 }
 const sipBort=()=>document.querySelector('.sipg')?.remove();
 const SIPBEV={
-  apne:{for:P=>{const g=document.querySelector('.sipg>.bpn'),x=g?sipX(g):null;return{F:sipPlasser(P),x}},etter(P,id,m){sipBort();const e=sipRamme();if(!e)return 0;e.animate({transform:[`translateX(${m.x??e.offsetWidth}px)`,'none']},{duration:SIPINN,easing:SIPGLID});sipGi(P,id,m.F,SIPINN);sipTell(e,{T:{}},SIPTELL,SIPVENT);return SIPTELL+SIPVENT}},
+  apne:{for:P=>{const g=document.querySelector('.sipg>.sipk'),x=g?sipX(g):null;return{F:sipPlasser(P),x}},etter(P,id,m){sipBort();const e=sipRamme();if(!e)return 0;e.animate({transform:[`translateX(${m.x??e.offsetWidth}px)`,'none']},{duration:SIPINN,easing:SIPGLID});sipGi(P,id,m.F,SIPINN);sipTell(e,{T:{}},SIPTELL,SIPVENT);return SIPTELL+SIPVENT}},
   bytt:{for:()=>{const e=sipRamme(),g=e?.querySelector('.bpb')?.cloneNode(true);return{v:sipVerdier(e),g,x:sipX(e)}},etter(P,id,m){const e=sipRamme();if(!e)return 0;const o={duration:260,easing:'ease-out',fill:'both'};
     if(m.x>1)e.animate({transform:[`translateX(${m.x}px)`,'none']},{duration:SIPINN,easing:SIPGLID});
     if(m.g){m.g.className='bpb sipb';m.g.setAttribute('aria-hidden','true');const b=e.querySelector('.bpb');b.append(m.g);m.g.animate({opacity:[1,0]},o).finished.then(()=>m.g.remove(),()=>{})}
     for(const x of e.querySelectorAll('.bph>h2,.bph+p,.bpr'))x.animate({opacity:[0,1]},{duration:220,easing:'ease-out'});sipTell(e,m.v,SIPBYTT);return SIPBYTT}},
   // Siden er alt tegnet uten panelet, så en kopi av det glir ut.
-  lukk:{for:P=>{const e=sipRamme(),F=sipPlasser(P);if(!e)return{F};const x=sipX(e),q=e.getBoundingClientRect(),g=document.createElement('div'),k=e.cloneNode(true),rull=e.scrollTop;g.className='sipg';g.inert=true;g.setAttribute('aria-hidden','true');k.removeAttribute('data-spill');k.removeAttribute('data-sipd');k.querySelectorAll('[id]').forEach(n=>{if(!n.closest('svg'))n.removeAttribute('id')});g.style.cssText=`left:${q.left-x}px;top:${q.top}px;width:${q.width}px;height:${Math.min(innerHeight,document.getElementById('main').getBoundingClientRect().bottom-1)-q.top}px`;g.append(k);return{F,g,k,x,rull}},
+  lukk:{for:P=>{const e=sipRamme(),F=sipPlasser(P);if(!e)return{F};const x=sipX(e),q=e.getBoundingClientRect(),g=document.createElement('div'),k=e.cloneNode(true),rull=e.scrollTop;g.className='sipg';g.inert=true;g.setAttribute('aria-hidden','true');k.className='sipk';k.removeAttribute('data-spill');k.removeAttribute('data-sipd');k.querySelectorAll('[id]').forEach(n=>{if(!n.closest('svg'))n.removeAttribute('id')});g.style.cssText=`left:${q.left-x}px;top:${q.top}px;width:${q.width}px;height:${Math.min(innerHeight,document.getElementById('main').getBoundingClientRect().bottom-1)-q.top}px`;g.append(k);return{F,g,k,x,rull}},
     etter(P,id,m){sipBort();if(m.g){document.getElementById('app').append(m.g);m.k.scrollTop=m.rull;m.k.animate({transform:[`translateX(${m.x}px)`,`translateX(${m.k.offsetWidth+1}px)`]},{duration:SIPUT,easing:SIPGLID,fill:'both'}).finished.then(()=>m.g.remove(),()=>{})}sipGi(P,id,m.F,SIPUT);return SIPUT}}};
 const sipRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function sipFlytt(hva,P,id,gjor,vei=0){const b=sipRolig()?null:SIPBEV[hva],m=b?.for?.(P,id,vei);gjor();const ms=b?.etter(P,id,m,vei);if(ms)sipBeveger=Date.now()+ms}
 const sipI=()=>Date.now()<sipBeveger;
 // Det du trykker på, blir stående der det er på skjermen når panelet åpnes og lukkes, selv om radene får færre eller flere bilder.
-function sipHold(velger,gjor){
+// På smale skjermer er lista borte mens panelet er åpent. Da åpnes panelet fra toppen, og hjem er stedet lista sto da det ble åpnet.
+function sipHold(velger,gjor,hjem=null){
   const alle=()=>[...document.querySelectorAll(velger)].filter(e=>e.getClientRects().length),y=e=>e.getBoundingClientRect().top,midt=innerHeight/2,F=alle(),i=F.reduce((a,e,j)=>Math.abs(y(e)-midt)<Math.abs(y(F[a])-midt)?j:a,0),m=faRuller(),fra=F.length?y(F[i]):null;
-  gjor();if(fra===null)return;
+  gjor();if(fra===null){if(hjem!==null)m.scrollTo({top:hjem,behavior:'instant'});return}if(!alle().length)return void m.scrollTo({top:0,behavior:'instant'});
   for(let n=0;n<4;n++){const e=alle()[i],d=e?y(e)-fra:0;if(Math.abs(d)<1)break;const mangler=m.scrollTop+d-(m.scrollHeight-m.clientHeight);if(mangler>0)ssSett(ssLuft+mangler);m.scrollTo({top:m.scrollTop+d,behavior:'instant'})}
 }
 function sipLag(o){
-  const P={o,
-    apne(id){if(id===o.valgt())return;const nytt=!o.valgt();sipFlytt(nytt?'apne':'bytt',P,id,()=>sipHold(o.rad(id),()=>{o.sett(id);draw()}))},
-    lukk(){const id=o.valgt();if(!id)return;sipFlytt('lukk',P,id,()=>sipHold(o.rad(id),()=>{o.sett('');draw()}));document.querySelector(o.fokus(id))?.focus({preventScroll:true})},
+  let hjem=null;const P={o,
+    apne(id){if(id===o.valgt())return;const nytt=!o.valgt();if(nytt)hjem=faRuller().scrollTop;sipFlytt(nytt?'apne':'bytt',P,id,()=>sipHold(o.rad(id),()=>{o.sett(id);draw()}))},
+    lukk(){const id=o.valgt();if(!id)return;sipFlytt('lukk',P,id,()=>sipHold(o.rad(id),()=>{o.sett('');draw()},hjem));document.querySelector(o.fokus(id))?.focus({preventScroll:true})},
     veksle(id){o.valgt()===id?P.lukk():P.apne(id)},
     bla(d){const R=o.rekke(),n=R.length;if(n<2)return;const id=R[(Math.max(0,R.indexOf(o.valgt()))+ +d+n)%n];sipFlytt('bytt',P,id,()=>{o.sett(id);draw()},+d)},
     // Lista til venstre og panelet til høyre. x: id, navn, tilbake (navnet på siden, for smale vinduer), hva (det pilene bytter, som «game»), bilde, under og innhold (HTML), attr (til aside).
@@ -68,6 +69,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{const P=sipNaa();if(!P||$('smeny')||$('dlg').open||vApen||e.target.closest?.('#top')||P.o.sperret?.(e))return;
   if(e.key==='Escape'){e.preventDefault();P.lukk()}else if(e.target.closest?.('.bpn')&&!e.target.matches('input,textarea,select')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();P.bla(e.key==='ArrowLeft'?-1:1)}});
 // Panelet ruller for seg selv, er aldri høyere enn siden, og står der du rullet når siden tegnes på nytt.
-{const m=document.getElementById('main');new ResizeObserver(()=>document.documentElement.style.setProperty('--mh',Math.min(m.clientHeight,innerHeight)+'px')).observe(m)}
-const sipRull=()=>{const e=document.querySelector('.bpn');return e?.scrollTop?[e.dataset.span,e.scrollTop]:null},sipRullTil=r=>{const e=r&&document.querySelector('.bpn');if(e&&e.dataset.span===r[0])e.scrollTop=r[1]};
+// Streken til venstre for det går helt ned til bunnen av siden, også når lista er kort. --bpm er høyden som er igjen, og --bpp lufta nederst på siden.
+function sipBunn(){const v=document.querySelector('.bpv');if(!v)return;const m=document.getElementById('main'),S=document.documentElement.style,r=faRuller();let luft=0;for(let e=v.parentElement;e;e=e.parentElement){const c=getComputedStyle(e);luft+=parseFloat(c.paddingBottom)-(e.id==='view'?ssLuft:0);if(e===m)break}
+  S.setProperty('--bpp',luft+'px');S.setProperty('--bpm',Math.max(0,Math.floor(m.clientHeight-(v.getBoundingClientRect().top-m.getBoundingClientRect().top)-(r===m?m.scrollTop:0)))+'px')}
+{const m=document.getElementById('main');new ResizeObserver(()=>{document.documentElement.style.setProperty('--mh',Math.min(m.clientHeight,innerHeight)+'px');sipBunn()}).observe(m)}
+const sipRull=()=>{const e=document.querySelector('.bpn');return e?.scrollTop?[e.dataset.span,e.scrollTop]:null},sipRullTil=r=>{sipBunn();const e=r&&document.querySelector('.bpn');if(e&&e.dataset.span===r[0])e.scrollTop=r[1]};
 const SIPDO={bplukk:()=>sipNaa()?.lukk(),bpbla:d=>sipNaa()?.bla(d)};
