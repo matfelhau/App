@@ -6,21 +6,22 @@ const vsKan=s=>s?.matches?.('select')&&!s.disabled&&!s.multiple&&s.options.lengt
 // Siden kan være tegnet på nytt mens listen er åpen. Da finnes den samme listen igjen på navnet sitt.
 const vsSel=()=>vsA.sel.isConnected?vsA.sel:vsA.sel.id?document.getElementById(vsA.sel.id):null;
 function vsApne(sel,start=''){
-  vsLukk();const spill=!!sel.closest('.medspill,[data-spillrad]'),alt=!!sel.querySelector('optgroup[label=Programs]'),e=document.createElement('div'),L=[...sel.options].map((o,i)=>({i,skjult:o.hidden,v:o.value,h:o.innerHTML,t:[...o.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim(),g:o.parentElement.matches('optgroup')?o.parentElement.label:'',av:o.disabled})).filter(x=>!x.skjult);
-  e.id='vsok';e.popover='manual';e.innerHTML=`<label class="vsq">${ic('search')}<input type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vsl" aria-label="Search in ${esc((sel.getAttribute('aria-label')||'the list').toLowerCase())}" placeholder="${alt?'Find a game, program or type':spill?'Search games':'Search'}"></label><div id="vsl" role="listbox" aria-label="${esc(sel.getAttribute('aria-label')||'')}"></div>`;
+  vsLukk();const spill=!!sel.closest('.medspill,[data-spillrad]'),e=document.createElement('div'),L=[...sel.options].map((o,i)=>({i,skjult:o.hidden,v:o.value,h:o.innerHTML,t:[...o.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim(),g:o.parentElement.matches('optgroup')?o.parentElement.label:'',av:o.disabled})).filter(x=>!x.skjult);
+  e.id='vsok';e.popover='manual';e.innerHTML=`<label class="vsq">${ic('search')}<input type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vsl" aria-label="Search in ${esc((sel.getAttribute('aria-label')||'the list').toLowerCase())}" placeholder="${spill?'Search games':'Search'}"></label><div id="vsl" role="listbox" aria-label="${esc(sel.getAttribute('aria-label')||'')}"></div>`;
   (sel.closest('dialog')||document.body).append(e);vsA={sel,e,L,spill,i:-1,valgt:sel.selectedIndex};sel.closest('.sel')?.classList.add('vsapen');const q=e.querySelector('input');q.value=start;vsTegn(true);e.showPopover();vsPlass();q.focus();q.setSelectionRange(start.length,start.length);vsSyn();
 }
 function vsLukk(tilbake){if(!vsA)return;const s=vsSel(),e=vsA.e;document.querySelector('.vsapen')?.classList.remove('vsapen');vsA=null;e.remove();if(tilbake)s?.focus({preventScroll:true})}
 // Navn som begynner med det du skriver, står først, så ord inni navnet, så forbokstavene.
+const vsRang=(navn,k)=>{const t=navn.toLowerCase();return t.startsWith(k)?0:t.split(/[\s:'’.-]+/).some(o=>o.startsWith(k))?1:t.includes(k)?2:k.length>1&&forbokst(navn).startsWith(k)?3:9};
 function vsTreff(q){
-  const k=q.trim().toLowerCase();if(!k)return vsA.L;const r=x=>{const t=x.t.toLowerCase();return t.startsWith(k)?0:t.split(/[\s:'’.-]+/).some(o=>o.startsWith(k))?1:t.includes(k)?2:k.length>1&&forbokst(x.t).startsWith(k)?3:9};
-  return vsA.L.map(x=>[r(x),x]).filter(x=>x[0]<9&&x[1].v!=='').sort((a,b)=>a[0]-b[0]||a[1].i-b[1].i).map(x=>x[1]);
+  const k=q.trim().toLowerCase();if(!k)return vsA.L;
+  return vsA.L.map(x=>[vsRang(x.t,k),x]).filter(x=>x[0]<9&&x[1].v!=='').sort((a,b)=>a[0]-b[0]||a[1].i-b[1].i).map(x=>x[1]);
 }
 // Listen kan ha mange hundre spill med bilder. Bare radene det er plass til, tegnes med en gang, så den åpner uten å vente. Resten kommer i småbiter rett etterpå.
 const VSFORST=24,VSBIT=60;
 function vsRad(x,j){
   const g=!vsA.søk&&x.g&&x.g!==vsA.T[j-1]?.g?`<b class="vsg" role="presentation">${esc(x.g)}</b>`:'',liten=/<small>.*?<\/small>/.exec(x.h)?.[0]||'';
-  return`${g}<div role="option" id="vso${j}" data-vs="${j}" aria-selected="${j===vsA.i}" ${x.i===vsA.valgt?'aria-current="true"':''} ${x.av?'aria-disabled="true"':''}>${vsA.spill&&x.v&&x.v!=='*'?has(EFOLG,x.v)?ic('repeat'):hvIko(x.v.replace(/^-/,'')):''}<span class="el">${x.h.replace(liten,'')}</span>${liten}</div>`;
+  return`${g}<div role="option" id="vso${j}" data-vs="${j}" aria-selected="${j===vsA.i}" ${x.i===vsA.valgt?'aria-current="true"':''} ${x.av?'aria-disabled="true"':''}>${vsA.spill&&x.v?ico(x.v):''}<span class="el">${x.h.replace(liten,'')}</span>${liten}</div>`;
 }
 // Tegner videre til og med rad nr. til, og setter resten i kø.
 function vsMer(til){

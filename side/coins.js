@@ -44,7 +44,7 @@ function cnMaya(K,m,til=0){
 // Kampen gjøres opp til prisene da siste dag var over. Så lagres resultatet, og det endres ikke mer.
 function cnOppgjor(K,nå){
   const m=store.maya;if(!m||key(nå)<=m.slutt)return;const til=-until(m.slutt),du=Math.round(verdiRekke(K,til+1)[0]),ma=Math.round(cnMaya(K,m,til).V.at(-1));
-  store.mayahist=[...(store.mayahist||[]),{fra:key(m.t),til:m.slutt,mot:m.mot,du,ma}].slice(-50);delete store.maya;
+  store.mayahist=[...(store.mayahist||[]),{fra:key(m.t),til:m.slutt,mot:m.mot,du,ma}].slice(-1000);delete store.maya;
   varsle('utfordring',{id:'maya'+m.slutt,T:du===ma?'You and MAYA finished even':du>ma?'You beat MAYA':'MAYA won this one',s:`${nf(du)} against ${nf(ma)} coins`,k:['Show','cnmaya']});save();
 }
 // Nivået og kampen, sammen med de andre varslene. Første gang sies ingenting om nivåer du alt har.
@@ -71,7 +71,7 @@ const cnTegn=L=>`<div class="bsf cnt">${L.map(l=>`<span><i class="${l[3]||''}" s
 // Forspranget dag for dag. Over streken leder du.
 function cnForsprang(A,B,navn){
   const n=Math.min(A.length,B.length,60),D=Array.from({length:n},(_,i)=>A.at(i-n)-B.at(i-n)),t=Math.max(1,...D.map(Math.abs)),st=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,1e4].find(s=>t/s<=2)||myTrinn(t/2),Y=Math.ceil(t/st)*st,ev=Math.max(1,Math.ceil(n/6));
-  return`<div class="cnf">${[Y,0,-Y].map(v=>`<div class="gl ${v?'':'null'}" style="bottom:${(v+Y)/Y*50}%"><em>${v?(v>0?'+':'−')+mtal(Math.abs(v)):'0'}</em></div>`).join('')}${D.map((v,i)=>{const k=n-1-i,h=Math.abs(v)/Y*50;return`<div class="col" role="img" tabindex="0" style="left:${nf2((i+.5)/n*100)}%;width:${nf2(100/n)}%" data-tip="${esc(`${near(k)}\n${Math.abs(v)<.5?'Even':v>0?'You are ahead by':`${navn} is ahead by`}\t${Math.abs(v)<.5?'':fl(Math.round(Math.abs(v)),'coin')}`)}"><i class="${v<0?'n':'o'}${k?'':' na'}" style="${v<0?'top':'bottom'}:50%;height:max(2px,${nf2(h)}%)"></i>${k%ev?'':`<s>${near(k)}</s>`}</div>`}).join('')}</div>`;
+  return`<div class="cnf">${[Y,0,-Y].map(v=>`<div class="gl ${v?'':'null'}" style="bottom:${(v+Y)/Y*50}%"><em>${v?(v>0?'+':'−')+mtal(Math.abs(v)):'0'}</em></div>`).join('')}${D.map((v,i)=>{const k=n-1-i,h=Math.abs(v)/Y*50;return`<div class="col" role="img" tabindex="0" style="left:${nf2((i+.5)/n*100)}%;width:${nf2(100/n)}%" data-tip="${esc(`${near(k)}\n${Math.abs(v)<.5?'Even':v>0?'You are ahead by':`${navn} is ahead by`}\t${Math.abs(v)<.5?'':fl(Math.round(Math.abs(v)),'coin')}`)}"><i class="${v<0?'n':'o'}${k?'':' na'}" style="${v<0?'top':'bottom'}:50%;height:max(2px,${nf2(h)}%)"></i>${k%ev?'':`<s>${k?fmt(dayAt(k),SH):'Today'}</s>`}</div>`}).join('')}</div>`;
 }
 /* ---------- Delene av siden ---------- */
 const cnNavn=g=>inEr(g)?inNavn(inFinn(g)):fnEr(g)?fnFinn(g)?.n||'Fund':vis(g),cnIko=g=>inEr(g)?`<span class="app cnfi" style="color:${inFarge(inFinn(g)||{})}">${ic('layers')}</span>`:fnEr(g)?`<span class="app cnfi" style="color:${fsFarge(g)}">${ic('layers')}</span>`:ico(g);
