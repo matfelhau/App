@@ -54,16 +54,10 @@ function aiTaTelling(o){
         L=etter;start=Math.max(slettD,start);endret=true;
       }
       if(!L.length&&!alene)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),start,r[6]];d.akt[x.id]=L}
-<<<<<<< ours
     if(x.id[0]==='x'){
       if(!aiTilOppslag.has(store))aiTilOppslag.set(store,new Set);
       aiTilOppslag.get(store).add(x.id)
     }
-    const g=d.ax?.[x.id];if(g&&(x.kuttet&&g[0]>=ax[0]||ax[0]<g[0]))continue; // en logg vokser bare, så et lavere tall betyr at noe av den er slettet
-||||||| base
-    const g=d.ax?.[x.id];if(g&&(x.kuttet&&g[0]>=ax[0]||ax[0]<g[0]))continue; // en logg vokser bare, så et lavere tall betyr at noe av den er slettet
-=======
->>>>>>> theirs
     if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
     if(aj&&(!slettD||n!==key(slettD))&&JSON.stringify(d.aj?.[x.id])!==JSON.stringify(aj)){(d.aj||={})[x.id]=aj;endret=true}if(n>=til&&aiFraLogg(d,x.id,r[0],n))endret=true}}
   return endret;
