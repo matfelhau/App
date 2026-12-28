@@ -1,7 +1,7 @@
 [
  {
   "v": "0.130.0",
-  "d": "2026-12-28T19:16Z",
+  "d": "2026-12-28T19:30Z",
   "n": [
    "Replies on issues and pull requests open one at a time, with the newest first",
    "MAYA teams in the cloud show a check mark on what’s delivered"
@@ -11,7 +11,8 @@
    "Deleting a clip leaves all of it in place if one of its files is in use",
    "A backup that’s locked for a moment is tried again",
    "AI shows the newest status when two answers come at the same time",
-   "Issues with a lot of new replies say so when some are missing"
+   "Issues with a lot of new replies say so when some are missing",
+   "The tabs in All stats fit in a narrow window"
   ]
  },
  {
