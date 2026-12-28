@@ -30,10 +30,15 @@ let pekSist=null,pekVent=0,pekX=0,pekY=0;
 document.addEventListener('pointermove',e=>{pekX=e.clientX;pekY=e.clientY},true);
 const pekAvstand=(r,x,y)=>Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
 const pekSlipp=b=>{b.classList.remove('inne');pekSist=null;clearTimeout(pekVent);pekVent=0};
+// Ligger boksen over flere av det samme rett under eller over, som radene i en liste, går musa gjennom den. Ellers kommer du ikke til neste rad.
+let pekFra=null;
+const pekDekker=r=>{if(!pekFra?.isConnected)return false;const f=pekFra.getBoundingClientRect();return[...document.querySelectorAll('#view [data-spill]')].some(e=>{if(e===pekFra||e.className!==pekFra.className)return false;const q=e.getBoundingClientRect(),y=q.top+q.height/2;return q.width&&Math.abs(q.left-f.left)<4&&q.left<r.right&&q.right>r.left&&y>r.top&&y<r.bottom})};
 function pekHold(b,m,t){
+  if(b.id==='tip'&&t)pekFra=t;
   const k=!b.hidden&&!b.matches('#titt.under')&&b.querySelector(':scope>[data-pek]');if(!k||pekHer(k.dataset.pek))return pekSlipp(b),false;
   if(m&&b.contains(m))return true;
   const r=b.getBoundingClientRect(),d=pekAvstand(r,pekX,pekY),før=pekSist?.b===b?pekSist.d:1e9;if(t||b.classList.contains('inne'))return pekSlipp(b),t&&(pekSist={b,d}),false;
+  if(b.id==='tip'&&pekDekker(r))return pekSlipp(b),false;
   if(!d){clearTimeout(pekVent);pekVent=0;b.classList.add('inne');return true}
   if(d>40||d>før+1)return pekSlipp(b),false;
   if(d<før-.5){clearTimeout(pekVent);pekVent=0}pekSist={b,d};if(!pekVent)pekVent=setTimeout(()=>{pekSlipp(b);b.id==='titt'?tittBort():b.hidden=true},500);return true;
