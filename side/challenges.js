@@ -43,9 +43,9 @@ function marked(){
   (led?ldrSide(K,D):side?S.topp+S.html():T()+nykommer(K,G)+`<div class="r bsn"><section class="tb mk">${hdr('All games',bsFlis?'The more you play, the bigger the square':'Every game you have played',`<div class="ctl">${flis}<div class="ss" role="group" aria-label="Show as"><button data-do="bsflis" data-id="0" aria-pressed="${!bsFlis}">List</button><button data-do="bsflis" data-id="1" aria-pressed="${bsFlis}">Tiles</button></div></div>`)}${bsFlis?bsFliser(K,G):bsListe(K,G)}</section><section>${bsNytt(K,G)}</section></div>`)];
 }
 // Fanen som er åpen. «alt» er siden som viser alle.
-let fane='alt';try{const f=localStorage.getItem('altmulig-fane');if(['norge','league','market','fantasy','pass'].includes(f))fane=f}catch{}
+let fane='alt';try{const f=localStorage.getItem('altmulig-fane');if(['norge','league','market','fantasy'].includes(f))fane=f}catch{}
 const velgFane=k=>{fane=k;nLukk();try{localStorage.setItem('altmulig-fane',k)}catch{}};
-function utfordringer(){const[u,h]={alt:utfAlt,norge:norgeside,market:marked,league:ligaside,fantasy:fantasyside,pass:passide}[fane]();return['Arcade',u,'',utfFaner()+h]}
+function utfordringer(){const[u,h]={alt:utfAlt,norge:norgeside,market:marked,league:ligaside,fantasy:fantasyside}[fane]();return['Arcade',u,'',utfFaner()+h]}
 // Kaster rader i datafilen som ikke har riktig form, så én ødelagt rad aldri kan stoppe appen.
 function renskUtfordringer(s){
   const tall=Number.isFinite,navn=L=>Array.isArray(L)?[...new Set(L.filter(n=>typeof n==='string'&&n))]:null,dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
