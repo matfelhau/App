@@ -28,7 +28,8 @@ module.exports=d=>{
   const slett=async s=>{const M=await mappe(s);for(const n of[...await mine(M),...await mine(M,true)])await P.rm(path.join(M,n),{force:true});return true};
   /* Innholdet. Nøklene til Steam og Torn ligger i egne filer som aldri tas med. Adresser som virker som en nøkkel, tas ut av teksten. */
   const SMAA=[['prestasjoner.json',DATA],['verdener.json',DATA],['liste.json',path.join(DIR,'opptak')]],HEMMELIG=/https:\/\/[^\s"]*(?:\/api\/webhooks\/|hooks\.slack\.com\/)[^\s"]*/gi,rent=t=>t.replace(HEMMELIG,''),summen=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
-  const innhold=async()=>{const D=JSON.parse(rent(await P.readFile(path.join(DATA,'data.json'),'utf8')));if(!D||typeof D.days!=='object')throw Error('EINVAL: data');delete D._med;const filer={};
+  const objekt=o=>o!==null&&typeof o==='object'&&!Array.isArray(o),gyldig=D=>objekt(D)&&objekt(D.days);
+  const innhold=async()=>{const D=JSON.parse(rent(await P.readFile(path.join(DATA,'data.json'),'utf8')));if(!gyldig(D))throw Error('EINVAL: data');delete D._med;const filer={};
     for(const[n,m]of SMAA)try{filer[n]=JSON.parse(rent(await P.readFile(path.join(m,n),'utf8')))}catch(e){if(e.code!=='ENOENT')console.error('kopi',n,e.message)}
     for(const n of new Set([...Object.values(D.bilder||{}),...Object.values(D.musbild||{}).map(x=>x?.f)]))if(/^spillbilde-\w+\.txt$/.test(n))try{const t=await P.readFile(path.join(DATA,n),'utf8');if(t.startsWith('data:image/jpeg;base64,'))filer[n]=t}catch{}
     return JSON.stringify({...D,_med:{v:1,laget:Date.now(),sum:summen([D,filer]),filer}})};
@@ -36,10 +37,14 @@ module.exports=d=>{
   // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
   const lag=async s=>{const t=await innhold(),M=await mappe(s),n=new Date,f=path.join(M,`MAYA ${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())} ${inst()}.json`);await P.mkdir(M,{recursive:true});for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
     const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await P.rename(f+'.tmp',f);
-    for(const g of(await mine(M)).slice(0,-BEHOLD))await P.rm(path.join(M,g),{force:true});return true};
+    // Klokken kan ha gått bakover. Hold dagens fil utenfor sorteringen og behold seks andre.
+    const egne=await mine(M),navn=path.basename(f);if(!egne.includes(navn))throw Error('EIO: copy');
+    const andre=egne.filter(g=>g!==navn);
+    for(const g of andre.slice(0,1-BEHOLD))await P.rm(path.join(M,g),{force:true});
+    await P.access(f);return true};
   /* Hente inn en kopi. Filen leses bare. Siden viser hva som skjer, og bytter først når du sier ja. */
-  const les=async f=>{if((await P.stat(f)).size>MAKS)throw Error('KOPI: skadet');let D;try{D=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''))}catch(e){if(e instanceof SyntaxError)throw Error('KOPI: skadet');throw e}const O=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!O(D)||!O(D.days))throw Error('KOPI: ukjent');
-    const m=D._med;delete D._med;if(m!==undefined&&(!O(m)||!O(m.filer)||m.sum!==summen([D,m.filer])))throw Error('KOPI: skadet');return JSON.stringify({n:path.basename(f),laget:+m?.laget||0,d:D,filer:m?.filer||{}})};
+  const les=async f=>{if((await P.stat(f)).size>MAKS)throw Error('KOPI: skadet');let D;try{D=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''))}catch(e){if(e instanceof SyntaxError)throw Error('KOPI: skadet');throw e}if(!gyldig(D))throw Error('KOPI: ukjent');
+    const m=D._med;delete D._med;if(m!==undefined&&(!objekt(m)||!objekt(m.filer)||m.sum!==summen([D,m.filer])))throw Error('KOPI: skadet');return JSON.stringify({n:path.basename(f),laget:+m?.laget||0,d:D,filer:m?.filer||{}})};
   return{LES:{'kopisteder:':async()=>JSON.stringify((await steder()).map(({navn,sti})=>({navn,sti}))),'kopimappe:':velg,'kopisky:':sky,'diskkopier:':async s=>String((await mine(await mappe(s))).length),'kopifil:':async s=>{let i='';try{if(s)i=await mappe(s)}catch{}const f=await d.velgFil(i);return f?les(f):''}},
     SKRIV:{'diskkopi:':lag,'slett-diskkopier:':slett}};
 };
