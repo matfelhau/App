@@ -15,7 +15,7 @@ await Promise.all([
 async()=>{ // Velge kort og dato
   const D=jevn('Valheim',60,59);D[dag(59)]={Valheim:60,Minecraft:15300,Terraria:300};const p=await apne(data(D,{apps:sp('Valheim','Minecraft','Terraria')}),'samlekort',1280);
   await p.click('#view a[href="#jakten"]');await new Promise(r=>setTimeout(r,60));await p.clock.runFor(200);const k=await p.alle('.ks>div');ok('kort som kan jaktes på, nærmest først, også etter holo',k.length===3&&/^5 h to bronze/.test(k[0])&&/^40 h to gold/.test(k[1])&&/to ruby/.test(k[2]),k);
-  ok('Cards er valgt i menyen',/Cards/.test(await p.t('#side nav a[aria-current]')));
+  ok('Cards er valgt i menyen',/Cards/.test(await p.t('#nav a[aria-current]')));
   const dra=v=>p.evaluate(v=>{const e=document.getElementById('jegen');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},v);
   await p.click('[data-do=jdato][data-id=Valheim]');await p.clock.runFor(50);ok('starter åtte uker fram',/20 February1 h 23 min a week/.test(await p.t('.jdr')),await p.t('.jdr'));await dra(28);ok('tallet følger datoen',/23 January3 h 3 min a week/.test(await p.t('.jdr')),await p.t('.jdr'));await dra(1);ok('første dag er i morgen, i timer til sammen',/27 December40 h in all/.test(await p.t('.jdr')),await p.t('.jdr'));
   ok('og kortet i år når datoen er i år',/Valheim in gold/.test(await p.t('#dlg h2'))&&!/starts at zero/.test(await p.t('#jtil')));await dra(56);ok('neste år er det et nytt kort',/Valheim in bronze/.test(await p.t('#dlg h2'))&&/The 2027 card starts at zero on 1 January/.test(await p.t('#jtil')),await p.t('#dlg'));await p.click('#dlg .bk');await p.clock.runFor(100);const s=await lagret(p);ok('jakten er lagret',JSON.stringify(s.jakt)==='{"n":"Valheim","r":"Bronze","til":"2027-02-20"}',s.jakt);
