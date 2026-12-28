@@ -1,7 +1,8 @@
 /* Challenges: den levende prisen i Game Market, salg av seg selv, og punktene på kurven. Settes inn foran start.js av build.py. */
 // Det finnes én ekte pris. Fallet på 7 % er fordelt jevnt over døgnet, så prisen ved midnatt er den samme som før. Tallet på skjermen beveger seg bare mellom to ekte priser.
 // store.selgved={spill: {p: tallet, opp: om prisen skal stige til det, t: sjekket fram til, n: andeler, ellers alle, av: slått av}}
-const dagdel=(T,k=key(T))=>{const a=+from(k),b=+from(pluss(k,1));return Math.max(0,Math.min(1,(T-a)/(b-a)))},tre=x=>x.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3}),kr3=x=>Math.round(x*1000)/1000;
+// Døgnet huskes til neste dag spørres det etter, for den samme dagen regnes mange ganger på rad.
+let ddK='',ddA=0,ddB=1;const dagdel=(T,k=key(T))=>{if(k!==ddK){ddK=k;ddA=+from(k);ddB=+from(pluss(k,1))}return Math.max(0,Math.min(1,(T-ddA)/(ddB-ddA)))},tre=x=>x.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3}),kr3=x=>Math.round(x*1000)/1000;
 let pSist={g:'',v:0,t:0};
 // Minuttene av et spill som var spilt den dagen fram til et klokkeslett. Øktene gir formen, og dagens tall gir summen.
 function dagBit(g,k,S=store.sess.filter(x=>x.n===g)){
