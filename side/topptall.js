@@ -24,7 +24,7 @@ function tpTornTall(k){
 function tpBjelle(k,E,graa){
   const V=vValg('torn'),b=E.B[k],D=tpDrag?.k===k?tpDrag:null;if(!(b.m>1)||!V.m&&!V.w)return null;const x=Math.min(b.m,D?D.x:b.x),paa=!!D||tnPaa(k),naa=Date.now(),t=x<b.m?`Tell me at <strong>${nf(x)}</strong>`:'Tell me when it is <strong>full</strong>';
   let s='';if(paa&&!(graa&&!D)&&!(b.c>=b.m&&x>=b.m&&!D)){const T=tnNaar(tnD.b[k],x,tnD.t);s=t+(b.c>=x?x<b.m?', the next time':'':!E.hjemme?', when you are home':graa||T===Infinity?'':T-naa<864e5?`, ${x<b.m?'about':'at'} ${klok(T)}`:`, in ${dur((T-naa)/6e4)}`)}
-  return{k,x,m:b.m,paa,svak:!paa||b.c>=b.m&&x>=b.m&&!D,t:s,steg:tpSteg(b.m,tnD.b[k][2])};
+  return{k,x,m:b.m,paa,svak:!paa,full:b.c>=b.m&&x>=b.m&&!D,t:s,steg:tpSteg(b.m,tnD.b[k][2])};
 }
 // Tallene barene går i, for eksempel fem og fem energy. Er det for mange eller for få av dem, brukes et rundt tall.
 const tpSteg=(m,inn)=>{if(inn>0&&m/inn>=20&&m/inn<=200)return inn;const n=m/100,p=10**Math.floor(Math.log10(Math.max(1,n)));return Math.max(1,[1,2,5,10].map(x=>x*p).find(x=>x>=n)||1)};
@@ -46,7 +46,7 @@ const tpKnapp=(id,x)=>`<button class="tpk ${x.f||''} ${x.graa?'graa':''}" data-d
 const tpRing=(id,x)=>`<button class="tpr ${x.f||''} ${x.graa?'graa':''}" data-do="tpvis" data-id="${esc(id)}" data-nk="tpring" aria-haspopup="dialog" aria-expanded="${!!tpApen}" aria-label="${tpNavn(x)}. Show all" style="--p:${(x.p??0).toFixed(1)}%"><span>${x.i}</span></button>`;
 function tpPanel(L){
   const torn=L.some(([id])=>id.startsWith('tn:'));
-  const linje=x=>{const b=x.bj;return b?`<div class="tpu">${tpStrek(x)}<button class="tpj ${b.svak?'svak':''} ${tpDrag?.k===b.k?'drar':''}" role="slider" data-tpj="${b.k}" data-nk="bj${b.k}" aria-label="Tell me about ${x.n}" aria-valuemin="${Math.min(b.steg,b.m)}" aria-valuemax="${b.m}" aria-valuenow="${b.x}" aria-valuetext="${b.paa?b.x<b.m?nf(b.x):'Full':'Off'}" style="left:${(b.x/b.m*100).toFixed(1)}%">${ic('bell')}</button></div>`:tpStrek(x)};
+  const linje=x=>{const b=x.bj;return b?`<div class="tpu">${tpStrek(x)}<button class="tpj ${b.svak?'svak':''} ${b.full?'fullt':''} ${tpDrag?.k===b.k?'drar':''}" role="slider" data-tpj="${b.k}" data-nk="bj${b.k}" aria-label="Tell me about ${x.n}" aria-valuemin="${Math.min(b.steg,b.m)}" aria-valuemax="${b.m}" aria-valuenow="${b.x}" aria-valuetext="${b.paa?b.x<b.m?nf(b.x):'Full':'Off'}" style="left:${(b.x/b.m*100).toFixed(1)}%">${ic('bell')}</button></div>`:tpStrek(x)};
   return`<div class="tpl">${L.map(([id,x])=>`<div class="tprd ${x.f||''} ${x.graa?'graa':''}">${x.i}<a href="${x.til}" data-do="tpgaa" data-id="${esc(id)}" data-nk="tl${esc(id)}">${x.n}</a><strong>${x.v}${x.m?` <span>/ ${x.m}</span>`:''}</strong>${linje(x)}${x.bj?.t?`<small class="tpt">${x.bj.t}</small>`:x.s?`<small>${x.s}</small>`:''}</div>`).join('')}</div><div class="tpf"><button class="bt" data-do="tpvelg" data-nk="tpvelg">${ic('sliders')}Change numbers</button>${torn?'<a class="bt" href="#torn" data-do="tpgaa" data-nk="tptorn">Open Torn</a>':''}</div>`;
 }
 function tegnTopptall(){
@@ -72,16 +72,16 @@ document.addEventListener('click',e=>{if(tpApen&&!tpSlapp&&e.target.isConnected&
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tpApen&&!tpDrag&&!document.querySelector('dialog[open]')){e.stopImmediatePropagation();tpLukk(true)}},true);
 document.addEventListener('contextmenu',e=>{if(!e.target.closest?.('#tpt .tpk,#tpt .tpr'))return;e.preventDefault();e.stopImmediatePropagation();tpVelger()},true);
 /* ---------- Bjella ---------- */
-// Du drar bjella dit du vil ha beskjed, eller flytter den med piltastene. Ingenting lagres før du slipper, og Escape angrer.
+// Du drar bjella dit du vil ha beskjed, eller flytter den med piltastene. Ingenting lagres før du slipper, og Escape angrer. Et trykk uten å dra slår beskjeden av og på, og tallet huskes.
 const tpTil=(k,x)=>{const b=tnD?.b[k];if(!b)return;const m=b[1],g=tpSteg(m,b[2]);x=x>=m-g/2?m:Math.max(Math.min(g,m),Math.round(x/g)*g);if(tpDrag?.k===k&&tpDrag.x===x)return;tpDrag={...tpDrag,k,x};tegnTopptall()};
-const tpLagre=()=>{const d=tpDrag;if(!d)return;tpDrag=null;if(d.x!==undefined)tnVelgTall(d.k,d.x,true);tegnTopptall()},tpAngre=()=>{tpDrag=null;tegnTopptall()};
+const tpLagre=()=>{const d=tpDrag;if(!d)return;tpDrag=null;if(d.x!==undefined)tnVelgTall(d.k,d.x,true);tegnTopptall()},tpAngre=()=>{tpDrag=null;tegnTopptall()},tpAvPaa=k=>{tpDrag=null;const m=tnD?.b[k]?.[1];if(m)tnVelgTall(k,tnGrens(k,m),!tnPaa(k));tegnTopptall()};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-tpj]');if(!b||e.button)return;e.preventDefault();b.focus({preventScroll:true});const k=b.dataset.tpj,r=b.parentElement.getBoundingClientRect(),B=b.getBoundingClientRect();tpMus=e.pointerId;tpDrag={k,mus:e.pointerId,venstre:r.left,bredde:r.width,av:e.clientX-B.left-B.width/2,fra:e.clientX,x:tnGrens(k,tnD.b[k][1])};tegnTopptall()});
 document.addEventListener('pointermove',e=>{const d=tpDrag;if(!d||d.mus!==e.pointerId||!d.flyttet&&Math.abs(e.clientX-d.fra)<3||!tnD?.b[d.k])return;d.flyttet=true;tpTil(d.k,(e.clientX-d.av-d.venstre)/d.bredde*tnD.b[d.k][1])});
-document.addEventListener('pointerup',e=>{if(tpMus!==e.pointerId)return;tpMus=null;tpSlapp=true;setTimeout(()=>{tpSlapp=false});const d=tpDrag;if(!d||d.mus!==e.pointerId)return;if(d.flyttet||!tnPaa(d.k))tpLagre();else tpAngre()});
+document.addEventListener('pointerup',e=>{if(tpMus!==e.pointerId)return;tpMus=null;tpSlapp=true;setTimeout(()=>{tpSlapp=false});const d=tpDrag;if(!d||d.mus!==e.pointerId)return;if(d.flyttet)tpLagre();else tpAvPaa(d.k)});
 document.addEventListener('pointercancel',e=>{tpMus=null;if(tpDrag?.mus===e.pointerId)tpAngre()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&tpDrag){e.preventDefault();e.stopImmediatePropagation();return tpAngre()}
-  const k=e.target.dataset?.tpj,b=k&&tnD?.b[k];if(!b||tpDrag?.mus!==undefined)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();tpDrag=tpDrag||{k,x:tnGrens(k,b[1])};return tpLagre()}
+  const k=e.target.dataset?.tpj,b=k&&tnD?.b[k];if(!b||tpDrag?.mus!==undefined)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat){if(tpDrag)tpLagre();tpAvPaa(k)}return}
   const m=b[1],g=tpSteg(m,b[2]),x=tpDrag?.k===k?tpDrag.x:tnGrens(k,m),ti=Math.max(g,Math.round(m/10/g)*g),n={ArrowLeft:Math.ceil(x/g)*g-g,ArrowDown:Math.ceil(x/g)*g-g,ArrowRight:Math.floor(x/g)*g+g,ArrowUp:Math.floor(x/g)*g+g,PageDown:x-ti,PageUp:x+ti,Home:g,End:m}[e.key];if(n===undefined)return;e.preventDefault();tpTil(k,n);
 },true);
 document.addEventListener('keyup',e=>{if(e.target.dataset?.tpj&&tpDrag&&tpDrag.mus===undefined&&/^(Arrow|Page|Home|End)/.test(e.key))tpLagre()});document.addEventListener('focusout',e=>{if(e.target.dataset?.tpj&&tpDrag&&tpDrag.mus===undefined&&document.hasFocus()&&e.target.isConnected)tpLagre()});
