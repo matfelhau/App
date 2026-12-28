@@ -6,12 +6,12 @@ const IDX=new Map,IDEANT=new Map,IDEUTK=new Map,IDEBI=new Map,IDELIST={vent:'Wai
 let ideW='',ideListe='vent',ideId='',ideApen='',ideHenter=false,ideFeil=false,ideSkriver=0,ideMangler=false,ideStart=null,ideStarter=false;
 // Idéene til MAYA selv ligger i panelet på claude.ai. Lenken er din: den limes inn én gang, ligger bare på PC-en (store.idepanel), og står aldri i koden.
 const IDEPAN=/^https:\/\/claude\.ai\/[\w\/.?=&%#-]{4,300}$/;function renskIde(s){if(s.idepanel!==undefined&&!(typeof s.idepanel==='string'&&IDEPAN.test(s.idepanel)))delete s.idepanel}
-const ideP=()=>{const P=nyProsjekter();return P.find(p=>p.w===ideW)||P[0]||null},ideHarSvart=x=>!x.s?'vent':['yes','a','b','both'].includes(x.s.v)?'yes':x.s.v,ideNokkel=x=>ideP()?.w+'|'+x.id,ideTekst=x=>IDEUTK.get(ideNokkel(x))??x.s?.k??'';
+const ideP=()=>{if(pjsI())return pjsProsjekt();const P=nyProsjekter();return P.find(p=>p.w===ideW)||P[0]||null},ideHarSvart=x=>!x.s?'vent':['yes','a','b','both'].includes(x.s.v)?'yes':x.s.v,ideNokkel=x=>ideP()?.w+'|'+x.id,ideTekst=x=>IDEUTK.get(ideNokkel(x))??x.s?.k??'';
 const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l);return l==='vent'?L:L.sort((a,b)=>(a.st?.v==='done')-(b.st?.v==='done')||b.s.t-a.s.t)},ideNaa=()=>{const L=ideI('vent');return L.find(x=>x.id===ideId)||L[0]||null};
 // Tegnes ikke på nytt mens du skriver en kommentar.
 const ideRolig=()=>document.activeElement?.id==='iqk';
 /* ---------- Hentingen ---------- */
-const ideVises=()=>page==='ai'&&aiFane==='aiide'&&!aiHer();
+const ideVises=()=>page==='ai'&&aiFane==='aiide'&&!aiHer()||pjsI()&&pjsF()==='ideer';
 async function ideHent(){
   if(ideHenter||ideSkriver||!own||demo||!ideVises()||document.hidden||playing())return;const p=ideP();if(!p)return;ideHenter=true;let nytt=false;
   try{const o=JSON.parse(await desk.fs.readFile('ideer:'+p.id));if(!ideSkriver){const n={st:String(o.st),feil:+o.feil||0,L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.id&&x.n)};nytt=JSON.stringify(n)!==JSON.stringify(IDX.get(p.w));if(nytt)ideBilderBort();IDX.set(p.w,n);IDEANT.set(p.w,n.L.filter(x=>!x.s).length)}if(ideFeil)nytt=true;ideFeil=false}
@@ -39,7 +39,7 @@ function ideKort(x,p,topp){
 function ayIdeFane(){
   if(!own||demo)return`<section>${tomSide('lightbulb','Only in the app','In the app on your PC, this shows ideas for your projects.')}</section>`;
   const p=ideP();if(!p)return`<section>${tomSide('folder','No projects yet','Projects show up here when you build something with AI on this PC.')}</section>`;
-  const D=IDX.get(p.w),topp=`<div class="sktopp iqtopp"><button class="bt" data-do="iqvelg" id="iqvelg" aria-haspopup="menu">${ic('folder')}<span class="el">${esc(p.w)}</span>${ic('chevron-down')}</button><div class="ss" role="group" aria-label="Ideas">${Object.entries(IDELIST).map(([k,t])=>`<button data-do="iqliste" data-id="${k}" aria-pressed="${ideListe===k}">${t}<span class="iqn">${D?.st==='ok'?ideI(k).length:''}</span></button>`).join('')}</div><button class="bt iqpan" data-do="iqpanel">${ic('arrow-up-right')}Ideas for MAYA</button></div>`,ut=h=>`<section class="ay iq">${topp}${h}</section>`;
+  const D=IDX.get(p.w),topp=`<div class="sktopp iqtopp">${pjsI()?'':`<button class="bt" data-do="iqvelg" id="iqvelg" aria-haspopup="menu">${ic('folder')}<span class="el">${esc(p.w)}</span>${ic('chevron-down')}</button>`}<div class="ss" role="group" aria-label="Ideas">${Object.entries(IDELIST).map(([k,t])=>`<button data-do="iqliste" data-id="${k}" aria-pressed="${ideListe===k}">${t}<span class="iqn">${D?.st==='ok'?ideI(k).length:''}</span></button>`).join('')}</div>${pjsI()?'':`<button class="bt iqpan" data-do="iqpanel">${ic('arrow-up-right')}Ideas for MAYA</button>`}</div>`,ut=h=>`<section class="ay iq">${topp}${h}</section>`;
   if(!D)return ut(ideFeil?tomSide('lightbulb','Couldn’t read the ideas','MAYA tries again by itself in a moment.'):'<div class="empty" aria-busy="true" aria-label="Ideas"></div>');
   if(D.st==='flyttet')return ut(tomSide('folder','The folder has moved','MAYA can’t find the folder of this project any more.'));
   if(D.st==='lenke')return ut(tomSide('folder','Can’t read the ideas','The folder .maya in this project points to another place, so MAYA leaves it alone.'));
