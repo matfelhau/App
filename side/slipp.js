@@ -53,8 +53,8 @@ async function folgSok(t){
   for(const e of $('fot').querySelectorAll('[data-fob]'))desk.fs.readFile('varebilde:'+e.dataset.fob,'utf8').then(u=>{if(!/^data:image\/jpeg/.test(u))return;const i=new Image;i.alt='';i.src=u;e.classList.remove('uten');e.replaceChildren(i)}).catch(()=>{});
 }
 function leggSlipp(x){
-  const l=likt(x.n);if((store.slipp||[]).some(y=>likt(y.n)===l||x.q&&y.q===x.q||x.s&&y.s===x.s))return say(`You already follow ${x.n}.`);
-  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id);store.slippnei=nei};save();draw();say(`You follow ${x.n} now.`,true);bhVent=0;forhent();
+  const l=likt(x.n);if((store.slipp||[]).some(y=>likt(y.n)===l||x.q&&y.q===x.q||x.s&&y.s===x.s))return say(`You already follow ${visX(x)}.`);
+  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id);store.slippnei=nei};save();draw();say(`You follow ${visX(x)} now.`,true);bhVent=0;forhent();
 }
 // Din egen dato: ny, eller en rettelse på et spill du alt følger.
 function slippHand(id=''){
@@ -100,4 +100,4 @@ function nesteFelt(){hentGratis();hentSlipp();const g=gratisFelt();return g?`<di
 setInterval(hentSlipp,6e5);setInterval(gratisSjekk,6e5);
 const PDO={folg:folgSkjema,slippvelg:i=>{const{n,q,s,d}=slippTreff[i]||{};if(!n)return;$('dlg').close();leggSlipp({n,q:q||'',s:s||'',d})},slippalle:()=>{slippAlle=!slippAlle;draw()},slipphand:()=>slippHand(),slippendre:slippHand,allegratis:()=>{alleGratis=!alleGratis;draw()},
   gratishent:id=>{if(demo)return say('In the app on your PC, the store page would open now.');const x=(GRATIS||[]).find(x=>x.id===id);if(!x)return;launch({n:x.n,u:x.u});gratisKlikk.add(id);draw()},
-  gratishar:id=>{store.hentet=[...(store.hentet||[]).slice(-99),id];undone=()=>store.hentet=store.hentet.filter(x=>x!==id);save();draw();say('Marked as yours.',true)}};
+  gratishar:id=>{const st=store,før=st.hentet;st.hentet=[...(før||[]).slice(-99),id];undone=()=>{if(st===store)st.hentet=før};save();draw();say('Marked as yours.',true)}};

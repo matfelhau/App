@@ -27,8 +27,8 @@ async function storBilde(x,steam){
 async function oktVarsel(n){
   const o=gameSess().findLast(x=>x.n===n);if(!o||o.m<5||Date.now()-o.e>GAP||!vValg('okt').w||vsAv(n)||await desk.fs.readFile('synlig:','utf8').catch(()=>'')==='2'||playing())return; // ser du på MAYA, står det alt der
   const x=medNavn(n),L=spor(n)?merkValg(o):[],s=x.k.find(e=>e.b==='Steam')?.id||'',id=JSON.stringify([o.s,o.n]);
-  const ny=oktNytt.get(n),nytt=ny&&ny.at>=o.s?ny.T.replace(vis(n)+' r','R')+'. ':'';oktNytt.delete(n);
-  winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:store.apps[n]?.p||'',b:s,h:await storBilde(x,s)},(a,v)=>{
+  const skj=skjultSpill(n),ny=oktNytt.get(n),nytt=ny&&ny.at>=o.s?ny.T.replace(vis(n)+' r','R')+'. ':'';oktNytt.delete(n);
+  winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:skj?'':store.apps[n]?.p||'',b:skj?'':s,h:skj?'':await storBilde(x,s)},(a,v)=>{
     if(L.length&&!a){const t=L[+v],y=merkOkt(id);if(v!==''&&t&&y)settMerk(y,t);return}eoGaa(o);desk.window.show()});
 }
 

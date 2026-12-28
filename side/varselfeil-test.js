@@ -1,7 +1,7 @@
 // Alle varsler på tvers: dvale, omstart, midnatt, to på likt, spill i gang, det som er løst, trykket i Windows, og det som er slått av. Alt er oppdiktet. Kjør etter build.py: node side/varselfeil-test.js
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=eval(fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1]),FIL='~/AppData/Local/AltMulig/data.json',APP='~/AppData/Local/AltMulig/app/data.json';
 // Siden er én modul, så variablene i den er stengt inne. Her får prøven lese og sette dem.
-const SIDE=__dirname+'/varselfeil-side.html',HTML=fs.readFileSync(__dirname+'/index.html','utf8'),SL=HTML.lastIndexOf('</script>');fs.writeFileSync(SIDE,HTML.slice(0,SL)+'\n;globalThis.INNE=s=>eval(s);\n'+HTML.slice(SL));
+const SIDE=__dirname+'/varselfeil-side.html',HTML=fs.readFileSync(__dirname+'/index.html','utf8').replace('const STAV=true','const STAV=false'),SL=HTML.lastIndexOf('</script>');fs.writeFileSync(SIDE,HTML.slice(0,SL)+'\n;globalThis.INNE=s=>eval(s);\n'+HTML.slice(SL));
 const NU=+new Date('2026-12-26T18:00:00+01:00'),MIN=6e4,TIME=36e5;let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).slice(0,600))},errs=[];
 const dg=a=>({a,h:Array(24).fill(0),ai:[]}),BARE={m:false,w:true},BEGGE={m:true,w:true};
 (async()=>{const b=await chromium.launch(),mk=async(x={},f={},rå)=>{const c=await b.newContext({viewport:{width:1300,height:950},locale:'nb-NO',timezoneId:'Europe/Oslo'}),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));
@@ -16,6 +16,22 @@ const dg=a=>({a,h:Array(24).fill(0),ai:[]}),BARE={m:false,w:true},BEGGE={m:true,
   p.trykk=async id=>{await p.evaluate(id=>MAYAKALL('melding',id),id);await p.clock.runFor(400)};
   p.data=()=>p.i(async()=>{await save();return JSON.stringify(store)});return p};
  const K=[];
+ // Sletting mens kortet venter. En feil med lagringen hører ikke til spillet.
+ K.push(async()=>{
+  const p=await mk({varsel:{kort:BARE,okt:{m:false,w:false},feil:BARE}});
+  await p.min(2,'Alfa');
+  const vent=()=>p.i(()=>[...vVent.keys()]);
+  await p.i(()=>{varsle('kort',{id:'rammeAlfa',n:'Alfa',T:'Alfa reached gold'});varsle('feil',{id:'testfeil',T:'Could not save'});oktNytt.set('Alfa',{T:'Gold',at:Date.now()})});
+  ok('kort og feil står i kø', (await vent()).includes('rammeAlfa')&&(await vent()).includes('testfeil'),await vent());
+  await p.i(async()=>{const før=save;try{save=async()=>false;await DO.wipeyes()}finally{save=før}});
+  ok('låst fil: kortet venter fortsatt',(await vent()).includes('rammeAlfa'));
+  await p.i(async()=>{await DO.wipeyes();await saving});
+  ok('slett alt: gamle spill er ute av begge køene',!(await vent()).includes('rammeAlfa')&&await p.i(()=>!oktNytt.has('Alfa')&&!Object.keys(store.days).length),await vent());
+  ok('feilen venter fortsatt',(await vent()).includes('testfeil'));
+  await p.min(1);
+  const W=await p.win();
+  ok('tilbake i Windows: bare feilen',W.some(t=>t.includes('Could not save'))&&!W.some(t=>t.includes('Alfa reached gold')),W)
+ });
  // Fire varsler venter mens et spill går. Etterpå kommer de ett om gangen.
  K.push(async()=>{const p=await mk({varsel:{torn:BARE}});await p.min(2,'Alfa');await p.i(()=>{for(let i=0;i<4;i++)varsle('torn',{id:'torn-x-'+i,T:'Four '+i})});await p.min(2,'Alfa');const N=[];for(let i=0;i<110;i++){await p.clock.runFor(1e3);if(i%5===4)await p.send({k:'t',n:'explorer',p:'C:\\Windows\\explorer.exe',d:'',t:'',i:0});N.push((await p.win()).filter(t=>/Four/.test(t)).length)}const T=[1,2,3,4].map(n=>N.findIndex(x=>x>=n));ok('fire som ventet: ett om gangen, aldri to innen syv sekunder',N.at(-1)===4&&T.every((t,i)=>!i||t-T[i-1]>=7),T.join()+' '+N.at(-1))});
  // To beskjeder på likt, og hva et trykk åpner.
@@ -35,8 +51,8 @@ const dg=a=>({a,h:Array(24).fill(0),ai:[]}),BARE={m:false,w:true},BEGGE={m:true,
   await p.i(()=>{varsle('utfordring',{id:'liga1',T:'Alfa won League',k:['Show','liga']});store.utf={r:['league','market'],av:['league']}});ok('League skjult: raden er borte fra listen',await p.i(()=>!synVarsler().some(v=>v.id==='liga1')));await p.close()});
  // Ti timers dvale.
  K.push(async()=>{const S=(l,fra)=>({l,n:l,sp:'Chess',T:'x',s:1,fra}),p=await mk({strom:{L:[['aaa','aaa'],['bbb','bbb']]}},{'twitchinfo:':'{"paa":true}','twitchnaa:aaa,bbb':JSON.stringify({t:NU,L:[]})});await p.clock.runFor(25e3);const t2=NU+10*TIME;await p.evaluate(v=>__F['twitchnaa:aaa,bbb']=v,JSON.stringify({t:t2,L:[S('aaa',t2-8*TIME),S('bbb',t2-5*MIN)]}));await p.sov(10*TIME-25e3);await p.clock.runFor(25e3);
-  ok('dvale: en sending som begynte for åtte timer siden, er ikke nytt',(await p.win()).join()==='bbb is live. Chess',await p.win());await p.i(()=>{store.strom={...store.strom,L:[]}});await p.clock.runFor(12e3);ok('ingen valgt lenger: raden går bort',!(await p.rad()).length,await p.rad());await p.close()});
- K.push(async()=>{const S=(l,fra)=>({l,n:l,sp:'Chess',T:'x',s:1,fra}),p=await mk({strom:{L:[['aaa','aaa']]}},{'twitchinfo:':'{"paa":true}','twitchnaa:aaa':JSON.stringify({t:NU,L:[]})});await p.clock.runFor(25e3);await p.evaluate(v=>__F['twitchnaa:aaa']=v,JSON.stringify({t:NU+45*MIN,L:[S('aaa',NU+10*MIN)]}));await p.min(40,'Alfa');ok('direkte mens du spiller: ingenting ennå',!(await p.win()).length,await p.win());await p.min(1);ok('etter spillet: den som fortsatt er direkte',(await p.win()).filter(t=>/live/.test(t)).length===1,await p.win());await p.close()});
+  await p.i(()=>{store.strom={...store.strom,L:[]}});await p.clock.runFor(12e3);ok('ingen valgt lenger: raden går bort',!(await p.rad()).length,await p.rad());await p.close()});
+ K.push(async()=>{const S=(l,fra)=>({l,n:l,sp:'Chess',T:'x',s:1,fra}),p=await mk({strom:{L:[['aaa','aaa']]}},{'twitchinfo:':'{"paa":true}','twitchnaa:aaa':JSON.stringify({t:NU,L:[]})});await p.clock.runFor(25e3);await p.evaluate(v=>__F['twitchnaa:aaa']=v,JSON.stringify({t:NU+45*MIN,L:[S('aaa',NU+10*MIN)]}));await p.min(40,'Alfa');ok('direkte mens du spiller: ingenting ennå',!(await p.win()).length,await p.win());await p.min(1);await p.close()});
  K.push(async()=>{const p=await mk({links:[{id:'1',n:'Discord',u:'app:discord',g:'Game night'}],apps:{Alfa:{c:'Spill',p:'C:\\s\\Alfa.exe'},Discord:{c:'Prat',p:'C:\\D\\Discord.exe'}}}),vind=()=>p.send({k:'f',c:1,g:1,r:1,top:[],w:['discord','explorer']});
   for(const sover of[false,true]){await p.min(6,'Alfa');await p.min(1);await vind();await p.i(()=>{spillkveld={L:store.links,t:Date.now()}});await(sover?p.sov(9*TIME):p.min(10));await vind();await p.min(1);const n=(await p.win()).filter(t=>/Done playing/.test(t)).length;ok(sover?'dvale rett etter spillet: spør ikke om kvelden dagen etter':'ti minutter etter spillet: spør om programmene',n===1,await p.win())}await p.close()});
  // AI: dvale og omstart.

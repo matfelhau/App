@@ -106,8 +106,8 @@ function sgLenke(l=null){
 }
 // Et spill settes på plass i i køen du ser på siden, den første.
 function sgKoInn(x,i){
-  const u=koHusk(),a=iAlltid(x),q=koer()[0].id,n=vis(x.m||x.n);if(iKo(x)>=0)return;const foran=koForan(q)[i];koInn(n,q);koSett(n,{q,foer:foran});if(a>=0)store.alltid=store.alltid.filter((_,j)=>j!==a);const F=new Set(store.ko.filter(m=>!koErL(m)));undone=u;koLagre();
-  const ut=store.ko.find(m=>m!==n&&F.has(m)&&koErL(m));say(koErL(n)?`Your queue is full, so ${x.n} is in Later.`:`${x.n} is ${i?'in your queue':'first in your queue'}.${ut?` ${medNavn(ut).n} moved to Later.`:''}`,true);
+  const u=koHusk(),a=iAlltid(x),q=koer()[0].id,n=navnEkte(x.m||x.n);if(iKo(x)>=0)return;const foran=koForan(q)[i];koInn(n,q);koSett(n,{q,foer:foran});if(a>=0)store.alltid=store.alltid.filter((_,j)=>j!==a);const F=new Set(store.ko.filter(m=>!koErL(m)));undone=u;koLagre();
+  const ut=store.ko.find(m=>m!==n&&F.has(m)&&koErL(m));say(koErL(n)?`Your queue is full, so ${visX(x)} is in Later.`:`${visX(x)} is ${i?'in your queue':'first in your queue'}.${ut?` ${medNavn(ut).n} moved to Later.`:''}`,true);
 }
 // Året i stien: ukene i det året, eller de siste tolv når alt får plass der.
 function sgAaret(n){const å=sgMnd.slice(0,4),a=Math.min(Math.max(0,age()),-until(å+'-01-01')),b=Math.max(0,-until(å+'-12-31'));sgMnd='';sgListe=null;sgVindu=null;if(!sgKanBla(n))return;const N=sgLengde(n),til=Math.floor(b/7),l=Math.min(SGMAKS,N-til,Math.max(SGMIN,Math.ceil((a+1)/7)-til));if(l>=SGMIN&&(l>12||til))sgVindu={a:(til+l)*7-1,b:til*7}}

@@ -12,7 +12,7 @@ let sqvFra=0,sqvOrd='';const SQVN=4;
 function sqvBilder(q){
   const o=/^(.+?)\s+(?:pictures?|screenshots?|photos?)$/.exec(q);if(!own||!o)return null;if(sqvOrd!==q){sqvOrd=q;sqvFra=0}const s=o[1];
   if(!SB){const n=svNavn(s);if(!n)return null;if(!playing())hentSkjerm().then(()=>SB&&q0()===q&&find());return{h:`Pictures from ${esc(vis(n))}`,stor:playing()?'Not while you play':'Looking',ved:playing()?'MAYA looks for new pictures when the game is closed':'Finding your pictures',fig:'',H:[]}}
-  const L=sbListe().L.filter(x=>!['Other','Steam'].includes(x.n)),N=[...new Set(L.map(x=>x.n))],k=s.replace(/\s+/g,''),kjent=svNavn(s),n=N.find(n=>n.toLowerCase()===s)||kjent&&N.find(n=>likt(n)===likt(vis(kjent)))||N.find(n=>n.toLowerCase().startsWith(s))||N.find(n=>s.length>2&&n.toLowerCase().includes(s))||N.find(n=>k.length>1&&forbokst(n).startsWith(k));
+  const L=sbListe().L.filter(x=>!['Other','Steam'].includes(x.n)),N=[...new Set(L.map(x=>x.n))],k=s.replace(/\s+/g,''),kjent=svNavn(s),n=N.find(n=>n.toLowerCase()===s)||kjent&&N.find(n=>likt(n)===likt(navnEkte(kjent)))||N.find(n=>n.toLowerCase().startsWith(s))||N.find(n=>s.length>2&&n.toLowerCase().includes(s))||N.find(n=>k.length>1&&forbokst(n).startsWith(k));
   if(!n)return kjent?{h:`Pictures from ${esc(vis(kjent))}`,stor:'None yet',ved:'They show up here when you take one in the game',fig:'',H:[]}:null;
   const P=L.filter(x=>x.n===n);sqvFra=Math.max(0,Math.min(sqvFra,Math.floor((P.length-1)/SQVN)*SQVN));const V=P.slice(sqvFra,sqvFra+SQVN),bla=d=>()=>{sqvFra+=d*SQVN;sokI=0;find();$('q').focus()};
   const B=V.map(x=>[`<span class="sbk" data-sb="${x.id}"><i>${ic(x.sky?'globe':'image')}</i></span>`,x.navn||fmt(x.t,{day:'numeric',month:'short',year:'numeric'}),'',()=>sbAapne(x.id)]);

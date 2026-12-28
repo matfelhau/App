@@ -10,6 +10,6 @@ const GSNAVN=new Map(GSPILL.flatMap(g=>[g[0],...(g[4]||[])].map(n=>[likt(n),g]))
 // Flere som er gacha, uten tall. Navnene uten mellomrom og tegn. Det første passer hele navnet, også med litt etter, som «Honkai: Star Rail Global».
 const GACHASPILL=['genshinimpact','honkaistarrail','zenlesszonezero','honkaiimpact3','wutheringwaves','punishinggrayraven','arknights','nevernesstoeverness','toweroffantasy','browndust','afkjourney','infinitynikki','reverse1999','bluearchive','goddessofvictorynikke','azurlane','azurpromilia','fategrandorder','umamusume','limbuscompany','pathtonowhere','snowbreakcontainmentzone','girlsfrontline','chaoszeronightmare','stellasora','persona5thephantomx','dragonballzdokkanbattle','sevenknightsrebirth','summonerswar','cookierunkingdom','epicseven','blackbeacon','etheriarestart','ananta','strinova','aethergazer','eversoul','outerplane','raidshadowlegends','mementomori','counterside','lostsword','silverpalace'];
 const gachaInfo=n=>{const l=likt(n);return GSNAVN.get(l)||[...GSNAVN].filter(([k])=>k.length>9&&l.startsWith(k)&&k!=='arknights').sort((a,b)=>b[0].length-a[0].length)[0]?.[1]||null};
-const erGacha=n=>{const l=likt(vis(n));return!!l&&(!!gachaInfo(n)||GACHASPILL.some(g=>l.startsWith(g))||!!INLISTE[l]?.includes('g'))};
+const erGacha=n=>{const l=likt(navnEkte(n));return!!l&&(!!gachaInfo(n)||GACHASPILL.some(g=>l.startsWith(g))||!!INLISTE[l]?.includes('g'))};
 // De fire første spillene har én server per del av verden.
 const GSERVER=[[180,'Europe'],[540,'America'],[1200,'Asia']],GSFIRE=GSPILL.slice(0,4).map(g=>g[0]);

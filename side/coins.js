@@ -75,7 +75,7 @@ function cnForsprang(A,B,navn){
 }
 /* ---------- Delene av siden ---------- */
 // Et spill du har skjult, nevnes ikke med navn, ikon eller bilde. Tiden og andelene teller som før. Listen lages én gang for hver tegning.
-let mkSkL=null;const mkSkjult=g=>{if(!mkSkL){mkSkL=skjulteNavn();queueMicrotask(()=>mkSkL=null)}return mkSkL.has(likt(g))||mkSkL.has(likt(vis(g)))},mkVis=g=>mkSkjult(g)?'Hidden game':vis(g),mkIko=g=>mkSkjult(g)?`<span class="app cnfi">${ic('eye-off')}</span>`:ico(g),mkName=g=>mkSkjult(g)?`<div class="n">${mkIko(g)}<b class="el">Hidden game</b></div>`:name(g);
+let mkSkL=null;const mkSkjult=g=>{if(!mkSkL){mkSkL=skjulteNavn();queueMicrotask(()=>mkSkL=null)}return mkSkL.has(likt(g))||mkSkL.has(likt(navnEkte(g)))},mkVis=g=>mkSkjult(g)?'Hidden game':vis(g),mkIko=g=>mkSkjult(g)?`<span class="app cnfi">${ic('eye-off')}</span>`:ico(g),mkName=g=>mkSkjult(g)?`<div class="n">${mkIko(g)}<b class="el">Hidden game</b></div>`:name(g);
 const cnNavn=g=>inEr(g)?inNavn(inFinn(g)):fnEr(g)?fnFinn(g)?.n||'Fund':mkVis(g),cnIko=g=>inEr(g)?`<span class="app cnfi" style="color:${inFarge(inFinn(g)||{})}">${ic('layers')}</span>`:fnEr(g)?`<span class="app cnfi" style="color:${fsFarge(g)}">${ic('layers')}</span>`:mkIko(g);
 // «2 games, 1 program and 1 fund»
 function cnHva(L){const D=[['game',g=>catOf(g)==='Spill'],['program',g=>!fnEr(g)&&!inEr(g)&&catOf(g)!=='Spill'],['fund',g=>fnEr(g)||inEr(g)]].map(([t,f])=>{const n=L.filter(f).length;return n?fl(n,t):''}).filter(Boolean);return D.length>1?`${D.slice(0,-1).join(', ')} and ${D.at(-1)}`:D[0]||''}

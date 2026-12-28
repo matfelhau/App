@@ -54,9 +54,9 @@ function pzKommer(){
   for(const k of pzKort()){const u=until(k.slutt);L.push({d:k.slutt,n:k.x.n,s:`${k.x.p} ${u<0?'ran out':u?'runs out':'ends today'}`,kort:u<=3?k.x.id:''})}return L.sort((a,b)=>a.d<b.d?-1:1);
 }
 function pzGrupper(L){
-  const M=new Map,fra=pzDag1(),T=new Map;for(const x of L){const g=M.get(x.n)||M.set(x.n,{n:x.n,b:0,m:0,T:new Map,abo:true}).get(x.n),t=g.T.get(x.t)||[0,0];g.b+=x.b;g.T.set(x.t,[t[0]+1,t[1]+x.b]);if(x.t!=='abo')g.abo=false;if(x.d>=fra)g.m+=x.b}
+  const M=new Map,fra=pzDag1(),iDag=key(Date.now()),T=new Map;for(const x of L){const g=M.get(x.n)||M.set(x.n,{n:x.n,b:0,m:0,T:new Map,abo:true}).get(x.n),t=g.T.get(x.t)||[0,0];g.b+=x.b;g.T.set(x.t,[t[0]+1,t[1]+x.b]);if(x.t!=='abo')g.abo=false;if(x.d>=fra)g.m+=x.b}
   // Kroner per time: bare pengene fra den dagen MAYA begynte å telle timene, ellers blir tallet altfor høyt.
-  for(const k in store.days)if(k.startsWith(pzAar))for(const n in store.days[k].a)if(M.has(n))T.set(n,(T.get(n)||0)+store.days[k].a[n]);for(const g of M.values())g.t=g.abo?0:(T.get(g.n)||0)/60;return[...M.values()].sort((a,b)=>b.b-a.b);
+  for(const k in store.days)if(k<=iDag&&k.startsWith(pzAar))for(const n in store.days[k].a)if(M.has(n))T.set(n,(T.get(n)||0)+store.days[k].a[n]);for(const g of M.values())g.t=g.abo?0:(T.get(g.n)||0)/60;return[...M.values()].sort((a,b)=>b.b-a.b);
 }
 /* ---------- Siden ---------- */
 function pzGraf(L){
@@ -90,8 +90,14 @@ function pzPakker(n){
 function pzSpill(){
   const S=[],skjult=nSkjult(),ta=n=>{if(n&&!S.includes(n)&&!skjult(n))S.push(n)};ta(pzValgt);for(const x of [...pzP().kj].sort((a,b)=>a.d<b.d?1:-1))ta(x.n);for(const n in PZPK)if(has(store.apps,n))ta(n);for(const[n]of rank(group(29,0,'c:Spill','a')))ta(n);for(const n in PZPK)ta(n);const L=S.slice(0,7);return L;
 }
-const pzNavn=t=>{t=t.trim().slice(0,120);const q=t.toLowerCase(),n=[...Object.keys(store.apps),...Object.keys(PZPK),...pzP().kj.map(x=>x.n)].find(n=>n.toLowerCase()===q||String(vis(n)).toLowerCase()===q);return sammeSom(n||t)};
-const pzFeil=(t,e)=>{$('pze').hidden=false;$('pze').textContent=t;e?.focus()},pzPrisfeil='Write the price as a number, for example 119.',pzNavnene=()=>`<datalist id="pzdl">${[...new Set([...Object.keys(store.apps).filter(n=>catOf(n)==='Spill').map(n=>vis(n)),...Object.keys(PZPK)])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+const pzNavn=t=>{t=t.trim().slice(0,120);if(t===SKJULTNAVN&&sideNavn&&skjultSpill(sideNavn)){const x=medNavn(sideNavn);return sammeSom(x.m||x.n)}const q=t.toLowerCase(),n=[...Object.keys(store.apps),...Object.keys(PZPK),...pzP().kj.map(x=>x.n)].find(n=>n.toLowerCase()===q||String(navnEkte(n)).toLowerCase()===q);return sammeSom(n||t)};
+const pzFeil=(t,e)=>{$('pze').hidden=false;$('pze').textContent=t;e?.focus()},pzPrisfeil='Write the price as a number, for example 119.';
+function pzNavnene(){
+  const skjult=nSkjult(),navn=new Set;
+  for(const n of Object.keys(store.apps))if(catOf(n)==='Spill'&&!skjult(n))navn.add(vis(n));
+  for(const n of Object.keys(PZPK))if(!skjult(n))navn.add(n);
+  return `<datalist id="pzdl">${[...navn].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`
+}
 const pzTyper=t=>`<div class="vk pzty" role="group" aria-label="Type">${['topp','kort','pass','annet'].map(k=>`<button type="button" data-pzv="${k}" aria-pressed="${k===t}">${PZT[k][0]}</button>`).join('')}</div>`,pzDato=d=>`<label>Date<input class="in" type="date" id="pzdato" value="${d}" min="2005-01-01" max="${key(Date.now())}" required></label>`;
 const pzValg=(f,h)=>{for(const b of f.querySelectorAll('[data-pzv]'))b.onclick=()=>{for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);h?.(b.dataset.pzv)}},pzV=()=>$('dlg').querySelector('[data-pzv][aria-pressed=true]')?.dataset.pzv;
 // Åpner Add purchase med spillet valgt. Er det ikke blant forslagene, skrives navnet i feltet.

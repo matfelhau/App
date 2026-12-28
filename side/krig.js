@@ -206,7 +206,7 @@ function flytt(s,fra,til){
   }
 }
 const minutter=(d,n)=>n&&Number.isFinite(d?.a?.[n])?to(Math.max(0,d.a[n])):0;
-const synlig=(n,skj)=>n&&catOf(n)==='Spill'&&!skj.has(likt(n))&&!skj.has(likt(vis(n)))?n:null;
+const synlig=(n,skj)=>n&&catOf(n)==='Spill'&&!skj.has(likt(n))&&!skj.has(likt(navnEkte(n)))?n:null;
 function nyMaaned(m,hist,skj){
   const start=m+'-01',sum=new Map;
   // Kun dager før månedens start. Samme dato avgjøres med stabil navneorden.

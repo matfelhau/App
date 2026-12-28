@@ -159,5 +159,8 @@ const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep 
  try{execSync(`kill ${pid().join(' ')}`)}catch{}await until(()=>!pid().length);
  // slette alt
  a=await start();p=await page(a);await until(async()=>(await p.textContent('#stat'))==='Counter-Strike 2');await p.evaluate(()=>location.hash='innstillinger');await wait(300);await p.click('[data-do=slettnoe]');await p.check('#sla');await p.click('#slk');await p.click('[data-do=close]');ok('avbryt sletter ingenting',J(D+'app/data.json').days['2026-12-25'].a.Valheim===90);
+ // De tre listene som er hentet fra nettet, går også. Alt annet i mappene deres ligger igjen.
+ const hentet=['aisaker.json','aisaktekst.json','omspill/typer.json'],nabo=['omspill/570.json','annet-hentet.json'];fs.mkdirSync(D+'omspill',{recursive:true});for(const n of[...hentet,...nabo])fs.writeFileSync(D+n,'{}');const mappene=()=>['','omspill'].flatMap(m=>fs.readdirSync(D+m).map(n=>m?m+'/'+n:n)),før=mappene();
  await p.click('[data-do=slettnoe]');await p.check('#sla');await p.click('#slk');await p.check('#wok');await p.click('[data-do=wipeyes]');ok('alt er slettet, også kopier',await until(()=>!J(D+'app/data.json').days['2026-12-25']&&!fs.readdirSync(D+'app').some(n=>/^data-/.test(n))),fs.readdirSync(D+'app'));
+ ok('de hentede listene er slettet',hentet.every(n=>!fs.existsSync(D+n)),hentet.filter(n=>fs.existsSync(D+n)));{const kopier=['smaabilder','varselbilder','prikoner','varebilder','artister','album'],borte=før.filter(n=>!fs.existsSync(D+n)&&!hentet.includes(n)&&!kopier.includes(n));ok('og ingenting annet i mappene',!borte.length,borte)}
  try{execSync(`kill ${pid().join(' ')}`)}catch{}srv.close();console.log(f,'feil');process.exit(f?1:0)})().catch(e=>{console.error(e);process.exit(1)});

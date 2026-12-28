@@ -12,7 +12,7 @@ function taTegn(){
 const taHer=()=>!!TA&&(TA.f==='acf'?acId===TA.id&&!!$('acf'):!!$(TA.f));
 async function taStatus(){try{taSt=JSON.parse(await desk.fs.readFile('tale:'))}catch{taSt={st:'mangler',feil:'',pst:0,mb:0,v:'norsk',hv:'',M:{norsk:{st:'mangler',mb:0},nordlyd:{st:'mangler',mb:0}}}}return taSt}
 /* ---------- Opptaket ---------- */
-const taOrd=()=>[...new Set(['MAYA','Claude Code','Claude','Codex','ChatGPT','GitHub','Spotify',...nyProsjekter().slice(0,8).map(p=>p.w),...samling().slice(0,12).map(x=>vis(x.n))])];
+const taOrd=()=>[...new Set(['MAYA','Claude Code','Claude','Codex','ChatGPT','GitHub','Spotify',...nyProsjekter().slice(0,8).map(p=>p.w),...samling().filter(x=>!skjultSpill(x.n)).slice(0,12).map(x=>vis(x.n))])];
 const taFeil=(f,e)=>sfFeil(f,...(e?.name==='NotAllowedError'?['Windows blocks the microphone','Windows doesn’t let MAYA use the microphone. Turn it on in Windows Settings, Privacy, Microphone, for desktop apps.']:e?.name==='NotFoundError'?['No microphone found','MAYA didn’t find a microphone. Connect one, and try again.']:['Try again','The microphone didn’t start. Another program may be using it.']));
 async function taKnappen(f){
   if(!own||demo)return;if(TA){if(TA.st==='hor'&&TA.f===f&&taHer())return taFerdig();return TA.st==='hor'?taFerdig():sfFeil(f,'One moment','MAYA is still writing down what you said.')}
