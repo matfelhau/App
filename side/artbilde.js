@@ -13,7 +13,7 @@ function settArtister(){
   for(const e of document.querySelectorAll('[data-art]')){const eg=mbBilde('a|'+e.dataset.art);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!id||!own||demo)continue;
     if(!ARTB.has(id)){ARTB.set(id,null);artLes(id,true).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{});continue}
     const x=ARTB.get(id);if(!x?.i)continue;const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.replaceChildren(i);delete e.dataset.art;if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
-  snftPass();
+  arbPass();
 }
 // Først dem du ser på nå, så dem du har hørt mest på. Én om gangen, og aldri mens du spiller.
 function artNeste(){
