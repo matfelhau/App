@@ -9,11 +9,14 @@ function mkKvitt(s){let v=COINS+kvittet(s),lav=0;const inn=Object.entries(s.mynt
 const handler=()=>Array.isArray(store.market)?store.market:[];
 // Prisene hviler på dager PC-en aldri var på. store.hvile er dagen regelen kom, og dagene før den står som de er. Har MAYA vært satt på pause, var PC-en på. Dager du har satt Days in a row på pause, hviler prisene også, om du ikke spilte.
 const hviler=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&(!has(store.days,k)&&!store.pausedag?.includes(k)||rpPaa(k)&&mins(-until(k),'c:Spill')<1);
-function kurser(){ // pris per dag for hvert spill, fra første dag med måling til i dag
+// Mens siden tegnes, brukes de samme prisene hele veien. En handel eller en annen lagring midt i gir nye.
+const kurser=()=>bibBuf?bibBuf.P||=kursLag():kursLag();
+function kursLag(){ // pris per dag for hvert spill, fra første dag med måling til i dag
   const n=Math.max(0,age())+1,K=new Map,D=Array.from({length:n},(_,i)=>store.days[key(dayAt(n-1-i))]?.a||{}),R=D.map((_,i)=>hviler(key(dayAt(n-1-i))));
   const f=dagdel(Date.now()),ny=bkDager(n);K.fra=new Map;K.st=new Map;K.uspilt=new Set;const GG=new Map,NT=ntDager(); // dagen i dag er ikke ferdig, så bare en del av fallet er kommet
   for(const g of new Set([...D.flatMap(Object.keys),...NT.keys()])){let s=0,tot=0,fra=-1;const nt=NT.has(g),bunn=nt?BK.NY:10,M=D.map(a=>has(a,g)?a[g]:0),P=M.map((m,i)=>{tot+=m;if(m>0&&fra<0)fra=i;if(ny&&i>=ny.i0)return 0;if(i===n-1)return bunn+s*(1-.07*f)+m*.1;return bunn+(s=R[i]?s:PRIS(s,m))});if(tot<1&&!nt)continue;if(tot<1)K.uspilt.add(g);if(nt){const i=Math.max(0,n-1-dgSiden(NT.get(g)));if(fra<0||i<fra)fra=ny?Math.max(i,Math.min(ny.i0,fra<0?n:fra)):i}K.set(g,P);K.fra.set(g,fra);if(ny){const G=bkGang(g,M,P,ny.i0,fra,ny.D,f);G.M=M;GG.set(g,G);K.st.set(g,G.T)}}
   if(ny)lmKjor(K,GG,ny,n);
+  K.gml=ny&&lmHusk?`${n}|${R.map(x=>x?1:0).join('')}`:'';
   return inKurser(fnKurser(K,n),n);
 }
 const eier=(g,til=Infinity)=>{const s=handler().reduce((s,[t,n,a])=>n===g&&t<til?s+a:s,0);return Number.isInteger(s)?s:Math.abs(s)<1e-6?0:Math.round(s*1e9)/1e9};const ubrukt=(til=Infinity)=>COINS+kvittet(store)+myInn(til)+handler().reduce((s,h)=>h[0]<til?s+mkBelop(h):s,0);
