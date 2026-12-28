@@ -33,7 +33,7 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   ok('#36 timen som kommer to ganger',/90 min/.test(S.dgTime([['X',{2:90}]],2)),S.dgTime([['X',{2:90}]],2));
 }
 { // #13
-  const kjor=(a,b)=>{const store={days:{}},day=t=>store.days[key(t)]||={a:{}};let ais=[];const f=new Function('store','day','key','pluss','hent',`let dirty=false;const playing=()=>null,soneSjekk=()=>{};`+mellom(les('ailogg.js'),'const aiSlettT=','function aiFraLogg')+mellom(les('logg.js'),'const AIHULL=','function loggTungt').replace('of ais)','of hent())')+';return loggAi')(store,day,key,pluss,()=>ais);for(const t of[a,b]){ais=[{a:'c',id:'økt',w:'Prosjekt',s:+a,t:+t}];f()}return Object.values(store.days).map(d=>Object.values(d.akt||{}).flat())};
+  const kjor=(a,b)=>{const store={days:{}},day=t=>store.days[key(t)]||={a:{}};let ais=[];const f=new Function('store','day','key','pluss','hent',`let dirty=false;const playing=()=>null,soneSjekk=()=>{};`+les('lagrelite.js')+mellom(les('ailogg.js'),'const aiSlettT=','function aiFraLogg')+mellom(les('logg.js'),'const AIHULL=','function loggTungt').replace('of ais)','of hent())')+';return loggAi')(store,day,key,pluss,()=>ais);for(const t of[a,b]){ais=[{a:'c',id:'økt',w:'Prosjekt',s:+a,t:+t}];f()}return Object.values(store.days).map(d=>Object.values(d.akt||{}).flat())};
   for(const[a,n]of[[new Date(2026,2,29,23,59),'etter sommertid'],[new Date(2026,9,25,23,59),'etter vintertid'],[new Date(2026,11,20,23,59),'en vanlig kveld']]){const d=kjor(a,new Date(+a+12e4)),m=d.map(L=>L.length===2?L[1]-L[0]:0);ok('#13 ett minutt på hver dag over midnatt '+n,lik(m,[60,60]),d)}
 }
 { // #32

@@ -22,12 +22,16 @@ function auDag(d){
   return ut;
 }
 // Første gang spørres det om alle øktene som er lagret, senere bare om de nye.
-const auSett=new Set;let auHenter=false;
+const auLest=new WeakMap;let auHenter=false;
 async function auHent(){
-  if(auHenter||!own||demo||!loaded||playing())return;const st=store,I=new Set,ta=d=>{for(const id of[...(d?.ai||[]),...Object.keys(d?.ak||{})])if(/^x[0-9a-f]{12}$/.test(id)&&!auSett.has(id)&&!auHar(id))I.add(id)};
+  if(auHenter||!own||demo||!loaded||playing())return;const st=store;
+  if(!auLest.has(st))auLest.set(st,new Set);
+  const auSett=auLest.get(st),kø=aiTilOppslag.get(st),nye=[...kø||[]],I=new Set,ta=d=>{for(const id of[...(d?.ai||[]),...Object.keys(d?.ak||{})])if(/^x[0-9a-f]{12}$/.test(id)&&!auSett.has(id)&&!auHar(id))I.add(id)};
   if(st.aiunder)for(const k of[0,1])ta(st.days[key(dayAt(k))]);else for(const D of[st.days,st.aifor?.d])for(const n in D||{})ta(D[n]);
+  ta({ai:nye});
   auHenter=true;try{let ny=!st.aiunder;const L=[...I],U={};for(let i=0;i<L.length;i+=400){const o=JSON.parse(await desk.fs.readFile('aiunder:'+L.slice(i,i+400).join()));for(const id of L.slice(i,i+400))if(has(o,id)){if(o[id]===null)auSett.add(id);else if(o[id]===''||/^x[0-9a-f]{12}$/.test(o[id])){U[id]=o[id];ny=true}}}
-    if(st===store&&ny&&!playing()){st.aiunder={...st.aiunder,...U};if(st.aistopp?.some(s=>auHar(s.id)))aiRad(st.aistopp.filter(s=>!auHar(s.id)));dirty=true;if(page==='ai')soft()}}catch{}finally{auHenter=false}
+    if(st!==store||!loaded||playing())return;for(const id of nye)kø.delete(id);
+    if(ny){st.aiunder={...st.aiunder,...U};if(st.aistopp?.some(s=>auHar(s.id)))aiRad(st.aistopp.filter(s=>!auHar(s.id)));dirty=true;if(page==='ai')soft()}}catch{}finally{auHenter=false}
 }
 function auRens(s){if(s.aiunder===undefined)return;if(!loggObj(s.aiunder)){delete s.aiunder;return}for(const id in s.aiunder)if(!/^x[0-9a-f]{12}$/.test(id)||!(s.aiunder[id]===''||/^x[0-9a-f]{12}$/.test(s.aiunder[id]))||s.aiunder[id]===id)delete s.aiunder[id]}
 /* ---------- Navnene på eldre økter ---------- */

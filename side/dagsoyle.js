@@ -9,11 +9,13 @@ function dsyDeler(k){
   if(M.has('*'))D.unshift({c:'*',navn:'',farge:spillfarge(F),R:M.get('*')});return D;
 }
 const dsyLeg=(k,D)=>`<p class="lg2 dsyl">${festLeg(k)}${D.filter(d=>d.navn&&add(d.R)>=1).map(d=>`<span><i style="background:${d.farge}"></i>${esc(d.navn)}<b>${dur(add(d.R))}</b></span>`).join('')}</p>`;
+// Hours og Whole day er samme graf. Whole day har alle 24 timene.
+const iSoyler=()=>!dagForm||dagForm==='dogn';
 // Grafen. L er programmene i listen ved siden av, som lyser opp timene sine når du peker på dem.
 function dagSoyler(k,L){
   const nå=new Date(),h=nå.getHours(),kjent=kjentTime(k),A=hver(k),D=kjent?dsyDeler(k):[],V=motTimer(k,kjent?filt:''),strk=filt?null:lengstStrekk(k),T0=progTimer(k).filter(([n])=>!filt||catOf(n)===filt),H=timerFor(k,kjent?filt:'');
   // Fra den første timen til den siste, og minst fire, så én time alene ikke fyller hele bredden.
-  const sist=k?A.findLastIndex(x=>x>0):h;let f=Math.max(0,A.findIndex(x=>x>0)),til=Math.max(f,sist);while(til-f<3)til<23?til++:f--;
+  const sist=k?A.findLastIndex(x=>x>0):h;let f=Math.max(0,A.findIndex(x=>x>0)),til=Math.max(f,sist);while(til-f<3)til<23?til++:f--;if(dagForm==='dogn'){f=0;til=23}
   const n=til-f+1,P=t=>Math.max(0,Math.min(100,(t-f)/n*100)),br=($('main').clientWidth||900),ev=n>(br>940?12:br>600?10:6)?br>600?2:3:1;
   const soyle=i=>{if(!k&&i>h)return'';const R=D.map(d=>[d,d.R[i]]).filter(x=>x[1]>=.5),s=add(R.map(x=>x[1])),q=100/Math.max(60,s),igjen=!k&&i===h?60-Math.max(nå.getMinutes(),Math.min(60,s)):0;
     return(igjen>1?`<u style="height:${igjen/60*100}%"></u>`:'')+(kjent?`<p>${R.map(([d,m])=>`<i style="height:${m*q}%;background:${d.farge}"></i>`).join('')}</p>`:A[i]>=1?`<p><i style="height:${Math.min(60,A[i])/60*100}%;background:var(--ga)"></i></p>`:'')};

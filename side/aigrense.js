@@ -12,8 +12,8 @@ const agNaar=t=>{const n=-until(key(t));return n===0?`today ${klok(t)}`:n===-1?`
 // Får Claude Code ingen tall, er det gjerne fordi noe har spurt for ofte. Da ventes det lenger og lenger.
 const AGVENT=[3e5,3e5,9e5,36e5];
 async function agHent(naa){
-  if(agHenter||!own||demo||!loaded||playing()||Date.now()-agT<(naa?6e4:AGVENT[Math.min(agTomt,3)]))return;agHenter=true;agT=Date.now();if(naa)agTegn();
-  try{const o=JSON.parse(await desk.fs.readFile('aigrense:'));if(o.st==='spill'){agT=0;return}for(const k in AGN){const s=o[k]||{};agSt[k]=String(s.st||'?');agH[k]=String(s.h||'');if(s.st==='ok'){const r=agRen({[k]:{t:o.t,w:s.w}})[k];if(r){store.aigrense={...store.aigrense,[k]:r};dirty=true}else agSt[k]='?'}else if(['uten','ut','ingen'].includes(s.st)&&store.aigrense?.[k]){const{[k]:_,...R}=store.aigrense;store.aigrense=R;dirty=true}}agTomt=agH.c==='tom'?agTomt+1:0;agVarsle()}
+  if(agHenter||!own||demo||!loaded||playing()||Date.now()-agT<(naa?6e4:AGVENT[Math.min(agTomt,3)]))return;agHenter=true;const st=store;agT=Date.now();if(naa)agTegn();
+  try{const o=JSON.parse(await desk.fs.readFile('aigrense:'));if(st!==store||!loaded||o.st==='spill'){agT=0;return}for(const k in AGN){const s=o[k]||{};agSt[k]=String(s.st||'?');agH[k]=String(s.h||'');if(s.st==='ok'){const r=agRen({[k]:{t:o.t,w:s.w}})[k];if(r){store.aigrense={...store.aigrense,[k]:r};dirty=true}else agSt[k]='?'}else if(['uten','ut','ingen'].includes(s.st)&&store.aigrense?.[k]){const{[k]:_,...R}=store.aigrense;store.aigrense=R;dirty=true}}agTomt=agH.c==='tom'?agTomt+1:0;agVarsle()}
   catch{for(const k in AGN){agSt[k]='?';agH[k]='stopp'}}finally{agHenter=false;agTegn()}
 }
 // Én gang for hver uke, når det er lite igjen.

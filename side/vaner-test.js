@@ -9,7 +9,7 @@ const min=t=>{const h=/(\\d+) h/.exec(t),m=/(\\d+) min/.exec(t);return(h?+h[1]*6
 const adr=x=>'okt/'+x.s+'/'+encodeURIComponent(x.n),H=p=>p.t('h1'),V=p=>p.t('#view'),her=p=>p.evaluate(()=>location.hash),vent=async p=>{for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,25));await p.clock.runFor(120)}};
 const mnyg=async(p,t)=>{await trykk(p,'[data-do=eomer]');await p.locator('#smeny button',{hasText:t}).click();await vent(p)};
 const A=[S('Alfa',dag(6),'19:00',60),S('Alfa',dag(3),'18:00',150),S('Beta',dag(1),'17:00',40),S('Alfa',dag(1),'18:00',90,{ap:{Kode:45,Musikk:80,Alfa:9,Null:0}}),S('Gamma',dag(1),'20:30',30)],X=A[3];
-const lagret=async p=>{await p.clock.runFor(200);return JSON.parse(await p.evaluate(F=>__F[F]||__F[F.replace('AltMulig/','AltMulig/app/')],FIL))};
+const lagret=async p=>{await p.clock.runFor(200);return JSON.parse(await p.evaluate(F=>__F[F]||__lagret(F.replace('AltMulig/','AltMulig/app/')),FIL))};
 const dager=p=>lagret(p).then(d=>JSON.stringify(Object.entries(d.days).map(([k,d])=>[k,Object.entries(d.a).map(([n,m])=>[n,+m.toFixed(4)]).sort()]))),okter=(p,n='Alfa')=>lagret(p).then(d=>d.sess.filter(x=>x.n===n).map(x=>[x.s,x.e,+x.m.toFixed(3),x.d||0]));
 // Dager med PC-en på, men uten spill, er også målt.
 const fylt=D=>{const K=Object.keys(D.days).sort();for(let i=0;i<200;i++)if(dag(i)>=K[0]&&!D.days[dag(i)])D.days[dag(i)]={...D.days[K[0]],a:{Kode:5}};return D},vaner=async(L,o={},w=1400)=>{const p=await apne(fylt(lag(L,o)),'okter',w,1);await vent(p);await trykk(p,'[data-do=oktvis2][data-id=vaner]');return p},rent=async p=>!/NaN|Infinity|undefined|null/.test(await V(p)),dt=async p=>(await p.alle('.vak b')).join('|');

@@ -5,8 +5,37 @@ const KOPLASS=3,TURMIN=15,KOLATER='later:';
 const koErL=n=>!!store.koi?.[likt(n)]?.l,iLater=x=>{const i=iKo(x);return i>=0&&koErL(store.ko[i])};
 const koSkjult=()=>{const S=skjulteNavn(),B=S.size&&store.ko?.length?bibliotek():null;return n=>!!B&&navnene(medNavn(n,B)).some(k=>S.has(k))};
 const koForan=(q,skjult=koSkjult())=>(store.ko||[]).filter(n=>!koErL(n)&&koQ(n)===q&&!skjult(n)),koRom=(q,skjult)=>koForan(q,skjult).length<KOPLASS;
-// Alt ved køen som kan angres på én gang.
-const koHusk=()=>{const a=store.ko,b=structuredClone(store.koi),c=store.alltid,d=store.koer&&structuredClone(store.koer);return()=>{store.ko=a;store.koi=b;store.alltid=c;store.koer=d;koTid()}};
+// Bare oppretting og sletting endrer selve kølisten. Et nyere navn skal stå.
+function koHusk(id){
+  const st=store,a=st.ko,b=structuredClone(st.koi),c=st.alltid,d=st.koer,i=d?.findIndex(k=>k.id===id)??-1;
+  let etter;
+  const angre=()=>{
+    if(st!==store)return;
+    if(id&&i>=0&&!st.koer?.some(k=>k.id===id)){
+      const L=st.koer?[...st.koer]:[d[0]];L.splice(i,0,d[i]);st.koer=L
+    }else if(id&&i<0&&st.koer){
+      const L=st.koer.filter(k=>k.id!==id);st.koer=L.length>1?L:undefined
+    }
+    if(etter){
+      // Flytting og par endrer bare rekkefølge og enkelte felt. La nye spill og valg stå.
+      const nå=new Set(st.ko),før=(a||[]).filter(n=>nå.has(n)),gamle=new Set(før);
+      let pos=0;
+      st.ko=(st.ko||[]).map(n=>gamle.has(n)?før[pos++]:n);
+      for(const n of før){
+        const k=likt(n),o=koInfoFor(n),fra=b?.[k]||{},til=etter[k]||{};
+        for(const felt of new Set([...Object.keys(fra),...Object.keys(til)])){
+          if(fra[felt]===til[felt]||til[felt]!==o[felt])continue;
+          if(Object.hasOwn(fra,felt))o[felt]=fra[felt];else delete o[felt]
+        }
+      }
+    }else{st.ko=a;st.koi=b;st.alltid=c}
+    const køer=new Set(koer().map(k=>k.id));
+    for(const o of Object.values(st.koi||{}))if(o.q&&!køer.has(o.q))o.q='';
+    koTid()
+  };
+  angre.etter=()=>{etter=structuredClone(st.koi||{})};
+  return angre
+}
 /* Hvem som er nummer 1 i hver kø, og siden når. Skjulte spill beholder plassen sin, men teller ikke.
    Blir det flere enn tre, går de siste øverst i Later. Det gjelder også køer fra før Later fantes, og gamle kopier. */
 function koTid(){
@@ -23,7 +52,7 @@ function koSett(n,{q=koQ(n),l=false,foer:f}={}){
 }
 // Gjør noe med køen, lagrer, og sier hva som skjedde. Ble et spill skjøvet ut i Later, sies det også.
 function koGjor(f,tekst=''){
-  const u=koHusk(),F=new Set((store.ko||[]).filter(n=>!koErL(n))),flyttet=f();undone=u;koLagre();const ut=(store.ko||[]).find(n=>n!==flyttet&&F.has(n)&&koErL(n)),t=[tekst,ut?`${medNavn(ut).n} moved to Later.`:''].filter(Boolean).join(' ');if(t)say(t,true);
+  const u=koHusk(),F=new Set((store.ko||[]).filter(n=>!koErL(n))),flyttet=f();undone=u;koLagre();u.etter();const ut=(store.ko||[]).find(n=>n!==flyttet&&F.has(n)&&koErL(n)),t=[tekst,ut?`${medNavn(ut).n} moved to Later.`:''].filter(Boolean).join(' ');if(t)say(t,true);
 }
 const koOpp=(n,q=koQ(n))=>koGjor(()=>{koSett(n,{q});return n},`${medNavn(n).n} is in ${koer().length>1?koer().find(k=>k.id===q)?.n:'your queue'} now.`),koNed=n=>koGjor(()=>{koSett(n,{l:true,foer:store.ko.find(koErL)});return n},`${medNavn(n).n} is in Later.`);
 
@@ -58,8 +87,8 @@ function koPlass(K){
 // Spør Steam om størrelsen på det som ikke er installert, ett spill om gangen, og bare én gang per spill.
 let vareGaar=false;
 async function hentVare(K){
-  if(vareGaar||!own||!loaded||demo||playing())return;const I=[...new Set(K.filter(x=>x.s!=='ok'&&!(x.gb>0)).map(steamId))].filter(i=>i&&!has(store.vgb||{},i)).slice(0,20);if(!I.length)return;vareGaar=true;let ny=false;
-  for(const i of I){try{const r=JSON.parse(await desk.fs.readFile('steamvare:'+i,'utf8'));store.vgb={...store.vgb,[i]:Number.isFinite(r.gb)&&r.gb>0?r.gb:0};dirty=ny=true}catch{break}}
+  if(vareGaar||!own||!loaded||demo||playing())return;const I=[...new Set(K.filter(x=>x.s!=='ok'&&!(x.gb>0)).map(steamId))].filter(i=>i&&!has(store.vgb||{},i)).slice(0,20);if(!I.length)return;vareGaar=true;const st=store;let ny=false;
+  for(const i of I){try{const r=JSON.parse(await desk.fs.readFile('steamvare:'+i,'utf8'));if(st!==store||!loaded){vareGaar=false;return}store.vgb={...store.vgb,[i]:Number.isFinite(r.gb)&&r.gb>0?r.gb:0};dirty=ny=true}catch{break}}
   setTimeout(()=>{vareGaar=false},ny?0:6e5);if(ny)soft();
 }
 // Knappen på spillet: Play, eller Install med størrelsen. Holder Steam på med det, står det «Installing».

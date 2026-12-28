@@ -53,7 +53,7 @@ function dekLes(s,f,ok,t=Date.now()){
   if(s!==store||!loaded||demo||!own)return;
   (dekDag(t)[f]||=[-1,-1])[ok?0:1]=dekSek(t);
 }
-const dekDato=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&key(from(k))===k,dekTall=x=>Number.isInteger(x)&&x>=0&&x<=90000;
+const dekDato=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&key(from(k))===k,dekTall=x=>Number.isInteger(x)&&x>=0&&x<=90000;
 function dekHel(f,L){
   if(f==='e')return dekTall(L);
   if(!Array.isArray(L))return false;
