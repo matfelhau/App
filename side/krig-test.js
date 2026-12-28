@@ -6,13 +6,13 @@ const tid=k=>+new Date(k+'T00:00:00'),pluss=(k,n)=>{const d=new Date(tid(k));ret
 const lagret=x=>JSON.parse(JSON.stringify(x,(_,v)=>typeof v==='number'?Math.round(v*100)/100:v));
 const storrelse=x=>Buffer.byteLength(JSON.stringify(x));
 function lag(K=8,aar=0,start='2026-01-01'){
-  const store={days:{},skjulte:[]};
+  const store={days:{},skjulte:[],navn:{}};
   let foran=false;
   function spill(k,i,m){(store.days[k]||={a:{}}).a['G'+i]=m}
   for(let i=0;i<K;i++)spill(pluss(start,-1-i),i,60);
   for(let i=1;i<=365*aar;i++)spill(pluss(start,-i),i%K,75);
   function last(){
-    const hjelp={key,pluss,store,playing:()=>foran,catOf:n=>n.startsWith('G')?'Spill':'Annet',likt:n=>n,skjulteNavn:()=>new Set(store.skjulte)};
+    const hjelp={key,pluss,store,playing:()=>foran,catOf:n=>n.startsWith('G')?'Spill':'Annet',likt:n=>n,vis:n=>store.navn[n]||n,skjulteNavn:()=>new Set(store.skjulte)};
     const f=new Function(...Object.keys(hjelp),'let dirty=false;'+kilde+';return krig')(...Object.values(hjelp));
     f.rensk(store);return f;
   }
@@ -90,5 +90,43 @@ for(const [start,ant] of [['2026-02-01',28],['2024-02-01',29],['2026-03-01',31],
   assert.deepEqual(last().sjekk(tid('2026-01-31')).idag,r.idag);
   sjekk('2026-02-01');
   console.log('36 spill etter tre år. Aktiv 31. januar:',aktiv,'byte. Avsluttet:',storrelse(store.krig.hist[0]),'byte.');
+}
+// Skjulte visningsnavn skal heller ikke lekke fra avsluttede måneder.
+{
+  const {store,sjekk}=lag(9);
+  store.navn.G0='Privat';store.skjulte=['Privat'];
+  assert(!sjekk(start).navn.includes('G0'));
+  store.skjulte=[];sjekk('2026-02-01');
+  store.skjulte=['Nytt'];delete store.days['2025-12-30'].a.G1;sjekk('2026-03-01');
+  store.navn.G1='Nytt';
+  const r=sjekk('2026-03-01');
+  assert(!JSON.stringify(r).includes('"G1"'));
+}
+// Én sovende nabo på seks ruter. Under ti minutter gir ikke slag.
+// Hovedstaden ved grensen er den eneste ruten angriperen grenser til.
+{
+  const {f}=lag(),NB=Array.from({length:12},(_,i)=>[i-1,i+1].filter(j=>j>=0&&j<12));
+  const d={E:Array.from({length:12},(_,i)=>+(i>=6)),S:[0,6],sist:[-99,-99],rest:[0,0],rekkefolge:[],spilt:0,fro:123,tatt:[]};
+  const v={u:[1,1],su:1,F:1};
+  for(const alder of [1,2,3,4]){
+    const før={...d,spilt:4,sist:[4,5-alder]};
+    const r=f.dag({NB},v,før,[60,0]);
+    assert.equal(r.E[6],alder===4?0:1);
+    assert.deepEqual(r.tatt,alder===4?[[0,1]]:[]);
+    assert.equal(r.E.filter(e=>e===1).length,alder===4?0:6);
+  }
+  const stor={...d,E:d.E.map((e,i)=>i===5?1:e),S:[0,5]};
+  assert.deepEqual(f.dag({NB},v,stor,[60,0]).E,stor.E);
+}
+// Samme måned i én omgang eller med omstart hver kveld.
+{
+  const a=lag(40,3),b=lag(40,3);a.sjekk(start);
+  for(let i=0;i<31;i++){
+    const k=pluss(start,i);
+    for(const x of [a,b]){x.spill(k,i%5,90.125);x.spill(k,10+i%3,32.789)}
+    b.last().sjekk(tid(k));b.store.krig=lagret(b.store.krig);
+  }
+  const r=a.sjekk('2026-02-01'),t=b.last().sjekk(tid('2026-02-01'));
+  assert.deepEqual(r.hist,t.hist);assert.equal(r.hist[0].land.reduce((x,y)=>x+y),680);
 }
 console.log('OK: spillutvalg, balanse, øy, gjenkomst, skjuling, sammenslåing, retting, omstart, datoer og klokke.');

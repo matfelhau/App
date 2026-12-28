@@ -192,7 +192,7 @@ function flytt(s,fra,til){
   }
 }
 const minutter=(d,n)=>n&&Number.isFinite(d?.a?.[n])?to(Math.max(0,d.a[n])):0;
-const synlig=(n,skj)=>n&&catOf(n)==='Spill'&&!skj.has(likt(n))?n:null;
+const synlig=(n,skj)=>n&&catOf(n)==='Spill'&&!skj.has(likt(n))&&!skj.has(likt(vis(n)))?n:null;
 function nyMaaned(m,hist,skj){
   const start=m+'-01',sum=new Map;
   // Kun dager før månedens start. Samme dato avgjøres med stabil navneorden.
@@ -245,7 +245,9 @@ function sjekk(naa=Date.now()){
   }
   if(b?.m!==m){store.krig=b=nyMaaned(m,hist,skj);dirty=true}
   const id=JSON.stringify([dato,[...skj],b.navn?.map(n=>[synlig(n,skj),minutter(store.days[dato],n)])]);
-  if(sistSvar?.b===b&&sistSvar.id===id)return sistSvar.r;
+  // Et spill kan ha fått nytt visningsnavn etter at det gikk ut av månedslisten.
+  if(sistSvar?.b===b&&sistSvar.id===id&&hist.every((x,i)=>
+    x.navn.every((n,k)=>synlig(n,skj)===sistSvar.r.hist[i].navn[k])))return sistSvar.r;
   const r=b.navn?beregn(b,nr,skj):{m,ant:b.ant};
   r.hist=hist.map(x=>({...x,navn:x.navn.map(n=>synlig(n,skj))}));
   sistSvar={b,id,r};return r;
