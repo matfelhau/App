@@ -33,6 +33,6 @@ while($k.Elapsed.TotalHours -lt $Timer){
   for($j=0;$j -lt 2;$j++){ [Doegn.Mus]::mouse_event(1,$(if($j){-3}else{3}),0,0,[IntPtr]::Zero); $igjen=($min*60+30*($j+1))-$k.Elapsed.TotalSeconds; if($igjen -gt 0){ Start-Sleep -Milliseconds ([int]($igjen*1000)) } }
   $min++; Maal $min $true
   if($min % 30 -eq 0){ Write-Host "minutt $min, data $([int]((Get-Item "$D\app\data.json").Length/1KB)) kB"; Get-Content $csv -Tail 6 } }
-$o=@((Get-Content "$D\app\data.json" -Raw -Encoding UTF8 | ConvertFrom-Json).sess | Where-Object n -eq 'Valheim' | Select-Object -Last 8 | ForEach-Object { [math]::Round($_.m,1) }); Write-Host "Siste oekter med Valheim, minutter: $($o -join ', ')"
+node -e "const s=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8').replace(/^\uFEFF/,'')).sess.filter(x=>/^valheim$/i.test(x.n)).slice(-8).map(x=>Math.round(x.m*10)/10);console.log('Siste oekter med Valheim, minutter: '+s.join(', '))" "$D\app\data.json"
 node doegn-les.js $csv
 Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; if($spill){ Stop-Process $spill -ErrorAction SilentlyContinue }
