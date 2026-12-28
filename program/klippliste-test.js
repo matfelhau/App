@@ -58,7 +58,15 @@ const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');retu
     const åpne=()=>ny(async f=>{if(f===nekt)throw Error('EPERM');fs.rmSync(f);flyttet.push(f)});
     o=åpne();const slett=()=>o.SKRIV['opptakslett:'](A.id);
     for(låst of [A.k,A.f])ok('låst fil bevarer begge',er(await prov(slett),'EBUSY')&&!flyttet.length&&paa().length===3);
-    låst='';nekt=A.f;
+    låst='';let kode='EBUSY',fil=A.f;
+    FS.promises={...P,rename:async(f,g)=>{if(f===g&&f===fil)throw Object.assign(Error(kode),{code:kode});return P.rename(f,g)}};
+    o=åpne();
+    for(fil of [A.k,A.f])for(kode of ['EBUSY','EPERM','EACCES'])
+      ok('lesbar, låst mot flytting '+kode,er(await prov(slett),kode)&&!flyttet.length&&fs.existsSync(A.k)&&fs.existsSync(A.f));
+    fil='';nekt=A.f;
+    o=ny(async f=>{if(f===A.f)throw Error('EPERM')});
+    ok('kamera som fortsatt finnes blir på raden',er(await prov(slett),'EPERM')&&paa()[0].k===A.k&&paa()[0].ka===2);
+    o=åpne();
     const side=fs.readFileSync(path.join(__dirname,'../side/klippside.js'),'utf8');
     const velg=new Function('skriv','V',`
       let OQL=V,oqValgt=new Set(V.map(x=>x.id)),oqVent,svar;
