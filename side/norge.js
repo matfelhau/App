@@ -105,6 +105,6 @@ document.addEventListener('click',e=>{if(nMaal&&e.target.isConnected&&!e.target.
 addEventListener('hashchange',nLukk);
 function renskNorge(s){
   renskVerden(s);
-  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),o=s.norge;if(o!==undefined){if(!obj(o))delete s.norge;else{if(!(Number.isFinite(o.sett)&&o.sett>=0))delete o.sett;if(!obj(o.maal)||typeof o.maal.n!=='string'||!Number.isInteger(o.maal.tur))delete o.maal;o.naer=o.naer===true;renskNorge2(o);renskAlbum(o)}}
+  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),o=s.norge;if(o!==undefined){if(!obj(o))delete s.norge;else{if(!(Number.isFinite(o.sett)&&o.sett>=0))delete o.sett;if(!obj(o.maal)||typeof o.maal.n!=='string'||!Number.isInteger(o.maal.tur))delete o.maal;if(o.naer!==true)delete o.naer;renskNorge2(o);renskAlbum(o)}}
   for(const d of Object.values(s.days))if(obj(d)&&d.mp!==undefined){if(!obj(d.mp))delete d.mp;else for(const n in d.mp)if(!(Number.isFinite(d.mp[n])&&d.mp[n]>0))delete d.mp[n]}
 }
