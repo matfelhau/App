@@ -13,7 +13,7 @@ module.exports=d=>{
   const funn=()=>{if(cache)return cache;cache=new Map;let N=[];try{N=fs.readdirSync(FUNN)}catch{}for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n),o=m&&les(path.join(FUNN,n));if(o&&Array.isArray(o.e))cache.set(m[1],o)}return cache};
   // Er et klipp en del av en økt som også er tatt opp, står alt i økten.
   const dekket=(x,A)=>x.type==='klipp'&&A.some(o=>o.type==='okt'&&o.n===x.n&&o.s<=x.s+1e3&&o.s+o.l*1e3>=x.s+x.l*1e3-1e3);
-  const ugjort=()=>{if(!paa)return[];const L=opptak.liste(),A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
+  const ugjort=()=>{if(!paa)return[];let L;try{L=opptak.liste()}catch{return[]}const A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
 
   const sum=f=>new Promise((r,j)=>{const h=crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
   // Verktøyet hentes én gang, fra faste adresser, og brukes bare når innholdet er akkurat det som er prøvd.
