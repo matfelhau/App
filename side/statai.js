@@ -32,7 +32,7 @@ function stAOkt(id,navn,f,L,x={}){
 // Lengste rekke med dager. fri: en dag på pause bryter den ikke, som ellers i MAYA. På AI-siden gjør den det.
 function stARekke(D,fri){
   const i=spIDag(),videre=k=>{let q=pluss(k,1);while(fri&&q<i&&pausedag(-until(q)))q=pluss(q,1);return q},ut=[];let r=0,sist='';for(const[k,m]of D){if(m<1)continue;r=sist&&videre(sist)===k?r+1:1;sist=k;ut.push([k,r])}
-  const b=spBest(ut),gaar=ut.length&&videre(sist)>=i;return{ut,naa:gaar?r:0,b,rad:(id,navn,x)=>spRekord(id,navn,'dager',ut,{uke:undefined,naar:b&&!(gaar&&b[0]===sist)?{k:b[0],slutt:true}:undefined,siden:D[0]?.[0],sok:'streak record',...x})};
+  const b=spBest(ut),gaar=ut.length&&videre(sist)>=i;return{ut,naa:gaar?r:0,b,rad:(id,navn,x)=>spRekord(id,navn,'tall',ut,{uke:undefined,naar:b&&!(gaar&&b[0]===sist)?{k:b[0],slutt:true}:b?.[1]>1?{tekst:'Still going'}:undefined,siden:D[0]?.[0],sok:'streak record',...x})};
 }
 const stAUker=D=>{const U=new Map;for(const[k,m]of D){const u=mandag(+from(k));U.set(u,(U.get(u)||0)+m)}return[...U]};
 function stAUke(id,navn,D,x={}){const b=spBest(stAUker(D));return spRad(id,navn,'tid',b?.[1]>=1?b[1]:null,D,{uke:spSum(spUka(D)),naar:b&&{tekst:pspenn(b[0],pluss(b[0],6))},sok:'best record',...x})}

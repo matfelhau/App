@@ -114,6 +114,12 @@ function alsSide(){
   return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v):alsAlt1()];
 }
 // Gruppen du har rullet til, er den som er merket til venstre.
+// Listen til venstre står der du rullet den når siden tegnes på nytt. Kommer du til et nytt sted, er det valgte synlig.
+let alsRulle=['',0,0];
+function alsEtter(){
+  const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;if(alsRulle[0]===h){n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2]}else{const e=n.querySelector('[aria-current=page]');alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
+  n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
+}
 // Helt nede er det den siste. Den du trykket på, er merket til du ruller selv, også når den ikke rekker opp til toppen.
 let alsFast=false;for(const t of['wheel','touchmove','pointerdown','keydown'])document.addEventListener(t,()=>{alsFast=false},{capture:true,passive:true});
 function alsRull(){
