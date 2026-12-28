@@ -55,8 +55,16 @@ function aiTaTelling(o){
   return endret;
 }
 // Første gang leses alt som finnes, noen sekunder om gangen. Etterpå bare det som er nytt, hvert tiende minutt, eller hvert andre mens en økt jobber. core.js gir seg med en gang et spill er foran.
+// store.soner=[[fra når, 'Europe/Oslo'], …], én rad hver gang PC-en får en ny tidssone. core.js bytter ikke selv før MAYA startes på nytt, og må dele dagene i loggene der midnatt var da linjene ble skrevet. Ligger bare på PC-en.
+let soneSist=null;
+function soneSjekk(nå=Date.now()){
+  const f=new Date(nå).getTimezoneOffset();if(demo||!loaded||soneSist?.[0]===store&&soneSist[1]===f)return;soneSist=[store,f];const z=Intl.DateTimeFormat().resolvedOptions().timeZone,L=store.soner;
+  if(!z||L?.at(-1)?.[1]===z)return;if(L)L.push([nå,z]);else store.soner=[[0,z]];if(store.soner.length>50)store.soner.shift();dirty=true;
+}
+const soneListe=()=>store.soner?.length>1?'|'+JSON.stringify(store.soner):'';
+setInterval(soneSjekk,5e3);
 async function aiTell(){
-  if(aiTeller||!own||demo||!loaded||playing())return;aiTeller=true;aiTeltT=Date.now();// Loggene leses én gang til for de nye tallene (2 mens det pågår). Økter fra før MAYA som er borte, kan være slettet, så da lages ingen nye.
+  if(aiTeller||!own||demo||!loaded||playing())return;aiTeller=true;aiTeltT=Date.now();soneSjekk();// Loggene leses én gang til for de nye tallene (2 mens det pågår). Økter fra før MAYA som er borte, kan være slettet, så da lages ingen nye.
   if(!store.ailogg2){store.ailogg2=store.ailest?2:1;store.ailoggT=Date.now();store.ailest=undefined;dirty=true}
   // Codex byttet måte å skrive meldinger på, og MAYA telte null. Loggene leses derfor én gang til (store.ailogg3), og bare økter som finnes fra før, rettes.
   if(!store.ailogg3){store.ailogg3=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
@@ -64,7 +72,7 @@ async function aiTell(){
   if(!store.ailogg4){store.ailogg4=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
   // Meldinger med bilder, logger over 120 MB og økter med flere enn 500 agenter ble telt for lavt. De leses én gang til (store.ailogg5).
   if(!store.ailogg5){store.ailogg5=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
-  try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
+  try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')+soneListe()));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
   // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.
   // Flere valg mens vi ventet trenger bare én lesing fra starten.
   if(st===store&&valgt!==aiForValg){if(!store.aiforav)return aiTell();return}
@@ -76,6 +84,7 @@ setTimeout(aiTell,45e3);setInterval(()=>{if(Date.now()-aiTeltT>=(ais.some(x=>x.t
 function aiForBryter(paa){aiForValg++;store.aifor=undefined;store.ailest=undefined;store.aiforav=paa?undefined:1;aiFargeM=null;save();draw();if(paa)aiTell()}
 // Rydder felt som ikke er slik de skal, og tar bort øktene til et program du sletter.
 function aiForRens(s){
+  if(s.soner!==undefined&&!(Array.isArray(s.soner)&&s.soner.length&&s.soner.every((x,i)=>Array.isArray(x)&&x.length===2&&Number.isFinite(x[0])&&x[0]>=(s.soner[i-1]?.[0]??0)&&typeof x[1]==='string'&&/^[\w+/-]{1,60}$/.test(x[1]))))delete s.soner;
   auRens(s);  const ax=o=>{if(o!==undefined)for(const id in o)if(!Array.isArray(o[id])||o[id].length!==6||!o[id].every(v=>Number.isFinite(v)&&v>=0))delete o[id]};for(const d of Object.values(s.days||{}))if(loggObj(d)&&d.ax!==undefined){if(loggObj(d.ax))ax(d.ax);else delete d.ax}
   for(const D of[s.days,s.aifor?.d])for(const d of Object.values(loggObj(D)?D:{}))if(loggObj(d)&&d.aj!==undefined){if(!loggObj(d.aj)){delete d.aj;continue}for(const id in d.aj){const a=aiMerRen(d.aj[id]);if(a)d.aj[id]=a;else delete d.aj[id]}}
   if(s.aislett!==undefined&&!loggObj(s.aislett))delete s.aislett;else for(const k in s.aislett||{})if(!/^[cx]$/.test(k)||!(s.aislett[k]>0))delete s.aislett[k];if(s.ailoggT!==undefined&&!(s.ailoggT>0))delete s.ailoggT;
