@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:06:29Z",
+ "updated": "2026-12-28T17:13:19Z",
  "teams": [
   {
    "id": "development",
@@ -661,11 +661,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Lining up the buttons in song lists, and testing small fixes",
-   "updated": "2026-12-28T16:51:45Z",
-   "next": "Hand it to Testing",
+   "status": "waiting",
+   "doing": "Song lists and fixes are ready for testing",
+   "updated": "2026-12-28T17:13:18Z",
    "log": [
+    [
+     "working",
+     "Lining up the buttons in song lists, and testing small fixes",
+     "2026-12-28T16:51:45Z"
+    ],
     [
      "waiting",
      "Hidden games and three small fixes are ready for the next version",
@@ -710,11 +714,6 @@
      "working",
      "Checking that every alert comes once, on time, and opens the right place",
      "2026-12-28T12:51:45Z"
-    ],
-    [
-     "waiting",
-     "Music fixes are ready for the next update",
-     "2026-12-28T12:26:43Z"
     ]
    ]
   }
