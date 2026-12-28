@@ -1,6 +1,7 @@
 /* League: de tre andre visningene. Own record er hvert spill mot sin egen beste uke, Cup er ukas utslagskamp, og Year er kampen om årets spill. Settes inn foran start.js av build.py. */
 let lgSide='u',lgRekAlle=false;
-const LGSIDER={u:'This week',r:'Own record',c:'Cup',y:'Year'},lgSpenn=u=>pspenn(u,pluss(u,6));
+// Today (d), Own record (r) og Rating (s) er skjult etter ønske fra Mathias 28.12.2026. Koden og dataene er der, og en side som ikke står her, åpner den første.
+const LGSIDER={u:'This week',c:'Cup',y:'Year'},lgSpenn=u=>pspenn(u,pluss(u,6));
 const lgOk=app=>{const SK=skjulteNavn();return n=>(app?lgErProg(n):catOf(n)==='Spill')&&!SK.has(likt(n))};
 // Hver uke som er målt, eldst først, med minuttene til hvert spill. Den siste er uka som går.
 function lgUker(ok){
@@ -22,14 +23,16 @@ function lgRekord(app){
   return hode+felt+`<section>${hdr(`All your ${hva}`,`The first bar is the record, then ${W.length===1?'this week':`the last ${W.length} weeks`}`,N.length>6?`<button class="lnk" data-do="lgrekalle">${lgRekAlle?'Show fewer':`Show all ${N.length}`}</button>`:'')}<div class="lgq6">${L.map(x=>{const t=Math.max(x.best.m,x.m),s=v=>`height:${v>=1?Math.max(3,v/t*100):0}%`;return`<article style="--c:${spillfarge(x.n)}">${lgBilde(l,x.n)}<div><p><b class="el">${esc(vis(x.n))}</b><span class="m">${x.m>x.best.m?'<span class="opp">New record</span>':nf(Math.floor(x.m/x.best.m*100))+'%'}</span></p><strong>${x.m?dur(x.m):`Not ${app?'used':'played'} this week`}</strong><span class="m">Best ${dur(x.best.m)}, ${lgSpenn(x.best.u)}</span><div class="lgq7" aria-hidden="true"><i class="na" style="${s(x.best.m)}"></i>${W.map((w,i)=>`<i ${i===W.length-1?'class="na"':''} style="${s(w.M.get(x.n)||0)}" title="${i===W.length-1?'This week':ukeNavn(w.u)}: ${dur(w.M.get(x.n)||0)}"></i>`).join('')}</div><p class="m"><span>Record</span><span>This week</span></p></div></article>`}).join('')}</div></section>`;
 }
 /* ---------- Cup ---------- */
-// store.cup={uke, n: 4 eller 8, neste: antallet fra mandag, L: spillene slik de ble trukket, best først, hist:[{u, m: vinneren, eller tom når tiden for spillet er slettet}]}. En tom plass i L er et spill som er borte.
+// store.cup={uke, n: 4 eller 8, neste: antallet fra mandag, L: spillene slik de ble trukket, best først, par og nestepar: hvem som møter hvem når du har trukket på nytt, hist:[{u, m: vinneren, eller tom når tiden for spillet er slettet}]}. En tom plass i L er et spill som er borte.
 const CUPRUNDER={4:[['Semi-final',0,3],['Final',4,6]],8:[['Quarter-final',0,1],['Semi-final',2,3],['Final',4,6]]},CUPPAR={4:[[0,3],[1,2]],8:[[0,7],[3,4],[1,6],[2,5]]};
-function renskCup(s){
+// Fire eller åtte forskjellige plasser, to og to.
+const cupParOk=(P,n)=>Array.isArray(P)&&[2,4].includes(P.length)&&(!n||P.length*2===n)&&P.every(p=>Array.isArray(p)&&p.length===2)&&[...P.flat()].sort().every((v,i)=>v===i);
+function renskCup(s){renskSyv(s);
   const c=s.cup,navn=L=>(Array.isArray(L)?L:[]).map(n=>typeof n==='string'?n:'');if(c===undefined)return;const dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u);if(!c||typeof c!=='object'||!dag(c.uke)){delete s.cup;return}
-  c.n=c.n===8?8:4;if(![4,8].includes(c.neste))delete c.neste;c.L=navn(c.L);if(c.L.length!==c.n)c.L=[];c.hist=(Array.isArray(c.hist)?c.hist:[]).filter(h=>h&&dag(h.u)&&typeof h.m==='string').map(h=>({u:h.u,m:h.m}));
+  c.n=c.n===8?8:4;if(!cupParOk(c.par,c.n))delete c.par;if(!cupParOk(c.nestepar))delete c.nestepar;if(![4,8].includes(c.neste))delete c.neste;c.L=navn(c.L);if(c.L.length!==c.n)c.L=[];c.hist=(Array.isArray(c.hist)?c.hist:[]).filter(h=>h&&dag(h.u)&&typeof h.m==='string').map(h=>({u:h.u,m:h.m}));
 }
 // Slås to av spillene sammen, står det ene igjen, og den andre plassen er tom.
-function cupNavn(s,g,n){const c=s.cup;if(!c||!Array.isArray(c.L))return;const V=new Set;c.L=c.L.map(x=>{const y=x===g?n:x;if(!y||V.has(y))return'';V.add(y);return y});for(const h of Array.isArray(c.hist)?c.hist:[])if(h?.m===g)h.m=n}
+function cupNavn(s,g,n){syvNavn(s,g,n);const c=s.cup;if(!c||!Array.isArray(c.L))return;const V=new Set;c.L=c.L.map(x=>{const y=x===g?n:x;if(!y||V.has(y))return'';V.add(y);return y});for(const h of Array.isArray(c.hist)?c.hist:[])if(h?.m===g)h.m=n}
 // De du spilte mest uka før, og så de siste fire ukene hvis det er for få.
 function cupTrekk(u,n){const ok=lgOk(false),A=rank(lgUkeSum(pluss(u,-7),ok)).filter(x=>x[1]>=1).map(x=>x[0]),M=new Map;for(let i=-28;i<0;i++)for(const[g,m]of Object.entries(store.days[pluss(u,i)]?.a||{}))if(ok(g))M.set(g,(M.get(g)||0)+m);const L=[...new Set([...A,...rank(M).filter(x=>x[1]>=1).map(x=>x[0])])];return L.length>=n?L.slice(0,n):L.length>=4?L.slice(0,4):[]}
 function cup(){
@@ -42,16 +45,22 @@ function cup(){
   if(!c)return cupNy(u,c);
   store.cup=c;if(loaded)save();return c;
 }
-function cupLag(u,c){const L=cupTrekk(u,c?.neste||c?.n||4);return{uke:u,n:L.length===8?8:4,...(c&&(c.neste||c.n)===8&&L.length<8?{neste:8}:{}),L,hist:c?.hist||[]}}
+function cupLag(u,c){const L=cupTrekk(u,c?.neste||c?.n||4);return{uke:u,n:L.length===8?8:4,...(c&&(c.neste||c.n)===8&&L.length<8?{neste:8}:{}),...(L.length&&cupParOk(c?.nestepar,L.length)?{par:c.nestepar}:{}),L,hist:c?.hist||[]}}
 function cupNy(u,c){store.cup=cupLag(u,c);if(loaded)save();return store.cup}
 // Rundene. Mest tid vinner, så den lengste økta, så den som var best trukket. Et spill som er borte, taper.
 function cupBane(c){
-  const ok=lgOk(false),borte=n=>!n||has(store.apps,n)&&!ok(n),i=-until(c.uke),R=[];let par=CUPPAR[c.n].map(p=>p.map(j=>({n:c.L[j],s:j})));
+  const ok=lgOk(false),borte=n=>!n||has(store.apps,n)&&!ok(n),i=-until(c.uke),R=[];let par=(c.par||CUPPAR[c.n]).map(p=>p.map(j=>({n:c.L[j],s:j})));
   for(const[navn,a,b]of CUPRUNDER[c.n]){
     const fra=pluss(c.uke,a),t0=+from(fra),t1=+from(pluss(c.uke,b+1)),lengst=n=>Math.max(0,...store.sess.filter(x=>x.n===n&&x.s>=t0&&x.s<t1).map(x=>x.m)),over=i>b;
     const K=par.map(([x,y])=>{if(!x||!y)return{x,y,mx:0,my:0,v:null,over:false};const mx=Math.floor(minutter(x.n,fra,b-a+1)+1e-6),my=Math.floor(minutter(y.n,fra,b-a+1)+1e-6),bx=borte(x.n),by=borte(y.n),l=mx===my&&mx?Math.floor(lengst(x.n))-Math.floor(lengst(y.n)):0,f=bx!==by?(bx?y:x):mx!==my?(mx>my?x:y):l?(l>0?x:y):x.s<y.s?x:y;return{x,y,mx,my,v:over?f.n:null,vs:f,leder:mx!==my?f.n:'',over}});
     R.push({navn,a,b,K,naa:i>=a&&i<=b});par=[];for(let q=0;q<K.length;q+=2)par.push([K[q].over?K[q].vs:null,K[q+1]?.over?K[q+1].vs:null]);
   }return R;
+}
+// Neste ukes cup, slik den ville blitt trukket nå. Kampene kan trekkes på nytt til uka begynner, og da følger de plassene.
+const cupNestePar=(c,n)=>cupParOk(c.nestepar,n)?c.nestepar:CUPPAR[n];
+function cupNesteDel(c){
+  const u=pluss(c.uke,7),L=cupTrekk(u,c.neste||c.n);if(!L.length)return'';const n=L.length;
+  return`<section>${hdr('Next week’s cup',`Starts on ${fmt(from(u),{weekday:'long',day:'numeric',month:'long'}).replace(',','')}`,`<button class="bt" data-do="cuptrekk">${ic('shuffle')}Draw again</button>`)}<div class="cun">${cupNestePar(c,n).map((p,i)=>`<div><p class="m">${CUPRUNDER[n][0][0]} ${i+1}</p>${p.map(s=>`<div class="cul">${lgBilde({app:false},L[s])}<b class="el">${esc(vis(L[s]))}</b><span></span></div>`).join('')}</div>`).join('')}</div></section>`;
 }
 function lgCup(){
   const c=cup(),D=[...'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ')],n=c.neste||c.n,nå=playing()?.n||aapentSpill()?.n,T=c.hist,l={app:false};
@@ -62,6 +71,7 @@ function lgCup(){
   else{const R=cupBane(c),F=R.at(-1).K[0],r=R.find(r=>r.naa),lede=r&&r.K.length===1?F.leder?`${esc(vis(F.leder))} leads by ${dur(Math.abs(F.mx-F.my))}. Ends Sunday at midnight`:'Level so far. Ends Sunday at midnight':r?`The final starts on Friday`:'';
     h=`<section><div class="cup" style="--n:${R.length}">${R.map((r,i)=>`<div class="cuc">${i<R.length-1?Array.from({length:r.K.length/2},(_,q)=>`<div class="cup2">${kamp(r,r.K[q*2])}${kamp(r,r.K[q*2+1])}</div>`).join(''):`<div class="cup1">${kamp(r,r.K[0])}<p class="m">${lede}</p></div>`}</div>`).join('')}</div></section>
     <section>${hdr('Who gets in',`The ${c.n===8?'eight':'four'} you played most the week before. A tie goes to the longest session${bytt}`,valg)}<div class="cui">${c.L.map((g,i)=>`<div><em>${i+1}</em>${g?lgIko(g):''}<b class="el">${g?esc(vis(g)):'No longer here'}</b><span class="m">${g?(m=>m>=1?dur(m):'–')(minutter(g,pluss(c.uke,-7),7)):''}</span></div>`).join('')}</div></section>`}
+  h+=cupNesteDel(c);
   const M=new Map;for(const x of T)if(x.m)M.set(x.m,(M.get(x.m)||0)+1);
   return h+(T.length?`<section>${hdr('Earlier cups',rank(M).slice(0,3).map(([g,k],i)=>`${i?nf(k):fl(k,'win')} for ${esc(vis(g))}`).join(', '))}<div class="cut">${T.slice(-8).map(x=>`<div title="${x.m?esc(vis(x.m)):'No longer here'}">${x.m?lgBilde(l,x.m):`<span class="bi uten" style="background:color-mix(in srgb,#888 15%,var(--card));color:var(--mut)">${ic('trophy')}</span>`}<span class="m">wk ${week(from(x.u))}</span></div>`).join('')}</div></section>`:'');
 }
@@ -86,4 +96,4 @@ function lgRekorder(U){
   if(best?.k>1)ut.push(['Longest on top',`Weeks ${nr(best.fra)} to ${nr(best.til)}`,fl(best.k,'week'),best.n]);if(seier&&P.length>1){ut.push(['Biggest win',`Week ${nr(seier.u)}, over ${esc(vis(seier.m))}`,dur(seier.d),seier.n]);ut.push(['Closest week',`Week ${nr(jevn.u)}, over ${esc(vis(jevn.m))}`,jevn.d?dur(jevn.d):'Level',jevn.n])}
   if(snu)ut.push(['From last to first',`${dur(snu.s)} on the Sunday`,`Week ${nr(snu.u)}`,snu.n]);return ut;
 }
-const LGMDO={lgside:k=>{lgSide=k;lgUke='';lgDag=0;lgApen=false;draw()},lgrekalle:()=>{lgRekAlle=!lgRekAlle;draw()},cupant:k=>{const c=cup();if(+k===c.n)delete c.neste;else c.neste=+k;if(loaded)save();draw()}};
+const LGMDO={lgside:k=>{lgSide=has(LGSIDER,k)?k:'u';lgKamp=lgValgtRt='';lgUke='';lgDag=0;lgApen=false;draw()},lgrekalle:()=>{lgRekAlle=!lgRekAlle;draw()},cuptrekk:()=>{const c=cup(),L=cupTrekk(pluss(c.uke,7),c.neste||c.n),n=L.length;if(!n)return;const nå=cupNestePar(c,n),lik=P=>JSON.stringify(P.map(p=>[...p].sort()).sort());let P=nå;for(let i=0;i<50&&lik(P)===lik(nå);i++){const I=[...Array(n).keys()];for(let a=n-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[I[a],I[b]]=[I[b],I[a]]}P=Array.from({length:n/2},(_,q)=>[I[q*2],I[q*2+1]])}c.nestepar=P;if(loaded)save();draw()},cupant:k=>{const c=cup();delete c.nestepar;if(+k===c.n)delete c.neste;else c.neste=+k;if(loaded)save();draw()}};
