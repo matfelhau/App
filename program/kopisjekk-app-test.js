@@ -22,7 +22,8 @@ const klar=async()=>{const s=await start();ok('kopiene tas ved start, også uten
 // Hvor lenge hovedprosessen og siden på det meste står stille mens noe skjer.
 const HENG=()=>{globalThis.__h={m:0,t:Date.now(),i:setInterval(()=>{const h=globalThis.__h,n=Date.now();h.m=Math.max(h.m,n-h.t-10);h.t=n},10)}},SLUTT=()=>{clearInterval(globalThis.__h.i);return globalThis.__h.m};
 const heng=async(s,f)=>{await s.a.evaluate(HENG);await s.p.evaluate(HENG);const t=Date.now(),v=await f();return{v,ms:Date.now()-t,hoved:await s.a.evaluate(SLUTT),side:await s.p.evaluate(SLUTT)}};
-const svar=()=>les(A+'/data.json')?.kopisjekk?.svar;
+// Mellom de hele lagringene ligger det nyeste svaret i den lille filen.
+const svar=()=>{let t='';try{t=fs.readFileSync(A+'/data-kopi-naa.json','utf8')}catch{}return/\\?"kopisjekk\\?":\{\\?"dag\\?":\\?"[\d-]+\\?",\\?"svar\\?":\\?"(\w+)/.exec(t)?.[1]||les(A+'/data.json')?.kopisjekk?.svar};
 const DEL={
   async runde(){const s=await klar();console.log('     data.json er',(fs.statSync(A+'/data.json').size/1e6).toFixed(1),'MB');
     await heng(s,()=>vent(500));const r=await heng(s,()=>dom(s.p,'data-kopi.json'));console.log('     kontrollen tok',r.ms,'ms, hovedprosessen sto',r.hoved,'ms, siden',r.side,'ms');
@@ -43,11 +44,11 @@ const DEL={
       // Samme dag prøves runden bare én gang, så neste omgang får en ny dag å begynne på.
       const d=les(A+'/data.json');delete d.kopisjekk;fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true})}},
   async laast(){const laas=async(f,del)=>{const p=spawn('powershell',['-NoProfile','-Command',`$f=[IO.File]::Open('${f}','Open','Read','${del}');'laast';Start-Sleep 9999`]);await new Promise(r=>p.stdout.once('data',r));return()=>{p.kill();return vent(1000)}};
-    const s=await klar();let opp=await laas(A+'/data-kopi.json','None');ok('en låst kopi regnes ikke som skadet',(await dom(s.p,'data-kopi.json')).svar==='ukjent');await opp();ok('og kan leses når den er ledig',['ok','ulik','endret'].includes((await dom(s.p,'data-kopi.json')).svar));
+    const s=await klar();let opp=await laas(A+'/data-kopi.json','None');let holdt=false;try{fs.readFileSync(A+'/data-kopi.json')}catch{holdt=true}const l=await dom(s.p,'data-kopi.json');ok('en låst kopi regnes ikke som skadet',holdt&&l.svar==='ukjent',[holdt,l]);await opp();ok('og kan leses når den er ledig',['ok','ulik','endret'].includes((await dom(s.p,'data-kopi.json')).svar));
     // Kan leses, men ikke byttes ut, slik antivirus ofte holder en fil.
     fs.writeFileSync(A+'/'+DAG,halv);fs.writeFileSync(UTE(),halv);const a=sum(A+'/'+DAG),b=sum(UTE()),x=await laas(A+'/'+DAG,'Read'),y=await laas(UTE(),'Read');
     ok('en skadet kopi som er låst, meldes som feil',await til(()=>svar()==='feil',12*6e4),svar()||'');ok('de låste filene er ikke rørt',a===sum(A+'/'+DAG)&&b===sum(UTE()));
     const t=fs.statSync(A+'/data.json').mtimeMs;await s.p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='prnei';document.getElementById('main').append(b);b.click();b.remove()});ok('tallene lagres som før',await til(()=>fs.statSync(A+'/data.json').mtimeMs>t,2e4));
-    await x();await y();await drep(s.pid);const n=await start();ok('kopiene blir hele når filene er ledige',await til(()=>hel(A+'/'+DAG)&&hel(UTE()),9e4));await drep(n.pid)}
+    await x();await y();await drep(s.pid);{const d=les(A+'/data.json');d.diskkopiT-=864e5;fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true})}const n=await start();ok('kopiene blir hele når filene er ledige',await til(()=>hel(A+'/'+DAG)&&hel(UTE()),9e4));await drep(n.pid)}
 };
 (async()=>{console.log('---',del,exe?'pakket':'');try{await DEL[del]()}catch(e){ok(del+' kjørte',false,e.stack)}console.log(feil+' feil');try{fs.rmSync(H,{recursive:true,force:true,maxRetries:5})}catch{}process.exit(feil?1:0)})();
