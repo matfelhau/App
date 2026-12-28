@@ -11,14 +11,14 @@ const kalSkjult=()=>{const S=skjulteNavn(),B=S.size&&bibliotek();return n=>!!B&&
 const planSpilt=(k,x)=>k<=key(Date.now())&&x.m?mins(-until(k),'a:'+x.m):0;
 // Setter et spill på en dag. Med fra flyttes det fra den dagen. Gir en funksjon som angrer.
 function planPutt(k,n,fra=''){
-  const gml=store.spilldag,x=medNavn(n),P={...gml},ny=!planEr(k,x);if(fra)P[fra]=(P[fra]||[]).filter(m=>!navnene(x).includes(likt(m)));if(!planEr(k,x)){if((P[k]||[]).length>=DAGMAKS)return null;P[k]=[...(P[k]||[]),vis(x.m||x.n)]}for(const d in P)if(!P[d].length)delete P[d];
+  const gml=store.spilldag,x=medNavn(n),P={...gml},ny=!planEr(k,x);if(fra)P[fra]=(P[fra]||[]).filter(m=>!navnene(x).includes(likt(m)));if(!planEr(k,x)){if((P[k]||[]).length>=DAGMAKS)return null;P[k]=[...(P[k]||[]),navnEkte(x.m||x.n)]}for(const d in P)if(!P[d].length)delete P[d];
   const tid=planTidFlytt(k,n,fra,ny);store.spilldag=P;return()=>{store.spilldag=gml;tid()};
 }
 function planBort(k,n){const gml=store.spilldag,x=medNavn(n),P={...gml,[k]:planPaa(k).filter(m=>!navnene(x).includes(likt(m)))};if(!P[k].length)delete P[k];const tid=planSettTid(k,n,0);store.spilldag=P;return()=>{store.spilldag=gml;tid()}}
 const dagNavn=k=>k===key(Date.now())?'today':k===key(dayAt(-1))?'tomorrow':fmt(from(k),{weekday:'long',day:'numeric',month:'long',...(k.slice(0,4)===iAar()?{}:{year:'numeric'})});
 function planGjor(k,n,fra=''){
-  if(venterPåFil()||k===fra)return;const x=medNavn(n);if(k<key(Date.now()))return say('That day has passed. Choose today or later.');if(planEr(k,x))return say(`${x.n} is there already.`);
-  const u=planPutt(k,n,fra);if(!u)return say(`That day has ${DAGMAKS} games already.`);kalTatt='';kalDag=k;undone=u;save();draw();say(`${x.n} is planned for ${dagNavn(k)}.`,true);
+  if(venterPåFil()||k===fra)return;const x=medNavn(n);if(k<key(Date.now()))return say('That day has passed. Choose today or later.');if(planEr(k,x))return say(`${visX(x)} is there already.`);
+  const u=planPutt(k,n,fra);if(!u)return say(`That day has ${DAGMAKS} games already.`);kalTatt='';kalDag=k;undone=u;save();draw();say(`${visX(x)} is planned for ${dagNavn(k)}.`,true);
 }
 // Spillene du kan sette på en dag: køen først, så Later, så dem du spilte sist.
 function planSpill(){
@@ -26,12 +26,12 @@ function planSpill(){
 }
 function planRad(){
   if(!kalPlan)return'';const L=planSpill(),x=kalTatt&&medNavn(kalTatt);
-  return`<div class="kalpr" role="group" aria-label="Plan games"><span class="m" role="status">${x?`Choose a day for ${esc(x.n)}`:L.length?'Drag to a day, or press a game and then a day':'Add a game to your queue first'}</span><div>${L.map(x=>`<button class="bt" draggable="true" data-kpl="${esc(x.m||x.n)}" data-do="kaltatt" data-id="${esc(x.m||x.n)}" aria-pressed="${kalTatt===(x.m||x.n)}">${spillIko(x)}<span class="el">${esc(x.n)}</span></button>`).join('')}</div><button class="bt" data-do="kalplan">Done</button></div>`;
+  return`<div class="kalpr" role="group" aria-label="Plan games"><span class="m" role="status">${x?`Choose a day for ${esc(visX(x))}`:L.length?'Drag to a day, or press a game and then a day':'Add a game to your queue first'}</span><div>${L.map(x=>`<button class="bt" draggable="true" data-kpl="${esc(x.m||x.n)}" data-do="kaltatt" data-id="${esc(x.m||x.n)}" aria-pressed="${kalTatt===(x.m||x.n)}">${spillIko(x)}<span class="el">${esc(visX(x))}</span></button>`).join('')}</div><button class="bt" data-do="kalplan">Done</button></div>`;
 }
 // Det som er planlagt på dagen du har valgt, en rad for hvert spill.
 function planListe(k,idag){
   const L=planSynlig(k);if(!L.length||!kalVises('plan'))return'';
-  return`<div class="kliste kpr3">${L.map(n=>{const x=medNavn(n),m=planSpilt(k,x);VIST.set(x.id,x);return`<div class="krad" data-spill="${esc(x.id)}">${spillIko(x)}<span><b class="el">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${m>=1?`Played ${dur(m)}`:k<idag?'Not played':k===idag?'Planned for today':'Planned'}</span></span>${k===idag&&m<1&&x.v&&x.s==='ok'?spillKnapp(x):''}<button class="bt ikon" data-do="planbort" data-id="${esc(k+'|'+n)}" aria-label="Take ${esc(x.n)} off this day" title="Take off this day">${ic('x')}</button></div>`}).join('')}</div>`;
+  return`<div class="kliste kpr3">${L.map(n=>{const x=medNavn(n),m=planSpilt(k,x);VIST.set(x.id,x);return`<div class="krad" data-spill="${esc(x.id)}">${spillIko(x)}<span><b class="el">${tilSpill(sideFor(x),esc(visX(x)))}</b><span class="m el">${m>=1?`Played ${dur(m)}`:k<idag?'Not played':k===idag?'Planned for today':'Planned'}</span></span>${k===idag&&m<1&&x.v&&x.s==='ok'?spillKnapp(x):''}<button class="bt ikon" data-do="planbort" data-id="${esc(k+'|'+n)}" aria-label="Take ${esc(visX(x))} off this day" title="Take off this day">${ic('x')}</button></div>`}).join('')}</div>`;
 }
 
 /* Vanlige timer: snittet av de siste åtte like ukedagene, som på Overview. Med færre enn fire vises ingenting. */
@@ -61,7 +61,7 @@ function kalTreffListe(){
   const T=kalTreff();if(!kalSokt())return'';if(!T.length)return'<p class="m">Nothing in the calendar with that name.</p>';
   return T.slice(0,8).map(({k,e})=>{const x=e.n&&medNavn(e.n);return`<button data-do="kaltreff" data-id="${esc(k||'side:'+e.x.id)}">${x?spillIko(x):`<i class="app">${ic('layers')}</i>`}<span><b class="el">${esc(e.n||e.t)}</b><span class="m el">${k?[e.k==='s'&&erUte(e.x)?'Came out':e.k==='k'&&e.n?'Battle pass ends':kalHva[e.k],fmt(from(k),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(', '):e.x.d?`No day yet, ${esc(slippTekst(e.x.d,true))}`:'No day yet'}</span></span></button>`}).join('')+(T.length>8?`<p class="m">And ${T.length-8} more. Write more of the name.</p>`:'');
 }
-const kalSokFelt=()=>kalSok===null?`<button class="bt ikon" data-do="kalsok" aria-label="Find a game in the calendar" title="Find a game">${ic('search')}</button>`:`<span class="kss"><label class="kso">${ic('search')}<input class="in" id="kalq" maxlength="60" autocomplete="off" placeholder="Find a game" aria-label="Find a game in the calendar" value="${esc(kalSok)}"></label><div class="kal ksl" id="kalt" ${kalSokt()?'':'hidden'}>${kalTreffListe()}</div></span>`;
+const kalSokFelt=()=>kalSok===null?`<button class="bt ikon" data-do="kalsok" aria-label="Find a game in the calendar" title="Find a game">${ic('search')}</button>`:`<span class="kss"><label class="sfl sflb">${ic('search')}<input class="in" id="kalq" maxlength="60" autocomplete="off" placeholder="Find a game" aria-label="Find a game in the calendar" value="${esc(kalSok)}"></label><div class="kal ksl" id="kalt" ${kalSokt()?'':'hidden'}>${kalTreffListe()}</div></span>`;
 // Oppdaterer listen og de svake dagene mens du skriver, uten å tegne siden på nytt.
 function kalSokVis(){
   const q=kalSokt(),l=$('kalt'),D=new Set(kalTreff().map(t=>t.k));if(!l)return;l.hidden=!q;l.innerHTML=kalTreffListe();document.querySelector('.kru')?.classList.toggle('soker',!!q);for(const b of document.querySelectorAll('.kru>button'))b.classList.toggle('treff',!!q&&D.has(b.dataset.id));

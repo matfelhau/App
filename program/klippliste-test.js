@@ -6,7 +6,7 @@ let ffFeil='',bytt='',st={},vist=0;
 // Liksom-FFmpeg skriver filen den ble bedt om. Med ffFeil skriver den litt og stopper, som når disken blir full.
 const spawn=(p,a)=>{const c=new EventEmitter;c.stderr=new EventEmitter;c.kill=()=>{};setTimeout(()=>{fs.writeFileSync(a.at(-1),'video');const galt=ffFeil&&a.at(-1).endsWith('.mp4');if(galt)c.stderr.emit('data',ffFeil);c.emit('close',galt?1:0)},5);return c};
 const FS={...fs,renameSync:(a,b)=>{if(bytt&&b===LISTE)throw Object.assign(Error(bytt+': simulert'),{code:bytt});return fs.renameSync(a,b)}};
-const ny=()=>require(path.resolve(process.argv[2]||path.join(__dirname,'src/opptak.js')))({fs:FS,path,crypto,DIR,HOME:H,win32:false,spawn,fetch(){},videoer:()=>VID,nedlastinger:()=>NED,si:t=>st=JSON.parse(t),taster(){},pip(){},vis:()=>vist++,papirkurv:async f=>fs.rmSync(f),ffmpeg:'/bin/true',kodere:['libx264']});
+const ny=(papirkurv=async f=>fs.rmSync(f))=>require(path.resolve(process.argv[2]||path.join(__dirname,'src/opptak.js')))({fs:FS,path,crypto,DIR,HOME:H,win32:false,spawn,fetch(){},videoer:()=>VID,nedlastinger:()=>NED,si:t=>st=JSON.parse(t),taster(){},pip(){},vis:()=>vist++,papirkurv,ffmpeg:'/bin/true',kodere:['libx264']});
 const paa=()=>{try{return JSON.parse(fs.readFileSync(LISTE,'utf8'))}catch{return[]}},prov=async f=>{try{return await f()}catch(e){return e}},er=(e,t)=>e instanceof Error&&e.message.includes(t);
 const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');return{id,type:'okt',n:'Valheim',s:18e11,l:180,b:9,f,spor:[],m:[],...q}};
 (async()=>{
@@ -49,4 +49,31 @@ const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');retu
     // Filene dukker opp akkurat mens den lagrer, eller hovedfilen kan ikke flyttes.
     const P=fs.promises,for1=fs.readdirSync(K).length;FS.promises={...P,rename:async(a,b)=>{if(/\(3\)\.mp4$/.test(b))throw Object.assign(Error('EACCES'),{code:'EACCES'});return P.rename(a,b)}};o=ny();const c=await ett();ok('kan hovedfilen ikke flyttes, tas bare det den selv lagde bort',er(c,'EACCES')&&fs.readdirSync(K).length===for1&&fs.readFileSync(kam,'utf8')==='GAMMEL',[String(c),fs.readdirSync(K)]);
     let kom='';FS.promises={...P,access:async f=>{if(/\(3\) camera\.mp4$/.test(f)&&!kom++)try{return await P.access(f)}finally{fs.writeFileSync(f,'NYSS')}return P.access(f)}};o=ny();const d=await ett();ok('en fil som dukker opp underveis, blir stående',fs.readFileSync(path.join(K,fs.readdirSync(K).find(f=>/\(3\) camera/.test(f))),'utf8')==='NYSS'&&fs.existsSync(d.f)&&!d.k,d);FS.promises=P}
+  // #181: Kontroller begge filer først. Ved feil på andre flytting kan vi prøve igjen etter omstart.
+  {
+    const P=fs.promises,A=x('hoved1',{type:'klipp',k:path.join(MP,'kamera.mp4'),ka:2}),B=x('hoved2'),C=x('hoved3');
+    fs.writeFileSync(A.k,'kamera');fs.writeFileSync(LISTE,JSON.stringify([A,B,C]));
+    let låst=A.k,nekt='',flyttet=[];
+    FS.promises={...P,access:async f=>{if(f===låst)throw Object.assign(Error('EBUSY'),{code:'EBUSY'});return P.access(f)}};
+    const åpne=()=>ny(async f=>{if(f===nekt)throw Error('EPERM');fs.rmSync(f);flyttet.push(f)});
+    o=åpne();const slett=()=>o.SKRIV['opptakslett:'](A.id);
+    for(låst of [A.k,A.f])ok('låst fil bevarer begge',er(await prov(slett),'EBUSY')&&!flyttet.length&&paa().length===3);
+    låst='';nekt=A.f;
+    const side=fs.readFileSync(path.join(__dirname,'../side/klippside.js'),'utf8');
+    const velg=new Function('skriv','V',`
+      let OQL=V,oqValgt=new Set(V.map(x=>x.id)),oqVent,svar;
+      const desk={fs:{writeFile:skriv}},oqValgte=()=>V,$=()=>({close(){}}),draw=()=>{},say=t=>svar=t,grunn=e=>e.message,fl=n=>n+' recording';
+      ${side.slice(side.indexOf('async function oqSlettFlere'),side.indexOf('async function oqGlemFlere'))}
+      return oqSlettFlere().then(()=>[svar,OQL.map(x=>x.id),[...oqValgt]])
+    `);
+    const [t,R,V]=await velg((k,id)=>o.SKRIV[k](id),[A,B,C]);
+    ok('to slettet, én igjen og fortsatt valgt',/1 recording/.test(t)&&R.join()===A.id&&V.join()===A.id&&!fs.existsSync(B.f)&&!fs.existsSync(C.f),[t,R,V]);
+    ok('bare hovedfilen står igjen',paa().length===1&&!paa()[0].k&&fs.existsSync(A.f)&&!fs.existsSync(A.k));
+    nekt='';o=åpne();await o.LES['opptakliste:']();ok('nytt forsøk etter omstart',await prov(slett)===true&&!paa().length&&!fs.existsSync(A.f));
+    const D=x('hoved4',{k:A.k});fs.writeFileSync(LISTE,JSON.stringify([D]));o=åpne();
+    ok('kamerafilen var allerede borte',await o.SKRIV['opptakslett:'](D.id)&&!fs.existsSync(D.f));
+    const E=x('hoved5',{k:path.join(A.f,'kamera.mp4')});fs.writeFileSync(A.f,'fil');fs.writeFileSync(LISTE,JSON.stringify([E]));o=åpne();
+    ok('ENOTDIR er også borte',await o.SKRIV['opptakslett:'](E.id)&&!fs.existsSync(E.f)&&fs.existsSync(A.f));
+    FS.promises=P
+  }
   fs.rmSync(H,{recursive:true,force:true});console.log(feil,'feil');process.exit(feil?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,59 @@
+name: Hva hver del av måleskriptet koster
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', 'program/skjermkort-test.js', 'program/maaleutsett-test.js', 'program/maaleblind-test.js', '.github/workflows/skriptkost.yml']
+permissions:
+  contents: read
+concurrency: { group: 'skriptkost-${{ github.sha }}' }
+# main er utgaven som er ute, og ny er det som ligger på grenen. Måleverktøyet er det samme for begge.
+env: { MAIN: 07690cd0cd6a8ed6495244a7babace761efcdbc3 }
+jobs:
+  deler:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Hver del av måleskriptet, main og grenen etter hverandre på samme maskin
+        shell: bash
+        run: |
+          mkdir -p ../gammel/side ../gammel/program; git show "$MAIN:side/maling.js" > ../gammel/side/maling.js; cp program/skriptkost.js ../gammel/program/
+          node program/liksomlogger.js
+          node program/maalelik-test.js ../gammel/side/maling.js || echo lik > ../rod
+          node ../gammel/program/skriptkost.js 360
+          cmp -s side/maling.js ../gammel/side/maling.js || node program/skriptkost.js 360
+          [ ! -f ../rod ]
+  # Hvor lenge målingen er blind rett etter start. Egen maskin, for den må være kald.
+  blind:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: git show "$MAIN:side/maling.js" > ../gammel.js && node program/maaleblind-test.js ../gammel.js
+  # Prøvene som kjører skriptet på ekte Windows: strømtelleren, nettstedene, programmene som er installert, og listene som venter mens et spill er åpent.
+  proever:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+      - run: ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - run: node ../side/titler-test.js
+      - if: always()
+        run: node skjermkort-test.js
+      - if: always()
+        run: node installert-test.js
+      - if: always()
+        run: node maaleutsett-test.js
+      - if: always()
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File spill-test.ps1

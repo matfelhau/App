@@ -9,15 +9,17 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
   const siste=(O,n)=>Object.fromEntries(Object.entries(O).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,n));
   // Teksten er skrevet av andre. Skjulte kommentarer, styretegn og tegn som snur leseretningen tas bort.
   const kort=s=>{s=String(s||'').replace(/\r\n?/g,'\n').replace(/<!--[\s\S]*?-->/g,'').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();return s.length>2e4?s.slice(0,2e4)+'\n…':s};
-  const rad=x=>({nr:+x.number,cx:/^\[codex\]/i.test(x.title)?1:0,t:tekst(String(x.title).replace(/^\[codex\]\s*/i,''),200),lukket:x.state==='closed',ikke:x.state_reason==='not_planned'?1:0,merk:liste(x.labels).map(l=>tekst(l?.name,40)).filter(Boolean).slice(0,8),n:+x.comments||0,laget:tid(x.created_at),endret:tid(x.updated_at),slutt:tid(x.closed_at)});
-  const sak=x=>x&&!x.pull_request&&x.number>0,svar=c=>[tekst(c?.user?.login,60),tid(c?.created_at),kort(c?.body)];
+  // GitHub gir pull requests i det samme svaret som sakene. pr: 1 er en pull request, 2 er en som er flettet. ut: et utkast.
+  const pull=x=>x.pull_request?{pr:x.pull_request.merged_at?2:1,...(x.draft&&x.state!=='closed'?{ut:1}:{})}:{};
+  const rad=x=>({nr:+x.number,cx:/^\[codex\]/i.test(x.title)?1:0,t:tekst(String(x.title).replace(/^\[codex\]\s*/i,''),200),lukket:x.state==='closed',ikke:x.state_reason==='not_planned'?1:0,merk:liste(x.labels).map(l=>tekst(l?.name,40)).filter(Boolean).slice(0,8),n:+x.comments||0,laget:tid(x.created_at),endret:tid(x.updated_at),slutt:tid(x.closed_at),...pull(x)});
+  const sak=x=>x&&x.number>0,svar=c=>[tekst(c?.user?.login,60),tid(c?.created_at),kort(c?.body)];
   const nok=(b,x)=>Object.keys(b.K[x.nr]||{}).length>=x.n;
   async function hent(r,k){
-    const V=`/repos/${r}/issues`,h=hode()[k],g=lager()[k],delvis=h&&obj(g?.T)&&obj(g.K)&&g.siden&&nå()-g.full<DOGN;let L,b,ny=[];
+    const V=`/repos/${r}/issues`,h=hode()[k],g=lager()[k],delvis=h&&g?.pr&&obj(g?.T)&&obj(g.K)&&g.siden&&nå()-g.full<DOGN;let L,b,ny=[];
     if(delvis){const x=liste(await nettJson(VERT,`${V}?state=all&sort=updated&direction=desc&since=${new Date(g.siden).toISOString()}&per_page=100`));if(x.length<100){ny=x.filter(sak);b=structuredClone(g);const M=new Map(h.L.map(q=>[q.nr,q]));ny=ny.filter(q=>{const f=M.get(+q.number),n=rad(q);M.set(n.nr,n);return!f||f.endret!==n.endret||!b.T[n.nr]});L=[...M.values()];b.siden=Math.max(b.siden,...x.map(q=>tid(q?.updated_at)))}}
-    if(!L){const o=liste(await nettJson(VERT,V+'?state=open&per_page=100')),l=liste(await nettJson(VERT,V+'?state=closed&sort=updated&per_page=60'));ny=[...o,...l].filter(sak);L=ny.map(rad);b={full:nå(),siden:Math.max(1,...[...o,...l].map(q=>tid(q?.updated_at))),ks:0,T:{},K:obj(g?.K)?structuredClone(g.K):{},mer:l.length===60?1:0,sist:h?.sist||0}}
+    if(!L){const o=liste(await nettJson(VERT,V+'?state=open&per_page=100')),l=liste(await nettJson(VERT,V+'?state=closed&sort=updated&per_page=100'));ny=[...o,...l].filter(sak);L=ny.map(rad);b={full:nå(),siden:Math.max(1,...[...o,...l].map(q=>tid(q?.updated_at))),ks:0,T:{},K:obj(g?.K)?structuredClone(g.K):{},mer:l.length===100?1:0,pr:1,sist:h?.sist||0}}
     for(const x of ny)b.T[+x.number]=[tekst(x.user?.login,60),kort(x.body)];
-    L=[...L.filter(x=>!x.lukket).sort((p,q)=>q.nr-p.nr).slice(0,200),...L.filter(x=>x.lukket).sort((p,q)=>q.endret-p.endret).slice(0,60)];const med=new Map(L.map(x=>[String(x.nr),x]));
+    const lukkede=p=>L.filter(x=>x.lukket&&!x.pr===!p).sort((p,q)=>q.endret-p.endret).slice(0,60);L=[...L.filter(x=>!x.lukket).sort((p,q)=>q.nr-p.nr).slice(0,200),...lukkede(0),...lukkede(1)];const med=new Map(L.map(x=>[String(x.nr),x]));
     // Svarene i alle sakene kommer i ett kall. Går det galt, står sakene der likevel, og svarene hentes når en sak åpnes.
     // Antallet svar er uendret ved redigering. Husk også mislykkede hentinger
     // når neste liste bare inneholder saker som er endret siden sist.
@@ -33,14 +35,15 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
   const aisaker=async t=>{const[r,ny]=t.split('|');if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase(),x=hode()[k];if(!ny||spiller())return x?JSON.stringify(x):'null';if(x&&nå()-x.t<3e5)return JSON.stringify(x);if(!gaar.has(k))gaar.set(k,hent(r,k).finally(()=>gaar.delete(k)));return gaar.get(k)};
   // Med «|lager» svares det bare med det som er hentet fra før. hel sier om alle svarene er med.
   const aisak=async t=>{const m=/^(.+)#(\d{1,7})(\|lager)?$/.exec(t);if(!m||!REP.test(m[1]))throw Error('EINVAL: issue');const k=m[1].toLowerCase(),n=String(+m[2]),b=lager()[k],x=hode()[k]?.L.find(x=>x.nr===+n),T=b?.T?.[n];
-    if(x&&T){const K=Object.values(b.K?.[n]||{}).sort((p,q)=>p[1]-q[1]),hel=!liste(b.vent).includes(x.nr)&&K.length>=Math.min(100,x.n);if(hel||m[3])return JSON.stringify({nr:x.nr,t:x.t,lukket:x.lukket,av:T[0],laget:x.laget,b:T[1],K:K.slice(0,100),n:x.n,hel})}
+    if(x&&T){const K=Object.values(b.K?.[n]||{}).sort((p,q)=>p[1]-q[1]),hel=!liste(b.vent).includes(x.nr)&&K.length>=Math.min(100,x.n);if(hel||m[3])return JSON.stringify({nr:x.nr,t:x.t,lukket:x.lukket,pr:x.pr,ut:x.ut,av:T[0],laget:x.laget,b:T[1],K:K.slice(0,100),n:x.n,hel})}
     if(m[3])return'null';if(spiller())throw Error('EBUSY');const V=`/repos/${m[1]}/issues/${n}`,q=await nettJson(VERT,V),R=q.comments?liste(await nettJson(VERT,V+'/comments?per_page=100')):[];
     if(x&&b){b.vent=liste(b.vent).filter(nr=>nr!==x.nr);b.T[n]=[tekst(q.user?.login,60),kort(q.body)];b.K[n]=Object.fromEntries(R.filter(c=>c?.id>0).map(c=>[c.id,svar(c)]));try{skriv(TEKST,B)}catch{}}
-    return JSON.stringify({nr:+n,t:tekst(q.title,250),lukket:q.state==='closed',av:tekst(q.user?.login,60),laget:tid(q.created_at),b:kort(q.body),K:R.map(svar),n:+q.comments||0,hel:true})};
+    return JSON.stringify({nr:+n,t:tekst(q.title,250),lukket:q.state==='closed',...pull(q),av:tekst(q.user?.login,60),laget:tid(q.created_at),b:kort(q.body),K:R.map(svar),n:+q.comments||0,hel:true})};
   // Teamene som jobber på MAYA i skyen. De skriver selv en kort status i en åpen fil, og den leses høyst hvert femte minutt. Bare ren tekst og kjente tilstander slipper gjennom.
   // Neste steg, utgaven, når det ble spurt om et svar, og de forrige meldingene. Alt er valgfritt.
   const STAND=['working','waiting','idle'],mer=x=>({neste:tekst(x.next,120),v:/^\d{1,3}(\.\d{1,4}){1,3}$/.test(x.version)?x.version:'',du:tid(x.you),L:liste(x.log).filter(r=>Array.isArray(r)&&STAND.includes(r[0])&&typeof r[1]==='string'&&r[1].trim()&&tid(r[2])).slice(0,10).map(r=>[r[0],tekst(r[1],160),tid(r[2])])});
   let TM=null;const aiteam=async()=>{if(TM&&nå()-TM.lest<3e5||spiller()&&!foran())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
     TM={lest:nå(),L:liste(o.teams).slice(0,30).filter(x=>obj(x)&&STAND.includes(x.status)&&tid(x.updated)).map(x=>[tekst(x.name,40),x.status,tekst(x.doing,160),tid(x.updated),mer(x)]),opp:tid(o.updated)};return JSON.stringify(TM)};
-  return{REP,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
+  const glem=()=>{H=B=null;for(const f of[LISTE,TEKST])for(const n of[f,f+'.ny'])fs.rmSync(n,{force:true})};
+  return{REP,glem,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
 };

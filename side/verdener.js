@@ -10,9 +10,35 @@ const mcPlussG=(a,b,f=1)=>{const M=new Map(a||[]);for(const[n,v]of b||[])M.set(n
 function mcLeggJ(w,tall,g,f){const j=w.j||{tall:{},g:{}};w.j={tall:{...j.tall},g:{...j.g}};for(const k in tall)if(tall[k])w.j.tall[k]=(w.j.tall[k]||0)+tall[k]*f;for(const k in g)if(g[k].length)w.j.g[k]=mcPlussG(w.j.g[k],g[k],f)}
 // Det a har mer enn b, og det de har felles.
 const mcMer=(a,b)=>[Object.fromEntries(Object.entries(a.tall).map(([k,v])=>[k,Math.max(0,v-(b.tall[k]||0))])),Object.fromEntries(Object.entries(a.g).filter(([k])=>b.g[k]).map(([k,L])=>{const M=new Map(b.g[k]);return[k,L.map(([n,v])=>[n,v-(M.get(n)||0)]).filter(q=>q[1]>0)]}))],mcFelles=(a,b)=>[Object.fromEntries(Object.entries(a.tall).map(([k,v])=>[k,Math.min(v,b.tall[k]||0)])),Object.fromEntries(Object.entries(a.g).filter(([k])=>b.g[k]).map(([k,L])=>{const M=new Map(b.g[k]);return[k,L.map(([n,v])=>[n,Math.min(v,M.get(n)||0)]).filter(q=>q[1]>0)]}))];
+// Sammenlign det spillet skrev, før fratrekket for en tidligere kopi.
+// Ved like mange treff vinner den første verdenen som før.
+function mcLike(a,b){
+  let n=0;
+  for(const k in a.tall)if(a.tall[k]&&a.tall[k]===b.tall[k])n++;
+  for(const k in a.g)if(b.g[k]?.length){
+    const M=new Map(b.g[k]);
+    for(const [navn,v] of a.g[k])if(v&&M.get(navn)===v)n++
+  }
+  return n
+}
 function mcKopier(kjente){
-  const F=new Map;for(const[id,v]of Object.entries(MC.v))if(v.f&&v.tall&&!v.kp)F.set(v.f,[...(F.get(v.f)||[]),[id,v]]);
-  for(const L of F.values())if(L.length>1){L.sort((a,b)=>kjente.has(b[0])-kjente.has(a[0])||(a[1].m||0)-(b[1].m||0));for(const[,v]of L.slice(1)){v.kp=1;mcLeggJ(v,...mcFelles(v,L[0][1]),-1)}}
+  const F=new Map;
+  for(const [id,v] of Object.entries(MC.v))if(v.f&&v.tall){
+    if(!F.has(v.f))F.set(v.f,[]);
+    F.get(v.f).push([id,v])
+  }
+  for(const L of F.values())if(L.length>1){
+    // En kjent kopi kan være kilde, men får aldri plassen til originalen ved mappebytte.
+    L.sort((a,b)=>Number(!!a[1].kp)-Number(!!b[1].kp)||kjente.has(b[0])-kjente.has(a[0])||(a[1].m||0)-(b[1].m||0));
+    // To nye kopier lest samtidig kan ha fått hver sin fremdrift siden forrige lesing.
+    const kilder=L.filter(([id])=>kjente.has(id));
+    for(const [,v] of L.slice(1)){
+      if(v.kp)continue;
+      let kilde=L[0][1],best=-1;
+      for(const [,w] of kilder)if(w!==v){const n=mcLike(v,w);if(n>best){best=n;kilde=w}}
+      v.kp=1;mcLeggJ(v,...mcFelles(v,kilde),-1)
+    }
+  }
 }
 const renskMcokt=L=>(Array.isArray(L)?L:[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[0])&&typeof r[1]==='string'&&mcObj(r[3])).map(r=>[r[0],r[1],String(r[2]||'A world'),Object.fromEntries(Object.entries(r[3]).filter(([k,v])=>/^[bmdrhfalt]$/.test(k)&&v>0)),(Array.isArray(r[4])?r[4]:[]).map(String),...mcTyperRens(r[5])]);
 // Det en økt ga per type. Mangler en gruppe fra forrige gang, hoppes den over, ellers ville alt fra før ha havnet på denne økta.
@@ -46,7 +72,7 @@ function mcInn(r){
     if(!mcObj(o)||typeof o.id!=='string')continue;const w=mcRensV({...o,l:nå});let g=MC.v[o.id];
     // Ligger det en annen verden i mappen nå, beholdes den gamle for seg selv. Er mappen flyttet, eller hentet tilbake, kjennes verdenen på datoen.
     let hva=g?.tall&&w.tall?mcHva(w,g):'',kopiAv=false;if(hva==='ny'||hva==='annen'){let k=o.id+'~'+(g.f||g.t);while(MC.v[k])k+='1';g.bort=nå;mcNokkel(o.id,k);g=undefined}
-    if(!g&&w.tall&&(w.f||w.m)){const L=Object.entries(MC.v).filter(([,v])=>v.tall&&(w.f&&v.f?v.f===w.f:w.m&&v.m===w.m&&w.tall.t>=v.tall.t)),gml=L.filter(([k])=>!ute.has(k)).sort((a,b)=>(b[1].tall.t<=w.tall.t)-(a[1].tall.t<=w.tall.t)||Math.abs(w.tall.t-a[1].tall.t)-Math.abs(w.tall.t-b[1].tall.t))[0];if(gml){mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
+    if(!g&&w.tall&&(w.f||w.m)){const L=Object.entries(MC.v).filter(([,v])=>v.tall&&(w.f&&v.f?v.f===w.f:w.m&&v.m===w.m&&w.tall.t>=v.tall.t)),gml=L.filter(([k])=>!ute.has(k)).sort((a,b)=>(b[1].tall.t<=w.tall.t)-(a[1].tall.t<=w.tall.t)||Math.abs(w.tall.t-a[1].tall.t)-Math.abs(w.tall.t-b[1].tall.t))[0];if(gml){if(kjente.delete(gml[0]))kjente.add(o.id);mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
     if(w.feil||!w.tall){if(g){if(w.feil!=='tom')g.feil=w.feil}else if(w.feil==='gammel'||w.feil==='feil')MC.v[o.id]={n:w.n,t:0,l:nå,feil:w.feil};continue}
     const S=mcOkt(w.t),kjent=new Set((g?.adv||[]).map(a=>a[0])),nye=w.adv.filter(a=>!kjent.has(a[0])).map(a=>a[0]).slice(0,60);
     if(g?.j)w.j=g.j;if(g?.kp)w.kp=1;
@@ -64,8 +90,8 @@ function mcInn(r){
 }
 // Gir true når en verden fortsatt var åpen, så det prøves en gang til.
 async function mcLes(){
-  if(!own||demo||mcLeser||!mcPaa||!MC||playing()||mcApent()||venterPåFil())return true;mcLeser=true;mcFeil=false;soft();
-  try{const r=JSON.parse(await desk.fs.readFile('minecraft:les','utf8'));if(!mcPaa)return false;return mcInn(r)}catch(e){console.warn(e);mcFeil=true;return true}finally{mcLeser=false;soft()}
+  if(!own||demo||mcLeser||!mcPaa||!MC||playing()||mcApent()||venterPåFil())return true;mcLeser=true;const st=store;mcFeil=false;soft();
+  try{const r=JSON.parse(await desk.fs.readFile('minecraft:les','utf8'));if(st!==store||!loaded||!mcPaa)return false;return mcInn(r)}catch(e){console.warn(e);mcFeil=true;return true}finally{mcLeser=false;soft()}
 }
 // Et halvt minutt etter at spillet er lukket, og en gang til etter fem minutter hvis en verden var åpen.
 function mcEtter(e,nå){if(e.n!=='Minecraft'||!own)return;if(!MC)return void mcLast();if(!mcPaa)return;const n=nå-e.lukket;if(!e.mc&&n>=3e4){e.mc=1;mcLes().then(k=>{if(!k)e.mc=2})}else if(e.mc===1&&n>=33e4){e.mc=2;mcLes()}}
@@ -131,8 +157,9 @@ async function mcBruk(){
 }
 const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
 async function mcAv(slett){
+  const st=store;
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;
-  if(slett){await mcTom();store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
+  if(slett&&st===store&&loaded){await mcTom();if(st!==store||!loaded)return;store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
 }
 const mcTom=()=>{MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return mcSkriv()};
 // Slett alt: også verdenene, og bryteren, så ingenting leses før det slås på igjen.

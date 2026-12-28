@@ -65,12 +65,12 @@ function bibTider(){
 function bibLag(){
   const S=Object.keys(store.apps).filter(n=>n!==undefined&&store.apps[n]),{tid,sist}=bibTider(),G=new Map;
   for(const[e,m]of bibMaalte(S)){const al=sammeSom(e.n);if(m&&catOf(m)===HIDE)continue;
-    const g=m?'m:'+m:'l:'+likt(al),x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?vis(al):e.n,m,k:[e]})}
-  for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:vis(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
+    const g=m?'m:'+m:'l:'+likt(al),x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?navnEkte(al):e.n,m,k:[e]})}
+  for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:navnEkte(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
   // Spill som ikke kom fra noen butikk, men som er installert.
   for(const e of EGNE){const d=e.d.toLowerCase()+'\\';if([...G.values()].some(x=>x.k.some(k=>k.d&&(d.startsWith(k.d.toLowerCase().replace(/\\+$/,'')+'\\')||k.d.toLowerCase().startsWith(d)))))continue;
     const l=egetNavn(e.n),m=S.find(n=>String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>egetNavn(n)===l)||'';if(m&&catOf(m)!=='Spill'&&(store.apps[m].u||catOf(m)===HIDE))continue;
-    const g=m?'m:'+m:'l:'+likt(e.n),a=fraStart(m||e.n,e),k={b:'',n:e.n,d:e.d,id:a?a.id:'',p:e.p,gb:0,s:'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k)}else G.set(g,{n:m?vis(m):e.n,m,k:[k]})}
+    const g=m?'m:'+m:'l:'+likt(e.n),a=fraStart(m||e.n,e),k={b:'',n:e.n,d:e.d,id:a?a.id:'',p:e.p,gb:0,s:'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k)}else G.set(g,{n:m?navnEkte(m):e.n,m,k:[k]})}
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }
 const BIBSORT={lenge:(a,b)=>a.sist-b.sist||a.n.localeCompare(b.n,'en'),sist:(a,b)=>b.sist-a.sist||a.n.localeCompare(b.n,'en'),mest:(a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en'),navn:(a,b)=>a.n.localeCompare(b.n,'en')};
@@ -91,7 +91,7 @@ function egneSett(L,R=[]){
     KJENT.add(p.toLowerCase());legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const p of STIER){const f=p.split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(!sti.test(p)||HJELP.test(f)||FORAN.test(f)||/\\(steamapps|epic games|windowsapps|xboxgames)\\/i.test(p)||KJENT.has(p.toLowerCase())&&!has(GAMES,f)&&!FOLD.test(p))continue;const w=who({n:f,p});if(w?.[1]==='Spill')legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const x of R){const d=String(x?.p||''),n=String(x?.n||'').trim(),f=FOLD.exec(d+'\\x\\');if(!sti.test(d)||!n)continue;const k=kjente.get(likt(n));if(k||f&&!/launcher|client|connect|redist/i.test(n))legg(k||n,d,'')}
-  EGNE=[...ut.values()];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';dirty=true}}
+  EGNE=[...ut.values()];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';oktFraFoer(n);dirty=true}}
   try{localStorage.setItem('altmulig-egne',JSON.stringify(EGNE))}catch{}
 }
 // Siste kjente liste, så spillene er der med en gang appen åpnes og også når målingen er av.

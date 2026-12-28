@@ -1,5 +1,14 @@
 /* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ----------
    $side er de tunge listene. De hentes ved siden av, i samme prosess, så det som er foran, måles hvert femte sekund uansett hvor lenge listene tar. Henger de i ti minutter, begynner de på nytt. */
+// spillVakt melder bare endringer. Bekreft også en første måling uten spill.
+// En pause eller en annen melding enn forgrunnsvinduet er ingen slik bekreftelse.
+let spillSjekket=false;
+function maalForan(m){
+  seen(m);
+  if(spillSjekket||!own||!loaded||demo||store.off||pauset||!m.n)return;
+  if(!playing()&&!spillerSendt)skall('spiller','');
+  spillSjekket=true
+}
 const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $PSDefaultParameterValues=@{'Get-CimInstance:OperationTimeoutSec'=20}; $u=New-Object Text.UTF8Encoding $false;
 function Send($o){ [Console]::Out.WriteLine([Convert]::ToBase64String($u.GetBytes((ConvertTo-Json -Compress -Depth 5 -InputObject $o)))); [Console]::Out.Flush() }
 function Kode([string]$k){ $k.Replace('#U','[DllImport(~user32.dll~)] static extern').Replace('#K','[DllImport(~kernel32.dll~)] static extern').Replace('#S','[StructLayout(LayoutKind.Sequential)] struct').Replace('~',[string][char]34) };
@@ -118,9 +127,9 @@ while($true){ $i++;
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
-    ()=>{if(loaded&&!demo)bossSjekk()},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
-    ()=>{if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save()},()=>roMaling());
+  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>maalForan(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
+    ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
+    ()=>{if((dirty||litenFinnes&&litenFrist(Date.now()))&&Math.abs(Date.now()-lastSave)>55e3)save('minutt')},()=>roMaling());
 }
 // Hvert steg for seg: en feil ett sted skal aldri hindre at resten måles og lagres. Den første feilen meldes når alle er ferdige.
 function hverFor(...F){let feil;for(const f of F)try{f()}catch(e){feil??=e}if(feil)throw feil}
@@ -128,7 +137,7 @@ function taImot(m,L){
   if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m,{p:String(x.p||''),d:String(x.d||''),w:!!x.w}]).sort((a,b)=>b[1]-a[1])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
-  else if(m.k==='a'){ais=L(m.l).filter(x=>x.t>=aiSlettT(x.a+x.id)).sort((a,b)=>b.t-a.t);for(const x of ais){const d=day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){d.ai.push(id);dirty=true}}aiHusk();auHent()}
+  else if(m.k==='a'){ais=L(m.l).filter(x=>x.t>=aiSlettT(x.a+x.id)).sort((a,b)=>b.t-a.t);for(const x of ais){const k=key(x.t),d=store.days[k]||day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){litenDag(k);d.ai.push(id);dirty=true}}aiHusk();auHent()}
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}

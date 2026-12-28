@@ -84,7 +84,12 @@ module.exports=d=>{
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
       const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))};if(x.v>0){skriv(fil(id),f);funn().set(id,f)}}
     // Opptak som ikke var lest da spillet ble slettet, leses igjen når du angrer.
-    if(o.angre)for(const[id,x]of[...funn()])if(x.slettet&&!x.v){fs.rmSync(fil(id),{force:true});funn().delete(id)}
+    if(o.angre&&Array.isArray(o.fraFør)){
+      const før=new Set(o.fraFør),spill=new Set((o.spill||[]).map(n=>String(n).toLowerCase()));
+      for(const[id,x]of[...funn()])if(x.slettet&&!x.v&&!før.has(id)&&(o.spill===undefined||[x.n,O.finnSpill(x.n)?.navn].some(n=>n&&spill.has(n.toLowerCase())))){
+        fs.rmSync(fil(id),{force:true});funn().delete(id)
+      }
+    }
     const har=new Set(hentNokler().map(x=>x.k));nokler=[...nokler,...(Array.isArray(o.nokler)?o.nokler:[]).filter(x=>typeof x?.k==='string'&&x.k.length<200&&tall(x.fra)&&tall(x.til)&&!har.has(x.k)).map(({k,fra,til})=>({k,fra,til}))];skrivNokler();d.endret?.();d.si?.();return true};
   return{jobber:[jobb,provJobb],// En økt som ikke er lest, skånes for plassgrensen i to døgn. Etter det gjelder grensen, ellers fylles disken mens lesingen står på pause.
     venter:x=>paa&&Date.now()-x.s-x.l*1e3<1728e5&&ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`),
@@ -92,6 +97,6 @@ module.exports=d=>{
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON,funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
     glem:id=>{fs.rmSync(fil(id,1),{force:true});const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
-    alt,LES:{'lestalt:':()=>JSON.stringify(alt()),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
+    alt,LES:{'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
     SKRIV:{'lestvalg:':t=>{paa=t==='1';d.endret?.();return true},'lestrett:':rett,'lestslett:':slettTall,'lesthent:':hent}};
 };

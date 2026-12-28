@@ -13,7 +13,7 @@ const mKort3=k=>fmt(mDato(k),{month:'short'}),kmNavn=(k,y)=>mKort3(k)+(!y&&k.end
 function kortMaaneder(x,y){
   const L=kortMnd(x.n,y),mest=Math.max(1,...L.map(q=>q.m||0)),tips=q=>q.m===null?'':` data-tip="${mNavn(q.k,true)}\n${q.m>=1?`${dur(q.m)}\n${fl(q.d,'day')} played`:'Not played'}"`,topp=q=>q.m>=1&&q.m===mest;
   if(store.kmnd==='ruter')return`<div class="kmq">${L.map(q=>`<div class="${q.m===null?'ute':q.m>=1?'ja':''}" style="--p:${q.m>=1?Math.round(8+q.m/mest*42):0}%"${tips(q)}><span>${kmNavn(q.k,y)}</span><b>${kmT(q.m)}</b></div>`).join('')}</div>`;
-  return`<div class="kms" role="list" aria-label="Hours in ${esc(x.n)}, month by month">${L.map(q=>`<div role="listitem" class="${topp(q)?'mest':q.m===null?'ute':''}"${tips(q)}><span>${kmT(q.m)}</span><i style="--h:${q.m>=1?Math.max(2,q.m/mest*100).toFixed(1):0}%"></i><span class="m">${kmNavn(q.k,y)}</span></div>`).join('')}</div>`;
+  return`<div class="kms" role="list" aria-label="Hours in ${esc(visX(x))}, month by month">${L.map(q=>`<div role="listitem" class="${topp(q)?'mest':q.m===null?'ute':''}"${tips(q)}><span>${kmT(q.m)}</span><i style="--h:${q.m>=1?Math.max(2,q.m/mest*100).toFixed(1):0}%"></i><span class="m">${kmNavn(q.k,y)}</span></div>`).join('')}</div>`;
 }
 const kmVelger=()=>`<div class="ss kmv" role="group" aria-label="Show months as">${[['','Bars','chart-column'],['ruter','Squares','grid-2x2']].map(([k,t,i])=>`<button data-do="kmndvis" data-id="${k}" aria-pressed="${(store.kmnd||'')===k}" aria-label="${t}" title="${t}">${ic(i)}</button>`).join('')}</div>`;
 /* ---------- Tallet mot de andre kortene ---------- */
@@ -75,7 +75,8 @@ function mVelg(ym){
   return`<div class="kby mvg" role="group" aria-label="Game on the card">${V.map(q=>`<button data-do="mndspill" data-id="${esc(q.n)}" aria-pressed="${q.n===x.n}" aria-label="${esc(vis(q.n))}" title="${esc(vis(q.n))}, ${dur(q.m)}">${ico(q.n)}</button>`).join('')}${L.length>V.length?`<button class="mvm" data-do="mndmer" aria-haspopup="menu">${L.length-V.length} more</button>`:''}</div>`;
 }
 const mndSett=n=>{const ym=mNaa(),før=store.mndvalg,L=samling(ym).filter(x=>x.m>=1);store.mndvalg={...før,[ym]:n};if(L[0]?.n===n)delete store.mndvalg[ym];undone=()=>store.mndvalg=før;save();draw();say(`${vis(n)} is on the ${mNavn(ym)} card.`,true)};
-const kortBunn=y=>{const[kort,L]=maaneder(y),f=ferdige(y,!!L);return kort+(L?`<div class="kto">${L}${f}</div>`:f)};
+// Finished games står bare her når det er noen i det du ser på. «Mark as finished» ligger i menyen til et spill og på Up next.
+const kortBunn=y=>{const[kort,L]=maaneder(y),f=synligFerdig().some(x=>y==='alle'||x.d.startsWith(y))?ferdige(y,!!L):'';return kort+(L&&f?`<div class="kto">${L}${f}</div>`:(L||'')+f)};
 const seAlle=(k,n)=>`<button class="lnk ksa" data-do="ktoalt" data-id="${k}" aria-expanded="${ktoAlt===k}">${ktoAlt===k?'Show fewer':`Show all ${n}`}</button>`;
 function renskKortMer(s){
   if(s.kmnd!==undefined&&s.kmnd!=='ruter')delete s.kmnd;if(s.kskjul!==undefined)s.kskjul=(Array.isArray(s.kskjul)?s.kskjul:[]).filter(x=>typeof x==='string');
@@ -86,6 +87,8 @@ function renskKortMer(s){
 // Et spill som får nytt navn, tar med seg det du har valgt.
 function kortMerNavn(s,g,n){
   if(Array.isArray(s.kskjul))s.kskjul=[...new Set(s.kskjul.map(x=>x===g?n:x))];if(has(s.mbytt||{},g)){if(!has(s.mbytt,n))s.mbytt[n]=s.mbytt[g];delete s.mbytt[g]}for(const k in s.mndvalg||{})if(s.mndvalg[k]===g)s.mndvalg[k]=n;
+  // Rammene du alt har sett, skal ikke lyse som nye.
+  for(const k of Object.keys(s.ksett||{})){const i=k.indexOf(':')+1;if(k.slice(i)===g){s.ksett[k.slice(0,i)+n]??=s.ksett[k];delete s.ksett[k]}}
 }
 addEventListener('hashchange',()=>{ksApen=false;ktoAlt=''});
 const KMRDO={kmndvis:k=>{if(k)store.kmnd=k;else delete store.kmnd;if(loaded)save();draw()},kplass:id=>{const[t,n]=JSON.parse(id),v='plass'+id;if(tittVed===v&&tittFast)return tittBort();tittVis(trykket,v,kortPlass(t,n),true)},

@@ -6,7 +6,7 @@ const oktId=x=>JSON.stringify([x.s,x.n]);
 // Raden åpner økta. Ikonet starter spillet, navnet går til spillet, og klokkeslettet og merkelappen endres der de står. Mellomrom på raden er en titt.
 function oktRad(x,na,rek){
   const id=oktId(x),p=startValg(medNavn(x.n)).find(v=>v[0]==='play'),lengde=delV&&Math.round(delMin(x))<Math.round(x.m)?`${dur(delMin(x))} of ${dur(x.m)}`:dur(x.m);
-  return`<div class="ok okx${oktMrk===id?' ovm':''}" data-do="oktut" data-id="${mid(x)}" data-okt="${mid(x)}" tabindex="0" role="group" aria-label="${esc(vis(x.n))}, ${dur(x.m)}, ${klok(x.s)} to ${na(x)?'now':klok(x.e)}. Enter opens it, Space shows it here"><div class="n">${p&&!na(x)?`<button class="osp" data-do="kortspill" data-id="${esc(x.n)}" aria-label="${esc(p[1]==='Play'?'Play '+x.n:p[1])}" title="${p[1]}">${ico(x.n)}${ic('play')}</button>`:ico(x.n)}<b class="el">${tilSpill(x.n)}</b></div>${tidFelt(x)}${merkKnapp(x)}<span>${na(x)?tag('Playing now','gr'):rek.has(x)?tag('New record','or'):''}${oktLapper(x)}<b class="okl2">${na(x)&&!delV?dur(x.m):lengde}</b></span>${slettKnapp(x)}</div>`;
+  return`<div class="ok okx${oktMrk===id?' ovm':''}" data-do="oktut" data-id="${mid(x)}" data-okt="${mid(x)}" tabindex="0" role="group" aria-label="${esc(vis(x.n))}, ${dur(x.m)}, ${klok(x.s)} to ${na(x)?'now':klokE(x)}. Enter opens it, Space shows it here"><div class="n">${p&&!na(x)?`<button class="osp" data-do="kortspill" data-id="${esc(x.n)}" aria-label="${esc(p[1]==='Play'?'Play '+vis(x.n):p[1])}" title="${p[1]}">${ico(x.n)}${ic('play')}</button>`:ico(x.n)}<b class="el">${tilSpill(x.n)}</b></div>${tidFelt(x)}${merkKnapp(x)}<span>${na(x)?tag('Playing now','gr'):rek.has(x)?tag('New record','or'):''}${oktLapper(x)}<b class="okl2">${na(x)&&!delV?dur(x.m):lengde}</b></span>${slettKnapp(x)}</div>`;
 }
 // Alle merkene står i den åpne dagen. På streken er det høyst ett.
 function oktLapper(x){const N=nyttIOkta(x),P=eoPrest(x);return(N.ramme?`<span class="okm2" data-tip="New frame\n${N.ramme[0]}">${ic('layers')}</span>`:'')+(P.length?`<span class="okm2" data-tip="${esc(P.slice(0,6).map(o=>o.n).join('\n'))}">${ic('trophy')}${P.length}</span>`:'')}
@@ -21,7 +21,7 @@ function kveldLag(k){
 }
 function kveldBoks(k){
   const S=kveldFor(k);if(S.length<2||delV||valgteS.length)return'';const a=S[0].s,b=Math.max(...S.map(x=>x.e)),m=add(S.map(x=>x.m)),G=perSpill(S),pause=Math.max(0,(b-a)/6e4-m);
-  return`<div class="kvo"><div class="t"><div><a class="kvoa" href="#kveld/${k}"><b>The whole evening</b>${ic('chevron-right')}</a><span class="m">${klok(a)} to ${S.some(pagar)?'now':klok(b)}</span></div><span class="sg">${G.slice(0,4).map(g=>ico(g[0])).join('')}</span></div><div class="kvs" aria-hidden="true">${S.map(x=>`<i style="left:${((x.s-a)/(b-a)*100).toFixed(2)}%;width:${((x.e-x.s)/(b-a)*100).toFixed(2)}%;background:${spillfarge(x.n)}"></i>`).join('')}</div><p><b>${dur(m)} in ${fl(G.length,'game')}</b>${pause>=1?` <span class="m">${dur(pause)} of breaks</span>`:''}</p></div>`;
+  return`<div class="kvo"><div class="t"><div><a class="kvoa" href="#kveld/${k}"><b>The whole evening</b>${ic('chevron-right')}</a><span class="m">${klok(a)} to ${S.some(pagar)?'now':klokE({s:a,e:b})}</span></div><span class="sg">${G.slice(0,4).map(g=>ico(g[0])).join('')}</span></div><div class="kvs" aria-hidden="true">${S.map(x=>`<i style="left:${((x.s-a)/(b-a)*100).toFixed(2)}%;width:${((x.e-x.s)/(b-a)*100).toFixed(2)}%;background:${spillfarge(x.n)}"></i>`).join('')}</div><p><b>${dur(m)} in ${fl(G.length,'game')}</b>${pause>=1?` <span class="m">${dur(pause)} of breaks</span>`:''}</p></div>`;
 }
 /* ---------- Høyreklikk ---------- */
 // Det samme på streken, i den åpne dagen og på siden for økta.
@@ -42,7 +42,7 @@ function oktRett(x){oktTilDagen(x,()=>{if(oktV!=='mnd'){oktV='';ukeOp.set(mandag
 /* ---------- Boksene ved peking ---------- */
 function oktTitt(id){
   const x=merkOkt(id);if(!x)return'';const N=nyttIOkta(x),R=[...(N.ramme?[`${N.ramme[0]} frame`]:[]),...(N.rekord?['Longest so far']:[]),...(eoPrest(x).length?[fl(eoPrest(x).length,'achievement')]:[]),...(x.k?[x.k]:[])];
-  return boksTopp(ico(x.n),esc(vis(x.n)),dur(x.m),`${klok(x.s)} to ${pagar(x)?'now':klok(x.e)}`)+boksMerker(R);
+  return boksTopp(ico(x.n),esc(vis(x.n)),dur(x.m),`${klok(x.s)} to ${pagar(x)?'now':klokE(x)}`)+boksMerker(R);
 }
 function vanligTitt(u){
   const V=vanligUke(u,UKA);if(!V)return'';const B=[...V.W].reverse().concat([[u,V.m]]),top=Math.max(1,...B.map(b=>b[1]));

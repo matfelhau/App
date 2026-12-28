@@ -10,15 +10,15 @@ function flyttSpill(s,g,n){bibGlemTid();
 const egneTimer=x=>{const n=foer(x.m)?x.m:x.n;return store.steam?.includes(n)?haand(n):!store.steam&&x.k.some(e=>e.b==='Steam')?0:foer(n)};
 const kanSlaas=(a,b)=>!!a&&!!b&&a.id!==b.id;
 function slaaSammen(a,b){
-  const før=structuredClone(store),n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store,h=egneTimer(a)+egneTimer(b);
+  const før=structuredClone(store),n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store,h=egneTimer(a)+egneTimer(b),stoppet=vsAv(n);
   s.samme={...s.samme};delete s.samme[n];for(const k in s.samme)if(G.includes(s.samme[k]))s.samme[k]=n;for(const x of G)s.samme[x]=n;
-  mkSplitt(()=>{for(const x of G)flyttSpill(s,x,n)});if(b.n!==n&&has(s.foer||{},b.n))delete s.foer[b.n];if(f+g>0)s.foer={...s.foer,[n]:f+g};if(s.haand||h){s.haand={...s.haand};for(const x of[...G,n,b.n])delete s.haand[x];if(h)s.haand[n]=h}
-  koSammen(s,[...G,b.n,n],n);for(const x of s.fullfort||[])if(G.some(q=>likt(q)===likt(x.n)))x.n=vis(n);
+  mkSplitt(()=>{for(const x of G)flyttSpill(s,x,n)});if(!stoppet)vsPaa(n);if(b.n!==n&&has(s.foer||{},b.n))delete s.foer[b.n];if(f+g>0)s.foer={...s.foer,[n]:f+g};if(s.haand||h){s.haand={...s.haand};for(const x of[...G,n,b.n])delete s.haand[x];if(h)s.haand[n]=h}
+  koSammen(s,[...G,b.n,n],n);for(const x of s.fullfort||[])if(G.some(q=>likt(q)===likt(x.n)))x.n=navnEkte(n);
   if(has(s.apps,n)&&s.apps[n].c==='Annet')s.apps[n]={...s.apps[n],c:'Spill',u:1};
-  cur=null;undone=()=>{store=før;cur=null};save();draw();say(`${a.n} is now part of ${b.n}.`,true);
+  cur=null;undone=()=>{store=før;cur=null};save();draw();say(`${visX(a)} is now part of ${visX(b)}.`,true);
 }
 function slaaSkjema(a,b){
-  $('dlg').innerHTML=`<form id="slf"><h2>Merge two games?</h2><div class="slp"><span>${spillIko(a)}<b class="el">${esc(a.n)}</b><span class="m">${spillTimer(a)}</span></span>${ic('chevron-right')}<span>${spillIko(b)}<b class="el">${esc(b.n)}</b><span class="m">${spillTimer(b)}</span></span></div><p class="m">They become one game called ${esc(b.n)}, with ${timerTekst(a.min+b.min)} in total. Time you play in either one is counted there from now on. They can’t be split again later.</p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Merge</button></div></form>`;
+  $('dlg').innerHTML=`<form id="slf"><h2>Merge two games?</h2><div class="slp"><span>${spillIko(a)}<b class="el">${esc(visX(a))}</b><span class="m">${spillTimer(a)}</span></span>${ic('chevron-right')}<span>${spillIko(b)}<b class="el">${esc(visX(b))}</b><span class="m">${spillTimer(b)}</span></span></div><p class="m">They become one game called ${esc(visX(b))}, with ${timerTekst(a.min+b.min)} in total. Time you play in either one is counted there from now on. They can’t be split again later.</p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Merge</button></div></form>`;
   $('slf').onsubmit=e=>{e.preventDefault();$('dlg').close();const x=finnSpill(a.id),y=finnSpill(b.id);if(kanSlaas(x,y)&&!venterPåFil())slaaSammen(x,y)};$('dlg').showModal();
 }
 const timerTekst=m=>m<1?'no time':m<600?dur(m):heleTimer(m);
@@ -27,7 +27,7 @@ const spillMappe=x=>{const d=x.v?.s==='ok'&&x.v.d||x.k.find(e=>e.s==='ok'&&e.d)?
 function aapneMappe(x){const d=spillMappe(x);if(!d)return;if(demo)return say('In the app on your PC, the folder would open now.');desk.childProcess.spawn('explorer.exe',[d]).on('error',e=>say('Couldn’t open the folder: '+grunn(e)))}
 // Et spill i menyen er en snarvei med adressen spill:<navn>. Den starter spillet slik Play gjør.
 function spillLenke(x){
-  const g=night()||'Games',u='spill:'+(x.m||x.n);if(store.links.some(l=>l.g===g&&/^spill:/.test(l.u)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${x.n} is already in the menu.`);
-  const l={id:uid(),n:vis(x.m||x.n),u,g},I=store.links.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0);store.links.splice(I.length>5?I[5]:store.links.length,0,l);undone=()=>{store.links=store.links.filter(y=>y.id!==l.id)};save();draw();say(`${x.n} is in the menu.`,true);
+  const g=night()||'Games',u='spill:'+(x.m||x.n);if(store.links.some(l=>l.g===g&&/^spill:/.test(l.u)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${visX(x)} is already in the menu.`);
+  const l={id:uid(),n:navnEkte(x.m||x.n),u,g},I=store.links.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0);store.links.splice(I.length>5?I[5]:store.links.length,0,l);undone=()=>{store.links=store.links.filter(y=>y.id!==l.id)};save();draw();say(`${visX(x)} is in the menu.`,true);
 }
 const startLenke=l=>{const x=medNavn(l.u.slice(6));x.v&&x.s==='ok'?startSpill(x):say(`${l.n} isn’t installed.`)};

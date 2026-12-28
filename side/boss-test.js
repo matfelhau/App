@@ -27,9 +27,9 @@ const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a
   spill(u,59);assert.equal(bossSjekk(tid(u,9)),null);
   store.days[u].a.Editor=1;foran(true);assert.equal(bossSjekk(tid(u,10)),null);assert.equal(store.boss,undefined);
   foran(false);const r=bossSjekk(tid(u,10));assert.equal(r.liv,600);nær(r.igjen,600-59*1.2);
-  store.days[u].a.A=20;assert.equal(bossSjekk(tid(u,10,4)),r);nær(bossSjekk(tid(u,10,5)).igjen,576);
-  assert.equal(store.boss.igjen,600);assert.equal(bossSjekk(tid(uke(1))),null);assert.equal(bossSjekk(tid(uke(2))),null);
-  spill(uke(3),60);const neste=bossSjekk(tid(uke(3)));assert.equal(neste.id,r.id);assert.equal(store.boss.igjen,576);nær(neste.igjen,432);
+  store.days[u].a.A=20;assert.equal(bossSjekk(tid(u,10,4)),r);nær(bossSjekk(tid(u,10,5)).igjen,529.2); // livet går aldri opp når en dag rettes
+  assert.equal(store.boss.igjen,600);assert.equal(store.boss.gitt,46.8);assert.equal(bossSjekk(tid(uke(1))),null);assert.equal(bossSjekk(tid(uke(2))),null);
+  spill(uke(3),60);const neste=bossSjekk(tid(uke(3)));assert.equal(neste.id,r.id);assert.equal(store.boss.igjen,529.2);assert.equal(store.boss.gitt,undefined);nær(neste.igjen,385.2);
 }
 {
   const {bossSjekk,store,spill,bossBytt,bossFlytt}=lag();spill(u,180);
@@ -65,7 +65,7 @@ const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a
   store.days[u]={a:{Editor:60},t:{Editor:{9:60}},f:{Editor:[32400,36000]},akt:{c:[0,36000],x:[32700,34500]}};
   assert.equal(bossSjekk(tid(u)).igjen,564); // en time aktiv, uansett nattarbeid og parallelle agenter
   store.days[u].akt={c:[0,3600]};assert.equal(bossTall(hent(u,tid(u)).L).kode,0);
-  store.days[u].ly=[0,32400,3600,0,32400,3600];assert.equal(bossSjekk(tid(u,13)).igjen,585);
+  delete store.boss;store.days[u].ly=[0,32400,3600,0,32400,3600];assert.equal(bossSjekk(tid(u,13)).igjen,585);
   store.days[u].f={Editor:[32400,34200]};store.days[u].akt={c:[34200,36000]};
   assert.equal(bossTall(hent(u,tid(u)).L).kode,0);
   store.days[u].akt={c:[32400,36000]};assert.equal(bossTall(hent(u,tid(u)).L).kode,18);
@@ -76,9 +76,41 @@ const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a
   store.skjulte=[];const r=bossSjekk(tid(u,19));assert.equal(r.hist.length,1);assert.equal(r.igjen,0);
   const kopi=JSON.parse(JSON.stringify(store.boss));renskBoss(store);assert.deepEqual(store.boss,kopi);
   assert.deepEqual(bossSjekk(tid(u,20)).hist,r.hist);
-  store.days[u].a.A=60;assert.equal(bossSjekk(tid(u,21)).hist.length,0);
+  store.days[u].a.A=60;const s=bossSjekk(tid(u,21));assert.deepEqual(s.hist,r.hist);assert.equal(s.igjen,0); // en seier står
   store.boss={...kopi,igjen:0};renskBoss(store);assert.deepEqual(store.boss,{hist:kopi.hist});
   assert.doesNotThrow(()=>bossSjekk(tid(u,22)));assert.deepEqual(store.boss.hist,kopi.hist);
+}
+{ // Slettes eller skjules et spill midt i uka, går livet verken opp eller ned, og videre spill teller som før
+  for(const slett of [true,false]){
+    const {store,spill,bossSjekk,renskBoss}=lag();spill(u,100);spill(u,100,'B',10);
+    const r=bossSjekk(tid(u,12)).igjen;
+    if(slett){delete store.days[u].a.A;store.sess=store.sess.filter(x=>x.n!=='A')}else store.skjulte=['A'];
+    nær(bossSjekk(tid(u,12,6)).igjen,r);renskBoss(store);
+    if(!slett){store.skjulte=[];nær(bossSjekk(tid(u,12,7)).igjen,r);assert.equal(store.boss.gitt,0)}
+    spill(u,50,'B',13);nær(bossSjekk(tid(u,15)).igjen,r-60);
+  }
+}
+{ // Det samme spillet borte og tilbake, runde etter runde: skaden telles én gang, også når det er spilt imellom
+  for(const måte of ['økt','type','skjul','mål']){
+    const {store,spill,bossSjekk,renskBoss,foran}=lag();spill(u,100);spill(u,100,'B',10);
+    let t=tid(u,12),r=bossSjekk(t).igjen;const sjekk=()=>bossSjekk(t+=360000).igjen;
+    for(let i=0;i<4;i++){
+      const S=store.sess,a=store.days[u].a.A;
+      if(måte==='økt'){store.sess=S.filter(x=>x.n!=='A');delete store.days[u].a.A}else if(måte==='skjul')store.skjulte=['A'];else store.apps.A=måte==='type'?'Video':'Ikke mål';
+      nær(sjekk(),r);assert(store.boss.gitt>0);renskBoss(store);
+      // Spilles det mens spillet er borte, teller den nye tiden, og den gamle er fortsatt telt.
+      if(i%2){const k=Math.round((t-from(u))/6e4)+1;foran(true);sjekk();foran(false);store.sess=[...store.sess,{s:+from(u)+k*6e4,e:+from(u)+(k+10)*6e4,n:'B',m:10}];store.days[u].a.B+=10;t+=9e5;r-=12;if(måte==='økt')S.push(store.sess.at(-1))}
+      // Den nye tiden kan også komme i samme regning som det gamle spillet.
+      if(i===3){nær(sjekk(),r);const k=Math.round((t-from(u))/6e4)+1,x={s:+from(u)+k*6e4,e:+from(u)+(k+5)*6e4,n:'B',m:5};store.sess=[...store.sess,x];S.push(x);store.days[u].a.B+=5;t+=6e5;r-=6}
+      if(måte==='økt'){store.sess=S.sort((a,b)=>a.s-b.s);store.days[u].a.A=a}else if(måte==='skjul')store.skjulte=[];else store.apps.A='Spill';
+      nær(sjekk(),r);nær(store.boss.gitt,0);
+    }
+  }
+}
+{ // Tall som alt er lagret, står når rettelsen kommer, og etter en omstart
+  const {store,spill,bossSjekk}=lag();spill(u,100);bossSjekk(tid(u,12));Object.assign(store.boss,{gitt:60,naa:420});
+  nær(bossSjekk(tid(u,12,6)).igjen,420);assert.equal(store.boss.gitt,60);
+  store.boss=JSON.parse(JSON.stringify(store.boss));spill(u,10,'A',13);nær(bossSjekk(tid(u,14)).igjen,408);assert.equal(store.boss.gitt,60);
 }
 for(const k of ['2026-03-29','2026-10-25','2026-12-31']){
   const {store,spill,bossTall,uke:hent}=lag();spill(k,60,'A',20);

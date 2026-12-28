@@ -29,7 +29,7 @@ function nsMer(n){
 function nsFeil(v){
   const l=v.toLowerCase(),fast=Object.keys(TAGS).find(x=>x.toLowerCase()===l&&TAGS[x]!=='Spill'),q=likt(v);if(!v)return null;
   if(nsAlle().length>=NSMAKS)return{t:`You have ${NSMAKS} websites already. Stop counting one of them first.`};if(fast||nsHar(v))return{t:`${fast||nsFinn(v).n} already has its own row.`};
-  if(Object.keys(store.apps).some(n=>catOf(n)==='Spill'&&(likt(n)===q||likt(vis(n))===q))||bibliotek().some(x=>navnene(x).includes(q)))return{t:'That is one of your games. Pages about it would count as the site.'};
+  if(Object.keys(store.apps).some(n=>catOf(n)==='Spill'&&(likt(n)===q||likt(navnEkte(n))===q))||bibliotek().some(x=>navnene(x).includes(q)))return{t:'That is one of your games. Pages about it would count as the site.'};
   const p=Object.keys(store.apps).find(n=>n.toLowerCase()===l);if(p)return{t:`${vis(p)} already has its own row.`};if(nsSettI)return null;
   if([...v].length<3)return{t:'Use at least 3 letters. A short name would match other pages.',se:true};
   const a=/^(?:https?:\/\/)?((?:[\w-]+\.)+)([a-z]{2,})(?:[/:?].*)?$/i.exec(v);if(a){const D=a[1].split('.').filter(Boolean),d=(D.length>1&&a[2].length===2&&/^(co|com|org|net|ac|gov)$/i.test(D.at(-1))?D.at(-2):D.at(-1)).toLowerCase();return{t:'Write the name, not the address.',se:true,d:NSFORSLAG.find(x=>x.toLowerCase().replace(/ /g,'')===d)||d[0].toUpperCase()+d.slice(1)}}
@@ -44,7 +44,7 @@ function nsTegn(){
 const nsSkrevet=()=>{const v=nsRent($('nsv').value);if(v!==nsProv){nsProv=v;nsSettI='';nsSkriv()}nsTegn()};
 function nsNy(b){
   nsProv=nsSettI='';const F=NSFORSLAG.filter(n=>!nsHar(n)&&!has(store.apps,n));
-  skjema('Count a website on its own',`<p class="m">It gets its own row, and its time leaves ${esc(vis(b))}.</p><label class="kso">${ic('globe')}<input class="in" id="nsv" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Name of the site, like Wikipedia" aria-label="Name of the site" aria-describedby="nsst"></label>${F.length?`<p class="m">Suggestions</p><div class="nsf">${F.map(n=>`<button type="button" class="bt" data-do="nsforslag" data-id="${esc(n)}" aria-pressed="false">${ico(n)}${esc(n)}</button>`).join('')}</div>`:''}<p id="nsst" class="nss m" aria-live="polite"></p>`,'Count on its own',()=>nsLagre(b));
+  skjema('Count a website on its own',`<p class="m">It gets its own row, and its time leaves ${esc(vis(b))}.</p><label class="sfl sflb">${ic('globe')}<input class="in" id="nsv" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Name of the site, like Wikipedia" aria-label="Name of the site" aria-describedby="nsst"></label>${F.length?`<p class="m">Suggestions</p><div class="nsf">${F.map(n=>`<button type="button" class="bt" data-do="nsforslag" data-id="${esc(n)}" aria-pressed="false">${ico(n)}${esc(n)}</button>`).join('')}</div>`:''}<p id="nsst" class="nss m" aria-live="polite"></p>`,'Count on its own',()=>nsLagre(b));
   $('dlg').querySelector('.bk').id='nsok';$('nsv').oninput=nsSkrevet;$('nsv').focus();$('dlg').addEventListener('close',()=>{nsProv=nsSettI='';nsSkriv()},{once:true});nsTegn();
 }
 function nsLagre(b){

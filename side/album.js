@@ -67,12 +67,12 @@ function sangTekst(a,t,d,nå){
   const x=SANGX;if(x.h==='henter')return'<div class="lyt" role="status"><span class="m">Finding the lyrics</span></div>';if(x.h==='feil')return lyrTom('wifi-off','No contact right now','The rest of the page works as usual.','<button class="bt" data-do="sangigjen">Try again</button>');
   if(x.h==='ingen')return lyrTom('search','No lyrics for this song','They may show up later.');if(x.instr&&!x.L.length&&!x.R.length)return lyrTom('music','Just music','This one has no words.');
   const med=nå&&x.L.length>0,kilde=`<p class="m snk"><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB. Nothing is saved.</span></p>`;
-  return`<div class="snlt ${med?'med':''}" ${med?'tabindex="0" role="region" aria-label="Lyrics"':''}>${(x.L.length?x.L.map(q=>q[1]):x.R).map(l=>`<p>${l?esc(l):med?'♪':'&nbsp;'}</p>`).join('')}</div>${med?'<button class="bt bk snfo" data-do="sangfolg" hidden>Back to the song</button>':''}${kilde}`;
+  return`<div class="snlt ${med?'med':''}" ${med?'tabindex="0" role="region" aria-label="Lyrics"':''}>${(x.L.length?x.L.map(q=>q[1]):x.R).map(l=>`<p>${l?esc(l):med?LYRPAUSE:'&nbsp;'}</p>`).join('')}</div>${med?'<button class="bt bk snfo" data-do="sangfolg" hidden>Back to the song</button>':''}${kilde}`;
 }
 // Neste linje venter akkurat så lenge som den skal, men aldri over et halvt sekund, som i lyrics.js.
 function sangTakt(straks=false){
   clearTimeout(sangT);const e=document.querySelector('.snlt.med'),L=SANGX?.L;if(!e||!MUS||!L?.length)return;const nå=musTid(),i=linjeNaa(L,nå);
-  if(i!==sangI||straks){const for_=sangI;sangI=i;[...e.children].forEach((p,j)=>{p.classList.toggle('na',j===i);p.classList.toggle('for',j<i);if(j===i)p.setAttribute('aria-current','true');else p.removeAttribute('aria-current')});const c=e.children[Math.max(0,i)];if(!sangFri&&c)e.scrollTo({top:c.offsetTop-e.clientHeight*.32,behavior:straks&&for_!==i||for_===-2||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  e.toggleAttribute('data-fri',sangFri);if(i!==sangI||straks){const første=sangI===-2||straks&&sangI!==i;sangI=i;lyrFokus(e,i,første,sangFri?0:.32)}if(i>=0)lyrPause(e.children[i],L[i][0],L[i+1]?.[0]??MUS.d,nå);
   const b=document.querySelector('.snfo');if(b)b.hidden=!sangFri;const n=L[i+1]?.[0];sangT=setTimeout(sangTakt,MUS.s==='spiller'&&n?Math.max(30,Math.min(500,(n-nå)*1e3+15)):500);
 }
 // Etter hver tegning: linjen står der den var, uten å rulle fra toppen.

@@ -3,7 +3,7 @@ const empty=t=>`<p class="m empty">${t}</p>`;
 const delta=(a,b)=>{if(!(b>0))return'';const p=Math.round((a/b-1)*100);return`<span class="d ${p>0?'up':''}">${p>0?'+':p<0?'−':''}${nf(Math.abs(p))}%</span>`};
 const curve=p=>p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=p[i-1],m=(x-a)*.42;return`C${a+m} ${b} ${x-m} ${y} ${x} ${y}`}).join('');
 const tag=(t,h)=>`<span class="st ${h}">${t}</span>`,bar=p=>`<u class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></u>`;
-const line=(n,v,p,s=null,ikon='',f='')=>`<div class="pr${ikon?' ik':''}"${f?` style="--pf:${f}"`:''}>${ikon}<div><b class="el">${esc(n)}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
+const line=(n,v,p,s=null,ikon='',f='')=>`<div class="pr${ikon?' ik':''}"${f?` style="--pf:${f}"`:''}>${ikon}<div><b class="el">${esc(vis(n))}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
 const kpi=a=>`<div class="kp">${a.map(([i,h,n,v,d,f,x=''])=>`<div${x?' class="kpv"':''}><h3><i class="${h}">${ic(i)}</i>${n}</h3><div class="v"><b>${v}</b>${d}</div><p class="el">${f}</p>${x}</div>`).join('')}</div>`;
 // Er det tredje leddet i et valg sant, er det bare navnet på knappen («Add a game»), og står ikke i selve listen.
 const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" aria-label="${l}"><button><selectedcontent></selectedcontent></button>${o.map(([k,n,over])=>`<option value="${esc(String(k))}" ${over?'hidden':''} ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>${ic('chevron-down')}</span>`;
@@ -31,14 +31,17 @@ function chart(f,title){
   return hdr(title,overVanlig(B,D)||(egen?`Per ${u}, ${plab()}`:`Per ${u}, last ${B.filter(b=>!b.no).length} ${u}s`),grafKnapper(velg))+(g==='m'&&!egen?enderPaa(f):'')+(FL?`<div class="lg2">${FL}</div>`:'')+(D.G.v==='l'?grafListe(B,null,[egen?plab():{d:'Day',u:'Week',m:'Month'}[g]]):gtLinje(B,D)+(gtFire(B,D)||plot(B,{d:'dag',u:'the week before',m:'the month before'}[g],g==='d'?pcMerke(B,D.x,m=>100-m/plotTopp(B,D)*100):'',Object.assign(D,{topp}))))+zoomStripe(f);
 }
 const klok=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+// Når en økt sluttet. Varte den et døgn eller mer, står datoen også, ellers ser den ut som noen timer.
+const klokE=x=>klok(x.e)+(x.e-x.s>=864e5?' on '+fmt(x.e,SH):'');
 const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<1440?dur(m)+' ago':fmt(t,SH)};
 const near=k=>k<=0?'Today':k===1?'Yesterday':fmt(dayAt(k),dayAt(k).getFullYear()===new Date().getFullYear()?SH:{...SH,year:'numeric'}),nearT=t=>near(-until(key(t)));
 const playing=()=>cur&&catOf(cur.n)==='Spill'?cur:null;
 const nowMin=()=>{const o=store.sess.findLast(x=>x.n===cur.n);return!demo&&o&&Date.now()-o.e<GAP?o.m:(Date.now()-cur.s)/6e4};
 const night=()=>[...new Set(store.links.map(l=>l.g))].find(g=>/spill|game/i.test(g));
 const nightBtn=()=>{const q=night();return q?`<span class="ikr">${store.links.filter(l=>l.g===q).slice(0,4).map(l=>`<button data-do="open" data-id="${l.id}" aria-label="Open ${esc(l.n)}" title="Open ${esc(l.n)}">${lenkeIko(l)}</button>`).join('')}</span><button class="bt bk" data-do="group" data-id="${esc(q)}">${ic('play')}Start ${esc(vis(q).toLowerCase())}</button>`:''};
-const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Playing now</span><b class="el">${esc(G.n)}</b></div><span class="m">${dur(nowMin())}</span>${oktLinje(G.n,nowMin())}</div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Last played</span><b class="el">${esc(l.n)}</b></div><span class="m">${since(l.e)}</span></div>`:''};
-const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',perf&&pcTid()?pcTid():info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">See more</button>':'')+(perf?pcLinje('Processor',perf.c+'%',1,perf.c)+(perf.g===null?line('Graphics card','–',0):pcLinje('Graphics card',perf.g+'%',2,perf.g))+pcLinje('Memory',perf.r+'%',3,perf.r)+(D?diskLinje(...D):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))};
+const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Playing now</span><b class="el">${esc(vis(G.n))}</b></div><span class="m">${dur(nowMin())}</span>${oktLinje(G.n,nowMin())}</div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Last played</span><b class="el">${esc(vis(l.n))}</b></div><span class="m">${since(l.e)}</span></div>`:''};
+const pcMaalere=()=>pcLinje('Processor',perf.c+'%',1,perf.c)+(perf.g===null?line('Graphics card','–',0):pcLinje('Graphics card',perf.g+'%',2,perf.g))+pcLinje('Memory',perf.r+'%',3,perf.r);
+const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',perf&&pcTid()?pcTid():info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">See more</button>':'')+(perf?pcMaalere()+(D?diskLinje(...D):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))};
 const NOSES='Games from Steam, Epic, Xbox and Riot show up here by themselves.';
 // Alle merkene for type er like brede, bredt nok til det lengste navnet, så pilene står rett under hverandre.
 let typB=['',0];

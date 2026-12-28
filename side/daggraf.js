@@ -8,17 +8,34 @@ function dagBorte(k){
 }
 const borteSum=k=>add(dagBorte(k).map(([a,b])=>(b-a)*60));
 function borteLag(k,P){
-  let sist=-99;return dagBorte(k).map(([a,b])=>{const v=P(a),w=P(b)-v,m=(b-a)*60,midt=v+w/2;if(w<.15)return'';const t=midt-sist>9;if(t)sist=midt;return`<div class="dgpa" style="left:${v}%;width:${w}%">${t?`<span>${dur(m)}</span>`:''}</div>`}).join('');
+  let sist=-99;return dagBorte(k).map(([a,b])=>{const d=dayAt(k),v=P(dagTime(d,+d+a*36e5)),w=P(dagTime(d,+d+b*36e5))-v,m=(b-a)*60,midt=v+w/2;if(w<.15)return'';const t=midt-sist>9;if(t)sist=midt;return`<div class="dgpa" style="left:${v}%;width:${w}%">${t?`<span>${dur(m)}</span>`:''}</div>`}).join('');
 }
 /* ---------- Båndet under grafen ---------- */
-const dgBand=(k,P)=>zbStykker(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v;return w<.25?'':`<div class="tmb blokk" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${ico(x.n)}</div>`}).join('');
+const dgBand=(k,P)=>zbKlokke(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v,s=catOf(x.n)==='Spill'&&gameSess().find(o=>o.n===x.n&&o.m>=1&&o.s<x.e&&o.e>x.s);return w<.25?'':`<div class="tmb blokk" ${s?`role="button" tabindex="0" aria-label="${esc(vis(x.n))}, open the session" data-s="${s.s}" data-n="${esc(x.n)}"`:''} style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${ico(x.n)}</div>`}).join('');
 // Alt du brukte i en time, til boksen ved peking.
 const dgTime=(T,i)=>{return tipListe(T.map(([n,o])=>[n,Math.min(120,o[i]||0)]).sort((a,b)=>b[1]-a[1]))};
 /* ---------- Dra over et stykke ---------- */
 // dagStykke er [fra, til] i timer, eller null. Den følger ikke med til en annen dag.
 let dagStykke=null,dsFra=null,dsStopp=false;
 // Sekunder fra midnatt til et klokkeslett. De to dagene klokken stilles, er det ikke det samme som timen ganger 3600.
-const dagSek=(k,h)=>{const d=dayAt(k);return(new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(h),0,Math.round(h%1*3600))-d)/1e3};
+const dagSek=(k,h)=>{const d=k instanceof Date?k:dayAt(k);return(new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(h),0,Math.round(h%1*3600))-d)/1e3};
+// Mellom klokkens timer og faktiske tidspunkt. Ved to like klokkeslett kan
+// økten vi trykket på fortelle hvilken av de to timene det er.
+function dagPunkt(k,h,ref){
+  const d=k instanceof Date?k:dayAt(k),t=+d+dagSek(d,h)*1000;
+  if(!Number.isFinite(ref))return t;
+  const a=new Date(t),b=new Date(ref),u=t+(b.getTimezoneOffset()-a.getTimezoneOffset())*60000;
+  return dagTime(d,u)===dagTime(d,t)?u:t
+}
+function dagTime(k,t){
+  const d=k instanceof Date?k:dayAt(k);
+  return (t-d+(d.getTimezoneOffset()-new Date(t).getTimezoneOffset())*60000)/36e5
+}
+function dagTreff(k,h,[s,e]){
+  const a=dagPunkt(k,h),b=dagPunkt(k,h+1);
+  return b>a&&b>s&&a<e
+}
+
 function stykkeProg(k,a,b){
   const M=new Map,D=store.days[key(dayAt(k))]||{},ok=n=>catOf(n)!==HIDE&&(!filt||catOf(n)===filt);
   if(zbKjent(k)){const A=dagSek(k,a),B=dagSek(k,b);for(const n in D.f)if(ok(n)){let s=0;const L=D.f[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(B,L[i+1])-Math.max(A,L[i]));if(s>=30)M.set(n,s/60)}}
@@ -29,8 +46,8 @@ const dsLag=P=>{if(!dagStykke)return'';const[a,b]=dagStykke,v=P(a),h=P(b);return
 const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagSek(k,dagStykke[1])-dagSek(k,dagStykke[0]))/60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
 // Klokka under musa. Helt ute i kanten er det hele den første eller den siste timen.
 function dsTid(x){
-  const p=document.querySelector('.dgr #plot');if(!p)return null;const r=p.getBoundingClientRect(),C=p.querySelectorAll('.col[data-t]'),f=+C[0].dataset.t,n=C.length-1,q=(x-r.left)/r.width,nå=dagK()?24:zbNaa()/3600;
-  return Math.max(f,Math.min(nå,q<=.004?f:q>=.996?f+n+1:Math.round((q*n+f+.5)*12)/12));
+  const p=document.querySelector('.dgr #plot');if(!p)return null;const{f,til,q,t}=dagKlokke(p,x),nå=dagK()?24:zbNaa()/3600;
+  return Math.max(f,Math.min(nå,q<=.004?f:q>=.996?til:Math.round(t*12)/12));
 }
 document.addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.dgr #plot')?.querySelector('.col[data-t]')||e.target.closest('button')||!kjentTime(dagK()))return;dsFra={x:e.clientX,t:dsTid(e.clientX),d:false};dsStopp=false});
 addEventListener('pointermove',e=>{
@@ -53,8 +70,8 @@ const festLeg=k=>{const n=dgFest();if(!n)return'';const m=kjentTime(k)&&mins(k,'
 /* ---------- Minutt for minutt ---------- */
 // Én rad for hver time, med seksti ruter. Det du har festet, står klart, og resten blekt.
 function dgMinutt(k){
-  const L=zbStykker(k);if(!L.length)return'<p class="tomt">'+(kjentTime(k)?'Nothing of this kind that day':'Only the hours were tracked back then, not the programs')+'</p>';
-  const nå=k?86400:zbNaa(),a=Math.floor(L[0].a/3600),b=Math.min(23,Math.floor(((k?L.at(-1).b:nå)-1)/3600)),F=dgFest(),harF=F&&L.some(x=>x.n===F),H=hver(k);
+  const L=zbKlokke(k);if(!L.length)return'<p class="tomt">'+(kjentTime(k)?'Nothing of this kind that day':'Only the hours were tracked back then, not the programs')+'</p>';
+  const nå=k?86400:zbNaa(),a=Math.floor(L[0].a/3600),b=Math.min(23,Math.floor(((k?L.reduce((b,x)=>Math.max(b,x.b),0):nå)-1)/3600)),F=dgFest(),harF=F&&L.some(x=>x.n===F),H=hver(k);
   return`<div class="dgm ${harF?'fest':''}"><div class="dgx" aria-hidden="true"><s></s><p>${[0,15,30,45].map(m=>`<span>:${p2(m)}</span>`).join('')}</p><b></b></div>${Array.from({length:b-a+1},(_,i)=>{const h=a+i,s=h*3600,m=filt?Math.min(60,add(progTimer(k).filter(([n])=>catOf(n)===filt).map(([,o])=>o[h]||0))):Math.min(60,H[h]||0);
     return`<div class="dgq"><s>${p2(h)}</s><p>${L.filter(x=>x.a<s+3600&&x.b>s).map(x=>{const v=Math.max(0,x.a-s)/36,w=Math.min(3600,x.b-s)/36-v,g=catOf(x.n)==='Spill'&&medNavn(x.n),bi=g&&staaBilde(g);if(g)VIST.set(g.id,g);return`<i class="${x.n===F?'med':''}" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${bi?`<span class="bi" data-stp="${esc(g.id)}"></span>`:''}${w>7?ico(x.n):''}</i>`}).join('')}${!k&&h===b?`<u style="left:${(nå-s)/36}%"></u>`:''}</p><b>${dur(m)}</b></div>`}).join('')}</div>`;
 }
@@ -68,13 +85,13 @@ function dgLike(k){
     const R=[...D].sort((a,b)=>sp(b)-sp(a)||a-b),M=Math.max(1,...R.map(sp)),nr=R.indexOf(k);
     return`<div class="dgd rk">${R.map((d,i)=>{let v=0;const m=sp(d),mot=i&&d===k?Math.ceil(sp(R[i-1])-m):0;return`<div class="${d===k?'jeg':''}"><button data-do="dagv" data-id="${key(dayAt(d))}"><em>${i+1}</em>${navn(d)}</button><p>${rank(group(d,d,'c:Spill','a')).filter(x=>x[1]>=1).map(([n,q])=>{const w=q/M*100,h=felt({n,m:q},v,w);v+=w;return h}).join('')}${mot?`<span style="left:${v}%">${dur(mot)} to number ${nr}</span>`:''}</p><b>${dur(m)}</b></div>`}).join('')}</div>`;
   }
-  const S=D.map(d=>[d,zbStykker(d)]),A=S.flatMap(x=>x[1]);if(!A.length)return empty(`Nothing of this kind on these ${W}s.`);
+  const S=D.map(d=>[d,zbKlokke(d)]),A=S.flatMap(x=>x[1]);if(!A.length)return empty(`Nothing of this kind on these ${W}s.`);
   const a=Math.floor(Math.min(...A.map(x=>x.a))/3600),b=Math.max(a+1,Math.ceil(Math.max(...A.map(x=>x.b),k?0:zbNaa())/3600)),P=s=>(s/3600-a)/(b-a)*100,st=[1,2,3,4,6].find(s=>(b-a)/s<=8)||6,M=[];for(let h=a;h<b;h+=st)M.push(h);
   return`<div class="dgd"><div class="dgx" aria-hidden="true"><s></s><p>${M.map(h=>`<span style="left:${P(h*3600)}%">${p2(h)}</span>`).join('')}</p><b>${filt?FT[filt]:'Games'}</b></div>${S.map(([d,L])=>`<div class="${d===k?'jeg':''}"><button data-do="dagv" data-id="${key(dayAt(d))}">${navn(d)}</button><p>${L.map(x=>felt(x,P(x.a),P(x.b)-P(x.a))).join('')}${d===k&&!k?`<u style="left:${P(zbNaa())}%"></u>`:''}</p><b>${dur(mins(d,'c:'+(filt||'Spill')))}</b></div>`).join('')}</div>`;
 }
 const dgLenVelg=()=>`<div class="ss dglv" role="group" aria-label="How to sort them">${[['','By the clock'],['l','Longest first']].map(([i,t])=>`<button data-do="dglen" data-id="${i}" aria-pressed="${dgLen===i}">${t}</button>`).join('')}</div>`;
 // De to visningene som ikke er en kurve.
-const DGEGNE={minutt:[k=>{const m=Math.round(mins(k,filt?'c:'+filt:'')),a=zbStykker(k)[0];return`${fl(m,'minute')}${filt?' of '+FT[filt].toLowerCase().replace('ai','AI'):''}${a?` since ${zbKl(a.a)}`:''}${k?'':', and counting'}`},dgMinutt],like:[k=>`${k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}, and the ${ukedag(k)}s before it`,k=>dgLenVelg()+dgLike(k)]};
+const DGEGNE={minutt:[k=>{const m=Math.round(mins(k,filt?'c:'+filt:'')),a=zbKlokke(k)[0];return`${fl(m,'minute')}${filt?' of '+FT[filt].toLowerCase().replace('ai','AI'):''}${a?` since ${zbKl(a.a)}`:''}${k?'':', and counting'}`},dgMinutt],like:[k=>`${k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}, and the ${ukedag(k)}s before it`,k=>dgLenVelg()+dgLike(k)]};
 const dagFormer=k=>[['','Hours'],['dogn','Whole day'],['sum','Added up'],['minutt','Minutes'],['like',ukedag(k)+'s'],['lop','Race'],['bilde','Pictures']];
 /* ---------- Hopp i dagene ---------- */
 // Alle dagene som en stripe over kalenderen, fra to uker etter den første. Den kan også styres med piltastene.

@@ -40,7 +40,7 @@ const prikkTitt=b=>{const R=rank(group(b,b,'c:Spill','a')).filter(x=>x[1]>=1);re
 function bruktNaar(k,n){
   const kl=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),S=store.sess.filter(s=>s.n===n&&s.m>=1&&s.e>+dayAt(k)&&s.s<+dayAt(k-1)),åpen=!k&&cur?.n===n;let fra='',til='',slutt=0;
   if(S.length){const a=Math.min(...S.map(s=>s.s)),b=Math.max(...S.map(s=>s.e));fra=a<+dayAt(k)?'00:00':kl(a);til=kl(Math.min(b,+dayAt(k-1)-1));slutt=b}
-  else{const o=Object.fromEntries(progTimer(k))[n];if(!o)return'';const T=Object.keys(o).map(Number).filter(i=>(o[i]||0)>=1).sort((a,b)=>a-b);if(!T.length)return'';fra=p2(T[0])+':00';const i=T.at(-1),nå=new Date();slutt=!k&&i===nå.getHours()?0:+dayAt(k)+(i+1)*36e5;til=slutt?p2((i+1)%24)+':00':''}
+  else{const o=Object.fromEntries(progTimer(k))[n];if(!o)return'';const T=Object.keys(o).map(Number).filter(i=>(o[i]||0)>=1).sort((a,b)=>a-b);if(!T.length)return'';fra=p2(T[0])+':00';const i=T.at(-1),nå=new Date();slutt=!k&&i===nå.getHours()?0:dagPunkt(k,i+1);til=slutt?p2((i+1)%24)+':00':''}
   if(åpen)return`Since ${fra}, open now`;if(!til)return`Since ${fra}`;const g=Math.round((Date.now()-slutt)/6e4);return`${fra} to ${til}${k||g<1?'':`, ${g<60?`${g} min`:fl(Math.floor(g/60),'hour')} ago`}`;
 }
 function radTitt(n){
@@ -48,7 +48,7 @@ function radTitt(n){
   const x=samling().find(x=>x.n===n),lang=paaLengeTitt('a:'+n,k);
   return pekBoks(n,{under:'',linje:b,tall:[k?[fmt(dayAt(k),{day:'numeric',month:'short'}),pekTid(mins(k,'a:'+n))]:['Today',pekTid(mins(0,'a:'+n))],['Last 7 days',pekTid(span(k+6,k,'a:'+n))],v===null?['All time',dur(x?.m||span(age(),0,'a:'+n))]:[`A usual ${fmt(dayAt(k),{weekday:'short'})}`,dur(v)]],D:PEKB.map(q=>mins(k+q,'a:'+n)),L:pekDager(k),idag:6,mer:lang});
 }
-TITT.push(['button.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest]);
+TITT.push(['button.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest,true]);
 /* ---------- Økta i grafen ---------- */
 // Trykk på et farget felt viser økta. Utenfor feltene velger trykket timen, som før.
 function oktBoks(e,s){
@@ -79,7 +79,7 @@ function mestListe(k){
   const topp=st?dsTopp(k,D):time?hdr(`${p2(timeV)}:00 to ${p2((timeV+1)%24)}:00`,`${dur(hver(k)[timeV])} on the PC`,'<button class="bt" data-do="time" data-id="-1">Whole day</button>'):hdr(`<a href="#pc-tid" data-tip="Open PC time">${filt?`Most used ${{Spill:'games',AI:'AI'}[filt]}`:'Most used'}</a>`,'',filt?'':velg);
   const bort=oppRed?Object.keys(store.mestbort||{}).filter(mestBort):[],vist=bort.length?`<div class="mbo"><span class="m">Hidden here</span>${bort.map(n=>`<button class="bt liten" data-do="mestvis" data-id="${esc(n)}">Show ${esc(vis(n))}</button>`).join('')}</div>`:'';
   if(typer){const T=typeListe(k);return{L:[],h:topp+(T?`<div class="tyl">${T}</div>`:empty('The programs you use show up here.'))+vist}}
-  return{L,h:topp+(L.length?`${time?'':`<div class="muh"><span>${dagTil>=0?`By ${p2(dagTil)}:00`:k?fmt(dayAt(k),SH):'Today'}</span><button data-do="mestkol" data-id="${V?1:''}" aria-haspopup="menu" aria-label="Sort by, ${KOL[lang?valg==='30'?30:7:valg]}">${KOL[lang?valg==='30'?30:7:valg]}${ic('chevron-down')}</button></div>`}<div class="mu ${time?'en':''}">${R.map(rad).join('')}</div>${rest.length?`<a class="mre" href="#pc-tid"><span class="ik">${rest.slice(0,2).map(x=>ico(x[0])).join('')}</span><span>Everything else, ${fl(rest.length,'program')}</span><b>${dur(add(rest.map(x=>x[1])))}</b></a>`:''}${!k&&!time&&dagTil<0?pleierDel(L):''}`:empty(st&&kjentTime(k)?'You were away from the PC then.':time&&!kjentTime(k)?'MAYA didn’t keep track of each program by the hour back then, only the total.':rest.length?'Everything you used today is hidden from this list.':'The programs you use show up here.'))+vist};
+  return{L,h:topp+(L.length?`${time?'':`<div class="muh"><span>${dagTil>=0?`By ${p2(dagTil)}:00`:k?fmt(dayAt(k),SH):'Today'}</span><button data-do="mestkol" data-id="${V?1:''}" aria-haspopup="menu" aria-label="Sort by, ${KOL[lang?valg==='30'?30:7:valg]}">${KOL[lang?valg==='30'?30:7:valg]}${ic('chevron-down')}</button></div>`}<div class="mu ${time?'en':''}">${R.map(rad).join('')}</div>${rest.length?`<a class="mre" href="#pc-tid"><span class="ik">${rest.slice(0,2).map(x=>ico(x[0])).join('')}</span><span>Everything else, ${fl(rest.length,'program')}</span><b>${dur(add(rest.map(x=>x[1])))}</b></a>`:''}`:empty(st&&kjentTime(k)?'You were away from the PC then.':time&&!kjentTime(k)?'MAYA didn’t keep track of each program by the hour back then, only the total.':rest.length?'Everything you used today is hidden from this list.':'The programs you use show up here.'))+vist};
 }
 // Høyreklikk på en rad: ta den ut av listen, eller bytt type.
 const mestSkjul=(n,v)=>{const før=store.mestbort;store.mestbort={...før,[n]:v};undone=()=>store.mestbort=før;save();draw();say(`${vis(n)} is hidden from this list${v==='alltid'?'. Get it back with Edit':v===key(Date.now())?' today':' for a week'}. The time still counts.`,true)};

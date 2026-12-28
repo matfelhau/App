@@ -113,7 +113,7 @@ function mestStrek(n,m,mest,I){
   const e=pB(),N=len();if(N>=30||peri?.m||/^(mnd|aar)$/.test(peri?.v||'')){const a=Math.min(e+N-1,Math.max(0,age())),S=Array(7).fill(0),C=Array(7).fill(0);for(let k=a;k>=e;k--){const d=(dayAt(k).getDay()+6)%7;S[d]+=mins(k,'a:'+n);C[d]++}const M=S.map((s,i)=>s/Math.max(1,C[i])),T=Math.max(1,...M);
     return`<u class="tsu" role="img" aria-label="Most on ${fmt(new Date(2024,0,1+M.indexOf(Math.max(...M))),{weekday:'long'})}s">${M.map((v,i)=>`<i style="--u:${Math.round(12+v/T*88)}%" data-tip="${fmt(new Date(2024,0,1+i),{weekday:'long'})}s\n${v>=1?dur(v):'Nothing'}\ton average"><s aria-hidden="true">${WD[i][0]}</s></i>`).join('')}</u>`}
   const S=I.filter(x=>x.n===n).sort((a,b)=>a.s-b.s),R=[];let rest=m;for(const x of S){const v=Math.min(rest,x.m);if(v<=0)break;rest-=v;const s=R.at(-1);if(s&&(s.v/mest<.017||v/mest<.017)){s.v+=v;s.L.push(x)}else R.push({v,L:[x]})}
-  return`<u class="bar tsd">${R.map(r=>`<i style="width:${(r.v/mest*100).toFixed(2)}%" data-tip="${esc(r.L.length>1?`${fl(r.L.length,'session')}\n${fmt(r.L[0].s,{weekday:'long',...SH})}\t${dur(r.v)}`:`${fmt(r.L[0].s,{weekday:'long',...SH})}\n${klok(r.L[0].s)}–${klok(r.L[0].e)}\t${dur(r.L[0].m)}`)}"></i>`).join('')}${rest>=1?`<i style="width:${(rest/mest*100).toFixed(2)}%"></i>`:''}</u>`;
+  return`<u class="bar tsd">${R.map(r=>`<i style="width:${(r.v/mest*100).toFixed(2)}%" data-tip="${esc(r.L.length>1?`${fl(r.L.length,'session')}\n${fmt(r.L[0].s,{weekday:'long',...SH})}\t${dur(r.v)}`:`${fmt(r.L[0].s,{weekday:'long',...SH})}\n${klok(r.L[0].s)}–${klokE(r.L[0])}\t${dur(r.L[0].m)}`)}"></i>`).join('')}${rest>=1?`<i style="width:${(rest/mest*100).toFixed(2)}%"></i>`:''}</u>`;
 }
 const sortKnapp=()=>`<button class="bt ikon" data-do="tssort" aria-haspopup="menu" aria-label="Sort" title="Sort">${ic('sorter')}</button>`;
 function tsMeny(e,V){
@@ -129,9 +129,9 @@ document.addEventListener('drop',e=>{const m=tsMaal(e),n=tsDrar;if(!m)return;e.p
 function tsSlutt(){if(!tsDrar)return;tsDrar=drar='';tsRydd();document.querySelector('.msp.drar')?.classList.remove('drar')}
 document.addEventListener('dragend',tsSlutt);
 /* ---------- Stripen med alt som er målt ---------- */
-// Rammen er det grafen viser. Dra i midten for å flytte den, og i kantene for å se flere eller færre dager.
+// På Time and stats vises den når grafen er stor, eller når du har zoomet, så du kommer ut igjen. Rammen er det grafen viser. Dra i midten for å flytte den, og i kantene for å se flere eller færre dager.
 function zoomStripe(f){
-  const n=age()+1,L=len(),e=pB();if(n<8&&!zoom||n<3||page!=='spill'&&!zoom)return'';const g=Math.max(1,Math.ceil(n/120)),A=[];for(let k=n-1;k>=0;k-=g){const b=Math.max(0,k-g+1);A.push(span(k,b,f)/(k-b+1))}
+  const n=age()+1,L=len(),e=pB();if(n<3||!zoom&&(n<8||page!=='spill'||!grafStor))return'';const g=Math.max(1,Math.ceil(n/120)),A=[];for(let k=n-1;k>=0;k-=g){const b=Math.max(0,k-g+1);A.push(span(k,b,f)/(k-b+1))}
   const M=Math.max(1,...A),P=A.map((m,i)=>[i/Math.max(1,A.length-1)*100,94-m/M*82]),l=Math.min(L,n-e),v=(n-e-l)/n*100,w=l/n*100,mn=t=>fmt(t,{month:'short',...(dayAt(n-1).getFullYear()===new Date().getFullYear()?{day:'numeric'}:{year:'numeric'})}),bred=n>45;
   return`<div class="zst"><div class="zsl" data-zoom="${n}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(P)}L100 100L0 100Z"/><path d="${curve(P)}"/></svg><div class="zsw" id="zsw" tabindex="0" role="slider" aria-label="The days in the graph" aria-valuemin="0" aria-valuemax="${n-1}" aria-valuenow="${n-1-e}" aria-valuetext="${esc(plab())}" style="left:${v}%;width:${w}%"><i data-kant="v"></i><i data-kant="h"></i></div></div>${zoom?'<button class="bt" data-do="zoomut">Zoom out</button>':''}<div class="zsd" aria-hidden="true"><span>${mn(dayAt(n-1))}</span>${bred?`<span>${mn(dayAt(Math.round(n*2/3)))}</span><span>${mn(dayAt(Math.round(n/3)))}</span>`:''}<span>Today</span></div></div>`;
 }

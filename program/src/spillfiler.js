@@ -7,8 +7,8 @@ module.exports=d=>{
   // Spill fra Xbox har ikonene som egne bilder. Navnet på dem står i MicrosoftGame.config, og filen kan ha størrelsen lagt til i navnet.
   const xbox=async m=>{
     let t;try{t=await fs.promises.readFile(ekte(P.join(m,'MicrosoftGame.config')),'utf8')}catch{return null}
-    const s=/<ShellVisuals\b[^>]*>/i.exec(t.replace(/<!--[\s\S]*?-->/g,''))?.[0]||'';
-    for(const a of['Square480x480Logo','Square150x150Logo','StoreLogo','Square44x44Logo']){const n=new RegExp('\\b'+a+'\\s*=\\s*"([^"]{1,200})"','i').exec(s)?.[1].replace(/&amp;/g,'&').replace(/\//g,'\\');if(!n||!/\.png$/i.test(n)||/^\\|[<>:"|?*%]|(^|\\)\.\.(\\|$)/.test(n))continue;
+    const s=/<ShellVisuals\b(?:"[^"]*"|'[^']*'|[^>"'])*>/i.exec(t.replace(/<!--[\s\S]*?-->/g,''))?.[0]||'';
+    for(const a of['Square480x480Logo','Square150x150Logo','StoreLogo','Square44x44Logo']){const n=new RegExp('\\b'+a+'\\s*=\\s*(["\'])(.{1,200}?)\\1','i').exec(s)?.[2].replace(/&amp;/g,'&').replace(/\//g,'\\');if(!n||!/\.png$/i.test(n)||/^\\|[<>:"|?*%]|(^|\\)\.\.(\\|$)/.test(n))continue;
       for(const f of[n,...[200,400,150,125,100].map(k=>n.replace(/\.png$/i,`.scale-${k}.png`))])try{const p=ekte(P.join(m,f));if((await fs.promises.stat(p)).size>3e6)continue;const i=nativeImage.createFromBuffer(await fs.promises.readFile(p));if(i.isEmpty())continue;return(i.getSize().width>256?i.resize({width:256,quality:'best'}):i).toDataURL()}catch{}}
     return''};
   // Ellers er det programfilen i mappen som ligner mest på navnet til spillet. Høyst tre mapper ned og 300 mapper i alt.

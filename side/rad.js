@@ -15,7 +15,7 @@ function radSpill(){
 // Dra et spill til en ny plass. Sto det et festet spill der, bytter de to plass.
 function radFlytt(fra,til){
   const V=radSpill(),a=V.find(r=>r.i===fra),b=V.find(r=>r.i===til);if(!a||fra===til||til<0||til>=PLASSER)return;const før=store.rad,F=radFest(),l=navnene(a.x);
-  F.forEach((n,i)=>{if(n&&l.includes(likt(n)))F[i]=null});if(b?.hva==='fest')F[fra]=F[til];else if(F[fra]&&!b)F[fra]=null;F[til]=vis(a.x.m||a.x.n);store.rad=F;undone=()=>store.rad=før;save();draw();say(`${a.x.n} stays in that spot.`,true);
+  F.forEach((n,i)=>{if(n&&l.includes(likt(n)))F[i]=null});if(b?.hva==='fest')F[fra]=F[til];else if(F[fra]&&!b)F[fra]=null;F[til]=navnEkte(a.x.m||a.x.n);store.rad=F;undone=()=>store.rad=før;save();draw();say(`${visX(a.x)} stays in that spot.`,true);
 }
 function radLoss(i){const før=store.rad,F=radFest(),n=F[i];if(!n)return;F[i]=null;store.rad=F.some(Boolean)?F:undefined;undone=()=>store.rad=før;save();draw();say(`${vis(n)} is no longer pinned.`,true)}
 function dineSpill(stor=false){
@@ -25,7 +25,7 @@ function dineSpill(stor=false){
   return`<section>${hdr('Your games','','<button class="bt" data-do="alespill">All games</button>')}<div class="lg3 fire rad">${R.map(kort).join('')}</div></section>`;
 }
 // Det samme fra menyen, for den som ikke drar med musen.
-const radMeny=e=>{const k=e?.closest?.('[data-rad]');if(!k)return[];const i=+k.dataset.rad,P=radFest(),V=radSpill();return[...(V.some(r=>r.i===i-1)?[['Move left',()=>radFlytt(i,i-1)]]:[]),...(V.some(r=>r.i===i+1)?[['Move right',()=>radFlytt(i,i+1)]]:[]),V.find(r=>r.i===i)?.hva==='fest'?['Unpin',()=>radLoss(i)]:['Keep in this spot',()=>{const x=V.find(r=>r.i===i).x;P[i]=vis(x.m||x.n);store.rad=P;save();draw()}]]};
+const radMeny=e=>{const k=e?.closest?.('[data-rad]');if(!k)return[];const i=+k.dataset.rad,P=radFest(),V=radSpill();return[...(V.some(r=>r.i===i-1)?[['Move left',()=>radFlytt(i,i-1)]]:[]),...(V.some(r=>r.i===i+1)?[['Move right',()=>radFlytt(i,i+1)]]:[]),V.find(r=>r.i===i)?.hva==='fest'?['Unpin',()=>radLoss(i)]:['Keep in this spot',()=>{const x=V.find(r=>r.i===i).x;P[i]=navnEkte(x.m||x.n);store.rad=P;save();draw()}]]};
 let radFra=-1;
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-rad]');if(!k)return;if(venterPåFil())return e.preventDefault();radFra=+k.dataset.rad;drar='rad';tip.hidden=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');k.classList.add('drar')});
 document.addEventListener('dragover',e=>{const k=radFra>=0&&e.target.closest?.('[data-rad]');document.querySelectorAll('.hit').forEach(x=>x!==k&&x.classList.remove('hit'));if(!k)return;e.preventDefault();if(+k.dataset.rad!==radFra)k.classList.add('hit')});

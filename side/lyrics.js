@@ -18,11 +18,25 @@ function lyrBredde(paa){
 }
 const lyrKnapper=()=>`<span class="lyh">${lyrPlass()?`<button class="bt ikon" data-do="lyrbytt" aria-label="${store.lyrside?'Show in a small box':'Keep on the right side'}" title="${store.lyrside?'Show in a small box':'Keep on the right side'}">${ic(store.lyrside?'picture-in-picture-2':'panel-right')}</button>`:''}<button class="bt ikon" data-do="lyrlukk" aria-label="Close" title="Close">${ic('x')}</button></span>`;
 const lyrTom=(i,h,t,k='')=>`<div class="lyt">${ic(i)}<b>${h}</b><span class="m">${t}</span>${k}</div>`,lyrKan=()=>!!MUS?.k[3]&&MUS.d>0;
+// Pauser i sangen er tre prikker, som fylles til det synges igjen.
+const LYRPAUSE='<span class="lyp" role="img" aria-label="Music"><i></i><i></i><i></i></span>';
+function lyrPause(e,fra,til,nå){const P=e?.querySelectorAll('.lyp i');if(P?.length)P.forEach((p,j)=>p.style.setProperty('--f',Math.max(0,Math.min(1,(nå-fra)/Math.max(.5,til-fra)*3-j)).toFixed(2)))}
+// Linjen som synges er skarp, resten er svakere og mer uskarpt jo lenger unna. Brukes også av siden for en sang (album.js). Alle linjer har samme skrift og skaleres, så ingenting brytes om når linjen skifter.
+function lyrFokus(l,i,straks,topp){
+  const E=l.children,m=Math.max(0,i);if(straks)l.classList.add('hopp');
+  for(let k=0;k<E.length;k++){const e=E[k],d=Math.abs(k-m);e.style.setProperty('--d',Math.min(6,d));e.classList.toggle('na',k===i);e.classList.toggle('for',k<i);e.classList.toggle('fk',d>0&&d<25);if(k===i)e.setAttribute('aria-current','true');else e.removeAttribute('aria-current')}
+  if(topp)lyrGli(l,E[m],topp,straks);if(straks){void l.offsetWidth;l.classList.remove('hopp')}
+}
+// Siden rulles med en gang, og linjene glir etter på rad. Står stille når Windows har slått av bevegelser, og når et spill er åpent.
+function lyrGli(l,e,topp,straks){
+  if(!e)return;const fra=l.scrollTop,h=l.clientHeight;l.scrollTo({top:e.offsetTop-h*topp,behavior:'instant'});const ny=l.scrollTop,dy=Math.max(-h,Math.min(h,ny-fra));if(straks||Math.abs(dy)<1||playing()||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const E=[...l.children],m=E.indexOf(e),S=E.map((c,k)=>[c,k,c.offsetTop]).filter(x=>x[2]>ny-h&&x[2]<ny+h*2);for(const[c,k]of S)c.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:800,delay:45*Math.max(0,Math.min(8,k-m+1)),easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards',composite:'add'});
+}
 function lyrInnhold(){
   if(teksth==='feil')return[lyrTom('wifi-off','No contact right now','The song keeps playing.','<button class="bt" data-do="lyrigjen">Try again</button>'),''];
   if(teksth==='ingen')return[lyrTom('search','No lyrics for this song','They may show up later.',`<button class="bt" data-do="musapne">${ico('Spotify')}Open Spotify</button>`),''];
   if(teksth!=='klar'||!SANGT)return['<div class="lyt" role="status"><span class="m">Finding the lyrics</span></div>',''];
-  if(SANGT.L.length){const k=lyrKan();return[`<div class="lyl" tabindex="-1">${SANGT.L.map(([s,t],i)=>k?`<button data-do="lyrgaa" data-id="${i}" tabindex="-1" aria-description="Go to ${musKlokke(s)}"><span>${t?esc(t):'♪'}</span></button>`:`<p>${t?esc(t):'♪'}</p>`).join('')}</div><button class="bt bk lyb2" data-do="lyrfolg" hidden>Back to the song</button>`,k?'Press a line to go there':'']}
+  if(SANGT.L.length){const k=lyrKan();return[`<div class="lyl" tabindex="-1">${SANGT.L.map(([s,t],i)=>k?`<button data-do="lyrgaa" data-id="${i}" tabindex="-1" aria-description="Go to ${musKlokke(s)}"><span>${t?esc(t):LYRPAUSE}</span></button>`:`<p>${t?esc(t):LYRPAUSE}</p>`).join('')}</div><button class="bt bk lyb2" data-do="lyrfolg" hidden>Back to the song</button>`,k?'Press a line to go there':'']}
   if(SANGT.R.length)return[`<div class="lyl fri" tabindex="0">${SANGT.R.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`,'Scroll to read. This song has no timing'];
   return[lyrTom('music','Just music','This one has no words.'),''];
 }
@@ -39,13 +53,13 @@ function lyrTegn(){
 // Neste linje venter akkurat så lenge som den skal, men aldri over et halvt sekund, så spoling og pause merkes med en gang.
 function lyrTikk(){
   clearTimeout(lyrT);lyrT=0;const l=$('lyrics').querySelector('.lyl');if(!lyrApen||!MUS||!l||!SANGT?.L.length)return;const nå=musTid(),i=linjeNaa(SANGT.L,nå);
-  if(i!==lyrNaa){const E=l.children;for(let k=0;k<E.length;k++){E[k].classList.toggle('na',k===i);E[k].classList.toggle('for',k<i);if(k===i)E[k].setAttribute('aria-current','true');else E[k].removeAttribute('aria-current');if(lyrKan())E[k].tabIndex=k===Math.max(0,i)?0:-1}const første=lyrNaa===-2;lyrNaa=i;if(!lyrFri)lyrRull(første)}
-  const n=SANGT.L[i+1]?.[0];lyrT=setTimeout(lyrTikk,MUS.s==='spiller'&&n?Math.max(30,Math.min(500,(n-nå)*1e3+15)):500);
+  if(i!==lyrNaa){const E=l.children;if(lyrKan())for(let k=0;k<E.length;k++)E[k].tabIndex=k===Math.max(0,i)?0:-1;const første=lyrNaa===-2;lyrNaa=i;lyrFokus(l,i,første,lyrFri?0:LYRTOPP)}
+  const n=SANGT.L[i+1]?.[0];if(i>=0)lyrPause(l.children[i],SANGT.L[i][0],n??MUS.d,nå);lyrT=setTimeout(lyrTikk,MUS.s==='spiller'&&n?Math.max(30,Math.min(500,(n-nå)*1e3+15)):500);
 }
 // Linjen som synges, holdes i øvre tredel.
-function lyrRull(straks){const l=$('lyrics').querySelector('.lyl'),e=l?.children[Math.max(0,lyrNaa)];if(e)l.scrollTo({top:e.offsetTop-l.clientHeight*.3,behavior:straks||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-const lyrSlipp=()=>{if(lyrFri||!SANGT?.L.length)return;lyrFri=true;const l=$('lyrics').querySelector('.lyl');l?.scrollTo({top:l.scrollTop,behavior:'instant'});const b=$('lyrics').querySelector('.lyb2');if(b)b.hidden=false};
-function lyrFolg(){lyrFri=false;const b=$('lyrics').querySelector('.lyb2');if(b)b.hidden=true;lyrRull()}
+const LYRTOPP=.3;function lyrRull(){const l=$('lyrics').querySelector('.lyl');if(l)lyrGli(l,l.children[Math.max(0,lyrNaa)],LYRTOPP)}
+const lyrSlipp=()=>{if(lyrFri||!SANGT?.L.length)return;lyrFri=true;const l=$('lyrics').querySelector('.lyl');l?.toggleAttribute('data-fri',true);const b=$('lyrics').querySelector('.lyb2');if(b)b.hidden=false};
+function lyrFolg(){lyrFri=false;$('lyrics').querySelector('.lyl')?.removeAttribute('data-fri');const b=$('lyrics').querySelector('.lyb2');if(b)b.hidden=true;lyrRull()}
 // Kalles hver gang bunnlinjen tegnes. Kommer et spill foran, lukkes teksten. Ny sang henter ny tekst.
 let lyrKo=false;
 function lyrSjekk(vis){

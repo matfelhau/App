@@ -6,14 +6,14 @@ const sbkVelger=na=>`<div class="ss" role="group" aria-label="Show">${[['','Grid
 // Dagen et tidspunkt hører til. Det som skjedde etter midnatt, står på kvelden det var en del av, med samme regel som kveldFor.
 let sbkKv=new Map;const sbkHvilken=(t,e=t)=>{const k=key(t);if(new Date(t).getHours()>4)return k;const f=pluss(k,-1);if(!sbkKv.has(f))sbkKv.set(f,kveldFor(f));return sbkKv.get(f).some(x=>t>=x.s-6e4&&t<=x.e+GAP)?f:k};
 function sbkAlt(){
-  sbkKv=new Map;oqLes();const SK=skjulteNavn(),m=sbSpill&&medNavn(sbSpill),n=m&&likt(vis(m.m||m.n)),O=sbSok.toLowerCase().split(/\s+/).filter(Boolean),med=(navn,t='')=>!SK.has(likt(navn))&&!SK.has(likt(vis(navn)))&&(!n||likt(vis(navn))===n||likt(navn)===likt(sbSpill))&&O.every(o=>`${vis(navn)} ${t}`.toLowerCase().includes(o));
+  sbkKv=new Map;oqLes();const SK=skjulteNavn(),m=sbSpill&&medNavn(sbSpill),n=m&&likt(navnEkte(m.m||m.n)),O=sbSok.toLowerCase().split(/\s+/).filter(Boolean),med=(navn,t='')=>!SK.has(likt(navn))&&!SK.has(likt(navnEkte(navn)))&&(!n||likt(navnEkte(navn))===n||likt(navn)===likt(sbSpill))&&O.every(o=>`${vis(navn)} ${t}`.toLowerCase().includes(o));
   return{P:SBV,K:(OQL||[]).filter(x=>med(x.n,x.navn)),S:gameSess().filter(x=>med(x.n))};
 }
 // Bare den første natten i måneden kan høre til måneden før, så resten trenger ikke slås opp.
 const sbkMnd=(A=sbkAlt())=>{const M=new Set,leggInn=t=>{const d=new Date(t);M.add((d.getDate()===1&&d.getHours()<5?sbkHvilken(t):key(t)).slice(0,7))};for(const x of A.P)leggInn(x.t);for(const x of A.K)leggInn(x.s);for(const x of A.S)leggInn(x.s);return[...M].sort()};
 // Alt fra én måned: {dag: {P: bilder, K: klipp, S: økter}}.
 function sbkDager(m,A){
-  const fra=+from(m+'-01'),til=+from(mndFlytt(m,1)+'-01')+5*36e5,D=new Map,leggInn=(f,x,t)=>{if(t<fra||t>til)return;const k=sbkHvilken(t);if(!k.startsWith(m))return;let d=D.get(k);if(!d)D.set(k,d={P:[],K:[],S:[]});d[f].push(x)};
+  const fra=+from(m+'-01'),til=dagPunkt(from(mndFlytt(m,1)+'-01'),5),D=new Map,leggInn=(f,x,t)=>{if(t<fra||t>til)return;const k=sbkHvilken(t);if(!k.startsWith(m))return;let d=D.get(k);if(!d)D.set(k,d={P:[],K:[],S:[]});d[f].push(x)};
   for(const x of A.P)leggInn('P',x,x.t);for(const x of A.K)leggInn('K',x,x.s);for(const x of A.S)leggInn('S',x,x.s);return D;
 }
 // Er måneden tom, for eksempel fordi du valgte et annet spill, vises den nærmeste før den.

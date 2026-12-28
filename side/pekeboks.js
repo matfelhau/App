@@ -2,9 +2,11 @@
 // D er minuttene for sju dager, null for dager som ikke har vært. idag er dagen som er mørkest.
 const pekStolper=(D,L,idag)=>{const M=Math.max(1,...D.map(v=>v||0));return`<div class="pekb-s">${D.map((v,i)=>`<span class="${i===idag?'na':''}">${v===null?'':v>=1?`<i style="--h:${Math.max(.05,v/M).toFixed(3)}"></i>`:'<i class="tom"></i>'}<em>${L[i]}</em></span>`).join('')}</div>`};
 // d er {under, tall:[[navn, verdi]], D, L, idag, linje: noe som bare gjelder her, mer: en liste under stolpene}. Et program som ikke er et spill, har ikke noe bilde.
+// På siden til spillet er det ingen steder å gå.
+const pekHer=n=>page==='spill'&&sideNavn===sideFor(medNavn(n));
 function pekBoks(n,d){
   let b='';if(catOf(n)==='Spill'||!has(store.apps,n)){const x=medNavn(n);VIST.set(x.id,x);b=`<span class="pekb-b" style="--t:${spillTone(x)}" data-pic="${esc(x.id)}">${storIko(x)}</span>`}
-  return`<div class="pekb">${b}<div class="pekb-n">${ico(n)}<b class="el">${esc(vis(n))}</b><span>${d.under}</span></div><dl>${d.tall.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${pekStolper(d.D,d.L,d.idag)}${d.linje?`<p>${d.linje}</p>`:''}${d.mer?`<div class="pekb-m">${d.mer}</div>`:''}</div>`;
+  return`<div class="pekb"${b?` data-pek="${esc(n)}"`:''}>${b}<div class="pekb-n">${ico(n)}<b><span class="el">${esc(vis(n))}</span>${b&&!pekHer(n)?ic('chevron-right'):''}</b><span>${d.under}</span></div><dl>${d.tall.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${pekStolper(d.D,d.L,d.idag)}${d.linje?`<p>${d.linje}</p>`:''}${d.mer?`<div class="pekb-m">${d.mer}</div>`:''}</div>`;
 }
 const pekTid=m=>m>=1?dur(m):'–',PEKB=[6,5,4,3,2,1,0],pekDager=k=>PEKB.map(b=>WD[(dayAt(k+b).getDay()+6)%7][0]);
 function spillInfo(n){
@@ -20,3 +22,31 @@ const ligaPek=n=>{const l=liga();return l?ligaInfo(n,stilling(l,l.uke),l.uke):''
 // Bildet og de store ikonene settes inn etter at boksen er åpnet. Er bildet ikke lest ennå, kommer det i den samme plassen, så boksen aldri endrer høyde.
 let pekOm=0;
 function pekBilde(e,igjen=8){clearTimeout(pekOm);if(e.hidden)return;settBilder(e);const b=e.querySelector('.pekb-b');if(b&&!b.querySelector(':scope>img')&&igjen)pekOm=setTimeout(()=>pekBilde(e,igjen-1),250)}
+/* ---------- Musa inn på boksen, og trykk ---------- */
+// Ligger boksen under raden fordi det er trangt, kan musa ikke gå inn på den, for da ville den stengt for radene.
+// Boksen slipper musa gjennom til den når fram, så den aldri stenger for raden under. Er du på vei mot den og ikke over noe annet som har en boks, blir den stående et øyeblikk.
+// m er det under musa, t er det nye å vise, om det er noe.
+let pekSist=null,pekVent=0,pekX=0,pekY=0;
+document.addEventListener('pointermove',e=>{pekX=e.clientX;pekY=e.clientY},true);
+const pekAvstand=(r,x,y)=>Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+const pekSlipp=b=>{b.classList.remove('inne');pekSist=null;clearTimeout(pekVent);pekVent=0};
+// Ligger boksen over flere av det samme rett under eller over, som radene i en liste, går musa gjennom den. Ellers kommer du ikke til neste rad.
+let pekFra=null;
+const pekDekker=r=>{if(!pekFra?.isConnected)return false;const f=pekFra.getBoundingClientRect();return[...document.querySelectorAll('#view [data-spill]')].some(e=>{if(e===pekFra||e.className!==pekFra.className)return false;const q=e.getBoundingClientRect(),y=q.top+q.height/2;return q.width&&Math.abs(q.left-f.left)<4&&q.left<r.right&&q.right>r.left&&y>r.top&&y<r.bottom})};
+function pekHold(b,m,t){
+  if(b.id==='tip'&&t)pekFra=t;
+  const k=!b.hidden&&!b.matches('#titt.under')&&b.querySelector(':scope>[data-pek]');if(!k||pekHer(k.dataset.pek))return pekSlipp(b),false;
+  if(m&&b.contains(m))return true;
+  const r=b.getBoundingClientRect(),d=pekAvstand(r,pekX,pekY),før=pekSist?.b===b?pekSist.d:1e9;if(t||b.classList.contains('inne'))return pekSlipp(b),t&&(pekSist={b,d}),false;
+  if(b.id==='tip'&&pekDekker(r))return pekSlipp(b),false;
+  if(!d){clearTimeout(pekVent);pekVent=0;b.classList.add('inne');return true}
+  if(d>40||d>før+1)return pekSlipp(b),false;
+  if(d<før-.5){clearTimeout(pekVent);pekVent=0}pekSist={b,d};if(!pekVent)pekVent=setTimeout(()=>{pekSlipp(b);b.id==='titt'?tittBort():b.hidden=true},500);return true;
+}
+// Der boksen kommer fra et ikon som ikke gjør noe annet, åpner ikonet spillet også.
+const pekIkon=e=>{const a=e?.closest?.('#view .app[data-spill]');return a&&!a.closest('a,button,label,input,summary,[data-do],[draggable=true],.spk,.pr,.blr,.bpn,[data-ekt]')&&pekSpill(a)===a&&!pekHer(a.dataset.spill)?a:null};
+document.addEventListener('click',e=>{
+  if(e.button||e.defaultPrevented)return;const k=e.target.closest?.('[data-pek]'),a=k?null:pekIkon(e.target);if(!k&&!a)return;const n=sideFor(medNavn(k?k.dataset.pek:a.dataset.spill));
+  tittBort();$('tip').hidden=true;location.hash=sideAdr(n);
+});
+document.addEventListener('pointerover',e=>{const a=pekIkon(e.target);if(a)a.classList.add('apner')});

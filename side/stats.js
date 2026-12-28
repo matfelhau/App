@@ -21,7 +21,7 @@ function mestSpilt(I,tot){
   const under=U.length?`${dur(tot)}, without ${U.length===1?esc(U[0][0]):fl(U.length,'game')}`:sk?`Compared with ${førT()}`:`${fl(A.size,'game')}, ${plabI()}`;
   return hdr('Most played',under,`<div class="ctl">${U.length?'<button class="bt" data-do="tellalle">Count all</button>':L.length>3?`<button class="bt" data-do="allespill" aria-expanded="${alleSpill}">${alleSpill?'Show fewer':'Show all'}</button>`:''}${flere?sortKnapp():''}</div>`)+
     (V.map(([n,m,w])=>{const k=I.filter(x=>x.n===n).length,av=uten.has(n);
-      return`<div class="msp ${av?'av':''} ${U.length?'':'tsgj'}" draggable="true" data-msp="${esc(n)}">${flere?`<button class="hkb" role="checkbox" aria-checked="${!av}" data-do="telle" data-id="${esc(n)}" aria-label="Count ${esc(n)}">${ic('check')}</button>`:''}${line(n,dur(m),m/mest*100,[fl(k,'session'),'\u0002'],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`).replace('<span>\u0002</span>',()=>av?'<span>Not counted</span>':lenge?lengeTekst(n):sk?tidDelta(m,w):`<span>${Math.round(m/Math.max(1,tot)*100)}% of the time</span>`).replace(bar(m/mest*100),()=>mestStrek(n,m,mest,I))}</div>`}).join('')||empty('The games you play most show up here.'));
+      return`<div class="msp ${av?'av':''} ${U.length?'':'tsgj'}" draggable="true" data-msp="${esc(n)}">${flere?`<button class="hkb" role="checkbox" aria-checked="${!av}" data-do="telle" data-id="${esc(n)}" aria-label="Count ${esc(vis(n))}">${ic('check')}</button>`:''}${line(n,dur(m),m/mest*100,[fl(k,'session'),'\u0002'],ico(n),spillfarge(n)).replace(`>${esc(vis(n))}</b>`,()=>`>${tilSpill(n)}</b>`).replace('<span>\u0002</span>',()=>av?'<span>Not counted</span>':lenge?lengeTekst(n):sk?tidDelta(m,w):`<span>${Math.round(m/Math.max(1,tot)*100)}% of the time</span>`).replace(bar(m/mest*100),()=>mestStrek(n,m,mest,I))}</div>`}).join('')||empty('The games you play most show up here.'));
 }
 /* ---------- Ukedagene og døgnet ---------- */
 // Den korteste delen av døgnet der minst 80 % av tiden er. Den kan gå over midnatt. Regnet av øktene, i klokketimene der du er.
@@ -38,7 +38,9 @@ function dagplott(f,k){
   const a=+dayAt(k),spill=/Spill/.test(f),S=spill?gameSess().filter(x=>med(x.n,'Spill',f)&&x.e>a&&x.s<+dayAt(k-1)):[],T=spill?Array(24).fill(0):hver(k);
   if(spill)for(const x of S)for(let t=Math.max(a,x.s),e=Math.min(x.e,+dayAt(k-1));t<e;){const d=new Date(t),n=Math.min(e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[d.getHours()]+=aktiv(x,t,n)/Math.max(1,aktiv(x,x.s,x.e))*x.m;t=n}
   if(add(T)<1)return empty(spill?'No games that day.':'The PC wasn’t used that day.');
-  const f0=Math.max(0,T.findIndex(x=>x>0)-1),til=Math.min(23,Math.max(f0+5,T.findLastIndex(x=>x>0)+1));return plot(Array.from({length:til-f0+1},(_,i)=>({l:p2(f0+i),full:`${p2(f0+i)}:00–${p2((f0+i+1)%24)}:00`,m:Math.min(60,T[f0+i])})),'');
+  // I dag slutter kurven nå. Timene som ikke har vært, er tomme, og timen som går, vises i samme takt som de andre (dagNaa).
+  const nå=k?24:new Date().getHours(),f0=Math.max(0,T.findIndex(x=>x>0)-1),til=Math.min(23,Math.max(f0+5,Math.min(nå,T.findLastIndex(x=>x>0)+1))),B=Array.from({length:til-f0+1},(_,i)=>({l:p2(f0+i),full:`${p2(f0+i)}:00–${p2((f0+i+1)%24)}:00`,m:Math.min(60,T[f0+i]),no:f0+i>nå,nt:'Not yet'}));
+  if(!k&&til>=nå)dagNaa(B,f0,nå);return plot(B,'');
 }
 /* ---------- Hvor måneden ender ---------- */
 // Det som er spilt, pluss snittet av de hele dagene i måneden ganger dagene som er igjen. Den siste dagen er det det samme som er målt.

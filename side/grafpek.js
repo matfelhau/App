@@ -3,7 +3,7 @@
 let gpDag='';
 function gpListe(k){
   const f=uten.size?'v:Spill':'c:Spill',b={a:k,b:k},m=k?mins(k,f):iDag(f),S=dagsS(k).filter(s=>med(s.n,'Spill',f)),L=rank(group(k,k,f,'a')).filter(x=>x[1]>=1),mx=Math.max(1,L[0]?.[1]||1);
-  return hdr(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',m>=1?`${dur(m)}${S.length?` in ${fl(S.length,'session')}`:''}`:'No games this day')+L.slice(0,6).map(([n,q])=>{const O=S.filter(s=>s.n===n),t=O.length?O.length>2?fl(O.length,'session'):O.map(s=>`${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}`).join(', '):'';return line(n,dur(q),q/mx*100,[t],ico(n),spillfarge(n))}).join('');
+  return hdr(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',m>=1?`${dur(m)}${S.length?` in ${fl(S.length,'session')}`:''}`:'No games this day')+L.slice(0,6).map(([n,q])=>{const O=S.filter(s=>s.n===n),t=O.length?O.length>2?fl(O.length,'session'):O.map(s=>`${klok(s.s)} to ${pagar(s)?'now':klokE(s)}`).join(', '):'';return line(n,dur(q),q/mx*100,[t],ico(n),spillfarge(n))}).join('');
 }
 const dagsS=k=>{const a=+dayAt(k),e=+dayAt(k-1);return gameSess().filter(s=>s.s>=a&&s.s<e)};
 const gpBort=()=>{if(!gpDag)return;gpDag='';document.querySelector('.gpd')?.remove();document.querySelector('.gpk0')?.classList.remove('gpk0')};
@@ -23,8 +23,8 @@ function gpUke(u){
 // Dagen forstørret, med øktene på klokkeslettet. Bare når grafen fyller vinduet.
 function gpLupe(i){
   const b=GRAF?.[i];if(!b||b.a!==b.b||b.no||!grafStor||page!=='spill')return'';const k=b.a,a=+dayAt(k),S=dagsS(k).filter(s=>med(s.n,'Spill',uten.size?'v:Spill':'c:Spill')),L=rank(group(k,k,uten.size?'v:Spill':'c:Spill','a')).filter(x=>x[1]>=1);if(!L.length)return'';
-  const T=S.flatMap(s=>[(s.s-a)/36e5,(s.e-a)/36e5]),h0=T.length?Math.max(0,Math.min(21,Math.floor(Math.min(...T)/3)*3)):0,h1=T.length?Math.max(h0+6,Math.min(30,Math.ceil(Math.max(...T)/3)*3)):24,N=[...new Set(S.map(s=>s.n))],F=ulikeFarger(N),p=h=>(h-h0)/(h1-h0)*100;
-  return gpTopp(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',add(L.map(x=>x[1])))+(S.length?`<div class="gpb">${S.map(s=>`<i style="left:${p((s.s-a)/36e5)}%;width:${Math.max(.8,p((s.e-a)/36e5)-p((s.s-a)/36e5))}%;background:${F[N.indexOf(s.n)]}"></i>`).join('')}</div><div class="gpa">${Array.from({length:(h1-h0)/3+1},(_,j)=>`<span>${p2((h0+j*3)%24)}</span>`).join('')}</div>`:'<p class="m">The hours are not known for this day.</p>')+`<div class="gpl">${L.slice(0,4).map(([n,m])=>`<span>${ico(n)}${dur(m)}</span>`).join('')}</div>`;
+  const T=S.flatMap(s=>[dagTime(k,s.s),dagTime(k,s.e)]),h0=T.length?Math.max(0,Math.min(21,Math.floor(Math.min(...T)/3)*3)):0,h1=T.length?Math.max(h0+6,Math.min(30,Math.ceil(Math.max(...T)/3)*3)):24,N=[...new Set(S.map(s=>s.n))],F=ulikeFarger(N),p=h=>(h-h0)/(h1-h0)*100;
+  return gpTopp(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',add(L.map(x=>x[1])))+(S.length?`<div class="gpb">${S.map(s=>`<i style="left:${p(dagTime(k,s.s))}%;width:${Math.max(.8,p(dagTime(k,s.e))-p(dagTime(k,s.s)))}%;background:${F[N.indexOf(s.n)]}"></i>`).join('')}</div><div class="gpa">${Array.from({length:(h1-h0)/3+1},(_,j)=>`<span>${p2((h0+j*3)%24)}</span>`).join('')}</div>`:'<p class="m">The hours are not known for this day.</p>')+`<div class="gpl">${L.slice(0,4).map(([n,m])=>`<span>${ico(n)}${dur(m)}</span>`).join('')}</div>`;
 }
 TITT.push(['.urk [data-do=peruke]',250,e=>gpUke(+e.dataset.id),e=>'uke'+e.dataset.id],['.gstor #plot>.col',0,e=>gpLupe(kolonner().indexOf(e)),e=>'lupe'+kolonner().indexOf(e),true]);
 /* ---------- Bak én time ---------- */

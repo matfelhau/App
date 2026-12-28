@@ -29,13 +29,13 @@ function selgNaar(o,g,K,nå=Date.now()){
 }
 let selgSist=0;
 function selgSjekk(nå=Date.now()){
-  bkStart(nå);
+  bkStart(nå);bkStartApen(nå);
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
   for(const g of Object.keys(selgved())){
     const o=store.selgved[g],har=eier(g);if(o.av)continue;if(!omsettes(g)){o.t=nå;continue}if(!K.has(g)){selgFjern(g);dirty=true;continue}if(!har){o.av=true;dirty=true;continue}if(o.t>nå){o.t=nå;continue}
     const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;const x=selgNaar({...o,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}
-    const a=Math.min(har,o.n||har),p=kr3(x.p);o.av=true;autoHandle(g,-a,(o.opp?'o':'n')+nf2(o.p),x.t,p);autoHandlet(g,x.t);autoVarsel('salg'+x.t+g,g,`Sold ${krAnt(a)} of ${vis(g)}`,`For ${nf(p,2)} coins each, ${autoNaar(x.t,nå)}`);save();autoNytt();
+    const a=Math.min(har,o.n||har),p=kr3(x.p);o.av=true;autoHandle(g,-a,(o.opp?'o':'n')+nf2(o.p),x.t,p);autoHandlet(g,x.t);autoVarsel('salg'+x.t+g,g,`Sold ${krAnt(a)} of ${mkVis(g)}`,`For ${nf(p,2)} coins each, ${autoNaar(x.t,nå)}`);save();autoNytt();
   }
   kjopSjekk(K,nå);
 }
@@ -59,9 +59,9 @@ let prisKl=0,pRolig=0;const prisStart=()=>{prisKl||=setInterval(prisTikk,1000)};
 const førsteDag=(K,g)=>{const P=K.get(g);return!!P&&(P.length===1||K.fra?.get(g)===P.length-1)};
 // Hvorfor prisen ble som den ble: øktene den dagen, prisen før og etter, og det du handlet.
 function prisHvorfor(K,g,k){
-  const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=utbHandler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
+  const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,åp=bkApenPaa(k)?bkApenMin(g,k):0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=utbHandler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
   for(const[,,n,p]of H){const s=n<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(n);o.v+=Math.abs(n)*p;D.set(s,o)}
-  return`${dgSiden(k)?fmt(from(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}${m>=1?`\n\u0001${g}\t${dur(m)}${O.slice(0,3).map(x=>`\n${x.s<a?'From the day before':`From ${klok(x.s)}`}\tto ${x.e>b?'after midnight':klok(x.e)}`).join('')}${O.length>3?`\nAnd ${fl(O.length-3,'more session','more sessions')}\t`:''}`:hviler(k)?'\nThe PC was off, so it stood still\t':nyKurs(k)?`\nNot ${catOf(g)==='Spill'?'played':'used'}\t`:'\nNot played, so it fell\t'}\nPrice that day\t${ett(fr)} to ${ett(P[i])}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
+  return`${dgSiden(k)?fmt(from(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}${m>=1?`\n\u0001${g}\t${dur(m)}${O.slice(0,3).map(x=>`\n${x.s<a?'From the day before':`From ${klok(x.s)}`}\tto ${x.e>b?'after midnight':klok(x.e)}`).join('')}${O.length>3?`\nAnd ${fl(O.length-3,'more session','more sessions')}\t`:''}`:hviler(k)?'\nThe PC was off, so it stood still\t':nyKurs(k)?`\nNot ${catOf(g)==='Spill'?'played':'used'}\t`:'\nNot played, so it fell\t'}${åp>=1?`\nOpen in the background\t${dur(åp)}`:''}\nPrice that day\t${ett(fr)} to ${ett(P[i])}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
 }
 // Det økta har gitt andelene til nå, fra den begynte eller fra de ble kjøpt. Det ligger alt i prisen.
 function tjenerNaa(g){
@@ -73,9 +73,9 @@ function tjenerNaa(g){
 const tjentTall=v=>`${v<-.049?'−':'+'}${ett(Math.abs(v))}`;
 // Et spill som kom på børsen i dag, og som du ikke har kjøpt. Er det flere, vises det siste.
 function nykommer(K,G){
-  if(age()<1)return'';const L=G.filter(g=>ntSpilt(K)(g)&&førsteDag(K,g)&&!handler().some(h=>h[1]===g)).map(g=>({g,s:store.sess.find(x=>x.n===g)?.s||0})).sort((a,b)=>b.s-a.s),g=L[0]?.g;if(!g)return'';
-  const x=medNavn(g),p=naa(K,g);VIST.set(x.id,x);return`<section class="nyk"><div>${spillPynt(x)}<div><span class="m opp">New on the market today</span><b class="el">${esc(vis(g))}</b><span class="m">${nyKurs(key(Date.now()))?'Started at 20.0':p<10.05?'Starts at 10.0, the lowest price there is':'Started at 10.0, the lowest price there is'}</span></div><button class="bt kjop" data-do="mkjopny" data-id="${esc(g)}" ${p>ubrukt()+1e-6?'disabled':''}>Buy at ${ett(p)}</button></div></section>`;
+  if(age()<1)return'';const L=G.filter(g=>!mkSkjult(g)&&ntSpilt(K)(g)&&førsteDag(K,g)&&!handler().some(h=>h[1]===g)).map(g=>({g,s:store.sess.find(x=>x.n===g)?.s||0})).sort((a,b)=>b.s-a.s),g=L[0]?.g;if(!g)return'';
+  const x=medNavn(g),p=naa(K,g);VIST.set(x.id,x);return`<section class="nyk"><div>${spillPynt(x)}<div><span class="m opp">New on the market today</span><b class="el">${esc(mkVis(g))}</b><span class="m">${nyKurs(key(Date.now()))?'Started at 20.0':p<10.05?'Starts at 10.0, the lowest price there is':'Started at 10.0, the lowest price there is'}</span></div><button class="bt kjop" data-do="mkjopny" data-id="${esc(g)}" ${p>ubrukt()+1e-6?'disabled':''}>Buy at ${ett(p)}</button></div></section>`;
 }
 // Snittprisen på andelene du har nå. Selger du alt og kjøper igjen, begynner den på nytt.
 function kostnad(g){let n=0,k=0;for(const[,s,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(s===g){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k}
-const MARKDO={mkjopny:g=>{if(handle(g,1))say(`Bought 1 share of ${vis(g)} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()}};
+const MARKDO={mkjopny:g=>{if(handle(g,1))say(`Bought 1 share of ${mkVis(g)} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()}};

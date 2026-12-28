@@ -3,8 +3,8 @@ process.env.TZ='Europe/Oslo';
 const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8');
 const del=(n,fra,til)=>{const t=les(n),i=t.indexOf(fra),j=t.indexOf(til,i);a.ok(i>=0&&j>i);return t.slice(i,j)};
 const prøv=new Function('store',[
-  'let dirty=false;const demo=false,addEventListener=()=>{},document={addEventListener},playing=()=>store.spiller,sammeSom=n=>store.samme?.[n]||n,catOf=n=>store.apps?.[n]?.c,likt=n=>n.toLowerCase(),vis=n=>n,HIDE="Ikke mål";',
-  del('start','const $=','// Datoene'),les('kart'),del('norgemer','const nEgne','/* ---------- Etappene'),
+  'let dirty=false;const demo=false,addEventListener=()=>{},document={addEventListener},playing=()=>store.spiller,sammeSom=n=>store.samme?.[n]||n,catOf=n=>store.apps?.[n]?.c,likt=n=>n.toLowerCase(),vis=n=>n,navnEkte=n=>n,HIDE="Ikke mål";',
+  'const pluss=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return key(d)};',del('start','const $=','// Datoene'),les('kart'),del('norgemer','const nEgne','/* ---------- Etappene'),
   del('norgemer','function renskNorge2','const NMDO'),les('norgekart').split('\n').find(s=>s.startsWith('function renskAlbum')),
   del('logg','function loggSlaaI','// Øktene'),del('musai','const maKutt','function maAktive'),del('musai','const maBiter','function maLedig'),
   les('norge'),les('verden-byer'),les('verden'),
@@ -65,9 +65,21 @@ verdenStart('2026-01-02');a.equal(s.norge.verden.fra,D);
   rett.verdenStart(k3);a.equal(data.norge.verden.fra,k3);
 }
 const kopiert=JSON.parse(JSON.stringify(s)),ny=prøv(kopiert);ny.renskNorge(kopiert);ny.verdenStart('2027-01-01');
-a.equal(ny.skrevet(),false);a.deepEqual(ny.verdenTall(ny.verdenGrunn(D)).r,t.r);
-s.norge.verden.snudd='feil';renskNorge(s);a.deepEqual(s.norge.verden,{fra:D,snudd:0});
+a.ok(!ny.skrevet());a.deepEqual(ny.verdenTall(ny.verdenGrunn(D)).r,t.r);
+s.norge.verden.snudd='feil';s.norge.verden.tid=[1,'x'];renskNorge(s);a.deepEqual(s.norge.verden,{fra:D,snudd:0});
 s.norge.verden.fra='2026-02-29';renskNorge(s);a.equal(s.norge.verden,undefined);a.equal(s.norge.sett,2000);
+// Slettes, skjules eller byttes et spill, står reisen og stemplene der de var.
+{
+  const d=i=>'2026-01-'+String(i).padStart(2,'0'),data={apps:structuredClone(s.apps),days:Object.fromEntries([1,2,3].map(i=>[d(i),{mus:7000,a:{A:200,Z:20}}]))};
+  const p=prøv(data),tall=()=>{const g=p.verdenGrunn(d(3)),t=p.verdenTall(g);return[t.m,p.verdenPass(g,t).map(x=>x.land+x.k)]};
+  p.verdenStart(d(1));p.verdenStart(d(3));const før=tall();a.equal(før[0],27600);a.deepEqual(data.norge.verden.tid,[220,220,220]);
+  data.skjulte=['A'];a.deepEqual(tall(),før);data.skjulte=[];data.apps.A.c='Ikke mål';a.deepEqual(tall(),før);data.apps.A.c='Spill';
+  for(const x of Object.values(data.days))delete x.a.A;a.deepEqual(tall(),før);
+  const q=prøv(data);q.renskNorge(data);q.verdenStart(d(3));a.deepEqual(data.norge.verden.tid,[220,220,220]);
+  data.days[d(3)].a.Z=300;q.verdenStart(d(3));a.equal(q.verdenTall(q.verdenGrunn(d(3))).m,28400);
+  // MAYA ble lukket før dagen var ferdig, og åpnet igjen flere dager senere.
+  data.days[d(3)].a.Z=320;data.days[d(5)]={a:{Z:30}};prøv(data).verdenStart(d(9));a.deepEqual(data.norge.verden.tid,[220,220,320,0,30]);
+}
 s.days={};verdenStart(D);s.days[D]={mus:80,a:{A:90,B:30,'VS Code':60,X:30,C:30},akt:{a:[0,3600],b:[0,3600]},t:{C:{0:20,1:10}}};
 const h=verdenGrunn(D);a.equal(verdenTall(h).r.km,208);
 s.days[D].a.A=420;a.equal(verdenTall(h).r.km,368);

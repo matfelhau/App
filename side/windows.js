@@ -47,12 +47,21 @@ function medStart(n){
   const x=medNavn(n),N=navnene(x);if(demo||Date.now()-(MED.get(x.id)||0)<9e5)return;MED.set(x.id,Date.now());
   const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));const ut=A.filter(l=>!erApen(l));if(ut.length)kveldStart(ut);ut.forEach((l,i)=>setTimeout(launch,i*500,l));
 }
-/* Kopi hver dag på en annen disk. store.diskkopi='D:', store.diskkopiT=tiden den sist gikk bra */
-let diskFeil='',diskProvd=0,diskFeilN=0,galtNaa=null; // null: merket kan stå igjen fra før siden ble lastet på nytt, så det tas bort første gang
-// Går kopien galt to ganger på rad, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
+/* Kopi hver dag på ett eller flere andre steder. store.diskkopi='D:' er det første stedet, og store.diskkopiT er tiden den sist gikk bra der.
+   store.diskmer=[{d:sted, T:tid}] er de andre. Slik finner en eldre utgave av MAYA fortsatt det første stedet. */
+const kopiSted=()=>store.diskkopi?[store.diskkopi,...(store.diskmer||[]).map(x=>x.d)]:[],stedTid=d=>(d===store.diskkopi?store.diskkopiT:store.diskmer?.find(x=>x.d===d)?.T)||0;
+const settKopiTid=(d,t)=>{if(d===store.diskkopi)store.diskkopiT=t;else{const x=store.diskmer?.find(x=>x.d===d);if(x)x.T=t}};
+// Hvert sted har sin egen feil, ventetid og sitt eget løpenummer. Tas stedet bort, kastes raden, så et sent svar derfra ikke teller for noe annet.
+// «D:» og «D:\MAYA backup» er den samme mappen, og skal aldri stå som to steder. Da ville de skrevet den samme filen samtidig.
+const stedRen=d=>typeof d==='string'?d.replace(/^([a-z]:)\\(?:MAYA backup\\*)?$/i,(_,x)=>x.toUpperCase()):d;
+const DK=new Map,dkS=d=>{if(!DK.has(d))DK.set(d,{feil:'',n:0,provd:0,gaar:false,nr:0});return DK.get(d)},dkFeil=()=>kopiSted().filter(d=>dkS(d).feil);
+const renskDiskmer=s=>{if(s.diskmer===undefined)return;const sett=new Set([String(s.diskkopi).toLowerCase()]),L=(s.diskkopi&&Array.isArray(s.diskmer)?s.diskmer:[]).filter(x=>x&&typeof x.d==='string'&&STED.test(x.d)&&!sett.has(x.d.toLowerCase())&&sett.add(x.d.toLowerCase())).map(x=>({d:x.d,T:Number.isFinite(x.T)?x.T:0}));if(L.length)s.diskmer=L;else delete s.diskmer};
+let galtNaa=null; // null: merket kan stå igjen fra før siden ble lastet på nytt, så det tas bort første gang
+// Går kopien galt fire ganger på rad, altså i over førti minutter, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
 function diskGalt(){
-  const d=store.diskkopi,på=!!d&&!!diskFeil&&diskFeilN>1,S=på?stedNavn(d).replace(/^./,c=>c.toUpperCase()):'',hva=!på?'':erDisk(d)&&info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`${S} isn’t connected`:/full/.test(diskFeil)?`${S} is full`:`${S} can’t be written to right now`,t=på?`Today’s copy wasn’t saved\n${hva}`:'';
-  if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T:'Today’s copy wasn’t saved',s:hva+'. MAYA tries again every hour',k:['Settings','kopi'],stille:true});
+  const alle=kopiSted(),L=alle.filter(d=>dkS(d).feil&&dkS(d).n>3),på=L.length>0,hva=L.map(d=>{const S=stedNavn(d).replace(/^./,c=>c.toUpperCase());return erDisk(d)&&info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`${S} isn’t connected`:/full/.test(dkS(d).feil)?`${S} is full`:`${S} can’t be written to right now`}).join('. ');
+  const T=L.length===alle.length?'Today’s copy wasn’t saved':L.length===1?'One of today’s copies wasn’t saved':`${L.length} of today’s copies weren’t saved`,t=på?`${T}\n${hva}`:'';
+  if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T,s:hva+'. MAYA tries again every hour',k:['Settings','kopi'],stille:true});
   const i=new Image;i.onload=()=>{if(galtNaa!==t)return;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(i,0,0,32,32);x.fillStyle='#d92d20';x.beginPath();x.arc(22,10,10,0,7);x.fill();x.fillStyle='#fff';x.fillRect(20.5,4,3,8);x.fillRect(20.5,13.5,3,3);skall('galt',t+'|'+c.toDataURL('image/png'))};i.src=icon();
 }
 let hjemDisk='C:';const her=()=>hjemDisk,hentDisk=()=>desk.fs.readFile('hjemdisk:','utf8').then(v=>{if(/^[A-Z]:$/.test(v))hjemDisk=v}).catch(()=>{}); // disken MAYA selv ligger på
@@ -70,29 +79,57 @@ function slettDiskValg(){
 }
 async function slettDisk(D){
   const igjen=[];for(const d of D)try{await desk.fs.writeFile('slett-diskkopier:',d)}catch{igjen.push(d)}
-  store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));store.diskkopiT=0;save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} isn’t connected, so the copies there are left.`);return false;
+  store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));for(const d of kopiSted()){settKopiTid(d,0);dkS(d).nr++;dkS(d).gaar=false}save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} ${igjen.length>1?'aren’t':'isn’t'} connected, so the copies there are left.`);return false;
 }
 let slettSett=0;async function spørSlettDisk(){let d=store.slettdisk?.find(d=>info?.disks.some(x=>x[0]===d));const M=store.slettdisk?.find(d=>!erDisk(d));if(!d&&M&&Date.now()-slettSett>36e5){slettSett=Date.now();if(await desk.fs.readFile('diskkopier:'+M,'utf8').then(n=>+n>0,()=>false))d=M}if(!store.slettdisk?.includes(d)||!d||$('dlg').open)return;store.slettdisk=store.slettdisk.filter(x=>x!==d);store.kopidisk=[...new Set([...(store.kopidisk||[]),d])];save();bekreft(`Delete the old copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
-async function diskKopi(nå){
+// Går kopien galt, prøves den igjen etter 2, 10 og 30 minutter, og så hver time. En lås eller en PC som nettopp våknet, skal ikke koste en hel dag.
+const DISKVENT=[0,2,10,30],diskVent=S=>(DISKVENT[S.n]??60)*6e4;
+// Kopien venter mens du spiller. Varte spillet dagen ut, får den siste dagen filen sin etterpå, med alt som ble målt. Høyst en uke tilbake, som kopiene.
+const diskGlemt=d=>{const i=key(Date.now()),s=stedTid(d)?key(stedTid(d)):i,f=pluss(i,-7);return Object.keys(store.days).filter(k=>k>s&&k>=f&&k<i).sort().at(-1)||''};
+// Alle stedene som mangler dagens kopi, får den samtidig. En disk som er borte eller låst, holder ikke igjen de andre. bare er stedene det gjelder, når det ikke er alle.
+async function diskKopi(nå,kan=()=>true,bare){
   if(own&&loaded)spørSlettDisk();
-  if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Math.abs(Date.now()-diskProvd)<36e5))return;diskProvd=Date.now();
-  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';diskFeilN=0;save()}catch(e){diskFeil=grunn(e);diskFeilN++}diskGalt();if(page==='innstillinger')soft();
+  // Loggen fra AI-ene leses med noen minutters mellomrom. Like etter midnatt mangler derfor det siste fra i går, så den faste kopien venter til 00:10.
+  if(!own||!loaded||!nå&&(playing()||Date.now()-from(key(Date.now()))<6e5))return;const t0=Date.now(),st=store;
+  const R=(bare||kopiSted()).filter(d=>{const S=dkS(d);return nå||key(stedTid(d))!==key(t0)&&Math.abs(t0-S.provd)>=(S.gaar?36e5:diskVent(S))}).map(d=>{const S=dkS(d);S.provd=t0;S.gaar=true;return{d,S,nr:++S.nr}});if(!R.length)return;
+  let galt=null;try{if(!await save())throw Error('EIO');const nye=R.map(r=>r.d).filter(d=>kopiSted().includes(d)&&!store.kopidisk?.includes(d));if(nye.length){store.kopidisk=[...(store.kopidisk||[]),...nye];if(!await save())throw Error('EIO')}}catch(e){galt=e}
+  await Promise.all(R.map(async({d,S,nr})=>{const min=()=>DK.get(d)===S&&S.nr===nr,gjelder=()=>min()&&store===st&&kopiSted().includes(d);
+    try{if(galt)throw galt;if(!kan()||!gjelder())return;const glemt=diskGlemt(d);if(glemt)await desk.fs.writeFile('diskkopi:',d+'\n'+glemt).catch(()=>{});if(!kan()||!gjelder())return;
+      // Rett før midnatt sies dagen, så filen ikke får navnet til neste dag.
+      await desk.fs.writeFile('diskkopi:',d+(key(t0+6e5)===key(t0)?'':'\n'+key(t0)));if(!gjelder())return;settKopiTid(d,t0);S.feil='';S.n=0;save();
+    }catch(e){if(gjelder()){S.feil=grunn(e);S.n++}}finally{if(min())S.gaar=false}diskGalt();if(page==='innstillinger')soft()}));
 }
 // Et sted er en disk («D:») eller en mappe. Forslagene er Google Disk og OneDrive når de finnes på PC-en. MAYA skriver bare filen, og programmet til Google eller Microsoft gjør resten.
-let kopiSteder=null,kopiSky=null;const erDisk=d=>/^[A-Z]:$/i.test(d),stedNavn=d=>erDisk(d)?'disk '+d:kopiSteder?.find(x=>x.sti===d)?.navn||'the folder '+(d.split('\\').filter(Boolean).pop()||d);
+let kopiSteder=null;const kopiSky=new Map;const erDisk=d=>/^[A-Z]:$/i.test(d),stedNavn=d=>erDisk(d)?'disk '+d:kopiSteder?.find(x=>x.sti===d)?.navn||'the folder '+(d.split('\\').filter(Boolean).pop()||d);
 const hentSteder=()=>{if(kopiSteder||!own)return;kopiSteder=[];desk.fs.readFile('kopisteder:','utf8').then(t=>{kopiSteder=JSON.parse(t).filter(x=>typeof x?.sti==='string'&&typeof x.navn==='string');if(page==='innstillinger')soft()}).catch(()=>{})};
-const hentSky=()=>{const v=store.diskkopi;if(!v||erDisk(v)||kopiSky?.sti===v)return;kopiSky={sti:v,navn:null};desk.fs.readFile('kopisky:'+v,'utf8').then(n=>{kopiSky={sti:v,navn:n};if(page==='innstillinger')soft()}).catch(()=>{})};
+const hentSky=()=>{for(const v of kopiSted()){if(erDisk(v)||kopiSky.has(v))continue;kopiSky.set(v,null);desk.fs.readFile('kopisky:'+v,'utf8').then(n=>{kopiSky.set(v,n);if(page==='innstillinger')soft()}).catch(()=>{})}};
+// Google Disk kan være en egen disk med bare Google Disk på. Da er disken og forslaget det samme stedet, og disken vises ikke i tillegg.
+const skyDisk=()=>(kopiSteder||[]).filter(x=>x.navn==='Google Drive'&&/^[a-z]:\\[^\\]+\\MAYA backup$/i.test(x.sti)).map(x=>x.sti.slice(0,2).toUpperCase());
+const storF=t=>t.replace(/^./,c=>c.toUpperCase()),kopiNaar=d=>{const S=dkS(d),t=stedTid(d);return S.feil?storF(S.feil):t?`Copied ${lav(near(-until(key(t))))} at ${klok(t)}`:S.gaar?'Copying now':'The first copy is on its way'};
 const diskRad=(row,sw)=>{
-  if(!own)return'';hentSteder();hentSky();const K=(info?.disks||[]).filter(d=>/^[A-Z]:$/i.test(d[0])&&d[2]>0),H=her(),v=store.diskkopi,F=kopiSteder||[],egen=v&&!erDisk(v)&&!F.some(x=>x.sti===v),sist=store.diskkopiT?` The last one was made ${lav(near(-until(key(store.diskkopiT))))} at ${klok(store.diskkopiT)}`:'';
-  const kn=(id,b,m,av)=>`<button data-do="dkvelg" data-id="${esc(id)}" aria-pressed="${id===v}" ${av?'disabled':''}><b class="el">${esc(b)}</b><span class="m el" title="${esc(m)}">${esc(m)}</span></button>`;
-  const obs=v&&!erDisk(v)&&kopiSky?.sti===v&&kopiSky.navn!==null?kopiSky.navn?`${esc(kopiSky.navn)} looks after this folder, and uploads the copy when it is running`:'MAYA can’t see that this folder is uploaded. In Google Drive, open Preferences, then My Computer, and add the folder. Or choose Google Drive here':'';
-  return row('Copy every day to another place',diskFeil&&v?`Couldn’t copy to ${esc(stedNavn(v))}. ${esc(diskFeil)}`:v?`Every day, by itself, and the last seven are kept.${sist}`:'Google Drive, OneDrive, another disk or a folder you choose. It has your numbers, but never your keys',sw('diskkopi',!!v),'diskkopi')+(v?`<div class="row dkv"><div class="dks" role="group" aria-label="Where the copy goes">${F.map(x=>kn(x.sti,x.navn,x.sti)).join('')}${K.filter(d=>d[0].toUpperCase()!==H||d[0]===v).map(d=>kn(d[0],d[0],nf(d[1])+' GB free',d[0].toUpperCase()===H)).join('')}${egen?kn(v,v.split('\\').filter(Boolean).pop()||v,v):''}<button data-do="dkmappe"><b>${egen?'Another folder':'Choose a folder'}</b><span class="m">Anywhere on this PC</span></button></div>${obs?`<p class="m dko${kopiSky.navn?'':' obs'}">${ic(kopiSky.navn?'check':'triangle-alert')}<span>${obs}</span></p>`:''}</div>`:'');
+  if(!own)return'';hentSteder();hentSky();const V=kopiSted(),H=her(),F=kopiSteder||[],G=skyDisk(),K=(info?.disks||[]).filter(d=>/^[A-Z]:$/i.test(d[0])&&d[2]>0),egne=V.filter(v=>!erDisk(v)&&!F.some(x=>x.sti===v)),borte=V.filter(v=>erDisk(v)&&!K.some(d=>d[0]===v));
+  // Et sted du har valgt, viser når den siste kopien ble laget der. De andre viser hvor de er.
+  const kn=(id,b,m,sti='')=>{const på=V.includes(id),feil=på&&dkS(id).feil,u=på?kopiNaar(id):m;return`<button data-do="dkvelg" data-id="${esc(id)}" aria-pressed="${på}" ${feil?'data-feil':''}><b class="el">${esc(b)}</b><span class="m el" title="${esc(sti||u)}">${esc(u)}</span>${på?`<i>${ic(feil?'triangle-alert':'check')}</i>`:''}</button>`};
+  const M=V.filter(v=>!erDisk(v)),L=[...new Set(M.map(v=>kopiSky.get(v)).filter(Boolean))],ukjent=M.find(v=>kopiSky.get(v)===''),trygg=L.length||V.some(erDisk);
+  const obs=L.length?L.length>1||V.length>1?`${esc(ogListe(L))} ${L.length>1?'upload their copies when they are':'uploads its copy when it is'} running`:`${esc(L[0])} looks after this folder, and uploads the copy when it is running`:ukjent&&!trygg?'MAYA can’t see that this folder is uploaded. In Google Drive, open Preferences, then My Computer, and add the folder. Or choose Google Drive here':'';
+  const feil=dkFeil(),rest=V.length-feil.length,tekst=feil.length?`Couldn’t copy to ${esc(ogListe(feil.map(stedNavn)))}.${rest?` The other ${rest>1?'copies are':'copy is'} fine`:' MAYA tries again by itself'}`:V.length?'Every day, by itself, to every place you choose. The last seven are kept':'Google Drive, OneDrive, another disk or a folder you choose. It has your numbers, but never your keys';
+  return row('Copy every day to another place',tekst,sw('diskkopi',V.length>0),'diskkopi')+(V.length?`<div class="row dkv"><div class="dks" role="group" aria-label="Where the copies go">${F.map(x=>kn(x.sti,x.navn,x.sti,x.sti)).join('')}${K.filter(d=>V.includes(d[0])||d[0].toUpperCase()!==H&&!G.includes(d[0].toUpperCase())).map(d=>kn(d[0],d[0],nf(d[1])+' GB free')).join('')}${borte.map(d=>kn(d,d,'')).join('')}${egne.map(v=>kn(v,v.split('\\').filter(Boolean).pop()||v,v,v)).join('')}<button data-do="dkmappe"><b>${egne.length?'Another folder':'Choose a folder'}</b><span class="m">Anywhere on this PC</span></button></div>${obs?`<p class="m dko${L.length?'':' obs'}">${ic(L.length?'check':'triangle-alert')}<span>${obs}</span></p>`:''}</div>`:'');
 };
-const settSted=d=>{store.diskkopi=d;store.diskkopiT=0;diskFeil='';diskFeilN=0;diskGalt();save();draw();if(d)return diskKopi(true)};
-async function velgMappe(){let m;try{const t=await desk.fs.readFile('kopimappe:','utf8');if(!t)return draw();m=JSON.parse(t)}catch(e){draw();return say(/own folder/.test(e.message)?'That is MAYA’s own folder. Choose another one.':'Couldn’t use that folder: '+grunn(e))}if(venterPåFil())return draw();kopiSky={sti:m.sti,navn:m.sky};settSted(m.sti)}
+// Stedene som står fra før, beholder tiden sin. Et nytt sted får en kopi med en gang.
+function settSteder(L){
+  const T=new Map(kopiSted().map(d=>[d,stedTid(d)])),nye=L.filter(d=>!T.has(d));for(const d of T.keys())if(!L.includes(d))DK.delete(d);for(const d of nye)DK.delete(d);
+  store.diskkopi=L[0]||'';store.diskkopiT=T.get(L[0])||0;if(L.length>1)store.diskmer=L.slice(1).map(d=>({d,T:T.get(d)||0}));else delete store.diskmer;
+  diskGalt();save();draw();if(nye.length)return diskKopi(true,undefined,nye);
+}
+const kopiTil=d=>{d=stedRen(d);if(!kopiSted().some(x=>x.toLowerCase()===d.toLowerCase()))return settSteder([...kopiSted(),d]);draw();say('MAYA already copies to that place.')};
+function kopiFra(d){
+  const V=kopiSted();if(V.length<2)return say('This is the only place left. Use the switch to turn the copy off.');
+  settSteder(V.filter(x=>x!==d));undone=()=>{if(!kopiSted().includes(d))settSteder(kopiSted().length?V.filter(x=>x===d||kopiSted().includes(x)):[d])};say(`No new copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}. The ones there stay.`,true);
+}
+async function velgMappe(){let m;try{const t=await desk.fs.readFile('kopimappe:','utf8');if(!t)return draw();m=JSON.parse(t)}catch(e){draw();return say(/own folder/.test(e.message)?'That is MAYA’s own folder. Choose another one.':'Couldn’t use that folder: '+grunn(e))}if(venterPåFil())return draw();kopiSky.set(m.sti,m.sky);return kopiTil(m.sti)}
 /* Gå tilbake til en kopi */
 // Dette hører til PC-en og ikke til tallene, så det blir stående når en kopi hentes.
-const STAAR=['npregler','skyteam','aibort','sakrep','idepanel','theme','pauser','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbuten','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','brikke','meny','menyrekke','egettall','linjetall','faner','musikk','spklar','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
+const STAAR=['npregler','skyteam','aibort','sakrep','idepanel','theme','pauser','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','diskmer','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbuten','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','brikke','meny','menyrekke','egettall','linjetall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','moslutt','aistille'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};
@@ -131,7 +168,7 @@ async function kopiSkjema(angre,EX){
   tegn();$('dlg').showModal();
 }
 // Er det nesten ingenting her fra før, er det en ny PC. Da er utseendet og valgene i kopien de du vil ha. Det som gjelder disker og opptak, følger aldri med.
-const PCEGET=['diskkopi','diskkopiT','kopidisk','slettdisk','opptak','off','away','varsler'],kopiNyPc=()=>tyngde(store)<60&&!(store.sess||[]).length;
+const PCEGET=['diskkopi','diskkopiT','diskmer','kopidisk','slettdisk','opptak','off','away','varsler'],kopiNyPc=()=>tyngde(store)<60&&!(store.sess||[]).length;
 async function gaaTilbake(x){
   const NY=x.filer&&kopiNyPc();
   if(!await save()){say('Nothing was changed. The file is locked or the disk is full.');return false}
@@ -152,17 +189,18 @@ function iButikk(x,ut){
 }
 const SLIK={Steam:'In Steam, choose Manage, then Uninstall',Epic:'In Epic, choose Uninstall next to the game',HoYoPlay:'In HoYoPlay, open the game’s settings and choose Uninstall',Xbox:'Windows shows the game with an Uninstall button'};
 const kanFjernes=()=>synlige().filter(x=>x.s==='ok'&&x.v?.b);
-const fjernRad=(x,k)=>`<div class="fjr">${spillIko(x)}<div><b class="el">${esc(x.n)}</b><span class="m">${spillTimer(x)}</span></div><span class="m">${x.gb?gbTekst(x.gb):''}</span>${k}</div>`;
+const fjernRad=(x,k)=>`<div class="fjr">${spillIko(x)}<div><b class="el">${esc(visX(x))}</b><span class="m">${spillTimer(x)}</span></div><span class="m">${x.gb?gbTekst(x.gb):''}</span>${k}</div>`;
 /* Radene i Settings */
 let autoNy=true;const hentAuto=()=>desk.fs.readFile('auto:','utf8').then(v=>{autoNy=v!=='0';if(page==='innstillinger')soft()}).catch(()=>{});
 const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start it from here. You find MAYA again next to the clock',sw('gjem',store.gjem!==false),'gjem'):'';
 const autoRad=(row,sw)=>row('Update by itself','Only when no game is running and you aren’t using MAYA',sw('autony',autoNy),'autony');
 document.addEventListener('change',e=>{const t=e.target;if(!['gjem','diskkopi','autony'].includes(t.id))return;if(t.id==='autony'){autoNy=t.checked;return skall('auto',autoNy?'1':'0')}if(venterPåFil())return draw();
-  if(t.id==='gjem'){store.gjem=t.checked;return save()}const d=(info?.disks||[]).filter(d=>d[0].toUpperCase()!==her()&&d[2]>0).sort((a,b)=>b[1]-a[1])[0];if(!t.checked)return settSted('');const forslag=kopiSteder?.[0]?.sti||d?.[0];forslag?settSted(forslag):velgMappe()});
-const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)} are deleted.`)},dkvelg:d=>{if(d!==store.diskkopi&&!venterPåFil())settSted(d)},dkmappe:velgMappe,kopifil:()=>kopiFil(),ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},rydd:()=>lager(),
-  fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${x.n} disappears from Installed when it’s gone.`}};
+  if(t.id==='gjem'){store.gjem=t.checked;return save()}const d=(info?.disks||[]).filter(d=>d[0].toUpperCase()!==her()&&d[2]>0).sort((a,b)=>b[1]-a[1])[0];if(!t.checked)return settSteder([]);const forslag=kopiSteder?.[0]?.sti||d?.[0];forslag?settSteder([forslag]):velgMappe()});
+const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)} are deleted.`)},dkvelg:d=>{if(venterPåFil())return;if(kopiSted().includes(d))kopiFra(d);else kopiTil(d)},dkmappe:velgMappe,kopifil:()=>kopiFil(),ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},rydd:()=>lager(),
+  fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${visX(x)} disappears from Installed when it’s gone.`}};
 const STED=/^(?:[A-Z]:|(?:[A-Z]:\\|\\\\)[^"<>|?*\x00-\x1f:]{1,400})$/i;
 function renskWindows(s){
-  renskNp(s);renskSak(s);renskIde(s);  if(s.diskkopi!==undefined&&!STED.test(s.diskkopi))s.diskkopi='';if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>STED.test(d)):[];for(const k of['tilbake','tilbakeT','tilbakeM'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
+  renskNp(s);renskSak(s);renskIde(s);  if(s.diskkopi)s.diskkopi=stedRen(s.diskkopi);if(Array.isArray(s.diskmer))s.diskmer=s.diskmer.map(x=>x&&typeof x==='object'?{...x,d:stedRen(x.d)}:x);if(Array.isArray(s.kopidisk))s.kopidisk=[...new Set(s.kopidisk.map(stedRen))];if(s.diskkopi!==undefined&&!STED.test(s.diskkopi)){const x=s.diskkopi&&Array.isArray(s.diskmer)&&s.diskmer.find(x=>x&&typeof x.d==='string'&&STED.test(x.d));s.diskkopi=x?x.d:'';s.diskkopiT=x&&Number.isFinite(x.T)?x.T:0}renskDiskmer(s); // Er det første stedet skadet, rykker det neste opp. Tomt er av.
+ if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>STED.test(d)):[];for(const k of['tilbake','tilbakeT','tilbakeM'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>dekDato(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
   if(m!==undefined)s.medspill=m&&typeof m==='object'&&!Array.isArray(m)?Object.fromEntries(Object.entries(m).filter(([,L])=>Array.isArray(L)).map(([g,L])=>[g,L.filter(n=>typeof n==='string'&&n)])):{};
 }

@@ -1,8 +1,8 @@
 /* PC time, Calendar: uka time for time, med programmene på klokkeslettet. Settes inn foran start.js av build.py. */
-// pkU er mandagen uka begynner, pkF det ene som vises ('a:navn' eller 'c:type'), pkV blokka som er trykket på, pkNatt om natta er åpen, og pkS den første av de tre dagene når det er smalt.
-let pkU='',pkF='',pkV='',pkNatt=false,pkS=-1;
+// pkU er mandagen uka begynner, pkF det ene programmet som vises ('a:navn'), pkC typene som er valgt (tom er alle), pkV blokka som er trykket på, pkNatt om natta er åpen, og pkS den første av de tre dagene når det er smalt.
+let pkU='',pkF='',pkV='',pkNatt=false,pkS=-1;const pkC=new Set;
 const PKT=56,PKHULL=120,PKMIN=120,pkFarge=n=>catOf(n)==='Spill'?spillfarge(n):`var(--${hueC(catOf(n))})`,pkUke=()=>pkU||mandag(Date.now()),pkForst=()=>age()<0?key(Date.now()):key(dayAt(age()));
-const pkPasser=n=>!pkF||(pkF[0]==='a'?pkF.slice(2)===n:pkF.slice(2)===catOf(n));
+const pkPasser=n=>pkF?pkF.slice(2)===n:!pkC.size||pkC.has(catOf(n)),pkSumAv=f=>pkF?f(pkF):pkC.size?add([...pkC].map(c=>f('c:'+c))):f('');
 // Blokkene på én dag: {n, a, b} i sekunder etter midnatt. Vet vi bare minuttene per time, blir de lagt etter hverandre inne i timen (g), med minuttene i m.
 // Loggen teller sekunder siden midnatt. Dagen klokka stilles, er det ikke det samme som klokkeslettet.
 const pkVegg=(k,s)=>{const m=+from(k),d=new Date(m+s*1e3);return m+s*1e3>=+from(pluss(k,1))?86400:d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
@@ -15,7 +15,7 @@ function pkDag(k){
 // En blokk er {n, a, b, s, e, L: byttene i rekkefølge, M: Map(program → minutter)}. Summene og det som er lagret, røres ikke.
 const PKBLOKK=1200,PKPAUSE=900,PKOKT=600,pkMest=M=>rank(M)[0][0],pkSum=L=>{const M=new Map;for(const x of L)M.set(x.n,(M.get(x.n)||0)+(x.b-x.a)*(x.vekt??1)/60);return M},pkHusk=new Map;
 function pkBlokker(k){
-  const d=store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+':'+d.a[n]+':'+(F[n]?.length||0)+':'+F[n]?.at(-1)).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
+  const d=store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+[...pkC].sort()+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+':'+d.a[n]+':'+(F[n]?.length||0)+':'+F[n]?.at(-1)).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
   const g=pkDag(k).g,B=g?pkGrove(d,N):pkFine(k,F,N),R={B,g};if(pkHusk.size>60)pkHusk.clear();pkHusk.set(k,{id,R});return R;
 }
 // Vet vi bare minuttene per time, blir alt i timen utenom spill én blokk.
@@ -36,18 +36,19 @@ function pkFine(k,F,N,minst=PKBLOKK){
   for(const x of P.filter(x=>catOf(x.n)==='Spill')){const f=spill.at(-1);if(f&&f.n===x.n&&x.a-f.b<PKOKT){f.b=Math.max(f.b,x.b);f.L.push(x)}else spill.push({n:x.n,a:x.a,b:x.b,L:[x]})}
   const S=spill.filter(x=>add(x.L.map(q=>q.b-q.a))>=PKMIN),K=[];let j=0,ny=true;
   for(const x of P){if(catOf(x.n)==='Spill')continue;while(j<S.length&&S[j].b<=x.a+1){j++;ny=true}if(S[j]&&x.a>=S[j].a-1){S[j].L.push(x);continue}
-    const f=K.at(-1);if(ny||!f||x.a-f.at(-1).b>PKPAUSE)K.push([x]);else f.push(x);ny=false}
+    const f=K.at(-1);if(ny||!f||x.a-Math.max(...f.map(q=>q.b))>PKPAUSE)K.push([x]);else f.push(x);ny=false}
   const ut=S.map(x=>({...x,L:x.L.sort((p,q)=>p.a-q.a)}));for(const L of K)ut.push(...pkSlaa(L,minst));const m=+from(k);
-  return ut.filter(x=>add(x.L.map(q=>q.b-q.a))>=PKMIN).sort((x,y)=>x.a-y.a).map(x=>{const a=pkVegg(k,x.a),M=pkSum(x.L),sum=add([...M.values()]),maks=(x.b-x.a)/60;
+  return ut.filter(x=>add(x.L.map(q=>q.b-q.a))>=PKMIN).sort((x,y)=>x.a-y.a).map((x,i,A)=>{const slutt=Math.max(x.a,Math.min(x.b,A[i+1]?.a??x.b)),a=pkVegg(k,x.a),M=pkSum(x.L),sum=add([...M.values()]),maks=(x.b-x.a)/60;
     const andel=sum>maks?maks/sum:1;
     if(andel<1)for(const [n,v]of M)M.set(n,v*andel);
-    return{...x,anslag:andel<1||x.L.some(q=>q.vekt!==undefined),a,b:Math.max(a+60,pkVegg(k,x.b)),s:m+x.a*1e3,e:m+x.b*1e3,M,L:x.L.map(q=>({n:q.n,vekt:(q.vekt??1)*andel,s:m+q.a*1e3,e:m+q.b*1e3}))}});
+    return{...x,anslag:andel<1||x.L.some(q=>q.vekt!==undefined),a,b:Math.max(a+60,pkVegg(k,slutt)),s:m+x.a*1e3,e:m+slutt*1e3,M,L:x.L.map(q=>({n:q.n,vekt:(q.vekt??1)*andel,s:m+q.a*1e3,e:m+q.b*1e3}))}});
 }
 // Den korteste blokka går inn i naboen til alle er lange nok: helst en med samme navn, ellers den korteste av dem.
+// Loggene kan gå over hverandre, så lengden er det som er igjen før neste blokk begynner.
 function pkSlaa(P,minst){
-  const G=[],sett=x=>{x.n=pkMest(pkSum(x.L));return x},inn=i=>{G[i]=sett({a:G[i].a,b:Math.max(G[i].b,G[i+1].b),L:[...G[i].L,...G[i+1].L]});G.splice(i+1,1)},lik=()=>{for(let i=0;i<G.length-1;)if(G[i].n===G[i+1].n)inn(i);else i++};
+  const G=[],len=i=>Math.min(G[i].b,G[i+1]?.a??G[i].b)-G[i].a,sett=x=>{x.n=pkMest(pkSum(x.L));return x},inn=i=>{G[i]=sett({a:G[i].a,b:Math.max(G[i].b,G[i+1].b),L:[...G[i].L,...G[i+1].L]});G.splice(i+1,1)},lik=()=>{for(let i=0;i<G.length-1;)if(G[i].n===G[i+1].n)inn(i);else i++};
   for(const x of P){const f=G.at(-1);if(f&&(f.n===x.n&&f.L.length<2||f.b-f.a<120)){f.L.push(x);f.b=Math.max(f.b,x.b);sett(f)}else G.push({n:x.n,a:x.a,b:x.b,L:[x]})}lik();
-  for(;G.length>1;){let i=0;for(let q=1;q<G.length;q++)if(G[q].b-G[q].a<G[i].b-G[i].a)i=q;if(G[i].b-G[i].a>=minst)break;const f=G[i-1],e=G[i+1];inn(!f?i:!e?i-1:f.n===G[i].n?i-1:e.n===G[i].n?i:f.b-f.a<=e.b-e.a?i-1:i)}
+  for(;G.length>1;){let i=0;for(let q=1;q<G.length;q++)if(len(q)<len(i))i=q;if(len(i)>=minst)break;const f=G[i-1],e=G[i+1];inn(!f?i:!e?i-1:f.n===G[i].n?i-1:e.n===G[i].n?i:len(i-1)<=len(i+1)?i-1:i)}
   lik();return G;
 }
 // Stripa til venstre: hvor mye av hver type blokka har, størst først.
@@ -77,19 +78,30 @@ function pckalside(){
   const tot=sum('');if(tot<1)return['PC time','',topp,pcFaner()+`<section>${tomSide('calendar','No PC time in this week',age()<0?'It fills in while you use the PC.':`MAYA has measured since ${fmt(from(forst),{day:'numeric',month:'long',year:'numeric'})}.`,u===denne?'':'<button class="bt bk" data-do="pkuke" data-id="0">Go to this week</button>')}</section>`];
   const T=rank(group(a,e,'','c')).filter(x=>x[1]>=1),smal=pkSmal();let V=alle;if(smal&&alle.length>3){if(pkS<0||pkS>alle.length-3){const j=alle.findIndex(d=>d.k===idag);pkS=Math.max(0,Math.min(alle.length-3,(j<0?alle.length-1:j)-2))}V=alle.slice(pkS,pkS+3)}
   // Timene: fra den tidligste til den seneste som er brukt, minst ti. Natta er for seg selv.
-  const X=alle.flatMap(d=>d.B);if(!X.length&&!pkF)return['PC time','',topp,pcFaner()+`<section>${tomSide('calendar','No hours to show for this week',`You used the PC for ${dur(tot)}. These days are from before MAYA saved the hours for each program.`,u===denne?'':'<button class="bt bk" data-do="pkuke" data-id="0">Go to this week</button>')}</section>`];
+  const X=alle.flatMap(d=>d.B);if(!X.length&&!pkF&&!pkC.size)return['PC time','',topp,pcFaner()+`<section>${tomSide('calendar','No hours to show for this week',`You used the PC for ${dur(tot)}. These days are from before MAYA saved the hours for each program.`,u===denne?'':'<button class="bt bk" data-do="pkuke" data-id="0">Go to this week</button>')}</section>`];
   const N=X.some(b=>b.a<21600),O=X.filter(b=>b.b>21600);let lo=O.length?Math.floor(Math.min(...O.map(b=>Math.max(21600,b.a)))/3600):10,hi=O.length?Math.ceil(Math.max(...O.map(b=>b.b))/3600):20;hi=Math.min(24,Math.max(hi,lo+10));lo=Math.max(6,Math.min(lo,hi-10));
   const nh=N?pkNatt?6*PKT:PKT:0,y=s=>s<21600?s/21600*nh:nh+(Math.max(lo*3600,s)/3600-lo)*PKT,H=nh+(hi-lo)*PKT,L=[...(N?pkNatt?[0,1,2,3,4,5].map(i=>[i*PKT,p2(i)]):[[0,'']]:[]),...Array.from({length:hi-lo+1},(_,i)=>[nh+i*PKT,p2((lo+i)%24)])];let boks='';
   // Er natta lukket, får hver dag høyst én blokk der. Var det flere, åpner et trykk natta.
-  const deler=d=>{const nt=d.B.filter(b=>b.a<21600),en=N&&!pkNatt&&nt.length>1,U=[];if(en){const M=new Map;for(const b of nt)for(const[n,m]of b.M)M.set(n,(M.get(n)||0)+m);U.push({natt:true,n:pkMest(M),M,a:nt[0].a,b:Math.min(21600,Math.max(...nt.map(b=>b.b))),g:d.g})}
+  // Bare stykkene før seks teller i nattas sum. De hele blokkene brukes fortsatt i detaljene.
+  const nattSum=(k,B)=>{
+    const M=new Map,grense=from(k).setHours(6,0,0,0),legg=(n,m)=>M.set(n,(M.get(n)||0)+m);
+    for(const b of B){
+      if(b.g){for(const [n,m] of b.M)legg(n,m);continue}
+      for(const x of b.L)if(x.s<grense)legg(x.n,(Math.min(x.e,grense)-x.s)*(x.vekt??1)/6e4)
+    }
+    return M
+  };
+  const deler=d=>{const nt=d.B.filter(b=>b.a<21600),en=N&&!pkNatt&&nt.length>1,U=[];if(en){const M=nattSum(d.k,nt);U.push({natt:true,n:pkMest(M),M,a:nt[0].a,b:Math.min(21600,Math.max(...nt.map(b=>b.b))),g:d.g})}
     for(const b of d.B){if(b.a>=21600){U.push({...b,hel:b});continue}if(!en)U.push({...b,b:Math.min(21600,b.b),hel:b});if(b.b>21600&&b.b>lo*3600)U.push({...b,a:Math.max(21600,lo*3600),hel:b})}return U};
   const tips=(n,b,Q)=>{const fl=b.M.size>1,nr=b.natt?`${pkKl(b.a)} to ${pkKl(b.b)}`:b.g?`Between ${p2(b.i)} and ${p2((b.i+1)%24)}`:`${pkT(Q.s)} to ${pkT(Q.e)}`;return fl?`${nr}\n${pdRader(b.M)}`:`${vis(n)}\n${nr}${b.natt?'':`\t${dur(b.g?b.m:(Q.e-Q.s)/6e4)}`}`};
-  const kol=(d,i)=>{const U=deler(d);return`<div class="pkd">${U.map((b,q)=>{const t=y(b.a),plass=Math.max(3,(U[q+1]?y(U[q+1].a):H)-t-1),h=Math.max(Math.min(18,plass),y(b.b)-t-(b.g?1:2)),n=b.n,id=b.natt?'':`${d.k}|${b.hel.a}|${n}`,sp=catOf(n)==='Spill',Q=b.natt?null:pkHel(d.k,b.hel),s=sp?'':pkStripe(b),på=!!id&&pkV===id;if(på&&!boks)boks=pkBoks(d.k,b.hel,d.B,i,t,V.length);
-    return`<button class="pkb ${sp?'spl':''} ${b.g?'grov':''} ${s?'fl':''}" style="top:${t.toFixed(1)}px;height:${h.toFixed(1)}px;--q:${pkFarge(n)};${s}" ${b.natt?'data-do="pknatt"':`data-do="pkblokk" data-id="${esc(id)}" aria-pressed="${på}"`} data-tip="${esc(tips(n,b,Q))}">${h<14?'':`<span>${ico(n)}<b>${esc(vis(n))}</b></span>`}</button>`}).join('')}</div>`};
+  // En strek er minst 3 px. Begynner den neste før den er ferdig, flyttes den ned de få pikslene, så de aldri går inn i hverandre.
+  const kol=(d,i)=>{const U=deler(d);let fri=0;return`<div class="pkd">${U.map((b,q)=>{const t=Math.max(fri,y(b.a)),plass=Math.max(3,(U[q+1]?y(U[q+1].a):H)-t-1),h=Math.min(plass,Math.max(18,y(b.b)-t-(b.g?1:2))),n=b.n;fri=t+h+.5;const id=b.natt?'':`${d.k}|${b.hel.a}|${n}`,sp=catOf(n)==='Spill',Q=b.natt?null:pkHel(d.k,b.hel),s=sp?'':pkStripe(b),på=!!id&&pkV===id;if(på&&!boks)boks=pkBoks(d.k,b.hel,d.B,i,t,V.length);
+    return`<button class="pkb ${sp?'spl':''} ${b.g?'grov':''} ${s?'fl':''}" style="top:${t.toFixed(1)}px;height:${h.toFixed(1)}px;--q:${pkFarge(n)};${s}" ${b.natt?'data-do="pknatt"':`data-do="pkblokk" data-id="${esc(id)}" aria-pressed="${på}"`} data-tip="${esc(tips(n,b,Q))}">${h<17?'':`<span>${ico(n)}<b>${esc(vis(n))}</b></span>`}</button>`}).join('')}</div>`};
   const grid=V.map(kol).join('');
-  const hode=pkF?`<div class="pke">${pkF[0]==='a'?ico(pkF.slice(2)):`<i class="pcr ${ringF(pkF.slice(2))}"></i>`}<b class="el">Only ${esc(pkF[0]==='a'?vis(pkF.slice(2)):visT(pkF.slice(2)))}</b><span class="m">${dur(sum(pkF))} ${u===denne?'this week':'that week'}</span><button class="bt" data-do="pkbare" data-id="">${ic('x')}Show all</button></div>`:`<div class="pkt"><div role="group" aria-label="Show one type">${T.map(([c])=>`<button data-do="pkbare" data-id="c:${esc(c)}"><i class="pcr ${ringF(c)}"></i>${esc(visT(c))}</button>`).join('')}</div><span><span class="m">Used</span> <b>${dur(tot)}</b></span></div>`;
+  // Raden med typer står alltid. Flere kan være på samtidig, og summen gjelder det som er valgt.
+  const valgt=pkF||pkC.size,typer=[...new Set([...T.map(x=>x[0]),...pkC])],hode=`<div class="pkt"><div role="group" aria-label="Types to show" class="${valgt?'valgt':''}">${typer.map(c=>`<button data-do="pktype" data-id="${esc(c)}" aria-pressed="${pkC.has(c)}"><i class="pcr ${ringF(c)}"></i>${esc(visT(c))}</button>`).join('')}${pkF?`<button data-do="pkbare" data-id="" aria-pressed="true" aria-label="Stop showing only ${esc(vis(pkF.slice(2)))}">${ico(pkF.slice(2))}<span class="el">${esc(vis(pkF.slice(2)))}</span>${ic('x')}</button>`:''}</div><span>${valgt?'<button class="lnk" data-do="pkbare" data-id="">Show all</button>':''}<span class="m">Used</span> <b>${dur(pkSumAv(sum))}</b></span></div>`;
   return['PC time','',topp,pcFaner()+`<section class="pks">${hode}${smal&&alle.length>3?`<div class="pk3"><button class="bt ikon" data-do="pkdag" data-id="-1" aria-label="Day before" ${pkS<1?'disabled':''}>${ic('chevron-left')}</button><span class="m">${pkSpenn(V[0].k,V.at(-1).k)}</span><button class="bt ikon" data-do="pkdag" data-id="1" aria-label="Day after" ${pkS>=alle.length-3?'disabled':''}>${ic('chevron-right')}</button></div>`:''}
-    <div class="pkg" style="--n:${V.length}"><div class="pkhd"><span></span>${V.map(d=>{const m=mins(-until(d.k),pkF);return`<div class="${d.k===idag?'na':''}"><b>${d.k===idag?'Today':fmt(from(d.k),{weekday:'short',day:'numeric'}).replace(',','').split(' ').sort((x,y)=>isNaN(x)?-1:1).join(' ')}</b><span class="m">${m>=1?dur(m):d.k>idag?'':'–'}</span></div>`}).join('')}</div>
+    <div class="pkg" style="--n:${V.length}"><div class="pkhd"><span></span>${V.map(d=>{const m=pkSumAv(f=>mins(-until(d.k),f));return`<div class="${d.k===idag?'na':''}"><b>${d.k===idag?'Today':fmt(from(d.k),{weekday:'short',day:'numeric'}).replace(',','').split(' ').sort((x,y)=>isNaN(x)?-1:1).join(' ')}</b><span class="m">${m>=1?dur(m):d.k>idag?'':'–'}</span></div>`}).join('')}</div>
     <div class="pkr" style="height:${H}px"><div class="pkl">${N?`<button class="pknt" data-do="pknatt" aria-expanded="${pkNatt}" title="From 00 to 06">Night${ic('chevron-down')}</button>`:''}${L.map(([t,n],i)=>n&&!(N&&pkNatt&&!i)?`<span style="top:${t}px">${n}</span>`:'').join('')}</div>${L.map(([t])=>`<i class="pkgl" style="top:${t}px"></i>`).join('')}${grid}${boks}</div></div></section>`];
 }
 function pkMeny(){
@@ -97,7 +109,7 @@ function pkMeny(){
   meny(V,r.left,r.bottom+6);$('smeny').classList.add('pkmn');
 }
 const pkLukk=()=>{if(!pkV)return false;const id=pkV;pkV='';draw();[...document.querySelectorAll('.pkb')].find(b=>b.dataset.id===id)?.focus({preventScroll:true});return true};
-const PKDO={pkuke:d=>{const n=+d;pkU=n?pluss(pkUke(),n):'';if(pkU>=mandag(Date.now()))pkU='';pkV='';pkS=-1;draw()},pkvelg:pkMeny,pkdag:d=>{pkS+=+d;pkV='';draw()},pkblokk:id=>{pkV=pkV===id?'':id;draw();if(pkV){document.querySelector('.pkx .pkk button')?.focus({preventScroll:true});const m=$('main'),r=document.querySelector('.pkx')?.getBoundingClientRect(),R=m.getBoundingClientRect();if(r&&r.bottom>Math.min(R.bottom,innerHeight-40)-12)m.scrollTop+=r.bottom-Math.min(R.bottom,innerHeight-40)+12}},pklukk:pkLukk,pkbare:f=>{pkF=f;pkV='';draw()},pknatt:()=>{pkNatt=!pkNatt;pkV='';draw()}};
+const PKDO={pkuke:d=>{const n=+d;pkU=n?pluss(pkUke(),n):'';if(pkU>=mandag(Date.now()))pkU='';pkV='';pkS=-1;draw()},pkvelg:pkMeny,pkdag:d=>{pkS+=+d;pkV='';draw()},pkblokk:id=>{pkV=pkV===id?'':id;draw();if(pkV){document.querySelector('.pkx .pkk button')?.focus({preventScroll:true});const m=$('main'),r=document.querySelector('.pkx')?.getBoundingClientRect(),R=m.getBoundingClientRect();if(r&&r.bottom>Math.min(R.bottom,innerHeight-40)-12)m.scrollTop+=r.bottom-Math.min(R.bottom,innerHeight-40)+12}},pklukk:pkLukk,pkbare:f=>{pkF=f;pkC.clear();pkV='';draw()},pktype:c=>{pkF='';if(!pkC.delete(c))pkC.add(c);pkV='';draw()},pknatt:()=>{pkNatt=!pkNatt;pkV='';draw()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&pcFane==='pckal'&&page==='pc-tid'&&!$('dlg').open&&!$('smeny')&&pkLukk())e.preventDefault()});
 document.addEventListener('click',e=>{if(pkV&&e.target.isConnected&&!e.target.closest?.('.pkx,.pkb'))pkLukk()});
-addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid'){pkU=pkF=pkV='';pkNatt=false;pkS=-1}});
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid'){pkU=pkF=pkV='';pkC.clear();pkNatt=false;pkS=-1}});

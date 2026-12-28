@@ -65,7 +65,7 @@ const sgSider=n=>[...(catOf(n)==='Spill'&&!sgInfo(n).ikkekort?['kort']:[]),...(S
 const sgKryss=()=>`<button class="bt uten ikon liten" data-do="sglukk" aria-label="Close" title="Close">${ic('x')}</button>`;
 function sgOkter(x,S){
   const g=sgEnhet(),f=+dayAt(sgListe.a),t=+dayAt(sgListe.a-g),A=S.filter(o=>o.s>=f&&o.s<t),år=new Date().getFullYear();
-  return`<div class="sgt"><h2>${g===7?pspenn(key(f),key(+dayAt(sgListe.a-6))):near(sgListe.a)}</h2><p class="m">${dur(span(sgListe.a,sgListe.a-g+1,'a:'+x.m))}, ${fl(A.length,'session')}</p>${sgKryss()}</div><div class="sgq">${A.slice(0,7).map(o=>`<div${o.k?` data-tip="${esc(o.k)}"`:''}><span><b>${fmt(o.s,{weekday:'short',...SH,...(new Date(o.s).getFullYear()===år?{}:{year:'numeric'})})}</b><span class="m">${klok(o.s)} to ${klok(o.e)}</span></span><b>${dur(o.m)}</b></div>`).join('')||`<p class="m">These sessions are no longer stored one by one.</p>`}</div>${sgMnd&&A.length?`<button class="bt" data-do="sgdag" data-id="${key(f)}">Open in Sessions</button>`:S.length?`<button class="bt" data-do="sgfane" data-id="okter">See all</button>`:''}`;
+  return`<div class="sgt"><h2>${g===7?pspenn(key(f),key(+dayAt(sgListe.a-6))):near(sgListe.a)}</h2><p class="m">${dur(span(sgListe.a,sgListe.a-g+1,'a:'+x.m))}, ${fl(A.length,'session')}</p>${sgKryss()}</div><div class="sgq">${A.slice(0,7).map(o=>`<div${o.k?` data-tip="${esc(o.k)}"`:''}><span><b>${fmt(o.s,{weekday:'short',...SH,...(new Date(o.s).getFullYear()===år?{}:{year:'numeric'})})}</b><span class="m">${klok(o.s)} to ${klokE(o)}</span></span><b>${dur(o.m)}</b></div>`).join('')||`<p class="m">These sessions are no longer stored one by one.</p>`}</div>${sgMnd&&A.length?`<button class="bt" data-do="sgdag" data-id="${key(f)}">Open in Sessions</button>`:S.length?`<button class="bt" data-do="sgfane" data-id="okter">See all</button>`:''}`;
 }
 function sgRute(x,S,g){
   const n=sideFor(x);if(sgListe)return`<div class="sgx">${sgOkter(x,S)}</div>`;const A=sgSider(n);if(!A.length)return'';const v=A.includes(sgInfo(n).rute)?sgInfo(n).rute:A[0],pil=(d,t,i)=>`<button class="bt uten ikon liten" data-do="sgbla" data-id="${d}" aria-label="${t}">${ic(i)}</button>`;
@@ -106,8 +106,8 @@ function sgLenke(l=null){
 }
 // Et spill settes på plass i i køen du ser på siden, den første.
 function sgKoInn(x,i){
-  const u=koHusk(),a=iAlltid(x),q=koer()[0].id,n=vis(x.m||x.n);if(iKo(x)>=0)return;const foran=koForan(q)[i];koInn(n,q);koSett(n,{q,foer:foran});if(a>=0)store.alltid=store.alltid.filter((_,j)=>j!==a);const F=new Set(store.ko.filter(m=>!koErL(m)));undone=u;koLagre();
-  const ut=store.ko.find(m=>m!==n&&F.has(m)&&koErL(m));say(koErL(n)?`Your queue is full, so ${x.n} is in Later.`:`${x.n} is ${i?'in your queue':'first in your queue'}.${ut?` ${medNavn(ut).n} moved to Later.`:''}`,true);
+  const u=koHusk(),a=iAlltid(x),q=koer()[0].id,n=navnEkte(x.m||x.n);if(iKo(x)>=0)return;const foran=koForan(q)[i];koInn(n,q);koSett(n,{q,foer:foran});if(a>=0)store.alltid=store.alltid.filter((_,j)=>j!==a);const F=new Set(store.ko.filter(m=>!koErL(m)));undone=u;koLagre();
+  const ut=store.ko.find(m=>m!==n&&F.has(m)&&koErL(m));say(koErL(n)?`Your queue is full, so ${visX(x)} is in Later.`:`${visX(x)} is ${i?'in your queue':'first in your queue'}.${ut?` ${medNavn(ut).n} moved to Later.`:''}`,true);
 }
 // Året i stien: ukene i det året, eller de siste tolv når alt får plass der.
 function sgAaret(n){const å=sgMnd.slice(0,4),a=Math.min(Math.max(0,age()),-until(å+'-01-01')),b=Math.max(0,-until(å+'-12-31'));sgMnd='';sgListe=null;sgVindu=null;if(!sgKanBla(n))return;const N=sgLengde(n),til=Math.floor(b/7),l=Math.min(SGMAKS,N-til,Math.max(SGMIN,Math.ceil((a+1)/7)-til));if(l>=SGMIN&&(l>12||til))sgVindu={a:(til+l)*7-1,b:til*7}}

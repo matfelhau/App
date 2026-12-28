@@ -3,6 +3,9 @@ const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,native
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
+  // Bare våre uferdige kopier fra forrige oppstart.
+  const kopiRest=n=>/^data-kopi(?:-(?:vern|foer|naa|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n);
+  try{for(const n of fs.readdirSync(DATA))if(kopiRest(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
   let bundle=first;
   // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.
   app.commandLine.appendSwitch('lang','en-GB');
@@ -58,7 +61,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
-  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
+  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:motor?.klar()&&!spillApent?[{label:'Update MAYA',click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
   // Appen het Alt mulig før. Gir appens egne snarveier og navnet i listen over installerte programmer nytt navn. Programfilen, id-en og mappene beholder det gamle.
   // Electron lager selv en snarvei for å få vise varsler. Den har id-en Windows trenger, så av to like snarveier er det den som beholdes.
   const nyttNavn=()=>{if(!win32||dev)return;const vår=f=>{try{return shell.readShortcutLink(f).target.toLowerCase()===process.execPath.toLowerCase()}catch{return false}};let endret=state.navn!=='MAYA';
@@ -75,29 +78,32 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     try{for(const f of fs.readdirSync(DIR))if(/^maya-[0-9a-f]{8}\.ico$/.test(f)&&path.join(DIR,f)!==IKONFIL)fs.rmSync(path.join(DIR,f))}catch{}};
   const killAll=()=>{musSlutt();for(const c of kids.values())c.kill();kids.clear()};
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
-  let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
+  let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','endringer.js'].some(n=>next.files[n]!==bundle.files[n]);
+  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','endringer.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
-    if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
+    if(!next)return byttMotor(vis);
+    if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
     killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
     watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
-  const quiet=async()=>{if(!next||quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
+  const quiet=async()=>{if(!next){if(motor?.klar()&&!win.isVisible())await byttMotor(false);return}
+    if(quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
-  app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
-  app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
+  app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
+  app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
-  let svikt=0;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
+  let svikt=0,sviktet;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
   async function check(){
     asked=Date.now();
     const src=[];try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
-    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw 0;src.push(await r.text());svikt=0}catch{svikt++}
+    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw Error('HTTP '+r.status);src.push(await r.text());svikt=0}catch(e){svikt++;sviktet=e}
     for(const t of src){if(lest.includes(t))continue;lest.push(t);if(lest.length>2)lest.shift();const b=lib.open(t);if(!b||b.shell>SHELL||!lib.newer(b.v,ready||bundle.v)||state.bad.includes(b.v))continue;
       const ny=path.join(PROG,'ny.json');try{if(state.ok===bundle.v&&lib.open(fs.readFileSync(ny,'utf8'))?.v===bundle.v)fs.copyFileSync(ny,path.join(PROG,'forrige.json'))}catch{}try{await skriv(ny+'.tmp',t);fs.renameSync(ny+'.tmp',ny)}catch{put(ny,t)}next=b;ready=b.v}
     const v=ready;if(v){menu();send('oppdatering',v);quiet()}
+    else motorSjekk()
     return v;
   }
   // Installerte skall har en fast preload.js. Nye kall går derfor gjennom lesing, skriving og kopiering med egne navn.
@@ -177,7 +183,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Nøkkelen ligger kryptert utenfor datamappen, sammen med hvilke tall den gir. Siden kan sette og slette den, men aldri lese den. Høyst ett kall hvert 25. sekund, og ingen mens et spill er foran.
   const TORN=path.join(DIR,'torn.bin'),TORNAPI=dev&&process.env.ALTMULIG_TORNAPI||'https://api.torn.com/v2',TORNVALG=['bars','cooldowns','travel','organizedcrime','refills','basic','merits','money','battlestats','workstats'],TORNGRAF=path.join(DIR,'torn-graf.json'),TORNVARER=path.join(DIR,'torn-varer.json'),TORNFEIL={1:'nokkel',2:'nokkel',5:'mange',8:'mange',14:'mange',9:'stengt',24:'stengt',10:'fengsel',13:'borte',16:'nivaa',18:'pause'};let tornSist=0,tornSvar='',tornGang=0;
   const tornkall=async(k,vei)=>{let r,j;try{r=await net.fetch(TORNAPI+vei,{headers:{authorization:'ApiKey '+k,'user-agent':'MAYA/'+bundle.v},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)})}catch{throw Error('TORN: nett')}try{j=await r.json()}catch{throw Error('TORN: svar')}
-    if(j?.error)throw Error('TORN: '+(TORNFEIL[j.error.code]||'svar'));if(!r.ok||!j||typeof j!=='object')throw Error('TORN: svar');return j};
+    if(j?.error)throw Error('TORN: '+(TORNFEIL[j.error.code]||'svar'+(Number.isInteger(j.error.code)?' '+j.error.code:'')));if(!r.ok||!j||typeof j!=='object')throw Error('TORN: svar'+(r.ok?'':' '+r.status));return j};
   const tornNull=()=>{tornGang++;tornSist=0;tornSvar=''},tornBort=()=>{tornNull();laas.slett(TORN);fs.rmSync(TORNGRAF,{force:true});return true};
   // Hva nøkkelen gir. Bare de tallene MAYA bruker, er med, og nøkkelen lagres sammen med dem.
   const tornGir=async k=>{const I=(await tornkall(k,'/key/info')).info,niva=String(I?.access?.type||''),har=I?.selections?.user;if(niva==='Full Access')throw Error('TORN: full');const v=Array.isArray(har)?TORNVALG.filter(x=>har.includes(x)):[];if(!v.includes('bars'))throw Error('TORN: nivaa');
@@ -201,11 +207,12 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const TORNSTAT=['networth','manuallabor','intelligence','endurance'],TORNBS=['strength','defense','speed','dexterity'];let tornGrafer=null;
   const torngrafHent=async dager=>{const g=tornGang,o=await tornLes();if(!o.h)return'[]';let L={};try{L=JSON.parse(fs.readFileSync(TORNGRAF,'utf8'))}catch{}if(!L||typeof L!=='object'||Array.isArray(L))L={};
     const steg=Math.floor(dager/10),i=Math.floor(Date.now()/864e5),D=[...Array(11)].map((_,n)=>(Math.floor((i-1)/steg)-10+n)*steg),har=o.v.includes('battlestats');let stats=har?[...TORNSTAT,...TORNBS]:TORNSTAT,feil='';
-    const hent=async d=>{const vei=s=>'/user/personalstats?stat='+s.join()+(d===i?'':'&timestamp='+d*86400);let j;try{j=await tornkall(o.k,vei(stats))}catch(e){if(stats.length<2||!/TORN: (nivaa|svar)$/.test(e.message))throw e;stats=['networth'];j=await tornkall(o.k,vei(stats))}
+    const hent=async d=>{const vei=s=>'/user/personalstats?stat='+s.join()+(d===i?'':'&timestamp='+d*86400);let j;try{j=await tornkall(o.k,vei(stats))}catch(e){if(stats.length<2||!/TORN: (nivaa|svar)/.test(e.message))throw e;j=await tornkall(o.k,vei(['networth']));stats=['networth']}
       if(!Array.isArray(j.personalstats))throw Error('TORN: svar');return Object.fromEntries(j.personalstats.filter(x=>stats.includes(x?.name)&&Number.isFinite(x.value)).map(x=>[x.name,x.value]))};
-    for(const d of[...new Set([...D,i])]){if(L[d]&&(d<i||Date.now()-L[d].t<216e5))continue;if(spiller){feil='TORN: spill';break}try{const v=await hent(d);if(g!==tornGang)throw Error('TORN: mangler');L[d]={t:Date.now(),v}}catch(e){if(e.message==='TORN: nokkel'&&g===tornGang)tornBort();feil=e.message;break}}
+    // Nyeste først. Er en dag fra før kontoen ble laget, svarer Torn med en feil. To slike på rad betyr at det ikke finnes noe eldre, og de dagene som finnes, vises.
+    let tomme=0,avbrutt=false;for(const d of[...new Set([i,...D.toReversed()])]){if(L[d]&&(d<i||Date.now()-L[d].t<216e5)){tomme=0;continue}if(spiller){feil='TORN: spill';avbrutt=true;break}try{const v=await hent(d);if(g!==tornGang)throw Error('TORN: mangler');if(!Object.keys(v).length)throw Error('TORN: svar tom');L[d]={t:Date.now(),v};tomme=0}catch(e){if(e.message==='TORN: nokkel'&&g===tornGang)tornBort();feil=e.message;if(!/TORN: svar/.test(feil)||++tomme>1){avbrutt=!/TORN: svar/.test(feil);break}}}
     if(g!==tornGang||!fs.existsSync(TORN))throw Error(feil||'TORN: mangler');for(const d of Object.keys(L))if(+d<i&&L[d]?.t<(+d+1)*864e5)delete L[d];fs.writeFileSync(TORNGRAF,JSON.stringify(L));
-    const ut=[...new Set([...D,i])].filter(d=>L[d]).map(d=>[d*864e5,L[d].v]);if(feil&&ut.length<2)throw Error(feil);return JSON.stringify(ut)};
+    const ut=[...new Set([...D,i])].filter(d=>L[d]).map(d=>[d*864e5,L[d].v]);if(feil&&ut.length<(avbrutt?2:1))throw Error(feil);return JSON.stringify(ut)};
   // Navnene på varene som kan selges, til forslagene mens du skriver. Hentes høyst én gang i uken.
   const tornvarer=async()=>{const o=await tornLes();if(!o.i)return'[]';try{const c=JSON.parse(fs.readFileSync(TORNVARER,'utf8'));if(Date.now()-c.t<6048e5&&c.t<=Date.now()&&Array.isArray(c.l))return JSON.stringify(c.l)}catch{}if(spiller)throw Error('TORN: spill');
     const j=await tornkall(o.k,'/torn/items');if(!Array.isArray(j.items))throw Error('TORN: svar');const l=[...new Set(j.items.filter(x=>x?.is_tradable!==false&&typeof x?.name==='string'&&x.name).map(x=>tekst(x.name,60)))].slice(0,5000).sort();if(l.length)fs.writeFileSync(TORNVARER,JSON.stringify({t:Date.now(),l}));return JSON.stringify(l)};
@@ -421,7 +428,13 @@ static void Finn(string navn){ if((DateTime.Now-sist).TotalSeconds<(L.Count>0?5:
   for(int j=0;j<m;j++){ try{ object x; k.GetSession(j,out x); IOkt q=(IOkt)x; int st; q.GetState(out st); uint p; if(st==2||q.GetProcessId(out p)<0||p==0) continue; using(Process y=Process.GetProcessById((int)p)){ if(!string.Equals(y.ProcessName,navn,StringComparison.OrdinalIgnoreCase)) continue; } if(st==1) N.Insert(0,x); else N.Add(x); }catch{} } }catch{} } L=N; }
 public static int[] Les(string navn){ try{ Finn(navn); foreach(object x in L){ float v; bool m; IVolum k=(IVolum)x; if(k.GetMasterVolume(out v)==0&&k.GetMute(out m)==0) return new int[]{(int)Math.Round(v*100),m?1:0}; } }catch{ sist=DateTime.MinValue; } return new int[0]; }
 public static void Sett(string navn,int v){ try{ Finn(navn); foreach(object x in L){ IVolum k=(IVolum)x; k.SetMasterVolume(Math.Max(0,Math.Min(100,v))/100f,ref G); if(v>0) k.SetMute(false,ref G); } }catch{ sist=DateTime.MinValue; } }
-public static void Demp(string navn,bool m){ try{ Finn(navn); foreach(object x in L) ((IVolum)x).SetMute(m,ref G); }catch{ sist=DateTime.MinValue; } } } }
+public static void Demp(string navn,bool m){ try{ Finn(navn); foreach(object x in L) ((IVolum)x).SetMute(m,ref G); }catch{ sist=DateTime.MinValue; } } }
+// Vinduet til Spotify legges ned igjen når sangen spiller, men bare når det ikke var åpent fra før.
+public static class Vindu{
+[DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int n);[DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);[DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+static bool apent;static IntPtr Finn(string navn){ IntPtr h=IntPtr.Zero; foreach(Process p in Process.GetProcessesByName(navn)) using(p){ try{ if(h==IntPtr.Zero) h=p.MainWindowHandle; }catch{} } return h; }
+public static void Husk(string navn){ IntPtr h=Finn(navn); apent=h!=IntPtr.Zero&&IsWindowVisible(h)&&!IsIconic(h); }
+public static void Minimer(string navn){ IntPtr h=Finn(navn); if(!apent&&h!=IntPtr.Zero&&!IsIconic(h)) ShowWindow(h,7); } } }
 '@
 while($true){
   $S=@($M.GetSessions() | Where-Object { $_.SourceAppUserModelId -match $env:MAYA_MUSIKK } | Sort-Object { [string]$_.GetPlaybackInfo().PlaybackStatus -ne "Playing" })[0]
@@ -436,7 +449,8 @@ while($true){
   $tid=$(if([DateTime]::Now -lt $rask){80}elseif($S){300}else{1000})
   while($les.Wait($tid)){ $c=$les.Result; if($c -eq $null){ exit }; $les=$inn.ReadLineAsync()
     if($c -match "^(volum|demp) ([0-9]{1,3})"){ $tid=0; if($lyd -eq 1){ if($Matches[1] -eq "volum"){ [MayaLyd.Lyd]::Sett($env:MAYA_LYDNAVN,[int]$Matches[2]) } else { [MayaLyd.Lyd]::Demp($env:MAYA_LYDNAVN,$Matches[2] -eq "1") } }; continue }
-    $rask=[DateTime]::Now.AddSeconds(2); if($S){ if($c -eq "play"){ [void](Vent ($S.TryPlayAsync()) ([bool])) } elseif($c -eq "toggle"){ [void](Vent ($S.TryTogglePlayPauseAsync()) ([bool])) } elseif($c -eq "next"){ [void](Vent ($S.TrySkipNextAsync()) ([bool])) } elseif($c -eq "previous"){ [void](Vent ($S.TrySkipPreviousAsync()) ([bool])) } elseif($c -eq "shuffle"){ [void](Vent ($S.TryChangeShuffleActiveAsync(-not ($i.IsShuffleActive -eq $true))) ([bool])) } elseif($c -eq "repeat"){ $neste=$tR::None; if([string]$i.AutoRepeatMode -eq "List"){ $neste=$tR::Track } elseif([string]$i.AutoRepeatMode -ne "Track"){ $neste=$tR::List }; [void](Vent ($S.TryChangeAutoRepeatModeAsync($neste)) ([bool])) } elseif($c -match "^seek ([0-9]{1,5})"){ [void](Vent ($S.TryChangePlaybackPositionAsync($t.StartTime.Ticks+[long]$Matches[1]*10000000)) ([bool])) } }; break } }`;
+    if($c -eq "husk" -or $c -eq "minimer"){ $tid=0; if("MayaLyd.Vindu" -as [type]){ if($c -eq "husk"){ [MayaLyd.Vindu]::Husk($env:MAYA_LYDNAVN) } else { [MayaLyd.Vindu]::Minimer($env:MAYA_LYDNAVN) } }; continue }
+    $rask=[DateTime]::Now.AddSeconds(2); if($S){ if($c -eq "pause"){ [void](Vent ($S.TryPauseAsync()) ([bool])) } elseif($c -eq "play"){ [void](Vent ($S.TryPlayAsync()) ([bool])) } elseif($c -eq "toggle"){ [void](Vent ($S.TryTogglePlayPauseAsync()) ([bool])) } elseif($c -eq "next"){ [void](Vent ($S.TrySkipNextAsync()) ([bool])) } elseif($c -eq "previous"){ [void](Vent ($S.TrySkipPreviousAsync()) ([bool])) } elseif($c -eq "shuffle"){ [void](Vent ($S.TryChangeShuffleActiveAsync(-not ($i.IsShuffleActive -eq $true))) ([bool])) } elseif($c -eq "repeat"){ $neste=$tR::None; if([string]$i.AutoRepeatMode -eq "List"){ $neste=$tR::Track } elseif([string]$i.AutoRepeatMode -ne "Track"){ $neste=$tR::List }; [void](Vent ($S.TryChangeAutoRepeatModeAsync($neste)) ([bool])) } elseif($c -match "^seek ([0-9]{1,5})"){ [void](Vent ($S.TryChangePlaybackPositionAsync($t.StartTime.Ticks+[long]$Matches[1]*10000000)) ([bool])) } }; break } }`;
   let mus=null,musN=0;const musVekk=m=>{for(const f of m.vent.splice(0))f()},musSlutt=()=>{const m=mus;mus=null;if(m){clearInterval(m.vakt);m.p.kill();musVekk(m)}};
   // Bare det som endrer seg, teller som nytt: sangen, knappene, volumet, bildet, og et hopp i sangen. At tiden går, er ikke nytt.
   const musLik=(a,b)=>['s','t','a','sh','re','nr','v','vm','d'].every(k=>a[k]===b[k])&&String(a.k)===String(b.k)&&!(Math.abs((a.p||0)+(a.s==='spiller'?(b.at-a.at)/1e3:0)-(b.p||0))>1.5);
@@ -506,7 +520,18 @@ while($true){
   const aiKort=(s,n)=>typeof s==='string'?s.replace(/[\x00-\x1f\x7f]+/g,' ').trim().slice(0,n):'',aiFil=s=>typeof s==='string'?aiKort(s.split(/[\\/]/).pop(),80):'',aiTall=x=>Number.isFinite(x)&&x>0?x:0;
   const aiNy=()=>({o:0,rest:'',tit:'',egen:'',s:0,e:0,open:new Map,hend:[],filer:new Map,tok:new Map,sum:null,w:null,P:[],fd:new Set,cd:new Map,ferdig:false,svart:0,galt:false,under:null,fast:'',nyf:new Set,vf:new Map,fsist:new Map,mer:new Map,modell:'',tur:0,forste:'',brutt:false,skrev:0,meldt:null,meldId:new Set,intern:false});
   // Til tellingen per dag: når det ble skrevet i loggen (under fem minutter mellom to linjer er arbeid hele tiden), og hvilke filer som ble endret hvilken dag.
-  const aiDato=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},aiMerkT=(S,t)=>{const n=S.P.length;if(n&&t<=S.P[n-1])return;if(n&&t-S.P[n-1]<3e5)S.P[n-1]=t;else S.P.push(t,t)};
+  // Tidssonene PC-en har hatt, som [fra når, navn] (ailogg:). Dette programmet blir stående i den sonen det startet i, og en dag skal deles der midnatt var da linjen ble skrevet. Har PC-en bare hatt én sone, brukes klokka som før.
+  let aiSoner=[];const aiSonF=new Map,aiSonM=new Map,aiSone=t=>{let i=aiSoner.length-1;while(i>0&&aiSoner[i][0]>t)i--;return i};
+  // Forskjellen til UTC i sonen, i millisekunder. Den er lik i hele kvarteret.
+  const aiForskyv=(z,t)=>{const q=Math.floor(t/9e5),m=z+q;let v=aiSonM.get(m);if(v===undefined){const p={};for(const x of aiSonF.get(z).formatToParts(q*9e5))p[x.type]=+x.value;v=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-q*9e5;if(aiSonM.size>2e4)aiSonM.clear();aiSonM.set(m,v)}return v};
+  const aiSonFmt=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+  // Døgnet t hører til: datoen, midnatt før, og når det slutter (neste midnatt, eller når PC-en byttet sone).
+  const aiDogn=t=>{if(aiSoner.length<2){const x=new Date(t);return[aiDatoHer(x),+new Date(x.getFullYear(),x.getMonth(),x.getDate()),+new Date(x.getFullYear(),x.getMonth(),x.getDate()+1)]}
+    const i=aiSone(t),z=aiSoner[i][1],D=Math.floor((t+aiForskyv(z,t))/864e5)*864e5,natt=u=>{const g=u-aiForskyv(z,u-aiForskyv(z,u));return u-aiForskyv(z,g)};return[new Date(D).toISOString().slice(0,10),natt(D),Math.min(natt(D+864e5),aiSoner[i+1]?.[0]??Infinity)]};
+  // En ny liste gir andre datoer, så det som er lest, glemmes. En logg som leses akkurat nå, får bli ferdig først. Navnene kontrolleres, så en ødelagt data.json ikke stopper tellingen.
+  const aiSettSoner=async s=>{let L=[];try{const J=s?JSON.parse(s):[];if(Array.isArray(J))for(const x of J.slice(-50))if(Array.isArray(x)&&Number.isFinite(x[0])&&typeof x[1]==='string'){if(!aiSonF.has(x[1]))aiSonF.set(x[1],aiSonFmt(x[1]));L.push([x[0],x[1]])}}catch{L=[]}L.sort((a,b)=>a[0]-b[0]);if(L.length<2)L=[];if(JSON.stringify(L)===JSON.stringify(aiSoner))return;
+    aiSoner=L;for(const[f,S]of[...AIS]){if(S.les)await S.les;if(AIS.get(f)===S)AIS.delete(f)}};
+  const aiDatoHer=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},aiDato=t=>aiSoner.length<2?aiDatoHer(new Date(t)):aiDogn(t)[0],aiMerkT=(S,t)=>{const n=S.P.length;if(n&&t<=S.P[n-1])return;if(n&&t-S.P[n-1]<3e5)S.P[n-1]=t;else S.P.push(t,t)};
   const aiHend=(S,t,k,f)=>{if(k==='vent')return;if(k==='endre'&&f&&t&&S.fd.size<3e3)S.fd.add(aiDato(t)+'\n'+f);S.hend.push([t,k,f]);if(S.hend.length>160)S.hend.shift();if(k==='endre'&&f&&t){S.fsist.delete(f);S.fsist.set(f,t);if(S.fsist.size>300)S.fsist.delete(S.fsist.keys().next().value)}if(k==='endre'&&f&&(S.filer.has(f)||S.filer.size<300))S.filer.set(f,(S.filer.get(f)||0)+1)};
   // Flere tall per dag til den store statistikksiden: [meldinger, linjer lagt til, linjer fjernet, nye filer, lengste tur i sekunder, avbrutt, feil, avslag], hvor ofte hver type verktøy ble brukt, og tokens per modell. Bare tall og navnet på modellen.
   const aiMeldt=p=>p.item?(Array.isArray(p.item.content)?p.item.content:[]).map(x=>x?.text).filter(x=>typeof x==='string').join(' '):String(p.message||'');
@@ -610,19 +635,20 @@ while($true){
      Tar øktene som er skrevet i etter tidspunktet siden sender, de eldste først, og gir seg etter åtte sekunder eller når et spill er foran. Da er «mer» satt, og siden spør igjen fra «til». */
   // En økt som ikke lot seg lese, huskes i en egen fil og prøves på nytt hver gang, til den går. Ellers ville tidspunktet gått forbi den for godt.
   const AIFEIL=path.join(DIR,'ailogg-feil.json');let aiFeilS=null;const aiFeilet=()=>{if(!aiFeilS){aiFeilS=new Set;try{const L=JSON.parse(fs.readFileSync(AIFEIL,'utf8'));if(Array.isArray(L))for(const x of L)if(/^[cx][0-9a-f]{12}$/.test(x))aiFeilS.add(x)}catch{}}return aiFeilS};
-  const ailogg=async t=>{if(!/^\d{0,16}$/.test(t))throw Error('EINVAL: time');const siden=+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
+  const ailogg=async v=>{const[,t,soner]=/^(\d{0,16})(?:\|(.*))?$/.exec(v)||[];if(t===undefined)throw Error('EINVAL: time');await aiSettSoner(soner);const siden=+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
     for(const k of['c','x'])for(const o of await aiFiler(k))try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}if(mt>siden||feilet.has(k+o.hale))O.push({id:k+o.hale,k,f:o.f,st,A,mt:Math.ceil(mt)})}catch(e){if(e.code!=='ENOENT'&&feilet.size<500)feilet.add(k+o.hale)}
     O.sort((a,b)=>a.mt-b.mt);const start=Date.now(),glem=st=>Date.now()-st.mtimeMs>864e5;
     // Neste kall hopper over alt til og med til. Legg også uferdige økter med
     // samme avrundede tid i køen som overlever omstart, selv ved store grupper.
     const vent=i=>{mer=true;for(;i<O.length&&O[i].mt<=til;i++)feilet.add(O[i].id)};
     for(let i=0;i<O.length;i++){const o=O[i];if(spiller||Date.now()-start>8e3){vent(i);break}
-      const D={},dag=d=>D[d]||={P:[],t:[0,0,0],n:0,ns:0,F:new Set,s:0,e:0,n8:[0,0,0,0,0,0,0,0],v:{},m:new Map},del=(P,gi)=>{for(let i=0;i<P.length;i+=2)for(let a=P[i];;){const x=new Date(a),neste=+new Date(x.getFullYear(),x.getMonth(),x.getDate()+1),b=Math.min(P[i+1],neste);gi(aiDato(a),a,b,+new Date(x.getFullYear(),x.getMonth(),x.getDate()));if(P[i+1]<=neste)break;a=neste}};
-      const sett=new Set,inn=(S,agent)=>{let forst='';const N=aiNye(sett,S);del(S.P,(d,a,b,m)=>{const x=dag(d);forst||=d;x.P.push([Math.round((a-m)/1e3),Math.round((b-m)/1e3)]);x.s=x.s?Math.min(x.s,a):a;x.e=Math.max(x.e,b);if(agent)x.ns+=(b-a)/1e3});if(agent&&forst)dag(forst).n++;for(const v of S.cd.size?[]:N)if(v[3]){const x=dag(aiDato(v[3]));for(let i=0;i<3;i++)x.t[i]+=v[i]}for(const[d,v]of S.cd){const x=dag(d);v.forEach((n,i)=>x.t[i]+=n)}for(const f of S.fd){const[d,n]=f.split('\n');dag(d).F.add(n)}for(const[d,y]of S.mer){const x=dag(d);y.n.forEach((n,i)=>{if(agent&&(i===0||i===4||i===5))return;x.n8[i]=i===4?Math.max(x.n8[i],n):x.n8[i]+n});for(const[v,n]of y.v)x.v[v]=(x.v[v]||0)+n;for(const[m,v]of y.m)aiModell(x.m,m,v)}for(const v of N)if(v[3])aiModell(dag(aiDato(v[3])).m,v[4],v)};
+      const D={},dag=d=>D[d]||={P:[],t:[0,0,0],n:0,ns:0,F:new Set,s:0,e:0,n8:[0,0,0,0,0,0,0,0],v:{},m:new Map},del=(P,gi)=>{for(let i=0;i<P.length;i+=2)for(let a=P[i];;){const[d,natt,neste]=aiDogn(a),b=Math.min(P[i+1],neste);gi(d,a,b,natt);if(P[i+1]<=neste)break;a=neste}};
+      const sett=new Set,inn=(S,agent)=>{let forst='';const N=aiNye(sett,S);del(S.P,(d,a,b,m)=>{const x=dag(d);forst||=d;x.P.push([Math.round((a-m)/1e3),Math.round((b-m)/1e3)]);x.s=x.s?Math.min(x.s,a):a;x.e=Math.max(x.e,b);if(agent)x.ns+=(b-a)/1e3});if(agent&&forst)dag(forst).n++;for(const v of S.cd.size?[]:N)if(v[3]){const x=dag(aiDato(v[3]));if(!x.s)x.t0=Math.min(x.t0||v[3],v[3]);for(let i=0;i<3;i++)x.t[i]+=v[i]}for(const[d,v]of S.cd){const x=dag(d);v.forEach((n,i)=>x.t[i]+=n)}for(const f of S.fd){const[d,n]=f.split('\n');dag(d).F.add(n)}for(const[d,y]of S.mer){const x=dag(d);y.n.forEach((n,i)=>{if(agent&&(i===0||i===4||i===5))return;x.n8[i]=i===4?Math.max(x.n8[i],n):x.n8[i]+n});for(const[v,n]of y.v)x.v[v]=(x.v[v]||0)+n;for(const[m,v]of y.m)aiModell(x.m,m,v)}for(const v of N)if(v[3])aiModell(dag(aiDato(v[3])).m,v[4],v)};
       let S;try{S=await aiLesLogg(o.f,o.k,o.st,glem(o.st));inn(S);for(const[f,st]of o.A){if(spiller)break;let A;try{A=await aiLesLogg(f,'c',st,glem(st))}catch(e){if(e.code==='ENOENT')continue;throw e}inn(A,true)}feilet.delete(o.id)}catch(e){
         // Er loggen slettet, er det ingenting å prøve igjen.
         if(e.code==='ENOENT')feilet.delete(o.id);else if(feilet.size<500)feilet.add(o.id);til=Math.max(til,o.mt);continue}if(spiller){vent(i);break}
-      const R={};for(const d in D){const x=D[d],P=[];for(const[a,b]of x.P.sort((a,b)=>a[0]-b[0])){if(P.length&&a-P.at(-1)<300)P[P.length-1]=Math.max(P.at(-1),b);else P.push(a,b)}const L=[];for(let i=0;i<P.length;i+=2)if(P[i+1]>P[i])L.push(P[i],P[i+1]);if(x.s)R[d]=[L,x.t,x.n,Math.round(x.ns),x.F.size,x.s,x.e,[x.n8,x.v,Object.fromEntries(x.m)]]}
+      const R={};for(const d in D){const x=D[d],P=[];for(const[a,b]of x.P.sort((a,b)=>a[0]-b[0])){if(P.length&&a-P.at(-1)<300)P[P.length-1]=Math.max(P.at(-1),b);else P.push(a,b)}const L=[];for(let i=0;i<P.length;i+=2)if(P[i+1]>P[i])L.push(P[i],P[i+1]);// En dag kan ha tokens uten at noe tidsrom ligger på den. Da gjelder klokka til meldingen, eller starten på dagen.
+        if(!x.s&&x.t.some(n=>n>0)){const[a,b,c]=d.split('-').map(Number);x.s=x.e=x.t0||+new Date(a,b-1,c)}if(x.s)R[d]=[L,x.t,x.n,Math.round(x.ns),x.F.size,x.s,x.e,[x.n8,x.v,Object.fromEntries(x.m)]]}
       ut.push({id:o.id,w:S.w||'',D:R,...(S.kuttet?{kuttet:1}:{})});til=Math.max(til,o.mt)}
     if([...feilet].join()!==før)try{fs.writeFileSync(AIFEIL+'.tmp',JSON.stringify([...feilet]));fs.renameSync(AIFEIL+'.tmp',AIFEIL)}catch{}
     for(const[f,S]of AIS)if(Date.now()-S.brukt>36e5)AIS.delete(f);return JSON.stringify({st:'ok',til,mer,L:ut})};
@@ -740,9 +766,9 @@ while($true){
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
-    if(p==='spiller:'){spiller=d==='1';spillApent=spiller||d==='2';jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='spiller:'){spillMålt=d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
     if(p==='lagret:'){lagret=d==='1';return true}
-    if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();return true}
+    if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();else motor?.avbryt();return true}
     if(p==='spilliste:')return spilliste(String(d));
     if(p==='lukk:')return lukk(String(d));if(p==='varsel:')return visVarsel(String(d));if(p==='tornvarsel:')return tornvarsel(String(d));if(p==='varselbort:'){const t=String(d);if(t.startsWith('m|'))meldingBort(t.slice(2));else varselBort();return true}if(p==='tall:')return settTall(String(d));if(p==='galt:')return settGalt(String(d));if(p==='aimapper:')return huskAi(String(d));if(p==='aimapperhent:')return hentAiMapper(String(d));
     if(p==='hopp:')return hopp(String(d));
@@ -757,7 +783,10 @@ while($true){
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
-    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});
+      // Listene som er hentet fra nettet, hentes igjen når de trengs. saker.js har sine i minnet også.
+      saker?.glem();for(const n of['typer.json','typer.json.tmp'])fs.rmSync(path.join(DIR,'omspill',n),{force:true});
+      for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
   const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     // En kopi du har fra før, skrives aldri over.
@@ -790,37 +819,58 @@ while($true){
   const prosjekt=last('prosjekt.js',{nyesteProgram,spiller:()=>spiller,versjon:String(bundle.v||''),navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
   // Køen for tungt arbeid i bakgrunnen, og jobben som leser tall fra opptakene. Går bare når ingen spill er åpne.
   // Spotify legger seg gjerne foran når den åpner en lenke. Var MAYA foran, hentes den tilbake én gang, så du blir der du trykket.
-  const apneSpotify=async u=>{const her=win?.isFocused();if(her){const tilbake=()=>setTimeout(()=>{if(!spiller&&win&&!win.isDestroyed()&&win.isVisible())win.focus()},150);win.once('blur',tilbake);setTimeout(()=>win?.removeListener('blur',tilbake),2500)}await shell.openExternal(u,{activate:false})};
-  // Spotify startet stille i bakgrunnen, slik den selv gjør når den starter med Windows. Bare når den er lukket, og aldri mens et spill er åpent.
-  const spotifyKlar=async()=>{if(!win32||spiller)return false;const S=[process.env.APPDATA&&path.join(process.env.APPDATA,'Spotify','Spotify.exe'),process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Microsoft','WindowsApps','Spotify.exe')].filter(Boolean),exe=S.find(f=>{try{fs.lstatSync(f);return true}catch{return false}});if(!exe)return false;
-    const apen=await new Promise(ja=>{let t='';const p=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FI','IMAGENAME eq Spotify.exe','/NH','/FO','CSV'],{windowsHide:true,stdio:['ignore','pipe','ignore'],timeout:8e3});p.stdout.on('data',b=>t+=b);p.on('error',()=>ja(true));p.on('close',()=>ja(/spotify\.exe/i.test(t)))});if(apen||spiller)return apen;
-    const p=spawn(exe,['--minimized'],{cwd:HOME,detached:true,stdio:'ignore'});p.on('error',()=>{});p.unref();return true};
-  const sangko=last('sangko.js',{klar:spotifyKlar,ARTDIR,nettJson,tekst,ADRESSE,spiller:()=>spiller,mus:()=>win32&&!spiller?(mus&&!mus.dod?mus:musStart()).siste:null,apne:apneSpotify,trykk:k=>{if(mus&&!mus.dod&&!spiller)mus.p.stdin.write(k+'\n')},...(dev&&process.env.ALTMULIG_NETT?{tid:{takt:5}}:{})});
+  const apneSpotify=async(u,kald)=>{const her=win?.isFocused();if(her){const tilbake=()=>setTimeout(()=>{if(!spiller&&win&&!win.isDestroyed()&&win.isVisible())win.focus()},150);win.once('blur',tilbake);setTimeout(()=>win?.removeListener('blur',tilbake),kald?5e3:2500)}await shell.openExternal(u,{activate:false})};
+  const sangko=last('sangko.js',{ARTDIR,nettJson,tekst,ADRESSE,spiller:()=>spiller,mus:()=>win32&&!spiller?(mus&&!mus.dod?mus:musStart()).siste:null,apne:apneSpotify,trykk:k=>{if(win32&&!spiller)(mus&&!mus.dod?mus:musStart()).p.stdin.write(k+'\n')},...(dev&&process.env.ALTMULIG_NETT?{tid:{takt:5}}:{})});
   const jobber=opptak&&last('jobber.js',{apent:global.__opptak&&dev?global.__opptak.apent:undefined,vakt:dev&&global.__opptak?.vakt,venter:dev&&global.__opptak?.jobbvent,logg:opptak.logg,spiller:()=>spillApent,opptatt:()=>opptak.opptatt(),si:t=>side('jobber',t)});
   let tallfra=null;if(jobber)try{const kode={};for(const n of['leser.js','lesbilde.js','oppskrifter.js','battlepass.js'])kode[n]=bundle.files[n];const m={exports:{}};new Function('module','require','process',kode['battlepass.js'])(m,require,process);
     tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl({...tallfra,slipp:jobber.slipp});tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
-  const reserve=last('kopi.js',{DATA,dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
+  const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
   const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,endringer])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
     twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
       liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
   const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
+  // Bare feltet i den aktive utgaven. En ny vanlig oppdatering går alltid først.
+  let motorBytter=false,sideKlar=false,spillMålt=false;
+  const motorFri=()=>sideKlar&&spillMålt&&!spillApent&&!quitting&&!next;
+  const motor=win32&&!dev&&bundle.files['skall.js']?last('skall.js',{
+    PROG,state,saveState,put,adresse:'https://github.com/matfelhau/App/releases/download/',
+    hent:(u,o)=>net.fetch(u,o),versjonNå:process.versions.electron,nyere:lib.newer,
+    fri:()=>motorFri()&&!busy&&!opptak?.opptatt()&&!aichat?.opptatt(),
+    kanBytte:vis=>vis||!win.isVisible(),lagre:()=>flush(true),taKopi:v=>{
+      const f=path.join(DATA,'data.json');
+      fs.copyFileSync(f,path.join(DATA,'data-for-skall-'+v+'.json'));
+    },
+    avslutt:()=>app.quit(),vis:t=>api.note(t)
+  }):null;
+  async function byttMotor(vis){
+    if(!motorFri()||!motor?.klar()||motorBytter)return;
+    motorBytter=true;
+    try{await motor.bytt(vis)}finally{motorBytter=false;menu()}
+  }
+  async function motorSjekk(){
+    if(!motor||!motorFri())return;
+    await motor.prøv(bundle.skall);
+    if(motor.klar()&&motorFri()){menu();if(!win.isVisible())await byttMotor(false)}
+  }
   const api={
-    ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
+    ready(){sideKlar=true;motor?.startet(bundle.skall);if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
+    // Trykker du selv, skal du få vite at det ikke gikk an å spørre.
+    check:async()=>{const v=await check();if(!v&&svikt)throw sviktet;return v},apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
     read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():lesTwitch(String(p))?lesTwitch(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
-        p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('exit',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
+        p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('close',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
       if(c==='rundll32.exe'&&/^(steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
-      if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const apne=()=>{const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.on('error',e=>send('barn',id,'error',{message:e.message}));p.unref();};
+      if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const apne=()=>new Promise((ja,nei)=>{const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})});
         // Explorer åpner Documents uten å si fra når filen er borte, så det sjekkes her.
         return/^[a-z]:/i.test(u)?fs.promises.access(u).catch(e=>{if(e.code==='ENOENT')throw e}).then(apne):apne()}
       throw Error('EPERM: not allowed');

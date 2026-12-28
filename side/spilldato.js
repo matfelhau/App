@@ -2,9 +2,14 @@
 // sgDato er dagen siden vises for, eller '' når den viser i dag. Den huskes aldri, og nullstilles når du går ut av siden.
 let sgDato='',sgDatoK=null,sgDatoTegn=0,sgDatoInne=false;
 const SGDATOMIN=14,sgDatoSlutt=()=>+from(pluss(sgDato,1))-1,sgDatoNavn=(k=sgDato)=>fmt(from(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+// En økt som gikk over midnatt, slik den var da dagen var slutt. Bare i kopien: økta i store røres aldri.
+function sgDatoKutt(o,t){
+  if(!(o.e>t))return o;const m=eoDeler(o,t)[0],ut={...o,e:t,m};if(Array.isArray(o.b))ut.b=o.b.filter(p=>p[0]<t).map(([a,b])=>[a,Math.min(b,t)]);
+  if(o.mu)ut.mu=moRaa(o).filter(p=>p[1]*1e3<t).flat();if(o.ap)ut.ap=Object.fromEntries(Object.entries(o.ap).map(([n,x])=>[n,o.m>0?x*m/o.m:0]));return ut;
+}
 // Alt som er lagret med dato, uten det som kom etterpå. Timene fra før MAYA har ingen dato, så de er ikke med her.
 function sgDatoLager(s,k,til){
-  const kutt=(o,ok)=>Object.fromEntries(Object.entries(o||{}).filter(ok)),u=mandag(from(k)),ut={...s,days:kutt(s.days,([d])=>d<=k),sess:s.sess.filter(o=>o.s<=til),foer:{},pass:[],serier:kutt(s.serier,([y])=>y<k.slice(0,4)),
+  const kutt=(o,ok)=>Object.fromEntries(Object.entries(o||{}).filter(ok)),u=mandag(from(k)),ut={...s,days:kutt(s.days,([d])=>d<=k),sess:s.sess.filter(o=>o.s<=til).map(o=>sgDatoKutt(o,til+1)),foer:{},pass:[],serier:kutt(s.serier,([y])=>y<k.slice(0,4)),
     mester:Object.fromEntries(Object.entries(s.mester||{}).map(([n,L])=>[n,L.map(d=>d&&d<=k?d:'')])),fullfort:(s.fullfort||[]).filter(f=>!f.d||f.d<=k)};
   if(Array.isArray(s.market))ut.market=s.market.filter(h=>h[0]<=til);
   // Ligaen har lagret hvem som spilte hver uke. En uke fra før ligaen har ingen tabell.
@@ -39,7 +44,7 @@ function sgDatoTall(x,S){
   if(i>=0&&L.length>1)K.push(['trophy','or','Among your games',plassNr(i+1),'',`${tt(Math.abs(m-mot.m))} ${i?'behind':'ahead of'} ${esc(vis(mot.n))}`]);
   K.push(['history','gr','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(o=>o.m))/S.length)} on average`:'None saved one by one'],['calendar','li','Best streak',fl(r.b,'day'),'','Up to that day']);
   const ak=aaretsKort(n)||g,A=[...S].reverse().slice(0,5),maks=Math.max(1,...A.map(o=>o.m)),k=ak&&sgErSpill(x)&&!sgInfo(n).ikkekort?`<section><div class="kk">${kort(ak,false,'dag:'+(ak.serie||'')+':')}</div></section>`:'';
-  return kpi(K)+`<div class="r ssd">${k}<section>${hdr('The last sessions you had then','')}${A.length?`<div class="sgol">${A.map(o=>`<button data-do="eogaa" data-id="${mid(o)}"><b>${fmt(o.s,{weekday:'short',...SH}).replace(',','')}</b><span class="m">${klok(o.s)} to ${klok(o.e)}</span><span></span><span class="bar"><i style="width:${o.m/maks*100}%"></i></span><b>${dur(o.m)}</b></button>`).join('')}</div>`:empty('No sessions saved one by one by then.')}</section></div>`;
+  return kpi(K)+`<div class="r ssd">${k}<section>${hdr('The last sessions you had then','')}${A.length?`<div class="sgol">${A.map(o=>`<button data-do="eogaa" data-id="${mid(o)}"><b>${fmt(o.s,{weekday:'short',...SH}).replace(',','')}</b><span class="m">${klok(o.s)} to ${klokE(o)}</span><span></span><span class="bar"><i style="width:${o.m/maks*100}%"></i></span><b>${dur(o.m)}</b></button>`).join('')}</div>`:empty('No sessions saved one by one by then.')}</section></div>`;
 }
 const sgDatoDel=(x,S)=>!sgDato?'':`<section class="sgdg0"><div class="sgdk0" style="--p:${(sgDatoNr()/sgDatoK.N*100).toFixed(3)}%">${sgDatoK.kurve}<div class="paa" aria-hidden="true">${sgDatoK.kurve}</div><i class="str" aria-hidden="true"></i><input type="range" id="sgdatod" min="0" max="${sgDatoK.N}" value="${sgDatoNr()}" aria-label="Day" aria-valuetext="${sgDatoNavn()}"></div><div class="sgdm" aria-hidden="true">${sgDatoK.mnd}</div></section><div id="sgdt">${sgDatoTall(x,S)}</div>`;
 // Mens du drar, byttes bare datoen, tallene, kortet og øktene. Resten av siden følger med når du slipper.
