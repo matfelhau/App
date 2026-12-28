@@ -1,8 +1,8 @@
 // Hele MAYA over nyttår på ekte Windows: spill, musikk, økter i Claude Code og Codex, og PC-bruk over midnatt, omstart like etter, en natt der MAYA er lukket, og uke 53.
-// Klokken i Windows stilles, så både MAYA, måleskriptet og Windows selv ser den samme tiden. Kjøres bare på GitHub, for klokken til PC-en flyttes: node nyttaar-test.js
+// Klokken i Windows stilles, så både MAYA, måleskriptet og Windows selv ser den samme tiden. Kjøres bare på GitHub, for klokken til PC-en flyttes: node nyttaar-test.js en|to. De to nettene er uavhengige, og kjøres side om side.
 const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),path=require('path'),os=require('os'),http=require('http'),{spawn,execFileSync}=require('child_process');
 if(process.platform!=='win32'||!process.env.GITHUB_ACTIONS){console.log('Prøven stiller klokken i Windows, og kjøres bare på GitHub.');process.exit(1)}
-let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log(`::${c?'notice':'error'}::${c?'ok':'FEIL'} ${n} ${String(typeof x==='string'?x:JSON.stringify(x)).replace(/\s+/g,' ').slice(0,900)}`)};
+const DEL=process.argv[2]||'';let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log(`::${c?'notice':'error'}::${c?'ok':'FEIL'} ${n} ${String(typeof x==='string'?x:JSON.stringify(x)).replace(/\s+/g,' ').slice(0,900)}`)};
 const vent=ms=>new Promise(r=>setTimeout(r,ms)),J=f=>JSON.parse(fs.readFileSync(f,'utf8')),kl=(t=Date.now())=>new Date(t).toLocaleString('sv-SE'),nær=(a,b,e)=>Number.isFinite(a)&&Math.abs(a-b)<=e,rund=x=>Math.round(x*100)/100,sum=L=>L.reduce((a,b)=>a+b,0);
 const M0=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'nyttaar-')),ps=(k,o={})=>execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',k],{encoding:'utf8',...o});
 const start0=Date.now(),opp0=process.hrtime.bigint();
@@ -46,6 +46,7 @@ const slutt=async k=>{try{if(a)drep()}catch{}try{mus.kill();stopp();for(const n 
 process.on('unhandledRejection',e=>{ok('prøven gikk til ende',false,e?.stack||e);slutt(1)});
 (async()=>{
  ok('tidssonen er norsk',new Date(2027,0,1).getTimezoneOffset()===-60,new Date(2027,0,1).getTimezoneOffset());
+ if(DEL!=='to'){
  // ===== 1. Alt på en gang over midnatt, omstart like etter, så mandagen i uke 1 =====
  hjem('en');still('2026-12-31T23:55:00');await spill();jobb(1,2,'2026-12-31');await apne();apneP('cs2');const g0=await foran(CS);
  await til('2026-12-31T23:57:20');await p.evaluate(()=>{const P=window.__p;P.hak('Genshin Impact','d');P.hak('Genshin Impact','w');P.energi('Genshin Impact',120);P.svar({id:'caaaaaaaaaa01',mappe:'C:\\prove\\Fyrverkeri',t:Date.now()-3e4},true)});
@@ -81,11 +82,15 @@ process.on('unhandledRejection',e=>{ok('prøven gikk til ende',false,e?.stack||e
  // Kopien: den nyeste i OneDrive har alt, og en ny PC som får den, sitter igjen med det samme.
  await lukk();const B=path.join(H,'OneDrive','MAYA backup'),L=fs.readdirSync(B).sort(),K=J(path.join(B,L.at(-1))),d3=data();ok('en kopi for hver dag MAYA var åpen',[E,N,S,MA].every(k=>L.some(f=>f.includes(k))),L);const eldre=Object.keys(K.days).filter(k=>k<MA);ok('kopien har hver dag felt for felt',!ulike(K,d3,eldre).filter(u=>/^20/.test(u)).length,ulike(K,d3,eldre));
  const gammel=H;H=path.join(M0,'ny-pc');fs.mkdirSync(DATA(),{recursive:true});fs.mkdirSync(path.join(H,'OneDrive'));fs.copyFileSync(path.join(B,L.at(-1)),path.join(DATA(),'data.json'));lukkP('code');await apne();const D4=await les();ok('en ny PC med kopien har hver dag felt for felt',!ulike(K,D4,eldre).length,ulike(K,D4,eldre));await lukk();
+ }
+ if(DEL!=='en'){
  // ===== 2. MAYA er lukket hele natten, mens spillet og Claude går videre =====
  hjem('to');LINJER.length=0;still('2026-12-31T23:48:00');claude(5);await apne();apneP('cs2');const q0=await foran(CS);for(let i=0;i<5;i++){await vent(2e4);claude(5)}const q1=Date.now();await vent(6e4);const q2=Date.now();drep();
  for(let t=q2+6e4;t<+new Date(2027,0,1,0,20);t+=6e4){claude(5,t);claude(6,t)}still('2027-01-01T00:20:10');claude(5);claude(6);still('2027-01-01T09:00:00');await apne();const r0=await foran(CS);await vent(15e4);const r1=Date.now(),R=await les();vis(R,E,N);console.log('SESS',JSON.stringify(R.sess.slice(-3)));
  ok('bare det MAYA så før den ble lukket',min(R,E,CS)<=(q2-q0)/6e4+.2&&min(R,E,CS)>=(q2-q0)/6e4-1.2,[min(R,E,CS),(q2-q0)/6e4]);ok('og bare morgenen 1. januar',nær(min(R,N,CS),(r1-r0)/6e4,.4)&&!R.days[N].h.slice(0,9).some(Boolean),[min(R,N,CS),(r1-r0)/6e4,R.days[N].h]);
  const o2=R.sess.filter(s=>s.n===CS);ok('to økter, ikke én på ni timer',o2.length===2&&o2.every(s=>s.m<5),o2);
  lukkP('cs2');await vent(15e4);const R2=await les();vis(R2,E,N);const m1=+new Date(2027,0,1);for(const[i,n]of[[5,'som MAYA kjente'],[6,'som begynte etter at MAYA ble lukket']]){const I='c'+id(i).slice(-12);for(const k of[E,N]){const L=LINJER.filter(l=>l[0]===I&&(k===E?l[1]<m1:l[1]>=m1));ok(`økta ${n}, ${k}: tokens fra loggen`,(R2.days[k]?.ax?.[I]?.[0]||0)===sum(L.map(l=>l[2])),[R2.days[k]?.ax?.[I],sum(L.map(l=>l[2]))]);}}
- helt(R2,'lukket natt');await lukk();ok('ingen feil i siden',!FEILE.length,FEILE);console.log(feil+' feil');await slutt(feil?1:0);
+ helt(R2,'lukket natt');await lukk();
+ }
+ ok('ingen feil i siden',!FEILE.length,FEILE);console.log(feil+' feil');await slutt(feil?1:0);
 })();
