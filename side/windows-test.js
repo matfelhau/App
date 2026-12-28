@@ -6,6 +6,12 @@ const seed=(x={},f={})=>({__own:1,'hjemdisk:':'C:','auto:':'1','startspill:':'',
 const apne=async(x,f)=>{const p=await mk(1400,1100,seed(x,f));p.send=async o=>{await p.evaluate(o=>__send(o),o);await p.clock.runFor(150)};p.F=n=>p.evaluate(n=>__F[n],n);p.data=async()=>JSON.parse(await p.evaluate(()=>__lagret()));p.kall=()=>p.evaluate(()=>__C.filter(c=>/rundll|explorer|cmd/.test(c[0])).map(c=>c.at(-1)));p.til=async h=>{await p.evaluate(h=>location.hash=h,h);await p.clock.runFor(200)};p.bib=async()=>{await p.til('spill');await p.click('[data-do=sfane][data-id=bib]');await p.clock.runFor(200)};p.trykk=async s=>{await p.click(s);await p.clock.runFor(200)};p.i=async(n,sti,k=1)=>{for(let i=0;i<k;i++){await p.send({k:'t',n,p:sti,t:'',i:0});await p.clock.runFor(5000)}};
  await p.clock.runFor(1500);await p.send({k:'b',l:SPILL});await p.send({k:'i',cpu:'C',gpu:'G',ram:32,up:5,disks:[{n:'C:',f:212,s:931},{n:'D:',f:1240,s:1863},{n:'E:',f:90,s:500}]});await p.send({k:'s',l:[{n:'Epic Games Launcher',id:'com.epic!x'},{n:'Discord',id:'discord!x'}]});return p};
 const V='D:\\\\steamapps\\\\common\\\\Valheim\\\\valheim.exe';
+// Første spillmåling, også ved ny lasting mens spillet er åpent i bakgrunnen.
+{const p=await apne(),v=()=>p.F('spiller:'),t=()=>p.send({k:'t',n:'notepad',i:0}),f=w=>p.send({k:'f',c:1,g:1,r:1,top:[],w});
+ await t();ok('venter på vinduene',await v()===undefined);await f(['valheim']);ok('spill bak et vindu',await v()==='2');
+ await p.reload();await p.clock.runFor(1500);await p.send({k:'b',l:SPILL});await f(['valheim']);await t();ok('fortsatt åpent etter ny lasting',await v()==='2');
+ await f([]);ok('bakgrunnsspillet er lukket',await v()==='');await p.close()}
+{const p=await mk(1400,1100,seed({off:true}));await p.clock.runFor(1500);ok('måling av slipper motoren til',await p.evaluate(()=>__F['spiller:'])==='');await p.close()}
 {const p=await apne();
  const L=JSON.parse(await p.F('spilliste:'));ok('oppgavelinjen får spillene du spilte sist, uten de uspilte',L.map(x=>x.n).join()==='Valheim,Hades II'&&L[0].p===V,JSON.stringify(L));
  await p.evaluate(id=>MAYAKALL('spill',id),L[0].id);await p.clock.runFor(300);ok('et trykk der starter spillet én gang',(await p.kall()).join()==='steam://rungameid/892970',await p.kall());await p.evaluate(()=>MAYAKALL('spill','noe-annet'));await p.clock.runFor(300);ok('ukjent spill startes ikke',(await p.kall()).length===1&&/isn’t in your library/.test(await p.textContent('#msg')));
