@@ -1,22 +1,8 @@
-/* Mer på siden for et spill: uka i toppbildet, plassen blant spillene, tallene mot et annet spill, året rundt spillet og andelene. Settes inn foran start.js av build.py. */
+/* Mer på siden for et spill: plassen blant spillene, tallene mot et annet spill, året rundt spillet og andelene. Settes inn foran start.js av build.py. */
 // store.sider[spill].mot er spillet de fire tallene måles mot, og .duellv er 'dag' eller 'mnd' når duellen ikke går uke for uke. Resten huskes bare så lenge siden er åpen.
 let sgAarV=false,sgRingM='',sgAndV='',sgKartV='';
 const sgMerNull=()=>{sgAarV=false;sgRingM=sgAndV=sgKartV=''};
 const sgPst=(m,s)=>{const p=s>0?m/s*100:0;return p>0&&p<1?'<1%':Math.round(p)+'%'};
-
-/* ---------- Toppbildet ---------- */
-// De siste sju dagene nederst i bildet, og linjen som fylles mot neste ramme på kortet. Har du ikke spilt på en uke, er bare linjen med.
-function sgUka(x){
-  const n=sideFor(x),k=aaretsKort(n);if(catOf(n)!=='Spill'||!k)return'';const D=Array.from({length:7},(_,i)=>[6-i,mins(6-i,'a:'+n)]),mål=over(k.m),fra=mål?rang(k.m)[1]*60:0,p=mål?Math.max(0,Math.min(100,(k.m-fra)/(mål[1]*60-fra)*100)):100;
-  const uke=D.some(d=>d[1]>=1)?`<div class="sgu7">${D.map(([i,m])=>{const dag=i?fmt(dayAt(i),{weekday:'short'}):'Today',t=`<span>${dag}</span><b>${m>=1?dur(m).replace(/ min$/,m>=60?'':' min'):'None'}</b>`;return m>=1?`<button data-do="sgdag" data-id="${key(dayAt(i))}" title="See the sessions">${t}</button>`:`<div>${t}</div>`}).join('')}</div>`:'';
-  return uke+`<div class="sgrl" role="img" aria-label="${mål?`${Math.floor(p)}% of the way to ${mål[0].toLowerCase()}`:'The highest frame there is'}" style="--c:${mål?mål[2]:rang(k.m)[2]}"><i style="width:${p.toFixed(1)}%"></i></div>`;
-}
-// Dagen du spilte sist: øktene i dette spillet. Var det pause midt i, står det hvor mye av tiden du spilte.
-function sgSistTip(x){
-  if(!x.sist)return'';const k=key(x.sist),L=store.sess.filter(s=>s.m>=1&&key(s.s)===k&&s.n===sideFor(x)).sort((a,b)=>a.s-b.s);if(!L.length)return'';
-  // Lengden står alt i linjen du peker på. Én økt gir bare når den var, flere gir én rad hver, uten summen.
-  const naar=s=>`${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}`,dag=fmt(from(k),{weekday:'short',day:'numeric',month:'short'});return` class="sgsi" tabindex="0" data-do="sgdag" data-id="${k}" data-tip="${esc(L.length===1?`${dag}, ${naar(L[0])}`:[dag,...L.slice(-8).map(s=>`${naar(s)}\t${dur(s.m)}`)].join('\n'))}"`;
-}
 
 /* ---------- Ved navnet ---------- */
 const sgRekken=()=>{const S=nSkjult();return samling().filter(g=>g.m>=1&&catOf(g.n)==='Spill'&&!S(g.n)).sort((a,b)=>b.m-a.m)};
@@ -48,8 +34,8 @@ function sgMotKnapp(n){
   return`<button class="sgmk" data-do="sgmotmeny" id="sgmotk" aria-haspopup="menu" title="Compare the numbers with another game">${d?`Against ${ico(d)}<b class="el">${esc(vis(d))}</b>`:'Against'}${ic('chevron-down')}</button>`;
 }
 function sgMotMeny(){
-  const n=sgHvem(),d=sgMot(n),A=sgMotKan(n).sort((a,b)=>b[2]-a[2]).slice(0,10);
-  sgMeny('sgmotk',['Compare the numbers with',...A.map(([k])=>[ico(k),vis(k),()=>sgSett(n,{mot:k}),{valgt:k===d}]),...(d?[null,['x','Only this game',()=>sgSett(n,{mot:undefined})]]:[])]);
+  const n=sgHvem(),d=sgMot(n),A=sgMotKan(n).sort((a,b)=>b[2]-a[2]);
+  sgMenySok('sgmotk',A.map(([k])=>[ico(k),vis(k),()=>sgSett(n,{mot:k}),{valgt:k===d}]),d?[['x','Only this game',()=>sgSett(n,{mot:undefined})]]:[]);
 }
 // Forskjellen i én rute. bedre er true, false eller null når det er likt.
 const sgForskjell=(d,over,under)=>`<span class="${d>0?'sgov':d<0?'sgun':''}">${d>0?over:d<0?under:'The same'}</span>`;
