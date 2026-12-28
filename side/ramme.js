@@ -54,7 +54,7 @@ const menyTall={
   challenges:()=>{const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,G=aapentSpill();if(!l||l.lag.length<3||!G||!l.lag.includes(G.n)||skjulteNavn().has(likt(G.n)))return'';return plass(stilling(l,l.uke).findIndex(t=>t.n===G.n)+1)}};
 let underApen=false;try{underApen=localStorage.getItem('altmulig-under')==='1'}catch{}
 let grpBytt=[];try{grpBytt=JSON.parse(localStorage.getItem('altmulig-grpbytt')||'[]');if(!Array.isArray(grpBytt))grpBytt=[]}catch{}
-const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',progkort:'samlekort',albumet:'samlekort',ferdig:'samlekort',okt:'okter',kveld:'okter',to:'spill',graf:'spill',hylle:'spill'})[page]||page;
+const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',progkort:'samlekort',albumet:'samlekort',ferdig:'samlekort',okt:'okter',kveld:'okter',to:'spill',graf:'spill',hylle:'spill',klippvis:'spill'})[page]||page;
 // De tre spillene du spilte sist, uten de skjulte.
 function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(const x of[...(G?[{n:G.n}]:[]),...gameSess().slice(-200).reverse()]){const k=likt(x.n);if(V.has(k)||SK.has(k)||SK.has(likt(navnEkte(x.n))))continue;V.add(k);L.push(x.n);if(L.length===3)break}return L}
 function tegnMeny(){
