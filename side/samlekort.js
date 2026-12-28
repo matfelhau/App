@@ -62,7 +62,8 @@ const kortSlipp=e=>{if(!e.tegnet)return;e.tegnet=false;e.kx=undefined;const w=e.
 const KORTUT=new Set;let kortUtT=0;
 const kortRydd=(ms=400)=>{if(!kortUtT&&KORTUT.size)kortUtT=setTimeout(()=>{kortUtT=0;if(performance.now()-kxRull<300)return kortRydd();let n=0;for(const e of KORTUT){KORTUT.delete(e);kortSlipp(e);if(++n>9)break}kortRydd(60)},ms)};
 // Blir rutene større, tegnes kortene om, så de fortsatt er skarpe.
-addEventListener('resize',()=>{for(const{e}of KORT.values())if(e.lite&&e.tegnet&&!KORTUT.has(e)&&e.isConnected&&e.width<480&&$('main').contains(e)&&kortBredde(e.clientWidth)>e.width){e.tegnet=false;KORTKO.add(e)}kortNeste()});
+const kortLite=e=>e.lite&&e.tegnet&&e.isConnected&&e.width<480&&$('main').contains(e)&&kortBredde(e.clientWidth)>e.width;
+addEventListener('resize',()=>{for(const{e}of KORT.values())if(kortLite(e)&&!KORTUT.has(e)){e.tegnet=false;KORTKO.add(e)}kortNeste()});
 // Når du ruller, tegnes ett kort i hvert bilde, det nærmeste foran deg først, så rullingen ikke hakker. Er de snart framme, tas det flere, så ingen ruter er tomme når de synes.
 const KORTKO=new Set;let kortT=0,kortTopp=0,kortNed=true;
 const kortNeste=()=>{if(!kortT&&KORTKO.size)kortT=requestAnimationFrame(()=>{
@@ -72,7 +73,7 @@ const kortNeste=()=>{if(!kortT&&KORTKO.size)kortT=requestAnimationFrame(()=>{
   if(n){medBuf(()=>{for(const[,e,b]of L.slice(0,n)){KORTKO.delete(e);e.tegnes(b)}});kxSnart()}kortNeste()})};
 function kortInn(rot,alle=false){
   const m=$('main'),H=[...rot.querySelectorAll('[data-kort]')].map(q=>{const{e}=KORT.get(q.dataset.kort);q.prepend(e);return e}),fri=e=>alle||!e.lite||!m.contains(e),r0=document.body.classList.contains('own')?m:null;
-  if(kortRot!==r0||!kortSer){kortSer?.disconnect();kortRot=r0;kortSer=new IntersectionObserver(L=>{for(const o of L){const e=o.target;if(!e.isConnected)kortSer.unobserve(e);if(!o.isIntersecting){KORTKO.delete(e);if(e.tegnet)KORTUT.add(e)}else{KORTUT.delete(e);if(!e.tegnet)KORTKO.add(e)}}kortNeste();kortRydd()},{root:r0,rootMargin:KORTNAER+'px'})}
+  if(kortRot!==r0||!kortSer){kortSer?.disconnect();kortRot=r0;kortSer=new IntersectionObserver(L=>{for(const o of L){const e=o.target;if(!e.isConnected)kortSer.unobserve(e);if(!o.isIntersecting){KORTKO.delete(e);if(e.tegnet)KORTUT.add(e)}else{KORTUT.delete(e);if(kortLite(e))e.tegnet=false;if(!e.tegnet)KORTKO.add(e)}}kortNeste();kortRydd()},{root:r0,rootMargin:KORTNAER+'px'})}
   const T=H.filter(e=>!e.tegnet).map(e=>[e,fri(e)?null:e.getBoundingClientRect()]).filter(([,r])=>!r||r.width&&r.bottom>-KORTNAER&&r.top<innerHeight+KORTNAER);medBuf(()=>T.forEach(([e,r])=>e.tegnes(r?.width)));
   // Lerretet får størrelsen sin med en gang. Endres den mens du ruller, må siden males på nytt.
   const B=H.filter(e=>!fri(e)&&!e.tegnet).map(e=>[e,e.clientWidth]);for(const[e,b]of B)if(b&&e.width!==kortBredde(b)){e.width=kortBredde(b);e.height=Math.round(e.width*1.42)}
