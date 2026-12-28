@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:11:14Z",
+ "updated": "2026-12-28T21:14:00Z",
  "teams": [
   {
    "id": "development",
@@ -124,10 +124,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying 0.135.0 on Windows",
-   "updated": "2026-12-28T21:04:04Z",
-   "version": "0.135.0",
+   "doing": "Trying 0.137.0 on Windows, with the fix for a page that froze",
+   "updated": "2026-12-28T21:13:59Z",
+   "version": "0.137.0",
    "log": [
+    [
+     "working",
+     "Trying 0.135.0 on Windows",
+     "2026-12-28T21:04:04Z"
+    ],
     [
      "idle",
      "Approved 0.134.0",
@@ -172,11 +177,6 @@
      "idle",
      "Approved 0.129.0",
      "2026-12-28T19:37:31Z"
-    ],
-    [
-     "working",
-     "Testing 0.130.0 while Windows finishes 0.129.0",
-     "2026-12-28T19:33:06Z"
     ]
    ]
   },
