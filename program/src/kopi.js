@@ -30,10 +30,10 @@ module.exports=d=>{
   const SMAA=[['prestasjoner.json',DATA],['verdener.json',DATA],['liste.json',path.join(DIR,'opptak')],['aimapper.json',DIR]],HEMMELIG=/https:\/\/[^\s"]*(?:\/api\/webhooks\/|hooks\.slack\.com\/)[^\s"]*/gi,rent=t=>t.replace(HEMMELIG,''),summen=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
   const objekt=o=>o!==null&&typeof o==='object'&&!Array.isArray(o),gyldig=D=>objekt(D)&&objekt(D.days);
   const innhold=async()=>{const D=JSON.parse(rent(await P.readFile(path.join(DATA,'data.json'),'utf8')));if(!gyldig(D))throw Error('EINVAL: data');delete D._med;const filer={};
-    for(const[n,m]of SMAA)try{filer[n]=JSON.parse(rent(await P.readFile(path.join(m,n),'utf8')))}catch(e){if(e.code!=='ENOENT')console.error('kopi',n,e.message)}
+    for(const[n,m]of SMAA)try{filer[n]=JSON.parse(rent(await P.readFile(path.join(m,n),'utf8')))}catch(e){if(e.code!=='ENOENT')throw e}
     // Tallene som er lest fra opptakene. Aldri bilder.
-    try{const L=d.lest?.();if(L&&(Object.keys(L.funn).length||L.nokler.length))filer['lest.json']=JSON.parse(rent(JSON.stringify(L)))}catch(e){console.error('kopi','lest',e.message)}
-    for(const n of new Set([...Object.values(D.bilder||{}),...Object.values(D.musbild||{}).map(x=>x?.f)]))if(/^spillbilde-\w+\.txt$/.test(n))try{const t=await P.readFile(path.join(DATA,n),'utf8');if(t.startsWith('data:image/jpeg;base64,'))filer[n]=t}catch{}
+    const L=d.lest?.();if(L&&(Object.keys(L.funn).length||L.nokler.length))filer['lest.json']=JSON.parse(rent(JSON.stringify(L)))
+    for(const n of new Set([...Object.values(D.bilder||{}),...Object.values(D.musbild||{}).map(x=>x?.f)]))if(/^spillbilde-\w+\.txt$/.test(n))try{const t=await P.readFile(path.join(DATA,n),'utf8');if(!t.startsWith('data:image/jpeg;base64,'))throw Error('EINVAL: image');filer[n]=t}catch(e){if(e.code!=='ENOENT')throw e}
     return JSON.stringify({...D,_med:{v:1,laget:Date.now(),sum:summen([D,filer]),filer}})};
   const p2=n=>String(n).padStart(2,'0');
   // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
