@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:17:41Z",
+ "updated": "2026-12-28T19:17:44Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.128.0",
-   "updated": "2026-12-28T19:17:40Z",
-   "version": "0.128.0",
+   "status": "waiting",
+   "doing": "Waiting for the next version to be put together",
+   "updated": "2026-12-28T19:17:43Z",
+   "next": "The new page with all statistics",
    "log": [
+    [
+     "idle",
+     "Approved 0.128.0",
+     "2026-12-28T19:17:40Z"
+    ],
     [
      "working",
      "Testing 0.128.0 on Windows",
@@ -172,11 +177,6 @@
      "idle",
      "Approved 0.125.0",
      "2026-12-28T18:00:54Z"
-    ],
-    [
-     "working",
-     "A last look at 0.125.0, and time a game is open",
-     "2026-12-28T17:51:32Z"
     ]
    ]
   },
