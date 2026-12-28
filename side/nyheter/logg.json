@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.110.0",
+  "d": "2026-12-28T08:14Z",
+  "n": [],
+  "r": [
+   "Messages you write to Codex are counted again, also on earlier days",
+   "Clips and recordings are kept when the disk runs full",
+   "Two clips can no longer get the same name, and Delete always takes the right one",
+   "Listening time is counted after midnight",
+   "A program you hide is no longer noted as removed"
+  ]
+ },
+ {
   "v": "0.109.0",
   "d": "2026-12-28T08:00Z",
   "n": [
