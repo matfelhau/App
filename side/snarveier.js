@@ -6,11 +6,14 @@ function adresse(t,streng){
   let u=t;const a=!streng&&start.find(x=>x.n.toLowerCase()===t.toLowerCase());if(a)return{u:'app:'+a.id,n:a.n};if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)&&!(streng&&!/\.[a-z]{2,}(\/|$)/i.test(u)))u='https://'+u;
   if(!/^https?:/i.test(u)&&!/^[a-z]:\\/i.test(u)||!okUrl(u))return null;try{return{u,n:/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop()}}catch{return null}
 }
+// Programmet i startmenyen. Har det fått en ny adresse etter en oppdatering, finnes det igjen på navnet.
+const snStart=l=>start.find(a=>a.id===l.u.slice(4))||finn(l.n);
 function launch(l,stille){
   if(erSide(l)){location.hash=l.u.slice(5);return}if(demo&&stille)return;
   if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);if(!stille)adSnarvei();
   if(/^spill:/.test(l.u))return startLenke(l);
-  const[c,a]=/^http/i.test(l.u)?['rundll32.exe',['url.dll,FileProtocolHandler',l.u]]:['explorer.exe',[l.u.startsWith('app:')?'shell:AppsFolder\\'+l.u.slice(4):l.u]];
+  if(erBorte(l))return say(`${l.n} isn’t on this PC any more.`);
+  const[c,a]=/^http/i.test(l.u)?['rundll32.exe',['url.dll,FileProtocolHandler',l.u]]:['explorer.exe',[l.u.startsWith('app:')?'shell:AppsFolder\\'+(snStart(l)?.id||l.u.slice(4)):l.u]];
   desk.childProcess.spawn(c,a).on('error',e=>say(`Couldn’t open ${l.n}: ${grunn(e)}`));
 }
 function linkForm(g=''){
