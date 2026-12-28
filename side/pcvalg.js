@@ -37,13 +37,30 @@ const PVVIS=[['l','List'],['k','Map'],['g','At a time']];let pvVis=pvLes('pcvis'
 const pvVelg=()=>`<div class="ss" role="group" aria-label="View">${PVVIS.map(([k,t])=>`<button data-do="pvvis" data-id="${k}" aria-pressed="${pvVis===k}">${t}</button>`).join('')}</div>`;
 // Søket gjelder listen, så den kommer fram når du skriver.
 const pvInnhold=()=>pq.trim()||pvVis==='l'?progListe():pvVis==='k'?pvKart():pvGang();
+// Bredden av en tekst i kartet, målt med den samme skriften.
+let pvLerret=null;
+const pvBredde=(t,vekt=500,px=13.5)=>{pvLerret||=document.createElement('canvas').getContext('2d');pvLerret.font=`${vekt} ${px}px ${getComputedStyle(document.body).fontFamily}`;return pvLerret.measureText(t).width*1.03+1};
+// Ruter der hver er stor nok til det som skal stå i den: de minste får større flate til passer(rute) sier ja for alle. Går det ikke, er svaret null.
+function pvRuter(L,forhold,passer){
+  const tot=add(L.map(x=>x[1]));for(let gulv=.05;;gulv+=.02){const g=Math.min(gulv,1/L.length),R=bsRuter(rank(new Map(L.map(([n,m])=>[n,Math.max(m,tot*g)]))),0,0,100,100,forhold);if(R.every(passer))return R;if(g===1/L.length)return null}
+}
+// Programmene i én type. Det som ikke får plass til et ikon, samles i en rute som åpner typen.
+const PVMER='\u0000mer',PVMIN=48;
+function pvProgram(L,w,h,maks){
+  const f=Math.max(.2,w/Math.max(20,h));for(let k=Math.min(maks,L.length);k>0;k--){const V=L.slice(0,k),rest=add(L.slice(k).map(x=>x[1]));if(rest)V.push([PVMER,rest]);const R=pvRuter(V,f,r=>r.w/100*w>=PVMIN&&r.h/100*h>=PVMIN);if(R)return R.map(r=>r.n===PVMER?{...r,ant:L.length-k}:r)}
+  return[{n:L[0][0],x:0,y:0,w:100,h:100}];
+}
 // Kartet: flaten er tiden. Først typene, og så programmene i hver type.
 function pvKart(){
   const e=pB(),N=len(),a=e+N-1,G=new Map;for(const[n,m]of rank(group(a,e,'','a')))if(m>=1){const c=catOf(n);(G.get(c)||G.set(c,[]).get(c)).push([n,m])}if(!G.size)return empty('It fills in while you use the PC.');if(pvType&&!G.has(pvType))pvType='';
-  const W=($('main').clientWidth||900)-44,H=W<620?520:430,sum=c=>add(G.get(c).map(x=>x[1])),tot=add([...G.keys()].map(sum)),TT=pvType?[[pvType,1]]:rank(new Map([...G.keys()].map(c=>[c,Math.max(sum(c),tot*.05)]))),R=bsRuter(TT,0,0,100,100,W/H);
-  const rute=(r,w,h,c)=>{const spill=catOf(r.n)==='Spill',x=spill&&medNavn(r.n),bi=x&&spillBilde(x),bw=r.w/100*w,bh=r.h/100*h,m=G.get(c).find(q=>q[0]===r.n)[1],tekst=(t,b)=>t.length*b<=bw-62,soy=pvType&&N>1&&N<=14&&bw>=190&&bh>=130;if(bi)VIST.set(x.id,x);
-    return`<a href="${progAdr(r.n)}" class="${bi?'bi1':''} ${bh<56?'lav':''}" style="left:${nf2(r.x)}%;top:${nf2(r.y)}%;width:${nf2(r.w)}%;height:${nf2(r.h)}%;--q:${pkFarge(r.n)}" data-tip="${esc(`${vis(r.n)}\t${dur(m)}\nShare of your PC time\t${pcAndel(m,tot)}`)}">${bi?spillPynt(x):''}<div>${ico(r.n)}${tekst(vis(r.n),7.8)||tekst(dur(m),7)?`<span>${tekst(vis(r.n),7.8)?`<b>${esc(vis(r.n))}</b>`:''}${tekst(dur(m),7)&&(bh>=62||!tekst(vis(r.n),7.8))?`<em>${dur(m)}</em>`:''}</span>`:''}</div>${soy?(D=>{const M=Math.max(...D,1);return`<p aria-hidden="true">${D.map(v=>`<i style="height:${v<1?2:Math.max(4,v/M*56).toFixed(0)}px"></i>`).join('')}</p>`})(Array.from({length:N},(_,i)=>mins(a-i,'a:'+r.n))):''}</a>`};
-  return`<div class="pvk" style="height:${H}px">${R.map(t=>{const L=G.get(t.n),s=sum(t.n),w=t.w/100*W-6,h=t.h/100*H-32,V=L.slice(0,pvType?14:8),tid=visT(t.n).length*7.4+dur(s).length*7+30<=w;return`<div class="${hueC(t.n)}" style="left:${nf2(t.x)}%;top:${nf2(t.y)}%;width:${nf2(t.w)}%;height:${nf2(t.h)}%"><button data-do="pvtype" data-id="${pvType?'':esc(t.n)}" aria-label="${pvType?'Show the whole map':`Only ${esc(visT(t.n))}, ${dur(s)}`}">${pvType?ic('arrow-left'):'<i></i>'}<b>${esc(visT(t.n))}</b>${tid?`<span class="m">${dur(s)}</span>`:''}</button><div>${bsRuter(V.map(([n,m])=>[n,Math.max(m,s*.05)]),0,0,100,100,Math.max(.2,w/Math.max(20,h))).map(r=>rute(r,w,h,t.n)).join('')}</div></div>`}).join('')}</div>`;
+  const W=($('main').clientWidth||900)-44,H=W<620?520:430,sum=c=>add(G.get(c).map(x=>x[1])),tot=add([...G.keys()].map(sum)),hode=c=>pvBredde(visT(c),500,13)+22;
+  const TT=pvType?[[pvType,1]]:[...G.keys()].map(c=>[c,sum(c)]),plass=(b,hoy)=>t=>t.w/100*W-6>=Math.max(b,hode(t.n))&&t.h/100*H-32>=hoy,R=pvRuter(TT,W/H,plass(112,60))||pvRuter(TT,W/H,plass(PVMIN,PVMIN))||bsRuter(rank(new Map(TT)),0,0,100,100,W/H);
+  const rute=(r,w,h,c)=>{
+    const sted=`left:${nf2(r.x)}%;top:${nf2(r.y)}%;width:${nf2(r.w)}%;height:${nf2(r.h)}%`,bw=r.w/100*w,bh=r.h/100*h;if(r.n===PVMER)return`<button class="mer" ${pvType?'data-do="pvvis" data-id="l"':`data-do="pvtype" data-id="${esc(c)}"`} style="${sted}" aria-label="${r.ant} more in ${esc(visT(c))}">+${r.ant}</button>`;
+    const spill=catOf(r.n)==='Spill',x=spill&&medNavn(r.n),bi=x&&spillBilde(x),m=G.get(c).find(q=>q[0]===r.n)[1],navn=vis(r.n),fri=bw-(bh<56?55:59),en=pvBredde(navn)<=fri,to=!en&&bh>=66&&/ /.test(navn)&&navn.split(' ').every(o=>pvBredde(o)<=fri)&&pvBredde(navn)<=fri*1.7,tid=(en&&bh>=62||to&&bh>=84)&&pvBredde(dur(m),400)<=fri,soy=pvType&&N>1&&N<=14&&bw>=190&&bh>=130;if(bi)VIST.set(x.id,x);
+    return`<a href="${progAdr(r.n)}" class="${bi?'bi1':''} ${bh<56?'lav':''}" style="${sted};--q:${pkFarge(r.n)}" aria-label="${esc(`${navn}, ${dur(m)}`)}" data-tip="${esc(`${navn}\t${dur(m)}\nShare of your PC time\t${pcAndel(m,tot)}`)}">${bi?spillPynt(x):''}<div>${ico(r.n)}${en||to?`<span><b${to?' class="to"':''}>${esc(navn)}</b>${tid?`<em>${dur(m)}</em>`:''}</span>`:''}</div>${soy?(D=>{const M=Math.max(...D,1);return`<p aria-hidden="true">${D.map(v=>`<i style="height:${v<1?2:Math.max(4,v/M*56).toFixed(0)}px"></i>`).join('')}</p>`})(Array.from({length:N},(_,i)=>mins(a-i,'a:'+r.n))):''}</a>`};
+  // Tiden går ned på en skjult linje når den ikke får plass ved siden av navnet, så de aldri ligger oppå hverandre. Da står den når du peker.
+  return`<div class="pvk" style="height:${H}px">${R.map(t=>{const L=G.get(t.n),s=sum(t.n),w=t.w/100*W-6,h=t.h/100*H-32,tid=hode(t.n)+7+pvBredde(dur(s),400,13)<=w;return`<div class="${hueC(t.n)}" style="left:${nf2(t.x)}%;top:${nf2(t.y)}%;width:${nf2(t.w)}%;height:${nf2(t.h)}%"><button data-do="pvtype" data-id="${pvType?'':esc(t.n)}" aria-label="${pvType?'Show the whole map':`Only ${esc(visT(t.n))}, ${dur(s)}`}" ${tid?'':`data-tip="${esc(`${visT(t.n)}\t${dur(s)}`)}"`}>${pvType?ic('arrow-left'):'<i></i>'}<b>${esc(visT(t.n))}</b>${tid?`<span class="m">${dur(s)}</span>`:''}</button><div>${pvProgram(L,w,h,pvType?14:8).map(r=>rute(r,w,h,t.n)).join('')}</div></div>`}).join('')}</div>`;
 }
 // Hvor lenge du blir om gangen, av gangene og tiden på dager med nøyaktige tider. S er {program: [ganger, minutter]}.
 function pvGanger(){
