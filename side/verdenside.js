@@ -71,8 +71,10 @@ function veVelkomst(c,pass){
 const veFarvel=()=>{veHilsen=null;draw();$('vekart')?.focus({preventScroll:true})};
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||$('dlg').open||!document.querySelector('.vebrev'))return;
-  e.preventDefault();e.stopPropagation();veFarvel();
-},true);
+  // Er du i noe annet lenger nede på siden, gjelder Esc det.
+  const a=document.activeElement;if(a&&a!==document.body&&!a.closest('.vebrev,#head,#nav'))return;
+  e.preventDefault();veFarvel();
+});
 function veEtter(){
   const c=$('vekart');if(!c||!veSide)return;
   const {t,pass,V}=veSide;
