@@ -1,7 +1,7 @@
 # Maaler musa riktig, og fordeler den paa programmet som var foran? Bruker koden fra maaleskriptet slik den ligger i appen.
 $ErrorActionPreference='Stop'; $t=(Get-Content "$PSScriptRoot\src\bundle.json" -Raw | ConvertFrom-Json).files.'maling.txt'
-$kode=[regex]::Match($t,"(?s)\`$mus='(.*?)'\.Replace\('~'").Groups[1].Value; if(-not $kode){ Write-Host '::error::FEIL fant ikke koden for musa'; exit 1 }
-Add-Type -Namespace AltMulig -Name Mus -MemberDefinition $kode.Replace('~',[string][char]34)
+$kode=[regex]::Match($t,"\`$mus='([^']+)'").Groups[1].Value; $hjelper=[regex]::Match($t,"function Kode\(.+?\[char\]34\) \}").Value; if(-not $kode -or -not $hjelper){ Write-Host '::error::FEIL fant ikke koden for musa'; exit 1 }
+Invoke-Expression $hjelper; Add-Type -Namespace AltMulig -Name Mus -MemberDefinition (Kode $kode)
 Add-Type -Namespace Proeve -Name Peker -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();'
 $lag='using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Width=500; f.Height=400; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
 foreach($n in 'musen','museto','muspill'){ Add-Type -OutputAssembly "$PWD\$n.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition $lag.Replace('class P','class P'+$n) }
