@@ -102,7 +102,7 @@ async function laLestSlett(N,igjen=false){
   });
   return {ok,angre:()=>laNeste(async()=>{
     // Et automatisk forsøk kan ha lykkes etter det første.
-    if(før&&(skrevet||!N.some(laVenter)))await desk.fs.writeFile('lesthent:',JSON.stringify({...før,angre:true}),'utf8');
+    if(før&&(skrevet||!N.some(laVenter)))await desk.fs.writeFile('lesthent:',JSON.stringify({...før,angre:true,spill:N}),'utf8');
     laRunde++;gqLes()
   })};
 }
