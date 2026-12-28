@@ -1,6 +1,6 @@
 // De felles delene i deler.css. Kjør etter build.py: node side/deler-test.js
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/nyere-test.js','utf8'),i=felles.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const kode=felles.slice(0,i).replace('(async()=>{const b','const b')+`
+const kode=felles.slice(0,i).replace('(async()=>{const b','const b').replace('apps:{},days','utf:{r:[],av:[],v:1},apps:{},days')+`
 const L=Object.fromEntries(Array.from({length:20},(_,k)=>[dag(k),{Alfa:60,Beta:40}])),sann=ms=>new Promise(r=>setTimeout(r,ms));
 { // Rullefeltet: ett felles utseende. Skrives scrollbar-width:thin eller scrollbar-color noe sted, tegner Windows sitt eget med piler der.
   const R=fs.readdirSync(__dirname).filter(f=>/\\.css$/.test(f)||/\\.js$/.test(f)&&!/-test\\.js$/.test(f)).filter(f=>/scrollbar-width:(?!none)|scrollbarWidth|scrollbar-color/.test(fs.readFileSync(__dirname+'/'+f,'utf8').replace(/\\/\\*[^]*?\\*\\//g,'')));
