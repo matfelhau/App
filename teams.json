@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:04:04Z",
+ "updated": "2026-12-28T21:06:34Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Making songs start in Spotify without it showing up",
-   "updated": "2026-12-28T20:42:35Z",
+   "status": "idle",
+   "doing": "0.134.0 is out",
+   "updated": "2026-12-28T21:06:33Z",
    "log": [
+    [
+     "working",
+     "Making songs start in Spotify without it showing up",
+     "2026-12-28T20:42:35Z"
+    ],
     [
      "idle",
      "0.131.0 is out",
@@ -53,11 +58,6 @@
      "idle",
      "0.127.0 is out",
      "2026-12-28T18:55:23Z"
-    ],
-    [
-     "working",
-     "Testing 0.127.0, and Spotify starting songs in the background",
-     "2026-12-28T18:32:47Z"
     ]
    ]
   },
