@@ -35,7 +35,7 @@ function Sang([int]$nr){ try{
  if(-not $global:mgr){ if($nr -lt $global:mgn){ return }; $global:mgn=$nr+60; Add-Type -AssemblyName System.Runtime.WindowsRuntime; $global:ast=@([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation*1' })[0];
   $tm=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]; $global:tme=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]; $global:mgr=VentPaa ($tm::RequestAsync()) $tm 3000; if(-not $global:mgr){ return } };
  $alle=@($global:mgr.GetSessions() | Where-Object { [string]$_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' }); $sp=$null; $app='';
- foreach($mm in $musapper){ $sp=@($alle | Where-Object { $_.SourceAppUserModelId -match $mm[0] })[0]; if($sp){ $app=$mm[1]; break } }; if(-not $sp){ return };
+ foreach($mm in $musapper){ $sp=@($alle | Where-Object { $_.SourceAppUserModelId -match $mm[0] })[0]; if($sp){ $app=$mm[1]; break } }; if(-not $sp){ Send @{k='mt'}; return };
  $eg=VentPaa ($sp.TryGetMediaPropertiesAsync()) $global:tme 500; if(-not $eg -or -not $eg.Title){ return }; $ar=[string]$eg.Artist; $alb=[string]$eg.AlbumTitle; $tl=$sp.GetTimelineProperties(); $len=($tl.EndTime-$tl.StartTime).TotalSeconds;
  if($app){ if([string]$eg.PlaybackType -eq 'Video' -or $len -le 0 -or $len -gt 1200){ return }; if($app -eq 'Apple Music'){ $dl=$ar.IndexOf(' '+[char]0x2014+' '); if($dl -gt 0){ if(-not $alb){ $alb=$ar.Substring($dl+3) }; $ar=$ar.Substring(0,$dl) } }; $ar=$ar -replace ' - Topic$',''; if(-not $ar.Trim()){ return } };
  $pos=($tl.Position-$tl.StartTime).TotalSeconds; if($tl.LastUpdatedTime.Year -gt 2000){ $pos+=([DateTimeOffset]::Now-$tl.LastUpdatedTime).TotalSeconds };
@@ -118,7 +118,7 @@ while($true){ $i++;
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  mvLinjer++;hverFor(()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
+  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
     ()=>{if(loaded&&!demo)bossSjekk()},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
     ()=>{if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save()},()=>roMaling());
 }
@@ -154,12 +154,12 @@ async function run(){
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;mvLinjer=mvSist=0;mvFeil=false;
       c.stdout.on('data',d=>{if(child!==c)return;buf+=d;const L=buf.split('\n');buf=L.pop();for(const l of L)if(l.trim())try{take(l)}catch(e){say('Couldn’t read the numbers from Windows: '+grunn(e))}});
       c.stderr.on('data',d=>err=(err+d).slice(-300));
-      const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};mvSlutt=()=>{c.kill()?.catch?.(()=>{});end('')};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
+      const end=t=>{if(child!==c)return;child=null;cur=null;dekMaal('e');save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};mvSlutt=()=>{c.kill()?.catch?.(()=>{});end('')};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:trayHva(),click:()=>desk.window.show()}).catch(()=>{});
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}
   starting=false;draw();
 }
-function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;pauseSkall();save();draw()}
+function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;dekValg();pauseSkall();save();draw()}
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#1c1e21';x.beginPath();x.roundRect(8,8,240,240,56);x.fill();[[62,62,'#fff'],[136,62,'#9b9fa5'],[62,136,'#9b9fa5'],[136,136,'#fff']].forEach(([a,b,f])=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,58,58,14);x.fill()});return c.toDataURL('image/png')}
 

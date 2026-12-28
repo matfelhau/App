@@ -34,15 +34,32 @@ const bareSkjult=B=>B&&Object.fromEntries(Object.entries(B).filter(([,o])=>o.h).
 /* Favoritter, navn og skjulte bilder følger innholdet i bildet. Bare bilder med samme størrelse som et vi husker, leses for å sjekke det. */
 const sbNokkel=async id=>{if(!SBN.has(id)){const h=await desk.fs.readFile('bildehash:'+id).catch(()=>'');if(!/^[0-9a-f]{20}$/.test(h))return'';SBN.set(id,h)}return SBN.get(id)};
 async function sbKjenn(){
-  SBR.clear();const R=Object.entries(store.bild||{});if(!R.length)return;const str=new Map;for(const x of SB){if(!str.has(x[5]))str.set(x[5],[]);str.get(x[5]).push(x[0])}
-  const ny={},naa=Date.now();let endret=false;for(const[h,o]of R){let i='';for(const id of str.get(o.b)||[]){if(id===o.i)SBN.set(id,h);if(await sbNokkel(id)===h){SBR.set(id,h);i=id===o.i?id:i||id}}
+  SBR.clear();const st=store,R=Object.entries(st.bild||{});if(!R.length)return;const str=new Map;for(const x of SB){if(!str.has(x[5]))str.set(x[5],[]);str.get(x[5]).push(x[0])}
+  const rett=[],naa=Date.now();
+  for(const[h,o]of R){
+    let i='';for(const id of str.get(o.b)||[]){
+      if(id===o.i)SBN.set(id,h);
+      if(await sbNokkel(id)===h){SBR.set(id,h);i=id===o.i?id:i||id}
+    }
     // Finnes ikke bildet, kan mappen ligge på en disk som er koblet fra. Et bilde du har skjult, glemmes aldri, for da ville det vist seg igjen. Favoritter og navn ligger stille i et år.
-    if(i){ny[h]=o;if(o.i!==i||o.s){ny[h]={...o,i};delete ny[h].s;endret=true}}else if(!o.s){ny[h]={...o,s:naa};endret=true}else if(o.h||naa-o.s<365*864e5)ny[h]=o;else endret=true}
-  if(endret){store.bild=ny;save()}
+    if(i?o.i!==i||o.s:!o.s||naa-o.s>=30*864e5)rett.push([h,o,i])
+  }
+  // Er alt slettet imens, skrives ingenting. Bildene er likevel kjent igjen, så de skjulte forblir skjult.
+  if(store!==st)return;
+  // Bruk dagens navn, hjerte og skjuling, også om de ble endret underveis.
+  let ny;
+  for(const[h,o,i]of rett){
+    const x=st.bild?.[h];if(!x||x.i!==o.i||x.s!==o.s)continue;
+    ny||={...st.bild};
+    if(i){ny[h]={...x,i};delete ny[h].s}
+    else if(!x.s)ny[h]={...x,s:naa};
+    else if(o.h||naa-o.s<365*864e5)ny[h]=o;else endret=true}x===o)delete ny[h]
+  }
+  if(ny){st.bild=ny;save()}
 }
 // Skriver o på bildene, og gir antallet det gikk bra med. Et bilde som bare er i skyen, kan ikke kjennes igjen før det er lastet ned.
 async function sbNoter(I,o,tekst){
-  if(venterPåFil())return 0;const H=[];for(const id of I){const h=await sbNokkel(id);if(h)H.push([id,h])}if(!H.length){say('MAYA needs the file to remember this picture. If it is in the cloud, open it once first.');return 0}
+  if(venterPåFil())return 0;const st=store,H=[];for(const id of I){const h=await sbNokkel(id);if(store!==st)return 0;if(h)H.push([id,h])}if(!H.length){say('MAYA needs the file to remember this picture. If it is in the cloud, open it once first.');return 0}
   const før=store.bild,ny={...før};for(const[id,h]of H){const r={...(ny[h]||{i:id,b:SB.find(x=>x[0]===id)?.[5]}),...o};for(const k of['f','n','h'])if(!r[k])delete r[k];if(r.f||r.n||r.h)ny[h]=r;else delete ny[h];SBR.set(id,h);for(const x of SB)if(SBN.get(x[0])===h)SBR.set(x[0],h)}
   store.bild=ny;if(tekst)undone=()=>store.bild=før;save();draw();if(tekst)say(tekst(H.length),true);return H.length;
 }
