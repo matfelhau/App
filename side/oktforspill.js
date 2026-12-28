@@ -3,7 +3,7 @@
    days[dato].f har når programmet var foran. Regelen er den samme som når det måles: et opphold på ti minutter gir en ny økt. */
 // Gir øktene som ble lagt til, så de kan tas bort igjen når byttet angres. En dag som alt har en økt i spillet, røres ikke, så det du har slettet eller kortet ned, kommer ikke tilbake.
 function oktFraFoer(n){
-  const har=store.sess.filter(x=>x.n===n),dager=new Set(har.flatMap(x=>[key(x.s),key(x.e)])),P=[];for(const k of Object.keys(store.days).sort()){
+  const har=store.sess.filter(x=>x.n===n),dager=new Set(har.flatMap(x=>[key(x.s),key(Math.max(x.s,Math.ceil(x.e)-1))])),P=[];for(const k of Object.keys(store.days).sort()){
     const d=store.days[k],L=d?.f&&has(d.f,n)?d.f[n]:null;if(!Array.isArray(L)||dager.has(k))continue;const m0=+from(k);let sum=0;const S=[];
     for(let i=0;i+1<L.length;i+=2)if(L[i+1]>L[i]){S.push([m0+L[i]*1e3,m0+L[i+1]*1e3]);sum+=(L[i+1]-L[i])/60}
     // Raske bytter er slått sammen i f. a har den tiden som faktisk ble målt.
