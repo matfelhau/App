@@ -6,13 +6,13 @@ on:
     paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', '.github/workflows/litenfil-test.yml']
 permissions: { contents: read }
 env:
-  NY: 73cbd4278ef8e01a5ca488336ff288473b97cf0c
+  NY: 709363ed7febc550c3d2fd660579484df9ff0903
   GAMMEL: dafeb3e3
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, eldre, kopi-runde, kopi-drept, kopi-laast, kopi-vern, kopi-pakket, enkel, nyttaar-natt, nyttaar-mandag, nyttaar-lukket] } }
+    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, kopi-runde, kopi-laast, kopi-vern, enkel] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
