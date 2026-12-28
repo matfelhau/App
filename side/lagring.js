@@ -105,8 +105,8 @@ function reddOkter(d,K){
 // Kopien kan selv være skadet. Bare kjente lister og kart uten egen reparasjon kan byttes i sin helhet.
 const feltForm=v=>Array.isArray(v)?'L':erObj(v)?'O':'';
 const feltTyper=new Map([
-  ...'market ko links hide fond fullfort koaar lister pauser pass pausedag steam varsler slipp slippnei typer grafer hyller kopidisk slettdisk mcokt'.split(' ').map(k=>[k,'L']),
-  ...'pris vekst foer haand bilder musbild selgved kjopved kjopregel sjanger ledig tfarge mndvalg serier sider lengde mandag autosist'.split(' ').map(k=>[k,'O'])
+  ...['market','ko','links','hide','fond','fullfort','koaar','lister','pauser','pass','pausedag','steam','varsler','slipp','slippnei','typer','grafer','hyller','kopidisk','slettdisk','mcokt'].map(k=>[k,'L']),
+  ...['pris','vekst','foer','haand','bilder','musbild','selgved','kjopved','kjopregel','sjanger','ledig','tfarge','mndvalg','serier','sider','lengde','mandag','autosist'].map(k=>[k,'O'])
 ]);
 function feltSkadet(d,K){
   return Object.keys(K||{}).filter(k=>{
