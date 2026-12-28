@@ -12,11 +12,7 @@ function kopiTall(s,til){
   for(const x of s.gacha||[])for(const f of ['hd','hu'])for(const [k,v]of Object.entries(x[f]||{}))if(k<til)legg(f+' '+x.n,v);
   return t
 }
-function kopiDom(tekst,naa,dag,ute,info){
-  const les=t=>{try{const d=JSON.parse(t);return erObj(d)&&erObj(d.days)&&helFil(d)?d:null}catch(e){if(e instanceof SyntaxError)return null;throw e}};
-  const a=les(naa);if(!a)return 'grunnlag';
-  if(ute&&tekst===null)return 'skadet';
-  const b=les(tekst);if(!b)return ute?'ukjent':'skadet';
+function kopiDom(a,b,dag,info){
   if((a.tilbake||0)!==(b.tilbake||0))return 'endret';
   info.mangler=Object.keys(a.days).length>0&&Object.keys(b.days).some(k=>k<dag&&!has(a.days,k));
   const A=kopiTall(a,dag),B=kopiTall(b,dag);
@@ -31,13 +27,18 @@ function kopiDom(tekst,naa,dag,ute,info){
 
 // Bare hovedprogrammet velger filene. Ingen skrivemulighet i denne jobben.
 const {parentPort,workerData}=require('node:worker_threads'),fsKopi=require('node:fs');
-function kopiLes({fil,grunn,ute}){
-  const info={},iDag=key(Date.now()),naa=fsKopi.readFileSync(grunn,'utf8');
-  if(ute){
-    const x=JSON.parse(ute),dag=x.n?.slice(5,15)||iDag;
-    return {svar:kopiDom(x.skadet?null:JSON.stringify(x.d),naa,dag<iDag?dag:iDag,true,info),dag,...info}
+async function kopiLes({fil,grunn,ute,dag,maks}){
+  const info={},iDag=key(Date.now()),P=fsKopi.promises,crypto=require('node:crypto');
+  const les=f=>lesData(f,P,crypto,maks).then(x=>x.d);
+  let a;
+  try{a=await les(grunn);if(!helFil(a))return {svar:'grunnlag'}}catch(e){return {svar:e.message.startsWith('KOPI:')?'grunnlag':'ukjent'}}
+  if(!ute)dag=key((await P.stat(fil)).mtimeMs);
+  let b;
+  try{b=await les(fil)}catch(e){
+    const skadet=e.message==='KOPI: skadet'||!ute&&e.message==='KOPI: ukjent';
+    return {svar:skadet?'skadet':'ukjent',dag}
   }
-  const dag=key(fsKopi.statSync(fil).mtimeMs),t=fsKopi.readFileSync(fil,'utf8');
-  return {svar:kopiDom(t,naa,dag<iDag?dag:iDag,false,info),dag,...info}
+  if(!helFil(b))return {svar:ute?'ukjent':'skadet',dag};
+  return {svar:kopiDom(a,b,dag<iDag?dag:iDag,info),dag,...info}
 }
-try{parentPort.postMessage(kopiLes(workerData))}catch{parentPort.postMessage({svar:'ukjent'})}
+kopiLes(workerData).then(x=>parentPort.postMessage(x),()=>parentPort.postMessage({svar:'ukjent'}));

@@ -2,7 +2,7 @@
    Filen er data.json som den er, med ett felt til: _med={v, laget, sum, filer}. Derfor kan den også legges inn for hånd, og kopier fra før feltet fantes, kan fortsatt hentes. */
 module.exports=d=>{
   const{fs,path,crypto,DIR,DATA,HOME,win32,dev,state,saveState}=d,P=fs.promises,env=d.env||process.env,BEHOLD=7,MAKS=5e8;
-  const tid=(p,ms=2500)=>Promise.race([p,new Promise((r,j)=>setTimeout(()=>j(Error('ETIMEDOUT')),ms))]),finnes=f=>tid(P.access(f)).then(()=>true,()=>false);
+  const tid=(p,ms=2500)=>{let t;return Promise.race([p,new Promise((r,j)=>{t=setTimeout(()=>j(Error('ETIMEDOUT')),ms)})]).finally(()=>clearTimeout(t))},finnes=f=>tid(P.access(f)).then(()=>true,()=>false);
   // Navnet på filen har en merkelapp for denne installasjonen, så kopier fra en annen PC aldri byttes ut eller slettes.
   const inst=()=>{if(!/^[0-9a-f]{6}$/.test(state.inst)){state.inst=crypto.randomBytes(3).toString('hex');saveState()}return state.inst};
   const under=(f,m)=>{const n=x=>path.resolve(x).replace(/[\\/]+$/,'').toLowerCase(),a=n(f),b=n(m);return a===b||a.startsWith(b+path.sep)};
@@ -38,7 +38,7 @@ module.exports=d=>{
   const p2=n=>String(n).padStart(2,'0');
   // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
   const lag=async s=>{const t=await innhold(),M=await mappe(s),n=new Date,f=path.join(M,`MAYA ${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())} ${inst()}.json`);await P.mkdir(M,{recursive:true});for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
-    const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await les(f+'.tmp','prøv');await P.rename(f+'.tmp',f);
+    const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await P.rename(f+'.tmp',f);
     // Klokken kan ha gått bakover. Hold dagens fil utenfor sorteringen og behold seks andre.
     const egne=await mine(M),navn=path.basename(f);if(!egne.includes(navn))throw Error('EIO: copy');
     // Bare en kjent skadet fil går foran den eldste i køen. Ikke hent gamle skyfiler for å rydde.
@@ -47,15 +47,41 @@ module.exports=d=>{
     for(const g of andre.slice(0,1-BEHOLD))await P.rm(path.join(M,g),{force:true});
     await P.access(f);return true};
   /* Hente inn en kopi. Filen leses bare. Siden viser hva som skjer, og bytter først når du sier ja. */
-  const les=async(f,kort=false)=>{if((await P.stat(f)).size>MAKS)throw Error('KOPI: skadet');let D;try{D=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''))}catch(e){if(e instanceof SyntaxError)throw Error('KOPI: skadet');throw e}if(!gyldig(D))throw Error('KOPI: ukjent');
-    const m=D._med;delete D._med;if(m!==undefined&&(!objekt(m)||!objekt(m.filer)||m.sum!==summen([D,m.filer])))throw Error('KOPI: skadet');if(kort==='prøv')return true;return JSON.stringify({n:path.basename(f),laget:+m?.laget||0,d:D,...(kort?{}:{filer:m?.filer||{}})})};
-  // Aldri en sti til en fil fra siden. Ingen dialog og ingen filer fra en annen installasjon.
-  const sjekket=new Map,nyeste=async s=>{
-    const M=await mappe(s),n=(await mine(M)).at(-1);if(!n)return '';
-    try{const t=await les(path.join(M,n),true);sjekket.set(M,{god:n});return t}
-    catch(e){if(e.message!=='KOPI: skadet')throw e;sjekket.set(M,{...sjekket.get(M),skadet:n});return JSON.stringify({skadet:true})}
-  };
+  // Opererer også i kopitråden. Alt den trenger kommer inn som argumenter.
+  async function lesData(f,P,crypto,maks){
+    if((await P.stat(f)).size>maks)throw Error('KOPI: skadet');
+    let D;try{D=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''))}catch(e){if(e instanceof SyntaxError)throw Error('KOPI: skadet');throw e}
+    const obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+    if(!obj(D)||!obj(D.days))throw Error('KOPI: ukjent');
+    const m=D._med;delete D._med;
+    if(m!==undefined&&(!obj(m)||!obj(m.filer)||m.sum!==crypto.createHash('sha256').update(JSON.stringify([D,m.filer])).digest('hex')))throw Error('KOPI: skadet');
+    return {d:D,laget:+m?.laget||0,filer:m?.filer||{}}
+  }
+  const les=async f=>{const o=await lesData(f,P,crypto,MAKS);return JSON.stringify({n:path.basename(f),...o})};
+  // Bare installert kode fra samme bundle som kopi.js. Siden kan be om et navn, aldri sende kode.
+  const sjekket=new Map,ukjent='{"svar":"ukjent"}';
+  let arbeid,nr=0;
+  async function dom(n){
+    if(n==='stopp'){nr++;await arbeid?.terminate();return ukjent}
+    if(arbeid||!d.kontroll)return ukjent;
+    const r=++nr,ute=n.startsWith('ute:');let M=DATA,w,t;
+    try{
+      if(ute){M=await mappe(n.slice(4));n=(await mine(M)).at(-1);if(!n)return ukjent}
+      else if(!/^data-kopi(?:-(?:[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json$/.test(n)&&!JSON.parse(await utgaver()).includes(n))return ukjent;
+      if(r!==nr||arbeid)return ukjent;
+      const info={fil:path.join(M,n),grunn:path.join(DATA,'data.json'),ute,dag:ute?n.slice(5,15):'',maks:MAKS};
+      w=arbeid=new (require('node:worker_threads').Worker)('const lesData=('+lesData.toString()+');\n'+d.kontroll,{eval:true,workerData:info,resourceLimits:{maxOldGenerationSizeMb:512,maxYoungGenerationSizeMb:32}});
+      const x=await new Promise(ok=>{
+        t=setTimeout(()=>ok(null),15000);w.once('message',ok);w.once('error',()=>ok(null));w.once('exit',()=>ok(null))
+      });
+      if(!x||nr!==r)return ukjent;
+      if(ute&&x.svar==='skadet')sjekket.set(M,{...sjekket.get(M),skadet:n});
+      else if(ute&&['ok','mer','ulik','endret'].includes(x.svar))sjekket.set(M,{god:n});
+      return JSON.stringify(x)
+    }catch{return ukjent}
+    finally{if(w){clearTimeout(t);await w.terminate().catch(()=>{});arbeid=null}}
+  }
   const utgaver=async()=>JSON.stringify((await P.readdir(DATA)).filter(n=>/^data-for-(?:skall-)?[0-9]+(?:\.[0-9]+){0,2}\.json$/.test(n)));
-  return{LES:{'kopiutgaver:':utgaver,'kopisjekk:':s=>tid(nyeste(s),15000),'kopisteder:':async()=>JSON.stringify((await steder()).map(({navn,sti})=>({navn,sti}))),'kopimappe:':velg,'kopisky:':sky,'diskkopier:':async s=>String((await mine(await mappe(s))).length),'kopifil:':async s=>{let i='';try{if(s)i=await mappe(s)}catch{}const f=await d.velgFil(i);return f?les(f):''}},
+  return{LES:{'kopiutgaver:':utgaver,'kopidom:':n=>tid(dom(n),16000).catch(()=>ukjent),'kopisteder:':async()=>JSON.stringify((await steder()).map(({navn,sti})=>({navn,sti}))),'kopimappe:':velg,'kopisky:':sky,'diskkopier:':async s=>String((await mine(await mappe(s))).length),'kopifil:':async s=>{let i='';try{if(s)i=await mappe(s)}catch{}const f=await d.velgFil(i);return f?les(f):''}},
     SKRIV:{'diskkopi:':lag,'slett-diskkopier:':slett}};
 };

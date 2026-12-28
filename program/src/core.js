@@ -774,27 +774,7 @@ while($true){
     tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl(tallfra);tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
-  const reserve=last('kopi.js',{DATA,dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
-  // Les én kopi om gangen. Bare koden fra den installerte utgaven, aldri kode fra en fil eller meldingen.
-  if(reserve){
-    const kontroll=bundle.files['index.html'].match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1];
-    let arbeid,runde=0;
-    reserve.LES['kopidom:']=async n=>{
-      const ukjent='{"svar":"ukjent"}';
-      if(n==='stopp'){runde++;await arbeid?.terminate();return ukjent}
-      if(!kontroll||arbeid)return ukjent;
-      const nr=++runde,data={grunn:path.join(DATA,'data.json')};
-      if(n.startsWith('ute:')){
-        data.ute=await reserve.LES['kopisjekk:'](n.slice(4));if(!data.ute)return ukjent
-      }else if(/^data-(?:kopi(?:-(?:[um]?\d{1,2}))?|for-(?:skall-)?\d+(?:\.\d+){0,2})\.json$/.test(n))data.fil=path.join(DATA,n);
-      else return ukjent;
-      if(arbeid||nr!==runde)return ukjent;
-      const w=arbeid=new (require('node:worker_threads').Worker)(kontroll,{eval:true,workerData:data});
-      try{return await new Promise(ok=>{
-        w.once('message',x=>ok(JSON.stringify(x)));w.once('error',()=>ok(ukjent));w.once('exit',()=>ok(ukjent))
-      })}finally{await w.terminate();arbeid=null}
-    }
-  }
+  const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
   const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,endringer])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);

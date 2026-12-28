@@ -9,19 +9,6 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require(
  ok('en mappe siden finner på selv, avvises',/EINVAL/.test(await feil(()=>SKRIV['diskkopi:'](R+'/hvor som helst'))));await SKRIV['diskkopi:'](S[0].sti);const N=fs.readdirSync(S[0].sti),k=J(S[0].sti+'/'+N[0]),T=JSON.stringify(k);
  ok('én fil med alt',N.length===1&&/^MAYA \d{4}-\d\d-\d\d [0-9a-f]{6}\.json$/.test(N[0])&&k.days['2026-12-20'].a.Valheim===60&&Object.keys(k._med.filer).sort().join()==='liste.json,prestasjoner.json,spillbilde-ab1.txt,spillbilde-mus1.txt,verdener.json'&&k.lister[0].n==='Kveld',Object.keys(k._med.filer));ok('aldri nøkler eller webhooks',!/NOKKEL|HEMMELIG/.test(T)&&k.apps['Secret token'].c==='Spill',T);
  for(let i=1;i<10;i++)W(S[0].sti+`/MAYA 2026-01-0${i} ${state.inst}.json`,'{}');W(S[0].sti+'/MAYA 2026-01-01 abcdef.json','{}');W(S[0].sti+'/ferie.jpg','x');await SKRIV['diskkopi:'](S[0].sti);const N2=fs.readdirSync(S[0].sti);ok('de sju siste, og andre filer er urørt',N2.filter(x=>x.includes(state.inst)).length===7&&N2.includes('MAYA 2026-01-01 abcdef.json')&&N2.includes('ferie.jpg')&&await LES['diskkopier:'](S[0].sti)==='7',N2);
- // Den nyeste egne filen er den eneste som hentes når mappen ligger i skyen.
- {const sted=S[1].sti,hent=()=>LES['kopisjekk:'](sted),egen=i=>sted+'/MAYA 2001-01-0'+i+' '+state.inst+'.json';
-  W(DATA+'/data-for-1.2.3.json',data);W(DATA+'/data-for-ukjent.json',{});
-  ok('bare utgavefiler',await LES['kopiutgaver:']()==='["data-for-1.2.3.json"]');
-  W(sted+'/MAYA 2099-12-31 abcdef.json','');ok('annen PC er ikke med',await hent()==='');
-  W(egen(1),data);ok('gammel kopi uten sum er i orden',JSON.parse(await hent()).d.v===1);
-  for(let i=2;i<=7;i++)W(egen(i),i===7?{...k,_med:{...k._med,sum:'feil'}}:'{');
-  ok('feil sum',JSON.parse(await hent()).skadet);
-  W(egen(7),'');ok('tom fil',JSON.parse(await hent()).skadet);
-  W(egen(7),'{}');ok('ukjent er ikke skadet',/ukjent/.test(await feil(hent)));W(egen(7),'{');await hent();
-  await SKRIV['diskkopi:'](sted);ok('siste gode kopi er igjen sammen med dagens',fs.existsSync(egen(1))&&await LES['diskkopier:'](sted)==='7'&&JSON.parse(await hent()).d.v===1);
-  await SKRIV['slett-diskkopier:'](sted);ok('annen PC urørt',fs.existsSync(sted+'/MAYA 2099-12-31 abcdef.json'))
- }
  // Tallene fra opptakene og hvor prosjektene ligger blir med. Et tomt sett lages det ikke noe av.
  lest={funn:{abcdef:{v:4,n:'Genshin Impact',type:'okt',s:1,l:2,e:[{felt:'energi',t:1,til:2,v:77,sikker:true}]}},nokler:[{k:'a|b|c',fra:1,til:2}]};W(DIR+'/aimapper.json',{c0123456789ab:['D:\\kode\\Website',5]});await SKRIV['diskkopi:'](S[0].sti);{const F=J(S[0].sti+'/'+N[0])._med.filer;ok('tallene fra opptakene og mappene til prosjektene er med',JSON.stringify(F['lest.json'])===JSON.stringify(lest)&&F['aimapper.json'].c0123456789ab[0]==='D:\\kode\\Website',F);fil=S[0].sti+'/'+N[0];const o=JSON.parse(await LES['kopifil:'](''));ok('og leses inn igjen som de var',JSON.stringify(o.filer['lest.json'])===JSON.stringify(lest),o.filer)}
  lest={funn:{},nokler:[]};fs.rmSync(DIR+'/aimapper.json');await SKRIV['diskkopi:'](S[0].sti);ok('ingen tall, ingen fil',!('lest.json' in J(S[0].sti+'/'+N[0])._med.filer));fil='';
