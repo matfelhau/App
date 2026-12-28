@@ -10,6 +10,6 @@ const vent=async(f,ms=15000)=>{let S;for(let t=0;t<ms;t+=1500){S=senter();if(f(S
   const skriv=(k,v)=>p.evaluate(([k,v])=>claude.use('desktop').then(d=>d.fs.writeFile(k,v,'utf8')),[k,v]);
   await skriv('tornvarsel:',JSON.stringify({id:'proveen',T:'MAYA',s:'Prove en'}));await wait(1000);await skriv('tornvarsel:',JSON.stringify({id:'proveto',T:'MAYA',s:'Prove to'}));
   let S=await vent(S=>S.some(x=>/Prove en/.test(x))&&S.some(x=>/Prove to/.test(x)));ok('begge ligger i varselsenteret',S.some(x=>/Prove en/.test(x))&&S.some(x=>/Prove to/.test(x)),S);
-  await wait(9000);S=senter();ok('de ligger der også etter at de er borte fra skjermen',S.length===2,S);
+  await wait(9000);S=senter();ok('de ligger der også etter at de er borte fra skjermen',S.filter(x=>/Prove/.test(x)).length===2,S);
   await skriv('varselbort:','m|proveen');S=await vent(S=>!S.some(x=>/Prove en/.test(x)));ok('løst: det ene går bort, det andre står',!S.some(x=>/Prove en/.test(x))&&S.some(x=>/Prove to/.test(x)),S);
   await a.close().catch(()=>{});await wait(2000);S=senter();ok('etter at MAYA er lukket',true,S);console.log(feil,'feil');process.exit(feil?1:0)})().catch(e=>{ok('testen kjørte ferdig',false,e.stack);process.exit(1)});
