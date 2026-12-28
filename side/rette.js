@@ -10,7 +10,7 @@ function fordel(T,W,C){
 // b er pausene i økta, og de teller ikke med når minuttene fordeles på timene og dagene.
 // Trekker m minutter av n mellom to tidspunkter, og gir tilbake det som skal til for å angre: [dag, minutter, timer i t, timer i h].
 // Tida tas bort med vilje, så kopiene skal følge etter: med nytt tilbake holdes ikke en kopi med mer tid igjen.
-function trekk(n,fra,til,m,b){
+function trekk(n,fra,til,m,b){bibGlemTid();
   if(m>0)store.tilbake=Date.now();
   const S=new Map;for(let t=fra;t<til;){const d=new Date(t),neste=Math.min(til,new Date(d).setMinutes(60,0,0)),k=key(t),V=S.get(k)||Array(24).fill(0);V[d.getHours()]+=aktiv({b},t,neste);S.set(k,V);t=neste}
   const K=[...S.keys()],inne=k=>has(store.days[k]?.a||{},n)?Math.max(0,store.days[k].a[n]):0,D=fordel(m,K.map(k=>add(S.get(k))),K.map(inne));
@@ -22,7 +22,7 @@ function trekk(n,fra,til,m,b){
   }).filter(Boolean);
 }
 // Legger tilbake det som ble trukket. Det som er målt etterpå, blir med.
-function leggTilbake(n,R){for(const[k,r,ut,H]of R){const d=day(+from(k));d.a[n]=(has(d.a,n)?d.a[n]:0)+r;H.forEach((x,i)=>d.h[i]+=x);if(ut){const T=(d.t||={})[n]||={};ut.forEach((x,i)=>{if(x)T[i]=(T[i]||0)+x})}}}
+function leggTilbake(n,R){bibGlemTid();for(const[k,r,ut,H]of R){const d=day(+from(k));d.a[n]=(has(d.a,n)?d.a[n]:0)+r;H.forEach((x,i)=>d.h[i]+=x);if(ut){const T=(d.t||={})[n]||={};ut.forEach((x,i)=>{if(x)T[i]=(T[i]||0)+x})}}}
 // Klokkeslettet slik folk skriver det: 21:30, 21.30, 2130, 21, 9:30 pm.
 function lesKlokke(t){const m=/^\s*(\d{1,2})(?:[:. ]?(\d{2}))?\s*(?:([ap])\.?m\.?)?\s*$/i.exec(t);if(!m)return null;let h=+m[1];const q=+(m[2]||0);if(m[3]){if(h<1||h>12)return null;h=h%12+(/p/i.test(m[3])?12:0)}return h<24&&q<60?[h,q]:null}
 // Tidspunktet inne i økta med dette klokkeslettet, eller null. Går økta over midnatt, prøves begge dagene.
