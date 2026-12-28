@@ -30,7 +30,7 @@ module.exports=async({ort,kode,verk,si})=>{
     let t=fra;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har<n)continue;har=0;for(let v=0;tider.length<=nr&&v<200;v++)await new Promise(r=>setTimeout(r,5));t=tider[nr++]??t+2;await bilde(buf,t);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}}}
     const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'kode '+k));si({til:t,R,ferdig:true})}
   // Kampene i Star Rail. Først letes det i de hele bildene etter TOTAL DAMAGE og Remaining Action Value, og så leses bare de delene, med fem bilder i sekundet. Plassene er prøvd i 16:9, så andre formater leses ikke.
-  const KF={tot:[1400,190,518,80],av:[1740,308,160,56],sp:[1352,948,82,44],hp:[905,64,75,26],navn:[660,96,552,48]},erTot=x=>x.p>=.85&&/\d{3}$/.test(x.t.replace(/[\s,.]/g,'')),erAv=x=>x.p>=.95&&/^\d{1,4}$/.test(x.t),FPS=5;
+  const KF={tot:[1400,190,518,80],av:[1740,308,160,56],sp:[1352,948,82,44],hp:[905,64,75,26],navn:[660,96,552,48]},erTot=x=>x.p>=.85&&/\d{3}$/.test(x.t.replace(/[\s,.]/g,'')),erAv=x=>x.p>=.95&&/^\d{1,4}$/.test(x.t),FPS=5,HVER={tot:1,navn:1,av:3,sp:5,hp:5};
   // Går gjennom bildene fra FFmpeg ett for ett. tid er sekundet til bilde nummer i.
   async function strom(ff,foran,etter,n,ved){const c=spawn(ff,['-hide_banner','-v','error','-threads','2',...foran,'-map','0:v:0','-an',...etter,'-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});try{require('os').setPriority(c.pid,19)}catch{}
     const slutt=new Promise((r,j)=>{c.on('error',j);c.on('close',r)});slutt.catch(()=>{});const buf=Buffer.allocUnsafe(n);let har=0,nr=0;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har===n){har=0;await ved(buf,nr++)}}}if(await slutt!==0)throw Error('VIDEO');return nr}
@@ -44,13 +44,13 @@ module.exports=async({ort,kode,verk,si})=>{
     const sum=V.reduce((a,[x,y])=>a+y-x,0)||1;let gjort=V.slice(0,fra).reduce((a,[x,y])=>a+y-x,0);
     for(let nr=fra;nr<V.length;nr++){const[a,b]=V[nr],R=[];
       // Rett før og etter at kampen begynner: hvor den er, og navnene på laget til høyre. UID-en nederst er aldri med.
-      const lag=[];let sted=null;const res=[];{const W=w,H=Math.round(O.HEL*s)&~1,a0=Math.max(0,a-40);await strom(ff,['-ss',String(a0),'-t',String(a+10-a0),'-i',fil],['-vf',`fps=1/3,crop=${W}:${H}:0:0`],W*H*4,async d=>{const L=norm(await T.les({w:W,h:H,d},null,1920)),n=KM.lagnavn(L),q=KM.sted(L);if(n)lag.push(n);if(q)sted=q.sted||q.modus?q:{...sted,...q}})}
+      const lag=[];let sted=null;const res=[];{const W=w,H=Math.round(O.HEL*s)&~1,a0=Math.max(0,a-40);await strom(ff,['-ss',String(a0),'-t',String(a+10-a0),'-i',fil],['-vf',`fps=1/4,crop=${W}:${H}:0:0`],W*H*4,async d=>{const L=norm(await T.les({w:W,h:H,d},null,1600)),n=KM.lagnavn(L),q=KM.sted(L);if(n)lag.push(n);if(q)sted=q.sted||q.modus?q:{...sted,...q}})}
       await strom(ff,['-ss',String(a),'-t',String(b-a),'-i',fil],['-vf',`fps=${FPS}`],w*h*4,async(d,i)=>{const B={w,h,d},r={t:+(a+i/FPS).toFixed(2)};
-        for(const k in KF){if(i%2&&(k==='hp'||k==='av'))continue;const u=px(KF[k]),nå=ruter(B,u),m=like[k];if(m&&ulike(nå,m.r,1)===0){r[k]=m.x;continue}const x=await T.linje(B,u);r[k]=[x.t,x.p];like[k]={r:nå,x:r[k]}}
-        // Annethvert bilde leser ikke disse to, og da gjelder det som sto der.
-        for(const k of['hp','av'])if(!r[k]&&R.length)r[k]=R.at(-1)[k];R.push(r);
-        // Resultatet står midt på skjermen når kampen er over. Det letes bare mens ingen av tallene i kampen er synlige.
-        if(i%5===0&&!(r.tot?.[1]>=.85)&&!(r.av?.[1]>=.95)){const x=KM.resultat(norm(await T.les(B,px([500,120,920,860]),920)));if(x){const q=res.at(-1),k=JSON.stringify(x);if(q&&JSON.stringify(q.x)===k)q.n++;else res.push({x,n:1,t:r.t})}}
+        for(const k in KF){if(i%HVER[k])continue;const u=px(KF[k]),nå=ruter(B,u),m=like[k];if(m&&ulike(nå,m.r,1)===0){r[k]=m.x;continue}const x=await T.linje(B,u);r[k]=[x.t,x.p];like[k]={r:nå,x:r[k]}}
+        // Skaden leses i hvert bilde, og navnet på angrepet også, for det står der bare et øyeblikk. For de andre gjelder det som sto der sist.
+        for(const k in KF)if(!r[k]&&R.length)r[k]=R.at(-1)[k];R.push(r);
+        // Resultatet står midt på skjermen når kampen er over. Det letes bare når ingen av tallene i kampen er synlige og bildet står nesten stille. Siden ruller av seg selv, så delene samles så lenge poengene er de samme.
+        if(i%5===0&&!(r.tot?.[1]>=.85)&&!(r.av?.[1]>=.95)){const u=px([500,120,920,860]),nå=ruter(B,u),ro=ulike(nå,like.res)<=.2;like.res=nå;const x=ro?(like.ut&&ulike(nå,like.lest)===0?like.ut.x:(like.lest=nå,like.ut={x:KM.resultat(norm(await T.les(B,u,640)))}).x):null;if(x){const q=res.at(-1);if(q&&q.x.poeng===x.poeng){q.n++;Object.assign(q.x,x)}else res.push({x,n:1,t:r.t})}}
         if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:20+(gjort+i/FPS)/sum*80})}});
       gjort+=b-a;si({nr,K:R.length?{...KM.pakk(R,FPS),lag:flest(lag),...(sted?{sted}:{}),res:res.filter(x=>x.n>1).map(({x,t})=>({t,...x}))}:null})}
     si({ferdig:true})}

@@ -42,7 +42,7 @@ const MODUS='Apocalyptic Shadow|Pure Fiction|Memory of Chaos|Forgotten Hall|Anom
 const RE_MODUS=lin(`(${MODUS})\\s*:\\s*([A-Z][\\w' -]{3,40})`),RE_GRAD=lin(`([A-Z][\\w' ]{3,40}?)\\s*:\\s*(?:Difficulty|Stage)\\s*(\\d{1,2})`),RE_NODE=/^\W*Node\s*([1-4])\s+([A-Z].{3,60})$/i,RE_STED=/^\W*((?:Calyx\s*\([A-Z][a-z]+\)|Stagnant Shadow|Cavern of Corrosion|Echo of War)\s*:\s*[A-Z].{2,50})$/i;
 function sted(L){const s={};for(const{t,p}of L){if(p<.93)continue;let m;if(m=RE_STED.exec(t))s.sted=ren(m[1]);else if(m=RE_MODUS.exec(t)){s.modus=ren(m[1]);s.runde=ren(m[2])}else if(m=RE_GRAD.exec(t)){s.runde=ren(m[1]);s.grad=+m[2]}else if(m=RE_NODE.exec(t)){s.node=+m[1];s.mot=ren(m[2])}}return Object.keys(s).length?s:null}
 // Laget står i en rad til høyre: tre eller fire navn under hverandre. Et navn kan gå over to linjer.
-const lagnavn=L=>{const N=L.filter(l=>l.p>=.9&&l.x>1590&&l.x<1790&&l.y>285&&l.y<650&&/[a-z]{3}/i.test(l.t)&&l.t.length<26).sort((a,b)=>a.y-b.y),ut=[];for(const l of N){const f=ut.at(-1);if(f&&l.y-f.y<=52)f.t+=' '+l.t,f.y=l.y;else ut.push({t:l.t,y:l.y})}return ut.length>2&&ut.length<5?ut.map(x=>ren(x.t)):null};
+const lagnavn=L=>{const N=L.filter(l=>l.p>=.9&&l.x>1590&&l.x<1790&&l.y>285&&l.y<650&&/[a-z]{3}|^\W*\d{2,4}\W*$/i.test(l.t)&&l.t.length<26).sort((a,b)=>a.y-b.y),ut=[];for(const l of N){const f=ut.at(-1);if(f&&l.y-f.y<=52)f.t+=' '+l.t,f.y=l.y;else if(/[a-z]{3}/i.test(l.t))ut.push({t:l.t,y:l.y})}return ut.length>2&&ut.length<5?ut.map(x=>ren(x.t)):null};
 // Resultatet etter en kamp i endgame. Poengene for hver node må gå opp med summen, ellers er det ikke sikkert og tas ikke med.
 function resultat(L){
   if(!L.some(l=>/challenge\s*(ended|failed|complete)/i.test(l.t)&&l.h>50))return null;const s={};let m;
