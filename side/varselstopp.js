@@ -1,7 +1,7 @@
 /* Stopp beskjeder fra ett spill: menyen på raden i bjella, og listen i Settings der spillet slås på igjen. Settes inn foran start.js av build.py. */
 // store.varselav=[spill] er spillene MAYA ikke skal si fra om. Er noe galt med målingen eller opptaket, sies det alltid.
 const vsListe=()=>Array.isArray(store.varselav)?store.varselav:[],vsNavn=n=>{const x=medNavn(n);return x.m||x.n};
-const vsAv=n=>{if(!n||!vsListe().length)return false;const N=[likt(n),...navnene(medNavn(n))];return vsListe().some(y=>N.includes(likt(y)))};
+const vsAv=n=>{if(nettSp(n))return true;if(!n||!vsListe().length)return false;const N=[likt(n),...navnene(medNavn(n))];return vsListe().some(y=>N.includes(likt(y)))};
 const vsPaa=n=>{const N=[likt(n),...navnene(medNavn(n))],L=vsListe().filter(y=>!N.includes(likt(y)));if(L.length)store.varselav=L;else delete store.varselav};
 const vsRensk=s=>{if(s.varselav===undefined)return;s.varselav=[...new Set((Array.isArray(s.varselav)?s.varselav:[]).filter(n=>typeof n==='string'&&n.trim()))];if(!s.varselav.length)delete s.varselav};
 const vsBytt=(s,g,n)=>{if(Array.isArray(s.varselav))s.varselav=[...new Set(s.varselav.map(x=>x===g?n:x))]};
