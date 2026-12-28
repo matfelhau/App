@@ -3,15 +3,15 @@ process.env.TZ='Europe/Oslo';
 const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8');
 const del=(n,fra,til)=>{const t=les(n),i=t.indexOf(fra),j=t.indexOf(til,i);a.ok(i>=0&&j>i);return t.slice(i,j)};
 const prøv=new Function('store',[
-  'let dirty=false;const addEventListener=()=>{},document={addEventListener},playing=()=>store.spiller,catOf=n=>store.apps?.[n]?.c,likt=n=>n.toLowerCase(),vis=n=>n,HIDE="Ikke mål";',
+  'let dirty=false;const addEventListener=()=>{},document={addEventListener},playing=()=>store.spiller,sammeSom=n=>store.samme?.[n]||n,catOf=n=>store.apps?.[n]?.c,likt=n=>n.toLowerCase(),vis=n=>n,HIDE="Ikke mål";',
   del('start','const $=','// Datoene'),les('kart'),del('norgemer','const nEgne','/* ---------- Etappene'),
   del('norgemer','function renskNorge2','const NMDO'),les('norgekart').split('\n').find(s=>s.startsWith('function renskAlbum')),
   del('logg','function loggSlaaI','// Øktene'),del('musai','const maKutt','function maAktive'),del('musai','const maBiter','function maLedig'),
   les('norge'),les('verden-byer'),les('verden'),
-  'return {B:VERDENBYER,reise,renskNorge:s=>{renskNorge(s);renskVerden(s)},verdenStart,verdenGrunn,verdenTall,skrevet:()=>dirty}'
+  'return {verdenPass,verdenEtappe,B:VERDENBYER,reise,renskNorge:s=>{renskNorge(s);renskVerden(s)},verdenStart,verdenGrunn,verdenTall,skrevet:()=>dirty}'
 ].join('\n'));
 const D='2026-01-01',s={days:{},apps:{A:{c:'Spill'},B:{c:'AI'},C:{c:'Annet'},X:{c:'Ikke mål'}}};
-const {B,reise,renskNorge,verdenStart,verdenGrunn,verdenTall,skrevet}=prøv(s),nå=(k=D)=>verdenTall(verdenGrunn(k));
+const {verdenPass,verdenEtappe,B,reise,renskNorge,verdenStart,verdenGrunn,verdenTall,skrevet}=prøv(s),nå=(k=D)=>verdenTall(verdenGrunn(k));
 a.equal(B.length,96);a.equal(new Set(B.map(x=>x.land)).size,59);a.equal(B.filter(x=>x.fly).length,17);
 const rad=x=>x*Math.PI/180;let km=0;
 for(let i=1;i<B.length;i++){
@@ -27,7 +27,11 @@ s.days[D]={mus:590};a.equal(nå().r.P[nå().r.i][0],'Kristiansand');
 s.days[D].mus=19010;a.equal(nå().r.neste,'Rovaniemi');a.equal(nå().r.km,1901);
 const P=nå().r.P,ank=P.find(([n])=>n==='Anchorage')[1];s.days[D].mus=(ank-200)*10;
 a.equal(nå().r.neste,'Anchorage');a.equal(nå().r.igjen,200);
-s.days[D].mus=598940;a.equal(nå().r.igjen,0);a.equal(nå().r.P.at(-1)[0],'Oslo');
+const fly=verdenEtappe(nå());
+a.ok(fly.fly);a.equal(fly.andel,.5);a.ok(fly.fra[0]>140&&fly.til[0]<-140);
+s.days[D].mus=ank*10-1e-8;a.equal(nå().r.neste,'Vancouver');
+s.days[D].mus=598940;
+a.equal(verdenEtappe(nå()),null);a.equal(verdenPass(verdenGrunn(D),nå()).length,59);a.equal(nå().r.igjen,0);a.equal(nå().r.P.at(-1)[0],'Oslo');
 s.days[D].mus+=10;a.equal(nå().m,598950);a.equal(nå().r.km,59894);
 // Gammel fil, eget stopp, passert North Cape og halvveis hjem.
 const k1='2025-12-29',k2='2025-12-30',k3='2025-12-31';
@@ -40,6 +44,12 @@ a.deepEqual(s.norge.verden,{fra:D,snudd:955.5});a.equal(t.r.km,2916.5);
 a.deepEqual(t.r.P.slice(0,N.P.length),reise(0).P);
 a.equal(t.naar(80),k1);a.equal(t.naar(1901),k2);a.equal(t.naar(1901+B[1].km),k3);
 a.equal(verdenTall(g,k3).r.km,2851.5);a.equal(verdenTall(g,k2).naar(1902),undefined);
+a.deepEqual(verdenPass(g,verdenTall(g,k2)),[{land:'Norway',by:'Lindesnes',k:k1,spill:'A'}]);
+a.deepEqual(verdenPass(g,t)[1],{land:'Finland',by:'Rovaniemi',k:k3,spill:'A'});
+s.days[k3].a={A:40,Tidligere:50,Z:70};s.apps.Z={c:'Spill'};s.samme={Tidligere:'A'};
+a.equal(verdenPass(g,t)[1].spill,'A');
+s.skjulte=['A'];a.equal(verdenPass(g,t)[1].spill,'Z');s.skjulte=[];
+s.days[k3].a={A:100};
 verdenStart(k1);a.equal(s.norge.verden.fra,D);
 const kopiert=JSON.parse(JSON.stringify(s)),ny=prøv(kopiert);ny.renskNorge(kopiert);ny.verdenStart('2027-01-01');
 a.equal(ny.skrevet(),false);a.deepEqual(ny.verdenTall(ny.verdenGrunn(D)).r,t.r);

@@ -25,8 +25,8 @@ function verdenStart(idag=key(Date.now())){
 function verdenTid(k,d,skjult){
   let min=0;const arbeid=maBiter(Object.values(d.akt||{}).filter(Array.isArray).flat()),pc=Array(24).fill(0);
   for(const [n,m] of Object.entries(d.a||{})){
-    if(!Number.isFinite(m)||m<=0||skjult(n))continue;
-    const c=catOf(n);
+    if(!Number.isFinite(m)||m<=0||skjult(n)||skjult(sammeSom(n)))continue;
+    const c=catOf(sammeSom(n));
     if(c==='Spill'||c==='AI'||/^(Visual Studio Code|VS Code|Visual Studio|Cursor|IntelliJ IDEA|Rider|PyCharm|WebStorm|Android Studio|Zed)$/i.test(n))min+=m;
     else if(arbeid.length){
       let igjen=m;
@@ -60,9 +60,47 @@ function verdenTall(g,til=g?.idag){
   const {V,idag}=g,m=til===idag?g.m+g.meter(idag):nPaa(V,til);
   // Også returen fra North Cape gir ankomster på dagen musa faktisk gikk.
   const r=nStilt(g.r,Math.min(m/10,g.r.P.at(-1)[1]));
+  // Bruk samme toleranse som nNaar ved summering av brøkdeler av en meter.
+  if(r.igjen>0&&r.igjen<=1e-7)Object.assign(r,nStilt(g.r,r.P[r.i+1][1]));
   const naar=km=>{
     const x=km*10;if(!m||x>m+1e-6)return;
     return nNaar(V,x)||idag;
   };
   return{m,r,naar,til};
+}
+// Bruk indeksen, ikke navnet. Oslo er både et stopp i Norge og siste by.
+// Globusen kan sende fra og til rett til geoInterpolate, også over datolinjen.
+function verdenEtappe(t){
+  if(!t||playing()||t.r.km<REISE||!t.r.igjen)return null;
+  const {P,i,igjen}=t.r,j=i-(P.length-VERDENBYER.length);
+  const a=VERDENBYER[j],b=VERDENBYER[j+1];
+  return{fra:[a.l,a.b],til:[b.l,b.b],fly:b.fly,andel:1-igjen/b.km};
+}
+// Første ankomst per sted, bare ved endrede data eller ny spoledato.
+// Gå gjennom dagene én gang selv når mange steder er nådd.
+function verdenPass(g,t){
+  if(!g||!t||!t.m||playing())return [];
+  const skjult=nSkjult(),sett=new Set,pass=[],spill=new Map;
+  function mest(k){
+    if(spill.has(k))return spill.get(k);
+    const sum=new Map;
+    for(const [navn,m] of Object.entries(store.days[k]?.a||{})){
+      const n=sammeSom(navn);
+      if(Number.isFinite(m)&&m>0&&catOf(n)==='Spill'&&!skjult(n)&&!skjult(navn))sum.set(n,(sum.get(n)||0)+m);
+    }
+    const v=[...sum].sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+    spill.set(k,v);return v;
+  }
+  let i=0,km=REISE;
+  for(const by of VERDENBYER){
+    km+=by.km;
+    const x=by===VERDENBYER[0]?0:km*10;
+    if(x>t.m+1e-6)break;
+    if(sett.has(by.land))continue;
+    sett.add(by.land);
+    while(i<g.V.length&&g.V[i].m+1e-6<x)i++;
+    const k=g.V[i]?.k||g.idag;
+    pass.push({land:by.land,by:x?by.n:t.r.P[0][0],k,spill:mest(k)});
+  }
+  return pass;
 }
