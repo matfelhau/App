@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:52:05Z",
+ "updated": "2026-12-28T19:56:54Z",
  "teams": [
   {
    "id": "development",
@@ -484,11 +484,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Testing safer saving of recordings on Windows",
-   "updated": "2026-12-28T19:40:07Z",
+   "status": "idle",
+   "doing": "Safer saving of recordings passed on Windows",
+   "updated": "2026-12-28T19:56:53Z",
    "next": "New Genshin and Star Rail recordings",
    "log": [
+    [
+     "working",
+     "Testing safer saving of recordings on Windows",
+     "2026-12-28T19:40:07Z"
+    ],
     [
      "working",
      "Testing safer recordings on Windows",
@@ -533,11 +538,6 @@
      "waiting",
      "Clips fixes are ready, and saves and the engine upgrade are tested",
      "2026-12-28T14:54:53Z"
-    ],
-    [
-     "working",
-     "Testing two fixes for Clips on Windows",
-     "2026-12-28T14:51:28Z"
     ]
    ]
   },
