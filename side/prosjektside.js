@@ -38,7 +38,7 @@ function pjsTid(v){
 /* ---------- Siden ---------- */
 function aiProSide(v){
   const f=pjsF(),s=aiSisteOkt(v.O),h=aiHjemOkt(v),r=AINAA?.L.find(x=>x.id===s.id);if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&!PJSE.has(v.w))setTimeout(pjsHent);
-  const lager=pjsLager(),ant={ideer:IDEANT.get(v.w)||0,saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket).length:0},F=Object.entries(PJSFANER).filter(([k])=>v.w||k==='naa'||k==='tid');
+  const lager=pjsLager(),ant={ideer:IDEANT.get(v.w)||0,saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket&&!x.pr).length:0},F=Object.entries(PJSFANER).filter(([k])=>v.w||k==='naa'||k==='tid');
   return`<section class="pjsh"><div class="aiph" style="--f:${aiFarge(v.w)}"><i class="aim">${ic(v.w?'folder':'terminal')}</i><div><h2 class="el">${aiNavn(v.w)}</h2><p>${v.m?`${dur(v.m)} in `:""}${fl(v.O.length,"session")}</p></div>${v.w?`<button class="bt" data-do="aiapne" data-id="${h.id}">${ic('folder-open')}Open folder</button><button class="bt" data-do="ainy" data-id="${h.id}">${ic('plus')}New session</button>`:''}${v.w||r?aiKnapp2(r||s,r?aiKol(r):'tur').replace(' liten','').replace('class="bt"','class="bt bk"'):''}${apbKnapp(v.w)}</div>
    <nav class="fnr" aria-label="Pages in this project">${F.map(([k,[t,i]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}">${ic(i)}${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}</button>`).join('')}</nav></section>`+
    (f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?pjsTid(v):v.w&&own&&!demo?`<div class="r pjsr">${pjsOkter(v)}${pjsEndringer(v)}</div>`:pjsOkter(v));
