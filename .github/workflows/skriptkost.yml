@@ -2,12 +2,12 @@ name: Hva hver del av måleskriptet koster
 on:
   push:
     branches: ['claude/project-thread-lwhulc']
-    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', '.github/workflows/skriptkost.yml']
+    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', 'program/skjermkort-test.js', '.github/workflows/skriptkost.yml']
 permissions:
   contents: read
 concurrency: { group: 'skriptkost-${{ github.sha }}' }
 # main er utgaven som er ute, og ny er det som ligger på grenen. Måleverktøyet er det samme for begge.
-env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67 }
+env: { MAIN: aa0ac16a2ca2807f52fb68d2aa4b4ff83f82d8ab }
 jobs:
   deler:
     runs-on: windows-latest
@@ -26,3 +26,19 @@ jobs:
           node ../gammel/program/skriptkost.js 360
           cmp -s side/maling.js ../gammel/side/maling.js || node program/skriptkost.js 360
           [ ! -f ../rod ]
+  # Prøvene som kjører skriptet på ekte Windows: strømtelleren, nettstedene og programmene som er installert.
+  proever:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+      - run: ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - run: node ../side/titler-test.js
+      - if: always()
+        run: node skjermkort-test.js
+      - if: always()
+        run: node installert-test.js
