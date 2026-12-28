@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:13:19Z",
+ "updated": "2026-12-28T17:18:35Z",
  "teams": [
   {
    "id": "development",
@@ -602,10 +602,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Fixing three small calendar and session bugs, and building a test that plays through a whole year",
-   "updated": "2026-12-28T16:48:18Z",
-   "next": "Engine update waits when a game is already open",
+   "doing": "Building a tougher year-long test, with power cuts and clock changes",
+   "updated": "2026-12-28T17:18:34Z",
+   "next": "Last check before engine updates are tried on Windows",
    "log": [
+    [
+     "working",
+     "Fixing three small calendar and session bugs, and building a test that plays through a whole year",
+     "2026-12-28T16:48:18Z"
+    ],
     [
      "working",
      "Making backups safer: MAYA checks every saved field at startup before it makes a copy",
@@ -650,11 +655,6 @@
      "working",
      "Fixing Around the World after a review. Fourteen bug fixes are approved",
      "2026-12-28T08:52:04Z"
-    ],
-    [
-     "working",
-     "Fixing bugs and building Boss of the week. Claude reviews nine new deliveries",
-     "2026-12-28T07:51:53Z"
     ]
    ]
   },
