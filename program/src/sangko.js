@@ -49,8 +49,10 @@ module.exports=d=>{
 
   /* ---------- Avspillingen ---------- */
   // K={L: sangene, i: den som er i gang, prøvd: lenker prøvd på den, til: frist for at den skal høres, hørt, rest: sekunder igjen sist}. Status til siden: {s:'finner'|'aapnet'|'spiller'|'ferdig'|'trykk'|'ukjent'|'spill'|'nett'|'byttet', i, n, t, a}.
-  let K=null,klokke=null,status={s:''};
+  let K=null,lnr=0,klokke=null,status={s:''};
   const si=(s,o={})=>{const x=K?.L[K.i];status={s,i:K?.i??0,n:K?.L.length??0,id:K?.id||'',t:x?.t||'',a:x?.a||'',hopp:K?.hopp||0,...o}};
+  // Hjelperen kan være midt i noe annet, eller nettopp startet. Lenken venter til den har sagt at vinduet er tatt hånd om, ellers popper Spotify opp.
+  const gjem=()=>{const p=d.klar?d.klar():new Promise(r=>setTimeout(r,T.klar));d.trykk?.('husk');return p};
   // Vinduet til Spotify slippes når sangen er i gang. Må du trykke Play selv, får du se det.
   const slipp=(k,s)=>{if(k?.gjemt){k.gjemt=false;d.trykk?.(s==='trykk'?'vis':'minimer')}},slutt=s=>{slipp(K,s);si(s);K=null;clearInterval(klokke);klokke=null};
   // Lange navn kan være kuttet i lista, så da holder begynnelsen.
@@ -59,7 +61,7 @@ module.exports=d=>{
     const s=k.L[k.i];si('finner');let I;haster++;try{I=kjent(s)||await Promise.race([finn(s),new Promise((_,nei)=>setTimeout(nei,T.lenge,Error('NETT: nett')))])}catch(e){if(K===k)slutt(e.message==='SPILL'?'spill':'nett');return}finally{haster--}
     if(K!==k||k.L[k.i]!==s)return;if(d.spiller())return slutt('spill');
     if(!I.length){k.hopp++;if(k.L.length===1||k.i+1>=k.L.length)return slutt(k.L.length===1||k.hopp===k.L.length?'ukjent':'ferdig');k.i++;return start(k)}
-    k.I=I;k.prøvd=0;k.gjemt=true;d.trykk?.('husk');await new Promise(r=>setTimeout(r,T.klar));if(K===k)await aapne(k);
+    k.gjemt=true;await gjem();if(K!==k||k.L[k.i]!==s)return;k.I=I;k.prøvd=0;await aapne(k);
   }
   async function aapne(k){const m=d.mus();k.før=m?.t?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.trykt=0;k.gang=0;k.varI=false;k.vekket=!økt(m);k.kald=!økt(m);k.til=Date.now()+(k.kald?T.kald:T.vent);k.fra=Date.now();si('aapnet',{kald:k.kald});await lenken(k);if(K===k)k.til=Math.max(k.til,Date.now()+(k.kald?T.kald:T.vent)/2)}
   // Var Spotify lukket, åpner den ofte bare forsiden første gang. Da åpnes lenken en gang til når den er klar, høyst to ganger, og aldri etter at sangen er hørt.
@@ -110,9 +112,11 @@ module.exports=d=>{
       'sangforhand:':t=>{if(d.spiller())return false;forhand(JSON.parse(t).slice(0,150).map(sang).filter(Boolean));return true},
       'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t),
       // En hel spilleliste som ligger i Spotify. Den går av seg selv, også mens du spiller.
-      'spotifyliste:':async t=>{if(!/^[A-Za-z0-9]{22}$/.test(t))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');const f=d.mus(),før=f?.s==='spiller'?f.t+'\n'+f.a:'';d.trykk?.('husk');await new Promise(r=>setTimeout(r,T.klar));await d.apne('spotify:playlist:'+t);
-        // Begynner den ikke av seg selv, får du se Spotify, så du kan trykke Play der.
-        const gang=()=>{const m=d.mus();return m?.s==='spiller'&&m.t+'\n'+m.a!==før};til(T.vent,()=>!!K||d.spiller()||gang()).then(()=>{if(!K)d.trykk?.(gang()?'minimer':'vis')});return true}},
+      // Etter id-en kan sangene i lista komme på en egen linje. Begynner den ikke av seg selv, spiller MAYA dem én og én i stedet for å vise Spotify.
+      'spotifyliste:':async t=>{const[id,...R]=t.split('\n'),L=R.join('\n');if(!/^[A-Za-z0-9]{22}$/.test(id))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');const nr=++lnr,ute=()=>!!K||d.spiller()||nr!==lnr;await gjem();
+        // Som for en sang: spiller Spotify noe, viser lenken bare siden til lista. Derfor pauses det først.
+        if(!ute()&&d.mus()?.s==='spiller'){d.trykk?.('pause');await til(T.stille,()=>ute()||d.mus()?.s!=='spiller')}if(ute())return true;await d.apne('spotify:playlist:'+id);
+        til(T.vent/2,()=>ute()||d.mus()?.s==='spiller').then(()=>{if(ute())return;if(d.mus()?.s==='spiller')d.trykk?.('minimer');else if(L)spill(L);else d.trykk?.('vis')}).catch(()=>{});return true}},
     // Navnene er borte når musikkhistorikken slettes.
     glem:()=>{
       // Oppslag kan vente i kø, på neste tillatte forespørsel eller på svar.
