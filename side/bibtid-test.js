@@ -17,6 +17,8 @@ const velg=async(p,t)=>{await p.trykk('[data-do=btmeny]');await p.vent();await p
    await velg(p,t);const m=await p.locator('.bib .bgr .m').first().textContent(),L=await navn(p);
    ok(t+': bare Valheim, uten spill fra i morgen eller neste år',m.startsWith('1 game,')&&L[0]==='Valheim',[m,L]);
    ok(t+': bare timene i perioden',m==='1 game, '+h+' h',m);
+   const andre=await p.locator('.bib .bgr .m').nth(1).textContent();
+   ok(t+': bare antall spill under Not played',andre==='5 games',andre);
  }
  const D=(await dt(p)).days;ok('dagene fra feil klokke er bevart',D['2026-12-29']?.a.Terraria===180&&D['2027-01-10']?.a['Hades II']===90);
  await p.context().close()}
