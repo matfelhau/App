@@ -49,8 +49,10 @@ function stAOktDel(B,v){
   const O=stAOkter(B,v),M=O.filter(o=>o.m>=1).map(o=>({...o,v:o.m})),D=O.map(o=>[o.k,1]),mid=L=>{const Q=L.map(x=>x[1]).sort((a,b)=>a-b);return Q[Q.length>>1]},P=new Map,A=new Map;for(const o of O)if(o.w!==null&&!P.has(o.w))P.set(o.w,o.k);
   // Så mange økter som jobbet samme dag.
   for(const{k,d}of B){const n=new Set([...(d.ai||[]),...Object.keys(d.ak||{})].filter(id=>!v||id[0]===v)).size;if(n)A.set(k,n)}
+  // Prosjektene du jobbet i, også de som begynte før uka eller måneden.
+  const W=B.map(({k,d})=>[k,Object.entries(d.ak||{}).filter(([id])=>!v||id[0]===v).map(([,a])=>a[1])]).filter(x=>x[1].length),ulike=L=>new Set(L.flatMap(x=>x[1])).size;
   return{id:'sessions',navn:'Sessions',rader:[spTall('okter','Sessions','tall',D,{teller:true}),stAOkt('lengst','Longest session','tid',M,{sok:'record'}),spAv('vanlig','Usual session','tid',M.map(o=>[o.k,o.m]),mid,{sok:'median average'}),spRekord('okterdag','Most sessions in one day','tall',[...A],{sok:'record'}),
-    spTall('prosjekter','Projects','tall',[...P].map(x=>[x[1],1]).sort((a,b)=>a[0]<b[0]?-1:1),{teller:true,tips:'The week and the months show new projects',sok:'folders'})]};
+    spTall('prosjekter','Projects','tall',[...P].map(x=>[x[1],1]).sort((a,b)=>a[0]<b[0]?-1:1),{uke:ulike(spUka(W)),pluss:false,mnd:()=>spMaaneder(W,ulike),sok:'folders'})]};
 }
 function stATokens(B,v){
   const D=[];for(const{k,d}of B){if(!d.ax)continue;const s=[0,0,0];for(const id in d.ax)if(!v||id[0]===v)for(let i=0;i<3;i++)s[i]+=d.ax[id][i];if(s.some(n=>n>0))D.push([k,s])}const L=f=>D.map(([k,s])=>[k,f(s)]),x={teller:true};
