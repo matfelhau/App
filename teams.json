@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:26:59Z",
+ "updated": "2026-12-28T23:30:06Z",
  "teams": [
   {
    "id": "development",
@@ -362,11 +362,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Testing pay in Game Market over a made-up year",
-   "updated": "2026-12-28T22:51:22Z",
-   "next": "Watching prices after midnight",
+   "status": "waiting",
+   "doing": "Game Market: pay, livelier prices and a check of every graph are with Test",
+   "updated": "2026-12-28T23:30:05Z",
    "log": [
+    [
+     "working",
+     "Testing pay in Game Market over a made-up year",
+     "2026-12-28T22:51:22Z"
+    ],
     [
      "working",
      "Pay in Game Market, waiting for an answer; watching prices after midnight",
@@ -411,11 +415,6 @@
      "waiting",
      "Issue replies and team check marks are waiting for testing",
      "2026-12-28T18:54:50Z"
-    ],
-    [
-     "waiting",
-     "Shorter issue replies and the AI and Coding numbers are ready for testing",
-     "2026-12-28T18:52:15Z"
     ]
    ]
   },
