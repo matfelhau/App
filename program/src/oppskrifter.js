@@ -2,15 +2,15 @@
 // Mål er oppgitt for et bilde på 1920 x 1080 og skaleres med vinduet. Menyene følger den korteste veien, og «hoyre» betyr at utsnittet måles fra høyre kant.
 // Passer ikke alt i oppskriften, blir svaret «ikke sikker» eller ingenting. Det gjettes aldri. Øk VERSJON når en oppskrift endres, så opptakene leses på nytt.
 // BAND er det øverste som energi og Battle Pass trenger. HEL er resten av skjermen, unntatt nederst, der spillet viser UID-en. Den hentes aldri.
-const VERSJON=3,BAND=340,HEL=1030;
+const VERSJON=4,BAND=340,HEL=1030,RUNDER={hall:'Forgotten Hall',fiksjon:'Pure Fiction',skygge:'Apocalyptic Shadow'};
 module.exports=({battlepass})=>{
   // «tall/tak» øverst til høyre. Teksten kan ha et pluss etter seg, og ikonet foran kan bli lest som et tegn.
   const energi=(tak,reserve)=>L=>{
     const T=L.map(x=>({...x,m:/^\D{0,2}(\d{1,4})\s*\/\s*(\d{3})\s*[+十]?$/.exec(x.t)})).filter(x=>x.m&&(+x.m[2]===tak||+x.m[2]>=160&&+x.m[2]<=600&&+x.m[2]%20===0));if(T.length!==1)return null;const x=T[0],v=+x.m[1];
     // Et tall med null foran, eller langt over det som går an, er lest feil.
     if(/^0\d/.test(x.m[1])||v>2400)return null;const s={v,tak:+x.m[2],p:x.p,b:[x.x,x.y,x.b,x.h],kjent:+x.m[2]===tak};
-    // Reserven i Star Rail står rett til venstre, men bare når Immersifier «n/12» står til høyre. Ellers kan tallet være noe annet, som Stellar Jade.
-    if(reserve){const rad=y=>y!==x&&Math.abs(y.y+y.h/2-x.y-x.h/2)<x.h*.6,h=L.some(y=>rad(y)&&y.x>x.x&&/^\D{0,2}\d{1,2}\s*\/\s*12\b/.test(y.t)),r=L.filter(y=>rad(y)&&y.x<x.x&&x.x-y.x-y.b<x.h*6&&/^\d{1,4}$/.test(y.t));if(h&&r.length===1&&+r[0].t<=2400)s.res=+r[0].t}
+    // Reserven i Star Rail står rett til venstre, men bare når Immersifier «n/12» står til høyre, eller når «Rules» står til venstre for begge (Survival Index). Ellers kan tallet være noe annet, som Stellar Jade.
+    if(reserve){const rad=y=>y!==x&&Math.abs(y.y+y.h/2-x.y-x.h/2)<x.h*.6,h=L.some(y=>rad(y)&&y.x>x.x&&/^\D{0,2}\d{1,2}\s*\/\s*12\b/.test(y.t)),r=L.filter(y=>rad(y)&&y.x<x.x&&x.x-y.x-y.b<x.h*6&&/^\d{1,4}$/.test(y.t));if(r.length===1&&+r[0].t<=2400&&(h||L.some(y=>rad(y)&&/^\W*i?\W*rules$/i.test(y.t)&&y.x+y.b<=r[0].x)&&!L.some(y=>rad(y)&&y!==r[0]&&y.x>x.x&&/\d/.test(y.t))))s.res=+r[0].t}
     return s};
   const pass=spill=>L=>{const s=battlepass(L);return s?.spill===spill?{v:s.nivaa,tak:s.maks,p:1,kjent:true,poeng:s.poeng,avPoeng:s.avPoeng,igjenMin:s.igjenMin}:null};
   // Handbook i Genshin: hvor mange ganger ukens bosser fortsatt koster halvparten. Spillet sier det selv med denne setningen, som kan være delt på to linjer.
@@ -23,14 +23,24 @@ module.exports=({battlepass})=>{
   // Commissions i Handbook: hvor mange av dagens fire som er gjort, og om belønningen er hentet. «Daily rewards claimed» står der bare når den er det.
   const daglig=L=>{const D=L.filter(x=>/^\W*daily\s*commission$/i.test(x.t)),T=D.flatMap(d=>L.filter(x=>x.x>d.x&&x.x-d.x<d.b*2.5&&Math.abs(x.y+x.h/2-d.y-d.h)<d.h*1.2).map(x=>({p:x.p,m:/^\W*([0-4])\s*\/\s*4$/.exec(x.t)})).filter(x=>x.m));if(T.length!==1||!L.some(x=>/daily\s*training\s*progress/i.test(x.t)))return null;const v=+T[0].m[1],hentet=L.some(x=>x.p>=.9&&/^\W*daily\s*rewards\s*claimed\W*$/i.test(x.t));
     return hentet&&v<4?null:{v,tak:4,p:T[0].p,kjent:true,...(hentet?{hentet:1}:{})}};
+  // Månedskortet i Star Rail vises første gang du logger inn hver dag: «Express Supply», og hvor mange dager som er igjen.
+  const maanedskort=L=>{if(!L.some(x=>/^\W*express\s*supply\W*$/i.test(x.t)))return null;const T=L.map(x=>({p:x.p,m:/^\W*time\s*remaining\W*(\d{1,4})\s*d\W*$/i.exec(x.t)})).filter(x=>x.m);return T.length===1&&!/^0\d/.test(T[0].m[1])?{v:+T[0].m[1],tak:0,p:T[0].p,kjent:true}:null};
+  // Treasures Lightward i Star Rail: listen til venstre har stjernene i hver utfordring under navnet, eller «No Data» når den ikke er prøvd i denne runden. Navnet kan også stå under «Latest Update», over de andre, så det nederste gjelder. Tiden som er igjen, står bare til høyre, for den som er valgt.
+  const runde=(navn,tak)=>L=>{if(!L.some(x=>/treasures\s*lightward/i.test(x.t)&&x.y<120))return null;const re=new RegExp('^\\W*'+navn.replace(' ','\\s*')+'\\W*$','i'),N=L.filter(x=>re.test(x.t)),n=N.filter(x=>x.x<700).sort((a,b)=>b.y-a.y)[0];if(!n)return null;
+    const T=L.filter(x=>x.y>n.y+n.h*.6&&x.y<n.y+n.h*2.6&&x.x<n.x+n.h*7&&x.x+x.b>n.x).map(x=>({p:x.p,m:/(?:^|\D)(\d{1,2})\s*\/\s*(\d{2})(?!\d)/.exec(x.t),tom:/^\W*no\s*data\W*$/i.test(x.t)})).filter(x=>x.m||x.tom);if(T.length!==1)return null;const m=T[0].m,s={v:m?+m[1]:0,tak:m?+m[2]:tak,p:Math.min(n.p,T[0].p)};if(s.v>s.tak||m&&/^0\d/.test(m[1]))return null;s.kjent=s.tak===tak;
+    const D=N.some(x=>x.x>=700)?L.map(x=>/^\D{0,2}(\d{1,2})\s*d\s*(\d{1,2})\s*h\W*$/i.exec(x.t)).filter(Boolean):[];if(D.length===1&&+D[0][2]<24)s.igjenMin=+D[0][1]*1440+ +D[0][2]*60;return s};
+  // Daily Training i Star Rail: aktiviteten, 0 til 500, står helt til venstre i raden med belønningene (0, 100, 200 …). Hele raden må være der, ellers er det ikke den siden.
+  const trening=L=>{if(!L.some(x=>/^\W*daily\s*training\W*$/i.test(x.t)&&x.y<120))return null;const T=L.filter(x=>/^\W*(0|[1-5]00)\W*$/.test(x.t)&&x.y>300&&x.y<420).map(x=>({v:+x.t.replace(/\D/g,''),x:x.x+x.b/2,p:x.p})).sort((a,b)=>a.x-b.x),v=T[0],R=T.slice(1).map(x=>x.v);
+    return v&&v.x<390&&R.filter(n=>n).join()==='100,200,300,400,500'?{v:v.v,tak:500,p:v.p,kjent:true}:null};
   // «BP Level» uten tallet ved siden av: se nærmere på feltet, fra teksten og litt til høyre for den.
   const bpNaer=L=>{const x=L.filter(x=>/^BP\s*Level\s*[:.]?$/i.test(x.t));return x.length===1?[x[0].x-x[0].h*.3,x[0].y-x[0].h*.8,x[0].b+x[0].h*2.6,x[0].h*2.8]:null};
   const BOK=[384,176,1216,720];
   const passet={felt:'pass',utsnitt:[0,0,1920,BAND],lang:1920,stille:true};
+  const lister={utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:[290,280,1380,500]};
   // min er hvor mange minutter spillet bruker på ett poeng.
   const SPILL=[
     {re:/genshin/i,navn:'Genshin Impact',les:[{felt:'energi',min:8,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(200)},{...passet,ro:[180,218,1340,44],naer:bpNaer,finn:pass('Genshin Impact')},{felt:'ukesboss',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:ukesboss},{felt:'daglig',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:daglig},{felt:'eksp',ved:['energi',/expedition\s*limit/i],utsnitt:[0,0,1920,HEL],lang:1920,finn:ekspedisjon}]},
-    {re:/star ?rail/i,navn:'Honkai: Star Rail',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(300,true)},{...passet,finn:pass('Honkai: Star Rail')}]}];
+    {re:/star ?rail/i,navn:'Honkai: Star Rail',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(300,true)},{...passet,finn:pass('Honkai: Star Rail')},{felt:'daglig',fullt:true,...lister,finn:trening},{felt:'kort',utsnitt:[0,0,1920,BAND],lang:1920,stille:true,ro:[700,40,520,130],finn:maanedskort},{felt:'hall',...lister,finn:runde('Forgotten Hall',36)},{felt:'fiksjon',...lister,finn:runde('Pure Fiction',12)},{felt:'skygge',...lister,finn:runde('Apocalyptic Shadow',12)}]}];
   const finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Utsnittet i bildets egne piksler. h er høyden på hele spillbildet, også når bare det øverste er hentet.
   const plass=(o,w,h)=>{const s=Math.min(w/1920,h/1080),[x,y,b,hh]=o.utsnitt,full=b>=1920;return full?[0,0,w,Math.round(hh*s)]:[Math.round(o.hoyre?w-(1920-x)*s:x*s),Math.round(y*s),Math.round(b*s),Math.round(hh*s)]};
@@ -42,20 +52,23 @@ module.exports=({battlepass})=>{
   function samle(R,les){
     const ut=[];
     for(const o of les){let F=null,sist=null;const lukk=()=>{if(!F)return;F.sikker=F.n>1&&F.ok&&mulig(o,sist,F);if(F.sikker)sist=F;ut.push(F);F=null};
-      for(const r of R.filter(r=>r.felt===o.felt).sort((a,b)=>a.t-b.t)){if(F&&(F.v!==r.v||F.tak!==r.tak||F.hentet!==r.hentet||r.t-F.til>30))lukk();if(!F)F={...r,til:r.t,n:0,ok:true};F.til=r.t;F.n+=r.n||1;F.ok&&=!!r.ok;if(r.res!==undefined)F.res=r.res;if(r.igjenMin!==undefined&&o.felt==='eksp')F.igjenMin=Math.min(F.igjenMin??1e9,r.igjenMin);if(r.ferdig)F.ferdig=Math.max(F.ferdig||0,r.ferdig)}lukk()}
+      for(const r of R.filter(r=>r.felt===o.felt).sort((a,b)=>a.t-b.t)){if(F&&(F.v!==r.v||F.tak!==r.tak||F.hentet!==r.hentet||r.t-F.til>30))lukk();if(!F)F={...r,til:r.t,n:0,ok:true};F.til=r.t;F.n+=r.n||1;F.ok&&=!!r.ok;if(r.res!==undefined)F.res=r.res;if(r.igjenMin!==undefined&&(o.felt==='eksp'||o.felt in RUNDER))F.igjenMin=Math.min(F.igjenMin??1e9,r.igjenMin);if(r.ferdig)F.ferdig=Math.max(F.ferdig||0,r.ferdig)}lukk()}
     return ut.sort((a,b)=>a.t-b.t).map(({t,til,felt,v,tak,n,sikker,res,poeng,avPoeng,igjenMin,hentet,ferdig})=>({t:Math.round(t),til:Math.round(til),felt,v,tak,n,sikker,...(res===undefined?{}:{res}),...(poeng===undefined?{}:{poeng,avPoeng}),...(igjenMin===undefined?{}:{igjenMin}),...(hentet?{hentet}:{}),...(ferdig?{ferdig}:{})}))}
   // Mellom to lesinger øker energien med tiden. Alt den brukes på, og alt som fyller den, går opp i ti. Reserven i Star Rail kan hentes ut i alle mengder, så der må det holde at tallet ikke er for høyt uten grunn.
   function mulig(o,f,F){
-    if(!f||o.felt==='eksp'||o.felt==='daglig')return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return F.v>=f.v||F.v<3;const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
+    if(!f||o.felt==='eksp'||o.felt==='daglig'||o.felt==='kort'||o.felt in RUNDER)return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return F.v>=f.v||F.v<3;const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
     const ventet=f.v+min/o.min;if(ventet>=f.tak)return true;const rest=((F.v-ventet)%10+10)%10;return rest<=1.1||rest>=8.9||f.res!==undefined&&F.res!==undefined&&F.res<f.res&&F.v>f.v}
   // Hva som ble gjort, ut fra to lesinger etter hverandre. L er sikre lesinger av ett tall i ett spill, eldste først, med kl (når det sto der) og id (opptaket).
   // «bevis» er sant bare når spillet selv sier det. At energi er brukt, betyr at noe ble gjort, ikke hva. «utenfor» betyr at det skjedde mellom to opptak eller i et opptak som ikke viste det.
   function hendelser(o,L){
-    // Dagen i Genshin skifter klokken 04 på serveren i Europa, som er 03 UTC. Belønningen hentes høyst én gang om dagen, så dagen er nøkkelen.
-    if(o.felt==='daglig'){const D=new Map;for(const b of L)if(b.hentet){const s=Math.floor((b.kl0-108e5)/864e5),dag=new Date(s*864e5).toISOString().slice(0,10);if(!D.has(dag))D.set(dag,{type:'dailies',fast:dag,kl:b.kl,fraKl:Math.max(s*864e5+108e5,...L.filter(a=>a.kl<b.kl0&&!a.hentet).map(a=>a.kl)),id:b.id,t:b.t,utenfor:false,n:b.v,bevis:true})}return[...D.values()]}
+    // I Star Rail (fullt) er dagens oppdrag gjort når aktiviteten er 500. Om belønningen er hentet, står ikke der.
+    // Dagen i Genshin og Star Rail skifter klokken 04 på serveren i Europa, som er 03 UTC. Belønningen hentes høyst én gang om dagen, så dagen er nøkkelen.
+    if(o.felt==='daglig'){const D=new Map;for(const b of L)if(b.hentet||o.fullt&&b.v===b.tak){const s=Math.floor((b.kl0-108e5)/864e5),dag=new Date(s*864e5).toISOString().slice(0,10);if(!D.has(dag))D.set(dag,{type:'dailies',fast:dag,kl:b.kl,fraKl:Math.max(s*864e5+108e5,...L.filter(a=>a.kl<b.kl0&&!a.hentet&&!(o.fullt&&a.v===a.tak)).map(a=>a.kl)),id:b.id,t:b.t,utenfor:false,n:b.v,bevis:true})}return[...D.values()]}
     const ut=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],h=(type,x)=>ut.push({type,kl:b.kl,fraKl:a.kl,id:b.id,t:b.t,utenfor:a.id!==b.id,...x});
       if(o.felt==='energi'){const min=(b.kl0-a.kl)/6e4,ventet=a.v>=a.tak?a.v:Math.min(a.tak,a.v+min/o.min),n=Math.round((ventet-b.v)/10)*10;if(n>=10)h('energi',{n,bevis:false,usikkert:a.v<a.tak&&a.v+min/o.min>=a.tak});else if(n<=-10)h('fylt',{n:-n,bevis:false})}
       else if(o.felt==='ukesboss'&&b.v<a.v)h('ukesboss',{n:a.v-b.v,igjen:b.v,bevis:true});
+      // Nye stjerner i en utfordring som går i runder. Færre enn før betyr at en ny runde har begynt.
+      else if(o.felt in RUNDER){if(b.v>a.v)h('runde',{n:b.v-a.v,av:b.v,tak:b.tak,navn:RUNDER[o.felt],bevis:true})}
       // En ekspedisjon kan også kalles tilbake, og kartet viser bare ett land, så dette er et tegn og ikke et bevis.
       else if(o.felt==='eksp'){if(b.v<a.v)h('eksp',{n:a.v-b.v,bevis:false});else if(a.igjenMin!==undefined&&b.igjenMin!==undefined&&a.kl+a.igjenMin*6e4<b.kl0)h('eksp',{bevis:false})}}
     return ut}

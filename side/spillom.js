@@ -1,0 +1,46 @@
+/* Siden for et spill: fanen About, med bildene og teksten fra Steam, og de andre spillene dine som ligner. Settes inn foran start.js av build.py. */
+// Hentes først når fanen åpnes, og aldri mens et spill er åpent (omspill.js i programmet). Der ligger også det som er hentet før, så fanen virker uten nett.
+// OMV={Steam-id: svaret, eller {feil}}, OMB={bilde: det ferdige bildet, eller null når det ikke finnes}, OML={Steam-id: [utvikler, [typene]]}.
+const OMV=new Map,OMB=new Map,OML=new Map,OMIGJEN=6e5;let omBilde=0,omLikT=0;
+const omSteam=x=>{const i=sgErSpill(x)?String(bildeSteam(x)?.id||prId(x)||''):'';return/^\d{1,10}$/.test(i)?i:''};const omEgne=()=>SBV.filter(b=>!b.sky&&b.k!=='Windows'&&b.k!=='Game Bar'),omHar=x=>!!omSteam(x)||sgErSpill(x)&&omEgne().length>0;
+const omAapen=()=>page==='spill'&&!!sideNavn&&sgFane==='om';
+async function omHent(id){
+  const h=OMV.get(id);if(!own||demo||h&&!(h.feil&&Date.now()-h.t>OMIGJEN))return;OMV.set(id,{venter:1});
+  try{const r=JSON.parse(await desk.fs.readFile('omspill:'+id,'utf8'));OMV.set(id,r&&typeof r==='object'?r:{tom:1})}catch(e){const spill=/NETT: spill/.test(e?.message);OMV.set(id,{feil:spill?'spill':'nett',t:Date.now()-(spill?OMIGJEN-6e4:0)})}if(omAapen())soft();
+}
+async function omHentLik(I){
+  const M=I.filter(i=>!OML.has(i));if(!own||demo||!M.length||Date.now()-omLikT<6e4)return;omLikT=Date.now();
+  try{const r=JSON.parse(await desk.fs.readFile('omlik:'+M.slice(0,1000).join(),'utf8'));let ny=0;for(const i of M)if(Array.isArray(r?.[i])&&Array.isArray(r[i][1])){OML.set(i,r[i]);ny++}if(ny&&omAapen())soft()}catch{omLikT=Date.now()+OMIGJEN}
+}
+/* ---------- De som ligner ---------- */
+// Samme utvikler først, så den smaleste typen de har felles. Alt annet Steam vet, er merker fra brukere, og brukes ikke.
+const OMTYPE=[['RPG','an RPG'],['Strategy','a strategy game'],['Simulation','a simulation game'],['Racing','a racing game'],['Sports','a sports game'],['Adventure','an adventure game'],['Action','an action game']];
+function omLike(x,v){
+  const id=omSteam(x),A=synlige().filter(y=>y.id!==x.id&&sgErSpill(y)).map(y=>[y,omSteam(y)]).filter(([,i])=>i&&i!==id);if(!v||!(v.u?.length||v.j?.length))return[];omHentLik(A.map(a=>a[1]));
+  return A.map(([y,i])=>{const[u,T]=OML.get(i)||['',[]],s=u&&v.u?.some(q=>likt(q)===likt(u)),t=OMTYPE.findIndex(([n])=>v.j?.includes(n)&&T.includes(n));return[y,s?-1:t<0?99:t,s?`Also from ${esc(u)}`:t<0?'':`Also ${OMTYPE[t][1]}`]}).filter(a=>a[1]<99).sort((a,b)=>a[1]-b[1]||b[0].min-a[0].min||a[0].n.localeCompare(b[0].n,'en')).slice(0,5);
+}
+/* ---------- Bildene ---------- */
+// Det ene er stort, og et trykk på et av de små bytter dem. Elementet flyttes med fra tegning til tegning, så bildet aldri blinker.
+const omBildene=(x,v)=>v?.s?.length?v.s.map(s=>['s:'+s,'from Steam']):omEgne().slice(0,3).map(b=>['e:'+b.id,'you took '+sgFra(b.t).replace(/^./,c=>c.toLowerCase())]);
+async function omLes(k){
+  if(OMB.has(k))return;OMB.set(k,0);let e=null;
+  try{if(k.startsWith('e:')){const b=SBV.find(b=>b.id===k.slice(2)),c=b&&await skBilde(b);if(c){e=document.createElement('canvas');e.width=c.width;e.height=c.height;e.getContext('2d').drawImage(c,0,0)}}
+    else{const u=await desk.fs.readFile('ombilde:'+k.slice(2),'utf8');if(/^data:image\/jpeg;base64,/.test(u)){e=new Image;e.alt='';e.src=u;await e.decode()}}}catch{e=null;setTimeout(()=>OMB.get(k)===null&&OMB.delete(k),OMIGJEN)}
+  OMB.set(k,e);if(OMB.size>24){const g=[...OMB.keys()].find(q=>q!==k&&!document.querySelector(`[data-omb="${CSS.escape(q)}"]`));if(g)OMB.delete(g)}if(omAapen())omEtter();
+}
+function omEtter(){
+  if(!omAapen())return;for(const e of document.querySelectorAll('#view [data-omb]')){const k=e.dataset.omb,b=OMB.get(k);if(b){if(b.parentElement!==e)e.replaceChildren(b)}else if(b===null)e.innerHTML=ic('image');else omLes(k)}
+}
+/* ---------- Fanen ---------- */
+const omDato=d=>{const m=/^\d{1,2} [A-Z][a-z]{2},? \d{4}$/.test(d)&&Date.parse(d.replace(',','')+' 12:00');return m?fmt(m,{day:'numeric',month:'long',year:'numeric'}):d};
+function sgOm(x){
+  const id=omSteam(x),v0=id?OMV.get(id):null;if(id)omHent(id);const v=v0&&!v0.venter&&!v0.feil&&!v0.tom?v0:null,venter=id&&!demo&&(!v0||v0.venter),n=sideFor(x),f=sgForst(n),B=venter?[]:omBildene(x,v),i=omBilde<B.length?omBilde:0,disk=/^[a-z]:/i.exec(x.v?.d||'')?.[0].toUpperCase(),like=v?omLike(x,v):[];
+  const R=[v?.u?.length&&['Made by',v.u.map(esc).join(', ')],v?.p?.length&&v.p.join()!==v.u?.join()&&['Published by',v.p.map(esc).join(', ')],v?.d&&[v.snart?'Comes out':'Came out',esc(omDato(v.d))],f&&['You started',fmt(dayAt(f),{day:'numeric',month:'long',year:'numeric'})],x.s==='ok'&&x.gb>0&&['On your PC',gbTekst(x.gb)+(disk?` on ${disk}`:'')],x.min>=1&&['Your hours',tt(x.min)]].filter(Boolean);
+  const bilder=venter?`<section><div class="omb n3 v" aria-hidden="true">${'<span class="omf"></span>'.repeat(3)}</div></section>`:B.length?`<section><div class="omb n${B.length}">${[B[i],...B.filter((_,j)=>j!==i)].map(([k,t],j)=>j?`<button class="omf" data-do="ombilde" data-id="${B.findIndex(b=>b[0]===k)}" data-omb="${esc(k)}" aria-label="Show this picture large, ${t}"></button>`:`<span class="omf" role="img" aria-label="Picture ${t}" data-omb="${esc(k)}"></span>`).join('')}</div></section>`:'';
+  const hvorfor=v0?.feil==='spill'?'The text and pictures from Steam come when you close the game you have open.':v0?.feil?'Steam didn’t answer. MAYA tries again when you come back here in a while.':v0?.tom?'Steam has no page for this game any more.':'';
+  const tekst=v?.k?`<h2>${esc(vis(x.n))}</h2><p class="omk">${esc(v.k)}</p>${v.j?.length?`<p class="omj">${v.j.map(j=>`<span>${esc(j)}</span>`).join('')}</p>`:''}${v.gml?`<p class="m">From Steam on ${fmt(v.t,{day:'numeric',month:'long',year:'numeric'})}</p>`:''}`:hvorfor?`<h2>${esc(vis(x.n))}</h2><p class="omk m">${hvorfor}</p>`:'';
+  for(const[y]of like)VIST.set(y.id,y);
+  return bilder+`<div class="r omr${tekst?'':' en'}">${tekst?`<section>${tekst}</section>`:''}<section><dl class="oml">${R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section></div>`
+    +(like.length?`<section>${hdr('Others like it','')}<div class="lg3 osl" style="--n:5">${like.map(([y,,t])=>`<article class="spk os" data-spill="${esc(y.id)}"><div class="osb">${osBilde(y)}</div><div><div><b class="el" title="${esc(y.n)}">${tilSpill(sideFor(y),esc(y.n))}</b><span class="m el">${t}</span><span class="m el">${y.min>=1?tt(y.min):'Not played yet'}</span></div></div></article>`).join('')}</div></section>`:'');
+}
+const SGOMDO={ombilde:i=>{omBilde=+i||0;draw();document.querySelector('.omb button')?.focus({preventScroll:true})}};
