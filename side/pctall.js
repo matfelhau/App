@@ -6,14 +6,14 @@ let pxSist='',pxNett=null,pxNettT=0,pxBrukt=new Map,pxBruktT={};
 // store.pauser=[[fra,til]]: når målingen sto på pause eller var av. Slutten er 0 mens den varer. AI-loggene og Windows forteller også om den tiden, og den skal ikke telles.
 function pauseMerk(nå=Date.now()){
   if(!loaded)return;const av=pauset||!!store.off,L=store.pauser||[],s=L.at(-1),aapen=s&&!s[1];if(av===!!aapen)return;
-  if(av)store.pauser=[...L.slice(-399),[!pauset&&store.avT>(s?.[1]||0)&&store.avT<nå?store.avT:nå,0]];else s[1]=Math.max(s[0],nå);dirty=true;
+  if(av)store.pauser=[...L.slice(-19999),[!pauset&&store.avT>(s?.[1]||0)&&store.avT<nå?store.avT:nå,0]];else s[1]=Math.max(s[0],nå);dirty=true;
 }
 setInterval(pauseMerk,5e3);
 // Det som er igjen av et tidsrom når pausene er tatt bort.
 function utenPause(a,b){let R=[[a,b]];for(const[x,y]of store.pauser||[]){const z=y||Infinity;if(x>=b||z<=a)continue;R=R.flatMap(([p,q])=>[[p,Math.min(q,x)],[Math.max(p,z),q]].filter(r=>r[1]>r[0]))}return R}
 const pxDag=()=>day(Date.now()).px||={},pxMaks=(k,v)=>{if(!Number.isFinite(v)||v<=0)return;const x=pxDag();if(v>(x[k]||0)){x[k]=v;dirty=true}};
 function pxMaal(m){
-  if(m.k==='t'){const n=String(m.n||'').toLowerCase();if(!n||LOGGIKKE.test(n))return;if(pxSist&&pxSist!==n)loggPluss(pxDag(),'b',1);pxSist=n}
+  if(m.k==='t'){const n=String(m.n||'').toLowerCase();if(!n||LOGGIKKE.test(n))return;if(pxSist&&pxSist!==n){loggPluss(pxDag(),'b',1);laBytte()}pxSist=n}
   else if(m.k==='f'){pxMaks('w',[...VINDU].filter(n=>!LOGGIKKE.test(n)).length);for(const k of['c','g'])if(m[k]!==null)pxMaks(k,Math.min(100,+m[k]));pxMaks('m',Math.min(100,+m.r));adTungt(m)}
   else if(m.k==='i'){pxOppe(+m.bt);pxNettet(m.net);for(const f of['mic','cam'])pxBruk(f,m[f])}
 }

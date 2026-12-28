@@ -1,5 +1,48 @@
 [
  {
+  "v": "0.107.0",
+  "d": "2026-12-28T07:26Z",
+  "n": [
+   "MAYA keeps more of what happens for good: exact times, how hard the PC works each hour, dailies and weeklies, and numbers from recordings",
+   "The daily copy includes the numbers read from your recordings"
+  ],
+  "r": [
+   "Library shows only the hours from the period you picked",
+   "A damaged copy can no longer empty data that is fine",
+   "Short messages no longer cover Send in an AI session"
+  ]
+ },
+ {
+  "v": "0.106.0",
+  "d": "2026-12-28T07:00Z",
+  "n": [
+   "Game Market has a new balance: you earn coins when you play, and there is always something you can afford",
+   "Dividends every Monday from everything you own, and they buy more of the same",
+   "Automatic in Game Market: every rule in one window. Buy on chosen days and times, while you play, or when the price falls, and sell when it rises",
+   "Funds is the new name for Indexes, with the ready ones first and yours below",
+   "Trade in coins or in whole shares, and new levels all the way to a billion"
+  ],
+  "r": [
+   "Your day on Overview shows the hour you are in at the pace you use it, and says when you sat down also after a night at the PC",
+   "The menu at the top has room for everything, and long menus scroll",
+   "Battle passes at the bottom of Gacha are in tidy rows again",
+   "The dates under Your lead in Your coins no longer lie on top of each other",
+   "Price rules for Honkai: Star Rail, Zenless Zone Zero and Marvel Rivals are kept when MAYA is opened again"
+  ]
+ },
+ {
+  "v": "0.104.1",
+  "d": "2026-12-28T06:50Z",
+  "n": [
+   "Press a team under Now in AI to see what it does next, which version it works on, and what it did before"
+  ],
+  "r": [
+   "Helpers that Codex starts are counted with the session they belong to, not as sessions of their own",
+   "The first message in an AI session is only shown once",
+   "Older sessions in Projects show their names"
+  ]
+ },
+ {
   "v": "0.104.0",
   "d": "2026-12-28T06:21Z",
   "n": [

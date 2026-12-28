@@ -39,7 +39,7 @@ function aiSiste(id,t){
 function aiSjekk(nå=Date.now()){
   const L=Array.isArray(store.aistopp)?store.aistopp:[],igjen=L.filter(s=>!ais.some(x=>x.a+x.id===s.id&&x.t>s.t));let N=[];
   for(const x of ais){
-    const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.add(nr);
+    const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||auHar(id)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.add(nr);
     if(m<AIMINST||(store.aistille||[]).includes(x.w||''))continue;N.push({id,w:x.w||'',t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
   if(!N.length){if(igjen.length<L.length)aiRad(igjen);return}
   // En rad du har lest, begynner på nytt. Ellers samles øktene i den samme raden.
