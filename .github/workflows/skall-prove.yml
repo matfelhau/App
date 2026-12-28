@@ -1,4 +1,4 @@
-# Prøver installasjonen fra codex/63-skall på ekte Windows. Bare på denne grenen, og skal ikke til main.
+# Prøver installasjonen fra codex/64-motor2 på ekte Windows. Bare på denne grenen, og skal ikke til main.
 name: Skallprøve
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0dc9a794b969c7734761199de19318258b29bcc4
+          ref: edcfd1261feceece7cba35b8222b030f1c8d6d66
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
