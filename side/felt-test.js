@@ -112,6 +112,10 @@ globalThis.feltStart=async(d,K)=>{
     const [l]=K.lister,ny=['Ny','Artist','',20],skadet=['Example',null],f=v=>[{...l,s:v}];
     await radprøve('lister',[l],f('skadet'));
     await radprøve('lister',[l],f([ny,skadet]),f([ny,...l.s]));
+    await radprøve('lister',[l],f([['Example',null,'Ny utgave',180]]),f([['Example','Artist','Ny utgave',180]]));
+    await radprøve('lister',[l],f([['Example','Artist',false,'?']]),[l]);
+    const [valgt,kopi]=await feltStart({days:{},lister:f([ny])},{days:{},lister:[l]});
+    if(!lik(valgt.lister,f([ny]))||!lik(kopi.lister,f([ny])))F.push(['lister','gyldig endring']);
     await radprøve('lister',f([...l.s,['Example','Annen']]),f([skadet]),f([skadet]));
     await radprøve('lister',[l,l],f('skadet'),f('skadet'));
     await radprøve('sess',K.sess,[{...K.sess[0],ap:{Editor:'?'}}]);

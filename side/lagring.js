@@ -318,7 +318,8 @@ const feltNavn=x=>typeof x==='string',feltRad=(k,x)=>{
   if(['koer','typer','nettsted','slipp','hyller'].includes(k))return feltNavn(x.n);
   return true
 };
-const feltSang=x=>Array.isArray(x)&&feltNavn(x[0])&&!!x[0]&&feltNavn(x[1])&&!!x[1];
+const feltSangdel=[v=>feltNavn(v)&&!!v,v=>feltNavn(v)&&!!v,feltNavn,v=>Number.isFinite(v)&&v>=0];
+const feltSang=x=>Array.isArray(x)&&feltSangdel.every((ok,i)=>i>=2&&x[i]===undefined||ok(x[i]));
 // Kart med like rader. I et sammensatt valg kan underfeltene ha forskjellige typer.
 const feltVerdi=new Map;
 for(const [test,navn] of [
@@ -397,7 +398,11 @@ function feltRedd(d,K){
           else for(const [j,r] of x.s.entries())if(!feltSang(r)&&Array.isArray(r)){
             const passer=s=>[0,1].every(h=>!feltNavn(r[h])||!r[h]||s[h]===r[h]);
             const L=y.s.filter(passer);
-            if(L.length===1&&r.slice(0,2).some(t=>feltNavn(t)&&t)&&x.s.filter(s=>Array.isArray(s)&&passer(s)).length===1)x.s[j]=structuredClone(L[0])
+            if(L.length===1&&r.slice(0,2).some(t=>feltNavn(t)&&t)&&x.s.filter(s=>Array.isArray(s)&&passer(s)).length===1){
+              const sang=[...L[0]];
+              for(const [h,ok] of feltSangdel.entries())if(ok(r[h]))sang[h]=r[h];
+              x.s[j]=sang
+            }
           }
         }else if(y&&feltRad(k,y))v[i]=structuredClone(y);
       }
