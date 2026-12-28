@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.124.0",
+  "d": "2026-12-28T17:05Z",
+  "n": [
+   "What you do is saved every minute, so very little is lost if the PC loses power",
+   "MAYA checks its backups in the background, and brings back days that got damaged"
+  ],
+  "r": [
+   "MAYA opens faster when you have a lot saved",
+   "A backup that fails is tried again after 2, 10 and 30 minutes",
+   "A day where you played until midnight is always in the backup",
+   "Undo in Up next keeps what you changed in the meantime",
+   "Undo no longer brings back recordings you had already deleted",
+   "Delete and Undo can’t mix up two sets of data when a backup is brought back"
+  ]
+ },
+ {
   "v": "0.123.0",
   "d": "2026-12-28T16:32Z",
   "n": [
