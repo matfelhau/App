@@ -12,7 +12,11 @@ function renskLister(s){
 const lstRad=x=>{const t=x.t,a=x.a,s=(store.lytt||[]).find(q=>q[0]===t&&q[1]===a);return[t,a,x.al||s?.[3]||'',x.d||s?.[2]||0]};
 /* ---------- Knappene på hver sang ---------- */
 // Ligger ytterst til høyre ved navnet, og vises når du peker på raden eller går dit med tastaturet.
-const lstKn=x=>{if(!x.a||!x.t)return'';const d=esc(JSON.stringify([x.t,x.a,x.al||'']));return`<span class="lstk">${lstKan()?`<button data-do="lstsang" data-id="${d}" aria-label="Play ${esc(x.t)}" title="Play">${ic('play')}</button>`:''}<button data-do="lstpluss" data-id="${d}" aria-label="Add ${esc(x.t)} to a playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button></span>`};
+// Sangen du trykket på, viser at den er på vei med en gang, helt til Windows sier at den spiller.
+const lstPaaVei=s=>['finner','aapnet'].includes(LSTS.s)&&LSTS.t===s.t&&LSTS.a===s.a,lstIk=s=>lstPaaVei(s)?aySpinn:ic('play');
+// Lenkene til sangene på siden finnes på forhånd, så et trykk slipper å vente på oppslaget.
+let lstFor='';function lstForhand(S){if(!lstKan()||playing())return;const L=S.filter(s=>s.t&&s.a).slice(0,150).map(s=>[s.t,s.a,s.al||'']),k=JSON.stringify(L);if(!L.length||k===lstFor)return;lstFor=k;desk.fs.writeFile('sangforhand:',k,'utf8').catch(()=>{})}
+let lstRader=[],lstRT=0;const lstKn=x=>{if(!x.a||!x.t)return'';lstRader.push(x);clearTimeout(lstRT);lstRT=setTimeout(()=>{const L=lstRader;lstRader=[];if(page==='musikk')lstForhand(L)},800);const d=esc(JSON.stringify([x.t,x.a,x.al||'']));return`<span class="lstk">${lstKan()?`<button data-do="lstsang" data-id="${d}" aria-label="Play ${esc(x.t)}" title="Play">${lstIk(x)}</button>`:''}<button data-do="lstpluss" data-id="${d}" aria-label="Add ${esc(x.t)} to a playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button></span>`};
 // Mange på en gang: albumet, stunden eller listen over sangene til en artist. Sangene hentes først når du trykker.
 const LSTMANGE=new Map,lstAlle=(id,L)=>{LSTMANGE.set(id,L);return`<button class="bt" data-do="lstalle" data-id="${esc(id)}" aria-haspopup="menu">${ic('plus')}Add all to playlist</button>`};
 function lstTil(l,S){
@@ -32,13 +36,13 @@ function lstNy(S=[],l=null){
 const LSTORD={trykk:s=>`Spotify opened ${s.t}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t} was not found on Spotify.`,nett:()=>'Couldn’t look up the song. Try again in a moment.',spill:()=>'Songs can’t be started while a game is in front.'};
 async function lstSjekk(){
   clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;
-  if(s.s==='finner'&&før.s!=='finner'&&s.n===1)say(`Finding ${s.t} …`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(før.s==='finner'&&s.s==='aapnet'&&s.n===1)say('');
+  if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${s.t} starts …`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))say('');
   if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);
-  if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:300);
+  if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
 }
 const lstGaar=()=>['finner','aapnet'].includes(LSTS.s)||LSTS.s==='spiller'&&LSTS.n>1;
 async function lstSpill(S,i=0,id=''){
-  if(!lstKan())return;if(playing())return say(LSTORD.spill());try{LSTS={s:'',i:-1};if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,3)),i,id}),'utf8')===false)say(LSTORD.spill());lstT=setTimeout(lstSjekk,150)}catch(e){say('Couldn’t start the song: '+grunn(e))}
+  if(!lstKan())return;if(playing())return say(LSTORD.spill());const x=S[i];try{LSTS={s:'finner',i,n:S.length,id,t:x[0],a:x[1]};say(`Starting ${x[0]} …`);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,3)),i,id}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else lstT=setTimeout(lstSjekk,150)}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
 }
 const lstId=()=>{const b=trykket?.closest?.('[data-l]')?.dataset.l;return b&&(store.lister||[]).find(l=>l.id===b)||lstHer()};
 /* ---------- Sidene ---------- */
@@ -50,10 +54,10 @@ function lstFane(){
   return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstKan()&&l.s.length?`<button class="lstp" data-do="lstspill" aria-label="Play ${esc(l.n)}" title="Play">${ic('play')}</button>`:''}</div>`).join('')}</div></section>`;
 }
 function listeside(l){
-  const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),endret=l.sp&&l.spn!==lstMerke(l.s),f=l.s[0]?artFarge(sjNokkel(l.s[0][1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);
+  lstForhand(l.s.map(x=>({t:x[0],a:x[1],al:x[2]})));  const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),endret=l.sp&&l.spn!==lstMerke(l.s),f=l.s[0]?artFarge(sjNokkel(l.s[0][1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);
   const under=[esc(lstUnder(l)),'Made in MAYA'].join('<i>·</i>'),kn=`<div class="lstkn">${l.s.length&&kan?gaar?`<button class="bt bk" data-do="lststopp">${ic('square')}Stop playlist</button>`:`<button class="bt bk" data-do="lstspill">${ic('play')}Play</button>`:''}<button class="bt" data-do="lstflere">${ic('plus')}Add songs</button><button class="bt ikon" data-do="lstmer" aria-label="More" title="More" aria-haspopup="menu">${ic('ellipsis')}</button></div>`;
   return[esc(l.n),'','',muTopp(f,lstBilde(l,'stor'),'Playlist',l.n,under,kn,'lsth')+(endret?`<section class="mqa"><span>The copy in Spotify is older than this list.</span><button class="bt" data-do="lstkopi">Copy again</button></section>`:'')+
-    `<section>${l.s.length?`<ol class="mql lstl">${vis.map((x,i)=>{const s={t:x[0],a:x[1],al:x[2]},naa=MUS&&sangNaa(x[1],x[0]);return`<li data-lst="${i}" class="${naa?'naa':''}"><button class="lstd" data-lstd="${i}" data-do="lstflytt" data-id="${i}" aria-label="Move ${esc(x[0])}" title="Drag to move">${ic('grip-vertical')}</button><em>${naa&&MUS.s==='spiller'?'<span class="snnaa"><i></i><i></i><i></i></span>':i+1}</em>${omsl(x[1],x[2])}<div>${sangL(s,kan?`<button data-do="lstfra" data-id="${i}" aria-label="Play from ${esc(x[0])}" title="Play from here">${ic('play')}</button>`:'')}<small>${artLenke(x[1])}</small></div><span class="m lstal el">${albL(x[1],x[2])}</span><span class="m sndt">${x[3]?musKlokke(x[3]):''}</span><button class="bt ikon lstx" data-do="lstbort" data-id="${i}" aria-label="Remove ${esc(x[0])}" title="Remove">${ic('x')}</button></li>`}).join('')}</ol>${msMer(vis.length,l.s.length)}`:empty('No songs in it yet.')}</section>`];
+    `<section>${l.s.length?`<ol class="mql lstl">${vis.map((x,i)=>{const s={t:x[0],a:x[1],al:x[2]},naa=MUS&&sangNaa(x[1],x[0]);return`<li data-lst="${i}" class="${naa?'naa':''}"><button class="lstd" data-lstd="${i}" data-do="lstflytt" data-id="${i}" aria-label="Move ${esc(x[0])}" title="Drag to move">${ic('grip-vertical')}</button><em>${naa&&MUS.s==='spiller'?'<span class="snnaa"><i></i><i></i><i></i></span>':i+1}</em>${omsl(x[1],x[2])}<div>${sangL(s,kan?`<button data-do="lstfra" data-id="${i}" aria-label="Play from ${esc(x[0])}" title="Play from here">${lstIk(s)}</button>`:'')}<small>${artLenke(x[1])}</small></div><span class="m lstal el">${albL(x[1],x[2])}</span><span class="m sndt">${x[3]?musKlokke(x[3]):''}</span><button class="bt ikon lstx" data-do="lstbort" data-id="${i}" aria-label="Remove ${esc(x[0])}" title="Remove">${ic('x')}</button></li>`}).join('')}</ol>${msMer(vis.length,l.s.length)}`:empty('No songs in it yet.')}</section>`];
 }
 /* ---------- Legg til flere ---------- */
 function lstVelger(l){

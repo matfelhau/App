@@ -2,7 +2,7 @@
 // Lenken til en sang finnes hos ListenBrainz ut fra artist, album og navn. Når du hørte på den, sendes aldri.
 // MAYA åpner én sang om gangen og ser på det Windows sier om musikken for å vite når den neste skal i gang. Ingenting åpnes mens et spill er foran.
 module.exports=d=>{
-  const{fs,path,ARTDIR,nettJson,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:500,vent:9e3,...d.tid};
+  const{fs,path,ARTDIR,nettJson,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:3e3,...d.tid};
   const vask=s=>String(s||'').replace(/[\r\n]+/g,' ').trim(),lik=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')||String(s||'').toLowerCase().trim();
   const GJEST=/\s*[([](?:feat\.?|ft\.?|with)\s+([^)\]]+)[)\]]/i,ren=t=>t.replace(GJEST,'').trim(),kort=t=>ren(t).replace(/\s+[-–]\s+(?:\d{4}\s+)?(?:remaster(?:ed)?|single version|radio edit|original mix|deluxe).*$/i,'').trim();
   const nokkel=s=>lik(s.a)+'|'+lik(s.t);
@@ -29,6 +29,8 @@ module.exports=d=>{
   }
   // Ett oppslag om gangen, også når mange sanger spørres om samtidig.
   const finn=s=>{const p=kø.then(()=>slaaOpp(s));kø=p.catch(()=>{});return p};
+  // Sangene på siden slås opp på forhånd, rolig og én om gangen, så et trykk går rett til Spotify. Et trykk går foran resten.
+  let Vent=[],gaar=false,haster=0;const forhand=async L=>{Vent=L.filter(s=>!kjent(s));if(gaar)return;gaar=true;try{while(Vent.length&&!d.spiller()){if(haster||K){await new Promise(r=>setTimeout(r,T.rolig));continue}await finn(Vent.shift());await new Promise(r=>setTimeout(r,T.rolig))}}catch{}gaar=false};
   const sang=x=>{const s=Array.isArray(x)?x:[],u={t:tekst(vask(s[0]),200),a:tekst(vask(s[1]),200),al:tekst(vask(s[2]),200)};return u.t&&u.a?u:null};
 
   /* ---------- Avspillingen ---------- */
@@ -38,12 +40,14 @@ module.exports=d=>{
   const slutt=s=>{si(s);K=null;clearInterval(klokke);klokke=null};
   const samme=(m,s)=>{const a=lik(m.a),b=lik(s.a);return lik(kort(String(m.t||'')))===lik(kort(s.t))&&(!a||!b||a.includes(b)||b.includes(a))};
   async function start(k){
-    const s=k.L[k.i];si('finner');let I;try{I=await finn(s)}catch(e){if(K===k)slutt(e.message==='SPILL'?'spill':'nett');return}
+    const s=k.L[k.i];si('finner');let I;haster++;try{I=kjent(s)||await finn(s)}catch(e){if(K===k)slutt(e.message==='SPILL'?'spill':'nett');return}finally{haster--}
     if(K!==k||k.L[k.i]!==s)return;if(d.spiller())return slutt('spill');
     if(!I.length){k.hopp++;if(k.L.length===1||k.i+1>=k.L.length)return slutt(k.L.length===1||k.hopp===k.L.length?'ukjent':'ferdig');k.i++;return start(k)}
     k.I=I;k.prøvd=0;await aapne(k);
   }
-  async function aapne(k){const m=d.mus();k.før=m?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.til=Date.now()+T.vent;si('aapnet');await d.apne('spotify:track:'+k.I[k.prøvd])}
+  async function aapne(k){const m=d.mus();k.før=m?.t?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.trykt=0;k.gang=0;k.kald=!økt(m);k.til=Date.now()+(k.kald?T.kald:T.vent);k.fra=Date.now();si('aapnet',{kald:k.kald});await lenken(k)}
+  // Var Spotify lukket, åpner den ofte bare forsiden første gang. Da åpnes lenken en gang til når den er klar, høyst to ganger, og aldri etter at sangen er hørt.
+  const økt=m=>!!m&&['spiller','pause'].includes(m.s);async function lenken(k){k.gang++;k.sist=Date.now();await d.apne('spotify:track:'+k.I[k.prøvd]).catch(()=>{})}
   const videre=()=>{const k=K;if(k.i+1>=k.L.length)return slutt('ferdig');k.i++;k.I=null;start(k)};
   function tikk(){
     const k=K;if(!k)return;if(d.spiller())return slutt('spill');if(!k.I)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
@@ -57,8 +61,12 @@ module.exports=d=>{
       // En annen sang er i gang. Var vi nær slutten, gikk Spotify videre av seg selv. Ellers valgte du noe annet, og da slipper MAYA lista.
       if(!her){k.borte||=Date.now();if(Date.now()-k.borte>T.vent)slutt('byttet');return}k.borte=0;return k.rest<=8?videre():slutt('byttet');
     }
+    // Riktig sang ligger klar, men står stille: trykk Play gjennom Windows. Bare når det er den, så den forrige sangen aldri starter i stedet.
+    if(her&&samme(m,s)&&m.s==='pause'){if(Date.now()-k.sist>T.igjen/3&&k.trykt<3&&Date.now()-(k.trykk||0)>T.igjen/2){k.trykt++;k.trykk=Date.now();d.trykk?.('play')}}
+    else if(k.kald&&økt(m)){k.kald=false;k.sist=Date.now()-T.igjen/2}
+    else if(k.gang<3&&(!her||m.s!=='spiller'||`${m.t}\n${m.a}`===k.før)&&Date.now()-k.sist>(k.kald?T.igjen*3:T.igjen))return void lenken(k);
     // Feil sang ble åpnet: prøv den neste lenken. Er det fortsatt den gamle, venter vi til fristen.
-    if(her&&m.s==='spiller'&&`${m.t}\n${m.a}`!==k.før&&Date.now()>k.til-T.vent+T.vent/6){if(k.prøvd+1<Math.min(3,k.I.length)){k.prøvd++;return void aapne(k)}return slutt('trykk')}
+    if(her&&m.s==='spiller'&&`${m.t}\n${m.a}`!==k.før&&Date.now()>k.fra+T.vent/6){if(k.prøvd+1<Math.min(3,k.I.length)){k.prøvd++;return void aapne(k)}return slutt('trykk')}
     if(Date.now()>k.til)slutt('trykk');
   }
   // {L:[[sang, artist, album], …], i: hvor den begynner, id: lista}. Et nytt trykk avløser det gamle.
@@ -74,9 +82,10 @@ module.exports=d=>{
       'sanglenker:':t=>JSON.stringify(JSON.parse(t).slice(0,1000).map(x=>{const s=sang(x),I=s&&kjent(s);return I?I[0]||'':null})),
       'sanglenke:':async t=>{const s=sang(JSON.parse(t));if(!s)throw Error('EINVAL: song');return(await finn(s))[0]||''}},
     SKRIV:{
+      'sangforhand:':t=>{if(d.spiller())return false;forhand(JSON.parse(t).slice(0,150).map(sang).filter(Boolean));return true},
       'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t),
       // En hel spilleliste som ligger i Spotify. Den går av seg selv, også mens du spiller.
       'spotifyliste:':async t=>{if(!/^[A-Za-z0-9]{22}$/.test(t))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');await d.apne('spotify:playlist:'+t);return true}},
     // Navnene er borte når musikkhistorikken slettes.
-    glem:()=>{Husk={}}};
+    glem:()=>{Husk={};Vent=[]}};
 };
