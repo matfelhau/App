@@ -173,7 +173,13 @@ module.exports=d=>{
         const g=M.get(f);
         if(g&&g[1]>=0&&g[2]>g[1]&&Number.isFinite(g[2])){G.push(g);t=g[2]}
         else{
-          const u=await kjor(exe,['-hide_banner','-v','info','-i',f,'-map','0:v:0','-c','copy','-progress','pipe:2','-f','null','-'],3e4,{cwd:s.m});
+          const maal=()=>kjor(exe,['-hide_banner','-v','info','-i',f,'-map','0:v:0','-c','copy','-progress','pipe:2','-f','null','-'],3e4,{cwd:s.m});
+          let u;try{u=await maal()}catch(e){
+            // Ble MAYA drept, er den siste biten ofte bare påbegynt. Da lages økten av de andre. Er filen helt fersk, kan den fortsatt bli skrevet ferdig.
+            const siste=f===L.at(-1)&&G.length,odelagt=e=>/Invalid data|EBML header|End of file/i.test(e.message);
+            if(!siste||!odelagt(e))throw e;await vent(3e3);
+            try{u=await maal()}catch(e){if(!odelagt(e))throw e;logg(`the last part of the recording is damaged: ${f}`);deler.add(f);s.skadet=true;continue}
+          }
           const tid=/Duration: (\d+):(\d+):([\d.]+)/.exec(u);
           const l=tid?tid[1]*3600+tid[2]*60+Number(tid[3]):Number([...u.matchAll(/out_time_us=(\d+)/g)].at(-1)?.[1])/1e6;
           if(!(l>0))throw Error('Incomplete video');
@@ -190,8 +196,8 @@ module.exports=d=>{
     if(s.redning)try{await finnBiter(s)}catch(e){await rest(s.m);brudd('LAGRE',e.message);return}
     s.ferdig||=[];s.klipp||=[];
     // Klipp som ikke rakk å bli laget før MAYA ble borte.
-    for(const K of[...s.klipp]){const D=s.deler.findLast(D=>D.p==='bilde'&&D.t0&&D.t0<K.til);try{if(!D&&s.redning)throw Error('Incomplete clip');if(D)await bygg(s,D,K.til-K.sek*1e3,K.til,'klipp',K.sang)}catch(e){if(s.redning||e.message!=='KORT'){feil=e.message||'ukjent';continue}}s.klipp=s.klipp.filter(x=>x!==K);skrivOkt(s)}
-    for(const[fra,til,kutt]of s.vent)for(const D of s.deler.filter(D=>D.p==='bilde'&&D.t0)){const k=D.i+'|'+fra;if(s.ferdig.includes(k))continue;try{await bygg(s,D,fra,til,'okt',null,kutt);s.ferdig.push(k);skrivOkt(s)}catch(e){if(s.redning||e.message!=='KORT')feil=e.message||'ukjent'}}
+    for(const K of[...s.klipp]){const D=s.deler.findLast(D=>D.p==='bilde'&&D.t0&&D.t0<K.til);try{if(!D&&s.redning)throw Error('Incomplete clip');if(D)await bygg(s,D,K.til-K.sek*1e3,K.til,'klipp',K.sang)}catch(e){if(e.message!=='KORT'){feil=e.message||'ukjent';continue}}s.klipp=s.klipp.filter(x=>x!==K);skrivOkt(s)}
+    for(const[fra,til,kutt]of s.vent)for(const D of s.deler.filter(D=>D.p==='bilde'&&D.t0)){const k=D.i+'|'+fra;if(s.ferdig.includes(k))continue;try{await bygg(s,D,fra,til,'okt',null,kutt);s.ferdig.push(k);skrivOkt(s)}catch(e){if(s.skadet||e.message!=='KORT')feil=e.message||'ukjent'}}
     // Gikk det galt, blir bitene liggende til det går, eller til noen sletter dem. Det som alt er lagret, lages ikke en gang til.
     if(avslutter)return;if(feil&&await utenDisk(s.m))return savn(s.m);if(feil){await rest(s.m);brudd('LAGRE',feil)}else{s.borte=true;await borte(s.m);iBruk.delete(s.m);rester.delete(s.m);if(bruddet==='LAGRE'&&!rester.size)bruddet=''}await rydd()});
   /* Disken kan bli koblet fra mens noe tas opp. Bitene ligger der, så økten lages ferdig når disken er tilbake, uten at noen gjør noe. Ingenting slettes imens. */
