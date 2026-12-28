@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.127.0",
+  "d": "2026-12-28T18:17Z",
+  "n": [
+   "A game that’s just open moves its price in Game Market too. Ten minutes open count as one minute played. Earlier prices stay the same"
+  ],
+  "r": [
+   "Names in Cup are never cut off",
+   "Graphs in Your graphs say when they’ll show up if there isn’t enough data yet",
+   "The whole Columns menu shows when you open it, with a mark on what you’ve picked",
+   "Blocks right after each other in the PC time calendar never run into each other",
+   "A notification about something that’s gone no longer gives an error"
+  ]
+ },
+ {
   "v": "0.126.0",
   "d": "2026-12-28T18:06Z",
   "n": [
