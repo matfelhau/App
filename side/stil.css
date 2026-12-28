@@ -1430,3 +1430,6 @@ section:has(>:is(.cse,.cst))>.t{display:grid;grid-template-columns:minmax(0,1fr)
 .npo{list-style:none;margin:0;padding:0}.npo li{display:flex;align-items:center;gap:14px;min-height:66px}.npo li+li{border-top:1px solid var(--line)}.npo li>div{flex:1;min-width:0}.npo b{font-weight:500}.npo p{margin:0;font-size:13px}@media(max-width:700px){.npo li{flex-wrap:wrap;padding:12px 0}.npo li>div{flex-basis:60%}}
 /* Kort uten bilde */
 .kbd{width:min(560px,100%)}.kbt{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px;margin:4px 0 12px}.kbt p{margin:0}.kbr{max-height:min(52vh,440px);overflow:auto}.kbr>div{display:flex;align-items:center;gap:12px;min-height:58px;border-top:1px solid var(--line)}.kbr>div>span{flex:1;min-width:0;display:grid;line-height:20px}.kbr b{font-weight:500}.kbr .m{font-size:13px}.kbr .bt{flex:none}
+/* Kort med effekt har lyset i seg selv */
+.big .kort:has(>canvas.kx)::before,.big .kort:has(>canvas.kx)::after{content:none}
+.ks:has([aria-pressed=true])>[aria-pressed=false] .kort:has(>canvas.kx){opacity:.85;filter:none}
