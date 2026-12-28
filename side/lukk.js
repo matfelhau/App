@@ -17,9 +17,11 @@ function minneListe(){
 // «AMD Ryzen 9 9950X3D 16-Core Processor» er Ryzen 9 9950X3D. Skjermkortet i prosessoren sies bare når det er det eneste.
 const kortCpu=s=>String(s||'').replace(/\((R|TM)\)/gi,'').replace(/^\s*(AMD|Intel)\s+|\bCPU\b.*$|\b\d+-Core Processor\b.*$|\bProcessor\b|\b\d+th Gen\b|\bIntel\b/gi,' ').replace(/\s+/g,' ').trim();
 const kortGpu=s=>{const L=String(s||'').split(', ').filter(Boolean),E=L.filter(x=>!/radeon(\(tm\))? graphics|intel.*(uhd|hd graphics|iris)|basic|virtual|remote|parsec/i.test(x));return(E.length?E:L.slice(0,1)).map(x=>x.replace(/\((R|TM)\)/gi,'').replace(/^(NVIDIA )?GeForce |^NVIDIA |^AMD /i,'').trim()).join(' and ')};
-const pcMer=()=>{minneAlle=false;box('Your PC now',`<div class="pcm">${info?`<p class="m">${esc([kortCpu(info.cpu),kortGpu(info.gpu)].filter(Boolean).join(' · '))}</p>`:''}<h3>Memory</h3>${minneListe()}<h3>Storage</h3>${(info?.disks||[]).map(([n,f,s])=>diskLinje(n,f,s)).join('')||empty('Reading the disks…')}</div>`)};
+// Målerne og kurvene er de samme som i boksen på Overview.
+const pcMerMaal=()=>perf?`<div id="pcmaal" class="pcb">${pcTid()?`<p class="m">${pcTid()}</p>`:''}<div class="pb">${pcMaalere()}</div></div>`:'';
+const pcMer=()=>{minneAlle=false;box('Your PC now',`<div class="pcm">${info?`<p class="m">${esc([kortCpu(info.cpu),kortGpu(info.gpu)].filter(Boolean).join(' · '))}</p>`:''}${pcMerMaal()}<h3>Memory</h3>${minneListe()}<h3>Storage</h3>${(info?.disks||[]).map(([n,f,s])=>diskLinje(n,f,s)).join('')||empty('Reading the disks…')}</div>`)};
 // Listen følger med mens vinduet er åpent. Kalles hver gang nye tall kommer.
-const minneNy=()=>{sqvNy();const e=$('mliste');if(!e||!$('dlg').open)return;const a=document.activeElement?.dataset||{},f=a.id;e.outerHTML=minneListe();document.querySelector(f?`#mliste [data-id="${CSS.escape(f)}"]`:a.do==='minnealle'?'[data-do=minnealle]':'#ingen')?.focus()};
+const minneNy=()=>{sqvNy();const k=$('pcmaal');if(k&&$('dlg').open)k.outerHTML=pcMerMaal();const e=$('mliste');if(!e||!$('dlg').open)return;const a=document.activeElement?.dataset||{},f=a.id;e.outerHTML=minneListe();document.querySelector(f?`#mliste [data-id="${CSS.escape(f)}"]`:a.do==='minnealle'?'[data-do=minnealle]':'#ingen')?.focus()};
 // Et spill lukkes bare fra siden sin, etter et trykk. Det blir bedt pent først. Står det igjen etter ti sekunder, spør MAYA før det tvinges.
 let spillLukkes='';
 async function spillukk(x,tving=0){

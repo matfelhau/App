@@ -7,7 +7,7 @@ const lag=new Function('steg','ok',`
  const save=async()=>{const d=store;if(!await svar())return false;if(store===d)disk=d.m;return true};
  const desk={fs:{copyFile:svar}},maaltPaa=()=>store.m,add=L=>L[0],vis=String,ramse=String,heleEl=String,esc=String,tyngde=x=>x.m;
  const draw=()=>{},say=draw,laBestill=draw,laAvslutt=draw,laLestSlett=async()=>{await svar();return {ok:true}},kopidisker=()=>[];
- const mkSplitt=f=>f(),slettMaalt=d=>d.m=0,medNytt=d=>structuredClone(d);
+ const utfNavn=N=>N,mkSplitt=f=>f(),slettMaalt=d=>d.m=0,medNytt=d=>structuredClone(d);
  ${s.slice(s.indexOf('async function slettNoe('),s.indexOf('async function slettFraKopier('))}
  return {slett:()=>slettNoe(['Example']),angre:()=>$('slu').onclick?.(),gjenopprett,les:()=>[store.m,disk]}
 `);
