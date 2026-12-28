@@ -101,7 +101,7 @@ function gfSide(k){
   if(k==='flyt'){const{K,B}=gfFlytTall(S);inn=`<div class="gzgfk"><span>When you started</span><span>What you played</span><span>How long it lasted</span></div>${gfFlytbilde(K,B,420,GFV[k])}`}
   if(k==='neste'){const{K,B,topp:t,ant}=gfNesteTall(S);if(!ant)inn=empty('Shows up 30 minutes after your first session.');else{const[a,b]=t?t[0].split('\n'):[];inn=gfFlytbilde(K,B,400,GFV[k])+(t?`<div class="gzgfv">${ico(a)}${ic('arrow-right')}${ico(b)}<span><b>Your most common change</b><span class="m">${esc(vis(a))} to ${esc(vis(b))}, ${fl(t[1],'time')}</span></span></div>`:'')}}
   if(k==='timer')inn=gfTimerInn(S);if(k==='steg'){gfRydd(S);inn=gfStegInn(S)}
-  return[GFV[k],k==='steg'?'':maa(`${gfTid(tot)} since ${fmt(S[0].s,{day:'numeric',month:'long',year:'numeric'})}`),topp,`<section class="gf-${k}">${inn}</section>`];
+  return[GFV[k],'',topp,`<section class="gf-${k}">${inn}${k==='steg'?'':`<p class="m gfsum">${gfTid(tot)} since ${fmt(S[0].s,{day:'numeric',month:'long',year:'numeric'})}</p>`}</section>`];
 }
 const GFDO={
   gfmal:i=>{const[,g]=gfMaler()[i];eg={...g,n:[...g.n]};location.hash='graf'},gfapne:k=>{gfValgt='';location.hash='graf/'+k},gftom:()=>{eg={n:[],v:'t',p:'u',l:'12'};location.hash='graf'},
