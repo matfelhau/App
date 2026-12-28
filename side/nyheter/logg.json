@@ -1,9 +1,19 @@
 [
  {
-  "v": "0.127.0",
-  "d": "2026-12-28T18:17Z",
+  "v": "0.128.0",
+  "d": "2026-12-28T18:43Z",
   "n": [
-   "A game that’s just open moves its price in Game Market too. Ten minutes open count as one minute played. Earlier prices stay the same"
+   "Songs, albums, artists and playlists show the whole way back at the top, such as Music, artist, album",
+   "Press anywhere on a song to play it. Press its name to open the lyrics"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.127.0",
+  "d": "2026-12-28T18:33Z",
+  "n": [
+   "A game that’s just open moves its price in Game Market too. Ten minutes open count as one minute played. Earlier prices stay the same",
+   "Energy is green, nerve orange, happy yellow and life blue in Torn"
   ],
   "r": [
    "Names in Cup are never cut off",
