@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:37:07Z",
+ "updated": "2026-12-28T16:37:52Z",
  "teams": [
   {
    "id": "development",
@@ -363,10 +363,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Building a way to stop messages from one game",
-   "updated": "2026-12-28T16:04:09Z",
+   "status": "waiting",
+   "doing": "Daily backup to several places is built. Waiting for review",
+   "updated": "2026-12-28T16:37:51Z",
    "log": [
+    [
+     "working",
+     "Building a way to stop messages from one game",
+     "2026-12-28T16:04:09Z"
+    ],
     [
      "working",
      "Fixing two mistakes in Boss and War",
@@ -411,11 +416,6 @@
      "working",
      "Giving Game Market and Company the same look as the rest",
      "2026-12-28T14:51:28Z"
-    ],
-    [
-     "working",
-     "Company and Game Market use the shared design parts",
-     "2026-12-28T14:37:06Z"
     ]
    ]
   },
