@@ -6,8 +6,8 @@ function adresse(t,streng){
   let u=t;const a=!streng&&start.find(x=>x.n.toLowerCase()===t.toLowerCase());if(a)return{u:'app:'+a.id,n:a.n};if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)&&!(streng&&!/\.[a-z]{2,}(\/|$)/i.test(u)))u='https://'+u;
   if(!/^https?:/i.test(u)&&!/^[a-z]:\\/i.test(u)||!okUrl(u))return null;try{return{u,n:/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop()}}catch{return null}
 }
-// Programmet i startmenyen. Har det fått en ny adresse etter en oppdatering, finnes det igjen på navnet.
-const snStart=l=>start.find(a=>a.id===l.u.slice(4))||finn(l.n);
+// Programmet i startmenyen. Har det fått en ny adresse etter en oppdatering, finnes det igjen på navnet til programmet, ikke det egne navnet på snarveien.
+const snStart=l=>start.find(a=>a.id===l.u.slice(4))||finn(snProg(l));
 function launch(l,stille){
   if(erSide(l)){location.hash=l.u.slice(5);return}if(demo&&stille)return;
   if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);if(!stille)adSnarvei();
