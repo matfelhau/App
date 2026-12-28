@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:14:39Z",
+ "updated": "2026-12-28T22:16:30Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.138.0 and 0.139.0",
-   "updated": "2026-12-28T21:50:32Z",
-   "next": "Song search, side panels and game categories",
+   "status": "idle",
+   "doing": "Approved 0.139.0",
+   "updated": "2026-12-28T22:16:30Z",
    "log": [
+    [
+     "working",
+     "Testing 0.138.0 and 0.139.0",
+     "2026-12-28T21:50:32Z"
+    ],
     [
      "working",
      "Trying 0.138.0 on Windows",
@@ -174,11 +178,6 @@
      "idle",
      "Approved 0.131.0",
      "2026-12-28T20:29:21Z"
-    ],
-    [
-     "working",
-     "Testing 0.131.0 on Windows",
-     "2026-12-28T20:09:28Z"
     ]
    ]
   },
