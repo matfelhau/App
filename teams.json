@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:21:00Z",
+ "updated": "2026-12-28T17:21:18Z",
  "teams": [
   {
    "id": "development",
@@ -123,12 +123,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.124.0 with the new storage, on Windows too",
-   "updated": "2026-12-28T17:06:29Z",
-   "next": "The new Compare, Achievements and League",
-   "version": "0.124.0",
+   "status": "idle",
+   "doing": "Approved 0.123.0",
+   "updated": "2026-12-28T17:21:17Z",
    "log": [
+    [
+     "working",
+     "Testing 0.124.0 with the new storage, on Windows too",
+     "2026-12-28T17:06:29Z"
+    ],
     [
      "working",
      "0.123.0 is approved. Now testing the new Compare, Achievements and League",
@@ -173,11 +176,6 @@
      "waiting",
      "Approved 0.117.0 and every part of 0.118.0. Waiting for 0.118.0 to be packaged",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "Windows tests of 0.116.0 are green. Checking the logs before the final yes",
-     "2026-12-28T12:51:45Z"
     ]
    ]
   },
