@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:38:19Z",
+ "updated": "2026-12-28T18:40:43Z",
  "teams": [
   {
    "id": "development",
@@ -658,10 +658,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Adding music numbers to the All stats page",
-   "updated": "2026-12-28T18:36:16Z",
+   "status": "waiting",
+   "doing": "Music numbers for the All stats page are ready to merge",
+   "updated": "2026-12-28T18:40:42Z",
    "log": [
+    [
+     "working",
+     "Adding music numbers to the All stats page",
+     "2026-12-28T18:36:16Z"
+    ],
     [
      "waiting",
      "Small fixes are ready for testing",
@@ -706,11 +711,6 @@
      "waiting",
      "Small fixes for the next version are ready to be checked",
      "2026-12-28T14:23:54Z"
-    ],
-    [
-     "working",
-     "Going through every small mistake found so far, wrong numbers first",
-     "2026-12-28T13:51:44Z"
     ]
    ]
   }
