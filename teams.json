@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:37:34Z",
+ "updated": "2026-12-28T19:38:00Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.129.0 with the new stats page",
-   "updated": "2026-12-28T19:19:48Z",
+   "status": "idle",
+   "doing": "0.129.0 is out",
+   "updated": "2026-12-28T19:37:59Z",
    "log": [
+    [
+     "working",
+     "Testing 0.129.0 with the new stats page",
+     "2026-12-28T19:19:48Z"
+    ],
     [
      "idle",
      "0.128.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Putting together 0.125.0, with new lyrics and song lists",
      "2026-12-28T17:34:13Z"
-    ],
-    [
-     "idle",
-     "0.124.0 is out",
-     "2026-12-28T17:34:09Z"
     ]
    ]
   },
