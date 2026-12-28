@@ -1547,3 +1547,5 @@ option[hidden]{display:none!important}
 .mon{display:flex;align-items:center;gap:12px;min-width:0}.mon[hidden]{display:none}.mon .pri{width:36px;height:36px}.mon>div{display:grid;min-width:0}.mon b{font-weight:500}
 @media(max-width:600px){.sbsokr .sfl{flex-basis:100%;max-width:none}}
 .mot b.mot-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:17px}.stor .mot b.mot-n{line-height:24px}
+.skp{position:absolute;inset:0;opacity:.5}.skp .bi{position:absolute;inset:0;width:100%;height:100%;border-radius:0}.sbk:is(:hover,[aria-expanded=true])>.skp{opacity:.8}.sko{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sko .bt>:first-child:not(span,svg){width:20px;height:20px;flex:none}.skk{margin-bottom:12px}
+@media(max-width:800px){.skr>.sbk>.sbnr.kun svg.i{display:block}}
