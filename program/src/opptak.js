@@ -257,7 +257,8 @@ module.exports=d=>{
   // Er disken eller mappen borte for godt, kan raden tas ut av listen. Selve filen røres aldri, så den er der fortsatt hvis disken kommer tilbake.
   const glem=async id=>{const fri=await d.slipp?.([id]);try{const x=finn(id);if(await paaDisk(x))throw Error('TILKOBLET');await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)}finally{fri?.();skrivListe();status()}return true};
   // Bare et sikkert fravær betyr at filen alt er borte. En lås kan gå over.
-  const finnesVedSletting=f=>P.access(f).then(()=>true,e=>{if(e.code==='ENOENT'||e.code==='ENOTDIR')return false;throw e});
+  // Windows kan tillate lesing og samtidig nekte flytting.
+  const finnesVedSletting=(f,flytt=false)=>P.access(f).then(()=>flytt?P.rename(f,f):undefined).then(()=>true,e=>{if(e.code==='ENOENT'||e.code==='ENOTDIR')return false;throw e});
   const slett=async I=>{
     const ids=I.split(','),fri=await d.slipp?.(ids);let feil;
     try{
@@ -265,11 +266,13 @@ module.exports=d=>{
         const x=finn(id);
         if(!await finnesVedSletting(path.parse(x.f).root||'/')||!await finnesVedSletting(path.dirname(path.dirname(x.f))))throw Error('FRAKOBLET');
         // Sjekk begge før vi flytter noen. Behold hovedfilen til slutt, så raden også tåler en ny lasting.
-        const hoved=!delt(x,x.f)&&await finnesVedSletting(x.f),kamera=x.k&&!delt(x,x.k)&&await finnesVedSletting(x.k);
+        const hoved=!delt(x,x.f)&&await finnesVedSletting(x.f,true),kamera=x.k&&!delt(x,x.k)&&await finnesVedSletting(x.k,true);
         if(kamera)await d.papirkurv(x.k);
-        if(x.k)for(const k of ['k','ka','ks','kb','kp'])delete x[k];
         if(hoved)try{await d.papirkurv(x.f)}catch(e){
-          if(kamera)try{x.b=(await P.stat(x.f)).size}catch{}
+          if(x.k&&!await finnesVedSletting(x.k).catch(()=>true)){
+            for(const k of ['k','ka','ks','kb','kp'])delete x[k];
+            try{x.b=(await P.stat(x.f)).size}catch{}
+          }
           throw e
         }
         await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)
