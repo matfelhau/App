@@ -1,6 +1,20 @@
 [
  {
-  "v": "0.92.0",
+  "v": "0.95.0",
+  "n": [
+   "Game Market has Programs and Indexes next to Games: buy a share of a program, or of a whole group such as all your games, gacha, action or entertainment",
+   "Make your own index with the games and programs you choose, and pick if they all count the same or by hours",
+   "Buy by itself: MAYA buys a game for you while MAYA is open, while you play or when you finish. You choose how much, how often and how many a day",
+   "Buy by itself never uses the coins you want to keep, can wait for a price you like, and shows what it would have bought last week"
+  ],
+  "r": [
+   "Overview says things once after you play: the top shows the date while the Last session card tells the rest",
+   "Compare and Time and stats do not show empty parts in the first days",
+   "The buttons on your coins are not cut off in narrow windows"
+  ]
+ },
+ {
+  "v": "0.94.0",
   "n": [
    "The menu has two columns: Home, Play, PC, AI and Stats at the edge, and the pages of each one next to it",
    "Hide the list with the arrow at the bottom of the menu, and only the five icons stay. In a smaller window it hides by itself, so the page gets more room",
