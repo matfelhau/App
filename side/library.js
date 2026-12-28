@@ -6,7 +6,9 @@ const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliot
 const spillFane=()=>['bib','ko','tid','bilder','klipp'].includes(sfane)?sfane:BIB.length?'bib':'tid';
 const spillFaner=()=>sideFaner('Games','sfane',spillFane(),[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']]);
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
-const spillSti=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(n=>n?store.apps[n].p:'')(Object.keys(store.apps).find(n=>store.apps[n]?.p&&catOf(n)==='Spill'&&navnene(x).includes(likt(n))))||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
+// Spill med juksevern lar ikke Windows si hvor programfilen ligger. Da brukes navnet på prosessen, og mappen HoYoPlay oppgir.
+const prosess=x=>store.apps[x.m]?.f||(L=>L.find(k=>VINDU.has(k))||L[0])(Object.keys(GAMES).filter(k=>likt(GAMES[k])===likt(x.n)))||'';
+const spillSti=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(n=>n?store.apps[n].p:'')(Object.keys(store.apps).find(n=>store.apps[n]?.p&&catOf(n)==='Spill'&&navnene(x).includes(likt(n))))||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||(p=>p&&x.k.map(e=>e.b==='HoYoPlay'&&e.d?e.d.replace(/\\+$/,'')+'\\'+p+'.exe':'').find(Boolean))(prosess(x))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
 // Spillet på Steam, også når det ikke er installert: da kjennes det igjen på navnet blant spillene du eier.
@@ -41,7 +43,7 @@ let VIST=new Map;
 function settBilder(rot=document){
   for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT||e.closest('.plb,.uvb,.pekb')?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.decoding='sync';k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
 }
-const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
+const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()||prosess(x);
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
 const HJEM={Steam:/^steam$/i,Epic:/^epic games launcher$/i,Xbox:/^xbox$/i};
 function spillKnapp(x,stor=false){

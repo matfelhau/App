@@ -3,13 +3,13 @@
 let idApen=false,idSok='';
 const velgDel=n=>{idApen=false;idSok='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{try{return sessionStorage.getItem('altmulig-idel')||velgDel.n||''}catch{return velgDel.n||''}};
 // En feil i en del som ikke er framme, gir en rød prikk i listen.
-const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||diskFeil&&store.diskkopi):n==='General'&&!!(tastFeil&&tasten());
+const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||diskFeil&&store.diskkopi):n==='Connections'?kobFeil():n==='General'&&!!(tastFeil&&tasten());
 // Søket viser radene som passer fra alle delene, og de virker med en gang. En overskrift over en rad (data-alltid) blir med når noe under den passer.
 function idTreff(D){
   const O=likt(idSok).split(/\s+/).filter(Boolean);let ut='';
-  for(const d of D){const t=document.createElement('template');t.innerHTML=d.html;const S=t.content.querySelector('.set'),B=S?.querySelector('.bx');if(!B)continue;const navn=likt(d.n),R=[...B.children];let n=0;
+  for(const d of D){const t=document.createElement('template');t.innerHTML=d.html;for(const S of t.content.querySelectorAll('.set')){const B=S.querySelector('.bx');if(!B)continue;const navn=likt(d.n),R=[...B.children];let n=0;
     for(const r of R)if(!r.hasAttribute('data-alltid')){const x=likt(r.textContent)+' '+navn;if(O.every(o=>x.includes(o)))n++;else r.remove()}
-    if(n)ut+=S.outerHTML}
+    if(n)ut+=S.outerHTML}}
   return ut||`<p class="idtom">No setting has “${esc(idSok.trim())}” in it.</p>`;
 }
 const idSokt=()=>!!idSok.trim();
