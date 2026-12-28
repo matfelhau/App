@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference='Stop'; $feil=0; $kode=(Get-Content "$PSScriptRoot\src\bundle.json" -Raw -Encoding UTF8 | ConvertFrom-Json).files."maling.txt"; $fra=$kode.IndexOf("function SpillListe"); Invoke-Expression $kode.Substring($fra,$kode.IndexOf('$names=@{}; $dirs')-$fra)
+﻿$ErrorActionPreference='Stop'; $feil=0; $kode=(Get-Content "$PSScriptRoot\src\bundle.json" -Raw -Encoding UTF8 | ConvertFrom-Json).files."maling.txt"; $fra=$kode.IndexOf("function SpillListe"); Invoke-Expression $kode.Substring($fra,$kode.IndexOf('$stm=')-$fra)
 function Ok($n,$c,$x=''){ if($c){Write-Host "::notice::ok $n $x"}else{$script:feil++;Write-Host "::error::FEIL $n $x"} }
 $T=Join-Path $env:RUNNER_TEMP 'spill'; $a="$T\Steam"; $b="$T\Disk to\SteamLibrary"; $e="$T\epic"; foreach($d in "$a\steamapps\common\Hades II","$a\steamapps\common\Halvt","$b\steamapps\common\Blåbær™","$T\epicspill\Fortnite",$e){ New-Item -ItemType Directory -Force $d | Out-Null }
 $u=New-Object Text.UTF8Encoding $false; function Skriv($f,$t){ [IO.File]::WriteAllText($f,$t,$u) }; $q={ param($s) $s.Replace('\','\\') }
