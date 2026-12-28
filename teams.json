@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:22:20Z",
+ "updated": "2026-12-28T17:22:23Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.123.0 is out",
-   "updated": "2026-12-28T17:22:19Z",
+   "status": "working",
+   "doing": "Testing 0.124.0 on Windows, with safer saving",
+   "updated": "2026-12-28T17:22:23Z",
    "log": [
+    [
+     "idle",
+     "0.123.0 is out",
+     "2026-12-28T17:22:19Z"
+    ],
     [
      "working",
      "0.123.0 is out, now keeping Spotify in the background",
@@ -53,11 +58,6 @@
      "working",
      "0.117.0 is out. Making sure two alerts never come at once after a game",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "0.117.0 is out. Collecting 0.118.0.",
-     "2026-12-28T13:39:03Z"
     ]
    ]
   },
