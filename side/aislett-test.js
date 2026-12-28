@@ -20,5 +20,17 @@ for(const [navn,t,u] of [['Claude','c','x'],['ChatGPT','x','c']]){
   lesIgjen(43140,tid-60000);a.ok(!store.aifor?.d?.[k]?.ak?.[id]);
   a.equal(lesIgjen(43260,tid+60000),true);a.deepEqual(store.aifor.d[k].akt[id],[43200,43260]);a.equal(store.aifor.d[k].ak[id][2],tid);
 }
+// Avvis hele den kortere loggen, også tid og navn, før noe i historikken endres.
+{
+  const s=les('ailogg'),id='c123456abcdef',k='2026-12-24',tid=+new Date(k+'T12:00:00'),store={days:{},ailogg2:1};
+  const h={store,key:()=>'2026-12-25',loggObj:x=>x&&typeof x==='object',has:Object.hasOwn,pauseMerk(){}};
+  const ta=new Function(...Object.keys(h),s.slice(0,s.indexOf('async function aiTell'))+';return aiTaTelling')(...Object.values(h));
+  const lesInn=(m,t,kuttet=false,i=id)=>ta({L:[{id:i,w:'Eksempel '+m,kuttet,D:{[k]:[[43200,43200+m*60],[t,0,0],0,0,0,tid,tid+m*60000]}}]});
+  a.equal(lesInn(60,100),true);const før=structuredClone(store);
+  for(const v of [[1,1],[60,100],[1,100,true],[1,1,true]]){a.equal(lesInn(...v),false);a.deepEqual(store,før)}
+  a.equal(lesInn(90,150),true);const d=store.aifor.d[k];
+  a.deepEqual(d.akt[id],[43200,48600]);a.equal(d.ak[id][3],tid+90*60000);a.equal(d.ax[id][0],150);
+  const ny='cabcdef123456';a.equal(lesInn(5,1,false,ny),true);a.equal(d.ax[ny][0],1);a.equal(d.ax[id][0],150)
+}
 console.log('OK: begge verktøy, gamle og nye målinger, historikk og første arbeidstid etter sletting.');
 process.exit(0); // side/ailogg.js har en klokke som ellers ville holdt prøven i gang
