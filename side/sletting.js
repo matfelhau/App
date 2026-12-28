@@ -8,7 +8,7 @@ const SLETTIKKE=[
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
   /^(links|hyller|festet|skjulte|butikk|butikkerAv|medspill|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
   // Hvor langt MAYA er kommet med noe som ellers ville hentet det gamle på nytt, og regelen for prisene i Game Market
-  /^(aiforav|ailogg2|ailogg3|ailogg4|ailogg5|ailoggT|hvile|nykurs|mynt|imported)$/];
+  /^(aiforav|ailogg2|ailogg3|ailogg4|ailogg5|ailogg6|ailoggT|hvile|nykurs|mynt|imported)$/];
 // Ligger i vinduet og ikke i filen, men forteller hva du har spilt og når: spillene som er sett her, og det du har lukket.
 const SLETTVALG=new Set(['altmulig-sett','altmulig-okt','altmulig-runddag','altmulig-igar','altmulig-aiborte']);
 function tomVinduet(){SETT=null;bossSist=null;lukketOkt=0;rdSett='';igarSett='';abSett=0;try{for(const k of SLETTVALG)localStorage.removeItem(k);if(!pauset)localStorage.removeItem('altmulig-pausespill')}catch{}}
