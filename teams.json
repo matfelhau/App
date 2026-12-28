@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:50:17Z",
+ "updated": "2026-12-28T17:51:30Z",
  "teams": [
   {
    "id": "development",
@@ -659,10 +659,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Song lists and fixes are ready for testing",
-   "updated": "2026-12-28T17:13:18Z",
+   "status": "working",
+   "doing": "Fixing small bugs in PC time and notifications",
+   "updated": "2026-12-28T17:51:28Z",
    "log": [
+    [
+     "waiting",
+     "Song lists and fixes are ready for testing",
+     "2026-12-28T17:13:18Z"
+    ],
     [
      "working",
      "Lining up the buttons in song lists, and testing small fixes",
@@ -707,11 +712,6 @@
      "working",
      "Checking notifications",
      "2026-12-28T12:52:26Z"
-    ],
-    [
-     "working",
-     "Checking that every alert comes once, on time, and opens the right place",
-     "2026-12-28T12:51:45Z"
     ]
    ]
   }
