@@ -31,7 +31,7 @@ function cmUker(V,F,alder){
   const U=buckets('u').filter(b=>b.b<=alder),M=U.map(b=>V.map(n=>Math.round(span(b.a,b.b,toFilter(n))))),åpen=U.findIndex(b=>key(dayAt(b.a))===cmUke);
   let ut='';if(åpen>=0){const b=U[åpen],m=M[åpen],man=dayAt(b.a),dow=(man.getDay()+6)%7,D=Array.from({length:7},(_,i)=>{const k=b.a+dow-i;return k<0||k>age()?null:V.map(n=>mins(k,toFilter(n)))}),top=Math.max(1,...D.flatMap(d=>d||[0])),d=Math.abs(m[0]-m[1]);
     ut=`<div class="cmu"><div><b>${pspenn(key(dayAt(b.a+dow)),key(dayAt(b.a+dow-6)))}</b><span class="m">${m[0]===m[1]?'Level':`${hvE(V[m[0]>m[1]?0:1])} by ${dur(d)}`}</span></div>${cmSoyler(D,V,F,top,i=>fmt(dayAt(b.a+dow-i),{weekday:'long',day:'numeric',month:'long'}))}</div>`}
-  const[sub,ctl,h]=cmSeire(V,F,U,M,åpen);return[sub,ctl,h+(CMV.seier==='storst'?'':ut)];
+  return cmSeire(V,F,U,M,åpen,ut);
 }
 const cmSoyler=(D,[A,B],F,top,navn,ekstra='')=>`<div class="tdg ${ekstra?'medsk':''}">${ekstra}${WD.map((w,i)=>{const d=D[i]||[0,0];return`<div tabindex="0" role="img" data-tip="${esc(navn(i)+(D[i]?`\n${hvTip(A)}\t${dur(d[0])}\n${hvTip(B)}\t${dur(d[1])}`:'\nNothing tracked'))}"><div>${[0,1].map(q=>`<i style="height:${d[q]/top*100}%;background:${F[q]}"></i>`).join('')}</div><span class="m">${w}</span></div>`}).join('')}</div>`;
 // Timene på døgnet. Den lengste pausen uten spilling klippes bort, så kvelden henger sammen også når den går over midnatt.
