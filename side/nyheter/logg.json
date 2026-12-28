@@ -1,15 +1,19 @@
 [
  {
   "v": "0.141.0",
-  "d": "2026-12-28T22:37Z",
+  "d": "2026-12-28T22:38Z",
   "n": [
+   "Games with their own launcher now show up in Library",
+   "Add a game by hand, with a name and a picture",
+   "Torn counts as a game when it is open in your browser",
    "Search finds your songs, artists and albums, and new songs you haven’t heard",
    "Playlists keep playing, with shuffle and repeat, and MAYA picks songs you like when they end",
    "For you on the AI page: what waits for you, and what was finished today",
    "Press a session under All, or a cover in Music, to see more beside the list",
    "Press a category on a game’s About page to see your other games like it, or filter Library by category",
    "Press a player in Game Market to see what they own",
-   "Press a game in Your team to open its page"
+   "Press a game in Your team to open its page",
+   "Shares in games you no longer play can go bankrupt. Play the game again and it returns with new owners"
   ],
   "r": [
    "A recording continues by itself when MAYA restarts while you play",
