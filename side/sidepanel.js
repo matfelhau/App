@@ -20,6 +20,7 @@ function sipLag(o){
   const P={o,
     apne(id){if(id===o.valgt())return;const nytt=!o.valgt();sipFlytt(nytt?'apne':'bytt',P,id,()=>sipHold(o.rad(id),()=>{o.sett(id);draw()}))},
     lukk(){const id=o.valgt();if(!id)return;sipFlytt('lukk',P,id,()=>sipHold(o.rad(id),()=>{o.sett('');draw()}));document.querySelector(o.fokus(id))?.focus({preventScroll:true})},
+    veksle(id){o.valgt()===id?P.lukk():P.apne(id)},
     bla(d){const R=o.rekke(),n=R.length;if(n<2)return;const id=R[(Math.max(0,R.indexOf(o.valgt()))+ +d+n)%n];sipFlytt('bytt',P,id,()=>{o.sett(id);draw()},+d)},
     // Lista til venstre og panelet til høyre. x: id, navn, tilbake (navnet på siden, for smale vinduer), hva (det pilene bytter, som «game»), bilde, under og innhold (HTML), attr (til aside).
     skall(liste,x){const pil=(d,k,t)=>`<button class="bt ikon" data-do="bpbla" data-id="${d}" aria-label="${t}" title="${t}" ${o.rekke().length<2?'disabled':''}>${ic(k)}</button>`;
@@ -31,7 +32,7 @@ const sipNaa=()=>SIPAN.find(P=>P.o.valgt()&&P.o.aapen());
 document.addEventListener('click',e=>{
   if(e.detail>1&&sipTrykk&&Date.now()-sipTrykk.t<600){e.preventDefault();e.stopImmediatePropagation();const T=sipTrykk;sipTrykk=null;T.P.o.trykk.dobbel(T.id);return}sipTrykk=null;
   for(const P of SIPAN){const t=P.o.trykk,s=t&&P.o.aapen()&&e.target.closest?.(t.rad);if(!s||e.detail>1||t.unntatt(e,s)||getSelection()?.toString())continue;
-    e.stopImmediatePropagation();const id=t.id(s);if(e.detail)sipTrykk={P,id,t:Date.now()};P.o.valgt()===id?P.lukk():P.apne(id);return}
+    e.stopImmediatePropagation();const id=t.id(s);if(e.detail)sipTrykk={P,id,t:Date.now()};P.veksle(id);return}
 },true);
 document.addEventListener('keydown',e=>{const P=sipNaa();if(!P||$('smeny')||$('dlg').open||vApen||e.target.closest?.('#top')||P.o.sperret?.(e))return;
   if(e.key==='Escape'){e.preventDefault();P.lukk()}else if(e.target.closest?.('.bpn')&&!e.target.matches('input,textarea,select')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();P.bla(e.key==='ArrowLeft'?-1:1)}});
