@@ -12,8 +12,8 @@ function kxStart(){
   return kxG={G,l,par:G.getExtension('KHR_parallel_shader_compile')};
 }
 function kxSlipp(){clearTimeout(kxVent);kxVent=0;if(!kxG)return;const{G}=kxG;kxG=null;kxP={};kxTex.clear();G.getExtension('WEBGL_lose_context')?.loseContext()}
-// Skjermkortet slippes når ingen kort har vært på skjermen på et minutt.
-const kxHold=()=>{clearTimeout(kxVent);kxVent=setTimeout(()=>!kxStopp()&&document.querySelector('canvas.kx')?kxHold():kxSlipp(),6e4)};
+// Skjermkortet slippes når ingen kort er på siden, eller MAYA ikke er vinduet du bruker, etter et minutt. Et skjult vindu i programmet melder seg ikke alltid som skjult, men det har aldri fokus.
+const kxHold=()=>{clearTimeout(kxVent);kxVent=setTimeout(()=>!kxStopp()&&document.hasFocus()&&document.querySelector('canvas.kx')?kxHold():kxSlipp(),6e4)};
 // Programmet til en ramme gjøres klart i bakgrunnen. naa venter på det, til bildefilen.
 function kxProgram(r,naa){
   const S=kxStart();if(!S)return null;const{G,par}=S;let p=kxP[r];
