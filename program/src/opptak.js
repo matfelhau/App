@@ -3,8 +3,10 @@
 // Alt som kan gå galt, skjer i egne prosesser. En feil her stopper opptaket, aldri MAYA eller målingen.
 const FF={url:'https://github.com/GyanD/codexffmpeg/releases/download/8.1/ffmpeg-8.1-essentials_build.zip',zip:'8748283d821613d930b0e7be685aaa9df4ca6f0ad4d0c42fd02622b3623463c6',exe:'1a65d5b0b10d8d9a81d2824a3538046a40ed3607c906b335a166add87613f705'};
 const BIT=5,GB=1e9,LUFT=5*GB;
-// Spill som aldri tas opp. Riot har ikke sagt om opptak er greit sammen med Vanguard, så de står utenfor til det er avklart.
-const NEI=/^(valorant.*|league ?of ?legends.*|leagueclient.*|riot ?client.*|lor|2xko.*)$/i;
+// Startprogrammene til Riot er ikke spill og tas aldri opp.
+// Spillene til Riot tas bare opp når Mathias selv har slått på akkurat det spillet, for Riot har ikke sagt noe om opptak sammen med Vanguard. De tas opp med samme skjermfangst i Windows som andre spill.
+// Går det galt der, eller blir bildet svart, stopper det stille, og det prøves ikke på noen annen måte.
+const NEI=/^(leagueclient.*|riot ?client.*)$/i,RIOT=/^(valorant.*|league ?of ?legends.*|lor|2xko.*)$/i;
 const KVAL={liten:[1920,1080,5],vanlig:[1920,1080,8],stor:[2560,1440,14]},HJ=['ov','oh','nv','nh'],STR={liten:.16,vanlig:.22,stor:.3};
 const KLIPPTAST=['Control+Shift+S','Control+Shift+X','Alt+F9','Alt+F10'],OKTTAST=['Control+Shift+R','Alt+F7','Alt+F8'],BILDETAST=['Control+Shift+P','Alt+F6','Alt+F11'];
 module.exports=d=>{
@@ -26,7 +28,9 @@ module.exports=d=>{
   const status=()=>{const s={paa:!!V.paa,verktoy,pst,koder,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet,tatt,rester:{n:rester.size,b:[...rester.values()].reduce((a,b)=>a+b,0)}},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
   const brudd=(kode,t)=>{bruddet=kode;logg(`FEIL ${kode} ${t||''}`);status()},
   // Etter en feil prøves ikke det samme spillet igjen med en gang.
-    hvil=s=>{sperr={exe:s.exe,til:Date.now()+6e5}};
+    hvil=s=>{sperr={exe:s.exe,til:RIOT.test(s.exe)?Infinity:Date.now()+6e5}},
+  // I spillene til Riot sies det ikke fra om feil mens du spiller. Det står i loggen.
+    spillfeil=(s,kode)=>RIOT.test(s.exe)?logg(`${kode} i ${s.exe}, stopper uten å prøve noe annet`):brudd(kode,s.n);
 
   /* Verktøyet hentes én gang, fra en fast adresse, og brukes bare når innholdet er akkurat det som er prøvd. */
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
@@ -57,7 +61,7 @@ module.exports=d=>{
     D.slutt=new Promise(r=>{let en=false;const f=k=>{if(en)return;en=true;D.c=null;lesBiter(s,D);logg(`${p} ${i} ferdig etter ${Math.round((Date.now()-D.start)/1e3)} s, ${fart||'ingen bilder'}, kode ${typeof k==='number'?(k>>>0>9e8?'0x'+(k>>>0).toString(16):k):k}${s.stopper?'':' (uventet) '+hale.trim().split(/[\r\n]+/).filter(l=>!/^frame=/.test(l)).slice(-8).join(' | ')}`);r();ferdig(k,D)};c.on('error',e=>f(e.message));c.on('close',f)});return D};
   const hjelper=s=>{const c=d.hjelper?d.hjelper():spawn('powershell.exe',['-NoProfile','-NonInteractive','-InputFormat','None','-Command',"$ErrorActionPreference='Stop'; $r=New-Object IO.StreamReader ([Console]::OpenStandardInput()),([Text.Encoding]::UTF8); $k=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($r.ReadLine())); Add-Type -TypeDefinition $k; [Hjelper]::Kjor($r)"],{windowsHide:true});let buf='',feil='';
     const si=(...a)=>{try{c.stdin.write(a.join('\t')+'\n')}catch{}};c.stdin.on('error',()=>{});c.stdout.setEncoding('utf8');c.stdout.on('data',t=>{buf+=t;const L=buf.split('\n');buf=L.pop();for(const l of L)try{svar(s,l.trim().split('\t'))}catch(e){logg('svar: '+e.message)}});c.stderr.on('data',b=>feil=(feil+b).slice(-1500));
-    c.on('error',e=>logg('hjelper: '+e.message));c.on('close',k=>{s.hjDod=true;s.lydFerdig?.();if(!s.stopper){logg(`hjelperen stoppet, kode ${k} ${feil.replace(/\s+/g,' ')}`);brudd('HJELPER',s.n);hvil(s);stopp('hjelperen stoppet')}});if(!d.hjelper)si(Buffer.from(d.kode,'utf8').toString('base64'));return{si,c}};
+    c.on('error',e=>logg('hjelper: '+e.message));c.on('close',k=>{s.hjDod=true;s.lydFerdig?.();if(!s.stopper){logg(`hjelperen stoppet, kode ${k} ${feil.replace(/\s+/g,' ')}`);spillfeil(s,'HJELPER');hvil(s);stopp('hjelperen stoppet')}});if(!d.hjelper)si(Buffer.from(d.kode,'utf8').toString('base64'));return{si,c}};
   function svar(s,a){
     if(a[0]==='vindu'){if(!s.stopper)startBilde(s,{hwnd:/^\d+$/.test(a[1])?a[1]:'0',pid:+a[2],b:+a[3],h:+a[4]})}
     else if(a[0]==='storrelse')nyStorr(s,+a[1],+a[2]);
@@ -72,38 +76,41 @@ module.exports=d=>{
   function startBilde(s,w){
     s.hwnd=w.hwnd;nyStorr(s,w.b,w.h);    const i=s.deler.filter(x=>x.p==='bilde').length;logg(`tar opp ${s.exe}, vindu ${w.b}x${w.h}, del ${i}`);
     ffstart(s,'bilde',i,[...kilde(w),...kodevalg(koder,(KVAL[V.kval]||KVAL.vanlig)[2])],(k,D)=>{
-      if(s.stopper)return;s.brudd.push(Date.now()-D.start);skrivOkt(s);
+      if(s.stopper)return;s.brudd.push(Date.now()-D.start);skrivOkt(s);if(RIOT.test(s.exe)&&s.brudd.at(-1)<15e3){spillfeil(s,'OPPTAK');hvil(s);return stopp('opptaket feilet',s)}
       // Vinduet kan være byttet ut, som når et spill går fra oppstart til meny. Da begynner en ny del når spillet er foran igjen.
-      if(s.brudd.length>=5&&s.brudd.slice(-5).every(x=>x<15e3)){brudd('OPPTAK',s.n);hvil(s);return stopp('for mange feil',s)}
+      if(s.brudd.length>=5&&s.brudd.slice(-5).every(x=>x<15e3)){spillfeil(s,'OPPTAK');hvil(s);return stopp('for mange feil',s)}
       setTimeout(()=>{if(!s.stopper)s.hj.si('vindu',s.exe)},2e3)});
     if(!s.lydPaa){s.lydPaa=true;s.hj.si('lyd','spill',w.pid,s.m);if(V.mik)s.hj.si('lyd','mikrofon',0,s.m);if(V.discord)s.hj.si('discord',s.m)}
     if(V.kam&&!s.kam){s.kam=true;const start=()=>ffstart(s,'kamera',s.deler.filter(x=>x.p==='kamera').length,[...(d.kamera?d.kamera():['-f','dshow','-rtbufsize','200M','-i','video='+V.kam]),'-vf',`fps=30,scale=-2:'min(720,ih)',format=nv12,${KLOKKE}`,...kodevalg(koder,2.5)],()=>{if(!s.stopper&&s.kamN++<3)setTimeout(()=>!s.stopper&&start(),5e3)});s.kamN=0;start()}
   }
-  const modus=n=>V.spill?.[n]||(V.okt?'okt':'klipp');
+  const modus=x=>V.spill?.[x.n]||(RIOT.test(x.exe)?'nei':V.okt?'okt':'klipp');
   let rekke=Promise.resolve();const etter=f=>rekke=rekke.then(f,f).catch(e=>logg('rekke: '+e.message));
   // Kalles hver gang siden ser et spill foran. x er {n, exe}. Er det samme spill, skjer ingenting.
   /* Skjermbilder av spillet. Ett bilde av vinduet, i full størrelse, med samme fangst som opptaket. Virker også når opptak er av. */
-  let bildeSpill;const kanBilde=x=>V.bilde&&x&&!NEI.test(x.exe)&&V.spill?.[x.n]!=='nei';
+  let bildeSpill;const kanBilde=x=>V.bilde&&x&&!NEI.test(x.exe)&&modus(x)!=='nei';
   const bildekilde=x=>d.kilde?d.kilde({},'null'):['-filter_complex',`gfxcapture=${S?.exe===x.exe&&S.hwnd?'hwnd='+S.hwnd:`window_exe='(?i)^${x.exe.replace(/[^a-z0-9]/gi,'.')}.exe$'`}:capture_cursor=0,hwdownload,format=bgra[v]`,'-map','[v]'];
   const bilde=()=>{const x=sisteSpill;if(!kanBilde(x))return false;const naa=Date.now();if(naa-sistBilde<700)return true;sistBilde=naa;(async()=>{await klar();const navn=mappenavn(x.n),m=path.join(d.bilder(),'MAYA Screenshots',navn);await P.mkdir(m,{recursive:true});if(await ledigNaa(m)<GB/2)throw Error('DISK');
     let f=path.join(m,`${navn} ${tidsnavn(new Date(naa))}`),i=1;while(await finnes(f+(i>1?` (${i})`:'')+'.jpg'))i++;if(i>1)f+=` (${i})`;f+='.jpg';try{await kjor(exe,['-hide_banner','-y','-v','error',...bildekilde(x),'-frames:v','1','-update','1','-q:v','2','-pix_fmt','yuvj444p',f],1e4);if(!((await P.stat(f)).size>0))throw Error('tomt bilde')}catch(e){await borte(f);throw e}
     tatt++;if(bruddet==='BILDE')bruddet='';d.pip();logg('skjermbilde tatt');status()})().catch(e=>{if(!/^(NETT|SUM|KODER|VERKTOY)$/.test(bruddet))brudd(e.message==='DISK'?'BILDEDISK':'BILDE',e.message)});return true};
-  const spill=x=>{sisteSpill=x;if(S&&x&&S.exe===x.exe)S.sang=x.sang;if(x&&S?.exe===x.exe)S.foran=Date.now();if(V.bilde&&x?.exe!==bildeSpill){bildeSpill=x?.exe;d.taster()}if(!x||!V.paa||NEI.test(x.exe)||modus(x.n)==='nei'){if(S&&(!V.paa||x))stopp('skal ikke tas opp',S);return}if(S?.exe===x.exe||sperr?.exe===x.exe&&Date.now()<sperr.til)return;return etter(()=>start(x))};
+  const spill=x=>{sisteSpill=x;if(S&&x&&S.exe===x.exe)S.sang=x.sang;if(x&&S?.exe===x.exe)S.foran=Date.now();if(V.bilde&&x?.exe!==bildeSpill){bildeSpill=x?.exe;d.taster()}if(!x||!V.paa||NEI.test(x.exe)||modus(x)==='nei'){if(S&&(!V.paa||x))stopp('skal ikke tas opp',S);return}if(S?.exe===x.exe||sperr?.exe===x.exe&&Date.now()<sperr.til)return;return etter(()=>start(x))};
   async function start(x){
     if(!V.paa||S?.exe===x.exe||sisteSpill?.exe!==x.exe)return;if(S)await stopp('et annet spill',S);try{await klar()}catch{return}if(!V.paa||sisteSpill?.exe!==x.exe)return;
     const l=await ledigNaa(utmappe()).catch(()=>-1);if(l<0)return brudd('MAPPE','');if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB ledig')};
     const m=path.join(arbeid(),Date.now().toString(36));try{huskMappe(arbeid());await P.mkdir(m,{recursive:true})}catch(e){return brudd('MAPPE',e.message)}
     // Ble opptak slått av, eller et annet spill kom foran, mens dette ble gjort klart, begynner det ikke.
-    if(!V.paa||sisteSpill?.exe!==x.exe)return borte(m);iBruk.add(m);bruddet='';ryddet=0;const s=S={n:x.n,exe:x.exe,m,koder,deler:[],lyd:{},topp:{},vent:[],klipp:[],puls:Date.now(),merker:[],brudd:[],okt:0,t0:0,laas:0,ferdig:[],sang:x.sang,start:Date.now(),foran:Date.now(),klar(){if(modus(s.n)==='okt'&&!s.okt)s.okt=s.t0;d.taster()}};skrivOkt(s);s.hj=hjelper(s);s.hj.si('vindu',s.exe);s.klokke=setInterval(()=>puls(s).catch(e=>logg('puls: '+e.message)),5e3);status();
+    if(!V.paa||sisteSpill?.exe!==x.exe)return borte(m);iBruk.add(m);bruddet='';ryddet=0;const s=S={n:x.n,exe:x.exe,m,koder,deler:[],lyd:{},topp:{},vent:[],klipp:[],puls:Date.now(),merker:[],brudd:[],svart:0,okt:0,t0:0,laas:0,ferdig:[],sang:x.sang,start:Date.now(),foran:Date.now(),klar(){if(modus(s)==='okt'&&!s.okt)s.okt=s.t0;d.taster()}};skrivOkt(s);s.hj=hjelper(s);s.hj.si('vindu',s.exe);s.klokke=setInterval(()=>puls(s).catch(e=>logg('puls: '+e.message)),5e3);status();
   }
   // Så mye tar det som er tatt opp, når det skal lagres. H.264 trenger nesten dobbelt så mye som AV1.
   const lagres=s=>s.deler.reduce((a,D)=>a+D.seg.reduce((a,g)=>a+g[2]-g[1],0)*(parseFloat(maksbit(koder,D.p==='kamera'?2.5:(KVAL[V.kval]||KVAL.vanlig)[2]))+(D.p==='kamera'?0:1))*1.25e5,0);
   // Har klokka hoppet siden sist, har PC-en sovet. Bildet står stille gjennom hele hoppet, så økten slutter der den sovnet, og en ny begynner når spillet er foran.
   const sov=s=>{const sist=s.puls,naa=Date.now();if(naa-sist<2e4){s.puls=naa;return false}if(s.okt)s.vent.push([s.okt,sist,1]);s.okt=0;skrivOkt(s);stopp(`PC-en sov i ${Math.round((naa-sist)/1e3)} s`,s);return true};
+  const erSvart=async s=>{const D=s.deler.findLast(D=>D.p==='bilde'),g=D?.seg.at(-1);if(!g)return null;try{const t=await kjor(exe,['-hide_banner','-v','info','-skip_frame','nokey','-i',path.join(s.m,g[0]),'-vf','blackframe=99:24','-f','null',NULLUT],2e4);return/pblack:/.test(t)}catch{return false}};
   async function puls(s){
     if(s.stopper||sov(s))return;
     // Kommer det ikke noe bilde, er spillet lukket igjen, eller det lar seg ikke ta opp. Da skal ikke MAYA stå og vente. Står det foran neste gang, prøves det på nytt.
-    if(!s.t0&&Date.now()-s.start>(d.ventVindu||12e4)){if(Date.now()-s.foran<15e3){brudd('OPPTAK',s.n);hvil(s)}return stopp('fant ikke noe bilde',s)}for(const D of s.deler)if(D.c)lesBiter(s,D);
+    if(!s.t0&&Date.now()-s.start>(d.ventVindu||12e4)){if(Date.now()-s.foran<15e3){spillfeil(s,'OPPTAK');hvil(s)}return stopp('fant ikke noe bilde',s)}for(const D of s.deler)if(D.c)lesBiter(s,D);
+    // Er bildet svart tre ganger på rad det første minuttet, slipper ikke spillet til skjermfangsten. Da kastes det som er tatt opp.
+    if(RIOT.test(s.exe)&&s.t0&&s.svart<3&&Date.now()-s.t0>(d.svart||2e4)*(s.svart+1)){const q=await erSvart(s);if(s.stopper)return;if(q!==null)s.svart=q?s.svart+1:9;if(s.svart===3){spillfeil(s,'SVART');hvil(s);s.okt=0;s.vent=[];s.klipp=[];return stopp('bildet er svart',s)}}
     // Når det snart er fullt, stoppes alt mens det fortsatt er plass til å lagre økten ved siden av bitene.
     const okt=s.okt||s.vent[0]?.[0],n=okt?lagres(s):0;if(await ledigNaa(s.m)<LUFT/2+n){brudd('FULL',s.n);hvil(s);return stopp('disken er nesten full',s)}
     if(s.laas)return;const grense=Math.min(Date.now()-(V.sek+20)*1e3,s.okt||Infinity,...s.vent.map(v=>v[0]))-1e3*BIT;
@@ -149,11 +156,11 @@ module.exports=d=>{
     const x={id,type,n:s.n,s:Math.round(A),l:Math.round(L*100)/100,b,f:f+'.mp4',...(kam?{k:f+' camera.mp4',ka:Math.round(kam[1]*1e3)/1e3,ks:V.kamsted||'oh',kb:V.kamstr||'vanlig'}:{}),spor,...(sang?{sang}:{}),...(vindu.length?{vindu}:{}),m:type==='okt'?s.merker.filter(t=>t>A&&t<A+L*1e3).map(t=>Math.round((t-A)/1e3)):[]};await lagBilde(x).catch(e=>logg('bilde: '+e.message));lesListe().push(x);try{skrivListe()}catch(e){liste=liste.filter(y=>y!==x);await borte(f+'.mp4');if(kam)await borte(f+' camera.mp4');throw e}logg(`lagret ${type}, ${Math.round(L)} s, ${Math.round(b/1e6)} MB, lyd ${spor.join('+')||'ingen'}${kam?', kamera':''}`);status();return id;
   }
   const lagBilde=async x=>{const f=path.join(BILDER,x.id+'.jpg');await P.mkdir(BILDER,{recursive:true});await kjor(exe,['-hide_banner','-y','-v','error','-ss',String(Math.max(0,x.type==='klipp'?x.l*.7:x.l/2)),'-i',x.f,'-frames:v','1','-vf','scale=640:-2','-q:v','4',f],6e4);return f};
-  // Bare hele økter du ikke har valgt å beholde, slettes av seg selv, de eldste først. Klipp røres aldri.
+  // Bare hele økter du ikke har valgt å beholde, slettes av seg selv, de eldste først. Klipp røres aldri. En økt som skal leses, blir liggende til den er lest.
   // Det som ligger på en disk som er koblet fra, røres ikke og regnes ikke med. Lar en økt seg ikke slette, blir den stående i listen, og ingen andre slettes i stedet for den.
   const paaDisk=async x=>await finnes(path.parse(x.f).root||'/')&&await finnes(path.dirname(path.dirname(x.f))),slettFil=(x,f)=>P.rm(f,{force:true,maxRetries:3}).then(()=>paaDisk(x),e=>{logg(`kan ikke slette ${path.basename(f)}: ${e.code||e.message}`);return false});
   async function rydd(){const maks=(V.plass||100)*GB;await sjekkListe();const H=[];for(const x of lesListe())if(await paaDisk(x))H.push(x);let sum=H.reduce((a,x)=>a+x.b,0);const O=H.filter(x=>x.type==='okt'&&!x.hold).sort((a,b)=>a.s-b.s);O.pop();
-    for(const x of O){if(sum<=maks)break;if(!lesListe().includes(x)||x.hold)continue;sum-=x.b;let kam=0;if(x.k){try{kam=(await P.stat(x.k)).size}catch{}if(!await slettFil(x,x.k))continue;for(const k of['k','ka','ks','kb'])delete x[k];x.b=Math.max(0,x.b-kam)}
+    for(const x of O){if(sum<=maks)break;if(!lesListe().includes(x)||x.hold||d.venter?.(x))continue;sum-=x.b;let kam=0;if(x.k){try{kam=(await P.stat(x.k)).size}catch{}if(!await slettFil(x,x.k))continue;for(const k of['k','ka','ks','kb'])delete x[k];x.b=Math.max(0,x.b-kam)}
       if(!await slettFil(x,x.f)){skrivListe();continue}logg(`slettet en økt fra ${new Date(x.s).toISOString().slice(0,10)}, over ${V.plass} GB`);await borte(path.join(BILDER,x.id+'.jpg'));liste=liste.filter(y=>y!==x);skrivListe();ryddet++}}
   // En fil som er flyttet eller slettet utenfor MAYA, går ut av listen. Er hele disken borte, blir den stående.
   const sjekkListe=async()=>{const U=[];for(const x of lesListe())if(!await finnes(x.f)&&await paaDisk(x))U.push(x);if(U.length){liste=liste.filter(x=>!U.includes(x));skrivListe()}};
@@ -176,7 +183,7 @@ module.exports=d=>{
   // Sangen som gikk da klippet ble lagret, [sang, artist, app]. Siden sender den bare når Music history er på. Uten innhold slettes den fra alle klipp, {id: null} sletter fra ett, og {id: sang} setter den tilbake.
   const erSang=x=>Array.isArray(x)&&(x.length===2||x.length===3)&&x.every(t=>typeof t==='string'&&t.length<121)&&!!x[0],sanger=t=>{const o=t?JSON.parse(t):{};let ny=false;if(S){S.sang=undefined;for(const K of S.klipp)K.sang=undefined}for(const x of lesListe())if(!t||o[x.id]===null){if(x.sang){delete x.sang;ny=true}}else if(erSang(o[x.id])){x.sang=o[x.id];ny=true}if(ny){skrivListe();status()}return true};
   const finn=id=>{const x=lesListe().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
-  const slett=async I=>{try{for(const id of I.split(',')){const x=finn(id);if(!await paaDisk(x))throw Error('FRAKOBLET');for(const f of[x.f,x.k])if(f&&await finnes(f))await d.papirkurv(f);await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x)}}finally{skrivListe();status()}return true};
+  const slett=async I=>{try{for(const id of I.split(',')){const x=finn(id);if(!await paaDisk(x))throw Error('FRAKOBLET');for(const f of[x.f,x.k])if(f&&await finnes(f))await d.papirkurv(f);await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)}}finally{skrivListe();status()}return true};
   // Et utsnitt av noe som er tatt opp. Bildet kopieres, så det begynner på nærmeste hele bilde, høyst to sekunder før.
   const utsnitt=t=>{const o=JSON.parse(t),x=finn(o.id),a=Math.max(0,+o.a),b=Math.min(x.l,+o.b);if(!(b-a>=1))throw Error('EINVAL: length');return ibygg(async()=>{const id=Math.round(x.s+a*1e3).toString(36)+'u'+(nr%36).toString(36),i=lesListe().filter(y=>y.f.startsWith(x.f.replace(/\.mp4$/,' clip'))).length+1,f=x.f.replace(/\.mp4$/,` clip ${i}.mp4`),klipp=(inn,ut,a,l)=>kjor(exe,['-hide_banner','-n','-v','error','-ss',a.toFixed(3),'-i',inn,'-t',l.toFixed(3),'-map','0','-c','copy','-movflags','+faststart',ut],6e5);await klipp(x.f,f,a,b-a);let k={},n=(await P.stat(f)).size;
     if(x.k&&b>x.ka)try{const g=f.replace(/\.mp4$/,' camera.mp4');await klipp(x.k,g,Math.max(0,a-x.ka),b-Math.max(a,x.ka));n+=(await P.stat(g)).size;k={k:g,ka:Math.max(0,x.ka-a),ks:x.ks,kb:x.kb}}catch(e){logg('kamera: '+e.message)}const y={id,type:'klipp',n:x.n,s:Math.round(x.s+a*1e3),l:Math.round((b-a)*100)/100,b:n,f,...k,spor:x.spor,...(x.sang?{sang:x.sang}:{}),m:[]};await lagBilde(y).catch(()=>{});lesListe().push(y);skrivListe()}).then(()=>true)};
@@ -187,12 +194,14 @@ module.exports=d=>{
   // Kameraene Windows kjenner. Kameraet åpnes ikke av dette.
   const kameraer=async()=>{await klar();const t=await new Promise(r=>{const c=spawn(exe,['-hide_banner','-list_devices','true','-f','dshow','-i','dummy'],{windowsHide:true,stdio:['ignore','ignore','pipe']});let t='';c.stderr.on('data',b=>t+=b);c.on('error',()=>r(''));c.on('close',()=>r(t))});return JSON.stringify([...t.matchAll(/"([^"\n]+)" \(video\)/g)].map(m=>m[1]).slice(0,12))};
   // Bildet og lyden til avspilleren på siden. Bare filer i listen, og bare den delen den spør om.
+  // Det øverste av ett bilde, til et prøvebilde. h er høyden på hele bildet.
+  const stripe=async(f,t,til,del)=>{await klar();await P.mkdir(path.dirname(til),{recursive:true});const u=await kjor(exe,['-hide_banner','-y','-v','info','-ss',String(t),'-i',f,'-frames:v','1','-vf',`crop=iw:trunc(min(iw/1920\\,ih/1080)*1080*${del}/2+1)*2:0:0`,til],6e4),m=/Video:.*?\b\d{3,5}x(\d{3,5})\b/.exec(u);return{h:m?+m[1]:1080}};
   const fil=async(navn,range)=>{const m=/^([0-9a-z]{6,24})(-k)?\.mp4$/.exec(navn),x=m&&lesListe().find(x=>x.id===m[1]),f=x&&(m[2]?x.k:x.f);if(!f)return null;let n;try{n=(await P.stat(f)).size}catch{return null}const r=/^bytes=(\d*)-(\d*)$/.exec(range||'');let a=0,b=n-1;if(r&&(r[1]||r[2])){if(r[1]){a=+r[1];if(r[2])b=Math.min(b,+r[2])}else a=Math.max(0,n-+r[2])}if(a>b)return{kode:416,hode:{'content-range':`bytes */${n}`}};
     return{kode:r?206:200,strom:()=>fs.createReadStream(f,{start:a,end:b}),hode:{'content-type':'video/mp4','accept-ranges':'bytes','content-length':String(b-a+1),...(r?{'content-range':`bytes ${a}-${b}/${n}`}:{})}}};
-  const LES={'opptak:':()=>status()||forrigeStatus,'opptakliste:':async()=>{await sjekkListe();return JSON.stringify({l:lesListe().map(({f,k,...x})=>({...x,k:k?1:0})),ledig:await ledigNaa(utmappe()).catch(()=>0),mappe:skjul(utmappe())})},'opptakbilde:':async id=>{const x=finn(id),f=path.join(BILDER,x.id+'.jpg');try{return'data:image/jpeg;base64,'+(await P.readFile(f)).toString('base64')}catch{if(S)return'';try{return'data:image/jpeg;base64,'+(await P.readFile(await lagBilde(x))).toString('base64')}catch{return''}}},'opptakkameraer:':kameraer,'opptaklogg:':async()=>(await P.readFile(LOGG,'utf8').catch(()=>'')).split('\n').slice(-300).join('\n')};
+  const LES={'opptak:':()=>status()||forrigeStatus,'opptakliste:':async()=>{await sjekkListe();return JSON.stringify({l:lesListe().map(({f,k,...x})=>({...x,k:k?1:0,e:d.funn?.(x.id)||[]})),ledig:await ledigNaa(utmappe()).catch(()=>0),mappe:skjul(utmappe())})},'opptakbilde:':async id=>{const x=finn(id),f=path.join(BILDER,x.id+'.jpg');try{return'data:image/jpeg;base64,'+(await P.readFile(f)).toString('base64')}catch{if(S)return'';try{return'data:image/jpeg;base64,'+(await P.readFile(await lagBilde(x))).toString('base64')}catch{return''}}},'opptakkameraer:':kameraer,'opptaklogg:':async()=>(await P.readFile(LOGG,'utf8').catch(()=>'')).split('\n').slice(-300).join('\n')};
   const SKRIV={'opptakvalg:':valg,'opptakspill:':t=>{const x=t?JSON.parse(t):null;if(x&&!(typeof x.n==='string'&&x.n.length<200&&/^[^\\/\t\r\n]{1,100}$/.test(x.exe)))throw Error('EINVAL: game');if(x)x.sang=erSang(x.sang)?x.sang:undefined;spill(x);return true},'opptaksang:':sanger,'opptakklipp:':()=>{if(!klipp())throw Error('INGENTING');return true},'opptakokt:':t=>{if(!okt(t==='1'))throw Error('INGENTING');return true},'opptakslett:':slett,'opptakrester:':resterGjor,'opptakskjermbilde:':()=>{if(!bilde())throw Error('INGENTING');return true},'opptakhold:':t=>{const[id,v]=t.split('|'),x=finn(id);if(v==='1')x.hold=1;else delete x.hold;skrivListe();status();return true},'opptaknavn:':t=>{const i=t.indexOf('|'),x=finn(t.slice(0,i));x.navn=t.slice(i+1).replace(/\s+/g,' ').trim().slice(0,80);skrivListe();status();return true},'opptaksnitt:':utsnitt,'opptakdel:':dele,'opptakvis:':t=>{if(t)d.vis(finn(t).f);else{fs.mkdirSync(utmappe(),{recursive:true});d.apne(utmappe())}return true}};
   // sovner sier fra akkurat når PC-en sovner, så økten slutter på sekundet.
-  return{LES,SKRIV,fil,status,sovner:()=>{if(S&&!S.stopper)S.puls=Date.now()},opptatt:()=>!!S||bygger+slutter>0,
+  return{LES,SKRIV,fil,status,liste:lesListe,kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=Date.now()},opptatt:()=>!!S||bygger+slutter>0,
     // Tastene gjelder bare mens noe tas opp. Tasten for skjermbilder gjelder når et spill er foran. Windows sier bare fra om akkurat disse.
     taster:reg=>{tastFeil=false;if(kanBilde(sisteSpill)&&!reg(V.bildetast,bilde))tastFeil=true;if(!S?.t0)return status();if(!reg(V.tast,klipp))tastFeil=true;if(V.okttast&&!reg(V.okttast,()=>okt(!S?.okt)))tastFeil=true;status()},
     // Når MAYA avslutter: stopp pent, og la det som ikke er lagret ferdig, vente til neste gang.

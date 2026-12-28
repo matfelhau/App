@@ -75,9 +75,9 @@ function startSpill(x,e=x.v){
   desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${x.n}: ${grunn(f)}`);soft()});draw();
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
-function velgBilde(x){
+function velgBilde(x,etter){
   const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
-  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});await settSpillbilde(x,u)}catch{say('That file isn’t a picture the app can read.')}};f.click();
+  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture the app can read.')}};f.click();
 }
 async function settSpillbilde(x,u){
   try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});

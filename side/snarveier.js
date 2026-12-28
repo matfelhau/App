@@ -8,7 +8,7 @@ function adresse(t,streng){
 }
 function launch(l,stille){
   if(erSide(l)){location.hash=l.u.slice(5);return}if(demo&&stille)return;
-  if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);
+  if(demo)return say(`In the app on your PC, ${l.n} would open now.`);if(!okUrl(l.u))return say(`${l.n} has an address that can’t be opened.`);if(!stille)adSnarvei();
   if(/^spill:/.test(l.u))return startLenke(l);
   const[c,a]=/^http/i.test(l.u)?['rundll32.exe',['url.dll,FileProtocolHandler',l.u]]:['explorer.exe',[l.u.startsWith('app:')?'shell:AppsFolder\\'+l.u.slice(4):l.u]];
   desk.childProcess.spawn(c,a).on('error',e=>say(`Couldn’t open ${l.n}: ${grunn(e)}`));

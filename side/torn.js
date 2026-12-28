@@ -3,7 +3,7 @@
 // store.torn={av: {e: true}, naar: {e: 75}, m: det det alt er sagt fra om, pan: {ws: true}, timer: 24, dager: 90, lenker: [[navn, adresse]], sok: [sist søkte varer], status, orden}. Tallene fra Torn ligger bare i minnet.
 // Settes til false for å skjule alt av Torn. Da spørres heller ingenting.
 const TNKLAR=true;let tnHar=null,tnInfo={},tnD=null,tnFeil='',tnHenter=false,tnNeste=0,tnTry=0,tnSist=0;
-const TNBAR=[['e','Energy','zap','or'],['n','Nerve','flame','ro'],['h','Happy','sun','gr'],['l','Life','heart','bl']],TNAV=new Set(['h']),TNSI=[['land','Landed','When you arrive, and what is full when you get home'],['oc','Organized crime','When your OC is ready'],['drug','Drug cooldown','When it is over']];
+const TNBAR=[['e','Energy','zap','or'],['n','Nerve','flame','ro'],['h','Happy','sun','gr'],['l','Life','heart','bl']],TNAV=new Set(['h','booster','medical']),TNSI=[['land','Landed','When you arrive, and what is full when you get home'],['oc','Organized crime','When your OC is ready'],['drug','Drug cooldown','When it is over'],['booster','Booster cooldown','When it is over'],['medical','Medical cooldown','When it is over']],TNCD=[['drug','d'],['booster','b'],['medical','m']];
 const TNFEIL={form:'That doesn’t look like a Torn key. It is 16 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Torn doesn’t accept this key. Make a new one on Torn and connect again.',nivaa:'This key can’t see your bars. Make a Minimal key, or a custom key with the choices MAYA lists.',full:'This is a Full Access key, and MAYA should not have one. Make a Minimal key instead.',nett:'Could not reach Torn.',svar:'Torn didn’t answer the way it should.',mange:'Your tools have asked Torn too often. MAYA waits a little.',stengt:'Torn’s API is closed right now.',fengsel:'The key doesn’t work while you are in federal jail.',borte:'Torn has turned the key off because you haven’t been online for a while. Sign in on Torn.',pause:'You have paused this key on Torn.',mangler:'Connect Torn first.'};
 const tnKode=e=>/TORN: (\w+)/.exec(e?.message||'')?.[1]||'svar',tnVis=x=>x[0]!=='torn'||!!tnHar,tnS=()=>store.torn||{},tnPaa=k=>{const a=tnS().av;return has(a||{},k)?!a[k]:!TNAV.has(k)};
 function renskTorn(s){
@@ -15,7 +15,7 @@ function renskTorn(s){
 function tnNaar(b,x,t){const[c,,inn,hver,tikk]=b;if(c>=x)return t;if(!(inn>0&&hver>0))return Infinity;return t+((tikk||hver)+(Math.ceil((x-c)/inn)-1)*hver)*1e3}
 function tnEst(d,nå=Date.now()){
   const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:Math.ceil(m*(tnS().naar?.[k]||100)/100),full:tnNaar(b,m,d.t)}}
-  const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':r.til,C={};for(const k of['d','m','b'])C[k]=d.c?Math.max(0,d.c[k]-(nå-d.t)/1e3):0;
+  const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':r.til,C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
   const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
 }
 /* ---------- Beskjedene ---------- */
@@ -27,7 +27,7 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
   let hjem=false;if(E.flyr)M.fly=[E.sted,Math.round(E.an/6e4)*6e4];else if(M.fly){const[til,an]=M.fly;delete M.fly;if(F&&nå-an<18e5&&til===E.sted){if(til==='Torn'){hjem=tnPaa('land');if(hjem)S.push({id:'land',T:'You are back in Torn',s:full.length?tekst():''})}else si('land',{id:'land',T:`You have landed in ${tnI(til)}`,s:''})}}
   if(full.length&&!hjem)S.push({id:'bar-'+full.map(x=>x[0]).join(''),T:tekst(),s:full.map(([,n,b])=>`${n} ${nf(b.c)} of ${nf(b.m)}`).join(', ')});
   if(E.ocKlar){if(M.oc!==E.o.id){M.oc=E.o.id;if(F)si('oc',{id:'oc',T:'Your organized crime is ready',s:E.o.n+(E.hjemme?'':', and you are not in Torn')})}}else if(E.o?.id!==M.oc)delete M.oc;
-  if(E.C.d>0)M.drug=1;else if(M.drug){delete M.drug;if(F)si('drug',{id:'drug',T:'Your drug cooldown is over',s:''})}
+  for(const[k,c]of TNCD)if(E.C[c]>0)M[k]=1;else if(M[k]){delete M[k];if(F)si(k,{id:k,T:`Your ${k} cooldown is over`,s:''})}
   if(prøv)return JSON.stringify(M)!==JSON.stringify(F||{});
   varselBorte(i=>{const m=/^torn-bar-([enhl]+)-/.exec(i);return m&&![...m[1]].some(k=>M[k])});
   if(!F||JSON.stringify(M)!==JSON.stringify(F)){store.torn={...tnS(),m:M};dirty=true}
@@ -153,7 +153,7 @@ function tnSide(){
   return['Torn',maa(gammel||H+(E.flyr?`, lands at ${klok(E.an)}`:'')),`<button class="bt" data-do="tnpaneler">${ic('layout-grid')}Panels</button>`+inn,`<div class="tnbr">${barer}</div>${S.length?`<div class="tnst">${S.map(([a,b,x])=>`<div${x?' class="paa"':''}><span class="m">${a}</span><b>${b}</b></div>`).join('')}</div>`:''}${tnKnapper()}${tnSelg()}${!E.hjemme&&tnPan('reise')?tnReise(E,nå):''}${tnPan('tid')?tnTid(E,nå):''}${valg}${nederst.length?`<div class="tnpg">${nederst.join('')}</div>`:''}`];
 }
 const tnSett=(k,v)=>{if(venterPåFil())return;store.torn={...tnS(),[k]:v};if(loaded)save();draw()};
-const TNDO={tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
+const TNDO={tnvelg:()=>{vLukk();velgDel('Torn');if(page==='innstillinger')draw();else location.hash='innstillinger'},tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
   tnglem:async()=>{try{await tnGlem();save();draw();say('The key is removed from this PC. Delete it on Torn too if you don’t need it.')}catch(e){say('Couldn’t remove the key: '+grunn(e))}}};
 document.addEventListener('change',e=>{
   const i=e.target.id||'',q=/^tnp-(\w+)$/.exec(i);if(q)return tnSett('pan',{...tnS().pan,[q[1]]:e.target.checked});
