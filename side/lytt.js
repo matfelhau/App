@@ -57,7 +57,7 @@ function lyKan(S,i){let K=LYKAN.get(S);if(!K||K.n>S.length)LYKAN.set(S,K={n:0,M:
 const lyDag=k=>{const L=store.days[k]?.ly,t0=+from(k)/1e3,R=[];for(let i=0;L&&i+2<L.length;i+=3)if(store.lytt?.[L[i]])R.push({i:lyKan(store.lytt,L[i]),s:t0+L[i+1],e:t0+L[i+1]+L[i+2],m:L[i+2]});return R};
 /* ---------- Av og på ---------- */
 function lyBryter(paa){
-  if(venterPåFil())return draw();if(paa)delete store.lyttav;else store.lyttav=true;lySist=null;moSist=null;save();moSkriv();draw();
+  if(venterPåFil())return draw();if(paa)delete store.lyttav;else store.lyttav=true;dekValg();lySist=null;moSist=null;save();moSkriv();draw();
   if(!paa&&(store.lytt?.length||store.sanger?.length))skjema('Keep your music history?','<p class="m">No new songs are added now. The history is only on this PC.</p>','Delete the history',()=>{$('dlg').close();LYDO.lyslett()}),$('dlg').querySelector('.end .bt').textContent='Keep it';
   else say(paa?'MAYA remembers your music from now on.':'No more music is remembered.');
 }

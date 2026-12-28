@@ -4,6 +4,7 @@
 const fs=require('fs'),path=require('path'),os=require('os'),les=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 // Det som måles eller telles, og som ikke kan hentes igjen. Dagen er d, økta er o, og hele lageret er s.
 const FELT={
+  'dekning per kilde':s=>s.dekning[DAG].t.length>=2&&s.dekning[DAG].f.length>=2&&s.dekning[DAG].a[0]>=0,
   'days.a minutter per program':(s,d)=>d.a.Valheim>9&&d.a.Discord>0,'days.h minutter per time':(s,d)=>d.h.some(v=>v>9),'days.t program per time':(s,d)=>Object.values(d.t.Valheim).some(v=>v>9),
   'days.ai AI-økter':(s,d)=>d.ai.includes(AI),'days.ak prosjekt og tid':(s,d)=>d.ak[AI][1]==='Website','days.akt når de jobbet':(s,d)=>d.akt[AI].length>=2,'days.ax tokens':(s,d)=>d.ax[AI][0]===10,'days.aj verktøy og modeller':(s,d)=>d.aj[AI][1].endre===2,
   'days.f nøyaktige tider':(s,d)=>d.f.Valheim.length>=4,'days.bt bytter per time':(s,d)=>Object.keys(d.bt).length>0,'days.lh belastning per time':(s,d)=>Object.values(d.lh)[0].length===5,

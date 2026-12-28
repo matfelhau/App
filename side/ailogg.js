@@ -42,6 +42,7 @@ async function aiTell(){
   // Codex byttet måte å skrive meldinger på, og MAYA telte null. Loggene leses derfor én gang til (store.ailogg3), og bare økter som finnes fra før, rettes.
   if(!store.ailogg3){store.ailogg3=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store;
   try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&o.st==='ok'){lest=true;const e=aiTaTelling(o);if(Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=o.mer===true&&(o.L||[]).length>0}}catch{}finally{aiTeller=false}
+  if(typeof dekLes==='function')dekLes(st,'a',lest);
   if(mer)setTimeout(aiTell,3e3);else if(lest&&st===store&&store.ailogg2===2){store.ailogg2=1;dirty=true}
 }
 setTimeout(aiTell,45e3);setInterval(()=>{if(Date.now()-aiTeltT>=(ais.some(x=>x.t>aiTeltT)?115e3:6e5))aiTell()},6e4);

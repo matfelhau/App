@@ -8,7 +8,7 @@ const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&t
 const prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x):'';
 const prListe=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q.length>=n);
 async function prLes(){
-  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1'}catch{}try{d=JSON.parse(await desk.fs.readFile(PRFIL(),'utf8'))}catch{}
+  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1';dekSteam(prPaa)}catch{}try{d=JSON.parse(await desk.fs.readFile(PRFIL(),'utf8'))}catch{}
   PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;soft();
 }
@@ -90,10 +90,10 @@ const prValg=(row,sw)=>{if(!PR)prLes();return row('Achievements from Steam','Aft
 // Kontoen kan være en annen enn sist, så det som lå der, tømmes og hentes på nytt.
 async function prSlaaPaa(v=''){
   try{const r=JSON.parse(await desk.fs.readFile('steamkonto:'+v,'utf8'));if(r.velg){box('Which account is yours?',`<p class="m">Found on this PC.</p>${r.velg.map((n,i)=>`<button class="bt" data-do="prkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);return draw()}
-    $('dlg').open&&$('dlg').close();prPaa=true;await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
+    $('dlg').open&&$('dlg').close();prPaa=true;dekSteam(true);await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
   catch(e){prPaa=false;draw();say(/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}
 }
-document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
+document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;dekSteam(false);draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
 document.addEventListener('input',e=>{if(e.target.id!=='prq')return;prSok=e.target.value;const x=medNavn(sideNavn),g=prStand(x)?.g;if(g&&$('prl')){$('prl').innerHTML=prRader(x,g);prIkoner();settSkjerm()}});
 // Søket øverst: det du har klart først. Et skjult spill og en skjult prestasjon kommer aldri fram.
 function prTreff(m){
