@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:11:32Z",
+ "updated": "2026-12-28T23:11:36Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.141.0 is out",
-   "updated": "2026-12-28T23:11:31Z",
+   "status": "working",
+   "doing": "Putting together the new top of Overview and game pages on Stats",
+   "updated": "2026-12-28T23:11:35Z",
    "log": [
+    [
+     "idle",
+     "0.141.0 is out",
+     "2026-12-28T23:11:31Z"
+    ],
     [
      "working",
      "Testing 0.141.0 on Windows, with song search and the missing games",
@@ -53,11 +58,6 @@
      "working",
      "Getting 0.135.0 ready with smoother song buttons",
      "2026-12-28T21:06:37Z"
-    ],
-    [
-     "idle",
-     "0.134.0 is out",
-     "2026-12-28T21:06:33Z"
     ]
    ]
   },
