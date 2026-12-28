@@ -14,7 +14,7 @@ function ico(n,c='',p=has(store.apps,n)?store.apps[n].p:'',spill=catOf(n)==='Spi
   // MAYA og Codex har alltid sitt eget merke. Ikonet Windows gir for dem, er det vanlige for programmer.
   if(!spill&&(vis(n)==='MAYA'||n==='Codex'))return`<img${d} class="app ${c}" src="${merkeBilde(vis(n)==='MAYA'?'MAYA':n)}" alt="">`;
   const eget=!vanlig&&(spill?spillIk(n):has(store.apps,n)&&store.apps[n].ik);if(eget)return`<img${d} class="app ${c}" src="${eget}" alt="">`;
-  if(own)for(const p2 of ikonStier(n,p)){if(!ICO.has(p2)){ICO.set(p2,null);desk.fs.readFile('ikon:'+p2,'utf8').then(u=>{if(/^data:image\/png;base64,[\w+/=]+$/.test(u)){ICO.set(p2,u);clearTimeout(ico.t);ico.t=setTimeout(soft,150)}else throw 0}).catch(()=>{ICO.set(p2,'');if(spill){clearTimeout(ico.t);ico.t=setTimeout(soft,150)}})}const u=ICO.get(p2);if(u)return`<img${d} class="app ${c}" src="${u}" alt="">`}
+  if(own)for(const p2 of ikonStier(n,p)){if(!ICO.has(p2)){ICO.set(p2,null);hoyoLesIkon(n,p2).then(u=>{if(/^data:image\/png;base64,[\w+/=]+$/.test(u)){ICO.set(p2,u);clearTimeout(ico.t);ico.t=setTimeout(soft,150)}else throw 0}).catch(()=>{ICO.set(p2,'');if(spill){clearTimeout(ico.t);ico.t=setTimeout(soft,150)}})}const u=ICO.get(p2);if(u)return`<img${d} class="app ${c}" src="${u}" alt="">`}
   if(own&&!(p&&ICO.get(p)===null)&&(spill||!merkeBilde(n))){const u=ikFra(n,spill);if(u)return`<img${d} class="app ${c}" src="${u}" alt="">`}
   const m=!spill&&merkeBilde(n);if(m)return`<img${d} class="app ${c}" src="${m}" alt="">`;
   const g=has(GLYPH,n)?GLYPH[n]:spill&&['gamepad-2','#59626f'],t=spill&&sFarge(n)||(g?g[1]:farge(n));
