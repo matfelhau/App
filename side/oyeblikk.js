@@ -6,7 +6,7 @@ const oyRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Det som er kommet siden sist, samlet for hver ting du eier.
 function oyUtbytte(){
   const sist=store.mynt?.sett?.u||'',R=handler().filter(h=>utbRad(h)&&h[4].slice(1)>sist),G=new Map;for(const h of R){const x=G.get(h[1])||{g:h[1],n:0,c:0};x.n+=h[2];x.c+=h[5]??h[3];G.set(h[1],x)}
-  const uker=new Set(R.map(h=>h[4])).size;return{uker,siste:R.reduce((m,h)=>h[4].slice(1)>m?h[4].slice(1):m,''),L:[...G.values()].sort((a,b)=>b.c-a.c),sum:add([...G.values()].map(x=>x.c))};
+  const uker=new Set(R.map(h=>h[4])).size;return{uker,siste:R.reduce((m,h)=>h[4].slice(1)>m?h[4].slice(1):m,''),L:[...G.values()].sort((a,b)=>b.c-a.c),sum:utbVist([...G.values()].map(x=>x.c))};
 }
 const oyKlar=()=>loaded&&!demo&&store.mynt&&page==='challenges'&&fane==='market'&&!document.hidden&&!playing()&&!$('dlg').open&&!document.querySelector('dialog[open]')&&!fnRed&&!inRed&&!$('smeny');
 let oyVent=false;
@@ -25,7 +25,7 @@ function oyVis(h,sum){
 function oyMandag(U){
   const T=[[12,.9,64,0],[30,.15,52,1],[43,.55,72,0],[54,0,50,1],[66,.35,66,0],[78,.75,54,1],[88,.2,60,0],[21,1.1,48,1],[60,1,46,0]],vis=U.L.slice(0,5);
   return`<div class="oyb" aria-labelledby="oyt"><div class="oytopp oys">${T.map(([x,t,b,k])=>`<i class="oyc oyc${k}" style="left:${x}%;width:${b}px;--t:${t}s;--v:${k?-300:260}deg" aria-hidden="true"></i>`).join('')}<div class="oyt" id="oyt"><span>${U.uker>1?`Dividends, ${fl(U.uker,'week')}`:'Dividends this week'}</span><b data-oytall aria-label="${utbTall(U.sum)} coins">+${utbTall(U.sum)}</b></div></div>
-  <div class="oyi">${vis.map(x=>`<div class="oyr">${cnIko(x.g)}<b class="el">${esc(cnNavn(x.g))}</b><span>${x.n>0?`${utbAnt(x.n)} more`:''}</span><strong>+${utbTall(x.c)}</strong></div>`).join('')}${U.L.length>5?`<div class="oyr"><i></i><b>${U.L.length-5} more</b><span></span><strong>+${utbTall(add(U.L.slice(5).map(x=>x.c)))}</strong></div>`:''}<button class="bt bk oyk" data-do="close">Done</button></div></div>`;
+  <div class="oyi">${vis.map(x=>`<div class="oyr">${cnIko(x.g)}<b class="el">${esc(cnNavn(x.g))}</b><span>${x.n>0?`${utbAnt(x.n)} more`:''}</span><strong>+${utbTall(x.c)}</strong></div>`).join('')}${U.L.length>5?`<div class="oyr"><i></i><b>${U.L.length-5} more</b><span></span><strong>+${utbTall(utbVist(U.L.slice(5).map(x=>x.c)))}</strong></div>`:''}<button class="bt bk oyk" data-do="close">Done</button></div></div>`;
 }
 // Bitene er like hver gang, og står der de skal når bevegelse er slått av.
 function oyNiva(n){

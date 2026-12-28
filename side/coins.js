@@ -107,7 +107,7 @@ function cnMotDel(K,V,B,M,niv){
   return`<div class="r cnr2">${m&&M?`<section>${kurve+led}</section><section>${cnKamp(K,m,M,V)}</section>`:`<section>${kurve}</section><section>${led+før}</section>`}</div>`;
 }
 function cnNivaer(K,niv){
-  const t=cnTopp(K),n=CNIVA[niv+1],del=n?Math.min(1,Math.max(0,(t-CNIVA[niv][1])/(n[1]-CNIVA[niv][1]))):1,rad=r=>`<div class="cnl"><div class="cnl0"><u style="width:${nf2(Math.max(0,Math.min(4,niv+del-r))/4*100)}%;background:${CNIVA[niv][2]}"></u></div>${CNIVA.slice(r,r+4).map(([navn,v,,farge],q)=>(i=>`<div class="${i<=niv?'tatt':''}">${oyMerke(i,i<=niv?'':'igjen')}<b>${navn}</b><span>${mtal(v)} coins</span><span class="m">${i===niv?'You are here':`${farge} line and badge`}</span></div>`)(r+q)).join('')}</div>`;
+  const t=cnTopp(K),n=CNIVA[niv+1],del=n?Math.min(1,Math.max(0,(t-CNIVA[niv][1])/(n[1]-CNIVA[niv][1]))):1,rad=r=>`<div class="cnl"><div class="cnl0"><u style="width:${nf2(Math.max(0,Math.min(4,niv+del-r))/4*100)}%;background:${CNIVA[niv][2]}"></u></div>${CNIVA.slice(r,r+4).map(([navn,v],q)=>(i=>`<div class="${i<=niv?'tatt':''}">${oyMerke(i,i<=niv?'':'igjen')}<b>${navn}</b><span>${mtal(v)} coins</span>${i===niv?'<span class="m">You are here</span>':''}</div>`)(r+q)).join('')}</div>`;
   return`<section>${hdr('Levels',n?`${mtFl(Math.ceil(n[1]-t-1e-6))} more to ${n[0]}`:'You are at the top',cnMerke(niv))}${rad(0)}${rad(4)}<div class="now">${ic('trophy')}<div><b>The most you have had is ${mtFl(t)}</b></div></div></section>`;
 }
 function coinside(K,niv){

@@ -68,7 +68,7 @@ function ldrMndDel(D){
 }
 function ldrSide(K,D){
   const R=ldrV==='alt'?D.R:ldrSort(D.L,ldrVekst(ldrV));let o=D.L.find(o=>o.id===ldrHvem);if(!o||o.id==='du'){o=R.find(o=>o.id!=='du');ldrHvem=o.id}
-  const n=D.L[0].V.length-1;return`<div class="r ldr2"><section>${hdr('Leaderboard',ldrV==='alt'?`Everyone started with ${fl(COINS,'coin')} ${n?`on ${fmt(dayAt(n),dMnd)}`:'today'}. They trade by themselves`:`Coins earned since ${ldrV==='uke'?'Monday':fmt(from(ldrStart('mnd')),dMnd)}`,`<div class="ss" role="group" aria-label="Time">${Object.entries(LDRTID).map(([k,t])=>`<button data-do="ldrtid" data-id="${k}" aria-pressed="${k===ldrV}">${t}</button>`).join('')}</div>`)}<div class="ldrl">${R.map((o,i)=>ldrRad(o,i,D,ldrV)).join('')}</div></section><section>${ldrSpiller(K,D,o)}</section></div>${two(ldrHandler(D),ldrMndDel(D))}`;
+  const n=D.L[0].V.length-1;return`<div class="r ldr2"><section>${hdr('Leaderboard',`Since ${ldrV==='uke'?'Monday':ldrV==='mnd'?fmt(from(ldrStart('mnd')),dMnd):n?fmt(dayAt(n),dMnd):'today'}`,`<div class="ss" role="group" aria-label="Time">${Object.entries(LDRTID).map(([k,t])=>`<button data-do="ldrtid" data-id="${k}" aria-pressed="${k===ldrV}">${t}</button>`).join('')}</div>`)}<div class="ldrl">${R.map((o,i)=>ldrRad(o,i,D,ldrV)).join('')}</div></section><section>${ldrSpiller(K,D,o)}</section></div>${two(ldrHandler(D),ldrMndDel(D))}`;
 }
 // Avstanden til den foran, eller til nummer to når du leder.
 function ldrKort(D){
