@@ -12,7 +12,7 @@ function lag(K=8,aar=0,start='2026-01-01'){
   for(let i=0;i<K;i++)spill(pluss(start,-1-i),i,60);
   for(let i=1;i<=365*aar;i++)spill(pluss(start,-i),i%K,75);
   function last(){
-    const hjelp={key,pluss,store,playing:()=>foran,catOf:n=>n.startsWith('G')?'Spill':'Annet',likt:n=>n,vis:n=>store.navn[n]||n,skjulteNavn:()=>new Set(store.skjulte)};
+    const hjelp={key,pluss,store,playing:()=>foran,catOf:n=>n.startsWith('G')?'Spill':'Annet',likt:n=>n,vis:n=>store.navn[n]||n,navnEkte:n=>store.navn[n]||n,skjulteNavn:()=>new Set(store.skjulte)};
     const f=new Function(...Object.keys(hjelp),'let dirty=false;'+kilde+';return krig')(...Object.values(hjelp));
     f.rensk(store);return f;
   }
