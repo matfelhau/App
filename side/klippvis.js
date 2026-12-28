@@ -1,0 +1,79 @@
+/* Siden der ett klipp spilles av: videoen, tidslinjen og kontrollene, og de neste klippene ved siden av. Settes inn foran start.js av build.py. Listen over klipp ligger i klipp.js. */
+// Adressen er #klippvis/<id>. Videoen flyttes med når siden tegnes på nytt, så den aldri begynner forfra.
+let oqX=null,kvEl=null,kvKutt=null,kvMer=false,kvKam=true,kvRo=0,kvDrar=false,kvBilder='',kvFart=1,kvLyd=(()=>{try{const v=JSON.parse(localStorage.getItem('altmulig-klipplyd'));return{v:v.v>=0&&v.v<=1?v.v:1,m:v.m===true}}catch{return{v:1,m:false}}})();
+const kvHer=()=>page==='klippvis'?location.hash.split('/')[1]||'':'',oqVis=id=>{location.hash='klippvis/'+id},oqV=()=>$('oqv'),kvNavn=x=>x.navn||vis(x.n),kvLen=x=>oqV()?.duration||x.l;
+const kvRolig=()=>page==='klippvis'&&!!oqX&&oqX.id===kvHer()&&!!$('oqw');
+const kvRamme=x=>`<div class="oqw" id="oqw"><video id="oqv" preload="auto" autoplay disablepictureinpicture src="app://alt/opptak/${x.id}.mp4" aria-label="${esc(kvNavn(x))}"></video>${x.k?`<video id="oqk" class="${x.ks||'oh'} ${x.kb||'vanlig'}"${oqPosOk(x.kp)?` style="${oqStil(x.kp)}"`:''} muted src="app://alt/opptak/${x.id}-k.mp4" aria-label="Your camera"></video>`:''}</div>`;
+const kvKnapp=(k,i,t,o='')=>`<button class="bt ikon" data-do="${k}" aria-label="${t}" title="${t}" ${o}>${ic(i)}</button>`;
+const kvLinje=x=>kvKutt?`<div class="klvf" id="klvf">${Array.from({length:12},()=>'<canvas width="160" height="90"></canvas>').join('')}<p id="klvs1"></p><p id="klvs2"></p><div id="klvr"></div><button id="klva" class="klvg" role="slider" aria-label="Start of the clip"></button><button id="klvb" class="klvg" role="slider" aria-label="End of the clip"></button><i id="klvn"></i></div>`:`<div class="klvt" id="klvt" role="slider" tabindex="0" aria-label="Position in the video"><u></u><s></s>${x.m.slice(0,60).map(t=>`<button data-do="oqhopp" data-id="${t}" style="left:${Math.min(100,t/x.l*100).toFixed(2)}%" aria-label="You saved a clip at ${oqLen(t)}" title="You saved a clip at ${oqLen(t)}">${ic('scissors')}</button>`).join('')}</div>`;
+const kvKontroll=x=>`<div class="klvc">${kvKnapp('klvspill','pause','Pause','id="klvsp"')}<span id="klvtid"></span><span class="m klvdag">${oqTid(x)}</span><span class="klvh">${kvKnapp('klvlyd','volume-2','Mute','id="klvly"')}<input type="range" id="klvvol" min="0" max="1" step="0.05" value="${kvLyd.v}" aria-label="Volume"><button class="bt" data-do="klvfart" id="klvfa" title="Speed" aria-label="Speed">${kvFart}x</button>${x.k?kvKnapp('oqkam','video','Camera',`id="oqkb" aria-pressed="${kvKam}"`):''}${kvKnapp('klvmer','ellipsis','More about this video',`aria-expanded="${kvMer}"`)}${kvKnapp('oqfull','maximize','Full screen')}</span></div>`;
+const kvOm=x=>`<div class="klvo" id="klvo"${kvMer?'':' hidden'}><div class="klvi"><span class="m">${esc(vis(x.n))}, ${oqLen(x.l)}, ${oqGB(x.b)}. ${x.spor?.length?`Sound: ${x.spor.join(', ').replace('Game','game').replace('Microphone','microphone')}`:'No sound'}</span>${x.sang?`<span class="m">${esc(x.sang[0])}${x.sang[1]?' by '+esc(x.sang[1]):''} was playing</span>`:''}<button class="bt" data-do="oqmappe">${ic('folder-open')}Show in folder</button></div>${obDel(x)}</div>`;
+// De neste klippene, med samme søk og filter som på Clips. Er du nær slutten, begynner den forfra.
+const kvNeste=x=>{const L=oqUtvalg(),i=L.findIndex(y=>y.id===x.id),A=i<0?[x,...L]:[...L.slice(i),...L.slice(0,i)];return A.slice(0,8)};
+function klippvisside(){
+  oqLes();const id=kvHer(),x=OQL?.find(x=>x.id===id);if(oqX?.id!==id){kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false}oqX=x||null;
+  if(!x)return[OQL?'Clip not found':'Clips','','',`<section class="sbtom"><i>${ic('video')}</i><h2>${OQL?'It may have been moved or deleted':'Looking for your clips'}</h2><button class="bt" data-do="klvtilbake">Back to Clips</button></section>`];
+  const N=kvNeste(x),kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`):''}${kvKnapp('oqdel','download','Copy to share, saved in Downloads')}${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2?' disabled':''}>${ic('scissors')}Cut</button>`;
+  return[kvNavn(x),'',kn,`<div class="klv"><div class="klvm" id="klvm"><div id="klvp"></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvOm(x)}</div><aside class="klvl" aria-label="More clips">${N.map(y=>`<div class="${y.id===x.id?'na':''}"${y.id===x.id?' aria-current="true"':''}>${oqBilde(y)}<b class="el">${esc(kvNavn(y))}</b></div>`).join('')}</aside></div>`];
+}
+// Etter tegning: videoen settes inn, og tittelen kan trykkes på for å gi klippet et navn.
+function settKlippvis(){
+  if(!kvRolig()&&!$('klvp')){if(kvEl)kvSlutt();return}const x=oqX,ny=!kvEl,spilte=kvEl?.querySelector('#oqv')?.paused===false;
+  if(ny){const t=document.createElement('template');t.innerHTML=kvRamme(x);kvEl=t.content.firstElementChild}$('klvp').replaceWith(kvEl);const v=oqV(),k=$('oqk');if(!ny&&spilte)v?.play().catch(()=>{});
+  const h=document.querySelector('#head h1');if(h)h.innerHTML=`${kvKnapp('klvtilbake','arrow-left','Back to Clips')}${spillIko(medNavn(x.n))}<button class="klvnavn" data-do="klvnavn" title="Change the name"><span class="el">${esc(kvNavn(x))}</span></button>`;
+  if(ny){adSpilt(x.id);
+    v.volume=kvLyd.v;v.muted=kvLyd.m;v.addEventListener('error',()=>{if(oqX===x)$('oqw').innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});
+    // Rammen får samme form som videoen. Ellers vises det svarte bak den som en kant.
+    v.addEventListener('loadedmetadata',()=>{if(v.videoWidth)$('oqw')?.style.setProperty('--f',v.videoWidth/v.videoHeight);kvTegn()});
+    for(const h of['play','pause','timeupdate','seeked','volumechange'])v.addEventListener(h,kvTegn);v.addEventListener('play',kvGang);
+    // Kameraet følger spillet. Det er en egen fil, og begynte litt før eller etter.
+    if(k){const følg=()=>{const t=v.currentTime-(x.ka||0),ute=t<0||t>(k.duration||1e9);k.classList.toggle('ute',ute);if(ute)return k.pause();if(Math.abs(k.currentTime-t)>.25)k.currentTime=t;k.playbackRate=v.playbackRate;if(v.paused!==k.paused)v.paused?k.pause():k.play().catch(()=>{})};for(const h of['play','pause','seeked','timeupdate','ratechange'])v.addEventListener(h,følg)}
+    v.addEventListener('click',()=>OQDO.klvspill())}
+  if(!v)return;if(k)k.hidden=!kvKam;v.playbackRate=kvFart;kvDra();kvTegn();if(kvKutt)kvFilm();
+}
+// Forlater du siden, skal ingenting spille videre.
+function kvSlutt(){for(const v of kvEl.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}kvEl=null;kvKutt=null;if(page!=='klippvis')oqX=null}
+const kvGang=()=>{const v=oqV();if(!v||v.paused)return;kvTegn();requestAnimationFrame(kvGang)};
+function kvTegn(){
+  const v=oqV(),x=oqX;if(!v||!x||!$('klvtid'))return;const L=kvLen(x),t=v.currentTime,K=kvKutt;
+  if(K&&!v.paused&&t>=K.b-.05&&!kvDrar)v.currentTime=K.a;
+  const T=$('klvt');if(T){T.style.setProperty('--p',(t/L*100||0).toFixed(3)+'%');T.setAttribute('aria-valuemin',0);T.setAttribute('aria-valuemax',Math.round(L));T.setAttribute('aria-valuenow',Math.round(t));T.setAttribute('aria-valuetext',`${oqLen(t)} of ${oqLen(L)}`)}
+  if(K&&$('klvr')){const p=s=>Math.max(0,Math.min(100,(s-K.r0)/(K.r1-K.r0)*100)),a=p(K.a),b=p(K.b);$('klvs1').style.width=a+'%';$('klvs2').style.width=100-b+'%';$('klvr').style.left=a+'%';$('klvr').style.right=100-b+'%';$('klva').style.left=a+'%';$('klvb').style.left=b+'%';$('klvn').style.left=p(t)+'%';for(const[e,s]of[[$('klva'),K.a],[$('klvb'),K.b]]){e.setAttribute('aria-valuemin',Math.round(K.r0));e.setAttribute('aria-valuemax',Math.round(K.r1));e.setAttribute('aria-valuenow',Math.round(s));e.setAttribute('aria-valuetext',oqLen(s))}}
+  const n=K?`${oqLen(K.a)} to ${oqLen(K.b)} <em>${kvSek(K.b-K.a)}</em>`:`${oqLen(t)} <em>/ ${oqLen(L)}</em>`;if($('klvtid').innerHTML!==n)$('klvtid').innerHTML=n;
+  const bytt=(e,i,t)=>{if(e&&e.dataset.i!==i){e.dataset.i=i;e.innerHTML=ic(i);e.title=t;e.setAttribute('aria-label',t)}};bytt($('klvsp'),v.paused?'play':'pause',v.paused?'Play':'Pause');bytt($('klvly'),v.muted||!v.volume?'volume-x':'volume-2',v.muted||!v.volume?'Turn the sound on':'Mute');
+}
+const kvSek=s=>s<59.5?fl(Math.round(s),'second'):oqLen(s),kvHopp=t=>{const v=oqV();if(v)v.currentTime=Math.max(0,Math.min(kvLen(oqX)-.05,t));kvTegn()};
+// Drar i tidslinjen, eller i håndtakene når du klipper. Et klipp er minst ett sekund.
+const kvSett=(h,t)=>{const K=kvKutt;if(h==='a')K.a=Math.max(K.r0,Math.min(t,K.b-1));else K.b=Math.min(K.r1,Math.max(t,K.a+1));kvHopp(h==='a'?K.a:Math.max(K.a,K.b-.1))};
+function kvDra(){
+  const F=$('klvt')||$('klvf');if(!F||F.dataset.klar)return;F.dataset.klar=1;let h='',spilte=false;const tid=e=>{const r=F.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));return kvKutt?kvKutt.r0+p*(kvKutt.r1-kvKutt.r0):p*kvLen(oqX)},flytt=e=>h==='t'?kvHopp(kvKutt?Math.max(kvKutt.a,Math.min(kvKutt.b,tid(e))):tid(e)):kvSett(h,tid(e));
+  F.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('[data-do]'))return;h=e.target.id==='klva'?'a':e.target.id==='klvb'?'b':'t';const v=oqV();if(!v)return;spilte=!v.paused;v.pause();kvDrar=true;F.setPointerCapture(e.pointerId);(h==='t'?F:e.target).focus?.({preventScroll:true});if(h==='t')flytt(e);e.preventDefault()});
+  F.addEventListener('pointermove',e=>{if(h)flytt(e)});for(const n of['pointerup','pointercancel'])F.addEventListener(n,()=>{if(!h)return;if(h==='b')kvHopp(kvKutt.a);h='';kvDrar=false;if(spilte)oqV()?.play().catch(()=>{})});
+}
+// Tolv bilder fra det som vises i tidslinjen når du klipper. De hentes ett om gangen, i en egen video som kastes etterpå.
+async function kvFilm(){
+  const K=kvKutt,x=oqX,C=[...document.querySelectorAll('#klvf canvas')],n=x.id+K.r0;if(K.film){K.film.forEach((b,i)=>C[i]?.getContext('2d').drawImage(b,0,0,160,90));if(K.film.length===12)return}if(K.henter)return;K.henter=true;
+  const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=`app://alt/opptak/${x.id}.mp4`;const paa=(h,ms=8e3)=>new Promise((r,j)=>{const t=setTimeout(()=>j(Error('TID')),ms);v.addEventListener(h,()=>{clearTimeout(t);r()},{once:true})});K.film=[];
+  try{await paa('loadeddata');for(let i=0;i<12&&kvKutt===K;i++){const p=paa('seeked');v.currentTime=Math.min(v.duration-.1,K.r0+(i+.5)/12*(K.r1-K.r0));await p;const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d').drawImage(v,0,0,160,90);K.film.push(c);document.querySelectorAll('#klvf canvas')[i]?.getContext('2d').drawImage(c,0,0)}}catch{}finally{v.removeAttribute('src');v.load()}
+}
+document.addEventListener('input',e=>{if(e.target.id!=='klvvol')return;const v=oqV();if(!v)return;v.volume=+e.target.value;v.muted=false;kvLagreLyd()});
+const kvLagreLyd=()=>{const v=oqV();kvLyd={v:v.volume,m:v.muted};try{localStorage.setItem('altmulig-klipplyd',JSON.stringify(kvLyd))}catch{}};
+// Mellomrom, piltastene, M og F, så lenge du ikke skriver eller står på noe annet som bruker dem.
+document.addEventListener('keydown',e=>{
+  if(page!=='klippvis'||!oqV()||$('dlg').open||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,select,textarea,#top'))return;const h=e.target.id,pil={ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(pil){if(h==='klva'||h==='klvb')kvSett(h[3],(h==='klva'?kvKutt.a:kvKutt.b)+pil*(e.shiftKey?5:1));else kvHopp(oqV().currentTime+pil*5)}else if(e.key===' '&&!e.target.closest('button,a')||e.key===' '&&/^klv[abt]$/.test(h))OQDO.klvspill();else if(e.key==='m')OQDO.klvlyd();else if(e.key==='f')OQDO.oqfull();else if(e.key==='Escape'&&kvKutt&&!document.fullscreenElement)OQDO.klvavbryt();else return;e.preventDefault()});
+// I fullskjerm forsvinner kontrollene når musa er i ro.
+document.addEventListener('pointermove',()=>{const m=$('klvm');if(!m)return;m.classList.remove('ro');clearTimeout(kvRo);if(document.fullscreenElement===m)kvRo=setTimeout(()=>{if(!oqV()?.paused&&!kvDrar)m.classList.add('ro')},2500)});
+document.addEventListener('fullscreenchange',()=>{const m=$('klvm'),b=m?.querySelector('[data-do=oqfull]');m?.classList.remove('ro');if(b){const i=document.fullscreenElement?'minimize':'maximize';b.innerHTML=ic(i);b.title=document.fullscreenElement?'Leave full screen':'Full screen';b.setAttribute('aria-label',b.title)}});
+const KVDO={klvtilbake:()=>VGJOR.opptak(),
+  klvspill:()=>{const v=oqV();if(!v)return;if(v.paused){if(kvKutt&&(v.currentTime<kvKutt.a||v.currentTime>=kvKutt.b-.1))v.currentTime=kvKutt.a;v.play().catch(()=>{})}else v.pause()},
+  klvlyd:()=>{const v=oqV();if(!v.volume){v.volume=1;$('klvvol').value=1;v.muted=false}else v.muted=!v.muted;kvLagreLyd()},
+  klvfart:()=>{const L=[1,1.5,2,.25,.5];kvFart=L[(L.indexOf(kvFart)+1)%L.length];oqV().playbackRate=kvFart;$('klvfa').textContent=kvFart+'x'},
+  klvmer:()=>{kvMer=!kvMer;$('klvo').hidden=!kvMer;document.querySelector('[data-do=klvmer]').setAttribute('aria-expanded',kvMer)},
+  // Er videoen lang, vises ti minutter rundt der du er, så håndtakene kan settes nøyaktig.
+  klvkutt:()=>{const x=oqX,L=kvLen(x),t=oqV()?.currentTime||0,r0=L<=600?0:Math.max(0,Math.min(L-600,t-300)),r1=Math.min(L,r0+600),b=Math.min(r1,Math.max(t+Math.min(15,L/4),r0+Math.min(30,L/2)));kvKutt={r0,r1,a:Math.max(r0,b-Math.min(30,L/2)),b};draw();kvHopp(kvKutt.a)},
+  klvavbryt:()=>{kvKutt=null;draw()},
+  oqlag:()=>{const x=oqX,K=kvKutt;kvKutt=null;draw();say('Saving the clip …');oqGjor('opptaksnitt:',JSON.stringify({id:x.id,a:Math.round(K.a*100)/100,b:Math.round(K.b*100)/100}),'Couldn’t save the clip').then(()=>{oqNr=-1;oqVent=0;say('The clip is saved.')}).catch(()=>{})},
+  klvnavn:()=>{const x=oqX,h=document.querySelector('#head h1'),k=h.querySelector('.klvnavn');const i=document.createElement('input');i.className='in klvinn';i.id='oqnavn';i.maxLength=80;i.placeholder=vis(x.n);i.setAttribute('aria-label','Name');i.autocomplete='off';i.value=x.navn||'';k.replaceWith(i);i.focus();i.select();let av=false;i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur();else if(e.key==='Escape'){av=true;i.blur()}});i.addEventListener('blur',()=>{const n=i.value.trim().replace(/\s+/g,' ');if(!av&&n!==(x.navn||'')){x.navn=n;oqGjor('opptaknavn:',x.id+'|'+n,'Couldn’t save the name').catch(()=>{})}if(page==='klippvis')draw()},{once:true})},
+  oqhopp:t=>{kvHopp(+t-20);oqV()?.play().catch(()=>{})},oqfull:()=>document.fullscreenElement?document.exitFullscreen():$('klvm').requestFullscreen().catch(()=>{}),
+  oqkam:()=>{kvKam=!kvKam;const k=$('oqk');if(k)k.hidden=!kvKam;$('oqkb').setAttribute('aria-pressed',kvKam)}};
