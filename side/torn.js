@@ -43,7 +43,7 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
 }
 // Du velger et nytt tall, og slår på beskjeden. Er du over det alt, sies det først fra neste gang.
 function tnVelgTall(k,v,paa){
-  if(venterPåFil())return false;const T={...tnS()},m=tnD?.b[k]?.[1],N={...T.naar};if(typeof v==='number'&&m&&v>=m||!v)delete N[k];else N[k]=v;if(Object.keys(N).some(x=>x!=='v'))N.v=2;else delete N.v;T.naar=N;if(paa)T.av={...T.av,[k]:false};store.torn=T;
+  if(venterPåFil())return false;const T={...tnS()},m=tnD?.b[k]?.[1],N={...T.naar};if(typeof v==='number'&&m&&v>=m||!v)delete N[k];else N[k]=v;if(Object.keys(N).some(x=>x!=='v'))N.v=2;else delete N.v;T.naar=N;if(paa!==undefined)T.av={...T.av,[k]:!paa};store.torn=T;
   if(m&&T.m){const E=tnEst(tnD),b=E.B[k];T.m={...T.m};if(b.c>=b.x&&E.hjemme)T.m[k]=1;else delete T.m[k]}if(loaded)save();draw();return true;
 }
 // Prosentene fra en eldre utgave blir til tall når taket er kjent.
