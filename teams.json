@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:35:33Z",
+ "updated": "2026-12-28T18:36:17Z",
  "teams": [
   {
    "id": "development",
@@ -659,10 +659,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Small fixes are ready for testing",
-   "updated": "2026-12-28T18:11:07Z",
+   "status": "working",
+   "doing": "Adding music numbers to the All stats page",
+   "updated": "2026-12-28T18:36:16Z",
    "log": [
+    [
+     "waiting",
+     "Small fixes are ready for testing",
+     "2026-12-28T18:11:07Z"
+    ],
     [
      "working",
      "Fixing small mistakes in PC time and the notifications",
@@ -707,11 +712,6 @@
      "working",
      "Going through every small mistake found so far, wrong numbers first",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "Cleaning up open findings",
-     "2026-12-28T13:51:21Z"
     ]
    ]
   }
