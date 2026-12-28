@@ -148,7 +148,7 @@ async function slettFraKopier(N,navn,alle){
   $('dlg').close();let feil=0,uleste=0;let S=[];try{S=JSON.parse(await desk.fs.readFile('skadet:','utf8')).map(n=>'/'+n)}catch{}
   const L=await Promise.all([...KOPIER,FOER,...utgaveKopier(),...S].map(async f=>{try{return[f,await desk.fs.readFile(DIR+f,'utf8')]}catch(e){if(!gone(e))feil++;return[f,null]}}));
   for(const[f,t]of L){if(t===null)continue;const d=tolk(t);if(!d){uleste++;continue}try{await desk.fs.writeFile(DIR+f+'.tmp',JSON.stringify(slettMaalt(d,N,alle)),'utf8');await desk.fs.rename(DIR+f+'.tmp',DIR+f)}catch{feil++}}
-  store.tilbakeT=undefined;store.tilbakeM=undefined;const D=kopidisker();if(D.length){if(!await slettDisk(D))return;diskProvd=0;await diskKopi(true)}save();draw();const rest=uleste?` ${fl(uleste,'copy is','copies are')} damaged and couldn’t be checked.`:'';if(feil){undone=()=>slettFraKopier(N,navn,alle);return say(`${fl(feil,'copy','copies')} couldn’t be changed, so the old time is still there.${rest}`,true,'Try again')}say(`${navn} ${N.length>1?'are':'is'} gone from the copies too.${rest}`);
+  store.tilbakeT=undefined;store.tilbakeM=undefined;const D=kopidisker();if(D.length){if(!await slettDisk(D))return;await diskKopi(true)}save();draw();const rest=uleste?` ${fl(uleste,'copy is','copies are')} damaged and couldn’t be checked.`:'';if(feil){undone=()=>slettFraKopier(N,navn,alle);return say(`${fl(feil,'copy','copies')} couldn’t be changed, so the old time is still there.${rest}`,true,'Try again')}say(`${navn} ${N.length>1?'are':'is'} gone from the copies too.${rest}`);
 }
 /* ---------- What's new ---------- */
 // Tegningen til venstre følger det nyheten handler om.
