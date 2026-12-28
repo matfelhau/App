@@ -1,17 +1,90 @@
 {
   "v": 1,
-  "updated": "2026-12-28T03:46:00Z",
+  "updated": "2026-12-28T03:52:00Z",
   "teams": [
-    {"id": "development", "name": "Development", "status": "working", "doing": "Testing 0.99.0 before it goes out", "updated": "2026-12-28T03:46:00Z"},
-    {"id": "improvement", "name": "Improvement", "status": "working", "doing": "Finishing the Next page and the new Settings search", "updated": "2026-12-28T03:46:00Z"},
-    {"id": "testing", "name": "Testing", "status": "working", "doing": "Checking the new PC time pages", "updated": "2026-12-28T03:46:00Z"},
-    {"id": "gacha", "name": "Gacha", "status": "working", "doing": "Running the last checks on the Gacha page", "updated": "2026-12-28T03:46:00Z"},
-    {"id": "pc-time", "name": "PC time", "status": "working", "doing": "Testing the new PC time overview", "updated": "2026-12-28T03:46:00Z"},
-    {"id": "bug-reports", "name": "Bug reports", "status": "working", "doing": "Going through new bug reports from Codex", "updated": "2026-12-28T03:46:00Z"},
-    {"id": "clips", "name": "Clips", "status": "waiting", "doing": "The new clip page is built and waits for testing", "updated": "2026-12-28T03:44:00Z"},
-    {"id": "library", "name": "Library", "status": "waiting", "doing": "New Library and Up next are built and wait for testing", "updated": "2026-12-28T03:38:00Z"},
-    {"id": "planning", "name": "Planning", "status": "idle", "doing": "Handed out the latest tasks", "updated": "2026-12-28T02:51:00Z"},
-    {"id": "ideas", "name": "Ideas", "status": "idle", "doing": "Finished the sketches for the top bar and timeline", "updated": "2026-12-28T03:20:00Z"},
-    {"id": "research", "name": "Research", "status": "idle", "doing": "Finished the list of gacha games", "updated": "2026-12-28T02:58:00Z"}
+    {
+      "id": "development",
+      "name": "Development",
+      "status": "working",
+      "doing": "Testing 0.99.0 before it goes out",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "improvement",
+      "name": "Improvement",
+      "status": "working",
+      "doing": "Fixing the trade buttons in Game Market and testing the Next page",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "testing",
+      "name": "Testing",
+      "status": "working",
+      "doing": "Checking the clip page, Library and Up next",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "ideas",
+      "name": "Ideas",
+      "status": "working",
+      "doing": "Comparing 0.99.0 with the chosen designs",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "status": "working",
+      "doing": "Finding out why Claude gives no usage number",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "status": "working",
+      "doing": "Handing out the next tasks",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "voice",
+      "name": "Voice",
+      "status": "working",
+      "doing": "Building the microphone button for the chat",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "sessions",
+      "name": "Sessions",
+      "status": "working",
+      "doing": "Starting on the new Sessions page. Gacha is built and waits for testing",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "game-pages",
+      "name": "Game pages",
+      "status": "working",
+      "doing": "Starting on part two of the page for a game",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "clips",
+      "name": "Clips",
+      "status": "working",
+      "doing": "Starting on Screenshots. The new clip page is being tested",
+      "updated": "2026-12-28T03:52:00Z"
+    },
+    {
+      "id": "pc-time",
+      "name": "PC time",
+      "status": "waiting",
+      "doing": "The new PC time pages are built and wait for testing",
+      "updated": "2026-12-28T03:50:00Z"
+    },
+    {
+      "id": "bug-reports",
+      "name": "Bug reports",
+      "status": "idle",
+      "doing": "Passed on the latest bug reports from Codex",
+      "updated": "2026-12-28T03:45:00Z"
+    }
   ]
 }
