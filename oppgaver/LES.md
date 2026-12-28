@@ -21,6 +21,7 @@ Lag nye filer: `side/verden*.js` og `side/krig*.js`, med hver sin test. Ingentin
 ## Rammer
 - Start nye grener fra nyeste `main`, med navnet `codex/<nummer>-<navn>`. Kan du bare starte fra grenen denne filen ligger i, så si det i pull requesten.
 - Aldri `main`, `oppdatering.json`, `bundle.json` eller `.github/workflows/`, og ingen egen fletting. Mappene `oppgaver/` og `skisser/` skal ikke inn i `main`.
+- Høyst åtte åpne pull requests som ikke er godkjent, for begge øktene til sammen.
 - Lageret er offentlig: bare oppdiktede data.
 - Får du ikke pushet eller lest GitHub, så lever det som er ferdig med forklaring og testresultat i økten.
 - Skriv hva du prøvde, hva du ikke prøvde, og hva som gjenstår.
