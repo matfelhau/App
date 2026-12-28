@@ -3,12 +3,13 @@
 // Bare kortet under musa tegnes løpende, og det store obsidiankortet. Alt stopper når et spill er foran eller vinduet er skjult, og da slippes skjermkortet.
 const KX={Bronze:0,Silver:1,Gold:2,Holo:3,Ruby:4,Diamond:4,Obsidian:5},KXHVILE=[-.35,-.45],KXFARGE={Ruby:['1.,.22,.36','1.,.78,.84','.40,.02,.10','1.,.55,.66','5.2','.7'],Diamond:['.36,.74,1.','.90,.98,1.','.10,.36,.52','.86,.98,1.','8.4','.4']};
 const kxRolig=matchMedia('(prefers-reduced-motion:reduce)'),kxStopp=()=>document.hidden||!!playing();
-let kxG=null,kxFeil=0,kxP={},kxTex=new Map,kxAf=0,kxSok=0,kxVent=0,kxTekstC=null;
-// Lerretet lages når det første kortet trenger det. Mislykkes det tre ganger, brukes kortene uten effekt.
+let kxG=null,kxFeil=0,kxMistet=0,kxRull=0,kxP={},kxTex=new Map,kxAf=0,kxSok=0,kxVent=0,kxTekstC=null;
+const kxGitt=()=>{if(kxFeil===3&&Date.now()-kxMistet>3e5)kxFeil=0;return kxFeil>2};
+// Lerretet lages når det første kortet trenger det. Mistes det tre ganger på kort tid, brukes kortene uten effekt i fem minutter.
 function kxStart(){
-  if(kxG)return kxG;if(kxFeil>2)return null;const l=document.createElement('canvas');l.width=480;l.height=682;
+  if(kxG)return kxG;if(kxGitt())return null;const l=document.createElement('canvas');l.width=480;l.height=682;
   const G=l.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!G){kxFeil=9;return null}
-  l.addEventListener('webglcontextlost',()=>{if(kxG?.G===G){kxG=null;kxP={};kxTex.clear();kxFeil++;kxSnart()}});G.bindVertexArray(G.createVertexArray());
+  l.addEventListener('webglcontextlost',()=>{if(kxG?.G===G){kxG=null;kxP={};kxTex.clear();kxFeil=Date.now()-kxMistet>3e5?1:kxFeil+1;kxMistet=Date.now();kxSnart()}});G.bindVertexArray(G.createVertexArray());
   return kxG={G,l,par:G.getExtension('KHR_parallel_shader_compile')};
 }
 function kxSlipp(){clearTimeout(kxVent);kxVent=0;if(!kxG)return;const{G}=kxG;kxG=null;kxP={};kxTex.clear();G.getExtension('WEBGL_lose_context')?.loseContext()}
@@ -59,16 +60,17 @@ function kxTegn(e,{m=KXHVILE,h=0,t=4,b=0,tekst=null,naa=false}={}){
 }
 // Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang.
 function kxFest(e,x,W,naa){
-  const r=rang(x.m)[0];if(x.ramme||!has(KX,r)||kxFeil>2)return e;const B=kortMotiv(x.n),i=B?B.i:motiv(x.n)[0];if(!i)return e;
+  const r=rang(x.m)[0];if(x.ramme||!has(KX,r)||kxFeil>8)return e;const B=kortMotiv(x.n),i=B?B.i:motiv(x.n)[0];if(!i)return e;
   e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:false};e.classList.add('kx');if(naa)kxTegn(e,{naa:true});kxSnart();return e;
 }
 /* ---------- De stille kortene: de på skjermen først, noen få om gangen ---------- */
+// Mens siden rulles, tegnes ingenting, så rullingen ikke hakker.
 const kxSnart=(ms=0)=>{if(kxSok)return;kxSok=setTimeout(()=>requestAnimationFrame(()=>{kxSok=0;kxSe()}),ms)};
 function kxSe(){
-  if(kxStopp()||kxFeil>2)return;const t0=performance.now();let mer=0;
+  if(kxStopp())return;if(kxGitt()){if(kxFeil===3)kxSnart(6e4);return}if(performance.now()-kxRull<120)return kxSnart(60);const t0=performance.now();let mer=0;
   const L=[...document.querySelectorAll('canvas.kx')].filter(e=>e.kx&&!e.kx.ferdig).map(e=>[e,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.bottom>-500&&r.top<innerHeight+500).sort((a,b)=>Math.abs(a[1].top)-Math.abs(b[1].top));
-  for(const[e]of L){if(performance.now()-t0>10){mer=1;break}if(!kxTegn(e))mer=50}
-  if(L.length)kxHold();if(mer&&kxFeil<3)kxSnart(mer);kxLever();
+  for(const[e]of L){if(performance.now()-t0>4){mer=1;break}if(!kxTegn(e))mer=50}
+  if(L.length)kxHold();if(mer&&!kxGitt())kxSnart(mer);kxLever();
 }
 /* ---------- Det levende kortet ---------- */
 // kxN er kortet under musa eller med fokus, på vei inn eller ut. kxO er det store obsidiankortet.
@@ -108,6 +110,6 @@ document.documentElement.addEventListener('pointerleave',()=>kxAv());
 // Kortet med fokus får det samme lyset, midt på.
 document.addEventListener('focusout',()=>{if(kxN?.fokus)kxAv()});
 document.addEventListener('focusin',e=>{const c=e.target.matches?.(':focus-visible')&&(e.target.closest('.kort')||e.target).querySelector(':scope>canvas.kx,:scope>.kort>canvas.kx');if(c){kxPaa(c,[.1,-.2]);if(kxN)kxN.fokus=true}else if(kxN?.fokus)kxAv()});
-document.addEventListener('scroll',()=>kxSnart(60),{capture:true,passive:true});addEventListener('resize',()=>kxSnart(100));addEventListener('focus',()=>kxSnart());
+document.addEventListener('scroll',()=>{kxRull=performance.now();kxSnart(60)},{capture:true,passive:true});addEventListener('resize',()=>kxSnart(100));addEventListener('focus',()=>kxSnart());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(kxN){kxLegg(kxN);kxN=null}kxO=null;cancelAnimationFrame(kxAf);kxAf=0;kxSlipp()}else kxSnart()});
 kxRolig.addEventListener('change',()=>kxSnart());
