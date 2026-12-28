@@ -11,14 +11,17 @@ const aiFarger=()=>{const G=store.aiforav?{}:store.aifor?.d||{},n=(Object.keys(s
 const aiFarge=w=>AIPAL[(aiFarger().get(w)??0)%AIPAL.length],aiMerke=w=>`<i class="aim" style="--f:${aiFarge(w)}">${ic(w?'folder':'terminal')}</i>`;
 /* ---------- Hentingen ---------- */
 // Bare mens siden vises og ingen spill er foran. core.js spør Claude Code selv høyst hvert 15. sekund.
+// Med 'stille' leses bare det som er nytt i loggene, så siden er klar når du åpner den.
+// Svarer ikke core.js innen AIVENT, sier siden det og prøver igjen, i stedet for å vente for alltid. Med «mer» er ikke alle loggene lest ennå, og resten hentes med en gang.
+const AIVENT=3e4;
 async function aiHent(meny){
-  if(aiHenter||!own||demo||meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||document.hidden||playing())return;aiHenter=true;const id=aiHer();aiSpurt=Date.now();
-  try{const o=JSON.parse(await desk.fs.readFile('ainaa:'+id));if(o.st==='spill')return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;if(JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
+  const stille=meny==='stille';if(aiHenter||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||!stille&&document.hidden||playing())return;aiHenter=true;const id=stille?'stille':aiHer();aiSpurt=Date.now();
+  try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;if(JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
   catch{if(!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{aiHenter=false}
 }
 setInterval(aiHent,6e3);
 // Tallet i menyen, «1 waits», trenger statusen også når en annen side vises. Den hentes bare når noe er skrevet i en logg den siste timen, MAYA er synlig og ingen spill er foran.
-setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(AINAA){AINAA=null;tegnMeny()}},6e4);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
+setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(!document.hidden||Date.now()-aiSpurt>3e5)aiHent('stille')},6e4);setTimeout(()=>{if(!AINAA)aiHent('stille')},1e4);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
 /* ---------- Hvor økta hører hjemme ---------- */
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. «Ferdig» finnes ikke, for det vet bare du. Uten sikker status sier vi aldri at den venter.
 function aiKol(r){
@@ -36,7 +39,7 @@ const aiNaarT=t=>key(t)===key(Date.now())?klok(t):`${lav(nearT(t))} ${klok(t)}`,
 const aiKnapp2=(r,k)=>acKan(r)&&!r.fast&&k==='vent'?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Chat</button>`:k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">${ic('arrow-right')}Answer</button>`:k==='jobb'||r.lever?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Open</button>`:`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('play')}Continue</button>`;
 const aiAgT=a=>a.e>a.s?aiTid((a.e-a.s)/6e4):'';
 function aiNaaFane(){
-  if(!own||demo||aiFeil||!AINAA)return`<section>${aiFeil?tomSide('terminal','MAYA couldn’t read the sessions','They are still counted under Projects and Time.'):!own||demo?tomSide('terminal','Only in the app','In the app on your PC, this shows every session in Claude Code and Codex.'):`<p class="m empty" role="status">Reading your sessions…</p>`}</section>`;
+  if(!own||demo||aiFeil||!AINAA)return`<section>${aiFeil?tomSide('terminal','MAYA couldn’t read the sessions','They are still counted under Projects and Time.'):!own||demo?tomSide('terminal','Only in the app','In the app on your PC, this shows every session in Claude Code and Codex.'):playing()?tomSide('terminal','MAYA waits until your game is in the background','Then your sessions show up here by themselves.'):'<p class="m empty" role="status">Reading your sessions…</p>'}</section>`;
   return ayNaa();
 }
 function aiRolig(K){
@@ -94,7 +97,7 @@ function aiAarFane(){
 const aiSky=()=>own?`<button class="bt" data-do="aigpt">${ic('logo-codex')}Open ChatGPT</button><button class="bt" data-do="aisky">${ic('cloud')}Cloud sessions</button>`:'',aiNyKnapp=()=>own?`<button class="bt bk" data-do="aiveny" id="aiveny">${ic('plus')}New session</button>`:'';
 function aiHoved(){
   const id=aiHer();if(id)return aiOktSide(id);const L=(AINAA?.L||[]).filter(r=>!ayFast(r)),n=k=>L.filter(r=>aiKol(r)===k).length,j=n('jobb'),v=n('vent'),tid=aiFane==='aitid',N=len(),e=pB(),a=e+N-1,O=tid?aiOkter(a,e):null,A=aiFane==='aipro'?aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()):null;
-  const under=aiFane==='ainaa'?!AINAA?`You have used AI for ${dur(iDag('c:AI'))} today`:j||v?[j&&`${fl(j,'session')} working`,v&&`${v===1?'one waits':`${v} wait`} for you`].filter(Boolean).join(', and '):'Nothing is working right now':tid?`You have used AI for ${dur(iDag('c:AI'))} today`:aiFane==='aisak'?'What is left to fix in your projects':aiFane==='aipro'?`${fl(A.length,'project')}, ${dur(add(A.map(p=>p.m||0)))}`:'What you built with AI this year';
+  const under=aiFane==='ainaa'?!AINAA?'':j||v?[j&&`${fl(j,'session')} working`,v&&`${v===1?'one waits':`${v} wait`} for you`].filter(Boolean).join(', and '):'Nothing is working right now':tid?`You have used AI for ${dur(iDag('c:AI'))} today`:aiFane==='aisak'?'What is left to fix in your projects':aiFane==='aipro'?`${fl(A.length,'project')}, ${dur(add(A.map(p=>p.m||0)))}`:'What you built with AI this year';
   return['AI',under,tid?pcPeriode():aiFane==='aisak'?'':aiFane==='aipro'&&own&&!demo?aiNyKnapp().replace('bt bk','bt')+`<button class="bt bk" data-do="npny">${ic('plus')}New project</button>`:aiFane==='ainaa'&&!demo?aiSky()+aiNyKnapp():aiNyKnapp(),`<nav class="fnr pcfn" aria-label="Pages in AI">${Object.entries(AIFANER).map(([k,[t,i]])=>`<button data-do="aifane" data-id="${k}" aria-pressed="${aiFane===k}">${ic(i)}${t}</button>`).join('')}</nav>`+(tid?aiTidFane(a,e,O)+aiTidDel(a,e):aiFane==='aipro'?aiProFane():aiFane==='aiaar'?aiAarFane():aiFane==='aisak'?aySakFane():aiNaaFane())];
 }
 const AISDO={aifane:k=>{aiFane=k;skLukk();aiFlere.clear();if(location.hash==='#ai')draw();else location.hash='ai';aiHent();skHent()},aiflere:k=>{aiFlere.has(k)?aiFlere.delete(k):aiFlere.add(k);draw()},aisort:k=>{aiSort=k;draw()},aigraf:k=>{aiGraf=k;draw()},aifort:id=>acApne(id),aiapne:id=>aiGjor(id,'mappe'),

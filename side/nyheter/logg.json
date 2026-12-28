@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.96.1",
+  "n": [],
+  "r": [
+   "The AI page could stay on “Reading your sessions” for good when Claude Code didn’t answer. Now it shows your sessions within seconds and says so if something is wrong",
+   "Right after an update, the newest sessions show first while the rest are read"
+  ],
+  "med": [],
+  "d": "2026-12-28T02:33Z"
+ },
+ {
   "v": "0.96.0",
   "n": [
    "The menu has two columns: Home, Play, PC, AI and Stats at the edge, and the pages of each one next to it",
