@@ -33,7 +33,7 @@ function tpLes(id){
   if(id.startsWith('tn:'))return tpTornTall(id.slice(3));
   if(id.startsWith('g:')){const n=id.slice(2),SK=skjulteNavn();if(SK.has(likt(n))||!gqSpill().includes(n))return null;const e=gqEnergi(n);if(!e)return null;return{n:`${esc(e.navn)}, ${esc(vis(n))}`,kort:esc(e.navn),i:ico(n),til:'#gacha',...(e.v===null?{v:'–',graa:true,s:'Type how much you have in Gacha'}:{v:nf(e.naa),m:nf(e.tak),p:e.tak?Math.min(100,e.naa/e.tak*100):0,s:e.naa>=e.tak?'Full':`Full ${e.full-Date.now()<864e5?'at '+klok(e.full):nearT(e.full)}`})}}
   if(id==='coins'){if(utfSkjult('market'))return null;return{n:'Game Market, in all',v:mtal(verdi(kurser())),i:ic('coins'),f:'bl',til:'#challenges/market'}}
-  if(id==='jobb'||id==='vent'){const n=(AINAA?.L||[]).filter(r=>aiKol(r)===id&&(id==='vent'||!ayFast(r))).length;return{n:id==='jobb'?'AI sessions working':'AI waiting for you',v:id==='jobb'?`${n} working`:`${n} waiting`,i:ic(id==='jobb'?'sparkles':'hand'),f:id==='jobb'?'li':'or',til:'#ai'}}
+  if(id==='jobb'||id==='vent'){const n=(AINAA?.L||[]).filter(r=>!ayFast(r)&&(id==='vent'?aiVenter(r):aiKol(r)===id)).length;return{n:id==='jobb'?'AI sessions working':'AI waiting for you',v:id==='jobb'?`${n} working`:`${n} waiting`,i:ic(id==='jobb'?'sparkles':'hand'),f:id==='jobb'?'li':'or',til:'#ai'}}
   if(id==='sanger')return{n:'Songs today',v:nf(lyDag(key(Date.now())).length),i:ic('music'),f:'li',til:'#musikk'};
   if(id==='cpu'||id==='gpu'){const v=id==='cpu'?perf?.c:perf?.g;return{n:id==='cpu'?'Processor':'Graphics card',v:Number.isFinite(v)?`${Math.round(v)}%`:'–',i:ic(id==='cpu'?'cpu':'gauge'),f:'tu',til:'#pc-tid',graa:!Number.isFinite(v)}}
   const x=ltLes(id);return x&&{...x,f:{rekke:'or',lengst:'bl',kort:'li'}[id]||'bl'};

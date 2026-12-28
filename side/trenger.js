@@ -12,7 +12,7 @@ const nxtGacha=h=>nxtSamle(gqOppgaver().map(o=>[o,h==='d'?o.dag:o.uke]).filter((
   L=>({id:h==='d'?'daglig':'ukentlig',i:nxtIkon('star','or'),T:`${h==='d'?'Dailies':'Weeklies'} left in ${L.length} games`,s:nxtNavn(L.map(x=>vis(x.n))),v:L[0].v,k:['See them','nxtaapne','gacha']}));
 const NXKILDER=[
   ['feil','Problems','When MAYA can’t track or save',()=>(store.varsler||[]).filter(v=>v.t==='feil'&&['maaling','lagre','kopi','opptak'].includes(v.id)).map(v=>({id:'feil-'+v.id,i:nxtIkon('triangle-alert','ro'),T:v.T,s:v.s,v:0,k:['Fix','vgjor',v.id]}))],
-  ['ai','AI sessions','When one waits for an answer',()=>nxtSamle((AINAA?.L||[]).filter(r=>!ayFast(r)&&aiKol(r)==='vent').map(r=>({id:'ai-'+r.id,i:ayLogo(r.id),T:aiTit(r),raa:true,s:aiStatT(r,'vent'),v:1,k:['Open session','nxtaapne','ai/'+r.id]})),L=>({id:'ai',i:nxtIkon('hand','or'),T:`${L.length} AI sessions wait for you`,s:'',v:1,k:['See them','nxtaapne','ai']}))],
+  ['ai','AI sessions','When one waits for an answer',()=>nxtSamle((AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).map(r=>({id:'ai-'+r.id,i:ayLogo(r.id),T:aiTit(r),raa:true,s:aiStatT(r,aiKol(r)),v:1,k:['Open session','nxtaapne','ai/'+r.id]})),L=>({id:'ai',i:nxtIkon('hand','or'),T:`${L.length} AI sessions wait for you`,s:'',v:1,k:['See them','nxtaapne','ai']}))],
   ['torn','Torn','Full bars and organized crime',()=>{
     if(!tnHar||!tnD)return[];const E=tnEst(tnD),F=E.hjemme?TNBAR.filter(([k])=>tnPaa(k)&&E.B[k]&&E.B[k].c>=E.B[k].x).map(x=>x[1]):[],L=[];
     if(F.length)L.push(`${ogListe(F.map((n,i)=>i?n.toLowerCase():n))} ${F.length>1?'are':'is'} ready`);if(E.ocKlar&&tnPaa('oc'))L.push('Your organized crime is ready');
@@ -35,9 +35,9 @@ function nxtSide(){
   const L=nxtRader(),V=nxtAlle?L:L.slice(0,NXMAKS);
   return['Next','','',L.length?`<section class="nxtl">${V.map(nxtRad).join('')}${L.length>V.length?`<button class="bt flere" data-do="nxtalle">Show ${L.length-V.length} more</button>`:''}</section>`:`<section>${tomSide('check','Nothing needs you','')}</section>`];
 }
-// På Overview: de tre øverste. Er det ingenting, er det ikke noe felt.
+// På Overview: de tre øverste. Dailies og weeklies har sin egen rad (dagrad.js). Er det ingenting, er det ikke noe felt.
 function nxtFelt(){
-  if(nxtS().over===false||oppRed)return'';const L=nxtRader();if(!L.length)return'';
+  if(nxtS().over===false||oppRed)return'';const L=nxtRader().filter(r=>!/^(daglig|ukentlig)/.test(r.id));if(!L.length)return'';
   return`<section class="nxtl" aria-label="Next">${L.slice(0,3).map(nxtRad).join('')}${L.length>3?`<a class="bt flere" href="#next">Show all ${L.length}</a>`:''}</section>`;
 }
 const nxtLagre=o=>{store.nxt={...nxtS(),...o};if(loaded)save();draw()};

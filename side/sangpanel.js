@@ -1,7 +1,7 @@
 /* Music, Songs: sangen åpnet ved siden av. Coveret åpner panelet, navnet går til siden, og raden spiller som før. Skallet, pilene og tastene ligger i sidepanel.js. Settes inn foran start.js av build.py. */
 let spSang='',spListe=[];const spId=s=>JSON.stringify([s.t,s.a,s.al||'']);
 // Coveret er en egen knapp på raden. Ikonet av et panel kommer når du peker på det.
-const spBilde=s=>s.a?`<button class="spcv" data-do="spapne" data-id="${esc(spId(s))}" aria-label="Show details for ${esc(s.t)}" title="Show details" aria-expanded="${spSang===spId(s)}">${omsl(s.a,s.al)}<i>${ic('panel-right')}</i></button>`:omsl(s.a,s.al);
+const spBilde=s=>s.a?`<button class="spcv" data-do="spapne" data-id="${esc(spId(s))}" aria-label="Show details for ${esc(s.t)}" title="Show details" aria-expanded="${spSang===spId(s)}">${omsl(s.a,s.al||s.t)}<i>${ic('panel-right')}</i></button>`:omsl(s.a,s.al||s.t);
 // Er sangen den som er i gang i Spotify, setter knappen den på pause eller fortsetter der den var. Ellers starter den sangen.
 const spSpill=x=>MUS?.k[1]&&sangNaa(x.a,x.t)?`<button class="bt spb" data-do="muspause">${MUS.s==='spiller'?ic('pause')+'Pause':ic('play')+'Play'}</button>`:lstKan()?`<button class="bt spb" data-do="lstsang" data-id="${lstData(x)}">${lstIk(x)}Play</button>`:'',sangMusNk=()=>MUS?[MUS.s,MUS.a,MUS.t].join('\n'):'';
 // Tallene gjelder alt du har hørt, som på siden for sangen, også når listen viser én måned.
