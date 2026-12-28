@@ -50,7 +50,7 @@ function cnOppgjor(K,nå){
 // Nivået og kampen, sammen med de andre varslene. Første gang sies ingenting om nivåer du alt har.
 let cnSist=0;
 function coinsSjekk(nå=Date.now()){
-  if(demo||!loaded||nå-cnSist<3e4&&nå>=cnSist)return;cnSist=nå;if(!handler().length&&!store.maya){if(!store.ldr&&age()>=0){store.ldr={t:key(dayAt(ldrFra())),p:0,m:key(nå).slice(0,7)};save()}return}
+  if(demo||!loaded||nå-cnSist<3e4&&nå>=cnSist)return;cnSist=nå;if(!handler().length&&!store.maya){if(!store.ldr&&age()>=0){store.ldr={t:key(dayAt(ldrFra())),r:nå,p:0,m:key(nå).slice(0,7)};save()}return}
   const K=kurser();cnOppgjor(K,nå);ldrSjekk(K,nå);const før=store.borstopp,t=Math.round(cnTopp(K)*100)/100;if(t<=(før||0))return;store.borstopp=t;dirty=true;
   const i=CNIVA.findLastIndex(n=>t>=n[1]);if(før&&i>0&&før<CNIVA[i][1]){varsle('utfordring',{id:'niva'+i,T:`You are now a ${CNIVA[i][0]}`,s:`You reached ${mtal(CNIVA[i][1])} coins`,k:['Show','cnniva']});save()}
 }

@@ -1,0 +1,18 @@
+--- a/src/arch/qwen3_asr/model.cpp
++++ b/src/arch/qwen3_asr/model.cpp
+@@ -381,6 +381,7 @@
+     out_ids.push_back(ct.im_start);
+     out_ids.push_back(ct.role_system);
+     out_ids.push_back(ct.newline);
++    out_ids.push_back(151684);  // Nordlyd: behold spraaket som snakkes
+     out_ids.insert(out_ids.end(), system_ids.begin(), system_ids.end());
+     out_ids.push_back(ct.im_end);
+     out_ids.push_back(ct.newline);
+@@ -483,6 +484,7 @@
+     { "nl",  "Dutch"      },
+     { "sv",  "Swedish"    },
+     { "da",  "Danish"     },
++    { "nb",  "Norwegian"  },
+     { "fi",  "Finnish"    },
+     { "pl",  "Polish"     },
+     { "cs",  "Czech"      },

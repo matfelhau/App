@@ -17,7 +17,7 @@ function milepaeler(){
   const L=milSlipp(),S=samling(),ÅR=new Map(aarets().map(x=>[x.n,x])),d=Math.min(28,age()+1);if(d<14)return L.length?L.sort((a,b)=>a.dager-b.dager):null;const legg=(o)=>L.push({...o,dager:o.dato?until(o.dato):null});
   // Alle spillene til sammen, til neste hele hundre timer.
   const sum=add(S.map(x=>x.m)),spd=span(d-1,0,'c:Spill')/d,mål=rundeTimer(Math.round(sum)/60)*60;
-  if(sum>=60)legg({id:'alt',i:'clock',h:'bl',T:`${nf(mål/60)} hours of games`,kort:`${nf(mål/60)} hours`,hva:'All games',s:`You are at ${nf(Math.floor(sum/60))} hours, and you play about ${dur(spd)} a day.`,igjen:dur(mål-Math.round(sum)),p:sum/mål*100,dato:spd>=1&&milNylig('')?jFramme(Math.ceil((mål-sum)/spd),[]):''});
+  if(sum>=60)legg({id:'alt',i:'clock',h:'bl',T:`${nf(mål/60)} hours of games`,kort:`${nf(mål/60)} hours`,hva:'All games',igjen:dur(mål-Math.round(sum)),p:sum/mål*100,dato:spd>=1&&milNylig('')?jFramme(Math.ceil((mål-sum)/spd),[]):''});
   // Dager på rad. Datoen er sikker så lenge du spiller hver dag.
   const[st,best]=streak();if(st>=3){const base=mins(0,'c:Spill')>=1?0:-1,til=n=>key(dayAt(-(n-st)-base-0)),n=MILDAGER.find(x=>x>st);if(n&&n!==best+1)legg({id:'rad',i:'flame',h:'or',T:`${n} days in a row`,kort:`${n} days in a row`,hva:'Day streak',s:`You are on ${st}, and it counts as long as you play every day.`,igjen:fl(n-st,'day'),p:st/n*100,dato:til(n)});if(best>st)legg({id:'rekord',i:'flame',h:'or',T:'Longest day streak ever',kort:'Longest streak ever',hva:`${best+1} days in a row`,s:`Your record is ${best} days, you are on ${st}.`,igjen:fl(best+1-st,'day'),p:st/(best+1)*100,dato:til(best+1)})}
   for(const x of S){
@@ -44,6 +44,6 @@ function snartSide(){
   const dager=milV==='5'?35:until(`${år}-12-31`),D=L.filter(x=>x.dager!==null),inn=D.filter(x=>x.dager<=dager),f=D[0],[vist,linje]=milLinje(inn,dager),bred=($('main').clientWidth||900)>=720,rest=L.filter(x=>!(bred&&vist.includes(x))&&x!==f);
   return[...topp,kortVelger('snart')+knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${f.slipp?tilSpill(f.n,esc(f.T)):esc(f.T)}</h2><p class="m">${esc(f.s)}</p></div>${milIko(f)}</section>`:'')+
     (bred&&inn.length?`<section>${hdr(milV==='5'?'The next 5 weeks':`Until the end of ${år}`,'')}${linje}</section>`:'')+
-    (rest.length?`<section>${hdr('Further ahead','At the pace of the last 4 weeks')}${rest.slice(0,milV==='5'?8:20).map(x=>`<div class="mlr">${milIko(x)}<div><b class="el">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${x.slipp?'You follow this game':esc(x.igjen)+' left'}</span></div>${x.slipp?'<i></i>':bar(x.p)}<b>${x.dato?milNår(x):'<span class="m">Not played lately</span>'}</b></div>`).join('')}</section>`:'')];
+    (rest.length?`<section>${hdr('Further ahead')}${rest.slice(0,milV==='5'?8:20).map(x=>`<div class="mlr">${milIko(x)}<div><b class="el">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${x.slipp?'You follow this game':esc(x.igjen)+' left'}</span></div>${x.slipp?'<i></i>':bar(x.p)}<b>${x.dato?milNår(x):'<span class="m">Not played lately</span>'}</b></div>`).join('')}</section>`:'')];
 }
 const MILDO={milv:k=>{milV=k;draw()}};
