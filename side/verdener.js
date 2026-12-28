@@ -28,7 +28,8 @@ function mcKopier(kjente){
     F.get(v.f).push([id,v])
   }
   for(const L of F.values())if(L.length>1){
-    L.sort((a,b)=>kjente.has(b[0])-kjente.has(a[0])||!!a[1].kp-!!b[1].kp||(a[1].m||0)-(b[1].m||0));
+    // En kjent kopi kan være kilde, men får aldri plassen til originalen ved mappebytte.
+    L.sort((a,b)=>Number(!!a[1].kp)-Number(!!b[1].kp)||kjente.has(b[0])-kjente.has(a[0])||(a[1].m||0)-(b[1].m||0));
     // To nye kopier lest samtidig kan ha fått hver sin fremdrift siden forrige lesing.
     const kilder=L.filter(([id])=>kjente.has(id));
     for(const [,v] of L.slice(1)){
@@ -71,7 +72,7 @@ function mcInn(r){
     if(!mcObj(o)||typeof o.id!=='string')continue;const w=mcRensV({...o,l:nå});let g=MC.v[o.id];
     // Ligger det en annen verden i mappen nå, beholdes den gamle for seg selv. Er mappen flyttet, eller hentet tilbake, kjennes verdenen på datoen.
     let hva=g?.tall&&w.tall?mcHva(w,g):'',kopiAv=false;if(hva==='ny'||hva==='annen'){let k=o.id+'~'+(g.f||g.t);while(MC.v[k])k+='1';g.bort=nå;mcNokkel(o.id,k);g=undefined}
-    if(!g&&w.tall&&(w.f||w.m)){const L=Object.entries(MC.v).filter(([,v])=>v.tall&&(w.f&&v.f?v.f===w.f:w.m&&v.m===w.m&&w.tall.t>=v.tall.t)),gml=L.filter(([k])=>!ute.has(k)).sort((a,b)=>(b[1].tall.t<=w.tall.t)-(a[1].tall.t<=w.tall.t)||Math.abs(w.tall.t-a[1].tall.t)-Math.abs(w.tall.t-b[1].tall.t))[0];if(gml){mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
+    if(!g&&w.tall&&(w.f||w.m)){const L=Object.entries(MC.v).filter(([,v])=>v.tall&&(w.f&&v.f?v.f===w.f:w.m&&v.m===w.m&&w.tall.t>=v.tall.t)),gml=L.filter(([k])=>!ute.has(k)).sort((a,b)=>(b[1].tall.t<=w.tall.t)-(a[1].tall.t<=w.tall.t)||Math.abs(w.tall.t-a[1].tall.t)-Math.abs(w.tall.t-b[1].tall.t))[0];if(gml){if(kjente.delete(gml[0]))kjente.add(o.id);mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
     if(w.feil||!w.tall){if(g){if(w.feil!=='tom')g.feil=w.feil}else if(w.feil==='gammel'||w.feil==='feil')MC.v[o.id]={n:w.n,t:0,l:nå,feil:w.feil};continue}
     const S=mcOkt(w.t),kjent=new Set((g?.adv||[]).map(a=>a[0])),nye=w.adv.filter(a=>!kjent.has(a[0])).map(a=>a[0]).slice(0,60);
     if(g?.j)w.j=g.j;if(g?.kp)w.kp=1;

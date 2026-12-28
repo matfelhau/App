@@ -23,4 +23,10 @@ const A=w('a',5000),B=w('b',5300),C=w('c',5300);
  a.deepEqual(les([B]),[5300,5300]);
  a.deepEqual(les([w('b',5400)]),[5400,5400])
 }
+{
+ // Å flytte originalen mens en kopi står igjen, gir ikke en ny kopi.
+ const les=start();les([A]);les([A,B]);
+ a.deepEqual(les([w('d',5010),B]),[5310,5310]);
+ a.deepEqual(les([B,w('d',5010),C]),[5310,5310])
+}
 console.log('OK: kopi av kopi, søsken, slettet kilde, ny lesing og tall per blokk')
