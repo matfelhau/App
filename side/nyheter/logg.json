@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.92.0",
+  "n": [
+   "The menu has two columns: Home, Play, PC, AI and Stats at the edge, and the pages of each one next to it",
+   "Hide the list with the arrow at the bottom of the menu, and only the five icons stay. In a smaller window it hides by itself, so the page gets more room",
+   "Game Market works more like a real market from midnight: prices follow your own habits, and they move by themselves all day, so buying at the right moment counts",
+   "Game Market: a week off costs nothing, prices only fall slowly when you have stopped playing a game, and new games start at 20 coins",
+   "Your coins, shares and trades are the same as before",
+   "Overview names both Claude Code and Codex when they worked on the same project while you were away"
+  ]
+ },
+ {
   "v": "0.88.0",
   "n": [
    "Game Market: Today is a living graph like the short ones, and 1 and 5 minutes can be shown as candlesticks",
