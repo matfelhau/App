@@ -51,7 +51,7 @@ function stsTid(n,D){
 }
 /* ---------- Sessions ---------- */
 // Minutter etter midnatt da økta begynte, og lengden på klokka. Natten går til kl. 05, som i Sessions.
-const stsKl=x=>{const d=new Date(x.s);return d.getHours()*60+d.getMinutes()},stsNatt=(x,fra)=>{const a=stsKl(x);return a<300||a+(x.e-x.s)/6e4>fra},stsMorgen=x=>{const a=stsKl(x);return a>=300&&a<720};
+const stsKl=x=>{const d=new Date(x.s);return d.getHours()*60+d.getMinutes()},stsNatt=(x,time)=>{const d=new Date(x.s);return d.getHours()<5||x.e>d.setHours(time,0,0,0)},stsMorgen=x=>{const a=stsKl(x);return a>=300&&a<720};
 const stsPauser=x=>Array.isArray(x.b)?x.b:[],stsPauset=x=>add(stsPauser(x).map(([a,b])=>Math.max(0,b-a)))/6e4;
 function stsOkter(n,D){
   const S=gameSess().filter(x=>!n||x.n===n),R=[];
@@ -62,7 +62,7 @@ function stsOkter(n,D){
     R.push({id:'okt-snitt',navn:'Average session',v:snitt(S),f:'tid',uke:snitt(U)??undefined,siden,mnd:mnd(snitt)});
     R.push({id:'lengst',navn:'Longest session',v:topp.m,f:'tid',uke:Math.max(0,...U.map(x=>x.m)),siden,naar:{k:dag(topp),...(n?{}:{n:topp.n})},mnd:mnd(L=>stsRekord(stsStoerst(L,x=>x.m),x=>x.m,dag,hvem)),gaa:eoAdr(topp),sok:'record'});
     antall('korte','Under five minutes',x=>x.m<5&&!pagar(x),'short closed quickly');
-    antall('sent','Past 22:00',x=>stsNatt(x,1320),'late evening night');antall('natt','Past midnight',x=>stsNatt(x,1440),'late night');antall('morgen','Before noon',stsMorgen,'early morning');
+    antall('sent','Past 22:00',x=>stsNatt(x,22),'late evening night');antall('natt','Past midnight',x=>stsNatt(x,24),'late night');antall('morgen','Before noon',stsMorgen,'early morning');
     // Pausene har vært med siden den første økta som har listen, også når den er tom.
     const P=S.filter(x=>Array.isArray(x.b));if(P.length){const pf=dag(P[0]),pu=P.filter(x=>x.s>=u);R.push({id:'pauser',navn:'Breaks in sessions',v:add(P.map(x=>stsPauser(x).length)),f:'tall',uke:add(pu.map(x=>stsPauser(x).length)),pluss:true,siden:pf},{id:'pausetid',navn:'Time on breaks',v:add(P.map(stsPauset)),f:'tid',uke:add(pu.map(stsPauset)),pluss:true,siden:pf})}
   }
