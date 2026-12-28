@@ -13,6 +13,7 @@ const svake=(R,S)=>maal.evaluate(async([R,S])=>{const D=[];for(const s of S){con
 const G=['Valheim','Hades II'],nu=NAA;let funnet=0;
 for(const tema of['light','dark'])for(const w of[1400,700]){const p=await bib({theme:tema,gacha:G.map(n=>({n})),sess:[{n:'Valheim',s:nu-9e6,e:nu-54e5,m:60},{n:'Hades II',s:nu-5e6,e:nu-32e5,m:30}]},sett('hvit'),w);await p.setViewportSize({width:w,height:3200});await p.emulateMedia({reducedMotion:'reduce'}); // toppen i Library bytter ellers spill mens det måles
 
+ if(!VIS.length&&w===1400&&tema==='light')SIDER.push('okt/'+(nu-9e6)+'/Valheim');
  for(const s of SIDER){await p.evaluate(s=>location.hash=s,s);await p.vent();await p.vent();const R=await tekster(p),st=await p.addStyleTag({content:'main *{color:transparent!important;text-shadow:none!important;caret-color:transparent!important}main .bt svg,main svg.i{opacity:0!important}'}),S=[];for(const t of['hvit','mork','uro'])S.push(await under(p,t));await st.evaluate(e=>e.remove());const K=await svake(R,S);funnet+=K.length;ok(s+' '+tema+' '+w+': '+K.length+' tekster over bilde kan leses',K.every(k=>k[1]>=k[3]),K.filter(k=>k[1]<k[3]).slice(0,12).map(k=>k.join(' | ')).join('\n     '));if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/'+s.replace('/','-')+'-'+tema+w+'.png'})}await p.close()}
 if(!VIS.length)ok('prøven finner tekst over bilder',funnet>30,funnet);
 ok('ingen feil på siden',!errs.length,errs.join('\n'));console.log(pass,'ok',fail,'feil');await b.close();process.exit(fail?1:0)`;

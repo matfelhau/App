@@ -24,9 +24,9 @@ function enOktSide(){
   const x=eoHer();if(!x||x.m<1)return['Session','','',`<section>${tomSide('history','This session is gone','It was deleted, or changed into another one.')}</section>`];
   const g=medNavn(x.n),na=pagar(x),t=eoTall(x),spill=startValg(g).find(v=>v[0]==='play'),en=t.E.length<2;if(en)eoMot='';if(eoMot==='lengst'&&eoLengst(t,x)===x)eoMot=t.forrige?'før':'';if(eoMot==='før'&&!t.forrige)eoMot='';prSe(g);
   const B=own?(hentSkjerm(3e5),eoBilder(x)):[];if(own){SBV=B;SBB=sbBunker(B)}VIST.set(g.id,g);
-  return[`${vis(x.n)}, ${dur(x.m).replace(/ /g,'\u00a0')}`,maa(`${eoDagNavn(x)}, ${eoKl(x)}`),
+  return[`${vis(x.n)}, ${dur(x.m).replace(/ /g,'\u00a0')}`,'',
     `${en?'':`<button class="bt" data-do="eomot" data-id="${eoMot?'':t.forrige?'før':'lengst'}" aria-pressed="${!!eoMot}">${ic(eoMot?'x':'versus')}${eoMot?'Close':'Compare'}</button>`}${spill&&!na?`<button class="bt bk" data-do="kortspill" data-id="${esc(x.n)}">${ic('play')}${spill[1]==='Play'?'Play again':spill[1]}</button>`:''}<button class="bt ikon" data-do="eomer" aria-label="More" title="More">${ic('ellipsis')}</button>`,
-    `<section class="fsh eoh" data-okt="${mid(x)}">${B.length?`<span class="bi sbk" data-sb="${esc(B[0].id)}"><i>${ic('image')}</i></span>`:spillPynt(g)}</section>`+(eoMot?eoSammen(x,t):eoVanlig(x,t,B,na))];
+    `<section class="fsh eoh" data-okt="${mid(x)}">${B.length?`<span class="bi sbk" data-sb="${esc(B[0].id)}"><i>${ic('image')}</i></span>`:spillPynt(g)}<p class="fshp">${esc(`${eoDagNavn(x)}, ${eoKl(x)}`)}</p></section>`+(eoMot?eoSammen(x,t):eoVanlig(x,t,B,na))];
 }
 function eoVanlig(x,t,B,na){
   const P=eoPrest(x),A=eoAapent(x),pst=t.dag?Math.round(x.m/t.dag*100):100,N=nyttIOkta(x),L=[...(N.ramme?[['layers',`${N.ramme[0]} frame`,`${esc(vis(x.n))} passed ${N.ramme[1]} hours`]]:[]),...(N.rekord?[['timer','Your longest so far',`The longest was ${dur(N.best)}`]]:[])];
