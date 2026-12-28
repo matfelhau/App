@@ -110,7 +110,7 @@ function toSide(){
   const U=buckets('u').filter(b=>b.b<=alder),M=U.map(b=>V.map(n=>Math.round(span(b.a,b.b,'a:'+n))));
   const sk=cmSkille(V,alder),d7=Math.min(7,alder+1);
   return hode(cmNaa(V)+cmRad(V)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${cmKort('Longest session',TA[0].l,TA[1].l,d,F)}${cmKort('Average session',TA[0].s,TA[1].s,d,F)}</div>`+
-  two(graf,cmUker(V,F,U,M))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder));
+  (alder<6?`<section>${hdr('Hours per week and Weeks won',`Show up after a week of tracking, ${(d=>d===1?'tomorrow':`in ${d} days`)(6-alder)}`)}</section>`:two(graf,cmUker(V,F,U,M)))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder));
 }
 /* ---------- Blant Your graphs ---------- */
 // Et par viser hvor mange uker hvert spill vant. Tre eller fire viser timene per uke. Hvem som ledet, er et eget kort.
