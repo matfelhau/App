@@ -26,7 +26,7 @@ function verdenStart(idag=key(Date.now())){
   }
   // Returen er allerede med i musemålingen. Legg den aldri til på nytt.
   const snudd=Math.max(0,verdenVei(idag,verdenMus).m/10-REISE);
-  (store.norge||={}).verden={fra:idag,snudd:Math.round(snudd*100)/100};dirty=true;
+  (store.norge||={naer:false}).verden={fra:idag,snudd:Math.round(snudd*100)/100};dirty=true;
 }
 // Spill, redigering og AI i forgrunnen måles allerede i minutter.
 // Agentene i bakgrunnen får bare tid mens et annet program er i bruk.
