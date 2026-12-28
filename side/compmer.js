@@ -38,7 +38,7 @@ const cmRamme=(B,hva,n,F)=>B?.hva===hva?`<span class="csk ${B.i>n/2?'h':''}" sty
 /* ---------- Dagen ledelsen snudde ---------- */
 function cmSnuBoks(e){
   const[k,j]=e.dataset.cmsn.split('|').map(Number),V=toValgt();if(!V)return'';const a=+dayAt(k),t=+dayAt(k-1),S=gameSess().filter(s=>V.includes(s.n)&&s.s>=a&&s.s<t).slice(0,6),L=ledelse(V),i=L?L.k0-k:-1,d=L?.D[0][i]===undefined?0:Math.abs(L.D[0][i]-L.D[1][i]);
-  return`<h6>${fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})}</h6>${S.map(s=>`<div class="ttr">${ico(s.n)}<span>${klok(s.s)} to ${klok(s.e)}</span><b>${dur(s.m)}</b></div>`).join('')||V.map(n=>`<div class="ttr">${ico(n)}<span class="el">${esc(vis(n))}</span><b>${dur(mins(k,'a:'+n))}</b></div>`).join('')}<p class="m">${esc(vis(V[j]))} went ${d>=1?dur(d)+' ahead':'past'} that day</p>`;
+  return`<h6>${fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})}</h6>${S.map(s=>`<div class="ttr">${ico(s.n)}<span>${klok(s.s)} to ${klokE(s)}</span><b>${dur(s.m)}</b></div>`).join('')||V.map(n=>`<div class="ttr">${ico(n)}<span class="el">${esc(vis(n))}</span><b>${dur(mins(k,'a:'+n))}</b></div>`).join('')}<p class="m">${esc(vis(V[j]))} went ${d>=1?dur(d)+' ahead':'past'} that day</p>`;
 }
 TITT.push(['[data-cmsn]',0,cmSnuBoks,e=>'snu'+e.dataset.cmsn]);
 /* ---------- Kurvene: timer eller egen skala, og en kurve du kan skyve ---------- */

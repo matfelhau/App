@@ -3,7 +3,7 @@
 let eoMot='',eoVelg=false,eoRad='siste',eoDagen='';
 const eoAdr=x=>`okt/${x.s}/${encodeURIComponent(x.n)}`,eoGaa=x=>{if(x)location.hash=eoAdr(x)};
 function eoHer(){const[,s,...R]=location.hash.slice(1).split('/');let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return store.sess.findLast(x=>x.s===+s&&x.n===n&&catOf(n)==='Spill')}
-const eoDagNavn=x=>fmt(x.s,{weekday:'long',day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),eoKl=x=>`${klok(x.s)}–${pagar(x)?'now':klok(x.e)}`;
+const eoDagNavn=x=>fmt(x.s,{weekday:'long',day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),eoKl=x=>`${klok(x.s)}–${pagar(x)?'now':klokE(x)}`;
 /* ---------- Det som hører til økta ---------- */
 // Prestasjonene følger klokkeslettet sitt. De sorteres én gang per henting.
 const EOP=new WeakMap;
@@ -79,7 +79,7 @@ function eoSlaaSammen(x,stille){
 function eoDelVindu(x){
   const T=Math.floor((x.e-x.s)/6e4),til=v=>x.s+v*6e4;if(x.m<2||T<2)return say('This session is too short to split.');
   $('dlg').innerHTML=`<form id="eod" class="eod" style="--q:${spillfarge(x.n)}"><h2>Split ${esc(vis(x.n))}</h2><p class="m">Drag the mark. Your hours stay the same.</p><input type="range" min="1" max="${T-1}" step="1" value="${Math.max(1,Math.round(T/2))}" aria-label="Where to split"><div class="eoe"><div><b></b><span class="m"></span></div><div><b></b><span class="m"></span></div></div><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Split</button></div></form>`;
-  const f=$('eod'),r=f.querySelector('input'),[a,b]=f.querySelectorAll('.eoe>div'),vis2=()=>{const t=til(+r.value),D=eoDeler(x,t);a.firstChild.textContent=`${klok(x.s)}–${klok(t)}`;b.firstChild.textContent=`${klok(t)}–${klok(x.e)}`;a.lastChild.textContent=dur(D[0]);b.lastChild.textContent=dur(D[1]);r.style.setProperty('--p',(r.value-1)/Math.max(1,T-2)*100+'%');r.setAttribute('aria-valuetext',`${dur(D[0])} and ${dur(D[1])}`);f.querySelector('.bk').disabled=D[0]<1||D[1]<1};
+  const f=$('eod'),r=f.querySelector('input'),[a,b]=f.querySelectorAll('.eoe>div'),vis2=()=>{const t=til(+r.value),D=eoDeler(x,t);a.firstChild.textContent=`${klok(x.s)}–${klok(t)}`;b.firstChild.textContent=`${klok(t)}–${klokE(x)}`;a.lastChild.textContent=dur(D[0]);b.lastChild.textContent=dur(D[1]);r.style.setProperty('--p',(r.value-1)/Math.max(1,T-2)*100+'%');r.setAttribute('aria-valuetext',`${dur(D[0])} and ${dur(D[1])}`);f.querySelector('.bk').disabled=D[0]<1||D[1]<1};
   r.oninput=vis2;f.onsubmit=e=>{e.preventDefault();const t=til(+r.value);$('dlg').close();eoDelOkt(x,t)};vis2();if(!$('dlg').open)$('dlg').showModal();r.focus();
 }
 /* ---------- Merket på en økt i listen ---------- */

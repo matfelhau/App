@@ -1,13 +1,14 @@
 /* Arcade (het Challenges til 0.96.0, og adressen er fortsatt #challenges): siden som viser alle utfordringene, fanene og rekkefølgen deres, og reglene bak spørsmålstegnet. Settes inn foran start.js av build.py. */
-// store.utf={r: rekkefølgen, av: de som er skjult}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
+// store.utf={r: rekkefølgen, av: de som er skjult, v: 1 når den er lagret etter at Fantasy ble lagt bort}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
 const UFALLE=['boss','norge','krig','market','league','fantasy'],UFIKON={boss:'swords',krig:'flag',alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={boss:'bl',krig:'bl',norge:'bl',market:'gr',league:'or',fantasy:'li'};
 let ufFra='',ufX=null;
 // Er vinduet smalt, rulles raden til fanen som er åpen. Ruller du den selv, blir den stående der.
 const ufRull=()=>{const f=document.querySelector('.ufr .fnr'),b=f?.querySelector('[aria-pressed=true]');if(!f||f.scrollWidth<=f.clientWidth)return;f.scrollLeft=ufX??Math.max(0,b.parentElement.offsetLeft-f.offsetLeft-50);f.onscroll=()=>{ufX=f.scrollLeft}};
-function utfOppsett(){const o=store.utf&&typeof store.utf==='object'?store.utf:{},L=x=>[...new Set(Array.isArray(x)?x:[])].filter(k=>UFALLE.includes(k)),r=L(o.r),av=L(o.av);return{r:[...r,...UFALLE.filter(k=>!r.includes(k))],av:av.length<UFALLE.length?av:av.slice(1)}}
+// Fantasy er lagt bort (Mathias, 28.12.2026), til den slås på i Settings. Den regnes videre av utflogg.
+function utfOppsett(){const o=store.utf&&typeof store.utf==='object'?store.utf:{},L=x=>[...new Set(Array.isArray(x)?x:[])].filter(k=>UFALLE.includes(k)),r=L(o.r),av=L(o.v?o.av:['fantasy',...(Array.isArray(o.av)?o.av:[])]);return{r:[...r,...UFALLE.filter(k=>!r.includes(k))],av:av.length<UFALLE.length?av:av.slice(1)}}
 const utfSkjult=k=>utfOppsett().av.includes(k),utfRekke=()=>{const o=utfOppsett();return o.r.filter(k=>!o.av.includes(k))};
 function renskUtf(s){if(s.utf===undefined)return;const o=s.utf;if(!o||typeof o!=='object'||Array.isArray(o)||!Array.isArray(o.r)||!Array.isArray(o.av))delete s.utf}
-const ufLagre=o=>{store.utf=o;if(loaded)save();if(o.av.includes(fane))fane='alt';draw()};
+const ufLagre=o=>{store.utf={...o,v:1};if(loaded)save();if(o.av.includes(fane))fane='alt';draw()};
 function ufVis(k){const o=utfOppsett(),av=o.av.includes(k)?o.av.filter(x=>x!==k):[...o.av,k];if(av.length<UFALLE.length)ufLagre({r:o.r,av});else draw()}
 function ufFlytt(k,til,etter){if(k===til)return;const o=utfOppsett(),r=o.r.filter(x=>x!==k);r.splice(r.indexOf(til)+(etter?1:0),0,k);if(r.join()!==o.r.join())ufLagre({r,av:o.av})}
 // Utfordringene som teller spillet som går akkurat nå. Musa går bare når ingen spill er foran.
