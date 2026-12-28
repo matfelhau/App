@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:11:15Z",
+ "updated": "2026-12-28T18:27:10Z",
  "teams": [
   {
    "id": "development",
@@ -184,11 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Pictures of numbers at the top, tidier replies and statistics are ready for answers",
-   "updated": "2026-12-28T17:51:33Z",
-   "you": "2026-12-28T17:51:33Z",
+   "status": "idle",
+   "doing": "Numbers at the top, tidier replies and the statistics page are approved",
+   "updated": "2026-12-28T18:27:09Z",
    "log": [
+    [
+     "waiting",
+     "Pictures of numbers at the top, tidier replies and statistics are ready for answers",
+     "2026-12-28T17:51:33Z"
+    ],
     [
      "waiting",
      "Pictures of numbers at the top and tidier replies are ready for answers",
@@ -233,11 +237,6 @@
      "waiting",
      "The plan for after the design review is ready",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "waiting",
-     "Design review is shorter and ready for answers",
-     "2026-12-28T11:55:25Z"
     ]
    ]
   },
