@@ -41,16 +41,27 @@ async function prøve(n,f){
   const feltSjekk=core.slice(core.indexOf('let motorBytter='),core.indexOf('const api={',core.indexOf('let motorBytter=')));
   const meld=core.split('\n').find(l=>l.includes("if(p==='spiller:')"));
   const måling=fs.readFileSync(__dirname+'/../side/maling.js','utf8');
-  const første=new Function('pauset','store','playing',`
-    const sendt=[],skall=(k,v)=>sendt.push([k,v]),seen=()=>{},own=true,loaded=true,demo=false,spillerSendt='';
+  const vindu=fs.readFileSync(__dirname+'/../side/windows.js','utf8');
+  const første=new Function('pauset','store',`
+    const sendt=[],skall=(k,v)=>sendt.push(v),own=true,loaded=true,demo=false,synlige=()=>[bak],spillApent=x=>x,playing=()=>foran,linje=()=>{};
+    let foran=null,bak=false,spillerSendt='',sistSpill=null,sistStartet=null,venterKopi=null,kopiT=0;
+    ${vindu.slice(vindu.indexOf('function spillVakt('),vindu.indexOf('// Programmene i en gruppe'))}
     ${måling.slice(måling.indexOf('let spillSjekket='),måling.indexOf('// Hvert steg for seg'))}
-    maalForan({});maalForan({n:'Test'});maalForan({n:'Test'});return sendt
+    if(store.off)maalSpill({});
+    return {sendt,senere(){sistSpill.t-=600001},t(n='Test',g=null){foran=g;maalSpill({k:'t',n})},f(b){bak=b;maalSpill({k:'f'})},pause(){pauset=true}}
   `);
-  a.deepEqual(første(true,{},()=>null),[]);
-  a.deepEqual(første(false,{off:true},()=>null),[]);
-  a.deepEqual(første(false,{},()=>({n:'Test'})),[]); // spillVakt melder selve spillet
-  a.deepEqual(første(false,{},()=>null),[['spiller','']]);
-  console.log('ok første bekreftelse uten spill, bare én gang');ant++;
+  const fri=første(false,{});fri.t();fri.t();a.deepEqual(fri.sendt,[]);fri.f(false);fri.f(false);a.deepEqual(fri.sendt,['']);
+  const omvendt=første(false,{});omvendt.f(false);omvendt.t('');a.deepEqual(omvendt.sendt,[]);omvendt.t();a.deepEqual(omvendt.sendt,['']);
+  const vent=første(true,{});vent.t();a.deepEqual(vent.sendt,[]);vent.f(false);a.deepEqual(vent.sendt,['']);
+  // Pause rett etter et spill: de ti minuttene går, og så slippes varsler og oppdatering til.
+  const etterPause=første(false,{});etterPause.t('Spill',{n:'Spill'});etterPause.f(true);etterPause.pause();etterPause.t();etterPause.f(false);a.deepEqual(etterPause.sendt,['1','2']);etterPause.senere();etterPause.t();a.deepEqual(etterPause.sendt,['1','2','']);
+  const apentPause=første(true,{});apentPause.t();apentPause.f(true);a.deepEqual(apentPause.sendt,['3']);apentPause.f(false);a.deepEqual(apentPause.sendt,['3','']);
+  a.deepEqual(første(false,{off:true}).sendt,['']);
+  const aktiv=første(false,{});aktiv.t('Spill',{n:'Spill'});aktiv.f(true);a.deepEqual(aktiv.sendt,['1']);aktiv.t();a.deepEqual(aktiv.sendt,['1','2']);aktiv.senere();aktiv.t();a.deepEqual(aktiv.sendt,['1','2','3']);
+  const bak=første(false,{});bak.t();bak.f(true);bak.t();bak.f(true);a.deepEqual(bak.sendt,['3']);
+  const nySide=første(false,{});nySide.f(true);nySide.t();a.deepEqual(nySide.sendt,['3']);
+  nySide.f(false);nySide.t();a.deepEqual(nySide.sendt,['3','']);
+  console.log('ok spill bak vindu, begge rekkefølger, ny side, pause og måling av');ant++;
   const lagVakt=new Function(`
     let spiller=false,spillApent=false,pause='0',quitting=false,asked=0,side,ant=0,bytter=0;
     const win32=true,dev=false,bundle={files:{'skall.js':1}},PROG='',state={},saveState=null,put=null,lib={},next=null,busy=false,opptak=null,aichat=null,jobber=null,MIN=60000;
@@ -60,7 +71,7 @@ async function prøve(n,f){
     sideKlar=true;
     return {svar(d){const p='spiller:';${meld}},pause:v=>pause=v,fri:side.fri,async prøv(){await motorSjekk();await byttMotor(true);return [ant,bytter]}}
   `);
-  for(const [navn,pause,svar] of [['åpent spill','0','1'],['spillet nettopp lukket','0','2'],['sent svar','0',''],['pause fra sist','1',null],['avslått','',null],['ingen måling','0',null]]){
+  for(const [navn,pause,svar] of [['åpent spill','0','1'],['spillet nettopp lukket','0','2'],['bakgrunn','0','3'],['sent svar','0',''],['pause fra sist','1',null],['avslått','',null],['ingen måling','0',null]]){
     const x=lagVakt();x.pause(pause);
     a.equal(x.fri(),false,navn);a.deepEqual(await x.prøv(),[0,0],navn);
     if(svar!==null)x.svar(svar);

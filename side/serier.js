@@ -9,7 +9,7 @@ function laasSerier(){
   for(const y of new Set(Object.keys(store.days).map(k=>k.slice(0,4))))if(y<nå&&!has(S,y)){const L=samling(y).filter(x=>x.m>=1);if(L.length)S[y]=L.map(x=>[x.n,x.m,x.best,x.long])}
   if(Object.keys(S).length||store.serier)store.serier=S;
 }
-const valgtSerie=()=>{const Y=serieAar(),nå=iAar();return serie==='alle'||Y.includes(serie)||serie===nå?serie:Y.some(y=>y<nå)?nå:'alle'};
+const valgtSerie=(Y=serieAar())=>{const nå=iAar();return serie==='alle'||Y.includes(serie)||serie===nå?serie:serie&&Y.length?Y[0]:Y.some(y=>y<nå)?nå:'alle'};
 // Et låst kort vises ikke når du har sagt at det ikke skal telles, eller at det ikke er et spill. Alt annet står, også et spill MAYA ikke kjenner lenger.
 const serieVises=n=>!has(store.apps,n)||catOf(n)==='Spill'||catOf(n)!==HIDE&&!store.apps[n].u;
 // Telte ikke spillet da året ble låst, men gjør det nå, kommer kortet fra dagene.
@@ -22,7 +22,7 @@ function serieBytt(s,y,L,g,n){
   b[1]+=a[1];b[2]=best;b[3]=Math.max(a[3],b[3]);L.splice(L.indexOf(a),1);L.sort((p,q)=>q[1]-p[1]);
 }
 const kv0=y=>y==='alle'?'':y+':';
-function serieValg(){const Y=serieAar(),år=iAar(),v=valgtSerie();if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
+function serieValg(Y=serieAar()){const år=iAar(),v=valgtSerie(Y);if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
 // Et år: kortene med det som mangler til neste nivå, og kortets vei i det året. Et år som er over, åpnes i velgeren øverst, og sammenlignes med i år derfra.
 function serieside(y){
   const nå=iAar(),A=kortSynlig(serieKort(y)),K=A.filter(x=>rang(x.m)!==TOM),B=A.find(x=>x.n===valgt)||K[0]||A[0],før=y===nå&&serieAar().find(a=>a<nå),låst=y<nå;

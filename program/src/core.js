@@ -479,7 +479,7 @@ while($true){
   /* Åpner en økt i Claude Code eller Codex igjen, bare etter et trykk. Siden sender de tolv siste tegnene av id-en. Hele id-en og mappen leses her, fra loggen, og verken de eller tittelen går til siden. Mappen er arbeidsmappe for vinduet og aldri en del av kommandoen.
      Svarer 'ok', 'borte' (loggen er slettet), 'flyttet' (mappen finnes ikke), 'opptatt' (økta skrives til nå), 'uten' (programmet er ikke på PC-en) eller 'avbrutt'. */
   const AIMAPPE=k=>k==='c'?path.join(process.env.CLAUDE_CONFIG_DIR||path.join(HOME,'.claude'),'projects'):path.join(process.env.CODEX_HOME||path.join(HOME,'.codex'),'sessions'),erMappe=m=>{try{return(!win32||/^[a-z]:\\/i.test(m))&&fs.statSync(m).isDirectory()}catch{return false}};
-  const aiFiler=async k=>{const rot=AIMAPPE(k),re=/(?:^|-)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-([0-9a-f]{12}))(?:_[0-9a-f-]{36})?\.jsonl$/,L=[];try{if(k==='c')for(const m of await fs.promises.readdir(rot,{withFileTypes:true})){if(m.isDirectory())L.push(...(await fs.promises.readdir(path.join(rot,m.name))).map(n=>path.join(rot,m.name,n)))}else L.push(...(await fs.promises.readdir(rot,{recursive:true})).map(n=>path.join(rot,n)))}catch{}
+  const aiFiler=async(k,streng=false)=>{const rot=AIMAPPE(k),re=/(?:^|-)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-([0-9a-f]{12}))(?:_[0-9a-f-]{36})?\.jsonl$/,L=[];try{if(k==='c')for(const m of await fs.promises.readdir(rot,{withFileTypes:true})){if(m.isDirectory())L.push(...(await fs.promises.readdir(path.join(rot,m.name))).map(n=>path.join(rot,m.name,n)))}else L.push(...(await fs.promises.readdir(rot,{recursive:true})).map(n=>path.join(rot,n)))}catch(e){if(streng&&e.code!=='ENOENT')throw e}
     // Går du tilbake i en Codex-økt, får den en ny fil med samme id. Da gjelder den nyeste.
     const N=new Map,mt=async f=>{try{return(await fs.promises.stat(f)).mtimeMs}catch{return 0}};for(const f of L){const m=re.exec(path.basename(f)),g=m&&N.get(m[1]);if(!m)continue;const a=path.basename(f),b=g&&path.basename(g.f);
       // Er prosjektet flyttet, kan samme økt ligge i to mapper. Da gjelder den det sist ble skrevet i.
@@ -628,15 +628,25 @@ while($true){
     return JSON.stringify({st:stat||snart||t==='stille'?'ok':'logg',...(snart?{snart:true}:{}),...(mer?{mer:true}:{}),cc:stat||snart||t==='stille'?'ok':finnProgram('claude')?aiUtg||'?':'',L:ut.map(({S,...r})=>{r.A.sort((a,b)=>b.s-a.s);const T=aiTok(S);for(const a of r.A){a.T.forEach((v,i)=>T[i]+=v);delete a.T}return{...r,F0:aiSisteF(S),steg:aiSteg(S),...(S.fast?{fast:S.fast}:{}),tok:T,filer:S.filer.size,siste:S.hend.findLast(h=>h[1]==='endre')?.[2]||'',...(r.id===t?{hend:S.hend.slice(-80).reverse(),F:[...S.filer].sort((a,b)=>b[1]-a[1]).slice(0,30),kuttet:!!S.kuttet}:{})}})})};
   // Hvilke Codex-økter som er hjelpere en annen økt har startet, og hvem som startet dem. Bare den første linjen i loggen leses, med hele hodet til filen. Svaret er {økt: økta som startet den, '' når det ikke står, eller null når økta er en vanlig}. En økt uten lesbar logg er ikke med.
   const aiHode=async f=>{const h=await fs.promises.open(f,'r');try{let t='';const b=Buffer.alloc(65536);for(let i=0;i<16;i++){const{bytesRead:n}=await h.read(b,0,b.length,i*b.length);t+=b.toString('latin1',0,n);const j=t.indexOf('\n');if(j>=0){const o=JSON.parse(Buffer.from(t.slice(0,j),'latin1').toString('utf8'));return o?.type==='session_meta'&&o.payload&&typeof o.payload==='object'?o.payload:null}if(n<b.length)break}return null}finally{await h.close()}};
-  const aiunder=async t=>{const I=t.split(',');if(I.length>400||!I.every(x=>/^x[0-9a-f]{12}$/.test(x)))throw Error('EINVAL: sessions');const V=new Set(I),ut={};for(const o of await aiFiler('x')){if(spiller)throw Error('SPILL');const id='x'+o.hale;if(!V.has(id))continue;try{const p=await aiHode(o.f);if(!p)continue;const u=p.source?.subagent,m=u&&/([0-9a-f]{12})$/.exec(u.thread_spawn?.parent_thread_id||p.parent_thread_id||p.forked_from_id||'');ut[id]=!u?null:m&&'x'+m[1]!==id?'x'+m[1]:''}catch{}}return JSON.stringify(ut)};
+  const aiunder=async t=>{const I=t.split(',');if(I.length>400||!I.every(x=>/^x[0-9a-f]{12}$/.test(x)))throw Error('EINVAL: sessions');const V=new Set(I),ut={};for(const o of await aiFiler('x',true)){if(spiller)throw Error('SPILL');const id='x'+o.hale;if(!V.delete(id))continue;try{const p=await aiHode(o.f);if(!p)continue;const u=p.source?.subagent,m=u&&/([0-9a-f]{12})$/.exec(u.thread_spawn?.parent_thread_id||p.parent_thread_id||p.forked_from_id||'');ut[id]=!u?null:m&&'x'+m[1]!==id?'x'+m[1]:'' }catch(e){if(e.code==='ENOENT')ut[id]=null}}
+    // En manglende fil er ferdig undersøkt. En fil vi ikke fikk lest, mangler i svaret.
+    for(const id of V)ut[id]=null;
+    return JSON.stringify(ut)};
   // Navnene på øktene fra før det siste døgnet, til AI-siden. De ligger bare i minnet på siden. Høyst tolv om gangen, og leses ikke mens et spill er foran.
   const ainavn=async t=>{const I=t.split(',');if(I.length>12||!I.every(x=>/^[cx][0-9a-f]{12}$/.test(x)))throw Error('EINVAL: sessions');const ut={},CN=await aiCodexNavn(),frist=Date.now()+4e3;for(const k of['c','x']){const M=new Set(I.filter(x=>x[0]===k));if(M.size)for(const o of await aiFiler(k)){const id=k+o.hale;if(!M.has(id))continue;if(spiller||Date.now()>=frist)return JSON.stringify(ut);try{const n=k==='x'&&aiKort(CN.get(o.id),120);if(n){ut[id]=aiTittel(n,'');if(ut[id])continue}const S=await aiLesLogg(o.f,k,await fs.promises.stat(o.f),false,frist);if(S.hel)ut[id]=aiTittel(S.egen||S.tit||n||'',S.fast?'':S.forste)}catch{}}}return JSON.stringify(ut)};
   /* Tellingen per økt og dag, til statistikken: når økta jobbet, tokens, agenter og hvor mange filer. Bare tall og navnet på mappen, aldri titler, filnavn eller tekst.
      Tar øktene som er skrevet i etter tidspunktet siden sender, de eldste først, og gir seg etter åtte sekunder eller når et spill er foran. Da er «mer» satt, og siden spør igjen fra «til». */
   // En økt som ikke lot seg lese, huskes i en egen fil og prøves på nytt hver gang, til den går. Ellers ville tidspunktet gått forbi den for godt.
   const AIFEIL=path.join(DIR,'ailogg-feil.json');let aiFeilS=null;const aiFeilet=()=>{if(!aiFeilS){aiFeilS=new Set;try{const L=JSON.parse(fs.readFileSync(AIFEIL,'utf8'));if(Array.isArray(L))for(const x of L)if(/^[cx][0-9a-f]{12}$/.test(x))aiFeilS.add(x)}catch{}}return aiFeilS};
-  const ailogg=async v=>{const[,t,soner]=/^(\d{0,16})(?:\|(.*))?$/.exec(v)||[];if(t===undefined)throw Error('EINVAL: time');await aiSettSoner(soner);const siden=+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
-    for(const k of['c','x'])for(const o of await aiFiler(k))try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}if(mt>siden||feilet.has(k+o.hale))O.push({id:k+o.hale,k,f:o.f,st,A,mt:Math.ceil(mt)})}catch(e){if(e.code!=='ENOENT'&&feilet.size<500)feilet.add(k+o.hale)}
+  // Ikke la ett filstempel i framtiden sperre for andre økter. Husk også
+  // hjelpernes størrelse og tid, siden hovedfilen kan stå stille.
+  const aiFramtid=new Map;
+  const ailogg=async v=>{const[,t,soner]=/^(\d{0,16})(?:\|(.*))?$/.exec(v)||[];if(t===undefined)throw Error('EINVAL: time');await aiSettSoner(soner);const naa=Date.now(),siden=+t>naa?0:+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
+    for(const k of['c','x'])for(const o of await aiFiler(k))try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}const id=k+o.hale,g=aiFramtid.get(id);
+      const merke=mt>naa||g?JSON.stringify([st.mtimeMs,st.size,...A.map(([,s])=>[s.mtimeMs,s.size])]):'';
+      if(mt<=naa)aiFramtid.delete(id);
+      if(!siden||feilet.has(id)||mt>siden&&merke!==g||g&&merke!==g)O.push({id,k,f:o.f,st,A,mt:Math.min(naa,Math.ceil(mt)),merke:mt>naa?merke:''})
+    }catch(e){if(e.code!=='ENOENT'&&feilet.size<500)feilet.add(k+o.hale)}
     O.sort((a,b)=>a.mt-b.mt);const start=Date.now(),glem=st=>Date.now()-st.mtimeMs>864e5;
     // Neste kall hopper over alt til og med til. Legg også uferdige økter med
     // samme avrundede tid i køen som overlever omstart, selv ved store grupper.
@@ -649,9 +659,10 @@ while($true){
         if(e.code==='ENOENT')feilet.delete(o.id);else if(feilet.size<500)feilet.add(o.id);til=Math.max(til,o.mt);continue}if(spiller){vent(i);break}
       const R={};for(const d in D){const x=D[d],P=[];for(const[a,b]of x.P.sort((a,b)=>a[0]-b[0])){if(P.length&&a-P.at(-1)<300)P[P.length-1]=Math.max(P.at(-1),b);else P.push(a,b)}const L=[];for(let i=0;i<P.length;i+=2)if(P[i+1]>P[i])L.push(P[i],P[i+1]);// En dag kan ha tokens uten at noe tidsrom ligger på den. Da gjelder klokka til meldingen, eller starten på dagen.
         if(!x.s&&x.t.some(n=>n>0)){const[a,b,c]=d.split('-').map(Number);x.s=x.e=x.t0||+new Date(a,b-1,c)}if(x.s)R[d]=[L,x.t,x.n,Math.round(x.ns),x.F.size,x.s,x.e,[x.n8,x.v,Object.fromEntries(x.m)]]}
+      if(o.merke)aiFramtid.set(o.id,o.merke);
       ut.push({id:o.id,w:S.w||'',D:R,...(S.kuttet?{kuttet:1}:{})});til=Math.max(til,o.mt)}
     if([...feilet].join()!==før)try{fs.writeFileSync(AIFEIL+'.tmp',JSON.stringify([...feilet]));fs.renameSync(AIFEIL+'.tmp',AIFEIL)}catch{}
-    for(const[f,S]of AIS)if(Date.now()-S.brukt>36e5)AIS.delete(f);return JSON.stringify({st:'ok',til,mer,L:ut})};
+    for(const[f,S]of AIS)if(Date.now()-S.brukt>36e5)AIS.delete(f);return JSON.stringify({st:'ok',til:Math.min(til,Date.now()),mer,L:ut})};
   /* Faste jobber: listene Claude-appen og Codex selv lagrer. Bare navn, prosjekt, hvor ofte og neste gang. Oppgaven (prompt) leses aldri, og ingenting lagres hos oss.
      Databasen til Codex åpnes aldri der den ligger, for da legger SQLite igjen to filer ved siden av. Vi leser en kopi og sletter den. */
   const aiTid2=x=>{const t=typeof x==='number'?x:Date.parse(x);return Number.isFinite(t)&&t>0?t:0},aiMappenavn=w=>aiKort(String(w||'').split(/[\\/]+/).filter(Boolean).pop()||'',120),aiHale=i=>{const m=/([0-9a-f]{12})$/.exec(String(i||''));return m?'x'+m[1]:''};
@@ -766,7 +777,7 @@ while($true){
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
-    if(p==='spiller:'){spillMålt=d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='spiller:'){spillBak=d==='3';spillMålt=spillBak||d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent||spillBak)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();else motor?.avbryt();return true}
     if(p==='spilliste:')return spilliste(String(d));
@@ -834,8 +845,8 @@ while($true){
       liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
   const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Bare feltet i den aktive utgaven. En ny vanlig oppdatering går alltid først.
-  let motorBytter=false,sideKlar=false,spillMålt=false;
-  const motorFri=()=>sideKlar&&spillMålt&&!spillApent&&!quitting&&!next;
+  let motorBytter=false,sideKlar=false,spillMålt=false,spillBak=false;
+  const motorFri=()=>sideKlar&&spillMålt&&!spillBak&&!spillApent&&!quitting&&!next;
   const motor=win32&&!dev&&bundle.files['skall.js']?last('skall.js',{
     PROG,state,saveState,put,adresse:'https://github.com/matfelhau/App/releases/download/',
     hent:(u,o)=>net.fetch(u,o),versjonNå:process.versions.electron,nyere:lib.newer,

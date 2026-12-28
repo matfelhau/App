@@ -19,7 +19,7 @@ function blTegn(K,g,nå){
   // Aksen står stille til linjen går utenfor, eller blir veldig flat.
   if(!blAkse||blAkse.n!==n||lo<blAkse.A||hi>blAkse.Y||v<(blAkse.Y-blAkse.A)*.22){const st=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50].find(s=>v/s<=3.2)||100,A=Math.floor((lo-v*.15)/st)*st;blAkse={n,st,A,Y:Math.max(A+st*2,Math.ceil((hi+v*.15)/st)*st)}}
   const{st,A,Y}=blAkse,y=p=>100-(p-A)/(Y-A)*100,x=i=>(i-1)/n*100,d=st<.01?3:st<.1?2:st<1?1:0;
-  return{n,T,y,lys:blForm==='lys'?blLys(T,nå,n,y):'',linje:T.map((p,i)=>`${i?'L':'M'}${nf2(x(i))} ${nf2(y(p))}`).join(''),slutt:T.at(-1),opp:T.at(-1)>=T[1],akse:Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join(''),id:[n,A,Y].join()};
+  return{n,T,y,lys:blForm==='lys'?blLys(T,nå,n,y):'',linje:T.map((p,i)=>`${i?'L':'M'}${nf2(x(i))} ${nf2(y(p))}`).join(''),slutt:T.at(-1),opp:T.at(-1)>=T[1],akse:Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl${bsBak(y(A+i*st),y(T.at(-1)))}" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join(''),id:[n,A,Y].join()};
 }
 // Lysene trenger plass til det som ikke er ferdig ennå.
 const blBredde=o=>o.n+(o.lys?BLLYS[bsV]:0);
@@ -32,7 +32,7 @@ function blGraf(K,g){
 // Hvert sekund, fra prisTikk. Ingenting tegnes når siden er skjult, eller mens et spill er foran.
 function blTikk(K,g,v0){
   const E=$('bll');if(!E||!blPaa())return;const nå=Math.floor(Date.now()/1e3);if(nå===blKlar)return;const gikk=nå-blKlar,ett1=gikk===1;blKlar=nå;blFyll(K,g,nå-1);blP.set(nå,v0);
-  const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;s.innerHTML=blFlate(o);E.classList.toggle('n',!o.opp);
+  const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;else for(const l of $('bla').children)l.classList.toggle('bak',!!bsBak(100-parseFloat(l.style.bottom),o.y(o.slutt)));s.innerHTML=blFlate(o);E.classList.toggle('n',!o.opp);
   const e=$('ble');e.style.transition=lik&&ett1?'':'none';e.style.top=nf2(o.y(o.slutt))+'%';e.lastChild.textContent=tre(o.slutt);$('blt').innerHTML=blTekst(o);
   if(lik&&ett1)s.animate([{transform:`translateX(${100/blBredde(o)}%)`},{transform:'none'}],{duration:1000});
   for(const h of E.querySelectorAll('.hpk')){const x=parseFloat(h.style.left)-gikk*100/blBredde(o);x<0?h.remove():h.style.left=x+'%'}

@@ -41,7 +41,9 @@ const les=()=>{const r=new Set,synlig=e=>e.checkVisibility?e.checkVisibility():t
  // Tekster i siden som ingen av prøvene over fikk fram.
  // Bare filene som bygges inn i siden. Kjøreren og hjelpen til prøvene ligger i samme mappe, og ses aldri i MAYA.
  const I=/^FILER='([^']+)'/m.exec(fs.readFileSync(__dirname+'/build.py','utf8'))[1].split(' '),side=fs.readdirSync(__dirname).filter(f=>/\.js$/.test(f)&&!/(test|^alle)\.js$/.test(f)&&I.includes(f.slice(0,-3))).map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n').replace(/^const PS=[\s\S]*?replace\(\/\\n\/g,' '\);$/m,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[\s;{}])\/\/ .*$/gm,'$1');
- ta('koden',[...side.matchAll(/say\(\s*(['`])((?:(?!\1).)+)\1/g),...side.matchAll(/'([^'\n<>{}=]*[a-zæøå] [a-zæøå][^'\n<>{}=]*)'/gi)].map(x=>x[2]||x[1]).map(t=>t.replace(/\$\{.*?\}+/g,'…')).filter(t=>!/^\s*[);]/.test(t)&&!['Ikke mål','Alt mulig','a tall tower'].includes(t)&&!t.startsWith('Dette gjelder fra første melding'))); // nøkler i data.json, oversettes av visT og vis
+ // Listene med navnene på feltene i data.json (feltGrupper i lagring.js) vises aldri.
+ const utenFelt=side.replace(/const feltGrupper=\{[\s\S]*?\n\};/,'');if(utenFelt===side)throw Error('feltGrupper er flyttet');
+ ta('koden',[...utenFelt.matchAll(/say\(\s*(['`])((?:(?!\1).)+)\1/g),...utenFelt.matchAll(/'([^'\n<>{}=]*[a-zæøå] [a-zæøå][^'\n<>{}=]*)'/gi)].map(x=>x[2]||x[1]).map(t=>t.replace(/\$\{.*?\}+/g,'…')).filter(t=>!/^\s*[);]/.test(t)&&!['Ikke mål','Alt mulig','a tall tower'].includes(t)&&!t.startsWith('Dette gjelder fra første melding'))); // nøkler i data.json, oversettes av visT og vis
  if(process.argv.includes('--alt'))console.log('IKKE REGNET SOM NORSK:\n'+[...rene].filter(t=>/[a-zæøå]{2}/i.test(t)).sort().join('\n')+'\n');
  for(const[t,[h,f]]of funnet)console.log(`NORSK [${h}] ${t.slice(0,140)}  (${f.slice(0,4).join(', ')})`);console.log(`${funnet.size} norske tekster av ${funnet.size+rene.size} ulike, ${sett} lest`);process.exit(funnet.size||process.exitCode?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
