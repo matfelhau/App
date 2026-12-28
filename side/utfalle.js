@@ -17,7 +17,7 @@ function utfTeller(){
   if(store.league?.lag?.includes?.(n))S.add('league');const f=store.fantasy;if(f&&Array.isArray(f.lag)&&f.lag.length&&fFinnes(f.lag,n))S.add('fantasy');return S;
 }
 const fFinnes=(L,n)=>L.includes(n)||(x=>L.includes(x.n)||L.includes(x.m))(medNavn(n));
-// Tiden for spillene i N slettes: navnet går ut av League, Cup og Fantasy, og et spill i Finished mister timene. Resultatene til de andre står.
+// Tiden for spillene i N slettes: navnet går ut av League, Cup og Fantasy, kampene i League med det går ut, og et spill i Finished mister timene. Resultatene til de andre står.
 // Spillet kan stå under navnet det har i biblioteket også, så navnene slås opp før tiden er borte, og de samme brukes i kopiene. Boss og War har sine egne (bossSlett og krig.slett).
 const utfNavn=N=>new Set(N.flatMap(n=>[likt(n),...navnene(medNavn(n))]));
 function utfSlett(s,alle){
@@ -26,6 +26,8 @@ function utfSlett(s,alle){
   if(c&&typeof c==='object'){if(Array.isArray(c.L))c.L=c.L.map(n=>bort(n)?'':n);for(const h of L(c.hist))if(bort(h?.m))h.m=''}
   // Poengene for ukene som er ferdige, står. Var spillet kaptein, er plassen tom, så ingen andre får doblet.
   if(f&&typeof f==='object'){f.lag=uten(f.lag);if(f.lag.length<FEM-1)f.lag=[];f.neste=uten(f.neste);for(const h of L(f.hist))if(Array.isArray(h?.L))h.L=h.L.flatMap((n,i)=>bort(n)?i?[]:['']:[n])}
+  // Dagens kamper og Best of seven gjelder to spill. Er det ene borte, er kampen borte.
+  for(const k in s.ligpar||{})if(Array.isArray(s.ligpar[k]))s.ligpar[k]=s.ligpar[k].filter(p=>!L(p).some(bort));syvSlett(s,{has:bort});
   for(const x of L(s.fullfort))if(bort(x?.n))x.m=null;
 }
 /* ---------- Fanene ---------- */
