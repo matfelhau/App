@@ -7,7 +7,7 @@ function sti(){
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:page==='klippvis'?[FANENAVN.klipp,'spill','klipp']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
-  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aiValgt]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
+  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aiNavn(aiValgt==='?'?'':aiValgt)]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
   if(page==='musikk'){const{a,hva,n}=muAdr(),l=lstHer();return l?[[...P('musikk'),'muover'],[MUFANER.mulister,'musikk','mulister'],[l.n]]:a?[[...P('musikk'),'muover'],...(hva?[[artNavnet(a),artAdr(a).slice(1)],[n]]:[[MUFANER.muart,'musikk','muart'],[artNavnet(a)]])]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
@@ -42,7 +42,7 @@ function tegnSti(){
   menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${esc(S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:`${pil}<nav class="skjul" aria-label="You are here">${S.map(([n],i)=>i===S.length-1?`<b>${esc(n)}</b>`:`<span>${esc(n)}</span>`).join('')}</nav>`);
 }
 // Alt og pil, og knappene på siden av musa, går fram og tilbake som i en nettleser.
-document.addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!/^Arrow(Left|Right)$/.test(e.key)||$('dlg').open||e.target.closest?.('input,textarea,select,[contenteditable]'))return;e.preventDefault();e.key==='ArrowLeft'?history.back():history.forward()});
+document.addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!/^Arrow(Left|Right)$/.test(e.key)||$('dlg').open||e.target.closest?.('input,textarea,select,[contenteditable],[aria-keyshortcuts*="Alt+Arrow"]'))return;e.preventDefault();e.key==='ArrowLeft'?history.back():history.forward()});
 for(const h of['mousedown','mouseup'])document.addEventListener(h,e=>{if(e.button!==3&&e.button!==4)return;e.preventDefault();if(h==='mouseup'&&!$('dlg').open)e.button===3?history.back():history.forward()});
 /* ---------- Menyen ---------- */
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
