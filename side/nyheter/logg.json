@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.119.0",
+  "d": "2026-12-28T14:11Z",
+  "n": [],
+  "r": [
+   "Your Steam hours at New Year are saved also when this PC has more than one Steam account",
+   "A Minecraft world keeps its numbers from New Year when you rename it",
+   "Notifications that waited while you played come one at a time",
+   "A damaged time on the AI page no longer shows as Invalid Date",
+   "A new picture of an artist is not replaced by an older one"
+  ]
+ },
+ {
   "v": "0.118.0",
   "d": "2026-12-28T13:49Z",
   "n": [
