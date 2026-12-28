@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:20:57Z",
+ "updated": "2026-12-28T17:21:00Z",
  "teams": [
   {
    "id": "development",
@@ -600,10 +600,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Fifteen fixes and safer backups are built, and wait for a test on Windows",
-   "updated": "2026-12-28T17:20:56Z",
+   "status": "working",
+   "doing": "Building a tougher year-long test, with power cuts and clock changes",
+   "updated": "2026-12-28T17:20:59Z",
+   "next": "Last check before engine updates are tried on Windows",
    "log": [
+    [
+     "waiting",
+     "Fifteen fixes and safer backups are built, and wait for a test on Windows",
+     "2026-12-28T17:20:56Z"
+    ],
     [
      "working",
      "Building a tougher year-long test, with power cuts and clock changes",
@@ -648,11 +654,6 @@
      "working",
      "Fixing a mistake with recordings you want to keep. Eight fixes are approved",
      "2026-12-28T10:52:02Z"
-    ],
-    [
-     "working",
-     "Finishing Around the World. Fourteen fixes from Codex are out in 0.111.0",
-     "2026-12-28T09:51:58Z"
     ]
    ]
   },
