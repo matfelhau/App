@@ -26,7 +26,7 @@ jobs:
           node ../gammel/program/skriptkost.js 360
           cmp -s side/maling.js ../gammel/side/maling.js || node program/skriptkost.js 360
           [ ! -f ../rod ]
-  # Prøvene som kjører skriptet på ekte Windows: strømtelleren, nettstedene og programmene som er installert.
+  # Prøvene som kjører skriptet på ekte Windows: strømtelleren, nettstedene, programmene som er installert, og listene som venter mens et spill er åpent.
   proever:
     runs-on: windows-latest
     timeout-minutes: 15
