@@ -1,9 +1,16 @@
 /* Sanger og lister startet fra MAYA: oppslaget, køen og reglene, uten Spotify. Kjør: node program/sangko-test.js */
-const fs=require('fs'),path=require('path'),os=require('os');let ok=0,feil=0;const t=(n,x,m='')=>{x?ok++:feil++;console.log((x?'ok   ':'FAIL ')+n+(x?'':' '+JSON.stringify(m)))},vent=ms=>new Promise(r=>setTimeout(r,ms));
+const fs=require('fs'),path=require('path'),os=require('os');let ok=0,feil=0;const t=(n,x,m='')=>{x?ok++:feil++;console.log((x?'ok   ':'FAIL ')+n+(x?'':' '+JSON.stringify(m)))};
+// Klokka er prøvens egen, så svaret er det samme på en travel maskin. Den går bare i vent, og mens prøven venter på et svar fra sangko.
+let nå=Date.now(),tnr=0;const TIM=new Map,ro=async()=>{for(let i=0;i<4;i++)await new Promise(r=>setImmediate(r))};Date.now=()=>nå;let frø=7;Math.random=()=>(frø=frø*16807%2147483647)/2147483647;
+globalThis.setTimeout=(f,ms=0,...a)=>{TIM.set(++tnr,{t:nå+Math.max(1,+ms||0),f,a});return tnr};globalThis.setInterval=(f,ms,...a)=>{TIM.set(++tnr,{t:nå+Math.max(1,ms),f,a,hver:Math.max(1,ms)});return tnr};globalThis.clearTimeout=globalThis.clearInterval=i=>{TIM.delete(i)};
+const steg=async til=>{let n=null;for(const x of TIM)if(x[1].t<=til&&(!n||x[1].t<n[1].t))n=x;if(!n)return false;const[i,x]=n;nå=Math.max(nå,x.t);if(x.hver)x.t+=x.hver;else TIM.delete(i);x.f(...x.a);await ro();return true};
+const vent=async ms=>{await ro();const til=nå+ms;while(await steg(til));nå=Math.max(nå,til)};
+// Et svar som tar tid, driver klokka når det ventes på.
+const driv=f=>(...a)=>{const v=f(...a);if(typeof v?.then!=='function')return v;const p=Promise.resolve(v);let ferdig=false;p.then(()=>{ferdig=true},()=>{ferdig=true});return{then(ja,nei){(async()=>{await ro();for(let i=0;!ferdig&&i<1e5;i++)if(!await steg(1/0))await ro()})();return p.then(ja,nei)}}},sangko=o=>{const S=require('./src/sangko.js')(o);for(const n of['LES','SKRIV'])for(const k in S[n])S[n][k]=driv(S[n][k]);return S};
 const ID=c=>c.repeat(22);
 (async()=>{
   const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'sk-')),K=[],A=[],P=[],V=[],R=[];let sta=false;let spiller=false,M={s:'ingen'},svar={},nede=false,sok={},rel={},mbK=[],mbNede=false;
-  let TID={takt:1,tikk:10,vent:400,rolig:5,stille:60,vekk:20,venter:80,titt:2,klar:1};const lag=()=>require('./src/sangko.js')({fs,path,ARTDIR:path.join(DIR,'artister'),ADRESSE:' ( adresse )',tekst:(x,n=120)=>String(x??'').slice(0,n),spiller:()=>spiller,mus:()=>M,apne:async u=>{A.push(u)},trykk:k=>{if(k==='seek 0')M={...M,p:0,at:Date.now()};if(k==='husk'||k==='minimer'||k==='vis')return V.push(k);if(k==='pause'){R.push(k);if(!sta){M={...M,s:'pause'}}return}P.push(k)},tid:TID,
+  let TID={takt:1,tikk:10,vent:400,rolig:5,stille:60,vekk:20,venter:80,titt:2,klar:1};const lag=()=>sangko({fs,path,ARTDIR:path.join(DIR,'artister'),ADRESSE:' ( adresse )',tekst:(x,n=120)=>String(x??'').slice(0,n),spiller:()=>spiller,mus:()=>M,apne:async u=>{A.push(u)},trykk:k=>{if(k==='seek 0')M={...M,p:0,at:Date.now()};if(k==='husk'||k==='minimer'||k==='vis')return V.push(k);if(k==='pause'){R.push(k);if(!sta){M={...M,s:'pause'}}return}P.push(k)},tid:TID,
     nettJson:async(v,u,ua)=>{const q=new URLSearchParams(u.split('?')[1]);K.push([v,q.get('artist_name'),q.get('release_name'),q.get('track_name'),ua]);if(nede)throw Error('NETT: nett');if(u.startsWith('/recording-search/'))return sok[q.get('query')]||[];return[{spotify_track_ids:svar[q.get('artist_name')+'|'+q.get('track_name')]||[]}]},
     mb:async v=>{mbK.push(v);if(mbNede)throw Object.assign(Error('NETT: svar'),{kode:503});return{relations:(rel[v.slice(10,46)]||[]).map(u=>({type:'free streaming',url:{resource:u}}))}}});
   let S=lag();const st=()=>JSON.parse(S.LES['sangko:']()),lenke=x=>S.LES['sanglenke:'](JSON.stringify(x)),gaa=(L,i=0)=>S.SKRIV['sangko:'](JSON.stringify({L,i,id:'l1'})),spill=(t,a,p=0,d=200)=>{M={s:'spiller',t,a,p,d,at:Date.now()}};
@@ -59,7 +66,7 @@ const ID=c=>c.repeat(22);
   for(const hent of [true,false]){
     let slipp,begynt,ant=0,åpnet=0;
     const startet=new Promise(r=>begynt=r),svar=new Promise(r=>slipp=r),ARTDIR=path.join(DIR,'prøve'+hent),s=['Eksempel','Artist','Album'];
-    const q=require('./src/sangko.js')({fs,path,ARTDIR,tekst:String,tid:{takt:1,rolig:1},spiller:()=>false,mus:()=>null,apne:async()=>åpnet++,
+    const q=sangko({fs,path,ARTDIR,tekst:String,tid:{takt:1,rolig:1},spiller:()=>false,mus:()=>null,apne:async()=>åpnet++,
       nettJson:async()=>{ant++;begynt();return ant===1?svar:[]}});
     if(hent)q.SKRIV['sangforhand:'](JSON.stringify([s,['Vent','Artist']]));
     else q.SKRIV['sangko:'](JSON.stringify({L:[s]}));

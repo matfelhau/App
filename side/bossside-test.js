@@ -30,7 +30,7 @@ function eksempel(tilstand){
   try{
     for(const tema of ['light','dark']){
       const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1440,height:1330}});
-      p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});p.setDefaultTimeout(8000);
+      p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});p.setDefaultTimeout(8000);p.setDefaultNavigationTimeout(9e4);
       await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.eksempel='+eksempel+';</script></body>')}));
       require('./testhjelp.js').rolig(p);await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);

@@ -135,7 +135,7 @@ addEventListener('hashchange',()=>{alsM.t=0;alsBak=0;alsGr='';if(!alsLys)alsApen
 // Radene for ett spill og de lange listene er også med. De regnes ut litt etter litt mens feltet er i bruk, for alle spillene på en gang tar for lang tid. Det som gjelder alt, står først.
 let alsFyllT=0;
 function alsFyll(){
-  clearTimeout(alsFyllT);const f=()=>{if(page!=='stats'||document.activeElement?.id!=='alsok')return;const M=alsMinne(),t=performance.now();let ny=false;
+  clearTimeout(alsFyllT);let ny=false;const f=()=>{if(page!=='stats'||document.activeElement?.id!=='alsok')return;const M=alsMinne(),t=performance.now();
     for(const o of Object.keys(ALSNAVN))for(const x of alsHver(o)?.L||[])if(!M.has('r'+o+'/'+x.id)){alsRegn(o,x.id);ny=true;if(performance.now()-t>12){alsFyllT=setTimeout(f,16);return}}
     if(ny&&$('alssk'))alsTegnSok()};alsFyllT=setTimeout(f,60);
 }
