@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:47:42Z",
+ "updated": "2026-12-28T23:47:45Z",
  "teams": [
   {
    "id": "development",
@@ -124,10 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.142.0",
-   "updated": "2026-12-28T23:47:42Z",
+   "status": "working",
+   "doing": "Testing the new top of the AI page and pay in Game Market",
+   "updated": "2026-12-28T23:47:45Z",
+   "version": "0.143.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.142.0",
+     "2026-12-28T23:47:42Z"
+    ],
     [
      "working",
      "Testing the new playlist window, animations and AI sessions",
@@ -172,11 +178,6 @@
      "working",
      "Testing 0.140.0 on Windows",
      "2026-12-28T22:16:33Z"
-    ],
-    [
-     "idle",
-     "Approved 0.139.0",
-     "2026-12-28T22:16:30Z"
     ]
    ]
   },
