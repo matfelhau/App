@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T06:31:39Z",
+ "updated": "2026-12-28T06:51:45Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "0.103.0 is out. Handing the next parts to 0.104.0",
-   "updated": "2026-12-28T06:14:54Z",
+   "doing": "Testing 0.104.1: details about each team, and Codex helpers counted with their session",
+   "updated": "2026-12-28T06:49:31Z",
    "log": [
+    [
+     "working",
+     "0.103.0 is out. Handing the next parts to 0.104.0",
+     "2026-12-28T06:14:54Z"
+    ],
     [
      "working",
      "Testing 0.103.0 on Windows: artist banner, new message field, and hiding or deleting a project",
@@ -35,9 +40,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Version 0.102.0 is out, testing 0.104.0",
-   "updated": "2026-12-28T06:01:43Z",
+   "doing": "Version 0.104.0 is out, testing the new Game Market",
+   "updated": "2026-12-28T06:37:19Z",
    "log": [
+    [
+     "working",
+     "Version 0.102.0 is out, testing 0.104.0",
+     "2026-12-28T06:01:43Z"
+    ],
     [
      "working",
      "Putting 0.104.0 together. 0.102.0 is ready and waiting for approval",
@@ -69,9 +79,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.103.0, starting with deleting a project folder",
-   "updated": "2026-12-28T05:52:00Z",
+   "doing": "Testing Company in Game Market. 0.104.1 and 0.106.0 are approved",
+   "updated": "2026-12-28T06:51:45Z",
+   "next": "Testing the release that only saves data",
    "log": [
+    [
+     "working",
+     "Testing 0.103.0, starting with deleting a project folder",
+     "2026-12-28T05:52:00Z"
+    ],
     [
      "working",
      "Checking 0.100.0, and how every page looks in different window sizes",
@@ -97,10 +113,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Details about each team approved and handed over",
-   "updated": "2026-12-28T06:30:26Z",
+   "status": "working",
+   "doing": "Preparing a design review of every page",
+   "updated": "2026-12-28T06:48:51Z",
    "log": [
+    [
+     "idle",
+     "Details about each team approved and handed over",
+     "2026-12-28T06:30:26Z"
+    ],
     [
      "waiting",
      "Sketches of celebrations in Game Market are ready",
@@ -131,10 +152,16 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Measuring a new speech model that handles English names better",
-   "updated": "2026-12-28T05:52:00Z",
+   "status": "idle",
+   "doing": "Finished comparing speech models. The new one handles English names better",
+   "updated": "2026-12-28T06:51:34Z",
+   "next": "Listing what is built and what is not, for the design review",
    "log": [
+    [
+     "working",
+     "Measuring a new speech model that handles English names better",
+     "2026-12-28T05:52:00Z"
+    ],
     [
      "working",
      "Finding out how the microphone can understand English names in Norwegian speech",
@@ -190,9 +217,19 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Building Company in Game Market",
-   "updated": "2026-12-28T06:21:03Z",
+   "doing": "Making the other players in Game Market trade more often",
+   "updated": "2026-12-28T06:48:22Z",
    "log": [
+    [
+     "waiting",
+     "The company city in Game Market is built and waits for testing",
+     "2026-12-28T06:46:11Z"
+    ],
+    [
+     "working",
+     "Building Company in Game Market",
+     "2026-12-28T06:21:03Z"
+    ],
     [
      "working",
      "Building the new coin balance and dividends in Game Market",
@@ -219,9 +256,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Building new views in League",
-   "updated": "2026-12-28T05:52:44Z",
+   "doing": "Testing the new top of the game page and League",
+   "updated": "2026-12-28T06:45:58Z",
    "log": [
+    [
+     "working",
+     "Building new views in League",
+     "2026-12-28T05:52:44Z"
+    ],
     [
      "working",
      "Starting on the League page",
@@ -282,9 +324,24 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Putting programs next to games in Compare",
-   "updated": "2026-12-28T06:12:25Z",
+   "doing": "Measuring speed with three years of numbers",
+   "updated": "2026-12-28T06:46:57Z",
    "log": [
+    [
+     "working",
+     "Starting the next part of PC time",
+     "2026-12-28T06:46:43Z"
+    ],
+    [
+     "working",
+     "Building one wall for every achievement",
+     "2026-12-28T06:32:50Z"
+    ],
+    [
+     "working",
+     "Putting programs next to games in Compare",
+     "2026-12-28T06:12:25Z"
+    ],
     [
      "working",
      "Building more ways to make your own graphs in Time and stats",
@@ -316,9 +373,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "First two fixes are out in 0.101.0. Has the next bugs and mini games",
-   "updated": "2026-12-28T05:52:00Z",
+   "doing": "Building Around the World and Territory War in the cloud",
+   "updated": "2026-12-28T06:51:34Z",
+   "next": "Fixing three open deliveries and confirmed bugs",
    "log": [
+    [
+     "working",
+     "First two fixes are out in 0.101.0. Has the next bugs and mini games",
+     "2026-12-28T05:52:00Z"
+    ],
     [
      "working",
      "Four deliveries approved. Territory War is being prepared next",
