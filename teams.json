@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:46:03Z",
+ "updated": "2026-12-28T18:47:06Z",
  "teams": [
   {
    "id": "development",
@@ -361,10 +361,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Trying the new share prices together with the safer saving",
-   "updated": "2026-12-28T17:51:33Z",
+   "status": "waiting",
+   "doing": "Shorter issue replies and the AI and Coding numbers are ready for testing",
+   "updated": "2026-12-28T18:47:05Z",
    "log": [
+    [
+     "working",
+     "Trying the new share prices together with the safer saving",
+     "2026-12-28T17:51:33Z"
+    ],
     [
      "waiting",
      "Game Market: games left open now move the share price a little. Waiting for review",
@@ -409,11 +414,6 @@
      "working",
      "Putting Fantasy away in Arcade, while points keep counting",
      "2026-12-28T15:17:28Z"
-    ],
-    [
-     "waiting",
-     "Backup fix and Game Market changes are ready for review",
-     "2026-12-28T15:16:53Z"
     ]
    ]
   },
