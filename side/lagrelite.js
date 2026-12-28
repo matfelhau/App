@@ -81,5 +81,5 @@ async function litenSkriv(minutt){
   await litenFjern();
   litenTid=nå;litenDato=dato;litenFra=pluss(dato,-3);litenLagret=nr;
   if(own&&globalThis.crypto?.subtle)litenSum=await litenSha(t).catch(()=>'');
-  if(kopi)await kopier(store,ny);
+  if(kopi)await kopier(store,ny,t);
 }

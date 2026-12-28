@@ -73,10 +73,10 @@ async function slettDisk(D){
   store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));store.diskkopiT=0;save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} isn’t connected, so the copies there are left.`);return false;
 }
 let slettSett=0;async function spørSlettDisk(){let d=store.slettdisk?.find(d=>info?.disks.some(x=>x[0]===d));const M=store.slettdisk?.find(d=>!erDisk(d));if(!d&&M&&Date.now()-slettSett>36e5){slettSett=Date.now();if(await desk.fs.readFile('diskkopier:'+M,'utf8').then(n=>+n>0,()=>false))d=M}if(!store.slettdisk?.includes(d)||!d||$('dlg').open)return;store.slettdisk=store.slettdisk.filter(x=>x!==d);store.kopidisk=[...new Set([...(store.kopidisk||[]),d])];save();bekreft(`Delete the old copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
-async function diskKopi(nå){
+async function diskKopi(nå,kan=()=>true){
   if(own&&loaded)spørSlettDisk();
   if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Math.abs(Date.now()-diskProvd)<36e5))return;diskProvd=Date.now();
-  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';diskFeilN=0;save()}catch(e){diskFeil=grunn(e);diskFeilN++}diskGalt();if(page==='innstillinger')soft();
+  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}if(!kan())return;await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';diskFeilN=0;save()}catch(e){diskFeil=grunn(e);diskFeilN++}diskGalt();if(page==='innstillinger')soft();
 }
 // Et sted er en disk («D:») eller en mappe. Forslagene er Google Disk og OneDrive når de finnes på PC-en. MAYA skriver bare filen, og programmet til Google eller Microsoft gjør resten.
 let kopiSteder=null,kopiSky=null;const erDisk=d=>/^[A-Z]:$/i.test(d),stedNavn=d=>erDisk(d)?'disk '+d:kopiSteder?.find(x=>x.sti===d)?.navn||'the folder '+(d.split('\\').filter(Boolean).pop()||d);
