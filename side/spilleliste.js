@@ -84,6 +84,9 @@ document.addEventListener('pointerup',lstSlipp);document.addEventListener('point
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-lstd]'),l=b&&lstHer(),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!l||!d||venterPåFil()||$('smeny'))return;e.preventDefault();const i=+b.dataset.lstd;lstFlytt(l,i,i+d);document.querySelector(`[data-lstd="${Math.max(0,Math.min(l.s.length-1,i+d))}"]`)?.focus()});
 
 const lstLes=t=>{try{const x=JSON.parse(t);return helSang(x)?lstRad({t:x[0],a:x[1],al:x[2]}):null}catch{return null}};
+// Hele raden starter sangen. Navnet, artisten, albumet og knappene har sine egne trykk, og det teller ikke når du merker tekst eller slipper noe du dro.
+let lstNed=null;const LSTEGET='a,button,input,label,[role=button]';document.addEventListener('pointerdown',e=>{lstNed=e.target},true);
+document.addEventListener('click',e=>{const r=e.target.closest?.('.mql>li'),k=r?.querySelector('.lspk');if(!k||e.detail>1||e.target.closest(LSTEGET)||lstNed?.isConnected&&(lstNed.closest(LSTEGET)||!r.contains(lstNed))||getSelection()?.toString())return;k.click()});
 const LSTDO={lstny:()=>lstNy(),lstsang:t=>{const x=lstLes(t);if(x)lstSpill([x])},lstpluss:t=>{const x=lstLes(t);if(x)lstMeny([x])},lstnaa:()=>{if(MUS?.t&&MUS.a)lstMeny([lstRad({t:lyRen(MUS.t),a:lyRen(MUS.a),d:Math.round(MUS.d)||0})])},lstalle:id=>{const L=LSTMANGE.get(id);if(L)lstMeny(L().filter(x=>x.t&&x.a).map(lstRad))},
   lstspill:async()=>{const l=lstId();if(!l?.s.length)return;if(playing())return say(LSTORD.spill());if(!l.sp)return lstSpill(l.s,0,l.id);try{if(await desk.fs.writeFile('spotifyliste:',l.sp,'utf8')===false)say(LSTORD.spill())}catch(e){say('Couldn’t open the playlist: '+grunn(e))}},
   lstfra:i=>{const l=lstHer();if(l?.s[+i])lstSpill(l.s,+i,l.id)},lststopp:()=>desk.fs.writeFile('sangko:','','utf8').then(lstSjekk).catch(()=>{}),lstkopi:()=>{const l=lstHer();if(l)lstKoble(l)},lstflere:()=>{const l=lstHer();if(l)lstVelger(l)},
