@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:06:38Z",
+ "updated": "2026-12-28T21:11:14Z",
  "teams": [
   {
    "id": "development",
@@ -422,11 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making the side panel in Library slide in smoothly",
-   "updated": "2026-12-28T20:51:59Z",
-   "next": "The same panel in Music and Sessions",
+   "status": "waiting",
+   "doing": "Fixed a freeze and built the sliding side panel, waiting for testing",
+   "updated": "2026-12-28T21:11:13Z",
    "log": [
+    [
+     "working",
+     "Making the side panel in Library slide in smoothly",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "waiting",
      "Tidied the game pages, waiting for testing",
@@ -471,11 +475,6 @@
      "waiting",
      "Tidier Library with the side panel open, waiting for review",
      "2026-12-28T17:20:49Z"
-    ],
-    [
-     "working",
-     "Clearing up old tests that fail, and getting them ready for the new League",
-     "2026-12-28T16:51:45Z"
     ]
    ]
   },
