@@ -38,12 +38,14 @@ const tilInnst=(n,del)=>()=>{ylV=null;velgDel(del);gaaTil('innstillinger')();let
 /* ---------- Programmer og grupper ---------- */
 const apentNaa=a=>erApen({n:a.n,u:a.u||'app:'+a.id})?'Open now':'';
 const progRad=(n,u,b,h,f)=>[b,n,h,f,{pluss:{n,u},valg:()=>[[sokSy('play'),'Open','',f],...(own&&erApen({n,u})?[[sokSy('maximize'),'Go to its window','',()=>hopp(n)]]:[]),[sokSy('plus'),'Add to a group','',()=>gruppeValg({n,u}),{bli:true}],...(has(store.apps,n)?progValg(n).map(([i,t,g])=>[sokSy(i),t,'',g]):[])]}];
+// «Uninstall Valheim» ligger også i startmenyen, men skal ikke stå foran programmene.
+const avinst=a=>/^uninstall\b/i.test(a.n);
 function finnTreff(m,q){
-  const L=store.links.filter(l=>m(l.n)),S=nSkjult(),B=bibliotek().filter(x=>m(x.n)&&!S(x.n)&&!S(x.m||x.n)&&(x.min>=1||x.k.length)).sort((a,b)=>begynner(q,b.n)-begynner(q,a.n)||b.min-a.min||b.sist-a.sist),X=B.slice(0,4),sett=new Set([...L.map(l=>likt(snProg(l))),...B.flatMap(navnene)]),
+  const S=nSkjult(),L=store.links.filter(l=>m(l.n)&&!S(l.n)&&!S(snProg(l))),B=bibliotek().filter(x=>m(x.n)&&!S(x.n)&&!S(x.m||x.n)&&(x.min>=1||x.k.length)).sort((a,b)=>begynner(q,b.n)-begynner(q,a.n)||b.min-a.min||b.sist-a.sist),X=B.slice(0,4),sett=new Set([...L.map(l=>likt(snProg(l))),...B.flatMap(navnene)]),
     G=X.map(x=>[spillIko(x),x.n,x.min>=1?timerTekst(x.min):'Not played yet',tilSide(sideFor(x)),{valg:()=>sokValg(x),sp:x}]);if(B.length===1&&!sokPlass())G.push(...spillUnder(B[0]));
   // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
   const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
-  return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
+  return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))&&!S(a.n)).sort((a,b)=>avinst(a)-avinst(b)).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
     ['Artists',artTreff(m)],['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])||p[0]==='Arcade'&&m('Challenges')||p[0]==='World'&&m('Across Norway')).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(x=>m(x[0])).map(([n,d])=>[sokSy('settings'),n,'Settings, '+d,tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */

@@ -1,6 +1,6 @@
 /* To spill mot hverandre: den lille utgaven i Time and stats og det korte svaret i søket. Hele siden, Compare, ligger i compare.js. Settes inn foran start.js av build.py. */
 let toS=['',''],toG='12';
-const toNavn=()=>samling().filter(x=>x.m>=1).map(x=>x.n);
+const toNavn=()=>{const S=nSkjult();return samling().filter(x=>x.m>=1&&!S(x.n)).map(x=>x.n)};
 // De to til fire som er valgt. Er et av de to første borte, tas det mest spilte som ikke er valgt fra før. Resten faller bort.
 function toValgt(){const N=toNavn();if(N.length<2)return null;const L=toS.filter((n,i)=>N.includes(n)&&toS.indexOf(n)===i||i<2).map((n,i)=>N.includes(n)&&toS.indexOf(n)===i?n:'');for(let i=0;i<2;i++)L[i]||=N.find(n=>!L.includes(n));return toS=L.filter(Boolean).slice(0,4)}
 const toFilter=n=>n===ALLE?'c:Spill':'a:'+n;
