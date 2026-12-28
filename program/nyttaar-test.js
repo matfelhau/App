@@ -82,7 +82,7 @@ const E='2026-12-31',N='2027-01-01',mn=+new Date(2027,0,1);
  ok('bytter mellom programmer og PC-en per time',Object.keys(x.lh||{}).join()==='23'&&Object.keys(y.lh||{}).join()==='0'&&Object.keys(x.bt||{}).every(h=>h==='23')&&Object.keys(y.bt||{}).join()==='0',[x.bt,y.bt,x.lh,y.lh]);
  ok('musa måles på begge sider av midnatt',D1.days[N].mt?.[0]>0,[x.mt,y.mt,x.px,y.px]);helt(D1,'natten');const F=fs.readdirSync(DATA()).filter(f=>/^data-/.test(f)).sort();console.log('KOPIER',F.join(' '),fs.readdirSync(path.join(H,'OneDrive','MAYA backup')));
  ok('kopiene for torsdag og fredag, for desember og januar',['data-kopi-4.json','data-kopi-5.json','data-kopi-m0.json','data-kopi-m11.json'].every(f=>F.includes(f)),F);ok('kopien for desember har ikke dager fra januar',!J(path.join(DATA(),'data-kopi-m11.json')).days[N]);
- await kopien([N],[E+'.ax',E+'.aj',E+'.akt']); // 31. desember går rett fra spill til spill, og kopien venter til spillet er lukket. Tokens leses litt senere enn kopien.
+ await til('2027-01-01T00:11:30');await kopien([N]); // Kopien venter til 00:10, så tokens fra de siste minuttene i går er lest og med.
  }
  if(!DEL||DEL==='mandag'){
  // ===== 2. Fra fredag til søndag kveld, over midnatt til mandagen i uke 1 =====

@@ -82,7 +82,16 @@ function pckalside(){
   const N=X.some(b=>b.a<21600),O=X.filter(b=>b.b>21600);let lo=O.length?Math.floor(Math.min(...O.map(b=>Math.max(21600,b.a)))/3600):10,hi=O.length?Math.ceil(Math.max(...O.map(b=>b.b))/3600):20;hi=Math.min(24,Math.max(hi,lo+10));lo=Math.max(6,Math.min(lo,hi-10));
   const nh=N?pkNatt?6*PKT:PKT:0,y=s=>s<21600?s/21600*nh:nh+(Math.max(lo*3600,s)/3600-lo)*PKT,H=nh+(hi-lo)*PKT,L=[...(N?pkNatt?[0,1,2,3,4,5].map(i=>[i*PKT,p2(i)]):[[0,'']]:[]),...Array.from({length:hi-lo+1},(_,i)=>[nh+i*PKT,p2((lo+i)%24)])];let boks='';
   // Er natta lukket, får hver dag høyst én blokk der. Var det flere, åpner et trykk natta.
-  const deler=d=>{const nt=d.B.filter(b=>b.a<21600),en=N&&!pkNatt&&nt.length>1,U=[];if(en){const M=new Map;for(const b of nt)for(const[n,m]of b.M)M.set(n,(M.get(n)||0)+m);U.push({natt:true,n:pkMest(M),M,a:nt[0].a,b:Math.min(21600,Math.max(...nt.map(b=>b.b))),g:d.g})}
+  // Bare stykkene før seks teller i nattas sum. De hele blokkene brukes fortsatt i detaljene.
+  const nattSum=(k,B)=>{
+    const M=new Map,grense=from(k).setHours(6,0,0,0),legg=(n,m)=>M.set(n,(M.get(n)||0)+m);
+    for(const b of B){
+      if(b.g){for(const [n,m] of b.M)legg(n,m);continue}
+      for(const x of b.L)if(x.s<grense)legg(x.n,(Math.min(x.e,grense)-x.s)*(x.vekt??1)/6e4)
+    }
+    return M
+  };
+  const deler=d=>{const nt=d.B.filter(b=>b.a<21600),en=N&&!pkNatt&&nt.length>1,U=[];if(en){const M=nattSum(d.k,nt);U.push({natt:true,n:pkMest(M),M,a:nt[0].a,b:Math.min(21600,Math.max(...nt.map(b=>b.b))),g:d.g})}
     for(const b of d.B){if(b.a>=21600){U.push({...b,hel:b});continue}if(!en)U.push({...b,b:Math.min(21600,b.b),hel:b});if(b.b>21600&&b.b>lo*3600)U.push({...b,a:Math.max(21600,lo*3600),hel:b})}return U};
   const tips=(n,b,Q)=>{const fl=b.M.size>1,nr=b.natt?`${pkKl(b.a)} to ${pkKl(b.b)}`:b.g?`Between ${p2(b.i)} and ${p2((b.i+1)%24)}`:`${pkT(Q.s)} to ${pkT(Q.e)}`;return fl?`${nr}\n${pdRader(b.M)}`:`${vis(n)}\n${nr}${b.natt?'':`\t${dur(b.g?b.m:(Q.e-Q.s)/6e4)}`}`};
   const kol=(d,i)=>{const U=deler(d);return`<div class="pkd">${U.map((b,q)=>{const t=y(b.a),plass=Math.max(3,(U[q+1]?y(U[q+1].a):H)-t-1),h=Math.min(plass,Math.max(18,y(b.b)-t-(b.g?1:2))),n=b.n,id=b.natt?'':`${d.k}|${b.hel.a}|${n}`,sp=catOf(n)==='Spill',Q=b.natt?null:pkHel(d.k,b.hel),s=sp?'':pkStripe(b),på=!!id&&pkV===id;if(på&&!boks)boks=pkBoks(d.k,b.hel,d.B,i,t,V.length);

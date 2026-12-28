@@ -1,7 +1,7 @@
 /* Sessions, visningen Habits: vanene, det som endrer seg, dager på rad i hvert spill, og en vanlig dag. Settes inn foran start.js av build.py. */
 // En vane er {id, t: navnet, u: hva den bygger på, fig: tegningen, K: dagene bak}. Den vises bare når den er tydelig. vaE er vanen eller rekka som er åpen.
 let vaE='';
-const VAUKER=8,vaNavn=i=>fmt(new Date(2024,0,1+i),{weekday:'long'}),vaU=k=>(from(k).getDay()+6)%7,vaMidt=A=>{const B=[...A].sort((a,b)=>a-b);return B.length?B[Math.floor((B.length-1)/2)]:0},vaKv=t=>{const d=new Date(t);return(d.getHours()*60+d.getMinutes()+1140)%1440},vaKl=m=>tidTekst(Math.round(m/5)*5%1440===0?0:(Math.round(m/5)*5+300)%1440);
+const VAUKER=8,vaNavn=i=>fmt(new Date(2024,0,1+i),{weekday:'long'}),vaU=k=>(from(k).getDay()+6)%7,vaMidt=A=>{const B=[...A].sort((a,b)=>a-b);return B.length?B[Math.floor((B.length-1)/2)]:0},vaKv=t=>{const d=new Date(t);return(d.getHours()*60+d.getMinutes()+1140)%1440},vaKl=m=>tidTekst((Math.round(m/5)*5+300)%1440);
 // Dagen vanene kommer: fire uker etter den første dagen som er målt.
 const vaForst=()=>maalteDager().filter(maaltDag).sort()[0]||'',vaKlar=()=>{const f=vaForst();return f?pluss(f,28):''};
 const vaSoyler=(V,på,navn,tekst,q='')=>{const top=Math.max(1,...V);return`<div class="vas" ${q?`style="--q:${q}"`:''}>${V.map((v,i)=>`<span class="${på(i)?'ja':''}"><em>${v>=.5?tekst(v,i):''}</em><i style="height:${Math.max(3,v/top*52).toFixed(0)}px"></i>${navn(i)||'&nbsp;'}</span>`).join('')}</div>`},vaKort=m=>dur(m).replace(/ min$/,m>=60?'':' min');

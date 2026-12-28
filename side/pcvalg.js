@@ -14,7 +14,7 @@ let pvRing=pvLes('pcring',PVRING.map(x=>x[0]));
 const pvRingKnapp=()=>`<button class="bt" data-do="pvring" aria-haspopup="menu" aria-label="Change what this shows">${{del:'Share',start:'Start',linje:'Start',ti:'Ten hours'}[pvRing]}${ic('chevron-down')}</button>`;
 // Når hver type vanligvis begynner: det midterste klokkeslettet av dagene den var i bruk, i timer fra midnatt.
 function pvStart(){
-  const T=new Map;let dager=0;for(let k=Math.min(age(),PVUKER);k>=0;k--){const q=dayAt(k),S=pbForstType(key(q));if(!S)continue;if(Object.keys(S).length)dager++;const D=new Map;for(const c in S){if(pcUt.has(c))continue;const n=pcSam?.includes(c)?pcSam[0]:c;if(!(D.get(n)<=S[c]))D.set(n,S[c])}for(const[c,t]of D)(T.get(c)||T.set(c,[]).get(c)).push((t-+q)/36e5)}
+  const T=new Map;let dager=0;for(let k=Math.min(age(),PVUKER);k>=0;k--){const q=dayAt(k),S=pbForstType(key(q));if(!S)continue;if(Object.keys(S).length)dager++;const D=new Map;for(const c in S){if(pcUt.has(c))continue;const n=pcSam?.includes(c)?pcSam[0]:c;if(!(D.get(n)<=S[c]))D.set(n,S[c])}for(const[c,t]of D)(T.get(c)||T.set(c,[]).get(c)).push(dagTime(q,t))}
   return{dager,T:new Map([...T].filter(([,L])=>L.length>=PVVENT).map(([c,L])=>[c,pdMed(L)]))};
 }
 function pvLinje(C){
