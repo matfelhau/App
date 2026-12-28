@@ -2,9 +2,14 @@
 // sgDato er dagen siden vises for, eller '' når den viser i dag. Den huskes aldri, og nullstilles når du går ut av siden.
 let sgDato='',sgDatoK=null,sgDatoTegn=0,sgDatoInne=false;
 const SGDATOMIN=14,sgDatoSlutt=()=>+from(pluss(sgDato,1))-1,sgDatoNavn=(k=sgDato)=>fmt(from(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+// En økt som gikk over midnatt, slik den var da dagen var slutt. Bare i kopien: økta i store røres aldri.
+function sgDatoKutt(o,t){
+  if(!(o.e>t))return o;const m=eoDeler(o,t)[0],ut={...o,e:t,m};if(Array.isArray(o.b))ut.b=o.b.filter(p=>p[0]<t).map(([a,b])=>[a,Math.min(b,t)]);
+  if(o.mu)ut.mu=moRaa(o).filter(p=>p[1]*1e3<t).flat();if(o.ap)ut.ap=Object.fromEntries(Object.entries(o.ap).map(([n,x])=>[n,o.m>0?x*m/o.m:0]));return ut;
+}
 // Alt som er lagret med dato, uten det som kom etterpå. Timene fra før MAYA har ingen dato, så de er ikke med her.
 function sgDatoLager(s,k,til){
-  const kutt=(o,ok)=>Object.fromEntries(Object.entries(o||{}).filter(ok)),u=mandag(from(k)),ut={...s,days:kutt(s.days,([d])=>d<=k),sess:s.sess.filter(o=>o.s<=til),foer:{},pass:[],serier:kutt(s.serier,([y])=>y<k.slice(0,4)),
+  const kutt=(o,ok)=>Object.fromEntries(Object.entries(o||{}).filter(ok)),u=mandag(from(k)),ut={...s,days:kutt(s.days,([d])=>d<=k),sess:s.sess.filter(o=>o.s<=til).map(o=>sgDatoKutt(o,til+1)),foer:{},pass:[],serier:kutt(s.serier,([y])=>y<k.slice(0,4)),
     mester:Object.fromEntries(Object.entries(s.mester||{}).map(([n,L])=>[n,L.map(d=>d&&d<=k?d:'')])),fullfort:(s.fullfort||[]).filter(f=>!f.d||f.d<=k)};
   if(Array.isArray(s.market))ut.market=s.market.filter(h=>h[0]<=til);
   // Ligaen har lagret hvem som spilte hver uke. En uke fra før ligaen har ingen tabell.
