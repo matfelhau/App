@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:36:54Z",
+ "updated": "2026-12-28T23:47:42Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the new playlist window, animations and AI sessions",
-   "updated": "2026-12-28T23:26:58Z",
-   "next": "The next version on Windows",
+   "status": "idle",
+   "doing": "Approved 0.142.0",
+   "updated": "2026-12-28T23:47:42Z",
    "log": [
+    [
+     "working",
+     "Testing the new playlist window, animations and AI sessions",
+     "2026-12-28T23:26:58Z"
+    ],
     [
      "waiting",
      "Everything handed in is checked, waiting for the next release",
@@ -173,11 +177,6 @@
      "idle",
      "Approved 0.139.0",
      "2026-12-28T22:16:30Z"
-    ],
-    [
-     "working",
-     "Testing 0.138.0 and 0.139.0",
-     "2026-12-28T21:50:32Z"
     ]
    ]
   },
