@@ -35,9 +35,9 @@ function nxtSide(){
   const L=nxtRader(),V=nxtAlle?L:L.slice(0,NXMAKS);
   return['Next','','',L.length?`<section class="nxtl">${V.map(nxtRad).join('')}${L.length>V.length?`<button class="bt flere" data-do="nxtalle">Show ${L.length-V.length} more</button>`:''}</section>`:`<section>${tomSide('check','Nothing needs you','')}</section>`];
 }
-// På Overview: de tre øverste. Er det ingenting, er det ikke noe felt.
+// På Overview: de tre øverste. Dailies og weeklies har sin egen rad (dagrad.js). Er det ingenting, er det ikke noe felt.
 function nxtFelt(){
-  if(nxtS().over===false||oppRed)return'';const L=nxtRader();if(!L.length)return'';
+  if(nxtS().over===false||oppRed)return'';const L=nxtRader().filter(r=>!/^(daglig|ukentlig)/.test(r.id));if(!L.length)return'';
   return`<section class="nxtl" aria-label="Next">${L.slice(0,3).map(nxtRad).join('')}${L.length>3?`<a class="bt flere" href="#next">Show all ${L.length}</a>`:''}</section>`;
 }
 const nxtLagre=o=>{store.nxt={...nxtS(),...o};if(loaded)save();draw()};
