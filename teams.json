@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:25:59Z",
+ "updated": "2026-12-28T23:26:55Z",
  "teams": [
   {
    "id": "development",
@@ -663,9 +663,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Clearer rows for finished team tasks, waiting for a release",
-   "updated": "2026-12-28T22:51:23Z",
+   "doing": "Better song lookup and a new Add songs window are waiting for testing",
+   "updated": "2026-12-28T23:26:54Z",
    "log": [
+    [
+     "waiting",
+     "Clearer rows for finished team tasks, waiting for a release",
+     "2026-12-28T22:51:23Z"
+    ],
     [
      "waiting",
      "Steadier tests and a fix for search in All stats wait for a release",
@@ -710,11 +715,6 @@
      "waiting",
      "Music numbers for the All stats page are ready to merge",
      "2026-12-28T18:40:42Z"
-    ],
-    [
-     "working",
-     "Adding music numbers to the All stats page",
-     "2026-12-28T18:36:16Z"
     ]
    ]
   },
