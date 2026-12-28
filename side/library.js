@@ -79,12 +79,12 @@ function startSpill(x,e=x.v){
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
   const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
-  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture the app can read.')}};f.click();
+  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture MAYA can read.')}};f.click();
 }
 async function settSpillbilde(x,u){
   try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
-    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture the app can read.':'Couldn’t save the picture: '+grunn(e));return false}
+    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
 }
 // Den samme menyen på alle spill og programmer, uansett hvilken side de står på.
 function menyValg(x,rad=[]){

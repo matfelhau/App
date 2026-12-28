@@ -8,7 +8,7 @@ const SLETTIKKE=[
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
   /^(links|hyller|festet|skjulte|butikk|butikkerAv|medspill|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
   // Hvor langt MAYA er kommet med noe som ellers ville hentet det gamle på nytt, og regelen for prisene i Game Market
-  /^(aiforav|ailogg2|ailogg3|ailoggT|hvile|nykurs|mynt|imported)$/];
+  /^(aiforav|ailogg2|ailogg3|ailogg4|ailoggT|hvile|nykurs|mynt|imported)$/];
 // Ligger i vinduet og ikke i filen, men forteller hva du har spilt og når: spillene som er sett her, og det du har lukket.
 const SLETTVALG=new Set(['altmulig-sett','altmulig-okt','altmulig-runddag','altmulig-igar','altmulig-aiborte']);
 function tomVinduet(){SETT=null;bossSist=null;lukketOkt=0;rdSett='';igarSett='';abSett=0;try{for(const k of SLETTVALG)localStorage.removeItem(k);if(!pauset)localStorage.removeItem('altmulig-pausespill')}catch{}}
@@ -22,6 +22,6 @@ function tomStore(s,nå=Date.now()){
 // Siste spørsmål før alt går. Den røde knappen virker først når du har haket av, og kopier utenfor PC-en slettes bare når du slår det på.
 function slettAltSkjema(){
   const ute=own&&kopidisker().length;
-  $('dlg').innerHTML=`<div class="f"><h2>Delete everything tracked?</h2><p><b>This can’t be undone.</b></p><p class="m">All game time, PC time, sessions, finished games, Gacha, Spending and Arcade will be gone, including your Steam key, names and hearts on pictures. Pictures you have hidden stay hidden, and clips and recordings stay on the disk.</p>${own?`<p class="m"><b>The backups MAYA keeps on this PC are deleted too</b>, also the daily ones.${ute?'':' MAYA has no copies anywhere else, so nothing can be brought back.'} Copies you have saved yourself, and files from the old versions in Claude, are left alone.</p>`:''}<label class="wdk" for="wok"><span>I understand that everything will be gone</span><input type="checkbox" id="wok"></label><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt red" data-do="wipeyes" id="wslett" disabled>Delete all</button></div></div>`;
+  $('dlg').innerHTML=`<div class="f"><h2>Delete everything tracked?</h2><p><b>This can’t be undone.</b></p><p class="m">All game time, PC time, sessions, music history, finished games, Gacha, Spending, Torn and Arcade will be gone, including your keys, the Twitch sign-in, names and hearts on pictures. Pictures you have hidden stay hidden, and clips and recordings stay on the disk.</p>${own?`<p class="m"><b>The backups MAYA keeps on this PC are deleted too</b>, also the daily ones.${ute?'':' MAYA has no copies anywhere else, so nothing can be brought back.'} Copies you have saved yourself, and files from the old versions in Claude, are left alone.</p>`:''}<label class="wdk" for="wok"><span>I understand that everything will be gone</span><input type="checkbox" id="wok"></label><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt red" data-do="wipeyes" id="wslett" disabled>Delete all</button></div></div>`;
   slettDiskValg();$('wok').onchange=e=>$('wslett').disabled=!e.target.checked;if(!$('dlg').open)$('dlg').showModal();
 }

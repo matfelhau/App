@@ -732,7 +732,7 @@ while($true){
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
-    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-|ulest-).*\.json$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
   const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     // En kopi du har fra før, skrives aldri over.
