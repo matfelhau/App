@@ -2,7 +2,7 @@
 let sideNavn='',sideFra='spill';
 const FRA={samlekort:'Cards',okter:'Sessions',oversikt:'Overview'};
 const sideAdr=n=>'#spill/'+encodeURIComponent(n),tilSpill=(n,h=esc(vis(n)))=>`<a class="til" href="${sideAdr(n)}">${h}</a>`,sideFor=x=>x.m||x.n;
-const spillHe=(h,mer='',bla='',ekstra='')=>`<div class="he${spillBilde(h)?'':' ik'}" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:ikonBak(h)+storIko(h)}<div><h2>${mer?tilSpill(sideFor(h),esc(h.n)):esc(h.n)}</h2><p${mer?'':sgSistTip(h)}>${mer&&h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${sistSpilt(h,!mer)}</p><div class="hk">${h.v||h.s!=='ikke'?spillKnapp(h,true):''}${mer||sgKnapper(h)}</div></div>${ekstra||own?`<div class="sgbi">${ekstra}`:''}${own?`<button class="bt gl2" data-do="${mer?'bbilde':'sgvelg'}" data-id="${esc(h.id)}">${ic('image')}${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}${ekstra||own?'</div>':''}${bla}</div>`,spillTopp=(...a)=>`<section class="hs">${spillHe(...a)}</section>`;
+const spillHe=(h,mer='',bla='',ekstra='')=>`<div class="he${spillBilde(h)?'':' ik'}" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:ikonBak(h)+storIko(h)}<div><h2>${mer?tilSpill(sideFor(h),esc(h.n)):esc(h.n)}</h2><p${mer?'':sgSistTip(h)}>${mer&&h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${sistSpilt(h,!mer)}</p>${sgDato&&!mer?'':`<div class="hk">${h.v||h.s!=='ikke'?spillKnapp(h,true):''}${mer||sgKnapper(h)}</div>`}</div>${ekstra||own&&!sgDato?`<div class="sgbi">${ekstra}`:''}${own&&!sgDato?`<button class="bt gl2" data-do="${mer?'bbilde':'sgvelg'}" data-id="${esc(h.id)}">${ic('image')}${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}${ekstra||own&&!sgDato?'</div>':''}${bla}</div>`,spillTopp=(...a)=>`<section class="hs">${spillHe(...a)}</section>`;
 // På siden for et spill: fullført, plassen i køen, og lenkene. Har du ingen lenker, åpner knappen skjemaet med en gang.
 // Passet som går i spillet nå. Er det et, står nivået ved siden av Play, og Finish ligger bak knappen for resten, så det aldri er mer enn fire knapper på bildet.
 const sgPass=x=>sgErSpill(x)?passer().filter(p=>until(p.slutt)>=0&&navnene(x).includes(likt(p.n))).sort((a,b)=>a.slutt.localeCompare(b.slutt))[0]:null,sgIkkeFerdig=x=>sgErSpill(x)&&!navnene(x).some(n=>(store.fullfort||[]).some(f=>likt(f.n)===n));
@@ -17,12 +17,13 @@ function besteRekke(n,y=''){let r=0,b=0,slutt='',f=1/0;for(const k of Object.key
 const plassNr=i=>i+(i%100>10&&i%100<14?'th':['th','st','nd','rd'][i%10]||'th');
 // Kortet følger året, som på Cards. Til spillet er spilt i det nye året, vises det siste kortet det fikk, med årstallet under.
 function aaretsKort(n){for(const y of serieAar()){const k=serieKort(y).find(x=>x.n===n&&x.m>=1);if(k)return k}return null}
-function spillside(){
-  const kom=komHer();if(kom)return kommerSide(kom);
+// Viser siden en gammel dag, regnes kurven og fanene av i dag, og resten slik det var (spilldato.js).
+function spillside(){const kom=komHer();if(kom)return kommerSide(kom);if(sgDato)sgDatoFast();return medDato(spillsideLag)}
+function spillsideLag(){
   sgNyTid(sideFor(medNavn(sideNavn)));
   const x=medNavn(sideNavn),n=sideFor(x),g=samling().find(y=>y.n===n),S=store.sess.filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e),F=synligFerdig().filter(f=>navnene(x).includes(likt(f.n))).at(-1),første=Object.keys(store.days).filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>0).sort()[0];VIST=new Map([[x.id,x]]);
   const mnd=k=>fmt(from(k),from(k).getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'}),under=F?`Finished ${mnd(F.d)}${F.k?`, ${F.k} of 10`:''}`:første?'':'Not played yet';
-  sgBildene(x);if(!sgFanene(S).includes(sgFane))sgFane='';const topp=(sgFane?'':spillTopp(x,'',sgPynt(x)+sgUka(x)))+sgFest(x,S),K=[];const faner=sgFaneRad(S),rad=faner&&`<nav class="sgfa" aria-label="Parts of the page">${faner}${!sgFane&&g&&g.m>=1?sgMotKnapp(n):sgFane==='okter'?sgMndKnapp(sgUtvalgt(S)):''}</nav>`;
+  sgBildene(x);if(!sgFanene(S).includes(sgFane))sgFane='';const topp=(sgFane?'':spillTopp(x,'',sgPynt(x)+sgUka(x)))+(sgDato?'':sgFest(x,S)),K=[];const faner=sgFaneRad(S),rad=faner&&`<nav class="sgfa" aria-label="Parts of the page">${faner}${!sgFane&&g&&g.m>=1?sgMotKnapp(n):sgFane==='okter'?sgMndKnapp(sgUtvalgt(S)):sgFane==='hist'?sgDatoKnapp(n):''}</nav>`;
   if(g&&g.m>=1){
     const uke=span(6,0,'a:'+n),r=besteRekke(n,sgTid),i=sgTid?samling(sgTid).find(y=>y.n===n)||{m:0,long:0}:g,M=kurser(),l=store.league?liga():null,spiller=catOf(n)==='Spill',d=sgMot(n),g2=d&&((sgTid?samling(sgTid):samling()).find(y=>y.n===d)||{m:0,long:0});
     K.push(['clock','bl','Played',tt(i.m),sgFelt(sgMaaltip(n,i.m)),d?sgForskjell(Math.round(i.m-g2.m),`${dur(i.m-g2.m)} ahead`,`${dur(g2.m-i.m)} behind`):sgTid?sgTid.length===4?`In ${sgTid}`:`In ${fmt(from(sgTid+'-01'),{month:'long',year:'numeric'})}`:uke>=1?`${dur(uke)} the last 7 days`:'Not played the last 7 days']);
@@ -33,7 +34,7 @@ function spillside(){
     if(K.length<4&&spiller){const D=k=>{let s=0;for(const t in store.days)if(t.startsWith(sgTid)&&has(store.days[t].a,k)&&store.days[t].a[k]>=1)s++;return s},s=D(n),q=d?s-D(d):0;K.push(['calendar-days','bl','Days played',nf(s),sgFelt(sgDagTip(n)),d?sgForskjell(q,`${fl(q,'day')} more`,`${fl(-q,'day')} fewer`):sgTid?'With at least a minute':`Of ${fl(Math.max(s,sgForst(n)+1),'day')}`])}
   }
   const valg=`<button class="bt ikon" data-do="sgvalg" id="sgvalg" aria-haspopup="menu" aria-label="Settings for this game" title="Settings for this game">${ic('settings')}</button>`;
-  return[vis(x.n),under,`${valg}`,rad+topp+(sgFane==='okter'?sgUtvalgRad(S)+sgOktfane(x,sgUtvalgt(S),S):sgFane==='hist'?sgHistorie(x,S):sgFane==='bilder'?sgBildefane():sgFane==='prest'?prInnhold(x,sgPrest()):sgFane==='verden'?mcFane(x):(K.length?kpi(ptRuter(x,K)):'')+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`))];
+  return[vis(x.n),under,`${valg}`,rad+sgDatoLinje()+topp+(sgFane==='okter'?sgUtvalgRad(S)+sgOktfane(x,sgUtvalgt(S),S):sgFane==='hist'?sgHistorie(x,S):sgFane==='bilder'?sgBildefane():sgFane==='prest'?prInnhold(x,sgPrest()):sgFane==='verden'?mcFane(x):(K.length?kpi(ptRuter(x,K)):'')+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`))];
 }
 // Tegnes kortet på nytt mens du trykker, havner trykket på kortet i stedet for knappen. Derfor sees det etter hvor knappene ligger.
 const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});

@@ -3,8 +3,8 @@
 let sgFane='',sgAlleOkter=0;
 const SGFANER={'':['Overview','layout-grid'],okter:['Sessions','history'],hist:['History','chart-gantt'],bilder:['Screenshots','image'],prest:['Achievements','trophy'],verden:['Your worlds','pickaxe']};
 // En fane uten innhold vises ikke. Er det bare Overview igjen, trengs ingen faner.
-const sgPrest=()=>prStand(medNavn(sideNavn)),sgFanene=S=>['',...(S.length?['okter']:[]),...(sgHarHist(S)?['hist']:[]),...(SBV.length?['bilder']:[]),...(sgPrest()?['prest']:[]),...(mcHer()?['verden']:[])];
-const sgFaneRad=(S,ikon=true)=>{const A=sgFanene(S),g=sgPrest(),tall={verden:MC?.t&&mcVerdenene().length?nf(mcVerdenene().filter(w=>w.tall).length):'',okter:nf(S.length),bilder:nf(SBV.length),prest:g?.m==='har'?`${nf(prAntall(g.g))} of ${nf(g.g.s.length)}`:g?.m==='tall'?nf(prTallene(g.g).length):''};return A.length<2?'':A.map(k=>`<button data-do="sgfane" data-id="${k}" aria-pressed="${sgFane===k}">${ikon?ic(k==='prest'&&g.m==='tall'?'trending-up':SGFANER[k][1]):''}${k==='prest'&&g.m==='tall'?'Stats':SGFANER[k][0]}${ikon&&tall[k]?`<span>${tall[k]}</span>`:''}</button>`).join('')};
+const sgPrest=()=>prStand(medNavn(sideNavn)),sgFanene=S=>sgDatoInne?sgDatoK.F:['',...(S.length?['okter']:[]),...(sgHarHist(S)?['hist']:[]),...(SBV.length?['bilder']:[]),...(sgPrest()?['prest']:[]),...(mcHer()?['verden']:[])];
+const sgFaneRad=(S,ikon=true)=>{const A=sgFanene(S),g=sgPrest(),tall={verden:MC?.t&&mcVerdenene().length?nf(mcVerdenene().filter(w=>w.tall).length):'',okter:nf(S.length),bilder:nf(SBV.length),prest:!g?'':g.m==='har'?`${nf(prAntall(g.g))} of ${nf(g.g.s.length)}`:g?.m==='tall'?nf(prTallene(g.g).length):''};return A.length<2?'':A.map(k=>`<button data-do="sgfane" data-id="${k}" aria-pressed="${sgFane===k}"${sgDatoInne&&(k==='verden'||k==='okter'&&!S.length||k==='bilder'&&!SBV.length||k==='prest'&&!g)?' disabled':''}>${ikon?ic(k==='prest'&&g.m==='tall'?'trending-up':SGFANER[k][1]):''}${k==='prest'&&g.m==='tall'?'Stats':SGFANER[k][0]}${ikon&&tall[k]?`<span>${tall[k]}</span>`:''}</button>`).join('')};
 
 /* Bildene fra spillet, måned for måned */
 const SGBILDER=60;
