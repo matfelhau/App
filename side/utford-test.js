@@ -8,7 +8,7 @@ const trykk=async(p,s)=>{await p.click(s);await p.clock.runFor(150)},les=async p
 const okt=(n,k,fra,m)=>{const s=kl(dag(k),fra);return{n,s,e:s+m*6e4,m}},trade=p=>p.t('.r>section:nth-child(2)'),fane=async(p,f)=>{await trykk(p,'[data-do=fane][data-id='+f+']')},åpne=(d,f='market',w=1400,nu=NU,egen=0)=>apne(d,'challenges',w,egen,nu,f);
 const smalt=async(p,n)=>{for(const w of[1280,900,600,420]){await p.setViewportSize({width:w,height:940});await p.clock.runFor(100);ok(n+' får plass på '+w,await p.bred(),w)}await p.setViewportSize({width:1400,height:940});await p.clock.runFor(100)};
 const spill=async(p,n,min)=>{for(let i=0;i<min*4;i++){await p.evaluate(n=>window.__send({k:'t',n,p:'C:\\\\s\\\\'+n+'.exe',d:'',t:'',i:0}),n);await p.clock.runFor(15e3)}};
-const lgv=async(p,s)=>{if(!await p.locator('.vmm').count())await trykk(p,'[data-do=vmapne][data-id=liga]');await trykk(p,s);await p.keyboard.press('Escape')},lgd=async(p,i)=>{if(!await p.locator('.lgm').count())await trykk(p,'#lgb');await trykk(p,'.lgdg [data-id="'+i+'"]')};
+const lgv=async(p,s)=>{if(!s.includes('lgapp')&&!await p.locator('.vmm').count())await trykk(p,'[data-do=vmapne][data-id=liga]');await trykk(p,s);await p.keyboard.press('Escape')},lgd=async(p,i)=>{if(!await p.locator('.lgm').count())await trykk(p,'#lgb');await trykk(p,'.lgdg [data-id="'+i+'"]')};
 await Promise.all([
 async()=>{ // Lange navn, spill uten bilde og spill som nettopp er begynt på
   const L='S.T.A.L.K.E.R. 2: Heart of Chornobyl',D={};for(let k=40;k>0;k--)D[dag(k)]={Alfa:40,[L]:30};D[dag(1)].Beta=300;D[dag(0)]={Alfa:20,Beta:30,Gamma:25};
