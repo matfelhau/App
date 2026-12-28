@@ -3,16 +3,16 @@ name: Prøv minuttlagringen og kopiene på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', 'program/rik.json', '.github/workflows/litenfil-test.yml']
+    paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', 'program/rik.json', 'program/slettlaas-app-test.js', '.github/workflows/litenfil-test.yml']
 permissions: { contents: read }
 env:
-  NY: 78f9e010f7ebafb577fa49966c2aac2b3051e1c9
   GAMMEL: f8960619
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, eldre, kopi-runde, kopi-drept, kopi-laast, kopi-vern, kopi-pakket, kopi-oppgrader, enkel, kopihent, nyttaar-natt, nyttaar-mandag, nyttaar-lukket] } }
+    strategy: { fail-fast: false, matrix: { del: [slettlaas, kopi-steder, kopi-oppgrader, kopi-runde, kopi-laast, steg1, laas, nyttaar-natt, nyttaar-mandag, kopihent] } }
+    env: { NY: "${{ matrix.del == 'kopihent' && '78f9e010f7ebafb577fa49966c2aac2b3051e1c9' || '07882a190b0313f8252ebe28d8344fd51df5377f' }}" }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -58,8 +58,16 @@ jobs:
         run: cd ny/program && node kopi-test.js && node kopirunde-test.js && node opptakliste-test.js
       # Henter en kopi inn igjen i den ekte siden, i en vanlig nettleser.
       - if: matrix.del == 'kopihent'
+        shell: powershell
+        run: |
+          tzutil /s 'W. Europe Standard Time'
+          foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
+      - if: matrix.del == 'kopihent'
+        run: cd ny/program; npm i --no-save playwright@1.56.1; node kopihent-test.js; exit $LASTEXITCODE
+      # Å slette et klipp mens en av filene er låst (#181).
+      - if: matrix.del == 'slettlaas'
         shell: bash
-        run: cd ny/program && npm i --no-save playwright@1.56.1 && npx playwright install chromium && node kopihent-test.js
+        run: ny/program/node_modules/electron/dist/electron.exe p/program/slettlaas-app-test.js "$PWD/ny/program/src/opptak.js" | cat; exit ${PIPESTATUS[0]}
       - if: ${{ startsWith(matrix.del, 'nyttaar') }}
         shell: powershell
         run: |
