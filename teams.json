@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:18:35Z",
+ "updated": "2026-12-28T17:19:56Z",
  "teams": [
   {
    "id": "development",
@@ -185,9 +185,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "The big statistics page is drawn and waiting for an answer",
-   "updated": "2026-12-28T17:04:23Z",
+   "doing": "Pictures of numbers at the top and tidier replies are ready for answers",
+   "updated": "2026-12-28T17:19:55Z",
    "log": [
+    [
+     "waiting",
+     "The big statistics page is drawn and waiting for an answer",
+     "2026-12-28T17:04:23Z"
+    ],
     [
      "working",
      "Drawing the big statistics page",
@@ -232,11 +237,6 @@
      "working",
      "Looking over World, Territory War and Boss side by side",
      "2026-12-28T11:52:29Z"
-    ],
-    [
-     "waiting",
-     "Design review is ready for answers",
-     "2026-12-28T11:00:14Z"
     ]
    ]
   },
