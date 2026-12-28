@@ -11,7 +11,7 @@ const osBilde=(x,staa=true)=>(staa?staaBilde(x):spillBilde(x))?`<span class="bi"
 // Rammen du har på samlekortet. Bare gull og bedre vises. Regnes ut én gang for hver tegning av siden.
 let osRamme=new Map;const osRammer=()=>osRamme=new Map([...bfRamme].filter(([,r])=>r[1]>=100));
 const osKort=x=>{const r=osRamme.get(x.m);return r?`<button class="osk" data-do="tilkort" data-id="${esc(x.m)}" style="background:linear-gradient(135deg,${r[3].join()})" data-tip="${r[0]} card, ${heleTimer(x.min)}"></button>`:''};
-const osPrest=x=>{const a=prFremd(x);return a?`<div class="osp" data-tip="${nf(a[0])} of ${fl(a[1],'achievement')}">${ic('trophy')}${bar(a[0]/a[1]*100)}</div>`:''};
+const osPrest=x=>{const a=prFremd(x);return a?`<div class="ospr" data-tip="${nf(a[0])} of ${fl(a[1],'achievement')}">${ic('trophy')}${bar(a[0]/a[1]*100)}</div>`:''};
 const osNy=x=>nyttInn(x)?`<em class="nym" data-tip="${opTekst(x)}">Update</em>`:erNy(x)?'<em class="nym">New</em>':'';
 // Ett spill. Knappen står ved navnet i alle størrelser. En egen knapp (som «Show again») får sin egen linje under.
 function omslag(x,o={}){

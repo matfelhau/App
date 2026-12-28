@@ -84,6 +84,23 @@ async gamlevalg(){
   await Promise.all([0,1,2].map(async del=>{for(const[i,[k,V,s,f]]of G.entries()){if(i%3!==del)continue;for(const v of V){const p=await apne(data(),{ls:{['altmulig-'+k]:v,...(f?{'altmulig-spillfane':f}:{})},hash:s});await se(p,`lagret ${k}=${v}`,s);if(k==='kovis')ok(`Up next med ${v}: List eller Calendar er valgt`,await p.locator('[data-do=kovis][aria-pressed=true]').count()===1);if(k==='fane')ok(`Arcade med ${v}: ${v==='fantasy'?'Fantasy vises ikke':'har innhold'}`,v!=='fantasy'||!/Fantasy/.test(await p.textContent('#view')),await p.textContent('#view'));await p.context().close()}}}));
   // Flere faner som sto åpne da MAYA ble lukket
   const L=[['spill','live'],['spill','aar'],['pass','pass'],['challenges','fantasy'],['challenges','pass'],['samlekort',''],['borte','']].map(([h,f])=>({h,f,r:0}));for(let i=0;i<L.length;i++){const p=await apne(data(),{ls:{'altmulig-faner':JSON.stringify({i,L})}});await p.e('(h=>{if(h)location.hash=h;return 1})(faStart())');await p.vent(300);await se(p,`fanen ${L[i].h} ${L[i].f} fra sist`);if(L[i].f==='fantasy')ok('Fantasy åpnes ikke av en gammel fane',!/Fantasy/.test(await p.textContent('#view')),await p.textContent('#view'));await p.context().close()}},
+/* ---------- Visninger som er skjult i League, Achievements og Compare ---------- */
+async skjulte(){
+  // [knappen, alle som har stått der, siden, den som åpner seg i stedet, og hvordan du kommer dit]
+  const naa=Math.round(NÅ/1e3),PR=JSON.stringify({p:[1,2,3,4].map(i=>['A'+i,naa-i*9e5]),s:[1,2,3,4,5].map(i=>['A'+i,'Trophy '+i,'x',0,'']),n:[],t:[]});
+  const G=[['lgside','durcys'.split(''),'challenges',"DO.fane('league')"],['pqfane',['mnd','vegg','dag','to'],'spill',"(DO.undertil('tid'),DO.pqaar('2026'))"],['dpvis',['to','dag','flyt','en'],'to',"DO.cmvis('dato')"]];
+  const D=data({foer:{'Hades II':6000},steam:['Hades II'],ligpar:{[dag(1)]:[['Valheim','Hades II']]}}),LIB={k:'b',l:['Valheim','Hades II'].map((n,i)=>({b:'Steam',n,d:'D:\\'+i,id:['892970','1145350'][i],gb:1,s:'ok'}))};
+  // Visningene kom med den samme pakken som Best of seven. Uten den er det ingenting å åpne.
+  {const p=await apne(D),med=await p.e('!!DO.syvapne');await p.context().close();if(!med)return}
+  // Slettes tiden for ett spill, går kampene med det ut, også de fra Today som ikke vises lenger. De andre står.
+  {const J=(a,b)=>({a,b,d:dag(1),R:Array(6).fill([1,2])}),p=await apne(data({ligpar:{[dag(1)]:[['Valheim','Hades II'],['Genshin Impact','Stardew Valley']]},syv:[J('Valheim','Hades II'),J('Genshin Impact','Stardew Valley')]})),r=await p.e("(()=>{const s=structuredClone(store);utfSlett(s,utfNavn(['Hades II']));return[s.ligpar,s.syv.map(x=>[x.a,x.b])]})()");
+    ok('sletting av ett spill tar kampene med det',JSON.stringify(r)===JSON.stringify([{[dag(1)]:[['Genshin Impact','Stardew Valley']]},[['Genshin Impact','Stardew Valley']]]),r);await p.context().close()}
+  await Promise.all(G.map(async([d,V,s,vei])=>{for(const v of V){
+    const p=await apne(D,{hash:s,F:{'steamnokkel:':'1','steamauto:':'1','steampr:892970|s':PR,'steampr:1145350|s':PR},ls:{'altmulig-compare':JSON.stringify({peri:'x',seier:'x',skala:'x',enhet:'x',mer:'x',hvem:'Borte',lengst:'x',time:99,mnd:'x'})}});
+    if(d==='pqfane'){await p.evaluate(l=>window.__send?.(l),LIB)}
+    await p.e(`(${vei},1)`);await p.vent(400);const K=()=>p.evaluate(d=>[...document.querySelectorAll(`#view [data-do=${d}],#head [data-do=${d}]`)].map(b=>[b.dataset.id,b.getAttribute('aria-pressed')]),d);
+    const L=await K();ok(`${d}: raden er der`,L.length>1,L);await p.e(`(DO.${d}('${v}'),1)`);await p.vent(400);await se(p,`${d}=${v}`,s);const N=await K(),valgt=N.filter(x=>x[1]==='true').map(x=>x[0]).join(),skjult=!L.some(x=>x[0]===v);
+    ok(`${d}=${v}: ${skjult?'er skjult og åpner den første':'åpner den fanen'}`,valgt===(skjult?d==='lgside'?'u':L[0][0]:v),[N,v]);if(d==='lgside')ok('kampene fra før er tatt vare på',(await p.e('store')).ligpar?.[dag(1)]?.length===1);await p.context().close()}}))},
 /* ---------- En data.json fra en eldre utgave ---------- */
 async gammeldata(){
   const X={utf:{r:['fantasy','market','league'],av:[]},fantasy:{uke:'2026-12-21',lag:['Valheim','Hades II','Stardew Valley']},league:{uke:'2026-12-21',lag:['Valheim','Hades II','Stardew Valley'],hist:[]},strom:{L:[['noen','Noen']]},plan:{2027:{1:'Hades II'}},plannei:['Valheim'],kosort:'linje',oppsett:{r:['pc','spill','dag','live'],av:[]},pcord:1,ktall:['timer'],kvis:'x',nxt:{av:['strom','borte'],skjul:{}},par:[['Valheim','Hades II']],linje:false,koer:'x',bibtopp:'uke'},S=['oversikt','spill','okter','pc-tid','gacha','samlekort','progkort','snart','challenges','next','to','innstillinger','uka','utenom','jakten','milepaeler','veien','albumet','spending','snarveier'];
