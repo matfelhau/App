@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:50:32Z",
+ "updated": "2026-12-28T21:52:34Z",
  "teams": [
   {
    "id": "development",
@@ -537,15 +537,7 @@
      "2026-12-28T15:24:53Z"
     ]
    ],
-   "asks": [
-    {
-     "k": "answer",
-     "t": "Battle stats from recordings",
-     "s": "Yes or no to the sketch in the project chat",
-     "at": "2026-12-28T20:56:14Z"
-    }
-   ],
-   "asked": "2026-12-28T20:56:14Z"
+   "asked": "2026-12-28T21:52:33Z"
   },
   {
    "id": "pc-time",
