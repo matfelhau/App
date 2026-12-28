@@ -25,7 +25,7 @@ async function storBilde(x,steam){
   const e=egetBilde(x);try{const u=e?await desk.fs.readFile(`${DIR}/${e}`,'utf8'):!steam&&x.sa?await desk.fs.readFile('varebilde:'+x.sa):'';return/^data:image\/jpeg;base64,/.test(u)?u:''}catch{return''}
 }
 async function oktVarsel(n){
-  const o=gameSess().findLast(x=>x.n===n);if(!o||o.m<5||Date.now()-o.e>GAP||!vValg('okt').w||await desk.fs.readFile('synlig:','utf8').catch(()=>'')==='2'||playing())return; // ser du på MAYA, står det alt der
+  const o=gameSess().findLast(x=>x.n===n);if(!o||o.m<5||Date.now()-o.e>GAP||!vValg('okt').w||vsAv(n)||await desk.fs.readFile('synlig:','utf8').catch(()=>'')==='2'||playing())return; // ser du på MAYA, står det alt der
   const x=medNavn(n),L=spor(n)?merkValg(o):[],s=x.k.find(e=>e.b==='Steam')?.id||'',id=JSON.stringify([o.s,o.n]);
   const skj=skjultSpill(n),ny=oktNytt.get(n),nytt=ny&&ny.at>=o.s?ny.T.replace(vis(n)+' r','R')+'. ':'';oktNytt.delete(n);
   winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:skj?'':store.apps[n]?.p||'',b:skj?'':s,h:skj?'':await storBilde(x,s)},(a,v)=>{

@@ -12,6 +12,7 @@ const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),s
 function renskVarsler(s){
   if(s.aigrense!==undefined)s.aigrense=agRen(s.aigrense);
   if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{})})).slice(0,VMAKS);
+  vsRensk(s);
   for(const k of['varsel','varselMinne'])if(s[k]!==undefined&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
 }
 // Det som ligger i Windows nå: id → hva et trykk åpner. Det sies bare én gang der til saken er løst.
@@ -24,13 +25,13 @@ function vTilWindows(t,{id,T,s='',k}){
 }
 // Ett om gangen, så det aldri står to varsler samtidig.
 let vRekke=false;
-function vEtterSpill(){if(vRekke||!vVent.size||playing()||etter&&!etter.lukket)return;const[id,o]=vVent.entries().next().value;vVent.delete(id);const vis=vValg(o.t).w;if(vis)vTilWindows(o.t,o);if(vVent.size){vRekke=true;setTimeout(()=>{vRekke=false;vEtterSpill()},vis?8e3:0)}}
+function vEtterSpill(){if(vRekke||!vVent.size||playing()||etter&&!etter.lukket)return;const[id,o]=vVent.entries().next().value;vVent.delete(id);const vis=vValg(o.t).w&&!vsAv(o.n);if(vis)vTilWindows(o.t,o);if(vVent.size){vRekke=true;setTimeout(()=>{vRekke=false;vEtterSpill()},vis?8e3:0)}}
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
 function varsle(t,{id,T,s='',n,k,stille}){
-  if(demo||!loaded||vSkjult(t,k?.[1]))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
+  if(demo||!loaded||vSkjult(t,k?.[1])||t!=='feil'&&vsAv(n))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
   // Kort og rekorder står i varselet om økten, så Windows aldri viser to på rad.
   const iOkt=t==='kort'&&vValg('okt').w&&(n?etter?.n===n&&!etter.sagt:etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
-  if(v.w&&!stille&&!g&&!iOkt){if(!playing())vTilWindows(t,{id,T,s,k});else if(!v.m)vVent.set(id,{t,id,T,s,k})}
+  if(v.w&&!stille&&!g&&!iOkt){if(!playing())vTilWindows(t,{id,T,s,k});else if(!v.m)vVent.set(id,{t,id,T,s,k,n})}
   if(!v.m)return;
   if(g){if(g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
   else{const N=[{id,t,T,s,at:nå,l:false,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N}
@@ -52,7 +53,7 @@ function varselSjekk(){
   // Kortene som har fått ny ramme. Kommer mange på én gang, som når timene hentes fra Steam, blir det én rad.
   // Bare timer som er spilt siden sist, gir et varsel. Et spill som vises igjen, slås sammen eller får timer fra Steam, har ikke nådd noe nå.
   const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,ÅR=iAar(),F=M.y===ÅR?obj2(M.r):{},R={...F},N=[];
-  for(const x of aarets()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&rang(f[1])[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått)N.push([x.n,navn])}
+  for(const x of aarets()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&rang(f[1])[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått&&!vsAv(x.n))N.push([x.n,navn])}
   M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'',k:['Show','#samlekort']});
   else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'',k:['Show','#samlekort']})}
   aarVarsel(M);
@@ -68,13 +69,13 @@ function varselSjekk(){
   const likt2=JSON.stringify({...M,t:0})===JSON.stringify({...store.varselMinne,t:0});store.varselMinne=M;if(!likt2)dirty=true
 }
 /* ---------- Bjella og listen ---------- */
-const vIkon=v=>{const t=VTYPER.find(x=>x[0]===v.t);return v.n?ico(v.n):`<i class="vik ${t[2]}">${ic(t[1])}</i>`};
+const vIkon=v=>{const t=VTYPER.find(x=>x[0]===v.t);return v.n&&v.t!=='slipp'?ico(v.n):`<i class="vik ${t[2]}">${ic(t[1])}</i>`};
 const vKl=v=>{const d=new Date(v.at);return`<span class="vkl">${p2(d.getHours())}:${p2(d.getMinutes())}</span>`},vPrikk=l=>`<u>${l?'':'<span class="vis0">Not read</span>'}</u>`;
 // En rad som bare åpner noe, er selv knappen. Det som gjør noe, som å oppdatere, har en egen knapp.
 function vRad(v){
   const tekst=[v.s,v.a>1&&v.t==='feil'?`${nf(v.a)} times`:''].filter(Boolean).join(', '),apner=v.k?.[0]==='Show',fort=v.k?.[1]==='aifort';
   const inn=`${vIkon(v)}<span class="vtx"><b>${esc(v.T)}</b>${tekst?`<span class="m">${esc(tekst)}</span>`:''}${fort?`<span class="vkn"><button class="bt liten bk" data-do="vgjor" data-id="ai">${ic('terminal')}Continue</button><button class="bt liten" data-do="aimappe">Open folder</button></span>`:''}</span>${v.k&&!apner&&!fort?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:vKl(v)}${vPrikk(v.l)}`;
-  return apner?`<button class="var vkrad ${v.l?'':'ulest'}" data-do="vgjor" data-id="${esc(v.id)}">${inn}</button>`:`<div class="var ${v.l?'':'ulest'}">${inn}</div>`;
+  return vsMed(v,apner?`<button class="var vkrad ${v.l?'':'ulest'}" data-do="vgjor" data-id="${esc(v.id)}">${inn}</button>`:`<div class="var ${v.l?'':'ulest'}">${inn}</div>`);
 }
 // Alt fra Torn samme dag står i én boks: barene som tall, og resten som linjer under. Tallene leses ut av teksten i varselet, så eldre varsler ser like ut.
 const VTORN={land:['plane','bl'],oc:['users','li'],drug:['pill','gr'],booster:['rocket','or'],medical:['syringe','ro'],nokkel:['triangle-alert','ro']};
@@ -89,7 +90,7 @@ function vListe(){
     ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${vRader(V)}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
 }
 // Delen i Settings. Bjella fører hit.
-const vDel=P=>P('Notifications','Everything waits until you close the game',[`<div class="vab m" data-alltid aria-hidden="true"><span>In MAYA</span><span>Windows</span></div>`,...VTYPER.filter(x=>tnVis(x)&&!(STAV&&x[0]==='live')).map(([t,i,h,T,s])=>{const v=vValg(t);return`<div class="var vav"><i class="vik ${h}">${ic(i)}</i><div><b>${T}</b><span class="m">${s}</span>${t==='torn'?'<button class="bt liten" data-do="tnvelg">Choose which ones</button>':''}</div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>k==='m'&&KUNWIN.has(t)?'<span></span>':`<input type="checkbox" class="sw" role="switch" id="vb-${t}-${k}" data-vars="${t}-${k}" aria-label="${T}, ${n}" ${v[k]?'checked':''}>`).join('')}</div>`})]);
+const vDel=P=>P('Notifications','Everything waits until you close the game',[`<div class="vab m" data-alltid aria-hidden="true"><span>In MAYA</span><span>Windows</span></div>`,...VTYPER.filter(x=>tnVis(x)&&!(STAV&&x[0]==='live')).map(([t,i,h,T,s])=>{const v=vValg(t);return`<div class="var vav"><i class="vik ${h}">${ic(i)}</i><div><b>${T}</b><span class="m">${s}</span>${t==='torn'?'<button class="bt liten" data-do="tnvelg">Choose which ones</button>':''}</div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>k==='m'&&KUNWIN.has(t)?'<span></span>':`<input type="checkbox" class="sw" role="switch" id="vb-${t}-${k}" data-vars="${t}-${k}" aria-label="${T}, ${n}" ${v[k]?'checked':''}>`).join('')}</div>`}),...vsRader()]);
 function tegnVarsler(){
   const n=demo?0:ulesteVarsler(),b=$('bja');ikonTall(n);b.hidden=!n;b.textContent=n>9?'9+':n;$('bj').setAttribute('aria-label',n?`Notifications, ${n} not read`:'Notifications');$('bj').setAttribute('aria-expanded',!!vApen);
   const h=vApen?vListe():'';$('vp').hidden=!vApen;if(h!==vHtml){const f=$('vp').contains(document.activeElement)&&(document.activeElement.id?'#'+document.activeElement.id:document.activeElement.dataset.do?`[data-do=${document.activeElement.dataset.do}]`:'');vHtml=h;$('vp').innerHTML=h;if(f)($('vp').querySelector(f)||$('vp').querySelector('button'))?.focus()}
