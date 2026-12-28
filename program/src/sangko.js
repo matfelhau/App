@@ -84,6 +84,7 @@ module.exports=d=>{
     SKRIV:{
       'sangforhand:':t=>{if(d.spiller())return false;forhand(JSON.parse(t).slice(0,150).map(sang).filter(Boolean));return true},
       'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t),
+      'spotifyklar:':async()=>d.spiller()?false:!!await d.klar?.(),
       // En hel spilleliste som ligger i Spotify. Den går av seg selv, også mens du spiller.
       'spotifyliste:':async t=>{if(!/^[A-Za-z0-9]{22}$/.test(t))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');await d.apne('spotify:playlist:'+t);return true}},
     // Navnene er borte når musikkhistorikken slettes.
