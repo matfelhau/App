@@ -24,7 +24,7 @@ function slippUnder(x){
 }
 // Datoen kilden sier nå. Har du skrevet din egen, blir den stående. Flyttes spillet, får du én beskjed.
 function slippFlytt(x,d){
-  if(x.e){x.sd=d;return}const f=x.d;if(nyDato(x,d)&&x.f===f&&x.d){varselBorte(i=>i==='slipp'+x.id+f);varsle('slipp',{id:'slipp'+x.id+x.d,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']})}
+  if(x.e){x.sd=d;return}const f=x.d;if(nyDato(x,d)&&x.f===f&&x.d){varselBorte(i=>i==='slipp'+x.id+f);varsle('slipp',{id:'slipp'+x.id+x.d,n:x.n,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']})}
 }
 let slippProvd=0;
 async function hentSlipp(){
@@ -100,4 +100,4 @@ function nesteFelt(){hentGratis();hentSlipp();const g=gratisFelt();return g?`<di
 setInterval(hentSlipp,6e5);setInterval(gratisSjekk,6e5);
 const PDO={folg:folgSkjema,slippvelg:i=>{const{n,q,s,d}=slippTreff[i]||{};if(!n)return;$('dlg').close();leggSlipp({n,q:q||'',s:s||'',d})},slippalle:()=>{slippAlle=!slippAlle;draw()},slipphand:()=>slippHand(),slippendre:slippHand,allegratis:()=>{alleGratis=!alleGratis;draw()},
   gratishent:id=>{if(demo)return say('In the app on your PC, the store page would open now.');const x=(GRATIS||[]).find(x=>x.id===id);if(!x)return;launch({n:x.n,u:x.u});gratisKlikk.add(id);draw()},
-  gratishar:id=>{store.hentet=[...(store.hentet||[]).slice(-99),id];undone=()=>store.hentet=store.hentet.filter(x=>x!==id);save();draw();say('Marked as yours.',true)}};
+  gratishar:id=>{const st=store,før=st.hentet;st.hentet=[...(før||[]).slice(-99),id];undone=()=>{if(st===store)st.hentet=før};save();draw();say('Marked as yours.',true)}};

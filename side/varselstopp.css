@@ -1,0 +1,4 @@
+/* De tre prikkene på en beskjed står der klokka er når du peker på raden eller går dit med tastaturet. */
+.vsr{position:relative}.vsr>[data-do=vsmeny]{position:absolute;right:12px;top:50%;margin-top:calc(var(--d-liten)/-2);opacity:0}
+.vsr:is(:hover,:focus-within)>[data-do=vsmeny],.vsr>[data-do=vsmeny][aria-expanded=true]{opacity:1}.vsr:is(:hover,:focus-within) .vkl{visibility:hidden}
+.vsp[data-forst]{margin-top:14px}.vsp .app{margin-right:13px}

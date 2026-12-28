@@ -15,12 +15,32 @@ function zbStykker(k){
   }
   return U.sort((x,y)=>x.a-y.a);
 }
-const zbKl=s=>p2(Math.floor(s/3600)%24)+':'+p2(Math.floor(s/60)%60),zbId=x=>x.n+'|'+x.a;
+// f er sekunder fra midnatt, mens eldre timefordelinger alt er på klokken.
+// Behold s og e for oppslag, og tegn hver side av et klokkeskift for seg.
+function zbKlokke(k){
+  const L=zbStykker(k),d=dayAt(k),m=+d;
+  if(!zbKjent(k))return L.map(x=>({...x,s:dagPunkt(d,x.a/3600),e:dagPunkt(d,x.b/3600)}));
+  const U=[];
+  for(const x of L){
+    const s=m+x.a*1000,e=m+x.b*1000;
+    const legg=(a,b)=>{
+      const v=Math.round(dagTime(d,a)*3600);
+      U.push({...x,s:a,e:b,a:v,b:v+(b-a)/1000,m:x.m*(b-a)/(e-s)})
+    };
+    const f=new Date(s).getTimezoneOffset();
+    if(f===new Date(e-1).getTimezoneOffset()){legg(s,e);continue}
+    let a=s,b=e;
+    while(b-a>1){const t=Math.floor((a+b)/2);if(new Date(t).getTimezoneOffset()===f)a=t;else b=t}
+    legg(s,b);legg(b,e)
+  }
+  return U.sort((a,b)=>a.a-b.a)
+}
+const zbKl=s=>p2(Math.floor(s/3600)%24)+':'+p2(Math.floor(s/60)%60),zbId=x=>x.n+'|'+(x.s??x.a);
 function zbTid(k,x,kjent){const h=Math.floor(x.a/3600);return kjent?`${zbKl(x.a)} to ${!k&&cur?.n===x.n&&zbNaa()-x.b<90?'now':zbKl(x.b)}`:`Between ${p2(h)}:00 and ${p2((h+1)%24)}:00`}
 const zbNaa=()=>{const d=new Date;return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
 function zbBand(k){
-  const L=zbStykker(k),kjent=zbKjent(k);if(!L.length)return'<p class="tomt">'+(kjent||kjentTime(k)?'Nothing of this kind that day':'Only the hours were tracked back then, not the programs')+'</p>';
-  const a=Math.floor(L[0].a/3600)*3600,slutt=k?Math.ceil(L.at(-1).b/3600)*3600:Math.max(zbNaa(),L.at(-1).b),b=Math.max(slutt,a+3600),P=s=>(s-a)/(b-a)*100,t=(b-a)/3600,hv=[1,2,3,4,6].find(s=>t/s<=8)||6,M=[];for(let h=a;h<=b;h+=hv*3600)if(k||P(h)<93)M.push([P(h),zbKl(h)]);if(!k)M.push([100,'Now']);
+  const L=zbKlokke(k),kjent=zbKjent(k);if(!L.length)return'<p class="tomt">'+(kjent||kjentTime(k)?'Nothing of this kind that day':'Only the hours were tracked back then, not the programs')+'</p>';
+  const a=Math.floor(L[0].a/3600)*3600,slutt=k?Math.ceil(L.reduce((b,x)=>Math.max(b,x.b),0)/3600)*3600:L.reduce((b,x)=>Math.max(b,x.b),zbNaa()),b=Math.max(slutt,a+3600),P=s=>(s-a)/(b-a)*100,t=(b-a)/3600,hv=[1,2,3,4,6].find(s=>t/s<=8)||6,M=[];for(let h=a;h<=b;h+=hv*3600)if(k||P(h)<93)M.push([P(h),zbKl(h)]);if(!k)M.push([100,'Now']);
   const valgt=L.find(x=>zbId(x)===zbV);if(!valgt)zbV='';
   return`<div class="zbb" role="group" aria-label="Your day, one field for each program">${L.map(x=>{const g=catOf(x.n)==='Spill'&&medNavn(x.n),bi=g&&staaBilde(g),n=esc(vis(x.n));if(g)VIST.set(g.id,g);
     return`<button data-do="zbvelg" data-id="${esc(zbId(x))}" class="${x.m<6?'zbk':''} ${bi?'zbm':''}" style="--a:${P(x.a)}%;--b:${P(x.b)-P(x.a)}%;--m:${Math.min(120,Math.round(x.m))};--t:${g?spillfarge(x.n):`light-dark(color-mix(in srgb,${typeFarge(catOf(x.n))} 22%,#fff),color-mix(in srgb,${typeFarge(catOf(x.n))} 34%,#1c1c1f))`}" aria-pressed="${x===valgt}" ${g?'data-g':''} data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${kjent?'\n'+zbTid(k,x,kjent):''}`)}">${bi?`<span class="bi" data-stp="${esc(g.id)}"></span>`:''}${x.m<6?'':`<span class="zbi">${ico(x.n)}</span><span class="zbt"><b class="el">${n}</b><span>${dur(x.m)}</span></span>`}</button>`}).join('')}</div><div class="zbx" aria-hidden="true">${M.map(([p,s])=>`<span class="${s==='Now'?'na':''}" style="left:${p}%">${s}</span>`).join('')}</div>${valgt?zbUnder(k,valgt,kjent,L):''}`;
@@ -32,7 +52,7 @@ function zbUnder(k,x,kjent,L){
 // Ingenting er målt i dag ennå. Det samme feltet i alle visningene.
 const zbTomt=()=>`<div class="zbn"><i>${ic('monitor')}</i><div><b>Nothing yet today</b><p class="m">The day begins when you use a program.</p></div>${mins(1)>=1?`<button class="bt" data-do="dagv" data-id="${key(dayAt(1))}">Show yesterday</button>`:''}</div>`;
 const zbFokus=()=>[...document.querySelectorAll('.zbb button')].find(b=>b.dataset.id===zbV)?.focus({preventScroll:true});
-const ZBDO={zbvelg:id=>{zbV=zbV===id?'':id;draw();[...document.querySelectorAll('.zbb button')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})},zbgaa:d=>{const L=zbStykker(dagK()),x=L[L.findIndex(q=>zbId(q)===zbV)+ +d];if(!x)return;zbV=zbId(x);draw();document.querySelector(`[data-do=zbgaa][data-id="${d}"]:enabled`)?.focus({preventScroll:true})||zbFokus()}};
+const ZBDO={zbvelg:id=>{zbV=zbV===id?'':id;draw();[...document.querySelectorAll('.zbb button')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})},zbgaa:d=>{const L=zbKlokke(dagK()),x=L[L.findIndex(q=>zbId(q)===zbV)+ +d];if(!x)return;zbV=zbId(x);draw();document.querySelector(`[data-do=zbgaa][data-id="${d}"]:enabled`)?.focus({preventScroll:true})||zbFokus()}};
 // Pilene går til det neste feltet, og tar med seg det som er åpent.
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('.zbb button');if(!b)return;const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key],A=[...document.querySelectorAll('.zbb button')],n=d&&A[A.indexOf(b)+d];if(n){e.preventDefault();if(zbV){zbV=n.dataset.id;draw();zbFokus()}else n.focus()}else if(e.key==='Escape'&&zbV){const id=zbV;zbV='';draw();A.length&&[...document.querySelectorAll('.zbb button')].find(x=>x.dataset.id===id)?.focus({preventScroll:true})}});
 addEventListener('hashchange',()=>{zbV=''});
