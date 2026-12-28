@@ -1,5 +1,27 @@
 [
  {
+  "v": "0.99.0",
+  "n": [
+   "Issues on the AI page are read in the background, so they are ready when you open them",
+   "Issues look tidy: headings, lists, check boxes, tables and quotes, and #12 opens that issue",
+   "Spending: what you use on games and subscriptions, for the month or the year",
+   "Your MAYA copy can go to Google Drive, OneDrive or any folder you choose, every day. It now also has achievements, Minecraft worlds, your playlists, your own pictures and the list of clips, and never your keys. You can bring in a copy from a file, on a new PC too",
+   "The calendar under PC time gathers short switches into whole blocks, with names you can read. Click one to see every switch",
+   "Gold and special cards have light that moves, and more games have a picture",
+   "Library: your week at the top, the game you are playing now is larger, shelves with one large picture, and Any time to show only what you played this week, this month or this year",
+   "Drag a game from Steam onto Up next to add it",
+   "MAYA can read from a recording what you did in a Genshin session: resin used, weekly bosses and expeditions"
+  ],
+  "r": [
+   "Last steps on a Codex session shows what it did, not a row of Used a tool, and the files it changed are counted",
+   "Built this week is a list where every name and time can be read. Click a project to open it",
+   "Less text on the AI page",
+   "A session no longer has a web address as its name",
+   "If part of your data is damaged, MAYA brings it back from the copy instead of leaving it empty"
+  ],
+  "d": "2026-12-28T03:19Z"
+ },
+ {
   "v": "0.98.0",
   "d": "2026-12-28T02:23Z",
   "n": [
