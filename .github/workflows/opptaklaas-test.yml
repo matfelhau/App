@@ -5,12 +5,12 @@ on:
     branches: ['claude/project-thread-h4btm9']
     paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: 1a469330727fe3f0a2771915eaadb23fc607e2c9 }
+env: { NY: 1c5c789c53e29fab3eacb073855a65afde49d8c1 }
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [krasj, drap, redde] } }
+    strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -31,8 +31,8 @@ jobs:
       - if: matrix.del == 'redde'
         shell: bash
         run: |
-          curl -sSfLo ff.zip "$(grep -oE 'https://github.com/GyanD/[^'"'"']+zip' ny/program/src/opptak.js | head -1)" && unzip -qj ff.zip '*/bin/ffmpeg.exe' -d ff
-          node ny/program/reddeopptak-test.js "$(cygpath -m "$PWD/ff/ffmpeg.exe")" && node ny/program/motor-test.js
+          curl -sSfLo ff.zip "$(grep -oE 'https://github.com/GyanD/[^'"'"']+zip' ny/program/src/opptak.js | head -1)" && /c/Windows/System32/tar.exe -xf ff.zip
+          node ny/program/reddeopptak-test.js "$(cygpath -m "$PWD"/ffmpeg-*/bin/ffmpeg.exe)" && node ny/program/motor-test.js
       - if: matrix.del == 'laas'
         run: node p/program/laas-app-test.js ny/program
       # Kopien i hele appen mens et antivirus holder på filene.

@@ -66,7 +66,7 @@ module.exports=function fasit(s,naa){
   const lag=(L,k,n)=>{let r=0,b=0,f='',slutt='';for(const x of L){r=f&&n(f)===x?r+1:1;f=x;if(r>=b){b=r;slutt=x}}return[b,slutt]};
   // Den samme sangen kan stå to ganger i listen, for eksempel som «(Remastered)». Den første gjelder.
   const lytt=s.lytt||[],nk=x=>String(x[0]).toLowerCase().replace(/ \([^)]*\)$/,'')+'|'+String(x[1]).toLowerCase(),fst=new Map;lytt.forEach((x,i)=>fst.has(nk(x))||fst.set(nk(x),i));
-  const M=[];for(const k of dager){const L=s.days[k].ly||[];for(let i=0;i<L.length;i+=3){const g=fst.get(nk(lytt[L[i]])),x=lytt[g];M.push({k,i:g,t:x[0],a:x[1],ar:x[1].toLowerCase(),al:x[3],app:lytt[L[i]][4]||'Spotify',s:natt0(k)+L[i+1],e:natt0(k)+L[i+1]+L[i+2],m:L[i+2]})}}
+  const M=[];for(const k of dager){const L=s.days[k].ly||[];for(let i=0;i<L.length;i+=3){const g=fst.get(nk(lytt[L[i]])),x=lytt[g];M.push({k,i:g,t:x[0],a:x[1],ar:x[1].toLowerCase(),al:lytt[L[i]][3]||x[3],app:lytt[L[i]][4]||'Spotify',s:natt0(k)+L[i+1],e:natt0(k)+L[i+1]+L[i+2],m:L[i+2]})}}
   const music={},ml={};if(M.length){
     const U=M.filter(x=>x.k>=man),fra=M[0].k,maaltM=new Set(dager.filter(k=>sum(Object.values(s.days[k].a))>=1).map(k=>k.slice(0,7))),hoert=L=>L.filter(x=>x.m>=30),rad=(f,x={})=>({v:f(M),uke:f(U),siden:fra,mnd:MN(fra).map(m=>{const Q=M.filter(q=>q.k.startsWith(m));return[m,Q.length||maaltM.has(m)?f(Q):null]}),...x}),grp=(L,f,g=()=>1)=>{const T=new Map;for(const x of L)T.set(f(x),(T.get(f(x))||0)+g(x));return T},topp=T=>[...T].reduce((a,b)=>!a||b[1]>a[1]?b:a,null);
     music.sanger=rad(L=>hoert(L).length);music.tid=rad(L=>sum(L.map(x=>x.m))/60);const dt=L=>topp(grp(L,x=>x.k,x=>x.m/60));music['mest-dag']=rad(L=>dt(L)?.[1]||0,{k:dt(M)[0]});
