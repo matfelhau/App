@@ -3,7 +3,11 @@
 const AIFANER={ainaa:['Now','radio'],aisak:['Issues','git-branch'],aipro:['Projects','folder'],aiide:['Ideas','lightbulb'],aitid:['Time','trending-up'],aiaar:['Your year','sparkles']};
 let aiFane='ainaa',AINAA=null,aiFeil=false,aiHenter=false,aiSpurt=0,aiFlere=new Set,aiSok='',aiSort='sist',aiGraf='pro';
 const aiHer=()=>{const m=/^#ai\/([cx][0-9a-f]{12})$/.exec(location.hash);return m?.[1]||''};
-const aiW2=id=>{if(nyW.has(id))return nyW.get(id);const x=ais.find(x=>x.a+x.id===id);return x?.w??aiAlleOkter().find(o=>o.id===id)?.w??''};
+const aiW2=id=>{if(nyW.has(id))return nyW.get(id);const x=ais.find(x=>x.a+x.id===id);if(x?.w!=null)return x.w;
+  // Den nyeste dagen økta er på. Spørres det om mange økter, er det for tregt å samle alle øktene i historikken hver gang.
+  let dag='',w=null;for(const D of[store.days,store.aifor?.d])for(const n in D||{})if(n>=dag){const o=(aiForDag(n)||store.days[n])?.ak?.[id];if(o){dag=n;w=o[1]}}
+  // En Codex-økt kan være kjent bare gjennom hjelperne sine.
+  return w??(id[0]==='x'&&Object.values(store.aiunder||{}).includes(id)?aiAlleOkter().find(o=>o.id===id)?.w:null)??''};
 // Hvert prosjekt har sin farge, etter når det dukket opp første gang. Da bytter den aldri når andre kommer til eller blir borte.
 const AIPAL=['light-dark(#6a4ce2,#9887ef)','light-dark(#257de0,#338ced)','light-dark(#c2417c,#e24d8b)','light-dark(#0b8f80,#00a888)','light-dark(#d2691e,#e67624)','light-dark(#5b6b84,#8798b3)','light-dark(#a87900,#d28e05)','light-dark(#2f8a2f,#3fae4d)'];
 let aiFargeM=null,aiFargeN=-1;
