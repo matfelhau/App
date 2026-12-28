@@ -24,12 +24,6 @@ function mestSpilt(I,tot){
       return`<div class="msp ${av?'av':''} ${U.length?'':'tsgj'}" draggable="true" data-msp="${esc(n)}">${flere?`<button class="hkb" role="checkbox" aria-checked="${!av}" data-do="telle" data-id="${esc(n)}" aria-label="Count ${esc(n)}">${ic('check')}</button>`:''}${line(n,dur(m),m/mest*100,[fl(k,'session'),'\u0002'],ico(n),spillfarge(n)).replace(`>${esc(n)}</b>`,()=>`>${tilSpill(n)}</b>`).replace('<span>\u0002</span>',()=>av?'<span>Not counted</span>':lenge?lengeTekst(n):sk?tidDelta(m,w):`<span>${Math.round(m/Math.max(1,tot)*100)}% of the time</span>`).replace(bar(m/mest*100),()=>mestStrek(n,m,mest,I))}</div>`}).join('')||empty('The games you play most show up here.'));
 }
 /* ---------- Ukedagene og døgnet ---------- */
-// Snittet for hver ukedag de siste tolv ukene. Dager uten spill er med, men ikke dagene før målingen startet, og ikke i dag.
-function ukedager(f){
-  const S=Array(7).fill(0),n=Array(7).fill(0);for(let k=Math.min(84,age());k>=1;k--){const d=(dayAt(k).getDay()+6)%7;S[d]+=mins(k,f);n[d]++}
-  const M=S.map((s,i)=>n[i]?s/n[i]:null),top=Math.max(1,...M),uker=Math.min(12,Math.ceil(age()/7));if(age()<7)return hdr('Your days','Average per day')+empty('Shows up after a week of tracking.');
-  return hdr('Your days',`Average per day, last ${fl(uker,'week')}`)+`<div class="ukg">${M.map((m,i)=>`<div><span>${fmt(new Date(2024,0,1+i),{weekday:'long'})}</span>${bar(m/top*100)}<b>${m===null?'–':dur(m)}</b></div>`).join('')}</div>`;
-}
 // Den korteste delen av døgnet der minst 80 % av tiden er. Den kan gå over midnatt. Regnet av øktene, i klokketimene der du er.
 function doegnTimer(n=''){
   const T=Array(24).fill(0),a=+dayAt(84);for(const x of gameSess()){if(x.e<=a||(n?x.n!==n:uten.has(x.n)))continue;const L=Math.max(1,aktiv(x,x.s,x.e));
@@ -38,11 +32,6 @@ function doegnTimer(n=''){
 }
 function doegnVindu(T){
   const s=add(T);if(s<60)return null;for(let n=1;n<=24;n++){let b=-1,v=0;for(let i=0;i<24;i++){let q=0;for(let j=0;j<n;j++)q+=T[(i+j)%24];if(q>v+1e-9){v=q;b=i}}if(v>=s*.8-1e-9)return{fra:n===24?0:b,n,del:v/s}}return null;
-}
-function doegnet(){
-  const v=doegnVindu(doegnTimer()),uker=Math.min(12,Math.max(1,Math.ceil(age()/7)));if(!v)return hdr('Time of day','When you play')+empty('Shows up after an hour of games.');
-  const til=v.fra+v.n,D=til>24?[[0,til-24],[v.fra,24]]:[[v.fra,til]],t=Math.round(v.del*10);
-  return hdr('Time of day',`Last ${fl(uker,'week')}`,page==='spill'?trKnapp():'')+`<div class="dgv"><b>${v.n===24?'All day':`${p2(v.fra)}:00 to ${p2(til%24)}:00`}</b><span class="m">${t>=10?'Almost all your hours are played here':`${t} of 10 hours are played here`}</span><div class="dgb" aria-hidden="true">${D.map(([a,b])=>`<i style="left:${a/24*100}%;width:${(b-a)/24*100}%"></i>`).join('')}</div><div class="dgk" aria-hidden="true">${[0,6,12,18,24].map(x=>`<span>${p2(x)}</span>`).join('')}</div></div>`;
 }
 /* ---------- Én dag, time for time ---------- */
 function dagplott(f,k){
