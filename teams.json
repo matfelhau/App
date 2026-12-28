@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:32:06Z",
+ "updated": "2026-12-28T18:32:09Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.126.0",
-   "updated": "2026-12-28T18:32:06Z",
-   "version": "0.126.0",
+   "status": "working",
+   "doing": "Testing the new Torn colours and Game Market in 0.127.0",
+   "updated": "2026-12-28T18:32:09Z",
+   "version": "0.127.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.126.0",
+     "2026-12-28T18:32:06Z"
+    ],
     [
      "working",
      "Testing that open time and played time are right in 0.126.0",
@@ -172,11 +177,6 @@
      "working",
      "0.123.0 is approved. Now testing the new Compare, Achievements and League",
      "2026-12-28T16:57:18Z"
-    ],
-    [
-     "working",
-     "Testing 0.123.0 on Windows: all pages look right, waiting for the last runs",
-     "2026-12-28T16:46:02Z"
     ]
    ]
   },
