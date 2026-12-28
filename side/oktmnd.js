@@ -4,7 +4,7 @@ let mndSort='',langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-
 // Visningene ligger i sidehodet. Linjen under har tiden på døgnet, og helt til høyre valgene som bare gjelder visningen du er i.
 const oktVelger=()=>sideFaner('Sessions','oktvis2',oktV,[['','Weeks'],['mnd','Month'],['aar','Year'],['lengst','Longest'],['alle','All']]);
 const delVelger=()=>`<div class="ss" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
-const verktoy=()=>`<section class="okv2">${delVelger()}${oktV===''?ukevVelger():oktV==='aar'?oaVisVelger():oktV==='alle'?oaVelger():''}</section>`;
+const verktoy=()=>`<section class="okv2">${delVelger()}${oktV===''?ukevVelger():oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?oaVelger():''}</section>`;
 // Ingen økter passer til valgene. De blir stående, så du ser hvorfor.
 function ingenOkter(S){
   const alle=S.filter(x=>!valgteS.length||valgteS.includes(x.n)),l=alle.reduce((a,x)=>!a||x.m>a.m?x:a,null);
@@ -12,8 +12,8 @@ function ingenOkter(S){
 }
 // S er alle øktene, eldst først. L er øktene for de valgte spillene, nyest først.
 function maneder(S,L){
-  if(!S.length)return'';const topp=verktoy()+(oktV==='aar'||oktV==='alle'?'':mndKurve(S,L));if(oktV==='aar')return topp+oaSide(S,L);
-  return topp+(oktV==='mnd'?mndSide(S,L):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='lengst'?lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div><div class="okuw"><div class="okul">${ukedagV===null?uker(L):ukedagSide(L)}</div>${mndKant(S,L)}</div></div>`);
+  if(!S.length)return'';const topp=verktoy()+(oktV==='aar'||oktV==='alle'||oktV==='lengst'&&langVis?'':mndKurve(S,L));if(oktV==='aar')return topp+oaSide(S,L);
+  return topp+(oktV==='mnd'?mndSide(S,L):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='lengst'?langVis?dagerSide(S,L):lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div><div class="okuw"><div class="okul">${ukedagV===null?uker(L):ukedagSide(L)}</div>${mndKant(S,L)}</div></div>`);
 }
 const mndForst=S=>mkey(S[0].s);
 function mndKurve(S,L){
