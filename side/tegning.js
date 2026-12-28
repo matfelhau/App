@@ -11,7 +11,12 @@ let feilet=false;function status(){
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent='Update';nyUtgave(v);if(page==='innstillinger')soft()}
 // Spillene slås opp én gang per tegning, også for menyen og linjene rundt siden.
 const draw=()=>medBuf(tegnAlt),soft=()=>medBuf(tegnRolig);
-function tegnAlt(){spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
+// Electron kan holde document.hidden usann selv om vinduet er minimert.
+// Et synlig vindu uten fokus skal fremdeles oppdateres. Ignorer gamle svar.
+let tegnBak=false,tegnVent=false,tegnNr=0;
+addEventListener('blur',()=>{tegnBak=true});
+addEventListener('focus',()=>{tegnBak=false;if(tegnVent){tegnVent=false;tegnNr++;medBuf(tegnSynlig)}});
+function tegnAlt(){tegnVent=false;tegnNr++;spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
   status();GRAF=null;const[t,s,c,h,H=t,p='']=medBuf(V[page]),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
   // Linjen under tittelen vises ikke lenger, men skjermlesere får den fortsatt.
   $('head').innerHTML=`<div><h1${String(H).length>34?` class="lang" title="${esc(H)}"`:''}>${esc(H)}</h1>${(u=>u||page==='spill'&&sideNavn?`<p class="m">${u}</p>`:typeof s==='string'&&s?`<span class="skjul">${s}</span>`:'')(underTittel(page==='spill'&&sideNavn&&s&&!s.maa?maa(s):s,p))}</div><div class="ctl">${c}</div>`;const iR=document.querySelector('.idd')?.scrollTop;$('view').innerHTML=h;sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();settInn();ufRull();ylTegn();ayEtter();sangEtter();midtTom();tvTegn();
@@ -19,7 +24,18 @@ function tegnAlt(){spn=0;const inn=document.activeElement,car=inn?.matches?.('#m
   document.querySelectorAll('[data-tip]').forEach(e=>e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\|/g,'').replace(/\t/g,' ')));if(f)[...document.querySelectorAll('#main '+f)].find(e=>!e.closest('[inert]'))?.focus({preventScroll:true});if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.
-function tegnRolig(){status();kSettStart();minneNy();varselSjekk();selgSjekk();coinsSjekk();indeksSjekk();krSjekk();utflogg();if(vApen)tegnVarsler();tegnStatus();tegnBrikke();if(vsA||arbF||oktDrar||dklDrar||$('pcri')||sbRolig()||oqRolig()||ideRolig()||sgDrag||drar!==''||rettV||gApen||lgApen||idApen||vmApen||fApen||fKap||fUkA||bsMeny||bsDra||uvDrar||fnRed||inRed||gsMeny||nNy||nDrar||klode?.drar()||nMaal||['savp','kjp','prq','tnsok'].includes(document.activeElement?.id)||uvApen||perApen||toppApen||datoM||$('dlg').open||document.querySelector('#main :active')||document.querySelector(CSS.supports('selector(select:open)')?'#main select:open':'#main select:focus')||document.activeElement?.matches('.col:focus-visible')||getSelection()?.toString())return;const t=!$('tip').hidden;draw();mesterNytt();if(t)atMouse()}
+function tegnRolig(){status();kSettStart();minneNy();varselSjekk();selgSjekk();coinsSjekk();indeksSjekk();krSjekk();utflogg();
+  if(own&&tegnBak){
+    const nr=++tegnNr;tegnVent=true;
+    desk.fs.readFile('synlig:','utf8').catch(()=>'1').then(v=>{
+      if(nr!==tegnNr||v==='0')return;
+      tegnVent=false;medBuf(tegnSynlig);
+    });
+    return;
+  }
+  tegnSynlig();
+}
+function tegnSynlig(){if(vApen)tegnVarsler();tegnStatus();tegnBrikke();if(vsA||arbF||oktDrar||dklDrar||$('pcri')||sbRolig()||oqRolig()||ideRolig()||sgDrag||drar!==''||rettV||gApen||lgApen||idApen||vmApen||fApen||fKap||fUkA||bsMeny||bsDra||uvDrar||fnRed||inRed||gsMeny||nNy||nDrar||klode?.drar()||nMaal||['savp','kjp','prq','tnsok'].includes(document.activeElement?.id)||uvApen||perApen||toppApen||datoM||$('dlg').open||document.querySelector('#main :active')||document.querySelector(CSS.supports('selector(select:open)')?'#main select:open':'#main select:focus')||document.activeElement?.matches('.col:focus-visible')||getSelection()?.toString())return;const t=!$('tip').hidden;draw();mesterNytt();if(t)atMouse()}
 // Siden tegnes på nytt mens noe snurrer eller pulserer, og da begynner animasjonen forfra. Alle som går i ring, følger derfor den samme klokka, så en ny sirkel fortsetter der den gamle var.
 const evigTakt=()=>{for(const a of document.getAnimations())if(a.startTime!==0&&a.playState==='running'&&a.effect?.getTiming().iterations===Infinity)a.startTime=0};
 new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigTakt()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigTakt);
