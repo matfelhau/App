@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:14:42Z",
+ "updated": "2026-12-28T19:17:41Z",
  "teams": [
   {
    "id": "development",
@@ -123,12 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.128.0 on Windows",
-   "updated": "2026-12-28T18:53:34Z",
-   "next": "Spotify in the background",
+   "status": "idle",
+   "doing": "Approved 0.128.0",
+   "updated": "2026-12-28T19:17:40Z",
    "version": "0.128.0",
    "log": [
+    [
+     "working",
+     "Testing 0.128.0 on Windows",
+     "2026-12-28T18:53:34Z"
+    ],
     [
      "idle",
      "Approved 0.127.0",
@@ -173,11 +177,6 @@
      "working",
      "A last look at 0.125.0, and time a game is open",
      "2026-12-28T17:51:32Z"
-    ],
-    [
-     "working",
-     "Testing 0.125.0 on Windows",
-     "2026-12-28T17:33:33Z"
     ]
    ]
   },
