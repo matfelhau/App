@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:52:49Z",
+ "updated": "2026-12-28T21:53:11Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Packing 0.139.0 with calmer pages and Torn reminders",
-   "updated": "2026-12-28T21:33:43Z",
+   "doing": "Testing Spotify in the background with Play playlist",
+   "updated": "2026-12-28T21:53:10Z",
+   "next": "Release 0.138.0 and 0.139.0",
    "log": [
+    [
+     "working",
+     "Packing 0.139.0 with calmer pages and Torn reminders",
+     "2026-12-28T21:33:43Z"
+    ],
     [
      "idle",
      "0.137.0 is out",
@@ -53,11 +59,6 @@
      "idle",
      "0.129.0 is out",
      "2026-12-28T19:37:59Z"
-    ],
-    [
-     "working",
-     "Testing 0.129.0 with the new stats page",
-     "2026-12-28T19:19:48Z"
     ]
    ]
   },
@@ -65,9 +66,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Building the new top of Overview and the page for one game on Stats",
-   "updated": "2026-12-28T21:52:48Z",
+   "doing": "Testing the side panels and the way back in All stats",
+   "updated": "2026-12-28T21:53:10Z",
+   "next": "A cleaner top of Overview, and a new page for each game in Stats",
    "log": [
+    [
+     "working",
+     "Building the new top of Overview and the page for one game on Stats",
+     "2026-12-28T21:52:48Z"
+    ],
     [
      "working",
      "Testing the side panel in Music and Sessions",
@@ -112,11 +119,6 @@
      "working",
      "Removing the small line under the page name on the last pages",
      "2026-12-28T17:51:32Z"
-    ],
-    [
-     "waiting",
-     "Whole day chart and large graphs are ready for testing",
-     "2026-12-28T17:06:08Z"
     ]
    ]
   },
@@ -184,10 +186,15 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Waiting for pictures of For you, to compare with the sketch",
-   "updated": "2026-12-28T20:56:30Z",
+   "doing": "Sketches for Overview and the game pages are approved and handed over",
+   "updated": "2026-12-28T21:53:10Z",
    "next": "Look over what the other teams make",
    "log": [
+    [
+     "waiting",
+     "Waiting for pictures of For you, to compare with the sketch",
+     "2026-12-28T20:56:30Z"
+    ],
     [
      "waiting",
      "New sketch of For you on the AI page, ready for an answer",
@@ -232,11 +239,6 @@
      "idle",
      "Every finished page has been checked against the approved pictures",
      "2026-12-28T16:51:45Z"
-    ],
-    [
-     "working",
-     "Checking finished pages against the approved pictures",
-     "2026-12-28T15:54:04Z"
     ]
    ]
   },
@@ -362,10 +364,16 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "For you on the AI page is ready for testing",
-   "updated": "2026-12-28T21:15:15Z",
+   "status": "working",
+   "doing": "Comparing the Game Market graph with real stocks",
+   "updated": "2026-12-28T21:53:10Z",
+   "next": "Coins you earn while you play",
    "log": [
+    [
+     "idle",
+     "For you on the AI page is ready for testing",
+     "2026-12-28T21:15:15Z"
+    ],
     [
      "working",
      "Building the For you view on the AI page",
@@ -410,21 +418,22 @@
      "waiting",
      "Game Market: games left open now move the share price a little. Waiting for review",
      "2026-12-28T17:46:21Z"
-    ],
-    [
-     "working",
-     "Fixing one mistake in the daily backup to several places",
-     "2026-12-28T16:51:45Z"
     ]
    ]
   },
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Fixed a freeze and built the sliding side panel, waiting for testing",
-   "updated": "2026-12-28T21:11:13Z",
+   "status": "working",
+   "doing": "Adding missing games to Library, with real icons",
+   "updated": "2026-12-28T21:53:10Z",
+   "next": "Torn as a game",
    "log": [
+    [
+     "waiting",
+     "Fixed a freeze and built the sliding side panel, waiting for testing",
+     "2026-12-28T21:11:13Z"
+    ],
     [
      "working",
      "Making the side panel in Library slide in smoothly",
@@ -469,23 +478,22 @@
      "working",
      "Fixing small mistakes in League and Your graphs",
      "2026-12-28T17:51:33Z"
-    ],
-    [
-     "waiting",
-     "Tidier Library with the side panel open, waiting for review",
-     "2026-12-28T17:20:49Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Sketch of battle stats from recordings, ready for an answer",
-   "updated": "2026-12-28T20:51:59Z",
-   "next": "Reading the recordings already saved",
-   "you": "2026-12-28T20:51:59Z",
+   "status": "working",
+   "doing": "Reading Star Rail battles from recordings",
+   "updated": "2026-12-28T21:53:10Z",
+   "next": "Mark dailies as done from recordings",
    "log": [
+    [
+     "waiting",
+     "Sketch of battle stats from recordings, ready for an answer",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "working",
      "Sketch of game stats read from recordings",
@@ -530,11 +538,6 @@
      "working",
      "New Clips overview is in 0.121.0. Checking safer saving on Windows",
      "2026-12-28T15:51:50Z"
-    ],
-    [
-     "working",
-     "New Clips overview is ready, checking the storage changes on Windows",
-     "2026-12-28T15:24:53Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
