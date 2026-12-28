@@ -49,9 +49,9 @@ function medStart(n){
 }
 /* Kopi hver dag på en annen disk. store.diskkopi='D:', store.diskkopiT=tiden den sist gikk bra */
 let diskFeil='',diskProvd=0,diskFeilN=0,galtNaa=null; // null: merket kan stå igjen fra før siden ble lastet på nytt, så det tas bort første gang
-// Går kopien galt to ganger på rad, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
+// Går kopien galt fire ganger på rad, altså i over førti minutter, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
 function diskGalt(){
-  const d=store.diskkopi,på=!!d&&!!diskFeil&&diskFeilN>1,S=på?stedNavn(d).replace(/^./,c=>c.toUpperCase()):'',hva=!på?'':erDisk(d)&&info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`${S} isn’t connected`:/full/.test(diskFeil)?`${S} is full`:`${S} can’t be written to right now`,t=på?`Today’s copy wasn’t saved\n${hva}`:'';
+  const d=store.diskkopi,på=!!d&&!!diskFeil&&diskFeilN>3,S=på?stedNavn(d).replace(/^./,c=>c.toUpperCase()):'',hva=!på?'':erDisk(d)&&info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`${S} isn’t connected`:/full/.test(diskFeil)?`${S} is full`:`${S} can’t be written to right now`,t=på?`Today’s copy wasn’t saved\n${hva}`:'';
   if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T:'Today’s copy wasn’t saved',s:hva+'. MAYA tries again every hour',k:['Settings','kopi'],stille:true});
   const i=new Image;i.onload=()=>{if(galtNaa!==t)return;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(i,0,0,32,32);x.fillStyle='#d92d20';x.beginPath();x.arc(22,10,10,0,7);x.fill();x.fillStyle='#fff';x.fillRect(20.5,4,3,8);x.fillRect(20.5,13.5,3,3);skall('galt',t+'|'+c.toDataURL('image/png'))};i.src=icon();
 }
@@ -73,10 +73,16 @@ async function slettDisk(D){
   store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));store.diskkopiT=0;save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} isn’t connected, so the copies there are left.`);return false;
 }
 let slettSett=0;async function spørSlettDisk(){let d=store.slettdisk?.find(d=>info?.disks.some(x=>x[0]===d));const M=store.slettdisk?.find(d=>!erDisk(d));if(!d&&M&&Date.now()-slettSett>36e5){slettSett=Date.now();if(await desk.fs.readFile('diskkopier:'+M,'utf8').then(n=>+n>0,()=>false))d=M}if(!store.slettdisk?.includes(d)||!d||$('dlg').open)return;store.slettdisk=store.slettdisk.filter(x=>x!==d);store.kopidisk=[...new Set([...(store.kopidisk||[]),d])];save();bekreft(`Delete the old copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
-async function diskKopi(nå){
+// Går kopien galt, prøves den igjen etter 2, 10 og 30 minutter, og så hver time. En lås eller en PC som nettopp våknet, skal ikke koste en hel dag.
+let diskGaar=false;const DISKVENT=[0,2,10,30],diskVent=()=>(DISKVENT[diskFeilN]??60)*6e4;
+// Kopien venter mens du spiller. Varte spillet dagen ut, får den siste dagen filen sin etterpå, med alt som ble målt. Høyst en uke tilbake, som kopiene.
+const diskGlemt=()=>{const i=key(Date.now()),s=store.diskkopiT?key(store.diskkopiT):i,f=pluss(i,-7);return Object.keys(store.days).filter(k=>k>s&&k>=f&&k<i).sort().at(-1)||''};
+async function diskKopi(nå,kan=()=>true){
   if(own&&loaded)spørSlettDisk();
-  if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Math.abs(Date.now()-diskProvd)<36e5))return;diskProvd=Date.now();
-  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}await desk.fs.writeFile('diskkopi:',store.diskkopi);store.diskkopiT=Date.now();diskFeil='';diskFeilN=0;save()}catch(e){diskFeil=grunn(e);diskFeilN++}diskGalt();if(page==='innstillinger')soft();
+  if(!own||!loaded||!store.diskkopi||!nå&&(playing()||key(store.diskkopiT||0)===key(Date.now())||Math.abs(Date.now()-diskProvd)<(diskGaar?36e5:diskVent())))return;const t0=diskProvd=Date.now(),sted=store.diskkopi;diskGaar=true;
+  try{if(!await save())throw Error('EIO');if(!store.kopidisk?.includes(store.diskkopi)){store.kopidisk=[...(store.kopidisk||[]),store.diskkopi];if(!await save())throw Error('EIO')}if(!kan())return;const glemt=diskGlemt();if(glemt)await desk.fs.writeFile('diskkopi:',sted+'\n'+glemt).catch(()=>{});if(!kan())return;
+    // Rett før midnatt sies dagen, så filen ikke får navnet til neste dag.
+    await desk.fs.writeFile('diskkopi:',sted+(key(t0+6e5)===key(t0)?'':'\n'+key(t0)));if(store.diskkopi===sted)store.diskkopiT=t0;diskFeil='';diskFeilN=0;save()}catch(e){diskFeil=grunn(e);diskFeilN++}finally{diskGaar=false}diskGalt();if(page==='innstillinger')soft();
 }
 // Et sted er en disk («D:») eller en mappe. Forslagene er Google Disk og OneDrive når de finnes på PC-en. MAYA skriver bare filen, og programmet til Google eller Microsoft gjør resten.
 let kopiSteder=null,kopiSky=null;const erDisk=d=>/^[A-Z]:$/i.test(d),stedNavn=d=>erDisk(d)?'disk '+d:kopiSteder?.find(x=>x.sti===d)?.navn||'the folder '+(d.split('\\').filter(Boolean).pop()||d);

@@ -21,7 +21,7 @@ function lySett(m,nå=Date.now()){
   const len=S[i][2]||1/0,q=lySist,gikk=q?Math.max(0,(nå-q.t)/1e3):1/0,k=key(nå),finnes=x=>x?.i===i&&store.days[x.k]?.ly?.[x.n]===i,r=finnes(q)?q:finnes(lyApp[ap])?lyApp[ap]:null;let p=Math.max(0,+m.p||0);
   // Noen apper oppgir plassen i hele lista og ikke i sangen. Da brukes klokka.
   if(p>len+5&&m.ap)p=r?r.p+Math.min(gikk,20):0;p=Math.min(len,p);
-  const legg=(x,sek)=>{const L=store.days[x.k]?.ly;if(L?.[x.n]===x.i&&sek>0){L[x.n+2]=Math.round(Math.min(S[x.i]?.[2]||1/0,LYLANG,L[x.n+2]+sek));lyNr++;dirty=true}},her=(k,n)=>{lySist=lyApp[ap]={k,n,i,p,t:nå,ap};try{localStorage.setItem('altmulig-lysist',JSON.stringify(lyApp))}catch{}};
+  const legg=(x,sek)=>{const L=store.days[x.k]?.ly;if(L?.[x.n]===x.i&&sek>0){litenDag(x.k);L[x.n+2]=Math.round(Math.min(S[x.i]?.[2]||1/0,LYLANG,L[x.n+2]+sek));lyNr++;dirty=true}},her=(k,n)=>{lySist=lyApp[ap]={k,n,i,p,t:nå,ap};try{localStorage.setItem('altmulig-lysist',JSON.stringify(lyApp))}catch{}};
   // Står sangen lenger fram enn det har gått tid til å spille, ble den ikke startet på nytt.
   if(r){const borte=(nå-r.t)/1e3,fram=p>=r.p-3;if(r===q?borte<36e2&&(fram||p>gikk+3)||k===r.k&&fram&&p<=r.p+60:(borte<36e2||k===r.k)&&fram&&p<=r.p+gikk+5){
     const sek=fram?Math.min(p-r.p,gikk+2):gikk<=60?gikk:0;legg(r,sek);if(r!==q&&gikk<=60)legg(q,Math.min(gikk-Math.max(0,sek),(S[q.i]?.[2]||1/0)-q.p));her(r.k,r.n);return}}

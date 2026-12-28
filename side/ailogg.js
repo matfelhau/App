@@ -39,7 +39,7 @@ function aiTaTelling(o){
     const aj=aiMerRen(r[7]),ax=[...r[1],r[2],r[3],r[4]],slettD=store.aislett?.[x.id[0]];let d;if(slettD&&n<key(slettD))continue;
     if(n>=til){d=store.days[n];if(!d?.ak||!has(d.ak,x.id)){d=aiDagFor(x,n,r);if(d)endret=true;
       // Er økta så ny at målingen ikke har sett den ennå, leses loggen en gang til.
-      else{if(r[6]>Math.max(aiSlettT(x.id),Date.now()-13*864e5)&&!aiKjentFra(x.id,n))o.vent=true;continue}}}
+      else{if(r[6]>Math.max(aiSlettT(x.id),Date.now()-13*864e5)&&!aiKjentFra(x.id,n))o.vent=true;continue}}litenDag(n)}
     else if(!ny){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
     else{
       // Ved ny innlesing etter midnatt kan også selve slettedagen ha blitt en gammel dag.

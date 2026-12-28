@@ -11,6 +11,19 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require(
  for(let i=1;i<10;i++)W(S[0].sti+`/MAYA 2026-01-0${i} ${state.inst}.json`,'{}');W(S[0].sti+'/MAYA 2026-01-01 abcdef.json','{}');W(S[0].sti+'/ferie.jpg','x');await SKRIV['diskkopi:'](S[0].sti);const N2=fs.readdirSync(S[0].sti);ok('de sju siste, og andre filer er urørt',N2.filter(x=>x.includes(state.inst)).length===7&&N2.includes('MAYA 2026-01-01 abcdef.json')&&N2.includes('ferie.jpg')&&await LES['diskkopier:'](S[0].sti)==='7',N2);
  // Tallene fra opptakene og hvor prosjektene ligger blir med. Et tomt sett lages det ikke noe av.
  lest={funn:{abcdef:{v:4,n:'Genshin Impact',type:'okt',s:1,l:2,e:[{felt:'energi',t:1,til:2,v:77,sikker:true}]}},nokler:[{k:'a|b|c',fra:1,til:2}]};W(DIR+'/aimapper.json',{c0123456789ab:['D:\\kode\\Website',5]});await SKRIV['diskkopi:'](S[0].sti);{const F=J(S[0].sti+'/'+N[0])._med.filer;ok('tallene fra opptakene og mappene til prosjektene er med',JSON.stringify(F['lest.json'])===JSON.stringify(lest)&&F['aimapper.json'].c0123456789ab[0]==='D:\\kode\\Website',F);fil=S[0].sti+'/'+N[0];const o=JSON.parse(await LES['kopifil:'](''));ok('og leses inn igjen som de var',JSON.stringify(o.filer['lest.json'])===JSON.stringify(lest),o.filer)}
+ // En lesefeil må aldri erstatte dagens komplette kopi med et gyldig, men ufullstendig innhold.
+ const helKopi=fs.readFileSync(fil,'utf8'),les=fs.promises.readFile;
+ for(const [n,kode] of [['aimapper.json','EBUSY'],['spillbilde-ab1.txt','EACCES'],['liste.json','EIO']]){
+   fs.promises.readFile=async(p,...args)=>{if(path.basename(p)===n)throw Object.assign(Error(kode),{code:kode});return les(p,...args)};
+   try{ok(n+' '+kode,await feil(()=>SKRIV['diskkopi:'](S[0].sti))===kode&&fs.readFileSync(fil,'utf8')===helKopi)}finally{fs.promises.readFile=les}
+ }
+ W(DATA+'/data.json',{...data,dag:1});W(DIR+'/aimapper.json','{');W(DATA+'/spillbilde-ab1.txt','feil');
+ await SKRIV['diskkopi:'](S[0].sti);const frisk=J(fil);
+ ok('dagens tall sammen med forrige hele tilleggsfil og bilde',frisk.dag===1&&frisk._med.filer['aimapper.json'].c0123456789ab[1]===5&&frisk._med.filer['spillbilde-ab1.txt']==='data:image/jpeg;base64,AAAA');
+ const nytt=path.join(HOME,'ny');fs.mkdirSync(nytt);valgt=nytt;await LES['kopimappe:']();
+ W(DATA+'/data.json',{...data,dag:2});await SKRIV['diskkopi:'](nytt);const uten=J(path.join(nytt,N[0]));
+ ok('dagens tall også uten tidligere kopi',uten.dag===2&&!('aimapper.json' in uten._med.filer)&&!('spillbilde-ab1.txt' in uten._med.filer)&&!!uten._med.filer['liste.json']);
+ W(DATA+'/data.json',data);W(DATA+'/spillbilde-ab1.txt','data:image/jpeg;base64,AAAA');
  lest={funn:{},nokler:[]};fs.rmSync(DIR+'/aimapper.json');await SKRIV['diskkopi:'](S[0].sti);ok('ingen tall, ingen fil',!('lest.json' in J(S[0].sti+'/'+N[0])._med.filer));fil='';
  // En egen mappe
  valgt=path.join(HOME,'Desktop','Backup');fs.mkdirSync(valgt,{recursive:true});let v=JSON.parse(await LES['kopimappe:']());ok('mappe på skrivebordet: ser ikke ut til å bli lastet opp',v.sti===valgt&&v.sky==='',v);W(HOME+'/Local/Google/DriveFS/root_preference_sqlite.db','SQLite\0\u0001'+valgt+'\0');ok('står den i listen til Google Disk, sier MAYA det',await LES['kopisky:'](valgt)==='Google Drive');ok('en annen mappe gjør ikke det',await LES['kopisky:'](HOME+'/Desktop/Annet')==='');ok('under OneDrive',await LES['kopisky:'](OD+'/Desktop/Backup')==='OneDrive');
