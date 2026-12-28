@@ -1,7 +1,7 @@
 [
  {
   "v": "0.102.0",
-  "d": "2026-12-28T05:16Z",
+  "d": "2026-12-28T05:20Z",
   "n": [
    "The game you have open is at the top of every page, with a red dot when it is recorded. Press it to save the last minutes, stop or start recording the session, or go back to the game",
    "Connections in Settings has every service in one place: Steam, Twitch, Torn, Minecraft, music, Claude and Codex, and what is sent without signing in",
@@ -13,6 +13,7 @@
   ],
   "r": [
    "Names and times on game pictures can always be read, on Gacha and in narrow windows on Overview",
+   "In Game Market, the message under Trade has room around it, and Buy and Sell stay in place",
    "The game stays at the top when you switch between it and MAYA, also Honkai: Star Rail",
    "Honkai: Star Rail and other games from HoYoPlay have their real icon",
    "The times in Your games are in line and written the same way",
