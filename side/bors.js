@@ -92,7 +92,7 @@ function bsFliser(K,G){
 }
 /* ---------- What moves the market ---------- */
 function bsNytt(K,G){
-  const nå=playing()?.n,tekst=g=>{const m=store.days[key(dayAt(0))]?.a?.[g]||0;if(m>=1){if(g===nå)return`${catOf(g)==='Spill'?'You played ':''}${dur(nowMin()||m)} just now`;const x=store.sess.findLast(s=>s.n===g&&s.e>+dayAt(0));return`${dur(m)} ${x?(h=>h<12?'this morning':h<18?'this afternoon':'this evening')(new Date(x.e).getHours()):'today'}`}let d=1;while(d<400&&!((store.days[key(dayAt(d))]?.a?.[g]||0)>=1))d++;return d<2?'No hours today':d>=400?'No hours yet':`No hours for ${fl(d,'day')}`};
+  const nå=playing()?.n,tekst=g=>{const m=store.days[key(dayAt(0))]?.a?.[g]||0;if(m>=1){if(g===nå)return`${catOf(g)==='Spill'?'You played ':''}${dur(nowMin()||m)} just now`;const x=store.sess.findLast(s=>s.n===g&&s.e>+dayAt(0));return`${dur(m)} ${x?(h=>h<12?'this morning':h<18?'this afternoon':'this evening')(new Date(x.e).getHours()):'today'}`}const i=key(Date.now()),åp=bkApenPaa(i)?bkApenMin(g,i):0;if(åp>=1)return`Open for ${dur(åp)} today`;let d=1;while(d<400&&!((store.days[key(dayAt(d))]?.a?.[g]||0)>=1))d++;return d<2?'No hours today':d>=400?'No hours yet':`No hours for ${fl(d,'day')}`};
   const L=G.map(g=>({g,d:naa(K,g)-(K.get(g).at(-2)??10)})).filter(x=>Math.abs(x.d)>=.05).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,5);
   return hdr('What moves the market','Since midnight')+(L.map(({g,d})=>`<div class="hl">${mkIko(g)}<div><b class="el">${esc(mkVis(g))}</b><span class="m">${tekst(g)}</span></div><b class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${ett(Math.abs(d))}</b></div>`).join('')||empty('Quiet so far today.'));
 }
