@@ -1,0 +1,41 @@
+name: Prøv låste filer og avbrutte opptak på Windows
+# #181, #192, #196 og #207 med ekte låser, og #199: MAYA lukket, krasjet eller drept midt i et opptak. Koden hentes fra grenen til Codex.
+on:
+  push:
+    branches: ['claude/project-thread-h4btm9']
+    paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', '.github/workflows/opptaklaas-test.yml']
+permissions: { contents: read }
+env: { NY: cc5bd4599c6a22764aee1e4d3da29a73ce2f41f8 }
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi] } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: { path: p }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          export ALTMULIG_NOKKEL="$PWD/nokkel"
+          git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" ny && git -C ny checkout -q $NY
+          cd ny/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js
+          cd ../../p/program && npm i --no-save playwright@1.56.1
+      - if: matrix.del == 'slettlaas'
+        shell: bash
+        run: ny/program/node_modules/electron/dist/electron.exe p/program/slettlaas-app-test.js "$PWD/ny/program/src/opptak.js" | cat; exit ${PIPESTATUS[0]}
+      - if: matrix.del == 'laas'
+        run: node p/program/laas-app-test.js ny/program
+      # Kopien i hele appen mens et antivirus holder på filene.
+      - if: matrix.del == 'kopi'
+        run: node p/program/kopisjekk-app-test.js ny/program laast
+      - if: ${{ contains(fromJSON('["lukk", "krasj", "drap"]'), matrix.del) }}
+        shell: powershell
+        run: |
+          Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue
+          Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition 'using System;using System.Drawing;using System.Windows.Forms; public class P:Form { int i; P(){ Text="Liksom-spill"; ClientSize=new Size(1000,600); TopMost=true; DoubleBuffered=true; Timer t=new Timer(); t.Interval=30; t.Tick+=delegate{ i++; Invalidate(); if(i%20==0) Activate(); }; t.Start(); } protected override void OnPaint(PaintEventArgs e){ e.Graphics.Clear(Color.FromArgb(i%255,80,160)); e.Graphics.FillEllipse(Brushes.Gold,(i*7)%900,200,120,120); } [STAThread] public static void Main(){ Application.Run(new P()); } }'
+          node p/program/opptak-brudd-app-test.js ny/program ${{ matrix.del }}
+          exit $LASTEXITCODE
