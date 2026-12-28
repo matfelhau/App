@@ -1,5 +1,5 @@
 // Kontrollen av sikkerhetskopiene (#138) i hele appen: skadede og låste kopier, om vinduet merker noe, og MAYA drept midt i et bytte.
-// Bruk: node kopisjekk-app-test.js <program-mappen, eller exe-filen til en pakket MAYA> <runde|drept|laast>. På Linux: xvfb-run -a, uten laas. Alt er oppdiktet. Runden går i ekte tid og tar rundt ti minutter.
+// Bruk: node kopisjekk-app-test.js <program-mappen, eller exe-filen til en pakket MAYA> <runde|drept|laast|vern>. På Linux: xvfb-run -a, uten laast. Alt er oppdiktet. Runden går i ekte tid og tar rundt ti minutter.
 const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{execFileSync,spawn}=require('child_process');
 const NY=path.resolve(process.argv[2]),del=process.argv[3],exe=/\.exe$/i.test(NY),win32=process.platform==='win32';let feil=0;
 const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n,c?'':typeof x==='string'?x:JSON.stringify(x))},vent=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=2e4)=>{for(const t=Date.now();Date.now()-t<ms;){try{const v=await f();if(v)return v}catch{}await vent(200)}return false};
@@ -7,7 +7,7 @@ const les=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null
 // Ti år med dager, så lesingen av en kopi er tung nok til at den ville merkes i vinduet.
 const DATA=()=>{const days={};for(let i=0;i<3650;i++){const a={},t={};for(let j=0;j<60;j++){a['Program '+j]=10+j/4;if(j<12)t['Program '+j]=Array(24).fill(.4)}days[dagen(new Date(Date.now()-(i+2)*864e5))]={a,t,h:Array(24).fill(1.25),ai:[]}}return{v:1,days,sess:[{n:'Minecraft',s:Date.now()-2e10,e:Date.now()-2e10+36e5,m:60}],apps:{Minecraft:{c:'Spill'}},imported:true}};
 // Ligger foran MAYA i hovedprosessen, og kan stoppe for alltid rett før en ferdig kopi får navnet sitt.
-const FOR=`const fs=require('fs'),path=require('path'),P=fs.promises,K=process.env.PROVE_LOGG,flytt=P.rename.bind(P);P.rename=async(a,c)=>{let s='';try{s=fs.readFileSync(K+'.stopp','utf8')}catch{}if(s&&path.basename(String(c))===s){fs.writeFileSync(K+'.naadd',s);await new Promise(()=>{})}return flytt(a,c)};`;
+const FOR=`const fs=require('fs'),path=require('path'),P=fs.promises,K=process.env.PROVE_LOGG,flytt=P.rename.bind(P);P.rename=async(a,c)=>{let s='';try{s=fs.readFileSync(K+'.stopp','utf8')}catch{}if(s&&path.basename(String(c))===s){fs.writeFileSync(K+'.naadd',s);await new Promise(()=>{})}return flytt(a,c)};const vern=c=>{if(path.basename(String(c))==='data-kopi-vern.json'&&fs.existsSync(K+'.laast'))throw Object.assign(Error('EBUSY: simulert'),{code:'EBUSY'})};for(const n of['rename','copyFile'])for(const O of[P,fs]){const f=O[n].bind(O);O[n]=O===P?async(a,c,...r)=>{vern(c);return f(a,c,...r)}:(a,c,...r)=>{try{vern(c)}catch(e){return r.at(-1)(e)}return f(a,c,...r)}}`;
 // En pakket MAYA bruker alltid den ekte brukermappen, så den prøves bare på en maskin i GitHub som kastes etterpå.
 if(exe&&!process.env.GITHUB_ACTIONS)throw Error('En pakket MAYA prøves bare i GitHub');
 const H=exe?os.homedir():fs.mkdtempSync(path.join(os.tmpdir(),'kopi-')),D=path.join(H,'AppData','Local','AltMulig'),A=path.join(D,'app'),M=path.join(H,win32?'utenfor':'disk-K'),STED=win32?M:'K:',K=path.join(H,'logg');
@@ -27,6 +27,8 @@ const HENG=()=>{globalThis.__h={m:0,t:Date.now(),i:setInterval(()=>{const h=glob
 const heng=async(s,f)=>{await s.a.evaluate(HENG);await s.p.evaluate(HENG);const t=Date.now(),v=await f();return{v,ms:Date.now()-t,hoved:await s.a.evaluate(SLUTT),side:await s.p.evaluate(SLUTT)}};
 // Mellom de hele lagringene ligger det nyeste svaret i den lille filen.
 const svar=()=>{let t='';try{t=fs.readFileSync(A+'/data-kopi-naa.json','utf8')}catch{}return/\\?"kopisjekk\\?":\{\\?"dag\\?":\\?"[\d-]+\\?",\\?"svar\\?":\\?"(\w+)/.exec(t)?.[1]||les(A+'/data.json')?.kopisjekk?.svar};
+// Holder på en fil slik antivirus eller et annet program gjør, til den blir sluppet.
+const laas=async(f,del)=>{const p=spawn('powershell',['-NoProfile','-Command',`$ErrorActionPreference='Stop';while(!$f){try{$f=[IO.File]::Open('${f}','Open','${del==='None'?'ReadWrite':'Read'}','${del}')}catch{Start-Sleep -Milliseconds 200}};'laast';Start-Sleep 9999`]);await new Promise(r=>p.stdout.once('data',r));return()=>{p.kill();return vent(1000)}};
 const DEL={
   async runde(){const s=await klar();console.log('     data.json er',(fs.statSync(A+'/data.json').size/1e6).toFixed(1),'MB');
     await heng(s,()=>vent(500));const r=await heng(s,()=>dom(s.p,'data-kopi.json'));console.log('     kontrollen tok',r.ms,'ms, hovedprosessen sto',r.hoved,'ms, siden',r.side,'ms');
@@ -46,12 +48,19 @@ const DEL={
       const n=await start();ok(`${navn}: kopien er hel etter ny start`,await til(()=>hel(f),9e4));ok(`${navn}: den halvferdige filen er borte`,await til(()=>!fs.existsSync(f+'.tmp'),3e4));ok(`${navn}: ingen melding om skade`,!fs.readdirSync(A).some(x=>/skadet/.test(x)));ok(`${navn}: alle dagene er der`,hel(A+'/data.json'));await drep(n.pid);
       // Samme dag prøves runden bare én gang, så neste omgang får en ny dag å begynne på.
       const d=les(A+'/data.json');delete d.kopisjekk;fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true})}},
-  async laast(){const laas=async(f,del)=>{const p=spawn('powershell',['-NoProfile','-Command',`$ErrorActionPreference='Stop';while(!$f){try{$f=[IO.File]::Open('${f}','Open','${del==='None'?'ReadWrite':'Read'}','${del}')}catch{Start-Sleep -Milliseconds 200}};'laast';Start-Sleep 9999`]);await new Promise(r=>p.stdout.once('data',r));return()=>{p.kill();return vent(1000)}};
+  async laast(){
     const s=await klar();let opp=await laas(A+'/data-kopi.json','None');let holdt=false;try{fs.readFileSync(A+'/data-kopi.json')}catch{holdt=true}const l=await dom(s.p,'data-kopi.json');ok('en låst kopi regnes ikke som skadet',holdt&&l.svar==='ukjent',[holdt,l]);await opp();ok('og kan leses når den er ledig',['ok','ulik','endret'].includes((await dom(s.p,'data-kopi.json')).svar));
     // Kan leses, men ikke byttes ut, slik antivirus ofte holder en fil.
     fs.writeFileSync(A+'/'+DAG,halv);fs.writeFileSync(UTE(),halv);const a=sum(A+'/'+DAG),b=sum(UTE()),x=await laas(A+'/'+DAG,'Read'),y=await laas(UTE(),'Read');
     ok('en skadet kopi som er låst, meldes som feil',await til(()=>svar()==='feil',12*6e4),svar()||'');ok('de låste filene er ikke rørt',a===sum(A+'/'+DAG)&&b===sum(UTE()));
     const t=fs.statSync(A+'/data.json').mtimeMs;await s.p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='prnei';document.getElementById('main').append(b);b.click();b.remove()});ok('tallene lagres som før',await til(()=>fs.statSync(A+'/data.json').mtimeMs>t,2e4));
-    await x();await y();await drep(s.pid);{const d=les(A+'/data.json');d.diskkopiT-=864e5;fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true})}const n=await start();ok('kopiene blir hele når filene er ledige',await til(()=>hel(A+'/'+DAG)&&hel(UTE()),9e4));await drep(n.pid)}
+    await x();await y();await drep(s.pid);{const d=les(A+'/data.json');d.diskkopiT-=864e5;fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true})}const n=await start();ok('kopiene blir hele når filene er ledige',await til(()=>hel(A+'/'+DAG)&&hel(UTE()),9e4));await drep(n.pid)},
+  // Mister MAYA sju dager, skal den siste hele kopien tas vare på i data-kopi-vern.json før noen av de andre byttes. Er den låst, skal alle kopiene stå.
+  async vern(){const V=A+'/data-kopi-vern.json',s=await klar();await drep(s.pid);const d=les(A+'/data.json'),borte=Object.keys(d.days).sort().slice(-20,-13);for(const k of borte)delete d.days[k];fs.writeFileSync(A+'/data.json',JSON.stringify(d));fs.rmSync(A+'/data-kopi-naa.json',{force:true});
+    const liten=DATA();liten.days=Object.fromEntries(Object.entries(liten.days).slice(-50));fs.writeFileSync(V,JSON.stringify(liten));const før=sum(V),K1=[A+'/data-kopi.json',A+'/'+DAG],har=f=>{const x=les(f);return!!x&&borte.every(k=>x.days?.[k])};ok('kopiene har dagene som blir borte',borte.length===7&&K1.every(har),borte);
+    let slipp;if(win32)slipp=await laas(V,'Read');else{fs.writeFileSync(K+'.laast','');slipp=async()=>fs.rmSync(K+'.laast')}
+    const n=await start(),t=fs.statSync(A+'/data.json').mtimeMs;await vent(4e4);ok('dagene er borte i det MAYA har åpent',!har(A+'/data.json'),borte);ok('er den låst, står kopiene med alle dagene',K1.every(har),K1.map(har));ok('og den låste er ikke rørt',sum(V)===før);
+    await n.p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='prnei';document.getElementById('main').append(b);b.click();b.remove()});ok('tallene lagres som før',await til(()=>fs.statSync(A+'/data.json').mtimeMs>t,2e4));
+    await slipp();ok('når den er ledig, tas dagene vare på der',await til(()=>har(V),4*6e4),fs.readdirSync(A));ok('og kopiene tas igjen',await til(()=>!har(A+'/data-kopi.json')&&!!les(A+'/data-kopi.json'),6e4)&&har(V));ok('ingen halve filer ligger igjen',!fs.readdirSync(A).some(x=>/kopi.*\.tmp$/.test(x)),fs.readdirSync(A));await drep(n.pid)}
 };
 (async()=>{console.log('---',del,exe?'pakket':'');try{await DEL[del]()}catch(e){ok(del+' kjørte',false,e.stack)}console.log(feil+' feil');if(!exe)try{fs.rmSync(H,{recursive:true,force:true,maxRetries:5})}catch{}process.exit(feil?1:0)})();
