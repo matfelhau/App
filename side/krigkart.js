@@ -12,22 +12,31 @@ function krigKart(c,r,d,F,lite=false){
   const hj=Array.from({length:6},(_,i)=>[Math.sin(i*Math.PI/3),-Math.cos(i*Math.PI/3)]);
   const seks=(i,dy=0)=>{const [x,y]=p[i];g.moveTo(x,y-sy+dy);for(const [l,m]of hj)g.lineTo(x+l*sx,y+m*sy+dy);g.closePath()};
   const orden=L.map((_,i)=>i).sort((i,j)=>Y[i]-Y[j]);
-  for(const [dy,farge,bredde]of [[.42,'#ffffff1b',1.05],[.27,'#73bcdf45',.5],[.24,'#062544',.2]]){
+  // Mørkere utgaver av fargen til landet lages med multiply, så alt på øya holder seg i samme tone.
+  const mork=(farge,tegn)=>{g.globalCompositeOperation='multiply';g.fillStyle=g.strokeStyle=farge;tegn();g.globalCompositeOperation='source-over'},bunnen=lite?.35:.65;
+  for(const [dy,farge,bredde]of [[bunnen+.3,'#2f6f9f40',1.7],[bunnen+.22,'#3f8cc059',1],[bunnen+.12,'#04203a',.18]]){
     g.fillStyle=g.strokeStyle=farge;g.lineWidth=sx*bredde;
     g.beginPath();for(const i of orden)seks(i,dy*sy);g.stroke();g.fill()
   }
   // Felles stier for alle rutene i samme land. Sidene ligger under hele øya.
   const land=F.map(()=>[]);
   for(const i of orden)land[E[i]].push(i);
-  for(const dy of [.28*sy,0]){
+  const alle=()=>{g.beginPath();for(const i of orden)seks(i)};
+  for(const dy of [bunnen*sy,bunnen*sy/2,0]){
     land.forEach((felt,j)=>{
       if(!felt.length)return;
       g.beginPath();for(const i of felt)seks(i,dy);
       g.fillStyle=F[j];g.fill();
+      if(dy)mork(dy>sy*bunnen*.7?'#a097b4':'#b4adc4',()=>g.fill());
     });
-    g.beginPath();for(const i of orden)seks(i,dy);
-    if(dy){g.fillStyle='#0006';g.fill()}
-    else{g.strokeStyle='#06152766';g.lineWidth=Math.max(.5,sx*.065);g.stroke()}
+  }
+  // Lys fra øverst til venstre, og en smal fas i hver rute.
+  const lys=g.createLinearGradient(0,topp,w*.35,h);lys.addColorStop(0,'#ffffff24');lys.addColorStop(.5,'#ffffff00');
+  g.fillStyle=lys;alle();g.fill();
+  mork('#a9a4b8',()=>{g.lineWidth=Math.max(.6,sx*(lite?.09:.1));alle();g.stroke()});
+  if(!lite){
+    g.beginPath();for(const i of orden){const [x,y]=p[i];g.moveTo(x-.74*sx,y+.4*sy);g.lineTo(x-.74*sx,y-.41*sy);g.lineTo(x,y-.84*sy);g.lineTo(x+.74*sx,y-.41*sy)}
+    g.strokeStyle='#ffffff2e';g.lineWidth=Math.max(.5,sx*.06);g.stroke();
   }
   const kanter=new Map;
   for(const i of orden){
@@ -37,24 +46,36 @@ function krigKart(c,r,d,F,lite=false){
       if(kanter.get(k)?.e===E[i])kanter.delete(k);else kanter.set(k,{e:E[i],x,y,l,m});
     }
   }
-  g.beginPath();for(const {x,y,l,m}of kanter.values()){g.moveTo(x+l[0]*sx,y+l[1]*sy);g.lineTo(x+m[0]*sx,y+m[1]*sy)}
-  g.strokeStyle='#ffffffeb';g.lineWidth=lite?.6:Math.max(1.1,sx*.115);g.stroke();
+  const grense=()=>{g.beginPath();for(const {x,y,l,m}of kanter.values()){g.moveTo(x+l[0]*sx,y+l[1]*sy);g.lineTo(x+m[0]*sx,y+m[1]*sy)}};
+  if(!lite)mork('#8f8aa6',()=>{g.save();g.translate(0,sx*.09);grense();g.lineWidth=sx*.24;g.stroke();g.restore()});
+  grense();g.strokeStyle='#fffffff2';g.lineWidth=lite?.8:Math.max(1.3,sx*.15);g.stroke();
   if(!lite){
-    const tilfeldig=krig.ran(11);
+    const tilfeldig=krig.ran(11),fjell=(x,y)=>Math.sin(x*.55+1.3)*Math.cos(y*.5+.4)+Math.sin((x+y)*.31);
+    // Kjegle med lys og mørk side. Snø bare på de høye.
+    const kjegle=(x,y,b,hh,snø,farge)=>{
+      mork('#bdb8cc',()=>{g.beginPath();g.ellipse(x+b*.3,y+b*.04,b*.6,b*.2,0,0,7);g.fill()});
+      const flate=(l,r,t=0)=>{const q=1-t;g.beginPath();g.moveTo(x,y-hh);g.lineTo(x+l*b*.5*q,y-hh*t);if(!t)g.quadraticCurveTo(x+(l+r)*b*.25,y+b*.16,x+r*b*.5,y);else g.lineTo(x+(l+r)*b*.25*q,y-hh*t+b*.1),g.lineTo(x+r*b*.5*q,y-hh*t);g.closePath();g.fill()};
+      g.fillStyle=farge;flate(-1,.15);flate(.15,1);mork('#c4bfcd',()=>flate(-1,.15));mork('#8f88a4',()=>flate(.15,1));
+      if(snø){g.fillStyle='#f1eeea';flate(-1,.15,.62);g.fillStyle='#b9b5c4';flate(.15,1,.62)}
+    };
+    const taarn=(x,y,b,hh,farge)=>{
+      g.fillStyle='#f0eeec';g.fillRect(x-b/2,y-hh,b*.55,hh);g.fillStyle='#b5b3c0';g.fillRect(x+b*.05,y-hh,b*.45,hh);
+      const tak=()=>{g.beginPath();g.moveTo(x-b*.68,y-hh);g.quadraticCurveTo(x-b*.5,y-hh-b*.75,x,y-hh-b*1.15);g.quadraticCurveTo(x+b*.5,y-hh-b*.75,x+b*.68,y-hh);g.quadraticCurveTo(x,y-hh+b*.25,x-b*.68,y-hh);g.closePath()};
+      g.fillStyle=farge;tak();g.fill();mork('#8a84a0',()=>g.fill());
+      g.save();tak();g.clip();mork('#8f8aa6',()=>g.fillRect(x+b*.08,y-hh-b*1.2,b,b*1.6));g.restore();
+    };
     for(const i of orden){
-      const [x,y]=p[i],borg=S[E[i]]===i&&r.navn[E[i]];
-      if(!borg&&tilfeldig()>.28)continue;
-      g.save();g.translate(x,y);g.scale(1.3*sx,1.3*sx);
-      const trekant=(x,y,s)=>{g.fillStyle='#0004';g.fillRect(x,y,s*.9,.09);g.beginPath();g.moveTo(x-s/2,y);g.lineTo(x,y-s);g.lineTo(x+s/2,y);g.closePath();g.fillStyle='#10223985';g.fill();g.lineTo(x,y-s);g.lineTo(x+.1*s,y);g.fillStyle='#ffffff32';g.fill()};
+      const [x,y]=p[i],borg=S[E[i]]===i&&r.navn[E[i]],høyt=fjell(L[i].x,L[i].y)>1.3,a=tilfeldig();
+      if(!borg&&a>(høyt?.6:.2))continue;
+      g.save();g.translate(x,y);g.scale(sx,sx);
       if(borg){
-        g.fillStyle='#0005';g.beginPath();g.ellipse(.19,.12,.7,.32,0,0,7);g.fill();
-        g.fillStyle='#c1c0c7';g.fillRect(-.45,-.3,.9,.5);
-        for(const [x,y]of [[-.38,0],[0,-.24],[.38,0]]){
-          g.fillStyle='#83869a';g.fillRect(x-.18,y-.5,.36,.7);g.fillStyle='#ece7df';g.fillRect(x-.18,y-.5,.2,.7);
-          g.fillStyle='#202e56';g.beginPath();g.moveTo(x-.27,y-.47);g.lineTo(x,y-1);g.lineTo(x+.27,y-.47);g.fill();
-        }
-      }else if(tilfeldig()>.6)trekant(0,.16,.56);
-      else for(const x of [-.32,0,.32])trekant(x,tilfeldig()*.24,.23+tilfeldig()*.18);
+        const hk=(dy,k)=>{g.beginPath();hj.forEach(([l,m],j)=>g[j?'lineTo':'moveTo'](l*k,m*k*.8+dy));g.closePath()};
+        mork('#a9a4bd',()=>{g.beginPath();g.ellipse(.5,.3,1,.5,0,0,7);g.fill()});
+        g.fillStyle='#8d8b9c';hk(.2,.88);g.fill();g.fillStyle='#d9d7dc';hk(0,.88);g.fill();
+        taarn(0,-.18,.62,.95,F[E[i]]);taarn(-.52,.12,.46,.5,F[E[i]]);taarn(.52,.12,.46,.5,F[E[i]]);
+        g.fillStyle='#efedea';g.fillRect(-.36,-.12,.72,.42);g.fillStyle='#4a4860';g.beginPath();g.arc(0,.12,.13,Math.PI,0);g.lineTo(.13,.3);g.lineTo(-.13,.3);g.fill();
+      }else if(høyt)kjegle(0,.3,1.15,.95+tilfeldig()*.35,a<.35,F[E[i]]);
+      else for(let n=1+Math.floor(tilfeldig()*3),k=0;k<n;k++)kjegle((k-(n-1)/2)*.5,.1+tilfeldig()*.35,.38,.42+tilfeldig()*.2,false,F[E[i]]);
       g.restore();
     }
   }
@@ -66,7 +87,7 @@ function krigKart(c,r,d,F,lite=false){
     if(!c.isConnected||document.hidden||!demo&&playing())return;
     z.x=Math.max(-w*(z.k-1),Math.min(0,z.x));z.y=Math.max(-h*(z.k-1),Math.min(0,z.y));
     x.clearRect(0,0,w,h);x.drawImage(B,z.x,z.y,w*z.k,h*z.k);
-    for(const el of ikoner){const [a,b]=p[S[+el.dataset.land]];el.style.left=a*z.k+z.x+'px';el.style.top=b*z.k+z.y-sx*1.24+'px'}
+    for(const el of ikoner){const [a,b]=p[S[+el.dataset.land]];el.style.left=a*z.k+z.x+'px';el.style.top=b*z.k+z.y-sx*1.5*z.k+'px'}
   };
   vis();
   function zoom(k,a=w/2,b=h/2){

@@ -15,6 +15,15 @@ function krigPrøve(K){
   draw();
   if(!krigVis)return 0;
   window.twVelg=i=>{krigVis.i=i;krigOppdater()};
+  window.twSlett=()=>{
+    const før=structuredClone(store),n=spill[0],j=store.krig.navn.indexOf(n);
+    slettMaalt(store,[n]);const etter=structuredClone(store);
+    draw();
+    const borte=!JSON.stringify(store.krig).includes('"'+n+'"')&&krigVis.r.navn[j]===null&&krigVis.d.F[j]==='#989da7'&&
+      !$('twside').querySelector('[data-land="'+j+'"]')&&!/Game 1(?![0-9])/.test($('twside').textContent);
+    store=medNytt(før,etter,store);draw();
+    return [borte,krigVis.r.navn[j]===n,store.krig.hist.every((b,i)=>b.navn.includes(n)&&b.kart===før.krig.hist[i].kart)];
+  };
   window.twStans=()=>{
     const c=$('twoy'),før=c.toDataURL();
     cur={n:spill[0]};krigUtsnitt.k=2;krigTegn();
@@ -41,6 +50,10 @@ function krigPrøve(K){
       for(const w of [1400,1000,900,640,420]){
         await p.setViewportSize({width:w,height:w<700?1760:1590});await velg(27);
         a.ok(await p.evaluate(()=>{const el=document.querySelector('.twside'),c=document.getElementById('twoy');return el.scrollWidth<=el.clientWidth+1&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0}),String(w));
+        if(w===420){
+          const y=await p.locator('.twf article>div .el').evaluateAll(L=>L.map(e=>e.getBoundingClientRect().y));
+          a.equal(y.length,3);a.ok(Math.max(...y)-Math.min(...y)<1);
+        }
         await bilde(w);console.log(tema,w,'OK');
       }
       await p.setViewportSize({width:1400,height:1590});
@@ -49,6 +62,7 @@ function krigPrøve(K){
       await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.ok(await p.locator('.twv').isVisible());
       await p.click('.twr');a.equal(await p.locator('.twr').getAttribute('aria-expanded'),'true');
       await p.click('#twspill');await p.waitForFunction(()=>+document.querySelector('.twg input').value>=2);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
+      a.deepEqual(await p.evaluate(()=>window.twSlett()),[true,true,true]);
       a.equal(await lag(7),0);await bilde('tom');
       for(const k of [8,20,60,40])a.equal(await lag(k),Math.min(k,40));
       a.ok(await p.evaluate(()=>window.twStans()));console.log('40 spill, median ms (kart, dag, zoom)',await p.evaluate(()=>window.twMaal()));

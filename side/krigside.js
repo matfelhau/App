@@ -49,7 +49,7 @@ function krigKurve({r,L,maks}){
 }
 function krigSide(){
   const r=krigSjekk();
-  if(!r?.navn){krigVis=null;return empty(krigTom(r))}
+  if(!r?.navn){krigVis=null;return '<section>'+tomSide('flag','No war yet',krigTom(r))+'</section>'}
   const før=krigVis;
   if(før?.r!==r){
     krigStopp();krigUtsnitt={k:1,x:0,y:0};

@@ -168,6 +168,13 @@ function rensk(s){
   const rekkefolge=[...new Set(Array.isArray(b.rekkefolge)?b.rekkefolge:[])].filter(k=>Number.isInteger(k)&&k>=0&&k<K);
   s.krig={...b,hist,dager,rekkefolge};
 }
+// Behold kartene. Tomme plasser tegnes grått på samme måte som skjulte spill.
+function slett(s,S){
+  vent=null;sistSvar=null;
+  if(!s.krig)return;
+  const H=Array.isArray(s.krig.hist)?s.krig.hist:[];
+  for(const b of [...H,s.krig])if(Array.isArray(b?.navn))b.navn=b.navn.map(n=>S.has(n)?null:n);
+}
 // Ved sammenslåing beholder øya samme størrelse. Den ledige plassen har ingen eier eller målinger.
 function flytt(s,fra,til){
   if(!s.krig||fra===til)return;
@@ -279,6 +286,6 @@ function sjekk(naa=Date.now()){
   r.hist=hist.map(x=>({...x,navn:x.navn.map(n=>synlig(n,skj))}));
   sistSvar={b,id,r};return r;
 }
-return{ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,flytt,rensk,les,visDager};
+return{ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,flytt,rensk,les,visDager,slett};
 })();
 const krigSjekk=krig.sjekk,krigFlytt=krig.flytt,renskKrig=krig.rensk;
