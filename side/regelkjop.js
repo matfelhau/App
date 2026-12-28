@@ -1,83 +1,80 @@
-/* Game Market: Buy by itself. MAYA kjøper andeler for deg mens MAYA er åpen, mens du spiller eller når du er ferdig. Settes inn etter indeks.js av build.py. */
-// store.kjopregel={spill: {e: 'a' andeler eller 'c' coins, n: hvor mye, naar: 'maya'|'spill'|'ferdig', h: minutter mellom, maks: per dag, hold: coins som alltid blir igjen, p: høyeste pris eller 0,
-// av: satt på pause, m: minutter siden sist, d og s: dagen og minuttene ved forrige sjekk, sist: starten på den siste økta som er tatt}}. Navnet '*' er spillet du spiller, eller spilte sist.
-// Et slikt kjøp har grunnen som femte tall i store.market: m180 (MAYA var åpen), s30 (spilt) eller f105 (ferdig etter så mange minutter).
-const KRNAAR={maya:'While MAYA is open',spill:'While I play',ferdig:'When I finish'},KRTRINN={h:[15,30,60,120,180,240,360,480,720],maks:[1,2,3,4,5,6,8,10,15,20],hold:[0,10,25,50,100,200,300,500],c:[5,10,15,20,25,30,40,50,75,100,150,200],a:[1,2,3,4,5,6,7,8,9,10,15,20]};
-let kr=null,krFlere=false; // kr={g, o, ny} mens vinduet er åpent
-const krAlle=()=>store.kjopregel&&typeof store.kjopregel==='object'?store.kjopregel:{},krNavn=g=>g==='*'?'All games I play':vis(g),krIko=g=>g==='*'?`<span class="app cnfi">${ic('gamepad-2')}</span>`:ico(g);
-const krTid=m=>m<60?`${m} minutes`:m===60?'hour':`${m/60} hours`,krHvert=m=>`every ${krTid(m)}`,krBrukt=(k,g)=>mins(k,g==='*'?'c:Spill':'a:'+g),krMin=(o,g,k=0)=>o.naar==='maya'?mins(k,''):krBrukt(k,g);
-const krAnt=n=>n%1?`${inTall(n)} shares`:fl(n,'share'),krMengde=o=>o.e==='a'?fl(o.n,'share'):fl(o.n,'coin'),krHandler=(g,fra=0)=>handler().filter(h=>typeof h[4]==='string'&&h[2]>0&&h[0]>=fra&&(!g||h[1]===g));
-// Spillet regelen gjelder nå. For '*' er det spillet du spiller eller spilte sist, om det ikke har en egen regel.
-function krMaal(g){if(g!=='*')return g;const n=playing()?.n||gameSess().at(-1)?.n;return n&&!has(krAlle(),n)?n:''}
+/* Game Market: reglene i Automatic. MAYA kjøper andeler for deg på dager og klokkeslett du velger, mens MAYA er åpen, mens du spiller eller når du er ferdig. Vinduet er i automatic.js. Settes inn etter indeks.js av build.py. */
+// store.kjopregel={spill: [regel, …]}, høyst fem regler per spill. Navnet '*' er spillet du spiller, eller spilte sist. Én regel er {e: 'a' andeler eller 'c' coins, n: hvor mye, naar: 'tid'|'maya'|'spill'|'ferdig',
+// dg: dagene den gjelder, 1 er mandag, kl: klokkeslett, luk: 'kjop' når MAYA åpnes eller 'hopp' over, h: minutter mellom, maks: per dag, hold: coins som alltid blir igjen, p: høyeste pris eller 0, av: slått av,
+// td og tk: dagen og klokkeslettet det er kjøpt fram til, k og kd: kjøp den dagen, mk: dagen det sist sto at det var for lite coins, m: minutter siden sist, d og s: dagen og minuttene ved forrige sjekk, sist: starten på den siste økta som er tatt}.
+// Fram til 0.103.0 var det én regel per spill, og mandagskjøpet lå i store.mandag={spill: {n, sist: mandagen for siste uke som er tatt}}. renskRegel gjør dem om.
+// Hver handel har grunnen som femte felt i store.market: t18:00 (klokkeslett), m180 (MAYA var åpen), s30 (spilt), f105 (ferdig etter så mange minutter), k60 (falt til 60), o140 (steg til 140) eller n60 (solgt da den falt til 60). u er utbytte.
+// store.autologg=[[tid, spill, grunn, hva det kostet]] er det som ikke ble kjøpt fordi det var for lite coins.
+const KRNAAR={tid:'At a time',spill:'While I play',ferdig:'When I finish',maya:'While MAYA is open'},KRTRINN={h:[15,30,60,120,180,240,360,480,720],maks:[1,2,3,4,5,6,8,10,15,20],hold:[0,10,25,50,100,200,300,500],c:[5,10,15,20,25,30,40,50,75,100,150,200],a:[1,2,3,4,5,6,7,8,9,10,15,20]},KRMAKS=5,KRALLE=[1,2,3,4,5,6,7],KLOKKE=/^([01]\d|2[0-3]):[0-5]\d$/;
+const krAlle=()=>store.kjopregel&&typeof store.kjopregel==='object'?store.kjopregel:{},krListe=()=>Object.entries(krAlle()).flatMap(([g,L])=>L.map(o=>[g,o])),krNavn=g=>g==='*'?'All games I play':cnNavn(g),krIko=g=>g==='*'?`<span class="app cnfi">${ic('gamepad-2')}</span>`:cnIko(g);
+const krTid=m=>m<60?`${m} minutes`:m===60?'hour':`${m/60} hours`,krHvert=m=>`every ${krTid(m)}`,krBrukt=(k,g)=>mins(k,g==='*'?'c:Spill':'a:'+g),krMin=(o,g,k=0)=>o.naar==='maya'?mins(k,''):krBrukt(k,g),krUkedag=k=>(from(k).getDay()+6)%7+1;
+const krAnt=n=>n%1?`${inTall(n)} shares`:fl(n,'share'),krMengde=o=>o.e==='c'?fl(o.n,'coin'):fl(o.n,'share'),krUtbytte=h=>typeof utbRad==='function'?utbRad(h):h[4]?.[0]==='u',krHandler=(g,fra=0)=>handler().filter(h=>typeof h[4]==='string'&&!krUtbytte(h)&&h[0]>=fra&&(!g||h[1]===g));
+// Et spill med egen regel er ikke med i «All games I play». Klokkeslett og spilletid er hver for seg.
+const krEgen=(n,o)=>has(krAlle(),n)&&krAlle()[n].some(x=>(x.naar==='tid')===(o.naar==='tid'));
+function krMaal(g,o){if(g!=='*')return g;const n=playing()?.n||gameSess().at(-1)?.n;return n&&!krEgen(n,o)?n:''}
 // Hvor mange andeler kjøpet blir, eller 0. Coins gir deler av en andel.
-const krAndeler=(o,p)=>o.e==='a'?o.n:Math.floor(o.n/p*1e6)/1e6;
+const krAndeler=(o,p)=>o.e==='c'?Math.floor(o.n/p*1e6)/1e6:o.n;
+// Alt som handles av seg selv, går gjennom denne.
+function autoHandle(g,a,grunn,t,p){if(!omsettes(g)||!a||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;store.market=[...handler(),[t,g,a,p,grunn]];dirty=krNy=true;return true}
+function autoMangler(g,grunn,t,kost){store.autologg=[...(Array.isArray(store.autologg)?store.autologg:[]),[t,g,grunn,kost]].slice(-60);dirty=krNy=true}
+const autoVarsel=(id,g,T,s)=>varsle('utfordring',{id,n:g,T,s,k:['Show','marked']});
 function krKjop(g,o,hvorfor,nå,K){
-  const n=krMaal(g);if(!n||!K.has(n)||!omsettes(n))return;const p=naa(K,n),a=krAndeler(o,p);if(!(a>0)||o.p&&p>=o.p||ubrukt()-a*p<(o.hold||0)-1e-6||a*p>ubrukt()+1e-6)return;
-  const iDag=krHandler('',+dayAt(0)).filter(h=>g==='*'?!has(krAlle(),h[1]):h[1]===n);if(iDag.length>=o.maks)return;store.market=[...handler(),[nå,n,a,p,hvorfor]];dirty=true;krNy=true;
+  const n=krMaal(g,o),i=key(nå),tid=o.naar==='tid';if(!n||!K.has(n)||!omsettes(n))return;const p=naa(K,n),a=krAndeler(o,p);if(!(a>0)||o.p&&p>=o.p)return;if(o.kd!==i){o.kd=i;o.k=0}if(!tid&&o.k>=o.maks)return;
+  const har=Math.max(0,ubrukt()-(o.hold||0)),id=`auto${nå}${g}${hvorfor}${krAlle()[g]?.indexOf(o)}`;
+  if(a*p>har+1e-6){if(!tid){if(o.mk===i)return;o.mk=i}autoMangler(n,hvorfor,nå,a*p);if(tid)autoVarsel(id,n,`Not enough coins for ${vis(n)}`,`${krMengde(o)} at ${hvorfor.slice(1)} cost ${nf(a*p)}, and you have ${nf(har)} to spend`);return}
+  if(!autoHandle(n,a,hvorfor,nå,p))return;o.k++;if(tid)autoVarsel(id,n,`Bought ${krAnt(a)} of ${vis(n)}`,`For ${nf(p,2)} coins each, at ${klok(nå)}`);
 }
 let krSist=0,krNy=false;
-// Tiden telles når PC-en er i bruk. Er MAYA lukket, kjøpes ingenting, og det tas ikke igjen etterpå.
+const KRSENT=18e4,krMinutt=t=>+t.slice(0,2)*60+ +t.slice(3);
+// Klokkeslettene som er passert i dag, og ikke tatt. Det sammenlignes med klokken på veggen, så en time som ikke finnes den natten, tas ved neste sjekk, og en time som kommer to ganger, tas én gang.
+// Er dagen over, er kjøpet tapt. Flere klokkeslett som er gått, blir ett kjøp.
+function krTidSjekk(g,o,nå,før,K){
+  const i=key(nå),w=klok(nå);if(o.td>i){if(o.td>pluss(i,8)){o.td=i;o.tk=w;dirty=true}return}
+  const T=o.dg.includes(krUkedag(i))?o.kl.filter(t=>t<=w&&!(o.td===i&&t<=o.tk)):[];if(!T.length)return;o.td=i;o.tk=w;dirty=krNy=true;
+  if(o.luk==='hopp'&&!(nå>=før&&nå-før<KRSENT)&&krMinutt(w)-krMinutt(T.at(-1))>KRSENT/6e4)return;krKjop(g,o,'t'+T.at(-1),nå,K());
+}
+// Tiden telles når PC-en er i bruk. Er MAYA lukket, telles ingenting, og det tas ikke igjen etterpå.
 function krSjekk(nå=Date.now()){
-  if(demo||!loaded||nå-krSist<2e4&&nå>=krSist)return;krSist=nå;const R=Object.entries(krAlle()).filter(([,o])=>!o.av);if(!R.length)return;const i=key(nå);let K=null;krNy=false;
+  if(demo||!loaded||nå-krSist<2e4&&nå>=krSist)return;const før=krSist;krSist=nå;const R=krListe().filter(([,o])=>!o.av);if(!R.length)return;const i=key(nå);let _K=null;const K=()=>_K||=kurser(),gjelder=(o,k)=>o.dg.includes(krUkedag(k));krNy=false;
   for(const[g,o]of R){
+    if(o.naar==='tid'){krTidSjekk(g,o,nå,før,K);continue}
     if(o.naar==='ferdig'){
-      const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g);if(!x||x.s===o.sist||x.s<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=x.s;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1)krKjop(g,o,'f'+Math.round(x.m),nå,K||=kurser());continue;
+      const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g);if(!x||x.s===o.sist||x.s<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=x.s;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1&&gjelder(o,key(x.e)))krKjop(g,o,'f'+Math.round(x.m),nå,K());continue;
     }
-    const t=krMin(o,g);let d=0;if(o.d===i)d=Math.max(0,t-o.s);else if(o.d)d=t+(o.d===key(dayAt(1))?Math.max(0,krMin(o,g,1)-o.s):0);if(o.d!==i||t!==o.s){o.d=i;o.s=t;o.m=(o.m||0)+d;dirty=true}
-    if(o.m>=o.h-1e-6){o.m%=o.h;krKjop(g,o,(o.naar==='maya'?'m':'s')+o.h,nå,K||=kurser())}
+    const t=krMin(o,g),y=key(dayAt(1));let d=0;if(o.d===i)d=gjelder(o,i)?Math.max(0,t-o.s):0;else if(o.d)d=(gjelder(o,i)?t:0)+(o.d===y&&gjelder(o,y)?Math.max(0,krMin(o,g,1)-o.s):0);if(o.d!==i||t!==o.s){o.d=i;o.s=t;o.m=(o.m||0)+d;dirty=true}
+    if(o.m>=o.h-1e-6){[,o.m]=krHele(o.m,o.h);krKjop(g,o,(o.naar==='maya'?'m':'s')+o.h,nå,K())}
   }
-  if(krNy){save();if(page==='challenges'&&!document.hidden)soft()}
+  if(krNy){save();autoNytt()}
 }
-// Begynner å telle fra nå.
-const krStart=(g,o)=>{const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g);Object.assign(o,{m:0,d:key(Date.now()),s:krMin(o,g),sist:x&&!pagar(x)?x.s:x?x.s-1:0})};
+// Hele ganger h går opp i m, og resten. Målingene er brøker, så litt under en hel gang teller som en hel, og resten blir aldri nesten en gang til.
+const krHele=(m,h)=>{const n=Math.floor((m+1e-6)/h),r=m-n*h;return[n,r>1e-6?r:0]};
+// Begynner å telle fra nå. Klokkeslett som alt er gått i dag, tas ikke.
+const krStart=(g,o)=>{const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g),nå=Date.now();Object.assign(o,{m:0,d:key(nå),s:krMin(o,g),sist:x&&!pagar(x)?x.s:x?x.s-1:0,td:key(nå),tk:klok(nå)})};
 function renskRegel(s){
-  if(s.kjopregel===undefined)return;const tall=Number.isFinite,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),i=(v,L)=>L.includes(v)?v:L[0];
-  s.kjopregel=Object.fromEntries((obj(s.kjopregel)?Object.entries(s.kjopregel):[]).filter(([g,o])=>g&&obj(o)&&has(KRNAAR,o.naar)&&tall(o.n)&&o.n>0).map(([g,o])=>[g,{e:o.e==='c'?'c':'a',n:o.n,naar:o.naar,h:i(o.h,KRTRINN.h),maks:i(o.maks,KRTRINN.maks),hold:i(o.hold,KRTRINN.hold),p:tall(o.p)&&o.p>0?o.p:0,...(o.av===true?{av:true}:{}),m:tall(o.m)&&o.m>=0?o.m:0,d:typeof o.d==='string'?o.d:'',s:tall(o.s)?o.s:0,sist:tall(o.sist)?o.sist:0}]));if(!Object.keys(s.kjopregel).length)delete s.kjopregel;
+  const tall=Number.isFinite,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),i=(v,L)=>L.includes(v)?v:L[0],dag=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),i0=key(Date.now()),R={};
+  const en=(g,o,gammel)=>{
+    if(!obj(o)||!has(KRNAAR,o.naar)||!tall(o.n)||o.n<=0)return null;const tid=o.naar==='tid',dg=Array.isArray(o.dg)?KRALLE.filter(d=>o.dg.includes(d)):[...KRALLE],kl=[...new Set(Array.isArray(o.kl)?o.kl.filter(t=>typeof t==='string'&&KLOKKE.test(t)):[])].sort().slice(0,3);if(tid&&(!dg.length||!kl.length))return null;
+    const r={e:o.e==='c'?'c':'a',n:o.n,naar:o.naar,dg:dg.length?dg:[...KRALLE],kl:kl.length?kl:['18:00'],luk:o.luk==='hopp'?'hopp':'kjop',h:i(o.h,KRTRINN.h),maks:i(o.maks,KRTRINN.maks),hold:i(o.hold,KRTRINN.hold),p:tall(o.p)&&o.p>0?o.p:0,...(o.av===true?{av:true}:{}),m:tall(o.m)&&o.m>=0?o.m:0,d:dag(o.d)?o.d:'',s:tall(o.s)?o.s:0,sist:tall(o.sist)?o.sist:0,td:dag(o.td)?o.td:'',tk:typeof o.tk==='string'?o.tk:'',k:tall(o.k)?o.k:0,kd:dag(o.kd)?o.kd:'',mk:dag(o.mk)?o.mk:''};
+    if(gammel){r.kd=i0;r.k=(Array.isArray(s.market)?s.market:[]).filter(h=>Array.isArray(h)&&typeof h[4]==='string'&&'msf'.includes(h[4][0])&&key(h[0])===i0&&(g==='*'?!has(s.kjopregel,h[1]):h[1]===g)).length}return r;
+  };
+  for(const[g,v]of obj(s.kjopregel)?Object.entries(s.kjopregel):[]){if(!g)continue;const L=(Array.isArray(v)?v:[v]).map(o=>en(g,o,!Array.isArray(v))).filter(Boolean).slice(0,KRMAKS);if(L.length)R[g]=L}
+  // Mandagskjøpet. Uken som er tatt, følger med, så det aldri kjøpes to ganger samme uke.
+  for(const[g,o]of obj(s.mandag)?Object.entries(s.mandag):[])if(g&&obj(o)&&tall(o.n)&&o.n>=1&&dag(o.sist)&&(R[g]?.length||0)<KRMAKS)(R[g]||=[]).push(en(g,{e:'a',n:Math.floor(o.n),naar:'tid',dg:[1],kl:['06:00'],luk:'kjop',h:60,maks:3,hold:0,td:o.sist,tk:'24:00'}));
+  delete s.mandag;if(Object.keys(R).length)s.kjopregel=R;else delete s.kjopregel;
+  if(s.autologg!==undefined){s.autologg=(Array.isArray(s.autologg)?s.autologg:[]).filter(x=>Array.isArray(x)&&tall(x[0])&&typeof x[1]==='string'&&x[1]&&typeof x[2]==='string'&&tall(x[3]));if(!s.autologg.length)delete s.autologg}
 }
-function krBytt(s,g,n){const R=s.kjopregel;if(!R||!has(R,g))return;if(!has(R,n))R[n]=R[g];delete R[g]}
-/* ---------- Forrige uke ---------- */
+// Nytt navn. Hadde begge navnene regler, slås listene sammen, og minuttene telles på nytt fra neste sjekk.
+function krBytt(s,g,n){for(const x of Array.isArray(s.autologg)?s.autologg:[])if(x[1]===g)x[1]=n;const R=s.kjopregel;if(!R||!has(R,g))return;R[n]=[...(has(R,n)?R[n]:[]),...R[g]].slice(0,KRMAKS);for(const o of R[n])o.d='';delete R[g]}
+const krSlett=(s,S)=>{if(!Array.isArray(s.autologg))return;s.autologg=s.autologg.filter(x=>!S.has(x[1]));if(!s.autologg.length)delete s.autologg};
+/* ---------- Neste gang, og forrige uke ---------- */
+// Dagen og klokkeslettet regelen kjøper neste gang.
+function krNeste(o,nå=Date.now()){
+  const i=key(nå),w=klok(nå);for(let k=0;k<=7;k++){const d=pluss(i,k);if(!o.dg.includes(krUkedag(d)))continue;const t=[...o.kl].sort().find(t=>k||t>w&&!(o.td===i&&t<=o.tk));if(t)return{d,t,om:k}}return null;
+}
 // Hva regelen ville kjøpt de sju siste hele dagene, med timene dine og prisen hver dag. Coins du ikke hadde, regnes ikke med.
 function krUke(g,o,K){
-  const D=[],P=K.get(g);let m=0;for(let k=Math.min(7,age());k>=1;k--){const t=o.naar==='ferdig'?gameSess().filter(x=>(g==='*'||x.n===g)&&key(x.e)===key(dayAt(k))).length:krMin(o,g,k),p=P?.at(-1-k)??0;let n=0;if(o.naar==='ferdig')n=t;else{m+=t;n=Math.floor(m/o.h);m%=o.h}n=Math.min(n,o.maks);if(g!=='*'&&(!p||o.p&&p>=o.p))n=0;D.push({k,t,n,p})}
+  const D=[],P=K.get(g);let m=0;for(let k=Math.min(7,age());k>=1;k--){
+    const med=o.dg.includes(krUkedag(key(dayAt(k)))),t=!med?0:o.naar==='tid'?mins(k,'')>=1?o.kl.length:0:o.naar==='ferdig'?gameSess().filter(x=>(g==='*'||x.n===g)&&key(x.e)===key(dayAt(k))).length:krMin(o,g,k),p=P?.at(-1-k)??0;let n=t;
+    if(o.naar!=='tid'){if(o.naar!=='ferdig')[n,m]=krHele(m+t,o.h);n=Math.min(n,o.maks)}if(g!=='*'&&(!p||o.p&&p>=o.p))n=0;D.push({k,t,n,p})}
   return{D,n:add(D.map(d=>d.n)),a:add(D.map(d=>d.n*(o.e==='a'?o.n:d.p?o.n/d.p:0))),c:add(D.map(d=>d.n*(o.e==='c'?o.n:d.p*o.n)))};
 }
-/* ---------- Vinduet ---------- */
-const krTrinn=(k,t,under,min,maks)=>`<span class="stk krt"><button type="button" data-do="krsteg" data-id="${k}|-1" aria-label="Less" ${min?sperret('Less','This is the least'):''}>−</button><b role="status">${t}</b><button type="button" data-do="krsteg" data-id="${k}|1" aria-label="More" ${maks?sperret('More','This is the most'):''}>+</button></span>${under?`<span class="m">${under}</span>`:''}`;
-function krVindu(){
-  const{g,o}=kr,K=kurser(),spill=g==='*'||catOf(g)==='Spill',pris=g==='*'?0:naa(K,g),T=(k,t,u)=>{const L=KRTRINN[k==='n'?o.e:k],v=o[k];return krTrinn(k,t,u,v<=L[0],v>=L.at(-1))},ss=(navn,hva,L)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,s])=>`<button type="button" data-do="krvelg" data-id="${hva}|${k}" aria-pressed="${o[hva]===k}" ${s?sperret(t,s):''}>${t}</button>`).join('')}</div>`,rad=(t,h)=>`<div class="krr"><b>${t}</b><div>${h}</div></div>`;
-  const G=[...new Set([g,...[...K.keys()].filter(n=>catOf(n)==='Spill').sort((a,b)=>(gameSess().findLast(x=>x.n===b)?.s||0)-(gameSess().findLast(x=>x.n===a)?.s||0)).slice(0,4)])].filter(n=>n!=='*').slice(0,4),U=krUke(g,o,K),topp=Math.max(1,...U.D.map(d=>d.n));
-  $('dlg').innerHTML=`<form id="krf"><div class="krh">${krIko(g)}<div><h2 class="el">Buy by itself</h2><p class="m">MAYA buys ${g==='*'?'the game you play':esc(vis(g))} for you${o.naar==='maya'?`, also when you are not ${spill?'playing':'using it'}`:''}</p></div></div>
-  ${rad('Buy',ss('Buy','e',[['a','Shares'],['c','Coins']])+T('n',krMengde(o)))}
-  ${rad('When',ss('When','naar',[['maya',KRNAAR.maya],['spill',spill?KRNAAR.spill:'While I use it'],['ferdig',KRNAAR.ferdig,spill?'':'Only for games']]))}
-  ${o.naar==='ferdig'?'':rad('How often',T('h',krTid(o.h),o.naar==='maya'?'of the time you use the PC with MAYA open, the icon by the clock counts too':spill?'you play':'you use it').replace('<span class="stk','<span>every</span><span class="stk'))}
-  ${rad('Not more than',T('maks',`${o.maks} a day`)+`<span class="m">and always keep</span>`+T('hold',fl(o.hold,'coin')))}
-  ${g==='*'?'':rad('Only if the price is under',`<input type="checkbox" class="sw" role="switch" id="krp" aria-label="Only if the price is under" ${o.p?'checked':''}>${o.p?krTrinn('p',fl(o.p,'coin'),`It is ${ett(pris)} now`,o.p<=11,false):`<span class="m">It is ${ett(pris)} now</span>`}`)}
-  ${rad('For',`<div class="krg">${G.map(n=>`<button type="button" class="bt" data-do="krfor" data-id="${esc(n)}" aria-pressed="${n===g}">${ico(n)}<span class="el">${esc(vis(n))}</span></button>`).join('')}<button type="button" class="bt" data-do="krfor" data-id="*" aria-pressed="${g==='*'}">All games I play</button></div>`)}
-  <div class="krsu">${age()<1?`<span class="m">From tomorrow, you see what it would have bought.</span>`:`<div><span class="m">${age()<7?`The last ${fl(U.D.length,'day')}`:'Last week'} it would have bought</span><b class="pris">${U.n&&g!=='*'?`${nf(U.a,U.a%1?1:0)} ${U.a===1?'share':'shares'}`:U.n?fl(U.n,'time'):'Nothing'}</b><span class="m">${!U.n?'Try a shorter time or a higher price':g==='*'?'of what you played that day':`for about ${fl(Math.round(U.c),'coin')}`}</span></div><div class="krd">${U.D.map(d=>`<div data-tip="${esc(`${fmt(dayAt(d.k),{weekday:'long',day:'numeric',month:'long'})}\nBuys\t${d.n}`)}"><span>${'<i></i>'.repeat(Math.min(d.n,6))}</span><em>${fmt(dayAt(d.k),{weekday:'short'})}</em><em>${o.naar==='ferdig'?fl(d.t,'session'):d.t>=1?dur(d.t):'–'}</em></div>`).join('')}</div>`}</div>
-  <div class="end"><span class="m krs">You have ${ett(ubrukt())} coins to spend</span>${kr.ny?'':`<button type="button" class="bt" data-do="krbort">Remove</button>`}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">${kr.ny?'Start':'Save'}</button></div></form>`;
-}
-const krTegn=()=>{const a=document.activeElement?.closest?.('#dlg [data-do]'),q=a&&`[data-do="${a.dataset.do}"][data-id="${CSS.escape(a.dataset.id||'')}"]`,id=document.activeElement?.id;krVindu();($('dlg').querySelector(q||(id?'#'+CSS.escape(id):'form button'))||$('dlg').querySelector('button'))?.focus()};
-const krStandard=g=>({e:'a',n:1,naar:'maya',h:180,maks:3,hold:50,p:0}),krRundt=p=>p<30?Math.ceil(p*1.2):Math.ceil(p*1.2/5)*5;
-const krApne=g=>{const o=krAlle()[g];kr={g,ny:!o,o:{...krStandard(g),...o}};if(g!=='*'&&catOf(g)!=='Spill'&&kr.o.naar==='ferdig')kr.o.naar='maya';krVindu();if(!$('dlg').open)$('dlg').showModal()};
-document.addEventListener('change',e=>{
-  if(e.target.id==='krp'&&kr){kr.o.p=e.target.checked?krRundt(naa(kurser(),kr.g)):0;krTegn();return}
-  const g=e.target.dataset?.krpaa;if(g===undefined)return;if(venterPåFil())return draw();const o=store.kjopregel?.[g];if(!o)return;if(e.target.checked){delete o.av;krStart(g,o)}else o.av=true;if(loaded)save();draw();document.querySelector(`[data-krpaa="${CSS.escape(g)}"]`)?.focus();
-});
-document.addEventListener('submit',e=>{
-  if(e.target.id!=='krf')return;e.preventDefault();if(!kr||venterPåFil())return;const{g,o,ny}=kr,før=krAlle()[g];if(ny||før.naar!==o.naar||før.h!==o.h)krStart(g,o);delete o.av;store.kjopregel={...krAlle(),[g]:o};kr=null;$('dlg').close();if(loaded)save();draw();say(ny?`MAYA buys ${g==='*'?'the games you play':vis(g)} by itself from now on.`:`The rule for ${krNavn(g)} is saved.`);
-});
-/* ---------- Under Your coins ---------- */
-const krTekst=(g,o)=>{const n=o.n===1&&o.e==='a'?'1 share':krMengde(o),s=g==='*'||catOf(g)==='Spill';return`${n} ${o.naar==='ferdig'?'every time you finish':`${krHvert(o.h)} ${o.naar==='maya'?'while MAYA is open':s?'while you play':'while you use it'}`}, not more than ${o.maks} a day`};
-const krGrunn=t=>{const m=+t.slice(1);return t[0]==='f'?`When you finished, after ${dur(m)}`:t[0]==='m'?`MAYA had been open for ${m===60?'an hour':krTid(m)}`:`After ${m===60?'an hour':krTid(m)} of it`};
-function krSide(){
-  const R=Object.entries(krAlle()),H=krHandler('').reverse(),fra=+dayAt(6),ant=krFlere?60:8;
-  if(!R.length&&!H.length)return`<section>${hdr('Buying by itself','')}${tomSide('coins','Nothing buys by itself yet','Pick a game, how much and how often. It stops when you have few coins left.','<button class="bt bk" data-do="krny">Add a game</button>')}</section>`;
-  const kj=g=>{const L=krHandler(g==='*'?'':g,fra).filter(h=>g!=='*'||!has(krAlle(),h[1])),a=add(L.map(h=>h[2]));return L.length?`${nf(a,a%1?1:0)} ${a===1?'share':'shares'}, ${fl(Math.round(add(L.map(h=>h[2]*h[3]))),'coin')}`:'Nothing yet'};let dag='';
-  return`<section class="tb">${hdr('Buying by itself','These run while MAYA is open, and never use the coins you keep',`<button class="bt" data-do="krny">${ic('plus')}Add a game</button>`)}<div class="scroll"><table class="bsta krta"><thead><tr><th>Rule</th><th>Price</th><th>Last 7 days</th><th aria-label="On"></th></tr></thead><tbody>${R.map(([g,o])=>`<tr class="${o.av?'av':''}"><td><button class="krn" data-do="krapne" data-id="${esc(g)}" aria-label="Change the rule for ${esc(krNavn(g))}">${krIko(g)}<span><b class="el">${esc(krNavn(g))}</b><span class="m">${krTekst(g,o)}</span></span></button></td><td>${o.p?`Under ${fl(o.p,'coin')}`:'Any price'}</td><td>${o.av?'Paused':kj(g)}</td><td><input type="checkbox" class="sw" role="switch" data-krpaa="${esc(g)}" aria-label="Buy ${esc(krNavn(g))} by itself" ${o.av?'':'checked'}></td></tr>`).join('')||'<tr><td colspan="4" class="m">No rules now</td></tr>'}</tbody></table></div></section>
-  <section>${hdr('What it bought',H.length?'The newest first':'')}${H.slice(0,ant).map(h=>{const d=near(-until(key(h[0]))),ny=d!==dag;dag=d;return`${ny?`<h3 class="cnhh">${d}</h3>`:''}<div class="hl">${ico(h[1])}<div><b class="el">${esc(vis(h[1]))}</b><span class="m">${klok(h[0])}. ${krGrunn(h[4])}</span></div><b>${h[2]%1?`${nf(h[2]*h[3],1)} coins`:`${fl(h[2],'share')}, ${ett(h[2]*h[3])} coins`}</b></div>`}).join('')||empty('Nothing yet. The first one shows up here.')}${H.length>8?`<button class="lnk cnal" data-do="krflere">${krFlere?'Show fewer':'Show more'}</button>`:''}</section>`;
-}
-const KRDO={krapne:g=>krApne(g),krny:()=>{const N=gameSess().map(x=>x.n).reverse(),g=N.find(n=>!has(krAlle(),n))||'*';krApne(g)},krflere:()=>{krFlere=!krFlere;draw()},
-  krvelg:v=>{const[k,x]=v.split('|');if(!kr)return;if(k==='e'&&kr.o.e!==x)kr.o.n=x==='a'?1:25;kr.o[k]=x;krTegn()},
-  krsteg:v=>{if(!kr)return;const[k,d]=v.split('|'),o=kr.o;if(k==='p')o.p=Math.max(11,o.p+(o.p+ +d*.5<30?+d:+d*5));else{const L=KRTRINN[k==='n'?o.e:k],i=L.findIndex(x=>x>=o[k]);o[k]=L[Math.max(0,Math.min(L.length-1,(i<0?L.length-1:i)+ +d))]}krTegn()},
-  krfor:g=>{if(!kr||kr.g===g)return;const o=krAlle()[g];kr={g,ny:!o,o:o?{...krStandard(g),...o}:{...kr.o,av:undefined,p:kr.o.p&&g!=='*'?krRundt(naa(kurser(),g)):0}};if(g!=='*'&&catOf(g)!=='Spill'&&kr.o.naar==='ferdig')kr.o.naar='maya';krTegn()},
-  krbort:()=>{if(!kr||venterPåFil())return;const g=kr.g,før=store.kjopregel;store.kjopregel={...før};delete store.kjopregel[g];if(!Object.keys(store.kjopregel).length)delete store.kjopregel;kr=null;$('dlg').close();undone=()=>{store.kjopregel=før};if(loaded)save();draw();say(`${krNavn(g)} is no longer bought by itself.`,true)}};
