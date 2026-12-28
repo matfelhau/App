@@ -4,16 +4,26 @@
 let skProT=0,skProN='',SKR=null,skHenter=false,skFeil='',skId=0,skSak=null;const SKD=new Map,skS=()=>loggObj(store.sakrep)?store.sakrep:{},SKRE=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i;
 const skAlle=()=>{const M=new Map;for(const[w,r]of[...(SKR||[]),...(skS().egne||[]).map(r=>[r.split('/')[1],r])])if(!M.has(r.toLowerCase()))M.set(r.toLowerCase(),{w,r});return[...M.values()]};
 const skVelg=()=>{const L=skAlle(),v=skS().r;return L.find(x=>x.r===v)||L[0]||null};
+const skRep=async()=>{const o=JSON.parse(await desk.fs.readFile('airepoer:'));SKR=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&SKRE.test(x[1])).map(x=>[String(x[0]),x[1]])};
+const skLes=async(r,x)=>{const o=JSON.parse(await desk.fs.readFile('aisaker:'+r+x));if(o)SKD.set(r,{...o,L:(Array.isArray(o.L)?o.L:[]).filter(q=>q&&q.nr>0).map(q=>({...q,t:String(q.t),merk:Array.isArray(q.merk)?q.merk.map(String):[]}))})};
 async function skHent(){
   if(skHenter||!own||demo||page!=='ai'||aiFane!=='aisak'&&!(aiFane==='aipro'&&aiValgt)||aiHer()||document.hidden||playing())return;skHenter=true;const vis=()=>{if(page==='ai'&&(aiFane==='aisak'||aiFane==='aipro'&&aiValgt))soft()};
-  try{if(!SKR){const o=JSON.parse(await desk.fs.readFile('airepoer:'));SKR=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&SKRE.test(x[1])).map(x=>[String(x[0]),x[1]]);vis()}
-    const v=aiFane==='aipro'?skAlle().find(x=>x.w.toLowerCase()===aiValgt.toLowerCase()):skVelg();if(!v)return;const les=async x=>{const o=JSON.parse(await desk.fs.readFile('aisaker:'+v.r+x));if(o)SKD.set(v.r,{...o,L:(Array.isArray(o.L)?o.L:[]).filter(q=>q&&q.nr>0).map(q=>({...q,t:String(q.t),merk:Array.isArray(q.merk)?q.merk.map(String):[]}))})};
+  try{if(!SKR){await skRep();vis()}
+    const v=aiFane==='aipro'?skAlle().find(x=>x.w.toLowerCase()===aiValgt.toLowerCase()):skVelg();if(!v)return;const les=x=>skLes(v.r,x);
     // Det forrige svaret først, så noe står der med en gang.
     if(!SKD.has(v.r)){await les('');if(SKD.has(v.r))vis()}
-    try{await les('|ny');skFeil=''}catch(e){skFeil=/404/.test(e?.message)?'borte':'nett'}
+    try{await les('|ny');skFeil='';skOppdater()}catch(e){skFeil=/404/.test(e?.message)?'borte':'nett'}
   }catch{SKR||=[];skFeil='nett'}finally{skHenter=false;vis();if(page==='ai'&&aiFane==='aisak'&&skVelg()&&!SKD.has(skVelg().r)&&!skFeil)setTimeout(skHent)}
 }
 setInterval(skHent,6e4);
+// Sakene i de fire prosjektene du brukte sist, hentes også mens du er et annet sted i MAYA, så de er klare når du kommer. Sier GitHub nei, venter vi en time, og et lager vi ikke får lese, står over et døgn.
+const SKBAK=new Map;let skBakT=0,skBaker=false;
+async function skBak(){
+  if(skBaker||!own||demo||!loaded||playing()||Date.now()<skBakT)return;skBaker=true;
+  try{await skRep();const v=skVelg()?.r,L=[...new Set([v,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4);for(const r of L){if(Date.now()<(SKBAK.get(r)||0)||playing())continue;SKBAK.set(r,Date.now()+18e5);try{if(!SKD.has(r))await skLes(r,'');await skLes(r,'|ny')}catch(e){if(/404/.test(e?.message))SKBAK.set(r,Date.now()+864e5);else{skBakT=Date.now()+36e5;break}}}if(page==='ai'&&aiFane==='aisak')soft()}
+  catch{skBakT=Date.now()+36e5}finally{skBaker=false}
+}
+setTimeout(skBak,2e4);setInterval(skBak,3e5);
 const skHar=(x,m)=>x.merk.some(q=>q.toLowerCase()===m),skNaar=x=>x.lukket?`${x.ikke?'Closed':'Fixed'} ${aySiden(x.slutt||x.endret)}`:`Opened ${aySiden(x.laget)}`;
 const skRad=x=>`<li><button data-do="sakapne" data-id="${x.nr}" aria-pressed="${skId===x.nr}"><small>#${x.nr}</small><b class="el">${esc(x.t)}</b>${x.lukket?'':skHar(x,'fixing')?`<span class="ayp ay-jobb">${ic('git-branch')}Being fixed</span>`:skHar(x,'confirmed')?`<span class="ayp ay-tur">${ic('check')}Confirmed</span>`:x.merk[0]?`<span class="ayp">${esc(x.merk[0].slice(0,24))}</span>`:''}<time>${skNaar(x)}</time></button></li>`;
 function aySakFane(){
@@ -28,16 +38,27 @@ function aySakFane(){
 /* ---------- Én sak ---------- */
 // Åpnes saken fra en samtale, går du tilbake til den når du lukker.
 let skFra='';
+// Leser saken inn i panelet. Svarer om alt er med. Det som er hentet i bakgrunnen, kommer med en gang.
+async function skInn(S,x){
+  let o=null;try{o=JSON.parse(await desk.fs.readFile(`aisak:${S.r}#${S.nr}${x}`))}catch(e){if(!x)throw e}if(!o||S!==skSak)return!!o&&o.hel!==false;
+  const D={...o,K:(Array.isArray(o.K)?o.K:[]).filter(Array.isArray)};if(JSON.stringify(D)!==JSON.stringify(S.D)){S.D=D;S.feil=false;skTegn()}return o.hel!==false;
+}
+// Listen er hentet på nytt mens en sak er åpen. Er den endret, vises det nye.
+const skOppdater=async()=>{const S=skSak;if(!S?.D)return;S.x=SKD.get(S.r)?.L.find(x=>x.nr===S.nr)||S.x;if(!await skInn(S,'|lager').catch(()=>true)&&S===skSak)skInn(S,'').catch(()=>{})};
 async function skApne(nr,rep){
-  const v=rep?{r:rep}:skVelg();if(!v)return;skFra=rep?acId:'';nyLukk();npLukk();acLukk();skId=+nr;const r=v.r;skSak={r,x:SKD.get(r)?.L.find(x=>x.nr===skId)||null,D:null,feil:false};skTegn();$('skp').focus({preventScroll:true});draw();const S=skSak;
-  try{const o=JSON.parse(await desk.fs.readFile(`aisak:${r}#${skId}`));if(S===skSak){S.D={...o,K:(Array.isArray(o.K)?o.K:[]).filter(Array.isArray)};skTegn()}}catch{if(S===skSak){S.feil=true;skTegn()}}
+  const v=rep?{r:rep}:skVelg();if(!v)return;skFra=rep?acId:'';nyLukk();npLukk();acLukk();skId=+nr;const r=v.r;skSak={r,nr:skId,x:SKD.get(r)?.L.find(x=>x.nr===skId)||null,D:null,feil:false};skTegn();$('skp').focus({preventScroll:true});draw();const S=skSak;
+  if(!await skInn(S,'|lager'))try{await skInn(S,'')}catch{if(S===skSak){S.feil=true;skTegn()}}
 }
 function skLukk(){if(!skId)return;const n=skId,f=skFra;skId=0;skSak=null;skFra='';skTegn();if(f&&/^#ai(\/|$)/.test(location.hash))return acApne(f);if(page==='ai')draw();document.querySelector(`[data-do=sakapne][data-id="${n}"]`)?.focus({preventScroll:true})}
+// Signaturen verktøyene legger nederst, sier ingenting om saken. #12 og hele adresser til saker i samme lager blir til knapper som åpner dem her.
+const SKSIGN=/(?:^|\n)[ \t]*(?:(?:-{3,}|\*{3,}|_{3,})[ \t]*|[_*]{0,2}(?:🤖[ \t]*)?Generated (?:by|with)[ \t]+(?:\[[^\]\n]{1,60}\]\([^)\s]{1,300}\)|(?:Claude Code|Claude|Codex)\b)[^\n]{0,40}|https:\/\/claude\.ai\/code\S*[ \t]*|Co-Authored-By:[^\n]{0,200}|)$/i;
+const skRens=t=>{t=String(t||'').trimEnd();let f=t;for(let i=0;i<12;i++){const n=f.replace(SKSIGN,'').trimEnd();if(n===f)break;f=n}return/Generated (?:by|with)|claude\.ai\/code|Co-Authored-By/i.test(t.slice(f.length))?f.trim():t.trim()};
+const skTekst=(t,r)=>{const R=r.replace(/[.\-]/g,'\\$&'),lenk=x=>x.replace(new RegExp(`(^|[\\s(])https://github\\.com/${R}/issues/(\\d{1,7})(?=[\\s).,;:]|$)`,'gi'),'$1#$2').replace(/(^|[\s(])#(\d{1,7})(?![\w-])/g,(_,f,n)=>+n?`${f}[#${n}](https://github.com/${r}/issues/${n})`:_);return acTekst(skRens(t).split(/(```[^]*?(?:```|$)|`[^`\n]+`)/).map((x,i)=>i%2?x:lenk(x)).join(''))};
 function skTegn(){
   let e=$('skp');if(!skId){e?.remove();return}if(!e){e=document.createElement('aside');e.id='skp';e.tabIndex=-1;e.setAttribute('aria-label','Issue');e.innerHTML='<header></header><div class="acr"></div>';document.body.append(e);acPlass()}
-  const{x,D,feil,r}=skSak,bit=(av,t,b)=>`<article class="skb"><small><b>${esc(av||'Someone')}</b><time>${t?aiNaarT(t):''}</time></small>${b?acTekst(b):'<p class="m">No text.</p>'}</article>`;
+  const{x,D,feil,r}=skSak,tid=t=>t?`<time>${aiNaarT(t)}</time>`:'',L=x?.lukket??D?.lukket,mangler=D?Math.max(0,D.n-D.K.length):0;
   e.firstChild.innerHTML=`<h2>#${skId}</h2><a class="bt" href="https://github.com/${esc(r)}/issues/${skId}" target="_blank" rel="noopener">${ic('arrow-up-right')}Open on GitHub</a><button class="bt ikon" data-do="saklukk" aria-label="Close" title="Close">${ic('x')}</button>`;
-  e.lastChild.innerHTML=`<h2>${esc(D?.t||x?.t||'')}</h2>${x?`<p class="m">${skNaar(x)}</p>`:''}${D?bit(D.av,D.laget,D.b)+D.K.map(k=>bit(k[0],k[1],k[2])).join('')+(D.n>D.K.length?'<p class="m">The rest is on GitHub.</p>':''):feil?'<p class="m">Couldn’t reach GitHub. Try again in a moment.</p>':'<p class="m" role="status">Reading the issue…</p>'}`;
+  e.lastChild.innerHTML=`<h2>${esc(D?.t||x?.t||'')}</h2><p class="m sko">${x||D?`<span class="ayp ${L?'':'ay-tur'}">${ic(L?'check':'git-branch')}${L?x?.ikke?'Closed':'Fixed':'Open'}</span>`:''}${D?`${esc(D.av||'Someone')}${tid(D.laget)}`:x?skNaar(x):''}</p>${D?`<article class="skb skf1">${skTekst(D.b,r)||'<p class="m">No text.</p>'}</article>${D.K.length?`<h3 class="skk">${fl(D.n>D.K.length?D.n:D.K.length,'reply','replies')}</h3>`:''}${D.K.map(k=>`<article class="skb"><small><b>${esc(k[0]||'Someone')}</b>${tid(k[1])}</small>${skTekst(k[2],r)||'<p class="m">No text.</p>'}</article>`).join('')}${mangler?`<p class="m">${D.hel===false&&!feil?`Getting ${fl(mangler,'more reply','more replies')}…`:'The rest is on GitHub.'}</p>`:''}`:feil?'<p class="m">Couldn’t reach GitHub. Try again in a moment.</p>':'<div class="empty" aria-busy="true" aria-label="The issue"></div>'}`;
 }
 function skNy(){
   $('dlg').innerHTML=`<form class="f" id="skny"><h2>Add a project from GitHub</h2><p class="m">It has to be public. Write it the way GitHub does.</p><input class="in" id="sknavn" placeholder="owner/project" aria-label="Owner and project" autocomplete="off" spellcheck="false"><p class="er" id="skner" role="alert"></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Add</button></div></form>`;$('dlg').showModal();

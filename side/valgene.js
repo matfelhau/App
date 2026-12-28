@@ -18,16 +18,16 @@ function dagRader(k,S,rad,naa){
   const op=korteVis===k;return S.filter(x=>!K.includes(x)).map(rad).join('')+`<button class="ok kte" data-do="korte" data-id="${k}" aria-expanded="${op}"><div class="n"><i class="app">${ic('chevron-down')}</i><b>${K.length} short sessions</b></div><span></span><span>${dur(add(K.map(x=>x.m)))}</span></button>`+(op?K.map(rad).join(''):'');
 }
 // En side uten innhold: ikon, overskrift, hva som skal til, og en knapp til neste steg.
+// Er en hel side tom, står beskjeden midt på den, både bortover og nedover. En overskrift over den blir stående øverst.
+function midtTom(){
+  const T='.tms,.sbtom,.pasm,.empty:not([aria-busy])',S=[...$('view').children].filter(e=>e.childElementCount&&!e.matches('.skjul,[hidden]')),s=S.length===1&&S[0].tagName==='SECTION'?S[0]:null,K=s?s.matches(T)?[s]:[...s.children].filter(e=>!e.matches('.t,.skjul,[hidden]')):[];
+  $('main').classList.toggle('midt',K.length===1&&K[0].matches(T)&&(K[0]===s||[...s.childNodes].every(n=>n.nodeType!==3||!n.data.trim())));
+}
 const tomSide=(i,t,s,k='')=>`<div class="tms"><i>${ic(i)}</i><b>${t}</b><p>${s}</p>${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
 // Har snarveien et vindu åpent nå? Windows gir navnet på programfilen, og Steam sitt vindu eies av steamwebhelper.
 // vinduTil gir navnet på programfilen som har vinduet, eller ''.
 // Snarveien kan ha fått et eget navn. snProg gir navnet på programmet bak den.
 const snProg=l=>/^app:/.test(l.u)&&start.find(a=>a.id===l.u.slice(4))?.n||/^[a-z]:\\/i.test(l.u)&&Object.keys(store.apps).find(a=>store.apps[a].p&&store.apps[a].p.toLowerCase()===l.u.toLowerCase())||typeof l.p==='string'&&l.p||l.n;
 const vinduTil=l=>{if(!child||!/^(app:|[a-z]:\\)/i.test(l.u))return'';const N=snProg(l),e=filnavn(N),n=N.toLowerCase().replace(/\s+/g,'');return[e,n,n==='steam'?'steamwebhelper':''].find(x=>x&&VINDU.has(x))||''},erApen=l=>demo?['Steam','Discord'].includes(snProg(l)):!!vinduTil(l);
-// Pek på et spill: hva du har spilt, sist, siste uke og lengste økt.
-function spillInfo(n){
-  const x=samling().find(x=>x.n===n);if(!x)return'';const u=span(6,0,'a:'+n);
-  return`<div class="xh">${ico(n)}<div><b>${esc(n)}</b><span>${dur(x.m)}${playing()?.n===n?', playing now':x.at===null?'':`, last played ${lav(near(-x.at))}`}</span></div></div><div><span>Last 7 days</span><b>${u>=1?dur(u):'–'}</b></div><div><span>Longest session</span><b>${x.long>=1?dur(x.long):'–'}</b></div>${u>=1?ukeKurve(n,0,'var(--gr)'):''}`;
-}
 const pekSpill=e=>{const r=e?.closest('#view')&&!e.closest('.kort,select,.bt,[data-lhvem],.dgr .mu')&&(e.closest('[data-spill]')||e.closest('.pr.ik,.n,.mu>div,.hl,.vei')?.querySelector('[data-spill]'));return r||null};
 const VALGDO={grain:k=>{grain=k;draw()},korte:k=>{korteVis=korteVis===k?'':k;draw()}};

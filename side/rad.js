@@ -22,7 +22,7 @@ function dineSpill(stor=false){
   const R=BIB.length?radSpill():[];if(!R.length)return'';for(const r of R)VIST.set(r.x.id,r.x);
   const kort=r=>spillKort(r.x,r.hva==='ko'?'Next in your queue':r.hva==='glemt'?'Been a while, '+spillDag(r.x).replace(/^Played before MAYA$/,'').replace(/^(\d+ [A-Z])/,'$1'):spillDag(r.x)).replace('<article',`<article draggable="true" data-rad="${r.i}"`).replace('</article>',ofteRad(r.x)+'</article>').replace('</article>',r.hva==='fest'?`<button class="nal" data-do="radloss" data-id="${r.i}" data-tip="Pinned here. Click to let MAYA choose" aria-label="Unpin ${esc(r.x.n)}">${ic('pin')}</button></article>`:'</article>');
   if(stor)return`<div class="lg3 fire rad storr">${R.map(kort).join('')}</div>`;
-  return`<section>${hdr('Your games','Drag a game to keep it in a spot','<button class="bt" data-do="alespill">All games</button>')}<div class="lg3 fire rad">${R.map(kort).join('')}</div></section>`;
+  return`<section>${hdr('Your games','','<button class="bt" data-do="alespill">All games</button>')}<div class="lg3 fire rad">${R.map(kort).join('')}</div></section>`;
 }
 // Det samme fra menyen, for den som ikke drar med musen.
 const radMeny=e=>{const k=e?.closest?.('[data-rad]');if(!k)return[];const i=+k.dataset.rad,P=radFest(),V=radSpill();return[...(V.some(r=>r.i===i-1)?[['Move left',()=>radFlytt(i,i-1)]]:[]),...(V.some(r=>r.i===i+1)?[['Move right',()=>radFlytt(i,i+1)]]:[]),V.find(r=>r.i===i)?.hva==='fest'?['Unpin',()=>radLoss(i)]:['Keep in this spot',()=>{const x=V.find(r=>r.i===i).x;P[i]=vis(x.m||x.n);store.rad=P;save();draw()}]]};

@@ -79,7 +79,7 @@ const kalOver=e=>drar==='plan'&&e.target.closest?.('.kru>button[data-id]');
 document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&b.dataset.id>=key(Date.now());for(const o of document.querySelectorAll('.kru .kover'))if(o!==b)o.classList.remove('kover');if(ok){e.preventDefault();b.classList.add('kover')}});
 document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(b.dataset.id,n,f)});
 document.addEventListener('dragend',()=>{if(drar==='plan'||kalFlytt){drar='';kalTatt=kalFlytt='';draw()}});
-const kalNullstill=()=>{kalMeny=kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag=''};
+const kalNullstill=()=>{kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag=''};
 const KPLDO={kalmnd:s=>{kalSteg=+s;kalDag='';draw()},kalplan:()=>{kalPlan=!kalPlan;kalTatt='';draw();if(kalPlan)document.querySelector('.kalpr [data-kpl]')?.focus()},kaltatt:n=>{kalTatt=kalTatt===n?'':n;draw()},
   planbort:t=>{const[k,...N]=t.split('|'),n=N.join('|');undone=planBort(k,n);save();draw();say(`${medNavn(n).n} is off ${dagNavn(k)}.`,true)},
   kalsok:()=>{kalSok='';draw();$('kalq')?.focus()},

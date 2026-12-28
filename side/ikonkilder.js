@@ -5,14 +5,15 @@ function ikEide(){if(ikEier)return ikEier;ikEier=new Map;try{const o=JSON.parse(
 function ikKilder(n,spill){
   const nok=BIB.length+'|'+start.length+'|'+STIER.length+'|'+ikEide().size+'|'+BNAVN.size;if(nok!==ikNok){ikNok=nok;ikM=new Map}if(ikM.has(n))return ikM.get(n);
   const K=[],x=spill&&medNavn(n);if(x){const S=ikonStier(n,spillSti(x));for(const p of S)K.push('ikon:'+p);if(S[0]&&n!=='Minecraft')K.push('naboikon:'+n+'|'+S[0]);const e=ikEide().get(likt(n))||ikEide().get(likt(x.n)),id=x.k.find(k=>k.b==='Steam')?.id||x.sa||e?.[0];if(/^\d{1,10}$/.test(id||''))K.push('steamikon:'+id);if(e)K.push(`prikon:https://media.steampowered.com/steamcommunity/public/images/apps/${e[0]}/${e[2]}.jpg`)}
-  if(/^[^\\/:*?"<>|]{1,80}$/.test(n))K.push('startikon:'+n);if(x){const id=bildeSteam(x)?.id;if(/^\d{1,10}$/.test(id||''))K.push('nettikon:'+id)}ikM.set(n,K);return K;
+  if(/^[^\\/:*?"<>|]{1,80}$/.test(n))K.push('startikon:'+n);if(x){const id=bildeSteam(x)?.id;if(/^\d{1,10}$/.test(id||''))K.push('nettikon:'+id);const h=hoyoId(x);if(h)K.push('hoyoikon:'+h)}ikM.set(n,K);return K;
 }
 // Første kilde som har svart med et bilde. Den neste spørres først når den forrige er tom, og ingenting hentes fra nettet mens du spiller.
 function ikFra(n,spill){
-  for(const k of ikKilder(n,spill)){if(!ICO.has(k)){if(/^(pr|nett)ikon:/.test(k)&&playing())return'';ICO.set(k,null);(k.startsWith('ikon:')?hoyoLesIkon(n,k.slice(5)):desk.fs.readFile(k,'utf8')).catch(()=>'').then(u=>{ICO.set(k,/^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(u)?u:'');clearTimeout(ico.t);ico.t=setTimeout(soft,150)})}
-    const u=ICO.get(k);if(u)return u;if(u===null)return''}
+  for(const k of ikKilder(n,spill)){const u=ikKilde(k,()=>k.startsWith('ikon:')?ikFil(n,k.slice(5)):k.startsWith('hoyoikon:')?hoyoIkon(k.slice(9)):desk.fs.readFile(k,'utf8'),/^(pr|nett)ikon:/.test(k));if(u)return u;if(u===null)return''}
   if(spill)ikHent();return'';
 }
+// Hentes det første ikonet fortsatt, vises en tom flate, ikke et tegn som straks byttes ut.
+const ikVenter=(n,spill)=>own&&ikKilder(n,spill).some(k=>ICO.get(k)===null);
 async function ikHent(){
   if(ikHentet||!own||!loaded||playing())return;ikHentet=true;try{if(JSON.parse(localStorage.getItem(IKDAG)||'null')?.d===key(Date.now()))return}catch{}
   try{if(await desk.fs.readFile('steamauto:','utf8')!=='1')return;const R=JSON.parse(await desk.fs.readFile('steameide:','utf8')).spill;if(!Array.isArray(R))return;localStorage.setItem(IKDAG,JSON.stringify({d:key(Date.now()),L:R.filter(r=>/^[0-9a-f]{40}$/.test(r?.[3])).map(r=>[r[0],r[1],r[3]])}));ikEier=null;soft()}catch{}

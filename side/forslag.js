@@ -5,5 +5,5 @@ const finn=n=>start.find(a=>a.n.toLowerCase()===n.toLowerCase()),harLenke=n=>sto
 const ramse=a=>a.length<2?a.join():a.slice(0,-1).join(', ')+' and '+a.at(-1);
 function forslag(){
   if(demo||!start.length)return'';const M=store.links.length<6?rank(group(29,0,'','a')).map(x=>x[0]).filter(n=>vis(n)!=='MAYA'&&(finn(n)||has(NETT,n))&&!harLenke(n)).slice(0,6):[];
-  return M.length?`<section>${hdr('What you use most','Click to make a shortcut')}<div class="apps">${M.map(n=>`<button class="lk ad" data-do="addlink" data-id="${esc(n)}" aria-label="Make a shortcut to ${esc(n)}">${ico(n)}<b class="el">${esc(n)}</b><span class="pl">+</span></button>`).join('')}</div></section>`:'';
+  return M.length?`<section>${hdr('What you use most','')}<div class="apps">${M.map(n=>`<button class="lk ad" data-do="addlink" data-id="${esc(n)}" aria-label="Make a shortcut to ${esc(n)}">${ico(n)}<b class="el">${esc(n)}</b><span class="pl">+</span></button>`).join('')}</div></section>`:'';
 }

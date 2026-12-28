@@ -13,12 +13,12 @@ function oktLapper(x){const N=nyttIOkta(x),P=eoPrest(x);return(N.ramme?`<span cl
 /* ---------- Hele kvelden ---------- */
 // Økter som slutter etter klokka 17, til det blir to timer uten spill, og høyst til klokka 5. Kvelden står på dagen den begynte.
 function kveldFor(k){
-  const kl=(h,d=0)=>+new Date(from(k).getFullYear(),from(k).getMonth(),from(k).getDate()+d,h),S=gameSess().filter(x=>x.s>=kl(5)&&x.s<kl(5,1)&&x.e>kl(17)).sort((a,b)=>a.s-b.s),R=[];let e=0;
+  const kl=(h,d=0)=>+new Date(from(k).getFullYear(),from(k).getMonth(),from(k).getDate()+d,h),[a,b,c]=[kl(5),kl(5,1),kl(17)],S=gameSess().filter(x=>x.s>=a&&x.s<b&&x.e>c).sort((a,b)=>a.s-b.s),R=[];let e=0;
   for(const x of S){if(R.length&&x.s-e>=72e5)break;R.push(x);e=Math.max(e,x.e)}return R;
 }
 function kveldBoks(k){
   const S=kveldFor(k);if(S.length<2||delV||valgteS.length)return'';const a=S[0].s,b=Math.max(...S.map(x=>x.e)),m=add(S.map(x=>x.m)),G=perSpill(S),pause=Math.max(0,(b-a)/6e4-m);
-  return`<div class="kvo"><div class="t"><div><b>The whole evening</b><span class="m">${klok(a)} to ${S.some(pagar)?'now':klok(b)}</span></div><span class="sg">${G.slice(0,4).map(g=>ico(g[0])).join('')}</span></div><div class="kvs" aria-hidden="true">${S.map(x=>`<i style="left:${((x.s-a)/(b-a)*100).toFixed(2)}%;width:${((x.e-x.s)/(b-a)*100).toFixed(2)}%;background:${spillfarge(x.n)}"></i>`).join('')}</div><p><b>${dur(m)} in ${fl(G.length,'game')}</b>${pause>=1?` <span class="m">${dur(pause)} of breaks</span>`:''}</p></div>`;
+  return`<div class="kvo"><div class="t"><div><a class="kvoa" href="#kveld/${k}"><b>The whole evening</b>${ic('chevron-right')}</a><span class="m">${klok(a)} to ${S.some(pagar)?'now':klok(b)}</span></div><span class="sg">${G.slice(0,4).map(g=>ico(g[0])).join('')}</span></div><div class="kvs" aria-hidden="true">${S.map(x=>`<i style="left:${((x.s-a)/(b-a)*100).toFixed(2)}%;width:${((x.e-x.s)/(b-a)*100).toFixed(2)}%;background:${spillfarge(x.n)}"></i>`).join('')}</div><p><b>${dur(m)} in ${fl(G.length,'game')}</b>${pause>=1?` <span class="m">${dur(pause)} of breaks</span>`:''}</p></div>`;
 }
 /* ---------- Høyreklikk ---------- */
 // Det samme på streken, i den åpne dagen og på siden for økta.

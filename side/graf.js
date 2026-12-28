@@ -67,4 +67,4 @@ document.addEventListener('keydown',e=>{
   if(grApent){grApent=false;draw();document.querySelector('[data-do=gapne]')?.focus()}else if(grafStor){grafStor=false;draw();document.querySelector('[data-do=gstor]')?.focus()}else if(zoom&&(page==='spill'||page==='pc-tid'))zoomUt();
 },true);
 addEventListener('hashchange',()=>{grApent=grafStor=false;if(zoom){peri=zoom.peri;per=zoom.per;grain=zoom.grain;zoom=null}});
-const GRAFDO={gapne:()=>{grApent=!grApent;draw()},gstor:()=>{grafStor=!grafStor;grApent=false;draw()},gvis:k=>{grafLagre({v:k});draw()},gnull:()=>{if(venterPåFil())return;delete store.graf;save();draw()},zoominn:zoomInn,zoomut:zoomUt};
+const GRAFDO={gapne:()=>{grApent=!grApent;draw();document.querySelector('.gpk')?.scrollIntoView({block:'nearest'})},gstor:()=>{grafStor=!grafStor;grApent=false;draw()},gvis:k=>{grafLagre({v:k});draw()},gnull:()=>{if(venterPåFil())return;delete store.graf;save();draw()},zoominn:zoomInn,zoomut:zoomUt};

@@ -45,9 +45,12 @@ const prFaatt=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).map(q=>({i
 const prIkon=o=>`<i class="pri${o.igjen?' gra':''}"${o.i?` data-pri="${esc(o.i)}"`:''}>${ic('trophy')}</i>`;
 const prNaar=t=>t?fmt(t,{...SH,...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}):'Date unknown',prTimer=(x,t)=>t?sbTimer({n:x.n,t}):'';
 function prRader(x,g){
-  const q=prSok.trim().toLowerCase(),A=(prVis==='klart'?prFaatt(g):prIgjen(g)).filter(o=>!q||(o.n+' '+o.d).toLowerCase().includes(q)),L=prAlle||q?A:A.slice(0,24);
+  const q=prSok.trim().toLowerCase(),K=moPare(SBV,prFaatt(g)),A=(prVis==='klart'?prFaatt(g):prIgjen(g)).filter(o=>!q||(o.n+' '+o.d).toLowerCase().includes(q)),L=prAlle||q?A:A.slice(0,24);
   if(!A.length)return`<p class="m prtom">${q?'No achievement matches that.':prVis==='klart'?`None yet. ${nf(g.s.length)} to find.`:'You have them all.'}</p>`;
-  return`<div class="prl">${L.map(o=>{const b=o.t&&SBV.find(b=>Math.abs(b.t-o.t)<=12e4);return`<div>${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':(til=>`${til||'<span class="m">'}${prNaar(o.t)}<br>${prTimer(x,o.t)}${til?'</button>':'</span>'}`)(o.t?ptTil(o.t):'')}</div>`}).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
+  const rad=o=>{const b=K.get(o.id);return`<div data-prid="${esc(o.id)}">${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':(til=>`${til||'<span class="m">'}${prNaar(o.t)}<br>${prTimer(x,o.t)}${til?'</button>':'</span>'}`)(o.t?ptTil(o.t):'')}</div>`};
+  // Det du har, står måned for måned. Et søk, og det som er igjen, er én liste.
+  if(prVis==='klart'&&!q)return prMaaneder(x,A,rad);
+  return`<div class="prl">${L.map(rad).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
 }
 // Siden åpnes på nytt. Kommer du fra et treff i søket, åpnes fanen med det treffet.
 const prNull=()=>{ptValgt='';ptAlle=false;prVis=prGaa?.igjen?'igjen':'klart';prSok=prGaa?.n||'';prAlle=false;if(prGaa)sgFane='prest';prGaa=null};
@@ -73,7 +76,7 @@ function prStand(x){
   if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:Object.values(PR).some(o=>!o.nekt&&!o.ingen)?'uten':'nekt'};if(hva)return{m:'stopp',why:hva};
   return!g&&sgFane==='prest'?{m:'henter'}:null;
 }
-const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger" data-del="Library">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
+const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger" data-del="Connections">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
 function prInnhold(x,o){
   if(!o)return'';if(o.m==='av')return prBoks('trophy','See your achievements here','MAYA asks Steam with your own key after you play, and saves the dates on this PC. Your account ID is stored encrypted here and sent only to Steam.','<button class="bt" data-do="prnei">No thanks</button><button class="bt bk" data-do="prpaa">Get them from Steam</button>');
   if(o.m==='henter')return`<section><p class="m">Getting your achievements from Steam</p><div class="prl prh">${'<div><i class="pri gra"></i><div><i></i><i></i></div></div>'.repeat(4)}</div></section>`;
