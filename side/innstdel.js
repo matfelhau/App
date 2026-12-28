@@ -3,7 +3,7 @@
 let idApen=false,idSok='';
 const velgDel=n=>{idApen=false;idSok='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{try{return sessionStorage.getItem('altmulig-idel')||velgDel.n||''}catch{return velgDel.n||''}};
 // En feil i en del som ikke er framme, gir en rød prikk i listen.
-const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||diskFeil&&store.diskkopi):n==='General'&&!!(tastFeil&&tasten());
+const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||diskFeil&&store.diskkopi):n==='Connections'?kobFeil():n==='General'&&!!(tastFeil&&tasten());
 // Søket viser radene som passer fra alle delene, og de virker med en gang. En overskrift over en rad (data-alltid) blir med når noe under den passer.
 function idTreff(D){
   const O=likt(idSok).split(/\s+/).filter(Boolean);let ut='';

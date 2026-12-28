@@ -1,5 +1,30 @@
 [
  {
+  "v": "0.102.0",
+  "d": "2026-12-28T05:20Z",
+  "n": [
+   "The game you have open is at the top of every page, with a red dot when it is recorded. Press it to save the last minutes, stop or start recording the session, or go back to the game",
+   "Connections in Settings has every service in one place: Steam, Twitch, Torn, Minecraft, music, Claude and Codex, and what is sent without signing in",
+   "Your evening as one line: games, songs, clips and pictures",
+   "Sessions has its views at the top, with Habits, and you can type a date to go to it",
+   "Your week shows your sessions with pictures, your projects, the rarest things you did, and a suggestion for next week",
+   "Each game's page has History: when you play, long sessions, how fast you come back, and what it has won",
+   "The groups in Library close and open with one press, and MAYA remembers it"
+  ],
+  "r": [
+   "Names and times on game pictures can always be read, on Gacha and in narrow windows on Overview",
+   "In Game Market, the message under Trade has room around it, and Buy and Sell stay in place",
+   "The game stays at the top when you switch between it and MAYA, also Honkai: Star Rail",
+   "Honkai: Star Rail and other games from HoYoPlay have their real icon",
+   "The times in Your games are in line and written the same way",
+   "The message on an empty page is in the middle",
+   "League shows the podium from the first day of the week",
+   "Long names in Your week no longer cover the time",
+   "The choices for the calendar in Up next, Library and the right-click menu are now in Settings, Pages",
+   "Your keys are ready for the next version of the engine MAYA runs on"
+  ]
+ },
+ {
   "v": "0.101.0",
   "d": "2026-12-28T05:10Z",
   "n": [
