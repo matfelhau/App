@@ -403,7 +403,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   /* Musikken Spotify deler med Windows, til linjen nederst. Et lite skript går bare mens siden spør, aldri mens et spill er foran, og ingenting av det lagres. */
   // PowerShell skiller ikke mellom store og små bokstaver: $M er listen fra Windows, så ingen annen variabel kan hete $m.
   // Spotify kan ikke startes skjult, og legger seg alltid foran når en lenke åpnes. Mens en sang startes, passer denne på vinduet til Spotify:
-  // Var det minimert eller lukket, er det helt gjennomsiktig til sangen spiller, og legges så ned igjen. Sto det åpent, ligger MAYA øverst så lenge, og Spotify legges tilbake der det lå, også når det er bak noe på en annen skjerm. Fokus går tilbake dit det var.
+  // Var det minimert eller lukket, er det helt gjennomsiktig til sangen spiller, og legges så ned igjen. Er det åpent, men helt dekket av et annet vindu, er det også gjennomsiktig så lenge. Ellers ligger MAYA øverst så lenge, og Spotify legges tilbake der det lå, også når det er bak noe på en annen skjerm. Fokus går tilbake dit det var.
   // Vinduet blir aldri flyttet. Det vises igjen etter høyst tjue sekunder, når skriptet stopper, også når MAYA krasjer, og neste gang en sang startes om skriptet skulle bli drept.
   const vinduKode=String.raw`
 namespace MayaLyd{ public static class Vindu{
@@ -419,14 +419,16 @@ static bool Har(){ return v!=IntPtr.Zero&&maya!=IntPtr.Zero&&maya!=v&&GetForegro
 static void Fokus(){ if(!Har()||fokus>=25||(DateTime.Now-sist).TotalMilliseconds<30) return; sist=DateTime.Now; Prov(); }
 static void Prov(){ fokus++; uint q,s=GetWindowThreadProcessId(v,out q),n=GetWindowThreadProcessId(maya,out q),m=GetCurrentThreadId(); bool b=AttachThreadInput(m,s,true),c=n!=s&&AttachThreadInput(m,n,true); try{ SetForegroundWindow(maya); if(Har()&&fokus%2==0) SwitchToThisWindow(maya,false); }finally{ if(c) AttachThreadInput(m,n,false); if(b) AttachThreadInput(m,s,false); } }
 static void Bak(){ if(foran==IntPtr.Zero||loftet&&foran==maya) return; IntPtr h=v; for(int i=0;i<300&&(h=GetWindow(h,3))!=IntPtr.Zero;i++) if(h==foran) return; if(IsWindow(foran)&&!IsIconic(foran)) SetWindowPos(v,foran,0,0,0,0,STILLE); }
+struct Boks{ public int a,b,c,d; } [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Boks r);[DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h,int a,out int x,int n);
+static bool Dekket(){ Boks r,q; int s; if(!GetWindowRect(v,out r)) return false; IntPtr h=v; for(int i=0;i<300&&(h=GetWindow(h,3))!=IntPtr.Zero;i++) if(IsWindowVisible(h)&&!IsIconic(h)&&(GetWindowLong(h,EX)&(LAG|0x20))==0&&(DwmGetWindowAttribute(h,14,out s,4)!=0||s==0)&&GetWindowRect(h,out q)&&q.a<=r.a&&q.b<=r.b&&q.c>=r.c&&q.d>=r.d) return true; return false; }
 static void Hent(int n){ while(n-->0&&Har()){ Prov(); if(Har()) System.Threading.Thread.Sleep(30); } }
 public static void Husk(string n,int pid){ lock(laas){ navn=n; til=DateTime.Now.AddSeconds(20); if(aktiv) return; v=Finn(); if(v!=IntPtr.Zero) Fram(v); maya=GetForegroundWindow(); if(v!=IntPtr.Zero&&maya==v) return;
  apent=v!=IntPtr.Zero&&IsWindowVisible(v)&&!IsIconic(v); foran=IntPtr.Zero; loftet=false; skjult=false; fokus=0; uint p; GetWindowThreadProcessId(maya,out p);
- if(apent){ foran=v; do{ foran=GetWindow(foran,3); }while(foran!=IntPtr.Zero&&!IsWindowVisible(foran)); if(foran!=IntPtr.Zero&&(GetWindowLong(foran,EX)&OVERST)!=0) foran=IntPtr.Zero; if(p==pid&&(GetWindowLong(maya,EX)&OVERST)==0) loftet=SetWindowPos(maya,new IntPtr(-1),0,0,0,0,STILLE); } else if(v!=IntPtr.Zero) Gjem();
+ if(apent){ foran=v; do{ foran=GetWindow(foran,3); }while(foran!=IntPtr.Zero&&!IsWindowVisible(foran)); if(foran!=IntPtr.Zero&&(GetWindowLong(foran,EX)&OVERST)!=0) foran=IntPtr.Zero; if(p==pid&&(GetWindowLong(maya,EX)&OVERST)==0) loftet=SetWindowPos(maya,new IntPtr(-1),0,0,0,0,STILLE); if(Dekket()) Gjem(); } else if(v!=IntPtr.Zero) Gjem();
  aktiv=true; System.Threading.Thread t=new System.Threading.Thread(Pass); t.IsBackground=true; t.Start(); } }
 static void Pass(){ int i=0; while(true){ lock(laas){ if(!aktiv) return; try{ if(v==IntPtr.Zero||!IsWindow(v)){ if(i++%2==0){ v=Finn(); skjult=false; } } if(v!=IntPtr.Zero){ if(!apent&&!skjult) Gjem(); if(apent) Bak(); Fokus(); } if(DateTime.Now>til) Ferdig(false); }catch{} } System.Threading.Thread.Sleep(15); } }
-static void Ferdig(bool ned){ if(!aktiv) return; aktiv=false; if(v!=IntPtr.Zero&&IsWindow(v)){ if(ned) Hent(8); if(!apent&&ned&&!IsIconic(v)){ ShowWindow(v,Har()?6:7); System.Threading.Thread.Sleep(350); } if(ned) Hent(8); if(skjult) Fram(v); }
- if(loftet) SetWindowPos(maya,new IntPtr(-2),0,0,0,0,STILLE); if(apent&&ned&&foran!=IntPtr.Zero&&IsWindow(foran)&&IsWindow(v)) SetWindowPos(v,foran,0,0,0,0,STILLE); skjult=false; loftet=false; }
+static void Ferdig(bool ned){ if(!aktiv) return; aktiv=false; if(v!=IntPtr.Zero&&IsWindow(v)){ if(ned) Hent(8); if(!apent&&ned&&!IsIconic(v)){ ShowWindow(v,Har()?6:7); System.Threading.Thread.Sleep(350); } if(ned) Hent(8); }
+ if(loftet) SetWindowPos(maya,new IntPtr(-2),0,0,0,0,STILLE); if(apent&&ned&&foran!=IntPtr.Zero&&IsWindow(foran)&&IsWindow(v)) SetWindowPos(v,foran,0,0,0,0,STILLE); if(skjult&&IsWindow(v)) Fram(v); skjult=false; loftet=false; }
 public static bool Minimer(){ lock(laas){ bool a=aktiv; Ferdig(true); return a&&Har(); } }
 public static void Vis(){ lock(laas) Ferdig(false); } } }
 `;
