@@ -1775,3 +1775,6 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 @media(max-width:1100px){.aiph{flex-wrap:wrap}.aiph>div{flex:1 1 calc(100% - 60px)}}
 @container(min-width:90px){.pkb>span{flex-wrap:nowrap}.pkb b{min-width:0;overflow:hidden;text-overflow:ellipsis}}.pkd{container-type:inline-size}
 @media(max-width:600px){.lstl .lsnr>.lspk{width:22px}.mqper>.ss{flex:1 0 100%}.mqper>.ss button{flex:1}.aisu li:has(>.bar){grid-template-columns:96px minmax(0,1fr) auto}.aisu li>span:last-child{white-space:nowrap}}
+/* Play på en sang vokser mykt fram når du peker på raden, og nummeret toner bort bak. Går du videre, er den borte med en gang, så bare én rad har knapper. */
+.lspk svg.i{fill:currentColor}
+@media(prefers-reduced-motion:no-preference){.lspk svg.i{scale:.55}.mql>li:hover :is(.lspk,.lstk),.lspk:is(:focus-visible,:has(.aysp)){transition:opacity .16s ease-out,background .16s}.mql>li:hover .lsnr>span{transition:opacity .12s ease-out}.mql>li:hover .lspk svg.i,.lspk:focus-visible svg.i{scale:1;transition:scale .26s cubic-bezier(.2,1.3,.4,1)}.mql>li .lspk:hover svg.i{scale:1.18}.mql>li .lspk:active svg.i{scale:.92;transition-duration:.08s}}@media(hover:none){.lspk svg.i{scale:1}}
