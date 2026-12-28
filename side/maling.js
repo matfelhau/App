@@ -1,5 +1,5 @@
 /* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ---------- */
-const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $u=New-Object Text.UTF8Encoding $false;
+const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $PSDefaultParameterValues=@{'Get-CimInstance:OperationTimeoutSec'=20}; $u=New-Object Text.UTF8Encoding $false;
 function Send($o){ [Console]::Out.WriteLine([Convert]::ToBase64String($u.GetBytes((ConvertTo-Json -Compress -Depth 5 -InputObject $o)))); [Console]::Out.Flush() }
 $def='[DllImport(~user32.dll~)] static extern IntPtr GetForegroundWindow(); [DllImport(~user32.dll~)] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport(~user32.dll~, CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [StructLayout(LayoutKind.Sequential)] struct LII { public uint cb; public uint t; } [DllImport(~user32.dll~)] static extern bool GetLastInputInfo(ref LII i); public static int Front(){ uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return (int)p; } public static string Title(){ StringBuilder s=new StringBuilder(512); GetWindowText(GetForegroundWindow(), s, 512); return s.ToString(); } [DllImport(~kernel32.dll~, CharSet=CharSet.Unicode)] static extern uint QueryDosDevice(string d, StringBuilder t, int n); [StructLayout(LayoutKind.Sequential)] struct PII { public IntPtr id; public ushort len; public ushort max; public IntPtr buf; } [DllImport(~ntdll.dll~)] static extern int NtQuerySystemInformation(int c, ref PII i, int n, IntPtr r); public static string PathOf(int id){ PII p=new PII(); p.id=(IntPtr)id; p.max=2080; p.buf=Marshal.AllocHGlobal(2080); try{ if(NtQuerySystemInformation(88, ref p, Marshal.SizeOf(p), IntPtr.Zero)!=0) return ~~; string s=Marshal.PtrToStringUni(p.buf, p.len/2); foreach(string d in Environment.GetLogicalDrives()){ string k=d.Substring(0,2); StringBuilder t=new StringBuilder(512); if(QueryDosDevice(k, t, 512)>0 && s.StartsWith(t.ToString()+~\\~, StringComparison.OrdinalIgnoreCase)) return k+s.Substring(t.Length); } return ~~; } finally { Marshal.FreeHGlobal(p.buf); } } [DllImport(~kernel32.dll~)] static extern bool QueryUnbiasedInterruptTime(out ulong t); public static double Awake(){ ulong t; return QueryUnbiasedInterruptTime(out t)?t/1e7:0; } public static int Idle(){ LII i=new LII(); i.cb=8; if(!GetLastInputInfo(ref i)) return 0; return (int)(unchecked((uint)Environment.TickCount-i.t)/1000); }'.Replace('~',[string][char]34);
 try{ Add-Type -Namespace AltMulig -Name Win -UsingNamespace System.Text -MemberDefinition $def -ErrorAction Stop }catch{ Send @{k='e';m=[string]$_.Exception.Message} };
@@ -54,6 +54,10 @@ function EgneSpill([string[]]$rot,[string[]]$exe){ $fant=@{}; $sett=@{}; $ut=New
 function Nett(){ @([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | Where-Object { [string]$_.OperationalStatus -eq 'Up' -and [string]$_.NetworkInterfaceType -ne 'Loopback' -and @($_.GetIPProperties().GatewayAddresses | Where-Object { [string]$_.Address -notin '0.0.0.0','::' }).Count } | ForEach-Object { $s=$_.GetIPStatistics(); @{i=[string]$_.Id;d=[double]$s.BytesReceived;u=[double]$s.BytesSent} }) };
 function Bruk([string]$hva,$aapne){ $rot='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\'+$hva; $ms={ param($v) if($v){ [Math]::Floor(([double]$v-116444736000000000)/10000) }else{ 0 } };
  @(foreach($k in @(Get-ChildItem $rot,($rot+'\NonPackaged') -ErrorAction SilentlyContinue)){ $s=$k.GetValue('LastUsedTimeStart'); if(-not $s){ continue }; $e=$k.GetValue('LastUsedTimeStop'); $n=$k.PSChildName; if($n -match '#'){ $n=($n -split '#')[-1] -replace '\.exe$','' }else{ $n=($n -split '_')[0]; if(-not $e){ continue } }; if(-not $e -and $aapne -notcontains $n){ continue }; $a=& $ms $s; if($a -gt ([DateTimeOffset]::Now.ToUnixTimeMilliseconds()-172800000)){ @{n=$n;s=$a;e=(& $ms $e)} } }) };
+$stm='[DllImport(~nvml.dll~)] static extern int nvmlInit_v2(); [DllImport(~nvml.dll~)] static extern int nvmlShutdown(); [DllImport(~nvml.dll~)] static extern int nvmlDeviceGetCount_v2(out uint n); [DllImport(~nvml.dll~)] static extern int nvmlDeviceGetHandleByIndex_v2(uint i, out IntPtr d); [DllImport(~nvml.dll~)] static extern int nvmlDeviceGetTotalEnergyConsumption(IntPtr d, out ulong e); [DllImport(~nvml.dll~)] static extern int nvmlDeviceGetEnforcedPowerLimit(IntPtr d, out uint w); [DllImport(~nvml.dll~)] static extern int nvmlSystemGetDriverVersion(StringBuilder s, uint n);
+ public static string Les(){ if(nvmlInit_v2()!=0) return ~~; try{ uint n, w; ulong e; IntPtr d; StringBuilder s=new StringBuilder(96); if(nvmlDeviceGetCount_v2(out n)!=0 || n!=1 || nvmlDeviceGetHandleByIndex_v2(0, out d)!=0 || nvmlDeviceGetTotalEnergyConsumption(d, out e)!=0) return ~~; if(nvmlDeviceGetEnforcedPowerLimit(d, out w)!=0) w=0; nvmlSystemGetDriverVersion(s, 96); return e+~|~+w+~|~+s; } finally { nvmlShutdown(); } }'.Replace('~',[string][char]34);
+$stok=$false; $stn=0; $stfil=Join-Path ([IO.Path]::GetDirectoryName($musfil)) 'gpu.txt'; try{ if([IO.File]::Exists([Environment]::SystemDirectory+'\nvml.dll')){ Add-Type -Namespace AltMulig -Name Gpu -UsingNamespace System.Text -MemberDefinition $stm -ErrorAction Stop; $stok=$true } }catch{};
+function SpillOppe($navnene,$veiene){ $sl=$null; try{ $sl=[IO.File]::ReadAllText($stfil) }catch{}; if(-not $sl){ return $true }; foreach($z in $navnene){ if($z -match '-Shipping$' -or $sl.Contains('|'+$z.ToLowerInvariant()+'|')){ return $true }; $y=[string]$veiene[$z].p; if($y -match '\\(steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games)\\' -and $y -notmatch '\\(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|aseprite|soundpad|blender|obs studio|krita|voicemod|lossless scaling)\\'){ return $true } }; $false };
 $names=@{}; $dirs=@{}; $web=@{}; $vei=@{}; $i=-1;
 while($true){ $i++;
  $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag=''; $kn='';
@@ -71,6 +75,7 @@ while($true){ $i++;
    if(-not $v){ $q=@($_.Group | Where-Object { $_.ProcessName -eq $nm })[0]; $sti=''; if($q){ try{ $sti=[string][AltMulig.Win]::PathOf($q.Id) }catch{} }; $v=@{p=$sti;d=$null;w=[bool]$(if($sti){ $sti -like ($env:windir+'\*') -or $sti -like ($env:ProgramData+'\Microsoft\Windows Defender\*') -or $sti -like ($env:ProgramFiles+'\WSL\*') }else{ $q -and $q.SessionId -eq 0 })}; if($q){ $vei[$nm]=$v } };
    if($v.w){ $sys+=$mb }else{ @{n=$nm;m=[int]$mb;v=$v} } } | Sort-Object { $_.m } -Descending | Select-Object -First 12);
   $top=@($gr | ForEach-Object { $v=$_.v; if($null -eq $v.d){ $v.d=''; if($v.p){ try{ $v.d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($v.p).FileDescription }catch{} } }; @{n=$_.n;m=$_.m;p=$v.p;d=$v.d} }); if($sys -ge 1){ $top+=@{n='Windows';m=[int]$sys;w=1} };
+  if($stok){ if(SpillOppe @($pr | ForEach-Object { [string]$_.ProcessName } | Sort-Object -Unique) $vei){ $stn=0 }elseif($i -ge $stn){ $stn=$i+12; try{ $sv=([AltMulig.Gpu]::Les()).Split('|'); if($sv.Count -eq 3){ Send @{k='w';e=[double]$sv[0];w=[double]$sv[1];d=$sv[2];b=[Math]::Round([AltMulig.Win]::Awake(),1)} } }catch{ $stok=$false } } };
   if($o){ Send @{k='f';c=[int]$c;g=$g;r=[int](100-100*$o.FreePhysicalMemory/$o.TotalVisibleMemorySize);top=$top;w=@($pr | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.ProcessName.ToLowerInvariant() } | Sort-Object -Unique)} } };
  if($i % 24 -eq 0){ $o=Get-CimInstance Win32_OperatingSystem; if(-not $cpu){ $cpu=[string](Get-CimInstance Win32_Processor | Select-Object -First 1).Name; $gpu=[string]((Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ', ') };
   $ds=@(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object { $_.Size } | ForEach-Object { @{n=$_.DeviceID;f=[int]($_.FreeSpace/1GB);s=[int]($_.Size/1GB)} });
@@ -94,8 +99,14 @@ while($true){ $i++;
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  if(m.k==='t'){nsSett(m);seen(m);varselBorte(x=>x==='maaling')}musFri(m);
-  if(m.k==='mu'){lySett(m);moSett(m);oqLytt(m)}if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m,{p:String(x.p||''),d:String(x.d||''),w:!!x.w}]).sort((a,b)=>b[1]-a[1])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
+  mvLinjer++;hverFor(()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
+    ()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
+    ()=>{if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save()},()=>roMaling());
+}
+// Hvert steg for seg: en feil ett sted skal aldri hindre at resten måles og lagres. Den første feilen meldes når alle er ferdige.
+function hverFor(...F){let feil;for(const f of F)try{f()}catch(e){feil??=e}if(feil)throw feil}
+function taImot(m,L){
+  if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m,{p:String(x.p||''),d:String(x.d||''),w:!!x.w}]).sort((a,b)=>b[1]-a[1])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
   else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){d.ai.push(id);dirty=true}}aiHusk();auHent()}
@@ -103,9 +114,17 @@ function take(line){
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='x')egneSett(L(m.l),L(m.r));
-  else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();ikForvarm();hentArtist();hentAlbum();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();roMaling();
+  else if(m.k==='e'){mvFeil=true;say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
 }
+/* Vakten: skriptet melder seg hvert femte sekund. Er det stille i fem minutter, henger det, og da startes det på nytt. Det samme gjelder når det ikke kom i gang.
+   Tiden telles i runder på et halvt minutt, så dvale teller ikke. Hjelper det ikke, går det dobbelt så lenge til neste forsøk, høyst førti minutter. */
+let mvLinjer=0,mvSist=0,mvStille=0,mvGang=0,mvFeil=false,mvSlutt=null;
+function mvTikk(){
+  if(!own||!loaded||store.off){mvStille=0;return}
+  if(child&&!mvFeil&&mvLinjer!==mvSist){if(mvLinjer>60)mvGang=0;mvSist=mvLinjer;mvStille=0;return}
+  if(++mvStille<10*2**Math.min(mvGang,3))return;mvStille=0;mvGang++;if(child)mvSlutt?.();else run()
+}
+setInterval(mvTikk,3e4);
 async function run(){
   if(child||starting)return;starting=true;
   try{
@@ -113,10 +132,10 @@ async function run(){
     if(!loaded){await load();hentAuto();hentDisk();settTast();oqStart()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
     if(!store.off){
       await friSkriv(true);await nsSkriv(true);await moSkriv(true);
-      const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;
-      c.stdout.on('data',d=>{buf+=d;const L=buf.split('\n');buf=L.pop();for(const l of L)if(l.trim())try{take(l)}catch(e){say('Couldn’t read the numbers from Windows: '+grunn(e))}});
+      const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;mvLinjer=mvSist=0;mvFeil=false;
+      c.stdout.on('data',d=>{if(child!==c)return;buf+=d;const L=buf.split('\n');buf=L.pop();for(const l of L)if(l.trim())try{take(l)}catch(e){say('Couldn’t read the numbers from Windows: '+grunn(e))}});
       c.stderr.on('data',d=>err=(err+d).slice(-300));
-      const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
+      const end=t=>{if(child!==c)return;child=null;cur=null;save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};mvSlutt=()=>{c.kill()?.catch?.(()=>{});end('')};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:trayHva(),click:()=>desk.window.show()}).catch(()=>{});
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}

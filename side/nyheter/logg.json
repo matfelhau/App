@@ -1,5 +1,50 @@
 [
  {
+  "v": "0.112.0",
+  "d": "2026-12-28T09:29Z",
+  "n": [],
+  "r": [
+   "Cleaning up old recordings never deletes more than it should",
+   "Clips opens fast with a thousand clips",
+   "A full disk is cleaned up before a new recording starts",
+   "Tracking goes on after an error, and starts again by itself if it hangs"
+  ]
+ },
+ {
+  "v": "0.111.0",
+  "d": "2026-12-28T08:55Z",
+  "n": [
+   "Search when you pick your team in Fantasy"
+  ],
+  "r": [
+   "Each game has one calm colour in History and Sessions, and keeps it",
+   "The top of a game’s page is tidier, with one button",
+   "PC time gets averages, eight weeks and the days the clocks change right",
+   "PC time no longer shows more time than a block lasts",
+   "Hours in Library follow the period you pick, and Library is faster",
+   "Cards open faster",
+   "All sessions in Screenshots can be opened",
+   "Deleting Spotify no longer touches TIDAL",
+   "Playlists keep their order after a restart",
+   "Edited replies show up in Issues",
+   "Talking on Discord during a break is no longer counted as playing",
+   "Icons keep loading after a game"
+  ]
+ },
+ {
+  "v": "0.110.0",
+  "d": "2026-12-28T08:24Z",
+  "n": [],
+  "r": [
+   "Messages you write to Codex are counted again, also on earlier days",
+   "Clips and recordings are kept when the disk runs full",
+   "A recording is kept when its disk is unplugged, and a microphone you connect late is recorded",
+   "Two clips can no longer get the same name, and Delete always takes the right one",
+   "Listening time is counted after midnight",
+   "A program you hide is no longer noted as removed"
+  ]
+ },
+ {
   "v": "0.109.0",
   "d": "2026-12-28T08:23Z",
   "n": [
