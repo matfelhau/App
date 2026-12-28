@@ -10,7 +10,7 @@ module.exports=async({ort,kode,verk,si})=>{
   async function lesFelt(o,B,h){
     const u=O.plass(o,B.w,h),s=o.finn(await T.les(B,u,o.lang));if(!s)return null;let ok=s.kjent&&s.p>=.9;
     if(ok&&s.b){const[x,y,b,hh]=s.b,X=Math.max(0,x-hh*7),Y=Math.max(0,y-hh),bb=Math.min(B.w-X,b+hh*12),s2=o.finn(await T.les(B,[X,Y,bb,Math.min(B.h-Y,hh*3)],bb*1.6));ok=!!s2&&s2.v===s.v&&s2.tak===s.tak&&s2.p>=.9}
-    else if(ok)ok=JSON.stringify(o.finn(await T.les(B,u)))===JSON.stringify(s);
+    else if(ok)ok=(x=>x?.v===s.v&&x.poeng===s.poeng)(o.finn(await T.les(B,[u[0],u[1],u[2],u[3]-Math.round(u[3]/24)],o.lang)));
     return{felt:o.felt,v:s.v,tak:s.tak,ok,...(s.res===undefined?{}:{res:s.res}),...(s.poeng===undefined?{}:{poeng:s.poeng,avPoeng:s.avPoeng,igjenMin:s.igjenMin})}}
   const maal=(ff,fil)=>new Promise((r,j)=>{let t='';const c=spawn(ff,['-hide_banner','-i',fil],{windowsHide:true,stdio:['ignore','ignore','pipe']});c.stderr.on('data',b=>t+=b);c.on('error',j);c.on('close',()=>{const m=/Video:.*?\b(\d{3,5})x(\d{3,5})\b/.exec(t);m?r([+m[1],+m[2]]):j(Error('BILDE'))})});
   async function opptak({ff,fil,spill,fra=0}){

@@ -1,7 +1,7 @@
 // Oppskriftene for å lese tall fra opptak: én liten oppskrift per spill og tall. Den sier hvor på skjermen tallet står, hvordan det ser ut, og hva som er mulig.
 // Mål er oppgitt for et bilde på 1920 x 1080 og skaleres med vinduet. Menyene følger den korteste veien, og «hoyre» betyr at utsnittet måles fra høyre kant.
 // Passer ikke alt i oppskriften, blir svaret «ikke sikker» eller ingenting. Det gjettes aldri. Øk VERSJON når en oppskrift endres, så opptakene leses på nytt.
-const VERSJON=1,BAND=230;
+const VERSJON=1,BAND=340;
 module.exports=({battlepass})=>{
   // «tall/tak» øverst til høyre. Teksten kan ha et pluss etter seg, og ikonet foran kan bli lest som et tegn.
   const energi=(tak,reserve)=>L=>{
@@ -12,7 +12,7 @@ module.exports=({battlepass})=>{
     if(reserve){const rad=y=>y!==x&&Math.abs(y.y+y.h/2-x.y-x.h/2)<x.h*.6,h=L.some(y=>rad(y)&&y.x>x.x&&/^\D{0,2}\d{1,2}\s*\/\s*12\b/.test(y.t)),r=L.filter(y=>rad(y)&&y.x<x.x&&x.x-y.x-y.b<x.h*6&&/^\d{1,4}$/.test(y.t));if(h&&r.length===1&&+r[0].t<=2400)s.res=+r[0].t}
     return s};
   const pass=spill=>L=>{const s=battlepass(L);return s?.spill===spill?{v:s.nivaa,tak:s.maks,p:1,kjent:true,poeng:s.poeng,avPoeng:s.avPoeng,igjenMin:s.igjenMin}:null};
-  const passet={felt:'pass',utsnitt:[0,0,1920,BAND],lang:1440,stille:true};
+  const passet={felt:'pass',utsnitt:[0,0,1920,BAND],lang:1920,stille:true};
   // min er hvor mange minutter spillet bruker på ett poeng.
   const SPILL=[
     {re:/genshin/i,navn:'Genshin Impact',les:[{felt:'energi',min:8,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(200)},{...passet,finn:pass('Genshin Impact')}]},
