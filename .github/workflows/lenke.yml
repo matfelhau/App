@@ -1,0 +1,31 @@
+name: Lenke
+on:
+  push:
+    branches: ['lyd/**']
+jobs:
+  prov:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: powershell
+        run: |
+          $n=(Get-Command node).Source
+          Set-Content C:\ta.js "require('fs').appendFileSync('C:\\ut.txt',process.argv.slice(2).join(' ').length+' '+process.argv[2].slice(0,40)+' ... '+process.argv[2].slice(-30)+'\n')"
+          New-Item 'HKCU:\Software\Classes\mayaprov\shell\open\command' -Force | Out-Null
+          Set-ItemProperty 'HKCU:\Software\Classes\mayaprov' '(default)' 'URL:mayaprov'
+          Set-ItemProperty 'HKCU:\Software\Classes\mayaprov' 'URL Protocol' ''
+          Set-ItemProperty 'HKCU:\Software\Classes\mayaprov\shell\open\command' '(default)' "`"$n`" C:\ta.js `"%1`""
+          foreach($l in 500,2000,2100,4000,8000,14000,30000){
+            $env:U='mayaprov://x/new?q='+('%C3%A6'*[int]($l/6))+'SLUTT'
+            try{ Start-Process $env:U -ErrorAction Stop; "sendt $l" }catch{ "feil $l $($_.Exception.Message)" }
+            Start-Sleep 3
+          }
+          Get-Content C:\ut.txt
+          Set-Location program; npm ci --silent; 
+          Set-Content e.js "const{app,shell}=require('electron');app.whenReady().then(async()=>{for(const l of[1500,2060,2200,4000,14000]){try{await shell.openExternal('mayaprov://e/new?q='+'a'.repeat(l)+'SLUTT');console.log('electron ok',l)}catch(e){console.log('electron feil',l,e.message)}await new Promise(r=>setTimeout(r,2500))}console.log('navn',app.getApplicationNameForProtocol('mayaprov://'),'|',app.getApplicationNameForProtocol('finnesikke://'));app.quit()})"
+          Remove-Item C:\ut.txt
+          & .\node_modules\electron\dist\electron.exe e.js | Out-String
+          Get-Content C:\ut.txt
