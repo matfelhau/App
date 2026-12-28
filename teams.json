@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:00:29Z",
+ "updated": "2026-12-28T21:00:32Z",
  "teams": [
   {
    "id": "development",
@@ -624,9 +624,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Newer AI sessions are kept when a date is damaged, being checked",
-   "updated": "2026-12-28T21:00:29Z",
+   "doing": "Renaming a game keeps your recording choice, being checked",
+   "updated": "2026-12-28T21:00:31Z",
+   "next": "Four more confirmed fixes",
    "log": [
+    [
+     "waiting",
+     "Newer AI sessions are kept when a date is damaged, being checked",
+     "2026-12-28T21:00:29Z"
+    ],
     [
      "waiting",
      "Pages no longer redraw when nothing has changed, being checked",
@@ -671,11 +677,6 @@
      "waiting",
      "Safer recordings and eleven more fixes are built, and wait for a test on Windows",
      "2026-12-28T18:49:27Z"
-    ],
-    [
-     "working",
-     "Fixing recordings that could be lost when MAYA closes too soon",
-     "2026-12-28T17:50:16Z"
     ]
    ]
   },
