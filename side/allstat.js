@@ -66,8 +66,8 @@ function alsLister(g){
   return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
-  const s=alsSiden(g),[H,alle]=alsLister(g);
-  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${s?'Since '+alsDato(s):''}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.rader.map(r=>alsRad(o,v,r,s)).join('')}${H}</section>`;
+  const s=alsSiden(g),[H,a]=alsLister(g),alle=g.rader.length?'':a; // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
+  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${s?'Since '+alsDato(s):''}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.rader.map(r=>alsRad(o,v,r,s)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
 }
 /* ---------- Ett område ---------- */
 function alsOmrade(o,v){
