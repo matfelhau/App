@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:51:46Z",
+ "updated": "2026-12-28T16:52:47Z",
  "teams": [
   {
    "id": "development",
@@ -545,11 +545,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Last look at the new Compare, Achievements and League",
-   "updated": "2026-12-28T16:51:45Z",
-   "next": "Hand them to Testing",
+   "status": "waiting",
+   "doing": "Simpler tabs in Compare, Achievements and League, waiting for testing",
+   "updated": "2026-12-28T16:52:46Z",
    "log": [
+    [
+     "working",
+     "Last look at the new Compare, Achievements and League",
+     "2026-12-28T16:51:45Z"
+    ],
     [
      "waiting",
      "Tidied Time and stats and Compare, waiting for testing",
@@ -594,11 +598,6 @@
      "waiting",
      "Two small fixes for wrong numbers are with testing. Four hours on Windows showed no memory growth",
      "2026-12-28T13:56:35Z"
-    ],
-    [
-     "working",
-     "Fixing days with one AI message, and the last two hours in PC time",
-     "2026-12-28T13:51:44Z"
     ]
    ]
   },
