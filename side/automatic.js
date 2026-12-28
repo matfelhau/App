@@ -19,7 +19,7 @@ function auStatus(t,g,o,K){
   if(o.av)return'Off';if(t!=='k')return K.has(g)?`It is ${ett(naa(K,g))} now`:'';if(o.naar==='tid'){const x=krNeste(o);return x?`Next ${auDag(x.d)}`:''}
   const f=o.naar==='ferdig'?'f':(o.naar==='maya'?'m':'s')+o.h,n=krHandler(g==='*'?'':g,+from(mandag(Date.now()))).filter(h=>h[2]>0&&(f==='f'?h[4][0]==='f':h[4]===f)&&(g!=='*'||!krEgen(h[1],o))).length;return n?n===1?'Once this week':`${n} times this week`:'Not yet this week';
 }
-const auGrunn=h=>{const r=h[4]??h[2],m=+r.slice(1),v=nf(m,2);return{t:()=>r.slice(1)===klok(h[0])?'As planned':`Planned for ${r.slice(1)}`,f:()=>`When you finished, after ${dur(m)}`,m:()=>`MAYA had been open for ${m===60?'an hour':krTid(m)}`,s:()=>`After ${m===60?'an hour':krTid(m)} of it`,k:()=>`It fell to ${v}`,n:()=>`It fell to ${v}`,o:()=>`It reached ${v}`}[r[0]]?.()||''};
+const auGrunn=h=>{const r=h[4]??h[2],m=+r.slice(1),v=nf(m,2);return{t:()=>r.slice(1)===klok(h[0])?'As planned':`Planned for ${r.slice(1)}`,f:()=>`When you finished, after ${dur(m)}`,m:()=>`MAYA had been open for ${m===60?'an hour':krTid(m)}`,s:()=>`After ${m===60?'an hour':krTid(m)} of ${auSpill(h[1])?'play':'use'}`,k:()=>`It fell to ${v}`,n:()=>`It fell to ${v}`,o:()=>`It reached ${v}`}[r[0]]?.()||''};
 /* ---------- Listene ---------- */
 function auRegler(K){
   const R=auAlle(),eide=auEide().length;
@@ -28,7 +28,7 @@ function auRegler(K){
 }
 function auGjort(){
   const H=[...krHandler(''),...(Array.isArray(store.autologg)?store.autologg:[]).map(x=>[...x,,'mangler'])].sort((a,b)=>b[0]-a[0]),ant=krFlere?60:8;let dag='';
-  return`<div class="aul auh">${H.slice(0,ant).map(h=>{const d=near(-until(key(h[0]))),ny=d!==dag,m=h[5]==='mangler';dag=d;return`${ny?`<h3 class="cnhh">${d}</h3>`:''}<div class="hl">${cnIko(h[1])}<div><b class="el">${esc(cnNavn(h[1]))}</b><span class="m">${klok(h[0])}. ${auGrunn(m?[h[0],,,,h[2]]:h)}</span></div><b class="${m?'m':''}">${m?`Not enough coins, it cost ${ett(h[3])}`:`${h[2]<0?'Sold':'Bought'} ${krAnt(Math.abs(h[2]))} for ${fl(Math.round(Math.abs(h[2]*h[3])),'coin')}`}</b></div>`}).join('')||tomSide('clock','Nothing yet','What the rules buy and sell shows up here.')}${H.length>8?`<button type="button" class="lnk cnal" data-do="krflere">${krFlere?'Show fewer':'Show more'}</button>`:''}</div>`;
+  return`<div class="aul auh">${H.slice(0,ant).map(h=>{const d=near(-until(key(h[0]))),ny=d!==dag,m=h[5]==='mangler';dag=d;return`${ny?`<h3 class="cnhh">${d}</h3>`:''}<div class="hl">${cnIko(h[1])}<div><b class="el">${esc(cnNavn(h[1]))}</b><span class="m">${klok(h[0])}. ${auGrunn(m?[h[0],h[1],,,h[2]]:h)}</span></div><b class="${m?'m':''}">${m?`Not enough coins, it cost ${ett(h[3])}`:`${h[2]<0?'Sold':'Bought'} ${krAnt(Math.abs(h[2]))} for ${fl(Math.round(Math.abs(h[2]*h[3])),'coin')}`}</b></div>`}).join('')||tomSide('clock','Nothing yet','What the rules buy and sell shows up here.')}${H.length>8?`<button type="button" class="lnk cnal" data-do="krflere">${krFlere?'Show fewer':'Show more'}</button>`:''}</div>`;
 }
 /* ---------- Skjemaet ---------- */
 const krTrinn=(k,t,under,min,maks)=>`<span class="stk krt"><button type="button" data-do="krsteg" data-id="${k}|-1" aria-label="Less" ${min?sperret('Less',typeof min==='string'?min:'This is the least'):''}>−</button><b role="status">${t}</b><button type="button" data-do="krsteg" data-id="${k}|1" aria-label="More" ${maks?sperret('More',typeof maks==='string'?maks:'This is the most'):''}>+</button></span>${under?`<span class="m">${under}</span>`:''}`;
