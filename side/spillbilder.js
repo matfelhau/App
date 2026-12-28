@@ -8,7 +8,7 @@ const sgSkifter=x=>sgInfo(sideFor(x)).skift??!egetBilde(x);
 function sgSkift(x){
   if(!sgSkifter(x))return[];const A=SBV.filter(b=>!b.sky&&!SKFEIL.has(b.id)&&b.k!=='Windows'&&b.k!=='Game Bar'),F=A.filter(b=>b.f).slice(0,SKMAKS),R=A.filter(b=>!b.f),n=Math.min(SKMAKS-F.length,R.length),L=[...F,...Array.from({length:n},(_,i)=>R[Math.floor(i*R.length/n)])];return L.length<SKMIN?[]:L;
 }
-const sgFest=(x,S)=>`<div class="sgfl" id="sgfl" inert><div>${spillIko(x)}<b class="el">${esc(x.n)}</b><span class="m">${x.min>=1?spillTid(x):''}</span><nav aria-label="Parts of the page">${sgFaneRad(S,false)}</nav>${x.v||x.s!=='ikke'?spillKnapp(x):''}</div></div>`;
+const sgFest=(x,S)=>`<div class="sgfl" id="sgfl" inert><div>${spillIko(x)}<b class="el">${esc(visX(x))}</b><span class="m">${x.min>=1?spillTid(x):''}</span><nav aria-label="Parts of the page">${sgFaneRad(S,false)}</nav>${x.v||x.s!=='ikke'?spillKnapp(x):''}</div></div>`;
 const sgAlbum=()=>`<div class="sgx"><button class="sbk" data-do="sgfane" data-id="bilder" data-sb="${SBV[0].id}" aria-label="Show your pictures from this game"><i>${ic(SBV[0].sky?'globe':'image')}</i></button><p class="m">${stor1(sbDag(SBV[0].t,true))}, ${sbKlokke(SBV[0].t)}</p></div>`;
 
 // Et bilde fra et spill kan være flere megabyte, så det gjøres mindre før det brukes. Ingenting lagres.

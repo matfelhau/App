@@ -21,9 +21,9 @@ function ledelse(N,fra=''){
 // Linjen under tittelen: hvem som leder foran nummer to, i sekunder når et av de to er åpent.
 function cmForan(V){
   const S=samling(),[a,b]=V.map(n=>S.find(x=>x.n===n)).sort((x,y)=>y.m-x.m),her=cur&&[a.n,b.n].includes(cur.n)&&teller('a:'+cur.n)?cur.n:'',ekstra=her?livSek('a:'+her)-mins(0,'a:'+her)*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(Math.floor(Math.max(0,s)/60));
-  if(!her)return`<span>${s<60?`${esc(a.n)} and ${esc(b.n)} are level in total`:`<b>${esc(a.n)}</b> is ${t} ahead of ${esc(b.n)} in total`}</span>`;
+  if(!her)return`<span>${s<60?`${esc(visX(a))} and ${esc(visX(b))} are level in total`:`<b>${esc(visX(a))}</b> is ${t} ahead of ${esc(visX(b))} in total`}</span>`;
   const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
-  return`<i class="cmp"></i><span>${esc(her)} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${esc(b.n)}`:`behind ${esc(a.n)}`}</span>`;
+  return`<i class="cmp"></i><span>${esc(her)} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${esc(visX(b))}`:`behind ${esc(visX(a))}`}</span>`;
 }
 /* ---------- Delene for to spill ---------- */
 function cmUker(V,F,U,M){

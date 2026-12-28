@@ -6,7 +6,7 @@ const sbkVelger=na=>`<div class="ss" role="group" aria-label="Show">${[['','Grid
 // Dagen et tidspunkt hører til. Det som skjedde etter midnatt, står på kvelden det var en del av, med samme regel som kveldFor.
 let sbkKv=new Map;const sbkHvilken=(t,e=t)=>{const k=key(t);if(new Date(t).getHours()>4)return k;const f=pluss(k,-1);if(!sbkKv.has(f))sbkKv.set(f,kveldFor(f));return sbkKv.get(f).some(x=>t>=x.s-6e4&&t<=x.e+GAP)?f:k};
 function sbkAlt(){
-  sbkKv=new Map;oqLes();const SK=skjulteNavn(),m=sbSpill&&medNavn(sbSpill),n=m&&likt(vis(m.m||m.n)),O=sbSok.toLowerCase().split(/\s+/).filter(Boolean),med=(navn,t='')=>!SK.has(likt(navn))&&!SK.has(likt(vis(navn)))&&(!n||likt(vis(navn))===n||likt(navn)===likt(sbSpill))&&O.every(o=>`${vis(navn)} ${t}`.toLowerCase().includes(o));
+  sbkKv=new Map;oqLes();const SK=skjulteNavn(),m=sbSpill&&medNavn(sbSpill),n=m&&likt(navnEkte(m.m||m.n)),O=sbSok.toLowerCase().split(/\s+/).filter(Boolean),med=(navn,t='')=>!SK.has(likt(navn))&&!SK.has(likt(navnEkte(navn)))&&(!n||likt(navnEkte(navn))===n||likt(navn)===likt(sbSpill))&&O.every(o=>`${vis(navn)} ${t}`.toLowerCase().includes(o));
   return{P:SBV,K:(OQL||[]).filter(x=>med(x.n,x.navn)),S:gameSess().filter(x=>med(x.n))};
 }
 // Bare den første natten i måneden kan høre til måneden før, så resten trenger ikke slås opp.

@@ -8,11 +8,11 @@ const merkKnapper=x=>`<div class="mrk vk" role="group" aria-label="Tag">${[...ne
 // store.ikkespor er spillene MAYA ikke spør om. Merkelapper kan fortsatt settes i Sessions.
 const spor=n=>!(Array.isArray(store.ikkespor)&&store.ikkespor.includes(n));
 let mmeny=false;
-const merkRad=x=>spor(x.n)?`<div class="mrr"><span>What did you do?</span>${merkKnapper(x)}<span class="kalw mmw"><button class="bt mmk" data-do="mmeny" aria-expanded="${mmeny}" aria-label="More">${ic('ellipsis')}</button>${mmeny?`<div class="kal meny mml"><button data-do="slipp" data-id="${esc(x.n)}">Don’t ask for ${esc(x.n)}</button></div>`:''}</span></div>`:'';
+const merkRad=x=>spor(x.n)?`<div class="mrr"><span>What did you do?</span>${merkKnapper(x)}<span class="kalw mmw"><button class="bt mmk" data-do="mmeny" aria-expanded="${mmeny}" aria-label="More">${ic('ellipsis')}</button>${mmeny?`<div class="kal meny mml"><button data-do="slipp" data-id="${esc(x.n)}">Don’t ask for ${esc(vis(x.n))}</button></div>`:''}</span></div>`:'';
 function settSpor(n,ja){const L=(Array.isArray(store.ikkespor)?store.ikkespor:[]).filter(y=>y!==n);store.ikkespor=ja?L:[...L,n];mmeny=false;save()}
 document.addEventListener('click',e=>{if(mmeny&&!e.target.closest?.('.mmw')){mmeny=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mmeny){mmeny=false;draw();document.querySelector('.mmk')?.focus()}});
-const merkKnapp=x=>`<button class="mkn ${x.k?'har':''}" data-do="merkvelg" data-id="${mid(x)}" aria-label="${esc(x.k?`Change tag, ${x.k}`:`Add tag to ${x.n}`)}">${x.k?esc(x.k):'Add tag'}</button>`;
+const merkKnapp=x=>`<button class="mkn ${x.k?'har':''}" data-do="merkvelg" data-id="${mid(x)}" aria-label="${esc(x.k?`Change tag, ${x.k}`:`Add tag to ${vis(x.n)}`)}">${x.k?esc(x.k):'Add tag'}</button>`;
 function settMerk(x,t){if(!x)return;if(t)x.k=t;else delete x.k;mspill=x.n;save();$('dlg').close();draw()}
 // Samme navn med andre store bokstaver er den samme merkelappen.
 function lagMerk(x,t){t=t.trim().replace(/\s+/g,' ').slice(0,MLANG).trim();if(!x||!t)return;const L=merkerFor(x.n),f=L.find(y=>y.toLowerCase()===t.toLowerCase());if(!f)(store.merker||={})[x.n]=[t,...L].slice(0,12);settMerk(x,f||t)}
@@ -21,7 +21,7 @@ function merkdel(){
   const fra=+dayAt(83),S=gameSess().filter(x=>x.k&&x.s>=fra);if(!S.length)return'';
   const G=[...new Set([...S].reverse().map(x=>x.n))],n=G.includes(mspill)?mspill:G[0],[T,u]=merkTid(n,fra),tot=add(T.map(x=>x[1]))+u,A=G.filter(g=>g!==n);
   const venstre=hdr('Where the time went',`${esc(n)}, ${dur(tot)} in the last 12 weeks`,`<button class="bt" data-do="merkendre" data-id="${esc(n)}">Change tags</button>`)+[...T,...(u>=1?[['Not tagged',u]]:[])].map(([t,m],i)=>`<div class="${i<T.length?'':'ut'}">${line(t,dur(m),m/tot*100)}</div>`).join('');
-  return A.length?`<div class="r mrd"><section>${venstre}</section><section>${hdr('Tags in your other games','')}${A.slice(0,5).map(g=>{const[X]=merkTid(g,fra);return`<button class="hl" data-do="merkspill" data-id="${esc(g)}">${ico(g)}<div><b class="el">${esc(g)}</b><span class="m el">Mostly ${esc(X[0][0])}, ${dur(X[0][1])}</span></div>${ic('chevron-down')}</button>`}).join('')}</section></div>`:`<section class="mrd">${venstre}</section>`;
+  return A.length?`<div class="r mrd"><section>${venstre}</section><section>${hdr('Tags in your other games','')}${A.slice(0,5).map(g=>{const[X]=merkTid(g,fra);return`<button class="hl" data-do="merkspill" data-id="${esc(g)}">${ico(g)}<div><b class="el">${esc(vis(g))}</b><span class="m el">Mostly ${esc(X[0][0])}, ${dur(X[0][1])}</span></div>${ic('chevron-down')}</button>`}).join('')}</section></div>`:`<section class="mrd">${venstre}</section>`;
 }
 function endreMerker(n,nye){ // nye er [[gammelt navn, nytt navn]]. Tomt navn tar merkelappen bort.
   const M=new Map(nye.map(([a,b])=>[a,b.trim().replace(/\s+/g,' ').slice(0,MLANG).trim()])),L=[];for(const b of M.values())if(b&&!L.some(x=>x.toLowerCase()===b.toLowerCase()))L.push(b);
@@ -31,7 +31,7 @@ function endreMerker(n,nye){ // nye er [[gammelt navn, nytt navn]]. Tomt navn ta
 }
 const MERKDO={
   merk:id=>{const x=merkOkt(id),t=JSON.parse(id)[2];settMerk(x,x?.k===t?'':t)},
-  merkvelg:id=>{const x=merkOkt(id);if(x)box(`What did you do in ${esc(x.n)}?`,`<p class="m s">${nearT(x.s)}, ${klok(x.s)}. ${dur(x.m)}.</p>${merkKnapper(x)}${spor(x.n)?'':`<p class="m msv">MAYA doesn’t ask about ${esc(x.n)} after you play. <button class="bt" data-do="sporigjen" data-id="${esc(x.n)}">Ask again</button></p>`}`)},
+  merkvelg:id=>{const x=merkOkt(id);if(x)box(`What did you do in ${esc(visX(x))}?`,`<p class="m s">${nearT(x.s)}, ${klok(x.s)}. ${dur(x.m)}.</p>${merkKnapper(x)}${spor(x.n)?'':`<p class="m msv">MAYA doesn’t ask about ${esc(visX(x))} after you play. <button class="bt" data-do="sporigjen" data-id="${esc(x.n)}">Ask again</button></p>`}`)},
   nymerk:id=>{const x=merkOkt(id);if(x)skjema('New tag',`<label>Name<input class="in" maxlength="${MLANG}" placeholder="For example Building" required></label>`,'Add',()=>lagMerk(x,$('dlg').querySelector('input').value))},
   mmeny:()=>{mmeny=!mmeny;draw()},slipp:n=>{settSpor(n,false);undone=()=>settSpor(n,true);draw();say(`MAYA won’t ask about ${n}. You can turn it on again from a tag in Sessions.`,true)},sporigjen:n=>{settSpor(n,true);$('dlg').close();draw();say(`MAYA asks about ${n} again.`)},
   merkspill:n=>{mspill=n;draw()},

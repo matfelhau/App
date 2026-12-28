@@ -11,7 +11,7 @@ function eoPrest(x){
   if(!own||demo)return[];if(!PR){prLes();return[]}const g=PR[prId(medNavn(x.n))];if(!prHar(g))return[];if(!EOP.has(g))EOP.set(g,prFaatt(g).filter(o=>o.t));
   return EOP.get(g).filter(o=>o.t>=x.s-6e4&&o.t<=x.e+6e4);
 }
-const eoBilder=x=>{if(!SB?.length)return[];const n=likt(vis(x.n));return sbListe().L.filter(b=>b.t>=x.s&&b.t<=x.e+6e4&&likt(b.n)===n)};
+const eoBilder=x=>{if(!SB?.length)return[];const n=likt(navnEkte(x.n));return sbListe().L.filter(b=>b.t>=x.s&&b.t<=x.e+6e4&&likt(b.n)===n)};
 // Tallene for én økt: plassen, dagene siden sist, timene i spillet etterpå, og delen av dagens spilling.
 function eoTall(x){
   const E=gameSess().filter(y=>y.n===x.n).sort((a,b)=>a.s-b.s),i=E.indexOf(x),k=key(x.s),plassen=1+E.filter(y=>Math.round(y.m)>Math.round(x.m)).length,forrige=E[i-1]||null,D=gameSess().filter(y=>key(y.s)===k);

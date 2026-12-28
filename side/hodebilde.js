@@ -10,7 +10,7 @@ function hodeLinje({x,G,o}){
   const navn=tekst=>`<div class="hbl2">${spillIko(x)}<div><p>${tekst}</p><b class="el">${tilSpill(sideFor(x),esc(vis(x.n)))}</b></div></div>`;
   if(!G)return navn(`${pagar(o)?'Just played':'Finished at '+klok(o.e)}, ${dur(o.m)}`);
   const m=naaMaal(G.n,G.m).trim(),p=pleier(G.n),av=store.brikke===false;
-  return`${navn(`<i class="gaar"></i>Playing now${av?` ${naaTid(G)}`:''}${m&&!av?`<span>${esc(m)}</span>`:p?`<span>Usually ${dur(p)}</span>`:''}`)}<div class="hk">${av?`<button class="bt hvit" data-do="tilspillet" data-id="${esc(G.n)}">Back to the game</button>`:''}${naaMerker(G)}<button class="bt ikon gl2" data-do="naabilde" data-id="${esc(G.n)}" aria-label="Choose a picture for ${esc(x.n)}" title="Choose a picture">${ic('image')}</button></div>`;
+  return`${navn(`<i class="gaar"></i>Playing now${av?` ${naaTid(G)}`:''}${m&&!av?`<span>${esc(m)}</span>`:p?`<span>Usually ${dur(p)}</span>`:''}`)}<div class="hk">${av?`<button class="bt hvit" data-do="tilspillet" data-id="${esc(G.n)}">Back to the game</button>`:''}${naaMerker(G)}<button class="bt ikon gl2" data-do="naabilde" data-id="${esc(G.n)}" aria-label="Choose a picture for ${esc(visX(x))}" title="Choose a picture">${ic('image')}</button></div>`;
 }
 // Legges på toppen når siden tegnes, likt i Today, Week og Month, så ingenting under flytter seg. Bryteren og knappene står nøyaktig der de står uten bilde.
 function hodeBilde(){

@@ -34,7 +34,7 @@ document.addEventListener('keydown',e=>{if(e.target.id!=='bsok'||e.isComposing)r
 // Når ingenting passer, sier siden hva som er nærmest.
 function bfTomt(A){
   const M=bfMerker(),q=bsok.trim(),n=bfV.over&&M.length===1&&!q?[...A].sort((a,b)=>b.min-a.min)[0]:null;
-  return`<div class="bftom"><b>${n?`No games over ${fl(bfV.over,'hour')}`:'No games fit'}</b><p class="m">${n&&n.min>=1?`${esc(n.n)} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.'}</p><button class="bt" data-do="bfnull">Show all</button></div>`;
+  return`<div class="bftom"><b>${n?`No games over ${fl(bfV.over,'hour')}`:'No games fit'}</b><p class="m">${n&&n.min>=1?`${esc(visX(n))} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.'}</p><button class="bt" data-do="bfnull">Show all</button></div>`;
 }
 /* Vinduet ligger utenfor siden, så skyveren ikke tegnes på nytt mens du drar i den. */
 const bfAapen=()=>!!$('bfil');
@@ -74,14 +74,14 @@ const hyller=()=>store.hyller||[],hyPaa=(h,x)=>navnene(x).some(n=>h.s.includes(n
 const renskHyller=L=>{const S=new Set;return Array.isArray(L)?L.filter(h=>h&&typeof h==='object'&&typeof h.id==='string'&&/^\w+$/.test(h.id)&&!S.has(h.id)&&S.add(h.id)&&typeof h.n==='string'&&h.n.trim()&&Array.isArray(h.s)).slice(0,60).map(h=>({id:h.id,n:h.n.trim().slice(0,40),s:[...new Set(h.s.filter(n=>typeof n==='string'&&n))],...(typeof h.b==='string'&&h.b?{b:h.b}:{})})):[]};
 const hyLagre=(L,t)=>{const gml=store.hyller;store.hyller=L;undone=()=>store.hyller=gml;save();draw();if(t)say(t,true)};
 function hyBytt(id,x,paa){
-  const h=hyller().find(h=>h.id===id);if(!h||venterPåFil())return;const N=navnene(x),har=hyPaa(h,x);if(har===paa)return paa&&say(`${x.n} is already on ${h.n}.`);
-  hyLagre(hyller().map(g=>g===h?{...h,s:paa?[...h.s,fastNavn(x)]:h.s.filter(n=>!N.includes(n))}:g),paa?`${x.n} is on ${h.n}.`:`${x.n} is off ${h.n}.`);
+  const h=hyller().find(h=>h.id===id);if(!h||venterPåFil())return;const N=navnene(x),har=hyPaa(h,x);if(har===paa)return paa&&say(`${visX(x)} is already on ${h.n}.`);
+  hyLagre(hyller().map(g=>g===h?{...h,s:paa?[...h.s,fastNavn(x)]:h.s.filter(n=>!N.includes(n))}:g),paa?`${visX(x)} is on ${h.n}.`:`${visX(x)} is off ${h.n}.`);
 }
 // Menyen med hyllene, fra høyreklikk og fra panelet.
 const hyMeny=(x,X,Y)=>meny([...hyller().map(h=>['layers',h.n,()=>hyBytt(h.id,finnSpill(x.id)||x,!hyPaa(h,x)),{paa:hyPaa(h,x)}]),...(hyller().length?[null]:[]),['plus','New shelf',()=>hySkjema('',x)]],X,Y);
 function hySkjema(id='',med=null){
   const h=hyller().find(h=>h.id===id),A=[...synlige()].sort((a,b)=>h?hyPaa(h,b)-hyPaa(h,a)||BIBSORT.sist(a,b):BIBSORT.sist(a,b));for(const x of A)VIST.set(x.id,x);const paa=x=>h?hyPaa(h,x):!!med&&med.id===x.id;
-  $('dlg').innerHTML=`<form id="hyf"><h2>${h?'Edit shelf':'New shelf'}</h2><p class="m">A game can be on more than one</p><input class="in" id="hyn" maxlength="40" placeholder="Name" aria-label="Name" autocomplete="off" value="${esc(h?.n||'')}">${A.length?`<div class="hyg" tabindex="0">${A.map(x=>`<label title="${esc(x.n)}"><input type="checkbox" value="${esc(x.id)}" ${paa(x)?'checked':''} aria-label="${esc(x.n)}">${osBilde(x)}<span class="el">${esc(x.n)}</span></label>`).join('')}</div>`:''}<p class="er" id="hye" role="alert"></p><div class="end">${h?`<button type="button" class="bt hysl" data-do="hyslett" data-id="${h.id}">Delete shelf</button>`:''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="hyk">${h?'Save':'Make the shelf'}</button></div></form>`;
+  $('dlg').innerHTML=`<form id="hyf"><h2>${h?'Edit shelf':'New shelf'}</h2><p class="m">A game can be on more than one</p><input class="in" id="hyn" maxlength="40" placeholder="Name" aria-label="Name" autocomplete="off" value="${esc(h?.n||'')}">${A.length?`<div class="hyg" tabindex="0">${A.map(x=>`<label title="${esc(visX(x))}"><input type="checkbox" value="${esc(x.id)}" ${paa(x)?'checked':''} aria-label="${esc(visX(x))}">${osBilde(x)}<span class="el">${esc(visX(x))}</span></label>`).join('')}</div>`:''}<p class="er" id="hye" role="alert"></p><div class="end">${h?`<button type="button" class="bt hysl" data-do="hyslett" data-id="${h.id}">Delete shelf</button>`:''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="hyk">${h?'Save':'Make the shelf'}</button></div></form>`;
   settBilder();const klar=()=>$('hyk').disabled=!$('hyn').value.trim();klar();$('hyn').oninput=()=>{$('hye').textContent='';klar()};
   $('hyf').onsubmit=e=>{e.preventDefault();const n=$('hyn').value.trim().replace(/\s+/g,' ');if(!n||venterPåFil())return;if(hyller().some(g=>g.id!==id&&g.n.toLowerCase()===n.toLowerCase())){$('hye').textContent='You already have a shelf with that name.';return}
     const V=[...$('hyf').querySelectorAll('.hyg :checked')].map(i=>A.find(x=>x.id===i.value)),alle=new Set(A.flatMap(navnene)),g={...h,id:h?.id||uid(),n,s:[...(h?h.s.filter(k=>!alle.has(k)):[]),...V.map(fastNavn)]};$('dlg').close();

@@ -60,10 +60,10 @@ function dagDeler(){
   return{kl:(c?hueC(c):'')+(dagForm==='sum'?' samlet':''),mest:mest.h,dag:`${hdr('Your day',tekst,`<div class="ctl">${dagKal(k)}${dagTil>=0?`<button class="bt" data-do="dagnaa">${k?'Whole day':'Now'}</button>`:sel('dagform',dagForm,dagFormer(k),'How to show the day')}${dagRad(k)}</div>`)}${dagLeg(k,V)}${plot(B,'',dagLag(k,B,f,M,mest.L)).replace('id="plot"',`id="plot" style="--k:${B.length-1}"`)}`};
 }
 /* Å åpne et program fra listen. Selve listen ligger i dagen.js. */
-const kanApne=n=>{if(demo)return true;const x=catOf(n)==='Spill'&&medNavn(n);if(x?.v?.s==='ok')return true;const p=store.apps[n]?.p||'';return!!finn(vis(n))||has(NETT,n)||/^[a-z]:\\/i.test(p)&&!/\\windowsapps\\/i.test(p)};
+const kanApne=n=>{if(demo)return true;const x=catOf(n)==='Spill'&&medNavn(n);if(x?.v?.s==='ok')return true;const p=store.apps[n]?.p||'';return!!finn(navnEkte(n))||has(NETT,n)||/^[a-z]:\\/i.test(p)&&!/\\windowsapps\\/i.test(p)};
 function apneProgram(n){
   if(demo)return say(`In the app on your PC, ${vis(n)} would open now.`);const x=catOf(n)==='Spill'&&medNavn(n);if(x?.v?.s==='ok')return startSpill(x);
-  const a=finn(vis(n));launch({n:vis(n),u:a?'app:'+a.id:has(NETT,n)?NETT[n]:store.apps[n]?.p||''});
+  const a=finn(navnEkte(n));launch({n:navnEkte(n),u:a?'app:'+a.id:has(NETT,n)?NETT[n]:store.apps[n]?.p||''});
 }
 // Uka til ett program, under raden.
 function folden(k,n){

@@ -31,7 +31,7 @@ function motVanlig(u,A){
   return`<span class="st ukvn ${d>=10?'gr':'ga'}" data-ukvn="${u}" tabindex="0" aria-label="${Math.abs(d)<10?'About as usual':`${dur(Math.abs(d))} ${d>0?'more':'less'} than usual`}. A usual week${nå?' by now':''} is ${dur(v)}">${Math.abs(d)<10?'About as usual':`${dur(Math.abs(d))} ${d>0?'more':'less'} than usual`}</span>`;
 }
 // live er sekundene uka er kommet til mens du spiller.
-const ukeSpill=(P,s,live='')=>`<span class="m uspi">${P.slice(0,3).map(([n,m])=>`<span data-uspi="${esc(n)}" data-tip="${esc(n)}\t${dur(m)}">${ico(n)}${P.length>1?dur(m):''}</span>`).join('')}${P.length>3?`<span data-tip="${P.slice(3,11).map(([n,m])=>`${esc(n)}\t${dur(m)}`).join('\n')}">+${P.length-3}</span>`:''}<b>${live||(s?dur(s):'No games')}</b></span>`;
+const ukeSpill=(P,s,live='')=>`<span class="m uspi">${P.slice(0,3).map(([n,m])=>`<span data-uspi="${esc(n)}" data-tip="${esc(vis(n))}\t${dur(m)}">${ico(n)}${P.length>1?dur(m):''}</span>`).join('')}${P.length>3?`<span data-tip="${P.slice(3,11).map(([n,m])=>`${esc(vis(n))}\t${dur(m)}`).join('\n')}">+${P.length-3}</span>`:''}<b>${live||(s?dur(s):'No games')}</b></span>`;
 // Alle dagene i uka under dagen som er åpen.
 const dagVelg=(k,D)=>`<div class="ukb vk" role="group" aria-label="Days this week">${WD.map((d,i)=>{const q=pluss(mandag(+from(k)),i);return`<button data-do="dagi" data-id="${q}" aria-pressed="${q===k}" ${D.has(q)?'':'disabled'}>${d} <span>${+q.slice(8)}</span></button>`}).join('')}</div>`;
 // Den ene timeren for dagen og uka som pågår: minuttene fra før, og økta som teller.
@@ -71,7 +71,7 @@ const mkey=t=>key(t).slice(0,7),mnavn=(k,o)=>fmt(from(k+'-01'),o);
 let MSUM=new Map;
 function spillVelger(S){
   const T=new Map;for(const x of S)T.set(x.n,(T.get(x.n)||0)+x.m);const R=rank(T);if(R.length<2)return'';
-  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${valgteS.length?valgteS.length===1?esc(valgteS[0]):valgteS.length+' games':'All games'}</span>${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="Games to show"><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(n)}</b><span class="m">${dur(m)}</span></button>`).join('')}${store.pcti&&!oktV?`<hr><button data-do="oktpc" aria-pressed="${store.oktpc!==false}"><i>${ic('check')}</i><b>Show PC time</b></button>`:''}</div>`:''}</span>`;
+  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${valgteS.length?valgteS.length===1?esc(vis(valgteS[0])):valgteS.length+' games':'All games'}</span>${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="Games to show"><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(vis(n))}</b><span class="m">${dur(m)}</span></button>`).join('')}${store.pcti&&!oktV?`<hr><button data-do="oktpc" aria-pressed="${store.oktpc!==false}"><i>${ic('check')}</i><b>Show PC time</b></button>`:''}</div>`:''}</span>`;
 }
 function oktside(){
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));

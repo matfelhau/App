@@ -28,7 +28,7 @@ function ntGrupper(L){
   const T=t=>L.filter(e=>inTyper(e.g).has(t)).map(e=>e.g);
   return[['gacha','All gacha',L.filter(e=>erGacha(e.g)).map(e=>e.g)],['mest','Most played',ntMest(L)],['inst','Installed',L.filter(e=>e.x.k.some(k=>k.s==='ok')).map(e=>e.g)],['action','Action',T('action')],['survival','Survival',T('survival')]].filter(x=>x[2].length>1);
 }
-const ntTreff=(L,q)=>{const l=likt(q);if(!l)return L;const A=L.filter(e=>likt(vis(e.g)).startsWith(l)),B=L.filter(e=>!A.includes(e)&&(likt(vis(e.g)).includes(l)||likt(e.x.n).includes(l)));return[...A,...B]};
+const ntTreff=(L,q)=>{const l=likt(q);if(!l)return L;const A=L.filter(e=>likt(navnEkte(e.g)).startsWith(l)),B=L.filter(e=>!A.includes(e)&&(likt(navnEkte(e.g)).includes(l)||likt(e.x.n).includes(l)));return[...A,...B]};
 const ntUnder=e=>e.x.min>=1?`Played ${dur(e.x.min)}`:e.x.k.some(k=>k.s==='ok')?'Installed, not played yet':'Not played yet';
 // Ett spill til på børsen, uten å kjøpe noe.
 let ntQ='',ntL=[];
