@@ -28,7 +28,9 @@ function milepaeler(){
   }
   return L.filter(x=>x.dager===null||x.dager>=0&&x.dager<=1100).sort((a,b)=>(a.dager??1e6)-(b.dager??1e6)||b.p-a.p);
 }
-const milIko=x=>x.slipp?spillIko(medNavn(x.n)):x.n?ico(x.n):`<i class="vik ${x.h}">${ic(x.i)}</i>`,milNår=x=>x.dager===0?'Today':x.dager===1?'Tomorrow':(x.slipp||x.id==='rad'||x.id==='rekord'?'':'Around ')+jDag(x.dato);
+// Et spill du følger, vises med bildet sitt. Finnes det ikke, vises ikonet.
+function milBilde(n){const f=(store.slipp||[]).find(x=>likt(x.n)===likt(n)),y=f&&slippSpill(f);if(!y||!spillBilde(y))return spillIko(medNavn(n));VIST.set(y.id,y);return`<span class="vik milb" data-pic="${esc(y.id)}"></span>`}
+const milIko=x=>x.slipp?milBilde(x.n):x.n?ico(x.n):`<i class="vik ${x.h}">${ic(x.i)}</i>`,milNår=x=>x.dager===0?'Today':x.dager===1?'Tomorrow':(x.slipp||x.id==='rad'||x.id==='rekord'?'':'Around ')+jDag(x.dato);
 // Tidslinjen. Kortene ligger annenhver gang over og under, og det som ikke får plass, står i listen.
 function milLinje(L,dager){
   const w=Math.max(300,($('main').clientWidth||900)-60),B=208,slutt=[-99,-99],vis=[],x0=d=>d/dager*w;let side=0;
