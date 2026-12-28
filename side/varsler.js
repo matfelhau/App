@@ -22,8 +22,9 @@ function vTilWindows(t,{id,T,s='',k}){
   // Kan ikke programmet dette ennå, kommer det vanlige varselet.
   desk.fs.writeFile('tornvarsel:',JSON.stringify(t==='torn'?{id,T,s}:{id,T:'MAYA',s:s?`${T}. ${s}`:T}),'utf8').catch(()=>desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T}));
 }
-// Ett om gangen, så det aldri står to varsler samtidig.
-function vEtterSpill(){if(!vVent.size||playing()||etter&&!etter.lukket)return;const[id,o]=vVent.entries().next().value;vVent.delete(id);const vis=vValg(o.t).w;if(vis)vTilWindows(o.t,o);if(vVent.size)setTimeout(vEtterSpill,vis?8e3:0)}
+// Ett om gangen, så det aldri står to varsler samtidig. Denne kalles også hvert halve minutt, så en rekke som er i gang, startes ikke en gang til.
+let vNeste=0;
+function vEtterSpill(){if(vNeste||!vVent.size||playing()||etter&&!etter.lukket)return;const[id,o]=vVent.entries().next().value;vVent.delete(id);const vis=vValg(o.t).w;if(vis)vTilWindows(o.t,o);if(vVent.size)vNeste=setTimeout(()=>{vNeste=0;vEtterSpill()},vis?8e3:0)}
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
 function varsle(t,{id,T,s='',n,k,stille}){
   if(demo||!loaded||vSkjult(t,k?.[1]))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
