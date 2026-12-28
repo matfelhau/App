@@ -1,5 +1,24 @@
 [
  {
+  "v": "0.93.0",
+  "n": [
+   "Write to a Claude Code session from the AI page. Press Chat on a session, and it goes on right where it was",
+   "When a session needs a yes, MAYA can show you the whole question with Allow once and Deny. You turn it on yourself, and MAYA never says yes for you"
+  ],
+  "r": [
+   "Recording: if the PC goes to sleep, the session ends there and a new one starts when it wakes up. Before, you got one video with hours of a frozen picture",
+   "Recording: a clip you save right before MAYA restarts is no longer lost",
+   "Recording: two clips saved just after each other can be opened, renamed and deleted one by one",
+   "Recording: if the microphone is unplugged, the sound comes back when you plug it in again",
+   "Your list of clips has a copy, so a power cut can’t empty it",
+   "On the AI timeline, nothing goes past the line for now"
+  ],
+  "med": [
+   "0.92.0"
+  ],
+  "d": "2026-12-28T00:13Z"
+ },
+ {
   "v": "0.91.0",
   "n": [
    "Every song has its own page: the lyrics in big letters, following the song while it plays, and all your plays of it",
