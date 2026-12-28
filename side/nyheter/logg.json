@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.117.0",
+  "d": "2026-12-28T13:15Z",
+  "n": [
+   "Shows longer than ten hours count in Music"
+  ],
+  "r": [
+   "A song counts once, also when you skip back, take a long pause or restart MAYA in the middle",
+   "The same song in two spellings is one song in the lists",
+   "Long names of songs and artists are kept whole",
+   "A cover that failed because of the network is tried again soon",
+   "Battle Pass takes a big jump in levels when three new recordings agree",
+   "The map in Territory War follows the date slider smoothly",
+   "Boss of the week and About the app fit in a narrow window",
+   "Today follows the clock when you travel to another time zone",
+   "Overview shows the right date also when tracking is off"
+  ]
+ },
+ {
   "v": "0.116.0",
   "d": "2026-12-28T12:09Z",
   "n": [

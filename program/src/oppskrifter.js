@@ -78,10 +78,17 @@ module.exports=({battlepass})=>{
     if(o.felt==='energi'){const t=a.kl/1e3;return mulig(o,{...a,til:t},{...b,t:Math.max(t,b.kl0/1e3)})}
     return true}
   // Lesingene av ett tall fra alle opptakene, eldste først. Den lengste rekken der hvert tall stemmer med det forrige, gjelder, og resten er feil lest. Det du har rettet selv, går foran.
-  // Står to tall mot hverandre, gjelder det eldste til et nytt opptak sier det samme som det nye. Da kan én feil aldri stenge for alt som kommer etter.
+  // Står to tall mot hverandre, gjelder det eldste til flere nye opptak sier det samme som det nye. Da kan én feil aldri stenge for alt som kommer etter.
   function kjede(o,L){
     const S=[],F=[];let best=-1;for(let i=0;i<L.length;i++){let j=-1;for(let k=i-1;k>=Math.max(0,i-200);k--)if((j<0||S[k]>S[j])&&stemmer(o,L[k],L[i]))j=k;S[i]=(L[i].rettet?1e4:1)+(j<0?0:S[j]);F[i]=j;if(best<0||S[i]>S[best])best=i}
-    const ut=[];for(let i=best;i>=0;i=F[i])ut.push(L[i]);return ut.reverse()}
+    const ut=[];for(let i=best;i>=0;i=F[i])ut.push(L[i]);ut.reverse();
+    if(o.felt==='pass'&&L.length>3&&best<L.length-3){const a=ut.at(-1);let i=L.length-3;if(nyttPass(o,a,L.slice(i))&&!ut.some(x=>x.rettet)){while(i-1>best&&stemmer(o,L[i-1],L[i]))i--;return[...ut,...L.slice(i)]}}
+    return ut}
+  // Kjøper du mange nivåer på én gang, ser det først ut som en feil. Sier tre nye opptak på rad det samme, stemmer det likevel, og nivåene før kjøpet blir stående.
+  // Ned går det bare når ingen av passene har vist hvor lenge det varer, og de tre opptakene er fra minst tre dager. Ett siffer som mangler (19 lest som 9), regnes aldri som et nytt pass.
+  function nyttPass(o,a,n){
+    if(new Set(n.map(x=>x.id)).size<3||!stemmer(o,n[0],n[1])||!stemmer(o,n[1],n[2]))return false;if(n[0].v>a.v)return true;
+    return[a,...n].every(x=>!Number.isFinite(x.igjenMin))&&n[2].kl-n[0].kl0>=2*864e5&&n.every(x=>!String(a.v).endsWith(String(x.v)))}
   // Hva som ble gjort, ut fra to lesinger etter hverandre. L er sikre lesinger av ett tall i ett spill, eldste først, med kl (når det sto der) og id (opptaket).
   // «bevis» er sant bare når spillet selv sier det. At energi er brukt, betyr at noe ble gjort, ikke hva. «utenfor» betyr at det skjedde mellom to opptak eller i et opptak som ikke viste det.
   function hendelser(o,L){
