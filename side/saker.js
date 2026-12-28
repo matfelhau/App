@@ -3,24 +3,24 @@
 // store.sakrep={r: lageret du valgte sist, egne: [lagre du skrev inn selv]}. SKR=[[prosjekt, lager]] fra mappene til øktene dine. SKD={lager: svaret fra core.js}.
 let skProT=0,skProN='',SKR=null,skHenter=false,skFeil='',skId=0,skSak=null;const SKD=new Map,skS=()=>loggObj(store.sakrep)?store.sakrep:{},SKRE=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i;
 const skAlle=()=>{const M=new Map;for(const[w,r]of[...(SKR||[]),...(skS().egne||[]).map(r=>[r.split('/')[1],r])])if(!M.has(r.toLowerCase()))M.set(r.toLowerCase(),{w,r});return[...M.values()]};
-const skVelg=()=>{const L=skAlle(),v=skS().r;return L.find(x=>x.r===v)||L[0]||null};
+const skVises=()=>aiFane==='aisak'||pjsI(),skVelg=()=>{if(pjsI())return pjsLager();const L=skAlle(),v=skS().r;return L.find(x=>x.r===v)||L[0]||null};
 const skRep=async()=>{const o=JSON.parse(await desk.fs.readFile('airepoer:'));SKR=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&SKRE.test(x[1])).map(x=>[String(x[0]),x[1]])};
 const skLes=async(r,x)=>{const o=JSON.parse(await desk.fs.readFile('aisaker:'+r+x));if(o)SKD.set(r,{...o,L:(Array.isArray(o.L)?o.L:[]).filter(q=>q&&q.nr>0).map(q=>({...q,t:String(q.t),merk:Array.isArray(q.merk)?q.merk.map(String):[]}))})};
 async function skHent(){
-  if(skHenter||!own||demo||page!=='ai'||aiFane!=='aisak'&&!(aiFane==='aipro'&&aiValgt)||aiHer()||document.hidden||playing())return;skHenter=true;const vis=()=>{if(page==='ai'&&(aiFane==='aisak'||aiFane==='aipro'&&aiValgt))soft()};
+  if(skHenter||!own||demo||page!=='ai'||!skVises()||aiHer()||document.hidden||playing())return;skHenter=true;const vis=()=>{if(page==='ai'&&skVises())soft()};
   try{if(!SKR){await skRep();vis()}
-    const v=aiFane==='aipro'?skAlle().find(x=>x.w.toLowerCase()===aiValgt.toLowerCase()):skVelg();if(!v)return;const les=x=>skLes(v.r,x);
+    const v=skVelg();if(!v)return;const les=x=>skLes(v.r,x);
     // Det forrige svaret først, så noe står der med en gang.
     if(!SKD.has(v.r)){await les('');if(SKD.has(v.r))vis()}
     try{await les('|ny');skFeil='';skOppdater()}catch(e){skFeil=/404/.test(e?.message)?'borte':'nett'}
-  }catch{SKR||=[];skFeil='nett'}finally{skHenter=false;vis();if(page==='ai'&&aiFane==='aisak'&&skVelg()&&!SKD.has(skVelg().r)&&!skFeil)setTimeout(skHent)}
+  }catch{SKR||=[];skFeil='nett'}finally{skHenter=false;vis();if(page==='ai'&&skVises()&&skVelg()&&!SKD.has(skVelg().r)&&!skFeil)setTimeout(skHent)}
 }
 setInterval(skHent,6e4);
 // Sakene i de fire prosjektene du brukte sist, hentes også mens du er et annet sted i MAYA, så de er klare når du kommer. Sier GitHub nei, venter vi en time, og et lager vi ikke får lese, står over et døgn.
 const SKBAK=new Map;let skBakT=0,skBaker=false;
 async function skBak(){
   if(skBaker||!own||demo||!loaded||playing()||Date.now()<skBakT)return;skBaker=true;
-  try{await skRep();const v=skVelg()?.r,L=[...new Set([v,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4);for(const r of L){if(Date.now()<(SKBAK.get(r)||0)||playing())continue;SKBAK.set(r,Date.now()+18e5);try{if(!SKD.has(r))await skLes(r,'');await skLes(r,'|ny')}catch(e){if(/404/.test(e?.message))SKBAK.set(r,Date.now()+864e5);else{skBakT=Date.now()+36e5;break}}}if(page==='ai'&&aiFane==='aisak')soft()}
+  try{await skRep();const v=skVelg()?.r,L=[...new Set([v,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4);for(const r of L){if(Date.now()<(SKBAK.get(r)||0)||playing())continue;SKBAK.set(r,Date.now()+18e5);try{if(!SKD.has(r))await skLes(r,'');await skLes(r,'|ny')}catch(e){if(/404/.test(e?.message))SKBAK.set(r,Date.now()+864e5);else{skBakT=Date.now()+36e5;break}}}if(page==='ai'&&skVises())soft()}
   catch{skBakT=Date.now()+36e5}finally{skBaker=false}
 }
 setTimeout(skBak,2e4);setInterval(skBak,3e5);
@@ -28,8 +28,8 @@ const skHar=(x,m)=>x.merk.some(q=>q.toLowerCase()===m),skNaar=x=>x.lukket?`${x.i
 const skRad=x=>`<li><button data-do="sakapne" data-id="${x.nr}" aria-pressed="${skId===x.nr}"><small>#${x.nr}</small><b class="el">${esc(x.t)}</b>${x.lukket?'':skHar(x,'fixing')?`<span class="ayp ay-jobb">${ic('git-branch')}Being fixed</span>`:skHar(x,'confirmed')?`<span class="ayp ay-tur">${ic('check')}Confirmed</span>`:x.merk[0]?`<span class="ayp">${esc(x.merk[0].slice(0,24))}</span>`:''}<time>${skNaar(x)}</time></button></li>`;
 function aySakFane(){
   if(!own||demo)return`<section>${tomSide('git-branch','Only in the app','In the app on your PC, this shows the GitHub issues of your projects.')}</section>`;const v=skVelg();
-  if(!v)return`<section>${SKR?tomSide('git-branch','No project on GitHub yet','A project shows up here when its folder is connected to GitHub.',`<button class="bt" data-do="sakny">${ic('plus')}Add one by name</button>`):'<p class="m empty" role="status">Finding your projects…</p>'}</section>`;
-  const D=SKD.get(v.r),topp=`<div class="sktopp"><button class="bt" data-do="sakvelg" id="sakvelg" aria-haspopup="menu">${ic('folder')}${esc(v.w)}${ic('chevron-down')}</button><span class="m">${esc(v.r)}</span></div>`;
+  if(!v)return`<section>${SKR&&pjsI()?tomSide('git-branch','Not on GitHub','Issues show up here when the folder of this project is connected to GitHub.'):SKR?tomSide('git-branch','No project on GitHub yet','A project shows up here when its folder is connected to GitHub.',`<button class="bt" data-do="sakny">${ic('plus')}Add one by name</button>`):'<p class="m empty" role="status">Finding your projects…</p>'}</section>`;
+  const D=SKD.get(v.r),topp=`<div class="sktopp">${pjsI()?'':`<button class="bt" data-do="sakvelg" id="sakvelg" aria-haspopup="menu">${ic('folder')}${esc(v.w)}${ic('chevron-down')}</button>`}<span class="m">${esc(v.r)}</span></div>`;
   if(!D)return`<section class="ay">${topp}${skFeil?tomSide('git-branch',skFeil==='borte'?'Can’t read this project':'Couldn’t reach GitHub',skFeil==='borte'?'It is private, or it has another name now. MAYA can only read public projects.':'MAYA tries again by itself in a minute.'):'<p class="m empty" role="status">Reading the issues…</p>'}</section>`;
   const rang=x=>skHar(x,'fixing')?0:skHar(x,'confirmed')?1:2,A=D.L.filter(x=>!x.lukket).sort((a,b)=>rang(a)-rang(b)||b.nr-a.nr),F=D.L.filter(x=>x.lukket).sort((a,b)=>b.slutt-a.slutt),paa=aiFlere.has('sakf');
   return`<section class="ay">${topp}<h2 class="skh">Open<span>${A.length}</span></h2>${A.length?`<ul class="skl">${A.map(skRad).join('')}</ul>`:empty(F.length?'Everything is fixed.':'No issues here.')}
