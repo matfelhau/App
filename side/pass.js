@@ -1,7 +1,7 @@
 /* Battle pass, nederst på Gacha. Nivået skrives inn for hånd, og MAYA regner ut om du rekker det. Settes inn foran start.js av build.py. */
 // store.pass=[{id, n: spill, s: sesong eller '', max, slutt: 'ÅÅÅÅ-MM-DD', L:[[tid, nivå]]}]
 let pvalgt='';
-const passer=()=>{if(demo&&!store.pass)store.pass=[['d1','Rocket League','Season 24',70,38,[[24,0],[0,32]]],['d2','Stardew Valley','',40,52,[[14,5],[0,9]]]].map(([id,n,s,max,d,L])=>({id,n,s,max,slutt:key(dayAt(-d)),L:L.map(([k,v])=>[+dayAt(k),v])}));return Array.isArray(store.pass)?store.pass.filter(p=>p&&p.id&&typeof p.n==='string'&&p.max>0&&Array.isArray(p.L)&&/^\d{4}-\d\d-\d\d$/.test(p.slutt)).filter(p=>(p.L=p.L.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1]))).length):[]};
+const passer=()=>{if(demo&&!store.pass)store.pass=[['d1','Rocket League','Season 24',70,38,[[24,0],[0,32]]],['d2','Stardew Valley','',40,52,[[14,5],[0,9]]]].map(([id,n,s,max,d,L])=>({id,n,s,max,slutt:key(dayAt(-d)),L:L.map(([k,v])=>[+dayAt(k),v])}));return Array.isArray(store.pass)?store.pass.filter(p=>p&&p.id&&typeof p.n==='string'&&p.max>0&&Array.isArray(p.L)&&dekDato(p.slutt)).filter(p=>(p.L=p.L.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1]))).length):[]};
 const opp1=x=>Math.ceil(x*10-1e-9)/10,ned1=x=>Math.floor(x*10+1e-9)/10,nivå=x=>`${nf(x,1)} ${x===1?'level':'levels'}`,dMnd={day:'numeric',month:'long'};
 // Farten regnes mellom første og siste gang nivået ble skrevet inn, og først når det er minst ett døgn mellom dem.
 function passTall(p){
