@@ -1,19 +1,46 @@
 [
  {
   "v": "0.100.0",
-  "d": "2026-12-28T04:30Z",
+  "d": "2026-12-28T04:39Z",
   "n": [
    "Gacha is a new page under Play: energy, dailies, weeklies, monthly cards, events, and time and money for each game. Battle pass moved there from Arcade",
    "Next, under Home, shows what needs you now: dailies, energy that is almost full, monthly cards, subscriptions, an AI session that waits, Torn, free games on their last day and games that come out today. The first three are on Overview too",
-   "Settings has a search, and new parts for Notifications and for what the pages show"
+   "Settings has a search, and new parts for Notifications and for what the pages show",
+   "Each game's page has its sessions month by month, with the ones that stood out, and achievements month by month",
+   "Screenshots has Moments: the pictures you took when you got an achievement",
+   "PC time has a page for each program, the last two hours, and numbers for just the days you drag over",
+   "The teams that work on MAYA show under Now on the AI page"
   ],
   "r": [
+   "A new logo: at the top, on the taskbar and on the shortcuts",
+   "The box for Claude and Codex under Your PC now is gone",
    "Coming up is now a tab in Cards",
+   "PC time fits in narrow windows. Hours or per cent is now in Settings",
+   "Scroll bars are slim and rounded everywhere, without arrows",
+   "Long lists of games, like Add a game in Compare, open at once",
+   "The menu in Cards no longer opens outside the window",
+   "Long titles on AI sessions fit",
    "In Game Market, automatic trades are the same whether MAYA was open or closed, and the whole market moves from the first minute",
    "25%, 50% and Max in Trade are equally wide and on one line",
    "Overview no longer jumps when you switch between Today, Week and Month",
    "Many small lines of text that only explained the page are gone"
   ]
+ },
+ {
+  "v": "0.99.1",
+  "n": [
+   "Songs start faster: MAYA finds them before you click, tries again when Spotify is ready, and the row shows at once that the song is on its way",
+   "Spotify starts in the background when you open Music. Turn it off in Settings, Keep Spotify ready",
+   "A new window for adding songs to a playlist: search songs, artists and albums, click anywhere on a row, and see the playlist as it will be"
+  ],
+  "r": [
+   "Your own pictures for artists and albums, and your own icons, could not be read. PNG, JPG, WebP, AVIF, GIF and BMP work now",
+   "MAYA says clearly when Claude Code is too old to show your limit, and uses the newest one if you have several",
+   "All the tabs on the AI page fit in narrow windows, and the buttons next to a long session title stay on one line",
+   "The title on Your week was cut off",
+   "A button in Library did nothing when no games were installed"
+  ],
+  "d": "2026-12-28T04:21Z"
  },
  {
   "v": "0.99.0",
@@ -22,6 +49,7 @@
   ],
   "n": [
    "Issues on the AI page are read in the background, so they are ready when you open them",
+   "What is left of your week in Claude and Codex sits next to the tabs on the AI page. Point at it for the details",
    "Issues look tidy: headings, lists, check boxes, tables and quotes, and #12 opens that issue",
    "Spending: what you use on games and subscriptions, for the month or the year",
    "Your MAYA copy can go to Google Drive, OneDrive or any folder you choose, every day. It now also has achievements, Minecraft worlds, your playlists, your own pictures and the list of clips, and never your keys. You can bring in a copy from a file, on a new PC too",
@@ -43,9 +71,11 @@
    "Change on a task under Cards is back next to its own task",
    "Library fits in a narrow window, with the title on its own line",
    "Hours a day for your projects shows straight lines from day to day, so one busy day does not look like a hill",
-   "Writing in a long conversation is quick, also with hundreds of messages"
+   "Writing in a long conversation is quick, also with hundreds of messages",
+   "The arrow back works on a project without a folder, and buttons that need a folder are not shown there",
+   "If Claude or Codex gives no number, pointing at it says why, and older versions of Claude Code can answer too"
   ],
-  "d": "2026-12-28T03:39Z"
+  "d": "2026-12-28T03:57Z"
  },
  {
   "v": "0.98.0",

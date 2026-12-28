@@ -52,7 +52,7 @@ function nsLagre(b){
   store.nettsted=[...nsAlle(),{n,fra:Date.now(),b:sett}];$('dlg').close();undone=()=>{nsTilbake(n,sett,før)};save();nsSkriv();draw();say(`${n} gets its own row from now on.`,true);
 }
 // Tiden nettstedet har fått, går til nettleseren den ble tatt fra.
-function nsTilbake(n,b,L){if(b&&has(store.apps,n)){if(!has(store.apps,b))store.apps[b]={c:'Nett'};flyttSpill(store,n,b);delete store.apps[n]}if(L?.length)store.nettsted=L;else delete store.nettsted;cur=null;progApen='';nsSkriv()}
+function nsTilbake(n,b,L){if(b&&has(store.apps,n)){if(!has(store.apps,b))store.apps[b]={c:'Nett'};flyttSpill(store,n,b);delete store.apps[n]}if(L?.length)store.nettsted=L;else delete store.nettsted;cur=null;if(b&&pcProg()===n)history.replaceState(history.state,'',progAdr(b));nsSkriv()}
 function nsBort(n){
   const x=nsFinn(n);if(!x)return;const før=structuredClone(store),b=x.b||'';
   nsTilbake(x.n,b,nsAlle().filter(y=>y!==x));undone=()=>{store=før;cur=null;nsSkriv()};save();draw();say(b?`${x.n} is part of ${vis(b)} again.`:`${x.n} is no longer counted on its own.`,true);

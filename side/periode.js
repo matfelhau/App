@@ -88,5 +88,5 @@ const DATODO={datoapne:()=>{doListe=null;datoM=datoM?'':key(Date.now()).slice(0,
 document.addEventListener('input',e=>{if(e.target.id==='gdato'){tip.hidden=true;datoQ=e.target.value;const k=lesDato(datoQ);if(k&&k<=key(Date.now()))datoM=k.slice(0,7);$('gsvar').textContent=datoSvar(datoQ);$('gkal').innerHTML=datoKal()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const T=doTreff(datoQ),k=T.length?doDager(T)===1?T[0][0]:'':lesDato(datoQ);if(k)datoGaa(k);else document.querySelector('.dol button')?.focus()}});
 addEventListener('resize',()=>plasserKal());
-// Menyene i overskriften holder seg inne på siden, uansett hvor knappen står.
-function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk,.gpk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}
+// Alle menyene på siden holder seg inne på siden, uansett hvor knappen står.
+function plasserKal(){for(const e of document.querySelectorAll('#main .kal')){if(getComputedStyle(e).position==='fixed')continue;e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}

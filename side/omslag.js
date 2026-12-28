@@ -44,7 +44,7 @@ function osBla(d){
 }
 function osRegelMeny(){
   const r=document.querySelector('.hbn>:not([inert]) .osrg,.hud .osrg')?.getBoundingClientRect();if(!r)return;const T=osToppen(synlige().filter(x=>x.s==='ok')),h=T.find(x=>x.id===btopp)||T[0],sett=v=>{osRegel=v;osHusk('bibtopp',v);btopp='';draw()};
-  meny([...OSREGLER.slice(0,4).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]],r.right-230,r.bottom+6);
+  meny([...OSREGLER.slice(0,4).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),...(h?[['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]]:[])],r.right-230,r.bottom+6);
 }
 /* Veggen. Deler en flate så arealet følger tallet, og rutene blir så nær firkanter som mulig. Gir [x, y, bredde, høyde] i prosent, i samme rekkefølge som tallene. */
 function veggDel(V,forhold=1.75){
