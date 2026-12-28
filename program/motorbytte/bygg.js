@@ -22,7 +22,7 @@ electron(n,TIL);pakk(NY,V);app(n);nsis(n,'ny.exe');
 const S=les(n+'/installer.nsi'),bytt=(s,a,b)=>{if(s.split(a).length!==2)throw Error('installer.nsi er endret: '+a);return s.replace(a,()=>b)};
 let p=bytt(S,'!macro punkt navn\n!ifdef SKALLTEST\n','!macro punkt navn\n!ifndef INGENPUNKT\n');
 p=bytt(p,'  Delete "${DATA}\\skall-ok.txt"\n  IfFileExists','  !insertmacro punkt varslet\n  Delete "${DATA}\\skall-ok.txt"\n  IfFileExists');
-p=bytt(p,'  RMDir /r "$brukt"\n  RMDir /r "$INSTDIR.ny"\n','  !insertmacro punkt rydder\n  RMDir /r "$brukt"\n  RMDir /r "$INSTDIR.ny"\n');
+p=bytt(p,'rydd:\n','rydd:\n  !insertmacro punkt rydder\n');
 fs.writeFileSync(n+'/punkt.nsi',p);nsis(n,'punkt.exe','punkt.nsi');
 // To motorer som ikke virker: én som ikke starter, og én som starter uten å vise noe.
 const W=n+'/ut/win-unpacked',dll=W+'/ffmpeg.dll',D=fs.readFileSync(dll);fs.writeFileSync(dll,'ikke en dll');nsis(n,'starterikke.exe');fs.writeFileSync(dll,D);

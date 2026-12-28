@@ -95,12 +95,13 @@ async strom(){
   const punkter={pakk:'mens filene pakkes ut',varslet:'rett før den gamle mappen flyttes',mellom:'mellom de to navnebyttene',kontroll:'før den nye er godkjent',rydder:'mens det ryddes'};
   for(const[p,tekst]of Object.entries(punkter)){
     await gammel('punkt.json','punkt.exe');fs.writeFileSync(`${APP}.vent-${p}`,'');const s=await frem();ok(`når ${p}`,await til(()=>finnes(`${APP}.stopp-${p}`),400,100),[mapper(),state()]);
-    // Strømmen går: installasjonen og MAYA forsvinner i samme øyeblikk. Så logger Windows på og kjører det som står i RunOnce.
+    // Strømmen går: installasjonen og MAYA forsvinner i samme øyeblikk. Så logger Windows på og kjører det som står i RunOnce. Navnet begynner med !, så Windows sletter det først når kommandoen er ferdig.
     drep();await vent(1500);drep();fs.rmSync(`${APP}.vent-${p}`,{force:true});fs.rmSync(`${APP}.stopp-${p}`,{recursive:true,force:true});const R=runonce();si(`${p}: ${mapper().join(', ')} | RunOnce ${R?'står':'står ikke'}`);
-    if(R){const m=/^"([^"]+)"\s*(.*)$/.exec(R);ps(`Remove-ItemProperty '${RUN}' -Name '!MAYA-rett' -ErrorAction SilentlyContinue`);ok(`strømmen går ${tekst}: reparasjonen finnes`,!!m&&finnes(m[1]),R);const c=spawn(m[1],m[2].split(' ').filter(Boolean),{cwd:LA,stdio:'ignore'});await Promise.race([new Promise(r=>c.on('exit',r)),vent(15e4)])}
+    if(R){const m=/^"([^"]+)"\s*(.*)$/.exec(R);ok(`strømmen går ${tekst}: reparasjonen finnes`,!!m&&finnes(m[1]),R);const c=spawn(m[1],m[2].split(' ').filter(Boolean),{cwd:LA,stdio:'ignore'});await Promise.race([new Promise(r=>c.on('exit',r)),vent(15e4)]);await vent(1e3);ps(`Remove-ItemProperty '${RUN}' -Name '!MAYA-rett' -ErrorAction SilentlyContinue`)}
     else start('--skjult');
-    await helt(`strømmen går ${tekst}`,er(TIL)?TIL:FRA,{s:40});ok(`${p}: MAYA kommer helt opp`,await til(async()=>{await avslutt();start('--skjult');const q=await side();const v=await q.kjor(OPPE);q.lukk();return v===true},90),state());
-    if(er(FRA)){const q=await side();q.sjekk();q.lukk();fs.rmSync(`${APP}.vent-${p}`,{force:true});ok(`${p}: byttet blir gjort etterpå`,await til(nyMotor,420,1e3),[mapper(),state()]);await til(()=>!runonce(),60)}
+    await helt(`strømmen går ${tekst}`,er(TIL)?TIL:FRA,{s:40});ok(`${p}: MAYA kommer helt opp`,await til(async()=>{await avslutt();start('--skjult');const q=await side();const v=await til(async()=>await q.kjor(OPPE)===true,40,1e3);q.lukk();return v},90),state());
+    ok(`strømmen går ${tekst}: motoren blir ikke valgt bort for alltid`,!state().skallFeil?.includes(TIL)&&!finnes(DIR+'\\skall-feil.txt'),state());
+    if(er(FRA)){const q=await side();q.sjekk();q.lukk();fs.rmSync(`${APP}.vent-${p}`,{force:true});ok(`${p}: byttet blir gjort etterpå`,state().skallFeil?.includes(TIL)||await til(nyMotor,420,1e3),[mapper(),state()]);await til(()=>!runonce(),60)}
   }
 },
 async svikt(){
