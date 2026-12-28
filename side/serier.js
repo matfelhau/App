@@ -23,13 +23,12 @@ function serieBytt(s,y,L,g,n){
 }
 const kv0=y=>y==='alle'?'':y+':';
 function serieValg(){const Y=serieAar(),år=iAar(),v=valgtSerie();if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
-// Et år: kortene med det som mangler til neste nivå, kortets vei i det året, og fjorårets album under det nye.
+// Et år: kortene med det som mangler til neste nivå, og kortets vei i det året. Et år som er over, åpnes i velgeren øverst, og sammenlignes med i år derfra.
 function serieside(y){
-  const nå=iAar(),A=kortSynlig(serieKort(y)),K=A.filter(x=>rang(x.m)!==TOM),B=A.find(x=>x.n===valgt)||K[0]||A[0],før=y===nå&&serieAar().find(a=>a<nå),låst=y<nå,F=før?kortSynlig(serieKort(før)).filter(x=>rang(x.m)!==TOM):[];
+  const nå=iAar(),A=kortSynlig(serieKort(y)),K=A.filter(x=>rang(x.m)!==TOM),B=A.find(x=>x.n===valgt)||K[0]||A[0],før=y===nå&&serieAar().find(a=>a<nå),låst=y<nå;
   const under=låst?'Locked':'';
-  const nytt=F.length&&new Date().getMonth()===0&&new Date().getDate()<8?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:'';
-  return nytt+(A.length?kortvei(A,[],B,y,under):`<section>${hdr('Series '+y,under)}${tomSide('layers',`No ${y===nå?'':y+' '}cards yet`,låst?'No games were tracked that year.':'Play a game for 10 hours to get its card.')}${kortSkjulte(y)}</section>`)+
-  (F.length?`<section>${hdr('Series '+før,'Locked',`<button class="bt" data-do="sammenlign" data-id="${før}">Compare with ${nå}</button>`)}<div class="kg al">${F.map(x=>`<button data-do="album" data-id="${esc(før+'|'+x.n)}">${kort(x,false,før+':')}</button>`).join('')}</div></section>`:'');
+  const nytt=før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:'';
+  return nytt+(A.length?kortvei(A,[],B,y,under):`<section>${hdr('Series '+y,under)}${tomSide('layers',`No ${y===nå?'':y+' '}cards yet`,låst?'No games were tracked that year.':'Play a game for 10 hours to get its card.')}${kortSkjulte(y)}</section>`);
 }
 // Samme dato i begge årene, så januar ikke måles mot et helt år.
 function sammenlign(a){

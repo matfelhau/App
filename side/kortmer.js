@@ -75,7 +75,8 @@ function mVelg(ym){
   return`<div class="kby mvg" role="group" aria-label="Game on the card">${V.map(q=>`<button data-do="mndspill" data-id="${esc(q.n)}" aria-pressed="${q.n===x.n}" aria-label="${esc(vis(q.n))}" title="${esc(vis(q.n))}, ${dur(q.m)}">${ico(q.n)}</button>`).join('')}${L.length>V.length?`<button class="mvm" data-do="mndmer" aria-haspopup="menu">${L.length-V.length} more</button>`:''}</div>`;
 }
 const mndSett=n=>{const ym=mNaa(),før=store.mndvalg,L=samling(ym).filter(x=>x.m>=1);store.mndvalg={...før,[ym]:n};if(L[0]?.n===n)delete store.mndvalg[ym];undone=()=>store.mndvalg=før;save();draw();say(`${vis(n)} is on the ${mNavn(ym)} card.`,true)};
-const kortBunn=y=>{const[kort,L]=maaneder(y),f=ferdige(y,!!L);return kort+(L?`<div class="kto">${L}${f}</div>`:f)};
+// Finished games står bare her når det er noen i det du ser på. «Mark as finished» ligger i menyen til et spill og på Up next.
+const kortBunn=y=>{const[kort,L]=maaneder(y),f=synligFerdig().some(x=>y==='alle'||x.d.startsWith(y))?ferdige(y,!!L):'';return kort+(L&&f?`<div class="kto">${L}${f}</div>`:(L||'')+f)};
 const seAlle=(k,n)=>`<button class="lnk ksa" data-do="ktoalt" data-id="${k}" aria-expanded="${ktoAlt===k}">${ktoAlt===k?'Show fewer':`Show all ${n}`}</button>`;
 function renskKortMer(s){
   if(s.kmnd!==undefined&&s.kmnd!=='ruter')delete s.kmnd;if(s.kskjul!==undefined)s.kskjul=(Array.isArray(s.kskjul)?s.kskjul:[]).filter(x=>typeof x==='string');
