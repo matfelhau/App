@@ -64,8 +64,8 @@ function mcInn(r){
 }
 // Gir true når en verden fortsatt var åpen, så det prøves en gang til.
 async function mcLes(){
-  if(!own||demo||mcLeser||!mcPaa||!MC||playing()||mcApent()||venterPåFil())return true;mcLeser=true;mcFeil=false;soft();
-  try{const r=JSON.parse(await desk.fs.readFile('minecraft:les','utf8'));if(!mcPaa)return false;return mcInn(r)}catch(e){console.warn(e);mcFeil=true;return true}finally{mcLeser=false;soft()}
+  if(!own||demo||mcLeser||!mcPaa||!MC||playing()||mcApent()||venterPåFil())return true;mcLeser=true;const st=store;mcFeil=false;soft();
+  try{const r=JSON.parse(await desk.fs.readFile('minecraft:les','utf8'));if(st!==store||!loaded||!mcPaa)return false;return mcInn(r)}catch(e){console.warn(e);mcFeil=true;return true}finally{mcLeser=false;soft()}
 }
 // Et halvt minutt etter at spillet er lukket, og en gang til etter fem minutter hvis en verden var åpen.
 function mcEtter(e,nå){if(e.n!=='Minecraft'||!own)return;if(!MC)return void mcLast();if(!mcPaa)return;const n=nå-e.lukket;if(!e.mc&&n>=3e4){e.mc=1;mcLes().then(k=>{if(!k)e.mc=2})}else if(e.mc===1&&n>=33e4){e.mc=2;mcLes()}}
@@ -131,8 +131,9 @@ async function mcBruk(){
 }
 const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
 async function mcAv(slett){
+  const st=store;
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;
-  if(slett){await mcTom();store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
+  if(slett&&st===store&&loaded){await mcTom();if(st!==store||!loaded)return;store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
 }
 const mcTom=()=>{MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return mcSkriv()};
 // Slett alt: også verdenene, og bryteren, så ingenting leses før det slås på igjen.
