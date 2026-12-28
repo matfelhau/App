@@ -127,7 +127,7 @@ dialog form,.f{display:grid;gap:14px}dialog form label{display:grid;gap:6px;font
 .pris{font-size:calc(26px*var(--tall,1));line-height:32px;font-weight:600;letter-spacing:-.02em}.kp .v b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stk{display:flex;align-items:center;border:1px solid var(--edge);border-radius:var(--d-hjorne);padding:6px;margin-top:4px}.stk b{flex:1;text-align:center;font-size:16px;font-weight:500}
 .tr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tr b{font-weight:500}
-.kjs{display:flex;gap:10px;margin:16px 0}.kjs .bt{flex:1}
+/* Beskjeden har alltid plassen sin, så knappene ikke hopper når den kommer og går. */.kjbs{min-height:20px;margin:14px 0 12px;font-size:13.5px;line-height:20px}.kjs{display:flex;gap:10px;margin:16px 0}.kjbs+.kjs{margin-top:0}.kjs .bt{flex:1}
 .hl{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.hl:last-child{border:0}.hl>div{flex:1}.hl>div>*{display:block}.hl b{font-weight:500}
 .mini{width:110px;height:28px;display:block;overflow:visible}.mini path{fill:none;stroke:currentColor;stroke-width:1.75;vector-effect:non-scaling-stroke;stroke-linejoin:round}.vg1{width:100%;text-align:left}.vg1:hover b,.vg1[aria-pressed=true] b{color:var(--acc)}
 .r>.lt{padding:0}.lt .t{padding:17px 22px 13px}.lt td:first-child{width:auto}.lt :is(th,td):first-child{width:40%}.lt :is(th,td):nth-child(5){width:20%}:is(.lt .n,.hl)>em{font-style:normal;width:18px;flex:none;color:var(--mut)}.lt .en td{background:color-mix(in srgb,var(--acc) 8%,var(--card))}.lt .ut td{background:light-dark(#fdf1f0,#3a2322)}.lt .ut em{color:light-dark(#b93228,#ff8d82)}.mt{margin-top:26px}
