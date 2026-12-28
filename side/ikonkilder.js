@@ -9,7 +9,7 @@ function ikKilder(n,spill){
 }
 // Første kilde som har svart med et bilde. Den neste spørres først når den forrige er tom, og ingenting hentes fra nettet mens du spiller.
 function ikFra(n,spill){
-  for(const k of ikKilder(n,spill)){const u=ikKilde(k,()=>k.startsWith('ikon:')?ikFil(n,k.slice(5)):k.startsWith('hoyoikon:')?hoyoIkon(k.slice(9)):desk.fs.readFile(k,'utf8'),/^(pr|nett)ikon:/.test(k));if(u)return u;if(u===null)return''}
+  for(const k of ikKilder(n,spill)){const u=ikKilde(k,()=>k.startsWith('ikon:')?ikFil(n,k.slice(5)):k.startsWith('hoyoikon:')?hoyoIkon(k.slice(9)):desk.fs.readFile(k,'utf8'),/^(pr|nett|hoyo)ikon:/.test(k));if(u)return u;if(u===null)return''}
   if(spill)ikHent();return'';
 }
 // Hentes det første ikonet fortsatt, vises en tom flate, ikke et tegn som straks byttes ut.

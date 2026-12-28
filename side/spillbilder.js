@@ -2,7 +2,7 @@
 // store.sider[spill].skift er true eller false når du har valgt om toppbildet skal bytte. Uten valg bytter det når du ikke har valgt et bilde selv.
 const SKT=9e3,SKMIN=3,SKMAKS=5,SKB=new Map,SKFEIL=new Set;let sk={n:'',i:0,t:0},skNaa=null,sgFolger=null;
 // Bildene av spillet, det nyeste først. De ligger også klare for det store bildet, så piltastene går gjennom dem.
-function sgBildene(x){hentSkjerm(3e5);SBT.clear();SBV=sbListe().L.filter(b=>b.n===x.n);SBB=sbBunker(SBV);return SBV}
+function sgBildene(x){hentSkjerm(3e5);SBT.clear();SBV=sbListe().L.filter(b=>b.n===x.n&&(!sgDatoInne||b.t<=Date.now()));SBB=sbBunker(SBV);return SBV}
 const sgSkifter=x=>sgInfo(sideFor(x)).skift??!egetBilde(x);
 // Toppbildet bytter bare mellom bilder som spillet selv, Steam eller Minecraft har lagret. Et bilde fra Windows vises aldri uten at du ber om det.
 function sgSkift(x){
