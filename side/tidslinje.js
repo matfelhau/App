@@ -18,7 +18,7 @@ const tlDager=a=>key(a)===key(Date.now())?[0]:[1,0];
 // Verktøyene som jobbet etter a: {R: stykker [fra, til, prosjekter], n: økter}. Kjøringer under ett minutt er med vilje ikke med, de starter av seg selv.
 function tlAi(a,b){
   const V=new Map;
-  for(const k of tlDager(a)){const dn=key(dayAt(k)),d=store.days[dn],t0=+from(dn);for(const id in d?.akt||{}){const o=d.ak?.[id];if(!o||!Array.isArray(d.akt[id]))continue;const A=loggSlaaI(d.akt[id],300);for(let i=0;i+1<A.length;i+=2){const s=Math.max(a,t0+A[i]*1e3),e=Math.min(b,t0+A[i+1]*1e3);if(e-s<6e4)continue;if(!V.has(id[0]))V.set(id[0],{L:[],I:new Set});V.get(id[0]).L.push([s,e,o[1]||'No folder']);V.get(id[0]).I.add(id)}}}
+  for(const k of tlDager(a)){const dn=key(dayAt(k)),d=store.days[dn],t0=+from(dn);for(const id in d?.akt||{}){const o=d.ak?.[id];if(!o||!Array.isArray(d.akt[id]))continue;const A=loggSlaaI(d.akt[id],300);for(let i=0;i+1<A.length;i+=2){const s=Math.max(a,t0+A[i]*1e3),e=Math.min(b,t0+A[i+1]*1e3);if(e-s<6e4)continue;if(!V.has(id[0]))V.set(id[0],{L:[],I:new Set});V.get(id[0]).L.push([s,e,aiS(o[1])||'No folder']);V.get(id[0]).I.add(id)}}}
   return[...V].map(([v,{L,I}])=>{const R=[];for(const[s,e,w]of L.sort((x,y)=>x[0]-y[0])){const q=R.at(-1);if(q&&s-q[1]<3e5){q[1]=Math.max(q[1],e);q[2].add(w)}else R.push([s,e,new Set([w])])}return{v,R,n:I.size,m:add(R.map(x=>x[1]-x[0]))/6e4}}).sort((x,y)=>x.R[0][0]-y.R[0][0]);
 }
 const tlPc=(a,b)=>tlDager(a).flatMap(k=>{const t0=+dayAt(k);return zbStykker(k).map(z=>({n:z.n,s:t0+z.a*1e3,e:t0+z.b*1e3,m:z.m}))}).filter(z=>z.e>a&&z.s<b).map(z=>z.s<a?{...z,m:z.m*(z.e-a)/(z.e-z.s),s:a}:z);
@@ -31,7 +31,7 @@ function tidslinje(){
   const a=Math.min(pc,forst[0].R[0][0]);if(b-a<6e5)return'';
   const S=[5,10,15,30,60,120].find(s=>(b-a)/6e4/s<=6)||120,X=t=>+((t-a)/(b-a)*100).toFixed(2),T=[];for(let t=new Date(a).setMinutes(0,0,0);t<=b;t+=S*6e4)if(t>=a)T.push(t);
   // Så brede blokker viser navnet og tiden selv. De smalere sier det ved peking.
-  const bred=(s,e)=>(X(e)-X(s))/100*Math.max(200,$('view').clientWidth-330),mel=(s,e)=>`${klok(s)} to ${b-e<9e4?'now':klok(e)}`;
+  const bred=(s,e)=>(X(e)-X(s))/100*Math.max(200,$('view').clientWidth-330),mel=(s,e)=>`${klok(s)} to ${b-e<9e4?'now':klokE({s,e})}`;
   const linjer=T.map(t=>`<s style="left:${X(t)}%"></s>`).join(''),rad=(i,n,u,p,v)=>`<div class="tlrad">${i}<div><b>${n}</b><small>${u}</small></div><p>${linjer}${p}</p><b>${v}</b></div>`;
   const ai=forst.map(({v,R,n,m})=>rad(ayLogo(v),v==='c'?'Claude Code':'Codex',fl(n,'session'),R.map(([s,e,W],j)=>`<i class="tlai" style="left:${X(s)}%;width:${(X(e)-X(s)).toFixed(2)}%" data-tip="${esc([...W].slice(0,3).join(', '))}\n${mel(s,e)}\t${dur((e-s)/6e4)}"></i><span class="tltid" style="left:${X(e)}%;width:${((R[j+1]?X(R[j+1][0]):100)-X(e)).toFixed(2)}%"><u></u><em>${dur((e-s)/6e4)}</em></span>`).join(''),dur(m))).join('');
   const P=tlSamle(tlPc(pc,b),pc,b),alle=new Set(P.flatMap(x=>[...x.P.keys()])),du=P.map(x=>{const n=tlMest(x),R=rank(x.P),t=(x.e-x.s)/6e4,synes=bred(x.s,x.e)>150;return`<i class="tlpc" style="left:${X(x.s)}%;width:${(X(x.e)-X(x.s)).toFixed(2)}%;--q:${dgFarge(n)}" data-tip="${esc(synes?'':vis(n)+'\n')}${mel(x.s,x.e)}${synes?'':`\t${dur(t)}`}${R.length>1?R.slice(0,4).map(([n,m])=>`\n${esc(vis(n))}\t${dur(m)}`).join(''):''}${R.length>4?`\nand ${R.length-4} more`:''}"><u></u>${ico(n)}<span>${esc(vis(n))}<em>${dur(t)}</em></span></i>`}).join('');

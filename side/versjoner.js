@@ -15,7 +15,7 @@ function vlListe(){
 }
 function versjonside(){
   const F=VLOGG.at(-1),her=own&&VLOGG.some(x=>x.v===own.version);
-  return['Version history',`${fl(VLOGG.length,'version')} since ${fmt(F.d,{day:'numeric',month:'long',year:'numeric'})}${her?`. You have ${own.version}`:''}`,`<input class="in" id="vlsok" type="search" placeholder="Search the versions" aria-label="Search the versions" value="${esc(vlSok)}"><div class="ss" role="group" aria-label="Show">${[['','All'],['n','New'],['r','Fixed']].map(([k,n])=>`<button data-do="vlvis" data-id="${k}" aria-pressed="${vlVis===k}">${n}</button>`).join('')}</div>`,`<div class="vlg">${vlListe()}</div>`];
+  return['Version history',`${fl(VLOGG.length,'version')} since ${fmt(F.d,{day:'numeric',month:'long',year:'numeric'})}${her?`. You have ${own.version}`:''}`,`<label class="sfl">${ic('search')}<input class="in" id="vlsok" type="search" placeholder="Find a change" aria-label="Find a change" value="${esc(vlSok)}"></label><div class="ss" role="group" aria-label="Show">${[['','All'],['n','New'],['r','Fixed']].map(([k,n])=>`<button data-do="vlvis" data-id="${k}" aria-pressed="${vlVis===k}">${n}</button>`).join('')}</div>`,`<div class="vlg">${vlListe()}</div>`];
 }
 document.addEventListener('input',e=>{if(e.target.id!=='vlsok')return;vlSok=e.target.value;const g=document.querySelector('.vlg');if(g)g.innerHTML=vlListe()});
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='versjoner'){vlVis='';vlSok='';vlAlle=false}});

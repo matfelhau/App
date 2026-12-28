@@ -1,6 +1,7 @@
 /* Up next: visningene Pictures og Board, bunken med fullførte spill, og at valget av visning huskes. Settes inn foran start.js av build.py. */
 // List, Pictures, Board, Calendar og Year huskes. Live er bare innom.
-const UVALG=['liste','bilder','tavle','kal','aar'];let uvFast='liste';try{const v=localStorage.getItem('altmulig-kovis');if(UVALG.includes(v))koVis=uvFast=v}catch{}
+// Pictures, Board og Year er tatt bort (gjennomgangen 28.12.2026). Var en av dem valgt sist, åpnes List.
+const UVALG=['liste','kal'];let uvFast='liste';try{const v=localStorage.getItem('altmulig-kovis');if(UVALG.includes(v))koVis=uvFast=v}catch{}
 const uvHusk=k=>{if(UVALG.includes(k)){uvFast=k;osHusk('kovis',k)}};
 /* Bunken: de to siste du fullførte, og hvor mange det er. På smal skjerm er den en vanlig knapp ved overskriften. */
 function uvBunke(){

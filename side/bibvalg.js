@@ -20,12 +20,10 @@ function steamId(x){
   const N=navnene(x),k=Object.keys(SETT).find(k=>k.startsWith('Steam:')&&N.includes(likt(SETT[k][1]))),id=k?k.slice(6):'';return BUTIKK.Steam.test(id)&&!BIB.some(e=>e.b==='Steam'&&e.id===id&&e.s!=='borte')?id:'';
 }
 const gbTekst=g=>g<1?'Under 1 GB':`${nf(g)} GB`;
-// Én stripe for alle spillene, og én for hver disk.
+// Én stripe for alle spillene, øverst i Storage. Diskene står under den der.
 function plassFelt(I){
-  const G=I.filter(x=>x.gb>0).sort((a,b)=>b.gb-a.gb),V=G.length>5?G.slice(0,4):G,r=add(G.slice(V.length).map(x=>x.gb)),ulik=ulikeFarger(V.map(sideFor)),D=[...V.map((x,i)=>[x.n,x.gb,ulik[i]]),...(r?[[`${G.length-V.length} others`,r,'var(--ga)']]:[])],K=(info?.disks||[]).filter(d=>d[2]>0);
-  if(!K.length&&D.length<2)return'';
-  const paa=new Set(I.map(x=>/^[a-z]:/i.exec(x.v?.d||'')?.[0].toUpperCase())),V2=K.filter(d=>paa.has(String(d[0]).toUpperCase())),F=(V2.length?V2:K).slice(0,3);
-  return`<div class="bpl">${D.length>1?`<div class="bst" aria-hidden="true">${D.map(d=>`<i style="flex:${d[1]};background:${d[2]}"></i>`).join('')}</div>`:''}<div class="bsf">${D.length>1?D.map(d=>`<span><i style="background:${d[2]}"></i><span class="el">${esc(d[0])}</span><span class="m">${gbTekst(d[1])}</span></span>`).join(''):''}<span class="bsd">${F.map(d=>`<span>${nf(d[1])} GB free on ${esc(d[0])}</span>`).join('')}<button class="lnk" data-do="rydd">Storage</button></span></div></div>`;
+  const G=I.filter(x=>x.gb>0).sort((a,b)=>b.gb-a.gb),V=G.length>5?G.slice(0,4):G,r=add(G.slice(V.length).map(x=>x.gb)),ulik=ulikeFarger(V.map(sideFor)),D=[...V.map((x,i)=>[x.n,x.gb,ulik[i]]),...(r?[[`${G.length-V.length} others`,r,'var(--ga)']]:[])];
+  return D.length<2?'':`<div class="bpl"><div class="bst" aria-hidden="true">${D.map(d=>`<i style="flex:${d[1]};background:${d[2]}"></i>`).join('')}</div><div class="bsf">${D.map(d=>`<span><i style="background:${d[2]}"></i><span class="el">${esc(d[0])}</span><span class="m">${gbTekst(d[1])}</span></span>`).join('')}</div></div>`;
 }
 const butikkNavn=x=>x.v?.b?`<button class="btk" data-do="ibutikk" data-id="${esc(x.id)}" title="Open ${esc(x.v.b==='Steam'?x.n+' in Steam':x.v.b)}">${x.v.b}</button>`:'';
 const sistTekst=x=>x.sist?spillDag(x):x.min>=1?'Before MAYA':'Never played';
@@ -38,7 +36,7 @@ function bibside(){
   // Passer det du skriver bare til et forslag, blir spillene stående til du har valgt.
   if(q&&!S.length&&forsl)S.push(...[...L].sort(BIBSORT[bsort]).filter(x=>!filt||bfTreff(x)));
   bkVist=false;const vegg=['vegg','aar'].includes(bform)&&!skj,grp=skj||q?'':bgNaa(),T=osToppen(I),px=!vegg&&bpan?finnSpill(bpan):null,lukket=!T.length;if(bpan&&!px&&!vegg)bpan='';const gb=add(I.map(x=>x.gb)),ukjent=I.some(x=>!x.gb),spilt=A.some(x=>x.min>=1);VIST=new Map([...A,...SK.map(s=>s.x)].map(x=>[x.id,x]));
-  const under=L.length?`${skj?fl(L.length,'hidden game'):I.length?fl(I.length,'installed game'):fl(L.length,'game')}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place',topp=btUka()||(lukket?'':osTopp(T));
+  const under=L.length?`${skj?fl(L.length,'hidden game'):I.length?fl(I.length,'installed game'):fl(L.length,'game')}`:own&&child&&!bibKlar?'Looking for your games':'Every game in one place',topp=lukket||osRegel==='week'?'':osTopp(T);
   // Delene: festet, gruppene eller resten, ferdige og avinstallerte. Ved søk og filter er alt samlet.
   const F=synligFerdig().map(f=>likt(f.n)),hele=q||skj||filt,delt=!hele&&(!grp||grp==='hyller'),P=!hele?S.filter(x=>festPlass(x)>=0).sort((a,b)=>festPlass(a)-festPlass(b)):[],borte=x=>x.s==='ikke'||x.s==='borte',HY=grp==='hyller'?hyller().map(h=>[h,S.filter(x=>hyPaa(h,x))]).filter(g=>g[1].length||!filt):[],paaH=x=>HY.some(g=>g[1].includes(x)),
     U=!hele?S.filter(x=>!P.includes(x)&&!paaH(x)&&borte(x)):[],E=delt?S.filter(x=>!P.includes(x)&&!paaH(x)&&!U.includes(x)&&hørerTil(F,x)>=0):[],R=S.filter(x=>!P.includes(x)&&!U.includes(x)&&!E.includes(x)&&!paaH(x)),TI=btid&&!skj&&!q&&!vegg?btDel(S):null,TU=TI&&!filt?TI.R.filter(borte):[],TR=TI?TI.R.filter(x=>!TU.includes(x)):[],GR=grp&&grp!=='hyller'?bgGrupper(R):[],vis=alleBib||hele?R:R.slice(0,30),t=add(U.map(x=>x.min)),hit=`<div class="festhit fhr" data-festhit>${ic('pin')}Drop here to pin it first</div>`,
@@ -53,10 +51,10 @@ function bibside(){
       borte:U.length?[bdHode('borte',fl(U.length,'game')+(t>=60?`, ${heleTimer(t)} kept`:'')),bibRute(U,{lite:true,spilt:bform==='liste'&&spilt})]:null},!!hele);
   const velger=`<div class="ss ikk" role="group" aria-label="Layout">${[['kort','layout-grid','Grid'],['liste','list','List'],['vegg','layout-dashboard','Wall'],['aar','calendar','Year']].map(([k,i,n])=>`<button data-do="bform" data-id="${k}" aria-pressed="${(vegg?bform:['vegg','aar'].includes(bform)?'kort':bform)===k}" aria-label="${n}" title="${n}">${ic(i)}</button>`).join('')}</div>`,
     filter=`<button class="bt bfkn${bfAntall()?' paa':''}" data-do="bfapne" aria-haspopup="dialog" aria-expanded="${bfAapen()}">${ic('sliders')}Filter${bfAntall()?`<b>${bfAntall()}</b>`:''}</button>`,noe=filt||q,brikker=filt?`<span class="bfks">${bfMerker().map(([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`).join('')}</span>`:'',antall=noe&&!(q&&forsl)?`${nf(S.length)} of ${fl(L.length,'game')}${brikker}<button class="lnk" data-do="bfnull">Show all</button>`:'';
-  // Toppen er den samme i alle visningene og med alle filtre: det store feltet, tallene, søket, knappene og lagringen. Bare spillene under bytter.
+  // Toppen vises bare når du har valgt et spill for den, for uka er tatt bort (Mathias 28.12.2026). Den er den samme i alle visningene og med alle filtre: det store feltet, tallene, søket, knappene og lagringen. Bare spillene under bytter.
   const ctl=A.length||SK.length?`<div class="ctl">${bfSok(A)}${skj?'<button class="bt bfkn" data-do="bfnull">Back to your games</button>':filter+btKnapp(vegg)}<button class="bt bfso" data-do="bgmeny" aria-haspopup="menu" ${vegg?'disabled data-tip="The biggest comes first here"':''}>${BGSORT.find(s=>s[0]===bsort)[1]}${ic('chevron-down')}</button>${velger}</div>`:'';
   let inn=ruter;if(vegg){const V=noe?S:A,[a,b,c,d]=bform==='aar'?baAaret(V):osVeggen(V);inn=V.length||!noe?`<div class="bvh">${hdr(a,b,`<div class="ctl">${c}</div>`)}</div>${d}`:ruter}
-  const midt=`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${plassFelt(I)}${inn}${hele||vegg?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button>`:''}</span></p>`}</section>`;
+  const midt=`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${inn}${hele||vegg?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button>`:''}</span></p>`}</section>`;
   return['Games',under,spillFaner(),topp+steamRad()+(px?`<div class="bpv"><div class="bpi">${midt}</div>${bpanel(px)}</div>`:midt)];
 }
 // Programmer du har brukt, som ikke er regnet som spill ennå.
@@ -65,7 +63,7 @@ function manglerSkjema(){
   const L=[...T].filter(([n])=>has(store.apps,n)&&!['Spill',HIDE].includes(catOf(n))).sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0],'en'));
   $('dlg').innerHTML=`<form id="mgf"><h2>Add a game</h2><p class="m">Programs you have used that aren’t in Games yet</p>${L.length?`<div class="mgl" tabindex="0">${L.map(([n,k])=>`<label><input type="checkbox" value="${esc(n)}">${ico(n)}<span><b class="el">${esc(vis(n))}</b><span class="m">Used ${lav(near(-until(k)))}</span></span></label>`).join('')}</div>`:empty('Nothing to add yet. Start the game once, and it shows up here.')}<div class="end"><button type="button" class="bt" data-do="close">${L.length?'Cancel':'Close'}</button>${L.length?'<button class="bt bk" id="mgk" disabled>Add</button>':''}</div></form>`;
   const V=()=>[...$('mgf').querySelectorAll(':checked')].map(e=>e.value);$('mgf').onchange=()=>{const n=V().length;$('mgk').disabled=!n;$('mgk').textContent=n?`Add ${fl(n,'game')}`:'Add'};
-  $('mgf').onsubmit=e=>{e.preventDefault();const N=V();if(!N.length)return;const før=N.map(n=>[n,store.apps[n]]);for(const n of N)store.apps[n]={...store.apps[n],c:'Spill',u:1};undone=()=>før.forEach(([n,a])=>store.apps[n]=a);save();$('dlg').close();draw();say(N.length>1?`${fl(N.length,'game')} added.`:`${vis(N[0])} is in Games.`,true)};
+  $('mgf').onsubmit=e=>{e.preventDefault();const N=V();if(!N.length)return;const før=N.map(n=>[n,store.apps[n]]);for(const n of N)store.apps[n]={...store.apps[n],c:'Spill',u:1};const ny=N.flatMap(oktFraFoer);undone=()=>{oktTilbake(ny);før.forEach(([n,a])=>store.apps[n]=a)};save();$('dlg').close();draw();say(N.length>1?`${fl(N.length,'game')} added.`:`${vis(N[0])} is in Games.`,true)};
   $('dlg').showModal();
 }
 const BVDO={

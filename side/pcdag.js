@@ -39,7 +39,8 @@ function pcVanlig(f){
   let s=0;for(let i=1;i<9;i++)s+=span(e+n-1+7*i,e+7*i,f);const v=s/8,m=span(e+n-1,e,f);if(v<1&&m<1)return null;
   return{v,m,n,ord:Math.abs(m-v)<Math.max(20,v*.15)?'Usual':m<v?'Low':'High'};
 }
-const pcOrd=f=>{const u=pcVanlig(f);return u?`<b class="ovl ${u.ord==='Low'?'lav':u.ord==='High'?'hoy':''}" tabindex="0" data-tip="${esc(`${u.n===7?'A usual week':u.n===1?'A usual day like this':`Usual for these ${u.n} days`}\t${dur(u.v)}\nThis time\t${dur(u.m)}${pB()?'':'\nToday is not counted yet'}`)}">${u.ord}</b>`:''};
+// Ordet «Low», «Usual» eller «High» er tatt bort (gjennomgangen 28.12.2026). pcVanlig regner det fortsatt ut.
+const pcOrd=()=>'';
 /* ---------- Knappene for perioden ---------- */
 const PCPER=[['uke','This week'],['forrige','Last week']];
 const pcPeriode=()=>`<span class="pcper"><span class="ss" role="group" aria-label="Period">${PCPER.map(([v,t])=>`<button data-do="perfast" data-id="${v}" aria-pressed="${peri?.v===v}" ${fastPeri(v)?'':sperret(t,fastHvorfor())}>${t}</button>`).join('')}<button data-do="per" data-id="7" aria-pressed="${!peri&&per===7}">Last 7 days</button></span>${period(peri?!PCPER.some(x=>x[0]===peri.v):per!==7)}</span>`;

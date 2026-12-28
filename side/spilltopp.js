@@ -7,7 +7,7 @@ function sgLinje(x){
 // Øktene den dagen. Var det pause midt i, står hver for seg.
 function sgLinjeTip(x){
   const k=x.sist?key(x.sist):'',L=k?store.sess.filter(s=>s.m>=1&&key(s.s)===k&&s.n===sideFor(x)).sort((a,b)=>a.s-b.s):[];if(!L.length)return'';
-  const naar=s=>`${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}`;return` role="button" tabindex="0" data-do="sgdag" data-id="${k}" data-tip="${esc([fmt(from(k),{weekday:'short',day:'numeric',month:'short'}),...L.slice(-8).map(s=>`${naar(s)}\t${dur(s.m)}`)].join('\n'))}"`;
+  const naar=s=>`${klok(s.s)} to ${pagar(s)?'now':klokE(s)}`;return` role="button" tabindex="0" data-do="sgdag" data-id="${k}" data-tip="${esc([fmt(from(k),{weekday:'short',day:'numeric',month:'short'}),...L.slice(-8).map(s=>`${naar(s)}\t${dur(s.m)}`)].join('\n'))}"`;
 }
 // Spilles det nå, står Play ikke her.
 function sgTopp(x){

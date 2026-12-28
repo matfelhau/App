@@ -14,7 +14,7 @@ function bossKort(x,stor=false){
 }
 function bossSeiersfelt(x){
   const [n,t]=x.slag||[];
-  return `<div class="ukbossseier">${bossKort(x,true)}<div><h2>You beat ${bossNavnet(x.id)}</h2>${n?`<div class="ukbossslag">${bossIkon(n)}<span class="el">${esc(vis(n))}<small>Final hit, ${bossKl(t)}</small></span></div>`:''}<button class="bt" data-do="bosskort">See the card</button></div></div>`;
+  return `<div class="ukbossseier">${bossKort(x,true)}<div><h2 class="ukbossvant">You beat ${bossNavnet(x.id)}</h2>${n?`<div class="ukbossslag">${bossIkon(n)}<span class="el">${esc(vis(n))}<small>Final hit, ${bossKl(t)}</small></span></div>`:''}<button class="bt" data-do="bosskort">See the card</button></div></div>`;
 }
 // De åtte siste vises først, og alle seirene ligger bak knappen.
 let bossAlle=false;
@@ -36,7 +36,7 @@ function bossSide(r=bossSjekk()){
   const rad=([n,m])=>`<div>${n===null?ic('gamepad-2'):bossIkon(n)}<span class="el">${n===null?(L.length-5)+(L.length===6?' other':' others'):esc(vis(n))}</span><b>${nf(Math.round(m))}</b><i class="ukbosslinje"><u style="width:${100*m/maks}%"></u></i></div>`;
   const halv=liv<=50;
   return `<div class="ukboss" style="background-image:var(--boss-${r.id}-${halv?'halv':'stor'});--b:${halv?'linear-gradient(90deg,#ff3846,#ffa24c)':'linear-gradient(90deg,#00b7ed,#77f0ff)'}">
-    ${!liv?bossSeiersfelt(r.hist.at(-1)):`<h2>${bossNavnet(r.id)}</h2>${sv?`<div class="ukbosssv">Weak to <b>${ic(ikon)}${sv}</b></div>`:''}
+    ${!liv?bossSeiersfelt(r.hist.at(-1)):`<h2 class="bto">${bossNavnet(r.id)}</h2>${sv?`<div class="ukbosssv">Weak to <b>${ic(ikon)}${sv}</b></div>`:''}
     ${L.length?`<div class="ukbosssl"><h3>Last hits</h3>${r.treff.slice(0,4).map(treff).join('')}</div>`:''}
     <div class="ukbossliv"><p><b>${nf(Math.ceil(r.igjen))}</b> of ${nf(Math.round(r.liv))} left<em>Day ${dag}</em></p><div class="ukbossba"><i style="width:${liv}%"></i><u style="left:${liv}%;width:${siste}%"></u><s></s></div></div>`}
     </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length?`<button class="bt" data-do="bosslag" ${playing()?sperret('Change','Close the game to change your team.'):''}>Change</button>`:''}</div>
