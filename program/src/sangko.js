@@ -2,7 +2,7 @@
 // Lenken til en sang finnes hos ListenBrainz ut fra artist, album og navn. Når du hørte på den, sendes aldri.
 // MAYA åpner én sang om gangen og ser på det Windows sier om musikken for å vite når den neste skal i gang. Ingenting åpnes mens et spill er foran.
 module.exports=d=>{
-  const{fs,path,ARTDIR,nettJson,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:3e3,...d.tid};
+  const{fs,path,ARTDIR,nettJson,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:3e3,stille:2500,venter:4e3,titt:40,...d.tid};
   const vask=s=>String(s||'').replace(/[\r\n]+/g,' ').trim(),lik=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')||String(s||'').toLowerCase().trim();
   const GJEST=/\s*[([](?:feat\.?|ft\.?|with)\s+([^)\]]+)[)\]]/i,ren=t=>t.replace(GJEST,'').trim(),kort=t=>ren(t).replace(/\s+[-–]\s+(?:\d{4}\s+)?(?:remaster(?:ed)?|single version|radio edit|original mix|deluxe).*$/i,'').trim();
   const nokkel=s=>lik(s.a)+'|'+lik(s.t);
@@ -43,17 +43,23 @@ module.exports=d=>{
     const s=k.L[k.i];si('finner');let I;haster++;try{I=kjent(s)||await finn(s)}catch(e){if(K===k)slutt(e.message==='SPILL'?'spill':'nett');return}finally{haster--}
     if(K!==k||k.L[k.i]!==s)return;if(d.spiller())return slutt('spill');
     if(!I.length){k.hopp++;if(k.L.length===1||k.i+1>=k.L.length)return slutt(k.L.length===1||k.hopp===k.L.length?'ukjent':'ferdig');k.i++;return start(k)}
-    k.I=I;k.prøvd=0;await aapne(k);
+    k.I=I;k.prøvd=0;d.trykk?.('husk');await aapne(k);
   }
-  async function aapne(k){const m=d.mus();k.før=m?.t?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.trykt=0;k.gang=0;k.kald=!økt(m);k.til=Date.now()+(k.kald?T.kald:T.vent);k.fra=Date.now();si('aapnet',{kald:k.kald});await lenken(k)}
+  async function aapne(k){const m=d.mus();k.før=m?.t?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.trykt=0;k.gang=0;k.kald=!økt(m);k.til=Date.now()+(k.kald?T.kald:T.vent);k.fra=Date.now();si('aapnet',{kald:k.kald});await lenken(k);if(K===k)k.til=Math.max(k.til,Date.now()+(k.kald?T.kald:T.vent)/2)}
   // Var Spotify lukket, åpner den ofte bare forsiden første gang. Da åpnes lenken en gang til når den er klar, høyst to ganger, og aldri etter at sangen er hørt.
-  const økt=m=>!!m&&['spiller','pause'].includes(m.s);async function lenken(k){k.gang++;k.sist=Date.now();await d.apne('spotify:track:'+k.I[k.prøvd]).catch(()=>{})}
+  const økt=m=>!!m&&['spiller','pause'].includes(m.s);const til=async(ms,sant)=>{const s=Date.now()+ms;while(!sant()&&Date.now()<s)await new Promise(r=>setTimeout(r,T.titt))};
+  // Spiller Spotify noe fra før, viser lenken bare siden til sangen, og den gamle sangen fortsetter. Derfor pauses den først. Prøvd mot ekte Spotify 28.12.2026: 0 av 4 uten pause, 7 av 7 med.
+  async function lenken(k){
+    if(k.åpner)return;k.åpner=true;k.gang++;const s=k.L[k.i],ute=()=>K!==k||d.spiller();
+    try{await til(T.venter,()=>ute()||d.mus()?.s!=='venter');if(!ute()&&d.mus()?.s==='spiller'){d.trykk?.('pause');await til(T.stille,()=>ute()||d.mus()?.s!=='spiller')}
+      if(ute()||k.L[k.i]!==s)return;k.kald=!økt(d.mus());await d.apne('spotify:track:'+k.I[k.prøvd],k.kald).catch(()=>{})}finally{k.sist=Date.now();k.åpner=false}
+  }
   const videre=()=>{const k=K;if(k.i+1>=k.L.length)return slutt('ferdig');k.i++;k.I=null;start(k)};
   function tikk(){
-    const k=K;if(!k)return;if(d.spiller())return slutt('spill');if(!k.I)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
+    const k=K;if(!k)return;if(d.spiller())return slutt('spill');if(!k.I||k.åpner)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
     if(her&&samme(m,s)&&(m.s==='spiller'||k.hørt)){
       const p=(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0),rest=m.d>0?m.d-p:1/0;
-      if(!k.hørt){k.hørt=true;if(k.prøvd){husk()[nokkel(s)]={i:[k.I[k.prøvd],...k.I.filter((_,i)=>i!==k.prøvd)],d:Date.now()};lagre()}si('spiller');if(k.L.length===1)return slutt('spiller')}
+      if(!k.hørt){k.hørt=true;d.trykk?.('minimer');if(k.prøvd){husk()[nokkel(s)]={i:[k.I[k.prøvd],...k.I.filter((_,i)=>i!==k.prøvd)],d:Date.now()};lagre()}si('spiller');if(k.L.length===1)return slutt('spiller')}
       // Rett før slutten, eller når Spotify har stoppet på slutten, er det neste sin tur. Står sangen på null etter å ha vært nær slutten, er den også ferdig.
       if(m.s==='spiller'?rest<=.9:rest<=3||k.rest<=4&&p<1)return videre();if(m.s==='spiller')k.rest=rest;return;
     }
@@ -84,7 +90,6 @@ module.exports=d=>{
     SKRIV:{
       'sangforhand:':t=>{if(d.spiller())return false;forhand(JSON.parse(t).slice(0,150).map(sang).filter(Boolean));return true},
       'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t),
-      'spotifyklar:':async()=>d.spiller()?false:!!await d.klar?.(),
       // En hel spilleliste som ligger i Spotify. Den går av seg selv, også mens du spiller.
       'spotifyliste:':async t=>{if(!/^[A-Za-z0-9]{22}$/.test(t))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');await d.apne('spotify:playlist:'+t);return true}},
     // Navnene er borte når musikkhistorikken slettes.
