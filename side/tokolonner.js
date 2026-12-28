@@ -10,7 +10,7 @@ const TKMINST=1000,tkSider=k=>{const S=TKDELER.find(d=>d[0]===k)[3];return mrAll
 // Øktene dine under AI, gruppert på prosjekt: de som venter eller jobber først, så de du brukte sist. Listen gjentar aldri tittelen, fanene eller tallene fra siden.
 const TKPRIKK={vent:['tkpv','Needs you'],jobb:['tkpj','Working'],tur:['tkpt','Your turn'],stopp:['tkps','Stopped']};
 function tkOkter(){
-  const P=new Map;for(const r of[...(AINAA?.L||[])].filter(r=>!ayFast(r)).sort((a,b)=>b.e-a.e)){const w=aiW2(r.id)||'';if(!P.has(w))P.set(w,[]);P.get(w).push([r,aiKol(r)])}
+  const P=new Map;for(const r of[...(AINAA?.L||[])].filter(r=>!ayFast(r)&&!aiSkjult(r)).sort((a,b)=>b.e-a.e)){const w=aiW2(r.id)||'';if(!P.has(w))P.set(w,[]);P.get(w).push([r,aiKol(r)])}
   const vekt=s=>s==='vent'?2:s==='jobb'?1:0,mest=L=>Math.max(...L.map(o=>vekt(o[1])));return[...P].sort((a,b)=>mest(b[1])-mest(a[1])).slice(0,6).map(([w,L])=>[w,[...L].sort((a,b)=>vekt(b[1])-vekt(a[1])).slice(0,4)]);
 }
 const tkUnder=k=>k!=='ai'?'':tkOkter().map(([w,L])=>`<h6 class="el">${aiNavn(w)}</h6>${L.map(([r,s])=>`<a class="tka" href="#ai/${r.id}" data-nk="ai-${r.id}" ${sideNavn===r.id||location.hash==='#ai/'+r.id?'aria-current="page"':''} aria-label="${aiTit(r)}. ${TKPRIKK[s][1]}"><i class="tkp ${TKPRIKK[s][0]}"></i><span class="el">${aiTit(r)}</span></a>`).join('')}`).join('');
