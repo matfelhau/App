@@ -37,7 +37,7 @@ let sisteSide=sistSide();const huskSide=()=>{try{const s=PAGES.find(p=>p[0]===pa
 const startSide=()=>{if(location.protocol!=='app:'||location.hash)return;const h=faStart()||husk()&&sisteSide;if(h)history.replaceState(null,'','#'+h)};
 /* ---------- Slett bare noe ---------- */
 // Fjerner alt som er målt på spillene og programmene i N fra s. Det du har laget selv, som snarveier og «finished», blir stående.
-function slettMaalt(s,N){
+function slettMaalt(s,N){bibGlemTid();
   const S=new Set(N),uten=o=>{if(o&&typeof o==='object')for(const n of N)if(has(o,n))delete o[n]};
   for(const d of Object.values(s.days||{})){if(!d?.a)continue;for(const n of N){if(!has(d.a,n))continue;const T=has(d.t||{},n)?d.t[n]:null,H=Array.isArray(d.h)?d.h:[],sum=add(H.map(x=>x||0));H.forEach((x,i)=>{H[i]=Math.max(0,x-(T?T[i]||0:sum?d.a[n]*x/sum:0))});delete d.a[n]}uten(d.t);uten(d.mp)}loggSlett(s,uten,N);
   s.sess=(s.sess||[]).filter(x=>!S.has(x?.n));for(const k of['foer','haand','mester','selgved','kjopved','mandag','autosist','kjopregel'])uten(s[k]);fnSlett(s,uten);inSlett(s,S);ulSlett(s,S);if(S.has(s.maya?.f?.[0]))delete s.maya;uten(s.varselMinne?.r);if(Array.isArray(s.steam))s.steam=s.steam.filter(n=>!S.has(n));if(Array.isArray(s.market)){s.market=s.market.filter(h=>!S.has(h[1]));mkKvitt(s)}
