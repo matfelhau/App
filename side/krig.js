@@ -243,7 +243,7 @@ function spiltIMaaneden(m,nr){
 }
 // Kalles når spill lukkes og ved ny dato, aldri i tegnesløyfen.
 function sjekk(naa=Date.now()){
-  if(playing()){sistSvar=null;return null}
+  if(playing()&&!(typeof demo!=='undefined'&&demo)){sistSvar=null;return null}
   const dato=key(naa),m=dato.slice(0,7),nr=+dato.slice(-2),skj=skjulteNavn();
   let b=store.krig;
   if(m<=b?.hist.at(-1)?.m||b?.m>m||b?.m===m&&b.dager?.length>nr)return null;
