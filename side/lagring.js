@@ -54,11 +54,14 @@ function reddOkter(d,K){
   const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
   if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
 }
+// Et helt felt som har skiftet form, som en liste som er blitt en tekst, er skadet. Kopien sier hva det skal være. Uten dette ble feltet tømt uten at du fikk vite det.
+const feltForm=v=>Array.isArray(v)?'L':erObj(v)?'O':'',feltSkadet=(d,K)=>Object.keys(K||{}).filter(k=>k!=='days'&&k!=='sess'&&k!=='apps'&&d[k]!==undefined&&d[k]!==null&&feltForm(K[k])&&(Array.isArray(K[k])?K[k].length:Object.keys(K[k]).length)&&feltForm(d[k])!==feltForm(K[k]));
 async function load(){
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=t===null?null:tolk(t),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
-  if(d&&!helFil(d)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;reddDager(d.days,K?.days);reddOkter(d,K);reddApps(d,K);reddMus(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
+  if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
+  if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddOkter(d,K);reddApps(d,K);reddMus(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
   else if(d)await kopier(d);
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
