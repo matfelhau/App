@@ -61,14 +61,18 @@ function veVelkomst(c,pass){
   if(pass.length>(v.vist||0)){veHilsen={v,n:pass.length};v.vist=pass.length;dirty=true}
   if(veHilsen?.v!==v||veHilsen.n!==pass.length)return;
   const a=pass.at(-1),topp=c.closest('.vetopp');
-  topp.insertAdjacentHTML('beforeend',`<div class="vebrev" role="dialog" aria-labelledby="vehei"><div>${veStempel(a)}<h3 id="vehei">Welcome to ${esc(a.land)}</h3><p>Place ${pass.length} of ${veSteder.length}</p><button class="bt" data-do="vehele">See the passport</button></div></div>`);
+  topp.insertAdjacentHTML('beforeend',`<div class="vebrev" role="dialog" aria-labelledby="vehei"><div><button class="lx" data-do="vefarvel" aria-label="Close">✕</button>${veStempel(a)}<h3 id="vehei">Welcome to ${esc(a.land)}</h3><p>Place ${pass.length} of ${veSteder.length}</p><button class="bt" data-do="vehele">See the passport</button></div></div>`);
   const brev=topp.lastElementChild;
   for(const el of topp.children)if(el!==brev)el.inert=true;
-  const lukk=()=>{veHilsen=null;draw();$('vekart')?.focus({preventScroll:true})};
-  brev.onclick=e=>{if(e.target===brev)lukk()};
-  brev.onkeydown=e=>{if(e.key==='Escape')lukk()};
-  brev.querySelector('button').focus({preventScroll:true});
+  brev.onclick=e=>{if(e.target===brev)veFarvel()};
+  // Etter at siden er ferdig tegnet, ellers tar fanen du trykket på, fokus tilbake.
+  queueMicrotask(()=>brev.isConnected&&brev.querySelector('.bt').focus({preventScroll:true}));
 }
+const veFarvel=()=>{veHilsen=null;draw();$('vekart')?.focus({preventScroll:true})};
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||$('dlg').open||!document.querySelector('.vebrev'))return;
+  e.preventDefault();e.stopPropagation();veFarvel();
+},true);
 function veEtter(){
   const c=$('vekart');if(!c||!veSide)return;
   const {t,pass,V}=veSide;
@@ -76,4 +80,4 @@ function veEtter(){
   if(veSpiller()){if(veSide.kart)c.parentElement.replaceWith(veSide.kart);return}
   veSide.kart=c.parentElement;veGlobus(c,t,pass);veVelkomst(c,pass);
 }
-const VEDO={vezoom:f=>$('vekart')?.zoom?.(+f),vehele:()=>{veHilsen=null;veValg='pass';draw();const h=document.querySelector('.vewpas');h?.scrollIntoView({block:'start'});h?.querySelector('button')?.focus({preventScroll:true})},vepass:()=>{veHilsen=null;veValg=veValg==='pass'?'':'pass';draw()},veidag:()=>{veDag='';veUtsnitt=null;draw()},venorge:()=>{veValg=veValg==='norge'?'':'norge';draw();document.querySelector('.veien')?.scrollIntoView({block:'center'})}};
+const VEDO={vefarvel:veFarvel,vezoom:f=>$('vekart')?.zoom?.(+f),vehele:()=>{veHilsen=null;veValg='pass';draw();const h=document.querySelector('.vewpas');h?.scrollIntoView({block:'start'});h?.querySelector('button')?.focus({preventScroll:true})},vepass:()=>{veHilsen=null;veValg=veValg==='pass'?'':'pass';draw()},veidag:()=>{veDag='';veUtsnitt=null;draw()},venorge:()=>{veValg=veValg==='norge'?'':'norge';draw();document.querySelector('.veien')?.scrollIntoView({block:'center'})}};

@@ -93,6 +93,9 @@ function vePrøve(n){
         }
         a.equal(await p.evaluate(()=>window.veIgjen()),23);a.equal(await p.locator('.vebrev').count(),0);
         await opp();await vis('velkommen');await p.click('#vehei');a.equal(await p.locator('.vebrev').count(),1);
+        // Esc virker også når fanen har fokus, og ✕ lukker
+        await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Escape');a.equal(await p.locator('.vebrev').count(),0);
+        await opp();await vis('velkommen');await p.click('.vebrev .lx');a.equal(await p.locator('.vebrev').count(),0);await opp();await vis('velkommen');
         await p.locator('.vebrev').click({position:{x:4,y:4}});a.equal(await p.locator('.vebrev').count(),0);
         a.equal(await p.locator('.vews.alle').count(),0);a.equal(await p.evaluate(()=>window.veIgjen()),23);
         a.equal(await p.locator('.vebrev').count(),0);
