@@ -57,7 +57,7 @@ function adBruk(){if(!adKan()||document.hidden)return;if(!adVist){adVist=true;lo
 document.addEventListener('visibilitychange',()=>{if(document.hidden){adVist=false;adSide=''}else adBruk()});addEventListener('hashchange',()=>setTimeout(adBruk));
 document.addEventListener('input',e=>{if(e.target.id!=='q')return;const v=!!e.target.value.trim();if(v&&!adSok&&adKan()){loggPluss(adMy(),'q',1);dirty=true}adSok=v});
 const adSnarvei=()=>{if(adKan()){loggPluss(adMy(),'n',1);dirty=true}},adSpilt=id=>{if(!adKan())return;loggPluss(adMy(),'k',1);loggPluss(store.klspilt||={},id,1);dirty=true};
-setTimeout(adBruk,2e3);setInterval(()=>{adBruk();adMerke();adKlipp();adFormue()},6e4);
+setTimeout(adBruk,2e3);setInterval(()=>hverFor(()=>adBruk(),()=>adMerke(),()=>adKlipp(),()=>adFormue()),6e4);
 /* ---------- Rens, nytt navn og sletting ---------- */
 function adRens(s){
   const tall=o=>{for(const k in o)if(!adNr(o[k]))delete o[k];return o};
