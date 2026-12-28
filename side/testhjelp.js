@@ -8,7 +8,8 @@
 const ro=p=>p.evaluate(()=>new Promise(r=>{let n=0;const f=()=>{const o=new IntersectionObserver(()=>{o.disconnect();++n<2?f():r()});o.observe(document.documentElement)};f()}));
 // Setter begge delene på siden. Skal stå rett før p.clock.install.
 function rolig(p){
-  const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
+  // Med klokka stoppet viser også performance.now() det samme hele tiden. Prøver som måler fart, må bruke __ekteTid().
+  const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
   for(const n of['click','hover','setViewportSize']){const f=p[n].bind(p);p[n]=async(...a)=>{const v=await f(...a);await ro(p);return v}}
   // Det som nettopp ble skrevet i localStorage, var av og til borte når siden ble lastet på nytt med en gang.
   const om=p.reload.bind(p);p.reload=async(...a)=>{await new Promise(r=>setTimeout(r,150));const v=await om(...a);await ro(p);return v};
@@ -17,4 +18,6 @@ function rolig(p){
 }
 // Venter til f gir noe sant, og lar klokka gå steg ms om gangen. For det som er ferdig når siden har hentet eller regnet ut noe, og ikke etter en fast tid.
 const til=async(p,f,{steg=50,ganger=100}={})=>{for(let i=0;i<ganger;i++){const v=await f();if(v)return v;await p.clock.runFor(steg);await ro(p)}return f()};
-module.exports={ro,rolig,til};
+// Drar med musa. Nettleseren sier først fra om hvor det slippes etter to bevegelser over målet, og på en travel maskin rakk ikke dragTo alltid det.
+const dra=async(p,fra,til)=>{await fra.hover();await p.mouse.down();await til.hover();await ro(p);await til.hover({position:{x:12,y:12}});await ro(p);await til.hover();await ro(p);await p.mouse.up();await ro(p)};
+module.exports={ro,rolig,til,dra};
