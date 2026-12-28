@@ -4,8 +4,14 @@ try{ Set-DisplayResolution -Width 1920 -Height 1080 -Force }catch{ Write-Host "s
 function Ok($n,$c,$x=''){ if($c){Write-Host "::notice::ok $n $x"}else{$script:feil++;Write-Host "::error::FEIL $n $x"} }
 function Bilde($n){ Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $m=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD\bilder\$n.png") }
 $pr=Start-Process notepad -PassThru; Start-Sleep 2
+# Mikrofonen: Windows foerer selv naar et program brukte den. Her later tre programmer som de har gjort det.
+$mk='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged'; $ft=(Get-Date).ToFileTimeUtc()
+foreach($r in @('C:#altmulig#prat.exe',($ft-6000000000),($ft-3000000000)),@('C:#Windows#notepad.exe',($ft-6000000000),0),@('C:#altmulig#lukket.exe',($ft-6000000000),0)){ $q="$mk\$($r[0])"; New-Item $q -Force | Out-Null; New-ItemProperty $q LastUsedTimeStart -PropertyType QWord -Value $r[1] -Force | Out-Null; New-ItemProperty $q LastUsedTimeStop -PropertyType QWord -Value $r[2] -Force | Out-Null }
 $ut=@(cmd /c 'node maling.js 2>feil.txt'); Stop-Process $pr -ErrorAction SilentlyContinue
 $m=@($ut | ForEach-Object { try{$_ | ConvertFrom-Json}catch{} }); foreach($k in 't','f','i','a','s'){ $e=$m | Where-Object k -eq $k | Select-Object -Last 1; Ok "maling $k" ($null -ne $e) (($e | ConvertTo-Json -Compress -Depth 5) -replace '(.{260}).*','$1') }
+$in=$m | Where-Object k -eq 'i' | Select-Object -Last 1; $inx=($in | Select-Object bt,net,mic,cam | ConvertTo-Json -Compress -Depth 5); $msn=[DateTimeOffset]::Now.ToUnixTimeMilliseconds()
+Ok 'naar Windows startet sist' ($in.bt -gt ($msn-864000000) -and $in.bt -lt $msn) $inx; Ok 'trafikken paa nettverkskortet' (@($in.net).Count -ge 1 -and @($in.net)[0].d -gt 0 -and @($in.net)[0].u -gt 0) $inx
+$mic=@($in.mic); $prat=$mic | Where-Object n -eq 'prat'; Ok 'mikrofonen: ferdig bruk, i bruk naa, og ikke et program som er lukket' ($prat -and [Math]::Abs($prat.e-$prat.s-300000) -lt 2 -and @($mic | Where-Object { $_.n -eq 'notepad' -and $_.e -eq 0 }).Count -eq 1 -and -not ($mic | Where-Object n -eq 'lukket')) $inx
 Ok 'ingen feilmelding fra maling' (-not ($m | Where-Object k -eq 'e')) ("$(Get-Content feil.txt -Raw)" -replace '\s+',' ')
 Ok 'ser vinduet foran' (@($m | Where-Object { $_.k -eq 't' -and $_.n }).Count -gt 0) ((@($m | Where-Object k -eq 't') | ForEach-Object { $_.n+'/'+$_.d } | Select-Object -Unique) -join ', ')
 # Close-knappen: samme kommando som appen bruker, mot et ekte vindu.

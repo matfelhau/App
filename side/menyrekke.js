@@ -1,7 +1,7 @@
 /* Rekkefølgen på sidene i menyen: dra en side dit du vil ha den, eller høyreklikk på den. PAGES står som den er, for søket og startsiden bruker den også. Settes inn foran menyer.js av build.py. */
 // store.menyrekke er sidene i din rekkefølge. Settings er aldri med, og en side som er ny i en senere utgave, kommer rett etter den den står etter i PAGES.
 function mrAlle(valgt=store.menyrekke){
-  const P=PAGES.slice(0,-1);for(const[k,n,i,etter]of TKEKSTRA)P.splice(P.findIndex(p=>p[0]===etter)+1,0,[k,n,i]);
+  const P=PAGES.slice(0,-1).filter(tnVis);for(const[k,n,i,etter]of TKEKSTRA)P.splice(P.findIndex(p=>p[0]===etter)+1,0,[k,n,i]);
   const V=Array.isArray(valgt)?[...new Set(valgt)].filter(k=>P.some(p=>p[0]===k)):[];if(!V.length)return P;
   P.forEach(([k],i)=>{if(!V.includes(k))V.splice(i?V.indexOf(P[i-1][0])+1:0,0,k)});return V.map(k=>P.find(p=>p[0]===k));
 }
