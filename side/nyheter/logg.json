@@ -1,5 +1,25 @@
 [
  {
+  "v": "0.122.0",
+  "d": "2026-12-28T16:11Z",
+  "n": [
+   "Pick more than one type in the PC time calendar, such as Games and Video. The row stays, and the time shown is for the types you picked",
+   "Overview shows your day hour by hour, split by type",
+   "Press Space on a session in Sessions for a quick look",
+   "Your PC now opens from the meters at the bottom right"
+  ],
+  "r": [
+   "Blocks in the PC time calendar never cover each other, and a name only shows when there’s room for it",
+   "Time and stats, Compare and Overview are tidier. Everything MAYA has saved is still there",
+   "Your PC now and Your games are off on Overview. Turn them on in Edit Overview",
+   "Saved pairs in Compare are in the menu next to the dates",
+   "Your games is under Your graphs in Time and stats",
+   "Delete the time for one game, and its name goes from League, Cup and Fantasy too. A finished game stays, without the hours",
+   "Damage to a boss counts only once when a session comes back",
+   "Territory War shows when you last played each game"
+  ]
+ },
+ {
   "v": "0.121.0",
   "d": "2026-12-28T15:44Z",
   "n": [
