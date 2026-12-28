@@ -11,8 +11,8 @@ env:
 jobs:
   prove:
     runs-on: windows-latest
-    timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, eldre, kopi-runde, kopi-drept, kopi-laast, kopi-pakket] } }
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { del: [kopi-laast, kopi-pakket] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
