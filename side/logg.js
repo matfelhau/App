@@ -68,7 +68,10 @@ function loggRydd(nå=Date.now()){
   for(const q in store.pris||{})if(q<g){delete store.pris[q];dirty=true}else if(q<p)for(const n in store.pris[q]){const P=store.pris[q][n];if(Array.isArray(P))continue;const v=Object.keys(P).sort((a,b)=>a-b).map(i=>P[i]);store.pris[q][n]=[v[0],Math.max(...v),Math.min(...v),v.at(-1)];dirty=true}
 }
 function loggMaal(m){
-  if(!loaded||demo||pauset)return;pxMaal(m);if(m.k==='w')stmMaal(m);if(m.k==='f'){stmSkriv();laTungt(m);laValg();laDaglig();loggApne(VINDU);loggTungt(perf);loggKoen();loggRydd();if(!playing())loggPris()}else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='x')plMaal(m.i);else if(m.k==='a'){loggAi();aiSjekk()}
+  if(!loaded||demo||pauset)return;
+  hverFor(()=>pxMaal(m),()=>{if(m.k==='w')stmMaal(m)},()=>{
+    if(m.k==='f')hverFor(()=>stmSkriv(),()=>laTungt(m),()=>laValg(),()=>laDaglig(),()=>loggApne(VINDU),()=>loggTungt(perf),()=>loggKoen(),()=>loggRydd(),()=>{if(!playing())loggPris()});
+    else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='x')plMaal(m.i);else if(m.k==='a')hverFor(()=>loggAi(),()=>aiSjekk())});
 }
 const loggMus=(d,meter)=>loggPluss(d.mt||={},new Date().getHours(),meter);
 // Når to navn blir ett spill.

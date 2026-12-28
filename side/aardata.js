@@ -29,7 +29,7 @@ const adKl=(t,n)=>{const d=store.days[key(t)];if(!d||catOf(n)===HIDE)return null
 const adNavn=n=>{const x=medNavn(n);return x?.m||x?.n||n};
 // L er [id, spill, når, 'k'|'o'|'b', sekunder]. En id glemmes aldri, for en disk som var koblet fra, kan komme tilbake med de samme filene.
 function adTell(slag,L){
-  const S=store.klsett||={},gml=new Set(Array.isArray(S[slag])?S[slag]:[]);let nytt=false;for(const[id,n,t,hva,sek]of L)if(!gml.has(id)){nytt=true;gml.add(id);const r=n&&adKl(t,adNavn(n));if(!r)continue;if(hva==='b')r[3]++;else{r[hva==='o'?1:0]++;r[2]+=Math.round(sek)||0;if(hva==='k'&&r[4].length<200)r[4].push(Math.round((t-+from(key(t)))/1e3))}}
+  const S=store.klsett||={},gml=new Set(Array.isArray(S[slag])?S[slag]:[]);let nytt=false;for(const[id,n,t,hva,sek]of L)if(!gml.has(id)){nytt=true;gml.add(id);const r=n&&t>=(store.fra||0)&&adKl(t,adNavn(n));if(!r)continue;if(hva==='b')r[3]++;else{r[hva==='o'?1:0]++;r[2]+=Math.round(sek)||0;if(hva==='k'&&r[4].length<200)r[4].push(Math.round((t-+from(key(t)))/1e3))}}
   if(nytt){S[slag]=[...gml];dirty=true}
 }
 async function adKlipp(){
@@ -57,7 +57,7 @@ function adBruk(){if(!adKan()||document.hidden)return;if(!adVist){adVist=true;lo
 document.addEventListener('visibilitychange',()=>{if(document.hidden){adVist=false;adSide=''}else adBruk()});addEventListener('hashchange',()=>setTimeout(adBruk));
 document.addEventListener('input',e=>{if(e.target.id!=='q')return;const v=!!e.target.value.trim();if(v&&!adSok&&adKan()){loggPluss(adMy(),'q',1);dirty=true}adSok=v});
 const adSnarvei=()=>{if(adKan()){loggPluss(adMy(),'n',1);dirty=true}},adSpilt=id=>{if(!adKan())return;loggPluss(adMy(),'k',1);loggPluss(store.klspilt||={},id,1);dirty=true};
-setTimeout(adBruk,2e3);setInterval(()=>{adBruk();adMerke();adKlipp();adFormue()},6e4);
+setTimeout(adBruk,2e3);setInterval(()=>hverFor(()=>adBruk(),()=>adMerke(),()=>adKlipp(),()=>adFormue()),6e4);
 /* ---------- Rens, nytt navn og sletting ---------- */
 function adRens(s){
   const tall=o=>{for(const k in o)if(!adNr(o[k]))delete o[k];return o};

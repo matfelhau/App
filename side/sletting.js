@@ -1,0 +1,21 @@
+/* «Delete everything». Bare det som står her, blir igjen: valgene dine, og det du har laget selv. Alt annet i store går, også felt som kommer senere. Settes inn foran start.js av build.py.
+   side/kveldsvakt-test.js feiler når et felt i koden verken står her eller i listen over det som skal slettes, så ingen glemmer å velge. */
+const SLETTIKKE=[
+  // Utseendet, sidene og menyene
+  /^(theme|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aivis|brikke)$/,
+  // Hvordan MAYA måler, varsler og lagrer
+  /^(off|avT|avSagt|away|borte|typer|tfarge|grp|nettsted|varsel|strom|tast|tastspill|gjem|opptak|musikk|spklar|lyttav|moslutt|npregler|sakrep|idepanel|skyteam|aistille|steamnei|prnei|naaNei|diskkopi|diskkopiT|kopidisk|slettdisk|valg|vanlige)$/,
+  // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
+  /^(links|hyller|festet|skjulte|butikk|butikkerAv|medspill|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
+  // Hvor langt MAYA er kommet med noe som ellers ville hentet det gamle på nytt, og regelen for prisene i Game Market
+  /^(aiforav|ailogg2|ailogg3|ailoggT|hvile|nykurs|mynt|imported)$/];
+// Ligger i vinduet og ikke i filen, men forteller hva du har spilt og når: spillene som er sett her, og det du har lukket.
+const SLETTVALG=new Set(['altmulig-sett','altmulig-okt','altmulig-runddag','altmulig-igar','altmulig-aiborte']);
+function tomVinduet(){SETT=null;lukketOkt=0;rdSett='';igarSett='';abSett=0;try{for(const k of SLETTVALG)localStorage.removeItem(k);if(!pauset)localStorage.removeItem('altmulig-pausespill')}catch{}}
+const beholdes=k=>SLETTIKKE.some(r=>r.test(k));
+function tomStore(s,nå=Date.now()){
+  const ny={};for(const k in s)if(beholdes(k)&&s[k]!==undefined)ny[k]=s[k];
+  if(ny.valg)ny.valg=Object.fromEntries(Object.entries(ny.valg).filter(([k])=>!SLETTVALG.has(k)));if(ny.mynt)ny.mynt={...ny.mynt,u:{},ug:undefined};if(ny.nykurs){ny.nykurs={...ny.nykurs};delete ny.nykurs.n}if(ny.avT)ny.avT=nå;
+  const bild=bareSkjult(s.bild);if(bild)ny.bild=bild;
+  return{...ny,days:{},sess:[],apps:{},market:[],league:null,fantasy:null,pass:[],jakt:null,merker:{},ikkespor:[],serier:{},mnd:{},mester:{},mesterSett:[],foer:{},fullfort:[],imported:true,tilbake:nå,fra:nå};
+}
