@@ -40,7 +40,11 @@ async()=>{ // Søket
   const p=await apne();await p.til('oversikt');for(const q of['zyq','zyqwer two','longest session','most played']){await p.keyboard.press('/');await p.keyboard.type(q);await p.clock.runFor(400);const L=(await p.evaluate(LES)).filter(t=>!t.endsWith(': '+q)&&!t.includes(`“${q}”`));ok('søk på '+q,!L.length,L);await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.clock.runFor(100)}await p.context().close()},
 async()=>{ // Varslene fra før
   const p=await apne(),les=()=>p.i(()=>synVarsler().map(v=>v.id).filter(i=>'abcd'.includes(i)).join(''));ok('varsler som nevner spillet, er borte. Et navn som bare begynner likt, blir',await les()==='cd',await les());
-  await p.i(()=>{store.skjulte=[];draw()});ok('de er tilbake når spillet vises igjen',await les()==='abcd');await p.context().close()},
+  await p.i(()=>{store.skjulte=[];draw()});ok('de er tilbake når spillet vises igjen',await les()==='abcd');
+  const bare=(L,v)=>p.i(([L,v])=>{store.skjulte=L;store.varsler=v;draw();return synVarsler().map(x=>x.id).join('')},[L,[...v,{id:'x',t:'kort',T:'Alfa, 1 h',s:'',at:NU,l:false,a:1}]]),w=(id,T,x={})=>({id,t:'kort',T,s:'',at:NU,l:false,a:1,...x});
+  ok('skjult med det gamle navnet: det nye nevnes ikke',await bare(['zyq2'],[w('n','Zyqwer Two, 1 h'),w('m','Zyqwer Two won the week')])==='x');
+  ok('skjult med det nye navnet: det gamle nevnes ikke',await bare(['Zyqwer Two'],[w('n','zyq2, 1 h'),w('m','Your record',{s:'3 h of zyq2'})])==='x');
+  ok('et varsel som hører til spillet, vises ikke selv om teksten ikke har navnet',await bare(['zyq2'],[w('n','A new record',{n:'zyq2'})])==='x');await p.context().close()},
 async()=>{ // Det som lagres, har det ekte navnet
   const p=await apne({ko:['Alfa']});ok('i køen',await p.i(()=>{leggIKo('Zyqwer');return store.ko.includes('Zyqwer')&&!store.ko.includes('Hidden game')}),await p.i(()=>store.ko));
   ok('når du planlegger en dag',await p.i(()=>{planPutt('2026-12-28','zyq2');const L=store.spilldag['2026-12-28'];return L.length===1&&L[0]==='Zyqwer Two'}));ok('biblioteket',await p.i(()=>['Zyqwer','Zyqwer Two'].every(n=>bibliotek().some(x=>x.n===n))));
