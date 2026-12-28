@@ -19,7 +19,7 @@ const dag=t=>new Date(t+T).toISOString().slice(0,10),data=(nu,x={})=>({v:1,impor
  }
 }
 (async()=>{const b=await chromium.launch(),apne=async(nu,d,filer={})=>{const p=await(await b.newContext({viewport:{width:1200,height:800},locale:'nb-NO',timezoneId:'Europe/Oslo'})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,...filer,[FIL]:JSON.stringify(d)})})`);await p.clock.install({time:nu});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(400);
- p.frem=async s=>{for(let i=0;i<s;i+=5){await p.clock.runFor(5e3);await new Promise(r=>setTimeout(r,3))}};p.send=o=>p.evaluate(o=>window.__send(o),o);p.data=async()=>{for(const s of[62,5]){await p.frem(s);await p.send({k:'t',n:'explorer',p:'',d:'',t:'',i:999})}await p.frem(5);return p.evaluate(f=>JSON.parse(window.__F[f]),FIL)};return p};
+ p.frem=async s=>{for(let i=0;i<s;i+=5){await p.clock.runFor(5e3);await new Promise(r=>setTimeout(r,3))}};p.send=o=>p.evaluate(o=>window.__send(o),o);p.data=async()=>{for(const s of[62,5]){await p.frem(s);await p.send({k:'t',n:'explorer',p:'',d:'',t:'',i:999})}await p.frem(5);return p.evaluate(async f=>JSON.parse(await __lagret(f)),FIL)};return p};
 const KL=(nr,l)=>({'opptak:':JSON.stringify({nr,feil:''}),'opptakliste:':JSON.stringify({l,ledig:1,mappe:''})}),k=(id,t,x={})=>({id,n:'Alfa',s:t,l:30,type:'klipp',b:1,m:[],...x});
 await Promise.all([
 async()=>{const PR=JSON.stringify({sum:{10:[4,9],20:[2,5]},spill:{10:{t:5,p:[['a',1],['b',2]],tall:[['kills',50]],s:[],n:[],h:[]}}}),MC=JSON.stringify({t:5,mapper:{},v:{w1:{n:'Hjem',t:5,l:5,tall:{b:10,m:1}}}});

@@ -63,7 +63,7 @@ async function kveld({start,Q,f,lagret,J,ok,dg,NN,G,APPS,V}){
 async function motor({start,Q,f,lagret,J,ok,NN,APPS,V}){
   // En feil i ett steg
   {const p=await start({apps:APPS});await Q(p,'odelegg',true);for(let i=0;i<20;i++){await p.send({k:'t',n:'valheim',p:V,d:'',t:'',i:0,m:0}).catch(()=>{});if(i%3===0)await f(p,{w:['valheim'],g:95}).catch(()=>{});await p.clock.runFor(5e3)}
-   const d=JSON.parse(await p.F('~/AppData/Local/AltMulig/app/data.json')),x=d.days[DAG];ok('kaster pausen, køen og ikonene, blir resten likevel målt og lagret',x.a.Valheim>.5&&!!x.f?.Valheim&&!!x.lh&&x.px?.t>0&&!!x.l?.Valheim,x);await p.close()}
+   const d=await p.data(),x=d.days[DAG];ok('kaster pausen, køen og ikonene, blir resten likevel målt og lagret',x.a.Valheim>.5&&!!x.f?.Valheim&&!!x.lh&&x.px?.t>0&&!!x.l?.Valheim,x);await p.close()}
   // Skriptet dør, henger, eller kommer ikke i gang
   {const p=await start({apps:APPS}),n=()=>p.evaluate(()=>window.__barn.length),dod=()=>p.evaluate(()=>window.__barn.map(b=>!!b.drept)),min=async m=>{for(let i=0;i<m*2;i++)await p.clock.runFor(3e4)},linje=()=>p.evaluate(()=>window.__send({k:'t',n:'notepad',p:'C:\\n\\notepad.exe',d:'',t:'',i:0}));
    const a=await n();await p.evaluate(()=>window.__barn.at(-1).h.exit());await p.clock.runFor(11e3);ok('dør skriptet, startes det igjen etter ti sekunder',await n()===a+1,await n());

@@ -12,7 +12,7 @@ async function apne(data,filer={},hash='spill'){
   // «navn*» svarer på alt som begynner slik.
   await p.addInitScript(()=>{const F=window.__F;window.__les=[];window.__F=new Proxy(F,{});const u=claude.use;claude.use=async n=>{const d=await u(n);if(d&&!d.__){d.__=1;const r=d.fs.readFile;d.fs.readFile=async f=>{if(!(f in F)){const k=Object.keys(F).find(k=>k.endsWith('*')&&f.startsWith(k.slice(0,-1)));if(k){__les.push(f);return F[k]}}return r(f)}}return d}});
   await p.goto('file://'+path.join(__dirname,'index.html')+'#'+hash);const vent=async(n=6)=>{for(let i=0;i<n;i++){await p.clock.runFor(200);await new Promise(r=>setTimeout(r,30))}};await vent(10);
-  return{p,vent,send:o=>p.evaluate(o=>window.__send(o),o),v:async(s='#view')=>(await p.textContent(s)).replace(/\u00a0/g,' '),les:()=>p.evaluate(()=>window.__les),fil:n=>p.evaluate(n=>window.__F[n],n),data:async()=>{await p.clock.runFor(6e4);return JSON.parse(await p.evaluate(F=>window.__F[F],FIL))},lukk:()=>c.close()};
+  return{p,vent,send:o=>p.evaluate(o=>window.__send(o),o),v:async(s='#view')=>(await p.textContent(s)).replace(/\u00a0/g,' '),les:()=>p.evaluate(()=>window.__les),fil:n=>p.evaluate(n=>window.__F[n],n),data:async()=>{await p.clock.runFor(6e4);return JSON.parse(await p.evaluate(F=>__lagret(F),FIL))},lukk:()=>c.close()};
 }
 const HOYO=[{b:'HoYoPlay',n:'Honkai: Star Rail',d:'D:\\HSR',id:'hkrpg_global',gb:0,s:'ok'},{b:'HoYoPlay',n:'Genshin Impact',d:'D:\\GI',id:'hk4e_global',gb:0,s:'ok'}],tikk={k:'t',n:'notepad',p:'',d:'',t:'',i:0};
 {const U='https://fastcdn.hoyoverse.com/x.webp',q=await apne({},{'hoyobilde:hkrpg_global|':JSON.stringify({u:U,b:WEBP}),'hoyobilde:hk4e_global|':'{}','hoyobilde:*':JSON.stringify({u:U})});
