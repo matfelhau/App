@@ -1,6 +1,6 @@
 /* Arcade (het Challenges til 0.96.0, og adressen er fortsatt #challenges): siden som viser alle utfordringene, fanene og rekkefølgen deres, og reglene bak spørsmålstegnet. Settes inn foran start.js av build.py. */
 // store.utf={r: rekkefølgen, av: de som er skjult}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
-const UFALLE=['market','league','fantasy','norge','pass'],UFIKON={alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users',pass:'ticket'},UFFARGE={norge:'bl',market:'gr',league:'or',fantasy:'li',pass:'ro'};
+const UFALLE=['market','league','fantasy','norge'],UFIKON={alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={norge:'bl',market:'gr',league:'or',fantasy:'li'};
 let ufFra='',ufX=null;
 // Er vinduet smalt, rulles raden til fanen som er åpen. Ruller du den selv, blir den stående der.
 const ufRull=()=>{const f=document.querySelector('.ufr .fnr'),b=f?.querySelector('[aria-pressed=true]');if(!f||f.scrollWidth<=f.clientWidth)return;f.scrollLeft=ufX??Math.max(0,b.parentElement.offsetLeft-f.offsetLeft-50);f.onscroll=()=>{ufX=f.scrollLeft}};
@@ -10,7 +10,7 @@ function renskUtf(s){if(s.utf===undefined)return;const o=s.utf;if(!o||typeof o!=
 const ufLagre=o=>{store.utf=o;if(loaded)save();if(o.av.includes(fane))fane='alt';draw()};
 function ufVis(k){const o=utfOppsett(),av=o.av.includes(k)?o.av.filter(x=>x!==k):[...o.av,k];if(av.length<UFALLE.length)ufLagre({r:o.r,av});else draw()}
 function ufFlytt(k,til,etter){if(k===til)return;const o=utfOppsett(),r=o.r.filter(x=>x!==k);r.splice(r.indexOf(til)+(etter?1:0),0,k);if(r.join()!==o.r.join())ufLagre({r,av:o.av})}
-// Utfordringene som teller spillet som går akkurat nå. Musa går bare når ingen spill er foran, og nivået i en battle pass skriver du selv.
+// Utfordringene som teller spillet som går akkurat nå. Musa går bare når ingen spill er foran.
 function utfTeller(){
   const n=playing()?.n||aapentSpill()?.n,S=new Set;if(!n||skjulteNavn().has(likt(n))||catOf(n)!=='Spill')return S;S.add('market');
   if(store.league?.lag?.includes?.(n))S.add('league');const f=store.fantasy;if(f&&Array.isArray(f.lag)&&f.lag.length&&fFinnes(f.lag,n))S.add('fantasy');return S;
@@ -21,15 +21,14 @@ const UFREGLER={
   norge:['How Across Norway works',[['footprints','1 m with the mouse is 100 m on the map'],['gamepad-2','It counts outside games only'],['map-pin','It is 1,901 km from Lindesnes to North Cape'],['undo-2','At the end, the mouse walks back again'],['lock','MAYA saves how far the mouse went, never where']]],
   market:['How Game Market works',[['trending-up','Prices follow what you play, and move by themselves too'],['calendar','A week off costs nothing'],['pause','They stand still on days the PC is off'],['coins','You start with 1,000 coins'],['users','Eight others trade by themselves, with the same prices as you'],['timer','You buy and sell at the price right now']]],
   league:['How the league works',[['versus','Every game meets all the others each week'],['trophy','Most time wins. Less than ten minutes apart is even'],['plus','A win is 3 points, and even is 1'],['calendar','The week ends on Sunday at midnight'],['undo-2','The last one leaves, and the one you play most outside comes in']]],
-  fantasy:['How Fantasy works',[['users','Pick five games for the week'],['timer','One hour gives 10 points'],['star','The captain counts double'],['calendar','A new team counts from Monday'],['lock','The team locks when you start one of its games']]],
-  pass:['How Battle pass works',[['pencil','You type in the level. The games don’t share it'],['chart-line','MAYA works out how fast you go up'],['flag','You see if you reach the top before it ends']]]};
+  fantasy:['How Fantasy works',[['users','Pick five games for the week'],['timer','One hour gives 10 points'],['star','The captain counts double'],['calendar','A new team counts from Monday'],['lock','The team locks when you start one of its games']]]};
 const ufRegel=k=>{const[t,L]=UFREGLER[k];return`<h6>${t}</h6><ul class="ufg">${L.map(([i,s])=>`<li>${ic(i)}<span>${s}</span></li>`).join('')}</ul>`};
 function utfFaner(){
   const T=utfTeller(),L=utfRekke();if(fane!=='alt'&&!L.includes(fane))L.push(fane);
   return`<div class="ufr"><div class="fnr" role="group" aria-label="Arcade">${['alt',...L].map(k=>`<span><button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}${UTFNAVN[k]}</button>${fane===k&&k!=='alt'?`<button class="ufq" data-do="ufregel" data-id="${k}" aria-label="How it works" title="How it works">${ic('help')}</button>`:''}</span>`).join('')}</div></div>`;
 }
 /* ---------- Alle på én side ---------- */
-const TALLORD=['None','One','Two','Three','Four','Five'];
+const TALLORD=['None','One','Two','Three','Four'];
 // Myntene dag for dag, eldst først. Den siste er nå.
 function verdiRekke(K,n){const H=handler(),G=[...new Set(H.map(h=>h[1]))],P=[];for(let k=n-1;k>=0;k--){const til=+dayAt(k-1);P.push(k?ubrukt(til)+G.reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0):verdi(K))}return P}
 const ufStreng=(P,kl)=>{const lo=Math.min(...P),hi=Math.max(...P),d=hi-lo||1,Q=P.map((v,i)=>[i/(P.length-1)*100,hi===lo?60:92-(v-lo)/d*80]);return`<svg class="ufs ${kl}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(Q)}L100 100L0 100Z"/><path class="st" d="${curve(Q)}"/></svg>`};
@@ -51,10 +50,7 @@ const UFRAD={
   fantasy(){
     const A=bibliotek(),f=fantasy(A);if(!f.lag.length)return f.neste.length===FEM?{tom:'Your team is ready. It counts from Monday.'}:{tom:`Pick five games for your team. It counts from ${fApent(A,f)?'today':'Monday'}.`,knapp:'Pick team'};
     const p=add(fPer(A,f.lag,f.uke)),H=[...f.hist.slice(-7).map(h=>h.p),p],topp=Math.max(1,...H),best=Math.max(0,...f.hist.map(h=>h.p)),h=f.hist.at(-1),mot=h?.u===pluss(f.uke,-7)?p-fSammeTid(A,h):null;
-    return{stort:fl(p,'point'),under:mot===null?`${esc(vis(f.lag[0]))} is your captain`:`<span class="${mot>0?'opp':mot<0?'ned':''}">${mot?`${nf(Math.abs(mot))} ${mot>0?'ahead of':'behind'} last week`:'Level with last week'}</span>`,graf:H.length>1?`<div class="ufo">${H.map((v,i)=>`<i ${i===H.length-1?'class="na"':''} style="height:${Math.max(4,v/topp*100)}%"></i>`).join('')}</div>`:'',neste:best?p>best?'Your best week so far':`${nf(best+1-p)} to beat your best`:'Your first week with points',pst:best?p/(best+1)*100:undefined}},
-  pass(){
-    const p=passer().filter(p=>until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt))[0];if(!p)return{tom:'Add the pass you are playing.',knapp:'Add a pass',gjor:'pny'};
-    const t=passTall(p),n=Math.min(50,p.max),på=Math.floor(t.naa/p.max*n+1e-9),u=until(p.slutt);return{stort:`Level ${nf(t.naa)} of ${nf(p.max)}`,under:`${esc(vis(p.n))}, ${u?fl(u,'day')+' left':'ends today'}`,graf:`<div class="ufn" style="--n:${Math.ceil(n/2)}">${Array.from({length:n},(_,i)=>`<i ${i<på?'class="na"':''}></i>`).join('')}</div>`,neste:t.tekst,pst:t.igjen?t.naa/p.max*100:100}}
+    return{stort:fl(p,'point'),under:mot===null?`${esc(vis(f.lag[0]))} is your captain`:`<span class="${mot>0?'opp':mot<0?'ned':''}">${mot?`${nf(Math.abs(mot))} ${mot>0?'ahead of':'behind'} last week`:'Level with last week'}</span>`,graf:H.length>1?`<div class="ufo">${H.map((v,i)=>`<i ${i===H.length-1?'class="na"':''} style="height:${Math.max(4,v/topp*100)}%"></i>`).join('')}</div>`:'',neste:best?p>best?'Your best week so far':`${nf(best+1-p)} to beat your best`:'Your first week with points',pst:best?p/(best+1)*100:undefined}}
 };
 function utfAlt(){
   const T=utfTeller(),n=utfRekke().filter(k=>T.has(k)).length,G=playing()?.n||aapentSpill()?.n;

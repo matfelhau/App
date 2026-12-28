@@ -3,14 +3,16 @@
   "v": "0.100.0",
   "d": "2026-12-28T04:30Z",
   "n": [
-   "Next, under Home, shows what needs you now: an AI session that waits, Torn, a battle pass, a free game on its last day and games that come out today. The first three are on Overview too",
+   "Gacha is a new page under Play: energy, dailies, weeklies, monthly cards, events, and time and money for each game. Battle pass moved there from Arcade",
+   "Next, under Home, shows what needs you now: dailies, energy that is almost full, monthly cards, subscriptions, an AI session that waits, Torn, free games on their last day and games that come out today. The first three are on Overview too",
    "Settings has a search, and new parts for Notifications and for what the pages show"
   ],
   "r": [
-   "Coming up is now with Milestones, under Cards",
+   "Coming up is now a tab in Cards",
    "In Game Market, automatic trades are the same whether MAYA was open or closed, and the whole market moves from the first minute",
    "25%, 50% and Max in Trade are equally wide and on one line",
-   "Overview no longer jumps when you switch between Today, Week and Month"
+   "Overview no longer jumps when you switch between Today, Week and Month",
+   "Many small lines of text that only explained the page are gone"
   ]
  },
  {

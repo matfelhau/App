@@ -1,6 +1,6 @@
 /* Rammen rundt siden: pilen tilbake øverst, menyen med levende tall, og statuslinjen nederst. Settes inn foran start.js av build.py. */
 /* ---------- Pilen og stien ---------- */
-const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy',pass:'Battle pass'};
+const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy'};
 // Stien er alltid den samme for en side, uansett hvordan du kom dit. Hvert ledd er [navn, adresse, det som skal åpnes først].
 function sti(){
   const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={next:['oversikt','Next'],uka:['oversikt','Your week'],snart:['samlekort','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
@@ -85,4 +85,4 @@ const RAMDO={tilbake1:()=>history.back(),stitil:x=>{if(/^musikk\/./.test(x)&&!ha
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},
   grpvis:g=>{grpBytt=grpBytt.includes(g)?grpBytt.filter(x=>x!==g):[...grpBytt,g].slice(-40);try{localStorage.setItem('altmulig-grpbytt',JSON.stringify(grpBytt))}catch{}draw()},
   mermeny:()=>{const r=document.querySelector('[data-do=mermeny]').getBoundingClientRect(),til=h=>()=>{location.hash=h};meny([['circle-check','Next',til('next')],['calendar','Your week',til('uka')],['layers','Frames',til('jakten')],['flag','Milestones',til('milepaeler')],['calendar-days','Coming up',til('snart')],['versus','Compare',til('to')],['chart-line','New graph',()=>DO.gny()]],r.left,r.bottom+4)},
-  slgaa:k=>{if(k==='oppdater')return DO.update();if(k==='nytt')return DO.news();if(has(UTFNAVN,k))return FLDO.seutf(k);if(k==='innstillinger')velgDel('General');location.hash=k}};
+  slgaa:k=>{if(k==='oppdater')return DO.update();if(k==='nytt')return DO.news();if(k==='pass'||has(UTFNAVN,k))return FLDO.seutf(k);if(k==='innstillinger')velgDel('General');location.hash=k}};

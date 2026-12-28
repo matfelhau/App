@@ -5,7 +5,7 @@ function ukedager(f){
   const V=Array.from({length:7},()=>[]);for(let k=Math.min(84,age());k>=1;k--)V[(dayAt(k).getDay()+6)%7].push(mins(k,f));
   const uker=Math.min(12,Math.ceil(age()/7)),spenn=V.every(v=>v.length>=4),M=V.map(v=>v.length?add(v)/v.length:null),top=Math.max(1,...(spenn?V.flat():M)),navn=i=>fmt(new Date(2024,0,1+i),{weekday:'long'});
   if(!spenn)return hdr('Your days',`Average per day, last ${fl(uker,'week')}`)+`<div class="ukg">${M.map((m,i)=>`<div><span>${navn(i)}</span>${bar(m/top*100)}<b>${m===null?'–':dur(m)}</b></div>`).join('')}</div>`;
-  return hdr('Your days',`Calmest, average and biggest, last ${fl(uker,'week')}`)+`<div class="ukg dhsp">${V.map((v,i)=>{const a=Math.min(...v),b=Math.max(...v);return`<div tabindex="0" data-tip="${esc(`${navn(i)}s\nBiggest\t${dur(b)}\nAverage\t${dur(M[i])}\nCalmest\t${dur(a)}`)}"><span>${navn(i)}</span><span class="dhb"><i style="left:${a/top*100}%;width:${Math.max(.8,(b-a)/top*100)}%"></i><u style="left:${M[i]/top*100}%"></u></span><span class="dho"><span class="m">up to</span> <b>${dur(b)}</b></span></div>`}).join('')}</div>`;
+  return hdr('Your days',`Last ${fl(uker,'week')}`)+`<div class="ukg dhsp">${V.map((v,i)=>{const a=Math.min(...v),b=Math.max(...v);return`<div tabindex="0" data-tip="${esc(`${navn(i)}s\nBiggest\t${dur(b)}\nAverage\t${dur(M[i])}\nCalmest\t${dur(a)}`)}"><span>${navn(i)}</span><span class="dhb"><i style="left:${a/top*100}%;width:${Math.max(.8,(b-a)/top*100)}%"></i><u style="left:${M[i]/top*100}%"></u></span><span class="dho"><span class="m">up to</span> <b>${dur(b)}</b></span></div>`}).join('')}</div>`;
 }
 /* ---------- Time of day ---------- */
 // dhVis er det som står i ruten: én linje for hvert spill, bølgene, eller dagen i dag mot det vanlige.
@@ -17,7 +17,7 @@ function dhSpill(){
 }
 const dhBiter=v=>{const til=v.fra+v.n;return til>24?[[0,til-24],[v.fra,24]]:[[v.fra,til]]},dhKl=v=>v.n===24?'All day':`${p2(v.fra)}:00 to ${p2((v.fra+v.n)%24)}:00`,dhAkse=()=>'<div class="dgk" aria-hidden="true">'+[0,6,12,18,24].map(x=>`<span>${p2(x)}</span>`).join('')+'</div>';
 function doegnet(){
-  const v=doegnVindu(doegnTimer()),uker=Math.min(12,Math.max(1,Math.ceil(age()/7))),L=dhSpill(),spill=page==='spill';if(!v)return hdr('Time of day','When you play')+empty('Shows up after an hour of games.');
+  const v=doegnVindu(doegnTimer()),uker=Math.min(12,Math.max(1,Math.ceil(age()/7))),L=dhSpill(),spill=page==='spill';if(!v)return hdr('Time of day','')+empty('Shows up after an hour of games.');
   const kn=(k,t,hv)=>`<button data-do="dhvis" data-id="${k}" aria-pressed="${dhVis===k}" ${hv?sperret(t,hv):''}>${t}</button>`,ctl=spill?`<div class="ctl"><div class="ss" role="group" aria-label="Show">${kn('spill','Games')}${kn('bolger','Waves',L.length?'':'Shows up when a game has five sessions')}${kn('idag','Today')}</div>${trKnapp()}</div>`:'';
   const topp=hdr('Time of day',`Last ${fl(uker,'week')}`,ctl);if(spill&&dhVis==='idag')return topp+dhIdag(v);
   if(!L.length||!spill){const t=Math.round(v.del*10);return topp+`<div class="dgv"><b>${dhKl(v)}</b><span class="m">${t>=10?'Almost all your hours are played here':`${t} of 10 hours are played here`}</span><div class="dgb" aria-hidden="true">${dhBiter(v).map(([a,b])=>`<i style="left:${a/24*100}%;width:${(b-a)/24*100}%"></i>`).join('')}</div>${dhAkse()}</div>`}

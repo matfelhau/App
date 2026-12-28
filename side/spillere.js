@@ -61,10 +61,10 @@ function ldrSpiller(K,D,o){
 }
 function ldrHandler(D){
   const L=D.L.flatMap(o=>[...o.N].reverse().map(h=>[o,...h])).sort((a,b)=>b[1]-a[1]),n=ldrAlle?40:8;
-  return hdr('Latest trades','From everyone')+(L.slice(0,n).map(([o,t,g,a,p])=>`<div class="hl">${ldrIko(o)}<div><b class="el">${o.n} ${a>0?'bought':'sold'} ${nf(Math.abs(a))} ${esc(cnNavn(g))}</b><span class="m">${ldrKl(t)}</span></div><span>at ${ett(p)}</span></div>`).join('')||empty('The first trades come soon.'))+(L.length>8?`<button class="lnk cnal" data-do="ldralle">${ldrAlle?'Show fewer':'Show more'}</button>`:'');
+  return hdr('Latest trades','')+(L.slice(0,n).map(([o,t,g,a,p])=>`<div class="hl">${ldrIko(o)}<div><b class="el">${o.n} ${a>0?'bought':'sold'} ${nf(Math.abs(a))} ${esc(cnNavn(g))}</b><span class="m">${ldrKl(t)}</span></div><span>at ${ett(p)}</span></div>`).join('')||empty('The first trades come soon.'))+(L.length>8?`<button class="lnk cnal" data-do="ldralle">${ldrAlle?'Show fewer':'Show more'}</button>`:'');
 }
 function ldrMndDel(D){
-  const M=ldrMnder(D.L);return hdr('Winner of the month','The one who earned most')+(M.slice(0,6).map(x=>`<div class="hl">${ldrIko(x.v)}<div><b class="el">${fmt(from(x.m+'-01'),{month:'long',year:'numeric'})}</b><span class="m">${x.v.id==='du'?'You won':`${x.v.n} won, you came ${ldrNr(x.plass)}`}</span></div><b class="${fkl(x.s)}">${Math.abs(x.s)<.5?'0':fmynt(x.s)}</b></div>`).join('')||empty('The first winner is ready when the month is over.'));
+  const M=ldrMnder(D.L);return hdr('Winner of the month','')+(M.slice(0,6).map(x=>`<div class="hl">${ldrIko(x.v)}<div><b class="el">${fmt(from(x.m+'-01'),{month:'long',year:'numeric'})}</b><span class="m">${x.v.id==='du'?'You won':`${x.v.n} won, you came ${ldrNr(x.plass)}`}</span></div><b class="${fkl(x.s)}">${Math.abs(x.s)<.5?'0':fmynt(x.s)}</b></div>`).join('')||empty('The first winner is ready when the month is over.'));
 }
 function ldrSide(K,D){
   const R=ldrV==='alt'?D.R:ldrSort(D.L,ldrVekst(ldrV));let o=D.L.find(o=>o.id===ldrHvem);if(!o||o.id==='du'){o=R.find(o=>o.id!=='du');ldrHvem=o.id}

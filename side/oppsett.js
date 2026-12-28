@@ -26,7 +26,7 @@ function snartDel(){
 const nyeSpill=()=>BIB.length?synlige().filter(x=>x.s==='ok'&&x.min<1&&!kjorer(x)):[];
 function nyeDel(){
   const L=nyeSpill().slice(0,4);if(!L.length)return`<section>${hdr('Not tried yet','')}${empty('Every installed game has been played.')}</section>`;for(const x of L)VIST.set(x.id,x);
-  return`<section>${hdr('Not tried yet','Installed, but never opened')}<div class="lg3 fire">${L.map(x=>spillKort(x,spillDag(x))).join('')}</div></section>`;
+  return`<section>${hdr('Not tried yet','')}<div class="lg3 fire">${L.map(x=>spillKort(x,spillDag(x))).join('')}</div></section>`;
 }
 /* ---------- Siden ---------- */
 function oppBygg(){

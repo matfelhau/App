@@ -33,7 +33,7 @@ const mDagens=k=>rank(new Map(Object.entries(store.days[k]?.a||{}).filter(([n,m]
 // Målet for neste måned, som en tom plass først i rekka.
 const mPlass=ym=>{const d=until(ym+'-01');return`<div><div class="ny kom">${ic('calendar')}<b>${d===1?'Tomorrow':`In ${d} days`}</b></div><b>${mNavn(ym)}</b><span class="m">${mRegel(ym)[0]}</span></div>`};
 function maaneder(y){
-  const nå=mNaa();if(demo)return['',''];if(nå<MND0)return['',mNeste(nå)>=MND0&&(y==='alle'||y===iAar())?`<section>${hdr('Cards of the month','A new goal every month, and a card you can only get that month')}<div class="kg al mdr">${mPlass(mNeste(nå))}</div></section>`:''];const M=store.mnd||{},R=y==='alle'||y===iAar();let ut='',liste='';
+  const nå=mNaa();if(demo)return['',''];if(nå<MND0)return['',mNeste(nå)>=MND0&&(y==='alle'||y===iAar())?`<section>${hdr('Cards of the month','')}<div class="kg al mdr">${mPlass(mNeste(nå))}</div></section>`:''];const M=store.mnd||{},R=y==='alle'||y===iAar();let ut='',liste='';
   if(R){
     const r=mMaal(nå),L=mFerdig(M[nå])?M[nå]:null,x=mKort(nå),T=mRegel(nå),dager=new Date(+nå.slice(0,4),+nå.slice(5),0).getDate(),idag=new Date().getDate(),igjen=dager-idag+1,nesteM=mNavn(mNeste(nå));
     const hva=r.i===3||r.i===4,fram=hva?r.i===3||!r.spill?r.n>=1?`Your longest this month is ${dur(r.n)}`:'No session this month yet':`${r.n>=1?`Closest: ${dur(r.n)} in ${esc(vis(r.spill))}`:esc(vis(r.spill))}, ${dur(r.maal)} ${r.maal<240?'beats your record':'is enough'}`:`${Math.min(r.n,r.maal)} of ${r.maal}`,mangler=r.maal-r.n;

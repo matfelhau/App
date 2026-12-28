@@ -85,6 +85,8 @@ const pzNavn=t=>{t=t.trim().slice(0,120);const q=t.toLowerCase(),n=[...Object.ke
 const pzFeil=(t,e)=>{$('pze').hidden=false;$('pze').textContent=t;e?.focus()},pzPrisfeil='Write the price as a number, for example 119.',pzNavnene=()=>`<datalist id="pzdl">${[...new Set([...Object.keys(store.apps).filter(n=>catOf(n)==='Spill').map(n=>vis(n)),...Object.keys(PZPK)])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 const pzTyper=t=>`<div class="vk pzty" role="group" aria-label="Type">${['topp','kort','pass','annet'].map(k=>`<button type="button" data-pzv="${k}" aria-pressed="${k===t}">${PZT[k][0]}</button>`).join('')}</div>`,pzDato=d=>`<label>Date<input class="in" type="date" id="pzdato" value="${d}" min="2005-01-01" max="${key(Date.now())}" required></label>`;
 const pzValg=(f,h)=>{for(const b of f.querySelectorAll('[data-pzv]'))b.onclick=()=>{for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);h?.(b.dataset.pzv)}},pzV=()=>$('dlg').querySelector('[data-pzv][aria-pressed=true]')?.dataset.pzv;
+// Åpner Add purchase med spillet valgt. Er det ikke blant forslagene, skrives navnet i feltet.
+const pzKjopI=n=>{const f=pzSpill().find(x=>likt(x)===likt(n));if(f){pzValgt=f;pzSkjema()}else{pzSkjema('spill');$('pzsp').value=vis(n);$('pzp').focus()}};
 // slag: '' er pakkene, 'ny' er noe annet i samme spill, og 'spill' er et spill som ikke står i listen.
 function pzSkjema(slag='',dato=key(Date.now())){
   const N=pzSpill();if(!N.includes(pzValgt))pzValgt=N[0];const L=slag?[]:pzPakker(pzValgt),skriv=!!slag||!L.length;
