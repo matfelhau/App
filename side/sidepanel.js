@@ -10,7 +10,7 @@ const SIPAN=[];let sipTrykk=null,sipBeveger=0;
 const SIPINN=420,SIPUT=340,SIPTELL=700,SIPVENT=200,SIPBYTT=600,SIPGLID='cubic-bezier(.32,.72,0,1)',SIPFORM={tid:m=>m<600?dur(m):heleTimer(m),tall:v=>nf(Math.round(v))};
 const sipRamme=()=>document.querySelector('.bpv>.bpn'),sipX=e=>e?new DOMMatrix(getComputedStyle(e).transform).m41:0;
 // Hvor radene og kortene er på skjermen nå. Det samme kan stå flere steder, så nummer to av det samme får sin egen plass.
-function sipPlasser(P){const M=new Map,N={},H=innerHeight;for(const e of document.querySelectorAll(P.o.deler||P.o.trykk?.rad||'.bpi [data-sipd]')){const id=e.dataset.spill||e.dataset.sipd||e.dataset.id||'',k=id+'#'+(N[id]=(N[id]||0)+1),q=e.getBoundingClientRect();if(q.bottom>-80&&q.top<H+80&&q.width)M.set(k,{e,id,q,B:e.matches('.blr')?[...e.children].map(c=>c.getBoundingClientRect()):null})}return M}
+function sipPlasser(P){const M=new Map,N={},H=innerHeight;for(const e of document.querySelectorAll(P.o.deler||P.o.trykk?.rad||'.bpi [data-sipd]')){const id=e.dataset.spill||e.dataset.sipd||e.dataset.id||'',k=id+'#'+(N[id]=(N[id]||0)+1),q=e.getBoundingClientRect();if(q.bottom>-80&&q.top<H+80&&q.width)M.set(k,{e,id,q,B:e.matches('.blr,.mql>li')?[...e.children].map(c=>c.getBoundingClientRect()):null})}return M}
 function sipGi(P,id,F,ms){
   const T=sipPlasser(P),o={duration:ms,easing:SIPGLID},glid=(e,f,n)=>{const x=f.left-n.left,y=f.top-n.top,s=n.width&&f.width/n.width;if(Math.abs(x)+Math.abs(y)<.5)return;e.animate({transform:[`translate(${x}px,${y}px)`+(s>.6&&s<1.6&&Math.abs(s-1)>.01&&e.matches('.spk')?` scale(${s})`:''),'none'],transformOrigin:['0 0','0 0']},o)},ref=[...T].find(([k,t])=>t.id===id&&F.has(k)),dy=ref?F.get(ref[0]).q.top-ref[1].q.top:0;
   for(const[k,t]of T){const f=F.get(k);
