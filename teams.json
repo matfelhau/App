@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:56:15Z",
+ "updated": "2026-12-28T20:56:31Z",
  "teams": [
   {
    "id": "development",
@@ -185,11 +185,15 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "New sketch of For you on the AI page, ready for an answer",
-   "updated": "2026-12-28T20:51:59Z",
+   "doing": "Waiting for pictures of For you, to compare with the sketch",
+   "updated": "2026-12-28T20:56:30Z",
    "next": "Look over what the other teams make",
-   "you": "2026-12-28T20:51:59Z",
    "log": [
+    [
+     "waiting",
+     "New sketch of For you on the AI page, ready for an answer",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "waiting",
      "Three new ideas with pictures are ready for answers",
@@ -234,11 +238,6 @@
      "working",
      "Checking finished pages against the approved pictures",
      "2026-12-28T15:54:04Z"
-    ],
-    [
-     "waiting",
-     "Pictures of League, Achievements and Compare are ready for answers",
-     "2026-12-28T15:51:50Z"
     ]
    ]
   },
@@ -364,10 +363,16 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Program graphs in Game Market and pictures on Boss are ready for Test",
-   "updated": "2026-12-28T20:54:30Z",
+   "status": "working",
+   "doing": "Building the For you view on the AI page",
+   "updated": "2026-12-28T20:56:30Z",
+   "next": "Pictures to Ideas, then Testing",
    "log": [
+    [
+     "waiting",
+     "Program graphs in Game Market and pictures on Boss are ready for Test",
+     "2026-12-28T20:54:30Z"
+    ],
     [
      "working",
      "Testing the corrected price graph and Boss pictures",
@@ -412,11 +417,6 @@
      "waiting",
      "Daily backup to several places is built. Waiting for review",
      "2026-12-28T16:37:51Z"
-    ],
-    [
-     "working",
-     "Building a way to stop messages from one game",
-     "2026-12-28T16:04:09Z"
     ]
    ]
   },
