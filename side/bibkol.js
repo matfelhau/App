@@ -1,6 +1,6 @@
 /* Library: listen, med de kolonnene du velger. Settes inn foran start.js av build.py. */
 let bkValg=['spilt','sist','gb'];
-const BKTID=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):'No time yet',bkOkter=x=>x.m?store.sess.filter(s=>s.n===x.m):[];
+const BKTID=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):x.min>0?'Under 1 min':'No time yet',bkOkter=x=>x.m?store.sess.filter(s=>s.n===x.m):[];
 const BKOL={spilt:['Played',BKTID],sist:['Last played',x=>sistTekst(x)],gb:['Size',x=>x.s==='ok'&&x.gb?gbTekst(x.gb):''],butikk:['Store',x=>butikkNavn(x)],uke:['Last 7 days',x=>{const m=x.m?span(6,0,'a:'+x.m):0;return m>=1?dur(m):''}],kort:['Card',x=>{const r=x.m&&bfRamme.get(x.m);return r&&r!==TOM?r[0]:''}],lengst:['Longest session',x=>{const m=Math.max(0,...bkOkter(x).map(s=>s.m));return m>=1?dur(m):''}],antall:['Sessions',x=>{const n=bkOkter(x).filter(s=>s.m>=1).length;return n?nf(n):''}],forst:['First played',x=>{const k=x.m&&Object.keys(store.days).filter(k=>store.days[k].a[x.m]>=1).sort()[0];return k?fmt(from(k),{day:'numeric',month:'short',year:'numeric'}):''}]};
 try{const L=JSON.parse(localStorage.getItem('altmulig-bibkol'));if(Array.isArray(L)&&L.length&&L.length<7&&L.every(k=>Object.hasOwn(BKOL,k)))bkValg=[...new Set(L)]}catch{}
 const BKSORT={spilt:'mest',sist:'sist'};

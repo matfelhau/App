@@ -1,5 +1,5 @@
 /* Sessions: én linje per dag, samlet i uker under samme klokke, og en kurve med måneder å hoppe til. Settes inn foran app.js av build.py. */
-// apen er dagen som er foldet ut, valgteS spillene som vises (tom er alle), delV delen av døgnet ('18', eller '1020-1290' i minutter når du har dratt på klokka), og oktV visningen: '' er uker, 'mnd' en måned og 'lengst' de lengste.
+// apen er dagen som er foldet ut, valgteS spillene som vises (tom er alle), delV delen av døgnet ('18', eller '1020-1290' i minutter når du har dratt på klokka), og oktV visningen: '' er uker, 'mnd' en måned, 'aar' et år, 'lengst' de lengste og 'alle' tabellen.
 let apen=null,valgteS=[],gApen=false,delV='',oktV='';
 // Denne uka og forrige står åpne, og eldre uker er én linje. ukeOp er det du har åpnet og lukket selv, og ukeKun uka du ble sendt til fra et annet sted.
 let ukeOp=new Map,ukeKun='';
@@ -76,7 +76,7 @@ function spillVelger(S){
 function oktside(){
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));
   const L=S0.filter(x=>(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse();
-  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?datoKnapp():'')+spillVelger(S0),
+  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?oktVelger()+datoKnapp():'')+spillVelger(S0),
   (svUt?svSide(S0):'')||maneder(S0,L)||(slettet?`<section>${slettRad(slettet.k)}</section>`:'')||`<section>${tomSide('gamepad-2','No sessions yet','Your first session shows up when you close a game.',seSpill)}</section>`];
 }
 // Linjen øverst når du har rullet ned: måneden du ser på, og veien opp igjen.
