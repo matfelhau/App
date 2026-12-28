@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:05:13Z",
+ "updated": "2026-12-28T23:05:15Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.141.0",
-   "updated": "2026-12-28T23:05:12Z",
-   "version": "0.141.0",
+   "status": "working",
+   "doing": "Checking stats read from recordings in narrow windows",
+   "updated": "2026-12-28T23:05:14Z",
+   "next": "The next release on Windows",
    "log": [
+    [
+     "idle",
+     "Approved 0.141.0",
+     "2026-12-28T23:05:12Z"
+    ],
     [
      "working",
      "Testing 0.141.0 on Windows",
@@ -175,11 +180,6 @@
      "idle",
      "Approved 0.137.0",
      "2026-12-28T21:32:08Z"
-    ],
-    [
-     "working",
-     "Trying 0.137.0 on Windows, with the fix for a page that froze",
-     "2026-12-28T21:13:59Z"
     ]
    ]
   },
