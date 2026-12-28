@@ -20,7 +20,7 @@ const bfTekst=o=>bfMerker({...BFTOM(),...o})[0]?.[1]||'';
 let bfListe=[];
 // Blir det færre spill, skal siden likevel ikke rulle av seg selv: den får luft nederst til du ruller opp.
 function bfHold(){const m=faRuller(),r=m.scrollTop;draw();for(let i=0,n;i<4&&(n=r-(m.scrollHeight-m.clientHeight))>0;i++)ssSett(ssLuft+n);if(m.scrollTop!==r)m.scrollTo({top:r,behavior:'instant'})}
-const bfTa=i=>{const o=bfListe[i];if(!o)return;bfV=bfSett(o);bsok='';bfNr=0;bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()};
+const bfTa=i=>{const o=bfListe[i];if(!o)return;if(o.ikke&&btid){btid='';osHusk('bibtid','')}bfV=bfSett(o);bsok='';bfNr=0;bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()};
 const bfNull=()=>{bfV=BFTOM();bsok='';bfNr=0;if(bvalg==='skjult')bibHusk('bvalg','inst');bfHold();bfTegn()};
 // Søkefeltet står på samme sted og er like stort uansett. Merkene står ved antallet.
 function bfSok(A){
@@ -89,6 +89,6 @@ function hySkjema(id='',med=null){
   $('dlg').showModal();$('hyn').focus();
 }
 const hyRad=(h,L,rute)=>{const t=add(L.map(x=>x.min));return`<section class="bhy${L.length<3&&bform!=='liste'?' smal':''}" data-hylle="${h.id}" aria-label="${esc(h.n)}"${L.length<3&&bform!=='liste'?` style="--k:${Math.max(1,L.length)}"`:''}><h3 class="bgr"><a class="til el" href="${hsAdr(h)}">${esc(h.n)}</a><span class="m">${fl(L.length,'game')}${t>=60?`, ${heleTimer(t)}`:''}</span><button class="bt ikon" data-do="hyendre" data-id="${h.id}" aria-label="Edit ${esc(h.n)}" title="Edit shelf">${ic('pencil')}</button></h3>${L.length?rute(L):`<p class="m hyt">Drag a game here</p>`}</section>`};
-const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});bfHold();bfTegn()},bfikke:k=>{bfV=bfSett({ikke:k});bfHold();bfTegn()},
+const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});bfHold();bfTegn()},bfikke:k=>{if(k&&btid){btid='';osHusk('bibtid','')}bfV=bfSett({ikke:k});bfHold();bfTegn()},
   bfgb:k=>{bfV=bfSett({gbo:k[0]==='o'?+k.slice(1):0,gbu:k[0]==='u'?+k.slice(1):0});bfHold();bfTegn()},bfskjulte:()=>{bfV=BFTOM();bsok='';bibHusk('bvalg','skjult');bfLukk()},bgmeny:bgMeny,hyny:()=>hySkjema(),hyendre:id=>hySkjema(id),
   hyslett:id=>{const h=hyller().find(h=>h.id===id);$('dlg').close();if(h&&!venterPåFil())hyLagre(hyller().filter(g=>g!==h),`${h.n} is gone. The games are still here.`)}};
