@@ -92,7 +92,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Installerte skall har en fast preload.js. Nye kall går derfor gjennom lesing, skriving og kopiering med egne navn.
   // Et program uten eget ikon får det vanlige vinduet av Windows. Det sier ingenting om spillet, så da svarer vi tomt, og siden spør neste kilde. where.exe følger med Windows og har ikke noe eget.
   let blankt=null;const etIkon=async p=>{const i=await app.getFileIcon(p,{size:'large'});return i.isEmpty()?'':i.toDataURL()},uteneget=async u=>{blankt??=win32&&!dev?await etIkon(path.join(process.env.SystemRoot||'C:\\Windows','System32','where.exe')).catch(()=>''):'';return u&&u===blankt?'':u};
-  const ikon=async p=>!/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(p)||!dev&&!fs.existsSync(p)?'':uteneget(await etIkon(p));
+  const ikon=async p=>!/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(p)||!dev&&!fs.existsSync(p)?'':uteneget(await etIkon(p))||iFilen(p);
+  // Windows gir noen ganger det blanke ikonet selv om filen har et eget. Da leses det rett fra filen.
+  const iFilen=p=>{try{return JSON.parse(ikoner(p))[0]||''}catch{return''}};
   // Ikonet kan ligge i starteren ved siden av spillet, eller en mappe eller to over. Over spillets egen mappe godtas bare en fil med navnet til spillet. Bare filnavn leses.
   const naboikon=async t=>{const i=String(t).indexOf('|'),n=likn(t.slice(0,i)),p=t.slice(i+1);if(!/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(p)||n.length<3||n.length>80)return'';
     const P=path.win32,egen=P.basename(p).toLowerCase();let d=P.dirname(p);for(let k=0;k<3&&d.length>3;k++,d=P.dirname(d)){let F=[];try{F=(await fs.promises.readdir(dev&&process.env.ALTMULIG_NABO?path.join(process.env.ALTMULIG_NABO,...d.slice(3).split('\\')):d)).filter(f=>/\.exe$/i.test(f)&&f.toLowerCase()!==egen&&!/unins|crash|setup|redist|report|updat|dump/i.test(f)).slice(0,60)}catch{}

@@ -21,7 +21,7 @@ async function acHent(){
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);
 // Teksten går ut av feltet først når Claude Code har begynt å svare. Kom den ikke fram, står den der fortsatt.
 function acEtterSvar(){
-  const s=acD.send,t=acFor.get(acId);if(!t)return;const ut=()=>{if((acUtk.get(acId)||'').trim()===t){acUtk.delete(acId);const f=$('acf');if(f)f.value=''}acFor.delete(acId);acFeil=''};
+  const s=acD.send,t=acFor.get(acId);if(!t)return;if(acD.kan==='borte'&&!acD.S.length&&s?.st!=='sender'&&s?.st!=='jobber'){const id=acId;acFor.delete(id);if(nyTilbake(id,t,s?.feil||''))return}const ut=()=>{if((acUtk.get(acId)||'').trim()===t){acUtk.delete(acId);const f=$('acf');if(f)f.value=''}acFor.delete(acId);acFeil=''};
   if(s?.st==='jobber'||s?.st==='ferdig')ut();else if(s?.st==='feil'||s?.st==='stoppet'){acFeil=s.st==='stoppet'?'You stopped it.':s.feil?`It didn’t get through: ${s.feil}`:'It didn’t get through. Try again in a moment.';acFor.delete(acId)}
   // MAYA kan ha glemt sendingen, for eksempel etter en omstart. Da er det samtalen selv som viser om den kom fram.
   else if(!s&&acD.kan!=='sender'){if(acD.S.some(x=>x[0]==='m'&&acLik(x[1],t)))ut();else{acFor.delete(acId);acFeil='MAYA can’t tell if this got through. Look in the session before you send it again.'}}

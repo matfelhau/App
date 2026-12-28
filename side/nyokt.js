@@ -1,7 +1,7 @@
 /* En ny økt i Claude Code eller Codex, skrevet og fulgt i MAYA. Settes inn foran start.js av build.py.
    Panelet er det samme som samtalen (aichat.js). Når den første meldingen er sendt, går det over i samtalen med den nye økta. Mappen velges av programmet, siden får aldri se den. */
 // NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c' eller 'x', sender, feil}
-let NY=null,nyKan=null;const nyW=new Map;
+let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
 const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).slice(0,30).map(p=>{const o=p.O.reduce((a,b)=>b.e>a.e?b:a);return{w:p.w,id:o.id}});
 const nyFinnes=k=>!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
 // fra er en økt i prosjektet. Uten den tas det siste prosjektet du jobbet i.
@@ -20,7 +20,9 @@ function nyTegn(){
   $('nyu').innerHTML=NY.sender?`${aySpinn} Starting ${n}…`:`It runs here in MAYA, and asks you here when it needs a yes. ${NY.fra&&/^[cx]/.test(NY.fra)&&NY.fra.length===13?'<button class="under" data-do="nyvindu">Open it in a window instead</button>':''}`;
 }
 // Starter økta og husker hva den heter til loggen er lest. Brukes av New project også.
-async function nyStart(k,fra,tekst,w){let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('ainy:',JSON.stringify({k,fra,tekst}))||'null')||r}catch{}if(r.st==='sender'){if(!/^[cx][0-9a-f]{12}$/.test(r.id))return{st:'feil'};nyW.set(r.id,w);acFor.set(r.id,tekst);acG.add(r.id)}return r}
+async function nyStart(k,fra,tekst,w){let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('ainy:',JSON.stringify({k,fra,tekst}))||'null')||r}catch{}if(r.st==='sender'){if(!/^[cx][0-9a-f]{12}$/.test(r.id))return{st:'feil'};nyW.set(r.id,w);nyFra.set(r.id,{fra,w,k});acFor.set(r.id,tekst);acG.add(r.id)}return r}
+// Døde økta før den rakk å skrive noe, finnes det ingen samtale å vise. Da kommer teksten tilbake i feltet, med den samme mappen.
+function nyTilbake(id,tekst,feil){const N=nyFra.get(id);if(!N)return false;nyFra.delete(id);acG.delete(id);acLukk();NY={...N,feil:`${aiProg(N.k)} stopped before it could start. ${feil?feil+' ':''}Your message is still here.`,sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf').value=tekst;$('nyf').dispatchEvent(new Event('input',{bubbles:true}));$('nyf').focus();return true}
 const nyFeil=(st,k)=>({spill:'MAYA doesn’t start anything while a game is in front.',flyttet:'The folder of this project has been moved. Choose it with Another folder.',uten:`${aiProg(k)} was not found on this PC.`})[st]||`${aiProg(k)} didn’t start. Check that you are signed in to it, and try again.`;
 async function nySend(){
   const t=$('nyf')?.value.trim(),N=NY;if(!t||!N?.fra||N.sender||!nyFinnes(N.k))return;N.sender=true;N.feil='';nyTegn();const r=await nyStart(N.k,N.fra,t,N.w);N.sender=false;
