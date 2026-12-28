@@ -8,7 +8,8 @@ function plMaal(I,nå=Date.now()){
   if(!Array.isArray(I)||!I.length)return;const skjult=new Set(Object.keys(store.apps).filter(n=>catOf(n)===HIDE).map(likt)),M=new Map;
   for(const x of I){if(PLDEL.test(x))continue;const n=plNavn(x),l=likt(n);if(n&&l&&!skjult.has(l)&&!M.has(l))M.set(l,n)}
   const L=store.installert,d=key(nå),i=pluss(d,-1);if(!M.size)return;if(!L){store.installert=[...M.values()].map(n=>[n,'']);dirty=true;return}
-  const S=new Map(L.map(r=>[likt(r[0]),r])),staar=[...S.values()].filter(r=>!r[2]),borte=staar.filter(r=>!M.has(likt(r[0])));
+  // Et program du skjuler, er fortsatt installert. Raden blir stående som den er til du viser det igjen.
+  const S=new Map(L.map(r=>[likt(r[0]),r])),staar=[...S.values()].filter(r=>!r[2]&&!skjult.has(likt(r[0]))),borte=staar.filter(r=>!M.has(likt(r[0])));
   // Er halve listen borte på én gang, fikk ikke MAYA lest den. Da endres ingenting.
   if(borte.length>5&&borte.length>staar.length/2)return;for(const r of borte){r[2]=d;dirty=true}
   for(const[l,n]of M){const r=S.get(l);if(!r)L.push([n,d]);else if(!r[2])continue;else if(r[2]>=i)r.length=2;/* borte et øyeblikk mens det ble oppdatert */else L.push([n,d]);dirty=true}
