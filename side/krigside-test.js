@@ -15,6 +15,11 @@ function krigPrøve(K){
   draw();
   if(!krigVis)return 0;
   window.twVelg=i=>{krigVis.i=i;krigOppdater()};
+  window.twStans=()=>{
+    const c=$('twoy'),før=c.toDataURL();
+    cur={n:spill[0]};krigUtsnitt.k=2;krigTegn();
+    const lik=før===c.toDataURL();cur=null;krigUtsnitt.k=1;return lik;
+  };
   window.twMaal=()=>{
     const mål=f=>{const tider=[];for(let i=0;i<9;i++){const t=performance.now();f(i);tider.push(performance.now()-t)}return tider.sort((a,b)=>a-b)[4]};
     return [mål(()=>krigTegn()),mål(i=>twVelg(i+12)),mål(i=>$('twoy').parentElement.querySelectorAll('[data-zoom]')[i%2].click())];
@@ -29,25 +34,24 @@ function krigPrøve(K){
       p.setDefaultTimeout(120000);p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});
       const html=fs.readFileSync(__dirname+'/index.html','utf8').replace('</script></body>',()=>';window.krigPrøve='+krigPrøve+';</script></body>');
       await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
-      await p.clock.setFixedTime(new Date('2026-12-31T12:00:00+01:00'));await p.goto('file://'+__dirname+'/index.html#challenges');await p.waitForTimeout(300);
+      await p.clock.setFixedTime(new Date('2026-12-31T12:00:00+01:00'));await p.goto('file://'+__dirname+'/index.html#challenges');
       const lag=k=>p.evaluate(n=>window.krigPrøve(n),k),velg=i=>p.evaluate(i=>window.twVelg(i),i);
       const bilde=async n=>{if(mappe)await p.screenshot({path:mappe+'/'+tema+n+'.jpg',quality:90})};
-      a.equal(await lag(36),36);await velg(27);await bilde(1400);
+      a.equal(await lag(36),36);await velg(27);
       for(const w of [1400,1000,900,640,420]){
-        await p.setViewportSize({width:w,height:w<700?1760:1590});await p.waitForTimeout(150);await velg(27);
-        await bilde(w); console.log(await p.evaluate(()=>[...document.querySelectorAll(".twside,.twkart,.twf,.twh,.tws,.twt,.twp:first-of-type,.twp:first-of-type .app")].map(e=>[e.className,e.clientWidth,e.scrollWidth,e.clientHeight])))
+        await p.setViewportSize({width:w,height:w<700?1760:1590});await velg(27);
         a.ok(await p.evaluate(()=>{const el=document.querySelector('.twside'),c=document.getElementById('twoy');return el.scrollWidth<=el.clientWidth+1&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0}),String(w));
-        if(w!==1400)await bilde(w);console.log(tema,w,'OK');
+        await bilde(w);console.log(tema,w,'OK');
       }
       await p.setViewportSize({width:1400,height:1590});
       await velg(1);await bilde('start');await velg(14);await p.locator('#twoy').hover();await bilde('midt');
       a.ok(await p.locator('.twb').isVisible());
-      await p.mouse.move(8,8);await velg(31);await bilde('slutt');a.ok(await p.locator('.twv').isVisible());
+      await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.ok(await p.locator('.twv').isVisible());
       await p.click('.twr');a.equal(await p.locator('.twr').getAttribute('aria-expanded'),'true');
-      await p.click('#twspill');await p.waitForTimeout(800);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
+      await p.click('#twspill');await p.waitForFunction(()=>+document.querySelector('.twg input').value>=2);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
       a.equal(await lag(7),0);await bilde('tom');
       for(const k of [8,20,60,40])a.equal(await lag(k),Math.min(k,40));
-      console.log('40 spill, median ms (kart, dag, zoom)',await p.evaluate(()=>window.twMaal()));
+      a.ok(await p.evaluate(()=>window.twStans()));console.log('40 spill, median ms (kart, dag, zoom)',await p.evaluate(()=>window.twMaal()));
       await p.close();
     }
     a.deepEqual(feil,[]);

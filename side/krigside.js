@@ -1,5 +1,6 @@
 /* War. Spillene beholder fargen sin gjennom hele måneden. Aldri vis navn fra en skjult plass. */
 try{if(localStorage.getItem('altmulig-fane')==='krig')fane='krig'}catch{}
+const krigKrone='<svg class="two" aria-label="Leader" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5l6 5 4-8 4 8 6-5-3 12H5zm3 14h14v2H5z"/></svg>';
 const krigPalett=['#f3b703','#2974dc','#8953d7','#12af96','#f16636','#df5392','#49b9dc','#b1be27','#bb4a46','#8357c3','#459e63','#4d76a4'];
 let krigUtsnitt={k:1,x:0,y:0},krigVis,krigFilm,krigBredde,krigDato='',krigAapen=false;
 const krigStopp=()=>{clearInterval(krigFilm);krigFilm=null},krigFri=()=>!document.hidden&&(demo||!playing());
@@ -63,15 +64,15 @@ function krigInnhold(){
   const B=A.map(j=>`<span class="twp ${d.sterk[j]?'':'sov'}" data-land="${j}" style="--f:${d.F[j]};--z:${Math.min(58,32+Math.max(0,d.land[j]-17)*.34)}px">${ico(navn[j])}</span>`).join('');
   const rad=j=>{
     const q=d.land[j]-L[i-1].land[j];
-    return `<div style="--f:${d.F[j]}">${ico(navn[j])}<span><b>${d.land[j]}</b>${q?`<em class="${q>0?'tupp':'tned'}">${q>0?'+':''}${q}</em>`:''}<small>${krigNavn(navn[j])}${j===leder&&d.sterk[j]?ic('crown','two'):''}</small>${alle?`<small>Last played ${krigSist(d,j)}</small>`:''}</span></div>`;
+    return `<div style="--f:${d.F[j]}">${ico(navn[j])}<span><b>${d.land[j]}</b>${q?`<em class="${q>0?'tupp':'tned'}">${q>0?'+':''}${q}</em>`:''}<small>${krigNavn(navn[j])}${j===leder&&d.sterk[j]?krigKrone:''}</small>${alle?`<small>Last played ${krigSist(d,j)}</small>`:''}</span></div>`;
   };
   const tatt=navn.map((_,j)=>j).filter(j=>navn[j]&&d.tatt[j].length).sort((a,b)=>d.tatt[b].length-d.tatt[a].length).slice(0,5);
   const spist=tatt.map(j=>`<div>${ico(navn[j])}<span class="el">${krigNavn(navn[j])}</span><b>${d.tatt[j].length}</b><span class="twmat">${d.tatt[j].slice(-6).map(k=>`<span title="${krigNavn(navn[k])}" aria-label="${krigNavn(navn[k])}">${ico(navn[k])}</span>`).join('')}</span></div>`).join('');
   const hist=r.hist.slice(-3).reverse().map((x,j)=>`<article><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}, ${x.land[x.vinner]} land</small></span></div></article>`).join('');
-  const dato=i+' '+M;
+  const dato=i+' '+M,bilde=seier&&spillBilde(medNavn(seier));
   return `<div class="twkart"><canvas id="twoy" aria-label="${dato}, ${A.length} games left. ${A.map(j=>krigNavn(navn[j])+': '+d.land[j]).join(', ')}"></canvas>
     <h2>${M} war</h2>${B}
-    ${seier?`<div class="twv" style="background-color:${d.F[r.vinner]}"><div>${ic('crown')}<b>${krigNavn(seier)} won ${M}</b><span>${d.land[r.vinner]} of ${d.E.length} land, ${fl(d.tatt[r.vinner].length,'game')} eaten</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left</span></div>`}
+    ${seier?`<div class="twv" style="background-color:${d.F[r.vinner]}${bilde?';background-image:url('+esc(bilde)+')':''}">${bilde?'':ico(seier)}<div>${krigKrone}<b>${krigNavn(seier)} won ${M}</b><span>${d.land[r.vinner]} of ${d.E.length} land, ${fl(d.tatt[r.vinner].length,'game')} eaten</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left</span></div>`}
     <div class="twz"><button aria-label="Zoom in" data-zoom="1.35">${ic('plus')}</button><button aria-label="Zoom out" data-zoom="0.74074">${ic('minus')}</button></div>
     <div class="twb" hidden></div></div>
     <div class="twt">${A.slice(0,alle?N:5).map(rad).join('')}<button class="twr" aria-expanded="${alle}">${alle?'Show less':A.length>5?`<b>+${A.length-5}</b><small>${A.length===6?'game':'games'}</small>`:'See all'}</button></div>
@@ -85,7 +86,7 @@ function krigTegn(){
   const {r,d}=krigVis;
   krigKart(c,r,d,d.F);
   for(const e of document.querySelectorAll('.twf canvas')){
-    if(e.width!==300&&e.dataset.bredde==e.parentElement.clientWidth)continue;
+    if(e.dataset.bredde==e.parentElement.clientWidth)continue;
     const x=r.hist.at(-1-e.dataset.tidligere),K=x.navn.length;
     krigKart(e,{kart:krig.oy(x.fro,K)},krig.les(x.kart,K),x.navn.map((n,j)=>n?krigPalett[j%12]:'#989da7'),true);
     e.dataset.bredde=e.parentElement.clientWidth;
@@ -108,7 +109,7 @@ function krigKnapper(el){
     else{
       if(v.i===v.L.length-1)v.i=1;
       if(v.i<v.L.length-1)krigFilm=setInterval(()=>{
-        if(!el.isConnected||!krigFri())return krigStopp();
+        if(!$("twside")||!krigFri())return krigStopp();
         v.i++;if(v.i>=v.L.length-1)krigStopp();
         krigOppdater(document.activeElement===$('twspill')?'#twspill':'');
       },650);
@@ -121,6 +122,6 @@ function krigEtter(){
   krigBredde?.disconnect();
   if(!el||!krigVis){krigStopp();return}
   krigKnapper(el);
-  krigBredde=new ResizeObserver(krigTegn);krigBredde.observe(el);
+  let w;krigBredde=new ResizeObserver(()=>{if(w!==el.clientWidth){w=el.clientWidth;krigTegn()}});krigBredde.observe(el);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)krigStopp();else if($('twoy'))krigOppdater()});
