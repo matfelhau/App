@@ -1,8 +1,8 @@
 /* Flere kurver i samme graf, og prikkene under dem. Brukes av Two games, egne grafer og den åpne raden i PC time. Settes inn foran start.js av build.py. */
 // To farger som er så like at kurvene ikke kan skilles.
 const likFarge=(a,b)=>{const t=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return a===b||a.length===7&&b.length===7&&Math.hypot(...t(a).map((v,i)=>v-t(b)[i]))<75};
-// Hver kurve får sin egen farge, også når to spill har nesten den samme.
-function ulikeFarger(N){const B=[],R=['#8a63e8','#1fa8a0','#e0609a','#3f7df6','#f0982c','#2fae66','#b5483d','#5d6470'];return N.map(n=>{let c=spillfarge(n);if(B.some(b=>likFarge(b,c)))c=R.find(r=>!B.some(b=>likFarge(b,r)))||c;B.push(c);return c})}
+// Hver kurve får sin egen farge, også når to spill har nesten den samme. En type beholder alltid fargen sin.
+function ulikeFarger(N){const B=[],R=['#8a63e8','#1fa8a0','#e0609a','#3f7df6','#f0982c','#2fae66','#b5483d','#5d6470'];const F=new Map,ta=n=>{let c=hvFarge(n);if(B.some(b=>likFarge(b,c)))c=R.find(r=>!B.some(b=>likFarge(b,r)))||c;B.push(c);F.set(n,c)};N.filter(hvType).forEach(ta);return N.map(n=>{if(!F.has(n))ta(n);return F.get(n)})}
 // Trinnene på den loddrette linjen. tid er minutter, ellers er det antall.
 function linjeAkse(top,tid){const tier=10**Math.max(0,Math.floor(Math.log10(Math.max(1,top)))-1),T=tid?[10,15,30,60,120,180,300,600,1200,3000,6000,12000]:[1,2,5,10,20,50,100].map(v=>v*tier),st=T.find(s=>top/s<=4)||T.at(-1),Y=Math.max(1,Math.ceil(top/st))*st;return[st,Y,v=>tid?akseTid(v)||(Y<=90?v+' min':nf(v/60,1)+' h'):v>=1e4||Y>=1e4&&v?v>=1e6||Y>=1e7?nf(v/1e6,1)+'M':nf(v/1e3,1)+'k':nf(v)]}
 // S er kurvene [{n, f: fargen, D: tallene eldst først, ico, stipl: en stiplet kurve å måle mot}], og L er punktene [{l, full}]. null i D er et brudd: da fantes det ingen måling.

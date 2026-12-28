@@ -2,23 +2,23 @@
 const EREST='|rest',EFOLG={'>s':'The game you played last','>m':'This month’s most played'},EGRA=['#3f7df6','#1fa8a0','#e0609a','#8a63e8'],EDAG=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'];
 /* ---------- Strekene ---------- */
 // Spillet et valg viser akkurat nå. Skjulte og slettede spill er ikke med i toNavn, så de blir aldri valgt.
-function eSpill(n,alle=toNavn()){
-  if(!has(EFOLG,n))return n===ALLE||alle.includes(n)?n:null;
-  if(n==='>s')return gameSess().findLast(x=>alle.includes(x.n))?.n||alle[0]||null;const N=rank(group(new Date().getDate()-1,0,'c:Spill','a')).find(x=>alle.includes(x[0]));return N?N[0]:eSpill('>s',alle);
+function eSpill(n,alle=toNavn(),fins=hvFinnes()){
+  if(!has(EFOLG,n))return n===ALLE||fins(n)?n:null;
+  if(n==='>s')return gameSess().findLast(x=>alle.includes(x.n))?.n||alle[0]||null;const N=rank(group(new Date().getDate()-1,0,'c:Spill','a')).find(x=>alle.includes(x[0]));return N?N[0]:eSpill('>s',alle,fins);
 }
 // Ett spill alene i grafen, ellers null.
-const eEtt=g=>{if((g.an||[]).length)return null;const L=[...new Set(g.n.map(n=>eSpill(n)).filter(Boolean))];return L.length===1&&L[0]!==ALLE?L[0]:null};
+const eEtt=g=>{if((g.an||[]).length)return null;const alle=toNavn(),fins=hvFinnes(),L=[...new Set(g.n.map(n=>eSpill(n,alle,fins)).filter(Boolean))];return L.length===1&&L[0]!==ALLE?L[0]:null};
 const ePrikk=f=>`<span class="app ekpr"><i style="background:${f}"></i></span>`,eAnIko=A=>`<span class="ekst">${A.slice(0,2).map(n=>ico(n)).join('')}</span>`;
 // Hver strek: {id, navn, ico, f fargen, D, sum, pk fargeprikken i boksen, rest: teller ikke når noen leder, spill}.
 function eSerier(g,P){
-  const alle=toNavn(),V=new Set,L=[],A=(g.an||[]).filter(n=>alle.includes(n)),egen=id=>g.f&&has(g.f,id)?g.f[id]:'';
-  for(const id of g.n){const n=eSpill(id,alle);if(n&&!V.has(n)){V.add(n);L.push([id,n])}}
-  const en=g.mk&&!A.length&&L.length===1&&L[0][1]!==ALLE?L[0][1]:'';
+  const alle=toNavn(),fins=hvFinnes(),V=new Set,L=[],A=(g.an||[]).filter(fins),egen=id=>g.f&&has(g.f,id)?g.f[id]:'';
+  for(const id of g.n){const n=eSpill(id,alle,fins);if(n&&!V.has(n)){V.add(n);L.push([id,n])}}
+  const en=g.mk&&!A.length&&L.length===1&&hvOkt(L[0][1])&&L[0][1]!==ALLE?L[0][1]:'';
   if(en){
     const fra=+dayAt(P[0]?.a||0),T=new Map;for(const x of gameSess())if(x.n===en&&x.s>=fra)T.set(x.k||'',(T.get(x.k||'')||0)+x.m);const uten=T.delete(''),K=rank(T).map(x=>x[0]);
     return[...K.slice(0,4).map((k,i)=>({id:k,navn:k,f:EGRA[i],pk:'ekp'+i,...eTall(en,g.v,P,k)})),...(K.length>4?[{id:EREST,navn:'Other tags',f:'#f0982c',pk:'ekp4',rest:1,...eTall(en,g.v,P,new Set(K.slice(4)))}]:[]),...(uten||!K.length?[{id:'',navn:'No tag',f:'var(--mut)',pk:'ekp5',rest:1,...eTall(en,g.v,P,'')}]:[])].map(s=>({...s,ico:ePrikk(s.f)}));
   }
-  const F=eFarger(L.map(x=>x[1])),R=L.map(([id,n],i)=>({id,navn:eNavn(n),ico:eIko(n),f:egen(id)||F[i],spill:n,...(n===ALLE?{rest:1,pk:'ekpa'}:{}),...eTall(n,g.v,P)}));
+  const F=eFarger(L.map(x=>x[1])),R=L.map(([id,n],i)=>({id,navn:eNavn(n),ico:eIko(n),f:egen(id)||F[i],spill:n,...(n===ALLE?{rest:1,pk:'ekpa'}:hvType(n)?{pk:hvPrikk(n)}:{}),...eTall(n,g.v,P)}));
   if(A.length)R.push({id:EREST,navn:'Others',ico:eAnIko(A),f:'var(--mut)',pk:'ekp5',rest:1,...eTall(A,g.v,P)});return R;
 }
 /* ---------- Linjen nederst på kortet ---------- */
@@ -35,7 +35,7 @@ const EKD=new Map;
 const ePar=(D,n,Y)=>{const x=i=>n>1?i/(n-1)*100:50,B=[];let r=[];D.forEach((v,i)=>{if(v===null){if(r.length)B.push(r);r=[]}else r.push([x(i),100-v/Y*100])});if(r.length)B.push(r);return B};
 function eTegn(id,S,P,{n=P.length,topp=0,v='t',gruppe='',akse=false,fot=null,navn=''}){
   const[st,Y,t]=linjeAkse(Math.max(v==='o'?1:20,topp,...S.flatMap(s=>s.D.map(x=>x||0))),v!=='o');EKD.set(id,{S,P,n,Y,v,gruppe,navn});
-  return`<span class="epl${akse?' ax':''}" data-ekd="${esc(id)}">${akse?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<i class="gl" style="bottom:${i*st/Y*100}%"><em>${t(i*st)}</em></i>`).join(''):''}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.map(s=>ePar(s.D,n,Y).map(r=>{const c=r.length>1?curve(r):`M${r[0][0]-.6} ${r[0][1]}h1.2`;return`${S.length===1&&r.length>1?`<path class="fl" style="fill:${s.f}" d="${c}L${r.at(-1)[0]} 100L${r[0][0]} 100Z"/>`:''}<path style="stroke:${s.f}" d="${c}"/>`}).join('')).join('')}</svg></span>${fot?`<span class="epf${akse?' ax':''}">${fot.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}`;
+  return`<span class="epl${akse?' ekax':''}" data-ekd="${esc(id)}">${akse?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<i class="gl" style="bottom:${i*st/Y*100}%"><em>${t(i*st)}</em></i>`).join(''):''}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.map(s=>ePar(s.D,n,Y).map(r=>{const c=r.length>1?curve(r):`M${r[0][0]-.6} ${r[0][1]}h1.2`;return`${S.length===1&&r.length>1?`<path class="fl" style="fill:${s.f}" d="${c}L${r.at(-1)[0]} 100L${r[0][0]} 100Z"/>`:''}<path style="stroke:${s.f}" d="${c}"/>`}).join('')).join('')}</svg></span>${fot?`<span class="epf${akse?' ekax':''}">${fot.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}`;
 }
 const eFot=P=>P.length<3?P.map(p=>p.l):[P[0].l,P[Math.floor((P.length-1)/2)].l,P.at(-1).l];
 /* ---------- Kortene ---------- */
@@ -43,7 +43,7 @@ function mineGrafer(){
   const alle=toNavn(),G=store.grafer||[],her=page==='graf',par=her?'':parKort();for(const k of EKD.keys())if(k[0]==='k')EKD.delete(k);if(!G.length&&(her||!par)||!alle.length)return'';
   return`<section class="egm">${hdr('Your graphs','',her?'':'<button class="bt" data-do="gny">New graph</button>')}<div class="egk">${par}${G.map(g=>{
     const P=ePunkter(g.p,g.l),S=g.kl?[]:eSerier(g,P),stor=g.st==='m'||g.st==='l',en=g.kl?null:eEtt(g),id=esc(g.id);
-    return`<div class="ekk${g.st?' s'+g.st:''}${en?' en':''}" data-egk="${id}" ${her&&eg?.id===g.id?'aria-current="true"':''}><button data-do="gapnel" data-id="${id}"><b class="el">${esc(g.navn)}</b><span class="m el">${g.kl?'All games':S.length?eUnder(g)+(en&&g.mk?', by tag':''):'The games are hidden'}</span>${g.kl?gfMini(g.kl,gfOkter('alt')):P.length<2||!S.length?'<span class="epl"></span>':eTegn('k'+g.id,S,P,{v:g.v,gruppe:g.p+g.l,akse:stor,fot:stor?eFot(P):null})}</button>${en?`<button class="eki" data-do="gbytt" data-id="${id}" aria-haspopup="menu" aria-label="Change game, ${esc(en)}" title="Change game">${ico(en)}</button>`:''}<button class="bt ikon ekm" data-do="gmeny" data-id="${id}" aria-haspopup="menu" aria-label="More for ${esc(g.navn)}">${ic('ellipsis')}</button>${eSetning(g,S)}</div>`}).join('')}</div></section>`;
+    return`<div class="ekk${g.st?' st'+g.st:''}${en?' en':''}" data-egk="${id}" ${her&&eg?.id===g.id?'aria-current="true"':''}><button data-do="gapnel" data-id="${id}"><b class="el">${esc(g.navn)}</b><span class="m el">${g.kl?'All games':S.length?eUnder(g)+(en&&g.mk?', by tag':''):'The games are hidden'}</span>${g.kl?gfMini(g.kl,gfOkter('alt')):P.length<2||!S.length?'<span class="epl"></span>':eTegn('k'+g.id,S,P,{v:g.v,gruppe:g.p+g.l,akse:stor,fot:stor?eFot(P):null})}</button>${en?`<button class="eki" data-do="gbytt" data-id="${id}" aria-haspopup="menu" aria-label="Change game, ${esc(en)}" title="Change game">${ico(en)}</button>`:''}<button class="bt ikon ekm" data-do="gmeny" data-id="${id}" aria-haspopup="menu" aria-label="More for ${esc(g.navn)}">${ic('ellipsis')}</button>${eSetning(g,S)}</div>`}).join('')}</div></section>`;
 }
 const eFinn=id=>(store.grafer||[]).find(g=>g.id===id);
 // Et valg på kortet lagres med en gang, og gjelder også den åpne grafen.
@@ -87,18 +87,18 @@ function eDelt(g,S,P){
 }
 /* ---------- Brikkene med spillene, og Others ---------- */
 function eBrikker(g){
-  const alle=toNavn(),A=(g.an||[]).filter(n=>alle.includes(n)),B=(id,navn,iko,ekstra='')=>`<span class="bt egp" data-egd="${esc(id)}" ${id===EREST?'':'draggable="true"'}><button data-do="gfarger" data-id="${esc(id)}" aria-haspopup="true">${iko}<span class="el">${esc(navn)}</span>${ekstra}</button><button class="egx" data-do="gbort" data-id="${esc(id)}" aria-label="Remove ${esc(navn)}">${ic('plus')}</button></span>`;
-  return g.n.map(id=>{const n=eSpill(id,alle);return B(id,eNavn(n||id),n?eIko(n):'',has(EFOLG,id)?`<span class="m egf">${EFOLG[id]}</span>${ic('repeat')}`:'')}).join('')+(A.length?B(EREST,'Others',eAnIko(A)):'');
+  const alle=toNavn(),fins=hvFinnes(),A=(g.an||[]).filter(fins),B=(id,navn,iko,ekstra='')=>`<span class="bt egp" data-egd="${esc(id)}" ${id===EREST?'':'draggable="true"'}><button data-do="gfarger" data-id="${esc(id)}" aria-haspopup="true">${iko}<span class="el">${esc(navn)}</span>${ekstra}</button><button class="egx" data-do="gbort" data-id="${esc(id)}" aria-label="Remove ${esc(navn)}">${ic('plus')}</button></span>`;
+  return g.n.map(id=>{const n=eSpill(id,alle,fins);return B(id,eNavn(n||id),n?eIko(n):'',has(EFOLG,id)?`<span class="m egf">${EFOLG[id]}</span>${ic('repeat')}`:'')}).join('')+(A.length?B(EREST,'Others',eAnIko(A)):'');
 }
-const eTilRest=(...L)=>{const T=L.filter(x=>x!==EREST).map(x=>eSpill(x)).filter(n=>n&&n!==ALLE);if(!T.length)return;eg.an=[...new Set([...(eg.an||[]),...T])].slice(0,20);eg.n=eg.n.filter(x=>!L.includes(x)&&!T.includes(x));draw()};
+const eTilRest=(...L)=>{const T=L.filter(x=>x!==EREST).map(x=>eSpill(x)).filter(n=>n&&n!==ALLE&&!hvType(n));if(!T.length)return;eg.an=[...new Set([...(eg.an||[]),...T])].slice(0,20);eg.n=eg.n.filter(x=>!L.includes(x)&&!T.includes(x));draw()};
 let egDrar='';
-const egRydd=()=>{document.querySelectorAll('.egp.mot').forEach(x=>x.classList.remove('mot'))},egMaal=e=>{const m=egDrar&&e.target.closest?.('.egp');return m&&m.dataset.egd!==egDrar&&m.dataset.egd!==ALLE?m:null};
-document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-egd]');if(!k)return;if(k.dataset.egd===ALLE)return e.preventDefault();egDrar=k.dataset.egd;drar='graf';tip.hidden=true;tittBort();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')});
+const egRydd=()=>{document.querySelectorAll('.egp.mot').forEach(x=>x.classList.remove('mot'))},egMaal=e=>{const m=egDrar&&e.target.closest?.('.egp');return m&&m.dataset.egd!==egDrar&&m.dataset.egd!==ALLE&&!hvType(m.dataset.egd)?m:null};
+document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-egd]');if(!k)return;if(k.dataset.egd===ALLE||hvType(k.dataset.egd))return e.preventDefault();egDrar=k.dataset.egd;drar='graf';tip.hidden=true;tittBort();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')});
 document.addEventListener('dragover',e=>{if(!egDrar)return;const m=egMaal(e);if(!m?.classList.contains('mot'))egRydd();if(!m)return;e.preventDefault();m.classList.add('mot')});
 document.addEventListener('drop',e=>{const m=egMaal(e);if(!m)return;e.preventDefault();const a=egDrar;egDrar=drar='';egRydd();eTilRest(m.dataset.egd,a)});
 document.addEventListener('dragend',()=>{if(egDrar){egDrar=drar='';egRydd()}});
 const eDelRest=n=>{const ut=n?[n]:eg.an;eg.n=[...new Set([...eg.n,...ut])].slice(0,EMAKS);eg.an=(eg.an||[]).filter(x=>!eg.n.includes(x));if(!eg.an.length)delete eg.an;draw()};
-document.addEventListener('contextmenu',e=>{const k=e.target.closest?.('[data-egd]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();const id=k.dataset.egd;tittBort();if(id===EREST)eDelRest();else meny([['sliders','Colour',()=>eFargeboks(id)],...(id===ALLE?[]:[['layers','Put in Others',()=>eTilRest(id)]]),['x','Remove',()=>EGDO.gbort(id)]],e.clientX||k.getBoundingClientRect().x,e.clientY||k.getBoundingClientRect().bottom)},true);
+document.addEventListener('contextmenu',e=>{const k=e.target.closest?.('[data-egd]');if(!k)return;e.preventDefault();e.stopImmediatePropagation();const id=k.dataset.egd;tittBort();if(id===EREST)eDelRest();else meny([['sliders','Colour',()=>eFargeboks(id)],...(id===ALLE||hvType(id)?[]:[['layers','Put in Others',()=>eTilRest(id)]]),['x','Remove',()=>EGDO.gbort(id)]],e.clientX||k.getBoundingClientRect().x,e.clientY||k.getBoundingClientRect().bottom)},true);
 /* ---------- Fargene i bildet av spillet ---------- */
 const eHex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join(''),eLys=c=>add(c.map((v,q)=>(v/255)**2.2*[.21,.72,.07][q]));
 // Verken så lyse at de blir borte på hvitt, eller så mørke at de blir borte i mørk drakt.
@@ -110,9 +110,9 @@ function eFraBilde(img){
 }
 function eFargeInnhold(id){
   const n=id===EREST?null:eSpill(id);if(id===EREST)return`<h6>Others</h6>${(eg.an||[]).map(x=>`<div class="ttr">${ico(x)}<span class="el">${esc(vis(x))}</span><button class="bt" data-do="gtaut" data-id="${esc(x)}">Take out</button></div>`).join('')}`;
-  let b='',L=[];if(n&&n!==ALLE){const x=medNavn(n);VIST.set(x.id,x);const s=spillBilde(x);L=s?eFraBilde(s):[];if(!L.length){const[i]=motiv(n,spillSti(x));L=i?eFraBilde(i):[]}b=`<span class="pekb-b" style="--t:${spillTone(x)}" data-pic="${esc(x.id)}">${storIko(x)}</span>`}
+  let b='',L=[];if(n&&n!==ALLE&&!hvType(n)&&catOf(n)==='Spill'){const x=medNavn(n);VIST.set(x.id,x);const s=spillBilde(x);L=s?eFraBilde(s):[];if(!L.length){const[i]=motiv(n,spillSti(x));L=i?eFraBilde(i):[]}b=`<span class="pekb-b" style="--t:${spillTone(x)}" data-pic="${esc(x.id)}">${storIko(x)}</span>`}
   const fra=L.length;for(const c of['#8a63e8','#1fa8a0','#e0609a','#3f7df6','#f0982c'])if(L.length<5)L.push(c);const valgt=eg.f&&has(eg.f,id)?eg.f[id]:'';
-  return`${b}<div class="efb"><h6>${fra?'Colours from the picture':'Colours'}</h6><div class="efr" role="group" aria-label="Colour of ${esc(eNavn(n))}">${[...new Set([...(valgt&&!L.includes(valgt)?[valgt]:[]),...L])].slice(0,5).map(c=>`<button data-do="gfarge" data-id="${esc(id+'|'+c)}" style="background:${c}" aria-pressed="${c===valgt}" aria-label="${c}"></button>`).join('')}</div><div class="efk"><button class="bt" data-do="gfarge" data-id="${esc(id)}|" aria-pressed="${!valgt}">Automatic</button>${n===ALLE?'':`<button class="bt" data-do="grest" data-id="${esc(id)}">Put in Others</button>`}</div></div>`;
+  return`${b}<div class="efb"><h6>${fra?'Colours from the picture':'Colours'}</h6><div class="efr" role="group" aria-label="Colour of ${esc(eNavn(n))}">${[...new Set([...(valgt&&!L.includes(valgt)?[valgt]:[]),...L])].slice(0,5).map(c=>`<button data-do="gfarge" data-id="${esc(id+'|'+c)}" style="background:${c}" aria-pressed="${c===valgt}" aria-label="${c}"></button>`).join('')}</div><div class="efk"><button class="bt" data-do="gfarge" data-id="${esc(id)}|" aria-pressed="${!valgt}">Automatic</button>${n===ALLE||hvType(n)?'':`<button class="bt" data-do="grest" data-id="${esc(id)}">Put in Others</button>`}</div></div>`;
 }
 function eFargeboks(id,igjen=8){
   const b=[...document.querySelectorAll('.egp')].find(x=>x.dataset.egd===id);if(!b)return;const k='farge'+id,før=$('titt')?.querySelector('.pekb-b>img');tip.hidden=true;tittVis(b,k,eFargeInnhold(id),true);const t=$('titt');t.classList.add('egfb');pekBilde(t);if(igjen===8)t.querySelector('.efr button,.ttr .bt')?.focus();

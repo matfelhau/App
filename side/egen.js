@@ -9,7 +9,7 @@ function eEkstra(g){
   const{st,se,f,mk,an,de,kl,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))].slice(0,20),F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
   return{...r,...(st==='m'||st==='l'?{st}:{}),...(se==='n'||se==='0'?{se}:{}),...(has(GFV,String(kl))?{kl}:{}),...(mk?{mk:1}:{}),...(['g','u','m'].includes(de)?{de}:{}),...(A.length?{an:A}:{}),...(Object.keys(F).length?{f:F}:{})};
 }
-const eNavn=n=>n===ALLE?'All games':n,eIko=n=>n===ALLE?`<span class="sy">${ic('gamepad-2')}</span>`:ico(n);
+const eNavn=hvNavn,eIko=hvIko;
 // Fire uker har ikke nok måneder, og tolv måneder har for mange dager.
 const eLov=(p,l)=>!(p==='m'&&l==='4'||p==='d'&&l==='aar');
 const eGyldig=g=>({...eEkstra(g),v:EV.some(x=>x[0]===g.v)?g.v:'t',l:EL.some(x=>x[0]===g.l)?g.l:'12',...(EP.some(x=>x[0]===g.p)&&eLov(g.p,EL.some(x=>x[0]===g.l)?g.l:'12')?{p:g.p}:{p:'u'})});
@@ -28,26 +28,29 @@ function ePunkter(p,l){
 }
 // Tallet for hvert punkt, og for hele tiden. n er ett spill, ALLE eller en liste med spill, og k er merkelappen øktene må ha ('' er ingen).
 function eTall(n,v,P,k){
-  const N=n===ALLE?null:new Set([n].flat());if(v==='t'&&k===undefined){const D=P.map(p=>N?add([...N].map(x=>span(p.a,p.b,'a:'+x))):span(p.a,p.b,'c:Spill'));return{D,sum:add(D)}}
+  const N=n===ALLE?null:new Set([n].flat());if(v==='t'&&k===undefined){const D=P.map(p=>N?add([...N].map(x=>span(p.a,p.b,toFilter(x)))):span(p.a,p.b,'c:Spill'));return{D,sum:add(D)}}
   const S=gameSess().filter(x=>(!N||N.has(x.n))&&(k===undefined||(k instanceof Set?k.has(x.k):(x.k||'')===k))),G=P.map(p=>{const f=+dayAt(p.a),t=+dayAt(p.b-1);return S.filter(x=>x.s>=f&&x.s<t).map(x=>x.m)}),A=G.flat(),snitt=L=>L.length?add(L)/L.length:null,sum=L=>add(L);
   return v==='t'?{D:G.map(sum),sum:sum(A)}:v==='o'?{D:G.map(x=>x.length),sum:A.length}:{D:G.map(snitt),sum:snitt(A)};
 }
-const eVis=(v,m)=>m===null?'No sessions':v==='o'?fl(m,'session'):m>=1?dur(m):'–',eFarger=N=>ulikeFarger(N.map(eNavn)).map((f,i)=>N[i]===ALLE?'var(--acc)':f);
-const eUnder=g=>`${{t:'Hours',o:'Sessions',s:'Session length'}[g.v]} per ${{d:'day',u:'week',m:'month'}[g.p]}`,eForslag=g=>`${g.n.length>2?fl(g.n.length,'game'):g.n.map(n=>has(EFOLG,n)?n==='>s'?'Last played':'Most played':eNavn(n)).join(' and ')||'Others'}, ${eUnder(g).toLowerCase()}`.slice(0,40);
+const eVis=(v,m)=>m===null?'No sessions':v==='o'?fl(m,'session'):m>=1?dur(m):'–',eFarger=N=>ulikeFarger(N).map((f,i)=>N[i]===ALLE?'var(--acc)':f);
+const eUnder=g=>`${{t:'Hours',o:'Sessions',s:'Session length'}[g.v]} per ${{d:'day',u:'week',m:'month'}[g.p]}`,eForslag=g=>`${g.n.length>2?eBareSpill(g)?fl(g.n.length,'game'):`${eNavn(g.n[0])} and ${g.n.length-1} more`:g.n.map(n=>has(EFOLG,n)?n==='>s'?'Last played':'Most played':eNavn(n)).join(' and ')||'Others'}, ${eUnder(g).toLowerCase()}`.slice(0,40);
+// Økter finnes bare for spill. Med et program eller en type vises timene.
+const eBareSpill=g=>[...g.n,...(g.an||[])].every(n=>has(EFOLG,n)||hvOkt(n));
 /* ---------- Siden ---------- */
 function egenSide(){
   const ferdig=gfHer();if(ferdig)return gfSide(ferdig);
-  const alle=toNavn();eg=eGyldig(eg&&!eg.kl?eg:{n:alle.slice(0,3),v:'t',p:'u',l:'12'});eg.n=eg.n.filter(n=>n===ALLE||has(EFOLG,n)||alle.includes(n));
-  const lagret=(store.grafer||[]).find(g=>g.id===eg.id),P=ePunkter(eg.p,eg.l),S=eSerier(eg,P),en=S.length&&eEtt(eg),fri=[ALLE,...alle].filter(n=>!eg.n.includes(n)&&!(eg.an||[]).includes(n)),folg=Object.keys(EFOLG).filter(n=>!eg.n.includes(n));
-  const hvorfor=(k,id)=>k==='p'&&(eg.de==='u'||eg.de==='m')?eg.de==='u'?'Split by weekday already goes week by week':'Split by month already goes day by day':k==='p'&&!eLov(id,eg.l)||k==='l'&&!eLov(eg.p,id)?id==='m'||id==='4'?'Four weeks is too short to show months':'Too many days for 12 months. Use weeks or months':k==='mk'&&id&&!en?'Works with one game':'';
+  const alle=toNavn(),fins=hvFinnes();eg=eGyldig(eg&&!eg.kl?eg:{n:alle.slice(0,3),v:'t',p:'u',l:'12'});eg.n=eg.n.filter(n=>n===ALLE||has(EFOLG,n)||fins(n));const bare=eBareSpill(eg);if(!bare)eg.v='t';
+  const lagret=(store.grafer||[]).find(g=>g.id===eg.id),P=ePunkter(eg.p,eg.l),S=eSerier(eg,P),en=S.length&&eEtt(eg),folg=Object.keys(EFOLG).filter(n=>!eg.n.includes(n));
+  const hvorfor=(k,id)=>k==='v'&&id!=='t'&&!bare?'Only games have sessions':k==='p'&&(eg.de==='u'||eg.de==='m')?eg.de==='u'?'Split by weekday already goes week by week':'Split by month already goes day by day':k==='p'&&!eLov(id,eg.l)||k==='l'&&!eLov(eg.p,id)?id==='m'||id==='4'?'Four weeks is too short to show months':'Too many days for 12 months. Use weeks or months':k==='mk'&&id&&!(en&&bare)?'Works with one game':'';
   const valg=(t,k,L)=>`<div><span class="m">${t}</span><div class="ss" role="group" aria-label="${t}">${L.map(([id,n])=>{const h=hvorfor(k,id);return`<button data-do="gegen" data-id="${k}:${id}" aria-pressed="${String(k==='mk'?en&&eg.mk||'':eg[k]||'')===id}" ${h?sperret(n,h):''}>${n}</button>`}).join('')}</div></div>`;
   const kort=S.map(s=>{const D=s.D,m=Math.max(...D.map(x=>x||0)),j=D.lastIndexOf(m);return`<div>${s.ico}<div><b class="el">${esc(s.navn)}</b><span class="m">${m>=1?`Most ${P[j].når}, ${eg.v==='o'?nf(m):dur(m)}`:'Nothing in this time'}</span></div><b class="ets">${s.sum===null?'–':eg.v==='o'?nf(s.sum):s.sum>=1?dur(s.sum):'–'}</b></div>`}).join('');
   return[lagret?lagret.navn:'Your own graph',lagret?maa(eUnder(eg)):'',(lagret?`<button class="bt" data-do="gslett" data-id="${esc(lagret.id)}">Delete</button><button class="bt" data-do="gny">New graph</button>`:'')+`<button class="bt bk" data-do="glagre" ${eg.n.length||eg.an?'':'disabled'}>Save graph</button>`,
   !alle.length?`<section>${tomSide('gamepad-2','No games yet','Play a game, and you can build a graph of it.')}</section>`:
-  `<section><div class="egc">${eBrikker(eg)}${fri.length&&eg.n.length<EMAKS?sel('gadd','',[['','Add game',1],...folg.map(n=>[n,EFOLG[n]]),...fri.map(n=>[n,eNavn(n)])],'Add game','plus'):''}</div>
+  `<section><div class="egc">${eBrikker(eg)}${eg.n.length<EMAKS?eLegg([...eg.n,...(eg.an||[])],folg):''}</div>
   <div class="egv">${valg('Show','v',EV)}${valg('Per','p',EP)}${valg('Last','l',EL)}${valg('Lines','mk',[['','Games'],['1','Tags']])}${valg('Split by','de',[['','Nothing'],['g','Game'],['u','Weekday'],['m','Month']])}</div>
   ${!S.length?empty('Add a game to see the graph.'):P.length<2?empty('Shows up after two days.'):eg.de?eDelt(eg,S,P):linjer(S.map(s=>({n:s.navn,ico:s.ico,f:s.f,D:s.D,pk:s.pk})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true})}<div class="egt">${kort}</div></section>${mineGrafer()}`];
 }
+const eLegg=(U,folg)=>`<span class="bt sel medspill">${ic('plus')}<select id="gadd" aria-label="Add game or program"><button><selectedcontent></selectedcontent></button><option value="" hidden selected>Add game or program</option>${folg.map(n=>`<option value="${esc(n)}">${esc(EFOLG[n])}</option>`).join('')}${hvSpillene(U)}${hvAndre(U)}</select>${ic('chevron-down')}</span>`;
 function lagreGraf(){
   if(!eg||!eg.n.length&&!eg.an||venterPåFil())return;const L=store.grafer||[],g=L.find(x=>x.id===eg.id);if(!g&&L.length>=GMAKS)return say(`You can keep ${GMAKS} graphs. Delete one first.`);
   skjema('Save graph',`<label class="fld1">Name<input class="in" id="gnavn" maxlength="40" autocomplete="off" value="${esc(g?.navn||eForslag(eg))}"></label><p class="fm" id="gnf" role="alert"></p>`,'Save',()=>{
