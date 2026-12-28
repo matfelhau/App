@@ -6,7 +6,7 @@ const lstHer=()=>{const m=page==='musikk'&&/^#musikk\/\/([a-z0-9]{1,20})$/.exec(
 const lstKan=()=>!!own&&!demo,lstLik=(a,b)=>sjNokkel(a[1])===sjNokkel(b[1])&&likN(a[0])===likN(b[0]),lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
 function renskLister(s){
   if(s.lister===undefined)return;if(!Array.isArray(s.lister)){delete s.lister;return}const sett=new Set;
-  s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]).slice(0,LSTMAKS).map(x=>[x[0],x[1],typeof x[2]==='string'?x[2]:'',x[3]>0?+x[3]:0]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
+  s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,...(Number.isFinite(l.at)&&l.at>0&&l.at<=Date.now()?{at:l.at}:{}),n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]).slice(0,LSTMAKS).map(x=>[x[0],x[1],typeof x[2]==='string'?x[2]:'',x[3]>0?+x[3]:0]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
 }
 // Raden til en sang slik den lagres i en liste. Lengden er kjent når du har hørt den.
 const lstRad=x=>{const t=x.t,a=x.a,s=(store.lytt||[]).find(q=>q[0]===t&&q[1]===a);return[t,a,x.al||s?.[3]||'',x.d||s?.[2]||0]};

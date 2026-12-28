@@ -21,9 +21,31 @@ function renskBibliotek(s){
 // Ett kort per spill. Spillet kjennes igjen på mappen programmet ligger i, og på navnet når mappen ikke hjelper.
 // Mens siden tegnes, brukes den samme listen hele veien (bibBuf i ko.js).
 const bibliotek=()=>bibBuf?bibBuf.B||=bibLag():bibLag();
+// Behold bare rå tall for avsluttede dager. En måling over midnatt kan
+// fremdeles endre gårsdagen. Navn, kategorier og skjuling avgjøres etterpå.
+let bibTidMinne=null;
+function bibGlemTid(){bibTidMinne=null}
+function bibTider(){
+  const {days,sess}=store,idag=key(dayAt(0)),igar=key(dayAt(1));
+  function legg(k,tid,sist){
+    const a=days[k].a,t=+from(k);
+    for(const n in a){const v=a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1&&!(sist.get(n)>=t))sist.set(n,t)}
+  }
+  let b=bibTidMinne;
+  if(!b||b.days!==days||b.sess!==sess||b.ant!==sess.length||b.idag!==idag){
+    const tid=new Map,sist=new Map,okt=new Map;
+    for(const k in days)if(k!==idag&&k!==igar)legg(k,tid,sist);
+    // En pågående økt kan få ny slutt uten at lista vokser.
+    for(const x of sess)if(!(okt.get(x.n)?.e>x.e))okt.set(x.n,x);
+    b=bibTidMinne={days,sess,ant:sess.length,idag,tid,sist,okt};
+  }
+  const tid=new Map(b.tid),sist=new Map(b.sist);
+  for(const k of [igar,idag])if(days[k])legg(k,tid,sist);
+  for(const [n,x] of b.okt)sist.set(n,Math.max(sist.get(n)||0,x.e));
+  return{tid,sist};
+}
 function bibLag(){
-  const S=Object.keys(store.apps).filter(n=>n!==undefined&&store.apps[n]),tid=new Map,sist=new Map,G=new Map;
-  for(const k in store.days){const a=store.days[k].a,t=+from(k);for(const n in a){const v=a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1&&!(sist.get(n)>=t))sist.set(n,t)}}for(const x of store.sess)sist.set(x.n,Math.max(sist.get(x.n)||0,x.e));
+  const S=Object.keys(store.apps).filter(n=>n!==undefined&&store.apps[n]),{tid,sist}=bibTider(),G=new Map;
   for(const e of BIB){if((store.butikkerAv||[]).includes(e.b))continue;
     const d=e.d.toLowerCase().replace(/\\+$/,'')+'\\',al=sammeSom(e.n),l=likt(al),m=al!==e.n&&S.includes(al)?al:S.find(n=>d.length>4&&String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>likt(n)===l)||'';if(m&&catOf(m)===HIDE)continue;
     const g=m?'m:'+m:'l:'+l,x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?vis(al):e.n,m,k:[e]})}
