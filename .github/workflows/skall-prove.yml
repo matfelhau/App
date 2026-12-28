@@ -1,0 +1,28 @@
+# Prøver installasjonen fra codex/63-skall på ekte Windows. Bare på denne grenen, og skal ikke til main.
+name: Skallprøve
+on:
+  push:
+    branches: ['claude/project-thread-2z3lvf']
+    paths: ['.github/workflows/skall-prove.yml']
+permissions:
+  contents: read
+jobs:
+  skall:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 969b19833887909ec569f9ce0d3b6c708fd53365
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: choco install nsis -y --no-progress
+      - name: Prøv
+        shell: pwsh
+        run: ./program/skall-test.ps1 "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+      - name: Prøv i Windows PowerShell
+        if: failure()
+        shell: powershell
+        run: Get-ChildItem "$env:LOCALAPPDATA\MAYA-test" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length
