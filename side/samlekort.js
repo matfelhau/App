@@ -45,5 +45,5 @@ function tegn(x,W,naa){
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
 const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),x.nr||'',skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp()))KORT.set(id,{s,e:tegn(x,stor?966:480,fx)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
-const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();yTegn();document.querySelectorAll('[data-kort]').forEach(e=>e.prepend(KORT.get(e.dataset.kort).e));kxSnart()};
+const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();pqSynlig();yTegn();document.querySelectorAll('[data-kort]').forEach(e=>e.prepend(KORT.get(e.dataset.kort).e));kxSnart()};
 
