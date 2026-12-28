@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:11:08Z",
+ "updated": "2026-12-28T18:11:15Z",
  "teams": [
   {
    "id": "development",
@@ -542,10 +542,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Showing both played time and open time for games",
-   "updated": "2026-12-28T17:46:30Z",
+   "status": "waiting",
+   "doing": "Open time next to played time is ready, waiting for a yes on the sketch",
+   "updated": "2026-12-28T18:11:10Z",
    "log": [
+    [
+     "working",
+     "Showing both played time and open time for games",
+     "2026-12-28T17:46:30Z"
+    ],
     [
      "waiting",
      "Simpler tabs in Compare, Achievements and League, waiting for testing",
@@ -590,11 +595,6 @@
      "waiting",
      "Cards tested through a whole made-up year, fixes with Test",
      "2026-12-28T14:24:22Z"
-    ],
-    [
-     "working",
-     "Testing Cards through a whole made-up year",
-     "2026-12-28T13:56:51Z"
     ]
    ]
   },
