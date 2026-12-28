@@ -1,6 +1,6 @@
 /* Linjen nederst: dra et tall ned fra Overview, så følger det med på alle sider. Settes inn foran start.js av build.py. */
 // store.linjetall er høyst tre av: 't|<hva>|<naar>' (samme som egne tall på Overview), 'rekke', 'lengst', 'kort' (neste kort) og 'stopp' (neste sted i Across Norway).
-const LTMAKS=3,LTFAST=['t||d0','t|c:Spill|d0','t|c:AI|d0','rekke'],LTFIRE=['t|c:Spill|uke','t|c:Spill|mnd','lengst','t|c:Spill|alt'],LTNAAR={...ETNAAR,alt:'In total'};
+const LTMAKS=3,LTFAST=['t||d0','t|c:Spill|d0','t|c:AI|d0','rekke'],LTNAAR={...ETNAAR,alt:'In total'};
 const ltDel=id=>{const m=/^t\|(.*)\|(\w+)$/s.exec(id);return m?{hva:m[1],naar:m[2]}:null},ltGyldig=id=>{if(['rekke','lengst','kort','stopp'].includes(id))return true;const d=typeof id==='string'&&ltDel(id);return!!d&&has(LTNAAR,d.naar)&&(d.hva===''||/^[ac]:./s.test(d.hva))};
 const ltAlle=()=>(Array.isArray(store.linjetall)?store.linjetall:[]).filter(ltGyldig).slice(0,LTMAKS),ltPaa=()=>store.linje!==false;
 let ltMinne=new Map,ltTok=0;
@@ -30,7 +30,7 @@ function ltMeny(x,y){
 /* ---------- Dra et tall ned ---------- */
 let ltDrar='';
 // Hvert tall på Overview får vite hva det er. Et eget tall tar plassen til det som sto der.
-const ltMerk=(h,i)=>{const t=etPaa(i),id=t?`t|${t.hva}|${t.naar}`:[...LTFAST,...LTFIRE][i];return ltPaa()&&!oppRed&&(!t||etFinnes(t.hva))?h.replace(/^<div/,()=>`<div draggable="true" data-lt="${esc(id)}"`).replace(/<a class="kf"/g,'<a draggable="false" class="kf"'):h};
+const ltMerk=(h,i)=>{const t=etPaa(i),id=t?{'s:rekke':'rekke','s:lengst':'lengst','s:alt':'t|c:Spill|alt'}[t.hva]||`t|${t.hva}|${t.naar}`:LTFAST[i];return ltPaa()&&!oppRed&&(!t||etFinnes(t.hva))?h.replace(/^<div/,()=>`<div draggable="true" data-lt="${esc(id)}"`).replace(/<a class="kf"/g,'<a draggable="false" class="kf"'):h};
 const ltRydd=()=>{ltDrar='';drar='';$('ltg')?.remove();document.querySelectorAll('[data-lt].drar').forEach(x=>x.classList.remove('drar'));$('slin').classList.remove('ltover');tegnStatus()};
 document.addEventListener('dragstart',e=>{
   const k=e.target.closest?.('[data-lt]');if(!k||e.target.closest('[data-del]'))return;if(venterPåFil())return e.preventDefault();const x=ltLes(k.dataset.lt);if(!x)return e.preventDefault();
