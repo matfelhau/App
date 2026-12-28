@@ -43,8 +43,8 @@ function egenSide(){
   const lagret=(store.grafer||[]).find(g=>g.id===eg.id),P=ePunkter(eg.p,eg.l),S=eSerier(eg,P),en=S.length&&eEtt(eg),folg=Object.keys(EFOLG).filter(n=>!eg.n.includes(n));
   const hvorfor=(k,id)=>k==='v'&&id!=='t'&&!bare?'Only games have sessions':k==='p'&&(eg.de==='u'||eg.de==='m')?eg.de==='u'?'Split by weekday already goes week by week':'Split by month already goes day by day':k==='p'&&!eLov(id,eg.l)||k==='l'&&!eLov(eg.p,id)?id==='m'||id==='4'?'Four weeks is too short to show months':'Too many days for 12 months. Use weeks or months':k==='mk'&&id&&!(en&&bare)?'Works with one game':'';
   const valg=(t,k,L)=>`<div><span class="m">${t}</span><div class="ss" role="group" aria-label="${t}">${L.map(([id,n])=>{const h=hvorfor(k,id);return`<button data-do="gegen" data-id="${k}:${id}" aria-pressed="${String(k==='mk'?en&&eg.mk||'':eg[k]||'')===id}" ${h?sperret(n,h):''}>${n}</button>`}).join('')}</div></div>`;
-  const kort=S.map(s=>{const D=s.D,m=Math.max(...D.map(x=>x||0)),j=D.lastIndexOf(m);return`<div>${s.ico}<div><b class="el">${esc(s.navn)}</b><span class="m">${m>=1?`Most ${P[j].når}, ${eg.v==='o'?nf(m):dur(m)}`:'Nothing in this time'}</span></div><b class="ets">${s.sum===null?'–':eg.v==='o'?nf(s.sum):s.sum>=1?dur(s.sum):'–'}</b></div>`}).join('');
-  return[lagret?lagret.navn:'Your own graph','',(lagret?`<button class="bt" data-do="gslett" data-id="${esc(lagret.id)}">Delete</button><button class="bt" data-do="gny">New graph</button>`:'')+`<button class="bt bk" data-do="glagre" ${eg.n.length||eg.an?'':'disabled'}>Save graph</button>`,
+  const kort=S.map(s=>{const D=s.D,m=Math.max(...D.map(x=>x||0)),j=D.lastIndexOf(m);return`<div>${s.ico}<div><b class="el">${esc(s.navn)}</b><span class="m">${m>=1?`Most ${P[j].når}, <span style="white-space:nowrap">${eg.v==='o'?nf(m):dur(m)}</span>`:'Nothing in this time'}</span></div><b class="ets">${s.sum===null?'–':eg.v==='o'?nf(s.sum):s.sum>=1?dur(s.sum):'–'}</b></div>`}).join('');
+  return[lagret?lagret.navn:'Your graphs','',(lagret?`<button class="bt" data-do="gslett" data-id="${esc(lagret.id)}">Delete</button><button class="bt" data-do="gny">New graph</button>`:'')+`<button class="bt bk" data-do="glagre" ${eg.n.length||eg.an?'':'disabled'}>Save graph</button>`,
   !alle.length?`<section>${tomSide('gamepad-2','No games yet','Play a game, and you can build a graph of it.')}</section>`:
   `<section><div class="egc">${eBrikker(eg)}${eg.n.length<EMAKS?eLegg([...eg.n,...(eg.an||[])],folg):''}</div>
   <div class="egv">${valg('Show','v',EV)}${valg('Per','p',EP)}${valg('Last','l',EL)}${valg('Lines','mk',[['','Games'],['1','Tags']])}${valg('Split by','de',[['','Nothing'],['g','Game'],['u','Weekday'],['m','Month']])}</div>
@@ -55,7 +55,7 @@ function lagreGraf(){
   if(!eg||!eg.n.length&&!eg.an||venterPåFil())return;const L=store.grafer||[],g=L.find(x=>x.id===eg.id);if(!g&&L.length>=GMAKS)return say(`You can keep ${GMAKS} graphs. Delete one first.`);
   skjema('Save graph',`<label class="fld1">Name<input class="in" id="gnavn" maxlength="40" autocomplete="off" value="${esc(g?.navn||eForslag(eg))}"></label><p class="fm" id="gnf" role="alert"></p>`,'Save',()=>{
     const v=$('gnavn').value.trim().replace(/\s+/g,' ');if(!v){$('gnf').textContent='Give the graph a name.';return $('gnavn').focus()}if(venterPåFil())return;
-    eg={...eg,id:g?.id||'g'+Date.now().toString(36),navn:v};store.grafer=g?(store.grafer||[]).map(x=>x.id===g.id?{...eg}:x):[...(store.grafer||[]),{...eg}];$('dlg').close();save();draw();say(`${v} is saved. You find it under Time and stats.`)});
+    eg={...eg,id:g?.id||'g'+Date.now().toString(36),navn:v};store.grafer=g?(store.grafer||[]).map(x=>x.id===g.id?{...eg}:x):[...(store.grafer||[]),{...eg}];$('dlg').close();save();draw();say(`${v} is saved. You find it under Your graphs.`)});
   $('gnavn').select();
 }
 const EGDO={
