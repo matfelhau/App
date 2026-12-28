@@ -1,5 +1,22 @@
 [
  {
+  "v": "0.142.0",
+  "d": "2026-12-28T23:12Z",
+  "n": [
+   "Star Rail has pages for characters, endgame, damage, teams and fights, read from your recordings",
+   "Each game on Stats has its own page, with pages for time, sessions and habits below it in the menu",
+   "Rust shows kills, resources and what killed you, and Football Manager shows your milestones",
+   "Dailies sit in one row at the top of Overview, grouped by when they reset",
+   "What Codex and Claude did while you were away is now one line under AI today"
+  ],
+  "r": [
+   "Ideas keeps the project you chose, also when you work in another one",
+   "MAYA teams in the cloud lists only finished work under So far",
+   "Point at a name that is cut short to see all of it",
+   "Torn, Compare and Time and stats fit better in small windows"
+  ]
+ },
+ {
   "v": "0.141.0",
   "d": "2026-12-28T22:38Z",
   "n": [
