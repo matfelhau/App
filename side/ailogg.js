@@ -4,7 +4,7 @@
 // days[dato].aj[økt] = [[meldinger, linjer lagt til, linjer fjernet, nye filer, lengste tur i sekunder, avbrutt, feil, avslag], {verktøy: antall}, {modell: [skrevet, lest første gang, lest på nytt]}]. Tallene kom i 0.89.0, og loggene leses én gang til for dem (store.ailogg2).
 // store.aifor = {til: dato, d: {dato: {ak, akt, ax}}} er øktene fra før MAYA målte dem. De ligger for seg, så ingen andre tall endres, ingen dag telles to ganger, og de kan tas bort igjen.
 // store.ailest er hvor langt i loggene vi har lest. store.aiforav = 1 når de gamle øktene er slått av.
-const aiForDag=n=>{const F=store.aifor;return F&&!store.aiforav&&n<F.til&&F.d&&has(F.d,n)?F.d[n]:null},aiDag=k=>{const n=key(dayAt(k)),d=store.days[n],f=aiForDag(n);return store.aiunder&&(f||d)?auDag(f?{...(d||{}),...f}:d):f?{...(d||{}),...f}:d};
+const aiForDag=n=>{const F=store.aifor;return F&&!store.aiforav&&n<F.til&&F.d&&has(F.d,n)?F.d[n]:null},aiDag=k=>{const n=key(dayAt(k)),d=store.days[n],f=aiForDag(n);return aiSamDag(store.aiunder&&(f||d)?auDag(f?{...(d||{}),...f}:d):f?{...(d||{}),...f}:d)};
 // Så mange dager tilbake det finnes noe om AI.
 const aiAlder=()=>{const F=store.aiforav?null:store.aifor;let m=age();if(F?.d)for(const n in F.d)if(n<F.til)m=Math.max(m,-until(n));return m};
 const AIVERKT=['les','endre','kjor','sok','nett','agent','spor','annet'];

@@ -1,4 +1,5 @@
 /* Library: de stående bildene, størrelsen på dem, toppen som glir mellom spillene, og veggen der størrelsen er tida. Settes inn foran start.js av build.py. */
+// 'week' var uka di i bilder. Den vises ikke lenger, så da begynner Library med spillene.
 // Valgene ligger i nettleserlageret, som de andre valgene i Library: hvor mange i bredden, hva toppen starter på, og hva veggen viser.
 let osAnt=4,osRegel='week',osVegg='tid';try{const n=+localStorage.getItem('altmulig-bibbredde');if(n>=3&&n<=8)osAnt=Math.round(n);osRegel=localStorage.getItem('altmulig-bibtopp')||'week';if(localStorage.getItem('altmulig-bibvegg')==='gb')osVegg='gb'}catch{}
 const osHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
@@ -22,7 +23,7 @@ const osRute=(L,o={})=>`<div class="lg3 osl${o.lite?' osm':osAnt>4?' oss':''}" s
 const OSBREDDE=[[3,'Largest, 3 in a row'],[4,'Large, 4 in a row'],[5,'Medium, 5 in a row'],[6,'Medium, 6 in a row'],[7,'Small, 7 in a row'],[8,'Smallest, 8 in a row']],osSett=n=>{osAnt=Math.max(3,Math.min(8,+n||4));osHusk('bibbredde',osAnt)};
 document.addEventListener('change',e=>{if(e.target.id==='osbredde'){osSett(e.target.value);draw()}});
 /* Toppen. Spillet du har valgt en regel for, står først, og du blar videre derfra. Den glir bare når du blar. */
-const OSREGLER=[['week','Your week'],['sist','Last played'],['uke','Most played this week'],['ko','First in your queue'],['valgt','One you pick']];
+const OSREGLER=[['sist','Last played'],['uke','Most played this week'],['ko','First in your queue'],['valgt','One you pick']];
 const osUke=x=>x.m?add(Array.from({length:7},(_,d)=>mins(d,'a:'+x.m))):0;
 function osToppen(I){
   const S=[...I].sort(BIBSORT.sist);let f=null;if(osRegel==='uke')f=[...S].sort((a,b)=>osUke(b)-osUke(a)).find(x=>osUke(x)>=1);else if(osRegel==='ko')f=S.filter(x=>iKo(x)>=0).sort((a,b)=>iKo(a)-iKo(b))[0];else if(osRegel.startsWith('v:'))f=S.find(x=>navnene(x).includes(osRegel.slice(2)));
@@ -44,7 +45,7 @@ function osBla(d){
 }
 function osRegelMeny(){
   const r=document.querySelector('.hbn>:not([inert]) .osrg,.hud .osrg')?.getBoundingClientRect();if(!r)return;const T=osToppen(synlige().filter(x=>x.s==='ok')),h=T.find(x=>x.id===btopp)||T[0],sett=v=>{osRegel=v;osHusk('bibtopp',v);btopp='';draw()};
-  meny([...OSREGLER.slice(0,4).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),...(h?[['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]]:[])],r.right-230,r.bottom+6);
+  meny([...OSREGLER.slice(0,3).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),...(h?[['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]]:[]),null,['','Hide this',()=>{const f=osRegel;sett('week');undone=()=>{osRegel=f;osHusk('bibtopp',f)};say('Your games come first now.',true)}]],r.right-230,r.bottom+6);
 }
 /* Veggen. Deler en flate så arealet følger tallet, og rutene blir så nær firkanter som mulig. Gir [x, y, bredde, høyde] i prosent, i samme rekkefølge som tallene. */
 function veggDel(V,forhold=1.75){

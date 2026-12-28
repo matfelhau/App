@@ -41,14 +41,14 @@ function norgeside(){
     return `<div class="vewr">${a?ico(a):`<span class="vewi">${ic('map-pin')}</span>`}<div class="el">${esc(n)}${a?`<small class="el">${esc(vis(a))}</small>`:''}</div><em>${veDato(k)}</em></div>`;
   }).join('');
   const valgt=veValg==='pass',norsk=veValg==='norge',V=veVei().V;
-  const h=`<div class="vefelt"><div class="vetopp"><div class="vew"><div class="veflate"><canvas id="vekart" tabindex="0" aria-label="World route, ${esc(P[r.i][0])}"></canvas><div class="vewp" hidden>You are here</div><h2>${esc(P[r.i][0])}</h2><span class="vewl">${her.land}</span></div>
-    <div class="vewk">${[[1.3,'plus','Zoom in'],[1/1.3,'minus','Zoom out'],[0,'crosshair','You are here']].map(([f,i,n])=>`<button data-do="vezoom" data-id="${f}" aria-label="${n}">${ic(i)}</button>`).join('')}</div>
+  const h=`<div class="vefelt"><div class="vetopp"><div class="vew"><div class="veflate"><canvas id="vekart" tabindex="0" aria-label="World route, ${esc(P[r.i][0])}"></canvas><div class="vewp" hidden>You are here</div><h2 class="bto">${esc(P[r.i][0])}</h2><span class="vewl">${her.land}</span></div>
+    <div class="bzo vewk">${[[1.3,'plus','Zoom in'],[1/1.3,'minus','Zoom out'],[0,'crosshair','You are here']].map(([f,i,n])=>`<button class="bt ikon" data-do="vezoom" data-id="${f}" aria-label="${n}">${ic(i)}</button>`).join('')}</div>
     <div class="vewb"><p><b>${ned0(r.km)}</b> of ${nf(T)} km<em>${ant}</em></p><i><u style="width:${100*r.km/T}%"></u></i></div></div>
     <div class="vewh"><h3>${r.igjen?'Next stop':'Journey complete'}</h3><div class="vewx"><span>${ic(r.igjen?fly?'plane':'footprints':'flag')}</span><div><b>${esc(r.neste)}</b>${r.igjen>0?`<small>${opp0(r.igjen)} km left</small>`:''}</div></div>
     ${kort?'<h3>Arrivals</h3>'+kort:''}</div></div>
     <div class="vewpas"><header><h2>Passport</h2><span>${ant}</span><button class="bt" data-do="vepass" aria-expanded="${valgt}">${valgt?'Show less':'See all'}</button></header>
     ${valgt||pass.length?`<div class="vews ${valgt?'alle':''}">${pass.slice().reverse().slice(0,valgt?59:12).map(veStempel).join('')}${valgt?veSteder.slice(pass.length).map(veOmriss).join(''):''}</div>`:empty('Move the mouse or play a game to get your first stamp.')}
-    <div class="velinje">${V.length>1?`<label>Day <input type="range" id="velinje" min="0" max="${V.length-1}" value="${veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1}" aria-valuetext="${nLang(t.til)}"></label><span>${fmt(from(t.til),{day:'numeric',month:'short',year:'numeric'})}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button>`:''}<button class="bt" data-do="venorge" aria-expanded="${norsk}">Norway</button></div></div></div>${norsk?norgedel()[1]:''}`;
+    <div class="velinje">${V.length>1?`<label>Day <input type="range" class="skyv" id="velinje" style="${skyvP(veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1,0,V.length-1)}" min="0" max="${V.length-1}" value="${veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1}" aria-valuetext="${nLang(t.til)}"></label><span>${fmt(from(t.til),{day:'numeric',month:'short',year:'numeric'})}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button>`:''}<button class="bt" data-do="venorge" aria-expanded="${norsk}">Norway</button></div></div></div>${norsk?norgedel()[1]:''}`;
   veSide={s:store,h,t,pass,V};return['',h];
 }
 function veOmriss(land){
@@ -61,7 +61,7 @@ function veVelkomst(c,pass){
   if(pass.length>(v.vist||0)){veHilsen={v,n:pass.length};v.vist=pass.length;dirty=true}
   if(veHilsen?.v!==v||veHilsen.n!==pass.length)return;
   const a=pass.at(-1),topp=c.closest('.vetopp');
-  topp.insertAdjacentHTML('beforeend',`<div class="vebrev" role="dialog" aria-labelledby="vehei"><div><button class="lx" data-do="vefarvel" aria-label="Close">✕</button>${veStempel(a)}<h3 id="vehei">Welcome to ${esc(a.land)}</h3><p>Place ${pass.length} of ${veSteder.length}</p><button class="bt" data-do="vehele">See the passport</button></div></div>`);
+  topp.insertAdjacentHTML('beforeend',`<div class="vebrev" role="dialog" aria-labelledby="vehei"><div><button class="lx" data-do="vefarvel" aria-label="Close">✕</button>${veStempel(a)}<h3 id="vehei">Welcome to ${esc(a.land)}</h3><p>Place ${pass.length} of ${veSteder.length}</p><button class="bt bk stor" data-do="vehele">See the passport</button></div></div>`);
   const brev=topp.lastElementChild;
   for(const el of topp.children)if(el!==brev)el.inert=true;
   brev.onclick=e=>{if(e.target===brev)veFarvel()};
