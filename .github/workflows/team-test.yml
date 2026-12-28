@@ -2,10 +2,71 @@ name: Team Test
 on:
   push:
     branches: ['claude/project-thread-wyegu7']
+permissions:
+  contents: write
 jobs:
-  kopi:
+  mappe:
+    if: contains(github.event.head_commit.message, 'bare:mappe')
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
-      - run: node program/kopi-prove.js
+      - run: node program/oktmappe-test.js
+  windows:
+    if: "!contains(github.event.head_commit.message, 'bare:mappe')"
+    strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:tre') && '[\"ui\",\"skala\",\"navn\"]' || contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || contains(github.event.head_commit.message, 'bare:snarvei') && '[\"snarvei\"]' || contains(github.event.head_commit.message, 'bare:minecraft') && '[\"minecraft\"]' || contains(github.event.head_commit.message, 'bare:hopp') && '[\"hopp\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\",\"snarvei\",\"minecraft\"]') }}" } }
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - name: Eldre utgaver oppdaterer seg
+        if: matrix.del == 'hopp'
+        shell: powershell
+        run: ./hopp-test.ps1
+      - name: Installer
+        if: matrix.del != 'hopp'
+        shell: pwsh
+        run: |
+          Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
+          if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
+          $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
+          & $m -INPUTCHARSET UTF8 -V2 installer.nsi
+          if($LASTEXITCODE){ exit 1 }
+          $fil=(Get-ChildItem ut -Filter *installer.exe | Select-Object -First 1).FullName
+          if('${{ matrix.del }}' -eq 'navn'){
+            # Den gamle installasjonen, slik den ligger på PC-er: navn, snarveier og det som er låst i 0.2.0.
+            Move-Item $fil ny-installer.exe; Copy-Item ../oppdatering.json ny-utgave.json; Copy-Item ut\ikon.ico ikon.ico; Remove-Item -Recurse -Force ut
+            git show 1b214f2:oppdatering.json | Out-File -Encoding utf8 for-utgave.json
+            git checkout 1b214f2 -- package.json installer.nsi src; Copy-Item test\bundle-0.2.0.json src\bundle.json -Force
+            npx electron-builder --win dir --publish never; Copy-Item ikon.ico ut\ikon.ico
+            & $m -INPUTCHARSET UTF8 -V2 installer.nsi
+            if($LASTEXITCODE){ exit 1 }
+            $fil=(Resolve-Path ut\Alt-mulig-installer.exe).Path
+          }
+          Start-Process $fil '/S' -Wait
+          npm i --no-save playwright-core
+      - name: Bremser appen spill
+        if: matrix.del == 'bremse'
+        shell: powershell
+        run: ./bremse-test.ps1
+      - name: Bruk appen
+        if: matrix.del != 'hopp' && matrix.del != 'bremse'
+        run: node ${{ matrix.del }}-test.js
+      - name: Legg bildene på grenen
+        if: always() && matrix.del != 'hopp'
+        shell: bash
+        run: |
+          [ -d bilder-${{ matrix.del }} ] || exit 0
+          G=claude/project-thread-wyegu7; M=testbilder/${{ matrix.del }}; cp -r bilder-${{ matrix.del }} "$RUNNER_TEMP/bilder"; cd ..
+          for n in 1 2 3; do
+            git fetch -q origin $G && git checkout -q -f --detach FETCH_HEAD
+            rm -rf $M && mkdir -p $M && cp -r "$RUNNER_TEMP/bilder/." $M && git add $M
+            git -c user.name=bygg -c user.email=bygg@users.noreply.github.com commit -qm "Bilder fra Team Test på Windows [skip ci]" || exit 0
+            git push -q origin HEAD:$G && exit 0
+          done; exit 1
