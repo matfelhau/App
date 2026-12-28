@@ -22,7 +22,7 @@ setInterval(ideHent,8e3);
 // Bildene hentes ett om gangen når de vises, og de siste 30 beholdes. Appen slipper bare bilder som data:, aldri blob:.
 const ideBilderBort=()=>IDEBI.clear();
 async function ideBilde(n){
-  if(IDEBI.has(n))return;IDEBI.set(n,'');let u='';try{const s=await desk.fs.readFile('ideebilde:'+n),if(/^data:image\/(?:webp|png|jpeg);base64,[\w+/=]+$/.test(s))u=s}catch{}
+  if(IDEBI.has(n))return;IDEBI.set(n,'');let u='';try{const s=await desk.fs.readFile('ideebilde:'+n);if(/^data:image\/(?:webp|png|jpeg);base64,[\w+/=]+$/.test(s))u=s}catch{}
   IDEBI.set(n,u);if(IDEBI.size>30){IDEBI.delete(IDEBI.keys().next().value)}for(const e of document.querySelectorAll('[data-iqb]'))if(e.dataset.iqb===n)ideFyll(e);
 }
 const ideFyll=e=>{const u=IDEBI.get(e.dataset.iqb);if(u===undefined)return ideBilde(e.dataset.iqb);if(!u||e.firstChild)return;const i=new Image;i.alt='';i.src=u;e.append(i)};
