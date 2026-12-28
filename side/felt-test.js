@@ -83,7 +83,8 @@ globalThis.feltStart=async(d,K)=>{
 (async()=>{
  const b=await require(process.env.PLAYWRIGHT||'playwright').chromium.launch();
  try{
-  const p=await b.newPage({timezoneId:"Europe/Oslo"});await p.route('**/*',r=>r.request().url()==='https://maya.invalid/'?r.fulfill({contentType:'text/html',body:html.slice(0,sl)+prøve+html.slice(sl)}):r.abort());
+  for(const timezoneId of ['Europe/Oslo','UTC']){
+  const p=await b.newPage({timezoneId});await p.route('**/*',r=>r.request().url()==='https://maya.invalid/'?r.fulfill({contentType:'text/html',body:html.slice(0,sl)+prøve+html.slice(sl)}):r.abort());
   await p.goto('https://maya.invalid/',{timeout:90000});
   const feil=await p.evaluate(async({K,typer,verdirader})=>{
     const J=JSON.stringify,F=[],lik=(x,y)=>J(x)===J(y);
@@ -146,11 +147,20 @@ globalThis.feltStart=async(d,K)=>{
       const x=structuredClone(K.aifor);x.d[dag][t][id]=v;
       await radprøve('aifor',K.aifor,x)
     }
+    const helHistorikk=async aifor=>{
+      const d={days:{},aifor},[s,b]=await feltStart(structuredClone(d),structuredClone(d));
+      if(!lik(s,d)||!lik(b,d))F.push(['aifor','tidssone',aifor.til])
+    };
     for(const [n,sek] of [['2026-03-29',82800],['2026-10-25',90000]]){
       const x={til:'2026-12-02',d:{[n]:{ak:K.aifor.d[dag].ak,akt:{[id]:[0,sek]}}}};
-      const y=structuredClone(x);y.d[n].akt[id][1]++;
+      await helHistorikk(x);
+      const y=structuredClone(x);y.d[n].akt[id][1]=90001;
       await radprøve('aifor',x,y)
     }
+    // Lagret i Oslo kl. 23:15–23:30 den dagen klokken ble stilt tilbake.
+    const t=Date.parse('2026-10-25T23:15:00+01:00');
+    const høst={til:'2026-11-01',d:{'2026-10-25':{ak:{[id]:['x','Test',t,t+900000]},akt:{[id]:[87300,88200]},ax:{[id]:[1,2,3,4,5,6]}}}};
+    await helHistorikk(høst);
     const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
     for(const f of Object.keys(måling)){
       const hel={days:{[dag]:måling}};
@@ -169,8 +179,9 @@ globalThis.feltStart=async(d,K)=>{
     if(Array.isArray(etter.lister?.[0]?.s))F.push(['lister','hentet inn slettet sang']);
     return F
   },{K,typer,verdirader});
-  if(feil.length)console.log('Feil:',feil.length,feil.slice(0,12));
-  a.equal(feil.length,0);console.log('OK:',Object.keys(K).length-marked.length,'felt med prøver,',marked.length,'marketfelt i oversikten')
+  await p.close();if(feil.length)console.log(timezoneId,'Feil:',feil.length,feil.slice(0,12));
+  a.equal(feil.length,0);console.log('OK:',timezoneId,Object.keys(K).length-marked.length,'felt med prøver,',marked.length,'marketfelt i oversikten')
+  }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 }

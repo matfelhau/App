@@ -333,20 +333,16 @@ for(const [test,navn] of [
   [Array.isArray,'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag'],
   [erObj,'aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall']
 ])for(const k of navn.split(' '))feltVerdi.set(k,test);
-// aifor følger kalenderen på PC-en. Siste sekund kan være 82800 eller 90000.
-function feltDogn(n){
-  if(typeof n!=='string'||!/^\d{4}-\d\d-\d\d$/.test(n))return 0;
-  const [y,m,d]=n.split('-').map(Number),a=new Date(y,m-1,d);
-  return a.getDate()===d&&a.getMonth()===m-1?(new Date(y,m-1,d+1)-a)/1000:0
-}
+// Opprinnelig tidssone er ikke lagret. Et døgn på 25 timer må også kunne leses i UTC.
+const feltDato=n=>typeof n==='string'&&/^\d{4}-\d\d-\d\d$/.test(n)&&Number.isFinite(Date.parse(n))&&new Date(n).toISOString().startsWith(n);
 const feltAiOkt=a=>Array.isArray(a)&&a.length===4&&['c','x'].includes(a[0])&&feltNavn(a[1])&&Number.isFinite(a[2])&&a[2]>0&&Number.isFinite(a[3])&&a[3]>=a[2];
-const feltAiTid=(t,maks)=>Array.isArray(t)&&!(t.length%2)&&t.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=maks&&(!i||v>=t[i-1]));
+const feltAiTid=t=>Array.isArray(t)&&!(t.length%2)&&t.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=90000&&(!i||v>=t[i-1]));
 function feltAi(F,B){
   if(!F)return false;
   let skade=false;
   for(const n of Object.keys(F.d)){
-    let d=F.d[n];const maks=feltDogn(n),b=B?.d?.[n];
-    if(!maks){delete F.d[n];skade=true;continue}
+    let d=F.d[n];const b=B?.d?.[n];
+    if(!feltDato(n)){delete F.d[n];skade=true;continue}
     if(!erObj(d)||!erObj(d.ak)||!erObj(d.akt)){
       skade=true;
       if(!erObj(b)||!erObj(b.ak)||!erObj(b.akt)){delete F.d[n];continue}
@@ -355,18 +351,18 @@ function feltAi(F,B){
     }
     for(const id of Object.keys(d.akt))if(!Object.hasOwn(d.ak,id)){delete d.akt[id];skade=true}
     for(const id of Object.keys(d.ak)){
-      if(feltAiOkt(d.ak[id])&&feltAiTid(d.akt[id],maks))continue;
+      if(feltAiOkt(d.ak[id])&&feltAiTid(d.akt[id]))continue;
       skade=true;
-      if(feltAiOkt(b?.ak?.[id])&&feltAiTid(b?.akt?.[id],maks)){
+      if(feltAiOkt(b?.ak?.[id])&&feltAiTid(b?.akt?.[id])){
         if(!feltAiOkt(d.ak[id]))d.ak[id]=[...b.ak[id]];
-        if(!feltAiTid(d.akt[id],maks))d.akt[id]=[...b.akt[id]]
+        if(!feltAiTid(d.akt[id]))d.akt[id]=[...b.akt[id]]
       }else for(const f of ['ak','akt','ax','aj'])if(erObj(d[f]))delete d[f][id]
     }
   }
   return skade
 }
 function feltHel(k,v){
-  if(k==='aifor')return erObj(v)&&!!feltDogn(v.til)&&erObj(v.d);
+  if(k==='aifor')return erObj(v)&&feltDato(v.til)&&erObj(v.d);
   if(v===null&&['league','jakt','bibmeny'].includes(k))return true;
   if(k==='aiforav')return v===1||typeof v==='boolean';
   if(k==='lestVenter'&&v==='alt')return true;
