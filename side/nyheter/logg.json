@@ -1,7 +1,7 @@
 [
  {
   "v": "0.100.0",
-  "d": "2026-12-28T04:26Z",
+  "d": "2026-12-28T04:39Z",
   "n": [
    "Gacha is a new page under Play: energy, dailies, weeklies, monthly cards, events, and time and money for each game. Battle pass moved there from Arcade",
    "Next, under Home, shows what needs you now: dailies, energy that is almost full, monthly cards, subscriptions, an AI session that waits, Torn, free games on their last day and games that come out today. The first three are on Overview too",
@@ -16,6 +16,10 @@
    "The box for Claude and Codex under Your PC now is gone",
    "Coming up is now a tab in Cards",
    "PC time fits in narrow windows. Hours or per cent is now in Settings",
+   "Scroll bars are slim and rounded everywhere, without arrows",
+   "Long lists of games, like Add a game in Compare, open at once",
+   "The menu in Cards no longer opens outside the window",
+   "Long titles on AI sessions fit",
    "In Game Market, automatic trades are the same whether MAYA was open or closed, and the whole market moves from the first minute",
    "25%, 50% and Max in Trade are equally wide and on one line",
    "Overview no longer jumps when you switch between Today, Week and Month",
@@ -32,7 +36,7 @@
   "r": [
    "Your own pictures for artists and albums, and your own icons, could not be read. PNG, JPG, WebP, AVIF, GIF and BMP work now",
    "MAYA says clearly when Claude Code is too old to show your limit, and uses the newest one if you have several",
-   "All the tabs on the AI page fit in narrow windows",
+   "All the tabs on the AI page fit in narrow windows, and the buttons next to a long session title stay on one line",
    "The title on Your week was cut off",
    "A button in Library did nothing when no games were installed"
   ],
