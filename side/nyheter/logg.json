@@ -1,5 +1,25 @@
 [
  {
+  "v": "0.120.0",
+  "d": "2026-12-28T14:50Z",
+  "n": [
+   "Move the mouse onto the card for a game and press it to open the game",
+   "See all your Boss of the week cards"
+  ],
+  "r": [
+   "Overview and PC time open faster, also after many years",
+   "AI time is right when you travel to another time zone",
+   "World never goes backwards when you delete or hide a game",
+   "A boss you have beaten stays beaten",
+   "Weeks when MAYA was closed get their cup",
+   "Codex checks count also on days without a session",
+   "Shortcuts take localhost, folders in quotes and addresses with Norwegian letters",
+   "Check now tells you when there is no internet",
+   "A long name of a game fits on one line",
+   "More space next to the line in Sessions"
+  ]
+ },
+ {
   "v": "0.119.0",
   "d": "2026-12-28T14:11Z",
   "n": [],
