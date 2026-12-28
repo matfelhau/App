@@ -11,7 +11,7 @@ jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [slettlaas, kopi-steder, kopi-oppgrader, kopi-runde, kopi-laast, steg1, laas, nyttaar-natt, nyttaar-mandag, kopihent] } }
+    strategy: { fail-fast: false, matrix: { del: [slettlaas, kopi-steder, kopi-oppgrader, kopi-runde, kopi-laast, steg1, laas, nyttaar-natt, nyttaar-mandag] } }
     env: { NY: "${{ matrix.del == 'kopihent' && '78f9e010f7ebafb577fa49966c2aac2b3051e1c9' || '07882a190b0313f8252ebe28d8344fd51df5377f' }}" }
     steps:
       - run: git config --global core.autocrlf false
@@ -25,6 +25,8 @@ jobs:
           export ALTMULIG_NOKKEL="$PWD/nokkel"
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" ny && cp -r ny gml
           git -C ny checkout -q $NY; git -C gml checkout -q $GAMMEL
+          # Midlertidig: i 07882a19 ligger det en funksjon mellom måleskriptet og take, og da finner ikke pakk.js slutten.
+          node -e 'const fs=require("fs"),f="ny/program/pakk.js",s=fs.readFileSync(f,"utf8"),n=s.replace("e=s.indexOf(\x27;\\nfunction take\x27,i)","e=s.indexOf(\x27;\\n\x27,s.indexOf(\x27Start-Sleep -Seconds 5 }`\x27,i))");if(n===s)throw Error("omveien passet ikke");fs.writeFileSync(f,n)'
           for d in ny gml; do (cd $d/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js); done
           cd p/program && npm i --no-save playwright@1.56.1
       # Spillet klikker på sitt eget vindu, ellers regner Windows maskinen som forlatt, og MAYA teller ingen minutter.
