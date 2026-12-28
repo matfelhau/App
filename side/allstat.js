@@ -120,6 +120,7 @@ function alsSide(){
 let alsRulle=['',0,0];
 function alsEtter(){
   const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;if(alsRulle[0]===h){n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2]}else{const e=n.querySelector('[aria-current=page],[aria-current=true]');alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
+  const rad=document.querySelector('.sttfa'),her=rad?.querySelector('[aria-current]');if(her)rad.scrollLeft=Math.max(0,her.offsetLeft-rad.offsetLeft-60);
   n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
 }
 // Helt nede er det den siste. Den du trykket på, er merket til du ruller selv, også når den ikke rekker opp til toppen.
