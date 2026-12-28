@@ -1,6 +1,5 @@
-/* Cards: programmene i en egen serie under spillene, og uka time for time på baksiden av et kort. Settes inn foran start.js av build.py. */
+/* Cards: programmene i sin egen fane, og uka time for time på baksiden av et kort. Settes inn foran start.js av build.py. */
 // Kortene til programmene regnes av days[dato].a, og teller aldri i spillserien, i Frames eller på Overview. Et skjult program er ikke med.
-const KPVIS=6;
 function progSamling(y=''){
   const T={},SK=skjulteNavn();for(const k of Object.keys(store.days).sort())if(k.startsWith(y))for(const n in store.days[k].a){const m=store.days[k].a[n],c=catOf(n);if(!(m>0)||c==='Spill'||c===HIDE||SK.has(likt(n)))continue;const x=T[n]||={n,prog:1,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
   return Object.values(T).filter(x=>rang(x.m)!==TOM).sort((a,b)=>b.m-a.m);
@@ -9,9 +8,10 @@ function progSju(x,y){
   if(y!=='alle'&&y<iAar())return'';const L=Array.from({length:7},(_,i)=>key(dayAt(6-i))).map(k=>(store.days[k]?.a?.[x.n]||0)>=1&&(y==='alle'||k.startsWith(y))),n=L.filter(Boolean).length;
   return`<span class="ksi" style="--q:${spillfarge(x.n)}" role="img" data-tip="${n?`Used ${n} of the last 7 days`:'Not used in the last 7 days'}">${L.map(p=>`<i${p?' class="ja"':''}></i>`).join('')}</span>`;
 }
-function progSerie(y){
-  const K=progSamling(y==='alle'?'':y);if(!K.length)return'';const alt=ktoAlt==='prog',V=alt?K:K.slice(0,KPVIS),låst=y!=='alle'&&y<iAar();
-  return`<section class="kpg">${hdr('Programs','',K.length>KPVIS?seAlle('prog',K.length):'')}<div class="kg">${V.map(x=>{const o=over(x.m);return`<a href="${progAdr(x.n)}">${kort(x,false,'prog:'+kv0(y))}${låst?'':`${bar(o?x.m/o[1]/.6:100).replace('<i style="',`<i style="background:linear-gradient(90deg,${(o||RANG[0])[3].slice(0,o?2:6)});`)}<p>${o?kvIgjen(x)+' to '+o[0].toLowerCase():RANG[0][0]}</p>`}${progSju(x,y)}</a>`}).join('')}</div></section>`;
+// Fanen Programs: alle programmene med kort, i det året som er valgt øverst.
+function kortprogside(){
+  const y=valgtSerie(),K=progSamling(y==='alle'?'':y),låst=y!=='alle'&&y<iAar();
+  return['Cards','',serieValg()+kortVelger('progkort'),`<section class="kpg">${hdr(y==='alle'?'Your programs':'Programs '+y,låst?'Locked':'')}${K.length?`<div class="kg">${K.map(x=>{const o=over(x.m);return`<a href="${progAdr(x.n)}">${kort(x,false,'prog:'+kv0(y))}${låst?'':`${bar(o?x.m/o[1]/.6:100).replace('<i style="',`<i style="background:linear-gradient(90deg,${(o||RANG[0])[3].slice(0,o?2:6)});`)}<p>${o?kvIgjen(x)+' to '+o[0].toLowerCase():RANG[0][0]}</p>`}${progSju(x,y)}</a>`}).join('')}</div>`:tomSide('layers','No program cards yet',låst?`No program was used for 10 hours in ${y}.`:'Use a program for 10 hours to get its card.')}</section>`];
 }
 /* ---------- Baksiden: uka mot timene ---------- */
 // Timer uten klokkeslett er fra før MAYA, eller fra dager der bare summen finnes. De står som ett tall.
