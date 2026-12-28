@@ -6,7 +6,8 @@ const IDX=new Map,IDEANT=new Map,IDEUTK=new Map,IDEBI=new Map,IDELIST={vent:'Wai
 let ideW='',ideListe='vent',ideId='',ideApen='',ideHenter=false,ideFeil=false,ideSkriver=0,ideMangler=false,ideStart=null,ideStarter=false;
 // Idéene til MAYA selv ligger i panelet på claude.ai. Lenken er din: den limes inn én gang, ligger bare på PC-en (store.idepanel), og står aldri i koden.
 const IDEPAN=/^https:\/\/claude\.ai\/[\w\/.?=&%#-]{4,300}$/;function renskIde(s){if(s.idepanel!==undefined&&!(typeof s.idepanel==='string'&&IDEPAN.test(s.idepanel)))delete s.idepanel}
-const ideP=()=>{if(pjsI())return pjsProsjekt();const P=nyProsjekter();return P.find(p=>p.w===ideW)||P[0]||null},ideHarSvart=x=>!x.s?'vent':['yes','a','b','both'].includes(x.s.v)?'yes':x.s.v,ideNokkel=x=>ideP()?.w+'|'+x.id,ideTekst=x=>IDEUTK.get(ideNokkel(x))??x.s?.k??'';
+// Prosjektet som vises, blir stående. Uten det byttet siden prosjekt av seg selv når du jobbet i et annet.
+const ideP=()=>{if(pjsI())return pjsProsjekt();const P=nyProsjekter(),p=P.find(p=>p.w===ideW)||P[0]||null;if(p)ideW=p.w;return p},ideHarSvart=x=>!x.s?'vent':['yes','a','b','both'].includes(x.s.v)?'yes':x.s.v,ideNokkel=x=>ideP()?.w+'|'+x.id,ideTekst=x=>IDEUTK.get(ideNokkel(x))??x.s?.k??'';
 const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l);return l==='vent'?L:L.sort((a,b)=>(a.st?.v==='done')-(b.st?.v==='done')||b.s.t-a.s.t)},ideNaa=()=>{const L=ideI('vent');return L.find(x=>x.id===ideId)||L[0]||null};
 // Tegnes ikke på nytt mens du skriver en kommentar.
 const ideRolig=()=>document.activeElement?.id==='iqk';
