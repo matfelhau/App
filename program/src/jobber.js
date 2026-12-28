@@ -5,13 +5,13 @@ module.exports=d=>{
   const{fs,path,DIR,spawn,win32}=d,FIL=path.join(DIR,'opptak','jobber.json'),TYPER=[],logg=d.logg||(()=>{}),VENT=d.venter||{tikk:6e4,start:12e4,feil:[6e5,36e5]};
   let D={pause:false,feil:{},spill:[]};try{const x=JSON.parse(fs.readFileSync(FIL,'utf8'));D={pause:x.pause===true,feil:x.feil&&typeof x.feil==='object'?x.feil:{},spill:Array.isArray(x.spill)?x.spill.filter(t=>typeof t==='string').slice(-200):[]}}catch{}
   const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('jobber.json: '+e.message)}};
-  let nå=null,venter=[],opptatt=false,tidligst=Date.now()+VENT.start,sagt='',slutt=false,hvorfor='',igjen=false;
+  let nå=null,venter=[],opptatt=false,tidligst=Date.now()+VENT.start,sagt='',slutt=false,hvorfor='',igjen=false;const holdt=new Set;
   const status=()=>{const t=JSON.stringify({pause:D.pause,hvorfor,na:nå?{type:nå.type,...nå.vis,pst:nå.pst}:null,venter:venter.length,feilet:venter.filter(j=>D.feil[j.id]?.n>=3).length});if(t!==sagt){sagt=t;d.si?.(t)}return t};
   // Et spill kan være åpent uten å ha vært foran på lenge. Derfor sjekkes også programmene som er tatt opp før, mot listen i Windows.
   const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,'')));r(D.spill.some(s=>N.has(s)))})});
   const kan=async()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':await apent()?'spill':'';
   // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
-  const finn=async()=>{const ut=[];for(const T of TYPER)for(const j of await T.finn())ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});return ut.filter(j=>!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
+  const finn=async()=>{const ut=[];for(const T of TYPER)for(const j of await T.finn())ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});return ut.filter(j=>!holdt.has(j.for)&&!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
   const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopping ${nå.id}: ${h}`);nå.stopp.abort()}};
   async function runde(){
     if(opptatt||slutt)return void(igjen=true);opptatt=true;
@@ -31,6 +31,8 @@ module.exports=d=>{
     type:T=>{TYPER.push(T)},runde,
     // Kalles når et spill kommer foran eller lukkes. exe huskes, så MAYA ser at spillet er åpent også når det ligger i bakgrunnen.
     spill:exe=>{if(exe){const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}if(d.spiller()){hvorfor='spill';stopp('game');status()}else setTimeout(runde,1e3)},
+    // Et opptak skal slettes. Leses det nå, stoppes det først, for Windows sletter ikke en fil som er åpen. Svaret slipper det fri igjen, om slettingen ikke gikk.
+    slipp:async I=>{for(const i of I)holdt.add(i);const mitt=()=>nå&&I.includes(nå.for);if(mitt())stopp('it is being deleted');for(let i=0;mitt()&&i<250;i++)await new Promise(r=>setTimeout(r,20));return()=>{for(const i of I)holdt.delete(i);setTimeout(runde,1e3)}},
     // Er jobben gitt opp etter tre forsøk?
     gittOpp:id=>D.feil[id]?.n>=3,gjor:()=>nå,slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA is closing')}};
 };
