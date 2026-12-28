@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:50:01Z",
+ "updated": "2026-12-28T23:51:41Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Putting together the new top of Overview and game pages on Stats",
-   "updated": "2026-12-28T23:11:35Z",
+   "doing": "Checking song starts in Spotify before 0.142.0 goes out",
+   "updated": "2026-12-28T23:51:40Z",
+   "next": "0.143.0 with animations and better song lookup",
+   "version": "0.142.0",
    "log": [
+    [
+     "working",
+     "Putting together the new top of Overview and game pages on Stats",
+     "2026-12-28T23:11:35Z"
+    ],
     [
      "idle",
      "0.141.0 is out",
@@ -53,11 +60,6 @@
      "idle",
      "0.137.0 is out",
      "2026-12-28T21:33:39Z"
-    ],
-    [
-     "working",
-     "Getting 0.135.0 ready with smoother song buttons",
-     "2026-12-28T21:06:37Z"
     ]
    ]
   },
@@ -65,10 +67,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Building the Star Rail pages into Stats",
-   "updated": "2026-12-28T22:51:22Z",
+   "doing": "Cleaning up old tests that have failed for a while",
+   "updated": "2026-12-28T23:51:40Z",
    "next": "Open notes from the page check",
    "log": [
+    [
+     "working",
+     "Building the Star Rail pages into Stats",
+     "2026-12-28T22:51:22Z"
+    ],
     [
      "working",
      "Testing the side panels and the way back in All stats",
@@ -113,11 +120,6 @@
      "working",
      "Putting the big statistics page together from every team",
      "2026-12-28T18:52:13Z"
-    ],
-    [
-     "working",
-     "Building the frame of the big statistics page",
-     "2026-12-28T18:29:58Z"
     ]
    ]
   },
@@ -125,10 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the new top of the AI page and pay in Game Market",
-   "updated": "2026-12-28T23:47:45Z",
-   "version": "0.143.0",
+   "doing": "Testing pay in Game Market and five new fixes",
+   "updated": "2026-12-28T23:51:40Z",
+   "next": "0.143.0 on Windows",
    "log": [
+    [
+     "working",
+     "Testing the new top of the AI page and pay in Game Market",
+     "2026-12-28T23:47:45Z"
+    ],
     [
      "idle",
      "Approved 0.142.0",
@@ -173,11 +180,6 @@
      "idle",
      "Approved 0.140.0",
      "2026-12-28T22:36:17Z"
-    ],
-    [
-     "working",
-     "Testing 0.140.0 on Windows",
-     "2026-12-28T22:16:33Z"
     ]
    ]
   },
@@ -421,10 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Artist pictures and selecting several songs are waiting for testing",
-   "updated": "2026-12-28T23:21:35Z",
+   "status": "working",
+   "doing": "Building the Artist Library in Music",
+   "updated": "2026-12-28T23:51:40Z",
    "log": [
+    [
+     "waiting",
+     "Artist pictures and selecting several songs are waiting for testing",
+     "2026-12-28T23:21:35Z"
+    ],
     [
      "waiting",
      "Star Rail stats on the game page are drawn, waiting for the real numbers",
@@ -469,11 +476,6 @@
      "waiting",
      "Fixes from the page check are ready for review",
      "2026-12-28T18:58:47Z"
-    ],
-    [
-     "working",
-     "Fixing small mistakes on League, Library and Overview",
-     "2026-12-28T18:52:13Z"
     ]
    ]
   },
@@ -481,10 +483,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing the Star Rail statistics pages on Windows",
-   "updated": "2026-12-28T22:45:33Z",
-   "next": "Character levels and gear, once there are recordings of those screens",
+   "doing": "Testing on Windows that dailies in Genshin are read from recordings",
+   "updated": "2026-12-28T23:51:40Z",
+   "next": "Reading more games from recordings",
    "log": [
+    [
+     "working",
+     "Testing the Star Rail statistics pages on Windows",
+     "2026-12-28T22:45:33Z"
+    ],
     [
      "working",
      "Kampene i Star Rail-opptak lagres i bakgrunnen, prøves på Windows",
@@ -529,11 +536,6 @@
      "working",
      "Testing New Year's Eve and backups on Windows",
      "2026-12-28T17:51:33Z"
-    ],
-    [
-     "working",
-     "Testing backups on Windows with one disk locked and one unplugged",
-     "2026-12-28T16:51:45Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -542,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "AI sessions tidied up, ready for testing",
-   "updated": "2026-12-28T23:20:20Z",
+   "doing": "AI sessions tidied up and approved, waiting for a release",
+   "updated": "2026-12-28T23:51:40Z",
    "log": [
+    [
+     "waiting",
+     "AI sessions tidied up, ready for testing",
+     "2026-12-28T23:20:20Z"
+    ],
     [
      "working",
      "Tidying up AI sessions, with a way to pause them",
@@ -589,11 +596,6 @@
      "working",
      "Showing both played time and open time for games",
      "2026-12-28T17:46:30Z"
-    ],
-    [
-     "waiting",
-     "Simpler tabs in Compare, Achievements and League, waiting for testing",
-     "2026-12-28T16:52:46Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -601,11 +603,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Hidden games stay hidden after a new name, being tested",
-   "updated": "2026-12-28T23:50:00Z",
-   "next": "The right artist when a song is looked up",
+   "status": "working",
+   "doing": "Five more confirmed fixes",
+   "updated": "2026-12-28T23:51:41Z",
+   "next": "Checking the last five once they are out",
    "log": [
+    [
+     "waiting",
+     "Hidden games stay hidden after a new name, being tested",
+     "2026-12-28T23:50:00Z"
+    ],
     [
      "waiting",
      "Your day is right on the days the clocks change, being tested",
@@ -650,11 +657,6 @@
      "idle",
      "Measured what MAYA redraws and how it starts with five years of data",
      "2026-12-28T19:58:34Z"
-    ],
-    [
-     "working",
-     "Making MAYA leave a page alone when nothing on it has changed",
-     "2026-12-28T19:58:26Z"
     ]
    ]
   },
@@ -721,9 +723,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Last test round for the calmer AI page header",
-   "updated": "2026-12-28T23:36:53Z",
+   "doing": "Fixing where Scheduled opens on the AI page",
+   "updated": "2026-12-28T23:51:41Z",
+   "next": "Back to testing",
    "log": [
+    [
+     "working",
+     "Last test round for the calmer AI page header",
+     "2026-12-28T23:36:53Z"
+    ],
     [
      "working",
      "Testing all animations again after a fix to menus",
