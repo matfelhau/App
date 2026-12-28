@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:21:57Z",
+ "updated": "2026-12-28T22:26:47Z",
  "teams": [
   {
    "id": "development",
@@ -424,9 +424,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Games with their own launcher now show up in Library, waiting for testing",
-   "updated": "2026-12-28T22:21:57Z",
+   "doing": "Star Rail stats on the game page are drawn, waiting for the real numbers",
+   "updated": "2026-12-28T22:26:47Z",
    "log": [
+    [
+     "waiting",
+     "Games with their own launcher now show up in Library, waiting for testing",
+     "2026-12-28T22:21:57Z"
+    ],
     [
      "working",
      "Adding missing games to Library, with real icons",
@@ -471,11 +476,6 @@
      "waiting",
      "Game numbers for the big stats page are ready",
      "2026-12-28T18:33:52Z"
-    ],
-    [
-     "waiting",
-     "League and graph fixes are ready for review",
-     "2026-12-28T18:02:40Z"
     ]
    ]
   },
