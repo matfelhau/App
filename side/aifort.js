@@ -43,7 +43,7 @@ function aiSjekk(nå=Date.now()){
   const L=Array.isArray(store.aistopp)?store.aistopp:[],igjen=L.filter(s=>!ais.some(x=>x.a+x.id===s.id&&x.t>s.t));let N=[];for(const[k,t]of aiSagt)if(nå-t>AIFERSK)aiSagt.delete(k);
   for(const x of ais){
     const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(hviler||q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||auHar(id)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.set(nr,x.t);
-    if(m<AIMINST||(store.aistille||[]).includes(x.w||''))continue;N.push({id,w:x.w||'',t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
+    if(m<AIMINST||(store.aistille||[]).includes(aiS(x.w||'')))continue;N.push({id,w:aiS(x.w||''),t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
   if(N.length)store.varselMinne={...store.varselMinne,ai:Object.fromEntries(aiSagt)};
   if(!N.length){if(igjen.length<L.length)aiRad(igjen);return}
   // En rad du har lest, begynner på nytt. Ellers samles øktene i den samme raden.
@@ -51,14 +51,14 @@ function aiSjekk(nå=Date.now()){
 }
 function aiRad(L,ny){
   const før=(store.varsler||[]).find(v=>v.id==='ai');store.aistopp=L.length?L:undefined;dirty=true;varselBorte(id=>id==='ai');if(!L.length||!ny&&!før)return;
-  const P=[...new Set(L.map(s=>aiW(s.w)))],K=[...new Set(L.map(s=>aiProg(s.id)))],n=K.length>1?'AI':K[0],sp=L.every(s=>s.sp),ko=S=>S.length>3?[...S.slice(0,2),`${S.length-2} more`]:S;
+  const P=[...new Set(L.map(s=>aiW(aiS(s.w))))],K=[...new Set(L.map(s=>aiProg(s.id)))],n=K.length>1?'AI':K[0],sp=L.every(s=>s.sp),ko=S=>S.length>3?[...S.slice(0,2),`${S.length-2} more`]:S;
   const T=sp?`${n==='AI'?'Your AI sessions':n} stopped while you played`:L.length>1?`${L.length} ${n} sessions have stopped`:`${n} has stopped`;
-  varsle('ai',{id:'ai',T,s:sp?ramse(ko(L.map(s=>`${aiW(s.w)} at ${klok(s.t)}`))):L.length>1?ramse(ko(P)):`${aiW(L[0].w)}, worked for ${dur(L[0].m)}`,n:n==='Codex'?'ChatGPT':'Claude',k:L.length>1?['Show them','aivis']:['Continue','aifort'],stille:!ny});
+  varsle('ai',{id:'ai',T,s:sp?ramse(ko(L.map(s=>`${aiW(aiS(s.w))} at ${klok(s.t)}`))):L.length>1?ramse(ko(P)):`${aiW(aiS(L[0].w))}, worked for ${dur(L[0].m)}`,n:n==='Codex'?'ChatGPT':'Claude',k:L.length>1?['Show them','aivis']:['Continue','aifort'],stille:!ny});
   if(!ny){const v=(store.varsler||[]).find(v=>v.id==='ai');if(v){v.at=før.at;v.l=før.l;store.varsler=[...store.varsler].sort((a,b)=>b.at-a.at);tegnVarsler()}}
 }
-const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiFane='aipro';aiValgt=aiVId(s.w);draw()}};
+const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiFane='aipro';aiValgt=aiVId(aiS(s.w));draw()}};
 const aiFort=()=>{const s=store.aistopp?.[0];if(s)acApne(s.id)};
 const AIFDO={aimer:aiMeny,aivelg:()=>{const f=aiMelding;if(f)aiGjor(f.id,f.hva,1)},ailukk:()=>{aiMelding=null;draw()},
   aimappe:()=>{const s=store.aistopp?.[0];vLukk();if(s)aiGjor(s.id,'mappe')},
-  aistille:w=>{const L=store.aistille||[],på=!L.includes(w),før=store.aistille;store.aistille=på?[...L,w].slice(-60):L.filter(x=>x!==w);if(!store.aistille.length)store.aistille=undefined;undone=()=>store.aistille=før;if(på&&store.aistopp?.some(s=>s.w===w))aiRad(store.aistopp.filter(s=>s.w!==w));save();say(på?`No more notifications from ${aiW(w)}.`:`You get notifications from ${aiW(w)} again.`,true)}};
+  aistille:w=>{const L=store.aistille||[],på=!L.includes(w),før=store.aistille;store.aistille=på?[...L,w].slice(-60):L.filter(x=>x!==w);if(!store.aistille.length)store.aistille=undefined;undone=()=>store.aistille=før;if(på&&store.aistopp?.some(s=>aiS(s.w)===w))aiRad(store.aistopp.filter(s=>aiS(s.w)!==w));save();say(på?`No more notifications from ${aiW(w)}.`:`You get notifications from ${aiW(w)} again.`,true)}};
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')aiMelding=null});

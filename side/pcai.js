@@ -11,7 +11,7 @@ function aiPar(){const T=group(Math.max(0,age()),0,'c:AI','a');for(const n of['C
 function aiOkter(a,b){
   const O=new Map;for(let k=a;k>=b;k--){const d=aiDag(k);if(!d)continue;
     for(const id of d.ai||[])if(!O.has(id))O.set(id,{id,a:id[0],w:null,s:0,e:0,m:null});
-    for(const id in d.ak||{}){const[t,w,s,e]=d.ak[id],o=O.get(id)||{id,a:t,s:0,e:0,m:null};o.a=t;o.w=w;o.s=o.s?Math.min(o.s,s):s;o.e=Math.max(o.e,e);const L=d.akt?.[id];if(L)o.m=(o.m||0)+aiMin(L);O.set(id,o)}}
+    for(const id in d.ak||{}){const[t,w,s,e]=d.ak[id],o=O.get(id)||{id,a:t,s:0,e:0,m:null};o.a=t;o.w=w;o.r=d.ak[id][4]||'';o.s=o.s?Math.min(o.s,s):s;o.e=Math.max(o.e,e);const L=d.akt?.[id];if(L)o.m=(o.m||0)+aiMin(L);O.set(id,o)}}
   return[...O.values()];
 }
 const aiMin=L=>{let s=0;for(let i=0;i+1<L.length;i+=2)s+=L[i+1]-L[i];return s/60};

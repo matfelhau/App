@@ -53,8 +53,8 @@ function varselSjekk(){
   // Bare timer som er spilt siden sist, gir et varsel. Et spill som vises igjen, slås sammen eller får timer fra Steam, har ikke nådd noe nå.
   const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,ÅR=iAar(),F=M.y===ÅR?obj2(M.r):{},R={...F},N=[];
   for(const x of aarets()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&rang(f[1])[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått)N.push([x.n,navn])}
-  M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'You find them in your collection',k:['Show','#samlekort']});
-  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'The card has a new frame',k:['Show','#samlekort']})}
+  M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'',k:['Show','#samlekort']});
+  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'',k:['Show','#samlekort']})}
   aarVarsel(M);
   const S=gameSess(),o=S.at(-1);// En liten pause før økten er den lengste, avgjør ingenting.
   if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);const ny=!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m));if(ny)varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','rekord']});if(ny||først||nå-o.e>GAP)M.o=o.s}
@@ -69,10 +69,24 @@ function varselSjekk(){
 }
 /* ---------- Bjella og listen ---------- */
 const vIkon=v=>{const t=VTYPER.find(x=>x[0]===v.t);return v.n?ico(v.n):`<i class="vik ${t[2]}">${ic(t[1])}</i>`};
+const vKl=v=>{const d=new Date(v.at);return`<span class="vkl">${p2(d.getHours())}:${p2(d.getMinutes())}</span>`},vPrikk=l=>`<u>${l?'':'<span class="vis0">Not read</span>'}</u>`;
+// En rad som bare åpner noe, er selv knappen. Det som gjør noe, som å oppdatere, har en egen knapp.
+function vRad(v){
+  const tekst=[v.s,v.a>1&&v.t==='feil'?`${nf(v.a)} times`:''].filter(Boolean).join(', '),apner=v.k?.[0]==='Show',fort=v.k?.[1]==='aifort';
+  const inn=`${vIkon(v)}<span class="vtx"><b>${esc(v.T)}</b>${tekst?`<span class="m">${esc(tekst)}</span>`:''}${fort?`<span class="vkn"><button class="bt liten bk" data-do="vgjor" data-id="ai">${ic('terminal')}Continue</button><button class="bt liten" data-do="aimappe">Open folder</button></span>`:''}</span>${v.k&&!apner&&!fort?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:vKl(v)}${vPrikk(v.l)}`;
+  return apner?`<button class="var vkrad ${v.l?'':'ulest'}" data-do="vgjor" data-id="${esc(v.id)}">${inn}</button>`:`<div class="var ${v.l?'':'ulest'}">${inn}</div>`;
+}
+// Alt fra Torn samme dag står i én boks: barene som tall, og resten som linjer under. Tallene leses ut av teksten i varselet, så eldre varsler ser like ut.
+const VTORN={land:['plane','bl'],oc:['users','li'],drug:['pill','gr'],booster:['rocket','or'],medical:['syringe','ro'],nokkel:['triangle-alert','ro']};
+function vTorn(V){
+  const bar=v=>v.id.startsWith('torn-bar-')?v.s.split(', ').map(t=>{const m=/^(\w+) ([\d.,\s]+) of ([\d.,\s]+)$/.exec(t),b=m&&TNBAR.find(b=>b[1]===m[1]);return b&&[b,m[2],m[3]]}):[],B=V.find(v=>{const L=bar(v);return L.length&&L.every(Boolean)}),L=V.filter(v=>v!==B);
+  return`<button class="vtb" data-do="vgjor" data-id="${esc(V[0].id)}"><span class="vth">${ic('swords')}Torn${B?vKl(B):''}${vPrikk(V.every(v=>v.l))}</span>${B?`<span class="vtt">${bar(B).map(([[,n,i,f],c,m])=>`<span><b>${c}</b><span class="${f}">${ic(i)}${c===m?n+' full':`of ${m} ${n.toLowerCase()}`}</span></span>`).join('')}</span>`:''}${L.map(v=>{const[i,f]=VTORN[v.id.split('-')[1]]||['swords','bl'];return`<span class="vtj ${v.l?'':'ulest'} ${f}">${ic(i)}<span class="vtx"><b>${esc(v.T)}</b>${v.s?`<span class="m">${esc(v.s)}</span>`:''}</span>${vKl(v)}</span>`}).join('')}</button>`;
+}
+function vRader(V){const T=V.filter(v=>v.t==='torn');return V.map(v=>v.t!=='torn'?vRad(v):v===T[0]?vTorn(T):'').join('')}
 function vListe(){
   const L=synVarsler(),må=L.filter(v=>v.t==='feil'||v.t==='disk'),G=new Map(må.length?[['Needs you',må]]:[]);for(const v of L)if(!må.includes(v)){const d=near(until(key(v.at))*-1);G.set(d,[...(G.get(d)||[]),v])}
   return`<div class="vat"><h2>Notifications</h2>${ulesteVarsler()?'<button class="bt liten" data-do="vlest">Mark all as read</button>':''}<button class="bt liten ikon" data-do="vvalg" aria-label="Choose what you get told" title="Choose what you get told">${ic('settings')}</button></div>`+
-    ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${V.map(v=>`<div class="var ${v.l?'':'ulest'}">${vIkon(v)}<div><b>${esc(v.T)}</b><span class="m">${esc(v.s)}${v.a>1&&v.t==='feil'?`${v.s?', ':''}${nf(v.a)} times`:''}</span>${v.k?.[1]==='aifort'?`<span class="vkn"><button class="bt liten bk" data-do="vgjor" data-id="ai">${ic('terminal')}Continue</button><button class="bt liten" data-do="aimappe">Open folder</button></span>`:''}</div>${v.k&&v.k[1]!=='aifort'?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:''}<u>${v.l?'':'<span class="vis0">Not read</span>'}</u></div>`).join('')}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
+    ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${vRader(V)}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
 }
 // Delen i Settings. Bjella fører hit.
 const vDel=P=>P('Notifications','Everything waits until you close the game',[`<div class="vab m" data-alltid aria-hidden="true"><span>In MAYA</span><span>Windows</span></div>`,...VTYPER.filter(tnVis).map(([t,i,h,T,s])=>{const v=vValg(t);return`<div class="var vav"><i class="vik ${h}">${ic(i)}</i><div><b>${T}</b><span class="m">${s}</span>${t==='torn'?'<button class="bt liten" data-do="tnvelg">Choose which ones</button>':''}</div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>k==='m'&&KUNWIN.has(t)?'<span></span>':`<input type="checkbox" class="sw" role="switch" id="vb-${t}-${k}" data-vars="${t}-${k}" aria-label="${T}, ${n}" ${v[k]?'checked':''}>`).join('')}</div>`})]);
