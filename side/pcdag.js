@@ -5,11 +5,13 @@ const pcDagK=()=>{const k=pcDag&&page==='pc-tid'?-until(pcDag):-1,e=pB();return 
 /* ---------- Fra og til ---------- */
 // Et opphold på tre timer skiller to kvelder, ikke midnatt. Begynner kvelden mellom 00 og 04, hører den til dagen før.
 let pcSpennFor='',pcSpennM=new Map;
+// Dagen et klokkeslett hører til, når natten til kl. 04 hører til dagen før. Datoen flyttes, ikke timene, så det stemmer også natten klokka stilles.
+const kveldDag=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);return key(d)};
 function pcSpenn(k){
   const P=store.pc||[],id=P.length+'|'+P.at(-1);
   if(id!==pcSpennFor){
     pcSpennFor=id;pcSpennM=new Map;const K=[];for(const[a,b]of P.filter(x=>Array.isArray(x)&&x[1]>=x[0]).sort((x,y)=>x[0]-y[0])){const s=K.at(-1);if(s&&a-s[1]<108e5)s[1]=Math.max(s[1],b);else K.push([a,b])}
-    for(const[a,b]of K){const d=key(new Date(a).getHours()<4?a-144e5:a),m=pcSpennM.get(d);if(m)m[1]=b;else pcSpennM.set(d,[a,b])}
+    for(const[a,b]of K){const d=kveldDag(a),m=pcSpennM.get(d);if(m)m[1]=b;else pcSpennM.set(d,[a,b])}
   }
   const d=key(dayAt(k));return store.pcti&&d>store.pcti?pcSpennM.get(d)||null:null; // eldre dager har bare hele timer
 }

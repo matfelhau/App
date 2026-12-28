@@ -25,9 +25,14 @@ function stAOkter(B,v=''){
     for(const id in d.ax||{}){const o=O.get(id);if(o){o.ag+=d.ax[id][3];if(d.ax[id][3])o.agk=k}}}
   return[...O.values()];
 }
+// Det samme for bare uka eller måneden. En økt som går over flere, teller i hver av dem, med det som skjedde der. lag gir listen for øktene.
+function stAPer(B,v,fra,lag){
+  const W=B.filter(({k,d})=>k>=fra&&[...(d.ai||[]),...Object.keys(d.ak||{})].some(id=>!v||id[0]===v)).map(x=>[x.k,x]),R=L=>lag(stAOkter(L.map(x=>x[1]),v));
+  return{uke:R(spUka(W)),mnd:(f,tom=null)=>()=>spMaaneder(W,L=>f(R(L)),tom)};
+}
 // En rekord som hører til en økt. Prosjektet står ved siden av datoen, hvis du ikke har tatt det bort fra MAYA.
-function stAOkt(id,navn,f,L,x={}){
-  const D=L.map(o=>[o.k,o.v,o]),n=q=>({k:q[0],...(stAProsjekt(q[2].w)?{tekst:q[2].w}:{})}),b=spBest(D);return{...spRad(id,navn,f,b?.[1],D),uke:spBest(spUka(D))?.[1],naar:b&&n(b),mnd:()=>spMaaneder(D,Q=>{const q=spBest(Q);return[q[1],n(q)]}),...x};
+function stAOkt(id,navn,f,L,per,x={}){
+  const D=L.map(o=>[o.k,o.v,o]),n=q=>({k:q[0],...(stAProsjekt(q[2].w)?{tekst:q[2].w}:{})}),b=spBest(D);return{...spRad(id,navn,f,b?.[1],D),uke:spBest(per.uke.map(o=>[o.k,o.v]))?.[1],naar:b&&n(b),mnd:per.mnd(L=>{const q=spBest(L.map(o=>[o.k,o.v,o]));return q?[q[1],n(q)]:null}),...x};
 }
 // Lengste rekke med dager. fri: en dag på pause bryter den ikke, som ellers i MAYA. På AI-siden gjør den det.
 function stARekke(D,fri){
@@ -46,12 +51,12 @@ function stATid(B,v){
     spTall('flere','Several at once','tid',S.map(x=>[x[0],x[2]]),{...t,sok:'sessions parallel'}),...(S.some(x=>x[1]>1)?[spRekord('samtidig','Most sessions at once','tall',S.map(x=>[x[0],x[1]]).filter(x=>x[1]>0),{sok:'parallel record'})]:[]),...(G.some(x=>x[1]>=1)?[spTall('spilte','Worked while you played','tid',G,{...t,sok:'gaming games background'})]:[])]};
 }
 function stAOktDel(B,v){
-  const O=stAOkter(B,v),M=O.filter(o=>o.m>=1).map(o=>({...o,v:o.m})),D=O.map(o=>[o.k,1]),mid=L=>{const Q=L.map(x=>x[1]).sort((a,b)=>a-b);return Q[Q.length>>1]},P=new Map,A=new Map;for(const o of O)if(o.w!==null&&!P.has(o.w))P.set(o.w,o.k);
+  const O=stAOkter(B,v),lange=O=>O.filter(o=>o.m>=1).map(o=>({...o,v:o.m})),M=lange(O),fra=O[0]?.k||'',alle=stAPer(B,v,fra,O=>O),av=stAPer(B,v,M[0]?.k||'',lange),D=O.map(o=>[o.k,1]),mid=L=>{const Q=L.map(o=>o.v).sort((a,b)=>a-b);return Q[Q.length>>1]??null},P=new Map,A=new Map;for(const o of O)if(o.w!==null&&!P.has(o.w))P.set(o.w,o.k);
   // Så mange økter som jobbet samme dag.
   for(const{k,d}of B){const n=new Set([...(d.ai||[]),...Object.keys(d.ak||{})].filter(id=>!v||id[0]===v)).size;if(n)A.set(k,n)}
   // Prosjektene du jobbet i, også de som begynte før uka eller måneden.
   const W=B.map(({k,d})=>[k,Object.entries(d.ak||{}).filter(([id])=>!v||id[0]===v).map(([,a])=>a[1])]).filter(x=>x[1].length),ulike=L=>new Set(L.flatMap(x=>x[1])).size;
-  return{id:'sessions',navn:'Sessions',rader:[spTall('okter','Sessions','tall',D,{teller:true}),stAOkt('lengst','Longest session','tid',M,{sok:'record'}),spAv('vanlig','Usual session','tid',M.map(o=>[o.k,o.m]),mid,{sok:'median average'}),spRekord('okterdag','Most sessions in one day','tall',[...A],{sok:'record'}),
+  return{id:'sessions',navn:'Sessions',rader:[spTall('okter','Sessions','tall',D,{uke:alle.uke.length,pluss:false,mnd:alle.mnd(L=>L.length,0)}),stAOkt('lengst','Longest session','tid',M,av,{sok:'record'}),spRad('vanlig','Usual session','tid',mid(M),M.map(o=>[o.k]),{uke:mid(av.uke)??undefined,mnd:av.mnd(mid),sok:'median average'}),spRekord('okterdag','Most sessions in one day','tall',[...A],{sok:'record'}),
     spTall('prosjekter','Projects','tall',[...P].map(x=>[x[1],1]).sort((a,b)=>a[0]<b[0]?-1:1),{uke:ulike(spUka(W)),pluss:false,mnd:()=>spMaaneder(W,ulike),sok:'folders'})]};
 }
 function stATokens(B,v){
@@ -59,8 +64,8 @@ function stATokens(B,v){
   return{id:'tokens',navn:'Tokens',rader:[spTall('skrevet','Written',stATok,L(s=>s[0]),{...x,sok:'tokens'}),spTall('lest','Read for the first time',stATok,L(s=>s[1]),{...x,sok:'tokens'}),spTall('igjen','Read again',stATok,L(s=>s[2]),{...x,sok:'tokens cache'}),spTall('alle','All together',stATok,L(add),{...x,sok:'tokens total'}),spRekord('tokendag','Most written in one day',stATok,L(s=>s[0]).filter(q=>q[1]>0),{sok:'tokens record'})]};
 }
 function stAAgenter(B,v){
-  const D=B.filter(x=>x.d.ax).map(({k,d})=>{const s=[0,0];for(const id in d.ax)if(!v||id[0]===v){s[0]+=d.ax[id][3];s[1]+=d.ax[id][4]/60}return[k,...s]}),O=stAOkter(B,v).filter(o=>o.ag>0).map(o=>({...o,k:o.agk,v:o.ag})).sort((a,b)=>a.k<b.k?-1:1);
-  const x={teller:true,sok:'subagents helpers'};return{id:'agents',navn:'Agents',rader:O.length?[spTall('agenter','Agents started','tall',D.map(q=>[q[0],q[1]]),x),spTall('agenttid','Hours they worked','tid',D.map(q=>[q[0],q[2]]),x),stAOkt('agentokt','Most in one session','tall',O,{sok:'subagents record'})]:[]};
+  const D=B.filter(x=>x.d.ax).map(({k,d})=>{const s=[0,0];for(const id in d.ax)if(!v||id[0]===v){s[0]+=d.ax[id][3];s[1]+=d.ax[id][4]/60}return[k,...s]}),med=O=>O.filter(o=>o.ag>0).map(o=>({...o,k:o.agk,v:o.ag})).sort((a,b)=>a.k<b.k?-1:1),O=med(stAOkter(B,v)),fra=D.find(q=>q[1]>0)?.[0]||'';
+  const x={teller:true,sok:'subagents helpers'};return{id:'agents',navn:'Agents',rader:O.length?[spTall('agenter','Agents started','tall',D.map(q=>[q[0],q[1]]),x),spTall('agenttid','Hours they worked','tid',D.map(q=>[q[0],q[2]]),x),stAOkt('agentokt','Most in one session','tall',O,stAPer(B,v,fra,med),{siden:fra,sok:'subagents record'})]:[]};
 }
 function stANaar(B,v){
   const U=UKED.map(()=>0),T=Array(24).fill(0),uU=[...U],uT=[...T],man=spStart(),D=[];
