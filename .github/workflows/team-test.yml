@@ -51,6 +51,12 @@ jobs:
           }
           Start-Process $fil '/S' -Wait
           npm i --no-save playwright-core
+      - name: Ingen spillbilder fra nettet # testbildene ligger åpent, så de skal ikke vise bilder andre eier
+        if: matrix.del != 'hopp'
+        shell: pwsh
+        run: |
+          'shared.fastly.steamstatic.com','store.steampowered.com','sg-hyp-api.hoyoverse.com','fastcdn.hoyoverse.com','store.epicgames.com','cdn1.epicgames.com' | ForEach-Object { Add-Content "$env:windir\System32\drivers\etc\hosts" "`n0.0.0.0 $_" }
+          Clear-DnsClientCache
       - name: Bremser appen spill
         if: matrix.del == 'bremse'
         shell: powershell
