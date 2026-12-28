@@ -1,4 +1,5 @@
 /* Øya i War. Flatene tegnes én gang ved ny dag eller størrelse. Ved zoom flyttes bare bildet og merkene. */
+let krigLag=null; // Havet og rutenettet er like hele måneden, og tar mest tid. De tegnes bare ved ny øy eller størrelse.
 function krigKart(c,r,d,F,lite=false){
   const {L}=r.kart,{E,S}=d,rot=c.parentElement,w=rot.clientWidth,h=lite?Math.round(w*.71):rot.clientHeight;
   if(!w||!h||document.hidden||!demo&&playing())return;
@@ -7,17 +8,25 @@ function krigKart(c,r,d,F,lite=false){
   const hav=lite?3:smal?12:24,topp=lite?5:smal?88:102,bunn=lite?6:smal?28:44;
   const sx=Math.min((w-2*hav)/(b-a+2),(h-topp-bunn)/(u-t+2)/.62),sy=Math.min(sx*.88,(h-topp-bunn)/(u-t+2)),mx=w/2,my=(h+topp-bunn)/2;
   const p=P.map(([x,y])=>[mx+(x-(a+b)/2)*sx,my+(y-(t+u)/2)*sy]);
-  const B=document.createElement('canvas'),f=lite?1:Math.min(2,devicePixelRatio),g=B.getContext('2d');
-  B.width=Math.ceil(w*f);B.height=Math.ceil(h*f);g.scale(f,f);g.lineJoin='round';g.lineCap='round';
+  const f=lite?1:Math.min(2,devicePixelRatio);
+  const nyttLag=()=>{const B=document.createElement('canvas'),g=B.getContext('2d');B.width=Math.ceil(w*f);B.height=Math.ceil(h*f);g.scale(f,f);g.lineJoin='round';g.lineCap='round';return[B,g]};
+  const id=[w,h,f].join(),gammel=!lite&&krigLag?.kart===r.kart&&krigLag.id===id&&krigLag;
+  let[B,g]=nyttLag();
+  // Tegner på et eget lag første gang, og henter laget etterpå.
+  const lag={kart:r.kart,id,...gammel},fast=(navn,tegn)=>{
+    if(lite)return tegn();
+    if(!lag[navn]){const hoved=g;[lag[navn],g]=nyttLag();tegn();g=hoved}
+    g.drawImage(lag[navn],0,0,w,h);
+  };
   const hj=Array.from({length:6},(_,i)=>[Math.sin(i*Math.PI/3),-Math.cos(i*Math.PI/3)]);
   const seks=(i,dy=0)=>{const [x,y]=p[i];g.moveTo(x,y-sy+dy);for(const [l,m]of hj)g.lineTo(x+l*sx,y+m*sy+dy);g.closePath()};
   const orden=L.map((_,i)=>i).sort((i,j)=>Y[i]-Y[j]);
   // Mørkere utgaver av fargen til landet lages med multiply, så alt på øya holder seg i samme tone.
   const mork=(farge,tegn)=>{g.globalCompositeOperation='multiply';g.fillStyle=g.strokeStyle=farge;tegn();g.globalCompositeOperation='source-over'},bunnen=lite?.35:.65;
-  for(const [dy,farge,bredde]of [[bunnen+.3,'#2f6f9f40',1.7],[bunnen+.22,'#3f8cc059',1],[bunnen+.12,'#04203a',.18]]){
+  fast('hav',()=>{for(const [dy,farge,bredde]of [[bunnen+.3,'#2f6f9f40',1.7],[bunnen+.22,'#3f8cc059',1],[bunnen+.12,'#04203a',.18]]){
     g.fillStyle=g.strokeStyle=farge;g.lineWidth=sx*bredde;
     g.beginPath();for(const i of orden)seks(i,dy*sy);g.stroke();g.fill()
-  }
+  }});
   // Felles stier for alle rutene i samme land. Sidene ligger under hele øya.
   const land=F.map(()=>[]);
   for(const i of orden)land[E[i]].push(i);
@@ -33,11 +42,12 @@ function krigKart(c,r,d,F,lite=false){
   // Lys fra øverst til venstre, og en smal fas i hver rute.
   const lys=g.createLinearGradient(0,topp,w*.35,h);lys.addColorStop(0,'#ffffff24');lys.addColorStop(.5,'#ffffff00');
   g.fillStyle=lys;alle();g.fill();
-  mork('#a9a4b8',()=>{g.lineWidth=Math.max(.6,sx*(lite?.09:.1));alle();g.stroke()});
-  if(!lite){
+  mork('#a9a4b8',()=>fast('nett',()=>{g.strokeStyle='#a9a4b8';g.lineWidth=Math.max(.6,sx*(lite?.09:.1));alle();g.stroke()}));
+  if(!lite)fast('fas',()=>{
     g.beginPath();for(const i of orden){const [x,y]=p[i];g.moveTo(x-.74*sx,y+.4*sy);g.lineTo(x-.74*sx,y-.41*sy);g.lineTo(x,y-.84*sy);g.lineTo(x+.74*sx,y-.41*sy)}
     g.strokeStyle='#ffffff2e';g.lineWidth=Math.max(.5,sx*.06);g.stroke();
-  }
+  });
+  if(!lite)krigLag=lag;
   const kanter=new Map;
   for(const i of orden){
     const [x,y]=p[i];

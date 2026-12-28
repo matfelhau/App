@@ -1,7 +1,7 @@
 /* Sjangrene til artistene du hører på, fra MusicBrainz. Settes inn foran start.js av build.py. */
 // store.sjanger={nøkkelen til artisten: [når det ble spurt, [sjangrene, flest stemmer først], land, id-en hos MusicBrainz]}. Fant de ingen artist med det navnet, er listen tom.
 // Bare navnet på artisten sendes. Hver artist slås opp én gang, én om gangen, og aldri mens du spiller.
-const SJIGJEN=90*864e5,SJMAKS=6e3,sjNokkel=a=>String(a||'').trim().toLowerCase();let sjGang=false,sjVent=0,sjPause=0;
+const SJIGJEN=90*864e5,SJMAKS=6e3,sjNokkel=a=>String(a||'').normalize('NFC').trim().toLowerCase();let sjGang=false,sjVent=0,sjPause=0;
 // Tjenestene er ofte travle en kort stund. Første gang venter vi ett minutt, så lenger og lenger, høyst en halv time.
 const nettPause=n=>Math.min(18e5,6e4*2**n);
 const sjTrengs=(k,nå)=>{const x=has(store.sjanger||{},k)&&store.sjanger[k];return!x||!x[1].length&&nå-x[0]>SJIGJEN};

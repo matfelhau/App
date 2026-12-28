@@ -33,6 +33,7 @@ const ID=c=>c.repeat(22);
   gaa([['To','A'],['Tre','A']]);await vent(30);spill('To','A',198);await vent(30);M={...M,s:'pause',p:199.5};await vent(40);t('stoppet på slutten: neste',A.at(-1)===`spotify:track:${ID('6')}`&&st().i===1);spill('Tre','A',5);await vent(30);spiller=true;await vent(40);t('et spill stopper lista',!S.paa()&&st().s==='spill');spiller=false;
   gaa([['To','A'],['Tre','A']],1);await vent(30);t('kan begynne midt i',A.at(-1)===`spotify:track:${ID('6')}`);t('stopp',S.SKRIV['sangko:']('')&&!S.paa());
   gaa([['Ukjent','A']]);await vent(30);t('ukjent sang',st().s==='ukjent');
+  {const l='Studie for to klaver og strykere, '.repeat(4);svar['A|'+l.slice(0,120)]=[ID('9')];gaa([[l.slice(0,120),'A']]);await vent(40);spill(l+'del to','A');await vent(40);t('et navn som er kuttet i lista, kjennes igjen',st().s==='spiller',st())}
   A.length=0;t('hel liste i Spotify',await S.SKRIV['spotifyliste:'](ID('Z'))&&A[0]==='spotify:playlist:'+ID('Z'));t('bare gyldig id',await S.SKRIV['spotifyliste:']('x&calc').then(()=>false,()=>true)&&A.length===1);
   let f=0;for(const x of['{}','{"L":[["",""]]}','[]'])try{S.SKRIV['sangko:'](x)}catch{f++}t('avviser rot',f===3);
   S.glem();fs.rmSync(path.join(DIR,'artister'),{recursive:true});t('glemt',S.LES['sanglenker:'](JSON.stringify([['En','A']]))==='[null]');fs.rmSync(DIR,{recursive:true});console.log(`${ok} ok ${feil} feil`);process.exit(feil?1:0)
