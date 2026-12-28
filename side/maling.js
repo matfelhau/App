@@ -90,7 +90,7 @@ while($true){ $i++;
   $mapper=@($av | ForEach-Object { if($_.InstallLocation){ [string]$_.InstallLocation }else{ $ik=([string]$_.DisplayIcon -replace ',-?\d+$','').Trim([char]34); if($ik -match '^[a-z]:\\.+\\'){ $ik.Substring(0,$ik.LastIndexOf('\')) } } }); $sni=@($ap | ForEach-Object { [string]$_.id } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' });
   try{ $ws=New-Object -ComObject WScript.Shell; foreach($sk in 'Desktop','CommonDesktopDirectory','Programs','CommonPrograms'){ $sd=[Environment]::GetFolderPath($sk); if($sd){ $sni+=@(Get-ChildItem -LiteralPath $sd -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 400 | ForEach-Object { try{ [string]$ws.CreateShortcut($_.FullName).TargetPath }catch{} } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }) } } }catch{};
   $mapper+=@($sni | ForEach-Object { $_.Substring(0,$_.LastIndexOf('\')) });
-  Send @{k='x';l=(EgneSpill $mapper @(@($q)+$sni | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }));r=@($av | Where-Object { $_.InstallLocation -and $_.DisplayName } | ForEach-Object { @{p=([string]$_.InstallLocation).Replace('/','\').Trim([char]34).TrimEnd('\');n=[string]$_.DisplayName} })} }catch{ Send @{k='x';l=@();r=@();f=[string]$_} } };
+  Send @{k='x';l=(EgneSpill $mapper @(@($q)+$sni | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }));r=@($av | Where-Object { $_.InstallLocation -and $_.DisplayName } | ForEach-Object { @{p=([string]$_.InstallLocation).Replace('/','\').Trim([char]34).TrimEnd('\');n=[string]$_.DisplayName} });i=@(@($av | ForEach-Object { [string]$_.DisplayName }) + @($ap | Where-Object { $_.id -match '!' } | ForEach-Object { [string]$_.n }) | Sort-Object -Unique)} }catch{ Send @{k='x';l=@();r=@();f=[string]$_} } };
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
@@ -98,13 +98,13 @@ function take(line){
   if(m.k==='mu'){lySett(m);moSett(m);oqLytt(m)}if(m.k==='f'){perf={c:+m.c,g:m.g===null?null:+m.g,r:+m.r,top:L(m.top).map(x=>[String(x.n),+x.m,{p:String(x.p||''),d:String(x.d||''),w:!!x.w}]).sort((a,b)=>b[1]-a[1])};VINDU=new Set(L(m.w).map(String));pcLogg(perf)}
   else if(m.k==='i')info={cpu:m.cpu,gpu:m.gpu,ram:+m.ram,up:+m.up,disks:L(m.disks).map(d=>[d.n,+d.f,+d.s])},ledig(info.disks);
   else if(m.k==='s'){start=L(m.l).filter(x=>x.n&&x.id);hentStart()}
-  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){d.ai.push(id);dirty=true}}aiHusk()}
+  else if(m.k==='a'){ais=L(m.l).sort((a,b)=>b.t-a.t);for(const x of ais){if(x.t<(store.fra||0))continue;const d=day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){d.ai.push(id);dirty=true}}aiHusk();auHent()}
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='x')egneSett(L(m.l),L(m.r));
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();ikForvarm();hentArtist();hentAlbum();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();ikForvarm();hentArtist();hentAlbum();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();roMaling();
 }
 async function run(){
   if(child||starting)return;starting=true;

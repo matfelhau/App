@@ -14,9 +14,9 @@ function auTekst(t,g,o){
   if(t==='s')return[`Sell ${o.n?`${fl(o.n,'share')} of`:'all'} ${n}`,`When it ${o.opp?'reaches':'falls to'} ${nf(o.p,2)} coins`];if(t==='f')return[`Buy ${krMengde(o)} of ${n}`,`When it falls to ${nf(o.p,2)} coins`];
   const dg=auDagnavn(o.dg,1),d=dg&&(dg==='at weekends'?', ':' ')+dg;return[`Buy ${krMengde(o)} of ${n}`,o.naar==='tid'?`${auDagnavn(o.dg)} at ${auOg([...o.kl].sort())}`:o.naar==='ferdig'?`Every time I finish${d}`:`E${krHvert(o.h).slice(1)} ${o.naar==='maya'?'with MAYA open':'I '+bruk}${d}`];
 }
-const auDag=d=>{const n=until(d);return n===0?'today':n===1?'tomorrow':`on ${fmt(from(d),{weekday:'long'})}`};
+const auDagen=d=>{const n=until(d);return n===0?'today':n===1?'tomorrow':`on ${fmt(from(d),{weekday:'long'})}`};
 function auStatus(t,g,o,K){
-  if(o.av)return'Off';if(t!=='k')return K.has(g)?`It is ${ett(naa(K,g))} now`:'';if(o.naar==='tid'){const x=krNeste(o);return x?`Next ${auDag(x.d)}`:''}
+  if(o.av)return'Off';if(t!=='k')return K.has(g)?`It is ${ett(naa(K,g))} now`:'';if(o.naar==='tid'){const x=krNeste(o);return x?`Next ${auDagen(x.d)}`:''}
   const f=o.naar==='ferdig'?'f':(o.naar==='maya'?'m':'s')+o.h,n=krHandler(g==='*'?'':g,+from(mandag(Date.now()))).filter(h=>h[2]>0&&(f==='f'?h[4][0]==='f':h[4]===f)&&(g!=='*'||!krEgen(h[1],o))).length;return n?n===1?'Once this week':`${n} times this week`:'Not yet this week';
 }
 const auGrunn=h=>{const r=h[4]??h[2],m=+r.slice(1),v=nf(m,2);return{t:()=>r.slice(1)===klok(h[0])?'As planned':`Planned for ${r.slice(1)}`,f:()=>`When you finished, after ${dur(m)}`,m:()=>`MAYA had been open for ${m===60?'an hour':krTid(m)}`,s:()=>`After ${m===60?'an hour':krTid(m)} of ${auSpill(h[1])?'play':'use'}`,k:()=>`It fell to ${v}`,n:()=>`It fell to ${v}`,o:()=>`It reached ${v}`}[r[0]]?.()||''};
@@ -77,7 +77,7 @@ function krTegn(){
 // Noe er kjøpt eller solgt av seg selv. Skjemaet får stå mens du fyller det ut.
 function autoNytt(){if(krAapent()&&'rh'.includes(kr.v))krTegn();if(page==='challenges'&&!document.hidden)soft()}
 const krStandard=naar=>({e:'a',n:1,naar,dg:naar==='tid'?[krUkedag(key(Date.now()))]:[...KRALLE],kl:['18:00'],luk:'kjop',h:60,maks:3,hold:50,p:0});
-const auHent=id=>{const[t,i,...g]=id.split('|'),n=g.join('|');return[t,n,t==='k'?krAlle()[n]?.[i]:(t==='f'?kjopved():selgved())[n]]};
+const auFinn=id=>{const[t,i,...g]=id.split('|'),n=g.join('|');return[t,n,t==='k'?krAlle()[n]?.[i]:(t==='f'?kjopved():selgved())[n]]};
 const auKopi=o=>({...o,...(o.dg?{dg:[...o.dg],kl:[...o.kl]}:{})});
 // Skjemaet for et spill. Finnes det alt en regel for fall eller salg der, er det den som endres.
 function auSkjemaFor(v,g,naar='tid'){
@@ -88,7 +88,7 @@ const auFast=()=>{if(kr.v==='k'&&!auSpill(kr.g)&&kr.o.naar==='ferdig')kr.o.naar=
 document.addEventListener('change',e=>{
   if(e.target.id==='krp'&&kr){kr.o.p=e.target.checked?krRundt(naa(kurser(),kr.g)):0;krTegn();return}
   if('krkl'in e.target.dataset&&kr?.o){const i=+e.target.dataset.krkl,m=/^\s*(\d{1,2})(?:[:. ]?(\d\d))?\s*$/.exec(e.target.value),t=m&&`${m[1].padStart(2,'0')}:${m[2]||'00'}`;if(t&&KLOKKE.test(t))kr.o.kl[i]=t;e.target.value=kr.o.kl[i];const K=kurser();$('krs').textContent=auBunn(K);$('krsu').innerHTML=auUke(K);return}
-  const id=e.target.dataset?.krpaa;if(id===undefined)return;if(venterPåFil())return krTegn();const[t,g,o]=auHent(id);if(!o)return krTegn();
+  const id=e.target.dataset?.krpaa;if(id===undefined)return;if(venterPåFil())return krTegn();const[t,g,o]=auFinn(id);if(!o)return krTegn();
   if(!e.target.checked)o.av=true;else{if(t==='s'&&!eier(g)){kr={v:'s',g,var:o,o:auKopi(o)};return krTegn()}delete o.av;if(t==='k')krStart(g,o);else{o.t=Date.now();const før=kr;kr={v:t,g,var:o,o};const f=auFeil(kurser());kr=før;if(f){o.av=true;kr={v:t,g,var:o,o:auKopi(o)};return krTegn()}}}
   if(loaded)save();draw();krTegn();
 });
@@ -103,7 +103,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('utbvalg',()=>{if(krAapent())krTegn()});
 const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
-  krapne:id=>{const[t,g,o]=auHent(id);if(!o)return krTegn();kr={v:t,g,var:o,o:auKopi(o)};krTegn()},
+  krapne:id=>{const[t,g,o]=auFinn(id);if(!o)return krTegn();kr={v:t,g,var:o,o:auKopi(o)};krTegn()},
   krny:k=>{const v=AUNYE.find(x=>x[0]===k)[1],eide=auEide(),g0=aksje&&omsettes(aksje)&&auPrisbar(aksje)?aksje:gameSess().at(-1)?.n||[...kurser().keys()].find(auPrisbar);if(!g0&&v!=='k')return;kr=auSkjemaFor(v,v==='s'?eide.includes(g0)?g0:eide[0]:g0||'*',k);krTegn()},
   krvelg:v=>{const[k,x]=v.split('|');if(!kr?.o)return;if(k==='e'&&(kr.o.e||'a')!==x)kr.o.n=x==='a'?1:25;kr.o[k]=x;krTegn()},kralle:v=>{if(!kr?.o)return;if(v)delete kr.o.n;else kr.o.n=kr.o.n||1;krTegn()},
   krdag:d=>{if(!kr?.o)return;const D=kr.o.dg;kr.o.dg=d==='alle'?[...KRALLE]:D.includes(+d)?D.length>1?D.filter(x=>x!==+d):D:[...D,+d].sort();krTegn()},

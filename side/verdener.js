@@ -49,7 +49,7 @@ function mcInn(r){
   }
   const siste=store.sess.findLast(s=>s.n==='Minecraft');if(siste&&siste.e<=nå&&siste.e>(MC.t||0)&&!r.borte?.length&&!Object.keys(MC.v).some(k=>ute.has(k)&&MC.v[k].feil&&MC.v[k].feil!=='gammel'))MC.les=[...(MC.les||[]),siste.s].slice(-2000);
   delete MC.pause;MC.t=nå;MC.t0||=nå;MC.borte=(Array.isArray(r?.borte)?r.borte:[]).map(id=>MC.mapper[id]||'your folder');
-  if(rader.length){store.mcokt=[...(store.mcokt||[]),...renskMcokt(rader)].slice(-6000);save()}mcSkriv();return(r?.v||[]).some(o=>o.feil==='apen');
+  if(rader.length){store.mcokt=[...(store.mcokt||[]),...renskMcokt(rader)].slice(-5e4);save()}mcSkriv();return(r?.v||[]).some(o=>o.feil==='apen');
 }
 // Gir true når en verden fortsatt var åpen, så det prøves en gang til.
 async function mcLes(){
