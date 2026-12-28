@@ -28,7 +28,7 @@ function mkSplitt(gjor){
   for(const[h,g]of H){if(!M.has(h)||!K.has(g)||!N.has(h[1]))continue;const f=naa(K,g)/naa(N,h[1]);if(Math.abs(f-1)>1e-6){h[2]*=f;h[3]/=f}}
 }
 // Et spill som skjules eller får en annen type, forlater markedet. Andelene selges til siste pris.
-function ryddMarked(K){ntRydd();fnRydd(K);for(const g of new Set(handler().map(h=>h[1])))if(eier(g)>0&&!omsettes(g)){const n=eier(g);bsLaas=null;if(handle(g,-n,K))say(`${vis(g)} left the market. Your ${fl(n,'share')} sold for ${nf(n*naa(K,g))} coins.`)}for(const g of Object.keys(selgved()))if(!eier(g)&&!selgved()[g].av){selgved()[g].av=true;dirty=true}}
+function ryddMarked(K){ntRydd();fnRydd(K);for(const g of new Set(handler().map(h=>h[1])))if(eier(g)>0&&!omsettes(g)){const n=eier(g);bsLaas=null;if(handle(g,-n,K))say(`${mkVis(g)} left the market. Your ${fl(n,'share')} sold for ${nf(n*naa(K,g))} coins.`)}for(const g of Object.keys(selgved()))if(!eier(g)&&!selgved()[g].av){selgved()[g].av=true;dirty=true}}
 const pst=(a,b)=>{const p=(a/b-1)*100;return`<span class="${p>=.05?'opp':p<=-.05?'ned':''}">${p>=.05?'+':p<=-.05?'−':''}${Math.abs(p).toFixed(1)}%</span>`},ett=x=>x.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
 // P er verdier, én per dag, der den siste er i dag.
 function kurve(P,hva,des){
@@ -38,9 +38,10 @@ function kurve(P,hva,des){
   ${P.map((v,i)=>ny&&!i?'':`<button class="col" data-do="ukokt" data-id="${key(dayAt(n-1-i))}" aria-label="${near(n-1-i)}, ${des?ett(v):nf(v)}. See the day in Sessions" style="left:${x(i)}%;width:${Math.min(16,100/(n-1))}%" data-tip="${esc(`${near(n-1-i)}\n${hva}\t${des?ett(v):nf(v)}`)}"><u style="top:${y(v)}%"></u>${(n-1-i)%ev?'':`<s>${near(n-1-i)}</s>`}</button>`).join('')}</div>`;
 }
 function marked(){
-  const K=kurser(),pr=mvis==='p',ix=mvis==='x';ryddMarked(K);oyBe();const G=[...K.keys()].filter(g=>pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill').sort((a,b)=>naa(K,b)-naa(K,a)),H=handler(),igår=g=>K.get(g)?.at(-2)??10,V=verdi(K),U=ubrukt();
+  const K=kurser(),pr=mvis==='p',ix=mvis==='x';ryddMarked(K);oyBe();const G=[...K.keys()].filter(g=>pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill').filter(g=>!mkSkjult(g)||eier(g)>0).sort((a,b)=>naa(K,b)-naa(K,a)),H=handler(),igår=g=>K.get(g)?.at(-2)??10,V=verdi(K),U=ubrukt();
   const under=pr?'Your programs and websites, as shares':ix?'Many games or programs, one price':'Your games, as shares',side=mvis==='c',led=mvis==='l';
-  const velg=`<section class="lgv mkv"><div class="ss" role="group" aria-label="View">${[['t','Games'],['p','Programs'],['x','Funds'],['l','Leaderboard'],['c','Your coins'],['f','Company']].map(([k,t])=>`<button data-do="mvis" data-id="${k}" aria-pressed="${k===mvis}">${t}</button>`).join('')}</div></section>`;
+  // Seks valg får ikke plass på en smal skjerm, så der er det en liste.
+  const sider=[['t','Games'],['p','Programs'],['x','Funds'],['l','Leaderboard'],['c','Your coins'],['f','Company']],velg=`<section class="lgv mkv">${sel('mkvelg',mvis,sider,'View')}<div class="ss" role="group" aria-label="View">${sider.map(([k,t])=>`<button data-do="mvis" data-id="${k}" aria-pressed="${k===mvis}">${t}</button>`).join('')}</div></section>`;
   if(mvis==='f')return[under,velg+fiSide(K)];
   if(!G.length&&!ix&&!side&&!led)return[under,(pr?velg:'')+(pr?`<section>${hdr('Programs','')}${tomSide('coins','No prices yet','Prices appear when you have used a program or a website.','')}</section>`:`<section>${hdr('Game Market','')}${tomSide('coins','No prices yet','Prices appear when you have played.',seSpill)}</section>`)];
   if(!G.includes(aksje))aksje=G[0]||'';if(!G.includes(bsMed))bsMed='';if(loaded&&!demo&&!document.hidden)bsHusk('prissett',key(Date.now()));const opp=G.filter(g=>naa(K,g)>igår(g)).length,p=naa(K,aksje),har=eier(aksje);
@@ -72,3 +73,4 @@ function nyttSpillnavn(s,g,n){krPrisBytt(s,g,n);for(const v of Array.isArray(s.v
 const MDO={
   fane:k=>{ufX=null;velgFane(k);draw();$('main').scrollTo(0,0)},
   mvis:k=>{mvis=k;fnSlutt();inRed=null;inValgt='';draw()},maksje:g=>{aksje=g;if(bsMed===g)bsMed='';hnNull();mvis=catOf(g)==='Spill'?'t':'p';draw();$('main').scrollTo({top:0,behavior:'smooth'})}};
+document.addEventListener('change',e=>{if(e.target.id!=='mkvelg')return;DO.mvis(e.target.value);$('mkvelg')?.focus({preventScroll:true})});
