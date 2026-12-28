@@ -1,6 +1,6 @@
 /* Arcade (het Challenges til 0.96.0, og adressen er fortsatt #challenges): siden som viser alle utfordringene, fanene og rekkefølgen deres, og reglene bak spørsmålstegnet. Settes inn foran start.js av build.py. */
 // store.utf={r: rekkefølgen, av: de som er skjult}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
-const UFALLE=['krig','market','league','fantasy','norge'],UFIKON={krig:'flag',alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={krig:'bl',norge:'bl',market:'gr',league:'or',fantasy:'li'};
+const UFALLE=['boss','krig','market','league','fantasy','norge'],UFIKON={boss:'swords',krig:'flag',alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={boss:'bl',krig:'bl',norge:'bl',market:'gr',league:'or',fantasy:'li'};
 let ufFra='',ufX=null;
 // Er vinduet smalt, rulles raden til fanen som er åpen. Ruller du den selv, blir den stående der.
 const ufRull=()=>{const f=document.querySelector('.ufr .fnr'),b=f?.querySelector('[aria-pressed=true]');if(!f||f.scrollWidth<=f.clientWidth)return;f.scrollLeft=ufX??Math.max(0,b.parentElement.offsetLeft-f.offsetLeft-50);f.onscroll=()=>{ufX=f.scrollLeft}};
@@ -19,6 +19,7 @@ const fFinnes=(L,n)=>L.includes(n)||(x=>L.includes(x.n)||L.includes(x.m))(medNav
 /* ---------- Fanene ---------- */
 const UFREGLER={
   krig:['How War works',[['map','Up to 40 games with an hour played before the month, most recent first'],['gamepad-2','Play for 10 minutes in a day to earn soldiers. Playing more than usual helps'],['moon','Countries sleep after four active days away. Their land costs less to take'],['flag','A sleeping capital can fall at six tiles or fewer. Play again to come back'],['trophy','Most land at the end of the month wins. The last to gain land wins a tie']]],
+  boss:['How Boss works',[['timer','The battle starts after one hour on the PC this week'],['gamepad-2','Games deal 1 damage per minute, or 20% more on your team'],['file-code','Coding and active AI time deal 0.6 per minute'],['music','Music outside games deals 0.25 per minute'],['swords','Weaknesses double damage, or add 50% after 20:00 for Evening'],['undo-2','The weakness changes at half health. Damage carries over to next week'],['layers','Beat the boss to earn its card']]],
   norge:['How Across Norway works',[['footprints','1 m with the mouse is 100 m on the map'],['gamepad-2','It counts outside games only'],['map-pin','It is 1,901 km from Lindesnes to North Cape'],['undo-2','At the end, the mouse walks back again'],['lock','MAYA saves how far the mouse went, never where']]],
   market:['How Game Market works',[['trending-up','Prices follow what you play, and move by themselves too'],['calendar','A week off costs nothing'],['pause','They stand still on days the PC is off'],['coins','You start with 1,000 coins, and get more when you play'],['layers','What you own pays you every Monday'],['map','A business earns most when you play its game'],['users','Eight others trade by themselves, with the same prices as you'],['timer','You buy and sell at the price right now']]],
   league:['How the league works',[['versus','Every game meets all the others each week'],['trophy','Most time wins. Less than ten minutes apart is even'],['plus','A win is 3 points, and even is 1'],['calendar','The week ends on Sunday at midnight'],['undo-2','The last one leaves, and the one you play most outside comes in']]],
@@ -26,16 +27,17 @@ const UFREGLER={
 const ufRegel=k=>{const[t,L]=UFREGLER[k];return`<h6>${t}</h6><ul class="ufg">${L.map(([i,s])=>`<li>${ic(i)}<span>${s}</span></li>`).join('')}</ul>`};
 function utfFaner(){
   const T=utfTeller(),L=utfRekke();if(fane!=='alt'&&!L.includes(fane))L.push(fane);
-  return`<div class="ufr"><div class="fnr" role="group" aria-label="Arcade">${['alt',...L].map(k=>`<span><button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}${UTFNAVN[k]}</button></span>`).join('')}</div>${fane!=='alt'?`<button class="ufq" data-do="ufregel" data-id="${fane}" aria-label="How it works" title="How it works">${ic('help')}</button>`:''}</div>`;
+  return`<div class="ufr"><div class="fnr" role="group" aria-label="Arcade">${['alt',...L].map(k=>`<span><button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}${UTFNAVN[k]}</button></span>`).join('')}</div>${fane!=='alt'?`<button class="ufq" data-do="ufregel" data-id="${fane}" aria-label="How it works" title="How it works">${ic('help')}</button>`:`<span class="ufq" aria-hidden="true"><svg class="i"></svg></span>`}</div>`;
 }
 /* ---------- Alle på én side ---------- */
-const TALLORD=['None','One','Two','Three','Four','Five'];
+const TALLORD=['None','One','Two','Three','Four','Five','Six'];
 // Myntene dag for dag, eldst først. Den siste er nå.
 function verdiRekke(K,n){const H=handler(),G=[...new Set(H.map(h=>h[1]))],P=[];for(let k=n-1;k>=0;k--){const til=+dayAt(k-1);P.push(k?ubrukt(til)+fiVerdi(K,k)+G.reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0):verdi(K))}return P}
 const ufStreng=(P,kl)=>{const lo=Math.min(...P),hi=Math.max(...P),d=hi-lo||1,Q=P.map((v,i)=>[i/(P.length-1)*100,hi===lo?60:92-(v-lo)/d*80]);return`<svg class="ufs ${kl}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(Q)}L100 100L0 100Z"/><path class="st" d="${curve(Q)}"/></svg>`};
 const TRINN=[1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,30000,50000,75000,100000,150000,200000,300000,500000,750000,1e6,2e6,3e6,5e6,1e7,2e7,5e7,1e8,2e8,5e8,1e9];
 const UFRAD={
   krig:krigRad,
+  boss:bossRad,
   norge(){
     const{V,m}=nVei();if(!V.length||m<=0)return{tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
     const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(nMus(key(Date.now()))/10+1e-6),x=n[1]/REISE*100;

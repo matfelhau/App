@@ -1,6 +1,6 @@
 /* Rammen rundt siden: menyen med levende tall, og statuslinjen nederst. Settes inn foran start.js av build.py. */
 /* ---------- Stien ---------- */
-const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={krig:"War",alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy'};
+const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={boss:'Boss',krig:'War',alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy'};
 // Stien er alltid den samme for en side, uansett hvordan du kom dit. Hvert ledd er [navn, adresse, det som skal åpnes først].
 function sti(){
   const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={next:['oversikt','Next'],uka:['oversikt','Your week'],snart:['samlekort','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],veien:['samlekort','Road'],albumet:['samlekort','Album'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],kveld:['okter',page==='kveld'&&afHer()?afTittel(afHer()):'Evening'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
