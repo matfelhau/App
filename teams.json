@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:51:34Z",
+ "updated": "2026-12-28T18:00:55Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "A last look at 0.125.0, and time a game is open",
-   "updated": "2026-12-28T17:51:32Z",
-   "next": "0.126.0 on Windows",
+   "status": "idle",
+   "doing": "Approved 0.125.0",
+   "updated": "2026-12-28T18:00:54Z",
    "version": "0.125.0",
    "log": [
+    [
+     "working",
+     "A last look at 0.125.0, and time a game is open",
+     "2026-12-28T17:51:32Z"
+    ],
     [
      "working",
      "Testing 0.125.0 on Windows",
@@ -175,11 +179,6 @@
      "working",
      "0.122.0 passed every test. Trying clock times in AI chats and the new Cards page",
      "2026-12-28T16:27:41Z"
-    ],
-    [
-     "working",
-     "Trying 0.122.0: the new calendar in PC time, and every page in four sizes",
-     "2026-12-28T16:12:14Z"
     ]
    ]
   },
