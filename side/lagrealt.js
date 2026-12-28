@@ -36,7 +36,7 @@ function laGachaRens(x){
 }
 // To navn blir ett spill: y blir stående. Det du haket av selv, går foran det som er lest.
 function laGachaFlytt(x,y){
-  for(const k of['hd','hu'])for(const d in x[k]||{}){const H=y[k]||={},a=x[k][d],b=H[d];H[d]=b===undefined?a:b===1||a===1?1:Math.max(a,b)}
+  for(const k of['hd','hu'])for(const d in x[k]||{}){const H=y[k]||={},a=x[k][d],b=H[d];H[d]=b===undefined?a:b===1||a===1?1:Math.min(a,b)}
   if(x.he)y.he=[...x.he,...(y.he||[])].sort((a,b)=>a[0]-b[0]);const har=new Set((y.ev||[]).map(e=>e[0])),E=(x.ev||[]).filter(e=>!har.has(e[0]));if(E.length)y.ev=[...(y.ev||[]),...E];
 }
 /* ---------- Sletting og rens ---------- */
@@ -45,7 +45,7 @@ function laSlett(s,N){
   for(const[n,a]of[['Claude','c|'],['ChatGPT','x|']])if(N.includes(n))for(const d of Object.values(s.days||{}))if(d?.sv){for(const k in d.sv)if(k.startsWith(a))delete d.sv[k];if(!Object.keys(d.sv).length)delete d.sv}
 }
 // Sangene som er borte, sier bort(i).
-const laMusSlett=(s,bort)=>{for(const d of Object.values(s.days||{})){if(!d)continue;if(d.hs)for(const i in d.hs)if(!bort||bort(+i))delete d.hs[i];if(d.hs&&!Object.keys(d.hs).length)delete d.hs;if(!bort)delete d.tf}};
+const laMusSlett=(s,bort,spotify=!bort)=>{for(const d of Object.values(s.days||{})){if(!d)continue;if(d.hs)for(const i in d.hs)if(!bort||bort(+i))delete d.hs[i];if(d.hs&&!Object.keys(d.hs).length)delete d.hs;if(spotify)delete d.tf}};
 function laRens(s){
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const k of['bt','lh','sv','hs'])if(d[k]!==undefined&&!loggObj(d[k]))delete d[k];
     const tall=(o,ok)=>{for(const k in o||{})if(!ok(o[k]))delete o[k]};tall(d.bt,laNr);tall(d.lh,laListe(5));tall(d.sv,laListe(3));tall(d.hs,laNr);laTimer(d.bt);laTimer(d.lh);for(const k in d.sv||{})if(!/^[cx]\|/.test(k))delete d.sv[k];for(const i in d.hs||{})if(!/^\d+$/.test(i))delete d.hs[i];if(d.tf!==undefined&&!laListe(2)(d.tf))delete d.tf}

@@ -15,6 +15,15 @@ const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');retu
   bytt='ENOSPC';const n1=await prov(()=>o.SKRIV['opptaknavn:']('aaaaaa|Boss')),n2=await prov(()=>o.SKRIV['opptakhold:']('aaaaaa|1'));bytt='';ok('navn og Keep som ikke ble lagret, står ikke i minnet',er(n1,'ENOSPC')&&er(n2,'ENOSPC')&&!o.liste()[0].navn&&!o.liste()[0].hold,o.liste());
   await o.SKRIV['opptaknavn:']('aaaaaa|Boss');await o.SKRIV['opptakhold:']('aaaaaa|1');ok('og går neste gang',paa()[0].navn==='Boss'&&paa()[0].hold===1,paa());
   let ganger=0;const ekte=FS.renameSync;FS.renameSync=(a,b)=>{if(b===LISTE&&ganger++<2)throw Object.assign(Error('EPERM'),{code:'EPERM'});return fs.renameSync(a,b)};ok('en lås som varer et øyeblikk, merkes ikke',await prov(()=>o.SKRIV['opptaknavn:']('aaaaaa|Troll'))===true&&paa()[0].navn==='Troll'&&ganger===3,ganger);FS.renameSync=ekte;
+  // #124: korte skrivinger, også midt i et tegn. Ved null fremdrift må begge hele filene stå.
+  const likListe=()=>fs.readFileSync(LISTE,'utf8')===fs.readFileSync(LISTE+'.kopi','utf8');
+  FS.writeSync=(h,t)=>fs.writeSync(h,Buffer.from(t).subarray(0,1));
+  const navn='Kveld på øya 🏝';
+  ok('korte skrivinger gir to hele lister',await prov(()=>o.SKRIV['opptaknavn:']('aaaaaa|'+navn))===true&&paa()[0]?.navn===navn&&likListe());
+  let kall=0;FS.writeSync=(h,t)=>kall++?0:fs.writeSync(h,Buffer.from(t).subarray(0,17));
+  const stopp=await prov(()=>o.SKRIV['opptaknavn:']('aaaaaa|Neste'));
+  ok('ingen fremdrift beholder listen, kopien og minnet',stopp instanceof Error&&kall===2&&paa()[0]?.navn===navn&&likListe()&&o.liste()[0].navn===navn);
+  FS.writeSync=fs.writeSync;ok('kan prøve igjen',await o.SKRIV['opptaknavn:']('aaaaaa|Troll')===true&&paa()[0].navn==='Troll'&&likListe());
   // #112: to utsnitt med lik start, med omstart mellom
   const snitt=(a,b)=>o.SKRIV['opptaksnitt:'](JSON.stringify({id:'aaaaaa',a,b}));
   o=ny();await snitt(15,25);o=ny();await snitt(15,45);let K=paa().filter(y=>y.type==='klipp');ok('to utsnitt får hver sin id',K.length===2&&K[0].id!==K[1].id&&K[0].l===10&&K[1].l===30,K);

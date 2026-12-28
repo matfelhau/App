@@ -52,7 +52,7 @@ function taInn(T,t,her){
 const taLim=(a,t)=>(a&&!/\s$/.test(a)?a+' ':a)+t;
 /* ---------- Å hente gjenkjenningen, når du velger den ---------- */
 // To modeller, begge fra Nasjonalbiblioteket. Ingen av dem hentes før du har trykket Download, og størrelsen står der du velger.
-const TAM=[['norsk','Standard'],['nordlyd','Nordlyd']],taNavn=v=>TAM.find(x=>x[0]===v)[1];let taV='norsk';
+const TAM=[['norsk','Standard'],['nordlyd','Nordlyd preview']],taNavn=v=>TAM.find(x=>x[0]===v)[1];let taV='norsk';
 const taStr=v=>{const m=taSt?.M[v]?.mb||0;return m>=1000?`${nf(m/1000,1)} GB`:`${m} MB`},taHenter=()=>taSt&&TAM.map(x=>x[0]).find(v=>taSt.M[v].st==='henter')||'';
 const TAF={DISK:'There isn’t enough space on the disk.',SUM:'The download was damaged on the way, so MAYA threw it away. Try again.',PAKKE:'Windows couldn’t unpack it. Try again.',NETT:'The download stopped. Check the internet, and try again. What is already here is kept.'};
 async function taHentVindu(v){await taStatus();taV=taHenter()||(TAM.some(x=>x[0]===v)?v:taSt.v);taVindu();if(!$('dlg').open)$('dlg').showModal()}

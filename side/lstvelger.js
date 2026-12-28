@@ -1,4 +1,4 @@
-/* Vinduet «Add to …»: sangene dine til venstre, og spillelisten slik den blir, til høyre. Settes inn foran start.js av build.py. */
+/* Vinduet «Add to…»: sangene dine til venstre, og spillelisten slik den blir, til høyre. Settes inn foran start.js av build.py. */
 // Hele raden velger. Det du har valgt, blir stående når du søker eller bytter visning, og sanger som alt er i listen, vises dempet.
 const LVVIS={mest:'Most played',sist:'Recent',art:'Artists'};
 function lstVelger(l){
@@ -12,7 +12,7 @@ function lstVelger(l){
     $('lvh').innerHTML=`<header>${lstBilde(ny)}<div><b class="el">${esc(l.n)}</b><span>${lstUnder(ny)}</span></div></header><div>${N.length?`<h3>Adding ${N.length}</h3>${N.map(s=>x([s.t,s.a,s.al],`<button type="button" class="kn" data-lvx="${esc(String(s.i))}" aria-label="Don’t add ${esc(s.t)}">${ic('x')}</button>`)).join('')}`:''}${l.s.length?`<h3>Already there</h3><div class="ljg">${l.s.slice(0,100).map(q=>x(q)).join('')}</div>`:''}</div>`;
     const k=F.querySelector('.end .bk');k.disabled=!V.size;k.textContent=V.size?`Add ${fl(V.size,'song')}`:'Add songs';settAlbum()};
   const tegn=()=>{const q=$('lstq').value.trim().toLowerCase();n=80;T=({mest:A,sist:SIST,art:ART})[vis].filter(s=>!q||[s.t,s.a,s.al].some(t=>String(t||'').toLowerCase().includes(q)));for(const b of F.querySelectorAll('[data-lv]'))b.setAttribute('aria-pressed',b.dataset.lv===vis);
-    L.innerHTML=T.length?T.slice(0,n).map(rad).join(''):empty(A.length?'Nothing found.':'You have not heard any other songs yet.');L.scrollTop=0;settAlbum()};
+    L.innerHTML=T.length?T.slice(0,n).map(rad).join(''):empty(A.length?'Nothing found.':'You haven’t heard any other songs yet.');L.scrollTop=0;settAlbum()};
   const bytt=i=>{if(V.has(i))V.delete(i);else V.add(i);const b=[...L.querySelectorAll('.ljr')].find(b=>b.dataset.i===i);if(b){b.setAttribute('aria-pressed',V.has(i));b.querySelector('u').innerHTML=ic(V.has(i)?'check':'plus')}hoyre()},ferdig=()=>{if(!V.size)return;D.close();lstTil(l,[...V].map(i=>lstRad(I.get(i))))};
   L.onclick=e=>{const b=e.target.closest('.ljr');if(b&&!b.disabled)bytt(b.dataset.i)};$('lvh').onclick=e=>{const b=e.target.closest('[data-lvx]');if(b)bytt(b.dataset.lvx)};L.onscroll=()=>{if(n<T.length&&L.scrollTop+L.clientHeight>L.scrollHeight-600){L.insertAdjacentHTML('beforeend',T.slice(n,n+80).map((s,i)=>rad(s,n+i)).join(''));n+=80;settAlbum()}};
   F.querySelector('.ljf').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){vis=b.dataset.lv;tegn()}};$('lstq').oninput=tegn;
