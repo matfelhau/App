@@ -71,10 +71,28 @@ for(const K of [0,7,8,20,40,60]){
   store.krig.dager[1]='ødelagt';f.rensk(store);assert.equal(store.krig.dager[1],null);
   assert.deepEqual(sjekk('2026-01-03').land,etter.land);
 }
+// Feil dato ved oppstart skal ikke avslutte desember. Prøv også omstart i mai.
+{
+  const des='2026-12-15',mai='2027-05-12',jan='2027-01-02';
+  const {store,sjekk,spill,last}=lag(8,0,'2026-12-01');
+  spill(des,0,90);const før=sjekk(des);
+  const fram=sjekk(mai);assert.equal(fram.m,'2027-05');
+  store.krig=lagret(store.krig);
+  const f=last(),tilbake=f.sjekk(tid(des));
+  assert.ok(tilbake);assert.deepEqual(tilbake.idag,før.idag);
+  spill(des,1,80);const rett=f.sjekk(tid(des));assert.notDeepEqual(rett.land,før.land);
+  f.sjekk(tid(mai));
+  const januar=f.sjekk(tid(jan));assert.equal(januar.m,'2027-01');
+  assert.deepEqual(januar.hist.map(h=>h.m),['2026-12']);
+  assert.deepEqual(januar.hist[0].land,rett.land);
+  spill(jan,0,20);f.sjekk(tid(jan));
+  assert.equal(f.sjekk(tid(des)),null);assert.equal(store.krig.hist.length,1);
+}
 for(const [start,ant] of [['2026-02-01',28],['2024-02-01',29],['2026-03-01',31],['2026-10-01',31],['2026-12-01',31]]){
   const {store,spill,sjekk,f}=lag(8,0,start);
   spill(pluss(start,ant-1),1,190);sjekk(start);
   const slutt=sjekk(pluss(start,ant-1));assert.equal(slutt.dager.length,ant);
+  spill(pluss(start,ant+2),0,30);
   const ny=sjekk(pluss(start,ant+2));assert.equal(ny.hist.length,1);
   assert.deepEqual(ny.hist[0].land,slutt.land);assert.equal(ny.hist[0].vinner,slutt.vinner);
   assert.notDeepEqual(ny.kart.L,slutt.kart.L);
@@ -88,7 +106,7 @@ for(const [start,ant] of [['2026-02-01',28],['2024-02-01',29],['2026-03-01',31],
   const r=sjekk('2026-01-31'),aktiv=storrelse(store.krig);
   const kopi=lagret(store.krig);store.krig=kopi;
   assert.deepEqual(last().sjekk(tid('2026-01-31')).idag,r.idag);
-  sjekk('2026-02-01');
+  spill('2026-02-01',0,30);sjekk('2026-02-01');
   console.log('36 spill etter tre år. Aktiv 31. januar:',aktiv,'byte. Avsluttet:',storrelse(store.krig.hist[0]),'byte.');
 }
 // Skjulte visningsnavn skal heller ikke lekke fra avsluttede måneder.

@@ -164,7 +164,7 @@ function rensk(s){
 // Ved sammenslåing beholder øya samme størrelse. Den ledige plassen har ingen eier eller målinger.
 function flytt(s,fra,til){
   if(!s.krig||fra===til)return;
-  sistSvar=null;
+  vent=null;sistSvar=null;
   for(const b of [...s.krig.hist,s.krig]){
     if(!b.navn)continue;
     const a=b.navn.indexOf(fra),k=b.navn.indexOf(til),K=b.navn.length;
@@ -214,41 +214,61 @@ function nyMaaned(m,hist,skj){
   frys(b,startDag(fro,kartet(b),K));
   return b;
 }
-let sistKart=null,sistSvar=null;
+let sistKart=null,sistSvar=null,vent=null;
 function kartet(b){
   const K=b.navn.length;
   if(sistKart?.fro!==b.fro||sistKart.K!==K)sistKart={fro:b.fro,K,kart:oy(b.fro,K)};
   return sistKart.kart;
 }
-function beregn(b,til,skj){
+function beregn(b,til,skj,lagre=true){
   const navn=b.navn.map(n=>synlig(n,skj)),K=navn.length,kart=kartet(b),ute=new Set;
   navn.forEach((n,k)=>{if(!n)ute.add(k)});
   let d={...les(b.dager.at(-1),K),sist:b.sist,rest:b.rest,spilt:b.spilt,fro:b.neste,rekkefolge:b.rekkefolge};
   for(let i=b.dager.length;i<=til;i++){
     const dato=b.m+'-'+String(i).padStart(2,'0'),G=navn.map(n=>minutter(store.days[dato],n));
     d=dag(kart,b,d,G,ute);
-    if(i<til){frys(b,d);dirty=true}
+    if(i<til){frys(b,d);if(lagre)dirty=true}
   }
   const land=tell(d.E,K),vinner=leder(land,d.rekkefolge);
   return{m:b.m,kart,navn,land,vinner,dager:b.dager,idag:d,vaken:navn.map((n,k)=>!!n&&d.spilt-d.sist[k]<4)};
+}
+// Ved et klokkehopp kan vi vise den nye øya, men den gamle måneden
+// må kunne fortsette. Bekreft skiftet først ved faktisk spilling.
+function spiltIMaaneden(m,nr){
+  for(let i=nr;i>0;i--){
+    const d=store.days[m+'-'+String(i).padStart(2,'0')];
+    if(d&&Object.keys(d.a||{}).some(n=>minutter(d,n)>0&&catOf(n)==='Spill'))return true;
+  }
+  return false;
 }
 // Kalles når spill lukkes og ved ny dato, aldri i tegnesløyfen.
 function sjekk(naa=Date.now()){
   if(playing()){sistSvar=null;return null}
   const dato=key(naa),m=dato.slice(0,7),nr=+dato.slice(-2),skj=skjulteNavn();
   let b=store.krig;
-  const hist=b?.hist||[];
-  if(m<=hist.at(-1)?.m||b?.m>m||b?.m===m&&b.dager?.length>nr)return null;
-  if(b?.m&&b.m<m&&b.navn){
-    const r=beregn(b,lengde(b.m)+1,skj);
-    hist.push({m:b.m,navn:b.navn,fro:b.fro,kart:b.dager.at(-1),land:r.land,vinner:r.vinner});
-  }
-  if(b?.m!==m){store.krig=b=nyMaaned(m,hist,skj);dirty=true}
+  if(m<=b?.hist.at(-1)?.m||b?.m>m||b?.m===m&&b.dager?.length>nr)return null;
+  let lagre=true;
+  if(b?.m!==m){
+    const hist=[...(b?.hist||[])];
+    if(b?.m){
+      lagre=spiltIMaaneden(m,nr);
+      if(b.navn){
+        // Bare kopien får de resterende dagene. Ikke frys en framtidig dato i store.
+        const kopi={...b,dager:[...b.dager]},r=beregn(kopi,lengde(b.m)+1,skj,false);
+        hist.push({m:b.m,navn:b.navn,fro:b.fro,kart:kopi.dager.at(-1),land:r.land,vinner:r.vinner});
+      }
+    }
+    if(vent?.fra!==b||vent?.ny.m!==m)vent={fra:b,ny:nyMaaned(m,hist,skj)};
+    b={...vent.ny,hist};
+    if(b.navn)b.dager=[...b.dager];
+    if(lagre){store.krig=b;dirty=true;vent=null}
+  }else vent=null;
+  const hist=b.hist;
   const id=JSON.stringify([dato,[...skj],b.navn?.map(n=>[synlig(n,skj),minutter(store.days[dato],n)])]);
   // Et spill kan ha fått nytt visningsnavn etter at det gikk ut av månedslisten.
   if(sistSvar?.b===b&&sistSvar.id===id&&hist.every((x,i)=>
     x.navn.every((n,k)=>synlig(n,skj)===sistSvar.r.hist[i].navn[k])))return sistSvar.r;
-  const r=b.navn?beregn(b,nr,skj):{m,ant:b.ant};
+  const r=b.navn?beregn(b,nr,skj,lagre):{m,ant:b.ant};
   r.hist=hist.map(x=>({...x,navn:x.navn.map(n=>synlig(n,skj))}));
   sistSvar={b,id,r};return r;
 }
