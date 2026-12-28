@@ -63,7 +63,7 @@ function lgCup(){
     h=`<section><div class="cup" style="--n:${R.length}">${R.map((r,i)=>`<div class="cuc">${i<R.length-1?Array.from({length:r.K.length/2},(_,q)=>`<div class="cup2">${kamp(r,r.K[q*2])}${kamp(r,r.K[q*2+1])}</div>`).join(''):`<div class="cup1">${kamp(r,r.K[0])}<p class="m">${lede}</p></div>`}</div>`).join('')}</div></section>
     <section>${hdr('Who gets in',`The ${c.n===8?'eight':'four'} you played most the week before. A tie goes to the longest session${bytt}`,valg)}<div class="cui">${c.L.map((g,i)=>`<div><em>${i+1}</em>${g?lgIko(g):''}<b class="el">${g?esc(vis(g)):'No longer here'}</b><span class="m">${g?(m=>m>=1?dur(m):'–')(minutter(g,pluss(c.uke,-7),7)):''}</span></div>`).join('')}</div></section>`}
   const M=new Map;for(const x of T)if(x.m)M.set(x.m,(M.get(x.m)||0)+1);
-  return h+(T.length?`<section>${hdr('Earlier cups',rank(M).slice(0,3).map(([g,k],i)=>`${i?nf(k):fl(k,'win')} for ${esc(vis(g))}`).join(', '))}<div class="cut">${T.slice(-8).map(x=>`<div title="${x.m?esc(vis(x.m)):'No longer here'}">${x.m?lgBilde(l,x.m):`<span class="bi uten" style="--t:var(--mut)">${ic('trophy')}</span>`}<span class="m">wk ${week(from(x.u))}</span></div>`).join('')}</div></section>`:'');
+  return h+(T.length?`<section>${hdr('Earlier cups',rank(M).slice(0,3).map(([g,k],i)=>`${i?nf(k):fl(k,'win')} for ${esc(vis(g))}`).join(', '))}<div class="cut">${T.slice(-8).map(x=>`<div title="${x.m?esc(vis(x.m)):'No longer here'}">${x.m?lgBilde(l,x.m):`<span class="bi uten" style="background:color-mix(in srgb,#888 15%,var(--card));color:var(--mut)">${ic('trophy')}</span>`}<span class="m">wk ${week(from(x.u))}</span></div>`).join('')}</div></section>`:'');
 }
 /* ---------- Year ---------- */
 function lgAaret(l){

@@ -71,6 +71,11 @@ function krigPrøve(K){
       a.ok(await p.locator('.twb').isVisible());
       await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.equal(await p.locator('.twv').count(),0);a.match(await p.locator('.twn').innerText(),/of 36 left, last day/);
       await p.click('.twr');a.equal(await p.locator('.twr').getAttribute('aria-expanded'),'true');
+      for(const w of [1400,1300,1000,900,640,420]){ // dagen skal kunne leses på alle spillene
+        await p.setViewportSize({width:w,height:1760});const D=await p.locator('.twt small:last-child').evaluateAll(L=>L.map(e=>[e.textContent,e.scrollWidth<=e.clientWidth]));
+        a.ok(D.length>5&&D.every(([t,x])=>x&&/^(Played \d+ [A-Z][a-z]+|Not played)$/.test(t)),w+' '+JSON.stringify(D.filter(d=>!d[1]).slice(0,3)));if(w===1300||w===420)await bilde('dager'+w);
+      }
+      await p.setViewportSize({width:1400,height:1590});
       await p.click('#twspill');await p.waitForFunction(()=>+document.querySelector('.twg input').value>=2);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
       a.deepEqual(await p.evaluate(()=>window.twSlett()),[true,true,true]);
       a.equal(await lag(7),0);a.match(await p.locator('#view').innerText(),/at least an hour played. You have 7 so far/);await bilde('tom');
