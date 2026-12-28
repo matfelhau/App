@@ -4,7 +4,7 @@ const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.j
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
   // Bare våre uferdige kopier fra forrige oppstart.
-  const kopiRest=n=>/^data-kopi(?:-(?:vern|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n);
+  const kopiRest=n=>/^data-kopi(?:-(?:vern|foer|naa|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n);
   try{for(const n of fs.readdirSync(DATA))if(kopiRest(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
   let bundle=first;
   // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.

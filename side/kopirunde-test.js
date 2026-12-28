@@ -72,5 +72,6 @@ async function rotasjon(){
   a.deepEqual((await finnKopi()).d,JSON.parse(hel));
   const rest=new Function(les('../program/src/core').split('\n').find(x=>x.includes('const kopiRest='))+'return kopiRest')();
   for(const n of KOPIER)a.ok(rest(n.slice(1)+'.tmp'));
+  for(const n of ['foer','naa'])a.ok(rest('data-kopi-'+n+'.json.tmp'));
   for(const n of ['data.json.tmp','data-kopi-venn.json.tmp','data-kopi-vern.json'])a.ok(!rest(n))
 }
