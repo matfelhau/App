@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:55:31Z",
+ "updated": "2026-12-28T16:57:19Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.123.0 on Windows: all pages look right, waiting for the last runs",
-   "updated": "2026-12-28T16:46:02Z",
+   "doing": "0.123.0 is approved. Now testing the new Compare, Achievements and League",
+   "updated": "2026-12-28T16:57:18Z",
    "next": "0.124.0 with the new storage",
-   "version": "0.123.0",
    "log": [
+    [
+     "working",
+     "Testing 0.123.0 on Windows: all pages look right, waiting for the last runs",
+     "2026-12-28T16:46:02Z"
+    ],
     [
      "working",
      "Looking over the last parts of 0.123.0 before the Windows run",
@@ -175,11 +179,6 @@
      "working",
      "Approved 0.114.0. Testing World and Territory War on every page",
      "2026-12-28T11:52:29Z"
-    ],
-    [
-     "working",
-     "Testing cheaper tracking on Windows. 0.112.0 and 0.113.0 are approved",
-     "2026-12-28T10:52:01Z"
     ]
    ]
   },
