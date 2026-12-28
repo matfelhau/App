@@ -19,7 +19,7 @@ function hiKalender(D,valgt){
   return`<div class="kal" role="dialog" aria-label="Choose a day"><div class="kat"><b>${fmt(s,{month:'long',year:'numeric'})}</b>${pil(-1,'Month before',hiKal<=D[0].slice(0,7))}${pil(1,'Month after',hiKal>=D.at(-1).slice(0,7))}</div><div class="kag">${WD.map(d=>`<span>${d.slice(0,2)}</span>`).join('')}${'<i></i>'.repeat((s.getDay()+6)%7)}${Array.from({length:n},(_,i)=>{const k=`${hiKal}-${p2(i+1)}`;return`<button data-do="higaa" data-id="${k}" ${S.has(k)?'':'disabled'} aria-pressed="${k===valgt}">${i+1}</button>`}).join('')}</div></div>`;
 }
 const hiFelt=()=>`<label class="sfl">${ic('search')}<input class="in" id="hiq" type="search" value="${esc(hiQ)}" placeholder="Search your music" aria-label="Search all your music" autocomplete="off" maxlength="60"></label>`;
-function hiRad(r){const x=r.x;return`<li><span class="hit">${klok(x.s*1e3)}</span>${omsl(x.a,x.al)}<div>${sangL(x)}<small>${artLenke(x.a)}</small></div>${r.n>1?`<span class="hix" data-tip="${r.n} times in a row">×${r.n}</span>`:''}</li>`}
+function hiRad(r){const x=r.x;return`<li><span class="hit">${klok(x.s*1e3)}</span>${lstBi(x)}<div>${sangL(x)}<small>${artLenke(x.a)}</small></div>${r.n>1?`<span class="hix" data-tip="${r.n} times in a row">×${r.n}</span>`:''}</li>`}
 function hiStund(U,s,k,enkel){
   const F=hiFull(s.L),A=hiMest(F),id=k+'|'+Math.round(s.a),apen=hiAapen.has(id)?hiAapen.get(id):enkel,R=hiRader([...F].reverse()),alt=hiAlt.has(id)||R.length<=HIVIS+3,naa=!until(k)&&Date.now()/1e3-s.e<90,slutt=new Date(s.e*1e3);
   const V=alt?R:R.slice(0,HIVIS);
@@ -28,7 +28,7 @@ function hiStund(U,s,k,enkel){
 function hiTreff(){
   const q=hiQ.trim().toLowerCase(),S=store.lytt||[],I=new Set(S.map((s,i)=>[s,i]).filter(([s])=>[s[0],s[1],s[3]].some(t=>String(t||'').toLowerCase().includes(q))).map(x=>lyKan(S,x[1]))),M=new Map;for(const x of hiFull(msAlle()))if(I.has(x.i)){const r=M.get(x.i)||{x,n:0};r.n++;r.x=x;M.set(x.i,r)}
   const L=[...M.values()].sort((a,b)=>b.x.s-a.x.s),V=L.slice(0,HITREFF*hiSok);
-  return`<section>${hdr(L.length?`${fl(L.length,'song')} for “${esc(hiQ.trim())}”`:`Nothing for “${esc(hiQ.trim())}”`,'',hiFelt())}</section><section id="hiu"${L.length?'':' hidden'}>${msListe(V.map(({x,n})=>`<li>${omsl(x.a,x.al)}<div>${sangL(x)}<small>${artLenke(x.a)}</small></div><span class="m">${fl(n,'time')}</span><button class="bt" data-do="hitil" data-id="${x.k}|${x.s}">${near(-until(x.k))}, ${klok(x.s*1e3)}</button></li>`))}${L.length>V.length?`<button class="bt mqm" data-do="hiflere">Show ${Math.min(HITREFF,L.length-V.length)} more</button>`:''}</section>`;
+  return`<section>${hdr(L.length?`${fl(L.length,'song')} for “${esc(hiQ.trim())}”`:`Nothing for “${esc(hiQ.trim())}”`,'',hiFelt())}</section><section id="hiu"${L.length?'':' hidden'}>${msListe(V.map(({x,n})=>`<li>${lstBi(x)}<div>${sangL(x)}<small>${artLenke(x.a)}</small></div><span class="m">${fl(n,'time')}</span><button class="bt" data-do="hitil" data-id="${x.k}|${x.s}">${near(-until(x.k))}, ${klok(x.s*1e3)}</button></li>`))}${L.length>V.length?`<button class="bt mqm" data-do="hiflere">Show ${Math.min(HITREFF,L.length-V.length)} more</button>`:''}</section>`;
 }
 function msHistorie(){
   if(hiQ.trim().length>1)return hiTreff();const k=hiNaa();if(!k)return`<section>${empty('No songs yet.')}</section>`;
