@@ -4,7 +4,7 @@
 let sgListe=null,sgVindu=null,sgHist=false,sgRekke=false,sgTid='',sgMnd='';
 // ikkeover:true tar spillet ut av Playing now, Most used og Your games på Overview. Tiden telles som før.
 const sgInfo=n=>has(store.sider||{},n)?store.sider[n]:{},sgSett=(n,o)=>{store.sider={...store.sider,[n]:{...sgInfo(n),...o}};save();draw()};
-const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';sgDato='';sgDatoK=null;sgAlleOkter=0;sgMerNull();prNull()};
+const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';omBilde=0;sgDato='';sgDatoK=null;sgAlleOkter=0;sgMerNull();prNull()};
 function renskSider(s){
   if(s.sider===undefined)return;const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!obj(s.sider)){delete s.sider;return}
   s.sider=Object.fromEntries(Object.entries(s.sider).filter(([,o])=>obj(o)).map(([n,o])=>[n,{...o,lenker:(Array.isArray(o.lenker)?o.lenker:[]).filter(l=>obj(l)&&typeof l.id==='string'&&typeof l.n==='string'&&typeof l.u==='string'&&okUrl(l.u))}]));
