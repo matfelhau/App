@@ -52,6 +52,8 @@ function medStart(n){
 const kopiSted=()=>store.diskkopi?[store.diskkopi,...(store.diskmer||[]).map(x=>x.d)]:[],stedTid=d=>(d===store.diskkopi?store.diskkopiT:store.diskmer?.find(x=>x.d===d)?.T)||0;
 const settKopiTid=(d,t)=>{if(d===store.diskkopi)store.diskkopiT=t;else{const x=store.diskmer?.find(x=>x.d===d);if(x)x.T=t}};
 // Hvert sted har sin egen feil, ventetid og sitt eget løpenummer. Tas stedet bort, kastes raden, så et sent svar derfra ikke teller for noe annet.
+// «D:» og «D:\MAYA backup» er den samme mappen, og skal aldri stå som to steder. Da ville de skrevet den samme filen samtidig.
+const stedRen=d=>typeof d==='string'?d.replace(/^([a-z]:)\\(?:MAYA backup\\*)?$/i,(_,x)=>x.toUpperCase()):d;
 const DK=new Map,dkS=d=>{if(!DK.has(d))DK.set(d,{feil:'',n:0,provd:0,gaar:false,nr:0});return DK.get(d)},dkFeil=()=>kopiSted().filter(d=>dkS(d).feil);
 const renskDiskmer=s=>{if(s.diskmer===undefined)return;const sett=new Set([String(s.diskkopi).toLowerCase()]),L=(s.diskkopi&&Array.isArray(s.diskmer)?s.diskmer:[]).filter(x=>x&&typeof x.d==='string'&&STED.test(x.d)&&!sett.has(x.d.toLowerCase())&&sett.add(x.d.toLowerCase())).map(x=>({d:x.d,T:Number.isFinite(x.T)?x.T:0}));if(L.length)s.diskmer=L;else delete s.diskmer};
 let galtNaa=null; // null: merket kan stå igjen fra før siden ble lastet på nytt, så det tas bort første gang
@@ -119,7 +121,7 @@ function settSteder(L){
   store.diskkopi=L[0]||'';store.diskkopiT=T.get(L[0])||0;if(L.length>1)store.diskmer=L.slice(1).map(d=>({d,T:T.get(d)||0}));else delete store.diskmer;
   diskGalt();save();draw();if(nye.length)return diskKopi(true,undefined,nye);
 }
-const kopiTil=d=>{if(!kopiSted().some(x=>x.toLowerCase()===d.toLowerCase()))return settSteder([...kopiSted(),d]);draw()};
+const kopiTil=d=>{d=stedRen(d);if(!kopiSted().some(x=>x.toLowerCase()===d.toLowerCase()))return settSteder([...kopiSted(),d]);draw();say('MAYA already copies to that place.')};
 function kopiFra(d){
   const V=kopiSted();if(V.length<2)return say('This is the only place left. Use the switch to turn the copy off.');
   settSteder(V.filter(x=>x!==d));undone=()=>{if(!kopiSted().includes(d))settSteder(kopiSted().length?V.filter(x=>x===d||kopiSted().includes(x)):[d])};say(`No new copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}. The ones there stay.`,true);
@@ -198,7 +200,7 @@ const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:as
   fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${x.n} disappears from Installed when it’s gone.`}};
 const STED=/^(?:[A-Z]:|(?:[A-Z]:\\|\\\\)[^"<>|?*\x00-\x1f:]{1,400})$/i;
 function renskWindows(s){
-  renskNp(s);renskSak(s);renskIde(s);  if(s.diskkopi!==undefined&&!STED.test(s.diskkopi)){const x=s.diskkopi&&Array.isArray(s.diskmer)&&s.diskmer.find(x=>x&&typeof x.d==='string'&&STED.test(x.d));s.diskkopi=x?x.d:'';s.diskkopiT=x&&Number.isFinite(x.T)?x.T:0}renskDiskmer(s); // Er det første stedet skadet, rykker det neste opp. Tomt er av.
+  renskNp(s);renskSak(s);renskIde(s);  if(s.diskkopi)s.diskkopi=stedRen(s.diskkopi);if(Array.isArray(s.diskmer))s.diskmer=s.diskmer.map(x=>x&&typeof x==='object'?{...x,d:stedRen(x.d)}:x);if(Array.isArray(s.kopidisk))s.kopidisk=[...new Set(s.kopidisk.map(stedRen))];if(s.diskkopi!==undefined&&!STED.test(s.diskkopi)){const x=s.diskkopi&&Array.isArray(s.diskmer)&&s.diskmer.find(x=>x&&typeof x.d==='string'&&STED.test(x.d));s.diskkopi=x?x.d:'';s.diskkopiT=x&&Number.isFinite(x.T)?x.T:0}renskDiskmer(s); // Er det første stedet skadet, rykker det neste opp. Tomt er av.
  if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>STED.test(d)):[];for(const k of['tilbake','tilbakeT','tilbakeM'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>dekDato(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
   if(m!==undefined)s.medspill=m&&typeof m==='object'&&!Array.isArray(m)?Object.fromEntries(Object.entries(m).filter(([,L])=>Array.isArray(L)).map(([g,L])=>[g,L.filter(n=>typeof n==='string'&&n)])):{};
 }
