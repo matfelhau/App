@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:34:14Z",
+ "updated": "2026-12-28T17:46:21Z",
  "teams": [
   {
    "id": "development",
@@ -362,11 +362,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Fixing one mistake in the daily backup to several places",
-   "updated": "2026-12-28T16:51:45Z",
-   "next": "Back to Testing",
+   "status": "waiting",
+   "doing": "Game Market: games left open now move the share price a little. Waiting for review",
+   "updated": "2026-12-28T17:46:21Z",
    "log": [
+    [
+     "working",
+     "Fixing one mistake in the daily backup to several places",
+     "2026-12-28T16:51:45Z"
+    ],
     [
      "waiting",
      "Daily backup to several places is built. Waiting for review",
@@ -411,11 +415,6 @@
      "working",
      "Finding out why one daily backup was missed",
      "2026-12-28T14:52:08Z"
-    ],
-    [
-     "waiting",
-     "Company and Game Market design is out for review",
-     "2026-12-28T14:51:51Z"
     ]
    ]
   },
