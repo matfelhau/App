@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.105.0",
+  "d": "2026-12-28T06:25Z",
+  "n": [
+   "Game Market has a new balance: you earn coins when you play, and there is always something you can afford",
+   "Dividends every Monday from everything you own, and they buy more of the same",
+   "Automatic in Game Market: every rule in one window. Buy on chosen days and times, while you play, or when the price falls, and sell when it rises",
+   "Funds is the new name for Indexes, with the ready ones first and yours below",
+   "Trade in coins or in whole shares, and new levels all the way to a billion",
+   "Your graphs in Time and stats: choose size, colours and games for each, and start from ten ready ones",
+   "Compare takes programs and types too, and you can put several on the same side"
+  ],
+  "r": [
+   "Price rules for Honkai: Star Rail, Zenless Zone Zero and Marvel Rivals are kept when MAYA is opened again"
+  ]
+ },
+ {
   "v": "0.104.0",
   "d": "2026-12-28T06:21Z",
   "n": [
