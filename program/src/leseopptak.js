@@ -54,7 +54,8 @@ module.exports=d=>{
     // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
     const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('prøvebilde: '+e.message)}
     return true}
-  return{jobber:[jobb,provJobb],venter:x=>paa&&ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`),
+  return{jobber:[jobb,provJobb],// En økt som ikke er lest, skånes for plassgrensen i to døgn. Etter det gjelder grensen, ellers fylles disken mens lesingen står på pause.
+    venter:x=>paa&&Date.now()-x.s-x.l*1e3<1728e5&&ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON,funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak for hånd, går funnene med. Ryddes det bort av seg selv, blir tallene stående.
