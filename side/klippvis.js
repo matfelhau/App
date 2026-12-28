@@ -20,7 +20,7 @@ function klippvisside(){
 function settKlippvis(){
   if(!kvRolig()&&!$('klvp')){if(kvEl)kvSlutt();return}const x=oqX,ny=!kvEl,spilte=kvEl?.querySelector('#oqv')?.paused===false;
   if(ny){const t=document.createElement('template');t.innerHTML=kvRamme(x);kvEl=t.content.firstElementChild}$('klvp').replaceWith(kvEl);const v=oqV(),k=$('oqk');if(!ny&&spilte)v?.play().catch(()=>{});
-  const h=document.querySelector('#head h1');if(h)h.innerHTML=`${kvKnapp('klvtilbake','arrow-left','Back to Clips')}${spillIko(medNavn(x.n))}<button class="klvnavn" data-do="klvnavn" title="Change the name"><span class="el">${esc(kvNavn(x))}</span></button>`;
+  const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn" data-do="klvnavn" title="Change the name"><span class="el">${esc(kvNavn(x))}</span></button>`;
   if(ny){adSpilt(x.id);
     v.volume=kvLyd.v;v.muted=kvLyd.m;v.addEventListener('error',()=>{if(oqX===x)$('oqw').innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});
     // Rammen får samme form som videoen. Ellers vises det svarte bak den som en kant.

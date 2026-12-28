@@ -33,7 +33,7 @@ function huskFane(){
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f)){if(muFane===f)return;muFane=f}else return;if(samme)draw()});
 // Inne i noe (et spill, en økt, et prosjekt, en artist) fører pilen til siden over, og sier hvilken. Ellers går den dit du var.
-const iNoe=()=>page==='spill'?!!sideNavn:page==='ai'?!!aiHer()||aiFane==='aipro'&&!!aiValgt:page==='musikk'?!!msArtist()||!!lstHer():['okt','hylle','versjoner','utenom','ferdig'].includes(page);
+const iNoe=()=>page==='spill'?!!sideNavn:page==='ai'?!!aiHer()||aiFane==='aipro'&&!!aiValgt:page==='musikk'?!!msArtist()||!!lstHer():['okt','hylle','versjoner','utenom','ferdig','klippvis'].includes(page);
 function tegnSti(){
   huskFane();
   const S=sti(),kan=!window.navigation||navigation.canGoBack,opp=page==='utenom'&&utNavn?['What stands out','utnavn','']:page==='spill'&&sideNavn&&FRA[sideFra]?[FRA[sideFra],'stitil',sideFra+'/']:iNoe()&&S.length>1?[S.at(-2)[0],'stitil',`${S.at(-2)[1]}/${S.at(-2)[2]||''}`]:null;
