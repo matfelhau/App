@@ -38,6 +38,24 @@ for(const [dato,n]of [['2027-03-28',23],['2027-10-31',25]]){
  a.ok(!x.hel(s));x.redd(s,B);a.deepEqual(dag(x),{...B.dekning[d],s:[9,8]});a.ok(x.hel(s));
  s.dekning=null;x.redd(s,B);a.deepEqual(s,B);x.redd({},B);a.equal(x.skrevet(),false)
 }
+// Treg PC: svar som kommer med inntil ett minutts mellomrom, hører sammen.
+for(const n of [5,9,12,30]){
+ const x=ny(),s=x.store;
+ for(let i=0;i<3600;i+=n){
+   x.m('t',t+i*1000);
+   if(i%(n*3)===0)x.m('f',t+i*1000);
+   x.m('mt',t+i*1000);
+ }
+ const D=dag(x);a.deepEqual(D.t,[0,3600-n]);a.deepEqual(D.m,D.t);
+ if(3*n<=60)a.deepEqual(D.f,[0,Math.floor(3599/(3*n))*3*n]);
+ else a.equal(D.f.length,80); // nitti sekunder er mer enn grensen
+ const y=ny();y.store.lyttav=true;
+ for(let i=0;i<=3600;i+=n)y.m('f',t+i*1000);
+ for(const f of ['f','l'])a.deepEqual(dag(y)[f],[0,3600]);
+ y.m('f',t+3660000);y.m('f',t+3780000);
+ for(const f of ['f','l'])a.deepEqual(dag(y)[f],[0,3660,3780,3780]);
+ console.log(n,'sekunder OK, også med to minutters hull')
+}
 for(const stopp of [false,true]){
  const x=ny(),s=x.store;
  for(let i=0;i<12*3600;i+=5){

@@ -3,7 +3,7 @@
 // a og s: siste gode og siste mislykkede lesing av AI og Steam (-1 betyr ingen).
 // e: siste feil fra måleskriptet. Vi vet ikke om et opphold var dvale eller lukket app.
 // Bare neste vanlige lagring tar med tallene. Ingen navn, ingen egen skriving.
-const dekMaks=96,dekLag=new WeakMap(),dekDag=t=>((store.dekning||={})[key(t)]||={});
+const dekHull=60000,dekMaks=96,dekLag=new WeakMap(),dekDag=t=>((store.dekning||={})[key(t)]||={});
 const dekSek=t=>Math.floor((t-new Date(t).setHours(0,0,0,0))/1000);
 // Etter 96 biter beholdes sekundene for de eldste bitene per time i T, F osv.
 // Et tomt intervall er ett enkelt svar, uten målbar varighet.
@@ -30,13 +30,13 @@ function dekValg(t=Date.now()){
   let r=dekLag.get(store);if(!r)dekLag.set(store,r={});
   const av=store.off?'v':pauset?'p':'',valg=av+(store.lyttav?'l':'')+(r.steam===false?'u':'');
   if(r.valg!==valg){
-    for(const f of r.valg||'')if(!valg.includes(f))dekBit(f,r[f]<=t&&t-r[f]<15000?r[f]:t,t);
+    for(const f of r.valg||'')if(!valg.includes(f))dekBit(f,r[f]<=t&&t-r[f]<=dekHull?r[f]:t,t);
     for(const f of valg)if(!r.valg?.includes(f))r[f]=t;
     if(av!==r.av){delete r.t;delete r.f;delete r.m}
     if(store.lyttav)delete r.m;
     r.av=av;r.valg=valg;
   }
-  for(const f of valg){dekBit(f,r[f]<=t&&t-r[f]<15000?r[f]:t,t);r[f]=t}
+  for(const f of valg){dekBit(f,r[f]<=t&&t-r[f]<=dekHull?r[f]:t,t);r[f]=t}
   return r;
 }
 function dekSteam(paa){const r=dekValg();if(r){r.steam=paa;dekValg()}}
@@ -46,8 +46,8 @@ function dekMaal(k,t=Date.now()){
   const r=dekValg(t);if(!r||r.av)return;
   if(f==='e'){dekDag(t).e=dekSek(t);delete r.t;return}
   if(f==='m'&&store.lyttav)return;
-  const a=r[f],grense=f==='t'?10:f==='f'?25:playing()?40:25;
-  dekBit(f,a<=t&&t-a<=grense*1000?a:t,t);r[f]=t;
+  const a=r[f];
+  dekBit(f,a<=t&&t-a<=dekHull?a:t,t);r[f]=t;
 }
 function dekLes(s,f,ok,t=Date.now()){
   if(s!==store||!loaded||demo||!own)return;
