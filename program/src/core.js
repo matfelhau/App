@@ -3,6 +3,9 @@ const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,native
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
+  // Bare våre uferdige kopier fra forrige oppstart.
+  const kopiRest=n=>/^data-kopi(?:-(?:vern|foer|naa|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n);
+  try{for(const n of fs.readdirSync(DATA))if(kopiRest(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
   let bundle=first;
   // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.
   app.commandLine.appendSwitch('lang','en-GB');
@@ -745,7 +748,7 @@ while($true){
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
-    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
   const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     // En kopi du har fra før, skrives aldri over.
@@ -788,7 +791,7 @@ while($true){
     tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl({...tallfra,slipp:jobber.slipp});tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
-  const reserve=last('kopi.js',{DATA,dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
+  const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
   const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,endringer])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
