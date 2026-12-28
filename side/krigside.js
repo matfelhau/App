@@ -1,7 +1,7 @@
 /* War. Spillene beholder fargen sin gjennom hele måneden. Aldri vis navn fra en skjult plass. */
 try{if(localStorage.getItem('altmulig-fane')==='krig')fane='krig'}catch{}
 const krigKrone='<svg class="two" aria-label="Leader" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5l6 5 4-8 4 8 6-5-3 12H5zm3 14h14v2H5z"/></svg>';
-const krigPalett=['#f3b703','#2974dc','#8953d7','#12af96','#f16636','#df5392','#49b9dc','#b1be27','#bb4a46','#8357c3','#459e63','#4d76a4'];
+const krigPalett=['#f3b703','#2974dc','#8953d7','#12af96','#f16636','#df5392','#49b9dc','#b1be27','#bb4a46','#8b6f5a','#459e63','#4d76a4'];
 let krigUtsnitt={k:1,x:0,y:0},krigVis,krigFilm,krigBredde,krigDato='',krigAapen=false;
 const krigStopp=()=>{clearInterval(krigFilm);krigFilm=null},krigFri=()=>!document.hidden&&(demo||!playing());
 function krigVakt(m){
@@ -82,10 +82,10 @@ function krigInnhold(){
   const tatt=navn.map((_,j)=>j).filter(j=>navn[j]&&d.tatt[j].length).sort((a,b)=>d.tatt[b].length-d.tatt[a].length).slice(0,5);
   const spist=tatt.map(j=>`<div>${ico(navn[j])}<span class="el">${krigNavn(navn[j])}</span><b>${d.tatt[j].length}</b><span class="twmat">${d.tatt[j].slice(-6).map(k=>`<span data-tip="${krigNavn(navn[k])}" aria-label="${krigNavn(navn[k])}">${ico(navn[k])}</span>`).join('')}</span></div>`).join('');
   const hist=r.hist.slice(-3).reverse().map((x,j)=>`<article><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}<span class="twland">${x.land[x.vinner]} land</span></small></span></div></article>`).join('');
-  const dato=i+' '+M,bilde=seier&&spillBilde(medNavn(seier));
+  const dato=i+' '+M,vinner=seier&&medNavn(seier),bilde=vinner&&staaBilde(vinner);if(vinner)VIST.set(vinner.id,vinner);
   return `<div class="twkart"><canvas id="twoy" aria-label="${dato}, ${A.length} games left. ${A.map(j=>krigNavn(navn[j])+': '+d.land[j]).join(', ')}"></canvas>
     <h2 class="bto">${M} war</h2>${B}
-    ${seier?`<div class="twv" style="background-color:${krigPalett[vant.vinner%12]}${bilde?';background-image:url('+esc(bilde)+')':''}">${bilde?'':ico(seier)}<div>${krigKrone}<b>${krigNavn(seier)} won ${krigMnd(vant.m)}</b><span>${vant.land[vant.vinner]} of ${add(vant.land)} land</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left${i===maks?', last day':''}</span></div>`}
+    ${seier?`<div class="twv" style="background-color:${krigPalett[vant.vinner%12]}">${bilde?osBilde(vinner):ico(seier)}<div>${krigKrone}<b>${krigNavn(seier)} won ${krigMnd(vant.m)}</b><span>${vant.land[vant.vinner]} of ${add(vant.land)} land</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left${i===maks?', last day':''}</span></div>`}
     <div class="bzo twz"><button class="bt ikon" aria-label="Zoom in" data-zoom="1.35">${ic('plus')}</button><button class="bt ikon" aria-label="Zoom out" data-zoom="0.74074">${ic('minus')}</button></div>
     <div class="twb" hidden></div></div>
     <div class="twt">${A.slice(0,alle?N:5).map(rad).join('')}<button class="bt uten twr" aria-expanded="${alle}">${alle?'Show less':A.length>5?`+${A.length-5} ${A.length===6?'game':'games'}`:'See all'}</button></div>
@@ -111,7 +111,7 @@ function krigOppdater(fokus){
   const ny=document.createElement('template');ny.innerHTML=krigInnhold();
   for(const s of ['.twkart','.twt','.tws header','.twg i','.twk'])el.querySelector(s).replaceWith(ny.content.querySelector(s));
   const input=el.querySelector('input');input.value=krigVis.i;input.setAttribute('aria-valuetext',el.querySelector('header h2').textContent);
-  krigKnapper(el);krigTegn();if(fokus)el.querySelector(fokus)?.focus({preventScroll:true});
+  settBilder(el);krigKnapper(el);krigTegn();if(fokus)el.querySelector(fokus)?.focus({preventScroll:true});
 }
 function krigKnapper(el){
   const v=krigVis;

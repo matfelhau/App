@@ -1,5 +1,54 @@
 [
  {
+  "v": "0.139.0",
+  "d": "2026-12-28T21:34Z",
+  "n": [
+   "Drag the bell next to a Torn number to choose when MAYA tells you"
+  ],
+  "r": [
+   "Pages stay still while MAYA counts",
+   "Games you never record stay that way when they get a new name",
+   "Newer AI sessions are kept when a date in the history is damaged"
+  ]
+ },
+ {
+  "v": "0.138.0",
+  "d": "2026-12-28T21:16Z",
+  "n": [],
+  "r": [
+   "The spinner no longer sits on top of the number while a song starts"
+  ]
+ },
+ {
+  "v": "0.137.0",
+  "d": "2026-12-28T21:08Z",
+  "n": [],
+  "r": [
+   "MAYA no longer freezes when you press Against on a game’s page",
+   "The graph for programs in Game Market is right for 1 h, Today and 1 week",
+   "Bosses and the winner in War have their pictures back",
+   "The song that’s playing keeps its name in a playlist",
+   "The box you get when you point at a game or an artist never covers the row it belongs to"
+  ]
+ },
+ {
+  "v": "0.135.0",
+  "d": "2026-12-28T20:48Z",
+  "n": [
+   "Play and Add to playlist fade in when you point at a song, and Add to playlist is at the far right"
+  ],
+  "r": [
+   "Names in Music, Library, Up next and Clips wrap instead of being cut in the middle of a word",
+   "An album counts only the songs you’ve heard, and the genre percentages match the bars",
+   "The difference from the week before in PC time matches the two numbers",
+   "A game’s page no longer breaks when Steam doesn’t answer",
+   "The tabs on a game’s page, the list in Library and the calendars fit smaller windows",
+   "The big picture in Screenshots fits the window",
+   "Game Market and Arcade show the same numbers in every place, and nothing sits on top of anything else",
+   "The box you get when you point at a game or an artist works in more places"
+  ]
+ },
+ {
   "v": "0.134.0",
   "d": "2026-12-28T20:42Z",
   "n": [

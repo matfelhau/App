@@ -47,7 +47,8 @@ function utfFaner(){
 const TALLORD=['None','One','Two','Three','Four','Five','Six'];
 // Myntene dag for dag, eldst først. Den siste er nå.
 function verdiRekke(K,n){const H=handler(),G=[...new Set(H.map(h=>h[1]))],P=[];for(let k=n-1;k>=0;k--){const til=+dayAt(k-1);P.push(k?ubrukt(til)+fiVerdi(K,k)+G.reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0):verdi(K))}return P}
-const ufStreng=(P,kl)=>{const lo=Math.min(...P),hi=Math.max(...P),d=hi-lo||1,Q=P.map((v,i)=>[i/(P.length-1)*100,hi===lo?60:92-(v-lo)/d*80]);return`<svg class="ufs ${kl}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(Q)}L100 100L0 100Z"/><path class="st" d="${curve(Q)}"/></svg>`};
+// En endring på under en prosent fyller ikke hele høyden, så «Same as yesterday» ser ikke ut som et fall.
+const ufStreng=(P,kl)=>{const lo0=Math.min(...P),hi=Math.max(...P),d=Math.max(hi-lo0,Math.abs(hi)*.01)||1,lo=(lo0+hi-d)/2,Q=P.map((v,i)=>[i/(P.length-1)*100,hi===lo0?60:92-(v-lo)/d*80]);return`<svg class="ufs ${kl}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(Q)}L100 100L0 100Z"/><path class="st" d="${curve(Q)}"/></svg>`};
 const TRINN=[1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,30000,50000,75000,100000,150000,200000,300000,500000,750000,1e6,2e6,3e6,5e6,1e7,2e7,5e7,1e8,2e8,5e8,1e9];
 const UFRAD={
   boss:bossRad,
@@ -55,12 +56,12 @@ const UFRAD={
   norge(){
     const{V,m}=veVei();if(!V.length||m<=0)return{tt:'Not started yet',tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
     const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(veMeter(key(Date.now()))/10+1e-6);
-    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:'',neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100}},
+    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:'',...(n[1]-r.km<=1e-6?{neste:'Journey complete',pst:100}:{neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100})}},
   market(){
     const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return{tt:'No prices yet',tom:'Prices start when you have played a game.'};
     const H=handler();if(!H.length){const i=g=>K.get(g).at(-2)??10,L=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a)).slice(0,3);return{stort:`${nf(COINS)} coins`,under:'Not used yet',graf:L.map(g=>`<div class="ufb ufpr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${ett(naa(K,g))}</b><span>${pst(naa(K,g),i(g))}</span></div>`).join(''),neste:'Buy your first game'}}
-    const n=Math.min(30,-until(key(H[0][0]))+1),P=verdiRekke(K,Math.max(2,n)),v=P.at(-1),d=Math.round(v)-Math.round(P.at(-2)),til=TRINN.find(t=>t>v)||Math.ceil((v+1)/1e9)*1e9,fra=TRINN.findLast(t=>t<=v)||(v<COINS?0:til-1e9);
-    return{stort:`${mtal(v)} coins`,under:d?`<span class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${mtal(Math.abs(d))} today</span>`:'Same as yesterday',graf:ufStreng(P,v>=P[0]?'':'ne'),neste:`${mtal(til-v)} coins to ${mtal(til)}`,pst:(v-fra)/(til-fra)*100}},
+    const n=Math.min(30,-until(key(H[0][0]))+1),P=verdiRekke(K,Math.max(2,n)),v=P.at(-1),d=Math.round(v)-Math.round(P.at(-2)),hel=Math.round(v),til=TRINN.find(t=>t>hel)||Math.ceil((v+1)/1e9)*1e9,fra=TRINN.findLast(t=>t<=hel)||(hel<COINS?0:til-1e9);
+    return{stort:`${mtal(v)} coins`,under:d?`<span class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${mtal(Math.abs(d))} today</span>`:'Same as yesterday',graf:ufStreng(P,hel>=Math.round(P[0])?'':'ne'),neste:`${mtal(til-v)} coins to ${mtal(til)}`,pst:(v-fra)/(til-fra)*100}},
   league(){
     const l=liga();if(!l||l.lag.length<3){const n=new Set([...(l?.lag||[]),...venter({lag:l?.lag||[],ut:{}},key(dayAt(-1))).map(x=>x.n)]).size;return{tt:'Not started yet',tom:'Starts when you have three games.',merke:`${Math.min(n,3)} of 3 games`,pst:n/3*100}}
     const h=lHva(l),V=LHVA[h][4],T=stilling(l,l.uke),S=T.filter(x=>x.min>=1),topp=Math.max(1,...T.map(x=>x.val)),nå=new Date(),uke=((nå.getDay()+6)%7+(nå.getHours()*60+nå.getMinutes())/1440)/7*100,F=ulikeFarger(T.slice(0,3).map(x=>x.n)),d=S.length>1?T[0].val-T[1].val:0;

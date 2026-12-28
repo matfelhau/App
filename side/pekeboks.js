@@ -9,9 +9,11 @@ function pekBoks(n,d){
   return`<div class="pekb"${b?` data-pek="${esc(n)}"`:''}>${b}<div class="pekb-n">${ico(n)}<b><span class="el">${esc(vis(n))}</span>${b&&!pekHer(n)?ic('chevron-right'):''}</b><span>${d.under}</span></div><dl>${d.tall.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${pekStolper(d.D,d.L,d.idag)}${d.linje?`<p>${d.linje}</p>`:''}${d.mer?`<div class="pekb-m">${d.mer}</div>`:''}</div>`;
 }
 const pekTid=m=>m>=1?dur(m):'–',PEKB=[6,5,4,3,2,1,0],pekDager=k=>PEKB.map(b=>WD[(dayAt(k+b).getDay()+6)%7][0]);
+// Mangler øktene for det meste av tiden, er den lengste ikke kjent. Da står tiden i dag der i stedet for et tall som er altfor lavt.
+const pekLengst=x=>x.os>=.8*(x.m-(store.foer?.[x.n]||0))?['Longest',pekTid(x.long)]:['Today',pekTid(mins(0,'a:'+x.n))];
 function spillInfo(n){
   const x=samling().find(x=>x.n===n);if(!x)return'';
-  return pekBoks(n,{under:playing()?.n===n?'Playing now':x.at===null?'':near(-x.at),tall:[['Last 7 days',pekTid(span(6,0,'a:'+n))],['Longest',pekTid(x.long)],['All time',dur(x.m)]],D:PEKB.map(b=>mins(b,'a:'+n)),L:pekDager(0),idag:6});
+  return pekBoks(n,{under:playing()?.n===n?'Playing now':x.at===null?'':near(-x.at),tall:[['Last 7 days',pekTid(span(6,0,'a:'+n))],pekLengst(x),['All time',dur(x.m)]],D:PEKB.map(b=>mins(b,'a:'+n)),L:pekDager(0),idag:6});
 }
 // I League: plassen, poengene og hvem spillet slo, mandag til søndag. N er hvor mange av dagene i uka som er med.
 function ligaInfo(n,T,uke,mer='',N=7){
@@ -35,8 +37,9 @@ let pekFra=null;
 const pekDekker=r=>{if(!pekFra?.isConnected)return false;const f=pekFra.getBoundingClientRect();return[...document.querySelectorAll('#view [data-spill]')].some(e=>{if(e===pekFra||e.className!==pekFra.className)return false;const q=e.getBoundingClientRect(),y=q.top+q.height/2;return q.width&&Math.abs(q.left-f.left)<4&&q.left<r.right&&q.right>r.left&&y>r.top&&y<r.bottom})};
 function pekHold(b,m,t){
   if(b.id==='tip'&&t)pekFra=t;
-  const k=!b.hidden&&!b.matches('#titt.under')&&b.querySelector(':scope>[data-pek]');if(!k||pekHer(k.dataset.pek))return pekSlipp(b),false;
-  if(m&&b.contains(m))return true;
+  const k=!b.hidden&&!b.matches('#titt.under')&&b.querySelector(':scope>:is([data-pek],[data-artpek])');if(!k||k.dataset.pek&&pekHer(k.dataset.pek))return pekSlipp(b),false;
+  // Er musa fortsatt i raden boksen hører til, blir den stående.
+  if(m&&(b.contains(m)||b.id==='titt'&&!t&&tittRad?.contains(m)))return true;
   const r=b.getBoundingClientRect(),d=pekAvstand(r,pekX,pekY),før=pekSist?.b===b?pekSist.d:1e9;if(t||b.classList.contains('inne'))return pekSlipp(b),t&&(pekSist={b,d}),false;
   if(b.id==='tip'&&pekDekker(r))return pekSlipp(b),false;
   if(!d){clearTimeout(pekVent);pekVent=0;b.classList.add('inne');return true}
