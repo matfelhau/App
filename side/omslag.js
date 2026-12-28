@@ -1,6 +1,6 @@
 /* Library: de stående bildene, størrelsen på dem, toppen som glir mellom spillene, og veggen der størrelsen er tida. Settes inn foran start.js av build.py. */
 // Valgene ligger i nettleserlageret, som de andre valgene i Library: hvor mange i bredden, hva toppen starter på, og hva veggen viser.
-let osAnt=4,osRegel='sist',osVegg='tid';try{const n=+localStorage.getItem('altmulig-bibbredde');if(n>=3&&n<=8)osAnt=Math.round(n);osRegel=localStorage.getItem('altmulig-bibtopp')||'sist';if(localStorage.getItem('altmulig-bibvegg')==='gb')osVegg='gb'}catch{}
+let osAnt=4,osRegel='week',osVegg='tid';try{const n=+localStorage.getItem('altmulig-bibbredde');if(n>=3&&n<=8)osAnt=Math.round(n);osRegel=localStorage.getItem('altmulig-bibtopp')||'week';if(localStorage.getItem('altmulig-bibvegg')==='gb')osVegg='gb'}catch{}
 const osHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Det stående bildet: ditt eget, så Steam sitt omslag, så det liggende.
 function staaBilde(x){
@@ -14,23 +14,24 @@ const osPrest=x=>{const a=prFremd(x);return a?`<div class="osp" data-tip="${nf(a
 const osNy=x=>nyttInn(x)?`<em class="nym" data-tip="${opTekst(x)}">Update</em>`:erNy(x)?'<em class="nym">New</em>':'';
 // Ett spill. Knappen står ved navnet i alle størrelser. En egen knapp (som «Show again») får sin egen linje under.
 function omslag(x,o={}){
-  const tall=bsort==='mest'&&x.min>=1&&!o.lite,under=kortStand(x).replace('Not installed','')||(tall?sistTekst(x):spillTid(x)),dempet=x.min<1&&!x.sist&&!kjorer(x)&&o.spilt;
-  return`<article class="spk os${bpan===x.id?' valgt':''}${dempet?' usp':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x)}<button class="osv" data-do="bpan" data-id="${esc(x.id)}" aria-label="Look at ${esc(x.n)}" aria-pressed="${bpan===x.id}"></button>${osNy(x)}${tall?`<span class="ost">${spillTid(x)}</span>`:''}${osKort(x)}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${o.knapp?'':kortKnapp(x)}</div>${o.knapp?`<div class="osk2">${o.knapp}</div>`:''}${stSteg(x)}</article>`;
+  const tall=bsort==='mest'&&x.min>=1&&!o.lite,under=kortStand(x).replace('Not installed','')||(tall?sistTekst(x):spillTid(x)),dempet=x.min<1&&!x.sist&&!kjorer(x)&&o.spilt,live=!o.lite&&osLive(x);
+  return`<article class="spk os${bpan===x.id?' valgt':''}${dempet?' usp':''}${live?' live':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x,!live)}<button class="osv" data-do="bpan" data-id="${esc(x.id)}" aria-label="Look at ${esc(x.n)}" aria-pressed="${bpan===x.id}"></button>${osNy(x)}${live?osLiTekst(x):tall?`<span class="ost">${spillTid(x)}</span>`:''}${osKort(x)}</div>${osPrest(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${under}</span></div>${o.knapp?'':kortKnapp(x)}</div>${o.knapp?`<div class="osk2">${o.knapp}</div>`:''}${stSteg(x)}</article>`;
 }
 const osRute=(L,o={})=>`<div class="lg3 osl${o.lite?' osm':osAnt>4?' oss':''}" style="--n:${osAnt}">${L.map(x=>omslag(x,{...o,knapp:o.knapp?.(x)})).join('')}</div>`;
 // Hvor store bildene er, velges i Settings under Look. Smalner vinduet, blir det færre i bredden, men valget ditt står.
 const OSBREDDE=[[3,'Largest, 3 in a row'],[4,'Large, 4 in a row'],[5,'Medium, 5 in a row'],[6,'Medium, 6 in a row'],[7,'Small, 7 in a row'],[8,'Smallest, 8 in a row']],osSett=n=>{osAnt=Math.max(3,Math.min(8,+n||4));osHusk('bibbredde',osAnt)};
 document.addEventListener('change',e=>{if(e.target.id==='osbredde'){osSett(e.target.value);draw()}});
 /* Toppen. Spillet du har valgt en regel for, står først, og du blar videre derfra. Den glir bare når du blar. */
-const OSREGLER=[['sist','Last played'],['uke','Most played this week'],['ko','First in your queue'],['valgt','One you pick']];
+const OSREGLER=[['week','Your week'],['sist','Last played'],['uke','Most played this week'],['ko','First in your queue'],['valgt','One you pick']];
 const osUke=x=>x.m?add(Array.from({length:7},(_,d)=>mins(d,'a:'+x.m))):0;
 function osToppen(I){
   const S=[...I].sort(BIBSORT.sist);let f=null;if(osRegel==='uke')f=[...S].sort((a,b)=>osUke(b)-osUke(a)).find(x=>osUke(x)>=1);else if(osRegel==='ko')f=S.filter(x=>iKo(x)>=0).sort((a,b)=>iKo(a)-iKo(b))[0];else if(osRegel.startsWith('v:'))f=S.find(x=>navnene(x).includes(osRegel.slice(2)));
   return(f?[f,...S.filter(x=>x!==f)]:S).slice(0,5);
 }
 const osPlass=(i,n)=>n<2?'':`transform:translateX(calc(${i}*(-88% - 12px)${i===n-1?' + 12%':''}))`;
+const osRegelKnapp=()=>`<button class="bt gl2 osrg" data-do="osregel" aria-haspopup="menu">${OSREGLER.find(r=>r[0]===(osRegel.startsWith('v:')?'valgt':osRegel))?.[1]||'Last played'}${ic('chevron-down')}</button>`;
 function osTopp(T){
-  const i=Math.max(0,T.findIndex(x=>x.id===btopp)),n=T.length,regel=`<button class="bt gl2 osrg" data-do="osregel" aria-haspopup="menu">${OSREGLER.find(r=>r[0]===(osRegel.startsWith('v:')?'valgt':osRegel))?.[1]||'Last played'}${ic('chevron-down')}</button>`;if(!n)return'';
+  const i=Math.max(0,T.findIndex(x=>x.id===btopp)),n=T.length,regel=osRegelKnapp();if(!n)return'';
   return`<section class="hs"><div class="hvi"><div class="hbn" data-i="${i}" style="${osPlass(i,n)}">${T.map((h,j)=>spillHe(h,h.min>=1?`<a class="bt gl2" href="${sideAdr(sideFor(h))}">See stats</a>`:' ',n>1?`<div class="hbl"><span class="hpr" role="group" aria-label="${j+1} of ${n}">${T.map((q,k)=>`<button data-do="bbla" data-id="${k-j}" aria-label="${esc(q.n)}" title="${esc(q.n)}" ${k===j?'aria-current="true"':''}></button>`).join('')}</span><button class="bt gl2" data-do="osstopp" aria-label="${osRull?'Stop':'Start'} changing by itself" title="${osRull?'Stop':'Start'} changing by itself">${ic(osRull?'pause':'play')}</button>${[[-1,'chevron-left','Previous game'],[1,'chevron-right','Next game']].map(([d,k,t])=>`<button class="bt gl2" data-do="bbla" data-id="${d}" aria-label="${t}">${ic(k)}</button>`).join('')}</div>`:'',regel).replace('<div class="he',`<div ${j===i?'':'inert '}class="${n>1?'':'ene '}he`)).join('')}</div>${n>1?'<button class="hkant" data-do="bbla" data-id="1" tabindex="-1" aria-hidden="true"></button>':''}</div></section>`;
 }
 // Toppen går videre av seg selv, sju sekunder på hvert spill. Den står når du peker på den, bruker tastaturet i den, har en meny åpen, spiller, eller nettopp har bladd selv.
@@ -42,8 +43,8 @@ function osBla(d){
   b.dataset.i=i;b.setAttribute('style',osPlass(i,n));[...b.children].forEach((h,j)=>h.toggleAttribute('inert',j!==i));if(fok)b.children[i].querySelector(`.hbl [data-id="${d}"]`)?.focus({preventScroll:true});
 }
 function osRegelMeny(){
-  const r=document.querySelector('.hbn>:not([inert]) .osrg')?.getBoundingClientRect();if(!r)return;const T=osToppen(synlige().filter(x=>x.s==='ok')),h=T.find(x=>x.id===btopp)||T[0],sett=v=>{osRegel=v;osHusk('bibtopp',v);btopp='';draw()};
-  meny([...OSREGLER.slice(0,3).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]],r.right-230,r.bottom+6);
+  const r=document.querySelector('.hbn>:not([inert]) .osrg,.hud .osrg')?.getBoundingClientRect();if(!r)return;const T=osToppen(synlige().filter(x=>x.s==='ok')),h=T.find(x=>x.id===btopp)||T[0],sett=v=>{osRegel=v;osHusk('bibtopp',v);btopp='';draw()};
+  meny([...OSREGLER.slice(0,4).map(([k,t])=>['',t,()=>sett(k),{valgt:osRegel===k}]),['',`Always ${h.n}`,()=>sett('v:'+fastNavn(h)),{valgt:osRegel.startsWith('v:')&&navnene(h).includes(osRegel.slice(2))}]],r.right-230,r.bottom+6);
 }
 /* Veggen. Deler en flate så arealet følger tallet, og rutene blir så nær firkanter som mulig. Gir [x, y, bredde, høyde] i prosent, i samme rekkefølge som tallene. */
 function veggDel(V,forhold=1.75){

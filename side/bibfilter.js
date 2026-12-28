@@ -71,7 +71,7 @@ function bgMeny(){
 }
 /* Hyllene. store.hyller=[{id, n: navnet, s: [spillene, uten tegn i navnet]}]. Et spill kan stå på flere. */
 const hyller=()=>store.hyller||[],hyPaa=(h,x)=>navnene(x).some(n=>h.s.includes(n)),hyFor=x=>hyller().filter(h=>hyPaa(h,x));
-const renskHyller=L=>{const S=new Set;return Array.isArray(L)?L.filter(h=>h&&typeof h==='object'&&typeof h.id==='string'&&/^\w+$/.test(h.id)&&!S.has(h.id)&&S.add(h.id)&&typeof h.n==='string'&&h.n.trim()&&Array.isArray(h.s)).slice(0,60).map(h=>({id:h.id,n:h.n.trim().slice(0,40),s:[...new Set(h.s.filter(n=>typeof n==='string'&&n))]})):[]};
+const renskHyller=L=>{const S=new Set;return Array.isArray(L)?L.filter(h=>h&&typeof h==='object'&&typeof h.id==='string'&&/^\w+$/.test(h.id)&&!S.has(h.id)&&S.add(h.id)&&typeof h.n==='string'&&h.n.trim()&&Array.isArray(h.s)).slice(0,60).map(h=>({id:h.id,n:h.n.trim().slice(0,40),s:[...new Set(h.s.filter(n=>typeof n==='string'&&n))],...(typeof h.b==='string'&&h.b?{b:h.b}:{})})):[]};
 const hyLagre=(L,t)=>{const gml=store.hyller;store.hyller=L;undone=()=>store.hyller=gml;save();draw();if(t)say(t,true)};
 function hyBytt(id,x,paa){
   const h=hyller().find(h=>h.id===id);if(!h||venterPåFil())return;const N=navnene(x),har=hyPaa(h,x);if(har===paa)return paa&&say(`${x.n} is already on ${h.n}.`);
@@ -84,7 +84,7 @@ function hySkjema(id='',med=null){
   $('dlg').innerHTML=`<form id="hyf"><h2>${h?'Edit shelf':'New shelf'}</h2><p class="m">A game can be on more than one</p><input class="in" id="hyn" maxlength="40" placeholder="Name" aria-label="Name" autocomplete="off" value="${esc(h?.n||'')}">${A.length?`<div class="hyg" tabindex="0">${A.map(x=>`<label title="${esc(x.n)}"><input type="checkbox" value="${esc(x.id)}" ${paa(x)?'checked':''} aria-label="${esc(x.n)}">${osBilde(x)}<span class="el">${esc(x.n)}</span></label>`).join('')}</div>`:''}<p class="er" id="hye" role="alert"></p><div class="end">${h?`<button type="button" class="bt hysl" data-do="hyslett" data-id="${h.id}">Delete shelf</button>`:''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="hyk">${h?'Save':'Make the shelf'}</button></div></form>`;
   settBilder();const klar=()=>$('hyk').disabled=!$('hyn').value.trim();klar();$('hyn').oninput=()=>{$('hye').textContent='';klar()};
   $('hyf').onsubmit=e=>{e.preventDefault();const n=$('hyn').value.trim().replace(/\s+/g,' ');if(!n||venterPåFil())return;if(hyller().some(g=>g.id!==id&&g.n.toLowerCase()===n.toLowerCase())){$('hye').textContent='You already have a shelf with that name.';return}
-    const V=[...$('hyf').querySelectorAll('.hyg :checked')].map(i=>A.find(x=>x.id===i.value)),alle=new Set(A.flatMap(navnene)),g={id:h?.id||uid(),n,s:[...(h?h.s.filter(k=>!alle.has(k)):[]),...V.map(fastNavn)]};$('dlg').close();if(!h){bgrp='hyller';osHusk('bibgruppe',bgrp)}
+    const V=[...$('hyf').querySelectorAll('.hyg :checked')].map(i=>A.find(x=>x.id===i.value)),alle=new Set(A.flatMap(navnene)),g={...h,id:h?.id||uid(),n,s:[...(h?h.s.filter(k=>!alle.has(k)):[]),...V.map(fastNavn)]};$('dlg').close();
     hyLagre(h?hyller().map(y=>y.id===h.id?g:y):[...hyller(),g],h?`${n} is saved.`:`${n} is on your Library page.`)};
   $('dlg').showModal();$('hyn').focus();
 }
