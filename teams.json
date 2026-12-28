@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:46:02Z",
+ "updated": "2026-12-28T16:48:19Z",
  "teams": [
   {
    "id": "development",
@@ -602,10 +602,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Making backups safer: MAYA checks every saved field at startup before it makes a copy",
-   "updated": "2026-12-28T16:07:06Z",
-   "next": "Minecraft worlds copied twice, and backups when you change disk",
+   "doing": "Fixing three small calendar and session bugs, and building a test that plays through a whole year",
+   "updated": "2026-12-28T16:48:18Z",
+   "next": "Engine update waits when a game is already open",
    "log": [
+    [
+     "working",
+     "Making backups safer: MAYA checks every saved field at startup before it makes a copy",
+     "2026-12-28T16:07:06Z"
+    ],
     [
      "working",
      "Testing safer saving and a check of every saved number on Windows",
@@ -650,11 +655,6 @@
      "working",
      "Fixing bugs and building Boss of the week. Claude reviews nine new deliveries",
      "2026-12-28T07:51:53Z"
-    ],
-    [
-     "working",
-     "Building Around the World and Territory War in the cloud",
-     "2026-12-28T06:51:34Z"
     ]
    ]
   },
