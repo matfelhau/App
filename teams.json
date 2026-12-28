@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:47:43Z",
+ "updated": "2026-12-28T22:51:23Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Adding missing games to Library in the next version",
-   "updated": "2026-12-28T22:38:24Z",
+   "doing": "Testing 0.141.0 on Windows, with song search and the missing games",
+   "updated": "2026-12-28T22:51:22Z",
+   "next": "0.142.0 with a new top of Overview and a page for each game",
+   "version": "0.141.0",
    "log": [
+    [
+     "working",
+     "Adding missing games to Library in the next version",
+     "2026-12-28T22:38:24Z"
+    ],
     [
      "idle",
      "0.140.0 is out",
@@ -53,11 +60,6 @@
      "working",
      "Making songs start in Spotify without it showing up",
      "2026-12-28T20:42:35Z"
-    ],
-    [
-     "idle",
-     "0.131.0 is out",
-     "2026-12-28T20:42:31Z"
     ]
    ]
   },
@@ -65,10 +67,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Testing the side panels and the way back in All stats",
-   "updated": "2026-12-28T21:53:10Z",
-   "next": "A cleaner top of Overview, and a new page for each game in Stats",
+   "doing": "Building the Star Rail pages into Stats",
+   "updated": "2026-12-28T22:51:22Z",
+   "next": "Open notes from the page check",
    "log": [
+    [
+     "working",
+     "Testing the side panels and the way back in All stats",
+     "2026-12-28T21:53:10Z"
+    ],
     [
      "working",
      "Building the new top of Overview and the page for one game on Stats",
@@ -113,11 +120,6 @@
      "working",
      "Building the frame of the big statistics page",
      "2026-12-28T18:29:58Z"
-    ],
-    [
-     "working",
-     "Removing the small line under the page name on the last pages",
-     "2026-12-28T17:51:32Z"
     ]
    ]
   },
@@ -125,10 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the new top of Overview",
-   "updated": "2026-12-28T22:36:19Z",
-   "next": "0.141.0 on Windows",
+   "doing": "Testing 0.141.0 and the new page for each game",
+   "updated": "2026-12-28T22:51:22Z",
+   "next": "The 24 animations again",
    "log": [
+    [
+     "working",
+     "Testing the new top of Overview",
+     "2026-12-28T22:36:19Z"
+    ],
     [
      "idle",
      "Approved 0.140.0",
@@ -173,11 +180,6 @@
      "idle",
      "Approved 0.134.0",
      "2026-12-28T21:03:58Z"
-    ],
-    [
-     "working",
-     "Trying 0.134.0 with Spotify in the background",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   },
@@ -363,9 +365,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Pay in Game Market, waiting for an answer; watching prices after midnight",
-   "updated": "2026-12-28T22:10:21Z",
+   "doing": "Testing pay in Game Market over a made-up year",
+   "updated": "2026-12-28T22:51:22Z",
+   "next": "Watching prices after midnight",
    "log": [
+    [
+     "working",
+     "Pay in Game Market, waiting for an answer; watching prices after midnight",
+     "2026-12-28T22:10:21Z"
+    ],
     [
      "working",
      "Comparing the Game Market graph with real stocks",
@@ -410,11 +418,6 @@
      "waiting",
      "Shorter issue replies and the AI and Coding numbers are ready for testing",
      "2026-12-28T18:52:15Z"
-    ],
-    [
-     "working",
-     "Trying the new share prices together with the safer saving",
-     "2026-12-28T17:51:33Z"
     ]
    ]
   },
@@ -541,10 +544,16 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Tidied up Torn, Compare and Time and stats, ready for testing",
-   "updated": "2026-12-28T22:35:38Z",
+   "status": "working",
+   "doing": "Tidying up AI sessions, with a way to pause them",
+   "updated": "2026-12-28T22:51:22Z",
+   "next": "Scheduled always shown on Now",
    "log": [
+    [
+     "waiting",
+     "Tidied up Torn, Compare and Time and stats, ready for testing",
+     "2026-12-28T22:35:38Z"
+    ],
     [
      "waiting",
      "Drag the bell to choose when Torn tells you, ready for testing",
@@ -589,11 +598,6 @@
      "working",
      "Last look at the new Compare, Achievements and League",
      "2026-12-28T16:51:45Z"
-    ],
-    [
-     "waiting",
-     "Tidied Time and stats and Compare, waiting for testing",
-     "2026-12-28T15:53:19Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -601,12 +605,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Pages stay still while MAYA counts, and three more fixes are out",
-   "updated": "2026-12-28T22:46:11Z",
-   "next": "A damaged list can never delete more than you asked for",
-   "version": "0.139.0",
+   "status": "working",
+   "doing": "Fixing a damaged delete list",
+   "updated": "2026-12-28T22:51:22Z",
+   "next": "Six more confirmed fixes",
    "log": [
+    [
+     "idle",
+     "Pages stay still while MAYA counts, and three more fixes are out",
+     "2026-12-28T22:46:11Z"
+    ],
     [
      "waiting",
      "Renaming a game keeps your recording choice, being checked",
@@ -651,11 +659,6 @@
      "waiting",
      "Recordings now survive a sudden stop in four more cases, being tested on Windows",
      "2026-12-28T19:14:36Z"
-    ],
-    [
-     "working",
-     "Finding the slowest parts of MAYA and making them faster",
-     "2026-12-28T18:49:31Z"
     ]
    ]
   },
@@ -663,9 +666,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Steadier tests and a fix for search in All stats wait for a release",
-   "updated": "2026-12-28T22:17:46Z",
+   "doing": "Clearer rows for finished team tasks, waiting for a release",
+   "updated": "2026-12-28T22:51:23Z",
    "log": [
+    [
+     "waiting",
+     "Steadier tests and a fix for search in All stats wait for a release",
+     "2026-12-28T22:17:46Z"
+    ],
     [
      "waiting",
      "Song search and playlists that keep playing are built and wait for testing",
@@ -710,21 +718,22 @@
      "working",
      "Adding music numbers to the All stats page",
      "2026-12-28T18:36:16Z"
-    ],
-    [
-     "waiting",
-     "Small fixes are ready for testing",
-     "2026-12-28T18:11:07Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "All 24 animations are built, waiting for testing",
-   "updated": "2026-12-28T22:17:29Z",
+   "status": "working",
+   "doing": "Testing all animations again after a fix to menus",
+   "updated": "2026-12-28T22:51:23Z",
+   "next": "Back to testing",
    "log": [
+    [
+     "waiting",
+     "All 24 animations are built, waiting for testing",
+     "2026-12-28T22:17:29Z"
+    ],
     [
      "working",
      "Building the 24 approved animations",
