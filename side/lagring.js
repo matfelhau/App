@@ -75,7 +75,7 @@ function helBiter(L){
 }
 const loggListe=n=>v=>Array.isArray(v)&&v.length===n&&v.every(loggTall),loggTre=loggListe(3),loggFem=loggListe(5),loggAatte=loggListe(8);
 const loggTime=(v,k)=>/^(1?\d|2[0-3])$/.test(k)&&loggTall(v);
-const loggFelt={f:helBiter,akt:helBiter,aap:helBiter,mic:loggTall,cam:loggTall,v:loggTall,mt:loggTall,mp:loggTall,
+const loggFelt={f:helBiter,aap:helBiter,akt:helBiter,aap:helBiter,mic:loggTall,cam:loggTall,v:loggTall,mt:loggTall,mp:loggTall,
   l:v=>Array.isArray(v)&&v.length===7&&v.every(Number.isFinite),
   ak:v=>Array.isArray(v)&&v.length===4&&['c','x'].includes(v[0])&&typeof v[1]==='string'&&Number.isFinite(v[2])&&v[2]>0&&Number.isFinite(v[3])&&v[3]>0,
   kl:v=>Array.isArray(v)&&v.length===5&&v.slice(0,4).every(loggTall)&&Array.isArray(v[4])&&v[4].every(loggTall),
@@ -239,7 +239,7 @@ function reddLogg(d,K){
       if(ok(M[n],n))continue;
       const b=has(B,n)?B[n]:undefined;
       if((f==='o'||f==='my'&&n==='s')&&erObj(M[n]))M[n]=rett(M[n],b,loggTall);
-      else if((f==='f'||f==='akt'||f==='aap')&&Array.isArray(M[n])&&M[n].length)M[n]=reddBiter(M[n],b,true).flat();
+      else if((f==='f'||f==='akt'||f==='aap')f==='f'||f==='aap'||f==='akt')&&Array.isArray(M[n])&&M[n].length)M[n]=reddBiter(M[n],b,true).flat();
       else if(ok(b,n))M[n]=structuredClone(b);
       if(!ok(M[n],n))delete M[n];
     }
