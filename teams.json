@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:47:06Z",
+ "updated": "2026-12-28T18:49:28Z",
  "teams": [
   {
    "id": "development",
@@ -598,11 +598,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Fixing recordings that could be lost when MAYA closes too soon",
-   "updated": "2026-12-28T17:50:16Z",
-   "next": "Ten smaller bugs in clips, music and the AI page",
+   "status": "waiting",
+   "doing": "Safer recordings and eleven more fixes are built, and wait for a test on Windows",
+   "updated": "2026-12-28T18:49:27Z",
    "log": [
+    [
+     "working",
+     "Fixing recordings that could be lost when MAYA closes too soon",
+     "2026-12-28T17:50:16Z"
+    ],
     [
      "working",
      "Fixing four small bugs in music, clips and the AI page",
@@ -647,11 +651,6 @@
      "working",
      "Fixing three ways data could be lost, before the safer saving goes out",
      "2026-12-28T14:51:29Z"
-    ],
-    [
-     "working",
-     "Making MAYA start faster, then four of the pages",
-     "2026-12-28T13:51:44Z"
     ]
    ]
   },
