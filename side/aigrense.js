@@ -1,28 +1,47 @@
-/* Hvor mye som er igjen av grensene til Claude Code og Codex, øverst på AI-siden. Settes inn foran start.js av build.py.
+/* Hvor mye som er igjen av grensene til Claude Code og Codex, ved siden av fanene på AI-siden. Settes inn foran start.js av build.py.
    core.js spør programmene (aigrense:), og de svarer med prosentene de selv viser. Går det ikke, sier vi det, og viser aldri et tall vi har gjettet. */
 // store.aigrense={c|x: {t: når det ble lest, w: [[minutter, brukt i prosent, når den nullstilles, modell]]}} er det siste som ble lest. agSt er hvordan det gikk sist: 'ok'|'ingen'|'ut'|'uten'|'?'.
-const AGN={c:'Claude',x:'Codex'},AGLITE=20,agObj=o=>o&&typeof o==='object'&&!Array.isArray(o);let agSt={},agHenter=false,agT=0;
+const AGN={c:'Claude',x:'Codex'},AGLITE=20,agObj=o=>o&&typeof o==='object'&&!Array.isArray(o);let agSt={},agH={},agTomt=0,agHenter=false,agT=0;
 const agRen=o=>{const R={};if(agObj(o))for(const k in AGN){const g=o[k];if(!agObj(g)||!Number.isFinite(g.t)||!Array.isArray(g.w))continue;const w=g.w.filter(v=>Array.isArray(v)&&v.slice(0,3).every(n=>Number.isFinite(n)&&n>=0)&&v[1]<=100&&(v[3]===undefined||typeof v[3]==='string')).slice(0,10);if(w.length)R[k]={t:g.t,w}}return R};
 // Et vindu som er nullstilt siden vi leste det, sier ingenting om nå.
 const agVindu=k=>(store.aigrense?.[k]?.w||[]).filter(v=>!v[2]||v[2]>Date.now()),agIgjen=v=>Math.max(0,Math.floor(100-v[1])),agUke=k=>agVindu(k).find(v=>v[0]>=1440&&!v[3]),agKort=k=>agVindu(k).find(v=>v[0]<1440&&!v[3]);
 const agLengde=m=>!m?'in this period':m===10080?'this week':m>=1440?`in ${fl(Math.round(m/1440),'day')}`:`in ${fl(Math.round(m/60),'hour')}`;
 const agNaar=t=>{const n=-until(key(t));return n===0?`today ${klok(t)}`:n===-1?`tomorrow ${klok(t)}`:`${fmt(new Date(t),n>-7?{weekday:'long'}:{day:'numeric',month:'long'})} ${klok(t)}`};
+// Får Claude Code ingen tall, er det gjerne fordi noe har spurt for ofte. Da ventes det lenger og lenger.
+const AGVENT=[3e5,3e5,9e5,36e5];
 async function agHent(naa){
-  if(agHenter||!own||demo||!loaded||playing()||Date.now()-agT<(naa?6e4:3e5))return;agHenter=true;agT=Date.now();if(naa)agTegn();
-  try{const o=JSON.parse(await desk.fs.readFile('aigrense:'));if(o.st==='spill'){agT=0;return}for(const k in AGN){const s=o[k]||{};agSt[k]=String(s.st||'?');if(s.st==='ok'){const r=agRen({[k]:{t:o.t,w:s.w}})[k];if(r){store.aigrense={...store.aigrense,[k]:r};dirty=true}else agSt[k]='?'}else if(['uten','ut','ingen'].includes(s.st)&&store.aigrense?.[k]){const{[k]:_,...R}=store.aigrense;store.aigrense=R;dirty=true}}agVarsle()}
-  catch{for(const k in AGN)agSt[k]='?'}finally{agHenter=false;agTegn()}
+  if(agHenter||!own||demo||!loaded||playing()||Date.now()-agT<(naa?6e4:AGVENT[Math.min(agTomt,3)]))return;agHenter=true;agT=Date.now();if(naa)agTegn();
+  try{const o=JSON.parse(await desk.fs.readFile('aigrense:'));if(o.st==='spill'){agT=0;return}for(const k in AGN){const s=o[k]||{};agSt[k]=String(s.st||'?');agH[k]=String(s.h||'');if(s.st==='ok'){const r=agRen({[k]:{t:o.t,w:s.w}})[k];if(r){store.aigrense={...store.aigrense,[k]:r};dirty=true}else agSt[k]='?'}else if(['uten','ut','ingen'].includes(s.st)&&store.aigrense?.[k]){const{[k]:_,...R}=store.aigrense;store.aigrense=R;dirty=true}}agTomt=agH.c==='tom'?agTomt+1:0;agVarsle()}
+  catch{for(const k in AGN){agSt[k]='?';agH[k]='stopp'}}finally{agHenter=false;agTegn()}
 }
 // Én gang for hver uke, når det er lite igjen.
 function agVarsle(){for(const k in AGN){const v=agUke(k);varselBorte(id=>id.startsWith('aigrense'+k)&&(!v||agIgjen(v)>AGLITE));if(!v||agIgjen(v)>AGLITE)continue;const M=store.varselMinne||{},m='aig'+k,r=Math.round(v[2]/36e5);if(Math.abs((M[m]||0)-r)<=2)continue;store.varselMinne={...M,[m]:r};dirty=true;varsle('aigrense',{id:'aigrense'+k,T:`${agIgjen(v)}% of ${AGN[k]} left ${agLengde(v[0])}`,s:v[2]?`Resets ${agNaar(v[2])}`:'',k:['Show','#ai']})}}
+// Kom det ikke noe tall, står det hvorfor, for en AI som er brukt den siste uka. Da vet du om det er noe du kan gjøre.
+const AGPR={c:'Claude Code',x:'Codex'},AGHV={inn:p=>`Sign in to ${p} again to see your limit`,gammel:p=>`Update ${p} to see your limit`,treg:p=>`${p} took too long to answer`,stopp:p=>`${p} stopped before it answered`,tom:p=>`${p} got no number this time`,ukjent:p=>`${p} answers in a new way. MAYA needs an update to read it`};
+const agBrukt=k=>(AINAA?.L||[]).some(r=>r.id[0]===k&&Date.now()-(r.e||r.s)<6048e5),agHvorfor=k=>agBrukt(k)?agSt[k]==='ut'?`Sign in to ${AGPR[k]} to see your limit`:agSt[k]==='?'?(AGHV[agH[k]]||AGHV.tom)(AGPR[k]):'':'';
+// Fargen følger bare prosenten: over 40 blå, så gul, oransje fra 25, og rød under 10.
+const agFarge=p=>p>40?'agz1':p>25?'agz2':p>=10?'agz3':'agz4',agStrek=p=>`<span class="agzs ${agFarge(p)}"><i style="width:${Math.max(0,p)}%"></i></span>`,agOm=t=>{const h=Math.round((t-Date.now())/36e5),d=Math.floor(h/24);return h<1?'less than an hour':h<24?fl(h,'hour'):h<48?`1 day${h%24?` ${fl(h%24,'hour')}`:''}`:fl(d,'day')},agStor=t=>t.replace(/^in /,'').replace(/^./,c=>c.toUpperCase());
+const agHoved=k=>agUke(k)||agKort(k),agAndre=k=>{const o=agHoved(k);return agVindu(k).filter(v=>v!==o)},agNavnV=v=>v[3]||agStor(agLengde(v[0]));
 function agRad(k){
-  const g=store.aigrense?.[k],u=agUke(k),h=agKort(k),hoved=u||h;if(!hoved)return'';
-  const gml=g&&Date.now()-g.t>18e5?`Read ${agNaar(g.t).replace(/^today /,'at ')}`:'';
-  const p=agIgjen(hoved),M=agVindu(k).filter(v=>v[3]),tip=[`${AGN[k]}`,...agVindu(k).map(v=>`${v[3]?`${v[3]}, ${agLengde(v[0])}`:agLengde(v[0]).replace(/^./,c=>c.toUpperCase())}\t${agIgjen(v)}% left`),`Read\t${agNaar(g.t)}`].join('\n');
-  return`<div class="agk ${p<=AGLITE?'lite':''}" tabindex="0" data-tip="${esc(tip)}">${ico(k==='c'?'Claude':'ChatGPT')}<div><b>${AGN[k]}</b><span class="m">${hoved[2]?`Resets ${agNaar(hoved[2])}`:''}</span></div><div class="agm"><p><b>${p}%</b> left ${agLengde(hoved[0])}</p><span class="bar"><i style="width:${p}%"></i></span><span class="m">${[u&&h?`${agIgjen(h)}% left of the ${h[0]%60?'short limit':fl(h[0]/60,'hour')}`:'',...M.filter(v=>agIgjen(v)<p).slice(0,1).map(v=>`${esc(v[3])} ${agIgjen(v)}%`),gml].filter(Boolean).join(', ')}</span></div></div>`;
+  const v=agHoved(k);if(!v){const t=agHvorfor(k);return t?agBit(k,'–',100,`${AGN[k]}. ${t}`).replace('agk ','agk agu '):''}const p=agIgjen(v);
+  return agBit(k,`${p}%`,p,[`${AGN[k]}, ${p}% left ${agLengde(v[0])}`,v[2]?`Resets in ${agOm(v[2])}, ${agNaar(v[2])}`:'',...agAndre(k).map(v=>`${agNavnV(v)}, ${agIgjen(v)}% left`),`Read ${agNaar(store.aigrense[k].t)}`].filter(Boolean).join('. '));
 }
-const agInni=()=>{const R=Object.keys(AGN).map(agRad).join('');return R&&R+`<button class="bt liten ikon" data-do="aglest" ${agHenter?'disabled':''} aria-label="Read the limits again" title="Read again">${ic('rotate-ccw')}</button>`};
-const agDel=()=>{if(!own||demo)return'';setTimeout(agHent);return`<section class="agl" id="agl" aria-label="What is left of your limits" ${agInni()?'':'hidden'}>${agInni()}</section>`};
-function agTegn(){const e=$('agl');if(!e)return;const h=agInni();e.hidden=!h;if(e.innerHTML!==h)e.innerHTML=h}
+// Ett ikon, prosenten som er igjen, og en strek under. Resten står i boksen ved peking eller tastaturfokus, og et trykk leser på nytt.
+const agBit=(k,t,p,navn)=>`<button class="agk ${agFarge(p)}" data-do="aglest" data-ag="${k}" aria-label="${esc(navn)}">${ico(k==='c'?'Claude':'ChatGPT')}<span><b>${t}</b><span class="bar"><i style="width:${Math.max(0,p)}%"></i></span></span></button>`;
+function agBoks(k){
+  const topp=x=>`<div class="agzh">${ico(k==='c'?'Claude':'ChatGPT')}${AGN[k]}${x?`<small>${x}</small>`:''}</div>`,v=agHoved(k);if(!v)return topp('')+`<p>${esc(agHvorfor(k))}</p>`;const p=agIgjen(v),A=agAndre(k),t=store.aigrense[k].t;
+  return topp(`Read ${agNaar(t).replace(/^today /,'')}`)+`<div class="agzt"><b>${p}%</b><span>left ${agLengde(v[0])}</span></div>${agStrek(p)}${v[2]?`<div class="agzn"><b>Resets in ${agOm(v[2])}</b><span>${agNaar(v[2])}</span></div>`:''}${A.length?`<div class="agzm">${A.map(v=>`<span>${esc(agNavnV(v))}</span>${agStrek(agIgjen(v))}<b>${agIgjen(v)}%</b>`).join('')}</div>`:''}`;
+}
+let agPek=null;function agVisBoks(b){
+  agPek=b?.dataset.ag||null;let e=$('agboks');if(!agPek){if(e)e.hidden=true;return}if(!e){e=document.createElement('div');e.id='agboks';e.setAttribute('aria-hidden','true');document.body.append(e)}
+  e.innerHTML=agBoks(agPek);e.hidden=false;const r=b.getBoundingClientRect(),w=e.offsetWidth;e.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';e.style.top=r.bottom+8+'px';
+}
+document.addEventListener('pointerover',e=>{const b=e.target.closest?.('.agk');if(b?b.dataset.ag!==agPek:agPek)agVisBoks(b)});
+document.addEventListener('focusin',e=>{const b=e.target.closest?.('.agk');if(b?.matches(':focus-visible'))agVisBoks(b);else if(agPek&&!b)agVisBoks(null)});
+document.addEventListener('focusout',e=>{if(agPek&&e.target.matches?.('.agk'))agVisBoks(null)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&agPek)agVisBoks(null)});addEventListener('scroll',()=>agPek&&agVisBoks(null),true);addEventListener('hashchange',()=>agPek&&agVisBoks(null));document.documentElement.addEventListener('pointerleave',()=>agPek&&agVisBoks(null));
+const agInni=()=>Object.keys(AGN).map(agRad).join('');
+const agDel=()=>{if(!own||demo)return'';setTimeout(agHent);const h=agInni();return`<span class="agl" id="agl" role="group" aria-label="What is left of your limits" ${h?'':'hidden'}>${h}</span>`};
+function agTegn(){const e=$('agl');if(!e)return;const h=agInni();e.hidden=!h;if(e.innerHTML!==h){const k=document.activeElement?.closest?.('.agk')?.dataset.ag;e.innerHTML=h;if(k)e.querySelector(`[data-ag=${k}]`)?.focus();if(agPek)agVisBoks(e.querySelector(`[data-ag=${agPek}]`))}}
 const AGDO={aglest:()=>agHent(true)};
 // Når en annen side vises, spørres det bare hvis varselet er på og en AI er brukt den siste halvtimen.
 setInterval(()=>{if(page==='ai'&&!document.hidden)return agHent();const v=vValg('aigrense');if((v.m||v.w)&&Date.now()-agT>12e5&&ais.some(x=>Date.now()-x.t<18e5))agHent()},6e4);
