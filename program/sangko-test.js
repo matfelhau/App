@@ -43,5 +43,21 @@ const ID=c=>c.repeat(22);
   {const l='Studie for to klaver og strykere, '.repeat(4);svar['A|'+l.slice(0,120)]=[ID('9')];gaa([[l.slice(0,120),'A']]);await vent(40);spill(l+'del to','A');await vent(40);t('et navn som er kuttet i lista, kjennes igjen',st().s==='spiller',st())}
   A.length=0;t('hel liste i Spotify',await S.SKRIV['spotifyliste:'](ID('Z'))&&A[0]==='spotify:playlist:'+ID('Z'));t('bare gyldig id',await S.SKRIV['spotifyliste:']('x&calc').then(()=>false,()=>true)&&A.length===1);
   let f=0;for(const x of['{}','{"L":[["",""]]}','[]'])try{S.SKRIV['sangko:'](x)}catch{f++}t('avviser rot',f===3);
+  // Slett mens første svar er på vei, en annen sang står i kø og en tredje venter på å starte.
+  for(const hent of [true,false]){
+    let slipp,begynt,ant=0,åpnet=0;
+    const startet=new Promise(r=>begynt=r),svar=new Promise(r=>slipp=r),ARTDIR=path.join(DIR,'prøve'+hent),s=['Eksempel','Artist','Album'];
+    const q=require('./src/sangko.js')({fs,path,ARTDIR,tekst:String,tid:{takt:1,rolig:1},spiller:()=>false,mus:()=>null,apne:async()=>åpnet++,
+      nettJson:async()=>{ant++;begynt();return ant===1?svar:[]}});
+    if(hent)q.SKRIV['sangforhand:'](JSON.stringify([s,['Vent','Artist']]));
+    else q.SKRIV['sangko:'](JSON.stringify({L:[s]}));
+    await startet;
+    const ventende=q.LES['sanglenke:'](JSON.stringify(['Sen','Artist']));
+    if(hent)q.SKRIV['sangko:'](JSON.stringify({L:[['Neste','Artist']]}));
+    q.glem();slipp(hent?[]:[{spotify_track_ids:[ID('X')]}]);await ventende;await vent(15);
+    t('ingen nye oppslag eller filer etter sletting '+hent,ant===1&&!fs.existsSync(ARTDIR)&&!åpnet&&!q.paa()&&!q.LES['sangko:']().includes('Artist'));
+    await q.LES['sanglenke:'](JSON.stringify(['Ny','Artist']));
+    t('nye oppslag kan lagres etterpå',ant===2&&Object.keys(JSON.parse(fs.readFileSync(path.join(ARTDIR,'lenker.json')))).join()==='artist|ny')
+  }
   S.glem();fs.rmSync(path.join(DIR,'artister'),{recursive:true});t('glemt',S.LES['sanglenker:'](JSON.stringify([['En','A']]))==='[null]');fs.rmSync(DIR,{recursive:true});console.log(`${ok} ok ${feil} feil`);process.exit(feil?1:0)
 })();
