@@ -3,7 +3,7 @@ const fs=require('fs'),K=fs.readFileSync(__dirname+'/veiene-test.js','utf8'),slu
 const kode=K.slice(0,slutt)+`
 b=await chromium.launch();
 const S=[['Salt and Timber','Low Harbour',200,'First Light'],['Clear Fruit','Glass Orchard',208,'Orchard Nights'],['Paper Boats','Low Harbour',190,'First Light'],['Lamplighter','Low Harbour',180,'First Light']];
-const D=()=>{const d=data({lytt:S,lister:[{id:'l1',n:'Late night',at:2,s:S.map(([t,a,m,al])=>[t,a,al,m])}]});for(let k=0;k<3;k++){const x=d.days[dag(k)];x.ly=[];S.forEach((_,i)=>x.ly.push(i,30000+i*300,170))}return d};
+const D=()=>{const d=data({lytt:S,lister:[{id:'l1',sp:'Z'.repeat(22),n:'Late night',at:2,s:S.map(([t,a,m,al])=>[t,a,al,m])}]});for(let k=0;k<3;k++){const x=d.days[dag(k)];x.ly=[];S.forEach((_,i)=>x.ly.push(i,30000+i*300,170))}return d};
 // Hver rad: rett plass i listen, og delene i den på samme sted som i raden under. Lasteikonet og strekene er små og står der nummeret står.
 const radFeil=p=>p.evaluate(()=>{const F=[],r=e=>e.getBoundingClientRect(),L=[...document.querySelectorAll('#view .mql')].filter(l=>l.children.length>2);if(!L.length)F.push('ingen liste');
   for(const l of L){const R=[...l.children].filter(e=>e.querySelector('.lspk'));R.forEach((e,i)=>{const o=R[i?i-1:1],a=r(e),c=r(o);if(Math.abs(a.height-c.height)>1.5||Math.abs(a.width-c.width)>1||a.left!==c.left)F.push('rad '+i+' er '+[a.width,a.height]+' mot '+[c.width,c.height]);if(i&&a.top<c.bottom-1)F.push('rad '+i+' ligger oppå');if(getComputedStyle(e).position==='absolute')F.push('rad '+i+' er løs');
