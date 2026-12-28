@@ -32,8 +32,9 @@ const myFriske=new Set;
 function myDag(K,GG,D,i){
   if(!D[i].ny)return;const k=D[i].k,mon=mandag(+from(k)),U=store.mynt.u;
   if(!has(U,mon)){U[mon]={s:myRund(GM.ANDELER*myTypisk(K,GG,i)),v:myRund(myVanlig(mon,k)),d:[0,0,0,0,0,0,0]};myFriske.add(mon);myEndret++;dirty=true}
+  if(loPaa(k)&&!(U[mon].b>0)){U[mon].h=myRund(loVanlig(mon,k));U[mon].b=myRund(LO.UKE*loPris(K,GG,i)/Math.max(LO.MINUKE,U[mon].h));myEndret++;dirty=true}
   if(mon<pluss(mandag(Date.now()),-7)&&!myFriske.has(mon))return;
-  const u=U[mon],j=dgSiden(mon)-dgSiden(k),v=Math.max(0,Math.min(myAv(mon,k,myMin(k)),u.s*(1+GM.EKSTRA)-add(u.d.filter((_,q)=>q!==j))));if(v>u.d[j]+.005){u.d[j]=myRund(v);myEndret++;dirty=true}
+  const u=U[mon],j=dgSiden(mon)-dgSiden(k),v=loPaa(k)?u.b*loTimer(k):Math.max(0,Math.min(myAv(mon,k,myMin(k)),u.s*(1+GM.EKSTRA)-add(u.d.filter((_,q)=>q!==j))));if(v>u.d[j]+.005){u.d[j]=myRund(v);myEndret++;dirty=true}
 }
 // Det m minutter gir på dagen k, når resten av uken er som den er.
 function myAv(mon,k,m){const u=store.mynt.u[mon],V=Math.max(GM.MIN,u.v);let w=0;for(let q=mon;q<k;q=pluss(q,1))if(myPaa(q))w+=myMin(q);return u.s*(myTell(w+m,V)-myTell(w,V))/V}
@@ -52,11 +53,12 @@ function myInn(til=Infinity,s=store){
   const L=myMinne.L;if(til===Infinity)return L.at(-1)?.[1]||0;let a=0,b=L.length;while(a<b){const i=a+b>>1;if(L[i][0]<til)a=i+1;else b=i}return a?L[a-1][1]:0;
 }
 const myUka=()=>{const u=store.mynt?.u?.[mandag(Date.now())];return u?add(u.d):0};
-function myStart(nå=Date.now()){if(demo||!loaded||store.mynt)return;store.mynt={d:key(nå),u:{}};dirty=true}
+// Lønnen (lonn.js) begynner midnatt etter l. Den settes én gang og flyttes aldri.
+function myStart(nå=Date.now()){if(demo||!loaded)return;if(!store.mynt){store.mynt={d:key(nå),u:{}};dirty=true}if(!store.mynt.l){store.mynt.l=key(nå);dirty=true}}
 function renskMynt(s){
   const m=s.mynt,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),dag=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),tall=Number.isFinite;if(m===undefined)return;if(!obj(m)||!dag(m.d)){delete s.mynt;return}
-  const U=Object.entries(obj(m.u)?m.u:{}).filter(([k,u])=>dag(k)&&mandag(+from(k))===k&&obj(u)&&tall(u.s)&&u.s>0&&tall(u.v)&&u.v>=0&&Array.isArray(u.d)&&u.d.length===7&&u.d.every(c=>tall(c)&&c>=0)).map(([k,u])=>[k,{s:u.s,v:u.v,d:[...u.d]}]);
-  s.mynt={d:m.d,u:Object.fromEntries(U),...(dag(m.ut)?{ut:m.ut}:{}),...(m.uc===true?{uc:true}:{}),...(obj(m.sett)&&tall(m.sett.n)?{sett:{u:dag(m.sett.u)?m.sett.u:'',n:Math.max(0,Math.min(7,Math.floor(m.sett.n)))}}:{}),...(obj(m.ug)&&Object.values(m.ug).some(v=>v==='c'||v==='m')?{ug:Object.fromEntries(Object.entries(m.ug).filter(([,v])=>v==='c'||v==='m'))}:{})};
+  const U=Object.entries(obj(m.u)?m.u:{}).filter(([k,u])=>dag(k)&&mandag(+from(k))===k&&obj(u)&&tall(u.s)&&u.s>0&&tall(u.v)&&u.v>=0&&Array.isArray(u.d)&&u.d.length===7&&u.d.every(c=>tall(c)&&c>=0)).map(([k,u])=>[k,{s:u.s,v:u.v,d:[...u.d],...(tall(u.b)&&u.b>0&&tall(u.h)&&u.h>=0?{b:u.b,h:u.h}:{})}]);
+  s.mynt={d:m.d,...(dag(m.l)?{l:m.l}:{}),u:Object.fromEntries(U),...(dag(m.ut)?{ut:m.ut}:{}),...(m.uc===true?{uc:true}:{}),...(obj(m.sett)&&tall(m.sett.n)?{sett:{u:dag(m.sett.u)?m.sett.u:'',n:Math.max(0,Math.min(7,Math.floor(m.sett.n)))}}:{}),...(obj(m.ug)&&Object.values(m.ug).some(v=>v==='c'||v==='m')?{ug:Object.fromEntries(Object.entries(m.ug).filter(([,v])=>v==='c'||v==='m'))}:{})};
 }
 /* ---------- Store tall ---------- */
 // 9,950, så 12.4K, 1.3M og 2.1B.
