@@ -168,8 +168,8 @@ module.exports=d=>{
       'sangforhand:':t=>{if(d.spiller())return false;Vent=mangler(JSON.parse(t).slice(0,150).map(sang).filter(Boolean));rolig();return true},
       // Sangene i alle spillelistene. Lenkene letes opp når sangen legges til, så den er klar når du vil høre den.
       'sanglister:':t=>{if(d.spiller())return false;Lister=mangler(JSON.parse(t).slice(0,5000).map(sang).filter(Boolean));rolig();return true},
-      // Lenken du limte inn selv: [sang, artist, id]. Den gjelder foran alt som finnes ved oppslag.
-      'sanglenke:':t=>{const x=JSON.parse(t),s=sang(x);if(!s||!/^[A-Za-z0-9]{22}$/.test(x[2]))throw Error('EINVAL: link');husk()[nokkel(s)]={i:[x[2]],d:Date.now(),m:GRUNDIG,eg:1};lagre();return true},
+      // Lenken du limte inn selv: [sang, artist, id]. Den gjelder foran alt som finnes ved oppslag. Uten id glemmes den, og sangen slås opp på nytt.
+      'sanglenke:':t=>{const x=JSON.parse(t),s=sang(x);if(!s||x[2]!==''&&!/^[A-Za-z0-9]{22}$/.test(x[2]))throw Error('EINVAL: link');if(x[2])husk()[nokkel(s)]={i:[x[2]],d:Date.now(),m:GRUNDIG,eg:1};else delete husk()[nokkel(s)];lagre();return true},
       // Knappene i musikklinjen: neste, forrige, «sh 0|1» og «re None|List|Track».
       'sangkostyr:':styr,
       'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t),
