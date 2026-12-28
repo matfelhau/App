@@ -128,15 +128,8 @@ function maalSpill(m){
   if(m.k==='t'&&m.n)spillForan=true;
   if(m.k==='f')spillVinduer=true;
   if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=synlige().some(spillApent);
-  if(!playing()){
-    if(!spillSjekket&&(!spillForan||!spillVinduer))return;
-    if(spillBak){
-      if(spillerSendt!=='2'){spillerSendt='2';skall('spiller','2')}
-      spillSjekket=true;return
-    }
-    if(!spillSjekket&&!spillerSendt)skall('spiller','')
-  }
-  spillSjekket=true;spillVakt()
+  if(!spillSjekket&&!playing()&&(!spillForan||!spillVinduer))return;
+  spillVakt(spillBak,!spillSjekket);spillSjekket=true
 }
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
