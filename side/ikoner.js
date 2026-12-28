@@ -2,13 +2,14 @@
 const ICO=new Map,GLYPH={Minecraft:['pickaxe','#4c9a3f'],'Counter-Strike 2':['crosshair','#e08a1e'],Valheim:['axe','#3f6fb5'],'Rocket League':['car-front','#2b7de0'],'Stardew Valley':['sprout','#7a5cc4'],'Hades II':['skull','#b8413a'],YouTube:['play','#d8392f'],Claude:['sparkles','#c96f4a'],ChatGPT:['sparkles','#2c9a7a'],Discord:['message-circle','#5865d8'],Spotify:['music','#2fa95a'],Steam:['gamepad-2','#34506e'],Filutforsker:['folder','#d99a2b']};
 const TONE=['#4c7fd0','#8a63c8','#c7772c','#3f9a6c','#bd5277','#4d8f9d','#7d7d88'];
 const farge=n=>TONE[[...n].reduce((a,x)=>(a*31+x.codePointAt())%9973,7)%TONE.length];
-// Ett spill har én farge overalt. Fargene deles ut i den rekkefølgen spillene ble spilt første gang, så et nytt spill eller en farge du velger selv, aldri endrer fargen på et annet, og de første åtte aldri ligner hverandre. Hvit tekst kan leses på alle.
+// Ett spill har én farge overalt. Den deles ut første gang spillet er spilt og lagres i store.apps[spill].sf, plassen i SPFARGE. Da beholder alle fargen sin når et annet spill kommer til, skjules eller slettes, og et spill som får nytt navn, tar den med seg. Den minst brukte fargen deles ut, så de første åtte er alle ulike. Hvit tekst kan leses på alle.
 const SPFARGE=['#3f6fc4','#ad5a10','#1f8058','#b93a7c','#7d50c4','#687106','#0f7b98','#59626e'];
 let spfMinne={t:0};
 function spillFargene(){
   if(bibBuf?.FA)return bibBuf.FA;const nå=Date.now();if(!bibBuf&&spfMinne.s===store&&nå-spfMinne.t>=0&&nå-spfMinne.t<1e3)return spfMinne.M;
   const F=new Map,M=new Map;for(const k in store.days)for(const n in store.days[k]?.a)if(store.days[k].a[n]>0&&(!F.has(n)||k<F.get(n))&&catOf(n)==='Spill')F.set(n,k);
-  [...F].sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0],'en')).forEach(([n],i)=>M.set(n,SPFARGE[i%SPFARGE.length]));
+  const har=n=>{const i=has(store.apps,n)?store.apps[n]?.sf:-1;return Number.isInteger(i)&&i>=0&&i<SPFARGE.length?i:-1},B=SPFARGE.map(()=>0);for(const n in store.apps)if(har(n)>=0)B[har(n)]++;
+  [...F].sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0],'en')).forEach(([n])=>{let i=har(n);if(i<0){i=B.indexOf(Math.min(...B));B[i]++;if(loaded&&!demo&&has(store.apps,n)&&store.apps[n]){store.apps[n].sf=i;dirty=true}}M.set(n,SPFARGE[i])});
   spfMinne={t:nå,s:store,M};if(bibBuf)bibBuf.FA=M;return M;
 }
 const spillfarge=n=>sFarge(n)||(catOf(n)==='Spill'?spillFargene().get(n)||SPFARGE[[...n].reduce((a,x)=>(a*31+x.codePointAt())%9973,7)%SPFARGE.length]:has(GLYPH,n)?GLYPH[n][1]:farge(n));
