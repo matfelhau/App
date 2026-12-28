@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),os=require('os');let ok=0,feil=0;con
 const ID=c=>c.repeat(22);
 (async()=>{
   const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'sk-')),K=[],A=[],P=[],V=[],R=[];let sta=false;let spiller=false,M={s:'ingen'},svar={},nede=false;
-  let TID={takt:1,tikk:10,vent:400,rolig:5,stille:60,vekk:20,venter:80,titt:2};const lag=()=>require('./src/sangko.js')({fs,path,ARTDIR:path.join(DIR,'artister'),ADRESSE:' ( adresse )',tekst:(x,n=120)=>String(x??'').slice(0,n),spiller:()=>spiller,mus:()=>M,apne:async u=>{A.push(u)},trykk:k=>{if(k==='husk'||k==='minimer')return V.push(k);if(k==='pause'){R.push(k);if(!sta){M={...M,s:'pause'}}return}P.push(k)},tid:TID,
+  let TID={takt:1,tikk:10,vent:400,rolig:5,stille:60,vekk:20,venter:80,titt:2,klar:1};const lag=()=>require('./src/sangko.js')({fs,path,ARTDIR:path.join(DIR,'artister'),ADRESSE:' ( adresse )',tekst:(x,n=120)=>String(x??'').slice(0,n),spiller:()=>spiller,mus:()=>M,apne:async u=>{A.push(u)},trykk:k=>{if(k==='husk'||k==='minimer'||k==='vis')return V.push(k);if(k==='pause'){R.push(k);if(!sta){M={...M,s:'pause'}}return}P.push(k)},tid:TID,
     nettJson:async(v,u,ua)=>{const q=new URLSearchParams(u.split('?')[1]);K.push([v,q.get('artist_name'),q.get('release_name'),q.get('track_name'),ua]);if(nede)throw Error('NETT: nett');return[{spotify_track_ids:svar[q.get('artist_name')+'|'+q.get('track_name')]||[]}]}});
   let S=lag();const st=()=>JSON.parse(S.LES['sangko:']()),lenke=x=>S.LES['sanglenke:'](JSON.stringify(x)),gaa=(L,i=0)=>S.SKRIV['sangko:'](JSON.stringify({L,i,id:'l1'})),spill=(t,a,p=0,d=200)=>{M={s:'spiller',t,a,p,d,at:Date.now()}};
   // Oppslaget
@@ -59,5 +59,9 @@ const ID=c=>c.repeat(22);
     await q.LES['sanglenke:'](JSON.stringify(['Ny','Artist']));
     t('nye oppslag kan lagres etterpå',ant===2&&Object.keys(JSON.parse(fs.readFileSync(path.join(ARTDIR,'lenker.json')))).join()==='artist|ny')
   }
+  // Vinduet: får du beskjed om å trykke Play selv, vises Spotify. Ellers legges det ned igjen, også når du velger noe nytt underveis.
+  {const T1=TID,S1=S;await vent(450);TID={...TID,vent:60,kald:60,igjen:20};S=lag();M={s:'ingen'};V.length=0;gaa([['En','A']]);await vent(400);t('kom den ikke i gang, vises Spotify',st().s==='trykk'&&V.join()==='husk,vis',[st().s,V]);
+   V.length=0;gaa([['En','A']]);await vent(20);S.SKRIV['sangko:']('');t('stopper du, legges det ned',V.join()==='husk,minimer',V);V.length=0;gaa([['En','A']]);await vent(20);gaa([['Finnes ikke','A']]);await vent(60);t('et nytt trykk som ikke fører fram, slipper det også',V[0]==='husk'&&V.at(-1)==='minimer',V);
+   V.length=0;spill('Gammel','X');S.SKRIV['spotifyliste:'](ID('Z'));await vent(20);spill('Ny','Y');await vent(30);t('en hel liste: ned når den spiller',V.join()==='husk,minimer',V);V.length=0;S.SKRIV['spotifyliste:'](ID('Z'));await vent(120);t('en hel liste som ikke begynner: vises',V.join()==='husk,vis',V);TID=T1;S=S1}
   S.glem();fs.rmSync(path.join(DIR,'artister'),{recursive:true});t('glemt',S.LES['sanglenker:'](JSON.stringify([['En','A']]))==='[null]');fs.rmSync(DIR,{recursive:true});console.log(`${ok} ok ${feil} feil`);process.exit(feil?1:0)
 })();
