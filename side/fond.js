@@ -4,7 +4,15 @@
 let fnValgt='',fnRed=null,fnAnt=1; // fnRed={id, n, W:{spill: prosent}} mens du lager eller endrer
 const fnEr=g=>typeof g==='string'&&g.startsWith('fond:'),fnAlle=()=>Array.isArray(store.fond)?store.fond:[],fnLev=()=>fnAlle().filter(f=>!f.b),fnFinn=g=>fnAlle().find(f=>'fond:'+f.id===g);
 const fnSum=(K,u,k)=>add(Object.entries(u).map(([g,x])=>x*(k?K.get(g)?.at(-1-k)??10:naa(K,g))));
-function fnKurser(K,n){for(const f of fnAlle())K.set('fond:'+f.id,Array.from({length:n},(_,i)=>{const k=n-1-i,til=+dayAt(k-1);return fnSum(K,(f.S.findLast(s=>s.t<til)||f.S[0]).u,k)}));return K}
+// Dagene til og med i går er ferdige og huskes for hvert fond, til noe i dem er endret (lmHusk i markedet.js byttes da ut). Bare i dag regnes hver gang.
+let ghHusk={h:null,k:'',M:new Map};
+function fnGamle(K,id,merke,lag){
+  if(!K.gml)return lag();if(ghHusk.h!==lmHusk||ghHusk.k!==K.gml)ghHusk={h:lmHusk,k:K.gml,M:new Map};const x=ghHusk.M.get(id);if(x?.merke===merke)return x.v;const v=lag();ghHusk.M.set(id,{merke,v});return v;
+}
+function fnKurser(K,n){
+  const dag=(f,i)=>{const k=n-1-i,til=+dayAt(k-1);return fnSum(K,(f.S.findLast(s=>s.t<til)||f.S[0]).u,k)};
+  for(const f of fnAlle())K.set('fond:'+f.id,[...fnGamle(K,'fond:'+f.id,JSON.stringify(f.S),()=>Array.from({length:n-1},(_,i)=>dag(f,i))),dag(f,n-1)]);return K;
+}
 // Hvor mange prosent hvert spill er av fondet nå, størst først.
 const fnBland=(f,K=kurser())=>{const u=f.S.at(-1).u,s=fnSum(K,u,0);return Object.entries(u).map(([g,x])=>[g,x*naa(K,g)/s*100]).sort((a,b)=>b[1]-a[1])};
 // Hele prosent som alltid blir 100. Den du drar i, får det du sier, og de andre deler resten som før. Hver har minst 1.

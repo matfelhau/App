@@ -101,6 +101,7 @@ document.addEventListener('submit',e=>{
   }else{o.t=Date.now();const k=v==='f'?'kjopved':'selgved';store[k]={...(v==='f'?kjopved():selgved()),[g]:o}}
   kr={v:'r'};if(loaded)save();draw();krTegn();
 });
+document.addEventListener('utbvalg',()=>{if(krAapent())krTegn()});
 const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
   krapne:id=>{const[t,g,o]=auHent(id);if(!o)return krTegn();kr={v:t,g,var:o,o:auKopi(o)};krTegn()},
   krny:k=>{const v=AUNYE.find(x=>x[0]===k)[1],eide=auEide(),g0=aksje&&omsettes(aksje)&&auPrisbar(aksje)?aksje:gameSess().at(-1)?.n||[...kurser().keys()].find(auPrisbar);if(!g0&&v!=='k')return;kr=auSkjemaFor(v,v==='s'?eide.includes(g0)?g0:eide[0]:g0||'*',k);krTegn()},
