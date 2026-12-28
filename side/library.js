@@ -20,11 +20,11 @@ function steamBildet(k,id,slag=''){return bilde(k,async()=>{
   try{const u=await desk.fs.readFile(`steambilde:${id}${slag}`);if(u)return u;if(!/^\d{1,10}$/.test(id))return senere();if(playing()){setTimeout(()=>BIL.delete(k),6e4);return''}return await desk.fs.readFile(`varebilde:${id}${slag}`)||senere()}catch{return senere()}})}
 function spillBilde(x){
   if(!own)return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||bhSkjerm(x);
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||epicBilde(x)||bhSkjerm(x);
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
-function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&bildeSteam(x);return s&&steamBildet(`steam:${s.id}/scene`,s.id,'/scene')||own&&!x.sa&&!egetBilde(x)&&!bildeSteam(x)&&!hoyoBilde(x)&&bhSkjerm(x,true)||spillBilde(x)}
+function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&bildeSteam(x);return s&&steamBildet(`steam:${s.id}/scene`,s.id,'/scene')||own&&!x.sa&&!egetBilde(x)&&!bildeSteam(x)&&!hoyoBilde(x)&&!epicBilde(x)&&bhSkjerm(x,true)||spillBilde(x)}
 // Fargen hentes fra ikonet, og gjøres så mørk at hvit tekst alltid kan leses.
 const TON=new Map;
 function spillTone(x){
@@ -81,10 +81,12 @@ function velgBilde(x,etter){
   const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
   f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture MAYA can read.')}};f.click();
 }
+// Velges to bilder raskt etter hverandre, gjelder det siste, uansett hvilken fil som er skrevet først. EBSATT er nummeret på det siste valget som er tatt i bruk, også når bildet er tatt bort.
+let ebNr=0;const EBSATT=new Map,tomFil=n=>desk.fs.writeFile(`${DIR}/${n}`,'','utf8').catch(()=>{}),utenEget=x=>{EBSATT.set(x.id,++ebNr);const f=egetBilde(x);if(!f)return false;store.bilder=utenNavn(store.bilder,x);tomFil(f);return true};
 async function settSpillbilde(x,u){
-  try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
+  const nr=++ebNr,S=store;try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
-    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
+    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');if(store!==S||nr<EBSATT.get(x.id)){tomFil(n);return false}EBSATT.set(x.id,nr);const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)tomFil(gml);save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
 }
 // Den samme menyen på alle spill og programmer, uansett hvilken side de står på.
 function menyValg(x,rad=[]){
@@ -128,6 +130,6 @@ const BDO={
   sfane:k=>{sfane=k;koInne=false;stedAapen='';if(koVis!==uvFast){koVis=uvFast;kalNullstill()}try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
-  bbildevekk:id=>{const x=finnSpill(id),f=x&&egetBilde(x);if(!f)return;store.bilder=utenNavn(store.bilder,x);store.bildeform=utenNavn(store.bildeform,x);desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{});save();draw()},
+  bbildevekk:id=>{const x=finnSpill(id);if(!x||!utenEget(x))return;store.bildeform=utenNavn(store.bildeform,x);save();draw()},
   bskjul:n=>{store.skjulte=[...new Set([...(store.skjulte||[]),n])];undone=()=>store.skjulte=store.skjulte.filter(x=>x!==n);save();draw();say(`${n} is hidden from Games. Find it again in Settings.`,true)},
   bvis:n=>{store.skjulte=(store.skjulte||[]).filter(x=>x!==n);save();draw()}};

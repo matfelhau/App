@@ -4,7 +4,7 @@
 const MUFANER={muover:'Overview',muart:'Artists',musang:'Songs',musjang:'Genres',muhist:'History',mulister:'Playlists'},MSFULL=30,MSPER={uke:'Week',mnd:'Month',aar:'Year',alt:'All'},MSVIS=50;
 let muFane='muover',msPer='mnd',msBak=0,msAntall=1,msDag='';
 const msFarge=['light-dark(#257de0,#338ced)','light-dark(#f47230,#e76624)','light-dark(#00b894,#00a888)','light-dark(#f2a600,#d28e05)','light-dark(#ee7fac,#e24d8b)','light-dark(#008a17,#0aac23)','light-dark(#6a4ce2,#9887ef)','light-dark(#ec4647,#eb6263)'],MSREST='light-dark(#a3a3ab,#6d6d77)';
-const msTall=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h},artFarge=k=>msFarge[msTall(k)%msFarge.length],artAdr=a=>'#musikk/'+encodeURIComponent(a);
+const msTall=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h},artFarge=k=>msFarge[msTall(k)%msFarge.length],artAdr=a=>'#musikk/'+encodeURIComponent(lyHel(a));
 /* ---------- Tallene ---------- */
 // Alle avspillingene, eldst først, med dagen og nøkkelen til artisten. Huskes til en ny sang eller en ny dag kommer til.
 let msHusk=[null,'',null];
@@ -117,13 +117,14 @@ function msSanger(p,P){
 }
 // Andelen hver sjanger har av hver måned, som bånd som følger hverandre.
 function sjBaand(p,P,G,f){
-  const L=msPunkter(p,'aar').filter(x=>x.k>=p.f.slice(0,7));if(L.length<3)return'';const N=G.L.slice(0,7).map(x=>x.g),D=L.map(l=>{const S=sjSum(P.filter(x=>x.k.startsWith(l.k)));return S.kjent?[...N.map(g=>(S.L.find(x=>x.g===g)?.m||0)/S.kjent),add(S.L.filter(x=>!N.includes(x.g)).map(x=>x.m))/S.kjent]:null}),I=D.map((d,i)=>d?i:-1).filter(i=>i>=0);if(I.length<3)return'';
+  const L=msPunkter(p,'aar').filter(x=>x.k>=p.f.slice(0,7));if(L.length<3)return'';const N=G.L.slice(0,7).map(x=>x.g),M=Map.groupBy(P,x=>x.k.slice(0,7)),D=L.map(l=>{const S=sjSum(M.get(l.k)||[]);return S.kjent?[...N.map(g=>(S.L.find(x=>x.g===g)?.m||0)/S.kjent),add(S.L.filter(x=>!N.includes(x.g)).map(x=>x.m))/S.kjent]:null}),I=D.map((d,i)=>d?i:-1).filter(i=>i>=0);if(I.length<3)return'';
   const x=i=>i/(L.length-1)*100,navn=[...N,''];let under=I.map(()=>0);const B=navn.map((g,j)=>{const over=I.map((i,n)=>under[n]+D[i][j]),pkt=A=>A.map((v,n)=>[x(I[n]),100-v*100]),ned=curve(pkt(under).reverse()),h=over.some((v,n)=>v>under[n]+1e-6)?`<path style="fill:${g?f(g):MSREST}" d="${curve(pkt(over))}L${ned.slice(1)}Z"/>`:'';under=over;return h}).join('');
   return`<section>${hdr('How your taste moved','')}<div class="mqv"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${B}</svg>${L.map((l,i)=>`<u style="left:${x(i)}%;width:${100/L.length}%" tabindex="0" role="img" data-tip="${esc([l.full,...(D[i]?navn.map((g,j)=>[g,D[i][j]]).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]).map(q=>`${q[0]?sjNavn(q[0]):'Other genres'}\t${Math.round(q[1]*100)}%`):['No music'])].join('\n'))}"><s>${l.l}</s></u>`).join('')}</div></section>`;
 }
 function msSjangrer(p,P){
   const G=sjSum(P),f=sjFarger();if(G.kjent<60)return`<section>${sjVenter(P)}</section>`;const flere=until(p.b)-until(p.a)>62,navn=new Map(P.map(x=>[x.ar,x.a]));
-  const best=g=>{const M=new Map,A=new Map;for(const x of P){const s=sjFor(x.ar)[0],m=x.k.slice(0,7);if(!s)continue;A.set(m,(A.get(m)||0)+x.m);if(s===g)M.set(m,(M.get(m)||0)+x.m)}const[m,v]=[...M].map(([m,v])=>[m,v/A.get(m)]).sort((a,b)=>b[1]-a[1])[0];return`Biggest in ${fmt(from(m+'-01'),{month:'long'})}, ${Math.round(v*100)}%`};
+  const A=new Map,SM=new Map;if(flere)for(const x of P){const s=sjFor(x.ar)[0],m=x.k.slice(0,7);if(!s)continue;A.set(m,(A.get(m)||0)+x.m);const M=SM.get(s)||new Map;M.set(m,(M.get(m)||0)+x.m);SM.set(s,M)}
+  const best=g=>{const[m,v]=[...SM.get(g)].map(([m,v])=>[m,v/A.get(m)]).sort((a,b)=>b[1]-a[1])[0];return`Biggest in ${fmt(from(m+'-01'),{month:'long'})}, ${Math.round(v*100)}%`};
   return(flere?sjBaand(p,P,G,f):'')+`<section>${hdr('All genres','')}${msListe(G.L.map(x=>`<li class="sj"><i class="mqp" style="--f:${f(x.g)}"></i><div><b>${esc(sjNavn(x.g))}</b></div><span class="sja">${rank(x.A).slice(0,2).map(([k])=>`<a href="${artAdr(navn.get(k))}">${artBolge(k)}<span class="el">${esc(navn.get(k))}</span></a>`).join('')}</span><span class="m sjb">${flere?best(x.g):fl(x.A.size,'artist')}</span><span>${msTid(x.m)}</span><span class="mqf m">${msPst(x.m,G.kjent)}</span></li>`))}</section>`;
 }
 /* ---------- Den første uka ---------- */

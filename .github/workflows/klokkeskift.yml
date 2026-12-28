@@ -1,0 +1,31 @@
+name: Klokkeskift
+# Hele MAYA på Windows nettene klokka stilles i 2027, og med ny tidssone midt i en kveld. Kjøres bare fra grenen til Game Market, så den aldri står foran en utgave.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-kezdl3']
+    paths: ['.github/workflows/klokkeskift.yml', 'program/nyttaar-test.js']
+permissions:
+  contents: read
+concurrency: { group: klokkeskift, cancel-in-progress: true }
+jobs:
+  windows:
+    strategy: { fail-fast: false, matrix: { del: [vaar, host, reise] } }
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci && node node_modules/electron/install.js
+        shell: bash
+      - run: npm i --no-save playwright
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - name: Norsk tid, og ingen som stiller klokken tilbake
+        shell: powershell
+        run: |
+          tzutil /s 'W. Europe Standard Time'
+          foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
+          Get-Date
+      - run: node nyttaar-test.js ${{ matrix.del }}
