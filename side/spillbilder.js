@@ -27,7 +27,7 @@ let skGang=0; // går bare mens siden for et spill er åpen
 // Settes inn etter hver tegning, så bildet ikke forsvinner når tallene på siden er nye.
 function settSkift(){
   sgFolger?.disconnect();clearInterval(skGang);if(page!=='spill'||!sideNavn){SKB.clear();skNaa=null;return}
-  const he=document.querySelector('#view .hs>.he'),fl=$('sgfl');if(fl&&he){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(he)}
+  sgMndSynlig();const he=document.querySelector('#view .hs>.he'),fl=$('sgfl'),maal=he||document.querySelector('.sgfa');if(fl&&maal){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(maal)}
   if(he&&document.querySelector('.sgst')){skVis(false);skGang=setInterval(skNeste,1e3)}
 }
 async function skVis(myk=true){
