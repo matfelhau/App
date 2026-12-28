@@ -1769,3 +1769,9 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 /* Typen i tabellen uten farge bak. Fargen kommer i listen når den er åpen. */
 #pgl>.empty{padding-inline:22px}#pgl .pct select.st{background:none;padding-left:0;color:var(--ink2,inherit);font-weight:400}
 :is(#tip,#titt) .pekb-n b{display:flex;align-items:center;gap:4px;min-width:0}:is(#tip,#titt) .pekb-n b span.el:not(.app){color:inherit;font-size:inherit}:is(#tip,#titt) .pekb-n b svg.i{width:15px;height:15px;flex:none;color:var(--mut)}:is(#tip,#titt).inne .pekb-n b svg.i{color:inherit}
+/* Toppen på en artist, et album, en sang og en spilleliste når vinduet er halvstort: navnet får plassen, og ord deles ikke. */
+#view .snh .snhn h1{overflow-wrap:break-word}
+@media(min-width:901px) and (max-width:1240px){.snh{gap:24px}.snh>.mqb,.snol .mqb,.snh .lstb.stor{width:150px;height:150px}.snh.art .snft.tom{flex-basis:200px}.snh .snft.tom .mqb{width:150px;height:150px}#view .snh .snhn h1{font-size:34px;line-height:40px}#view .snh .snhn h1.lang{font-size:28px;line-height:34px}.snh .snp{flex-direction:column;align-items:flex-end;text-align:right;gap:10px}.snh .snp>b{font-size:80px;line-height:60px}.snh .snp:not(.p1,.p2,.p3)>b{font-size:60px;line-height:46px}.snh .snp>div{max-width:150px}}
+@media(max-width:1100px){.aiph{flex-wrap:wrap}.aiph>div{flex:1 1 calc(100% - 60px)}}
+@container(min-width:90px){.pkb>span{flex-wrap:nowrap}.pkb b{min-width:0;overflow:hidden;text-overflow:ellipsis}}.pkd{container-type:inline-size}
+@media(max-width:600px){.lstl .lsnr>.lspk{width:22px}.mqper>.ss{flex:1 0 100%}.mqper>.ss button{flex:1}.aisu li:has(>.bar){grid-template-columns:96px minmax(0,1fr) auto}.aisu li>span:last-child{white-space:nowrap}}

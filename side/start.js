@@ -3,7 +3,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const NFO=[],FMO=new Map,nf=(x,d=0)=>(NFO[d]||=new Intl.NumberFormat('en-GB',{maximumFractionDigits:d})).format(x);
 const fmt=(t,o)=>{const D=new Date(t);if(isNaN(D))return'Invalid Date';const n=D.getTimezoneOffset()+(o?JSON.stringify(o):'');let f=FMO.get(n);if(!f)FMO.set(n,f=new Intl.DateTimeFormat('en-GB',o));return f.format(D).replace(/\bSept\b/,'Sep')};
 const SH={day:'numeric',month:'short'},add=a=>a.reduce((x,y)=>x+y,0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const dur=m=>{m=Math.floor(m+.05);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} h${q&&h<100?` ${q} min`:''}`:`${q} min`};
+// Minuttene slik de står på skjermen. Forskjellen mellom to tall regnes av disse, så det stemmer med det du ser.
+const visMin=m=>Math.floor(m+.05),visDiff=(m,w)=>visMin(m)-visMin(w);
+const dur=m=>{m=visMin(m);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} h${q&&h<100?` ${q} min`:''}`:`${q} min`};
 const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k)},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
 // Datoene slås opp mange tusen ganger når siden tegnes, og er de samme hele dagen. De huskes til midnatt.
 // Bytter PC-en tidssone, er det kanskje en annen dag, så det sjekkes hvert sekund.
