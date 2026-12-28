@@ -50,7 +50,15 @@ function krigPrøve(K){
       for(const w of [1400,1000,900,640,420]){
         await p.setViewportSize({width:w,height:w<700?1760:1590});await velg(27);
         a.ok(await p.evaluate(()=>{const el=document.querySelector('.twside'),c=document.getElementById('twoy');return el.scrollWidth<=el.clientWidth+1&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0}),String(w));
+        a.match(await p.locator('.twt .tned').first().innerText(),/^−[0-9]+$/);
         if(w===420){
+          const mål=await p.evaluate(()=>{
+            const kort=[...document.querySelectorAll('.twland')],rad=document.querySelector('.twk>div');
+            const ikoner=[...rad.querySelectorAll('.twmat>span')].filter(e=>e.offsetWidth);
+            return [ikoner.length,ikoner[0].getBoundingClientRect().left-rad.querySelector('b').getBoundingClientRect().right,
+              kort.every(e=>e.getBoundingClientRect().top>e.parentElement.getBoundingClientRect().top&&e.scrollWidth<=e.clientWidth+1)];
+          });
+          a.deepEqual(mål,[4,10,true]);
           const y=await p.locator('.twf article>div .el').evaluateAll(L=>L.map(e=>e.getBoundingClientRect().y));
           a.equal(y.length,3);a.ok(Math.max(...y)-Math.min(...y)<1);
         }

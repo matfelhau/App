@@ -64,11 +64,11 @@ function krigInnhold(){
   const B=A.map(j=>`<span class="twp ${d.sterk[j]?'':'sov'}" data-land="${j}" style="--f:${d.F[j]};--z:${Math.min(58,32+Math.max(0,d.land[j]-17)*.34)}px">${ico(navn[j])}</span>`).join('');
   const rad=j=>{
     const q=d.land[j]-L[i-1].land[j];
-    return `<div style="--f:${d.F[j]}">${ico(navn[j])}<span><b>${d.land[j]}</b>${q?`<em class="${q>0?'tupp':'tned'}">${q>0?'+':''}${q}</em>`:''}<small>${krigNavn(navn[j])}${j===leder&&d.sterk[j]?krigKrone:''}</small>${alle?`<small>Last played ${krigSist(d,j)}</small>`:''}</span></div>`;
+    return `<div style="--f:${d.F[j]}">${ico(navn[j])}<span><b>${d.land[j]}</b>${q?`<em class="${q>0?'tupp':'tned'}">${q>0?'+':'−'}${Math.abs(q)}</em>`:''}<small>${krigNavn(navn[j])}${j===leder&&d.sterk[j]?krigKrone:''}</small>${alle?`<small>Last played ${krigSist(d,j)}</small>`:''}</span></div>`;
   };
   const tatt=navn.map((_,j)=>j).filter(j=>navn[j]&&d.tatt[j].length).sort((a,b)=>d.tatt[b].length-d.tatt[a].length).slice(0,5);
   const spist=tatt.map(j=>`<div>${ico(navn[j])}<span class="el">${krigNavn(navn[j])}</span><b>${d.tatt[j].length}</b><span class="twmat">${d.tatt[j].slice(-6).map(k=>`<span title="${krigNavn(navn[k])}" aria-label="${krigNavn(navn[k])}">${ico(navn[k])}</span>`).join('')}</span></div>`).join('');
-  const hist=r.hist.slice(-3).reverse().map((x,j)=>`<article><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}, ${x.land[x.vinner]} land</small></span></div></article>`).join('');
+  const hist=r.hist.slice(-3).reverse().map((x,j)=>`<article><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}<span class="twland">${x.land[x.vinner]} land</span></small></span></div></article>`).join('');
   const dato=i+' '+M,bilde=seier&&spillBilde(medNavn(seier));
   return `<div class="twkart"><canvas id="twoy" aria-label="${dato}, ${A.length} games left. ${A.map(j=>krigNavn(navn[j])+': '+d.land[j]).join(', ')}"></canvas>
     <h2>${M} war</h2>${B}
