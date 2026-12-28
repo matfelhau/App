@@ -34,11 +34,13 @@ function aiTaTelling(o){
   // Grensen settes én gang: den første dagen MAYA selv målte når øktene jobbet. Dagene før den hentes, dagene etter er MAYA sine egne.
   const til=F?.til||Object.keys(store.days).filter(n=>Object.keys(store.days[n]?.akt||{}).length).sort()[0]||key(Date.now());
   for(const x of o.L||[]){if(!/^[cx][0-9a-f]{12}$/.test(x?.id)||!loggObj(x.D))continue;for(const n of Object.keys(x.D).sort().reverse()){const r=x.D[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!Array.isArray(r)||!Array.isArray(r[0])||r[0].length%2||!r[0].every(nr)||!Array.isArray(r[1])||r[1].length!==3||![...r[1],...r.slice(2,7)].every(nr)||r.length<7||r.length>8)continue;
-    const aj=aiMerRen(r[7]),ax=[...r[1],r[2],r[3],r[4]],slettD=store.aislett?.[x.id[0]];let d;if(slettD&&n<key(slettD))continue;
+    const aj=aiMerRen(r[7]),ax=[...r[1],r[2],r[3],r[4]],slettD=store.aislett?.[x.id[0]];let d;if(slettD&&n<key(slettD))continue;const alene=!r[0].length&&ax.some(v=>v>0);
     if(n>=til){d=store.days[n];if(!d?.ak||!has(d.ak,x.id)){d=aiDagFor(x,n,r);if(d)endret=true;
       // Er økta så ny at målingen ikke har sett den ennå, leses loggen en gang til.
       else{if(r[6]>Math.max(aiSlettT(x.id),Date.now()-13*864e5)&&!aiKjentFra(x.id,n))o.vent=true;continue}}}
-    else if(!ny){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
+    else if(!ny&&!(alene&&F?.d&&!store.aiforav&&Object.values(F.d).some(d=>has(d.ak||{},x.id)))){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
+    // En dag med bare én melding har ingen tid, men tokens. Var den ikke hentet før, tas den med når økta er kjent fra en annen dag.
+    else if(alene&&F?.d?.[n]?.ak&&has(F.d[n].ak,x.id))d=F.d[n]
     else{
       // Ved ny innlesing etter midnatt kan også selve slettedagen ha blitt en gammel dag.
       let L=r[0],start=r[5];
@@ -48,7 +50,7 @@ function aiTaTelling(o){
         if(r[6]<=slettD||!etter.length)continue;
         L=etter;start=Math.max(slettD,start);endret=true;
       }
-      if(!L.length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),start,r[6]];d.akt[x.id]=L}
+      if(!L.length&&!alene)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),start,r[6]];d.akt[x.id]=L}
     const g=d.ax?.[x.id];if(g&&(x.kuttet&&g[0]>=ax[0]||ax[0]<g[0]))continue; // en logg vokser bare, så et lavere tall betyr at noe av den er slettet
     if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
     if(aj&&(!slettD||n!==key(slettD))&&JSON.stringify(d.aj?.[x.id])!==JSON.stringify(aj)){(d.aj||={})[x.id]=aj;endret=true}if(n>=til&&aiFraLogg(d,x.id,r[0],n))endret=true}}
@@ -71,7 +73,9 @@ async function aiTell(){
   // Dagene før midnatt som manglet, hentes én gang fra loggene som finnes (store.ailogg4).
   if(!store.ailogg4){store.ailogg4=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
   // Meldinger med bilder, logger over 120 MB og økter med flere enn 500 agenter ble telt for lavt. De leses én gang til (store.ailogg5).
-  if(!store.ailogg5){store.ailogg5=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
+  if(!store.ailogg5){store.ailogg5=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
+  // Dager der økta bare hadde én melding, manglet. De hentes én gang fra loggene som finnes (store.ailogg6).
+  if(!store.ailogg6){store.ailogg6=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
   try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')+soneListe()));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
   // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.
   // Flere valg mens vi ventet trenger bare én lesing fra starten.
