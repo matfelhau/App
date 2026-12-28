@@ -4,7 +4,7 @@
 // Settes til false for å skjule alt av Torn. Da spørres heller ingenting.
 const TNKLAR=true;let tnHar=null,tnInfo={},tnD=null,tnFeil='',tnHenter=false,tnNeste=0,tnTry=0,tnSist=0;
 const TNBAR=[['e','Energy','zap','or'],['n','Nerve','flame','ro'],['h','Happy','sun','gr'],['l','Life','heart','bl']],TNAV=new Set(['h','booster','medical']),TNSI=[['land','Landed','When you arrive, and what is full when you get home'],['oc','Organized crime','When your OC is ready'],['drug','Drug cooldown','When it is over'],['booster','Booster cooldown','When it is over'],['medical','Medical cooldown','When it is over']],TNCD=[['drug','d'],['booster','b'],['medical','m']];
-const TNFEIL={form:'That doesn’t look like a Torn key. It is 16 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Torn doesn’t accept this key. Make a new one on Torn and connect again.',nivaa:'This key can’t see your bars. Make a Minimal key, or a custom key with the choices MAYA lists.',full:'This is a Full Access key, and MAYA should not have one. Make a Minimal key instead.',nett:'Could not reach Torn.',svar:'Torn didn’t answer the way it should.',mange:'Your tools have asked Torn too often. MAYA waits a little.',stengt:'Torn’s API is closed right now.',fengsel:'The key doesn’t work while you are in federal jail.',borte:'Torn has turned the key off because you haven’t been online for a while. Sign in on Torn.',pause:'You have paused this key on Torn.',mangler:'Connect Torn first.'};
+const TNFEIL={form:'That doesn’t look like a Torn key. It is 16 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Torn doesn’t accept this key. Make a new one on Torn and connect again.',nivaa:'This key can’t see your bars. Make a Minimal key, or a custom key with the choices MAYA lists.',full:'This is a Full Access key, and MAYA should not have one. Make a Minimal key instead.',nett:'Could not reach Torn.',svar:'Torn didn’t answer the way it should.',mange:'Your tools have asked Torn too often. MAYA waits a little.',stengt:'Torn’s API is closed right now.',fengsel:'The key doesn’t work while you are in federal jail.',borte:'Torn has turned the key off because you haven’t been online for a while. Sign in on Torn.',pause:'You have paused this key on Torn.',mangler:'Connect Torn first.',laast:'Windows couldn’t unlock your Torn key. MAYA tries again soon.'};
 const tnKode=e=>/TORN: (\w+)/.exec(e?.message||'')?.[1]||'svar',tnVis=x=>x[0]!=='torn'||!!tnHar,tnS=()=>store.torn||{},tnPaa=k=>{const a=tnS().av;return has(a||{},k)?!a[k]:!TNAV.has(k)};
 function renskTorn(s){
   if(s.torn===undefined)return;const o=obj2(s.torn),K=[...TNBAR,...TNSI].map(x=>x[0]),m=o.m&&typeof o.m==='object'&&!Array.isArray(o.m)?o.m:undefined;
@@ -16,7 +16,7 @@ function tnNaar(b,x,t){const[c,,inn,hver,tikk]=b;if(c>=x)return t;if(!(inn>0&&hv
 function tnEst(d,nå=Date.now()){
   const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:Math.ceil(m*(tnS().naar?.[k]||100)/100),full:tnNaar(b,m,d.t)}}
   const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':r.til,C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
-  const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
+  const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
 }
 /* ---------- Beskjedene ---------- */
 // Er du borte, venter barene til du er hjemme, for der ute får du ikke brukt dem. Hvert varsel kommer én gang, og er klart igjen når tallet har vært under.
@@ -24,10 +24,10 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
   const F=tnS().m,M=structuredClone(F||{}),S=[],full=[],si=(k,x)=>{if(tnPaa(k))S.push(x)};
   for(const[k,n]of TNBAR){const b=E.B[k];if(!b)continue;if(b.c<b.x)delete M[k];else if(!M[k]&&E.hjemme){M[k]=1;if(F&&tnPaa(k))full.push([k,n,b])}}
   const tekst=()=>{const L=full.map(([,n],i)=>i?n.toLowerCase():n),alle=full.every(([,,b])=>b.c>=b.m);return`${ogListe(L)} ${full.length>1?'are':'is'} ${alle?'full':full.length>1?'ready':`at ${nf(full[0][2].c)}`}`};
-  let hjem=false;if(E.flyr)M.fly=[E.sted,Math.round(E.an/6e4)*6e4];else if(M.fly){const[til,an]=M.fly;delete M.fly;if(F&&nå-an<18e5&&til===E.sted){if(til==='Torn'){hjem=tnPaa('land');if(hjem)S.push({id:'land',T:'You are back in Torn',s:full.length?tekst():''})}else si('land',{id:'land',T:`You have landed in ${tnI(til)}`,s:''})}}
+  let hjem=false;if(E.flyr)M.fly=[E.sted,Math.round(E.an/6e4)*6e4];else if(M.fly){const[til,an]=M.fly;delete M.fly;if(F&&E.harR&&nå-an<18e5&&til===E.sted){if(til==='Torn'){hjem=tnPaa('land');if(hjem)S.push({id:'land',T:'You are back in Torn',s:full.length?tekst():''})}else si('land',{id:'land',T:`You have landed in ${tnI(til)}`,s:''})}}
   if(full.length&&!hjem)S.push({id:'bar-'+full.map(x=>x[0]).join(''),T:tekst(),s:full.map(([,n,b])=>`${n} ${nf(b.c)} of ${nf(b.m)}`).join(', ')});
   if(E.ocKlar){if(M.oc!==E.o.id){M.oc=E.o.id;if(F)si('oc',{id:'oc',T:'Your organized crime is ready',s:E.o.n+(E.hjemme?'':', and you are not in Torn')})}}else if(E.o?.id!==M.oc)delete M.oc;
-  for(const[k,c]of TNCD)if(E.C[c]>0)M[k]=1;else if(M[k]){delete M[k];if(F)si(k,{id:k,T:`Your ${k} cooldown is over`,s:''})}
+  for(const[k,c]of TNCD)if(E.C[c]>0)M[k]=1;else if(M[k]){delete M[k];if(F&&E.harC)si(k,{id:k,T:`Your ${k} cooldown is over`,s:''})}
   if(prøv)return JSON.stringify(M)!==JSON.stringify(F||{});
   varselBorte(i=>{const m=/^torn-bar-([enhl]+)-/.exec(i);return m&&![...m[1]].some(k=>M[k])});
   if(!F||JSON.stringify(M)!==JSON.stringify(F)){store.torn={...tnS(),m:M};dirty=true}
@@ -35,14 +35,20 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
 }
 const tnI=l=>/^(United Kingdom|UAE|Cayman Islands)$/.test(l)?'the '+l:l;
 /* ---------- Henting ---------- */
+// Slutter nøkkelen å virke, kommer det ingen flere beskjeder. Da sier MAYA fra om det, én gang.
+function tnMistet(k){if(!(store.varsler||[]).some(v=>v.id==='torn-nokkel'))varsle('torn',{id:'torn-nokkel',T:'MAYA can’t read your numbers from Torn',s:k==='nivaa'?'The key can’t see your bars any more. Connect a new one.':'Torn doesn’t accept the key any more. Connect a new one.',k:['Show','#torn']});if(k!=='nivaa'){tnHar=false;tnD=null;tnFeil=k}}
+// Uten nett spørres det oftere enn når Torn selv ber om ro. Kommer nettet tilbake, spørres det med en gang.
+const tnPause=k=>['borte','pause','fengsel'].includes(k)?36e5:Math.min(k==='nett'?3e5:18e5,6e4*2**Math.min(tnTry,9));addEventListener('online',()=>{if(tnHar&&tnFeil==='nett'){tnNeste=0;tnTikk()}});
 // Hvert minutt når siden er åpen, ellers hvert femte. Er noe på vei til å bli klart, spørres det én gang til først, så du ikke får beskjed om energy du nettopp brukte.
 async function tnHent(){
-  if(tnHenter||!tnHar)return;tnHenter=true;try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar)return;tnD=d;tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;tnSjekk(tnEst(d))}
-  catch(e){const k=tnKode(e);if(k!=='spill'&&k!=='vent'){tnFeil=k;tnTry++;tnNeste=Date.now()+(['borte','pause','fengsel'].includes(k)?36e5:Math.min(18e5,6e4*2**tnTry));if(k==='nokkel'||k==='mangler'){tnHar=false;tnD=null}}}
+  if(tnHenter||!tnHar)return;tnHenter=true;const info=tnInfo; // er nøkkelen byttet eller fjernet imens, gjelder ikke svaret
+  try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;varselBorte(i=>i==='torn-nokkel');tnSjekk(tnEst(d));
+    if(Array.isArray(d.v)&&d.v.join()!==(tnInfo.v||[]).join()){const v=await desk.fs.readFile('torninfo:','utf8').catch(()=>'');if(v&&info===tnInfo)tnInfo=JSON.parse(v)}}
+  catch(e){const k=tnKode(e);if(info!==tnInfo)return;if(k==='spill')tnNeste=Date.now()+3e4;else if(k!=='vent'){tnFeil=k;tnTry++;tnNeste=Date.now()+tnPause(k);if(k==='nokkel'||k==='nivaa')tnMistet(k);else if(k==='mangler'){tnHar=false;tnD=null}}}
   finally{tnHenter=false}if(page==='torn')soft();
 }
 function tnTikk(){
-  if(!TNKLAR||demo||!own||!loaded)return;if(tnHar===null){tnHar=false;desk.fs.readFile('torninfo:','utf8').then(v=>{tnHar=!!v;tnInfo=v?JSON.parse(v):{};if(tnHar){tnHent();soft()}}).catch(e=>{tnFeil=tnKode(e)});return}
+  if(!TNKLAR||demo||!own||!loaded)return;if(Math.abs(tnNeste-Date.now())>37e5)tnNeste=0;if(tnHar===null){if(Date.now()<tnNeste)return;tnHar=false;desk.fs.readFile('torninfo:','utf8').then(v=>{tnHar=!!v;tnFeil='';tnTry=0;tnInfo=v?JSON.parse(v):{};if(tnHar){tnHent();soft()}}).catch(e=>{tnFeil=tnKode(e);if(tnFeil==='laast'){tnTry++;tnNeste=Date.now()+tnPause('nett');tnHar=null}});return}
   if(!tnHar)return;if(page==='torn'&&tnD)tnGraf();const nå=Date.now(),alder=tnD?Math.abs(nå-tnSist):Infinity;if(playing()){if(tnD)tnSjekk(tnEst(tnD));return}
   if(nå>=tnNeste&&(alder>=(page==='torn'?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else if(page==='torn')soft();
 }
@@ -53,7 +59,7 @@ function tnSkjema(){
   if(demo||!own)return say('Available in the app on your PC.');
   $('dlg').innerHTML=`<form id="tnf" class="stf"><h2>Connect Torn</h2><p class="m">MAYA reads your numbers from Torn’s own API and tells you when something is ready. It never does anything in the game.</p><ol><li><div><b>Make a key</b><span class="m">On Torn, open Settings and then API Keys. A Minimal key gives everything but money, points and battle stats. For those too, make a custom key with these under User: bars, cooldowns, travel, organizedcrime, refills, basic, merits, workstats, personalstats, money and battlestats. Add items under Torn to get item names suggested.</span></div><button type="button" class="bt" data-do="tnapne">Open Torn</button></li><li><div><b>Paste it here</b><input class="in" id="tnk" type="password" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Torn key" required></div></li></ol><dl class="tnv">${[['Data storage','Only on this PC, until you remove the key'],['Data sharing','Nobody'],['Purpose','Your own status and notifications'],['Key storage','Encrypted on this PC, used only to ask Torn, not shared'],['Key access','Minimal, or custom with the choices above']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="fm" id="tne" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="tng">Connect</button></div></form>`;
   $('tnf').onsubmit=async e=>{e.preventDefault();const i=$('tnk'),k=i.value.trim(),g=$('tng');$('tne').hidden=true;g.disabled=true;g.textContent='Asking Torn …';
-    try{await desk.fs.writeFile('tornnokkel:',k,'utf8');i.value='';tnInfo=JSON.parse(await desk.fs.readFile('torninfo:','utf8')||'{}');tnHar=true;tnFeil='';tnD=null;tnG={};tnNeste=tnTry=0;if(store.torn)delete store.torn.m;if($('tnf'))$('dlg').close();draw();say('Torn is connected.');tnHent()}
+    try{await desk.fs.writeFile('tornnokkel:',k,'utf8');i.value='';tnInfo=JSON.parse(await desk.fs.readFile('torninfo:','utf8')||'{}');tnHar=true;tnFeil='';tnD=null;tnG={};tnNeste=tnTry=0;if(store.torn)delete store.torn.m;varselBorte(i=>i==='torn-nokkel');if($('tnf'))$('dlg').close();draw();say('Torn is connected.');tnHent()}
     catch(x){if(!$('tne'))return;$('tne').hidden=false;$('tne').textContent=TNFEIL[tnKode(x)];g.disabled=false;g.textContent='Connect'}};
   if(!$('dlg').open)$('dlg').showModal();
 }
@@ -95,8 +101,8 @@ function tnTid(E,nå){
 // tnG[dager]={t, d: [[dagen, {networth, strength …}]], feil}. Hentes bare når siden er åpen, og ligger i minnet. Programmet husker punktene i sin egen fil, så hvert punkt hentes én gang.
 let tnG={},tnGH=false;const tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
 async function tnGraf(){
-  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||!tnInfo.h||!tnVilGraf()||playing()||g&&Date.now()-g.t<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
-  try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo)tnG[k]={t:Date.now(),d:g?.d||[],feil:tnKode(e)}}finally{tnGH=false}if(page==='torn')soft();
+  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Date.now()-g.t<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
+  try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:g?.d||[],feil:f};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
 }
 function tnGrafPanel(tittel,S,naa,penger){
   const P=(tnG[tnDager()]?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
@@ -141,7 +147,7 @@ const tnHentVarer=async()=>{if(tnVarer||!tnInfo.i||playing())return;tnVarer=[];t
 document.addEventListener('focusin',e=>{if(e.target.id==='tnsok')tnHentVarer()});document.addEventListener('input',e=>{if(e.target.id==='tnsok')tnSok=e.target.value});document.addEventListener('submit',e=>{if(e.target.id==='tnsf'){e.preventDefault();tnFinn($('tnsok').value)}});
 function tnSide(){
   const inn=`<a class="bt" href="#innstillinger" data-del="Torn">${ic('settings')}Settings</a><button class="bt" data-do="tnapne">${ic('arrow-up-right')}Open Torn</button>`;
-  if(!tnHar)return['Torn','Energy, nerve, travel and more from the browser game.','',`<section>${tomSide('swords','Connect Torn',tnFeil==='nokkel'?TNFEIL.nokkel:'See your energy, nerve and travel here, and get told when something is ready. You connect in Settings.','<a class="bt bk" href="#innstillinger" data-del="Connections">Open Settings</a>')}</section>`];
+  if(!tnHar)return['Torn','Energy, nerve, travel and more from the browser game.','',`<section>${tomSide('swords','Connect Torn',tnFeil==='nokkel'||tnFeil==='laast'?TNFEIL[tnFeil]:'See your energy, nerve and travel here, and get told when something is ready. You connect in Settings.','<a class="bt bk" href="#innstillinger" data-del="Connections">Open Settings</a>')}</section>`];
   if(!tnD)return['Torn',maa(tnFeil?TNFEIL[tnFeil]:'Asking Torn …'),inn+(tnFeil?'<button class="bt bk" data-do="tnigjen">Try again</button>':''),`<section>${empty(tnFeil?'Your numbers show up when Torn answers.':'Waiting for the first numbers.')}</section>`];
   const nå=Date.now(),D=tnD,E=tnEst(D,nå),H=E.flyr?E.sted==='Torn'?'On your way home':`Flying to ${tnI(E.sted)}`:E.hjemme?'In Torn':`In ${tnI(E.sted)}`,gammel=tnFeil?`${TNFEIL[tnFeil]} These numbers are from ${klok(D.t)}.`:playing()?`Waiting while you play. Counted on from ${klok(D.t)}.`:'';
   const barer=TNBAR.filter(([k])=>E.B[k]).map(([k,n,i,h])=>{const b=E.B[k];return`<div class="${h}"><b class="tnh"><i>${ic(i)}</i>${n}</b><em>${nf(b.c)}<small> / ${nf(b.m)}</small></em><u><i style="width:${Math.min(100,b.c/b.m*100)}%"></i></u><span class="m">${b.c>=b.m?b.c>b.m?'Above full':'Full':b.full<Infinity?tnFull(b.full,nå):''}</span></div>`}).join('');
