@@ -6,7 +6,7 @@ function sdId(t){let u;try{u=new URL(t)}catch{return null}return/^https?:$/.test
 async function sdHent(t,maal={}){
   const id=sdId(t);if(id===null)return say('Only addresses from store.steampowered.com work here.');if(!id)return say('That is not the page of a game.');if(venterPåFil())return;
   const har=bibliotek().find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id));if(har)return leggIKo(har.n,maal);if(!own)return say('Available in the app on your PC.');
-  say('Getting the game from Steam …');let r;try{r=JSON.parse(await desk.fs.readFile('slippsok:https://store.steampowered.com/app/'+id,'utf8'))[0]}catch{return say('Steam didn’t answer. Try again in a moment.')}
+  say('Getting the game from Steam…');let r;try{r=JSON.parse(await desk.fs.readFile('slippsok:https://store.steampowered.com/app/'+id,'utf8'))[0]}catch{return say('Steam didn’t answer. Try again in a moment.')}
   if(!r?.n||!DATO.test(r.d))return say('That is not the page of a game.');if(venterPåFil())return;if(r.d.length===10&&until(r.d)<=0)leggIKo(r.n,{...maal,s:id});else leggSlipp({n:r.n,q:r.q||'',s:id,d:r.d});
 }
 const sdBort=()=>$('sdslipp')?.remove(),sdLenke=e=>!sdEgen&&!!e.dataTransfer?.types.includes('text/uri-list')&&!e.dataTransfer.types.includes('Files')&&sdHer();

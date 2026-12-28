@@ -26,9 +26,12 @@ function aiTaTelling(o){
   const nr=v=>Number.isFinite(v)&&v>=0,F=store.aifor,ny=!store.fra&&!store.aiforav&&store.ailogg2!==2;pauseMerk();let endret=false;
   // Grensen settes én gang: den første dagen MAYA selv målte når øktene jobbet. Dagene før den hentes, dagene etter er MAYA sine egne.
   const til=F?.til||Object.keys(store.days).filter(n=>Object.keys(store.days[n]?.akt||{}).length).sort()[0]||key(Date.now());
-  for(const x of o.L||[]){if(!/^[cx][0-9a-f]{12}$/.test(x?.id)||!loggObj(x.D))continue;for(const n in x.D){const r=x.D[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!Array.isArray(r)||!Array.isArray(r[0])||r[0].length%2||!r[0].every(nr)||!Array.isArray(r[1])||r[1].length!==3||![...r[1],...r.slice(2,7)].every(nr)||r.length<7||r.length>8)continue;
+  for(const x of o.L||[]){if(!/^[cx][0-9a-f]{12}$/.test(x?.id)||!loggObj(x.D))continue;for(const n of Object.keys(x.D).sort().reverse()){const r=x.D[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!Array.isArray(r)||!Array.isArray(r[0])||r[0].length%2||!r[0].every(nr)||!Array.isArray(r[1])||r[1].length!==3||![...r[1],...r.slice(2,7)].every(nr)||r.length<7||r.length>8)continue;
     const aj=aiMerRen(r[7]),ax=[...r[1],r[2],r[3],r[4]],slettD=store.aislett?.[x.id[0]];let d;if(slettD&&n<key(slettD))continue;
-    if(n>=til){d=store.days[n];if(!d?.ak||!has(d.ak,x.id))continue}
+    if(n>=til){d=store.days[n];
+      // Begynte økta mens MAYA var lukket, og gikk den over midnatt, kjenner MAYA den bare fra dagen etter. Da får dagen før det loggen har, når det er noe igjen etter pauser og sletting.
+      if(d&&!has(d.ak||{},x.id)){const etter=store.days[pluss(n,1)]?.ak?.[x.id];if(!etter||!r[0].length||store.fra&&n<key(store.fra)||!aiFraLogg(d,x.id,r[0],n))continue;(d.ak||={})[x.id]=[x.id[0],etter[1],r[5],r[6]];endret=true}
+      if(!d?.ak)continue}
     else if(!ny){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
     else{if(!r[0].length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),r[5],r[6]];d.akt[x.id]=r[0]}
     const g=d.ax?.[x.id];if(g&&x.kuttet&&g[0]>=ax[0])continue;if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
