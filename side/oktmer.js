@@ -18,9 +18,4 @@ function eoSanger(x){
   const P=moPar(x).filter(([i])=>store.sanger?.[i]).sort((a,b)=>a[1]-b[1]),ly=new Map;for(const k of new Set([key(x.s),key(x.e)])){const L=store.days[k]?.ly||[],f=+from(k);for(let i=0;i+2<L.length;i+=3){const s=store.lytt?.[L[i]];if(!s?.[0])continue;const n=s[0]+'\n'+s[1];ly.has(n)||ly.set(n,[]);ly.get(n).push([f+L[i+1]*1e3,L[i+2]*1e3,s[3]||''])}}
   return P.map(([i,s],j)=>{const[t,a]=store.sanger[i],st=Math.max(x.s,s*1e3),l=(ly.get(t+'\n'+a)||[]).find(q=>Math.abs(q[0]-s*1e3)<9e4),ne=Math.min(x.e,P[j+1]?P[j+1][1]*1e3:x.e);return{t,a,al:l?.[2]||'',s:st,e:Math.max(st+2e4,Math.min(ne,st+(l?Math.max(l[1],2e4):6e5)))}}).filter(q=>q.s<x.e);
 }
-function eoSangBand(x){
-  const S=eoSanger(x);if(S.length<2)return'';const l=Math.max(1,x.e-x.s),p=t=>(t-x.s)/l*100,G=[];for(const q of S){const g=G.at(-1);if(g&&g.a===q.a)g.e=q.e;else G.push({a:q.a,s:q.s,e:q.e})}
-  const min=l/6e4,st=min>240?60:min>100?30:min>40?15:5,H=[];const d=new Date(x.s);d.setMinutes(Math.ceil(d.getMinutes()/st)*st,0,0);for(let t=+d;t<=x.e;t+=st*6e4)H.push(t);
-  return`<div class="eosb"><div style="min-width:${Math.min(3000,S.length*30)}px"><div>${S.map(q=>`<a href="${sangAdr(q.a,q.t)}" style="left:${p(q.s).toFixed(2)}%;width:${(p(q.e)-p(q.s)).toFixed(2)}%" data-tip="${esc(q.t)}\n${esc(q.a)}\t${klok(q.s)}">${omsl(q.a,q.al)}</a>`).join('')}</div><div>${G.map(g=>`<span style="left:${p(g.s).toFixed(2)}%;width:${(p(g.e)-p(g.s)).toFixed(2)}%;--q:${artFarge(sjNokkel(g.a))}" class="el">${esc(g.a)}</span>`).join('')}</div><div class="m" aria-hidden="true">${H.map(t=>`<s class="${p(t)<3?'v':p(t)>97?'h':''}" style="left:${p(t).toFixed(2)}%">${klok(t)}</s>`).join('')}</div></div></div>`;
-}
 const EOMDO={eoorden:k=>{eoOrden=k;draw()}};

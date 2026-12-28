@@ -1,9 +1,10 @@
 /* Your week: øktene med bilder, prosjektene du bygde, det sjeldneste i uka, og et ferdig forslag til neste uke. Settes inn foran start.js av build.py. */
 // ukAlle er uka der alle øktene vises. upF={u, P: {dag: [[spill, minutter]]}} er forslaget. Det lagres ikke før Use this plan. upTom er uka du ville begynne tom.
 let ukAlle='',upF=null,upTom='';
+const ukRad=(x,nr,naar)=>{const g=medNavn(x.n);VIST.set(g.id,g);return`<li><button data-do="eogaa" data-id="${mid(x)}"><em>${nr}</em>${upBilde(g)}<b class="el">${esc(vis(x.n))}</b><span class="m">${naar}</span><b>${dur(x.m)}</b></button></li>`};
 function ukOkter(u,S){
   const L=S.filter(x=>x.m>=1).sort((a,b)=>b.m-a.m||b.s-a.s);if(!L.length)return'';const alle=ukAlle===u,V=alle?L:L.slice(0,6);
-  return`<section>${hdr('Sessions this week',fl(L.length,'session'),L.length>6?`<button class="bt" data-do="ukalle" data-id="${u}" aria-expanded="${alle}">${alle?'Show fewer':'Show all'}</button>`:'')}<ol class="uwo">${V.map((x,i)=>{const g=medNavn(x.n);VIST.set(g.id,g);return`<li><button data-do="eogaa" data-id="${mid(x)}"><em>${i+1}</em>${upBilde(g)}<b class="el">${esc(vis(x.n))}</b><span class="m">${fmt(x.s,{weekday:'long'})} ${klok(x.s)}</span><b>${dur(x.m)}</b></button></li>`}).join('')}</ol></section>`;
+  return`<section>${hdr('Sessions this week',fl(L.length,'session'),L.length>6?`<button class="bt" data-do="ukalle" data-id="${u}" aria-expanded="${alle}">${alle?'Show fewer':'Show all'}</button>`:'')}<ol class="uwo">${V.map((x,i)=>ukRad(x,i+1,`${fmt(x.s,{weekday:'long'})} ${klok(x.s)}`)).join('')}</ol></section>`;
 }
 // Mandag til søndag. AI-siden viser de siste sju dagene, så datoene står her.
 function ukBygd(u,k0,k1){

@@ -31,7 +31,7 @@ function enOktSide(){
 function eoVanlig(x,t,B,na){
   const P=eoPrest(x),A=eoAapent(x),pst=t.dag?Math.round(x.m/t.dag*100):100,N=nyttIOkta(x),L=[...(N.ramme?[['layers',`${N.ramme[0]} frame`,`${esc(vis(x.n))} passed ${N.ramme[1]} hours`]]:[]),...(N.rekord?[['timer','Your longest so far',`The longest was ${dur(N.best)}`]]:[])];
   return kpi([['timer','or','Among your sessions',plass(t.plassen),'',t.E.length<2?`Your only one in ${esc(vis(x.n))}`:`longest of ${nf(t.E.length)} in ${esc(vis(x.n))}`],['history','bl','Since the last time',eoSiden(t),'',`Session number ${nf(t.i+1)}`],['clock','li',na?'In the game now':'In the game by then',fsT(t.etter),'',t.før>=1?`${fsT(t.før)} before you started`:'You had not played it before'],['calendar','gr','Of that day’s games',pst+'%','',`${dur(t.dag)} on ${fmt(x.s,{weekday:'long'})}`]])
-    +(L.length?`<section class="eon">${L.map(([i,a,b])=>`<div><i>${ic(i)}</i><b>${a}</b><span class="m">${b}</span></div>`).join('')}</section>`:'')+eoKveld(x,t,P)+moOktFelt(x)+ptOktFelt(x)+mcOktFelt(x)
+    +(L.length?`<section class="eon">${L.map(([i,a,b])=>`<div><i>${ic(i)}</i><b>${a}</b><span class="m">${b}</span></div>`).join('')}</section>`:'')+eoKveld(x,t)+moOktFelt(x)+ptOktFelt(x)+mcOktFelt(x)
     +(A.length?`<div class="r"><section>${eoSiste(x,t)}</section><section>${hdr('Open at the same time','While you played')}${A.map(([n,m])=>`<div class="eoa" style="--q:${spillfarge(n)}">${ico(n)}<div><span><b class="el">${esc(vis(n))}</b><b>${dur(m)}</b></span>${bar(m/A[0][1]*100)}</div></div>`).join('')}</section></div>`:`<section>${eoSiste(x,t)}</section>`)
     +(P.length?`<section>${hdr('Achievements',`${fl(P.length,'new one')} in this session`)}<div class="eop">${P.map(o=>`<div>${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el">${esc(o.d)}</span></div><span class="m">${klok(o.t)}</span></div>`).join('')}</div></section>`:'')
     +(B.length?`<section>${hdr('Pictures you took',fl(B.length,'picture'))}<div class="eob">${B.slice(0,8).map(b=>`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="Open the picture from ${klok(b.t)}"><i>${ic('image')}</i></button>`).join('')}</div></section>`:'')
@@ -44,9 +44,8 @@ function eoLinje(S,x,fra,til,P=[],kl=false){
   return`<div class="eol" style="--n:${T}"><div>${S.map(y=>{const b=(y.e-y.s)/(til-fra)*100,s=`style="left:${p(y.s)}%;width:${b.toFixed(2)}%;--q:${spillfarge(y.n)}"`,i=`<span class="${b<13?'eoi':''}">${kl?eoKl(y):`${esc(vis(y.n))}, ${dur(y.m)}`}</span>${b<4?'':ico(y.n)}`;return y===x?`<b class="blokk" ${s}>${i}</b>`:`<button class="blokk" data-do="eogaa" data-id="${mid(y)}" data-tip="${esc(vis(y.n))}\t${dur(y.m)}\n${eoKl(y)}" aria-label="${esc(vis(y.n))}, ${dur(y.m)}. Open session" ${s}>${i}</button>`}).join('')}${P.map(o=>`<u style="left:${p(Math.min(til,Math.max(fra,o.t)))}%" data-tip="${esc(o.n)}\n${klok(o.t)}">${prIkon(o)}</u>`).join('')}</div><div class="eot" aria-hidden="true">${H.map(h=>`<s style="left:${p(h)}%">${klok(h)}</s>`).join('')}</div></div>`;
 }
 const eoTime=(t,opp)=>{const d=new Date(t);if(opp&&(d.getMinutes()||d.getSeconds()||d.getMilliseconds()))d.setHours(d.getHours()+1);d.setMinutes(0,0,0);return+d};
-function eoKveld(x,t,P){
-  const K=[key(x.s),pluss(key(x.s),-1)].map(kveldFor).find(k=>k.includes(x)),S=(K||[...t.D]).sort((a,b)=>a.s-b.s),fra=eoTime(S[0].s),til=Math.max(fra+36e5,eoTime(Math.max(...S.map(y=>y.e)),true));
-  return`<section>${hdr(K?'That evening':'That day',S.length>1?'':`Only ${esc(vis(x.n))}`)}${eoLinje(S,x,fra,til,P)}</section>`;
+function eoKveld(x,t){
+  const k=afDag(x),K=kveldFor(k).includes(x);return kveldFelt(K?kveldFor(k):t.D,x,K?'That evening':'That day');
 }
 // Øktene i samme spill: de siste tolv fram til denne, eller de lengste i måneden.
 function eoSiste(x,t){
