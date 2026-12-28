@@ -84,7 +84,7 @@ const gqDagT=I=>I.vet?`Until ${klok(gqNyDag(I.nt))}`:'',gqUkeT=I=>I.uk===null?''
 // Alle radene er like: navnet og en liten linje til venstre, tallet til høyre, og under tallet en strek eller i stedet en knapp.
 const gqLinje=(navn,under,tall,{strek=null,knapp='',c=''}={})=>`<li><div><b class="el">${navn}</b>${under?`<small class="el ${c}">${under}</small>`:''}</div>${knapp&&tall?`<span class="gqkn"><b>${tall}</b>${knapp}</span>`:knapp||`<div><b>${tall}</b>${strek===null?'':`<i class="gqst"><i style="width:${Math.max(0,Math.min(100,strek))}%"></i></i>`}</div>`}</li>`;
 // Tid og penger for spillene, i én runde over dagene.
-function gqSum(fra){const T=new Map,B=new Map;for(const k in store.days)if(k.startsWith(fra))for(const n in store.days[k].a)T.set(likt(n),(T.get(likt(n))||0)+store.days[k].a[n]);for(const q of pzAlt())if(q.t!=='abo'&&q.d.startsWith(fra)){const b=B.get(likt(q.n))||[0,0];b[0]+=q.b;if(q.d>=pzDag1())b[1]+=q.b;B.set(likt(q.n),b)}return n=>({t:T.get(likt(n))||0,b:B.get(likt(n))?.[0]||0,m:B.get(likt(n))?.[1]||0})}
+function gqSum(fra){const iDag=key(Date.now()),T=new Map,B=new Map;for(const k in store.days)if(k<=iDag&&k.startsWith(fra))for(const n in store.days[k].a)T.set(likt(n),(T.get(likt(n))||0)+store.days[k].a[n]);for(const q of pzAlt())if(q.t!=='abo'&&q.d.startsWith(fra)){const b=B.get(likt(q.n))||[0,0];b[0]+=q.b;if(q.d>=pzDag1())b[1]+=q.b;B.set(likt(q.n),b)}return n=>({t:T.get(likt(n))||0,b:B.get(likt(n))?.[0]||0,m:B.get(likt(n))?.[1]||0})}
 // Når det som er lest, slutter å gjelde: når runden er ferdig, eller to uker etter lesingen når slutten ikke er kjent.
 const gqLestSlutt=l=>l.kl+(l.igjenMin>0?l.igjenMin*6e4:14*GQDAG);
 // Siste dag i et pass. Slutter det før kl. 06, er kvelden før den siste.
