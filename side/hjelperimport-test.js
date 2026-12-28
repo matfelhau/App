@@ -6,6 +6,7 @@ const lag=new Function('desk','setInterval',`
  const key=k=>k===5?'2026-12-01':'2026-12-06',dayAt=k=>k,has=Object.hasOwn,loggObj=Boolean,pauseMerk=()=>{},playing=()=>false,own=true,demo=false,page='',loggSlaaI=x=>x,aiMin=()=>1;
  ${les('ailogg').split('async function aiTell')[0]}
  ${les('aiunder').split('function auRens')[0]}
+ ${les('aisammen').split('const aiDeler')[0]}
  return {ta:aiTaTelling,hent:auHent,antall:()=>Object.keys(aiDag(5).ak).length}
 `);
 (async()=>{
