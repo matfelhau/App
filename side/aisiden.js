@@ -11,14 +11,15 @@ const aiFarger=()=>{const G=store.aiforav?{}:store.aifor?.d||{},n=(Object.keys(s
 const aiFarge=w=>AIPAL[(aiFarger().get(w)??0)%AIPAL.length],aiMerke=w=>`<i class="aim" style="--f:${aiFarge(w)}">${ic(w?'folder':'terminal')}</i>`;
 /* ---------- Hentingen ---------- */
 // Bare mens siden vises og ingen spill er foran. core.js spør Claude Code selv høyst hvert 15. sekund.
+// Med 'stille' leses bare det som er nytt i loggene, så siden er klar når du åpner den.
 async function aiHent(meny){
-  if(aiHenter||!own||demo||meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||document.hidden||playing())return;aiHenter=true;const id=aiHer();aiSpurt=Date.now();
-  try{const o=JSON.parse(await desk.fs.readFile('ainaa:'+id));if(o.st==='spill')return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;if(JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
+  const stille=meny==='stille';if(aiHenter||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||!stille&&document.hidden||playing())return;aiHenter=true;const id=stille?'stille':aiHer();aiSpurt=Date.now();
+  try{const o=JSON.parse(await desk.fs.readFile('ainaa:'+id));if(o.st==='spill')return;if(o.snart&&!stille)setTimeout(aiHent,1500,meny===true);const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;if(JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
   catch{if(!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{aiHenter=false}
 }
 setInterval(aiHent,6e3);
 // Tallet i menyen, «1 waits», trenger statusen også når en annen side vises. Den hentes bare når noe er skrevet i en logg den siste timen, MAYA er synlig og ingen spill er foran.
-setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(AINAA){AINAA=null;tegnMeny()}},6e4);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
+setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(!document.hidden||Date.now()-aiSpurt>3e5)aiHent('stille')},6e4);setTimeout(()=>{if(!AINAA)aiHent('stille')},1e4);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
 /* ---------- Hvor økta hører hjemme ---------- */
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. «Ferdig» finnes ikke, for det vet bare du. Uten sikker status sier vi aldri at den venter.
 function aiKol(r){
@@ -36,7 +37,7 @@ const aiNaarT=t=>key(t)===key(Date.now())?klok(t):`${lav(nearT(t))} ${klok(t)}`,
 const aiKnapp2=(r,k)=>acKan(r)&&!r.fast&&k==='vent'?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Chat</button>`:k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">${ic('arrow-right')}Answer</button>`:k==='jobb'||r.lever?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Open</button>`:`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('play')}Continue</button>`;
 const aiAgT=a=>a.e>a.s?aiTid((a.e-a.s)/6e4):'';
 function aiNaaFane(){
-  if(!own||demo||aiFeil||!AINAA)return`<section>${aiFeil?tomSide('terminal','MAYA couldn’t read the sessions','They are still counted under Projects and Time.'):!own||demo?tomSide('terminal','Only in the app','In the app on your PC, this shows every session in Claude Code and Codex.'):`<p class="m empty" role="status">Reading your sessions…</p>`}</section>`;
+  if(!own||demo||aiFeil||!AINAA)return`<section>${aiFeil?tomSide('terminal','MAYA couldn’t read the sessions','They are still counted under Projects and Time.'):!own||demo?tomSide('terminal','Only in the app','In the app on your PC, this shows every session in Claude Code and Codex.'):'<div class="empty" aria-busy="true" aria-label="Your sessions"></div>'}</section>`;
   return ayNaa();
 }
 function aiRolig(K){
@@ -49,14 +50,14 @@ const iDagAi=k=>{const d=aiDag(k);return d?.akt?aiMin(loggSlaaI(Object.values(d.
 /* ---------- Én økt ---------- */
 const aiMill=n=>n>=1e6?`${(n/1e6).toFixed(1)} million`:nf(Math.round(n));
 function aiOktSide(id){
-  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);if(!r||!r.hend)return[w||'No folder',AINAA&&r===undefined&&!aiHenter?'The log of this session is gone':'Reading the session…',`<a class="bt" href="#ai">${ic('arrow-left')}All sessions</a>`,`<section>${AINAA&&!r&&!aiHenter?tomSide('terminal','Can’t show this session','Claude Code and Codex delete their logs after about a month.'):'<p class="m empty" role="status">Reading the session…</p>'}</section>`];
+  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);if(!r)return[w||'No folder',AINAA&&!aiHenter?'The log of this session is gone':'',`<a class="bt" href="#ai">${ic('arrow-left')}All sessions</a>`,`<section>${AINAA&&!aiHenter?tomSide('terminal','Can’t show this session','Claude Code and Codex delete their logs after about a month.'):'<div class="empty" aria-busy="true" aria-label="The session"></div>'}</section>`];
   const k=aiKol(r),m=aiJobbet(id),A=[...r.A].sort((a,b)=>a.s-b.s),still=m===null?null:Math.max(0,(r.e-r.s)/6e4-m),fra=r.s,til=Math.max(k==='jobb'?Date.now():r.e,fra+1),X=t=>Math.max(0,Math.min(100,(t-fra)/(til-fra)*100)),bånd=(a,b,f)=>`<div class="aibb" style="--f:${f}"><i style="left:${X(a)}%;width:max(4px,${X(b)-X(a)}%)"></i></div>`;
   const j=A.filter(a=>a.st==='jobber').length,f=A.filter(a=>a.st==='ferdig').length;
   return[aiTitR(r),`${aiNavn(w)}, ${aiProg(id)}, started ${aiNaarT(r.s)}`,`<button class="bt" data-do="aiapne" data-id="${id}">${ic('folder-open')}Open folder</button>${aiKnapp2(r,k).replace(' liten','').replace('class="bt"','class="bt bk"')}`,
   aiMangler([{id,e:r.e}])+kpi([['radio','bl',k==='jobb'?'Working for':'Worked',m===null?'–':aiTid(m),'',aiStatT(r,k)],['bot','li','Agents',nf(A.length),'',A.length?[j&&`${j} working`,f&&`${f} done`,A.length-j-f&&`${A.length-j-f} stopped`].filter(Boolean).join(', '):'It works alone'],['file-text','or','Files changed',nf(r.filer||0),'',r.siste?`The last one ${esc(r.siste)}`:'None yet'],['pause','gr','Stood still',still===null?'–':aiTid(still),'','Waiting for you, or for an answer']])+
   `<div class="r"><section>${hdr('Who does what',A.length?'The main session, and the agents it started':'')}<div class="aihv"><div>${aiMerke(w)}<div><b>Main session</b><small class="el">${aiStatT(r,k)}</small></div>${bånd(fra,k==='jobb'?til:r.e,aiFarge(w))}<span>${m===null?'':aiTid(m)}</span></div>${A.map(a=>`<div class="aia-${a.st}">${a.st==='ferdig'?ic('check'):'<i class="aidt"></i>'}<div><b class="el">${esc(a.n||'Agent')}</b><small class="el">${a.st==='jobber'?aiGjorNaa(a.naa):a.st==='ferdig'?`Done ${aiNaarT(a.e)}`:`Stopped ${aiNaarT(a.e)}`}${a.r?`, ${esc(a.r)}`:''}</small></div>${bånd(a.s,a.st==='jobber'?til:a.e,aiFarge(w))}<span>${aiAgT(a)}</span></div>`).join('')}<p><s>${klok(fra)}</s><s>${k==='jobb'?'Now':klok(til)}</s></p></div>
   <h2 class="ait2">Tokens</h2><ul class="aitk"><li>Written<span>${aiMill(r.tok[0])}</span></li><li>Read for the first time<span>${aiMill(r.tok[1])}</span></li><li>Read again<span>${aiMill(r.tok[2])}</span></li></ul>${r.kuttet?'<p class="m">The log is very long, so only the last part is counted.</p>':''}</section>
-  <section>${hdr(k==='jobb'?'Just now':'Last steps','')}<ul class="aihd">${r.hend.map(([t,v,f])=>{const[i,n]=aiHendT(v,f);return`<li><s>${t?klok(t):''}</s>${ic(i)}<span class="el">${n}</span></li>`}).join('')||`<li class="m">Nothing yet</li>`}</ul>${r.F?.length?`<h2 class="ait2">Files</h2><ul class="aitk">${r.F.slice(0,12).map(([n,c])=>`<li><b class="el">${esc(n)}</b><span>${fl(c,'change')}</span></li>`).join('')}</ul>`:''}</section></div>`];
+  <section>${hdr(k==='jobb'?'Just now':'Last steps','')}<ul class="aihd">${(r.hend||(r.steg||[]).slice(-12).reverse()).map(([t,v,f])=>{const[i,n]=aiHendT(v,f);return`<li><s>${t?klok(t):''}</s>${ic(i)}<span class="el">${n}</span></li>`}).join('')||`<li class="m">Nothing yet</li>`}</ul>${r.F?.length?`<h2 class="ait2">Files</h2><ul class="aitk">${r.F.slice(0,12).map(([n,c])=>`<li><b class="el">${esc(n)}</b><span>${fl(c,'change')}</span></li>`).join('')}</ul>`:''}</section></div>`];
 }
 /* ---------- Prosjektene ---------- */
 function aiProFane(){

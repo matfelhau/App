@@ -25,7 +25,7 @@ function pxOppe(t,nå=Date.now()){
 function pxNettet(L,nå=Date.now()){
   const N=new Map;for(const x of Array.isArray(L)?L:L?[L]:[])if(x?.i&&x.d>=0&&x.u>=0)N.set(String(x.i),[+x.d,+x.u]);
   if(pxNett&&nå>pxNettT&&nå-pxNettT<3e5){const M=[0,0];for(const[i,v]of N){const g=pxNett.get(i);if(g)for(const j of[0,1])M[j]=Math.max(M[j],v[j]>=g[j]?v[j]-g[j]:0)}
-    for(const[j,k]of[[0,'d'],[1,'s']])if(M[j]>0){const x=pxDag();x[k]=Math.round(((x[k]||0)+M[j]/1048576)*10)/10}}
+    for(const[j,k]of[[0,'d'],[1,'s']])if(M[j]>0){const x=pxDag();x[k]=Math.round(((x[k]||0)+M[j]/1048576)*1e6)/1e6}}
   pxNett=N;pxNettT=nå;
 }
 // Windows husker bare den siste gangen hvert program brukte mikrofonen. Det som var før MAYA startet, telles ikke. Er slutten 0, er den i bruk nå.

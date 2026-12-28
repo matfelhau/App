@@ -121,7 +121,8 @@ module.exports=d=>{
   const svar=t=>{const o=JSON.parse(t),x=Q.get(o.nr);if(!x||x.lukket?.())return'borte';if(o.h!==x.h||typeof o.ja!=='boolean'||o.ja&&x.lang)throw Error('EINVAL: answer');Q.delete(x.nr);x.svar(o.ja);return'ok'};
   const vis=x=>({nr:x.nr,h:x.h,id:x.id,v:x.v,gjor:x.gjor,L:x.L,mappe:x.mappe,agent:x.agent,t:x.t,lang:x.lang}),sendt=g=>g&&{st:g.st,t:g.t,feil:g.feil,tekst:g.tekst};
   const chat=async id=>{if(!ID.test(id))throw Error('EINVAL: session');const g=G.get(id),spor=[...Q.values()].filter(x=>x.id===id).map(vis);const x=await d.logg(id[0],id.slice(1));let s={S:[],slags:''};if(x)try{s=await samtale(x.f,id[0])}catch{}
-    return JSON.stringify({kan:g?.p||g?.venter?'sender':await tilstand(id,x,s.slags,false),S:s.S,spor,send:sendt(g)||null})};
+    // Teksten venter ikke på svaret fra Claude Code. «ser» betyr at siden skal spørre igjen med en gang.
+    return JSON.stringify({kan:g?.p||g?.venter?'sender':await Promise.race([tilstand(id,x,s.slags,false),new Promise(r=>setTimeout(()=>r('ser'),150))]),S:s.S,spor,send:sendt(g)||null})};
   // Alt som venter på et svar, og øktene MAYA selv har i gang. Til kortene på tavla.
   const spor=()=>JSON.stringify({Q:[...Q.values()].map(vis),G:[...G].filter(([,g])=>g.p).map(([id])=>id)});
   // Er det slått på i Claude Code, må vi lytte fra MAYA starter.

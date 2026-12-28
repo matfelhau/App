@@ -1,6 +1,7 @@
 /* Skrive til en økt fra AI-siden, og svare ja eller nei når den spør. Tegnet av Team Idé (skisser/ai-siden-2, bilde 5). Settes inn foran start.js av build.py.
-   Selve sendingen ligger i program/src/aichat.js. MAYA sender bare det du skriver eller trykker på. Teksten ligger bare i minnet mens panelet er åpent, og lagres aldri. */
+   Selve sendingen ligger i program/src/aichat.js. MAYA sender bare det du skriver eller trykker på. Teksten ligger bare i minnet, for de siste 20 øktene du har åpnet, og lagres aldri. */
 let acId='',acD=null,acQ=[],acG=new Set,acHenter=false,acUtk=new Map,acFeil='',acSend=false,acH='',acTid=0,acHook='',acVist='[[],[]]',acSist=0,acKlikk=0,acSvarT=0;const acFor=new Map,acSett=new WeakMap,acPlassT=new Map;
+const acHusk=new Map; // det siste som ble lest, så panelet er fullt med en gang
 const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
 // Hele spørsmålet står her, aldri kuttet. Tegn som ikke synes, er allerede skrevet som koden sin.
@@ -15,7 +16,7 @@ async function acHent(){
   if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&aiFane==='ainaa'||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId;
   try{const o=await acLes('aispor');acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);
     const vis=JSON.stringify([acQ,[...acG]]);if(vis!==acVist&&page==='ai'){acVist=vis;soft()}
-    if(id&&!playing()){const d=await acLes('aichat',id);if(id===acId){acD=d;if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{acHenter=false}
+    if(id&&!playing()){const d=await acLes('aichat',id);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan)d.kan=acD.kan;acD=d;if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{acHenter=false}
 }
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);
 // Teksten går ut av feltet først når Claude Code har begynt å svare. Kom den ikke fram, står den der fortsatt.
@@ -45,7 +46,7 @@ const acTekst=t=>esc(t).split(/```[^\n]*\n?/).map((x,i)=>i%2?`<pre tabindex="0">
 function acFot(r,k){
   const vindu=`<button class="bt" data-do="aivindu" data-id="${acId}">Open session</button>`,x=acId[0]==='x',m=t=>`<p>${t}</p>`,K=acD.kan;
   if(K==='sender')return`<button class="bt" data-do="acstopp">${ic('square')}Stop</button>`+m('It works on your message. You can write again when it has answered.');
-  if(K==='skriv'||K==='bak')return null;
+  if(K==='skriv'||K==='bak')return null;if(K==='ser')return'';
   if(K==='vindu')return(x?'':vindu)+m(k==='vent'?'You can also answer in the session itself.':x?'It is open in Codex now, so write to it there. You can follow it here, and write here when it is closed.':'It is open in a window, so write to it there.');
   if(K==='jobber')return(r?.lever?vindu:'')+m('It is still working. You can write when it has answered.');
   if(K==='annet')return`<button class="bt" data-do="aisky" data-id="app">${ic('arrow-up-right')}Open the Claude app</button>`+m('This session was started in the Claude app or an editor, so write to it there. You can follow it here.');
@@ -56,7 +57,7 @@ function acTegn(){
   const Q=acSpor(acId),k=Q.length?'vent':acG.has(acId)||acD?.kan==='sender'?'jobb':r?aiKol(r):'tur',D=(q,h)=>{const n=e.querySelector(q);if(n.acH===h)return false;const f=n.contains(document.activeElement)&&document.activeElement.dataset;n.acH=h;n.innerHTML=h;if(f?.do)[...n.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true});return true};
   D(':scope>header',`${ayHvem({id:acId})}${ayPil(k)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
   const R=e.querySelector('.acr'),nede=!R.acH||R.scrollHeight-R.scrollTop-R.clientHeight<60,steg=(r?.steg||[]).slice(-4).filter((x,i,A)=>!i||x[1]!==A[i-1][1]||x[2]!==A[i-1][2]),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
-  const ny=D('.acr',`<h2>${r?aiTit(r):'Session'}</h2>${steg.length?`<ol>${steg.map(([,v,f],i)=>`<li>${ic('check')}<span class="el">${aiHendT(v,f)[1]}</span></li>`).join('')}</ol>`:''}${!acD?'<p class="m" role="status">Reading the session…</p>':''}${S.map(([a,t,,kuttet])=>`<div class="acb ac-${a}"><small>${a==='c'?aiProg(acId):'You'}</small>${acTekst(t)}${kuttet?'<em>The rest is in the session.</em>':''}</div>`).join('')}${venter?`<div class="acb ac-m"><small>You</small>${acTekst(venter)}<em>Sending…</em></div>`:''}
+  const ny=D('.acr',`<h2>${r?aiTit(r):'Session'}</h2>${steg.length?`<ol>${steg.map(([,v,f],i)=>`<li>${ic('check')}<span class="el">${aiHendT(v,f)[1]}</span></li>`).join('')}</ol>`:''}${S.map(([a,t,,kuttet])=>`<div class="acb ac-${a}"><small>${a==='c'?aiProg(acId):'You'}</small>${acTekst(t)}${kuttet?'<em>The rest is in the session.</em>':''}</div>`).join('')}${venter?`<div class="acb ac-m"><small>You</small>${acTekst(venter)}<em>Sending…</em></div>`:''}
    ${Q.map(q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
    ${!Q.length&&k==='vent'?`<section class="aq"><b>${aiStatT(r,'vent')}</b><p class="aqm">${acHook==='av'?'It asks in its own window. MAYA can show the question here too, so you can say yes or no without going there.':'Read the question in the session, and answer there.'}</p>${acHook==='av'?`<div class="aqk"><button class="bt" data-do="achook">See what that changes</button></div>`:''}</section>`:''}`);
   if(ny&&nede)R.scrollTop=R.scrollHeight;
@@ -69,7 +70,7 @@ const acHoyde=()=>{const f=$('acf');if(f){f.style.height='auto';f.style.height=M
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.
 function acPlass(){for(const e of document.querySelectorAll('#aich,#npp,#nyo,#skp'))acPlassen(e)}
 function acPlassen(e){const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min(480,m.width)+'px'})}
-function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();if(acId!==id){acD=null;acFeil='';$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();$('aich').focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
+function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();if(acId!==id){acD=acHusk.has(id)?{kan:'ser',S:acHusk.get(id),spor:[]}:null;acFeil='';$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();$('aich').focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
 function acLukk(){const id=acId;if(!id)return;acId='';acD=null;acFeil='';acTegn();[...document.querySelectorAll('[data-do=acapne]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})}
 /* ---------- Å slå det på i Claude Code ---------- */
 // Du ser nøyaktig hva som legges til, og hvor, før noe skrives.
