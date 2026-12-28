@@ -87,7 +87,7 @@ async function oqGlemFlere(){
 }
 function oqMeny(id){
   const x=oqFinn(id),b=document.querySelector(`.oqme[data-id="${id}"]`);if(!x||!b)return;const r=b.getBoundingClientRect();oqStopp();
-  meny([`${oqLen(x.l)}, ${oqGB(x.b)}`,['folder-open','Show in folder',()=>OQDO.oqmappe(id)],['download','Copy to share',()=>OQDO.oqdel(id)],null,['trash-2','Delete',()=>OQDO.oqslett(id),{fare:true}]],r.left,r.bottom+4);
+  meny([`${oqVar(x.l)}, ${oqGB(x.b)}`,['folder-open','Show in folder',()=>OQDO.oqmappe(id)],['download','Copy to share',()=>OQDO.oqdel(id)],null,['trash-2','Delete',()=>OQDO.oqslett(id),{fare:true}]],r.left,r.bottom+4);
 }
 const oqFiltrer=()=>{oqMer=0;oqValgt.clear();draw()};
 const KSDO={oqspill:n=>{oqSpill=n;oqFiltrer()},oqtype:k=>{oqType=k;oqFiltrer()},oqalle:()=>{oqSpill=oqSok=oqType='';oqFiltrer()},oqkryss:oqKryss,oqingen:oqTom,oqmeny:oqMeny,

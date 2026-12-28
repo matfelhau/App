@@ -1,6 +1,7 @@
 /* Torn, nettspillet: hvor mye energy, nerve, happy og life du har, hvor du er, og beskjed når noe er klart. Settes inn foran start.js av build.py. */
 // Alt kommer fra det offisielle API-et, aldri fra en side i nettleseren, og MAYA gjør ingenting i spillet. Lenker til Torn går bare til forsiden, og ingen bilder er fra Torn: det er reglene deres.
-// store.torn={av: {e: true}, naar: {e: 75}, m: det det alt er sagt fra om, sagt: at nøkkelen ikke virker, er sagt, pan: {ws: true}, timer: 24, dager: 90, lenker: [[navn, adresse]], sok: [sist søkte varer], status, orden}. Tallene fra Torn ligger bare i minnet.
+// store.torn={av: {e: true}, naar: {v: 2, e: 120}, m: det det alt er sagt fra om, sagt: at nøkkelen ikke virker, er sagt, pan: {ws: true}, timer: 24, dager: 90, lenker: [[navn, adresse]], sok: [sist søkte varer], status, orden}. Tallene fra Torn ligger bare i minnet.
+// naar er tallet i hver bar du vil ha beskjed ved, og uten tall gjelder full. Uten v er 25, 50 og 75 prosent fra en eldre utgave. De skrives '50%' til Torn har svart, for taket er ikke kjent før.
 // Settes til false for å skjule alt av Torn. Da spørres heller ingenting.
 const TNKLAR=true;let tnHar=null,tnInfo={},tnD=null,tnFeil='',tnHenter=false,tnLeser=false,tnNeste=0,tnTry=0,tnSist=0;
 // Fargene er bestemt av Mathias: energy grønn, nerve oransje, happy gul, life blå. Bruk klassene her overalt der tallene vises.
@@ -9,15 +10,17 @@ const TNFEIL={form:'That doesn’t look like a Torn key. It is 16 letters and nu
 const tnKode=e=>/TORN: (\w+)/.exec(e?.message||'')?.[1]||'svar',tnVis=x=>x[0]!=='torn'||!!tnHar||tnVent(),tnNr=e=>/TORN: svar (\d+)/.exec(e?.message||'')?.[1]||'',
   // Før nøkkelen er lest, vet MAYA ikke om Torn er koblet til. Har Torn svart før (store.torn.m), regnes det som koblet til så lenge.
   tnVent=()=>tnHar===null&&own&&!demo&&!!store.torn?.m&&!store.torn.sagt,tnS=()=>store.torn||{},tnPaa=k=>{const a=tnS().av;return has(a||{},k)?!a[k]:!TNAV.has(k)};
+const TNPST=[75,50,25],tnGrens=(k,m,N=tnS().naar)=>{const v=has(N||{},k)?N[k]:0;return typeof v==='string'?Math.ceil(m*parseInt(v)/100):v>0?Math.min(v,m):m};
+function tnRenskNaar(v){const o=obj2(v),ny=o.v===2,R=Object.entries(o).filter(([k])=>TNBAR.some(x=>x[0]===k)).map(([k,x])=>[k,ny?x:TNPST.includes(x)?x+'%':0]).filter(([,x])=>Number.isInteger(x)&&x>0&&x<1e9||TNPST.some(p=>x===p+'%'));return R.length?{v:2,...Object.fromEntries(R)}:{}}
 function renskTorn(s){
   if(s.torn===undefined)return;const o=obj2(s.torn),K=[...TNBAR,...TNSI].map(x=>x[0]),m=o.m&&typeof o.m==='object'&&!Array.isArray(o.m)?o.m:undefined;
-  s.torn={av:Object.fromEntries(Object.entries(obj2(o.av)).filter(([k,v])=>K.includes(k)&&typeof v==='boolean')),naar:Object.fromEntries(Object.entries(obj2(o.naar)).filter(([k,v])=>K.includes(k)&&[25,50,75].includes(v))),...(m?{m}:{}),...(o.sagt===true?{sagt:true}:{}),...(o.timer===24?{timer:24}:{}),...([90,365].includes(o.dager)?{dager:o.dager}:{}),pan:Object.fromEntries(Object.entries(obj2(o.pan)).filter(([k,v])=>TNPAN.some(x=>x[0]===k)&&typeof v==='boolean')),...(Array.isArray(o.lenker)?{lenker:o.lenker.filter(x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==='string')&&x[0]&&tnLov(x[1])).slice(0,12).map(([n,u])=>[n.slice(0,40),u])}:{}),...(Array.isArray(o.sok)?{sok:o.sok.filter(x=>typeof x==='string'&&x).slice(0,6).map(x=>x.slice(0,60))}:{}),...(TESTAT.some(x=>x[0]===o.status)?{status:o.status}:{}),...(TEORD.some(x=>x[0]===o.orden)?{orden:o.orden}:{})};
+  s.torn={av:Object.fromEntries(Object.entries(obj2(o.av)).filter(([k,v])=>K.includes(k)&&typeof v==='boolean')),naar:tnRenskNaar(o.naar),...(m?{m}:{}),...(o.sagt===true?{sagt:true}:{}),...(o.timer===24?{timer:24}:{}),...([90,365].includes(o.dager)?{dager:o.dager}:{}),pan:Object.fromEntries(Object.entries(obj2(o.pan)).filter(([k,v])=>TNPAN.some(x=>x[0]===k)&&typeof v==='boolean')),...(Array.isArray(o.lenker)?{lenker:o.lenker.filter(x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==='string')&&x[0]&&tnLov(x[1])).slice(0,12).map(([n,u])=>[n.slice(0,40),u])}:{}),...(Array.isArray(o.sok)?{sok:o.sok.filter(x=>typeof x==='string'&&x).slice(0,6).map(x=>x.slice(0,60))}:{}),...(TESTAT.some(x=>x[0]===o.status)?{status:o.status}:{}),...(TEORD.some(x=>x[0]===o.orden)?{orden:o.orden}:{})};
 }
 /* ---------- Regning ---------- */
 // Når en bar når x. Ingenting spørres for å vite det: Torn sier hvor mye som kommer, og hvor ofte.
 function tnNaar(b,x,t){const[c,,inn,hver,tikk]=b;if(c>=x)return t;if(!(inn>0&&hver>0))return Infinity;return t+((tikk||hver)+(Math.ceil((x-c)/inn)-1)*hver)*1e3}
 function tnEst(d,nå=Date.now()){
-  const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:Math.ceil(m*(tnS().naar?.[k]||100)/100),full:tnNaar(b,m,d.t)}}
+  const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:tnGrens(k,m),full:tnNaar(b,m,d.t)}}
   const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':r.til,C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
   const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
 }
@@ -28,7 +31,7 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
   for(const[k,n]of TNBAR){const b=E.B[k];if(!b)continue;if(b.c<b.x)delete M[k];else if(!M[k]&&E.hjemme){M[k]=1;if(F&&tnPaa(k))full.push([k,n,b])}}
   const tekst=()=>{const L=full.map(([,n],i)=>i?n.toLowerCase():n),alle=full.every(([,,b])=>b.c>=b.m);return`${ogListe(L)} ${full.length>1?'are':'is'} ${alle?'full':full.length>1?'ready':`at ${nf(full[0][2].c)}`}`};
   let hjem=false;if(E.flyr)M.fly=[E.sted,Math.round(E.an/6e4)*6e4];else if(M.fly){const[til,an]=M.fly;delete M.fly;if(F&&E.harR&&nå-an<18e5&&til===E.sted){if(til==='Torn'){hjem=tnPaa('land');if(hjem)S.push({id:'land',T:'You are back in Torn',s:full.length?tekst():''})}else si('land',{id:'land',T:`You have landed in ${tnI(til)}`,s:''})}}
-  if(full.length&&!hjem)S.push({id:'bar-'+full.map(x=>x[0]).join(''),T:tekst(),s:full.map(([,n,b])=>`${n} ${nf(b.c)} of ${nf(b.m)}`).join(', ')});
+  if(full.length&&!hjem)S.push({id:'bar-'+full.map(x=>x[0]).join(''),T:tekst(),s:full.length===1&&full[0][2].c<full[0][2].m&&full[0][2].full-nå<864e5?`Full at ${klok(full[0][2].full)}`:full.map(([,n,b])=>`${n} ${nf(b.c)} of ${nf(b.m)}`).join(', ')});
   if(E.ocKlar){if(M.oc!==E.o.id){M.oc=E.o.id;if(F)si('oc',{id:'oc',T:'Your organized crime is ready',s:E.o.n+(E.hjemme?'':', and you are not in Torn')})}}else if(E.o?.id!==M.oc)delete M.oc;
   for(const[k,c]of TNCD)if(E.C[c]>0)M[k]=1;else if(M[k]){delete M[k];if(F&&E.harC)si(k,{id:k,T:`Your ${k} cooldown is over`,s:''})}
   if(prøv)return JSON.stringify(M)!==JSON.stringify(F||{});
@@ -38,6 +41,13 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
   if(!F||JSON.stringify(M)!==JSON.stringify(F)){store.torn={...tnS(),m:M};dirty=true}
   for(const x of S){varselBorte(i=>i.startsWith(`torn-${x.id.split('-')[0]}-`));varsle('torn',{id:`torn-${x.id}-${nå}`,T:x.T,s:x.s,k:['Show','#torn']})}
 }
+// Du velger et nytt tall, og slår på beskjeden. Er du over det alt, sies det først fra neste gang.
+function tnVelgTall(k,v,paa){
+  if(venterPåFil())return false;const T={...tnS()},m=tnD?.b[k]?.[1],N={...T.naar};if(typeof v==='number'&&m&&v>=m||!v)delete N[k];else N[k]=v;if(Object.keys(N).some(x=>x!=='v'))N.v=2;else delete N.v;T.naar=N;if(paa!==undefined)T.av={...T.av,[k]:!paa};store.torn=T;
+  if(m&&T.m){const E=tnEst(tnD),b=E.B[k];T.m={...T.m};if(b.c>=b.x&&E.hjemme)T.m[k]=1;else delete T.m[k]}if(loaded)save();draw();return true;
+}
+// Prosentene fra en eldre utgave blir til tall når taket er kjent.
+function tnTilTall(d){const N=tnS().naar||{};for(const[k]of TNBAR)if(typeof N[k]==='string'&&d.b?.[k]?.[1]>0){store.torn={...tnS(),naar:{...tnS().naar,[k]:tnGrens(k,d.b[k][1],N)}};dirty=true}}
 const tnI=l=>/^(United Kingdom|UAE|Cayman Islands)$/.test(l)?'the '+l:l;
 /* ---------- Henting ---------- */
 // Slutter nøkkelen å virke, kommer det ingen flere beskjeder. Da sier MAYA fra om det, én gang.
@@ -48,7 +58,7 @@ const tnPause=k=>['borte','pause','fengsel'].includes(k)?36e5:Math.min(k==='nett
 // Hvert minutt når siden er åpen, ellers hvert femte. Er noe på vei til å bli klart, spørres det én gang til først, så du ikke får beskjed om energy du nettopp brukte.
 async function tnHent(){
   if(tnHenter||!tnHar)return;tnHenter=true;const info=tnInfo; // er nøkkelen byttet eller fjernet imens, gjelder ikke svaret
-  try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;tnVirker();tnSjekk(tnEst(d));
+  try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;tnVirker();tnTilTall(d);tnSjekk(tnEst(d));
     if(Array.isArray(d.v)&&d.v.join()!==(tnInfo.v||[]).join()){const v=await desk.fs.readFile('torninfo:','utf8').catch(()=>'');if(v&&info===tnInfo)tnInfo=JSON.parse(v)}}
   catch(e){const k=tnKode(e);if(info!==tnInfo)return;if(k==='spill')tnNeste=Date.now()+3e4;else if(k!=='vent'){tnFeil=k;tnTry++;tnNeste=Date.now()+tnPause(k);if(k==='nokkel'||k==='nivaa')tnMistet(k);else if(k==='mangler'){tnHar=false;tnD=null}}}
   finally{tnHenter=false;tegnTopptall()}if(page==='torn')soft();
@@ -69,11 +79,16 @@ function tnSkjema(){
     catch(x){if(!$('tne'))return;$('tne').hidden=false;$('tne').textContent=TNFEIL[tnKode(x)];g.disabled=false;g.textContent='Connect'}};
   if(!$('dlg').open)$('dlg').showModal();
 }
+// Har du dratt bjella til et annet tall enn de tre, står det for seg i listen.
+function tnValg(k,n,m){
+  const v=tnS().naar?.[k],T=TNPST.map(p=>[p+'%',m?`From ${nf(Math.ceil(m*p/100))}`:`From ${p}%`]),x=m?tnGrens(k,m):v,p=!v||x===m?'':TNPST.find(p=>v===p+'%'||m&&x===Math.ceil(m*p/100));
+  return sel('tnm-'+k,p===''?'':p?p+'%':'eget',[['','When full'],...(p===undefined?[['eget',`From ${nf(x)}`]]:[]),...T],n+', tell me');
+}
 // Delen «Torn» i Settings: hva du får beskjed om. Vises når Torn er koblet til, og det gjøres i Connections. Uten tall fra Torn står grensene i prosent.
 function tnDel(P,row,sw,btn){
   const B=tnD?.b||{},V=vValg('torn');
   return P('Torn','The browser game',[row('Notifications',V.m||V.w?'Energy, nerve, happy and life wait until you are home':'All notifications from Torn are off',btn('In MAYA or from Windows','tnbjelle')),
-    ...TNBAR.filter(([k])=>!tnD||B[k]).map(([k,n])=>row(n,'',sel('tnm-'+k,tnS().naar?.[k]||'',[['','When full'],...[75,50,25].map(p=>[p,B[k]?`From ${nf(Math.ceil(B[k][1]*p/100))}`:`From ${p}%`])],n+', tell me')+sw('tn-'+k,tnPaa(k)),'tn-'+k)),
+    ...TNBAR.filter(([k])=>!tnD||B[k]).map(([k,n])=>row(n,'',tnValg(k,n,B[k]?.[1])+sw('tn-'+k,tnPaa(k)),'tn-'+k)),
     ...TNSI.filter(([k])=>!tnD||(k==='land'?tnD.r:k==='oc'?tnD.o!==null:tnD.c)).map(([k,n,s])=>row(n,s,sw('tn-'+k,tnPaa(k)),'tn-'+k))]);
 }
 /* ---------- Siden ---------- */
@@ -169,6 +184,6 @@ const TNDO={tnvelg:()=>{vLukk();velgDel(tnHar?'Torn':'Connections');if(page==='i
 document.addEventListener('change',e=>{
   const i=e.target.id||'',q=/^tnp-(\w+)$/.exec(i);if(q)return tnSett('pan',{...tnS().pan,[q[1]]:e.target.checked});
   const m=/^tn(m)?-(\w+)$/.exec(i);if(i==='tnstat'||i==='tnord')return tnSett(i==='tnstat'?'status':'orden',e.target.value);if(!m)return;if(venterPåFil())return draw();const T={...tnS()};
-  if(m[1]){T.naar={...T.naar};if(e.target.value)T.naar[m[2]]=+e.target.value;else delete T.naar[m[2]]}else T.av={...T.av,[m[2]]:!e.target.checked};
-  store.torn=T;if(tnD&&T.m&&m[1]){const E=tnEst(tnD),b=E.B[m[2]];T.m={...T.m};if(b.c>=b.x&&E.hjemme)T.m[m[2]]=1;else delete T.m[m[2]]}if(loaded)save();draw();
+  if(m[1]){const k=m[2],v=e.target.value,M=tnD?.b[k]?.[1];if(v!=='eget')tnVelgTall(k,!v?0:M?Math.ceil(M*parseInt(v)/100):v);return}T.av={...T.av,[m[2]]:!e.target.checked};
+  store.torn=T;if(loaded)save();draw();
 });

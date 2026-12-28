@@ -293,7 +293,7 @@ function feltSkadet(d,K){
 // Manglende valg betyr ofte at brukeren har fjernet dem. En kopi er ingen liste over obligatoriske felt.
 const feltGrupper={
   tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
-  ja:'avSagt brikke faner gjem imported kalvanlig linje lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
+  ja:'avSagt brikke faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp diskmer egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
@@ -385,8 +385,13 @@ function feltRedd(d,K){
   const samme=JSON.stringify(d.aislett)===JSON.stringify(K?.aislett);
   for(const k of Object.keys(d)){
     const v=d[k];if(v===undefined||feltHel(k,v))continue;
-    const b=K?.[k],før=JSON.stringify(v);
-    if(før===JSON.stringify(b))continue;
+    const b=K?.[k];
+    // Dato og historikk reddes hver for seg. En gammel kopi kan mangle nye økter.
+    if(k==='aifor'&&erObj(v)&&erObj(v.d)){
+      v.til=samme&&feltDato(b?.til)?b.til:Object.keys(d.days).filter(n=>feltDato(n)&&erObj(d.days[n]?.akt)&&Object.keys(d.days[n].akt).length).sort()[0]||key(Date.now());
+      tvil=rettet=true;continue
+    }
+    const før=JSON.stringify(v);if(før===JSON.stringify(b))continue;
     tvil=true;
     if(k==='aifor'&&!samme)continue;
     if(erObj(v)&&feltVerdi.has(k)){
@@ -426,7 +431,10 @@ function feltRedd(d,K){
         }
       }
 
-    }else if(b!==undefined&&feltHel(k,b))d[k]=structuredClone(b);
+    }else if(b!==undefined&&feltHel(k,b)){
+      if(k==='aifor'&&erObj(v)&&feltDato(v.til))v.d=structuredClone(b.d);
+      else d[k]=structuredClone(b)
+    }
     if(JSON.stringify(d[k])!==før)rettet=true
   }
   if(feltHel('aifor',d.aifor)){

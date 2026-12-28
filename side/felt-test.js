@@ -35,7 +35,7 @@ const fs=require('node:fs'),a=require('node:assert/strict'),les=f=>fs.readFileSy
 const dag='2026-12-01',sang=['Example','Artist','Album',120],rad={id:'test1',n:'Eksempel',u:'https://example.org',d:dag},tid=1796122800000;
 const typer={
   tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
-  ja:'avSagt brikke faner gjem imported kalvanlig linje lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
+  ja:'avSagt brikke faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp diskmer egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
@@ -73,7 +73,7 @@ const html=les('index.html'),sl=html.lastIndexOf('</script>'),s=les('lagring.js'
 const start=s.indexOf('  if(d)delete d._med'),slutt=s.indexOf('  const s={...fresh()',start);
 a.ok(start>0&&slutt>start);
 const prøve=`
-Object.assign(globalThis,{lagreTekst,tomStore,feltHel,aiForRens});
+Object.assign(globalThis,{lagreTekst,tomStore,feltHel,aiForRens,feltIdag:()=>key(Date.now())});
 globalThis.feltStart=async(d,K)=>{
  let kopi=structuredClone(K),kopiT=0,k=null,filer=0,beskjed=0;
  const t=JSON.stringify(d),desk={fs:{copyFile:async()=>{filer++}}},lesFil=async()=>structuredClone(K),finnKopi=async()=>({d:structuredClone(K)}),say=()=>{beskjed++},kopier=async x=>{kopi=structuredClone(x)};
@@ -160,6 +160,21 @@ globalThis.feltStart=async(d,K)=>{
       if(!lik(b[k],v)||!lik(s[k]?.[0],v[0]))F.push([k,'ødelagt naborad'])
     }
     const id='x123456abcdef',dag=Object.keys(K.aifor.d)[0];
+    // #213: Grensen kan være skadet selv om hovedfilen har flere friske økter enn kopien.
+    const flere=structuredClone(K.aifor),nyId='x234567abcdef',start=flere.d[dag].ak[id][2]+120000;
+    flere.d[dag].ak[nyId]=['x','Ny',start,start+60000];
+    flere.d[dag].akt[nyId]=[43320,43380];
+    const ødelagt={...flere,til:'2026-02-30'};
+    await radprøve('aifor',K.aifor,ødelagt,flere);
+    await radprøve('aifor',K.aifor,{til:'2026-12-04',d:null},{...K.aifor,til:'2026-12-04'});
+    const egen={a:{},h:Array(24).fill(0),akt:{[id]:[43200,43260]}};
+    const egne={'2027-01-01':egen,'2026-12-31':egen,'2026-12-30':{...egen,akt:{}}};
+    for(const kopi of [null,{days:{},aifor:ødelagt},{days:{},aifor:K.aifor,aislett:{x:123}}]){
+      const [s,b,f,m]=await feltStart({days:egne,aifor:ødelagt},kopi);
+      if(!lik(s.aifor,{...flere,til:'2026-12-31'})||!lik(kopi,b)||f!==1||m!==1)F.push(['aifor','første egne dag',s.aifor?.til,f,m]);
+    }
+    const [uten]=await feltStart({days:{},aifor:ødelagt},null);
+    if(!lik(uten.aifor,{...flere,til:feltIdag()}))F.push(['aifor','uten egne målinger']);
     for(const [t,v] of [['ak',{...K.aifor.d[dag].ak[id]}],['akt',[43260,43200]],['akt',[0,172800]],['akt',null]]){
       const x=structuredClone(K.aifor);x.d[dag][t][id]=v;
       await radprøve('aifor',K.aifor,x)
