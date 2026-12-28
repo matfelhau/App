@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.92.0",
+  "n": [],
+  "r": [
+   "Recording: if the PC goes to sleep, the session ends there and a new one starts when it wakes up. Before, you got one video with hours of a frozen picture",
+   "Recording: a clip you save right before MAYA restarts is no longer lost",
+   "Recording: two clips saved just after each other can be opened, renamed and deleted one by one",
+   "Recording: if the microphone is unplugged, the sound comes back when you plug it in again",
+   "Your list of clips has a copy, so a power cut can’t empty it"
+  ],
+  "d": "2026-12-27T23:59Z"
+ },
+ {
   "v": "0.91.0",
   "n": [
    "Every song has its own page: the lyrics in big letters, following the song while it plays, and all your plays of it",
