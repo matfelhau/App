@@ -46,7 +46,7 @@ function folgSkjema(){
   if(!$('dlg').open)$('dlg').showModal();$('fos').focus();
 }
 async function folgSok(t){
-  const nr=++slippNr,ut=(h,hand=false)=>{if($('fot')){$('fot').innerHTML=`<p class="m">${h}</p>`;$('foh').hidden=!hand}};if(!own)return ut('Available in the app on your PC.',true);if(!slippTreff.length)ut('Searching …');
+  const nr=++slippNr,ut=(h,hand=false)=>{if($('fot')){$('fot').innerHTML=`<p class="m">${h}</p>`;$('foh').hidden=!hand}};if(!own)return ut('Available in the app on your PC.',true);if(!slippTreff.length)ut('Searching…');
   let R;try{R=JSON.parse(await desk.fs.readFile('slippsok:'+t,'utf8'))}catch{if(nr===slippNr){slippTreff=[];ut('Could not search right now. Try again, or write the date yourself.',true)}return}if(nr!==slippNr||!$('fot'))return;
   slippTreff=R.filter(r=>r&&r.n&&DATO.test(r.d)).slice(0,6);if(!slippTreff.length)return ut('No games found. You can write the date yourself.',true);$('foh').hidden=true;
   $('fot').innerHTML=slippTreff.map((r,i)=>{const ute=r.d.length===10&&until(r.d)<=0;return`<button type="button" class="krad" data-do="slippvelg" data-id="${i}" ${ute?'disabled':''}><span class="bi uten"${/^\d{1,10}$/.test(r.s)?` data-fob="${r.s}"`:''}>${ic('gamepad-2')}</span><span><b class="el">${esc(r.n)}</b><span class="m el">${esc(r.o)}</span></span><b class="${r.d?'':'m'}">${ute?'Already out':esc(slippTekst(r.d))}</b></button>`}).join('');
