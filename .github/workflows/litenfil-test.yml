@@ -6,13 +6,13 @@ on:
     paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', 'program/rik.json', '.github/workflows/litenfil-test.yml']
 permissions: { contents: read }
 env:
-  NY: de639c05c9bba9f1b5fd4b51f0b561f6a89accc8
+  NY: 78f9e010f7ebafb577fa49966c2aac2b3051e1c9
   GAMMEL: f8960619
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [kopi-steder, kopi-oppgrader, kopi-runde, kopi-laast, nyttaar-natt, nyttaar-mandag] } }
+    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, eldre, kopi-runde, kopi-drept, kopi-laast, kopi-vern, kopi-pakket, kopi-oppgrader, enkel, kopihent, nyttaar-natt, nyttaar-mandag, nyttaar-lukket] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -46,7 +46,7 @@ jobs:
           Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition $k
       - if: ${{ contains(fromJSON('["steg1", "steg2", "laas", "eldre"]'), matrix.del) }}
         run: node p/program/litenfil-app-test.js ny/program gml/program ${{ matrix.del }}
-      - if: ${{ startsWith(matrix.del, 'kopi') && matrix.del != 'kopi-pakket' }}
+      - if: ${{ startsWith(matrix.del, 'kopi') && matrix.del != 'kopi-pakket' && matrix.del != 'kopihent' }}
         shell: bash
         run: del=${{ matrix.del }}; node p/program/kopisjekk-app-test.js ny/program "${del#kopi-}" gml/program
       - if: matrix.del == 'kopi-pakket'
@@ -56,6 +56,10 @@ jobs:
       - if: matrix.del == 'enkel'
         shell: bash
         run: cd ny/program && node kopi-test.js && node kopirunde-test.js && node opptakliste-test.js
+      # Henter en kopi inn igjen i den ekte siden, i en vanlig nettleser.
+      - if: matrix.del == 'kopihent'
+        shell: bash
+        run: cd ny/program && npm i --no-save playwright@1.56.1 && npx playwright install chromium && node kopihent-test.js
       - if: ${{ startsWith(matrix.del, 'nyttaar') }}
         shell: powershell
         run: |
