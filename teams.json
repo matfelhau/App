@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:19:56Z",
+ "updated": "2026-12-28T17:20:50Z",
  "teams": [
   {
    "id": "development",
@@ -422,11 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Clearing up old tests that fail, and getting them ready for the new League",
-   "updated": "2026-12-28T16:51:45Z",
-   "next": "Look over the new League",
+   "status": "waiting",
+   "doing": "Tidier Library with the side panel open, waiting for review",
+   "updated": "2026-12-28T17:20:49Z",
    "log": [
+    [
+     "working",
+     "Clearing up old tests that fail, and getting them ready for the new League",
+     "2026-12-28T16:51:45Z"
+    ],
     [
      "working",
      "Fixing old tests, and preparing for the new League",
@@ -471,11 +475,6 @@
      "working",
      "Making sure the starting numbers for 2027 always come in from Steam",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "Checking the numbers from Steam and Minecraft",
-     "2026-12-28T13:45:42Z"
     ]
    ]
   },
