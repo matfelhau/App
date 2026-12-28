@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:01:49Z",
+ "updated": "2026-12-28T19:08:14Z",
  "teams": [
   {
    "id": "development",
@@ -419,9 +419,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Fixes from the page check are ready for review",
-   "updated": "2026-12-28T18:58:47Z",
+   "doing": "Checked every way into the big stats page",
+   "updated": "2026-12-28T19:08:13Z",
    "log": [
+    [
+     "waiting",
+     "Fixes from the page check are ready for review",
+     "2026-12-28T18:58:47Z"
+    ],
     [
      "working",
      "Fixing small mistakes on League, Library and Overview",
@@ -466,11 +471,6 @@
      "working",
      "Checking every way into pages that were tidied away",
      "2026-12-28T16:27:26Z"
-    ],
-    [
-     "waiting",
-     "The tidied Cards page is ready for testing",
-     "2026-12-28T16:27:03Z"
     ]
    ]
   },
