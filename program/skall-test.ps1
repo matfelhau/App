@@ -119,9 +119,36 @@ class Maya {
   Kjor '/BYTT' 1
   Krev (!(Test-Path "$app\ny")) 'Byttet mens appen var aapen'
   Kontroller 'aapen app'
+  Kjor '/SJEKK /PAKKUT'
+  Krev (!(Apen)) 'En kontroll startet appen'
   Clear-Content "$app.ny\ny"
   Kjor '/BYTT' 1
   Krev (!(Test-Path "$app\ny")) 'Ufullstendig pakke'
+  Kontroller 'ufullstendig pakke'
+  foreach($feil in 'mangler','laastny','laastgammel','full','stansbytt'){
+    Kjor '/PAKKUT'
+    $laas=$null
+    try {
+      switch($feil){
+        'mangler' { Remove-Item "$app.ny\ny" }
+        'laastny' { $laas=[IO.File]::Open("$app.ny\ny",'Open','Read','None') }
+        'laastgammel' { $laas=[IO.File]::Open("$app\klar.txt",'Open','Read','None') }
+        'full' { 'simulert full disk idet kopien skal skrives' | Set-Content "$app.full" }
+        'stansbytt' { 'andre navnebytte feiler' | Set-Content "$app.stansbytt" }
+      }
+      if($feil -in 'mangler','laastny'){
+        Kjor '/SJEKK /PAKKUT' 1
+        Krev (!(Apen)) "Sjekken skulle ikke starte appen: $feil"
+      }
+      Kjor '/BYTT' 1
+      Krev (!(Test-Path "$app\ny")) "Skulle beholde gammel app: $feil"
+      Krev (!(Test-Path "$d\skall-feil.txt")) "Feilaktig sperre: $feil"
+      Kontroller $feil
+    } finally {
+      if($laas){$laas.Dispose()}
+      Remove-Item -LiteralPath "$app.full","$app.stansbytt" -Force -ErrorAction SilentlyContinue
+    }
+  }
   Kjor '/PAKKUT'
   Kjor '/BYTT /SKJULT'
   Krev ((Get-Content "$rot\argument") -eq '--skjult') 'Mangler --skjult'
@@ -145,7 +172,11 @@ class Maya {
   Krev (!(Test-Path "$app\ny")) 'Ny utgave startet ikke'
   Kontroller 'starter ikke'
   Remove-Item "$rot\stans"
-  foreach($steg in 'pakk','mellom','kontroll'){
+  Remove-Item "$d\skall-feil.txt"
+  'behold' | Set-Content "$app.rett-annen.exe","$app.brukt-annen"
+  foreach($steg in 'pakk','foer','mellom','ny','kontroll','flyttet','tilbake','reserve'){
+    Remove-Item "$app\ny","$d\skall-ok.txt","$rot\svikt" -ErrorAction SilentlyContinue
+    if($steg -in 'kontroll','flyttet','tilbake'){ 'x' | Set-Content "$rot\svikt" }
     $valg = '/PAKKUT'
     if($steg -ne 'pakk'){ Kjor '/PAKKUT'; $valg='/BYTT' }
     'vent' | Set-Content "$app.vent-$steg"
@@ -162,6 +193,15 @@ class Maya {
       $r=Start-Process "$app.rett-$v.exe" -ArgumentList '/S /RETT' -PassThru
       Krev ($r.WaitForExit(60000) -and $r.ExitCode -eq 0) 'Reparasjon feilet'
     }
+    # Kontroller oppryddingen før noen annen installasjon kan skjule rester.
+    for($j=0;$j -lt 150 -and (Test-Path "$app.rett-$v.exe");$j++){Start-Sleep -Milliseconds 100}
+    Krev (!(Test-Path "$app.rett-$v.exe")) "Kopi etter $steg"
+    Krev (!(Test-Path "$app.brukt")) "Brukt reserve etter $steg"
+    Krev (!(Test-Path "$app.gammel")) "Reserve etter $steg"
+    Krev (!(Test-Path "$app.ny")) "Utpakking etter $steg"
+    Krev (!(Test-Path "$d\skall-feil.txt")) "Feilaktig sperre etter $steg"
+    Krev ((Test-Path "$app.rett-annen.exe") -and (Test-Path "$app.brukt-annen")) 'Ryddet andre navn'
+    Krev ((Test-Path "$app\ny") -eq ($steg -eq 'reserve')) "Feil motor etter $steg"
     Kjor '/RETT'
     Kontroller $steg
   }

@@ -6,7 +6,15 @@ const gyldig=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length
 module.exports=({fs,path,spawn,crypto,DIR,PROG,state,saveState,put,adresse,hent,versjonNå,nyere,fri,kanBytte,lagre,taKopi,avslutt,vis,tid=Date.now,frist=15*60000})=>{
   const P=fs.promises,fil=path.join(PROG,'motor.exe'),tmp=fil+'.tmp',feil=path.join(DIR,'skall-feil.txt');
   let klar=null,arbeid=false,nedlasting;
-  const avbryt=()=>nedlasting?.abort();
+  // Et spill kan ha rukket å lukke seg før nedlastingen svarer.
+  let avbrutt=false;
+  const avbryt=()=>{if(nedlasting){avbrutt=true;nedlasting.abort()}};
+  function vent(x){
+    const sist=state.skallBytte,nå=tid();
+    if(sist?.v!==x.electron||!Number.isFinite(sist.t))return false;
+    if(nå<sist.t){sist.t=nå;saveState()}
+    return nå-sist.t<86400000
+  }
   function mislykket(){
     let v;try{v=fs.readFileSync(feil,'utf8').trim()}catch(e){if(e.code!=='ENOENT')throw e}
     if(versjon(v)&&!state.skallFeil?.includes(v)){
@@ -19,7 +27,7 @@ module.exports=({fs,path,spawn,crypto,DIR,PROG,state,saveState,put,adresse,hent,
   }
   const tillatt=x=>fri()&&state.auto!==false&&!state.skallFeil?.includes(x.electron);
   async function last(x){
-    const a=nedlasting=new AbortController,t=setTimeout(avbryt,frist);
+    avbrutt=false;const a=nedlasting=new AbortController,t=setTimeout(()=>a.abort(),frist);
     try{
       const s=await hent(adresse+x.fil,{signal:a.signal,credentials:'omit',cache:'no-store'});
       if(!s.ok||!s.body||a.signal.aborted||!tillatt(x))throw Error();
@@ -33,7 +41,7 @@ module.exports=({fs,path,spawn,crypto,DIR,PROG,state,saveState,put,adresse,hent,
         await h.sync();
       }finally{await h.close()}
       await P.rename(tmp,fil);
-    }finally{clearTimeout(t);avbryt();nedlasting=null;await P.unlink(tmp).catch(()=>{})}
+    }finally{clearTimeout(t);a.abort();nedlasting=null;await P.unlink(tmp).catch(()=>{})}
   }
   async function sjekk(x){
     const sum=crypto.createHash('sha256');let n=0;
@@ -43,12 +51,15 @@ module.exports=({fs,path,spawn,crypto,DIR,PROG,state,saveState,put,adresse,hent,
     }
     return n===x.byte&&sum.digest('hex')===x.sha256;
   }
-  async function kjør(x,bytt,synlig){
+  async function kjør(x,valg,synlig=false){
+    const bytt=valg==='/BYTT';
     if(!await sjekk(x).catch(()=>false)){klar=null;await P.unlink(fil).catch(()=>{});return false}
     mislykket();if(!tillatt(x)||bytt&&!kanBytte(synlig))return false;
-    if(bytt){state.skallVenter=x.electron;saveState()}
+    // Lagres før prosessen startes, slik at også den gamle motoren ser forsøket ved retur.
+    if(bytt){state.skallVenter=x.electron;state.skallBytte={v:x.electron,t:tid()};saveState()}
     return new Promise((ja,nei)=>{
-      const p=spawn(fil,['/S',bytt?'/BYTT':'/PAKKUT',...bytt&&!synlig?['--skjult']:[]],
+      // Også en eldre installatør må bli i utpakkingsmodus hvis den ikke kjenner /SJEKK.
+      const p=spawn(fil,['/S',valg,...valg==='/SJEKK'?['/PAKKUT']:[],...bytt&&!synlig?['--skjult']:[]],
         {cwd:PROG,windowsHide:true,stdio:'ignore',detached:bytt});
       p.once('error',nei);
       if(bytt)p.once('spawn',()=>{p.unref();ja(true)});
@@ -73,18 +84,25 @@ module.exports=({fs,path,spawn,crypto,DIR,PROG,state,saveState,put,adresse,hent,
       if(!await sjekk(x).catch(()=>false)){
         await P.unlink(fil).catch(()=>{});await P.unlink(tmp).catch(()=>{});
         if(!tillatt(x)||Math.abs(tid()-state.skallForsøk)<86400000)return;
-        state.skallForsøk=tid();saveState();await last(x);
+        state.skallForsøk=tid();saveState();
+        try{await last(x)}catch(e){
+          if(avbrutt){delete state.skallForsøk;saveState()}
+          throw e
+        }
       }
-      if(tillatt(x)&&await kjør(x,false,false))klar=x;
+      if(tillatt(x)&&await kjør(x,'/PAKKUT'))klar=x;
     }catch{}finally{arbeid=false}
   }
   async function bytt(synlig){
     const x=klar;if(!x||arbeid||!tillatt(x))return false;
     arbeid=true;
     try{
-      if(!kanBytte(synlig)||!await lagre()||!tillatt(x))return false;
+      if(!kanBytte(synlig)||!synlig&&vent(x))return false;
+      // Installasjonsfilen sjekker plassen på måldisken og alle utpakkede filer mens MAYA kjører.
+      if(!await kjør(x,'/SJEKK')){klar=null;return false}
+      if(!tillatt(x)||!kanBytte(synlig)||!await lagre()||!tillatt(x))return false;
       taKopi(x.electron);
-      if(!await kjør(x,true,synlig))return false;
+      if(!await kjør(x,'/BYTT',synlig))return false;
       klar=null;avslutt();return true;
     }catch{return false}finally{arbeid=false}
   }
