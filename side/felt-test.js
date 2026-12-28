@@ -34,12 +34,12 @@ test().catch(e=>{console.error(e);process.exitCode=1});
 const fs=require('node:fs'),a=require('node:assert/strict'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
 const dag='2026-12-01',sang=['Example','Artist','Album',120],rad={id:'test1',n:'Eksempel',u:'https://example.org',d:dag},tid=1796122800000;
 const typer={
-  tall:'oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
+  tall:'oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
   navn:'ktall linjetall mesterSett aistille alltid butikkerAv festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp typer varsler',
-  rader:'gpue installert koaar lytt pauser pc sanger',
+  rader:'gpue installert koaar lytt pauser pc sanger soner',
   kart:'aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks kjopregel kjopved ldr mandag market maya mayahist mynt notert nykurs pris selgved utlogg vekst',
@@ -56,7 +56,7 @@ const verdirader={
   kart:'aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall'
 };
 for(const [t,L] of Object.entries(verdirader))for(const k of L.split(' '))K[k]={a:({tall:1,navn:'Test',liste:['A'],kart:{n:'A'}})[t]};
-Object.assign(K,{aifor:{til:'2026-12-02',d:{[dag]:{ak:{x123456abcdef:['x','Test',tid,tid+60000]},akt:{x123456abcdef:[43200,43260]}}}},days:{[dag]:{a:{Test:30},h:Array(24).fill(0)}},apps:{Test:{c:'Spill'}},sess:[{n:'Test',s:tid,e:tid+60000,m:1,ap:{Editor:12}}],
+Object.assign(K,{soner:[[0,'Europe/Oslo']],aifor:{til:'2026-12-02',d:{[dag]:{ak:{x123456abcdef:['x','Test',tid,tid+60000]},akt:{x123456abcdef:[43200,43260]}}}},days:{[dag]:{a:{Test:30},h:Array(24).fill(0)}},apps:{Test:{c:'Spill'}},sess:[{n:'Test',s:tid,e:tid+60000,m:1,ap:{Editor:12}}],
  dekning:{[dag]:{t:[1,30]}},lister:[{id:'liste1',n:'Test',s:[sang]}],lytt:[sang],sanger:[sang],mcokt:[[tid,'a','A',{}]],koaar:[['Test',dag]],
  gpunaa:[tid,12,5,'abc'],gpue:[[tid,12,tid+60000,3600,'abc',12]],installert:[['Example',dag]],pc:[[1,2]],rad:[null,'Test'],oktrute:['Test'],lestVenter:['Test'],aiforav:1,
  penger:{kj:[],ab:[]},gacha:[],pcti:dag,tilbake:0,imported:true,theme:'dark',off:false});
@@ -147,6 +147,9 @@ globalThis.feltStart=async(d,K)=>{
       const x=structuredClone(K.aifor);x.d[dag][t][id]=v;
       await radprøve('aifor',K.aifor,x)
     }
+    const flyttet=[1796122800000,'UTC'];
+    await radprøve('soner',K.soner,[[0,null],flyttet],[...K.soner,flyttet]);
+    await radprøve('soner',K.soner,[[0,'!'],flyttet],[...K.soner,flyttet]);
     const helHistorikk=async aifor=>{
       const d={days:{},aifor},[s,b]=await feltStart(structuredClone(d),structuredClone(d));
       if(!lik(s,d)||!lik(b,d))F.push(['aifor','tidssone',aifor.til])

@@ -292,12 +292,12 @@ function feltSkadet(d,K){
 }
 // Manglende valg betyr ofte at brukeren har fjernet dem. En kopi er ingen liste over obligatoriske felt.
 const feltGrupper={
-  tall:'oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
+  tall:'oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
   navn:'ktall linjetall mesterSett aistille alltid butikkerAv festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp typer varsler',
-  rader:'koaar pauser',
+  rader:'koaar pauser soner',
   kart:'aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav gpunaa lestVenter oktrute rad',
 };
@@ -314,6 +314,7 @@ const feltRad=(k,x)=>{
   if(k==='lestVenter')return feltNavn(x);
   if(k==='gratissett'||k==='gratisnei')return feltNavn(x)||Number.isFinite(x);
   if(k==='pauser')return Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)&&(!x[1]||x[1]>=x[0]);
+  if(k==='soner')return Array.isArray(x)&&x.length===2&&Number.isFinite(x[0])&&x[0]>=0&&feltNavn(x[1])&&/^[\w+/-]{1,60}$/.test(x[1]);
   if(k==='koaar')return Array.isArray(x)&&feltNavn(x[0]);
   if(k==='mcokt')return Array.isArray(x)&&Number.isFinite(x[0]);
   if(feltSlag.get(k)==='navn')return feltNavn(x);
@@ -390,6 +391,13 @@ function feltRedd(d,K){
       const rader=Array.isArray(b)?b:[];
       for(const [i,x] of v.entries()){
         if(feltRad(k,x))continue;
+        if(k==='soner'){
+          // Tidspunktet, ikke plassen i listen, identifiserer et sonebytte.
+          const lik=y=>Array.isArray(y)&&y[0]===x?.[0];
+          const L=Array.isArray(x)&&v.filter(lik).length===1?rader.filter(lik):[];
+          if(L.length===1&&feltRad(k,L[0]))v[i]=[...L[0]];
+          continue
+        }
         const id=erObj(x)&&feltNavn(x.id)?x.id:null,lik=y=>y?.id===id;
         const treff=id!==null&&v.filter(lik).length===1?rader.filter(lik):[];
         const y=treff.length===1?treff[0]:null;
@@ -410,6 +418,7 @@ function feltRedd(d,K){
           else for(const [f,ok] of Object.entries(feltDeler.get(k)))if(!ok(x[f]))x[f]=y[f]
         }
       }
+      if(k==='soner')d[k]=v.filter(x=>feltRad(k,x));
     }else if(b!==undefined&&feltHel(k,b))d[k]=structuredClone(b);
     else delete d[k];
   }
