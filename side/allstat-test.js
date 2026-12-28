@@ -15,7 +15,7 @@ b=await chromium.launch();const rent=p=>p.locator('#view').innerText().then(t=>t
 const taster=async(p,s,t)=>{await p.fill('#alsok',t);await p.vent(s||50)};
 await Promise.all([
 async()=>{ // Med ekte tall for Games
-  const p=await apne(data(),{hash:'stats'}),F=await p.e("({t:dur(alsForside('games').v),n:document.querySelectorAll('.alst a').length})");ok('oversikten viser Games',await p.locator('.als-games .alsn').count()===1&&F.n>0,F);await bilde(p,'alle');
+  const p=await apne(data(),{hash:'stats'});await p.e('VIST.clear();draw();0');const F=await p.e("({t:dur(alsForside('games').v),n:document.querySelectorAll('.alst a').length})");ok('oversikten viser Games',await p.locator('.als-games .alsn').count()===1&&F.n>0,F);ok('bildene av spillene kan fylles inn',await p.e("alsForside('games').topp.every(x=>VIST.has(medNavn(x.n).id))"));await bilde(p,'alle');
   await p.locator('.als-games .alsh').click();await p.vent(200);ok('overskriften går til området',await p.e('location.hash')==='#stats/games'&&await p.locator('.fnr [aria-pressed=true]').innerText()==='Games');
   await p.locator('.alsj',{hasText:'Valheim'}).click();await p.vent(200);ok('ett spill har egne tall',await p.e('location.hash')==='#stats/games/Valheim'&&await p.locator('.alsvn h2').innerText()==='Valheim');await bilde(p,'spill');
   await p.e("store.skjulte=['Valheim'];draw();0");await p.vent(100);ok('et skjult spill nevnes ikke',!/Valheim/.test(await p.locator('#main').innerText()),await rent(p));

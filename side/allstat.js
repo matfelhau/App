@@ -89,7 +89,7 @@ function alsDagene(){
 const ALSBILDE={
   games(F){
     const T=(F.topp||[]).filter(x=>!skjultSpill(x.n)).slice(0,3),M=F.mnd||[];
-    return`<div>${alsStor('games',F)}${T.length?`<div class="alst">${T.map(x=>`<a href="${alsAdr('games',x.n)}" title="${esc(vis(x.n))}" aria-label="${esc(vis(x.n))}, ${tt(x.m)}">${osBilde(medNavn(x.n))}<span class="m">${tt(x.m)}</span></a>`).join('')}</div>`:''}</div>${M.length>2?alsKurve(M):alsDagene()}`;
+    return`<div>${alsStor('games',F)}${T.length?`<div class="alst">${T.map(x=>`<a href="${alsAdr('games',x.n)}" title="${esc(vis(x.n))}" aria-label="${esc(vis(x.n))}, ${tt(x.m)}">${(g=>{VIST.set(g.id,g);return osBilde(g)})(medNavn(x.n))}<span class="m">${tt(x.m)}</span></a>`).join('')}</div>`:''}</div>${M.length>2?alsKurve(M):alsDagene()}`;
   },
   music:F=>alsStor('music',F,F.topp?.length?`<div class="alsl">${F.topp.slice(0,3).map(x=>`<div>${x.bilde||''}<span><b class="el">${esc(x.navn)}</b><span class="m el">${esc(x.under||'')}</span></span><em>${esc(x.v)}</em></div>`).join('')}</div>`:''),
   ai(F){const L=(F.linjer||[]).slice(0,3),T=Math.max(1e-9,...L.map(x=>x.m));return alsStor('ai',F,L.length?`<div class="alsb">${L.map(x=>`<div><span>${esc(x.navn)}</span><em>${tt(x.m)}</em><u><i style="width:${x.m/T*100}%;background:${x.farge||'var(--ink)'}"></i></u></div>`).join('')}</div>`:'')},
