@@ -7,7 +7,9 @@ function ikSkriv(){
   ikVent=0;const L=[];let sum=0;for(const r of[...ikLes()].reverse()){if(r[1].length>IKLSTOR)continue;sum+=r[1].length+r[0].length;if(L.length>=IKLMAKS||sum>IKLSUM)break;L.unshift(r)}
   try{localStorage.setItem(IKL,JSON.stringify({v:1,L}))}catch{}
 }
-const ikGjem=(k,u)=>{const M=ikLes();M.delete(k);M.set(k,u);if(!ikVent)ikVent=setTimeout(ikSkriv,3e3)},ikTegn=()=>{clearTimeout(ico.t);ico.t=setTimeout(soft,150)};
+const ikGjem=(k,u)=>{const M=ikLes();M.delete(k);M.set(k,u);if(!ikVent)ikVent=setTimeout(ikSkriv,3e3)},ikTegn=()=>{clearTimeout(ico.t);ico.t=setTimeout(()=>{medBuf(ikPaaPlass);soft()},150)};
+// Siden tegnes ikke på nytt mens en liste er åpen. Da byttes de tomme flatene ut der de står, ellers ble de stående tomme til listen ble lukket.
+function ikPaaPlass(){for(const e of document.querySelectorAll('.app.ikvent[data-spill],.app.ikvent[data-prog]')){const c=[...e.classList].filter(k=>k!=='app'&&k!=='ikvent').join(' '),h=e.dataset.spill!==undefined?spillIko(medNavn(e.dataset.spill),c):ico(e.dataset.prog,c);if(!/ ikvent /.test(h))e.outerHTML=h}}
 // Svaret for en kilde: bildet, '' når den ikke har noe, og null mens den spørres for første gang. nett er kilder på nettet, som aldri spørres mens du spiller.
 function ikKilde(k,les,nett=false){
   if(ICO.has(k))return ICO.get(k);const før=ikLes().get(k);if(nett&&playing())return før??null;

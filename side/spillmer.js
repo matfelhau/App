@@ -34,8 +34,8 @@ function sgMotKnapp(n){
   return`<button class="sgmk" data-do="sgmotmeny" id="sgmotk" aria-haspopup="menu" title="Compare the numbers with another game">${d?`Against ${ico(d)}<b class="el">${esc(vis(d))}</b>`:'Against'}${ic('chevron-down')}</button>`;
 }
 function sgMotMeny(){
-  const n=sgHvem(),d=sgMot(n),A=sgMotKan(n).sort((a,b)=>b[2]-a[2]).slice(0,10);
-  sgMeny('sgmotk',['Compare the numbers with',...A.map(([k])=>[ico(k),vis(k),()=>sgSett(n,{mot:k}),{valgt:k===d}]),...(d?[null,['x','Only this game',()=>sgSett(n,{mot:undefined})]]:[])]);
+  const n=sgHvem(),d=sgMot(n),A=sgMotKan(n).sort((a,b)=>b[2]-a[2]);
+  sgMenySok('sgmotk',A.map(([k])=>[ico(k),vis(k),()=>sgSett(n,{mot:k}),{valgt:k===d}]),d?[['x','Only this game',()=>sgSett(n,{mot:undefined})]]:[]);
 }
 // Forskjellen i én rute. bedre er true, false eller null når det er likt.
 const sgForskjell=(d,over,under)=>`<span class="${d>0?'sgov':d<0?'sgun':''}">${d>0?over:d<0?under:'The same'}</span>`;
