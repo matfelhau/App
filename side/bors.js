@@ -28,7 +28,7 @@ function bsRegn(K,g,R){
   const nå=Date.now(),f=bsLys(K,g),første=+dayAt(K.get(g).length-1);if(R.type!=='a')return R.L.map(([a,b])=>a>nå||b<=første?null:f(a,b));
   return R.L.map(([a,b])=>{const D=[];for(let k=key(a);+from(k)<b&&+from(k)<=nå;k=pluss(k,1))if(+from(k)>=første)D.push(f(+from(k),+from(pluss(k,1))));return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null});
 }
-const bsSkala=(lo,hi)=>{const v=hi-lo,st=[.05,.1,.2,.5,1,2,5,10,20,25,50,100,200,500].find(s=>(v+s*.3)/s<=4)||1000,A=Math.floor((lo-st*.1)/st)*st;return[st,A,Math.max(A+st*2,Math.ceil((hi+st*.1)/st)*st)]};
+const bsSkala=(lo,hi)=>{const v=hi-lo,st=[.05,.1,.2,.5,1,2,5,10,20,25,50,100,200,500].find(s=>(v+s*.3)/s<=4)||myTrinn((v)/3.7),A=Math.floor((lo-st*.1)/st)*st;return[st,A,Math.max(A+st*2,Math.ceil((hi+st*.1)/st)*st)]};
 // Navnene under grafen. Høyst seks, og aldri to like etter hverandre.
 function bsMerker(R){
   const n=R.L.length,smal=($('main').clientWidth||900)<620,maks=smal?4:7,M=[];let sist='';R.L.forEach(([a],i)=>{const d=new Date(a),t=R.type==='h'?(Math.round(a/6e4)%10===0?klok(a):''):R.type==='d'?(d.getMinutes()?'':klok(a)):R.type==='w'?(d.getHours()?'':fmt(a,{weekday:'short',day:'numeric'})):R.type==='m'?fmt(a,SH):fmt(a,{month:'short'});if(t&&t!==sist){M.push([i,t]);sist=t}});
@@ -36,7 +36,7 @@ function bsMerker(R){
 }
 const bsNaar=(R,x)=>R.type==='m'?near(-until(key(x.t0))):R.type==='a'?pspenn(key(x.t0),key(x.t1-1)):R.type==='w'?`${fmt(x.t0,{weekday:'long'})}, ${klok(x.t0)} to ${klok(x.t1)}`:`${klok(x.t0)} to ${klok(x.t1)}`;
 function bsGraf(K,g,R,V){
-  const n=V.length,E=V.filter(Boolean),p=naa(K,g),lav=Math.min(...E.map(x=>x.l)),høy=Math.max(...E.map(x=>x.h)),strek=bsStrek(),Q=strek&&bsPunkter(K,g,R,V),[st,A,Y]=strek?bsSkala(Math.min(...Q.map(q=>q[1])),Math.max(...Q.map(q=>q[1]))):bsSkala(lav,høy),y=v=>100-(v-A)/(Y-A)*100,w=100/n,mest=Math.max(1,...E.map(x=>x.m)),d=st<1?st<.1?2:1:0,H=handler().filter(h=>h[1]===g);
+  const n=V.length,E=V.filter(Boolean),p=naa(K,g),lav=Math.min(...E.map(x=>x.l)),høy=Math.max(...E.map(x=>x.h)),strek=bsStrek(),Q=strek&&bsPunkter(K,g,R,V),[st,A,Y]=strek?bsSkala(Math.min(...Q.map(q=>q[1])),Math.max(...Q.map(q=>q[1]))):bsSkala(lav,høy),y=v=>100-(v-A)/(Y-A)*100,w=100/n,mest=Math.max(1,...E.map(x=>x.m)),d=st<1?st<.1?2:1:0,H=utbHandler().filter(h=>h[1]===g);
   const lys=strek?bsLinje(Q,y):V.map((x,i)=>{if(!x)return'';const ned=x.c<x.o-1e-9,t=y(Math.max(x.o,x.c)),h=Math.max(.9,Math.abs(y(x.o)-y(x.c))),c=ned?'n':'o',m=(i+.5)*w;return`<path class="${c}" d="M${nf2(m)} ${nf2(y(x.h))}V${nf2(y(x.l))}"/><rect class="${c}" x="${nf2(m-w*.29)}" y="${nf2(t)}" width="${nf2(w*.58)}" height="${nf2(h)}"/>`}).join('');
   const felt=V.map((x,i)=>{if(!x)return'';const D=new Map;for(const[t,,a,q]of H)if(t>=x.t0&&t<x.t1){const s=a<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(a);o.v+=Math.abs(a)*q;D.set(s,o)}
     const k=key(x.t0),tip=R.type==='m'?prisHvorfor(K,g,k):`${bsNaar(R,x)}\nPrice\t${ett(x.o)} to ${ett(x.c)}${x.m>=1?`\n${catOf(g)==='Spill'?'Played':'Used'}\t${dur(x.m)}`:''}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`,dag=R.type==='m';
@@ -75,7 +75,7 @@ function bsDag(){const d=bsSiden?-until(bsSiden):0;return d>=2&&d<=60?{d,t:'Sinc
 const bsEndring=(K,g,d)=>{const f=bsDa(K,g,d);return f===null?null:naa(K,g)/f-1};
 function bsListe(K,G){
   const D=bsDag(),v={pris:g=>naa(K,g),dag:g=>bsEndring(K,g,D.d),uke:g=>bsEndring(K,g,7),mnd:g=>bsEndring(K,g,30),eier:g=>eier(g)}[bsSort.k],L=[...G].sort((a,b)=>{const x=v(a),y=v(b);return x===null?1:y===null?-1:(x-y)*bsSort.o||naa(K,b)-naa(K,a)}),hode=(k,t)=>`<th aria-sort="${bsSort.k===k?bsSort.o<0?'descending':'ascending':'none'}"><button data-do="bssort" data-id="${k}">${t}${bsSort.k===k?ic(bsSort.o<0?'arrow-down':'arrow-up'):''}</button></th>`,e=(g,d)=>(f=>f===null?'<span class="m">–</span>':pst(naa(K,g),f))(bsDa(K,g,d));
-  return`<div class="scroll"><table class="bsta"><thead><tr><th>${mvis==='p'?'Program':'Game'}</th>${hode('pris','Price')}${hode('dag',D.t)}${hode('uke','Week')}${hode('mnd','Month')}${hode('eier','You have')}</tr></thead><tbody>${L.map(g=>`<tr><td><button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&'tp'.includes(mvis)}">${name(g)}</button></td><td>${ett(naa(K,g))}</td><td>${e(g,D.d)}</td><td>${e(g,7)}</td><td>${e(g,30)}</td><td>${(n=>n?`<span title="Worth ${nf(n*naa(K,g))} coins">${nf(n)}</span>`:'<span class="m">None</span>')(eier(g))}</td></tr>`).join('')}</tbody></table></div>`;
+  return`<div class="scroll"><table class="bsta"><thead><tr><th>${mvis==='p'?'Program':'Game'}</th>${hode('pris','Price')}${hode('dag',D.t)}${hode('uke','Week')}${hode('mnd','Month')}${hode('eier','You have')}</tr></thead><tbody>${L.map(g=>`<tr><td><button class="vg1" data-do="maksje" data-id="${esc(g)}" aria-pressed="${g===aksje&&'tp'.includes(mvis)}">${name(g)}</button></td><td>${ett(naa(K,g))}</td><td>${e(g,D.d)}</td><td>${e(g,7)}</td><td>${e(g,30)}</td><td>${(n=>n?`<span title="Worth ${nf(n*naa(K,g))} coins">${n%1?inTall(n):nf(n)}</span>`:'<span class="m">None</span>')(eier(g))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 /* ---------- Tiles ---------- */
 // Deler flaten slik at hver rute får sin del, og ingen blir for smale. V er [navn, størrelse], størst først.
@@ -139,7 +139,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='kjf')return;e.preventDe
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='kjp'){autoUt=null;draw();$('kjb')?.focus()}else if(e.key==='Escape'&&bsMeny){e.stopImmediatePropagation();bsMeny=false;draw();$('bsmb')?.focus()}});
 document.addEventListener('click',e=>{if(bsMeny&&e.target.isConnected&&!e.target.closest(".bskm")){bsMeny=false;draw()}});
 // Prisen låses når knappen trykkes ned, og det er den du betaler.
-document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-do=mkjop],[data-do=mselg]'))bsLaas={g:aksje,p:naa(kurser(),aksje),t:Date.now()}},true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-do=mkjop],[data-do=mselg]'))bsLaas={g:hnG,p:naa(kurser(),hnG),t:Date.now()}},true);
 const bsPris=(K,g)=>bsLaas?.g===g&&Date.now()-bsLaas.t<3e3&&Date.now()>=bsLaas.t?bsLaas.p:naa(K,g);
 addEventListener('hashchange',()=>{bsMeny=false;bsDra=null;autoUt=null});
 const BSDO={prvis:k=>{bsV=k;bsFri=null;if(BLSEK[k])bsMed='';bsHusk('prisvis',k);draw()},bslik:k=>{bsLik=k==='1';draw()},bsmeny:()=>{bsMeny=!bsMeny;draw();if(bsMeny)document.querySelector('.bskm .meny button')?.focus()},bsmed:g=>{bsMed=g;if(g&&BLSEK[bsV])bsV='h';bsMeny=false;draw()},

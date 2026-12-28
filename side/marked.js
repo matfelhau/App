@@ -73,7 +73,7 @@ let prisKl=0,pRolig=0;const prisStart=()=>{prisKl||=setInterval(prisTikk,1000)};
 const førsteDag=(K,g)=>{const P=K.get(g);return!!P&&(P.length===1||K.fra?.get(g)===P.length-1)};
 // Hvorfor prisen ble som den ble: øktene den dagen, prisen før og etter, og det du handlet.
 function prisHvorfor(K,g,k){
-  const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=handler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
+  const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=utbHandler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
   for(const[,,n,p]of H){const s=n<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(n);o.v+=Math.abs(n)*p;D.set(s,o)}
   return`${dgSiden(k)?fmt(from(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}${m>=1?`\n\u0001${g}\t${dur(m)}${O.slice(0,3).map(x=>`\n${x.s<a?'From the day before':`From ${klok(x.s)}`}\tto ${x.e>b?'after midnight':klok(x.e)}`).join('')}${O.length>3?`\nAnd ${fl(O.length-3,'more session','more sessions')}\t`:''}`:hviler(k)?'\nThe PC was off, so it stood still\t':nyKurs(k)?`\nNot ${catOf(g)==='Spill'?'played':'used'}\t`:'\nNot played, so it fell\t'}\nPrice that day\t${ett(fr)} to ${ett(P[i])}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
 }
@@ -92,5 +92,4 @@ function nykommer(K,G){
 }
 // Snittprisen på andelene du har nå. Selger du alt og kjøper igjen, begynner den på nytt.
 function kostnad(g){let n=0,k=0;for(const[,s,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(s===g){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k}
-let mandel=0;
-const MARKDO={mkjopny:g=>{if(handle(g,1))say(`Bought 1 share of ${g} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()},mdel:d=>{mandel=+d;antall=Math.max(1,Math.floor(ubrukt()*d/naa(kurser(),aksje)+1e-9));draw()},selgendre:()=>{const o=selgved()[aksje];selgUt={g:aksje,v:o?String(o.p):''};draw();$('savp')?.select()}};
+const MARKDO={mkjopny:g=>{if(handle(g,1))say(`Bought 1 share of ${vis(g)} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()},selgendre:()=>{const o=selgved()[aksje];selgUt={g:aksje,v:o?String(o.p):''};draw();$('savp')?.select()}};
