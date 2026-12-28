@@ -77,8 +77,8 @@ function inKortet(K,r){
 }
 function inSide(K){
   if(inRed)return inSkjema(K);const L=inVist(K),r=L.find(x=>x.id===inValgt);if(r)return inEn(K,r);
-  if(!L.length)return`<section>${hdr('Indexes','Many games, one price')}${tomSide('layers','No groups yet','A group needs two games or programs of the same kind.','<button class="bt bk" data-do="inny">New index</button>')}</section>`;
-  const n=inDager(K)-1;return`<section>${hdr('How the groups are doing',`Change over the last ${fl(n,'day')}. Every index starts at 100${L.some(r=>r.hv)?'':', and each game counts the same'}`,inPerioder())}${inGraf(K,L)}</section><section class="inkk">${L.map(r=>inKortet(K,r)).join('')}</section><section class="inm">${hdr('Make your own','Pick games and programs, and MAYA works out the price',`<button class="bt" data-do="inny">${ic('plus')}New index</button>`)}</section>`;
+  if(!L.length)return`<section>${hdr('Indexes','')}${tomSide('layers','No groups yet','A group needs two games or programs of the same kind.','<button class="bt bk" data-do="inny">New index</button>')}</section>`;
+  const n=inDager(K)-1;return`<section>${hdr('How the groups are doing',`Change over the last ${fl(n,'day')}. `,inPerioder())}${inGraf(K,L)}</section><section class="inkk">${L.map(r=>inKortet(K,r)).join('')}</section><section class="inm">${hdr('Make your own','',`<button class="bt" data-do="inny">${ic('plus')}New index</button>`)}</section>`;
 }
 function inEn(K,r){
   const g='ind:'+r.id,p=naa(K,g),n=inDager(K),P=K.get(g).slice(-n),har=eier(g),U=ubrukt(),N=inMed(r).filter(x=>K.has(x)),L=N.map(x=>({x,p:naa(K,x),d:inEndring(K,x,1),m:inEndring(K,x,30),t:add(Array.from({length:-until(mandag(Date.now()))+1},(_,i)=>store.days[key(dayAt(i))]?.a?.[x]||0)),e:eier(x)})).sort((a,b)=>b.p-a.p),best=[...L].sort((a,b)=>b.m-a.m)[0],rad=(a,b)=>`<div class="tr"><span>${a}</span><b>${b}</b></div>`;P[P.length-1]=p;const m=Math.max(1,inMynt),dyr=m>U+1e-6,tom=m>har*p+.05&&m>=har*p*1.0001;

@@ -9,7 +9,10 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
   const backup=()=>{if(state.data===bundle.v)return;try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
     fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
-  let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map,icon=nativeImage.createFromPath(path.join(base,'icon.png'));
+  let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
+  // Ikonet følger utgaven, ikke installasjonen, og ligger som en fil i datamappen, for det er den snarveiene viser. Et nytt ikon får et nytt filnavn, så Windows ikke viser det gamle fra minnet.
+  const IKONFIL=(()=>{const b=bundle.files['maya.ico'];if(!b||!win32)return'';const f=path.join(DIR,`maya-${createHash('sha256').update(b).digest('hex').slice(0,8)}.ico`),d=Buffer.from(b,'base64');try{if(!fs.existsSync(f)||fs.statSync(f).size!==d.length)fs.writeFileSync(f,d);return f}catch(e){console.error(e);return''}})(),
+    icon=(()=>{const n=bundle.files['icon.png'],i=IKONFIL?nativeImage.createFromPath(IKONFIL):null;return i&&!i.isEmpty()?i:n?nativeImage.createFromBuffer(Buffer.from(n,'base64')):nativeImage.createFromPath(path.join(base,'icon.png'))})(),trayIkon=()=>IKONFIL||icon.resize({width:32,height:32});
   protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,stream:true}}]);
   const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: outside the app folder')};
@@ -62,6 +65,14 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     for(const d of[app.getPath('desktop'),path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs')])try{const a=path.join(d,'Alt mulig.lnk'),b=path.join(d,'MAYA.lnk');if(!fs.existsSync(a)||!vår(a))continue;if(!fs.existsSync(b))fs.renameSync(a,b);else if(vår(b)){if(shell.readShortcutLink(a).appUserModelId){fs.rmSync(b);fs.renameSync(a,b)}else fs.rmSync(a)}endret=true}catch(e){console.error(e)}
     if(!endret)return;const N='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AltMulig',reg=(a,f)=>spawn('reg.exe',a,{windowsHide:true,stdio:'ignore'}).on('error',console.error).on('exit',f);
     reg(['query',N],k=>{if(k===0)reg(['add',N,'/v','DisplayName','/d','MAYA','/f'],k=>{if(k===0){state.navn='MAYA';saveState()}})})};
+  // Snarveiene på skrivebordet, i Start og på oppgavelinjen får ikonet til utgaven. Bare de som starter MAYA selv, aldri dem du har laget til et spill.
+  const nyttIkon=()=>{if(dev||!IKONFIL)return;let endret=false;const A=app.getPath('appData');
+    for(const d of[app.getPath('desktop'),path.join(A,'Microsoft','Windows','Start Menu','Programs'),path.join(A,'Microsoft','Internet Explorer','Quick Launch','User Pinned','TaskBar')]){let F=[];try{F=fs.readdirSync(d).filter(f=>/\.lnk$/i.test(f))}catch{}
+      for(const f of F)try{const v=path.join(d,f),l=shell.readShortcutLink(v);if(l.target.toLowerCase()!==process.execPath.toLowerCase()||/--spill=/.test(l.args||'')||(l.icon||'').toLowerCase()===IKONFIL.toLowerCase())continue;if(shell.writeShortcutLink(v,'update',{target:l.target,icon:IKONFIL,iconIndex:0}))endret=true}catch{}}
+    if(!endret)return;const N='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AltMulig',kjor=(n,a,f=()=>{})=>spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32',n),a,{windowsHide:true,stdio:'ignore'}).on('error',()=>{}).on('exit',f);
+    kjor('reg.exe',['query',N],k=>{if(k===0)kjor('reg.exe',['add',N,'/v','DisplayIcon','/d',IKONFIL,'/f'])});kjor('ie4uinit.exe',['-show']);
+    // Den forrige ikonfilen er ikke i bruk lenger.
+    try{for(const f of fs.readdirSync(DIR))if(/^maya-[0-9a-f]{8}\.ico$/.test(f)&&path.join(DIR,f)!==IKONFIL)fs.rmSync(path.join(DIR,f))}catch{}};
   const killAll=()=>{musSlutt();for(const c of kids.values())c.kill();kids.clear()};
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
@@ -659,7 +670,7 @@ while($true){
   // Tallet på MAYA på oppgavelinjen, og i teksten på ikonet ved klokka.
   let ulest='',tips='',galt='';const tipset=()=>tray?.setToolTip(galt||'MAYA: '+tips+(ulest?`. ${ulest} new`:''));
   // Merket på ikonet ved klokka når noe er galt. Siden sender teksten og ikonet med merket på. Uten noe er alt som før.
-  const settGalt=t=>{const m=/^([^|]{1,110})\|(data:image\/png;base64,[\w+/]+=*)$/.exec(t);if(t&&(!m||t.length>4e4))throw Error('EINVAL: mark');galt=m?m[1]:'';tipset();tray?.setImage(m?nativeImage.createFromDataURL(m[2]):icon.resize({width:32,height:32}));return true};
+  const settGalt=t=>{const m=/^([^|]{1,110})\|(data:image\/png;base64,[\w+/]+=*)$/.exec(t);if(t&&(!m||t.length>4e4))throw Error('EINVAL: mark');galt=m?m[1]:'';tipset();tray?.setImage(m?nativeImage.createFromDataURL(m[2]):trayIkon());return true};
   const settTall=t=>{const m=/^(\d\+?)\|(data:image\/png;base64,[\w+/]+=*)$/.exec(t);if(t&&(!m||t.length>2e4))throw Error('EINVAL: badge');ulest=m?m[1]:'';tipset();if(win32)win.setOverlayIcon(m?nativeImage.createFromDataURL(m[2]):null,m?`${m[1]} new notifications`:'');return true};
   // Henter fram vinduet til ett program, som når du trykker på det i oppgavelinjen. Er vinduet borte, sier vi fra.
   const hopp=n=>new Promise((ja,nei)=>{if(!/^[\w .+()&-]{1,60}$/.test(n))throw Error('EINVAL: name');const hent='$p=@(Get-Process|Where-Object{$_.ProcessName -eq $env:MAYA_HOPP -and $_.MainWindowHandle -ne 0})[0];if(-not $p){exit 3};$w=Add-Type -PassThru -Name Hopp -Namespace Maya -MemberDefinition "[DllImport(`"user32.dll`")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport(`"user32.dll`")]public static extern bool IsIconic(IntPtr h);[DllImport(`"user32.dll`")]public static extern bool ShowWindowAsync(IntPtr h,int n);";$h=$p.MainWindowHandle;if($w::IsIconic($h)){[void]$w::ShowWindowAsync($h,9)};[void]$w::SetForegroundWindow($h)';
@@ -762,7 +773,7 @@ while($true){
     win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find the app next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('query-session-end',()=>flush()); // Windows slås av: siden lagrer, og ingenting stoppes hvis du ombestemmer deg
     win.on('focus',sjekk);
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
-    win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(icon.resize({width:32,height:32}));tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttNavn,5e3);
+    win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);
     setTimeout(check,dev?1500:2e4);setInterval(sjekk,5*MIN);
   });
 };

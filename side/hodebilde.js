@@ -12,9 +12,9 @@ function hodeLinje({x,G,o}){
   const m=naaMaal(G.n,G.m).trim(),p=pleier(G.n),av=store.spillinje===false;
   return`${navn(`<i class="gaar"></i>Playing now${av?` ${naaTid(G)}`:''}${m&&!av?`<span>${esc(m)}</span>`:p?`<span>Usually ${dur(p)}</span>`:''}`)}<div class="hk">${av?`<button class="bt hvit" data-do="tilspillet" data-id="${esc(G.n)}">Back to the game</button>`:''}${naaMerker(G)}<button class="bt ikon gl2" data-do="naabilde" data-id="${esc(G.n)}" aria-label="Choose a picture for ${esc(x.n)}" title="Choose a picture">${ic('image')}</button></div>`;
 }
-// Legges på toppen når siden tegnes. Bryteren og knappene står nøyaktig der de står uten bilde.
+// Legges på toppen når siden tegnes, likt i Today, Week og Month, så ingenting under flytter seg. Bryteren og knappene står nøyaktig der de står uten bilde.
 function hodeBilde(){
-  const e=$('head'),H=page==='oversikt'&&!heVis?hodeSpill():null;const kort=!!H&&!H.G&&oktKortet(H.o);e.classList.toggle('hbi',!!H);e.classList.toggle('hbk',kort);e.classList.toggle('hbs',!!H?.G);
+  const e=$('head'),H=page==='oversikt'?hodeSpill():null;const kort=!!H&&!H.G&&oktKortet(H.o);e.classList.toggle('hbi',!!H);e.classList.toggle('hbk',kort);e.classList.toggle('hbs',!!H?.G);
   if(!H){e.style.removeProperty('--t');return}
   VIST.set(H.x.id,H.x);e.style.setProperty('--t',spillTone(H.x));
   e.insertAdjacentHTML('afterbegin',spillBilde(H.x)?`<span class="bi" data-pic="${esc(H.x.id)}"></span>`:storIko(H.x));e.querySelector('h1').parentElement.classList.add('hbt');if(!kort)e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);

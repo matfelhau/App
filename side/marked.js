@@ -14,14 +14,17 @@ const dgSiden=k=>-until(k);
 /* ---------- Selg av seg selv ---------- */
 const selgved=()=>store.selgved&&typeof store.selgved==='object'?store.selgved:{},selgFjern=g=>{if(!has(selgved(),g))return;delete store.selgved[g];if(!Object.keys(store.selgved).length)delete store.selgved};
 // Finner tiden og prisen salget skal ha, eller null. Er tallet passert med en gang, blir det første ekte pris etterpå.
+// Med de nye kursene sjekkes de samme tidspunktene, hvert 20. sekund etter klokka, enten MAYA har vært åpen eller tar igjen noe. Da gir de samme kursene samme handel.
+const SGSTEG=2e4,sgSjekket=nå=>nyKurs(key(nå))?Math.max(+from(key(nå)),Math.floor(nå/SGSTEG)*SGSTEG):nå;
 function selgNaar(o,g,K,nå=Date.now()){
   const forbi=p=>o.opp?p>=o.p-1e-9:p<=o.p+1e-9,S=store.sess.filter(x=>x.n===g),fra=Math.max(o.t,nå-400*864e5),siste=naa(K,g);
   if(fra<nå)for(let k=key(fra);k<=key(nå);k=pluss(k,1)){
     const B=prisBane(K,g,k,S),a=Math.max(fra,+from(k)),b=Math.min(nå,+from(pluss(k,1)));if(a===fra&&forbi(B(a)))return{t:nå,p:siste};
     if(!nyKurs(k)&&!B.okter&&!forbi(B(b-1)))continue; // uten spilling går prisen bare én vei
+    if(nyKurs(k)){for(let T=a===fra?Math.floor(a/SGSTEG)*SGSTEG+SGSTEG:a;T<b||T===nå;T+=SGSTEG)if(forbi(B(T)))return{t:T,p:o.p};continue}
     for(let T=a+6e4;T<b+6e4;T+=6e4){const t=Math.min(T,b-1);if(forbi(B(t)))return{t,p:o.p}}
   }
-  return forbi(siste)?{t:nå,p:siste}:null;
+  return!nyKurs(key(nå))&&forbi(siste)?{t:nå,p:siste}:null;
 }
 let selgSist=0;
 function selgSjekk(nå=Date.now()){
@@ -30,7 +33,7 @@ function selgSjekk(nå=Date.now()){
   if(demo||!loaded||![selgved(),kjopved(),mandagsk()].some(o=>Object.keys(o).length)||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
   for(const g of Object.keys(selgved())){
     const o=store.selgved[g],har=eier(g);if(!har||!omsettes(g)||!K.has(g)){selgFjern(g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}
-    const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;const x=selgNaar({...o,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=nå;continue}
+    const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;const x=selgNaar({...o,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}
     store.market.push([x.t,g,-har,kr3(x.p)]);autoHandlet(g,x.t);selgFjern(g);const d=key(x.t)===key(nå)?`at ${klok(x.t)}`:`on ${fmt(x.t,{weekday:'long',day:'numeric',month:'long'})} at ${klok(x.t)}`;
     varsle('utfordring',{id:'salg'+x.t+g,n:g,T:`Sold ${fl(har,'share')} of ${vis(g)}`,s:`For ${nf(x.p,2)} coins each, ${d}`,k:['Show','marked']});save();
   }

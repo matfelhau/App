@@ -109,7 +109,7 @@ const autoNaar=(t,nå)=>key(t)===key(nå)?`at ${klok(t)}`:`on ${fmt(t,{weekday:'
 function kjopSjekk(K,nå){
   for(const g of Object.keys(kjopved())){
     const o=store.kjopved[g];if(!omsettes(g)||!K.has(g)){autoFjern('kjopved',g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;
-    const x=selgNaar({p:o.p,opp:false,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=nå;continue}autoFjern('kjopved',g);
+    const x=selgNaar({p:o.p,opp:false,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}autoFjern('kjopved',g);
     if(o.n*x.p>ubrukt()+1e-6)varsle('utfordring',{id:'kjop'+x.t+g,n:g,T:`Not enough coins for ${vis(g)}`,s:`The price fell to ${nf(x.p,2)}, and ${fl(o.n,'share')} cost ${nf(o.n*x.p)}`,k:['Show','marked']});
     else{store.market=[...handler(),[x.t,g,o.n,kr3(x.p)]];autoHandlet(g,x.t);varsle('utfordring',{id:'kjop'+x.t+g,n:g,T:`Bought ${fl(o.n,'share')} of ${vis(g)}`,s:`For ${nf(x.p,2)} coins each, ${autoNaar(x.t,nå)}`,k:['Show','marked']})}save();
   }

@@ -12,7 +12,7 @@ const cnNiva=K=>{const t=cnTopp(K);return Math.max(0,CNIVA.findLastIndex(n=>t>=n
 // 1000 coins delt likt på hvert spill som hadde en pris i det øyeblikket du begynte, og så rørt aldri mer. n dager, eldst først.
 function cnBors(K,n){
   const t=Math.min(handler()[0]?.[0]??Infinity,store.maya?.t??Infinity),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),pr=(g,k)=>k?K.get(g).at(-1-k)??10:naa(K,g);if(!Number.isFinite(t))return Array(n).fill(COINS);
-  const L=G.map(g=>{const f=prisBane(K,g,key(t),store.sess.filter(x=>x.n===g));return[g,!f.okter&&key(t)===key(Date.now())?naa(K,g):f(t),nyKurs(key(t))?paaBors(K,g,dgSiden(key(t))+1)||f.m(t)>0:true]}).filter(x=>x[2]&&(x[1]>10||nyKurs(key(t))));if(!L.length)return Array(n).fill(COINS);return Array.from({length:n},(_,i)=>COINS*add(L.map(([g,p])=>pr(g,n-1-i)/p))/L.length);
+  const L=G.map(g=>{const f=prisBane(K,g,key(t),store.sess.filter(x=>x.n===g));return[g,!f.okter&&!nyKurs(key(t))&&key(t)===key(Date.now())?naa(K,g):f(t),nyKurs(key(t))?paaBors(K,g,dgSiden(key(t))+1)||f.m(t)>0:true]}).filter(x=>x[2]&&(x[1]>10||nyKurs(key(t))));if(!L.length)return Array(n).fill(COINS);return Array.from({length:n},(_,i)=>COINS*add(L.map(([g,p])=>pr(g,n-1-i)/p))/L.length);
 }
 /* ---------- MAYA ---------- */
 // En kamp mot MAYA som er i gang fra før, går til den er ferdig. Nye startes ikke, for alle spiller mot alle på Leaderboard (spillere.js).
@@ -74,7 +74,7 @@ const cnNavn=g=>inEr(g)?inNavn(inFinn(g)):fnEr(g)?fnFinn(g)?.n||'Fund':vis(g),cn
 function cnHva(L){const D=[['game',g=>catOf(g)==='Spill'],['program',g=>!fnEr(g)&&!inEr(g)&&catOf(g)!=='Spill'],['fund',fnEr],['index',inEr,'indexes']].map(([t,f,m])=>{const n=L.filter(f).length;return n?fl(n,t,m):''}).filter(Boolean);return D.length>1?`${D.slice(0,-1).join(', ')} and ${D.at(-1)}`:D[0]||''}
 function cnAndeler(K){
   const L=[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0).sort((a,b)=>b[1]*naa(K,b[0])-a[1]*naa(K,a[0])),sum=add(L.map(([g,n])=>n*naa(K,g))),plass=($('main').clientWidth||900)<620?6:12;
-  if(!L.length)return hdr('What you own','Every share is a card')+tomSide('layers','No shares yet','Buy a game, and its cards land here.',`<button class="bt bk" data-do="mvis" data-id="t">See the prices</button>`);
+  if(!L.length)return hdr('What you own','')+tomSide('layers','No shares yet','Buy a game, and its cards land here.',`<button class="bt bk" data-do="mvis" data-id="t">See the prices</button>`);
   return hdr('What you own',`${fl(Math.round(sum),'coin')} in ${cnHva(L.map(x=>x[0]))}`)+L.map(([g,n])=>{
     const ind=inEr(g),v=ind?1:Math.max(1,Math.min(Math.floor(n),plass)),x=fnEr(g)||ind?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):spillTone(medNavn(fnBland(fnFinn(g))[0]?.[0]||g))}">${ic('layers')}</span>`;
     return`<button class="cna" data-do="${x?'maksje':ind?'invelg':'fnapne'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${nf(n*naa(K,g))} coins</span></span></button>`}).join('');

@@ -1,18 +1,19 @@
 /* Faner over siden: flere sider åpne samtidig. Settes inn foran start.js av build.py. */
 // Hver fane er {id, h: adressen uten #, f: fanen inne i Games eller Challenges, r: hvor langt siden er rullet, v: valgene på siden}. Raden vises når det er to eller flere.
-const FAMAKS=12,FASIDER={uka:['Your week','calendar'],snart:['Coming up','flag'],utenom:['What stands out','sparkles'],versjoner:['Version history','history'],jakten:['Frames','layers'],milepaeler:['Milestones','flag'],ferdig:['Finished game','flag'],okt:['Session','history'],to:['Compare','versus'],graf:['Your graph','chart-line'],hylle:['Shelf','layers']};
+const FAMAKS=12,FASIDER={next:['Next','circle-check'],uka:['Your week','calendar'],snart:['Coming up','flag'],utenom:['What stands out','sparkles'],versjoner:['Version history','history'],jakten:['Frames','layers'],milepaeler:['Milestones','flag'],ferdig:['Finished game','flag'],okt:['Session','history'],to:['Compare','versus'],graf:['Your graph','chart-line'],hylle:['Shelf','layers']};
 let faL=[],faNaa='',faLukket=[],faRull=null,faVei=false,faNr=1,faLest=false;
 try{const d=JSON.parse(localStorage.getItem('altmulig-faner')||'{}');if(Array.isArray(d.L))faL=d.L.filter(t=>t&&typeof t.h==='string'&&/^[\w-]+(\/.*)?$/.test(t.h)).slice(0,FAMAKS).map(t=>({id:'f'+faNr++,h:t.h,f:typeof t.f==='string'?t.f:'',r:+t.r||0}));faNaa=faL[d.i]?.id||faL[0]?.id||''}catch{}
 const faPaa=()=>store.faner!==false,faAktiv=()=>faL.find(t=>t.id===faNaa);
 const faHusk=()=>{try{localStorage.setItem('altmulig-faner',JSON.stringify({i:faL.findIndex(t=>t.id===faNaa),L:faL.map(({h,f,r})=>({h,f,r}))}))}catch{}};
 const faRuller=()=>{if(!document.body.classList.contains('own'))return document.scrollingElement;const d=document.querySelector('.idd');return d&&getComputedStyle(d).overflowY==='auto'?d:$('main')};
-const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):['ferdig','milepaeler','okt','hylle','musikk','ai'].includes(page)?location.hash.slice(1):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'&&pcFane!=='pcover'?pcFane:'';
+const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):['ferdig','milepaeler','okt','hylle','musikk','ai','pc-tid'].includes(page)?location.hash.slice(1):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'&&pcFane!=='pcover'?pcFane:'';
 // Valgene som følger med fanen, så to faner kan vise hver sin periode, dag eller serie.
 const faValg=()=>({peri,per,serie,valgt,dagV,filt}),faSett=v=>{if(v){peri=v.peri;per=v.per;serie=v.serie;valgt=v.valgt;dagV=v.dagV;filt=v.filt}};
 // [navn, ikon] for en fane.
 function faNavn(t){
   const[p,...R]=t.h.split('/');if(p==='hylle'){const N=R.map(i=>hyller().find(h=>h.id===i)?.n).filter(Boolean);return[esc(N.join(' and ')||'Shelf'),ic('layers')]}if(p==='spill'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}const x=medNavn(n);return[vis(x.n),spillIko(x)]}
   if(p==='spill'&&has(FANENAVN,t.f))return[FANENAVN[t.f],ic({bib:'gamepad-2',ko:'list',tid:'chart-line',bilder:'image',klipp:'video'}[t.f])];if(p==='challenges'&&t.f!=='alt'&&has(UTFNAVN,t.f))return[UTFNAVN[t.f],ic(UFIKON[t.f])];
+  if(p==='pc-tid'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return[esc(vis(n)),ico(n)]}
   if(p==='ai')return['AI',ic('sparkles')];if(p==='musikk'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return[esc(artNavnet(n)),ic('music')]}
   const s=FASIDER[p]||PAGES.find(q=>q[0]===p)?.slice(1);return s?[s[0],ic(s[1])]:['Overview',ic('layout-grid')];
 }
@@ -20,7 +21,7 @@ function faNavn(t){
 const faFinnes=(t,SK)=>{if(!t.h.startsWith('spill/'))return true;try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return!!(x.m||x.k.length||komSpill(x.n))&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}};
 // Der MAYA åpner: fanen du sto på sist. Er «Open MAYA where you left off» av, begynner du på nytt med Overview.
 function faStart(){
-  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;return t.h;
+  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(t.f==='pass'){t.h='gacha';delete t.f}else if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;return t.h;
 }
 // Kjøres ved hver tegning: fanen du er på, følger siden.
 function tegnFaner(){

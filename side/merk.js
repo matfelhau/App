@@ -21,7 +21,7 @@ function merkdel(){
   const fra=+dayAt(83),S=gameSess().filter(x=>x.k&&x.s>=fra);if(!S.length)return'';
   const G=[...new Set([...S].reverse().map(x=>x.n))],n=G.includes(mspill)?mspill:G[0],[T,u]=merkTid(n,fra),tot=add(T.map(x=>x[1]))+u,A=G.filter(g=>g!==n);
   const venstre=hdr('Where the time went',`${esc(n)}, ${dur(tot)} in the last 12 weeks`,`<button class="bt" data-do="merkendre" data-id="${esc(n)}">Change tags</button>`)+[...T,...(u>=1?[['Not tagged',u]]:[])].map(([t,m],i)=>`<div class="${i<T.length?'':'ut'}">${line(t,dur(m),m/tot*100)}</div>`).join('');
-  return A.length?`<div class="r mrd"><section>${venstre}</section><section>${hdr('Tags in your other games','Choose a game to see it')}${A.slice(0,5).map(g=>{const[X]=merkTid(g,fra);return`<button class="hl" data-do="merkspill" data-id="${esc(g)}">${ico(g)}<div><b class="el">${esc(g)}</b><span class="m el">Mostly ${esc(X[0][0])}, ${dur(X[0][1])}</span></div>${ic('chevron-down')}</button>`}).join('')}</section></div>`:`<section class="mrd">${venstre}</section>`;
+  return A.length?`<div class="r mrd"><section>${venstre}</section><section>${hdr('Tags in your other games','')}${A.slice(0,5).map(g=>{const[X]=merkTid(g,fra);return`<button class="hl" data-do="merkspill" data-id="${esc(g)}">${ico(g)}<div><b class="el">${esc(g)}</b><span class="m el">Mostly ${esc(X[0][0])}, ${dur(X[0][1])}</span></div>${ic('chevron-down')}</button>`}).join('')}</section></div>`:`<section class="mrd">${venstre}</section>`;
 }
 function endreMerker(n,nye){ // nye er [[gammelt navn, nytt navn]]. Tomt navn tar merkelappen bort.
   const M=new Map(nye.map(([a,b])=>[a,b.trim().replace(/\s+/g,' ').slice(0,MLANG).trim()])),L=[];for(const b of M.values())if(b&&!L.some(x=>x.toLowerCase()===b.toLowerCase()))L.push(b);

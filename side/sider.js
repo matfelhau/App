@@ -4,7 +4,7 @@ challenges:()=>utfordringer(),
 uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),
 klippvis:()=>klippvisside(),to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
-oversikt:()=>forsiden(),
+oversikt:()=>forsiden(),next:()=>nxtSide(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();if(spillFane()==='klipp')return klippside();
   if(pqAar&&pqKan()){const n=aarKnapp()+spillFaner();return['Games','Your achievements from Steam, with the day you got them.',n,pqSide()]}
@@ -18,24 +18,24 @@ spill(){
   (trPaa&&gameSess().length?timeruter():age()<7?`<section>${doegnet()}</section>`:`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+lengder()+toLiten()+dagen1()+mineGrafer()+merkdel()+spillene()];
 },
 'pc-tid'(){
-  if(pcFane==='pckal')return pckalside();if(pcFane==='pcdogn')return pcdognside();if(pcFane==='kapplop')return kapplopside();
-  const idag=iDag('');return pcUtvalg(()=>{const N=len(),e=pB(),sk=skift(),tot=span(e+N-1,e),days=Math.min(N,Math.max(1,age()+1-e));
+  const pn=pcProg();if(pn)return progside(pn);if(pcFane==='pckal')return pckalside();if(pcFane==='pcdogn')return pcdognside();if(pcFane==='kapplop')return kapplopside();
+  return pcUtvalg(()=>{const N=len(),e=pB(),sk=skift(),tot=span(e+N-1,e),days=Math.min(N,Math.max(1,age()+1-e));
   // Prosenten står ved tallet, og timene under. Fra null finnes ingen prosent.
-  const card=(i,h,n,c,nr)=>{const f=c?'c:'+c:'',m=c?span(e+N-1,e,f):tot,was=sk?span(e+N-1+sk,e+sk,f):0,b=c?rank(group(e+N-1,e,f,'a'))[0]:null,d=Math.round(m)-Math.round(was),ord=pcOrd(f),tekst=t=>ord?`<span class="el">${t}</span>${ord}`:t;if(c&&pcUt.has(c)&&!pcBare)return[i,h+' pcute',toppHode(nr,c),dur(m),'<span class="d">Left out</span>','<button class="pctb" data-do="pctilbake">Take back</button>'];return[i,h,nr?toppHode(nr,c):n,dur(m),sk&&was<1&&m>=1?'<span class="d up">New</span>':delta(m,was),tekst(sk&&(was>=1||m>=1)?d?`${dur(Math.abs(d))} ${d>0?'more':'less'}${ord?'':' than '+førT(1)}`:ord?'The same':`The same as ${førT(1)}`:c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':`${dur(tot/days)} a day on average`)]};
-  return['PC time',`You have used the PC for ${dur(idag)} today.`,pcPeriode(),
-  pcFaner()+kpi([card('monitor','bl',pcBare?`Only ${esc(pcTypeN(pcBare))}`:pcUt.size?'On the PC, some left out':'On the PC',''),...topptyper().map((c,i)=>card(TIKON[c]||'layers',hueC(c),'',c,i+1))])+
+  const card=(i,h,n,c,nr)=>{const f=c?'c:'+c:'',m=c?span(e+N-1,e,f):tot,was=sk?span(e+N-1+sk,e+sk,f):0,b=c?rank(group(e+N-1,e,f,'a'))[0]:null,d=Math.round(m)-Math.round(was),ord=pcOrd(f),tekst=t=>ord?`<span class="el">${t}</span>${ord}`:t;if(c&&pcUt.has(c)&&!pcBare)return[i,h+' pcute',toppHode(nr,c),dur(m),'<span class="d">Left out</span>','<button class="pctb" data-do="pctilbake">Take back</button>'];return[i,h,nr?toppHode(nr,c):n,c?pcEnhet(m,tot):dur(m),sk&&was<1&&m>=1?'<span class="d up">New</span>':delta(m,was),tekst(sk&&(was>=1||m>=1)?d?`${dur(Math.abs(d))} ${d>0?'more':'less'}${ord?'':' than '+førT(1)}`:ord?'The same':`The same as ${førT(1)}`:c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':`${dur(tot/days)} a day on average`)]};
+  return['PC time','',pcPeriode(),
+  pcFaner()+pcSisteTo()+kpi([card('monitor','bl',pcBare?`Only ${esc(pcTypeN(pcBare))}`:pcUt.size?'On the PC, some left out':'On the PC',''),...topptyper().map((c,i)=>card(TIKON[c]||'layers',hueC(c),'',c,i+1))])+
   two(pcMot?pcMotGraf():chart('',pcBare?pcTypeN(pcBare)+' over time':'PC time over time'),ringen())+merAv()+progDel()];})
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
-torn:()=>tnSide(),spending:()=>pengeside(),
+torn:()=>tnSide(),spending:()=>pengeside(),gacha:()=>gachaside(),
 okter:()=>oktside(),
 samlekort(){
   const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+kortBunn(y)]
   const A=kortSynlig(samling()),K=A.filter(x=>rang(x.m)!==TOM),P=A.filter(x=>rang(x.m)===TOM),B=K.find(x=>x.n===valgt)||K[0]||P[0],N=K.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],igjen=x=>dur(over(x.m)[1]*60-Math.round(x.m));
   const regler=`<div class="rg"><h2>How cards get better</h2>${[...RANG].reverse().map(r=>`<div><i style="background:linear-gradient(135deg,${r[3]})"></i><b>${r[0]}</b><span class="m">${r[1]} hours</span></div>`).join('')}</div>`;
   const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} of 10 h</span></div>${bar(x.m/6)}</div></div>`).join('');
-  const kan=!K.length&&B?`<div class="vs">${hdr(`What ${esc(B.n)} can become`,'The card gets nicer the more you play')}<div class="vg">${[...RANG].reverse().slice(0,4).map((r,i)=>`<div class="${i?'':'nx'}"><div aria-hidden="true">${kort({...B,m:r[1]*60},false,r[0]+':')}</div><b>${i?`${r[1]} hours`:`In ${igjen(B)}`}</b><span class="m">${r[0]}</span></div>`).join('')}</div></div>`:'';
+  const kan=!K.length&&B?`<div class="vs">${hdr(`What ${esc(B.n)} can become`,'')}<div class="vg">${[...RANG].reverse().slice(0,4).map((r,i)=>`<div class="${i?'':'nx'}"><div aria-hidden="true">${kort({...B,m:r[1]*60},false,r[0]+':')}</div><b>${i?`${r[1]} hours`:`In ${igjen(B)}`}</b><span class="m">${r[0]}</span></div>`).join('')}</div></div>`:'';
   const neste='<div class="ny">'+ic('lock')+'<b>Next card</b><span class="m">Play a new game<br>for 10 hours</span></div>';
   return['Cards',K.length?`${fl(K.length,'card')} in your collection. ${new Date().getMonth()===11?neste1:'Every game gets its own.'}`:'Every game gets its own card after 10 hours.',serieValg()+aarKnapp()+kortVelger('samlekort'),
   (K.length?kortvei(K,P,B):`<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} to go</b><span class="m">until ${esc(B.n)} becomes a bronze card</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Your first card</b><span class="m">Play one game for 10 hours in total<br>and it shows up here.</span></div></div>'}${kan?'':regler}</section>
