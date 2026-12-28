@@ -102,7 +102,7 @@ module.exports=d=>{
   const spill=x=>{sisteSpill=x;if(S&&x&&S.exe===x.exe)S.sang=x.sang;if(x&&S?.exe===x.exe)S.foran=Date.now();if(V.bilde&&x?.exe!==bildeSpill){bildeSpill=x?.exe;d.taster()}if(!x||!V.paa||NEI.test(x.exe)||modus(x)==='nei'){if(S&&(!V.paa||x))stopp('skal ikke tas opp',S);return}if(S?.exe===x.exe||sperr?.exe===x.exe&&Date.now()<sperr.til)return;return etter(()=>start(x))};
   async function start(x){
     if(!V.paa||S?.exe===x.exe||sisteSpill?.exe!==x.exe)return;if(S)await stopp('et annet spill',S);try{await klar()}catch{return}if(!V.paa||sisteSpill?.exe!==x.exe)return;
-    const l=await ledigNaa(utmappe()).catch(()=>-1);if(l<0)return brudd('MAPPE','');if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB ledig')};
+    const l=await ledigNaa(utmappe()).catch(()=>-1);if(l<0){const k=savnet.size?'BORTE':'MAPPE';return bruddet===k?undefined:brudd(k,'')}if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB ledig')};
     const m=path.join(arbeid(),Date.now().toString(36));try{huskMappe(arbeid());await P.mkdir(m,{recursive:true})}catch(e){return brudd('MAPPE',e.message)}
     // Ble opptak slått av, eller et annet spill kom foran, mens dette ble gjort klart, begynner det ikke.
     if(!V.paa||sisteSpill?.exe!==x.exe)return borte(m);iBruk.add(m);bruddet='';ryddet=0;const s=S={n:x.n,exe:x.exe,m,koder,deler:[],lyd:{},topp:{},vent:[],klipp:[],puls:Date.now(),merker:[],brudd:[],svart:0,okt:0,t0:0,laas:0,ferdig:[],sang:x.sang,start:Date.now(),foran:Date.now(),klar(){if(modus(s)==='okt'&&!s.okt)s.okt=s.t0;d.taster()}};skrivOkt(s);s.hj=hjelper(s);s.hj.si('vindu',s.exe);s.klokke=setInterval(()=>puls(s).catch(e=>logg('puls: '+e.message)),5e3);status();
@@ -113,7 +113,7 @@ module.exports=d=>{
   const sov=s=>{const sist=s.puls,naa=Date.now();if(naa-sist<2e4){s.puls=naa;return false}if(s.okt)s.vent.push([s.okt,sist,1]);s.okt=0;skrivOkt(s);stopp(`PC-en sov i ${Math.round((naa-sist)/1e3)} s`,s);return true};
   const erSvart=async s=>{const D=s.deler.findLast(D=>D.p==='bilde'),g=D?.seg.at(-1);if(!g)return null;try{const t=await kjor(exe,['-hide_banner','-v','info','-skip_frame','nokey','-i',path.join(s.m,g[0]),'-vf','blackframe=99:24','-f','null',NULLUT],2e4);return/pblack:/.test(t)}catch{return false}};
   async function puls(s){
-    if(s.stopper||sov(s))return;
+    if(s.stopper||sov(s))return;if(await utenDisk(s.m)&&!s.stopper)return stopp('disken er borte',s);
     // Kommer det ikke noe bilde, er spillet lukket igjen, eller det lar seg ikke ta opp. Da skal ikke MAYA stå og vente. Står det foran neste gang, prøves det på nytt.
     if(!s.t0&&Date.now()-s.start>(d.ventVindu||12e4)){if(Date.now()-s.foran<15e3){spillfeil(s,'OPPTAK');hvil(s)}return stopp('fant ikke noe bilde',s)}for(const D of s.deler)if(D.c)lesBiter(s,D);
     // Er bildet svart tre ganger på rad det første minuttet, slipper ikke spillet til skjermfangsten. Da kastes det som er tatt opp.
@@ -135,12 +135,15 @@ module.exports=d=>{
       if(s.okt)s.vent.push([s.okt,Date.now()]);s.okt=0;skrivOkt(s);if(!s.avbryt)lagOkter(s)})().finally(()=>{slutter--;status()});
   }
   // Øktene lages ferdig etter at spillet er lukket, én om gangen.
-  const lagOkter=s=>ibygg(async()=>{while(s.laas)await vent(300);let feil='';s.ferdig||=[];s.klipp||=[];
+  const lagOkter=s=>ibygg(async()=>{while(s.laas)await vent(300);if(await utenDisk(s.m))return savn(s.m);let feil='';s.ferdig||=[];s.klipp||=[];
     // Klipp som ikke rakk å bli laget før MAYA ble borte.
     for(const K of[...s.klipp]){const D=s.deler.findLast(D=>D.p==='bilde'&&D.t0&&D.t0<K.til);try{if(D)await bygg(s,D,K.til-K.sek*1e3,K.til,'klipp',K.sang)}catch(e){if(e.message!=='KORT'){feil=e.message||'ukjent';continue}}s.klipp=s.klipp.filter(x=>x!==K);skrivOkt(s)}
     for(const[fra,til,kutt]of s.vent)for(const D of s.deler.filter(D=>D.p==='bilde'&&D.t0)){const k=D.i+'|'+fra;if(s.ferdig.includes(k))continue;try{await bygg(s,D,fra,til,'okt',null,kutt);s.ferdig.push(k);skrivOkt(s)}catch(e){if(e.message!=='KORT')feil=e.message||'ukjent'}}
     // Gikk det galt, blir bitene liggende til det går, eller til noen sletter dem. Det som alt er lagret, lages ikke en gang til.
-    if(avslutter)return;if(feil){await rest(s.m);brudd('LAGRE',feil)}else{s.borte=true;await borte(s.m);iBruk.delete(s.m);rester.delete(s.m);if(bruddet==='LAGRE'&&!rester.size)bruddet=''}await rydd()});
+    if(avslutter)return;if(feil&&await utenDisk(s.m))return savn(s.m);if(feil){await rest(s.m);brudd('LAGRE',feil)}else{s.borte=true;await borte(s.m);iBruk.delete(s.m);rester.delete(s.m);if(bruddet==='LAGRE'&&!rester.size)bruddet=''}await rydd()});
+  /* Disken kan bli koblet fra mens noe tas opp. Bitene ligger der, så økten lages ferdig når disken er tilbake, uten at noen gjør noe. Ingenting slettes imens. */
+  const savnet=new Set,utenDisk=async m=>!await finnes(m)&&!await finnes(path.dirname(path.dirname(m)));let leter=null;
+  const savn=m=>{savnet.add(m);brudd('BORTE','');leter||=setInterval(async()=>{for(const m of savnet)if(!avslutter&&await finnes(path.join(m,'okt.json'))&&savnet.delete(m)){iBruk.delete(m);if(bruddet==='BORTE'&&!savnet.size)bruddet='';logg('disken er tilbake');await gjenopprett().catch(e=>logg('disken: '+e.message));status()}if(!savnet.size){clearInterval(leter);leter=null}},d.letHver||15e3);leter.unref?.()};
   const rest=async m=>{let b=0;try{for(const f of await P.readdir(m))b+=(await P.stat(path.join(m,f))).size}catch{}rester.set(m,b);iBruk.add(m)};
   // si: den som ba om jobben, får feilen selv og viser den. Køen går videre uansett.
   const ibygg=(f,si)=>{bygger++;status();const r=bygd.then(f),p=r.catch(e=>{si?logg('FEIL kopi '+e.message):brudd('LAGRE',e.message)}).finally(()=>{bygger--;status()});bygd=p;return si?p.then(()=>r):p};
