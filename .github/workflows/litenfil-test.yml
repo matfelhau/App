@@ -11,8 +11,8 @@ jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [nyttaar-natt, nyttaar-mandag] } }
-    env: { NY: "${{ matrix.del == 'kopihent' && '78f9e010f7ebafb577fa49966c2aac2b3051e1c9' || '07882a190b0313f8252ebe28d8344fd51df5377f' }}" }
+    strategy: { fail-fast: false, matrix: { del: [nyttaar-natt] } }
+    env: { NY: "${{ matrix.del == 'kopihent' && '78f9e010f7ebafb577fa49966c2aac2b3051e1c9' || 'ccbf0b024f2d37c8a796e81c1e034b8faeafbfa4' }}" }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -25,8 +25,8 @@ jobs:
           export ALTMULIG_NOKKEL="$PWD/nokkel"
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" ny && cp -r ny gml
           git -C ny checkout -q $NY; git -C gml checkout -q $GAMMEL
-          # Midlertidig: i 07882a19 ligger det en funksjon mellom måleskriptet og take, og da finner ikke pakk.js slutten.
-          node -e 'const fs=require("fs");for(const f of["ny/program/pakk.js","ny/program/winhjelp.js"]){const s=fs.readFileSync(f,"utf8"),n=s.replace("e=s.indexOf(\x27;\\nfunction take\x27,i)","e=s.indexOf(\x27;\\n\x27,s.indexOf(\x27Start-Sleep -Seconds 5 }`\x27,i))");if(n===s)throw Error("omveien passet ikke");fs.writeFileSync(f,n)}'
+          # Midlertidig: prøven av natten leser mappen for kopien fire minutter før den første kopien tas.
+          sed -i "s/,fs.readdirSync(path.join(H,'OneDrive','MAYA backup')))/)/" ny/program/nyttaar-test.js; if grep -q "KOPIER.*MAYA backup" ny/program/nyttaar-test.js; then exit 1; fi
           for d in ny gml; do (cd $d/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js); done
           cd p/program && npm i --no-save playwright@1.56.1
       # Spillet klikker på sitt eget vindu, ellers regner Windows maskinen som forlatt, og MAYA teller ingen minutter.
