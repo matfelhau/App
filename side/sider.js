@@ -43,6 +43,6 @@ samlekort(){
 },
 snarveier(){
   const F=forslag();
-  const T=store.links.some(l=>!erSide(l)&&snIdag(l.n)>=1);return['Shortcuts',T?'Under each name is the time you used it today.':'Open one program, or a whole group with one click.',grVelger()+'<button class="bt bk" data-do="newlink">New shortcut</button>',(store.links.length?grupper():'')+F||`<section>${tomSide('zap','No shortcuts yet','For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.','<button class="bt bk" data-do="newlink">New shortcut</button>')}</section>`];
+  const T=store.links.some(l=>!erSide(l)&&snIdag(l.n)>=1);return['Shortcuts',T?'Under each name is the time you used it today.':'Open one program, or a whole group with one press.',grVelger()+'<button class="bt bk" data-do="newlink">New shortcut</button>',(store.links.length?grupper():'')+F||`<section>${tomSide('zap','No shortcuts yet','For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.','<button class="bt bk" data-do="newlink">New shortcut</button>')}</section>`];
 },
 innstillinger(){return innstSide()}};
