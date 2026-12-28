@@ -8,6 +8,8 @@ const kpi=a=>`<div class="kp">${a.map(([i,h,n,v,d,f,x=''])=>`<div${x?' class="kp
 const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" aria-label="${l}"><button><selectedcontent></selectedcontent></button>${o.map(([k,n])=>`<option value="${esc(String(k))}" ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>${ic('chevron-down')}</span>`;
 const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section></div>`;
 // Én setning under en tittel står uten punktum, som en undertittel. Er det flere, beholder de punktumene.
+// Linjen under sidetittelen vises bare når den sier noe du ikke ser ellers, som dagen økta var på. Slike sider pakker teksten i maa().
+const maa=s=>({maa:s}),underTittel=(s,p)=>p||(s?.maa?esc(enSetning(s.maa)):'');
 const enSetning=s=>typeof s==='string'&&s.endsWith('.')&&!/[.!?] /.test(s)?s.slice(0,-1):s;
 const hdr=(t,s,x='')=>`<div class="t"><div><h2>${t}</h2>${s?`<p class="m">${enSetning(s)}</p>`:''}</div>${x}</div>`;
 const table=(H,R,none)=>`<div class="scroll"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${H.length}" class="m">${none}</td></tr>`}</tbody></table></div>`;
