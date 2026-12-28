@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:54:29Z",
+ "updated": "2026-12-28T20:54:34Z",
  "teams": [
   {
    "id": "development",
@@ -364,11 +364,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Testing the corrected price graph and Boss pictures",
-   "updated": "2026-12-28T20:51:59Z",
-   "next": "Hand it to Testing",
+   "status": "waiting",
+   "doing": "Program graphs in Game Market and pictures on Boss are ready for Test",
+   "updated": "2026-12-28T20:54:30Z",
    "log": [
+    [
+     "working",
+     "Testing the corrected price graph and Boss pictures",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "waiting",
      "Small fixes in Game Market and Arcade are ready for Test",
@@ -413,11 +417,6 @@
      "working",
      "Building a way to stop messages from one game",
      "2026-12-28T16:04:09Z"
-    ],
-    [
-     "working",
-     "Fixing two mistakes in Boss and War",
-     "2026-12-28T15:51:50Z"
     ]
    ]
   },
