@@ -1,6 +1,15 @@
 // Spillelister laget i MAYA, og ditt eget bilde av en artist. Alt er oppdiktet. Kjør etter build.py: node side/spilleliste-test.js
 const fs=require('fs'),les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),før=(t,s)=>t.slice(0,t.indexOf(s)),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,Mo=les('musokt-test.js'),HJELP=eval('`'+før(Mo.slice(Mo.indexOf('const S=(n')),'await Promise.all([')+'`');
 let M=les('musikkside-test.js');M=M.slice(M.indexOf('const AR=['));const FYLL=eval('`'+før(M,'await Promise.all([')+'`');
+// Sist brukte liste først, også etter at dataene er lest tilbake.
+{
+ const a=require('node:assert/strict'),k=les('spilleliste.js');
+ const rensk=new Function('helSang',før(k,'// Raden til en sang')+';return renskLister')(()=>true);
+ const s={lister:[{id:'a',at:100},{id:'b',at:200,s:[['Sang','Artist']]},{id:'c'},...[null,0,-1,'2',Infinity,Date.now()+86400000].map((at,i)=>({id:'x'+i,at}))]};
+ rensk(s);a.deepEqual(s.lister.map(l=>l.at),[100,200,...Array(7).fill(undefined)]);
+ const ny=JSON.parse(JSON.stringify(s));rensk(ny);
+ a.deepEqual(ny,s);a.equal([...ny.lister].sort((x,y)=>(y.at||0)-(x.at||0))[0].id,'b');
+}
 const kode=før(les('nyere-test.js'),'await Promise.all([').replace('(async()=>{const b','const b').replace('time:NU','time:d.__nu||NU').replace('{__own:1,','{__own:1,...(d.__F||{}),')+HJELP+FYLL+`
 const ro=async(p,ms=1200)=>{await p.clock.runFor(ms);await new Promise(r=>setTimeout(r,120));await p.clock.runFor(100)},v=p=>p.t('#view'),lagra=async p=>{await p.evaluate(()=>window.__send({k:'t',n:'notepad',p:'C:\\\\n.exe',t:'x',i:1,m:0}));await ro(p,65000);return p.evaluate(()=>{const k=Object.keys(window.__F).filter(k=>/data\\.json$/.test(k));return JSON.parse(window.__F[k.at(-1)])})};
 const SA=[['Salt and Timber','Low Harbour','Album 1',200],['Clear Fruit','Glass Orchard','Album 2',208],['Signal Bloom','Velvet Antenna','',216]];
