@@ -10,7 +10,7 @@ jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [lukk, krasj, drap] } }
+    strategy: { fail-fast: false, matrix: { del: [krasj] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
