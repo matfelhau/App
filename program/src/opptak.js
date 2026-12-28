@@ -24,7 +24,16 @@ module.exports=d=>{
     hjem=s=>path.dirname(path.dirname(s.m)),lesMapper=()=>{try{return JSON.parse(fs.readFileSync(MAPPER,'utf8')).filter(x=>typeof x==='string')}catch{return[]}},huskMappe=m=>{const L=lesMapper();if(!L.includes(m)){fs.mkdirSync(ROT,{recursive:true});fs.writeFileSync(MAPPER+'.tmp',JSON.stringify([...L,m]));fs.renameSync(MAPPER+'.tmp',MAPPER)}},
     flytt=async(a,b)=>{try{await P.rename(a,b)}catch(e){if(e.code!=='EXDEV')throw e;try{await P.copyFile(a,b)}catch(e){await borte(b);throw e}await borte(a)}};
   // Skrives helt ut på disken før den gamle byttes, så strømbrudd ikke gir en tom fil. Er listen likevel ødelagt, brukes kopien, og den ødelagte tas vare på.
-  const skrivTrygt=(f,t)=>{const h=fs.openSync(f+'.tmp','w');try{fs.writeSync(h,t);fs.fsyncSync(h)}finally{fs.closeSync(h)}
+  const skrivTrygt=(f,t)=>{const b=Buffer.from(t),h=fs.openSync(f+'.tmp','w');
+    try{
+      // writeSync teller byte, og kan stoppe midt i et UTF-8-tegn uten å kaste feil.
+      for(let i=0;i<b.length;){
+        const n=fs.writeSync(h,b.subarray(i));
+        if(!Number.isInteger(n)||n<=0||n>b.length-i)throw Error('Could not finish writing the file.');
+        i+=n;
+      }
+      fs.fsyncSync(h);
+    }finally{fs.closeSync(h)}
     // Et antivirus kan holde på filen et øyeblikk. Da går det som regel med en gang etterpå.
     for(let i=0;;i++)try{return fs.renameSync(f+'.tmp',f)}catch(e){if(i>4||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
   // To klipp med samme id kunne før komme i listen (#112). Det siste av dem får en ny, ellers ville Delete ta feil fil.
