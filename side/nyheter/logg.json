@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.107.0",
+  "d": "2026-12-28T07:26Z",
+  "n": [
+   "MAYA keeps more of what happens for good: exact times, how hard the PC works each hour, dailies and weeklies, and numbers from recordings",
+   "The daily copy includes the numbers read from your recordings"
+  ],
+  "r": [
+   "Library shows only the hours from the period you picked",
+   "A damaged copy can no longer empty data that is fine",
+   "Short messages no longer cover Send in an AI session"
+  ]
+ },
+ {
   "v": "0.106.0",
   "d": "2026-12-28T07:00Z",
   "n": [
