@@ -5,9 +5,11 @@ try{const v=localStorage.getItem('altmulig-prisvis'),s=JSON.parse(localStorage.g
 const bsHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 /* ---------- Lysene ---------- */
 // Åpning, slutt, høyeste og laveste for et tidsrom. Prisen går i rette linjer mellom øktene, så bare endene av dem må sjekkes.
+// Med den nye regelen svinger prisen hele tiden, så den sjekkes også innimellom.
+const bsPrøver=(a,b)=>{const n=Math.max(4,Math.min(24,Math.round((b-a)/18e5)));return Array.from({length:n-1},(_,i)=>a+(b-a)*(i+1)/n)};
 function bsLys(K,g){
   const S=store.sess.filter(x=>x.n===g),B=new Map,bane=k=>{if(!B.has(k))B.set(k,{p:prisBane(K,g,k,S),m:dagBit(g,k,S)});return B.get(k)};
-  return(t0,t1)=>{const k=key(t0),b=bane(k),nå=Date.now(),slutt=Math.min(t1,nå),T=[t0,...S.filter(x=>x.e>t0&&x.s<slutt).flatMap(x=>[x.s,x.e]).filter(t=>t>t0&&t<slutt),slutt],P=T.map(b.p);if(t1>=nå)P[P.length-1]=naa(K,g);
+  return(t0,t1)=>{const k=key(t0),b=bane(k),nå=Date.now(),slutt=Math.min(t1,nå),T=[t0,...S.filter(x=>x.e>t0&&x.s<slutt).flatMap(x=>[x.s,x.e]).filter(t=>t>t0&&t<slutt),...nyKurs(k)?bsPrøver(t0,slutt):[],slutt],P=T.map(b.p);if(t1>=nå)P[P.length-1]=naa(K,g);
     return{t0,t1,o:P[0],c:P.at(-1),h:Math.max(...P),l:Math.min(...P),m:Math.max(0,b.m(slutt)-b.m(t0))}};
 }
 // Hvilke tidsrom som vises, og hvor brede de er. Første dagen begynner dagen da spillet først ble spilt.
@@ -68,7 +70,7 @@ function bsTopp(K,g,G,p){
 }
 /* ---------- All games ---------- */
 // Prisen da dagen for d dager siden var over. Var spillet ikke på børsen da, finnes ingen.
-const bsDa=(K,g,d)=>{const P=K.get(g),i=P.length-1-d;return i<0||P.slice(0,i+1).every(p=>p===10)?null:P[i]};
+const bsDa=(K,g,d)=>{const P=K.get(g),i=P.length-1-d;return i<0||i<(K.fra?.get(g)??0)?null:P[i]};
 // Har du ikke vært innom på to dager, måler dagen fra sist du var her.
 function bsDag(){const d=bsSiden?-until(bsSiden):0;return d>=2&&d<=60?{d,t:'Since '+(d<7?fmt(dayAt(d),{weekday:'long'}):fmt(dayAt(d),SH))}:{d:1,t:'Day'}}
 const bsEndring=(K,g,d)=>{const f=bsDa(K,g,d);return f===null?null:naa(K,g)/f-1};
@@ -92,7 +94,7 @@ function bsFliser(K,G){
 function bsNytt(K,G){
   const nå=playing()?.n,tekst=g=>{const m=store.days[key(dayAt(0))]?.a?.[g]||0;if(m>=1){if(g===nå)return`You played ${dur(nowMin()||m)} just now`;const x=store.sess.findLast(s=>s.n===g&&s.e>+dayAt(0));return`${dur(m)} ${x?(h=>h<12?'this morning':h<18?'this afternoon':'this evening')(new Date(x.e).getHours()):'today'}`}let d=1;while(d<400&&!((store.days[key(dayAt(d))]?.a?.[g]||0)>=1))d++;return d<2?'No hours today':d>=400?'No hours yet':`No hours for ${fl(d,'day')}`};
   const L=G.map(g=>({g,d:naa(K,g)-(K.get(g).at(-2)??10)})).filter(x=>Math.abs(x.d)>=.05).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,5);
-  return hdr('What moves the market','Since midnight, from your own hours')+(L.map(({g,d})=>`<div class="hl">${ico(g)}<div><b class="el">${esc(vis(g))}</b><span class="m">${tekst(g)}</span></div><b class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${ett(Math.abs(d))}</b></div>`).join('')||empty('Quiet so far today.'));
+  return hdr('What moves the market','Since midnight')+(L.map(({g,d})=>`<div class="hl">${ico(g)}<div><b class="el">${esc(vis(g))}</b><span class="m">${tekst(g)}</span></div><b class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${ett(Math.abs(d))}</b></div>`).join('')||empty('Quiet so far today.'));
 }
 /* ---------- Automatic ---------- */
 // store.kjopved={spill:{p, n: andeler, t: sjekket fram til}}, store.mandag={spill:{n, sist: mandagen for siste uke som er tatt}} og store.autosist={spill: da det sist ble handlet av seg selv}.
@@ -120,12 +122,12 @@ function kjopSjekk(K,nå){
 }
 // Hva som skjer med prisen som er skrevet inn for et kjøp. Den må ligge minst 5 % under salget.
 function kjopTekst(v,p,g){
-  if(!String(v).trim())return['Type the price you want',false];const n=lesTall(v),s=selgved()[g];if(Number.isNaN(n))return['Type a number, for example 80 or 80.5',false];if(n<=10)return['The price never goes as low as that',false];if(n>=p)return['It has to be lower than the price now',false];if(s&&n>s.p*.95)return[`It has to be at least 5% under your sell price, ${nf(s.p,2)}`,false];return['Buys when it falls to this',true];
+  if(!String(v).trim())return['Type the price you want',false];const n=lesTall(v),s=selgved()[g];if(Number.isNaN(n))return['Type a number, for example 80 or 80.5',false];if(n<=bkBunn())return['The price never goes as low as that',false];if(n>=p)return['It has to be lower than the price now',false];if(s&&n>s.p*.95)return[`It has to be at least 5% under your sell price, ${nf(s.p,2)}`,false];return['Buys when it falls to this',true];
 }
 function autoDel(g,p,har){
   const k=kjopved()[g],m=mandagsk()[g],s=selgved()[g],på=[s,k,m].filter(Boolean).length,ek=autoUt?.g===g&&autoUt.k==='kjop',[t,ok]=ek?kjopTekst(autoUt.v,p,g):[];
   const linje=(id,navn,under,on,mer='',av=false)=>`<div class="sav"><label for="${id}"><span><b>${navn}</b><span class="m" id="${id}t">${under}</span></span><input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''} ${av?'disabled':''}></label>${mer}</div>`;
-  return`<div class="aut"><button class="aub" data-do="bsauto" aria-expanded="${bsAuto}"><span>Automatic</span><b>${på?`${på} on`:'Off'}</b>${ic('chevron-down')}</button>${bsAuto?(har||s?selgDel(g,p,har):linje('savb0','Sell all automatically','When you own shares',false,'',true))+linje('kjb','Buy when it falls',ek?t:k?`${fl(k.n,'share')} at ${nf(k.p,2)}`:'At a price you choose',ek||k,ek?`<form id="kjf"><span class="in"><input id="kjp" inputmode="decimal" autocomplete="off" aria-label="Price to buy at" aria-describedby="kjbt" value="${esc(autoUt.v)}"><i>coins</i></span><button class="bt" id="kjk" ${ok?'':'disabled'}>Set</button></form><div class="vk kjv">${[5,10,20].map(d=>[d,Math.round(p*(100-d))/100]).filter(x=>x[1]>10).map(([d,v])=>`<button data-do="kjpv" data-id="${v}">${d}% down</button>`).join('')}</div>`:'')+linje('mnb',`Buy ${fl(m?.n||antall,'share')} every Monday`,m?`Next on ${fmt(from(pluss(m.sist,7)<=mandag(Date.now())?mandag(Date.now()):pluss(m.sist,7)),{weekday:'long',day:'numeric',month:'long'})}`:'At the price that day',!!m):''}</div>`;
+  return`<div class="aut"><button class="aub" data-do="bsauto" aria-expanded="${bsAuto}"><span>Automatic</span><b>${på?`${på} on`:'Off'}</b>${ic('chevron-down')}</button>${bsAuto?(har||s?selgDel(g,p,har):linje('savb0','Sell all automatically','When you own shares',false,'',true))+linje('kjb','Buy when it falls',ek?t:k?`${fl(k.n,'share')} at ${nf(k.p,2)}`:'At a price you choose',ek||k,ek?`<form id="kjf"><span class="in"><input id="kjp" inputmode="decimal" autocomplete="off" aria-label="Price to buy at" aria-describedby="kjbt" value="${esc(autoUt.v)}"><i>coins</i></span><button class="bt" id="kjk" ${ok?'':'disabled'}>Set</button></form><div class="vk kjv">${[5,10,20].map(d=>[d,Math.round(p*(100-d))/100]).filter(x=>x[1]>bkBunn()).map(([d,v])=>`<button data-do="kjpv" data-id="${v}">${d}% down</button>`).join('')}</div>`:'')+linje('mnb',`Buy ${fl(m?.n||antall,'share')} every Monday`,m?`Next on ${fmt(from(pluss(m.sist,7)<=mandag(Date.now())?mandag(Date.now()):pluss(m.sist,7)),{weekday:'long',day:'numeric',month:'long'})}`:'At the price that day',!!m):''}</div>`;
 }
 document.addEventListener('change',e=>{
   if(!['kjb','mnb'].includes(e.target.id))return;if(venterPåFil())return draw();const på=e.target.checked,g=aksje;
