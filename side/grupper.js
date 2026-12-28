@@ -12,7 +12,7 @@ const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!/^spill:/.test(l.u))
 /* ---------- Å åpne en gruppe ---------- */
 // aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. Tallet i knappen er de som er framme.
 let aapner=null,aapT=0;
-const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!start.some(a=>a.id===l.u.slice(4)),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
+const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!snStart(l),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
 function openAll(g,L=aapnes(g)){
   if(aapner)return;const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${L[0].n} is`} already open.`:'There is nothing to open in this group.');
   kveldStart(N.filter(l=>!erSide(l)));aapner={g,L:N,i:0,t:0,borte:[],n:N.length};aapSteg();

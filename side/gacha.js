@@ -29,8 +29,8 @@ let gqLest={},gqHend=[],gqRad=[],gqApen='',gqAlt=false,gqLiten=false;
 const gqL=()=>Array.isArray(store.gacha)?store.gacha:demo?gqProve():[],gqX=n=>gqL().find(x=>likt(x.n)===likt(n))||{n};
 // Kjente spill du har spilt, kommer av seg selv. Et spill du har tatt bort, kommer ikke tilbake.
 function gqSpill(){
-  const L=gqL(),M=new Map(L.map(x=>[likt(x.n),x.n])),bort=new Set((store.skjulte||[]).map(likt));for(const n in store.apps)if(catOf(n)==='Spill'&&erGacha(n)&&!M.has(likt(n)))M.set(likt(n),n);
-  return[...M.values()].filter(n=>!gqX(n).av&&!bort.has(likt(n)));
+  const L=gqL(),M=new Map(L.map(x=>[likt(x.n),x.n])),skjult=nSkjult();for(const n in store.apps)if(catOf(n)==='Spill'&&erGacha(n)&&!M.has(likt(n)))M.set(likt(n),n);
+  return[...M.values()].filter(n=>!gqX(n).av&&!skjult(n));
 }
 function gqValg(n,x=gqX(n)){const g=gachaInfo(n),c=x.c||{},e=c.e===undefined?g?.[1]:c.e;return{nt:c.nt??g?.[2]??180,vet:(c.nt??g?.[2]??null)!==null,uk:c.uk===undefined?g?.[3]??null:c.uk,e:e?{navn:e[0],tak:e[1],min:e[2]}:null}}
 // Det nyeste sikre tallet gjelder, enten du skrev det eller det ble lest fra et opptak. Er det nyeste usikkert, vises det ved siden av.
@@ -130,7 +130,7 @@ function gachaside(){
   if(!N.length)return['Gacha','','',`<section class="pasm">${ic('star')}<b>No gacha games yet</b><p class="m">Genshin Impact, Honkai: Star Rail and the others MAYA knows show up when you play them. You can also choose your own.</p><button class="bt bk" data-do="gqvelg">Choose games</button></section>${passDel1()}`];
   const nå=Date.now(),få=N.length<4,A=få?N:N.filter(n=>nå-gqSist(n)<14*GQDAG),S=få?[]:N.filter(n=>!A.includes(n)),K=få?N:A.slice(0,3),R=A.filter(n=>!K.includes(n)),M=gqSum(key(nå).slice(0,7)),Å=gqSum(key(nå).slice(0,4)),E=gqKommer(A);
   const liste=L=>`<ul class="gqL">${L.map(n=>gqRadH(n,M)).join('')}</ul>`,P=N.map(n=>({n,...Å(n)})).sort((a,b)=>b.t-a.t||b.b-a.b),V=P.slice(0,P.length>7?6:7),rest=P.slice(V.length),mt=Math.max(1,...P.map(r=>r.t));
-  const rad=r=>`<li>${ico(r.n)}<div><b class="el">${esc(vis(r.n))}</b><small class="el">${r.t>=60&&r.m?`${pzKr(Math.round(r.m/(r.t/60)*10)/10)} per hour`:r.b?'':'Nothing spent'}</small></div>${bar(r.t/mt*100)}<span class="m pzh">${dur(r.t)}</span><strong>${pzKr(r.b)}</strong></li>`;
+  const rad=r=>`<li>${ico(r.n)}<div><b class="el">${esc(vis(r.n))}</b><small class="el">${r.t>=60&&r.m?`${pzKr(r.m/(r.t/60))} per hour`:r.b?'':'Nothing spent'}</small></div>${bar(r.t/mt*100)}<span class="m pzh">${dur(r.t)}</span><strong>${pzKr(r.b)}</strong></li>`;
   return['Gacha','',inn+kj,(K.length?`<section class="gqs3"><div class="gq" style="--k:${K.length}">${K.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+(R.length?`<section>${hdr('Other games','')}${liste(R)}</section>`:'')+
     (S.length?`<section class="gqS"><button data-do="gqliten" aria-expanded="${gqLiten}"><b>Not played lately</b><span class="m">${fl(S.length,'game')}</span>${ic('chevron-down')}</button>${gqLiten?liste(S):''}</section>`:'')+
     `<div class="r lik"><section>${hdr('What happens next','',`<button class="bt" data-do="gqev" data-id="">${ic('plus')}Add event</button>`)}${E.length?`<ul class="pzl">${E.slice(0,gqAlt?E.length:8).map(v=>`<li>${ico(v.n)}<div>${v.ev?`<button class="gql el" data-do="gqev" data-id="${v.ev}|${esc(v.n)}">${v.T}</button>`:`<b class="el">${v.T}</b>`}<small class="el">${esc(vis(v.n))}</small></div><span class="m">${v.d?gqDagOm(v.d):v.t<=nå?'Now':gqNaar(v.t)}</span></li>`).join('')}</ul>${E.length>8?`<button class="bt" data-do="gqalt">${gqAlt?'Show fewer':`Show all ${E.length}`}</button>`:''}`:pzTom('Nothing to wait for right now.')}</section>
