@@ -21,3 +21,14 @@ const til=async(p,f,{steg=50,ganger=100}={})=>{for(let i=0;i<ganger;i++){const v
 // Drar med musa. Nettleseren sier først fra om hvor det slippes etter to bevegelser over målet, og på en travel maskin rakk ikke dragTo alltid det.
 const dra=async(p,fra,til)=>{await fra.hover();await p.mouse.down();await til.hover();await ro(p);await til.hover({position:{x:12,y:12}});await ro(p);await til.hover();await ro(p);await p.mouse.up();await ro(p)};
 module.exports={ro,rolig,til,dra};
+
+// Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
+const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');
+function mellom(s,f,fra,til){
+  const a=s.indexOf(fra),b=s.indexOf(til);
+  if(a<0||b<a+fra.length)throw Error(f+': finner ikke prøvedelen mellom '+JSON.stringify(fra)+' og '+JSON.stringify(til));
+  return s.slice(a+fra.length,b)
+}
+const hode=()=>mellom(les('windows-test.js'),'windows-test.js','+`\n','\n{const p=await apne();');
+const start=()=>mellom(les('test.js'),'test.js','','\n // utseende, alle sider').replace('(async()=>{const b','const b');
+Object.assign(module.exports,{les,hode,start});

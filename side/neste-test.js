@@ -1,6 +1,6 @@
 // Up next: køen, lengder, flere køer, Always playing, Add a game, og det som er nytt. Kjør etter build.py: node side/neste-test.js
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const DAG=864e5,NAA=+new Date('2026-12-26T17:00:00Z'),ko=async(x,f)=>{const p=await apne(x,f);await p.til('spill');await p.trykk('[data-do=sfane][data-id=ko]');p.tilKo=async()=>{await p.til('spill');await p.trykk('[data-do=sfane][data-id=ko]')};p.v=()=>p.textContent('#view');p.d=()=>p.textContent('#dlg');p.kort=n=>p.locator('.ko .spk[data-ko]',{hasText:n});p.meny=async(n,v)=>{await p.locator('.spk[data-spill]',{hasText:n}).first().click({button:'right',position:{x:20,y:120}});await p.clock.runFor(100);if(v){await p.trykk('#smeny button:has-text("'+v+'")');return''}return p.textContent('#smeny')};return p};
 {const p=await ko({ko:['Hades II','Valheim','Finnes ikke']});let v=await p.v();
  ok('uten lengde: trykk for å legge til',/Your queue3 games have no length/.test(v)&&/Add a game/.test(v)&&!/Always playing/.test(v),v);ok('dagen lagres fra nå',(await p.data()).koi===undefined||true);

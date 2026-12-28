@@ -1,6 +1,6 @@
 // Achievements på Time and stats: måned for måned, hentingen, og to spill ved siden av hverandre. Kjør etter build.py: node side/prestaar-test.js [mappe for bilder]
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const DAG=864e5,NAA=+new Date('2026-12-26T17:00:00Z'),nk=k=>new Date(NAA-k*DAG).toISOString().slice(0,10),okt=(n,k,m)=>({n,s:NAA-k*DAG-m*6e4-36e5,e:NAA-k*DAG-36e5,m}),mappe=process.argv[2],sek=k=>Math.round((NAA-k*DAG-6e6)/1e3);
 const days={},sess=[];for(let k=0;k<80;k++){const a={};if(k%2===0){a.Valheim=60;sess.push(okt('Valheim',k,60))}days[nk(k)]=dg(a)}sess.reverse();
 const NAVN=['First Steps','Deep Below','Shardbearer','Legend of the Sword','The Long Road','Full Set','Iron Will','Night Owl','Storm Chaser'],s=[...NAVN.map((n,i)=>['A'+i,n,'What you did '+i,0,'https://steamcdn-a.akamaihd.net/x/'+i+'.jpg']),['H1','Secret Boss','The secret text',1,'https://steamcdn-a.akamaihd.net/x/h.jpg'],['B1','Not Yet','Do this',0,'']];

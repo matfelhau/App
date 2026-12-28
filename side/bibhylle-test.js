@@ -1,6 +1,6 @@
 // Library: siden for en hylle, to hyller mot hverandre, og delene som kan flyttes, foldes og slås av. Kjør etter build.py: node side/bibhylle-test.js [mappe for bilder]
 const fs=require('fs'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,mal=t=>new Function('return`'+t+'`')();
-const felles=les('windows-test.js'),test=les('test.js'),panel=les('bibpanel-test.js'),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+mal(felles.slice(felles.indexOf('+`\n')+3,felles.indexOf('\n{const p=await apne();')))+'\n'+mal(panel.slice(panel.indexOf('const DAG='),panel.indexOf('\n// Panelet')))+`
+const panel=les('bibpanel-test.js'),kode=require('./testhjelp.js').start()+'\n'+mal(require('./testhjelp.js').hode())+'\n'+mal(panel.slice(panel.indexOf('const DAG='),panel.indexOf('\n// Panelet')))+`
 const HY=[{id:'a1',n:'Survival',s:['valheim','terraria','borte']},{id:'b2',n:'Boss & <b>fights</b>',s:['hadesii','valheim']},{id:'c3',n:'Tom',s:[]}],Y={};for(let m=1;m<13;m++)Y['2026-'+String(m).padStart(2,'0')+'-10']=dg({Valheim:600+m*60,Terraria:m===6?1200:300,'Hades II':m<7?200:900});Y['2025-05-05']=dg({Valheim:300});
 const gr=async p=>{await p.trykk('[data-do=bgmeny]');await p.vent();await p.locator('#smeny button',{hasText:'Shelves'}).click();await p.vent()};
 const deler=p=>p.evaluate(()=>[...document.querySelectorAll('#view [data-bdb]')].map(e=>e.dataset.bdb).join()),til=async(p,h)=>{await p.til(h);await p.vent()};
