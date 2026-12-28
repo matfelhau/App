@@ -35,6 +35,7 @@ Var skjult
 Var redning
 Var teller
 Var brukt
+Var tidsfrist
 
 !macro Fil navn byte
   ClearErrors
@@ -111,6 +112,8 @@ Section
   StrCpy $redning "$INSTDIR.rett-${MOTOR}.exe"
   StrCpy $skjult ""
   StrCpy $modus "vanlig"
+  StrCpy $tidsfrist 0
+  StrCpy $brukt ""
   ${GetParameters} $R0
   ClearErrors
   ${GetOptions} $R0 "/SKJULT" $0
@@ -120,6 +123,10 @@ Section
   ${GetOptions} $R0 "--skjult" $0
   IfErrors +2
   StrCpy $skjult "--skjult"
+  ClearErrors
+  ${GetOptions} $R0 "/BYTT" $0
+  IfErrors +2
+  StrCpy $modus "bytt"
   ClearErrors
   ${GetOptions} $R0 "/RETT" $0
   IfErrors +2
@@ -134,10 +141,11 @@ Section
   StrCmp $0 "" +2
   Goto feil
   IfFileExists "$INSTDIR.gammel\*.*" feil
+  StrCmp $modus "bytt" kontroller
   ClearErrors
-  ${GetOptions} $R0 "/BYTT" $0
+  ${GetOptions} $R0 "/SJEKK" $0
   IfErrors +3
-  StrCpy $modus "bytt"
+  StrCpy $modus "sjekk"
   Goto kontroller
   ClearErrors
   ${GetOptions} $R0 "/PAKKUT" $0
@@ -173,6 +181,23 @@ kontroller:
   IfFileExists "$INSTDIR.ny\Uninstall.exe" 0 ufullstendig
   !insertmacro Sjekkliste
   StrCmp $modus "pakk" slutt
+  StrCmp $modus "sjekk" 0 plassKlar
+  ; Mål ledig plass ved siden av programmet, ikke på disken til TEMP.
+  IfFileExists "$INSTDIR\${EXE}" 0 feil
+  ClearErrors
+  FileOpen $0 "$EXEPATH" r
+  IfErrors feil
+  FileSeek $0 0 END $1
+  FileClose $0
+  IfErrors feil
+  System::Call 'kernel32::GetDiskFreeSpaceExW(w "$INSTDIR", *l .r2, p 0, p 0) i .r0'
+  StrCmp $0 0 feil
+  ; Installatøren er høyst 1 GiB. La det stå igjen 16 MiB til data og markører.
+  IntOp $1 $1 + 16777216
+  System::Int64Op $2 > $1
+  Pop $0
+  StrCmp $0 1 slutt feil
+plassKlar:
   IfFileExists "$INSTDIR\${EXE}" harprogram
   StrCmp $modus "bytt" feil
   ; En skadet mappe går gjennom samme sikrede bytte som en hel installasjon.
@@ -191,10 +216,13 @@ harprogram:
 vent:
   Call vent
   StrCmp $0 0 lukket
-  IfSilent feil
+  IfSilent avbryt
   MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close MAYA, then choose Retry to continue installing." IDRETRY vent
   Goto avbryt
 lukket:
+!ifdef SKALLTEST
+  IfFileExists "$INSTDIR.full" feil
+!endif
   ; Kopien er utenfor begge mappene og blir liggende til byttet er avsluttet.
   System::Call 'kernel32::CopyFileW(w "$EXEPATH", w "$redning", i 0) i .r0'
   StrCmp $0 0 feil
@@ -204,15 +232,20 @@ lukket:
   System::Call 'advapi32::RegFlushKey(p 0x80000001) i .r0'
   StrCmp $0 0 +2
   Goto avbrutt
+  !insertmacro punkt foer
   Delete "${DATA}\skall-ok.txt"
   IfFileExists "${DATA}\skall-ok.txt" avbrutt
   ClearErrors
   Rename "$INSTDIR" "$INSTDIR.gammel"
   IfErrors avbrutt
   !insertmacro punkt mellom
+!ifdef SKALLTEST
+  IfFileExists "$INSTDIR.stansbytt" gjenopprett
+!endif
   ClearErrors
   Rename "$INSTDIR.ny" "$INSTDIR"
   IfErrors gjenopprett
+  !insertmacro punkt ny
   StrCmp $modus "vanlig" vanlig
   Call start
   !insertmacro punkt kontroll
@@ -220,10 +253,14 @@ lukket:
 sjekk:
   Call godkjent
   StrCmp $1 "${MOTOR}" behold
-  IntCmp $teller 0 tilbake
+  IntCmp $teller 0 utloept
   Sleep 1000
   IntOp $teller $teller - 1
   Goto sjekk
+
+utloept:
+  StrCpy $tidsfrist 1
+  Goto tilbake
 
 rett:
   IfFileExists "$INSTDIR.gammel\${EXE}" harreserve
@@ -251,10 +288,14 @@ tilbake:
   ClearErrors
   Rename "$INSTDIR" "$INSTDIR.ny"
   IfErrors feil
+  !insertmacro punkt flyttet
 gjenopprett:
   ClearErrors
   Rename "$INSTDIR.gammel" "$INSTDIR"
   IfErrors feil
+  !insertmacro punkt tilbake
+  ; En avbrutt flytting eller /RETT sier ikke at motoren er ubrukelig.
+  StrCmp $tidsfrist 1 0 avbrutt
   FileOpen $0 "${DATA}\skall-feil.txt" w
   IfErrors avbrutt
   FileWrite $0 "${MOTOR}"
@@ -286,18 +327,33 @@ behold:
   IfFileExists "$INSTDIR.gammel\*.*" 0 rydd
   Call velgBrukt
   Rename "$INSTDIR.gammel" "$brukt"
-  IfErrors feil
+  IfErrors avbryt
+  !insertmacro punkt reserve
 rydd:
-  StrCmp $brukt "" +2
-  RMDir /r "$brukt"
   RMDir /r "$INSTDIR.ny"
   DeleteRegValue HKCU "${RUN}" "${NAVN}"
+  ReadRegStr $0 HKCU "${RUN}" "${NAVN}"
+  StrCmp $0 "" 0 slutt
+  StrCmp $brukt "" 0 +2
+  StrCpy $brukt "$INSTDIR.brukt"
+  RMDir /r "$brukt"
   Delete "$redning"
+  ; Under /RETT er kopien selve programmet som kjører. Vent bare på dette ene filnavnet.
+  StrCmp $modus "rett" 0 slutt
+  StrCmp $EXEPATH "$redning" 0 slutt
+  IfFileExists "$redning" 0 slutt
+  System::Call 'kernel32::SetEnvironmentVariableW(w "MAYA_RETT_FIL", w "$redning")'
+  Exec '"$powershell" -NoProfile -NonInteractive -WindowStyle Hidden -Command "for($$i=0;$$i -lt 40;$$i++){Start-Sleep -Milliseconds 250; if ((Get-ItemProperty -LiteralPath HKCU:\${RUN} -Name ${NAVN} -ErrorAction SilentlyContinue)){break}; try{[IO.File]::Delete($$env:MAYA_RETT_FIL);break}catch{}}"'
   Goto slutt
 ufullstendig:
   SetOutPath "$TEMP"
+  StrCmp $modus "sjekk" feil
   RMDir /r "$INSTDIR.ny"
 feil:
+  StrCmp $modus "bytt" 0 visFeil
+  IfFileExists "$INSTDIR\${EXE}" 0 visFeil
+  Call start
+visFeil:
   IfSilent avbryt
   MessageBox MB_OK|MB_ICONSTOP "MAYA could not be installed. Try again."
 avbryt:
