@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:49:28Z",
+ "updated": "2026-12-28T18:49:32Z",
  "teams": [
   {
    "id": "development",
@@ -598,10 +598,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Safer recordings and eleven more fixes are built, and wait for a test on Windows",
-   "updated": "2026-12-28T18:49:27Z",
+   "status": "working",
+   "doing": "Finding the slowest parts of MAYA and making them faster",
+   "updated": "2026-12-28T18:49:31Z",
+   "next": "A year of Game Market played through in one test",
    "log": [
+    [
+     "waiting",
+     "Safer recordings and eleven more fixes are built, and wait for a test on Windows",
+     "2026-12-28T18:49:27Z"
+    ],
     [
      "working",
      "Fixing recordings that could be lost when MAYA closes too soon",
@@ -646,11 +652,6 @@
      "working",
      "Testing safer saving and a check of every saved number on Windows",
      "2026-12-28T15:51:50Z"
-    ],
-    [
-     "working",
-     "Fixing three ways data could be lost, before the safer saving goes out",
-     "2026-12-28T14:51:29Z"
     ]
    ]
   },
