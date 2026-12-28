@@ -102,14 +102,27 @@ function reddOkter(d,K){
   const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
   if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
 }
-// Et helt felt som har skiftet form, som en liste som er blitt en tekst, er skadet. Kopien sier hva det skal være. Uten dette ble feltet tømt uten at du fikk vite det.
-const feltForm=v=>Array.isArray(v)?'L':erObj(v)?'O':'',feltSkadet=(d,K)=>Object.keys(K||{}).filter(k=>k!=='days'&&k!=='sess'&&k!=='apps'&&d[k]!==undefined&&d[k]!==null&&feltForm(K[k])&&(Array.isArray(K[k])?K[k].length:Object.keys(K[k]).length)&&feltForm(d[k])!==feltForm(K[k]));
+// Kopien kan selv være skadet. Ved ukjent form beholder vi både lister, kart og tilsiktet null.
+const feltForm=v=>Array.isArray(v)?'L':erObj(v)?'O':'';
+const feltUtenBytte=new Set(['days','sess','apps','pc','theme']);
+const feltTyper=new Map([
+  ...['market','ko','links','hide','fond','fullfort','koaar','lister','pauser','pass','pausedag','steam','varsler','slipp','slippnei','typer','grafer','hyller','kopidisk','slettdisk','mcokt'].map(k=>[k,'L']),
+  ...['pris','vekst','foer','haand','bilder','musbild','selgved','kjopved','kjopregel','sjanger','ledig','tfarge','mndvalg','serier','sider','lengde','mandag','autosist'].map(k=>[k,'O'])
+]);
+function feltSkadet(d,K){
+  return Object.keys(K||{}).filter(k=>{
+    if(d[k]===undefined||feltUtenBytte.has(k))return false;
+    const form=feltTyper.get(k),kopi=feltForm(K[k]);
+    if(!kopi||!(kopi==='L'?K[k].length:Object.keys(K[k]).length))return false;
+    return form?kopi===form&&feltForm(d[k])!==form:d[k]!==null&&!feltForm(d[k]);
+  });
+}
 async function load(){
   await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=t===null?null:tolk(t),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
-  if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0).filter(k=>k!=='pc'):[];
+  if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
   if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
   else if(d)await kopier(d);
   else{
