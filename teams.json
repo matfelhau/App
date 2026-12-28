@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:29:21Z",
+ "updated": "2026-12-28T20:29:24Z",
  "teams": [
   {
    "id": "development",
@@ -124,10 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.131.0",
-   "updated": "2026-12-28T20:29:21Z",
+   "status": "working",
+   "doing": "Testing 0.132.0 on Windows",
+   "updated": "2026-12-28T20:29:23Z",
+   "next": "Fixes for Library, Clips and Game Market",
+   "version": "0.132.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.131.0",
+     "2026-12-28T20:29:21Z"
+    ],
     [
      "working",
      "Testing 0.131.0 on Windows",
@@ -172,11 +179,6 @@
      "idle",
      "Approved 0.128.0",
      "2026-12-28T19:17:40Z"
-    ],
-    [
-     "working",
-     "Testing 0.128.0 on Windows",
-     "2026-12-28T18:53:34Z"
     ]
    ]
   },
