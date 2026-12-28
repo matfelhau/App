@@ -1,0 +1,95 @@
+// node side/boss-test.js. Bare oppdiktede målinger, ingen app eller filer med personlige tall.
+process.env.TZ='Europe/Oslo';
+const fs=require('node:fs'),assert=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8');
+const del=(n,fra,til)=>{const s=les(n),i=s.indexOf(fra),j=s.indexOf(til,i);assert(i>=0&&j>i);return s.slice(i,j)};
+const p2=n=>String(n).padStart(2,'0'),key=t=>{const d=new Date(t);return[d.getFullYear(),p2(d.getMonth()+1),p2(d.getDate())].join('-')};
+const from=k=>new Date(k+'T00:00:00'),pluss=(k,n)=>{const d=from(k);return key(d.setDate(d.getDate()+n))};
+const mandag=t=>pluss(key(t),-((new Date(t).getDay()+6)%7)),tid=(k,h=12,m=0)=>from(k).setHours(h,m,0,0);
+const lesKilde=del('logg','function loggSlaaI','// Øktene i Claude')+del('musai','const maKutt=','// En sang hører')+
+  del('musai','const maBiter=','function maLedig')+les('lytt').split('\n').find(l=>l.startsWith('const lyDag='))+'\n'+les('boss');
+function lag(){
+  const store={days:{},sess:[],apps:{A:'Spill',B:'Spill',C:'Spill',D:'Spill'},skjulte:[],lytt:[['Tune','Band']]};
+  let spiller=false;
+  const hjelp={store,key,from,pluss,mandag,playing:()=>spiller,skjulteNavn:()=>new Set(store.skjulte),likt:n=>n,
+    catOf:n=>store.apps[n]||'Annet',HIDE:'Ikke mål',lyKan:(S,i)=>i};
+  const f=new Function(...Object.keys(hjelp),'let dirty=false;'+lesKilde+
+    ';return {bossSjekk,bossBytt,bossKamp,bossSvak,bossLiv,bossSeier,bossTall,renskBoss,bossFlytt,uke:(u,t)=>bossUke(u,maAktive(store.sess),skjulteNavn(),t)}')(...Object.values(hjelp));
+  function spill(k,m,n='A',h=8){
+    const d=store.days[k]||={a:{}};d.a[n]=(d.a[n]||0)+m;
+    const s=tid(k,h);store.sess.push({s,e:s+m*60000,n,m});
+  }
+  return{...f,store,spill,foran:x=>spiller=x};
+}
+const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' ≠ '+b);
+{
+  const {bossSjekk,store,spill,foran}=lag();
+  assert.equal(bossSjekk(tid(u,7)),null);assert.equal(store.boss,undefined);
+  spill(u,59);assert.equal(bossSjekk(tid(u,9)),null);
+  store.days[u].a.Editor=1;foran(true);assert.equal(bossSjekk(tid(u,10)),null);assert.equal(store.boss,undefined);
+  foran(false);const r=bossSjekk(tid(u,10));assert.equal(r.liv,600);nær(r.igjen,600-59*1.2);
+  store.days[u].a.A=20;assert.equal(bossSjekk(tid(u,10,4)),r);nær(bossSjekk(tid(u,10,5)).igjen,576);
+  assert.equal(store.boss.igjen,600);assert.equal(bossSjekk(tid(uke(1))),null);assert.equal(bossSjekk(tid(uke(2))),null);
+  spill(uke(3),60);const neste=bossSjekk(tid(uke(3)));assert.equal(neste.id,r.id);assert.equal(store.boss.igjen,576);nær(neste.igjen,432);
+}
+{
+  const {bossSjekk,store,spill,bossBytt,bossFlytt}=lag();spill(u,180);
+  assert.equal(bossSjekk(tid(u,9)).igjen,528);assert(bossBytt(['B','B'],tid(u,9)));
+  assert(bossBytt(['B'],tid(u,9,1)));assert.equal(store.boss.bytter.length,1);
+  nær(bossSjekk(tid(u,11)).igjen,600-60*1.2-120);assert.deepEqual(store.boss.bytter[0].lag,['B']);
+  bossFlytt(store,'B','C');assert.deepEqual(store.boss.bytter[0].lag,['C']);
+  store.skjulte=['C'];assert.deepEqual(bossSjekk(tid(u,12)).lag,[]);assert(!bossBytt(['C'],tid(u,12)));
+}
+{
+  const {bossLiv,bossSvak,bossKamp,bossSeier}=lag();
+  assert.equal(bossLiv([],0),600);assert.equal(bossLiv([10],0),240);assert.equal(bossLiv([1500,300,400,500,600]),450);
+  assert.equal(bossLiv([1000],400),500);assert.equal(bossLiv([250],400),300);
+  const tall={sum:100,kode:10,musikk:9,kveld:9,G:new Map([['A',72],['D',9]])};
+  assert.deepEqual(bossSvak([tall],['A','B','C'],'favoritt',1),['kode','favoritt']);
+  const b={liv:240,igjen:240,lag:[],topp:['A'],bytter:[],sv:['favoritt','kveld']};
+  const r=bossKamp(b,[{s:0,e:12000,type:'spill',p:1,kveld:true,n:'A'}]);
+  assert.equal(r.igjen,0);assert.deepEqual(r.slag,['A',140*60000]); // 60 min dobbelt, så 80 min med kveldsbonus
+  const hist=[1,2,3,4].map(i=>({u:uke(-i),sjelden:false}));
+  assert(bossSeier({hist,fra:u,id:'lag',fro:1,dager:0},['A',tid(u)]).sjelden);
+}
+{
+  const {store,bossSjekk,bossTall,uke:hent}=lag();
+  store.days[u]={a:{Editor:60},t:{Editor:{9:60}},f:{Editor:[32400,36000]},akt:{c:[0,36000],x:[32700,34500]}};
+  assert.equal(bossSjekk(tid(u)).igjen,564); // en time aktiv, uansett nattarbeid og parallelle agenter
+  store.days[u].akt={c:[0,3600]};assert.equal(bossTall(hent(u,tid(u)).L).kode,0);
+  store.days[u].ly=[0,32400,3600,0,32400,3600];assert.equal(bossSjekk(tid(u,13)).igjen,585);
+  store.days[u].f={Editor:[32400,34200]};store.days[u].akt={c:[34200,36000]};
+  assert.equal(bossTall(hent(u,tid(u)).L).kode,0);
+  store.days[u].akt={c:[32400,36000]};assert.equal(bossTall(hent(u,tid(u)).L).kode,18);
+}
+{
+  const {store,spill,bossSjekk,renskBoss}=lag();
+  spill(u,540);store.skjulte=['A'];assert.equal(bossSjekk(tid(u,18)),null);
+  store.skjulte=[];const r=bossSjekk(tid(u,19));assert.equal(r.hist.length,1);assert.equal(r.igjen,0);
+  const kopi=JSON.parse(JSON.stringify(store.boss));renskBoss(store);assert.deepEqual(store.boss,kopi);
+  assert.deepEqual(bossSjekk(tid(u,20)).hist,r.hist);
+  store.days[u].a.A=60;assert.equal(bossSjekk(tid(u,21)).hist.length,0);
+  store.boss={...kopi,igjen:0};renskBoss(store);assert.deepEqual(store.boss,{hist:kopi.hist});
+  assert.doesNotThrow(()=>bossSjekk(tid(u,22)));assert.deepEqual(store.boss.hist,kopi.hist);
+}
+for(const k of ['2026-03-29','2026-10-25','2026-12-31']){
+  const {store,spill,bossTall,uke:hent}=lag();spill(k,60,'A',20);
+  const t=tid(k,20);store.days[k].ly=[0,(t-from(k))/1000,7200];
+  const T=bossTall(hent(mandag(t),tid(k,23)).L);nær(T.sum,75);nær(T.kveld,75);nær(T.musikk,15);
+  store.sess[0].b=[[t+6e5,t+18e5]];store.days[k].a.A=40;
+  nær(bossTall(hent(mandag(t),tid(k,23)).L).musikk,20);
+}
+{
+  const {store,bossSjekk,renskBoss}=lag(),s=tid(pluss(u,6),14),e=tid(uke(1),0,30);
+  store.sess=[{s,e,m:630,n:'A'}];store.days[pluss(u,6)]={a:{A:600}};store.days[uke(1)]={a:{A:30}};
+  assert.equal(bossSjekk(e),null);assert.equal(store.boss.hist.length,1);
+  assert.deepEqual(store.boss.hist[0].slag,['A',s+500*60000]);assert.equal(store.boss.hist[0].u,u);
+  store.boss.hist.push(null,{id:'bad'},store.boss.hist[0]);store.boss.bytter.push({t:'?'});renskBoss(store);
+  assert.equal(store.boss.hist.length,1);assert.deepEqual(store.boss.bytter,[]);
+  store.days[uke(1)].a.Editor=30;assert.equal(bossSjekk(e+6e5).id,'bug');assert.equal(store.boss.hist.length,1);
+}
+{
+  const {store,spill,bossSjekk}=lag();for(let i=1095;i>=0;i--)spill(pluss(u,-i),60);
+  const r=bossSjekk(tid(u));assert.equal(r.liv,420);assert.equal(r.igjen,276);assert.equal(bossSjekk(tid(u,12,1)),r);
+  assert.equal(store.boss.hist.length,0);
+}
+console.log('OK: ukeskifte, sommertid, årsskifte, tre år, lagbytte, skade, aktivitet, retting, kort og opprydding.');
