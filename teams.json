@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:53:34Z",
+ "updated": "2026-12-28T18:54:51Z",
  "teams": [
   {
    "id": "development",
@@ -366,9 +366,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "Shorter issue replies and the AI and Coding numbers are ready for testing",
-   "updated": "2026-12-28T18:52:15Z",
+   "doing": "Issue replies and team check marks are waiting for testing",
+   "updated": "2026-12-28T18:54:50Z",
    "log": [
+    [
+     "waiting",
+     "Shorter issue replies and the AI and Coding numbers are ready for testing",
+     "2026-12-28T18:52:15Z"
+    ],
     [
      "working",
      "Trying the new share prices together with the safer saving",
