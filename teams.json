@@ -1,90 +1,90 @@
 {
   "v": 1,
-  "updated": "2026-12-28T04:27:00Z",
+  "updated": "2026-12-28T04:52:44Z",
   "teams": [
     {
       "id": "development",
       "name": "Development",
       "status": "working",
-      "doing": "Testing 0.99.1: faster songs, your own artist pictures and a better playlist window",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Putting 0.101.0 together: the microphone, a calendar in Screenshots and tidier Projects",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "improvement",
       "name": "Improvement",
       "status": "working",
-      "doing": "Putting 0.100.0 together with the new icon, Next and Gacha",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Building a bar for the game that is running. 0.100.0 is waiting for Testing",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "testing",
       "name": "Testing",
       "status": "working",
-      "doing": "Checking 0.99.1 before it goes out",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Checking 0.100.0, and how every page looks in different window sizes",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "ideas",
       "name": "Ideas",
       "status": "working",
-      "doing": "Drawing a clearer usage box for Claude and Codex",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Comparing the next version with the approved sketches",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "research",
       "name": "Research",
       "status": "working",
-      "doing": "Finding free maps for Around the World",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Finding out how the microphone can understand English names in Norwegian speech",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "planning",
       "name": "Planning",
       "status": "working",
-      "doing": "Handing out the next tasks",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Coordinating the next releases and sharing out the open bug reports",
+      "updated": "2026-12-28T04:51:47Z"
     },
     {
       "id": "sessions",
       "name": "Sessions",
       "status": "working",
-      "doing": "Testing the new Sessions page with a shared timeline",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "The new Sessions page is built. Running the last tests",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "game-pages",
       "name": "Game pages",
       "status": "working",
-      "doing": "Testing the new History tab on the page for a game",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Testing Library: real icons for more games, and groups you can close",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "clips",
       "name": "Clips",
       "status": "working",
-      "doing": "Testing a calendar in Screenshots with every day played",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Linking the Screenshots calendar to the whole evening",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "pc-time",
       "name": "PC time",
       "status": "working",
-      "doing": "PC time is ready for 0.100.0. Now safer storage of keys, then Cards",
-      "updated": "2026-12-28T04:27:00Z"
+      "doing": "Building cards for programs, and the back of each card",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "codex",
       "name": "Codex",
       "status": "working",
-      "doing": "Fixing a bug it found in how PC history is saved, then Boss of the week",
-      "updated": "2026-12-28T04:23:00Z"
+      "doing": "Four deliveries approved. Territory War is being prepared next",
+      "updated": "2026-12-28T04:52:00Z"
     },
     {
       "id": "voice",
       "name": "Voice",
-      "status": "idle",
-      "doing": "The microphone button is built and waits for a version",
-      "updated": "2026-12-28T04:21:00Z"
+      "status": "working",
+      "doing": "Building the new message field for AI sessions",
+      "updated": "2026-12-28T04:51:45Z"
     }
   ]
 }
