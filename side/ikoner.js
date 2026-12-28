@@ -9,8 +9,6 @@ function mcStier(){const k=Object.keys(store.apps).length+'|'+STIER.length;if(mc
 const ikonStier=(n,p)=>n==='Minecraft'&&(!p||/\\javaw?\.exe$/i.test(p))?mcStier():p?[p]:[];
 function ico(n,c='',p=has(store.apps,n)?store.apps[n].p:'',spill=catOf(n)==='Spill',vanlig=false){
   const d=spill?` data-spill="${esc(n)}"`:has(store.apps,n)&&catOf(n)!==HIDE?` data-prog="${esc(n)}"`:'';
-  // MAYA og Codex har alltid sitt eget merke. Ikonet Windows gir for dem, er det vanlige for programmer.
-  if(!spill&&(vis(n)==='MAYA'||n==='Codex'))return`<img${d} class="app ${c}" src="${merkeBilde(vis(n)==='MAYA'?'MAYA':n)}" alt="">`;
   const eget=!vanlig&&!spill&&has(store.apps,n)&&store.apps[n].ik;if(eget)return`<img${d} class="app ${c}" src="${eget}" alt="">`;
   if(own)for(const p2 of ikonStier(n,p)){if(!ICO.has(p2)){ICO.set(p2,null);desk.fs.readFile('ikon:'+p2,'utf8').then(u=>{if(/^data:image\/png;base64,[\w+/=]+$/.test(u)){ICO.set(p2,u);clearTimeout(ico.t);ico.t=setTimeout(soft,150)}else throw 0}).catch(()=>{ICO.set(p2,'');if(spill){clearTimeout(ico.t);ico.t=setTimeout(soft,150)}})}const u=ICO.get(p2);if(u)return`<img${d} class="app ${c}" src="${u}" alt="">`}
   if(own&&!(p&&ICO.get(p)===null)&&(spill||!merkeBilde(n))){const u=ikFra(n,spill);if(u)return`<img${d} class="app ${c}" src="${u}" alt="">`}

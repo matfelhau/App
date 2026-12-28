@@ -6,7 +6,7 @@ const LYRB=368,lyrPlass=()=>innerWidth>=1200,lyrSide=()=>!!store.lyrside&&lyrPla
 const sideB=()=>innerWidth-(document.body.classList.contains('medlyr')?LYRB:0);
 // Reglene for smale vinduer måler vinduet, ikke siden. Når teksten tar plass til høyre, flyttes grensene like mye. Rammen rundt siden har fortsatt hele vinduet, og får beholde sine.
 let lyrRegler=null;
-const LYRRAMME=/#(slin|top|side|where|app|gbar|nav|mpop|mobk|srull|inng|quick|track|sf|dlg|lyrics|frad|bj)\b|\.(brand|mz|ly|gb|sl[vhr])|\[data-meny|dialog|::backdrop|\.medlyr/;
+const LYRRAMME=/#(slin|top|side|where|app|gbar|nav|mpop|mobk|srull|inng|quick|track|sf|dlg|lyrics|frad|bj)\b|\.(brand|mz|ly|gb)|\[data-meny|dialog|::backdrop|\.medlyr/;
 function lyrFinn(){
   lyrRegler=[];for(const ark of document.styleSheets){let R;try{R=ark.cssRules}catch{continue}
     for(let i=0;i<R.length;i++){const r=R[i];if(!(r instanceof CSSMediaRule)||!/width/.test(r.media.mediaText))continue;const alle=[...r.cssRules],ut=alle.filter(x=>LYRRAMME.test(x.selectorText||'')),inn=alle.filter(x=>!ut.includes(x));if(!inn.length)continue;

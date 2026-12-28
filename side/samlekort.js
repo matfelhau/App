@@ -1,8 +1,7 @@
 /* ---------- Samlekort. Timene avgjør rammen, og samme tegning brukes på skjermen og i bildefilen. ---------- */
 const RANG=[['Obsidian',1000,'#1b1b22',['#5a5a68','#17171d','#4b4b5a','#0b0b10']],['Diamond',750,'#1f7fa6',['#e4fbff','#6fd0ee','#f3feff','#46a9d6']],['Ruby',500,'#b01e45',['#ffc2d0','#d42a55','#ff9db3','#94143a']],['Holo',250,'#6d5cf0',['#ffd1f0','#c9d6ff','#b8fff0','#fff6b8','#ffc6d9','#cdbdff']],['Gold',100,'#a8740c',['#fff0b8','#e2b23c','#fff3c4','#c98f1c']],['Silver',50,'#5d6470',['#fff','#b4bbc6','#f6f8fa','#959ca8']],['Bronze',10,'#94542a',['#ffe0c8','#c07a48','#f6cdae','#9c5a2e']]];
 const TOM=['In progress',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
-const samling=(y='')=>{if(!bibBuf)return samlingLag(y);const T=bibBuf.K||=new Map;if(!T.has(y))T.set(y,samlingLag(y));return T.get(y).map(x=>({...x}))};
-function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
+function samling(y=''){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
   const T={};for(const k of Object.keys(store.days).sort())if(k.startsWith(y))for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||catOf(n)!=='Spill')continue;const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0},d=until(k);x.m+=m;if(m>=1){x.dg++;x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
   if(!y)for(const n in store.foer||{})if(catOf(n)==='Spill'){const x=T[n]||={n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0};x.m+=store.foer[n]} // timer fra før MAYA har ingen dato, og teller bare her
   const[Å,M]=y.split('-'),fra=y?+new Date(+Å,M?M-1:0,1):0,til=y?+new Date(M?+Å:+Å+1,M?+M:0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
@@ -38,5 +37,5 @@ function tegn(x,W){
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
 const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();if(KORT.get(id)?.s!==s)KORT.set(id,{s,e:tegn(x,stor?966:480)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
-const settInn=()=>{settBilder();settArtister();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();yTegn();document.querySelectorAll('[data-kort]').forEach(e=>e.prepend(KORT.get(e.dataset.kort).e))};
+const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();yTegn();document.querySelectorAll('[data-kort]').forEach(e=>e.prepend(KORT.get(e.dataset.kort).e))};
 

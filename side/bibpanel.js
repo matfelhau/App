@@ -11,12 +11,12 @@ const bpApne=id=>{if(bfAapen())$('bfil').remove();bpan=id;draw()};
 // Siden flytter seg når panelet åpnes. Det andre trykket i et dobbelttrykk gjelder derfor spillet du traff først, og kan aldri starte et annet.
 document.addEventListener('click',e=>{
   if(e.detail>1&&bpTrykk&&Date.now()-bpTrykk.t<600){e.preventDefault();e.stopImmediatePropagation();const x=finnSpill(bpTrykk.id);bpTrykk=null;if(x)location.hash=sideAdr(sideFor(x));return}bpTrykk=null;
-  const s=e.target.closest?.('.bib .spk[data-spill],.bib .blr[data-spill]');if(!s||page!=='spill'||sideNavn||e.detail>1||e.target.closest('a,button:not(.osv)')||paaKnapp({querySelectorAll:()=>[...s.querySelectorAll('a,button:not(.osv)')]},e)||getSelection()?.toString())return;
+  const s=e.target.closest?.('.bib .spk[data-spill],.bib .blr[data-spill]');if(!s||page!=='spill'||sideNavn||e.detail>1||e.target.closest('a,button:not(.osv)')||paaKnapp({querySelectorAll:()=>[...s.querySelectorAll('a,button:not(.osv)')]},e)||getSelection()?.toString()||Date.now()-osHopp<60)return;
   e.stopImmediatePropagation();const id=s.dataset.spill;if(e.detail)bpTrykk={id,t:Date.now()};bpan===id?(bpTrykk&&(bpTrykk.id=id),bpLukk()):bpApne(id);
 },true);
 function bpLukk(){const id=bpan;if(!id)return;bpan='';draw();document.querySelector(`.bib [data-spill="${CSS.escape(id)}"] :is(.osv,.til)`)?.focus({preventScroll:true})}
 document.addEventListener('keydown',e=>{if(!bpan||page!=='spill'||sideNavn||spillFane()!=='bib'||['vegg','aar'].includes(bform)||$('smeny')||$('dlg').open||bfAapen()||vApen||e.target.closest?.('#top,#bfil'))return;
-  if(e.key==='Escape'&&!(e.target.id==='bsok'&&bsok)){e.preventDefault();bpLukk()}else if(e.target.closest?.('.bpn')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();bpBla(e.key==='ArrowLeft'?-1:1)}});
+  if(e.key==='Escape'&&!(e.target.id==='bsok'&&bsok)&&!osDrar){e.preventDefault();bpLukk()}else if(e.target.closest?.('.bpn')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();bpBla(e.key==='ArrowLeft'?-1:1)}});
 const bpBla=d=>{const n=bpRekke.length;if(n<2)return;bpan=bpRekke[(Math.max(0,bpRekke.indexOf(bpan))+ +d+n)%n];draw()};
 // Panelet ruller for seg selv og er aldri høyere enn siden.
 {const m=document.getElementById('main');new ResizeObserver(()=>document.documentElement.style.setProperty('--mh',Math.min(m.clientHeight,innerHeight)+'px')).observe(m)}

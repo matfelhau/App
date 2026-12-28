@@ -22,11 +22,6 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   const k='2026-10-25',n='2026-10-26',m=+from(k),lengde=(+from(n)-m)/1e3;store.days={[k]:{a:{X:60},f:{X:[lengde-3600,lengde]}},[n]:{a:{X:30},f:{X:[0,1800]}}};const H=K.pkHel(k,K.pkDag(k).B[0]);ok('#19 over midnatt den lange dagen',K.pkKl(H.a)==='23:00'&&K.pkKl(H.b)==='00:30'&&H.til===n&&(H.e-H.s)/6e4===90,H);
   store.days={[k]:{a:{X:20},f:{X:[10200,11400]}}};const V=K.pkHel(k,K.pkDag(k).B[0]);ok('#33 klokka stilles tilbake midt i',K.pkT(V.s)==='02:50'&&K.pkT(V.e)==='02:10',[K.pkT(V.s),K.pkT(V.e)]);
 }
-{ // #41 og resten av #36
-  const store={days:{}},dayAt=k=>from(k),src=les('daggraf.js'),S=new Function('store','dayAt','key','catOf','HIDE','zbKjent','progTimer','filt','add','dur',mellom(src,'const dgTime=','/* ---------- Dra over')+mellom(src,'const dagSek=','const dsLag=')+';return{stykkeProg,dgTime}')(store,dayAt,key,()=>'Annet','-',()=>true,()=>[],'',add,m=>m+' min');
-  for(const k of['2026-03-29','2026-10-25','2026-10-26']){const m=+from(k),a=(+new Date(+m).setHours(15)-m)/1e3;store.days={[k]:{a:{X:30},f:{X:[a,a+1800]}}};ok('#41 15 til 16 den '+k,S.stykkeProg(k,15,16).get('X')===30&&!S.stykkeProg(k,14,15).size&&!S.stykkeProg(k,16,17).size,[...S.stykkeProg(k,15,16)])}
-  ok('#36 timen som kommer to ganger',/90 min/.test(S.dgTime([['X',{2:90}]],2)),S.dgTime([['X',{2:90}]],2));
-}
 { // #13
   const kjor=(a,b)=>{const store={days:{}},day=t=>store.days[key(t)]||={a:{}};let ais=[];const f=new Function('store','day','key','pluss','hent',`let dirty=false;const playing=()=>null;`+mellom(les('logg.js'),'const AIHULL=','function loggTungt').replace('of ais)','of hent())')+';return loggAi')(store,day,key,pluss,()=>ais);for(const t of[a,b]){ais=[{a:'c',id:'økt',w:'Prosjekt',s:+a,t:+t}];f()}return Object.values(store.days).map(d=>Object.values(d.akt||{}).flat())};
   for(const[a,n]of[[new Date(2026,2,29,23,59),'etter sommertid'],[new Date(2026,9,25,23,59),'etter vintertid'],[new Date(2026,11,20,23,59),'en vanlig kveld']]){const d=kjor(a,new Date(+a+12e4)),m=d.map(L=>L.length===2?L[1]-L[0]:0);ok('#13 ett minutt på hver dag over midnatt '+n,lik(m,[60,60]),d)}

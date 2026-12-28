@@ -85,11 +85,6 @@ span.st::before{content:"";width:5px;height:5px;border-radius:var(--d-hjorne);ba
 select.st{border:0;cursor:pointer;height:var(--d-liten);max-width:180px}
 select.st option::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:var(--d-hjorne);background:var(--c)}
 
-/* BLOKKER: tid i et program, class="blokk" og --q = fargen. Flaten er nøytral, og fargen er en smal kant nederst, så ikonet står rent med like mye luft rundt. */
-.blokk{display:grid;place-items:center;padding:0 0 3px;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--ink) 8%,var(--card))!important;box-shadow:inset 0 -3px 0 var(--q),inset -1px 0 0 var(--card);color:var(--ink);overflow:hidden}
-button.blokk:hover{background:color-mix(in srgb,var(--ink) 14%,var(--card))!important}
-.blokk .app{width:22px;height:22px;flex:none;margin:0;border-radius:5px;box-shadow:none;filter:none}.blokk .app svg.i{width:13px;height:13px}
-
 /* MENYER (.meny): et trykk gjør noe. Knappene ligger rett inni. valgt = aria-pressed, og får en hake (ikke når raden har sin egen avkryssing først). skille = <hr>. */
 .meny,#smeny{display:grid;gap:1px;min-width:190px;padding:6px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);box-shadow:var(--d-skygge)}
 #smeny{position:fixed;z-index:30}
@@ -108,11 +103,3 @@ dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur
 #msg{position:fixed;right:var(--msgh,20px);bottom:var(--msgb,20px);width:max-content;z-index:14;display:flex;gap:16px;align-items:center;min-height:38px;max-width:min(520px,calc(100vw - 28px - var(--msgh,14px)));padding:10px 18px;border-radius:var(--d-hjorne);background:light-dark(#232327,#36363c);color:#fff;font-size:13.5px;box-shadow:0 12px 36px #0000003d}
 
 @media(prefers-reduced-motion:no-preference){::picker(select){opacity:0;translate:0 -5px;transition:opacity .13s,translate .13s,display .13s allow-discrete,overlay .13s allow-discrete}::picker(select):popover-open{opacity:1;translate:0 0}@starting-style{::picker(select):popover-open{opacity:0;translate:0 -5px}}}
-
-/* SØK I LANGE NEDTREKKSLISTER. velgsok.js åpner den for alle <select> med flere enn åtte valg. Samme høyde hele tiden, så ingenting hopper. */
-#vsok{position:fixed;inset:auto;margin:0;padding:0;box-sizing:border-box;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);box-shadow:var(--d-skygge);overflow:hidden}#vsok:popover-open{display:flex;flex-direction:column}
-.vsq{display:flex;align-items:center;gap:9px;height:42px;flex:none;padding:0 13px;border-bottom:1px solid var(--line);color:var(--mut)}.vsq svg.i{width:15px;height:15px;flex:none}.vsq input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;color:var(--ink);font:inherit;font-size:14px}
-#vsl{flex:1;overflow-y:auto;padding:6px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}#vsl [role=option]{display:flex;align-items:center;gap:10px;height:var(--d-rad);padding:0 10px;border-radius:var(--d-hjorne);color:var(--mid);font-size:13.5px;cursor:pointer}#vsl [aria-selected=true]{background:var(--d-peker);color:var(--ink)}#vsl [aria-current]{color:var(--ink);font-weight:500}#vsl [aria-disabled]{opacity:.45;cursor:default}
-#vsl .el{flex:1;min-width:0}#vsl small{flex:none;font-size:12.5px;font-weight:400;color:var(--mut)}#vsl .app{width:20px;height:20px;flex:none}#vsl .app svg.i{width:12px;height:12px}#vsl [aria-current]::after{content:"";flex:none;width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -2px}
-.vsg{display:block;padding:10px 10px 5px;font-size:12px;font-weight:500;color:var(--mut)}#vsl>.m{padding:14px 10px;font-size:13.5px}
-.sel.vsapen{border-color:var(--d-valgt);background:var(--card)}.sel.vsapen>svg:last-child{rotate:180deg}
