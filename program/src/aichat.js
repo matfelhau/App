@@ -14,7 +14,7 @@ module.exports=d=>{
   const felter=(v,inn)=>{const o=inn&&typeof inn==='object'&&!Array.isArray(inn)?{...inn}:{input:inn},L=[],ta=(k,n)=>{if(o[k]===undefined)return;const x=o[k];delete o[k];L.push([n,synlig(typeof x==='string'?x:JSON.stringify(x,null,1))])};
     ta('command','');ta('url','');ta('query','');ta('file_path','');ta('notebook_path','');ta('old_string','Takes out');ta('new_string','Puts in');ta('content','Content');ta('new_source','Content');ta('prompt','Asks about');ta('description','It says');for(const k of Object.keys(o))ta(k,synlig(k).slice(0,60));return L};
   // Codex skriver hver melding som en hendelse. Eldre utgaver bruker to andre navn. Det Codex selv legger foran meldingen din, er ikke med.
-  const codexLinje=(o,S)=>{const p=o?.payload;if(o?.type!=='event_msg'||!p)return;let a,t;if(p.type==='user_message'||p.type==='agent_message'){a=p.type[0]==='u'?'m':'c';t=p.message}else if(p.type==='item_completed'&&/^(User|Agent)Message$/.test(p.item?.type)){a=p.item.type[0]==='U'?'m':'c';t=(Array.isArray(p.item.content)?p.item.content:[]).map(x=>x?.text).filter(x=>typeof x==='string').join('\n')}
+  const codexLinje=(o,m)=>{const p=o?.payload,S=m.S;if(o?.type!=='event_msg'||!p)return;if(p.type==='task_started'){m.tur=true;return}if(p.type==='task_complete'||p.type==='turn_aborted'){m.tur=false;return}let a,t;if(p.type==='user_message'||p.type==='agent_message'){a=p.type[0]==='u'?'m':'c';t=p.message}else if(p.type==='item_completed'&&/^(User|Agent)Message$/.test(p.item?.type)){a=p.item.type[0]==='U'?'m':'c';t=(Array.isArray(p.item.content)?p.item.content:[]).map(x=>x?.text).filter(x=>typeof x==='string').join('\n')}
     if(typeof t!=='string'||!(t=utenKoder(t))||S.at(-1)?.[0]===a&&S.at(-1)[1]===t)return;S.push([a,t,Date.parse(o.timestamp)||0])};
   // Kodene programmene skriver til seg selv, som <heartbeat> i en fast jobb og ::linjene Codex-appen gjør om til knapper, er ikke en del av samtalen.
   // Svaret fra en fast jobb pakkes inn av Codex. Beskjeden vises som vanlig tekst, og ingenting når jobben selv sier at den ikke er noe å melde.
@@ -22,14 +22,14 @@ module.exports=d=>{
   const utenKoder=t=>t.replace(/<heartbeat\b[^>]*>([\s\S]*?)<\/heartbeat>/gi,hjerteslag).replace(/<(turn_aborted|environment_context|user_instructions|system-reminder|oai-[\w-]+)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/^::[a-z][\w-]*\{.*\}[ \t]*$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
   // Hele samtalen, bare i minnet. Første gang leses de siste 64 MB av loggen, og etterpå bare det som er nytt. De siste ti åpne samtalene huskes.
   const SAM=new Map,SAMMAKS=67108864,SAMBIT=4194304;
-  const samLinje=(m,l,k)=>{if(l.length>4e5||!l.includes('"type"')||k==='x'&&!/"(?:user_message|agent_message|item_completed)"/.test(l))return;let o;try{o=JSON.parse(l)}catch{return}const S=m.S;if(k==='x')return codexLinje(o,S);
+  const samLinje=(m,l,k)=>{if(l.length>4e5||!l.includes('"type"')||k==='x'&&!/"(?:user_message|agent_message|item_completed|task_started|task_complete|turn_aborted)"/.test(l))return;let o;try{o=JSON.parse(l)}catch{return}const S=m.S;if(k==='x')return codexLinje(o,m);
     if(!o||o.isSidechain||o.isMeta||o.isApiErrorMessage)return;if(typeof o.entrypoint==='string')m.slags=o.entrypoint;const c=o.message?.content,t=(typeof c==='string'?[c]:(Array.isArray(c)?c:[]).filter(x=>x?.type==='text').map(x=>x.text)).filter(x=>typeof x==='string').join('\n').trim();if(!t)return;const r=utenKoder(t);if(!r)return;
     if(o.type==='assistant')S.push(['c',r,Date.parse(o.timestamp)||0]);else if(o.type==='user'&&!o.isCompactSummary&&!o.isVisibleInTranscriptOnly&&(!o.origin?.kind||o.origin.kind==='human')&&!(Array.isArray(c)&&c.some(x=>x?.type==='tool_result'))&&!/^(<(scheduled-task|command-|local-command|task-|system-|bash-)|\[Request interrupted)/.test(t))S.push(['m',r,Date.parse(o.timestamp)||0])};
   const samLes=async(f,k)=>{const h=await P.open(f,'r');try{const{size}=await h.stat();let m=SAM.get(f);
       // Er loggen skrevet om i stedet for å vokse, stemmer ikke det siste vi leste lenger. Da leses den på nytt.
-      if(m?.hale){const q=Buffer.alloc(m.hale.length);await h.read(q,0,q.length,m.o-q.length);if(!q.equals(m.hale))m=null}if(!m||size<m.o){const o=Math.max(0,size-SAMMAKS);m={o,rest:'',S:[],slags:'',hopp:o>0}}SAM.delete(f);SAM.set(f,m);if(SAM.size>10)SAM.delete(SAM.keys().next().value);const b=Buffer.alloc(Math.min(SAMBIT,Math.max(1,size-m.o)));
+      if(m?.hale){const q=Buffer.alloc(m.hale.length);await h.read(q,0,q.length,m.o-q.length);if(!q.equals(m.hale))m=null}if(!m||size<m.o){const o=Math.max(0,size-SAMMAKS);m={o,rest:'',S:[],slags:'',tur:false,hopp:o>0}}SAM.delete(f);SAM.set(f,m);if(SAM.size>10)SAM.delete(SAM.keys().next().value);const b=Buffer.alloc(Math.min(SAMBIT,Math.max(1,size-m.o)));
       while(m.o<size){const{bytesRead:n}=await h.read(b,0,Math.min(b.length,size-m.o),m.o);if(!n)break;m.o+=n;let a=0;for(let i;(i=b.subarray(0,n).indexOf(10,a))>=0;a=i+1){const l=Buffer.from(m.rest+b.toString('latin1',a,i),'latin1').toString('utf8');m.rest='';if(m.hopp){m.hopp=false;continue}samLinje(m,l,k)}m.rest+=b.toString('latin1',a,n);if(m.rest.length>3e7)m.rest='';if(m.S.length>600)m.S.splice(0,m.S.length-600);m.hale=Buffer.from(b.subarray(Math.max(0,n-256),n))}return m}finally{await h.close()}};
-  const SAML=new Map,samtale=async(f,k='c',antall=60)=>{const p=(SAML.get(f)||Promise.resolve()).catch(()=>{}).then(()=>samLes(f,k));SAML.set(f,p);let m;try{m=await p}finally{if(SAML.get(f)===p)SAML.delete(f)}return{S:m.S.slice(-antall).map(([a,t,n])=>[a,lesbar(t).slice(0,8000),n,t.length>8000?1:0]),flere:Math.max(0,m.S.length-antall),slags:m.slags}};
+  const SAML=new Map,samtale=async(f,k='c',antall=60)=>{const p=(SAML.get(f)||Promise.resolve()).catch(()=>{}).then(()=>samLes(f,k));SAML.set(f,p);let m;try{m=await p}finally{if(SAML.get(f)===p)SAML.delete(f)}return{S:m.S.slice(-antall).map(([a,t,n])=>[a,lesbar(t).slice(0,8000),n,t.length>8000?1:0]),flere:Math.max(0,m.S.length-antall),slags:m.slags,tur:m.tur}};
   /* ---------- Å starte claude ---------- */
   // Ingenting fra siden blir en del av kommandoen. Teksten går inn som inndata, og id-en er lest fra loggen.
   const start=(K,cwd,stdio,n='claude')=>{const m=d.finnProgram(n);if(!m)return null;const exe=path.join(m,win32?n+'.exe':n),env={...process.env,PATH:(process.env.PATH||'')+path.delimiter+m,NoDefaultCurrentDirectoryInExePath:'1'};
@@ -38,10 +38,14 @@ module.exports=d=>{
     return fs.existsSync(exe)?spawn(exe,K,{cwd,env,windowsHide:true,stdio}):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),['/d','/c',n,...K],{cwd,env,windowsHide:true,stdio})};
   const kjor=(K,cwd,ms)=>new Promise(ja=>{const p=start(K,cwd,'ignore');if(!p)return ja(-1);const v=setTimeout(()=>p.kill(),ms);p.on('error',()=>{clearTimeout(v);ja(-1)});p.on('close',k=>{clearTimeout(v);ja(k)})});
   // Hva som går med økta akkurat nå. Er vi i tvil, sier vi nei: en melding til en økt som er åpen et annet sted, forsvinner uten at noen sier fra.
+  // Codex har en kø per økt (thread/queue). Er økta åpen i Codex, tar Codex selv meldingen derfra, så den havner i den samme økta. koNei: denne utgaven av Codex har ingen kø. uko: økter der Codex lot meldingen ligge. APEN: når Codex sist sa at økta er åpen et annet sted.
+  let koNei=false;const uko=new Set,APEN=new Map,aapenX=async i=>{const l=await d.laas?.(i);return l==='apen'||!l&&Date.now()-(APEN.get(i)||0)<6e4};
   const tilstand=async(id,x,slags,fersk)=>{
-    if(!x)return'borte';if(!d.erMappe(x.mappe))return'flyttet';if(id[0]==='x')return!d.finnProgram('codex')?'uten':await d.laas?.(x.id)==='apen'?'vindu':Date.now()-x.t<15e3&&!G.get(id)?.sist?'jobber':'skriv';if(!d.finnProgram('claude'))return'uten';const A=await d.status(fersk);if(!A)return'ukjent';
+    if(!x)return'borte';if(!d.erMappe(x.mappe))return'flyttet';if(id[0]==='x')return!d.finnProgram('codex')?'uten':await aapenX(x.id)?koNei||uko.has(id)?'vindu':'felles':Date.now()-x.t<15e3&&!G.get(id)?.sist?'jobber':'skriv';if(!d.finnProgram('claude'))return'uten';const A=await d.status(fersk);if(!A)return'ukjent';
     const s=A.find(a=>a.sessionId===x.id);if(s&&s.kind==='background')return s.status==='idle'||!s.status&&['done','stopped','failed'].includes(s.state)?'bak':'jobber';if(s)return'vindu';
     if(slags&&!/^(cli|sdk-)/.test(slags))return'annet';return Date.now()-x.t<15e3&&!G.get(id)?.sist?'jobber':'skriv'};
+  // Jobber den et annet sted akkurat nå? Codex skriver i loggen når en tur begynner og slutter. Claude Code sier det selv, og ellers ser vi om loggen nettopp har vokst.
+  const iGang=async(id,x,tur)=>id[0]==='x'?!!tur||Date.now()-x.t<5e3:Date.now()-x.t<15e3||!!(await d.status(false))?.some(a=>a.sessionId===x.id&&a.status==='busy');
   /* ---------- Sende ---------- */
   const G=new Map;let holder=0;
   const lagG=tekst=>({venter:true,st:'sender',tekst,t:Date.now(),feil:''}),rensk=t=>typeof t==='string'?t.replace(/\r\n/g,'\n').trim():'',gyldig=t=>{if(!t||t.length>2e4||t.includes('\0'))throw Error('EINVAL: message')};
@@ -79,21 +83,36 @@ module.exports=d=>{
     (async()=>{await be('initialize',{clientInfo:{name:'maya',title:'MAYA',version:d.versjon||'0'},capabilities:null});skriv({method:'initialized'});
       const r=traad?await be(kopi?'thread/fork':'thread/resume',{threadId:traad,cwd:mappe,excludeTurns:true}):await be('thread/start',{cwd:mappe});if(!traad||kopi){traad=r.thread.id;if(!UUID.test(traad))throw Error('id');id='x'+traad.slice(-12);ny(id)}
       const t=await be('turn/start',{threadId:traad,input:[{type:'text',text:tekst,text_elements:[]}]});tur=t?.turn?.id||'';inne=true;clearTimeout(frist);ja('sender')})().catch(e=>{clearTimeout(frist);if(inne)return;g.hvorfor=String(e.message);nei(/lock|another|in use|already|writer|active/i.test(e.message)?'vindu':'feil')})});
+  // Legger meldingen i køen til Codex, og følger med til den er tatt. Tas den ikke, hentes den ut igjen, så den aldri dukker opp senere uten at du vet det. Svarer 'sender', 'vindu' (ingen kø), 'uten' eller 'feil'.
+  const ko=(g,id,x,tekst,slutt)=>new Promise(ja=>{const p=start(['app-server'],x.mappe,['pipe','pipe','pipe'],'codex');if(!p)return ja('uten');let nr=0,rest='',nokkel='',over=false;const V=new Map;
+    const skriv=o=>{if(!p.stdin.destroyed)p.stdin.write(JSON.stringify(o)+'\n')},be=(method,params)=>new Promise((r,n)=>{const i=++nr,v=setTimeout(()=>{V.delete(i);n(Error('timeout'))},2e4);v.unref?.();V.set(i,[a=>{clearTimeout(v);r(a)},e=>{clearTimeout(v);n(e)}]);skriv({id:i,method,params})});
+    const lukk=()=>{p.stdin.end();setTimeout(()=>{if(p.exitCode===null)drep(p)},2e3).unref?.()},nei=k=>{if(over)return;over=true;lukk();ja(k)};
+    const slutt2=(st,f='')=>{if(over)return;over=true;g.ko=false;g.st=st;g.feil=f;if(st==='ferdig')g.sendt=Date.now();lukk();slutt();ferdig(g)},uvisst=()=>{if(over)return;slutt2('feil');if(G.get(id)===g)G.delete(id)};
+    // Er den alt tatt når vi henter den ut, kom den fram.
+    const hent=async(st,f)=>{try{const r=await be('thread/queue/delete',{threadId:x.id,queuedSubmissionId:nokkel});slutt2(r?.deleted?st:'ferdig',r?.deleted?f:'')}catch{uvisst()}};g.avbryt=()=>hent('angret','');
+    const borte=()=>{for(const v of V.values())v[1](Error('closed'));V.clear();if(nokkel)uvisst();else nei('feil')};
+    p.stdout.setEncoding('utf8');p.stderr.on('data',()=>{});p.stdin.on('error',()=>{});p.on('error',borte);p.on('close',borte);p.stdout.on('data',b=>{rest+=b;for(let i;(i=rest.indexOf('\n'))>=0;rest=rest.slice(i+1)){let o;try{o=JSON.parse(rest.slice(0,i))}catch{continue}const v=o&&o.method===undefined&&V.get(o.id);if(v){V.delete(o.id);o.error?v[1](Error(String(o.error.message||''))):v[0](o.result)}}});
+    const folg=async()=>{let ledig=0;const t0=Date.now();while(!over){await new Promise(r=>setTimeout(r,d.spiller()?15e3:Date.now()-t0<2e4?700:2500));if(over)return;
+      const l=await be('thread/queue/list',{threadId:x.id,limit:100});if(over)return;if(!l.data.some(q=>q.id===nokkel))return slutt2('ferdig');
+      if(!await aapenX(x.id))return hent('feil','Codex was closed before it took your message.');if((await samtale(x.f,'x')).tur)ledig=0;else if(!ledig)ledig=Date.now();else if(Date.now()-ledig>(d.koTid||12e3)){uko.add(id);return hent('feil','Codex didn’t take your message.')}}};
+    (async()=>{await be('initialize',{clientInfo:{name:'maya',title:'MAYA',version:d.versjon||'0'},capabilities:{experimentalApi:true}});skriv({method:'initialized'});
+      const r=await be('thread/queue/add',{threadId:x.id,input:[{type:'text',text:tekst,text_elements:[]}],clientUserMessageId:crypto.randomUUID()});nokkel=r?.queuedSubmission?.id;if(!nokkel)throw Error('id');g.p=p;g.ko=true;g.st='ko';ja('sender');folg().catch(uvisst)})().catch(e=>{if(/unknown variant|experimentalApi|not (supported|found)/i.test(e.message)){koNei=true;return nei('vindu')}nei('feil')})});
   // En ny økt, i mappen til en økt du har fra før eller en mappe du nettopp valgte i Windows. Siden sender aldri selve mappen. Svarer {st, id}.
   const ny=async t=>{const o=JSON.parse(t),tekst=rensk(o.tekst);gyldig(tekst);if(o.k!=='c'&&o.k!=='x')throw Error('EINVAL: session');if(d.spiller())return'{"st":"spill"}';const mappe=ID.test(o.fra)?await d.mappeTil(o.fra):d.valgtMappe(o.fra);if(!d.erMappe(mappe||''))return'{"st":"flyttet"}';if(!d.finnProgram(o.k==='c'?'claude':'codex'))return'{"st":"uten"}';
     const g=lagG(tekst),slutt=slutter(g);holder++;let id='';const paa=i=>{id=i;g.mappe=mappe;G.set(i,g)};try{let st;if(o.k==='c'){const u=crypto.randomUUID();paa('c'+u.slice(-12));st=await claude(g,['--session-id',u],mappe,tekst,slutt)?'sender':'uten'}else st=await codex(g,'','',mappe,tekst,slutt,paa);
       if(st!=='sender'){slutt();if(id)G.delete(id);return JSON.stringify({st})}return JSON.stringify({st,id})}catch(e){slutt();if(id)G.delete(id);throw e}};
   // Økta er åpen et annet sted, så meldingen går videre i en kopi med hele samtalen. Begge programmene har en egen vei for det. Svarer «kopi:» og id-en til den nye.
-  const kopier=async(id,tekst)=>{const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(!['vindu','annet','skriv'].includes(k)||!UUID.test(x.id))return k;
-    if(Date.now()-x.t<15e3||id[0]==='c'&&(await d.status(false))?.some(a=>a.sessionId===x.id&&a.status==='busy'))return'jobber';
+  const kopier=async(id,tekst,trass)=>{const x=await d.logg(id[0],id.slice(1)),m=x?await samtale(x.f,id[0]):{},k=await tilstand(id,x,m.slags||'',true);if(!['vindu','annet','jobber'].includes(k)||!UUID.test(x.id))return k;
+    // Jobber den, må du ha sagt ja til det også, for kopien kan endre de samme filene samtidig. Prøvd med ekte Claude Code 2.1.358 og Codex 0.180.0: økta går videre urørt, og kopien får samtalen fram til nå (samordning/prover/kopi-*).
+    if(trass!==true&&(k==='jobber'||await iGang(id,x,m.tur)))return'jobber';
     const g=lagG(tekst),slutt=slutter(g);holder++;let nyId='';const paa=i=>{nyId=i;g.mappe=x.mappe;G.set(i,g)};
     try{let st;if(id[0]==='c'){const u=crypto.randomUUID();paa('c'+u.slice(-12));st=await claude(g,['--resume',x.id,'--fork-session','--session-id',u],x.mappe,tekst,slutt)?'sender':'uten'}else st=await codex(g,id,x.id,x.mappe,tekst,slutt,paa,true);
       if(st!=='sender'){slutt();if(nyId)G.delete(nyId);return st}return'kopi:'+nyId}catch(e){slutt();if(nyId)G.delete(nyId);throw e}};
   const send=async t=>{const o=JSON.parse(t),id=String(o.id),tekst=rensk(o.tekst);if(!ID.test(id))throw Error('EINVAL: session');gyldig(tekst);if(d.spiller())return'spill';if(G.get(id)?.p||G.get(id)?.venter)return'opptatt';
-    if(o.kopi===true)return kopier(id,tekst);
+    if(o.kopi===true)return kopier(id,tekst,o.trass);
     const g=lagG(tekst),før=G.get(id);g.sist=før?.sist;G.set(id,g);holder++;const slutt=slutter(g);const nei=k=>{slutt();if(før)G.set(id,før);else G.delete(id);return k};
-    try{const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(k!=='skriv'&&k!=='bak'||!UUID.test(x.id))return nei(k);
-      if(id[0]==='x'){const s=await codex(g,id,x.id,x.mappe,tekst,slutt);return s==='sender'?s:nei(s)}
+    try{const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(!['skriv','bak','felles'].includes(k)||!UUID.test(x.id))return nei(k);
+      if(id[0]==='x'){let s=k==='felles'?'vindu':await codex(g,id,x.id,x.mappe,tekst,slutt);if(s==='vindu'&&k!=='felles')APEN.set(x.id,Date.now());if(s==='vindu'&&!koNei&&!uko.has(id)){g.avbryt=null;s=await ko(g,id,x,tekst,slutt)}return s==='sender'?s:nei(s)}
       if(k==='bak'&&(await kjor(['stop',x.id],x.mappe,15e3)!==0||(await d.status(true))?.some(a=>a.sessionId===x.id&&(a.pid||a.status==='busy'))))return nei('jobber');
       return await claude(g,['--resume',x.id],x.mappe,tekst,slutt)?'sender':nei('uten');
     }catch(e){nei('feil');throw e}};
@@ -139,10 +158,10 @@ module.exports=d=>{
   const vis=x=>({nr:x.nr,h:x.h,id:x.id,v:x.v,gjor:x.gjor,L:x.L,mappe:x.mappe,agent:x.agent,t:x.t,lang:x.lang}),sendt=g=>g&&{st:g.st,t:g.t,feil:g.feil,tekst:g.tekst};
   const chat=async v=>{const[id,alle]=String(v).split('|');if(!ID.test(id)||alle!==undefined&&alle!=='alle')throw Error('EINVAL: session');const g=G.get(id),spor=[...Q.values()].filter(x=>x.id===id).map(vis);const x=await d.logg(id[0],id.slice(1));let s={S:[],slags:''};if(x)try{s=await samtale(x.f,id[0],alle?600:60)}catch{}
     // Teksten venter ikke på svaret fra Claude Code. «ser» betyr at siden skal spørre igjen med en gang.
-    return JSON.stringify({kan:g?.p||g?.venter?'sender':await Promise.race([tilstand(id,x,s.slags,false),new Promise(r=>setTimeout(()=>r('ser'),150))]),S:s.S,flere:s.flere||0,spor,send:sendt(g)||null})};
+    return JSON.stringify({kan:g?.ko?'ko':g?.p||g?.venter?'sender':await Promise.race([tilstand(id,x,s.slags,false),new Promise(r=>setTimeout(()=>r('ser'),150))]),iGang:!!x&&await Promise.race([iGang(id,x,s.tur),new Promise(r=>setTimeout(()=>r(false),150))]),S:s.S,flere:s.flere||0,spor,send:sendt(g)||null})};
   // Alt som venter på et svar, og øktene MAYA selv har i gang. Til kortene på tavla.
   const spor=()=>JSON.stringify({Q:[...Q.values()].map(vis),G:[...G].filter(([,g])=>g.p).map(([id])=>id)});
   // Er det slått på i Claude Code, må vi lytte fra MAYA starter.
   if(K.port)apne().catch(()=>{});
-  return{LES:{'aichat:':chat,'aispor:':spor,'aihook:':valg},SKRIV:{'aisend:':send,'ainy:':ny,'aisvar:':svar,'aistoppsend:':stopp,'aihook:':settValg},opptatt:()=>holder>0,_:{synlig,felter,port:()=>port,kode:()=>K.kode}};
+  return{LES:{'aichat:':chat,'aispor:':spor,'aihook:':valg},SKRIV:{'aisend:':send,'ainy:':ny,'aisvar:':svar,'aistoppsend:':stopp,'aihook:':settValg},opptatt:()=>holder>0,_:{utenKo:v=>koNei=v,synlig,felter,port:()=>port,kode:()=>K.kode}};
 };
