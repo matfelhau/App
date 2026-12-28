@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:19:45Z",
+ "updated": "2026-12-28T19:19:49Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.128.0 is out",
-   "updated": "2026-12-28T19:19:44Z",
+   "status": "working",
+   "doing": "Testing 0.129.0 with the new stats page",
+   "updated": "2026-12-28T19:19:48Z",
    "log": [
+    [
+     "idle",
+     "0.128.0 is out",
+     "2026-12-28T19:19:44Z"
+    ],
     [
      "working",
      "Testing 0.128.0, with the way back at the top in Music",
@@ -53,11 +58,6 @@
      "idle",
      "0.124.0 is out",
      "2026-12-28T17:34:09Z"
-    ],
-    [
-     "working",
-     "Testing 0.124.0 on Windows, with safer saving",
-     "2026-12-28T17:22:23Z"
     ]
    ]
   },
