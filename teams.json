@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:49:58Z",
+ "updated": "2026-12-28T23:50:01Z",
  "teams": [
   {
    "id": "development",
@@ -602,9 +602,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Your day is right on the days the clocks change, being tested",
-   "updated": "2026-12-28T23:49:57Z",
+   "doing": "Hidden games stay hidden after a new name, being tested",
+   "updated": "2026-12-28T23:50:00Z",
+   "next": "The right artist when a song is looked up",
    "log": [
+    [
+     "waiting",
+     "Your day is right on the days the clocks change, being tested",
+     "2026-12-28T23:49:57Z"
+    ],
     [
      "waiting",
      "A damaged list can never delete more than you asked for, being tested",
@@ -649,11 +655,6 @@
      "working",
      "Making MAYA leave a page alone when nothing on it has changed",
      "2026-12-28T19:58:26Z"
-    ],
-    [
-     "idle",
-     "Measured what MAYA redraws and how it starts with five years of data",
-     "2026-12-28T19:57:14Z"
     ]
    ]
   },
