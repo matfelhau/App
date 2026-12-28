@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:06:34Z",
+ "updated": "2026-12-28T21:06:38Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.134.0 is out",
-   "updated": "2026-12-28T21:06:33Z",
+   "status": "working",
+   "doing": "Getting 0.135.0 ready with smoother song buttons",
+   "updated": "2026-12-28T21:06:37Z",
    "log": [
+    [
+     "idle",
+     "0.134.0 is out",
+     "2026-12-28T21:06:33Z"
+    ],
     [
      "working",
      "Making songs start in Spotify without it showing up",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.128.0, with the way back at the top in Music",
      "2026-12-28T18:55:27Z"
-    ],
-    [
-     "idle",
-     "0.127.0 is out",
-     "2026-12-28T18:55:23Z"
     ]
    ]
   },
