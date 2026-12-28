@@ -77,7 +77,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','sangko.js','kopi.js','saker.js'].some(n=>next.files[n]!==bundle.files[n]);
+  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','sangko.js','tale.js','kopi.js','saker.js'].some(n=>next.files[n]!==bundle.files[n]);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
@@ -87,7 +87,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next||quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||state.auto===false)return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
-  app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;killAll();app.quit()})});
+  app.on('before-quit',e=>{quitting=true;if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
   let svikt=0;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
@@ -679,7 +679,7 @@ while($true){
   const spilliste=t=>{const L=JSON.parse(t).filter(x=>x&&typeof x.id==='string'&&x.id.length<200&&typeof x.n==='string'&&x.n);if(!win32)return true;const bort=new Set((app.getJumpListSettings().removedItems||[]).map(x=>x.args)),items=L.map(x=>({type:'task',title:x.n.slice(0,80),description:`Start ${x.n.slice(0,80)}`,program:process.execPath,args:'--spill='+encodeURIComponent(x.id),iconPath:/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(x.p)&&fs.existsSync(x.p)?x.p:process.execPath,iconIndex:0})).filter(x=>!bort.has(x.args)).slice(0,5);
     if(!items.length){app.setJumpList(null);return true}if(app.setJumpList([{type:'custom',name:'Your games',items}])!=='ok')app.setJumpList([{type:'tasks',items}]);return true};
   const special=(p,d)=>{
-    for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
+    for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
     if(p==='gjem:'){win.hide();return true}
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
@@ -719,6 +719,8 @@ while($true){
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
   const aichat=last('aichat.js',{http:require('http'),logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller});
+  // Det du sier i mikrofonen, blir tekst på PC-en. Siden får bare teksten.
+  const tale=last('tale.js',{spiller:()=>spillApent,fetch:(u,signal)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
   const bildekilde=last('bildekilde.js',{nettJson,likn,tekst,...(dev&&process.env.ALTMULIG_NETT?{takt:5}:{})});
   const prosjekt=last('prosjekt.js',{nyesteProgram,spiller:()=>spiller,versjon:String(bundle.v||''),navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
   // Køen for tungt arbeid i bakgrunnen, og jobben som leser tall fra opptakene. Går bare når ingen spill er åpne.
@@ -735,7 +737,7 @@ while($true){
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
   const reserve=last('kopi.js',{DATA,dev,state,saveState,...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
-  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
     twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas:{kan:()=>safeStorage.isEncryptionAvailable(),lukk:t=>safeStorage.encryptString(t),aapne:b=>safeStorage.decryptString(b)},hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
