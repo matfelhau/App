@@ -97,6 +97,9 @@ const CMMER=[
 ];
 // Disse måler to spill mot hverandre. Med tre eller fire står tallene i tabellen over.
 const CMTO=['uker','time','dag','fakta'];
+// Valget som er åpent, er alltid synlig i raden, og raden blir stående der du skjøv den.
+let cmMerX=0;
+function cmSynlig(){const r=document.querySelector('.cmrk .ss'),b=r?.querySelector('[aria-pressed=true]');if(!b||r.scrollWidth<=r.clientWidth)return;const v=b.offsetLeft-r.offsetLeft;let s=cmMerX;if(v<s||v+b.offsetWidth>s+r.clientWidth)s=Math.max(0,v-40);r.scrollLeft=cmMerX=s;r.onscroll=()=>{cmMerX=r.scrollLeft}}
 function cmMer(V,F,alder){
   const L=CMMER.filter(q=>V.length===2||!CMTO.includes(q[0])).map(([k,t,hv,f])=>({k,t,hv:hv(V,alder),f})),x=L.find(q=>q.k===CMV.mer&&!q.hv)||L.find(q=>!q.hv),valg=`<div class="cmrk"><div class="ss" role="group" aria-label="What to show">${L.map(q=>`<button data-do="cmval" data-hva="mer" data-id="${q.k}" aria-pressed="${q===x}" ${q.hv?sperret(q.t,q.hv):''}>${q.t}</button>`).join('')}</div></div>`;
   if(!x)return`<section>${hdr(`More about ${cmFler(V.length)}`,'')}${valg}${empty('Shows up as you play more.')}</section>`;const[sub,ctl,html]=x.f(V,F,alder);return`<section class="cme1">${hdr(`More about ${cmFler(V.length)}`,sub,ctl)}${valg}${html}</section>`;
@@ -124,7 +127,6 @@ const CMMDO={
     const r=trykket.getBoundingClientRect(),n=cmSkNaa(),a=age()+1,av=cmSkalaPaa()?{}:{av:'After four weeks'},V=toValgt(),her=V&&parHer(V),enh=CMENH[cmEnh()===CMENH.sum?'sum':CMV.enhet];
     meny([...Object.entries(CMSK).map(([k,x])=>[{t:'clock',b:'chart-line',v:'gauge'}[k],x,()=>{cmHusk('skala',k);draw()},{paa:n===k,...(k==='t'?{}:av)}]),...(+t===2?[['arrow-right','Move a curve',()=>{cmSkyvPaa=!cmSkyvPaa;cmSkyv=0;draw()},{paa:cmSkyvPaa,...av}]]:[]),null,
       ['calendar','Show time as',null,{h:enh[0],under:Object.entries(CMENH).map(([k,x])=>['',x[0],()=>{cmHusk('enhet',k);draw()},{valgt:enh===x,...(k==='uke'&&a<7?{av:'After a week'}:k==='mnd'&&a<28?{av:'After four weeks'}:{})}])}],null,
-      ...parSynlige().map(p=>[p.n.map(q=>ico(q)).join(''),parNavn(p.n),()=>CMPDO.parvis(p.id),{valgt:p===her}]),
-      ...(her?[['check','Saved',null,{under:parValg(her.id)}]]:V?[['plus',`Save ${parNavn(V)}`,CMPDO.parlagre]]:[])],r.x,r.bottom+6)},
+      ...parSynlige().map(p=>[p.n.map(q=>ico(q)).join(''),parNavn(p.n),()=>CMPDO.parvis(p.id),p===her?{valgt:true,under:parValg(p.id)}:{}]),...(V&&!her?[['plus',`Save ${parNavn(V)}`,CMPDO.parlagre]]:[])],r.x,r.bottom+6)},
   cmskyv:()=>{cmSkyv=0;cmSkyvPaa=false;draw()}
 };
