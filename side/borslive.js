@@ -26,7 +26,7 @@ const blBredde=o=>o.n+(o.lys?BLLYS[bsV]:0);
 const blFlate=o=>o.lys||`<path class="blf" d="${o.linje}V100H${nf2(-100/o.n)}Z"/><path class="c" d="${o.linje}"/>`;
 const blTekst=o=>{const d=o.T.at(-1)-o.T[1],L=o.T.slice(1);return`<span class="${d>=0?'opp':'ned'}">${d>=0?'+':'−'}${tre(Math.abs(d))}</span><span>Low ${tre(Math.min(...L))}</span><span>High ${tre(Math.max(...L))}</span>`};
 function blGraf(K,g){
-  const nå=Math.floor(Date.now()/1e3),o=blTegn(K,g,nå),N=BLNAVN[bsV],H=utbHandler().filter(h=>h[1]===g&&h[0]/1e3>nå-o.n);blKlar=nå;
+  const nå=Math.floor(Date.now()/1e3),o=blTegn(K,g,nå),N=BLNAVN[bsV],H=handler().filter(h=>h[1]===g&&h[0]/1e3>nå-o.n);blKlar=nå;
   return`<div class="bsg bll ${o.lys?'blc':''} ${o.opp?'':'n'}" id="bll" data-akse="${o.id}" role="img" aria-label="Price the last ${bsV==='x'?'minute':'5 minutes'}, ${tre(o.slutt)} now"><div id="bla">${o.akse}</div><div class="blk"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="bls">${blFlate(o)}</svg></div><div class="bsl" id="ble" style="top:${nf2(o.y(o.slutt))}%"><i></i><b>${tre(o.slutt)}</b></div>${H.map(([t,,a])=>`<i class="hpk ${a<0?'s':'b'}" style="left:${nf2((o.n-(nå-t/1e3))/blBredde(o)*100)}%;bottom:0" title="${a<0?'You sold':'You bought'} at ${klok(t)}"></i>`).join('')}${N.map((t,i)=>`<s style="left:${nf2(i/(N.length-1)*100)}%">${t}</s>`).join('')}</div><p class="m blt" id="blt">${blTekst(o)}</p>`;
 }
 // Hvert sekund, fra prisTikk. Ingenting tegnes når siden er skjult, eller mens et spill er foran.

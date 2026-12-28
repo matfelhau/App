@@ -6,7 +6,7 @@ const tipSpill=(a,b,f)=>{if(!f&&page==='pc-tid')return pcTips(a,b);
   if(!/Spill/.test(f))return'';
   return tipListe(rank(group(a,b,f,'a')))};
 // Den siste biten av kurven er i dag, og den er ikke ferdig. Den tegnes lysere, med et punkt som lever og tiden som teller.
-const toBiter=(d,lys)=>{const i=d.lastIndexOf('C');if(!lys||i<0)return`<path class="c" d="${d}"/>`;const q=d.slice(0,i),s=q.match(/([\d.e-]+) ([\d.e-]+)$/);return`<path class="c" d="${q}"/><path class="c ${lys==='stip'?'dgst':'lys'}" d="M${s[1]} ${s[2]}${d.slice(i)}"/>`};
+const toBiter=(d,lys)=>{const i=d.lastIndexOf('C');if(!lys||i<0)return`<path class="c" d="${d}"/>`;const q=d.slice(0,i),s=q.match(/([\d.e-]+) ([\d.e-]+)$/);return`<path class="c" d="${q}"/><path class="c lys" d="M${s[1]} ${s[2]}${d.slice(i)}"/>`};
 const livPunkt=(x,y,f)=>`<i class="lvp" style="left:${x}%;top:${y}%;animation-delay:-${Date.now()%2000}ms"></i><span class="tp h lvl" style="left:${x}%;top:${y}%">${livTekst(f)}</span>`;
 function motGraf(f,title,velg){
   // Lange perioder gir en urolig strek, så der er hvert punkt flere dager. Går det ikke opp, får det første punktet resten, og tegnes i samme tempo som de andre.

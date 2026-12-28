@@ -46,8 +46,8 @@ const dgFest=()=>typeof store.dagfest==='string'&&store.dagfest&&!nSkjult()(stor
 const dgNaal=n=>{const p=dgFest()===n;return`<button class="dgna" data-do="dagfest" data-id="${esc(n)}" aria-pressed="${p}" aria-label="${p?'Take':'Keep'} ${esc(vis(n))} ${p?'out of':'in'} the graph" title="${p?'Take it out of the graph':'Keep it in the graph'}">${ic('pin')}</button>`};
 const festTimer=k=>{const n=dgFest(),o=n&&progTimer(k).find(x=>x[0]===n)?.[1];return n&&Array.from({length:24},(_,i)=>Math.min(60,o?.[i]||0))};
 function festLag(k,B,f,Y){
-  const T=festTimer(k);if(!T||!add(T)||!kjentTime(k))return'';const V=dagForm==='sum'?dagSum(T):T,n=B.length-1,L=B.map((b,i)=>b.no||b.kort?null:[b.px??i/n*100,Math.max(0,100-(b.px===undefined?V[f+i]:Math.min(60,V[f+i]/b.gaatt*60))/Y*100)]).filter(Boolean),c=curve(L),q=spillfarge(dgFest());
-  return`<svg class="dgf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--q:${q}"><path class="u" d="${c}L${L.at(-1)[0]} 100L${L[0][0]} 100Z"/>${toBiter(c,B.some(b=>b.stip)&&'stip')}</svg>`;
+  const T=festTimer(k);if(!T||!add(T)||!kjentTime(k))return'';const V=dagForm==='sum'?dagSum(T):T,n=B.length-1,L=B.map((b,i)=>b.no?null:[i/n*100,Math.max(0,100-V[f+i]/Y*100)]).filter(Boolean),c=curve(L),q=spillfarge(dgFest());
+  return`<svg class="dgf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--q:${q}"><path class="u" d="${c}L${L.at(-1)[0]} 100L${L[0][0]} 100Z"/><path d="${c}"/></svg>`;
 }
 const festLeg=k=>{const n=dgFest();if(!n)return'';const m=kjentTime(k)&&mins(k,'a:'+n);return`<button class="dgl" data-do="dagfest" data-id="${esc(n)}" aria-label="Take ${esc(vis(n))} out of the graph" title="Take it out of the graph" style="--q:${spillfarge(n)}"><i></i>${esc(vis(n))}${m>=1?'':!kjentTime(k)?', hours not saved that day':k?', not that day':', not today'}${ic('x')}</button>`};
 /* ---------- Minutt for minutt ---------- */
