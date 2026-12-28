@@ -1,0 +1,58 @@
+// Twitch: hvem av dem du har valgt som sender nå, og når de pleier å sende. Ligger i utgaven og lastes av core.js.
+// Bare det offisielle API-et, og en innlogging uten noen tillatelser: MAYA ser verken hvem du følger, chatten eller e-posten din. Ingen hemmelig nøkkel finnes, for MAYA er en «Public»-app hos Twitch.
+// Reglene til Twitch: svarene deles ikke, og lagres høyst ett døgn. Her ligger de bare i minnet. Innloggingen sjekkes ved start og hver time, og alt slettes når du kobler fra.
+const LOGIN=/^[a-z0-9_]{1,25}$/,TIME=36e5,DOGN=24*TIME;
+module.exports=d=>{
+  const{fs,path,DIR,hent,laas,spiller}=d,FIL=path.join(DIR,'twitch.bin'),API=d.api||'https://api.twitch.tv/helix/',INN=d.inn||'https://id.twitch.tv/oauth2/',BILDE=d.bilde||'https://static-cdn.jtvnw.net/';
+  const feil=k=>Error('TWITCH: '+k),nå=()=>Date.now(),kort=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n),tid=x=>{const t=Date.parse(x);return Number.isFinite(t)?t:0};
+  // gang teller opp når du kobler fra eller til, så et svar som er på vei, aldri skriver noe tilbake.
+  let gang=0,sjekket=0,stopp=0,fornyer=null,kode=null,svar=null,rutene=new Map,folk=new Map,bilder=new Map;
+  const les=()=>{try{const o=JSON.parse(laas.aapne(fs.readFileSync(FIL)));return o&&typeof o.id==='string'?o:null}catch{return null}};
+  const skriv=o=>{if(!laas.kan())throw feil('kryptering');fs.writeFileSync(FIL+'.tmp',laas.lukk(JSON.stringify(o)));fs.renameSync(FIL+'.tmp',FIL)};
+  const tomt=()=>{gang++;sjekket=0;stopp=0;kode=null;svar=null;rutene=new Map;folk=new Map;bilder=new Map};
+  const spor=async(u,o={})=>{let r,j=null;try{r=await hent(u,o)}catch{throw feil('nett')}try{j=await r.json()}catch{}return{k:r.status,j,h:r.headers}};
+  const post=(vei,q)=>spor(INN+vei,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:String(new URLSearchParams(q))});
+  // En fornyelse virker bare én gang, så alle som trenger den, venter på den samme. Den nye skrives før den brukes.
+  const forny=()=>fornyer||=(async()=>{const o=les(),g=gang;if(!o?.r)throw feil('mangler');const{k,j}=await post('token',{client_id:o.id,grant_type:'refresh_token',refresh_token:o.r});
+    if(g!==gang)throw feil('mangler');if((k===400||k===401)){skriv({id:o.id});sjekket=0;throw feil('igjen')}if(k!==200||typeof j?.access_token!=='string'||typeof j.refresh_token!=='string')throw feil('svar');
+    const ny={id:o.id,a:j.access_token,r:j.refresh_token};skriv(ny);sjekket=nå();return ny})().finally(()=>fornyer=null);
+  const inne=async()=>{const o=les();if(!o?.a)throw feil('mangler');if(nå()-sjekket<TIME&&nå()>=sjekket)return o;const g=gang,{k,j}=await spor(INN+'validate',{headers:{authorization:'OAuth '+o.a}});
+    if(g!==gang)throw feil('mangler');if(k===401)return forny();if(k!==200)throw feil('svar');if(Number(j?.expires_in)<TIME)return forny();sjekket=nå();return o};
+  const kall=async vei=>{
+    if(spiller())throw feil('spill');if(nå()<stopp)throw feil('mange');let o=await inne();const g=gang,ett=()=>spor(API+vei,{headers:{authorization:'Bearer '+o.a,'client-id':o.id}});let r=await ett();
+    if(r.k===401){o=await forny();r=await ett()}if(g!==gang)throw feil('mangler');
+    if(r.k===429){const t=Number(r.h.get('ratelimit-reset'))*1e3;stopp=Math.min(nå()+6e5,Math.max(nå()+3e4,t||0));throw feil('mange')}
+    if(r.k===404)return null;if(r.k!==200||!r.j)throw feil('svar');return r.j};
+  const navn=t=>{const L=[...new Set(String(t).split(',').filter(Boolean))].slice(0,100);if(!L.length||!L.every(l=>LOGIN.test(l)))throw feil('navn');return L},spm=(k,L)=>L.map(l=>k+'='+l).join('&');
+  /* ---------- Innloggingen: du skriver en kode på siden til Twitch ---------- */
+  const start=async t=>{const id=t||les()?.id||'';if(!/^[a-z0-9]{20,40}$/.test(id))throw feil('form');if(!laas.kan())throw feil('kryptering');const g=++gang,{k,j}=await post('device',{client_id:id,scopes:'',scope:''});if(g!==gang)throw feil('mangler');
+    if(k===400||k===401||k===403)throw feil('id');if(k!==200||typeof j?.device_code!=='string'||!/^[A-Z0-9]{4,12}$/.test(j.user_code))throw feil('svar');let u='';try{const x=new URL(j.verification_uri);if(x.protocol==='https:'&&x.hostname==='www.twitch.tv')u=x.href}catch{}if(!u)throw feil('svar');
+    kode={id,k:j.device_code,ut:nå()+Math.min(1800,Number(j.expires_in)||1800)*1e3,hvert:Math.max(5,Number(j.interval)||5)*1e3,neste:0};return JSON.stringify({kode:j.user_code,url:u})};
+  // Svarer «vent» til du har godkjent på siden til Twitch, og «1» når det er gjort.
+  const vent=async()=>{const x=kode,g=gang;if(!x)throw feil('mangler');if(nå()>x.ut){kode=null;throw feil('utlopt')}if(nå()<x.neste)return'vent';x.neste=nå()+x.hvert;
+    const{k,j}=await post('token',{client_id:x.id,scopes:'',device_code:x.k,grant_type:'urn:ietf:params:oauth:grant-type:device_code'});if(g!==gang||kode!==x)throw feil('mangler');
+    if(k===400&&j?.message==='authorization_pending')return'vent';if(k===400){kode=null;throw feil('utlopt')}if(k!==200||typeof j?.access_token!=='string'||typeof j.refresh_token!=='string')throw feil('svar');
+    tomt();skriv({id:x.id,a:j.access_token,r:j.refresh_token});sjekket=nå();return'1'};
+  const glem=async()=>{const o=les();tomt();fs.rmSync(FIL,{force:true});fs.rmSync(FIL+'.tmp',{force:true});if(o?.a)try{await post('revoke',{client_id:o.id,token:o.a})}catch{}return true};
+  const info=()=>{const o=les();return o?JSON.stringify({paa:!!o.a}):''};
+  /* ---------- Hvem som sender nå ---------- */
+  const naa=async t=>{const L=navn(t),n=L.join();if(spiller())throw feil('spill');if(svar&&svar.n===n&&nå()-svar.t<5e4&&nå()>=svar.t)return svar.s;const g=gang,j=await kall('streams?first=100&'+spm('user_login',L));if(g!==gang)throw feil('mangler');
+    const S=(Array.isArray(j?.data)?j.data:[]).filter(x=>x?.type==='live'&&L.includes(x.user_login)&&tid(x.started_at));rutene=new Map(S.map(x=>[x.user_login,String(x.thumbnail_url)]));
+    const s=JSON.stringify({t:nå(),L:S.map(x=>({l:x.user_login,n:kort(x.user_name,40),sp:kort(x.game_name,80),T:kort(x.title,200),s:Number.isFinite(x.viewer_count)?x.viewer_count:0,fra:tid(x.started_at)}))});svar={n,t:nå(),s};return s};
+  /* ---------- Når de pleier å sende ---------- */
+  const varighet=x=>{const m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(x||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};
+  const en=async u=>{
+    const P=await kall('schedule?first=10&broadcaster_id='+u.id),V=await kall('videos?type=archive&first=30&user_id='+u.id),f=P?.data?.vacation,fri=f&&[tid(f.start_time),tid(f.end_time)||Infinity];
+    return{n:kort(u.display_name,40),id:u.id,plan:(Array.isArray(P?.data?.segments)?P.data.segments:[]).filter(x=>x&&!x.canceled_until&&tid(x.start_time)&&!(fri&&tid(x.start_time)>=fri[0]&&tid(x.start_time)<fri[1])).slice(0,5).map(x=>[tid(x.start_time),tid(x.end_time),kort(x.category?.name,80)]),
+      ferie:fri&&fri[0]<=nå()&&fri[1]>nå()?fri[1]===Infinity?1:fri[1]:0,for:(Array.isArray(V?.data)?V.data:[]).filter(x=>x?.type==='archive'&&tid(x.created_at)&&nå()-tid(x.created_at)<30*DOGN).map(x=>[tid(x.created_at),varighet(x.duration)]).filter(x=>x[1]>0)}};
+  // Høyst hver tredje time for hver, og én om gangen. Et navn som ikke finnes på Twitch, får svaret null.
+  const omFolk=async t=>{const L=navn(t),g=gang,mangler=L.filter(l=>!(nå()-(folk.get(l)?.t??-Infinity)<3*TIME));
+    if(mangler.length){const j=await kall('users?'+spm('login',mangler)),U=new Map((Array.isArray(j?.data)?j.data:[]).filter(u=>u&&/^\d{1,20}$/.test(u.id)).map(u=>[u.login,u]));
+      for(const l of mangler){const u=U.get(l),x=u?await en(u):null;if(g!==gang)throw feil('mangler');folk.set(l,{t:nå(),x,b:u?String(u.profile_image_url):''})}}
+    return JSON.stringify(Object.fromEntries(L.map(l=>[l,folk.get(l)?.x??null])))};
+  /* ---------- Bildene: bare fra bildetjeneren til Twitch, og bare i minnet ---------- */
+  const bilde=async(u,maks)=>{if(!u.startsWith(BILDE))return'';let r;try{r=await hent(u,{})}catch{return''}if(!r.ok)return'';const b=Buffer.from(await r.arrayBuffer());if(b.length>2e6)return'';const t=b.length<9?'':b.readUInt16BE(0)===0xffd8?'jpeg':b.readUInt32BE(0)===0x89504e47?'png':'';return t?(d.liten?.(b,maks)||`data:image/${t};base64,${b.toString('base64')}`):''};
+  const medBilde=async(n,u,maks,alder)=>{const h=bilder.get(n);if(h&&nå()-h.t<alder)return h.b;if(spiller()||!les()?.a)return h?.b||'';const g=gang,b=await bilde(u,maks);if(g===gang&&b)bilder.set(n,{t:nå(),b});return b};
+  const rute=async l=>{const u=rutene.get(l);return u?medBilde('r'+l,u.replace('{width}','440').replace('{height}','248'),440,24e4):''},hode=async l=>{const u=folk.get(l)?.b;return u?medBilde('h'+l,u,96,12*TIME):''};
+  return{LES:{'twitchinfo:':info,'twitchstart:':t=>start(t.trim()),'twitchvent:':vent,'twitchnaa:':naa,'twitchfolk:':omFolk,'twitchrute:':rute,'twitchhode:':hode},SKRIV:{'twitchglem:':glem}};
+};
