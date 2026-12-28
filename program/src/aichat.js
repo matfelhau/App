@@ -30,7 +30,7 @@ module.exports=d=>{
   const kjor=(K,cwd,ms)=>new Promise(ja=>{const p=start(K,cwd,'ignore');if(!p)return ja(-1);const v=setTimeout(()=>p.kill(),ms);p.on('error',()=>{clearTimeout(v);ja(-1)});p.on('close',k=>{clearTimeout(v);ja(k)})});
   // Hva som går med økta akkurat nå. Er vi i tvil, sier vi nei: en melding til en økt som er åpen et annet sted, forsvinner uten at noen sier fra.
   const tilstand=async(id,x,slags,fersk)=>{
-    if(!x)return'borte';if(!d.erMappe(x.mappe))return'flyttet';if(id[0]==='x')return!d.finnProgram('codex')?'uten':Date.now()-x.t<15e3&&!G.get(id)?.sist?'jobber':'skriv';if(!d.finnProgram('claude'))return'uten';const A=await d.status(fersk);if(!A)return'ukjent';
+    if(!x)return'borte';if(!d.erMappe(x.mappe))return'flyttet';if(id[0]==='x')return!d.finnProgram('codex')?'uten':await d.laas?.(x.id)==='apen'?'vindu':Date.now()-x.t<15e3&&!G.get(id)?.sist?'jobber':'skriv';if(!d.finnProgram('claude'))return'uten';const A=await d.status(fersk);if(!A)return'ukjent';
     const s=A.find(a=>a.sessionId===x.id);if(s&&s.kind==='background')return s.status==='idle'||!s.status&&['done','stopped','failed'].includes(s.state)?'bak':'jobber';if(s)return'vindu';
     if(slags&&!/^(cli|sdk-)/.test(slags))return'annet';return Date.now()-x.t<15e3&&!G.get(id)?.sist?'jobber':'skriv'};
   /* ---------- Sende ---------- */
@@ -108,15 +108,15 @@ module.exports=d=>{
   const vaar=h=>h?.type==='http'&&/^http:\/\/127\.0\.0\.1:\d+\/maya$/.test(h.url||''),riktig=h=>vaar(h)&&h.url===`http://127.0.0.1:${port}/maya`&&h.headers?.Authorization==='Bearer '+K.kode;
   // Økter MAYA starter selv, får spørsmålet med seg inn. Da trengs ingen endring i Claude Code. Er det slått på der, spør vi ikke to ganger.
   const egneValg=async()=>{try{await apne();if((await lesValg()).st==='paa')return'';await skrivTrygt(EGEN,JSON.stringify({hooks:{PermissionRequest:[blokk()]}}));return EGEN}catch{return''}};
-  const lesValg=async()=>{let t='';try{t=await P.readFile(CLA(),'utf8')}catch(e){if(e.code!=='ENOENT')return{st:'feil'};return{st:'av',o:{},ny:true}}
+  const lesValg=async()=>{let t='',b;try{b=await P.readFile(CLA());t=b.toString('utf8')}catch(e){if(e.code!=='ENOENT')return{st:'feil'};return{st:'av',o:{},ny:true}}if(!Buffer.from(t).equals(b))return{st:'feil'};
     if(t.charCodeAt(0)===0xfeff)t=t.slice(1);let o;try{o=t.trim()?JSON.parse(t):{}}catch{return{st:'feil'}}if(!o||typeof o!=='object'||Array.isArray(o)||o.hooks!==undefined&&(!o.hooks||typeof o.hooks!=='object'||Array.isArray(o.hooks))||o.hooks?.PermissionRequest!==undefined&&!Array.isArray(o.hooks.PermissionRequest))return{st:'feil'};
-    return{st:(o.hooks?.PermissionRequest||[]).some(g=>Array.isArray(g?.hooks)&&g.hooks.some(riktig))?'paa':'av',o,t,inn:/^\{\r?\n([ \t]+)"/.exec(t)?.[1]||2}};
+    return{st:(o.hooks?.PermissionRequest||[]).some(g=>Array.isArray(g?.hooks)&&g.hooks.some(riktig))?'paa':'av',o,b,bom:b[0]===0xef,inn:/^\{\r?\n([ \t]+)"/.exec(t)?.[1]||2}};
   // Det Mathias får se før det skrives. Koden er byttet ut med en forklaring, for den skal ikke stå på skjermen.
   const valg=async()=>{await apne();const x=await lesValg();return JSON.stringify({st:x.st,fil:CLA(),av:x.o?.disableAllHooks===true,tekst:JSON.stringify({hooks:{PermissionRequest:[blokk()]}},null,2).replace(K.kode,'(a secret code made on this PC)')})};
   const settValg=async paa=>{if(!['1','0'].includes(paa))throw Error('EINVAL: hook');await apne();const x=await lesValg();if(x.st==='feil')return'feil';if(paa==='1'?x.st==='paa':!(x.o.hooks?.PermissionRequest||[]).some(g=>Array.isArray(g?.hooks)&&g.hooks.some(vaar)))return'ok';const o=x.o,L=(o.hooks?.PermissionRequest||[]).map(g=>Array.isArray(g?.hooks)&&g.hooks.some(vaar)?{...g,hooks:g.hooks.filter(h=>!vaar(h))}:g).filter(g=>!Array.isArray(g?.hooks)||g.hooks.length);
     if(paa==='1')L.push(blokk());o.hooks={...o.hooks,PermissionRequest:L};if(!L.length)delete o.hooks.PermissionRequest;if(!Object.keys(o.hooks).length)delete o.hooks;
-    let f=CLA();await P.mkdir(path.dirname(f),{recursive:true});try{f=await P.realpath(f)}catch{}if(!x.ny){await P.writeFile(f+'.before-maya',x.t,{mode:0o600});if(await P.readFile(f,'utf8').then(t=>t.replace(/^\ufeff/,''))!==x.t)return'feil'}
-    if(paa==='1'){K={port,kode:K.kode};await skrivTrygt(KONF,JSON.stringify(K))}await skrivTrygt(f,JSON.stringify(o,null,x.inn||2)+'\n');return'ok'};
+    let f=CLA();await P.mkdir(path.dirname(f),{recursive:true});try{f=await P.realpath(f)}catch{}if(!x.ny){await P.writeFile(f+'.before-maya',x.b,{mode:0o600,flag:'wx'}).catch(e=>{if(e.code!=='EEXIST')throw e});await P.writeFile(f+'.before-maya-last',x.b,{mode:0o600});if(!(await P.readFile(f)).equals(x.b))return'feil'}
+    if(paa==='1'){K={port,kode:K.kode};await skrivTrygt(KONF,JSON.stringify(K))}await skrivTrygt(f,(x.bom?'\ufeff':'')+JSON.stringify(o,null,x.inn||2)+'\n');return'ok'};
   // Et svar gjelder bare spørsmålet som sto på skjermen. Er det byttet ut eller besvart et annet sted, skjer ingenting.
   const svar=t=>{const o=JSON.parse(t),x=Q.get(o.nr);if(!x||x.lukket?.())return'borte';if(o.h!==x.h||typeof o.ja!=='boolean'||o.ja&&x.lang)throw Error('EINVAL: answer');Q.delete(x.nr);x.svar(o.ja);return'ok'};
   const vis=x=>({nr:x.nr,h:x.h,id:x.id,v:x.v,gjor:x.gjor,L:x.L,mappe:x.mappe,agent:x.agent,t:x.t,lang:x.lang}),sendt=g=>g&&{st:g.st,t:g.t,feil:g.feil,tekst:g.tekst};

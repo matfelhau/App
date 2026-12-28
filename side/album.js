@@ -3,7 +3,7 @@
 // Samme navn uten «(Deluxe)», «- 2011 Remaster» og tegn. «(Taylor’s Version)» og «(Live)» er noe annet, og beholdes. Består navnet bare av tegn, brukes det som det er. Lik albnavn i core.js.
 const likN=s=>{const t=String(s||'').normalize('NFKD').toLowerCase().trim();return t.replace(/[([][^)\]]*(deluxe|bonus|remaster|expanded|edition|feat|with )[^)\]]*[)\]]|\s[-–]\s(deluxe|[^-–]*\bremaster|single$|ep$).*$/g,'').replace(/[^\p{L}\p{N}]+/gu,'')||t};
 // ALBUM={artisten og albumet: {n, d: utgitt, T: [[sang, sekunder]], b: omslag, i: ferdig Image}}, {} når det ikke finnes, og null når det ikke er hentet ennå.
-const ALBUM=new Map,ALBKO=[],albKey=(a,al)=>sjNokkel(a)+'\n'+likN(al),albInfo=(a,al)=>al&&ALBUM.get(albKey(a,al))||null;let albGang=false,albVent=0,albLedig=false,albFeil='';const albVekk=()=>{if(albLedig){albLedig=false;albVent=0}};
+const ALBUM=new Map,ALBKO=[],albKey=(a,al)=>sjNokkel(a)+'\n'+likN(al),albInfo=(a,al)=>al&&ALBUM.get(albKey(a,al))||null;let albGang=false,albVent=0,albPause=0,albLedig=false,albFeil='';const albVekk=()=>{if(albLedig){albLedig=false;albVent=0}};
 const albMed=(ar,lik)=>{for(const[k,x]of ALBUM)if(x?.T&&k.startsWith(ar+'\n')&&x.T.some(q=>likN(q[0])===lik))return x.n;return''};
 // Omslaget settes inn etterpå av settAlbum. Til det er her, og når det ikke finnes, står lydbølgen til artisten.
 const omsl=(a,al,c='')=>msBolge(sjNokkel(a)+(c==='plate'?al:''),c).replace(/--f:[^"]+/,'--f:'+artFarge(sjNokkel(a))).replace('<span ',a&&al?`<span data-omsl="${esc(a+'\n'+al)}" `:'<span ');
@@ -14,10 +14,19 @@ async function albLes(a,al,lager){
   if(T.length&&/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});if(i.naturalWidth)x.i=i}ALBUM.set(k,x);settAlbum();return x;
 }
 const albNy=()=>{if(page==='musikk'&&['album','song'].includes(muAdr().hva)||page==='musikk'&&arFane!=='s'&&msArtist())soft()};
+// Omslagene Windows viste mens sangen spilte. KOPI={artisten og albumet: ferdig Image}, og null når det ikke finnes.
+const KOPI=new Map,omsSett=(e,b)=>{const i=new Image;i.src=b.src;i.alt='';i.draggable=false;e.classList.add('mqf2','omsl');e.replaceChildren(i);delete e.dataset.omsl};
+async function kopiLes(a,al){const k=albKey(a,al);KOPI.set(k,null);const b=await desk.fs.readFile('omslagkopi:'+a+'\n'+al);if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();KOPI.set(k,i);settAlbum()}
+// Kalles når bildet av sangen som spiller, er her. Albumet er kjent fra målingen, og kommer ofte litt etter.
+async function kopiTa(){
+  if(!own||demo||!lyPaa()||!MUS?.nr||!MUS.bilde?.naturalWidth)return;const t=lyRen(MUS.t),a=lyRen(MUS.a),nr=MUS.nr,x=store.lytt?.findLast(s=>s[0]===t&&s[1]===a);if(!x?.[3]||KOPI.get(albKey(a,x[3])))return;
+  try{if(await desk.fs.writeFile('omslagkopi:',[a,x[3],nr].join('\n'),'utf8')==='ok')await kopiLes(a,x[3])}catch{}
+}
+setInterval(()=>{if(!document.hidden&&!playing())kopiTa()},15e3);
 function settAlbum(){
-  for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al);if(!own||demo||!artId(sjNokkel(a)))continue;
+  for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al);if(!own||demo)continue;const b=KOPI.get(k);if(b){omsSett(e,b);continue}if(b===undefined)kopiLes(a,al).catch(()=>{});if(!artId(sjNokkel(a)))continue;
     if(!ALBUM.has(k)){ALBUM.set(k,null);albLes(a,al,true).then(x=>{if(x)return albNy();albVekk();ALBKO.some(q=>albKey(...q)===k)||ALBKO.push([a,al])}).catch(()=>{});continue}
-    const x=ALBUM.get(k);if(!x?.i)continue;const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2','omsl');e.replaceChildren(i);delete e.dataset.omsl}
+    const x=ALBUM.get(k);if(x?.i)omsSett(e,x.i)}
 }
 // Først det du ser på nå, så det du har hørt mest på. Ett om gangen.
 function albNeste(){
@@ -26,7 +35,7 @@ function albNeste(){
 }
 async function hentAlbum(q){
   if(albGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||Date.now()<albVent)return;q||=albNeste();if(!q){albVent=Date.now()+6e4;albLedig=true;return}albLedig=false;const k=albKey(...q);albGang=true;if(!ALBUM.has(k))ALBUM.set(k,null);
-  try{if(!await albLes(...q,true)){await albLes(...q);albVent=Date.now()+8e3}albFeil='';albNy()}catch{ALBUM.delete(k);albFeil=k;albVent=Date.now()+18e5;albNy()}finally{albGang=false}
+  try{if(!await albLes(...q,true)){await albLes(...q);albVent=Date.now()+3e3}albFeil='';albPause=0;albNy()}catch{ALBUM.delete(k);albFeil=k;albVent=Date.now()+nettPause(albPause++);albNy()}finally{albGang=false}
 }
 // Linjen under overskriften når sanglisten mangler. Siden som er åpen, går foran i køen.
 function albStatus(a,al){

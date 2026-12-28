@@ -8,10 +8,10 @@ const ayNr=a=>{let h=Math.floor((a.s||0)/1e3);for(const c of a.n||a.r||'')h=(h*3
 const ayFig=(i,paa)=>{let s='';AYFIG[i].split('/').forEach((l,y)=>[...l].forEach((c,x)=>{if(c==='0')return;for(const X of x<4?[x,8-x]:[x])s+=`<rect${c==='e'?' class="e"':''} x="${X}" y="${y}" width="1.04" height="1.04"/>`}));return`<svg class="ayf${paa?' paa':''}" style="--c:${AYCO[i]}" viewBox="-.5 -.8 10 9.8" aria-hidden="true"><g>${s}</g></svg>`};
 const aySpinn='<svg class="aysp" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5"/></svg>',ayLys=t=>`<span class="ayl el">${t}</span>`,ayLogo=id=>`<span class="ayb ay-${id[0]}">${ic(id[0]==='x'?'logo-codex':'logo-claude')}</span>`;
 const ayHvem=r=>`<div class="ayh">${ayLogo(r.id)}<div><b class="el">${aiNavn(aiW2(r.id))}</b><small>${aiProg(r.id)}${r.fast?', scheduled':''}</small></div></div>`,ayNavnA=a=>esc(a.n||a.r||'Agent');
-const ayPil=(k,t)=>`<span class="ayp ay-${k}">${k==='jobb'?aySpinn:ic(k==='vent'?'hand':k==='tur'?'check':'circle-x')}${t||{vent:'Needs you',jobb:'Working',tur:'Your turn',stopp:'Stopped'}[k]}</span>`;
+const ayPil=(k,t)=>`<span class="ayp ay-${k}">${k==='jobb'?aySpinn:ic(k==='vent'?'hand':k==='tur'?'check':'circle-x')}${t||{vent:'Needs you',jobb:'Working',tur:'Your turn',stopp:'No answer'}[k]}</span>`;
 const ayKnapp=(r,k)=>acKan(r)&&!r.fast?aiKnapp2(r,k):k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">Open</button>`:aiKnapp2(r,k).replace(/<svg.*?<\/svg>/,''),ayTidT=r=>{const m=aiJobbet(r.id);return m===null?'':`${ic('clock')}<time>${aiTid(m)}</time>`};
 const ayFot=(r,k)=>`<footer>${ayTidT(r)}${(k==='vent'||r.lever)&&k!=='jobb'&&r.filer?`<small>${fl(r.filer,'file')}</small>`:''}<span>${aiKnapp({id:r.id})}${ayKnapp(r,k)}</span></footer>`,ayTitR=r=>`<a class="ayt" href="#ai/${r.id}">${aiTit(r)}</a>`;
-const ayStatus=(r,k)=>k==='vent'&&acSpor(r.id)[0]?acKort(acSpor(r.id)[0]):k==='vent'?`<p class="ayq">${aiStatT(r,k)}</p>`:`<p class="ays ay-${k}">${ic(k==='jobb'?'corner-down-right':k==='tur'?'check':'circle-x')}${k==='jobb'?ayLys(aiStatT(r,k)):`<span class="el">${aiStatT(r,k)}</span>`}</p>`;
+const ayStatus=(r,k)=>k==='vent'&&acSpor(r.id)[0]?acKort(acSpor(r.id)[0]):k==='vent'?`<p class="ayq">${aiStatT(r,k)}</p>`:`<p class="ays ay-${k}">${ic(k==='jobb'?'corner-down-right':k==='tur'?r.tom?'message-circle':'check':r.galt||r.state==='failed'?'circle-x':'clock')}${k==='jobb'?ayLys(aiStatT(r,k)):`<span class="el">${aiStatT(r,k)}</span>`}</p>`;
 // De som jobber først, så de nyeste. Rekkefølgen på linjen er etter når de begynte.
 const ayAg=(r,n)=>[...r.A].sort((a,b)=>(a.st!=='jobber')-(b.st!=='jobber')||b.s-a.s).slice(0,n).sort((a,b)=>a.s-b.s);
 const ayAgent=a=>{const j=a.st==='jobber',i=ayNr(a);return`<li class="aya-${a.st}"><s>${j?aySpinn:ic(a.st==='ferdig'?'check':'x')}</s><div><b class="el">${ayNavnA(a)}</b><small>${j?ayLys(aiGjorNaa(a.naa)):a.st==='ferdig'?`Done${aiAgT(a)?` in ${aiAgT(a)}`:''}`:'Stopped'}</small></div><span class="ayb">${ayFig(i,j)}</span></li>`};
@@ -20,12 +20,17 @@ function ayKort(r,k){
   const V=k==='jobb'?ayAg(r,4):[];
   return`<article class="ayk ay-${k}" data-ay="${r.id}"><header>${ayHvem(r)}</header>${ayTitR(r)}${ayStatus(r,k)}${V.length?`<ul class="aya">${V.map(ayAgent).join('')}</ul>${r.A.length>V.length?`<a class="aym" href="#ai/${r.id}">All ${r.A.length} agents</a>`:''}`:k!=='jobb'&&r.A.length?`<div class="ayc">${ayAg(r,5).map(a=>`<span class="ayb">${ayFig(ayNr(a))}</span>`).join('')}<small>${r.A.length} ${r.A.length===1?'agent':'agents'} helped</small></div>`:''}${ayFot(r,k)}</article>`;
 }
+// Bare de fra i dag, eller de siste tre timene rett over midnatt. Resten kommer med ett trykk.
+const ayNylig=r=>r.e>=Math.min(+dayAt(0),Date.now()-108e5);
+// Codex trenger ingenting. Er Claude Code for gammel til å si at den venter, står utgaven du har her.
+const ayVentT=()=>AINAA.st!=='ok'&&AINAA.cc&&AINAA.L.some(r=>r.id[0]==='c')?`Claude Code ${AINAA.cc==='?'?'on this PC':esc(AINAA.cc)} is too old to say when it needs you. Update it, and it shows here.`:'Nobody needs you now';
 function ayTavle(K){
-  const kol=(k,navn,L,tom)=>{const V=aiFlere.has(k)?L:L.slice(0,k==='jobb'?8:3),kort=V.map(r=>ayKort(r,aiKol(r)));let inn;
+  // Jobber ingen, får det som venter på deg, plassen i stedet.
+  const stille=!K.jobb.length,kol=(k,navn,L,tom)=>{const V=aiFlere.has(k)?L:k==='tur'?L.filter(ayNylig).slice(0,stille?6:4):L.slice(0,k==='jobb'?8:3),kort=V.map(r=>ayKort(r,aiKol(r)));let inn;
     // To rader kort i midten. Hvert nytt kort legges der det er kortest.
-    if(k==='jobb'){const R=[[],[]],h=[0,0];V.forEach((r,i)=>{const j=h[1]<h[0]?1:0;R[j].push(kort[i]);h[j]+=170+Math.min(4,r.A.length)*48});inn=V.length>1?`<div class="ay2">${R.map(x=>`<div>${x.join('')}</div>`).join('')}</div>`:kort.join('')}else inn=kort.join('');
-    return`<div class="ayo ay-${k}${k==='jobb'&&V.length<2?' en':''}"><h2>${k==='jobb'?V.length?aySpinn:ic('circle-play'):ic(k==='vent'?'hand':'check')}${navn}<span>${L.length}</span></h2>${inn||`<p>${tom}</p>`}${L.length>V.length||aiFlere.has(k)?`<button class="bt liten" data-do="aiflere" data-id="${k}">${aiFlere.has(k)?'Show fewer':`Show ${L.length-V.length} more`}</button>`:''}</div>`};
-  return`<div class="ayt1">${kol('vent','Needs you',K.vent,AINAA.st==='ok'?'Nobody needs you now':'Needs a newer Claude Code')}${kol('jobb','Working',K.jobb,'Nothing is working')}${kol('tur','Your turn',[...K.tur,...K.stopp].sort((a,b)=>b.e-a.e),'No new answers')}</div>`;
+    if(k==='jobb'||k==='tur'&&stille){const R=[[],[]],h=[0,0];V.forEach((r,i)=>{const j=h[1]<h[0]?1:0;R[j].push(kort[i]);h[j]+=170+Math.min(4,r.A.length)*48});inn=V.length>1?`<div class="ay2">${R.map(x=>`<div>${x.join('')}</div>`).join('')}</div>`:kort.join('')}else inn=kort.join('');
+    return`<div class="ayo ay-${k}${k==='jobb'&&V.length<2?' en':''}"><h2>${k==='jobb'?V.length?aySpinn:ic('play'):ic(k==='vent'?'hand':'check')}${navn}<span>${L.length}</span></h2>${inn||`<p>${tom}</p>`}${L.length>V.length||aiFlere.has(k)?`<button class="bt liten" data-do="aiflere" data-id="${k}">${aiFlere.has(k)?'Show fewer':k==='tur'?`Show ${L.length-V.length} earlier`:`Show ${L.length-V.length} more`}</button>`:''}</div>`};
+  return`<div class="ayt1${stille?' ayst':''}">${kol('vent','Needs you',K.vent,ayVentT())}${kol('jobb','Working',K.jobb,'Nothing is working')}${kol('tur','Your turn',[...K.tur,...K.stopp].sort((a,b)=>b.e-a.e),'No new answers')}</div>`;
 }
 /* ---------- Treet ---------- */
 // Linjene tegnes av ayLinjer når delene har fått plassen sin. data-til sier hvem som startet hvem.
@@ -83,7 +88,7 @@ const ayFastPanel=G=>`<aside class="ayz" aria-label="Scheduled jobs"><header><h2
 const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{weekday:'long'})+' '};
 /* ---------- Fanen ---------- */
 function ayNaa(){
-  ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)),K={vent:[],jobb:[],tur:[],stopp:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const ag=add(K.jobb.map(r=>r.A.filter(a=>a.st==='jobber').length)),idag=+dayAt(0),st=L.filter(r=>r.s>=idag).length+add(L.map(r=>r.A.filter(a=>a.s>=idag).length)),v=ayVis(),rolig=!K.vent.length&&!K.jobb.length;
+  ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)),K={vent:[],jobb:[],tur:[],stopp:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const ag=add(K.jobb.map(r=>r.A.filter(a=>a.st==='jobber').length)),idag=+dayAt(0),st=L.filter(r=>r.s>=idag).length+add(L.map(r=>r.A.filter(a=>a.s>=idag).length)),v=ayVis(),rolig=!L.length;
   const alle=[...K.vent,...K.jobb,...K.tur,...K.stopp],topp=`<div class="ayn"><div><b class="ay-jobb">${K.jobb.length} working</b><span>${fl(ag,'agent')}</span>${K.vent.length?`<b class="ay-vent">${K.vent.length} ${K.vent.length===1?'needs':'need'} you</b>`:''}<span>${st} started today</span></div>${G.length?`<button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled<span class="ovl">${G.length}</span></button>`:''}${rolig?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`}</div>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
   return`<section class="ay" style="--ayd:-${Date.now()%66e3}ms">${topp}${rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):ayTavle(K)}${ayPanel&&G.length?ayFastPanel(G):''}</section>${rolig?aiRolig(K):''}`;
@@ -97,19 +102,4 @@ function ayEtter(){acMerk();
   ayFor=N;ayForVis=vis;
 }
 addEventListener('resize',()=>{if(page==='ai')requestAnimationFrame(ayLinjer)});
-/* ---------- Codex and Claude ---------- */
-let aySaker=null,aySakFeil=false,aySakHenter=false;
-async function ayHentSaker(){
-  if(aySakHenter||!own||demo||page!=='ai'||aiFane!=='aisak'||aiHer()||document.hidden||playing())return;aySakHenter=true;
-  try{const o=JSON.parse(await desk.fs.readFile('aisaker:'));aySaker={...o,L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.nr>0).map(x=>({...x,merk:Array.isArray(x.merk)?x.merk:[]}))};aySakFeil=false}catch{aySakFeil=true}finally{aySakHenter=false}if(page==='ai'&&aiFane==='aisak')soft();
-}
-setInterval(ayHentSaker,6e4);
-const ayHvor=x=>x.lukket?'y':x.merk.includes('fixing')?'f':x.merk.includes('confirmed')?'c':'n';
-function aySakFane(){
-  if(!aySaker)return`<section>${!own||demo?tomSide('git-branch','Only in the app','In the app on your PC, this shows what Codex found in MAYA, and what Claude does about it.'):aySakFeil?tomSide('git-branch','Couldn’t reach GitHub','MAYA tries again by itself in a minute.'):'<p class="m empty" role="status">Reading the issues…</p>'}</section>`;
-  const K={n:[],c:[],f:[],y:[]};for(const x of aySaker.L)K[ayHvor(x)].push(x);for(const k in K)K[k].sort((a,b)=>(k==='y'?b.slutt-a.slutt:b.endret-a.endret)||b.nr-a.nr);const N=aySaker.L.length,cx=(AINAA?.L||[]).find(r=>r.id[0]==='x'&&aiKol(r)==='jobb'),f=K.f.map(x=>'#'+x.nr),sist=aySaker.sist;
-  const kol=[['n','Codex found it','file-code',x=>`Found ${aySiden(x.laget)}`],['c','Claude confirmed it','check',x=>`Confirmed ${aySiden(x.endret)}`],['f','Being fixed','git-branch',x=>`Started ${aySiden(x.endret)}`],['y','Fixed','check',x=>`Fixed ${aySiden(x.slutt||x.endret)}`]];
-  return`<section class="ay" style="--ayd:-${Date.now()%66e3}ms"><div class="ayd"><div>${ayLogo('x')}<div><b>Codex</b><p>${cx?aySpinn+ayLys(aiStatT(cx,'jobb')):sist?`Last message ${aySiden(sist)}`:'Looks for mistakes in MAYA'}</p><small>${fl(N,'issue')} found so far</small></div></div><div><svg viewBox="0 0 240 40" aria-hidden="true"><path d="M8 13H232M8 27H232"/>${[0,1,2].map(i=>`<circle class="a" cx="8" cy="13" r="3" style="--i:${i}"/><circle class="b" cx="232" cy="27" r="3" style="--i:${i}"/>`).join('')}</svg><small>GitHub issues in matfelhau/App</small></div><div>${ayLogo('c')}<div><b>Claude</b><p>${f.length?ic('git-branch')+`Fixing ${f.slice(0,3).join(', ')}`:'Nothing to fix right now'}</p><small>${K.y.length} of ${N} fixed since ${fmt(new Date(aySaker.fra),{day:'numeric',month:'long'})}</small></div></div></div>
-   <div class="aysk">${kol.map(([k,t,i,når])=>{const L=K[k],V=aiFlere.has('sak'+k)?L:L.slice(0,6);return`<div class="ayo ay-s${k}"><h2>${ic(i)}${t}<span>${L.length}</span></h2>${V.map(x=>`<a class="ayk" data-ay="s${x.nr}" href="https://github.com/matfelhau/App/issues/${x.nr}" target="_blank" rel="noopener"><header><small>#${x.nr}</small>${ic(k==='n'?'logo-codex':'logo-claude')}</header><b>${esc(x.t)}</b><p>${når(x)}</p></a>`).join('')||'<p>None</p>'}${L.length>6?`<button class="bt liten" data-do="aiflere" data-id="sak${k}">${aiFlere.has('sak'+k)?'Show fewer':`Show ${L.length-6} more`}</button>`:''}</div>`}).join('')}</div></section>`;
-}
 const AYDO={ayvis:k=>{store.aivis=k;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);draw()}};

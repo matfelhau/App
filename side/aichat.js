@@ -1,7 +1,7 @@
 /* Skrive til en økt fra AI-siden, og svare ja eller nei når den spør. Tegnet av Team Idé (skisser/ai-siden-2, bilde 5). Settes inn foran start.js av build.py.
    Selve sendingen ligger i program/src/aichat.js. MAYA sender bare det du skriver eller trykker på. Teksten ligger bare i minnet mens panelet er åpent, og lagres aldri. */
 let acId='',acD=null,acQ=[],acG=new Set,acHenter=false,acUtk=new Map,acFeil='',acSend=false,acH='',acTid=0,acHook='',acVist='[[],[]]',acSist=0,acKlikk=0,acSvarT=0;const acFor=new Map,acSett=new WeakMap,acPlassT=new Map;
-const acSpor=id=>acQ.filter(q=>q.id===id),acKan=r=>own&&r.id[0]==='c';
+const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
 // Hele spørsmålet står her, aldri kuttet. Tegn som ikke synes, er allerede skrevet som koden sin.
 const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the session, and answer there.</p>':q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('');
@@ -29,7 +29,7 @@ const acLik=(a,b)=>{const r=x=>x.replace(/\s+/g,' ').trim().slice(0,7900);return
 const ACNEI={opptatt:'It is still working on your last message.',jobber:'It has started working again. Wait until it has answered.',vindu:'It is open in a window now. Write there instead.',spill:'MAYA doesn’t send anything while a game is in front.',ukjent:'MAYA can’t tell if the session is open somewhere else. Update Claude Code, and try again.',uten:'Claude Code was not found on this PC.',flyttet:'The folder of this session has been moved.',borte:'The log of this session is gone.',annet:'This session belongs to another app. Write there instead.'};
 async function acSendt(){
   const id=acId,t=(acUtk.get(id)||'').trim();if(!id||!t||acSend||acD?.kan==='sender')return;acSend=true;acFeil='';acTegn();let s='feil';
-  try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:t}))}catch{}acSend=false;if(s==='sender'){acFor.set(id,t);if(id===acId&&acD){acD.kan='sender';acD.send=null}acG.add(id)}else if(id===acId)acFeil=ACNEI[s]||'It didn’t get through. Try again in a moment.';acTegn();setTimeout(acHent,300);
+  try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:t}))}catch{}acSend=false;if(s==='sender'){acFor.set(id,t);if(id===acId&&acD){acD.kan='sender';acD.send=null}acG.add(id)}else if(id===acId)acFeil=(id[0]==='x'&&{uten:'Codex was not found on this PC.',vindu:'It is open in Codex now. Write there instead.'}[s])||ACNEI[s]||'It didn’t get through. Try again in a moment.';acTegn();setTimeout(acHent,300);
 }
 async function acSvar(v,ja){
   // Et svar gjelder bare en knapp som har stått stille på samme sted en stund. Dobbeltklikk, og et trykk rett etter forrige svar, kunne ellers ha svart på et spørsmål du ikke har sett.
@@ -43,14 +43,13 @@ addEventListener('click',e=>{acKlikk=e.detail},true);
 // Teksten fra AI-en vises som tekst. Bare fet skrift og kode får sin egen form.
 const acTekst=t=>esc(t).split(/```[^\n]*\n?/).map((x,i)=>i%2?`<pre tabindex="0">${x.replace(/\n$/,'')}</pre>`:x.replace(/`([^`\n]{1,300})`/g,'<code>$1</code>').replace(/\*\*([^*\n]{1,300})\*\*/g,'<b>$1</b>').trim()).filter(Boolean).join('');
 function acFot(r,k){
-  const vindu=`<button class="bt" data-do="aivindu" data-id="${acId}">Open session</button>`,fort=`<button class="bt" data-do="aifort" data-id="${acId}">Open session</button>`,m=t=>`<p>${t}</p>`,K=acD.kan;
+  const vindu=`<button class="bt" data-do="aivindu" data-id="${acId}">Open session</button>`,x=acId[0]==='x',m=t=>`<p>${t}</p>`,K=acD.kan;
   if(K==='sender')return`<button class="bt" data-do="acstopp">${ic('square')}Stop</button>`+m('It works on your message. You can write again when it has answered.');
   if(K==='skriv'||K==='bak')return null;
-  if(K==='vindu')return vindu+m(k==='vent'?'You can also answer in the session itself.':'It is open in a window, so write to it there.');
+  if(K==='vindu')return(x?'':vindu)+m(k==='vent'?'You can also answer in the session itself.':x?'It is open in Codex now, so write to it there. You can follow it here, and write here when it is closed.':'It is open in a window, so write to it there.');
   if(K==='jobber')return(r?.lever?vindu:'')+m('It is still working. You can write when it has answered.');
-  if(K==='annet')return m('This session belongs to the Claude app or an editor. Write to it there.');
-  if(K==='codex')return fort+m('MAYA can’t write to Codex yet.');
-  return(K==='flyttet'||K==='borte'||K==='uten'?'':fort)+m(ACNEI[K]||'MAYA couldn’t read this session. Try again in a moment.');
+  if(K==='annet')return`<button class="bt" data-do="aisky" data-id="app">${ic('arrow-up-right')}Open the Claude app</button>`+m('This session was started in the Claude app or an editor, so write to it there. You can follow it here.');
+  return(K==='borte'?`<button class="bt" data-do="ainy" data-id="${acId}">${ic('plus')}New session here</button>`:'')+m((K==='uten'&&x?'Codex was not found on this PC.':ACNEI[K])||'MAYA couldn’t read this session. Try again in a moment.');
 }
 function acTegn(){
   let e=$('aich');if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a session');e.innerHTML='<header></header><div class="acr"></div><footer></footer>';document.body.append(e);acPlass()}
@@ -61,16 +60,16 @@ function acTegn(){
    ${Q.map(q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
    ${!Q.length&&k==='vent'?`<section class="aq"><b>${aiStatT(r,'vent')}</b><p class="aqm">${acHook==='av'?'It asks in its own window. MAYA can show the question here too, so you can say yes or no without going there.':'Read the question in the session, and answer there.'}</p>${acHook==='av'?`<div class="aqk"><button class="bt" data-do="achook">See what that changes</button></div>`:''}</section>`:''}`);
   if(ny&&nede)R.scrollTop=R.scrollHeight;
-  const F=e.querySelector(':scope>footer'),f=acD?acFot(r,k):'';if(f!==null)D(':scope>footer',f);else{if(!F.querySelector('#acf')){F.acH='felt';F.innerHTML=`<p class="er" id="acer" role="alert"></p><div class="acf"><textarea id="acf" rows="2" maxlength="20000" placeholder="Write to ${esc(aiProg(acId))}" aria-label="Your message"></textarea><button class="bt bk ikon" data-do="acsend" aria-label="Send" title="Send">${ic('arrow-up')}</button></div><p>Enter sends. It goes on in the same session, and counts towards your Claude plan.</p>`;$('acf').value=acUtk.get(acId)||'';acHoyde();if(document.activeElement===document.body||e.contains(document.activeElement))$('acf').focus({preventScroll:true})}
+  const F=e.querySelector(':scope>footer'),f=acD?acFot(r,k):'';if(f!==null)D(':scope>footer',f);else{if(!F.querySelector('#acf')){F.acH='felt';F.innerHTML=`<p class="er" id="acer" role="alert"></p><div class="acf"><textarea id="acf" rows="2" maxlength="20000" placeholder="Write to ${esc(aiProg(acId))}" aria-label="Your message"></textarea><button class="bt bk ikon" data-do="acsend" aria-label="Send" title="Send">${ic('arrow-up')}</button></div><p>Enter sends. It goes on in the same session, and counts towards your ${acId[0]==='x'?'ChatGPT':'Claude'} plan.</p>`;$('acf').value=acUtk.get(acId)||'';acHoyde();if(document.activeElement===document.body||e.contains(document.activeElement))$('acf').focus({preventScroll:true})}
     $('acf').readOnly=acSend;F.querySelector('[data-do=acsend]').disabled=acSend||!(acUtk.get(acId)||'').trim()}
   const er=$('acer');if(er&&er.textContent!==acFeil)er.textContent=acFeil;else if(!er&&acFeil&&!e.querySelector('.acfe'))F.insertAdjacentHTML('beforeend',`<p class="er acfe" role="alert">${esc(acFeil)}</p>`);
   acMerk();
 }
 const acHoyde=()=>{const f=$('acf');if(f){f.style.height='auto';f.style.height=Math.min(200,f.scrollHeight+2)+'px'}};
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.
-function acPlass(){for(const e of document.querySelectorAll('#aich,#npp'))acPlassen(e)}
+function acPlass(){for(const e of document.querySelectorAll('#aich,#npp,#nyo,#skp'))acPlassen(e)}
 function acPlassen(e){const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min(480,m.width)+'px'})}
-function acApne(id){npLukk();if(acId!==id){acD=null;acFeil='';$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();$('aich').focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
+function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();if(acId!==id){acD=null;acFeil='';$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();$('aich').focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
 function acLukk(){const id=acId;if(!id)return;acId='';acD=null;acFeil='';acTegn();[...document.querySelectorAll('[data-do=acapne]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})}
 /* ---------- Å slå det på i Claude Code ---------- */
 // Du ser nøyaktig hva som legges til, og hvor, før noe skrives.

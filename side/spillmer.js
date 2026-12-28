@@ -11,10 +11,10 @@ function sgUka(x){
   const uke=D.some(d=>d[1]>=1)?`<div class="sgu7">${D.map(([i,m])=>{const dag=i?fmt(dayAt(i),{weekday:'short'}):'Today',t=`<span>${dag}</span><b>${m>=1?dur(m).replace(/ min$/,m>=60?'':' min'):'None'}</b>`;return m>=1?`<button data-do="sgdag" data-id="${key(dayAt(i))}" title="See the sessions">${t}</button>`:`<div>${t}</div>`}).join('')}</div>`:'';
   return uke+`<div class="sgrl" role="img" aria-label="${mål?`${Math.floor(p)}% of the way to ${mål[0].toLowerCase()}`:'The highest frame there is'}" style="--c:${mål?mål[2]:rang(k.m)[2]}"><i style="width:${p.toFixed(1)}%"></i></div>`;
 }
-// Dagen du spilte sist, med spillene før og etter.
+// Dagen du spilte sist: øktene i dette spillet. Var det pause midt i, står det hvor mye av tiden du spilte.
 function sgSistTip(x){
-  if(!x.sist)return'';const k=key(x.sist),L=store.sess.filter(s=>s.m>=1&&key(s.s)===k&&catOf(s.n)==='Spill').sort((a,b)=>a.s-b.s);if(!L.some(s=>s.n===sideFor(x)))return'';
-  const vist=L.length>8?L.filter(s=>s.n===sideFor(x)).slice(-8):L;return` class="sgsi" tabindex="0" data-tip="${esc([`${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}\t${dur(add(L.map(s=>s.m)))}`,...vist.map(s=>`\u0001${s.n}\t${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}, ${dur(s.m)}`)].join('\n'))}"`;
+  if(!x.sist)return'';const k=key(x.sist),L=store.sess.filter(s=>s.m>=1&&key(s.s)===k&&s.n===sideFor(x)).sort((a,b)=>a.s-b.s);if(!L.length)return'';
+  const tid=s=>`${dur(s.m)}${(s.e-s.s)/6e4-s.m>=2?' played':''}`;return` class="sgsi" tabindex="0" data-tip="${esc([`${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}\t${dur(add(L.map(s=>s.m)))}`,...L.slice(-8).map(s=>`${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}\t${tid(s)}`)].join('\n'))}"`;
 }
 
 /* ---------- Ved navnet ---------- */
