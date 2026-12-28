@@ -22,11 +22,11 @@ function lgRekord(app){
   return hode+felt+`<section>${hdr(`All your ${hva}`,`The first bar is the record, then ${W.length===1?'this week':`the last ${W.length} weeks`}`,N.length>6?`<button class="lnk" data-do="lgrekalle">${lgRekAlle?'Show fewer':`Show all ${N.length}`}</button>`:'')}<div class="lgq6">${L.map(x=>{const t=Math.max(x.best.m,x.m),s=v=>`height:${v>=1?Math.max(3,v/t*100):0}%`;return`<article style="--c:${spillfarge(x.n)}">${lgBilde(l,x.n)}<div><p><b class="el">${esc(vis(x.n))}</b><span class="m">${x.m>x.best.m?'<span class="opp">New record</span>':nf(Math.floor(x.m/x.best.m*100))+'%'}</span></p><strong>${x.m?dur(x.m):`Not ${app?'used':'played'} this week`}</strong><span class="m">Best ${dur(x.best.m)}, ${lgSpenn(x.best.u)}</span><div class="lgq7" aria-hidden="true"><i class="na" style="${s(x.best.m)}"></i>${W.map((w,i)=>`<i ${i===W.length-1?'class="na"':''} style="${s(w.M.get(x.n)||0)}" title="${i===W.length-1?'This week':ukeNavn(w.u)}: ${dur(w.M.get(x.n)||0)}"></i>`).join('')}</div><p class="m"><span>Record</span><span>This week</span></p></div></article>`}).join('')}</div></section>`;
 }
 /* ---------- Cup ---------- */
-// store.cup={uke, n: 4 eller 8, neste: antallet fra mandag, L: spillene slik de ble trukket, best først, hist:[{u, m: vinneren}]}. En tom plass i L er et spill som er borte.
+// store.cup={uke, n: 4 eller 8, neste: antallet fra mandag, L: spillene slik de ble trukket, best først, hist:[{u, m: vinneren, eller tom når tiden for spillet er slettet}]}. En tom plass i L er et spill som er borte.
 const CUPRUNDER={4:[['Semi-final',0,3],['Final',4,6]],8:[['Quarter-final',0,1],['Semi-final',2,3],['Final',4,6]]},CUPPAR={4:[[0,3],[1,2]],8:[[0,7],[3,4],[1,6],[2,5]]};
 function renskCup(s){
   const c=s.cup,navn=L=>(Array.isArray(L)?L:[]).map(n=>typeof n==='string'?n:'');if(c===undefined)return;const dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u);if(!c||typeof c!=='object'||!dag(c.uke)){delete s.cup;return}
-  c.n=c.n===8?8:4;if(![4,8].includes(c.neste))delete c.neste;c.L=navn(c.L);if(c.L.length!==c.n)c.L=[];c.hist=(Array.isArray(c.hist)?c.hist:[]).filter(h=>h&&dag(h.u)&&typeof h.m==='string'&&h.m).map(h=>({u:h.u,m:h.m}));
+  c.n=c.n===8?8:4;if(![4,8].includes(c.neste))delete c.neste;c.L=navn(c.L);if(c.L.length!==c.n)c.L=[];c.hist=(Array.isArray(c.hist)?c.hist:[]).filter(h=>h&&dag(h.u)&&typeof h.m==='string').map(h=>({u:h.u,m:h.m}));
 }
 // Slås to av spillene sammen, står det ene igjen, og den andre plassen er tom.
 function cupNavn(s,g,n){const c=s.cup;if(!c||!Array.isArray(c.L))return;const V=new Set;c.L=c.L.map(x=>{const y=x===g?n:x;if(!y||V.has(y))return'';V.add(y);return y});for(const h of Array.isArray(c.hist)?c.hist:[])if(h?.m===g)h.m=n}
@@ -62,8 +62,8 @@ function lgCup(){
   else{const R=cupBane(c),F=R.at(-1).K[0],r=R.find(r=>r.naa),lede=r&&r.K.length===1?F.leder?`${esc(vis(F.leder))} leads by ${dur(Math.abs(F.mx-F.my))}. Ends Sunday at midnight`:'Level so far. Ends Sunday at midnight':r?`The final starts on Friday`:'';
     h=`<section><div class="cup" style="--n:${R.length}">${R.map((r,i)=>`<div class="cuc">${i<R.length-1?Array.from({length:r.K.length/2},(_,q)=>`<div class="cup2">${kamp(r,r.K[q*2])}${kamp(r,r.K[q*2+1])}</div>`).join(''):`<div class="cup1">${kamp(r,r.K[0])}<p class="m">${lede}</p></div>`}</div>`).join('')}</div></section>
     <section>${hdr('Who gets in',`The ${c.n===8?'eight':'four'} you played most the week before. A tie goes to the longest session${bytt}`,valg)}<div class="cui">${c.L.map((g,i)=>`<div><em>${i+1}</em>${g?lgIko(g):''}<b class="el">${g?esc(vis(g)):'No longer here'}</b><span class="m">${g?(m=>m>=1?dur(m):'–')(minutter(g,pluss(c.uke,-7),7)):''}</span></div>`).join('')}</div></section>`}
-  const M=new Map;for(const x of T)M.set(x.m,(M.get(x.m)||0)+1);
-  return h+(T.length?`<section>${hdr('Earlier cups',rank(M).slice(0,3).map(([g,k],i)=>`${i?nf(k):fl(k,'win')} for ${esc(vis(g))}`).join(', '))}<div class="cut">${T.slice(-8).map(x=>`<div title="${esc(vis(x.m))}">${lgBilde(l,x.m)}<span class="m">wk ${week(from(x.u))}</span></div>`).join('')}</div></section>`:'');
+  const M=new Map;for(const x of T)if(x.m)M.set(x.m,(M.get(x.m)||0)+1);
+  return h+(T.length?`<section>${hdr('Earlier cups',rank(M).slice(0,3).map(([g,k],i)=>`${i?nf(k):fl(k,'win')} for ${esc(vis(g))}`).join(', '))}<div class="cut">${T.slice(-8).map(x=>`<div title="${x.m?esc(vis(x.m)):'No longer here'}">${x.m?lgBilde(l,x.m):`<span class="bi uten" style="--t:var(--mut)">${ic('trophy')}</span>`}<span class="m">wk ${week(from(x.u))}</span></div>`).join('')}</div></section>`:'');
 }
 /* ---------- Year ---------- */
 function lgAaret(l){
