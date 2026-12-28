@@ -13,7 +13,7 @@ function oktLapper(x){const N=nyttIOkta(x),P=eoPrest(x);return(N.ramme?`<span cl
 /* ---------- Hele kvelden ---------- */
 // Økter som slutter etter klokka 17, til det blir to timer uten spill, og høyst til klokka 5. Kvelden står på dagen den begynte.
 function kveldFor(k){
-  const kl=(h,d=0)=>+new Date(from(k).getFullYear(),from(k).getMonth(),from(k).getDate()+d,h),S=gameSess().filter(x=>x.s>=kl(5)&&x.s<kl(5,1)&&x.e>kl(17)).sort((a,b)=>a.s-b.s),R=[];let e=0;
+  const kl=(h,d=0)=>+new Date(from(k).getFullYear(),from(k).getMonth(),from(k).getDate()+d,h),[a,b,c]=[kl(5),kl(5,1),kl(17)],S=gameSess().filter(x=>x.s>=a&&x.s<b&&x.e>c).sort((a,b)=>a.s-b.s),R=[];let e=0;
   for(const x of S){if(R.length&&x.s-e>=72e5)break;R.push(x);e=Math.max(e,x.e)}return R;
 }
 function kveldBoks(k){
