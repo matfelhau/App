@@ -6,13 +6,13 @@ const erKveld=(t=new Date())=>{const M=store.morkt,a=klMin(morktFra()),b=klMin(m
 const kveldSlutt=()=>{const d=new Date(),m=klMin(morktSlutt());d.setHours(Math.floor(m/60),m%60,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);return+d};
 const tema=()=>erKveld()?store.morktTil>Date.now()&&store.morktV?store.morktV:'dark':store.theme||'system';
 let temaVist='',temaSendt='';
-function velgTema(id){if(erKveld()){store.morktV=id;store.morktTil=kveldSlutt()}else{store.theme=id;delete store.morktV;delete store.morktTil}look();if(loaded)save();draw()}
+function velgTema(id){if(erKveld()){store.morktV=id;store.morktTil=kveldSlutt()}else{store.theme=id;delete store.morktV;delete store.morktTil}if(loaded)save();glTema(()=>{look();draw()})}
 // Vinduet rundt siden følger med, og husker det til neste gang MAYA starter.
 function look(){
   const t=tema(),R=document.documentElement;temaVist=t;const k=ylKveld();ylSett(R,{...(k||ylNaa()),theme:k&&k.theme!=='system'?k.theme:t});
   if(own&&loaded&&t!==temaSendt){temaSendt=t;desk.fs.writeFile('tema:',t).catch(e=>say('Couldn’t change the appearance: '+grunn(e)))}if(own&&loaded&&(store.tekst||'n')!==tekstSendt){tekstSendt=store.tekst||'n';desk.fs.writeFile('tekst:',tekstSendt).catch(e=>say('Couldn’t change the text size: '+grunn(e)))}
 }
-setInterval(()=>{if(tema()!==temaVist){look();soft()}roDato()},2e4);
+setInterval(()=>{if(tema()!==temaVist)glTema(()=>{look();soft()});roDato()},2e4);
 /* ---------- Farge og tekst ---------- */
 const INNFARGE=[['blue','Blue'],['purple','Purple'],['pink','Pink'],['orange','Orange'],['green','Green'],['grey','Grey']],TEKST=[['s','Small'],['n','Normal'],['l','Large']];let tekstSendt='n';
 /* ---------- Slik skrives tiden ---------- */
