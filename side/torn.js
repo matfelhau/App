@@ -51,7 +51,7 @@ async function tnHent(){
   try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;tnVirker();tnSjekk(tnEst(d));
     if(Array.isArray(d.v)&&d.v.join()!==(tnInfo.v||[]).join()){const v=await desk.fs.readFile('torninfo:','utf8').catch(()=>'');if(v&&info===tnInfo)tnInfo=JSON.parse(v)}}
   catch(e){const k=tnKode(e);if(info!==tnInfo)return;if(k==='spill')tnNeste=Date.now()+3e4;else if(k!=='vent'){tnFeil=k;tnTry++;tnNeste=Date.now()+tnPause(k);if(k==='nokkel'||k==='nivaa')tnMistet(k);else if(k==='mangler'){tnHar=false;tnD=null}}}
-  finally{tnHenter=false}if(page==='torn')soft();
+  finally{tnHenter=false;tegnTopptall()}if(page==='torn')soft();
 }
 function tnTikk(){
   if(!TNKLAR||demo||!own||!loaded)return;if(Math.abs(tnNeste-Date.now())>37e5)tnNeste=0;if(tnHar===null){if(tnLeser||Date.now()<tnNeste)return;tnLeser=true;desk.fs.readFile('torninfo:','utf8').then(v=>{if(tnHar!==null)return;const I=v?JSON.parse(v):{};tnHar=!!v;tnFeil='';tnTry=0;tnInfo=I;if(tnHar)tnHent()}).catch(e=>{if(tnHar!==null)return;tnFeil=tnKode(e);if(tnFeil==='laast'){tnTry++;tnNeste=Date.now()+tnPause('nett')}else tnHar=false}).finally(()=>{tnLeser=false;if(page==='torn'||page==='innstillinger'||tnHar)draw()});return}

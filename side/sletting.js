@@ -2,7 +2,7 @@
    side/kveldsvakt-test.js feiler når et felt i koden verken står her eller i listen over det som skal slettes, så ingen glemmer å velge. */
 const SLETTIKKE=[
   // Utseendet, sidene og menyene
-  /^(theme|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aivis|brikke)$/,
+  /^(theme|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|topptall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aivis|brikke)$/,
   // Hvordan MAYA måler, varsler og lagrer
   /^(off|avT|avSagt|away|borte|typer|tfarge|grp|nettsted|varsel|varselav|strom|tast|tastspill|gjem|opptak|musikk|spklar|lyttav|moslutt|npregler|sakrep|idepanel|skyteam|aistille|steamnei|prnei|naaNei|diskkopi|diskkopiT|diskmer|kopidisk|slettdisk|valg|vanlige)$/,
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
@@ -19,7 +19,7 @@ function tomVinduet(){
 const beholdes=k=>SLETTIKKE.some(r=>r.test(k));
 function tomStore(s,nå=Date.now()){
   const ny={};for(const k in s)if(beholdes(k)&&s[k]!==undefined)ny[k]=s[k];
-  if(ny.valg)ny.valg=Object.fromEntries(Object.entries(ny.valg).filter(([k])=>!SLETTVALG.has(k)));if(ny.mynt)ny.mynt={...ny.mynt,u:{},ug:undefined};if(ny.nykurs){ny.nykurs={...ny.nykurs};delete ny.nykurs.n}if(ny.avT)ny.avT=nå;
+  if(Array.isArray(ny.topptall))ny.topptall=ny.topptall.filter(x=>!String(x).startsWith('g:'));if(ny.valg)ny.valg=Object.fromEntries(Object.entries(ny.valg).filter(([k])=>!SLETTVALG.has(k)));if(ny.mynt)ny.mynt={...ny.mynt,u:{},ug:undefined};if(ny.nykurs){ny.nykurs={...ny.nykurs};delete ny.nykurs.n}if(ny.avT)ny.avT=nå;
   const bild=bareSkjult(s.bild);if(bild)ny.bild=bild;
   return{...ny,days:{},sess:[],apps:{},market:[],league:null,fantasy:null,pass:[],jakt:null,merker:{},ikkespor:[],serier:{},mnd:{},mester:{},mesterSett:[],foer:{},fullfort:[],imported:true,tilbake:nå,fra:nå};
 }
