@@ -62,7 +62,30 @@ function spProgrammer(B){
     if(!d.o)continue;let s=0;const M=mndO.get(spMnd(k))||mndO.set(spMnd(k),new Map).get(spMnd(k));for(const n in d.o)if(ok(n)){const v=add(Object.values(d.o[n]));s+=v;if(skj(n))continue;P.set(n,(P.get(n)||0)+v);M.set(n,(M.get(n)||0)+v);if(k>=man)pU.set(n,(pU.get(n)||0)+v)}O.push([k,s])}
   const flest=rank(P)[0],flestU=rank(pU)[0],ulike=()=>spMaaneder(BR,L=>{const S=new Set;for(const[k]of L){const a=store.days[k].a;for(const n in a)if(a[n]>=1&&ok(n))S.add(n)}return S.size});
   return{id:'programs',navn:'Programs',rader:[spRad('ulike','Programs used','tall',sett.size||null,BR,{uke:uke.size,mnd:ulike,sok:'apps different'}),spTall('nye','New programs','tall',NY.slice(1),{siden:BR[0]?.[0],sok:'apps first'}),spTall('aapnet','Programs opened','tall',O,{sok:'times opened apps'}),
-    spRad('oftest','Most opened program','tall',flest?.[1]>0?vis(flest[0]):null,O,{uke:flestU?.[1]>0?vis(flestU[0]):undefined,mnd:()=>spMaaneder(O,L=>{const q=rank(mndO.get(spMnd(L[0][0])))[0];return q?[q[1],{n:q[0]}]:null}),sok:'times opened apps'})]};
+    ...spInstallert(),spRad('oftest','Most opened program','tall',flest?.[1]>0?vis(flest[0]):null,O,{uke:flestU?.[1]>0?vis(flestU[0]):undefined,mnd:()=>spMaaneder(O,L=>{const q=rank(mndO.get(spMnd(L[0][0])))[0];return q?[q[1],{n:q[0]}]:null}),sok:'times opened apps'})]};
+}
+/* ---------- Windows, nettet, mikrofonen og kameraet ---------- */
+// Dagene Windows fortalte om seg selv (days[dato].px). En slik dag uten omstart eller nedlasting er målt til 0. Programbyttene (px.b) sees hvert femte sekund, blir for få og er ikke med.
+const spMaalt=B=>B.filter(x=>x.d.px||x.d.mic||x.d.cam);
+function spWindows(B){
+  const D=B.filter(x=>x.d.px),av=(k,g=1)=>D.filter(x=>x.d.px[k]>0).map(x=>[x.k,x.d.px[k]*g]),skj=nSkjult(),R=D.filter(x=>x.d.px.r&&catOf(x.d.px.r[0])!==HIDE&&!skj(x.d.px.r[0])).map(x=>[x.k,x.d.px.r[1]/1024,x.d.px.r[0]]);
+  // Mens Windows teller timene siden omstart, vet MAYA også om den ble startet på nytt.
+  const O=D.some(x=>x.d.px.u>0||x.d.px.o>0)?D.map(x=>[x.k,x.d.px.o||0]):[],T=av('t');
+  return{id:'windows',navn:'Windows',rader:[spTall('omstart','Restarts','tall',O,{sok:'reboot',tips:'Shutting down doesn’t always count as a restart in Windows'}),spRekord('oppe','Longest without a restart',v=>v<48*60?dur(v):fl(Math.floor(v/1440),'day'),av('u',60),{sok:'uptime reboot'}),spRekord('vinduer','Most programs open at once','tall',av('w'),{sok:'windows apps'}),
+    spRekord('pccpu','Processor peak','pst',av('c'),{sok:'cpu highest'}),spRekord('pcgpu','Graphics card peak','pst',av('g'),{sok:'gpu highest'}),spTall('gpufull','Graphics card above 90%','tid',T.length?D.map(x=>[x.k,x.d.px.t||0]):[],{sok:'gpu'}),spRekord('pcminne','Memory peak','pst',av('m'),{sok:'ram highest'}),spRekord('mestminne','Most memory in one program','gb',R,{sok:'ram apps'})]};
+}
+function spNett(B){
+  const D=B.filter(x=>x.d.px),av=k=>D.some(x=>x.d.px[k]>0)?D.map(x=>[x.k,(x.d.px[k]||0)/1024]):[],ned=av('d'),opp=av('s'),f=v=>v<1?`${nf(v*1024)} MB`:alsT(v,'gb');
+  return{id:'internet',navn:'Internet',rader:[spTall('ned','Downloaded',f,ned,{sok:'internet network gb'}),spRekord('neddag','Most downloaded in one day',f,ned,{sok:'internet network gb'}),spTall('opp','Uploaded',f,opp,{sok:'internet network gb'}),spRekord('oppdag','Most uploaded in one day',f,opp,{sok:'internet network gb'})]};
+}
+// To programmer kan bruke mikrofonen samtidig, så minuttene legges aldri sammen på tvers av dem.
+function spLytter(B,felt,id,navn){
+  const D=spMaalt(B),S=new Map,skj=nSkjult(),E=[];for(const{k,d}of D){let b=null;for(const n in d[felt]||{}){const m=d[felt][n];if(!(m>0)||catOf(n)===HIDE||skj(n))continue;S.set(n,(S.get(n)||0)+m);if(!b||m>b[1])b=[k,m,n]}if(b)E.push(b)}
+  return{id,navn,rader:[...rank(S).filter(x=>x[1]>=1).slice(0,5).map(([n])=>spTall(felt+':'+n,`${navn} in ${vis(n)}`,'tid',D.map(x=>[x.k,has(x.d[felt]||{},n)?x.d[felt][n]:0]),{sok:felt==='mic'?'mic voice talking':'webcam video'})),...(add(E.map(x=>x[1]))>=1?[spRekord(felt+'dag',`Longest ${navn.toLowerCase()} day`,'tid',E,{sok:navn})]:[])]};
+}
+function spInstallert(){
+  const i=spIDag(),L=(store.installert||[]).filter(r=>catOf(r[0])!==HIDE),A=L.filter(r=>r[1]&&r[1]<=i).map(r=>[r[1],1]),F=L.filter(r=>r[2]&&r[2]<=i).map(r=>[r[2],1]),s=L=>L.sort((a,b)=>a[0]<b[0]?-1:1);
+  return[spTall('installert','Programs installed','tall',s(A),{teller:true,sok:'apps new'}),spTall('fjernet','Programs removed','tall',s(F),{teller:true,sok:'apps uninstalled'})];
 }
 function spTrykk(B){
   const C=[],G=[],S=new Map,skj=nSkjult();for(const{k,d}of B)for(const n in d.l||{}){const l=d.l[n];if(catOf(n)!=='Spill'||skj(n)||!(l?.[0]>0))continue;C.push([k,l[5],n]);if(l[2]>0){G.push([k,l[6],n]);const s=S.get(n)||[0,0];S.set(n,[s[0]+l[2],s[1]+l[3]])}}
@@ -120,15 +143,22 @@ function spKlipp(){
   const uten=!OQL;oqLes()?.then(()=>uten&&OQL&&spNytt());const A=(OQL||[]).filter(oqSkjult()).filter(x=>x.s<=Date.now()).sort((a,b)=>a.s-b.s),D=(f,v)=>A.filter(f).map(x=>[key(x.s),v(x)]),ett=()=>1,alle=()=>true;
   return{id:'clips',navn:'Clips',rader:[spTall('klipp','Clips','tall',D(x=>x.type==='klipp',ett),{teller:true}),spTall('okter','Whole sessions','tall',D(x=>x.type==='okt',ett),{teller:true,sok:'recordings'}),spTall('opptatt','Recorded','tid',D(alle,x=>(+x.l||0)/60),{teller:true,sok:'hours clips'}),spTall('klippgb','Space used','gb',D(alle,x=>(+x.b||0)/1e9),{teller:true,sok:'size clips disk'})]};
 }
+// Hvordan MAYA selv brukes. Det du søkte etter, lagres aldri.
+function spBruk(){
+  const i=spIDag(),D=Object.keys(store.days).filter(k=>k<=i&&store.days[k].my).sort().map(k=>[k,store.days[k].my]),av=k=>D.some(x=>x[1][k]>0)?D.map(x=>[x[0],x[1][k]||0]):[];
+  // Bare sidene i menyen. Siden for ett spill hører til Games.
+  const side=L=>{const M=new Map;for(const[,m]of L)for(const s in m.s||{}){const x=PAGES.find(x=>x[0]===s.replace(/-ett$/,''));if(x)M.set(x[1],(M.get(x[1])||0)+m.s[s])}return rank(M)[0]};
+  return{id:'using',navn:'Using MAYA',rader:[spTall('aapnetmaya','Times opened','tall',av('a')),spRad('side','Most visited page','tall',side(D)?.[0],D,{uke:side(spUka(D))?.[0]}),spTall('sok','Searches','tall',av('q')),spTall('snarveier','Shortcuts opened','tall',av('n')),spTall('spiltav','Clips played','tall',av('k'),{sok:'watched'})]};
+}
 /* ---------- Til rammen ---------- */
 // Feiler én gruppe på grunn av et rart tall i filen, vises de andre.
 const spHver=(...F)=>F.map(f=>{try{const g=f();g.rader=g.rader.filter(r=>r.v!==null&&!(typeof r.v==='number'&&!Number.isFinite(r.v)));return g}catch(e){console.warn(e);return null}}).filter(g=>g?.rader.length);
 STATOMR.pc={
-  regn(){const B=spDager();return B.some(x=>x.m>=1)?spHver(()=>spTid(B),()=>spVaner(B),spPauser,()=>spProgrammer(B),()=>spTrykk(B),()=>spMus(B),spLager,spBilder):[]},
+  regn(){const B=spDager();return B.some(x=>x.m>=1)?spHver(()=>spTid(B),()=>spVaner(B),spPauser,()=>spProgrammer(B),()=>spTrykk(B),()=>spWindows(B),()=>spNett(B),()=>spMus(B),()=>spLytter(B,'mic','microphone','Microphone'),()=>spLytter(B,'cam','camera','Camera'),spLager,spBilder):[]},
   forside(){const B=spDager().filter(x=>x.m>=1),m=add(B.map(x=>x.m)),T=Array(24).fill(0);for(const{k}of B)hver(-until(k)).forEach((v,i)=>T[i]+=v);const t=Math.max(...T);return m<60||t<1?null:{v:m,f:'tid',under:`Busiest at ${p2(T.indexOf(t))}:00`,timer:T}},
 };
 STATOMR.maya={
-  regn(){return spHver(spKort,spMarked,spArcade,spKlipp)},
+  regn(){return spHver(spKort,spMarked,spArcade,spKlipp,spBruk)},
   forside(){
     const R=Object.fromEntries(spHver(spKort,spMarked,spArcade).flatMap(g=>g.rader).map(r=>[r.id,r.v])),tall=[];if(R.kort)tall.push([nf(R.kort),R.kort===1?'card':'cards']);if(R.coins!==undefined)tall.push([mtal(R.coins),'coins']);if(R.verden>=1)tall.push([`${nf(Math.floor(R.verden))} km`,'travelled in World']);
     if(R.boss)tall.push([nf(R.boss),R.boss===1?'boss beaten':'bosses beaten']);if(R.liga)tall.push([nf(R.liga),R.liga===1?'week in League':'weeks in League']);return tall.length?{tall}:null;
