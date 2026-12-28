@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:16:30Z",
+ "updated": "2026-12-28T22:16:33Z",
  "teams": [
   {
    "id": "development",
@@ -125,10 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.139.0",
-   "updated": "2026-12-28T22:16:30Z",
+   "status": "working",
+   "doing": "Testing 0.140.0 on Windows",
+   "updated": "2026-12-28T22:16:33Z",
+   "next": "0.141.0 with song search and side panels",
+   "version": "0.140.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.139.0",
+     "2026-12-28T22:16:30Z"
+    ],
     [
      "working",
      "Testing 0.138.0 and 0.139.0",
@@ -173,11 +180,6 @@
      "working",
      "Testing 0.132.0 on Windows",
      "2026-12-28T20:29:23Z"
-    ],
-    [
-     "idle",
-     "Approved 0.131.0",
-     "2026-12-28T20:29:21Z"
     ]
    ]
   },
