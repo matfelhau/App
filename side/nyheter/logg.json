@@ -17,9 +17,13 @@
    "Built this week is a list where every name and time can be read. Click a project to open it",
    "Less text on the AI page",
    "A session no longer has a web address as its name",
-   "If part of your data is damaged, MAYA brings it back from the copy instead of leaving it empty"
+   "If part of your data is damaged, MAYA brings it back from the copy instead of leaving it empty",
+   "Change on a task under Cards is back next to its own task",
+   "Library fits in a narrow window, with the title on its own line",
+   "Hours a day for your projects shows straight lines from day to day, so one busy day does not look like a hill",
+   "Writing in a long conversation is quick, also with hundreds of messages"
   ],
-  "d": "2026-12-28T03:19Z"
+  "d": "2026-12-28T03:35Z"
  },
  {
   "v": "0.98.0",
