@@ -3,10 +3,10 @@
 // Avspillingen ligger i sangko.js i hovedprogrammet. Den åpner sangene i Spotify og går videre i lista når en sang er ferdig, bare når ingen spill er foran.
 const LSTMAKS=1000,LSTVIS=60;let LSTS={s:''},lstT=0,lstSist='',lstDra=null;
 const lstHer=()=>{const m=page==='musikk'&&/^#musikk\/\/([a-z0-9]{1,20})$/.exec(location.hash);return m&&(store.lister||[]).find(l=>l.id===m[1])||null},lstAdr=l=>'#musikk//'+l.id;
-const lstKan=()=>!!own&&!demo,lstLik=(a,b)=>sjNokkel(a[1])===sjNokkel(b[1])&&likN(a[0])===likN(b[0]),lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
+const lstKan=()=>!!own&&!demo,lstNk=x=>sjNokkel(x[1])+'\n'+likN(x[0]),lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
 function renskLister(s){
   if(s.lister===undefined)return;if(!Array.isArray(s.lister)){delete s.lister;return}const sett=new Set;
-  s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,...(Number.isFinite(l.at)&&l.at>0&&l.at<=Date.now()?{at:l.at}:{}),n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]).slice(0,LSTMAKS).map(x=>[x[0],x[1],typeof x[2]==='string'?x[2]:'',x[3]>0?+x[3]:0]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
+  s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,...(Number.isFinite(l.at)&&l.at>0&&l.at<=Date.now()?{at:l.at}:{}),n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]).slice(0,LSTMAKS).map(x=>[lyHel(x[0]),lyHel(x[1]),typeof x[2]==='string'?lyHel(x[2]):'',x[3]>0?+x[3]:0]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
 }
 // Raden til en sang slik den lagres i en liste. Lengden er kjent når du har hørt den.
 const lstRad=x=>{const t=x.t,a=x.a,s=(store.lytt||[]).find(q=>q[0]===t&&q[1]===a);return[t,a,x.al||s?.[3]||'',x.d||s?.[2]||0]};
@@ -22,7 +22,7 @@ let lstRader=[],lstRT=0;const lstKn=x=>{if(!x.a||!x.t)return'';lstRader.push(x);
 // Mange på en gang: albumet, stunden eller listen over sangene til en artist. Sangene hentes først når du trykker.
 const LSTMANGE=new Map,lstAlle=(id,L)=>{LSTMANGE.set(id,L);return`<button class="bt" data-do="lstalle" data-id="${esc(id)}" aria-haspopup="menu">${ic('plus')}Add all to playlist</button>`};
 function lstTil(l,S){
-  const nye=S.filter((x,i)=>!l.s.some(q=>lstLik(q,x))&&S.findIndex(q=>lstLik(q,x))===i).slice(0,LSTMAKS-l.s.length);if(!nye.length)return say(l.s.length>=LSTMAKS?`${l.n} is full.`:S.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);
+  const har=new Set(l.s.map(lstNk)),nye=S.filter(x=>!har.has(lstNk(x))&&har.add(lstNk(x))).slice(0,LSTMAKS-l.s.length);if(!nye.length)return say(l.s.length>=LSTMAKS?`${l.n} is full.`:S.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);
   const før=l.s;l.s=[...før,...nye];l.at=Date.now();undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q)q.s=før};save();if(page==='musikk')draw();say(`${nye.length===1?nye[0][0]:fl(nye.length,'song')} added to ${l.n}.`,true);
 }
 function lstMeny(S){
