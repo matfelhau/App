@@ -37,7 +37,7 @@ function egenSide(){
   !alle.length?`<section>${tomSide('gamepad-2','No games yet','Play a game, and you can build a graph of it.')}</section>`:
   `<section><div class="egc">${eg.n.map(n=>`<button class="bt" data-do="gbort" data-id="${esc(n)}" aria-label="Remove ${esc(eNavn(n))}">${eIko(n)}<span class="el">${esc(eNavn(n))}</span><span class="egx">${ic('plus')}</span></button>`).join('')}${fri.length&&eg.n.length<EMAKS?sel('gadd','',[['','Add game',1],...fri.map(n=>[n,eNavn(n)])],'Add game','plus'):''}</div>
   <div class="egv">${valg('Show','v',EV)}${valg('Per','p',EP)}${valg('Last','l',EL)}</div>
-  ${!eg.n.length?empty('Add a game to see the graph.'):P.length<2?empty('Shows up after two days.'):linjer(eg.n.map((n,i)=>({n:eNavn(n),ico:eIko(n),f:F[i],D:T[i].D})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true})}<div class="egt">${kort}</div></section>${mineGrafer()}`];
+  ${!eg.n.length?empty('Add a game to see the graph.'):P.length<2?empty('Shows up after two days.'):linjer(eg.n.map((n,i)=>({n:eNavn(n),ico:eIko(n),f:F[i],D:T[i].D})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true})}<div class="egt">${kort}</div></section>${mineGrafer()}${spillene()}`];
 }
 // Kortene med grafene du har tatt vare på. De regnes på nytt hver gang, så de er alltid oppdatert.
 function mineGrafer(){

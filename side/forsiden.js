@@ -30,13 +30,16 @@ function kalender(){
   const[y,m]=kal.split('-'),s=new Date(+y,m-1,1),n=new Date(+y,+m,0).getDate(),tom=(s.getDay()+6)%7,første=key(dayAt(Math.max(0,age()))).slice(0,7),nå=key(Date.now()),pil=(d,t,av)=>`<button class="kpl" data-do="kalm" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
   return`<div class="kal ${age()>=14?'dgkh':''}" role="dialog" aria-label="Choose a day">${hoppDel()}<div class="kat"><b>${fmt(s,{month:'long',year:'numeric'})}</b>${pil(-1,'Month before',kal<=første)}${pil(1,'Month after',kal>=nå.slice(0,7))}</div><div class="kag">${WD.map(d=>`<span>${d.slice(0,2)}</span>`).join('')}${'<i></i>'.repeat(tom)}${Array.from({length:n},(_,i)=>{const k=`${kal}-${p2(i+1)}`,b=-until(k),av=b<0||b&&mins(b)<1;return`<button data-do="dagv" data-id="${k}" ${av?'disabled':''} aria-pressed="${k===(dagV||nå)}" aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}">${i+1}</button>`}).join('')}</div>${kalMot?'<p class="m">The day you pick is shown as the dashed line.</p>':'<a class="bt" href="#uka">'+ic('calendar-days')+'Your week</a>'}</div>`;
 }
+// Timene et program ble brukt. De lyser når du peker på raden.
+function dagNaar(k,L,P){
+  const T=Object.fromEntries(progTimer(k));return L.map((p,r)=>{const o=T[p]||{};let h='';for(let i=0;i<24;i++)if((o[i]||0)>=1){let j=i;while((o[j+1]||0)>=1)j++;if(P(j+1)-P(i)>.4)h+=`<div class="nrb" style="left:${P(i)}%;width:${P(j+1)-P(i)}%" data-r="${r}"></div>`;i=j}return h}).join('');
+}
 // Laget over kurven. B er timene i grafen, f den første av dem, M det du brukte mest hver time, og L programmene i listen ved siden av.
 function dagLag(k,B,f,M,L){
   const n=B.length-1,top=Math.max(20,...B.map(b=>Math.max(b.py??b.m,b.u||0))),st=[10,20,30,60,120,180,300,600].find(s=>top/s<=3.4)||1200,Y=Math.ceil(top/st)*st,x=i=>i/n*100,P=t=>Math.max(0,Math.min(100,(t-f-.5)/n*100)),kl=t=>{const d=t-dayAt(k);return d<0?0:t>=dayAt(k-1)?24:new Date(t).getHours()+new Date(t).getMinutes()/60};
   const felt=(a,b,h)=>P(b)-P(a)>.4?`<div class="${h}" style="left:${P(a)}%;width:${P(b)-P(a)}%`:'';
   const S=filt&&filt!=='Spill'?[]:gameSess().filter(o=>o.e>+dayAt(k)&&o.s<+dayAt(k-1)&&o.m>=1),lag=S.map(o=>{const h=felt(kl(o.s),kl(o.e),'spf');return h&&h.replace('<div ',`<div data-s="${o.s}" data-n="${esc(o.n)}" `)+`;--q:${spillfarge(o.n)}">${ico(o.n)}${aiBaand(key(dayAt(k)),o,kl,P)}</div>`}).join('');
-  // Timene et program ble brukt. De lyser når du peker på raden.
-  const T=Object.fromEntries(progTimer(k)),når=L.map((p,r)=>{const o=T[p]||{};let h='';for(let i=0;i<24;i++)if((o[i]||0)>=1){let j=i;while((o[j+1]||0)>=1)j++;h+=(s=>s&&s+`" data-r="${r}"></div>`)(felt(i,j+1,'nrb'));i=j}return h}).join('');
+  const når=dagNaar(k,L,P);
   const f0=hver(k).findIndex(x=>x>0),h=k?-1:new Date().getHours()-f,b=B[h]||{},m=b.m||0,y=100-(b.py??m)/Y*100,xh=b.px??x(h);
   return(dagForm==='dogn'&&f0>0?`<div class="dgg" style="width:${P(f0)}%"></div>`:'')+(filt||dagForm==='sum'?'':borteLag(k,P))+lag+når+festLag(k,B,f,Y)+dsLag(P)+(timeV>=0?(s=>s&&s+'"></div>')(felt(timeV,timeV+1,'tmv')):'')+`<div class="tmr" style="--k:${n}">${dgBand(k,P)}</div>`+(m>=1&&dagTil<0&&!b.kort?`<i class="naa" style="left:${xh}%;top:${y}%"></i><span class="naat ${h<1?'v':xh>94?'h':''}" style="left:${xh}%;top:${y}%">${dagForm==='sum'?dur(m)+' so far':`${Math.round(Math.min(m,b.gaatt))} of ${b.gaatt} min`}</span>`:'')+dagEkstra(k,B,f,Y,P,kl);
 }
@@ -58,6 +61,7 @@ function dagDeler(){
   const B=Array.from({length:24},(_,i)=>({l:p2(i),t:i,no:!k&&i>nå&&dagForm!=='sum',nt:'Not yet',full:dagForm==='sum'?`By ${p2((i+1)%24)}:00`:`${p2(i)}:00 to ${p2((i+1)%24)}:00`,m:H[i],u:U?.[i],un:V&&V.v!=='v'?V.navn:'',ek:(dagForm==='sum'?'':dgTime(T0,i))+(strk&&+dayAt(k)+(i+1)*36e5>strk[0]&&+dayAt(k)+i*36e5<strk[1]?`\nWithout a break\t${dur((strk[1]-strk[0])/6e4)}`:''),do:A[i]>=1?`data-do="time" data-id="${i}" aria-pressed="${timeV===i}"`:''})).slice(f,dg?24:Math.max(sist,f+5)+1);
   if(!k&&dagForm!=='sum')dagNaa(B,f,nå);
   const t=mins(k,c&&'c:'+c),dag=k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})+', ':'',tekst=filt?`${dag}${FT[filt]}${kjent?`, ${dur(t)}`:'. Types weren’t tracked by the hour back then, so this is everything'}`:k?dag+dur(t)+' on the PC':t>=1&&dagForm==='sum'&&V?dagForan(V,H,U,nå):t>=1?[satteDegTekst(t=>{const s=t?new Date(t).getHours():0,i=A.findIndex((x,i)=>i>=s&&x>0);return p2(i<0?først:i)+':00'}),borteSum(0)>=5?`${satteDeg()?.t===0?'Away':'away'} ${dur(borteSum(0))}`:''].filter(Boolean).join(', '):'Time on the PC, hour by hour';
+  if(!dagForm)return{kl:c?hueC(c):'',mest:mest.h,dag:hdr('Your day',tekst,`<div class="ctl">${dagKal(k)}${dagTil>=0?`<button class="bt" data-do="dagnaa">${k?'Whole day':'Now'}</button>`:sel('dagform',dagForm,dagFormer(k),'How to show the day')}${dagRad(k)}</div>`)+(kjentTime(k)?dsyLeg(k,dsyDeler(k)):'')+dagSoyler(k,mest.L)};
   return{kl:(c?hueC(c):'')+(dagForm==='sum'?' samlet':''),mest:mest.h,dag:`${hdr('Your day',tekst,`<div class="ctl">${dagKal(k)}${dagTil>=0?`<button class="bt" data-do="dagnaa">${k?'Whole day':'Now'}</button>`:sel('dagform',dagForm,dagFormer(k),'How to show the day')}${dagRad(k)}</div>`)}${dagLeg(k,V)}${plot(B,'',dagLag(k,B,f,M,mest.L)).replace('id="plot"',`id="plot" style="--k:${B.length-1}"`)}`};
 }
 /* Å åpne et program fra listen. Selve listen ligger i dagen.js. */
@@ -78,6 +82,6 @@ document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw,#smeny'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
   if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+oppKnapp()+nightBtn(),u.h,u.t,u.u]}
-  const h=nxtFelt()+naaLinje()+stOver()+oppBygg();
+  const h=nxtFelt()+naaLinje()+oppBygg();
   return['Overview','',heBryter()+oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),dliHtml()];
 }
