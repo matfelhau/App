@@ -1,7 +1,7 @@
 /* Sanglistene, omslagene, det store bildet av artisten og teksten til én sang. Settes inn foran start.js av build.py. */
 // Hovedprogrammet henter fra MusicBrainz, Cover Art Archive, Wikimedia og LRCLIB, og lagrer alt utenom teksten på PC-en. Navnene sendes, aldri når du hørte på dem. Aldri mens du spiller.
 // Samme navn uten «(Deluxe)», «- 2011 Remaster» og tegn. «(Taylor’s Version)» og «(Live)» er noe annet, og beholdes. Består navnet bare av tegn, brukes det som det er. Lik albnavn i core.js.
-const likN=s=>{const t=String(s||'').normalize('NFKD').toLowerCase().trim();return t.replace(/[([][^)\]]*(deluxe|bonus|remaster|expanded|edition|feat|with )[^)\]]*[)\]]|\s[-–]\s(deluxe|[^-–]*\bremaster|single$|ep$).*$/g,'').replace(/[^\p{L}\p{N}]+/gu,'')||t};
+const likN=s=>{const t=String(s||'').normalize('NFKD').toLowerCase().trim(),k=t.replace(/[([][^)\]]*(deluxe|bonus|remaster|expanded|edition|feat|with )[^)\]]*[)\]]|(\s[-–]|:)\s(deluxe|[^-–:]*\b(remaster|edition)|single$|ep$).*$/g,'').trim();return k.replace(/[^\p{L}\p{N}]+/gu,'')||k||t};
 // ALBUM={artisten og albumet: {n, d: utgitt, T: [[sang, sekunder]], b: omslag, i: ferdig Image}}, {} når det ikke finnes, og null når det ikke er hentet ennå.
 const ALBUM=new Map,ALBKO=[],albKey=(a,al)=>sjNokkel(a)+'\n'+likN(al),albInfo=(a,al)=>al&&ALBUM.get(albKey(a,al))||null;let albGang=false,albVent=0,albPause=0,albLedig=false,albFeil='';const albVekk=()=>{if(albLedig){albLedig=false;albVent=0}};
 const albMed=(ar,lik)=>{for(const[k,x]of ALBUM)if(x?.T&&k.startsWith(ar+'\n')&&x.T.some(q=>likN(q[0])===lik))return x.n;return''};
@@ -11,7 +11,7 @@ async function albLes(a,al,lager){
   const id=artId(sjNokkel(a)),k=albKey(a,al);if(!id)return false;const S=lager?[]:[...new Set(msAlle().filter(x=>x.al&&x.ar===sjNokkel(a)&&likN(x.al)===likN(al)).map(x=>x.t))].slice(0,8);
   const r=JSON.parse(await desk.fs.readFile('album:'+[id+(lager?'|lager':''),al,...S].map(x=>x.replace(/[\r\n]+/g,' ')).join('\n'),'utf8')||'null');if(!r)return false;
   const T=Array.isArray(r.T)?r.T.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0]).map(x=>[x[0],+x[1]>0?+x[1]:0]):[],x=T.length?{n:String(r.n||al),d:/^\d{4}/.test(r.d)?r.d:'',T}:{};
-  if(T.length&&/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});if(i.naturalWidth)x.i=i}ALBUM.set(k,x);settAlbum();return x;
+  if(/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});if(i.naturalWidth)x.i=i}ALBUM.set(k,x);settAlbum();return x;
 }
 const albNy=()=>{if(page==='musikk'&&['album','song'].includes(muAdr().hva)||page==='musikk'&&arFane!=='s'&&msArtist())soft()};
 // Omslagene Windows viste mens sangen spilte. KOPI={artisten og albumet: ferdig Image}, og null når det ikke finnes.
