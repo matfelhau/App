@@ -1,7 +1,7 @@
 /* Screenshots som en kalender: måneden med bildene i dagene. Settes inn foran start.js av build.py. */
-// sbkV er true når kalenderen vises, sbkM måneden ('' er den nyeste med bilder), og sbkD dagen som er åpen.
-let sbkV=false,sbkM='',sbkD='';try{sbkV=localStorage.getItem('altmulig-sbkal')==='1'}catch{}
-const sbkVelger=()=>`<div class="ss" role="group" aria-label="Show">${[['','Grid'],['1','Calendar']].map(([k,n])=>`<button data-do="sbkvis" data-id="${k}" aria-pressed="${sbkV===!!k}">${n}</button>`).join('')}</div>`;
+// sbkV er visningen: '' (Grid), '1' (Calendar) eller 'mo' (Moments, i skjermmoment.js), sbkM måneden ('' er den nyeste med bilder), og sbkD dagen som er åpen.
+let sbkV='',sbkM='',sbkD='';try{const v=localStorage.getItem('altmulig-sbkal');if(v==='1'||v==='mo')sbkV=v}catch{}
+const sbkVelger=na=>`<div class="ss" role="group" aria-label="Show">${[['','Grid'],['1','Calendar'],...(MO.size?[['mo','Moments']]:[])].map(([k,n])=>`<button data-do="sbkvis" data-id="${k}" aria-pressed="${na===k}">${n}</button>`).join('')}</div>`;
 // Månedene det finnes bilder fra, eldst først. Pilene hopper over dem uten.
 const sbkMnd=()=>[...new Set(SBV.map(x=>mkey(x.t)))].sort();
 // Er måneden uten bilder, for eksempel fordi du valgte et annet spill, vises den nærmeste før den.
@@ -20,6 +20,6 @@ const sbkSpill=L=>{const S=[...new Set(L.map(x=>x.n))];return S.length>2?`${S[0]
 // Bildene fra dagen, i rekkefølgen de ble tatt, rett under uka.
 const sbkPanel=L=>{const R=sbSerier([...L].reverse()),alle=sbAlle.has('k'+sbkD)||R.length<=20;
   return`<div class="sbp" id="sbkp2"><div><b>${fmt(from(sbkD),{weekday:'long',day:'numeric',month:'long'}).replace(',','')}</b><span class="m el">${fl(L.length,'picture')} from ${esc(sbkSpill(L))}</span><button class="bt" data-do="sbkdag" data-id="${sbkD}">Close</button></div><div class="sbpg">${(alle?R:R.slice(0,20)).map(r=>sbRute(r,{klokke:true})).join('')}</div>${alle?'':`<button class="bt" data-do="sballe" data-id="k${sbkD}">Show all ${nf(L.length)}</button>`}</div>`};
-const SBKDO={sbkvis:k=>{sbkV=!!k;sbkM=sbkD='';sbBunke='';bsHusk('sbkal',k);draw()},
+const SBKDO={sbkvis:k=>{sbkV=k;sbkM=sbkD='';sbBunke='';bsHusk('sbkal',k);draw()},
   sbkbla:d=>{const M=sbkMnd(),m=M[M.indexOf(sbkNaa(M))+ +d];if(!m)return;sbkM=m;sbkD='';draw()},
   sbkdag:k=>{const L=SBV.filter(x=>key(x.t)===k);if(L.length===1)return GDO.sbapne(L[0].id);sbkD=sbkD===k?'':k;draw();$('sbkp2')?.scrollIntoView({block:'nearest'})}};
