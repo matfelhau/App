@@ -13,7 +13,7 @@ function ukeTall(u,k0,k1,nå,S){
   if(!utfSkjult('fantasy')&&store.fantasy&&Array.isArray(store.fantasy.hist)){const f=fantasy(),P=x=>x===f.uke&&f.lag.length?fSum(bibliotek(),f.lag,x):f.hist.find(h=>h.u===x)?.p??null,p=P(u),v=nå?null:P(pluss(u,-7)),K=(nå?f.lag:f.hist.find(h=>h.u===u)?.L)?.[0];
     if(p!==null)R.push(['trophy','or','Fantasy',fl(p,'point'),'',v!==null?p===v?'Same as the week before':`${nf(Math.abs(p-v))} ${p>v?'more':'fewer'} than the week before`:K?`${esc(vis(K))} ${nå?'is':'was'} captain`:''])}
   const L=S.reduce((m,x)=>!m||x.m>m.m?x:m,null),D=Array.from({length:n},(_,i)=>mins(k0-i,'c:Spill')).filter(m=>m>=1).length;
-  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on average`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
+  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on those days`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
 }
 // Hver dag med timene over og forskjellen fra uka før under. før sier om uka før ble målt. Dagen i dag er ikke ferdig, og sammenlignes ikke.
 function ukeDager(k0,k1,før){

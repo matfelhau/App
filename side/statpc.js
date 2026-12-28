@@ -51,7 +51,7 @@ function spVaner(B){
 }
 // En pause er ti minutter eller mer. Er den på tre timer, var kvelden over, som i pcSpenn.
 function spPauser(){
-  const K=spBiter(),dag=kveldDag,L=K.map(([a,b])=>[dag(a),(b-a)/6e4]).filter(x=>x[1]>=1),P=[];for(let i=1;i<K.length;i++){const m=K[i][0]-K[i-1][1];if(m>=GAP&&m<108e5)P.push([dag(K[i-1][1]),m/6e4])}
+  const K=spBiter(),dag=t=>key(new Date(t).getHours()<4?t-144e5:t),L=K.map(([a,b])=>[dag(a),(b-a)/6e4]).filter(x=>x[1]>=1),P=[];for(let i=1;i<K.length;i++){const m=K[i][0]-K[i-1][1];if(m>=GAP&&m<108e5)P.push([dag(K[i-1][1]),m/6e4])}
   const M=new Map(L.map(x=>[x[0],0]));for(const[k]of P)M.set(k,(M.get(k)||0)+1);const A=[...M].sort((a,b)=>a[0]<b[0]?-1:1);
   return{id:'breaks',navn:'Breaks',rader:[spRekord('strekk','Longest without a break','tid',L,{sok:'stretch pause'}),spTall('pauser','Breaks taken','tall',A,{sok:'pause',tips:'Away for ten minutes or more'}),spAv('pause','Average break','tid',P,spSnitt,{siden:A[0]?.[0],sok:'pause'})]};
 }

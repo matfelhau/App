@@ -55,7 +55,7 @@ function bibside(){
   const ctl=A.length||SK.length?`<div class="ctl">${bfSok(A)}${skj?'<button class="bt bfkn" data-do="bfnull">Back to your games</button>':filter+(px?'':btKnapp(vegg))}<button class="bt bfso" data-do="bgmeny" aria-haspopup="menu" ${vegg?'disabled data-tip="The biggest comes first here"':''}>${BGSORT.find(s=>s[0]===bsort)[1]}${ic('chevron-down')}</button>${velger}</div>`:'';
   let inn=ruter;if(vegg){const V=noe?S:A,[a,b,c,d]=bform==='aar'?baAaret(V):osVeggen(V);inn=V.length||!noe?`<div class="bvh">${hdr(a,b,`<div class="ctl">${c}</div>`)}</div>${d}`:ruter}
   const midt=`<section class="bib${px?' medp':''}">${hdr(skj?'Hidden games':'Your games',skj?'Time is still counted':antall||(A.length?px?`${fl(I.length,'game')}${gb>=1?`, ${nf(gb)} GB`:''}`:`${fl(I.length,'game')} installed${gb>=1?`, ${ukjent?'at least ':''}${nf(gb)} GB on your PC`:''}`:''),ctl)}${inn}${hele||vegg?'':`<p class="bmg m">Is a game missing?<button class="bt" data-do="bmangler">Add a game</button><span class="bmh">${A.length?`<button class="bt" data-do="hyny">${ic('plus')}New shelf</button>`:''}</span></p>`}</section>`;
-  return['Games',under,spillFaner(),topp+steamRad()+(px?bpanel(px,midt):midt)];
+  return['Games',under,spillFaner(),topp+steamRad()+(px?`<div class="bpv"><div class="bpi">${midt}</div>${bpanel(px)}</div>`:midt)];
 }
 // Programmer du har brukt, som ikke er regnet som spill ennå.
 function manglerSkjema(){

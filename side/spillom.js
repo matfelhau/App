@@ -21,7 +21,7 @@ function omLike(x,v){
 }
 /* ---------- Bildene ---------- */
 // Det ene er stort, og et trykk på et av de små bytter dem. Elementet flyttes med fra tegning til tegning, så bildet aldri blinker.
-const omBildene=(x,v)=>v?.s?.length?v.s.map(s=>['s:'+s,'from Steam']):omEgne().slice(0,3).map(b=>['e:'+b.id,'you took '+sbDag(b.t,true)]);
+const omBildene=(x,v)=>v?.s?.length?v.s.map(s=>['s:'+s,'from Steam']):omEgne().slice(0,3).map(b=>['e:'+b.id,'you took '+sgFra(b.t).replace(/^./,c=>c.toLowerCase())]);
 async function omLes(k){
   if(OMB.has(k))return;OMB.set(k,0);let e=null;
   try{if(k.startsWith('e:')){const b=SBV.find(b=>b.id===k.slice(2)),c=b&&await skBilde(b);if(c){e=document.createElement('canvas');e.width=c.width;e.height=c.height;e.getContext('2d').drawImage(c,0,0)}}

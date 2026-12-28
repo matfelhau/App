@@ -115,7 +115,7 @@ function msArtister(p,P,F){
 }
 const msIPer=p=>msPer==='alt'?`since ${fmt(from(p.f),{day:'numeric',month:'long',year:'numeric'})}`:msPer==='uke'?/week/.test(p.n)?p.n.toLowerCase():esc(p.n):'in '+esc(p.n);
 function msSanger(p,P){
-  const T=msSum(P),V=T.S.slice(0,MSVIS*msAntall);const naa=s=>MUS?.s==='spiller'&&sangNaa(s.a,s.t);sangListe=sangMusNk();return spMed(`<section>${hdr(fl(T.S.length,'song'),'')}${msListe(V.map((s,i)=>`<li class="bred${naa(s)?' lsnaa':''}${spSang===spId(s)?' valgt':''}">${lstNr(s,naa(s)?'<span class="snnaa" role="img" aria-label="Playing now"><i></i><i></i><i></i></span>':i+1)}${spBilde(s)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="m el mqal">${albL(s.a,s.al)}</span><span>${fl(s.c,'time')}</span><span class="m">${msTid(s.m)}</span></li>`))}${msMer(V.length,T.S.length)}</section>`,V);
+  const T=msSum(P),V=T.S.slice(0,MSVIS*msAntall);return`<section>${hdr(fl(T.S.length,'song'),'')}${msListe(V.map((s,i)=>`<li class="bred">${lstNr(s,i+1)}${omsl(s.a,s.al)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="m el mqal">${albL(s.a,s.al)}</span><span>${fl(s.c,'time')}</span><span class="m">${msTid(s.m)}</span></li>`))}${msMer(V.length,T.S.length)}</section>`;
 }
 // Andelen hver sjanger har av hver måned, som bånd som følger hverandre.
 function sjBaand(p,P,G,f){

@@ -50,12 +50,10 @@ function tegnTopptall(){
 }
 // De som ikke får plass før søkefeltet, brytes ned på en linje som ikke synes, og er da ikke til å nå med tastaturet heller. På smal skjerm går navnet på siden foran ringen.
 function tpPlass(){
-  const e=$('tpt'),P=e.querySelector('.tpp');if(!P||e.hidden)return;const s=$('sf'),mob=menyForm()==='mob';e.classList.remove('uplass');P.classList.remove('bareikon');
+  const e=$('tpt'),P=e.querySelector('.tpp');if(!P||e.hidden)return;const s=$('sf'),mob=menyForm()==='mob';e.classList.remove('uplass');
   if(mob){P.style.maxWidth='';const n=document.querySelector('#mobk .el');if(n&&n.scrollWidth>n.clientWidth&&!tpApen)e.classList.add('uplass');return}
-  P.style.maxWidth='';if(!s.classList.contains('stor')&&!sokVed)$('q').placeholder=sokTom();if(!s.classList.contains('stor'))P.style.maxWidth=Math.max(0,s.getBoundingClientRect().left-P.getBoundingClientRect().left-14)+'px';
-  const K=[...P.children],bredde=P.clientWidth;
-  // Er det ikke plass til det første tallet, står bare ikonet, så veien til panelet er der.
-  if(K[0].offsetWidth>bredde+1)P.classList.add('bareikon');for(const b of K)b.inert=b.offsetTop>K[0].offsetTop;if(K[0].offsetWidth>bredde+1){e.classList.add('uplass');K[0].inert=true}
+  if(!s.classList.contains('stor'))P.style.maxWidth=Math.max(0,s.getBoundingClientRect().left-P.getBoundingClientRect().left-14)+'px';
+  const K=[...P.children],bredde=P.clientWidth;for(const b of K)b.inert=b.offsetTop>K[0].offsetTop;if(K[0].offsetWidth>bredde+1){e.classList.add('uplass');K[0].inert=true}
 }
 addEventListener('resize',()=>{if(loaded||demo){tegnTopptall()}});document.fonts?.ready.then(()=>tpPlass());
 function tpLukk(fokus){if(!tpApen)return;const id=tpApen;tpApen=false;tegnTopptall();if(fokus)($('tpt').querySelector(`[data-nk="tp${CSS.escape(id)}"]`)||$('tpt').querySelector('button'))?.focus()}
@@ -75,7 +73,7 @@ function tpTegn(){
     // Et tall som ikke finnes nå, for eksempel fordi Torn ikke er koblet til, kan fortsatt tas bort.
     return`<span class="tpc ${x?.f||''}" draggable="true" data-tpc="${esc(id)}" data-nk="c${esc(id)}"><button data-do="tpflytt" data-id="${esc(id)}" data-nk="f${esc(id)}" data-tip="Drag to change the order, or use the arrow keys" aria-label="${n}. Use the arrow keys to move it">${x?.i||ic(id.startsWith('tn:')?'swords':'timer')}<b>${x?x.v:n||'Not here now'}</b></button><button data-do="tpbort" data-id="${esc(id)}" data-nk="x${esc(id)}" aria-label="Remove ${n||'it'}">${ic('x')}</button></span>`};
   const rad=id=>{const x=tpLes(id);if(!x)return'';const paa=tpValg.includes(id);return`<label class="${x.f||''} ${!paa&&full?'av':''}">${x.i}<span>${tpHva(id,x)}</span><input type="checkbox" data-tpv="${esc(id)}" data-nk="v${esc(id)}" ${paa?'checked':''} ${!paa&&full?'disabled':''}></label>`};
-  menySett(e,`<div class="tpo" aria-label="In this order">${tpValg.map(brikke).join('')||'<span class="m">Nothing at the top</span>'}</div>${full?'<p class="m">Five at most. Take one out to add another</p>':''}<div class="tpg">${tpGrupper().map(([t,L])=>`<div><h3>${t}</h3>${L.map(rad).join('')||(t==='Torn'?own&&TNKLAR?'<button class="bt" data-do="tnkoble">Connect Torn</button>':'<p class="m">Available in the app on your PC</p>':'')}</div>`).join('')}</div>`);
+  menySett(e,`<div class="tpo" aria-label="In this order">${tpValg.map(brikke).join('')||'<span class="m">Nothing at the top</span>'}</div><p class="m">${full?'Five at most. Take one out to add another':'Up to five. Those that don’t fit in the window are in the box when you press a number'}</p><div class="tpg">${tpGrupper().map(([t,L])=>`<div><h3>${t}</h3>${L.map(rad).join('')||(t==='Torn'?own&&TNKLAR?'<button class="bt" data-do="tnkoble">Connect Torn</button>':'<p class="m">Available in the app on your PC</p>':'')}</div>`).join('')}</div>`);
   for(const i of e.querySelectorAll('[data-tpv]'))i.checked=tpValg.includes(i.dataset.tpv);
 }
 const tpFlytt=(id,til)=>{const L=tpValg.filter(x=>x!==id);L.splice(Math.max(0,Math.min(L.length,til)),0,id);tpValg=L;tpTegn()};

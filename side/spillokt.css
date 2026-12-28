@@ -36,7 +36,5 @@
 .oml{margin:0}.oml>div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.oml>div:last-child{border:0}.oml dt{color:var(--mut);flex:none}.oml dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
 @media(max-width:760px){.omr{grid-template-columns:minmax(0,1fr)}.omb.omn3{aspect-ratio:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto}.omb.omn3>*{aspect-ratio:16/9}.omb.omn3>:first-child{grid-row:auto;grid-column:1/3}}
 .sgfa .sgmk>span{font-size:inherit;color:inherit}.sgmk>svg.i:first-child{display:none}
-@media(max-width:600px){.sgfa>[data-do=sgfane]>svg.i{display:none}.sgfa .sgmk>svg.i:first-child{display:block;width:17px;height:17px}#head:has(.sgpl):has(>.ctl [data-do=sgvalg]:only-child):not(#x){flex-wrap:nowrap}#head:has(.sgpl):has(>.ctl [data-do=sgvalg]:only-child)>div:first-child{flex:1 1 0;min-width:0}}
+@media(max-width:600px){.sgfa>[data-do=sgfane]>svg.i{display:none}.sgfa .sgmk>svg.i:first-child{display:block;width:17px;height:17px}.sgfa>.sgmk{position:sticky;right:0;background:var(--card)}#head:has(.sgpl):has(>.ctl [data-do=sgvalg]:only-child):not(#x){flex-wrap:nowrap}#head:has(.sgpl):has(>.ctl [data-do=sgvalg]:only-child)>div:first-child{flex:1 1 0;min-width:0}}
 @media(max-width:410px){.sgfa button{padding:0 6px}}
-/* Knappen til høyre i raden med faner er alltid synlig, også når fanene ikke får plass. */
-.sgfa>.sgmk{position:sticky;right:0;z-index:1;background:var(--card);box-shadow:14px 0 0 var(--card),-8px 0 8px var(--card)}@media(min-width:601px){.sgfa>.sgmv{position:sticky;right:0;z-index:1;align-self:stretch;display:flex;align-items:center;padding-left:6px;background:var(--card);box-shadow:14px 0 0 var(--card),-8px 0 8px var(--card)}}
