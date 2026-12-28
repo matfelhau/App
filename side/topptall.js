@@ -1,0 +1,92 @@
+/* Tallene ved siden av logoen, på alle sider. Settes inn foran start.js av build.py. */
+// store.topptall er høyst fem av: 'tn:<e|n|h|l|reise|ro|penger>' fra Torn, 'g:<spill>' (energien i et gacha-spill), 't|<hva>|<naar>', 'rekke', 'lengst' og 'kort' (se linjetall.js), 'coins', 'jobb', 'vent', 'sanger', 'cpu' og 'gpu'.
+// Uten feltet vises de fire fra Torn når Torn er koblet til. En tom liste betyr at du har tatt bort alle.
+const TPMAKS=5,TPTN=['tn:e','tn:n','tn:h','tn:l'],TPTORN=[...TPTN,'tn:reise','tn:ro','tn:penger'],TPFAST=['rekke','lengst','kort','coins','jobb','vent','sanger','cpu','gpu'];
+const tpGyldig=id=>typeof id==='string'&&(TPTORN.includes(id)||TPFAST.includes(id)||/^g:./s.test(id)||id.startsWith('t|')&&ltGyldig(id));
+const renskTopptall=s=>{if(s.topptall===undefined)return;if(Array.isArray(s.topptall))s.topptall=[...new Set(s.topptall.filter(tpGyldig))].slice(0,TPMAKS);else delete s.topptall};
+const tpTorn=()=>TNKLAR&&(!!tnHar||tnVent()),tpAlle=()=>Array.isArray(store.topptall)?[...new Set(store.topptall.filter(tpGyldig))].slice(0,TPMAKS):tpTorn()?TPTN:[];
+// Et spill som slås sammen med et annet, bytter navn her, og et som slettes, går ut.
+const tpBytt=(s,g,n)=>{if(Array.isArray(s.topptall))s.topptall=[...new Set(s.topptall.map(x=>x==='g:'+g?'g:'+n:x))]},tpSlett=(s,N)=>{if(!Array.isArray(s.topptall))return;const L=new Set(N.map(likt));s.topptall=s.topptall.filter(x=>!String(x).startsWith('g:')||!L.has(likt(x.slice(2))))};
+let tpApen=false,tpMinne=new Map;
+/* ---------- Tallene ---------- */
+// Tallene fra Torn regnes fram fra det siste svaret, så ingenting spørres herfra. Får MAYA ikke svar, står tallene fra det siste svaret i grått, og før det første svaret står det en strek i stedet for 0.
+function tpTornTall(k){
+  const B=TNBAR.find(b=>b[0]===k),n=B?B[1]:{reise:'Travel',ro:'Cooldowns',penger:'Money'}[k],i=ic(B?B[2]:{reise:'map-pin',ro:'timer',penger:'coins'}[k]),f=B?B[3]:'',nå=Date.now(),x={n,i,f,til:'#torn'};
+  if(!tpTorn())return null;if(!tnD)return{...x,v:'–',graa:true,s:tnFeil?TNFEIL[tnFeil]||'':'Waiting for Torn'};
+  const graa=!!tnFeil||nå-tnSist>9e5,E=tnEst(tnD,graa?tnSist:nå),sist=graa?`Last from Torn ${nå-tnSist<864e5?'at ':''}${nå-tnSist<864e5?klok(tnSist):nearT(tnSist)}`:'';
+  if(B){const b=E.B[k];return b?{...x,graa,v:nf(b.c),m:nf(b.m),p:b.m?Math.min(100,b.c/b.m*100):0,s:sist||(b.c>=b.m?b.c>b.m?'Above full':'Full':b.full<Infinity?tnFull(b.full,nå):'')}:null}
+  if(k==='penger')return tnD.p?{...x,graa,v:'$'+nf(tnD.p.w),s:sist}:null;
+  if(k==='reise')return tnD.r?{...x,graa,v:E.flyr?E.sted==='Torn'?'Flying home':`To ${tnI(E.sted)}`:E.sted==='Torn'?'In Torn':`In ${tnI(E.sted)}`,s:sist||(E.flyr?`Lands at ${tnOm(E.an,nå)}`:'')}:null;
+  if(!E.harC)return null;const C=[['d','Drug'],['b','Booster'],['m','Medical']].filter(([c])=>E.C[c]>0);
+  return{...x,graa,v:C.length?fl(C.length,'cooldown'):'No cooldowns',s:sist||C.map(([c,t])=>`${t} ${dur(Math.max(1,E.C[c]/60))}`).join(', ')};
+}
+// {n: navnet, v: tallet, i: ikonet, til: siden, f: fargeklassen, m: taket, p: hvor full, s: linjen under, graa}. null når det ikke finnes noe å vise.
+function tpLes(id){
+  if(id.startsWith('tn:'))return tpTornTall(id.slice(3));
+  if(id.startsWith('g:')){const n=id.slice(2),SK=skjulteNavn();if(SK.has(likt(n))||!gqSpill().includes(n))return null;const e=gqEnergi(n);if(!e)return null;return{n:`${esc(e.navn)}, ${esc(vis(n))}`,kort:esc(e.navn),i:ico(n),til:'#gacha',...(e.v===null?{v:'–',graa:true,s:'Type how much you have in Gacha'}:{v:nf(e.naa),m:nf(e.tak),p:e.tak?Math.min(100,e.naa/e.tak*100):0,s:e.naa>=e.tak?'Full':`Full ${e.full-Date.now()<864e5?'at '+klok(e.full):nearT(e.full)}`})}}
+  if(id==='coins'){if(utfSkjult('market'))return null;return{n:'Game Market coins',v:mtal(verdi(kurser())),i:ic('coins'),f:'bl',til:'#challenges/market'}}
+  if(id==='jobb'||id==='vent'){const n=(AINAA?.L||[]).filter(r=>aiKol(r)===id&&(id==='vent'||!ayFast(r))).length;return{n:id==='jobb'?'AI sessions working':'AI waiting for you',v:id==='jobb'?`${n} working`:`${n} waiting`,i:ic(id==='jobb'?'sparkles':'hand'),f:id==='jobb'?'li':'or',til:'#ai'}}
+  if(id==='sanger')return{n:'Songs today',v:nf(lyDag(key(Date.now())).length),i:ic('music'),f:'li',til:'#musikk'};
+  if(id==='cpu'||id==='gpu'){const v=id==='cpu'?perf?.c:perf?.g;return{n:id==='cpu'?'Processor':'Graphics card',v:Number.isFinite(v)?`${Math.round(v)}%`:'–',i:ic(id==='cpu'?'cpu':'gauge'),f:'tu',til:'#pc-tid',graa:!Number.isFinite(v)}}
+  const x=ltLes(id);return x&&{...x,f:{rekke:'or',lengst:'bl',kort:'li'}[id]||'bl'};
+}
+// Tallene om spill og penger regnes ut høyst hvert tiende sekund, og sjeldnere mens et spill er foran, som i linjen nederst.
+function tpTall(id){if(/^(tn:|cpu|gpu|jobb|vent)/.test(id))return tpLes(id);const nå=Date.now(),g=tpMinne.get(id);if(g&&g.s===store&&nå>=g.t&&nå-g.t<(playing()?6e4:1e4))return g.x;const x=tpLes(id);tpMinne.set(id,{t:nå,s:store,x});return x}
+/* ---------- Ved siden av logoen ---------- */
+const tpNavn=x=>`${x.n}: ${x.v==='–'?'no number yet':x.v}${x.m?` of ${x.m}`:''}${x.graa&&x.s?`. ${x.s}`:''}`,tpStrek=x=>x.p===undefined?'':`<u><i style="width:${x.p.toFixed(1)}%"></i></u>`;
+const tpKnapp=(id,x)=>`<button class="tpk ${x.f||''} ${x.graa?'graa':''}" data-do="tpvis" data-id="${esc(id)}" data-nk="tp${esc(id)}" aria-haspopup="dialog" aria-expanded="${tpApen===id}" aria-label="${tpNavn(x)}">${x.i}<b>${x.v}</b>${tpStrek(x)}</button>`;
+const tpRing=(id,x)=>`<button class="tpr ${x.f||''} ${x.graa?'graa':''}" data-do="tpvis" data-id="${esc(id)}" data-nk="tpring" aria-haspopup="dialog" aria-expanded="${!!tpApen}" aria-label="${tpNavn(x)}. Show all" style="--p:${(x.p??0).toFixed(1)}%"><span>${x.i}</span></button>`;
+function tpPanel(L){
+  const torn=L.some(([id])=>id.startsWith('tn:'));
+  return`<div class="tpl">${L.map(([id,x])=>`<a href="${x.til}" class="${x.f||''} ${x.graa?'graa':''}" data-do="tpgaa" data-id="${esc(id)}" data-nk="tl${esc(id)}">${x.i}<b>${x.n}</b><strong>${x.v}${x.m?` <span>/ ${x.m}</span>`:''}</strong>${tpStrek(x)}${x.s?`<small>${x.s}</small>`:''}</a>`).join('')}</div><div class="tpf"><button class="bt" data-do="tpvelg" data-nk="tpvelg">${ic('sliders')}Change numbers</button>${torn?'<a class="bt" href="#torn" data-do="tpgaa" data-nk="tptorn">Open Torn</a>':''}</div>`;
+}
+function tegnTopptall(){
+  const e=$('tpt'),A=loaded||demo?tpAlle():[],L=A.map(id=>[id,tpTall(id)]).filter(x=>x[1]),mob=menyForm()==='mob';
+  // Er Torn valgt, men ikke koblet til, står veien dit i stedet for tallene.
+  const uten=Array.isArray(store.topptall)&&TNKLAR&&!tpTorn()&&own&&tnHar===false&&A.some(id=>id.startsWith('tn:'))&&!mob;
+  if(!L.length)tpApen=false;
+  menySett(e,L.length||uten?`<div class="tpp">${mob?tpRing(...L[0]):(uten?`<button class="tpk" data-do="tnkoble" data-nk="tpkoble">${ic('swords')}<b>Connect Torn</b></button>`:'')+L.map(x=>tpKnapp(...x)).join('')}</div>${L.length?`<div class="tpv" role="dialog" aria-label="Numbers at the top" ${tpApen?'':'hidden'}>${tpApen?tpPanel(L):''}</div>`:''}`:'');
+  e.hidden=!(L.length||uten);tpPlass();
+}
+// De som ikke får plass før søkefeltet, brytes ned på en linje som ikke synes, og er da ikke til å nå med tastaturet heller. På smal skjerm går navnet på siden foran ringen.
+function tpPlass(){
+  const e=$('tpt'),P=e.querySelector('.tpp');if(!P||e.hidden)return;const s=$('sf'),mob=menyForm()==='mob';e.classList.remove('uplass');P.classList.remove('bareikon');
+  if(mob){P.style.maxWidth='';const n=document.querySelector('#mobk .el');if(n&&n.scrollWidth>n.clientWidth&&!tpApen)e.classList.add('uplass');return}
+  P.style.maxWidth='';if(!s.classList.contains('stor')&&!sokVed)$('q').placeholder=sokTom();if(!s.classList.contains('stor'))P.style.maxWidth=Math.max(0,s.getBoundingClientRect().left-P.getBoundingClientRect().left-14)+'px';
+  const K=[...P.children],bredde=P.clientWidth;
+  // Er det ikke plass til det første tallet, står bare ikonet, så veien til panelet er der.
+  if(K[0].offsetWidth>bredde+1)P.classList.add('bareikon');for(const b of K)b.inert=b.offsetTop>K[0].offsetTop;if(K[0].offsetWidth>bredde+1){e.classList.add('uplass');K[0].inert=true}
+}
+addEventListener('resize',()=>{if(loaded||demo){tegnTopptall()}});document.fonts?.ready.then(()=>tpPlass());
+function tpLukk(fokus){if(!tpApen)return;const id=tpApen;tpApen=false;tegnTopptall();if(fokus)($('tpt').querySelector(`[data-nk="tp${CSS.escape(id)}"]`)||$('tpt').querySelector('button'))?.focus()}
+document.addEventListener('click',e=>{if(tpApen&&e.target.isConnected&&!e.target.closest('#tpt'))tpLukk()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tpApen&&!document.querySelector('dialog[open]')){e.stopImmediatePropagation();tpLukk(true)}},true);
+document.addEventListener('contextmenu',e=>{if(!e.target.closest?.('#tpt .tpk,#tpt .tpr'))return;e.preventDefault();e.stopImmediatePropagation();tpVelger()},true);
+/* ---------- Velgeren ---------- */
+// Et skjult spill nevnes ikke i velgeren, men beholder plassen sin til det vises igjen.
+let tpValg=[],tpGjemt=[],tpDrar='';
+const tpGrupper=()=>[['Torn',tpTorn()?TPTORN.filter(id=>!['tn:penger','tn:reise','tn:ro'].includes(id)||!tnD||tpLes(id)):[]],['Games',['t|c:Spill|d0','rekke','lengst',...gqSpill().map(n=>'g:'+n),'kort','coins']],['Everything else',['jobb','vent','sanger','t||d0','cpu','gpu']]];
+const TPNAVN={kort:'Next card',coins:'Game Market coins','tn:reise':'Travel','tn:ro':'Cooldowns','tn:penger':'Money'},tpHva=(id,x)=>TPNAVN[id]||x.n;
+function tpVelger(){
+  if(demo&&own)return;tpLukk();vLukk();const SK=skjulteNavn(),G=id=>id.startsWith('g:')&&SK.has(likt(id.slice(2)));tpValg=tpAlle().filter(id=>!G(id));tpGjemt=tpAlle().filter(G);$('dlg').innerHTML='<div class="f tpb"><h2>Numbers at the top</h2><div id="tpb"></div><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="tpferdig">Done</button></div></div>';tpTegn();if(!$('dlg').open)$('dlg').showModal();
+}
+function tpTegn(){
+  const e=$('tpb');if(!e)return;const full=tpValg.length>=TPMAKS,brikke=id=>{const x=tpLes(id),n=x?tpHva(id,x):id.startsWith('tn:')?TNBAR.find(b=>'tn:'+b[0]===id)?.[1]||TPNAVN[id]:TPNAVN[id]||'';
+    // Et tall som ikke finnes nå, for eksempel fordi Torn ikke er koblet til, kan fortsatt tas bort.
+    return`<span class="tpc ${x?.f||''}" draggable="true" data-tpc="${esc(id)}" data-nk="c${esc(id)}"><button data-do="tpflytt" data-id="${esc(id)}" data-nk="f${esc(id)}" data-tip="Drag to change the order, or use the arrow keys" aria-label="${n}. Use the arrow keys to move it">${x?.i||ic(id.startsWith('tn:')?'swords':'timer')}<b>${x?x.v:n||'Not here now'}</b></button><button data-do="tpbort" data-id="${esc(id)}" data-nk="x${esc(id)}" aria-label="Remove ${n||'it'}">${ic('x')}</button></span>`};
+  const rad=id=>{const x=tpLes(id);if(!x)return'';const paa=tpValg.includes(id);return`<label class="${x.f||''} ${!paa&&full?'av':''}">${x.i}<span>${tpHva(id,x)}</span><input type="checkbox" data-tpv="${esc(id)}" data-nk="v${esc(id)}" ${paa?'checked':''} ${!paa&&full?'disabled':''}></label>`};
+  menySett(e,`<div class="tpo" aria-label="In this order">${tpValg.map(brikke).join('')||'<span class="m">Nothing at the top</span>'}</div>${full?'<p class="m">Five at most. Take one out to add another</p>':''}<div class="tpg">${tpGrupper().map(([t,L])=>`<div><h3>${t}</h3>${L.map(rad).join('')||(t==='Torn'?own&&TNKLAR?'<button class="bt" data-do="tnkoble">Connect Torn</button>':'<p class="m">Available in the app on your PC</p>':'')}</div>`).join('')}</div>`);
+  for(const i of e.querySelectorAll('[data-tpv]'))i.checked=tpValg.includes(i.dataset.tpv);
+}
+const tpFlytt=(id,til)=>{const L=tpValg.filter(x=>x!==id);L.splice(Math.max(0,Math.min(L.length,til)),0,id);tpValg=L;tpTegn()};
+document.addEventListener('change',e=>{const id=e.target.dataset?.tpv;if(!id)return;tpValg=e.target.checked?tpValg.length<TPMAKS&&!tpValg.includes(id)?[...tpValg,id]:tpValg:tpValg.filter(x=>x!==id);tpTegn()});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-do=tpflytt]');if(!b||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const id=b.dataset.id;tpFlytt(id,tpValg.indexOf(id)+(e.key==='ArrowLeft'?-1:1));document.querySelector(`#tpb [data-nk="f${CSS.escape(id)}"]`)?.focus()});
+document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-tpc]');if(!k)return;tpDrar=k.dataset.tpc;drar='tpt';e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');k.classList.add('drar')});
+const tpHer=e=>{const k=tpDrar&&e.target.closest?.('[data-tpc]');if(!k||k.dataset.tpc===tpDrar)return null;const r=k.getBoundingClientRect();return{k,etter:e.clientX>r.x+r.width/2}},tpRydd=()=>document.querySelectorAll('.tpc').forEach(x=>x.classList.remove('drar','tpfor','tpetter'));
+document.addEventListener('dragover',e=>{if(!tpDrar)return;const h=tpHer(e);document.querySelectorAll('.tpc').forEach(x=>x.classList.remove('tpfor','tpetter'));if(h){e.preventDefault();h.k.classList.add(h.etter?'tpetter':'tpfor')}});
+document.addEventListener('drop',e=>{const h=tpHer(e),id=tpDrar;if(!h)return;e.preventDefault();tpDrar=drar='';tpRydd();tpFlytt(id,tpValg.filter(x=>x!==id).indexOf(h.k.dataset.tpc)+(h.etter?1:0))});
+document.addEventListener('dragend',()=>{if(tpDrar){tpDrar=drar='';tpRydd()}});
+const TPDO={tpvis:id=>{if(tpApen)return tpApen===id||menyForm()==='mob'?tpLukk():(tpApen=id,tegnTopptall());vLukk();brkLukk();tpApen=id;tegnTopptall()},
+  tpgaa:id=>{const x=id&&tpLes(id),til=x?x.til:'#torn';tpLukk();if(til==='#challenges/market')return RAMDO.stitil('challenges/market');location.hash=til},
+  tpvelg:tpVelger,tpflytt:()=>{},tpbort:id=>{tpValg=tpValg.filter(x=>x!==id);tpTegn()},
+  tpferdig:()=>{store.topptall=[...tpValg,...tpGjemt].slice(0,TPMAKS);tpMinne.clear();if(loaded)save();$('dlg').close();draw()}};
