@@ -4,7 +4,7 @@ const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');c
 const LOR=+new Date('2026-12-26T21:20:00+01:00'),MAN=+new Date('2026-12-28T12:00:00+01:00');
 let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).slice(0,500))},errs=[];
 const N=['Minecraft','Counter-Strike 2','Valheim','Rocket League','Hades II','Factorio'],apps=(L=N)=>Object.fromEntries(L.map(n=>[n,{c:'Spill'}]));
-const data=(days,o={})=>({v:1,imported:true,hide:[],off:false,links:[],sess:[],apps:apps(),days:Object.fromEntries(Object.entries(days).map(([d,a])=>[d,{a,h:Array(24).fill(0),ai:[]}])),...o});
+const data=(days,o={})=>({v:1,imported:true,hide:[],off:false,links:[],sess:[],apps:apps(),days:Object.fromEntries(Object.entries(days).map(([d,a])=>[d,{a,h:Array(24).fill(0),ai:[]}])),utf:{r:[],av:[],v:1},...o});
 // Alle seks spillene er spilt lenge før, så de kan velges.
 const FOR={'2026-10-01':Object.fromEntries(N.map((n,i)=>[n,60+i]))};
 (async()=>{const b=await chromium.launch();

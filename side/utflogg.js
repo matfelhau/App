@@ -16,6 +16,8 @@ let ulSist=0,ulMin=null;
 const ulFerdig=nå=>gameSess().filter(x=>!pagar(x)&&nå-x.e>=GAP);
 function utflogg(nå=Date.now()){
   if(demo||!loaded||nå-ulSist<6e4&&nå>=ulSist)return;ulSist=nå;const i=key(nå),l=liga();
+  // Ukene i Fantasy gjøres opp her, for ingen side gjør det mens den er lagt bort. Litt etter midnatt, så minuttene fra søndag er kommet.
+  if(fDag(store.fantasy?.uke)&&store.fantasy.uke<mandag(nå-GAP))fantasy();
   if(l&&!has(store.ligpar||{},i)){(store.ligpar||={})[i]=ulPar(l.lag.filter(n=>catOf(n)!==HIDE),i);dirty=true}
   const v=playing()?.n||'',r=reise(veVei().m),R=l?stilling(l,l.uke).filter(x=>x.min>=1).map(x=>x.n):[],F=ulFerdig(nå),ny=!ulMin||ulMin.for_!==store,m=ny?{for_:store,F:new Set(F.map(x=>x.n+'|'+x.s)),pris:null}:ulMin;
   if(!ny){
