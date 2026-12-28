@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:59:39Z",
+ "updated": "2026-12-28T22:10:22Z",
  "teams": [
   {
    "id": "development",
@@ -365,10 +365,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Comparing the Game Market graph with real stocks",
-   "updated": "2026-12-28T21:53:10Z",
-   "next": "Coins you earn while you play",
+   "doing": "Pay in Game Market, waiting for an answer; watching prices after midnight",
+   "updated": "2026-12-28T22:10:21Z",
    "log": [
+    [
+     "working",
+     "Comparing the Game Market graph with real stocks",
+     "2026-12-28T21:53:10Z"
+    ],
     [
      "idle",
      "For you on the AI page is ready for testing",
@@ -413,11 +417,6 @@
      "working",
      "Trying the new share prices together with the safer saving",
      "2026-12-28T17:51:33Z"
-    ],
-    [
-     "waiting",
-     "Game Market: games left open now move the share price a little. Waiting for review",
-     "2026-12-28T17:46:21Z"
     ]
    ]
   },
