@@ -19,9 +19,13 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
     for(const x of ny)b.T[+x.number]=[tekst(x.user?.login,60),kort(x.body)];
     L=[...L.filter(x=>!x.lukket).sort((p,q)=>q.nr-p.nr).slice(0,200),...L.filter(x=>x.lukket).sort((p,q)=>q.endret-p.endret).slice(0,60)];const med=new Map(L.map(x=>[String(x.nr),x]));
     // Svarene i alle sakene kommer i ett kall. Går det galt, står sakene der likevel, og svarene hentes når en sak åpnes.
-    if(ny.some(x=>x.comments>0))try{for(let s=1;s<=(b.ks?1:3);s++){const K=liste(await nettJson(VERT,`${V}/comments?sort=updated&direction=desc&per_page=100${b.ks?`&since=${new Date(b.ks).toISOString()}`:''}&page=${s}`));
+    // Antallet svar er uendret ved redigering. Husk også mislykkede hentinger
+    // når neste liste bare inneholder saker som er endret siden sist.
+    const vent=new Set([...liste(b.vent),...ny.map(x=>+x.number)].filter(n=>med.get(String(n))?.n>0));
+    if(vent.size)try{for(let s=1;s<=(b.ks?1:3);s++){const K=liste(await nettJson(VERT,`${V}/comments?sort=updated&direction=desc&per_page=100${b.ks?`&since=${new Date(b.ks).toISOString()}`:''}&page=${s}`));
       for(const c of K){const n=/\/issues\/(\d+)$/.exec(c?.issue_url)?.[1];b.sist=Math.max(b.sist||0,tid(c?.created_at));if(n&&med.has(n)&&c.id>0)(b.K[n]||={})[c.id]=svar(c)}
-      b.nyks=Math.max(b.nyks||0,...K.map(c=>tid(c?.updated_at)));if(K.length<100||L.every(x=>nok(b,x)))break}b.ks=b.nyks||b.ks}catch{}delete b.nyks;
+      b.nyks=Math.max(b.nyks||0,...K.map(c=>tid(c?.updated_at)));if(K.length<100||L.every(x=>nok(b,x)))break}b.ks=b.nyks||b.ks;vent.clear()}catch{}delete b.nyks;
+    b.vent=[...vent];
     for(const x of L)if(Object.keys(b.K[x.nr]||{}).length>x.n)delete b.K[x.nr]; // et svar er slettet
     for(const F of[b.T,b.K])for(const n in F)if(!med.has(n))delete F[n];
     const y={t:nå(),r:tekst(r,140),L,mer:b.mer||0,sist:b.sist||0};b.t=nå();hode()[k]=y;lager()[k]=b;H=siste(H,20);B=siste(B,8);skriv(LISTE,H);skriv(TEKST,B);return JSON.stringify(y);
@@ -29,9 +33,9 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
   const aisaker=async t=>{const[r,ny]=t.split('|');if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase(),x=hode()[k];if(!ny||spiller())return x?JSON.stringify(x):'null';if(x&&nå()-x.t<3e5)return JSON.stringify(x);if(!gaar.has(k))gaar.set(k,hent(r,k).finally(()=>gaar.delete(k)));return gaar.get(k)};
   // Med «|lager» svares det bare med det som er hentet fra før. hel sier om alle svarene er med.
   const aisak=async t=>{const m=/^(.+)#(\d{1,7})(\|lager)?$/.exec(t);if(!m||!REP.test(m[1]))throw Error('EINVAL: issue');const k=m[1].toLowerCase(),n=String(+m[2]),b=lager()[k],x=hode()[k]?.L.find(x=>x.nr===+n),T=b?.T?.[n];
-    if(x&&T){const K=Object.values(b.K?.[n]||{}).sort((p,q)=>p[1]-q[1]),hel=K.length>=Math.min(100,x.n);if(hel||m[3])return JSON.stringify({nr:x.nr,t:x.t,lukket:x.lukket,av:T[0],laget:x.laget,b:T[1],K:K.slice(0,100),n:x.n,hel})}
+    if(x&&T){const K=Object.values(b.K?.[n]||{}).sort((p,q)=>p[1]-q[1]),hel=!liste(b.vent).includes(x.nr)&&K.length>=Math.min(100,x.n);if(hel||m[3])return JSON.stringify({nr:x.nr,t:x.t,lukket:x.lukket,av:T[0],laget:x.laget,b:T[1],K:K.slice(0,100),n:x.n,hel})}
     if(m[3])return'null';if(spiller())throw Error('EBUSY');const V=`/repos/${m[1]}/issues/${n}`,q=await nettJson(VERT,V),R=q.comments?liste(await nettJson(VERT,V+'/comments?per_page=100')):[];
-    if(x&&b){b.T[n]=[tekst(q.user?.login,60),kort(q.body)];b.K[n]=Object.fromEntries(R.filter(c=>c?.id>0).map(c=>[c.id,svar(c)]));try{skriv(TEKST,B)}catch{}}
+    if(x&&b){b.vent=liste(b.vent).filter(nr=>nr!==x.nr);b.T[n]=[tekst(q.user?.login,60),kort(q.body)];b.K[n]=Object.fromEntries(R.filter(c=>c?.id>0).map(c=>[c.id,svar(c)]));try{skriv(TEKST,B)}catch{}}
     return JSON.stringify({nr:+n,t:tekst(q.title,250),lukket:q.state==='closed',av:tekst(q.user?.login,60),laget:tid(q.created_at),b:kort(q.body),K:R.map(svar),n:+q.comments||0,hel:true})};
   // Teamene som jobber på MAYA i skyen. De skriver selv en kort status i en åpen fil, og den leses høyst hvert femte minutt. Bare ren tekst og kjente tilstander slipper gjennom.
   // Neste steg, utgaven, når det ble spurt om et svar, og de forrige meldingene. Alt er valgfritt.
