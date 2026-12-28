@@ -5,7 +5,7 @@ on:
     branches: ['claude/project-thread-h4btm9']
     paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: 6b58963ac98462f9d49acc91e6d8fc9a46cffe84 }
+env: { NY: 1a469330727fe3f0a2771915eaadb23fc607e2c9 }
 jobs:
   prove:
     runs-on: windows-latest
@@ -27,6 +27,12 @@ jobs:
       - if: matrix.del == 'slettlaas'
         shell: bash
         run: ny/program/node_modules/electron/dist/electron.exe p/program/slettlaas-app-test.js "$PWD/ny/program/src/opptak.js" | cat; exit ${PIPESTATUS[0]}
+      # Redningen av ødelagte biter med den samme FFmpeg-utgaven som MAYA henter, og at motoren får vite når et spill er slutt.
+      - if: matrix.del == 'redde'
+        shell: bash
+        run: |
+          curl -sSfLo ff.zip "$(grep -oE 'https://github.com/GyanD/[^'"'"']+zip' ny/program/src/opptak.js | head -1)" && unzip -qj ff.zip '*/bin/ffmpeg.exe' -d ff
+          node ny/program/reddeopptak-test.js "$(cygpath -m "$PWD/ff/ffmpeg.exe")" && node ny/program/motor-test.js
       - if: matrix.del == 'laas'
         run: node p/program/laas-app-test.js ny/program
       # Kopien i hele appen mens et antivirus holder på filene.
