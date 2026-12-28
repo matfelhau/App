@@ -21,3 +21,4 @@ for(const [navn,t,u] of [['Claude','c','x'],['ChatGPT','x','c']]){
   a.equal(lesIgjen(43260,tid+60000),true);a.deepEqual(store.aifor.d[k].akt[id],[43200,43260]);a.equal(store.aifor.d[k].ak[id][2],tid);
 }
 console.log('OK: begge verktøy, gamle og nye målinger, historikk og første arbeidstid etter sletting.');
+process.exit(0); // side/ailogg.js har en klokke som ellers ville holdt prøven i gang
