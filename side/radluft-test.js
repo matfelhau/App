@@ -9,7 +9,7 @@ const UTENOM=/^(\.mb button|\.cse button|\.gl2|\.fan|\.ftom|\.ktom|\.kpk|\.kfp|\
 const STED={'.okx:hover':'.ud .okx:hover','.mgl label:hover':'dialog form .mgl label:hover'};
 const data=()=>{const N=['Alfa','Beta','Gamma'],P=['Kode','Nett','Prat'],days={},sess=[];for(let k=0;k<45;k++){const d=dag(k),h=Array(24).fill(0);h[19]=60;h[20]=50;days[d]={a:{[N[k%3]]:60+k*3%50,[N[(k+1)%3]]:20,Kode:k%2?25:130,Nett:k%2?110:12,Prat:15},h,ai:[]};sess.push({n:N[(k+1)%3],s:kl(d,'18:00'),e:kl(d,'18:20'),m:20},{n:N[k%3],s:kl(d,'19:00'),e:kl(d,'19:00')+(60+k*3%50)*6e4,m:60+k*3%50})}
  return{v:1,imported:true,hide:[],off:false,links:[],sess:sess.sort((a,b)=>a.s-b.s),apps:{...Object.fromEntries(N.map(n=>[n,{c:'Spill'}])),Kode:{c:'Lage'},Nett:{c:'Nett'},Prat:{c:'Prat'}},days}};
-(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1400,height:2600},locale:'nb-NO',timezoneId:'Europe/Oslo',reducedMotion:'reduce'})).newPage();p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1400,height:2600},locale:'nb-NO',timezoneId:'Europe/Oslo',reducedMotion:'reduce'})).newPage();p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);p.setDefaultNavigationTimeout(9e4);
 await p.addInitScript(`(${mock})(${JSON.stringify({[FIL]:JSON.stringify(data())})})`);require('./testhjelp.js').rolig(p);await p.clock.install({time:NU});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(300);await p.evaluate(()=>document.getElementById('tb').click());await p.clock.runFor(200);
 // Hvor langt ut bakgrunnen går, og hvor innholdet begynner og slutter. En skygge uten uskarphet regnes med.
 await p.evaluate(()=>{window.__luft=e=>{

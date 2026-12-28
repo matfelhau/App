@@ -1,0 +1,50 @@
+// Game Market: konkurs, og tilbake på børsen med nye eiere. Kjør etter build.py: node side/konkurs-test.js
+const fs=require('fs'),K0=fs.readFileSync(__dirname+'/borskurs-test.js','utf8'),i=K0.indexOf('\nawait Promise.all([\n')+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+// Hjelpen og slutten er de samme som i borskurs-test.js, med en egen kopi av siden.
+const tekst=K0.slice(0,i).replaceAll('borskurs-side.html','konkurs-side.html').replace('window.__b={','window.__b={ut:f=>eval(f),')+String.raw`
+const ut=(p,f)=>p.evaluate(f=>__b.ut(f),f),t=k=>kl(dag(k),'12:00'),T=(n,f)=>ut(n,'(()=>{const K=kurser(),P=g=>K.get(g).at(-1);'+f+'})()');
+// Alfa spilles alltid, Beta slutter for 90 dager siden, Gamma slutter for 45, Test er bare prøvd, og Delta slutter for 100 og kommer tilbake i dag.
+const D=(n=160,mer={})=>D0(n,k=>({Alfa:60,Beta:k>90?80:0,Gamma:k>45?80:0,Test:k===110?20:0,Delta:k>100?40:k===0?(mer.Delta??30):0,...(mer.f?mer.f(k):{})})),B=['Alfa','Beta','Gamma','Test','Delta'],
+ o={apps:sp(...B),hvile:dag(159),nykurs:{d:dag(155),f:'q',m:dag(150),o:dag(150),kd:dag(150)},ldr:{t:dag(140),p:1,m:dag(0).slice(0,7),r:t(140)},mynt:{d:dag(150),u:{}},market:[[t(120),'Beta',4,20],[t(119),'Alfa',2,20],[t(118),'Delta',3,20],[t(60),'Gamma',5,30]]};
+const Ny=x=>JSON.parse(JSON.stringify(x));
+await Promise.all([
+async()=>{ // Konkursen: hvem som går, hvem som er i fare, og pengene
+  const p=await side(data(D(),Ny(o)));await ut(p,'knSist=0;knSjekk();1');
+  const r=await T(p,'return{b:Object.fromEntries("Alfa Beta Gamma Test Delta".split(" ").map(g=>[g,[knBorte(K,g),!!knFare(K,g),P(g),eier(g)]])),x:handler().filter(h=>h[4]?.[0]==="x"),kn:store.nykurs.kn,v:store.varsler.filter(v=>/konkurs|fare/.test(v.id)).map(v=>v.id+v.T+v.s),nan:[...K].some(([,P])=>P.some(x=>!Number.isFinite(x)))}');
+  ok('det som brukes, står',!r.b.Alfa[0]&&!r.b.Alfa[1]&&r.b.Alfa[3]>=2,r.b.Alfa);ok('det som aldri brukes, er borte, og andelene er tapt',r.b.Beta[0]&&r.b.Beta[2]===0&&r.b.Beta[3]===0,r.b.Beta);ok('testen gikk før det store',r.b.Test[0]&&r.kn.Test[0]<r.kn.Beta[0],r.kn);
+  ok('45 dager uten bruk er i fare, men ikke borte',r.b.Gamma[1]&&!r.b.Gamma[0]&&r.b.Gamma[3]>=5,r.b.Gamma);ok('to rader for det du eide, begge til 0',r.x.length===2&&r.x.every(h=>h[3]===0&&h[2]<0),r.x);ok('varsler om begge deler',r.v.some(x=>/Beta went bankrupt/.test(x))&&r.v.some(x=>/Gamma may go bankruptPlay it or sell/.test(x)),r.v);ok('ingen ødelagte tall',!r.nan);
+  ok('Delta er tilbake på 20 uten gamle eiere',!r.b.Delta[0]&&Math.abs(r.b.Delta[2]-20)<2&&r.b.Delta[3]===0,r.b.Delta);
+  const f=await ut(p,'JSON.stringify([store.market.filter(h=>h[4]?.[0]!=="u"),store.nykurs.kn,store.varsler.length])');await ut(p,'knSist=0;knSjekk();knSist=0;knSjekk();1');ok('aldri to ganger',f===await ut(p,'JSON.stringify([store.market.filter(h=>h[4]?.[0]!=="u"),store.nykurs.kn,store.varsler.length])'));
+  const u=await T(p,'const før=ubrukt();return[før,verdi(K),add([...new Set(handler().map(h=>h[1]))].map(g=>eier(g)*naa(K,g)))]');ok('ingen får pengene tilbake',Math.abs(u[1]-u[0]-u[2])<1e-6,u);
+  const a=await T(p,'return K.ldr.map(o=>[[...o.E.keys()],o.N.filter(h=>h[3]===0).length,o.V.at(-1),o.N.every((h,i,N)=>!i||h[0]>=N[i-1][0])])');ok('de andre eier ikke det som er borte',a.every(x=>!x[0].includes('Beta')&&!x[0].includes('Test')),a.map(x=>x[0]));ok('og taper det de hadde',a.some(x=>x[1]>0)&&a.every(x=>Number.isFinite(x[2])&&x[2]>=0),a);ok('handlene deres står i rekkefølge',a.every(x=>x[3]));
+  // Etter gjenåpning og fra en kopi er alt likt.
+  const m=await ut(p,'JSON.stringify([...kurser()].map(([g,P])=>[g,P.slice(0,-1)]))'),s=JSON.parse(await ut(p,'JSON.stringify(store)')),q=await side(s);await ut(q,'knSist=0;knSjekk();1');const m2=await ut(q,'JSON.stringify([...kurser()].map(([g,P])=>[g,P.slice(0,-1)]))'),f2=await ut(q,'JSON.stringify([store.market.filter(h=>h[4]?.[0]!=="u"),store.nykurs.kn,store.varsler.length])');ok('prisene er like etter gjenåpning',m===m2,JSON.parse(m).filter((x,i)=>JSON.stringify(x)!==JSON.stringify(JSON.parse(m2)[i])).map((x)=>x[0]));ok('og handlene',f.slice(0,f.lastIndexOf(','))===f2.slice(0,f2.lastIndexOf(',')),[f,f2]);await q.context().close();
+  // Låsen gjelder også når timene endres etterpå.
+  s.days[dag(60)].a.Beta=300;const q2=await side(s);ok('en konkurs flytter seg ikke når timene endres',await T(q2,'return key(dayAt(K.get("Beta").length-1-K.kon.get("Beta")[0][0]))')===r.kn.Beta[0]);await q2.context().close();
+  await ut(p,"fane='market';mvis='t';aksje='Gamma';location.hash='challenges';draw();1");await fort(p);const h=await p.evaluate(()=>document.querySelector('#view').innerText);ok('siden: advarsel, merke, borte og tilbake',/At risk of going bankrupt/.test(h)&&!/around/.test(h)&&/At risk/.test(h)&&/Bankrupt/.test(h)&&/Back on the market, with new owners/.test(h),h.slice(0,900));ok('det som er borte, er ikke i listen',await p.evaluate(()=>![...document.querySelectorAll('.bsta tbody tr')].some(r=>/Beta|Test/.test(r.innerText))));
+  ok('det går ikke an å kjøpe det som er borte',await T(p,'return handle("Beta",1,K)')===false);
+  for(const v of['p','x','l','c','f']){await ut(p,"mvis='"+v+"';draw();1");await fort(p);ok('siden '+v+' har ingen ødelagte tall',!/NaN|Infinity|undefined/.test(await p.evaluate(()=>document.querySelector('#view').innerText)))}await p.context().close()},
+async()=>{ // Lysene og linjen, på alle tidsvalgene
+  const p=await side(data(D(),Ny(o)));await ut(p,'knSist=0;knSjekk();1');
+  const r=await T(p,'const R={};for(const g of ["Alfa","Gamma","Beta","Delta"])for(const v of "xfhdwma"){bsV=v;aksje=g;bsFri=null;const h=bsFelt(K,g),X="xf".includes(v)?null:bsRegn(K,g,bsRom(K,g));R[g+v]=[/NaN|Infinity|undefined/.test(h),X&&X.map(x=>x&&[x.o,x.c,x.h,x.l]),/Not on the market/.test(h)]}return R');
+  ok('ingen ødelagte tall i noen graf',Object.values(r).every(x=>!x[0]),Object.keys(r).filter(k=>r[k][0]));
+  const L=r.Deltaa[1].filter(Boolean),fall=L.findIndex(x=>x[1]===0||x[0]>=19&&x[3]===0);ok('All: Delta faller til null og er tilbake på rundt 20',L.some(x=>x[3]===0)&&Math.abs(L.at(-1)[1]-20)<2,L.slice(-6));
+  const B=await T(p,'bsV="a";bsFri={a:40,b:0};const X=bsRegn(K,"Beta",bsRom(K,"Beta"));bsFri=null;return X.map(x=>x&&[x.o,x.c,x.h,x.l])'),z=B.findIndex(x=>x&&x[1]===0);ok('lyset ved konkursen går fra siste pris til null',z>0&&B[z][0]===B[z][2]&&Math.abs(B[z][0]-B[z-1][1])<.2&&B[z][0]>=1,[B[z-1],B[z]]);ok('og så er det tomt',B.slice(z+1).every(x=>x===null));
+  ok('Beta har ingen graf for i dag',['x','f','h','d'].every(v=>r['Beta'+v][2]));ok('et spill i fare faller i lysene',r.Gammam[1].at(-1)[1]<r.Gammam[1][0][0]*.5,r.Gammam[1].slice(-2));
+  const d=r.Deltad[1];ok('i dag: Delta begynner da det ble spilt',d.some(Boolean)&&d.filter(Boolean).every(x=>x[3]>15),d.filter(Boolean).slice(0,2));
+  for(const form of['lys','linje'])for(const v of'ma'){await ut(p,"blForm='"+form+"';fane='market';mvis='t';bsV='"+v+"';aksje='Delta';location.hash='challenges';draw();1");await fort(p);ok(form+' '+v+' tegnes',await p.evaluate(()=>[...document.querySelectorAll('#bsg svg path,#bsg svg rect')].length>0&&![...document.querySelectorAll('#bsg svg path')].some(e=>/NaN|undefined/.test(e.getAttribute('d')))))}
+  ok('linjen har et brudd der det var borte',await p.evaluate(()=>(document.querySelector('#bsg path.c').getAttribute('d').match(/M/g)||[]).length===2));
+  await ut(p,"aksje='';mvis='t';draw();1");await p.evaluate(()=>document.querySelector('.knb [data-do=knse][data-id=Beta]').click());await fort(p);ok('trykk på en konkurs viser grafen, uten handel',await p.evaluate(()=>/Bankrupt since/.test(document.querySelector('.bso').innerText)&&!document.querySelector('[data-do=mkjop]')));await p.context().close()},
+async()=>{ // Ti minutter redder, mindre gjør det ikke
+  const f=(k,m)=>D(160,{f:j=>j===k?{Gamma:m}:{}}),[a,b,c]=await Promise.all([side(data(f(5,10),Ny(o))),side(data(f(5,4),Ny(o))),side(data(D(),Ny(o)))]),g=p=>T(p,'return[!!knFare(K,"Gamma"),P("Gamma"),K.get("Gamma").at(-7)]'),[x,y,z]=await Promise.all([a,b,c].map(g));
+  ok('ti minutter redder',!x[0]&&x[1]>y[1],[x,y]);ok('fire minutter bremser bare litt',y[0]&&y[1]>z[1]&&y[2]===z[2],[y,z]);for(const p of[a,b,c])await p.context().close()},
+async()=>{ // Dagene før regelen står som de var, og den begynner av seg selv
+  const u=Ny(o);delete u.nykurs.kd;const v=Ny(o);v.nykurs.kd=dag(40);const[p,q]=await Promise.all([side(data(D(),u)),side(data(D(),v))]),P=x=>ut(x,'Object.fromEntries([...kurser()].map(([g,P])=>[g,P.slice(0,-41)]))'),[a,b]=await Promise.all([P(p),P(q)]);ok('gamle priser endres ikke',B.every(g=>a[g].every((x,i)=>Math.abs(x-b[g][i])<1e-9)));await fort(p);ok('begynner i natt',await ut(p,'store.nykurs.kd')===dag(0));ok('uten regelen er ingenting borte',await T(p,'return K.kon.size===0'));for(const x of[p,q])await x.context().close();
+  const w=Ny(o);w.nykurs.kd=7;w.nykurs.kn={Beta:'tull',Alfa:['x']};const r=await side(data(D(),w));ok('skadet tas bort',await ut(r,'store.nykurs.kd!==7&&!store.nykurs.kn'));await r.context().close()},
+async()=>{ // Fond og Company: det tapte kommer ikke tilbake med et spill som gjør det
+  const F=Ny(o);F.fond=[{id:'a',n:'Prøve',t:t(120),S:[{t:t(120),u:{Alfa:1,Delta:1}}]}];F.market.push([t(119),'fond:a',2,40]);const p=await side(data(D(),F)),r=await T(p,'return[P("fond:a"),P("Alfa"),fnBland(store.fond[0],K),K.get("fond:a").every(Number.isFinite)]');
+  ok('fondet har bare det som er igjen',Math.abs(r[0]-r[1])<1e-3&&r[2].length===1&&r[3],r);ok('indeksene er hele tall',await T(p,'return[...K].filter(([g])=>g.startsWith("ind:")).every(([,P])=>P.every(x=>x>0&&Number.isFinite(x)))'));
+  ok('hele børsen regnes uten feil',await T(p,'return cnBors(K,100).every(x=>Number.isFinite(x)&&x>=0)'));await p.context().close();
+  const n=await side(data(D(),Ny(o)));await ut(n,'knSist=0;knSjekk();nyttSpillnavn(store,"Beta","Bravo");1');ok('nytt navn tar låsen med',await ut(n,'!store.nykurs.kn.Beta&&store.nykurs.kn.Bravo.length===1'),await ut(n,'store.nykurs.kn'));await n.context().close()},
+`+K0.slice(K0.indexOf('].map(f=>f().catch(',i));
+new AsyncF('require','__dirname','process',tekst)(require,__dirname,process);
