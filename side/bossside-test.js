@@ -13,7 +13,14 @@ function eksempel(tilstand){
   const fra=mandag(Date.now());store.boss={id:'lag',fra,dager:0,lag,bytter:[],hist,liv:1400,igjen:868,sv:['musikk','kode'],topp:lag,fro:12,nr:1};
   const r=tom?null:{id:'lag',sv:halv?'kode':'musikk',lag,liv:1400,igjen:seier?0:halv?214:868,treff,hist};
   bossSist={s:store,u:fra,t:Date.now(),skjult:JSON.stringify([...skjulteNavn()]),r};
-  if(tilstand==='tom')store.apps={};
+  if(tilstand==='tom'){store.apps={};hist.length=0}
+  if(tilstand==='spill')cur={n:lag[0],s:Date.now()};
+  if(tilstand==='lag'){
+    for(let i=1;i<=16;i++)store.apps['Extra '+i]={c:'Spill'};
+    store.days[key(Date.now())]={a:{'Extra 7':90}};
+    store.boss.dager=7;
+    for(let i=1;i<=6;i++)treff.push({skade:2,slag:['Extra '+i,t(28)]});
+  }
   if(tilstand==='ny'){delete store.boss;store.days[key(Date.now())]={a:{'Game one':75}};bossSist=null}
   draw();
 }
@@ -30,9 +37,15 @@ function eksempel(tilstand){
       await p.evaluate(()=>window.eksempel('ny'));a.equal(await p.locator('.ukbossliv b').innerText(),'510');
       for(const w of [1440,1400,1000,900,640,420]){
         await p.setViewportSize({width:w,height:w===420?1500:1330});
-        for(const s of ['tom','venter','vanlig','halv','seier','lag']){
+        for(const s of ['tom','venter','spill','vanlig','halv','seier','lag']){
           await p.evaluate(s=>window.eksempel(s),s);
-          if(s==='lag')await p.click('[data-do=bosslag]');
+          if(s==='lag'){
+            a.match(await p.innerText('.ukbossh'),/Damage so far/);
+            a.equal(await p.locator('.ukbossr b').last().innerText(),'12');
+            await p.click('[data-do=bosslag]');
+          }
+          if(s==='spill')a.equal(await p.locator('[data-do=bosslag]').count(),0);
+          if(s==='venter')a.equal(await p.locator('.ukbosskort').count(),3);
           if(s==='tom'||s==='venter')a.match(await p.innerText('#view'),/first hour/);
           else if(s==='seier')a.equal(await p.locator('.ukbossfolie').count(),2);
           else{
@@ -45,7 +58,9 @@ function eksempel(tilstand){
           if(mappe&&([1440,1400,420].includes(w)||s==='vanlig'))await p.screenshot({path:mappe+'/'+tema+'-'+w+'-'+s+'.jpg',quality:88});
           if(s==='lag'){
             a.equal(await p.locator('.ukbossvalg input:checked').count(),3);
-            await p.locator('.ukbossvalg input:not(:checked)').first().check();a.ok(await p.locator('#dlg .bk').isDisabled());
+            a.equal(await p.locator('.ukbossvalg label').nth(3).innerText(),'Extra 7');
+            await p.fill('#bossq','extra 7');a.equal(await p.locator('.ukbossvalg label:visible').count(),1);
+            await p.locator('.ukbossvalg input:not(:checked)').first().check();await p.fill('#bossq','');a.ok(await p.locator('#dlg .bk').isDisabled());
             await p.locator('.ukbossvalg input').first().uncheck();await p.click('#dlg .bk');await p.waitForSelector('#dlg',{state:'hidden'});a.equal(await p.locator('.ukbossk article').count(),3);
           }
           if(s==='seier'){await p.click('[data-do=bosskort]');a.ok(await p.isVisible('#dlg .ukbosskort'));await p.keyboard.press('Escape')}

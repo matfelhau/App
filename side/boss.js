@@ -207,9 +207,13 @@ function bossRegn(naa){
 }
 let bossSist=null;
 function bossSjekk(naa=Date.now()){
-  if(playing()){bossSist=null;return null}
+  if(playing()){
+    if(bossSist?.s!==store)return null;
+    bossSist.pause=true;
+    return bossSist.skjult===JSON.stringify([...skjulteNavn()])?bossSist.r:null;
+  }
   const skjult=JSON.stringify([...skjulteNavn()]);
-  if(bossSist?.s===store&&bossSist.skjult===skjult&&naa>=bossSist.t&&naa-bossSist.t<3e5&&mandag(naa)===bossSist.u)return bossSist.r;
+  if(bossSist?.s===store&&!bossSist.pause&&bossSist.skjult===skjult&&naa>=bossSist.t&&naa-bossSist.t<3e5&&mandag(naa)===bossSist.u)return bossSist.r;
   const r=bossRegn(naa);bossSist={s:store,skjult,t:naa,u:mandag(naa),r};return r;
 }
 function bossBytt(lag,naa=Date.now()){
