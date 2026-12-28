@@ -1743,3 +1743,5 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 .twland::before{content:", "}
 @container(max-width:600px){.twmat>span:nth-last-child(n+5){display:none}.twk .twmat>span:is(:first-child,:nth-last-child(4)){margin-left:0}.twland{display:block;white-space:nowrap}.twland::before{content:none}}
 @media(max-width:480px){.kp>div>p.el{white-space:normal}}
+/* Boksen for et spill kan trykkes når musa er inne på den. */
+:is(#tip,#titt).inne{pointer-events:auto;cursor:pointer}:is(#tip,#titt).inne .pekb-n b{color:var(--acc)}.app.apner{cursor:pointer}
