@@ -12,7 +12,7 @@ function look(){
   const t=tema(),R=document.documentElement;temaVist=t;const k=ylKveld();ylSett(R,{...(k||ylNaa()),theme:k&&k.theme!=='system'?k.theme:t});
   if(own&&loaded&&t!==temaSendt){temaSendt=t;desk.fs.writeFile('tema:',t).catch(e=>say('Couldn’t change the appearance: '+grunn(e)))}if(own&&loaded&&(store.tekst||'n')!==tekstSendt){tekstSendt=store.tekst||'n';desk.fs.writeFile('tekst:',tekstSendt).catch(e=>say('Couldn’t change the text size: '+grunn(e)))}
 }
-setInterval(()=>{if(tema()!==temaVist){look();soft()}},2e4);
+setInterval(()=>{if(tema()!==temaVist){look();soft()}roDato()},2e4);
 /* ---------- Farge og tekst ---------- */
 const INNFARGE=[['blue','Blue'],['purple','Purple'],['pink','Pink'],['orange','Orange'],['green','Green'],['grey','Grey']],TEKST=[['s','Small'],['n','Normal'],['l','Large']];let tekstSendt='n';
 /* ---------- Slik skrives tiden ---------- */
