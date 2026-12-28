@@ -1439,3 +1439,5 @@ section:has(>:is(.cse,.cst))>.t{display:grid;grid-template-columns:minmax(0,1fr)
 .hia{padding:0 0 18px 30px}.hia .mql>li{border-top:1px solid var(--line)}.hit{width:124px;color:var(--mut)}.mql.mql>li:has(.hix)>div{flex:0 1 auto}.hix{font-weight:500;padding:2px 9px;border-radius:var(--d-hjorne);background:var(--fill)}.hia>.m{margin-top:12px;font-size:13px}
 @media(max-width:700px){.hia{padding-left:0}.hit{width:44px}.hio{display:none}.hih{flex-wrap:wrap;height:auto;padding:11px 0;gap:2px 10px}.hih b{flex:1;width:auto}.him{order:3;flex:1 0 100%;padding-left:26px}}
 .vav>div>.bt{justify-self:start;margin-top:6px}
+/* Kort uten bilde */
+.kbd{width:min(560px,100%)}.kbt{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px;margin:4px 0 12px}.kbt p{margin:0}.kbr{max-height:min(52vh,440px);overflow:auto}.kbr>div{display:flex;align-items:center;gap:12px;min-height:58px;border-top:1px solid var(--line)}.kbr>div>span{flex:1;min-width:0;display:grid;line-height:20px}.kbr b{font-weight:500}.kbr .m{font-size:13px}.kbr .bt{flex:none}
