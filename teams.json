@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:38:03Z",
+ "updated": "2026-12-28T19:40:07Z",
  "teams": [
   {
    "id": "development",
@@ -478,10 +478,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing safer recordings on Windows",
-   "updated": "2026-12-28T18:52:13Z",
-   "next": "Check the music and AI numbers again",
+   "doing": "Testing safer saving of recordings on Windows",
+   "updated": "2026-12-28T19:40:07Z",
+   "next": "New Genshin and Star Rail recordings",
    "log": [
+    [
+     "working",
+     "Testing safer recordings on Windows",
+     "2026-12-28T18:52:13Z"
+    ],
     [
      "idle",
      "The PC and MAYA numbers for the new stats page are ready to merge",
@@ -526,11 +531,6 @@
      "working",
      "Testing two fixes for Clips on Windows",
      "2026-12-28T14:51:28Z"
-    ],
-    [
-     "working",
-     "Testing saves, backups and the engine upgrade on Windows",
-     "2026-12-28T13:54:29Z"
     ]
    ]
   },
