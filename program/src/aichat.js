@@ -2,7 +2,7 @@
 // MAYA sender bare det Mathias selv har skrevet eller trykket på. Den svarer aldri ja av seg selv, husker aldri et ja, og har ingen «ja til alt».
 // Teksten og kommandoene ligger bare i minnet mens panelet viser dem. Ingenting av det lagres eller logges her.
 module.exports=d=>{
-  const{fs,path,spawn,http,crypto,DIR,HOME,win32}=d,P=fs.promises,ID=/^[cx][0-9a-f]{12}$/,UUID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  const{fs,path,spawn,http,crypto,DIR,HOME,win32,konv=t=>t}=d,P=fs.promises,ID=/^[cx][0-9a-f]{12}$/,UUID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
   const KONF=path.join(DIR,'aihook.json'),EGEN=path.join(DIR,'aihook-egen.json'),CLA=()=>path.join(process.env.CLAUDE_CONFIG_DIR||path.join(HOME,'.claude'),'settings.json'),MAKS=2e5;
   /* ---------- Teksten ---------- */
   // Tegn som ikke synes, eller som snur rekkefølgen på teksten, skrives som koden sin. Ellers kunne en kommando ha sett ut som noe annet enn den er.
@@ -24,8 +24,8 @@ module.exports=d=>{
   const SAM=new Map,SAMMAKS=67108864,SAMBIT=4194304;
   // Lange svar fra verktøy hoppes over. En melding med et bilde er også lang, men den hører til samtalen.
   const samLinje=(m,l,k)=>{if(l.length>4e5&&/"type":\s*"(?:tool_result|function_call_output|custom_tool_call_output)"/.test(l.slice(0,2e3))||!l.includes('"type"')||k==='x'&&!/"(?:user_message|agent_message|item_completed|task_started|task_complete|turn_aborted)"/.test(l))return;let o;try{o=JSON.parse(l)}catch{return}const S=m.S;if(k==='x')return codexLinje(o,m);
-    if(!o||o.isSidechain||o.isMeta||o.isApiErrorMessage)return;if(typeof o.entrypoint==='string')m.slags=o.entrypoint;const c=o.message?.content,t=(typeof c==='string'?[c]:(Array.isArray(c)?c:[]).filter(x=>x?.type==='text').map(x=>x.text)).filter(x=>typeof x==='string').join('\n').trim();if(!t)return;const r=utenKoder(t);if(!r)return;
-    if(o.type==='assistant')S.push(['c',r,Date.parse(o.timestamp)||0]);else if(o.type==='user'&&!o.isCompactSummary&&!o.isVisibleInTranscriptOnly&&(!o.origin?.kind||o.origin.kind==='human')&&!(Array.isArray(c)&&c.some(x=>x?.type==='tool_result'))&&!/^(<(scheduled-task|command-|local-command|task-|system-|bash-)|\[Request interrupted)/.test(t))S.push(['m',r,Date.parse(o.timestamp)||0])};
+    if(!o||o.isSidechain||o.isMeta||o.isApiErrorMessage)return;if(typeof o.entrypoint==='string')m.slags=o.entrypoint;const c=o.message?.content,t=(typeof c==='string'?[c]:(Array.isArray(c)?c:[]).filter(x=>x?.type==='text').map(x=>x.text)).filter(x=>typeof x==='string').join('\n').trim();if(!t)return;const u=o.type==='user'?konv(t):t,r=utenKoder(u);if(!r)return;
+    if(o.type==='assistant')S.push(['c',r,Date.parse(o.timestamp)||0]);else if(o.type==='user'&&!o.isCompactSummary&&!o.isVisibleInTranscriptOnly&&(!o.origin?.kind||o.origin.kind==='human')&&!(Array.isArray(c)&&c.some(x=>x?.type==='tool_result'))&&!/^(<(scheduled-task|command-|local-command|task-|system-|bash-)|\[Request interrupted)/.test(u))S.push(['m',r,Date.parse(o.timestamp)||0])};
   const samLes=async(f,k)=>{const h=await P.open(f,'r');try{const{size}=await h.stat();let m=SAM.get(f);
       // Er loggen skrevet om i stedet for å vokse, stemmer ikke det siste vi leste lenger. Da leses den på nytt.
       if(m?.hale){const q=Buffer.alloc(m.hale.length);await h.read(q,0,q.length,m.o-q.length);if(!q.equals(m.hale))m=null}if(!m||size<m.o){const o=Math.max(0,size-SAMMAKS);m={o,rest:'',S:[],slags:'',tur:false,hopp:o>0}}SAM.delete(f);SAM.set(f,m);if(SAM.size>10)SAM.delete(SAM.keys().next().value);const b=Buffer.alloc(Math.min(SAMBIT,Math.max(1,size-m.o)));
