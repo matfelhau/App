@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:01:42Z",
+ "updated": "2026-12-28T18:02:41Z",
  "teams": [
   {
    "id": "development",
@@ -422,10 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Fixing small mistakes in League and Your graphs",
-   "updated": "2026-12-28T17:51:33Z",
+   "status": "waiting",
+   "doing": "League and graph fixes are ready for review",
+   "updated": "2026-12-28T18:02:40Z",
    "log": [
+    [
+     "working",
+     "Fixing small mistakes in League and Your graphs",
+     "2026-12-28T17:51:33Z"
+    ],
     [
      "waiting",
      "Tidier Library with the side panel open, waiting for review",
@@ -470,11 +475,6 @@
      "working",
      "Showing the end date on very long sessions",
      "2026-12-28T14:51:28Z"
-    ],
-    [
-     "waiting",
-     "Numbers from Steam and Minecraft are fixed, waiting for the test team",
-     "2026-12-28T14:36:06Z"
     ]
    ]
   },
