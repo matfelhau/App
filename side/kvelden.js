@@ -2,8 +2,8 @@
 // Én del, brukt på siden for en økt og på #kveld/<dag>. Dagen er den kvelden begynte, etter kveldFor(). Ingenting lagres.
 const AFPAUSE=12e5; // pauser over 20 minutter klemmes sammen til samme bredde, uansett hvor lange de er
 const afHer=()=>page==='kveld'&&/^\d{4}-\d\d-\d\d$/.test(location.hash.split('/')[1]||'')?location.hash.split('/')[1]:'',afGaa=k=>{location.hash='kveld/'+k};
-// Kvelden økta hører til, ellers øktene den dagen.
-const afOkter=k=>{const S=kveldFor(k);return S.length?S:gameSess().filter(x=>key(x.s)===k&&x.m>=1)},afDag=x=>{const k=key(x.s);return[k,pluss(k,-1)].find(q=>kveldFor(q).includes(x))||k};
+// Kvelden på dagen, ellers øktene den dagen. En økt etter midnatt som hører til kvelden før, står bare der.
+const afOkter=k=>{const S=kveldFor(k);return S.length?S:gameSess().filter(x=>key(x.s)===k&&x.m>=1&&afDag(x)===k)},afDag=x=>{const k=key(x.s);return[k,pluss(k,-1)].find(q=>kveldFor(q).includes(x))||k};
 // Skalaen: minuttene i øktene er like brede hele veien. Svarer {p: tid til prosent, t: prosent til tid, min, K: de klemte pausene}.
 function afSkala(S){
   const D=[];for(const x of S){const d=D.at(-1);if(d&&x.s-d[1]<=AFPAUSE)d[1]=Math.max(d[1],x.e);else D.push([x.s,Math.max(x.e,x.s+6e4)])}

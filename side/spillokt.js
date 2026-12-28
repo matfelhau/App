@@ -29,7 +29,7 @@ function sgMndSynlig(){const f=document.querySelector('.sgfa'),v=f?.querySelecto
 /* ---------- Peking på en økt: hele dagen, med spillene før og etter ---------- */
 function sgDagTitt(id){
   const x=merkOkt(id);if(!x)return'';const k=key(x.s),K=[k,pluss(k,-1)].map(kveldFor).find(q=>q.includes(x)),S=[...new Set([...(K||[]),...gameSess().filter(y=>key(y.s)===k),x])].sort((a,b)=>a.s-b.s),i=S.indexOf(x),a=S[0].s,b=Math.max(...S.map(y=>y.e)),p=t=>((t-a)/Math.max(1,b-a)*100).toFixed(2),før=S.slice(0,i).findLast(y=>y.n!==x.n),etter=S.slice(i+1).find(y=>y.n!==x.n);
-  return boksTopp(ico(x.n),fmt(x.s,{weekday:'long',day:'numeric',month:'long'}).replace(',',''),dur(x.m),`${klok(x.s)} to ${pagar(x)?'now':klok(x.e)}`)+(S.length<2?'':`<div class="sgds">${S.map(y=>`<i class="${y===x?'na':''}" style="left:${p(y.s)}%;width:${((y.e-y.s)/Math.max(1,b-a)*100).toFixed(2)}%;--q:${spillfarge(y.n)}">${y===x||(y.e-y.s)/(b-a)<.09?'':ico(y.n)}</i>`).join('')}</div><div class="sgdk"><span>${klok(a)}</span><span>${S.some(pagar)?'now':klok(b)}</span></div>`)
+  return boksTopp(ico(x.n),fmt(x.s,{weekday:'long',day:'numeric',month:'long'}).replace(',',''),dur(x.m),`${klok(x.s)} to ${pagar(x)?'now':klok(x.e)}`)+(S.length<2?'':`<div class="spstr">${S.map(y=>`<i class="${y===x?'na':''}" style="left:${p(y.s)}%;width:${((y.e-y.s)/Math.max(1,b-a)*100).toFixed(2)}%;--q:${spillfarge(y.n)}">${y===x||(y.e-y.s)/(b-a)<.09?'':ico(y.n)}</i>`).join('')}</div><div class="sgdk"><span>${klok(a)}</span><span>${S.some(pagar)?'now':klok(b)}</span></div>`)
     +(før||etter?[før&&['Before',før],etter&&['After',etter]].filter(Boolean).map(([t,y])=>`<div class="ttr">${ico(y.n)}<span class="el">${esc(vis(y.n))}</span><span class="m">${t}</span><b>${dur(y.m)}</b></div>`).join(''):'');
 }
 /* ---------- Prestasjonene måned for måned ---------- */
@@ -44,7 +44,7 @@ function prMaaneder(x,A,rad){
 function prTitt(id){
   const x=medNavn(sideNavn),g=PR?.[prId(x)],o=prHar(g)&&prFaatt(g).find(q=>q.id===id);if(!o?.t)return'';const s=store.sess.findLast(s=>s.n===sideFor(x)&&o.t>=s.s-6e4&&o.t<=s.e+6e4);if(!s)return'';
   const t=Math.max(s.s,Math.min(s.e,o.t)),p=(t-s.s)/Math.max(1,s.e-s.s)*100;
-  return boksTopp(prIkon(o),esc(o.n),klok(o.t),`${dur((t-s.s)/6e4)} into a session of ${dur((s.e-s.s)/6e4)}`)+`<div class="sgds prds" style="--q:${spillfarge(s.n)}"><i class="na" style="left:0;width:100%"></i><u style="left:${p.toFixed(1)}%">${prIkon(o)}</u></div><div class="sgdk"><span>${klok(s.s)}</span><span>${pagar(s)?'now':klok(s.e)}</span></div>`;
+  return boksTopp(prIkon(o),esc(o.n),klok(o.t),`${dur((t-s.s)/6e4)} into a session of ${dur((s.e-s.s)/6e4)}`)+`<div class="spstr prds" style="--q:${spillfarge(s.n)}"><i class="na" style="left:0;width:100%"></i><u style="left:${p.toFixed(1)}%">${prIkon(o)}</u></div><div class="sgdk"><span>${klok(s.s)}</span><span>${pagar(s)?'now':klok(s.e)}</span></div>`;
 }
 TITT.unshift(['[data-sgo]',0,e=>sgDagTitt(e.dataset.sgo),e=>'sgo'+e.dataset.sgo+e.parentElement.className],['.prl [data-prid]',0,e=>{setTimeout(prIkoner);return prTitt(e.dataset.prid)},e=>'pr'+e.dataset.prid]);
 addEventListener('hashchange',()=>{sgMndN='';prMnd.clear()});

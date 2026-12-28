@@ -217,6 +217,70 @@
     {
       "id": "kx",
       "grunn": "Eksisterende korteffekt i 0.99.0, avgrenset til canvas.kx på kort."
+    },
+    {
+      "id": "odr|grid-template-columns|stil.css|repeat(7,minmax(0,1fr))|oktklokke.css|repeat(7,minmax(0,1fr)) 78px|",
+      "grunn": "Bevisst"
+    },
+    {
+      "id": "set|airegler.js|innst.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "bx|airegler.js|innst.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "acf|aichat.js|nyokt.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "oqsok|klipp.js|skjermbilder.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "stpv|koblinger.js|strom.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "pzl1|gacha.js|penger.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "pzh|gacha.js|penger.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "pzpl|gacha.js|penger.js",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "okv2|flex-wrap|stil.css|wrap|oktklokke.css|nowrap|",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "okv2|flex-wrap|stil.css|wrap|oktklokke.css|nowrap||2",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "gdk|width|stil.css|300px|oktklokke.css|348px|",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "gdk|width|stil.css|300px|oktklokke.css|min(348px,calc(100vw - 48px))|\n@media(max-width:420px)",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "dr",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "gq",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "kn",
+      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
     }
   ]
 }

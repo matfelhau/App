@@ -45,7 +45,7 @@ function eoLinje(S,x,fra,til,P=[],kl=false){
 }
 const eoTime=(t,opp)=>{const d=new Date(t);if(opp&&(d.getMinutes()||d.getSeconds()||d.getMilliseconds()))d.setHours(d.getHours()+1);d.setMinutes(0,0,0);return+d};
 function eoKveld(x,t){
-  const k=afDag(x),K=kveldFor(k).includes(x);return kveldFelt(K?kveldFor(k):t.D,x,K?'That evening':'That day');
+  const k=afDag(x),K=kveldFor(k).includes(x);return kveldFelt(K?kveldFor(k):t.D.filter(y=>afDag(y)===k),x,K?'That evening':'That day');
 }
 // Øktene i samme spill: de siste tolv fram til denne, eller de lengste i måneden.
 function eoSiste(x,t){
