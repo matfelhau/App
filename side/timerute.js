@@ -45,6 +45,6 @@ const gsValg=()=>`<div class="ctl gsv">${page==='graf'||(store.grafer||[]).lengt
 document.addEventListener('click',e=>{if(gsMeny&&e.target.isConnected&&!e.target.closest('.gsk')){gsMeny=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gsMeny){e.stopImmediatePropagation();gsMeny=false;draw();$('gsmk')?.focus()}});
 const TRDO={trpaa:()=>{trPaa=!trPaa;tsHusk('timerute',trPaa?1:0);draw();$('trk')?.focus({preventScroll:true})},trrad:k=>{trRad=k;tsHusk('timerad',k);draw()},trmnd:m=>PERDO.permnd(m),
-  gsvis:k=>{gsVis=k;gsMeny=false;tsHusk('spillvis',k);draw()},gslik:()=>{gsLik=!gsLik;tsHusk('likskala',gsLik?1:0);draw()},gssort:k=>{gsSort={k,ned:gsSort.k===k?!gsSort.ned:true};draw()},gsmeny:()=>{gsMeny=!gsMeny;draw()},
+  gsvis:k=>{gsVis=k;gsMeny=false;tsHusk('spillvis',k);draw()},gslik:()=>{gsLik=!gsLik;tsHusk('likskala',gsLik?1:0);draw()},gssort:k=>{gsSort={k,ned:gsSort.k===k?!gsSort.ned:true};draw()},gsmeny:()=>{gsMeny=!gsMeny;draw();document.querySelector('.gsk>.kal')?.scrollIntoView({block:'nearest'})},
   gskol:k=>{gsKol=gsKol.includes(k)?gsKol.filter(x=>x!==k):Object.keys(GSKOL).filter(x=>x===k||gsKol.includes(x));tsHusk('spillkol',JSON.stringify(gsKol));draw()}};
 addEventListener('hashchange',()=>{gsMeny=false});
