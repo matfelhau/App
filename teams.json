@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:21:18Z",
+ "updated": "2026-12-28T17:21:20Z",
  "teams": [
   {
    "id": "development",
@@ -123,10 +123,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.123.0",
-   "updated": "2026-12-28T17:21:17Z",
+   "status": "working",
+   "doing": "Testing 0.124.0 on Windows, looking into two red runs",
+   "updated": "2026-12-28T17:21:20Z",
+   "next": "Library and song lists",
+   "version": "0.124.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.123.0",
+     "2026-12-28T17:21:17Z"
+    ],
     [
      "working",
      "Testing 0.124.0 with the new storage, on Windows too",
@@ -171,11 +178,6 @@
      "working",
      "Approved 0.119.0. Testing a whole year in Arcade",
      "2026-12-28T14:51:28Z"
-    ],
-    [
-     "waiting",
-     "Approved 0.117.0 and every part of 0.118.0. Waiting for 0.118.0 to be packaged",
-     "2026-12-28T13:51:44Z"
     ]
    ]
   },
