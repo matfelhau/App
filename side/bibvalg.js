@@ -22,7 +22,7 @@ function steamId(x){
 const gbTekst=g=>g<1?'Under 1 GB':`${nf(g)} GB`;
 // Én stripe for alle spillene, og én for hver disk.
 function plassFelt(I){
-  const G=I.filter(x=>x.gb>0).sort((a,b)=>b.gb-a.gb),V=G.length>5?G.slice(0,4):G,r=add(G.slice(V.length).map(x=>x.gb)),D=[...V.map(x=>[x.n,x.gb,spillfarge(sideFor(x))]),...(r?[[`${G.length-V.length} others`,r,'var(--ga)']]:[])],K=(info?.disks||[]).filter(d=>d[2]>0);
+  const G=I.filter(x=>x.gb>0).sort((a,b)=>b.gb-a.gb),V=G.length>5?G.slice(0,4):G,r=add(G.slice(V.length).map(x=>x.gb)),ulik=ulikeFarger(V.map(sideFor)),D=[...V.map((x,i)=>[x.n,x.gb,ulik[i]]),...(r?[[`${G.length-V.length} others`,r,'var(--ga)']]:[])],K=(info?.disks||[]).filter(d=>d[2]>0);
   if(!K.length&&D.length<2)return'';
   const paa=new Set(I.map(x=>/^[a-z]:/i.exec(x.v?.d||'')?.[0].toUpperCase())),V2=K.filter(d=>paa.has(String(d[0]).toUpperCase())),F=(V2.length?V2:K).slice(0,3);
   return`<div class="bpl">${D.length>1?`<div class="bst" aria-hidden="true">${D.map(d=>`<i style="flex:${d[1]};background:${d[2]}"></i>`).join('')}</div>`:''}<div class="bsf">${D.length>1?D.map(d=>`<span><i style="background:${d[2]}"></i><span class="el">${esc(d[0])}</span><span class="m">${gbTekst(d[1])}</span></span>`).join(''):''}<span class="bsd">${F.map(d=>`<span>${nf(d[1])} GB free on ${esc(d[0])}</span>`).join('')}<button class="lnk" data-do="rydd">Storage</button></span></div></div>`;
