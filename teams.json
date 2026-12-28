@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:56:54Z",
+ "updated": "2026-12-28T19:57:15Z",
  "teams": [
   {
    "id": "development",
@@ -604,11 +604,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Finding the slowest parts of MAYA and making them faster",
-   "updated": "2026-12-28T19:14:41Z",
-   "next": "Fixes for eight new findings",
+   "status": "idle",
+   "doing": "Measured what MAYA redraws and how it starts with five years of data",
+   "updated": "2026-12-28T19:57:14Z",
    "log": [
+    [
+     "working",
+     "Finding the slowest parts of MAYA and making them faster",
+     "2026-12-28T19:14:41Z"
+    ],
     [
      "waiting",
      "Recordings now survive a sudden stop in four more cases, being tested on Windows",
@@ -653,11 +657,6 @@
      "working",
      "Building a tougher year-long test, with power cuts and clock changes",
      "2026-12-28T17:18:34Z"
-    ],
-    [
-     "working",
-     "Fixing three small calendar and session bugs, and building a test that plays through a whole year",
-     "2026-12-28T16:48:18Z"
     ]
    ]
   },
