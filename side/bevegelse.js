@@ -4,7 +4,7 @@
 const GLK='cubic-bezier(.22,.8,.24,1)',GLSTOR='cubic-bezier(.32,.72,0,1)',GLID=220;
 // Helt stille når Windows ber om mindre bevegelse, når vinduet ikke vises, og mens du er i et spill.
 const glRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden||!!playing()&&!document.hasFocus();
-let glTid=-1e4,glPil=null,glKilde=null,glVar={h:'',b:null},glSide=null,glMin=0,glBja=0,glTopp=null;
+let glTid=-1e4,glPil=null,glKilde=null,glVar={h:'',b:null},glMin=0,glBja=0,glTopp=null;
 const glNaa=()=>performance.now(),glFersk=()=>glNaa()-glTid<900,glSpill=(e,k,o={})=>e.animate(k,{id:'glid',duration:GLID,easing:GLK,...o});
 const glAlle=(s,rot=document)=>[...rot.querySelectorAll(s)],glSynlig=r=>r.width>0&&r.bottom>0&&r.top<innerHeight;
 // Det siste du gjorde. Lister og sider glir bare når det var du som endret dem.
@@ -107,9 +107,10 @@ function glReise(i,fra,til,o={}){
 function glUt(e,inni,o={}){
   if(!e)return;e=e.cloneNode(true);if(e.id)e.classList.add('gl-'+e.id);for(const x of[e,...e.querySelectorAll('[id],[data-do]')]){x.removeAttribute('id');x.removeAttribute('data-do')}e.inert=true;e.setAttribute('aria-hidden','true');e.classList.add('glut');inni.append(e);glSpill(e,o.k||[{opacity:1},{opacity:0,scale:.97}],{duration:o.tid||130,easing:'ease-in',fill:'forwards'}).finished.finally(()=>e.remove());
 }
+// Bruk transform her, ikke translate: plasserKal flytter boksen inn i vinduet med translate, og en animasjon av den ville slått av flyttingen.
 // Boksen vokser fra hjørnet nærmest det du trykket på.
-const glInn=(e,x=null)=>{const r=e.getBoundingClientRect();e.style.transformOrigin=x===null?'100% 0':`${Math.max(0,Math.min(r.width,x-r.left))}px 0`;glSpill(e,[{opacity:0,scale:.95,translate:'0 -5px'},{opacity:1,scale:1,translate:'0 0'}],{duration:170})};
-function glInnSide(fort=0){const v=$('view');if(!v)return;glSpill(v,[{opacity:0,translate:'0 -6px'},{opacity:1,translate:'0 0'}],{duration:190,delay:-fort});if(!fort)glSide={h:glHer(),t:glNaa()}}
+const glInn=(e,x=null)=>{const r=e.getBoundingClientRect();e.style.transformOrigin=x===null?'100% 0':`${Math.max(0,Math.min(r.width,x-r.left))}px 0`;glSpill(e,[{opacity:0,transform:'translateY(-5px) scale(.95)'},{opacity:1,transform:'none'}],{duration:170})};
+function glInnSide(){glSpill($('view'),[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:190})}
 function glEtter(F){
   glPlater(F.gr);glMinutt();const h=glHer();
   if(h!==F.side){
@@ -119,7 +120,6 @@ function glEtter(F){
     glAlle('#view .bib .spk .bi img').filter(i=>glSynlig(i.getBoundingClientRect())).slice(0,24).forEach((i,n)=>glSpill(i,[{opacity:0},{opacity:1}],{duration:220,delay:Math.min(n*18,260),fill:'backwards'}));
     glPil=null;return;
   }
-  if(glSide&&glSide.h===h&&glNaa()-glSide.t<185)glInnSide(glNaa()-glSide.t);
   for(const e of glAlle('#view .sw')){const f=F.bryt.get(glBryt(e));if(!f)continue;const t=glStil(e,'::after'),b=glStil(e);if(f[1]!==t||f[2]!==b){glSpill(e,[{translate:f[1]},{translate:t}],{duration:180,pseudoElement:'::after'});glSpill(e,[{backgroundColor:f[2]},{backgroundColor:b}],{duration:180})}}
   const fersk=glFersk(),pil=fersk&&glPil;glPil=null;
   const nye=F.bpan===bpan&&!pil&&!drar?glFlytt(F):[];
@@ -143,7 +143,7 @@ function glEtter(F){
 // Neste kommer fra høyre og forrige fra venstre. Overskriften og pilene står stille.
 function glBla({d,s,gj}){
   const b=document.querySelector(`#view [data-do="${gj}"],#head [data-do="${gj}"]`),sek=!s&&b?.closest('section'),E=sek?[...sek.children].filter(e=>!e.contains(b)&&!e.matches('.t,.mk')):[...$('view').children].filter(e=>!e.contains(b));
-  for(const e of E.slice(0,8))if(glSynlig(e.getBoundingClientRect()))glSpill(e,[{translate:`${d*36}px 0`,opacity:0},{translate:'0 0',opacity:1}],{duration:260});
+  for(const e of E.slice(0,8))if(glSynlig(e.getBoundingClientRect()))glSpill(e,[{transform:`translateX(${d*36}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260});
 }
 const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.dataset.uke||'');
 // En feil her skal aldri stoppe siden.
@@ -163,7 +163,7 @@ let glVp=false;new MutationObserver(M=>{
   const k=v.cloneNode();k.hidden=false;for(const m of M)for(const e of m.removedNodes)k.append(e.cloneNode(true));glUt(k,v.parentElement);
 }).observe($('vp'),{childList:true,attributes:true,attributeFilter:['hidden']});
 // Beskjeden nederst glir opp, og en kopi av den glir ned igjen.
-let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}];if(glMsg)return void glSpill(m,K,{duration:200});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:180})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
+let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}];if(glMsg)return void glSpill(m,K,{duration:200});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:180})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
 // Bjella nikker én gang når det kommer noe nytt.
 new MutationObserver(()=>{const n=$('bja').hidden?0:parseInt($('bja').textContent)||0,f=glBja;glBja=n;if(n<=f||glRolig())return;glSpill($('bj').querySelector('svg'),[0,13,-10,6,-3,0].map(v=>({rotate:v+'deg'})),{duration:480,easing:'ease-out'});if(!f)glSpill($('bja'),[{scale:0},{scale:1}])}).observe($('bja'),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 // Coveret nederst når sangen bytter: det gamle toner ut oppå det nye.

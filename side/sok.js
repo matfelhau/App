@@ -15,7 +15,7 @@ const tilSide=n=>()=>{location.hash=sideAdr(n)};
 const sokSy=i=>`<span class="sy">${ic(i)}</span>`,gaaTil=h=>()=>{if(location.hash==='#'+h)draw();else location.hash=h};
 // Er q hele navnet eller begynnelsen av det?
 const begynner=(q,n)=>n.toLowerCase().startsWith(q);
-const treff=q=>{const kort=q.replace(/\s+/g,''),G=finnTreff(n=>n.toLowerCase().includes(q)||kort.length>1&&forbokst(n).startsWith(kort),q);return G.length?G:finnTreff(n=>nesten(q,n),q)};
+const treff=q=>{const kort=q.replace(/\s+/g,''),G=sosInn(finnTreff(n=>n.toLowerCase().includes(q)||kort.length>1&&forbokst(n).startsWith(kort),q),sosTreff(q),q);return G.length?G:sosInn(finnTreff(n=>nesten(q,n),q),sosTreff(q,true),q)};
 /* ---------- Spill ---------- */
 const sokSist=n=>{const s=gameSess().findLast(x=>x.n===n);return s?`Last one ${near(dagerSiden(key(s.s))).replace(/^[TY]/,c=>c.toLowerCase())}`:''},sokKort=x=>samling().some(g=>g.n===x.m&&g.m>=600)?aaretsKort(x.m):null;
 // Valgene er de samme som når du høyreklikker på spillet.
@@ -46,7 +46,7 @@ function finnTreff(m,q){
   // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
   const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
   return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))&&!S(a.n)).sort((a,b)=>avinst(a)-avinst(b)).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
-    ['Artists',artTreff(m)],['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])||p[0]==='Arcade'&&m('Challenges')||p[0]==='World'&&m('Across Norway')).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(x=>m(x[0])&&!skjultSpill(x[0])).map(([n,d])=>[sokSy('settings'),n,'Settings, '+d,tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
+    ['Artists',artTreff(n=>m(n)||!!sosNorm(q)&&sosNorm(n).includes(sosNorm(q)))],['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])||p[0]==='Arcade'&&m('Challenges')||p[0]==='World'&&m('Across Norway')).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(x=>m(x[0])&&!skjultSpill(x[0])).map(([n,d])=>[sokSy('settings'),n,'Settings, '+d,tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
 const SOKNETT=[['YouTube','https://www.youtube.com/results?search_query='],['Google','https://www.google.com/search?q='],['Reddit','https://www.reddit.com/search/?q=']],sokNettR=q=>SOKNETT.map(([n,u])=>[ico(n),n,'',()=>launch({n,u:u+encodeURIComponent(q)})]);
