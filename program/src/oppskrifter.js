@@ -103,5 +103,5 @@ module.exports=({battlepass})=>{
       // En ekspedisjon kan også kalles tilbake, og kartet viser bare ett land, så dette er et tegn og ikke et bevis.
       else if(o.felt==='eksp'){if(b.v<a.v)h('eksp',{n:a.v-b.v,bevis:false});else if(a.igjenMin!==undefined&&b.igjenMin!==undefined&&a.kl+a.igjenMin*6e4<b.kl0)h('eksp',{bevis:false})}}
     return ut}
-  return{VERSJON,BAND,HEL,hendelser,SPILL,finnSpill,plass,ro,samle,mulig,kjede};
+  return{VERSJON,BAND,HEL,RUNDER,hendelser,SPILL,finnSpill,plass,ro,samle,mulig,kjede};
 };
