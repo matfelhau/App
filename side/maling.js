@@ -4,7 +4,8 @@
 // også når siden starter på nytt mens spillet ligger bak et annet vindu.
 let spillSjekket=false,spillForan=false,spillVinduer=false,spillBak=false;
 function maalSpill(m){
-  if(!own||!loaded||demo||pauset)return;
+  // Også på pause: ellers får programmet aldri vite at spillet er slutt.
+  if(!own||!loaded||demo)return;
   if(store.off){
     if(!spillSjekket||spillerSendt){spillerSendt='';skall('spiller','')}
     spillSjekket=true;spillForan=spillVinduer=spillBak=false;return
