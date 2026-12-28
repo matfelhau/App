@@ -15,7 +15,7 @@ document.addEventListener('click',e=>{const T=eoBlantTreff(e);if(T?.[1]&&T[1]!==
 /* ---------- Sangene langs økta ---------- */
 // mu har når hver sang begynte. Hvor lenge den ble hørt, står i ly på dagen, i en annen liste, så sangen finnes igjen på navn, artist og klokkeslett. Mangler den, varer sangen til neste begynner, høyst ti minutter.
 function eoSanger(x){
-  const P=moPar(x).filter(([i])=>store.sanger?.[i]).sort((a,b)=>a[1]-b[1]),ly=new Map;for(const k of new Set([key(x.s),key(x.e)])){const L=store.days[k]?.ly||[],f=+from(k);for(let i=0;i+2<L.length;i+=3){const s=store.lytt?.[L[i]];if(!s?.[0])continue;const n=s[0]+'\n'+s[1];ly.has(n)||ly.set(n,[]);ly.get(n).push([f+L[i+1]*1e3,L[i+2]*1e3,s[3]||''])}}
-  return P.map(([i,s],j)=>{const[t,a]=store.sanger[i],st=Math.max(x.s,s*1e3),l=(ly.get(t+'\n'+a)||[]).find(q=>Math.abs(q[0]-s*1e3)<9e4),ne=Math.min(x.e,P[j+1]?P[j+1][1]*1e3:x.e);return{t,a,al:l?.[2]||'',s:st,e:Math.max(st+2e4,Math.min(ne,st+(l?Math.max(l[1],2e4):6e5)))}}).filter(q=>q.s<x.e);
+  const P=moPar(x).filter(([i])=>store.sanger?.[i]).sort((a,b)=>a[1]-b[1]),ly=new Map;for(const k of new Set([key(x.s),key(x.e)])){const L=store.days[k]?.ly||[],f=+from(k);for(let i=0;i+2<L.length;i+=3){const s=store.lytt?.[L[i]];if(!s?.[0])continue;const n=likN(s[0])+'\n'+sjNokkel(s[1]);ly.has(n)||ly.set(n,[]);ly.get(n).push([f+L[i+1]*1e3,L[i+2]*1e3,s[3]||''])}}
+  return P.map(([i,s],j)=>{const[t,a]=store.sanger[i],st=Math.max(x.s,s*1e3),l=(ly.get(likN(t)+'\n'+sjNokkel(a))||[]).find(q=>Math.abs(q[0]-s*1e3)<9e4),ne=Math.min(x.e,P[j+1]?P[j+1][1]*1e3:x.e);return{t,a,al:l?.[2]||'',s:st,e:Math.max(st+2e4,Math.min(ne,st+(l?Math.max(l[1],2e4):6e5)))}}).filter(q=>q.s<x.e);
 }
 const EOMDO={eoorden:k=>{eoOrden=k;draw()}};

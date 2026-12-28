@@ -4,7 +4,7 @@ let M=les('musikkside-test.js');M=M.slice(M.indexOf('const AR=['));const FYLL=ev
 // Sist brukte liste først, også etter at dataene er lest tilbake.
 {
  const a=require('node:assert/strict'),k=les('spilleliste.js');
- const rensk=new Function('helSang',før(k,'// Raden til en sang')+';return renskLister')(()=>true);
+ const rensk=new Function('helSang','lyHel',før(k,'// Raden til en sang')+';return renskLister')(()=>true,s=>s);
  const s={lister:[{id:'a',at:100},{id:'b',at:200,s:[['Sang','Artist']]},{id:'c'},...[null,0,-1,'2',Infinity,Date.now()+86400000].map((at,i)=>({id:'x'+i,at}))]};
  rensk(s);a.deepEqual(s.lister.map(l=>l.at),[100,200,...Array(7).fill(undefined)]);
  const ny=JSON.parse(JSON.stringify(s));rensk(ny);
