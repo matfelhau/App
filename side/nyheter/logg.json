@@ -1,6 +1,9 @@
 [
  {
   "v": "0.99.0",
+  "med": [
+   "0.98.0"
+  ],
   "n": [
    "Issues on the AI page are read in the background, so they are ready when you open them",
    "Issues look tidy: headings, lists, check boxes, tables and quotes, and #12 opens that issue",
@@ -27,7 +30,7 @@
  },
  {
   "v": "0.98.0",
-  "d": "2026-12-28T02:23Z",
+  "d": "2026-12-28T03:35Z",
   "n": [
    "Pictures and icons of your games are there at once, also on Cards. MAYA keeps the last ones on your PC, and never shows a stand-in first",
    "Point at a game and see its picture, the last 7 days and your hours, the same way everywhere",
