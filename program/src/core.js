@@ -77,7 +77,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js'].some(n=>next.files[n]!==bundle.files[n]);
+  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','endringer.js'].some(n=>next.files[n]!==bundle.files[n]);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
@@ -691,7 +691,7 @@ while($true){
   const spilliste=t=>{const L=JSON.parse(t).filter(x=>x&&typeof x.id==='string'&&x.id.length<200&&typeof x.n==='string'&&x.n);if(!win32)return true;const bort=new Set((app.getJumpListSettings().removedItems||[]).map(x=>x.args)),items=L.map(x=>({type:'task',title:x.n.slice(0,80),description:`Start ${x.n.slice(0,80)}`,program:process.execPath,args:'--spill='+encodeURIComponent(x.id),iconPath:/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(x.p)&&fs.existsSync(x.p)?x.p:process.execPath,iconIndex:0})).filter(x=>!bort.has(x.args)).slice(0,5);
     if(!items.length){app.setJumpList(null);return true}if(app.setJumpList([{type:'custom',name:'Your games',items}])!=='ok')app.setJumpList([{type:'tasks',items}]);return true};
   const special=(p,d)=>{
-    for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
+    for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,endringer])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
     if(p==='gjem:'){win.hide();return true}
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
@@ -732,7 +732,10 @@ while($true){
   const aichat=last('aichat.js',{http:require('http'),logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
-  const ideer=last('ideer.js',{spiller:()=>spiller,mappeTil:async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m}});
+  const ideMappe=async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
+  const ideer=last('ideer.js',{spiller:()=>spiller,mappeTil:ideMappe});
+  // De siste endringene i et prosjekt, lest med git på PC-en.
+  const endringer=last('endringer.js',{tekst,spiller:()=>spiller,mappeTil:ideMappe});
   // Det du sier i mikrofonen, blir tekst på PC-en. Siden får bare teksten.
   // En mappe er i bruk når Claude Code sier at en økt er åpen der, når Codex har låst en, eller når det er skrevet i en logg de siste ti minuttene.
   const aiIBruk=async(p,under,samme)=>{const i=m=>typeof m==='string'&&!!m&&path.isAbsolute(m)&&(samme(m,p)||under(m,p)),stat=await aiStatus(true)||[];if(stat.some(x=>x.status&&(i(x.cwd)||i(aiHuskM('c'+String(x.sessionId||'').slice(-12))))))return true;
@@ -756,7 +759,7 @@ while($true){
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
   const reserve=last('kopi.js',{DATA,dev,state,saveState,...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
-  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,endringer])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
     twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),

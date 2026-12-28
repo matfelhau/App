@@ -10,11 +10,11 @@ function sbkAlt(){
   return{P:SBV,K:(OQL||[]).filter(x=>med(x.n,x.navn)),S:gameSess().filter(x=>med(x.n))};
 }
 // Bare den første natten i måneden kan høre til måneden før, så resten trenger ikke slås opp.
-const sbkMnd=(A=sbkAlt())=>{const M=new Set,inn=t=>{const d=new Date(t);M.add((d.getDate()===1&&d.getHours()<5?sbkHvilken(t):key(t)).slice(0,7))};for(const x of A.P)inn(x.t);for(const x of A.K)inn(x.s);for(const x of A.S)inn(x.s);return[...M].sort()};
+const sbkMnd=(A=sbkAlt())=>{const M=new Set,leggInn=t=>{const d=new Date(t);M.add((d.getDate()===1&&d.getHours()<5?sbkHvilken(t):key(t)).slice(0,7))};for(const x of A.P)leggInn(x.t);for(const x of A.K)leggInn(x.s);for(const x of A.S)leggInn(x.s);return[...M].sort()};
 // Alt fra én måned: {dag: {P: bilder, K: klipp, S: økter}}.
 function sbkDager(m,A){
-  const fra=+from(m+'-01'),til=+from(mndFlytt(m,1)+'-01')+5*36e5,D=new Map,inn=(f,x,t)=>{if(t<fra||t>til)return;const k=sbkHvilken(t);if(!k.startsWith(m))return;let d=D.get(k);if(!d)D.set(k,d={P:[],K:[],S:[]});d[f].push(x)};
-  for(const x of A.P)inn('P',x,x.t);for(const x of A.K)inn('K',x,x.s);for(const x of A.S)inn('S',x,x.s);return D;
+  const fra=+from(m+'-01'),til=+from(mndFlytt(m,1)+'-01')+5*36e5,D=new Map,leggInn=(f,x,t)=>{if(t<fra||t>til)return;const k=sbkHvilken(t);if(!k.startsWith(m))return;let d=D.get(k);if(!d)D.set(k,d={P:[],K:[],S:[]});d[f].push(x)};
+  for(const x of A.P)leggInn('P',x,x.t);for(const x of A.K)leggInn('K',x,x.s);for(const x of A.S)leggInn('S',x,x.s);return D;
 }
 // Er måneden tom, for eksempel fordi du valgte et annet spill, vises den nærmeste før den.
 const sbkNaa=M=>M.includes(sbkM)?sbkM:sbkM&&M.findLast(m=>m<sbkM)||(sbkM?M[0]:M.at(-1));
