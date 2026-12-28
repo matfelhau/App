@@ -1617,8 +1617,6 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 .tan{display:flex;align-items:center;gap:3px;flex:none;margin-right:4px;font-size:14px}.tan[hidden]{display:none}.tan i{width:3px;height:4px;border-radius:2px;background:var(--tale);transition:height .08s linear}.tan b{min-width:32px;margin-left:5px;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
 .sfp{position:absolute;z-index:4;right:9px;bottom:58px;box-sizing:border-box;width:318px;max-width:calc(100% - 18px);padding:16px;border:1px solid var(--edge);border-radius:12px;background:var(--card);box-shadow:0 14px 36px #0003;font-size:14px;line-height:20px}.sfp b{display:block;margin-bottom:3px;font-size:15px;font-weight:600}.sfp span{color:var(--mid)}.sfp div{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .tap{height:8px;border-radius:4px;background:var(--sel);overflow:hidden;margin:4px 0 8px}.tap i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .3s}
-.skp{position:absolute;inset:0;opacity:.5}.skp .bi{position:absolute;inset:0;width:100%;height:100%;border-radius:0}.sbk:is(:hover,[aria-expanded=true])>.skp{opacity:.8}.sko{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sko .bt>:first-child:not(span,svg){width:20px;height:20px;flex:none}.skk{margin-bottom:12px}
-@media(max-width:800px){.skr>.sbk>.sbnr.kun svg.i{display:block}}
 /* Luft mellom en overskrift med søk eller valg og kortene eller listen under. */
 .t:has(>.ctl :is(.ss,.in),>.ss)+:is(.aipg,.mql,.mlr,ul,ol){margin-top:16px}
 /* Fanene får ikke plass i toppfeltet: ikonene bort, og litt tettere (sidehode.js). */
