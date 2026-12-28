@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:52:37Z",
+ "updated": "2026-12-28T21:52:49Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Testing the side panel in Music and Sessions",
-   "updated": "2026-12-28T21:19:01Z",
+   "doing": "Building the new top of Overview and the page for one game on Stats",
+   "updated": "2026-12-28T21:52:48Z",
    "log": [
+    [
+     "working",
+     "Testing the side panel in Music and Sessions",
+     "2026-12-28T21:19:01Z"
+    ],
     [
      "working",
      "Testing hover boxes, and building a side panel for Sessions",
@@ -112,11 +117,6 @@
      "waiting",
      "Whole day chart and large graphs are ready for testing",
      "2026-12-28T17:06:08Z"
-    ],
-    [
-     "waiting",
-     "Overview and tidier lists are ready for testing",
-     "2026-12-28T16:55:30Z"
     ]
    ]
   },
