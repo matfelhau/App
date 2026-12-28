@@ -22,7 +22,8 @@ function pbRegn(k){
 function pbTaVare(fg){for(const k in store.days){const d=store.days[k];if(k<=fg&&d.f&&!d.fk&&!d.fs){const S=pbRegn(k);if(Object.keys(S).length){d.fs=S;dirty=true}}}}
 // {program: [ganger, sekunder, første, siste, siste i kvelden før]}, eller null for en dag uten nøyaktige tider.
 function pbDag(k){
-  const d=store.days[k];if(!d)return null;if(d.f&&!d.fk)return pbRegn(k);if(!d.fs)return null;return Object.fromEntries(Object.entries(d.fs).filter(([n])=>catOf(n)!==HIDE));
+  const d=store.days[k];if(!d)return null;// Er dagen før gjort grovere, ser vi ikke lenger om et stykke begynte der. Da gjelder det som ble regnet ut mens den var nøyaktig.
+  if(d.f&&!d.fk&&!(d.fs&&store.days[pluss(k,-1)]?.fk))return pbRegn(k);if(!d.fs)return null;return Object.fromEntries(Object.entries(d.fs).filter(([n])=>catOf(n)!==HIDE));
 }
 // {type: når den begynte den dagen}, som tidspunkt. Det du gjorde etter midnatt kvelden før, er ikke en ny dag.
 function pbForstType(k){const S=pbDag(k);if(!S)return null;const ut={},m=+from(k);for(const n in S)if(S[n][2]>=0){const c=catOf(n),t=m+S[n][2]*1e3;if(!(ut[c]<=t))ut[c]=t}return ut}

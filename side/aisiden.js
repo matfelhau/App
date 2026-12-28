@@ -15,9 +15,9 @@ const aiFarge=w=>AIPAL[(aiFarger().get(w)??0)%AIPAL.length],aiMerke=w=>`<i class
 // Svarer ikke core.js innen AIVENT, sier siden det og prøver igjen, i stedet for å vente for alltid. Med «mer» er ikke alle loggene lest ennå, og resten hentes med en gang.
 const AIVENT=3e4;
 async function aiHent(meny){
-  const stille=meny==='stille';if(aiHenter||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||!stille&&document.hidden||playing())return;aiHenter=true;const id=stille?'stille':aiHer();aiSpurt=Date.now();
+  const stille=meny==='stille';if(aiHenter&&!(aiHenter==='stille'&&!stille)||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||!stille&&document.hidden||playing())return;const merke=aiHenter=stille?'stille':{};const id=stille?'stille':aiHer();aiSpurt=Date.now();
   try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;if(JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
-  catch{if((!stille||page==='ai')&&!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{aiHenter=false}
+  catch{if((!stille||page==='ai')&&!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{if(aiHenter===merke)aiHenter=false}
 }
 setInterval(aiHent,6e3);
 // Tallet i menyen, «1 waits», trenger statusen også når en annen side vises. Den hentes bare når noe er skrevet i en logg den siste timen, MAYA er synlig og ingen spill er foran.

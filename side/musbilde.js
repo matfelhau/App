@@ -34,7 +34,7 @@ function mbVindu(k){
   dlg.addEventListener('dragover',over);dlg.addEventListener('dragleave',ut);dlg.addEventListener('drop',slipp);document.addEventListener('paste',lim);dlg.addEventListener('close',()=>{dlg.removeEventListener('dragover',over);dlg.removeEventListener('dragleave',ut);dlg.removeEventListener('drop',slipp);document.removeEventListener('paste',lim)},{once:true});
   const mot=(dx,dy)=>{U[0]=Math.max(0,Math.min(100,U[0]-dx));U[1]=Math.max(0,Math.min(100,U[1]-dy));vis()};
   R.onpointerdown=e=>{if(!R.querySelector('img'))return;d=[e.clientX,e.clientY];R.setPointerCapture(e.pointerId)};R.onpointermove=e=>{if(!d)return;const w=R.getBoundingClientRect();mot((e.clientX-d[0])/w.width*160/U[2],(e.clientY-d[1])/w.height*160/U[2]);d=[e.clientX,e.clientY]};R.onpointerup=R.onpointercancel=()=>d=null;
-  R.onkeydown=e=>{const p={ArrowLeft:[4,0],ArrowRight:[-4,0],ArrowUp:[0,4],ArrowDown:[0,-4]}[e.key];if(p){e.preventDefault();mot(...p)}};$('mbz').oninput=e=>{U[2]=e.target.value/100;vis()};
+  R.onkeydown=e=>{const p={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(p){e.preventDefault();mot(...p)}};$('mbz').oninput=e=>{U[2]=e.target.value/100;vis()};
   const tom=f=>desk.fs.writeFile(`${DIR}/${f}`,'','utf8').catch(()=>{}),ferdig=()=>{if(!Object.keys(store.musbild||{}).length)delete store.musbild;dlg.close();save();draw()};
   if($('mbx'))$('mbx').onclick=()=>{if(venterPåFil())return;const f=mbRad(k)?.f;delete store.musbild[k];if(f){MBI.delete(f);tom(f)}ferdig()};
   $('mbo').onclick=async()=>{if(venterPåFil())return;const u=U.map(v=>Math.round(v*100)/100),gml=mbRad(k);if(!ny){if(gml)store.musbild[k]={...gml,u};return ferdig()}
