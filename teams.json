@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:32:09Z",
+ "updated": "2026-12-28T18:32:44Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.126.0 with the new Compare, Achievements and League",
-   "updated": "2026-12-28T18:01:41Z",
+   "status": "idle",
+   "doing": "0.126.0 is out",
+   "updated": "2026-12-28T18:32:43Z",
    "log": [
+    [
+     "working",
+     "Testing 0.126.0 with the new Compare, Achievements and League",
+     "2026-12-28T18:01:41Z"
+    ],
     [
      "idle",
      "0.125.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "0.122.0 is out, now putting together the next version",
      "2026-12-28T16:31:44Z"
-    ],
-    [
-     "working",
-     "0.121.0 is out, now fixing the calendar on PC time",
-     "2026-12-28T16:08:16Z"
     ]
    ]
   },
