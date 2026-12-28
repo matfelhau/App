@@ -2,7 +2,9 @@
 const iFjor=()=>skift()>0&&kanFjor()&&(motV==='a'||!ukeSkift()&&!prev());
 const førT=(uke='')=>{const n=len();return iFjor()?`the same ${n===7?'week':n===1?'day':'days'} last year`:ukeSkift()?n===7?'the week before':'the same days the week before':n===1?'the day before':uke&&n===7?'the week before':`the ${n} days before`};
 // Spillene i tiden du peker på, med ikon. Linjer som begynner med \u0001, får ikonet foran.
-const tipSpill=(a,b,f)=>{if(!f&&page==='pc-tid')return pcTips(a,b);if(!/Spill/.test(f))return"";return tipListe(rank(group(a,b,f,'a')))};
+const tipSpill=(a,b,f)=>{if(!f&&page==='pc-tid')return pcTips(a,b);
+  if(!/Spill/.test(f))return'';
+  return tipListe(rank(group(a,b,f,'a')))};
 // Den siste biten av kurven er i dag, og den er ikke ferdig. Den tegnes lysere, med et punkt som lever og tiden som teller.
 const toBiter=(d,lys)=>{const i=d.lastIndexOf('C');if(!lys||i<0)return`<path class="c" d="${d}"/>`;const q=d.slice(0,i),s=q.match(/([\d.e-]+) ([\d.e-]+)$/);return`<path class="c" d="${q}"/><path class="c lys" d="M${s[1]} ${s[2]}${d.slice(i)}"/>`};
 const livPunkt=(x,y,f)=>`<i class="lvp" style="left:${x}%;top:${y}%;animation-delay:-${Date.now()%2000}ms"></i><span class="tp h lvl" style="left:${x}%;top:${y}%">${livTekst(f)}</span>`;

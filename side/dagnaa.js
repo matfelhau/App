@@ -1,16 +1,16 @@
 /* Overview, det som bare vises når det gjelder: linjen under datoen, streken mot i går, planen i menyen, Claude mens du var borte, prosjektet du bygger på, og runde dager. Settes inn foran start.js av build.py. */
 /* ---------- Linjen under datoen, høyst én ---------- */
-// Kvelden du sitter i når klokka har passert midnatt. Den er over når PC-en har vært stille i en halvtime, eller klokka seks.
+// Kvelden du sitter i når klokka har passert midnatt. Den begynner tidligst klokka 17, og er over når PC-en har vært stille i en halvtime, eller klokka seks.
 function kveldNaa(){
-  const P=store.pc||[],nå=Date.now(),t0=+dayAt(0);let i=P.length-1;if(new Date().getHours()>=6||i<0||nå-P[i][1]>18e5)return null;
-  let s=P[i][0],m=P[i][1]-s;while(i>0&&s-P[i-1][1]<36e5){i--;m+=P[i][1]-P[i][0];s=P[i][0]}if(s>=t0||m<36e5)return null;
-  const SK=skjulteNavn(),S=gameSess().filter(x=>x.s>=s-6e4&&!SK.has(likt(x.n))),G=new Map;for(const x of S)G.set(x.n,(G.get(x.n)||0)+(pagar(x)?Math.max(x.m,nowMin()):x.m));
+  const P=store.pc||[],nå=Date.now(),t0=+dayAt(0),kl17=new Date(+dayAt(1)).setHours(17);let i=P.length-1;if(new Date().getHours()>=6||i<0||nå-P[i][1]>18e5)return null;
+  let s=P[i][0],m=P[i][1]-Math.max(s,kl17);while(i>0&&s>kl17&&s-P[i-1][1]<36e5){i--;s=P[i][0];m+=Math.max(0,P[i][1]-Math.max(s,kl17))}s=Math.max(s,kl17);if(s>=t0||m<36e5)return null;
+  const SK=skjulteNavn(),S=gameSess().filter(x=>x.e>s&&!SK.has(likt(x.n))),G=new Map;for(const x of S)G.set(x.n,(G.get(x.n)||0)+(pagar(x)?Math.max(x.m,nowMin()):x.m)*(x.s<s?(x.e-s)/(x.e-x.s):1));
   return{s,m:m/6e4,g:add([...G.values()]),n:rank(G)[0]?.[0]};
 }
 const nalRad=(i,t,k,u='')=>`<section class="nalin">${i}<div><b>${t}</b>${u?`<span class="m">${u}</span>`:''}</div>${k}</section>`;
 function nalKveld(){
   const v=kveldNaa();if(!v)return'';
-  return nalRad(v.n?ico(v.n):ic('moon'),`Your evening, ${klok(v.s)} until now`,`<button class="bt" data-do="dagv" data-id="${key(dayAt(1))}">See the evening</button>`,`${dur(v.m)} on the PC${v.g>=1?`, ${dur(v.g)} of games`:''}`);
+  return nalRad(v.n?ico(v.n):ic('moon'),'Tonight',`<button class="bt" data-do="kveldvis">See the evening</button>`,v.g>=1?`${dur(v.g)} of games`:`${dur(v.m)} on the PC`);
 }
 // Ligaen de to siste dagene i uka.
 function nalLiga(){
@@ -86,4 +86,6 @@ function rundFelt(){
   const x=medNavn(L[0][0]),S=gameSess().filter(s=>s.m>=1).length,D=Array.from({length:n},(_,k)=>k).filter(k=>mins(k,'c:Spill')>=1).length,T=[[yTimer(span(a,1,'c:Spill')+iDag('c:Spill')),'played'],[nf(S),S===1?'session':'sessions'],[fl(D,'day'),'with a game'],[fl(streak()[1],'day'),'your longest streak']].filter(([v])=>!/^[01]( |$)/.test(v)||/ min$/.test(v));VIST.set(x.id,x);
   return`<section class="hs rnd">${hdr(`Day ${nf(n)} with MAYA`,`Everything since ${fmt(dayAt(a),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`,`<button class="bt ikon" data-do="rdlukk" data-id="${n}" aria-label="Close" title="Close">${ic('x')}</button>`)}<div class="he lav ${hodeSpill()?'uflt':''}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${!hodeSpill()&&spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:''}<div class="byt">${T.map(([v,t])=>`<span><b>${v}</b>${t}</span>`).join('')}</div></div></section>`;
 }
-const DNDO={planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},bygokt:id=>{if(id)location.hash='ai/'+id;else AISDO.aifane('ainaa')},ablukk:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}draw()},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};
+// Dagen står lenger nede på siden, så den rulles fram. Ellers ser det ut som om knappen ikke gjør noe.
+const dagFram=()=>{const e=document.querySelector('.dgr'),m=$('main');if(e)m.scrollTo({top:m.scrollTop+e.getBoundingClientRect().top-m.getBoundingClientRect().top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},kveldvis:()=>{DO.dagv(key(dayAt(1)));dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},bygokt:id=>{if(id)location.hash='ai/'+id;else AISDO.aifane('ainaa')},ablukk:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}draw()},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};

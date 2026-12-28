@@ -23,7 +23,7 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   store.days={[k]:{a:{X:20},f:{X:[10200,11400]}}};const V=K.pkHel(k,K.pkDag(k).B[0]);ok('#33 klokka stilles tilbake midt i',K.pkT(V.s)==='02:50'&&K.pkT(V.e)==='02:10',[K.pkT(V.s),K.pkT(V.e)]);
 }
 { // #41 og resten av #36
-  const store={days:{}},dayAt=k=>from(k),src=les('daggraf.js'),S=new Function('store','dayAt','key','catOf','HIDE','zbKjent','progTimer','filt','add','dur',mellom(src,'const dgTime=','/* ---------- Dra over')+mellom(src,'const dagSek=','const dsLag=')+';return{stykkeProg,dgTime}')(store,dayAt,key,()=>'Annet','-',()=>true,()=>[],'',add,m=>m+' min');
+  const store={days:{}},dayAt=k=>from(k),src=les('daggraf.js'),S=new Function('store','dayAt','key','catOf','HIDE','zbKjent','progTimer','filt','add','dur',mellom(les('deler.js'),'function tipListe','// En dag som')+mellom(src,'const dgTime=','/* ---------- Dra over')+mellom(src,'const dagSek=','const dsLag=')+';return{stykkeProg,dgTime}')(store,dayAt,key,()=>'Annet','-',()=>true,()=>[],'',add,m=>m+' min');
   for(const k of['2026-03-29','2026-10-25','2026-10-26']){const m=+from(k),a=(+new Date(+m).setHours(15)-m)/1e3;store.days={[k]:{a:{X:30},f:{X:[a,a+1800]}}};ok('#41 15 til 16 den '+k,S.stykkeProg(k,15,16).get('X')===30&&!S.stykkeProg(k,14,15).size&&!S.stykkeProg(k,16,17).size,[...S.stykkeProg(k,15,16)])}
   ok('#36 timen som kommer to ganger',/90 min/.test(S.dgTime([['X',{2:90}]],2)),S.dgTime([['X',{2:90}]],2));
 }

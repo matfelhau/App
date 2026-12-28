@@ -3,8 +3,8 @@ const otDag=k=>fmt(dayAt(k),{day:'numeric',month:'long',...(dayAt(k).getFullYear
 /* ---------- Mot rekorddagen ---------- */
 // Trenger seks tidligere dager med tid. Uten dem finnes det ingen rekord å måle mot.
 function rekordDag(f){let b=0,m=0,n=0;for(let k=age();k>=1;k--){const x=mins(k,f);if(x<1)continue;n++;if(x>=m){m=x;b=k}}return n>=6?{k:b,m}:null}
-// Trykk på linjen viser månedens dager i rekkefølge, som før.
-function rekordLinje(f){const t=rekordTekst(f);return t&&`<button class="dmp" data-do="dmplass" data-id="${f}|0" aria-haspopup="dialog">${t}</button>`}
+// Trykk på linjen viser månedens dager i rekkefølge. Er dagen i dag ikke med der, for eksempel rett etter midnatt, går trykket til rekorddagen.
+function rekordLinje(f){const t=rekordTekst(f);if(t&&!dagPlass(f,0))return`<button class="dmp" data-do="rekdag" data-id="${key(dayAt(rekordDag(f).k))}">${t}</button>`;return t&&`<button class="dmp" data-do="dmplass" data-id="${f}|0" aria-haspopup="dialog">${t}</button>`}
 function rekordTekst(f){
   const r=rekordDag(f),m=iDag(f);if(!r)return'';if(m<1)return`Your record is ${dur(r.m)}, ${otDag(r.k)}`;if(Math.round(m)>Math.round(r.m))return`<span class="up9">New record</span>, it was ${dur(r.m)}`;
   return`<b class="otp">${Math.min(99,Math.floor(m/r.m*100))}%</b> of your record, ${otDag(r.k)}`;
