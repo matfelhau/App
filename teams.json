@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:51:41Z",
+ "updated": "2026-12-28T23:53:30Z",
  "teams": [
   {
    "id": "development",
@@ -187,9 +187,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Clickable menu sketches are ready for an answer",
-   "updated": "2026-12-28T23:25:58Z",
+   "doing": "Menu with arrows was chosen, two other sketches await an answer",
+   "updated": "2026-12-28T23:53:29Z",
    "log": [
+    [
+     "waiting",
+     "Clickable menu sketches are ready for an answer",
+     "2026-12-28T23:25:58Z"
+    ],
     [
      "waiting",
      "The Ideas page has a new sketch to look at",
@@ -234,11 +239,6 @@
      "waiting",
      "Pictures of numbers at the top and tidier replies are ready for answers",
      "2026-12-28T17:19:55Z"
-    ],
-    [
-     "waiting",
-     "The big statistics page is drawn and waiting for an answer",
-     "2026-12-28T17:04:23Z"
     ]
    ]
   },
