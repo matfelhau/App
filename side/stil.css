@@ -1590,7 +1590,6 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 .tan{display:flex;align-items:center;gap:3px;flex:none;height:32px;color:var(--mid);font-size:13px}.tan[hidden]{display:none}.tan i{width:3px;height:4px;border-radius:2px;background:var(--tale);transition:height .08s linear}.tan b{min-width:32px;margin-left:5px;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}.tan .aysp{margin-right:4px}.acf{--tale:light-dark(#d63a3a,#ff7a75)}
 .tak[aria-pressed=true]{background:var(--tale);border-color:var(--tale);color:light-dark(#fff,#1b1b1f)}
 .tap{height:8px;border-radius:4px;background:var(--sel);overflow:hidden;margin:4px 0 8px}.tap i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .3s}
-@media(max-width:800px){.skr>.sbk>.sbnr.kun svg.i{display:block}}
 /* Luft mellom en overskrift med søk eller valg og kortene eller listen under. */
 .t:has(>.ctl :is(.ss,.in),>.ss)+:is(.aipg,.mql,.mlr,ul,ol){margin-top:16px}
 /* Fanene får ikke plass i toppfeltet: ikonene bort, og litt tettere (sidehode.js). */
