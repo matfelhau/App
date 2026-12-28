@@ -5,8 +5,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node skriv.js
       - shell: pwsh
         run: |
           npm i --no-audit --no-fund --prefix cx @openai/codex@0.180.0
           node codex.js
+          foreach($u in 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Lana_Del_Rey_Cannes_2012.jpg/330px-Lana_Del_Rey_Cannes_2012.jpg','https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Lana_Del_Rey_Cannes_2012.jpg/330px-Lana_Del_Rey_Cannes_2012.jpg'){ curl.exe -s -o NUL -w "BILDE %{http_code} %{content_type} %{redirect_url} %{size_download}`n" -A 'MAYA/0.95.0 ( https://github.com/matfelhau/App )' $u }
+          1..8 | %{ curl.exe -s -o NUL -w "MB %{http_code} %{time_total}`n" -A 'MAYA/0.95.0 ( https://github.com/matfelhau/App )' 'https://musicbrainz.org/ws/2/release-group?query=arid:b7539c32-53e7-4908-bda3-81449c367da6&fmt=json&limit=3'; Start-Sleep 2 }
