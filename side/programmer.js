@@ -30,7 +30,7 @@ function slettType(t){
 /* ---------- Mer og mindre enn før ---------- */
 function merAv(){
   const sk=skift();if(!sk||pcEndring())return'';const e=pB(),N=len(),A=group(e+N-1,e,'','a'),W=group(e+N-1+sk,e+sk,'','a'),D=[...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>Math.abs(Math.round(x[1])-Math.round(x[2]))>=1).sort((a,b)=>b[1]-b[2]-a[1]+a[2]);if(!D.length)return'';
-  const mer=D.filter(x=>x[1]>x[2]).slice(0,3),mindre=D.filter(x=>x[1]<x[2]).slice(-3).reverse(),kol=(t,L)=>`<section>${hdr(t,`Compared with ${førT()}`)}${L.map(([n,m,w])=>`<div class="mvr">${ico(n)}<b class="el">${esc(vis(n))}</b>${tidDelta(m,w)}</div>`).join('')||empty('Nothing this time.')}</section>`;
+  const mer=D.filter(x=>x[1]>x[2]).slice(0,3),mindre=D.filter(x=>x[1]<x[2]).slice(-3).reverse(),kol=(t,L)=>`<section>${hdr(t,`Compared with ${førT()}`)}${L.map(([n,m,w])=>`<div class="mvr">${ico(n)}<b class="el">${tilProg(n)}</b>${tidDelta(m,w)}</div>`).join('')||empty('Nothing this time.')}</section>`;
   return`<div class="r mvl">${kol('More than before',mer)}${kol('Less than before',mindre)}</div>`;
 }
 /* ---------- Programlisten ---------- */
