@@ -1,6 +1,6 @@
 // Året og bildene i søket. Kjør etter build.py: node side/sokaar-test.js [mappe for bilder]
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const DAG=864e5,NAA=+new Date('2026-12-26T17:00:00Z'),nk=k=>new Date(NAA-k*DAG).toISOString().slice(0,10),id=i=>String(i).padStart(16,'0'),h=i=>String(i).padStart(20,'0'),okt=(n,k,m)=>({n,s:NAA-k*DAG-m*6e4-36e5,e:NAA-k*DAG-36e5,m}),mappe=process.argv[2];
 const tegn=await b.newPage(),J=[];for(let i=0;i<12;i++)J.push(await tegn.evaluate(i=>{const c=document.createElement('canvas');c.width=480;c.height=270;const g=c.getContext('2d'),f=g.createLinearGradient(0,0,480,270);f.addColorStop(0,'hsl('+i*47+' 55% 22%)');f.addColorStop(1,'hsl('+(i*47+60)+' 60% 58%)');g.fillStyle=f;g.fillRect(0,0,480,270);g.fillStyle='hsl('+i*47+' 40% 14%)';for(let k=0;k<7;k++){g.beginPath();g.moveTo(k*80-40,270);g.lineTo(k*80+20,120+(k*i*31)%90);g.lineTo(k*80+90,270);g.fill()}return c.toDataURL('image/jpeg',.8)},i));await tegn.close();
 // b er en liste med [nummer, spillets nummer på Steam, tid, størrelse, i skyen]. Innholdet er h(nummer) når ikke noe annet er sagt.

@@ -1,6 +1,6 @@
 // Små tall om PC-en som lagres for senere: programbytter, høyeste belastning, omstarter, nettverk, mikrofon og kamera. Kjør etter build.py: node side/pctall-test.js
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const DAG='2026-12-26',NN='C:\\\\\\\\n\\\\\\\\notepad.exe',f=(p,w,x={})=>p.send({k:'f',c:20,g:50,r:40,top:[],w,...x}),frem=async(p,s)=>{if(s>7200){await p.clock.fastForward((s-60)*1e3);s=60}await p.clock.runFor(s*1e3)},dagen=async p=>{await p.evaluate(()=>window.dispatchEvent(new Event('beforeunload')));await frem(p,60);await p.send({k:'t',n:'notepad',p:NN,t:'',i:0});await p.vent();return p.data()},vent=p=>async()=>{for(let i=0;i<4;i++){await p.clock.runFor(100);await new Promise(r=>setTimeout(r,15))}};
 const start=async(x={})=>{const p=await apne({...x});await p.evaluate(()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?{matches:true}:m(q)});p.vent=vent(p);await p.i('notepad',NN,1);return p};
 {const T0=+new Date('2026-12-26T17:00:00Z'),BOOT=T0-30*36e5,GB=1073741824,p=await start(),nå=()=>p.evaluate(()=>Date.now()),inf=(x={})=>p.send({k:'i',cpu:'c',gpu:'g',ram:32,up:30,disks:[],bt:BOOT,...x});

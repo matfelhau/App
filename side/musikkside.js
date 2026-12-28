@@ -10,7 +10,7 @@ const msTall=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h
 let msHusk=[null,'',null];
 function msAlle(){
   const D=store.days,S=store.lytt||[],nå=key(Date.now()),L=D[nå]?.ly,id=[Object.keys(D).length,nå,S.length,L?.length,L?.at(-1),store.lyttav,lyNr].join('|');if(msHusk[0]===D&&msHusk[3]===store.lytt&&msHusk[1]===id)return msHusk[2];
-  const P=[];for(const k of Object.keys(D).sort())if(D[k].ly)for(const x of lyDag(k)){const s=S[x.i];if(s[0])P.push({...x,k,t:s[0],a:s[1],ar:sjNokkel(s[1]),al:s[3]})}msHusk=[D,id,P,store.lytt];return P;
+  const P=[];for(const k of Object.keys(D).sort())if(D[k].ly)for(const x of lyDag(k)){const s=S[x.i];if(s[0])P.push({...x,k,t:s[0],a:s[1],ar:sjNokkel(s[1]),al:S[x.opprinnelig]?.[3]||s[3]})}msHusk=[D,id,P,store.lytt];return P;
 }
 // Første og siste dag i en periode, bak perioder tilbake. Navnet står på knappen.
 function msPeriode(per=msPer,bak=msBak){

@@ -37,8 +37,9 @@ function fjernTid(n,s,før){
     const m=x.m*aktiv(x,s,x.e)/Math.max(1,aktiv(x,x.s,x.e));trekk(n,s,x.e,m,x.b);x.m-=m;x.e=s;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<s).map(([a,b])=>[a,Math.min(b,s)]);
   }cur=null}
 const startetHer=x=>{sistStartet={id:x.id,t:Date.now()};medStart(x.m||x.n)};
-function spillVakt(){
-  if(!own)return;const G=playing(),s=G?'1':sistSpill&&Math.abs(Date.now()-sistSpill.t)<6e5?'2':'';if(G)sistSpill={n:G.n,t:Date.now()};else if(venterKopi){const v=venterKopi;venterKopi=null;gaaTilbake(v)}if(s!==spillerSendt){spillerSendt=s;skall('spiller',s);if(!G){linje();if(Math.abs(Date.now()-kopiT)>6e5)kopiT=0}}
+// 1 er foran, 2 er de ti minuttene etterpå. 3 holder bare motoren igjen.
+function spillVakt(bak=false,første=false){
+  if(!own)return;const G=playing(),s=G?'1':sistSpill&&Math.abs(Date.now()-sistSpill.t)<6e5?'2':bak?'3':'';if(G)sistSpill={n:G.n,t:Date.now()};else if(venterKopi){const v=venterKopi;venterKopi=null;gaaTilbake(v)}if(første||s!==spillerSendt){spillerSendt=s;skall('spiller',s);if(!G){linje();if(Math.abs(Date.now()-kopiT)>6e5)kopiT=0}}
   if(G&&sistStartet&&Date.now()-sistStartet.t<9e5&&finnSpill(sistStartet.id)?.m===G.n){sistStartet=null;if(store.gjem!==false)skall('gjem')}
 }
 // Programmene i en gruppe åpnes sammen med spillene du har valgt. store.medspill={gruppe: [navn uten tegn]}

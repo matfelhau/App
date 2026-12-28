@@ -52,9 +52,38 @@ module.exports=d=>{
   // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
   // Siden kan si hvilken dag filen gjelder, på linjen etter stedet: i dag rett før midnatt, eller en dag den siste uken som ble hoppet over. En tidligere dag som har filen sin, skrives aldri på nytt.
   const dagen=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
-  const lag=async linje=>{const[s,...X]=String(linje).split('\n'),n=new Date,naa=dagen(n),dag=X.length?X.join('\n'):naa;if(!Array.from({length:8},(_,i)=>dagen(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i))).includes(dag))throw Error('EINVAL: day');
-    const M=await mappe(s),f=path.join(M,`MAYA ${dag} ${inst()}.json`);if(dag<naa&&(await mine(M)).includes(path.basename(f)))return true;await P.mkdir(M,{recursive:true});const t=await innhold(M);for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
-    const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await P.rename(f+'.tmp',f);
+  // Siden har ikke generell slettetilgang. Bare egne, midlertidige kopier.
+  const rest=async n=>{
+    if(!/^data-kopi(?:-(?:vern|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n))throw Error('EINVAL: copy');
+    await P.rm(path.join(DATA,n),{force:true});return true
+  };
+  const vent=ms=>new Promise(r=>setTimeout(r,ms));
+  async function bytt(f,t){
+    const tmp=f+'.tmp';
+    try{
+      const h=await P.open(tmp,'w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}
+      if(await P.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');
+      for(let i=0;;i++)try{await P.rename(tmp,f);return}catch(e){
+        const kode=e.code||/\b(?:EBUSY|EPERM|EACCES)\b/.exec(e.message)?.[0];
+        if(!i)console.warn('Backup rename:',kode||'unknown');
+        if(i>=8||!['EPERM','EACCES','EBUSY'].includes(kode))throw e;
+        await vent(250)
+      }
+    }catch(e){await P.rm(tmp,{force:true}).catch(x=>console.warn('Backup cleanup:',x.code));throw e}
+  }
+  // To bestillinger for samme sted må ikke rydde hverandres arbeidsfil.
+  const kø=new Map;
+  const lag=async linje=>{
+    const M=await mappe(String(linje).split('\n')[0]),forrige=kø.get(M)||Promise.resolve();
+    const jobb=forrige.catch(()=>{}).then(()=>lagHer(M,linje));kø.set(M,jobb);
+    try{return await jobb}finally{if(kø.get(M)===jobb)kø.delete(M)}
+  };
+  const lagHer=async(M,linje)=>{const[,...X]=String(linje).split('\n'),n=new Date,naa=dagen(n),dag=X.length?X.join('\n'):naa;if(!Array.from({length:8},(_,i)=>dagen(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i))).includes(dag))throw Error('EINVAL: day');
+    const f=path.join(M,`MAYA ${dag} ${inst()}.json`);
+    await P.mkdir(M,{recursive:true});
+    for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true}).catch(e=>console.warn('Backup cleanup:',e.code));
+    if(dag<naa&&(await mine(M)).includes(path.basename(f)))return true;
+    const t=await innhold(M);await bytt(f,t);
     // Klokken kan ha gått bakover. Hold dagens fil utenfor sorteringen og behold seks andre.
     const egne=await mine(M),navn=path.basename(f);if(!egne.includes(navn))throw Error('EIO: copy');
     // Bare en kjent skadet fil går foran den eldste i køen. Ikke hent gamle skyfiler for å rydde.
@@ -100,5 +129,5 @@ module.exports=d=>{
   }
   const utgaver=async()=>JSON.stringify((await P.readdir(DATA)).filter(n=>/^data-for-(?:skall-)?[0-9]+(?:\.[0-9]+){0,2}\.json$/.test(n)));
   return{LES:{'kopiutgaver:':utgaver,'kopidom:':n=>tid(dom(n),16000).catch(()=>ukjent),'kopisteder:':async()=>JSON.stringify((await steder()).map(({navn,sti})=>({navn,sti}))),'kopimappe:':velg,'kopisky:':sky,'diskkopier:':async s=>String((await mine(await mappe(s))).length),'kopifil:':async s=>{let i='';try{if(s)i=await mappe(s)}catch{}const f=await d.velgFil(i);return f?les(f):''}},
-    SKRIV:{'diskkopi:':lag,'slett-diskkopier:':slett}};
+    SKRIV:{'kopirest:':rest,'diskkopi:':lag,'slett-diskkopier:':slett}};
 };
