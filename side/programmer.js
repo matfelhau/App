@@ -28,8 +28,9 @@ function slettType(t){
   undone=()=>{store.typer=[...egneTyper().slice(0,i),E[i],...egneTyper().slice(i)];for(const n of P)if(has(store.apps,n)&&store.apps[n].c==='Annet')store.apps[n].c=t};say(`${t} is deleted.${P.length?` ${fl(P.length,'program')} moved to Other.`:''}`,true);
 }
 /* ---------- Mer og mindre enn før ---------- */
-function merAv(){
-  const sk=skift();if(!sk||pcEndring())return'';const e=pB(),N=len(),A=group(e+N-1,e,'','a'),W=group(e+N-1+sk,e+sk,'','a'),D=[...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>Math.abs(Math.round(x[1])-Math.round(x[2]))>=1).sort((a,b)=>b[1]-b[2]-a[1]+a[2]);if(!D.length)return'';
+// Tatt bort fra siden (gjennomgangen 28.12.2026). Endringen står i kolonnen som velges i tabellen.
+function merAv(){return'';
+  const sk=skift();if(!sk)return'';const e=pB(),N=len(),A=group(e+N-1,e,'','a'),W=group(e+N-1+sk,e+sk,'','a'),D=[...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>Math.abs(Math.round(x[1])-Math.round(x[2]))>=1).sort((a,b)=>b[1]-b[2]-a[1]+a[2]);if(!D.length)return'';
   const mer=D.filter(x=>x[1]>x[2]).slice(0,3),mindre=D.filter(x=>x[1]<x[2]).slice(-3).reverse(),kol=(t,L)=>`<section>${hdr(t,`Compared with ${førT()}`)}${L.map(([n,m,w])=>`<button class="mvr" data-do="pvforsk" data-id="${esc(n)}" aria-pressed="${pvForsk===n}" aria-label="${esc(vis(n))}, day by day">${ico(n)}<b class="el">${esc(vis(n))}</b>${tidDelta(m,w)}</button>`).join('')||empty('Nothing this time.')}</section>`;
   if(pvForsk&&![...mer,...mindre].some(x=>x[0]===pvForsk))pvForsk='';const fra=pvForsk&&mindre.some(x=>x[0]===pvForsk),del=()=>`<section>${pvForskjell(pvForsk)}</section>`;
   return`<div class="r mvl">${fra?del():kol('More than before',mer)}${pvForsk&&!fra?del():kol('Less than before',mindre)}</div>`;

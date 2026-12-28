@@ -3,7 +3,7 @@
 let eoMot='',eoVelg=false,eoRad='siste',eoDagen='';
 const eoAdr=x=>`okt/${x.s}/${encodeURIComponent(x.n)}`,eoGaa=x=>{if(x)location.hash=eoAdr(x)};
 function eoHer(){const[,s,...R]=location.hash.slice(1).split('/');let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return store.sess.findLast(x=>x.s===+s&&x.n===n&&catOf(n)==='Spill')}
-const eoDagNavn=x=>fmt(x.s,{weekday:'long',day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),eoKl=x=>`${klok(x.s)}–${pagar(x)?'now':klok(x.e)}`;
+const eoDagNavn=x=>fmt(x.s,{weekday:'long',day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),eoKl=x=>`${klok(x.s)}–${pagar(x)?'now':klokE(x)}`;
 /* ---------- Det som hører til økta ---------- */
 // Prestasjonene følger klokkeslettet sitt. De sorteres én gang per henting.
 const EOP=new WeakMap;
@@ -79,7 +79,7 @@ function eoSlaaSammen(x,stille){
 function eoDelVindu(x){
   const T=Math.floor((x.e-x.s)/6e4),til=v=>x.s+v*6e4;if(x.m<2||T<2)return say('This session is too short to split.');
   $('dlg').innerHTML=`<form id="eod" class="eod" style="--q:${spillfarge(x.n)}"><h2>Split ${esc(vis(x.n))}</h2><p class="m">Drag the mark. Your hours stay the same.</p><input type="range" min="1" max="${T-1}" step="1" value="${Math.max(1,Math.round(T/2))}" aria-label="Where to split"><div class="eoe"><div><b></b><span class="m"></span></div><div><b></b><span class="m"></span></div></div><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Split</button></div></form>`;
-  const f=$('eod'),r=f.querySelector('input'),[a,b]=f.querySelectorAll('.eoe>div'),vis2=()=>{const t=til(+r.value),D=eoDeler(x,t);a.firstChild.textContent=`${klok(x.s)}–${klok(t)}`;b.firstChild.textContent=`${klok(t)}–${klok(x.e)}`;a.lastChild.textContent=dur(D[0]);b.lastChild.textContent=dur(D[1]);r.style.setProperty('--p',(r.value-1)/Math.max(1,T-2)*100+'%');r.setAttribute('aria-valuetext',`${dur(D[0])} and ${dur(D[1])}`);f.querySelector('.bk').disabled=D[0]<1||D[1]<1};
+  const f=$('eod'),r=f.querySelector('input'),[a,b]=f.querySelectorAll('.eoe>div'),vis2=()=>{const t=til(+r.value),D=eoDeler(x,t);a.firstChild.textContent=`${klok(x.s)}–${klok(t)}`;b.firstChild.textContent=`${klok(t)}–${klokE(x)}`;a.lastChild.textContent=dur(D[0]);b.lastChild.textContent=dur(D[1]);r.style.setProperty('--p',(r.value-1)/Math.max(1,T-2)*100+'%');r.setAttribute('aria-valuetext',`${dur(D[0])} and ${dur(D[1])}`);f.querySelector('.bk').disabled=D[0]<1||D[1]<1};
   r.oninput=vis2;f.onsubmit=e=>{e.preventDefault();const t=til(+r.value);$('dlg').close();eoDelOkt(x,t)};vis2();if(!$('dlg').open)$('dlg').showModal();r.focus();
 }
 /* ---------- Merket på en økt i listen ---------- */
@@ -97,8 +97,13 @@ function eoAlt(k){
 let eoTittId='';
 function eoTitt(x){
   if(!x)return;eoTittId=JSON.stringify([x.s,x.n]);const g=medNavn(x.n),B=eoBilder(x),P=eoPrest(x),R=[...(P.length?[fl(P.length,'achievement')]:[]),...(B.length?[fl(B.length,'picture')]:[]),...(x.k?[esc(x.k)]:[])];VIST.set(g.id,g);
-  $('dlg').innerHTML=`<div class="eok" tabindex="0" autofocus aria-label="${esc(vis(x.n))}, ${dur(x.m)}, ${eoDagNavn(x)}">${B.length?`<span class="bi sbk" data-sb="${esc(B[0].id)}"><i>${ic('image')}</i></span>`:spillPynt(g)}<div><h2>${esc(vis(x.n))}, ${dur(x.m)}</h2><p class="m">${eoDagNavn(x)}, ${eoKl(x)}</p>${B.length>1?`<div class="eob">${B.slice(1,3).map(b=>`<span class="sbk" data-sb="${b.id}"><i>${ic('image')}</i></span>`).join('')}</div>`:''}${R.length?`<p class="m">${R.join(', ')}</p>`:''}</div></div>`;if(!$('dlg').open)$('dlg').showModal();$('dlg').querySelector('.eok').focus();settBilder();for(const e of $('dlg').querySelectorAll('[data-sb]'))sbHent(e);sbKjor();
+  const t=eoTall(x),V=t.E.slice(Math.max(0,t.i-7),t.i+1),M=Math.max(1,...V.map(y=>y.m)),d0=+from(key(x.s)),dl=q=>Math.max(0,Math.min(100,(q-d0)/864e5*100)),a=dl(x.s),c=Math.max(dl(x.e)-a,.8),k7=pluss(key(x.s),-6),uke=add(gameSess().filter(y=>y.n===x.n&&key(y.s)>=k7&&key(y.s)<=key(x.s)).map(y=>y.m)),idag=key(x.s)===key(Date.now());
+  $('dlg').innerHTML=`<div class="eok" tabindex="0" autofocus style="--q:${spillfarge(x.n)}" aria-label="${esc(vis(x.n))}, ${dur(x.m)}, ${eoDagNavn(x)}"><div class="ekb ${B.length||spillBilde(g)?'':'uten'}">${B.length?`<span class="bi sbk" data-sb="${esc(B[0].id)}"><i>${ic('image')}</i></span>`:spillPynt(g)}<div><h2 class="el">${esc(vis(x.n))}</h2><p>${eoDagNavn(x)}, ${eoKl(x)}</p></div><b>${dur(x.m)}</b></div>
+    <div class="ekl" aria-hidden="true"><i style="left:${Math.min(a,100-c).toFixed(2)}%;width:${c.toFixed(2)}%"></i>${[0,6,12,18,24].map(h=>`<span style="left:${h/24*100}%">${p2(h)}</span>`).join('')}</div>
+    <div class="ekt"><p><span>${idag?'Last 7 days':'The 7 days up to it'}</span><b>${dur(uke)}</b></p><p><span>In total</span><b>${fsT(t.etter)}</b></p>${V.length>1?`<div><span>${t.i===t.E.length-1?'The last':'The'} ${fl(V.length,'session')}${t.i===t.E.length-1?'':' up to it'}</span><div class="eks">${V.map(y=>`<i class="${y===x?'ja':''}" style="height:${Math.max(4,y.m/M*100).toFixed(0)}%"></i>`).join('')}</div><p><span>${fmt(V[0].s,SH)}</span><span>${fmt(x.s,SH)}</span></p></div>`:''}</div>
+    ${B.length>1?`<div class="eob">${B.slice(1,4).map(b=>`<span class="sbk" data-sb="${b.id}"><i>${ic('image')}</i></span>`).join('')}</div>`:''}${R.length?`<p class="ekr">${R.join(', ')}</p>`:''}<div class="ekf"><span>Space to close</span><span>Up and down for the next one</span></div></div>`;for(const r of eoRader())r.classList.toggle('ekp',r.dataset.okt===eoTittId);if(!$('dlg').open)$('dlg').showModal();$('dlg').querySelector('.eok').focus();settBilder();for(const e of $('dlg').querySelectorAll('[data-sb]'))sbHent(e);sbKjor();
 }
+document.addEventListener('close',()=>{for(const r of document.querySelectorAll('.ekp'))r.classList.remove('ekp')},true);
 const eoRader=()=>[...document.querySelectorAll('.okx')];
 document.addEventListener('keydown',e=>{
   const t=e.target,k=t.closest?.('.eok');if(k){const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(e.key===' '){e.preventDefault();$('dlg').close();const r=eoRader().find(r=>r.dataset.okt===eoTittId);r?.focus()}else if(e.key==='Enter'){e.preventDefault();$('dlg').close();eoGaa(merkOkt(eoTittId))}else if(d){e.preventDefault();const R=eoRader(),n=R[R.findIndex(r=>r.dataset.okt===eoTittId)+d];if(n)eoTitt(merkOkt(n.dataset.okt))}return}

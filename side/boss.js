@@ -1,7 +1,8 @@
 /* Ukas boss. Bare regning og lagring. bossSjekk kalles fra målingen, aldri fra tegningen.
    fra er mandagen i siste aktive uke, igjen er livet ved inngangen til den uka.
    Treffene denne uka regnes ut på nytt. En seier står når den først er vunnet, og livet går aldri opp:
-   naa er livet ved forrige regning, og gitt er skaden som ble borte da et spill ble slettet eller skjult. Vises spillet igjen, går den ned. */
+   naa er livet ved forrige regning, og gitt er skaden som ble borte da et spill eller en økt ble slettet, skjult eller fikk en annen type.
+   Kommer den tilbake, går gitt ned igjen, så den samme skaden ikke teller to ganger. */
 const BOSSER=[['lag','Lag'],['bug','The Bug'],['queue','The Queue'],['loop','The Loop'],['patch','The Patch'],['heat','Overheat'],
   ['idle','The Idle One'],['cool','Cooldown'],['static','Static'],['spam','Pop-up'],['grind','The Grind'],['black','Blackout']];
 const BOSSSV=['kode','musikk','favoritt','ny','kveld'];
@@ -169,7 +170,10 @@ function bossSeier(b,slag){
   let dager=1;while(dager<7&&+from(pluss(b.fra,dager))<slag[1])dager++;
   return{id:b.id,u:b.fra,dager:b.dager+dager,slag,sjelden};
 }
-function bossRegn(naa,byttet=false){
+// Spilltiden fram til forrige regning. Er den større nå enn da, er noe slettet kommet tilbake.
+const bossFram=(L,t)=>L.filter(x=>x.s<t).map(x=>x.e>t?{...x,e:t}:x),bossSpilt=L=>L.reduce((s,x)=>x.type==='spill'?s+x.e-x.s:s,0);
+// sist er forrige regning i samme lagring. Etter en omstart finnes den ikke, og da står tallene som er lagret.
+function bossRegn(naa,sist=null,skjult=''){
   const u=mandag(naa),skj=skjulteNavn(),synlig=n=>bossSynlig(n,skj);
   let b=store.boss;
   if(b?.fra>u)return null;
@@ -205,10 +209,13 @@ function bossRegn(naa,byttet=false){
       const neste=bossLag([...b.lag,...[...bossTall(D.L).G].sort((a,b)=>b[1]-a[1]).map(x=>x[0])]);
       if(neste.length>b.lag.length)b={...b,lag:neste};
     }
-    const kamp=()=>bossKamp({...b,igjen:Math.max(.01,b.igjen-(b.gitt||0))},D.L);let r=kamp();
+    const kamp=(L=D.L)=>bossKamp({...b,igjen:Math.max(.01,b.igjen-(b.gitt||0))},L);let r=kamp();
     // Flere runder, for svakheten byttes ved halvt liv.
-    if(b.naa>0&&(r.igjen>b.naa+.01||byttet&&r.igjen<b.naa-.01))for(let i=0;i<4;i++){
-      b={...b,gitt:Math.max(0,Math.round(((b.gitt||0)+r.igjen-b.naa)*100)/100)};r=kamp();
+    const jevn=L=>{for(let i=0;i<4;i++)b={...b,gitt:Math.max(0,Math.round(((b.gitt||0)+kamp(L).igjen-b.naa)*100)/100)};r=kamp()};
+    if(b.naa>0&&r.igjen>b.naa+.01)jevn(D.L);
+    // Bare skaden fra før forrige regning kan være kommet tilbake. Det du har gjort siden, teller som vanlig.
+    else if(b.naa>0&&b.gitt>0&&sist?.u===k){
+      const F=bossFram(D.L,sist.t/1000);if((sist.skjult!==skjult||bossSpilt(F)>sist.spilt+1)&&kamp(F).igjen<b.naa-.01)jevn(F);
     }
     if(b.naa>0&&r.igjen>b.naa)r.igjen=b.naa;
     const hist=b.hist.filter(x=>x.u!==k);
@@ -219,21 +226,23 @@ function bossRegn(naa,byttet=false){
     lagres=b={...b,hist,naa:r.igjen&&Math.ceil(r.igjen*100-1e-6)/100};
     if(k!==u){b={...b,igjen:r.igjen?Math.max(.01,Math.round(r.igjen*100)/100):0};continue}
     const lag=(b.bytter.at(-1)?.lag||b.lag).filter(synlig);
-    svar={...r,id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:hist.map(x=>x.slag&&skj.has(likt(x.slag[0]))?{...x,slag:['Game',x.slag[1]]}:x)};
+    svar={...r,spilt:bossSpilt(D.L),id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:hist.map(x=>x.slag&&skj.has(likt(x.slag[0]))?{...x,slag:['Game',x.slag[1]]}:x)};
   }
   if(lagres&&JSON.stringify(store.boss)!==JSON.stringify(lagres)){store.boss=lagres;dirty=true}
   return svar;
 }
 let bossSist=null;
+// Det som er skjult, og programmene som ikke skal måles.
+const bossSkjult=()=>JSON.stringify([...skjulteNavn(),...Object.keys(store.apps||{}).filter(n=>catOf(n)===HIDE)]);
 function bossSjekk(naa=Date.now()){
   if(playing()){
     if(bossSist?.s!==store)return null;
     bossSist.pause=true;
-    return bossSist.skjult===JSON.stringify([...skjulteNavn()])?bossSist.r:null;
+    return bossSist.skjult===bossSkjult()?bossSist.r:null;
   }
-  const skjult=JSON.stringify([...skjulteNavn()]);
+  const skjult=bossSkjult();
   if(bossSist?.s===store&&!bossSist.pause&&bossSist.skjult===skjult&&naa>=bossSist.t&&naa-bossSist.t<3e5&&mandag(naa)===bossSist.u)return bossSist.r;
-  const r=bossRegn(naa,bossSist?.s===store&&bossSist.skjult!==skjult);bossSist={s:store,skjult,t:naa,u:mandag(naa),r};return r;
+  const r=bossRegn(naa,bossSist?.s===store?bossSist:null,skjult);bossSist={s:store,skjult,t:naa,u:mandag(naa),r,spilt:r?.spilt||0};return r;
 }
 function bossBytt(lag,naa=Date.now()){
   if(playing())return false;

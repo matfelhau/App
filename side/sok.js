@@ -28,7 +28,7 @@ function spillUnder(x){
 const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Next','circle-check','Overview',gaaTil('next')],['Your week','calendar','Overview',gaaTil('uka')],['Coming up','calendar-days','Cards',gaaTil('snart')],['What stands out','sparkles','Overview',gaaTil('utenom')],['Version history','history','Settings',gaaTil('versjoner')],['Your hunt','layers','Cards',()=>tilRamme('hunt')],['Frames','layers','Cards',()=>tilRamme('aar')],['Race to a frame','flag','Cards',()=>tilRamme('race')],['Milestones','flag','Cards',gaaTil('milepaeler')],['Road','route','Cards',gaaTil('veien')],['Album','book-open','Cards',gaaTil('albumet')],...yKlare().map(y=>[yNavn(y),'sparkles','Games',()=>aarApne(y)]),...(own&&!demo?[['New project','plus','AI',npApne]]:[]),['Compare','versus','Games',gaaTil('to')],['Two months','calendar','Compare',()=>CMPDO.cmvis('mnd')],
   ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line'],['bilder','Screenshots','image'],['klipp','Clips','video']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
   ['Battle passes','ticket','Gacha',gaaTil('gacha')],['Dailies','star','Gacha',gaaTil('gacha')],['Events','calendar','Gacha',gaaTil('gacha')],
-  ...UFALLE.map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Arcade',()=>{DO.fane(k);gaaTil('challenges')()}])];
+  ...UFALLE.filter(k=>k!=='fantasy'||!utfSkjult(k)).map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Arcade',()=>{DO.fane(k);gaaTil('challenges')()}])];
 // Navnene på innstillingene leses fra siden selv, så de alltid er de samme.
 // Hver rad i Settings med delen den står i, også delene som ikke er framme.
 // Radene i Settings leses én gang, og huskes mens du skriver.

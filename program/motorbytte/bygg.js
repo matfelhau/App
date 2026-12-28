@@ -22,10 +22,10 @@ electron(n,TIL);pakk(NY,V);app(n);nsis(n,'ny.exe');
 const S=les(n+'/installer.nsi'),bytt=(s,a,b)=>{if(s.split(a).length!==2)throw Error('installer.nsi er endret: '+a);return s.replace(a,()=>b)};
 let p=bytt(S,'!macro punkt navn\n!ifdef SKALLTEST\n','!macro punkt navn\n!ifndef INGENPUNKT\n');
 p=bytt(p,'  Delete "${DATA}\\skall-ok.txt"\n  IfFileExists','  !insertmacro punkt varslet\n  Delete "${DATA}\\skall-ok.txt"\n  IfFileExists');
-p=bytt(p,'  RMDir /r "$brukt"\n  RMDir /r "$INSTDIR.ny"\n','  !insertmacro punkt rydder\n  RMDir /r "$brukt"\n  RMDir /r "$INSTDIR.ny"\n');
+p=bytt(p,'rydd:\n','rydd:\n  !insertmacro punkt rydder\n');
 fs.writeFileSync(n+'/punkt.nsi',p);nsis(n,'punkt.exe','punkt.nsi');
 // To motorer som ikke virker: én som ikke starter, og én som starter uten å vise noe.
-const W=n+'/ut/win-unpacked',dll=W+'/ffmpeg.dll',D=fs.readFileSync(dll);fs.writeFileSync(dll,'ikke en dll');nsis(n,'starterikke.exe');fs.writeFileSync(dll,D);
+const W=n+'/ut/win-unpacked',dll=W+'/ffmpeg.dll',D=fs.readFileSync(dll);fs.writeFileSync(dll,'ikke en dll');nsis(n,'starterikke.exe','punkt.nsi');fs.writeFileSync(dll,D);
 const asar=W+'/resources/app.asar',tmp=path.join(process.env.RUNNER_TEMP,'tom');fs.mkdirSync(tmp+'/src',{recursive:true});fs.writeFileSync(tmp+'/package.json','{"name":"alt-mulig","version":"0.0.1","main":"src/main.js"}');fs.writeFileSync(tmp+'/src/main.js','setInterval(()=>{},1e3)');fs.rmSync(asar);sh(`npx asar pack "${tmp}" "${asar}"`,n);nsis(n,'taus.exe');
 // Den signerte oppdateringen for hver av dem. Bare denne sier hva MAYA skal hente.
 const sum=f=>{const b=fs.readFileSync(path.join(UT,f));return{byte:b.length,sha256:crypto.createHash('sha256').update(b).digest('hex')}};

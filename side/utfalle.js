@@ -1,13 +1,14 @@
 /* Arcade (het Challenges til 0.96.0, og adressen er fortsatt #challenges): siden som viser alle utfordringene, fanene og rekkefølgen deres, og reglene bak spørsmålstegnet. Settes inn foran start.js av build.py. */
-// store.utf={r: rekkefølgen, av: de som er skjult}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
+// store.utf={r: rekkefølgen, av: de som er skjult, v: 1 når den er lagret etter at Fantasy ble lagt bort}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
 const UFALLE=['boss','norge','krig','market','league','fantasy'],UFIKON={boss:'swords',krig:'flag',alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={boss:'bl',krig:'bl',norge:'bl',market:'gr',league:'or',fantasy:'li'};
 let ufFra='',ufX=null;
 // Er vinduet smalt, rulles raden til fanen som er åpen. Ruller du den selv, blir den stående der.
 const ufRull=()=>{const f=document.querySelector('.ufr .fnr'),b=f?.querySelector('[aria-pressed=true]');if(!f||f.scrollWidth<=f.clientWidth)return;f.scrollLeft=ufX??Math.max(0,b.parentElement.offsetLeft-f.offsetLeft-50);f.onscroll=()=>{ufX=f.scrollLeft}};
-function utfOppsett(){const o=store.utf&&typeof store.utf==='object'?store.utf:{},L=x=>[...new Set(Array.isArray(x)?x:[])].filter(k=>UFALLE.includes(k)),r=L(o.r),av=L(o.av);return{r:[...r,...UFALLE.filter(k=>!r.includes(k))],av:av.length<UFALLE.length?av:av.slice(1)}}
+// Fantasy er lagt bort (Mathias, 28.12.2026), til den slås på i Settings. Den regnes videre av utflogg.
+function utfOppsett(){const o=store.utf&&typeof store.utf==='object'?store.utf:{},L=x=>[...new Set(Array.isArray(x)?x:[])].filter(k=>UFALLE.includes(k)),r=L(o.r),av=L(o.v?o.av:['fantasy',...(Array.isArray(o.av)?o.av:[])]);return{r:[...r,...UFALLE.filter(k=>!r.includes(k))],av:av.length<UFALLE.length?av:av.slice(1)}}
 const utfSkjult=k=>utfOppsett().av.includes(k),utfRekke=()=>{const o=utfOppsett();return o.r.filter(k=>!o.av.includes(k))};
 function renskUtf(s){if(s.utf===undefined)return;const o=s.utf;if(!o||typeof o!=='object'||Array.isArray(o)||!Array.isArray(o.r)||!Array.isArray(o.av))delete s.utf}
-const ufLagre=o=>{store.utf=o;if(loaded)save();if(o.av.includes(fane))fane='alt';draw()};
+const ufLagre=o=>{store.utf={...o,v:1};if(loaded)save();if(o.av.includes(fane))fane='alt';draw()};
 function ufVis(k){const o=utfOppsett(),av=o.av.includes(k)?o.av.filter(x=>x!==k):[...o.av,k];if(av.length<UFALLE.length)ufLagre({r:o.r,av});else draw()}
 function ufFlytt(k,til,etter){if(k===til)return;const o=utfOppsett(),r=o.r.filter(x=>x!==k);r.splice(r.indexOf(til)+(etter?1:0),0,k);if(r.join()!==o.r.join())ufLagre({r,av:o.av})}
 // Utfordringene som teller spillet som går akkurat nå. Musa går bare når ingen spill er foran.
@@ -16,6 +17,17 @@ function utfTeller(){
   if(store.league?.lag?.includes?.(n))S.add('league');const f=store.fantasy;if(f&&Array.isArray(f.lag)&&f.lag.length&&fFinnes(f.lag,n))S.add('fantasy');return S;
 }
 const fFinnes=(L,n)=>L.includes(n)||(x=>L.includes(x.n)||L.includes(x.m))(medNavn(n));
+// Tiden for spillene i N slettes: navnet går ut av League, Cup og Fantasy, og et spill i Finished mister timene. Resultatene til de andre står.
+// Spillet kan stå under navnet det har i biblioteket også, så navnene slås opp før tiden er borte, og de samme brukes i kopiene. Boss og War har sine egne (bossSlett og krig.slett).
+const utfNavn=N=>new Set(N.flatMap(n=>[likt(n),...navnene(medNavn(n))]));
+function utfSlett(s,alle){
+  const bort=n=>typeof n==='string'&&!!n&&alle.has(likt(n)),L=x=>Array.isArray(x)?x:[],uten=x=>L(x).filter(n=>!bort(n)),l=s.league,c=s.cup,f=s.fantasy;
+  if(Array.isArray(l?.lag)){l.lag=uten(l.lag);for(const n in l.ut||{})if(bort(n))delete l.ut[n];for(const h of L(l.hist)){if(!Array.isArray(h?.L))continue;if(Array.isArray(h.R))h.R=h.R.filter((_,i)=>!bort(h.L[i]));h.L=uten(h.L);if(bort(h.m))h.m=''}}
+  if(c&&typeof c==='object'){if(Array.isArray(c.L))c.L=c.L.map(n=>bort(n)?'':n);for(const h of L(c.hist))if(bort(h?.m))h.m=''}
+  // Poengene for ukene som er ferdige, står. Var spillet kaptein, er plassen tom, så ingen andre får doblet.
+  if(f&&typeof f==='object'){f.lag=uten(f.lag);if(f.lag.length<FEM-1)f.lag=[];f.neste=uten(f.neste);for(const h of L(f.hist))if(Array.isArray(h?.L))h.L=h.L.flatMap((n,i)=>bort(n)?i?[]:['']:[n])}
+  for(const x of L(s.fullfort))if(bort(x?.n))x.m=null;
+}
 /* ---------- Fanene ---------- */
 const UFREGLER={
   krig:['How War works',[['map','Up to 40 games with an hour played before the month, most recent first'],['gamepad-2','Play for 10 minutes in a day to earn soldiers. Playing more than usual helps'],['moon','Countries sleep after four active days away. Their land costs less to take'],['flag','A sleeping capital can fall at six tiles or fewer. Play again to come back'],['trophy','Most land at the end of the month wins. The last to gain land wins a tie']]],

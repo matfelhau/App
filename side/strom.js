@@ -3,6 +3,8 @@
 // store.strom={L: [[navnet i adressen, det du skrev]], av: {navn: true} uten beskjed, ov: false når raden på Overview er av, m: {navn: [da sendingen startet, sist sett direkte]}}.
 // Twitch lar oss ta vare på svarene i høyst ett døgn. Titler, tall og bilder ligger bare i minnet, og m og varslene slettes etter et døgn.
 const STFRA=[['xqc','xQc'],['caedrel','Caedrel'],['thebausffs','Thebausffs']],STMAKS=20,STPAUSE=18e5,STDOGN=864e5;
+// Live er tatt bort fra Up next (gjennomgangen 28.12.2026). MAYA spør ikke Twitch om noe, og sier ikke fra. Listen og innloggingen ligger urørt.
+const STAV=true;
 let stInfo=null,stLive=null,stFolk={},stFolkT=0,stBilde=new Map,stFeil='',stHenter=false,stHenterFolk=false,stSist=0,stNeste=0,stTry=0,stRunde=0,stSkriver='';
 const STFEIL={form:'That doesn’t look like a Client ID. It is 30 letters and numbers.',id:'Twitch doesn’t know this Client ID. Check that you copied all of it, and that Client Type is Public.',avvist:'Twitch turned down the sign-in itself. Your Client ID may be fine, so this has to be fixed in MAYA.',kryptering:'This PC can’t store the sign-in safely, so nothing was saved.',nett:'Could not reach Twitch.',svar:'Twitch didn’t answer the way it should.',mange:'Twitch asks MAYA to wait a little.',igjen:'Twitch has signed MAYA out. Connect again in Settings.',utlopt:'The code has run out. Get a new one.',mangler:'Connect Twitch first.'};
 const stKode=e=>/TWITCH: (\w+)/.exec(e?.message||'')?.[1]||'svar',stS=()=>store.strom||{},stL=()=>stS().L||STFRA,stLes=p=>desk.fs.readFile(p,'utf8'),stPaa=()=>demo||!!stInfo?.paa,stNavn=l=>stFolk[l]?.n||stLive?.L.find(x=>x.l===l)?.n||stL().find(x=>x[0]===l)?.[1]||l;
@@ -44,12 +46,12 @@ async function stHentFolk(){
   try{const f=JSON.parse(await stLes('twitchfolk:'+stL().map(x=>x[0]).join()));if(g===stRunde)stFolk=f}catch(e){if(g===stRunde)stFolkT=Date.now()-3*36e5+3e5}finally{stHenterFolk=false}if(g===stRunde)soft();
 }
 function stTikk(){
-  if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa)stHent();soft()}).catch(()=>{});return}
-  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if(nå>=stNeste&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
+  if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa&&!STAV)stHent();soft()}).catch(()=>{});return}
+  if(STAV||!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if(nå>=stNeste&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
 setInterval(stTikk,1e4);
 // Nytt utvalg: det som er på vei, gjelder ikke lenger.
-const stNytt=()=>{stRunde++;stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(stInfo?.paa){stHent();if(stAapen())stHentFolk()}};
+const stNytt=()=>{stRunde++;stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(stInfo?.paa&&!STAV){stHent();if(stAapen())stHentFolk()}};
 /* ---------- Bildene ---------- */
 // slag er «rute» (bildet av sendingen) eller «hode». Ruten hentes på nytt hvert femte minutt.
 function stBildet(slag,l){
@@ -92,7 +94,7 @@ function stSide(){
 /* ---------- Overview ---------- */
 // Raden finnes bare når noen sender.
 function stOver(){
-  if(stS().ov===false)return'';const S=stSender();if(!S.length)return'';
+  if(STAV||stS().ov===false)return'';const S=stSender();if(!S.length)return'';
   return`<section class="sto"><h2>${tag('Live now','rd')}</h2>${S.slice(0,3).map(s=>`<button data-do="stse" data-id="${s.l}" aria-label="Watch ${esc(s.n)} on Twitch" title="Watch on Twitch">${stHode(s.l)}<span><b class="el">${esc(s.n)}</b><span class="m el">${s.sp?esc(s.sp):`Live for ${dur(Math.max(1,(Date.now()-s.fra)/6e4))}`}</span></span></button>`).join('')}<button class="bt" data-do="stvis">${S.length>3?`${S.length-3} more`:'Show all'}</button></section>`;
 }
 /* ---------- Koble til ---------- */
@@ -114,7 +116,7 @@ const stPersonvern=()=>box('How MAYA uses Twitch',`<div class="stpv">${[['What M
 // Delen «Streamers» i Settings.
 function stDel(P,row,sw,btn){
   const paa=!!stInfo?.paa,V=vValg('live');
-  return P('Streamers','Who is live on Twitch',[...(paa?[]:[row('Twitch','Not connected yet',btn('Connect','stkoble','bk'))]),row('Your streamers',stL().length?ogListe(stL().slice(0,6).map(x=>esc(stNavn(x[0]))))+(stL().length>6?` and ${stL().length-6} more`:''):'Nobody yet',btn('Add','stny')+btn('Open the list','stvis')),row('Live now on Overview','Only there while someone is live',sw('stov',stS().ov!==false),'stov'),row('Notifications',V.m||V.w?'Choose who with the bell in the list. Quiet while you play':'All notifications about streamers are off',btn('In MAYA or from Windows','stbjelle'))]);
+  return P('Streamers','Who is live on Twitch',[...(paa?[]:[row('Twitch','Not connected yet',btn('Connect','stkoble','bk'))]),row('Your streamers',stL().length?ogListe(stL().slice(0,6).map(x=>esc(stNavn(x[0]))))+(stL().length>6?` and ${stL().length-6} more`:''):'Nobody yet',btn('Add','stny')+btn('Open the list','stvis')),row('Notifications',V.m||V.w?'Choose who with the bell in the list. Quiet while you play':'All notifications about streamers are off',btn('In MAYA or from Windows','stbjelle'))]);
 }
 /* ---------- Legge til ---------- */
 // Navnet, @navnet eller hele adressen på Twitch.
@@ -126,7 +128,7 @@ function stNy(){
     if(venterPåFil()){$('stnk').disabled=false;return}$('dlg').close();const n=/^[\w@]+$/.test(t)?t.replace(/^@/,''):l;store.strom={...stS(),L:[...stL(),[l,n]]};if(loaded)save();stNytt();draw();say(`${stNavn(l)} is in your list.`)};
   if(!$('dlg').open)$('dlg').showModal();
 }
-const stVis=()=>{BDO.sfane('ko');koVis='live';if(page==='spill'&&!sideNavn)draw();else{location.hash='spill';addEventListener('hashchange',()=>{koVis='live';draw()},{once:true})}stTikk()};
+const stVis=()=>{if(STAV){sfane='ko';if(page==='spill'&&!sideNavn)return draw();return location.hash='spill'}BDO.sfane('ko');koVis='live';if(page==='spill'&&!sideNavn)draw();else{location.hash='spill';addEventListener('hashchange',()=>{koVis='live';draw()},{once:true})}stTikk()};
 VGJOR.strom=stVis;
 const STDO={stse:stSe,stvis:stVis,stny:stNy,stkoble:stSkjema,stlesmer:stPersonvern,stkonsoll:()=>launch({n:'Twitch',u:'https://dev.twitch.tv/console/apps'}),stbjelle:()=>{vApen='v';tegnVarsler()},
   stvarsel:l=>{if(venterPåFil())return;const av={...stS().av};if(av[l])delete av[l];else av[l]=true;stSett({av});say(av[l]?`You won’t get told about ${stNavn(l)}.`:`You get told when ${stNavn(l)} goes live.`)},
