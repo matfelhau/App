@@ -64,9 +64,9 @@ function aiTaTelling(o){
 }
 // Første gang leses alt som finnes, noen sekunder om gangen. Etterpå bare det som er nytt, hvert tiende minutt, eller hvert andre mens en økt jobber. core.js gir seg med en gang et spill er foran.
 // store.soner=[[fra når, 'Europe/Oslo'], …], én rad hver gang PC-en får en ny tidssone. core.js bytter ikke selv før MAYA startes på nytt, og må dele dagene i loggene der midnatt var da linjene ble skrevet. Ligger bare på PC-en.
-let soneSist=null;
+// Samme UTC-avvik i dag betyr ikke samme overgang til sommertid senere.
 function soneSjekk(nå=Date.now()){
-  const f=new Date(nå).getTimezoneOffset();if(demo||!loaded||soneSist?.[0]===store&&soneSist[1]===f)return;soneSist=[store,f];const z=Intl.DateTimeFormat().resolvedOptions().timeZone,L=store.soner;
+  if(demo||!loaded)return;const z=Intl.DateTimeFormat().resolvedOptions().timeZone,L=store.soner;
   if(!z||L?.at(-1)?.[1]===z)return;if(L)L.push([nå,z]);else store.soner=[[0,z]];if(store.soner.length>50)store.soner.shift();dirty=true;
 }
 const soneListe=()=>store.soner?.length>1?'|'+JSON.stringify(store.soner):'';
