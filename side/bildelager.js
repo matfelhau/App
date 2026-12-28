@@ -2,13 +2,13 @@
 // Lageret er i nettleserens egen database: [nøkkel, bilde, sist brukt]. Bare det som kan hentes på nytt, ligger her, så det kan slettes når som helst.
 const BILN='altmulig-bildelager',BILMAKS=260,BILSTOR=9e5,BILSUM=4e7,BILSLAG=/^(stor|steam|staa|vare|hoyo|kilde):/;
 let bilDb=null,bilNy=new Map,bilT=0,bilBrukt=new Set;
-const BILI=new Map; // bildene fra lageret, lest inn og klare til å tegnes
+const BILI=new Map; // bildene fra lageret, lest inn. De pakkes ut først når de tegnes, for et bilde på 1280 punkter tar 3 MB da
 const bilAapne=()=>bilDb||=new Promise((ja,nei)=>{const r=indexedDB.open(BILN,1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'k'});r.onsuccess=()=>ja(r.result);r.onerror=()=>nei(r.error)});
 const bilSpor=r=>new Promise((ja,nei)=>{r.onsuccess=()=>ja(r.result);r.onerror=()=>nei(r.error)});
 // Leses med en gang siden lastes, mens dataene også leses.
 const bilKlar=(async()=>{
   try{if(localStorage.getItem(BILN)!=='1')return;const L=await bilSpor((await bilAapne()).transaction('b').objectStore('b').getAll());
-    await Promise.all(L.map(async r=>{if(typeof r?.u!=='string'||!/^data:image\/(png|jpeg|webp|x-icon)[;,]/.test(r.u))return;const i=new Image;i.src=r.u;try{await i.decode();BILI.set(r.k,i)}catch{}}))}catch{}
+    await Promise.all(L.map(async r=>{if(typeof r?.u!=='string'||!/^data:image\/(png|jpeg|webp|x-icon)[;,]/.test(r.u))return;const i=new Image;if(await new Promise(ja=>{i.onload=()=>ja(true);i.onerror=()=>ja(false);i.src=r.u}))BILI.set(r.k,i)}))}catch{}
 })();
 function bilGjem(k,u){if(!own||demo||!BILSLAG.test(k)||u.length>BILSTOR)return;bilNy.set(k,u);if(!bilT)bilT=setTimeout(bilSkriv,4e3)}
 async function bilSkriv(){

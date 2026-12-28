@@ -25,6 +25,8 @@ function varsle(t,{id,T,s='',n,k,stille}){
   else{const N=[{id,t,T,s,at:nå,l:false,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N}
   dirty=true;tegnVarsler();
 }
+// Når tiden til et spill slettes, går også varslene som nevner det i teksten.
+const vaSlett=(s,N)=>{if(!Array.isArray(s.varsler))return;const V=new Set(N.flatMap(n=>[n,vis(n)])),ord=/[\p{L}\p{N}]/u,nevner=t=>typeof t==='string'&&[...V].some(n=>{for(let i=t.indexOf(n);n&&i>=0;i=t.indexOf(n,i+1))if(!ord.test(t[i-1]||'')&&!ord.test(t[i+n.length]||''))return true;return false});s.varsler=s.varsler.filter(v=>!['kort','okt','utfordring'].includes(v?.t)||!nevner(v.T)&&!nevner(v.s))};
 // Det som er i orden igjen, forsvinner.
 function varselBorte(f){const L=store.varsler;if(!L?.length)return;const N=L.filter(v=>!f(v.id));if(N.length===L.length)return;store.varsler=N;dirty=true;tegnVarsler()}
 /* ---------- Det MAYA sier fra om ---------- */
