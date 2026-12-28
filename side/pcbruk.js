@@ -1,5 +1,5 @@
 /* Hvor lenge du blir i hvert program, når det først ble brukt den dagen, og når sist. Til PC time. Bare lagring og lesing, ingenting vises her. Settes inn foran start.js av build.py.
-   Svaret ligger i days[dato].f så lenge tidene der er nøyaktige. Etter 90 dager gjøres de grovere (loggRydd i logg.js), og rett før det skrives summen til
+   Svaret ligger i days[dato].f, og tidene der er nøyaktige for alltid. Før 0.105.0 ble de gjort grovere etter 90 dager (fk=1), og da ble summen skrevet til
    days[dato].fs = {program: [ganger, sekunder til sammen, første, siste, siste i kvelden før]}. Tidene er sekunder etter midnatt som i f, og -1 er ingen.
    Bruk pbDag, pbForstType og pbSiste. De gir det samme før og etter, og skjulte programmer er aldri med. */
 const PBMIN=10;
@@ -14,12 +14,13 @@ function pbRegn(k){
   for(const n in F){
     if(catOf(n)===HIDE)continue;const L=F[n],R=[0,0,-1,-1,-1],over=G&&has(G,n)&&G[n].some((v,j)=>j%2&&v>=lengde);
     for(let j=0;j+1<L.length;j+=2){const a=L[j],b=L[j+1];if(b-a<PBMIN)continue;if(!(a===0&&over))R[0]++;R[1]+=b-a;if(a<natt)R[4]=Math.max(R[4],b);else{R[2]=R[2]<0?a:Math.min(R[2],a);R[3]=Math.max(R[3],b)}}
+    // Korte bytter kan være slått sammen i f. a måler bare den faktiske tiden.
+    const min=store.days[k].a?.[n];
+    if(Number.isFinite(min)&&min>=0)R[1]=Math.min(R[1],Math.round(min*60));
     if(R[1])ut[n]=R;
   }
   return ut;
 }
-// Kalles rett før tidene fram til fg gjøres grovere. Dagen fg tas også, for den trenger dagen før mens den er nøyaktig.
-function pbTaVare(fg){for(const k in store.days){const d=store.days[k];if(k<=fg&&d.f&&!d.fk&&!d.fs){const S=pbRegn(k);if(Object.keys(S).length){d.fs=S;dirty=true}}}}
 // {program: [ganger, sekunder, første, siste, siste i kvelden før]}, eller null for en dag uten nøyaktige tider.
 function pbDag(k){
   const d=store.days[k];if(!d)return null;// Er dagen før gjort grovere, ser vi ikke lenger om et stykke begynte der. Da gjelder det som ble regnet ut mens den var nøyaktig.

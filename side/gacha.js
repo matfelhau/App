@@ -1,5 +1,6 @@
 /* Gacha: energi, dailies, weeklies, battle pass, månedskort, events, penger og tid for hvert gacha-spill. MAYA fører bare tallene, og gjør aldri noe i spillet. Settes inn foran start.js av build.py. */
 // store.gacha = [{n: spill, av?: skjult, lagt?: når du la det til selv, e?: {v, t} energien du skrev og når, d?: dagen dailies ble haket av, u?: uken (mandagen),
+//   hd, hu, he: dagene, ukene og energien bakover (lagrealt.js),
 //   nei?: [nøkler på lesinger du har tatt bort haken for], ev?: [[id, navn, siste dag]], c?: det du har rettet: {nt, uk, e: [navn, tak, minutter] eller false}}]. Dagene er spillets egne, regnet i UTC.
 const GQDAG=864e5,gqErNt=v=>Number.isInteger(v)&&v>=0&&v<1440,gqErE=e=>Array.isArray(e)&&e.length===3&&pzTekst(e[0],40)&&Number.isInteger(e[1])&&e[1]>0&&e[1]<=9999&&Number.isFinite(e[2])&&e[2]>0&&e[2]<=1440;
 const gqEv=x=>Array.isArray(x)&&typeof x[0]==='string'&&pzTekst(x[1],60)&&pzErDag(x[2]);
@@ -12,10 +13,10 @@ function reddGacha(s,K){
   s.gacha=s.gacha.map(x=>gqOk(x)?x:structuredClone(k.find(y=>y.n===x?.n))||(erObj(x)&&pzTekst(x.n,120)?{n:x.n,...(x.av?{av:true}:{})}:null)).filter(Boolean);
 }
 function renskGacha(s){
-  if(s.gacha===undefined)return;reddGacha(s);const M=new Map;for(const x of s.gacha){if(!M.has(likt(x.n)))M.set(likt(x.n),x);if(x.ev){x.ev=x.ev.filter(e=>until(e[2])>=-30);if(!x.ev.length)delete x.ev}if(x.nei)x.nei=x.nei.slice(-60)}s.gacha=[...M.values()];if(!s.gacha.length)delete s.gacha;
+  if(s.gacha===undefined)return;reddGacha(s);const M=new Map;for(const x of s.gacha){if(!M.has(likt(x.n)))M.set(likt(x.n),x);laGachaRens(x);if(x.nei)x.nei=x.nei.slice(-60)}s.gacha=[...M.values()];if(!s.gacha.length)delete s.gacha;
 }
 // Får et spill et annet navn, følger alt med. Finnes det nye fra før, gjelder det.
-const gqFlytt=(s,g,n)=>{if(!Array.isArray(s.gacha))return;const x=s.gacha.find(x=>x?.n===g);if(!x)return;if(s.gacha.some(y=>y?.n===n))s.gacha=s.gacha.filter(y=>y!==x);else x.n=n};
+const gqFlytt=(s,g,n)=>{if(!Array.isArray(s.gacha))return;const x=s.gacha.find(x=>x?.n===g);if(!x)return;const y=s.gacha.find(y=>y?.n===n);if(y){laGachaFlytt(x,y);s.gacha=s.gacha.filter(y=>y!==x)}else x.n=n};
 /* ---------- Tid: alt regnes fra når en ny dag begynner hos spillet, i minutter etter midnatt UTC ---------- */
 // Asia begynner dagen 20.00 UTC, og det er da allerede neste dag hos dem.
 const gqSkift=nt=>(nt<=720?-nt:1440-nt)*6e4,gqIso=t=>new Date(t).toISOString().slice(0,10);
@@ -66,7 +67,7 @@ setInterval(()=>{if(page==='gacha'&&loaded&&!document.hidden&&!$('dlg').open)dra
 // Tallene fra opptakene ligger på PC-en. Eldre utgaver av programmet kjenner ikke lesingen, og da er det bare tomt.
 async function gqLes(){
   if(!own||!loaded)return;const les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},L=await les('lestsiste:',{}),H=await les('lesthendelser:',[]);
-  const f=JSON.stringify([gqLest,gqHend]);gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass=x.pass;for(const k of['daglig','kort','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)):[];if(page==='gacha'&&f!==JSON.stringify([gqLest,gqHend])&&!$('dlg').open)draw();
+  const f=JSON.stringify([gqLest,gqHend]);gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass=x.pass;for(const k of['daglig','kort','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)):[];laLest(gqHend);if(page==='gacha'&&f!==JSON.stringify([gqLest,gqHend])&&!$('dlg').open)draw();
 }
 /* ---------- Kortet ---------- */
 function gqRing(e,liten=''){const o=2*Math.PI*42,d=Math.min(1,e.naa/e.tak);return`<div class="gqr ${liten} ${d>=1?'full':e.full-Date.now()<144e5?'snart':''}" ${liten?`data-tip="${esc(`${e.navn}\t${nf(e.naa)} of ${nf(e.tak)}`)}"`:''}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${d?`<circle class="f" cx="50" cy="50" r="42" stroke-dasharray="${o*d} ${o}"/>`:''}</svg><b>${nf(e.naa)}</b>${liten?'':`<span>of ${nf(e.tak)}</span>`}</div>`}
@@ -131,11 +132,11 @@ function gqEndre(n,f,t){
 }
 function gqHak(n,k){
   const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),på=!F[k],a=gqAuto(n,x,I,k);if(F[k]===null)return;
-  gqEndre(n,x=>{if(på)x[k]=k==='d'?gqDag(I.nt):gqUke(I.nt,I.uk);else{delete x[k];if(a)x.nei=[...(x.nei||[]),a.nokkel].slice(-60)}},`${k==='d'?'Dailies':'Weeklies'} in ${vis(n)} ${på?'are done':'are not done'}.`);
+  gqEndre(n,x=>{const nå=k==='d'?gqDag(I.nt):gqUke(I.nt,I.uk);laHak(x,k,nå,på);if(på)x[k]=nå;else{delete x[k];if(a)x.nei=[...(x.nei||[]),a.nokkel].slice(-60)}},`${k==='d'?'Dailies':'Weeklies'} in ${vis(n)} ${på?'are done':'are not done'}.`);
 }
 function gqSett(n){
   const x=gqX(n),e=gqEnergi(n,x);if(!e)return;
-  skjema(`${esc(e.navn)} in ${esc(vis(n))}`,`<label>How much you have now<input class="in" id="gqi" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${e.v===null?'':e.naa}"></label><button type="button" class="bt" id="gqtom">${e.navn==='AFK rewards'?'Collected now':'Used it all'}</button>`,'Save',()=>{const v=+$('gqi').value;gqEndre(n,x=>{x.e={v,t:Date.now()}},`${e.navn} is ${nf(v)}.`)});
+  skjema(`${esc(e.navn)} in ${esc(vis(n))}`,`<label>How much you have now<input class="in" id="gqi" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${e.v===null?'':e.naa}"></label><button type="button" class="bt" id="gqtom">${e.navn==='AFK rewards'?'Collected now':'Used it all'}</button>`,'Save',()=>{const v=+$('gqi').value;gqEndre(n,x=>{x.e={v,t:Date.now()};laEnergi(x,v,x.e.t)},`${e.navn} is ${nf(v)}.`)});
   $('gqtom').onclick=()=>{$('gqi').value=0;$('dlg').querySelector('form').requestSubmit()};$('gqi').select();
 }
 // En usikker lesing: du sier hva som sto i bildet, eller at tallet ikke var der. Leseren lærer av svaret.

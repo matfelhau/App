@@ -7,7 +7,7 @@
 // Økta til et spill får .ap={program: minutter det sto åpent ved siden av}.
 // store.pris={dato: {spill: {halvtime: pris}}}, eldre dager {spill: [første, høyeste, laveste, siste]}. store.vekst={'butikk:id': [navn, [dato, GB], ...]}, bare når størrelsen endrer seg.
 // store.koaar=[[spill, inn i køen, ut av køen]]. Datoen er tom for det som lå der da lagringen begynte.
-const LOGGDAGER=400,FORANDAGER=90,PRISDAGER=30,LOGGHULL=6e4,LOGGSETT=new Map,LOGGIKKE=/^(explorer|javaw?|applicationframehost|textinputhost|systemsettings)$/;let loggSist=0,loggSlot='',loggKo=null,loggDag='';
+const LOGGDAGER=400,PRISDAGER=30,LOGGHULL=6e4,LOGGSETT=new Map,LOGGIKKE=/^(explorer|javaw?|applicationframehost|textinputhost|systemsettings)$/;let loggSist=0,loggSlot='',loggKo=null,loggDag='';
 const loggObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),loggPluss=(o,k,v)=>{o[k]=(has(o,k)?o[k]:0)+v};
 // Programfilen Windows melder, og navnet MAYA bruker.
 function loggNavn(){const M=new Map;for(const n in store.apps){const f=String(store.apps[n]?.p||'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(f&&!LOGGIKKE.test(f)&&!M.has(f))M.set(f,n)}return M}
@@ -51,7 +51,7 @@ function loggPris(nå=Date.now()){
   for(const g of K.keys())if(catOf(g)==='Spill'){const p=naa(K,g);if(p>10.05||has(P,g)){(P[g]||={})[i]=p;dirty=true}}
 }
 function loggVekst(B,nå=Date.now()){
-  const S=new Set(B.map(e=>e.b)),V=store.vekst||={},inn=(k,n,gb)=>{const L=V[k],sist=L?.at(-1)?.[1];if(L?Math.abs(sist-gb)<.1:!gb)return;const d=key(nå);if(!L)V[k]=[n,[d,gb]];else if(L.at(-1)[0]===d)L.at(-1)[1]=gb;else{L.push([d,gb]);if(L.length>LOGGDAGER)L.splice(1,1)}dirty=true};
+  const S=new Set(B.map(e=>e.b)),V=store.vekst||={},inn=(k,n,gb)=>{const L=V[k],sist=L?.at(-1)?.[1];if(L?Math.abs(sist-gb)<.1:!gb)return;const d=key(nå);if(!L)V[k]=[n,[d,gb]];else if(L.at(-1)[0]===d)L.at(-1)[1]=gb;else{L.push([d,gb]);if(L.length>4e3)L.splice(1,1)}dirty=true};
   const skjult=n=>{const l=likt(n),a=Object.keys(store.apps).find(k=>likt(k)===l||store.samme?.[k]===n);return!!a&&catOf(a)===HIDE};
   for(const k in V)if(skjult(V[k][0])){delete V[k];dirty=true}
   for(const e of B)if(e.s==='ok'&&e.gb>0&&!skjult(e.n))inn(e.b+':'+e.id,e.n,e.gb);
@@ -60,20 +60,18 @@ function loggVekst(B,nå=Date.now()){
 }
 function loggKoen(nå=Date.now()){
   const Q=(store.ko||[]).filter(n=>typeof n==='string'),t=Q.join('\n');if(t===loggKo)return;loggKo=t;const ny=!store.koaar,L=store.koaar||=[],d=key(nå);
-  for(const r of L)if(!r[2]&&!Q.includes(r[0])){r[2]=d;dirty=true}for(const n of Q)if(!L.some(r=>r[0]===n&&!r[2])){L.push([n,ny?'':d]);dirty=true}if(L.length>1000)L.splice(0,L.length-1000);
+  for(const r of L)if(!r[2]&&!Q.includes(r[0])){r[2]=d;dirty=true}for(const n of Q)if(!L.some(r=>r[0]===n&&!r[2])){L.push([n,ny?'':d]);dirty=true}if(L.length>1e4)L.splice(0,L.length-1e4);
 }
-// Én gang i døgnet: eldre tall slås sammen, så filen ikke vokser for alltid. Det venter så lenge Undo etter en sletting står framme, for angringen legger dagene tilbake tall for tall.
+// Én gang i døgnet: gamle priser slås sammen. Tidene, musa og åpningene per time beholdes for alltid (Mathias, 28.12.2026), for de kan ikke hentes igjen. Det venter så lenge Undo etter en sletting står framme.
 function loggRydd(nå=Date.now()){
-  const k=key(nå);if(loggDag===k||$('slu')&&$('dlg').open)return;loggDag=k;const g=pluss(k,-LOGGDAGER),p=pluss(k,-PRISDAGER),fg=pluss(k,-FORANDAGER);
-  // Før de nøyaktige tidene gjøres grovere, tas det vare på det bare de kan svare på.
-  pbTaVare(fg);
-  for(const q in store.days)if(q<g){const d=store.days[q];for(const n in d.o||{})if(!has(d.o[n],'s')){d.o[n]={s:add(Object.values(d.o[n]))};dirty=true}for(const f of['mt','f'])if(d[f]){delete d[f];dirty=true}}
-  // Etter tre måneder holder det med de lange stykkene.
-  for(const q in store.days)if(q<fg&&q>=g&&store.days[q].f&&!store.days[q].fk){const d=store.days[q];for(const n in d.f){d.f[n]=loggSlaaI(d.f[n],600,120);if(!d.f[n].length)delete d.f[n]}d.fk=1;dirty=true}
+  const k=key(nå);if(loggDag===k||$('slu')&&$('dlg').open)return;loggDag=k;const g=pluss(k,-LOGGDAGER),p=pluss(k,-PRISDAGER);
   for(const q in store.pris||{})if(q<g){delete store.pris[q];dirty=true}else if(q<p)for(const n in store.pris[q]){const P=store.pris[q][n];if(Array.isArray(P))continue;const v=Object.keys(P).sort((a,b)=>a-b).map(i=>P[i]);store.pris[q][n]=[v[0],Math.max(...v),Math.min(...v),v.at(-1)];dirty=true}
 }
 function loggMaal(m){
-  if(!loaded||demo||pauset)return;pxMaal(m);if(m.k==='f'){loggApne(VINDU);loggTungt(perf);loggKoen();loggRydd();if(!playing())loggPris()}else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='a'){loggAi();aiSjekk()}
+  if(!loaded||demo||pauset)return;
+  hverFor(()=>pxMaal(m),()=>{if(m.k==='w')stmMaal(m)},()=>{
+    if(m.k==='f')hverFor(()=>stmSkriv(),()=>laTungt(m),()=>laValg(),()=>laDaglig(),()=>loggApne(VINDU),()=>loggTungt(perf),()=>loggKoen(),()=>loggRydd(),()=>{if(!playing())loggPris()});
+    else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='x')plMaal(m.i);else if(m.k==='a')hverFor(()=>loggAi(),()=>aiSjekk())});
 }
 const loggMus=(d,meter)=>loggPluss(d.mt||={},new Date().getHours(),meter);
 // Når to navn blir ett spill.
@@ -88,9 +86,9 @@ function loggFlytt(s,g,n){
   for(const P of Object.values(s.pris||{}))if(has(P,g)){if(!has(P,n))P[n]=P[g];delete P[g]}for(const r of s.koaar||[])if(r[0]===g)r[0]=n;
   for(const x of s.sess||[])if(x?.ap&&has(x.ap,g)){loggPluss(x.ap,n,x.ap[g]);delete x.ap[g]}
 }
-const loggSlett=(s,uten,N)=>{if(s.aistopp&&(N.includes('Claude')||N.includes('ChatGPT'))){s.aistopp=undefined;s.varsler=(s.varsler||[]).filter(v=>v.id!=='ai')}musSlett(s,N);adSlett(s,uten,N);const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d){for(const f of['o','v','l','f','fs','mic','cam'])uten(d[f]);for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))for(const id in d.ak||{})if(d.ak[id][0]===a){delete d.ak[id];delete d.akt?.[id]}}for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))aiForSlett(s,a);for(const x of s.sess||[])if(x?.ap)uten(x.ap);for(const P of Object.values(s.pris||{}))uten(P)};
+const loggSlett=(s,uten,N)=>{if(s.aistopp&&(N.includes('Claude')||N.includes('ChatGPT'))){s.aistopp=undefined;s.varsler=(s.varsler||[]).filter(v=>v.id!=='ai')}musSlett(s,N);adSlett(s,uten,N);laSlett(s,N);plSlett(s,N);stmSlett(s,N);const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d){for(const f of['o','v','l','f','fs','mic','cam'])uten(d[f]);for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))for(const id in d.ak||{})if(d.ak[id][0]===a){delete d.ak[id];delete d.akt?.[id]}}for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))aiForSlett(s,a);for(const x of s.sess||[])if(x?.ap)uten(x.ap);for(const P of Object.values(s.pris||{}))uten(P)};
 function renskLogg(s){
-  aiForRens(s);pxRens(s);pbRens(s);adRens(s);
+  aiForRens(s);laRens(s);plRens(s);stmRens(s);pxRens(s);pbRens(s);adRens(s);
   const tall=(o,ok=v=>Number.isFinite(v)&&v>=0)=>{for(const k in o)if(!ok(o[k]))delete o[k]},dato=k=>/^\d{4}-\d\d-\d\d$/.test(k);
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt','f','ak','akt'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite));tall(d.f||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.akt||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.ak||{},L=>Array.isArray(L)&&L.length===4&&/^[cx]$/.test(L[0])&&typeof L[1]==='string'&&L[2]>0&&L[3]>0)}
   for(const x of s.sess||[])if(x?.ap!==undefined)loggObj(x.ap)?tall(x.ap):delete x.ap;

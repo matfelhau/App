@@ -12,8 +12,11 @@ function oktRad(x,na,rek){
 function oktLapper(x){const N=nyttIOkta(x),P=eoPrest(x);return(N.ramme?`<span class="okm2" data-tip="New frame\n${N.ramme[0]}">${ic('layers')}</span>`:'')+(P.length?`<span class="okm2" data-tip="${esc(P.slice(0,6).map(o=>o.n).join('\n'))}">${ic('trophy')}${P.length}</span>`:'')}
 /* ---------- Hele kvelden ---------- */
 // Økter som slutter etter klokka 17, til det blir to timer uten spill, og høyst til klokka 5. Kvelden står på dagen den begynte.
-function kveldFor(k){
-  const kl=(h,d=0)=>+new Date(from(k).getFullYear(),from(k).getMonth(),from(k).getDate()+d,h),[a,b,c]=[kl(5),kl(5,1),kl(17)],S=gameSess().filter(x=>x.s>=a&&x.s<b&&x.e>c).sort((a,b)=>a.s-b.s),R=[];let e=0;
+// Øktene ligger etter dagen de begynte, og hver kveld regnes bare ut én gang for hver tegning.
+const kveldDager=()=>{const F=()=>{const M=new Map;for(const x of gameSess()){const k=key(x.s);M.has(k)?M.get(k).push(x):M.set(k,[x])}return M};return bibBuf?bibBuf.KD||=F():F()};
+function kveldFor(k){const H=bibBuf&&(bibBuf.KV||=new Map);if(H?.has(k))return H.get(k);const R=kveldLag(k);H?.set(k,R);return R}
+function kveldLag(k){
+  const kl=(h,d=0)=>+new Date(from(k).getFullYear(),from(k).getMonth(),from(k).getDate()+d,h),[a,b,c]=[kl(5),kl(5,1),kl(17)],D=kveldDager(),S=[...D.get(k)||[],...D.get(pluss(k,1))||[]].filter(x=>x.s>=a&&x.s<b&&x.e>c).sort((a,b)=>a.s-b.s),R=[];let e=0;
   for(const x of S){if(R.length&&x.s-e>=72e5)break;R.push(x);e=Math.max(e,x.e)}return R;
 }
 function kveldBoks(k){

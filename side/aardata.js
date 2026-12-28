@@ -48,7 +48,7 @@ function adTungt(m,nå=Date.now()){
 }
 // Kalles med hvert stykke mikrofonen var i bruk. Økta som går, er målt noen sekunder bakover.
 function adPrat(fil,p,q){
-  if(!/^discord/i.test(fil))return;const nå=Date.now();for(const s of store.sess.slice(-20)){if(catOf(s.n)!=='Spill')continue;const e=nå-s.e<3e4?nå:s.e,m=(Math.min(q,e)-Math.max(p,s.s))/6e4;if(m>0){s.mi=Math.round(((s.mi||0)+m)*100)/100;dirty=true}}
+  if(!/^discord/i.test(fil))return;const nå=Date.now();for(const s of store.sess.slice(-20)){if(catOf(s.n)!=='Spill')continue;const e=nå-s.e<3e4?nå:s.e,m=aktiv(s,Math.max(p,s.s),Math.min(q,e))/6e4;if(m>0){s.mi=Math.round(((s.mi||0)+m)*100)/100;dirty=true}}
 }
 /* ---------- Formuen og bruken av MAYA ---------- */
 function adFormue(nå=Date.now()){if(!adKan()||playing())return;const k=key(nå),v=[Math.round(ubrukt()*100)/100,Math.round(verdi(kurser())*100)/100],F=store.formue||={};if(JSON.stringify(F[k])!==JSON.stringify(v)){F[k]=v;dirty=true}}
@@ -57,7 +57,7 @@ function adBruk(){if(!adKan()||document.hidden)return;if(!adVist){adVist=true;lo
 document.addEventListener('visibilitychange',()=>{if(document.hidden){adVist=false;adSide=''}else adBruk()});addEventListener('hashchange',()=>setTimeout(adBruk));
 document.addEventListener('input',e=>{if(e.target.id!=='q')return;const v=!!e.target.value.trim();if(v&&!adSok&&adKan()){loggPluss(adMy(),'q',1);dirty=true}adSok=v});
 const adSnarvei=()=>{if(adKan()){loggPluss(adMy(),'n',1);dirty=true}},adSpilt=id=>{if(!adKan())return;loggPluss(adMy(),'k',1);loggPluss(store.klspilt||={},id,1);dirty=true};
-setTimeout(adBruk,2e3);setInterval(()=>{adBruk();adMerke();adKlipp();adFormue()},6e4);
+setTimeout(adBruk,2e3);setInterval(()=>hverFor(()=>adBruk(),()=>adMerke(),()=>adKlipp(),()=>adFormue()),6e4);
 /* ---------- Rens, nytt navn og sletting ---------- */
 function adRens(s){
   const tall=o=>{for(const k in o)if(!adNr(o[k]))delete o[k];return o};
