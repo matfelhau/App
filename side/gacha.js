@@ -59,7 +59,7 @@ function gqOrden(){
     gqRad=N.sort((a,b)=>{const p=T.get(a),q=T.get(b);return q[0]-p[0]||q[1]-p[1]||q[2]-p[2]})}
   return gqRad.filter(n=>N.includes(n));
 }
-addEventListener('hashchange',()=>{gqRad=[];gqApen='';gqAlt=false;if(location.hash==='#gacha')gqLes()});
+addEventListener('hashchange',()=>{gqRad=[];gqApen='';gqAlt=false;if(['#gacha','#next','#oversikt'].includes(location.hash))gqLes()});
 // Tallene teller videre mens siden står åpen.
 setInterval(()=>{if(page==='gacha'&&loaded&&!document.hidden&&!$('dlg').open)draw()},6e4);
 // Tallene fra opptakene ligger på PC-en. Eldre utgaver av programmet kjenner ikke lesingen, og da er det bare tomt.

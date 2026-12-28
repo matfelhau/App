@@ -1,7 +1,7 @@
 /* Arcade (het Challenges til 0.96.0, og adressen er fortsatt #challenges): siden som viser alle utfordringene, fanene og rekkefølgen deres, og reglene bak spørsmålstegnet. Settes inn foran start.js av build.py. */
 // store.utf={r: rekkefølgen, av: de som er skjult}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
 const UFALLE=['market','league','fantasy','norge'],UFIKON={alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={norge:'bl',market:'gr',league:'or',fantasy:'li'};
-let ufRed=false,ufFra='',ufX=null;
+let ufFra='',ufX=null;
 // Er vinduet smalt, rulles raden til fanen som er åpen. Ruller du den selv, blir den stående der.
 const ufRull=()=>{const f=document.querySelector('.ufr .fnr'),b=f?.querySelector('[aria-pressed=true]');if(!f||f.scrollWidth<=f.clientWidth)return;f.scrollLeft=ufX??Math.max(0,b.parentElement.offsetLeft-f.offsetLeft-50);f.onscroll=()=>{ufX=f.scrollLeft}};
 function utfOppsett(){const o=store.utf&&typeof store.utf==='object'?store.utf:{},L=x=>[...new Set(Array.isArray(x)?x:[])].filter(k=>UFALLE.includes(k)),r=L(o.r),av=L(o.av);return{r:[...r,...UFALLE.filter(k=>!r.includes(k))],av:av.length<UFALLE.length?av:av.slice(1)}}
@@ -24,8 +24,8 @@ const UFREGLER={
   fantasy:['How Fantasy works',[['users','Pick five games for the week'],['timer','One hour gives 10 points'],['star','The captain counts double'],['calendar','A new team counts from Monday'],['lock','The team locks when you start one of its games']]]};
 const ufRegel=k=>{const[t,L]=UFREGLER[k];return`<h6>${t}</h6><ul class="ufg">${L.map(([i,s])=>`<li>${ic(i)}<span>${s}</span></li>`).join('')}</ul>`};
 function utfFaner(){
-  const T=utfTeller(),L=utfRekke();if(fane!=='alt'&&!L.includes(fane))L.push(fane);const o=utfOppsett(),siste=o.av.length===UFALLE.length-1;
-  return`<div class="ufr"><div class="fnr" role="group" aria-label="Arcade">${['alt',...L].map(k=>`<span><button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}${UTFNAVN[k]}</button>${fane===k&&k!=='alt'?`<button class="ufq" data-do="ufregel" data-id="${k}" aria-label="How it works" title="How it works">${ic('help')}</button>`:''}</span>`).join('')}</div><span class="kalw ufk"><button class="bt" data-do="ufred" id="ufb" aria-expanded="${ufRed}" aria-label="Edit tabs">${ic('sliders')}<span>Edit tabs</span></button>${ufRed?`<div class="kal ufl" role="dialog" aria-label="Edit tabs"><div class="opr ufa"><span>All</span><span class="m">Always first</span></div>${o.r.map(k=>`<div class="opr ${o.av.includes(k)?'av':''}" draggable="true" data-ufl="${k}"><button data-ufg="${k}" id="ufg-${k}" aria-label="Move ${UTFNAVN[k]}, use the arrow keys">${ic('grip')}</button><label for="ufs-${k}">${UTFNAVN[k]}</label><input type="checkbox" class="sw" id="ufs-${k}" data-ufv="${k}" ${o.av.includes(k)?'':siste?'checked disabled title="One must be on"':'checked'}></div>`).join('')}</div>`:''}</span></div>`;
+  const T=utfTeller(),L=utfRekke();if(fane!=='alt'&&!L.includes(fane))L.push(fane);
+  return`<div class="ufr"><div class="fnr" role="group" aria-label="Arcade">${['alt',...L].map(k=>`<span><button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}${UTFNAVN[k]}</button>${fane===k&&k!=='alt'?`<button class="ufq" data-do="ufregel" data-id="${k}" aria-label="How it works" title="How it works">${ic('help')}</button>`:''}</span>`).join('')}</div></div>`;
 }
 /* ---------- Alle på én side ---------- */
 const TALLORD=['None','One','Two','Three','Four'];
@@ -60,7 +60,7 @@ function utfAlt(){
     return`<section class="uft ${UFFARGE[k]}">${i}<div class="uf1"><h2><button data-do="fane" data-id="${k}">${navn}</button>${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}</h2><b title="${x.stort}">${x.stort}</b><span class="m">${x.under}</span></div><div class="uf2" aria-hidden="true">${x.graf}</div><div class="uf3"><span class="m">Next</span><b>${x.neste}</b>${x.merke?`<span class="m">${x.merke}</span>`:''}${strek}</div>${åpne}</section>`};
   return[n?`${TALLORD[n]} of them ${n===1?'counts':'count'} ${vis(G)} right now`:'They run by themselves while you use the PC',utfRekke().map(rad).join('')];
 }
-const UFDO={ufregel:k=>{const e=document.querySelector('.ufq');if(e)tittFast&&tittVed==='regel'+k?tittBort():tittVis(e,'regel'+k,ufRegel(k),true)},ufred:()=>{ufRed=!ufRed;draw();$('ufb')?.focus({preventScroll:true})}};
+const UFDO={ufregel:k=>{const e=document.querySelector('.ufq');if(e)tittFast&&tittVed==='regel'+k?tittBort():tittVis(e,'regel'+k,ufRegel(k),true)}};
 document.addEventListener('change',e=>{const k=e.target.dataset?.ufv;if(k)venterPåFil()?draw():ufVis(k)});
 const ufMaal=e=>{const m=ufFra&&e.target.closest?.('[data-ufl]');if(!m||m.dataset.ufl===ufFra)return null;const r=m.getBoundingClientRect();return{m,k:m.dataset.ufl,etter:e.clientY>r.y+r.height/2}},ufRydd=()=>document.querySelectorAll('.ufl :is(.opf,.ope)').forEach(x=>x.classList.remove('opf','ope'));
 document.addEventListener('dragstart',e=>{const m=e.target.closest?.('[data-ufl]');if(!m)return;if(venterPåFil())return e.preventDefault();ufFra=m.dataset.ufl;drar='utf';tip.hidden=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');m.classList.add('drar')});
@@ -68,10 +68,9 @@ document.addEventListener('dragover',e=>{if(!ufFra)return;const x=ufMaal(e);ufRy
 document.addEventListener('drop',e=>{const x=ufFra&&ufMaal(e);if(!x)return;e.preventDefault();const k=ufFra;ufFra='';drar='';ufFlytt(k,x.k,x.etter)});
 document.addEventListener('dragend',()=>{if(!ufFra)return;ufFra='';drar='';ufRydd();document.querySelectorAll('.ufl .drar').forEach(x=>x.classList.remove('drar'))});
 document.addEventListener('keydown',e=>{
-  const k=e.target.dataset?.ufg;if(k&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const r=utfOppsett().r,i=r.indexOf(k),j=i+(e.key==='ArrowUp'?-1:1);if(r[j]&&!venterPåFil()){ufFlytt(k,r[j],j>i);$('ufg-'+k)?.focus()}return}
-  if(e.key==='Escape'&&ufRed&&!drar&&!$('dlg').open){e.stopImmediatePropagation();ufRed=false;draw();$('ufb')?.focus()}});
+  const k=e.target.dataset?.ufg;if(k&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const r=utfOppsett().r,i=r.indexOf(k),j=i+(e.key==='ArrowUp'?-1:1);if(r[j]&&!venterPåFil()){ufFlytt(k,r[j],j>i);$('ufg-'+k)?.focus()}}});
 document.addEventListener('click',e=>{
   // Menyen fører alltid til siden som viser alle. Fra et bestemt sted, som Overview og søket, kommer du rett til utfordringen.
-  if(e.target.closest?.('a[href="#challenges"]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&fane!=='alt'){velgFane('alt');if(page==='challenges')draw()}
-  if(ufRed&&e.target.isConnected&&!e.target.closest('.ufk')){ufRed=false;draw()}});
-addEventListener('hashchange',()=>{ufRed=false});
+  if(e.target.closest?.('a[href="#challenges"]')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&fane!=='alt'){velgFane('alt');if(page==='challenges')draw()}});
+// Fanene velges i Settings, under Pages.
+function ufDel(){const o=utfOppsett(),siste=o.av.length===UFALLE.length-1;return`<div class="ufl"><p><b>Tabs in Arcade</b><span class="m">Drag them in the order you want</span></p>${o.r.map(k=>`<div class="opr ${o.av.includes(k)?'av':''}" draggable="true" data-ufl="${k}"><button data-ufg="${k}" id="ufg-${k}" aria-label="Move ${UTFNAVN[k]}, use the arrow keys">${ic('grip')}</button><label for="ufs-${k}">${UTFNAVN[k]}</label><input type="checkbox" class="sw" role="switch" id="ufs-${k}" data-ufv="${k}" ${o.av.includes(k)?'':siste?'checked disabled title="One must be on"':'checked'}></div>`).join('')}</div>`}
