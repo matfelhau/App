@@ -1225,7 +1225,7 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 .vlk{margin:16px 0 0}
 /* Bildet bak datoen */
 #head.hbi{position:relative;isolation:isolate;overflow:hidden;min-height:236px;align-content:flex-start;align-items:center;color:#fff;background:linear-gradient(100deg,color-mix(in srgb,var(--t) 30%,#0b1220),color-mix(in srgb,var(--t) 62%,#0b1220) 38%,var(--t))}
-#head.hbi>.bi,#head.hbi>.ikb{position:absolute;inset:0;z-index:-1}#head.hbi>.bi::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1220e0,#0b1220b8 26%,#0b122066 46%,#0b122000 66%)}
+#head.hbi>.bi,#head.hbi>.ikb{position:absolute;inset:0;z-index:-1}#head.hbi>.bi::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1220e0,#0b1220b8 max(26%,340px),#0b122066 max(46%,560px),#0b122000 max(66%,800px))}
 #head.hbi>.stor{position:absolute;right:30px;bottom:24px;width:84px;height:84px;border-radius:var(--d-hjorne)}
 /* Knappene ligger i samme rekke som uten bilde, så de står stille. Datoen flyttes ned uten å dytte på dem. */
 #head.hbi:has(>.stor)>.hbu{padding-right:118px}#head.hbi>.hbu{order:9;flex:0 0 100%;min-width:0;height:84px;display:flex;flex-direction:column;justify-content:flex-end}@media(min-width:1241px){#head.hbi>.hbt{min-height:71px;padding-top:5px}}#head.hbi:has(.hk){min-height:290px}#head.hbi .hbu:has(.hk){height:142px}
