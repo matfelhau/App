@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.125.0",
+  "d": "2026-12-28T17:19Z",
+  "n": [
+   "Pick a song in MAYA, and Spotify stays in the background",
+   "Lyrics follow the song: the line being sung is sharp, and the rest fades and blurs",
+   "Point at a song in Music, and the play button takes the place of the number. Press the name to open the song with its lyrics"
+  ],
+  "r": [
+   "Whole day on Overview has the same bars as Hours",
+   "Close is always easy to reach in a large graph",
+   "The hour you’re in no longer looks like a drop in the graph",
+   "What you’ve picked has the same blue everywhere, and is easy to read in dark mode"
+  ]
+ },
+ {
   "v": "0.124.0",
   "d": "2026-12-28T17:05Z",
   "n": [
