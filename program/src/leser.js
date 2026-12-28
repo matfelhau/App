@@ -2,7 +2,7 @@
 // FFmpeg henter bare de hele bildene i filen, ett hvert andre sekund, og bare det øverste av dem. Ingen bilder lagres, og ingenting sendes ut.
 const{spawn}=require('child_process'),fs=require('fs'),path=require('path');
 module.exports=async({ort,kode,verk,si})=>{
-  const last=(k,a)=>{const m={exports:{}};new Function('module','require','process',k)(m,require,process);return m.exports},bp=last(kode['battlepass.js']),O=last(kode['oppskrifter.js'])(bp);
+  const last=(k,a)=>{const m={exports:{}};new Function('module','require','process',k)(m,require,process);return m.exports},bp=last(kode['battlepass.js']),O=last(kode['oppskrifter.js'])(bp),KM=kode['kamper.js']?last(kode['kamper.js']):null;
   const T=await last(kode['lesbilde.js'])({ort,finn:fs.readFileSync(path.join(verk,'PP-OCRv6_det_small.onnx')),les:fs.readFileSync(path.join(verk,'PP-OCRv6_rec_small.onnx')),traader:1});
   // Snittet av lysstyrken i ruter på 16 piksler. Er alle like som sist, står det samme der, og det trenger ikke leses en gang til.
   const ruter=(B,[x0,y0,b,h])=>{const R=[];for(let y=y0;y+16<=y0+h;y+=16)for(let x=x0;x+16<=x0+b;x+=16){let s=0;for(let j=0;j<16;j+=2)for(let i=0;i<16;i+=2)s+=B.d[((y+j)*B.w+x+i)*4+1];R.push(s/64)}return R},ulike=(a,b,g=3)=>{if(!a||!b||a.length!==b.length)return 1;let n=0;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>g)n++;return n/a.length};
@@ -29,7 +29,29 @@ module.exports=async({ort,kode,verk,si})=>{
         if(o.stille&&fraSist>.03)continue;m.lest=nå;m.svar=await lesFelt(o,B,h,m,sett);if(m.svar){if(o.stille&&likSist!==undefined)R.push({...m.svar,t:likSist});R.push({...m.svar,t})}}};
     let t=fra;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har<n)continue;har=0;for(let v=0;tider.length<=nr&&v<200;v++)await new Promise(r=>setTimeout(r,5));t=tider[nr++]??t+2;await bilde(buf,t);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}}}
     const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'kode '+k));si({til:t,R,ferdig:true})}
+  // Kampene i Star Rail. Først letes det i de hele bildene etter TOTAL DAMAGE og Remaining Action Value, og så leses bare de delene, med fem bilder i sekundet. Plassene er prøvd i 16:9, så andre formater leses ikke.
+  const KF={tot:[1400,190,518,80],av:[1740,308,160,56],sp:[1352,948,82,44],hp:[905,64,75,26],navn:[660,96,552,48]},erTot=x=>x.p>=.85&&/\d{3}$/.test(x.t.replace(/[\s,.]/g,'')),erAv=x=>x.p>=.95&&/^\d{1,4}$/.test(x.t),FPS=5;
+  // Går gjennom bildene fra FFmpeg ett for ett. tid er sekundet til bilde nummer i.
+  async function strom(ff,foran,etter,n,ved){const c=spawn(ff,['-hide_banner','-v','error','-threads','2',...foran,'-map','0:v:0','-an',...etter,'-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});try{require('os').setPriority(c.pid,19)}catch{}
+    const slutt=new Promise((r,j)=>{c.on('error',j);c.on('close',r)});slutt.catch(()=>{});const buf=Buffer.allocUnsafe(n);let har=0,nr=0;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har===n){har=0;await ved(buf,nr++)}}}if(await slutt!==0)throw Error('VIDEO');return nr}
+  async function kamper({ff,fil,l,V=null,fra=0}){
+    const[w,h]=await maal(ff,fil);if(Math.abs(w/h-16/9)>.01)return si({V:[],K:[],ferdig:true});const s=w/1920,px=u=>u.map(x=>Math.round(x*s)),like={};let sagt=Date.now();
+    if(!V){
+      // Ett bilde hvert andre sekund, og bare hjørnet der tallene står.
+      const u=px([1400,190,518,174]),W=u[2]&~1,H=u[3]&~1,M=[];await strom(ff,['-discard:v','nokey','-i',fil],['-vf',`fps=1/2,crop=${W}:${H}:${u[0]}:${u[1]}`],W*H*4,async(d,i)=>{const B={w:W,h:H,d},b=k=>{const x=px(KF[k]);return[Math.max(0,x[0]-u[0]),Math.max(0,x[1]-u[1]),Math.min(W-Math.max(0,x[0]-u[0]),x[2]),Math.min(H-Math.max(0,x[1]-u[1]),x[3])]};if(erAv(await T.linje(B,b('av')))||erTot(await T.linje(B,b('tot'))))M.push(i*2);if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:Math.min(20,i*2/Math.max(1,l)*20)})}});
+      // Ett tall alene kan være noe annet, så det må stå der minst to ganger.
+      V=[];for(const t of M){const v=V.at(-1);if(v&&t-v[1]<=30){v[1]=t;v[2]++}else V.push([t,t,1])}V=V.filter(v=>v[2]>1).map(([a,b])=>[Math.max(0,a-8),Math.min(l,b+8)]);si({V})}
+    const sum=V.reduce((a,[x,y])=>a+y-x,0)||1;let gjort=V.slice(0,fra).reduce((a,[x,y])=>a+y-x,0);
+    for(let nr=fra;nr<V.length;nr++){const[a,b]=V[nr],R=[];
+      // Navnene på laget står til høyre før kampen begynner.
+      const lag=[];{const u=px([1480,270,340,390]),W=u[2]&~1,H=u[3]&~1,a0=Math.max(0,a-40);await strom(ff,['-ss',String(a0),'-t',String(a+10-a0),'-i',fil],['-vf',`fps=1/4,crop=${W}:${H}:${u[0]}:${u[1]}`],W*H*4,async d=>{const L=(await T.les({w:W,h:H,d},null,640)).filter(x=>x.p>=.9&&/[a-z]{3}/i.test(x.t)).map(x=>x.t);if(L.length>2&&L.length<9)lag.push(L)})}
+      await strom(ff,['-ss',String(a),'-t',String(b-a),'-i',fil],['-vf',`fps=${FPS}`],w*h*4,async(d,i)=>{const B={w,h,d},r={t:+(a+i/FPS).toFixed(2)};
+        for(const k in KF){if(i%2&&(k==='hp'||k==='av'))continue;const u=px(KF[k]),nå=ruter(B,u),m=like[k];if(m&&ulike(nå,m.r,1)===0){r[k]=m.x;continue}const x=await T.linje(B,u);r[k]=[x.t,x.p];like[k]={r:nå,x:r[k]}}
+        // Annethvert bilde leser ikke disse to, og da gjelder det som sto der.
+        for(const k of['hp','av'])if(!r[k]&&R.length)r[k]=R.at(-1)[k];R.push(r);if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:20+(gjort+i/FPS)/sum*80})}});
+      gjort+=b-a;si({nr,K:R.length?{...KM.pakk(R,FPS),lag}:null})}
+    si({ferdig:true})}
   // Et prøvebilde er det øverste av et bilde, og svaret er kjent. h er høyden på hele spillbildet.
   const prov=async({ff,fil,spill,felt,h})=>{const[w,H]=await maal(ff,fil),d=await new Promise((r,j)=>{const D=[],c=spawn(ff,['-v','error','-i',fil,'-frames:v','1','-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});c.stdout.on('data',b=>D.push(b));c.on('error',j);c.on('close',()=>r(Buffer.concat(D)))});si({svar:await lesFelt(O.finnSpill(spill).les.find(o=>o.felt===felt),{w,h:H,d},h||H)})};
-  return{opptak,prov,lesFelt,O,slutt:T.slutt};
+  return{opptak,prov,kamper,lesFelt,O,slutt:T.slutt};
 };

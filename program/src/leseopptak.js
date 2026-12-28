@@ -52,6 +52,7 @@ module.exports=d=>{
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
       const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
       skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
+  const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
@@ -85,7 +86,7 @@ module.exports=d=>{
   const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
   const skrivNokler=()=>{skriv(NOKLER,nokler);try{skriv(NOKLER+'.kopi',nokler)}catch(e){logg('copy of the keys: '+e.message)}};
   // Alle tallene samlet, til sikkerhetskopien og til å angre en sletting.
-  const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler()});
+  const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler(),...(KJ?{kamper:KJ.alt()}:{})});
   // Tom tekst er alle spill. Finnes opptaket fortsatt, blir det stående et tomt funn, så det ikke leses på nytt og tallene kommer tilbake.
   const slettTall=t=>{const N=t?JSON.parse(t).map(n=>String(n).toLowerCase()):null,G=o=>[o.n,O.finnSpill(o.n)?.navn].filter(Boolean).map(n=>n.toLowerCase()),med=o=>!N||G(o).some(n=>N.includes(n)),borte=new Set;
     // Les også nøklene og opptakslisten før første endring. Uten spillnavn kan
@@ -97,7 +98,7 @@ module.exports=d=>{
     for(const x of L)if(O.finnSpill(x.n)&&med(x)&&!funn().has(x.id))funn().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
     for(const[id,o]of[...funn()])if(med(o)){fs.rmSync(fil(id,1),{force:true});for(const n of G(o))borte.add(n);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}
       if(L.some(x=>x.id===id)){const T={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),T);funn().set(id,T)}else{fs.rmSync(fil(id),{force:true});funn().delete(id)}}
-    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();d.endret?.();return true};
+    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();KJ?.slett(med);d.endret?.();return true};
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
@@ -109,13 +110,13 @@ module.exports=d=>{
         fs.rmSync(fil(id),{force:true});funn().delete(id)
       }
     }
-    const har=new Set(hentNokler().map(x=>x.k));nokler=[...nokler,...(Array.isArray(o.nokler)?o.nokler:[]).filter(x=>typeof x?.k==='string'&&x.k.length<200&&tall(x.fra)&&tall(x.til)&&!har.has(x.k)).map(({k,fra,til})=>({k,fra,til}))];skrivNokler();d.endret?.();d.si?.();return true};
-  return{jobber:[jobb,provJobb],// En økt som ikke er lest, skånes for plassgrensen i to døgn. Etter det gjelder grensen, ellers fylles disken mens lesingen står på pause.
-    venter:x=>paa&&Date.now()-x.s-x.l*1e3<1728e5&&ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`),
+    const har=new Set(hentNokler().map(x=>x.k));nokler=[...nokler,...(Array.isArray(o.nokler)?o.nokler:[]).filter(x=>typeof x?.k==='string'&&x.k.length<200&&tall(x.fra)&&tall(x.til)&&!har.has(x.k)).map(({k,fra,til})=>({k,fra,til}))];skrivNokler();KJ?.hent(o.kamper);d.endret?.();d.si?.();return true};
+  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[])],// En økt som ikke er lest, skånes for plassgrensen i to døgn. Etter det gjelder grensen, ellers fylles disken mens lesingen står på pause.
+    venter:x=>paa&&Date.now()-x.s-x.l*1e3<1728e5&&(ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`)||!!KJ?.ugjort(x.id)&&!d.gittOpp?.(`kamp|${x.id}|${KJ.VERSJON}`)),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
-    ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON,funn:id=>funn().get(id)?.e||[],
+    ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
-    glem:id=>{fs.rmSync(fil(id,1),{force:true});const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
-    alt,LES:{'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
+    glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
+    alt,LES:{'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),...(KJ?{'lestkamper:':()=>JSON.stringify(KJ.kamper())}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
     SKRIV:{'lestvalg:':t=>{paa=t==='1';d.endret?.();return true},'lestrett:':rett,'lestslett:':slettTall,'lesthent:':hent}};
 };
