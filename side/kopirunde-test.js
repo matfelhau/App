@@ -11,18 +11,26 @@ function lag(){
       trinn('les');return d.kort?'halv':d.f[f]
     },
     copyFile:async(f,g)=>{trinn('kopier');d.f[g]=d.f[f]},
-    rename:async(f,g)=>{trinn('flytt');d.f[g]=d.f[f];delete d.f[f]}
+    writeFile:async(k,n)=>{if(k==='kopirest:')delete d.f['/'+n]},
+    rename:async(f,g)=>{trinn('flytt');if(d.lås-->0)throw Error('EBUSY');d.f[g]=d.f[f];delete d.f[f]}
   };
   return Object.assign(d,new Function('d','desk','Date',`
     const store=d.store,own=true,loaded=true,demo=false,lagreFeil=false,litenLest=false,addEventListener=()=>{},setInterval=()=>{},clearInterval=()=>{},playing=()=>d.spill,$=()=>({}),FILE='data',DIR='',KOPIER=['/data-kopi.json'];
     const key=t=>new Date(t).toISOString().slice(0,10),from=k=>new Date(k),erObj=x=>x&&typeof x==='object',save=async()=>true,diskKopi=async()=>d.laget=true;
-    let dirty=false,kopiFeil='';const DK={},dkS=d=>DK[d]??={feil:''},kopiSted=()=>store.diskkopi?[store.diskkopi]:[];
+    const grunn=e=>e.message;let dirty=false,kopiFeil='';const DK={},dkS=d=>DK[d]??={feil:''},kopiSted=()=>store.diskkopi?[store.diskkopi]:[];
     ${kode}
     return {neste:ksNeste,bytt:()=>ksBytt('kopi','hel'),rens:ksRens}
   `)(d,{fs:disk},class extends Date{static now(){return d.nå}}))
 }
 (async()=>{
   for(const feil of ['kopier','les','flytt']){const r=lag();r.feil=feil;await a.rejects(r.bytt(),/ENOSPC/);a.equal(r.f.kopi,'god')}
+  const rest=lag();rest.store.diskkopi='';rest.nå+=180000;rest.f['/data-kopi.json.tmp']='rest';
+  await rest.neste();a.ok(!('/data-kopi.json.tmp' in rest.f));
+  const lås=Object.assign(lag(),{svar:'skadet',lås:Infinity});
+  lås.store.diskkopi='';lås.nå+=180000;lås.f['/data-kopi.json']='før';
+  await lås.neste();a.equal(lås.f['/data-kopi.json'],'før');a.ok(!('/data-kopi.json.tmp' in lås.f));
+  lås.lås=1;await lås.neste();a.equal(lås.kall.length,1);
+  lås.nå+=120000;await lås.neste();a.equal(lås.f['/data-kopi.json'],'hel');a.equal(lås.kall.length,2);
   const vern=new Function(kode.slice(kode.indexOf('function ksMer('),kode.indexOf('function ksRens('))+';return ksMer')();
   a.ok(!vern({days:{f:{a:{spill:30}}}},{days:{f:{a:{annet:300}}}}));
   a.ok(!vern({days:{f:{ly:[1,2,3]}}},{days:{f:{}}}));

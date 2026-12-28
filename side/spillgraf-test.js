@@ -1,6 +1,6 @@
 // Siden for et spill: grafen, listene, ruta til venstre, stripen, menyene, køen og lenkene. Kjør etter build.py: node side/spillgraf-test.js
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const DAG=864e5,NAA=+new Date('2026-12-26T17:00:00Z'),nk=k=>new Date(NAA-k*DAG).toISOString().slice(0,10),okt=(n,k,m)=>({n,s:NAA-k*DAG-m*6e4-36e5,e:NAA-k*DAG-36e5,m});
 const side=async(n,x)=>{const p=await apne(x);await p.til('spill/'+encodeURIComponent(n));p.v=s=>p.textContent(s||'.ssd');p.uke=async i=>{await p.locator('.sgc').nth(i).click();await p.clock.runFor(200)};p.ko=async v=>{await p.trykk('#sgmer');await p.trykk('#smeny button:has-text("queue")');await p.clock.runFor(50);const t=await p.textContent('#smeny');await p.trykk('#smeny button:has-text("'+v+'")');return t};p.mer=async v=>p.valg('sgmer',v);p.valg=async(k,v)=>{await p.trykk('#'+k);const t=await p.textContent('#smeny');if(v){await p.trykk('#smeny button:has-text("'+v+'")')}return t};return p};
 // 200 dager med Valheim annenhver dag, åtte dager på rad for 100 dager siden, og Hades II hver tiende dag. Den beste uka er lenge siden.

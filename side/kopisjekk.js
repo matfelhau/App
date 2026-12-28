@@ -75,21 +75,47 @@ function ksRens(s){
   if(!erObj(x)||Object.keys(x).length!==2||typeof x.dag!=='string'||!/^\d{4}-\d\d-\d\d$/.test(x.dag)||key(from(x.dag))!==x.dag||!ksSvar.includes(x.svar))delete s.kopisjekk
 }
 const ksFri=()=>own&&loaded&&!demo&&!playing()&&!lagreFeil&&!litenLest&&!$('dlg').open&&Date.now()-ksRo>=12e4;
+// Timekopien og kontrollen kan bruke samme midlertidige navn.
+const ksBytter=new Map;
 async function ksBytt(f,t,fortsett=()=>true,fra=FILE){
+  return ksIKø(f,()=>fortsett()&&ksSkriv(f,t,fortsett,fra))
+}
+async function ksIKø(f,skriv){
+  const før=ksBytter.get(f)||Promise.resolve();
+  const jobb=før.catch(()=>{}).then(skriv);
+  ksBytter.set(f,jobb);
+  try{return await jobb}finally{if(ksBytter.get(f)===jobb)ksBytter.delete(f)}
+}
+async function ksSkriv(f,t,fortsett,fra){
   const tmp=f+'.tmp';
-  if(fra===null)await desk.fs.writeFile(tmp,t,'utf8');else await desk.fs.copyFile(fra,tmp);
-  if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');
-  if(!fortsett())return false;
-  await desk.fs.rename(tmp,f);return true
+  let byttet=false;
+  try{
+    if(fra===null)await desk.fs.writeFile(tmp,t,'utf8');else await desk.fs.copyFile(fra,tmp);
+    if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');
+    for(let i=0;fortsett();i++)try{
+      await desk.fs.rename(tmp,f);byttet=true;return true
+    }catch(e){
+      const kode=e.code||/\b(?:EBUSY|EPERM|EACCES)\b/.exec(e.message)?.[0];
+      if(!i)console.warn('Backup rename:',kode||'unknown');
+      if(i>=8||!['EBUSY','EPERM','EACCES'].includes(kode))throw e;
+      await new Promise(r=>setTimeout(r,250))
+    }
+    return false
+  }finally{
+    if(!byttet&&desk.fs.writeFile)await desk.fs.writeFile('kopirest:',tmp.split(/[\\/]/).pop()).catch(()=>{})
+  }
 }
 async function ksNeste(){
   if(ksLeser||!ksFri())return;
   const st=store,dag=key(Date.now()),steder=kopiSted().join('\n'),kan=()=>st===store&&steder===kopiSted().join('\n')&&dag===key(Date.now())&&ksFri();
   if(ksRunde?.st!==st||ksRunde.dag!==dag){
-    if(store.kopisjekk?.dag>=dag)return;
+    if(store.kopisjekk?.dag>dag||store.kopisjekk?.dag===dag&&store.kopisjekk.svar!=='feil')return;
     ksRunde={st,dag,kø:[...kopiSted().map(d=>'ute:'+d),...KOPIER.map(f=>f.slice(1))],start:true};
   }
-  const r=ksRunde;if(!r.kø.length)return;
+  const r=ksRunde;
+  r.igjen||=new Map;
+  for(const [n,t] of r.igjen)if(Date.now()>=t){r.igjen.delete(n);r.kø.push(n)}
+  if(!r.kø.length)return;
   ksLeser=true;
   try{
     if(r.start){
@@ -102,6 +128,11 @@ async function ksNeste(){
       if(!await save()){r.start=true;return}if(!kan())return
     }
     const n=r.kø.shift(),ute=n.startsWith('ute:'),sted=ute?n.slice(4):'';if(ute&&!kopiSted().includes(sted))return;
+    // Rydd etter avbrudd også når selve kopien er frisk.
+    if(!ute&&KOPIER.includes('/'+n)&&desk.fs.writeFile){
+      await ksIKø(DIR+'/'+n,()=>desk.fs.writeFile('kopirest:',n+'.tmp')).catch(()=>{});
+      if(!kan())return
+    }
     let x;
     let avbrutt=false;
     const stopp=setInterval(()=>{if(!avbrutt&&!kan()){avbrutt=true;desk.fs.readFile('kopidom:stopp').catch(()=>{})}},250);
@@ -116,13 +147,16 @@ async function ksNeste(){
           const f=DIR+(x.dag===dag&&n!=='data-kopi-vern.json'&&!n.startsWith('data-for-')?'/'+n:KOPIER[0]);
           if(f===DIR+'/'+n){
             const t=await desk.fs.readFile(FILE,'utf8');
-            if(!kan()||!await ksBytt(f,t,kan))return
+            if(!kan()||!await ksBytt(f,t,kan))return;kopiFeil=''
           }else if(!r.ny){await kopier(st,false,undefined,kan);r.ny=!kopiFeil}
           svar=kopiFeil?'feil':'laget'
         }
       }catch(e){if(!kan())return;if(ute)dkS(sted).feil=grunn(e);else kopiFeil=grunn(e);svar='feil'}
     }
     if(!kan())return;
+    // De andre stedene har sin egen ventetid i windows.js, så en disk som er koblet fra, ikke prøves hele tiden.
+    if(svar==='feil'&&!ute)r.igjen.set(n,Date.now()+120000);
+    if(!r.igjen.size&&st.kopisjekk.svar==='feil'&&svar==='laget'){st.kopisjekk.svar=svar;dirty=true}
     if(svar==='grunnlag')kopiFeil='The current file couldn’t be checked.';
     if(svar==='mer'&&x.mangler){
       const t='An older copy has more recorded days. It has been kept.';

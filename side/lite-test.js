@@ -1,6 +1,6 @@
 // Det lille vinduet ved klokka og tasten som åpner det. Kjør etter build.py: node side/lite-test.js
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const lenker=[{id:'a',n:'Discord',u:'app:discord!x',g:'Game night'},{id:'b',n:'Wiki',u:'https://valheim.no',g:'Game night'},{id:'c',n:'Mail',u:'https://mail.no',g:'Work'},{id:'d',n:'Valheim',u:'spill:Valheim',g:'Work'}];
 const spor=async(p,q)=>{await p.evaluate(q=>MAYALITE(JSON.stringify({q})),q);await p.clock.runFor(100);const[t,h,g]=JSON.parse(await p.F('panel:'));return{t,h,g,x:h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ')}},trykk=async(p,r,m)=>{const i=+new RegExp('data-hit="(\\\\d+)"(?:(?!data-hit)[\\\\s\\\\S])*?'+m).exec(r.h)[1];await p.evaluate(o=>MAYALITE(JSON.stringify(o)),{i,g:r.g});await p.clock.runFor(1200)};
 {const p=await apne({links:lenker});let r=await spor(p,'');ok('snarveiene i grupper, spillkvelden først, og de siste spillene',/Game night Open all 2 Discord W Wiki Work (M )?Mail Valheim Played lately Valheim Play Hades II Play/.test(r.x)&&r.t==='Ctrl Space',r.x);
