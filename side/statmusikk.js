@@ -94,6 +94,6 @@ function stmRegn(){
 }
 function stmForside(){
   const P=msAlle(),T=msSum(P);if(!T.n)return null;
-  return{v:T.n,f:'tall',enhet:T.n===1?'song':'songs',under:`${dur(T.m/60)}, from ${fl(T.A.length,'artist')}`,topp:T.S.slice(0,3).map(s=>({navn:s.t,under:s.a,bilde:stmSang(s).ikon,v:fl(s.c,'play')}))};
+  return{v:T.n,f:'tall',enhet:T.n===1?'song':'songs',under:`${dur(T.m/60)}, from ${fl(T.A.length,'artist')}`,topp:T.S.slice(0,3).map(s=>({navn:s.t,under:s.a,bilde:stmSang(s).ikon,v:fl(s.c,'play'),...(s.a?{artist:s.a,gaa:stmAdr(artAdr(s.a))}:{})}))};
 }
 STATOMR.music={regn:v=>v?[]:stmRegn(),forside:stmForside};
