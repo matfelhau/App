@@ -64,8 +64,47 @@ function trefletting(før,etter,nå){
   if(Array.isArray(før)&&Array.isArray(nå)){const E=new Set((etter||[]).map(J)),N=new Set(nå.map(J)),F=new Set(før.map(J));return kopi([...før.filter(x=>!E.has(J(x))||N.has(J(x))),...nå.filter(x=>!E.has(J(x))&&!F.has(J(x)))])}
   if(!obj(før)||!obj(nå))return kopi(nå===undefined?før:nå);const f={};for(const k of new Set([...Object.keys(før),...Object.keys(nå)])){const v=trefletting(før[k],etter?.[k],nå[k]);if(v!==undefined)f[k]=v}return f;
 }
+// Sletting beholder tomme plasser i sanglisten, unntatt når alle appene slettes.
+// Nummeret i en ny avspilling gjelder derfor bare listen slik den er nå.
+function angreLytt(f,før,etter,nå){
+  if(!før.lytt&&!nå.lytt)return;
+  const id=x=>JSON.stringify([x[0],x[1],x[4]||'Spotify']),S=f.lytt=structuredClone(før.lytt||[]),nr=new Map;
+  S.forEach((x,i)=>{if(x[0])nr.set(id(x),i)});
+  const flytt=(nå.lytt||[]).map(x=>{
+    if(!x[0])return;
+    const k=id(x);let i=nr.get(k);
+    if(i===undefined){i=S.push(x.slice())-1;nr.set(k,i)}
+    else{if(!S[i][2]&&x[2])S[i][2]=x[2];if(!S[i][3]&&x[3])S[i][3]=x[3]}
+    return i;
+  });
+  for(const [k,d] of Object.entries(nå.days)){
+    if(!d.ly&&!d.hs)continue;
+    const E=etter.days[k],L=f.days[k],a=E?.ly||[],b=d.ly||[],r=[...(før.days[k]?.ly||[])];
+    // En avspilling som fortsatte etter slettingen får bare de nye sekundene.
+    let j=0;
+    for(let i=0;i<b.length;i+=3){
+      const n=flytt[b[i]];if(n===undefined)continue;
+      if(i<a.length){
+        while(j<r.length&&(r[j]!==n||r[j+1]!==a[i+1]))j+=3;
+        if(j<r.length)r[j+2]+=b[i+2]-a[i+2];
+        j+=3;
+      }else r.push(n,b[i+1],b[i+2]);
+    }
+    if(r.length)L.ly=r;
+    if(d.hs){
+      const H={...før.days[k]?.hs};
+      for(const i in d.hs){
+        const n=flytt[i],pluss=d.hs[i]-(E?.hs?.[i]||0);
+        if(n!==undefined&&pluss)H[n]=(H[n]||0)+pluss;
+      }
+      L.hs=H;
+    }
+  }
+}
 function medNytt(før,etter,nå){
-  const uten=({days,sess,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};f.days=tilMed(f.days,etter.days,nå.days);const G=new Map((etter.sess||[]).map(x=>[x.n+'|'+x.s,x]));
+  const uten=({days,sess,lytt,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};for(const [k,{ly,hs,...d}] of Object.entries(nå.days))tilMed(f.days[k]||={},etter.days[k],d);
+  angreLytt(f,før,etter,nå);
+  const G=new Map((etter.sess||[]).map(x=>[x.n+'|'+x.s,x]));
   for(const x of nå.sess||[]){const g=G.get(x.n+'|'+x.s);if(!g)f.sess.push(structuredClone(x));else if(x.m!==g.m||x.e!==g.e){const i=f.sess.findIndex(y=>y.n===x.n&&y.s===x.s);if(i>=0)f.sess[i]=structuredClone(x)}}
   f.sess.sort((x,y)=>x.s-y.s);return f;
 }
@@ -81,7 +120,7 @@ async function slettNoe(N){
   $('slu').onclick=async()=>{
     const nå=store,økt=cur;store=medNytt(før,etter,nå);store.tilbake=Date.now();cur=null;laast='';
     if(!await save()){store=nå;cur=økt;draw();return say('Nothing was brought back. The file is locked or the disk is full, so try again in a moment.')}
-    klipp?.();lestTilbake();$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
+    lySist=null;lyNr++;klipp?.();lestTilbake();$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
   if($('slr'))$('slr').onclick=()=>slettFraKopier(N,navn);
 }
 // Tar det bort i hver kopi på denne PC-en. Kopiene på en annen disk kan bare slettes hele, så der lages en ny med en gang.
