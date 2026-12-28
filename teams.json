@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:44:50Z",
+ "updated": "2026-12-28T18:46:03Z",
  "teams": [
   {
    "id": "development",
@@ -124,10 +124,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying 0.127.0 on Windows",
-   "updated": "2026-12-28T18:35:32Z",
-   "version": "0.127.0",
+   "doing": "Testing 0.128.0, and going through every page of the app",
+   "updated": "2026-12-28T18:46:03Z",
+   "version": "0.128.0",
    "log": [
+    [
+     "working",
+     "Trying 0.127.0 on Windows",
+     "2026-12-28T18:35:32Z"
+    ],
     [
      "waiting",
      "Waiting for 0.127.0 with the new Torn colours",
@@ -172,11 +177,6 @@
      "working",
      "Testing 0.124.0 on Windows, looking into two red runs",
      "2026-12-28T17:21:20Z"
-    ],
-    [
-     "idle",
-     "Approved 0.123.0",
-     "2026-12-28T17:21:17Z"
     ]
    ]
   },
