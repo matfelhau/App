@@ -17,7 +17,7 @@ module.exports=d=>{
   // Verktøyet hentes én gang, fra faste adresser, og brukes bare når innholdet er akkurat det som er prøvd.
   async function klar(stopp){
     if(verkOk)return;for(const H of HENT){let god=true;for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n)).catch(()=>'')!==s)god=false;if(god)continue;
-      if(d.leseverk)throw Error('VERKTOY');logg('henter det som trengs for å lese opptak');await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.pakke');
+      if(d.leseverk)throw Error('VERKTOY');logg('getting what is needed to read recordings');await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.pakke');
       try{const r=await d.fetch(H.url);if(!r.ok||!r.body)throw Error('NETT '+r.status);const w=await P.open(z,'w');let n=0;try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');n+=b.length;if(n>H.b)throw Error('SUM');await w.write(b)}}finally{await w.close()}if(await sum(z)!==H.sum)throw Error('SUM');
         await new Promise((r,j)=>{const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',z,'-C',VERK,'--strip-components',String(H.fra.split('/').length-1),...Object.keys(H.ut).map(n=>H.fra+n)],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('VERKTOY')):r())});
         for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n))!==s)throw Error('SUM')}finally{await P.rm(z,{force:true}).catch(()=>{})}}
@@ -36,12 +36,12 @@ module.exports=d=>{
       if(!opptak.liste().some(y=>y.id===x.id)||funn().get(x.id)?.slettet){await P.rm(fil(x.id,1),{force:true});return}
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
       const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
-      skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`lest ${x.id}: ${e.length} funn, ${e.filter(e=>e.sikker).length} sikre`);d.si?.();await opptak.rydd()}};
+      skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
     async kjor(j,{stopp,pst}){await klar(stopp);await opptak.klar();const B=bilder();let riktig=0,sikkerFeil=0,i=0;for(const b of B.b){let s;await kjor({gjor:'prov',ff:opptak.exe,fil:path.join(PROVE,b.f),spill:b.n,felt:b.felt,h:b.h},stopp,m=>s=m.svar);if(s?.v===b.v)riktig++;else if(s?.ok)sikkerFeil++;pst(++i/B.b.length*100)}
-      const N=bilder();skriv(PROVFIL,{...N,v:O.VERSJON,antall:B.b.length,riktig,sikkerFeil});logg(`prøvebildene: ${riktig} av ${B.b.length} riktige, ${sikkerFeil} sikre feil`)}};
+      const N=bilder();skriv(PROVFIL,{...N,v:O.VERSJON,antall:B.b.length,riktig,sikkerFeil});logg(`test pictures: ${riktig} of ${B.b.length} right, ${sikkerFeil} certain but wrong`)}};
   const ut=(id,o)=>o.e.map(e=>({...e,id,kl:o.s+e.til*1e3}));
   // Det nyeste tallet for hvert spill. Er det nyeste ikke sikkert, følger det siste sikre med.
   const siste=()=>{const S={};for(const[id,o]of funn()){const G=O.finnSpill(o.n);if(!G)continue;for(const e of ut(id,o))((S[G.navn]||={})[e.felt]||=[]).push({...e,video:opptak.liste().some(x=>x.id===id)?1:0})}
@@ -61,7 +61,7 @@ module.exports=d=>{
     const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
     skriv(fil(o.id),x);d.si?.();
     // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
-    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('prøvebilde: '+e.message)}
+    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
     return true}
   const hentNokler=()=>{if(!nokler){const o=les(NOKLER);nokler=Array.isArray(o)?o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til)):[]}return nokler};
   // Alle tallene samlet, til sikkerhetskopien og til å angre en sletting.
