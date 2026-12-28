@@ -1,0 +1,1 @@
+/* Tallene om musikk på All stats: lytting, sanger, artister, album og sjangere. Eies av Team Diktering. Bare utregning, allstat.js tegner. Formatet står i samordning/stats-bygging.md. Settes inn foran start.js av build.py. */
