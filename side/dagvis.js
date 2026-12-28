@@ -21,6 +21,13 @@ function lengstStrekk(k){
   if(!store.pcti||key(dayAt(k))<=store.pcti)return null;const a=+dayAt(k),b=Math.min(+dayAt(k-1),Date.now());let L=null;
   for(const[x,y]of store.pc||[]){const s=Math.max(a,x),e=Math.min(b,y);if(e-s>=36e5&&(!L||e-s>L[1]-L[0]))L=[s,e]}return L;
 }
+// Når du satte deg i dag. En pause på tre timer skiller, ikke midnatt. Svaret er null når det ikke er kjent, ellers {t: tidspunktet} eller {t, natt: true} når PC-en har vært i bruk siden i går. t er 0 når det er over et døgn siden.
+function satteDeg(){
+  const m=+dayAt(0),nå=Date.now(),K=[];for(const[a,b]of(store.pc||[]).filter(x=>Array.isArray(x)&&x[1]>=x[0]).sort((x,y)=>x[0]-y[0])){const s=K.at(-1);if(s&&a-s[1]<108e5)s[1]=Math.max(s[1],b);else K.push([a,b])}
+  const i=K.find(([a])=>a>=m);if(i)return{t:i[0]};const s=K.at(-1);if(!s||s[1]<=m)return null;return{natt:true,t:nå-s[0]<=864e5&&s[0]>=+dayAt(1)&&nå-s[1]<108e5?s[0]:0};
+}
+// Teksten under Your day. ellers er klokkeslettet å bruke når du satte deg i dag, fra timene som vises.
+function satteDegTekst(ellers){const s=satteDeg();return s?.natt?s.t?`On since ${klok(s.t)} yesterday`:'':`You started around ${ellers(s?.t||0)}`}
 /* ---------- Det som skjedde ---------- */
 // Ny ramme, ny rekord og nytt spill, på klokkeslettet økta sluttet eller begynte. Ligger de tett, blir de én prikk.
 const DAGHN=new Map;
@@ -35,8 +42,8 @@ function dagHendelser(k){
 /* ---------- Laget over kurven ---------- */
 // P gjør en time på dagen om til plass bortover, og hoyde gir høyden på kurven der.
 function dagEkstra(k,B,f,Y,P,kl){
-  const n=B.length-1,y=m=>100-m/Y*100,hoyde=p=>{const i=Math.max(0,Math.min(n,p/100*n)),a=Math.floor(i),b=Math.min(n,a+1);return y(B[a].m+(B[b].m-B[a].m)*(i-a))};let h='';
-  const s=dagForm!=='sum'&&!filt&&lengstStrekk(k);if(s){const a=P(kl(s[0])),b=P(kl(s[1]));if(b-a>1)h+=`<svg class="strk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><clipPath id="strkk"><rect x="${a}" y="-10" width="${b-a}" height="120"/></clipPath><path clip-path="url(#strkk)" d="${curve(B.map((q,i)=>[i/n*100,y(q.m)]))}"/></svg>`}
+  const n=B.length-1,y=m=>100-m/Y*100,K=B.map((q,i)=>[q.px??i/n*100,y(q.py??q.m)]).filter((_,i)=>!B[i].no&&!B[i].kort),hoyde=p=>{const j=K.findIndex(q=>q[0]>=p);if(j<1)return(K[j]||K.at(-1))[1];const[a,b]=[K[j-1],K[j]];return a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0]||1)};let h='';
+  const s=dagForm!=='sum'&&!filt&&lengstStrekk(k);if(s){const a=P(kl(s[0])),b=P(kl(s[1]));if(b-a>1)h+=`<svg class="strk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><clipPath id="strkk"><rect x="${a}" y="-10" width="${b-a}" height="120"/></clipPath><g clip-path="url(#strkk)">${toBiter(curve(K),B.some(q=>q.stip)&&'stip')}</g></svg>`}
   h+=dagHendelser(k).map((e,i)=>{const p=P(kl(e.t));return`<button class="hnd" data-hnd="${i}" style="left:${p}%;top:${hoyde(p)}%" aria-label="${esc(e.L.map(x=>`${klok(x[0])}, ${x[1]}`).join('. '))}"></button>`}).join('');
   if(kjentTime(k)&&!dagForm&&!dagStykke){const siste=k?f+n+1:new Date().getHours()+1,v=dagTil<0?siste:Math.min(dagTil,siste),p=dagTil<0?100:P(v);
     h+=(dagTil<0?'':`<div class="dht" style="left:${p}%"></div><i class="dhs" style="left:${p}%"></i><span class="naat dhn ${p<8?'v':p>92?'h':''}" style="left:${p}%;top:0">${p2(v%24)}:00</span>`)+`<button class="dhd" role="slider" aria-label="Go back in the day" aria-valuemin="${f+1}" aria-valuemax="${siste}" aria-valuenow="${v}" aria-valuetext="${dagTil<0?'Now':p2(v%24)+':00'}" ${dagTil<0?'data-tip="Drag to go back in the day" ':''}style="left:${p}%">${ic('grip')}</button>`}
