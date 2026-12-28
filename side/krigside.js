@@ -45,7 +45,8 @@ function krigTips(j){
   const {r,d}=krigVis;
   return `<b>${krigNavn(r.navn[j])}</b><p>Land <b>${d.land[j]}</b></p><p>Last played <b>${krigSist(d,j)}</b></p>`;
 }
-const krigSist=(d,j)=>d.siste[j]?fmt(from(d.siste[j]),{day:'numeric',month:'long'}):'–';
+// Kort under tallene, for der er det bare plass til dagen. Den får bruke luften til høyre også.
+const krigSist=(d,j,kort)=>d.siste[j]?(kort?'Played ':'')+fmt(from(d.siste[j]),{day:'numeric',month:kort?'short':'long'}):kort?'Not played':'–';
 function krigKurve({r,L,maks}){
   // Fyll nedenfra. Alt landet som ennå ikke er i spill ligger grått øverst.
   const y=L.map(()=>100),x=i=>(i-1)*100/(maks-1),N=r.kart.L.length;
@@ -76,7 +77,7 @@ function krigInnhold(){
   const B=A.map(j=>`<span class="twp ${d.sterk[j]?'':'sov'}" data-land="${j}" style="--f:${d.F[j]};--z:${Math.min(58,32+Math.max(0,d.land[j]-17)*.34)}px">${ico(navn[j])}</span>`).join('');
   const rad=j=>{
     const q=d.land[j]-L[i-1].land[j];
-    return `<div style="--f:${d.F[j]}">${ico(navn[j])}<span><b>${d.land[j]}</b>${q?`<em class="${q>0?'tupp':'tned'}">${q>0?'+':'−'}${Math.abs(q)}</em>`:''}<small>${krigNavn(navn[j])}${j===leder&&d.sterk[j]?krigKrone:''}</small>${alle?`<small>Last played ${krigSist(d,j)}</small>`:''}</span></div>`;
+    return `<div style="--f:${d.F[j]}">${ico(navn[j])}<span><b>${d.land[j]}</b>${q?`<em class="${q>0?'tupp':'tned'}">${q>0?'+':'−'}${Math.abs(q)}</em>`:''}<small>${krigNavn(navn[j])}${j===leder&&d.sterk[j]?krigKrone:''}</small>${alle?`<small style="margin-right:-12px" data-tip="Last played ${krigSist(d,j)}">${krigSist(d,j,1)}</small>`:''}</span></div>`;
   };
   const tatt=navn.map((_,j)=>j).filter(j=>navn[j]&&d.tatt[j].length).sort((a,b)=>d.tatt[b].length-d.tatt[a].length).slice(0,5);
   const spist=tatt.map(j=>`<div>${ico(navn[j])}<span class="el">${krigNavn(navn[j])}</span><b>${d.tatt[j].length}</b><span class="twmat">${d.tatt[j].slice(-6).map(k=>`<span data-tip="${krigNavn(navn[k])}" aria-label="${krigNavn(navn[k])}">${ico(navn[k])}</span>`).join('')}</span></div>`).join('');

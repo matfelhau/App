@@ -90,6 +90,28 @@ const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a
     spill(u,50,'B',13);nær(bossSjekk(tid(u,15)).igjen,r-60);
   }
 }
+{ // Det samme spillet borte og tilbake, runde etter runde: skaden telles én gang, også når det er spilt imellom
+  for(const måte of ['økt','type','skjul','mål']){
+    const {store,spill,bossSjekk,renskBoss,foran}=lag();spill(u,100);spill(u,100,'B',10);
+    let t=tid(u,12),r=bossSjekk(t).igjen;const sjekk=()=>bossSjekk(t+=360000).igjen;
+    for(let i=0;i<4;i++){
+      const S=store.sess,a=store.days[u].a.A;
+      if(måte==='økt'){store.sess=S.filter(x=>x.n!=='A');delete store.days[u].a.A}else if(måte==='skjul')store.skjulte=['A'];else store.apps.A=måte==='type'?'Video':'Ikke mål';
+      nær(sjekk(),r);assert(store.boss.gitt>0);renskBoss(store);
+      // Spilles det mens spillet er borte, teller den nye tiden, og den gamle er fortsatt telt.
+      if(i%2){const k=Math.round((t-from(u))/6e4)+1;foran(true);sjekk();foran(false);store.sess=[...store.sess,{s:+from(u)+k*6e4,e:+from(u)+(k+10)*6e4,n:'B',m:10}];store.days[u].a.B+=10;t+=9e5;r-=12;if(måte==='økt')S.push(store.sess.at(-1))}
+      // Den nye tiden kan også komme i samme regning som det gamle spillet.
+      if(i===3){nær(sjekk(),r);const k=Math.round((t-from(u))/6e4)+1,x={s:+from(u)+k*6e4,e:+from(u)+(k+5)*6e4,n:'B',m:5};store.sess=[...store.sess,x];S.push(x);store.days[u].a.B+=5;t+=6e5;r-=6}
+      if(måte==='økt'){store.sess=S.sort((a,b)=>a.s-b.s);store.days[u].a.A=a}else if(måte==='skjul')store.skjulte=[];else store.apps.A='Spill';
+      nær(sjekk(),r);nær(store.boss.gitt,0);
+    }
+  }
+}
+{ // Tall som alt er lagret, står når rettelsen kommer, og etter en omstart
+  const {store,spill,bossSjekk}=lag();spill(u,100);bossSjekk(tid(u,12));Object.assign(store.boss,{gitt:60,naa:420});
+  nær(bossSjekk(tid(u,12,6)).igjen,420);assert.equal(store.boss.gitt,60);
+  store.boss=JSON.parse(JSON.stringify(store.boss));spill(u,10,'A',13);nær(bossSjekk(tid(u,14)).igjen,408);assert.equal(store.boss.gitt,60);
+}
 for(const k of ['2026-03-29','2026-10-25','2026-12-31']){
   const {store,spill,bossTall,uke:hent}=lag();spill(k,60,'A',20);
   const t=tid(k,20);store.days[k].ly=[0,(t-from(k))/1000,7200];

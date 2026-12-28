@@ -3,7 +3,7 @@
 const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={boss:'Boss',krig:'War',alt:'All',norge:'World',league:'League',market:'Game Market',fantasy:'Fantasy'};
 // Stien er alltid den samme for en side, uansett hvordan du kom dit. Hvert ledd er [navn, adresse, det som skal åpnes først].
 function sti(){
-  const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={next:['oversikt','Next'],uka:['oversikt','Your week'],snart:['samlekort','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],veien:['samlekort','Road'],albumet:['samlekort','Album'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],kveld:['okter',page==='kveld'&&afHer()?afTittel(afHer()):'Evening'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
+  const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={next:['oversikt','Next'],uka:['oversikt','Your week'],snart:['samlekort','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],veien:['samlekort','Road'],progkort:['samlekort','Programs'],albumet:['samlekort','Album'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],kveld:['okter',page==='kveld'&&afHer()?afTittel(afHer()):'Evening'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:page==='klippvis'?[FANENAVN.klipp,'spill','klipp']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcProg())return[[...P('pc-tid'),'pcover'],[vis(pcProg())]];
@@ -54,7 +54,7 @@ const menyTall={
   challenges:()=>{const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,G=aapentSpill();if(!l||l.lag.length<3||!G||!l.lag.includes(G.n)||skjulteNavn().has(likt(G.n)))return'';return plass(stilling(l,l.uke).findIndex(t=>t.n===G.n)+1)}};
 let underApen=false;try{underApen=localStorage.getItem('altmulig-under')==='1'}catch{}
 let grpBytt=[];try{grpBytt=JSON.parse(localStorage.getItem('altmulig-grpbytt')||'[]');if(!Array.isArray(grpBytt))grpBytt=[]}catch{}
-const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',albumet:'samlekort',ferdig:'samlekort',okt:'okter',kveld:'okter',to:'spill',graf:'spill',hylle:'spill'})[page]||page;
+const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',progkort:'samlekort',albumet:'samlekort',ferdig:'samlekort',okt:'okter',kveld:'okter',to:'spill',graf:'spill',hylle:'spill'})[page]||page;
 // De tre spillene du spilte sist, uten de skjulte.
 function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(const x of[...(G?[{n:G.n}]:[]),...gameSess().slice(-200).reverse()]){const k=likt(x.n);if(V.has(k)||SK.has(k)||SK.has(likt(vis(x.n))))continue;V.add(k);L.push(x.n);if(L.length===3)break}return L}
 function tegnMeny(){
@@ -71,7 +71,7 @@ function tegnMeny(){
 }
 /* ---------- Bunnlinjen ---------- */
 // Hvor hardt PC-en jobber, som en ring som fylles.
-const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));return`<button class="slr ${n.toLowerCase()}" data-do="slgaa" data-id="oversikt" data-nk="slr${n}" data-tip="${hva}. Open Overview" aria-label="${hva} ${v}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(v*.9425).toFixed(1)} 95"/></svg><span><b>${v}%</b><small>${n}</small></span></button>`};
+const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));return`<button class="slr ${n.toLowerCase()}" data-do="pcmore" data-nk="slr${n}" data-tip="${hva}. Open Your PC now" aria-label="${hva} ${v}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(v*.9425).toFixed(1)} 95"/></svg><span><b>${v}%</b><small>${n}</small></span></button>`};
 function tegnStatus(){
   if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
   const ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');

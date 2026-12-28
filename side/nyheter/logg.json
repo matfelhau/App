@@ -1,5 +1,42 @@
 [
  {
+  "v": "0.123.0",
+  "d": "2026-12-28T16:32Z",
+  "n": [
+   "See when each message was written in a Claude or Codex chat",
+   "Read pull requests in MAYA, next to Issues. A link to one in a chat opens it here",
+   "Stop messages from one game, from the menu on the message. Turn them back on in Settings, under Notifications",
+   "Programs have their own tab on Cards"
+  ],
+  "r": [
+   "Torn is in the menu as soon as MAYA opens, and never asks you to connect again when you already are",
+   "One day Torn doesn’t answer no longer stops the rest of the graph",
+   "Rows have room around them when you point at them",
+   "Cards is tidier, and the tabs stay in place on Album",
+   "Your day on Overview keeps its title on one line in a smaller window"
+  ]
+ },
+ {
+  "v": "0.122.0",
+  "d": "2026-12-28T16:11Z",
+  "n": [
+   "Pick more than one type in the PC time calendar, such as Games and Video. The row stays, and the time shown is for the types you picked",
+   "Overview shows your day hour by hour, split by type",
+   "Press Space on a session in Sessions for a quick look",
+   "Your PC now opens from the meters at the bottom right"
+  ],
+  "r": [
+   "Blocks in the PC time calendar never cover each other, and a name only shows when there’s room for it",
+   "Time and stats, Compare and Overview are tidier. Everything MAYA has saved is still there",
+   "Your PC now and Your games are off on Overview. Turn them on in Edit Overview",
+   "Saved pairs in Compare are in the menu next to the dates",
+   "Your games is under Your graphs in Time and stats",
+   "Delete the time for one game, and its name goes from League, Cup and Fantasy too. A finished game stays, without the hours",
+   "Damage to a boss counts only once when a session comes back",
+   "Territory War shows when you last played each game"
+  ]
+ },
+ {
   "v": "0.121.0",
   "d": "2026-12-28T15:44Z",
   "n": [

@@ -24,10 +24,10 @@ function eSerier(g,P){
 /* ---------- Linjen nederst på kortet ---------- */
 function eSetning(g,S){
   if(g.se==='0'||!S.length)return'';const tall=m=>g.v==='o'?fl(Math.round(m),'session'):dur(m),L=S.filter(s=>!s.rest&&s.sum!==null).sort((a,b)=>b.sum-a.sum);
-  if(!g.se&&L.length>1){const d=L[0].sum-L[1].sum;return L[0].sum<1?'':`<span class="eks">${L[0].ico}<span>${d<1?'Level now':`Leads by ${tall(d)}`}</span></span>`}
+  if(!g.se&&L.length>1){const d=L[0].sum-L[1].sum;return L[0].sum<1?'':`<span class="gzks">${L[0].ico}<span>${d<1?'Level now':`Leads by ${tall(d)}`}</span></span>`}
   // Uka så langt mot de samme dagene i forrige uke, for streken som har endret seg mest.
   const dow=(dayAt(0).getDay()+6)%7;if(age()<dow+7)return'';const U=S.filter(s=>s.spill).map(s=>{const[n,f]=eTall(s.spill,g.v,[{a:dow,b:0},{a:dow+7,b:7}]).D;return{s,n,f,d:(n||0)-(f||0)}}).filter(u=>g.v!=='s'||u.n!==null&&u.f!==null).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];if(!U||!U.n&&!U.f)return'';
-  const a=Math.abs(U.d),o=g.v==='s'?U.d>0?'longer':'shorter':U.d>0?'more':'less';return`<span class="eks" data-tip="${esc(`This week\t${eVis(g.v,U.n)}\nSame days last week\t${eVis(g.v,U.f)}`)}">${U.s.ico}<span>${a<1?'Same as last week':`${tall(a)} ${o} this week`}</span></span>`;
+  const a=Math.abs(U.d),o=g.v==='s'?U.d>0?'longer':'shorter':U.d>0?'more':'less';return`<span class="gzks" data-tip="${esc(`This week\t${eVis(g.v,U.n)}\nSame days last week\t${eVis(g.v,U.f)}`)}">${U.s.ico}<span>${a<1?'Same as last week':`${tall(a)} ${o} this week`}</span></span>`;
 }
 /* ---------- Tegningen ---------- */
 // EKD har tallene bak hver tegning, så pekeren kan lese dem uten å tegne siden på nytt.
@@ -53,13 +53,13 @@ const eMeny=g=>[['maximize','Size',null,{under:[['','Small'],['m','Medium'],['l'
 document.addEventListener('contextmenu',e=>{const k=e.target.closest?.('[data-egk]'),g=k&&eFinn(k.dataset.egk);if(!g)return;e.preventDefault();e.stopImmediatePropagation();const r=k.getBoundingClientRect();ekPekBort();meny(eMeny(g),e.clientX||r.x+20,e.clientY||r.y+20)},true);
 /* ---------- Samme dag i alle grafene ---------- */
 let ekHer='';
-const ekPekBort=()=>{if(!ekHer)return;ekHer='';document.querySelectorAll('.epl>.ekl,.epl>.ekd').forEach(x=>x.remove());$('ekboks')?.remove()};
+const ekPekBort=()=>{if(!ekHer)return;ekHer='';document.querySelectorAll('.epl>.gzkl,.epl>.ekd').forEach(x=>x.remove());$('ekboks')?.remove()};
 function ekPek(e,i,X,Y){
   const id=e.dataset.ekd,d=EKD.get(id);if(!d||!d.P.length)return ekPekBort();i=Math.max(0,Math.min(d.P.length-1,i));
   if(ekHer!==id+' '+i){
     ekPekBort();ekHer=id+' '+i;const R=[],sett=new Set;
     for(const q of document.querySelectorAll('.epl[data-ekd]')){
-      const o=EKD.get(q.dataset.ekd);if(!o||o.gruppe!==d.gruppe||!o.P[i])continue;const x=o.n>1?i/(o.n-1)*100:50,l=document.createElement('i');l.className='ekl';l.style.left=x+'%';q.append(l);
+      const o=EKD.get(q.dataset.ekd);if(!o||o.gruppe!==d.gruppe||!o.P[i])continue;const x=o.n>1?i/(o.n-1)*100:50,l=document.createElement('i');l.className='gzkl';l.style.left=x+'%';q.append(l);
       for(const s of o.S){const m=s.D[i];if(m!==null&&m!==undefined){const p=document.createElement('i');p.className='ekd';p.style.cssText=`left:${x}%;top:${100-m/o.Y*100}%;--f:${s.f}`;q.append(p)}
         if(o.navn&&o.S.length>1&&q!==e)continue;const n=o.navn&&o.S.length===1?o.navn:s.navn,k=n+' '+o.v;if(sett.has(k))continue;sett.add(k);R.push(`<div class="ttr">${o.navn&&o.S.length===1&&!s.spill?'':s.ico}<span class="el">${esc(n)}</span><b>${eVis(o.v,m??null)}</b></div>`)}
     }
