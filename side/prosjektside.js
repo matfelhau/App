@@ -15,10 +15,11 @@ async function pjsHent(){
 }
 setInterval(pjsHent,3e4);
 /* ---------- Now ---------- */
+const pjsTit=(o,r)=>r?aiTit(r):esc(AUN.get(o.id)||`Session from ${lav0(`${nearT(o.s)}, ${klok(o.s)}`)}`);
 function pjsOkter(v){
   // Det som venter på deg eller jobber, står øverst og sier hva det gjør.
-  const R=o=>AINAA?.L.find(r=>r.id===o.id),K=new Map(v.O.map(o=>[o,R(o)?aiKol(R(o)):aiNaa(o)?'jobb':''])),rang=o=>({vent:0,jobb:1})[K.get(o)]??2,L=[...v.O].sort((x,y)=>rang(x)-rang(y)||y.e-x.e),V=aiAlle?L:L.slice(0,10);
-  return`<section>${hdr('Sessions','')}${aiMangler(L)}<ul class="aio aipo">${V.map(o=>{const r=R(o),k=K.get(o),dag=`${nearT(o.s)}, ${klok(o.s)}`;return`<li>${ico(o.a==='c'?'Claude':'ChatGPT')}<div class="pjso"><button class="el" data-do="acapne" data-id="${o.id}">${r?aiTit(r):`Session from ${lav0(dag)}`}</button>${r?`<small class="el">${rang(o)<2?aiStatT(r,k):`Last used ${lav0(aiNaarT(r.e))}`}</small>`:''}</div>${rang(o)<2?ayPil(k):''}<span>${aiTid(o.m)}</span>${aiKnapp(o)}</li>`}).join('')}</ul>${L.length>10?`<button class="bt" data-do="aialle">${aiAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`;
+  const R=o=>AINAA?.L.find(r=>r.id===o.id),K=new Map(v.O.map(o=>[o,R(o)?aiKol(R(o)):aiNaa(o)?'jobb':''])),rang=o=>({vent:0,jobb:1})[K.get(o)]??2,L=[...v.O].sort((x,y)=>rang(x)-rang(y)||y.e-x.e),V=aiAlle?L:L.slice(0,10);setTimeout(auNavn,0,V.filter(o=>!R(o)).map(o=>o.id));
+  return`<section>${hdr('Sessions','')}${aiMangler(L)}<ul class="aio aipo">${V.map(o=>{const r=R(o),k=K.get(o);return`<li>${ico(o.a==='c'?'Claude':'ChatGPT')}<div class="pjso"><button class="el" data-do="acapne" data-id="${o.id}">${pjsTit(o,r)}</button>${r?`<small class="el">${rang(o)<2?aiStatT(r,k):`Last used ${lav0(aiNaarT(r.e))}`}</small>`:''}</div>${rang(o)<2?ayPil(k):''}<span>${aiTid(o.m)}</span>${aiKnapp(o)}</li>`}).join('')}</ul>${L.length>10?`<button class="bt" data-do="aialle">${aiAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`;
 }
 function pjsEndringer(v){
   const D=PJSE.get(v.w),V=D?(pjsMer?D.L:D.L.slice(0,10)):[];
@@ -32,7 +33,7 @@ function pjsTid(v){
   const O=aiOkter(til,e).filter(o=>o.w===v.w).sort((x,y)=>(y.m||0)-(x.m||0)),dager=D.filter(x=>x[1]>=1).length,topp=D.reduce((x,y)=>y[1]>x[1]?y:x),AI=[['Claude Code','c'],['Codex','x']].map(([n,p])=>[n,add(D.map(([k])=>pjsDag(v.w,k,p)))]).filter(x=>x[1]>=1),Q=punkter(til,e),snitt=p=>{let s=0;for(let k=p.a;k>=p.b;k--)s+=pjsDag(v.w,k);return s/(p.a-p.b+1)},R=o=>AINAA?.L.find(r=>r.id===o.id);
   return kpi([['clock','bl','Worked',dur(tot),'',AI.length>1?AI.map(([n,m])=>`${n} ${dur(m)}`).join(', '):AI.length?`All with ${AI[0][0]}`:''],['calendar','li','Days',nf(dager),'',`of ${til-e+1}`],['flame','or','Longest day',dur(topp[1]),'',near(topp[0])],['terminal','gr','Sessions',nf(O.length),'',O[0]?.m>=1?`The longest ${dur(O[0].m)}`:'']])+
   (Q.length>1?`<section class="aig">${hdr('Hours a day',Q.some(p=>p.a>p.b)?'On average':'')}${linjer([{n:v.w||'No folder',f:aiFarge(v.w),D:Q.map(snitt)}],Q,{flate:true,rett:true,ord:'Worked'})}</section>`:'')+
-  (O.some(o=>o.m>=1)?`<section>${hdr('Longest sessions','')}<ul class="aisu pjsl">${O.filter(o=>o.m>=1).slice(0,5).map(o=>`<li><button class="el" data-do="acapne" data-id="${o.id}">${R(o)?aiTit(R(o)):`Session from ${lav0(`${nearT(o.s)}, ${klok(o.s)}`)}`}</button><span class="bar" style="--f:${aiFarge(v.w)}"><i style="width:${o.m/O[0].m*100}%"></i></span><span>${dur(o.m)}</span></li>`).join('')}</ul></section>`:'');
+  (O.some(o=>o.m>=1)?`<section>${hdr('Longest sessions','')}<ul class="aisu pjsl">${O.filter(o=>o.m>=1).slice(0,5).map(o=>`<li><button class="el" data-do="acapne" data-id="${o.id}">${pjsTit(o,R(o))}</button><span class="bar" style="--f:${aiFarge(v.w)}"><i style="width:${o.m/O[0].m*100}%"></i></span><span>${dur(o.m)}</span></li>`).join('')}</ul></section>`:'');
 }
 /* ---------- Siden ---------- */
 function aiProSide(v){

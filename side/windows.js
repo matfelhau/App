@@ -21,7 +21,7 @@ globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);e
 let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 // Pausen slutter av seg selv når et spill starter. Når spillet er lukket, kan du si at det ikke var deg.
 function pauseVakt(m){
-  if(pauset){const k=key(Date.now());if(!Object.values(store.days[k]?.a||{}).some(v=>v>=1)){if(!store.pausedag?.includes(k)){store.pausedag=[...(store.pausedag||[]).slice(-400),k];dirty=true}}if(pauseSpill&&pauseExe&&m.k==='f'&&!VINDU.has(pauseExe)){pauseSpill='';try{localStorage.setItem('altmulig-pausespill','["",""]')}catch{}}}
+  if(pauset){const k=key(Date.now());if(!Object.values(store.days[k]?.a||{}).some(v=>v>=1)){if(!store.pausedag?.includes(k)){store.pausedag=[...(store.pausedag||[]).slice(-9999),k];dirty=true}}if(pauseSpill&&pauseExe&&m.k==='f'&&!VINDU.has(pauseExe)){pauseSpill='';try{localStorage.setItem('altmulig-pausespill','["",""]')}catch{}}}
   else if(store.pausedag?.at(-1)===key(Date.now())&&Object.values(store.days[key(Date.now())]?.a||{}).some(v=>v>=1)){store.pausedag=store.pausedag.slice(0,-1);dirty=true}
   if(pauseSlutt&&!pauset&&playing()?.n!==pauseSlutt.n)desk.fs.readFile('synlig:','utf8').then(v=>v==='2'&&pauseBeskjed()).catch(()=>{});
 }
@@ -115,6 +115,8 @@ async function hentFiler(F,d){
   if(erObj(M))try{await mcFilKo;const a=await les('verdener.json'),V={...O(M.v)};for(const[id,x]of Object.entries(O(a.v)))if(!erObj(V[id])||(+x?.l||0)>=(+V[id].l||0))V[id]=x;await skriv('verdener.json',{...M,...a,t:Math.max(+a.t||0,+M.t||0),t0:Math.min(+a.t0||Infinity,+M.t0||Infinity)===Infinity?0:Math.min(+a.t0||Infinity,+M.t0||Infinity),mapper:{...O(M.mapper),...O(a.mapper)},borte:[...new Set([...A(M.borte),...A(a.borte)])],les:[...new Set([...A(M.les),...A(a.les)])].sort((p,q)=>p-q),v:V});MC=null;mcLaster=false}catch(e){feil++;console.warn(e)}
   for(const n of new Set([...Object.values(O(d.bilder)),...Object.values(O(d.musbild)).map(x=>x?.f)])){const t=F[n];if(!/^spillbilde-\w+\.txt$/.test(n)||typeof t!=='string'||!/^data:image\/jpeg;base64,[\w+/]+=*$/.test(t))continue;try{let nå='';try{nå=await desk.fs.readFile(DIR+'/'+n,'utf8')}catch(e){if(!gone(e))throw e}if(!nå)await desk.fs.writeFile(DIR+'/'+n,t,'utf8')}catch(e){feil++;console.warn(e)}}
   if(Array.isArray(K)&&K.length)try{await desk.fs.writeFile('opptakhent:',JSON.stringify(K),'utf8')}catch(e){feil++;console.warn(e)}
+  // Tallene fra opptakene, og hvor prosjektene ligger.
+  if(own)for(const[n,k]of[['lest.json','lesthent:'],['aimapper.json','aimapperhent:']])if(erObj(F[n]))try{await desk.fs.writeFile(k,JSON.stringify(F[n]),'utf8')}catch(e){feil++;console.warn(e)}
   return feil;
 }
 async function kopiSkjema(angre,EX){
@@ -135,7 +137,7 @@ async function gaaTilbake(x){
   const s={...x.d,tilbake:Date.now(),tilbakeM:x.f===FOER&&store.tilbakeT?undefined:tyngde(x.d),tilbakeT:x.f===FOER&&store.tilbakeT?undefined:Date.now()};for(const k of NY?PCEGET:STAAR)if(store[k]===undefined)delete s[k];else s[k]=store[k];
   try{if(x.f!==FOER)await desk.fs.copyFile(FILE,DIR+FOER);else{await desk.fs.copyFile(FILE,DIR+'/data-kopi-bytt.json')}
     await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(s),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(x.f===FOER)await desk.fs.rename(DIR+'/data-kopi-bytt.json',DIR+FOER)}catch(e){ok=false;say('Couldn’t go back: '+grunn(e))}
-  const mangler=ok&&x.filer?await hentFiler(x.filer,s):0;
+  const mangler=ok&&x.filer?await hentFiler(x.filer,s):0;if(ok&&NY)laValgInn(s.valg);
   try{await load()}catch(e){loaded=false;say('Couldn’t read the file: '+grunn(e));setTimeout(run,2e3);return false}draw();if(ok)say(x.f===FOER?'Everything is back to how it was.':`Back to ${fmt(from(x.dag),{weekday:'long',day:'numeric',month:'long'})}. You can undo it in Settings for 24 hours.${mangler?' Some of the extra files couldn’t be brought in.':''}`);return ok;
 }
 /* Åpne et spill i butikken, og avinstaller der. MAYA sletter aldri spillfiler selv. */

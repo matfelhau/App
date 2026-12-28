@@ -1,0 +1,36 @@
+// Your day på Overview når du sitter over midnatt, og timen som går. Kjør etter build.py: node side/dagnatt-test.js
+const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1],FIL='~/AppData/Local/AltMulig/data.json';
+let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).slice(0,500))},errs=[];
+const T=t=>+new Date(t),dg=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+// pc er bitene PC-en var i bruk. Timene og tidene i dag regnes fra dem, alt i Alfa.
+const data=(nå,pc)=>{const P=pc.map(([a,b])=>[T(a),b?T(b):nå]),idag=dg(nå),days={};
+  for(const[a,b]of P)for(let t=a;t<b;t+=6e4){const k=dg(t),D=days[k]||={a:{},h:Array(24).fill(0),ai:[],t:{Alfa:Array(24).fill(0)},f:{Alfa:[]}},h=+new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/Oslo',hour:'2-digit'}).slice(0,2);D.a.Alfa=(D.a.Alfa||0)+1;D.h[h]++;D.t.Alfa[h]++}
+  const m=t=>{const k=dg(t);let u=t;while(dg(u-6e4)===k)u-=6e4;return u};for(const[a,b]of P)for(const k in days){const m0=m(T(k+'T12:00:00+01:00')),m1=(()=>{let u=m0;while(dg(u)===k)u+=18e5;return u})(),s=Math.max(a,m0),e=Math.min(b,m1);if(e>s)days[k].f.Alfa.push((s-m0)/1e3,(e-m0)/1e3)}
+  return{v:1,imported:true,hide:[],off:false,links:[],sess:[],apps:{Alfa:{c:'Annet'}},days,pc:P,pcti:'2026-01-01'}};
+(async()=>{const b=await chromium.launch();
+const apne=async(nå,pc,form='',w=1400)=>{const nu=T(nå),p=await(await b.newContext({viewport:{width:w,height:940},locale:'nb-NO',timezoneId:'Europe/Oslo'})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`try{localStorage.setItem('altmulig-dagform','${form}')}catch{};(${mock})(${JSON.stringify({[FIL]:JSON.stringify(data(nu,pc))})})`);await p.clock.install({time:nu});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(200);await p.evaluate(()=>{document.getElementById('tb').click();location.hash='oversikt'});await p.clock.runFor(300);p.t=s=>p.textContent(s).then(x=>x.replace(/[\u00a0\u202f]/g,' '));p.under=()=>p.locator('.dgr .t p.m').first().textContent().catch(()=>'').then(x=>(x||'').replace(/[\u00a0\u202f]/g,' '));return p};
+const under=async(navn,nå,pc,re,form)=>{const p=await apne(nå,pc,form),n=await p.locator('.dgr .t p.m').count(),u=n?await p.under():'';ok(navn+(form?' ('+form+')':''),re.test(u),u||'(tom)');ok(navn+': ingen rare tall',!/NaN|undefined|Infinity/.test(await p.t('.dgr')));await p.context().close()};
+const Z='+01:00',S='+02:00',N='2026-12-28T07:44:00'+Z;
+await Promise.all([
+async()=>{ // Bildet fra Mathias: hele natten, kl. 07.44
+ const p=await apne(N,[['2026-12-27T17:05:00'+Z,'2026-12-28T03:00:00'+Z],['2026-12-28T03:30:00'+Z,'2026-12-28T07:10:00'+Z],['2026-12-28T07:11:00'+Z]]),u=await p.under();ok('hele natten',/^On since 17:05 yesterday, away 30 min$/.test(u),u);
+ ok('merket sier hvor mye av det som er gått',/^43 of 44 min$/.test(await p.t('.naat')),await p.t('.naat'));const y=await p.$eval('.naa',e=>parseFloat(e.style.top));ok('timen som går, er ikke et fall',y<5,y);
+ ok('det siste stykket er stiplet',await p.locator('#plot>svg:not([class]) .dgst').count()===1&&(await p.$eval('#plot>svg:not([class]) .dgst',e=>getComputedStyle(e).strokeDasharray))!=='none');ok('boksen har de ekte minuttene',/43 min/.test(await p.getAttribute('.col >> nth=7','data-tip')),await p.getAttribute('.col >> nth=7','data-tip'));if(process.env.BILDER)await p.locator('.dgr').screenshot({path:process.env.BILDER+'/dagnatt.png'});
+ await p.selectOption('#dagform','dogn');await p.clock.runFor(100);const L=await p.$eval('.naa',e=>parseFloat(e.style.left));ok('hele døgnet: prikken står på klokkeslettet nå',Math.abs(L-(7+44/60-.5)/23*100)<.1,L);await p.selectOption('#dagform','sum');await p.clock.runFor(100);ok('lagt sammen er som før',/so far/.test(await p.t('.naat'))&&!await p.locator('.dgst').count());await p.context().close()},
+()=>under('hele natten',N,[['2026-12-27T17:05:00'+Z]],/^On since 17:05 yesterday$/,'bilde'),
+()=>under('pause rett før midnatt',N,[['2026-12-27T15:00:00'+Z,'2026-12-27T20:30:00'+Z],['2026-12-27T23:50:00'+Z]],/^On since 23:50 yesterday$/),
+()=>under('kort pause over midnatt',N,[['2026-12-27T18:00:00'+Z,'2026-12-27T23:55:00'+Z],['2026-12-28T00:20:00'+Z]],/^On since 18:00 yesterday/),
+()=>under('lang pause som slutter rett etter midnatt',N,[['2026-12-27T15:00:00'+Z,'2026-12-27T20:30:00'+Z],['2026-12-28T00:10:00'+Z]],/^You started around 00:00/),
+()=>under('sov om natten',N,[['2026-12-27T17:00:00'+Z,'2026-12-28T01:00:00'+Z],['2026-12-28T06:10:00'+Z]],/^You started around 06:00/),
+()=>under('sov om natten',N,[['2026-12-27T17:00:00'+Z,'2026-12-28T01:00:00'+Z],['2026-12-28T06:10:00'+Z]],/^You started around 06:10$/,'bilde'),
+()=>under('mer enn et døgn: bare tiden borte',N,[['2026-12-26T17:00:00'+Z,'2026-12-28T03:00:00'+Z],['2026-12-28T03:30:00'+Z]],/^Away 30 min$/),
+()=>under('mer enn et døgn uten pause',N,[['2026-12-26T17:00:00'+Z]],/^$/),
+()=>under('en vanlig dag','2026-12-28T15:20:00'+Z,[['2026-12-28T09:12:00'+Z]],/^You started around 09:00$/),
+()=>under('klokka stilles tilbake','2026-10-25T07:44:00'+Z,[['2026-10-24T17:05:00'+S]],/^On since 17:05 yesterday/),
+()=>under('klokka stilles fram','2026-03-29T07:44:00'+S,[['2026-03-28T17:05:00'+Z]],/^On since 17:05 yesterday/),
+()=>under('klokka stilles tilbake, startet om morgenen','2026-10-25T11:20:00'+Z,[['2026-10-25T09:10:00'+Z]],/^You started around 09:10$/,'bilde'),
+async()=>{for(const[n,t,s]of[['fire minutter inn i timen','2026-12-28T12:04:00'+Z,false],['fem minutter inn i timen','2026-12-28T12:05:00'+Z,true]]){const p=await apne(t,[['2026-12-28T06:00:00'+Z]]);ok(n,(await p.locator('.naa').count()===1)===s&&(await p.locator('#plot>svg:not([class]) .dgst').count()===1)===s);
+  ok(n+': kurven faller ikke',(await p.$$eval('#plot>svg .c',E=>E.map(e=>e.getBBox().height))).every(h=>h<1));await p.context().close()}},
+async()=>{for(const[t,pc]of[['2026-12-28T00:02:00'+Z,'2026-12-27T20:00:00'+Z],['2026-12-28T01:30:00'+Z,'2026-12-27T20:00:00'+Z]])for(const f of['','dogn','sum','bilde'])for(const w of[1400,420]){const p=await apne(t,[[pc]],f,w);ok(`rett etter midnatt ${t.slice(11,16)} ${f} ${w}`,await p.locator('.dgr').count()===1&&!/NaN|undefined/.test(await p.innerHTML('.dgr')));if(!f&&w===1400)ok('timene som kommer, er ikke med i kurven',(await p.$$eval('#plot>svg .c',E=>E.map(e=>e.getBBox().height))).every(h=>h<1));await p.context().close()}},
+async()=>{const p=await apne('2026-12-28T12:20:00'+Z,[['2026-12-28T10:00:00'+Z]]);await p.hover('.mu>div >> nth=0');await p.click('.mu>div >> nth=0 >> .dgna');await p.clock.runFor(100);ok('20 av 20',/^20 of 20 min$/.test(await p.t('.naat')),await p.t('.naat'));ok('en festet kurve følger samme takt',await p.locator('.dgf .dgst').count()===1&&(await p.$$eval('.dgf .dgst',E=>E.map(e=>e.getBBox().height))).every(h=>h<1));await p.context().close()}
+].map(f=>f().catch(e=>ok('prøven kjørte ferdig',false,e.message+e.stack.slice(0,300)))));ok('ingen feil på siden',!errs.length,errs);await b.close();console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)})();
