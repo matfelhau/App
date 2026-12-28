@@ -1,7 +1,7 @@
 /* Snakk inn en melding: mikrofonen i skrivefeltene på AI-siden. Settes inn foran start.js av build.py.
    Teksten havner i feltet, så du kan se over den før du sender. Den sendes aldri av seg selv. Mikrofonen er bare på fra du trykker til du trykker igjen, og lyden blir på PC-en (program/src/tale.js). */
 // TA={f: id-en til feltet, id: økta feltet hører til, st: 'aapner' | 'hor' | 'skriver', t0, rec, strom, kt, nivaa}
-let TA=null,taSt=null,taVil='';const TAMAKS=6e5,TASPRAAK=[['no','Norwegian'],['en','English'],['auto','Either one']];
+let TA=null,taSt=null,taVil='';const TAMAKS=6e5;
 const taKnapp=f=>`<span class="tan" hidden></span><button class="bt ikon tak" data-do="tale" data-id="${f}" aria-pressed="false" aria-label="Speak your message" title="Speak your message">${ic('mic')}</button>`;
 const taMinst=()=>{const s=Math.floor((Date.now()-TA.t0)/1e3);return`${Math.floor(s/60)}:${p2(s%60)}`};
 function taTegn(){
@@ -16,7 +16,7 @@ const taOrd=()=>[...new Set(['MAYA','Claude Code','Claude','Codex','ChatGPT','Gi
 const taFeil=e=>say(e?.name==='NotAllowedError'?'Windows doesn’t let MAYA use the microphone. Turn it on in Windows Settings, Privacy, Microphone, for desktop apps.':e?.name==='NotFoundError'?'MAYA didn’t find a microphone.':'The microphone didn’t start. Another program may be using it.');
 async function taKnappen(f){
   if(!own||demo)return;if(TA){if(TA.st==='hor'&&TA.f===f&&taHer())return taFerdig();if(TA.st!=='hor')return;taAvbryt()}
-  const T=TA={f,id:f==='acf'?acId:'',st:'aapner',t0:Date.now()};taTegn();let s='feil';try{s=await desk.fs.writeFile('talestart:',[store.talespraak||'no',...taOrd()].join('\n'))}catch{}if(TA!==T)return;
+  const T=TA={f,id:f==='acf'?acId:'',st:'aapner',t0:Date.now()};taTegn();let s='feil';try{s=await desk.fs.writeFile('talestart:',taOrd().join('\n'))}catch{}if(TA!==T)return;
   if(s!=='ok'){TA=null;taTegn();if(s==='mangler'){taVil=f;return taHentVindu()}return say(s==='spill'?'MAYA doesn’t listen while a game is in front.':'Speech didn’t start. Try again in a moment.')}
   try{const strom=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(TA!==T){strom.getTracks().forEach(t=>t.stop());return}
     T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TA===T&&T.st==='hor')taFerdig()};
@@ -58,13 +58,12 @@ function taVindu(){
 }
 function taMeldt(v){let s;try{s=JSON.parse(v)}catch{return}const før=taSt?.st;taSt=s;if($('tav')&&$('dlg').open)taVindu();else if(før==='henter'&&s.st==='klar')say('Ready. Press the microphone and speak.');else if(før==='henter'&&TAF[s.feil])say(TAF[s.feil]);const e=$('tast');if(e)e.textContent=taLinje()}
 /* ---------- Settings ---------- */
-const taLinje=()=>!taSt?'':taSt.st==='klar'?`On this PC, ${taStr()}. Your voice never leaves it`:taSt.st==='henter'?`Downloading, ${taSt.pst}%`:`Not downloaded, ${taStr()}`;
+const taLinje=()=>!taSt?'':taSt.st==='klar'?`Norwegian, on this PC, ${taStr()}. Your voice never leaves it`:taSt.st==='henter'?`Downloading, ${taSt.pst}%`:`Not downloaded, ${taStr()}`;
 let taSpurt=0;
 function taInnst(row){
   if(Date.now()-taSpurt>5e3){taSpurt=Date.now();const før=taSt?.st;taStatus().then(()=>{if(før!==taSt.st&&page==='innstillinger')soft()})}
-  return row('Speak your messages',`<span id="tast">${taLinje()}</span>`,`${sel('talespraak',store.talespraak||'no',TASPRAAK,'The language you speak')}${taSt?.st==='klar'?'<button class="bt" data-do="taleslett">Remove</button>':taSt?.st==='mangler'?'<button class="bt" data-do="talevindu">Download</button>':''}`,'talespraak');
+  return row('Speak your messages',`<span id="tast">${taLinje()}</span>`,taSt?.st==='klar'?'<button class="bt" data-do="taleslett">Remove</button>':taSt?.st==='mangler'?'<button class="bt" data-do="talevindu">Download</button>':'');
 }
-document.addEventListener('change',e=>{if(e.target.id!=='talespraak')return;if(venterPåFil())return draw();if(e.target.value==='no')delete store.talespraak;else store.talespraak=e.target.value;if(loaded)save();draw()});
 const TADO={tale:taKnappen,talevindu:taHentVindu,talehent:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('talehent:',''))}catch{}if($('tav'))taVindu()},talestopp:()=>{desk.fs.writeFile('talestopp:','').catch(()=>{});$('dlg').close()},taleslett:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('taleslett:',''))}catch{}draw()}};
 // Mens du snakker, avbryter Escape bare opptaket, og Enter skriver det ned. Ctrl + M er det samme som knappen.
 addEventListener('keydown',e=>{
