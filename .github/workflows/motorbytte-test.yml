@@ -21,14 +21,20 @@ jobs:
         with: { path: p }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
+      # Bygget tar fem minutter, og brukes om igjen når bare prøven er endret.
+      - uses: actions/cache@v4
+        id: lager
+        with: { path: ut, key: "motorbytte-${{ hashFiles('p/program/motorbytte/bygg.js') }}-${{ env.GAMMEL }}-${{ env.NY }}-${{ env.FRA }}-${{ env.TIL }}" }
       - name: Hent den gamle og den nye koden
+        if: steps.lager.outputs.cache-hit != 'true'
         shell: bash
         run: |
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" gml
           cp -r gml ny
           git -C gml checkout -q $GAMMEL
           git -C ny checkout -q $NY
-      - run: node p/program/motorbytte/bygg.js gml ny ut
+      - if: steps.lager.outputs.cache-hit != 'true'
+        run: node p/program/motorbytte/bygg.js gml ny ut
       - uses: actions/upload-artifact@v4
         with: { name: motorbytte, path: ut, retention-days: 1, compression-level: 0, if-no-files-found: error }
   prove:
