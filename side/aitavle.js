@@ -97,7 +97,7 @@ function ayNaa(){
 }
 let ayFor=new Map,ayForVis='';
 // Kjøres etter hver tegning: linjene i treet, og kort som har fått ny plass, glir dit.
-function ayEtter(){acMerk();
+function ayEtter(){acMerk();ideEtter();
   const R=document.querySelector('.ay');if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayVis(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden;
   for(const e of R.querySelectorAll('[data-ay]')){const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],g=ayFor.get(e.dataset.ay);N.set(e.dataset.ay,n);if(rolig||ayForVis!==vis||!ayFor.size)continue;
     if(!g)e.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});else if(vis!=='linje'&&Math.hypot(n[0]-g[0],n[1]-g[1])>3){e.style.zIndex=5;e.animate([{translate:`${g[0]-n[0]}px ${g[1]-n[1]}px`},{translate:'0 0'}],{duration:640,easing:'cubic-bezier(.5,0,.2,1)'}).finished.then(()=>e.style.zIndex='',()=>{})}}

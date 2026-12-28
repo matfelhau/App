@@ -4,7 +4,7 @@
 let sgListe=null,sgVindu=null,sgHist=false,sgRekke=false,sgTid='',sgMnd='';
 // ikkeover:true tar spillet ut av Playing now, Most used og Your games på Overview. Tiden telles som før.
 const sgInfo=n=>has(store.sider||{},n)?store.sider[n]:{},sgSett=(n,o)=>{store.sider={...store.sider,[n]:{...sgInfo(n),...o}};save();draw()};
-const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';sgAlleOkter=0;sgMerNull();prNull()};
+const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';omBilde=0;sgDato='';sgDatoK=null;sgAlleOkter=0;sgMerNull();prNull()};
 function renskSider(s){
   if(s.sider===undefined)return;const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!obj(s.sider)){delete s.sider;return}
   s.sider=Object.fromEntries(Object.entries(s.sider).filter(([,o])=>obj(o)).map(([n,o])=>[n,{...o,lenker:(Array.isArray(o.lenker)?o.lenker:[]).filter(l=>obj(l)&&typeof l.id==='string'&&typeof l.n==='string'&&typeof l.u==='string'&&okUrl(l.u))}]));
@@ -74,7 +74,7 @@ function sgRute(x,S,g){
   return h+(A.length>1?`<div class="sgv">${pil(-1,'Show the previous one','chevron-left')}<span class="m">${tekst}</span>${pil(1,'Show the next one','chevron-right')}</div>`:v==='kort'?`<p class="m">${tekst}</p>`:'');
 }
 function sgDel(x,S,g){
-  const n=sideFor(x),B=sgUker(n),u=sgEnhet()===7,tom=!B.some(b=>b.m>=1),G=tom?null:sgGraf(n,B),kan=sgKanBla(n),snitt=!!sgInfo(n).snitt;if(!kan)sgHist=false;
+  const n=sideFor(x),B=sgUker(n),u=sgEnhet()===7,tom=!B.some(b=>b.m>=1),G=tom?null:sgGraf(n,B),kan=!sgDato&&sgKanBla(n),snitt=!!sgInfo(n).snitt;if(!kan)sgHist=false;
   const linje=sgMnd?`<div class="sgi"><nav class="sgsti" aria-label="What the graph shows"><button data-do="sgaar">${sgMnd.slice(0,4)}</button><i>,</i>${sgListe?`<button data-do="sglukk">${sgMndNavn()}</button><i>,</i><b>${fmt(dayAt(sgListe.a),{weekday:'long',day:'numeric'})}</b>`:`<b>${sgMndNavn()}</b>`}</nav></div>`:`<div class="sgi">${kan?`<button data-do="sghist" aria-expanded="${sgHist}">${sgNavn()}${ic('chevron-down')}</button>`:`<span>${sgNavn()}</span>`}${u&&!tom?`<button data-do="sgsnitt" aria-pressed="${snitt}">${snitt?ic('check'):''}Compare with a usual week</button>`:''}</div>`,aar=sgAarV&&sgForst(n)>=21;
   const topp=`<div class="t sgo2"><div><h2>${aar?'Your year in one ring':u?'Time per week':'Time per day'}</h2>${aar?`<p class="m">${sgRingM?'Press the month again to see the whole year':'One line for each day. Press a month to look closer'}</p>`:linje}</div><div class="sgy">${!aar&&G?.alt?`<span><i></i>${esc(vis(n))}</span><span><i class="sgalt"></i>All your games</span>`:''}${!aar&&G?.vanlig?`<span>${G.over} of ${fl(G.uker,'week')} over your usual ${dur(G.vanlig)}</span>`:''}${sgForst(n)>=21?ssg('sgaarv',aar?'aar':'',[['','Weeks'],['aar','Year']],'Weeks or the whole year'):''}</div></div>`;
   const rute=sgRute(x,S,g);
@@ -112,14 +112,14 @@ function sgKoInn(x,i){
 // Året i stien: ukene i det året, eller de siste tolv når alt får plass der.
 function sgAaret(n){const å=sgMnd.slice(0,4),a=Math.min(Math.max(0,age()),-until(å+'-01-01')),b=Math.max(0,-until(å+'-12-31'));sgMnd='';sgListe=null;sgVindu=null;if(!sgKanBla(n))return;const N=sgLengde(n),til=Math.floor(b/7),l=Math.min(SGMAKS,N-til,Math.max(SGMIN,Math.ceil((a+1)/7)-til));if(l>=SGMIN&&(l>12||til))sgVindu={a:(til+l)*7-1,b:til*7}}
 const SGDO={
-  sgmaaned:m=>{sgMnd=m;sgListe=null;sgRekke=sgHist=false;draw()},sgaar:()=>{sgAaret(sgHvem());draw()},sgdag:k=>{const n=sgHvem();UDO.ukokt(k);valgteS=[n];if(location.hash!=='#okter')location.hash='okter'},
+  sgmaaned:m=>{sgMnd=m;sgListe=null;sgRekke=sgHist=false;draw()},sgaar:()=>{medDato(()=>sgAaret(sgHvem()));draw()},sgdag:k=>{const n=sgHvem();UDO.ukokt(k);valgteS=[n];if(location.hash!=='#okter')location.hash='okter'},
   sguke:a=>{sgListe=sgListe?.a===+a?null:{a:+a};draw()},sglukk:()=>{sgListe=null;draw()},
   sgbla:d=>{const n=sgHvem(),A=sgSider(n),v=A.includes(sgInfo(n).rute)?sgInfo(n).rute:A[0];sgSett(n,{rute:A[(A.indexOf(v)+ +d+A.length)%A.length]})},
   sghist:()=>{sgHist=!sgHist;if(!sgHist){sgVindu=null;if(sgListe?.a!==undefined)sgListe=null}draw()},sgsnitt:()=>{const n=sgHvem();sgSett(n,{snitt:!sgInfo(n).snitt})},
   // Ligger rekken utenfor grafen, flytter grafen seg til den.
-  sgrekke:()=>{sgRekke=!sgRekke;if(sgMnd){sgMnd='';sgListe=null}if(sgRekke){const n=sgHvem(),r=besteRekke(n,sgTid),s=-until(r.slutt),f=s+r.b-1,{a,b}=sgSpenn(),N=sgLengde(n);if((f>a||s<b)&&sgEnhet()===7){const l=Math.max(12,Math.min(SGMAKS,Math.ceil(r.b/7)+4)),til=Math.max(0,Math.min(Math.max(0,N-l),Math.floor(s/7)-Math.floor((l-r.b/7)/2)));sgVindu={a:(til+l)*7-1,b:til*7};sgListe=null}}draw()},
+  sgrekke:()=>{medDato(()=>{sgRekke=!sgRekke;if(sgMnd){sgMnd='';sgListe=null}if(sgRekke){const n=sgHvem(),r=besteRekke(n,sgTid),s=-until(r.slutt),f=s+r.b-1,{a,b}=sgSpenn(),N=sgLengde(n);if((f>a||s<b)&&sgEnhet()===7){const l=Math.max(12,Math.min(SGMAKS,Math.ceil(r.b/7)+4)),til=Math.max(0,Math.min(Math.max(0,N-l),Math.floor(s/7)-Math.floor((l-r.b/7)/2)));sgVindu={a:(til+l)*7-1,b:til*7};sgListe=null}}});draw()},
   sgbytt:()=>{const n=sgHvem(),A=synlige().filter(x=>x.min>=1).sort((a,b)=>b.min-a.min).slice(0,8);sgMeny('sgbytt',[...A.map(x=>[spillIko(x),x.n,()=>{location.hash=sideAdr(sideFor(x))},{h:spillTid(x),valgt:sideFor(x)===n}]),null,['gamepad-2','All games',()=>{location.hash='spill'}]])},
-  sgtid:()=>sgMeny('sgtid',sgPerioder(sgHvem()).map(([k,t])=>['calendar',t,()=>{sgTid=k;sgRekke=false;draw()},{valgt:k===sgTid}])),
+  sgtid:()=>sgMeny('sgtid',medDato(()=>sgPerioder(sgHvem())).map(([k,t])=>['calendar',t,()=>{sgTid=k;sgRekke=false;draw()},{valgt:k===sgTid}])),
   sgvalg:()=>{const x=medNavn(sideNavn),n=sideFor(x),I=sgInfo(n),teller=catOf(n)!==HIDE;sgMeny('sgvalg',[
     ...(has(store.apps,n)?[['timer','Count the time',()=>{const a=store.apps[n];store.apps[n]=teller?{...a,c:HIDE,u:1}:{...a,c:'Spill',u:1};undone=()=>store.apps[n]=a;save();draw();say(teller?`${vis(n)} is no longer counted.`:`${vis(n)} is counted again.`,true)},{paa:teller}]]:[]),
     ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layout-grid','Show on Overview',()=>sgSett(n,{ikkeover:!I.ikkeover}),{paa:!I.ikkeover}],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).slice(0,10).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
