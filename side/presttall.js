@@ -5,7 +5,7 @@ function ptEndret(g){
   if(PTE.has(g))return PTE.get(g);const N=new Map(g.tall),R={};for(let i=g.h.length-1;i>=0;i--){const[t,o]=g.h[i];if(Number.isFinite(t))for(const k in o)if(Number.isFinite(o[k])&&N.has(k)){(R[k]||=[]).unshift([t,o[k],N.get(k)]);N.set(k,o[k])}}PTE.set(g,R);return R;
 }
 // En endring hører til den siste økta som var slutt da Steam ble spurt.
-const ptOkt=(n,t)=>store.sess.findLast(s=>s.n===n&&s.e<=t&&s.m>=1),ptGrei=v=>nf(v,v%1?1:0);
+const ptOkt=(n,t)=>store.sess.findLast(s=>s.s<=Date.now()&&s.n===n&&s.e<=t&&s.m>=1),ptGrei=v=>nf(v,v%1?1:0);
 // Tall som bare vokser, vises som hvor mye de vokste hver uke. Går et tall opp og ned, vises det tallet var på slutten av uken.
 function ptUker(x,g,k){
   const E=ptEndret(g)[k],alle=g.h.map(q=>q[0]).filter(Number.isFinite);if(!alle.length)return null;const n=x.m||x.n,naar=t=>ptOkt(n,t)?.e??t,start=mandag(naar(Math.min(...alle))),slutt=mandag(Date.now()),teller=!E||E.every(e=>e[2]>=e[1]),U=[];for(let u=start;u<=slutt;u=pluss(u,7))U.push(u);
@@ -35,5 +35,5 @@ function ptMeny(i){
   meny([`From ${x.n}`,...T.map(o=>['',o.n,sett(o.k),{h:ptGrei(o.v),valgt:V[i]===o.k}]),...(V[i]?[null,['undo-2','Back to the usual number',sett('')]]:[])],b.right-230,b.bottom+4);
 }
 /* Fra en prestasjon til økta du fikk den i. Målte ikke MAYA da, åpnes dagen når den finnes. */
-function ptTil(t){const n=medNavn(sideNavn),s=store.sess.findLast(s=>s.n===(n.m||n.n)&&t>=s.s-6e4&&t<=s.e+6e4),k=key(t);return s?`<button class="ptl" data-do="eogaa" data-id="${mid(s)}" title="Open the session">`:Object.keys(store.days[k]?.a||{}).length?`<button class="ptl" data-do="ukokt" data-id="${k}" title="See the day in Sessions">`:''}
+function ptTil(t){const n=medNavn(sideNavn),s=store.sess.findLast(s=>s.s<=Date.now()&&s.n===(n.m||n.n)&&t>=s.s-6e4&&t<=s.e+6e4),k=key(t);return s?`<button class="ptl" data-do="eogaa" data-id="${mid(s)}" title="Open the session">`:Object.keys(store.days[k]?.a||{}).length?`<button class="ptl" data-do="ukokt" data-id="${k}" title="See the day in Sessions">`:''}
 const PTDO={pttall:k=>{ptValgt=k;draw()},ptalle:()=>{ptAlle=!ptAlle;draw()},ptvelg:ptMeny};

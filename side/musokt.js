@@ -22,7 +22,7 @@ function renskMusokt(s){
   if(ny.length)s.sanger=ny;else delete s.sanger;
 }
 /* ---------- På siden for økta ---------- */
-const moGanger=()=>{const G=new Map;for(const x of store.sess)for(const[i]of moPar(x))G.set(i,(G.get(i)||0)+1);return G};
+const moGanger=()=>{const G=new Map;for(const x of store.sess)if(x.s<=Date.now())for(const[i,t]of moPar(x))if(t<=Date.now()/1e3)G.set(i,(G.get(i)||0)+1);return G};
 const moApnet=x=>has(x.ap||{},'Spotify')&&x.ap.Spotify>=1;
 function moOktFelt(x){
   const P=moPar(x).filter(([i])=>store.sanger?.[i]).reverse();

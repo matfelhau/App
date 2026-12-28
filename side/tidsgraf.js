@@ -104,7 +104,7 @@ function tvOkter(I){
 /* ---------- Most played: rekkefølgen, streken og det du drar ---------- */
 // Snittet per uke de siste fire ukene mot de fire før. Under en halvtime er det det samme.
 function tsLenge(n){if(age()<56)return null;const f='a:'+n,d=(span(28,1,f)-span(56,29,f))/4;return Math.abs(d)<30?0:d}
-const lengeTekst=n=>{const f=Object.keys(store.days).filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>=1).sort()[0];if(f&&-until(f)<28)return'<span>New</span>';const d=tsLenge(n);return d===null?'<span>Not enough yet</span>':d?`<span class="d ${d>0?'up':''}">${dur(Math.abs(d))} ${d>0?'more':'less'} a week</span>`:'<span>The same</span>'};
+const lengeTekst=n=>{const f=maalteDager().filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>=1).sort()[0];if(f&&-until(f)<28)return'<span>New</span>';const d=tsLenge(n);return d===null?'<span>Not enough yet</span>':d?`<span class="d ${d>0?'up':''}">${dur(Math.abs(d))} ${d>0?'more':'less'} a week</span>`:'<span>The same</span>'};
 function mestSort(L,I){
   const s=grafValg().sort,A=n=>I.filter(x=>x.n===n),snitt=n=>{const a=A(n);return a.length?add(a.map(x=>x.m))/a.length:0},v={o:x=>A(x[0]).length,l:x=>snitt(x[0]),e:x=>Math.abs(x[1]-x[2]),s:x=>gameSess().findLast(y=>y.n===x[0])?.s||0,n:x=>Math.abs(tsLenge(x[0])||0)}[s];if(!v)return L;const V=new Map(L.map(x=>[x,v(x)]));return[...L].sort((a,b)=>V.get(b)-V.get(a)||b[1]-a[1]);
 }

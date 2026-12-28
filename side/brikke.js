@@ -7,7 +7,7 @@ function brkSpill(){
   if(G)legg(G.n,G.m);if(demo)return L;
   if(playing())brkForan={n:cur.n,t:Date.now()};
   // Også et spill som bare så vidt har vært foran, er åpent så lenge vinduet finnes. Listen over vinduer kommer hvert femtende sekund, så det du nettopp gikk fra, regnes som åpent.
-  for(let i=store.sess.length-1;i>=0&&Date.now()-store.sess[i].e<432e5;i--){const o=store.sess[i];if(catOf(o.n)==='Spill'&&(Date.now()-o.e<2e4||spillApent(medNavn(o.n))))legg(o.n,o.m)}
+  for(let i=store.sess.length-1;i>=0&&Date.now()-store.sess[i].e<432e5;i--){const o=store.sess[i];if(o.s<=Date.now()&&catOf(o.n)==='Spill'&&(Date.now()-o.e<2e4||spillApent(medNavn(o.n))))legg(o.n,o.m)}
   if(brkForan&&(Date.now()-brkForan.t<2e4||Date.now()-brkForan.t<432e5&&spillApent(medNavn(brkForan.n))))legg(brkForan.n,0);
   if(OQ?.tar)legg(OQ.tar.n,Math.max(0,(Date.now()-OQ.tar.fra)/6e4));
   return L;
@@ -24,7 +24,7 @@ function brkKlipp(){
   if(OQ.nr>brkL.nr&&!OQ.lagrer){if(!brkL.ferdig){brkL.ferdig=Date.now();setTimeout(tegnBrikke,4100)}oqLes();return'ferdig'}return Date.now()-brkL.t<6e4||OQ.lagrer?'lagrer':'';
 }
 function brkPanel(A){
-  const G=A[0],s=brkOpptak(),o=store.sess.findLast(x=>x.n===G.n),k=brkKlipp(),klipp=k==='ferdig'&&OQL?.find(x=>x.type==='klipp'&&x.s>=brkL.t-9e5),nylig=k==='ferdig'&&Date.now()-brkL.ferdig<4e3;
+  const G=A[0],s=brkOpptak(),o=store.sess.findLast(x=>x.s<=Date.now()&&x.n===G.n),k=brkKlipp(),klipp=k==='ferdig'&&OQL?.find(x=>x.type==='klipp'&&x.s>=brkL.t-9e5),nylig=k==='ferdig'&&Date.now()-brkL.ferdig<4e3;
   const under=OQ?.tar?[brkAnnet(G),OQ.tar.kam?'With your camera':'',OQ.tar.igjen?oqIgjen(OQ.tar.igjen):''].filter(Boolean).join('. '):s==='feil'?OQFEIL[OQ.feil]||'':'';
   return`<div class="brkh">${spillIko(G.x)}<div><b class="el">${esc(vis(G.n))}</b><span>${dur(Math.floor(naaSek(G)/60))}${o&&Date.now()-o.e<432e5?`, since ${klok(o.s)}`:''}</span></div></div>
 <div class="brko"><p>${brkMerke(s)}<span>${brkOrd(s)}${under?`<small>${esc(under)}</small>`:''}</span>${klipp?`<button class="lnk" data-do="oqvis" data-id="${klipp.id}" data-nk="brkse">Watch</button>`:''}</p>

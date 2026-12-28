@@ -1,10 +1,10 @@
 /* Challenges: League. Seks spill møter hverandre hver uke, mest tid vinner. Settes inn foran app.js av build.py. */
 // store.league={uke: mandagen som spilles nå, lag:[spill], ut:{spill: uka det sist var med}, hist:[{u: mandag, L:[spill i rekkefølge], m: mester eller ''}]}
 const LAG=6,UAVGJORT=10,mandag=t=>{const d=new Date(t);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7))},pluss=(k,n)=>{const d=from(k);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
-const minutter=(g,fra,n)=>{let s=0;for(let i=0,k=fra;i<n;i++,k=pluss(k,1)){const a=store.days[k]?.a;if(a&&has(a,g))s+=a[g]}return s};
+const minutter=(g,fra,n)=>{let s=0;for(let i=0,k=fra,idag=key(Date.now());i<n&&k<=idag;i++,k=pluss(k,1)){const a=store.days[k]?.a;if(a&&has(a,g))s+=a[g]}return s};
 // Det som gir seier: [navnet, teksten, kolonnen, forskjellen som er uavgjort, slik vises det]. store.league.hva er valget, og en ferdig uke husker sitt.
 const LHVA={tid:['Time','Ten minutes more wins, closer is even.','Time',UAVGJORT,v=>v>=1?dur(v):'–'],dager:['Days','One day more wins.','Days',1,v=>v?fl(v,'day'):'–'],okt:['Longest session','The longest session wins, by ten minutes or more.','Longest session',UAVGJORT,v=>v>=1?dur(v):'–']};
-const lHva=l=>has(LHVA,l?.hva)?l.hva:'tid',ligaTall=(n,uke,hva,min,N=7)=>{if(hva==='tid')return min;if(hva==='dager'){let d=0;for(let i=0,k=uke;i<N;i++,k=pluss(k,1))if(store.days[k]?.a?.[n]>=1)d++;return d}const a=+from(uke),b=+from(pluss(uke,N));return Math.max(0,...store.sess.filter(x=>x.n===n&&x.s>=a&&x.s<b).map(x=>x.m))};
+const lHva=l=>has(LHVA,l?.hva)?l.hva:'tid',ligaTall=(n,uke,hva,min,N=7)=>{if(hva==='tid')return min;if(hva==='dager'){let d=0;for(let i=0,k=uke,idag=key(Date.now());i<N&&k<=idag;i++,k=pluss(k,1))if(store.days[k]?.a?.[n]>=1)d++;return d}const a=+from(uke),b=+from(pluss(uke,N));return Math.max(0,...maalteOkter().filter(x=>x.n===n&&x.s>=a&&x.s<b).map(x=>x.m))};
 function tabell(L,lik=UAVGJORT){return L.map(a=>{let v=0,u=0,t=0;for(const b of L)if(b!==a){const d=(a.val??a.min)-(b.val??b.min);if(Math.abs(d)<lik)u++;else d>0?v++:t++}return{...a,v,u,t,p:v*3+u}}).sort((a,b)=>b.p-a.p||(b.val??b.min)-(a.val??a.min)||b.min-a.min||a.forrige-b.forrige||a.n.localeCompare(b.n,'en'))}
 // N er hvor mange av dagene i uka som er med, så tabellen kan vises slik den sto da en dag var slutt.
 const stillingAv=(L,f,uke,hva,N=7)=>tabell(L.map(n=>{const min=minutter(n,uke,N);return{n,min,val:ligaTall(n,uke,hva,min,N),forrige:f.includes(n)?f.indexOf(n):99}}),LHVA[hva][3]),stilling=(l,uke,hva=lHva(l))=>stillingAv(l.lag,l.hist.at(-1)?.L||[],uke,hva);
@@ -12,7 +12,7 @@ const stillingAv=(L,f,uke,hva,N=7)=>tabell(L.map(n=>{const min=minutter(n,uke,N)
 function ferdigUke(h,etterTid=false){const eget=has(LHVA,h.h)?h.h:'tid',hva=etterTid?'tid':eget,R0=h.R&&hva===eget,T=h.L.map((n,i)=>R0?{n,v:h.R[i][0],u:h.R[i][1],t:h.R[i][2],p:h.R[i][3],val:h.R[i][4],min:minutter(n,h.u,7)}:null);if(R0)return T;const R=tabell(h.L.map((n,i)=>{const min=minutter(n,h.u,7);return{n,min,val:ligaTall(n,h.u,hva,min),forrige:i}}),LHVA[hva][3]);return h.L.map(n=>R.find(x=>x.n===n))}
 // Spillene utenfor ligaen: mest tid siste 28 dager før «til», så lengst siden det var med, så navn.
 function venter(l,til){
-  const S=new Set;for(const k in store.days)if(k<til)for(const n in store.days[k]?.a)if(catOf(n)==='Spill'&&store.days[k].a[n]>=1&&!l.lag.includes(n))S.add(n);
+  const S=new Set;for(const k of maalteDager())if(k<til)for(const n in store.days[k]?.a)if(catOf(n)==='Spill'&&store.days[k].a[n]>=1&&!l.lag.includes(n))S.add(n);
   const fra=pluss(til,-28);return[...S].map(n=>({n,m:minutter(n,fra,28)})).sort((a,b)=>b.m-a.m||(l.ut[a.n]||'').localeCompare(l.ut[b.n]||'')||a.n.localeCompare(b.n,'en'));
 }
 function liga(){ // gjør opp ukene som er ferdige, én etter én, og gir null før det finnes tre spill
@@ -33,7 +33,7 @@ function liga(){ // gjør opp ukene som er ferdige, én etter én, og gir null f
 }
 // Uke for uke: plassene som bånd som er tykkere når uka var lang, timene som linjer, eller timene dag for dag i uka som vises.
 let lgVis='p';
-const førsteUke=g=>{let f='';for(const k in store.days)if(store.days[k]?.a?.[g]>=1&&(!f||k<f))f=k;return f&&mandag(from(f))};
+const førsteUke=g=>{let f='';for(const k of maalteDager())if(store.days[k]?.a?.[g]>=1&&(!f||k<f))f=k;return f&&mandag(from(f))};
 function ukeForUke(l,T){
   const H=[...l.hist.slice(-9),{u:l.uke,L:T.map(x=>x.n)}],n=H.length,flere=l.hist.length>=4,v=flere?lgVis:'d',dag=v==='d'?ligaDager(l,T):null;if(!flere&&!dag)return'';
   const valg=flere?`<div class="ss" role="group" aria-label="Show">${[['p','Places'],['t','Hours'],['d','Day by day']].map(([k,t])=>`<button data-do="lgvis" data-id="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`:'',topp=u=>hdr(flere?'Week by week':'Day by day',u,valg);
@@ -54,11 +54,11 @@ const ukeNavn=u=>{const d=from(u),t=new Date(+dayAt(0));const å=k=>{const x=fro
 // Uka i fjor er de sju dagene 52 uker før, så mandag møter mandag. Målte ikke MAYA da, er det ingen.
 function ifjor(l){
   const u=pluss(l.uke,-364);if(l.hist.some(h=>h.u===u))return null;
-  const S=new Set;for(let i=0,k=u;i<7;i++,k=pluss(k,1))for(const n in store.days[k]?.a||{})if(catOf(n)==='Spill')S.add(n);
+  const S=new Set;for(let i=0,k=u,idag=key(Date.now());i<7&&k<=idag;i++,k=pluss(k,1))for(const n in store.days[k]?.a||{})if(catOf(n)==='Spill')S.add(n);
   const L=[...S].map(n=>({n,m:minutter(n,u,7)})).filter(x=>x.m>=1).sort((a,b)=>b.m-a.m).slice(0,LAG).map(x=>x.n);return L.length?{u,L,m:L[0],navn:week(from(u))===week(from(l.uke))?ukeNavn(u):pspenn(u,pluss(u,6))}:null;
 }
 // Hvem som hadde mest tid hver dag i uka. Det er alltid tida som teller, og er to like, vant begge.
-function dagerVunnet(L,u,N=7){const V=new Map(L.map(n=>[n,0]));for(let i=0,k=u;i<N;i++,k=pluss(k,1)){const D=L.map(n=>[Math.floor(store.days[k]?.a?.[n]||0),n]).sort((a,b)=>b[0]-a[0]);for(const[m,n]of D)if(m>=1&&m===D[0][0])V.set(n,V.get(n)+1)}return V}
+function dagerVunnet(L,u,N=7){const V=new Map(L.map(n=>[n,0]));for(let i=0,k=u,idag=key(Date.now());i<N&&k<=idag;i++,k=pluss(k,1)){const D=L.map(n=>[Math.floor(store.days[k]?.a?.[n]||0),n]).sort((a,b)=>b[0]-a[0]);for(const[m,n]of D)if(m>=1&&m===D[0][0])V.set(n,V.get(n)+1)}return V}
 // Tida mot snittet av de fire ukene før, i prosent. Bare uker etter at spillet kom inn, og minst to av dem.
 function avVanlig(x,u,f=førsteUke(x.n)){const V=[1,2,3,4].map(i=>pluss(u,-7*i)).filter(k=>f&&k>=f).map(k=>minutter(x.n,k,7));if(V.length<2)return null;const s=add(V)/V.length;return s<1?null:Math.round(x.min/s*100)}
 let lgTab=null; // tabellen som vises nå, til boksene
@@ -69,8 +69,8 @@ function ligaDuell(T,hva,g){
 }
 const ligaHvem=g=>lgTab?ligaInfo(g,lgTab.T,lgTab.uke,ligaDuell(lgTab.T,lgTab.hva,g).map(d=>`<div class="ttr">${ico(d.n)}<span class="el">${esc(d.t)}</span><b class="${d.k}">${d.d}</b></div>`).join(''),lgDag||7):'';
 function ligaOkter(g){
-  if(lgApp)return Array.from({length:lgDag||7},(_,i)=>pluss(lgTab.uke,i)).filter(k=>store.days[k]?.a?.[g]>=1).reverse().map(k=>`<div class="ttr"><span class="el">${fmt(from(k),{weekday:'long'})}</span><b>${dur(store.days[k].a[g])}</b></div>`).join('')||'<p class="m">Not used this week.</p>';
-  const u=lgTab?.uke;if(!u)return'';const a=+from(u),b=+from(pluss(u,lgDag||7)),O=store.sess.filter(x=>x.n===g&&x.s>=a&&x.s<b&&x.m>=1).reverse(),R=O.slice(0,7);
+  if(lgApp)return Array.from({length:lgDag||7},(_,i)=>pluss(lgTab.uke,i)).filter(k=>k<=key(Date.now())&&store.days[k]?.a?.[g]>=1).reverse().map(k=>`<div class="ttr"><span class="el">${fmt(from(k),{weekday:'long'})}</span><b>${dur(store.days[k].a[g])}</b></div>`).join('')||'<p class="m">Not used this week.</p>';
+  const u=lgTab?.uke;if(!u)return'';const a=+from(u),b=+from(pluss(u,lgDag||7)),O=maalteOkter().filter(x=>x.n===g&&x.s>=a&&x.s<b&&x.m>=1).reverse(),R=O.slice(0,7);
   return(R.map(x=>`<div class="ttr tto"><span>${fmt(x.s,{weekday:'long'})}</span><span class="m">${klok(x.s)} to ${pagar(x)?'now':klokE(x)}</span><b>${dur(x.m)}</b></div>`).join('')+(O.length>7?`<p class="m">And ${fl(O.length-7,'more session','more sessions')}</p>`:''))||'<p class="m">No sessions this week.</p>';
 }
 // Timene dag for dag i uka som vises, lagt sammen.

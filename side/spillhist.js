@@ -16,7 +16,7 @@ function sgStart(S){
 }
 /* ---------- Hvor fort du kommer tilbake ---------- */
 // Hvor ofte en dag med spillet ble fulgt av en til. Den siste dagen teller bare når dagen etter er over.
-function sgTilbake(n){let f=0,j=0;const i=key(Date.now());for(const k in store.days){if(!(has(store.days[k].a,n)&&store.days[k].a[n]>=1)||k===i)continue;const e=pluss(k,1),ja=has(store.days[e]?.a||{},n)&&store.days[e].a[n]>=1;if(!ja&&e===i)continue;f++;if(ja)j++}return{f,p:f?j/f:0}}
+function sgTilbake(n){let f=0,j=0;const i=key(Date.now());for(const k in store.days){if(!(has(store.days[k].a,n)&&store.days[k].a[n]>=1)||k>=i)continue;const e=pluss(k,1),ja=has(store.days[e]?.a||{},n)&&store.days[e].a[n]>=1;if(!ja&&e===i)continue;f++;if(ja)j++}return{f,p:f?j/f:0}}
 function sgTilbakeFelt(n){
   const ok=lgOk(false);if(!ok(n))return'';const eget=sgTilbake(n);if(eget.f<5)return'';const A=samling().filter(g=>g.n!==n&&g.m>=1&&ok(g.n)).sort((a,b)=>b.m-a.m).map(g=>({n:g.n,...sgTilbake(g.n)})).filter(q=>q.f>=5).slice(0,4);if(!A.length)return'';
   return`<section>${hdr('How soon you come back','How often you play the same game again the next day')}<div class="shti">${[{n,...eget},...A].sort((a,b)=>b.p-a.p||(b.n===n)-(a.n===n)).map(q=>`<div class="${q.n===n?'na':''}" tabindex="0" data-tip="${esc(`${vis(q.n)}\nCame back the next day\t${nf(Math.round(q.p*q.f))} of ${fl(q.f,'day')}`)}">${ico(q.n)}<b class="el">${q.n===n?esc(vis(q.n)):tilSpill(q.n)}</b><span class="bar"><i style="width:${(q.p*100).toFixed(1)}%"></i></span><strong>${Math.round(q.p*100)}%</strong></div>`).join('')}</div></section>`;

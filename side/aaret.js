@@ -6,7 +6,7 @@ const YMND=y=>Array.from({length:12},(_,i)=>`${y}-${p2(i+1)}`),yMndNavn=(ym,k='l
 const YTALL=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 // Skjulte spill er aldri med her.
 const ySynlig=()=>{const SK=skjulteNavn();return n=>catOf(n)==='Spill'&&!SK.has(likt(n))&&!SK.has(likt(vis(n)))};
-const yAarene=()=>{const ok=ySynlig(),Y=new Set;for(const k in store.days)if(!Y.has(k.slice(0,4)))for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&ok(n)){Y.add(k.slice(0,4));break}return[...Y].filter(y=>y<=iAar()).sort().reverse()};
+const yAarene=()=>{const ok=ySynlig(),Y=new Set;for(const k of maalteDager())if(!Y.has(k.slice(0,4)))for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&ok(n)){Y.add(k.slice(0,4));break}return[...Y].filter(y=>y<=iAar()).sort().reverse()};
 // Året i år er med fra 1. desember. Ellers er det siste hele året det som vises.
 // Mathias vil ikke ha årsoppsummeringen før 2027 er målt, så ingen innganger vises for år før YFRA. Koden og tallene er der. Testene setter altmulig-aarfra for å prøve sidene.
 const YFRA=(()=>{try{return localStorage.getItem('altmulig-aarfra')||'2027'}catch{return'2027'}})(),yVises=y=>y>=YFRA;if(!(iAar()>YFRA||iAar()===YFRA&&new Date().getMonth()===11))delete AIFANER.aiaar;
@@ -14,7 +14,7 @@ const yKlare=()=>yAarene().filter(yVises).filter(y=>y<iAar()||new Date().getMont
 const yNavn=y=>`Your ${y}${y===iAar()?' so far':''}`;
 const aarKnapp=y=>{const Y=yKlare(),v=y?Y.includes(y)&&y:Y[0];return v?`<button class="bt" data-do="aaret" data-id="${v}">${ic('sparkles')}${yNavn(v)}</button>`:''};
 function yData(y){
-  const ok=ySynlig(),maalt=Object.keys(store.days).filter(k=>Object.values(store.days[k].a).some(m=>m>=1)).sort(),forst=maalt[0]||y+'-01-01',start=forst>y?forst:y+'-01-01',slutt=y===iAar()?key(Date.now()):y+'-12-31',D=new Map,M=new Map(YMND(y).map(m=>[m,{m:0,G:new Map}])),G=new Map;
+  const ok=ySynlig(),maalt=maalteDager().filter(k=>Object.values(store.days[k].a).some(m=>m>=1)).sort(),forst=maalt[0]||y+'-01-01',start=forst>y?forst:y+'-01-01',slutt=y===iAar()?key(Date.now()):y+'-12-31',D=new Map,M=new Map(YMND(y).map(m=>[m,{m:0,G:new Map}])),G=new Map;
   for(const k of maalt)if(k.startsWith(y)){let s=0,a=0;for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||!ok(n))continue;s+=m;const b=M.get(k.slice(0,7)),q=b.G.get(n)||{n,m:0,d:0,sist:''};b.m+=m;q.m+=m;if(m>=1){a++;q.d++;q.sist=k}b.G.set(n,q);G.set(n,(G.get(n)||0)+m)}if(a)D.set(k,{m:s,a})}
   // En økt over nyttår deles ved midnatt, som på kortene.
   const fra=+from(y+'-01-01'),til=+new Date(+y+1,0,1),S=[];for(const s of gameSess())if(ok(s.n)&&s.e>fra&&s.s<til){const a=Math.max(s.s,fra),e=Math.min(s.e,til),m=s.s>=fra&&s.e<=til?s.m:(e-a)/Math.max(1,s.e-s.s)*s.m;if(m>=1)S.push({n:s.n,s:a,e,m})}
@@ -71,7 +71,7 @@ function ySider(d){
   return P;
 }
 // Alt Steam har på spillet, i alle år: det fra før MAYA og det som er målt.
-const prSteamSum=(x,n)=>{const k=[n,x.m,x.n].find(k=>(store.steam||[]).includes(k)&&foer(k)>=1);return k&&haand(k)<1?foer(k)+add(Object.values(store.days).map(q=>q.a[k]||0)):0};
+const prSteamSum=(x,n)=>{const k=[n,x.m,x.n].find(k=>(store.steam||[]).includes(k)&&foer(k)>=1);return k&&haand(k)<1?foer(k)+add(maalteDager().map(d=>store.days[d].a[k]||0)):0};
 const YSLOER=['','linear-gradient(0deg,#07090df5,#07090d4d 62%,#07090d40)','linear-gradient(90deg,#07090df2,#07090db3 46%,#07090d73 100%),linear-gradient(0deg,#07090de6,#07090d00 50%)','linear-gradient(#07090de0,#07090de0)','linear-gradient(#0b0d12f5,#0b0d12f5)'];
 let ySer=[];
 // Året regnes ut én gang når det åpnes, og så høyst hvert minutt, eller når noe nytt er hentet. Ellers ble alt regnet på nytt hver gang siden under ble tegnet.

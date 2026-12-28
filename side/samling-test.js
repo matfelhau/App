@@ -14,7 +14,8 @@ function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for 
 const has=Object.hasOwn;let R=1;const r=()=>(R=R*16807%2147483647)/2147483647;
 const p2=n=>String(n).padStart(2,0),key=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const env="const has=Object.hasOwn,mestret=n=>n.length%2,catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:'Annet';return c},from=k=>new Date(+k.slice(0,4),k.slice(5,7)-1,+k.slice(8)),until=k=>Math.round((from(k)-from('2026-12-28'))/864e5);let bibBuf=null;const medB=f=>{bibBuf={};try{return f()}finally{bibBuf=null}};";
-const mk=(c,store)=>new Function('store',env+c+';return{samling,samlingLag,medB}')(store);
+const hjelp=require('fs').readFileSync(__dirname+'/regning.js','utf8').split('// Et filter:')[0];
+const mk=(c,store)=>new Function('store','key','Date',env+hjelp+c+';return{samling,samlingLag,medB}')(store,key,class extends Date{static now(){return +new Date('2026-12-28T12:00')}});
 let n=0,feil=0;for(let q=0;q<400;q++){const D=q<395?Math.floor(r()*900):1100,store={days:{},sess:[],apps:{},foer:{}},N=Array.from({length:12+q%30},(_,i)=>(i%5?'G':'')+i);N.forEach((x,i)=>{if(r()<.9)store.apps[x]={c:r()<.5?'Spill':'Nett'};if(r()<.2)store.foer[x]=r()*999});
  const t0=+new Date('2026-12-28T12:00');const K=[];for(let d=0;d<D;d++)if(r()<.9)K.push(key(t0-d*864e5));if(r()<.5)K.sort(()=>r()-.5);for(const k of K){const a={};for(const x of N)if(r()<.4)a[x]=r()<.1?0:r()<.1?.5:r()*200;store.days[k]={a}}
  for(let i=0;i<D*2;i++){let s=t0-r()*D*864e5;if(r()<.05)s=+new Date(2024+Math.floor(r()*3),0,1)-(r()<.3?0:r()*7e6);const m=r()<.05?0:r()*300;store.sess.push({n:N[Math.floor(r()*N.length)],s,e:s+m*6e4*(r()<.2?1.3:1),m})}

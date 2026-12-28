@@ -4,7 +4,7 @@ const LGSIDER={u:'This week',r:'Own record',c:'Cup',y:'Year'},lgSpenn=u=>pspenn(
 const lgOk=app=>{const SK=skjulteNavn();return n=>(app?lgErProg(n):catOf(n)==='Spill')&&!SK.has(likt(n))};
 // Hver uke som er målt, eldst først, med minuttene til hvert spill. Den siste er uka som går.
 function lgUker(ok){
-  let f='';for(const k in store.days)if((!f||k<f)&&Object.values(store.days[k]?.a||{}).some(m=>m>0))f=k;if(!f)return[];
+  let f='';for(const k of maalteDager())if((!f||k<f)&&Object.values(store.days[k]?.a||{}).some(m=>m>0))f=k;if(!f)return[];
   const U=[],nå=mandag(Date.now());for(let u=mandag(from(f));u<=nå;u=pluss(u,7))U.push({u,M:lgUkeSum(u,ok)});return U;
 }
 /* ---------- Own record ---------- */
@@ -48,7 +48,7 @@ function cupNy(u,c){store.cup=cupLag(u,c);if(loaded)save();return store.cup}
 function cupBane(c){
   const ok=lgOk(false),borte=n=>!n||has(store.apps,n)&&!ok(n),i=-until(c.uke),R=[];let par=CUPPAR[c.n].map(p=>p.map(j=>({n:c.L[j],s:j})));
   for(const[navn,a,b]of CUPRUNDER[c.n]){
-    const fra=pluss(c.uke,a),t0=+from(fra),t1=+from(pluss(c.uke,b+1)),lengst=n=>Math.max(0,...store.sess.filter(x=>x.n===n&&x.s>=t0&&x.s<t1).map(x=>x.m)),over=i>b;
+    const fra=pluss(c.uke,a),t0=+from(fra),t1=+from(pluss(c.uke,b+1)),lengst=n=>Math.max(0,...maalteOkter().filter(x=>x.n===n&&x.s>=t0&&x.s<t1).map(x=>x.m)),over=i>b;
     const K=par.map(([x,y])=>{if(!x||!y)return{x,y,mx:0,my:0,v:null,over:false};const mx=Math.floor(minutter(x.n,fra,b-a+1)+1e-6),my=Math.floor(minutter(y.n,fra,b-a+1)+1e-6),bx=borte(x.n),by=borte(y.n),l=mx===my&&mx?Math.floor(lengst(x.n))-Math.floor(lengst(y.n)):0,f=bx!==by?(bx?y:x):mx!==my?(mx>my?x:y):l?(l>0?x:y):x.s<y.s?x:y;return{x,y,mx,my,v:over?f.n:null,vs:f,leder:mx!==my?f.n:'',over}});
     R.push({navn,a,b,K,naa:i>=a&&i<=b});par=[];for(let q=0;q<K.length;q+=2)par.push([K[q].over?K[q].vs:null,K[q+1]?.over?K[q+1].vs:null]);
   }return R;

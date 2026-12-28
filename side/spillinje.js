@@ -16,8 +16,8 @@ const naaTid=G=>{const s=naaSek(G);return`<span class="ntid ${s<3600?'u':''} ${p
 /* ---------- Det store feltet ---------- */
 // Merkelappene du bruker mest i dette spillet, og den som er valgt.
 function naaMerker(G){
-  const x=G.o||store.sess.findLast(x=>x.n===G.n);if(!x||!spor(G.n)||G.m>=1&&Date.now()-x.e>432e5)return'';
-  const N=new Map;for(const y of store.sess)if(y.n===G.n&&y.k)N.set(y.k,(N.get(y.k)||0)+1);const A=merkerFor(G.n),T=[...A].sort((a,b)=>(N.get(b)||0)-(N.get(a)||0)).slice(0,3);
+  const x=G.o||store.sess.findLast(x=>x.s<=Date.now()&&x.n===G.n);if(!x||x.s>Date.now()||!spor(G.n)||G.m>=1&&Date.now()-x.e>432e5)return'';
+  const N=new Map;for(const y of maalteOkter())if(y.n===G.n&&y.k)N.set(y.k,(N.get(y.k)||0)+1);const A=merkerFor(G.n),T=[...A].sort((a,b)=>(N.get(b)||0)-(N.get(a)||0)).slice(0,3);
   return`<div class="nmr" role="group" aria-label="What are you doing?">${[...new Set([...T,...(x.k?[x.k]:[])])].map(t=>`<button data-do="merk" data-id="${mid(x,t)}" aria-pressed="${x.k===t}">${esc(t)}</button>`).join('')}<button class="ikon" data-do="merkalle" data-id="${mid(x)}" aria-label="All tags" title="All tags" aria-haspopup="menu">${ic('plus')}</button></div>`;
 }
 const NADO={tilspillet:n=>hopp(n),naabilde:n=>velgBilde(medNavn(n)),

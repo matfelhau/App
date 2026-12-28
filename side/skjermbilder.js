@@ -75,7 +75,7 @@ function sbBunker(L){
 // Hvor mange timer spillet hadde da bildet ble tatt: alt du har nå, minus det som er spilt etterpå. Er bildet eldre enn MAYA, vet vi det ikke.
 const SBT=new Map,sbFoer=(L,f)=>{let a=0,b=L.length;while(a<b){const m=a+b>>1;f(L[m])?a=m+1:b=m}return a},sbEtter=(S,t,slutt)=>{const R=[];for(let i=sbFoer(S,s=>s.e<=t);i<S.length;i++){if(S[i].s<slutt)R.push(S[i]);else if(S[i].s>slutt+864e5)break}return R};
 function sbTimer(x){
-  let o=SBT.get(x.n);if(!o){const m=medNavn(x.n),n=m.m,D=n?Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort():[];let s=0;const E={};for(const k of[...D].reverse()){E[k]=s;s+=store.days[k].a[n]}o={n,D,E,sum:s,foer:n?foer(n):0,S:n?store.sess.filter(q=>q.n===n).sort((a,b)=>a.e-b.e):[]};SBT.set(x.n,o)}
+  let o=SBT.get(x.n);if(!o){const m=medNavn(x.n),n=m.m,D=n?maalteDager().filter(k=>store.days[k].a?.[n]>=1).sort():[];let s=0;const E={};for(const k of[...D].reverse()){E[k]=s;s+=store.days[k].a[n]}o={n,D,E,sum:s,foer:n?foer(n):0,S:n?maalteOkter().filter(q=>q.n===n).sort((a,b)=>a.e-b.e):[]};SBT.set(x.n,o)}
   const k=key(x.t);if(!o.D.length||k<o.D[0])return'';const u=new Date(x.t),slutt=+new Date(u.getFullYear(),u.getMonth(),u.getDate()+1),i=o.D[sbFoer(o.D,q=>q<=k)-1];let etter=o.E[i];if(i===k)etter+=Math.min(store.days[k].a[o.n],add(sbEtter(o.S,x.t,slutt).map(s=>s.m*Math.max(0,Math.min(s.e,slutt)-Math.max(x.t,s.s))/Math.max(1,s.e-s.s))));
   const m=o.sum-etter+o.foer;return m<1?'':`${tt(m)} in${o.foer?'':' MAYA'}`;
 }

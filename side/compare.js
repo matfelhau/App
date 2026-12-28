@@ -85,7 +85,7 @@ function cmMaaneder(){
 // Fra Time and stats følger både spillene og tiden du ser på, med hit.
 function cmFoelg(){const n=len()+pB();toG=n<=7?'7':n<=84?'12':'alt';const V=toValgt();if(cmVis==='mnd'&&V)cmG=V[0]}
 /* ---------- Siden ---------- */
-const forsteDag=n=>Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort()[0];
+const forsteDag=n=>maalteDager().filter(k=>store.days[k].a?.[n]>=1).sort()[0];
 const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b>${vis(a)}</b><b>${vis(b)}</b></div><u>${a+b>0?`<i style="flex:${a||.0001};background:${F[0]}"></i><i style="flex:${b||.0001};background:${F[1]}"></i>`:''}</u></div>`;
 // Spill eller måneder. Står sist øverst til høyre, som fanene på de andre sidene, så de ikke flytter seg.
 const cmFane=()=>sideFaner('Compare','cmvis',cmVis,[['spill','Games'],['mnd','Months']]);

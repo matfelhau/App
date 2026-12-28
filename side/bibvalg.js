@@ -59,7 +59,7 @@ function bibside(){
 }
 // Programmer du har brukt, som ikke er regnet som spill ennå.
 function manglerSkjema(){
-  const T=new Map;for(const k in store.days)for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&(T.get(n)||'')<k)T.set(n,k);
+  const T=new Map;for(const k of maalteDager())for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&(T.get(n)||'')<k)T.set(n,k);
   const L=[...T].filter(([n])=>has(store.apps,n)&&!['Spill',HIDE].includes(catOf(n))).sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0],'en'));
   $('dlg').innerHTML=`<form id="mgf"><h2>Add a game</h2><p class="m">Programs you have used that aren’t in Games yet</p>${L.length?`<div class="mgl" tabindex="0">${L.map(([n,k])=>`<label><input type="checkbox" value="${esc(n)}">${ico(n)}<span><b class="el">${esc(vis(n))}</b><span class="m">Used ${lav(near(-until(k)))}</span></span></label>`).join('')}</div>`:empty('Nothing to add yet. Start the game once, and it shows up here.')}<div class="end"><button type="button" class="bt" data-do="close">${L.length?'Cancel':'Close'}</button>${L.length?'<button class="bt bk" id="mgk" disabled>Add</button>':''}</div></form>`;
   const V=()=>[...$('mgf').querySelectorAll(':checked')].map(e=>e.value);$('mgf').onchange=()=>{const n=V().length;$('mgk').disabled=!n;$('mgk').textContent=n?`Add ${fl(n,'game')}`:'Add'};

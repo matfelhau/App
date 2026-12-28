@@ -30,11 +30,11 @@ function kortRekka(x){
 }
 // Det du har spilt siden mandag, i boksen på kortet. Ingen linje når det er null.
 function kortUka(x){
-  if(x.serie&&x.serie!==iAar())return'';const u=mandag(Date.now());let s=0;for(let i=0,k=u;i<7;i++,k=pluss(k,1))if(!x.serie||k.startsWith(x.serie)){const a=store.days[k]?.a;if(a&&has(a,x.n))s+=a[x.n]}
+  if(x.serie&&x.serie!==iAar())return'';const u=mandag(Date.now());let s=0;for(let i=0,k=u;i<7&&k<=key(Date.now());i++,k=pluss(k,1))if(!x.serie||k.startsWith(x.serie)){const a=store.days[k]?.a;if(a&&has(a,x.n))s+=a[x.n]}
   return s>=1?`\nThis week\t${dur(s)}`:'';
 }
 // Omtrent hvor mange dager med spill som er igjen til neste ramme, i samme tempo som i år.
-function kortTempo(x){const o=over(x.m);if(!o||x.serie&&x.serie<iAar())return'';const å=iAar();let m=0,d=0;for(const k in store.days)if(k.startsWith(å)){const v=store.days[k].a[x.n];if(v>=1){m+=v;d++}}if(d<5)return'';const n=Math.ceil((o[1]*60-x.m)/(m/d));return`\nAbout ${n===1?'1 more day':`${nf(n)} more days`} of playing`}
+function kortTempo(x){const o=over(x.m);if(!o||x.serie&&x.serie<iAar())return'';const å=iAar();let m=0,d=0;for(const k of maalteDager())if(k.startsWith(å)){const v=store.days[k].a[x.n];if(v>=1){m+=v;d++}}if(d<5)return'';const n=Math.ceil((o[1]*60-x.m)/(m/d));return`\nAbout ${n===1?'1 more day':`${nf(n)} more days`} of playing`}
 /* Det neste kortet: baksiden av et kort, med spillene du har installert, men ikke spilt. */
 function nesteKortet(y){
   const L=synlige().filter(x=>x.s==='ok'&&x.v&&x.min<1&&!kjorer(x)).slice(0,4);for(const x of L)VIST.set(x.id,x);

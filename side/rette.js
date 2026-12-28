@@ -29,7 +29,7 @@ function lesKlokke(t){const m=/^\s*(\d{1,2})(?:[:. ]?(\d{2}))?\s*(?:([ap])\.?m\.
 function inniOkta(x,[h,q]){for(let d=from(key(x.e));key(+d)>=key(x.s);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)){const t=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,q);if(klok(t)===klok(x.e)&&Math.abs(t-x.e)<6e4)return x.e;if(t<x.e&&t>x.s)return t}return null}
 // Tiden mellom to tidspunkter i økta, uten pausene. x.b er pausene, [fra, til], når de er kjent.
 const aktiv=(x,a,b)=>Math.max(0,b-a)-add((Array.isArray(x.b)?x.b:[]).map(([p,q])=>Math.max(0,Math.min(b,q)-Math.max(a,p))));
-const pagar=x=>playing()?.n===x.n&&Date.now()-x.e<GAP&&store.sess.findLast(y=>y.n===x.n)===x;
+const pagar=x=>playing()?.n===x.n&&Date.now()-x.e<GAP&&store.sess.findLast(y=>y.s<=Date.now()&&y.n===x.n)===x;
 function rettSlutt(x,t){
   const k=lesKlokke(t);if(!k)return'Write the time like 21:30.';const e=inniOkta(x,k);if(e===x.e)return'';
   if(!e)return`Choose a time between ${klok(x.s)} and ${klok(x.e)}. You can take time away, but not add any.`;

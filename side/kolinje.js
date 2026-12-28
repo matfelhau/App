@@ -52,7 +52,7 @@ function koAaret(){
   const y=nå.getFullYear()-(until(nå.getFullYear()+'-01-29')>0&&forste<nå.getFullYear()+'-01-01'?1:0),fra=[forste,y+'-01-01'].sort()[1],til=y===nå.getFullYear()?key(nå):y+'-12-31',iK=k=>L.filter(r=>(!r.a||r.a<=k)&&(!r.b||r.b>k)).length;
   const dager=until(til)-until(fra),P=[];for(let i=0;i<=dager;i++){const k=pluss(fra,i);P.push([k,iK(k)])}
   const ferdig=r=>(store.fullfort||[]).some(f=>navnene(medNavn(r.n)).includes(likt(f.n))&&Math.abs(until(f.d)-until(r.b))<=1),iÅr=k=>k&&k>=fra&&k<=til,UT=L.filter(r=>iÅr(r.b));
-  const start=r=>{const x=medNavn(r.n);return x.m&&store.sess.filter(s=>s.n===x.m&&key(s.s)>=r.a).sort((a,b)=>a.s-b.s)[0]},V=L.filter(r=>r.a).map(r=>{const s=start(r);return s&&iÅr(key(s.s))?{n:r.n,d:until(key(s.s))-until(r.a)}:null}).filter(v=>v&&v.d>=1).sort((a,b)=>b.d-a.d).slice(0,3);
+  const start=r=>{const x=medNavn(r.n);return x.m&&maalteOkter().filter(s=>s.n===x.m&&key(s.s)>=r.a).sort((a,b)=>a.s-b.s)[0]},V=L.filter(r=>r.a).map(r=>{const s=start(r);return s&&iÅr(key(s.s))?{n:r.n,d:until(key(s.s))-until(r.a)}:null}).filter(v=>v&&v.d>=1).sort((a,b)=>b.d-a.d).slice(0,3);
   return{y,fra,til,P,inn:L.filter(r=>iÅr(r.a)).length,ferdig:UT.filter(ferdig).length,ut:UT.filter(r=>!ferdig(r)).length,V,L};
 }
 function koAarFelt(){
