@@ -1,6 +1,6 @@
 /* ---------- Tegning ---------- */
 // En beskjed fra sayFast blir stående til du har svart på den, og kommer tilbake etter andre beskjeder.
-let timer,fast=null;const visFast=()=>{const F=fast;say(F.t,true,F.k);clearTimeout(timer);undone=()=>{fast=null;F.f()};$('msgok').hidden=false},sayFast=(t,k,f)=>{fast={t,k,f};visFast()};
+let roDag='',timer,fast=null;const visFast=()=>{const F=fast;say(F.t,true,F.k);clearTimeout(timer);undone=()=>{fast=null;F.f()};$('msgok').hidden=false},sayFast=(t,k,f)=>{fast={t,k,f};visFast()};
 function say(t,undo,knapp='Undo'){if(!t&&fast&&!undo)return visFast();if(t)liteFeil(t);$('msgok').hidden=true;const m=$('msg');clearTimeout(timer);m.hidden=!t;if(t)msgPlass();m.firstElementChild.textContent=t;$('undo').hidden=!undo;$('undo').textContent=knapp;if(t)timer=setTimeout(()=>{undone=null;m.hidden=true;if(fast)visFast()},undo||t.length>60?12e3:5e3)}
 let feilet=false;function status(){
   const on=!!child,s=$('stat'),t=demo?'Sample data':own&&!loaded?'Waiting for the file':on?(pauset?'Paused':cur?vis(cur.n):'Tracking'):'Tracking off';if(s.textContent!==t)s.textContent=t;
@@ -11,7 +11,7 @@ let feilet=false;function status(){
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent='Update';nyUtgave(v);if(page==='innstillinger')soft()}
 // Spillene slås opp én gang per tegning, også for menyen og linjene rundt siden.
 const draw=()=>medBuf(tegnAlt),soft=()=>medBuf(tegnRolig);
-function tegnAlt(){spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
+function tegnAlt(){roDag=key(Date.now());spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
   status();GRAF=null;const[t,s,c,h,H=t,p='']=medBuf(V[page]),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
   // Linjen under tittelen vises ikke lenger, men skjermlesere får den fortsatt.
   $('head').innerHTML=`<div><h1${String(H).length>34?` class="lang" title="${esc(H)}"`:''}>${esc(H)}</h1>${(u=>u||page==='spill'&&sideNavn?`<p class="m">${u}</p>`:typeof s==='string'&&s?`<span class="skjul">${s}</span>`:'')(underTittel(page==='spill'&&sideNavn&&s&&!s.maa?maa(s):s,p))}</div><div class="ctl">${c}</div>`;const iR=document.querySelector('.idd')?.scrollTop;$('view').innerHTML=h;veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();settInn();ufRull();krigEtter();ylTegn();ayEtter();sangEtter();midtTom();tvTegn();menyPlass();

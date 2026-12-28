@@ -1,7 +1,7 @@
 [
  {
   "v": "0.117.0",
-  "d": "2026-12-28T12:45Z",
+  "d": "2026-12-28T13:15Z",
   "n": [
    "Shows longer than ten hours count in Music"
   ],
@@ -12,7 +12,9 @@
    "A cover that failed because of the network is tried again soon",
    "Battle Pass takes a big jump in levels when three new recordings agree",
    "The map in Territory War follows the date slider smoothly",
-   "Boss of the week and About the app fit in a narrow window"
+   "Boss of the week and About the app fit in a narrow window",
+   "Today follows the clock when you travel to another time zone",
+   "Overview shows the right date also when tracking is off"
   ]
  },
  {
