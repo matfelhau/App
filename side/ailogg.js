@@ -29,7 +29,8 @@ function aiTaTelling(o){
   for(const x of o.L||[]){if(!/^[cx][0-9a-f]{12}$/.test(x?.id)||!loggObj(x.D))continue;for(const n in x.D){const r=x.D[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!Array.isArray(r)||!Array.isArray(r[0])||r[0].length%2||!r[0].every(nr)||!Array.isArray(r[1])||r[1].length!==3||![...r[1],...r.slice(2,7)].every(nr)||r.length<7||r.length>8)continue;
     const aj=aiMerRen(r[7]),ax=[...r[1],r[2],r[3],r[4]],slettD=store.aislett?.[x.id[0]];let d;if(slettD&&n<key(slettD))continue;
     if(n>=til){d=store.days[n];if(!d?.ak||!has(d.ak,x.id))continue}
-    else{if(!ny||!r[0].length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),r[5],r[6]];d.akt[x.id]=r[0]}
+    else if(!ny){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
+    else{if(!r[0].length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),r[5],r[6]];d.akt[x.id]=r[0]}
     const g=d.ax?.[x.id];if(g&&x.kuttet&&g[0]>=ax[0])continue;if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
     if(aj&&(!slettD||n!==key(slettD))&&JSON.stringify(d.aj?.[x.id])!==JSON.stringify(aj)){(d.aj||={})[x.id]=aj;endret=true}if(n>=til&&aiFraLogg(d,x.id,r[0],n))endret=true}}
   return endret;
@@ -37,7 +38,9 @@ function aiTaTelling(o){
 // Første gang leses alt som finnes, noen sekunder om gangen. Etterpå bare det som er nytt, hvert tiende minutt, eller hvert andre mens en økt jobber. core.js gir seg med en gang et spill er foran.
 async function aiTell(){
   if(aiTeller||!own||demo||!loaded||playing())return;aiTeller=true;aiTeltT=Date.now();// Loggene leses én gang til for de nye tallene (2 mens det pågår). Økter fra før MAYA som er borte, kan være slettet, så da lages ingen nye.
-  if(!store.ailogg2){store.ailogg2=store.ailest?2:1;store.ailoggT=Date.now();store.ailest=undefined;dirty=true}let mer=false,lest=false;const st=store;
+  if(!store.ailogg2){store.ailogg2=store.ailest?2:1;store.ailoggT=Date.now();store.ailest=undefined;dirty=true}
+  // Codex byttet måte å skrive meldinger på, og MAYA telte null. Loggene leses derfor én gang til (store.ailogg3), og bare økter som finnes fra før, rettes.
+  if(!store.ailogg3){store.ailogg3=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store;
   try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&o.st==='ok'){lest=true;const e=aiTaTelling(o);if(Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=o.mer===true&&(o.L||[]).length>0}}catch{}finally{aiTeller=false}
   if(mer)setTimeout(aiTell,3e3);else if(lest&&st===store&&store.ailogg2===2){store.ailogg2=1;dirty=true}
 }
