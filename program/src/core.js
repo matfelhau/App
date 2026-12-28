@@ -819,7 +819,9 @@ while($true){
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
       if(c==='rundll32.exe'&&/^(steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
-      if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.on('error',e=>send('barn',id,'error',{message:e.message}));p.unref();return}
+      if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const apne=()=>{const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.on('error',e=>send('barn',id,'error',{message:e.message}));p.unref();};
+        // Explorer åpner Documents uten å si fra når filen er borte, så det sjekkes her.
+        return/^[a-z]:/i.test(u)?fs.promises.access(u).catch(e=>{if(e.code==='ENOENT')throw e}).then(apne):apne()}
       throw Error('EPERM: not allowed');
     },
     kill(id){kids.get(id)?.kill();kids.delete(id)}};
