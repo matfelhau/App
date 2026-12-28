@@ -31,6 +31,7 @@ function vePrøve(n){
       await p.locator('#velinje').evaluate(i=>{i.value=0;i.dispatchEvent(new Event('change'))});
       a.equal(await p.locator('.vews figure').count(),1);
       await p.click('[data-do=veidag]');a.equal(await p.locator('.vews figure').count(),23);
+      a.equal((await vis('Sapporo'))[0],'Sapporo');a.equal((await vis('North Cape'))[0],'North Cape');
       a.equal((await vis('ferdig'))[1],59);a.equal((await vis('tom'))[1],0);
       await p.click('[data-do=venorge]');a.equal(await p.locator('#nkart').count(),1);
       await p.close();

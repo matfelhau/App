@@ -12,7 +12,7 @@ function ltLes(id){
   if(id==='rekke')return{n:'Days in a row',v:nf(streak()[0]),i:ic('flame'),til:'#oversikt'};
   if(id==='lengst'){const s=otStd(6);return{n:'Longest today',v:s.v,i:ic('timer'),til:'#okter'}}
   if(id==='kort'){const S=skjulteNavn(),x=(milepaeler()||[]).filter(x=>x.id[0]==='r'&&x.n&&x.id==='r'+x.n&&!S.has(likt(x.n))).sort((a,b)=>b.p-a.p)[0];return x?{n:`${esc(vis(x.n))}, ${x.kort.replace(/^In /,'to ')}`,v:x.igjen,i:ic('layers'),til:'#samlekort'}:null}
-  const r=reise(veVei().m);return r.neste?{n:`To ${esc(r.neste)}`,v:`${nf(Math.max(1,Math.ceil(r.igjen)))} km`,i:ic('map-pin'),til:'#challenges/norge'}:null;
+  const r=reise(veVei().m);return r.igjen>0?{n:`To ${esc(r.neste)}`,v:`${nf(Math.max(1,Math.ceil(r.igjen)))} km`,i:ic('map-pin'),til:'#challenges/norge'}:null;
 }
 // Linjen tegnes ofte, så tallene regnes ut høyst hvert tiende sekund, og sjeldnere mens et spill er foran.
 function ltTall(id){const nå=Date.now(),g=ltMinne.get(id);if(g&&g.s===store&&nå>=g.t&&nå-g.t<(playing()?6e4:1e4))return g.x;const x=ltLes(id);ltMinne.set(id,{t:nå,s:store,x});return x}

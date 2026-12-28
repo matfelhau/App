@@ -58,7 +58,7 @@ function veGlobus(c,t,pass){
   if(!c.isConnected||playing())return;
   if(!veKart){const G=KLODELIB(),d=JSON.parse(KLODEDATA).v;veKart={G,land:G.feature(d,d.objects.l)}}
   const {G,land}=veKart,x=c.getContext('2d'),r=t.r,sted=verdenEtappe(t),her=sted?G.geoInterpolate(sted.fra,sted.til)(sted.andel):r.km<=REISE?klSted(r.km):KLT.Oslo;
-  const start=()=>({l:her[0]-6,b:her[1]+4,z:1}),s=veUtsnitt||start(),h=c.parentElement.querySelector('.vewp');
+  const start=()=>({l:her[0]-6,b:her[1]+4,z:r.km<REISE?2.25:1}),s=veUtsnitt||start(),h=c.parentElement.querySelector('.vewp');
   let linje=[],rammer=[],venter=false;
   const tegn=()=>{
     venter=false;if(!c.isConnected||document.hidden||playing())return;
@@ -77,12 +77,13 @@ function veGlobus(c,t,pass){
     const B=VERDENBYER;
     linje=[];rammer=[];
     const punkt=(a,f,r)=>{x.beginPath();x.arc(...a,r,0,7);x.fillStyle=f;x.fill()};
+    const bue=(q,fly,f)=>{const [u,w]=p(q),z=fly?.14*Math.sin(Math.PI*f):0;return[u+(u-X)*z,w+(w-Y)*z]};
     function vei(a,b,fly,f){
       const v=G.geoInterpolate(a,b),n=Math.max(6,Math.ceil(v.distance*R/5)),m=Math.round(f*n);
       let sist;
       for(let i=0;i<=n;i++){
         const q=v(i/n);if(!syn(q)){sist=null;continue}
-        const [u,w]=p(q),z=fly?.14*Math.sin(Math.PI*i/n):0,A=[u+(u-X)*z,w+(w-Y)*z];
+        const A=bue(q,fly,i/n);
         linje.push(A);
         if(sist&&(i<=m||i%2)){x.beginPath();x.moveTo(...sist);x.lineTo(...A);x.lineWidth=i<=m?2.6:1.2;x.strokeStyle=i<=m?'#ffd24a':'#ffffff90';x.stroke()}
         sist=A;
@@ -92,7 +93,7 @@ function veGlobus(c,t,pass){
     const stopp=(q,k,fly)=>{vei(a,q,fly,Math.max(0,Math.min(1,(r.km-km)/(k-km))));a=q;km=k;if(syn(q))punkt(p(q),k<=r.km?'#fff':'#b0bed6',k<=r.km?2.7:1.6)};
     for(const o of KART.T)if(o.km&&KLT[o.n])stopp(KLT[o.n],o.km,false);
     for(const o of B.slice(1))stopp([o.l,o.b],km+o.km,o.fly);
-    const [u,w]=p(her);h.hidden=!syn(her)||u<55||u>W-55||w<60||w>H-78;
+    const [u,w]=bue(her,sted?.fly,sted?.andel);h.hidden=!syn(her)||u<55||u>W-55||w<60||w>H-78;
     if(!h.hidden){punkt([u,w],'#fff',4);h.style.left=u+'px';h.style.top=w+'px';rammer.push([u-66,w-56,u+66,w+9])}
     if(smal)return;
     rammer.push([0,0,Math.max(200,c.parentElement.querySelector('h2').offsetWidth+42),114],[0,0,82,252]);

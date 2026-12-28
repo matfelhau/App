@@ -86,16 +86,7 @@ function verdenEtappe(t){
 function verdenPass(g,t){
   if(!g||!t||!t.m||playing())return [];
   const skjult=nSkjult(),sett=new Set,pass=[],spill=new Map;
-  function mest(k){
-    if(spill.has(k))return spill.get(k);
-    const sum=new Map;
-    for(const [navn,m] of Object.entries(store.days[k]?.a||{})){
-      const n=sammeSom(navn);
-      if(Number.isFinite(m)&&m>0&&catOf(n)==='Spill'&&!skjult(n)&&!skjult(navn))sum.set(n,(sum.get(n)||0)+m);
-    }
-    const v=[...sum].sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
-    spill.set(k,v);return v;
-  }
+  const mest=k=>{if(!spill.has(k))spill.set(k,verdenSpill(k,skjult));return spill.get(k)};
   let i=0,km=REISE;
   for(const by of VERDENBYER){
     km+=by.km;
@@ -109,3 +100,12 @@ function verdenPass(g,t){
   }
   return pass;
 }
+function verdenSpill(k,skjult){
+    const sum=new Map;
+    for(const [navn,m] of Object.entries(store.days[k]?.a||{})){
+      const n=sammeSom(navn);
+      if(Number.isFinite(m)&&m>0&&catOf(n)==='Spill'&&!skjult(n)&&!skjult(navn))sum.set(n,(sum.get(n)||0)+m);
+    }
+    const v=[...sum].sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+    return v;
+  }

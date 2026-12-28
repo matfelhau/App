@@ -19,7 +19,7 @@ function veHent(){
 }
 function veMeter(k){return veHent()?.meter(k)??nMus(k)}
 function veVei(){
-  const g=veHent();if(!g)return veKilde===store&&veSist||nVei();
+  const g=veHent();if(!g)return veKilde===store&&veSist||{V:[],m:0};
   const i=g.meter(g.idag),m=g.m+i;
   return veSist={V:i?[...g.V,{k:g.idag,m}]:g.V,m};
 }
@@ -30,7 +30,7 @@ function norgeside(){
   const t=verdenTall(g,veDag||g.idag),r=t.r,P=r.P,T=P.at(-1)[1],pass=verdenPass(g,t),ant=pass.length+' of '+veSteder.length+' places',j=P.length-VERDENBYER.length;
   const sted=i=>VERDENBYER[Math.max(0,i-j)],her=sted(r.i),fly=sted(r.i+1)?.fly;
   const spill=new Map,dag=k=>{
-    if(!spill.has(k)){const S=nSkjult(),L=Object.entries(store.days[k]?.a||{}).filter(([n,m])=>m>0&&catOf(sammeSom(n))==='Spill'&&!S(n)&&!S(sammeSom(n))).sort((a,b)=>b[1]-a[1]);spill.set(k,L.length?sammeSom(L[0][0]):null)}
+    if(!spill.has(k))spill.set(k,verdenSpill(k,nSkjult()));
     return spill.get(k);
   };
   const A=t.m?P.slice(0,r.i+1).slice(-4).reverse():[],kort=A.map(([n,km])=>{
