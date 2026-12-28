@@ -1,6 +1,7 @@
 /* Tall som samles til årsoppsummeringen for 2027. Bare lagring, ingenting vises her. Settes inn foran start.js av build.py. Plan: byggeark/aaret-2027.md.
    store.merke[år] = {st: [når, {appid: minutter}], pr: [når, {appid: prestasjoner}], tall: [når, {appid: {tall: verdi}}], mc: [når, {verden: tallene}], inn: [når, [installerte spill]], my: [når, mynter, verdi, {spill: andeler}]}
      er totalene slik de var da året begynte. Hver del tas én gang, og prøves igjen til den er her.
+     «når» er da merket ble tatt. st er totalen akkurat da, så tiden MAYA har målt fra nyttår til «når», skal trekkes fra. pr, tall og mc er alt regnet tilbake til nyttår. mc er medregnet det som er rettet for kopier (v.j i verdener.js).
    days[dato].kl = {spill: [klipp, hele økter, sekunder, skjermbilder, [når på dagen hvert klipp begynte, i sekunder]]}, også for dem som slettes etterpå. store.klsett er id-ene som alt er talt.
    days[dato].px.t er minutter med skjermkortet over 90 %, og px.r = [program, MB] det som brukte mest minne.
    sess[].mi er minutter Discord brukte mikrofonen mens økta gikk.
@@ -8,18 +9,36 @@
    days[dato].my = {a: ganger åpnet, s: {side: ganger}, n: snarveier, q: søk, k: klipp spilt av}. store.klspilt = {klippet: ganger}. Aldri det du søkte etter, og aldri navn på filer. */
 const ADFRA=2027,adNr=v=>Number.isFinite(v)&&v>=0,adDato=k=>/^\d{4}-\d\d-\d\d$/.test(k),adMy=()=>{const d=day();return d.my||={}},adKan=()=>own&&!demo&&loaded&&!pauset&&!store.off;
 /* ---------- Året begynner ---------- */
-let adGang=false,adSteamT=0;
+let adGang=false,adSteamT=0,adVent=18e5;
+// Kontoen som ble valgt for prestasjoner. En PC med flere kontoer svarer ellers med et valg, og da ble timene aldri merket.
+const adSteam=()=>steamLes('min').catch(e=>{if(/STEAM: (konto|lenke)/.test(e.message))return steamLes('');throw e});
+// Tallene slik de var da året begynte, også når de hentes senere: h er verdiene før hver endring.
+function adTallDa(g,start){const o=Object.fromEntries(g.tall);for(let i=g.h.length-1;i>=0&&g.h[i][0]>=start;i--)for(const k in g.h[i][1])if(Number.isFinite(g.h[i][1][k]))o[k]=g.h[i][1][k];return o}
+// Spill med tid som aldri er spurt etter, hentes ett i sekundet. Gir hvor mange som fortsatt mangler.
+async function adManglende(for_){
+  const L=[...new Set(bibliotek().filter(x=>x.min>=1).map(prId).filter(id=>/^\d{1,10}$/.test(id)&&!PR[id]))];let nekt=0;
+  for(const id of L){if(playing()||!prPaa||store!==for_||!adKan())break;if(Date.now()-(PRTID.get(id)||0)<18e5)continue;await prHent(id);if(prFeil.id===id&&(prNokkel(prFeil.hva)||prFeil.hva==='konto'||prFeil.hva==='nett'))break;if(PR[id]?.nekt&&++nekt>2)break;await new Promise(r=>setTimeout(r,1e3))}
+  return L.filter(id=>!PR[id]).length;
+}
 async function adMerke(nå=Date.now()){
-  const y=new Date(nå).getFullYear();if(adGang||!adKan()||y<ADFRA||playing())return;adGang=true;const for_=store,A=store.merke?.[y]||{},sett=(k,...v)=>{if(for_!==store)return;((store.merke||={})[y]||={})[k]=[nå,...v];dirty=true};
+  const y=new Date(nå).getFullYear();if(adGang||!adKan()||y<ADFRA||playing())return;adGang=true;const for_=store,start=+new Date(y,0,1),frist=nå>start+7*864e5,sett=(k,...v)=>{if(for_!==store)return;((store.merke||={})[y]||={})[k]=[nå,...v];dirty=true};
+  // Et merke fra en dag som ikke er kommet, ble tatt mens klokken sto feil.
+  const mangler=k=>{const m=store.merke?.[y]?.[k];return!m||m[0]>nå+864e5};
   try{
-    if(!A.my)sett('my',Math.round(ubrukt()*100)/100,Math.round(verdi(kurser())*100)/100,Object.fromEntries([...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0)));
-    if(!A.inn&&BIB.length)sett('inn',[...new Set(bibliotek().filter(x=>x.k?.length).map(x=>x.n))]);
+    if(mangler('my'))sett('my',Math.round(ubrukt()*100)/100,Math.round(verdi(kurser())*100)/100,Object.fromEntries([...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0)));
+    if(mangler('inn')&&BIB.length)sett('inn',[...new Set(bibliotek().filter(x=>x.k?.length).map(x=>x.n))]);
+    if(mangler('mc')&&mcPaa&&MC?.t){
+      // Er den siste økta ikke lest ennå, er tallene for gamle. Det økter i år har gitt, trekkes fra.
+      const S=store.sess.findLast(s=>s.n==='Minecraft'),V=Object.entries(MC.v).filter(([,v])=>v.tall&&!v.bort);if(V.length&&(frist||!(S?.e>MC.t)))sett('mc',Object.fromEntries(V.map(([id,v])=>{const o={...mcJust(v).tall};for(const r of store.mcokt||[])if(r[1]===id&&r[0]>=start)for(const k in r[3])if(k in o)o[k]=Math.max(0,o[k]-r[3][k]);return[id,o]})))}
     if(!PR)prLes();else if(prPaa){
-      const T=Object.fromEntries(Object.entries(PR).filter(([,g])=>g.tall?.length).map(([id,g])=>[id,Object.fromEntries(g.tall)])),P={...Object.fromEntries(Object.entries(prSumt).map(([id,v])=>[id,v[0]])),...Object.fromEntries(Object.entries(PR).filter(([,g])=>g.p?.length).map(([id,g])=>[id,g.p.length]))};
-      if(!A.tall&&Object.keys(T).length)sett('tall',T);if(!A.pr&&Object.keys(P).length)sett('pr',P);
-      if(!A.st&&nå-adSteamT>18e5){adSteamT=nå;const S=await steamLes('');if(Array.isArray(S?.spill)&&S.spill.length)sett('st',Object.fromEntries(S.spill.filter(x=>/^\d+$/.test(x[0])&&x[2]>0).map(x=>[x[0],Math.round(x[2])])))}
+      if(mangler('st')&&nå-adSteamT>adVent){adSteamT=nå;adVent=18e5;try{const S=await adSteam();if(Array.isArray(S?.spill)&&S.spill.length)sett('st',Object.fromEntries(S.spill.filter(x=>/^\d+$/.test(x[0])&&x[2]>0).map(x=>[x[0],Math.round(x[2])])))}
+        catch(e){console.warn(e);if(/STEAM: (nokkel|mangler|privat)/.test(e.message))adVent=216e5}}
+      if(mangler('pr')||mangler('tall')){
+        const B=bibliotek();if(!frist&&prSumT<start-3*864e5&&B.some(prId)){prSum(B)}
+        if(await adManglende(for_)&&!frist||!frist&&prSumT<start-3*864e5&&B.some(prId)||!prPaa)return;
+        const G=Object.entries(PR),T=Object.fromEntries(G.filter(([,g])=>g.tall?.length).map(([id,g])=>[id,adTallDa(g,start)])),P={...Object.fromEntries(Object.entries(prSumt).map(([id,v])=>[id,v[0]])),...Object.fromEntries(G.filter(([,g])=>g.p?.length).map(([id,g])=>[id,g.p.filter(q=>!(q[1]*1e3>=start)).length]))};
+        if(mangler('tall')&&Object.keys(T).length)sett('tall',T);if(mangler('pr')&&Object.keys(P).length)sett('pr',P)}
     }
-    if(!A.mc&&mcPaa&&MC?.t){const V=Object.entries(MC.v).filter(([,v])=>v.tall&&!v.bort);if(V.length)sett('mc',Object.fromEntries(V.map(([id,v])=>[id,v.tall])))}
   }catch(e){console.warn(e)}finally{adGang=false}
 }
 /* ---------- Klipp og skjermbilder ---------- */
