@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:09:29Z",
+ "updated": "2026-12-28T20:13:59Z",
  "teams": [
   {
    "id": "development",
@@ -665,9 +665,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Seven small fixes on AI, Music and Up next are ready to merge",
-   "updated": "2026-12-28T19:08:25Z",
+   "doing": "Fixes for Music, AI and PC time are ready and waiting for testing",
+   "updated": "2026-12-28T20:13:58Z",
    "log": [
+    [
+     "waiting",
+     "Seven small fixes on AI, Music and Up next are ready to merge",
+     "2026-12-28T19:08:25Z"
+    ],
     [
      "working",
      "Fixing small mistakes on the AI page, PC time and Up next",
@@ -712,11 +717,6 @@
      "waiting",
      "Hidden games and three small fixes are ready for the next version",
      "2026-12-28T16:10:28Z"
-    ],
-    [
-     "working",
-     "Hidden games are never mentioned by name. The last tests are running",
-     "2026-12-28T15:51:51Z"
     ]
    ]
   }
