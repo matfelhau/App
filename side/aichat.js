@@ -60,8 +60,9 @@ function acTegn(){
 }
 const acHoyde=()=>{const f=$('acf');if(f){f.style.height='auto';f.style.height=Math.min(200,f.scrollHeight+2)+'px'}};
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.
-function acPlass(){const e=$('aich');if(!e)return;const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min(480,m.width)+'px'})}
-function acApne(id){if(acId!==id){acD=null;acFeil='';if(acFor?.id!==id)acFor=null;$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();$('aich').focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
+function acPlass(){for(const e of document.querySelectorAll('#aich,#npp'))acPlassen(e)}
+function acPlassen(e){const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min(480,m.width)+'px'})}
+function acApne(id){npLukk();if(acId!==id){acD=null;acFeil='';if(acFor?.id!==id)acFor=null;$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();$('aich').focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
 function acLukk(){const id=acId;if(!id)return;acId='';acD=null;acFeil='';acTegn();[...document.querySelectorAll('[data-do=acapne]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})}
 /* ---------- Å slå det på i Claude Code ---------- */
 // Du ser nøyaktig hva som legges til, og hvor, før noe skrives.

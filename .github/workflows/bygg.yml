@@ -74,6 +74,8 @@ jobs:
         run: ./last-test.ps1
       - name: Skrive til en økt i Claude Code, og svare ja eller nei
         run: node aichat-test.js
+      - name: New project, og reglene som gjelder overalt
+        run: node prosjekt-test.js
       - name: Kommer varselet med knapper
         shell: powershell
         run: ./varsel-test.ps1

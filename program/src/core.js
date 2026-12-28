@@ -66,7 +66,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js'].some(n=>next.files[n]!==bundle.files[n]);
+  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js'].some(n=>next.files[n]!==bundle.files[n]);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
@@ -393,14 +393,16 @@ while($true){
     const H=aiHusket(),N=I.filter(x=>!H[x]);if(!N.length)return true;let ny=0;for(const k of['c','x']){const M=N.filter(x=>x[0]===k),L=M.length?await aiFiler(k):[];for(const id of M)try{const x=await aiLogg(k,id.slice(1),L);if(x?.mappe){H[id]=[x.mappe.slice(0,400),Math.round(x.t)];ny++}}catch{}}
     if(ny)put(AIHUSK,JSON.stringify(Object.fromEntries(Object.entries(H).sort((a,b)=>(b[1]?.[1]||0)-(a[1]?.[1]||0)).slice(0,3000))));return true})};
   const finnProgram=n=>{for(const d of[...(process.env.PATH||'').split(path.delimiter),path.join(HOME,'.local','bin'),...(process.env.APPDATA?[path.join(process.env.APPDATA,'npm')]:[])])if(path.isAbsolute(d))for(const e of win32?['.exe','.cmd']:[''])if(fs.existsSync(path.join(d,n+e)))return d;return''};
-  const aiokt=async t=>{const m=/^([cx])([0-9a-f]{12})\|(fortsett|ny|mappe)(\|velg)?$/.exec(t);if(!m)throw Error('EINVAL: session');const x=await aiLogg(m[1],m[2]),husk=x?'':aiHuskM(m[1]+m[2]);if(!x&&m[3]==='fortsett')return erMappe(husk)?'bortemappe':'borte';if(!x&&!husk&&!m[4])return'borte';let mappe=x?.mappe||husk;
-    if(m[4]){const r=await dialog.showOpenDialog(win,{title:'Choose the folder',properties:['openDirectory']});if(r.canceled||!r.filePaths[0])return'avbrutt';mappe=r.filePaths[0]}if(!erMappe(mappe))return'flyttet';
-    if(m[3]==='mappe')return await shell.openPath(mappe)?'flyttet':'ok';if(m[3]==='fortsett'&&Date.now()-x.t<12e4)return'opptatt';
-    const n=m[1]==='c'?'claude':'codex',d=finnProgram(n);if(!d)return'uten';const K=[n,...(m[3]==='ny'?[]:m[1]==='c'?['--resume',x.id]:['resume',x.id])],env={...process.env,PATH:(process.env.PATH||'')+path.delimiter+d};
+  // Åpner et vindu med claude eller codex i mappen.
+  const aiVindu=(K,mappe)=>{const env={...process.env,PATH:(process.env.PATH||'')+path.delimiter+finnProgram(K[0])};
     // cmd ser ellers i arbeidsmappen før PATH, og da kunne en fil i et prosjekt fra nettet ha kjørt i stedet. Derfor full sti til cmd, og beskjed om å la mappen være. Det gjelder også det claude selv starter gjennom cmd.
     env.NoDefaultCurrentDirectoryInExePath='1';
     if(!win32){global.__aiokt={K,mappe};return'ok'}
     return new Promise((ja,nei)=>{const cmd=path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),p=spawn(cmd,['/d','/c','start','""',`"${cmd}"`,'/k',...K],{cwd:mappe,env,windowsHide:true,windowsVerbatimArguments:true,stdio:'ignore'});p.on('error',nei);p.on('close',k=>k?nei(Error('EIO: terminal')):ja('ok'))})};
+  const aiokt=async t=>{const m=/^([cx])([0-9a-f]{12})\|(fortsett|ny|mappe)(\|velg)?$/.exec(t);if(!m)throw Error('EINVAL: session');const x=await aiLogg(m[1],m[2]),husk=x?'':aiHuskM(m[1]+m[2]);if(!x&&m[3]==='fortsett')return erMappe(husk)?'bortemappe':'borte';if(!x&&!husk&&!m[4])return'borte';let mappe=x?.mappe||husk;
+    if(m[4]){const r=await dialog.showOpenDialog(win,{title:'Choose the folder',properties:['openDirectory']});if(r.canceled||!r.filePaths[0])return'avbrutt';mappe=r.filePaths[0]}if(!erMappe(mappe))return'flyttet';
+    if(m[3]==='mappe')return await shell.openPath(mappe)?'flyttet':'ok';if(m[3]==='fortsett'&&Date.now()-x.t<12e4)return'opptatt';
+    const n=m[1]==='c'?'claude':'codex';if(!finnProgram(n))return'uten';return aiVindu([n,...(m[3]==='ny'?[]:m[1]==='c'?['--resume',x.id]:['resume',x.id])],mappe)};
   /* AI-siden: øktene i Claude Code og Codex, hva de gjør nå, og agentene under dem. Leses bare når siden spør, aldri mens et spill er foran.
      Loggene kan inneholde passord og private samtaler. Derfor går bare dette til siden: tittelen, navnet på verktøyet som kode, filnavnet uten mappe, oppgaven til agenten, tall og klokkeslett. Aldri kommandoer, tekst, stier eller hele id-en. Ingenting av det lagres.
      Formatet er ikke dokumentert og kan endre seg. Mangler et felt, mangler bare den delen. */
@@ -589,7 +591,7 @@ while($true){
     await fs.promises.mkdir(M,{recursive:true});for(const g of await mineKopier(M,true))await fs.promises.rm(path.join(M,g),{force:true});await fs.promises.copyFile(path.join(DATA,'data.json'),f+'.tmp');await fs.promises.rename(f+'.tmp',f);
     for(const g of(await mineKopier(M)).slice(0,-7))await fs.promises.rm(path.join(M,g),{force:true});return true};
   const special=(p,d)=>{
-    if(aichat&&Object.hasOwn(aichat.SKRIV,p))return aichat.SKRIV[p](String(d));
+    for(const m of[aichat,prosjekt])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
     if(p==='gjem:'){win.hide();return true}
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
@@ -625,8 +627,10 @@ while($true){
   powerMonitor.on('suspend',()=>opptak?.sovner());
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Skrive og svare på AI-siden. Også i sin egen fil, av samme grunn.
-  let aichat=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['aichat.js'])(m,require,process);aichat=m.exports({fs,path,spawn,http:require('http'),crypto:require('crypto'),DIR,HOME,win32,finnProgram,logg:aiLogg,erMappe,status:aiStatus,spiller:()=>spiller})}catch(e){console.error('aichat',e)}
-  const lesAichat=p=>{const i=p.indexOf(':')+1,f=aichat&&Object.hasOwn(aichat.LES,p.slice(0,i))&&aichat.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
+  const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
+  const aichat=last('aichat.js',{http:require('http'),logg:aiLogg,status:aiStatus,spiller:()=>spiller});
+  const prosjekt=last('prosjekt.js',{navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
