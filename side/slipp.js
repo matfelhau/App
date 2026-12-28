@@ -29,7 +29,7 @@ function slippFlytt(x,d){
 let slippProvd=0;
 async function hentSlipp(){
   hentSteamliste();const L=(store.slipp||[]).filter(x=>(x.q||x.s)&&!(x.w&&slPaa(x.w))&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
-  try{const R=JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.map(x=>({q:x.q,s:x.s}))),'utf8'));for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s);if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;slippFlytt(x,r.d)}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
+  try{const R=[];for(let i=0;i<L.length;i+=50)R.push(...JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.slice(i,i+50).map(x=>({q:x.q,s:x.s}))),'utf8')));for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s);if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;slippFlytt(x,r.d)}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
 }
 // Et spill som er ute, eller som du har hentet gratis, kan rett i køen.
 const koKnapp=(x,g)=>{const y=medNavn(x.n);return iKo(y)>=0?`<b class="m">${iLater(y)?'In Later':'In your queue'}</b>`:iAlltid(y)>=0?'':`<button class="bt" data-do="${g}" data-id="${esc(x.id)}" aria-label="Add ${esc(x.n)} to Later">Add to Later</button>`};
@@ -47,7 +47,7 @@ function folgSkjema(){
 }
 async function folgSok(t){
   const nr=++slippNr,ut=(h,hand=false)=>{if($('fot')){$('fot').innerHTML=`<p class="m">${h}</p>`;$('foh').hidden=!hand}};if(!own)return ut('Available in the app on your PC.',true);if(!slippTreff.length)ut('Searching…');
-  let R;try{R=JSON.parse(await desk.fs.readFile('slippsok:'+t,'utf8'))}catch{if(nr===slippNr){slippTreff=[];ut('Could not search right now. Try again, or write the date yourself.',true)}return}if(nr!==slippNr||!$('fot'))return;
+  let R;try{R=JSON.parse(await desk.fs.readFile('slippsok:'+t,'utf8'))}catch{if(nr===slippNr){slippTreff=[];ut('Couldn’t search right now. Try again, or write the date yourself.',true)}return}if(nr!==slippNr||!$('fot'))return;
   slippTreff=R.filter(r=>r&&r.n&&DATO.test(r.d)).slice(0,6);if(!slippTreff.length)return ut('No games found. You can write the date yourself.',true);$('foh').hidden=true;
   $('fot').innerHTML=slippTreff.map((r,i)=>{const ute=r.d.length===10&&until(r.d)<=0;return`<button type="button" class="krad" data-do="slippvelg" data-id="${i}" ${ute?'disabled':''}><span class="bi uten"${/^\d{1,10}$/.test(r.s)?` data-fob="${r.s}"`:''}>${ic('gamepad-2')}</span><span><b class="el">${esc(r.n)}</b><span class="m el">${esc(r.o)}</span></span><b class="${r.d?'':'m'}">${ute?'Already out':esc(slippTekst(r.d))}</b></button>`}).join('');
   for(const e of $('fot').querySelectorAll('[data-fob]'))desk.fs.readFile('varebilde:'+e.dataset.fob,'utf8').then(u=>{if(!/^data:image\/jpeg/.test(u))return;const i=new Image;i.alt='';i.src=u;e.classList.remove('uten');e.replaceChildren(i)}).catch(()=>{});
