@@ -1665,3 +1665,5 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 #head .over .tvei,#head .over:has(.lang) .tvei{display:block;font-size:14px;line-height:20px;letter-spacing:0}#head .over:has(.lang) .tvei{line-height:18px}#head .over .tvei+h1{display:block}#head .over .tvei i{display:none}
 @media(max-width:600px){#head .sgpl{margin-left:0}#head .medvei:has(.lang) .tvei,#head .tvei,.aiph .tvei{display:block;font-size:14px;line-height:20px;letter-spacing:0;grid-column:1/-1}#head .tvei+h1{display:block}.tvei i{display:none}}
 #head:not(.hbi)>.ctl>.ss{flex:none}
+/* Et langt navn går høyere opp i artistbildet, og skyggen følger med. */
+.arbn:has(h1.lang)>.arbs{background:linear-gradient(#0b0a1000 8%,#0b0a108c 38%,#0b0a10a6 68%,#0b0a10d4),linear-gradient(90deg,#0b0a1038,#0b0a1000 50%)}
