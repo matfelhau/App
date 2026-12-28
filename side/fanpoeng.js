@@ -27,7 +27,7 @@ const nf2=v=>Math.round(v*100)/100;
 const fTimer=(A,L,u)=>add(L.map(n=>fMin(A,n,u))),fKortTid=m=>m>=60?dur(m).replace(/ min$/,''):dur(m),fMnd=u=>key(from(pluss(u,3))).slice(0,7);
 // Søylen for en uke, delt i spillene poengene kom fra, og boksen med plassen, timene og hele laget.
 function fSoyle(A,h,T,venstre,nr,av){
-  const P=fPer(A,h.L,h.u),s=add(P),R=h.L.map((n,i)=>({n,p:P[i],k:!i})),høy=Math.max(4,h.p/T*150),t=fTimer(A,h.L,h.u);
+  const P=fPer(A,h.L,h.u),s=add(P),R=h.L.map((n,i)=>({n,p:P[i],k:!i})).filter(x=>x.n),høy=Math.max(4,h.p/T*150),t=fTimer(A,h.L,h.u);
   return`<i class="fsy" style="height:${høy}px">${s&&h.p?R.filter(x=>x.p).sort((a,b)=>a.p-b.p).map(x=>`<s style="flex:${x.p};--c:${spillfarge(x.n)}"></s>`).join(''):''}${nr&&høy>=24?`<em>${plass(nr)}</em>`:''}</i><div class="flb ${venstre?'':'vn'}"><h6>${fl(h.p,'point')}<span class="m">Week ${h.w}${nr?`, ${nr===1?'best':`${plass(nr)} best`} of ${nf(av)}`:''}</span></h6><p class="m">${t?`${dur(t)} of play`:'Nothing played'}</p>${[...R].sort((a,b)=>b.p-a.p).map(x=>`<span class="${x.p?'':'nul'}">${fIko(A,x.n)}<b class="el">${esc(vis(x.n))}</b>${x.k?'<em class="f2x">2x</em>':''}<u>${nf(x.p)}</u></span>`).join('')}</div>`;
 }
 function fUker(f,p,A){
