@@ -18,6 +18,8 @@ const lstPaaVei=s=>['finner','aapnet'].includes(LSTS.s)&&LSTS.t===s.t&&LSTS.a===
 let lstFor='';function lstForhand(S){if(!lstKan()||playing())return;const L=S.filter(s=>s.t&&s.a).slice(0,150).map(s=>[s.t,s.a,s.al||'']),k=JSON.stringify(L);if(!L.length||k===lstFor)return;lstFor=k;desk.fs.writeFile('sangforhand:',k,'utf8').catch(()=>{})}
 let lstRader=[],lstRT=0;const lstData=x=>esc(JSON.stringify([x.t,x.a,x.al||'']));
 const lstKn=x=>{if(!x.a||!x.t)return'';lstRader.push(x);clearTimeout(lstRT);lstRT=setTimeout(()=>{const L=lstRader;lstRader=[];if(page==='musikk')lstForhand(L)},800);return`<span class="lstk"><button data-do="lstpluss" data-id="${lstData(x)}" aria-label="Add ${esc(x.t)} to a playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button></span>`};
+// Raden musa sist kom inn på. Siden tegnes på nytt hvert femte sekund, og da er raden under musa en ny, men musa kom ikke inn på nytt.
+let lstPek='',lstPekLi=null;document.addEventListener('pointerover',e=>{const li=e.target.closest?.('.mql>li'),k=li?.querySelector('.lspk'),id=k?k.dataset.id+'|'+[...li.parentNode.children].indexOf(li)+location.hash:'';if(li===lstPekLi&&id===lstPek)return;lstPekLi?.classList.remove('inn');if(id&&id!==lstPek)li.classList.add('inn');lstPek=id;lstPekLi=li},{passive:true});
 // Play ligger der nummeret står, og tar plassen når du peker på raden. Uten nummer ligger den på bildet. fra er plassen i en spilleliste, som da spiller videre derfra.
 const lstPlay=(x,fra)=>!x.a||!x.t||!lstKan()?'':`<button class="lspk" ${fra===undefined?`data-do="lstsang" data-id="${lstData(x)}" aria-label="Play ${esc(x.t)}" title="Play"`:`data-do="lstfra" data-id="${fra}" aria-label="Play from ${esc(x.t)}" title="Play from here"`}>${lstIk(x)}</button>`;
 const lstNr=(x,nr,fra)=>{const k=lstPlay(x,fra);return k?`<em class="lsnr"><span>${nr}</span>${k}</em>`:`<em>${nr}</em>`},lstBi=x=>{const k=lstPlay(x);return k?`<span class="lsbi">${omsl(x.a,x.al)}${k}</span>`:omsl(x.a,x.al)};
@@ -30,6 +32,8 @@ function lstTil(l,S){
 function lstMeny(S){
   const r=trykket?.getBoundingClientRect?.();if(!S.length||venterPåFil())return;const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));
   meny([...L.map(l=>['list',l.n,()=>lstTil(l,S),{h:String(l.s.length)}]),...(L.length?[null]:[]),['plus','New playlist',()=>lstNy(S)]],r?.left??200,(r?.bottom??200)+6);
+  // Fra plusset til høyre i en rad henger menyen rett under det, og ikke ut over boksen ved siden av.
+  if(r&&trykket.closest?.('.lstk')){const m=$('smeny');m.style.left=Math.max(8,r.right-m.offsetWidth)+'px'}
 }
 function lstNy(S=[],l=null){
   if(venterPåFil())return;skjema(l?'Rename playlist':'New playlist',`<label><input class="in" id="lstn" maxlength="60" autocomplete="off" placeholder="Name" aria-label="Name" required value="${esc(l?.n||'')}"></label>`,l?'Save':'Create',()=>{

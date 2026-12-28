@@ -9,7 +9,8 @@ import json,base64,re
 bosser=':root{'+''.join('--boss-'+f[:-5]+':url(data:image/webp;base64,'+base64.b64encode(open(D+'bosser/'+f,'rb').read()).decode()+');' for f in sorted(os.listdir(D+'bosser')) if f.endswith('.webp'))+'}'
 NY={x['t']:[b64(x['b']+m) for m in('','-m')] for x in json.loads(r('nyheter/liste.json')) if os.path.exists(D+'nyheter/'+x['b']+'.webp')}
 # Noe som er slått av, skal aldri reagere på musa. :where gjør at regelen ellers gjelder akkurat som før.
-hover=lambda c:re.sub(r':hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c)
+# (hover:hover) i en @media er ikke musa over noe, og må stå som det er. Ellers gjelder ikke reglene i den.
+hover=lambda c:re.sub(r'(?<!\(hover):hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c)
 js='const NYBILDER='+json.dumps(NY)+',VLOGG='+json.dumps(json.loads(r('nyheter/logg.json')),ensure_ascii=False,separators=(',',':'))+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 # Samme kontroller i bakgrunnen som ved innlasting. Bygget skal feile hvis en grense flyttes.
 def delkode(f,a,b=None):
