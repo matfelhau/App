@@ -1800,3 +1800,4 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 .sost{display:grid;place-items:center;padding:20px 20px 0}#sokt .sost .mqb{width:150px;height:150px}
 /* Play og Pause for hele listen er like brede, så knappene ved siden av står stille. */
 .lstsp{min-width:98px;justify-content:center}
+@media(max-width:600px){.t:has(#hiq){flex-wrap:wrap}.sfl:has(#hiq),#hiq{width:100%}}
