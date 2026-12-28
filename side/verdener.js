@@ -10,9 +10,34 @@ const mcPlussG=(a,b,f=1)=>{const M=new Map(a||[]);for(const[n,v]of b||[])M.set(n
 function mcLeggJ(w,tall,g,f){const j=w.j||{tall:{},g:{}};w.j={tall:{...j.tall},g:{...j.g}};for(const k in tall)if(tall[k])w.j.tall[k]=(w.j.tall[k]||0)+tall[k]*f;for(const k in g)if(g[k].length)w.j.g[k]=mcPlussG(w.j.g[k],g[k],f)}
 // Det a har mer enn b, og det de har felles.
 const mcMer=(a,b)=>[Object.fromEntries(Object.entries(a.tall).map(([k,v])=>[k,Math.max(0,v-(b.tall[k]||0))])),Object.fromEntries(Object.entries(a.g).filter(([k])=>b.g[k]).map(([k,L])=>{const M=new Map(b.g[k]);return[k,L.map(([n,v])=>[n,v-(M.get(n)||0)]).filter(q=>q[1]>0)]}))],mcFelles=(a,b)=>[Object.fromEntries(Object.entries(a.tall).map(([k,v])=>[k,Math.min(v,b.tall[k]||0)])),Object.fromEntries(Object.entries(a.g).filter(([k])=>b.g[k]).map(([k,L])=>{const M=new Map(b.g[k]);return[k,L.map(([n,v])=>[n,Math.min(v,M.get(n)||0)]).filter(q=>q[1]>0)]}))];
+// Sammenlign det spillet skrev, før fratrekket for en tidligere kopi.
+// Ved like mange treff vinner den første verdenen som før.
+function mcLike(a,b){
+  let n=0;
+  for(const k in a.tall)if(a.tall[k]&&a.tall[k]===b.tall[k])n++;
+  for(const k in a.g)if(b.g[k]?.length){
+    const M=new Map(b.g[k]);
+    for(const [navn,v] of a.g[k])if(v&&M.get(navn)===v)n++
+  }
+  return n
+}
 function mcKopier(kjente){
-  const F=new Map;for(const[id,v]of Object.entries(MC.v))if(v.f&&v.tall&&!v.kp)F.set(v.f,[...(F.get(v.f)||[]),[id,v]]);
-  for(const L of F.values())if(L.length>1){L.sort((a,b)=>kjente.has(b[0])-kjente.has(a[0])||(a[1].m||0)-(b[1].m||0));for(const[,v]of L.slice(1)){v.kp=1;mcLeggJ(v,...mcFelles(v,L[0][1]),-1)}}
+  const F=new Map;
+  for(const [id,v] of Object.entries(MC.v))if(v.f&&v.tall){
+    if(!F.has(v.f))F.set(v.f,[]);
+    F.get(v.f).push([id,v])
+  }
+  for(const L of F.values())if(L.length>1){
+    L.sort((a,b)=>kjente.has(b[0])-kjente.has(a[0])||!!a[1].kp-!!b[1].kp||(a[1].m||0)-(b[1].m||0));
+    // To nye kopier lest samtidig kan ha fått hver sin fremdrift siden forrige lesing.
+    const kilder=L.filter(([id])=>kjente.has(id));
+    for(const [,v] of L.slice(1)){
+      if(v.kp)continue;
+      let kilde=L[0][1],best=-1;
+      for(const [,w] of kilder)if(w!==v){const n=mcLike(v,w);if(n>best){best=n;kilde=w}}
+      v.kp=1;mcLeggJ(v,...mcFelles(v,kilde),-1)
+    }
+  }
 }
 const renskMcokt=L=>(Array.isArray(L)?L:[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[0])&&typeof r[1]==='string'&&mcObj(r[3])).map(r=>[r[0],r[1],String(r[2]||'A world'),Object.fromEntries(Object.entries(r[3]).filter(([k,v])=>/^[bmdrhfalt]$/.test(k)&&v>0)),(Array.isArray(r[4])?r[4]:[]).map(String),...mcTyperRens(r[5])]);
 // Det en økt ga per type. Mangler en gruppe fra forrige gang, hoppes den over, ellers ville alt fra før ha havnet på denne økta.
