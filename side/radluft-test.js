@@ -1,0 +1,40 @@
+// Når du peker på en rad, skal bakgrunnen ha luft til teksten på begge sider. Prøven leser alle reglene med :hover i css-en, lager en rad til hver av dem, peker på den og måler. Så pekes det på ekte rader på sidene.
+// Mangler en rad luft: legg den i listen RADER i deler.css, eller gi den padding på sidene. Kjør etter build.py: node side/radluft-test.js
+const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1],FIL='~/AppData/Local/AltMulig/data.json';
+let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).slice(0,900))},errs=[];
+const MIN=6,NU=+new Date('2026-12-26T21:20:00+01:00'),dag=k=>new Date(NU-k*864e5+36e5).toISOString().slice(0,10),kl=(d,t)=>+new Date(d+'T'+t+':00+01:00');
+// Disse er ikke rader med tekst ut til kanten: søyler, hele flater og bilder.
+const UTENOM=/^(\.mb button|\.cse button|\.gl2|\.fan|\.ftom|\.ktom|\.kpk|\.kfp|\.aap\.tom|\.upn|\.fjo|\.arbn|\.spb|\.storr|\.vk|\.pvg|\.dgna|\.hpr|\.sqm|\.eos|\.sbu|\.mz|#top|\.hxu|\.pk2|\.kpb)/;
+// Radene som får lufta av stedet de står.
+const STED={'.okx:hover':'.ud .okx:hover','.mgl label:hover':'dialog form .mgl label:hover'};
+const data=()=>{const N=['Alfa','Beta','Gamma'],P=['Kode','Nett','Prat'],days={},sess=[];for(let k=0;k<45;k++){const d=dag(k),h=Array(24).fill(0);h[19]=60;h[20]=50;days[d]={a:{[N[k%3]]:60+k*3%50,[N[(k+1)%3]]:20,Kode:k%2?25:130,Nett:k%2?110:12,Prat:15},h,ai:[]};sess.push({n:N[(k+1)%3],s:kl(d,'18:00'),e:kl(d,'18:20'),m:20},{n:N[k%3],s:kl(d,'19:00'),e:kl(d,'19:00')+(60+k*3%50)*6e4,m:60+k*3%50})}
+ return{v:1,imported:true,hide:[],off:false,links:[],sess:sess.sort((a,b)=>a.s-b.s),apps:{...Object.fromEntries(N.map(n=>[n,{c:'Spill'}])),Kode:{c:'Lage'},Nett:{c:'Nett'},Prat:{c:'Prat'}},days}};
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1400,height:2600},locale:'nb-NO',timezoneId:'Europe/Oslo',reducedMotion:'reduce'})).newPage();p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);
+await p.addInitScript(`(${mock})(${JSON.stringify({[FIL]:JSON.stringify(data())})})`);require('./testhjelp.js').rolig(p);await p.clock.install({time:NU});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(300);await p.evaluate(()=>document.getElementById('tb').click());await p.clock.runFor(200);
+// Hvor langt ut bakgrunnen går, og hvor innholdet begynner og slutter. En skygge uten uskarphet regnes med.
+await p.evaluate(()=>{window.__luft=e=>{
+  const tom=c=>c==='transparent'||/(, 0|\/ 0)\)$/.test(c),C=e.tagName==='TR'?[...e.cells]:[e];if(!C.some(c=>!tom(getComputedStyle(c).backgroundColor)))return null;
+  const r=e.getBoundingClientRect();let v=r.left,h=r.right;for(const c of C){const q=c.getBoundingClientRect();for(const m of getComputedStyle(c).boxShadow.split(/,(?![^(]*\))/)){if(/inset|none/.test(m))continue;const[x,,u,s]=(m.replace(/[a-z-]+\((?:[^()]|\([^()]*\))*\)/g,'').match(/-?[\d.]+px/g)||[]).map(parseFloat);if(u===0){v=Math.min(v,q.left+x-s);h=Math.max(h,q.right+x+s)}}}
+  let a=1e9,b=-1e9;const w=document.createTreeWalker(e,5);for(let n=w.currentNode;n;n=w.nextNode()){if(n===e||C.includes(n))continue;const f=n.nodeType===3?n.parentElement:n,z=getComputedStyle(f);if(z.visibility==='hidden'||z.opacity==='0')continue;let R=[];if(n.nodeType===3){if(!n.data.trim())continue;const g=document.createRange();g.selectNodeContents(n);R=[...g.getClientRects()]}else if(/^(svg|IMG|INPUT)$/.test(n.tagName)||!tom(z.backgroundColor))R=[n.getBoundingClientRect()];for(const q of R)if(q.width>1&&q.height>1&&q.width<r.width-1){a=Math.min(a,q.left);b=Math.max(b,q.right)}}
+  return b<0?null:[Math.round((a-v)*10)/10,Math.round((h-b)*10)/10]}});
+/* ---------- Alle reglene ---------- */
+const REGLER=await p.evaluate(()=>{
+  const V=new Set,les=R=>{for(const r of R){if(!r.selectorText){if(r.cssRules&&!(r.media&&!matchMedia(r.media.mediaText).matches))les(r.cssRules);continue}if(r.selectorText.includes(':hover')&&!/::[a-z-]+/.test(r.selectorText)&&(r.style.background||r.style.backgroundColor)&&!/^(none|transparent)/.test(r.style.background))V.add(r.selectorText.replaceAll(':where(:not(:disabled, [aria-disabled="true"]))',''))}};for(const s of document.styleSheets)les(s.cssRules);
+  const del=s=>{const o=[];let n=0,c='';for(const x of s){if('(['.includes(x))n++;if(')]'.includes(x))n--;if(x===','&&!n){o.push(c);c=''}else c+=x}return[...o,c].map(x=>x.trim())};
+  const ut=s=>{const i=s.indexOf(':is(');if(i<0)return[s];let n=1,j=i+4;for(;n;j++)n+=s[j]==='('?1:s[j]===')'?-1:0;return del(s.slice(i+4,j-1)).flatMap(x=>{let k=i;if(/^[a-z]/i.test(x))while(k&&!/[\s>+~(]/.test(s[k-1]))k--;return ut(k===i?s.slice(0,i)+x+s.slice(j):s.slice(0,k)+x+s.slice(k,i)+s.slice(j))})};
+  return[...new Set([...V].flatMap(del).flatMap(ut).filter(s=>s.includes(':hover')))]});
+ok('leser reglene for peking',REGLER.length>120,REGLER.length);
+const lag=s=>p.evaluate(s=>{document.getElementById('prv')?.remove();
+  // Bare raden selv: står :hover på noe lenger ute, er det den ytterste som pekes på.
+  const T=s.replace(/:(has|not)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g,'').replace(/:(hover|focus-visible|focus|enabled|disabled|first-child|last-child|active)/g,'').split(/(\s*[>+~]\s*|\s+)/).filter((x,i)=>i%2===0&&x.trim());let rot=null,e=null;
+  for(const t of T){const n=(t.match(/^[a-z]\w*/)||['div'])[0];if(/^(html|body|main)$/.test(n))continue;const x=document.createElement(n);for(const c of t.matchAll(/\.([\w-]+)/g))x.classList.add(c[1]);for(const c of t.matchAll(/\[([\w-]+)(?:=["']?([^\]"']*)["']?)?\]/g))x.setAttribute(c[1],c[2]||'1');e?e.append(x):rot=x;e=x}
+  if(!e||/^(tr|td)$/i.test(e.tagName))return null;const S=document.createElement('section');S.id='prv';S.style.cssText='position:relative;padding:40px 60px';S.append(rot);document.getElementById('view').prepend(S);e.textContent='Tekst';const z=getComputedStyle(e),r=e.getBoundingClientRect();if(r.width<200||r.height<8||/center/.test(z.textAlign+z.justifyContent+z.placeContent)||z.position==='absolute'&&!r.width)return null;e.id='prvr';return[r.left+r.width/2,r.top+r.height/2]},s);
+await p.evaluate(()=>location.hash='versjoner');await p.clock.runFor(300);const uten=[];let maalt=0;
+for(const s of REGLER){if(UTENOM.test(s))continue;const m=await lag(STED[s]||s);if(!m)continue;await p.mouse.move(5,5);await p.mouse.move(m[0],m[1]);await p.clock.runFor(300);const L=await p.evaluate(()=>{const e=document.getElementById('prvr');return e&&__luft(e)});if(!L)continue;maalt++;if(L[0]<MIN)uten.push(s+' '+L[0]+' px')}
+await p.evaluate(()=>document.getElementById('prv')?.remove());ok('måler nok rader',maalt>=35,maalt);ok('alle radene har luft når du peker',!uten.length,uten.join('\n     '));
+/* ---------- Ekte rader på sidene ---------- */
+const gaa=async s=>{await p.evaluate(s=>location.hash=s,s);await new Promise(r=>setTimeout(r,60));await p.clock.runFor(400)};
+for(const[side,...S]of[['pc-tid','button.rl','tbody tr[data-prog]'],['uka','.uwo button'],['okter','.ur']]){await gaa(side);
+ for(const s of S){const e=p.locator('main '+s).first(),n=await e.count();if(!n){ok(side+': fant '+s,false);continue}await e.scrollIntoViewIfNeeded();const f=await e.evaluate(e=>[...e.querySelectorAll('b,span')].slice(0,3).map(x=>x.getBoundingClientRect().left));await p.mouse.move(5,5);await e.hover();await p.clock.runFor(300);const L=await e.evaluate(e=>__luft(e));ok(side+': '+s+' har luft på begge sider',L&&L[0]>=MIN&&L[1]>=MIN,L);
+  ok(side+': '+s+' står i ro',JSON.stringify(f)===JSON.stringify(await e.evaluate(e=>[...e.querySelectorAll('b,span')].slice(0,3).map(x=>x.getBoundingClientRect().left))));if(process.env.BILDER)await p.screenshot({path:`${process.env.BILDER}/luft-${side}-${s.replace(/\W+/g,'')}.png`})}}
+ok('ingen feil på siden',!errs.length,errs);console.log(pass,'ok',feil,'feil');await b.close();process.exit(feil?1:0)})();
