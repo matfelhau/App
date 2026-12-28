@@ -1,6 +1,5 @@
 /* En egen side for hvert spill, på adressen #spill/<navn>. Settes inn foran start.js av build.py. */
-let sideNavn='',sideFra='spill';
-const FRA={samlekort:'Cards',okter:'Sessions',oversikt:'Overview'};
+let sideNavn='';
 const sideAdr=n=>'#spill/'+encodeURIComponent(n),tilSpill=(n,h=esc(vis(n)))=>`<a class="til" href="${sideAdr(n)}">${h}</a>`,sideFor=x=>x.m||x.n;
 // Bildet av et spill med navnet, linjen og knappene, på forsiden av Library. Toppen på siden for et spill er sgTopp (spilltopp.js).
 const spillHe=(h,mer='',bla='',ekstra='')=>`<div class="he${spillBilde(h)?'':' ik'}" data-spill="${esc(h.id)}" style="--t:${spillTone(h)}">${spillBilde(h)?`<span class="bi" data-pic="${esc(h.id)}"></span>`:ikonBak(h)+storIko(h)}<div><h2>${tilSpill(sideFor(h),esc(h.n))}</h2><p>${h.min>=1?`${h.min<60?dur(h.min):fl(Math.floor(h.min/60),'hour')}. `:''}${sistSpilt(h)}</p><div class="hk">${h.v||h.s!=='ikke'?spillKnapp(h,true):''}${mer}</div></div>${ekstra||own?`<div class="sgbi">${ekstra}`:''}${own?`<button class="bt gl2" data-do="bbilde" data-id="${esc(h.id)}">${ic('image')}${egetBilde(h)?'Change picture':'Choose picture'}</button>`:''}${ekstra||own?'</div>':''}${bla}</div>`;

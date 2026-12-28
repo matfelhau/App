@@ -10,8 +10,7 @@ function skrivefeil(q,o){
 }
 // Én feil i korte ord og to i lange. Første bokstav må stemme, ellers blir det for mange gale treff.
 const nesten=(q,n)=>{const f=q.length<4?0:q.length<8?1:2,O=n.toLowerCase().split(/[^\p{L}\p{N}’']+/u).filter(Boolean);return f>0&&O.some((_,i)=>{const o=O.slice(i).join(' ');return o[0]===q[0]&&skrivefeil(q,o)<=f})};
-let sok=false; // siden til et spill ble åpnet fra søket
-const tilSide=n=>()=>{sok=true;location.hash=sideAdr(n);if(sideNavn===n)sok=false};
+const tilSide=n=>()=>{location.hash=sideAdr(n)};
 // h er [ikon, navn, tekst til høyre, det som skjer, {under: rad under et spill, valg: det Tab viser, pluss: kan legges i en gruppe, to: linje to}].
 const sokSy=i=>`<span class="sy">${ic(i)}</span>`,gaaTil=h=>()=>{if(location.hash==='#'+h)draw();else location.hash=h};
 // Er q hele navnet eller begynnelsen av det?
@@ -26,7 +25,7 @@ function spillUnder(x){
   if(o)r('history','Sessions',o,()=>BDO.spillokt(x.id));if(k)r('layers','Card',rang(k.m)[0],()=>VDO.tilkort(x.m));if(!o&&iKo(x)<0)r('list','Add to Up next','',()=>leggIKo(x.n));return H;
 }
 /* ---------- Sidene og innstillingene ---------- */
-const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Next','circle-check','Overview',gaaTil('next')],['Your week','calendar','Overview',gaaTil('uka')],['Coming up','calendar-days','Cards',gaaTil('snart')],['What stands out','sparkles','Overview',gaaTil('utenom')],['Version history','history','Settings',gaaTil('versjoner')],['Your hunt','layers','Cards',()=>tilRamme('hunt')],['Frames','layers','Cards',()=>tilRamme('aar')],['Race to a frame','flag','Cards',()=>tilRamme('race')],['Milestones','flag','Cards',gaaTil('milepaeler')],...yKlare().map(y=>[yNavn(y),'sparkles','Games',()=>aarApne(y)]),...(own&&!demo?[['New project','plus','AI',npApne]]:[]),['Compare','versus','Games',gaaTil('to')],['Two months','calendar','Compare',()=>CMPDO.cmvis('mnd')],
+const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Next','circle-check','Overview',gaaTil('next')],['Your week','calendar','Overview',gaaTil('uka')],['Coming up','calendar-days','Cards',gaaTil('snart')],['What stands out','sparkles','Overview',gaaTil('utenom')],['Version history','history','Settings',gaaTil('versjoner')],['Your hunt','layers','Cards',()=>tilRamme('hunt')],['Frames','layers','Cards',()=>tilRamme('aar')],['Race to a frame','flag','Cards',()=>tilRamme('race')],['Milestones','flag','Cards',gaaTil('milepaeler')],['Road','route','Cards',gaaTil('veien')],['Album','book-open','Cards',gaaTil('albumet')],...yKlare().map(y=>[yNavn(y),'sparkles','Games',()=>aarApne(y)]),...(own&&!demo?[['New project','plus','AI',npApne]]:[]),['Compare','versus','Games',gaaTil('to')],['Two months','calendar','Compare',()=>CMPDO.cmvis('mnd')],
   ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line'],['bilder','Screenshots','image'],['klipp','Clips','video']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
   ['Battle passes','ticket','Gacha',gaaTil('gacha')],['Dailies','star','Gacha',gaaTil('gacha')],['Events','calendar','Gacha',gaaTil('gacha')],
   ...UFALLE.map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Arcade',()=>{DO.fane(k);gaaTil('challenges')()}])];
