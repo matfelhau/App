@@ -16,3 +16,4 @@
 .veflate:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 72%,#091627da),linear-gradient(90deg,transparent 50%,#091627db 72%,#091627 96%)}
 .veflate :is(h2,.vewl,.vewp){z-index:1}.velinje>span{font-variant-numeric:tabular-nums;min-width:94px}
 @container(max-width:690px){.veflate:after{background:linear-gradient(transparent 70%,#091627da)}.velinje label{flex-basis:100%}.velinje>span{margin-right:auto}}
+.velinje input{accent-color:var(--acc)}

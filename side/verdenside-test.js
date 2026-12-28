@@ -7,6 +7,7 @@ function veRammer(){
     const ram=s.querySelector('g').lastElementChild,navn=s.querySelector('text').textContent;
     let y=0;
     for(const e of s.querySelectorAll('text,g[transform]')){
+      if(e.tagName==="text"&&+e.getAttribute("font-size")<11.5)feil.push([navn,"skrift"]);
       const b=e.getBBox(),m=e.transform.baseVal.consolidate()?.matrix||new DOMMatrix;
       const p=new DOMPoint(b.x,b.y).matrixTransform(m),q=new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m);
       if(p.y<y+1||q.y<=p.y)feil.push([navn,'høyde',p.y,y]);
