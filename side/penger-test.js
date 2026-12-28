@@ -6,14 +6,7 @@ const D=(penger,x={})=>({v:1,imported:true,hide:[],off:false,links:[],sess:[],da
 (async()=>{const b=await chromium.launch(),mk=async(d,{w=1400,h=1000,f={},o={}}={})=>{const c=await b.newContext({viewport:{width:w,height:h},locale:'nb-NO',timezoneId:'Europe/Oslo',...o}),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_|Failed to load/.test(m.text())&&errs.push(m.text()));p.ut=[];p.on('request',r=>/^https?:/.test(r.url())&&p.ut.push(r.url()));
   await p.addInitScript(mock,{__own:1,'hjemdisk:':'C:','auto:':'1','synlig:':'2',[APP]:typeof d==='string'?d:JSON.stringify(d),...f});await p.clock.install({time:new Date(NU)});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(600);p.vent=async(n=200)=>{await p.clock.runFor(n);await new Promise(r=>setTimeout(r,40))};await p.evaluate(()=>location.hash='spending');await p.vent();
   p.v=async()=>(await p.textContent('#view')).replace(/\u00a0/g,' ');p.dlg=async()=>(await p.textContent('#dlg')).replace(/\u00a0/g,' ');p.kl=async s=>{await p.click(s);await p.vent()};p.data=async()=>{await p.vent(400);return JSON.parse(await p.evaluate(A=>__F[A],APP))};p.kpi=async i=>(await p.locator('.kp>div').nth(i).textContent()).replace(/\u00a0/g,' ');p.ta=async n=>{if(process.env.BILDER)await p.screenshot({animations:'disabled',path:process.env.BILDER+'/'+n+'.png'})};p.angre=async()=>p.kl('#undo');return p};
- K.push(async()=>{const p=await mk(D());ok('tom side forklarer hva du gjør',/Nothing here yet.*Everything stays on this PC/.test(await p.v()),await p.v());ok('ingen undertekst under tittelen',!await p.locator('#head .m')<<<<<<< O
-
-||||||| B
-)
-=======
-.allTextContents()).join('')
->>>>>>> T
-.count());ok('i menyen',/Spending/.test(await p.textContent('#nav')));await p.ta('tom');
+ K.push(async()=>{const p=await mk(D());ok('tom side forklarer hva du gjør',/Nothing here yet.*Everything stays on this PC/.test(await p.v()),await p.v());ok('ingen undertekst under tittelen',(await p.locator('#head .m').allTextContents()).join('').trim()==='');ok('i menyen',/Spending/.test(await p.textContent('#nav')));await p.ta('tom');
   await p.kl('[data-do=pzny]');ok('Genshin først, med pakkene',/60 Genesis Crystals/.test(await p.dlg())&&/Blessing of the Welkin Moon/.test(await p.dlg())&&/Gnostic Hymn/.test(await p.dlg()),await p.dlg());await p.ta('legg-til');await p.kl('[data-pzs="0"]');await p.kl('[data-pzk="5"]');let d=await p.data();ok('to trykk: spill, så pakke',d.penger.kj.length===1&&d.penger.kj[0].p==='980 Genesis Crystals'&&d.penger.kj[0].b===179&&d.penger.kj[0].d==='2026-12-28'&&d.penger.kj[0].k==='selv',d.penger);ok('summen',/December179 kr/.test(await p.kpi(0)),await p.kpi(0));
   await p.angre();d=await p.data();ok('angre kjøpet',!d.penger.kj.length,d.penger);
   await p.kl('[data-do=pzny]');await p.fill('[data-pzb="5"]','199,50');await p.kl('[data-pzk="5"]');await p.kl('[data-do=pzny]');ok('prisen huskes, og pakken står først',await p.inputValue('[data-pzb="0"]')==='199.5'&&/^980 Genesis/.test(await p.textContent('[data-pzk="0"] b')),await p.inputValue('[data-pzb="0"]'));
