@@ -1,0 +1,62 @@
+// Jobben som leser tall fra ferdige opptak, med leser.js i en egen prosess. Funnene ligger i opptak/funn/<id>.json, ett per opptak: hvor i videoen, hvilket tall, og om det er sikkert.
+// Klokkeslettet er da bildet ble tatt i spillet. Et opptak leses bare på nytt når oppskriftene er blitt bedre, og da byttes funnene ut, så ingenting telles to ganger.
+const HENT=[{url:'https://files.pythonhosted.org/packages/95/6b/9867b4316ef83931a631470c9a79145a4f1206866085363b012b7bf58c75/rapidocr-3.10.1-py3-none-any.whl',b:27292350,sum:'2ee479ab844a802aaffb22b8dd3ae05b5a5f73094578cfdd533c16bf8431a31d',fra:'rapidocr/models/',ut:{'PP-OCRv6_det_small.onnx':'090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f','PP-OCRv6_rec_small.onnx':'6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884'}},
+  {url:'https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.20.1.tgz',b:20439316,sum:'0a38facf0672dfaaeaf352e8a9f44533732b60b4af93b9dd507fe7c2d2be437b',fra:'package/dist/',ut:{'ort.wasm.min.js':'e66568724f8848e57cc2a56e4bea3a5b86ce3ff81b2da11eac8ed7ab02b27bd4','ort-wasm-simd-threaded.mjs':'745eb7c0ce6f18a6aa521971b2877babc7ffb27eecb58ab3bc6e5ef4692672e8','ort-wasm-simd-threaded.wasm':'207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea'}}];
+// Prosessen får koden sin på stdin, så ingen programfil fra MAYA ligger løst på disken.
+const START="const L=require('readline').createInterface({input:process.stdin});let F=null,k=Promise.resolve();const si=o=>process.stdout.write(JSON.stringify(o)+'\\n');L.on('line',t=>{const o=JSON.parse(t);k=k.then(async()=>{if(!F){const m={exports:{}};new Function('module','require','process',o.kode['leser.js'])(m,require,process);F=await m.exports({ort:require(require('path').join(o.verk,'ort.wasm.min.js')),kode:o.kode,verk:o.verk,si});return}await F[o.gjor](o)}).catch(e=>{si({feil:String(e&&e.message||e).slice(0,300)});process.exit(1)})});L.on('close',()=>process.exit(0))";
+module.exports=d=>{
+  const{fs,path,DIR,spawn,crypto,opptak}=d,P=fs.promises,O=d.oppskrifter,ROT=path.join(DIR,'opptak'),VERK=d.leseverk||path.join(ROT,'leser'),FUNN=path.join(ROT,'funn'),PROVE=path.join(ROT,'prove'),PROVFIL=path.join(PROVE,'prove.json'),logg=opptak.logg;
+  let paa=false,cache=null,verkOk=false;const erId=id=>/^[0-9a-z]{6,24}$/.test(id),fil=(id,del)=>path.join(FUNN,id+(del?'.del':'')+'.json');
+  const les=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}},skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f+'.tmp',JSON.stringify(o));fs.renameSync(f+'.tmp',f)};
+  const funn=()=>{if(cache)return cache;cache=new Map;let N=[];try{N=fs.readdirSync(FUNN)}catch{}for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n),o=m&&les(path.join(FUNN,n));if(o&&Array.isArray(o.e))cache.set(m[1],o)}return cache};
+  // Er et klipp en del av en økt som også er tatt opp, står alt i økten.
+  const dekket=(x,A)=>x.type==='klipp'&&A.some(o=>o.type==='okt'&&o.n===x.n&&o.s<=x.s+1e3&&o.s+o.l*1e3>=x.s+x.l*1e3-1e3);
+  const ugjort=()=>{if(!paa)return[];const L=opptak.liste(),A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&fs.existsSync(x.f)&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
+
+  const sum=f=>new Promise((r,j)=>{const h=crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
+  // Verktøyet hentes én gang, fra faste adresser, og brukes bare når innholdet er akkurat det som er prøvd.
+  async function klar(stopp){
+    if(verkOk)return;for(const H of HENT){let god=true;for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n)).catch(()=>'')!==s)god=false;if(god)continue;
+      if(d.leseverk)throw Error('VERKTOY');logg('henter det som trengs for å lese opptak');await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.pakke');
+      try{const r=await d.fetch(H.url);if(!r.ok||!r.body)throw Error('NETT '+r.status);const w=await P.open(z,'w');let n=0;try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');n+=b.length;if(n>H.b)throw Error('SUM');await w.write(b)}}finally{await w.close()}if(await sum(z)!==H.sum)throw Error('SUM');
+        await new Promise((r,j)=>{const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',z,'-C',VERK,'--strip-components',String(H.fra.split('/').length-1),...Object.keys(H.ut).map(n=>H.fra+n)],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('VERKTOY')):r())});
+        for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n))!==s)throw Error('SUM')}finally{await P.rm(z,{force:true}).catch(()=>{})}}
+    verkOk=true}
+  // Kjører leseren på en oppgave. Den får lavest prioritet, og stoppes med en gang køen sier fra.
+  const kjor=(o,stopp,ved)=>new Promise((r,j)=>{if(stopp.aborted)return j(Error('AVBRUTT'));const c=spawn(process.execPath,['-e',START],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}});let buf='',feil='',ferdig=false;
+    try{require('os').setPriority(c.pid,19)}catch{}const av=()=>c.kill();stopp.addEventListener('abort',av);c.stdin.on('error',()=>{});c.stdout.setEncoding('utf8');c.stderr.on('data',b=>feil=(feil+b).slice(-600));
+    c.stdout.on('data',t=>{if(stopp.aborted)return;buf+=t;const L=buf.split('\n');buf=L.pop();for(const l of L){let m;try{m=JSON.parse(l)}catch{continue}if(m.feil)feil=m.feil;else{try{ved(m)}catch(e){feil=e.message;c.kill();return}if(m.ferdig||'svar'in m){ferdig=true;c.stdin.end()}}}});
+    c.on('error',e=>{stopp.removeEventListener('abort',av);j(e)});c.on('close',()=>{stopp.removeEventListener('abort',av);stopp.aborted?j(Error('AVBRUTT')):ferdig?r():j(Error(feil.trim().split('\n').at(-1)||'leseren stoppet'))});
+    c.stdin.write(JSON.stringify({kode:d.kode,verk:VERK})+'\n'+JSON.stringify(o)+'\n')});
+
+  const jobb={navn:'les',finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,vis:{n:x.n,s:x.s}})),
+    async kjor(j,{stopp,pst}){
+      await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for);if(!x)return;const S=O.finnSpill(x.n);let A=les(fil(x.id,1));if(A?.v!==O.VERSJON||!Array.isArray(A.R))A={v:O.VERSJON,til:0,R:[]};
+      await kjor({gjor:'opptak',ff:opptak.exe,fil:x.f,spill:x.n,fra:A.til},stopp,m=>{A.R.push(...m.R.filter(r=>!A.R.length||r.t>A.til||A.til===0));A.til=Math.max(A.til,m.til);pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
+      if(!opptak.liste().some(y=>y.id===x.id)){await P.rm(fil(x.id,1),{force:true});return}
+      // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
+      const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
+      skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`lest ${x.id}: ${e.length} funn, ${e.filter(e=>e.sikker).length} sikre`);d.si?.();await opptak.rydd()}};
+  // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
+  const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
+  const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
+    async kjor(j,{stopp,pst}){await klar(stopp);await opptak.klar();const B=bilder();let riktig=0,sikkerFeil=0,i=0;for(const b of B.b){let s;await kjor({gjor:'prov',ff:opptak.exe,fil:path.join(PROVE,b.f),spill:b.n,felt:b.felt,h:b.h},stopp,m=>s=m.svar);if(s?.v===b.v)riktig++;else if(s?.ok)sikkerFeil++;pst(++i/B.b.length*100)}
+      const N=bilder();skriv(PROVFIL,{...N,v:O.VERSJON,antall:B.b.length,riktig,sikkerFeil});logg(`prøvebildene: ${riktig} av ${B.b.length} riktige, ${sikkerFeil} sikre feil`)}};
+  const ut=(id,o)=>o.e.map(e=>({...e,id,kl:o.s+e.til*1e3}));
+  // Det nyeste tallet for hvert spill. Er det nyeste ikke sikkert, følger det siste sikre med.
+  const siste=()=>{const S={};for(const[id,o]of funn()){const G=O.finnSpill(o.n);if(!G)continue;for(const e of ut(id,o))((S[G.navn]||={})[e.felt]||=[]).push({...e,video:opptak.liste().some(x=>x.id===id)?1:0})}
+    for(const[n,F]of Object.entries(S))for(const[f,L]of Object.entries(F)){L.sort((a,b)=>b.kl-a.kl||b.sikker-a.sikker);const x=L[0],min=O.SPILL.find(s=>s.navn===n).les.find(o=>o.felt===f)?.min,g=x.sikker?null:L.find(y=>y.sikker);F[f]={...x,...(min?{min}:{}),...(g?{forrige:g}:{})}}return S};
+  async function rett(t){
+    const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
+    skriv(fil(o.id),x);d.si?.();
+    // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
+    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),O.BAND/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('prøvebilde: '+e.message)}
+    return true}
+  return{jobber:[jobb,provJobb],venter:x=>paa&&ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`),
+    // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
+    ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON,funn:id=>funn().get(id)?.e||[],
+    // Slettes et opptak for hånd, går funnene med. Ryddes det bort av seg selv, blir tallene stående.
+    glem:id=>{funn().delete(id);for(const f of[fil(id),fil(id,1)])fs.rmSync(f,{force:true});const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
+    LES:{'lestsiste:':()=>JSON.stringify(siste()),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
+    SKRIV:{'lestvalg:':t=>{paa=t==='1';d.endret?.();return true},'lestrett:':rett}};
+};

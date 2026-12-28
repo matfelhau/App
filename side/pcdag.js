@@ -17,7 +17,7 @@ const pcNaa=(k,e)=>!k&&Date.now()-e<GAP,pcKlokke=k=>{const s=pcSpenn(k);return!s
 const pcUnder=(b,n,f)=>page==='pc-tid'&&!f&&n<=7&&b.a===b.b&&pcKlokke(b.a)?`<small>${pcKlokke(b.a)}</small>`:'';
 // Typene i dagene du peker på, med fargen foran, og når du satte deg og ga deg.
 function pcTips(a,b){
-  const L=rank(group(a,b,'','c')).filter(x=>x[1]>=1),R=L.slice(5),s=a===b&&pcKlokke(a);return L.slice(0,5).map(([c,m])=>`\n\u0002${ringF(c)}|${visT(c)}\t${dur(m)}`).join('')+(R.length?`\n${R.length} more\t${dur(add(R.map(x=>x[1])))}`:'')+(s?`\nOn the PC\t${s}`:'');
+  const s=a===b&&pcKlokke(a);return tipListe(rank(group(a,b,'','c')),true)+(s?`\nOn the PC\t${s}`:'');
 }
 /* ---------- Dagen du trykker på ---------- */
 const pcTrykk=b=>page==='pc-tid'&&b.a===b.b&&!b.no?`data-do="pcdag" data-id="${key(dayAt(b.a))}" aria-pressed="${pcDagK()===b.a}"`:'';

@@ -8,7 +8,7 @@ let feilet=false;function status(){
   if(desk?.fs){$('th').textContent=demo?'Start using the app':venter?'Waiting for the file':on?pauset?'Tracking is paused':'Tracking is on':'Tracking is off';$('tp').textContent=demo?'Everything you see now is sample data.':venter?'Another program is using the file with your numbers. They come back when it’s free.':pauset&&on?'It starts again when you start a game.':'Your time isn’t being counted right now.';b.textContent=demo?'Get started':on?pauset?'Resume now':'Stop tracking':'Start tracking'}
   else{$('th').textContent=inst==='installed'?'The app is installed':'Sample';$('tp').textContent=inst==='installed'?'Open it to see your own numbers.':'Everything you see now is sample data.';b.textContent=inst==='installed'?'Open the app':'Install the app';b.hidden=!(inst==='available'||inst==='installed')}
 }
-function fresher(v){newV=v;$('up').hidden=false;$('up').textContent=`Update to ${v}`;nyUtgave(v);if(page==='innstillinger')soft()}
+function fresher(v){newV=v;$('up').hidden=false;$('up').textContent='Update';nyUtgave(v);if(page==='innstillinger')soft()}
 // Spillene slås opp én gang per tegning, også for menyen og linjene rundt siden.
 const draw=()=>medBuf(tegnAlt),soft=()=>medBuf(tegnRolig);
 function tegnAlt(){spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;

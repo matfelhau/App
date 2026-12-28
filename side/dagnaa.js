@@ -1,16 +1,16 @@
 /* Overview, det som bare vises når det gjelder: linjen under datoen, streken mot i går, planen i menyen, Claude mens du var borte, prosjektet du bygger på, og runde dager. Settes inn foran start.js av build.py. */
 /* ---------- Linjen under datoen, høyst én ---------- */
-// Kvelden du sitter i når klokka har passert midnatt. Den er over når PC-en har vært stille i en halvtime, eller klokka seks.
+// Kvelden du sitter i når klokka har passert midnatt. Den begynner tidligst klokka 17, og er over når PC-en har vært stille i en halvtime, eller klokka seks.
 function kveldNaa(){
-  const P=store.pc||[],nå=Date.now(),t0=+dayAt(0);let i=P.length-1;if(new Date().getHours()>=6||i<0||nå-P[i][1]>18e5)return null;
-  let s=P[i][0],m=P[i][1]-s;while(i>0&&s-P[i-1][1]<36e5){i--;m+=P[i][1]-P[i][0];s=P[i][0]}if(s>=t0||m<36e5)return null;
-  const SK=skjulteNavn(),S=gameSess().filter(x=>x.s>=s-6e4&&!SK.has(likt(x.n))),G=new Map;for(const x of S)G.set(x.n,(G.get(x.n)||0)+(pagar(x)?Math.max(x.m,nowMin()):x.m));
+  const P=store.pc||[],nå=Date.now(),t0=+dayAt(0),kl17=new Date(+dayAt(1)).setHours(17);let i=P.length-1;if(new Date().getHours()>=6||i<0||nå-P[i][1]>18e5)return null;
+  let s=P[i][0],m=P[i][1]-Math.max(s,kl17);while(i>0&&s>kl17&&s-P[i-1][1]<36e5){i--;s=P[i][0];m+=Math.max(0,P[i][1]-Math.max(s,kl17))}s=Math.max(s,kl17);if(s>=t0||m<36e5)return null;
+  const SK=skjulteNavn(),S=gameSess().filter(x=>x.e>s&&!SK.has(likt(x.n))),G=new Map;for(const x of S)G.set(x.n,(G.get(x.n)||0)+(pagar(x)?Math.max(x.m,nowMin()):x.m)*(x.s<s?(x.e-s)/(x.e-x.s):1));
   return{s,m:m/6e4,g:add([...G.values()]),n:rank(G)[0]?.[0]};
 }
 const nalRad=(i,t,k,u='')=>`<section class="nalin">${i}<div><b>${t}</b>${u?`<span class="m">${u}</span>`:''}</div>${k}</section>`;
 function nalKveld(){
   const v=kveldNaa();if(!v)return'';
-  return nalRad(v.n?ico(v.n):ic('moon'),`Your evening, ${klok(v.s)} until now`,`<button class="bt" data-do="dagv" data-id="${key(dayAt(1))}">See the evening</button>`,`${dur(v.m)} on the PC${v.g>=1?`, ${dur(v.g)} of games`:''}`);
+  return nalRad(v.n?ico(v.n):ic('moon'),'Tonight',`<button class="bt" data-do="kveldvis">See the evening</button>`,v.g>=1?`${dur(v.g)} of games`:`${dur(v.m)} on the PC`);
 }
 // Ligaen de to siste dagene i uka.
 function nalLiga(){
@@ -41,10 +41,10 @@ function menyPlan(ikoner){
   return`<div class="mpn" data-nk="plan"><a href="${sideAdr(sideFor(x))}" data-nk="plan-a" ${ikoner?`data-tip="${esc(vis(n))}\n${und}"`:''}>${spillIko(x)}<span><b class="el">${esc(vis(n))}</b><small>${und}</small></span></a>${kan&&!ikoner?`<button class="bt bk ikon" data-do="planspill" data-id="${esc(n)}" data-nk="plan-b" aria-label="Play ${esc(vis(n))}" title="${x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play'}">${ic('play')}</button>`:''}</div>`;
 }
 /* ---------- Claude Code og Codex, prosjekt for prosjekt ---------- */
-// Stykkene hvert prosjekt var i arbeid mellom a og b. Opphold under fem minutter er samme stykke. id er den nyeste økta.
+// Stykkene hvert prosjekt var i arbeid mellom a og b. Opphold under fem minutter er samme stykke. id er den nyeste økta, a verktøyet den brukte, og A alle verktøyene som jobbet der.
 function aiPros(a,b){
   const P=new Map;for(let t=a;t<b;){const k=key(t),n=+from(pluss(k,1)),d=store.days[k],t0=+from(k);
-    for(const id in d?.akt||{}){const o=d.ak?.[id];if(!o||!Array.isArray(d.akt[id]))continue;for(let i=0;i+1<d.akt[id].length;i+=2){const s=Math.max(a,t0+d.akt[id][i]*1e3),e=Math.min(b,t0+d.akt[id][i+1]*1e3);if(e<=s)continue;const p=P.get(o[1])||{w:o[1],R:[],id,a:id[0],e:0};p.R.push(s,e);if(o[3]>=p.e){p.e=o[3];p.id=id;p.a=id[0]}P.set(o[1],p)}}t=n}
+    for(const id in d?.akt||{}){const o=d.ak?.[id];if(!o||!Array.isArray(d.akt[id]))continue;for(let i=0;i+1<d.akt[id].length;i+=2){const s=Math.max(a,t0+d.akt[id][i]*1e3),e=Math.min(b,t0+d.akt[id][i+1]*1e3);if(e<=s)continue;const p=P.get(o[1])||{w:o[1],R:[],id,a:id[0],e:0,A:new Set};p.R.push(s,e);p.A.add(id[0]);if(o[3]>=p.e){p.e=o[3];p.id=id;p.a=id[0]}P.set(o[1],p)}}t=n}
   for(const p of P.values()){p.R=loggSlaaI(p.R,3e5);p.m=0;for(let i=0;i+1<p.R.length;i+=2)p.m+=(p.R[i+1]-p.R[i])/6e4;p.sist=p.R.at(-1)}
   return[...P.values()].filter(p=>p.m>=1).sort((x,y)=>x.R[0]-y.R[0]);
 }
@@ -60,10 +60,11 @@ const aiBit=(p,q=farge(p.w||'No folder'))=>{const L=[];for(let i=0;i+1<p.R.lengt
 // Den siste pausen fra PC-en, i to timer etter at du er tilbake. abSett er pausen du har lukket.
 let abSett=0;try{abSett=+localStorage.getItem('altmulig-aiborte')||0}catch{}
 function sistePause(){const P=store.pc||[],i=P.length-1;if(i<1)return null;const[a,b]=[P[i-1][1],P[i][0]];return b-a>=6e5&&Date.now()-b<72e5?[a,b]:null}
+const aiIkoner=A=>{const L=['c','x'].filter(a=>A.has(a)).map(a=>ico(a==='c'?'Claude':'ChatGPT'));return L.length>1?`<span class="abto">${L.join('')}</span>`:L.join('')};
 function borteFelt(){
   const g=sistePause();if(!g||abSett===g[1])return'';const[a,b]=g,P=aiPros(a,b),ferdig=P.filter(p=>!ais.some(x=>x.a+x.id===p.id&&Date.now()-x.t<12e4)),sum=add(P.map(p=>p.m));if(!ferdig.length||sum<5)return'';
-  const s=Math.max(a,Math.min(...P.map(p=>p.R[0]))-3e5),hv=P.every(p=>p.a==='x')?'Codex':P.some(p=>p.a==='x')?'Claude Code and Codex':'Claude Code',ulik=key(a)!==key(b);
-  return`<section>${hdr(`${hv} worked for ${dur(sum)} while you were away`,`You left the PC at ${klok(a)}${ulik?' '+lav(near(-until(key(a)))):''} and came back at ${klok(b)}`,`<button class="bt" data-do="ablukk" data-id="${b}">Close</button>`)}${baner(P.slice(0,6).map(p=>[ico(p.a==='c'?'Claude':'ChatGPT'),aiNavn(p.w),ferdig.includes(p)?`Stopped ${klok(p.sist)}`:'<span class="ainaa">Working now</span>',aiBit(p),dur(p.m)]),s,b)}</section>`;
+  const s=Math.max(a,Math.min(...P.map(p=>p.R[0]))-3e5),alleA=new Set(P.flatMap(p=>[...p.A])),hv=alleA.size>1?'Claude Code and Codex':alleA.has('x')?'Codex':'Claude Code',ulik=key(a)!==key(b);
+  return`<section>${hdr(`${hv} worked for ${dur(sum)} while you were away`,`You left the PC at ${klok(a)}${ulik?' '+lav(near(-until(key(a)))):''} and came back at ${klok(b)}`,`<button class="bt" data-do="ablukk" data-id="${b}">Close</button>`)}${baner(P.slice(0,6).map(p=>[aiIkoner(p.A),aiNavn(p.w),ferdig.includes(p)?`Stopped ${klok(p.sist)}`:'<span class="ainaa">Working now</span>',aiBit(p),dur(p.m)]),s,b)}</section>`;
 }
 /* ---------- Når du bygger noe ---------- */
 // Prosjektet Claude Code eller Codex arbeidet med de siste ti minuttene, mens du selv er ved PC-en. Et spill går foran.
@@ -71,9 +72,11 @@ function borteFelt(){
 function byggFelt(){
   if(!store.pc?.length&&!demo||aapentSpill())return'';const nå=Date.now(),R=x=>AINAA?.L?.find(r=>r.id===x.a+x.id),x=ais.find(x=>nå-x.t<6e5&&store.days[key(x.t)]?.ak?.[x.a+x.id]&&(aiSiste(x.a+x.id,x.t)>=AIMINST||R(x)&&aiKol(R(x))==='vent'));if(!x)return'';
   const P=store.pc||[],B=P.at(-1);if(!B||nå-B[1]>6e5)return'';const w=store.days[key(x.t)].ak[x.a+x.id][1],s=Math.max(B[0],+dayAt(0)),id=x.a+x.id,hv=x.a==='c'?'Claude Code':'Codex',L=aiPros(+dayAt(0),nå).filter(p=>p.w===w),p=L[0];if(!p)return'';
-  const alt=aiProsjekter(Math.max(0,age()),0,aiAlleOkter()).find(q=>q.w===w)?.m||p.m,a=Math.min(s,Math.max(p.R[0],s-36e5)),arb=nå-x.t<12e4,q=farge(w||'No folder'),t0=+dayAt(0),D=bnSamle(zbStykker(0).map(z=>({n:z.n,s:t0+z.a*1e3,e:t0+z.b*1e3,m:z.m})).filter(z=>z.e>a).map(z=>z.s<a?{...z,m:z.m*(z.e-a)/(z.e-z.s),s:a}:z),a,nå),KR=aiKorte(w),KS=aiSlaa(KR,3e5),kort=add(aiSlaa(KR,0).map(z=>z[1]-z[0]))/6e4,r=R(x),kol=r?aiKol(r):'',nO=new Set(aiAlleOkter().filter(o=>o.w===w&&key(o.e)===key(nå)).map(o=>o.id)).size;
+  const alt=aiProsjekter(Math.max(0,age()),0,aiAlleOkter()).find(q=>q.w===w)?.m||p.m,a=Math.min(s,Math.max(p.R[0],s-36e5)),arb=nå-x.t<12e4,q=x.a==='c'?'var(--bygc)':'var(--bygx)',t0=+dayAt(0),D=bnSamle(zbStykker(0).map(z=>({n:z.n,s:t0+z.a*1e3,e:t0+z.b*1e3,m:z.m})).filter(z=>z.e>a).map(z=>z.s<a?{...z,m:z.m*(z.e-a)/(z.e-z.s),s:a}:z),a,nå),KR=aiKorte(w),KS=aiSlaa(KR,3e5),kort=add(aiSlaa(KR,0).map(z=>z[1]-z[0]))/6e4,r=R(x),kol=r?aiKol(r):'',nO=new Set(aiAlleOkter().filter(o=>o.w===w&&key(o.e)===key(nå)).map(o=>o.id)).size;
   const lange=aiBit(p,q).filter(z=>!KS.some(k=>k[0]<=z[0]&&k[1]>=z[1])),mine=lange.filter(z=>z[1]>a).map(z=>[Math.max(a,z[0]),...z.slice(1)]),st=kol==='jobb'||!kol&&arb?'is working':kol?aiStatT(r,kol).replace(/^./,c=>c.toLowerCase()):`was last active ${klok(x.t)}`;
-  return`<section class="hs"><div class="he lav byg" style="--t:${q}">${ic('folder-open')}<div><p class="over">${st==='is working'?'<i class="gaar"></i>':''}${hv} ${st}</p><h2>${aiNavn(w)}</h2><div class="byt"><span><b>${dur(p.m)}</b>${hv} worked today</span>${Math.round(alt)>Math.round(p.m)?`<span><b>${dur(alt)}</b>In all</span>`:''}</div>${own?`<div class="hk"><button class="bt hvit" data-do="bygmappe" data-id="${id}">${ic('folder-open')}Open the folder</button><button class="bt hvit" data-do="ainy" data-id="${id}">${ic('plus')}New session</button></div>`:''}</div></div>${nå-a>=6e5?baner([[ico(x.a==='c'?'Claude':'ChatGPT'),hv,fl(Math.max(1,nO),'session'),mine,dur(add(lange.map(z=>z[1]-z[0]))/6e4)],...(KR.length?[['<span class="app byu">'+ic('timer')+'</span>','Short runs',KR.length+' today',KR.filter(z=>z[1]>a).map(([s,e])=>[Math.max(a,s),e,'var(--ga)','',`${klok(s)}\t${dur((e-s)/6e4)}`]),dur(kort)]]:[]),['<span class="app byu">'+ic('monitor')+'</span>','You at the PC',D.length?fl(new Set(D.flatMap(z=>[...z.P.keys()])).size,'program'):'&nbsp;',bnBlokker(D),dur((nå-s)/6e4)]],a,nå)+bnUnder(D):''}</section>`;
+  // Går det flere økter, eller er loggen til denne borte, åpnes AI-siden på Now.
+  const flere=(AINAA?.L||[]).filter(r=>!ayFast(r)&&['jobb','vent'].includes(aiKol(r))).length>1,gaar=st==='is working',naa=r&&gaar?aiGjorNaa(r.naa):'',iAlt=Math.round(alt)>Math.round(p.m);
+  return`<section class="hs"><div class="he lav byg">${ayLogo(x.a)}<div><p class="over">${ayLogo(x.a)}${hv} ${st}${gaar?'<i class="gaar"></i>':''}</p><h2>${aiNavn(w)}</h2>${naa?`<p class="bygn el">${naa}</p>`:''}<p class="bygt"><b>${dur(p.m)}</b> today${iAlt?`<span>${dur(alt)} in all</span>`:''}</p>${own?`<div class="hk"><button class="bt bk" data-do="bygokt" data-id="${flere||!r?'':id}">${ic('arrow-right')}${flere?'Go to sessions':'Go to session'}</button><button class="bt ikon" data-do="aimer" data-id="${id}" aria-label="More" title="More">${ic('ellipsis')}</button></div>`:''}</div></div>${nå-a>=6e5?baner([[ico(x.a==='c'?'Claude':'ChatGPT'),hv,fl(Math.max(1,nO),'session'),mine,dur(add(lange.map(z=>z[1]-z[0]))/6e4)],...(KR.length?[['<span class="app byu">'+ic('timer')+'</span>','Short runs',KR.length+' today',KR.filter(z=>z[1]>a).map(([s,e])=>[Math.max(a,s),e,'var(--ga)','',`${klok(s)}\t${dur((e-s)/6e4)}`]),dur(kort)]]:[]),['<span class="app byu">'+ic('monitor')+'</span>','You at the PC',D.length?fl(new Set(D.flatMap(z=>[...z.P.keys()])).size,'program'):'&nbsp;',bnBlokker(D),dur((nå-s)/6e4)]],a,nå)+bnUnder(D):''}</section>`;
 }
 /* ---------- Runde dager ---------- */
 let rdSett='';try{rdSett=localStorage.getItem('altmulig-runddag')||''}catch{}
@@ -82,4 +85,6 @@ function rundFelt(){
   const x=medNavn(L[0][0]),S=gameSess().filter(s=>s.m>=1).length,D=Array.from({length:n},(_,k)=>k).filter(k=>mins(k,'c:Spill')>=1).length,T=[[yTimer(span(a,1,'c:Spill')+iDag('c:Spill')),'played'],[nf(S),S===1?'session':'sessions'],[fl(D,'day'),'with a game'],[fl(streak()[1],'day'),'your longest streak']].filter(([v])=>!/^[01]( |$)/.test(v)||/ min$/.test(v));VIST.set(x.id,x);
   return`<section class="hs rnd">${hdr(`Day ${nf(n)} with MAYA`,`Everything since ${fmt(dayAt(a),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`,`<button class="bt ikon" data-do="rdlukk" data-id="${n}" aria-label="Close" title="Close">${ic('x')}</button>`)}<div class="he lav ${hodeSpill()?'uflt':''}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${!hodeSpill()&&spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:''}<div class="byt">${T.map(([v,t])=>`<span><b>${v}</b>${t}</span>`).join('')}</div></div></section>`;
 }
-const DNDO={planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},bygmappe:id=>aiGjor(id,'mappe'),ablukk:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}draw()},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};
+// Dagen står lenger nede på siden, så den rulles fram. Ellers ser det ut som om knappen ikke gjør noe.
+const dagFram=()=>{const e=document.querySelector('.dgr'),m=$('main');if(e)m.scrollTo({top:m.scrollTop+e.getBoundingClientRect().top-m.getBoundingClientRect().top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},kveldvis:()=>{DO.dagv(key(dayAt(1)));dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},bygokt:id=>{if(id)location.hash='ai/'+id;else AISDO.aifane('ainaa')},ablukk:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}draw()},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};

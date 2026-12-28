@@ -1,0 +1,91 @@
+/* Spilleliste under Music, og knappene for å starte og legge til en sang. Settes inn foran start.js av build.py. */
+// store.lister=[{id, n: navn, s: [[sang, artist, album, sekunder]], sp: lista i Spotify, spn: sangene da den ble kopiert dit}]. Listene lages i MAYA, og hentes aldri fra Spotify.
+// Avspillingen ligger i sangko.js i hovedprogrammet. Den åpner sangene i Spotify og går videre i lista når en sang er ferdig, bare når ingen spill er foran.
+const LSTMAKS=1000,LSTVIS=60;let LSTS={s:''},lstT=0,lstSist='',lstDra=null;
+const lstHer=()=>{const m=page==='musikk'&&/^#musikk\/\/([a-z0-9]{1,20})$/.exec(location.hash);return m&&(store.lister||[]).find(l=>l.id===m[1])||null},lstAdr=l=>'#musikk//'+l.id;
+const lstKan=()=>!!own&&!demo,lstLik=(a,b)=>sjNokkel(a[1])===sjNokkel(b[1])&&likN(a[0])===likN(b[0]),lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
+function renskLister(s){
+  if(s.lister===undefined)return;if(!Array.isArray(s.lister)){delete s.lister;return}const sett=new Set;
+  s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]).slice(0,LSTMAKS).map(x=>[x[0],x[1],typeof x[2]==='string'?x[2]:'',x[3]>0?+x[3]:0]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
+}
+// Raden til en sang slik den lagres i en liste. Lengden er kjent når du har hørt den.
+const lstRad=x=>{const t=x.t,a=x.a,s=(store.lytt||[]).find(q=>q[0]===t&&q[1]===a);return[t,a,x.al||s?.[3]||'',x.d||s?.[2]||0]};
+/* ---------- Knappene på hver sang ---------- */
+// Ligger ytterst til høyre ved navnet, og vises når du peker på raden eller går dit med tastaturet.
+const lstKn=x=>{if(!x.a||!x.t)return'';const d=esc(JSON.stringify([x.t,x.a,x.al||'']));return`<span class="lstk">${lstKan()?`<button data-do="lstsang" data-id="${d}" aria-label="Play ${esc(x.t)}" title="Play">${ic('play')}</button>`:''}<button data-do="lstpluss" data-id="${d}" aria-label="Add ${esc(x.t)} to a playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button></span>`};
+// Mange på en gang: albumet, stunden eller listen over sangene til en artist. Sangene hentes først når du trykker.
+const LSTMANGE=new Map,lstAlle=(id,L)=>{LSTMANGE.set(id,L);return`<button class="bt" data-do="lstalle" data-id="${esc(id)}" aria-haspopup="menu">${ic('plus')}Add all to playlist</button>`};
+function lstTil(l,S){
+  const nye=S.filter((x,i)=>!l.s.some(q=>lstLik(q,x))&&S.findIndex(q=>lstLik(q,x))===i).slice(0,LSTMAKS-l.s.length);if(!nye.length)return say(l.s.length>=LSTMAKS?`${l.n} is full.`:S.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);
+  const før=l.s;l.s=[...før,...nye];l.at=Date.now();undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q)q.s=før};save();if(page==='musikk')draw();say(`${nye.length===1?nye[0][0]:fl(nye.length,'song')} added to ${l.n}.`,true);
+}
+function lstMeny(S){
+  const r=trykket?.getBoundingClientRect?.();if(!S.length||venterPåFil())return;const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));
+  meny([...L.map(l=>['list',l.n,()=>lstTil(l,S),{h:String(l.s.length)}]),...(L.length?[null]:[]),['plus','New playlist',()=>lstNy(S)]],r?.left??200,(r?.bottom??200)+6);
+}
+function lstNy(S=[],l=null){
+  if(venterPåFil())return;skjema(l?'Rename playlist':'New playlist',`<label><input class="in" id="lstn" maxlength="60" autocomplete="off" placeholder="Name" aria-label="Name" required value="${esc(l?.n||'')}"></label>`,l?'Save':'Create',()=>{
+    const n=$('lstn').value.trim();if(!n)return;$('dlg').close();if(l){l.n=n;save();return draw()}
+    const ny={id:Date.now().toString(36),n,s:[],at:Date.now()};store.lister=[...(store.lister||[]),ny];if(S.length)lstTil(ny,S);else save();if(page==='musikk'&&!S.length)location.hash=lstAdr(ny).slice(1);else draw()});
+}
+/* ---------- Avspillingen ---------- */
+const LSTORD={trykk:s=>`Spotify opened ${s.t}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t} was not found on Spotify.`,nett:()=>'Couldn’t look up the song. Try again in a moment.',spill:()=>'Songs can’t be started while a game is in front.'};
+async function lstSjekk(){
+  clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;
+  if(s.s==='finner'&&før.s!=='finner'&&s.n===1)say(`Finding ${s.t} …`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(før.s==='finner'&&s.s==='aapnet'&&s.n===1)say('');
+  if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);
+  if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:300);
+}
+const lstGaar=()=>['finner','aapnet'].includes(LSTS.s)||LSTS.s==='spiller'&&LSTS.n>1;
+async function lstSpill(S,i=0,id=''){
+  if(!lstKan())return;if(playing())return say(LSTORD.spill());try{LSTS={s:'',i:-1};if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,3)),i,id}),'utf8')===false)say(LSTORD.spill());lstT=setTimeout(lstSjekk,150)}catch(e){say('Couldn’t start the song: '+grunn(e))}
+}
+const lstId=()=>{const b=trykket?.closest?.('[data-l]')?.dataset.l;return b&&(store.lister||[]).find(l=>l.id===b)||lstHer()};
+/* ---------- Sidene ---------- */
+const lstBilde=(l,c='')=>{const M=[],N=new Set;for(const x of l.s){const k=sjNokkel(x[1])+'\n'+likN(x[2]);if(!N.has(k)&&N.add(k))M.push(x);if(M.length===4)break}const V=M.length<4?M.slice(0,1):M;return`<span class="lstb n${V.length} ${c}">${V.length?V.map(x=>omsl(x[1],x[2],'stor')).join(''):ic('music')}</span>`};
+const lstUnder=l=>[fl(l.s.length,'song'),lstTid(l.s)].filter(Boolean).join(', ');
+function lstFane(){
+  const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0)),ny=`<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button>`;
+  if(!L.length)return`<section>${tomSide('list','No playlists yet','Make one here, and play it from here.',ny)}</section>`;
+  return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstKan()&&l.s.length?`<button class="lstp" data-do="lstspill" aria-label="Play ${esc(l.n)}" title="Play">${ic('play')}</button>`:''}</div>`).join('')}</div></section>`;
+}
+function listeside(l){
+  const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),endret=l.sp&&l.spn!==lstMerke(l.s),f=l.s[0]?artFarge(sjNokkel(l.s[0][1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);
+  const under=[esc(lstUnder(l)),'Made in MAYA'].join('<i>·</i>'),kn=`<div class="lstkn">${l.s.length&&kan?gaar?`<button class="bt bk" data-do="lststopp">${ic('square')}Stop playlist</button>`:`<button class="bt bk" data-do="lstspill">${ic('play')}Play</button>`:''}<button class="bt" data-do="lstflere">${ic('plus')}Add songs</button><button class="bt ikon" data-do="lstmer" aria-label="More" title="More" aria-haspopup="menu">${ic('ellipsis')}</button></div>`;
+  return[esc(l.n),'','',muTopp(f,lstBilde(l,'stor'),'Playlist',l.n,under,kn,'lsth')+(endret?`<section class="mqa"><span>The copy in Spotify is older than this list.</span><button class="bt" data-do="lstkopi">Copy again</button></section>`:'')+
+    `<section>${l.s.length?`<ol class="mql lstl">${vis.map((x,i)=>{const s={t:x[0],a:x[1],al:x[2]},naa=MUS&&sangNaa(x[1],x[0]);return`<li data-lst="${i}" class="${naa?'naa':''}"><button class="lstd" data-lstd="${i}" data-do="lstflytt" data-id="${i}" aria-label="Move ${esc(x[0])}" title="Drag to move">${ic('grip-vertical')}</button><em>${naa&&MUS.s==='spiller'?'<span class="snnaa"><i></i><i></i><i></i></span>':i+1}</em>${omsl(x[1],x[2])}<div>${sangL(s,kan?`<button data-do="lstfra" data-id="${i}" aria-label="Play from ${esc(x[0])}" title="Play from here">${ic('play')}</button>`:'')}<small>${artLenke(x[1])}</small></div><span class="m lstal el">${albL(x[1],x[2])}</span><span class="m sndt">${x[3]?musKlokke(x[3]):''}</span><button class="bt ikon lstx" data-do="lstbort" data-id="${i}" aria-label="Remove ${esc(x[0])}" title="Remove">${ic('x')}</button></li>`}).join('')}</ol>${msMer(vis.length,l.s.length)}`:empty('No songs in it yet.')}</section>`];
+}
+/* ---------- Legg til flere ---------- */
+function lstVelger(l){
+  if(venterPåFil())return;const A=msSum(msAlle()).S.filter(s=>s.a&&!l.s.some(q=>lstLik(q,[s.t,s.a]))),V=new Map;
+  skjema(`Add to ${esc(l.n)}`,`<label class="sfl">${ic('search')}<input class="in" id="lstq" type="search" placeholder="Search your songs" aria-label="Search your songs" autocomplete="off" maxlength="60"></label><div class="lstv" id="lstv"></div>`,'Add',()=>{if(!V.size)return;$('dlg').close();lstTil(l,[...V.values()])});
+  const k=$('dlg').querySelector('.end .bk'),tegn=()=>{const q=$('lstq').value.trim().toLowerCase(),L=A.map((s,i)=>[s,i]).filter(([s])=>!q||[s.t,s.a,s.al].some(t=>String(t||'').toLowerCase().includes(q))).slice(0,80);$('lstv').innerHTML=L.length?L.map(([s,i])=>`<label><input type="checkbox" data-i="${i}" ${V.has(i)?'checked':''}>${omsl(s.a,s.al)}<span><b class="el">${esc(s.t)}</b><small class="el">${esc(s.a)}</small></span></label>`).join(''):empty(A.length?'Nothing found.':'You have not heard any other songs yet.');settAlbum();k.disabled=!V.size;k.textContent=V.size?`Add ${fl(V.size,'song')}`:'Add'};
+  $('lstq').oninput=tegn;$('lstv').onchange=e=>{const i=+e.target.dataset.i;if(e.target.checked)V.set(i,lstRad(A[i]));else V.delete(i);k.disabled=!V.size;k.textContent=V.size?`Add ${fl(V.size,'song')}`:'Add'};tegn();
+}
+/* ---------- Hele lista i Spotify, så den går videre også mens du spiller ---------- */
+function lstKoble(l){
+  if(venterPåFil())return;skjema('Keep it playing in games',`<ol class="lsts"><li><span>Copy the songs</span><button type="button" class="bt" id="lstc">${ic('copy')}Copy ${fl(l.s.length,'song')}</button></li><li><span>Open ${l.sp?'the playlist in Spotify, empty it,':'a new, empty playlist in Spotify'} and press Ctrl + V in it</span></li><li><span>In Spotify, choose Share, then Copy link to playlist, and paste it here</span><input class="in" id="lsto" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/playlist/…" aria-label="Link to the playlist" value="${l.sp?'https://open.spotify.com/playlist/'+l.sp:''}"></li></ol>`,'Save',()=>{
+    const v=$('lsto').value.trim(),m=/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)([A-Za-z0-9]{22})(?:\?.*)?$/.exec(v);if(v&&!m){$('lsto').setCustomValidity('This is not a link to a Spotify playlist.');$('lsto').reportValidity();return}
+    if(m){l.sp=m[1];l.spn=kopiert||l.spn||lstMerke(l.s)}else{delete l.sp;delete l.spn}$('dlg').close();save();draw();say(m?`Play now starts ${l.n} in Spotify.`:'The link is removed.')});
+  let kopiert='';$('lsto').oninput=()=>$('lsto').setCustomValidity('');
+  $('lstc').onclick=async()=>{
+    const b=$('lstc'),S=l.s.map(x=>x.slice(0,3));b.disabled=true;let I=[],mangler=0;try{I=JSON.parse(await desk.fs.readFile('sanglenker:'+JSON.stringify(S),'utf8'));for(let i=0;i<S.length;i++){if(!b.isConnected)return;if(I[i]===null){b.textContent=`Finding ${i+1} of ${S.length}`;I[i]=await desk.fs.readFile('sanglenke:'+JSON.stringify(S[i]),'utf8')}if(!I[i])mangler++}
+      const U=I.filter(Boolean).map(i=>'https://open.spotify.com/track/'+i);if(!U.length){b.textContent='None were found on Spotify';return}await navigator.clipboard.writeText(U.join('\n'));kopiert=lstMerke(l.s);if(!b.isConnected)return;b.innerHTML=`${ic('check')}Copied ${fl(U.length,'song')}${mangler?`, ${mangler} not found`:''}`}
+    catch{if(b.isConnected)b.textContent='Couldn’t copy. Try again'}finally{b.disabled=false}};
+}
+/* ---------- Flytt en sang ---------- */
+function lstFlytt(l,fra,til){if(til<0||til>=l.s.length||fra===til)return;const S=[...l.s];S.splice(til,0,...S.splice(fra,1));l.s=S;save();draw()}
+const lstMaal=y=>{const R=[...document.querySelectorAll('.lstl>li')];let i=R.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.y+b.height/2});if(i<0)i=R.length;return{R,i}};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-lstd]');if(!b||e.button||!lstHer()||venterPåFil())return;lstDra={fra:+b.dataset.lstd,y:e.clientY,i:null};b.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!lstDra||lstDra.i===null&&Math.abs(e.clientY-lstDra.y)<5)return;const{R,i}=lstMaal(e.clientY);lstDra.i=i;R.forEach((r,j)=>{r.classList.toggle('dras',j===lstDra.fra);r.classList.toggle('her',j===i);r.classList.toggle('sist',i===R.length&&j===i-1)})});
+const lstSlipp=e=>{const d=lstDra;lstDra=null;if(!d||d.i===null)return;for(const r of document.querySelectorAll('.lstl>li'))r.classList.remove('dras','her','sist');lstSist=d.fra;setTimeout(()=>lstSist='',0);const l=lstHer();if(l&&e.type==='pointerup')lstFlytt(l,d.fra,d.i>d.fra?d.i-1:d.i)};
+document.addEventListener('pointerup',lstSlipp);document.addEventListener('pointercancel',lstSlipp);
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-lstd]'),l=b&&lstHer(),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!l||!d||venterPåFil()||$('smeny'))return;e.preventDefault();const i=+b.dataset.lstd;lstFlytt(l,i,i+d);document.querySelector(`[data-lstd="${Math.max(0,Math.min(l.s.length-1,i+d))}"]`)?.focus()});
+
+const lstLes=t=>{try{const x=JSON.parse(t);return helSang(x)?lstRad({t:x[0],a:x[1],al:x[2]}):null}catch{return null}};
+const LSTDO={lstny:()=>lstNy(),lstsang:t=>{const x=lstLes(t);if(x)lstSpill([x])},lstpluss:t=>{const x=lstLes(t);if(x)lstMeny([x])},lstnaa:()=>{if(MUS?.t&&MUS.a)lstMeny([lstRad({t:lyRen(MUS.t),a:lyRen(MUS.a),d:Math.round(MUS.d)||0})])},lstalle:id=>{const L=LSTMANGE.get(id);if(L)lstMeny(L().filter(x=>x.t&&x.a).map(lstRad))},
+  lstspill:async()=>{const l=lstId();if(!l?.s.length)return;if(playing())return say(LSTORD.spill());if(!l.sp)return lstSpill(l.s,0,l.id);try{if(await desk.fs.writeFile('spotifyliste:',l.sp,'utf8')===false)say(LSTORD.spill())}catch(e){say('Couldn’t open the playlist: '+grunn(e))}},
+  lstfra:i=>{const l=lstHer();if(l?.s[+i])lstSpill(l.s,+i,l.id)},lststopp:()=>desk.fs.writeFile('sangko:','','utf8').then(lstSjekk).catch(()=>{}),lstkopi:()=>{const l=lstHer();if(l)lstKoble(l)},lstflere:()=>{const l=lstHer();if(l)lstVelger(l)},
+  lstmer:()=>{const l=lstHer(),r=trykket.getBoundingClientRect();if(l)meny([['pencil','Rename',()=>lstNy([],l)],...(l.s.length&&lstKan()?[['gamepad-2','Keep it playing in games',()=>lstKoble(l)]]:[]),['trash','Delete playlist',()=>{const i=store.lister.indexOf(l);if(i<0||venterPåFil())return;store.lister.splice(i,1);undone=()=>store.lister.splice(i,0,l);save();muFane='mulister';location.hash='musikk';draw();say(`${l.n} is deleted.`,true)}]],r.left,r.bottom+6)},
+  lstflytt:i=>{const l=lstHer();if(!l||lstSist!=='')return;i=+i;const r=trykket.getBoundingClientRect();meny([...(i?[['arrow-up','Move up',()=>lstFlytt(l,i,i-1)],['arrow-up','Move to the top',()=>lstFlytt(l,i,0)]]:[]),...(i<l.s.length-1?[['arrow-down','Move down',()=>lstFlytt(l,i,i+1)],['arrow-down','Move to the end',()=>lstFlytt(l,i,l.s.length-1)]]:[])],r.left,r.bottom+6)},
+  lstbort:i=>{const l=lstHer(),x=l?.s[+i];if(!x)return;const før=l.s;l.s=før.filter((_,j)=>j!==+i);undone=()=>{l.s=før};save();draw();say(`${x[0]} is removed from ${l.n}.`,true)}};
