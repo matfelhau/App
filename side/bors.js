@@ -8,7 +8,7 @@ const bsHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Med den nye regelen svinger prisen hele tiden, så den sjekkes også innimellom.
 const bsPrøver=(a,b)=>{const n=Math.max(4,Math.min(24,Math.round((b-a)/18e5)));return Array.from({length:n-1},(_,i)=>a+(b-a)*(i+1)/n)};
 function bsLys(K,g){
-  const S=store.sess.filter(x=>x.n===g),B=new Map,bane=k=>{if(!B.has(k))B.set(k,{p:prisBane(K,g,k,S),m:dagBit(g,k,S)});return B.get(k)};
+  const S=store.sess.filter(x=>x.n===g),B=new Map,bane=k=>{if(!B.has(k))B.set(k,{p:prisBane(K,g,k,S,true),m:dagBit(g,k,S,true)});return B.get(k)};
   return(t0,t1)=>{const k=key(t0),b=bane(k),nå=Date.now(),slutt=Math.min(t1,nå),T=[t0,...S.filter(x=>x.e>t0&&x.s<slutt).flatMap(x=>[x.s,x.e]).filter(t=>t>t0&&t<slutt),...nyKurs(k)?bsPrøver(t0,slutt):[],slutt],P=T.map(b.p);if(t1>=nå)P[P.length-1]=naa(K,g);
     return{t0,t1,o:P[0],c:P.at(-1),h:Math.max(...P),l:Math.min(...P),m:Math.max(0,b.m(slutt)-b.m(t0))}};
 }
@@ -28,6 +28,8 @@ function bsRegn(K,g,R){
   const nå=Date.now(),f=bsLys(K,g),første=+dayAt(K.get(g).length-1);if(R.type!=='a')return R.L.map(([a,b])=>a>nå||b<=første?null:f(a,b));
   return R.L.map(([a,b])=>{const D=[];for(let k=key(a);+from(k)<b&&+from(k)<=nå;k=pluss(k,1))if(+from(k)>=første)D.push(f(+from(k),+from(pluss(k,1))));return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null});
 }
+// Tallet på aksen skjules når lappen med prisen nå ligger oppå det.
+const bsBak=(a,p)=>Math.abs(a-p)<7.5?' bak':'';
 const bsSkala=(lo,hi)=>{const v=hi-lo,st=[.05,.1,.2,.5,1,2,5,10,20,25,50,100,200,500].find(s=>(v+s*.3)/s<=4)||myTrinn((v)/3.7),A=Math.floor((lo-st*.1)/st)*st;return[st,A,Math.max(A+st*2,Math.ceil((hi+st*.1)/st)*st)]};
 // Navnene under grafen. Høyst seks, og aldri to like etter hverandre.
 function bsMerker(R){
@@ -41,7 +43,7 @@ function bsGraf(K,g,R,V){
   const felt=V.map((x,i)=>{if(!x)return'';const D=new Map;for(const[t,,a,q]of H)if(t>=x.t0&&t<x.t1){const s=a<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(a);o.v+=Math.abs(a)*q;D.set(s,o)}
     const k=key(x.t0),tip=R.type==='m'?prisHvorfor(K,g,k):`${bsNaar(R,x)}\nPrice\t${ett(x.o)} to ${ett(x.c)}${x.m>=1?`\n${catOf(g)==='Spill'?'Played':'Used'}\t${dur(x.m)}`:''}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`,dag=R.type==='m';
     return`<${dag?`button data-do="ukokt" data-id="${k}"`:`div role="img" tabindex="${n>60?-1:0}"`} class="col" style="left:${nf2((i+.5)*w)}%;width:${nf2(w)}%" data-tip="${esc(tip)}">${x.m>=1?`<i class="bsm ${x.c<x.o-1e-9?'n':'o'}" style="height:${nf2(Math.max(3,x.m/mest*38))}px"></i>`:''}${[...D].map(([s],j)=>`<i class="hpk ${s==='You sold'?'s':'b'}" style="top:calc(${nf2(y(x.l))}% + ${12+j*11}px)"></i>`).join('')}</${dag?'button':'div'}>`}).join('');
-  return`<div class="bsg${strek?` blj ${Q.at(-1)[1]<Q[0][1]?'n':''}`:''}" id="bsg" ${bsFri?'data-fri="1"':''} style="--n:${n}">${Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lys}</svg><div class="bsl ${p<(E[0]?.o??p)?'n':''}" style="top:${nf2(y(p))}%">${strek?`<i style="left:${nf2(Q.at(-1)[0])}%"></i>`:''}<b>${ett(p)}</b></div>${felt}${bsMerker(R)}</div>`;
+  return`<div class="bsg${strek?` blj ${Q.at(-1)[1]<Q[0][1]?'n':''}`:''}" id="bsg" ${bsFri?'data-fri="1"':''} style="--n:${n}">${Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl${bsBak(y(A+i*st),y(p))}" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lys}</svg><div class="bsl ${p<(E[0]?.o??p)?'n':''}" style="top:${nf2(y(p))}%">${strek?`<i style="left:${nf2(Q.at(-1)[0])}%"></i>`:''}<b>${ett(p)}</b></div>${felt}${bsMerker(R)}</div>`;
 }
 /* ---------- To spill i samme kurs ---------- */
 function bsTo(K,g,h,R){
@@ -54,7 +56,7 @@ function bsTo(K,g,h,R){
 const bsVindu=n=>bsFri?{a:Math.min(n-1,bsFri.a),b:Math.min(n-1,bsFri.b)}:{a:Math.min(n-1,{x:0,f:0,h:0,d:0,w:6,m:29,a:n-1}[bsV]),b:0};
 function bsStripe(K,g){
   const P=K.get(g),n=P.length;if(n<8)return'';const{a,b}=bsVindu(n),lo=Math.min(...P),h=Math.max(...P)-lo||1,ut=Math.max(1,Math.ceil(n/240)),L=[];for(let i=n-1;i>=0;i-=ut)L.unshift(i);if(L[0])L.unshift(0);
-  return`<div class="bss" id="bss"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L${L.map(i=>`${nf2(i/(n-1)*100)} ${nf2(92-(P[i]-lo)/h*78)}`).join('L')}L100 100Z"/></svg><div class="bsw" id="bsw" tabindex="0" role="slider" aria-label="Days in the graph. Move with the arrow keys, and hold Shift to change the length" aria-valuemin="0" aria-valuemax="${n-1}" aria-valuenow="${n-1-b}" aria-valuetext="${pspenn(key(dayAt(a)),key(dayAt(b)))}" style="left:${nf2((n-1-a)/n*100)}%;width:${nf2((a-b+1)/n*100)}%"><i data-kant="v"></i><i data-kant="h"></i></div></div><p class="m bsst"><span>${near(n-1)}</span>${bsFri?`<span id="bsu">${pspenn(key(dayAt(a)),key(dayAt(b)))}</span>`:''}<span>Today</span></p>`;
+  return`<div class="bss" id="bss"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L${L.map(i=>`${nf2(i/(n-1)*100)} ${nf2(92-(P[i]-lo)/h*78)}`).join('L')}L100 100Z"/></svg><div class="bsw" id="bsw" tabindex="0" role="slider" aria-label="Days in the graph. Move with the arrow keys, and hold Shift to change the length" aria-valuemin="0" aria-valuemax="${n-1}" aria-valuenow="${n-1-b}" aria-valuetext="${pspenn(key(dayAt(a)),key(dayAt(b)))}" style="left:min(${nf2((n-1-a)/n*100)}%,100% - 14px);width:${nf2((a-b+1)/n*100)}%"><i data-kant="v"></i><i data-kant="h"></i></div></div><p class="m bsst"><span>${near(n-1)}</span>${bsFri?`<span id="bsu">${pspenn(key(dayAt(a)),key(dayAt(b)))}</span>`:''}<span>Today</span></p>`;
 }
 const bsFelt=(K,g)=>{if(blPaa())return blGraf(K,g)+(førsteDag(K,g)?'':bsStripe(K,g));const R=bsRom(K,g);return(bsMed&&K.has(bsMed)&&bsMed!==g&&!førsteDag(K,g)&&bsTo(K,g,bsMed,R)||bsGraf(K,g,R,bsRegn(K,g,R)))+(førsteDag(K,g)?'':bsStripe(K,g))};
 function bsTil(a,b){const n=kurser().get(aksje)?.length||1;b=Math.max(0,Math.min(n-1,b));a=Math.max(b,Math.min(n-1,a));bsFri={a,b};const e=$('bsfelt');if(!e)return;e.innerHTML=bsFelt(kurser(),aksje);for(const x of document.querySelectorAll('[data-do=prvis]'))x.setAttribute('aria-pressed','false')}
