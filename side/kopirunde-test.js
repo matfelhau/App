@@ -16,7 +16,7 @@ function lag(){
   return Object.assign(d,new Function('d','desk','Date',`
     const store=d.store,own=true,loaded=true,demo=false,lagreFeil=false,litenLest=false,addEventListener=()=>{},setInterval=()=>{},clearInterval=()=>{},playing=()=>d.spill,$=()=>({}),FILE='data',DIR='',KOPIER=['/data-kopi.json'];
     const key=t=>new Date(t).toISOString().slice(0,10),from=k=>new Date(k),erObj=x=>x&&typeof x==='object',save=async()=>true,diskKopi=async()=>d.laget=true;
-    let dirty=false,kopiFeil='',diskFeil='';
+    let dirty=false,kopiFeil='';const DK={},dkS=d=>DK[d]??={feil:''},kopiSted=()=>store.diskkopi?[store.diskkopi]:[];
     ${kode}
     return {neste:ksNeste,bytt:()=>ksBytt('kopi','hel'),rens:ksRens}
   `)(d,{fs:disk},class extends Date{static now(){return d.nå}}))
