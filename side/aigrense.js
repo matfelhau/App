@@ -1,15 +1,17 @@
 /* Hvor mye som er igjen av grensene til Claude Code og Codex, ved siden av fanene på AI-siden. Settes inn foran start.js av build.py.
    core.js spør programmene (aigrense:), og de svarer med prosentene de selv viser. Går det ikke, sier vi det, og viser aldri et tall vi har gjettet. */
 // store.aigrense={c|x: {t: når det ble lest, w: [[minutter, brukt i prosent, når den nullstilles, modell]]}} er det siste som ble lest. agSt er hvordan det gikk sist: 'ok'|'ingen'|'ut'|'uten'|'?'.
-const AGN={c:'Claude',x:'Codex'},AGLITE=20,agObj=o=>o&&typeof o==='object'&&!Array.isArray(o);let agSt={},agH={},agHenter=false,agT=0;
+const AGN={c:'Claude',x:'Codex'},AGLITE=20,agObj=o=>o&&typeof o==='object'&&!Array.isArray(o);let agSt={},agH={},agTomt=0,agHenter=false,agT=0;
 const agRen=o=>{const R={};if(agObj(o))for(const k in AGN){const g=o[k];if(!agObj(g)||!Number.isFinite(g.t)||!Array.isArray(g.w))continue;const w=g.w.filter(v=>Array.isArray(v)&&v.slice(0,3).every(n=>Number.isFinite(n)&&n>=0)&&v[1]<=100&&(v[3]===undefined||typeof v[3]==='string')).slice(0,10);if(w.length)R[k]={t:g.t,w}}return R};
 // Et vindu som er nullstilt siden vi leste det, sier ingenting om nå.
 const agVindu=k=>(store.aigrense?.[k]?.w||[]).filter(v=>!v[2]||v[2]>Date.now()),agIgjen=v=>Math.max(0,Math.floor(100-v[1])),agUke=k=>agVindu(k).find(v=>v[0]>=1440&&!v[3]),agKort=k=>agVindu(k).find(v=>v[0]<1440&&!v[3]);
 const agLengde=m=>!m?'in this period':m===10080?'this week':m>=1440?`in ${fl(Math.round(m/1440),'day')}`:`in ${fl(Math.round(m/60),'hour')}`;
 const agNaar=t=>{const n=-until(key(t));return n===0?`today ${klok(t)}`:n===-1?`tomorrow ${klok(t)}`:`${fmt(new Date(t),n>-7?{weekday:'long'}:{day:'numeric',month:'long'})} ${klok(t)}`};
+// Får Claude Code ingen tall, er det gjerne fordi noe har spurt for ofte. Da ventes det lenger og lenger.
+const AGVENT=[3e5,3e5,9e5,36e5];
 async function agHent(naa){
-  if(agHenter||!own||demo||!loaded||playing()||Date.now()-agT<(naa?6e4:3e5))return;agHenter=true;agT=Date.now();if(naa)agTegn();
-  try{const o=JSON.parse(await desk.fs.readFile('aigrense:'));if(o.st==='spill'){agT=0;return}for(const k in AGN){const s=o[k]||{};agSt[k]=String(s.st||'?');agH[k]=String(s.h||'');if(s.st==='ok'){const r=agRen({[k]:{t:o.t,w:s.w}})[k];if(r){store.aigrense={...store.aigrense,[k]:r};dirty=true}else agSt[k]='?'}else if(['uten','ut','ingen'].includes(s.st)&&store.aigrense?.[k]){const{[k]:_,...R}=store.aigrense;store.aigrense=R;dirty=true}}agVarsle()}
+  if(agHenter||!own||demo||!loaded||playing()||Date.now()-agT<(naa?6e4:AGVENT[Math.min(agTomt,3)]))return;agHenter=true;agT=Date.now();if(naa)agTegn();
+  try{const o=JSON.parse(await desk.fs.readFile('aigrense:'));if(o.st==='spill'){agT=0;return}for(const k in AGN){const s=o[k]||{};agSt[k]=String(s.st||'?');agH[k]=String(s.h||'');if(s.st==='ok'){const r=agRen({[k]:{t:o.t,w:s.w}})[k];if(r){store.aigrense={...store.aigrense,[k]:r};dirty=true}else agSt[k]='?'}else if(['uten','ut','ingen'].includes(s.st)&&store.aigrense?.[k]){const{[k]:_,...R}=store.aigrense;store.aigrense=R;dirty=true}}agTomt=agH.c==='tom'?agTomt+1:0;agVarsle()}
   catch{for(const k in AGN){agSt[k]='?';agH[k]='stopp'}}finally{agHenter=false;agTegn()}
 }
 // Én gang for hver uke, når det er lite igjen.
@@ -19,7 +21,7 @@ const AGPR={c:'Claude Code',x:'Codex'},AGHV={inn:p=>`Sign in to ${p} again to se
 const agBrukt=k=>(AINAA?.L||[]).some(r=>r.id[0]===k&&Date.now()-(r.e||r.s)<6048e5),agHvorfor=k=>agBrukt(k)?agSt[k]==='ut'?`Sign in to ${AGPR[k]} to see your limit`:agSt[k]==='?'?(AGHV[agH[k]]||AGHV.tom)(AGPR[k]):'':'';
 function agRad(k){
   const g=store.aigrense?.[k],u=agUke(k),h=agKort(k),hoved=u||h;if(!hoved){const t=agHvorfor(k);return t?agBit(k,'–',100,`${AGN[k]}\n${t}`,`${AGN[k]}. ${t}`).replace('agk ','agk agu '):''}
-  const p=agIgjen(hoved),nul=v=>v[2]?`Resets ${agNaar(v[2])}`:'',tip=[AGN[k],...agVindu(k).flatMap(v=>[`${v[3]?`${v[3]}, ${agLengde(v[0])}`:agLengde(v[0]).replace(/^./,c=>c.toUpperCase())}\t${agIgjen(v)}% left`,...(v[2]&&!v[3]?[`Resets\t${agNaar(v[2])}`]:[])]),`Read\t${agNaar(g.t)}`].join('\n');
+  const p=agIgjen(hoved),nul=v=>v[2]?`Resets ${agNaar(v[2])}`:'',tip=[AGN[k],...agVindu(k).flatMap(v=>[`${v[3]?`${v[3]}, ${agLengde(v[0])}`:agLengde(v[0]).replace(/^in /,'').replace(/^./,c=>c.toUpperCase())}\t${agIgjen(v)}% left`,...(v[2]&&!v[3]?[`Resets\t${agNaar(v[2])}`]:[])]),`Read\t${agNaar(g.t)}`].join('\n');
   return agBit(k,`${p}%`,p,tip,`${AGN[k]}, ${p}% left ${agLengde(hoved[0])}. ${nul(hoved)}`);
 }
 // Ett ikon, prosenten som er igjen, og en strek under. Resten står ved peking, og et trykk leser på nytt.
