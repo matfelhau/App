@@ -53,7 +53,7 @@ function kortSju(x){
 }
 document.addEventListener('focusin',e=>{const q=e.target.matches?.('.ks [data-do=kort]:focus-visible')&&e.target.querySelector('.ksi');if(q){const r=q.getBoundingClientRect();show(q,r.x+r.width/2,r.y)}});
 /* Et nytt kort lyser til du har sett det: to sekunder på skjermen mens MAYA er foran. store.ksett={serie:spill: rammen du har sett} */
-const ksNr=x=>(x.serie||'alle')+':'+x.n;
+const ksNr=x=>(x.serie||'alle')+':'+x.n,ksSlett=(s,S)=>{for(const k in s.ksett||{})if(S.has(k.slice(k.indexOf(':')+1)))delete s.ksett[k]};
 // Første gang settes alt som sett, så rammene du alt har, ikke lyser.
 function kSettStart(){if(!loaded||demo||store.ksett)return;const S={};for(const y of[iAar(),'alle'])for(const x of serieKort(y))if(rang(x.m)!==TOM)S[ksNr(x)]=rang(x.m)[0];store.ksett=S;dirty=true}
 const nyRamme=x=>{const r=rang(x.m);if(r===TOM||!store.ksett||demo||x.serie&&x.serie<iAar())return false;return store.ksett[ksNr(x)]!==r[0]||ksNaa.has(ksNr(x))};

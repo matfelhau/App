@@ -29,7 +29,7 @@ const adKl=(t,n)=>{const d=store.days[key(t)];if(!d||catOf(n)===HIDE)return null
 const adNavn=n=>{const x=medNavn(n);return x?.m||x?.n||n};
 // L er [id, spill, når, 'k'|'o'|'b', sekunder]. En id glemmes aldri, for en disk som var koblet fra, kan komme tilbake med de samme filene.
 function adTell(slag,L){
-  const S=store.klsett||={},gml=new Set(Array.isArray(S[slag])?S[slag]:[]);let nytt=false;for(const[id,n,t,hva,sek]of L)if(!gml.has(id)){nytt=true;gml.add(id);const r=n&&adKl(t,adNavn(n));if(!r)continue;if(hva==='b')r[3]++;else{r[hva==='o'?1:0]++;r[2]+=Math.round(sek)||0;if(hva==='k'&&r[4].length<200)r[4].push(Math.round((t-+from(key(t)))/1e3))}}
+  const S=store.klsett||={},gml=new Set(Array.isArray(S[slag])?S[slag]:[]);let nytt=false;for(const[id,n,t,hva,sek]of L)if(!gml.has(id)){nytt=true;gml.add(id);const r=n&&t>=(store.fra||0)&&adKl(t,adNavn(n));if(!r)continue;if(hva==='b')r[3]++;else{r[hva==='o'?1:0]++;r[2]+=Math.round(sek)||0;if(hva==='k'&&r[4].length<200)r[4].push(Math.round((t-+from(key(t)))/1e3))}}
   if(nytt){S[slag]=[...gml];dirty=true}
 }
 async function adKlipp(){
