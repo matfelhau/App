@@ -40,7 +40,7 @@ function koPek(id){
 }
 function lengdeSkjema(n){
   const x=medNavn(n),L=lengdeFor(x);
-  $('dlg').innerHTML=`<form id="lf"><h2>How long is ${esc(visX(x))}?</h2><p class="m">${x.min>=1?`You have played ${timerT(x.min)}. `:''}A rough guess is fine.</p><label>Hours in total<input class="in" id="lt" inputmode="numeric" maxlength="6" autocomplete="off" value="${L||''}"></label><p class="fm" id="lfe" role="alert" hidden></p><div class="end">${L?'<button type="button" class="bt red" id="lx">Remove the length</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
+  $('dlg').innerHTML=`<form id="lf"><h2>How long is ${esc(visX(x))}?</h2><p class="m">${x.min>=1?`${timerT(x.min)} so far. `:''}A rough guess is fine.</p><label>Hours in total<input class="in" id="lt" inputmode="numeric" maxlength="6" autocomplete="off" value="${L||''}"></label><p class="fm" id="lfe" role="alert" hidden></p><div class="end">${L?'<button type="button" class="bt red" id="lx">Remove the length</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
   const sett=v=>{const gml=store.lengde;store.lengde={...utenNavn(store.lengde,x),...(v?{[fastNavn(x)]:v}:{})};undone=()=>{
     const L=utenNavn(store.lengde,x);
     for(const k of navnene(x))if(Object.hasOwn(gml||{},k))L[k]=gml[k];
@@ -61,12 +61,12 @@ function ventet(x,n){const f=store.koi?.[likt(n)]?.f;if(!f||kjorer(x)||spiltSide
 function istedet(x,n){
   const f=store.koi[likt(n)].f,M=new Map;for(const s of gameSess())if(s.e>f)M.set(s.n,(M.get(s.n)||0)+(s.s>=f?s.m:s.m*(s.e-f)/Math.max(1,s.e-s.s)));
   const L=[...M].filter(([k,m])=>m>=1&&k!==x.m).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  return`<div class="kvg" id="kvg"><b>Played while ${esc(visX(x))} waited</b><p class="m">Since ${fmt(f,{day:'numeric',month:'long'})}, when it became number 1</p>${L.map(([k,m])=>{const y=medNavn(k);return`<div class="kvr">${ico(k)}<span class="el">${esc(vis(k))}</span><i><i style="width:${m/L[0][1]*100}%;background:${spillfarge(k)}"></i></i><b>${dur(m)}</b></div>`}).join('')||'<p class="m">Nothing else either.</p>'}</div>`;
+  return`<div class="kvg" id="kvg"><b>Played while ${esc(visX(x))} waited</b><p class="m">Number 1 since ${fmt(f,{day:'numeric',month:'long'})}</p>${L.map(([k,m])=>{const y=medNavn(k);return`<div class="kvr">${ico(k)}<span class="el">${esc(vis(k))}</span><i><i style="width:${m/L[0][1]*100}%;background:${spillfarge(k)}"></i></i><b>${dur(m)}</b></div>`}).join('')||'<p class="m">Nothing else either.</p>'}</div>`;
 }
 // Spør én gang når et spill har stått i 90 dager uten at du har spilt det. «Keep it» gjelder i 180 dager.
 function venterLenge(K){
   const nå=Date.now(),L=K.filter(x=>{const o=store.koi?.[likt(x.kn)];return o&&nå-o.t>FJERN90&&!(nå-(o.ok||0)<2*FJERN90)&&nå-x.sist>FJERN90&&!kjorer(x)}).sort((a,b)=>store.koi[likt(a.kn)].t-store.koi[likt(b.kn)].t);if(!L.length)return'';const x=L[0],t=store.koi[likt(x.kn)].t;
-  return`<div class="kln2">${spillPynt(x)}<span><b class="el">Still want to play ${esc(visX(x))}?</b><span class="m el">It has been in ${koErL(x.kn)?'Later':'your queue'} since ${fmt(t,{day:'numeric',month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})}</span></span><button class="bt" data-do="kobort" data-id="${esc(x.kn)}">Remove</button><button class="bt" data-do="kobehold" data-id="${esc(x.kn)}">Keep it</button></div>`;
+  return`<div class="kln2">${spillPynt(x)}<span><b class="el">Still want to play ${esc(visX(x))}?</b><span class="m el">${koErL(x.kn)?'In Later':'In your queue'} since ${fmt(t,{day:'numeric',month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})}</span></span><button class="bt" data-do="kobort" data-id="${esc(x.kn)}">Remove</button><button class="bt" data-do="kobehold" data-id="${esc(x.kn)}">Keep it</button></div>`;
 }
 
 /* Flere køer og Always playing. Begge settes med høyreklikk på et spill. */

@@ -1,5 +1,59 @@
 [
  {
+  "v": "0.141.0",
+  "d": "2026-12-28T22:38Z",
+  "n": [
+   "Games with their own launcher now show up in Library",
+   "Add a game by hand, with a name and a picture",
+   "Torn counts as a game when it is open in your browser",
+   "Search finds your songs, artists and albums, and new songs you haven’t heard",
+   "Playlists keep playing, with shuffle and repeat, and MAYA picks songs you like when they end",
+   "For you on the AI page: what waits for you, and what was finished today",
+   "Press a session under All, or a cover in Music, to see more beside the list",
+   "Press a category on a game’s About page to see your other games like it, or filter Library by category",
+   "Press a player in Game Market to see what they own",
+   "Press a game in Your team to open its page",
+   "Shares in games you no longer play can go bankrupt. Play the game again and it returns with new owners"
+  ],
+  "r": [
+   "A recording continues by itself when MAYA restarts while you play",
+   "Dailies read from a recording show as done on Overview and Next right away",
+   "In All stats, the menu stays when you choose one game, so you can go straight back",
+   "Game Market shows what you can spend, what is in shares, and the sum",
+   "All games in Game Market no longer opens a box when you point at a game",
+   "Search in All stats always shows every match"
+  ]
+ },
+ {
+  "v": "0.140.0",
+  "d": "2026-12-28T22:01Z",
+  "n": [],
+  "r": [
+   "Spotify stays in the background when you play a whole playlist, and playlists start right away",
+   "Spotify stays behind other windows when it’s open on another screen"
+  ]
+ },
+ {
+  "v": "0.139.0",
+  "d": "2026-12-28T21:34Z",
+  "n": [
+   "Drag the bell next to a Torn number to choose when MAYA tells you"
+  ],
+  "r": [
+   "Pages stay still while MAYA counts",
+   "Games you never record stay that way when they get a new name",
+   "Newer AI sessions are kept when a date in the history is damaged"
+  ]
+ },
+ {
+  "v": "0.138.0",
+  "d": "2026-12-28T21:16Z",
+  "n": [],
+  "r": [
+   "The spinner no longer sits on top of the number while a song starts"
+  ]
+ },
+ {
   "v": "0.137.0",
   "d": "2026-12-28T21:08Z",
   "n": [],

@@ -13,7 +13,7 @@ const GM={
 const myPaa=k=>typeof store.mynt?.d==='string'&&k>store.mynt.d;
 // Full verdi til en vanlig uke, en fjerdedel til det dobbelte. Den samme regelen gjelder for coins og kurs.
 const myTell=(x,U)=>Math.min(x,U)+GM.EKSTRA*Math.max(0,Math.min(x-U,U));
-const myMin=k=>mins(dgSiden(k),'c:Spill'),myRund=x=>Math.round(x*100)/100;
+const myMin=k=>mins(dgSiden(k),'c:Spill')-add(Object.keys(NETTSPILL).map(n=>catOf(n)==='Spill'?store.days[k]?.a?.[n]||0:0)),myRund=x=>Math.round(x*100)/100;
 let myEndret=0; // går opp når en inntekt endres, så summene under regnes på nytt
 /* ---------- Uken ---------- */
 // Medianen av prisene, der spillene veier like mye som du har spilt dem de siste 28 dagene.
@@ -40,7 +40,7 @@ function myAv(mon,k,m){const u=store.mynt.u[mon],V=Math.max(GM.MIN,u.v);let w=0;
 const myDagen=k=>store.mynt?.u?.[mandag(+from(k))]?.d[(from(k).getDay()+6)%7]||0;
 // Hvor mye av dagens coins som var kommet på et klokkeslett. økt gir øktene til et spill.
 function myTid(k,økt){
-  const alt=myDagen(k);if(!alt)return()=>0;const F=Object.keys(store.days[k]?.a||{}).filter(g=>catOf(g)==='Spill').map(g=>dagBit(g,k,økt(g))),mon=mandag(+from(k)),av=T=>myAv(mon,k,add(F.map(f=>f(T)))),hele=av(+from(pluss(k,1)));
+  const alt=myDagen(k);if(!alt)return()=>0;const F=Object.keys(store.days[k]?.a||{}).filter(g=>catOf(g)==='Spill'&&!nettSp(g)).map(g=>dagBit(g,k,økt(g))),mon=mandag(+from(k)),av=T=>myAv(mon,k,add(F.map(f=>f(T)))),hele=av(+from(pluss(k,1)));
   return T=>hele>0?alt*Math.min(1,av(T)/hele):alt;
 }
 /* ---------- Summen ---------- */

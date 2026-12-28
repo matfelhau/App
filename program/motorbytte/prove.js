@@ -77,6 +77,21 @@ async spill(){
   await gammel('ny.json');T.hastighet=4e6;s=await frem();await til(()=>T.hentet,60);p=spill();ok('et spill starter under henting: filen legges bort',await til(()=>T.hentet&&!T.ferdig&&fs.existsSync(PROG)&&!finnes(PROG+'\\motor.exe.tmp'),60)&&!finnes(PROG+'\\motor.exe'),[T,fs.readdirSync(PROG)]);await vent(5e3);ok('MAYA går videre',!!hoved()&&er(FRA));ok('spillet bruker ikke opp dagens forsøk',await til(()=>!state().skallForsøk,10),state());stopp(p);s.lukk();
   await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);s.sjekk();ok('klar til bytte',await til(klarNy,240));await vent(5e3);p=spill();await sett(s);await s.skriv('gjem:','');s.bruk();await vent(75e3);ok('et spill starter før byttet: MAYA venter',er(FRA)&&!!hoved()&&!runonce(),[mapper(),runonce()]);stopp(p);await vent(3e4);si('30 s etter spillet: '+(er(FRA)?await nå(s):'byttet'));ok('og bytter når spillet er lukket',await til(nyMotor,900,1e3),[mapper(),state()]);await helt('etter å ha ventet',TIL);s.lukk();
 },
+// Spillet er åpent før MAYA starter, men bak et annet vindu. MAYA kan ikke vite om det av det som er foran.
+async bak(){
+  const T0=process.env.RUNNER_TEMP,start1=n=>{const c=spawn(path.join(T0,n),[],{detached:true,stdio:'ignore'});c.unref();return c.pid},stopp=p=>{try{process.kill(p)}catch{}};T.melding=F+'/ny.json';
+  const foran=()=>ps(`Add-Type -Namespace A -Name B -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(System.IntPtr h, out int p);'; $i=0; [void][A.B]::GetWindowThreadProcessId([A.B]::GetForegroundWindow(),[ref]$i); (Get-Process -Id $i).ProcessName`);
+  // MAYA kjenner bare spill du har spilt eller har i Library, så først er spillet foran i litt over et minutt.
+  await gammel('ny.json');const p=start1('cs2.exe');let s=await frem();ok('siden ser spillet mens det er foran',await til(async()=>await s.kjor(`/Counter-Strike 2/.test(document.body.innerText)`)===true,60,1e3));await vent(9e4);s.lukk();await avslutt();ok('MAYA er lukket, og husker spillet',!gaar()&&!!json(DATA).apps?.['Counter-Strike 2'],json(DATA).apps);ok('ingenting er hentet så langt',T.hentet===0,T);
+  const q=start1('foran.exe');await vent(3e3);ok('et annet vindu er foran spillet',foran()==='foran',foran());
+  s=await frem();for(let i=0;i<3;i++){await vent(5e4);await s.sjekk()}ok('spill åpent bak et annet vindu: ingenting hentes',T.hentet===0&&er(FRA)&&!!hoved(),T);
+  stopp(p);const t=Date.now();ok('når spillet er lukket, hentes den av seg selv',await til(()=>T.hentet,1080,1e3),T);si(`hentet ${((Date.now()-t)/6e4).toFixed(1)} min etter at spillet ble lukket`);ok('og byttet kommer',await til(nyMotor,240),mapper());await helt('spill bak et vindu',TIL);stopp(q);s.lukk();
+},
+// Er målingen slått av, kan ikke MAYA se spill i det hele tatt. Da skal motoren likevel komme.
+async av(){
+  T.melding=F+'/ny.json';await gammel('ny.json');fs.writeFileSync(DATA,JSON.stringify({...SAA,off:true}));const s=await frem();ok('målingen er av',await til(async()=>json(DATA).off===true,20));
+  ok('målingen av: motoren hentes og byttes',await til(nyMotor,400,1e3),[T,mapper(),state()]);await helt('målingen av',TIL);ok('målingen er fortsatt av etterpå',await til(()=>json(DATA).off===true,30));s.lukk();
+},
 async disk(){
   const FYLL='C:\\fyll.bin',ledig=()=>fs.statfsSync('C:\\').bavail*fs.statfsSync('C:\\').bsize,fyll=n=>{tom();for(let i=0;i<5;i++){const b=ledig()-n-(i?i*2e8:0);if(b<=0)break;try{execFileSync('fsutil.exe',['file','createnew',FYLL+i,String(Math.floor(b))],{stdio:'pipe'});break}catch(e){si('fsutil: '+String(e.stdout||e.message).trim())}}for(let i=5;i<60&&ledig()>n+2e7;i++)try{execFileSync('fsutil.exe',['file','createnew',FYLL+i,String(Math.floor(Math.min(ledig()-n,2e8)))],{stdio:'pipe'})}catch{}},tom=()=>{for(let i=0;i<60;i++)fs.rmSync(FYLL+i,{force:true})};
   try{

@@ -3,18 +3,18 @@
 // I handlene og i prisene heter fondet «fond:id», så det kjøpes og selges som et spill.
 let fnRed=null; // fnRed={id, n, W:{spill: prosent}} mens du lager eller endrer
 const fnEr=g=>typeof g==='string'&&g.startsWith('fond:'),fnAlle=()=>Array.isArray(store.fond)?store.fond:[],fnLev=()=>fnAlle().filter(f=>!f.b),fnFinn=g=>fnAlle().find(f=>'fond:'+f.id===g);
-const fnSum=(K,u,k)=>add(Object.entries(u).map(([g,x])=>x*(k?K.get(g)?.at(-1-k)??10:naa(K,g))));
+const fnSum=(K,u,k,t)=>add(Object.entries(u).map(([g,x])=>t&&knTapt(K,g,t,k||0)?0:x*(k?K.get(g)?.at(-1-k)??10:naa(K,g))));
 // Dagene til og med i går er ferdige og huskes for hvert fond, til noe i dem er endret (lmHusk i markedet.js byttes da ut). Bare i dag regnes hver gang.
 let ghHusk={h:null,k:'',M:new Map};
 function fnGamle(K,id,merke,lag){
   if(!K.gml)return lag();if(ghHusk.h!==lmHusk||ghHusk.k!==K.gml)ghHusk={h:lmHusk,k:K.gml,M:new Map};const x=ghHusk.M.get(id);if(x?.merke===merke)return x.v;const v=lag();ghHusk.M.set(id,{merke,v});return v;
 }
 function fnKurser(K,n){
-  const dag=(f,i)=>{const k=n-1-i,til=+dayAt(k-1);return fnSum(K,(f.S.findLast(s=>s.t<til)||f.S[0]).u,k)};
+  const dag=(f,i)=>{const k=n-1-i,til=+dayAt(k-1),x=f.S.findLast(s=>s.t<til)||f.S[0];return fnSum(K,x.u,k,x.t)};
   for(const f of fnAlle())K.set('fond:'+f.id,[...fnGamle(K,'fond:'+f.id,JSON.stringify(f.S),()=>Array.from({length:n-1},(_,i)=>dag(f,i))),dag(f,n-1)]);return K;
 }
 // Hvor mange prosent hvert spill er av fondet nå, størst først.
-const fnBland=(f,K=kurser())=>{const u=f.S.at(-1).u,s=fnSum(K,u,0);return Object.entries(u).map(([g,x])=>[g,x*naa(K,g)/s*100]).sort((a,b)=>b[1]-a[1])};
+const fnBland=(f,K=kurser())=>{const{u,t}=f.S.at(-1),s=fnSum(K,u,0,t)||1;return Object.entries(u).filter(([g])=>!knTapt(K,g,t)).map(([g,x])=>[g,x*naa(K,g)/s*100]).sort((a,b)=>b[1]-a[1])};
 // Hele prosent som alltid blir 100. Den du drar i, får det du sier, og de andre deler resten som før. Hver har minst 1.
 function fnFordel(W,g,v){
   const N=Object.keys(W),R=N.filter(n=>n!==g);if(!R.length)return{...W,[g]:100};v=has(W,g)?Math.max(1,Math.min(100-R.length,Math.round(v))):0;const igjen=100-v,sum=add(R.map(n=>W[n]))||1,U=R.map(n=>[n,Math.max(1,W[n]/sum*igjen)]),L=U.map(([n,x])=>[n,Math.floor(x),x%1]);
@@ -45,7 +45,7 @@ const fnStripe=(L,F)=>`<div class="bst fnb" role="img" aria-label="${esc(L.map((
 function fnProve(K,W){
   const N=Object.keys(W);let n=Math.min(30,K.get(N[0]).length-1);while(n>1&&N.some(g=>bsDa(K,g,n)===null))n--;const u=Object.fromEntries(N.map(g=>[g,W[g]/(K.get(g).at(-1-n)??10)]));return{n,u,V:Array.from({length:n+1},(_,i)=>fnSum(K,u,n-i))};
 }
-const fnG=K=>[...K.keys()].filter(g=>catOf(g)==='Spill').sort((a,b)=>naa(K,b)-naa(K,a));
+const fnG=K=>[...K.keys()].filter(g=>catOf(g)==='Spill'&&!knBorte(K,g)).sort((a,b)=>naa(K,b)-naa(K,a));
 function fnHoyre(K){
   const N=Object.keys(fnRed.W),T='How it would have done';if(N.length<2)return hdr(T,'From 100')+`<p class="m">${N.length?'Add one more game.':'Pick at least two games.'}</p>`;
   // Spill uten historie kan ikke være med bakover. Da vises de andre, og det står at de mangler.

@@ -7,24 +7,32 @@ const renskTopptall=s=>{if(s.topptall===undefined)return;if(Array.isArray(s.topp
 const tpTorn=()=>TNKLAR&&(!!tnHar||tnVent()),tpAlle=()=>Array.isArray(store.topptall)?[...new Set(store.topptall.filter(tpGyldig))].slice(0,TPMAKS):tpTorn()?TPTN:[];
 // Et spill som slås sammen med et annet, bytter navn her, og et som slettes, går ut.
 const tpBytt=(s,g,n)=>{if(Array.isArray(s.topptall))s.topptall=[...new Set(s.topptall.map(x=>x==='g:'+g?'g:'+n:x))]},tpSlett=(s,N)=>{if(!Array.isArray(s.topptall))return;const L=new Set(N.map(likt));s.topptall=s.topptall.filter(x=>!String(x).startsWith('g:')||!L.has(likt(x.slice(2))))};
-let tpApen=false,tpMinne=new Map;
+let tpApen=false,tpDrag=null,tpSlapp=false,tpMus=null,tpMinne=new Map;
 /* ---------- Tallene ---------- */
 // Tallene fra Torn regnes fram fra det siste svaret, så ingenting spørres herfra. Får MAYA ikke svar, står tallene fra det siste svaret i grått, og før det første svaret står det en strek i stedet for 0.
 function tpTornTall(k){
   const B=TNBAR.find(b=>b[0]===k),n=B?B[1]:{reise:'Travel',ro:'Cooldowns',penger:'Money'}[k],i=ic(B?B[2]:{reise:'map-pin',ro:'timer',penger:'coins'}[k]),f=B?B[3]:'',nå=Date.now(),x={n,i,f,til:'#torn'};
   if(!tpTorn())return null;if(!tnD)return{...x,v:'–',graa:true,s:tnFeil?TNFEIL[tnFeil]||'':'Waiting for Torn'};
   const graa=!!tnFeil||nå-tnSist>9e5,E=tnEst(tnD,graa?tnSist:nå),sist=graa?`Last from Torn ${nå-tnSist<864e5?'at ':''}${nå-tnSist<864e5?klok(tnSist):nearT(tnSist)}`:'';
-  if(B){const b=E.B[k];return b?{...x,graa,v:nf(b.c),m:nf(b.m),p:b.m?Math.min(100,b.c/b.m*100):0,s:sist||(b.c>=b.m?b.c>b.m?'Above full':'Full':b.full<Infinity?tnFull(b.full,nå):'')}:null}
+  if(B){const b=E.B[k];return b?{...x,graa,v:nf(b.c),m:nf(b.m),p:b.m?Math.min(100,b.c/b.m*100):0,bj:tpBjelle(k,E,graa),s:sist||(b.c>=b.m?b.c>b.m?'Above full':'Full':b.full<Infinity?tnFull(b.full,nå):'')}:null}
   if(k==='penger')return tnD.p?{...x,graa,v:'$'+nf(tnD.p.w),s:sist}:null;
   if(k==='reise')return tnD.r?{...x,graa,v:E.flyr?E.sted==='Torn'?'Flying home':`To ${tnI(E.sted)}`:E.sted==='Torn'?'In Torn':`In ${tnI(E.sted)}`,s:sist||(E.flyr?`Lands at ${tnOm(E.an,nå)}`:'')}:null;
   if(!E.harC)return null;const C=[['d','Drug'],['b','Booster'],['m','Medical']].filter(([c])=>E.C[c]>0);
   return{...x,graa,v:C.length?fl(C.length,'cooldown'):'No cooldowns',s:sist||C.map(([c,t])=>`${t} ${dur(Math.max(1,E.C[c]/60))}`).join(', ')};
 }
+// Bjella på linjen: k er baren, x tallet du får beskjed ved, m taket og t teksten under. Er alle beskjeder om Torn slått av, er det ingen bjelle.
+function tpBjelle(k,E,graa){
+  const V=vValg('torn'),b=E.B[k],D=tpDrag?.k===k?tpDrag:null;if(!(b.m>1)||!V.m&&!V.w)return null;const x=Math.min(b.m,D?D.x:b.x),paa=!!D||tnPaa(k),naa=Date.now(),t=x<b.m?`Tell me at <strong>${nf(x)}</strong>`:'Tell me when it is <strong>full</strong>';
+  let s='';if(paa&&!(graa&&!D)&&!(b.c>=b.m&&x>=b.m&&!D)){const T=tnNaar(tnD.b[k],x,tnD.t);s=t+(b.c>=x?x<b.m?', the next time':'':!E.hjemme?', when you are home':graa||T===Infinity?'':T-naa<864e5?`, ${x<b.m?'about':'at'} ${klok(T)}`:`, in ${dur((T-naa)/6e4)}`)}
+  return{k,x,m:b.m,paa,svak:!paa,full:b.c>=b.m&&x>=b.m&&!D,t:s,steg:tpSteg(b.m,tnD.b[k][2])};
+}
+// Tallene barene går i, for eksempel fem og fem energy. Er det for mange eller for få av dem, brukes et rundt tall.
+const tpSteg=(m,inn)=>{if(inn>0&&m/inn>=20&&m/inn<=200)return inn;const n=m/100,p=10**Math.floor(Math.log10(Math.max(1,n)));return Math.max(1,[1,2,5,10].map(x=>x*p).find(x=>x>=n)||1)};
 // {n: navnet, v: tallet, i: ikonet, til: siden, f: fargeklassen, m: taket, p: hvor full, s: linjen under, graa}. null når det ikke finnes noe å vise.
 function tpLes(id){
   if(id.startsWith('tn:'))return tpTornTall(id.slice(3));
   if(id.startsWith('g:')){const n=id.slice(2),SK=skjulteNavn();if(SK.has(likt(n))||!gqSpill().includes(n))return null;const e=gqEnergi(n);if(!e)return null;return{n:`${esc(e.navn)}, ${esc(vis(n))}`,kort:esc(e.navn),i:ico(n),til:'#gacha',...(e.v===null?{v:'–',graa:true,s:'Type how much you have in Gacha'}:{v:nf(e.naa),m:nf(e.tak),p:e.tak?Math.min(100,e.naa/e.tak*100):0,s:e.naa>=e.tak?'Full':`Full ${e.full-Date.now()<864e5?'at '+klok(e.full):nearT(e.full)}`})}}
-  if(id==='coins'){if(utfSkjult('market'))return null;return{n:'Game Market coins',v:mtal(verdi(kurser())),i:ic('coins'),f:'bl',til:'#challenges/market'}}
+  if(id==='coins'){if(utfSkjult('market'))return null;return{n:'Game Market, in all',v:mtal(verdi(kurser())),i:ic('coins'),f:'bl',til:'#challenges/market'}}
   if(id==='jobb'||id==='vent'){const n=(AINAA?.L||[]).filter(r=>aiKol(r)===id&&(id==='vent'||!ayFast(r))).length;return{n:id==='jobb'?'AI sessions working':'AI waiting for you',v:id==='jobb'?`${n} working`:`${n} waiting`,i:ic(id==='jobb'?'sparkles':'hand'),f:id==='jobb'?'li':'or',til:'#ai'}}
   if(id==='sanger')return{n:'Songs today',v:nf(lyDag(key(Date.now())).length),i:ic('music'),f:'li',til:'#musikk'};
   if(id==='cpu'||id==='gpu'){const v=id==='cpu'?perf?.c:perf?.g;return{n:id==='cpu'?'Processor':'Graphics card',v:Number.isFinite(v)?`${Math.round(v)}%`:'–',i:ic(id==='cpu'?'cpu':'gauge'),f:'tu',til:'#pc-tid',graa:!Number.isFinite(v)}}
@@ -38,7 +46,8 @@ const tpKnapp=(id,x)=>`<button class="tpk ${x.f||''} ${x.graa?'graa':''}" data-d
 const tpRing=(id,x)=>`<button class="tpr ${x.f||''} ${x.graa?'graa':''}" data-do="tpvis" data-id="${esc(id)}" data-nk="tpring" aria-haspopup="dialog" aria-expanded="${!!tpApen}" aria-label="${tpNavn(x)}. Show all" style="--p:${(x.p??0).toFixed(1)}%"><span>${x.i}</span></button>`;
 function tpPanel(L){
   const torn=L.some(([id])=>id.startsWith('tn:'));
-  return`<div class="tpl">${L.map(([id,x])=>`<a href="${x.til}" class="${x.f||''} ${x.graa?'graa':''}" data-do="tpgaa" data-id="${esc(id)}" data-nk="tl${esc(id)}">${x.i}<b>${x.n}</b><strong>${x.v}${x.m?` <span>/ ${x.m}</span>`:''}</strong>${tpStrek(x)}${x.s?`<small>${x.s}</small>`:''}</a>`).join('')}</div><div class="tpf"><button class="bt" data-do="tpvelg" data-nk="tpvelg">${ic('sliders')}Change numbers</button>${torn?'<a class="bt" href="#torn" data-do="tpgaa" data-nk="tptorn">Open Torn</a>':''}</div>`;
+  const linje=x=>{const b=x.bj;return b?`<div class="tpu">${tpStrek(x)}<button class="tpj ${b.svak?'svak':''} ${b.full?'fullt':''} ${tpDrag?.k===b.k?'drar':''}" role="slider" data-tpj="${b.k}" data-nk="bj${b.k}" aria-label="Tell me about ${x.n}" aria-valuemin="${Math.min(b.steg,b.m)}" aria-valuemax="${b.m}" aria-valuenow="${b.x}" aria-valuetext="${b.paa?b.x<b.m?nf(b.x):'Full':'Off'}" style="left:${(b.x/b.m*100).toFixed(1)}%">${ic('bell')}</button></div>`:tpStrek(x)};
+  return`<div class="tpl">${L.map(([id,x])=>`<div class="tprd ${x.f||''} ${x.graa?'graa':''}">${x.i}<a href="${x.til}" data-do="tpgaa" data-id="${esc(id)}" data-nk="tl${esc(id)}">${x.n}</a><strong>${x.v}${x.m?` <span>/ ${x.m}</span>`:''}</strong>${linje(x)}${x.bj?.t?`<small class="tpt">${x.bj.t}</small>`:x.s?`<small>${x.s}</small>`:''}</div>`).join('')}</div><div class="tpf"><button class="bt" data-do="tpvelg" data-nk="tpvelg">${ic('sliders')}Change numbers</button>${torn?'<a class="bt" href="#torn" data-do="tpgaa" data-nk="tptorn">Open Torn</a>':''}</div>`;
 }
 function tegnTopptall(){
   const e=$('tpt'),A=loaded||demo?tpAlle():[],L=A.map(id=>[id,tpTall(id)]).filter(x=>x[1]),mob=menyForm()==='mob';
@@ -58,10 +67,24 @@ function tpPlass(){
   if(K[0].offsetWidth>bredde+1)P.classList.add('bareikon');for(const b of K)b.inert=b.offsetTop>K[0].offsetTop;if(K[0].offsetWidth>bredde+1){e.classList.add('uplass');K[0].inert=true}
 }
 addEventListener('resize',()=>{if(loaded||demo){tegnTopptall()}});document.fonts?.ready.then(()=>tpPlass());
-function tpLukk(fokus){if(!tpApen)return;const id=tpApen;tpApen=false;tegnTopptall();if(fokus)($('tpt').querySelector(`[data-nk="tp${CSS.escape(id)}"]`)||$('tpt').querySelector('button'))?.focus()}
-document.addEventListener('click',e=>{if(tpApen&&e.target.isConnected&&!e.target.closest('#tpt'))tpLukk()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tpApen&&!document.querySelector('dialog[open]')){e.stopImmediatePropagation();tpLukk(true)}},true);
+function tpLukk(fokus){if(!tpApen)return;const id=tpApen;tpApen=false;tpDrag=null;tegnTopptall();if(fokus)($('tpt').querySelector(`[data-nk="tp${CSS.escape(id)}"]`)||$('tpt').querySelector('button'))?.focus()}
+document.addEventListener('click',e=>{if(tpApen&&!tpSlapp&&e.target.isConnected&&!e.target.closest('#tpt'))tpLukk()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tpApen&&!tpDrag&&!document.querySelector('dialog[open]')){e.stopImmediatePropagation();tpLukk(true)}},true);
 document.addEventListener('contextmenu',e=>{if(!e.target.closest?.('#tpt .tpk,#tpt .tpr'))return;e.preventDefault();e.stopImmediatePropagation();tpVelger()},true);
+/* ---------- Bjella ---------- */
+// Du drar bjella dit du vil ha beskjed, eller flytter den med piltastene. Ingenting lagres før du slipper, og Escape angrer. Et trykk uten å dra slår beskjeden av og på, og tallet huskes.
+const tpTil=(k,x)=>{const b=tnD?.b[k];if(!b)return;const m=b[1],g=tpSteg(m,b[2]);x=x>=m-g/2?m:Math.max(Math.min(g,m),Math.round(x/g)*g);if(tpDrag?.k===k&&tpDrag.x===x)return;tpDrag={...tpDrag,k,x};tegnTopptall()};
+const tpLagre=()=>{const d=tpDrag;if(!d)return;tpDrag=null;if(d.x!==undefined)tnVelgTall(d.k,d.x,true);tegnTopptall()},tpAngre=()=>{tpDrag=null;tegnTopptall()},tpAvPaa=k=>{tpDrag=null;const m=tnD?.b[k]?.[1];if(m)tnVelgTall(k,tnGrens(k,m),!tnPaa(k));tegnTopptall()};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-tpj]');if(!b||e.button)return;e.preventDefault();b.focus({preventScroll:true});const k=b.dataset.tpj,r=b.parentElement.getBoundingClientRect(),B=b.getBoundingClientRect();tpMus=e.pointerId;tpDrag={k,mus:e.pointerId,venstre:r.left,bredde:r.width,av:e.clientX-B.left-B.width/2,fra:e.clientX,x:tnGrens(k,tnD.b[k][1])};tegnTopptall()});
+document.addEventListener('pointermove',e=>{const d=tpDrag;if(!d||d.mus!==e.pointerId||!d.flyttet&&Math.abs(e.clientX-d.fra)<3||!tnD?.b[d.k])return;d.flyttet=true;tpTil(d.k,(e.clientX-d.av-d.venstre)/d.bredde*tnD.b[d.k][1])});
+document.addEventListener('pointerup',e=>{if(tpMus!==e.pointerId)return;tpMus=null;tpSlapp=true;setTimeout(()=>{tpSlapp=false});const d=tpDrag;if(!d||d.mus!==e.pointerId)return;if(d.flyttet)tpLagre();else tpAvPaa(d.k)});
+document.addEventListener('pointercancel',e=>{tpMus=null;if(tpDrag?.mus===e.pointerId)tpAngre()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&tpDrag){e.preventDefault();e.stopImmediatePropagation();return tpAngre()}
+  const k=e.target.dataset?.tpj,b=k&&tnD?.b[k];if(!b||tpDrag?.mus!==undefined)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat){if(tpDrag)tpLagre();tpAvPaa(k)}return}
+  const m=b[1],g=tpSteg(m,b[2]),x=tpDrag?.k===k?tpDrag.x:tnGrens(k,m),ti=Math.max(g,Math.round(m/10/g)*g),n={ArrowLeft:Math.ceil(x/g)*g-g,ArrowDown:Math.ceil(x/g)*g-g,ArrowRight:Math.floor(x/g)*g+g,ArrowUp:Math.floor(x/g)*g+g,PageDown:x-ti,PageUp:x+ti,Home:g,End:m}[e.key];if(n===undefined)return;e.preventDefault();tpTil(k,n);
+},true);
+document.addEventListener('keyup',e=>{if(e.target.dataset?.tpj&&tpDrag&&tpDrag.mus===undefined&&/^(Arrow|Page|Home|End)/.test(e.key))tpLagre()});document.addEventListener('focusout',e=>{if(e.target.dataset?.tpj&&tpDrag&&tpDrag.mus===undefined&&document.hasFocus()&&e.target.isConnected)tpLagre()});
 /* ---------- Velgeren ---------- */
 // Et skjult spill nevnes ikke i velgeren, men beholder plassen sin til det vises igjen.
 let tpValg=[],tpGjemt=[],tpDrar='';

@@ -28,7 +28,7 @@ function bossSide(r=bossSjekk()){
   const treff=x=>{const [n,t]=x.slag||[];return `<div>${n==='Music'||n==='Coding'?'<span class="ukbossi">'+bossIkon(n)+'</span>':bossIkon(n)}<span class="el">${esc(vis(n))}<small>${bossKl(t)}</small></span><b class="${x.svak?'ukbosstreff':''}">${nf(Math.round(x.skade))}</b></div>`};
   const lag=n=>{
     const x=medNavn(n),b=spillBilde(x);VIST.set(x.id,x);
-    return `<article${b?'':' style="background-image:linear-gradient(160deg,'+spillfarge(n)+',#000)"'}>${b?spillPynt(x):ico(n)}<b class="el">${esc(vis(n))}</b><span>${nf(Math.round(sum.get(n)||0))} damage</span></article>`;
+    return `<article data-spill="${esc(n)}"${b?'':' style="background-image:linear-gradient(160deg,'+spillfarge(n)+',#000)"'}>${b?spillPynt(x):ico(n)}<b class="el">${esc(vis(n))}</b><span>${nf(Math.round(sum.get(n)||0))} damage</span><a class="ukbossapne" href="${sideAdr(sideFor(x))}" aria-label="${esc(vis(n))}"></a></article>`;
   };
   const R=L.slice(0,5);
   if(L.length>5)R.push([null,L.slice(5).reduce((a,x)=>a+x[1],0)]);
