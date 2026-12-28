@@ -66,17 +66,22 @@ function trefletting(før,etter,nå){
 }
 // Sletting beholder tomme plasser i sanglisten, unntatt når alle appene slettes.
 // Nummeret i en ny avspilling gjelder derfor bare listen slik den er nå.
-function angreLytt(f,før,etter,nå){
-  if(!før.lytt&&!nå.lytt)return;
-  const id=x=>JSON.stringify([x[0],x[1],x[4]||'Spotify']),S=f.lytt=structuredClone(før.lytt||[]),nr=new Map;
+function angreSanger(f,før,nå,felt){
+  if(!før[felt]&&!nå[felt])return [];
+  // I dagslisten betyr manglende app Spotify. Eldre økter kan ha ukjent app.
+  const id=x=>JSON.stringify([x[0],x[1],x[4]||(felt==='lytt'?'Spotify':'')]);
+  const S=f[felt]=structuredClone(før[felt]||[]),nr=new Map;
   S.forEach((x,i)=>{if(x[0])nr.set(id(x),i)});
-  const flytt=(nå.lytt||[]).map(x=>{
+  return (nå[felt]||[]).map((x,j)=>{
     if(!x[0])return;
-    const k=id(x);let i=nr.get(k);
+    const k=id(x);let i=S[j]&&id(S[j])===k?j:nr.get(k);
     if(i===undefined){i=S.push(x.slice())-1;nr.set(k,i)}
     else{if(!S[i][2]&&x[2])S[i][2]=x[2];if(!S[i][3]&&x[3])S[i][3]=x[3]}
     return i;
   });
+}
+function angreLytt(f,før,etter,nå){
+  const flytt=angreSanger(f,før,nå,'lytt');
   for(const [k,d] of Object.entries(nå.days)){
     if(!d.ly&&!d.hs)continue;
     const E=etter.days[k],L=f.days[k],a=E?.ly||[],b=d.ly||[],r=[...(før.days[k]?.ly||[])];
@@ -102,10 +107,21 @@ function angreLytt(f,før,etter,nå){
   }
 }
 function medNytt(før,etter,nå){
-  const uten=({days,sess,lytt,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};for(const [k,{ly,hs,...d}] of Object.entries(nå.days))tilMed(f.days[k]||={},etter.days[k],d);
+  const uten=({days,sess,lytt,sanger,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};for(const [k,{ly,hs,...d}] of Object.entries(nå.days))tilMed(f.days[k]||={},etter.days[k],d);
   angreLytt(f,før,etter,nå);
-  const G=new Map((etter.sess||[]).map(x=>[x.n+'|'+x.s,x]));
-  for(const x of nå.sess||[]){const g=G.get(x.n+'|'+x.s);if(!g)f.sess.push(structuredClone(x));else if(x.m!==g.m||x.e!==g.e){const i=f.sess.findIndex(y=>y.n===x.n&&y.s===x.s);if(i>=0)f.sess[i]=structuredClone(x)}}
+  const flytt=angreSanger(f,før,nå,'sanger'),id=x=>x.n+'|'+x.s;
+  const G=new Map((etter.sess||[]).map(x=>[id(x),x])),plass=new Map(f.sess.map((x,i)=>[id(x),i]));
+  for(const x of nå.sess||[]){
+    const g=G.get(id(x)),i=g?plass.get(id(x)):undefined,start=g?.mu?.length||0;
+    if(g&&x.m===g.m&&x.e===g.e&&(x.mu?.length||0)===start)continue;
+    // De gamle parene har allerede riktig sangnummer. Bare nye par skal flyttes.
+    const y=structuredClone(x),M=i===undefined?[]:f.sess[i].mu||[];
+    for(let j=start;j+1<(x.mu?.length||0);j+=2){
+      const n=flytt[x.mu[j]];if(n!==undefined)M.push(n,x.mu[j+1]);
+    }
+    if(M.length)y.mu=M;else delete y.mu;
+    if(i===undefined)f.sess.push(y);else f.sess[i]=y;
+  }
   f.sess.sort((x,y)=>x.s-y.s);return f;
 }
 const heleEl=m=>m<600?dur(m):heleTimer(m);
