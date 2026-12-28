@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:51:30Z",
+ "updated": "2026-12-28T17:51:34Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Putting together 0.125.0, with new lyrics and song lists",
-   "updated": "2026-12-28T17:34:13Z",
+   "doing": "Getting 0.125.0 ready to go out, and putting together 0.126.0",
+   "updated": "2026-12-28T17:51:32Z",
+   "version": "0.125.0",
    "log": [
+    [
+     "working",
+     "Putting together 0.125.0, with new lyrics and song lists",
+     "2026-12-28T17:34:13Z"
+    ],
     [
      "idle",
      "0.124.0 is out",
@@ -53,21 +59,22 @@
      "working",
      "Version 0.120.0 is out. Testing 0.121.0, a tidier MAYA",
      "2026-12-28T15:44:41Z"
-    ],
-    [
-     "working",
-     "0.119.0 is out. Preparing 0.120.0, and a new way to start songs",
-     "2026-12-28T14:51:28Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Whole day chart and large graphs are ready for testing",
-   "updated": "2026-12-28T17:06:08Z",
+   "status": "working",
+   "doing": "Removing the small line under the page name on the last pages",
+   "updated": "2026-12-28T17:51:32Z",
+   "next": "Hand it to Testing",
    "log": [
+    [
+     "waiting",
+     "Whole day chart and large graphs are ready for testing",
+     "2026-12-28T17:06:08Z"
+    ],
     [
      "waiting",
      "Overview and tidier lists are ready for testing",
@@ -112,11 +119,6 @@
      "working",
      "Playing through a made-up 2027 in Arcade, day by day",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "Testing Arcade through a whole made-up year",
-     "2026-12-28T13:51:27Z"
     ]
    ]
   },
@@ -124,11 +126,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.125.0 on Windows",
-   "updated": "2026-12-28T17:33:33Z",
-   "next": "Compare, Achievements and League",
+   "doing": "A last look at 0.125.0, and time a game is open",
+   "updated": "2026-12-28T17:51:32Z",
+   "next": "0.126.0 on Windows",
    "version": "0.125.0",
    "log": [
+    [
+     "working",
+     "Testing 0.125.0 on Windows",
+     "2026-12-28T17:33:33Z"
+    ],
     [
      "idle",
      "Approved 0.124.0",
@@ -173,11 +180,6 @@
      "working",
      "Trying 0.122.0: the new calendar in PC time, and every page in four sizes",
      "2026-12-28T16:12:14Z"
-    ],
-    [
-     "working",
-     "Trying a safer way to save: sudden shutdowns, and whether every number is still there",
-     "2026-12-28T16:06:48Z"
     ]
    ]
   },
@@ -185,9 +187,15 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Pictures of numbers at the top and tidier replies are ready for answers",
-   "updated": "2026-12-28T17:19:55Z",
+   "doing": "Pictures of numbers at the top, tidier replies and statistics are ready for answers",
+   "updated": "2026-12-28T17:51:33Z",
+   "you": "2026-12-28T17:51:33Z",
    "log": [
+    [
+     "waiting",
+     "Pictures of numbers at the top and tidier replies are ready for answers",
+     "2026-12-28T17:19:55Z"
+    ],
     [
      "waiting",
      "The big statistics page is drawn and waiting for an answer",
@@ -232,11 +240,6 @@
      "waiting",
      "Design review is shorter and ready for answers",
      "2026-12-28T11:55:25Z"
-    ],
-    [
-     "working",
-     "Looking over World, Territory War and Boss side by side",
-     "2026-12-28T11:52:29Z"
     ]
    ]
   },
@@ -303,10 +306,15 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Handing out new tasks while 0.123.0 is being tested",
-   "updated": "2026-12-28T16:51:45Z",
-   "next": "0.124.0 with safer saving",
+   "doing": "Sharing out small fixes, and planning 0.126.0",
+   "updated": "2026-12-28T17:51:33Z",
+   "next": "Compare, Achievements and League",
    "log": [
+    [
+     "working",
+     "Handing out new tasks while 0.123.0 is being tested",
+     "2026-12-28T16:51:45Z"
+    ],
     [
      "working",
      "Everyone is tidying one page each after the design review",
@@ -351,21 +359,21 @@
      "working",
      "Handing out new tasks after 0.107.0",
      "2026-12-28T07:51:53Z"
-    ],
-    [
-     "working",
-     "Planning a storage-only release so no data is lost",
-     "2026-12-28T06:14:50Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Game Market: games left open now move the share price a little. Waiting for review",
-   "updated": "2026-12-28T17:46:21Z",
+   "status": "working",
+   "doing": "Trying the new share prices together with the safer saving",
+   "updated": "2026-12-28T17:51:33Z",
    "log": [
+    [
+     "waiting",
+     "Game Market: games left open now move the share price a little. Waiting for review",
+     "2026-12-28T17:46:21Z"
+    ],
     [
      "working",
      "Fixing one mistake in the daily backup to several places",
@@ -410,21 +418,21 @@
      "waiting",
      "Backup fix and Game Market changes are ready for review",
      "2026-12-28T15:16:53Z"
-    ],
-    [
-     "working",
-     "Finding out why one daily backup was missed",
-     "2026-12-28T14:52:08Z"
     ]
    ]
   },
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Tidier Library with the side panel open, waiting for review",
-   "updated": "2026-12-28T17:20:49Z",
+   "status": "working",
+   "doing": "Fixing small mistakes in League and Your graphs",
+   "updated": "2026-12-28T17:51:33Z",
    "log": [
+    [
+     "waiting",
+     "Tidier Library with the side panel open, waiting for review",
+     "2026-12-28T17:20:49Z"
+    ],
     [
      "working",
      "Clearing up old tests that fail, and getting them ready for the new League",
@@ -469,11 +477,6 @@
      "waiting",
      "Numbers from Steam and Minecraft are fixed, waiting for the test team",
      "2026-12-28T14:36:06Z"
-    ],
-    [
-     "working",
-     "Making sure the starting numbers for 2027 always come in from Steam",
-     "2026-12-28T13:51:44Z"
     ]
    ]
   },
@@ -481,10 +484,16 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing backups on Windows with one disk locked and one unplugged",
-   "updated": "2026-12-28T16:51:45Z",
-   "version": "0.124.0",
+   "doing": "Testing New Year's Eve and backups on Windows",
+   "updated": "2026-12-28T17:51:33Z",
+   "next": "Engine updates on Windows",
+   "version": "0.126.0",
    "log": [
+    [
+     "working",
+     "Testing backups on Windows with one disk locked and one unplugged",
+     "2026-12-28T16:51:45Z"
+    ],
     [
      "waiting",
      "Storage changes pass on Windows, two small findings reported",
@@ -529,11 +538,6 @@
      "working",
      "Testing power cuts and a full disk during the engine upgrade",
      "2026-12-28T12:51:45Z"
-    ],
-    [
-     "working",
-     "Testing the engine upgrade on Windows",
-     "2026-12-28T11:48:03Z"
     ]
    ]
   },
@@ -660,9 +664,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Fixing small bugs in PC time and notifications",
-   "updated": "2026-12-28T17:51:28Z",
+   "doing": "Fixing small mistakes in PC time and the notifications",
+   "updated": "2026-12-28T17:51:33Z",
    "log": [
+    [
+     "working",
+     "Fixing small bugs in PC time and notifications",
+     "2026-12-28T17:51:28Z"
+    ],
     [
      "waiting",
      "Song lists and fixes are ready for testing",
@@ -707,11 +716,6 @@
      "waiting",
      "Notifications fixed, waiting for testing",
      "2026-12-28T13:21:42Z"
-    ],
-    [
-     "working",
-     "Checking notifications",
-     "2026-12-28T12:52:26Z"
     ]
    ]
   }
