@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:26:47Z",
+ "updated": "2026-12-28T22:35:39Z",
  "teams": [
   {
    "id": "development",
@@ -544,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "Drag the bell to choose when Torn tells you, ready for testing",
-   "updated": "2026-12-28T21:23:52Z",
+   "doing": "Tidied up Torn, Compare and Time and stats, ready for testing",
+   "updated": "2026-12-28T22:35:38Z",
    "log": [
+    [
+     "waiting",
+     "Drag the bell to choose when Torn tells you, ready for testing",
+     "2026-12-28T21:23:52Z"
+    ],
     [
      "working",
      "Building a message when a Torn number reaches what you pick",
@@ -591,11 +596,6 @@
      "waiting",
      "Tidied Time and stats and Compare, waiting for testing",
      "2026-12-28T15:53:19Z"
-    ],
-    [
-     "working",
-     "Time and stats and Compare are tidied. Finding out why a long test failed",
-     "2026-12-28T15:51:50Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
