@@ -14,7 +14,7 @@ const lag=(x={})=>({v:2,days:dager(),sess:[],apps:{Spotify:{c:'Underholdning',x:
   const T=x=>({t:'Northern Drive',a:'Velvet Harbour',l:240,al:'Coast',...x}),W=x=>({t:'Tin Planets',a:'Glass Orchard',l:200,al:'Orbit',ap:'TIDAL',...x});
   // R er [sekunder siden start, plassen i sangen, hvilken sang]. Svaret er [nummer, hørt] for hver avspilling.
   const kode=les('lytt.js'),unit=(R,start=NU,store={days:{},lytt:[]})=>{
-    const p2=x=>String(x).padStart(2,'0'),key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},hopp=[],ny=[],f=()=>new Function('store','key','from','day','laHopp','ny','sjNokkel',"let pauset=false,dirty=false;const HIDE='-',catOf=()=>'M',laTilfeldig=()=>{},LYKAN=new WeakMap;"+kode.slice(kode.indexOf('const LYMAKS'),kode.indexOf('function lyTom'))+';return(m,t)=>{lySett(m,t);ny.push(lyNy)}')(store,key,k=>new Date(k+'T00:00:00'),t=>store.days[key(t)]||={},(...x)=>hopp.push(x),ny,s=>s.toLowerCase());
+    const p2=x=>String(x).padStart(2,'0'),key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},hopp=[],ny=[],LS={},localStorage={getItem:k=>LS[k]??null,setItem:(k,v)=>LS[k]=v},f=()=>new Function('localStorage','store','key','from','day','laHopp','ny','sjNokkel',"let pauset=false,dirty=false;const HIDE='-',catOf=()=>'M',laTilfeldig=()=>{},LYKAN=new WeakMap;"+kode.slice(kode.indexOf('const LYMAKS'),kode.indexOf('function lyTom'))+';return(m,t)=>{lySett(m,t);ny.push(lyNy)}')(localStorage,store,key,k=>new Date(k+'T00:00:00'),t=>store.days[key(t)]||={},(...x)=>hopp.push(x),ny,s=>s.toLowerCase());
     let lySett=f();for(const r of R){if(r==='omstart')lySett=f();else lySett({...r[2]||T(),p:r[1]},start+r[0]*1e3)}
     const V=Object.keys(store.days).sort().flatMap(k=>{const L=store.days[k].ly||[],U=[];for(let i=0;i<L.length;i+=3)U.push([L[i],L[i+2]]);return U});return{V,hopp,ny,store}};
   const lik=(n,r,V)=>ok(n,JSON.stringify(r.V)===JSON.stringify(V),r.V);
@@ -26,9 +26,12 @@ const lag=(x={})=>({v:2,days:dager(),sess:[],apps:{Spotify:{c:'Underholdning',x:
   const byt=unit([[0,60],[15,75],[30,5,W()],[45,20,W()],[60,77],[75,92],[90,22,W()],[105,37,W()]]);ok('Spotify, TIDAL, Spotify og TIDAL igjen er to avspillinger, og ingen av dem er hoppet over',byt.V.length===2&&byt.V.map(x=>x[0]).join()==='0,1'&&!byt.hopp.length&&byt.V.every(x=>x[1]>=45&&x[1]<=75),[byt.V,byt.hopp]);
   const sum=byt.V.reduce((s,x)=>s+x[1],0);ok('tiden telles ikke dobbelt',sum<=121,sum);
   ok('en sang du bytter ut i samme app før halvveis, er hoppet over',unit([[0,10],[15,25],[30,5,T({t:'Lamplighter'})]]).hopp.length===1);
-  lik('MAYA startet på nytt midt i sangen',unit([[0,15],[15,30],[30,45],'omstart',[75,90],[90,105]]),[[0,60]]);
-  lik('MAYA startet på nytt rett etter midnatt',unit([[0,15],[15,30],[30,45],'omstart',[75,90],[90,105]],+new Date('2026-12-26T23:59:20')),[[0,60]]);
-  lik('MAYA startet på nytt, og sangen er spilt på nytt',unit([[0,225],[15,240],'omstart',[45,20]]),[[0,30],[0,15]]);
+  lik('MAYA startet på nytt midt i sangen',unit([[0,15],[15,30],[30,45],'omstart',[75,90],[90,105]]),[[0,105]]);
+  lik('MAYA startet på nytt rett etter midnatt',unit([[0,15],[15,30],[30,45],'omstart',[75,90],[90,105]],+new Date('2026-12-26T23:59:20')),[[0,105]]);
+  lik('omstart etter en pause på et kvarter',unit([[0,15],[15,30],'omstart',[900,32],[915,47]]),[[0,47]]);
+  lik('omstart etter spoling bakover',unit([[0,60],[15,75],[30,90],[45,40],'omstart',[75,65],[90,80]]),[[0,100]]);
+  {const s={days:{},lytt:[]},r=unit([[0,60],[15,75]],NU,s);delete s.days[DAG];const n=unit([[0,60],[15,75]],NU,s);ok('en avspilling som ikke rakk å bli lagret, telles på nytt',n.V.length===1&&r.V.length===1,n.V)}
+  lik('MAYA startet på nytt, og sangen er spilt på nytt',unit([[0,225],[15,240],'omstart',[45,20]]),[[0,30],[0,20]]);
   const lang=unit([[0,0],[15,15],[30,30]].map(x=>[...x,T({l:0})]).concat(Array.from({length:1500},(_,i)=>[45+i*30,45+i*30,T({l:0})])));ok('tolv timer med en sending uten lengde blir stående',lang.V.length===1&&lang.V[0][1]===35999,lang.V);
   lik('reklame i Spotify er ikke en sang',unit([[0,5,{t:'Advertisement',a:'Spotify',l:30}],[30,3]]),[[0,3]]);
   const L1='Symphonic Study in Four Parts for Small Orchestra and Two Pianos, recorded live at the Harbour Hall with the Winter Ensemble, Part One: Slow',L2=L1.replace('One: Slow','Two: Fast');
