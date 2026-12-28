@@ -50,7 +50,7 @@ function enderPaa(f){
 // Dra over grafen, eller hold Shift og bruk pilene. Trykk, Escape eller en ny graf tar det bort.
 const grafId=()=>GRAF&&[page,plab(),motV,GRAF.length,GRAF[0].a].join('|'),kolonner=()=>[...document.querySelectorAll('#plot>.col')];
 function tegnMerke(){
-  document.querySelector('.mkf')?.remove();if(merke&&merke.id!==grafId())merke=null;const p=$('plot');if(!merke||!p||!GRAF)return;
+  document.querySelector('.mkf')?.remove();if(merke&&merke.id!==grafId())merke=null;pvFolg();const p=$('plot');if(!merke||!p||!GRAF)return;
   const[i,j]=[merke.i,merke.j].sort((a,b)=>a-b),A=GRAF[i],B=GRAF[j],n=GRAF.length-1,navn=k=>!k?'today':GRAF.length===7&&k<7&&!GRAF[6].b?WD[(dayAt(k).getDay()+6)%7]:fmt(dayAt(k),SH),mid=(i+j)/2/n,e=document.createElement('div');
   e.className='mkf '+(mid<.2?'v':mid>.8?'h':'');const K=kolonner(),lft=k=>parseFloat(K[k].style.left),søl=grafValg().v==='s',hb=søl?parseFloat(K[0].style.width)/2:0;e.style.left=lft(i)-hb+'%';e.style.width=lft(j)-lft(i)+2*hb+'%';e.innerHTML=`<div><span role="status"><b>${dur(add(GRAF.slice(i,j+1).map(x=>x.m)))}</b> ${navn(A.a)} to ${navn(B.b)}</span>${i===j?'':`<button class="bt bk liten" data-do="zoominn">${ic('zoom-in')}Zoom in</button>`}</div>`;p.append(e);
 }

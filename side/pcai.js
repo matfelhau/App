@@ -32,8 +32,8 @@ const aiTidDel=(a,e)=>{const par=aiPar(),u=aiUker(par);return aiDogn(par,Math.mi
 // Minuttene i hver time, snitt per dag i perioden. Dager uten timer per program er ikke med.
 function aiDogn(par,a,b){
   const{P,uten}=pdTimer(a,b),D=par.map(n=>P.map(M=>M.get(n)||0)),T=P.map((_,i)=>add(D.map(x=>x[i]))),F=T.findIndex(m=>m>=1),L=T.findLastIndex(m=>m>=1),dager=Math.max(1,a-b+1-uten);if(F<0)return'';
-  const f=Math.max(0,Math.min(F,L-5)),l=Math.max(L,Math.min(23,f+5)),S=par.map((n,i)=>({n:vis(n),f:spillfarge(n),D:D[i].slice(f,l+1).map(m=>m/dager)})),topp=par.map((n,i)=>[n,D[i].indexOf(Math.max(...D[i])),add(D[i])]).filter(x=>x[2]>=1).map(([n,h])=>`${esc(vis(n))} around ${p2(h)}`);
-  return`<section class="aig">${hdr('When you use them',`Most ${topp.join(', ')}`)}${linjer(S,Array.from({length:l-f+1},(_,i)=>({l:p2(f+i),full:`${p2(f+i)}:00 to ${p2((f+i+1)%24)}:00`})),{flate:true,kl:'pdl',vis:v=>v>0&&v<1?'< 1 min':dur(v)})}</section>`;
+  const f=Math.max(0,Math.min(F,L-5)),l=Math.max(L,Math.min(23,f+5)),S=par.map((n,i)=>({n:vis(n),f:spillfarge(n),D:D[i].slice(f,l+1).map(m=>m/dager)})),topp=par.map((n,i)=>[n,D[i].indexOf(Math.max(...D[i])),add(D[i])]).filter(x=>x[2]>=1).map(([n,h])=>`${esc(vis(n))} around ${pdT(h)}`);
+  return`<section class="aig">${hdr('When you use them',`Most ${topp.join(', ')}`)}${linjer(S,Array.from({length:l-f+1},(_,i)=>({l:pdT(f+i),full:`${pdT(f+i)}:00 to ${pdT(f+i+1)}:00`})),{flate:true,kl:'pdl',vis:v=>v>0&&v<1?'< 1 min':dur(v)})}</section>`;
 }
 /* ---------- Weeks won ---------- */
 // Tolv uker fra mandag. Søylen er hvor mye uka ble vunnet med. Uka som går, er blek og teller ikke ennå.
@@ -42,4 +42,4 @@ function aiUker(par){
   if(par.length<2||!U.some(u=>u.w&&u.v>=0))return'';const M=Math.max(...U.map(u=>u.d)),V=[0,1].map(i=>U.filter(u=>u.w&&u.v===i).length);
   return`<div class="aiu"><div><b>Weeks won</b><span class="m">${par.map((n,i)=>`${esc(vis(n))} ${V[i]}`).join(', ')}</span></div><div>${U.map(u=>{const t=(u.w?'Week '+week(dayAt(u.b)):'This week so far')+par.map((n,i)=>`\n\u0001${vis(n)}\t${dur(u[i?'y':'x'])}`).join('');return`<div tabindex="0" role="img" class="${u.w?'':'aiua'}" data-tip="${esc(t)}">${u.v<0?'<u></u><i></i>':`<u style="height:${Math.max(6,u.d/M*100)}%;background:${spillfarge(par[u.v])}"></u>${ico(par[u.v])}`}</div>`}).join('')}</div></div>`;
 }
-const AIDO={pcfane:k=>{pcFane=k;pcDag='';if(page==='pc-tid'){draw();const b=document.querySelector('.pcfn [aria-pressed=true]'),f=b?.parentElement;if(f&&f.scrollWidth>f.clientWidth)f.scrollLeft=b.offsetLeft-f.offsetLeft-20}else location.hash='pc-tid'},ais:()=>AISDO.aifane('aipro'),aipros:w=>{aiValgt=aiValgt===w?'':w;aiAlle=false;draw()},aialle:()=>{aiAlle=!aiAlle;draw()}};
+const AIDO={pcfane:k=>{pcFane=k;pcDag='';if(page==='pc-tid'&&!pcProg()){draw();const b=document.querySelector('.pcfn [aria-pressed=true]'),f=b?.parentElement;if(f&&f.scrollWidth>f.clientWidth)f.scrollLeft=b.offsetLeft-f.offsetLeft-20}else location.hash='pc-tid'},ais:()=>AISDO.aifane('aipro'),aipros:w=>{aiValgt=aiValgt===w?'':w;aiAlle=false;draw()},aialle:()=>{aiAlle=!aiAlle;draw()}};
