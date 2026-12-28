@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:44:01Z",
+ "updated": "2026-12-28T20:45:54Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying 0.132.0 through midnight on Windows",
-   "updated": "2026-12-28T20:44:01Z",
-   "next": "0.133.0 on Windows",
-   "version": "0.132.0",
+   "doing": "Trying 0.134.0 with Spotify in the background",
+   "updated": "2026-12-28T20:45:54Z",
+   "version": "0.134.0",
    "log": [
+    [
+     "working",
+     "Trying 0.132.0 through midnight on Windows",
+     "2026-12-28T20:44:01Z"
+    ],
     [
      "working",
      "Testing 0.132.0 on Windows",
@@ -174,11 +178,6 @@
      "working",
      "Testing twelve fixes for recordings, copies and AI numbers",
      "2026-12-28T19:17:54Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next version to be put together",
-     "2026-12-28T19:17:43Z"
     ]
    ]
   },
