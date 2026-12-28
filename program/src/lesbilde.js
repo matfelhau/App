@@ -38,18 +38,20 @@ module.exports=async({ort,finn,les,traader})=>{
   if(traader)ort.env.wasm.numThreads=traader;
   const valg={executionProviders:['wasm'],graphOptimizationLevel:'all'},F=await ort.InferenceSession.create(finn,valg),L=await ort.InferenceSession.create(les,valg),T=tegnsett(les);
   const kjor=async(S,d,h,b)=>{const r=await S.run({[S.inputNames[0]]:new ort.Tensor('float32',d,[1,3,h,b])});return r[S.outputNames[0]]};
-  // Uten utsnitt leses hele bildet. Utsnittet er [x, y, bredde, høyde].
-  const lesBilde=async(bilde,utsnitt)=>{
+  // Leser én linje, når det er kjent hvor den står. Da slipper den å lete, og det går mange ganger raskere.
+  const linje=async(bilde,[X,Y,BB,HH])=>{
+    const n=Math.max(1,Math.min(LES.maks,Math.ceil(LES.h*BB/HH))),full=Math.max(LES.min,Math.ceil(n/8)*8),g=await kjor(L,skaler(bilde,[X,Y,BB,HH],n,LES.h,full),LES.h,full),[,steg,antall]=g.dims;if(antall!==T.length)throw Error('MODELL');
+    let t='',sum=0,ant=0,før=0;for(let i=0;i<steg;i++){let k=0,v=-1;for(let j=0,p=i*antall;j<antall;j++,p++)if(g.data[p]>v){v=g.data[p];k=j}if(k&&k!==før){t+=T[k];sum+=v;ant++}før=k}
+    return{t:t.trim(),p:ant?Math.round(sum/ant*1000)/1000:0}};
+  // Uten utsnitt leses hele bildet. Utsnittet er [x, y, bredde, høyde]. Med lang satt letes det i et mindre bilde, som er raskere når teksten er stor nok.
+  const lesBilde=async(bilde,utsnitt,lang)=>{
     const{w,h,d}=bilde;if(!(w>0&&h>0&&d?.length>=w*h*4))throw Error('BILDE');
     const[x0,y0,b0,h0]=utsnitt||[0,0,w,h],ux=Math.max(0,Math.floor(x0)),uy=Math.max(0,Math.floor(y0)),uw=Math.floor(Math.min(b0,w-ux)),uh=Math.floor(Math.min(h0,h-uy));if(!(uw>0&&uh>0))throw Error('BILDE');
-    let s=Math.max(1,FINN.kort/Math.min(uw,uh));s=Math.min(s,FINN.lang/Math.max(uw,uh));const m=n=>Math.max(32,Math.round(n*s/32)*32),b=m(uw),hh=m(uh);
+    let s=Math.max(1,FINN.kort/Math.min(uw,uh));s=Math.min(s,(lang||FINN.lang)/Math.max(uw,uh));const m=n=>Math.max(32,Math.round(n*s/32)*32),b=m(uw),hh=m(uh);
     const kart=(await kjor(F,skaler(bilde,[ux,uy,uw,uh],b,hh),hh,b)).data,ut=[];
     for(const[x,y,B,H]of bokser(kart,b,hh)){
-      const X=Math.floor(ux+x*uw/b),Y=Math.floor(uy+y*uh/hh),BB=Math.max(1,Math.min(w-X,Math.round(B*uw/b))),HH=Math.max(1,Math.min(h-Y,Math.round(H*uh/hh))),n=Math.max(1,Math.min(LES.maks,Math.ceil(LES.h*BB/HH))),full=Math.max(LES.min,Math.ceil(n/8)*8);
-      const g=await kjor(L,skaler(bilde,[X,Y,BB,HH],n,LES.h,full),LES.h,full),[,steg,antall]=g.dims;if(antall!==T.length)throw Error('MODELL');
-      let t='',sum=0,ant=0,før=0;for(let i=0;i<steg;i++){let k=0,v=-1;for(let j=0,p=i*antall;j<antall;j++,p++)if(g.data[p]>v){v=g.data[p];k=j}if(k&&k!==før){t+=T[k];sum+=v;ant++}før=k}
-      t=t.trim();if(t&&sum/ant>=.5)ut.push({t,x:X,y:Y,b:BB,h:HH,p:Math.round(sum/ant*1000)/1000})}
+      const X=Math.floor(ux+x*uw/b),Y=Math.floor(uy+y*uh/hh),BB=Math.max(1,Math.min(w-X,Math.round(B*uw/b))),HH=Math.max(1,Math.min(h-Y,Math.round(H*uh/hh))),r=await linje(bilde,[X,Y,BB,HH]);if(r.t&&r.p>=.5)ut.push({t:r.t,x:X,y:Y,b:BB,h:HH,p:r.p})}
     return ut.sort((a,b)=>a.y-b.y||a.x-b.x)};
-  return{les:lesBilde,slutt:async()=>{await F.release();await L.release()}};
+  return{les:lesBilde,linje,slutt:async()=>{await F.release();await L.release()}};
 };
 Object.assign(module.exports,{tegnsett,skaler,bokser});
