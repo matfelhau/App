@@ -90,7 +90,7 @@ while($true){ $i++;
   $mapper=@($av | ForEach-Object { if($_.InstallLocation){ [string]$_.InstallLocation }else{ $ik=([string]$_.DisplayIcon -replace ',-?\d+$','').Trim([char]34); if($ik -match '^[a-z]:\\.+\\'){ $ik.Substring(0,$ik.LastIndexOf('\')) } } }); $sni=@($ap | ForEach-Object { [string]$_.id } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' });
   try{ $ws=New-Object -ComObject WScript.Shell; foreach($sk in 'Desktop','CommonDesktopDirectory','Programs','CommonPrograms'){ $sd=[Environment]::GetFolderPath($sk); if($sd){ $sni+=@(Get-ChildItem -LiteralPath $sd -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 400 | ForEach-Object { try{ [string]$ws.CreateShortcut($_.FullName).TargetPath }catch{} } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }) } } }catch{};
   $mapper+=@($sni | ForEach-Object { $_.Substring(0,$_.LastIndexOf('\')) });
-  Send @{k='x';l=(EgneSpill $mapper @(@($q)+$sni | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }));r=@($av | Where-Object { $_.InstallLocation -and $_.DisplayName } | ForEach-Object { @{p=([string]$_.InstallLocation).Replace('/','\').Trim([char]34).TrimEnd('\');n=[string]$_.DisplayName} })} }catch{ Send @{k='x';l=@();r=@();f=[string]$_} } };
+  Send @{k='x';l=(EgneSpill $mapper @(@($q)+$sni | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }));r=@($av | Where-Object { $_.InstallLocation -and $_.DisplayName } | ForEach-Object { @{p=([string]$_.InstallLocation).Replace('/','\').Trim([char]34).TrimEnd('\');n=[string]$_.DisplayName} });i=@(@($av | ForEach-Object { [string]$_.DisplayName }) + @($ap | Where-Object { $_.id -match '!' } | ForEach-Object { [string]$_.n }) | Sort-Object -Unique)} }catch{ Send @{k='x';l=@();r=@();f=[string]$_} } };
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
@@ -104,7 +104,7 @@ function take(line){
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='x')egneSett(L(m.l),L(m.r));
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  if(loaded&&!demo)bossSjekk();pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();ikForvarm();hentArtist();hentAlbum();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();if(!document.hidden)soft();
+  if(loaded&&!demo)bossSjekk();pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();ikForvarm();hentArtist();hentAlbum();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();roMaling();
 }
 async function run(){
   if(child||starting)return;starting=true;

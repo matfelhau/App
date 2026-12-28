@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.108.0",
+  "d": "2026-12-28T07:51Z",
+  "n": [
+   "MAYA remembers when programs are installed and removed"
+  ],
+  "r": [
+   "MAYA uses less of your PC while you play: it no longer draws pages you can’t see",
+   "MAYA starts faster, and evenings open faster"
+  ]
+ },
+ {
   "v": "0.107.0",
   "d": "2026-12-28T07:26Z",
   "n": [
