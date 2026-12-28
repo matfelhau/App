@@ -26,11 +26,13 @@ function aySakFane(){
    ${F.length?`<button class="bt skf" data-do="aiflere" data-id="sakf" aria-expanded="${paa}">${ic('check')}${F.length}${D.mer?'+':''} fixed${ic('chevron-down')}</button>${paa?`<ul class="skl">${F.map(skRad).join('')}</ul>`:''}`:''}</section>`;
 }
 /* ---------- Én sak ---------- */
-async function skApne(nr){
-  const v=skVelg();if(!v)return;nyLukk();npLukk();acLukk();skId=+nr;const r=v.r;skSak={r,x:SKD.get(r)?.L.find(x=>x.nr===skId)||null,D:null,feil:false};skTegn();$('skp').focus({preventScroll:true});draw();const S=skSak;
+// Åpnes saken fra en samtale, går du tilbake til den når du lukker.
+let skFra='';
+async function skApne(nr,rep){
+  const v=rep?{r:rep}:skVelg();if(!v)return;skFra=rep?acId:'';nyLukk();npLukk();acLukk();skId=+nr;const r=v.r;skSak={r,x:SKD.get(r)?.L.find(x=>x.nr===skId)||null,D:null,feil:false};skTegn();$('skp').focus({preventScroll:true});draw();const S=skSak;
   try{const o=JSON.parse(await desk.fs.readFile(`aisak:${r}#${skId}`));if(S===skSak){S.D={...o,K:(Array.isArray(o.K)?o.K:[]).filter(Array.isArray)};skTegn()}}catch{if(S===skSak){S.feil=true;skTegn()}}
 }
-function skLukk(){if(!skId)return;const n=skId;skId=0;skSak=null;skTegn();if(page==='ai')draw();document.querySelector(`[data-do=sakapne][data-id="${n}"]`)?.focus({preventScroll:true})}
+function skLukk(){if(!skId)return;const n=skId,f=skFra;skId=0;skSak=null;skFra='';skTegn();if(f&&/^#ai(\/|$)/.test(location.hash))return acApne(f);if(page==='ai')draw();document.querySelector(`[data-do=sakapne][data-id="${n}"]`)?.focus({preventScroll:true})}
 function skTegn(){
   let e=$('skp');if(!skId){e?.remove();return}if(!e){e=document.createElement('aside');e.id='skp';e.tabIndex=-1;e.setAttribute('aria-label','Issue');e.innerHTML='<header></header><div class="acr"></div>';document.body.append(e);acPlass()}
   const{x,D,feil,r}=skSak,bit=(av,t,b)=>`<article class="skb"><small><b>${esc(av||'Someone')}</b><time>${t?aiNaarT(t):''}</time></small>${b?acTekst(b):'<p class="m">No text.</p>'}</article>`;
@@ -42,7 +44,7 @@ function skNy(){
 }
 document.addEventListener('submit',e=>{if(e.target.id!=='skny')return;e.preventDefault();const r=$('sknavn').value.trim().replace(/^https?:\/\/github\.com\//i,'').split('/').slice(0,2).join('/').replace(/\.git$/,'');if(!SKRE.test(r)){$('skner').textContent='Write it like owner/project.';return}
   const E=skS().egne||[];store.sakrep={r,egne:skAlle().some(x=>x.r.toLowerCase()===r.toLowerCase())?E:[...E,r].slice(-30)};store.sakrep.r=skAlle().find(x=>x.r.toLowerCase()===r.toLowerCase()).r;save();$('dlg').close();skFeil='';draw();skHent()});
-const SKSDO={sakapne:skApne,saklukk:skLukk,sakny:skNy,sakvelg:()=>{const b=$('sakvelg').getBoundingClientRect(),v=skVelg();meny([...skAlle().slice(0,12).map(x=>[x.r===v.r?'check':'folder',x.w===x.r.split('/')[1]?x.w:`${x.w} (${x.r.split('/')[1]})`,()=>{store.sakrep={...skS(),r:x.r};save();skLukk();skFeil='';draw();skHent()}]),null,['plus','Add one by name',skNy],...((skS().egne||[]).includes(v.r)?[['trash-2',`Take away ${v.w}`,()=>{store.sakrep={egne:skS().egne.filter(x=>x!==v.r)};save();draw();skHent()}]]:[])],b.left,b.bottom+6)}};
+const SKSDO={sakapne:n=>skApne(n),saklukk:skLukk,sakny:skNy,sakvelg:()=>{const b=$('sakvelg').getBoundingClientRect(),v=skVelg();meny([...skAlle().slice(0,12).map(x=>[x.r===v.r?'check':'folder',x.w===x.r.split('/')[1]?x.w:`${x.w} (${x.r.split('/')[1]})`,()=>{store.sakrep={...skS(),r:x.r};save();skLukk();skFeil='';draw();skHent()}]),null,['plus','Add one by name',skNy],...((skS().egne||[]).includes(v.r)?[['trash-2',`Take away ${v.w}`,()=>{store.sakrep={egne:skS().egne.filter(x=>x!==v.r)};save();draw();skHent()}]]:[])],b.left,b.bottom+6)}};
 document.addEventListener('keydown',e=>{if(skId&&e.key==='Escape'&&!$('dlg').open&&!$('smeny')){e.preventDefault();skLukk()}});
-addEventListener('hashchange',()=>{if(!/^#ai$/.test(location.hash))skLukk()});
+addEventListener('hashchange',()=>{if(!/^#ai(\/|$)/.test(location.hash))skLukk()});
 function renskSak(s){const x=s.sakrep;if(x===undefined)return;if(!loggObj(x)){delete s.sakrep;return}s.sakrep={...(SKRE.test(x.r)?{r:x.r}:{}),egne:(Array.isArray(x.egne)?x.egne:[]).filter(r=>typeof r==='string'&&SKRE.test(r)).slice(0,30)}}

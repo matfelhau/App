@@ -24,7 +24,7 @@ async function kopiTa(){
 }
 setInterval(()=>{if(!document.hidden&&!playing())kopiTa()},15e3);
 function settAlbum(){
-  for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al);if(!own||demo)continue;const b=KOPI.get(k);if(b){omsSett(e,b);continue}if(b===undefined)kopiLes(a,al).catch(()=>{});if(!artId(sjNokkel(a)))continue;
+  for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.omsl}continue}if(!own||demo)continue;const b=KOPI.get(k);if(b){omsSett(e,b);continue}if(b===undefined)kopiLes(a,al).catch(()=>{});if(!artId(sjNokkel(a)))continue;
     if(!ALBUM.has(k)){ALBUM.set(k,null);albLes(a,al,true).then(x=>{if(x)return albNy();albVekk();ALBKO.some(q=>albKey(...q)===k)||ALBKO.push([a,al])}).catch(()=>{});continue}
     const x=ALBUM.get(k);if(x?.i)omsSett(e,x.i)}
 }
@@ -47,9 +47,10 @@ function albStatus(a,al){
 // Hentes bare når siden er åpen. Til det er her, vises det lille. Bare de fire siste beholdes i minnet.
 const FOTO=new Map;
 function artFoto(ar){
+  const eg=mbBilde('a|'+ar);if(eg)return{b:eg.src,id:'eget',u:mbU('a|'+ar)};
   const x=artInfo(ar),id=artId(ar);if(!x?.i)return null;
-  if(!FOTO.has(id)&&own&&!demo&&!playing()){FOTO.set(id,'');if(FOTO.size>4)FOTO.delete(FOTO.keys().next().value);desk.fs.readFile('artistfoto:'+id,'utf8').then(async b=>{if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();if(!FOTO.has(id))return;FOTO.set(id,b);document.querySelector(`.snft img[data-foto="${id}"]`)?.setAttribute('src',b)}).catch(()=>{})}
-  return{b:FOTO.get(id)||x.i.src,id};
+  if(!FOTO.has(id)&&own&&!demo&&!playing()){FOTO.set(id,'');if(FOTO.size>4)FOTO.delete(FOTO.keys().next().value);desk.fs.readFile('artistfoto:'+id,'utf8').then(async b=>{if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();if(!FOTO.has(id))return;FOTO.set(id,b);for(const e of document.querySelectorAll(`.snh img[data-foto="${id}"]`))e.src=b}).catch(()=>setTimeout(()=>{if(FOTO.get(id)==='')FOTO.delete(id);if(page==='musikk'&&artId(sjNokkel(msArtist()))===id)soft()},6e4))}
+  return{b:FOTO.get(id)||x.i.src,id,u:[50,22,1]};
 }
 /* ---------- Teksten til sangen siden handler om ---------- */
 // Hentes når fanen er åpen, og ligger bare i minnet til du går videre. Spilles sangen nå, følger linjene med. SANGX={k, h: 'henter'|'klar'|'ingen'|'feil', L, R, instr}.
