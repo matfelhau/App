@@ -33,7 +33,7 @@ function selgSjekk(nå=Date.now()){
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
   for(const g of Object.keys(selgved())){
-    const o=store.selgved[g],har=eier(g);if(o.av)continue;if(!omsettes(g)||!K.has(g)){selgFjern(g);dirty=true;continue}if(!har){o.av=true;dirty=true;continue}if(o.t>nå){o.t=nå;continue}
+    const o=store.selgved[g],har=eier(g);if(o.av)continue;if(!omsettes(g)){o.t=nå;continue}if(!K.has(g)){selgFjern(g);dirty=true;continue}if(!har){o.av=true;dirty=true;continue}if(o.t>nå){o.t=nå;continue}
     const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;const x=selgNaar({...o,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}
     const a=Math.min(har,o.n||har),p=kr3(x.p);o.av=true;autoHandle(g,-a,(o.opp?'o':'n')+nf2(o.p),x.t,p);autoHandlet(g,x.t);autoVarsel('salg'+x.t+g,g,`Sold ${krAnt(a)} of ${vis(g)}`,`For ${nf(p,2)} coins each, ${autoNaar(x.t,nå)}`);save();autoNytt();
   }

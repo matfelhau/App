@@ -18,8 +18,9 @@ module.exports=d=>{
   const{fs,path,spawn,DIR}=d,P=fs.promises,ROT=path.join(DIR,'tale'),VALG=path.join(ROT,'valgt'),modell=(rot,deler)=>({rot,deler,merke:path.join(rot,'klar.json'),u:utgave(deler),alt:deler.reduce((a,x)=>a+x.b,0)});
   // Den vanlige ligger rett i mappen, som den alltid har gjort, så den ikke må hentes på nytt.
   const M={norsk:modell(ROT,d.deler||DELER),nordlyd:modell(path.join(ROT,'nordlyd'),d.nordlyd||NORDLYD)};
-  let henter=null,hv='',pst=0,feil='',S=null,avbrutt=null;
-  const klar=v=>{try{return JSON.parse(fs.readFileSync(M[v].merke,'utf8')).u===M[v].u}catch{return false}};
+  let henter=null,hv='',pst=0,feil='',S=null,avbrutt=null,slutter=false;
+  // En fil som er borte eller har feil størrelse, for eksempel fordi et antivirus har tatt den, betyr at modellen må hentes igjen. Pakken motoren kom i, trengs ikke for å skrive.
+  const klar=v=>{const{rot,deler,merke,u}=M[v];try{return JSON.parse(fs.readFileSync(merke,'utf8')).u===u&&deler.every(x=>x.f==='motor.zip'||fs.statSync(path.join(rot,x.f)).size===x.b)&&(v!=='norsk'||!!d.exe||fs.existsSync(path.join(rot,'whisper-cli.exe')))}catch{return false}};
   // Den vanlige brukes til du har valgt Nordlyd og den er hentet ferdig. Mangler den du har valgt, brukes den andre.
   const valgt=()=>{const n=klar('nordlyd');return n&&(fs.existsSync(VALG)||!klar('norsk'))?'nordlyd':'norsk'};
   // v er den som brukes, og hv er den som hentes nå, eller den hentingen med feil gjaldt.
@@ -28,14 +29,20 @@ module.exports=d=>{
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
   const pakkUt=f=>new Promise((r,j)=>{const c=d.pakkUt?d.pakkUt(f,ROT):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',f,'-C',ROT,'--strip-components','1','Release/whisper-cli.exe','Release/whisper.dll','Release/ggml*.dll'],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('PAKKE')):r())});
   function hent(v){
-    if(!Object.hasOwn(M,v))v='norsk';if(henter||klar(v))return status();const{rot,deler,merke,u,alt}=M[v];hv=v;feil='';pst=0;avbrutt=new AbortController;const stopp=avbrutt.signal;
-    henter=(async()=>{await P.mkdir(rot,{recursive:true});const s=await P.statfs(rot);if(s.bavail*s.bsize<alt+1e9)throw Error('DISK');let har=0;
+    if(!Object.hasOwn(M,v))v='norsk';if(henter||klar(v))return status();const{rot,deler,merke,u,alt}=M[v];hv=v;feil='';pst=0;const A=avbrutt=new AbortController,stopp=A.signal;let stille=false,vakt;
+    // Et nett som blir borte uten å si fra, gir ellers en henting som aldri blir ferdig.
+    const puls=()=>{clearTimeout(vakt);vakt=setTimeout(()=>{stille=true;A.abort()},d.stille||6e4)},lagt=f=>P.stat(f).then(x=>x.size,()=>0);
+    henter=(async()=>{await P.mkdir(rot,{recursive:true});const s=await P.statfs(rot);let har=0;for(const x of deler)har+=Math.min(x.b,Math.max(await lagt(path.join(rot,x.f)),await lagt(path.join(rot,x.f+'.ny'))));if(s.bavail*s.bsize<alt-har+1e9)throw Error('DISK');har=0;
       for(const x of deler){const m=path.join(rot,x.f),ny=m+'.ny';if(await sum(m).catch(()=>'')===x.sha){har+=x.b;continue}
-        const r=await d.fetch(x.url,stopp);if(!r.ok||!r.body)throw Error('NETT '+r.status);const w=await P.open(ny,'w');
-        try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');await w.write(b);har+=b.length;const p=Math.min(99,Math.floor(har/alt*100));if(p!==pst){pst=p;si()}}}finally{await w.close()}
+        // Det som kom før nettet ble borte, hentes ikke en gang til.
+        let fra=await lagt(ny);if(fra>x.b)fra=0;puls();
+        if(fra<x.b){const r=await d.fetch(x.url,stopp,fra);if(!r.ok||!r.body){if(r.status===416)await P.rm(ny,{force:true});throw Error('NETT '+r.status)}if(r.status!==206||!String(r.headers.get('content-range')).startsWith(`bytes ${fra}-`)){if(r.status===206&&fra)throw Error('NETT del');fra=0}const w=await P.open(ny,fra?'a':'w');har+=fra;
+        try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');puls();await w.writeFile(b);har+=b.length;const p=Math.min(99,Math.floor(har/alt*100));if(p!==pst){pst=p;si()}}}finally{await w.close()}}else har+=fra;clearTimeout(vakt);
         if(await sum(ny)!==x.sha){await P.rm(ny,{force:true});throw Error('SUM')}await P.rename(ny,m)}
       if(stopp.aborted)throw Error('AVBRUTT');if(v==='norsk')await pakkUt(path.join(rot,'motor.zip'));await P.writeFile(merke,JSON.stringify({u}));await velg(v)})()
-      .catch(e=>{feil=stopp.aborted?'':/^(DISK|SUM|PAKKE)/.test(e.message)?e.message:/ENOSPC/.test(e.code||'')?'DISK':'NETT';if(feil)console.error('tale',e)}).finally(()=>{henter=null;si()});
+      .catch(async e=>{feil=stopp.aborted&&!stille?'':/^(DISK|SUM|PAKKE)/.test(e.message)?e.message:/ENOSPC/.test(e.code||'')?'DISK':/^(EPERM|EACCES|EBUSY)$/.test(e.code||'')?'FIL':'NETT';if(feil)console.error('tale',e);
+        // Stopper du selv, eller er disken full, blir ikke en halv modell liggende.
+        if(!slutter&&(!feil||feil==='DISK'))for(const x of deler)await P.rm(path.join(rot,x.f+'.ny'),{force:true}).catch(()=>{})}).finally(()=>{clearTimeout(vakt);henter=null;si()});
     si();return status();
   }
   const bruk=async v=>{if(Object.hasOwn(M,v)&&klar(v)){await velg(v);si()}return status()};
@@ -50,6 +57,8 @@ module.exports=d=>{
   function start(t){
     if(d.spiller())return'spill';const v=valgt(),nord=v==='nordlyd';if(!klar(v))return'mangler';avbryt();const L=rene(t,nord?/^[\p{L}\p{N}_ .:'’&+!-]{2,40}$/u:/^[\w .:'&+-]{2,40}$/);S={v,navn:kort(L,nord?1500:400),L,p:null};return'ok';
   }
+  // Er filene ødelagt på disken, må modellen hentes igjen. Er de hele, legges motoren ut på nytt, i tilfelle det er den det er noe galt med.
+  async function hel(v){const{rot,deler,merke}=M[v];for(const x of deler)if(x.f!=='motor.zip'&&await sum(path.join(rot,x.f)).catch(()=>'')!==x.sha){await P.rm(merke,{force:true}).catch(()=>{});si();return false}if(v==='norsk')await pakkUt(path.join(rot,'motor.zip')).catch(()=>{});return true}
   async function skriv(t){
     const s=S,b=Buffer.from(String(t),'base64');if(!s||s.p)return'{"st":"feil"}';if(b.length>MAKSLYD||b.toString('latin1',0,4)!=='RIFF'){avbryt();return'{"st":"feil"}'}
     const nord=s.v==='nordlyd',{rot}=M[s.v],sek=b.length/32000,tr=String(Math.max(2,Math.min(16,require('os').cpus().length>>1))),
@@ -57,12 +66,15 @@ module.exports=d=>{
       vindu=Math.min(1500,Math.max(768,Math.ceil((sek+2)*50/64)*64)),
     // Arbeidsmappen er der modellen ligger, så et brukernavn med æ, ø eller å i stien ikke er i veien. Uten -of skrives teksten til skjermen («CON») og ikke hit når lyden kommer rett inn. Ingen fil lages.
       A=nord?['nordlyd.bin',tr]:['-m','norsk.bin','-l','no','-t',tr,'-ac',String(vindu),'-np','-nt','-sns','-of','ut','--vad','-vm','stille.bin','--prompt',s.navn.join(', ')+'.','-f','-'],ord=Buffer.from(s.navn.join('\n')),
-      inn=nord?Buffer.concat([Buffer.from(ord.length+'\n'),ord,b]):b,ut=[];let feil='';
-    const p=s.p=spawn(nord?d.nordexe||path.join(rot,'maya-tale.exe'):d.exe||path.join(rot,'whisper-cli.exe'),A,{cwd:rot,windowsHide:true,stdio:['pipe','pipe','pipe']}),vakt=setTimeout(()=>p.kill(),Math.max(18e4,sek*1500));p.stdin.on('error',()=>{});p.stdout.on('data',b=>ut.push(b));p.stderr.on('data',b=>feil=(feil+b).slice(-2000));
-    const k=await new Promise(r=>{p.on('error',e=>{feil=e.message;r(-1)});p.on('close',r);p.stdin.end(inn)});clearTimeout(vakt);if(S!==s)return'{"st":"avbrutt"}';S=null;
-    if(k){console.error('tale',k,feil);return'{"st":"feil"}'}const tekst=likne(rens(Buffer.concat(ut).toString('utf8')),s.L);return JSON.stringify(tekst?{st:'ok',tekst}:{st:'tomt'});
+      inn=nord?Buffer.concat([Buffer.from(ord.length+'\n'),ord,b]):b,ut=[];let feil='',treg=false;
+    const p=s.p=spawn(nord?d.nordexe||path.join(rot,'maya-tale.exe'):d.exe||path.join(rot,'whisper-cli.exe'),A,{cwd:rot,windowsHide:true,stdio:['pipe','pipe','pipe']}),vakt=setTimeout(()=>{treg=true;p.kill()},d.treg||Math.max(18e4,sek*6e3));
+    // Starter et spill imens, får det maskinen først.
+    const lav=setInterval(()=>{if(!d.spiller())return;clearInterval(lav);try{const os=require('os');os.setPriority(p.pid,os.constants.priority.PRIORITY_LOW)}catch{}},500);p.stdin.on('error',()=>{});p.stdout.on('data',b=>ut.push(b));p.stderr.on('data',b=>feil=(feil+b).slice(-2000));
+    const k=await new Promise(r=>{p.on('error',e=>{feil=e.message;r(-1)});p.on('close',r);p.stdin.end(inn)});clearTimeout(vakt);clearInterval(lav);if(S!==s)return'{"st":"avbrutt"}';
+    // Et program som ble stoppet, har ingen kode (null).
+    if(k!==0){console.error('tale',k,feil);if(!treg)await hel(s.v).then(x=>treg=!x&&'skadet');if(S!==s)return'{"st":"avbrutt"}';S=null;return JSON.stringify({st:treg==='skadet'?'skadet':treg?'treg':'feil'})}S=null;const tekst=likne(rens(Buffer.concat(ut).toString('utf8')),s.L);return JSON.stringify(tekst?{st:'ok',tekst}:{st:'tomt'});
   }
-  return{LES:{'tale:':status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt},slutt:()=>{avbrutt?.abort();avbryt()}};
+  return{LES:{'tale:':status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt},slutt:()=>{slutter=true;avbrutt?.abort();avbryt()}};
 };
 // Lyder som er beskrevet i klammer eller stjerner, er ikke noe du sa.
 // Noen navn høres ut som vanlige ord. Her er det alltid programmene det er snakk om.
