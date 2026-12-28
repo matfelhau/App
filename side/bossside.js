@@ -5,16 +5,16 @@ const bossKl=t=>fmt(t,{hour:'2-digit',minute:'2-digit'}),bossDato=t=>fmt(t,{day:
 const bossIkon=n=>n==='Coding'?ic('file-code'):n==='Music'?ic('music'):ico(n);
 const bossVenter='Your first hour on the PC this week starts the battle.';
 function bossRad(){
-  const r=bossSjekk();if(!r)return{tom:bossVenter};
+  const r=bossSjekk();if(!r)return{tt:'No boss yet',tom:bossVenter};
   return{stort:bossNavnet(r.id),under:r.igjen?nf(Math.ceil(r.igjen))+' health left':'Beaten',graf:'',neste:r.igjen?'Boss card':'Next week',pst:100*(1-r.igjen/r.liv)};
 }
 function bossKort(x,stor=false){
-  const t=x.slag[1];
-  return `<div class="ukbosskort ${stor?'ukbossstor':''} ${x.sjelden?'ukbossfolie':''}" style="background-image:var(--boss-${x.id}-kort)"><span>${bossNavnet(x.id)}<small>${x.sjelden&&stor?'Rare, ':''}${bossDato(t)}${stor?' '+new Date(t).getFullYear():''}</small></span></div>`;
+  const t=x.slag?.[1];
+  return `<div class="ukbosskort ${stor?'ukbossstor':''} ${x.sjelden?'ukbossfolie':''}" style="background-image:var(--boss-${x.id}-kort)"><span>${bossNavnet(x.id)}<small>${x.sjelden&&stor?'Rare, ':''}${t===undefined?'Week of '+bossDato(from(x.u)):bossDato(t)}${stor?' '+new Date(t??from(x.u)).getFullYear():''}</small></span></div>`;
 }
 function bossSeiersfelt(x){
-  const [n,t]=x.slag;
-  return `<div class="ukbossseier">${bossKort(x,true)}<div><h2>You beat ${bossNavnet(x.id)}</h2><div class="ukbossslag">${bossIkon(n)}<span class="el">${esc(vis(n))}<small>Final hit, ${bossKl(t)}</small></span></div><button class="bt" data-do="bosskort">See the card</button></div></div>`;
+  const [n,t]=x.slag||[];
+  return `<div class="ukbossseier">${bossKort(x,true)}<div><h2>You beat ${bossNavnet(x.id)}</h2>${n?`<div class="ukbossslag">${bossIkon(n)}<span class="el">${esc(vis(n))}<small>Final hit, ${bossKl(t)}</small></span></div>`:''}<button class="bt" data-do="bosskort">See the card</button></div></div>`;
 }
 function bossSamling(kort){return `${kort.length?`<section class="ukbosssam"><h2>Bosses</h2><div class="ukbosssr">${kort.map(x=>bossKort(x)).join('')}${('<div class="ukbosslaas">'+ic('lock')+'</div>').repeat(8-kort.length)}</div></section>`:''}`}
 function bossSide(r=bossSjekk()){
@@ -23,7 +23,7 @@ function bossSide(r=bossSjekk()){
   const sum=new Map;
   for(const x of r.treff){const n=x.slag[0];sum.set(n,(sum.get(n)||0)+x.skade)}
   const L=[...sum].sort((a,b)=>b[1]-a[1]),dag=store.boss.dager+1+(new Date().getDay()+6)%7;
-  const treff=x=>{const [n,t]=x.slag;return `<div>${n==='Music'||n==='Coding'?'<span class="ukbossi">'+bossIkon(n)+'</span>':bossIkon(n)}<span class="el">${esc(vis(n))}<small>${bossKl(t)}</small></span><b class="${x.svak?'ukbosstreff':''}">${nf(Math.round(x.skade))}</b></div>`};
+  const treff=x=>{const [n,t]=x.slag||[];return `<div>${n==='Music'||n==='Coding'?'<span class="ukbossi">'+bossIkon(n)+'</span>':bossIkon(n)}<span class="el">${esc(vis(n))}<small>${bossKl(t)}</small></span><b class="${x.svak?'ukbosstreff':''}">${nf(Math.round(x.skade))}</b></div>`};
   const lag=n=>{
     const x=medNavn(n),b=spillBilde(x);
     return `<article${b?' style="background-image:url('+esc(b)+')"' : ' style="background-image:linear-gradient(160deg,'+spillfarge(n)+',#000)"'}>${b?'':ico(n)}<b class="el">${esc(vis(n))}</b><span>${nf(Math.round(sum.get(n)||0))} damage</span></article>`;

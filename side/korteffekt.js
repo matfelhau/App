@@ -58,6 +58,8 @@ function kxTegn(e,{m=KXHVILE,h=0,t=4,b=0,tekst=null,naa=false}={}){
   G.viewport(0,0,w,v);G.useProgram(p.P);G.bindTexture(G.TEXTURE_2D,T);G.uniform2f(p.m,...m);G.uniform1f(p.h,KX[k.r]?.35+.65*h:h);G.uniform1f(p.t,t);G.uniform1f(p.LI,W>600?96:64);G.drawArrays(G.TRIANGLES,0,3);if(G.isContextLost())return false;
   const c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.save();rund(c,0,0,W,H,W*.07);c.clip();c.imageSmoothingQuality='high';c.drawImage(l,0,l.height-v,w,v,0,0,W,H);c.restore();if(tekst)c.drawImage(tekst,m[0]*h*W*.006,m[1]*h*W*.006);else kxSkriv(c,k);return k.ferdig=true;
 }
+// Om kortet får effekten når det er tegnet.
+const kxKan=x=>!x.ramme&&has(KX,rang(x.m)[0])&&kxFeil<9&&!!(kortMotiv(x.n)||motiv(x.n)[0]);
 // Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang.
 function kxFest(e,x,W,naa){
   const r=rang(x.m)[0];if(x.ramme||!has(KX,r)||kxFeil>8)return e;const B=kortMotiv(x.n),i=B?B.i:motiv(x.n)[0];if(!i)return e;

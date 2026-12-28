@@ -1,15 +1,19 @@
 /* Timene fra før MAYA: fra Steam med din egen nøkkel, eller lagt inn for hånd. Settes inn foran start.js av build.py. */
 // Nøkkelen sendes rett til hovedprogrammet og beholdes ikke her. Timene ligger i store.foer, og store.steam er spillene som kom fra Steam.
 let harNokkel=null;
-const steamLes=async v=>JSON.parse(await desk.fs.readFile('steamtimer:'+v,'utf8'));
+async function steamLes(v){
+  const s=store;let ok=false;
+  try{const o=JSON.parse(await desk.fs.readFile('steamtimer:'+v,'utf8'));ok=Array.isArray(o?.spill);return o}
+  finally{dekLes(s,'s',ok)}
+}
 const sjekkNokkel=()=>{if(own&&harNokkel===null){harNokkel=false;desk.fs.readFile('steamnokkel:','utf8').then(v=>{harNokkel=v==='1';if(page==='innstillinger'||page==='spill')soft()}).catch(()=>{})}return harNokkel};
-const STEAMFEIL={form:'That doesn’t look like a Steam key. It is 32 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Steam did not accept this key.',nett:'Could not reach Steam. Try again.',privat:'Steam didn’t send any games for this account. Check that the key belongs to the same account.',lenke:'Couldn’t find that profile. Paste the whole link to your Steam profile.',svar:'Steam didn’t answer the way it should. Try again later.',mangler:'Paste your key first.'};
+const STEAMFEIL={form:'That doesn’t look like a Steam key. It is 32 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Steam didn’t accept this key.',nett:'Couldn’t reach Steam. Try again.',privat:'Steam didn’t send any games for this account. Check that the key belongs to the same account.',lenke:'Couldn’t find that profile. Paste the whole link to your Steam profile.',svar:'Steam didn’t answer the way it should. Try again later.',mangler:'Paste your key first.'};
 const steamFeil=e=>STEAMFEIL[/STEAM: (\w+)/.exec(e.message)?.[1]]||'Something went wrong: '+grunn(e);
 // Steam-tallet har også med tiden MAYA har målt. Bare resten legges til, og aldri dobbelt.
 function steamRegn(spill){
   const B=bibliotek(),G=new Map;
   // To Steam-spill som er slått sammen, er ett spill her også: tallene fra Steam legges sammen, og den målte tiden trekkes fra én gang.
-  for(const[id,navn,min]of spill){const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id))||B.find(x=>navnene(x).includes(likt(navn))),n=x?.m||sammeSom(navn),g=G.get(n);if(g)g.min+=min;else G.set(n,{n,navn:x?.n||n,x:x||medNavn(n,B),min})}
+  for(const[id,navn,min]of spill){const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id))||B.find(x=>bidAv(x.m).includes('Steam:'+id))||B.find(x=>navnene(x).includes(likt(navn))),n=x?.m||sammeSom(navn),g=G.get(n);if(g)g.min+=min;else G.set(n,{n,navn:x?.n||n,x:x||medNavn(n,B),min})}
   return[...G.values()].map(r=>{let maalt=0;for(const k in store.days)maalt+=store.days[k].a[r.n]||0;return{...r,maalt,pluss:Math.max(0,Math.round(r.min-maalt))}}).filter(r=>r.pluss>=1&&catOf(r.n)!==HIDE).sort((a,b)=>b.pluss-a.pluss);
 }
 // store.haand={navn: minutter}: den delen av store.foer som du selv har skrevet inn, på et spill som også har timer fra Steam. Oppstår når to spill slås sammen.
@@ -41,5 +45,5 @@ function handSkjema(){
 const steamRad=()=>own&&!store.steam&&!store.steamnei&&BIB.some(e=>e.b==='Steam')?`<section class="srad"><div><b>Played on Steam before MAYA?</b><span class="m">Bring in those hours, so your totals and cards are right.</span></div><button class="bt" data-do="steamnei">No thanks</button><button class="bt bk" data-do="steamtimer">Bring in Steam hours</button></section>`:'';
 const foerValg=(row,btn,sw)=>own?[row('Steam hours from before MAYA',store.steam?.length?`${tt(add(store.steam.map(n=>foer(n)-haand(n))))} from ${fl(store.steam.length,'game')}`:'Uses your own key from Steam',btn(store.steam?'Update':'Bring in','steamtimer')+(store.steam?.length?btn('Remove hours','steamfjern'):'')),...(sjekkNokkel()?[prValg(row,sw),...slValg(row,sw)]:[]),row('Hours by hand','For games outside Steam',btn('Add','timerhand'))]:[];
 const TDO={steamtimer:steamSkjema,steamkonto:i=>steamHent(i),steamapne:()=>launch({n:'Steam',u:'https://steamcommunity.com/dev/apikey'}),timerhand:handSkjema,steamnei:()=>{store.steamnei=true;undone=()=>delete store.steamnei;save();draw();say('You can still do it later in Settings.',true)},
-  steamglem:async()=>{try{await desk.fs.writeFile('steamnokkel:','','utf8');harNokkel=prPaa=false;eideGlem();slFjern('o');slFjern('f');store.steamliste=undefined;save();await prNullstill();draw();say('The key and your achievements are removed from this PC. You can also cancel it on Steam’s page.')}catch(e){say('Couldn’t remove the key: '+grunn(e))}},
+  steamglem:async()=>{try{await desk.fs.writeFile('steamnokkel:','','utf8');harNokkel=prPaa=false;dekSteam(false);eideGlem();slFjern('o');slFjern('f');store.steamliste=undefined;save();await prNullstill();draw();say('The key and your achievements are removed from this PC. You can also cancel it on Steam’s page.')}catch(e){say('Couldn’t remove the key: '+grunn(e))}},
   steamfjern:()=>{const g=store.foer,s=store.steam;store.foer=utenSteam();store.steam=[];undone=()=>{store.foer=g;store.steam=s};save();draw();say('The Steam hours are removed.',true)}};

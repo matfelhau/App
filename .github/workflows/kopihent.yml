@@ -1,0 +1,30 @@
+name: Hente inn en kopi
+# «Bring in a copy from a file» i hele MAYA på Windows, med ekte trykk og den ekte filvelgeren. Kjøres bare fra grenen til Game Market, så den aldri står foran en utgave.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-kezdl3']
+    paths: ['.github/workflows/kopihent.yml', 'program/kopihent-test.js', 'program/src/bundle.json']
+permissions:
+  contents: read
+concurrency: { group: kopihent, cancel-in-progress: true }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci && node node_modules/electron/install.js
+        shell: bash
+      - run: npm i --no-save playwright
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - name: Norsk tid, og ingen som stiller klokken tilbake
+        shell: powershell
+        run: |
+          tzutil /s 'W. Europe Standard Time'
+          foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
+          Get-Date
+      - run: node kopihent-test.js

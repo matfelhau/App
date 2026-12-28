@@ -54,9 +54,9 @@ function nFartTikk(){const E=document.querySelectorAll('[data-nfart]');if(!E.len
 const nMeter=m=>`On your desk\t${m>=1e3?`${nf(m/1e3,1)} km`:fl(Math.floor(m),'metre')}`;
 /* ---------- En vanlig dag, og ukedagene ---------- */
 // Snittet av dagene musa har gått, de siste fire ukene uten i dag.
-function nVanlig(V){const L=V.filter(v=>{const d=-until(v.k);return d>0&&d<=28});return L.length>=5?add(L.map(v=>nMus(v.k)))/L.length/10:0}
-function nUkedager(V){
-  const S=Array.from({length:7},()=>[0,0]);for(const v of V)if(until(v.k)<0){const i=(from(v.k).getDay()+6)%7;S[i][0]+=nMus(v.k)/10;S[i][1]++}const L=S.map(([s,n])=>n?s/n:null),M=Math.max(1,...L.map(v=>v||0)),b=L.indexOf(Math.max(...L.map(v=>v||0)));
+function nVanlig(V,meter=nMus){const L=V.filter(v=>{const d=-until(v.k);return d>0&&d<=28});return L.length>=5?add(L.map(v=>meter(v.k)))/L.length/10:0}
+function nUkedager(V,meter=nMus){
+  const S=Array.from({length:7},()=>[0,0]);for(const v of V)if(until(v.k)<0){const i=(from(v.k).getDay()+6)%7;S[i][0]+=meter(v.k)/10;S[i][1]++}const L=S.map(([s,n])=>n?s/n:null),M=Math.max(1,...L.map(v=>v||0)),b=L.indexOf(Math.max(...L.map(v=>v||0)));
   return`<div class="nud">${L.map((v,i)=>`<div class="${i===b?'na':''}" data-tip="${esc(`${WDL[i]}\n${v===null?'Not tracked yet':`On average\t${ned0(v)} km`}`)}"><b>${v===null?'–':ned0(v)}</b><i style="height:${v===null?0:Math.max(3,v/M*76)}px"></i><span>${WD[i]}</span></div>`).join('')}</div>`;
 }
 const WDL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];

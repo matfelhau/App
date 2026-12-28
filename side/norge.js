@@ -1,7 +1,14 @@
 /* Challenges: Across Norway. Musa går fra Lindesnes til North Cape. Settes inn foran app.js av build.py. */
 // Måleskriptet melder lengden musepekeren har gått, i piksler ved 100 % skalering. Bare lengden lagres, aldri hvor: day.mus er meterne den dagen, og day.mp er de samme meterne fordelt på programmene.
 const PIKSLER=3780,REISE=1901;
-function reise(m){ // 1 meter med musa er 100 meter på reisen, og hver tur går motsatt vei av den forrige
+function reise(m,lokalt=false){
+  if(store.norge?.verden){
+    const P=nStopper().map(t=>[t.n,t.km]);
+    if(!lokalt)for(const by of VERDENBYER.slice(1))P.push([by.n,P.at(-1)[1]+by.km]);
+    return nStilt({P,tur:0,nord:true},Math.min(m/10,P.at(-1)[1]));
+  }
+  // Før overgangen til World, for eldre data.
+  // 1 meter med musa er 100 meter på reisen, og hver tur går motsatt vei av den forrige
   const T=nStopper().map(t=>[t.n,t.km]),alt=m/10+1e-9,tur=Math.floor(alt/REISE),nord=tur%2===0,km=Math.max(0,alt-tur*REISE),P=nord?T:[...T].reverse().map(([n,k])=>[n,REISE-k]),i=P.findLastIndex(([,k])=>k<=km);
   return{km,nord,tur,P,i,neste:P[i+1][0],igjen:P[i+1][1]-km}}
 const ned0=x=>nf(Math.floor(x+1e-6)),opp0=x=>nf(Math.ceil(x-1e-6));
@@ -33,8 +40,11 @@ function nMaalet(r){const o=store.norge?.maal,p=o&&o.tur===r.tur&&r.P.find(([n,k
 const nSkjult=()=>{const S=new Set((store.skjulte||[]).map(likt));return n=>catOf(n)===HIDE||S.has(likt(n))||S.has(likt(vis(n)))};
 // Alt siden trenger. r er der musa er nå, og s er der den var dagen du ser på.
 function nTall(){
-  const{V,m}=nVei(),r=reise(m),t0=r.tur*TUR,idag=key(Date.now()),start=V.find(v=>v.m>t0+1e-6)?.k||idag;if(nSpol&&(nSpol<start||nSpol>=idag))nSpol='';
-  const m1=nSpol?Math.max(t0,Math.min(m,nPaa(V,nSpol))):m,s=nSpol?nStilt(r,(m1-t0)/10):r;return{V,m,r,s,t0,m1,start,idag,til:nSpol||idag,naar:km=>km?nNaar(V,t0+km*10):start};
+  const alle=veVei().V,slutt=alle.findIndex(v=>v.m>=TUR-1e-6),V=alle.slice(0,slutt<0?alle.length:slutt+1);
+  if(slutt>=0)V[slutt]={k:V[slutt].k,m:TUR};
+  const meter=new Map(V.map((v,i)=>[v.k,v.m-(V[i-1]?.m||0)]));
+  const m=V.at(-1)?.m||0,r=reise(m,true),t0=0,idag=key(Date.now()),start=V[0]?.k||idag;if(nSpol&&(nSpol<start||nSpol>=idag))nSpol='';
+  const m1=nSpol?Math.max(t0,Math.min(m,nPaa(V,nSpol))):m,s=nSpol?nStilt(r,(m1-t0)/10):r;return{V,m,r,s,t0,m1,start,idag,meter:k=>meter.get(k)||0,til:nSpol||idag,naar:km=>km?nNaar(V,t0+km*10):start};
 }
 const nStilt=(r,km)=>{const i=r.P.findLastIndex(([,k])=>k<=km+1e-9);return{km,nord:r.nord,tur:r.tur,P:r.P,i,neste:r.P[Math.min(i+1,r.P.length-1)][0],igjen:r.P[Math.min(i+1,r.P.length-1)][1]-km}};
 // Stoppene du kan gå mot: alle etter det neste.
@@ -47,13 +57,13 @@ function nProgrammer(V){const S=nSkjult(),G=new Map,D=V.filter(v=>store.days[v.k
 function nKurve(t){
   const{V,m,r}=t;if(V.length<2)return'';const pr=nProgrammer(V),kan=pr.D.length>1&&pr.L.length>0;if(nProg&&!(kan&&pr.L.some(x=>x[0]===nProg)))nProg='';
   const j=nStopp?r.P.findIndex(([n])=>n===nStopp):-1,A=j>0&&j<=r.i?t.naar(r.P[j-1][1]):'',B=A&&t.naar(r.P[j][1]);
-  nSide=Math.max(0,Math.min(nSide,Math.floor(-until(V[0].k)/14)));const D=Array.from({length:14},(_,i)=>key(dayAt(nSide*14+13-i))),fra=nProg?pr.D[0]:V[0].k,S=D.map(k=>k<fra?null:(nProg?store.days[k]?.mp?.[nProg]||0:nMus(k))/10),M=Math.max(...S),p=nProg&&pr.L.find(x=>x[0]===nProg)[1]/10;
+  nSide=Math.max(0,Math.min(nSide,Math.floor(-until(V[0].k)/14)));const D=Array.from({length:14},(_,i)=>key(dayAt(nSide*14+13-i))),fra=nProg?pr.D[0]:V[0].k,S=D.map(k=>k<fra?null:(nProg?store.days[k]?.mp?.[nProg]||0:t.meter(k))/10),M=Math.max(...S),p=nProg&&pr.L.find(x=>x[0]===nProg)[1]/10;
   const under=B?`${r.P[j-1][0]} to ${nStopp}: ${nMellom(A,B)}`:nProg?pr.D[0]===V[0].k?`${ned0(p)} of your ${ned0(m/10)} km so far`:`${ned0(p)} km since ${pspenn(pr.D[0],pr.D[0])}`:M>=1?`Up to ${ned0(M)} km in a day`:'Less than 1 km a day';
   let g=linjer([{n:nProg||'Distance',f:nProg?ulikeFarger([nProg])[0]:'var(--acc)',D:S}],D.map(k=>({l:'',full:nLang(k)})),{tid:false,vis:v=>v>0&&v<1?'Under 1 km':ned0(v)+' km',flate:true,kl:'nkv',ord:'Mouse'});
   if(B&&B>=D[0]&&A<=D[13]){const x=k=>until(k)-until(D[0]),a=Math.max(0,x(A)),b=Math.min(13,x(B)),v=a===b?[a-.4,a+.4]:[a,b];g=g.replace('<svg',`<div class="nmk" style="left:${v[0]/13*100}%;width:${(v[1]-v[0])/13*100}%"></div><svg`)}
-  const va=nProg?0:nVanlig(V),Yv=linjeAkse(Math.max(1,M),false)[1];if(va>=1&&va<=Yv)g=g.replace('<svg',`<div class="nva ${va/Yv>.75?'un':''}" style="bottom:${va/Yv*100}%"><span>A usual day, ${ned0(va)} km</span></div><svg`);
-  const nå=new Date(),u=(nå.getDay()+6)%7,sum=q=>add(Array.from({length:u+1},(_,i)=>nMus(key(dayAt(q+u-i)))))/10,uker=[['This week',sum(0),1],['Last week',V[0].k>key(dayAt(7))?null:sum(7),0]],topp=Math.max(1,...uker.map(x=>x[1]||0));
-  return`<div class="r nrad"><section>${hdr(nSide?pspenn(D[0],D[13]):'Last 14 days',under,`<div class="ctl">${kan?sel('nprog',nProg,[['','All programs'],...pr.L.map(([n])=>[n,vis(n)])],'Program'):''}${pilKnapp('nside',1,'Earlier',V[0].k>=D[0])}${pilKnapp('nside',-1,'Later',!nSide)}</div>`)}${g}<p class="km14t"><span>${pspenn(D[0],D[0])}</span><span>${until(D[13])===0?'Today':pspenn(D[13],D[13])}</span></p></section><section>${hdr(nUkeV==='d'?'A usual week':'This week',nUkeV==='d'?'Average for each day, in km':u?`Monday to ${fmt(nå,{weekday:'long'})} in both weeks`:'Monday in both weeks',V.length>6?`<div class="ss" role="group" aria-label="Show">${[['u','Week'],['d','Days']].map(([k,x])=>`<button data-do="nukev" data-id="${k}" aria-pressed="${k===nUkeV}">${x}</button>`).join('')}</div>`:'')}${nUkeV==='d'&&V.length>6?nUkedager(V):`<div class="nuk">${uker.map(([n,v,c])=>`<div><span>${n}</span>${v===null?'<span class="m">Not tracked</span>':`${bar(v/topp*100).replace('class="bar','class="bar'+(c?'':' graa'))}<b>${ned0(v)} km</b>`}</div>`).join('')}</div>`}</section></div>`;
+  const va=nProg?0:nVanlig(V,t.meter),Yv=linjeAkse(Math.max(1,M),false)[1];if(va>=1&&va<=Yv)g=g.replace('<svg',`<div class="nva ${va/Yv>.75?'un':''}" style="bottom:${va/Yv*100}%"><span>A usual day, ${ned0(va)} km</span></div><svg`);
+  const nå=new Date(),u=(nå.getDay()+6)%7,sum=q=>add(Array.from({length:u+1},(_,i)=>t.meter(key(dayAt(q+u-i)))))/10,uker=[['This week',sum(0),1],['Last week',V[0].k>key(dayAt(7))?null:sum(7),0]],topp=Math.max(1,...uker.map(x=>x[1]||0));
+  return`<div class="r nrad"><section>${hdr(nSide?pspenn(D[0],D[13]):'Last 14 days',under,`<div class="ctl">${kan?sel('nprog',nProg,[['','All programs'],...pr.L.map(([n])=>[n,vis(n)])],'Program'):''}${pilKnapp('nside',1,'Earlier',V[0].k>=D[0])}${pilKnapp('nside',-1,'Later',!nSide)}</div>`)}${g}<p class="km14t"><span>${pspenn(D[0],D[0])}</span><span>${until(D[13])===0?'Today':pspenn(D[13],D[13])}</span></p></section><section>${hdr(nUkeV==='d'?'A usual week':'This week',nUkeV==='d'?'Average for each day, in km':u?`Monday to ${fmt(nå,{weekday:'long'})} in both weeks`:'Monday in both weeks',V.length>6?`<div class="ss" role="group" aria-label="Show">${[['u','Week'],['d','Days']].map(([k,x])=>`<button data-do="nukev" data-id="${k}" aria-pressed="${k===nUkeV}">${x}</button>`).join('')}</div>`:'')}${nUkeV==='d'&&V.length>6?nUkedager(V,t.meter):`<div class="nuk">${uker.map(([n,v,c])=>`<div><span>${n}</span>${v===null?'<span class="m">Not tracked</span>':`${bar(v/topp*100).replace('class="bar','class="bar'+(c?'':' graa'))}<b>${ned0(v)} km</b>`}</div>`).join('')}</div>`}</section></div>`;
 }
 const nMellom=(a,b)=>{const A=from(a),B=from(b);return a===b?fmt(A,{day:'numeric',month:'long'}):`${A.getMonth()===B.getMonth()&&A.getFullYear()===B.getFullYear()?A.getDate():fmt(A,{day:'numeric',month:'long'})} to ${fmt(B,{day:'numeric',month:'long'})}`};
 // Boksen på veien: dagene mellom to stopp, og spillene du spilte da.
@@ -63,23 +73,24 @@ function nVeiBoks(q){
   return`<h6>${s.P[q][0]} to ${s.P[Math.min(q+1,s.P.length-1)][0]}</h6><p class="m">${a===b?nLang(a):`${fmt(from(a),{day:'numeric',month:'long'})} to ${until(b)===0?'today':fmt(from(b),{day:'numeric',month:'long'})}`}</p>${L.slice(0,6).map(([n,x])=>`<div class="ttr">${ico(n)}<span class="el">${esc(vis(n))}</span><b>${dur(x)}</b></div>`).join('')||'<p class="m">No games those days</p>'}${L.length>6?`<p class="m">And ${fl(L.length-6,'more game')}</p>`:''}`;
 }
 const nSporet=t=>`<i style="width:${t.s.km/REISE*100}%"></i>`;
-function norgeside(){
-  const t=nTall(),{V,m,r}=t,D=V.map(v=>v.k),idag=nMus(t.idag);
+function norgedel(){
+  const t=nTall(),{V,m,r}=t,D=V.map(v=>v.k),idag=D.at(-1)===t.idag?m-(V.at(-2)?.m||0):0;
   // «New» står til neste gang du åpner siden.
   if(!nInne){nInne=true;nFra=store.norge?.sett??m}if(store.norge?.sett!==m){store.norge={...store.norge,sett:m};if(m)dirty=true}
   const mål=nMaalet(r),igjenKm=(mål?mål[1]:REISE)-r.km,bredt=ned0(r.km)+' km',bredt2=`<span data-tip="${esc(nMeter(r.km*10)+(r.igjen>0?`\nNext stop\t${r.neste}, ${opp0(r.igjen)} km`:''))}">${bredt}</span>`;nFartKl||=setInterval(nFartTikk,1000);
   // Ankomst: etter sju dager med måling, med snittet av de siste 14 kalenderdagene.
-  const S=Array.from({length:14},(_,i)=>nMus(key(dayAt(13-i)))/10),n=D.length?Math.min(14,-until(D[0])+1):0,snitt=n?add(S.slice(-n))/n:0,dager=D.length>=7&&snitt>0?Math.ceil(igjenKm/snitt):0,når=dager?dayAt(-dager):null,dato=d=>fmt(d,{day:'numeric',month:'long',...(d.getFullYear()!==new Date().getFullYear()&&Math.abs(d-Date.now())>300*864e5?{year:'numeric'}:{})});
-  const sist=r.tur?nNaar(V,t.t0):'',start=r.tur>1?nNaar(V,t.t0-TUR):D[0],nådd=r.nord?'Lindesnes':'North Cape',nylig=sist&&-until(sist)<7,brukt=sist?Math.round((from(sist)-from(start))/864e5)+1:0;
+  const S=Array.from({length:14},(_,i)=>t.meter(key(dayAt(13-i)))/10),n=D.length?Math.min(14,-until(D[0])+1):0,snitt=n?add(S.slice(-n))/n:0,dager=D.length>=7&&snitt>0?Math.ceil(igjenKm/snitt):0,når=dager?dayAt(-dager):null,dato=d=>fmt(d,{day:'numeric',month:'long',...(d.getFullYear()!==new Date().getFullYear()&&Math.abs(d-Date.now())>300*864e5?{year:'numeric'}:{})});
+  const ferdig=r.km>=REISE,slutt=D.at(-1);
   const ankomst=['timer','li','Arrival',når?dato(når):'–','',når?'':D.length<7?'Shown after 7 days':'Move your mouse to see it'];
-  return[r.tur&&!r.nord?'On the way home to Lindesnes':'Your mouse is walking from Lindesnes to North Cape',(nylig?`<div class="bnr">${ic('trophy')}<div><h2>You made it to ${nådd}</h2><p>${nf(REISE)} km in ${fl(brukt,'day')}. Now the mouse walks ${r.nord?'north':'home'} again.</p></div></div>`:'')+
-  kpi([r.tur?['map-pin','bl','This trip',bredt2,'',ned0(m/10)+' km in total']:['map-pin','bl','Travelled',bredt2,'',`of ${nf(REISE)} km to North Cape`],['calendar','gr','Today',`<span data-tip="${esc(nMeter(idag))}">${ned0(idag/10)} km</span>`,'',m?`<span data-nfart>${nFartTekst()}</span>`:'Move your mouse to start'],mål?['flag','or','Your goal',mål[0],'',opp0(igjenKm)+' km away']:['flame','or','Next stop',r.neste,'',opp0(r.igjen)+' km away'],r.tur&&!mål?['trophy','li','Trips done',nf(r.tur),'',`${nådd} on ${dato(from(sist))}`]:ankomst])+
-  `<section class="veien">${nVelger()}${nVis!=='kart'?'':`<span>${r.P[0][0]}</span><div class="nsp ${nSpol?'spolt':''}"><div id="nspor">${nSporet(t)}</div>${t.start<t.idag&&r.km>=1?`<s style="left:${r.km/REISE*100}%"></s><input type="range" id="nspol" min="0" max="${REISE}" step="1" value="${Math.round(t.s.km)}" style="--v:${t.s.km/REISE*100}%" aria-label="Go back to a day on the trip" aria-valuetext="${nLang(t.til)}, ${ned0(t.s.km)} km">`:''}</div><span>${r.P.at(-1)[0]}</span>`}</section>`+(nVis==='album'?nAlbumside(t):nVis==='spill'?nSpillside(t):`<div class="r"><section class="nkart" id="nkart"><div class="nkf">${nKart(t)}</div></section><section>${hdr('Stops','',nMaalValg(r))}<div id="nstps">${nStoppene(t)}</div></section></div>${nKurve(t)}`)];
+  return['Norway',kpi([['map-pin','bl','Travelled',bredt2,'',`of ${nf(REISE)} km to North Cape`],
+    ...(ferdig?[['calendar','gr','Lindesnes',dato(from(D[0])),'',''],['flag','or','North Cape',dato(from(slutt)),'',''],['trophy','li','Journey complete',fl(D.length,'day'),'','With activity']]:
+    [['calendar','gr','Today',`${ned0(idag/10)} km`,'',m?`<span data-nfart>${nFartTekst()}</span>`:'Move your mouse to start'],mål?['flag','or','Your goal',mål[0],'',opp0(igjenKm)+' km away']:['flame','or','Next stop',r.neste,'',opp0(r.igjen)+' km away'],ankomst])])+
+  `<section class="veien">${nVelger()}${nVis!=='kart'?'':`<span>${r.P[0][0]}</span><div class="nsp ${nSpol?'spolt':''}"><div id="nspor">${nSporet(t)}</div>${t.start<t.idag&&r.km>=1?`<s style="left:${r.km/REISE*100}%"></s><input type="range" id="nspol" min="0" max="${REISE}" step="1" value="${Math.round(t.s.km)}" style="--v:${t.s.km/REISE*100}%" aria-label="Go back to a day on the trip" aria-valuetext="${nLang(t.til)}, ${ned0(t.s.km)} km">`:''}</div><span>${r.P.at(-1)[0]}</span>`}</section>`+(nVis==='album'?nAlbumside(t):nVis==='spill'?nSpillside(t):`<div class="r"><section class="nkart" id="nkart"><div class="nkf">${nKart(t)}</div></section><section>${hdr('Stops','',ferdig?'':nMaalValg(r))}<div id="nstps">${nStoppene(t)}</div></section></div>${nKurve(t)}`)];
 }
 // Mens du drar, byttes bare kartet, stoppene og streken, så håndtaket ikke slippes.
 function nOppdater(){const t=nTall(),i=$('nspol');document.querySelector('#nkart .nkf').innerHTML=nKart(t);if(nGlobe)settKlode();$('nstps').innerHTML=nStoppene(t);$('nspor').innerHTML=nSporet(t);i.parentElement.classList.toggle('spolt',!!nSpol);i.style.setProperty('--v',t.s.km/REISE*100+'%');i.setAttribute('aria-valuetext',`${nLang(t.til)}, ${ned0(t.s.km)} km`);return t}
 function nBla(d){const t=nTall(),k=pluss(t.til,d);nSpol=k>=t.idag?'':k<t.start?t.start:k}
-const nLukk=()=>{nSpol=nStopp='';nSide=0;nMaal=nInne=false;nProg='';nEtp=nNy=nSpor=nZ=nDrar=null;nAlb='';nGlobe=nKartPaa=false},nTa=(f)=>{if(venterPåFil())return draw();f();save();draw()};
+const nLukk=()=>{veLukk();nSpol=nStopp='';nSide=0;nMaal=nInne=false;nProg='';nEtp=nNy=nSpor=nZ=nDrar=null;nAlb='';nGlobe=nKartPaa=false},nTa=(f)=>{if(venterPåFil())return draw();f();save();draw()};
 const NORDO={nbla:d=>{nBla(+d);draw()},nidag:()=>{nSpol='';draw()},nnaer:()=>{if(nGlobe)return klode?.her();nTa(()=>{const på=!!store.norge?.naer&&!nZ;nZ=null;store.norge={...store.norge,naer:!på}})},
   nmaal:()=>{nMaal=!nMaal;draw();nMaal?document.querySelector('.nmw .meny [aria-pressed=true]')?.focus():$('nmk')?.focus()},
   nmvelg:n=>{nMaal=false;nTa(()=>{const r=nTall().r;store.norge={...store.norge,maal:n?{n,tur:r.tur}:undefined}});$('nmk')?.focus()},
@@ -93,6 +104,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(nMaal&&e.target.isConnected&&!e.target.closest('.nmw')){nMaal=false;draw()}});
 addEventListener('hashchange',nLukk);
 function renskNorge(s){
-  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),o=s.norge;if(o!==undefined){if(!obj(o))delete s.norge;else{if(!(Number.isFinite(o.sett)&&o.sett>=0))delete o.sett;if(!obj(o.maal)||typeof o.maal.n!=='string'||!Number.isInteger(o.maal.tur))delete o.maal;o.naer=o.naer===true;renskNorge2(o);renskAlbum(o)}}
+  renskVerden(s);
+  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),o=s.norge;if(o!==undefined){if(!obj(o))delete s.norge;else{if(!(Number.isFinite(o.sett)&&o.sett>=0))delete o.sett;if(!obj(o.maal)||typeof o.maal.n!=='string'||!Number.isInteger(o.maal.tur))delete o.maal;if(o.naer!==true)delete o.naer;renskNorge2(o);renskAlbum(o)}}
   for(const d of Object.values(s.days))if(obj(d)&&d.mp!==undefined){if(!obj(d.mp))delete d.mp;else for(const n in d.mp)if(!(Number.isFinite(d.mp[n])&&d.mp[n]>0))delete d.mp[n]}
 }
