@@ -18,6 +18,7 @@ const lag=new Function('store',`
   ${del(motor,'const modus=','let rekke=')}
   renskOpptak(store);oqSend();
   return {
+    flytt(g,n){oqBytt(store,g,n);if(!store.apps[n])store.apps[n]=store.apps[g];delete store.apps[g]},valgt:()=>V.spill,
     bytt(n,v){settType(n,'Annet');pcNavnSett(n,v);settType(n,'Spill')},
     sett(n,value){endre({target:{id:'oqp-'+n,value}})},
     meny(n){oqPer();return dokument['oqp-'+n].v},
@@ -49,4 +50,13 @@ a.equal(p.meny('A'),'nei');a.equal(p.meny('B'),'nei');
 p.sett('A','');p=lag(JSON.parse(JSON.stringify(delt)));
 a.deepEqual(p.maal('A','a'),['Felles','okt']);
 a.deepEqual(p.maal('B','b'),['Felles','nei']);
-console.log('OK: visningsnavn, eldre valg, navnekollisjon, Riot, omstart og standardvalg');
+// Et spill får et nytt navn i målingen, eller to slås sammen.
+const spill=(...N)=>Object.fromEntries(N.map(n=>[n,{c:'Spill'}])),flytt=async(apps,valg,g,n)=>{const q=lag({apps,opptak:{paa:true,okt:true,spill:valg}});q.flytt(g,n);await null;return q.valgt()};
+(async()=>{
+a.deepEqual(await flytt(spill('x'),{x:'nei'},'x','Ny'),{Ny:'nei'});
+a.deepEqual(await flytt(spill('A','B'),{A:'nei',B:'okt'},'A','B'),{B:'nei'});
+a.deepEqual(await flytt(spill('A','B'),{A:'okt',B:'nei'},'A','B'),{B:'nei'});
+a.deepEqual(await flytt(spill('A','B'),{A:'klipp',B:'okt'},'A','B'),{B:'okt'});
+a.deepEqual(await flytt(spill('A','VALORANT'),{A:'okt'},'A','VALORANT'),{});
+console.log('OK: visningsnavn, eldre valg, navnekollisjon, Riot, omstart, standardvalg og sammenslåing');
+})().catch(e=>{console.error(e);process.exitCode=1});

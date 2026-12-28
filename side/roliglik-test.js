@@ -15,6 +15,12 @@ function prove(){
     // En måling med 60 nye minutter på siden som viser ukesummen.
     endre:()=>{const d=day();d.a.Valheim+=60;d.h[10]+=60;maal()},
     // Bildet settes inn av settInn, uten at teksten fra siden endrer seg.
+    // Et eget bilde til en artist, som er ferdig lest først etter at siden er tegnet.
+    artist:()=>{
+      let vis;const vent=new Promise(r=>vis=r),lesFil=desk.fs.readFile;desk.fs.readFile=(k,...a)=>/spillbilde-prove/.test(k)?vent:lesFil(k,...a);
+      store.musbild={'a|prove':{f:'spillbilde-prove.txt',u:[50,22,1]}};V.musikk=()=>['Test','','','<span data-art="prove"></span>'];gaa('musikk');
+      window.slippArtist=()=>vis(document.createElement('canvas').toDataURL('image/jpeg'))
+    },
     bilde:()=>{
       let vis;const vent=new Promise(r=>vis=r),fil='gratisbilde:123456',lesFil=desk.fs.readFile;
       desk.fs.readFile=(k,...a)=>k===fil?vent:lesFil(k,...a);
@@ -59,6 +65,8 @@ function prove(){
     a.deepEqual(felt,[true,1,4,true]);a.equal(await p.locator('[data-gratis] img').count(),0);
     await p.evaluate(()=>{document.activeElement.blur();getSelection().removeAllRanges();slippBilde()});
     a.ok(await til(p,()=>p.locator('[data-gratis] img').count()));
+    await p.evaluate(()=>{prove.artist();prove.maal();slippArtist()});
+    a.ok(await til(p,()=>p.locator('#view span img').count()),'eget bilde av artisten');
     a.deepEqual(feil,[]);console.log('OK: målinger, nye tall, vanlig tegning, tekstfelt, rulling og sent bilde');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

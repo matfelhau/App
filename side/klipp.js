@@ -23,6 +23,8 @@ function renskOpptak(s){
   }
   s.opptak=r;
 }
+// Får et spill et nytt navn i målingen, eller slås to sammen, følger valget med. Off på ett av dem gjelder for begge, og et valg på et annet spill slår ikke på et fra Riot.
+function oqBytt(s,g,n){const V=s.opptak?.spill;if(!V||!has(V,g))return;const v=V[g];delete V[g];if(v==='nei'||!has(V,n)&&(!oqRiot(n,s)||oqRiot(g,s)))V[n]=v;if(s===store)queueMicrotask(oqSend)}
 // Valgene sendes til hovedprogrammet når de endres, og når MAYA starter.
 const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return;try{await desk.fs.writeFile('opptakvalg:',JSON.stringify({...oq(),paa:oqPaa()}));await desk.fs.writeFile('lestvalg:',oq().les!==false&&oqPaa()?'1':'0')}catch(e){say('Couldn’t change recording: '+grunn(e))}};
 const oqSett=o=>{store.opptak={...oq(),...o};save();oqSend().then(()=>{oqNr=-1;oqLes()});draw()};
@@ -86,7 +88,7 @@ function oqDel(P,row,sw,btn){
   return P('Recording','Clips, whole sessions and screenshots, only on this PC',R);
 }
 // Samme programfil som i opptak.js. Uten en måling kjenner vi bare spillets opprinnelige navn.
-const oqRiot=n=>{const a=store.apps[n],f=String(a.p||a.f||'').split(/[\\/]/).pop().replace(/\.exe$/i,'');return /^(valorant.*|league ?of ?legends.*|lor|2xko.*)$/i.test(f)||/^(valorant|league ?of ?legends|lor$|legends of runeterra|2xko)/i.test(n)};
+const oqRiot=(n,s=store)=>{const a=s.apps?.[n]||{},f=String(a.p||a.f||'').split(/[\\/]/).pop().replace(/\.exe$/i,'');return /^(valorant.*|league ?of ?legends.*|lor|2xko.*)$/i.test(f)||/^(valorant|league ?of ?legends|lor$|legends of runeterra|2xko)/i.test(n)};
 function oqPer(){
   const L=Object.keys(store.apps).filter(n=>catOf(n)==='Spill').map(n=>[n,maaltPaa(n)]).sort((a,b)=>b[1]-a[1]);
   $('dlg').innerHTML=`<div class="f"><h2>Record per game</h2><p class="m">Games from Riot, like VALORANT and League of Legends, are off until you turn them on here. Riot hasn’t said if recording is fine next to Vanguard.</p><label class="sfl">${ic('search')}<input class="in" id="oqpsok" type="search" placeholder="Find a game" aria-label="Find a game" autocomplete="off" maxlength="60"></label><div class="mgl oqpg" tabindex="0"><p class="m" id="oqpingen" hidden>No game with that name.</p>${L.map(([n])=>{const nei=oqRiot(n);return`<div data-n="${esc((n+' '+vis(n)).toLowerCase())}">${ico(n)}<b class="el">${esc(vis(n))}</b>${nei?sel('oqp-'+n,oq().spill?.[n]||'nei',[['nei','Off'],...OQMODUS.slice(0,2)],vis(n)):sel('oqp-'+n,oq().spill?.[n]||'',[['',`As the rest: ${oq().okt?'whole sessions':'clips only'}`],...OQMODUS],vis(n))}</div>`}).join('')||empty('No games yet.')}</div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;if(!$('dlg').open)$('dlg').showModal();

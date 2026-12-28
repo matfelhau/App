@@ -37,6 +37,8 @@ function tegnAlt(rolig=false){roDag=key(Date.now());spn=0;const inn=document.act
     // Dataene bak lerretet kan ha endret seg selv om HTML-en er lik.
     if($('dklf'))dklEtter();
     if($('twside'))krigEtter();
+    // Et bilde som ble ferdig lest etter forrige tegning, står ikke i HTML-en.
+    settArtister();settAlbum();omEtter();
   }
   tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnTopptall();tegnVarsler();ksVakt();
   document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(f)[...document.querySelectorAll('#main '+f)].find(e=>!e.closest('[inert]'))?.focus({preventScroll:true});if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
