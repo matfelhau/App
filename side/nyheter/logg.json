@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.139.0",
+  "d": "2026-12-28T21:34Z",
+  "n": [
+   "Drag the bell next to a Torn number to choose when MAYA tells you"
+  ],
+  "r": [
+   "Pages stay still while MAYA counts",
+   "Games you never record stay that way when they get a new name",
+   "Newer AI sessions are kept when a date in the history is damaged"
+  ]
+ },
+ {
   "v": "0.138.0",
   "d": "2026-12-28T21:16Z",
   "n": [],
