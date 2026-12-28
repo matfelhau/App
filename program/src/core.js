@@ -635,8 +635,15 @@ while($true){
      Tar øktene som er skrevet i etter tidspunktet siden sender, de eldste først, og gir seg etter åtte sekunder eller når et spill er foran. Da er «mer» satt, og siden spør igjen fra «til». */
   // En økt som ikke lot seg lese, huskes i en egen fil og prøves på nytt hver gang, til den går. Ellers ville tidspunktet gått forbi den for godt.
   const AIFEIL=path.join(DIR,'ailogg-feil.json');let aiFeilS=null;const aiFeilet=()=>{if(!aiFeilS){aiFeilS=new Set;try{const L=JSON.parse(fs.readFileSync(AIFEIL,'utf8'));if(Array.isArray(L))for(const x of L)if(/^[cx][0-9a-f]{12}$/.test(x))aiFeilS.add(x)}catch{}}return aiFeilS};
-  const ailogg=async v=>{const[,t,soner]=/^(\d{0,16})(?:\|(.*))?$/.exec(v)||[];if(t===undefined)throw Error('EINVAL: time');await aiSettSoner(soner);const siden=+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
-    for(const k of['c','x'])for(const o of await aiFiler(k))try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}if(mt>siden||feilet.has(k+o.hale))O.push({id:k+o.hale,k,f:o.f,st,A,mt:Math.ceil(mt)})}catch(e){if(e.code!=='ENOENT'&&feilet.size<500)feilet.add(k+o.hale)}
+  // Ikke la ett filstempel i framtiden sperre for andre økter. Husk også
+  // hjelpernes størrelse og tid, siden hovedfilen kan stå stille.
+  const aiFramtid=new Map;
+  const ailogg=async v=>{const[,t,soner]=/^(\d{0,16})(?:\|(.*))?$/.exec(v)||[];if(t===undefined)throw Error('EINVAL: time');await aiSettSoner(soner);const naa=Date.now(),siden=+t>naa?0:+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
+    for(const k of['c','x'])for(const o of await aiFiler(k))try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}const id=k+o.hale,g=aiFramtid.get(id);
+      const merke=mt>naa||g?JSON.stringify([st.mtimeMs,st.size,...A.map(([,s])=>[s.mtimeMs,s.size])]):'';
+      if(mt<=naa)aiFramtid.delete(id);
+      if(!siden||feilet.has(id)||mt>siden&&merke!==g||g&&merke!==g)O.push({id,k,f:o.f,st,A,mt:Math.min(naa,Math.ceil(mt)),merke:mt>naa?merke:''})
+    }catch(e){if(e.code!=='ENOENT'&&feilet.size<500)feilet.add(k+o.hale)}
     O.sort((a,b)=>a.mt-b.mt);const start=Date.now(),glem=st=>Date.now()-st.mtimeMs>864e5;
     // Neste kall hopper over alt til og med til. Legg også uferdige økter med
     // samme avrundede tid i køen som overlever omstart, selv ved store grupper.
@@ -649,9 +656,10 @@ while($true){
         if(e.code==='ENOENT')feilet.delete(o.id);else if(feilet.size<500)feilet.add(o.id);til=Math.max(til,o.mt);continue}if(spiller){vent(i);break}
       const R={};for(const d in D){const x=D[d],P=[];for(const[a,b]of x.P.sort((a,b)=>a[0]-b[0])){if(P.length&&a-P.at(-1)<300)P[P.length-1]=Math.max(P.at(-1),b);else P.push(a,b)}const L=[];for(let i=0;i<P.length;i+=2)if(P[i+1]>P[i])L.push(P[i],P[i+1]);// En dag kan ha tokens uten at noe tidsrom ligger på den. Da gjelder klokka til meldingen, eller starten på dagen.
         if(!x.s&&x.t.some(n=>n>0)){const[a,b,c]=d.split('-').map(Number);x.s=x.e=x.t0||+new Date(a,b-1,c)}if(x.s)R[d]=[L,x.t,x.n,Math.round(x.ns),x.F.size,x.s,x.e,[x.n8,x.v,Object.fromEntries(x.m)]]}
+      if(o.merke)aiFramtid.set(o.id,o.merke);
       ut.push({id:o.id,w:S.w||'',D:R,...(S.kuttet?{kuttet:1}:{})});til=Math.max(til,o.mt)}
     if([...feilet].join()!==før)try{fs.writeFileSync(AIFEIL+'.tmp',JSON.stringify([...feilet]));fs.renameSync(AIFEIL+'.tmp',AIFEIL)}catch{}
-    for(const[f,S]of AIS)if(Date.now()-S.brukt>36e5)AIS.delete(f);return JSON.stringify({st:'ok',til,mer,L:ut})};
+    for(const[f,S]of AIS)if(Date.now()-S.brukt>36e5)AIS.delete(f);return JSON.stringify({st:'ok',til:Math.min(til,Date.now()),mer,L:ut})};
   /* Faste jobber: listene Claude-appen og Codex selv lagrer. Bare navn, prosjekt, hvor ofte og neste gang. Oppgaven (prompt) leses aldri, og ingenting lagres hos oss.
      Databasen til Codex åpnes aldri der den ligger, for da legger SQLite igjen to filer ved siden av. Vi leser en kopi og sletter den. */
   const aiTid2=x=>{const t=typeof x==='number'?x:Date.parse(x);return Number.isFinite(t)&&t>0?t:0},aiMappenavn=w=>aiKort(String(w||'').split(/[\\/]+/).filter(Boolean).pop()||'',120),aiHale=i=>{const m=/([0-9a-f]{12})$/.exec(String(i||''));return m?'x'+m[1]:''};
