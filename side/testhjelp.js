@@ -1,0 +1,23 @@
+// Felles hjelp til prøvene i nettleseren, så de gir det samme svaret på en travel maskin som på en rolig. Er ikke med på siden.
+// To ting gjør ellers at en prøve feiler av og til:
+//  1. Klokka i Playwright går videre av seg selv mellom stegene når den bare er installert. Med rolig() går den bare når prøven sier runFor.
+//  2. hashchange, resize, scroll og ResizeObserver kommer fra nettleseren selv, ikke fra klokka. Med rolig() er de ferdige før prøven leser.
+// Bruk: require('./testhjelp.js').rolig(p) rett før p.clock.install.
+
+// IntersectionObserver svarer først når nettleseren har tegnet et bilde, og da er hendelsene i punkt 2 sendt. Klokka i prøven styrer den ikke. To bilder, for en ny størrelse kan gi en runde til.
+const ro=p=>p.evaluate(()=>new Promise(r=>{let n=0;const f=()=>{const o=new IntersectionObserver(()=>{o.disconnect();++n<2?f():r()});o.observe(document.documentElement)};f()}));
+// Setter begge delene på siden. Skal stå rett før p.clock.install.
+function rolig(p){
+  // Med klokka stoppet viser også performance.now() det samme hele tiden. Prøver som måler fart, må bruke __ekteTid().
+  const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
+  for(const n of['click','hover','setViewportSize']){const f=p[n].bind(p);p[n]=async(...a)=>{const v=await f(...a);await ro(p);return v}}
+  // Det som nettopp ble skrevet i localStorage, var av og til borte når siden ble lastet på nytt med en gang.
+  const om=p.reload.bind(p);p.reload=async(...a)=>{await new Promise(r=>setTimeout(r,150));const v=await om(...a);await ro(p);return v};
+  // Venter prøven selv på en klokke inne på siden, må den gå imens.
+  const e=p.evaluate.bind(p);p.evaluate=async(...a)=>{let v=e(...a);if(/setTimeout|requestAnimationFrame/.test(String(a[0]))){let ferdig=false;v.catch(()=>{}).then(()=>ferdig=true);while(await new Promise(r=>setTimeout(r,5)),!ferdig)await p.clock.runFor(10)}v=await v;if(/location\.hash=(?!=)|\.scroll|history\./.test(String(a[0])))await ro(p);return v};return p;
+}
+// Venter til f gir noe sant, og lar klokka gå steg ms om gangen. For det som er ferdig når siden har hentet eller regnet ut noe, og ikke etter en fast tid.
+const til=async(p,f,{steg=50,ganger=100}={})=>{for(let i=0;i<ganger;i++){const v=await f();if(v)return v;await p.clock.runFor(steg);await ro(p)}return f()};
+// Drar med musa. Nettleseren sier først fra om hvor det slippes etter to bevegelser over målet, og på en travel maskin rakk ikke dragTo alltid det.
+const dra=async(p,fra,til)=>{await fra.hover();await p.mouse.down();await til.hover();await ro(p);await til.hover({position:{x:12,y:12}});await ro(p);await til.hover();await ro(p);await p.mouse.up();await ro(p)};
+module.exports={ro,rolig,til,dra};
