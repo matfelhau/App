@@ -19,7 +19,10 @@ function tvOver(){
 function tvTegn(){
   const v=tvOver(),paaBilde=document.querySelector('#view .snhn'),h=paaBilde?.querySelector('h1')||document.querySelector('#view .aiph h2')||document.querySelector('#head h1');if(!v||!h)return;
   if(paaBilde){const s=paaBilde.querySelector(':scope>span');if(s&&!s.querySelector('em'))s.remove()}
-  h.insertAdjacentHTML('beforebegin',`<div class="tvei"><button class="el" data-do="${v[1]}" data-id="${esc(v[2])}" title="${esc(v[0])}">${esc(v[0])}</button><i aria-hidden="true">/</i></div>`);h.parentElement.classList.add('medvei');tvPlass();
+  h.insertAdjacentHTML('beforebegin',`<div class="tvei"><button class="el" data-do="${v[1]}" data-id="${esc(v[2])}" title="${esc(v[0])}">${esc(v[0])}</button><i aria-hidden="true">/</i></div>`);
+  // Der valgene under navnet deler linjen sin (flex), får ordet og navnet en egen boks, så de fortsatt står som løpende tekst.
+  let e=h.parentElement;if(e.querySelector(':scope>.sgpl')){e=document.createElement('div');e.className='tvnavn';h.before(e);e.append(e.previousElementSibling,h)}
+  e.classList.add('medvei');tvPlass();
 }
 // Får ordet og navnet ikke plass på samme linje, går ordet på sin egen linje over, som i smale vinduer.
 function tvPlass(){
