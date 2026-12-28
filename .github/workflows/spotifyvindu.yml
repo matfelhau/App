@@ -13,4 +13,5 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: node program/spotifyvindu-test.js
-      - run: node program/spotifystille-prove.js
+      - if: always()
+        run: node program/sangko-test.js
