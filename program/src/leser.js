@@ -2,7 +2,7 @@
 // FFmpeg henter bare de hele bildene i filen, ett hvert andre sekund, og bare det øverste av dem. Ingen bilder lagres, og ingenting sendes ut.
 const{spawn}=require('child_process'),fs=require('fs'),path=require('path');
 module.exports=async({ort,kode,verk,si})=>{
-  const last=(k,a)=>{const m={exports:{}};new Function('module','require','process',k)(m,require,process);return m.exports},bp=last(kode['battlepass.js']),O=last(kode['oppskrifter.js'])(bp),KM=kode['kamper.js']?last(kode['kamper.js']):null;
+  const last=(k,a)=>{const m={exports:{}};new Function('module','require','process',k)(m,require,process);return m.exports},bp=last(kode['battlepass.js']),O=last(kode['oppskrifter.js'])(bp),KM=kode['kamper.js']?last(kode['kamper.js']):null,SD=kode['sider.js']?last(kode['sider.js'])():null;
   const T=await last(kode['lesbilde.js'])({ort,finn:fs.readFileSync(path.join(verk,'PP-OCRv6_det_small.onnx')),les:fs.readFileSync(path.join(verk,'PP-OCRv6_rec_small.onnx')),traader:1});
   // Snittet av lysstyrken i ruter på 16 piksler. Er alle like som sist, står det samme der, og det trenger ikke leses en gang til.
   const ruter=(B,[x0,y0,b,h])=>{const R=[];for(let y=y0;y+16<=y0+h;y+=16)for(let x=x0;x+16<=x0+b;x+=16){let s=0;for(let j=0;j<16;j+=2)for(let i=0;i<16;i+=2)s+=B.d[((y+j)*B.w+x+i)*4+1];R.push(s/64)}return R},ulike=(a,b,g=3)=>{if(!a||!b||a.length!==b.length)return 1;let n=0;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>g)n++;return n/a.length};
@@ -54,7 +54,20 @@ module.exports=async({ort,kode,verk,si})=>{
         if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:20+(gjort+i/FPS)/sum*80})}});
       gjort+=b-a;si({nr,K:R.length?{...KM.pakk(R,FPS),lag:flest(lag),...(sted?{sted}:{}),res:res.filter(x=>x.n>1).map(({x,t})=>({t,...x}))}:null})}
     si({ferdig:true})}
+  // Sidene i spillet: karakterer, oppdrag, belønninger og valuta. Mange av dem står fremme i under et sekund, så det ses på tre bilder i sekundet, men teksten leses bare når noe nytt står noenlunde stille.
+  async function sider({ff,fil,spill,l,fra=0}){
+    const S=SD.finnSpill(spill),[w,h]=await maal(ff,fil);if(!S||Math.abs(w/h-16/9)>.01)return si({til:l,R:[],ferdig:true});
+    // Større bilder krympes, for teksten på sidene er stor nok i 1920.
+    const W=Math.min(w,1920)&~1,s=W/1920,H=Math.round(O.HEL*s)&~1,F=3,hele=[0,0,W,H];let antall=0;let sist,lest,lestT=-9,svar='',likt=0,tomt=0,igjen=false,R=[],sagt=Date.now();
+    const lysE=(d,x,y,b,hh)=>{let n=0,k=0;for(let j=Math.max(0,y);j<Math.min(H,y+hh);j+=3)for(let i=Math.max(0,x);i<Math.min(W,x+b);i+=3){n+=d[(j*W+i)*4+1];k++}return k?n/k:0};
+    await strom(ff,[...(fra?['-ss',String(fra)]:[]),'-i',fil],['-vf',`fps=${F}${w>W?`,scale=${W}:-2`:''},crop=${W}:${H}:0:0`],W*H*4,async(d,i)=>{const t=+(fra+i/F).toFixed(2),B={w:W,h:H,d},nå=ruter(B,hele),u=ulike(nå,sist,6),v=ulike(nå,lest,4);sist=nå;if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}
+      // Vanlig spill uten noen side sjekkes sjeldnere, men en belønning som vises i et øyeblikk, skal fortsatt bli med.
+      if(u>.45)return;const helt=v<.004;if(helt&&(igjen||!likt&&tomt)||!helt&&(likt>1&&v<.05&&t-lestT<3.9||tomt>2&&t-lestT<(tomt>60&&u>.1?1.6:.6)))return;
+      // Står bildet helt stille, leses det én gang til i en annen størrelse. Da er de to svarene uavhengige av hverandre.
+      igjen=helt;antall++;lest=nå;lestT=t;const L=(await T.les(B,null,helt?Math.min(W,1600):W)).map(x=>({...x,x:x.x/s,y:x.y/s,b:x.b/s,h:x.h/s,lys:lysE(d,Math.round(x.x),Math.round(x.y),Math.round(x.b),Math.round(x.h))})),e=SD.bilde(S,L),q=JSON.stringify(e);
+      if(e.length){likt=q===svar?likt+1:1;tomt=0;R.push({t,e})}else{likt=0;tomt++}svar=q});
+    si({til:l,R,antall,ferdig:true})}
   // Et prøvebilde er det øverste av et bilde, og svaret er kjent. h er høyden på hele spillbildet.
   const prov=async({ff,fil,spill,felt,h})=>{const[w,H]=await maal(ff,fil),d=await new Promise((r,j)=>{const D=[],c=spawn(ff,['-v','error','-i',fil,'-frames:v','1','-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});c.stdout.on('data',b=>D.push(b));c.on('error',j);c.on('close',()=>r(Buffer.concat(D)))});si({svar:await lesFelt(O.finnSpill(spill).les.find(o=>o.felt===felt),{w,h:H,d},h||H)})};
-  return{opptak,prov,kamper,lesFelt,O,slutt:T.slutt};
+  return{opptak,prov,kamper,sider,lesFelt,O,slutt:T.slutt};
 };
