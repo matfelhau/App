@@ -12,9 +12,10 @@ function vsApne(sel,start=''){
 }
 function vsLukk(tilbake){if(!vsA)return;const s=vsSel(),e=vsA.e;document.querySelector('.vsapen')?.classList.remove('vsapen');vsA=null;e.remove();if(tilbake)s?.focus({preventScroll:true})}
 // Navn som begynner med det du skriver, står først, så ord inni navnet, så forbokstavene.
+const vsRang=(navn,k)=>{const t=navn.toLowerCase();return t.startsWith(k)?0:t.split(/[\s:'’.-]+/).some(o=>o.startsWith(k))?1:t.includes(k)?2:k.length>1&&forbokst(navn).startsWith(k)?3:9};
 function vsTreff(q){
-  const k=q.trim().toLowerCase();if(!k)return vsA.L;const r=x=>{const t=x.t.toLowerCase();return t.startsWith(k)?0:t.split(/[\s:'’.-]+/).some(o=>o.startsWith(k))?1:t.includes(k)?2:k.length>1&&forbokst(x.t).startsWith(k)?3:9};
-  return vsA.L.map(x=>[r(x),x]).filter(x=>x[0]<9&&x[1].v!=='').sort((a,b)=>a[0]-b[0]||a[1].i-b[1].i).map(x=>x[1]);
+  const k=q.trim().toLowerCase();if(!k)return vsA.L;
+  return vsA.L.map(x=>[vsRang(x.t,k),x]).filter(x=>x[0]<9&&x[1].v!=='').sort((a,b)=>a[0]-b[0]||a[1].i-b[1].i).map(x=>x[1]);
 }
 // Listen kan ha mange hundre spill med bilder. Bare radene det er plass til, tegnes med en gang, så den åpner uten å vente. Resten kommer i småbiter rett etterpå.
 const VSFORST=24,VSBIT=60;

@@ -79,12 +79,12 @@ function startSpill(x,e=x.v){
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
   const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
-  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture the app can read.')}};f.click();
+  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture MAYA can read.')}};f.click();
 }
 async function settSpillbilde(x,u){
   try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
-    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture the app can read.':'Couldn’t save the picture: '+grunn(e));return false}
+    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)desk.fs.writeFile(`${DIR}/${gml}`,'','utf8').catch(()=>{});save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
 }
 // Den samme menyen på alle spill og programmer, uansett hvilken side de står på.
 function menyValg(x,rad=[]){
@@ -106,6 +106,13 @@ function meny(V,X,Y){
   const fra=$('smeny')?.fra||document.activeElement;$('smeny')?.remove();const m=document.createElement('div');m.id='smeny';m.fra=fra;m.setAttribute('role','menu');
   menyRader(m,V,m);
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.querySelector('button')?.focus();
+}
+// En meny med spill å velge mellom. De ti første vises, og resten finnes med søk. Menyen har samme høyde mens du skriver.
+function menySok(V,hale,X,Y){
+  const slutt=hale.length?[null,...hale]:[];meny([...V.slice(0,10),...slutt],X,Y);if(V.length<=10)return;const m=$('smeny'),l=document.createElement('label');l.className='vsq';l.innerHTML=`${ic('search')}<input type="text" class="in" id="smsok" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search games">`;m.prepend(l);
+  m.style.width=m.offsetWidth+'px';m.style.minHeight=m.offsetHeight+'px';m.style.alignContent='start';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';const inn=l.querySelector('input');inn.focus({preventScroll:true});
+  inn.oninput=()=>{const k=inn.value.trim().toLowerCase(),T=k?V.map((v,i)=>[vsRang(v[1],k),i,v]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V;while(l.nextSibling)l.nextSibling.remove();menyRader(m,T.length?[...T.slice(0,10),...slutt]:[`Nothing matches “${inn.value.trim()}”.`,...slutt],m);m.treff=k&&T.length?l.nextElementSibling:null};
+  inn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();m.treff?.click()}};
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
 function menyFor(e){

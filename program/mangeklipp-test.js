@@ -13,6 +13,41 @@ const vent = ms => new Promise(r => setTimeout(r, ms)), GB = 1e9;
     return { o, DIR, U, fil, liste: async () => JSON.parse(await o.LES['opptakliste:']()).l, valg: v => o.SKRIV['opptakvalg:'](JSON.stringify(v)), slutt: () => fs.rmSync(DIR, { recursive: true, force: true }) };
   };
   const T0 = 1.79e12, klipp = Array.from({ length: 1500 }, (_, i) => ['klipp' + String(i).padStart(5, '0'), 'klipp', 'Spill ' + i % 20, T0 + i * 6e4, 5e7]), okter = Array.from({ length: 40 }, (_, i) => ['okter' + String(i).padStart(5, '0'), 'okt', 'Spill ' + i % 20, T0 + i * 36e5, 5 * GB]);
+  // Styr rekkefølgen med løfter. Ingen venting på at en bestemt disk skal være treg nok.
+  for (const punkt of ['stat', 'kamera', 'hovedfil', 'lesing', 'feil', 'navn']) {
+    let slipp, nådd, venter = false, kamera, hovedfil;
+    const port = new Promise(r => slipp = r), fremme = new Promise(r => nådd = r);
+    const disk = { ...fs, promises: { ...P,
+      stat: async f => { if (f === kamera && ['stat', 'navn'].includes(punkt)) { nådd(); await port; } return P.stat(f); },
+      rm: async (f, o) => {
+        if (f === kamera && punkt === 'kamera' || f === hovedfil && punkt === 'hovedfil') { nådd(); await port; }
+        if (f === kamera && punkt === 'lesing') venter = true;
+        if (f === kamera && punkt === 'feil') throw Error('EBUSY');
+        return P.rm(f, o);
+      }
+    } };
+    const r = rigg([['aaaaaa','okt','A',T0,80*GB],['bbbbbb','okt','A',T0+6e4,80*GB]], { fs: disk, venter: () => venter });
+    const x = r.o.liste()[0]; hovedfil = x.f; kamera = x.k = x.f + '.kamera'; fs.writeFileSync(kamera, 'cam');
+    const behold = () => r.o.SKRIV['opptakhold:']('aaaaaa|1'), navn = () => r.o.SKRIV['opptaknavn:']('aaaaaa|A');
+    const jobb = r.o.rydd();
+    try {
+      if (!['lesing', 'feil'].includes(punkt)) {
+        await Promise.race([fremme, jobb.then(() => { throw Error('kom ikke til ' + punkt); })]);
+        if (punkt === 'stat') ok('Keep godtas før kameraet slettes', behold() === true);
+        else if (punkt === 'navn') ok('nytt navn før sletting godtas', navn() === true);
+        else for (const f of [behold, navn]) {
+          let svar; try { svar = f(); } catch (e) { svar = e.message; }
+          ok('Keep og navn avvises under sletting av ' + punkt, svar === 'This recording is being deleted.', svar);
+        }
+      }
+    } finally { slipp(); await jobb; }
+    const y = r.o.liste().find(x => x.id === 'aaaaaa');
+    if (punkt === 'stat') ok('Keep bevarer begge filer', y?.hold === 1 && fs.existsSync(kamera) && fs.existsSync(hovedfil));
+    else if (punkt === 'lesing') ok('venter etter kameraet, beholder hovedfilen', y && !y.k && fs.existsSync(hovedfil) && !fs.existsSync(kamera));
+    else if (punkt === 'feil') ok('Keep kan brukes igjen etter diskfeil', behold() === true && fs.existsSync(kamera) && fs.existsSync(hovedfil));
+    else ok('ingen gammel rad etter ' + punkt, !y && !fs.existsSync(kamera) && !fs.existsSync(hovedfil));
+    r.slutt();
+  }
   { // 1500 klipp (75 GB) og 40 økter (200 GB), med 200 GB som grense
     const venter = new Set(['okter00000', 'okter00003']), r = rigg([...klipp, ...okter]); r.o.kobl({ venter: x => venter.has(x.id), glem() {}, funn: () => [] }); await r.valg({ paa: false, plass: 200 });
     kall = 0; let t = Date.now(); let L = await r.liste(); const ms = Date.now() - t; ok('listen med 1540 opptak er klar på under halvannet sekund', L.length === 1540 && ms < 1500, [L.length, ms, kall]); ok('og spør disken få ganger', kall < 60, kall); console.log(`     ${ms} ms, ${kall} spørsmål til disken`);

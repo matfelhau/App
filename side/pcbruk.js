@@ -14,6 +14,9 @@ function pbRegn(k){
   for(const n in F){
     if(catOf(n)===HIDE)continue;const L=F[n],R=[0,0,-1,-1,-1],over=G&&has(G,n)&&G[n].some((v,j)=>j%2&&v>=lengde);
     for(let j=0;j+1<L.length;j+=2){const a=L[j],b=L[j+1];if(b-a<PBMIN)continue;if(!(a===0&&over))R[0]++;R[1]+=b-a;if(a<natt)R[4]=Math.max(R[4],b);else{R[2]=R[2]<0?a:Math.min(R[2],a);R[3]=Math.max(R[3],b)}}
+    // Korte bytter kan være slått sammen i f. a måler bare den faktiske tiden.
+    const min=store.days[k].a?.[n];
+    if(Number.isFinite(min)&&min>=0)R[1]=Math.min(R[1],Math.round(min*60));
     if(R[1])ut[n]=R;
   }
   return ut;

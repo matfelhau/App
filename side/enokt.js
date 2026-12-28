@@ -69,7 +69,7 @@ const eoNabo=x=>{const L=store.sess.filter(y=>y.n===x.n);return x.d&&L.findLast(
 const eoDeler=(x,t)=>{const a=x.m*aktiv(x,x.s,t)/Math.max(1,aktiv(x,x.s,x.e));return[a,x.m-a]};
 function eoDelOkt(x,t){
   if(!store.sess.includes(x)||pagar(x))return;const[a,b]=eoDeler(x,t);if(a<1||b<1)return say('Each part must be at least one minute.');const e=x.e,m=x.m,q=b/m,B=Array.isArray(x.b)?x.b:null,ny={n:x.n,s:t,e,m:b,d:1};
-  if(B){ny.b=B.filter(p=>p[1]>t).map(([p,r])=>[Math.max(p,t),r]);x.b=B.filter(p=>p[0]<t).map(([p,r])=>[p,Math.min(r,t)])}if(x.k)ny.k=x.k;if(x.mu){const P=moPar(x);ny.mu=P.filter(p=>p[1]*1e3>=t).flat();x.mu=P.filter(p=>p[1]*1e3<t).flat();for(const y of[x,ny])if(!y.mu.length)delete y.mu}if(x.ap){ny.ap={};for(const n in x.ap){ny.ap[n]=x.ap[n]*q;x.ap[n]-=ny.ap[n]}}
+  if(B){ny.b=B.filter(p=>p[1]>t).map(([p,r])=>[Math.max(p,t),r]);x.b=B.filter(p=>p[0]<t).map(([p,r])=>[p,Math.min(r,t)])}if(x.k)ny.k=x.k;if(x.mu){const P=moRaa(x);ny.mu=P.filter(p=>p[1]*1e3>=t).flat();x.mu=P.filter(p=>p[1]*1e3<t).flat();for(const y of[x,ny])if(!y.mu.length)delete y.mu}if(x.ap){ny.ap={};for(const n in x.ap){ny.ap[n]=x.ap[n]*q;x.ap[n]-=ny.ap[n]}}
   x.e=t;x.m=a;store.sess.push(ny);store.sess.sort((p,r)=>p.s-r.s);undone=()=>{const l=page==='okt'&&eoHer()===ny;eoSlaaSammen(ny,true);if(l)eoGaa(x)};save();draw();say(`Split into ${dur(a)} and ${dur(b)}.`,true);
 }
 function eoSlaaSammen(x,stille){

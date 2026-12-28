@@ -5,7 +5,7 @@
 let pxSist='',pxNett=null,pxNettT=0,pxBrukt=new Map,pxBruktT={};
 // store.pauser=[[fra,til]]: når målingen sto på pause eller var av. Slutten er 0 mens den varer. AI-loggene og Windows forteller også om den tiden, og den skal ikke telles.
 function pauseMerk(nå=Date.now()){
-  if(!loaded)return;const av=pauset||!!store.off,L=store.pauser||[],s=L.at(-1),aapen=s&&!s[1];if(av===!!aapen)return;
+  if(!loaded)return;dekValg(nå);const av=pauset||!!store.off,L=store.pauser||[],s=L.at(-1),aapen=s&&!s[1];if(av===!!aapen)return;
   if(av)store.pauser=[...L.slice(-19999),[!pauset&&store.avT>(s?.[1]||0)&&store.avT<nå?store.avT:nå,0]];else s[1]=Math.max(s[0],nå);dirty=true;
 }
 setInterval(pauseMerk,5e3);

@@ -4,7 +4,7 @@ let BIB=[],bibKlar=false;
 // Verktøy som selges i spillbutikkene. De er ikke spill, om du ikke selv har valgt det.
 const VERKTOY=new Set(['crosshairx','crosshairv2','wallpaperengine','losslessscaling','3dmark','soundpad','aseprite','blender','obsstudio','fpsmonitor','steamvr','vtubestudio','sharemouse','displayfusion','borderlessgaming','steamworkscommonredistributables','vroidstudio','warudo','animaze','unityhub']),erVerktoy=e=>VERKTOY.has(likt(e.n))||e.b==='Epic'&&/^(UE_\d|Unreal Engine)/i.test(e.n);
 const BUTIKK={Steam:/^\d{1,20}$/,Epic:/^[\w.-]+:[\w.-]+:[\w.-]+$/,HoYoPlay:/^\w+$/,Xbox:/^[\w.-]+![\w.-]+$/};
-function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
+function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;bibHuskId();huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
 const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
 const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
@@ -20,13 +20,52 @@ function renskBibliotek(s){
 }
 // Ett kort per spill. Spillet kjennes igjen på mappen programmet ligger i, og på navnet når mappen ikke hjelper.
 // Mens siden tegnes, brukes den samme listen hele veien (bibBuf i ko.js).
+// Id-ene et målt spill har hatt i butikkene, lagres i store.apps[spill].bid. Da er det samme spillet også når butikken gir det nytt navn, eller det flyttes, avinstalleres og legges inn igjen.
+const bibId=e=>e.b+':'+e.id,bidAv=n=>Array.isArray(store.apps[n]?.bid)?store.apps[n].bid:[],bidKart=()=>{const M=new Map;for(const n in store.apps)for(const i of bidAv(n))if(!M.has(i))M.set(i,n);return M};
+function bibHuskId(){
+  if(!loaded||demo)return;const M=bidKart();for(const x of bibLag())if(x.m&&has(store.apps,x.m)&&catOf(x.m)==='Spill')for(const e of x.k)if(e.b&&!M.has(bibId(e))){M.set(bibId(e),x.m);store.apps[x.m].bid=[...bidAv(x.m),bibId(e)];dirty=true}
+}
+// Det målte navnet til spillet i en butikk: id-en først, så mappen, så navnet.
+const iMappen=(p,d)=>{d=d.toLowerCase().replace(/\\+$/,'')+'\\';return d.length>4&&String(p||'').toLowerCase().startsWith(d)};
+function bibMaalt(e,S,M){const al=sammeSom(e.n),l=likt(al);return al!==e.n&&S.includes(al)?al:M.get(bibId(e))||S.find(n=>iMappen(store.apps[n].p,e.d))||S.find(n=>likt(n)===l)||''}
+// Alle spillene i butikkene med det målte navnet. Et spill som ligger i to butikker, er ett spill, også når bare den ene er spilt.
+function bibMaalte(S){
+  const M=bidKart(),L=BIB.filter(e=>!(store.butikkerAv||[]).includes(e.b)).map(e=>[e,bibMaalt(e,S,M)]),N=new Map;for(const[e,m]of L)if(m&&!N.has(likt(e.n)))N.set(likt(e.n),m);
+  return L.map(([e,m])=>[e,m||N.get(likt(e.n))||''])
+}
+// Et navn som ikke er målt før, i mappen til et spill som er det. Da fortsetter timene og øktene på det samme spillet.
+function bibSamme(n,p){
+  if(!BIB.some(e=>iMappen(p,e.d)))return;const m=bibMaalte(Object.keys(store.apps).filter(n=>store.apps[n])).find(([e])=>iMappen(p,e.d))?.[1];if(!m||m===n||!['Spill',HIDE].includes(catOf(m)))return;
+  store.samme={...store.samme,[n]:m};const g=store.apps[m];if(!BIB.some(e=>e.s==='ok'&&iMappen(g.p,e.d)))g.p=p;dirty=true;
+}
 const bibliotek=()=>bibBuf?bibBuf.B||=bibLag():bibLag();
+// Behold bare rå tall for avsluttede dager. En måling over midnatt kan
+// fremdeles endre gårsdagen. Navn, kategorier og skjuling avgjøres etterpå.
+let bibTidMinne=null;
+function bibGlemTid(){bibTidMinne=null}
+function bibTider(){
+  const {days,sess}=store,idag=key(dayAt(0)),igar=key(dayAt(1));
+  function legg(k,tid,sist){
+    const a=days[k].a,t=+from(k);
+    for(const n in a){const v=a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1&&!(sist.get(n)>=t))sist.set(n,t)}
+  }
+  let b=bibTidMinne;
+  if(!b||b.days!==days||b.sess!==sess||b.ant!==sess.length||b.idag!==idag){
+    const tid=new Map,sist=new Map,okt=new Map;
+    for(const k in days)if(k!==idag&&k!==igar)legg(k,tid,sist);
+    // En pågående økt kan få ny slutt uten at lista vokser.
+    for(const x of sess)if(!(okt.get(x.n)?.e>x.e))okt.set(x.n,x);
+    b=bibTidMinne={days,sess,ant:sess.length,idag,tid,sist,okt};
+  }
+  const tid=new Map(b.tid),sist=new Map(b.sist);
+  for(const k of [igar,idag])if(days[k])legg(k,tid,sist);
+  for(const [n,x] of b.okt)sist.set(n,Math.max(sist.get(n)||0,x.e));
+  return{tid,sist};
+}
 function bibLag(){
-  const S=Object.keys(store.apps).filter(n=>n!==undefined&&store.apps[n]),tid=new Map,sist=new Map,G=new Map;
-  for(const k in store.days){const a=store.days[k].a,t=+from(k);for(const n in a){const v=a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1&&!(sist.get(n)>=t))sist.set(n,t)}}for(const x of store.sess)sist.set(x.n,Math.max(sist.get(x.n)||0,x.e));
-  for(const e of BIB){if((store.butikkerAv||[]).includes(e.b))continue;
-    const d=e.d.toLowerCase().replace(/\\+$/,'')+'\\',al=sammeSom(e.n),l=likt(al),m=al!==e.n&&S.includes(al)?al:S.find(n=>d.length>4&&String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>likt(n)===l)||'';if(m&&catOf(m)===HIDE)continue;
-    const g=m?'m:'+m:'l:'+l,x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?vis(al):e.n,m,k:[e]})}
+  const S=Object.keys(store.apps).filter(n=>n!==undefined&&store.apps[n]),{tid,sist}=bibTider(),G=new Map;
+  for(const[e,m]of bibMaalte(S)){const al=sammeSom(e.n);if(m&&catOf(m)===HIDE)continue;
+    const g=m?'m:'+m:'l:'+likt(al),x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?vis(al):e.n,m,k:[e]})}
   for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:vis(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
   // Spill som ikke kom fra noen butikk, men som er installert.
   for(const e of EGNE){const d=e.d.toLowerCase()+'\\';if([...G.values()].some(x=>x.k.some(k=>k.d&&(d.startsWith(k.d.toLowerCase().replace(/\\+$/,'')+'\\')||k.d.toLowerCase().startsWith(d)))))continue;

@@ -108,7 +108,7 @@ const autoNaar=(t,nå)=>key(t)===key(nå)?`at ${klok(t)}`:`on ${fmt(t,{weekday:'
 // Salget er gjort først. Regelen slår seg av når den har kjøpt.
 function kjopSjekk(K,nå){
   for(const g of Object.keys(kjopved())){
-    const o=store.kjopved[g];if(o.av)continue;if(!omsettes(g)||!K.has(g)){autoFjern('kjopved',g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;
+    const o=store.kjopved[g];if(o.av)continue;/* Et skjult spill har pause. Det prisen gjør imens, tas ikke igjen. */if(!omsettes(g)){o.t=nå;continue}if(!K.has(g)){autoFjern('kjopved',g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;
     const x=selgNaar({p:o.p,opp:false,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}o.av=true;const p=kr3(x.p),a=krAndeler(o,p),kost=a*p,U=ubrukt();
     if(!autoHandle(g,a,'k'+nf2(o.p),x.t,p)){autoMangler(g,'k'+nf2(o.p),x.t,kost);autoVarsel('kjop'+x.t+g,g,`Not enough coins for ${vis(g)}`,`The price fell to ${nf(p,2)}. ${krMengde(o)} cost ${nf(kost)}, and you have ${nf(U)}`)}
     else{autoHandlet(g,x.t);autoVarsel('kjop'+x.t+g,g,`Bought ${krAnt(a)} of ${vis(g)}`,`For ${nf(p,2)} coins each, ${autoNaar(x.t,nå)}`)}save();autoNytt();

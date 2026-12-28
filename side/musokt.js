@@ -2,7 +2,9 @@
 // store.sanger=[[sang, artist, sekunder, album, appen], …], hver sang én gang per app. Appen mangler på sanger fra før 0.96, og sekunder og album på sanger fra før 0.76.0, og fylles på når sangen spilles igjen. På økta: mu=[nummer i listen, sekunder siden 1970, nummer, sekunder, …], eldst først.
 // Måleskriptet leser bare når sang.txt er 1, og den er 1 mens et spill er foran (hvert 30. sekund) og 2 ellers (hvert 15.). Alt du hører på, ligger i lytt.js. Bildet hentes aldri her, og ingenting sendes ut.
 const MOLANG=120,MOMAKS=8000,MOOKT=400,MOVIS=7;let moSendt=null,moSist=null,moAlle='';
-const moPaa=()=>lyPaa(),moPar=x=>{const P=[];for(let i=0;i+1<(x.mu||[]).length;i+=2)P.push([store.sanger?lyKan(store.sanger,x.mu[i]):x.mu[i],x.mu[i+1]]);return P};
+const moPaa=()=>lyPaa(),moRaa=(x,visning=false)=>{const P=[];for(let i=0;i+1<(x.mu||[]).length;i+=2)P.push([visning&&store.sanger?lyKan(store.sanger,x.mu[i]):x.mu[i],x.mu[i+1]]);return P};
+// Bare visningen slår sammen like sanger. Ved redigering må appen følge med.
+const moPar=x=>moRaa(x,true);
 function moSkriv(alt){const t=pauset||!lyPaa()?'':playing()?'1':'2';if(!t)lySist=null;if(t===moSendt&&!alt)return;moSendt=t;return desk.fs.writeFile(DIR+'/sang.txt',t).catch(()=>{moSendt=null})}
 // Den samme sangen er ett stykke til den begynner på nytt. Når den begynte, er nå minus hvor langt den er kommet, men aldri før økta eller sangen før.
 function moSett(m,nå=Date.now()){

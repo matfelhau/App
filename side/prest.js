@@ -13,7 +13,7 @@ async function lesEgenFil(f){
   try{return JSON.parse(t)}catch{await desk.fs.copyFile(f,f+'.skadet').catch(e=>console.warn(e));return{}}
 }
 async function prLes(){
-  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1'}catch{}try{d=await lesEgenFil(PRFIL())}catch(e){console.warn(e);setTimeout(()=>{prLeser=false;prLes()},6e4);return}
+  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1';dekSteam(prPaa)}catch{}try{d=await lesEgenFil(PRFIL())}catch(e){console.warn(e);setTimeout(()=>{prLeser=false;prLes()},6e4);return}
   PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;soft();
 }
@@ -87,18 +87,18 @@ function prInnhold(x,o){
   if(o.m==='henter')return`<section><p class="m">Getting your achievements from Steam</p><div class="prl prh">${'<div><i class="pri gra"></i><div><i></i><i></i></div></div>'.repeat(4)}</div></section>`;
   if(o.m==='uten')return prBoks('trophy','Nothing from Steam','Steam has nothing on this game for your account.',PRIGJEN);
   if(o.m==='nekt')return prBoks('lock','Your Steam profile hides your games','Set Game details to Public on Steam, and MAYA can read them.',`<button class="bt" data-do="prsynlig">Open Steam settings</button>${PRIGJEN}`);
-  if(o.m==='stopp')return prNokkel(o.why)?prBoks('lock','Your Steam key doesn’t work any more','Put in a new one in Settings, and MAYA can get your achievements.',PRSETT):o.why==='konto'?prBoks('lock','Which Steam account is yours?','MAYA can’t read the one it stored on this PC. Choose it again.','<button class="bt bk" data-do="prpaa">Get them from Steam</button>'):prBoks('trophy','Couldn’t get your achievements','Steam did not answer. MAYA tries again after your next session.',PRIGJEN);
-  const f=o.why,rad=f?`<section class="srad prf"><div>${f==='nekt'?'Your Steam profile hides your games now.':prNokkel(f)?'Your Steam key doesn’t work any more.':f==='konto'?'MAYA can’t read the account it stored on this PC.':'Steam did not answer.'} This is from ${prSist(o.g.t0||o.g.t)}.</div>${prNokkel(f)?PRSETT:f==='konto'?'<button class="bt" data-do="prpaa">Choose it again</button>':PRIGJEN}</section>`:'';
+  if(o.m==='stopp')return prNokkel(o.why)?prBoks('lock','Your Steam key doesn’t work any more','Put in a new one in Settings, and MAYA can get your achievements.',PRSETT):o.why==='konto'?prBoks('lock','Which Steam account is yours?','MAYA can’t read the one it stored on this PC. Choose it again.','<button class="bt bk" data-do="prpaa">Get them from Steam</button>'):prBoks('trophy','Couldn’t get your achievements','Steam didn’t answer. MAYA tries again after your next session.',PRIGJEN);
+  const f=o.why,rad=f?`<section class="srad prf"><div>${f==='nekt'?'Your Steam profile hides your games now.':prNokkel(f)?'Your Steam key doesn’t work any more.':f==='konto'?'MAYA can’t read the account it stored on this PC.':'Steam didn’t answer.'} This is from ${prSist(o.g.t0||o.g.t)}.</div>${prNokkel(f)?PRSETT:f==='konto'?'<button class="bt" data-do="prpaa">Choose it again</button>':PRIGJEN}</section>`:'';
   return rad+(o.m==='tall'?prTallfelt(o.g):prFane(x,o.g));
 }
 const prValg=(row,sw)=>{if(!PR)prLes();return row('Achievements from Steam','After you play, MAYA asks Steam for your achievements and the game’s own numbers. Your account ID is stored encrypted on this PC and sent only to Steam',sw('prpaa',prPaa),'prpaa')};
 // Kontoen kan være en annen enn sist, så det som lå der, tømmes og hentes på nytt.
 async function prSlaaPaa(v=''){
   try{const r=JSON.parse(await desk.fs.readFile('steamkonto:'+v,'utf8'));if(r.velg){box('Which account is yours?',`<p class="m">Found on this PC.</p>${r.velg.map((n,i)=>`<button class="bt" data-do="prkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);return draw()}
-    $('dlg').open&&$('dlg').close();prPaa=true;await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
+    $('dlg').open&&$('dlg').close();prPaa=true;dekSteam(true);await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
   catch(e){prPaa=false;draw();say(/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}
 }
-document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
+document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;dekSteam(false);draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
 document.addEventListener('input',e=>{if(e.target.id!=='prq')return;prSok=e.target.value;const x=medNavn(sideNavn),g=prStand(x)?.g;if(g&&$('prl')){$('prl').innerHTML=prRader(x,g);prIkoner();settSkjerm()}});
 // Søket øverst: det du har klart først. Et skjult spill og en skjult prestasjon kommer aldri fram.
 function prTreff(m){

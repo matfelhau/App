@@ -74,7 +74,7 @@ function stLinje(l,s){
 }
 function stStripe(l){
   const F=stOm(l)?.for;if(!F?.length)return'<div class="stu"></div>';const T=stTimer(F),M=Math.max(...T);if(!M)return'<div class="stu"></div>';const h=new Date().getHours();
-  return`<div class="stu" role="img" aria-label="${esc(stNavn(l))}, live most often around ${p2(T.indexOf(M))}:00 in the last 14 days">${T.map((n,i)=>`<i ${i===h?'class="stna"':''} style="--a:${n?Math.round(18+n/M*82):0}%" data-tip="${p2(i)}:00–${p2((i+1)%24)}:00\nLive\t${n} of 14 days"></i>`).join('')}</div>`;
+  return`<div class="stu" role="img" aria-label="${esc(stNavn(l))}, live most often around ${p2(T.indexOf(M))}:00 in the last 14 days">${T.map((n,i)=>`<i ${i===h?'class="stna"':''} style="--a:${n?Math.round(18+n/M*82):0}%" data-tip="${p2(i)}:00 to ${p2((i+1)%24)}:00\nLive\t${n} of 14 days"></i>`).join('')}</div>`;
 }
 /* ---------- Up next, Live ---------- */
 const stSe=l=>launch({n:stNavn(l),u:'https://www.twitch.tv/'+l}),stSeKnapp=(l,c='')=>`<button class="bt ${c}" data-do="stse" data-id="${l}" aria-label="Watch ${esc(stNavn(l))} on Twitch">${ic('play')}Watch</button>`;

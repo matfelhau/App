@@ -5,7 +5,7 @@ const T=require('fs').readFileSync(__dirname+'/test.js','utf8'),mi=T.indexOf('co
 const lag=async(w,h,topp,bunn)=>{const p=await b.newPage(),u=await p.evaluate(([w,h,a,b])=>{const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle=b;g.fillRect(0,h/2,w,h);return k.toDataURL('image/jpeg',.9)},[w,h,topp,bunn]);await p.close();return u};
 const ROD=await lag(600,900,'#e01010','#10a010'),BLA=await lag(600,900,'#1010e0','#1010e0');
 async function apne(foer,filer={}){
-  const c=await b.newContext({viewport:{width:1400,height:1000},timezoneId:'Europe/Oslo'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.clock.install({time:Date.parse('2026-12-28T12:00:00Z')});
+  const c=await b.newContext({viewport:{width:1400,height:1000},timezoneId:'Europe/Oslo'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));require('./testhjelp.js').rolig(p);await p.clock.install({time:Date.parse('2026-12-28T12:00:00Z')});
   await p.addInitScript(()=>{const h=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(s,...a){return/webgl/.test(s)?null:h.call(this,s,...a)}}); // effektene har sin egen prøve
   await p.addInitScript(mock,{__own:1,[FIL]:JSON.stringify({v:1,days:{'2026-12-27':{a:{},h:Array(24).fill(0),ai:[]}},sess:[],apps:Object.fromEntries(Object.keys(foer).map(n=>[n,{c:'Spill'}])),foer,links:[],hide:[],imported:true})});
   // Svarene ligger i window.__N og kan byttes underveis. «!» foran er en feil. Alt som spørres om, står i __les.
