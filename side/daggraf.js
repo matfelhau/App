@@ -11,7 +11,7 @@ function borteLag(k,P){
   let sist=-99;return dagBorte(k).map(([a,b])=>{const v=P(a),w=P(b)-v,m=(b-a)*60,midt=v+w/2;if(w<.15)return'';const t=midt-sist>9;if(t)sist=midt;return`<div class="dgpa" style="left:${v}%;width:${w}%">${t?`<span>${dur(m)}</span>`:''}</div>`}).join('');
 }
 /* ---------- Båndet under grafen ---------- */
-const dgBand=(k,P)=>zbStykker(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v;return w<.25?'':`<div class="tmb blokk" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${ico(x.n)}</div>`}).join('');
+const dgBand=(k,P)=>zbStykker(k).map(x=>{const v=P(x.a/3600),w=P(x.b/3600)-v,s=catOf(x.n)==='Spill'&&gameSess().find(o=>o.n===x.n&&o.m>=1&&o.s<+dayAt(k)+x.b*1e3&&o.e>+dayAt(k)+x.a*1e3);return w<.25?'':`<div class="tmb blokk" ${s?`role="button" tabindex="0" aria-label="${esc(vis(x.n))}, open the session" data-s="${s.s}" data-n="${esc(x.n)}"`:''} style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${ico(x.n)}</div>`}).join('');
 // Alt du brukte i en time, til boksen ved peking.
 const dgTime=(T,i)=>{return tipListe(T.map(([n,o])=>[n,Math.min(120,o[i]||0)]).sort((a,b)=>b[1]-a[1]))};
 /* ---------- Dra over et stykke ---------- */
@@ -29,8 +29,8 @@ const dsLag=P=>{if(!dagStykke)return'';const[a,b]=dagStykke,v=P(a),h=P(b);return
 const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagSek(k,dagStykke[1])-dagSek(k,dagStykke[0]))/60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
 // Klokka under musa. Helt ute i kanten er det hele den første eller den siste timen.
 function dsTid(x){
-  const p=document.querySelector('.dgr #plot');if(!p)return null;const r=p.getBoundingClientRect(),C=p.querySelectorAll('.col[data-t]'),f=+C[0].dataset.t,n=C.length-1,q=(x-r.left)/r.width,nå=dagK()?24:zbNaa()/3600;
-  return Math.max(f,Math.min(nå,q<=.004?f:q>=.996?f+n+1:Math.round((q*n+f+.5)*12)/12));
+  const p=document.querySelector('.dgr #plot');if(!p)return null;const{f,til,q,t}=dagKlokke(p,x),nå=dagK()?24:zbNaa()/3600;
+  return Math.max(f,Math.min(nå,q<=.004?f:q>=.996?til:Math.round(t*12)/12));
 }
 document.addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.dgr #plot')?.querySelector('.col[data-t]')||e.target.closest('button')||!kjentTime(dagK()))return;dsFra={x:e.clientX,t:dsTid(e.clientX),d:false};dsStopp=false});
 addEventListener('pointermove',e=>{
