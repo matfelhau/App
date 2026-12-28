@@ -10,7 +10,7 @@ permissions:
 concurrency: { group: nyttaar, cancel-in-progress: true }
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { natt: [en, to] } }
+    strategy: { fail-fast: false, matrix: { del: [natt, mandag, lukket] } }
     runs-on: windows-latest
     timeout-minutes: 45
     defaults: { run: { working-directory: program } }
@@ -28,4 +28,4 @@ jobs:
           tzutil /s 'W. Europe Standard Time'
           foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
           Get-Date
-      - run: node nyttaar-test.js ${{ matrix.natt }}
+      - run: node nyttaar-test.js ${{ matrix.del }}
