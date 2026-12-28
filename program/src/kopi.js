@@ -38,15 +38,24 @@ module.exports=d=>{
   const p2=n=>String(n).padStart(2,'0');
   // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
   const lag=async s=>{const t=await innhold(),M=await mappe(s),n=new Date,f=path.join(M,`MAYA ${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())} ${inst()}.json`);await P.mkdir(M,{recursive:true});for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
-    const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await P.rename(f+'.tmp',f);
+    const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await les(f+'.tmp','prøv');await P.rename(f+'.tmp',f);
     // Klokken kan ha gått bakover. Hold dagens fil utenfor sorteringen og behold seks andre.
     const egne=await mine(M),navn=path.basename(f);if(!egne.includes(navn))throw Error('EIO: copy');
-    const andre=egne.filter(g=>g!==navn);
+    // Bare en kjent skadet fil går foran den eldste i køen. Ikke hent gamle skyfiler for å rydde.
+    const andre=egne.filter(g=>g!==navn),vernet=sjekket.get(M);
+    if(vernet)andre.sort((a,b)=>Number(b===vernet.skadet)-Number(a===vernet.skadet)||Number(a===vernet.god)-Number(b===vernet.god));
     for(const g of andre.slice(0,1-BEHOLD))await P.rm(path.join(M,g),{force:true});
     await P.access(f);return true};
   /* Hente inn en kopi. Filen leses bare. Siden viser hva som skjer, og bytter først når du sier ja. */
-  const les=async f=>{if((await P.stat(f)).size>MAKS)throw Error('KOPI: skadet');let D;try{D=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''))}catch(e){if(e instanceof SyntaxError)throw Error('KOPI: skadet');throw e}if(!gyldig(D))throw Error('KOPI: ukjent');
-    const m=D._med;delete D._med;if(m!==undefined&&(!objekt(m)||!objekt(m.filer)||m.sum!==summen([D,m.filer])))throw Error('KOPI: skadet');return JSON.stringify({n:path.basename(f),laget:+m?.laget||0,d:D,filer:m?.filer||{}})};
-  return{LES:{'kopisteder:':async()=>JSON.stringify((await steder()).map(({navn,sti})=>({navn,sti}))),'kopimappe:':velg,'kopisky:':sky,'diskkopier:':async s=>String((await mine(await mappe(s))).length),'kopifil:':async s=>{let i='';try{if(s)i=await mappe(s)}catch{}const f=await d.velgFil(i);return f?les(f):''}},
+  const les=async(f,kort=false)=>{if((await P.stat(f)).size>MAKS)throw Error('KOPI: skadet');let D;try{D=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''))}catch(e){if(e instanceof SyntaxError)throw Error('KOPI: skadet');throw e}if(!gyldig(D))throw Error('KOPI: ukjent');
+    const m=D._med;delete D._med;if(m!==undefined&&(!objekt(m)||!objekt(m.filer)||m.sum!==summen([D,m.filer])))throw Error('KOPI: skadet');if(kort==='prøv')return true;return JSON.stringify({n:path.basename(f),laget:+m?.laget||0,d:D,...(kort?{}:{filer:m?.filer||{}})})};
+  // Aldri en sti til en fil fra siden. Ingen dialog og ingen filer fra en annen installasjon.
+  const sjekket=new Map,nyeste=async s=>{
+    const M=await mappe(s),n=(await mine(M)).at(-1);if(!n)return '';
+    try{const t=await les(path.join(M,n),true);sjekket.set(M,{god:n});return t}
+    catch(e){if(e.message!=='KOPI: skadet')throw e;sjekket.set(M,{...sjekket.get(M),skadet:n});return JSON.stringify({skadet:true})}
+  };
+  const utgaver=async()=>JSON.stringify((await P.readdir(DATA)).filter(n=>/^data-for-(?:skall-)?[0-9]+(?:\.[0-9]+){0,2}\.json$/.test(n)));
+  return{LES:{'kopiutgaver:':utgaver,'kopisjekk:':s=>tid(nyeste(s),15000),'kopisteder:':async()=>JSON.stringify((await steder()).map(({navn,sti})=>({navn,sti}))),'kopimappe:':velg,'kopisky:':sky,'diskkopier:':async s=>String((await mine(await mappe(s))).length),'kopifil:':async s=>{let i='';try{if(s)i=await mappe(s)}catch{}const f=await d.velgFil(i);return f?les(f):''}},
     SKRIV:{'diskkopi:':lag,'slett-diskkopier:':slett}};
 };
