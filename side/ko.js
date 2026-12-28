@@ -11,7 +11,9 @@ function renskKo(s){
 // Et navn i køen eller blant de fullførte er enten et spill i biblioteket eller bare et navn.
 // Mens en side tegnes, lages biblioteket én gang, og hvert navn slås opp én gang. En lang liste med økter spør om de samme spillene hele tida.
 let bibBuf=null;
-const medNavn=(n,B)=>{const T=B?null:bibBuf;if(T?.M.has(n))return T.M.get(n);const l=likt(n),x=(B||bibliotek()).find(x=>navnene(x).includes(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,...(s=>s?{sa:s}:{})(store.koi?.[l]?.s||(store.slipp||[]).find(x=>x.s&&likt(x.n)===l)?.s)};T&&T.M.set(n,x);return x};
+const medNavn=(n,B)=>{const T=B?null:bibBuf;if(T?.M.has(n))return T.M.get(n);const l=likt(n),x=(B?B.find(x=>navnene(x).includes(l)):bibNavn().get(l))||{id:'k:'+n,n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,...(s=>s?{sa:s}:{})(store.koi?.[l]?.s||(store.slipp||[]).find(x=>x.s&&likt(x.n)===l)?.s)};T&&T.M.set(n,x);return x};
+// Alle navnene til alle spillene, til oppslag. Det første spillet med navnet gjelder.
+const bibNavn=()=>{const lag=()=>{const M=new Map;for(const x of bibliotek())for(const l of navnene(x))if(!M.has(l))M.set(l,x);return M};return bibBuf?bibBuf.N||=lag():lag()};
 const medBuf=f=>{if(bibBuf)return f();bibBuf={B:null,M:new Map};try{return f()}finally{bibBuf=null}};
 const iKo=x=>(store.ko||[]).findIndex(n=>navnene(x).includes(likt(n)));
 // Et navn settes bakerst i køen eller i Later, med dagen det kom dit.
