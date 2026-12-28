@@ -34,7 +34,9 @@ const les=()=>{const r=new Set,synlig=e=>e.checkVisibility?e.checkVisibility():t
  // Skallet, installasjonen og nyhetene leses fra kildekoden. Kommentarer og interne navn regnes ikke med.
  const P=path.join(__dirname,'../program'),kode=fs.readFileSync(P+'/src/core.js','utf8')+fs.readFileSync(P+'/src/main.js','utf8')+fs.readFileSync(P+'/src/preload.js','utf8');
  ta('skallet',[...kode.replace(/^\s*\/\/.*$/gm,'').replace(/([;{}] ?)\/\/ .*$/gm,'$1').matchAll(/(?:label|title|body|setToolTip\(|note\(|Error\(|join\(ned\(\),)\s*:?\s*(['"`])((?:(?!\1).)+)\1/g)].map(x=>x[2]).filter(t=>!/^(STEAM|NETT|TORN): |^[A-Z]+$/.test(t))); // ett ord i store bokstaver er en kode mellom delene, og vises aldri
- ta('installasjonen',fs.readFileSync(P+'/installer.nsi','utf8').split('\n').filter(l=>!/^\s*([;#]|Delete)/.test(l)).flatMap(l=>[...l.matchAll(/"([^"]+)"|'([^']+)'/g)].map(x=>x[1]||x[2])).filter(t=>!/^Software|\$\{UN\}/.test(t)));
+ // Kommandoer som bare gjelder filer, registeret og andre programmer, viser aldri noe. Nye kommandoer leses til de står her. StrCpy leses når teksten er mer enn ett ord og ikke en sti, for den kan havne i en melding.
+ const stille=l=>/^\s*([;#]|(Delete|RMDir|Rename|CreateDirectory|File|FileOpen|FileRead|FileWrite|FileSeek|IfFileExists|SetOutPath|StrCmp|Exec|ReadRegStr|DeleteRegValue|DeleteRegKey|WriteUninstaller|nsExec::\w+|System::\w+|\$\{GetOptions\})\s)/.test(l)||/^\s*StrCpy \$\w+ "(\S*|[$][^"]*\\[^"]*)"/.test(l)||/^\s*!define NAVN /.test(l)||/^\s*WriteRegStr HKCU "\$\{RUN\}"/.test(l);
+ ta('installasjonen',fs.readFileSync(P+'/installer.nsi','utf8').split('\n').filter(l=>!stille(l)).flatMap(l=>[...l.matchAll(/"([^"]+)"|'([^']+)'/g)].map(x=>x[1]||x[2])).filter(t=>!/^Software|\$\{UN\}/.test(t)));
  const B=JSON.parse(fs.readFileSync(P+'/src/bundle.json','utf8'));ta('nyhetene',B.news||[]);
  // Tekster i siden som ingen av prøvene over fikk fram.
  // Bare filene som bygges inn i siden. Kjøreren og hjelpen til prøvene ligger i samme mappe, og ses aldri i MAYA.

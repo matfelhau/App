@@ -10,4 +10,4 @@ function btDel(S){
   const t=x=>x.m&&M.get(x.m)||0,paa=x=>t(x)>=1||!!kjorer(x),B=S.filter(paa).sort((a,b)=>t(b)-t(a));return{B,R:S.filter(x=>!paa(x)),sum:add(B.map(t))};
 }
 const btKnapp=av=>`<button class="bt bfso btkn" data-do="btmeny" aria-haspopup="menu" ${av?'disabled':''}>${btNavn(btid)}${ic('chevron-down')}</button>`;
-const BTDO={btmeny:()=>{const r=document.querySelector('[data-do=btmeny]').getBoundingClientRect();meny(['','uke','maaned','aar'].map(k=>['',btNavn(k),()=>btSett(k),{valgt:btid===k}]),r.right-210,r.bottom+6)}};
+const BTDO={btvelg:btSett,btmeny:()=>{const r=document.querySelector('[data-do=btmeny]').getBoundingClientRect();meny(['','uke','maaned','aar'].map(k=>['',btNavn(k),()=>btSett(k),{valgt:btid===k}]),r.right-210,r.bottom+6)}};
