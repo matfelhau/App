@@ -114,7 +114,7 @@ const stPersonvern=()=>box('How MAYA uses Twitch',`<div class="stpv">${[['What M
 // Delen «Streamers» i Settings.
 function stDel(P,row,sw,btn){
   const paa=!!stInfo?.paa,V=vValg('live');
-  return P('Streamers','Who is live on Twitch',[...(paa?[]:[row('Twitch','Not connected yet',btn('Connect','stkoble','bk'))]),row('Your streamers',stL().length?ogListe(stL().slice(0,6).map(x=>esc(stNavn(x[0]))))+(stL().length>6?` and ${stL().length-6} more`:''):'Nobody yet',btn('Add','stny')+btn('Open the list','stvis')),row('Live now on Overview','Only there while someone is live',sw('stov',stS().ov!==false),'stov'),row('Notifications',V.m||V.w?'Choose who with the bell in the list. Quiet while you play':'All notifications about streamers are off',btn('In MAYA or from Windows','stbjelle'))]);
+  return P('Streamers','Who is live on Twitch',[...(paa?[]:[row('Twitch','Not connected yet',btn('Connect','stkoble','bk'))]),row('Your streamers',stL().length?ogListe(stL().slice(0,6).map(x=>esc(stNavn(x[0]))))+(stL().length>6?` and ${stL().length-6} more`:''):'Nobody yet',btn('Add','stny')+btn('Open the list','stvis')),row('Notifications',V.m||V.w?'Choose who with the bell in the list. Quiet while you play':'All notifications about streamers are off',btn('In MAYA or from Windows','stbjelle'))]);
 }
 /* ---------- Legge til ---------- */
 // Navnet, @navnet eller hele adressen på Twitch.
