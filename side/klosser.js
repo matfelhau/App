@@ -40,7 +40,13 @@ const nightBtn=()=>{const q=night();return q?`<span class="ikr">${store.links.fi
 const nowBox=()=>{const G=playing(),l=gameSess().at(-1);return G?`<div class="now">${ico(G.n)}<div><span class="m">Playing now</span><b class="el">${esc(G.n)}</b></div><span class="m">${dur(nowMin())}</span>${oktLinje(G.n,nowMin())}</div>`:l?`<div class="now">${ico(l.n)}<div><span class="m">Last played</span><b class="el">${esc(l.n)}</b></div><span class="m">${since(l.e)}</span></div>`:''};
 const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',perf&&pcTid()?pcTid():info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">See more</button>':'')+(perf?pcLinje('Processor',perf.c+'%',1,perf.c)+(perf.g===null?line('Graphics card','–',0):pcLinje('Graphics card',perf.g+'%',2,perf.g))+pcLinje('Memory',perf.r+'%',3,perf.r)+(D?diskLinje(...D):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))};
 const NOSES='Games from Steam, Epic, Xbox and Riot show up here by themselves.';
-const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" data-app="${esc(n)}" aria-label="Type for ${esc(vis(n))}"><button><selectedcontent></selectedcontent></button>${[...alleTyper(),HIDE].map(x=>`<option class="${hueC(x)}" value="${esc(x)}" ${x===c?'selected':''}>${esc(visT(x))}</option>`).join('')}<option value="+">New type…</option></select>`};
+// Alle merkene for type er like brede, bredt nok til det lengste navnet, så pilene står rett under hverandre.
+let typB=['',0];
+function typBredde(){
+  const T=[...alleTyper(),HIDE].map(visT),nok=T.join('|')+document.fonts.check('500 12.5px Geist');
+  if(typB[0]!==nok){const c=document.createElement('canvas').getContext('2d');c.font='500 12.5px Geist,sans-serif';typB=[nok,Math.min(180,Math.ceil(Math.max(...T.map(t=>c.measureText(t).width)))+46)]}return typB[1];
+}
+const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" style="width:${typBredde()}px" data-app="${esc(n)}" aria-label="Type for ${esc(vis(n))}"><button><selectedcontent></selectedcontent></button>${[...alleTyper(),HIDE].map(x=>`<option class="${hueC(x)}" value="${esc(x)}" ${x===c?'selected':''}>${esc(visT(x))}</option>`).join('')}<option value="+">New type…</option></select>`};
 // Krysset øverst til høyre, som i Windows. Det ligger sist, så teksten får fokus først.
 const kryss='<button class="lx" data-do="close" aria-label="Close">✕</button>',box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0" autofocus>${h}</div>${kryss}</div>`;if(!$('dlg').open)$('dlg').showModal()};
 

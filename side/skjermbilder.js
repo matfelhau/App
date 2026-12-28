@@ -99,7 +99,7 @@ function skjermside(){
 const sbLinje=()=>`<div class="sbb" id="sbb" role="toolbar" aria-label="Selected pictures"${sbValgt.size?'':' hidden'}><span>${nf(sbValgt.size)} selected</span><button data-do="sbkopi">${ic('copy')}Copy</button><button data-do="sbskjul">${ic('eye-off')}${sbBare==='skjult'?'Show again':'Hide'}</button><button data-do="sbnull">Clear</button></div>`;
 function sbMerk(){for(const b of document.querySelectorAll('.sbring'))b.setAttribute('aria-pressed',(SBM.get(b.dataset.id)||[]).every(x=>sbValgt.has(x.id)));$('view').classList.toggle('sbvelg',!!sbValgt.size);if($('sbb'))$('sbb').outerHTML=sbLinje()}
 // Siden har ingen tall som går, så den tegnes bare på nytt når listen er ny. Da hopper den ikke mens du ruller.
-const sbTegn=()=>sbNr+'|'+(sbkV==='1'?[oqNr,OQL?.length,store.sess.length]:'')+'|'+moMerke()+'|'+(store.vanlige?1:0)+'|'+sbKol(),sbRolig=()=>page==='spill'&&!sideNavn&&!sok&&spillFane()==='bilder'&&sbTegnet===sbTegn()&&!!document.querySelector('.sbw')&&(hentSkjerm(),true);
+const sbTegn=()=>sbNr+'|'+(sbkV==='1'?[oqNr,OQL?.length,store.sess.length]:'')+'|'+moMerke()+'|'+(store.vanlige?1:0)+'|'+sbKol(),sbRolig=()=>page==='spill'&&!sideNavn&&spillFane()==='bilder'&&sbTegnet===sbTegn()&&!!document.querySelector('.sbw')&&(hentSkjerm(),true);
 addEventListener('resize',()=>{if(page==='spill'&&!sideNavn&&document.querySelector('.sbw')&&sbTegnet!==sbTegn())soft()});
 // Tallet på fanen: bilder som er kommet siden du sist så på siden. Går du bort fra siden, er de sett.
 const sbNull=()=>{sbNyFra=null;sbkM=sbkD='';sbBunke=sbBare=sbSok='';sbValgt.clear();sbAlle.clear();sbTittVekk()};
