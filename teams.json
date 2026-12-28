@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T11:52:29Z",
+ "updated": "2026-12-28T11:52:51Z",
  "teams": [
   {
    "id": "development",
@@ -310,8 +310,8 @@
    "name": "Planning",
    "status": "working",
    "doing": "Everyone has new tasks: only fixes and speed",
-   "updated": "2026-12-28T10:52:02Z",
-   "next": "0.114.0 before New Year",
+   "updated": "2026-12-28T11:52:51Z",
+   "next": "0.115.0 with two new Arcade games, then 0.116.0",
    "log": [
     [
      "working",
