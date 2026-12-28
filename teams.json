@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:36:17Z",
+ "updated": "2026-12-28T18:38:19Z",
  "teams": [
   {
    "id": "development",
@@ -479,12 +479,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Testing New Year's Eve and backups on Windows",
-   "updated": "2026-12-28T17:51:33Z",
-   "next": "Engine updates on Windows",
-   "version": "0.126.0",
+   "status": "idle",
+   "doing": "The PC and MAYA numbers for the new stats page are ready to merge",
+   "updated": "2026-12-28T18:38:19Z",
+   "next": "Windows checks on the next storage changes",
    "log": [
+    [
+     "working",
+     "Testing New Year's Eve and backups on Windows",
+     "2026-12-28T17:51:33Z"
+    ],
     [
      "working",
      "Testing backups on Windows with one disk locked and one unplugged",
@@ -529,11 +533,6 @@
      "working",
      "Testing the engine upgrade and the backup check again with new fixes",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "Testing power cuts and a full disk during the engine upgrade",
-     "2026-12-28T12:51:45Z"
     ]
    ]
   },
