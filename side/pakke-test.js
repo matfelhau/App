@@ -9,6 +9,8 @@ fs.rmSync(T,{recursive:true});
 const core=fs.readFileSync(path.join(M,'program/src/core.js'),'utf8'),b=JSON.parse(fs.readFileSync(path.join(M,'program/src/bundle.json'),'utf8')),o=JSON.parse(JSON.parse(fs.readFileSync(path.join(M,'oppdatering.json'),'utf8')).data);
 let feil=0;const ok=(n,v)=>{console.log(v?'ok  ':'FEIL',n);if(!v)feil++};
 ok(`samme versjon (${b.v}, ${o.v})`,b.v===o.v);
+for(const n of['Lucide','Geist','GeoNames','Natural Earth'])ok('lisensen til '+n+' følger med',new RegExp('id="lisenser">[^]*'+n+'[^]*?</script>').test(o.files['index.html']));
+ok('og med installasjonen',fs.readFileSync(path.join(M,'side/THIRD-PARTY-NOTICES.txt'),'utf8')===fs.readFileSync(path.join(M,'program/src/THIRD-PARTY-NOTICES.txt'),'utf8'));
 // To filer med samme navn på noe gjør hele siden tom, og det synes ikke før den åpnes.
 {const kode=side.slice(side.indexOf('<script type="module">')+22,side.lastIndexOf('</script>')),t=path.join(require('os').tmpdir(),'maya-pakke-'+process.pid+'.mjs');fs.writeFileSync(t,kode);const r=require('child_process').spawnSync(process.execPath,['--check',t],{encoding:'utf8'});fs.unlinkSync(t);ok('siden kan leses som kode',r.status===0,r.stderr.slice(0,300))}
 for(const[n,p]of[['bundle.json',b],['oppdatering.json',o]]){ok(n+': siden er den koden bygger',p.files['index.html']===side);ok(n+': core.js er den i koden',p.files['core.js']===core)}

@@ -3,7 +3,7 @@ const ICO=new Map,GLYPH={Minecraft:['pickaxe','#4c9a3f'],'Counter-Strike 2':['cr
 const TONE=['#4c7fd0','#8a63c8','#c7772c','#3f9a6c','#bd5277','#4d8f9d','#7d7d88'];
 const farge=n=>TONE[[...n].reduce((a,x)=>(a*31+x.codePointAt())%9973,7)%TONE.length];
 // Ett spill har én farge overalt. Den deles ut første gang spillet er spilt og lagres i store.apps[spill].sf, plassen i SPFARGE. Da beholder alle fargen sin når et annet spill kommer til, skjules eller slettes, og et spill som får nytt navn, tar den med seg. Den minst brukte fargen deles ut, så de første åtte er alle ulike. Hvit tekst kan leses på alle.
-const SPFARGE=['#3f6fc4','#ad5a10','#1f8058','#b93a7c','#7d50c4','#687106','#0f7b98','#59626e'];
+const SPFARGE=['#3f6fc4','#ad5a10','#1f8058','#b93a7c','#7d50c4','#687106','#0f7b98','#6a7380'];
 let spfMinne={t:0};
 function spillFargene(){
   if(bibBuf?.FA)return bibBuf.FA;const nå=Date.now();if(!bibBuf&&spfMinne.s===store&&nå-spfMinne.t>=0&&nå-spfMinne.t<1e3)return spfMinne.M;

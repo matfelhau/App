@@ -5,7 +5,7 @@
  "main": "src/main.js",
  "keywords": [],
  "author": "Alt mulig",
- "license": "ISC",
+ "license": "UNLICENSED",
  "devDependencies": {
   "electron": "^45.8.2",
   "electron-builder": "^26.18.0"
