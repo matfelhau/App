@@ -2,12 +2,12 @@ name: Hva hver del av måleskriptet koster
 on:
   push:
     branches: ['claude/project-thread-lwhulc']
-    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', 'program/skjermkort-test.js', 'program/maaleutsett-test.js', '.github/workflows/skriptkost.yml']
+    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', 'program/skjermkort-test.js', 'program/maaleutsett-test.js', 'program/maaleblind-test.js', '.github/workflows/skriptkost.yml']
 permissions:
   contents: read
 concurrency: { group: 'skriptkost-${{ github.sha }}' }
 # main er utgaven som er ute, og ny er det som ligger på grenen. Måleverktøyet er det samme for begge.
-env: { MAIN: aa0ac16a2ca2807f52fb68d2aa4b4ff83f82d8ab }
+env: { MAIN: 07690cd0cd6a8ed6495244a7babace761efcdbc3 }
 jobs:
   deler:
     runs-on: windows-latest
@@ -26,6 +26,17 @@ jobs:
           node ../gammel/program/skriptkost.js 360
           cmp -s side/maling.js ../gammel/side/maling.js || node program/skriptkost.js 360
           [ ! -f ../rod ]
+  # Hvor lenge målingen er blind rett etter start. Egen maskin, for den må være kald.
+  blind:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: git show "$MAIN:side/maling.js" > ../gammel.js && node program/maaleblind-test.js ../gammel.js
   # Prøvene som kjører skriptet på ekte Windows: strømtelleren, nettstedene, programmene som er installert, og listene som venter mens et spill er åpent.
   proever:
     runs-on: windows-latest

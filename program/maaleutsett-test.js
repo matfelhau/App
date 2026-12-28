@@ -3,9 +3,8 @@
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),vent=ms=>new Promise(r=>setTimeout(r,ms));let feil=0;const ok=(n,c,x)=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n,c?'':JSON.stringify(x)?.slice(0,1200))};
 const s=fs.readFileSync(path.join(__dirname,'..','side','maling.js'),'utf8').replaceAll('\r\n','\n'),i=s.indexOf('const PS='),PS=eval(s.slice(i+9,s.indexOf(".replace(/\\n/g,' ')",i)));
 const T=fs.mkdtempSync(path.join(os.tmpdir(),'utsett-')),spill=path.join(T,'testspill.exe');fs.copyFileSync(path.join(process.env.windir,'System32','PING.EXE'),spill);fs.writeFileSync(path.join(T,'gpu.txt'),'|javaw|testspill|');
-// Modulene lastes først. Ellers legger de sine egne funksjoner over tellerne.
-const teller="Import-Module StartLayout,Appx; function Get-AppxPackage{ [Console]::Out.WriteLine('PAKKER'); Appx\\Get-AppxPackage }; function Get-StartApps{ [Console]::Out.WriteLine('MENY'); StartLayout\\Get-StartApps };\n";
-const f=path.join(T,'s.ps1');fs.writeFileSync(f,'\ufeff'+teller+PS.replace(/Start-Sleep -Seconds 5 \}\s*$/,'Start-Sleep -Milliseconds 60 }'));
+const T1=PS.replace('@(Get-StartApps |',"@([Console]::Out.WriteLine('MENY'); Get-StartApps |").replace('@(Get-AppxPackage ',"@([Console]::Out.WriteLine('PAKKER'); Get-AppxPackage ");if((T1.match(/'(MENY|PAKKER)'/g)||[]).length!==2)throw Error('Fant ikke listene i skriptet');
+const f=path.join(T,'s.ps1');fs.writeFileSync(f,'\ufeff'+T1.replace(/Start-Sleep -Seconds 5 \}\s*$/,'Start-Sleep -Milliseconds 60 }'));
 (async()=>{
   const g=spawn(spill,['-t','127.0.0.1'],{stdio:'ignore'}),L=[];let b='',err='';const p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',f],{env:{...process.env,ALTMULIG_MUS:path.join(T,'mus.txt')}});
   p.stderr.on('data',d=>err+=d);p.stdout.on('data',d=>{b+=d;const R=b.split(/\r?\n/);b=R.pop();for(const l of R)if(l.trim())L.push(/^(PAKKER|MENY)$/.test(l)?{k:l}:JSON.parse(Buffer.from(l,'base64').toString('utf8')))});
