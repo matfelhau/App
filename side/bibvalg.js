@@ -65,7 +65,7 @@ function manglerSkjema(){
   const L=[...T].filter(([n])=>has(store.apps,n)&&!['Spill',HIDE].includes(catOf(n))).sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0],'en'));
   $('dlg').innerHTML=`<form id="mgf"><h2>Add a game</h2><p class="m">Programs you have used that aren’t in Games yet</p>${L.length?`<div class="mgl" tabindex="0">${L.map(([n,k])=>`<label><input type="checkbox" value="${esc(n)}">${ico(n)}<span><b class="el">${esc(vis(n))}</b><span class="m">Used ${lav(near(-until(k)))}</span></span></label>`).join('')}</div>`:empty('Nothing to add yet. Start the game once, and it shows up here.')}<div class="end"><button type="button" class="bt" data-do="close">${L.length?'Cancel':'Close'}</button>${L.length?'<button class="bt bk" id="mgk" disabled>Add</button>':''}</div></form>`;
   const V=()=>[...$('mgf').querySelectorAll(':checked')].map(e=>e.value);$('mgf').onchange=()=>{const n=V().length;$('mgk').disabled=!n;$('mgk').textContent=n?`Add ${fl(n,'game')}`:'Add'};
-  $('mgf').onsubmit=e=>{e.preventDefault();const N=V();if(!N.length)return;const før=N.map(n=>[n,store.apps[n]]);for(const n of N)store.apps[n]={...store.apps[n],c:'Spill',u:1};undone=()=>før.forEach(([n,a])=>store.apps[n]=a);save();$('dlg').close();draw();say(N.length>1?`${fl(N.length,'game')} added.`:`${vis(N[0])} is in Games.`,true)};
+  $('mgf').onsubmit=e=>{e.preventDefault();const N=V();if(!N.length)return;const før=N.map(n=>[n,store.apps[n]]);for(const n of N)store.apps[n]={...store.apps[n],c:'Spill',u:1};const ny=N.flatMap(oktFraFoer);undone=()=>{oktTilbake(ny);før.forEach(([n,a])=>store.apps[n]=a)};save();$('dlg').close();draw();say(N.length>1?`${fl(N.length,'game')} added.`:`${vis(N[0])} is in Games.`,true)};
   $('dlg').showModal();
 }
 const BVDO={

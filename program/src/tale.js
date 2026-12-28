@@ -18,7 +18,8 @@ module.exports=d=>{
   const{fs,path,spawn,DIR}=d,P=fs.promises,ROT=path.join(DIR,'tale'),VALG=path.join(ROT,'valgt'),modell=(rot,deler)=>({rot,deler,merke:path.join(rot,'klar.json'),u:utgave(deler),alt:deler.reduce((a,x)=>a+x.b,0)});
   // Den vanlige ligger rett i mappen, som den alltid har gjort, så den ikke må hentes på nytt.
   const M={norsk:modell(ROT,d.deler||DELER),nordlyd:modell(path.join(ROT,'nordlyd'),d.nordlyd||NORDLYD)};
-  let henter=null,hv='',pst=0,feil='',S=null,avbrutt=null,slutter=false;
+  // droppet er en henting du har valgt bort mens den går. Den blir ferdig, men tas ikke i bruk.
+  let henter=null,hv='',droppet='',pst=0,feil='',S=null,avbrutt=null,slutter=false;
   // En fil som er borte eller har feil størrelse, for eksempel fordi et antivirus har tatt den, betyr at modellen må hentes igjen. Pakken motoren kom i, trengs ikke for å skrive.
   const klar=v=>{const{rot,deler,merke,u}=M[v];try{return JSON.parse(fs.readFileSync(merke,'utf8')).u===u&&deler.every(x=>x.f==='motor.zip'||fs.statSync(path.join(rot,x.f)).size===x.b)&&(v!=='norsk'||!!d.exe||fs.existsSync(path.join(rot,'whisper-cli.exe')))}catch{return false}};
   // Den vanlige brukes til du har valgt Nordlyd og den er hentet ferdig. Mangler den du har valgt, brukes den andre.
@@ -29,7 +30,7 @@ module.exports=d=>{
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
   const pakkUt=f=>new Promise((r,j)=>{const c=d.pakkUt?d.pakkUt(f,ROT):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',f,'-C',ROT,'--strip-components','1','Release/whisper-cli.exe','Release/whisper.dll','Release/ggml*.dll'],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('PAKKE')):r())});
   function hent(v){
-    if(!Object.hasOwn(M,v))v='norsk';if(henter||klar(v))return status();const{rot,deler,merke,u,alt}=M[v];hv=v;feil='';pst=0;const A=avbrutt=new AbortController,stopp=A.signal;let stille=false,vakt;
+    if(!Object.hasOwn(M,v))v='norsk';if(henter||klar(v)){if(hv===v)droppet='';return status()}const{rot,deler,merke,u,alt}=M[v];hv=v;droppet='';feil='';pst=0;const A=avbrutt=new AbortController,stopp=A.signal;let stille=false,vakt;
     // Et nett som blir borte uten å si fra, gir ellers en henting som aldri blir ferdig.
     const puls=()=>{clearTimeout(vakt);vakt=setTimeout(()=>{stille=true;A.abort()},d.stille||6e4)},lagt=f=>P.stat(f).then(x=>x.size,()=>0);
     henter=(async()=>{await P.mkdir(rot,{recursive:true});const s=await P.statfs(rot);let har=0;for(const x of deler)har+=Math.min(x.b,Math.max(await lagt(path.join(rot,x.f)),await lagt(path.join(rot,x.f+'.ny'))));if(s.bavail*s.bsize<alt-har+1e9)throw Error('DISK');har=0;
@@ -39,13 +40,13 @@ module.exports=d=>{
         if(fra<x.b){const r=await d.fetch(x.url,stopp,fra);if(!r.ok||!r.body){if(r.status===416)await P.rm(ny,{force:true});throw Error('NETT '+r.status)}if(r.status!==206||!String(r.headers.get('content-range')).startsWith(`bytes ${fra}-`)){if(r.status===206&&fra)throw Error('NETT del');fra=0}const w=await P.open(ny,fra?'a':'w');har+=fra;
         try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');puls();await w.writeFile(b);har+=b.length;const p=Math.min(99,Math.floor(har/alt*100));if(p!==pst){pst=p;si()}}}finally{await w.close()}}else har+=fra;clearTimeout(vakt);
         if(await sum(ny)!==x.sha){await P.rm(ny,{force:true});throw Error('SUM')}await P.rename(ny,m)}
-      if(stopp.aborted)throw Error('AVBRUTT');if(v==='norsk')await pakkUt(path.join(rot,'motor.zip'));await P.writeFile(merke,JSON.stringify({u}));await velg(v)})()
+      if(stopp.aborted)throw Error('AVBRUTT');if(v==='norsk')await pakkUt(path.join(rot,'motor.zip'));await P.writeFile(merke,JSON.stringify({u}));if(hv!==droppet)await velg(v)})()
       .catch(async e=>{feil=stopp.aborted&&!stille?'':/^(DISK|SUM|PAKKE)/.test(e.message)?e.message:/ENOSPC/.test(e.code||'')?'DISK':/^(EPERM|EACCES|EBUSY)$/.test(e.code||'')?'FIL':'NETT';if(feil)console.error('tale',e);
         // Stopper du selv, eller er disken full, blir ikke en halv modell liggende.
         if(!slutter&&(!feil||feil==='DISK'))for(const x of deler)await P.rm(path.join(rot,x.f+'.ny'),{force:true}).catch(()=>{})}).finally(()=>{clearTimeout(vakt);henter=null;si()});
     si();return status();
   }
-  const bruk=async v=>{if(Object.hasOwn(M,v)&&klar(v)){await velg(v);si()}return status()};
+  const bruk=async v=>{if(Object.hasOwn(M,v)&&klar(v)){if(henter)droppet=hv;await velg(v);si()}return status()};
   // Fjerner bare den modellen det gjelder. Den andre blir liggende.
   const slett=async v=>{
     if(!Object.hasOwn(M,v))v=valgt();if(henter&&hv===v){avbrutt.abort();await henter}if(!S||S.v===v)avbryt();

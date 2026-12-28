@@ -1,6 +1,8 @@
 /* Shortcuts: gruppene, velgeren øverst, framgangen når en gruppe åpner, og det som lagres om hver gruppe. Settes inn foran app.js av build.py. */
 // store.grp={gruppe: {ord: ordet i søket, orden: 'mest' | 'min' | 'az'}}. Uten orden er det «mest». Disse er innstillinger, og blir stående når målingene slettes.
-const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],erSide=l=>/^side:/.test(l.u);
+const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],
+  // Gruppen som alt heter det du skrev, også med andre store bokstaver. Et navn av bare tegn har ingen bokstaver å ligne på.
+  grpLik=g=>grpNavn().find(x=>vis(x)===g)??(likt(g)?grpNavn().find(x=>likt(vis(x))===likt(g)):undefined),erSide=l=>/^side:/.test(l.u);
 // Sidene i MAYA som kan ligge blant snarveiene, som u:'side:okter'.
 const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Your hunt','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
 /* ---------- Rekkefølgen ---------- */
@@ -12,7 +14,7 @@ const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!/^spill:/.test(l.u))
 /* ---------- Å åpne en gruppe ---------- */
 // aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. Tallet i knappen er de som er framme.
 let aapner=null,aapT=0;
-const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!start.some(a=>a.id===l.u.slice(4)),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
+const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!snStart(l),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
 function openAll(g,L=aapnes(g)){
   if(aapner)return;const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${L[0].n} is`} already open.`:'There is nothing to open in this group.');
   kveldStart(N.filter(l=>!erSide(l)));aapner={g,L:N,i:0,t:0,borte:[],n:N.length};aapSteg();
@@ -85,7 +87,7 @@ function snFelt(l,k){
 }
 function snFlytt(l){
   $('dlg').innerHTML=`<form id="lf"><h2>Move ${esc(l.n)}</h2><div class="gfl">${[...grpNavn().sort(grSort),''].filter(g=>g!==l.g).map(g=>`<button type="button" class="bt" data-do="snflytt" data-id="${esc(l.id+'\n'+g)}">${esc(vis(g)||'No group')}</button>`).join('')}</div><label>New group<input class="in" id="lg" maxlength="30"></label><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Move</button></div></form>`;$('dlg').showModal();
-  $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(g)DO.snflytt(l.id+'\n'+(grpNavn().find(x=>likt(vis(x))===likt(g))||g))};
+  $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(g)DO.snflytt(l.id+'\n'+(grpLik(g)??g))};
 }
 /* ---------- Dra, og lim inn ---------- */
 let snDrar='';
@@ -113,4 +115,4 @@ const GRDO={group:g=>openAll(g,aapnes(g).filter(l=>!avhakt.has(l.id))),grmeny:g=
   nyside:v=>{const[s,g]=v.split('\n'),p=SNSIDER().find(p=>p[0]===s);if(!p)return;const l={id:uid(),n:p[1],u:'side:'+s,g};store.links.push(l);undone=()=>store.links=store.links.filter(x=>x.id!==l.id);$('dlg').close();save();draw();say(`Added ${p[1]}.`,true)},
   naanei:()=>{const x=naaGruppe();if(!x)return;store.naaNei=[...(store.naaNei||[]).slice(-19),x.k];save();draw()},
   naany:()=>{const x=naaGruppe();if(!x)return;$('dlg').innerHTML=`<form id="lf"><h2>Save as a group</h2><p class="m">${ramse(x.N.map(n=>esc(vis(n))))}</p><label>Name<input class="in" id="lg" maxlength="30" required placeholder="For example Work"></label><p id="le" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();
-    $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(!g)return;if(grpNavn().some(y=>likt(vis(y))===likt(g))){$('le').hidden=false;$('le').textContent='You already have a group with that name.';return}const før=store.links;store.links=[...før,...x.N.map(n=>({id:uid(),n,u:adresseTil(n),g}))];undone=()=>store.links=før;$('dlg').close();save();draw();say(`Saved ${g}.`,true)}}};
+    $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(!g)return;if(grpLik(g)!==undefined){$('le').hidden=false;$('le').textContent='You already have a group with that name.';return}const før=store.links;store.links=[...før,...x.N.map(n=>({id:uid(),n,u:adresseTil(n),g}))];undone=()=>store.links=før;$('dlg').close();save();draw();say(`Saved ${g}.`,true)}}};

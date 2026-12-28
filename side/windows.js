@@ -16,7 +16,7 @@ function linje(){
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
 const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok')startSpill(x);else{desk.window.show();say(bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
-globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber'){bjStatus(v);gqLes()}else if(n==='tale')taMeldt(v);else if(n==='torn')location.hash='torn'};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
+globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber'){bjStatus(v);gqLes()}else if(n==='tale')taMeldt(v);else if(n==='torn')location.hash='torn';else if(n==='melding')vTrykk(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */
 let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 // Pausen slutter av seg selv når et spill starter. Når spillet er lukket, kan du si at det ikke var deg.
@@ -52,7 +52,7 @@ let diskFeil='',diskProvd=0,diskFeilN=0,galtNaa=null; // null: merket kan stå i
 // Går kopien galt to ganger på rad, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
 function diskGalt(){
   const d=store.diskkopi,på=!!d&&!!diskFeil&&diskFeilN>1,S=på?stedNavn(d).replace(/^./,c=>c.toUpperCase()):'',hva=!på?'':erDisk(d)&&info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`${S} isn’t connected`:/full/.test(diskFeil)?`${S} is full`:`${S} can’t be written to right now`,t=på?`Today’s copy wasn’t saved\n${hva}`:'';
-  if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T:'Today’s copy wasn’t saved',s:hva+'. MAYA tries again every hour',k:['Settings','#innstillinger'],stille:true});
+  if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T:'Today’s copy wasn’t saved',s:hva+'. MAYA tries again every hour',k:['Settings','kopi'],stille:true});
   const i=new Image;i.onload=()=>{if(galtNaa!==t)return;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(i,0,0,32,32);x.fillStyle='#d92d20';x.beginPath();x.arc(22,10,10,0,7);x.fill();x.fillStyle='#fff';x.fillRect(20.5,4,3,8);x.fillRect(20.5,13.5,3,3);skall('galt',t+'|'+c.toDataURL('image/png'))};i.src=icon();
 }
 let hjemDisk='C:';const her=()=>hjemDisk,hentDisk=()=>desk.fs.readFile('hjemdisk:','utf8').then(v=>{if(/^[A-Z]:$/.test(v))hjemDisk=v}).catch(()=>{}); // disken MAYA selv ligger på
@@ -70,7 +70,7 @@ function slettDiskValg(){
 }
 async function slettDisk(D){
   const igjen=[];for(const d of D)try{await desk.fs.writeFile('slett-diskkopier:',d)}catch{igjen.push(d)}
-  store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));store.diskkopiT=0;save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} isn’t connected, so the copies there are left.`);return false;
+  store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));store.diskkopiT=0;save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} ${igjen.length>1?'aren’t':'isn’t'} connected, so the copies there are left.`);return false;
 }
 let slettSett=0;async function spørSlettDisk(){let d=store.slettdisk?.find(d=>info?.disks.some(x=>x[0]===d));const M=store.slettdisk?.find(d=>!erDisk(d));if(!d&&M&&Date.now()-slettSett>36e5){slettSett=Date.now();if(await desk.fs.readFile('diskkopier:'+M,'utf8').then(n=>+n>0,()=>false))d=M}if(!store.slettdisk?.includes(d)||!d||$('dlg').open)return;store.slettdisk=store.slettdisk.filter(x=>x!==d);store.kopidisk=[...new Set([...(store.kopidisk||[]),d])];save();bekreft(`Delete the old copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
 async function diskKopi(nå){
