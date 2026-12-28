@@ -38,7 +38,8 @@ const pekDekker=r=>{if(!pekFra?.isConnected)return false;const f=pekFra.getBound
 function pekHold(b,m,t){
   if(b.id==='tip'&&t)pekFra=t;
   const k=!b.hidden&&!b.matches('#titt.under')&&b.querySelector(':scope>:is([data-pek],[data-artpek])');if(!k||k.dataset.pek&&pekHer(k.dataset.pek))return pekSlipp(b),false;
-  if(m&&b.contains(m))return true;
+  // Er musa fortsatt i raden boksen hører til, blir den stående.
+  if(m&&(b.contains(m)||b.id==='titt'&&!t&&tittRad?.contains(m)))return true;
   const r=b.getBoundingClientRect(),d=pekAvstand(r,pekX,pekY),før=pekSist?.b===b?pekSist.d:1e9;if(t||b.classList.contains('inne'))return pekSlipp(b),t&&(pekSist={b,d}),false;
   if(b.id==='tip'&&pekDekker(r))return pekSlipp(b),false;
   if(!d){clearTimeout(pekVent);pekVent=0;b.classList.add('inne');return true}
