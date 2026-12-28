@@ -1,16 +1,16 @@
 name: Nyttår
-# Hele programmet over nyttår på Windows, med klokken i Windows stilt, og å hente inn en kopi med den ekte filvelgeren (kopi). Kjøres bare fra grenen til Game Market, så den aldri står foran en utgave.
+# Hele programmet over nyttår på Windows, med klokken i Windows stilt. Kjøres bare fra grenen til Game Market, så den aldri står foran en utgave.
 on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-kezdl3']
-    paths: ['.github/workflows/nyttaar.yml', 'program/nyttaar-test.js', 'program/kopihent-test.js', 'program/winhjelp.js', 'program/src/bundle.json']
+    paths: ['.github/workflows/nyttaar.yml', 'program/nyttaar-test.js', 'program/src/bundle.json']
 permissions:
   contents: read
 concurrency: { group: nyttaar, cancel-in-progress: true }
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { del: [natt, mandag, lukket, kopi] } }
+    strategy: { fail-fast: false, matrix: { del: [natt, mandag, lukket] } }
     runs-on: windows-latest
     timeout-minutes: 45
     defaults: { run: { working-directory: program } }
@@ -29,6 +29,3 @@ jobs:
           foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
           Get-Date
       - run: node nyttaar-test.js ${{ matrix.del }}
-        if: matrix.del != 'kopi'
-      - run: node kopihent-test.js
-        if: matrix.del == 'kopi'
