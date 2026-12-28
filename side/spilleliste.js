@@ -38,7 +38,7 @@ function lstNy(S=[],l=null){
 const LSTORD={trykk:s=>`Spotify opened ${s.t}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t} was not found on Spotify.`,nett:()=>'Couldn’t look up the song. Try again in a moment.',spill:()=>'Songs can’t be started while a game is in front.'};
 async function lstSjekk(){
   clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;
-  if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${s.t} starts …`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))say('');
+  if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${s.t} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))say('');
   if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);
   if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
 }

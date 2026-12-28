@@ -49,7 +49,7 @@ function aiNaaFane(){
 }
 function aiRolig(K){
   const L=[...K.tur,...K.stopp].sort((a,b)=>b.e-a.e),V=aiFlere.has('igjen')?L:L.slice(0,6);
-  return`<div class="r lik"><section class="aird"><h2>${L.length?'Nothing is working':'No sessions today'}</h2><p class="m">Start a session in one of your projects, and it shows up here by itself, with every agent it starts.</p><div>${aiNyKnapp()}</div></section><section>${hdr('Pick up again','')}${L.length?`<ul class="aipu">${V.map(r=>`<li>${aiMerke(aiW2(r.id))}<div><a class="el" href="#ai/${r.id}">${aiTit(r)}</a><small>${aiNavn(aiW2(r.id))}, ${lav0(aiStatT(r,aiKol(r)))}</small></div>${aiKnapp2(r,aiKol(r))}</li>`).join('')}</ul>${L.length>6?`<button class="bt" data-do="aiflere" data-id="igjen">${aiFlere.has('igjen')?'Show fewer':`Show all ${L.length}`}</button>`:''}`:empty('Sessions from the last day show up here.')}</section></div>`;
+  return`<div class="r lik"><section class="aird"><h2>${L.length?'No AI is working right now':'No sessions today'}</h2><p class="m">Start a session in one of your projects, and it shows up here by itself, with every agent it starts.</p><div>${aiNyKnapp()}</div></section><section>${hdr('Pick up again','')}${L.length?`<ul class="aipu">${V.map(r=>`<li>${aiMerke(aiW2(r.id))}<div><a class="el" href="#ai/${r.id}">${aiTit(r)}</a><small>${aiNavn(aiW2(r.id))}, ${lav0(aiStatT(r,aiKol(r)))}</small></div>${aiKnapp2(r,aiKol(r))}</li>`).join('')}</ul>${L.length>6?`<button class="bt" data-do="aiflere" data-id="igjen">${aiFlere.has('igjen')?'Show fewer':`Show all ${L.length}`}</button>`:''}`:empty('Sessions from the last day show up here.')}</section></div>`;
 }
 const lav0=s=>s[0].toLowerCase()+s.slice(1);
 // Tiden der minst én økt jobbet den dagen. To samtidig teller én gang.

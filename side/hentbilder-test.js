@@ -7,7 +7,7 @@ const WEBP=await farge(2560,1440,'image/webp','#7a5cff'),JPG=await farge(330,330
 const ID1='11111111-1111-1111-1111-111111111111',ID2='22222222-2222-2222-2222-222222222222';
 const dag=()=>({a:{},h:Array(24).fill(0),ai:[]});
 async function apne(data,filer={},hash='spill'){
-  const c=await b.newContext({viewport:{width:1400,height:1000},timezoneId:'Europe/Oslo'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.clock.install({time:new Date(NU)});
+  const c=await b.newContext({viewport:{width:1400,height:1000},timezoneId:'Europe/Oslo'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));require('./testhjelp.js').rolig(p);await p.clock.install({time:new Date(NU)});
   await p.addInitScript(mock,{__own:1,[FIL]:JSON.stringify({v:1,days:{'2026-12-20':dag()},sess:[],apps:{},links:[],hide:[],imported:true,...data}),...filer});
   // «navn*» svarer på alt som begynner slik.
   await p.addInitScript(()=>{const F=window.__F;window.__les=[];window.__F=new Proxy(F,{});const u=claude.use;claude.use=async n=>{const d=await u(n);if(d&&!d.__){d.__=1;const r=d.fs.readFile;d.fs.readFile=async f=>{if(!(f in F)){const k=Object.keys(F).find(k=>k.endsWith('*')&&f.startsWith(k.slice(0,-1)));if(k){__les.push(f);return F[k]}}return r(f)}}return d}});
