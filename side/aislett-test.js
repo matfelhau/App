@@ -11,4 +11,13 @@ for(const [navn,t,u] of [['Claude','c','x'],['ChatGPT','x','c']]){
   f.ta([{...x,t:nå+60000}]);a.deepEqual(d.ak[id],[t,x.w,nå,nå+60000]);a.deepEqual(d.ai,[b,id]);
   f.ta([{...x,t:nå+120000}]);a.deepEqual(d.akt[id],[43260,43320]);a.equal(d.ak[b][1],'Annet');
 }
+// Neste dag kan dagen med slettingen bli lest fra gamle logger via bryteren i Settings.
+{
+  const s=les('ailogg'),id='c123456abcdef',k='2026-12-24',tid=+new Date(k+'T12:00:00'),store={days:{},aislett:{c:tid},ailogg2:1};
+  const h={store,key:t=>t===tid?k:'2026-12-25',loggObj:x=>x&&typeof x==='object',has:Object.hasOwn,pauseMerk(){}};
+  const ta=new Function(...Object.keys(h),s.slice(0,s.indexOf('async function aiTell'))+';return aiTaTelling')(...Object.values(h));
+  const lesIgjen=(slutt,t)=>ta({L:[{id,w:'Eksempel',D:{[k]:[[43080,slutt],[1,0,0],0,0,0,tid-120000,t]}}]});
+  lesIgjen(43140,tid-60000);a.ok(!store.aifor?.d?.[k]?.ak?.[id]);
+  a.equal(lesIgjen(43260,tid+60000),true);a.deepEqual(store.aifor.d[k].akt[id],[43200,43260]);a.equal(store.aifor.d[k].ak[id][2],tid);
+}
 console.log('OK: begge verktøy, gamle og nye målinger, historikk og første arbeidstid etter sletting.');

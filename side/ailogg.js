@@ -30,7 +30,16 @@ function aiTaTelling(o){
     const aj=aiMerRen(r[7]),ax=[...r[1],r[2],r[3],r[4]],slettD=store.aislett?.[x.id[0]];let d;if(slettD&&n<key(slettD))continue;
     if(n>=til){d=store.days[n];if(!d?.ak||!has(d.ak,x.id))continue}
     else if(!ny){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
-    else{if(!r[0].length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),r[5],r[6]];d.akt[x.id]=r[0]}
+    else{
+      // Ved ny innlesing etter midnatt kan også selve slettedagen ha blitt en gammel dag.
+      let L=r[0],start=r[5];
+      if(slettD&&n===key(slettD)){
+        const natt=new Date(slettD).setHours(0,0,0,0),fra=Math.ceil((slettD-natt)/1e3),etter=[];
+        for(let i=0;i<L.length;i+=2)if(L[i+1]>fra)etter.push(Math.max(fra,L[i]),L[i+1]);
+        if(r[6]<=slettD||!etter.length)continue;
+        L=etter;start=Math.max(slettD,start);endret=true;
+      }
+      if(!L.length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),start,r[6]];d.akt[x.id]=L}
     const g=d.ax?.[x.id];if(g&&x.kuttet&&g[0]>=ax[0])continue;if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
     if(aj&&(!slettD||n!==key(slettD))&&JSON.stringify(d.aj?.[x.id])!==JSON.stringify(aj)){(d.aj||={})[x.id]=aj;endret=true}if(n>=til&&aiFraLogg(d,x.id,r[0],n))endret=true}}
   return endret;
