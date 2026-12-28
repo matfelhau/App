@@ -18,7 +18,7 @@ function tegnKolonner(){
   const app=$('app'),lukket=tkLukket(),her=tkHer(),del=tkDel();if(del)tkSist=del;if(!lukket)tkUt='';
   const k=tkUt||tkSist,S=tkSider(k),v=(AINAA?.L||[]).filter(r=>aiKol(r)==='vent').length;
   app.toggleAttribute('data-lukket',lukket);app.toggleAttribute('data-ut',!!tkUt);
-  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''} ${lukket?`aria-expanded="${tkUt===d}"`:''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>`).join('')+(innerWidth<TKSMAL?'':`<button class="tkb" data-do="tkbytt" data-nk="tkbytt" aria-label="${tkSkjult?'Show':'Hide'} the list of pages" data-tip="${tkSkjult?'Show':'Hide'} the list of pages">${ic(tkSkjult?'chevron-right':'chevron-left')}</button>`));
+  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''} ${lukket&&tkSider(d).length>1?`aria-expanded="${tkUt===d}"`:''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>`).join('')+(innerWidth<TKSMAL?'':`<button class="tkb" data-do="tkbytt" data-nk="tkbytt" aria-label="${tkSkjult?'Show':'Hide'} the list of pages" data-tip="${tkSkjult?'Show':'Hide'} the list of pages">${ic(tkSkjult?'chevron-right':'chevron-left')}</button>`));
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
   const spilt=page==='spill'&&sideNavn&&menySpill().some(q=>likt(q)===likt(medNavn(sideNavn).m||sideNavn));
   menySett($('nav'),S.length<2?'':S.map(([p,n,i])=>`<div class="ml"><a href="#${p}" data-nk="${p}" ${her===p&&!(p==='spill'&&spilt)?'aria-current="page"':''}>${ic(i)}<span>${n}</span></a></div>`).join(''));
@@ -32,6 +32,7 @@ document.addEventListener('pointerdown',e=>{if(tkUt&&!e.target.closest?.('#side,
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!tkUt||$('smeny'))return;e.stopImmediatePropagation();const d=tkUt;tkLukk();$('skinne').querySelector(`[data-id="${d}"]`)?.focus()},true);
 const TKDO={
   tkdel:k=>{
-    if(tkLukket()){const tast=document.activeElement?.matches?.('#skinne :focus-visible');tkUt=tkUt===k?'':k;tegnMeny();if(tkUt&&tast)$('srull').querySelector('a,button')?.focus({preventScroll:true});return}
-    const s=tkSider(k)[0][0];if(location.hash==='#'+s)draw();else location.hash=s},
+    // En del med bare én side har ingen liste å velge i, så den går rett til siden også når listen er skjult.
+    if(tkLukket()&&tkSider(k).length>1){const tast=document.activeElement?.matches?.('#skinne :focus-visible');tkUt=tkUt===k?'':k;tegnMeny();if(tkUt&&tast)$('srull').querySelector('a,button')?.focus({preventScroll:true});return}
+    tkUt='';const s=tkSider(k)[0][0];if(location.hash==='#'+s)draw();else location.hash=s},
   tkbytt:()=>{tkSkjult=!tkSkjult;tkUt='';try{localStorage.setItem('altmulig-skjulliste',tkSkjult?'1':'0')}catch{}draw()}};
