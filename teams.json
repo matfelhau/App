@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:53:31Z",
+ "updated": "2026-12-28T18:53:34Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.127.0",
-   "updated": "2026-12-28T18:53:31Z",
-   "version": "0.127.0",
+   "status": "working",
+   "doing": "Testing 0.128.0 on Windows",
+   "updated": "2026-12-28T18:53:34Z",
+   "next": "Spotify in the background",
+   "version": "0.128.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.127.0",
+     "2026-12-28T18:53:31Z"
+    ],
     [
      "working",
      "Testing 0.128.0, and going through every page of the app",
@@ -173,11 +179,6 @@
      "working",
      "Testing 0.125.0 on Windows",
      "2026-12-28T17:33:33Z"
-    ],
-    [
-     "idle",
-     "Approved 0.124.0",
-     "2026-12-28T17:33:31Z"
     ]
    ]
   },
