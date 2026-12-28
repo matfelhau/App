@@ -43,7 +43,7 @@
 
 /* KNAPPER PÅ RAD (.ss): velg én av to til fem. Flere enn det er en nedtrekksliste. */
 .ss{display:flex;width:max-content;max-width:100%;height:var(--d-vanlig);padding:2px;border-radius:var(--d-hjorne);background:var(--fill);font-size:13px;overflow-x:auto;scrollbar-width:none}
-.ss button{flex:none;padding:0 12px;border-radius:var(--d-hjorne);color:var(--mid);white-space:nowrap}
+.ss button:focus-visible{outline-offset:0}.ss button{flex:none;padding:0 12px;border-radius:var(--d-hjorne);color:var(--mid);white-space:nowrap}
 .ss button:hover{color:var(--ink)}
 .ss [aria-pressed=true]{background:light-dark(#fff,#48484f);color:var(--ink);box-shadow:0 1px 2px #0000001f}
 /* VALGKNAPPER (.vk rundt): like store ruter, der den valgte blir blå. */

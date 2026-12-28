@@ -40,7 +40,7 @@ const typer={
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp diskmer egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
-  kart:'aisam aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aisam aibort aipause aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks kjopregel kjopved ldr mandag market maya mayahist mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',
@@ -50,7 +50,7 @@ for(const [type,L] of Object.entries(typer))for(const k of L.split(' ')){
   a.ok(!(k in K),k);K[k]=structuredClone(({tall:1,ja:true,tekst:'Test',navn:['Test'],liste:[rad],kart:{test:1},rader:[[1,2]]})[type])
 }
 const verdirader={
-  tall:'aibort aislett foer haand klspilt lengde planlengde vgb',
+  tall:'aibort aipause aisett aislett foer haand klspilt lengde planlengde vgb',
   navn:'aisam aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg',
   liste:'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag',
   kart:'aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall'
