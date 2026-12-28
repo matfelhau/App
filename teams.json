@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:33:07Z",
+ "updated": "2026-12-28T19:35:39Z",
  "teams": [
   {
    "id": "development",
@@ -536,11 +536,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Building numbers you pick yourself at the top of MAYA",
-   "updated": "2026-12-28T18:52:13Z",
-   "next": "Hand it to Testing",
+   "status": "waiting",
+   "doing": "Your own numbers next to the logo are built and going to testing",
+   "updated": "2026-12-28T19:35:38Z",
    "log": [
+    [
+     "working",
+     "Building numbers you pick yourself at the top of MAYA",
+     "2026-12-28T18:52:13Z"
+    ],
     [
      "waiting",
      "Open time next to played time is ready, waiting for a yes on the sketch",
@@ -585,11 +589,6 @@
      "waiting",
      "Review done, fixes with Test and Codex",
      "2026-12-28T14:36:40Z"
-    ],
-    [
-     "working",
-     "Reviewing safer saving and backup checks",
-     "2026-12-28T14:24:41Z"
     ]
    ]
   },
