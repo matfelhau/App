@@ -1543,3 +1543,11 @@ option[hidden]{display:none!important}
 @media(max-width:600px){#where{flex:none}#where .opp{gap:0;padding:0;min-width:34px;justify-content:center}#where .opp .el{display:none}}
 
 @media(min-width:601px){#head:not(.hbi):not(:has(>div>p))>div:first-child{flex:none;max-width:60%}#head:not(.hbi):not(.medf)>.ctl{flex:0 1 auto;justify-content:flex-end}}
+/* Screenshots: søket, Moments og øktene uten bilder. */
+#view .sbsokr:has(+.sbspr){border:0;padding-bottom:0}.sbsokr .sfl .in{width:100%}.sbsokr .sbz{margin-left:auto}.sbutb{display:flex;align-items:center;gap:9px;font-size:13.5px}
+.sbu{display:grid;width:100%;text-align:left;border-radius:var(--d-hjorne);padding:8px 0 0}.sbui{display:grid;place-content:center;justify-items:center;gap:10px;aspect-ratio:16/9;border-radius:var(--d-hjorne);background:var(--soft)}.sbu:hover .sbui{background:var(--fill)}.sbui>span{display:flex;gap:8px}.sbui>span>*{width:32px;height:32px}.sbui b{font-weight:500;font-size:14px}.sbut2{display:grid;margin-top:8px;padding:2px 0;font-size:13.5px;line-height:18px}.sbut2 b{font-weight:500}.sbut2 .m{font-size:12.5px}
+.mog{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));grid-auto-flow:dense;gap:12px}.mob.stor{grid-area:span 2/span 2}.mob.stor .sbk{height:100%;aspect-ratio:auto}
+.sbk>.mot{inset:auto 0 0;max-width:none;display:flex;align-items:flex-end;gap:10px;padding:44px 12px 12px;border-radius:0;white-space:normal;text-align:left;font-size:12.5px;background:linear-gradient(#0000,#000c)}.mot .pri{width:32px;height:32px}.mot>span{display:grid;min-width:0}.mot>span>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mot b{font-weight:500;font-size:13.5px}.stor .mot b{font-size:18px;line-height:24px}.stor .mot .pri{width:42px;height:42px}
+.mon{display:flex;align-items:center;gap:12px;min-width:0}.mon[hidden]{display:none}.mon .pri{width:36px;height:36px}.mon>div{display:grid;min-width:0}.mon b{font-weight:500}
+@media(max-width:600px){.sbsokr .sfl{flex-basis:100%;max-width:none}}
+.mot b.mot-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:17px}.stor .mot b.mot-n{line-height:24px}

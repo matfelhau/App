@@ -45,9 +45,9 @@ const prFaatt=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).map(q=>({i
 const prIkon=o=>`<i class="pri${o.igjen?' gra':''}"${o.i?` data-pri="${esc(o.i)}"`:''}>${ic('trophy')}</i>`;
 const prNaar=t=>t?fmt(t,{...SH,...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}):'Date unknown',prTimer=(x,t)=>t?sbTimer({n:x.n,t}):'';
 function prRader(x,g){
-  const q=prSok.trim().toLowerCase(),A=(prVis==='klart'?prFaatt(g):prIgjen(g)).filter(o=>!q||(o.n+' '+o.d).toLowerCase().includes(q)),L=prAlle||q?A:A.slice(0,24);
+  const q=prSok.trim().toLowerCase(),K=moPare(SBV,prFaatt(g)),A=(prVis==='klart'?prFaatt(g):prIgjen(g)).filter(o=>!q||(o.n+' '+o.d).toLowerCase().includes(q)),L=prAlle||q?A:A.slice(0,24);
   if(!A.length)return`<p class="m prtom">${q?'No achievement matches that.':prVis==='klart'?`None yet. ${nf(g.s.length)} to find.`:'You have them all.'}</p>`;
-  const rad=o=>{const b=o.t&&SBV.find(b=>Math.abs(b.t-o.t)<=12e4);return`<div data-prid="${esc(o.id)}">${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':(til=>`${til||'<span class="m">'}${prNaar(o.t)}<br>${prTimer(x,o.t)}${til?'</button>':'</span>'}`)(o.t?ptTil(o.t):'')}</div>`};
+  const rad=o=>{const b=K.get(o.id);return`<div data-prid="${esc(o.id)}">${prIkon(o)}<div><b class="el">${esc(o.n)}</b><span class="m el"${o.d?` title="${esc(o.d)}"`:''}>${esc(o.d)}</span></div>${b?`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="The picture you took then"><i>${ic('image')}</i></button>`:''}${o.igjen?'':(til=>`${til||'<span class="m">'}${prNaar(o.t)}<br>${prTimer(x,o.t)}${til?'</button>':'</span>'}`)(o.t?ptTil(o.t):'')}</div>`};
   // Det du har, står måned for måned. Et søk, og det som er igjen, er én liste.
   if(prVis==='klart'&&!q)return prMaaneder(x,A,rad);
   return`<div class="prl">${L.map(rad).join('')}</div>${L.length<A.length?`<button class="bt" data-do="pralle">Show all ${nf(A.length)}</button>`:''}`;
