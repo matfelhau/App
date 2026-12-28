@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:48:19Z",
+ "updated": "2026-12-28T16:51:21Z",
  "teams": [
   {
    "id": "development",
@@ -423,10 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Every way into the tidied pages works, waiting for the next version",
-   "updated": "2026-12-28T16:37:06Z",
+   "status": "working",
+   "doing": "Fixing old tests, and preparing for the new League",
+   "updated": "2026-12-28T16:51:20Z",
    "log": [
+    [
+     "waiting",
+     "Every way into the tidied pages works, waiting for the next version",
+     "2026-12-28T16:37:06Z"
+    ],
     [
      "working",
      "Checking every way into pages that were tidied away",
@@ -471,11 +476,6 @@
      "waiting",
      "Icons and pictures are fixed, waiting for the test team",
      "2026-12-28T13:45:27Z"
-    ],
-    [
-     "working",
-     "Checking two waiting parts together",
-     "2026-12-28T13:06:20Z"
     ]
    ]
   },
