@@ -1,7 +1,7 @@
 /* Siden All stats under Stats: rammen, oversikten, søket og boksen med tallet måned for måned. Hvert område regner tallene sine i sin egen fil (statspill.js, statmusikk.js, statai.js, statpc.js) og melder seg inn i STATOMR. Formatet står i samordning/stats-bygging.md. Settes inn foran start.js av build.py. */
 // #stats er oversikten, #stats/games ett område, og #stats/games/Valheim ett av valgene i det.
 const STATOMR={},ALSNAVN={games:'Games',music:'Music',ai:'AI',coding:'Coding',pc:'The PC',maya:'MAYA'},ALSDAGER=84;
-let alsApen='',alsBak=0,alsQ='',alsI=0,alsVist=new Set,alsLys='',alsGr='',alsM={k:'',t:0,s:null,M:new Map};
+let alsApen='',alsBak=0,alsQ='',alsI=0,alsVist=new Map,alsLys='',alsGr='',alsM={k:'',t:0,s:null,M:new Map};
 function alsHer(){const[h,o='',...r]=location.hash.slice(1).split('/');if(h!=='stats'||!has(ALSNAVN,o))return{o:'',v:''};let v='';try{v=decodeURIComponent(r.join('/'))}catch{}return{o,v}}
 const alsAdr=(o,v='')=>'#stats'+(o?'/'+o:'')+(v?'/'+encodeURIComponent(v):'');
 /* ---------- Regningen, som huskes ett minutt ---------- */
@@ -52,13 +52,18 @@ function alsBoks(r){
   ${tekst||r.gaa?`<p class="m">${tekst?esc(tekst)+'.':''}${r.gaa?` <a class="lnk" href="#${esc(r.gaa)}">Open it</a>`:''}</p>`:''}</div>`;
 }
 /* ---------- Listene under radene ---------- */
-const alsAlt=(g,L,n)=>{const k=location.hash+'/'+g.id;return alsVist.has(k)||L.length<=n+1?[L,'']:[L.slice(0,n),`<button class="lnk" data-do="alsalle" data-id="${esc(k)}">Show all ${nf(Math.max(g.alle||0,L.length))}</button>`]};
+// Først de øverste, så ALSOM om gangen, for noen tusen rader tar lang tid å tegne. Gir radene, knappen i overskriften og knappen under listen.
+const ALSOM=200,alsKnapp=(k,n,t)=>`<button class="lnk" data-do="alsalle" data-id="${n} ${esc(k)}">${t}</button>`;
+function alsAlt(g,L,n){
+  const k=location.hash+'/'+g.id,N=L.length,v=alsVist.get(k)||0;if(N<=n+1)return[L,'',''];if(!v)return[L.slice(0,n),alsKnapp(k,ALSOM,`Show all ${nf(N)}`),''];
+  return[L.slice(0,v),alsKnapp(k,0,'Show fewer'),v<N?`<p class="alsfl">${alsKnapp(k,v+ALSOM,`Show ${nf(Math.min(ALSOM,N-v))} more`)}</p>`:''];
+}
 function alsLister(g){
-  let H='',alle='';const rn=x=>`data-alsn="${esc(x.n?vis(x.n):x.navn||'')}"`,gaa=(x,i)=>x.gaa?`<a ${rn(x)} href="#${esc(x.gaa)}">${i}</a>`:`<div ${rn(x)}>${i}</div>`;
-  if(g.soyler?.length){const[L,a]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;H+=`<div class="alsmu">${L.map(x=>`<div ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></div>`).join('')}</div>`}
-  if(g.bilder?.length){const[L,a]=alsAlt(g,g.bilder,5);alle=alle||a;H+=`<div class="alsar">${L.map(x=>gaa(x,`${x.bilde||''}<b class="el">${alsNavn(x)}</b><span class="m el">${[x.under?esc(x.under):'',esc(alsT(x.v,x.f))].filter(Boolean).join(', ')}</span>`)).join('')}</div>`}
-  if(g.liste?.length){const[L,a]=alsAlt(g,g.liste,10);alle=alle||a;H+=`<div class="alsli">${L.map((x,i)=>gaa(x,`<em class="m">${i+1}</em>${alsIko(x)}<span class="el"><b>${alsNavn(x)}</b>${x.under?`<span class="m">${esc(x.under)}</span>`:''}</span><b>${esc(alsT(x.v,x.f))}</b>`)).join('')}</div>`}
-  return[H,alle];
+  let H='',alle='',ned='';const rn=x=>`data-alsn="${esc(x.n?vis(x.n):x.navn||'')}"`,gaa=(x,i)=>x.gaa?`<a ${rn(x)} href="#${esc(x.gaa)}">${i}</a>`:`<div ${rn(x)}>${i}</div>`;
+  if(g.soyler?.length){const[L,a,n]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;ned=n;H+=`<div class="alsmu">${L.map(x=>`<div ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></div>`).join('')}</div>`}
+  if(g.bilder?.length){const[L,a,n]=alsAlt(g,g.bilder,5);alle=alle||a;ned=ned||n;H+=`<div class="alsar">${L.map(x=>gaa(x,`${x.bilde||''}<b class="el">${alsNavn(x)}</b><span class="m el">${[x.under?esc(x.under):'',esc(alsT(x.v,x.f))].filter(Boolean).join(', ')}</span>`)).join('')}</div>`}
+  if(g.liste?.length){const[L,a,n]=alsAlt(g,g.liste,10);alle=alle||a;ned=ned||n;H+=`<div class="alsli">${L.map((x,i)=>gaa(x,`<em class="m">${i+1}</em>${alsIko(x)}<span class="el"><b>${alsNavn(x)}</b>${x.under?`<span class="m">${esc(x.under)}</span>`:''}</span><b>${esc(alsT(x.v,x.f))}</b>`)).join('')}</div>`}
+  return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
   const s=alsSiden(g),[H,alle]=alsLister(g);
@@ -109,9 +114,14 @@ function alsSide(){
   return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v):alsAlt1()];
 }
 // Gruppen du har rullet til, er den som er merket til venstre.
+// Helt nede er det den siste. Den du trykket på, er merket til du ruller selv, også når den ikke rekker opp til toppen.
+let alsFast=false;for(const t of['wheel','touchmove','pointerdown','keydown'])document.addEventListener(t,()=>{alsFast=false},{capture:true,passive:true});
 function alsRull(){
-  const M=$('main'),S=[...document.querySelectorAll('#view [data-alsg]')];if(page!=='stats'||!S.length)return;const y=Math.max(0,M.getBoundingClientRect().top)+120;
-  let g=S[0];for(const s of S)if(s.getBoundingClientRect().top<=y)g=s;if(alsGr===g.dataset.alsg)return;alsGr=g.dataset.alsg;for(const b of document.querySelectorAll('.alsv [data-do=alsgr]'))b.toggleAttribute('aria-current',false),b.dataset.id===alsGr&&b.setAttribute('aria-current','true');
+  const M=$('main'),S=[...document.querySelectorAll('#view [data-alsg]')];if(page!=='stats'||!S.length||alsFast)return;const y=Math.max(0,M.getBoundingClientRect().top)+120;
+  let g=S[0];for(const s of S)if(s.getBoundingClientRect().top<=y)g=s;if(M.scrollTop>0&&M.scrollTop+M.clientHeight>=M.scrollHeight-2)g=S.at(-1);alsMerkGr(g.dataset.alsg)
+}
+function alsMerkGr(k){
+  if(alsGr===k)return;alsGr=k;for(const b of document.querySelectorAll('.alsv [data-do=alsgr]'))b.toggleAttribute('aria-current',false),b.dataset.id===alsGr&&b.setAttribute('aria-current','true');
 }
 document.addEventListener('scroll',e=>{if(page==='stats'&&(e.target===document||e.target.id==='main'))alsRull()},{capture:true,passive:true});
 addEventListener('hashchange',()=>{alsM.t=0;alsBak=0;alsGr='';if(!alsLys)alsApen='';alsLukkSok()});
@@ -130,7 +140,7 @@ function alsTreff(q){
       const n=r.navn.toLowerCase(),a=r.naar,sp=a?.n?vis(a.n):'';if(!har([n,g.navn,ALSNAVN[o],r.sok||'',sp,a?.tekst||'',vn].join(' ').toLowerCase()))continue;
       T.push({r:rang(n)+(v?.5:0),navn:r.navn,under:vn||(a?[sp||a.tekst||'',a.k?(a.slutt?'Ended ':'')+alsDato(a.k):''].filter(Boolean).join(', '):g.navn===r.navn?'':g.navn),o,v:alsT(r.v,r.f),id:[o,v,r.id].join('/'),til:alsAdr(o,v)});
     }
-    for(const f of['soyler','bilder','liste'])for(const x of g[f]||[]){const n=(x.n?vis(x.n):x.navn)||'',l=n.toLowerCase();if(har(l)||har([l,g.navn,vn].join(' ').toLowerCase()))T.push({r:rang(l)+(v?.7:.3),navn:n,under:[vn,g.navn].filter(Boolean).join(', '),o,v:alsT(x.v,x.f),til:x.gaa?'#'+x.gaa:alsAdr(o,v),gr:x.gaa?'':g.id,rute:n})}
+    for(const f of['soyler','bilder','liste'])for(const[i,x]of(g[f]||[]).entries()){const n=(x.n?vis(x.n):x.navn)||'',l=n.toLowerCase();if(har(l)||har([l,g.navn,vn].join(' ').toLowerCase()))T.push({r:rang(l)+(v?.7:.3),navn:n,under:[vn,g.navn].filter(Boolean).join(', '),o,v:alsT(x.v,x.f),til:x.gaa?'#'+x.gaa:alsAdr(o,v),gr:x.gaa?'':g.id,nr:i,rute:n})}
   }};
   for(const o of Object.keys(ALSNAVN)){ta(o,'','');for(const x of alsHver(o)?.L||[]){const n=x.n?vis(x.n):x.navn;if(har(n.toLowerCase()))T.push({r:rang(n.toLowerCase())-.5,navn:n,under:'',o,v:'',til:alsAdr(o,x.id)});if(M.has('r'+o+'/'+x.id))ta(o,x.id,n)}}
   return T.map((t,i)=>[t,i]).sort((a,b)=>a[0].r-b[0].r||a[1]-b[1]).map(x=>x[0]).slice(0,10);
@@ -147,10 +157,10 @@ function alsTegnSok(){
 }
 // Til raden: området åpnes, raden står åpen midt på siden og lyser et øyeblikk. Et treff i en liste går til listen, som da viser alt.
 function alsGaa(t){
-  if(!t)return;alsQ='';alsLukkSok();const f=$('alsok');if(f){f.value='';f.blur()}if(t.id){alsLys=t.id;alsApen=t.id;alsBak=0}if(t.gr)alsVist.add(t.til+'/'+t.gr);
+  if(!t)return;alsQ='';alsLukkSok();const f=$('alsok');if(f){f.value='';f.blur()}if(t.id){alsLys=t.id;alsApen=t.id;alsBak=0}if(t.gr)alsVist.set(t.til+'/'+t.gr,Math.max(ALSOM,alsVist.get(t.til+'/'+t.gr)||0,t.nr+20));
   if(location.hash===t.til)draw();else location.hash=t.til;if(!t.id&&!t.gr)return;
   let i=0;const finn=()=>{const g=page==='stats'&&t.gr&&document.querySelector(`[data-alsg="${CSS.escape(t.gr)}"]`),e=t.id?page==='stats'&&document.querySelector(`[data-alsr="${CSS.escape(t.id)}"]`):g&&([...g.querySelectorAll('[data-alsn]')].find(e=>e.dataset.alsn===t.rute)||g);
-    if(!e)return++i<20?setTimeout(finn,50):alsLys='';e.scrollIntoView({block:'center'});e.classList.add('lys');alsRull();setTimeout(()=>{alsLys='';document.querySelectorAll('.alsR .lys').forEach(e=>e.classList.remove('lys'))},2500)};setTimeout(finn,60);
+    if(!e)return++i<20?setTimeout(finn,50):alsLys='';e.scrollIntoView({block:'center'});e.classList.add('lys');alsFast=false;alsRull();setTimeout(()=>{alsLys='';document.querySelectorAll('.alsR .lys').forEach(e=>e.classList.remove('lys'))},2500)};setTimeout(finn,60);
 }
 document.addEventListener('input',e=>{if(e.target.id==='alsok'){alsQ=e.target.value;alsI=0;alsTegnSok();alsFyll()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='alsok'){alsTegnSok();alsFyll()}});
@@ -165,6 +175,6 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alst]');
 addEventListener('resize',()=>{if($('alssk'))alsTegnSok()});
 const ALSDO={
   alsfane:k=>{alsApen='';location.hash=alsAdr(k)},
-  alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;draw()},alsbla:d=>{alsBak+=+d;draw()},alsalle:k=>{alsVist.add(k);draw()},
-  alsgr:g=>{const s=document.querySelector(`[data-alsg="${CSS.escape(g)}"]`);if(!s)return;s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;draw()},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):alsVist.delete(k);draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
+  alsgr:g=>{const s=document.querySelector(`[data-alsg="${CSS.escape(g)}"]`);if(!s)return;alsMerkGr(g);alsFast=true;s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 };
