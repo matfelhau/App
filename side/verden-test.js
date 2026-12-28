@@ -50,7 +50,19 @@ s.days[k3].a={A:40,Tidligere:50,Z:70};s.apps.Z={c:'Spill'};s.samme={Tidligere:'A
 a.equal(verdenPass(g,t)[1].spill,'A');
 s.skjulte=['A'];a.equal(verdenPass(g,t)[1].spill,'Z');s.skjulte=[];
 s.days[k3].a={A:100};
-verdenStart(k1);a.equal(s.norge.verden.fra,D);
+verdenStart('2026-01-02');a.equal(s.norge.verden.fra,D);
+// Feil klokke ved innføring. Bare faktisk oppstart/datoskifte retter datoen, aldri spoling.
+{
+  const data={apps:s.apps,days:{[k3]:{a:{A:60}},[D]:{a:{A:300}},'2026-01-02':{a:{A:180}}}};
+  const feil=prøv(data);feil.verdenStart('2026-10-28');
+  const rett=prøv(data);rett.renskNorge(data);
+  a.equal(rett.verdenTall(rett.verdenGrunn(D)).m,0);
+  rett.verdenStart(D);a.equal(data.norge.verden.fra,D);a.ok(rett.skrevet());
+  const g=rett.verdenGrunn('2026-01-02');
+  a.equal(rett.verdenTall(g).r.km,480);a.equal(rett.verdenTall(g,k3).m,0);
+  a.equal(data.norge.verden.fra,D);
+  rett.verdenStart(k3);a.equal(data.norge.verden.fra,k3);
+}
 const kopiert=JSON.parse(JSON.stringify(s)),ny=prøv(kopiert);ny.renskNorge(kopiert);ny.verdenStart('2027-01-01');
 a.equal(ny.skrevet(),false);a.deepEqual(ny.verdenTall(ny.verdenGrunn(D)).r,t.r);
 s.norge.verden.snudd='feil';renskNorge(s);a.deepEqual(s.norge.verden,{fra:D,snudd:0});

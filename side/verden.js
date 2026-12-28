@@ -1,5 +1,5 @@
 /* Reisen fra Lindesnes via North Cape og verden rundt. Ingen tegning.
-   Kall verdenStart ved innføring. Lag verdenGrunn når dagen eller historikken
+   Kall verdenStart ved oppstart og datoskifte. Lag verdenGrunn når dagen eller historikken
    endres. verdenTall bruker den samme historikken ved spoling og nye målinger. */
 const verdenDato=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&key(from(k))===k;
 function renskVerden(s){
@@ -14,7 +14,13 @@ function verdenVei(til,meter){
   return{V,m}
 }
 function verdenStart(idag=key(Date.now())){
-  if(playing()||!verdenDato(idag)||store.norge?.verden)return;
+  if(playing()||!verdenDato(idag))return;
+  const v=store.norge?.verden;
+  if(v){
+    // Klokken kan ha vært stilt for langt fram da reisen startet.
+    if(v.fra>idag){v.fra=idag;dirty=true}
+    return;
+  }
   // Returen er allerede med i musemålingen. Legg den aldri til på nytt.
   const snudd=Math.max(0,verdenVei(idag,verdenMus).m/10-REISE);
   (store.norge||={}).verden={fra:idag,snudd:Math.round(snudd*100)/100};dirty=true;
