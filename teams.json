@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:12:47Z",
+ "updated": "2026-12-28T23:20:20Z",
  "teams": [
   {
    "id": "development",
@@ -542,11 +542,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Tidying up AI sessions, with a way to pause them",
-   "updated": "2026-12-28T22:51:22Z",
-   "next": "Scheduled always shown on Now",
+   "status": "waiting",
+   "doing": "AI sessions tidied up, ready for testing",
+   "updated": "2026-12-28T23:20:20Z",
    "log": [
+    [
+     "working",
+     "Tidying up AI sessions, with a way to pause them",
+     "2026-12-28T22:51:22Z"
+    ],
     [
      "waiting",
      "Tidied up Torn, Compare and Time and stats, ready for testing",
@@ -591,11 +595,6 @@
      "waiting",
      "Simpler tabs in Compare, Achievements and League, waiting for testing",
      "2026-12-28T16:52:46Z"
-    ],
-    [
-     "working",
-     "Last look at the new Compare, Achievements and League",
-     "2026-12-28T16:51:45Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
