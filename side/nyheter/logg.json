@@ -1,9 +1,16 @@
 [
  {
+  "v": "0.101.0",
+  "d": "2026-12-28T05:00Z",
+  "n": [
+   "New logo at the top"
+  ],
+  "r": []
+ },
+ {
   "v": "0.100.0",
   "d": "2026-12-28T04:10Z",
   "n": [
-   "New logo at the top",
    "Gacha is a new page under Play: energy, dailies, weeklies, monthly cards, events, and time and money for each game. Battle pass moved there from Arcade",
    "Next, under Home, shows what needs you now: dailies, energy that is almost full, monthly cards, subscriptions, an AI session that waits, Torn, free games on their last day and games that come out today. The first three are on Overview too",
    "Settings has a search, and new parts for Notifications and for what the pages show"
