@@ -8,10 +8,11 @@ function renskSteamliste(s){
   if(s.slippnei!==undefined)s.slippnei=(Array.isArray(s.slippnei)?s.slippnei:[]).filter(x=>/^\d{1,10}$/.test(x)).slice(-500);
 }
 // Listen fra Steam inn i Coming soon. Det som ikke står der lenger, går ut igjen, så sant det kom derfra og du ikke har rettet datoen selv.
-function slInn(w,liste){
+function slInn(w,liste,alle=0){
   const R=(Array.isArray(liste)?liste:[]).filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&DATO.test(r[2])),I=new Set(R.map(r=>r[0])),nei=new Set(store.slippnei||[]),har=new Set(bibliotek().filter(x=>x.k.length).flatMap(navnene));
-  store.slipp=(store.slipp||[]).filter(x=>x.w!==w||x.e||I.has(x.s));
-  let ny=0;for(const[s,n,d]of R){const f=store.slipp.find(x=>x.s===s||likt(x.n)===likt(n));if(f){if(f.w)slippFlytt(f,d);continue}if(nei.has(s)||har.has(likt(n))||d.length===10&&until(d)<=0||store.slipp.filter(x=>x.w).length>=SLMAKS)continue;store.slipp.push({id:uid(),n:n.slice(0,120),q:'',s,d,f:'',w});ny++}
+  // Kjenner Steam bare igjen noen få av spillene, mangler det noe i svaret. Da blir det som står der, stående til neste gang.
+  if(!(R.length<alle/2))store.slipp=(store.slipp||[]).filter(x=>x.w!==w||x.e||I.has(x.s));else store.slipp??=[];
+  let ny=0,n0=store.slipp.filter(x=>x.w&&!erUte(x)).length;for(const[s,n,d]of R){const f=store.slipp.find(x=>x.s===s||likt(x.n)===likt(n));if(f){if(f.w)slippFlytt(f,d);continue}if(nei.has(s)||har.has(likt(n))||d.length===10&&until(d)<=0||n0>=SLMAKS)continue;store.slipp.push({id:uid(),n:n.slice(0,120),q:'',s,d,f:'',w});ny++;n0++}
   return ny;
 }
 const slFjern=w=>{store.slipp=(store.slipp||[]).filter(x=>x.w!==w||x.e)};
@@ -19,7 +20,7 @@ async function hentSteamliste(naa=false){
   // Slås begge bryterne på rett etter hverandre, venter den siste på tur og henter begge.
   while(naa&&slGang)await new Promise(r=>setTimeout(r,200));
   const S=store.steamliste;if(!S||!own||demo||!loaded||slGang||!naa&&(playing()||!sjekkNokkel()||Date.now()-S.t<DOGN||Date.now()-slProvd<36e5))return;slGang=true;slProvd=Date.now();
-  try{for(const k of['o','f'])if(S[k]){const r=JSON.parse(await desk.fs.readFile(SLKALL[k]+S.k,'utf8'));if(store.steamliste!==S)return;if(Array.isArray(r.velg)){if(naa)slVelg(r.velg.map(String));return}slInn(k,r.liste)}S.t=Date.now();save();soft();return true}
+  try{for(const k of['o','f'])if(S[k]){const r=JSON.parse(await desk.fs.readFile(SLKALL[k]+S.k,'utf8'));if(store.steamliste!==S)return;if(Array.isArray(r.velg)){if(naa)slVelg(r.velg.map(String));return}slInn(k,r.liste,r.alle)}S.t=Date.now();save();soft();return true}
   catch(e){if(naa&&store.steamliste!==S)return;if(naa)throw e;console.warn(e)}finally{slGang=false}
 }
 const slVelg=N=>box('Which account is yours?',`<p class="m">Found on this PC.</p>${N.map((n,i)=>`<button class="bt" data-do="slkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);
