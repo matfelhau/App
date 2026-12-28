@@ -69,6 +69,7 @@ function typeListe(k){
   return T.map(([c,m],i)=>{const a=typeApen===c;return`<div class="tyr ${hueC(c)}"><button data-do="typeapne" data-id="${esc(c)}" aria-expanded="${a}"><b class="el">${esc(visT(c))}</b><span>${dur(m)}</span><span class="m">${H[i]}%</span>${ic('chevron-down')}${bar(m/M*100)}</button>${a?`<div>${rank(dagTil<0?group(k,k,'c:'+c,'a'):new Map([...dagTilProg(k)].filter(([n])=>catOf(n)===c))).filter(x=>x[1]>=1).map(x=>`<p>${ico(x[0])}<span class="el">${catOf(x[0])==='Spill'?tilSpill(x[0]):esc(vis(x[0]))}</span><span>${dur(x[1])}</span></p>`).join('')}</div>`:''}</div>`}).join('');
 }
 function mestListe(k){
+  if(dagStykke&&dagSek(k,dagStykke[0])===dagSek(k,dagStykke[1]))return{L:[],h:dsTopp(k,new Map)};
   const f=filt?'c:'+filt:'',st=dagStykke,time=!!st||timeV>=0,typer=mestV&&!time&&!filt,valg=store.mestkol||'',N=valg==='30'?29:6;
   const D=st?stykkeProg(k,...st):time?new Map(progTimer(k).filter(([n])=>!filt||catOf(n)===filt).map(([n,o])=>[n,o[timeV]||0])):dagTil>=0?new Map([...dagTilProg(k)].filter(([n])=>!filt||catOf(n)===filt)):group(k,k,f,'a'),V=time?null:vanligMest(k,dagTil),lang=!time&&(valg==='7'||valg==='30'||!V),U=time?new Map:group(Math.min(k+N,Math.max(k,age())),k,f,'a');
   const skj=n=>!time&&mestBort(n),idag=rank(D).filter(x=>x[1]>=1),tom=!idag.length&&!time,alle=(tom||lang&&valg?rank(U).filter(x=>x[1]>=1).map(([n])=>[n,D.get(n)||0]):idag);
