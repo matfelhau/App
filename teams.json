@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:45:54Z",
+ "updated": "2026-12-28T20:47:01Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Fixing number boxes, Your graphs and Spending",
-   "updated": "2026-12-28T19:52:04Z",
-   "next": "Press space to look into a session",
+   "doing": "Testing hover boxes for games and artists",
+   "updated": "2026-12-28T20:47:00Z",
    "log": [
+    [
+     "working",
+     "Fixing number boxes, Your graphs and Spending",
+     "2026-12-28T19:52:04Z"
+    ],
     [
      "waiting",
      "The big statistics page is ready and waits for the next release",
@@ -113,11 +117,6 @@
      "working",
      "Overview is tidied. Testing a quick look at a session with the space bar",
      "2026-12-28T15:51:50Z"
-    ],
-    [
-     "working",
-     "Testing the tidier pages together",
-     "2026-12-28T15:51:20Z"
     ]
    ]
   },
