@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:00:32Z",
+ "updated": "2026-12-28T21:03:59Z",
  "teams": [
   {
    "id": "development",
@@ -123,12 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Trying 0.134.0 with Spotify in the background",
-   "updated": "2026-12-28T20:51:59Z",
-   "next": "Hover boxes for games and artists",
+   "status": "idle",
+   "doing": "Approved 0.134.0",
+   "updated": "2026-12-28T21:03:58Z",
    "version": "0.134.0",
    "log": [
+    [
+     "working",
+     "Trying 0.134.0 with Spotify in the background",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "working",
      "Trying 0.132.0 through midnight on Windows",
@@ -173,11 +177,6 @@
      "working",
      "Testing 0.129.0 on Windows, with the big statistics page",
      "2026-12-28T19:20:04Z"
-    ],
-    [
-     "working",
-     "Testing twelve fixes for recordings, copies and AI numbers",
-     "2026-12-28T19:17:54Z"
     ]
    ]
   },
