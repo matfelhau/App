@@ -44,7 +44,7 @@ function cnMaya(K,m,til=0){
 // Kampen gjøres opp til prisene da siste dag var over. Så lagres resultatet, og det endres ikke mer.
 function cnOppgjor(K,nå){
   const m=store.maya;if(!m||key(nå)<=m.slutt)return;const til=-until(m.slutt),du=Math.round(verdiRekke(K,til+1)[0]),ma=Math.round(cnMaya(K,m,til).V.at(-1));
-  store.mayahist=[...(store.mayahist||[]),{fra:key(m.t),til:m.slutt,mot:m.mot,du,ma}].slice(-50);delete store.maya;
+  store.mayahist=[...(store.mayahist||[]),{fra:key(m.t),til:m.slutt,mot:m.mot,du,ma}].slice(-1000);delete store.maya;
   varsle('utfordring',{id:'maya'+m.slutt,T:du===ma?'You and MAYA finished even':du>ma?'You beat MAYA':'MAYA won this one',s:`${nf(du)} against ${nf(ma)} coins`,k:['Show','cnmaya']});save();
 }
 // Nivået og kampen, sammen med de andre varslene. Første gang sies ingenting om nivåer du alt har.
