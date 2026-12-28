@@ -1,6 +1,6 @@
 /* To spill mot hverandre: den lille utgaven i Time and stats og det korte svaret i søket. Hele siden, Compare, ligger i compare.js. Settes inn foran start.js av build.py. */
 let toS=['',''],toG='12';
-const toNavn=()=>{if(bibBuf?.N)return[...bibBuf.N];const S=nSkjult(),R=samling().filter(x=>x.m>=1&&!S(x.n)).map(x=>x.n);if(bibBuf)bibBuf.N=[...R];return R};
+const toNavn=()=>{if(bibBuf?.TN)return[...bibBuf.TN];const S=nSkjult(),R=samling().filter(x=>x.m>=1&&!S(x.n)).map(x=>x.n);if(bibBuf)bibBuf.TN=[...R];return R};
 // De to til fire som er valgt. Er et av de to første borte, tas det mest spilte som ikke er valgt fra før, og så det mest brukte programmet. Resten faller bort.
 function toValgt(){const N=[...toNavn(),...hvProg().map(x=>x[0])];if(N.length<2||!toNavn().length)return null;const fins=hvFinnes(),ok=(n,i)=>n&&fins(n)&&toS.indexOf(n)===i,L=toS.map((n,i)=>ok(n,i)?n:'').filter((n,i)=>n||i<2);for(let i=0;i<2;i++)L[i]||=N.find(n=>!L.includes(n));return toS=L.filter(Boolean).slice(0,4)}
 // Tallene for ett spill, eller alle, fra dag a til dag b, der b er nærmest i dag.

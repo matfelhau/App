@@ -7,7 +7,7 @@ const pqTom=(b,t)=>`<section><div class="zbn"><i>${ic('trophy')}</i><div><b>${b}
 const pqBilde=x=>{VIST.set(x.id,x);return`<span class="pqbi">${osBilde(x)}</span>`};
 // Timene du hadde i spillet på et tidspunkt. null når MAYA ikke har målt alt: noe kom fra Steam, er skrevet inn, eller er fra før målingen begynte.
 function pqTimer(x){
-  const M=bibBuf&&(bibBuf.P||=new Map);if(M?.has(x.id))return M.get(x.id);const f=Math.max(0,age()),n=x.m;let R=null;
+  const M=bibBuf&&(bibBuf.PV||=new Map);if(M?.has(x.id))return M.get(x.id);const f=Math.max(0,age()),n=x.m;let R=null;
   if(n&&!foer(n)&&!foer(x.n)){
     const fil='a:'+n,F=key(dayAt(f)),T=new Map,O=gameSess().filter(s=>s.n===n);let tot=0;for(let k=f;k>=0;k--){T.set(key(dayAt(k)),tot);tot+=mins(k,fil)}
     R={tot,da(t){const k=key(t);if(k<F||!T.has(k))return null;const a=+from(k);return T.get(k)+Math.min(mins(-until(k),fil),add(O.map(s=>Math.max(0,Math.min(s.e,t)-Math.max(s.s,a))/6e4)))}};
