@@ -7,13 +7,13 @@ async function steamLes(v){
   finally{dekLes(s,'s',ok)}
 }
 const sjekkNokkel=()=>{if(own&&harNokkel===null){harNokkel=false;desk.fs.readFile('steamnokkel:','utf8').then(v=>{harNokkel=v==='1';if(page==='innstillinger'||page==='spill')soft()}).catch(()=>{})}return harNokkel};
-const STEAMFEIL={form:'That doesn’t look like a Steam key. It is 32 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Steam did not accept this key.',nett:'Could not reach Steam. Try again.',privat:'Steam didn’t send any games for this account. Check that the key belongs to the same account.',lenke:'Couldn’t find that profile. Paste the whole link to your Steam profile.',svar:'Steam didn’t answer the way it should. Try again later.',mangler:'Paste your key first.'};
+const STEAMFEIL={form:'That doesn’t look like a Steam key. It is 32 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Steam didn’t accept this key.',nett:'Couldn’t reach Steam. Try again.',privat:'Steam didn’t send any games for this account. Check that the key belongs to the same account.',lenke:'Couldn’t find that profile. Paste the whole link to your Steam profile.',svar:'Steam didn’t answer the way it should. Try again later.',mangler:'Paste your key first.'};
 const steamFeil=e=>STEAMFEIL[/STEAM: (\w+)/.exec(e.message)?.[1]]||'Something went wrong: '+grunn(e);
 // Steam-tallet har også med tiden MAYA har målt. Bare resten legges til, og aldri dobbelt.
 function steamRegn(spill){
   const B=bibliotek(),G=new Map;
   // To Steam-spill som er slått sammen, er ett spill her også: tallene fra Steam legges sammen, og den målte tiden trekkes fra én gang.
-  for(const[id,navn,min]of spill){const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id))||B.find(x=>navnene(x).includes(likt(navn))),n=x?.m||sammeSom(navn),g=G.get(n);if(g)g.min+=min;else G.set(n,{n,navn:x?.n||n,x:x||medNavn(n,B),min})}
+  for(const[id,navn,min]of spill){const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id))||B.find(x=>bidAv(x.m).includes('Steam:'+id))||B.find(x=>navnene(x).includes(likt(navn))),n=x?.m||sammeSom(navn),g=G.get(n);if(g)g.min+=min;else G.set(n,{n,navn:x?.n||n,x:x||medNavn(n,B),min})}
   return[...G.values()].map(r=>{let maalt=0;for(const k in store.days)maalt+=store.days[k].a[r.n]||0;return{...r,maalt,pluss:Math.max(0,Math.round(r.min-maalt))}}).filter(r=>r.pluss>=1&&catOf(r.n)!==HIDE).sort((a,b)=>b.pluss-a.pluss);
 }
 // store.haand={navn: minutter}: den delen av store.foer som du selv har skrevet inn, på et spill som også har timer fra Steam. Oppstår når to spill slås sammen.

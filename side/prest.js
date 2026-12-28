@@ -7,8 +7,13 @@ const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&t
 // Id-en i Steam, enten spillet ligger på PC-en eller har gjort det.
 const prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x):'';
 const prListe=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q.length>=n);
+// Filene ved siden av data.json. Er filen låst, prøves den igjen, og går det fortsatt ikke, kastes feilen: da må ingen tro at den er tom og skrive over den. Er den ødelagt, tas den vare på først.
+async function lesEgenFil(f){
+  let t='';for(let i=0;;i++)try{t=await desk.fs.readFile(f,'utf8');break}catch(e){if(gone(e))return{};if(i>=3)throw e;await new Promise(r=>setTimeout(r,250<<i))}
+  try{return JSON.parse(t)}catch{await desk.fs.copyFile(f,f+'.skadet').catch(e=>console.warn(e));return{}}
+}
 async function prLes(){
-  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1';dekSteam(prPaa)}catch{}try{d=JSON.parse(await desk.fs.readFile(PRFIL(),'utf8'))}catch{}
+  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1';dekSteam(prPaa)}catch{}try{d=await lesEgenFil(PRFIL())}catch(e){console.warn(e);setTimeout(()=>{prLeser=false;prLes()},6e4);return}
   PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;soft();
 }

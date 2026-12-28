@@ -32,7 +32,7 @@ const fil='~/AppData/Local/AltMulig/app/data.json',kopi=fil.replace('data.json',
     const etter=(await lagre(p)).dekning['2027-01-01'];
     a.deepEqual(etter.f,etter.m);a.equal(etter.m.length,4);a.equal(etter.f[2]-etter.f[1],120);
     a.ok(await p.evaluate(s=>pr.tilbake(s),s));a.deepEqual(await p.evaluate(k=>pr.les()[k],k),d);
-    await p.evaluate(()=>pr.alt());a.ok(!(await lagre(p)).dekning?.[k]);
+    await p.evaluate(()=>pr.alt());a.equal((await lagre(p)).dekning,undefined);
     console.log('OK: skadet felt, kopi, sletting av ett navn, tomme svar, tilbake og slett alt')
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

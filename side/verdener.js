@@ -12,7 +12,7 @@ const mcTyper=(ny,før)=>Object.fromEntries([...MCTYPER].filter(k=>Array.isArray
 const mcSpill=x=>(x?.m||x?.n)==='Minecraft',mcMitt=()=>medNavn('Minecraft');
 const mcHer=()=>{if(!own||demo||!loaded||!mcSpill(medNavn(sideNavn)))return false;if(!MC)mcLast();return true};
 async function mcLast(){
-  if(MC||mcLaster||!own||!loaded)return;mcLaster=true;let d={};try{mcPaa=await desk.fs.readFile('minecraft:paa','utf8')==='1'}catch{}try{d=JSON.parse(await desk.fs.readFile(MCFIL(),'utf8'))}catch{}
+  if(MC||mcLaster||!own||!loaded)return;mcLaster=true;let d={};try{mcPaa=await desk.fs.readFile('minecraft:paa','utf8')==='1'}catch{}try{d=await lesEgenFil(MCFIL())}catch(e){console.warn(e);setTimeout(()=>{mcLaster=false;mcLast()},6e4);return}
   MC={t:+d?.t||0,t0:+d?.t0||0,mapper:mcObj(d?.mapper)?d.mapper:{},borte:Array.isArray(d?.borte)?d.borte.map(String):[],les:(Array.isArray(d?.les)?d.les:[]).filter(Number.isFinite),v:Object.fromEntries(Object.entries(mcObj(d?.v)?d.v:{}).filter(([,o])=>mcObj(o)).map(([k,o])=>[k,mcRensV(o)]).filter(([,o])=>o.tall||o.feil))};mcLaster=false;soft();setTimeout(mcIgjen,3e3);
 }
 // Ble PC-en slått av rett etter spillet, er den siste økta aldri lest. Da leses den neste gang MAYA starter.

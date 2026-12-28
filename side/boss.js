@@ -10,8 +10,8 @@ function renskBoss(s){
   const b=s.boss,id=n=>BOSSER.some(x=>x[0]===n),uke=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u)&&mandag(+from(u))===u;
   const sett=new Set,hist=[];
   for(const x of Array.isArray(b?.hist)?b.hist:[]){
-    if(!id(x?.id)||!uke(x.u)||sett.has(x.u)||!Number.isSafeInteger(x.dager)||x.dager<1||!Array.isArray(x.slag)||!bossNavn(x.slag[0])||!Number.isFinite(x.slag[1]))continue;
-    sett.add(x.u);hist.push({id:x.id,u:x.u,dager:x.dager,slag:x.slag.slice(0,2),sjelden:x.sjelden===true});
+    if(!id(x?.id)||!uke(x.u)||sett.has(x.u)||!Number.isSafeInteger(x.dager)||x.dager<1||x.slag!==null&&(!Array.isArray(x.slag)||!bossNavn(x.slag[0])||!Number.isFinite(x.slag[1])))continue;
+    sett.add(x.u);hist.push({id:x.id,u:x.u,dager:x.dager,slag:x.slag?.slice(0,2)??null,sjelden:x.sjelden===true});
   }
   hist.sort((a,b)=>a.u.localeCompare(b.u));
   if(!id(b?.id)||!uke(b.fra)||!Number.isFinite(b.liv)||b.liv<240||!Number.isFinite(b.igjen)||b.igjen<=0||b.igjen>b.liv){
@@ -23,12 +23,21 @@ function renskBoss(s){
   b.bytter=(Array.isArray(b.bytter)?b.bytter:[]).filter(x=>Number.isFinite(x?.t)&&mandag(x.t)===b.fra&&Array.isArray(x.lag))
     .map(x=>({t:x.t,lag:bossLag(x.lag)})).sort((a,b)=>a.t-b.t);
 }
+// Ved sletting beholdes seieren, men ikke navnet eller tidspunktet for siste slag.
+function bossSlett(s,S){
+  const b=s.boss;if(!b)return;
+  bossSist=null;
+  const fjern=(x,f)=>{if(Array.isArray(x?.[f]))x[f]=x[f].filter(n=>!S.has(n))};
+  fjern(b,'lag');fjern(b,'topp');
+  if(Array.isArray(b.bytter))for(const x of b.bytter)fjern(x,'lag');
+  if(Array.isArray(b.hist))for(const x of b.hist)if(x?.slag&&S.has(x.slag[0]))x.slag=null;
+}
 // Ved sammenslåing. Et rent visningsnavn slås i stedet opp med vis() når siden tegnes.
 function bossFlytt(s,fra,til){
   const b=s.boss;if(!b)return;bossSist=null;
   const flytt=L=>bossLag(L?.map(n=>n===fra?til:n));
   if(b.id){b.lag=flytt(b.lag);b.topp=flytt(b.topp);for(const x of b.bytter)x.lag=flytt(x.lag)}
-  for(const x of b.hist)if(x.slag[0]===fra)x.slag[0]=til;
+  for(const x of b.hist)if(x.slag?.[0]===fra)x.slag[0]=til;
 }
 const bossSynlig=(n,skj)=>catOf(n)==='Spill'&&!skj.has(likt(n));
 // Arbeid med kode. Slå sammen samtidige agenter og redigeringsprogrammer.
@@ -195,12 +204,14 @@ function bossRegn(naa){
       if(neste.length>b.lag.length)b={...b,lag:neste};
     }
     const r=bossKamp(b,D.L),hist=b.hist.filter(x=>x.u!==k);
-    if(!r.igjen&&r.slag)hist.push(bossSeier(b,r.slag));
+    const vunnet=b.hist.find(x=>x.u===k&&x.slag===null);
+    if(vunnet){r.igjen=0;r.slag=null;hist.push(vunnet)}
+    else if(!r.igjen&&r.slag)hist.push(bossSeier(b,r.slag));
     // Ingen aktiv uke etter denne? Behold utgangspunktet, så samme skade ikke trekkes fra igjen.
     lagres=b={...b,hist};
     if(k!==u){b={...b,igjen:r.igjen?Math.max(.01,Math.round(r.igjen*100)/100):0};continue}
     const lag=(b.bytter.at(-1)?.lag||b.lag).filter(synlig);
-    svar={...r,id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:hist.map(x=>skj.has(likt(x.slag[0]))?{...x,slag:['Game',x.slag[1]]}:x)};
+    svar={...r,id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:hist.map(x=>x.slag&&skj.has(likt(x.slag[0]))?{...x,slag:['Game',x.slag[1]]}:x)};
   }
   if(lagres&&JSON.stringify(store.boss)!==JSON.stringify(lagres)){store.boss=lagres;dirty=true}
   return svar;
