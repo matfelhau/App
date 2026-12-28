@@ -8,7 +8,7 @@ const bsHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Med den nye regelen svinger prisen hele tiden, så den sjekkes også innimellom.
 const bsPrøver=(a,b)=>{const n=Math.max(4,Math.min(24,Math.round((b-a)/18e5)));return Array.from({length:n-1},(_,i)=>a+(b-a)*(i+1)/n)};
 function bsLys(K,g){
-  const S=store.sess.filter(x=>x.n===g),B=new Map,bane=k=>{if(!B.has(k))B.set(k,{p:prisBane(K,g,k,S),m:dagBit(g,k,S)});return B.get(k)};
+  const S=store.sess.filter(x=>x.n===g),B=new Map,bane=k=>{if(!B.has(k))B.set(k,{p:prisBane(K,g,k,S,true),m:dagBit(g,k,S,true)});return B.get(k)};
   return(t0,t1)=>{const k=key(t0),b=bane(k),nå=Date.now(),slutt=Math.min(t1,nå),T=[t0,...S.filter(x=>x.e>t0&&x.s<slutt).flatMap(x=>[x.s,x.e]).filter(t=>t>t0&&t<slutt),...nyKurs(k)?bsPrøver(t0,slutt):[],slutt],P=T.map(b.p);if(t1>=nå)P[P.length-1]=naa(K,g);
     return{t0,t1,o:P[0],c:P.at(-1),h:Math.max(...P),l:Math.min(...P),m:Math.max(0,b.m(slutt)-b.m(t0))}};
 }

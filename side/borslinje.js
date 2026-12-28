@@ -17,7 +17,7 @@ function bsUro(g,R,t,p,slutt){
   const S=(R.L.at(-1)[1]-R.L[0][0])/1e3,s=t/1e3,v=(blBolge(g,s,S/9)*.5+blBolge(g,s,S/31)*.32+blBolge(g,s,S/97)*.18)*Math.max(.012,p*BLURO[R.type])*Math.min(1,(slutt-t)/1e3/(S*.05));return p-10<Math.abs(v)?Math.abs(v):v;
 }
 function bsPunkter(K,g,R,V){
-  const n=V.length,q=Math.max(1,Math.ceil(260/n)),nå=Date.now(),P=[],B=new Map,S=store.sess.filter(x=>x.n===g),ekte=t=>{const k=key(t);if(!B.has(k))B.set(k,nyKurs(k)?prisBane(K,g,k,S):null);return B.get(k)};
+  const n=V.length,q=Math.max(1,Math.ceil(260/n)),nå=Date.now(),P=[],B=new Map,S=store.sess.filter(x=>x.n===g),ekte=t=>{const k=key(t);if(!B.has(k))B.set(k,nyKurs(k)?prisBane(K,g,k,S,true):null);return B.get(k)};
   V.forEach((x,i)=>{if(!x)return;const e=Math.min(x.t1,nå),l=x.t1-x.t0;for(let j=P.length?1:0;j<=q;j++){const t=x.t0+(e-x.t0)*j/q,p=x.o+(x.c-x.o)*j/q,b=ekte(t);P.push([(i+(t-x.t0)/l)/n*100,j===q&&e===nå?x.c:b?b(t):p+bsUro(g,R,t,p,nå)])}});return P;
 }
 // Det som trengs for å flytte enden hvert sekund uten å tegne alt på nytt.
