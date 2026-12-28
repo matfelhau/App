@@ -164,4 +164,5 @@ function stsForside(){
   const D=stsDager(''),tot=add(D.map(d=>d.m));if(tot<1)return null;const u=stsUke(),U=D.filter(d=>d.k>=u),m=add(U.map(d=>d.m)),n=new Set(U.flatMap(d=>d.g)).size,S=nSkjult(),M=stsSamlet(D,d=>d.k);
   return{v:tot,f:'tid',under:m>=1?`${dur(m)} this week${n?`, in ${fl(n,'game')}`:''}`:'Nothing this week',topp:rank(group(age(),0,'c:Spill','a')).filter(([g,t])=>t>=1&&!S(g)).slice(0,3).map(([n,m])=>({n,m})),mnd:stsMaaneder(D[0].k,m=>M.has(m)?add(M.get(m).map(d=>d.m)):null)};
 }
-STATOMR.games={regn:v=>medBuf(()=>stsRegn(v||'')),hver:()=>medBuf(()=>({navn:'Each game',L:stsSpill().map(x=>({id:x.n,n:x.n}))})),forside:()=>medBuf(stsForside)};
+// tomme: det som står der et spill ikke har tall i en gruppe.
+STATOMR.games={tomme:{tid:'None yet',okter:'None yet',vaner:'None yet',prest:'None found'},regn:v=>medBuf(()=>stsRegn(v||'')),hver:()=>medBuf(()=>({navn:'Each game',alle:'All games',L:stsSpill().map(x=>({id:x.n,n:x.n}))})),forside:()=>medBuf(stsForside)};

@@ -1,4 +1,4 @@
-/* Siden for én økt: tallene, kvelden rundt, øktene i samme spill, det som sto åpent, prestasjoner og bilder, sammenligning, deling og titten med mellomrom. Settes inn foran start.js av build.py. */
+/* Siden for én økt: tallene, kvelden rundt, øktene i samme spill, det som sto åpent, prestasjoner og bilder, sammenligning og deling. Settes inn foran start.js av build.py. */
 // eoMot er økta du sammenligner med: '' (ingen), 'før', 'lengst' eller id-en til en annen. eoRad er 'siste' eller 'mnd', og eoDagen dagen der alt annet på PC-en er foldet ut.
 let eoMot='',eoVelg=false,eoRad='siste',eoDagen='';
 const eoAdr=x=>`okt/${x.s}/${encodeURIComponent(x.n)}`,eoGaa=x=>{if(x)location.hash=eoAdr(x)};
@@ -93,25 +93,6 @@ function eoAlt(k){
   const L=rank(new Map(Object.entries(store.days[k]?.a||{}).filter(([n,m])=>m>=1&&!['Spill',HIDE].includes(catOf(n)))));if(!L.length)return'';const op=eoDagen===k;
   return`<button class="eod2" data-do="eoalt" data-id="${k}" aria-expanded="${op}">Everything that day<span class="m">${dur(add(L.map(a=>a[1])))} outside games</span>${ic('chevron-down')}</button>${op?`<div class="eox">${L.slice(0,8).map(([n,m])=>`<div style="--q:${spillfarge(n)}">${ico(n)}<b class="el">${esc(vis(n))}</b>${bar(m/L[0][1]*100)}<span>${dur(m)}</span></div>`).join('')}<p>${L.length>8?`<span class="m">and ${fl(L.length-8,'more program','more programs')}. </span>`:''}<button class="lnk" data-do="eodag" data-id="${k}">Open on Overview</button></p></div>`:''}`;
 }
-/* ---------- Titten med mellomrom ---------- */
-let eoTittId='';
-function eoTitt(x){
-  if(!x)return;eoTittId=JSON.stringify([x.s,x.n]);const g=medNavn(x.n),B=eoBilder(x),P=eoPrest(x),R=[...(P.length?[fl(P.length,'achievement')]:[]),...(B.length?[fl(B.length,'picture')]:[]),...(x.k?[esc(x.k)]:[])];VIST.set(g.id,g);
-  const t=eoTall(x),V=t.E.slice(Math.max(0,t.i-7),t.i+1),M=Math.max(1,...V.map(y=>y.m)),d0=+from(key(x.s)),dl=q=>Math.max(0,Math.min(100,(q-d0)/864e5*100)),a=dl(x.s),c=Math.max(dl(x.e)-a,.8),k7=pluss(key(x.s),-6),uke=add(gameSess().filter(y=>y.n===x.n&&key(y.s)>=k7&&key(y.s)<=key(x.s)).map(y=>y.m)),idag=key(x.s)===key(Date.now());
-  $('dlg').innerHTML=`<div class="eok" tabindex="0" autofocus style="--q:${spillfarge(x.n)}" aria-label="${esc(vis(x.n))}, ${dur(x.m)}, ${eoDagNavn(x)}"><div class="ekb ${B.length||spillBilde(g)?'':'uten'}">${B.length?`<span class="bi sbk" data-sb="${esc(B[0].id)}"><i>${ic('image')}</i></span>`:spillPynt(g)}<div><h2 class="el">${esc(vis(x.n))}</h2><p>${eoDagNavn(x)}, ${eoKl(x)}</p></div><b>${dur(x.m)}</b></div>
-    <div class="okst2" aria-hidden="true"><i style="left:${Math.min(a,100-c).toFixed(2)}%;width:${c.toFixed(2)}%"></i>${[0,6,12,18,24].map(h=>`<span style="left:${h/24*100}%">${p2(h)}</span>`).join('')}</div>
-    <div class="ekt"><p><span>${idag?'Last 7 days':'The 7 days up to it'}</span><b>${dur(uke)}</b></p><p><span>In total</span><b>${fsT(t.etter)}</b></p>${V.length>1?`<div><span>${t.i===t.E.length-1?'The last':'The'} ${fl(V.length,'session')}${t.i===t.E.length-1?'':' up to it'}</span><div class="okstb">${V.map(y=>`<i class="${y===x?'ja':''}" style="height:${Math.max(4,y.m/M*100).toFixed(0)}%"></i>`).join('')}</div><p><span>${fmt(V[0].s,SH)}</span><span>${fmt(x.s,SH)}</span></p></div>`:''}</div>
-    ${B.length>1?`<div class="eob">${B.slice(1,4).map(b=>`<span class="sbk" data-sb="${b.id}"><i>${ic('image')}</i></span>`).join('')}</div>`:''}${R.length?`<p class="ekr">${R.join(', ')}</p>`:''}<div class="ekf"><span>Space to close</span><span>Up and down for the next one</span></div></div>`;for(const r of eoRader())r.classList.toggle('ekp',r.dataset.okt===eoTittId);if(!$('dlg').open)$('dlg').showModal();$('dlg').querySelector('.eok').focus();settBilder();for(const e of $('dlg').querySelectorAll('[data-sb]'))sbHent(e);sbKjor();
-}
-document.addEventListener('close',()=>{for(const r of document.querySelectorAll('.ekp'))r.classList.remove('ekp')},true);
-const eoRader=()=>[...document.querySelectorAll('.okx')];
-document.addEventListener('keydown',e=>{
-  const t=e.target,k=t.closest?.('.eok');if(k){const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(e.key===' '){e.preventDefault();$('dlg').close();const r=eoRader().find(r=>r.dataset.okt===eoTittId);r?.focus()}else if(e.key==='Enter'){e.preventDefault();$('dlg').close();eoGaa(merkOkt(eoTittId))}else if(d){e.preventDefault();const R=eoRader(),n=R[R.findIndex(r=>r.dataset.okt===eoTittId)+d];if(n)eoTitt(merkOkt(n.dataset.okt))}return}
-  if(e.ctrlKey||e.altKey||e.metaKey)return;
-  // Med musa holder det å peke på økta, når ingenting annet er valgt.
-  if(e.key===' '&&(t===document.body||t.id==='main')&&!$('dlg').open){const r=eoRader().find(r=>r.matches(':hover'));if(r){e.preventDefault();eoTitt(merkOkt(r.dataset.okt))}return}
-  if(!t.matches?.('.okx'))return;if(e.key===' '){e.preventDefault();eoTitt(merkOkt(t.dataset.okt))}else if(e.key==='Enter'){e.preventDefault();eoGaa(merkOkt(t.dataset.okt))}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const R=eoRader(),n=R[R.indexOf(t)+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();n.focus()}}
-});
 document.addEventListener('click',e=>{if(eoVelg&&!e.target.closest?.('.eov')){eoVelg=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&eoVelg){eoVelg=false;draw();$('eovelg')?.focus()}});
 addEventListener('hashchange',()=>{eoMot='';eoVelg=false;eoDagen=''});
