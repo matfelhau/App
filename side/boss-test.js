@@ -37,7 +37,8 @@ const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a
   assert(bossBytt(['B'],tid(u,9,1)));assert.equal(store.boss.bytter.length,1);
   nær(bossSjekk(tid(u,11)).igjen,600-60*1.2-120);assert.deepEqual(store.boss.bytter[0].lag,['B']);
   bossFlytt(store,'B','C');assert.deepEqual(store.boss.bytter[0].lag,['C']);
-  store.skjulte=['C'];assert.deepEqual(bossSjekk(tid(u,12)).lag,[]);assert(!bossBytt(['C'],tid(u,12)));
+  assert.deepEqual(bossSjekk(tid(u,11,1)).lag,['C']);
+  store.skjulte=['C'];assert.deepEqual(bossSjekk(tid(u,11,2)).lag,[]);assert(!bossBytt(['C'],tid(u,12)));
 }
 {
   const {bossLiv,bossSvak,bossKamp,bossSeier}=lag();

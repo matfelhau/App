@@ -25,7 +25,7 @@ function renskBoss(s){
 }
 // Ved sammenslåing. Et rent visningsnavn slås i stedet opp med vis() når siden tegnes.
 function bossFlytt(s,fra,til){
-  const b=s.boss;if(!b)return;
+  const b=s.boss;if(!b)return;bossSist=null;
   const flytt=L=>bossLag(L?.map(n=>n===fra?til:n));
   if(b.id){b.lag=flytt(b.lag);b.topp=flytt(b.topp);for(const x of b.bytter)x.lag=flytt(x.lag)}
   for(const x of b.hist)if(x.slag[0]===fra)x.slag[0]=til;
@@ -202,8 +202,9 @@ function bossRegn(naa){
 let bossSist=null;
 function bossSjekk(naa=Date.now()){
   if(playing()){bossSist=null;return null}
-  if(bossSist?.s===store&&naa>=bossSist.t&&naa-bossSist.t<3e5&&mandag(naa)===bossSist.u)return bossSist.r;
-  const r=bossRegn(naa);bossSist={s:store,t:naa,u:mandag(naa),r};return r;
+  const skjult=JSON.stringify([...skjulteNavn()]);
+  if(bossSist?.s===store&&bossSist.skjult===skjult&&naa>=bossSist.t&&naa-bossSist.t<3e5&&mandag(naa)===bossSist.u)return bossSist.r;
+  const r=bossRegn(naa);bossSist={s:store,skjult,t:naa,u:mandag(naa),r};return r;
 }
 function bossBytt(lag,naa=Date.now()){
   if(playing())return false;
