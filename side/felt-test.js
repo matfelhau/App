@@ -109,6 +109,14 @@ globalThis.feltStart=async(d,K)=>{
       const [s,b]=await feltStart(d,frisk);
       if(!lik(b,frisk)||!lik(s,{days:{},[k]:ventet,prøve:7}))F.push([k,'rad',s[k],b[k]])
     };
+    // Én skadet verdi skal ikke sette resten av et endret kort eller en lenke tilbake.
+    const kort={id:'k1',n:'A',d:'2026-11-02',k:6,m:40},endret={...kort,k:9,m:80};
+    for(const f of ['d','n','k','m']){
+      const ny={...endret,[f]:kort[f]};
+      await radprøve('fullfort',[kort],[{...ny,[f]:{}}],[ny])
+    }
+    const lenke={id:'l1',n:'A',u:'https://example.org',g:'A'};
+    await radprøve('links',[lenke],[{...lenke,n:'B',u:null,g:'B'}],[{...lenke,n:'B',g:'B'}]);
     const [l]=K.lister,ny=['Ny','Artist','',20],skadet=['Example',null],f=v=>[{...l,s:v}];
     await radprøve('lister',[l],f('skadet'));
     await radprøve('lister',[l],f([ny,skadet]),f([ny,...l.s]));

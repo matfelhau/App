@@ -302,7 +302,13 @@ const feltGrupper={
   andre:'aiforav gpunaa lestVenter oktrute rad',
 };
 const feltSlag=new Map(Object.entries(feltGrupper).flatMap(([t,L])=>L.split(' ').map(k=>[k,t])));
-const feltNavn=x=>typeof x==='string',feltRad=(k,x)=>{
+const feltNavn=x=>typeof x==='string';
+const feltDeler=new Map([
+  ['links',{n:feltNavn,u:feltNavn}],
+  ['fullfort',{n:v=>feltNavn(v)&&!!v,d:v=>feltNavn(v)&&/^\d{4}-\d\d-\d\d$/.test(v),
+    k:v=>v===undefined||Number.isInteger(v)&&v>=0&&v<=10,m:v=>v==null||Number.isFinite(v)}]
+]);
+const feltRad=(k,x)=>{
   if(k==='rad'||k==='oktrute')return x===null||feltNavn(x);
   if(k==='gpunaa')return Number.isFinite(x)||feltNavn(x);
   if(k==='lestVenter')return feltNavn(x);
@@ -313,8 +319,7 @@ const feltNavn=x=>typeof x==='string',feltRad=(k,x)=>{
   if(feltSlag.get(k)==='navn')return feltNavn(x);
   if(!erObj(x))return false;
   if(k==='lister')return feltNavn(x.id)&&/^[a-z0-9]{1,20}$/.test(x.id)&&feltNavn(x.n)&&Array.isArray(x.s)&&x.s.every(feltSang);
-  if(k==='links')return feltNavn(x.n)&&feltNavn(x.u);
-  if(k==='fullfort')return feltNavn(x.n)&&feltNavn(x.d)&&/^\d{4}-\d\d-\d\d$/.test(x.d);
+  if(feltDeler.has(k))return Object.entries(feltDeler.get(k)).every(([f,ok])=>ok(x[f]));
   if(['koer','typer','nettsted','slipp','hyller'].includes(k))return feltNavn(x.n);
   return true
 };
@@ -404,7 +409,10 @@ function feltRedd(d,K){
               x.s[j]=sang
             }
           }
-        }else if(y&&feltRad(k,y))v[i]=structuredClone(y);
+        }else if(y&&feltRad(k,y)){
+          if(!feltDeler.has(k))v[i]=structuredClone(y);
+          else for(const [f,ok] of Object.entries(feltDeler.get(k)))if(!ok(x[f]))x[f]=y[f]
+        }
       }
     }else if(b!==undefined&&feltHel(k,b))d[k]=structuredClone(b);
     else delete d[k];
