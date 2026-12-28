@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:33:40Z",
+ "updated": "2026-12-28T21:33:44Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.137.0 is out",
-   "updated": "2026-12-28T21:33:39Z",
+   "status": "working",
+   "doing": "Packing 0.139.0 with calmer pages and Torn reminders",
+   "updated": "2026-12-28T21:33:43Z",
    "log": [
+    [
+     "idle",
+     "0.137.0 is out",
+     "2026-12-28T21:33:39Z"
+    ],
     [
      "working",
      "Getting 0.135.0 ready with smoother song buttons",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.129.0 with the new stats page",
      "2026-12-28T19:19:48Z"
-    ],
-    [
-     "idle",
-     "0.128.0 is out",
-     "2026-12-28T19:19:44Z"
     ]
    ]
   },
