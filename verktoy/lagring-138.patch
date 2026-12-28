@@ -1,0 +1,141 @@
+diff --git a/side/kopisjekk.js b/side/kopisjekk.js
+index d461a745..a19e0ad0 100644
+--- a/side/kopisjekk.js
++++ b/side/kopisjekk.js
+@@ -9,13 +9,15 @@ function ksMer(g,d){
+   for(const k in g.days)if(!d.days[k]||sum(g.days[k])>sum(d.days[k])+1)return true;
+   return false
+ }
+-// Ett navn utenom rotasjonen. Ta vare på den med mest tid, også når neste dag er større.
++// Ett navn utenom rotasjonen. Den eldre kopien byttes bare ut når alt i den også finnes i den nye.
++// Svarer true når det trygt kan skrives over f.
+ async function ksVern(g,f,t,kan){
+   const v=DIR+KOPIER.at(-1);
+   let b;
+   try{b=tolk(await desk.fs.readFile(v,'utf8'))}catch(e){if(!gone(e))throw e}
+-  if(b&&helFil(b)&&tyngde(b)>=tyngde(g))return;
+-  if(kan())await ksBytt(v,t,kan,f)
++  if(b&&helFil(b)&&!ksMer(g,b))return true;
++  if(b&&helFil(b)&&ksMer(b,g))return false;
++  return kan()&&ksBytt(v,t,kan,f)
+ }
+ function ksRens(s){
+   const x=s.kopisjekk;
+diff --git a/side/lagrelite.js b/side/lagrelite.js
+index 1e2879fb..9ef009f7 100644
+--- a/side/lagrelite.js
++++ b/side/lagrelite.js
+@@ -71,7 +71,9 @@ async function litenSkriv(minutt){
+     if(reserve)try{
+       // Bruk samme øyeblikksbilde. Har eldre dager endret seg, må også de med.
+       const fra=nr===litenLagret?litenFra:'0000-01-01';
+-      const tekst=fra===litenFra?litenTekst(JSON.parse(t),fra):t;
++      // Teksten er alt avrundet. Andelene i et fond er nøyaktige og må ikke rundes av her.
++      const kort=()=>{const s=JSON.parse(t),days={};for(const k in s.days)if(k>=fra)days[k]=s.days[k];return JSON.stringify({...s,days})};
++      const tekst=fra===litenFra?kort():t;
+       litenFinnes=true;
+       await litenBytt(litenFil(),await litenPakk(sum,fra,tekst));
+     }catch{}
+diff --git a/side/lagretap-test.js b/side/lagretap-test.js
+new file mode 100644
+index 00000000..0001430a
+--- /dev/null
++++ b/side/lagretap-test.js
+@@ -0,0 +1,18 @@
++// Å miste eller doble en dag: strømbrudd, låste filer, skadde tall og kopier. Kjør etter build.py: node side/lagretap-test.js
++const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),R=__dirname+'/',mock=fs.readFileSync(R+'test.js','utf8').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,''),A='~/AppData/Local/AltMulig/app',F=A+'/data.json',L=A+'/data-kopi-naa.json';
++const h=fs.readFileSync(R+'index.html','utf8'),i=h.lastIndexOf('</script>');const H=require('os').tmpdir()+'/lagretap-'+process.pid+'.html';let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':x)};fs.writeFileSync(H,h.slice(0,i)+';globalThis.INNE=s=>eval(s);'+h.slice(i));
++const T=+new Date('2027-01-20T12:00:00+01:00'),dg=n=>new Date(T+36e5-n*864e5).toISOString().slice(0,10);
++(async()=>{const b=await chromium.launch();
++const start=async(filer,t=T)=>{const p=await(await b.newContext({timezoneId:'Europe/Oslo'})).newPage();await p.clock.install({time:t-3e5});await p.clock.pauseAt(t);await p.addInitScript('('+mock+')('+JSON.stringify({__own:1,...filer})+')');await p.goto('file://'+H);p.e=s=>p.evaluate(s=>INNE(s),s);for(let i=0;i<60&&!await p.e('!!(store&&loaded)').catch(()=>0);i++){await p.clock.runFor(100);await new Promise(r=>setTimeout(r,40))}
++ await p.e(`(globalThis.ktLast=new Set,(()=>{const r=desk.fs.rename,c=desk.fs.copyFile;desk.fs.rename=async(f,g)=>{if(ktLast.has(g))throw Error('EBUSY: '+g);return r(f,g)};desk.fs.copyFile=async(f,g)=>{if(ktLast.has(g))throw Error('EBUSY: '+g);return c(f,g)}})(),1)`);return p};
++const D=(n=30,ekstra={})=>({v:1,imported:true,fra:T-n*864e5,apps:{Valheim:{c:'Spill'},Hades:{c:'Spill'}},sess:[],days:Object.fromEntries(Array.from({length:n},(_,i)=>[dg(i+1),{a:{Valheim:60},h:Array(24).fill(0),ai:[]}])),...ekstra});
++const ta=p=>p.evaluate(()=>({...__F}));
++{const u={Valheim:.123456789,Hades:.00321};const p=await start({[F]:JSON.stringify(D(30,{fond:[{id:'a1',n:'X',t:T-864e6,S:[{t:T-864e6,u}]}]}))});await p.e('save()');await p.e(`(ktLast.add('${F}'),day().a.Valheim=5,save('minutt'))`);let x=await ta(p);ok('låst data.json: den lille filen tar over',L in x);
++ await p.clock.fastForward(16*6e4);await p.e(`(day().a.Valheim=15,save('minutt'))`);x=await ta(p);const q=await start(x,T+2e6);{const u=await q.e('JSON.stringify([store.fond?.[0]?.S[0].u,store.days[key(Date.now())]?.a])');ok('og andelene i et fond er like nøyaktige etterpå',u==='[{"Valheim":0.123456789,"Hades":0.00321},{"Valheim":15}]',u)}}
++{const g=JSON.stringify(D(30)),d=D(30);for(let i=8;i<15;i++)delete d.days[dg(i)];const K=['','-0','-1','-2','-3','-4','-5','-6','-m0','-u0'].map(n=>A+'/data-kopi'+n+'.json');const p=await start({[F]:JSON.stringify(D(30)),...Object.fromEntries(K.map(k=>[k,g]))});
++ await p.e(`(()=>{for(const k of ${JSON.stringify(Array.from({length:7},(_,i)=>dg(i+8)))})delete store.days[k];kopiert='';kopiT=0;ktLast.add('${A}/data-kopi-vern.json');return save()})()`);const x=await ta(p),n=k=>x[k]?Object.keys(JSON.parse(x[k]).days).length:'-';ok('kan ikke den eldre kopien tas vare på, skrives ingen kopi over',K.every(k=>n(k)===30)&&!!await p.e('kopiFeil'),K.map(n))}
++{const v=D(5);v.days[dg(5)].a.Valheim=99999;const g=JSON.stringify(D(30));const p=await start({[F]:g,[A+'/data-kopi.json']:g,[A+'/data-kopi-3.json']:g,[A+'/data-kopi-vern.json']:JSON.stringify(v)});await p.e(`(()=>{for(const k of ${JSON.stringify(Array.from({length:7},(_,i)=>dg(i+8)))})delete store.days[k];kopiert='';kopiT=0;return save()})()`);const x=await ta(p);const n=k=>Object.keys(JSON.parse(x[A+k]).days).length;ok('en gammel, tung vernekopi gjør ikke at kopier med flere dager går tapt',n('/data-kopi.json')===30&&n('/data-kopi-3.json')===30&&n('/data-kopi-vern.json')===5,[n('/data-kopi.json'),n('/data-kopi-3.json')])}
++{const p=await start({[F]:JSON.stringify(D(30))});await p.e('save()');await p.e(`(day().a.Valheim=7,save('minutt'))`);await p.e(`(store.diskkopi='X:/Backup',desk.fs.writeFile=(w=>async(f,...a)=>{if(f==='diskkopi:'){globalThis.vedKopi=__F['${F}'];return}return w(f,...a)})(desk.fs.writeFile),diskKopi(true))`);ok('kopien i en annen mappe tas av en hel, fersk fil',await p.e(`JSON.parse(vedKopi).days['${dg(0)}']?.a.Valheim`)===7)}
++{const p=await start({[F]:JSON.stringify(D(30))});await p.e('save()');const x=await p.e(`(()=>{const g=store.days['${dg(10)}'];litenDag('${dg(10)}');g.a.Valheim=61;day().a.Valheim=3;return save('minutt')})()`);const f=await ta(p),q=await start(f);ok('en endret gammel dag er med etter strømbrudd',await q.e(`store.days['${dg(10)}'].a.Valheim+' '+store.days['${dg(0)}'].a.Valheim`)==='61 3')}
++{const p=await start({[F]:JSON.stringify(D(30))});await p.e('save()');await p.e(`(day().a.Valheim=7,save('minutt'))`);let f=await ta(p),q=await start(f);ok('strømbrudd etter en minuttfil: ingenting borte',await q.e(`day().a.Valheim`)===7);await q.e('save()');f=await ta(q);q=await start(f);ok('og ingenting dobbelt ved neste start',await q.e(`day().a.Valheim`)===7&&!f[L]);const g=await ta(p),d=JSON.parse(g[F]);d.days[dg(0)]={a:{Valheim:9},h:Array(24).fill(0),ai:[]};g[F]=JSON.stringify(d);q=await start(g);ok('har en eldre utgave skrevet imellom, gjelder den',await q.e('day().a.Valheim')===9)}
++await b.close();fs.rmSync(H,{force:true});console.log(feil,'feil');process.exit(feil?1:0)})().catch(e=>{console.log(e.stack);process.exit(1)});
+diff --git a/side/lagring.js b/side/lagring.js
+index 07b9375e..3218020c 100644
+--- a/side/lagring.js
++++ b/side/lagring.js
+@@ -18,7 +18,8 @@ async function kopier(d,alle=true,t,kan=()=>true){
+       let g,r;
+       try{r=await desk.fs.readFile(DIR+f,'utf8');g=tolk(r)}catch(e){if(!gone(e))throw e}
+       if(g&&(g.tilbake||0)===(d.tilbake||0)&&ksMer(g,d)&&helFil(g)){
+-        try{await ksVern(g,DIR+f,r,kan)}catch(e){vernFeil=grunn(e)}
++        // Kan ikke den eldre kopien tas vare på, blir den stående der den er.
++        try{if(!await ksVern(g,DIR+f,r,kan))continue}catch(e){vernFeil=grunn(e);continue}
+       }
+       t??=await desk.fs.readFile(FILE,'utf8');
+       if(!kan()||!await ksBytt(DIR+f,t,kan))return;
+diff --git a/side/maling.js b/side/maling.js
+index 7dd0941c..b188e775 100644
+--- a/side/maling.js
++++ b/side/maling.js
+@@ -1,4 +1,5 @@
+-/* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ---------- */
++/* ---------- Leser fra Windows. Skriptet bare leser, åpner ikke andre programmer og endrer ingenting. ----------
++   $side er de tunge listene. De hentes ved siden av, i samme prosess, så det som er foran, måles hvert femte sekund uansett hvor lenge listene tar. Henger de i ti minutter, begynner de på nytt. */
+ const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $PSDefaultParameterValues=@{'Get-CimInstance:OperationTimeoutSec'=20}; $u=New-Object Text.UTF8Encoding $false;
+ function Send($o){ [Console]::Out.WriteLine([Convert]::ToBase64String($u.GetBytes((ConvertTo-Json -Compress -Depth 5 -InputObject $o)))); [Console]::Out.Flush() }
+ function Kode([string]$k){ $k.Replace('#U','[DllImport(~user32.dll~)] static extern').Replace('#K','[DllImport(~kernel32.dll~)] static extern').Replace('#S','[StructLayout(LayoutKind.Sequential)] struct').Replace('~',[string][char]34) };
+@@ -70,7 +71,22 @@ $stm='[DllImport(~nvml.dll~)] static extern int nvmlInit_v2(); [DllImport(~nvml.
+ $stok=$false; $stn=0; $stfil=Join-Path ([IO.Path]::GetDirectoryName($musfil)) 'gpu.txt'; try{ if([IO.File]::Exists([Environment]::SystemDirectory+'\nvml.dll')){ Add-Type -Namespace AltMulig -Name Gpu -UsingNamespace System.Text -MemberDefinition $stm -ErrorAction Stop; $stok=$true } }catch{};
+ function Opptatt{ [IO.File]::Exists($stfil) -and (SpillOppe @([AltMulig.Win]::Navn() | Sort-Object -Unique) $vei) };
+ function SpillOppe($navnene,$veiene){ $sl=$null; try{ $sl=[IO.File]::ReadAllText($stfil) }catch{}; if(-not $sl){ return $true }; foreach($z in $navnene){ if($z -match '-Shipping$' -or $sl.Contains('|'+$z.ToLowerInvariant()+'|')){ return $true }; $y=[string]$veiene[$z].p; if($y -match '\\(steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games)\\' -and $y -notmatch '\\(launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|aseprite|soundpad|blender|obs studio|krita|voicemod|lossless scaling)\\'){ return $true } }; $false };
+-$null=[AltMulig.Win]::Prosessor(); $names=@{}; $dirs=@{}; $web=@{}; $vei=@{}; $xn=0; $i=-1;
++$del=[hashtable]::Synchronized(@{}); $side={ param($b,$x,$opp) [Threading.Thread]::CurrentThread.Priority='BelowNormal';
++ if(-not $del.os){ $del.cpu=[string](Get-CimInstance Win32_Processor | Select-Object -First 1).Name; $del.gpu=[string]((Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ', '); $del.os=Get-CimInstance Win32_OperatingSystem };
++ if($b){ if(-not $opp -or $null -eq $ap){ $global:ap=@(Get-StartApps | ForEach-Object { @{n=$_.Name;id=$_.AppID} }) }; $st=[string](Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath; Send @{k='b';l=(SpillListe $st (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests') (Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2\installations.jsonl') @('HKCU:\Software\Cognosphere\HYP','HKCU:\Software\miHoYo\HYP') $ap)} };
++ if(-not $global:sagt){ $global:sagt=$true; Send @{k='s';l=$ap};
++  $r='HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache'; $g=@(Get-ChildItem 'HKCU:\System\GameConfigStore\Children' | ForEach-Object { $_.GetValue('MatchedExeFullPath') } | Where-Object { $_ }); $global:q=$g + @((Get-Item $r).Property | ForEach-Object { $_ -replace '\.(FriendlyAppName|ApplicationCompany)$','' });
++  $global:q+=@(Get-ChildItem 'HKCU:\Software\Cognosphere\HYP\*','HKCU:\Software\miHoYo\HYP\*' | ForEach-Object { $_.GetValue('GameInstallPath') } | Where-Object { $_ } | ForEach-Object { Get-ChildItem (Join-Path $_ '*.exe') } | ForEach-Object { $_.FullName });
++  $global:q+=@(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' | ForEach-Object { [string]$_.GetValue('DisplayIcon') -replace ',-?\d+$','' -replace '\x22','' });
++  Send @{k='p';g=$g;l=@($q | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' } | Sort-Object -Unique | Where-Object { Test-Path -LiteralPath $_ })} };
++ if($x){ try{ $av=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and $_.SystemComponent -ne 1 });
++  $mapper=@($av | ForEach-Object { if($_.InstallLocation){ [string]$_.InstallLocation }else{ $ik=([string]$_.DisplayIcon -replace ',-?\d+$','').Trim([char]34); if($ik -match '^[a-z]:\\.+\\'){ $ik.Substring(0,$ik.LastIndexOf('\')) } } }); $sni=@($ap | ForEach-Object { [string]$_.id } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' });
++  try{ $ws=New-Object -ComObject WScript.Shell; foreach($sk in 'Desktop','CommonDesktopDirectory','Programs','CommonPrograms'){ $sd=[Environment]::GetFolderPath($sk); if($sd){ $sni+=@(Get-ChildItem -LiteralPath $sd -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 400 | ForEach-Object { try{ [string]$ws.CreateShortcut($_.FullName).TargetPath }catch{} } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }) } } }catch{};
++  $mapper+=@($sni | ForEach-Object { $_.Substring(0,$_.LastIndexOf('\')) });
++  Send @{k='x';l=(EgneSpill $mapper @(@($q)+$sni | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }));r=@($av | Where-Object { $_.InstallLocation -and $_.DisplayName } | ForEach-Object { @{p=([string]$_.InstallLocation).Replace('/','\').Trim([char]34).TrimEnd('\');n=[string]$_.DisplayName} });i=@(@($av | ForEach-Object { [string]$_.DisplayName }) + @($ap | Where-Object { $_.id -match '!' } | ForEach-Object { [string]$_.n }) | Sort-Object -Unique)} }catch{ Send @{k='x';l=@();r=@();f=[string]$_} } } }.ToString();
++$start='$ErrorActionPreference=''SilentlyContinue''; $PSDefaultParameterValues=@{''Get-CimInstance:OperationTimeoutSec''=20}; $u=New-Object Text.UTF8Encoding $false;'; foreach($z in 'Send','SpillListe','EgneSpill'){ $start+=' function '+$z+'{ '+(Get-Item ('function:'+$z)).Definition+' };' };
++function NySide{ $global:jh=$null; $global:ps=[PowerShell]::Create(); $rs=[RunspaceFactory]::CreateRunspace(); $rs.ApartmentState='STA'; $rs.ThreadOptions='ReuseThread'; $rs.Open(); $rs.SessionStateProxy.SetVariable('del',$del); $global:ps.Runspace=$rs; [void]$global:ps.AddScript($start).Invoke() }; NySide;
++$null=[AltMulig.Win]::Prosessor(); $names=@{}; $dirs=@{}; $web=@{}; $vei=@{}; $xn=0; $in=0; $jh=$null; $js=0; $bb=$false; $xx=$false; $i=-1;
+ while($true){ $i++;
+  $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag=''; $kn='';
+  if($id -gt 0){ $n=[string](Get-Process -Id $id).ProcessName; $key=[string]$id+$n; $x=$names[$key];
+@@ -89,24 +105,16 @@ while($true){ $i++;
+   $top=@($gr | ForEach-Object { $v=$_.v; if($null -eq $v.d){ $v.d=''; if($v.p){ try{ $v.d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($v.p).FileDescription }catch{} } }; @{n=$_.n;m=$_.m;p=$v.p;d=$v.d} }); if($sys -ge 1){ $top+=@{n='Windows';m=[int]$sys;w=1} };
+   if($stok){ if(-not [IO.File]::Exists($stfil) -or (Opptatt)){ $stn=0 }elseif($i -ge $stn){ $stn=$i+12; try{ $sv=([AltMulig.Gpu]::Les()).Split('|'); if($sv.Count -eq 3){ Send @{k='w';e=[double]$sv[0];w=[double]$sv[1];d=$sv[2];b=[Math]::Round([AltMulig.Win]::Awake(),1)} } }catch{ $stok=$false } } };
+   if($o){ Send @{k='f';c=[int]$c;g=$g;r=[int](100-100*$o[2]/$o[1]);top=$top;w=@([AltMulig.Win]::Vinduer())} } };
+- if($i % 24 -eq 0){ if(-not $os){ $os=Get-CimInstance Win32_OperatingSystem }; if(-not $cpu){ $cpu=[string](Get-CimInstance Win32_Processor | Select-Object -First 1).Name; $gpu=[string]((Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ', ') };
++ if($i -ge $in -and $del.os){ $in=$i+24; $os=$del.os;
+   $ds=@(foreach($d in [IO.DriveInfo]::GetDrives()){ try{ if($d.DriveType -eq 'Fixed' -and $d.TotalSize){ @{n=$d.Name.Substring(0,2);f=[int]($d.TotalFreeSpace/1GB);s=[int]($d.TotalSize/1GB)} } }catch{} });
+   $nt=@(); $mi=@(); $ka=@(); try{ $nt=@(Nett) }catch{}; try{ $aa=[AltMulig.Win]::Navn(); $mi=@(Bruk 'microphone' $aa); $ka=@(Bruk 'webcam' $aa) }catch{};
+-  if($os){ Send @{k='i';cpu=$cpu;gpu=$gpu;ram=[int]($os.TotalVisibleMemorySize/1MB);up=[int]((Get-Date)-$os.LastBootUpTime).TotalHours;bt=([DateTimeOffset]$os.LastBootUpTime).ToUnixTimeMilliseconds();net=$nt;mic=$mi;cam=$ka;disks=$ds} } };
++  Send @{k='i';cpu=$del.cpu;gpu=$del.gpu;ram=[int]($os.TotalVisibleMemorySize/1MB);up=[int]((Get-Date)-$os.LastBootUpTime).TotalHours;bt=([DateTimeOffset]$os.LastBootUpTime).ToUnixTimeMilliseconds();net=$nt;mic=$mi;cam=$ka;disks=$ds} };
+  if($i % 6 -eq 0){ $h=$env:USERPROFILE; if(-not $h){$h=$env:HOME}; $cc=$env:CLAUDE_CONFIG_DIR; if(-not $cc){$cc=Join-Path $h '.claude'}; $cx=$env:CODEX_HOME; if(-not $cx){$cx=Join-Path $h '.codex'}; $lim=[DateTime]::UtcNow.AddDays(-14);
+   $l=@(foreach($f in [AltMulig.Win]::Logger($cc,$cx,$lim)){ $w=$dirs[$f[4]]; if($w -eq $null){ $w=''; try{ $s=New-Object IO.FileStream($f[4],[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]7); $b=New-Object byte[] 65536; $r=$s.Read($b,0,65536); $s.Close(); if($u.GetString($b,0,$r) -match '\x22cwd\x22:\x22((?:[^\x22\\]|\\.)*)\x22'){ $w=($Matches[1] -split '[\\/]+' | Where-Object { $_ } | Select-Object -Last 1) } }catch{}; if($w -or $f[5] -gt 65536){ $dirs[$f[4]]=[string]$w } }; @{a=$f[0];id=$f[1];t=$f[2];s=$f[3];w=[string]$w} });
+   Send @{k='a';l=$l} };
+- if($i % 120 -eq 0){ $opp=$i -and (Opptatt); if(-not $opp){ $ap=@(Get-StartApps | ForEach-Object { @{n=$_.Name;id=$_.AppID} }) }; $st=[string](Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath; Send @{k='b';l=(SpillListe $st (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests') (Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2\installations.jsonl') @('HKCU:\Software\Cognosphere\HYP','HKCU:\Software\miHoYo\HYP') $ap)} };
+- if($i -eq 0){ Send @{k='s';l=$ap};
+-  $r='HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache'; $g=@(Get-ChildItem 'HKCU:\System\GameConfigStore\Children' | ForEach-Object { $_.GetValue('MatchedExeFullPath') } | Where-Object { $_ }); $q=$g + @((Get-Item $r).Property | ForEach-Object { $_ -replace '\.(FriendlyAppName|ApplicationCompany)$','' });
+-  $q+=@(Get-ChildItem 'HKCU:\Software\Cognosphere\HYP\*','HKCU:\Software\miHoYo\HYP\*' | ForEach-Object { $_.GetValue('GameInstallPath') } | Where-Object { $_ } | ForEach-Object { Get-ChildItem (Join-Path $_ '*.exe') } | ForEach-Object { $_.FullName });
+-  $q+=@(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall' | ForEach-Object { [string]$_.GetValue('DisplayIcon') -replace ',-?\d+$','' -replace '\x22','' });
+-  Send @{k='p';g=$g;l=@($q | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' } | Sort-Object -Unique | Where-Object { Test-Path -LiteralPath $_ })} };
+- if($i % 12 -eq 2 -and $i -ge $xn -and ($i -ge $xn+2880 -or -not (Opptatt))){ $xn=$i+720; try{ $av=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and $_.SystemComponent -ne 1 });
+-  $mapper=@($av | ForEach-Object { if($_.InstallLocation){ [string]$_.InstallLocation }else{ $ik=([string]$_.DisplayIcon -replace ',-?\d+$','').Trim([char]34); if($ik -match '^[a-z]:\\.+\\'){ $ik.Substring(0,$ik.LastIndexOf('\')) } } }); $sni=@($ap | ForEach-Object { [string]$_.id } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' });
+-  try{ $ws=New-Object -ComObject WScript.Shell; foreach($sk in 'Desktop','CommonDesktopDirectory','Programs','CommonPrograms'){ $sd=[Environment]::GetFolderPath($sk); if($sd){ $sni+=@(Get-ChildItem -LiteralPath $sd -Filter '*.lnk' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 400 | ForEach-Object { try{ [string]$ws.CreateShortcut($_.FullName).TargetPath }catch{} } | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }) } } }catch{};
+-  $mapper+=@($sni | ForEach-Object { $_.Substring(0,$_.LastIndexOf('\')) });
+-  Send @{k='x';l=(EgneSpill $mapper @(@($q)+$sni | Where-Object { $_ -match '^[a-z]:\\.+\.exe$' }));r=@($av | Where-Object { $_.InstallLocation -and $_.DisplayName } | ForEach-Object { @{p=([string]$_.InstallLocation).Replace('/','\').Trim([char]34).TrimEnd('\');n=[string]$_.DisplayName} });i=@(@($av | ForEach-Object { [string]$_.DisplayName }) + @($ap | Where-Object { $_.id -match '!' } | ForEach-Object { [string]$_.n }) | Sort-Object -Unique)} }catch{ Send @{k='x';l=@();r=@();f=[string]$_} } };
++ if($i % 120 -eq 0){ $bb=$true }; if($i % 12 -eq 0 -and $i -ge $xn -and ($i -ge $xn+2880 -or -not (Opptatt))){ $xx=$true };
++ if($bb -or $xx -or ($i % 24 -eq 12 -and -not $del.os)){ if($jh -and -not $jh.IsCompleted -and $i-$js -ge 120){ try{ [void]$ps.BeginStop($null,$null) }catch{}; NySide };
++  if(-not $jh -or $jh.IsCompleted){ if($jh){ try{ [void]$ps.EndInvoke($jh) }catch{} }; $ps.Commands.Clear(); $ps.Streams.ClearStreams(); [void]$ps.AddScript($side).AddArgument($bb).AddArgument($xx).AddArgument([bool](Opptatt)); $jh=$ps.BeginInvoke(); $js=$i; if($xx){ $xn=$i+720 }; $bb=$false; $xx=$false } };
+  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
+ function take(line){
+   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
