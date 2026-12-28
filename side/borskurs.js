@@ -9,9 +9,21 @@ const BK={
   FALL:.02,     // høyst 2 % av avstanden ned til gulvet per dag
   GULV:.5,      // gulvet er halvparten av det høyeste grunnverdien har vært
   NY:20,NYDAGER:28,NYGANG:2, // et nytt spill starter på 20 og stiger dobbelt så fort de første 28 dagene
-  SVING:.02,TILBAKE:10}; // en vanlig dag svinger prisen rundt 2 %, og halve utslaget er borte etter ti dager
+  SVING:.02,TILBAKE:10, // en vanlig dag svinger prisen rundt 2 %, og halve utslaget er borte etter ti dager
+  APENT:.1};    // ti minutter der spillet bare er åpent, flytter prisen like mye som ett minutt der du spiller
 // store.nykurs.m er dagen det levende markedet kom (markedet.js): rolige og urolige tider, nyheter, og handlene til de andre flytter prisen. Gjelder fra midnatt etter den.
 const levende=k=>typeof store.nykurs?.m==='string'&&k>store.nykurs.m&&k>store.nykurs.d;
+// store.nykurs.o er dagen åpen tid begynte å telle i prisen. Gjelder fra midnatt etter den. Det er ikke noe tak på den.
+const bkApenPaa=k=>typeof store.nykurs?.o==='string'&&k>store.nykurs.o;
+// Når spillet er åpent uten å ligge foran, i sekunder etter midnatt: days[k].aap[spill] er hele tiden det er åpent, og days[k].f[spill] det som lå foran.
+const bkApenHusk=new WeakMap,bkListe=(o,g)=>o&&has(o,g)&&Array.isArray(o[g])&&o[g].every(Number.isFinite)?o[g]:[];
+function bkApen(g,k){
+  const d=store.days[k],A=bkListe(d?.aap,g),F=bkListe(d?.f,g);if(!A.length)return A;const merke=`${A.length}|${A.at(-1)}|${F.length}|${F.at(-1)}`,h=bkApenHusk.get(A);if(h?.merke===merke)return h.U;
+  const foran=loggSlaaI(F,0),U=[];for(let[i,L]=[0,loggSlaaI(A,0)];i<L.length;i+=2){let a=L[i];const b=L[i+1];for(let j=0;j<foran.length&&foran[j]<b;j+=2)if(foran[j+1]>a){if(foran[j]>a)U.push(a,foran[j]);a=foran[j+1]}if(a<b)U.push(a,b)}
+  bkApenHusk.set(A,{merke,U});return U;
+}
+// Minuttene det bare har vært åpent fram til sekundet s den dagen, og det de teller for prisen.
+const bkApenMin=(g,k,s=Infinity)=>{const U=bkApen(g,k);let m=0;for(let i=0;i<U.length&&U[i]<s;i+=2)m+=Math.min(s,U[i+1])-U[i];return m/60},bkTillegg=(g,k,s)=>bkApenPaa(k)?BK.APENT*bkApenMin(g,k,s):0;
 const nyKurs=k=>!!store.nykurs&&k>store.nykurs.d,bkBunn=()=>nyKurs(key(Date.now()))?1:10;
 /* ---------- Svingningen ---------- */
 // bkHak kan begynne der en annen tekst sluttet, så det som er likt i mange kast, bare regnes én gang.
@@ -69,15 +81,16 @@ function bkDager(n){
 function bkBane(K,g,k,S){
   const P=K.get(g)||[],i=P.length-1-dgSiden(k),s=K.st?.get(g)?.[i],m=dagBit(g,k,S);if(!s)return Object.assign(()=>P[i]??BK.NY,{okter:m.okter,m});
   if(bkAv(k)){const p=Math.max(1,s.L*Math.exp(s.S));return Object.assign(()=>p,{okter:m.okter,m})}
-  const fro=bkFro(g,k),pause=bkPause(k);return Object.assign(T=>bkPris(s,m(T),dagdel(T,k),fro,pause),{okter:m.okter,m});
+  const fro=bkFro(g,k),pause=bkPause(k),a=+from(k);return Object.assign(T=>bkPris(s,m(T)+bkTillegg(g,k,(T-a)/1e3),dagdel(T,k),fro,pause),{okter:m.okter,m});
 }
 // Var spillet på børsen da dagen for d dager siden var over?
 const paaBors=(K,g,d,min=10)=>{const P=K.get(g),i=P?P.length-1-d:-1;return i>=0&&i>=(K.fra?.get(g)??0)&&(P[i]>min||nyKurs(key(dayAt(d))))};
 // Settes én gang, og så lenge dagen varer, gjelder den gamle regelen.
 function bkStart(nå=Date.now()){if(demo||!loaded||store.nykurs?.m)return;store.nykurs={d:key(nå),f:Math.floor(Math.random()*2**32).toString(36),...store.nykurs,m:key(nå)};dirty=true}
+function bkStartApen(nå=Date.now()){if(demo||!loaded||!store.nykurs?.m||store.nykurs.o)return;store.nykurs={...store.nykurs,o:key(nå)};dirty=true}
 function bkRensk(s){
   const o=s.nykurs;if(o===undefined)return;if(!o||typeof o!=='object'||typeof o.d!=='string'||!/^\d{4}-\d\d-\d\d$/.test(o.d)||typeof o.f!=='string'||!o.f){delete s.nykurs;return}
-  const N=o.n&&typeof o.n==='object'&&!Array.isArray(o.n)?Object.fromEntries(Object.entries(o.n).filter(([,v])=>typeof v==='string')):{};s.nykurs={d:o.d,f:o.f,...(typeof o.m==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.m)?{m:o.m}:{}),...(Object.keys(N).length?{n:N}:{})};
+  const N=o.n&&typeof o.n==='object'&&!Array.isArray(o.n)?Object.fromEntries(Object.entries(o.n).filter(([,v])=>typeof v==='string')):{};s.nykurs={d:o.d,f:o.f,...(typeof o.m==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.m)?{m:o.m}:{}),...(typeof o.o==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.o)?{o:o.o}:{}),...(Object.keys(N).length?{n:N}:{})};
 }
 // Et spill som får nytt navn, beholder svingningen sin. Slås det sammen med et som finnes, gjelder den til det som finnes.
 function bkNavn(s,g,n){const o=s.nykurs;if(!o||has(s.apps,n))return;o.n={...o.n,[n]:o.n?.[g]??g}}

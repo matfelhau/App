@@ -29,7 +29,7 @@ function selgNaar(o,g,K,nå=Date.now()){
 }
 let selgSist=0;
 function selgSjekk(nå=Date.now()){
-  bkStart(nå);
+  bkStart(nå);bkStartApen(nå);
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
   for(const g of Object.keys(selgved())){
@@ -59,9 +59,9 @@ let prisKl=0,pRolig=0;const prisStart=()=>{prisKl||=setInterval(prisTikk,1000)};
 const førsteDag=(K,g)=>{const P=K.get(g);return!!P&&(P.length===1||K.fra?.get(g)===P.length-1)};
 // Hvorfor prisen ble som den ble: øktene den dagen, prisen før og etter, og det du handlet.
 function prisHvorfor(K,g,k){
-  const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=utbHandler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
+  const P=K.get(g),i=P.length-1-dgSiden(k),fr=P[i-1]??10,a=+from(k),b=+from(pluss(k,1)),m=store.days[k]?.a?.[g]||0,åp=bkApenPaa(k)?bkApenMin(g,k):0,O=store.sess.filter(x=>x.n===g&&x.e>a&&x.s<b&&x.m>=1),H=utbHandler().filter(h=>h[1]===g&&key(h[0])===k),D=new Map;
   for(const[,,n,p]of H){const s=n<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(n);o.v+=Math.abs(n)*p;D.set(s,o)}
-  return`${dgSiden(k)?fmt(from(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}${m>=1?`\n\u0001${g}\t${dur(m)}${O.slice(0,3).map(x=>`\n${x.s<a?'From the day before':`From ${klok(x.s)}`}\tto ${x.e>b?'after midnight':klok(x.e)}`).join('')}${O.length>3?`\nAnd ${fl(O.length-3,'more session','more sessions')}\t`:''}`:hviler(k)?'\nThe PC was off, so it stood still\t':nyKurs(k)?`\nNot ${catOf(g)==='Spill'?'played':'used'}\t`:'\nNot played, so it fell\t'}\nPrice that day\t${ett(fr)} to ${ett(P[i])}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
+  return`${dgSiden(k)?fmt(from(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}${m>=1?`\n\u0001${g}\t${dur(m)}${O.slice(0,3).map(x=>`\n${x.s<a?'From the day before':`From ${klok(x.s)}`}\tto ${x.e>b?'after midnight':klok(x.e)}`).join('')}${O.length>3?`\nAnd ${fl(O.length-3,'more session','more sessions')}\t`:''}`:hviler(k)?'\nThe PC was off, so it stood still\t':nyKurs(k)?`\nNot ${catOf(g)==='Spill'?'played':'used'}\t`:'\nNot played, so it fell\t'}${åp>=1?`\nOpen in the background\t${dur(åp)}`:''}\nPrice that day\t${ett(fr)} to ${ett(P[i])}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
 }
 // Det økta har gitt andelene til nå, fra den begynte eller fra de ble kjøpt. Det ligger alt i prisen.
 function tjenerNaa(g){
