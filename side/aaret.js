@@ -12,7 +12,7 @@ const yAarene=()=>{const ok=ySynlig(),Y=new Set;for(const k in store.days)if(!Y.
 const YFRA=(()=>{try{return localStorage.getItem('altmulig-aarfra')||'2027'}catch{return'2027'}})(),yVises=y=>y>=YFRA;if(!(iAar()>YFRA||iAar()===YFRA&&new Date().getMonth()===11))delete AIFANER.aiaar;
 const yKlare=()=>yAarene().filter(yVises).filter(y=>y<iAar()||new Date().getMonth()===11);
 const yNavn=y=>`Your ${y}${y===iAar()?' so far':''}`;
-const aarKnapp=y=>{const Y=yKlare(),v=y?Y.includes(y)&&y:Y[0];return v?`<button class="bt" data-do="aaret" data-id="${v}">${ic('sparkles')}${yNavn(v)}</button>`:''};
+const aarKnapp=y=>{const Y=yKlare(),v=y?Y.includes(y)&&y:Y[0];return v?`<button class="bt aarkn" data-do="aaret" data-id="${v}" title="${yNavn(v)}">${ic('sparkles')}<span>${yNavn(v)}</span></button>`:''};
 function yData(y){
   const ok=ySynlig(),maalt=Object.keys(store.days).filter(k=>Object.values(store.days[k].a).some(m=>m>=1)).sort(),forst=maalt[0]||y+'-01-01',start=forst>y?forst:y+'-01-01',slutt=y===iAar()?key(Date.now()):y+'-12-31',D=new Map,M=new Map(YMND(y).map(m=>[m,{m:0,G:new Map}])),G=new Map;
   for(const k of maalt)if(k.startsWith(y)){let s=0,a=0;for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||!ok(n))continue;s+=m;const b=M.get(k.slice(0,7)),q=b.G.get(n)||{n,m:0,d:0,sist:''};b.m+=m;q.m+=m;if(m>=1){a++;q.d++;q.sist=k}b.G.set(n,q);G.set(n,(G.get(n)||0)+m)}if(a)D.set(k,{m:s,a})}
