@@ -1,5 +1,22 @@
 [
  {
+  "v": "0.135.0",
+  "d": "2026-12-28T20:48Z",
+  "n": [
+   "Play and Add to playlist fade in when you point at a song, and Add to playlist is at the far right"
+  ],
+  "r": [
+   "Names in Music, Library, Up next and Clips wrap instead of being cut in the middle of a word",
+   "An album counts only the songs you’ve heard, and the genre percentages match the bars",
+   "The difference from the week before in PC time matches the two numbers",
+   "A game’s page no longer breaks when Steam doesn’t answer",
+   "The tabs on a game’s page, the list in Library and the calendars fit smaller windows",
+   "The big picture in Screenshots fits the window",
+   "Game Market and Arcade show the same numbers in every place, and nothing sits on top of anything else",
+   "The box you get when you point at a game or an artist works in more places"
+  ]
+ },
+ {
   "v": "0.134.0",
   "d": "2026-12-28T20:42Z",
   "n": [
