@@ -13,8 +13,13 @@ function ukeSpillene(u,S){
 // Bare den ukedagen, uke etter uke. Snittet står der når den er målt fire ganger.
 function ukedagSide(L){
   const D=perDag(L),nå=key(Date.now()),F=[...D.keys()].sort()[0],K=[];let k=pluss(mandag(Date.now()),ukedagV);if(k>nå)k=pluss(k,-7);for(;k>=F;k=pluss(k,-7))if(D.has(k)||maaltDag(k)||harMaalt(mandag(+from(k))))K.push(k);
-  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),ramR=eoRammer(V.flatMap(k=>D.get(k)||[])),navn=fmt(new Date(2024,0,1+ukedagV),{weekday:'long'}),H=K.filter(k=>k<nå).slice(0,8),snitt=H.length>=4?add(H.map(k=>delSum(D.get(k)||[])))/H.length:0;
-  return`<section class="uk okud"><div class="t"><h2>${navn}s</h2>${snitt?`<span class="m">${dur(snitt)} on average, the last ${H.length}</span>`:''}<button class="bt" data-do="ukedag" data-id="">${ic('x')}Every day</button></div>${K.length?`<div class="ak" aria-hidden="true"><i></i><div class="akl" title="Drag to choose a time">${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div><i></i><i></i><i></i></div>${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR)).join('')}`:`<p class="m ugt">No ${navn} yet.</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
+  const navn=fmt(new Date(2024,0,1+ukedagV),{weekday:'long'}),H=K.filter(k=>k<nå).slice(0,8),snitt=H.length>=4?add(H.map(k=>delSum(D.get(k)||[])))/H.length:0;
+  return dagRekke(navn+'s',snitt?`${dur(snitt)} on average, the last ${H.length}`:'',K,L,D,`<button class="bt" data-do="ukedag" data-id="">${ic('x')}Every day</button>`,`No ${navn} yet.`);
+}
+// Et utvalg dager under samme klokke, nyeste først. Brukes for én ukedag, og for dagene bak en vane og en rekke.
+function dagRekke(t,u,K,L,D,knapp,tomt=''){
+  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),ramR=eoRammer(V.flatMap(k=>D.get(k)||[]));
+  return`<section class="uk okud"><div class="t"><h2>${t}</h2>${u?`<span class="m">${u}</span>`:''}${knapp}</div>${K.length?`<div class="ak" aria-hidden="true"><i></i><div class="akl" title="Drag to choose a time">${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div><i></i><i></i><i></i></div>${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR)).join('')}`:`<p class="m ugt">${tomt}</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
 }
 /* ---------- Månedene langs kanten ---------- */
 const kantBred=()=>$('main').clientWidth>1000;
