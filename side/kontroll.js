@@ -1,0 +1,65 @@
+/* Regner ut tallene på All stats på nytt, rett fra data.json og uten kode fra MAYA. Brukes av kontroll-test.js.
+   Hver rad er {v, uke, siden, k, n, mnd}. Bare det som er med, sammenlignes. Tidssonen er den prosessen har. */
+const TRINN=[10,50,100,250,500,750,1000]; // timene for rammene på Cards, bronse først
+module.exports=function fasit(s,naa){
+  const p2=x=>String(x).padStart(2,'0'),dato=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},pluss=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)},ukedag=k=>(new Date(k+'T00:00:00Z').getUTCDay()+6)%7;
+  const idag=dato(naa),man=pluss(idag,-ukedag(idag)),sum=L=>{let t=0;for(const x of L)t+=x;return t},snitt=L=>L.length?sum(L)/L.length:null,type=n=>s.apps[n]?.c||'Annet',spill=n=>type(n)==='Spill',borte=n=>type(n)==='Ikke mål',skjult=n=>borte(n)||(s.skjulte||[]).includes(n);
+  const dager=Object.keys(s.days).filter(k=>k<=idag).sort(),mndene=fra=>{const L=[];let[y,m]=fra.split('-').map(Number);for(;;){const k=`${y}-${p2(m)}`;if(k>idag.slice(0,7))return L;L.push(k);if(++m>12){m=1;y++}}};
+  // L er [[dato, tall, navn], …] for dagene som er målt. Summen, og rekorden med den siste av like dager.
+  const S=(L,x={})=>L.length?{v:sum(L.map(q=>q[1])),uke:sum(L.filter(q=>q[0]>=man).map(q=>q[1])),siden:L[0][0],mnd:mndene(L[0][0]).map(m=>{const M=L.filter(q=>q[0].startsWith(m));return[m,M.length?sum(M.map(q=>q[1])):x.null0?0:null]}),...x}:null;
+  const maks=(L,min,forst)=>{let b=null;for(const q of L)if(!b||(min?q[1]<b[1]:q[1]>b[1])||q[1]===b[1]&&!forst)b=q;return b};
+  const R=(L,min,forst)=>{const b=maks(L,min,forst);return b&&{v:b[1],uke:maks(L.filter(q=>q[0]>=man),min,forst)?.[1],siden:L[0][0],k:b[0],n:b[2],mnd:mndene(L[0][0]).map(m=>[m,maks(L.filter(q=>q[0].startsWith(m)),min,forst)?.[1]??null])}};
+  const A=f=>L=>L.length&&f(L)!==null?{v:f(L),uke:f(L.filter(q=>q[0]>=man))??undefined,siden:L[0][0],mnd:mndene(L[0][0]).map(m=>{const M=L.filter(q=>q[0].startsWith(m));return[m,M.length?f(M):null]})}:null,helg=L=>{const t=sum(L.map(q=>q[1]));return t>0?100*sum(L.filter(q=>ukedag(q[0])>4).map(q=>q[1]))/t:null},gj=L=>snitt(L.map(q=>q[1]));
+  const pausedag=new Set(s.pausedag||[]);
+  /* ---------- The PC ---------- */
+  const pc={},alle=dager.map(k=>[k,sum(Object.entries(s.days[k].a).filter(([n,m])=>m>0&&!borte(n)).map(q=>q[1]))]),D=alle.filter(q=>q[1]>=1),H=D.filter(q=>q[0]<idag),px=dager.filter(k=>s.days[k].px),P=(f,g=1)=>px.filter(k=>s.days[k].px[f]>0).map(k=>[k,s.days[k].px[f]*g]),P0=(f,g=1)=>px.map(k=>[k,(s.days[k].px[f]||0)*g]);
+  pc.timer=S(D);pc.dager=S(D.map(q=>[q[0],1]));pc.snitt=A(gj)(H);pc.mest=R(D);pc.minst=R(H,true);pc.helg=A(helg)(D);
+  {let r=0,b=0,kb='',f='';for(const[k]of D){let q=f&&pluss(f,1);while(q&&q<k&&pausedag.has(q))q=pluss(q,1);r=q===k?r+1:1;f=k;if(r>=b){b=r;kb=k}}pc.rekke={v:b,siden:D[0]?.[0]}}
+  {const T=Array(7).fill(0);for(const[k,m]of D)T[ukedag(k)]+=m;pc.ukedag={v:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][T.indexOf(Math.max(...T))]}}
+  {const O=dager.filter(k=>s.days[k].o).map(k=>[k,sum(Object.entries(s.days[k].o).filter(([n])=>!borte(n)).flatMap(([,t])=>Object.values(t)))]);pc.aapnet=S(O);
+    const T={};for(const k of dager)for(const[n,t]of Object.entries(s.days[k].o||{}))if(!skjult(n))T[n]=(T[n]||0)+sum(Object.values(t));pc.oftest={v:Object.entries(T).sort((a,b)=>b[1]-a[1])[0]?.[0]}}
+  {const sett=new Set,N=[],B=[];for(const k of dager){const n=Object.entries(s.days[k].a).filter(([n,m])=>m>=1&&!borte(n)).map(q=>q[0]);if(!n.length)continue;const ny=n.filter(x=>!sett.has(x)).length;for(const x of n)sett.add(x);B.push([k,n]);if(B.length>1)N.push([k,ny])}
+    const u=L=>new Set(L.flatMap(q=>q[1])).size;pc.ulike={...A(u)(B),uke:u(B.filter(q=>q[0]>=man))};pc.nye={...S(N),siden:B[0]?.[0]};delete pc.nye.mnd}
+  {const L=[],G=[],T={};for(const k of dager)for(const[n,l]of Object.entries(s.days[k].l||{})){if(!spill(n)||skjult(n)||!(l[0]>0))continue;L.push([k,l[5],n]);if(l[2]>0){G.push([k,l[6],n]);const t=T[n]||=[0,0];t[0]+=l[2];t[1]+=l[3]}}pc.cpu=R(L);pc.gpu=R(G);pc.tyngst={v:Object.entries(T).filter(q=>q[1][0]>=60).sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0])[0]?.[0]}}
+  {const M=dager.filter(k=>s.days[k].mus>0).map(k=>[k,s.days[k].mus]),t=new Map(alle);pc.mus=S(M);pc.musdag=R(M);pc.mustime=A(L=>{const m=sum(L.map(q=>t.get(q[0])));return m>=60?sum(L.map(q=>q[1]))/m*60:null})(M);const mar=sum(M.map(q=>q[1]))/42195;if(mar>=1)pc.maraton={v:mar}}
+  pc.omstart=S(P0('o'));pc.oppe=R(P('u',60));pc.vinduer=R(P('w'));pc.pccpu=R(P('c'));pc.pcgpu=R(P('g'));pc.pcminne=R(P('m'));pc.gpufull=S(P0('t'));pc.mestminne=R(px.filter(k=>s.days[k].px.r&&!skjult(s.days[k].px.r[0])).map(k=>[k,s.days[k].px.r[1]/1024,s.days[k].px.r[0]]));pc.ned=S(P0('d',1/1024));pc.neddag=R(P0('d',1/1024));pc.opp=S(P0('s',1/1024));pc.oppdag=R(P0('s',1/1024));
+  for(const f of['mic','cam']){const K=dager.filter(k=>['px','mic','cam'].some(x=>s.days[k][x])),N={};for(const k of K)for(const[n,m]of Object.entries(s.days[k][f]||{}))if(!skjult(n))N[n]=(N[n]||0)+m;for(const n of Object.keys(N))pc[f+':'+n]=S(K.map(k=>[k,s.days[k][f]?.[n]||0]));pc[f+'dag']=R(K.flatMap(k=>{const b=maks(Object.entries(s.days[k][f]||{}).filter(q=>!skjult(q[0])&&q[1]>0).map(q=>[k,q[1],q[0]]),false,true);return b?[b]:[]}))}
+  {const I=(s.installert||[]).filter(r=>!borte(r[0]));pc.installert={v:I.filter(r=>r[1]).length,uke:I.filter(r=>r[1]>=man).length};pc.fjernet={v:I.filter(r=>r[2]).length,uke:I.filter(r=>r[2]>=man).length}}
+  for(const d of['C:','D:']){const L=Object.keys(s.ledig||{}).filter(k=>k<=idag&&Number.isFinite(s.ledig[k][d])).sort().map(k=>[k,s.ledig[k][d]]);if(L.length){pc['ledig'+d[0]]={v:L.at(-1)[1],siden:L[0][0],mnd:mndene(L[0][0]).map(m=>[m,L.filter(q=>q[0].startsWith(m)).at(-1)?.[1]??null])};pc['lavest'+d[0]]=R(L,true)}}
+  // Bitene ved PC-en: et opphold på under ti minutter er ingen pause, og ett på tre timer er slutten på kvelden. Natten til kl. 04 hører til dagen før.
+  {const K=[],fra=+new Date(pluss(s.pcti||'9999-01-01',1)+'T00:00:00'),kv=t=>dato(new Date(t).getHours()<4?t-4*36e5:t);for(const[a,b]of[...(s.pc||[])].sort((x,y)=>x[0]-y[0])){if(a<fra||a>naa)continue;const q=K.at(-1);if(q&&a-q[1]<6e5)q[1]=Math.max(q[1],b);else K.push([a,b])}
+    const L=K.filter(([a,b])=>b-a>=6e4),Q=[];for(let i=1;i<K.length;i++){const m=(K[i][0]-K[i-1][1])/6e4;if(m>=10&&m<180)Q.push([kv(K[i-1][1]),m])}pc.strekk=R(L.map(([a,b])=>[kv(a),(b-a)/6e4]));pc.pauser={v:Q.length,uke:Q.filter(q=>q[0]>=man).length};pc.pause={v:gj(Q)??undefined}}
+  {const K=[];for(const[a,b]of[...(s.pc||[])].sort((x,y)=>x[0]-y[0])){const q=K.at(-1);if(q&&a-q[1]<108e5)q[1]=Math.max(q[1],b);else K.push([a,b])}
+    // Klokka på veggen, også natten klokka stilles. Etter midnatt fortsetter den fra 24.
+    const kl=(k,t)=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60+(dato(t)>k?1440:0)},K2=new Map;for(const[a,b]of K){const k=dato(new Date(a).getHours()<4?a-4*36e5:a),q=K2.get(k);if(q)q[1]=b;else K2.set(k,[a,b])}
+    const L=[...K2].filter(([k,[a,b]])=>s.pcti&&k>s.pcti&&k<=idag&&b-a<864e5&&s.days[k]),F=L.map(([k,[a]])=>[k,kl(k,a)]),E=L.filter(([,q])=>naa-q[1]>=6e5).map(([k,[,b]])=>[k,kl(k,b)]);pc.tidligst=R(F,true);pc.senest=R(E);pc.natt=S(E.map(q=>[q[0],q[1]>=1560?1:0]));pc.morgen=S(F.map(q=>[q[0],q[1]<420?1:0]))}
+  /* ---------- Games. v er ett spill, eller '' for alle ---------- */
+  const okter=s.sess.filter(x=>spill(x.n)&&x.m>=1).sort((a,b)=>a.e-b.e),games=(n='')=>{
+    const g={},maalt=dager.filter(k=>sum(Object.values(s.days[k].a))>=1),T=maalt.map(k=>[k,sum(Object.entries(s.days[k].a).filter(([x,m])=>m>0&&(n?x===n:spill(x))).map(q=>q[1]))]),hele=T.filter(q=>q[0]<idag),spilt=T.filter(q=>q[1]>=1),siste=T[0]?.[0];if(!spilt.length)return g;
+    const TOT=sum(T.map(q=>q[1]));g.timer=S(T);g['mest-dag']=R(T,false,true);g['mest-dag'].uke??=0;g.helg=A(L=>{const t=sum(L.map(q=>q[1]));return t>=1?helg(L):null})(T);
+    const U=new Map;for(const[k,m]of T){const u=pluss(k,-ukedag(k));U.set(u,(U.get(u)||0)+m)}g['mest-uke']={v:Math.max(...U.values()),uke:g.timer.uke};
+    if(!n){g.snitt=A(gj)(hele);g.snitt.mnd=undefined;const N=k=>Object.entries(s.days[k].a).filter(([x,m])=>m>=1&&spill(x)).map(q=>q[0]),F={};for(const[k]of T)for(const x of N(k))F[x]=(F[x]||0)+1;g.spill={v:Object.keys(F).length,uke:new Set(T.filter(q=>q[0]>=man).flatMap(q=>N(q[0]))).size,mnd:mndene(siste).map(m=>{const M=T.filter(q=>q[0].startsWith(m));return[m,M.length?new Set(M.flatMap(q=>N(q[0]))).size:null]})};g['en-gang']={v:Object.values(F).filter(x=>x===1).length};g['flest-spill']=R(T.map(q=>[q[0],N(q[0]).length]),false,true);g['flest-spill'].uke??=0;
+      g.uten={v:hele.filter(q=>q[1]<1).length,uke:hele.filter(q=>q[0]>=man&&q[1]<1).length};let r=0,b=0,f='';for(const[k,m]of T){if(f&&pluss(f,1)!==k)r=0;f=k;r=m>=1||k===idag?0:r+1;b=Math.max(b,r)}if(b)g.pause={v:b}}
+    else{const a=games.alt||=games('');g.andel={v:TOT/a.timer.v*100,uke:a.timer.uke>=1?g.timer.uke/a.timer.uke*100:undefined};g.dager={v:spilt.length,uke:spilt.filter(q=>q[0]>=man).length};g['snitt-spilt']={v:gj(spilt),uke:gj(spilt.filter(q=>q[0]>=man))??undefined}}
+    const M=new Set(spilt.map(q=>q[0]));let r=0,b=0;for(let k=siste;k<=idag;k=pluss(k,1)){if(M.has(k))b=Math.max(b,++r);else if(k!==idag&&!(!n&&pausedag.has(k)))r=0}g.rad={v:b};
+    const foer=sum(Object.entries(s.foer||{}).filter(([x])=>n?x===n:spill(x)).map(q=>q[1]));if(foer>=1){g.foer={v:foer};g.alt={v:foer+TOT}}
+    const W=Array.from({length:7},(_,i)=>hele.filter(q=>ukedag(q[0])===i));if(W.every(L=>L.length)){const L=W.map(gj);g.ukedag={v:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][L.indexOf(Math.max(...L))]}}
+    const O=okter.filter(x=>!n||x.n===n);if(O.length){const fra=dato(Math.min(...O.map(x=>x.s))),tell=f=>({v:O.filter(f).length,uke:O.filter(x=>dato(x.s)>=man&&f(x)).length,siden:fra,mnd:mndene(fra).map(m=>{const Q=O.filter(x=>dato(x.s).startsWith(m));return[m,Q.length||maalt.some(k=>k.startsWith(m))?Q.filter(f).length:null]})}),kl=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60},dogn=x=>dato(x.s-5*36e5);
+      g.okter=tell(()=>true);g['okt-snitt']={v:snitt(O.map(x=>x.m)),uke:snitt(O.filter(x=>dato(x.s)>=man).map(x=>x.m))??undefined};{const b=maks(O.map(x=>[dato(x.s),x.m,x.n]),false,true);g.lengst={v:b[1],k:b[0],n:n?undefined:b[2],uke:Math.max(0,...O.filter(x=>dato(x.s)>=man).map(x=>x.m))}}
+      g.korte=tell(x=>x.m<5);const over=(x,t)=>kl(x.s)<5||kl(x.s)*60+(x.e-x.s)/6e4>t*60+1e-6;g.sent=tell(x=>over(x,22));g.natt=tell(x=>over(x,24));g.morgen=tell(x=>kl(x.s)>=5&&kl(x.s)<12);
+      const B=O.filter(x=>x.b);if(B.length){g.pauser={v:sum(B.map(x=>x.b.length)),uke:sum(B.filter(x=>dato(x.s)>=man).map(x=>x.b.length)),siden:dato(B[0].s)};g.pausetid={v:sum(B.flatMap(x=>x.b.map(q=>q[1]-q[0])))/6e4}}
+      const V={};for(const x of O)for(const[a,m]of Object.entries(x.ap||{}))if(m>0&&a!==x.n&&!borte(a))V[a]=(V[a]||0)+m;const v=Object.entries(V).sort((a,b)=>b[1]-a[1])[0];if(v?.[1]>=1)g.ved={v:v[0]};
+      // Timen på klokka: minuttene i økta, uten pausene, spredd over timene den gikk.
+      const K=Array(24).fill(0);for(const x of O){let tot=0;const h=Array(24).fill(0);for(let t=x.s;t<x.e;t+=6e4){const e=Math.min(x.e,t+6e4);let d=e-t;for(const[p,q]of x.b||[])d-=Math.max(0,Math.min(e,q)-Math.max(t,p));h[new Date(t).getHours()]+=d;tot+=d}for(let i=0;i<24;i++)K[i]+=tot?h[i]/tot*x.m:0}const S2=[...K].sort((a,b)=>b-a);if(sum(K)>=60&&S2[0]-S2[1]>S2[0]*.01)g.time={v:K.indexOf(S2[0])*60}}
+    const Å=dager.filter(k=>s.days[k].o).map(k=>[k,sum(Object.entries(s.days[k].o).filter(([x])=>n?x===n:spill(x)).flatMap(([,t])=>Object.values(t)))]);if(Å.some(q=>q[1]))g.apnet=S(Å);
+    if(!n){const F=(s.fullfort||[]).filter(f=>f.d<=idag);if(F.length)g.fullfort={v:F.length,uke:F.filter(f=>f.d>=man).length};const Q=(s.koaar||[]).filter(r=>r[1]);if(Q.length)g['ko-inn']={v:Q.length,uke:Q.filter(r=>r[1]>=man).length}}
+    return g};
+  /* ---------- MAYA ---------- */
+  const maya={},MY=dager.filter(k=>s.days[k].my),my=f=>S(MY.map(k=>[k,s.days[k].my[f]||0]));maya.aapnetmaya=my('a');maya.sok=my('q');maya.snarveier=my('n');maya.spiltav=my('k');
+  {const T={};for(const[n,m]of Object.entries(s.foer||{}))if(spill(n))T[n]=m;for(const k of dager)for(const[n,m]of Object.entries(s.days[k].a))if(m>0&&spill(n))T[n]=(T[n]||0)+m;
+    const G=TRINN.map(h=>Object.values(T).filter(m=>Math.round(m)>=h*60).length);maya.kort={v:G[0]};maya.rammer={v:sum(G)}}
+  {const B=s.boss?.hist||[];maya.boss={v:B.length,uke:B.filter(x=>(x.slag?dato(x.slag[1]):x.u)>=man).length};maya.sjelden={v:B.filter(x=>x.sjelden).length}}
+  {const L=(s.league?.hist||[]).filter(h=>h.m),T={};for(const h of L)if(!skjult(h.m))T[h.m]=(T[h.m]||0)+1;maya.liga={v:L.length};if(Object.keys(T).length)maya.mester={v:Math.max(...Object.values(T))}}
+  maya.handler={v:(s.market||[]).length,uke:(s.market||[]).filter(h=>dato(h[0])>=man).length};
+  return{pc,games,maya,spill:Object.keys(s.apps).filter(n=>spill(n)&&!skjult(n))};
+};
