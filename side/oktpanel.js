@@ -10,13 +10,14 @@ function opnSanger(x){
   const G=new Map;for(const[i]of moPar(x))if(store.sanger?.[i])G.set(i,(G.get(i)||0)+1);
   return[...G].sort((a,b)=>b[1]-a[1]).map(([i,n])=>{const[t,a,,al]=store.sanger[i];return{t,a,al,n}});
 }
+// Hver rad er [tallet, det som står under, verdien og formen når panelet bytter økt og tallene teller].
 function opnTall(x){
-  const t=eoTall(x),P=opnPauser(x).length,alt=fsT(foer(x.n)+add(Object.values(store.days).map(d=>has(d.a||{},x.n)?d.a[x.n]:0)));
-  return[[dur(x.m),'played'],...(P?[[nf(P),P===1?'break':'breaks']]:[]),...(t.E.length>1?[[plass(t.plassen),`longest of ${nf(t.E.length)}`]]:[]),...(alt===dur(x.m)?[]:[[alt,'all time']])];
+  const t=eoTall(x),P=opnPauser(x).length,m=foer(x.n)+add(Object.values(store.days).map(d=>has(d.a||{},x.n)?d.a[x.n]:0)),alt=fsT(m);
+  return[[dur(x.m),'played',`tid|${x.m}|tid`],...(P?[[nf(P),P===1?'break':'breaks',`pauser|${P}|tall`]]:[]),...(t.E.length>1?[[plass(t.plassen),`longest of ${nf(t.E.length)}`]]:[]),...(alt===dur(x.m)?[]:[[alt,'all time',`alt|${m}|tid`]])];
 }
 function opnInnhold(x){
   const S=opnSanger(x),P=eoPrest(x),B=own?eoBilder(x):[],flere=(n,vist)=>n>vist?`<span class="m">${nf(n)} in all</span>`:'';
-  return`<div class="bpt">${opnTall(x).map(([v,t])=>`<div><b>${v}</b><span class="m">${t}</span></div>`).join('')}</div><div class="bpg opnd"><h3>${klok(x.s)} to ${pagar(x)?'now':klokE(x)}</h3>${opnLinje(x)}</div>`
+  return`<div class="bpt">${opnTall(x).map(([v,t,s])=>`<div><b${s?` data-siltall="${s}"`:''}>${v}</b><span class="m">${t}</span></div>`).join('')}</div><div class="bpg opnd"><h3>${klok(x.s)} to ${pagar(x)?'now':klokE(x)}</h3>${opnLinje(x)}</div>`
     +(S.length?`<div class="bpg opnd"><h3>Songs${flere(S.length,3)}</h3>${S.slice(0,3).map(s=>`<a class="opnr" href="${artAdr(s.a)}" data-artist="${esc(s.a)}">${s.al?omsl(s.a,s.al,'app'):artBolge(sjNokkel(s.a),'app')}<span class="el" title="${esc(s.t)}">${esc(s.t)}</span><span class="m">${fl(s.n,'play')}</span></a>`).join('')}</div>`:'')
     +(P.length?`<div class="bpg opnd"><h3>Achievements${flere(P.length,3)}</h3>${P.slice(0,3).map(o=>`<div class="opnr">${prIkon(o)}<span class="el" title="${esc(o.n)}">${esc(o.n)}</span><span class="m">${klok(o.t)}</span></div>`).join('')}</div>`:'')
     +(B.length?`<div class="bpg opnd"><h3>Screenshots${flere(B.length,4)}</h3><div class="opnb">${B.slice(0,4).map(b=>`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="Open the picture from ${klok(b.t)}"><i>${ic('image')}</i></button>`).join('')}</div></div>`:'');
