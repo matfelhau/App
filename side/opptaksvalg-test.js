@@ -1,0 +1,62 @@
+// Syntetiske målinger og valg. Ingen opptak, filer fra brukeren eller spill.
+const a=require('node:assert/strict'),les=f=>require('node:fs').readFileSync(__dirname+'/'+f+'.js','utf8'),klipp=les('klipp'),motor=les('../program/src/opptak');
+const del=(s,fra,til)=>{const i=s.indexOf(fra),j=s.indexOf(til,i);a.ok(i>=0&&j>i,fra);return s.slice(i,j)};
+const lag=new Function('store',`
+  const has=Object.hasOwn,own=true,loaded=true,lyPaa=()=>false,venterPåFil=()=>false,skjultSpill=()=>false,HIDE='-';
+  const draw=()=>{},save=()=>{},say=()=>{},oktFraFoer=()=>[],catOf=n=>store.apps[n].c,playing=()=>({n:navn});
+  let navn,melding,V,endre,pcSkriv,undone;
+  const desk={fs:{writeFile:async(k,t)=>{if(k==='opptakspill:')melding=JSON.parse(t);if(k==='opptakvalg:')V=JSON.parse(t)}}};
+  const dokument={},document={addEventListener:(k,f)=>{endre=f}},$=()=>({open:true,close(){}}),sel=(id,v,L)=>{dokument[id]={v,L};return ''};
+  const esc=String,ic=()=>'',ico=ic,empty=ic,kryss='',maaltPaa=()=>1;
+  ${les('start').split('\n').find(l=>l.startsWith('const EN='))}
+  ${del(les('programmer'),'function settType','function nyType')}
+  ${del(les('pcliste'),'function pcNavnSett','// Blyanten')}
+  ${del(klipp,'const OQSEK=','const oqIgjen=')}
+  ${del(klipp,'function oqDel(','/* Der kameraet')}
+  ${del(klipp,"document.addEventListener('change',e=>","const oqGjor=")}
+  ${motor.split('\n').find(l=>l.startsWith('const NEI='))}
+  ${del(motor,'const modus=','let rekke=')}
+  renskOpptak(store);oqSend();
+  return {
+    flytt(g,n){oqBytt(store,g,n);if(!store.apps[n])store.apps[n]=store.apps[g];delete store.apps[g]},valgt:()=>V.spill,
+    bytt(n,v){settType(n,'Annet');pcNavnSett(n,v);settType(n,'Spill')},
+    sett(n,value){endre({target:{id:'oqp-'+n,value}})},
+    meny(n){oqPer();return dokument['oqp-'+n].v},
+    maal(n,exe){navn=n;oqMaal({k:'t',n:exe});return [melding.n,modus(melding)]}
+  }
+`);
+const s={apps:{Alfa:{c:'Spill'},Gamma:{c:'Spill',navn:'Eldre'},Delta:{c:'Spill',f:'valorant-win64-shipping'}},opptak:{paa:true,okt:true,spill:{Alfa:'nei',Eldre:'klipp'}}};
+let p=lag(s);
+a.deepEqual(p.maal('Alfa','alfa'),['Alfa','nei']);
+p.bytt('Alfa','Beta');
+a.deepEqual(p.maal('Alfa','alfa'),['Beta','nei']);
+a.equal(p.meny('Alfa'),'nei');
+a.deepEqual(p.maal('Gamma','gamma'),['Eldre','klipp']);
+p.bytt('Gamma','Nytt');
+a.deepEqual(p.maal('Gamma','gamma'),['Nytt','klipp']);
+p.sett('Alfa','okt');p.bytt('Delta','Alfa');
+// Et annet spills valg er ikke et samtykke, selv om visningsnavnet er likt.
+a.equal(p.meny('Delta'),'nei');
+a.deepEqual(p.maal('Delta','VALORANT-Win64-Shipping'),['Alfa','nei']);
+p.sett('Delta','klipp');p.bytt('Delta','Test');
+p=lag(JSON.parse(JSON.stringify(s)));
+a.deepEqual(p.maal('Delta','VALORANT-Win64-Shipping'),['Test','klipp']);
+p.sett('Delta','nei');p.sett('Alfa','');
+a.deepEqual(p.maal('Delta','VALORANT-Win64-Shipping'),['Test','nei']);
+a.deepEqual(p.maal('Alfa','alfa'),['Beta','okt']);
+const delt={apps:{A:{c:'Spill',navn:'Felles'},B:{c:'Spill',navn:'Felles'}},opptak:{paa:true,okt:true,spill:{Felles:'nei'}}};
+p=lag(delt);
+a.equal(p.meny('A'),'nei');a.equal(p.meny('B'),'nei');
+p.sett('A','');p=lag(JSON.parse(JSON.stringify(delt)));
+a.deepEqual(p.maal('A','a'),['Felles','okt']);
+a.deepEqual(p.maal('B','b'),['Felles','nei']);
+// Et spill får et nytt navn i målingen, eller to slås sammen.
+const spill=(...N)=>Object.fromEntries(N.map(n=>[n,{c:'Spill'}])),flytt=async(apps,valg,g,n)=>{const q=lag({apps,opptak:{paa:true,okt:true,spill:valg}});q.flytt(g,n);await null;return q.valgt()};
+(async()=>{
+a.deepEqual(await flytt(spill('x'),{x:'nei'},'x','Ny'),{Ny:'nei'});
+a.deepEqual(await flytt(spill('A','B'),{A:'nei',B:'okt'},'A','B'),{B:'nei'});
+a.deepEqual(await flytt(spill('A','B'),{A:'okt',B:'nei'},'A','B'),{B:'nei'});
+a.deepEqual(await flytt(spill('A','B'),{A:'klipp',B:'okt'},'A','B'),{B:'okt'});
+a.deepEqual(await flytt(spill('A','VALORANT'),{A:'okt'},'A','VALORANT'),{});
+console.log('OK: visningsnavn, eldre valg, navnekollisjon, Riot, omstart, standardvalg og sammenslåing');
+})().catch(e=>{console.error(e);process.exitCode=1});
