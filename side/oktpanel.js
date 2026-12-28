@@ -12,7 +12,7 @@ function opnSanger(x){
 }
 function opnTall(x){
   const t=eoTall(x),P=opnPauser(x).length,alt=fsT(foer(x.n)+add(Object.values(store.days).map(d=>has(d.a||{},x.n)?d.a[x.n]:0)));
-  return[[dur(x.m),'played'],...(P?[[nf(P),P===1?'break':'breaks']]:[]),...(t.E.length>1?[[plass(t.plassen),`longest of ${nf(t.E.length)}`]]:[]),...(alt===dur(x.m)?[]:[[alt,'in all']])];
+  return[[dur(x.m),'played'],...(P?[[nf(P),P===1?'break':'breaks']]:[]),...(t.E.length>1?[[plass(t.plassen),`longest of ${nf(t.E.length)}`]]:[]),...(alt===dur(x.m)?[]:[[alt,'all time']])];
 }
 function opnInnhold(x){
   const S=opnSanger(x),P=eoPrest(x),B=own?eoBilder(x):[],flere=(n,vist)=>n>vist?`<span class="m">${nf(n)} in all</span>`:'';
