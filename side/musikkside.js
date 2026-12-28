@@ -72,7 +72,7 @@ function artFlytt(F){
   const M=F&&new Map(F.A.map((x,i)=>[x.k,i])),sett=F&&new Set(msAlle().filter(x=>x.k<F.a).map(x=>x.ar));return(k,i)=>{if(!F)return'';const j=M.get(k);if(j===undefined)return sett.has(k)?'<span class="m">Back</span>':'<span class="mqn">New</span>';return j===i?'<span class="m">Same</span>':j>i?`<span class="mqn">Up ${j-i}</span>`:`<span class="m">Down ${i-j}</span>`};
 }
 const artRad=(x,i,til='',nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${artBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}</div><span>${msTid(x.m)}</span>${til===null?'':`<span class="mqf">${til}</span>`}</li>`;
-const sangRad=(s,i,hoyre=fl(s.c,'time'),nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${omsl(s.a,s.al)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span>${hoyre}</span></li>`;
+const sangRad=(s,i,hoyre=fl(s.c,'time'),nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${omsl(s.a,s.al)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="mqgn">${hoyre}</span></li>`;
 const msMer=(n,av)=>n<av?`<button class="bt mqm" data-do="msflere">Show ${Math.min(MSVIS,av-n)} more</button>`:'';
 /* ---------- Grafen ---------- */
 // Punktene i en periode: timer per dag i uker og måneder, og per måned i år og alt.
