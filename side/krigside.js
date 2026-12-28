@@ -132,7 +132,7 @@ function krigKnapper(el){
 function krigEtter(){
   const el=$('twside');
   krigBredde?.disconnect();
-  if(!el||!krigVis){krigStopp();return}
+  if(!el||!krigVis){krigStopp();krigLag=null;return}
   krigKnapper(el);
   let w;krigBredde=new ResizeObserver(()=>{if(w!==el.clientWidth){w=el.clientWidth;krigTegn()}});krigBredde.observe(el);
 }

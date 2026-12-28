@@ -20,6 +20,7 @@ async()=>{ // Settings i et vanlig, lite vindu
   await p.click('#'+id);await p.clock.runFor(100);ok('bryteren virker',await S()!==m0,await S());ok('og har fortsatt et navn',await p.evaluate(i=>document.getElementById(i).labels[0].textContent.length>2,id));
   // Beskjeden
   await del('About the app');
+  await p.setViewportSize({width:1000,height:800});await p.clock.runFor(100);{const m=await p.evaluate(()=>{const c=document.querySelector('.idd [data-do=check]').parentElement,Y=[...c.children].map(x=>Math.round(x.getBoundingClientRect().top));return[new Set(Y).size,c.previousElementSibling.getBoundingClientRect().bottom<=Y[0]]});ok('knappene på én linje under teksten',m+''==='1,true',m);await bilde('om')}
   for(const[w,h]of[[1400,900],[965,640],[700,800],[420,800]]){await p.setViewportSize({width:w,height:h});await p.clock.runFor(100);await p.evaluate(()=>document.querySelector('.idd [data-do=check],[data-do=check]')?.click());await p.clock.runFor(300);
     const b=await p.evaluate(()=>{const m=document.querySelector('#msg'),a=m.getBoundingClientRect(),s=document.querySelector('#slin').getBoundingClientRect(),g=document.querySelector('#main').getBoundingClientRect();return{t:m.hidden?'':m.textContent,inne:a.right<=g.right&&a.left>=g.left&&a.bottom<=g.bottom,over:s.height>0&&a.bottom>s.top,h:g.right-a.right}});ok(`${w}: beskjeden står inne i siden, ikke over linjen nederst`,b.t&&b.inne&&!b.over&&b.h<40,b);await bilde('beskjed-'+w);await p.clock.runFor(6000)}
   await p.context().close()},

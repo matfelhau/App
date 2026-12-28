@@ -38,7 +38,8 @@ module.exports=d=>{
   let K=null,klokke=null,status={s:''};
   const si=(s,o={})=>{const x=K?.L[K.i];status={s,i:K?.i??0,n:K?.L.length??0,id:K?.id||'',t:x?.t||'',a:x?.a||'',hopp:K?.hopp||0,...o}};
   const slutt=s=>{si(s);K=null;clearInterval(klokke);klokke=null};
-  const samme=(m,s)=>{const a=lik(m.a),b=lik(s.a);return lik(kort(String(m.t||'')))===lik(kort(s.t))&&(!a||!b||a.includes(b)||b.includes(a))};
+  // Lange navn kan være kuttet i lista, så da holder begynnelsen.
+  const samme=(m,s)=>{const a=lik(m.a),b=lik(s.a);const x=lik(kort(String(m.t||''))),y=lik(kort(s.t));return(x===y||s.t.length>=115&&x.startsWith(y))&&(!a||!b||a.includes(b)||b.includes(a))};
   async function start(k){
     const s=k.L[k.i];si('finner');let I;haster++;try{I=kjent(s)||await finn(s)}catch(e){if(K===k)slutt(e.message==='SPILL'?'spill':'nett');return}finally{haster--}
     if(K!==k||k.L[k.i]!==s)return;if(d.spiller())return slutt('spill');
