@@ -64,7 +64,9 @@ function veVelkomst(c,pass){
   topp.insertAdjacentHTML('beforeend',`<div class="vebrev" role="dialog" aria-labelledby="vehei"><div>${veStempel(a)}<h3 id="vehei">Welcome to ${esc(a.land)}</h3><p>Place ${pass.length} of ${veSteder.length}</p><button class="bt" data-do="vehele">See the passport</button></div></div>`);
   const brev=topp.lastElementChild;
   for(const el of topp.children)if(el!==brev)el.inert=true;
-  brev.onkeydown=e=>{if(e.key==='Escape'){veHilsen=null;draw();$('vekart')?.focus({preventScroll:true})}};
+  const lukk=()=>{veHilsen=null;draw();$('vekart')?.focus({preventScroll:true})};
+  brev.onclick=e=>{if(e.target===brev)lukk()};
+  brev.onkeydown=e=>{if(e.key==='Escape')lukk()};
   brev.querySelector('button').focus({preventScroll:true});
 }
 function veEtter(){

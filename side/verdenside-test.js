@@ -92,6 +92,10 @@ function vePrøve(n){
           await p.setViewportSize({width:w,height:1410});
         }
         a.equal(await p.evaluate(()=>window.veIgjen()),23);a.equal(await p.locator('.vebrev').count(),0);
+        await opp();await vis('velkommen');await p.click('#vehei');a.equal(await p.locator('.vebrev').count(),1);
+        await p.locator('.vebrev').click({position:{x:4,y:4}});a.equal(await p.locator('.vebrev').count(),0);
+        a.equal(await p.locator('.vews.alle').count(),0);a.equal(await p.evaluate(()=>window.veIgjen()),23);
+        a.equal(await p.locator('.vebrev').count(),0);
         await opp();await vis('start');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),58);
         await opp();await vis('tom');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),59);
       }
