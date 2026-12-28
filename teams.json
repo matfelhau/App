@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:08:14Z",
+ "updated": "2026-12-28T19:08:26Z",
  "teams": [
   {
    "id": "development",
@@ -657,10 +657,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Fixing small mistakes on the AI page, PC time and Up next",
-   "updated": "2026-12-28T18:52:13Z",
+   "status": "waiting",
+   "doing": "Seven small fixes on AI, Music and Up next are ready to merge",
+   "updated": "2026-12-28T19:08:25Z",
    "log": [
+    [
+     "working",
+     "Fixing small mistakes on the AI page, PC time and Up next",
+     "2026-12-28T18:52:13Z"
+    ],
     [
      "waiting",
      "Music numbers for the All stats page are ready to merge",
@@ -705,11 +710,6 @@
      "working",
      "Hidden games are never mentioned by name. The last tests are running",
      "2026-12-28T15:51:51Z"
-    ],
-    [
-     "working",
-     "Fixing small mistakes nobody else has",
-     "2026-12-28T14:51:29Z"
     ]
    ]
   }
