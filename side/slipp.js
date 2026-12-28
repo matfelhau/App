@@ -24,7 +24,7 @@ function slippUnder(x){
 }
 // Datoen kilden sier nå. Har du skrevet din egen, blir den stående. Flyttes spillet, får du én beskjed.
 function slippFlytt(x,d){
-  if(x.e){x.sd=d;return}const f=x.d;if(nyDato(x,d)&&x.f===f&&x.d)varsle('slipp',{id:'slipp'+x.id+x.d,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']});
+  if(x.e){x.sd=d;return}const f=x.d;if(nyDato(x,d)&&x.f===f&&x.d){varselBorte(i=>i==='slipp'+x.id+f);varsle('slipp',{id:'slipp'+x.id+x.d,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']})}
 }
 let slippProvd=0;
 async function hentSlipp(){
@@ -74,14 +74,21 @@ async function hentGratis(){
   if(!own||playing()||Date.now()<gratisT)return;gratisT=Date.now()+6e5;const F=(GRATIS||[]).filter(gratisGjelder);let L,feil;try{const r=JSON.parse(await desk.fs.readFile('gratis:','utf8'));feil=Array.isArray(r.feil)?r.feil:[];L=gratisRens(r.l)}catch{if(GRATIS)GRATIS=F;return}
   L.push(...F.filter(x=>feil.includes(x.b)));const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;if(!feil.length)gratisT=Date.now()+216e5;gratisVarsel();if(ny)soft();
 }
+// De du verken har, har hentet eller har sagt nei til.
+const gratisLedige=L=>{const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene));return L.filter(x=>!H.has(x.id)&&!gratisNei(x)&&!E.has(likt(x.n)))};
+// En beskjed går bort når ingen av spillene i den er til å hente lenger. «until tomorrow» blir til «until today» dagen etter.
+function gratisRydd(){
+  if(!GRATIS||!loaded||demo)return;const L=gratisLedige(GRATIS.filter(gratisGjelder)),finn=id=>L.filter(x=>id.slice(6).split('+').includes(x.id));varselBorte(id=>/^gratis(epic|steam):/.test(id)&&!finn(id).length);
+  for(const v of store.varsler||[])if(/^gratis(epic|steam):[^+]+$/.test(v.id)&&v.T.endsWith(' is free'))varselTekst(v.id,`${gratisTil(finn(v.id)[0])}, yours to keep`);
+}
 // Nye gratisspill gir én beskjed. store.gratissett er det det alt er sagt fra om. Bare tall er fra kilden før 0.87.0, og da huskes lista på nytt. Første gang huskes lista bare, og et spill du har, nevnes ikke.
 function gratisVarsel(){
-  if(!GRATIS||!loaded||demo)return;const S=Array.isArray(store.gratissett)&&!store.gratissett.some(i=>/^\d+$/.test(i))?store.gratissett:null,N=GRATIS.filter(x=>!S?.includes(String(x.id)));if(S&&!N.length)return;
-  store.gratissett=[...(S||[]),...N.map(x=>String(x.id))].slice(-200);const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene)),V=S&&!(page==='spill'&&!sideNavn&&spillFane()==='ko')?N.filter(x=>!H.has(x.id)&&!gratisNei(x)&&!E.has(likt(x.n))):[];if(!V.length)return save();
-  varsle('gratis',{id:'gratis'+V[0].id,T:V.length>1?`${V.length} new free games`:`${V[0].n} is free`,s:V.length>1?ramse(V.length>3?[...V.slice(0,2).map(x=>x.n),`${V.length-2} more`]:V.map(x=>x.n)):`${gratisTil(V[0])}, yours to keep`,k:['Show','gratis']});save()
+  gratisRydd();if(!GRATIS||!loaded||demo)return;const S=Array.isArray(store.gratissett)&&!store.gratissett.some(i=>/^\d+$/.test(i))?store.gratissett:null,N=GRATIS.filter(x=>!S?.includes(String(x.id)));if(S&&!N.length)return;
+  store.gratissett=[...(S||[]),...N.map(x=>String(x.id))].slice(-200);const V=S&&!(page==='spill'&&!sideNavn&&spillFane()==='ko')?gratisLedige(N):[];if(!V.length)return save();
+  varsle('gratis',{id:'gratis'+V.map(x=>x.id).join('+'),T:V.length>1?`${V.length} new free games`:`${V[0].n} is free`,s:V.length>1?ramse(V.length>3?[...V.slice(0,2).map(x=>x.n),`${V.length-2} more`]:V.map(x=>x.n)):`${gratisTil(V[0])}, yours to keep`,k:['Show','gratis']});save()
 }
 // Lista hentes også når Up next er lukket, så sant du vil ha beskjeden.
-const gratisSjekk=()=>{const v=vValg('gratis');if((v.m||v.w)&&loaded&&!demo)hentGratis()};
+const gratisSjekk=()=>{const v=vValg('gratis');gratisRydd();if((v.m||v.w)&&loaded&&!demo)hentGratis()};
 const gratisTil=x=>{if(!x.d)return`On ${x.b}`;const k=until(x.d);return`On ${x.b} until ${k<=0?'today':k===1?'tomorrow':fmt(from(x.d),k<7?{weekday:'long'}:{day:'numeric',month:'long'})}`};
 function gratisFelt(){
   const AL=(demo?GRATISPROVE():GRATIS||[]).filter(gratisGjelder),A=AL.filter(x=>!gratisNei(x)),N=AL.filter(gratisNei);if(!AL.length)return'';const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene)),har=x=>H.has(x.id)||E.has(likt(x.n)),L=[...A].sort((a,b)=>har(a)-har(b)||rekke(a.d,b.d)),V=alleGratis?L:L.slice(0,4);

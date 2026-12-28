@@ -1,0 +1,61 @@
+name: Prøv byttet av motor på Windows
+# Hele veien fra gammel til ny Electron med ekte MAYA. Ingenting herfra gis ut: nøkkelen lages i kjøringen, og filene slettes etter en dag.
+on:
+  push:
+    branches: ['claude/project-thread-h4btm9']
+    paths: ['program/motorbytte/**', '.github/workflows/motorbytte-test.yml']
+permissions: { contents: read }
+concurrency: { group: motorbytte, cancel-in-progress: true }
+env:
+  GAMMEL: 07690cd0
+  NY: 7284b066
+  FRA: 45.8.1
+  TIL: 45.8.2
+jobs:
+  bygg:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: { path: p }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Hent den gamle og den nye koden
+        shell: bash
+        run: |
+          git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" gml
+          cp -r gml ny
+          git -C gml checkout -q $GAMMEL
+          git -C ny checkout -q $NY
+      - run: node p/program/motorbytte/bygg.js gml ny ut
+      - uses: actions/upload-artifact@v4
+        with: { name: motorbytte, path: ut, retention-days: 1, compression-level: 0, if-no-files-found: error }
+  prove:
+    needs: bygg
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { del: [vanlig, synlig, nett, spill, disk, laast, strom, svikt] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: motorbytte, path: ut }
+      - name: La maskinen svare selv i stedet for GitHub, Steam og Torn, og lag et liksom-spill
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $c=New-SelfSignedCertificate -DnsName github.com,raw.githubusercontent.com,api.steampowered.com,api.torn.com -CertStoreLocation Cert:\LocalMachine\My -NotAfter (Get-Date).AddDays(2)
+          $f="$env:RUNNER_TEMP\prove.pfx"; Export-PfxCertificate $c -FilePath $f -Password (ConvertTo-SecureString prove -AsPlainText -Force) | Out-Null
+          Import-PfxCertificate $f -CertStoreLocation Cert:\LocalMachine\Root -Password (ConvertTo-SecureString prove -AsPlainText -Force) | Out-Null
+          "PFX=$f" >> $env:GITHUB_ENV
+          Add-Type -OutputAssembly "$env:RUNNER_TEMP\cs2.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+          Copy-Item "$env:windir\System32\drivers\etc\hosts" "$env:RUNNER_TEMP\hosts"
+          Add-Content "$env:windir\System32\drivers\etc\hosts" "`r`n127.0.0.1 github.com`r`n127.0.0.1 raw.githubusercontent.com`r`n127.0.0.1 api.steampowered.com`r`n127.0.0.1 api.torn.com"
+          ipconfig /flushdns | Out-Null
+      - run: node program/motorbytte/prove.js ut ${{ matrix.del }}
+      - name: Vertsnavnene tilbake
+        if: always()
+        shell: powershell
+        run: Copy-Item "$env:RUNNER_TEMP\hosts" "$env:windir\System32\drivers\etc\hosts" -Force

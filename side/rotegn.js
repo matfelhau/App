@@ -8,7 +8,18 @@ async function roMaling(){
   roGammel=true;medBuf(roligSjekk);if(roSpor)return;roSpor=true;const v=await desk.fs.readFile('synlig:','utf8').catch(()=>'1');roSpor=false;
   if(roGammel&&v!=='0'&&(v==='2'||!playing()||Date.now()-roT>=ROSPILL))roTegn();
 }
-addEventListener('blur',()=>{roFramme=false;roT=Date.now()});addEventListener('focus',()=>{roFramme=true;if(roGammel)roTegn()});
+// Også når målingen er av. Etter venting kan noen ha tegnet eller begynt å skrive.
+const roNyDag=()=>roDag&&roDag!==key(Date.now());
+async function roDato(){
+  const vent=()=>!roNyDag()||document.hidden||$('dlg').open||document.activeElement?.matches('input,textarea,select,[contenteditable]');
+  if(vent())return;
+  if(own&&(!roFramme||!document.hasFocus())){
+    const v=await desk.fs.readFile('synlig:','utf8').catch(()=>'0');
+    if(v==='0'||vent())return;
+  }
+  const r=faRuller(),y=r.scrollTop;roTegn();r.scrollTop=y
+}
+addEventListener('blur',()=>{roFramme=false;roT=Date.now()});addEventListener('focus',()=>{roFramme=true;if(roNyDag())roDato();else if(roGammel)roTegn()});
 // Game Market regnes først når siden har vært framme i to sekunder, så oppstarten slipper å vente på det.
 let roStart=0;
 function roKlar(){if(!own||demo||!loaded)return true;if(!roStart){roStart=performance.now();setTimeout(()=>medBuf(roligSjekk),2100)}return performance.now()-roStart>=2e3}

@@ -2,7 +2,7 @@
 // Siden kjenner bare id-en økta har i listen (c eller x, og de tolv siste tegnene). Hele id-en og mappen leser core.js selv, og de kommer aldri hit.
 // store.aistille=[prosjekter det ikke skal sies fra om]. store.aistopp=[{id, w: prosjektet, t: når, m: minutter, sp: under et spill}] er øktene i raden under bjella, nyeste først.
 const AISTOPPET=3e5,AIFERSK=18e5,AIMINST=3,aiProg=id=>id[0]==='x'?'Codex':'Claude Code',aiW=w=>w||'No folder';
-let aiMelding=null;const aiSagt=new Map; // når økta sist skrev. De som er for gamle til å meldes, glemmes.
+let aiMelding=null;const aiSagt=new Map;let aiSpurt0=0,aiVaaken=0; // når økta sist skrev. De som er for gamle til å meldes, glemmes.
 // Det kan bare ta en stund å åpne vinduet første gang, så et nytt trykk imens gjør ingenting.
 let aiVent=false;
 async function aiGjor(id,hva,velg){
@@ -36,11 +36,15 @@ function aiSiste(id,t){
   if(L.length===2&&L[0]<2){k=key(+from(k)-36e5);L=store.days[k]?.akt?.[id];if(L?.length&&L.at(-1)>86390)m+=L.at(-1)-L.at(-2)}return m/60;
 }
 // Kalles hver gang listen over økter kommer. MAYA ser bare at loggen har stått stille i fem minutter, så ordet er «stopped», ikke «finished».
+// Listen kommer hvert halve minutt. Er det lenge siden sist, har PC-en sovet, og da får øktene fem minutter på seg til å skrive igjen.
+// Hva det er sagt fra om, ligger også i varselMinne, så en omstart ikke gir det samme varselet en gang til.
 function aiSjekk(nå=Date.now()){
+  if(aiSpurt0&&Math.abs(nå-aiSpurt0)>18e4)aiVaaken=nå;aiSpurt0=nå;const hviler=aiVaaken&&Math.abs(nå-aiVaaken)<AISTOPPET;if(!aiSagt.size)for(const[k,t]of Object.entries(obj2(store.varselMinne?.ai)))if(Number.isFinite(t))aiSagt.set(k,t);
   const L=Array.isArray(store.aistopp)?store.aistopp:[],igjen=L.filter(s=>!ais.some(x=>x.a+x.id===s.id&&x.t>s.t));let N=[];for(const[k,t]of aiSagt)if(nå-t>AIFERSK)aiSagt.delete(k);
   for(const x of ais){
-    const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||auHar(id)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.set(nr,x.t);
+    const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(hviler||q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||auHar(id)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.set(nr,x.t);
     if(m<AIMINST||(store.aistille||[]).includes(x.w||''))continue;N.push({id,w:x.w||'',t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
+  if(N.length)store.varselMinne={...store.varselMinne,ai:Object.fromEntries(aiSagt)};
   if(!N.length){if(igjen.length<L.length)aiRad(igjen);return}
   // En rad du har lest, begynner på nytt. Ellers samles øktene i den samme raden.
   const ulest=(store.varsler||[]).some(v=>v.id==='ai'&&!v.l);aiRad([...N,...(ulest?igjen:[])].sort((a,b)=>b.t-a.t).slice(0,20),1);
