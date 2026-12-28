@@ -6,7 +6,10 @@ const GM={
   MIN:120,EKSTRA:.25,       // en vanlig uke er minst to timer. Mer enn det gir en fjerdedel, opp til det dobbelte, og så ingenting mer den uken
   VANE:2,HALV:30,           // en uke teller aldri mer enn det dobbelte når det vanlige regnes ut. Halveringstiden er 30 dager
   UTB:.0025,UTBTILL:.0075,  // utbytte per uke: 0,25 % på alt, og opptil 0,75 % til når du spilte det like mye som vanlig
-  UTBKL:6,UTBMIN:20};       // det kommer mandag kl. 06:00. Et spill du nesten aldri spiller, må ha 20 minutter for hele tillegget
+  UTBKL:6,UTBMIN:20,       // det kommer mandag kl. 06:00. Et spill du nesten aldri spiller, må ha 20 minutter for hele tillegget
+  // Firmaet (firma.js). Nivå 1 av en bedrift koster 1000, og hvert nivå 1,6 ganger det forrige. Uken gir 2,5 % av alt den har kostet når du spiller spillet som vanlig, og 0,5 % når du ikke spiller det. Mer spilling gir aldri mer.
+  FI:{PRIS:1000,VEKST:1.6,MAKS:10,UKE:.025,STILLE:.005,SALG:.5, // halvparten tilbake når du selger
+    HK:[0,3000,6000,12000,24000],TOMT:[2,3,5,7,9],FOLK:[1,2,3,3,3],LONN:.005}}; // hovedkontoret: prisen, tomtene og plassen til folk på hvert nivå. Lønnen er 0,5 % av beløpet i uken
 const myPaa=k=>typeof store.mynt?.d==='string'&&k>store.mynt.d;
 // Full verdi til en vanlig uke, en fjerdedel til det dobbelte. Den samme regelen gjelder for coins og kurs.
 const myTell=(x,U)=>Math.min(x,U)+GM.EKSTRA*Math.max(0,Math.min(x-U,U));

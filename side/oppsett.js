@@ -20,7 +20,7 @@ function kortDel(){
 // Det du når snart, med samme utregning som siden Coming up.
 function snartDel(){
   const L=milepaeler(),D=(L||[]).filter(x=>x.dager!==null),V=D.slice(0,3),ute=D.find(x=>x.slipp&&x.dager<=60);if(ute&&!V.includes(ute))V[2]=ute;if(!V.length)return`<section>${hdr('Coming up','')}${empty(L?'Play a few games, and this shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`;
-  return`<section>${hdr('Coming up','At the pace of the last 4 weeks','<a class="bt" href="#snart">Show all</a>')}<div class="snd">${V.map(x=>`<div>${milIko(x)}<div><b class="el" title="${esc(x.T)}">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${milNår(x)}</span></div></div>`).join('')}</div></section>`;
+  return`<section>${hdr('Coming up','','<a class="bt" href="#snart">Show all</a>')}<div class="snd">${V.map(x=>`<div>${milIko(x)}<div><b class="el" title="${esc(x.T)}">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${milNår(x)}</span></div></div>`).join('')}</div></section>`;
 }
 // Spill du har, men aldri har åpnet. De nyeste i biblioteket først.
 const nyeSpill=()=>BIB.length?synlige().filter(x=>x.s==='ok'&&x.min<1&&!kjorer(x)):[];
