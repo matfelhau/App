@@ -1,12 +1,13 @@
 /* ---------- Hendelser ---------- */
 function drop(list,id,what){const i=store[list].findIndex(x=>x.id===id);if(i<0)return;const x=store[list].splice(i,1)[0];undone=()=>store[list].splice(i,0,x);save();draw();say(`Deleted ${what}.`,true)}
 const DO={
+  bosslag:bossLagvalg,bosskort:bossVisKort,
   update:()=>own?.apply(),news:()=>box(`New in ${esc(own.version)}`,nyheter(own.news)+'<p class="vlk"><button class="bt" data-do="vlapne">All versions</button></p>'),
   check:async()=>{say('Checking for a new version …');try{const v=await own.check();if(v)fresher(v);say(v?`${v} is ready.`:'You have the latest version.')}catch(e){say('Couldn’t check for a new version: '+grunn(e))}},
   theme:velgTema,
   types:typene,
   export:async()=>{try{if(!await save())return say('Couldn’t save the copy. The file is locked or the disk is full.');await desk.fs.copyFile(FILE,'nedlastinger:');say('The copy is in Downloads.')}catch(e){say('Couldn’t save the copy: '+grunn(e))}},
-  wipe:()=>{bekreft('Delete everything tracked?','All game time, PC time, sessions, finished games, Gacha, Spending and Arcade will be gone, including your Steam key, names and hearts on pictures, and the backups the app has made. Pictures you have hidden stay hidden, and clips and recordings stay on the disk. This can’t be undone. Files from the old versions in Claude are left alone.','Delete all','wipeyes');slettDiskValg()},
+  wipe:()=>slettAltSkjema(),
   wipeyes:async()=>{const dk=$('wdk')?.checked,D=kopidisker();$('dlg').close();eideGlem();artGlem();const før=store;store=tomStore(store);undone=null;slettet=null;cur=null;last=0;if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}oqSangBort();tomVinduet();try{await laLestSlett();await desk.fs.writeFile('slett-kopier:','');if(own){await desk.fs.writeFile('steamnokkel:','');await tnGlem();await desk.fs.writeFile('aimapper:','');aiSendt='';await prNullstill();await mcGlem()}harNokkel=prPaa=false;if(!dk||await slettDisk(D))say('Everything tracked has been deleted.')}catch(e){say('The backups weren’t deleted: '+grunn(e))}draw()},
   lisenser:()=>{$('dlg').innerHTML=`<div class="f"><h2>Licences</h2><textarea class="in lg lisens" aria-label="Licences" autofocus readonly>${esc($('lisenser').textContent.trim())}</textarea>${kryss}</div>`;$('dlg').showModal();$('dlg').querySelector('textarea').setSelectionRange(0,0)},
   logg:()=>{$('dlg').innerHTML=`<div class="f"><h2>Error log</h2><p class="m">Stored only here. Copy the text if you want to send it to whoever makes the app.</p><textarea class="in lg" autofocus readonly>${esc(LOGG.join('\n'))}</textarea>${kryss}<div class="end"><button class="bt bk" data-do="logkopi">Copy</button></div></div>`;$('dlg').showModal()},

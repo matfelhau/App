@@ -26,7 +26,7 @@ async function lesHjelp(feil=''){
 // En dag må ha minutter for hvert program og 24 timer, ellers stopper både tegningen og målingen. Mangler det noe, hentes dagen fra kopien, eller timene regnes ut på nytt fra det hvert program har.
 const erObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),helMin=v=>Number.isFinite(v)&&v>-1,helTall=o=>erObj(o)&&Object.values(o).every(helMin),helTimer=h=>Array.isArray(h)&&h.length===24&&h.every(Number.isFinite),helTid=o=>helTall(o)||Array.isArray(o)&&o.every(v=>v==null||helMin(v)),helKart=t=>erObj(t)&&Object.values(t).every(helTid),helDag=x=>erObj(x)&&helTall(x.a)&&helTimer(x.h)&&(x.t===undefined||helKart(x.t))&&(x.ai===undefined||Array.isArray(x.ai));
 function reddDager(D,K={}){
-  for(const k of Object.keys(D)){const x=D[k],g=helDag(K[k])?K[k]:null;if(helDag(x))continue;if(!erObj(x)){if(g)D[k]=g;else delete D[k];continue}
+  for(const k of Object.keys(D)){const x=D[k],g=helDag(K[k])?K[k]:null;if(helDag(x))continue;if(!erObj(x)){if(g){D[k]=structuredClone(g);if(g.ly!==undefined)D[k].ly=null}else delete D[k];continue}
     if(!erObj(x.a))x.a=g?{...g.a}:{};for(const n in x.a)if(!helMin(x.a[n])){if(helMin(g?.a[n]))x.a[n]=g.a[n];else delete x.a[n]}
     if(!helTimer(x.h)){const T=erObj(x.t)?Object.values(x.t).filter(erObj):[];x.h=g?[...g.h]:Array.from({length:24},(_,i)=>add(T.map(o=>Number.isFinite(o[i])?o[i]:0)))}
     // Kartet over timene per program og listen over AI-økter er ekstra. Det skadde hentes fra kopien, ellers går bare det bort.
@@ -48,15 +48,108 @@ function helBiter(L){
   for(let i=0;i<L.length;i+=2)if(!loggTall(L[i])||!loggTall(L[i+1])||L[i+1]<L[i])return false;
   return true;
 }
-const loggFelt={f:helBiter,akt:helBiter,mic:loggTall,
+const loggListe=n=>v=>Array.isArray(v)&&v.length===n&&v.every(loggTall),loggTre=loggListe(3),loggFem=loggListe(5),loggAatte=loggListe(8);
+const loggTime=(v,k)=>/^(1?\d|2[0-3])$/.test(k)&&loggTall(v);
+const loggFelt={f:helBiter,akt:helBiter,mic:loggTall,cam:loggTall,v:loggTall,mt:loggTall,mp:loggTall,
+  l:v=>Array.isArray(v)&&v.length===7&&v.every(Number.isFinite),
+  ak:v=>Array.isArray(v)&&v.length===4&&['c','x'].includes(v[0])&&typeof v[1]==='string'&&Number.isFinite(v[2])&&v[2]>0&&Number.isFinite(v[3])&&v[3]>0,
+  kl:v=>Array.isArray(v)&&v.length===5&&v.slice(0,4).every(loggTall)&&Array.isArray(v[4])&&v[4].every(loggTall),
+  my:(v,k)=>k==='s'?erObj(v)&&Object.values(v).every(loggTall):/^[anqk]$/.test(k)&&loggTall(v),
+  ax:loggListe(6),aj:v=>Array.isArray(v)&&loggAatte(v[0])&&erObj(v[1])&&Object.values(v[1]).every(loggTall)&&erObj(v[2])&&Object.values(v[2]).every(loggTre),
+  bt:loggTime,lh:(v,k)=>loggTime(0,k)&&loggFem(v),sv:(v,k)=>/^[cx]\|/.test(k)&&loggTre(v),
   px:(v,k)=>k==='r'?Array.isArray(v)&&typeof v[0]==='string'&&loggTall(v[1]):/^[bwcgmoudst]$/.test(k)&&loggTall(v),
   fs:L=>Array.isArray(L)&&L.length===5&&L.every(v=>Number.isFinite(v)&&v>=-1)&&L[0]>=0&&L[1]>0,
   o:v=>erObj(v)&&Object.values(v).every(loggTall)};
+// Manglende felt er gyldige i gamle filer og etter sletting. Bare skadde felt kan fylles fra kopien.
+const helTf=loggListe(2),helEnergi=loggListe(2),helHake=(v,k)=>/^\d{4}-\d\d-\d\d$/.test(k)&&[0,1,2].includes(v);
+function helHistorikk(x){
+  if(!erObj(x))return true; // selve raden kontrolleres i helGacha
+  for(const f of ['hd','hu'])if(x[f]!==undefined){
+    if(!erObj(x[f]))return false;
+    for(const k in x[f])if(!helHake(x[f][k],k))return false;
+  }
+  return x.he===undefined||Array.isArray(x.he)&&x.he.every(helEnergi);
+}
+function reddHistorikk(d,K){
+  if(!Array.isArray(d.gacha))return;
+  for(const x of d.gacha){
+    if(helHistorikk(x))continue;
+    const B=Array.isArray(K?.gacha)?K.gacha.find(y=>y?.n===x.n):null;
+    for(const f of ['hd','hu'])if(x[f]!==undefined){
+      const M=erObj(x[f])?x[f]:{},kilde=erObj(B?.[f])?B[f]:{};
+      for(const k of Object.keys(erObj(x[f])?M:kilde)){
+        if(helHake(M[k],k))continue;
+        if(helHake(kilde[k],k))M[k]=kilde[k];else delete M[k];
+      }
+      x[f]=M;
+    }
+    if(x.he!==undefined){
+      const b=Array.isArray(B?.he)?B.he.filter(helEnergi):[];
+      x.he=Array.isArray(x.he)?x.he.flatMap((r,i)=>{
+        if(helEnergi(r))return [r];
+        const y=Array.isArray(r)&&loggTall(r[0])?b.find(z=>z[0]===r[0]):b[i];
+        return y?[[...y]]:[];
+      }):structuredClone(b);
+    }
+  }
+}
+// ly er tripler i døgnet, mu er par i økta. Den gamle sangtabellen hadde ikke app. Det var Spotify.
+const loggSang=x=>Array.isArray(x)&&typeof x[0]==='string'&&!!x[0]&&typeof x[1]==='string';
+const helLytt=(L,i,S,n)=>Number.isInteger(L[i])&&L[i]>=0&&loggSang(S?.[L[i]])&&loggTall(L[i+1])&&(n===2||L[i+1]<9e4&&loggTall(L[i+2])&&L[i+2]<36e3);
+function helSpor(L,S,n){
+  if(L===undefined)return true;
+  if(!Array.isArray(L)||L.length%n)return false;
+  for(let i=0;i<L.length;i+=n)if(!helLytt(L,i,S,n))return false;
+  return true;
+}
+const loggId=x=>JSON.stringify([x[0],x[1],x[4]||'Spotify']);
+function reddSpor(d,K){
+  // Registrer bare entydige treff. Numrene i kopien kan peke på helt andre sanger nå.
+  const kart={};
+  function flytt(f,i){
+    const x=K?.[f]?.[i];if(!loggSang(x))return;
+    if(!kart[f]){
+      const M=kart[f]=new Map;
+      if(Array.isArray(d[f]))d[f].forEach((y,j)=>{if(loggSang(y)){const k=loggId(y);M.set(k,M.has(k)?null:j)}});
+    }
+    return kart[f].get(loggId(x));
+  }
+  function rett(x,y,f,tab,n){
+    const L=x[f],S=d[tab];if(helSpor(L,S,n))return;
+    const B=Array.isArray(y?.[f])?y[f]:[],M=[];
+    const rad=Array.isArray(L);
+    for(let i=0;i<(rad?L:B).length;i+=n){
+      if(rad&&helLytt(L,i,S,n)){M.push(...L.slice(i,i+n));continue}
+      if(!helLytt(B,i,K?.[tab],n))continue;
+      const j=flytt(tab,B[i]);if(j==null)continue;
+      // Et friskt navn eller tidspunkt som avviker, er en nyere rad, ikke raden fra kopien.
+      if(rad&&(loggSang(S?.[L[i]])&&L[i]!==j||loggTall(L[i+1])&&L[i+1]!==B[i+1]))continue;
+      M.push(j,...B.slice(i+1,i+n));
+    }
+    if(M.length)x[f]=M;else delete x[f];
+  }
+  for(const k in d.days)rett(d.days[k],K?.days?.[k],'ly','lytt',3);
+  if(!Array.isArray(d.sess))return;
+  const id=x=>JSON.stringify([x.n,x.s,x.e]);let Y;
+  for(const x of d.sess)if(erObj(x)&&!helSpor(x.mu,d.sanger,2)){
+    if(!Y){
+      Y=new Map;
+      if(Array.isArray(K?.sess))for(const y of K.sess)if(helOkt(y)){const k=id(y);Y.set(k,Y.has(k)?null:y)}
+    }
+    rett(x,Y.get(id(x)),'mu','sanger',2);
+  }
+}
 function helLogg(d){
+  if(Array.isArray(d.gacha)&&!d.gacha.every(helHistorikk))return false;
+  if(Array.isArray(d.sess)&&!d.sess.every(x=>helSpor(x.mu,d.sanger,2)))return false;
   if(d.pc!==undefined&&(!Array.isArray(d.pc)||!d.pc.every(helPc)))return false;
-  for(const k in d.days)for(const f in loggFelt){
-    const M=d.days[k]?.[f];if(M===undefined)continue;if(!erObj(M))return false;
-    for(const n in M)if(!loggFelt[f](M[n],n))return false;
+  for(const k in d.days){
+    const x=d.days[k];
+    if(x.mus!==undefined&&!loggTall(x.mus)||x.tf!==undefined&&!helTf(x.tf)||!helSpor(x.ly,d.lytt,3))return false;
+    for(const f in loggFelt){
+      const M=x[f];if(M===undefined)continue;if(!erObj(M))return false;
+      for(const n in M)if(!loggFelt[f](M[n],n))return false;
+    }
   }
   return true;
 }
@@ -80,14 +173,21 @@ function reddLogg(d,K){
     for(const n of Object.keys(M)){
       if(ok(M[n],n))continue;
       const b=has(B,n)?B[n]:undefined;
-      if(f==='o'&&erObj(M[n]))M[n]=rett(M[n],b,loggTall);
+      if((f==='o'||f==='my'&&n==='s')&&erObj(M[n]))M[n]=rett(M[n],b,loggTall);
       else if((f==='f'||f==='akt')&&Array.isArray(M[n])&&M[n].length)M[n]=reddBiter(M[n],b,true).flat();
       else if(ok(b,n))M[n]=structuredClone(b);
       if(!ok(M[n],n))delete M[n];
     }
     return M;
   }
-  for(const [k,x]of Object.entries(d.days))for(const f in loggFelt)if(x[f]!==undefined)x[f]=rett(x[f],K?.days?.[k]?.[f],loggFelt[f],f);
+  for(const [k,x]of Object.entries(d.days)){
+    const B=K?.days?.[k];
+    for(const f in loggFelt)if(x[f]!==undefined)x[f]=rett(x[f],B?.[f],loggFelt[f],f);
+    for(const [f,ok]of [['mus',loggTall],['tf',helTf]])if(x[f]!==undefined&&!ok(x[f])){
+      if(ok(B?.[f]))x[f]=structuredClone(B[f]);else delete x[f];
+    }
+  }
+  reddHistorikk(d,K);
 }
 const helFil=d=>helApps(d)&&Object.values(d.days).every(helDag)&&(d.sess===undefined||Array.isArray(d.sess)&&d.sess.every(helOkt))&&helLogg(d)&&helPenger(d)&&helGacha(d)&&helMus(d);
 // y er den samme økta i kopien. Den brukes bare når den slutter likt, for den kan være tatt mens økta fortsatt gikk. Pausene som er hele, blir stående og telles ikke som spilletid.
@@ -98,9 +198,11 @@ function reddOkt(x,y){
   if(!helE())x.e=lik?lik.e:helM()?x.s+x.m*6e4+borte:NaN;if(!helM())x.m=lik?lik.m:Math.max(0,(x.e-x.s-borte)/6e4);if(!alle){if(lik?.b)x.b=lik.b.map(p=>[...p]);else delete x.b}
 }
 function reddOkter(d,K){
-  if(d.sess===undefined)return;const k=Array.isArray(K?.sess)?K.sess.filter(helOkt):[];if(!Array.isArray(d.sess)){d.sess=k;return}
+  // Ved en hel økt fra kopien må også friske sangnumre knyttes til hovedfilens tabell.
+  const hent=x=>x.mu===undefined?{...x}:{...x,mu:null};
+  if(d.sess===undefined)return;const k=Array.isArray(K?.sess)?K.sess.filter(helOkt):[];if(!Array.isArray(d.sess)){d.sess=k.map(hent);return}
   const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
-  if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
+  if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte).map(hent));d.sess=L.sort((a,b)=>a.s-b.s);
 }
 // Kopien kan selv være skadet. Ved ukjent form beholder vi både lister, kart og tilsiktet null.
 const feltForm=v=>Array.isArray(v)?'L':erObj(v)?'O':'';
@@ -123,7 +225,7 @@ async function load(){
   let d=t===null?null:tolk(t),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
   if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
-  if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
+  if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
   else if(d)await kopier(d);
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
@@ -132,7 +234,7 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];s.links=s.links.filter(l=>l&&typeof l.u==='string'&&typeof l.n==='string').map(l=>typeof l.g==='string'&&l.id?l:{...l,id:l.id||uid(),g:typeof l.g==='string'?l.g:''});if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
-  renskAibort(s);if(s.skyteam!==undefined&&typeof s.skyteam!=='boolean')delete s.skyteam;if(s.dagfest!==undefined&&(typeof s.dagfest!=='string'||!s.dagfest))delete s.dagfest;renskNavn(s);renskTorn(s);renskStrom(s);renskPenger(s);renskGacha(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskMynt(s);renskUtf(s);renskNxt(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskLister(s);renskMusbild(s);renskSjanger(s);renskOpptak(s);renskKort(s);renskKortMer(s);
+  renskAibort(s);if(s.skyteam!==undefined&&typeof s.skyteam!=='boolean')delete s.skyteam;if(s.dagfest!==undefined&&(typeof s.dagfest!=='string'||!s.dagfest))delete s.dagfest;renskNavn(s);renskTorn(s);renskStrom(s);renskPenger(s);renskGacha(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskMynt(s);renskUtf(s);renskBoss(s);renskNxt(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskLister(s);renskMusbild(s);renskSjanger(s);renskOpptak(s);renskKort(s);renskKortMer(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   // Et kjent spill som ble målt under navnet på programfilen før MAYA kjente det igjen, får tiden sin på det riktige navnet.
   for(const g of Object.keys(s.apps)){const a=s.apps[g],n=has(GAMES,g.toLowerCase())?GAMES[g.toLowerCase()]:'';if(a?.c==='Annet'&&!a.u&&n&&n!==g){flyttSpill(s,g,n);if(s.apps[n]&&!s.apps[n].u)s.apps[n].c='Spill'}}
