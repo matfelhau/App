@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:03:59Z",
+ "updated": "2026-12-28T21:04:04Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.134.0",
-   "updated": "2026-12-28T21:03:58Z",
-   "version": "0.134.0",
+   "status": "working",
+   "doing": "Trying 0.135.0 on Windows",
+   "updated": "2026-12-28T21:04:04Z",
+   "version": "0.135.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.134.0",
+     "2026-12-28T21:03:58Z"
+    ],
     [
      "working",
      "Trying 0.134.0 with Spotify in the background",
@@ -172,11 +177,6 @@
      "working",
      "Testing 0.130.0 while Windows finishes 0.129.0",
      "2026-12-28T19:33:06Z"
-    ],
-    [
-     "working",
-     "Testing 0.129.0 on Windows, with the big statistics page",
-     "2026-12-28T19:20:04Z"
     ]
    ]
   },
