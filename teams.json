@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:54:34Z",
+ "updated": "2026-12-28T20:56:15Z",
  "teams": [
   {
    "id": "development",
@@ -539,7 +539,16 @@
      "New Clips overview is ready, checking the storage changes on Windows",
      "2026-12-28T15:24:53Z"
     ]
-   ]
+   ],
+   "asks": [
+    {
+     "k": "answer",
+     "t": "Battle stats from recordings",
+     "s": "Yes or no to the sketch in the project chat",
+     "at": "2026-12-28T20:56:14Z"
+    }
+   ],
+   "asked": "2026-12-28T20:56:14Z"
   },
   {
    "id": "pc-time",
@@ -599,7 +608,17 @@
      "Handing over the new notifications and two AI project features for testing",
      "2026-12-28T15:13:45Z"
     ]
-   ]
+   ],
+   "asks": [
+    {
+     "k": "try",
+     "t": "Your own numbers next to the logo",
+     "s": "Check that they are right, and pick the ones you want",
+     "p": "oversikt",
+     "at": "2026-12-28T20:56:14Z"
+    }
+   ],
+   "asked": "2026-12-28T20:56:14Z"
   },
   {
    "id": "codex",
