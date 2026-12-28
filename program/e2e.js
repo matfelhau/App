@@ -153,5 +153,5 @@ const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep 
  try{execSync(`kill ${pid().join(' ')}`)}catch{}await until(()=>!pid().length);
  // slette alt
  a=await start();p=await page(a);await until(async()=>(await p.textContent('#stat'))==='Counter-Strike 2');await p.evaluate(()=>location.hash='innstillinger');await wait(300);await p.click('[data-do=slettnoe]');await p.check('#sla');await p.click('#slk');await p.click('[data-do=close]');ok('avbryt sletter ingenting',J(D+'app/data.json').days['2026-12-25'].a.Valheim===90);
- await p.click('[data-do=slettnoe]');await p.check('#sla');await p.click('#slk');await p.click('[data-do=wipeyes]');ok('alt er slettet, også kopier',await until(()=>!J(D+'app/data.json').days['2026-12-25']&&!fs.readdirSync(D+'app').some(n=>/^data-/.test(n))),fs.readdirSync(D+'app'));
+ await p.click('[data-do=slettnoe]');await p.check('#sla');await p.click('#slk');await p.check('#wok');await p.click('[data-do=wipeyes]');ok('alt er slettet, også kopier',await until(()=>!J(D+'app/data.json').days['2026-12-25']&&!fs.readdirSync(D+'app').some(n=>/^data-/.test(n))),fs.readdirSync(D+'app'));
  try{execSync(`kill ${pid().join(' ')}`)}catch{}srv.close();console.log(f,'feil');process.exit(f?1:0)})().catch(e=>{console.error(e);process.exit(1)});
