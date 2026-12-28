@@ -154,7 +154,8 @@ async function ksNeste(){
       }catch(e){if(!kan())return;if(ute)dkS(sted).feil=grunn(e);else kopiFeil=grunn(e);svar='feil'}
     }
     if(!kan())return;
-    if(svar==='feil')r.igjen.set(n,Date.now()+120000);
+    // De andre stedene har sin egen ventetid i windows.js, så en disk som er koblet fra, ikke prøves hele tiden.
+    if(svar==='feil'&&!ute)r.igjen.set(n,Date.now()+120000);
     if(!r.igjen.size&&st.kopisjekk.svar==='feil'&&svar==='laget'){st.kopisjekk.svar=svar;dirty=true}
     if(svar==='grunnlag')kopiFeil='The current file couldn’t be checked.';
     if(svar==='mer'&&x.mangler){
