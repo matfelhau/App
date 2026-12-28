@@ -20,7 +20,7 @@ function steamBildet(k,id,slag=''){return bilde(k,async()=>{
   try{const u=await desk.fs.readFile(`steambilde:${id}${slag}`);if(u)return u;if(!/^\d{1,10}$/.test(id))return senere();if(playing()){setTimeout(()=>BIL.delete(k),6e4);return''}return await desk.fs.readFile(`varebilde:${id}${slag}`)||senere()}catch{return senere()}})}
 function spillBilde(x){
   if(!own||skjultX(x))return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||epicBilde(x)||bhSkjerm(x);
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||epicBilde(x)||bhSkjerm(x)||appBilde(x);
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
@@ -51,6 +51,7 @@ function spillKnapp(x,stor=false){
   if(steamId(x)&&(!x.v?.d||info?.disks?.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))))return b('installer',ic('download')+'Install',`aria-label="Install ${esc(visX(x))} from Steam"`);if(x.s!=='ok')return ro(x.s==='venter'?'Not ready':x.s==='borte'&&info?.disks?.length&&!info.disks.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))?'Drive not connected':'Not installed');
   const t=START.get(x.id),s=t?(Date.now()-t)/1e3:1e9;if(kjorer(x)){if(START.delete(x.id))stFerdig.set(x.id,Date.now());return ro('Running')}
   if(H){if(s<5)return b('spillstart','Opening','disabled');return b('spillstart',stor?'Open HoYoPlay':ic('play')+'Play',`aria-label="Open HoYoPlay for ${esc(visX(x))}" title="Opens HoYoPlay, where you start the game"`)}
+  if(x.v&&!x.v.b&&!x.v.u&&!startKommando(x.v))return''; // lagt til for hånd eller funnet på navnet, uten noe å starte
   if(s<(child?30:10))return b('spillstart','Starting','disabled');
   if(child&&s<120&&has(HJEM,x.v.b)&&start.some(a=>HJEM[x.v.b].test(a.n)))return b('butikk',`Check ${x.v.b}`,`title="Still starting. ${x.v.b} may be updating the game, or Windows may be asking for permission."`);
   return b('spillstart',ic('play')+'Play',`aria-label="Play ${esc(visX(x))}"`);
@@ -72,7 +73,7 @@ const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')
 function startSpill(x,e=x.v){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${visX(x)} would start now.`);
   if(START.has(x.id)&&Date.now()-START.get(x.id)<(e.b==='HoYoPlay'?5e3:child?3e4:1e4))return;
-  const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`);
+  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);launch({n:x.n,u:e.u});return draw()}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`);
   startetHer(x);START.set(x.id,Date.now());setTimeout(soft,e.b==='HoYoPlay'?5100:child?30100:10100);
   desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);soft()});draw();
 }
@@ -96,7 +97,7 @@ function menyValg(x,rad=[]){
     ...(x.min>=1?[['trending-up','See its stats',()=>{location.hash=sideAdr(sideFor(x))},{g:'aapne',k:'Its page'}]]:[]),...(målt?[['layers','Open its card',()=>VDO.tilkort(x.m),{g:'aapne',k:'Its card'}]]:[]),...(målt&&store.sess.some(s=>s.n===x.m)?[['history','See its sessions',()=>BDO.spillokt(x.id),{g:'aapne',k:'Its sessions'}]]:[]),
     ...((x.k.length||x.m)&&!rad.length?[festPlass(x)>=0?['pin','Unpin',()=>losne(x)]:['pin','Pin it first in Library',()=>{fest(x);say(`${visX(x)} is pinned in Library.`)}]]:[]),
     ...(x.k.length||x.m?[['layers','Shelf',()=>{hyMeny(x,smSist.left,smSist.top)},{g:'plan',h:hyFor(x).map(h=>h.n).join(', ')}]]:[]),iKo(x)>=0?['list','Remove from your queue',()=>utAvKo(x),{g:'plan'}]:['list','Add to your queue',()=>leggIKo(x.n),{g:'plan'}],iAlltid(x)>=0?['infinity','Take out of Always playing',()=>alltidUt(x),{g:'plan'}]:['infinity','Always playing',()=>alltidInn(x),{g:'plan'}],['trophy','Mark as finished',()=>ferdigSkjema(x.n)],
-    ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x),{g:'aapne',k:'Game folder'}]]:[]),['image','Picture and colour',()=>bvVindu(x.id)],...(x.s==='ok'?[['plus','Create shortcut',()=>lsMeny(x),{g:'aapne'}]]:[]),...(vsAv(x.m||x.n)?[['bell','Turn its messages back on',()=>vsSlaaPaa(x.m||x.n)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(navnEkte(x.m||x.n))]];
+    ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x),{g:'aapne',k:'Game folder'}]]:[]),['image','Picture and colour',()=>bvVindu(x.id)],...(x.s==='ok'?[['plus','Create shortcut',()=>lsMeny(x),{g:'aapne'}]]:[]),...(vsAv(x.m||x.n)?[['bell','Turn its messages back on',()=>vsSlaaPaa(x.m||x.n)]]:[]),...(egneHar(x)&&x.min<1?[['trash-2','Remove from Library',()=>egneBort(x)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(navnEkte(x.m||x.n))]];
 }
 const progValg=n=>[...(pcProg()===n?[]:[['timer','See its page',()=>PPDO.progapne(n)]]),...(catOf(n)==='Spill'?[]:[['pencil','Name and icon',()=>pcNavn(n)]]),['layers','Change its type',typene],...nsValg(n),['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 // Escape gir fokus tilbake til knappen som åpnet menyen.
