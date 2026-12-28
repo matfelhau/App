@@ -1,6 +1,6 @@
 /* Arcade (het Challenges til 0.96.0, og adressen er fortsatt #challenges): siden som viser alle utfordringene, fanene og rekkefølgen deres, og reglene bak spørsmålstegnet. Settes inn foran start.js av build.py. */
 // store.utf={r: rekkefølgen, av: de som er skjult}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
-const UFALLE=['boss','market','league','fantasy','norge'],UFIKON={boss:'swords',alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={boss:'bl',norge:'bl',market:'gr',league:'or',fantasy:'li'};
+const UFALLE=['boss','norge','market','league','fantasy'],UFIKON={boss:'swords',alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={boss:'bl',norge:'bl',market:'gr',league:'or',fantasy:'li'};
 let ufFra='',ufX=null;
 // Er vinduet smalt, rulles raden til fanen som er åpen. Ruller du den selv, blir den stående der.
 const ufRull=()=>{const f=document.querySelector('.ufr .fnr'),b=f?.querySelector('[aria-pressed=true]');if(!f||f.scrollWidth<=f.clientWidth)return;f.scrollLeft=ufX??Math.max(0,b.parentElement.offsetLeft-f.offsetLeft-50);f.onscroll=()=>{ufX=f.scrollLeft}};
@@ -19,7 +19,7 @@ const fFinnes=(L,n)=>L.includes(n)||(x=>L.includes(x.n)||L.includes(x.m))(medNav
 /* ---------- Fanene ---------- */
 const UFREGLER={
   boss:['How Boss works',[['timer','The battle starts after one hour on the PC this week'],['gamepad-2','Games deal 1 damage per minute, or 20% more on your team'],['file-code','Coding and active AI time deal 0.6 per minute'],['music','Music outside games deals 0.25 per minute'],['swords','Weaknesses double damage, or add 50% after 20:00 for Evening'],['undo-2','The weakness changes at half health. Damage carries over to next week'],['layers','Beat the boss to earn its card']]],
-  norge:['How Across Norway works',[['footprints','1 m with the mouse is 100 m on the map'],['gamepad-2','It counts outside games only'],['map-pin','It is 1,901 km from Lindesnes to North Cape'],['undo-2','At the end, the mouse walks back again'],['lock','MAYA saves how far the mouse went, never where']]],
+  norge:['How World works',[['footprints','1 m with the mouse is 100 m on the map'],['gamepad-2','Games, coding and AI at your PC add 60 km an hour, up to 6 hours a day'],['map-pin','From Lindesnes to North Cape, then 57,993 km around the world'],['plane','Each flight costs 400 km'],['lock','MAYA saves how far the mouse went, never where']]],
   market:['How Game Market works',[['trending-up','Prices follow what you play, and move by themselves too'],['calendar','A week off costs nothing'],['pause','They stand still on days the PC is off'],['coins','You start with 1,000 coins, and get more when you play'],['layers','What you own pays you every Monday'],['map','A business earns most when you play its game'],['users','Eight others trade by themselves, with the same prices as you'],['timer','You buy and sell at the price right now']]],
   league:['How the league works',[['versus','Every game meets all the others each week'],['trophy','Most time wins. Less than ten minutes apart is even'],['plus','A win is 3 points, and even is 1'],['calendar','The week ends on Sunday at midnight'],['undo-2','The last one leaves, and the one you play most outside comes in']]],
   fantasy:['How Fantasy works',[['users','Pick five games for the week'],['timer','One hour gives 10 points'],['star','The captain counts double'],['calendar','A new team counts from Monday'],['lock','The team locks when you start one of its games']]]};
@@ -37,9 +37,9 @@ const TRINN=[1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,3000
 const UFRAD={
   boss:bossRad,
   norge(){
-    const{V,m}=nVei();if(!V.length||m<=0)return{tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
-    const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(nMus(key(Date.now()))/10+1e-6),x=n[1]/REISE*100;
-    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:`<div class="ufv"><i><u style="width:${r.km/REISE*100}%"></u></i><span>${r.P[0][0]}</span>${x>18&&x<78?`<span style="left:${x}%">${esc(n[0])}</span>`:''}<span>${r.P.at(-1)[0]}</span></div>`,neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100}},
+    const{V,m}=veVei();if(!V.length||m<=0)return{tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
+    const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(veMeter(key(Date.now()))/10+1e-6),x=n[1]/r.P.at(-1)[1]*100;
+    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:`<div class="ufv"><i><u style="width:${r.km/r.P.at(-1)[1]*100}%"></u></i><span>${r.P[0][0]}</span>${x>18&&x<78?`<span style="left:${x}%">${esc(n[0])}</span>`:''}<span>${r.P.at(-1)[0]}</span></div>`,neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100}},
   market(){
     const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return{tom:'Prices start when you have played a game.'};
     const H=handler();if(!H.length){const i=g=>K.get(g).at(-2)??10,L=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a)).slice(0,3);return{stort:`${nf(COINS)} coins`,under:'Not used yet',graf:L.map(g=>`<div class="ufb ufpr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${ett(naa(K,g))}</b><span>${pst(naa(K,g),i(g))}</span></div>`).join(''),neste:'Buy your first game'}}
