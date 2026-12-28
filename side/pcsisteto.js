@@ -1,9 +1,9 @@
 /* PC time, Overview: de siste to timene som en stripe under fanene. Pauser er tomme. Settes inn foran start.js av build.py. */
 // Samme blokker som i kalenderen, men fra fem minutter, for her er det bedre plass.
-// Timer eller prosent på hele Overview. Valget huskes på PC-en.
+// Timer eller prosent på hele Overview. Valget står i Settings under Pages og huskes på PC-en.
 let pcPst=false;try{pcPst=localStorage.getItem('altmulig-pcenhet')==='1'}catch{}
 const pcAndel=(m,tot)=>{const p=tot>0?m/tot*100:0;return p&&p<.1?'<0.1%':(p&&p<9.95?p.toFixed(1):Math.round(p))+'%'},pcEnhet=(m,tot)=>pcPst?pcAndel(m,tot):dur(m);
-const pcEnhetValg=()=>`<span class="ss" role="group" aria-label="Show as">${[['','Hours'],['1','Per cent']].map(([k,t])=>`<button data-do="pcenhet" data-id="${k}" aria-pressed="${pcPst===!!k}">${t}</button>`).join('')}</span>`;
+const pcEnhetValg=(row,ss)=>row('Time for each type and program','On PC time, Overview',ss('pcenhet',pcPst?'1':'',[['','Hours'],['1','Per cent']],'Show time as'));
 const PCHPDO={pcenhet:k=>{pcPst=!!k;try{localStorage.setItem('altmulig-pcenhet',k)}catch{}draw()}};
 const P2T=72e5,P2MINST=300;
 function pcSisteTo(){
