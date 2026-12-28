@@ -8,6 +8,11 @@
    "Game Market: a week off costs nothing, prices only fall slowly when you have stopped playing a game, and new games start at 20 coins",
    "Your coins, shares and trades are the same as before",
    "Overview names both Claude Code and Codex when they worked on the same project while you were away"
+  ],
+  "r": [
+   "Customise in Time and stats: the tick boxes line up with the text",
+   "The AI card names every tool that worked at the same time, not just the first",
+   "Longest session keeps names and times on one line in narrow lists"
   ]
  },
  {
