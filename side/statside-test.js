@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // All stats, siden for ett spill: listen til venstre, de fire tallene, undersidene, tallene fra Steam, milepælene og sider fra opptak. Kjør etter build.py: node side/statside-test.js [mappe for bilder]
 const kilde=require('fs').readFileSync(__dirname+'/veiene-test.js','utf8'),slutt=kilde.indexOf('\n',kilde.indexOf('const lukk='))+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=kilde.slice(0,slutt)+`
@@ -38,32 +37,3 @@ async()=>{ // Flere sider fra opptak, med tabell. Teksten gjøres trygg.
 await b.close();fs.unlinkSync(HTML);console.log(pass+' ok, '+feil+' feil');process.exit(feil?1:0);
 `;
 new AsyncF('require','__dirname','process','globalThis',kode)(require,__dirname,process,globalThis).catch(e=>{console.error(e);process.exit(1)});
-=======
-// Time and stats, Compare, Your graphs og Torn på 1000 og 420: ingenting kuttes eller stikker ut, og navn uten plass har et hint, både med musa og med Tab. Kjør etter build.py: node side/statside-test.js
-const fs=require('fs'),k=fs.readFileSync(__dirname+'/veiene-test.js','utf8'),A=Object.getPrototypeOf(async()=>{}).constructor;
-const kode=k.slice(0,k.indexOf('\n',k.indexOf('const lukk='))+1)+`
-const LANG='The Legend of Heroes: Trails through Daybreak II',G=['Valheim','Hades II',LANG,'Cyberpunk 2077','Stardew Valley'];
-const days={},sess=[];for(let k=130;k>=0;k--){const a={},h=Array(24).fill(0);G.forEach((n,i)=>{const m=[82,60,95,41,150][i]+k%7*(i+3)*2,s=kl(k,(10+i*2)+':00');if(s+m*6e4>NÅ)return;a[n]=m;h[10+i*2]=60;h[11+i*2]=Math.max(0,Math.min(60,m-60));sess.push({n,s,e:s+m*6e4,m})});days[dag(k)]={a,h,ai:[]}}
-const D=()=>data({days,sess:[...sess].sort((a,b)=>a.s-b.s),apps:Object.fromEntries(G.map(n=>[n,{c:'Spill',p:'C:\\\\G\\\\'+n.replace(/\\W/g,'')+'.exe'}]))});
-const tip=p=>p.evaluate(()=>{const t=document.getElementById('tip');return t.hidden?'':t.textContent});
-const pek=async(p,v)=>{const l=p.locator(v).first();await l.scrollIntoViewIfNeeded();const r=await l.boundingBox();await p.mouse.move(2,2);await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.vent(100);return tip(p)};
-b=await chromium.launch();
-for(const w of[1000,420]){const p=await apne(D(),{hash:'spill',w});
- await p.e("sfane='tid';velgPeri(null,7)");await p.vent(400);
- const ut=await p.$$eval('.dho',E=>E.filter(e=>{const f=e.closest('section').getBoundingClientRect(),r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().right>f.right-8}).length);ok(w+': tidene i Your days er inne i siden',ut===0&&await p.locator('.dho').count()===7,ut);
- await p.e("velgPeri(null,30)");await p.vent(400);
- const S=await p.$$eval('.tsu i',E=>E.map(e=>{const c=document.createElement('canvas').getContext('2d'),l=f=>{c.fillStyle='#fff';c.fillRect(0,0,1,1);c.fillStyle=f;c.fillRect(0,0,1,1);const d=[...c.getImageData(0,0,1,1).data].slice(0,3).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return.2126*d[0]+.7152*d[1]+.0722*d[2]},a=l(getComputedStyle(e).backgroundColor),b=l(getComputedStyle(e.firstElementChild).color);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}));ok(w+': bokstavene på ukedagene kan leses',S.length>=14&&Math.min(...S)>=3,Math.min(...S));
- await p.e("cmVis='spill';toS=["+JSON.stringify(G[0])+","+JSON.stringify(G[1])+"];location.hash='to'");await p.vent(400);const to=await p.evaluate(()=>[...document.querySelectorAll('.tok')].find(e=>/Average session/.test(e.textContent)).querySelector('b').textContent);
- await p.e("toS="+JSON.stringify(G.slice(0,3))+";draw()");await p.vent(400);const tre=await p.evaluate(()=>[...document.querySelectorAll('.cmtb tr')].find(e=>/Average session/.test(e.textContent)).querySelector('td').textContent);ok(w+': snittet er det samme med to og tre spill',to===tre,[to,tre]);
- ok(w+': prikken står på samme linje som tallet',await p.$$eval('.cmtb td i',E=>E.length>0&&E.every(e=>{const r=e.getBoundingClientRect(),s=e.previousElementSibling.getBoundingClientRect();return Math.abs(r.top+r.height/2-s.top-s.height/2)<6&&r.right<=e.closest('td').getBoundingClientRect().right+1})),await p.$$eval('.cmtb td i',E=>E.map(e=>[e.getBoundingClientRect().right,e.closest('td').getBoundingClientRect().right,e.closest('td').textContent])));
- ok(w+': langt navn i listen har et hint',(await pek(p,'#tos2'))===LANG,await tip(p));ok(w+': kort navn har ikke noe hint',(await pek(p,'#tos0'))==='',await tip(p));
- await p.mouse.move(2,2);await p.focus('#tos1');await p.keyboard.press('Tab');for(let i=0;i<4&&await p.evaluate(()=>document.activeElement.id)!=='tos2';i++)await p.keyboard.press('Tab');ok(w+': også med Tab',await tip(p)===LANG,await tip(p));
- await p.e("cmVis='mnd';draw()");await p.vent(400);ok(w+': fargen for måneden er hel og inne i knappen',await p.$$eval('.sel>.cmq',E=>E.length===2&&E.every(e=>{const r=e.getBoundingClientRect(),q=e.parentElement.getBoundingClientRect();return r.left-q.left>=8&&r.width===9&&r.right<=e.nextElementSibling.querySelector('selectedcontent').getBoundingClientRect().left})));
- await p.e("cmVis='dato';dpVis='flyt';draw()");await p.vent(400);
- ok(w+': navnene i Where the hours went går ikke i hverandre',await p.$$eval('.gzgfn',E=>['gzv','gzh'].every(k=>{const R=E.filter(e=>e.classList.contains(k)).map(e=>e.querySelector('span:last-child').getBoundingClientRect()).sort((a,b)=>a.top-b.top);return R.length>3&&R.every((r,i)=>!i||r.top>=R[i-1].bottom-1)})));
- const f=await pek(p,'.gzgfn:has-text("Daybreak") b.el');ok(w+': og det lange har et hint',f===LANG,f);
- await p.e("location.hash='graf'");await p.vent(500);ok(w+': et spill har samme farge på kortet som ellers',await p.evaluate(()=>{const K=[...document.querySelectorAll('.gs .g')];return K.length>3&&K.every(k=>k.querySelector('.sp path[stroke]').getAttribute('stroke')===INNE('spillfarge('+JSON.stringify(k.querySelector('.n b').textContent)+')'))}));
- ok(w+': ingen feil og ingen rulling sidelengs',!p.feil.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.feil);await p.context().close()}
-await b.close();fs.unlinkSync(HTML);console.log(pass+' ok '+feil+' feil');process.exit(feil?1:0);
-`;new A('require','__dirname','process',kode)(require,__dirname,process).catch(e=>{console.log('FAIL stoppet',e.stack.slice(0,900));process.exit(1)});
->>>>>>> 83a678d78c8936e2e51c443c690a93f61d14291e
