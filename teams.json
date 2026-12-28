@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:15:15Z",
+ "updated": "2026-12-28T21:19:02Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Testing hover boxes, and building a side panel for Sessions",
-   "updated": "2026-12-28T20:51:59Z",
+   "doing": "Testing the side panel in Music and Sessions",
+   "updated": "2026-12-28T21:19:01Z",
    "log": [
+    [
+     "working",
+     "Testing hover boxes, and building a side panel for Sessions",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "working",
      "Testing hover boxes for games and artists",
@@ -112,11 +117,6 @@
      "waiting",
      "Overview and tidier lists are ready for testing",
      "2026-12-28T16:55:30Z"
-    ],
-    [
-     "working",
-     "Using the same blue for everything that is selected, also in dark mode",
-     "2026-12-28T16:51:45Z"
     ]
    ]
   },
