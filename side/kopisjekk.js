@@ -5,17 +5,27 @@ const ksSvar=['ok','ulik','mer','endret','ukjent','skadet','grunnlag','laget','f
 // En ny korrigering kan gi færre timer uten at noen fil er skadet.
 // Behold den eldre filen ved tvil og la kontrollen ta seg av sammenlikningen.
 function ksMer(g,d){
-  const sum=x=>Object.values(x?.a||{}).reduce((s,m)=>Number.isFinite(m)?s+m:s,0);
+  const sum=ksSum;
   for(const k in g.days)if(!d.days[k]||sum(g.days[k])>sum(d.days[k])+1)return true;
   return false
 }
-// Ett navn utenom rotasjonen. Ta vare på den med mest tid, også når neste dag er større.
+const ksSum=x=>Object.values(x?.a||{}).reduce((s,m)=>Number.isFinite(m)?s+m:s,0);
+// Behold vernekopien og ta med hele dager fra den andre. Aldri legg sammen to versjoner av samme dag.
+// Svarer true når det trygt kan skrives over f.
 async function ksVern(g,f,t,kan){
   const v=DIR+KOPIER.at(-1);
   let b;
   try{b=tolk(await desk.fs.readFile(v,'utf8'))}catch(e){if(!gone(e))throw e}
-  if(b&&helFil(b)&&tyngde(b)>=tyngde(g))return;
-  if(kan())await ksBytt(v,t,kan,f)
+  if(b&&helFil(b)){
+    let endret=false;
+    for(const k in g.days)if(!Object.hasOwn(b.days,k)||ksSum(g.days[k])>ksSum(b.days[k])){
+      b.days[k]=g.days[k];endret=true
+    }
+    if(!endret)return true;
+    if(!helFil(b))throw Error('EIO: backup');
+    return kan()&&ksBytt(v,JSON.stringify(b),kan,null)
+  }
+  return kan()&&ksBytt(v,t,kan,f)
 }
 function ksRens(s){
   const x=s.kopisjekk;
@@ -24,7 +34,7 @@ function ksRens(s){
 const ksFri=()=>own&&loaded&&!demo&&!playing()&&!lagreFeil&&!litenLest&&!$('dlg').open&&Date.now()-ksRo>=12e4;
 async function ksBytt(f,t,fortsett=()=>true,fra=FILE){
   const tmp=f+'.tmp';
-  await desk.fs.copyFile(fra,tmp);
+  if(fra===null)await desk.fs.writeFile(tmp,t,'utf8');else await desk.fs.copyFile(fra,tmp);
   if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');
   if(!fortsett())return false;
   await desk.fs.rename(tmp,f);return true

@@ -51,6 +51,13 @@ async function test(){
    r.D.kopi=r.D.litenLås=false;await r.x.skriv();a.ok(!r.M.has(L));
    r.s.n=4;await r.x.skriv(true);a.ok(r.M.has(L));a.equal((await r.les()).n,4)
  }
+ {
+   const r=prøve();r.s.n=1;await r.x.skriv();const før=r.M.get(F);
+   r.s.n=2;await r.x.skriv(true);r.D.litenLås=true;r.s.n=1;await r.x.skriv();
+   a.equal(r.M.get(F),før+'\n');a.equal((await r.les()).n,1);
+   r.D.litenLås=false;r.s.n=3;await r.x.skriv(true);a.equal((await r.les()).n,3);
+   await r.x.skriv();a.equal(r.M.get(F),J(r.s));a.ok(!r.M.has(L))
+ }
  for(const feil of ['låstFil','full']){
    const r=prøve();await r.x.skriv();const før=r.M.get(F);
    r.D[feil]=true;r.s.n=6;r.D.kopi=true;

@@ -48,17 +48,18 @@ async function rotasjon(){
   const f={},d={days:{'2026-12-20':{a:{Alfa:60,Beta:30,Nett:1}}},apps:{},sess:[{n:'Alfa'},{n:'Beta'}]};
   const disk={
     readFile:async n=>{if(!(n in f))throw Error('ENOENT');return f[n]},
+    writeFile:async(n,t)=>{f[n]=t},
     copyFile:async(n,m)=>{f[m]=f[n]},
     rename:async(n,m)=>{f[m]=f[n];delete f[n]}
   };
-  const l=les('lagring'),s=les('sammen'),{kopier,flyttSpill,finnKopi,KOPIER}=new Function('desk','Date',`
-    const own=null,litenLest=false,helFil=()=>true,key=t=>new Date(t).toISOString().slice(0,10),add=L=>L.reduce((x,y)=>x+y,0);
+  const l=les('lagring'),s=les('sammen'),{kopier,flyttSpill,finnKopi,KOPIER,tilstand}=new Function('desk','Date',`
+    const grunn=String,own=null,litenLest=false,helFil=()=>true,key=t=>new Date(t).toISOString().slice(0,10),add=L=>L.reduce((x,y)=>x+y,0);
     const has=Object.hasOwn,bibGlemTid=()=>{},bossFlytt=bibGlemTid,krigFlytt=bibGlemTid,loggFlytt=bibGlemTid,pzFlytt=bibGlemTid,gqFlytt=bibGlemTid,sgFlytt=bibGlemTid,nyttSpillnavn=bibGlemTid;
     ${s.slice(s.indexOf('function flyttSpill'),s.indexOf('// Timene før'))}
     ${l.slice(0,l.indexOf('// Filen finnes'))}
     DIR='';FILE='data';
     ${kode.slice(kode.indexOf('function ksMer'),kode.indexOf('async function ksNeste'))}
-    return {kopier,flyttSpill,finnKopi,KOPIER}
+    return {kopier,flyttSpill,finnKopi,KOPIER,tilstand:()=>({feil:kopiFeil,tid:kopiTid()})}
   `)({fs:disk},class extends Date{constructor(t=nå){super(t)}static now(){return nå}});
   const ta=async()=>{const t=f.data=JSON.stringify(d);await kopier(d);a.equal(KOPIER.filter(n=>f[n]===t).length,4)};
   const v=KOPIER.at(-1);
@@ -70,6 +71,22 @@ async function rotasjon(){
   d.days['2027-01-02'].a.Gamma=300;await ta();a.equal(f[v],hel);
   for(const n of KOPIER.slice(0,-1))delete f[n];
   a.deepEqual((await finnKopi()).d,JSON.parse(hel));
+  // To forskjellige historier. Behold begge, men ikke dobbelttell samme dag.
+  f[v]=JSON.stringify({days:{'2025-01-01':{a:{A:19}},'2025-01-02':{a:{A:20}},'2025-01-03':{a:{A:22}}}});
+  f[KOPIER[0]]=JSON.stringify({days:{'2025-01-02':{a:{B:21}},'2025-01-03':{a:{B:20}},'2025-01-04':{a:{C:25}}}});
+  const før=f[KOPIER[0]],bytt=disk.rename;
+  disk.rename=async(n,m)=>{if(m===v)throw Error('EBUSY');return bytt(n,m)};
+  await kopier(d);a.equal(f[KOPIER[0]],før);a.match(tilstand().feil,/EBUSY/);a.ok(!tilstand().tid);
+  disk.rename=bytt;nå+=60000;a.ok(tilstand().tid);await ta();a.equal(tilstand().feil,'');
+  const begge={'2025-01-01':{a:{A:19}},'2025-01-02':{a:{B:21}},'2025-01-03':{a:{A:22}},'2025-01-04':{a:{C:25}}};
+  const plasser=new Set;
+  // Etter 40 dager fortsetter vi et år, slik at også alle månedsplassene blir brukt.
+  for(let dag=1;dag<=406;dag++){
+    nå+=86400000;d.dag=dag;await ta();a.deepEqual(JSON.parse(f[v]).days,begge);
+    for(const n of KOPIER.slice(0,-1))if(f[n]===f.data)plasser.add(n);
+    if(dag===40)for(const n of KOPIER.slice(0,8))a.ok(JSON.parse(f[n]).dag>=34)
+  }
+  a.equal(plasser.size,KOPIER.length-1);
   const rest=new Function(les('../program/src/core').split('\n').find(x=>x.includes('const kopiRest='))+'return kopiRest')();
   for(const n of KOPIER)a.ok(rest(n.slice(1)+'.tmp'));
   for(const n of ['foer','naa'])a.ok(rest('data-kopi-'+n+'.json.tmp'));

@@ -71,7 +71,9 @@ async function litenSkriv(minutt){
     if(reserve)try{
       // Bruk samme øyeblikksbilde. Har eldre dager endret seg, må også de med.
       const fra=nr===litenLagret?litenFra:'0000-01-01';
-      const tekst=fra===litenFra?litenTekst(JSON.parse(t),fra):t;
+      // Teksten er alt avrundet. Andelene i et fond er nøyaktige og må ikke rundes av her.
+      const kort=()=>{const s=JSON.parse(t),days={};for(const k in s.days)if(k>=fra)days[k]=s.days[k];return JSON.stringify({...s,days})};
+      const tekst=fra===litenFra?kort():t;
       litenFinnes=true;
       await litenBytt(litenFil(),await litenPakk(sum,fra,tekst));
     }catch{}
@@ -80,8 +82,15 @@ async function litenSkriv(minutt){
   litenGrunn=st;litenTilbake=tilbake;
   litenLest=false;
   // Hele filen er trygg. Behold litenFinnes ved feil og prøv ryddingen igjen senere.
-  try{await litenFjern()}catch{}
+  let hel=t;
+  try{await litenFjern()}catch{
+    // Samme innhold som før: bryt koblingen til en gammel, låst minuttfil.
+    if(sum&&await litenSha(t)===sum){
+      hel=t+'\n';
+      await litenBytt(FILE,hel)
+    }
+  }
   litenTid=nå;litenDato=dato;litenFra=pluss(dato,-3);litenLagret=nr;
-  if(own&&globalThis.crypto?.subtle)litenSum=await litenSha(t).catch(()=>'');
-  if(kopi)await kopier(store,ny,t);
+  if(own&&globalThis.crypto?.subtle)litenSum=await litenSha(hel).catch(()=>'');
+  if(kopi)await kopier(store,ny,hel);
 }

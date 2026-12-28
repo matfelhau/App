@@ -18,14 +18,15 @@ async function kopier(d,alle=true,t,kan=()=>true){
       let g,r;
       try{r=await desk.fs.readFile(DIR+f,'utf8');g=tolk(r)}catch(e){if(!gone(e))throw e}
       if(g&&(g.tilbake||0)===(d.tilbake||0)&&ksMer(g,d)&&helFil(g)){
-        try{await ksVern(g,DIR+f,r,kan)}catch(e){vernFeil=grunn(e)}
+        // Kan ikke den eldre kopien tas vare på, blir den stående der den er.
+        try{if(!await ksVern(g,DIR+f,r,kan))continue}catch(e){vernFeil=grunn(e);continue}
       }
       t??=await desk.fs.readFile(FILE,'utf8');
       if(!kan()||!await ksBytt(DIR+f,t,kan))return;
       if(f===KOPIER[0])kopiFeil=''
     }catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}
   }
-  if(vernFeil)kopiFeil=vernFeil;
+  if(vernFeil){kopiFeil=vernFeil;kopiT=Date.now()-59*6e4;return} // prøv de samme plassene igjen om ett minutt
   if(alle)kopiert=key(nå)
 }
 const kopiTid=()=>Math.abs(Date.now()-kopiT)>=36e5;
