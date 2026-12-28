@@ -5,10 +5,10 @@ let alsApen='',alsBak=0,alsQ='',alsI=0,alsVist=new Set,alsLys='',alsGr='',alsM={
 function alsHer(){const[h,o='',...r]=location.hash.slice(1).split('/');if(h!=='stats'||!has(ALSNAVN,o))return{o:'',v:''};let v='';try{v=decodeURIComponent(r.join('/'))}catch{}return{o,v}}
 const alsAdr=(o,v='')=>'#stats'+(o?'/'+o:'')+(v?'/'+encodeURIComponent(v):'');
 /* ---------- Regningen, som huskes ett minutt ---------- */
-// Det som er regnet ut, kastes når du går til siden, når det er en ny dag, og når økter eller skjulte spill er endret.
+// Det som er regnet ut, kastes når du går til siden, når det er en ny dag, og når økter eller skjulte spill er endret. Mens du søker, står tallene i ro, ellers ville radene for hvert spill falt ut av listen.
 function alsMinne(){
   const nå=Date.now(),k=[key(nå),demo,store.sess.length,(store.skjulte||[]).join('\n')].join();
-  if(alsM.k!==k||alsM.s!==store||nå-alsM.t>6e4||nå<alsM.t)alsM={k,t:nå,s:store,M:new Map};return alsM.M;
+  if(alsM.k!==k||alsM.s!==store||(nå-alsM.t>6e4||nå<alsM.t)&&document.activeElement?.id!=='alsok')alsM={k,t:nå,s:store,M:new Map};return alsM.M;
 }
 // Feiler ett område, skal de andre fortsatt vises.
 const alsHusk=(k,f)=>{const M=alsMinne();if(!M.has(k))M.set(k,medBuf(()=>{try{return f()}catch(e){console.error(e);return null}}));return M.get(k)};
@@ -71,15 +71,20 @@ function alsOmrade(o,v){
   return`<div class="alsS">${venstre}<div class="alsR">${valgt?`<div class="alsvn">${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2><a class="lnk" href="${alsAdr(o)}">${ALSNAVN[o]==='Games'?'All games':'Show all'}</a></div>`:''}${G.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC')}</section>`}</div></div>`;
 }
 /* ---------- Oversikten ---------- */
-const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2>${ic('chevron-right')}</a><div class="alsn">${(t=>{const m=F.f==='tid'?/^([\d,]+) h( .*)?$/.exec(t):null;return m&&F.v>=600?`${m[1]}<i> h</i>`:esc(t)})(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
+const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2>${ic('chevron-right')}</a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
 function alsKurve(M){
   const L=M.slice(-12),T=Math.max(1,...L.map(x=>x[1]||0))*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y(m[1]||0)]),d=curve(P),br=100/(n-1);
   return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L100 60L0 60Z"/><path class="li" d="${d}"/></svg>${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
 }
+// De første ukene er det for få måneder til en kurve. Da vises dagene, og i dag er den som går.
+function alsDagene(){
+  const N=Math.min(28,Math.max(0,age())+1),L=Array.from({length:N},(_,i)=>[N-1-i,mins(N-1-i,'c:Spill')]),T=Math.max(1,...L.map(x=>x[1])),d=k=>k?fmt(dayAt(k),SH):'Today';
+  return`<div class="alsw"><div class="alsdg alsdd">${L.map(([k,m])=>`<i class="${k?'':'topp'}" style="height:${Math.max(1,m/T*100)}%" data-tip="${k?esc(fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})):'Today'}\t${dur(m)}"></i>`).join('')}</div><div class="alsm alsto">${N>1?`<span>${d(N-1)}</span>`:''}<span>Today</span></div></div>`;
+}
 const ALSBILDE={
   games(F){
     const T=(F.topp||[]).filter(x=>!skjultSpill(x.n)).slice(0,3),M=F.mnd||[];
-    return`<div>${alsStor('games',F)}${T.length?`<div class="alst">${T.map(x=>`<a href="${alsAdr('games',x.n)}" title="${esc(vis(x.n))}" aria-label="${esc(vis(x.n))}, ${tt(x.m)}">${osBilde(medNavn(x.n))}<span class="m">${tt(x.m)}</span></a>`).join('')}</div>`:''}</div>${M.length>1?alsKurve(M):''}`;
+    return`<div>${alsStor('games',F)}${T.length?`<div class="alst">${T.map(x=>`<a href="${alsAdr('games',x.n)}" title="${esc(vis(x.n))}" aria-label="${esc(vis(x.n))}, ${tt(x.m)}">${osBilde(medNavn(x.n))}<span class="m">${tt(x.m)}</span></a>`).join('')}</div>`:''}</div>${M.length>2?alsKurve(M):alsDagene()}`;
   },
   music:F=>alsStor('music',F,F.topp?.length?`<div class="alsl">${F.topp.slice(0,3).map(x=>`<div>${x.bilde||''}<span><b class="el">${esc(x.navn)}</b><span class="m el">${esc(x.under||'')}</span></span><em>${esc(x.v)}</em></div>`).join('')}</div>`:''),
   ai(F){const L=(F.linjer||[]).slice(0,3),T=Math.max(1e-9,...L.map(x=>x.m));return alsStor('ai',F,L.length?`<div class="alsb">${L.map(x=>`<div><span>${esc(x.navn)}</span><em>${tt(x.m)}</em><u><i style="width:${x.m/T*100}%;background:${x.farge||'var(--ink)'}"></i></u></div>`).join('')}</div>`:'')},

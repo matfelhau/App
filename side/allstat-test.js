@@ -44,7 +44,7 @@ async()=>{ // Søket
   await taster(p,0,'song');await p.keyboard.press('Escape');ok('Esc tømmer',await p.inputValue('#alsok')===''&&!await p.locator('#alssk').count());ok('ingen feil',!p.feil.length,p.feil);
 },
 async()=>{ // Søket finner tallene for ett spill, litt etter litt
-  const p=await apne(data(),{hash:'stats'});await taster(p,1500,'valheim');const L=await p.locator('#alssk button').allInnerTexts();ok('spillet står først',/^Valheim/.test(L[0])&&L.length>3,L);await p.locator('#alssk button').nth(L.findIndex(t=>/Hours played/.test(t))).click();await p.vent(300);ok('raden hos spillet åpnes',await p.e('location.hash')==='#stats/games/Valheim'&&await p.locator('.alsd.lys').count()===1,await p.e('location.hash'));ok('ingen feil',!p.feil.length,p.feil);
+  const p=await apne(data(),{hash:'stats'});await taster(p,300,'valheim');for(let i=0;i<60&&!await p.locator('#alssk button',{hasText:'Hours played'}).count();i++)await p.vent(100);const L=await p.locator('#alssk button').allInnerTexts();ok('spillet står først',/^Valheim/.test(L[0])&&L.length>3,L);await p.locator('#alssk button').nth(L.findIndex(t=>/Hours played/.test(t))).click();await p.vent(300);ok('raden hos spillet åpnes',await p.e('location.hash')==='#stats/games/Valheim'&&await p.locator('.alsd.lys').count()===1,await p.e('location.hash'));ok('ingen feil',!p.feil.length,p.feil);
 },
 async()=>{ // Ingen data, og små vinduer
   const p=await apne(data({days:{},sess:[],foer:{},ko:[],fullfort:[],serier:{}}),{hash:'stats'});ok('en tom side sier det',/No numbers yet/.test(await rent(p)),await rent(p));ok('uten søk når det ikke er noe å finne',!await p.locator('#alsok').count());await p.context().close();
