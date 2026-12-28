@@ -44,7 +44,7 @@ function nsTegn(){
 const nsSkrevet=()=>{const v=nsRent($('nsv').value);if(v!==nsProv){nsProv=v;nsSettI='';nsSkriv()}nsTegn()};
 function nsNy(b){
   nsProv=nsSettI='';const F=NSFORSLAG.filter(n=>!nsHar(n)&&!has(store.apps,n));
-  skjema('Count a website on its own',`<p class="m">It gets its own row, and its time leaves ${esc(vis(b))}.</p><label class="kso">${ic('globe')}<input class="in" id="nsv" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Name of the site, like Wikipedia" aria-label="Name of the site" aria-describedby="nsst"></label>${F.length?`<p class="m">Suggestions</p><div class="nsf">${F.map(n=>`<button type="button" class="bt" data-do="nsforslag" data-id="${esc(n)}" aria-pressed="false">${ico(n)}${esc(n)}</button>`).join('')}</div>`:''}<p id="nsst" class="nss m" aria-live="polite"></p>`,'Count on its own',()=>nsLagre(b));
+  skjema('Count a website on its own',`<p class="m">It gets its own row, and its time leaves ${esc(vis(b))}.</p><label class="sfl sflb">${ic('globe')}<input class="in" id="nsv" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Name of the site, like Wikipedia" aria-label="Name of the site" aria-describedby="nsst"></label>${F.length?`<p class="m">Suggestions</p><div class="nsf">${F.map(n=>`<button type="button" class="bt" data-do="nsforslag" data-id="${esc(n)}" aria-pressed="false">${ico(n)}${esc(n)}</button>`).join('')}</div>`:''}<p id="nsst" class="nss m" aria-live="polite"></p>`,'Count on its own',()=>nsLagre(b));
   $('dlg').querySelector('.bk').id='nsok';$('nsv').oninput=nsSkrevet;$('nsv').focus();$('dlg').addEventListener('close',()=>{nsProv=nsSettI='';nsSkriv()},{once:true});nsTegn();
 }
 function nsLagre(b){
