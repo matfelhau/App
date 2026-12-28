@@ -27,9 +27,9 @@ module.exports=d=>{
   const slett=async()=>{avbrutt?.abort();await henter;avbryt();for(let i=0;i<10;i++)try{await P.rm(ROT,{recursive:true,force:true});break}catch{await new Promise(r=>setTimeout(r,200))}feil='';si();return status()};
   const avbryt=()=>{const s=S;S=null;s?.p?.kill();return'ok'};
   // Navnene du bruker mye, gis med, så de blir skrevet riktig. Windows gir dem ikke videre med æ, ø og å, så bare rene navn blir med.
-  const ord=t=>{let ut='';for(const x of String(t).split('\n').map(x=>x.trim()).filter(x=>/^[\w .:'&+-]{2,40}$/.test(x)&&!x.startsWith('-')))if(ut.length+x.length<400)ut+=(ut?', ':'')+x;return ut};
+  const rene=t=>[...new Set([...FAG,...String(t).split('\n').map(x=>x.trim()).filter(x=>/^[\w .:'&+-]{2,40}$/.test(x)&&!x.startsWith('-'))])],ord=L=>{let ut='';for(const x of L)if(ut.length+x.length<400)ut+=(ut?', ':'')+x;return ut};
   function start(t){
-    if(d.spiller())return'spill';if(!klar())return'mangler';avbryt();S={navn:ord(t),p:null};return'ok';
+    if(d.spiller())return'spill';if(!klar())return'mangler';avbryt();const L=rene(t);S={navn:ord(L),L,p:null};return'ok';
   }
   async function skriv(t){
     const s=S,b=Buffer.from(String(t),'base64');if(!s||s.p)return'{"st":"feil"}';if(b.length>MAKSLYD||b.toString('latin1',0,4)!=='RIFF'){avbryt();return'{"st":"feil"}'}
@@ -39,12 +39,23 @@ module.exports=d=>{
       A=['-m','norsk.bin','-l','no','-t',String(Math.max(2,Math.min(16,kjerner>>1))),'-ac',String(vindu),'-np','-nt','-sns','-of','ut','--vad','-vm','stille.bin',...(s.navn?['--prompt',s.navn+'.']:[]),'-f','-'],ut=[];let feil='';
     const p=s.p=spawn(d.exe||path.join(ROT,'whisper-cli.exe'),A,{cwd:ROT,windowsHide:true,stdio:['pipe','pipe','pipe']}),vakt=setTimeout(()=>p.kill(),18e4);p.stdin.on('error',()=>{});p.stdout.on('data',b=>ut.push(b));p.stderr.on('data',b=>feil=(feil+b).slice(-2000));
     const k=await new Promise(r=>{p.on('error',e=>{feil=e.message;r(-1)});p.on('close',r);p.stdin.end(b)});clearTimeout(vakt);if(S!==s)return'{"st":"avbrutt"}';S=null;
-    if(k){console.error('tale',k,feil);return'{"st":"feil"}'}const tekst=rens(Buffer.concat(ut).toString('utf8'));return JSON.stringify(tekst?{st:'ok',tekst}:{st:'tomt'});
+    if(k){console.error('tale',k,feil);return'{"st":"feil"}'}const tekst=likne(rens(Buffer.concat(ut).toString('utf8')),s.L);return JSON.stringify(tekst?{st:'ok',tekst}:{st:'tomt'});
   }
   return{LES:{'tale:':status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt},slutt:()=>{avbrutt?.abort();avbryt()}};
 };
 // Lyder som er beskrevet i klammer eller stjerner, er ikke noe du sa.
 // Noen navn høres ut som vanlige ord. Her er det alltid programmene det er snakk om.
-const NAVN=[[/(?<![\p{L}\d])(?:maia|maja|maya|my[- ]?app(?:en)?)(?![\p{L}\d])/giu,'MAYA'],[/(?<![\p{L}\d])(?:claude|klaude|clod|klod) (?:kode|code|kod)(?![\p{L}\d])/giu,'Claude Code'],[/(?<![\p{L}\d])kodeks(?![\p{L}\d])/giu,'Codex'],[/(?<![\p{L}\d])git ?hub(?![\p{L}\d])/giu,'GitHub']];
-const rens=t=>NAVN.reduce((a,[r,n])=>a.replace(r,n),t.replace(/\[[^\]\n]{0,60}\]|\*[^*\n]{0,60}\*|♪/g,' ')).replace(/\s+/g,' ').trim();
-Object.assign(module.exports,{rens,DELER});
+const NAVN=[[/(?<![\p{L}\d])(?:maia|maja|maya|my[- ]?app(?:en)?)(?![\p{L}\d])/giu,'MAYA'],[/(?<![\p{L}\d])(?:claude|klaude|clod|klod) (?:kode|code|kod)(?![\p{L}\d])/giu,'Claude Code'],[/(?<![\p{L}\d])(?:kodeks|cadex)(?![\p{L}\d])/giu,'Codex'],[/(?<![\p{L}\d])titch(?![\p{L}\d])/giu,'Twitch'],[/(?<![\p{L}\d])git ?hub(?![\p{L}\d])/giu,'GitHub']];
+const rens=t=>NAVN.reduce((a,[r,n])=>a.replace(r,n),t.replace(/<\|[^|\n]{0,40}\|>|\[[^\]\n]{0,60}\]|\*[^*\n]{0,60}\*|♪/g,' ')).replace(/\s+/g,' ').trim();
+// Ord fra arbeidet med MAYA. De står først i listen modellen får, så de alltid får plass.
+const FAG=['MAYA','Claude Code','Codex','GitHub','pull request','commit','branch','merge','workflow','changelog','dashboard','Electron','Opus','Steam','Discord','Twitch','Battle Pass'];
+// Retter det som nesten er et navn i listen, som «Honka Star Rael». Bare lange egennavn, for korte ligner for mye på vanlige ord: «switch» er ikke Twitch, og «stream» er ikke Steam.
+const enkel=x=>x.toLowerCase().replace(/[^\p{L}\d]/gu,'');
+function avstand(a,b){let F=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const N=[i];for(let j=1;j<=b.length;j++)N[j]=Math.min(N[j-1]+1,F[j]+1,F[j-1]+(a[i-1]===b[j-1]?0:1));F=N}return F[b.length]}
+function likne(t,L){
+  const navn=L.filter(x=>/^[A-Z]/.test(x)).map(x=>[x,enkel(x)]).filter(x=>x[1].length>=8&&/^[a-z]+$/.test(x[1])),O=t.split(' '),tatt=O.map(()=>false),K=[];
+  for(let i=0;i<O.length;i++)for(let n=1;n<=3&&i+n<=O.length;n++){if(n>1&&/[.,!?;]$/.test(O[i+n-2]))break;const a=enkel(O.slice(i,i+n).join(''));if(a.length>=6)for(const[x,b]of navn){if(Math.abs(a.length-b.length)>b.length/4)continue;const lik=a.startsWith(b)?a===b?1:0:1-avstand(a,b)/Math.max(a.length,b.length);if(lik>=(n>x.split(' ').length?.85:.75))K.push([lik,i,n,x])}}
+  for(const[lik,i,n,x]of K.sort((a,b)=>b[0]-a[0]||a[2]-b[2])){if(tatt.slice(i,i+n).some(Boolean))continue;for(let k=i;k<i+n;k++)tatt[k]=true;if(lik===1&&n===x.split(' ').length)continue;const f=/^[^\p{L}\d]*/u.exec(O[i])[0],e=/[^\p{L}\d]*$/u.exec(O[i+n-1])[0];O[i]=f+x+e;for(let k=i+1;k<i+n;k++)O[k]=''}
+  return O.filter(Boolean).join(' ');
+}
+Object.assign(module.exports,{rens,likne,DELER,FAG});
