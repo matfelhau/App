@@ -17,7 +17,13 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require(
    fs.promises.readFile=async(p,...args)=>{if(path.basename(p)===n)throw Object.assign(Error(kode),{code:kode});return les(p,...args)};
    try{ok(n+' '+kode,await feil(()=>SKRIV['diskkopi:'](S[0].sti))===kode&&fs.readFileSync(fil,'utf8')===helKopi)}finally{fs.promises.readFile=les}
  }
- W(DIR+'/aimapper.json','{');ok('skadet JSON beholder forrige kopi',await feil(()=>SKRIV['diskkopi:'](S[0].sti))!=='gikk bra'&&fs.readFileSync(fil,'utf8')===helKopi);
+ W(DATA+'/data.json',{...data,dag:1});W(DIR+'/aimapper.json','{');W(DATA+'/spillbilde-ab1.txt','feil');
+ await SKRIV['diskkopi:'](S[0].sti);const frisk=J(fil);
+ ok('dagens tall sammen med forrige hele tilleggsfil og bilde',frisk.dag===1&&frisk._med.filer['aimapper.json'].c0123456789ab[1]===5&&frisk._med.filer['spillbilde-ab1.txt']==='data:image/jpeg;base64,AAAA');
+ const nytt=path.join(HOME,'ny');fs.mkdirSync(nytt);valgt=nytt;await LES['kopimappe:']();
+ W(DATA+'/data.json',{...data,dag:2});await SKRIV['diskkopi:'](nytt);const uten=J(path.join(nytt,N[0]));
+ ok('dagens tall også uten tidligere kopi',uten.dag===2&&!('aimapper.json' in uten._med.filer)&&!('spillbilde-ab1.txt' in uten._med.filer)&&!!uten._med.filer['liste.json']);
+ W(DATA+'/data.json',data);W(DATA+'/spillbilde-ab1.txt','data:image/jpeg;base64,AAAA');
  lest={funn:{},nokler:[]};fs.rmSync(DIR+'/aimapper.json');await SKRIV['diskkopi:'](S[0].sti);ok('ingen tall, ingen fil',!('lest.json' in J(S[0].sti+'/'+N[0])._med.filer));fil='';
  // En egen mappe
  valgt=path.join(HOME,'Desktop','Backup');fs.mkdirSync(valgt,{recursive:true});let v=JSON.parse(await LES['kopimappe:']());ok('mappe på skrivebordet: ser ikke ut til å bli lastet opp',v.sti===valgt&&v.sky==='',v);W(HOME+'/Local/Google/DriveFS/root_preference_sqlite.db','SQLite\0\u0001'+valgt+'\0');ok('står den i listen til Google Disk, sier MAYA det',await LES['kopisky:'](valgt)==='Google Drive');ok('en annen mappe gjør ikke det',await LES['kopisky:'](HOME+'/Desktop/Annet')==='');ok('under OneDrive',await LES['kopisky:'](OD+'/Desktop/Backup')==='OneDrive');

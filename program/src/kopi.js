@@ -29,18 +29,31 @@ module.exports=d=>{
   /* Innholdet. Nøklene til Steam og Torn ligger i egne filer som aldri tas med. Adresser som virker som en nøkkel, tas ut av teksten. */
   const SMAA=[['prestasjoner.json',DATA],['verdener.json',DATA],['liste.json',path.join(DIR,'opptak')],['aimapper.json',DIR]],HEMMELIG=/https:\/\/[^\s"]*(?:\/api\/webhooks\/|hooks\.slack\.com\/)[^\s"]*/gi,rent=t=>t.replace(HEMMELIG,''),summen=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
   const objekt=o=>o!==null&&typeof o==='object'&&!Array.isArray(o),gyldig=D=>objekt(D)&&objekt(D.days);
-  const innhold=async()=>{const D=JSON.parse(rent(await P.readFile(path.join(DATA,'data.json'),'utf8')));if(!gyldig(D))throw Error('EINVAL: data');delete D._med;const filer={};
-    for(const[n,m]of SMAA)try{filer[n]=JSON.parse(rent(await P.readFile(path.join(m,n),'utf8')))}catch(e){if(e.code!=='ENOENT')throw e}
+  const innhold=async M=>{const D=JSON.parse(rent(await P.readFile(path.join(DATA,'data.json'),'utf8')));if(!gyldig(D))throw Error('EINVAL: data');delete D._med;const filer={},skadet=new Set;
+    const hel=(n,v)=>n.endsWith('.txt')?typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v):n==='liste.json'?Array.isArray(v):objekt(v);
+    for(const[n,m]of SMAA)try{
+      const t=await P.readFile(path.join(m,n),'utf8');let v;
+      try{v=JSON.parse(rent(t))}catch{skadet.add(n);continue}
+      if(hel(n,v))filer[n]=v;else skadet.add(n)
+    }catch(e){if(e.code!=='ENOENT')throw e}
     // Tallene som er lest fra opptakene. Aldri bilder.
     const L=d.lest?.();if(L&&(Object.keys(L.funn).length||L.nokler.length))filer['lest.json']=JSON.parse(rent(JSON.stringify(L)))
-    for(const n of new Set([...Object.values(D.bilder||{}),...Object.values(D.musbild||{}).map(x=>x?.f)]))if(/^spillbilde-\w+\.txt$/.test(n))try{const t=await P.readFile(path.join(DATA,n),'utf8');if(!t.startsWith('data:image/jpeg;base64,'))throw Error('EINVAL: image');filer[n]=t}catch(e){if(e.code!=='ENOENT')throw e}
+    for(const n of new Set([...Object.values(D.bilder||{}),...Object.values(D.musbild||{}).map(x=>x?.f)]))if(/^spillbilde-\w+\.txt$/.test(n))try{const t=await P.readFile(path.join(DATA,n),'utf8');if(hel(n,t))filer[n]=t;else skadet.add(n)}catch(e){if(e.code!=='ENOENT')throw e}
+    // En manglende fil kan være slettet med vilje. Bare skadet innhold hentes fra en kontrollert kopi.
+    if(skadet.size)for(const navn of (await mine(M)).reverse()){
+      let gammel;
+      try{gammel=(await lesData(path.join(M,navn),P,crypto,MAKS)).filer}
+      catch(e){if(e.code==='ENOENT'||e.message.startsWith('KOPI:'))continue;throw e}
+      for(const n of skadet)if(hel(n,gammel[n])){filer[n]=JSON.parse(rent(JSON.stringify(gammel[n])));skadet.delete(n)}
+      if(!skadet.size)break
+    }
     return JSON.stringify({...D,_med:{v:1,laget:Date.now(),sum:summen([D,filer]),filer}})};
   const p2=n=>String(n).padStart(2,'0');
   // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
   // Siden kan si hvilken dag filen gjelder, på linjen etter stedet: i dag rett før midnatt, eller en dag den siste uken som ble hoppet over. En tidligere dag som har filen sin, skrives aldri på nytt.
   const dagen=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
   const lag=async linje=>{const[s,...X]=String(linje).split('\n'),n=new Date,naa=dagen(n),dag=X.length?X.join('\n'):naa;if(!Array.from({length:8},(_,i)=>dagen(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i))).includes(dag))throw Error('EINVAL: day');
-    const M=await mappe(s),f=path.join(M,`MAYA ${dag} ${inst()}.json`);if(dag<naa&&(await mine(M)).includes(path.basename(f)))return true;const t=await innhold();await P.mkdir(M,{recursive:true});for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
+    const M=await mappe(s),f=path.join(M,`MAYA ${dag} ${inst()}.json`);if(dag<naa&&(await mine(M)).includes(path.basename(f)))return true;await P.mkdir(M,{recursive:true});const t=await innhold(M);for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
     const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await P.rename(f+'.tmp',f);
     // Klokken kan ha gått bakover. Hold dagens fil utenfor sorteringen og behold seks andre.
     const egne=await mine(M),navn=path.basename(f);if(!egne.includes(navn))throw Error('EIO: copy');
