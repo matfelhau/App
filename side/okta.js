@@ -9,6 +9,8 @@ const sisteOkt=()=>dagensOkter().at(-1)||null;
 // Den du har trykket på, også når den er kortere enn 15 minutter. Ellers den siste.
 const visteOkt=()=>{const s=sisteOkt();return s&&(oktVist&&dagsOkter().find(y=>y.s===oktVist)||s)};
 const oktLukket=()=>sisteOkt()?.s===lukketOkt;
+// Om kortet for den siste økta er framme på Overview. Da sier ikke toppen det samme en gang til.
+const oktKortet=o=>{const x=visteOkt();return!!x&&x.s===o?.s&&!oktLukket()&&!heleDagen()&&!sgInfo(x.n).ikkeover};
 const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 // Plassen blant øktene i det samme spillet denne måneden. Like lange deler plass.
 function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>Math.round(y.m)>Math.round(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} of ${L.length} this month`}

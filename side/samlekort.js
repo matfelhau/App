@@ -14,16 +14,22 @@ function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for 
 function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x]));return alt.map(x=>({...x,...(Å.get(x.n)||{m:0,run:0,best:0,long:0,dg:0,ok:0,os:0,at:null}),alt:x.m})).sort((a,b)=>b.m-a.m)}
 // Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
 // Bilder fra nettet (nett) venter til spillet er lukket, og et som ikke kom, prøves igjen etter en halv time.
-const BIL=new Map,bilde=(k,hent,nett)=>{if(!BIL.has(k)){if(nett&&playing())return null;BIL.set(k,null);const borte=()=>{if(nett)setTimeout(()=>BIL.delete(k),18e5)};Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return borte();const i=new Image;i.onerror=borte;i.onload=()=>{BIL.set(k,i);bhNytt();clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(borte)}return BIL.get(k)};
+// Et bilde MAYA hadde sist, står der med en gang, og byttes bare hvis det er endret. BVENT er de som hentes for første gang.
+const BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
+  if(BIL.has(k))return BIL.get(k);const før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(!før)BVENT.add(k);
+  const ferdig=()=>{if(BVENT.delete(k)){clearTimeout(ico.t);ico.t=setTimeout(soft,150)}},borte=()=>{ferdig();if(nett)setTimeout(()=>BIL.delete(k),18e5)};
+  Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return borte();if(før?.src===u)return;const i=new Image;i.onerror=borte;i.onload=()=>{BVENT.delete(k);BIL.set(k,i);bilGjem(k,u);bhNytt();clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(borte);return før};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
   const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1]}
   for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2]}
-  const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];const g=has(GLYPH,n)?GLYPH[n][0]:'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
+  const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];
+  // Hentes det ekte bildet fortsatt, er flaten tom. Tegnet er for spill som ikke har noe bilde.
+  if(own&&(S.some(p=>BVENT.has('stor:'+p)||BVENT.has('liten:'+p))||ikVenter(n,true)||fra))return[null,0,1];const g=has(GLYPH,n)?GLYPH[n][0]:'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
 const kdur=m=>{m=Math.round(m);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 // naa: effekten på kortet med en gang, til bildefilen. Ellers kommer den når kortet synes (korteffekt.js).
 function tegn(x,W,naa){
-  const H=Math.round(W*1.42),[r,,rc,F]=x.ramme||rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,B=kortMotiv(x.n),[img,ekte]=B?[null,0]:motiv(x.n),vei=r==='In progress',fullt=!!B&&RANG.findIndex(q=>q[0]===r)>-1&&rang(x.m)[1]>=100&&!x.ramme,tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
+  const H=Math.round(W*1.42),[r,,rc,F]=x.ramme||rang(x.m),e=document.createElement('canvas'),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,B=kortMotiv(x.n),[img,ekte]=B||kortVenter(x.n)?[null,0]:motiv(x.n),vei=r==='In progress',fullt=!!B&&RANG.findIndex(q=>q[0]===r)>-1&&rang(x.m)[1]>=100&&!x.ramme,tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
   const grad=(g,L)=>{L.forEach((q,i)=>g.addColorStop(i/(L.length-1),q));return g},mix=(a,b='#fff')=>`color-mix(in srgb,${vei?'#8b8b98':tone} ${a}%,${b})`,txt=(s,X,Y,size,col,w=600,al='left',max=1e4)=>{c.font=`${w} ${size*k}px Geist,"Segoe UI",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';if(c.measureText(s).width>max){while(s&&c.measureText(s+'…').width>max)s=s.slice(0,-1);s=s.trimEnd()+'…'}c.fillText(s,X,Y)};
   e.width=W;e.height=H;c.letterSpacing=`${-.2*k}px`;rund(c,0,0,W,H,W*.07);c.fillStyle=grad(c.createLinearGradient(0,0,W,H),F);c.fill();c.save();rund(c,p,p,iw,H-2*p,W*.045);c.clip();c.fillStyle='#fff';c.fillRect(p,p,iw,H);
   c.save();c.beginPath();c.rect(p,fullt?p:ay,iw,fullt?H-2*p:iw);c.clip();const X=p+iw/2,Y=ay+iw/2,g=c.createRadialGradient(X,ay+iw*.46,0,X,ay+iw*.46,iw*.8);g.addColorStop(0,mix(35));g.addColorStop(.5,mix(92));g.addColorStop(1,mix(48,'#0c0c18'));c.fillStyle=g;c.fillRect(p,ay,iw,iw);
@@ -38,6 +44,6 @@ function tegn(x,W,naa){
 }
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
-const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?.src.length,kortBildeNr(x.n),x.nr||'',skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp()))KORT.set(id,{s,e:tegn(x,stor?966:480,fx)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
+const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),x.nr||'',skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp()))KORT.set(id,{s,e:tegn(x,stor?966:480,fx)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
 const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();yTegn();document.querySelectorAll('[data-kort]').forEach(e=>e.prepend(KORT.get(e.dataset.kort).e));kxSnart()};
 

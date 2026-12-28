@@ -1,7 +1,7 @@
 /* Frames: jakten, rammene fra i år og kappløpet til en ramme. Ligger ved siden av Cards og Milestones. Settes inn foran start.js av build.py. */
 let kfVis='hunt',kfAar='',kfMerk='',kfRamme='';
 // Velgeren øverst på Cards, Frames og Milestones.
-const kortVelger=v=>`<div class="ss" role="group" aria-label="View">${[['samlekort','Cards'],['jakten','Frames'],['milepaeler','Milestones']].map(([k,n])=>`<button data-do="kortside" data-id="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>`;
+const kortVelger=v=>sideFaner('Cards','kortside',v,[['samlekort','Cards'],['jakten','Frames'],['milepaeler','Milestones']]);
 const KFMND=y=>Array.from({length:12},(_,i)=>[i,fmt(new Date(+y,i,1),{month:'short'})]),kfDag=(k,y)=>{const a=from(y+'-01-01'),b=from(+y+1+'-01-01');return(from(k)-a)/(b-a)*100};
 const kfAkse=y=>`<div class="kfa" aria-hidden="true">${KFMND(y).map(([i,t])=>`<span style="left:${(i/12*100).toFixed(2)}%">${t}</span>`).join('')}</div>`,kfIkon=r=>`<i class="kfi" style="background:linear-gradient(135deg,${r[3]})"></i>`;
 // Alle rammene i et år: {n, r: rammen, k: dagen}, den nyeste først. Rammer fra før MAYA har ingen dag, og er ikke med.

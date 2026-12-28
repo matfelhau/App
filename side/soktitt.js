@@ -14,7 +14,15 @@ function soktRad(h,i){
   return`<div class="soki">${h[0]}</div><div class="sktb"><b class="el">${esc(h[1])}</b><p class="m">${esc(h[4]?.to||h[2]||'')}</p>${har?`<div class="skti">${[[dur(d),'today'],[dur(u),'last 7 days']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>`:''}<div class="soktk">${soktF.map(([k,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}" tabindex="-1">${ic(k)}${esc(t)}</button>`).join('')}</div></div>`;
 }
 // Feltet har samme bredde og høyde fra du åpner det til du lukker det. Før du skriver, står spillet du spilte sist der.
-function soktVis(){
+// Høyden måles på det som står der før du skriver, og beholdes til søket lukkes. Den blir aldri så lav at treffene blir trange.
+let sokHoyde=0;
+function sokMaal(){
+  if(!$('sf').classList.contains('stor')||$('hits').hidden){sokHoyde=0;$('sf').style.removeProperty('--sokh');return}
+  if(sokHoyde)return;if(q0()||sokVed){sokHoyde=560;return}const maal=e=>{if(e.hidden)return 0;e.style.height='auto';const h=e.getBoundingClientRect().height;e.style.height='';return h};
+  sokHoyde=Math.max(380,Math.min(560,Math.ceil(Math.max(maal($('hits')),maal($('sokt'))))));$('sf').style.setProperty('--sokh',sokHoyde+'px');
+}
+function soktVis(){soktVis2();sokMaal()}
+function soktVis2(){
   const e=$('sokt'),stort=$('sf').classList.contains('stor'),bred=stort&&sokPlass();$('sf').classList.toggle('medt',bred);if(!bred||$('hits').hidden){e.hidden=true;soktId='';return}e.hidden=false;if(sokVed)return;
   const i=sokI<0?hits.findIndex(h=>h[4]?.sp):sokI,h=hits[i],s=sokI<0&&!h&&!q0()?gameSess().at(-1)?.n:'',x=h?.[4]?.sp||s&&medNavn(s),id=x?x.id+'|'+kjorer(x):h?'r|'+h[1]+'|'+(h[2]||''):'';if(id===soktId)return;soktId=id;
   if(x)VIST.set(x.id,x);e.setAttribute('aria-label',x?vis(x.n):h?h[1]:'');e.innerHTML=x?`<div class="sokn">${soktHtml(x)}</div>`:h?`<div class="sokn">${soktRad(h,i)}</div>`:'';settBilder(e);

@@ -4,7 +4,7 @@ const sammeSom=n=>has(store.samme||{},n)?store.samme[n]:n;
 // Flytter alt som er målt på ett navn, over til et annet. Brukes også når appen lærer det riktige navnet på et spill.
 function flyttSpill(s,g,n){
   for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}const q=s.days[k]?.mp;if(q&&has(q,g)){q[n]=(has(q,n)?q[n]:0)+q[g];delete q[g]}}
-  loggFlytt(s,g,n);pzFlytt(s,g,n);sgFlytt(s,g,n);for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);for(const x of s.egettall||[])if(x?.hva==='a:'+g)x.hva='a:'+n;if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}if(s.mestbort&&has(s.mestbort,g)){s.mestbort={...s.mestbort,[n]:s.mestbort[g]};delete s.mestbort[g]}
+  loggFlytt(s,g,n);pzFlytt(s,g,n);sgFlytt(s,g,n);for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);for(const x of s.egettall||[])if(x?.hva==='a:'+g)x.hva='a:'+n;if(Array.isArray(s.linjetall))s.linjetall=s.linjetall.map(x=>String(x).startsWith(`t|a:${g}|`)?x.replace(`t|a:${g}|`,()=>`t|a:${n}|`):x);if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}if(s.mestbort&&has(s.mestbort,g)){s.mestbort={...s.mestbort,[n]:s.mestbort[g]};delete s.mestbort[g]}
 }
 // Timene før MAYA som ikke kom fra Steam. Er de skrevet inn på et Steam-spill før timene er hentet, er det Steam sine timer, og de byttes ut når de hentes.
 const egneTimer=x=>{const n=foer(x.m)?x.m:x.n;return store.steam?.includes(n)?haand(n):!store.steam&&x.k.some(e=>e.b==='Steam')?0:foer(n)};
@@ -27,7 +27,7 @@ const spillMappe=x=>{const d=x.v?.s==='ok'&&x.v.d||x.k.find(e=>e.s==='ok'&&e.d)?
 function aapneMappe(x){const d=spillMappe(x);if(!d)return;if(demo)return say('In the app on your PC, the folder would open now.');desk.childProcess.spawn('explorer.exe',[d]).on('error',e=>say('Couldn’t open the folder: '+grunn(e)))}
 // Et spill i menyen er en snarvei med adressen spill:<navn>. Den starter spillet slik Play gjør.
 function spillLenke(x){
-  const g=night()||'Game night',u='spill:'+(x.m||x.n);if(store.links.some(l=>l.g===g&&/^spill:/.test(l.u)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${x.n} is already in the menu.`);
+  const g=night()||'Games',u='spill:'+(x.m||x.n);if(store.links.some(l=>l.g===g&&/^spill:/.test(l.u)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${x.n} is already in the menu.`);
   const l={id:uid(),n:vis(x.m||x.n),u,g},I=store.links.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0);store.links.splice(I.length>5?I[5]:store.links.length,0,l);undone=()=>{store.links=store.links.filter(y=>y.id!==l.id)};save();draw();say(`${x.n} is in the menu.`,true);
 }
 const startLenke=l=>{const x=medNavn(l.u.slice(6));x.v&&x.s==='ok'?startSpill(x):say(`${l.n} isn’t installed.`)};

@@ -67,7 +67,7 @@ function ligaDuell(T,hva,g){
   const x=T.find(t=>t.n===g);if(!x)return[];const[,,,lik]=LHVA[hva],v=a=>hva==='dager'?fl(a,'day'):dur(a);
   return T.filter(t=>t!==x).map(t=>{const d=(x.val??x.min)-(t.val??t.min),e=Math.abs(d)<lik;return{n:t.n,t:`${e?'Even with':d>0?'Beat':'Lost to'} ${vis(t.n)}`,d:e?Math.abs(d)<1?'':`${v(Math.abs(d))} apart`:`by ${v(Math.abs(d))}`,k:e?'m':d>0?'opp':'ned'}});
 }
-const ligaHvem=g=>lgTab?ligaDuell(lgTab.T,lgTab.hva,g).map(d=>`<div class="ttr">${ico(d.n)}<span class="el">${esc(d.t)}</span><b class="${d.k}">${d.d}</b></div>`).join(''):'';
+const ligaHvem=g=>lgTab?ligaInfo(g,lgTab.T,lgTab.uke,ligaDuell(lgTab.T,lgTab.hva,g).map(d=>`<div class="ttr">${ico(d.n)}<span class="el">${esc(d.t)}</span><b class="${d.k}">${d.d}</b></div>`).join(''),lgDag||7):'';
 function ligaOkter(g){
   if(lgApp)return Array.from({length:lgDag||7},(_,i)=>pluss(lgTab.uke,i)).filter(k=>store.days[k]?.a?.[g]>=1).reverse().map(k=>`<div class="ttr"><span class="el">${fmt(from(k),{weekday:'long'})}</span><b>${dur(store.days[k].a[g])}</b></div>`).join('')||'<p class="m">Not used this week.</p>';
   const u=lgTab?.uke;if(!u)return'';const a=+from(u),b=+from(pluss(u,lgDag||7)),O=store.sess.filter(x=>x.n===g&&x.s>=a&&x.s<b&&x.m>=1).reverse(),R=O.slice(0,7);
