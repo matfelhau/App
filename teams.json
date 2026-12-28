@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:36:57Z",
+ "updated": "2026-12-28T16:37:07Z",
  "teams": [
   {
    "id": "development",
@@ -422,10 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Checking every way into pages that were tidied away",
-   "updated": "2026-12-28T16:27:26Z",
+   "status": "waiting",
+   "doing": "Every way into the tidied pages works, waiting for the next version",
+   "updated": "2026-12-28T16:37:06Z",
    "log": [
+    [
+     "working",
+     "Checking every way into pages that were tidied away",
+     "2026-12-28T16:27:26Z"
+    ],
     [
      "waiting",
      "The tidied Cards page is ready for testing",
@@ -470,11 +475,6 @@
      "working",
      "Checking two waiting parts together",
      "2026-12-28T13:06:20Z"
-    ],
-    [
-     "working",
-     "Checking that every game gets its real icon and picture",
-     "2026-12-28T12:51:45Z"
     ]
    ]
   },
