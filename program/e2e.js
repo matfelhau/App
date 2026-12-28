@@ -141,7 +141,7 @@ const pids=()=>execSync(`ps -eo pid,args | grep 'electron/dist/electron' | grep 
  ok('siden byttes uten omstart',await until(async()=>await ver()===NY0)&&a.process().pid===pid0&&await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isVisible()));ok('sier at den er oppdatert, på samme side',await until(async()=>(await p.textContent('#msg')).includes('Updated to '+NY0)&&await p.textContent('h1')==='Games'));
  ok('måler videre etter byttet',await until(async()=>(await p.textContent('#stat'))==='Counter-Strike 2')&&J(D+'program/state.json').ok===NY0&&fs.existsSync(D+'app/data-for-'+NY0+'.json')&&await p.isHidden('#up'));
  // hovedprogrammet er nytt: omstart
- await fokus(true);serve=sign(NY,d=>d.files['core.js']+='\n//ny');await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('knapp når ny utgave er klar',await until(async()=>(await p.textContent('#up'))==='Update to '+NY+''));await p.screenshot({path:'/tmp/w-opp.png'});
+ await fokus(true);serve=sign(NY,d=>d.files['core.js']+='\n//ny');await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()));ok('knapp når ny utgave er klar',await until(async()=>(await p.textContent('#up'))==='Update'));await p.screenshot({path:'/tmp/w-opp.png'});
  p.click('#uc .bt').catch(()=>{});await until(()=>J(D+'program/state.json').ok===NY);ok('startet på nytt som ny utgave',J(D+'program/state.json').ok===NY);
  const m=J(D+'app/data.json').days,today=Object.keys(m).find(x=>m[x].a['Counter-Strike 2']);ok('målt tid ble lagret før omstart',!!today&&m['2026-12-25'].a.Valheim===90,JSON.stringify(m));ok('kopi før ny utgave',fs.existsSync(D+'app/data-for-'+NY+'.json'));
  const pid=()=>pids().split('\n').filter(Boolean);execSync(`kill ${pid().join(' ')}`);await until(()=>!pid().length);

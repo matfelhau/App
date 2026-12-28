@@ -27,7 +27,7 @@ function varselBorte(f){const L=store.varsler;if(!L?.length)return;const N=L.fil
 /* ---------- Det MAYA sier fra om ---------- */
 function varselSjekk(){
   if(demo||!own||!loaded||Date.now()-vSjekket<3e4)return;vSjekket=Date.now();const M={...store.varselMinne},først=!store.varselMinne;
-  if(newV&&M.v!==newV){M.v=newV;varsle('utgave',{id:'utgave'+newV,T:`MAYA ${newV} is ready`,s:'It takes a few seconds, and tracking goes on',k:['Update','update']})}
+  if(newV&&M.v!==newV){M.v=newV;varsle('utgave',{id:'utgave'+newV,T:'An update is ready',s:'',k:['Update','update']})}
   varselBorte(id=>id.startsWith('utgave')&&id!=='utgave'+newV);
   // Kortene som har fått ny ramme. Kommer mange på én gang, som når timene hentes fra Steam, blir det én rad.
   // Bare timer som er spilt siden sist, gir et varsel. Et spill som vises igjen, slås sammen eller får timer fra Steam, har ikke nådd noe nå.
