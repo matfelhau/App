@@ -281,7 +281,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Sjangrene til en artist fra MusicBrainz. Bare navnet på artisten sendes. De tillater ett kall i sekundet og krever en adresse de kan nå, som Mathias har sagt ja til. Albumene brukes bare her, til å skille artister med samme navn.
   const ADRESSE=' ( https://github.com/matfelhau/App )';let mbNeste=0;const mbTakt=dev&&process.env.ALTMULIG_NETT?20:1e3;
   // Et oppslag i gang slutter mellom to kall når et spill starter. Ingenting lagres, og det begynner på nytt etterpå.
-  const ikkeSpill=()=>{if(spiller)throw Error('SPILL: game')};
+  const ikkeSpill=()=>{if(spiller)throw Error('BUSY: game')};
   // MusicBrainz svarer ofte 503 når den er travel. Da prøver vi det samme igjen, stadig sjeldnere, i høyst et minutt. Alle andre kall venter imens.
   const mb=async(vei,n=0)=>{const v=mbNeste-Date.now();mbNeste=Math.max(Date.now(),mbNeste)+2e3;if(v>0)await new Promise(r=>setTimeout(r,v));ikkeSpill();try{return await nettJson('musicbrainz.org','/ws/2/'+vei,ADRESSE)}catch(e){if(e.kode?e.kode!==503||n>4:n>1||e.message!=='NETT: nett')throw e;if(spiller)throw e;mbNeste=Math.max(mbNeste,Date.now()+2**(n+1)*mbTakt);return mb(vei,n+1)}};
   const sjanger=async t=>{const[navn,...album]=t.split('\n').map(x=>tekst(x,120).trim()),lik=n=>String(n||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');if(!lik(navn))return'{}';
