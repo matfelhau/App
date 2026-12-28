@@ -8,7 +8,20 @@ const oq=()=>store.opptak||{},oqPaa=()=>!!store.opptak?.paa,oqGB=b=>b>=1e12?`${n
 const oqPosOk=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&p[0]>=0&&p[0]<=1&&p[1]>=0&&p[1]<=1&&p[2]>=.1&&p[2]<=.5,oqBredde={liten:.16,vanlig:.22,stor:.3},oqPos=o=>oqPosOk(o.kampos)?o.kampos:[/v$/.test(o.kamsted||'oh')?.02:.98,/^o/.test(o.kamsted||'oh')?.03:.97,oqBredde[o.kamstr]||.22],oqStil=([x,y,b])=>`width:${(b*100).toFixed(2)}%;left:${(x*100).toFixed(2)}%;top:${(y*100).toFixed(2)}%;right:auto;bottom:auto;translate:${(-x*100).toFixed(2)}% ${(-y*100).toFixed(2)}%`;
 function renskOpptak(s){
   const o=s.opptak;if(o===undefined)return;if(!o||typeof o!=='object'||Array.isArray(o)){delete s.opptak;return}const r={paa:o.paa===true},v=(k,L)=>{if(L.includes(o[k]))r[k]=o[k]};v('sek',OQSEK.map(x=>x[0]));v('tast',OQTAST.map(x=>x[0]));v('bildetast',OQBILDE.map(x=>x[0]));v('okttast',OQOKT.map(x=>x[0]));v('kval',OQKVAL.map(x=>x[0]));v('kamsted',OQSTED.map(x=>x[0]));v('kamstr',OQSTR.map(x=>x[0]));v('plass',OQPLASS);for(const k of['okt','mik','discord','bilde','bareb'])if(o[k]===true)r[k]=true;if(o.les===false)r.les=false;if(oqPosOk(o.kampos))r.kampos=o.kampos;
-  if(typeof o.kam==='string'&&o.kam.length<121)r.kam=o.kam;if(/^[A-Z]:$/.test(o.disk))r.disk=o.disk;if(o.spill&&typeof o.spill==='object')r.spill=Object.fromEntries(Object.entries(o.spill).filter(([,v])=>OQMODUS.some(m=>m[0]===v)));s.opptak=r;
+  if(typeof o.kam==='string'&&o.kam.length<121)r.kam=o.kam;if(/^[A-Z]:$/.test(o.disk))r.disk=o.disk;if(o.spill&&typeof o.spill==='object')r.spill=Object.fromEntries(Object.entries(o.spill).filter(([,v])=>OQMODUS.some(m=>m[0]===v)));
+  // Eldre versjoner lagret visningsnavnet. Flere med samme navn får beholde av, men ikke et felles samtykke.
+  if(r.spill&&s.apps){
+    const L=new Map;
+    for(const [n,a] of Object.entries(s.apps)){
+      const v=a?.navn||visEkte(n);if(v===n||!has(r.spill,v)||has(s.apps,v))continue;
+      if(!L.has(v))L.set(v,[]);L.get(v).push(n)
+    }
+    for(const [v,N] of L)if(N.length===1||r.spill[v]==='nei'){
+      for(const n of N)if(!has(r.spill,n)||r.spill[v]==='nei')r.spill[n]=r.spill[v];
+      delete r.spill[v]
+    }
+  }
+  s.opptak=r;
 }
 // Valgene sendes til hovedprogrammet når de endres, og når MAYA starter.
 const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return;try{await desk.fs.writeFile('opptakvalg:',JSON.stringify({...oq(),paa:oqPaa()}));await desk.fs.writeFile('lestvalg:',oq().les!==false&&oqPaa()?'1':'0')}catch(e){say('Couldn’t change recording: '+grunn(e))}};
@@ -19,7 +32,7 @@ let oqSang=null;const oqLytt=m=>{oqSang=lyMed(m)&&m.t?{v:[m.t,m.a||'',lyAppen(m)
 // Slettes musikkhistorikken, går sangene på klippene også. Svaret er det som må til for å angre.
 // A er musikkappene det gjelder, og uten A gjelder det alle.
 const oqSangBort=A=>{oqSang=null;if(!own)return()=>{};const skriv=t=>desk.fs.writeFile('opptaksang:',t).then(()=>{oqNr=-1;oqVent=0}),f=desk.fs.readFile('opptakliste:','utf8').then(async t=>{const L=JSON.parse(t||'{"l":[]}').l.filter(x=>x.sang&&(!A||A.includes(x.sang[2]||'Spotify')));if(!A)await skriv('');else if(L.length)await skriv(JSON.stringify(Object.fromEntries(L.map(x=>[x.id,null]))));return Object.fromEntries(L.map(x=>[x.id,x.sang]))});f.catch(e=>/ENOENT/.test(e.message)||say('Couldn’t remove the songs from your clips: '+grunn(e)));return()=>f.then(F=>Object.keys(F).length&&skriv(JSON.stringify(F))).catch(()=>{})};
-function oqMaal(m){if(m.k!=='t'||!own||!oqPaa()&&!oq().bilde)return;const G=playing();if(G&&m.n&&!m.t)desk.fs.writeFile('opptakspill:',JSON.stringify({n:navnEkte(G.n),exe:m.n,sang:oqSangNaa()})).catch(()=>{})}
+function oqMaal(m){if(m.k!=='t'||!own||!oqPaa()&&!oq().bilde)return;const G=playing();if(G&&m.n&&!m.t)desk.fs.writeFile('opptakspill:',JSON.stringify({n:navnEkte(G.n),valg:G.n,exe:m.n,sang:oqSangNaa()})).catch(()=>{})}
 const oqIgjen=m=>`Room for about ${m} more minutes of recording`;
 function oqStatus(t){
   let o;try{o=JSON.parse(t)}catch{return}const f=OQ;OQ=o;
@@ -72,9 +85,11 @@ function oqDel(P,row,sw,btn){
       row('Recording log','Times and numbers, to find out what went wrong',btn('Show','oqlogg')));if(!OQL)oqLes()}
   return P('Recording','Clips, whole sessions and screenshots, only on this PC',R);
 }
+// Samme programfil som i opptak.js. Uten en måling kjenner vi bare spillets opprinnelige navn.
+const oqRiot=n=>{const a=store.apps[n],f=String(a.p||a.f||'').split(/[\\/]/).pop().replace(/\.exe$/i,'');return /^(valorant.*|league ?of ?legends.*|lor|2xko.*)$/i.test(f)||/^(valorant|league ?of ?legends|lor$|legends of runeterra|2xko)/i.test(n)};
 function oqPer(){
   const L=Object.keys(store.apps).filter(n=>catOf(n)==='Spill').map(n=>[n,maaltPaa(n)]).sort((a,b)=>b[1]-a[1]);
-  $('dlg').innerHTML=`<div class="f"><h2>Record per game</h2><p class="m">Games from Riot, like VALORANT and League of Legends, are off until you turn them on here. Riot hasn’t said if recording is fine next to Vanguard.</p><label class="sfl">${ic('search')}<input class="in" id="oqpsok" type="search" placeholder="Find a game" aria-label="Find a game" autocomplete="off" maxlength="60"></label><div class="mgl oqpg" tabindex="0"><p class="m" id="oqpingen" hidden>No game with that name.</p>${L.map(([n])=>{const nei=/^(valorant|league ?of ?legends|lor$|legends of runeterra|2xko)/i.test(n)||/^legends of runeterra/i.test(navnEkte(n));return`<div data-n="${esc((n+' '+vis(n)).toLowerCase())}">${ico(n)}<b class="el">${esc(vis(n))}</b>${nei?sel('oqp-'+n,oq().spill?.[navnEkte(n)]||'nei',[['nei','Off'],...OQMODUS.slice(0,2)],vis(n)):sel('oqp-'+n,oq().spill?.[navnEkte(n)]||'',[['',`As the rest: ${oq().okt?'whole sessions':'clips only'}`],...OQMODUS],vis(n))}</div>`}).join('')||empty('No games yet.')}</div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;if(!$('dlg').open)$('dlg').showModal();
+  $('dlg').innerHTML=`<div class="f"><h2>Record per game</h2><p class="m">Games from Riot, like VALORANT and League of Legends, are off until you turn them on here. Riot hasn’t said if recording is fine next to Vanguard.</p><label class="sfl">${ic('search')}<input class="in" id="oqpsok" type="search" placeholder="Find a game" aria-label="Find a game" autocomplete="off" maxlength="60"></label><div class="mgl oqpg" tabindex="0"><p class="m" id="oqpingen" hidden>No game with that name.</p>${L.map(([n])=>{const nei=oqRiot(n);return`<div data-n="${esc((n+' '+vis(n)).toLowerCase())}">${ico(n)}<b class="el">${esc(vis(n))}</b>${nei?sel('oqp-'+n,oq().spill?.[n]||'nei',[['nei','Off'],...OQMODUS.slice(0,2)],vis(n)):sel('oqp-'+n,oq().spill?.[n]||'',[['',`As the rest: ${oq().okt?'whole sessions':'clips only'}`],...OQMODUS],vis(n))}</div>`}).join('')||empty('No games yet.')}</div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;if(!$('dlg').open)$('dlg').showModal();
 }
 /* Der kameraet skal ligge: en liten skjerm der bildet dras rundt, og gjøres større i hjørnet. Alt virker også med piltastene, + og -. Lagres når du slipper. */
 let oqPNaa=null;const oqPSett=(p,lagre=true)=>{const k=(v,a,b)=>Math.round(Math.min(b,Math.max(a,v))*1e4)/1e4;oqPNaa=[k(p[0],0,1),k(p[1],0,1),k(p[2],.1,.5)];const e=$('oqpk');if(e){e.style.cssText=oqStil(oqPNaa);e.setAttribute('aria-label',`Your camera, ${Math.round(oqPNaa[2]*100)}% of the width. Move it with the arrow keys, and change the size with plus and minus`)}
@@ -93,7 +108,7 @@ function oqPlasser(){
 }
 document.addEventListener('change',e=>{
   const t=e.target,i=t.id||'';  if(!/^oq(paa|okt|les|bilde|mik|discord|-\w+|p-.+)$/.test(i))return;if(venterPåFil())return draw();
-  if(i==='oqpaa')t.checked?oqSkruPaa():oqSett({paa:false});else if(i==='oqbilde')oqSett({bilde:t.checked,...(store.opptak?{}:{bareb:true})});else if(i.startsWith('oqp-')){const spill={...oq().spill},n=navnEkte(i.slice(4));if(t.value)spill[n]=t.value;else delete spill[n];store.opptak={...oq(),spill};save();oqSend()}else if(i[2]==='-'){const k=i.slice(3);oqSett({[k]:k==='sek'||k==='plass'?+t.value:k==='disk'&&t.value===her()?undefined:t.value})}else oqSett({[i.slice(2)]:t.checked});
+  if(i==='oqpaa')t.checked?oqSkruPaa():oqSett({paa:false});else if(i==='oqbilde')oqSett({bilde:t.checked,...(store.opptak?{}:{bareb:true})});else if(i.startsWith('oqp-')){const spill={...oq().spill},n=i.slice(4);if(t.value)spill[n]=t.value;else delete spill[n];store.opptak={...oq(),spill};save();oqSend()}else if(i[2]==='-'){const k=i.slice(3);oqSett({[k]:k==='sek'||k==='plass'?+t.value:k==='disk'&&t.value===her()?undefined:t.value})}else oqSett({[i.slice(2)]:t.checked});
 });
 const oqGjor=(n,d,feil)=>desk.fs.writeFile(n,d).catch(e=>{say(`${feil}: ${/INGENTING/.test(e.message)?'nothing is being recorded right now':/OPPTATT/.test(e.message)?'close the game first':/FRAKOBLET/.test(e.message)?'the disk it is on is not connected.':/TILKOBLET/.test(e.message)?'the disk is back. Use Delete instead.':grunn(e)}`);throw e});
 const obLagre=(k,v)=>{const x=oqX,[felt,t]=k.split('|');return oqGjor('lestrett:',JSON.stringify({id:x.id,felt,t:+t,v}),'Couldn’t save it').then(()=>{const e=x.e.find(e=>e.felt===felt&&e.t===+t);if(v===null)x.e=x.e.filter(y=>y!==e);else Object.assign(e,{v,sikker:true,rettet:1});oqVent=0;if(oqX===x)$('obl').outerHTML=obDel(x)}).catch(()=>{})};
