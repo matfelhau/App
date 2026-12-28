@@ -33,7 +33,7 @@ const aiTidDel=(a,e)=>{const par=aiPar(),u=aiUker(par);return aiDogn(par,Math.mi
 function aiDogn(par,a,b){
   const{P,uten}=pdTimer(a,b),D=par.map(n=>P.map(M=>M.get(n)||0)),T=P.map((_,i)=>add(D.map(x=>x[i]))),F=T.findIndex(m=>m>=1),L=T.findLastIndex(m=>m>=1),dager=Math.max(1,a-b+1-uten);if(F<0)return'';
   const f=Math.max(0,Math.min(F,L-5)),l=Math.max(L,Math.min(23,f+5)),S=par.map((n,i)=>({n:vis(n),f:spillfarge(n),D:D[i].slice(f,l+1).map(m=>m/dager)})),topp=par.map((n,i)=>[n,D[i].indexOf(Math.max(...D[i])),add(D[i])]).filter(x=>x[2]>=1).map(([n,h])=>`${esc(vis(n))} around ${p2(h)}`);
-  return`<section class="aig">${hdr('When you use them',`Most ${topp.join(', ')}${dager>1?'. Minutes a day in each hour, on average':''}`)}${linjer(S,Array.from({length:l-f+1},(_,i)=>({l:p2(f+i),full:`${p2(f+i)}:00 to ${p2((f+i+1)%24)}:00`})),{flate:true,kl:'pdl',vis:v=>v>0&&v<1?'< 1 min':dur(v)})}</section>`;
+  return`<section class="aig">${hdr('When you use them',`Most ${topp.join(', ')}`)}${linjer(S,Array.from({length:l-f+1},(_,i)=>({l:p2(f+i),full:`${p2(f+i)}:00 to ${p2((f+i+1)%24)}:00`})),{flate:true,kl:'pdl',vis:v=>v>0&&v<1?'< 1 min':dur(v)})}</section>`;
 }
 /* ---------- Weeks won ---------- */
 // Tolv uker fra mandag. Søylen er hvor mye uka ble vunnet med. Uka som går, er blek og teller ikke ennå.

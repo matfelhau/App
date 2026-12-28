@@ -71,6 +71,6 @@ document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw,#smeny'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
   if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+oppKnapp()+nightBtn(),u.h,u.t,u.u]}
-  const h=naaLinje()+stOver()+oppBygg();
+  const h=nxtFelt()+naaLinje()+stOver()+oppBygg();
   return['Overview','',heBryter()+oppKnapp()+nightBtn(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),dliHtml()];
 }

@@ -35,7 +35,7 @@ function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist=
 function pqDuell(G){
   const K=G.filter(g=>g.av>0);if(K.length<2)return'';const finn=(id,i)=>K.find(g=>prId(g.x)===id)||null;let a=finn(pqDu[0])||K[0],b=finn(pqDu[1]);if(!b||b===a)b=K.find(g=>g!==a);
   const O=g=>K.filter(q=>q!==g).map(q=>[prId(q.x),q.x.n]),rad=g=>{const m=g.x.min;return`<div class="pqr"><div>${spillIko(g.x)}<b class="el">${esc(g.x.n)}</b><b>${nf(g.n)} of ${nf(g.av)}</b></div>${bar(g.n/g.av*100,spillfarge(g.x.m||g.x.n))}<p class="m">${m>=1?`${m>=60?nf(Math.round(m/60))+' h':dur(m)}${g.n?`, ${m/g.n>=60?nf(Math.round(m/g.n/60))+' h':dur(m/g.n)} for each`:''}`:'No time yet'}</p></div>`};
-  return`<section>${hdr('Side by side','Unlocked, and how many hours for each',`<div class="ctl">${sel('pqa',prId(a.x),O(b),'First game')}${sel('pqb',prId(b.x),O(a),'Second game')}</div>`)}${rad(a)}${rad(b)}</section>`;
+  return`<section>${hdr('Side by side','',`<div class="ctl">${sel('pqa',prId(a.x),O(b),'First game')}${sel('pqb',prId(b.x),O(a),'Second game')}</div>`)}${rad(a)}${rad(b)}</section>`;
 }
 function pqSide(){
   const{G,L:alle}=pqData(),L0=pqSp&&G.some(g=>prId(g.x)===pqSp)?alle.filter(q=>prId(q.x)===pqSp):(pqSp='',alle),Å=[...new Set([iAar(),...alle.map(q=>q.k.slice(0,4))])].sort().reverse(),y=Å.includes(pqAar)?pqAar:pqAar=iAar(),L=L0.filter(q=>q.k.startsWith(y)),nå=key(Date.now()),x=pqSp&&G.find(g=>prId(g.x)===pqSp).x;

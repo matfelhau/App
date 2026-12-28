@@ -1,6 +1,6 @@
 /* De fire menyene (List, Tiles, Icons og On top), boksen som kommer når du peker på et ikon, og menyen i et smalt vindu. Settes inn foran start.js av build.py. */
 const MFORMER={liste:['Two columns','Five parts, and their pages next to them'],fliser:['Tiles','Bigger, with colours'],ikoner:['Icons','More room, point to look in'],topp:['On top','No menu on the left']};
-const FFARGE={oversikt:'#3478f6',spill:'light-dark(#2fae66,#63d394)','pc-tid':'#e8912d',musikk:'light-dark(#00a888,#33c7ab)',ai:'light-dark(#6a4ce2,#a996f5)',okter:'light-dark(#8059e0,#a98bf5)',spending:'light-dark(#3478f6,#6b9dff)',samlekort:'#d9549b',snarveier:'light-dark(#d6a017,#e6b93a)',challenges:'#e8722d'};
+const FFARGE={oversikt:'#3478f6',spill:'light-dark(#2fae66,#63d394)','pc-tid':'#e8912d',musikk:'light-dark(#00a888,#33c7ab)',ai:'light-dark(#6a4ce2,#a996f5)',okter:'light-dark(#8059e0,#a98bf5)',spending:'light-dark(#3478f6,#6b9dff)',gacha:'light-dark(#d6a017,#e6b93a)',samlekort:'#d9549b',snarveier:'light-dark(#d6a017,#e6b93a)',challenges:'#e8722d'};
 // Blir vinduet smalt, byttes formen av seg selv. Valget ditt blir stående, og kommer tilbake når det er plass.
 const mittValg=()=>typeof store.meny==='string'&&has(MFORMER,store.meny)?store.meny:'liste',menyForm=()=>innerWidth<600?'mob':innerWidth<1000&&mittValg()!=='liste'?'ikoner':mittValg();
 let mobApen=false;
@@ -16,8 +16,8 @@ function mpopInn(p,n){
   if(p==='spill'){const G=aapentSpill(),L=menySpill().filter(q=>q!==G?.n).slice(0,2).map(q=>medNavn(q));for(const x of L)VIST.set(x.id,x);
     return topp+(L.length?`<div class="mpg">${L.map(x=>`<a href="${sideAdr(sideFor(x))}">${spillPynt(x)}<span class="el">${esc(vis(x.n))}</span></a>`).join('')}</div>`:'')+`<div class="mpl">${[['bib','layout-grid'],['ko','list'],['tid','chart-line'],['bilder','image'],['klipp','video']].map(([k,i])=>rad(k,FANENAVN[k],i,'undertil')).join('')}</div>`}
   if(p==='challenges')return topp+`<div class="mpl">${utfRekke().map(k=>rad(k,UTFNAVN[k],UFIKON[k],'slgaa')).join('')}</div>`;
-  if(p==='oversikt')return topp+`<div class="mpl">${rad('uka','Your week','calendar','slgaa')}${rad('snart','Coming up','flag','slgaa')}${rad('utenom','What stands out','sparkles','slgaa')}</div>`;
-  if(p==='samlekort')return topp+`<div class="mpl">${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}</div>`;
+  if(p==='oversikt')return topp+`<div class="mpl">${rad('next','Next','circle-check','slgaa')}${rad('uka','Your week','calendar','slgaa')}${rad('utenom','What stands out','sparkles','slgaa')}</div>`;
+  if(p==='samlekort')return topp+`<div class="mpl">${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}${rad('snart','Coming up','calendar-days','slgaa')}</div>`;
   if(p==='snarveier'){const N=[...new Set(store.links.map(l=>l.g).filter(Boolean))];return topp+N.slice(0,5).map(g=>`<h6>${esc(vis(g))}</h6>${menyGruppe(g)}`).join('')}
   return topp;
 }
