@@ -16,5 +16,6 @@ const av=L=>K.turverdi(rad(L,'av'));ok('action value',av([1500,1500,1480,1480,14
 const finn=t=>({Slag:{hvem:'Ada',navn:'Slag'},Sving:{hvem:'Bo',navn:'Sving'}})[t]||null;
 {const R=rad([n,n,4000,4000,...Array(30).fill(n),6000,6000]);R[0].navn=['Slag',.99];const A=K.hvem(R,K.angrep(R),finn);ok('angrepet får navnet som sto rett før',[A[0].hvem,A[0].v],['Ada',4000]);ok('et gammelt navn gjelder ikke neste angrep',A[1].hvem,undefined)}
 {const R=[...rad([4000,4000,n,n,n,n,n,3000,3000]),...rad([7000,7000],'tot',1,60)],L=K.kamper(R,finn);ok('to kamper med pause mellom',L.map(k=>[k.angrep.length,k.skade]),[[2,7000],[1,7000]]);ok('det som ikke er lest, er null',[L[0].sp,L[0].av],[null,null])}
+{const R=rad([...Array(60).fill(4000)]);[5,5,4,4].forEach((x,i)=>R[i].sp=[String(x),1]);ok('skill points som er borte på slutten: null, ikke et for lavt tall',K.kamper(R,finn)[0].sp,null)}
 ok('uten kamp er listen tom',K.kamper(rad([n,n,n])),[]);
 console.log(feil+' feil');process.exit(feil?1:0);

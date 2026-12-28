@@ -14,10 +14,10 @@ function angrep(R){
     if(!igjen&&!n.some(x=>x>v)||c&&v<c.v&&n.some(x=>x>=c.v))continue;
     c={t,til:t,v,n:1};S.push(c);tom=0}
   return S.filter(s=>s.n>1).map(({t,til,v})=>({t,til,v}))}
-// Skill points: summen av hver gang tallet går ned. Endrer det seg mens det er skjult, vet vi ikke hvor mange som ble brukt, og da er svaret null.
-function skillpoints(R,skjult=6){
+// Skill points: summen av hver gang tallet går ned. Endrer det seg mens det er skjult, eller er det borte på slutten, vet vi ikke hvor mange som ble brukt, og da er svaret null.
+function skillpoints(R,skjult=6,til){
   let q=null,b=0,sist=null;const L=[];for(const r of R){const m=/^(\d{1,2})$/.exec(r.sp?.[0]||'');if(!m||r.sp[1]<.95)continue;const v=+m[1];if(v===q)L.push([r.t,v]);q=v}
-  if(L.length<2)return null;for(const[t,v]of L){if(sist&&v!==sist[1]){if(t-sist[0]>skjult)return null;b+=Math.max(0,sist[1]-v)}sist=[t,v]}return b}
+  if(L.length<2)return null;for(const[t,v]of L){if(sist&&v!==sist[1]){if(t-sist[0]>skjult)return null;b+=Math.max(0,sist[1]-v)}sist=[t,v]}return til!==undefined&&til-sist[0]>skjult?null:b}
 // Action value teller ned fra det runden starter med. Bare tall som aldri går opp, gjelder.
 function turverdi(R){
   const L=[];let q=null;for(const r of R){const m=/^(\d{1,4})$/.exec(r.av?.[0]||'');if(!m||r.av[1]<.95)continue;const v=+m[1];if(v===q&&L.at(-1)!==v)L.push(v);q=v}
@@ -29,7 +29,7 @@ function hvem(R,A,finn){
 // Deler et opptak i kamper: en kamp slutter når ingen av feltene i kampen har vært lest på en stund.
 function kamper(R,finn=()=>null){
   const ut=[];let K=null;for(const r of R){if(!(r.tot?.[1]>=.85&&/\d{3}$/.test(r.tot[0].replace(/[\s,.]/g,''))||r.av?.[1]>=.95&&/^\d{1,4}$/.test(r.av[0])))continue;if(!K||r.t-K.til>PAUSE)ut.push(K={t:r.t,til:r.t});K.til=r.t}
-  return ut.map(k=>{const L=R.filter(r=>r.t>=k.t-4&&r.t<=k.til),A=hvem(L,angrep(L),finn);return{...k,angrep:A,skade:A.reduce((s,a)=>s+a.v,0),sp:skillpoints(L),av:turverdi(L)}}).filter(k=>k.angrep.length)}
+  return ut.map(k=>{const L=R.filter(r=>r.t>=k.t-4&&r.t<=k.til),A=hvem(L,angrep(L),finn);return{...k,angrep:A,skade:A.reduce((s,a)=>s+a.v,0),sp:skillpoints(L,6,k.til),av:turverdi(L)}}).filter(k=>k.angrep.length)}
 // Det samme feltet står ofte likt i mange bilder. Da lagres teksten én gang, med nummeret på det første bildet og hvor mange det gjaldt. Usikker tekst tas ikke med.
 const FELT={tot:.85,sp:.95,av:.95,hp:.95,navn:.8};
 function pakk(R,fps=5){

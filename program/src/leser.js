@@ -44,7 +44,7 @@ module.exports=async({ort,kode,verk,si})=>{
     const sum=V.reduce((a,[x,y])=>a+y-x,0)||1;let gjort=V.slice(0,fra).reduce((a,[x,y])=>a+y-x,0);
     for(let nr=fra;nr<V.length;nr++){const[a,b]=V[nr],R=[];
       // Navnene på laget står til høyre før kampen begynner.
-      const lag=[];{const u=px([1480,270,340,390]),W=u[2]&~1,H=u[3]&~1,a0=Math.max(0,a-40);await strom(ff,['-ss',String(a0),'-t',String(a+10-a0),'-i',fil],['-vf',`fps=1/4,crop=${W}:${H}:${u[0]}:${u[1]}`],W*H*4,async d=>{const L=(await T.les({w:W,h:H,d},null,640)).filter(x=>x.p>=.9&&/[a-z]{3}/i.test(x.t)).map(x=>x.t);if(L.length>2&&L.length<9)lag.push(L)})}
+      const lag=[];{const u=px([1480,270,340,390]),W=u[2]&~1,H=u[3]&~1,a0=Math.max(0,a-40);await strom(ff,['-ss',String(a0),'-t',String(a+10-a0),'-i',fil],['-vf',`fps=1/4,crop=${W}:${H}:${u[0]}:${u[1]}`],W*H*4,async d=>{const L=(await T.les({w:W,h:H,d},null,640)).filter(x=>x.p>=.9&&/[a-z]{3}/i.test(x.t)).map(x=>x.t);if(L.length>2&&L.length<9&&!lag.some(x=>x.join()===L.join()))lag.push(L)})}
       await strom(ff,['-ss',String(a),'-t',String(b-a),'-i',fil],['-vf',`fps=${FPS}`],w*h*4,async(d,i)=>{const B={w,h,d},r={t:+(a+i/FPS).toFixed(2)};
         for(const k in KF){if(i%2&&(k==='hp'||k==='av'))continue;const u=px(KF[k]),nå=ruter(B,u),m=like[k];if(m&&ulike(nå,m.r,1)===0){r[k]=m.x;continue}const x=await T.linje(B,u);r[k]=[x.t,x.p];like[k]={r:nå,x:r[k]}}
         // Annethvert bilde leser ikke disse to, og da gjelder det som sto der.
