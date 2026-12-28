@@ -76,7 +76,7 @@ function prStand(x){
   if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:Object.values(PR).some(o=>!o.nekt&&!o.ingen)?'uten':'nekt'};if(hva)return{m:'stopp',why:hva};
   return!g&&sgFane==='prest'?{m:'henter'}:null;
 }
-const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger" data-del="Library">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
+const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger" data-del="Connections">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
 function prInnhold(x,o){
   if(!o)return'';if(o.m==='av')return prBoks('trophy','See your achievements here','MAYA asks Steam with your own key after you play, and saves the dates on this PC. Your account ID is stored encrypted here and sent only to Steam.','<button class="bt" data-do="prnei">No thanks</button><button class="bt bk" data-do="prpaa">Get them from Steam</button>');
   if(o.m==='henter')return`<section><p class="m">Getting your achievements from Steam</p><div class="prl prh">${'<div><i class="pri gra"></i><div><i></i><i></i></div></div>'.repeat(4)}</div></section>`;
