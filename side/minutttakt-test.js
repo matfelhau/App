@@ -5,7 +5,7 @@ const F='~/AppData/Local/AltMulig/app/data.json',L=F.replace('data.json','data-k
 const prøve=`window.pr={
   klar:()=>loaded&&!!child,vent:()=>saving,
   // Hold vinduet skjult for å skille målingens egne skrivinger fra dem en ny tegning utløser.
-  lytt:()=>{Object.defineProperty(document,'hidden',{value:true});const bytt=desk.fs.rename;window.skrev=[];desk.fs.rename=async(f,g)=>{await bytt(f,g);skrev.push(g)}},
+  lytt:()=>{Object.defineProperty(document,'hidden',{value:true});const bytt=desk.fs.rename;window.skrev=[];desk.fs.rename=async(f,g)=>{if(g===window.låst)throw Error('EBUSY');await bytt(f,g);skrev.push(g)}},
   mål:async()=>{__send({k:'t',n:'notepad',d:'Notepad',p:'C:/notepad.exe',t:'',i:0,m:0});await saving}
 }`;
 (async()=>{
@@ -28,8 +28,17 @@ const prøve=`window.pr={
       const [t,stor,liten]=await p.evaluate(([F,L])=>[__F[L],skrev.filter(x=>x===F).length,skrev.filter(x=>x===L).length],[F,L]);
       a.equal(liten,i,'minuttfil etter '+i+' min');a.equal(stor,0);a.ok(t&&t!==før);før=t
     }
+    await p.evaluate(l=>window.låst=l,L);
+    for(let i=1;i<=4;i++){
+      if(i===4)await p.evaluate(()=>window.låst=null);
+      for(let j=0;j<12;j++){await p.clock.fastForward(5000);await p.evaluate(()=>pr.mål())}
+      const [t,d,stor,ok]=await p.evaluate(async([F,L])=>[__F[L],JSON.parse(__F[F]),skrev.filter(x=>x===F).length,await pr.vent()],[F,L]);
+      a.equal(stor,Math.min(i,3),'hel fil med lås etter '+i+' min');a.ok(ok);
+      a.equal(d.days['2027-01-01'].a.Notepad,Math.min(i,3)+3);
+      if(i<4)a.equal(t,før);else{a.ok(t&&t!==før);a.equal(JSON.parse(t)[1].days['2027-01-01'].a.Notepad,7)}
+    }
     await p.clock.fastForward(3600000);await p.evaluate(()=>pr.mål());
-    a.equal(await p.evaluate(f=>skrev.filter(x=>x===f).length,F),1,'hel fil ved timekopi');
-    console.log('OK: tre minuttfiler fra take og én hel timekopi')
+    a.equal(await p.evaluate(f=>skrev.filter(x=>x===f).length,F),4,'hel fil ved timekopi');
+    console.log('OK: tre minuttfiler, tre hele under lås, minuttfil igjen og hel timekopi')
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
