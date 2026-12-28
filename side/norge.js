@@ -37,7 +37,7 @@ function nVei(){let m=0;const V=Object.keys(store.days).filter(k=>nMus(k)&&until
 const nNaar=(V,x)=>V.find(v=>v.m+1e-6>=x&&v.m>0)?.k,nPaa=(V,k)=>V.findLast(v=>v.k<=k)?.m||0;
 // Målet ditt gjelder turen det ble valgt på, til du er framme.
 function nMaalet(r){const o=store.norge?.maal,p=o&&o.tur===r.tur&&r.P.find(([n,k])=>n===o.n&&k>r.km);return p||null}
-const nSkjult=()=>{const S=new Set((store.skjulte||[]).map(likt));return n=>catOf(n)===HIDE||S.has(likt(n))||S.has(likt(vis(n)))};
+const nSkjult=()=>{const S=new Set((store.skjulte||[]).map(likt));return n=>catOf(n)===HIDE||S.has(likt(n))||S.has(likt(navnEkte(n)))};
 // Alt siden trenger. r er der musa er nå, og s er der den var dagen du ser på.
 function nTall(){
   const alle=veVei().V,slutt=alle.findIndex(v=>v.m>=TUR-1e-6),V=alle.slice(0,slutt<0?alle.length:slutt+1);

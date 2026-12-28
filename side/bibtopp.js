@@ -6,7 +6,7 @@ function btUka(){
   const start=Object.keys(store.days).sort()[0]||'';while(D.length>1&&!D[0].n&&dagNk(D[0].k)<start)D.shift();const staa=D.length>4&&innerWidth<1800;
   const dag=k=>k?fmt(dayAt(k),{weekday:'short'}):'Today',felt=d=>{
     if(!d.n)return`<div class="hudt"><span><b>${dag(d.k)}</b></span></div>`;const x=medNavn(d.n);VIST.set(x.id,x);
-    return`<a href="${sideAdr(sideFor(x))}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}" data-tip="${esc(x.n)}	${dur(d.m)}${d.fl>1?`\n${fl(d.fl,'game')}	${dur(d.sum)}`:''}">${osBilde(x,staa)}<span><b>${dag(d.k)}</b><small>${dur(d.m)}</small></span></a>`};
+    return`<a href="${sideAdr(sideFor(x))}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}" data-tip="${esc(visX(x))}	${dur(d.m)}${d.fl>1?`\n${fl(d.fl,'game')}	${dur(d.sum)}`:''}">${osBilde(x,staa)}<span><b>${dag(d.k)}</b><small>${dur(d.m)}</small></span></a>`};
   return`<section class="hs"><div class="hvi hud"><div class="hudr" style="--d:${D.length}" role="group" aria-label="Your week">${D.map(felt).join('')}</div><div class="sgbi">${osRegelKnapp()}</div></div></section>`;
 }
 /* Spillet som er i gang. Omslaget blir bredt når spillet starter og smalt når det slutter, men aldri mens du ruller eller drar. */

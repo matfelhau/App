@@ -13,7 +13,7 @@ const mKort3=k=>fmt(mDato(k),{month:'short'}),kmNavn=(k,y)=>mKort3(k)+(!y&&k.end
 function kortMaaneder(x,y){
   const L=kortMnd(x.n,y),mest=Math.max(1,...L.map(q=>q.m||0)),tips=q=>q.m===null?'':` data-tip="${mNavn(q.k,true)}\n${q.m>=1?`${dur(q.m)}\n${fl(q.d,'day')} played`:'Not played'}"`,topp=q=>q.m>=1&&q.m===mest;
   if(store.kmnd==='ruter')return`<div class="kmq">${L.map(q=>`<div class="${q.m===null?'ute':q.m>=1?'ja':''}" style="--p:${q.m>=1?Math.round(8+q.m/mest*42):0}%"${tips(q)}><span>${kmNavn(q.k,y)}</span><b>${kmT(q.m)}</b></div>`).join('')}</div>`;
-  return`<div class="kms" role="list" aria-label="Hours in ${esc(x.n)}, month by month">${L.map(q=>`<div role="listitem" class="${topp(q)?'mest':q.m===null?'ute':''}"${tips(q)}><span>${kmT(q.m)}</span><i style="--h:${q.m>=1?Math.max(2,q.m/mest*100).toFixed(1):0}%"></i><span class="m">${kmNavn(q.k,y)}</span></div>`).join('')}</div>`;
+  return`<div class="kms" role="list" aria-label="Hours in ${esc(visX(x))}, month by month">${L.map(q=>`<div role="listitem" class="${topp(q)?'mest':q.m===null?'ute':''}"${tips(q)}><span>${kmT(q.m)}</span><i style="--h:${q.m>=1?Math.max(2,q.m/mest*100).toFixed(1):0}%"></i><span class="m">${kmNavn(q.k,y)}</span></div>`).join('')}</div>`;
 }
 const kmVelger=()=>`<div class="ss kmv" role="group" aria-label="Show months as">${[['','Bars','chart-column'],['ruter','Squares','grid-2x2']].map(([k,t,i])=>`<button data-do="kmndvis" data-id="${k}" aria-pressed="${(store.kmnd||'')===k}" aria-label="${t}" title="${t}">${ic(i)}</button>`).join('')}</div>`;
 /* ---------- Tallet mot de andre kortene ---------- */
@@ -86,6 +86,8 @@ function renskKortMer(s){
 // Et spill som får nytt navn, tar med seg det du har valgt.
 function kortMerNavn(s,g,n){
   if(Array.isArray(s.kskjul))s.kskjul=[...new Set(s.kskjul.map(x=>x===g?n:x))];if(has(s.mbytt||{},g)){if(!has(s.mbytt,n))s.mbytt[n]=s.mbytt[g];delete s.mbytt[g]}for(const k in s.mndvalg||{})if(s.mndvalg[k]===g)s.mndvalg[k]=n;
+  // Rammene du alt har sett, skal ikke lyse som nye.
+  for(const k of Object.keys(s.ksett||{})){const i=k.indexOf(':')+1;if(k.slice(i)===g){s.ksett[k.slice(0,i)+n]??=s.ksett[k];delete s.ksett[k]}}
 }
 addEventListener('hashchange',()=>{ksApen=false;ktoAlt=''});
 const KMRDO={kmndvis:k=>{if(k)store.kmnd=k;else delete store.kmnd;if(loaded)save();draw()},kplass:id=>{const[t,n]=JSON.parse(id),v='plass'+id;if(tittVed===v&&tittFast)return tittBort();tittVis(trykket,v,kortPlass(t,n),true)},

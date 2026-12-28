@@ -15,7 +15,7 @@ function krigVakt(m){
 function krigKlare(){
   const sum=new Map,skj=skjulteNavn();
   for(const d of Object.values(store.days))for(const n in d.a||{})sum.set(n,(sum.get(n)||0)+d.a[n]);
-  return[...sum].filter(([n,m])=>m>=60&&catOf(n)==='Spill'&&!skj.has(likt(n))&&!skj.has(likt(vis(n)))).length;
+  return[...sum].filter(([n,m])=>m>=60&&catOf(n)==='Spill'&&!skj.has(likt(n))&&!skj.has(likt(navnEkte(n)))).length;
 }
 function krigTom(r){
   if(!r)return'The island will be ready when you close the game.';

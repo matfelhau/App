@@ -29,7 +29,7 @@ function nsMer(n){
 function nsFeil(v){
   const l=v.toLowerCase(),fast=Object.keys(TAGS).find(x=>x.toLowerCase()===l&&TAGS[x]!=='Spill'),q=likt(v);if(!v)return null;
   if(nsAlle().length>=NSMAKS)return{t:`You have ${NSMAKS} websites already. Stop counting one of them first.`};if(fast||nsHar(v))return{t:`${fast||nsFinn(v).n} already has its own row.`};
-  if(Object.keys(store.apps).some(n=>catOf(n)==='Spill'&&(likt(n)===q||likt(vis(n))===q))||bibliotek().some(x=>navnene(x).includes(q)))return{t:'That is one of your games. Pages about it would count as the site.'};
+  if(Object.keys(store.apps).some(n=>catOf(n)==='Spill'&&(likt(n)===q||likt(navnEkte(n))===q))||bibliotek().some(x=>navnene(x).includes(q)))return{t:'That is one of your games. Pages about it would count as the site.'};
   const p=Object.keys(store.apps).find(n=>n.toLowerCase()===l);if(p)return{t:`${vis(p)} already has its own row.`};if(nsSettI)return null;
   if([...v].length<3)return{t:'Use at least 3 letters. A short name would match other pages.',se:true};
   const a=/^(?:https?:\/\/)?((?:[\w-]+\.)+)([a-z]{2,})(?:[/:?].*)?$/i.exec(v);if(a){const D=a[1].split('.').filter(Boolean),d=(D.length>1&&a[2].length===2&&/^(co|com|org|net|ac|gov)$/i.test(D.at(-1))?D.at(-2):D.at(-1)).toLowerCase();return{t:'Write the name, not the address.',se:true,d:NSFORSLAG.find(x=>x.toLowerCase().replace(/ /g,'')===d)||d[0].toUpperCase()+d.slice(1)}}

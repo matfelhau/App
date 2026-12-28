@@ -20,9 +20,9 @@ const kortTall=x=>x.prog?[[KTALL.timer[1](x)[0],'used'],KTALL.rekke[1](x)]:x.kun
 const tallKnapper=x=>`<span class="ktk">${kValg().map((k,i)=>`<button data-do="ktall" data-id="${i}" aria-expanded="${ktApen===i}" aria-label="Change ${KTALL[k][0].toLowerCase()}" title="Change this number"></button>`).join('')}</span>`;
 const tallMeny=x=>ktApen<0?'':`<div class="kal meny ktm" role="group" aria-label="Number on your cards">${Object.entries(KTALL).map(([k,[t,f]])=>`<button data-do="ktvelg" data-id="${k}" aria-pressed="${kValg()[ktApen]===k}"><span>${t}</span><span class="m">${f(x)[0]}</span></button>`).join('')}<p class="m">Changes all your cards</p></div>`;
 /* Play nederst på bildet. Bare for spill som er installert, og aldri mens det kjører. */
-function kortPlay(n){const x=medNavn(n);if(x.v?.s!=='ok'||kjorer(x))return'';const t=x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${x.n}`;return`<button class="kpb" data-do="kortspill" data-id="${esc(n)}" aria-label="${esc(t)}" title="${esc(t)}">${ic('play')}<span class="el">${t==='Open HoYoPlay'?t:'Play'}</span></button>`}
+function kortPlay(n){const x=medNavn(n);if(x.v?.s!=='ok'||kjorer(x))return'';const t=x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${vis(x.n)}`;return`<button class="kpb" data-do="kortspill" data-id="${esc(n)}" aria-label="${esc(t)}" title="${esc(t)}">${ic('play')}<span class="el">${t==='Open HoYoPlay'?t:'Play'}</span></button>`}
 // Ikonene til de andre kortene, for å bytte uten å rulle ned.
-const kortBytt=(K,B)=>K.length>1?`<span class="kby" role="group" aria-label="Choose a card">${K.slice(0,8).map(x=>`<button data-do="kortbytt" data-id="${esc(x.n)}" aria-pressed="${x===B}" aria-label="${esc(x.n)}" title="${esc(x.n)}">${ico(x.n)}</button>`).join('')}</span>`:'';
+const kortBytt=(K,B)=>K.length>1?`<span class="kby" role="group" aria-label="Choose a card">${K.slice(0,8).map(x=>`<button data-do="kortbytt" data-id="${esc(x.n)}" aria-pressed="${x===B}" aria-label="${esc(visX(x))}" title="${esc(visX(x))}">${ico(x.n)}</button>`).join('')}</span>`:'';
 // Rekka du er på nå, som ruter fram til rekorden. Er rekorden lang, vises den med ord.
 function kortRekka(x){
   let n=0,k=x.serie&&x.serie<iAar()?1e6:has(store.days[key(dayAt(0))]?.a||{},x.n)&&store.days[key(dayAt(0))].a[x.n]>=1?0:1;while((store.days[key(dayAt(k))]?.a?.[x.n]||0)>=1){n++;k++}const b=Math.max(n,x.best);if(!b)return'';
@@ -38,7 +38,7 @@ function kortTempo(x){const o=over(x.m);if(!o||x.serie&&x.serie<iAar())return'';
 /* Det neste kortet: baksiden av et kort, med spillene du har installert, men ikke spilt. */
 function nesteKortet(y){
   const L=synlige().filter(x=>x.s==='ok'&&x.v&&x.min<1&&!kjorer(x)).slice(0,4);for(const x of L)VIST.set(x.id,x);
-  return`<div><div class="ny bak"><b>Next card</b>${L.length?`<span class="m">Installed, not played yet</span>${L.map(x=>`<button data-do="spillstart" data-id="${esc(x.id)}" aria-label="${esc(x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play '+x.n)}">${spillIko(x)}<span class="el">${esc(x.n)}</span>${ic('play')}</button>`).join('')}`:`<span class="m">${y==='alle'?'Play a new game<br>for 10 hours':'Play another game<br>this year'}</span>`}</div></div>`;
+  return`<div><div class="ny bak"><b>Next card</b>${L.length?`<span class="m">Installed, not played yet</span>${L.map(x=>`<button data-do="spillstart" data-id="${esc(x.id)}" aria-label="${esc(x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play '+vis(x.n))}">${spillIko(x)}<span class="el">${esc(vis(x.n))}</span>${ic('play')}</button>`).join('')}`:`<span class="m">${y==='alle'?'Play a new game<br>for 10 hours':'Play another game<br>this year'}</span>`}</div></div>`;
 }
 /* Hva spillet ble til i hvert år, som én stripe. */
 function kortAar(x){

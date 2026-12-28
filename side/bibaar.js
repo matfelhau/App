@@ -5,7 +5,7 @@ const baAarene=()=>[...new Set([...Object.keys(store.days).map(k=>k.slice(0,4)),
 function baTid(y){const T=new Map;for(const k in store.days)if(k.startsWith(y+'-')){const m=+k.slice(5,7)-1;for(const n in store.days[k].a){if(!T.has(n))T.set(n,Array(12).fill(0));T.get(n)[m]+=store.days[k].a[n]}}return T}
 const baPlass=(x,y)=>{const L=x.k.map(e=>store.vekst?.[e.b+':'+e.id]).filter(Array.isArray);return Array.from({length:12},(_,m)=>add(L.map(l=>l.slice(1).filter(p=>Array.isArray(p)&&p[0]<=`${y}-${String(m+1).padStart(2,'0')}-31`).at(-1)?.[1]||0)))};
 // Spillet som har vokst mest siden den første måneden det sto på disken. Å laste ned et nytt spill er ikke å vokse.
-function baVokst(R,siste){const[g,m,x]=R.map(({x,V})=>{const m=V.findIndex(v=>v>0);return[V[siste]-V[m],m,x]}).sort((a,b)=>b[0]-a[0])[0]||[0];return g>=1?`${esc(x.n)} grew the most, ${gbTekst(Math.round(g))} since ${new Date(2026,m,1).toLocaleDateString('en-GB',{month:'long'})}`:''}
+function baVokst(R,siste){const[g,m,x]=R.map(({x,V})=>{const m=V.findIndex(v=>v>0);return[V[siste]-V[m],m,x]}).sort((a,b)=>b[0]-a[0])[0]||[0];return g>=1?`${esc(visX(x))} grew the most, ${gbTekst(Math.round(g))} since ${new Date(2026,m,1).toLocaleDateString('en-GB',{month:'long'})}`:''}
 // Båndet i en rute som er 1 bred og 1 høy, speilet om midten.
 function baBaand(V,siste,topp){
   const N=12,P=V.slice(0,siste+1).map((v,i)=>[(i+.5)/N,v>0?Math.max(.025,v/topp*.47):.004]);P.unshift([0,P[0][1]]);if(siste===11)P.push([1,P.at(-1)[1]]);else P.push([(siste+1)/N,P.at(-1)[1]]);

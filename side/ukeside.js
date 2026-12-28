@@ -13,14 +13,14 @@ function ukeTall(u,k0,k1,nå,S){
   if(store.fantasy&&Array.isArray(store.fantasy.hist)){const f=fantasy(),P=x=>x===f.uke&&f.lag.length?fSum(bibliotek(),f.lag,x):f.hist.find(h=>h.u===x)?.p??null,p=P(u),v=nå?null:P(pluss(u,-7)),K=(nå?f.lag:f.hist.find(h=>h.u===u)?.L)?.[0];
     if(p!==null)R.push(['trophy','or','Fantasy',fl(p,'point'),'',v!==null?p===v?'Same as the week before':`${nf(Math.abs(p-v))} ${p>v?'more':'fewer'} than the week before`:`${esc(vis(K))} ${nå?'is':'was'} captain`])}
   const L=S.reduce((m,x)=>!m||x.m>m.m?x:m,null),D=Array.from({length:n},(_,i)=>mins(k0-i,'c:Spill')).filter(m=>m>=1).length;
-  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`${esc(L.n)}, ${fmt(L.s,{weekday:'long'})}`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on those days`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
+  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on those days`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
 }
 // Hver dag med timene over og forskjellen fra uka før under. før sier om uka før ble målt. Dagen i dag er ikke ferdig, og sammenlignes ikke.
 function ukeDager(k0,k1,før){
   const D=Array.from({length:7},(_,i)=>{const k=k0-i,L=k<k1?[]:rank(group(k,k,'c:Spill','a')).filter(x=>x[1]>=1);return{k,L,m:add(L.map(x=>x[1])),f:før&&k>0?mins(k+7,'c:Spill'):null}}),top=Math.max(...D.map(d=>d.m)),B=D.find(d=>d.m===top),H=178,mot=d=>{if(d.f===null||d.m<1&&d.f<1)return'';const x=Math.round(d.m)-Math.round(d.f);return`<em class="${x>0?'up':''}">${x?(x>0?'+':'−')+dur(Math.abs(x)):'Same'}</em>`};
   return hdr('Day by day',(top>=1?`${B.k?fmt(dayAt(B.k),{weekday:'long'}):'Today'} was the big one`.replace('Today was','Today is'):'No games yet'))+`<div class="ukd ${før?'mf':''} ${D.some(d=>key(dayAt(d.k))===ukdag&&d.m)?'vlg':''}">${D.map((d,i)=>{
     const V=d.L.length>4?[...d.L.slice(0,3),['',add(d.L.slice(3).map(x=>x[1]))]]:d.L,h=m=>Math.max(6,m/top*H),k=key(dayAt(d.k)),op=ukdag===k&&d.m>0;
-    return`<div class="ukc ${op?'op':''} ${i>3?'vn':''}"><${d.m?'button':'div'} class="ukk ${d.k<k1?'kom':''}" ${d.m?`data-do="ukdag" data-id="${k}" aria-expanded="${op}" ${op?'data-lukk':'data-tip'}="${esc(fmt(dayAt(d.k),{weekday:'long',day:'numeric',month:'long'}))}${d.L.slice(0,6).map(([n,m])=>`\n${esc(n)}\t${dur(m)}`).join('')}"`:''}>${ukMål(d,B,H,top)}${V.map(([n,m])=>`<i class="blokk" style="height:${h(m)}px;--q:${n?spillfarge(n):'var(--ga)'}">${h(m)>=32?n?ico(n):`<b>+${d.L.length-3}</b>`:''}</i>`).join('')||'<i class="tom"></i>'}<span>${d.k?WD[i]:'Today'}</span></${d.m?'button':'div'}>${mot(d)}${op?ukeDag(k):''}</div>`}).join('')}</div>`;
+    return`<div class="ukc ${op?'op':''} ${i>3?'vn':''}"><${d.m?'button':'div'} class="ukk ${d.k<k1?'kom':''}" ${d.m?`data-do="ukdag" data-id="${k}" aria-expanded="${op}" ${op?'data-lukk':'data-tip'}="${esc(fmt(dayAt(d.k),{weekday:'long',day:'numeric',month:'long'}))}${d.L.slice(0,6).map(([n,m])=>`\n${esc(vis(n))}\t${dur(m)}`).join('')}"`:''}>${ukMål(d,B,H,top)}${V.map(([n,m])=>`<i class="blokk" style="height:${h(m)}px;--q:${n?spillfarge(n):'var(--ga)'}">${h(m)>=32?n?ico(n):`<b>+${d.L.length-3}</b>`:''}</i>`).join('')||'<i class="tom"></i>'}<span>${d.k?WD[i]:'Today'}</span></${d.m?'button':'div'}>${mot(d)}${op?ukeDag(k):''}</div>`}).join('')}</div>`;
 }
 // Tiden over søylen. Har du spilt i dag, og en annen dag i uka leder, viser en stiplet boks hvor mye som mangler, med en strek bort til den dagen.
 function ukMål(d,B,H,top){
@@ -42,7 +42,7 @@ function ukeListe(u,k0,k1,nå){
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,i=l?nå?l.hist.length:l.hist.findIndex(h=>h.u===u):-1;
   if(l&&i>=0&&(!nå||l.lag.length>=3)){
     const T=nå?stilling(l,u).map(x=>x.n):l.hist[i].L,F=l.hist[i-1]?.L,flytt=(n,j)=>{if(!F)return'';const f=F.indexOf(n),d=f-j;return f<0?'New in the league':!d?j?'Same place':'Stays first':`${d>0?'Up':'Down'} ${Math.abs(d)===1?'one place':Math.abs(d)+' places'}`};
-    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=flytt(n,j);return`<div class="hl"><em>${j+1}</em>${ico(n)}<div><b class="el">${esc(n)}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join('')}
+    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=flytt(n,j);return`<div class="hl"><em>${j+1}</em>${ico(n)}<div><b class="el">${esc(vis(n))}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join('')}
   const L=rank(group(k0,k1,'c:Spill','a')).filter(x=>x[1]>=1),t=add(L.map(x=>x[1]));return hdr('Most played',L.length?fl(L.length,'game'):'')+(L.slice(0,5).map(([n,m])=>line(n,dur(m),m/t*100,null,ico(n),spillfarge(n))).join('')||empty('No games this week.'));
 }
 // Det som ble nådd i uka, viktigst først: ny ramme, ny rekord, dager på rad.
@@ -50,7 +50,7 @@ function ukeNytt(u,k1,nå,S){
   const R=[],slutt=pluss(u,7);
   // Rammene gjelder kortet for året. En uke over nyttår ser på begge årene hver for seg.
   for(const å of new Set([u.slice(0,4),pluss(u,6).slice(0,4)])){const A=new Map,B=new Map;for(const k in store.days)if(k<slutt&&k.startsWith(å))for(const n in store.days[k].a)if(catOf(n)==='Spill'){const m=store.days[k].a[n];B.set(n,(B.get(n)||0)+m);if(k<u)A.set(n,(A.get(n)||0)+m)}
-    for(const[n,m]of rank(B)){const r=rang(m);if(r!==TOM&&r!==rang(A.get(n)||0))R.push(['layers',spillfarge(n),'New frame',`${n} is now ${r[0].toLowerCase()}`])}}
+    for(const[n,m]of rank(B)){const r=rang(m);if(r!==TOM&&r!==rang(A.get(n)||0))R.push(['layers',spillfarge(n),'New frame',`${vis(n)} is now ${r[0].toLowerCase()}`])}}
   const T=+from(u),før=new Map;for(const x of gameSess())if(x.s<T){const f=før.get(x.n)||[0,0];f[0]++;f[1]=Math.max(f[1],x.m);før.set(x.n,f)}
   const rek=S.filter(x=>{const f=før.get(x.n);return f?.[0]>=3&&Math.round(x.m)>Math.round(f[1])}).sort((a,b)=>b.m-a.m)[0];if(rek)R.push(['timer','var(--li)','New record',`Longest ${rek.n} session, ${dur(rek.m)}`]);
   for(const f of synligFerdig().filter(f=>f.d>=u&&f.d<slutt))R.push(['trophy',spillfarge(f.n),'Finished',`You finished ${f.n}${f.k?`, ${f.k} of 10`:''}`]);

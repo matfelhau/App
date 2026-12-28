@@ -28,12 +28,12 @@ function ntGrupper(L){
   const T=t=>L.filter(e=>inTyper(e.g).has(t)).map(e=>e.g);
   return[['gacha','All gacha',L.filter(e=>erGacha(e.g)).map(e=>e.g)],['mest','Most played',ntMest(L)],['inst','Installed',L.filter(e=>e.x.k.some(k=>k.s==='ok')).map(e=>e.g)],['action','Action',T('action')],['survival','Survival',T('survival')]].filter(x=>x[2].length>1);
 }
-const ntTreff=(L,q)=>{const l=likt(q);if(!l)return L;const A=L.filter(e=>likt(vis(e.g)).startsWith(l)),B=L.filter(e=>!A.includes(e)&&(likt(vis(e.g)).includes(l)||likt(e.x.n).includes(l)));return[...A,...B]};
+const ntTreff=(L,q)=>{const l=likt(q);if(!l)return L;const A=L.filter(e=>likt(navnEkte(e.g)).startsWith(l)),B=L.filter(e=>!A.includes(e)&&(likt(navnEkte(e.g)).includes(l)||likt(e.x.n).includes(l)));return[...A,...B]};
 const ntUnder=e=>e.x.min>=1?`Played ${dur(e.x.min)}`:e.x.k.some(k=>k.s==='ok')?'Installed, not played yet':'Not played yet';
 // Ett spill til på børsen, uten å kjøpe noe.
 let ntQ='',ntL=[];
 const ntListe=K=>{const L=ntTreff(ntL,ntQ);return L.slice(0,ntQ?20:40).map(e=>`<button type="button" class="ntr" data-do="ntinn" data-id="${esc(e.g)}">${ico(e.g)}<span><b class="el">${esc(vis(e.g))}</b><span class="m">${ntUnder(e)}</span></span><b>${ett(naa(K,e.g))}</b></button>`).join('')||`<p class="m ntt">No game with that name.</p>`};
-const NTDO={ntapne:()=>{const K0=kurser();ntQ='';ntL=ntAlle().filter(e=>!K0.has(e.g));if(!ntL.length)return say('Every game you have is on the market.');ntVelg(ntL);const h=`<div class="ntv"><label class="bsk">${ic('search')}<input id="ntq" autocomplete="off" placeholder="Search your games" aria-label="Search your games" autofocus></label><div id="ntl">${ntListe(kurser())}</div></div>`;box('Add a game to the market',h);$('ntq')?.focus()},
+const NTDO={ntapne:()=>{const K0=kurser();ntQ='';ntL=ntAlle().filter(e=>!K0.has(e.g));if(!ntL.length)return say('Every game you have is on the market.');ntVelg(ntL);const h=`<div class="ntv"><label class="sfl">${ic('search')}<input class="in" id="ntq" autocomplete="off" placeholder="Find a game" aria-label="Find a game" autofocus></label><div id="ntl">${ntListe(kurser())}</div></div>`;box('Add a game to the market',h);$('ntq')?.focus()},
   ntinn:g=>{ntNoter([g]);if(loaded)save();$('dlg').close();MDO.maksje(g);say(`${vis(g)} is on the market.`)}};
 document.addEventListener('input',e=>{if(e.target.id==='ntq'){ntQ=e.target.value;$('ntl').innerHTML=ntListe(kurser())}});
 document.addEventListener('close',e=>{if(e.target.id==='dlg'&&ntL.length){ntL=[];if(!fnRed)ntProv=new Set}},true);

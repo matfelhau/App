@@ -33,7 +33,7 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   ok('#36 timen som kommer to ganger',/90 min/.test(S.dgTime([['X',{2:90}]],2)),S.dgTime([['X',{2:90}]],2));
 }
 { // #13
-  const kjor=(a,b)=>{const store={days:{}},day=t=>store.days[key(t)]||={a:{}};let ais=[];const f=new Function('store','day','key','pluss','hent',`let dirty=false;const playing=()=>null;`+mellom(les('ailogg.js'),'const aiSlettT=','function aiFraLogg')+mellom(les('logg.js'),'const AIHULL=','function loggTungt').replace('of ais)','of hent())')+';return loggAi')(store,day,key,pluss,()=>ais);for(const t of[a,b]){ais=[{a:'c',id:'økt',w:'Prosjekt',s:+a,t:+t}];f()}return Object.values(store.days).map(d=>Object.values(d.akt||{}).flat())};
+  const kjor=(a,b)=>{const store={days:{}},day=t=>store.days[key(t)]||={a:{}};let ais=[];const f=new Function('store','day','key','pluss','hent',`let dirty=false;const playing=()=>null,soneSjekk=()=>{};`+mellom(les('ailogg.js'),'const aiSlettT=','function aiFraLogg')+mellom(les('logg.js'),'const AIHULL=','function loggTungt').replace('of ais)','of hent())')+';return loggAi')(store,day,key,pluss,()=>ais);for(const t of[a,b]){ais=[{a:'c',id:'økt',w:'Prosjekt',s:+a,t:+t}];f()}return Object.values(store.days).map(d=>Object.values(d.akt||{}).flat())};
   for(const[a,n]of[[new Date(2026,2,29,23,59),'etter sommertid'],[new Date(2026,9,25,23,59),'etter vintertid'],[new Date(2026,11,20,23,59),'en vanlig kveld']]){const d=kjor(a,new Date(+a+12e4)),m=d.map(L=>L.length===2?L[1]-L[0]:0);ok('#13 ett minutt på hver dag over midnatt '+n,lik(m,[60,60]),d)}
 }
 { // #32
@@ -49,7 +49,7 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
 }
 { // #21
   const store={};
-  const f=new Function('store','medNavn','navnene','likt','vis','skjulteNavn','bibliotek','key','until','mins','DAGMAKS',mellom(les('ukeplan.js'),'const planTid=','// En vanlig økt')+mellom(les('kalplan.js'),'const kalSkjult=','\nfunction planBort')+'\n'+mellom(les('kalplan.js'),'function planBort','\n')+';return{planTid,planSettTid,planPutt,planBort,planEr}')(store,n=>({n,m:n,k:[]}),x=>[x.n.toLowerCase()],n=>n.toLowerCase(),n=>n,()=>new Set,()=>[],key,()=>0,()=>0,9);
+  const f=new Function('store','medNavn','navnene','likt','navnEkte','skjulteNavn','bibliotek','key','until','mins','DAGMAKS',mellom(les('ukeplan.js'),'const planTid=','// En vanlig økt')+mellom(les('kalplan.js'),'const kalSkjult=','\nfunction planBort')+'\n'+mellom(les('kalplan.js'),'function planBort','\n')+';return{planTid,planSettTid,planPutt,planBort,planEr}')(store,n=>({n,m:n,k:[]}),x=>[x.n.toLowerCase()],n=>n.toLowerCase(),n=>n,()=>new Set,()=>[],key,()=>0,()=>0,9);
   f.planPutt('a','A');f.planSettTid('a','A',90);f.planPutt('b','A');const angre=f.planBort('a','A');ok('#21 tidsgrensen går med planen',f.planTid('a','A')===0&&!store.spilltid,store);angre();ok('#21 og kommer tilbake med Undo',f.planTid('a','A')===90&&store.spilldag.a.length===1,store);
   f.planBort('a','A');f.planPutt('a','A','b');ok('#21 flyttet uten grense',f.planTid('a','A')===0&&!store.spilldag.b,store);store.spilltid={c:{a:45}};f.planPutt('c','A','a');ok('#21 en grense som lå igjen fra før, blir ikke med',f.planTid('c','A')===0,store);f.planSettTid('c','A',60);const u=f.planPutt('d','A','c');ok('#21 grensen følger med når planen flyttes',f.planTid('d','A')===60&&!f.planTid('c','A'));u();ok('#21 og Undo',f.planTid('c','A')===60&&!f.planTid('d','A'),store);
 }
