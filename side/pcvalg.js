@@ -71,7 +71,7 @@ function pvGang(){
   const M=Math.max(...R.map(r=>r.m));return`<div class="pvg" style="--n:${R.length}">${R.map(r=>`<a href="${progAdr(r.n)}" style="--q:${pkFarge(r.n)}" data-tip="${esc(`${vis(r.n)}\nEach time you open it\t${dur(r.m)}\nOpened\t${fl(r.g,'time')}`)}"><span>${dur(r.m)}</span><u style="height:${Math.max(4,r.m/M*190).toFixed(0)}px"></u>${ico(r.n)}</a>`).join('')}</div>`;
 }
 // Dager på rad fram til i dag. Er i dag tom så langt, gjelder rekken fram til i går.
-function pvRad(n){let k=(store.days[key(dayAt(0))]?.a?.[n]||0)>=1?0:1,r=0;while((store.days[key(dayAt(k))]?.a?.[n]||0)>=1){r++;k++}return r}
+function pvRad(n){let k=(store.days[dagNk(0)]?.a?.[n]||0)>=1?0:1,r=0;while((store.days[dagNk(k)]?.a?.[n]||0)>=1){r++;k++}return r}
 // Bare de tre lengste i listen, ellers får nesten alle et merke. L er navnene i listen.
 const pvRader=L=>new Map(L.map(n=>[n,pvRad(n)]).filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).slice(0,3)),pvRadMerke=r=>r?`<span class="pvr">${ic('flame')}${r} days</span>`:'';
 // Én linje når noe i dag er mest på lenge. Samme regel som What stands out: ikke oftere enn hver fjerde dag, og minst en måned målt.
