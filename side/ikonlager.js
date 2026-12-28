@@ -11,9 +11,18 @@ const ikGjem=(k,u)=>{const M=ikLes();M.delete(k);M.set(k,u);if(!ikVent)ikVent=se
 // Siden tegnes ikke på nytt mens en liste er åpen. Da byttes de tomme flatene ut der de står, ellers ble de stående tomme til listen ble lukket.
 function ikPaaPlass(){for(const e of document.querySelectorAll('.app.ikvent[data-spill],.app.ikvent[data-prog]')){const c=[...e.classList].filter(k=>k!=='app'&&k!=='ikvent').join(' '),h=e.dataset.spill!==undefined?spillIko(medNavn(e.dataset.spill),c):ico(e.dataset.prog,c);if(!/ ikvent /.test(h))e.outerHTML=h}}
 // Svaret for en kilde: bildet, '' når den ikke har noe, og null mens den spørres for første gang. nett er kilder på nettet, som aldri spørres mens du spiller.
+async function ikLesbart(u){
+  if(!IKBILDE.test(u))return '';
+  try{const i=new Image;i.src=u;await i.decode();return u}catch{return ''}
+}
 function ikKilde(k,les,nett=false){
   if(ICO.has(k))return ICO.get(k);const før=ikLes().get(k);if(nett&&playing())return før??null;
-  ICO.set(k,før??null);les().catch(()=>'').then(u=>{u=IKBILDE.test(u)?u:'';if(!u&&før)return;if(u===før)return;ICO.set(k,u);ikGjem(k,u);ikTegn()});return ICO.get(k);
+  ICO.set(k,før??null);
+  const sett=u=>{if(ICO.get(k)===u)return;ICO.set(k,u);ikGjem(k,u);ikTegn()};
+  // Et gammelt bilde kan være ødelagt selv om teksten ser riktig ut.
+  if(før)ikLesbart(før).then(u=>{if(!u&&ICO.get(k)===før)sett('')});
+  les().catch(()=>'').then(ikLesbart).then(u=>{if(u||!før)sett(u)});
+  return ICO.get(k);
 }
 // Det store ikonet i programfilen, gjort om til 128 punkter og til PNG. Windows gir bare 32, og det blir uskarpt på en skjerm med skalering. Et ikon i formatet til Windows (.ico) kan ikke lagres som det er.
 async function ikLiten(u){
@@ -22,8 +31,17 @@ async function ikLiten(u){
 }
 const ikFil=async(n,p)=>{const stor=await desk.fs.readFile('storikon:'+p,'utf8').catch(()=>'');if(stor){const u=await ikLiten(has(HOYONAVN,n)?await hoyoKutt(stor):stor);if(u)return u}const u=await desk.fs.readFile('ikon:'+p,'utf8');return has(HOYONAVN,n)?hoyoKutt(u):u};
 // Det du har brukt de siste ukene, gjøres klart i ro etter oppstart, så ikonene er der før du åpner siden.
-let ikKlart=false;
+let ikKlart=false,ikKø=null;
 function ikForvarm(){
-  if(ikKlart||!own||demo||!loaded||playing())return;ikKlart=true;const N=new Set(samling().slice(0,40).map(x=>x.n));for(let k=0;k<30&&N.size<80;k++)for(const n of Object.keys(store.days[key(dayAt(k))]?.a||{}))if(catOf(n)!==HIDE)N.add(n);
-  const L=[...N].slice(0,80),neste=()=>{for(const n of L.splice(0,4)){ico(n);if(catOf(n)==='Spill'){motiv(n);spillBilde(medNavn(n))}}if(L.length&&!playing())setTimeout(neste,250)};setTimeout(neste,1500);
+  if(ikKlart||!own||demo||!loaded||playing())return;ikKlart=true;
+  if(!ikKø){
+    const N=new Set(samling().slice(0,40).map(x=>x.n));for(let k=0;k<30&&N.size<80;k++)for(const n of Object.keys(store.days[key(dayAt(k))]?.a||{}))if(catOf(n)!==HIDE)N.add(n);
+    ikKø=[...N].slice(0,80);
+  }
+  function neste(){
+    if(playing()){ikKlart=false;return}
+    for(const n of ikKø.splice(0,4)){ico(n);if(catOf(n)==='Spill'){motiv(n);spillBilde(medNavn(n))}}
+    if(ikKø.length)setTimeout(neste,250);
+  }
+  setTimeout(neste,1500);
 }
