@@ -13,6 +13,6 @@ function oktFraFoer(n){
   const inn=ny.filter(x=>x.m>0&&!har.some(y=>x.s<y.e+GAP&&x.e>y.s-GAP));if(!inn.length)return inn;
   store.sess.push(...inn);store.sess.sort((a,b)=>a.s-b.s);dirty=true;return inn;
 }
-// Spill som ble til spill før dette fantes, har timer og ingen økter i det hele tatt.
-function oktMangler(){const S=new Set(store.sess.map(x=>x.n));for(const n in store.apps)if(!S.has(n)&&catOf(n)==='Spill')oktFraFoer(n)}
+// Spill som ble til spill før dette fantes, har timer og ingen økter i det hele tatt. Gjøres én gang (store.oktfra), ellers kom den eneste økta i et spill tilbake etter at du slettet den.
+function oktMangler(){if(store.oktfra)return;store.oktfra=1;dirty=true;const S=new Set(store.sess.map(x=>x.n));for(const n in store.apps)if(!S.has(n)&&catOf(n)==='Spill')oktFraFoer(n)}
 const oktTilbake=L=>{if(L.length)store.sess=store.sess.filter(x=>!L.includes(x))};
