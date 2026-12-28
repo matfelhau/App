@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:56:31Z",
+ "updated": "2026-12-28T21:00:26Z",
  "teams": [
   {
    "id": "development",
@@ -623,11 +623,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Making MAYA leave a page alone when nothing on it has changed",
-   "updated": "2026-12-28T20:51:59Z",
-   "next": "Six more fixes, and a full year of Game Market",
+   "status": "waiting",
+   "doing": "Pages no longer redraw when nothing has changed, being checked",
+   "updated": "2026-12-28T21:00:24Z",
    "log": [
+    [
+     "working",
+     "Making MAYA leave a page alone when nothing on it has changed",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "idle",
      "Measured what MAYA redraws and how it starts with five years of data",
@@ -672,11 +676,6 @@
      "working",
      "Fixing four small bugs in music, clips and the AI page",
      "2026-12-28T17:49:25Z"
-    ],
-    [
-     "waiting",
-     "Engine updates are built, and wait for a test on Windows",
-     "2026-12-28T17:49:21Z"
     ]
    ]
   },
