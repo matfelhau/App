@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:23:53Z",
+ "updated": "2026-12-28T21:25:44Z",
  "teams": [
   {
    "id": "development",
@@ -679,11 +679,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Building a side panel for songs in Music",
-   "updated": "2026-12-28T20:51:59Z",
-   "next": "Hand it to Testing",
+   "status": "waiting",
+   "doing": "The song row in playlists is fixed and waits for a release",
+   "updated": "2026-12-28T21:25:43Z",
    "log": [
+    [
+     "working",
+     "Building a side panel for songs in Music",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "waiting",
      "New spot for Add to playlist and a smoother play button are waiting for testing",
@@ -728,11 +732,6 @@
      "working",
      "Fixing small bugs in PC time and notifications",
      "2026-12-28T17:51:28Z"
-    ],
-    [
-     "waiting",
-     "Song lists and fixes are ready for testing",
-     "2026-12-28T17:13:18Z"
     ]
    ]
   },
