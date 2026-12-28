@@ -48,7 +48,7 @@ async()=>{ // Søket finner tallene for ett spill, litt etter litt
 },
 async()=>{ // Ingen data, og små vinduer
   const p=await apne(data({days:{},sess:[],foer:{},ko:[],fullfort:[],serier:{}}),{hash:'stats'});ok('en tom side sier det',/No numbers yet/.test(await rent(p)),await rent(p));ok('uten søk når det ikke er noe å finne',!await p.locator('#alsok').count());await p.context().close();
-  const d=await apne(data({days:{[dag(0)]:{a:{Valheim:60},h:Array(24).fill(0),ai:[]}},sess:[{n:'Valheim',s:kl(0,'12:00'),e:kl(0,'13:00'),m:60}]}),{hash:'stats'}),br=await d.locator('.alsdd i').boundingBox();ok('én dag er ikke én stor kloss',br.width<=64,br);await d.context().close();
+  const d=await apne(data({days:{[dag(0)]:{a:{Valheim:60},h:Array(24).fill(0),ai:[]}},sess:[{n:'Valheim',s:kl(0,'12:00'),e:kl(0,'13:00'),m:60}]}),{hash:'stats'}),br=await d.evaluate(()=>{const r=document.querySelector('.alsdd i').getBoundingClientRect();return{width:r.width}});ok('én dag er ikke én stor kloss',br.width<=64,br);await d.context().close();
   const q=await apne(data(),{hash:'stats/games'});for(const w of[1440,1000,700,420]){await q.setViewportSize({width:w,height:900});await q.vent(100);for(const h of['stats','stats/games']){await q.e("location.hash='"+h+"';0");await q.vent(200);const K=await q.evaluate(()=>[document.documentElement.scrollWidth>innerWidth,...[...document.querySelectorAll('.alsd>.el,.alsn,.alshd h2,.alsd b,.alsu')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.innerText)]);ok(h+' ved '+w+': ingenting er kuttet',!K[0]&&K.length===1,K);await bilde(q,h.replace('/','-')+w)}}ok('ingen feil',!q.feil.length,q.feil);
 },
 async()=>{ // Fem år med data
