@@ -61,6 +61,56 @@ class Maya {
   Copy-Item "$d\data.json" "$d\kopi.json"
   $for = LesData
   Kjor ''
+  # En utrangert reserve holdes åpen av et annet program.
+  New-Item -ItemType Directory -Path "$app.brukt" | Out-Null
+  $laas=[IO.File]::Open("$app.brukt\hold",[IO.FileMode]::Create,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+  try {
+    Kjor ''
+    Krev (Test-Path "$app.brukt\hold") 'Laasen skal fortsatt staa'
+    Krev (!(Test-Path "$app.brukt.1")) 'Den nye reserven er ikke ryddet'
+    Krev ((LesData) -eq $for) 'Endrede data med laast reserve'
+  } finally { $laas.Dispose() }
+  Remove-Item "$app\Alt mulig.exe"
+  Kjor ''
+  Krev (Test-Path "$app\Alt mulig.exe") 'Klarte ikke reparere skadet mappe'
+  Krev (!(Test-Path "$app.brukt")) 'Gammel reserve etter reparasjon'
+  Start-Process "$app\Alt mulig.exe"
+  Kontroller 'manglende programfil'
+  # Finn bare dialogen i installasjonen vi nettopp startet. Knappene har samme ID på alle språk.
+  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+  function Knapp($p,$nummer) {
+    $vilkaar=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$p.Id)
+    $knapp=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,[string]$nummer)
+    $rotv=[System.Windows.Automation.AutomationElement]::RootElement
+    for($j=0;$j -lt 550 -and !$p.HasExited;$j++){
+      foreach($vindu in $rotv.FindAll([System.Windows.Automation.TreeScope]::Children,$vilkaar)){
+        $tekst=$vindu.FindFirst([System.Windows.Automation.TreeScope]::Descendants,([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,'Close MAYA, then choose Retry to continue installing.')))
+        if(!$tekst){continue}
+        $b=$vindu.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$knapp)
+        if($b){if($nummer -eq 4){Stopp};$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke();return}
+      }
+      Start-Sleep -Milliseconds 100
+    }
+    throw "Fant ikke knapp $nummer"
+  }
+  Remove-Item "$app\ny"
+  foreach($id in 2,4){
+    Start-Process "$app\Alt mulig.exe"
+    $p=Start-Process $i -PassThru
+    try {
+      # 2 er Cancel, 4 er Retry. Den gamle utgaven kjenner ikke avslutningsvalget.
+      Knapp $p $id
+      Krev ($p.WaitForExit(50000)) "Ingen avslutning med knapp $id"
+      if($id -eq 2){
+        Krev ($p.ExitCode -ne 0 -and !(Test-Path "$app\ny")) 'Cancel skulle beholde gammel utgave'
+      } else {
+        Krev ($p.ExitCode -eq 0 -and (Test-Path "$app\ny")) 'Retry skulle installere ny utgave'
+      }
+      Kontroller "gammel app, knapp $id"
+    } finally {
+      if(!$p.HasExited){$p.Kill();$p.WaitForExit()}
+    }
+  }
   Remove-Item "$app\ny"
   Start-Process "$app\Alt mulig.exe"
   Kjor '/PAKKUT'

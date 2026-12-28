@@ -34,6 +34,7 @@ Var modus
 Var skjult
 Var redning
 Var teller
+Var brukt
 
 !macro Fil navn byte
   ClearErrors
@@ -80,6 +81,22 @@ FunctionEnd
 !endif
 !macroend
 
+; En fil i en utrangert reserve kan være låst. Ikke bruk den som reserve igjen.
+Function velgBrukt
+  StrCpy $brukt "$INSTDIR.brukt"
+  StrCpy $2 0
+  RMDir /r "$brukt"
+proev:
+  IfFileExists "$brukt\*.*" neste
+  IfFileExists "$brukt" 0 klar
+neste:
+  IntOp $2 $2 + 1
+  StrCpy $brukt "$INSTDIR.brukt.$2"
+  Goto proev
+klar:
+  ClearErrors
+FunctionEnd
+
 Section
   ; Ikke la en /D-parameter flytte byttet eller oppryddingen til en annen mappe.
 !ifdef SKALLTEST
@@ -113,7 +130,6 @@ Section
   StrCmp $0 "" +2
   Goto feil
   IfFileExists "$INSTDIR.gammel\*.*" feil
-  IfFileExists "$INSTDIR.brukt\*.*" feil
   ClearErrors
   ${GetOptions} $R0 "/BYTT" $0
   IfErrors +3
@@ -155,6 +171,8 @@ kontroller:
   StrCmp $modus "pakk" slutt
   IfFileExists "$INSTDIR\${EXE}" harprogram
   StrCmp $modus "bytt" feil
+  ; En skadet mappe går gjennom samme sikrede bytte som en hel installasjon.
+  IfFileExists "$INSTDIR\*.*" vent
   ClearErrors
   Rename "$INSTDIR.ny" "$INSTDIR"
   IfErrors feil vanlig
@@ -168,8 +186,11 @@ harprogram:
   Exec '"$INSTDIR\${EXE}" --avslutt-for-installasjon --skjult'
 vent:
   Call vent
-  StrCmp $0 0 +2
-  Goto feil
+  StrCmp $0 0 lukket
+  IfSilent feil
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close MAYA, then choose Retry to continue installing." IDRETRY vent
+  Goto avbryt
+lukket:
   ; Kopien er utenfor begge mappene og blir liggende til byttet er avsluttet.
   System::Call 'kernel32::CopyFileW(w "$EXEPATH", w "$redning", i 0) i .r0'
   StrCmp $0 0 feil
@@ -204,9 +225,13 @@ rett:
   IfFileExists "$INSTDIR.gammel\${EXE}" harreserve
   ReadRegStr $0 HKCU "${RUN}" "${NAVN}"
   StrCmp $0 "" rydd
-  IfFileExists "$INSTDIR\${EXE}" 0 feil
-  Call start
-  Goto rydd
+  IfFileExists "$INSTDIR\${EXE}" god
+  ; Strømbrudd mens en mappe uten programfil ble reparert.
+  IfFileExists "$INSTDIR.gammel\*.*" 0 feil
+  IfFileExists "$INSTDIR.ny\${EXE}" 0 feil
+  ClearErrors
+  Rename "$INSTDIR.ny" "$INSTDIR"
+  IfErrors feil god
 harreserve:
   IfFileExists "$INSTDIR\${EXE}" 0 gjenopprett
   Call godkjent
@@ -233,6 +258,8 @@ gjenopprett:
 avbrutt:
   Call start
   StrCmp $modus "rett" rydd
+  IfSilent +2
+  MessageBox MB_OK|MB_ICONSTOP "MAYA could not be installed. Try again."
   SetErrorLevel 1
   Goto rydd
 god:
@@ -253,11 +280,12 @@ vanlig:
 behold:
   ; Gjør valget endelig før vi fjerner én eneste fil i reserven.
   IfFileExists "$INSTDIR.gammel\*.*" 0 rydd
-  ClearErrors
-  Rename "$INSTDIR.gammel" "$INSTDIR.brukt"
+  Call velgBrukt
+  Rename "$INSTDIR.gammel" "$brukt"
   IfErrors feil
 rydd:
-  RMDir /r "$INSTDIR.brukt"
+  StrCmp $brukt "" +2
+  RMDir /r "$brukt"
   RMDir /r "$INSTDIR.ny"
   DeleteRegValue HKCU "${RUN}" "${NAVN}"
   Delete "$redning"
@@ -266,6 +294,9 @@ ufullstendig:
   SetOutPath "$TEMP"
   RMDir /r "$INSTDIR.ny"
 feil:
+  IfSilent avbryt
+  MessageBox MB_OK|MB_ICONSTOP "MAYA could not be installed. Try again."
+avbryt:
   SetErrorLevel 1
 slutt:
 SectionEnd
