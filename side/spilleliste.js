@@ -27,11 +27,12 @@ const lstNr=(x,nr,fra)=>{const k=lstPlay(x,fra);return k?`<em class="lsnr"><span
 const LSTMANGE=new Map,lstAlle=(id,L,n)=>{LSTMANGE.set(id,L);return`<button class="bt" data-do="lstalle" data-id="${esc(id)}" aria-haspopup="menu">${ic('plus')}${n===1?'Add':`Add all ${n?nf(n)+' ':''}`.trim()} to playlist</button>`};
 function lstTil(l,S){
   const har=new Set(l.s.map(lstNk)),nye=S.filter(x=>!har.has(lstNk(x))&&har.add(lstNk(x))),plass=LSTMAKS-l.s.length,fullt=nye.length>plass;nye.length=Math.min(nye.length,plass);if(!nye.length)return say(l.s.length>=LSTMAKS?`${l.n} is full.`:S.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);
-  const før=l.s,der=før.length?S.filter(x=>før.some(q=>lstNk(q)===lstNk(x))).length:0;l.s=[...før,...nye];l.at=Date.now();undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q)q.s=før};save();if(page==='musikk')draw();say(`${nye.length===1?nye[0][0]:fl(nye.length,'song')} added to ${l.n}.${der?` ${nf(der)} ${der===1?'was':'were'} already there.`:''}${fullt?' The playlist is full now.':''}`,true);
+  const før=l.s,der=før.length?S.filter(x=>før.some(q=>lstNk(q)===lstNk(x))).length:0;l.s=[...før,...nye];l.at=Date.now();undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q)q.s=før};save();if(page==='musikk')draw();say(`${nye.length===1?nye[0][0]:fl(nye.length,'song')} added to ${l.n}.${der?` ${nf(der)} ${der===1?'was':'were'} already there.`:''}${fullt?' The playlist is full now.':''}`,true);if(S===lvgPaaVei)lvgTom();
 }
 function lstMeny(S){
   const r=trykket?.getBoundingClientRect?.();if(!S.length||venterPåFil())return;const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));
   meny([...L.map(l=>['list',l.n,()=>lstTil(l,S),{h:String(l.s.length)}]),...(L.length?[null]:[]),['plus','New playlist',()=>lstNy(S)]],r?.left??200,(r?.bottom??200)+6);
+  if(r&&trykket.closest?.('#lvgb'))$('smeny').style.top=Math.max(8,$('lvgb').getBoundingClientRect().top-$('smeny').offsetHeight-6)+'px';
   // Fra plusset til høyre i en rad henger menyen rett under det, og ikke ut over boksen ved siden av.
   if(r&&trykket.closest?.('.lstk')){const m=$('smeny');m.style.left=Math.max(8,r.right-m.offsetWidth)+'px'}
 }
