@@ -2,7 +2,7 @@
 const V={
 challenges:()=>utfordringer(),
 uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),
-jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),kveld:()=>kveldSide(),
+jakten:()=>rammeside(),milepaeler:()=>mileside(),veien:()=>veiside(),albumet:()=>kortAlbum(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),kveld:()=>kveldSide(),
 klippvis:()=>klippvisside(),to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),next:()=>nxtSide(),
 spill(){
@@ -31,7 +31,7 @@ ai:()=>aiHoved(),
 torn:()=>tnSide(),spending:()=>pengeside(),gacha:()=>gachaside(),
 okter:()=>oktside(),
 samlekort(){
-  const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+kortBunn(y)]
+  const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+progSerie(y)+kortBunn(y)]
   const A=kortSynlig(samling()),K=A.filter(x=>rang(x.m)!==TOM),P=A.filter(x=>rang(x.m)===TOM),B=K.find(x=>x.n===valgt)||K[0]||P[0],N=K.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m)[0],igjen=x=>dur(over(x.m)[1]*60-Math.round(x.m));
   const regler=`<div class="rg"><h2>How cards get better</h2>${[...RANG].reverse().map(r=>`<div><i style="background:linear-gradient(135deg,${r[3]})"></i><b>${r[0]}</b><span class="m">${r[1]} hours</span></div>`).join('')}</div>`;
   const vei=P.slice(0,K.length?6:12).map(x=>`<div class="vei">${ico(x.n)}<div><div><b class="el">${esc(x.n)}</b><span class="m">${dur(x.m)} of 10 h</span></div>${bar(x.m/6)}</div></div>`).join('');
@@ -39,7 +39,7 @@ samlekort(){
   const neste='<div class="ny">'+ic('lock')+'<b>Next card</b><span class="m">Play a new game<br>for 10 hours</span></div>';
   return['Cards',K.length?`${fl(K.length,'card')} in your collection. ${new Date().getMonth()===11?neste1:'Every game gets its own.'}`:'Every game gets its own card after 10 hours.',serieValg()+aarKnapp()+kortVelger('samlekort'),
   (K.length?kortvei(K,P,B):`<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} to go</b><span class="m">until ${esc(B.n)} becomes a bronze card</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Your first card</b><span class="m">Play one game for 10 hours in total<br>and it shows up here.</span></div></div>'}${kan?'':regler}</section>
-  <section>${kan}${K.length?hdr('Your collection','',N?`<span class="m">${esc(N.n)} is ${igjen(N)} away from ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('In progress',K.length?'':'Time counts by itself while you play')}${vei}</div>`:K.length?'':hdr('In progress')+empty('The games you play show up here with how far there is to go.')}</section></div>`)+(K.length?'':kortSkjulte('alle'))+kortBunn('alle')];
+  <section>${kan}${K.length?hdr('Your collection','',N?`<span class="m">${esc(N.n)} is ${igjen(N)} away from ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('In progress',K.length?'':'Time counts by itself while you play')}${vei}</div>`:K.length?'':hdr('In progress')+empty('The games you play show up here with how far there is to go.')}</section></div>`)+(K.length?'':kortSkjulte('alle'))+progSerie('alle')+kortBunn('alle')];
 },
 snarveier(){
   const F=forslag();

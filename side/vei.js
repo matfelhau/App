@@ -1,6 +1,6 @@
 /* Veien tilbake: siden over står foran navnet når du er inne i noe, som «Library / Honkai: Star Rail». Hovedsider og faner har ingenting. Samme ord på samme side, uansett hvor du kom fra. Settes inn foran start.js av build.py. */
 // [navnet på siden over, handlingen, det handlingen gjelder]
-function veien(){
+function tvOver(){
   const til=(n,sted)=>[n,'stitil',sted];
   if(page==='spill')return sideNavn?komHer()?til(FANENAVN.ko,'spill/ko'):til(FANENAVN.bib,'spill/bib'):null;
   if(page==='klippvis')return til(FANENAVN.klipp,'spill/klipp');
@@ -16,16 +16,16 @@ function veien(){
   return null;
 }
 // Settes inn etter at siden er tegnet, foran navnet: i sidehodet, eller der navnet står når det er lenger nede.
-function tegnVei(){
-  const v=veien(),paaBilde=document.querySelector('#view .snhn'),h=paaBilde?.querySelector('h1')||document.querySelector('#view .aiph h2')||document.querySelector('#head h1');if(!v||!h)return;
+function tvTegn(){
+  const v=tvOver(),paaBilde=document.querySelector('#view .snhn'),h=paaBilde?.querySelector('h1')||document.querySelector('#view .aiph h2')||document.querySelector('#head h1');if(!v||!h)return;
   if(paaBilde){const s=paaBilde.querySelector(':scope>span');if(s&&!s.querySelector('em'))s.remove()}
-  h.insertAdjacentHTML('beforebegin',`<div class="tvei"><button class="el" data-do="${v[1]}" data-id="${esc(v[2])}" title="${esc(v[0])}">${esc(v[0])}</button><i aria-hidden="true">/</i></div>`);h.parentElement.classList.add('medvei');veiPlass();
+  h.insertAdjacentHTML('beforebegin',`<div class="tvei"><button class="el" data-do="${v[1]}" data-id="${esc(v[2])}" title="${esc(v[0])}">${esc(v[0])}</button><i aria-hidden="true">/</i></div>`);h.parentElement.classList.add('medvei');tvPlass();
 }
 // Får ordet og navnet ikke plass på samme linje, går ordet på sin egen linje over, som i smale vinduer.
-function veiPlass(){
+function tvPlass(){
   const e=document.querySelector('#head .medvei');if(!e)return;e.classList.remove('over');const h=e.querySelector('h1'),c=$('head').querySelector('.ctl'),q=document.createRange();q.selectNodeContents(h);
   const bred=()=>$('main').scrollWidth>$('main').clientWidth+1||c&&[c,...c.children].some(k=>k.scrollWidth>k.clientWidth+1&&k.clientWidth);
   const R=[...q.getClientRects()].filter(r=>r.width>1);if(R[0]?.top>=e.querySelector('.tvei button').getBoundingClientRect().bottom-3||R.some(r=>r.top>R[0].bottom-6)||bred())e.classList.add('over');
 }
-addEventListener('resize',veiPlass);
-const VEIDO={veiprosjekt:w=>{aiValgt=w;aiFane='aipro';if(location.hash==='#ai')draw();else location.hash='ai'}};
+addEventListener('resize',tvPlass);
+const TVDO={veiprosjekt:w=>{aiValgt=w;aiFane='aipro';if(location.hash==='#ai')draw();else location.hash='ai'}};
