@@ -3,7 +3,7 @@ const V={
 challenges:()=>fane==='boss'?['Arcade','','',utfFaner()+bossSide()]:fane==='krig'?['Arcade','','',utfFaner()+krigSide()]:utfordringer(),
 uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),veien:()=>veiside(),progkort:()=>kortprogside(),albumet:()=>kortAlbum(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),kveld:()=>kveldSide(),
-klippvis:()=>klippvisside(),to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
+klippvis:()=>klippvisside(),to:()=>toSide(),stats:()=>alsSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),next:()=>nxtSide(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();if(spillFane()==='klipp')return klippside();
