@@ -1,5 +1,27 @@
 [
  {
+  "v": "0.121.0",
+  "d": "2026-12-28T15:29Z",
+  "n": [
+   "Press a song in MAYA and it plays in Spotify, also when another song is playing or paused",
+   "Clips shows your recordings day by day",
+   "Put two folders together as one project on the AI page",
+   "Open Claude in the right folder from Shortcuts",
+   "See only the games you own a part of in Game Market"
+  ],
+  "r": [
+   "PC time, Up next, Sessions and Gacha are tidier. Everything MAYA has saved is still there",
+   "Press Weekday and weekend in PC time to see when you start and stop",
+   "How long you play at a time is on Habits",
+   "Torn has its own box in the notifications, and you can press the whole row",
+   "Torn shows as connected as soon as MAYA opens",
+   "A program you turn into a game gets its earlier sessions too",
+   "Hidden games stay hidden in Game Market",
+   "A clip can be taken out of Clips when its disk is gone",
+   "A new recording never replaces an older one with the same name"
+  ]
+ },
+ {
   "v": "0.120.0",
   "d": "2026-12-28T15:16Z",
   "n": [
