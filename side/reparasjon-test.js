@@ -23,7 +23,14 @@ for(const [navn,test] of [
     sjekk.deepEqual(skadet({market:'feil',ko:null},frisk).sort(),['ko','market']);
     sjekk.deepEqual(skadet({market:'feil'},feil),[]);
     sjekk.deepEqual(skadet({},frisk),[]);
-    sjekk.deepEqual(skadet({theme:'dark',ukjent:[1]},{theme:['lys'],ukjent:{a:1}}),[]);
+    sjekk.deepEqual(skadet({ukjent:[1],annet:{}},{ukjent:{a:1},annet:[1]}),[]);
+    for(const k of ['skjulte','festet','plan','spilldag','koer','nettsted','norge','torn','strom','opptak','npregler']){
+      for(const v of ['skadet',42])for(const b of [[1],{a:1}])sjekk.deepEqual(skadet({[k]:v},{[k]:b}),[k],k);
+      for(const v of [undefined,null,[],{}])sjekk.deepEqual(skadet({[k]:v},{[k]:[1]}),[]);
+      for(const b of [[],{},null,5])sjekk.deepEqual(skadet({[k]:'skadet'},{[k]:b}),[]);
+    }
+    for(const k of ['league','jakt','bibmeny'])sjekk.deepEqual(skadet({[k]:null},{[k]:{a:1}}),[]);
+    sjekk.deepEqual(skadet({theme:'dark'},{theme:['lys']}),[]);
   }],
   ['#81 kjent id',()=>{
     const d=data('c','skadet'),K=data('b',90);redd(d,K);

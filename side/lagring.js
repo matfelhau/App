@@ -102,17 +102,19 @@ function reddOkter(d,K){
   const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
   if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
 }
-// Kopien kan selv være skadet. Bare kjente lister og kart uten egen reparasjon kan byttes i sin helhet.
+// Kopien kan selv være skadet. Ved ukjent form beholder vi både lister, kart og tilsiktet null.
 const feltForm=v=>Array.isArray(v)?'L':erObj(v)?'O':'';
+const feltUtenBytte=new Set(['days','sess','apps','pc','theme']);
 const feltTyper=new Map([
   ...['market','ko','links','hide','fond','fullfort','koaar','lister','pauser','pass','pausedag','steam','varsler','slipp','slippnei','typer','grafer','hyller','kopidisk','slettdisk','mcokt'].map(k=>[k,'L']),
   ...['pris','vekst','foer','haand','bilder','musbild','selgved','kjopved','kjopregel','sjanger','ledig','tfarge','mndvalg','serier','sider','lengde','mandag','autosist'].map(k=>[k,'O'])
 ]);
 function feltSkadet(d,K){
   return Object.keys(K||{}).filter(k=>{
-    const form=feltTyper.get(k);
-    return form&&d[k]!==undefined&&feltForm(d[k])!==form&&feltForm(K[k])===form&&
-      (form==='L'?K[k].length:Object.keys(K[k]).length);
+    if(d[k]===undefined||feltUtenBytte.has(k))return false;
+    const form=feltTyper.get(k),kopi=feltForm(K[k]);
+    if(!kopi||!(kopi==='L'?K[k].length:Object.keys(K[k]).length))return false;
+    return form?kopi===form&&feltForm(d[k])!==form:d[k]!==null&&!feltForm(d[k]);
   });
 }
 async function load(){
