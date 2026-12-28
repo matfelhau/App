@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:17:03Z",
+ "updated": "2026-12-28T22:17:07Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.139.0 is out",
-   "updated": "2026-12-28T22:17:02Z",
+   "status": "working",
+   "doing": "Keeping Spotify in the background when a playlist starts",
+   "updated": "2026-12-28T22:17:06Z",
    "log": [
+    [
+     "idle",
+     "0.139.0 is out",
+     "2026-12-28T22:17:02Z"
+    ],
     [
      "working",
      "Testing Spotify in the background with Play playlist",
@@ -53,11 +58,6 @@
      "idle",
      "0.130.0 is out",
      "2026-12-28T20:22:17Z"
-    ],
-    [
-     "working",
-     "Testing 0.130.0, with safer recordings",
-     "2026-12-28T19:38:02Z"
     ]
    ]
   },
