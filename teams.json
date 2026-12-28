@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:52:47Z",
+ "updated": "2026-12-28T16:55:31Z",
  "teams": [
   {
    "id": "development",
@@ -66,11 +66,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Using the same blue for everything that is selected, also in dark mode",
-   "updated": "2026-12-28T16:51:45Z",
-   "next": "Hand it to Testing",
+   "status": "waiting",
+   "doing": "Overview and tidier lists are ready for testing",
+   "updated": "2026-12-28T16:55:30Z",
    "log": [
+    [
+     "working",
+     "Using the same blue for everything that is selected, also in dark mode",
+     "2026-12-28T16:51:45Z"
+    ],
     [
      "working",
      "Overview is tidied. Testing a quick look at a session with the space bar",
@@ -115,11 +119,6 @@
      "waiting",
      "Fixes for Spending, Next, search and shortcuts are ready for testing",
      "2026-12-28T13:26:45Z"
-    ],
-    [
-     "working",
-     "Fixing errors in Spending, Next, search and shortcuts",
-     "2026-12-28T13:00:34Z"
     ]
    ]
   },
