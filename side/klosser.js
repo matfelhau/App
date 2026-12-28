@@ -4,7 +4,8 @@ const delta=(a,b)=>{if(!(b>0))return'';const p=Math.round((a/b-1)*100);return`<s
 const curve=p=>p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=p[i-1],m=(x-a)*.42;return`C${a+m} ${b} ${x-m} ${y} ${x} ${y}`}).join('');
 const tag=(t,h)=>`<span class="st ${h}">${t}</span>`,bar=p=>`<u class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></u>`;
 const line=(n,v,p,s=null,ikon='',f='')=>`<div class="pr${ikon?' ik':''}"${f?` style="--pf:${f}"`:''}>${ikon}<div><b class="el">${esc(vis(n))}</b><b>${esc(v)}</b></div>${s?`<div class="m"><span class="el">${esc(s[0])}</span><span>${esc(s[1])}</span></div>`:''}${bar(p)}</div>`;
-const kpi=a=>`<div class="kp">${a.map(([i,h,n,v,d,f,x=''])=>`<div${x?' class="kpv"':''}><h3><i class="${h}">${ic(i)}</i>${n}</h3><div class="v"><b>${v}</b>${d}</div><p class="el">${f}</p>${x}</div>`).join('')}</div>`;
+// Prosenten står til høyre i overskriften. Ved tallet hoppet den ned på egen linje når boksen var smal.
+const kpi=a=>`<div class="kp">${a.map(([i,h,n,v,d,f,x=''])=>{const[,p='',r]=/^(<span class="d[ "][^>]*>[^<]*<\/span>)?([^]*)$/.exec(d||'');return`<div${x?' class="kpv"':''}><h3><i class="${h}">${ic(i)}</i>${n}${p}</h3><div class="v"><b>${v}</b>${r}</div><p class="el">${f}</p>${x}</div>`}).join('')}</div>`;
 // Er det tredje leddet i et valg sant, er det bare navnet på knappen («Add a game»), og står ikke i selve listen.
 const sel=(id,v,o,l,i='')=>`<span class="bt sel">${i&&ic(i)}<select id="${id}" aria-label="${l}"><button><selectedcontent></selectedcontent></button>${o.map(([k,n,over])=>`<option value="${esc(String(k))}" ${over?'hidden':''} ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>${ic('chevron-down')}</span>`;
 const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section></div>`;

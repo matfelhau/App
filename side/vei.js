@@ -5,7 +5,7 @@ function tvOver(){
   if(page==='spill')return sideNavn?komHer()?til(FANENAVN.ko,'spill/ko'):til(FANENAVN.bib,'spill/bib'):null;
   if(page==='klippvis')return til(FANENAVN.klipp,'spill/klipp');
   if(page==='hylle')return til(FANENAVN.bib,'spill/bib');
-  if(page==='graf')return til(FANENAVN.tid,'spill/tid');
+  if(page==='graf')return gfHer()||(store.grafer||[]).some(g=>g.id===eg?.id)?['Your graphs','veigraf','']:null;
   if(page==='okt'||page==='kveld')return til('Sessions','okter/');
   if(page==='ferdig')return til('Cards','samlekort/');
   if(page==='versjoner')return til('Settings','innstillinger/');
@@ -55,4 +55,4 @@ function muVei(){
   const ledd=([n,a,f])=>f?`<button class="el" data-do="stitil" data-id="musikk/${f}" title="${esc(n)}">${esc(n)}</button>`:`<a class="el" href="${esc(a)}" title="${esc(n)}">${esc(n)}</a>`,naa=topp.querySelector('h1')?.textContent||'';
   topp.classList.add('medvei');topp.insertAdjacentHTML('afterbegin',`<nav class="muvei" aria-label="Where you are">${muSti(h).map(x=>ledd(x)+'<i aria-hidden="true">/</i>').join('')}<b class="el" aria-current="page" title="${esc(naa)}">${esc(naa)}</b></nav>`);
 }
-const TVDO={veiprosjekt:w=>{aiValgt=w;aiFane='aipro';if(location.hash==='#ai')draw();else location.hash='ai'}};
+const TVDO={veigraf:()=>{eg=null;if(location.hash==='#graf')draw();else location.hash='graf'},veiprosjekt:w=>{aiValgt=w;aiFane='aipro';if(location.hash==='#ai')draw();else location.hash='ai'}};
