@@ -132,9 +132,21 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     for(const f of[...F,path.join(rot,id+'_icon.jpg')])try{if(fs.statSync(f).size>2e5)continue;const b=fs.readFileSync(f);if(!nativeImage.createFromBuffer(b).isEmpty())return'data:image/jpeg;base64,'+b.toString('base64')}catch{}return''};
   // Steam-timene hentes med nøkkelen brukeren selv har laget, og bare når siden ber om det. Nøkkelen ligger kryptert utenfor datamappen: siden kan sette og slette den, men aldri lese den.
   const NOKKEL=path.join(DIR,'steam.bin'),API=dev&&process.env.ALTMULIG_STEAMAPI||'https://api.steampowered.com',harNokkel=()=>fs.existsSync(NOKKEL);
-  const kryptert=(f,t)=>{if(!safeStorage.isEncryptionAvailable())throw Error('STEAM: kryptering');fs.writeFileSync(f+'.tmp',safeStorage.encryptString(t));fs.renameSync(f+'.tmp',f);return true};
-  const settNokkel=k=>{if(k===''){fs.rmSync(NOKKEL,{force:true});fs.rmSync(SKONTO,{force:true});return true}if(!/^[0-9a-f]{32}$/i.test(k))throw Error('STEAM: form');return kryptert(NOKKEL,k)};
-  const steamspor=async(vei,q)=>{let k;try{k=safeStorage.decryptString(fs.readFileSync(NOKKEL))}catch{throw Error('STEAM: mangler')}
+  // Kryptering med Windows. Electron 46 fjerner de gamle kallene (uten Async), så nøklene leses med de nye først. Så lenge de gamle finnes, er de reserve ved lesing,
+  // og det lagres med dem, for da kan en eldre utgave av MAYA også lese nøklene. De nye kan alltid lese det de gamle har lagret.
+  // Lagringen venter på Windows. Blir filen slettet eller lagret på nytt imens, gjelder det siste, så en nøkkel du har fjernet, aldri kommer tilbake.
+  const laasNr=new Map,laasNy=f=>{const n=(laasNr.get(f)||0)+1;laasNr.set(f,n);return n},medFrist=p=>{let t;return Promise.race([p,new Promise((_,nei)=>{t=setTimeout(()=>nei(Error('ETIMEDOUT')),8e3)})]).finally(()=>clearTimeout(t))},gammelLaas=()=>{try{return!!safeStorage.isEncryptionAvailable?.()}catch{return false}};
+  const laas={
+    kan:async()=>{if(safeStorage.isEncryptionAvailable)return gammelLaas();try{return!!await medFrist(safeStorage.isAsyncEncryptionAvailable())}catch{return false}},
+    lagre:async(f,t)=>{const n=laasNy(f),b=gammelLaas()?safeStorage.encryptString(t):await medFrist(safeStorage.encryptStringAsync(t));if(laasNr.get(f)!==n)return false;fs.writeFileSync(f+'.tmp',b);fs.renameSync(f+'.tmp',f);return true},
+    // gyldig sier om teksten ser riktig ut. Gir null når filen mangler eller ikke kan leses.
+    les:async(f,gyldig)=>{let b;try{b=fs.readFileSync(f)}catch{return null}const n=laasNr.get(f),ok=t=>{try{return typeof t==='string'&&!!gyldig(t)}catch{return false}};
+      try{const{result:t,shouldReEncrypt:ny}=await medFrist(safeStorage.decryptStringAsync(b));if(ok(t)){if(ny&&!gammelLaas()&&laasNr.get(f)===n)laas.lagre(f,t).catch(()=>{});return laasNr.get(f)===n?t:null}}catch{}
+      try{if(laasNr.get(f)===n){const t=safeStorage.decryptString(b);if(ok(t))return t}}catch{}return null},
+    slett:f=>{laasNy(f);fs.rmSync(f,{force:true});fs.rmSync(f+'.tmp',{force:true})}};
+  const kryptert=async(f,t)=>{if(!await laas.kan())throw Error('STEAM: kryptering');return laas.lagre(f,t)},steamId=()=>laas.les(SKONTO,t=>/^\d{17}$/.test(t));
+  const settNokkel=k=>{if(k===''){laas.slett(NOKKEL);laas.slett(SKONTO);return true}if(!/^[0-9a-f]{32}$/i.test(k))throw Error('STEAM: form');return kryptert(NOKKEL,k)};
+  const steamspor=async(vei,q)=>{const k=await laas.les(NOKKEL,t=>/^[0-9a-f]{32}$/i.test(t));if(!k)throw Error('STEAM: mangler');
     try{return await net.fetch(`${API}/${vei}/?${new URLSearchParams(q)}`,{headers:{'x-webapi-key':k},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)})}catch{throw Error('STEAM: nett')}};
   const steamkall=async(vei,q)=>{const r=await steamspor(vei,q);
     if(r.status===401||r.status===403)throw Error('STEAM: nokkel');if(!r.ok)throw Error('STEAM: svar');try{return(await r.json()).response||{}}catch{throw Error('STEAM: svar')}};
@@ -153,20 +165,20 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const TORN=path.join(DIR,'torn.bin'),TORNAPI=dev&&process.env.ALTMULIG_TORNAPI||'https://api.torn.com/v2',TORNVALG=['bars','cooldowns','travel','organizedcrime','refills','basic','merits','money','battlestats','workstats'],TORNGRAF=path.join(DIR,'torn-graf.json'),TORNVARER=path.join(DIR,'torn-varer.json'),TORNFEIL={1:'nokkel',2:'nokkel',5:'mange',8:'mange',14:'mange',9:'stengt',24:'stengt',10:'fengsel',13:'borte',16:'nivaa',18:'pause'};let tornSist=0,tornSvar='',tornGang=0;
   const tornkall=async(k,vei)=>{let r,j;try{r=await net.fetch(TORNAPI+vei,{headers:{authorization:'ApiKey '+k,'user-agent':'MAYA/'+bundle.v},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)})}catch{throw Error('TORN: nett')}try{j=await r.json()}catch{throw Error('TORN: svar')}
     if(j?.error)throw Error('TORN: '+(TORNFEIL[j.error.code]||'svar'));if(!r.ok||!j||typeof j!=='object')throw Error('TORN: svar');return j};
-  const tornBort=()=>{tornGang++;tornSist=0;tornSvar='';fs.rmSync(TORN,{force:true});fs.rmSync(TORNGRAF,{force:true});return true};
-  const settTorn=async k=>{if(k==='')return tornBort();if(!/^[A-Za-z0-9]{16}$/.test(k))throw Error('TORN: form');if(!safeStorage.isEncryptionAvailable())throw Error('TORN: kryptering');
+  const tornBort=()=>{tornGang++;tornSist=0;tornSvar='';laas.slett(TORN);fs.rmSync(TORNGRAF,{force:true});return true};
+  const settTorn=async k=>{if(k==='')return tornBort();if(!/^[A-Za-z0-9]{16}$/.test(k))throw Error('TORN: form');if(!await laas.kan())throw Error('TORN: kryptering');
     const I=(await tornkall(k,'/key/info')).info,niva=String(I?.access?.type||''),har=I?.selections?.user;if(niva==='Full Access')throw Error('TORN: full');const v=Array.isArray(har)?TORNVALG.filter(x=>har.includes(x)):[];if(!v.includes('bars'))throw Error('TORN: nivaa');
     tornBort();return kryptert(TORN,JSON.stringify({k,v,h:har.includes('personalstats'),i:!!I.selections.torn?.includes?.('items'),id:Number(I.user?.id)||0,niva:niva.slice(0,20)}))};
-  const tornLes=()=>{try{return JSON.parse(safeStorage.decryptString(fs.readFileSync(TORN)))}catch{throw Error('TORN: mangler')}};
-  const torninfo=()=>{if(!fs.existsSync(TORN))return'';const o=tornLes();return JSON.stringify({v:o.v,h:!!o.h,i:!!o.i,niva:o.niva})};
-  const torn=async()=>{const o=tornLes();if(spiller)throw Error('TORN: spill');if(tornSvar&&Date.now()-tornSist<25e3)return tornSvar;if(Date.now()-tornSist<5e3)throw Error('TORN: vent');tornSist=Date.now();tornSvar='';const g=tornGang;let j;
+  const tornLes=async()=>{const t=await laas.les(TORN,t=>JSON.parse(t).k);if(!t)throw Error('TORN: mangler');return JSON.parse(t)};
+  const torninfo=async()=>{if(!fs.existsSync(TORN))return'';const o=await tornLes();return JSON.stringify({v:o.v,h:!!o.h,i:!!o.i,niva:o.niva})};
+  const torn=async()=>{const g=tornGang,o=await tornLes();if(spiller)throw Error('TORN: spill');if(tornSvar&&Date.now()-tornSist<25e3)return tornSvar;if(Date.now()-tornSist<5e3)throw Error('TORN: vent');tornSist=Date.now();tornSvar='';let j;
     try{j=await tornkall(o.k,'/user?selections='+o.v.join())}catch(e){if(e.message==='TORN: nokkel'&&g===tornGang)tornBort();throw e}if(g!==tornGang)throw Error('TORN: mangler');
     const N=x=>Number.isFinite(x)?x:0,B=b=>b&&Number.isFinite(b.current)&&b.maximum>0?[b.current,b.maximum,N(b.increment),N(b.interval),N(b.tick_time)]:null,c=j.cooldowns,r=j.travel,f=j.refills,oc=j.organizedCrime,min=oc?.id&&Array.isArray(oc.slots)?oc.slots.find(s=>s?.user?.id===o.id):null;
     return tornSvar=JSON.stringify({t:tornSist,b:{e:B(j.bars?.energy),n:B(j.bars?.nerve),h:B(j.bars?.happy),l:B(j.bars?.life)},c:c?{d:N(c.drug),m:N(c.medical),b:N(c.booster)}:null,r:r?{til:tekst(r.destination,30),hvordan:tekst(r.method,20),fra:N(r.departed_at),an:N(r.arrival_at),igjen:N(r.time_left)}:null,f:f?{e:!!f.energy,n:!!f.nerve}:null,o:o.v.includes('organizedcrime')?oc?.id?{id:N(oc.id),n:tekst(oc.name,60),s:tekst(oc.status,20),klar:N(oc.ready_at),mangler:min?.item_requirement?.is_available===false,p:(Array.isArray(oc.slots)?oc.slots:[]).slice(0,12).map(s=>({r:tekst(s?.position_info?.label||s?.position,40),n:tekst(s?.user?.name,30),du:!!s?.user&&s.user.id===o.id,k:N(s?.checkpoint_pass_rate),...(s?.user?.id===o.id&&s?.item_requirement?{ting:true}:{})}))}:0:null,
       lv:N(j.profile?.level),me:j.merits?N(j.merits.available):null,p:j.money?{w:N(j.money.wallet),p:N(j.money.points)}:null,bs:j.battlestats?['strength','defense','speed','dexterity'].map(k=>N(j.battlestats[k]?.value)):null,ws:j.workstats?['manual_labor','intelligence','endurance'].map(k=>N(j.workstats[k])):null})};
   // Networth og stats over tid. Torn gir ett punkt per kall, så grafen har elleve punkter og ett for i dag. Et punkt fra en dag som er over, endrer seg aldri og hentes bare én gang.
   const TORNSTAT=['networth','manuallabor','intelligence','endurance'],TORNBS=['strength','defense','speed','dexterity'];let tornGrafer=null;
-  const torngrafHent=async dager=>{const o=tornLes(),g=tornGang;if(!o.h)return'[]';let L={};try{L=JSON.parse(fs.readFileSync(TORNGRAF,'utf8'))}catch{}if(!L||typeof L!=='object'||Array.isArray(L))L={};
+  const torngrafHent=async dager=>{const g=tornGang,o=await tornLes();if(!o.h)return'[]';let L={};try{L=JSON.parse(fs.readFileSync(TORNGRAF,'utf8'))}catch{}if(!L||typeof L!=='object'||Array.isArray(L))L={};
     const steg=Math.floor(dager/10),i=Math.floor(Date.now()/864e5),D=[...Array(11)].map((_,n)=>(Math.floor((i-1)/steg)-10+n)*steg),har=o.v.includes('battlestats');let stats=har?[...TORNSTAT,...TORNBS]:TORNSTAT,feil='';
     const hent=async d=>{const vei=s=>'/user/personalstats?stat='+s.join()+(d===i?'':'&timestamp='+d*86400);let j;try{j=await tornkall(o.k,vei(stats))}catch(e){if(stats.length<2||!/TORN: (nivaa|svar)$/.test(e.message))throw e;stats=['networth'];j=await tornkall(o.k,vei(stats))}
       if(!Array.isArray(j.personalstats))throw Error('TORN: svar');return Object.fromEntries(j.personalstats.filter(x=>stats.includes(x?.name)&&Number.isFinite(x.value)).map(x=>[x.name,x.value]))};
@@ -174,19 +186,19 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(g!==tornGang||!fs.existsSync(TORN))throw Error(feil||'TORN: mangler');for(const d of Object.keys(L))if(+d<i&&L[d]?.t<(+d+1)*864e5)delete L[d];fs.writeFileSync(TORNGRAF,JSON.stringify(L));
     const ut=[...new Set([...D,i])].filter(d=>L[d]).map(d=>[d*864e5,L[d].v]);if(feil&&ut.length<2)throw Error(feil);return JSON.stringify(ut)};
   // Navnene på varene som kan selges, til forslagene mens du skriver. Hentes høyst én gang i uken.
-  const tornvarer=async()=>{const o=tornLes();if(!o.i)return'[]';try{const c=JSON.parse(fs.readFileSync(TORNVARER,'utf8'));if(Date.now()-c.t<6048e5&&c.t<=Date.now()&&Array.isArray(c.l))return JSON.stringify(c.l)}catch{}if(spiller)throw Error('TORN: spill');
+  const tornvarer=async()=>{const o=await tornLes();if(!o.i)return'[]';try{const c=JSON.parse(fs.readFileSync(TORNVARER,'utf8'));if(Date.now()-c.t<6048e5&&c.t<=Date.now()&&Array.isArray(c.l))return JSON.stringify(c.l)}catch{}if(spiller)throw Error('TORN: spill');
     const j=await tornkall(o.k,'/torn/items');if(!Array.isArray(j.items))throw Error('TORN: svar');const l=[...new Set(j.items.filter(x=>x?.is_tradable!==false&&typeof x?.name==='string'&&x.name).map(x=>tekst(x.name,60)))].slice(0,5000).sort();if(l.length)fs.writeFileSync(TORNVARER,JSON.stringify({t:Date.now(),l}));return JSON.stringify(l)};
   const torngraf=p=>{const d=+p;if(![30,90,365].includes(d))throw Error('EINVAL: torn');if(spiller)throw Error('TORN: spill');const f=(tornGrafer||Promise.resolve()).catch(()=>{}).then(()=>torngrafHent(d));tornGrafer=f;return f};
   // Prestasjoner og spillets egne tall. Konto-id-en ligger kryptert ved siden av nøkkelen, og siden får aldri se den. Uten den spør MAYA aldri Steam av seg selv.
-  const SKONTO=path.join(DIR,'steamkonto.bin'),steamkonto=async valg=>{const{velg,id}=await finnKonto(valg.trim());if(velg)return JSON.stringify({velg});kryptert(SKONTO,id);return'{"ok":1}'};
+  const SKONTO=path.join(DIR,'steamkonto.bin'),steamkonto=async valg=>{const{velg,id}=await finnKonto(valg.trim());if(velg)return JSON.stringify({velg});await kryptert(SKONTO,id);return'{"ok":1}'};
   // Svaret er {ingen:1} når spillet ikke har noe, {nekt:1} når Steam ikke vil gi det ut, ellers {p:[[id, sekunder]], s:[[id, navn, forklaring, skjult, ikon]], n:[[id, navn]], t:[[id, tall]]}.
-  const steampr=async t=>{const m=/^(\d{1,10})(\|s)?$/.exec(t);if(!m)throw Error('EINVAL: app');let id;try{id=safeStorage.decryptString(fs.readFileSync(SKONTO))}catch{throw Error('STEAM: konto')}
+  const steampr=async t=>{const m=/^(\d{1,10})(\|s)?$/.exec(t);if(!m)throw Error('EINVAL: app');const id=await steamId();if(!id)throw Error('STEAM: konto');
     const spør=async(vei,q)=>{const r=await steamspor(vei,q);if(r.status===401)throw Error('STEAM: nokkel');if(r.status===429||r.status>=500)throw Error('STEAM: svar');let j={};try{j=await r.json()}catch{if(r.ok)throw Error('STEAM: svar')}return{k:r.status,j:j&&typeof j==='object'?j:{}}},s=(v,n)=>String(v??'').slice(0,n),L=a=>Array.isArray(a)?a:[],q={steamid:id,appid:m[1],l:'english'};
     const a=await spør('ISteamUserStats/GetPlayerAchievements/v1',q),p=a.j.playerstats;if(a.k===403)return'{"nekt":1}';if(a.k===200&&!p)throw Error('STEAM: svar');const ut={p:L(p?.achievements).filter(x=>x?.achieved).slice(0,5e3).map(x=>[s(x.apiname,120),Number.isSafeInteger(x.unlocktime)?x.unlocktime:0])};
     if(m[2]){const g=(await spør('ISteamUserStats/GetSchemaForGame/v2',{appid:m[1],l:'english'})).j.game?.availableGameStats;ut.s=L(g?.achievements).slice(0,5e3).map(x=>[s(x.name,120),s(x.displayName,120),s(x.description,240),x.hidden?1:0,IKONVEI.test(x.icon)?x.icon:'']);ut.n=L(g?.stats).slice(0,500).map(x=>[s(x.name,120),s(x.displayName,80)]);if(!ut.s.length&&!ut.n.length)return'{"ingen":1}'}
     const u=await spør('ISteamUserStats/GetUserStatsForGame/v2',{steamid:id,appid:m[1]});if(u.k!==200||u.j.playerstats)ut.t=L(u.j.playerstats?.stats).filter(x=>Number.isFinite(x?.value)).slice(0,500).map(x=>[s(x.name,120),x.value]);return JSON.stringify(ut)};
   // Hvor langt du er kommet i mange spill på én gang: {appid: [klart, i alt]}. Hundre spill i hvert kall.
-  const steamprsum=async t=>{const I=t.split(',').filter(a=>/^\d{1,10}$/.test(a)).slice(0,1000);let id;try{id=safeStorage.decryptString(fs.readFileSync(SKONTO))}catch{throw Error('STEAM: konto')}
+  const steamprsum=async t=>{const I=t.split(',').filter(a=>/^\d{1,10}$/.test(a)).slice(0,1000);const id=await steamId();if(!id)throw Error('STEAM: konto');
     const ut={};for(let i=0;i<I.length;i+=100){const q={steamid:id,language:'english',max_achievements:1e4};I.slice(i,i+100).forEach((a,j)=>q[`appids[${j}]`]=a);const G=(await steamkall('IPlayerService/GetTopAchievementsForGames/v1',q)).games;for(const g of Array.isArray(G)?G:[])if(Number.isSafeInteger(g?.appid)&&g.total_achievements>0)ut[g.appid]=[Math.min(Array.isArray(g.achievements)?g.achievements.length:0,g.total_achievements),g.total_achievements]}return JSON.stringify(ut)};
   // Ikonene ligger på bildeserverne til Steam. De hentes én gang og ligger så i datamappen.
   const IKONVEI=/^https:\/\/(?:steamcdn-a\.akamaihd\.net|media\.steampowered\.com|(?:cdn|shared)\.[a-z]{3,12}\.steamstatic\.com)\/(?:steamcommunity\/public|community_assets)\/images\/apps\/\d{1,10}\/([0-9a-f]{40})\.jpg$/,PRIKON=path.join(DIR,'prikoner');
@@ -316,7 +328,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const steamfulgt=async valg=>{const{velg,id}=await finnKonto(valg);if(velg)return JSON.stringify({velg});const r=await steamkall('IStoreService/GetGamesFollowed/v1',{steamid:id}),L=r.appids||r.games||r.items;if(!Array.isArray(L))throw Error('STEAM: privat');
     const A=[...new Set(L.map(x=>x?.appid??x).filter(x=>Number.isSafeInteger(x)&&x>0).map(String))].slice(0,1000),M=new Map;for(let i=0;i<A.length;i+=100)for(const[k,v]of await steamslipp(A.slice(i,i+100)))M.set(k,v);return JSON.stringify({liste:A.filter(a=>M.has(a)).map(a=>[a,M.get(a).n,M.get(a).d]),alle:A.length})};
   // Alle spillene du eier, også dem du aldri har startet. Har PC-en flere kontoer, brukes den du har valgt til prestasjonene. Gratisspill du har spilt, står sist, merket med 1.
-  const steameide=async valg=>{let kjent='';if(!valg&&harNokkel())try{kjent=safeStorage.decryptString(fs.readFileSync(SKONTO))}catch{}const{velg,id}=/^\d{17}$/.test(kjent)?{id:kjent}:await finnKonto(valg);if(velg)return JSON.stringify({velg});const g=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:0})).games;if(!Array.isArray(g))throw Error('STEAM: privat');
+  const steameide=async valg=>{const kjent=!valg&&harNokkel()&&await steamId()||'';const{velg,id}=/^\d{17}$/.test(kjent)?{id:kjent}:await finnKonto(valg);if(velg)return JSON.stringify({velg});const g=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:0})).games;if(!Array.isArray(g))throw Error('STEAM: privat');
     const E=new Set(g.map(x=>x?.appid)),alle=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:1}).catch(()=>({}))).games;return JSON.stringify({spill:[...g,...(Array.isArray(alle)?alle:[]).filter(x=>!E.has(x?.appid))].filter(x=>x&&Number.isSafeInteger(x.appid)&&typeof x.name==='string').map(x=>[String(x.appid),x.name.slice(0,120),Math.round(x.playtime_forever)||0,/^[0-9a-f]{40}$/.test(x.img_icon_url)?x.img_icon_url:'',...(E.has(x.appid)?[]:[1])])})};
   // Skjermbildene leses bare fra disse mappene. Siden får en kort id, aldri stien, og ingenting slettes, flyttes eller endres.
   const LITE=path.join(DIR,'smaabilder'),BI=new Map,KN=new Map,ER=/\.(jpe?g|png|webp)$/i,lesMappe=d=>fs.promises.readdir(d,{withFileTypes:true}).catch(()=>[]);
@@ -682,7 +694,7 @@ while($true){
     if(p==='tekst:'){if(!Object.hasOwn(STR,d))throw Error('EPERM: unknown size');state.tekst=d;saveState();storrelse();return true}
     if(p==='omslagkopi:')return lagreOmslag(String(d));
     if(p==='artistbilder:'){if(d!=='')throw Error('EINVAL');fs.rmSync(ARTDIR,{recursive:true,force:true});fs.rmSync(ALBDIR,{recursive:true,force:true});fs.rmSync(OMSDIR,{recursive:true,force:true});sangko?.glem();return true}
-    if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');fs.rmSync(SKONTO,{force:true});return true}
+    if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');laas.slett(SKONTO);return true}
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
@@ -716,7 +728,7 @@ while($true){
   const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
-    twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas:{kan:()=>safeStorage.isEncryptionAvailable(),lukk:t=>safeStorage.encryptString(t),aapne:b=>safeStorage.decryptString(b)},hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
+    twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
       liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
   const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   const api={
