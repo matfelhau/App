@@ -1,5 +1,51 @@
 [
  {
+  "v": "0.121.0",
+  "d": "2026-12-28T15:44Z",
+  "n": [
+   "Press a song in MAYA and it plays in Spotify, also when another song is playing or paused",
+   "Clips shows your recordings day by day, and you can star the best ones",
+   "Put two folders together as one project on the AI page",
+   "Open Claude in the right folder from Shortcuts",
+   "See only the games you own a part of in Game Market"
+  ],
+  "r": [
+   "PC time, Library, Up next, Sessions, Gacha and Arcade are tidier. Everything MAYA has saved is still there",
+   "Press Weekday and weekend in PC time to see when you start and stop",
+   "How long you play at a time is on Habits",
+   "Fantasy is put away. Turn it on again in Settings, under Pages",
+   "Storage is at the bottom of the sorting menu in Library",
+   "Torn has its own box in the notifications, and you can press the whole row",
+   "Torn shows as connected as soon as MAYA opens",
+   "A program you turn into a game gets its earlier sessions too",
+   "Hidden games stay hidden in Game Market",
+   "A clip can be taken out of Clips when its disk is gone",
+   "A new recording never replaces an older one with the same name",
+   "A session longer than a day shows the date it ended",
+   "An old day on the page for a game counts only that day, until midnight"
+  ]
+ },
+ {
+  "v": "0.120.0",
+  "d": "2026-12-28T15:16Z",
+  "n": [
+   "Move the mouse onto the card for a game and press it to open the game",
+   "See all your Boss of the week cards"
+  ],
+  "r": [
+   "Overview and PC time open faster, also after many years",
+   "AI time is right when you travel to another time zone",
+   "World never goes backwards when you delete or hide a game",
+   "A boss you have beaten stays beaten",
+   "Weeks when MAYA was closed get their cup",
+   "Codex checks count also on days without a session",
+   "Shortcuts take localhost, folders in quotes and addresses with Norwegian letters",
+   "Check now tells you when there is no internet",
+   "A long name of a game fits on one line",
+   "More space next to the line in Sessions"
+  ]
+ },
+ {
   "v": "0.119.0",
   "d": "2026-12-28T14:11Z",
   "n": [],

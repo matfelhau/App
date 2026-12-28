@@ -1,6 +1,8 @@
 /* Shortcuts: gruppene, velgeren øverst, framgangen når en gruppe åpner, og det som lagres om hver gruppe. Settes inn foran app.js av build.py. */
 // store.grp={gruppe: {ord: ordet i søket, orden: 'mest' | 'min' | 'az'}}. Uten orden er det «mest». Disse er innstillinger, og blir stående når målingene slettes.
-const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],erSide=l=>/^side:/.test(l.u);
+const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],
+  // Gruppen som alt heter det du skrev, også med andre store bokstaver. Et navn av bare tegn har ingen bokstaver å ligne på.
+  grpLik=g=>grpNavn().find(x=>vis(x)===g)??(likt(g)?grpNavn().find(x=>likt(vis(x))===likt(g)):undefined),erSide=l=>/^side:/.test(l.u);
 // Sidene i MAYA som kan ligge blant snarveiene, som u:'side:okter'.
 const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Your hunt','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
 /* ---------- Rekkefølgen ---------- */
@@ -57,7 +59,7 @@ function grupper(){
   const q=night(),G=[...new Set(store.links.map(l=>l.g))].sort(grSort),stor=g=>g===q||store.links.filter(l=>l.g===g).length>2,smaa=G.filter(g=>!stor(g)),alene=smaa.length%2?smaa.at(-1):null; // et lite kort uten nabo får hele bredden
   return naaKort()+`<div class="gg">${G.map(g=>{const L=iGruppe(g),w=stor(g)||g===alene,k=w?Math.max(4,Math.min(6,L.length+1)):Math.min(3,L.length+1),M=g?medFor(g).map(m=>medNavn(m)).filter(x=>x.m||x.k.length).map(x=>esc(x.n)):[],tid=add([...new Set(L.map(snProg))].map(snIdag));
     return`<div class="gc ${w?'w':''}" data-g="${esc(g)}" style="--g:var(--${grFarge(g)})">${hdr(esc(vis(g)||'No group'),M.length?`Opens with ${ramse(M.length>3?[...M.slice(0,2),`${M.length-2} more`]:M)}`:tid>=1?dur(tid)+' today':'',g?aapKnapp(g):'')}
-    ${gspRad(L)}<div class="gi" style="--k:${k}">${L.filter(l=>!/^spill:/.test(l.u)).map(l=>{const t=snIdag(snProg(l)),å=erApen(l);return`<button draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"><span class="ap">${lenkeIko(l)}${å?'<u role="img" aria-label="Open now"></u>':''}</span><b class="el">${esc(l.n)}</b>${t>=1&&!erSide(l)?`<small class="m">${dur(t)}</small>`:''}</button>`}).join('')}${limInn?.g===g?`<div class="pn lim"><kbd>Ctrl + V</kbd><b class="el">${esc(limInn.n)}</b><button class="bt bk" data-do="limja">Add</button></div>`:`<button class="pn" data-do="newlink" data-id="${esc(g)}" data-tip="Or press Ctrl + V to paste an address"><u>${ic('plus')}</u>Add</button>`}</div></div>`}).join('')}</div>`;
+    ${gspRad(L)}<div class="gi" style="--k:${k}">${L.filter(l=>!/^spill:/.test(l.u)).map(l=>{const t=snIdag(snProg(l)),å=erApen(l);const kn=`<button draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"><span class="ap">${lenkeIko(l)}${å?'<u role="img" aria-label="Open now"></u>':''}</span><b class="el">${esc(l.n)}</b>${t>=1&&!erSide(l)?`<small class="m">${dur(t)}</small>`:''}</button>`;return snAi(l)?`<div class="snac">${kn}${snAiKnapp(l)}</div>`:kn}).join('')}${limInn?.g===g?`<div class="pn lim"><kbd>Ctrl + V</kbd><b class="el">${esc(limInn.n)}</b><button class="bt bk" data-do="limja">Add</button></div>`:`<button class="pn" data-do="newlink" data-id="${esc(g)}" data-tip="Or press Ctrl + V to paste an address"><u>${ic('plus')}</u>Add</button>`}</div></div>`}).join('')}</div>`;
 }
 const snIdag=n=>has(store.apps,n)?mins(0,'a:'+n):0;
 /* ---------- Edit group ---------- */
@@ -77,7 +79,7 @@ function grLagre(e){
   $('dlg').close();undone=()=>{store.links=gml.l;store.grp=gml.p;store.medspill=gml.m};save();draw();say(`Saved ${vis(til)}.`,true);
 }
 /* ---------- Høyreklikk på en snarvei ---------- */
-function snValg(id){const l=store.links.find(l=>l.id===id);if(!l)return null;if(/^spill:/.test(l.u)){const x=medNavn(l.u.slice(6));return[...menyDelt(menyValg(x),x),null,['folder','Move to group',()=>snFlytt(l)],['trash',l.g?'Remove from group':'Remove from Shortcuts',()=>DO.dellink(id)]]}return[['pencil','Rename',()=>snFelt(l,'n')],...(erSide(l)?[]:[['link','Change address',()=>snFelt(l,'u')]]),['folder','Move to group',()=>snFlytt(l)],['trash','Remove',()=>DO.dellink(id)]]}
+function snValg(id){const l=store.links.find(l=>l.id===id);if(!l)return null;if(/^spill:/.test(l.u)){const x=medNavn(l.u.slice(6));return[...menyDelt(menyValg(x),x),null,['folder','Move to group',()=>snFlytt(l)],['trash',l.g?'Remove from group':'Remove from Shortcuts',()=>DO.dellink(id)]]}return[...(snAi(l)?[['terminal','Open Claude Code in…',()=>snAiMeny(smSist.left,smSist.top)],null]:[]),['pencil','Rename',()=>snFelt(l,'n')],...(erSide(l)?[]:[['link','Change address',()=>snFelt(l,'u')]]),['folder','Move to group',()=>snFlytt(l)],['trash','Remove',()=>DO.dellink(id)]]}
 const snEndre=(l,ny,t)=>{const før=store.links;store.links=før.map(x=>x.id===l.id?{...x,...ny}:x);undone=()=>store.links=før;save();draw();say(t,true)};
 function snFelt(l,k){
   const app=/^app:/.test(l.u);$('dlg').innerHTML=`<form id="lf"><h2>${k==='n'?'Rename':'Change address'}</h2><label>${k==='n'?'Name':'Program, web address or folder'}<input class="in" id="lu" ${k==='n'?'maxlength="40"':'list="sa"'} required value="${esc(k==='n'?l.n:app?start.find(a=>a.id===l.u.slice(4))?.n||'':l.u)}">${k==='u'?`<datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist>`:''}</label><p id="le" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();$('lu').select();
@@ -85,7 +87,7 @@ function snFelt(l,k){
 }
 function snFlytt(l){
   $('dlg').innerHTML=`<form id="lf"><h2>Move ${esc(l.n)}</h2><div class="gfl">${[...grpNavn().sort(grSort),''].filter(g=>g!==l.g).map(g=>`<button type="button" class="bt" data-do="snflytt" data-id="${esc(l.id+'\n'+g)}">${esc(vis(g)||'No group')}</button>`).join('')}</div><label>New group<input class="in" id="lg" maxlength="30"></label><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Move</button></div></form>`;$('dlg').showModal();
-  $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(g)DO.snflytt(l.id+'\n'+(grpNavn().find(x=>likt(vis(x))===likt(g))||g))};
+  $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(g)DO.snflytt(l.id+'\n'+(grpLik(g)??g))};
 }
 /* ---------- Dra, og lim inn ---------- */
 let snDrar='';
@@ -113,4 +115,4 @@ const GRDO={group:g=>openAll(g,aapnes(g).filter(l=>!avhakt.has(l.id))),grmeny:g=
   nyside:v=>{const[s,g]=v.split('\n'),p=SNSIDER().find(p=>p[0]===s);if(!p)return;const l={id:uid(),n:p[1],u:'side:'+s,g};store.links.push(l);undone=()=>store.links=store.links.filter(x=>x.id!==l.id);$('dlg').close();save();draw();say(`Added ${p[1]}.`,true)},
   naanei:()=>{const x=naaGruppe();if(!x)return;store.naaNei=[...(store.naaNei||[]).slice(-19),x.k];save();draw()},
   naany:()=>{const x=naaGruppe();if(!x)return;$('dlg').innerHTML=`<form id="lf"><h2>Save as a group</h2><p class="m">${ramse(x.N.map(n=>esc(vis(n))))}</p><label>Name<input class="in" id="lg" maxlength="30" required placeholder="For example Work"></label><p id="le" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();
-    $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(!g)return;if(grpNavn().some(y=>likt(vis(y))===likt(g))){$('le').hidden=false;$('le').textContent='You already have a group with that name.';return}const før=store.links;store.links=[...før,...x.N.map(n=>({id:uid(),n,u:adresseTil(n),g}))];undone=()=>store.links=før;$('dlg').close();save();draw();say(`Saved ${g}.`,true)}}};
+    $('lf').onsubmit=e=>{e.preventDefault();const g=$('lg').value.trim();if(!g)return;if(grpLik(g)!==undefined){$('le').hidden=false;$('le').textContent='You already have a group with that name.';return}const før=store.links;store.links=[...før,...x.N.map(n=>({id:uid(),n,u:adresseTil(n),g}))];undone=()=>store.links=før;$('dlg').close();save();draw();say(`Saved ${g}.`,true)}}};

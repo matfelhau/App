@@ -5,7 +5,7 @@ function renskAibort(s){if(s.aibort===undefined)return;if(!loggObj(s.aibort)){de
 function aiTaBort(w,paa=true){const B={...store.aibort};if(paa)B[w]=Date.now();else delete B[w];if(Object.keys(B).length)store.aibort=B;else delete store.aibort;save()}
 const apbPro=v=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).find(p=>aiVId(p.w)===v),apbKnapp=w=>own&&!demo&&w?`<button class="bt ikon apbk" data-do="apbmeny" data-id="${esc(aiVId(w))}" aria-haspopup="menu" aria-label="More for ${esc(w)}" title="More">${ic('ellipsis')}</button>`:'';
 function apbValg(v){
-  const p=apbPro(v);if(!p?.w||!own||demo)return null;return[['folder-open','Open folder',()=>DO.aiapne(aiSisteOkt(p.O).id)],null,['eye-off','Remove from MAYA',()=>apbFjern(p.w)],['trash-2','Delete folder',()=>apbSlett(p),{fare:true}]];
+  const p=apbPro(v);if(!p?.w||!own||demo)return null;return[['folder-open','Open folder',()=>DO.aiapne(aiHjemOkt(p).id)],...aiSamValg(p.w),null,['eye-off','Remove from MAYA',()=>apbFjern(p.w)],...(aiDeler(p.w).length?[]:[['trash-2','Delete folder',()=>apbSlett(p),{fare:true}]])];
 }
 function apbFjern(w){if(venterPåFil())return;aiTaBort(w);aiValgt='';undone=()=>aiTaBort(w,false);draw();say(`${w} is removed from MAYA. The folder and your hours are still there.`,true)}
 const apbStr=b=>b<1e6?`${nf(Math.max(1,Math.round(b/1e3)))} KB`:b<1e9?`${nf(Math.round(b/1e6))} MB`:`${(b/1e9).toFixed(1)} GB`;

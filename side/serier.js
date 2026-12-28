@@ -10,7 +10,17 @@ function laasSerier(){
   if(Object.keys(S).length||store.serier)store.serier=S;
 }
 const valgtSerie=()=>{const Y=serieAar(),nå=iAar();return serie==='alle'||Y.includes(serie)||serie===nå?serie:Y.some(y=>y<nå)?nå:'alle'};
-const serieKort=y=>y==='alle'?samling():has(store.serier||{},y)?(A=>store.serier[y].map(([n,m,best,long])=>{const{dg=0,ok=0,os=0}=A.find(x=>x.n===n)||{};return{n,m,best,long,at:null,run:0,serie:y,dg,ok,os}}))(samling(y)):samling(y).filter(x=>x.m>=1).map(x=>({...x,serie:y}));
+// Et låst kort vises ikke når du har sagt at det ikke skal telles, eller at det ikke er et spill. Alt annet står, også et spill MAYA ikke kjenner lenger.
+const serieVises=n=>!has(store.apps,n)||catOf(n)==='Spill'||catOf(n)!==HIDE&&!store.apps[n].u;
+// Telte ikke spillet da året ble låst, men gjør det nå, kommer kortet fra dagene.
+const serieLaast=(y,A)=>{const T=new Map(A.map(x=>[x.n,x])),L=store.serier[y].filter(r=>serieVises(r[0])),H=new Set(store.serier[y].map(r=>r[0]));return[...L,...A.filter(x=>x.m>=1&&!H.has(x.n)).map(x=>[x.n,x.m,x.best,x.long])].map(([n,m,best,long])=>{const{dg=0,ok=0,os=0}=T.get(n)||{};return{n,m,best,long,at:null,run:0,serie:y,dg,ok,os}})};
+const serieKort=y=>y==='alle'?samling():has(store.serier||{},y)?serieLaast(y,samling(y)):samling(y).filter(x=>x.m>=1).map(x=>({...x,serie:y}));
+// Et spill får nytt navn i et låst år. Slås to spill sammen, blir kortene til ett, med timene fra begge. Dagene er alt flyttet, så dager på rad regnes av dem.
+function serieBytt(s,y,L,g,n){
+  const a=L.find(x=>x[0]===g),b=L.find(x=>x[0]===n);if(!a||g===n)return;if(!b){a[0]=n;return}
+  let best=Math.max(a[2],b[2]),rad=0,sist='';for(const k of Object.keys(s.days||{}).filter(k=>k.startsWith(y)).sort())if(s.days[k]?.a?.[n]>=1){rad=sist&&pluss(sist,1)===k?rad+1:1;sist=k;best=Math.max(best,rad)}
+  b[1]+=a[1];b[2]=best;b[3]=Math.max(a[3],b[3]);L.splice(L.indexOf(a),1);L.sort((p,q)=>q[1]-p[1]);
+}
 const kv0=y=>y==='alle'?'':y+':';
 function serieValg(){const Y=serieAar(),år=iAar(),v=valgtSerie();if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
 // Et år: kortene med det som mangler til neste nivå, og kortets vei i det året. Et år som er over, åpnes i velgeren øverst, og sammenlignes med i år derfra.

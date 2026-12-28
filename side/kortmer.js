@@ -87,6 +87,8 @@ function renskKortMer(s){
 // Et spill som får nytt navn, tar med seg det du har valgt.
 function kortMerNavn(s,g,n){
   if(Array.isArray(s.kskjul))s.kskjul=[...new Set(s.kskjul.map(x=>x===g?n:x))];if(has(s.mbytt||{},g)){if(!has(s.mbytt,n))s.mbytt[n]=s.mbytt[g];delete s.mbytt[g]}for(const k in s.mndvalg||{})if(s.mndvalg[k]===g)s.mndvalg[k]=n;
+  // Rammene du alt har sett, skal ikke lyse som nye.
+  for(const k of Object.keys(s.ksett||{})){const i=k.indexOf(':')+1;if(k.slice(i)===g){s.ksett[k.slice(0,i)+n]??=s.ksett[k];delete s.ksett[k]}}
 }
 addEventListener('hashchange',()=>{ksApen=false;ktoAlt=''});
 const KMRDO={kmndvis:k=>{if(k)store.kmnd=k;else delete store.kmnd;if(loaded)save();draw()},kplass:id=>{const[t,n]=JSON.parse(id),v='plass'+id;if(tittVed===v&&tittFast)return tittBort();tittVis(trykket,v,kortPlass(t,n),true)},

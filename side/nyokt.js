@@ -2,11 +2,11 @@
    Panelet er det samme som samtalen (aichat.js). Når den første meldingen er sendt, går det over i samtalen med den nye økta. Mappen velges av programmet, siden får aldri se den. */
 // NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c' eller 'x', sender, feil}
 let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
-const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).slice(0,30).map(p=>{const o=p.O.reduce((a,b)=>b.e>a.e?b:a);return{w:p.w,id:o.id}});
+const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).slice(0,30).map(p=>{const o=aiEgne(p.O).reduce((a,b)=>b.e>a.e?b:a);return{w:p.w,id:o.id}});
 const nyFinnes=k=>!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
 // fra er en økt i prosjektet. Uten den tas det siste prosjektet du jobbet i.
 async function nyApne(fra){
-  if(!own)return;const P=nyProsjekter(),w=fra?aiW2(fra):P[0]?.w,id=fra||P[0]?.id||'';npLukk();acLukk();ayPanel=false;NY={fra:id,w:w||'',k:(id||'x')[0],feil:'',sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf')?.focus();
+  if(!own)return;const P=nyProsjekter(),w=fra?aiW2(fra):P[0]?.w,id=(fra&&aiW2r(fra)!==w&&P.find(p=>p.w===w)?.id)||fra||P[0]?.id||'';npLukk();acLukk();ayPanel=false;NY={fra:id,w:w||'',k:(id||'x')[0],feil:'',sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf')?.focus();
   try{nyKan=JSON.parse(await desk.fs.readFile('prosjektmulig:'));if(NY&&!nyFinnes(NY.k)&&nyFinnes(NY.k==='c'?'x':'c'))NY.k=NY.k==='c'?'x':'c';nyTegn()}catch{}
 }
 let nyUtkast='';
