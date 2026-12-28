@@ -38,7 +38,7 @@ function kurve(P,hva,des){
   ${P.map((v,i)=>ny&&!i?'':`<button class="col" data-do="ukokt" data-id="${key(dayAt(n-1-i))}" aria-label="${near(n-1-i)}, ${des?ett(v):nf(v)}. See the day in Sessions" style="left:${x(i)}%;width:${Math.min(16,100/(n-1))}%" data-tip="${esc(`${near(n-1-i)}\n${hva}\t${des?ett(v):nf(v)}`)}"><u style="top:${y(v)}%"></u>${(n-1-i)%ev?'':`<s>${near(n-1-i)}</s>`}</button>`).join('')}</div>`;
 }
 function marked(){
-  const K=kurser(),pr=mvis==='p',ix=mvis==='x';ryddMarked(K);oyBe();const G=[...K.keys()].filter(g=>pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill').filter(g=>(!mkSkjult(g)||eier(g)>0)&&!knBorte(K,g)).sort((a,b)=>naa(K,b)-naa(K,a)),H=handler(),igår=g=>K.get(g)?.at(-2)??10,V=verdi(K),U=ubrukt();
+  const K=kurser(),pr=mvis==='p',ix=mvis==='x';ryddMarked(K);oyBe();const G=[...K.keys()].filter(g=>pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill').filter(g=>(!mkSkjult(g)||eier(g)>0)&&!knBorte(K,g)).sort((a,b)=>naa(K,b)-naa(K,a)),H=handler(),igår=g=>knIgår(K.get(g)),V=verdi(K),U=ubrukt();
   const under=pr?'Your programs and websites, as shares':ix?'Many games or programs, one price':'Your games, as shares',side=mvis==='c',led=mvis==='l';
   // Seks valg får ikke plass på en smal skjerm, så der er det en liste.
   const sider=[['t','Games'],['p','Programs'],['x','Funds'],['l','Leaderboard'],['c','Your coins'],['f','Company']],velg=`<section class="lgv mkv">${sel('mkvelg',mvis,sider,'View')}<div class="ss" role="group" aria-label="View">${sider.map(([k,t])=>`<button data-do="mvis" data-id="${k}" aria-pressed="${k===mvis}">${t}</button>`).join('')}</div></section>`;

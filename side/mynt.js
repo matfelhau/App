@@ -18,7 +18,7 @@ let myEndret=0; // går opp når en inntekt endres, så summene under regnes på
 /* ---------- Uken ---------- */
 // Medianen av prisene, der spillene veier like mye som du har spilt dem de siste 28 dagene.
 function myTypisk(K,GG,i){
-  const L=[];for(const[g,G]of GG){if(catOf(g)!=='Spill')continue;let m=0;for(let j=Math.max(0,i-28);j<i;j++)m+=G.M[j]||0;if(m>=1)L.push([i?K.get(g)[i-1]:BK.NY,m])}
+  const L=[];for(const[g,G]of GG){if(catOf(g)!=='Spill')continue;let m=0;for(let j=Math.max(0,i-28);j<i;j++)m+=G.M[j]||0;if(m>=1)L.push([i&&K.get(g)[i-1]||BK.NY,m])}
   L.sort((a,b)=>a[0]-b[0]);const alt=add(L.map(x=>x[1]));let s=0;for(const[p,m]of L){s+=m;if(s>=alt/2)return Math.max(GM.BUNN,p)}return GM.BUNN;
 }
 // Minuttene i en uke, regnet som om PC-en var på alle dagene, og hvor mange dager den var på.

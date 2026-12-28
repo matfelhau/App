@@ -6,7 +6,7 @@ const LO={UKE:2.5,   // en uke som du pleier, gir det to og en halv andel av spi
   SPILL:1,KODE:.6,AI:.3,PROG:.25,APENT:.1,MUS:.1, // hva en time teller, målt mot spilling
   MINUKE:5};         // de andre jobber aldri for mindre enn dette i uken
 // Snittet av prisene, der spillene veier like mye som du har spilt dem de siste 28 dagene. Medianen hopper mellom spill fra uke til uke.
-function loPris(K,GG,i){let s=0,t=0;for(const[g,G]of GG){if(catOf(g)!=='Spill')continue;let m=0;for(let j=Math.max(0,i-28);j<i;j++)m+=G.M[j]||0;s+=m*(i?K.get(g)[i-1]:BK.NY);t+=m}return Math.max(GM.BUNN,t>=1?s/t:0)}
+function loPris(K,GG,i){let s=0,t=0;for(const[g,G]of GG){if(catOf(g)!=='Spill')continue;let m=0;for(let j=Math.max(0,i-28);j<i;j++)m+=G.M[j]||0;s+=m*(i&&K.get(g)[i-1]||BK.NY);t+=m}return Math.max(GM.BUNN,t>=1?s/t:0)}
 const loPaa=k=>typeof store.mynt?.l==='string'&&k>store.mynt.l;
 // Uken lønnen begynner, er noe av det fra den gamle regelen.
 const loOrd=()=>{const m=mandag(Date.now());return!(store.mynt?.u?.[m]?.b>0)?'from playing':store.mynt.l>=m?'earned':'in pay'};

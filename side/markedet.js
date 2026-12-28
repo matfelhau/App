@@ -86,13 +86,13 @@ function lmKjor(K,GG,ny,n){
   if(iM<0)return;
   const g0=+dayAt(0),øk=new Map;let ant=0,sum=0;for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x);if(x.e<=g0){ant++;sum+=x.s%1e7+x.e%1e5}}
   const økt=g=>øk.get(g)||[],Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),a=ldrFra(),hale=(k,M)=>{let s=0;for(let i=0;i<n-1;i++)s+=M[i]*(i%997+1);return k+':'+s.toFixed(2)};
-  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.kn]),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join(''),ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
+  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.kn,store.nykurs.t]),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join(''),ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
   const spilt=(g,d,m)=>{const M=GG.get(g)?.M;if(!M)return 0;let s=0;for(let j=1;j<=m;j++)s+=M[n-1-d-j]||0;return s};
   if(lmHusk?.merke!==merke){
     // Dagene før det levende markedet følger de gamle reglene, og handlene derfra blir stående.
     let L=LDRS.map(()=>({c:COINS,E:new Map,kost:{},N:[],V:[]}));const dM=n-1-iM,G=Sp;
     for(let k=a;k>dM;k--)LDRS.forEach((B,i)=>ldrDag(K,G,B,L[i],k,økt));
-    myFriske.clear();for(let i=iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of alle)G.apne(i);if(d<=a)knTom(K,L,d);if(d<=a&&!ny.D[i].av)lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of alle)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))))}
+    myFriske.clear();for(let i=iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of alle)G.apne(i);if(d<=a)knTom(K,L,d);if(d<=a&&(!ny.D[i].av||ny.D[i].tr))lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of alle)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))))}
     lmHusk={merke,L,dag:null,G:new Map([...GG].map(([g,G])=>[g,{P:K.get(g).slice(iM,n-1),T:G.T.slice(iM,n-1),s:G.s,Z:[...G.Z],kon:G.kon.map(x=>[...x])}]))};
   }else for(const[g,G]of GG){const h=lmHusk.G.get(g),P=K.get(g);h.P.forEach((v,j)=>P[iM+j]=v);h.T.forEach((v,j)=>{if(v)G.T[iM+j]=v});G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
   myDag(K,GG,ny.D,n-1);
