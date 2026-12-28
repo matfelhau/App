@@ -29,7 +29,7 @@ function utbSjekk(nå=Date.now()){
     if(!K.has(g)||!omsettes(g)||handler().some(h=>h[1]===g&&h[4]===grunn))continue;const c=myRund(utbMine(K,g,pluss(mon,-7)).c);if(c<.01)continue;
     if(eier(g)>0&&utbValg(g)==='m')R.push([nå,g,Math.round(c/naa(K,g)*1e6)/1e6,0,grunn,c]);else R.push([nå,g,0,c,grunn,c])}}
   m.ut=mon;dirty=true;if(!R.length)return;store.market=[...handler(),...R];save();
-  const sum=add(R.map(h=>h[5])),best=[...R].sort((a,b)=>b[5]-a[5])[0];varsle('utfordring',{id:'utb'+mon,T:`Your shares paid ${utbTall(sum)} coins`,s:R.length>1?`Most from ${cnNavn(best[1])}`:`From ${cnNavn(best[1])}`,k:['Show','utbvis']});
+  const sum=utbVist(R.map(h=>h[5])),best=[...R].sort((a,b)=>b[5]-a[5])[0];varsle('utfordring',{id:'utb'+mon,T:`Your shares paid ${utbTall(sum)} coins`,s:R.length>1?`Most from ${cnNavn(best[1])}`:`From ${cnNavn(best[1])}`,k:['Show','utbvis']});
 }
 // De andre spillerne får det samme på det samme tidspunktet, og kjøper alltid mer. S.N er handlene, S.E det de har.
 function utbAndre(K,S,mon,pris){
@@ -37,7 +37,8 @@ function utbAndre(K,S,mon,pris){
   for(const g of new Set([...S.E.keys(),...U.keys()])){const har=S.E.get(g)||0,v=Math.max(0,(har*(b-f)-(U.get(g)||0))/(b-a))*utbSats(K,g,uke);if(!(v>0))continue;if(har)S.E.set(g,har+v);else S.c+=v*pris(g)}
 }
 /* ---------- Siden ---------- */
-const utbTall=c=>c<100?ett(c):mtal(c),utbPst=s=>`${nf(s*100,2)}%`,utbNaar=()=>key(Date.now())===mandag(Date.now())&&Date.now()<utbKl(mandag(Date.now()))?'Today':'On Monday',utbSum=g=>add(handler().filter(h=>utbRad(h)&&(!g||h[1]===g)).map(h=>h[5]??h[3]));
+// Summen av tallene slik de vises, så det øverst alltid stemmer med radene under.
+const utbVist=L=>add(L.map(c=>c<100?Math.round(c*10)/10:Math.round(c))),utbTall=c=>c<100?ett(c):mtal(c),utbPst=s=>`${nf(s*100,2)}%`,utbNaar=()=>key(Date.now())===mandag(Date.now())&&Date.now()<utbKl(mandag(Date.now()))?'Today':'On Monday',utbSum=g=>add(handler().filter(h=>utbRad(h)&&(!g||h[1]===g)).map(h=>h[5]??h[3]));
 const utbBytt=(v,g)=>`<div class="ss" role="group" aria-label="When it comes">${[['m','Buy more'],['c','Keep coins']].map(([k,t])=>`<button data-do="utbvalg" data-id="${k}|${esc(g)}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>`;
 // Er det ulike valg på det du eier, er ingen av de to valgt.
 const utbAlle=()=>{const V=new Set([...new Set(handler().map(h=>h[1]))].filter(g=>eier(g)>0).map(utbValg));return V.size>1?'':[...V][0]||(store.mynt?.uc?'c':'m')};
@@ -51,7 +52,7 @@ const utRad=()=>store.mynt?`<div class="ubr">${ic('coins')}<span><b>Dividends ev
 function utbSide(K){
   const uke=utbUke(),L=[...new Set(handler().map(h=>h[1]))].filter(g=>K.has(g)&&omsettes(g)).map(g=>({g,n:eier(g),...(uke?utbMine(K,g,uke):{sats:0,c:0})})).filter(x=>x.n>0||x.c>=.05).sort((a,b)=>b.c-a.c),H=handler().filter(utbRad),pris=x=>x.n*naa(K,x.g);
   if(!L.length&&!H.length)return`<section>${hdr('Dividends','')}${tomSide('coins','No dividends yet','What you own pays you every Monday.','<button class="bt bk" data-do="mvis" data-id="t">See the prices</button>')}</section>`;
-  const mon=mandag(Date.now()),neste=uke?pluss(uke,7):mon,kom=add(L.map(x=>x.c)),U=Array.from({length:8},(_,i)=>{const k=pluss(neste,(i-7)*7);return{k,kom:i===7,c:i===7?kom:add(H.filter(h=>h[4]==='u'+k).map(h=>h[5]??h[3]))}}),topp=Math.max(.1,...U.map(u=>u.c)),første=U.findIndex(u=>u.c>0),V=U.slice(Math.min(første<0?7:første,4)); // tomme uker før den første vises ikke, men søylene blir ikke for brede
+  const mon=mandag(Date.now()),neste=uke?pluss(uke,7):mon,kom=utbVist(L.map(x=>x.c)),U=Array.from({length:8},(_,i)=>{const k=pluss(neste,(i-7)*7);return{k,kom:i===7,c:i===7?kom:add(H.filter(h=>h[4]==='u'+k).map(h=>h[5]??h[3]))}}),topp=Math.max(.1,...U.map(u=>u.c)),første=U.findIndex(u=>u.c>0),V=U.slice(Math.min(første<0?7:første,4)); // tomme uker før den første vises ikke, men søylene blir ikke for brede
   return two(`${hdr(utbNaar(),'',L.some(x=>x.n)?utbBytt(utbAlle(),''):'')}<div class="ubl">${L.map(x=>`<button class="ubn" data-do="utbaapne" data-id="${esc(x.g)}">${cnIko(x.g)}<span><b class="el">${esc(cnNavn(x.g))}</b><span class="m">${x.n?`${krAnt(x.n)}, worth ${mtFl(pris(x))}`:'Sold this week'}</span></span><em>${utbPst(x.sats)}</em><strong>${utbTall(x.c)}</strong></button>`).join('')}<div class="ubn sum"><i></i><b>Together</b><em></em><strong>${utbTall(kom)} coins</strong></div></div>`,
     `${hdr('So far','',`<b class="pris">${utbTall(utbSum())}</b>`)}<div class="ubg" style="--n:${V.length}">${V.map((u,i)=>`<div data-tip="${esc(`${fmt(from(u.k),{day:'numeric',month:'long'})}\n${u.kom?'So far this week':'Dividend'}\t${utbTall(u.c)} coins`)}"><em>${u.c>=.05?utbTall(u.c):''}</em><i class="${u.kom?'kom':''}" style="height:${nf2(Math.max(u.c?3:0,u.c/topp*124))}px"></i><s>${(V.length-1-i)%2?'':fmt(from(u.k),SH)}</s></div>`).join('')}</div>${[...H].reverse().slice(0,5).map(h=>`<div class="hl">${cnIko(h[1])}<div><b class="el">${h[2]?`${utbAnt(h[2])} more ${esc(cnNavn(h[1]))}`:`${utbTall(h[5]??h[3])} coins from ${esc(cnNavn(h[1]))}`}</b><span class="m">${fmt(h[0],{day:'numeric',month:'long'})}</span></div></div>`).join('')}`);
 }
