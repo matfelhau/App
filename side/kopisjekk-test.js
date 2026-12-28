@@ -15,6 +15,8 @@ async function sjekk(tekst,naa=J(x)){
 async function test(){
   for(const t of ['','{',J(x).slice(0,25),J({days:{k:{a:4}}})])a.equal(await sjekk(t),'skadet');
   a.equal(await sjekk(J(x)),'ok');a.equal(await sjekk(J(x),'{'),'grunnlag');a.equal(les(path.relative(__dirname,path.join(rot,fil))),J(x));
+  a.equal(await sjekk(J({...x,dekning:{feil:{}}})),'skadet');
+  a.equal(await sjekk(J({...x,dekning:{'2025-01-01':{t:[0,15]}}})),'ok');
   const tom=J({days:{}});a.equal(await sjekk(tom),'ulik');a.equal(await sjekk(J(x),tom),'mer');
   a.equal(await sjekk(J(x),J({tilbake:1,days:{}})),'endret');
   for(const f of ['data.json','data-kopi-2.txt','../data-kopi.json','data-for-1.2.json.tmp','data-kopi-m12.json','data-kopi-u13.json'])a.equal((await dom(f)).svar,'ukjent');

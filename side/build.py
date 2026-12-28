@@ -21,7 +21,7 @@ kontroll=''.join([delkode('start','const dayAt='),delkode('penger','const PZT=')
     delkode('lytt','const helSang='),delkode('programlogg','const plOk='),delkode('skjermkort','const stmOkNaa='),
     delkode('lagring','const erObj='),delkode('lagring','const helOkt='),delkode('lagring','const helApp='),
     delkode('lagring','const loggTall=','function reddHistorikk'),delkode('lagring','const loggSang=','function reddSpor'),
-    (delkode('dekning','const dekHull=')+delkode('dekning','const dekDato=','function reddDekning') if 'dekning' in FILER else ''),
+    delkode('dekning','const dekHull='),delkode('dekning','const dekDato=','function reddDekning'),
     delkode('lagring','const loggRader=','// En kjent start'),delkode('lagring','const helFil='),r('kopiarbeid.js')])
 open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
