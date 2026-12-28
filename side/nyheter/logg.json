@@ -1,12 +1,14 @@
 [
  {
-  "v": "0.136.0",
-  "d": "2026-12-28T21:03Z",
+  "v": "0.137.0",
+  "d": "2026-12-28T21:08Z",
   "n": [],
   "r": [
+   "MAYA no longer freezes when you press Against on a game’s page",
    "The graph for programs in Game Market is right for 1 h, Today and 1 week",
    "Bosses and the winner in War have their pictures back",
-   "The song that’s playing keeps its name in a playlist"
+   "The song that’s playing keeps its name in a playlist",
+   "The box you get when you point at a game or an artist never covers the row it belongs to"
   ]
  },
  {
