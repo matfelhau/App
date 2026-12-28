@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.114.0",
+  "d": "2026-12-28T10:40Z",
+  "n": [
+   "A game that moves to another folder or store keeps its time, colour and picture",
+   "Licences and sources in Settings"
+  ],
+  "r": [
+   "Tracking uses about a quarter of the processor time it did",
+   "Cards scroll smoothly and use half the memory, also with hundreds of games",
+   "Delete everything takes everything, asks clearly first, and leaves copies outside this PC unless you choose them",
+   "AI sessions that go past midnight count on both days",
+   "Damaged history and playlists are repaired from the copy",
+   "The last day of a Battle Pass is the evening before when it ends at night",
+   "A picture that was damaged is fetched again",
+   "Clearer text in many places"
+  ]
+ },
+ {
   "v": "0.113.0",
   "d": "2026-12-28T09:44Z",
   "n": [
