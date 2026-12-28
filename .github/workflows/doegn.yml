@@ -2,28 +2,13 @@ name: Hva MAYA koster over tid
 on:
   push:
     branches: ['claude/project-thread-lwhulc']
-    paths: ['program/doegn.ps1', 'program/skriptkost.js', '.github/workflows/doegn.yml']
+    paths: ['program/doegn.ps1']
 permissions:
   contents: read
 concurrency: { group: 'doegn-${{ github.sha }}' }
 # main er utgaven som er ute, og ny er det som ligger på grenen. Måleverktøyet er det samme for begge.
 env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67 }
 jobs:
-  deler:
-    runs-on: windows-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - name: Hver del av måleskriptet, main og grenen etter hverandre på samme maskin
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/gammel"; git archive "$MAIN" side/maling.js | tar -x -C "$RUNNER_TEMP/gammel"; mkdir -p "$RUNNER_TEMP/gammel/program"; cp program/skriptkost.js "$RUNNER_TEMP/gammel/program/"
-          node program/liksomlogger.js
-          node "$RUNNER_TEMP/gammel/program/skriptkost.js"
-          cmp -s side/maling.js "$RUNNER_TEMP/gammel/side/maling.js" || node program/skriptkost.js
   timer:
     strategy: { fail-fast: false, matrix: { utgave: [main] } }
     runs-on: windows-latest

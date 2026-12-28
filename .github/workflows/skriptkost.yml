@@ -1,0 +1,26 @@
+name: Hva hver del av måleskriptet koster
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['program/skriptkost.js', 'side/maling.js', '.github/workflows/skriptkost.yml']
+permissions:
+  contents: read
+concurrency: { group: 'skriptkost-${{ github.sha }}' }
+# main er utgaven som er ute, og ny er det som ligger på grenen. Måleverktøyet er det samme for begge.
+env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67 }
+jobs:
+  deler:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Hver del av måleskriptet, main og grenen etter hverandre på samme maskin
+        shell: bash
+        run: |
+          mkdir -p ../gammel/side ../gammel/program; git show "$MAIN:side/maling.js" > ../gammel/side/maling.js; cp program/skriptkost.js ../gammel/program/
+          node program/liksomlogger.js
+          node ../gammel/program/skriptkost.js
+          cmp -s side/maling.js ../gammel/side/maling.js || node program/skriptkost.js
