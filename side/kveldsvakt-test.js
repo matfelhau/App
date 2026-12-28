@@ -92,9 +92,23 @@ async function motor({start,Q,f,lagret,J,ok,NN,APPS,V}){
    await Q(p,'av');await min(60);ok('er målingen slått av, startes ingenting',await n()===a+3,await n());await p.close()}
 }
 const KJENT=new Set([...Object.keys(FELT).map(k=>/^\w+/.exec(k)[0]),...ANDRE]),ROT=path.join(__dirname,'..');
+// Fang også nye steder som endrer gamle dager uten å gå gjennom day().
+function dagvakt(){
+  let sist;
+  function sjekk(){
+    if(!litenFra)return;
+    const tekst=JSON.stringify(Object.entries(store.days).filter(([k])=>k<litenFra));
+    if(sist&&sist.st===store&&sist.fra===litenFra&&sist.tilbake===store.tilbake&&sist.nr===litenEndring&&sist.tekst!==tekst)
+      setTimeout(()=>{throw Error('En gammel dag ble endret uten litenDag')},0);
+    sist={st:store,fra:litenFra,tilbake:store.tilbake,nr:litenEndring,tekst}
+  }
+  const skriv=litenSkriv;
+  litenSkriv=async m=>{sjekk();await skriv(m);sjekk()};
+  setInterval(sjekk,5000)
+}
 if(require.main===module){
   // Samme rigg som lagrealt-test.js, med noen flere veier inn.
-  const L=les('lagrealt-test.js'),a=L.indexOf('\n{const p=await start({days:{[GML]'),b=L.indexOf("\nok('ingen feil på siden'"),FLERE="window.__LA={pause:p=>settPause(p),av:()=>halt(),gjorAlt:()=>{store.ko.push('Valheim');adSnarvei();adSpilt('a1');store.sjanger={...store.sjanger,'artist':[Date.now(),['pop'],'NO','']}},telt:()=>{day(Date.now()).a.Spillet=5;const n=()=>JSON.stringify(store.days[key(Date.now())]),a=n();adTell('b',[['gammel01','Spillet',store.fra-1e3,'b',0]]);const b=n();adTell('b',[['ny000001','Spillet',store.fra+1e3,'b',0]]);window.__telt=[a===b,b!==n()];delete day(Date.now()).a.Spillet},angre:()=>{undone=()=>{store.apps['Undo-spill']={c:'Spill'}}},odelegg:()=>{pauseVakt=()=>{throw Error('oppdiktet feil 1')};loggKoen=()=>{throw Error('oppdiktet feil 2')};ikForvarm=()=>{throw Error('oppdiktet feil 3')}},";
+  const L=les('lagrealt-test.js'),a=L.indexOf('\n{const p=await start({days:{[GML]'),b=L.indexOf("\nok('ingen feil på siden'"),FLERE="("+dagvakt+")();window.__LA={pause:p=>settPause(p),av:()=>halt(),gjorAlt:()=>{store.ko.push('Valheim');adSnarvei();adSpilt('a1');store.sjanger={...store.sjanger,'artist':[Date.now(),['pop'],'NO','']}},telt:()=>{day(Date.now()).a.Spillet=5;const n=()=>JSON.stringify(store.days[key(Date.now())]),a=n();adTell('b',[['gammel01','Spillet',store.fra-1e3,'b',0]]);const b=n();adTell('b',[['ny000001','Spillet',store.fra+1e3,'b',0]]);window.__telt=[a===b,b!==n()];delete day(Date.now()).a.Spillet},angre:()=>{undone=()=>{store.apps['Undo-spill']={c:'Spill'}}},odelegg:()=>{pauseVakt=()=>{throw Error('oppdiktet feil 1')};loggKoen=()=>{throw Error('oppdiktet feil 2')};ikForvarm=()=>{throw Error('oppdiktet feil 3')}},";
   // Hvert skript som startes, huskes, så prøven kan la det dø eller tie.
   const BARN="<script>window.__barn=[];{const u=window.claude.use;window.claude.use=async(...a)=>{const D=await u.apply(window.claude,a);if(D?.childProcess&&!D.childProcess.vakt){const s=D.childProcess.spawn;D.childProcess.vakt=1;D.childProcess.spawn=(c,...x)=>{const o=s(c,...x);if(c!=='powershell.exe')return o;const b={h:{}},on=o.on.bind(o);window.__barn.push(b);window.__gammel=()=>{};return{...o,on:(e,f)=>{b.h[e]=f;on(e,f)},kill:async()=>{b.drept=true}}}}return D}}</script>";
   if(a<0||b<0||!L.includes('window.__LA={')||!L.includes('const FORAN=`')||!L.includes('start=async(x={})=>{const p=await apne({...x})'))throw Error('lagrealt-test.js er endret, rett riggen her');

@@ -1,7 +1,7 @@
 // Bare minuttlagring kan velge den lille filen. Dager fra og med tre døgn
 // tilbake erstattes i sin helhet. Resten av store, også sanglistene, følger med.
 const litenFil=()=>DIR+'/data-kopi-naa.json';
-let litenSum='',litenTid=0,litenDato='',litenFra='',litenEndring=0,litenLagret=0,litenFinnes=false,litenLest=false;
+let litenGrunn,litenTilbake,litenSum='',litenTid=0,litenDato='',litenFra='',litenEndring=0,litenLagret=0,litenFinnes=false,litenLest=false;
 const litenDag=k=>{if(k<litenFra)litenEndring++};
 const litenFrist=t=>t<litenTid||t-litenTid>=((document.hidden||playing())?30:15)*60000||key(t)!==litenDato;
 async function litenSha(t){
@@ -27,7 +27,7 @@ async function litenSettSammen(t,d,l){
   return helFil(s)?s:d;
 }
 async function litenLes(t,d){
-  litenSum='';litenLest=false;litenFinnes=false;
+  litenGrunn=null;litenSum='';litenLest=false;litenFinnes=false;
   if(!own)return d;
   let l;try{l=await desk.fs.readFile(litenFil(),'utf8')}catch(e){
     if(!gone(e))throw e;
@@ -61,9 +61,22 @@ async function litenSkriv(minutt){
   }
   // En gammel dag kan endres mens disken arbeider. Kvitter bare for det
   // som faktisk ble gjort før JSON.stringify, også når flere lagringer står i kø.
-  const nr=litenEndring,t=lagreTekst(store);
+  const nr=litenEndring,t=lagreTekst(store),sum=litenSum,st=store,tilbake=st.tilbake;
+  // Ikke gjenskap en avbrutt sletting eller Undo ved neste oppstart.
+  const reserve=sum&&st===litenGrunn&&tilbake===litenTilbake;
   litenSum='';
-  await litenBytt(FILE,t);
+  try{await litenBytt(FILE,t)}catch(e){
+    litenSum=sum;
+    if(reserve)try{
+      // Bruk samme øyeblikksbilde. Har eldre dager endret seg, må også de med.
+      const fra=nr===litenLagret?litenFra:'0000-01-01';
+      const tekst=fra===litenFra?litenTekst(JSON.parse(t),fra):t;
+      litenFinnes=true;
+      await litenBytt(litenFil(),await litenPakk(sum,fra,tekst));
+    }catch{}
+    throw e
+  }
+  litenGrunn=st;litenTilbake=tilbake;
   litenLest=false;
   await litenFjern();
   litenTid=nå;litenDato=dato;litenFra=pluss(dato,-3);litenLagret=nr;

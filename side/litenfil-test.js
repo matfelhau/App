@@ -7,6 +7,8 @@ const prøve=`window.pr={
   legg:(n,k=Date.now())=>{store.apps.Example={c:'Spill'};const d=day(k);d.a.Example=n;d.h[0]=n;dirty=true},
   tall:()=>store.days['2027-01-01']?.a?.Example,
   lagre:b=>save(b?'minutt':''),slett:()=>slettNoe(['Example']),alt:()=>DO.wipeyes(),ut:()=>DO.export(),
+  feil:()=>lagreFeil,
+  lås:()=>{const w=desk.fs.writeFile;desk.fs.writeFile=(f,...a)=>f===FILE+'.tmp'?Promise.reject(Error('EBUSY')):w(f,...a);window.fri=()=>desk.fs.writeFile=w},
   klokke:()=>kopiT=0
 }`;
 (async()=>{
@@ -34,6 +36,10 @@ const prøve=`window.pr={
     p=await åpne(B);a.equal(await p.evaluate(()=>pr.tall()),20);const R=await filer(p);a.ok(!R[L]);a.equal(JSON.parse(R[K]).days['2027-01-01'].a.Example,20);
     await kort(25);await p.evaluate(()=>pr.ut());a.equal(JSON.parse((await filer(p))['nedlastinger:']).days['2027-01-01'].a.Example,25);
     await kort(30);await p.evaluate(()=>{pr.klokke();return pr.lagre(true)});a.equal(JSON.parse((await filer(p))[K]).days['2027-01-01'].a.Example,30);
+    a.equal(await p.evaluate(()=>{pr.lås();pr.legg(33);return pr.lagre()}),false);
+    a.ok(await p.evaluate(()=>pr.feil()));a.equal(await p.evaluate(async()=>JSON.parse(await __lagret()).days['2027-01-01'].a.Example),33);
+    await p.evaluate(()=>pr.alt());a.equal(await p.evaluate(async()=>JSON.parse(await __lagret()).days['2027-01-01'].a.Example),33);
+    await p.evaluate(()=>fri());
     await kort(35);await p.evaluate(()=>{window.__lås=true;return pr.ut()});a.equal(JSON.parse((await filer(p))['nedlastinger:']).days['2027-01-01'].a.Example,25);
     await p.evaluate(()=>{window.__lås=false;return pr.slett()});const D=await filer(p);a.ok(!D[L]);a.ok(!JSON.parse(D[F]).days['2027-01-01']?.a?.Example);
     await p.evaluate(()=>document.getElementById('slu').onclick());a.equal(await p.evaluate(()=>pr.tall()),35);

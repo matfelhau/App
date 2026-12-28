@@ -20,8 +20,8 @@ function prøve(s={days:{},sess:[]},nå=start){
  const M=new Map(),D={ant:0},tid={nå},steg=[];
  const disk={
   readFile:async f=>{if(!M.has(f))throw Error('ENOENT');return M.get(f)},
-  writeFile:async(f,t)=>{if(D.feil)throw Error(D.feil);M.set(f,t);steg.push(new Map(M));D.under?.()},
-  rename:async(f,g)=>{if(D.lås)throw Error('EBUSY');a.ok(M.has(f));M.set(g,M.get(f));M.delete(f);steg.push(new Map(M))}
+  writeFile:async(f,t)=>{if(f===F+'.tmp'&&D.full)throw Error('ENOSPC');if(D.feil)throw Error(D.feil);M.set(f,t);steg.push(new Map(M));D.under?.()},
+  rename:async(f,g)=>{if(g===F&&D.låstFil)throw Error('EBUSY');if(D.lås)throw Error('EBUSY');a.ok(M.has(f));M.set(g,M.get(f));M.delete(f);steg.push(new Map(M))}
  };
  const ny=()=>lag(s,{fs:disk},F,class extends Date{static now(){return tid.nå}},D),x=ny();
  async function les(m=M){const t=m.get(F);return lag(s,{fs:{readFile:async f=>m.get(f)??''}},F,Date,D).les(t,JSON.parse(t))}
@@ -42,6 +42,13 @@ async function test(){
    const r=prøve();await r.x.skriv();r.s.n=2;
    if(feil==='EBUSY')r.D.lås=true;else r.D.feil=feil;
    await a.rejects(r.x.skriv(liten),new RegExp(feil));a.equal((await r.les()).n,undefined);a.equal(r.D.ant,1)
+ }
+ for(const feil of ['låstFil','full']){
+   const r=prøve();await r.x.skriv();const før=r.M.get(F);
+   r.D[feil]=true;r.s.n=6;r.D.kopi=true;
+   await a.rejects(r.x.skriv(true),/EBUSY|ENOSPC/);a.equal(r.M.get(F),før);a.equal((await r.les()).n,6);a.equal(r.D.ant,1);
+   r.x.day(start-10*864e5).a.A=5;await a.rejects(r.x.skriv(),/EBUSY|ENOSPC/);a.deepEqual(await r.les(),r.s);
+   r.s.tilbake=start;r.s.n=0;await a.rejects(r.x.skriv(),/EBUSY|ENOSPC/);a.equal((await r.les()).n,6)
  }
  for(const [skjult,spill,frist]of [[false,false,15],[true,false,30],[false,true,30]]){
    const r=prøve();Object.assign(r.D,{hidden:skjult,spill});await r.x.skriv();
