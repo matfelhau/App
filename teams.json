@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:52:15Z",
+ "updated": "2026-12-28T18:52:48Z",
  "teams": [
   {
    "id": "development",
@@ -366,18 +366,8 @@
    "name": "Sessions",
    "status": "waiting",
    "doing": "Shorter issue replies and the AI and Coding numbers are ready for testing",
-   "updated": "2026-12-28T18:52:14Z",
+   "updated": "2026-12-28T18:52:15Z",
    "log": [
-    [
-     "working",
-     "Starting on small details in issue replies",
-     "2026-12-28T18:52:13Z"
-    ],
-    [
-     "waiting",
-     "Shorter issue replies and the AI and Coding numbers are ready for testing",
-     "2026-12-28T18:47:05Z"
-    ],
     [
      "working",
      "Trying the new share prices together with the safer saving",
@@ -547,7 +537,6 @@
    "doing": "Building numbers you pick yourself at the top of MAYA",
    "updated": "2026-12-28T18:52:13Z",
    "next": "Hand it to Testing",
-   "version": "0.128.0",
    "log": [
     [
      "waiting",
