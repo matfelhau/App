@@ -1,6 +1,6 @@
 /* Flere kurver i samme graf, og prikkene under dem. Brukes av Two games, egne grafer og den åpne raden i PC time. Settes inn foran start.js av build.py. */
 // To farger som er så like at kurvene ikke kan skilles.
-const likFarge=(a,b)=>{const t=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return a===b||a.length===7&&b.length===7&&Math.hypot(...t(a).map((v,i)=>v-t(b)[i]))<75};
+const likFarge=(a,b)=>{const t=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return a===b||a.length===7&&b.length===7&&!(SPFARGE.includes(a)&&SPFARGE.includes(b))&&Math.hypot(...t(a).map((v,i)=>v-t(b)[i]))<75};
 // Hver kurve får sin egen farge, også når to spill har nesten den samme.
 function ulikeFarger(N){const B=[],R=['#8a63e8','#1fa8a0','#e0609a','#3f7df6','#f0982c','#2fae66','#b5483d','#5d6470'];return N.map(n=>{let c=spillfarge(n);if(B.some(b=>likFarge(b,c)))c=R.find(r=>!B.some(b=>likFarge(b,r)))||c;B.push(c);return c})}
 // Trinnene på den loddrette linjen. tid er minutter, ellers er det antall.

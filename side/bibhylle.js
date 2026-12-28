@@ -8,7 +8,7 @@ const hsBilde=(L,linjer,til='')=>`<${til?`a href="${til}"`:'div'} class="hsb"><s
 function hylleside(){
   const h=hsHer(),mot=hsMot();VIST=new Map;if(!h)return['Shelf','','',`<section>${empty('This shelf is gone.<br><a class="bt" href="#spill">Back to Games</a>')}</section>`];
   const H=mot?[h,mot]:[h],G=H.map(hsSpill),Y=[...new Set([...Object.keys(store.days).map(k=>k.slice(0,4)),iAar()])].sort();for(const x of G.flat())VIST.set(x.id,x);if(!Y.includes(hsAar))hsAar=iAar();
-  const y=hsAar,D=G.map(L=>hsMnd(L,y)),sum=D.map(d=>add(d.map(v=>v||0))),F=G.map(L=>L[0]?spillTone(L[0]):'#5d6470');if(mot&&F[0]===F[1])F[1]=['#c9731f','#3f7df6'].find(f=>f!==F[0]);
+  const y=hsAar,D=G.map(L=>hsMnd(L,y)),sum=D.map(d=>add(d.map(v=>v||0))),F=G.map(L=>L[0]?spillfarge(sideFor(L[0])):'#5d6470');if(mot&&F[0]===F[1])F[1]=['#c9731f','#3f7df6'].find(f=>f!==F[0]);
   const alt=G.map(L=>add(L.map(x=>x.min))),andre=hyller().filter(g=>g!==h),aar=Y.length>1?`<div class="ss" role="group" aria-label="Year">${Y.slice(-3).map(k=>`<button data-do="hsaar" data-id="${k}" aria-pressed="${k===y}">${k}</button>`).join('')}</div>`:'',felles=mot?G[0].filter(x=>G[1].some(z=>z.id===x.id)):[],
     foran=i=>D[i].filter((v,m)=>v!==null&&v>=1&&v>D[1-i][m]).length,mnd=D[0].filter((v,m)=>v!==null&&add(D.map(d=>d[m]))>=1).length,diff=Math.abs(sum[0]-sum[1]),leder=sum[0]>=sum[1]?0:1,
     forst=i=>diff<1?'Just as much':i===leder?foran(i)===mnd&&mnd>1?mnd===2?'Ahead in both months':`Ahead in all ${mnd} months`:`Ahead in ${foran(i)} of ${fl(mnd,'month')}`:`${hsT(diff)} behind`;
