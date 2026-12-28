@@ -16,11 +16,11 @@ function krigRad(){
   const r=krigSjekk();
   if(!r?.navn)return{tom:krigTom(r)};
   const K=r.land.filter(Boolean).length,n=r.navn[r.vinner];
-  return{stort:n?esc(vis(n)):'War',under:fl(K,'game')+' left',graf:ufStreng([...r.dager.map(s=>krig.tell(krig.les(s,r.navn.length).E,r.navn.length)[r.vinner]),r.land[r.vinner]],''),neste:'End of the month',merke:r.land[r.vinner]+' of '+r.kart.L.length+' land'};
+  return{stort:n?esc(vis(n)):'War',under:fl(K,'game')+' left',graf:ufStreng(krig.visDager(r).map(d=>krig.tell(d.E,r.navn.length)[r.vinner]),''),neste:'End of the month',merke:r.land[r.vinner]+' of '+r.kart.L.length+' land'};
 }
 const krigMnd=m=>fmt(from(m+'-01'),{month:'long'}),krigDag=(m,i)=>m+'-'+String(i).padStart(2,'0'),krigNavn=n=>n?esc(vis(n)):'Hidden game';
 function krigDager(r){
-  const K=r.navn.length,siste=Array(K).fill(''),L=[...r.dager.map(s=>krig.les(s,K)),r.idag],tatt=r.navn.map(()=>[]);
+  const K=r.navn.length,siste=Array(K).fill(''),L=krig.visDager(r),tatt=r.navn.map(()=>[]);
   for(const k of Object.keys(store.days))if(k<r.m+'-01')r.navn.forEach((n,j)=>{if(n&&store.days[k].a?.[n]>0&&k>siste[j])siste[j]=k});
   return L.map((d,i)=>{
     const k=krigDag(r.m,i),spilt=store.days[k]?.a;

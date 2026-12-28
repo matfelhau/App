@@ -71,6 +71,17 @@ for(const K of [0,7,8,20,40,60]){
   store.krig.dager[1]='ødelagt';f.rensk(store);assert.equal(store.krig.dager[1],null);
   assert.deepEqual(sjekk('2026-01-03').land,etter.land);
 }
+// Verken Arcade eller månedsvisningen kan lese en skadet dag som en kartstreng.
+{
+  const {sjekk,f}=lag(20);
+  const r=sjekk('2026-01-06'),D=r.dager.slice();
+  // Et gyldig slag på dag 1. Ingen ekstra erobringer i hullet på dag 2 og 3.
+  D[1]+='AB';D[0]=D[2]=D[3]=null;
+  const L=f.visDager({...r,dager:D});
+  assert.equal(L.length,D.length+1);assert.equal(L.at(-1),r.idag);
+  for(const i of [0,2,3]){assert.deepEqual(L[i].E,L[1].E);assert.deepEqual(L[i].tatt,[]);assert.equal(D[i],null)}
+  assert.deepEqual(L[1].tatt,[[0,1]]);assert.deepEqual(L[4],f.les(D[4],20));
+}
 // Feil dato ved oppstart skal ikke avslutte desember. Prøv også omstart i mai.
 {
   const des='2026-12-15',mai='2027-05-12',jan='2027-01-02';

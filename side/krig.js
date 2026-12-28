@@ -121,6 +121,13 @@ function les(rad,K){
   for(let i=N+2*K;i<v.length;i+=2)tatt.push([v[i],v[i+1]]);
   return{E,S,tatt};
 }
+// Vis siste kjente kart ved et hull, uten å telle slagene igjen eller skrive noe til lagringen.
+function visDager(r){
+  const L=r.dager.map(s=>s?les(s,r.navn.length):null);
+  L.push(r.idag);
+  let sist=L.find(Boolean);
+  return L.map(d=>d?(sist=d):{E:sist.E,S:sist.S,tatt:[]});
+}
 function frys(b,d){
   b.dager.push(pakk(d));b.sist=d.sist;b.rest=d.rest;b.rekkefolge=d.rekkefolge;b.spilt=d.spilt;b.neste=d.fro;
 }
@@ -272,6 +279,6 @@ function sjekk(naa=Date.now()){
   r.hist=hist.map(x=>({...x,navn:x.navn.map(n=>synlig(n,skj))}));
   sistSvar={b,id,r};return r;
 }
-return{ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,flytt,rensk,les};
+return{ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,flytt,rensk,les,visDager};
 })();
 const krigSjekk=krig.sjekk,krigFlytt=krig.flytt,renskKrig=krig.rensk;
