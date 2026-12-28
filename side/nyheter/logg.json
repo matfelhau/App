@@ -7,7 +7,10 @@
    "Settings has a search, and new parts for Notifications and for what the pages show"
   ],
   "r": [
-   "Coming up is now with Milestones, under Cards"
+   "Coming up is now with Milestones, under Cards",
+   "In Game Market, automatic trades are the same whether MAYA was open or closed, and the whole market moves from the first minute",
+   "25%, 50% and Max in Trade are equally wide and on one line",
+   "Overview no longer jumps when you switch between Today, Week and Month"
   ]
  },
  {

@@ -12,7 +12,7 @@ const cnNiva=K=>{const t=cnTopp(K);return Math.max(0,CNIVA.findLastIndex(n=>t>=n
 // 1000 coins delt likt på hvert spill som hadde en pris i det øyeblikket du begynte, og så rørt aldri mer. n dager, eldst først.
 function cnBors(K,n){
   const t=Math.min(handler()[0]?.[0]??Infinity,store.maya?.t??Infinity),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),pr=(g,k)=>k?K.get(g).at(-1-k)??10:naa(K,g);if(!Number.isFinite(t))return Array(n).fill(COINS);
-  const L=G.map(g=>{const f=prisBane(K,g,key(t),store.sess.filter(x=>x.n===g));return[g,!f.okter&&key(t)===key(Date.now())?naa(K,g):f(t),nyKurs(key(t))?paaBors(K,g,dgSiden(key(t))+1)||f.m(t)>0:true]}).filter(x=>x[2]&&(x[1]>10||nyKurs(key(t))));if(!L.length)return Array(n).fill(COINS);return Array.from({length:n},(_,i)=>COINS*add(L.map(([g,p])=>pr(g,n-1-i)/p))/L.length);
+  const L=G.map(g=>{const f=prisBane(K,g,key(t),store.sess.filter(x=>x.n===g));return[g,!f.okter&&!nyKurs(key(t))&&key(t)===key(Date.now())?naa(K,g):f(t),nyKurs(key(t))?paaBors(K,g,dgSiden(key(t))+1)||f.m(t)>0:true]}).filter(x=>x[2]&&(x[1]>10||nyKurs(key(t))));if(!L.length)return Array(n).fill(COINS);return Array.from({length:n},(_,i)=>COINS*add(L.map(([g,p])=>pr(g,n-1-i)/p))/L.length);
 }
 /* ---------- MAYA ---------- */
 // En kamp mot MAYA som er i gang fra før, går til den er ferdig. Nye startes ikke, for alle spiller mot alle på Leaderboard (spillere.js).
