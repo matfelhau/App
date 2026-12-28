@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:33:11Z",
+ "updated": "2026-12-28T21:33:40Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Getting 0.135.0 ready with smoother song buttons",
-   "updated": "2026-12-28T21:06:37Z",
+   "status": "idle",
+   "doing": "0.137.0 is out",
+   "updated": "2026-12-28T21:33:39Z",
    "log": [
+    [
+     "working",
+     "Getting 0.135.0 ready with smoother song buttons",
+     "2026-12-28T21:06:37Z"
+    ],
     [
      "idle",
      "0.134.0 is out",
@@ -53,11 +58,6 @@
      "idle",
      "0.128.0 is out",
      "2026-12-28T19:19:44Z"
-    ],
-    [
-     "working",
-     "Testing 0.128.0, with the way back at the top in Music",
-     "2026-12-28T18:55:27Z"
     ]
    ]
   },
