@@ -1,17 +1,32 @@
 [
  {
-  "v": "0.94.0",
+  "v": "0.95.0",
   "n": [
-   "Write to a Claude Code session from the AI page. Press Chat on a session, and it goes on right where it was",
-   "When a session needs a yes, MAYA can show you the whole question with Allow once and Deny. You turn it on yourself, and MAYA never says yes for you",
-   "New project: write a name and pick your rules, and Claude, Claude Code or Codex opens with the first message ready. You press send yourself. Find it under Projects on the AI page, or in search",
+   "New session, Continue and Open now happen inside MAYA, for both Claude Code and Codex. No black window. You can still choose a window yourself",
+   "Write to a session from the AI page, and it goes on right where it was. You see what was said, and what it does now",
+   "When a session you started in MAYA needs a yes, MAYA shows you the whole question with Allow once and Deny. MAYA never says yes for you",
+   "Cloud sessions open in the Claude app instead of the browser, and there is a button that opens the ChatGPT app",
+   "Issues has its own tab on the AI page: choose a project, read each issue in MAYA, and see which ones are being fixed",
+   "New project: write a name, pick your rules and a folder, and Claude Code or Codex starts on it here in MAYA. Find it under Projects on the AI page",
    "Change any rule, add your own, and go back to the original when you want",
    "Everywhere: put the same rules in Claude Code and Codex, so every new session follows them. You see the whole text first, and Remove takes it out again",
+   "Settings has a new part, AI: is Claude Code and Codex on this PC, and are you signed in",
    "Torn has its own page: energy, nerve, happy, life, money, points, level and travel, with networth, battle stats and your organized crime",
    "Get told when your energy or nerve is full. It waits until you are home if you are flying",
-   "Sell an item: type it, and MAYA opens Torn Exchange with the buyers"
+   "Sell an item: type it, and MAYA opens Torn Exchange with the buyers",
+   "Pictures of artists, songs and albums come more often, and covers are saved on this PC",
+   "Choose your own icon for any game: right-click it, then Picture and colour"
   ],
   "r": [
+   "The board on the AI page stays when nothing is working, with what finished today",
+   "Sessions say what they are about, and a session that is only thinking is no longer called stopped. When one did stop, it says why",
+   "You can see what Codex is doing, not only that it is working",
+   "Games like AFK Journey get their icon even if the game file has none. MAYA looks in the launcher and in the Steam store too",
+   "When you point at a game, the box shows that game only",
+   "Music: the lines about how MAYA counts are gone",
+   "Recordings on a disk that is not connected stay in the list",
+   "AI time is no longer missed if a log could not be read the first time",
+   "Everywhere: MAYA leaves the file alone if it can’t read it safely, and your first copy is kept",
    "Recording: if the PC goes to sleep, the session ends there and a new one starts when it wakes up. Before, you got one video with hours of a frozen picture",
    "Recording: a clip you save right before MAYA restarts is no longer lost",
    "Recording: two clips saved just after each other can be opened, renamed and deleted one by one",
@@ -20,10 +35,11 @@
    "On the AI timeline, nothing goes past the line for now"
   ],
   "med": [
+   "0.94.0",
    "0.93.0",
    "0.92.0"
   ],
-  "d": "2026-12-28T00:32Z"
+  "d": "2026-12-28T01:09Z"
  },
  {
   "v": "0.91.0",
