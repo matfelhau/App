@@ -4,9 +4,9 @@ const PJSFANER={naa:['Now','radio'],ideer:['Ideas','lightbulb'],saker:['Issues',
 // PJSE={prosjekt: {st, L: [[nummer, når, teksten]]}} fra core.js. Teksten er skrevet av andre og vises som ren tekst.
 let pjsFane='naa',pjsW='',pjsHenter=false,pjsMer=false;const PJSE=new Map;
 const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer(),pjsF=()=>{if(pjsW!==aiValgt){pjsW=aiValgt;pjsFane='naa';pjsMer=false}return pjsFane};
-const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const O=aiAlleOkter().filter(o=>o.w===pjsNavn());return O.length?O.reduce((a,b)=>b.e>a.e?b:a).id:''};
+const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const O=aiAlleOkter().filter(o=>o.w===pjsNavn());return O.length?aiEgne(O).reduce((a,b)=>b.e>a.e?b:a).id:''};
 // Prosjektet slik ideer.js bruker det. Økter uten mappe har ingen idéer.
-const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;const x=(SKR||[]).find(x=>x[0].toLowerCase()===w);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
+const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
 async function pjsHent(){
   if(pjsHenter||!own||demo||!pjsI()||!pjsNavn()||document.hidden||playing())return;const w=pjsNavn(),id=pjsId();if(!id)return;pjsHenter=true;const før=JSON.stringify([PJSE.get(w),IDEANT.get(w)]);
   try{const o=JSON.parse(await desk.fs.readFile('aiendringer:'+id));PJSE.set(w,{st:String(o.st),L:(Array.isArray(o.L)?o.L:[]).filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])})}catch(e){if(!/EBUSY/.test(e?.message)&&!PJSE.has(w))PJSE.set(w,{st:'feil',L:[]})}
@@ -37,9 +37,9 @@ function pjsTid(v){
 }
 /* ---------- Siden ---------- */
 function aiProSide(v){
-  const f=pjsF(),s=aiSisteOkt(v.O),r=AINAA?.L.find(x=>x.id===s.id);if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&!PJSE.has(v.w))setTimeout(pjsHent);
+  const f=pjsF(),s=aiSisteOkt(v.O),h=aiHjemOkt(v),r=AINAA?.L.find(x=>x.id===s.id);if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&!PJSE.has(v.w))setTimeout(pjsHent);
   const lager=pjsLager(),ant={ideer:IDEANT.get(v.w)||0,saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket).length:0},F=Object.entries(PJSFANER).filter(([k])=>v.w||k==='naa'||k==='tid');
-  return`<section class="pjsh"><div class="aiph" style="--f:${aiFarge(v.w)}"><i class="aim">${ic(v.w?'folder':'terminal')}</i><div><h2 class="el">${aiNavn(v.w)}</h2><p>${v.m?`${dur(v.m)} in `:""}${fl(v.O.length,"session")}</p></div>${v.w?`<button class="bt" data-do="aiapne" data-id="${s.id}">${ic('folder-open')}Open folder</button><button class="bt" data-do="ainy" data-id="${s.id}">${ic('plus')}New session</button>`:''}${v.w||r?aiKnapp2(r||s,r?aiKol(r):'tur').replace(' liten','').replace('class="bt"','class="bt bk"'):''}${apbKnapp(v.w)}</div>
+  return`<section class="pjsh"><div class="aiph" style="--f:${aiFarge(v.w)}"><i class="aim">${ic(v.w?'folder':'terminal')}</i><div><h2 class="el">${aiNavn(v.w)}</h2><p>${v.m?`${dur(v.m)} in `:""}${fl(v.O.length,"session")}</p></div>${v.w?`<button class="bt" data-do="aiapne" data-id="${h.id}">${ic('folder-open')}Open folder</button><button class="bt" data-do="ainy" data-id="${h.id}">${ic('plus')}New session</button>`:''}${v.w||r?aiKnapp2(r||s,r?aiKol(r):'tur').replace(' liten','').replace('class="bt"','class="bt bk"'):''}${apbKnapp(v.w)}</div>
    <nav class="fnr" aria-label="Pages in this project">${F.map(([k,[t,i]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}">${ic(i)}${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}</button>`).join('')}</nav></section>`+
    (f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?pjsTid(v):v.w&&own&&!demo?`<div class="r pjsr">${pjsOkter(v)}${pjsEndringer(v)}</div>`:pjsOkter(v));
 }
