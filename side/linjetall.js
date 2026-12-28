@@ -1,5 +1,5 @@
 /* Linjen nederst: dra et tall ned fra Overview, så følger det med på alle sider. Settes inn foran start.js av build.py. */
-// store.linjetall er høyst tre av: 't|<hva>|<naar>' (samme som egne tall på Overview), 'rekke', 'lengst', 'kort' (neste kort) og 'stopp' (neste sted i Across Norway).
+// store.linjetall er høyst tre av: 't|<hva>|<naar>' (samme som egne tall på Overview), 'rekke', 'lengst', 'kort' (neste kort) og 'stopp' (neste sted i World).
 const LTMAKS=3,LTFAST=['t||d0','t|c:Spill|d0','t|c:AI|d0','rekke'],LTNAAR={...ETNAAR,alt:'In total'};
 const ltDel=id=>{const m=/^t\|(.*)\|(\w+)$/s.exec(id);return m?{hva:m[1],naar:m[2]}:null},ltGyldig=id=>{if(['rekke','lengst','kort','stopp'].includes(id))return true;const d=typeof id==='string'&&ltDel(id);return!!d&&has(LTNAAR,d.naar)&&(d.hva===''||/^[ac]:./s.test(d.hva))};
 const ltAlle=()=>(Array.isArray(store.linjetall)?store.linjetall:[]).filter(ltGyldig).slice(0,LTMAKS),ltPaa=()=>store.linje!==false;
@@ -12,11 +12,11 @@ function ltLes(id){
   if(id==='rekke')return{n:'Days in a row',v:nf(streak()[0]),i:ic('flame'),til:'#oversikt'};
   if(id==='lengst'){const s=otStd(6);return{n:'Longest today',v:s.v,i:ic('timer'),til:'#okter'}}
   if(id==='kort'){const S=skjulteNavn(),x=(milepaeler()||[]).filter(x=>x.id[0]==='r'&&x.n&&x.id==='r'+x.n&&!S.has(likt(x.n))).sort((a,b)=>b.p-a.p)[0];return x?{n:`${esc(vis(x.n))}, ${x.kort.replace(/^In /,'to ')}`,v:x.igjen,i:ic('layers'),til:'#samlekort'}:null}
-  const r=reise(nVei().m);return r.neste?{n:`To ${esc(r.neste)}`,v:`${nf(Math.max(1,Math.ceil(r.igjen)))} km`,i:ic('map-pin'),til:'#challenges/norge'}:null;
+  const r=reise(veVei().m);return r.igjen>0?{n:`To ${esc(r.neste)}`,v:`${nf(Math.max(1,Math.ceil(r.igjen)))} km`,i:ic('map-pin'),til:'#challenges/norge'}:null;
 }
 // Linjen tegnes ofte, så tallene regnes ut høyst hvert tiende sekund, og sjeldnere mens et spill er foran.
 function ltTall(id){const nå=Date.now(),g=ltMinne.get(id);if(g&&g.s===store&&nå>=g.t&&nå-g.t<(playing()?6e4:1e4))return g.x;const x=ltLes(id);ltMinne.set(id,{t:nå,s:store,x});return x}
-const ltHtml=()=>ltAlle().map(id=>{const x=ltTall(id);return x?`<button class="lts" data-do="ltgaa" data-id="${esc(id)}" data-nk="lt${esc(id)}" data-tip="Right click to change the numbers" aria-label="${x.n}: ${x.v}">${x.i}<span>${x.n}</span><b>${x.v}</b></button>`:''}).join('')+(ltDrar?ltAlle().length<LTMAKS||ltAlle().includes(ltDrar)?`<span class="lth" id="lth">${ic('plus')}${ltAlle().includes(ltDrar)?'Already here':'Drop it here'}</span>`:'<span class="lth full" id="lth">Three numbers fit. Remove one first</span>':'');
+const ltHtml=()=>ltAlle().map(id=>{const x=ltTall(id);return x?`<button class="lts" data-do="ltgaa" data-id="${esc(id)}" data-nk="lt${esc(id)}" data-tip="Right-click to change the numbers" aria-label="${x.n}: ${x.v}">${x.i}<span>${x.n}</span><b>${x.v}</b></button>`:''}).join('')+(ltDrar?ltAlle().length<LTMAKS||ltAlle().includes(ltDrar)?`<span class="lth" id="lth">${ic('plus')}${ltAlle().includes(ltDrar)?'Already here':'Drop it here'}</span>`:'<span class="lth full" id="lth">Three numbers fit. Remove one first</span>':'');
 function ltSett(L,t){const før=store.linjetall;undone=()=>{store.linjetall=før;ltMinne.clear()};store.linjetall=L.length?L:undefined;ltMinne.clear();save();tegnStatus();if(t)say(t,true)}
 // Har linjen ikke plass til tallet nå, sier beskjeden det.
 const ltSynlig=id=>{const e=[...document.querySelectorAll('#slin .lts')].find(b=>b.dataset.id===id),p=e?.parentElement;return!!e&&e.offsetTop-p.offsetTop<e.offsetHeight&&e.offsetLeft+e.offsetWidth<=p.offsetLeft+p.offsetWidth+1};
@@ -25,7 +25,7 @@ const tekstAv=h=>{const e=document.createElement('div');e.innerHTML=h;return e.t
 // Velgeren, for tastaturet og for dem som ikke drar. Det som er valgt, står først.
 function ltMeny(x,y){
   if(!ltPaa())return;const L=ltAlle(),V=[...new Set([...L,...LTFAST,'t|c:Spill|uke','lengst','kort','stopp'])].map(id=>[id,ltLes(id)]).filter(([,v])=>v);
-  meny([L.length>=LTMAKS?'Three at most. Switch one off first':'Numbers at the bottom, up to three',...V.map(([id,v])=>[v.i,tekstAv(v.n),()=>L.includes(id)?ltBort(id):ltLegg(id),{paa:L.includes(id),...(!L.includes(id)&&L.length>=LTMAKS?{av:true}:{})}])],x,y);
+  meny([L.length>=LTMAKS?'Three at most. Turn one off first':'Numbers at the bottom, up to three',...V.map(([id,v])=>[v.i,tekstAv(v.n),()=>L.includes(id)?ltBort(id):ltLegg(id),{paa:L.includes(id),...(!L.includes(id)&&L.length>=LTMAKS?{av:true}:{})}])],x,y);
 }
 /* ---------- Dra et tall ned ---------- */
 let ltDrar='';

@@ -1,5 +1,5 @@
 /* Challenges: det som skjer mens du spiller, og dagens kamper, lagret når det skjer. Vises senere. Settes inn foran start.js av build.py. */
-// store.utlogg={dag:[[tid, type, navn, ny, før]]}: l er ny plass i ligaen, r er lengste økt (minutter), p er prisen etter og før en økt, n er et sted passert i Across Norway (km).
+// store.utlogg={dag:[[tid, type, navn, ny, før]]}: l er ny plass i ligaen, r er lengste økt (minutter), p er prisen etter og før en økt, n er et sted passert i World (km).
 // store.ligpar={dag:[[spill, spill]]}: hvem som møter hvem, så en gammel kamp aldri bytter motstander.
 const ULTYPE='lrpn',ULMELLOM=6e5,ULDAG=60;
 // Ligaen spiller alle mot alle, én runde om dagen. Er det et oddetall, hviler ett spill.
@@ -17,7 +17,7 @@ const ulFerdig=nå=>gameSess().filter(x=>!pagar(x)&&nå-x.e>=GAP);
 function utflogg(nå=Date.now()){
   if(demo||!loaded||nå-ulSist<6e4&&nå>=ulSist)return;ulSist=nå;const i=key(nå),l=liga();
   if(l&&!has(store.ligpar||{},i)){(store.ligpar||={})[i]=ulPar(l.lag.filter(n=>catOf(n)!==HIDE),i);dirty=true}
-  const v=playing()?.n||'',r=reise(nVei().m),R=l?stilling(l,l.uke).filter(x=>x.min>=1).map(x=>x.n):[],F=ulFerdig(nå),ny=!ulMin||ulMin.for_!==store,m=ny?{for_:store,F:new Set(F.map(x=>x.n+'|'+x.s)),pris:null}:ulMin;
+  const v=playing()?.n||'',r=reise(veVei().m),R=l?stilling(l,l.uke).filter(x=>x.min>=1).map(x=>x.n):[],F=ulFerdig(nå),ny=!ulMin||ulMin.for_!==store,m=ny?{for_:store,F:new Set(F.map(x=>x.n+'|'+x.s)),pris:null}:ulMin;
   if(!ny){
     if(l&&m.uke===l.uke)R.forEach((n,p)=>{const f=m.R.indexOf(n);if(f>p||f<0&&R.length>1&&p<R.length-1)ulLegg(nå,'l',n,p+1,f+1)});
     const forbi=r.tur===m.r.tur?r.P.filter(([,k])=>k>m.r.km+1e-9&&k<=r.km+1e-9):[...m.r.P.filter(([,k])=>k>m.r.km+1e-9),...r.P.filter(([,k])=>k>0&&k<=r.km+1e-9)];for(const[n,k]of forbi.slice(-6))ulLegg(nå,'n',n,Math.round(k*10)/10,0);

@@ -1,6 +1,6 @@
 /* Overview slik du vil ha den: delene kan flyttes og skjules, på siden og i en liste. Settes inn foran start.js av build.py. */
 // store.oppsett={r: rekkefølgen, av: de som er skjult, nye: de som er kommet til siden sist}. b er hvor mye av bredden en del tar: 3 er alt.
-const ODELER={topp:['Top picture',3],tall:['Your four numbers',3],dag:['Your day',2],mest:['Most used',1],pc:['Your PC now',3],spill:['Your games',3],ko:['Your queue',3],liga:['League this week',1],kort:['Your next card',1],snart:['Coming up',3],nye:['Not tried yet',3],marked:['Game Market',1],fantasy:['Fantasy',1],norge:['Across Norway',1],pass:['Battle pass',1],vegg:['Your week in pictures',3]},DELAV=['ko','liga','kort','snart','nye','marked','fantasy','norge','pass','vegg'];
+const ODELER={topp:['Top picture',3],tall:['Your four numbers',3],dag:['Your day',2],mest:['Most used',1],pc:['Your PC now',3],spill:['Your games',3],ko:['Your queue',3],liga:['League this week',1],kort:['Your next card',1],snart:['Coming up',3],nye:['Not tried yet',3],marked:['Game Market',1],fantasy:['Fantasy',1],norge:['World',1],pass:['Battle pass',1],vegg:['Your week in pictures',3]},DELAV=['ko','liga','kort','snart','nye','marked','fantasy','norge','pass','vegg'];
 let oppRed=false,oppPos=[0,0],oppFra='';
 function oppsett(){
   const o=store.oppsett,alle=Object.keys(ODELER);if(!o||typeof o!=='object'||!Array.isArray(o.r))return{r:alle,av:DELAV,nye:[]};
@@ -20,7 +20,7 @@ function kortDel(){
 // Det du når snart, med samme utregning som siden Coming up.
 function snartDel(){
   const L=milepaeler(),D=(L||[]).filter(x=>x.dager!==null),V=D.slice(0,3),ute=D.find(x=>x.slipp&&x.dager<=60);if(ute&&!V.includes(ute))V[2]=ute;if(!V.length)return`<section>${hdr('Coming up','')}${empty(L?'Play a few games, and this shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`;
-  return`<section>${hdr('Coming up','At the pace of the last 4 weeks','<a class="bt" href="#snart">Show all</a>')}<div class="snd">${V.map(x=>`<div>${milIko(x)}<div><b class="el" title="${esc(x.T)}">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${milNår(x)}</span></div></div>`).join('')}</div></section>`;
+  return`<section>${hdr('Coming up','','<a class="bt" href="#snart">Show all</a>')}<div class="snd">${V.map(x=>`<div>${milIko(x)}<div><b class="el" title="${esc(x.T)}">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${milNår(x)}</span></div></div>`).join('')}</div></section>`;
 }
 // Spill du har, men aldri har åpnet. De nyeste i biblioteket først.
 const nyeSpill=()=>BIB.length?synlige().filter(x=>x.s==='ok'&&x.min<1&&!kjorer(x)):[];

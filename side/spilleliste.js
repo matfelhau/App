@@ -6,7 +6,7 @@ const lstHer=()=>{const m=page==='musikk'&&/^#musikk\/\/([a-z0-9]{1,20})$/.exec(
 const lstKan=()=>!!own&&!demo,lstLik=(a,b)=>sjNokkel(a[1])===sjNokkel(b[1])&&likN(a[0])===likN(b[0]),lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
 function renskLister(s){
   if(s.lister===undefined)return;if(!Array.isArray(s.lister)){delete s.lister;return}const sett=new Set;
-  s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]).slice(0,LSTMAKS).map(x=>[x[0],x[1],typeof x[2]==='string'?x[2]:'',x[3]>0?+x[3]:0]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
+  s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,...(Number.isFinite(l.at)&&l.at>0&&l.at<=Date.now()?{at:l.at}:{}),n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]).slice(0,LSTMAKS).map(x=>[x[0],x[1],typeof x[2]==='string'?x[2]:'',x[3]>0?+x[3]:0]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
 }
 // Raden til en sang slik den lagres i en liste. Lengden er kjent når du har hørt den.
 const lstRad=x=>{const t=x.t,a=x.a,s=(store.lytt||[]).find(q=>q[0]===t&&q[1]===a);return[t,a,x.al||s?.[3]||'',x.d||s?.[2]||0]};
@@ -38,7 +38,7 @@ function lstNy(S=[],l=null){
 const LSTORD={trykk:s=>`Spotify opened ${s.t}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t} was not found on Spotify.`,nett:()=>'Couldn’t look up the song. Try again in a moment.',spill:()=>'Songs can’t be started while a game is in front.'};
 async function lstSjekk(){
   clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;
-  if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${s.t} starts …`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))say('');
+  if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${s.t} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))say('');
   if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);
   if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
 }
