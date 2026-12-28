@@ -2,7 +2,7 @@
 // Siden kjenner bare id-en økta har i listen (c eller x, og de tolv siste tegnene). Hele id-en og mappen leser core.js selv, og de kommer aldri hit.
 // store.aistille=[prosjekter det ikke skal sies fra om]. store.aistopp=[{id, w: prosjektet, t: når, m: minutter, sp: under et spill}] er øktene i raden under bjella, nyeste først.
 const AISTOPPET=3e5,AIFERSK=18e5,AIMINST=3,aiProg=id=>id[0]==='x'?'Codex':'Claude Code',aiW=w=>w||'No folder';
-let aiMelding=null;const aiSagt=new Set;
+let aiMelding=null;const aiSagt=new Map; // når økta sist skrev. De som er for gamle til å meldes, glemmes.
 // Det kan bare ta en stund å åpne vinduet første gang, så et nytt trykk imens gjør ingenting.
 let aiVent=false;
 async function aiGjor(id,hva,velg){
@@ -37,9 +37,9 @@ function aiSiste(id,t){
 }
 // Kalles hver gang listen over økter kommer. MAYA ser bare at loggen har stått stille i fem minutter, så ordet er «stopped», ikke «finished».
 function aiSjekk(nå=Date.now()){
-  const L=Array.isArray(store.aistopp)?store.aistopp:[],igjen=L.filter(s=>!ais.some(x=>x.a+x.id===s.id&&x.t>s.t));let N=[];
+  const L=Array.isArray(store.aistopp)?store.aistopp:[],igjen=L.filter(s=>!ais.some(x=>x.a+x.id===s.id&&x.t>s.t));let N=[];for(const[k,t]of aiSagt)if(nå-t>AIFERSK)aiSagt.delete(k);
   for(const x of ais){
-    const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||auHar(id)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.add(nr);
+    const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||auHar(id)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.set(nr,x.t);
     if(m<AIMINST||(store.aistille||[]).includes(x.w||''))continue;N.push({id,w:x.w||'',t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
   if(!N.length){if(igjen.length<L.length)aiRad(igjen);return}
   // En rad du har lest, begynner på nytt. Ellers samles øktene i den samme raden.
