@@ -94,7 +94,7 @@ const pzNavn=t=>{t=t.trim().slice(0,120);if(t===SKJULTNAVN&&sideNavn&&skjultSpil
 const pzFeil=(t,e)=>{$('pze').hidden=false;$('pze').textContent=t;e?.focus()},pzPrisfeil='Write the price as a number, for example 119.';
 function pzNavnene(){
   const skjult=nSkjult(),navn=new Set;
-  for(const n of Object.keys(store.apps))if(catOf(n)==='Spill'&&!skjult(==='Spill'&&!skjultSpill(n)).map(n=>vis(n))navn.add(vis(n));
+  for(const n of Object.keys(store.apps))if(catOf(n)==='Spill'&&!skjult(n))navn.add(vis(n));
   for(const n of Object.keys(PZPK))if(!skjult(n))navn.add(n);
   return `<datalist id="pzdl">${[...navn].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`
 }
