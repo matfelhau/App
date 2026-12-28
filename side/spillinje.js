@@ -3,7 +3,7 @@
 function aapentSpill(){
   const G=naaSpill();if(G?.nå)return G;
   // Også et spill som nettopp er startet, og har stått foran i under ett minutt.
-  const o=demo?null:store.sess.filter(x=>catOf(x.n)==='Spill'&&(x.m>=1||kjorer(medNavn(x.n)))).sort((a,b)=>a.e-b.e).at(-1);return o&&Date.now()-o.e<432e5&&Date.now()>=o.e&&kjorer(medNavn(o.n))?{n:o.n,m:o.m,nå:true,o}:null;
+  const o=demo?null:store.sess.filter(x=>Date.now()-x.e<432e5&&catOf(x.n)==='Spill'&&(x.m>=1||kjorer(medNavn(x.n)))).sort((a,b)=>a.e-b.e).at(-1);return o&&Date.now()-o.e<432e5&&Date.now()>=o.e&&kjorer(medNavn(o.n))?{n:o.n,m:o.m,nå:true,o}:null;
 }
 // Tiden teller selv mellom målingene, og går aldri tilbake når den neste kommer.
 let NSEK=null;

@@ -1617,3 +1617,7 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 .t:has(>.ctl :is(.ss,.in),>.ss)+:is(.aipg,.mql,.mlr,ul,ol){margin-top:16px}
 /* Fanene får ikke plass i toppfeltet: ikonene bort, og litt tettere (sidehode.js). */
 #head.trang .fnr svg.i{display:none}#head.trang .fnr{gap:18px}#head.trang2 .fnr{gap:10px}
+/* League: en plass på pallen ingen har tatt ennå, og overskriften på én linje. */
+.plt .plb{border:1px dashed var(--edge)}.plt .plb::after{content:none}.plt .plb em{color:var(--mut)}.plt b.m{font-weight:400!important}.lgb{white-space:nowrap}.t:has(.lgt9)>:first-child{flex:none}.t:has(.lgt9)>.ctl{min-width:0;margin-left:20px}.lgt9 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Dagen i Your week: et langt navn kortes av, tiden står alltid hel. */
+.ukq>div>div{min-width:0;flex:1}.ukq b.el{display:block}.ukq>div>b{flex:none;white-space:nowrap}
