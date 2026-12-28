@@ -18,12 +18,14 @@ function hylleside(){
   return[mot?`${h.n} and ${mot.n}`:h.n,mot?`Two shelves in ${y}`:`A shelf with ${fl(G[0].length,'game')}`,`<div class="ctl">${andre.length?`<button class="bt" data-do="hsvelg" aria-haspopup="menu">${mot?'Swap shelf':'Compare with a shelf'}${ic('chevron-down')}</button>`:''}${mot?'':`<button class="bt" data-do="hyendre" data-id="${h.id}">${ic('pencil')}Edit shelf</button>`}</div>`,`<section class="hstop">${bilde}</section>${graf}${liste}`];
 }
 const HSDO={hsaar:y=>{hsAar=y;draw()},hsvelg:()=>{const r=document.querySelector('[data-do=hsvelg]').getBoundingClientRect(),h=hsHer(),m=hsMot();meny([...hyller().filter(g=>g!==h).map(g=>['layers',g.n,()=>{location.hash=hsAdr(h,g)},{valgt:g===m}]),...(m?[null,['x','Stop comparing',()=>{location.hash=hsAdr(h)}]]:[])],r.right-230,r.bottom+6)},
-  bdfold:k=>{const d=bdSett();bdLagre({...d,f:d.f.includes(k)?d.f.filter(v=>v!==k):[...d.f,k]})},bdvis:()=>bdVindu(),bdnull:()=>{store.bibdeler=undefined;save();draw();bdVindu()}};
-/* Delene i Library. store.bibdeler={r: rekkefølgen, f: foldet, a: slått av}. */
+  bdfold:k=>{const d=bdSett();if(!BDK.includes(k)){const g=d.g||[];return bdLagre({...d,g:g.includes(k)?g.filter(v=>v!==k):[...g,k]})}bdLagre({...d,f:d.f.includes(k)?d.f.filter(v=>v!==k):[...d.f,k]})},bdvis:()=>bdVindu(),bdnull:()=>{store.bibdeler=undefined;save();draw();bdVindu()}};
+/* Delene i Library. store.bibdeler={r: rekkefølgen, f: foldet, a: slått av, g: de andre gruppene som er foldet}. En gruppe huskes på navnet sitt, og en hylle på id-en. */
 const BDEL={pin:'Pinned',hyller:'Shelves',rest:'Everything else',ferdig:'Finished',borte:'Not installed'},BDK=Object.keys(BDEL);
-const renskDeler=d=>{const L=v=>Array.isArray(v)?[...new Set(v.filter(k=>BDK.includes(k)))]:[];return d&&typeof d==='object'&&!Array.isArray(d)?{r:L(d.r),f:L(d.f),a:L(d.a).filter(k=>k!=='rest')}:undefined};
+const renskDeler=d=>{const L=v=>Array.isArray(v)?[...new Set(v.filter(k=>BDK.includes(k)))]:[];return d&&typeof d==='object'&&!Array.isArray(d)?{r:L(d.r),f:L(d.f),a:L(d.a).filter(k=>k!=='rest'),...(Array.isArray(d.g)&&d.g.length?{g:[...new Set(d.g.filter(k=>typeof k==='string'&&k&&k.length<80))].slice(-100)}:{})}:undefined};
 const bdSett=()=>{const d=renskDeler(store.bibdeler)||{r:[],f:[],a:[]};return{...d,r:[...d.r,...BDK.filter(k=>!d.r.includes(k))]}},bdLagre=d=>{store.bibdeler=d;save();draw()};
-const bdHode=(k,m='')=>{const f=bdSett().f.includes(k);return`<h3 class="bgr bdh"><button class="bdg" data-bdg="${k}" aria-label="Move ${BDEL[k]}. Use the arrow keys" title="Drag to move">${ic('grip')}</button>${k==='pin'?ic('pin'):''}${BDEL[k]}${m?`<span class="m">${m}</span>`:''}<button class="bdf" data-do="bdfold" data-id="${k}" aria-expanded="${!f}" aria-label="${f?'Show':'Fold'} ${BDEL[k]}" title="${f?'Show':'Fold'}">${ic(f?'chevron-down':'chevron-up')}</button></h3>`};
+// Hele overskriften er knappen, og pilen står foran navnet.
+const bdKnapp=(k,t,m,f)=>`<button class="bdf" data-do="bdfold" data-id="${esc(k)}" aria-expanded="${!f}">${ic('chevron-right')}${t}${m?`<span class="m">${m}</span>`:''}</button>`,bdLukket=k=>(bdSett().g||[]).includes(k);
+const bdHode=(k,m='')=>{const f=bdSett().f.includes(k);return`<h3 class="bgr bdh"><button class="bdg" data-bdg="${k}" aria-label="Move ${BDEL[k]}. Use the arrow keys" title="Drag to move">${ic('grip')}</button>${bdKnapp(k,BDEL[k],m,f)}</h3>`};
 // D er {del: [overskriften, innholdet, feltet som følger etter]}. Feltet for å feste står utenfor delen, ellers følger det ikke med når du ruller. Ferdige og avinstallerte står ved siden av hverandre når de følger etter hverandre.
 // Ved søk og filter vises alt som passer, også i deler som er foldet eller slått av.
 function bdTegn(D,alt){
