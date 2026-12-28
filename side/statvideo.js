@@ -75,10 +75,10 @@ function svEndgame(D,kort){
   return G;
 }
 const svLagene=D=>{const M=new Map;for(const k of D.K){if(k.lag.length<3||k.lag.some(x=>!x.id))continue;const F=k.lag.map(x=>x.id),id=[...F].sort().join(),x=M.get(id)||M.set(id,{F,K:[]}).get(id);x.K.push(k)}return[...M.values()].map(x=>({...x,skade:add(x.K.map(k=>k.skade)),best:stsStoerst(x.K.filter(k=>k.poeng!==null),k=>k.poeng),topp:stsStoerst(x.K.flatMap(k=>k.angrep),a=>a.v)})).sort((a,b)=>b.skade-a.skade)};
-const svTrekk=x=>({hode:['Move','Type','Damage','Times','Strongest'],rader:[...x.trekk.values()].sort((a,b)=>b.skade-a.skade).map(t=>[t.navn,t.type,nf(t.skade),String(t.ant),nf(t.topp)])});
+const svTrekk=x=>({hode:['Move','Type','','Damage','Times','Strongest'],rader:[...x.trekk.values()].sort((a,b)=>b.skade-a.skade).map((t,i,L)=>[t.navn,t.type,{andel:L[0].skade?t.skade/L[0].skade:0},nf(t.skade),String(t.ant),nf(t.topp)])});
 /* ---------- Én karakter ---------- */
 function svKarakter(D,x){
-  const f=svF[x.id]||[],G=[{id:'alt',navn:'In your fights',rader:svAlt(D,x.id)}];if(x.trekk.size)G.push({id:'trekk',navn:'Damage by move',rader:[],tabell:svTrekk(x)});
+  const f=svF[x.id]||[],G=[{id:'alt',navn:'In your fights',stor:true,kilde:'From your recordings',rader:svAlt(D,x.id).filter(r=>r.id!=='angrep').map(({uke,...r})=>r)}];if(x.trekk.size)G.push({id:'trekk',navn:'Damage by move',rader:[],tabell:svTrekk(x)});
   G.push({id:'hver',navn:'Fights',rader:[],tabell:svKamper(D,x.kamper,x.id)});const M=new Map;for(const k of x.kamper)for(const id of k.folk)if(id!==x.id)M.set(id,(M.get(id)||0)+1);
   if(M.size)G.push({id:'sammen',navn:'Most together with',rader:[],bilder:[...M].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,n])=>({...svPers(D,id),v:n,f:v=>fl(v,'fight')}))});
   return{id:x.id,navn:f[0]||'',ikon:svBilde(x.id),bilde:svB[x.id+'S']?`<img class="svstor" data-id="${esc(x.id)}" data-el="${esc(f[1])}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',f[1]],['Path',f[2]],['Rarity',f[3]?f[3]+' stars':'']].filter(y=>y[1]).map(([navn,verdi])=>({navn,verdi})),grupper:G};
