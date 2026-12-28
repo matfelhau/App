@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:40:36Z",
+ "updated": "2026-12-28T20:42:32Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Packing 0.133.0 with small fixes on Music, Library and Screenshots",
-   "updated": "2026-12-28T20:22:21Z",
+   "status": "idle",
+   "doing": "0.131.0 is out",
+   "updated": "2026-12-28T20:42:31Z",
    "log": [
+    [
+     "working",
+     "Packing 0.133.0 with small fixes on Music, Library and Screenshots",
+     "2026-12-28T20:22:21Z"
+    ],
     [
      "idle",
      "0.130.0 is out",
@@ -53,11 +58,6 @@
      "idle",
      "0.126.0 is out",
      "2026-12-28T18:32:43Z"
-    ],
-    [
-     "working",
-     "Testing 0.126.0 with the new Compare, Achievements and League",
-     "2026-12-28T18:01:41Z"
     ]
    ]
   },
