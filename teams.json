@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:51:17Z",
+ "updated": "2026-12-28T20:52:23Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Testing hover boxes for games and artists",
-   "updated": "2026-12-28T20:47:00Z",
+   "doing": "Testing hover boxes, and building a side panel for Sessions",
+   "updated": "2026-12-28T20:51:59Z",
    "log": [
+    [
+     "working",
+     "Testing hover boxes for games and artists",
+     "2026-12-28T20:47:00Z"
+    ],
     [
      "working",
      "Fixing number boxes, Your graphs and Spending",
@@ -112,11 +117,6 @@
      "working",
      "Using the same blue for everything that is selected, also in dark mode",
      "2026-12-28T16:51:45Z"
-    ],
-    [
-     "working",
-     "Overview is tidied. Testing a quick look at a session with the space bar",
-     "2026-12-28T15:51:50Z"
     ]
    ]
   },
@@ -125,7 +125,8 @@
    "name": "Testing",
    "status": "working",
    "doing": "Trying 0.134.0 with Spotify in the background",
-   "updated": "2026-12-28T20:45:54Z",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Hover boxes for games and artists",
    "version": "0.134.0",
    "log": [
     [
@@ -184,11 +185,16 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Three new ideas with pictures are ready for answers",
-   "updated": "2026-12-28T19:52:04Z",
+   "doing": "New sketch of For you on the AI page, ready for an answer",
+   "updated": "2026-12-28T20:51:59Z",
    "next": "Look over what the other teams make",
-   "you": "2026-12-28T19:52:04Z",
+   "you": "2026-12-28T20:51:59Z",
    "log": [
+    [
+     "waiting",
+     "Three new ideas with pictures are ready for answers",
+     "2026-12-28T19:52:04Z"
+    ],
     [
      "idle",
      "Three new ideas are ready with pictures",
@@ -233,11 +239,6 @@
      "waiting",
      "Pictures of League, Achievements and Compare are ready for answers",
      "2026-12-28T15:51:50Z"
-    ],
-    [
-     "waiting",
-     "Pictures of three finished pages are ready for answers",
-     "2026-12-28T14:59:50Z"
     ]
    ]
   },
@@ -304,10 +305,15 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Sharing out the last fixes from the check of every page",
-   "updated": "2026-12-28T19:52:04Z",
-   "next": "Numbers next to the logo in 0.131.0",
+   "doing": "Handing out side panels for Music and Sessions",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Animations, once they are picked",
    "log": [
+    [
+     "working",
+     "Sharing out the last fixes from the check of every page",
+     "2026-12-28T19:52:04Z"
+    ],
     [
      "working",
      "Sharing out small mistakes found on every page",
@@ -352,21 +358,22 @@
      "working",
      "Everyone has new tasks: only fixes and speed",
      "2026-12-28T11:52:51Z"
-    ],
-    [
-     "working",
-     "Planning 0.114.0, which has to be out before New Year",
-     "2026-12-28T09:51:58Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Small fixes in Game Market and Arcade are ready for Test",
-   "updated": "2026-12-28T20:27:12Z",
+   "status": "working",
+   "doing": "Testing the corrected price graph and Boss pictures",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Hand it to Testing",
    "log": [
+    [
+     "waiting",
+     "Small fixes in Game Market and Arcade are ready for Test",
+     "2026-12-28T20:27:12Z"
+    ],
     [
      "working",
      "Going through Game Market and the rest of Arcade for mistakes",
@@ -411,21 +418,22 @@
      "working",
      "Fixing two mistakes in Boss and War",
      "2026-12-28T15:51:50Z"
-    ],
-    [
-     "waiting",
-     "Deleting one game now clears it from League, Cup and Finished, waiting for Test",
-     "2026-12-28T15:42:48Z"
     ]
    ]
   },
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Tidied the game pages, waiting for testing",
-   "updated": "2026-12-28T20:25:44Z",
+   "status": "working",
+   "doing": "Making the side panel in Library slide in smoothly",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "The same panel in Music and Sessions",
    "log": [
+    [
+     "waiting",
+     "Tidied the game pages, waiting for testing",
+     "2026-12-28T20:25:44Z"
+    ],
     [
      "working",
      "Fixing cut names and hidden buttons on the game pages",
@@ -470,22 +478,23 @@
      "working",
      "Clearing up old tests that fail, and getting them ready for the new League",
      "2026-12-28T16:51:45Z"
-    ],
-    [
-     "working",
-     "Fixing old tests, and preparing for the new League",
-     "2026-12-28T16:51:20Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Sketch of game stats read from recordings",
-   "updated": "2026-12-28T20:51:17Z",
-   "next": "Build it after an answer",
+   "status": "waiting",
+   "doing": "Sketch of battle stats from recordings, ready for an answer",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Reading the recordings already saved",
+   "you": "2026-12-28T20:51:59Z",
    "log": [
+    [
+     "working",
+     "Sketch of game stats read from recordings",
+     "2026-12-28T20:51:17Z"
+    ],
     [
      "idle",
      "Safer saving of recordings passed on Windows",
@@ -530,11 +539,6 @@
      "working",
      "New Clips overview is ready, checking the storage changes on Windows",
      "2026-12-28T15:24:53Z"
-    ],
-    [
-     "working",
-     "New Clips overview is built, testing on Windows",
-     "2026-12-28T15:12:00Z"
     ]
    ]
   },
@@ -542,10 +546,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Two last fixes to the numbers next to the logo",
-   "updated": "2026-12-28T19:52:04Z",
-   "next": "Back to Testing",
+   "doing": "Building a message when a Torn number reaches what you pick",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Hand it to Testing",
    "log": [
+    [
+     "working",
+     "Two last fixes to the numbers next to the logo",
+     "2026-12-28T19:52:04Z"
+    ],
     [
      "waiting",
      "Your own numbers next to the logo are built and going to testing",
@@ -590,22 +599,22 @@
      "working",
      "Handing over the new notifications and two AI project features for testing",
      "2026-12-28T15:13:45Z"
-    ],
-    [
-     "working",
-     "Building the new design for notifications",
-     "2026-12-28T14:51:29Z"
     ]
    ]
   },
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Measured what MAYA redraws and how it starts with five years of data",
-   "updated": "2026-12-28T19:58:34Z",
-   "next": "Making MAYA leave a page alone when nothing on it has changed",
+   "status": "working",
+   "doing": "Making MAYA leave a page alone when nothing on it has changed",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Six more fixes, and a full year of Game Market",
    "log": [
+    [
+     "idle",
+     "Measured what MAYA redraws and how it starts with five years of data",
+     "2026-12-28T19:58:34Z"
+    ],
     [
      "working",
      "Making MAYA leave a page alone when nothing on it has changed",
@@ -650,21 +659,22 @@
      "waiting",
      "Engine updates are built, and wait for a test on Windows",
      "2026-12-28T17:49:21Z"
-    ],
-    [
-     "working",
-     "Building a tougher year-long test, with power cuts and clock changes",
-     "2026-12-28T17:20:59Z"
     ]
    ]
   },
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "New spot for Add to playlist and a smoother play button are waiting for testing",
-   "updated": "2026-12-28T20:40:35Z",
+   "status": "working",
+   "doing": "Building a side panel for songs in Music",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Hand it to Testing",
    "log": [
+    [
+     "waiting",
+     "New spot for Add to playlist and a smoother play button are waiting for testing",
+     "2026-12-28T20:40:35Z"
+    ],
     [
      "waiting",
      "Fixes for Music, AI and PC time are ready and waiting for testing",
@@ -709,13 +719,17 @@
      "waiting",
      "Song lists and fixes are ready for testing",
      "2026-12-28T17:13:18Z"
-    ],
-    [
-     "working",
-     "Lining up the buttons in song lists, and testing small fixes",
-     "2026-12-28T16:51:45Z"
     ]
    ]
+  },
+  {
+   "id": "animation",
+   "name": "Animation",
+   "status": "waiting",
+   "doing": "24 small animations to try, ready for a yes or no",
+   "updated": "2026-12-28T20:51:59Z",
+   "next": "Building the ones that get picked",
+   "you": "2026-12-28T20:51:59Z"
   }
  ]
 }
