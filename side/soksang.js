@@ -17,15 +17,15 @@ const sosBilde=(a,al)=>`<span class="sos">${omsl(a,al)}<i>${ic('play')}</i></spa
 // Omslagene som alt er på PC-en. Søket henter ingen nye, ellers ble det ett oppslag for hver bokstav.
 function sosOmslag(){for(const e of document.querySelectorAll('#hits .sos>[data-omsl],#sokt .sost>[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg)mbInn(e,eg),delete e.dataset.omsl;else if(eg===undefined&&own&&!demo){const b=KOPI.get(k)||ALBUM.get(k)?.i;if(b)omsSett(e,b);else if(KOPI.get(k)===undefined)kopiLes(a,al).then(sosOmslag,()=>{})}}}
 const sosSpill=r=>()=>lstKan()?lstSpill([[r.t,r.a,r.al,0]]):say('Songs start from the app on your PC.'),sosListe=r=>()=>{
-  const S=[lstRad(r)],L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));sokInn({ikon:sosBilde(r.a,r.al),navn:r.t,sp:'Which playlist?',H:[...L.map(l=>{const inne=l.s.some(x=>lstNk(x)===lstNk(S[0]));return[sokSy(inne?'check':'list'),l.n,inne?'Already there':fl(l.s.length,'song'),()=>{if(!venterPåFil())lstTil(l,S)}]}),[sokSy('plus'),'New playlist','',()=>lstNy(S)]]})};
+  const S=[lstRad(r)],L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));sokInn({ikon:sosBilde(r.a,r.al||r.t),navn:r.t,sp:'Which playlist?',H:[...L.map(l=>{const inne=l.s.some(x=>lstNk(x)===lstNk(S[0]));return[sokSy(inne?'check':'list'),l.n,inne?'Already there':fl(l.s.length,'song'),()=>{if(!venterPåFil())lstTil(l,S)}]}),[sokSy('plus'),'New playlist','',()=>lstNy(S)]]})};
 function sosRad(r){
   const spill=sosSpill(r),side=gaaTil(sangAdr(r.a,r.t).slice(1));
-  return[sosBilde(r.a,r.al),r.t,r.c?fl(r.c,'time'):r.ny?'':'Not heard yet',spill,{to:r.a,enter:'Play',apne:side,titt:()=>sosTitt(r,spill,side),valg:()=>[[sokSy('play'),'Play','',spill],[sokSy('music'),'Open the song','',side],[sokSy('plus'),'Add to a playlist','',sosListe(r),{bli:true}],[sokSy('mic-vocal'),'Open '+r.a,'',gaaTil(artAdr(r.a).slice(1))]]}];
+  return[sosBilde(r.a,r.al||r.t),r.t,r.c?fl(r.c,'time'):r.ny?'':'Not heard yet',spill,{to:r.a,enter:'Play',apne:side,titt:()=>sosTitt(r,spill,side),valg:()=>[[sokSy('play'),'Play','',spill],[sokSy('music'),'Open the song','',side],[sokSy('plus'),'Add to a playlist','',sosListe(r),{bli:true}],[sokSy('mic-vocal'),'Open '+r.a,'',gaaTil(artAdr(r.a).slice(1))]]}];
 }
 // Ved siden av treffene: omslaget, tallene og knappene.
 function sosTitt(r,spill,side){
   const T=r.c?[[nf(r.c),r.c===1?'play':'plays'],[msTid(r.m),'listened']]:[];soktF=[['play','Play',spill],['music','Open',side],['plus','Add to a playlist',sosListe(r),1]];
-  return`<div class="sost">${omsl(r.a,r.al)}</div><div class="sktb"><b class="el">${esc(r.t)}</b><p class="m el">${esc(r.a)}${r.al?`<br>${esc(r.al)}`:''}</p>${T.length?`<div class="skti">${T.map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>`:''}<div class="soktk">${soktF.map(([i,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}" tabindex="-1">${ic(i)}${t}</button>`).join('')}</div></div>`;
+  return`<div class="sost">${omsl(r.a,r.al||r.t)}</div><div class="sktb"><b class="el">${esc(r.t)}</b><p class="m el">${esc(r.a)}${r.al?`<br>${esc(r.al)}`:''}</p>${T.length?`<div class="skti">${T.map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>`:''}<div class="soktk">${soktF.map(([i,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}" tabindex="-1">${ic(i)}${t}</button>`).join('')}</div></div>`;
 }
 // feil: også nesten rett skrevet. Da ses det bare på de 1500 du har hørt mest.
 function sosTreff(q,feil){
