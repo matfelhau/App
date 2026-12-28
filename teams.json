@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:49:26Z",
+ "updated": "2026-12-28T17:50:17Z",
  "teams": [
   {
    "id": "development",
@@ -600,10 +600,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Fixing four small bugs in music, clips and the AI page",
-   "updated": "2026-12-28T17:49:25Z",
-   "next": "A year of Game Market played through in one test",
+   "doing": "Fixing recordings that could be lost when MAYA closes too soon",
+   "updated": "2026-12-28T17:50:16Z",
+   "next": "Ten smaller bugs in clips, music and the AI page",
    "log": [
+    [
+     "working",
+     "Fixing four small bugs in music, clips and the AI page",
+     "2026-12-28T17:49:25Z"
+    ],
     [
      "waiting",
      "Engine updates are built, and wait for a test on Windows",
@@ -648,11 +653,6 @@
      "working",
      "Making MAYA start faster, then four of the pages",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "Fixing the check of backups, and making slow pages open faster",
-     "2026-12-28T12:51:45Z"
     ]
    ]
   },
