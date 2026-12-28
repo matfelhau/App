@@ -27,7 +27,7 @@ const pqRad=(i,t,k,kl='')=>`<div class="pqs ${kl}">${ic(i)}<span>${t}</span>${k}
 function pqStatus(){
   const g=pqGang,nekt=pqStopp==='nekt'||!g&&Object.values(PR).length>0&&Object.values(PR).every(q=>q.nekt);
   return(g?`<div class="pqh" role="status"><div><span>Getting the dates from Steam, ${g.i} of ${fl(g.av,'game')}</span><span class="m el">${esc(g.n)}</span></div>${bar(g.i/g.av*100)}</div>`:'')+
-    (nekt?pqRad('lock','Steam does not share your achievements. Your game details are set to private.','<button class="bt" data-do="prsynlig">How to change it</button>'):pqStopp==='nokkel'?pqRad('lock','The Steam key does not work any more.',PRSETT):!g&&pqUte.length?pqRad('triangle-alert',`${fl(pqUte.length,'game')} did not answer. ${pqUte.length===1?'Its':'Their'} achievements are missing.`,'<button class="bt" data-do="pqigjen">Try again</button>'):'');
+    (nekt?pqRad('lock','Steam doesn’t share your achievements. Your game details are set to private.','<button class="bt" data-do="prsynlig">How to change it</button>'):pqStopp==='nokkel'?pqRad('lock','Your Steam key doesn’t work any more.',PRSETT):!g&&pqUte.length?pqRad('triangle-alert',`${fl(pqUte.length,'game')} did not answer. ${pqUte.length===1?'Its':'Their'} achievements are missing.`,'<button class="bt" data-do="pqigjen">Try again</button>'):'');
 }
 // Timene i spillet da du fikk den. Bare når alt er målt av MAYA, og ingen timer kom fra Steam eller er skrevet inn.
 function pqEtter(x,o){const m=pqTimer(x)?.da(o.t);return m>=60?`, after ${nf(Math.floor(m/60))} h`:m>=1?`, after ${dur(m)}`:''}

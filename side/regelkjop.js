@@ -63,8 +63,14 @@ function renskRegel(s){
   delete s.mandag;if(Object.keys(R).length)s.kjopregel=R;else delete s.kjopregel;
   if(s.autologg!==undefined){s.autologg=(Array.isArray(s.autologg)?s.autologg:[]).filter(x=>Array.isArray(x)&&tall(x[0])&&typeof x[1]==='string'&&x[1]&&typeof x[2]==='string'&&tall(x[3]));if(!s.autologg.length)delete s.autologg}
 }
-// Nytt navn. Hadde begge navnene regler, slås listene sammen, og minuttene telles på nytt fra neste sjekk.
-function krBytt(s,g,n){for(const x of Array.isArray(s.autologg)?s.autologg:[])if(x[1]===g)x[1]=n;const R=s.kjopregel;if(!R||!has(R,g))return;R[n]=[...(has(R,n)?R[n]:[]),...R[g]].slice(0,KRMAKS);for(const o of R[n])o.d='';delete R[g]}
+// Nytt navn. Hadde begge navnene regler, slås listene sammen, og minuttene telles på nytt fra neste sjekk. To helt like regler blir én, så det ikke kjøpes dobbelt, og er det flere enn fem, beholdes de som er på.
+const krLik=o=>JSON.stringify([o.e,o.n,o.naar,o.dg,o.kl,o.luk,o.h,o.maks,o.hold,o.p]);
+function krBytt(s,g,n){for(const x of Array.isArray(s.autologg)?s.autologg:[])if(x[1]===g)x[1]=n;const R=s.kjopregel;if(!R||!has(R,g))return;R[n]=[...(has(R,n)?R[n]:[]),...R[g]].sort((a,b)=>!!a.av-!!b.av).filter((o,i,L)=>L.findIndex(x=>krLik(x)===krLik(o))===i).slice(0,KRMAKS);for(const o of R[n])o.d='';delete R[g]}
+// Reglene på pris. Et nytt navn på det samme spillet endrer ingenting. Blir to spill ett, slås de av, og står i Automatic til du slår dem på igjen.
+function krPrisBytt(s,g,n){
+  const to=has(s.apps||{},g)&&has(s.apps||{},n);for(const k of['selgved','kjopved']){const R=s[k];if(!R)continue;if(has(R,g)){if(!has(R,n)||R[n].av&&!R[g].av)R[n]=R[g];delete R[g]}if(to&&has(R,n))R[n].av=true}
+  if(s.autosist&&has(s.autosist,g)){s.autosist[n]=Math.max(s.autosist[n]||0,s.autosist[g]);delete s.autosist[g]}
+}
 const krSlett=(s,S)=>{if(!Array.isArray(s.autologg))return;s.autologg=s.autologg.filter(x=>!S.has(x[1]));if(!s.autologg.length)delete s.autologg};
 /* ---------- Neste gang, og forrige uke ---------- */
 // Dagen og klokkeslettet regelen kjøper neste gang.
