@@ -65,7 +65,7 @@ verdenStart('2026-01-02');a.equal(s.norge.verden.fra,D);
   rett.verdenStart(k3);a.equal(data.norge.verden.fra,k3);
 }
 const kopiert=JSON.parse(JSON.stringify(s)),ny=prøv(kopiert);ny.renskNorge(kopiert);ny.verdenStart('2027-01-01');
-a.ok(ny.skrevet());a.equal(kopiert.norge.verden.tid.length,366);a.deepEqual(ny.verdenTall(ny.verdenGrunn(D)).r,t.r);
+a.ok(!ny.skrevet());a.deepEqual(ny.verdenTall(ny.verdenGrunn(D)).r,t.r);
 s.norge.verden.snudd='feil';s.norge.verden.tid=[1,'x'];renskNorge(s);a.deepEqual(s.norge.verden,{fra:D,snudd:0});
 s.norge.verden.fra='2026-02-29';renskNorge(s);a.equal(s.norge.verden,undefined);a.equal(s.norge.sett,2000);
 // Slettes, skjules eller byttes et spill, står reisen og stemplene der de var.
@@ -77,7 +77,8 @@ s.norge.verden.fra='2026-02-29';renskNorge(s);a.equal(s.norge.verden,undefined);
   for(const x of Object.values(data.days))delete x.a.A;a.deepEqual(tall(),før);
   const q=prøv(data);q.renskNorge(data);q.verdenStart(d(3));a.deepEqual(data.norge.verden.tid,[220,220,220]);
   data.days[d(3)].a.Z=300;q.verdenStart(d(3));a.equal(q.verdenTall(q.verdenGrunn(d(3))).m,28400);
-  data.norge.verden.tid.push(9,9);prøv(data).verdenStart(d(3));a.equal(data.norge.verden.tid.length,3);
+  // MAYA ble lukket før dagen var ferdig, og åpnet igjen flere dager senere.
+  data.days[d(3)].a.Z=320;data.days[d(5)]={a:{Z:30}};prøv(data).verdenStart(d(9));a.deepEqual(data.norge.verden.tid,[220,220,320,0,30]);
 }
 s.days={};verdenStart(D);s.days[D]={mus:80,a:{A:90,B:30,'VS Code':60,X:30,C:30},akt:{a:[0,3600],b:[0,3600]},t:{C:{0:20,1:10}}};
 const h=verdenGrunn(D);a.equal(verdenTall(h).r.km,208);

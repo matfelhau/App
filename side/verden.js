@@ -64,11 +64,15 @@ let verdenFrosset=null;
 function verdenFrys(v,idag){
   const naa=Date.now(),f=verdenFrosset;if(f?.v===v&&f.idag===idag&&naa>=f.naa&&naa-f.naa<3e5)return;
   verdenFrosset={v,idag,naa};
-  const T=v.tid||=[],n=verdenNr(v,idag),skjult=nSkjult();if(T.length>n+1)T.length=n+1;
-  for(let i=Math.max(0,Math.min(T.length,n-1));i<=n;i++){
+  // Den siste lagrede dagen tas med, for MAYA kan ha vært lukket før den var regnet ferdig.
+  const T=v.tid||[],n=verdenNr(v,idag),skjult=nSkjult();let ny=false;
+  for(let i=Math.max(0,Math.min(T.length,n)-1);i<=n;i++){
     const k=pluss(v.fra,i),m=Math.ceil(verdenTid(k,store.days[k]||{},skjult)*100-1e-6)/100;
-    if(T[i]===undefined||m>T[i]){T[i]=m;dirty=true}
+    if(m>(T[i]||0))ny=true;T[i]=Math.max(T[i]||0,m);
   }
+  // Dager uten tid på slutten lagres ikke.
+  while(T.at(-1)===0)T.pop();
+  if(ny){v.tid=T;dirty=true}
 }
 function verdenGrunn(idag=key(Date.now())){
   if(veSpiller()||!verdenDato(idag))return null;
