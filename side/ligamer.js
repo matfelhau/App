@@ -34,10 +34,16 @@ function cupNavn(s,g,n){const c=s.cup;if(!c||!Array.isArray(c.L))return;const V=
 function cupTrekk(u,n){const ok=lgOk(false),A=rank(lgUkeSum(pluss(u,-7),ok)).filter(x=>x[1]>=1).map(x=>x[0]),M=new Map;for(let i=-28;i<0;i++)for(const[g,m]of Object.entries(store.days[pluss(u,i)]?.a||{}))if(ok(g))M.set(g,(M.get(g)||0)+m);const L=[...new Set([...A,...rank(M).filter(x=>x[1]>=1).map(x=>x[0])])];return L.length>=n?L.slice(0,n):L.length>=4?L.slice(0,4):[]}
 function cup(){
   const u=mandag(Date.now());let c=store.cup;if(c&&c.uke>=u)return c.uke>u?cupNy(u,c):c;
-  if(c?.L.length){const v=cupBane(c).at(-1).K[0].v;if(v&&minutter(v,c.uke,7)>=1)c.hist=[...c.hist,{u:c.uke,m:v}].slice(-104)}
-  return cupNy(u,c);
+  // Også ukene der siden ikke ble åpnet, får sin cup.
+  while(c&&c.uke<u){
+    const v=c.L.length&&cupBane(c).at(-1).K[0].v;if(v&&minutter(v,c.uke,7)>=1)c={...c,hist:[...c.hist,{u:c.uke,m:v}].slice(-104)};
+    c=cupLag(pluss(c.uke,7),c);
+  }
+  if(!c)return cupNy(u,c);
+  store.cup=c;if(loaded)save();return c;
 }
-function cupNy(u,c){const L=cupTrekk(u,c?.neste||c?.n||4);store.cup={uke:u,n:L.length===8?8:4,...(c&&(c.neste||c.n)===8&&L.length<8?{neste:8}:{}),L,hist:c?.hist||[]};if(loaded)save();return store.cup}
+function cupLag(u,c){const L=cupTrekk(u,c?.neste||c?.n||4);return{uke:u,n:L.length===8?8:4,...(c&&(c.neste||c.n)===8&&L.length<8?{neste:8}:{}),L,hist:c?.hist||[]}}
+function cupNy(u,c){store.cup=cupLag(u,c);if(loaded)save();return store.cup}
 // Rundene. Mest tid vinner, så den lengste økta, så den som var best trukket. Et spill som er borte, taper.
 function cupBane(c){
   const ok=lgOk(false),borte=n=>!n||has(store.apps,n)&&!ok(n),i=-until(c.uke),R=[];let par=CUPPAR[c.n].map(p=>p.map(j=>({n:c.L[j],s:j})));

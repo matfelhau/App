@@ -13,6 +13,7 @@ function eksempel(tilstand){
   const fra=mandag(Date.now());store.boss={id:'lag',fra,dager:0,lag,bytter:[],hist,liv:1400,igjen:868,sv:['musikk','kode'],topp:lag,fro:12,nr:1};
   const r=tom?null:{id:'lag',sv:halv?'kode':'musikk',lag,liv:1400,igjen:seier?0:halv?214:868,treff,hist};
   bossSist={s:store,u:fra,t:Date.now(),skjult:JSON.stringify([...skjulteNavn()]),r};
+  if(tilstand==='mange')for(let i=0;i<27;i++)hist.push({id:'lag',slag:null,u:'2027-01-04'});
   if(tilstand==='tom'){store.apps={};hist.length=0}
   if(tilstand==='spill')cur={n:lag[0],s:Date.now()};
   if(tilstand==='lag'){
@@ -35,6 +36,9 @@ function eksempel(tilstand){
       await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
       await p.locator('.fnr [data-id=boss]').first().click();
       await p.evaluate(()=>window.eksempel('ny'));a.equal(await p.locator('.ukbossliv b').innerText(),'510');
+      // Alle seirene kan vises, ikke bare de åtte siste
+      await p.evaluate(()=>window.eksempel('mange'));a.equal(await p.locator('.ukbosskort').count(),8);
+      await p.click('[data-do=bossalle]');a.equal(await p.locator('.ukbosskort').count(),30);await p.click('[data-do=bossalle]');a.equal(await p.locator('.ukbosskort').count(),8);
       for(const w of [1440,1400,1000,900,640,420]){
         await p.setViewportSize({width:w,height:w===420?1500:1330});
         for(const s of ['tom','venter','spill','vanlig','halv','seier','lag']){

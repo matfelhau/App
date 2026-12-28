@@ -45,7 +45,7 @@ function menyPlan(ikoner){
 // Stykkene hvert prosjekt var i arbeid mellom a og b. Opphold under fem minutter er samme stykke. id er den nyeste økta, a verktøyet den brukte, og A alle verktøyene som jobbet der.
 function aiPros(a,b){
   const P=new Map;for(let t=a;t<b;){const k=key(t),n=+from(pluss(k,1)),d=store.days[k],t0=+from(k);
-    for(const id in d?.akt||{}){const o=d.ak?.[id];if(!o||!Array.isArray(d.akt[id]))continue;for(let i=0;i+1<d.akt[id].length;i+=2){const s=Math.max(a,t0+d.akt[id][i]*1e3),e=Math.min(b,t0+d.akt[id][i+1]*1e3);if(e<=s)continue;const p=P.get(o[1])||{w:o[1],R:[],id,a:id[0],e:0,A:new Set};p.R.push(s,e);p.A.add(id[0]);if(o[3]>=p.e){p.e=o[3];p.id=id;p.a=id[0]}P.set(o[1],p)}}t=n}
+    for(const id in d?.akt||{}){const o=d.ak?.[id],w=aiS(o?.[1]);if(!o||!Array.isArray(d.akt[id]))continue;for(let i=0;i+1<d.akt[id].length;i+=2){const s=Math.max(a,t0+d.akt[id][i]*1e3),e=Math.min(b,t0+d.akt[id][i+1]*1e3);if(e<=s)continue;const p=P.get(w)||{w,R:[],id,a:id[0],e:0,A:new Set};p.R.push(s,e);p.A.add(id[0]);if(o[3]>=p.e){p.e=o[3];p.id=id;p.a=id[0]}P.set(w,p)}}t=n}
   for(const p of P.values()){p.R=loggSlaaI(p.R,3e5);p.m=0;for(let i=0;i+1<p.R.length;i+=2)p.m+=(p.R[i+1]-p.R[i])/6e4;p.sist=p.R.at(-1)}
   return[...P.values()].filter(p=>p.m>=1).sort((x,y)=>x.R[0]-y.R[0]);
 }

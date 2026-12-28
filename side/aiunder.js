@@ -10,10 +10,12 @@ function auDag(d){
   for(const id of H){
     const a=d.ak?.[id];if(!a)continue;let m=auRot(id);
     // Sjekkene Codex kjører selv, sier ikke hvem de hører til. De legges til økta i det samme prosjektet som var i gang da.
-    if(!m)m=Object.keys(ut.ak).filter(x=>x[0]==='x'&&ut.ak[x][1]===a[1]&&ut.ak[x][2]<=a[2]+6e4).sort((x,y)=>ut.ak[y][2]-ut.ak[x][2])[0]||Object.keys(ut.ak).find(x=>x[0]==='x'&&ut.ak[x][1]===a[1]);if(!m)continue;
+    if(!m)m=Object.keys(ut.ak).filter(x=>x[0]==='x'&&ut.ak[x][1]===a[1]&&ut.ak[x][2]<=a[2]+6e4).sort((x,y)=>ut.ak[y][2]-ut.ak[x][2])[0]||Object.keys(ut.ak).find(x=>x[0]==='x'&&ut.ak[x][1]===a[1]);
+    // Finnes ingen slik økt den dagen, står den som sin egen, så tiden og tokenene ikke blir borte.
+    if(!m){m=id;if(d.ai?.includes(id))ut.ai.push(id)}
     const g=ut.ak[m],t=d.akt?.[id],x=d.ax?.[id],j=d.aj?.[id];ut.ak[m]=g?[g[0],g[1],Math.min(g[2],a[2]),Math.max(g[3],a[3])]:[...a];
     if(t)ut.akt[m]=ut.akt[m]?loggSlaaI([...ut.akt[m],...t],1):t;
-    if(x){const y=ut.ax[m]||[0,0,0,0,0,0];ut.ax[m]=[y[0]+x[0],y[1]+x[1],y[2]+x[2],y[3]+x[3]+1,y[4]+x[4]+Math.round(aiMin(t||[])*60),y[5]+x[5]]}
+    if(x){const y=ut.ax[m]||[0,0,0,0,0,0];ut.ax[m]=[y[0]+x[0],y[1]+x[1],y[2]+x[2],y[3]+x[3]+(m===id?0:1),y[4]+x[4]+Math.round(aiMin(t||[])*60),y[5]+x[5]]}
     // Meldinger, turer og avbrutte svar er dine, ikke hjelperens.
     if(j){const y=ut.aj[m]||[[0,0,0,0,0,0,0,0],{},{}],pl=(A,B)=>{const o={...A};for(const k in B)o[k]=Array.isArray(B[k])?B[k].map((v,i)=>v+(o[k]?.[i]||0)):B[k]+(o[k]||0);return o};ut.aj[m]=[y[0].map((v,i)=>[0,4,5].includes(i)?v:v+j[0][i]),pl(y[1],j[1]),pl(y[2],j[2])]}
   }
