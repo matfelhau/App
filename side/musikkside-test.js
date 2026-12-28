@@ -1,5 +1,31 @@
 // Music og artistsiden: ei uke, en måned, år og alt, sjangrene, imens, den første uka, av, tom og ødelagt lagring. Kjør etter build.py: node side/musikkside-test.js
 const fs=require('fs'),les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),før=(t,s)=>t.slice(0,t.indexOf(s)),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,M=les('musokt-test.js'),HJELP=eval('`'+før(M.slice(M.indexOf('const S=(n')),'await Promise.all([')+'`');
+// #57: Kjør de samme funksjonene som Music, artistsiden og AI på en liten, lokal tidslinje.
+{
+  const assert=require('node:assert/strict'),del=(fil,a,b)=>{const t=les(fil),i=t.indexOf(a),j=t.indexOf(b,i);assert(i>=0&&j>i);return t.slice(i,j)};
+  const kode=del('logg.js','function loggSlaaI','// Øktene i Claude')+del('musai.js','const maKutt=','/* ---------- På fanen')+del('musikkside.js','/* ---------- Hva du gjorde imens','/* ---------- Byggeklosser');
+  const lag=new Function('store','key','from','dayAt','lyDag','catOf','add','saving',kode+';return {msImens,maSpill,maRegn}');
+  for(const dato of ['2026-03-29','2026-10-25','2026-12-31']){
+    const datoFor=k=>{const d=new Date(dato+'T00:00:00');d.setDate(d.getDate()-k);return d},key=t=>new Date(t).toDateString(),fra=k=>new Date(k),dag=key(datoFor(0)),neste=key(datoFor(-1)),t=+new Date(dato+'T12:00:00')/1e3;
+    const sang=(s,m)=>({k:dag,s,e:s+m,m,i:0}),spill=(s,e,n='A',b=[])=>({s:s*1000,e:e*1000,m:(e-s)/60,n,b}),D={},store={days:{[dag]:D,[neste]:{}},lytt:[['Song','Artist']],sess:[]};
+    const sjekk=(navn,P,S,fasit)=>{store.sess=S;const {msImens,maSpill,maRegn}=lag(store,key,fra,datoFor,k=>k===dag?P:[],()=> 'Spill',L=>L.reduce((a,b)=>a+b,0)),v=msImens(P);
+      assert.deepEqual([v.spill,v.kode,v.annet],fasit,navn);assert.equal(v.spill,maSpill(0,0).sek,navn);assert.equal(v.kode,maRegn(0,0).sek,navn);assert.equal(v.spill+v.kode+v.annet,P.reduce((s,x)=>s+x.m,0));return v};
+    sjekk('tom',[],[],[0,0,0]);
+    sjekk('to delvise sanger',[sang(t-150,200),sang(t+500,200)],[spill(t,t+600)],[150,0,250]);
+    sjekk('pause',[sang(t,200)],[spill(t,t+200,'A',[[(t+30)*1000,(t+110)*1000]])],[120,0,80]);
+    const v=sjekk('spill overlapper',[sang(t,200)],[spill(t,t+120),spill(t+60,t+180,'B')],[180,0,20]);assert.equal(v.G.get('A'),120);assert.equal(v.G.get('B'),60);
+    const mid=+datoFor(-1)/1e3;sjekk('midnatt',[sang(mid-90,200)],[spill(mid+100,mid+200)],[10,0,190]);
+    const s=t-(+datoFor(0))/1e3;D.akt={c1:[s,s+180]};D.ak={c1:['c','Test',t*1000,(t+180)*1000]};
+    sjekk('spill foran kode',[sang(t-100,400)],[spill(t,t+120)],[120,180,100]);
+    store.days[neste]={akt:{c2:[0,20]},ak:{c2:['c','Test',mid*1000,(mid+20)*1000]}};
+    sjekk('kode neste dag',[sang(mid-80,200)],[],[0,80,120]);
+    const P=[sang(t,200)],S=spill(t,t+200);store.sess=[S];
+    const f=lag(store,key,fra,datoFor,()=>P,()=> 'Spill',L=>L.reduce((a,b)=>a+b,0)).msImens;
+    const først=f(P);assert.equal(f(P.slice()),først);S.b.push([t*1000,(t+30)*1000]);assert.equal(f(P).spill,170);
+    S.b[0][1]+=10000;assert.equal(f(P).spill,160);
+  }
+  console.log('ok   #57 musikk fordelt på spill, kode og resten');
+}
 const kode=før(les('nyere-test.js'),'await Promise.all([').replace('(async()=>{const b','const b').replace('time:NU','time:d.__nu||NU').replace('{__own:1,','{__own:1,...(d.__F||{}),')+HJELP+`
 const AR=['Low Harbour','Glass Orchard','Velvet Antenna','The Copper Lanterns','Tin Planets','Nora Vale','Marble Fox','Slow Meridian','Kite & <b>Season</b>'],SJ=['alternative rock','indie folk','synth-pop','indie folk','synth-pop','singer-songwriter','alternative rock','electronic'],SANG=['Salt and Timber','Clear Fruit','Signal Bloom','Lamplighter','Clockwork Moon'];
 // Hver artist har fem sanger. Vekten flytter seg gjennom året, så sjangrene og plassene endrer seg.
