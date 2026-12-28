@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:32:47Z",
+ "updated": "2026-12-28T18:33:53Z",
  "teams": [
   {
    "id": "development",
@@ -421,9 +421,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "League and graph fixes are ready for review",
-   "updated": "2026-12-28T18:02:40Z",
+   "doing": "Game numbers for the big stats page are ready",
+   "updated": "2026-12-28T18:33:52Z",
    "log": [
+    [
+     "waiting",
+     "League and graph fixes are ready for review",
+     "2026-12-28T18:02:40Z"
+    ],
     [
      "working",
      "Fixing small mistakes in League and Your graphs",
@@ -468,11 +473,6 @@
      "waiting",
      "Library cleanup is ready and waiting for a check",
      "2026-12-28T15:39:37Z"
-    ],
-    [
-     "working",
-     "Showing the end date on very long sessions",
-     "2026-12-28T14:51:28Z"
     ]
    ]
   },
