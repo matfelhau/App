@@ -40,8 +40,8 @@ async function hentAlbum(q){
 }
 // Linjen under overskriften når sanglisten mangler. Siden som er åpen, går foran i køen.
 function albStatus(a,al){
-  const k=albKey(a,al),x=ALBUM.get(k),ar=sjNokkel(a);if(x)return'MAYA didn’t find the full list for this one';if(!own||demo||!lyPaa())return'';
-  if(!artId(ar))return sjTrengs(ar,Date.now())?'The full list comes when MAYA has looked up the artist':'MAYA didn’t find the full list for this one';
+  const k=albKey(a,al),x=ALBUM.get(k),ar=sjNokkel(a);if(x||!own||demo||!lyPaa())return'';
+  if(!artId(ar))return sjTrengs(ar,Date.now())?'The full list comes when MAYA has looked up the artist':'';
   if(albFeil===k)return'MusicBrainz didn’t answer. MAYA tries again later';const i=ALBKO.findIndex(q=>albKey(...q)===k);if(i>0)ALBKO.unshift(...ALBKO.splice(i,1));if(!albGang&&i<0&&!ALBUM.has(k))queueMicrotask(()=>{albVekk();hentAlbum([a,al])});return'Finding the full list';
 }
 /* ---------- Det store bildet av artisten ---------- */
