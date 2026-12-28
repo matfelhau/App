@@ -18,7 +18,7 @@ function hiKalender(D,valgt){
   const[y,m]=hiKal.split('-'),s=new Date(+y,m-1,1),n=new Date(+y,+m,0).getDate(),S=new Set(D),pil=(d,t,av)=>`<button class="kpl" data-do="himnd" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
   return`<div class="kal" role="dialog" aria-label="Choose a day"><div class="kat"><b>${fmt(s,{month:'long',year:'numeric'})}</b>${pil(-1,'Month before',hiKal<=D[0].slice(0,7))}${pil(1,'Month after',hiKal>=D.at(-1).slice(0,7))}</div><div class="kag">${WD.map(d=>`<span>${d.slice(0,2)}</span>`).join('')}${'<i></i>'.repeat((s.getDay()+6)%7)}${Array.from({length:n},(_,i)=>{const k=`${hiKal}-${p2(i+1)}`;return`<button data-do="higaa" data-id="${k}" ${S.has(k)?'':'disabled'} aria-pressed="${k===valgt}">${i+1}</button>`}).join('')}</div></div>`;
 }
-const hiFelt=()=>`<label class="sfl">${ic('search')}<input class="in" id="hiq" type="search" value="${esc(hiQ)}" placeholder="Search all your music" aria-label="Search all your music" autocomplete="off" maxlength="60"></label>`;
+const hiFelt=()=>`<label class="sfl">${ic('search')}<input class="in" id="hiq" type="search" value="${esc(hiQ)}" placeholder="Search your music" aria-label="Search all your music" autocomplete="off" maxlength="60"></label>`;
 function hiRad(r){const x=r.x;return`<li><span class="hit">${klok(x.s*1e3)}</span>${omsl(x.a,x.al)}<div>${sangL(x)}<small>${artLenke(x.a)}</small></div>${r.n>1?`<span class="hix" data-tip="${r.n} times in a row">×${r.n}</span>`:''}</li>`}
 function hiStund(U,s,k,enkel){
   const F=hiFull(s.L),A=hiMest(F),id=k+'|'+Math.round(s.a),apen=hiAapen.has(id)?hiAapen.get(id):enkel,R=hiRader([...F].reverse()),alt=hiAlt.has(id)||R.length<=HIVIS+3,naa=!until(k)&&Date.now()/1e3-s.e<90,slutt=new Date(s.e*1e3);
