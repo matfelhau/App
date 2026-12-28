@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:58:03Z",
+ "updated": "2026-12-28T23:05:13Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.141.0 on Windows",
-   "updated": "2026-12-28T22:58:02Z",
+   "status": "idle",
+   "doing": "Approved 0.141.0",
+   "updated": "2026-12-28T23:05:12Z",
    "version": "0.141.0",
    "log": [
+    [
+     "working",
+     "Testing 0.141.0 on Windows",
+     "2026-12-28T22:58:02Z"
+    ],
     [
      "working",
      "Testing 0.141.0 and the new page for each game",
@@ -175,11 +180,6 @@
      "working",
      "Trying 0.137.0 on Windows, with the fix for a page that froze",
      "2026-12-28T21:13:59Z"
-    ],
-    [
-     "working",
-     "Trying 0.135.0 on Windows",
-     "2026-12-28T21:04:04Z"
     ]
    ]
   },
