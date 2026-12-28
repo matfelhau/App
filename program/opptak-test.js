@@ -56,6 +56,8 @@ const ny=()=>{o=require('./src/opptak.js')(dep);if(!wgc)o._.sett({kilde})};
   await valg({sek:30,okt:false});await start();ok('tar opp igjen',await tar(),[st,await L('opptaklogg')]);ok('ingen hel økt av seg selv',st.tar.okt===0);await vent(6e3);await W('opptakokt','1');ok('økt startet for hånd',await til(()=>st.tar?.okt>0,2e3));await vent(13e3);await W('opptakokt','0');ok('og stoppet',await til(()=>st.tar?.okt===0,2e3));
   // MAYA avslutter midt i: økten lages ferdig neste gang
   const før=(await liste()).filter(x=>x.type==='okt').length;await o.slutt();ok('ved avslutning blir bitene liggende',arb().length===1&&(await liste()).filter(x=>x.type==='okt').length===før,arb());P?.kill();await vent(500);
+  // Her prøves bare den gamle økten. At opptaket fortsetter etter en omstart, prøves i del 8.
+  fs.rmSync(path.join(DIR,'opptak/fortsett.json'),{force:true});
   o=require('./src/opptak.js')(dep);if(!wgc)o._.sett({kilde});await valg({});ok('neste gang lages økten ferdig',await til(async()=>(await liste()).filter(x=>x.type==='okt').length===før+1&&!arb().length&&!st.lagrer,4e4),[await liste(),arb(),await L('opptaklogg')]);
   }if(DEL.includes('3')){
   // Full disk
