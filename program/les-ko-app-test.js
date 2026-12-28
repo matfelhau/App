@@ -11,7 +11,7 @@ const start=async()=>{const a=await _electron.launch({executablePath:__dirname+'
   const les=x=>p.evaluate(x=>claude.use('desktop').then(d=>d.fs.readFile(x)),x),skriv=(x,t)=>p.evaluate(([x,t])=>claude.use('desktop').then(d=>d.fs.writeFile(x,t,'utf8')).then(()=>'ok',e=>e.message),[x,t]);return{a,p,les,skriv,st:async()=>JSON.parse(await les('jobber:'))}};
 const logg=()=>{try{return fs.readFileSync(D+'/opptak/logg.txt','utf8').split('\n')}catch{return[]}},lest=()=>logg().map(l=>/ read (kotest\d\d):/.exec(l)?.[1]).filter(Boolean);
 // Prosessene som leser: FFmpeg, og MAYA som leser. Prioriteten og prosessortiden deres.
-const prosesser=()=>win32?JSON.parse('['+execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',"$r=@(Get-CimInstance Win32_Process | ? { $_.Name -eq 'ffmpeg.exe' -or ($_.CommandLine -like '*createInterface*') }); ($r | % { [pscustomobject]@{n=$_.Name;p=$_.Priority;t=($_.KernelModeTime+$_.UserModeTime)/1e7;id=$_.ProcessId} | ConvertTo-Json -Compress }) -join ','"],{encoding:'utf8'}).trim()+']')
+const prosesser=()=>win32?JSON.parse('['+execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',"$r=@(Get-CimInstance Win32_Process | ? { $_.Name -eq 'ffmpeg.exe' -or ($_.Name -eq 'electron.exe' -and $_.CommandLine -like '*createInterface*') }); ($r | % { [pscustomobject]@{n=$_.Name;p=$_.Priority;t=($_.KernelModeTime+$_.UserModeTime)/1e7;id=$_.ProcessId} | ConvertTo-Json -Compress }) -join ','"],{encoding:'utf8'}).trim()+']')
   :execFileSync('ps',['-eo','pid,ni,times,args'],{encoding:'utf8'}).split('\n').filter(l=>(l.includes(H)&&/ffmpeg/.test(l)||/createInterface/.test(l))&&!/ps -eo/.test(l)).map(l=>{const m=/^\s*(\d+)\s+(-?\d+)\s+(\d+)/.exec(l);return{id:+m[1],p:+m[2],t:+m[3],n:/ffmpeg/.test(l)?'ffmpeg':'leser'}});
 (async()=>{
   let s=await start();ok('køen er i gang',await til(()=>lest().length>=2,win32?4e5:9e4),logg().slice(-9));
@@ -26,7 +26,9 @@ const prosesser=()=>win32?JSON.parse('['+execFileSync('powershell.exe',['-NoProf
   const uten=nr(N-2);fs.rmSync(path.join(M,uten+'.mp4'));
   // MAYA lukkes midt i, og en gang til dør den
   await til(()=>lest().length>=14,2e5);await til(async()=>(await s.st()).na);await Promise.race([s.a.close(),vent(15e3)]);await vent(800);ok('lukkes MAYA, stopper lesingen',!prosesser().length,prosesser());
-  s=await start();await til(()=>lest().length>=22,3e5);const pid=s.a.process().pid;try{win32?execFileSync('taskkill',['/F','/PID',String(pid)],{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}ok('dør MAYA, stopper lesingen av seg selv',await til(()=>!prosesser().length,2e4,500),prosesser());
+  s=await start();await til(()=>lest().length>=22,3e5);
+  // Playwright starter gjennom cmd på Windows, så nummeret hentes fra MAYA selv. Bare den prosessen drepes, ikke leseren.
+  const pid=await s.a.evaluate(()=>process.pid);try{win32?execFileSync('taskkill',['/F','/PID',String(pid)],{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}ok('dør MAYA, stopper lesingen av seg selv',await til(()=>!prosesser().length,2e4,500),prosesser());
   s=await start();const ferdig=await til(async()=>{const j=await s.st();return!j.na&&j.venter===j.feilet&&lest().length>=N-3},8e5,1e3);ok('køen blir ferdig, og bare den ødelagte står igjen',ferdig&&(await s.st()).feilet===1,[await s.st(),logg().slice(-6)]);
   const G=lest(),skal=L.map(x=>x.id).filter(id=>![na,uten,nr(6)].includes(id)).sort();ok('hvert opptak er lest nøyaktig én gang',G.length===new Set(G).size&&[...G].filter(x=>x!==na).sort().join()===skal.join(),[G.length,G.filter((x,i)=>G.indexOf(x)!==i),skal.filter(x=>!G.includes(x))]);
   const A=JSON.parse(await s.les('lestalt:')).funn;ok('143 står i alle, også i 4K og HDR, og er sikkert',skal.every(id=>A[id]?.e.length===1&&A[id].e[0].v===143&&A[id].e[0].sikker),skal.filter(id=>!(A[id]?.e.length===1&&A[id].e[0].sikker)).map(id=>[id,A[id]?.e]));ok('det slettede ga ingen tall',!A[na]||G.includes(na),A[na]);
