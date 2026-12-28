@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:53:11Z",
+ "updated": "2026-12-28T21:57:16Z",
  "teams": [
   {
    "id": "development",
@@ -245,10 +245,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "idle",
-   "doing": "List of numbers per game is finished",
-   "updated": "2026-12-28T21:35:47Z",
+   "status": "working",
+   "doing": "Looking up endgame modes in Honkai: Star Rail",
+   "updated": "2026-12-28T21:57:15Z",
    "log": [
+    [
+     "idle",
+     "List of numbers per game is finished",
+     "2026-12-28T21:35:47Z"
+    ],
     [
      "working",
      "Finding which numbers each game can give",
@@ -293,11 +298,6 @@
      "working",
      "Tidying up the project files",
      "2026-12-28T09:51:58Z"
-    ],
-    [
-     "working",
-     "Checking that nothing private is in the public repository",
-     "2026-12-28T09:51:24Z"
     ]
    ]
   },
