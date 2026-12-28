@@ -1,0 +1,12 @@
+name: logg
+on: {push: {branches: [prov/logg]}}
+jobs:
+  a:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node skriv.js
+      - shell: pwsh
+        run: |
+          npm i --no-audit --no-fund --prefix cx @openai/codex@0.180.0
+          node codex.js
