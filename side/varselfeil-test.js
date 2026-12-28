@@ -16,6 +16,22 @@ const dg=a=>({a,h:Array(24).fill(0),ai:[]}),BARE={m:false,w:true},BEGGE={m:true,
   p.trykk=async id=>{await p.evaluate(id=>MAYAKALL('melding',id),id);await p.clock.runFor(400)};
   p.data=()=>p.i(async()=>{await save();return JSON.stringify(store)});return p};
  const K=[];
+ // Sletting mens kortet venter. En feil med lagringen hører ikke til spillet.
+ K.push(async()=>{
+  const p=await mk({varsel:{kort:BARE,okt:{m:false,w:false},feil:BARE}});
+  await p.min(2,'Alfa');
+  const vent=()=>p.i(()=>[...vVent.keys()]);
+  await p.i(()=>{varsle('kort',{id:'rammeAlfa',n:'Alfa',T:'Alfa reached gold'});varsle('feil',{id:'testfeil',T:'Could not save'});oktNytt.set('Alfa',{T:'Gold',at:Date.now()})});
+  ok('kort og feil står i kø', (await vent()).includes('rammeAlfa')&&(await vent()).includes('testfeil'),await vent());
+  await p.i(async()=>{const før=save;try{save=async()=>false;await DO.wipeyes()}finally{save=før}});
+  ok('låst fil: kortet venter fortsatt',(await vent()).includes('rammeAlfa'));
+  await p.i(async()=>{await DO.wipeyes();await saving});
+  ok('slett alt: gamle spill er ute av begge køene',!(await vent()).includes('rammeAlfa')&&await p.i(()=>!oktNytt.has('Alfa')&&!Object.keys(store.days).length),await vent());
+  ok('feilen venter fortsatt',(await vent()).includes('testfeil'));
+  await p.min(1);
+  const W=await p.win();
+  ok('tilbake i Windows: bare feilen',W.some(t=>t.includes('Could not save'))&&!W.some(t=>t.includes('Alfa reached gold')),W)
+ });
  // Fire varsler venter mens et spill går. Etterpå kommer de ett om gangen.
  K.push(async()=>{const p=await mk({varsel:{torn:BARE}});await p.min(2,'Alfa');await p.i(()=>{for(let i=0;i<4;i++)varsle('torn',{id:'torn-x-'+i,T:'Four '+i})});await p.min(2,'Alfa');const N=[];for(let i=0;i<110;i++){await p.clock.runFor(1e3);if(i%5===4)await p.send({k:'t',n:'explorer',p:'C:\\Windows\\explorer.exe',d:'',t:'',i:0});N.push((await p.win()).filter(t=>/Four/.test(t)).length)}const T=[1,2,3,4].map(n=>N.findIndex(x=>x>=n));ok('fire som ventet: ett om gangen, aldri to innen syv sekunder',N.at(-1)===4&&T.every((t,i)=>!i||t-T[i-1]>=7),T.join()+' '+N.at(-1))});
  // To beskjeder på likt, og hva et trykk åpner.
