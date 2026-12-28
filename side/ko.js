@@ -44,6 +44,7 @@ function koSteg(i,d){const n=store.ko[i],N=koSynlige(i),a=N.indexOf(n),b=a+d;if(
 const koTilstand=x=>x.min<1?'Not started':x.sist&&Date.now()-x.sist<14*864e5?`Playing, ${x.min<600?dur(x.min):heleTimer(x.min)}`:'Paused';
 const koUnder=x=>{const L=lengdeFor(x);if(L){const g=igjenFor(x);return g>0?igjenT(g):'Past the usual length'}return koTilstand(x)};
 function koside(){
+  if(koVis==='live'){VIST=new Map;return['Games','Who is live, and when they usually stream',spillFaner(),stSide()]}
   if(koVis!=='liste'){hentGratis();hentSlipp();VIST=new Map;return['Games',koVis==='aar'?`Your ${planAar()}: one main game for each month`:'What to play now, and what is coming',spillFaner(),koVis==='aar'?aarSide():kalSide()]}
   koTid();if(gaaPaa){VIST=new Map;const g=gaaFelt();if(g)return['Games','What to play now, and what is coming',spillFaner(),g]}
   hentEide();const B=bibliotek(),SK=skjulteNavn(),skjult=x=>navnene(x).some(n=>SK.has(n)),A=(store.ko||[]).map((n,i)=>({...medNavn(n,B),ki:i,kn:n,q:koQ(n),l:koErL(n)})).filter(x=>!skjult(x)),K=A.filter(x=>!x.l),L=A.filter(x=>x.l),F=synligFerdig().length,Q=koer(),timer=store.kosort==='timer',linje=store.kosort==='linje';VIST=new Map(A.map(x=>[x.id,x]));hentVare(A);

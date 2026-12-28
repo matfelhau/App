@@ -66,7 +66,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js'].some(n=>next.files[n]!==bundle.files[n]);
+  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js'].some(n=>next.files[n]!==bundle.files[n]);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
@@ -671,6 +671,7 @@ while($true){
     if(p==='hopp:')return hopp(String(d));
     if(String(p).startsWith('bilde:')){const n=p.slice(6),m=/^data:image\/png;base64,([\w+/]+=*)$/.exec(d);if(!m||d.length>2e7||!/^[^\\/:*?"<>|\x00-\x1f]{1,80}$/.test(n))throw Error('EPERM: images only');const f=path.join(ned(),`Card ${n}.png`);fs.writeFileSync(f,Buffer.from(m[1],'base64'));shell.showItemInFolder(f);return true}
     if(opptak&&Object.hasOwn(opptak.SKRIV,p))return opptak.SKRIV[p](String(d));
+    if(twitch&&Object.hasOwn(twitch.SKRIV,p))return twitch.SKRIV[p](String(d));
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='tekst:'){if(!Object.hasOwn(STR,d))throw Error('EPERM: unknown size');state.tekst=d;saveState();storrelse();return true}
     if(p==='omslagkopi:')return lagreOmslag(String(d));
@@ -696,10 +697,15 @@ while($true){
   const aichat=last('aichat.js',{http:require('http'),logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   const prosjekt=last('prosjekt.js',{spiller:()=>spiller,versjon:String(bundle.v||''),navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
   const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
+  let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
+    twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas:{kan:()=>safeStorage.isEncryptionAvailable(),lukk:t=>safeStorage.encryptString(t),aapne:b=>safeStorage.decryptString(b)},hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
+      liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
+  const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   const api={
     ready(){if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),check,apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
-    read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
+    read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():lesTwitch(String(p))?lesTwitch(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
         const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');

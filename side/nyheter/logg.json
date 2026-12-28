@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.97.0",
+  "n": [
+   "See how much is left of your week in Claude and Codex, at the top of the AI page. MAYA can tell you when only 20% is left",
+   "Sessions on the AI page open at once. MAYA reads them in the background while you are not playing",
+   "History under Music shows one day at a time, split into the times you listened. Open one to see the songs, or search in everything you have heard",
+   "Follow streamers on Twitch, like xQc, Caedrel and Thebausffs: a row on Overview, a list under Up next, and a notification when they start. Connect it in Settings, Streamers",
+   "Click a Torn notification to open the page, and get told when your booster or medical cooldown is over",
+   "MAYA starts saving more for the summary of 2027: clips and screenshots per game, what your games had when the year began, and how you use MAYA. Only numbers and names, never what you search for"
+  ],
+  "r": [
+   "Covers and song lists are found for more albums, also songs from special editions",
+   "The artist page shows one place at the top, and the explaining lines on the Music pages are gone",
+   "The same song in Spotify and TIDAL is now kept apart, so deleting one keeps the other",
+   "Downloaded and uploaded data is no longer rounded for each reading, so the total for the day is right"
+  ],
+  "d": "2026-12-28T01:51Z"
+ },
+ {
   "v": "0.95.0",
   "n": [
    "New session, Continue and Open now happen inside MAYA, for both Claude Code and Codex. No black window. You can still choose a window yourself",
