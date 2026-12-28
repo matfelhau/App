@@ -56,7 +56,7 @@ function pdHelg(a,e){
 // Tiden i andre programmer den siste halvtimen før og den første etter hver økt, lagt sammen. Bare økter fra dagen stykkene begynte å bli lagret.
 let pdMinne=['',null];
 function pdRundt(){
-  const F=Object.keys(store.days).filter(k=>store.days[k].f).sort()[0],id=[F,store.sess.length,key(Date.now()),new Date().getHours(),JSON.stringify(store.skjulte||[]),Object.keys(store.apps).length].join('|');if(pdMinne[0]===id)return pdMinne[1];const G=new Map;if(F)for(const x of store.sess){
+  const F=Object.keys(store.days).filter(k=>store.days[k].f).sort()[0],id=[F,store.sess.length,key(Date.now()),new Date().getHours(),JSON.stringify(store.skjulte||[]),Object.keys(store.apps).map(n=>catOf(n)).join()].join('|');if(pdMinne[0]===id)return pdMinne[1];const G=new Map;if(F)for(const x of store.sess){
     if(x.s<+from(F)||catOf(x.n)!=='Spill')continue;const g=G.get(x.n)||G.set(x.n,{n:x.n,a:0,F:new Map,E:new Map}).get(x.n);g.a++;
     for(const[M,a,b]of[[g.F,x.s-PDRUNDT*1e3,x.s],[g.E,x.e,Math.min(Date.now(),x.e+PDRUNDT*1e3)]])for(const k of new Set([key(a),key(b)])){const T=+from(k),D=store.days[k]?.f||{};for(const n in D){if(n===x.n||catOf(n)===HIDE)continue;let s=0;const L=D[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(b,T+L[i+1]*1e3)-Math.max(a,T+L[i]*1e3));if(s>0)M.set(n,(M.get(n)||0)+s/6e4)}}}
   const SK=skjulteNavn(),R=[...G.values()].filter(g=>!SK.has(likt(g.n))).sort((x,y)=>y.a-x.a);pdMinne=[id,R];return R;

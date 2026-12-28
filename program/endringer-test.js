@@ -1,0 +1,17 @@
+// Prøver src/endringer.js mot ekte git i en midlertidig mappe. Bruk: node endringer-test.js
+const fs=require('fs'),path=require('path'),os=require('os'),{spawn,execFileSync}=require('child_process'),win32=process.platform==='win32';
+let n=0,feil=0;const ok=(t,c,x='')=>{c?n++:feil++;console.log((c?'ok   ':'FAIL ')+t,c?'':JSON.stringify(x))},H=fs.mkdtempSync(path.join(os.tmpdir(),'endringer-')),ENV={...process.env,GIT_CONFIG_GLOBAL:path.join(H,'tom'),GIT_CONFIG_NOSYSTEM:'1',GIT_AUTHOR_NAME:'a',GIT_AUTHOR_EMAIL:'a@b',GIT_COMMITTER_NAME:'a',GIT_COMMITTER_EMAIL:'a@b'};
+const g=(m,...a)=>execFileSync('git',a,{cwd:m,env:ENV,stdio:['ignore','pipe','ignore']}).toString(),mappe=(...p)=>{const m=path.join(H,...p);fs.mkdirSync(m,{recursive:true});return m},lagre=(m,t,nr)=>{const f=path.join(m,'fil.txt');fs.appendFileSync(f,t);g(m,'add','.');execFileSync('git',['commit','-qm',t],{cwd:m,env:{...ENV,GIT_COMMITTER_DATE:`${17e8+nr} +0000`}})};
+const finnProgram=p=>(process.env.PATH||'').split(path.delimiter).find(m=>fs.existsSync(path.join(m,win32?p+'.exe':p)))||'',M={},id=k=>'c'+String(k).padStart(12,'0');let spill='',har=true;
+const E=require('./src/endringer.js')({path,spawn,DIR:H,win32,finnProgram:p=>har?finnProgram(p):'',tekst:(s,l)=>String(s).replace(/[\x00-\x1f]/g,'').slice(0,l),spiller:()=>spill,erMappe:m=>{try{return fs.statSync(m).isDirectory()}catch{return false}},mappeTil:async i=>M[i]||''}).LES['aiendringer:'],les=async k=>JSON.parse(await E(id(k)));
+(async()=>{
+  M[id(1)]=mappe('en');g(M[id(1)],'init','-q');let r=await les(1);ok('i git, men ingenting lagret',r.st==='ok'&&!r.L.length,r);
+  M[id(2)]=mappe('to');g(M[id(2)],'init','-q');for(let i=0;i<25;i++)lagre(M[id(2)],i===24?'Fix "quotes" <b>and</b> $(tegn)':'Nr '+i,i);r=await les(2);ok('de tjue siste, nyeste først',r.L.length===20&&r.L[0][2]==='Fix "quotes" <b>and</b> $(tegn)'&&r.L[1][2]==='Nr 23'&&r.L[0][1]===(17e8+24)*1e3&&/^[0-9a-f]{4,16}$/.test(r.L[0][0]),r);
+  M[id(3)]=mappe('uten');r=await les(3);ok('ikke i git',r.st==='uten',r);M[id(4)]=path.join(H,'borte');r=await les(4);ok('mappen er borte',r.st==='flyttet',r);r=await les(9);ok('ukjent økt',r.st==='flyttet',r);
+  // En mappe inni et større lager viser bare sine egne endringer.
+  const u=mappe('to','under');M[id(5)]=u;lagre(u,'Bare her',99);r=await les(5);ok('bare endringene i mappen',r.L.length===1&&r.L[0][2]==='Bare her',r);
+  // Innstillinger i prosjektet får aldri starte et program.
+  const v=mappe('vond'),spor=path.join(H,'startet'),s=path.join(H,'ond.sh');fs.writeFileSync(s,`#!/bin/sh\ntouch "${spor}"\n`,{mode:0o755});g(v,'init','-q');lagre(v,'En',1);for(const[k,x]of[['log.showSignature','true'],['gpg.program',s],['core.pager',s],['pager.log',s],['core.fsmonitor',s],['diff.external',s],['core.sshCommand',s],['alias.log','!'+s]])g(v,'config',k,x);M[id(6)]=v;r=await les(6);ok('leser likevel',r.L[0]?.[2]==='En',r);ok('ingenting er startet',!fs.existsSync(spor));
+  ok('ingenting i mappen er endret',g(v,'status','--porcelain')===''||fs.existsSync(spor));
+  spill='x';ok('aldri mens et spill er åpent',await E(id(2)).then(()=>false,e=>/EBUSY/.test(e.message)));spill='';ok('bare gyldige id-er',await E('../../x').then(()=>false,e=>/EINVAL/.test(e.message)));har=false;M[id(7)]=M[id(2)];r=await les(7);ok('git er ikke installert',r.st==='uten',r);
+  fs.rmSync(H,{recursive:true,force:true});console.log(`${n} ok, ${feil} feil`);process.exit(feil?1:0)})();

@@ -1,13 +1,36 @@
 [
  {
+  "v": "0.104.0",
+  "d": "2026-12-28T06:12Z",
+  "n": [
+   "Tidier cards on Gacha: every row looks the same, and a small icon and a time show where the energy comes from",
+   "Star Rail fills in more by itself from your recordings: dailies, battle pass, monthly card, and stars from the challenges",
+   "The page you came from stands in front of the name, like Library / Honkai: Star Rail. Press it to go back",
+   "Cards has your programs too, a Road with every rank on the way, and an Album to put your cards in",
+   "See the page as it was: pick a day in History on a game's page, and everything shows how it was then",
+   "About on a game's page: pictures, who made it, and games of yours that are like it",
+   "Each project in AI has its own page: what is happening now, the latest changes, ideas Claude and Codex have written, issues, and time"
+  ],
+  "r": [
+   "MAYA has its new icon in the list of programs too",
+   "The types in the list of programs are equally wide, so the arrows line up",
+   "Names and times in the map of your programs no longer lie on top of each other",
+   "Star Rail gets its real icon when the game is not on this PC",
+   "Dailies in Genshin Impact and Star Rail are ticked off when your recording shows they are done",
+   "A name with long choices under it keeps its place at the top of the page"
+  ]
+ },
+ {
   "v": "0.103.0",
-  "d": "2026-12-28T05:36Z",
+  "d": "2026-12-28T06:02Z",
   "n": [
    "The picture you choose for an artist fills the top of the page, and you can move it until it sits right",
    "Remove a project from MAYA, or move its folder to the recycle bin: press the three dots on the project. You see the whole path, the size and what is only in that folder before anything happens",
    "A new field for writing in AI sessions, where the buttons stay in place. If the session is open in Codex, your message goes to that same session instead of a copy"
   ],
   "r": [
+   "The loading circles on the AI page turn evenly. They used to start again every time the page was updated",
+   "You can read all of what each of the MAYA teams is doing, on two lines when it is long",
    "The game's place and All time stand on one line on each game's page, also with a long name",
    "A long name on a clip ends with dots, and the icon stays next to it",
    "The title over the graph in Time and stats no longer breaks into four lines",

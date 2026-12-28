@@ -1,6 +1,6 @@
 /* AI som egen side: hvem som jobber nå, prosjektene, tiden og året. Settes inn foran start.js av build.py. Tiden og prosjektene regnes ut i pcai.js. */
 // AINAA er svaret fra core.js (ainaa:): {st:'ok'|'logg', L:[{id, tit, s, e, status, hvorfor, state, lever, naa:[verktøy, fil], ferdig, ny, A: agentene, tok, filer, siste}]}. Det ligger bare i minnet, og titlene vises bare her.
-const AIFANER={ainaa:['Now','radio'],aisak:['Issues','git-branch'],aipro:['Projects','folder'],aitid:['Time','trending-up'],aiaar:['Your year','sparkles']};
+const AIFANER={ainaa:['Now','radio'],aisak:['Issues','git-branch'],aipro:['Projects','folder'],aiide:['Ideas','lightbulb'],aitid:['Time','trending-up'],aiaar:['Your year','sparkles']};
 let aiFane='ainaa',AINAA=null,aiFeil=false,aiHenter=false,aiSpurt=0,aiFlere=new Set,aiSok='',aiSort='sist',aiGraf='pro';
 const aiHer=()=>{const m=/^#ai\/([cx][0-9a-f]{12})$/.exec(location.hash);return m?.[1]||''};
 const aiW2=id=>{if(nyW.has(id))return nyW.get(id);const x=ais.find(x=>x.a+x.id===id);return x?.w??aiAlleOkter().find(o=>o.id===id)?.w??''};
@@ -77,23 +77,8 @@ function aiProFane(){
   return`<section>${hdr('Your projects','',`<div class="ctl aisr"><input class="in" id="aisok" value="${esc(aiSok)}" placeholder="Find a project" aria-label="Find a project" autocomplete="off"><div class="ss" role="group" aria-label="Sort">${[['sist','Last used'],['mest','Most hours'],['ny','Newest']].map(([k,t])=>`<button data-do="aisort" data-id="${k}" aria-pressed="${aiSort===k}">${t}</button>`).join('')}</div></div>`)}${F.length?`<div class="aipg">${F.map(p=>kort(p)).join('')}</div>`:empty(q?'No project has that name.':'Nothing used in the last month.')}</section>`+
   (U.length?`<section>${hdr('Built this week','')}<ul class="aiuk" style="--r:${Math.ceil(UV.length/2)}">${UV.map(p=>`<li><button data-do="aipros" data-id="${esc(aiVId(p.w))}"><b>${aiNavn(p.w)}</b><span class="bar" style="--f:${aiFarge(p.w)}"><i style="width:${Math.max(1.5,p.m/U[0].m*100)}%"></i></span><span>${dur(p.m)}</span></button></li>`).join('')}</ul>${U.length>8?`<button class="bt" data-do="aiflere" data-id="uke">${aiFlere.has('uke')?'Show fewer':`Show all ${U.length}`}</button>`:''}</section>`:'')+(G.length?`<section>${hdr('Not touched for a month','')}<div class="aipg">${G.map(p=>kort(p,true)).join('')}</div></section>`:'')+apbDel();
 }
-// Siden for ett prosjekt. Delene står i AIPDEL, så flere kan legges til: hver får prosjektet og svarer med en del av siden, eller ingenting.
-function aiProOkter(v){
-  const L=[...v.O].sort((x,y)=>y.e-x.e),V=aiAlle?L:L.slice(0,10),R=o=>AINAA?.L.find(r=>r.id===o.id);
-  return`<section>${hdr('Sessions','')}${aiMangler(L)}<ul class="aio aipo">${V.map(o=>{const r=R(o),k=r?aiKol(r):aiNaa(o)?'jobb':'',dag=`${nearT(o.s)}, ${klok(o.s)}`;return`<li>${ico(o.a==='c'?'Claude':'ChatGPT')}<button class="el" data-do="acapne" data-id="${o.id}">${r?aiTit(r):`Session from ${lav0(dag)}`}</button>${k?ayPil(k):''}<span class="m">${r?`Last used ${lav0(aiNaarT(r.e))}`:''}</span><span>${aiTid(o.m)}</span>${aiKnapp(o)}</li>`}).join('')}</ul>${L.length>10?`<button class="bt" data-do="aialle">${aiAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`;
-}
-const aiProLager=v=>skAlle().find(x=>x.w.toLowerCase()===v.w.toLowerCase())?.r||'';
-function aiProSaker(v){
-  const r=aiProLager(v);if(!r)return'';const D=SKD.get(r),L=(D?.L||[]).filter(x=>!x.lukket);
-  return`<section>${hdr('Issues','',`<button class="bt liten" data-do="aiprosak" data-id="${esc(r)}">See all</button>`)}${!D?(skFeil?empty('MAYA couldn’t reach GitHub.'):'<div class="empty" aria-busy="true" aria-label="Issues"></div>'):L.length?`<ul class="skl">${L.slice(0,6).map(x=>`<li><button data-do="acsak" data-id="${esc(r)}#${x.nr}"><small>#${x.nr}</small><b class="el">${esc(x.t)}</b><time>${aySiden(x.laget)}</time></button></li>`).join('')}</ul>`:empty('No open issues.')}</section>`;
-}
-const AIPDEL=[aiProOkter,aiProSaker];
-// Økter uten mappe er samlet i ett prosjekt uten navn. «Ingen valgt» er en tom tekst, så det trenger sin egen id.
+// Økter uten mappe er samlet i ett prosjekt uten navn. «Ingen valgt» er en tom tekst, så det trenger sin egen id. Siden for ett prosjekt står i prosjektside.js.
 function aiVId(w){return w||'?'}
-function aiProSide(v){
-  const s=aiSisteOkt(v.O),r=AINAA?.L.find(x=>x.id===s.id),uke=aiProsjekter(6,0,aiOkter(6,0)).find(p=>p.w===v.w)?.m||0;if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}
-  return`<section class="aiph" style="--f:${aiFarge(v.w)}"><i class="aim">${ic(v.w?'folder':'terminal')}</i><div><h2 class="el">${aiNavn(v.w)}</h2><p>${v.m?`${dur(v.m)} in `:''}${fl(v.O.length,'session')}${uke>=1&&uke<(v.m||0)-1?`, ${dur(uke)} the last 7 days`:''}</p></div>${v.w?`<button class="bt" data-do="aiapne" data-id="${s.id}">${ic('folder-open')}Open folder</button><button class="bt" data-do="ainy" data-id="${s.id}">${ic('plus')}New session</button>`:''}${v.w||r?aiKnapp2(r||s,r?aiKol(r):'tur').replace(' liten','').replace('class="bt"','class="bt bk"'):''}${apbKnapp(v.w)}</section>`+AIPDEL.map(f=>f(v)).join('');
-}
 /* ---------- Tiden ---------- */
 // Hvor lenge én, to og tre eller flere økter jobbet samtidig, i sekunder.
 function aiSamtidig(a,b){const T=[0,0,0,0];let mest=0;for(let k=a;k>=b;k--){const E=[];for(const L of Object.values(aiDag(k)?.akt||{}))for(let i=0;i+1<L.length;i+=2)E.push([L[i],1],[L[i+1],-1]);E.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);let n=0,t=0;for(const[s,d]of E){if(n>0)T[Math.min(3,n)]+=s-t;t=s;n+=d;if(n>mest&&d>0)mest=n}}return{T,mest}}
@@ -117,7 +102,7 @@ function aiAarFane(){
 const aiSky=()=>own?`<button class="bt hdsm" data-do="aigpt" data-tip="Open ChatGPT">${ic('logo-codex')}<span>Open ChatGPT</span></button><button class="bt hdsm" data-do="aisky" data-tip="Cloud sessions">${ic('cloud')}<span>Cloud sessions</span></button>`:'',aiNyKnapp=()=>own?`<button class="bt bk hdsn" data-do="aiveny" id="aiveny">${ic('plus')}<span>New session</span></button>`:'';
 function aiHoved(){
   const id=aiHer();if(id)return aiOktSide(id);const tid=aiFane==='aitid',N=len(),e=pB(),a=e+N-1,O=tid?aiOkter(a,e):null;
-  return['AI','',agDel()+(tid?pcPeriode():aiFane==='aisak'?'':aiFane==='aipro'&&aiValgt?'':aiFane==='aipro'&&own&&!demo?aiNyKnapp().replace('bt bk','bt')+`<button class="bt bk" data-do="npny">${ic('plus')}New project</button>`:aiFane==='ainaa'&&!demo?aiSky()+aiNyKnapp():aiNyKnapp()),`<nav class="fnr pcfn" aria-label="Pages in AI">${Object.entries(AIFANER).map(([k,[t,i]])=>`<button data-do="aifane" data-id="${k}" aria-pressed="${aiFane===k}">${ic(i)}${t}</button>`).join('')}</nav>`+(tid?aiTidFane(a,e,O)+aiTidDel(a,e):aiFane==='aipro'?aiProFane():aiFane==='aiaar'?aiAarFane():aiFane==='aisak'?aySakFane():aiNaaFane()+atDel())];
+  return['AI','',agDel()+(tid?pcPeriode():aiFane==='aisak'?'':aiFane==='aiide'?ideKnapp():aiFane==='aipro'&&aiValgt?pjsCtl():aiFane==='aipro'&&own&&!demo?aiNyKnapp().replace('bt bk','bt')+`<button class="bt bk" data-do="npny">${ic('plus')}New project</button>`:aiFane==='ainaa'&&!demo?aiSky()+aiNyKnapp():aiNyKnapp()),`<nav class="fnr pcfn" aria-label="Pages in AI">${Object.entries(AIFANER).map(([k,[t,i]])=>`<button data-do="aifane" data-id="${k}" aria-pressed="${aiFane===k}">${ic(i)}${t}</button>`).join('')}</nav>`+(tid?aiTidFane(a,e,O)+aiTidDel(a,e):aiFane==='aipro'?aiProFane():aiFane==='aiaar'?aiAarFane():aiFane==='aisak'?aySakFane():aiFane==='aiide'?ayIdeFane():aiNaaFane()+atDel())];
 }
 const AISDO={aiprosak:r=>{store.sakrep={...skS(),r};save();aiValgt='';aiFane='aisak';draw();skHent()},aifane:k=>{aiFane=k;aiValgt='';skLukk();aiFlere.clear();if(location.hash==='#ai')draw();else location.hash='ai';aiHent();skHent()},aiflere:k=>{aiFlere.has(k)?aiFlere.delete(k):aiFlere.add(k);draw()},aisort:k=>{aiSort=k;draw()},aigraf:k=>{aiGraf=k;draw()},aifort:id=>acApne(id),aiapne:id=>aiGjor(id,'mappe'),
   aivindu:async id=>{try{if(await desk.fs.readFile('aivindu:'+id)==='bak')say('Windows kept the window behind this one. It is marked in the taskbar.')}catch{say(`Couldn’t find the window. ${aiProg(id)} is open in one of your terminals or editors.`)}}};

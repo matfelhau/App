@@ -21,7 +21,7 @@ function eoTall(x){
 const eoSiden=t=>t.dager===null?'First time':t.dager<1?'Same day':fl(t.dager,'day');
 /* ---------- Siden ---------- */
 function enOktSide(){
-  const x=eoHer();if(!x||x.m<1)return['Session','','<a class="bt" href="#okter">All sessions</a>',`<section>${tomSide('history','This session is gone','It was deleted, or changed into another one.')}</section>`];
+  const x=eoHer();if(!x||x.m<1)return['Session','','',`<section>${tomSide('history','This session is gone','It was deleted, or changed into another one.')}</section>`];
   const g=medNavn(x.n),na=pagar(x),t=eoTall(x),spill=startValg(g).find(v=>v[0]==='play'),en=t.E.length<2;if(en)eoMot='';if(eoMot==='lengst'&&eoLengst(t,x)===x)eoMot=t.forrige?'før':'';if(eoMot==='før'&&!t.forrige)eoMot='';prSe(g);
   const B=own?(hentSkjerm(3e5),eoBilder(x)):[];if(own){SBV=B;SBB=sbBunker(B)}VIST.set(g.id,g);
   return[`${vis(x.n)}, ${dur(x.m).replace(/ /g,'\u00a0')}`,maa(`${eoDagNavn(x)}, ${eoKl(x)}`),
