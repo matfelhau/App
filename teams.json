@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:25:44Z",
+ "updated": "2026-12-28T21:28:52Z",
  "teams": [
   {
    "id": "development",
@@ -243,10 +243,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Ready for questions from the other teams",
-   "updated": "2026-12-28T10:52:02Z",
+   "status": "working",
+   "doing": "Finding which numbers each game can give",
+   "updated": "2026-12-28T21:28:51Z",
    "log": [
+    [
+     "waiting",
+     "Ready for questions from the other teams",
+     "2026-12-28T10:52:02Z"
+    ],
     [
      "working",
      "Preparing three open choices with fresh facts",
@@ -291,11 +296,6 @@
      "idle",
      "Checked the licences for everything that ships with MAYA",
      "2026-12-28T08:56:18Z"
-    ],
-    [
-     "working",
-     "Checking licences for everything that ships with MAYA",
-     "2026-12-28T08:51:48Z"
     ]
    ]
   },
