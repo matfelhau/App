@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T15:51:51Z",
+ "updated": "2026-12-28T16:05:29Z",
  "teams": [
   {
    "id": "development",
@@ -188,11 +188,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Pictures of League, Achievements and Compare are ready for answers",
-   "updated": "2026-12-28T15:51:50Z",
-   "you": "2026-12-28T15:51:50Z",
+   "status": "working",
+   "doing": "Checking finished pages against the approved pictures",
+   "updated": "2026-12-28T15:54:04Z",
    "log": [
+    [
+     "waiting",
+     "Pictures of League, Achievements and Compare are ready for answers",
+     "2026-12-28T15:51:50Z"
+    ],
     [
      "waiting",
      "Pictures of three finished pages are ready for answers",
@@ -237,11 +241,6 @@
      "working",
      "Reading every text in MAYA to find mistakes",
      "2026-12-28T09:51:58Z"
-    ],
-    [
-     "working",
-     "Reading every text in MAYA for mistakes",
-     "2026-12-28T09:51:28Z"
     ]
    ]
   },
@@ -368,11 +367,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Fixing two mistakes in Boss and War",
-   "updated": "2026-12-28T15:51:50Z",
-   "next": "Stopping alerts from one game",
-   "version": "0.122.0",
+   "doing": "Building a way to stop messages from one game",
+   "updated": "2026-12-28T16:04:09Z",
    "log": [
+    [
+     "working",
+     "Fixing two mistakes in Boss and War",
+     "2026-12-28T15:51:50Z"
+    ],
     [
      "waiting",
      "Deleting one game now clears it from League, Cup and Finished, waiting for Test",
@@ -417,11 +419,6 @@
      "working",
      "Company and Game Market use the shared design parts",
      "2026-12-28T14:37:06Z"
-    ],
-    [
-     "idle",
-     "Clock changes and travel tested, fixes handed over",
-     "2026-12-28T14:36:46Z"
     ]
    ]
   },
@@ -549,12 +546,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Time and stats and Compare are tidied. Finding out why a long test failed",
-   "updated": "2026-12-28T15:51:50Z",
-   "next": "Hand over both pages",
-   "version": "0.122.0",
+   "status": "waiting",
+   "doing": "Tidied Time and stats and Compare, waiting for testing",
+   "updated": "2026-12-28T15:53:19Z",
    "log": [
+    [
+     "working",
+     "Time and stats and Compare are tidied. Finding out why a long test failed",
+     "2026-12-28T15:51:50Z"
+    ],
     [
      "working",
      "Handing over the new notifications and two AI project features for testing",
@@ -599,11 +599,6 @@
      "waiting",
      "AI page fixes for very large logs are with testing. Long runs on Windows still going",
      "2026-12-28T13:14:49Z"
-    ],
-    [
-     "working",
-     "Testing the AI page with very large and broken logs",
-     "2026-12-28T12:52:22Z"
     ]
    ]
   },
