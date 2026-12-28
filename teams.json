@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:37:32Z",
+ "updated": "2026-12-28T19:37:34Z",
  "teams": [
   {
    "id": "development",
@@ -123,10 +123,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.129.0",
-   "updated": "2026-12-28T19:37:31Z",
+   "status": "working",
+   "doing": "Testing 0.130.0 on Windows",
+   "updated": "2026-12-28T19:37:34Z",
+   "next": "Numbers next to the logo",
+   "version": "0.130.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.129.0",
+     "2026-12-28T19:37:31Z"
+    ],
     [
      "working",
      "Testing 0.130.0 while Windows finishes 0.129.0",
@@ -171,11 +178,6 @@
      "working",
      "Trying 0.127.0 on Windows",
      "2026-12-28T18:35:32Z"
-    ],
-    [
-     "waiting",
-     "Waiting for 0.127.0 with the new Torn colours",
-     "2026-12-28T18:35:05Z"
     ]
    ]
   },
