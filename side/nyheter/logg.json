@@ -1,5 +1,53 @@
 [
  {
+  "v": "0.117.0",
+  "d": "2026-12-28T12:59Z",
+  "n": [
+   "Shows longer than ten hours count in Music"
+  ],
+  "r": [
+   "A song counts once, also when you skip back, take a long pause or restart MAYA in the middle",
+   "The same song in two spellings is one song in the lists",
+   "Long names of songs and artists are kept whole",
+   "A cover that failed because of the network is tried again soon",
+   "Battle Pass takes a big jump in levels when three new recordings agree",
+   "The map in Territory War follows the date slider smoothly",
+   "Boss of the week and About the app fit in a narrow window",
+   "Today and AI time are right when you travel to another time zone",
+   "Overview shows the right date also when tracking is off"
+  ]
+ },
+ {
+  "v": "0.116.0",
+  "d": "2026-12-28T12:09Z",
+  "n": [
+   "If the microphone is disconnected, a game starts or you go to another page, MAYA keeps what you said",
+   "A stopped speech download continues where it left off",
+   "MAYA tells you once when your Torn key stops working"
+  ],
+  "r": [
+   "MAYA sees what you play from the first seconds after it starts",
+   "Screenshots and Up next are faster, also with thousands of pictures",
+   "Hidden pictures stay hidden, and favourites are kept for a year if the drive is unplugged",
+   "Deleted names, hearts and numbers from recordings don’t come back",
+   "The winner in Territory War is picked when the month is over",
+   "Your longest session in Your week opens the session",
+   "All tabs on the page for a game fit in a narrow window",
+   "A number read from a recording is only used when it fits the ones before it",
+   "Automatic keeps your price rules when a game is hidden, and turns them off when two games are merged",
+   "Torn catches up right after the internet is back"
+  ]
+ },
+ {
+  "v": "0.115.0",
+  "d": "2026-12-28T11:41Z",
+  "n": [
+   "World in Arcade: Across Norway goes on from North Cape and around the world, with a globe, arrivals and a passport with 59 stamps",
+   "War in Arcade: your games fight for an island each month, and the time you play decides who wins"
+  ],
+  "r": []
+ },
+ {
   "v": "0.114.0",
   "d": "2026-12-28T11:09Z",
   "n": [

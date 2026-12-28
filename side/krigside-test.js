@@ -1,0 +1,83 @@
+// node side/krigside-test.js [bildemappe]. Bare oppdiktede spill og minutter.
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('node:fs'),a=require('node:assert/strict'),mappe=process.argv[2];
+function krigPrøve(K){
+  cur=null;demo=false;store=fresh();velgFane('krig');
+  const spill=Array.from({length:K},(_,i)=>'Game '+(i+1)),r=krig.ran(39);
+  spill.forEach(n=>store.apps[n]={c:'Spill'});
+  for(let i=-160;i<=30;i++){
+    const k=pluss('2026-12-01',i),d=store.days[k]={a:{},h:Array(24).fill(0),ai:[]};
+    if(!i)continue;
+    if(i===-160)for(const n of spill)d.a[n]=80;
+    if(r()<.13)continue;
+    for(let j=0;j<3;j++){const n=spill[Math.floor(r()*Math.min(7,K))];d.a[n]=(d.a[n]||0)+Math.floor(r()*87+20)}
+  }
+  for(const m of ['09','10','11'])krigSjekk(+from('2026-'+m+'-28'));
+  draw();
+  if(!krigVis)return 0;
+  window.twVelg=i=>{krigVis.i=i;krigOppdater()};
+  window.twSlett=()=>{
+    const før=structuredClone(store),n=spill[0],j=store.krig.navn.indexOf(n);
+    slettMaalt(store,[n]);const etter=structuredClone(store);
+    draw();
+    const borte=!JSON.stringify(store.krig).includes('"'+n+'"')&&krigVis.r.navn[j]===null&&krigVis.d.F[j]==='#989da7'&&
+      !$('twside').querySelector('[data-land="'+j+'"]')&&!/Game 1(?![0-9])/.test($('twside').textContent);
+    store=medNytt(før,etter,store);draw();
+    return [borte,krigVis.r.navn[j]===n,store.krig.hist.every((b,i)=>b.navn.includes(n)&&b.kart===før.krig.hist[i].kart)];
+  };
+  window.twStans=()=>{
+    const c=$('twoy'),før=c.toDataURL();
+    cur={n:spill[0]};krigUtsnitt.k=2;krigTegn();
+    const lik=før===c.toDataURL();cur=null;krigUtsnitt.k=1;return lik;
+  };
+  window.twMaal=()=>{
+    const mål=f=>{const tider=[];for(let i=0;i<9;i++){const t=performance.now();f(i);tider.push(performance.now()-t)}return tider.sort((a,b)=>a-b)[4]};
+    return [mål(()=>krigTegn()),mål(i=>twVelg(i+12)),mål(i=>$('twoy').parentElement.querySelectorAll('[data-zoom]')[i%2].click())];
+  };
+  return krigVis.r.navn.length;
+}
+(async()=>{
+  const b=await chromium.launch(),feil=[];
+  try{
+    for(const tema of ['light','dark']){
+      const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1400,height:1590}});
+      p.setDefaultTimeout(120000);p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});
+      const html=fs.readFileSync(__dirname+'/index.html','utf8').replace('</script></body>',()=>';window.krigPrøve='+krigPrøve+';</script></body>');
+      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+      await p.clock.setFixedTime(new Date('2026-12-31T12:00:00+01:00'));await p.goto('file://'+__dirname+'/index.html#challenges');
+      const lag=k=>p.evaluate(n=>window.krigPrøve(n),k),velg=i=>p.evaluate(i=>window.twVelg(i),i);
+      const bilde=async n=>{if(mappe)await p.screenshot({path:mappe+'/'+tema+n+'.jpg',quality:90})};
+      a.equal(await lag(36),36);await velg(27);
+      for(const w of [1400,1000,900,640,420]){
+        await p.setViewportSize({width:w,height:w<700?1760:1590});await velg(27);
+        a.ok(await p.evaluate(()=>{const el=document.querySelector('.twside'),c=document.getElementById('twoy');return el.scrollWidth<=el.clientWidth+1&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0}),String(w));
+        a.match(await p.locator('.twt .tned').first().innerText(),/^−[0-9]+$/);
+        if(w===420){
+          const mål=await p.evaluate(()=>{
+            const kort=[...document.querySelectorAll('.twland')],rad=document.querySelector('.twk>div');
+            const ikoner=[...rad.querySelectorAll('.twmat>span')].filter(e=>e.offsetWidth);
+            return [ikoner.length,ikoner[0].getBoundingClientRect().left-rad.querySelector('b').getBoundingClientRect().right,
+              kort.every(e=>e.getBoundingClientRect().top>e.parentElement.getBoundingClientRect().top&&e.scrollWidth<=e.clientWidth+1)];
+          });
+          a.deepEqual(mål,[4,10,true]);
+          const y=await p.locator('.twf article>div .el').evaluateAll(L=>L.map(e=>e.getBoundingClientRect().y));
+          a.equal(y.length,3);a.ok(Math.max(...y)-Math.min(...y)<1);
+        }
+        await bilde(w);console.log(tema,w,'OK');
+      }
+      await p.setViewportSize({width:1400,height:1590});
+      await velg(1);await bilde('start');
+      // Vinneren kåres når måneden er over, aldri mens den siste dagen teller
+      a.match(await p.locator('.twv').innerText(),/^Game \d+ won November\n+\d+ of 612 land$/);await p.setViewportSize({width:430,height:1760});await bilde('start430');await p.setViewportSize({width:1400,height:1590});await velg(14);await p.locator('#twoy').hover();await bilde('midt');
+      a.ok(await p.locator('.twb').isVisible());
+      await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.equal(await p.locator('.twv').count(),0);a.match(await p.locator('.twn').innerText(),/of 36 left, last day/);
+      await p.click('.twr');a.equal(await p.locator('.twr').getAttribute('aria-expanded'),'true');
+      await p.click('#twspill');await p.waitForFunction(()=>+document.querySelector('.twg input').value>=2);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
+      a.deepEqual(await p.evaluate(()=>window.twSlett()),[true,true,true]);
+      a.equal(await lag(7),0);a.match(await p.locator('#view').innerText(),/at least an hour played. You have 7 so far/);await bilde('tom');
+      for(const k of [8,20,60,40])a.equal(await lag(k),Math.min(k,40));
+      a.ok(await p.evaluate(()=>window.twStans()));console.log('40 spill, median ms (kart, dag, zoom)',await p.evaluate(()=>window.twMaal()));
+      await p.close();
+    }
+    a.deepEqual(feil,[]);
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
