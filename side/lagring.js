@@ -54,7 +54,7 @@ function reddDager(D,K={}){
     if(x.ai!==undefined&&!Array.isArray(x.ai))x.ai=g?.ai?[...g.ai]:[]}
 }
 // Det samme gjelder øktene: hver må ha et spill, en start, en slutt og en lengde. Slutt eller lengde som mangler, regnes ut av den andre. Resten hentes fra kopien, men aldri flere enn det som er borte.
-const helOkt=x=>erObj(x)&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0]));
+const helOkt=x=>erObj(x)&&(x.ap===undefined||erObj(x.ap)&&Object.values(x.ap).every(t=>Number.isFinite(t)&&t>=0))&&typeof x.n==='string'&&!!x.n&&[x.s,x.e,x.m].every(Number.isFinite)&&x.m>=0&&x.e>=x.s&&(x.b===undefined||Array.isArray(x.b)&&x.b.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[1]>=p[0]));
 // Typen og stien til hvert program. Er kartet blitt en liste, forsvinner nye spill når det lagres, så da er det skadet selv om den er tom. Det som er borte, hentes fra kopien, ellers spørres det etter som for et nytt program.
 const helApp=x=>erObj(x)&&(x.c===undefined||typeof x.c==='string'),helApps=d=>d.apps===undefined||erObj(d.apps)&&Object.values(d.apps).every(helApp);
 function reddApps(d,K){
@@ -261,6 +261,12 @@ function reddOkter(d,K){
   // Ved en hel økt fra kopien må også friske sangnumre knyttes til hovedfilens tabell.
   const hent=x=>x.mu===undefined?{...x}:{...x,mu:null};
   if(d.sess===undefined)return;const k=Array.isArray(K?.sess)?K.sess.filter(helOkt):[];if(!Array.isArray(d.sess)){d.sess=k.map(hent);return}
+  // Ikke fyll på programmer som er fjernet med vilje. Hent bare skadde rader fra en entydig økt.
+  for(const x of d.sess)if(erObj(x)&&x.ap!==undefined&&!helOkt(x)){
+    const lik=y=>y?.n===x.n&&y.s===x.s&&y.e===x.e,treff=k.filter(lik),ap=treff.length===1&&d.sess.filter(lik).length===1?treff[0].ap:null;
+    if(!erObj(x.ap)){if(ap)x.ap={...ap};else delete x.ap}
+    else for(const [n,t] of Object.entries(x.ap))if(!Number.isFinite(t)||t<0){if(ap&&Object.hasOwn(ap,n))x.ap[n]=ap[n];else delete x.ap[n]}
+  }
   const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
   if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte).map(hent));d.sess=L.sort((a,b)=>a.s-b.s);
 }
