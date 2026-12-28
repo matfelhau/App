@@ -1,4 +1,4 @@
-/* Det store kortet: snu det, se det stort, de siste øktene, fjorårets kort bak, de sju rutene, høyreklikk og kort som lyser til de er sett. Settes inn foran start.js av build.py. */
+/* Det store kortet: snu det, se det stort, de siste øktene, fjorårets kort bak, boksen under et kort, høyreklikk og kort som lyser til de er sett. Settes inn foran start.js av build.py. */
 // kSnu er kortet som ligger snudd. Det glemmes når et annet kort velges eller siden forlates. kstN er kortet i det store vinduet.
 let kSnu='',kstN='',kstSnu=false,ktBytt=false,ksSett=0,ksNaa=new Set;
 const kDag=k=>{const d=-until(k);return d>=0&&d<2?near(d):fmt(from(k),{weekday:'short',day:'numeric',month:'short',...(from(k).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}).replace(',','')};
@@ -46,12 +46,12 @@ function kortSnu(){
   const stort=$('kst').open,e=document.querySelector(stort?'#kst .ksn':'.kv .ksn');if(!e)return;const s=e.classList.toggle('snudd'),[f,b]=e.children;e.classList.add('vend');setTimeout(()=>e.classList.remove('vend'),600);tip.hidden=true;
   if(stort)kstSnu=s;else kSnu=s?kv0(valgtSerie())+(document.querySelector('.kv .kst1')?.dataset.id||''):'';f.inert=s;b.inert=!s;kxSnart();(s?b:f).querySelector('[data-do=kortsnu]').focus({preventScroll:true});
 }
-/* De sju siste dagene under hvert kort. Det som sto under kortet før, står i boksen. */
+// Teksten i boksen på linjen under et kort: hvor mye du har spilt i det siste, og hvor lenge det er til neste ramme.
 function kortSju(x){
-  if(x.serie&&x.serie<iAar())return'';const L=Array.from({length:7},(_,i)=>(store.days[key(dayAt(6-i))]?.a?.[x.n]||0)>=1&&(!x.serie||key(dayAt(6-i)).startsWith(x.serie))),n=L.filter(Boolean).length;
-  return`<span class="ksi" style="--q:${spillfarge(x.n)}" role="img" data-tip="${n?`Played ${n} of the last 7 days`:'Not played in the last 7 days'}\n${kvSist(x)}${kortTempo(x)}${kortUka(x)}">${L.map(p=>`<i${p?' class="ja"':''}></i>`).join('')}</span>`;
+  if(x.serie&&x.serie<iAar())return'';const n=Array.from({length:7},(_,i)=>key(dayAt(6-i))).filter(k=>(store.days[k]?.a?.[x.n]||0)>=1&&(!x.serie||k.startsWith(x.serie))).length;
+  return` data-tip="${n?`Played ${n} of the last 7 days`:'Not played in the last 7 days'}\n${kvSist(x)}${kortTempo(x)}${kortUka(x)}"`;
 }
-document.addEventListener('focusin',e=>{const q=e.target.matches?.('.ks [data-do=kort]:focus-visible')&&e.target.querySelector('.ksi');if(q){const r=q.getBoundingClientRect();show(q,r.x+r.width/2,r.y)}});
+document.addEventListener('focusin',e=>{const q=e.target.matches?.('.ks [data-do=kort]:focus-visible')&&e.target.querySelector('p[data-tip]');if(q){const r=q.getBoundingClientRect();show(q,r.x+r.width/2,r.y)}});
 /* Et nytt kort lyser til du har sett det: to sekunder på skjermen mens MAYA er foran. store.ksett={serie:spill: rammen du har sett} */
 const ksNr=x=>(x.serie||'alle')+':'+x.n,ksSlett=(s,S)=>{for(const k in s.ksett||{})if(S.has(k.slice(k.indexOf(':')+1)))delete s.ksett[k]};
 // Første gang settes alt som sett, så rammene du alt har, ikke lyser.
