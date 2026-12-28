@@ -55,6 +55,21 @@ const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles
     await p.evaluate(()=>{store.apps.Valheim.c=HIDE});T=rader(await S(p));ok('et program som skjules, går ut',Math.round(T.timer.v)===285&&!/Valheim/.test(JSON.stringify(T)),JSON.stringify(T.timer.v));
     await p.evaluate(()=>{store.apps.Valheim.c='Spill';flyttSpill(store,'Hades II','Valheim')});T=rader(await S(p));lik('to spill som blir ett',[T.timer.v,T.gpu.naar.n,T.ulike.v],[705.4,'Valheim',3]);await p.close()}
 
+  {// Windows, nettet, mikrofonen, kameraet og MAYA selv
+    const px=(k,x)=>({...DAGER[k],...x}),A={...grunn,installert:[['Gammel',''],['Ny','2026-11-20'],['Kort','2026-12-22','2026-12-24'],['Borte','2026-12-22']],days:{...DAGER,
+      '2026-11-20':dag({Notepad:60},{12:60},{px:{b:900,w:9,c:100,g:40,m:61,o:1,u:30,d:2048,s:512,r:['Valheim',8192]},my:{a:3,q:1,s:{oversikt:5,spill:4,'spill-ett':4}}}),
+      '2026-12-19':px('2026-12-19',{px:{w:12,c:80,g:99,m:70,u:100,d:51200,s:100,t:45.5,r:['Hemmelig',20480]},mic:{Discord:90,Valheim:30,Hemmelig:300},cam:{Discord:12}}),
+      '2026-12-22':px('2026-12-22',{px:{w:7,c:80,g:99,m:70,o:2,u:5,s:20,t:10,r:['Hades II',10240]},mic:{Discord:40.5},my:{a:2,n:4,k:6}}),[idag]:px(idag,{px:{w:3,u:9,d:512}})}};
+    const p=await apne(A),G=await S(p),R=rader(G),M=rader(await S(p,'maya'));
+    lik('omstarter, fra første målte dag',[R.omstart.v,R.omstart.uke,R.omstart.siden,m(R.omstart,'2026-12')[1]],[3,2,'2026-11-20',2]);lik('lengst uten omstart',[R.oppe.f,R.oppe.naar.k],['4 days','2026-12-19']);
+    lik('hele PC-en',[R.vinduer.v,R.pccpu.v,R.pccpu.naar.k,R.pcgpu.v,R.pcgpu.naar.k,R.gpufull.v,R.pcminne.v],[12,100,'2026-11-20',99,'2026-12-22',55.5,70]);lik('mest minne, aldri et skjult spill',[R.mestminne.v,R.mestminne.naar.n],[10,'Hades II']);
+    lik('nettet',[R.ned.v,R.ned.uke,R.ned.f,R.neddag.v,R.neddag.naar.k,R.opp.f,R.oppdag.v],[52.5,.5,'52.5 GB',50,'2026-12-19','632 MB',.5]);
+    lik('mikrofonen per program',[R['mic:Discord'].v,R['mic:Discord'].uke,R['mic:Discord'].navn,R['mic:Discord'].siden,m(R['mic:Discord'],'2026-11')[1],R['mic:Valheim'].v,R.micdag.v,R.micdag.naar.n],[130.5,40.5,'Microphone in Discord','2026-11-20',0,30,90,'Discord']);lik('kameraet',[R['cam:Discord'].v,R.camdag.naar.k],[12,'2026-12-19']);
+    lik('installert og fjernet',[R.installert.v,R.installert.uke,R.fjernet.v],[2,1,1]);ok('byttene er for lave og vises ikke',!/switch/i.test(JSON.stringify(G)));ok('ingen skjulte navn her heller',!/Hemmelig|Borte/.test(JSON.stringify(G)));
+    // Prøven åpner MAYA selv én gang i dag, og det telles også.
+    lik('bruken av MAYA',[M.aapnetmaya.v,M.aapnetmaya.uke,M.sok.v,M.snarveier.v,M.spiltav.v,M.side.v],[6,3,1,4,6,'Games']);
+    await p.evaluate(()=>flyttSpill(store,'Valheim','Discord'));const T=rader(await S(p));lik('to som blir ett, også ved mikrofonen',[T['mic:Discord'].v,T['mic:Valheim']],[160.5,null].map(x=>x??undefined));
+    await p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='slettnoe';document.body.append(b);b.click();b.remove();document.querySelector('#slf input[value="Hades II"]').click();document.querySelector('#slk').click()});await p.clock.runFor(1500);const U=rader(await S(p));ok('slettet: minnet følger med',U.mestminne?.naar.n!=='Hades II',JSON.stringify(U.mestminne));await p.close()}
   {// Lite data: det som ikke er målt, vises ikke
     const p=await apne({days:{},apps:{},pc:undefined,pcti:undefined}),R=rader(await S(p));ok('første gang: ingen fane og ingen bilder',!R.timer&&await p.evaluate(()=>STATOMR.pc.forside())===null&&await p.evaluate(()=>STATOMR.maya.forside())===null,JSON.stringify(Object.keys(R)));
     const M=await S(p,'maya');ok('MAYA er tom',!M.some(g=>['cards','clips'].includes(g.id)),JSON.stringify(M.map(g=>[g.id,g.rader.map(r=>r.id)])));await p.close()}
@@ -62,7 +77,7 @@ const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles
   {// En ødelagt gruppe tar ikke med seg de andre
     const p=await apne(grunn);await p.evaluate(()=>{store.ledig={'2026-12-20':null}});ok('en feil i én gruppe',(await S(p)).some(g=>g.id==='time'));await p.close()}
   {// Fem år
-    const {data,klipp}=fart(5,new Date(idag+'T10:00:00+01:00')),D=Object.keys(data.days).sort();data.pcti='2021-12-01';data.pc=D.flatMap((k,j)=>[[ms(k,9),ms(k,12)],[ms(k,12,20+j%60),ms(k,17)],[ms(k,17,30),ms(k,23)]]);data.mynt={d:'2026-06-30',u:{}};D.forEach((k,j)=>{const d=data.days[k];d.o={};d.l={Valheim:[9,90,9,500,300,60,90]};for(const n in d.a)d.o[n]={12:1+j%4}});data.ledig=Object.fromEntries(D.map((k,j)=>[k,{'C:':200+j%50,'D:':900}]));
+    const {data,klipp}=fart(5,new Date(idag+'T10:00:00+01:00')),D=Object.keys(data.days).sort();data.pcti='2021-12-01';data.pc=D.flatMap((k,j)=>[[ms(k,9),ms(k,12)],[ms(k,12,20+j%60),ms(k,17)],[ms(k,17,30),ms(k,23)]]);data.mynt={d:'2026-06-30',u:{}};D.forEach((k,j)=>{const d=data.days[k];d.o={};d.px={w:9,c:90,g:80,m:60,u:j%200,o:j%3?0:1,d:900,s:80,t:3,r:['Valheim',9e3]};d.mic={Discord:40,Valheim:20};d.my={a:3,q:2};d.l={Valheim:[9,90,9,500,300,60,90]};for(const n in d.a)d.o[n]={12:1+j%4}});data.ledig=Object.fromEntries(D.map((k,j)=>[k,{'C:':200+j%50,'D:':900}]));
     data.boss={hist:[]};const p=await apne({...data,links:[]},{'opptakliste:':JSON.stringify({l:klipp,ledig:1e11,mappe:''})});await p.clock.runFor(3e3);
     // Klokka på siden står, så tiden tas utenfra.
     const tid=async(f,a)=>{const s=performance.now();await p.evaluate(f,a);return Math.round(performance.now()-s)},t={};
