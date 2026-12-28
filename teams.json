@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:59:31Z",
+ "updated": "2026-12-28T17:04:24Z",
  "teams": [
   {
    "id": "development",
@@ -183,10 +183,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Drawing the big statistics page",
-   "updated": "2026-12-28T16:59:30Z",
+   "status": "waiting",
+   "doing": "The big statistics page is drawn and waiting for an answer",
+   "updated": "2026-12-28T17:04:23Z",
    "log": [
+    [
+     "working",
+     "Drawing the big statistics page",
+     "2026-12-28T16:59:30Z"
+    ],
     [
      "idle",
      "Every finished page has been checked against the approved pictures",
@@ -231,11 +236,6 @@
      "waiting",
      "Design review is ready for answers",
      "2026-12-28T11:00:14Z"
-    ],
-    [
-     "working",
-     "Checking how 0.114.0 looks on every page",
-     "2026-12-28T10:52:02Z"
     ]
    ]
   },
