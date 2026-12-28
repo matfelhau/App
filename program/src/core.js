@@ -766,7 +766,7 @@ while($true){
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
-    if(p==='spiller:'){spiller=d==='1';spillApent=spiller||d==='2';if(spillApent)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='spiller:'){spillMålt=d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();else motor?.avbryt();return true}
     if(p==='spilliste:')return spilliste(String(d));
@@ -831,11 +831,12 @@ while($true){
       liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
   const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Bare feltet i den aktive utgaven. En ny vanlig oppdatering går alltid først.
-  let motorBytter=false,sideKlar=false;
+  let motorBytter=false,sideKlar=false,spillMålt=false;
+  const motorFri=()=>sideKlar&&spillMålt&&!spillApent&&!quitting&&!next;
   const motor=win32&&!dev&&bundle.files['skall.js']?last('skall.js',{
     PROG,state,saveState,put,adresse:'https://github.com/matfelhau/App/releases/download/',
     hent:(u,o)=>net.fetch(u,o),versjonNå:process.versions.electron,nyere:lib.newer,
-    fri:()=>sideKlar&&!quitting&&!next&&!busy&&!spillApent&&!opptak?.opptatt()&&!aichat?.opptatt(),
+    fri:()=>motorFri()&&!busy&&!opptak?.opptatt()&&!aichat?.opptatt(),
     kanBytte:vis=>vis||!win.isVisible(),lagre:()=>flush(true),taKopi:v=>{
       const f=path.join(DATA,'data.json');
       fs.copyFileSync(f,path.join(DATA,'data-for-skall-'+v+'.json'));
@@ -843,14 +844,14 @@ while($true){
     avslutt:()=>app.quit(),vis:t=>api.note(t)
   }):null;
   async function byttMotor(vis){
-    if(!motor?.klar()||motorBytter)return;
+    if(!motorFri()||!motor?.klar()||motorBytter)return;
     motorBytter=true;
     try{await motor.bytt(vis)}finally{motorBytter=false;menu()}
   }
   async function motorSjekk(){
-    if(!motor||!sideKlar||spillApent||next||quitting)return;
+    if(!motor||!motorFri())return;
     await motor.prøv(bundle.skall);
-    if(motor.klar()&&!spillApent&&!quitting){menu();if(!win.isVisible())await byttMotor(false)}
+    if(motor.klar()&&motorFri()){menu();if(!win.isVisible())await byttMotor(false)}
   }
   const api={
     ready(){sideKlar=true;motor?.startet(bundle.skall);if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),

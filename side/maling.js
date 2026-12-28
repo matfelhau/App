@@ -116,9 +116,18 @@ while($true){ $i++;
  if($bb -or $xx -or ($i % 24 -eq 12 -and -not $del.os)){ if($jh -and -not $jh.IsCompleted -and $i-$js -ge 120){ try{ [void]$ps.BeginStop($null,$null) }catch{}; NySide };
   if(-not $jh -or $jh.IsCompleted){ if($jh){ try{ [void]$ps.EndInvoke($jh) }catch{} }; $ps.Commands.Clear(); $ps.Streams.ClearStreams(); [void]$ps.AddScript($side).AddArgument($bb).AddArgument($xx).AddArgument([bool](Opptatt)); $jh=$ps.BeginInvoke(); $js=$i; if($xx){ $xn=$i+720 }; $bb=$false; $xx=$false } };
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
+// spillVakt melder bare endringer. Bekreft også en første måling uten spill.
+// En pause eller en annen melding enn forgrunnsvinduet er ingen slik bekreftelse.
+let spillSjekket=false;
+function maalForan(m){
+  seen(m);
+  if(spillSjekket||!own||!loaded||demo||store.off||pauset||!m.n)return;
+  if(!playing()&&!spillerSendt)skall('spiller','');
+  spillSjekket=true
+}
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
+  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>maalForan(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
     ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
     ()=>{if((dirty||litenFinnes&&litenFrist(Date.now()))&&Math.abs(Date.now()-lastSave)>55e3)save('minutt')},()=>roMaling());
 }

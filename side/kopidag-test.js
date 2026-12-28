@@ -22,7 +22,7 @@ const apne=async(t,o={})=>{
 const G='2026-12-31',N='2027-01-01';
 await Promise.all([
 async()=>{ // Det som ga rødt i nyttårsprøven: PC-en våknet rett inn i et spill, som varte til etter midnatt.
-  const p=await apne(lokal(G+'T23:50:00'));await p.i('valheim',12);ok('ingen kopi mens spillet er i gang',!p.filer().length,p.filer());await p.i('notepad',1);ok('dagen som ble hoppet over, får filen sin når spillet er slutt',p.filer().join()===[G,N].join(),p.filer());
+  const p=await apne(lokal(G+'T23:50:00'));await p.i('valheim',12);ok('ingen kopi mens spillet er i gang',!p.filer().length,p.filer());await p.i('notepad',1);ok('like etter midnatt venter kopiene på det siste fra i går',!p.filer().length&&!p.q.T.length,p.q.T);await p.hopp(8*MIN);await p.i('notepad',.5);ok('dagen som ble hoppet over, får filen sin når spillet er slutt',p.filer().join()===[G,N].join(),p.filer());
   const m=p.les(G).days[G]?.a?.Valheim;ok('og den har hele kvelden',m>9&&m<=10.1,m);await p.i('notepad',3);ok('og bare én gang',p.q.F.length===2,p.q.F);await p.context().close()},
 async()=>{ // Fredag ble hoppet over, og PC-en sto av i helgen.
   const p=await apne(lokal('2027-01-04T09:00:00'),{days:{'2026-12-30':dg(60),[N]:dg(90)}});await p.i('notepad',.5);ok('også når PC-en var av noen dager imellom',p.filer().join()===N+',2027-01-04'&&p.les(N).days[N].a.Valheim===90,p.filer());await p.context().close()},
@@ -41,7 +41,7 @@ async()=>{ // Dvale midt i kopien: svaret kommer åtte timer senere, som en feil
   const p=await apne(lokal(G+'T22:00:00'));p.q.feil='ETIMEDOUT';p.q.engang=true;p.q.foer=()=>p.clock.fastForward(8*TIME);await p.i('notepad',.1);p.q.feil=null;await p.i('notepad',3);ok('etter dvale midt i kopien får begge dagene filen sin',p.filer().join()===[G,N].join()||p.filer().join()===N&&!(await p.e(`!!store.days['${G}']`)),p.filer());await p.context().close();
   const r=await apne(lokal(G+'T14:00:00'));r.q.foer=()=>new Promise(()=>{});await r.i('notepad',.1);const n=r.q.T.length;for(let i=0;i<10;i++){await r.hopp(MIN);await r.i('notepad')}ok('to kopier skrives aldri samtidig',r.q.T.length===n,r.q.T.length);await r.hopp(55*MIN);await r.i('notepad',.2);ok('kommer det aldri svar, prøves den på nytt etter en time',r.filer().join()===G,r.filer());await r.context().close()},
 async()=>{ // Midnatt faller mens kopien skrives.
-  const p=await apne(lokal(G+'T23:59:50'));p.q.foer=async()=>{await p.clock.fastForward(20e3);p.q.naa+=20e3};await p.i('notepad',.1);ok('midnatt midt i kopien: filen har dagen den ble begynt',p.filer()[0]===G,p.filer());await p.i('notepad',1.2);ok('og den nye dagen får sin egen',p.filer().join()===[G,N].join(),p.filer());await p.context().close()},
+  const p=await apne(lokal(G+'T23:59:50'));p.q.foer=async()=>{await p.clock.fastForward(20e3);p.q.naa+=20e3};await p.i('notepad',.1);ok('midnatt midt i kopien: filen har dagen den ble begynt',p.filer()[0]===G,p.filer());await p.i('notepad',1.2);ok('ikke dagens fil de første ti minuttene',p.filer().join()===G,p.filer());await p.hopp(9*MIN);await p.i('notepad',.5);ok('og den nye dagen får sin egen',p.filer().join()===[G,N].join(),p.filer());await p.context().close()},
 async()=>{ // Slått på i dag, eller slettet: ingen filer for dagene før.
   const p=await apne(lokal(N+'T10:00:00'),{diskkopiT:0,days:{'2026-12-30':dg(60),[G]:dg(45)}});await p.i('notepad',.5);ok('første gang lages bare dagens',p.filer().join()===N,p.filer());await p.context().close()},
 async()=>{ // Navnet på dagen kommer fra siden og kontrolleres i kopi.js.
