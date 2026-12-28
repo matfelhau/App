@@ -11,7 +11,7 @@ ${rad('liga','const LAG=')}
 ${rad('program','const day=')}
 ${rad('lagring','function lagreTekst(')}
 ${les('lagrelite')}
-${les('logg').slice(les('logg').indexOf('function loggAiTid'),les('logg').indexOf('function loggAi()'))}
+${les('logg').slice(les('logg').indexOf('function soneDogn'),les('logg').indexOf('function loggAi()'))}
 const loggPluss=(d,k,n=1)=>d[k]=(d[k]||0)+n;
 ${rad('lagrealt','function laHopp')}
 return {skriv:litenSkriv,les:litenLes,tekst:lagreTekst,day,loggAiTid,laHopp,key,pluss,merket:()=>litenEndring!==litenLagret}

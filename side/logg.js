@@ -43,7 +43,7 @@ function soneDogn(t){
   const midt=u=>{const[d]=ur(u);let m=u-ur(u)[1];const[e,r]=ur(m);return m+(e===d?-r:864e5-r)},[dag]=ur(t),m=midt(t);let n=midt(m+30*36e5);if(n<=t)n=t+864e5;return[dag,m,Math.min(n,Z[i+1][0])];
 }
 function loggAiTid(id,x,fra){
-  for(let a=fra;a<x.t;){const[dag,midnatt,neste]=soneDogn(a),b=Math.min(x.t,neste),L=((store.days[dag]||day(a)).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&loggSamme(L,p,2))L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
+  for(let a=fra;a<x.t;){const[dag,midnatt,neste]=soneDogn(a),b=Math.min(x.t,neste),L=((store.days[dag]||day(a)).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);litenDag(dag);if(L.length&&loggSamme(L,p,2))L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
 }
 // Etter en reise vestover over midnatt ligger det siste stykket på dagen etter.
 function loggAi(){
