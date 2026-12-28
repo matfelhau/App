@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 969b19833887909ec569f9ce0d3b6c708fd53365
+          ref: 0dc9a794b969c7734761199de19318258b29bcc4
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -22,10 +22,6 @@ jobs:
       - name: Prøv
         shell: pwsh
         run: |
-          $f='program/skall-test.ps1';$L=Get-Content $f
-          $L=$L|ForEach-Object{if($_.StartsWith('$v = ')){"`$v = '$((node -p "require('./program/package-lock.json').packages['node_modules/electron'].version"))'"}else{$_}}
-          Set-Content $f $L;Get-Content $f|Select-Object -First 13
-          $n='program/installer.nsi';$T=[IO.File]::ReadAllText("$pwd/$n");$M=$T.Replace('$SYSDIR\WindowsPowerShell','$WINDIR\Sysnative\WindowsPowerShell');if($M -eq $T){throw 'ikke byttet'};[IO.File]::WriteAllText("$pwd/$n",$M)
           ./program/skall-test.ps1 "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
       - name: Prøv i Windows PowerShell
         if: failure()
