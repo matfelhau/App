@@ -2,8 +2,9 @@
 // store.lytt=[[sang, artist, sekunder, album, appen når det ikke var Spotify], …], hver sang én gang per app. Dagen har ly=[nummer i listen, start i sekunder etter midnatt, hørt i sekunder, …], tre tall per avspilling, eldst først.
 // En avspilling hører til dagen den begynte. Numrene regnes aldri om, så en dag som hentes fra en kopi, peker fortsatt på riktig sang.
 // Måleskriptet spør Windows om sangen, uten innlogging. Alt lagres bare på PC-en. Bare navnet på artisten sendes, til sjangrene i sjanger.js.
-const LYMAKS=3e4,LYDAG=1500,lyPaa=()=>!store.lyttav,lyAppen=m=>['Apple Music','TIDAL','YouTube Music'].includes(m.ap)?m.ap:'Spotify',lyMed=m=>lyPaa()&&catOf(lyAppen(m))!==HIDE;let lySist=null;
+const LYMAKS=3e4,LYDAG=1500,lyPaa=()=>!store.lyttav,lyAppen=m=>['Apple Music','TIDAL','YouTube Music'].includes(m.ap)?m.ap:'Spotify',lyMed=m=>lyPaa()&&catOf(lyAppen(m))!==HIDE;let lySist=null,lyNr=0;
 const lyRen=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,120);
+// lyNr teller hver gang en avspilling blir lengre, også en fra i går som fortsatt går. Musikksiden regner på nytt når den endres.
 // Mellom to målinger er det plassen i sangen som teller, ikke klokka. Står den stille, var det pause, og går den mer fram enn klokka, ble det spolt.
 function lySett(m,nå=Date.now()){
   const t=lyRen(m.t),a=lyRen(m.a),al=lyRen(m.al),l=Math.round(+m.l)||0,bra=l>0&&l<36e3;if(!lyMed(m)||pauset){lySist=null;return}if(!t)return;
@@ -12,7 +13,7 @@ function lySett(m,nå=Date.now()){
   const len=S[i][2]||1/0,q=lySist,gikk=q?Math.max(0,(nå-q.t)/1e3):1/0;let p=Math.max(0,+m.p||0);
   // Noen apper oppgir plassen i hele lista og ikke i sangen. Da brukes klokka.
   if(p>len+5&&m.ap)p=q?.i===i?q.p+Math.min(gikk,20):0;p=Math.min(len,p);
-  const L0=q&&store.days[q.k]?.ly,legg=x=>{if(L0&&x>0){L0[q.n+2]=Math.round(Math.min(S[q.i]?.[2]||1/0,L0[q.n+2]+x));dirty=true}};
+  const L0=q&&store.days[q.k]?.ly,legg=x=>{if(L0&&x>0){L0[q.n+2]=Math.round(Math.min(S[q.i]?.[2]||1/0,L0[q.n+2]+x));lyNr++;dirty=true}};
   if(q&&L0&&q.i===i&&p>=q.p-3&&gikk<36e2){legg(Math.min(p-q.p,gikk+2));lySist={...q,p,t:nå};return}
   // En ny sang: den forrige fikk spille til den nye begynte.
   if(q&&gikk<=60)legg(Math.min(gikk-p,(S[q.i]?.[2]||1/0)-q.p));

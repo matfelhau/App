@@ -45,8 +45,9 @@ public class Lyd{
  // Når programmet er stille, kan Windows la være å sende noe. Da fylles det med stillhet. Et hull på over ti minutter betyr at PC-en har sovet, og da er opptaket over.
  void Fyll(){long mangler=(Na()-t0)*HZ/1000000-bilder;if(mangler>HZ*600L){stopp=true;throw new Exception("hull i tiden");}if(mangler>HZ/5)while(mangler>0){int m=(int)Math.Min(mangler,HZ);Inn(stille,m);mangler-=m;}}
  void Kjor(){
+  // En mikrofon som kobles til midt i økten, kommer med fra da av.
   // Blir lyden borte, som når mikrofonen kobles fra, prøves det igjen til den er tilbake. Hullet fylles, så resten av lyden står riktig.
-  string sagt="";for(int nr=0;!stopp&&(t0!=0||nr<5);nr++){
+  string sagt="";for(int nr=0;!stopp&&(t0!=0||pid==0||nr<5);nr++){
    try{Fang();}catch(Exception e){string t=e.Message.Replace('\t',' ').Replace('\n',' ').Replace('\r',' ');if(t!=sagt)Hjelper.Si("lydfeil\t"+Navn+"\t"+t);sagt=t;}
    for(int i=0;i<(nr<30?20:100)&&!stopp;i++){Thread.Sleep(100);if(t0!=0)try{Fyll();}catch{}}}
   try{Lukk();}catch{}Hjelper.Si("lydslutt\t"+Navn+"\t"+Topp);}
