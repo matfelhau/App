@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:08:17Z",
+ "updated": "2026-12-28T16:10:29Z",
  "teams": [
   {
    "id": "development",
@@ -662,11 +662,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Hidden games are never mentioned by name. The last tests are running",
-   "updated": "2026-12-28T15:51:51Z",
-   "next": "Hand it to Testing",
+   "status": "waiting",
+   "doing": "Hidden games and three small fixes are ready for the next version",
+   "updated": "2026-12-28T16:10:28Z",
    "log": [
+    [
+     "working",
+     "Hidden games are never mentioned by name. The last tests are running",
+     "2026-12-28T15:51:51Z"
+    ],
     [
      "working",
      "Fixing small mistakes nobody else has",
@@ -711,11 +715,6 @@
      "working",
      "Testing Music with three years of made-up listening",
      "2026-12-28T11:52:29Z"
-    ],
-    [
-     "waiting",
-     "Microphone and Automatic fixes ready for the next release",
-     "2026-12-28T11:21:48Z"
     ]
    ]
   }
