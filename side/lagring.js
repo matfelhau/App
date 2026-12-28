@@ -229,7 +229,7 @@ function reddLogg(d,K){
   }
   reddHistorikk(d,K);
 }
-const helFil=d=>helApps(d)&&Object.values(d.days).every(helDag)&&(d.sess===undefined||Array.isArray(d.sess)&&d.sess.every(helOkt))&&helLogg(d)&&helPenger(d)&&helGacha(d)&&helMus(d);
+const helFil=d=>helDekning(d)&&helApps(d)&&Object.values(d.days).every(helDag)&&(d.sess===undefined||Array.isArray(d.sess)&&d.sess.every(helOkt))&&helLogg(d)&&helPenger(d)&&helGacha(d)&&helMus(d);
 // y er den samme økta i kopien. Den brukes bare når den slutter likt, for den kan være tatt mens økta fortsatt gikk. Pausene som er hele, blir stående og telles ikke som spilletid.
 // Er en pause ødelagt, og kopien ikke har den, vet vi ikke lenger når du var borte. Da må hele listen vekk, ellers kunne et privat bilde fra pausen bli regnet som et bilde fra spillet.
 function reddOkt(x,y){
@@ -265,7 +265,7 @@ async function load(){
   let d=await litenLes(t,t===null?null:tolk(t)),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
   if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
-  if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
+  if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddDekning(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
   else if(d)await kopier(d);
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
@@ -274,7 +274,7 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];s.links=s.links.filter(l=>l&&typeof l.u==='string'&&typeof l.n==='string').map(l=>typeof l.g==='string'&&l.id?l:{...l,id:l.id||uid(),g:typeof l.g==='string'?l.g:''});if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
-  renskAibort(s);if(s.skyteam!==undefined&&typeof s.skyteam!=='boolean')delete s.skyteam;if(s.dagfest!==undefined&&(typeof s.dagfest!=='string'||!s.dagfest))delete s.dagfest;renskNavn(s);renskTorn(s);renskStrom(s);renskPenger(s);renskGacha(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskMynt(s);renskUtf(s);renskBoss(s);renskKrig(s);renskNxt(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskLister(s);renskMusbild(s);renskSjanger(s);renskOpptak(s);renskKort(s);renskKortMer(s);
+  reddDekning(s);renskAibort(s);if(s.skyteam!==undefined&&typeof s.skyteam!=='boolean')delete s.skyteam;if(s.dagfest!==undefined&&(typeof s.dagfest!=='string'||!s.dagfest))delete s.dagfest;renskNavn(s);renskTorn(s);renskStrom(s);renskPenger(s);renskGacha(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskMynt(s);renskUtf(s);renskBoss(s);renskKrig(s);renskNxt(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskLister(s);renskMusbild(s);renskSjanger(s);renskOpptak(s);renskKort(s);renskKortMer(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   // Et kjent spill som ble målt under navnet på programfilen før MAYA kjente det igjen, får tiden sin på det riktige navnet.
   for(const g of Object.keys(s.apps)){const a=s.apps[g],n=has(GAMES,g.toLowerCase())?GAMES[g.toLowerCase()]:'';if(a?.c==='Annet'&&!a.u&&n&&n!==g){flyttSpill(s,g,n);if(s.apps[n]&&!s.apps[n].u)s.apps[n].c='Spill'}}

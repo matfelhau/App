@@ -31,7 +31,7 @@ function sgBestTip(n,r){
 const sgMot=n=>{const d=sgInfo(n).mot;return d&&d!==n&&has(store.apps,d)&&sgKanMot()(d)?d:''};
 function sgMotKnapp(n){
   if(!sgKanMot()(n))return'';const d=sgMot(n);if(!d&&!sgMotKan(n).length)return'';
-  return`<button class="sgmk" data-do="sgmotmeny" id="sgmotk" aria-haspopup="menu" title="Compare the numbers with another game">${d?`Against ${ico(d)}<b class="el">${esc(vis(d))}</b>`:'Against'}${ic('chevron-down')}</button>`;
+  return`<button class="sgmk" data-do="sgmotmeny" id="sgmotk" aria-haspopup="menu" aria-label="Against${d?' '+esc(vis(d)):''}" title="Compare the numbers with another game">${ic('versus')}<span>Against</span>${d?`${ico(d)}<b class="el">${esc(vis(d))}</b>`:''}${ic('chevron-down')}</button>`;
 }
 function sgMotMeny(){
   const n=sgHvem(),d=sgMot(n),A=sgMotKan(n).sort((a,b)=>b[2]-a[2]);

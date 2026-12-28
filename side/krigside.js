@@ -11,13 +11,24 @@ function krigVakt(m){
   const k=key(Date.now());
   if(krigAapen||krigDato!==k){krigSjekk();krigDato=k;krigAapen=false}
 }
-const krigTom=r=>r?`War needs eight games with at least an hour played before the month starts. You have ${r.ant}.`:'The island will be ready when you close the game.';
+// Spillene som har minst en time til nå, er de som er med når neste måned begynner.
+function krigKlare(){
+  const sum=new Map,skj=skjulteNavn();
+  for(const d of Object.values(store.days))for(const n in d.a||{})sum.set(n,(sum.get(n)||0)+d.a[n]);
+  return[...sum].filter(([n,m])=>m>=60&&catOf(n)==='Spill'&&!skj.has(likt(n))&&!skj.has(likt(vis(n)))).length;
+}
+function krigTom(r){
+  if(!r)return'The island will be ready when you close the game.';
+  const k=krigKlare(),naar=fmt(new Date(+r.m.slice(0,4),+r.m.slice(5),1),{day:'numeric',month:'long'});
+  return k<8?`War needs eight games with at least an hour played. ${k?`You have ${k} so far.`:''}`.trim():`The next war starts ${naar}, with ${Math.min(k,40)} games.`;
+}
 function krigRad(){
   const r=krigSjekk();
-  if(!r?.navn)return{tom:krigTom(r)};
+  if(!r?.navn)return{tt:'No war yet',tom:krigTom(r)};
   const K=r.land.filter(Boolean).length,n=r.navn[r.vinner];
-  return{stort:n?esc(vis(n)):'War',under:fl(K,'game')+' left',graf:ufStreng(krig.visDager(r).map(d=>krig.tell(d.E,r.navn.length)[r.vinner]),''),neste:'End of the month',merke:r.land[r.vinner]+' of '+r.kart.L.length+' land'};
+  return{stort:n?esc(vis(n)):'War',under:fl(K,'game')+' left',graf:ufStreng(krig.visDager(r).map(d=>krig.tell(d.E,r.navn.length)[r.vinner]),''),neste:r.dager.length===lengdeAv(r.m)?'Last day of the war':'End of the month',merke:r.land[r.vinner]+' of '+r.kart.L.length+' land'};
 }
+const lengdeAv=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const krigMnd=m=>fmt(from(m+'-01'),{month:'long'}),krigDag=(m,i)=>m+'-'+String(i).padStart(2,'0'),krigNavn=n=>n?esc(vis(n)):'Hidden game';
 function krigDager(r){
   const K=r.navn.length,siste=Array(K).fill(''),L=krig.visDager(r),tatt=r.navn.map(()=>[]);
@@ -53,14 +64,15 @@ function krigSide(){
   const før=krigVis;
   if(før?.r!==r){
     krigStopp();krigUtsnitt={k:1,x:0,y:0};
-    krigVis={r,L:krigDager(r),maks:new Date(+r.m.slice(0,4),+r.m.slice(5),0).getDate(),i:r.dager.length,alle:false};
+    krigVis={r,L:krigDager(r),maks:lengdeAv(r.m),i:r.dager.length,alle:false};
   }
   return '<div class="twside" id="twside">'+krigInnhold()+'</div>';
 }
 function krigInnhold(){
   const v=krigVis,{r,L,i,maks,alle}=v,d=v.d=L[i],{navn}=r,M=krigMnd(r.m),N=navn.length;
   const A=navn.map((_,j)=>j).filter(j=>navn[j]&&d.land[j]).sort((a,b)=>d.land[b]-d.land[a]||(b===r.vinner?1:a===r.vinner?-1:a-b));
-  const seier=i===maks&&navn[r.vinner],leder=i===L.length-1?r.vinner:A[0];
+  // Den siste dagen teller til midnatt. Vinneren står derfor på første dag i måneden etter.
+  const forrige=r.hist.at(-1),vant=i===1&&forrige?.m===key(new Date(+r.m.slice(0,4),+r.m.slice(5)-1,0)).slice(0,7)&&forrige,seier=vant&&vant.navn[vant.vinner],leder=i===L.length-1?r.vinner:A[0];
   const B=A.map(j=>`<span class="twp ${d.sterk[j]?'':'sov'}" data-land="${j}" style="--f:${d.F[j]};--z:${Math.min(58,32+Math.max(0,d.land[j]-17)*.34)}px">${ico(navn[j])}</span>`).join('');
   const rad=j=>{
     const q=d.land[j]-L[i-1].land[j];
@@ -72,7 +84,7 @@ function krigInnhold(){
   const dato=i+' '+M,bilde=seier&&spillBilde(medNavn(seier));
   return `<div class="twkart"><canvas id="twoy" aria-label="${dato}, ${A.length} games left. ${A.map(j=>krigNavn(navn[j])+': '+d.land[j]).join(', ')}"></canvas>
     <h2>${M} war</h2>${B}
-    ${seier?`<div class="twv" style="background-color:${d.F[r.vinner]}${bilde?';background-image:url('+esc(bilde)+')':''}">${bilde?'':ico(seier)}<div>${krigKrone}<b>${krigNavn(seier)} won ${M}</b><span>${d.land[r.vinner]} of ${d.E.length} land, ${fl(d.tatt[r.vinner].length,'game')} eaten</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left</span></div>`}
+    ${seier?`<div class="twv" style="background-color:${krigPalett[vant.vinner%12]}${bilde?';background-image:url('+esc(bilde)+')':''}">${bilde?'':ico(seier)}<div>${krigKrone}<b>${krigNavn(seier)} won ${krigMnd(vant.m)}</b><span>${vant.land[vant.vinner]} of ${add(vant.land)} land</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left${i===maks?', last day':''}</span></div>`}
     <div class="twz"><button aria-label="Zoom in" data-zoom="1.35">${ic('plus')}</button><button aria-label="Zoom out" data-zoom="0.74074">${ic('minus')}</button></div>
     <div class="twb" hidden></div></div>
     <div class="twt">${A.slice(0,alle?N:5).map(rad).join('')}<button class="twr" aria-expanded="${alle}">${alle?'Show less':A.length>5?`<b>+${A.length-5}</b><small>${A.length===6?'game':'games'}</small>`:'See all'}</button></div>

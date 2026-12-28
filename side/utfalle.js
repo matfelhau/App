@@ -39,20 +39,20 @@ const UFRAD={
   boss:bossRad,
   krig:krigRad,
   norge(){
-    const{V,m}=veVei();if(!V.length||m<=0)return{tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
-    const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(veMeter(key(Date.now()))/10+1e-6),x=n[1]/r.P.at(-1)[1]*100;
-    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:`<div class="ufv"><i><u style="width:${r.km/r.P.at(-1)[1]*100}%"></u></i><span>${r.P[0][0]}</span>${x>18&&x<78?`<span style="left:${x}%">${esc(n[0])}</span>`:''}<span>${r.P.at(-1)[0]}</span></div>`,neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100}},
+    const{V,m}=veVei();if(!V.length||m<=0)return{tt:'Not started yet',tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
+    const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(veMeter(key(Date.now()))/10+1e-6);
+    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:'',neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100}},
   market(){
-    const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return{tom:'Prices start when you have played a game.'};
+    const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return{tt:'No prices yet',tom:'Prices start when you have played a game.'};
     const H=handler();if(!H.length){const i=g=>K.get(g).at(-2)??10,L=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a)).slice(0,3);return{stort:`${nf(COINS)} coins`,under:'Not used yet',graf:L.map(g=>`<div class="ufb ufpr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${ett(naa(K,g))}</b><span>${pst(naa(K,g),i(g))}</span></div>`).join(''),neste:'Buy your first game'}}
     const n=Math.min(30,-until(key(H[0][0]))+1),P=verdiRekke(K,Math.max(2,n)),v=P.at(-1),d=Math.round(v)-Math.round(P.at(-2)),til=TRINN.find(t=>t>v)||Math.ceil((v+1)/1e9)*1e9,fra=TRINN.findLast(t=>t<=v)||(v<COINS?0:til-1e9);
     return{stort:`${mtal(v)} coins`,under:d?`<span class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${mtal(Math.abs(d))} today</span>`:'Same as yesterday',graf:ufStreng(P,v>=P[0]?'':'ne'),neste:`${mtal(til-v)} coins to ${mtal(til)}`,pst:(v-fra)/(til-fra)*100}},
   league(){
-    const l=liga();if(!l||l.lag.length<3){const n=new Set([...(l?.lag||[]),...venter({lag:l?.lag||[],ut:{}},key(dayAt(-1))).map(x=>x.n)]).size;return{tom:'Starts when you have three games.',merke:`${Math.min(n,3)} of 3 games`,pst:n/3*100}}
+    const l=liga();if(!l||l.lag.length<3){const n=new Set([...(l?.lag||[]),...venter({lag:l?.lag||[],ut:{}},key(dayAt(-1))).map(x=>x.n)]).size;return{tt:'Not started yet',tom:'Starts when you have three games.',merke:`${Math.min(n,3)} of 3 games`,pst:n/3*100}}
     const h=lHva(l),V=LHVA[h][4],T=stilling(l,l.uke),S=T.filter(x=>x.min>=1),topp=Math.max(1,...T.map(x=>x.val)),nå=new Date(),uke=((nå.getDay()+6)%7+(nå.getHours()*60+nå.getMinutes())/1440)/7*100,F=ulikeFarger(T.slice(0,3).map(x=>x.n)),d=S.length>1?T[0].val-T[1].val:0;
     return{stort:S.length?`${esc(vis(T[0].n))} first`:'Nobody leads yet',under:S.length>1?d>=1?`${V(d)} ahead of ${esc(vis(T[1].n))}`:`Level with ${esc(vis(T[1].n))}`:S.length?`${V(T[0].val)} this week`:'No games played this week',graf:T.slice(0,3).map((x,i)=>`<div class="ufb">${ico(x.n)}<i><u style="width:${x.val>=1?Math.max(2,x.val/topp*100):0}%;background:${F[i]}"></u></i><span>${V(x.val)}</span></div>`).join(''),neste:nå.getDay()?'Week ends Sunday':'Ends tonight',pst:uke}},
   fantasy(){
-    const A=bibliotek(),f=fantasy(A);if(!f.lag.length)return f.neste.length===FEM?{tom:'Your team is ready. It counts from Monday.'}:{tom:`Pick five games for your team. It counts from ${fApent(A,f)?'today':'Monday'}.`,knapp:'Pick team'};
+    const A=bibliotek(),f=fantasy(A);if(!f.lag.length)return f.neste.length===FEM?{tt:'Team picked',tom:'Your team is ready. It counts from Monday.'}:{tt:'No team yet',tom:`Pick five games for your team. It counts from ${fApent(A,f)?'today':'Monday'}.`,knapp:'Pick team'};
     const p=add(fPer(A,f.lag,f.uke)),H=[...f.hist.slice(-7).map(h=>h.p),p],topp=Math.max(1,...H),best=Math.max(0,...f.hist.map(h=>h.p)),h=f.hist.at(-1),mot=h?.u===pluss(f.uke,-7)?p-fSammeTid(A,h):null;
     return{stort:fl(p,'point'),under:mot===null?`${esc(vis(f.lag[0]))} is your captain`:`<span class="${mot>0?'opp':mot<0?'ned':''}">${mot?`${nf(Math.abs(mot))} ${mot>0?'ahead of':'behind'} last week`:'Level with last week'}</span>`,graf:H.length>1?`<div class="ufo">${H.map((v,i)=>`<i ${i===H.length-1?'class="na"':''} style="height:${Math.max(4,v/topp*100)}%"></i>`).join('')}</div>`:'',neste:best?p>best?'Your best week so far':`${nf(best+1-p)} to beat your best`:'Your first week with points',pst:best?p/(best+1)*100:undefined}}
 };
@@ -60,7 +60,7 @@ function utfAlt(){
   const T=utfTeller(),n=utfRekke().filter(k=>T.has(k)).length,G=playing()?.n||aapentSpill()?.n;
   const rad=k=>{
     const x=UFRAD[k](),navn=UTFNAVN[k],i=`<i class="ufi ${UFFARGE[k]}">${ic(UFIKON[k])}</i>`,strek=x.pst===undefined?'':bar(Math.max(0,Math.min(100,x.pst))),åpne=`<button class="bt" data-do="${x.gjor||'fane'}" data-id="${k}" aria-label="${x.knapp?`${x.knapp}, ${navn}`:`Open ${navn}`}">${x.knapp||'Open'}</button>`;
-    if(x.tom)return`<section class="uft ${UFFARGE[k]}">${i}<div class="uf1"><h2><button data-do="fane" data-id="${k}">${navn}</button></h2><p class="m">${x.tom}</p></div><div class="uf3">${x.merke?`<span class="m">${x.merke}</span>${strek}`:''}</div>${åpne}</section>`;
+    if(x.tom)return`<section class="uft ${UFFARGE[k]}">${i}<div class="uf1"><h2><button data-do="fane" data-id="${k}">${navn}</button></h2>${x.tt?`<b>${x.tt}</b>`:''}<p class="m">${x.tom}</p></div><div class="uf3">${x.merke?`<span class="m">${x.merke}</span>${strek}`:''}</div>${åpne}</section>`;
     return`<section class="uft ${UFFARGE[k]}">${i}<div class="uf1"><h2><button data-do="fane" data-id="${k}">${navn}</button>${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}</h2><b title="${x.stort}">${x.stort}</b><span class="m">${x.under}</span></div><div class="uf2" aria-hidden="true">${x.graf}</div><div class="uf3"><span class="m">Next</span><b>${x.neste}</b>${x.merke?`<span class="m">${x.merke}</span>`:''}${strek}</div>${åpne}</section>`};
   return[n?`${TALLORD[n]} of them ${n===1?'counts':'count'} ${vis(G)} right now`:'They run by themselves while you use the PC',utfRekke().map(rad).join('')];
 }
