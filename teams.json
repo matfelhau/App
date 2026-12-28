@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:33:53Z",
+ "updated": "2026-12-28T18:35:06Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the new Torn colours and Game Market in 0.127.0",
-   "updated": "2026-12-28T18:32:09Z",
+   "status": "waiting",
+   "doing": "Waiting for 0.127.0 with the new Torn colours",
+   "updated": "2026-12-28T18:35:05Z",
+   "next": "Trying it on Windows",
    "version": "0.127.0",
    "log": [
+    [
+     "working",
+     "Testing the new Torn colours and Game Market in 0.127.0",
+     "2026-12-28T18:32:09Z"
+    ],
     [
      "idle",
      "Approved 0.126.0",
@@ -172,11 +178,6 @@
      "working",
      "Testing 0.124.0 with the new storage, on Windows too",
      "2026-12-28T17:06:29Z"
-    ],
-    [
-     "working",
-     "0.123.0 is approved. Now testing the new Compare, Achievements and League",
-     "2026-12-28T16:57:18Z"
     ]
    ]
   },
