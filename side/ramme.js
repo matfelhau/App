@@ -5,7 +5,7 @@ const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screensh
 function sti(){
   const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={next:['oversikt','Next'],uka:['oversikt','Your week'],snart:['samlekort','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],veien:['samlekort','Road'],progkort:['samlekort','Programs'],albumet:['samlekort','Album'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],kveld:['okter',page==='kveld'&&afHer()?afTittel(afHer()):'Evening'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
   if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:page==='klippvis'?[FANENAVN.klipp,'spill','klipp']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
-  if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
+  if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[visX(medNavn(sideNavn))]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcProg())return[[...P('pc-tid'),'pcover'],[vis(pcProg())]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
   if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aiNavn(aiValgt==='?'?'':aiValgt)]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
@@ -56,7 +56,7 @@ let underApen=false;try{underApen=localStorage.getItem('altmulig-under')==='1'}c
 let grpBytt=[];try{grpBytt=JSON.parse(localStorage.getItem('altmulig-grpbytt')||'[]');if(!Array.isArray(grpBytt))grpBytt=[]}catch{}
 const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',progkort:'samlekort',albumet:'samlekort',ferdig:'samlekort',okt:'okter',kveld:'okter',to:'spill',graf:'spill',hylle:'spill'})[page]||page;
 // De tre spillene du spilte sist, uten de skjulte.
-function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(const x of[...(G?[{n:G.n}]:[]),...gameSess().slice(-200).reverse()]){const k=likt(x.n);if(V.has(k)||SK.has(k)||SK.has(likt(vis(x.n))))continue;V.add(k);L.push(x.n);if(L.length===3)break}return L}
+function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(const x of[...(G?[{n:G.n}]:[]),...gameSess().slice(-200).reverse()]){const k=likt(x.n);if(V.has(k)||SK.has(k)||SK.has(likt(navnEkte(x.n))))continue;V.add(k);L.push(x.n);if(L.length===3)break}return L}
 function tegnMeny(){
   const F=menyForm(),kol=F==='liste',bred=F==='fliser'||F==='mob',app=$('app');app.dataset.meny=F;if(bred&&F!=='mob'&&underApen)app.dataset.under='';else delete app.dataset.under;
   const her=menySide(),k=kol?tegnKolonner():(tkRydd(),'');

@@ -1,7 +1,7 @@
 // Alle varsler på tvers: dvale, omstart, midnatt, to på likt, spill i gang, det som er løst, trykket i Windows, og det som er slått av. Alt er oppdiktet. Kjør etter build.py: node side/varselfeil-test.js
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=eval(fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1]),FIL='~/AppData/Local/AltMulig/data.json',APP='~/AppData/Local/AltMulig/app/data.json';
 // Siden er én modul, så variablene i den er stengt inne. Her får prøven lese og sette dem.
-const SIDE=__dirname+'/varselfeil-side.html',HTML=fs.readFileSync(__dirname+'/index.html','utf8'),SL=HTML.lastIndexOf('</script>');fs.writeFileSync(SIDE,HTML.slice(0,SL)+'\n;globalThis.INNE=s=>eval(s);\n'+HTML.slice(SL));
+const SIDE=__dirname+'/varselfeil-side.html',HTML=fs.readFileSync(__dirname+'/index.html','utf8').replace('const STAV=true','const STAV=false'),SL=HTML.lastIndexOf('</script>');fs.writeFileSync(SIDE,HTML.slice(0,SL)+'\n;globalThis.INNE=s=>eval(s);\n'+HTML.slice(SL));
 const NU=+new Date('2026-12-26T18:00:00+01:00'),MIN=6e4,TIME=36e5;let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).slice(0,600))},errs=[];
 const dg=a=>({a,h:Array(24).fill(0),ai:[]}),BARE={m:false,w:true},BEGGE={m:true,w:true};
 (async()=>{const b=await chromium.launch(),mk=async(x={},f={},rå)=>{const c=await b.newContext({viewport:{width:1300,height:950},locale:'nb-NO',timezoneId:'Europe/Oslo'}),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));

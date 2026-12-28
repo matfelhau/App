@@ -59,10 +59,10 @@ function kxTegn(e,{m=KXHVILE,h=0,t=4,b=0,tekst=null,naa=false}={}){
   const c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.save();rund(c,0,0,W,H,W*.07);c.clip();c.imageSmoothingQuality='high';c.drawImage(l,0,l.height-v,w,v,0,0,W,H);c.restore();if(tekst)c.drawImage(tekst,m[0]*h*W*.006,m[1]*h*W*.006);else kxSkriv(c,k);return k.ferdig=true;
 }
 // Om kortet får effekten når det er tegnet.
-const kxKan=x=>!x.ramme&&has(KX,rang(x.m)[0])&&kxFeil<9&&!!(kortMotiv(x.n)||motiv(x.n)[0]);
+const kxKan=x=>!x.ramme&&!skjultSpill(x.n)&&has(KX,rang(x.m)[0])&&kxFeil<9&&!!(kortMotiv(x.n)||motiv(x.n)[0]);
 // Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang.
 function kxFest(e,x,W,naa){
-  const r=rang(x.m)[0];if(x.ramme||!has(KX,r)||kxFeil>8)return e;const B=kortMotiv(x.n),i=B?B.i:motiv(x.n)[0];if(!i)return e;
+  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;const B=kortMotiv(x.n),i=B?B.i:motiv(x.n)[0];if(!i)return e;
   e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:false};e.classList.add('kx');if(naa)kxTegn(e,{naa:true});kxSnart();return e;
 }
 /* ---------- De stille kortene: de på skjermen først, noen få om gangen ---------- */

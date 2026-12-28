@@ -8,7 +8,7 @@ const obj2=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let vApen='',vHtml=
 const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:v?.w??!!d?.[6]}};
 // Et spill du har skjult, nevnes ikke her heller. Vises det igjen, er varslene tilbake.
 // Det samme gjelder League og Game Market når de er skjult.
-const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),synVarsler=()=>(store.varsler||[]).filter(v=>(!v.n||catOf(v.n)!==HIDE)&&!vSkjult(v.t,v.k?.[1])),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
+const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),synVarsler=()=>(store.varsler||[]).filter(v=>(!v.n||catOf(v.n)!==HIDE&&!skjultSpill(v.n))&&!nevnerSkjult(v.T)&&!nevnerSkjult(v.s)&&!vSkjult(v.t,v.k?.[1])),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
 function renskVarsler(s){
   if(s.aigrense!==undefined)s.aigrense=agRen(s.aigrense);
   if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{})})).slice(0,VMAKS);
@@ -38,7 +38,7 @@ function varsle(t,{id,T,s='',n,k,stille}){
   dirty=true;tegnVarsler();
 }
 // Når tiden til et spill slettes, går også varslene som nevner det i teksten.
-const vaSlett=(s,N)=>{if(!Array.isArray(s.varsler))return;const V=new Set(N.flatMap(n=>[n,vis(n)])),ord=/[\p{L}\p{N}]/u,nevner=t=>typeof t==='string'&&[...V].some(n=>{for(let i=t.indexOf(n);n&&i>=0;i=t.indexOf(n,i+1))if(!ord.test(t[i-1]||'')&&!ord.test(t[i+n.length]||''))return true;return false});s.varsler=s.varsler.filter(v=>!['kort','okt','utfordring'].includes(v?.t)||!nevner(v.T)&&!nevner(v.s))};
+const vaSlett=(s,N)=>{if(!Array.isArray(s.varsler))return;const V=new Set(N.flatMap(n=>[n,navnEkte(n)])),ord=/[\p{L}\p{N}]/u,nevner=t=>typeof t==='string'&&[...V].some(n=>{for(let i=t.indexOf(n);n&&i>=0;i=t.indexOf(n,i+1))if(!ord.test(t[i-1]||'')&&!ord.test(t[i+n.length]||''))return true;return false});s.varsler=s.varsler.filter(v=>!['kort','okt','utfordring'].includes(v?.t)||!nevner(v.T)&&!nevner(v.s))};
 // Det som er i orden igjen, forsvinner.
 function varselBorte(f){
   for(const id of vVent.keys())if(f(id))vVent.delete(id);for(const id of vUte.keys())if(f(id)){vUte.delete(id);if(id==='maaling')winBort(id);else skall('varselbort','m|'+id)}

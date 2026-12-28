@@ -53,8 +53,8 @@ async function folgSok(t){
   for(const e of $('fot').querySelectorAll('[data-fob]'))desk.fs.readFile('varebilde:'+e.dataset.fob,'utf8').then(u=>{if(!/^data:image\/jpeg/.test(u))return;const i=new Image;i.alt='';i.src=u;e.classList.remove('uten');e.replaceChildren(i)}).catch(()=>{});
 }
 function leggSlipp(x){
-  const l=likt(x.n);if((store.slipp||[]).some(y=>likt(y.n)===l||x.q&&y.q===x.q||x.s&&y.s===x.s))return say(`You already follow ${x.n}.`);
-  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id);store.slippnei=nei};save();draw();say(`You follow ${x.n} now.`,true);bhVent=0;forhent();
+  const l=likt(x.n);if((store.slipp||[]).some(y=>likt(y.n)===l||x.q&&y.q===x.q||x.s&&y.s===x.s))return say(`You already follow ${visX(x)}.`);
+  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id);store.slippnei=nei};save();draw();say(`You follow ${visX(x)} now.`,true);bhVent=0;forhent();
 }
 // Din egen dato: ny, eller en rettelse på et spill du alt følger.
 function slippHand(id=''){

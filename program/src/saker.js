@@ -44,5 +44,6 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
   const STAND=['working','waiting','idle'],mer=x=>({neste:tekst(x.next,120),v:/^\d{1,3}(\.\d{1,4}){1,3}$/.test(x.version)?x.version:'',du:tid(x.you),L:liste(x.log).filter(r=>Array.isArray(r)&&STAND.includes(r[0])&&typeof r[1]==='string'&&r[1].trim()&&tid(r[2])).slice(0,10).map(r=>[r[0],tekst(r[1],160),tid(r[2])])});
   let TM=null;const aiteam=async()=>{if(TM&&nå()-TM.lest<3e5||spiller()&&!foran())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
     TM={lest:nå(),L:liste(o.teams).slice(0,30).filter(x=>obj(x)&&STAND.includes(x.status)&&tid(x.updated)).map(x=>[tekst(x.name,40),x.status,tekst(x.doing,160),tid(x.updated),mer(x)]),opp:tid(o.updated)};return JSON.stringify(TM)};
-  return{REP,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
+  const glem=()=>{H=B=null;for(const f of[LISTE,TEKST])for(const n of[f,f+'.ny'])fs.rmSync(n,{force:true})};
+  return{REP,glem,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
 };

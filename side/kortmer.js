@@ -13,7 +13,7 @@ const mKort3=k=>fmt(mDato(k),{month:'short'}),kmNavn=(k,y)=>mKort3(k)+(!y&&k.end
 function kortMaaneder(x,y){
   const L=kortMnd(x.n,y),mest=Math.max(1,...L.map(q=>q.m||0)),tips=q=>q.m===null?'':` data-tip="${mNavn(q.k,true)}\n${q.m>=1?`${dur(q.m)}\n${fl(q.d,'day')} played`:'Not played'}"`,topp=q=>q.m>=1&&q.m===mest;
   if(store.kmnd==='ruter')return`<div class="kmq">${L.map(q=>`<div class="${q.m===null?'ute':q.m>=1?'ja':''}" style="--p:${q.m>=1?Math.round(8+q.m/mest*42):0}%"${tips(q)}><span>${kmNavn(q.k,y)}</span><b>${kmT(q.m)}</b></div>`).join('')}</div>`;
-  return`<div class="kms" role="list" aria-label="Hours in ${esc(x.n)}, month by month">${L.map(q=>`<div role="listitem" class="${topp(q)?'mest':q.m===null?'ute':''}"${tips(q)}><span>${kmT(q.m)}</span><i style="--h:${q.m>=1?Math.max(2,q.m/mest*100).toFixed(1):0}%"></i><span class="m">${kmNavn(q.k,y)}</span></div>`).join('')}</div>`;
+  return`<div class="kms" role="list" aria-label="Hours in ${esc(visX(x))}, month by month">${L.map(q=>`<div role="listitem" class="${topp(q)?'mest':q.m===null?'ute':''}"${tips(q)}><span>${kmT(q.m)}</span><i style="--h:${q.m>=1?Math.max(2,q.m/mest*100).toFixed(1):0}%"></i><span class="m">${kmNavn(q.k,y)}</span></div>`).join('')}</div>`;
 }
 const kmVelger=()=>`<div class="ss kmv" role="group" aria-label="Show months as">${[['','Bars','chart-column'],['ruter','Squares','grid-2x2']].map(([k,t,i])=>`<button data-do="kmndvis" data-id="${k}" aria-pressed="${(store.kmnd||'')===k}" aria-label="${t}" title="${t}">${ic(i)}</button>`).join('')}</div>`;
 /* ---------- Tallet mot de andre kortene ---------- */
