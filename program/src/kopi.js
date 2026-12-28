@@ -37,7 +37,10 @@ module.exports=d=>{
     return JSON.stringify({...D,_med:{v:1,laget:Date.now(),sum:summen([D,filer]),filer}})};
   const p2=n=>String(n).padStart(2,'0');
   // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
-  const lag=async s=>{const t=await innhold(),M=await mappe(s),n=new Date,f=path.join(M,`MAYA ${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())} ${inst()}.json`);await P.mkdir(M,{recursive:true});for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
+  // Siden kan si hvilken dag filen gjelder, på linjen etter stedet: i dag rett før midnatt, eller en dag den siste uken som ble hoppet over. En tidligere dag som har filen sin, skrives aldri på nytt.
+  const dagen=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+  const lag=async linje=>{const[s,...X]=String(linje).split('\n'),n=new Date,naa=dagen(n),dag=X.length?X.join('\n'):naa;if(!Array.from({length:8},(_,i)=>dagen(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i))).includes(dag))throw Error('EINVAL: day');
+    const M=await mappe(s),f=path.join(M,`MAYA ${dag} ${inst()}.json`);if(dag<naa&&(await mine(M)).includes(path.basename(f)))return true;const t=await innhold();await P.mkdir(M,{recursive:true});for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
     const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await P.rename(f+'.tmp',f);
     // Klokken kan ha gått bakover. Hold dagens fil utenfor sorteringen og behold seks andre.
     const egne=await mine(M),navn=path.basename(f);if(!egne.includes(navn))throw Error('EIO: copy');
