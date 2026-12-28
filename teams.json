@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:49:54Z",
+ "updated": "2026-12-28T23:49:58Z",
  "teams": [
   {
    "id": "development",
@@ -602,9 +602,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "A damaged list can never delete more than you asked for, being tested",
-   "updated": "2026-12-28T23:49:54Z",
+   "doing": "Your day is right on the days the clocks change, being tested",
+   "updated": "2026-12-28T23:49:57Z",
    "log": [
+    [
+     "waiting",
+     "A damaged list can never delete more than you asked for, being tested",
+     "2026-12-28T23:49:54Z"
+    ],
     [
      "working",
      "Fixing a damaged delete list",
@@ -649,11 +654,6 @@
      "idle",
      "Measured what MAYA redraws and how it starts with five years of data",
      "2026-12-28T19:57:14Z"
-    ],
-    [
-     "working",
-     "Finding the slowest parts of MAYA and making them faster",
-     "2026-12-28T19:14:41Z"
     ]
    ]
   },
