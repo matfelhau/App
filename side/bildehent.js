@@ -7,12 +7,13 @@ function bhFyll(){
 }
 // Et spill MAYA ikke kjenner fra Steam, for eksempel et fra Epic, kan likevel ha bilde i butikken der. Navnet slås opp én gang, og bare et helt likt navn godtas.
 // BNAVN={navn: [id eller '', når]}. Fantes det ikke, spørres det igjen etter en måned. Har du valgt bilde selv, gjelder det.
-const BNFAST={'Rocket League':'252950','Zenless Zone Zero':'4162040','Honkai Impact 3rd':'1671200'},BNAVN=new Map;let bnLest=false;
+// Butikken viser ikke spill som er tatt ut av salg eller har fått nytt navn når man søker, men bildene finnes fortsatt under id-en. De vanligste står her. Sjekket mot Steam 28.12.2026.
+const BNFAST=Object.fromEntries(Object.entries({'Rocket League':'252950','Zenless Zone Zero':'4162040','Honkai Impact 3rd':'1671200','Grand Theft Auto V':'271590','Grand Theft Auto V Legacy':'271590','GTA V':'271590','GTA V Legacy':'271590','Football Manager 2019':'872790','Football Manager 2020':'1100600','Football Manager 2021':'1263850','Football Manager 2022':'1569040','Football Manager 2023':'1904540','Football Manager 2024':'2252570','Football Manager 26':'3551340','Football Manager 2026':'3551340','Counter-Strike: Global Offensive':'730','CS2':'730','Payday 2':'218620','Payday 3':'1272080','PUBG':'578080','PLAYERUNKNOWN’S BATTLEGROUNDS':'578080','Rainbow Six Siege':'359550','Tom Clancy’s Rainbow Six Siege':'359550','The Witcher 3: Wild Hunt':'292030','The Witcher 3':'292030','Apex Legends':'1172470','Call of Duty':'1938090','Marvel Rivals':'2767030','MarvelRivals':'2767030','Sekiro':'814380','Dark Souls III':'374320','Skyrim Special Edition':'489830'}).map(([n,id])=>[likt(n),id])),BNAVN=new Map;let bnLest=false;
 function bnLes(){if(bnLest)return;bnLest=true;try{for(const[n,v]of JSON.parse(localStorage.getItem('altmulig-bildenavn')))if(/^\d{0,10}$/.test(v[0]))BNAVN.set(n,v)}catch{}}
-function bildeSteam(x){const s=steamPaa(x);if(s||!own||x.sa)return s;bnLes();const id=has(BNFAST,x.n)?BNFAST[x.n]:BNAVN.get(x.n)?.[0];return id?{id}:undefined}
+function bildeSteam(x){const s=steamPaa(x);if(s||!own||x.sa)return s;bnLes();const id=navnene(x).map(n=>has(BNFAST,n)?BNFAST[n]:'').find(Boolean)||BNAVN.get(x.n)?.[0];return id?{id}:undefined}
 // Svarer butikken ikke, prøver vi navnene igjen om en halvtime. Bildene av spill MAYA kjenner, hentes likevel.
 async function bnFinn(x){
-  if(bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||Date.now()<bnVent||playing())return;const f=BNAVN.get(x.n);if(f&&Date.now()-f[1]<30*864e5)return;bnTell++;
+  if(bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||Date.now()<bnVent||playing())return;const f=BNAVN.get(x.n);if(f&&Date.now()-f[1]<(f[0]?30:3)*864e5)return;bnTell++;
   let id;try{id=await desk.fs.readFile('steamnavn:'+x.n,'utf8')}catch{bnVent=Date.now()+18e5;return}BNAVN.set(x.n,[/^\d{1,10}$/.test(id)?id:'',Date.now()]);try{localStorage.setItem('altmulig-bildenavn',JSON.stringify([...BNAVN].slice(-3e3)))}catch{}if(id)soft()}
 let bnTell=0,bnVent=0;
 // Hvert spill på Steam får bildene sine hentet én gang, noen om gangen, og aldri mens du spiller. De lagres av core.js.
