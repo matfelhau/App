@@ -34,7 +34,7 @@ async function hentSlipp(){
 // Et spill som er ute, eller som du har hentet gratis, kan rett i køen.
 const koKnapp=(x,g)=>{const y=medNavn(x.n);return iKo(y)>=0?`<b class="m">${iLater(y)?'In Later':'In your queue'}</b>`:iAlltid(y)>=0?'':`<button class="bt" data-do="${g}" data-id="${esc(x.id)}" aria-label="Add ${esc(x.n)} to Later">Add to Later</button>`};
 // Bildet er det Steam har av spillet. Uten Steam står navnet på en rolig flate.
-const slippBilde=x=>{const y={id:'k:'+x.n,n:x.n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,sa:x.s};VIST.set(y.id,y);return spillPynt(y)},SLVIS=8;let slippAlle=false;
+const slippSpill=x=>({id:'k:'+x.n,n:x.n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,sa:x.s}),slippBilde=x=>{const y=slippSpill(x);VIST.set(y.id,y);return spillPynt(y)},SLVIS=8;let slippAlle=false;
 function slippFelt(){
   const L=slippVises(),V=slippAlle?L:L.slice(0,SLVIS);return`<section>${hdr('Coming soon',L.length?'Games you follow':'','<div class="ctl"><button class="bt" data-do="folg">Follow a game</button></div>')}${L.length?`<div class="kliste slk">${V.map(x=>erUte(x)?`<div class="krad">${slippBilde(x)}<button class="kns" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}"><b class="el">${esc(x.n)}</b><span class="m el">${esc(slippUnder(x))}</span></button>${koKnapp(x,'slippko')}</div>`:`<button class="krad" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}">${slippBilde(x)}<span><b class="el">${esc(x.n)}</b><span class="m el">${esc(komSier(x)||slippUnder(x))}</span></span><b class="${x.d?'':'m'}">${esc(slippTekst(x.d))}</b></button>`).join('')}</div>${L.length>SLVIS?`<button class="bt flere" data-do="slippalle">${slippAlle?'Show less':`Show all ${L.length}`}</button>`:''}`:empty('Follow a game that is not out yet.')}</section>`;
 }
@@ -54,7 +54,7 @@ async function folgSok(t){
 }
 function leggSlipp(x){
   const l=likt(x.n);if((store.slipp||[]).some(y=>likt(y.n)===l||x.q&&y.q===x.q||x.s&&y.s===x.s))return say(`You already follow ${x.n}.`);
-  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id);store.slippnei=nei};save();draw();say(`You follow ${x.n} now.`,true);
+  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id);store.slippnei=nei};save();draw();say(`You follow ${x.n} now.`,true);bhVent=0;forhent();
 }
 // Din egen dato: ny, eller en rettelse på et spill du alt følger.
 function slippHand(id=''){

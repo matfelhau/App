@@ -44,7 +44,7 @@ document.getElementById('kst').addEventListener('close',()=>{const n=kstN;kstN='
 // Snur kortet som vises. Bare trykket gir bevegelse; tegnes siden på nytt, ligger det der det lå.
 function kortSnu(){
   const stort=$('kst').open,e=document.querySelector(stort?'#kst .ksn':'.kv .ksn');if(!e)return;const s=e.classList.toggle('snudd'),[f,b]=e.children;e.classList.add('vend');setTimeout(()=>e.classList.remove('vend'),600);tip.hidden=true;
-  if(stort)kstSnu=s;else kSnu=s?kv0(valgtSerie())+(document.querySelector('.kv .kst1')?.dataset.id||''):'';f.inert=s;b.inert=!s;(s?b:f).querySelector('[data-do=kortsnu]').focus({preventScroll:true});
+  if(stort)kstSnu=s;else kSnu=s?kv0(valgtSerie())+(document.querySelector('.kv .kst1')?.dataset.id||''):'';f.inert=s;b.inert=!s;kxSnart();(s?b:f).querySelector('[data-do=kortsnu]').focus({preventScroll:true});
 }
 /* De sju siste dagene under hvert kort. Det som sto under kortet før, står i boksen. */
 function kortSju(x){

@@ -1,15 +1,56 @@
 [
  {
+  "v": "0.100.0",
+  "d": "2026-12-28T04:30Z",
+  "n": [
+   "Next, under Home, shows what needs you now: an AI session that waits, Torn, a battle pass, a free game on its last day and games that come out today. The first three are on Overview too",
+   "Settings has a search, and new parts for Notifications and for what the pages show"
+  ],
+  "r": [
+   "Coming up is now with Milestones, under Cards"
+  ]
+ },
+ {
+  "v": "0.99.0",
+  "med": [
+   "0.98.0"
+  ],
+  "n": [
+   "Issues on the AI page are read in the background, so they are ready when you open them",
+   "Issues look tidy: headings, lists, check boxes, tables and quotes, and #12 opens that issue",
+   "Spending: what you use on games and subscriptions, for the month or the year",
+   "Your MAYA copy can go to Google Drive, OneDrive or any folder you choose, every day. It now also has achievements, Minecraft worlds, your playlists, your own pictures and the list of clips, and never your keys. You can bring in a copy from a file, on a new PC too",
+   "The calendar under PC time gathers short switches into whole blocks, with names you can read. Click one to see every switch",
+   "Gold and special cards have light that moves, and more games have a picture",
+   "Library: your week at the top, the game you are playing now is larger, shelves with one large picture, and Any time to show only what you played this week, this month or this year",
+   "Drag a game from Steam onto Up next to add it",
+   "MAYA can read from a recording what you did in a Genshin session: dailies, resin used, weekly bosses, expeditions and Battle Pass",
+   "A clip opens on its own page: a large video, the timeline under it and your next clips beside it. Cut always makes a new clip",
+   "Choose where your camera sits in a recording, and search and filter your clips",
+   "Up next can be shown as a list, pictures, a board, a calendar or a year, and MAYA remembers which one. On the board you drag games from Queue to Finished"
+  ],
+  "r": [
+   "Last steps on a Codex session shows what it did, not a row of Used a tool, and the files it changed are counted",
+   "Built this week is a list where every name and time can be read. Click a project to open it",
+   "Less text on the AI page",
+   "A session no longer has a web address as its name",
+   "If part of your data is damaged, MAYA brings it back from the copy instead of leaving it empty",
+   "Change on a task under Cards is back next to its own task",
+   "Library fits in a narrow window, with the title on its own line",
+   "Hours a day for your projects shows straight lines from day to day, so one busy day does not look like a hill",
+   "Writing in a long conversation is quick, also with hundreds of messages"
+  ],
+  "d": "2026-12-28T03:39Z"
+ },
+ {
   "v": "0.98.0",
-  "d": "2026-12-28T02:23Z",
+  "d": "2026-12-28T03:35Z",
   "n": [
    "Pictures and icons of your games are there at once, also on Cards. MAYA keeps the last ones on your PC, and never shows a stand-in first",
    "Point at a game and see its picture, the last 7 days and your hours, the same way everywhere",
    "The four numbers on Overview are always the same four boxes. Press the pencil on one to choose what it shows, also Days in a row, Longest session today and Games in total",
    "The AI menu lists your sessions by project, with a dot for the ones that work or wait for you",
    "The top bar is calmer: the arrow says where it takes you, and search is in the middle. Alt and the arrow keys, or the side buttons on your mouse, go back and forward",
-   "Next, under Home, shows what needs you now: an AI session that waits, Torn, a battle pass, a free game on its last day and games that come out today. The first three are on Overview too",
-   "Settings has a search, and new parts for Notifications and for what the pages show",
    "While Claude Code or Codex works, Overview shows both of you on one timeline, with the names and the time in the blocks",
    "Every page has the same top: the title, the tabs next to it and the buttons on the right, always the same height",
    "Funds: pick from all your games, search, add a whole group such as All gacha, choose the name yourself, and change it later",

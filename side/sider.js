@@ -3,7 +3,7 @@ const V={
 challenges:()=>utfordringer(),
 uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),
-to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
+klippvis:()=>klippvisside(),to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),next:()=>nxtSide(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();if(spillFane()==='klipp')return klippside();
@@ -28,7 +28,7 @@ spill(){
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
-torn:()=>tnSide(),
+torn:()=>tnSide(),spending:()=>pengeside(),
 okter:()=>oktside(),
 samlekort(){
   const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+kortBunn(y)]
