@@ -27,6 +27,8 @@ function dagPunkt(k,h,ref){
   const a=new Date(t),b=new Date(ref),u=t+(b.getTimezoneOffset()-a.getTimezoneOffset())*60000;
   return dagTime(d,u)===dagTime(d,t)?u:t
 }
+// Døgnet for en spillekveld skifter ved lokal 05, uansett lengden på natta.
+const dagFraFem=t=>{const k=key(t);return t<dagPunkt(from(k),5)?pluss(k,-1):k};
 function dagTime(k,t){
   const d=k instanceof Date?k:dayAt(k);
   return (t-d+(d.getTimezoneOffset()-new Date(t).getTimezoneOffset())*60000)/36e5
