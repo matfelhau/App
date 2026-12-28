@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:00:58Z",
+ "updated": "2026-12-28T18:01:38Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Getting 0.125.0 ready to go out, and putting together 0.126.0",
-   "updated": "2026-12-28T17:51:32Z",
-   "version": "0.125.0",
+   "status": "idle",
+   "doing": "0.125.0 is out",
+   "updated": "2026-12-28T18:01:37Z",
    "log": [
+    [
+     "working",
+     "Getting 0.125.0 ready to go out, and putting together 0.126.0",
+     "2026-12-28T17:51:32Z"
+    ],
     [
      "working",
      "Putting together 0.125.0, with new lyrics and song lists",
@@ -54,11 +58,6 @@
      "working",
      "0.120.0 is out. Testing 0.121.0, a tidier MAYA that can start songs",
      "2026-12-28T15:51:50Z"
-    ],
-    [
-     "working",
-     "Version 0.120.0 is out. Testing 0.121.0, a tidier MAYA",
-     "2026-12-28T15:44:41Z"
     ]
    ]
   },
