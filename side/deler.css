@@ -116,3 +116,7 @@ dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur
 #vsl .el{flex:1;min-width:0}#vsl small{flex:none;font-size:12.5px;font-weight:400;color:var(--mut)}#vsl .app{width:20px;height:20px;flex:none}#vsl .app svg.i{width:12px;height:12px}#vsl [aria-current]::after{content:"";flex:none;width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -2px}
 .vsg{display:block;padding:10px 10px 5px;font-size:12px;font-weight:500;color:var(--mut)}#vsl>.m{padding:14px 10px;font-size:13.5px}
 .sel.vsapen{border-color:var(--d-valgt);background:var(--card)}.sel.vsapen>svg:last-child{rotate:180deg}
+/* ---------- Tekst som kan merkes ---------- */
+/* Som i andre programmer kan teksten på siden ikke merkes med musa. Det som er nyttig å kopiere, kan: skrivefelt, feilmeldinger, sakene fra GitHub, det som skjedde i en AI-økt, og alt med klassen kopi. */
+html{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]:not([contenteditable=false]),.kopi,#msg>:first-child,.lsh p,.ayk b,.aihd{-webkit-user-select:text;user-select:text}

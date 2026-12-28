@@ -54,7 +54,7 @@ function ukeNytt(u,k1,nå,S){
   const T=+from(u),før=new Map;for(const x of gameSess())if(x.s<T){const f=før.get(x.n)||[0,0];f[0]++;f[1]=Math.max(f[1],x.m);før.set(x.n,f)}
   const rek=S.filter(x=>{const f=før.get(x.n);return f?.[0]>=3&&Math.round(x.m)>Math.round(f[1])}).sort((a,b)=>b.m-a.m)[0];if(rek)R.push(['timer','var(--li)','New record',`Longest ${rek.n} session, ${dur(rek.m)}`]);
   for(const f of synligFerdig().filter(f=>f.d>=u&&f.d<slutt))R.push(['trophy',spillfarge(f.n),'Finished',`You finished ${f.n}${f.k?`, ${f.k} of 10`:''}`]);
-  let k=k1,st=0;if(nå&&mins(k,'c:Spill')<1)k++;while(mins(k,'c:Spill')>=1){st++;k++}if(st>=3)R.push(['flame','var(--or)','Days in a row',`${fl(st,'day')}${nå?', still going':''}`]);
+  let k=k1,st=0;if(nå&&mins(k,'c:Spill')<1)k++;for(;k<=age()&&(mins(k,'c:Spill')>=1||pausedag(k));k++)if(mins(k,'c:Spill')>=1)st++;if(st>=3)R.push(['flame','var(--or)','Days in a row',`${fl(st,'day')}${nå?', still going':''}`]);
   return R.length?`<section>${hdr('New this week','What you reached')}<div class="unt">${R.slice(0,4).map(([i,f,t,s])=>`<div><i style="--t:${f}">${ic(i)}</i><b>${t}</b><p class="m">${esc(s)}</p></div>`).join('')}</div></section>`:'';
 }
 function ukeside(){

@@ -30,4 +30,4 @@ const KORT=[S('Minecraft','2026-12-25','19:00',150),S('Valheim','2026-12-25','14
  const d=await p.data(),x=(d.varsler||[]).filter(v=>v.id==='aar2026');ok('én linje under bjella',x.length===1&&x[0].T==='Your 2026 is ready',d.varsler);ok('2026 er låst',!!d.serier?.['2026']);await p.click('#bell, [data-do=varsler]').catch(()=>{});await p.close()}
 {const p=await start([S('Valheim','2026-12-31','22:00',118)],{},{},'2026-12-31T23:59');await p.i('valheim',V,3);await p.clock.setSystemTime(new Date('2027-01-01T00:00:30+01:00'));await p.i('valheim',V,30);const d=await p.data();ok('går et spill ved nyttår, venter låsen',!d.serier?.['2026'],d.serier);await p.close()}
 ok('ingen feil på siden',!errs.length,errs.join('\\n'));console.log(pass,'ok',fail,'feil');await b.close();process.exit(fail?1:0)`;
-new AsyncF('require','__dirname','process',kode)(require,__dirname,process).catch(e=>{console.error(e);process.exit(1)});
+new AsyncF('require','__dirname','process',kode.replaceAll("addInitScript(()=>{try{","addInitScript(()=>{try{localStorage.setItem('altmulig-aarfra','0');"))(require,__dirname,process).catch(e=>{console.error(e);process.exit(1)});

@@ -1,7 +1,24 @@
 [
  {
-  "t": "Game Market: Today is a living graph like the short ones, and 1 and 5 minutes can be shown as candlesticks",
-  "b": "lys",
+  "t": "The menu has two columns: Home, Play, PC, AI and Stats at the edge, and the pages of each one next to it",
+  "b": "meny2",
+  "side": "okter",
+  "data": 1,
+  "vindu": 1400,
+  "ved": "#side",
+  "bredde": 760,
+  "flytt": [
+   0,
+   0
+  ]
+ },
+ {
+  "t": "Hide the list with the arrow at the bottom of the menu, and only the five icons stay. In a smaller window it hides by itself, so the page gets more room",
+  "b": "-"
+ },
+ {
+  "t": "Game Market works more like a real market from midnight: prices follow your own habits, and they move by themselves all day, so buying at the right moment counts",
+  "b": "kurs",
   "side": "challenges",
   "data": 1,
   "ved": ".bso",
@@ -17,126 +34,36 @@
    ],
    [
     "trykk",
-    "[data-do=prvis][data-id=f]"
-   ],
-   [
-    "trykk",
-    "[data-do=blform][data-id=lys]"
+    "[data-do=prvis][data-id=m]"
    ]
   ]
  },
  {
-  "t": "Compare on Time and stats: search for a game in the list, and what you picked follows along when you press See more",
+  "t": "Game Market: a week off costs nothing, prices only fall slowly when you have stopped playing a game, and new games start at 20 coins",
   "b": "-"
  },
  {
-  "t": "The bar at the bottom is new: the song to the left, the buttons in the middle, and lyrics, volume and how hard your PC works to the right",
+  "t": "Your coins, shares and trades are the same as before",
   "b": "-"
  },
  {
-  "t": "Overview shows clearly which game you are playing: a brighter picture, with the name and icon of the game in large",
+  "t": "Overview names both Claude Code and Codex when they worked on the same project while you were away",
   "b": "-"
  },
  {
-  "t": "The time you spend in games and programs is shown as calm blocks, with the icon in the middle and the colour as a thin line",
+  "t": "Challenges is now called Arcade, with Game Market first, then League and Fantasy. Searching for challenges still finds it",
   "b": "-"
  },
  {
-  "t": "The project your AI works on: one number for how long it worked, and your own day in fewer, wider blocks. Press a block to see everything in it",
+  "t": "Point at a day or a session and the box is easy to read: name and time first, then the details. Other has a colour of its own",
   "b": "-"
  },
  {
-  "t": "Game cards are calmer: Play is one round button that never moves, and the store names are gone. Choose how large the pictures are in Settings, under Look",
+  "t": "The card on Overview for Codex and Claude Code shows their own logo, and one press takes you to the session",
   "b": "-"
  },
  {
-  "t": "Every long list in MAYA has a search field",
-  "b": "-"
- },
- {
-  "t": "Time and stats: the graph shows which game you played most each day",
-  "b": "vinner",
-  "side": "spill",
-  "data": 1,
-  "ved": "#plot",
-  "bredde": 860,
-  "flytt": [
-   -60,
-   -30
-  ],
-  "gjor": [
-   [
-    "trykk",
-    "[data-do=sfane][data-id=tid]"
-   ]
-  ]
- },
- {
-  "t": "Customise the graph with up to two extras: your biggest days, your best days in a row, evenings, share of your PC time, four weeks at once, new card frames and holidays",
-  "b": "tillegg",
-  "side": "spill",
-  "data": 1,
-  "ved": "#plot",
-  "bredde": 860,
-  "flytt": [
-   -60,
-   -30
-  ],
-  "gjor": [
-   [
-    "trykk",
-    "[data-do=sfane][data-id=tid]"
-   ],
-   [
-    "trykk",
-    "[data-do=gapne]"
-   ],
-   [
-    "trykk",
-    "[data-do=gtil][data-id=n]"
-   ],
-   [
-    "trykk",
-    "[data-do=gtil][data-id=g]"
-   ],
-   [
-    "trykk",
-    "[data-do=gapne]"
-   ]
-  ]
- },
- {
-  "t": "Time of day for each game, as lines or waves, and today next to your usual time",
-  "b": "doegnspill",
-  "side": "spill",
-  "data": 1,
-  "ved": ".dhg",
-  "bredde": 460,
-  "flytt": [
-   -14,
-   -10
-  ],
-  "gjor": [
-   [
-    "trykk",
-    "[data-do=sfane][data-id=tid]"
-   ]
-  ]
- },
- {
-  "t": "Time and stats: Daily average, Days in a row and Longest session look alike, and nothing moves when you switch between them",
-  "b": "-"
- },
- {
-  "t": "Your days shows the calmest, the average and the biggest of every weekday",
-  "b": "-"
- },
- {
-  "t": "Point at a day in the graph and the list next to it shows that day. Point at a week above to see it, or press an hour in Hour by hour to see the games behind it",
-  "b": "-"
- },
- {
-  "t": "Your games: choose 7 days, 4 weeks, 12 weeks or a year for the cards",
+  "t": "Your PC now is wider and tidier: five programs with their own icons, everything that belongs to Windows in one line, and your disks in sight",
   "b": "-"
  }
 ]

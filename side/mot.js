@@ -2,7 +2,9 @@
 const iFjor=()=>skift()>0&&kanFjor()&&(motV==='a'||!ukeSkift()&&!prev());
 const førT=(uke='')=>{const n=len();return iFjor()?`the same ${n===7?'week':n===1?'day':'days'} last year`:ukeSkift()?n===7?'the week before':'the same days the week before':n===1?'the day before':uke&&n===7?'the week before':`the ${n} days before`};
 // Spillene i tiden du peker på, med ikon. Linjer som begynner med \u0001, får ikonet foran.
-const tipSpill=(a,b,f)=>{if(!f&&page==='pc-tid')return pcTips(a,b);if(!/Spill/.test(f))return"";const L=rank(group(a,b,f,'a')).filter(x=>x[1]>=1),R=L.slice(5);return L.slice(0,5).map(([n,m])=>`\n\u0001${n}\t${dur(m)}`).join('')+(R.length?`\n${R.length} more\t${dur(add(R.map(x=>x[1])))}`:'')};
+const tipSpill=(a,b,f)=>{if(!f&&page==='pc-tid')return pcTips(a,b);
+  if(!/Spill/.test(f))return'';
+  return tipListe(rank(group(a,b,f,'a')))};
 // Den siste biten av kurven er i dag, og den er ikke ferdig. Den tegnes lysere, med et punkt som lever og tiden som teller.
 const toBiter=(d,lys)=>{const i=d.lastIndexOf('C');if(!lys||i<0)return`<path class="c" d="${d}"/>`;const q=d.slice(0,i),s=q.match(/([\d.e-]+) ([\d.e-]+)$/);return`<path class="c" d="${q}"/><path class="c lys" d="M${s[1]} ${s[2]}${d.slice(i)}"/>`};
 const livPunkt=(x,y,f)=>`<i class="lvp" style="left:${x}%;top:${y}%;animation-delay:-${Date.now()%2000}ms"></i><span class="tp h lvl" style="left:${x}%;top:${y}%">${livTekst(f)}</span>`;
@@ -18,5 +20,5 @@ function motGraf(f,title,velg){
   ${gtFire(B,Dp)||`<div id="plot" class="${gtKlasse(B,Dp)}">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${akseTid(i*st)||(Y<=60?i*st+' min':nf(i*st/60,1)+' h')}</em></div>`).join('')}
   ${tallTo(B,Dp,f)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>${Dp.s?'':(G.f?`<path class="fr" d="${curve(Q)}L100 100L0 100Z"/>`:'')+(G.r?`<g class="gro">${toBiter(curve(P),liv)}</g>${rolig(B,Dp,f,y)}`:grafFlate(Dp,P,y,'fade')+toBiter(curve(P),liv)+hp[0])+iKurver(B,Dp,y)}</svg>${hp[1]}${grafPynt(B,Dp,y,G.f?b=>b.u:null)}
   ${topp?`<i class="pk" style="left:${xs(bi)}%;top:${y(b0.v)}%"></i><span class="tp ${bi===N-1?'h':bi?'':'v'}" style="left:${xs(bi)}%;top:${y(b0.v)}%">${dur(b0.m)}</span>`:''}${pcMerke(B.map(b=>({...b,m:b.v})),xs,y)}${liv&&pcDagK()<0?livPunkt(xs(N-1),y(z.v),f):''}
-  ${B.map((b,i)=>`<div class="col" tabindex="0" ${pcTrykk(b)||tsTrykk(b)?`role="button" ${pcTrykk(b)||tsTrykk(b)}`:'role="img"'} style="left:${x(i)}%;width:${Dp.br}%" data-tip="${esc(`${b.full}\t${dur(b.m)}${tipSpill(b.a,b.b,f)}${to?`\nSessions\t${to[i]}`:''}${G.f||page!=='spill'?`\n${b.ff}\t${dur(b.w)}`:''}`)}"><u style="top:${y(b.v)}%"></u>${(N-1-i)%ev?'':`<s>${b.l}${pcUnder(b,N,f)}</s>`}</div>`).join('')}</div>`}`+zoomStripe(f);
+  ${B.map((b,i)=>`<div class="col" tabindex="0" ${pcTrykk(b)||tsTrykk(b)?`role="button" ${pcTrykk(b)||tsTrykk(b)}`:'role="img"'} style="left:${x(i)}%;width:${Dp.br}%" data-tip="${esc(`${b.full}\t${dur(b.m)}${G.f||page!=='spill'?tipMot(b.m,b.w,b.ff,!b.b):''}${tipSpill(b.a,b.b,f)}${to?`\nSessions\t${to[i]}`:''}`)}"><u style="top:${y(b.v)}%"></u>${(N-1-i)%ev?'':`<s>${b.l}${pcUnder(b,N,f)}</s>`}</div>`).join('')}</div>`}`+zoomStripe(f);
 }

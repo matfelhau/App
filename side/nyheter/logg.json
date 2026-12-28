@@ -17,7 +17,44 @@
    "The same song in Spotify and TIDAL is now kept apart, so deleting one keeps the other",
    "Downloaded and uploaded data is no longer rounded for each reading, so the total for the day is right"
   ],
-  "d": "2026-12-28T01:55Z"
+  "d": "2026-12-28T02:04Z"
+ },
+ {
+  "v": "0.96.0",
+  "n": [
+   "The menu has two columns: Home, Play, PC, AI and Stats at the edge, and the pages of each one next to it",
+   "Hide the list with the arrow at the bottom of the menu, and only the five icons stay. In a smaller window it hides by itself, so the page gets more room",
+   "Game Market works more like a real market from midnight: prices follow your own habits, and they move by themselves all day, so buying at the right moment counts",
+   "Game Market: a week off costs nothing, prices only fall slowly when you have stopped playing a game, and new games start at 20 coins",
+   "Your coins, shares and trades are the same as before",
+   "Overview names both Claude Code and Codex when they worked on the same project while you were away",
+   "Challenges is now called Arcade, with Game Market first, then League and Fantasy. Searching for challenges still finds it",
+   "Point at a day or a session and the box is easy to read: name and time first, then the details. Other has a colour of its own",
+   "The card on Overview for Codex and Claude Code shows their own logo, and one press takes you to the session",
+   "Your PC now is wider and tidier: five programs with their own icons, everything that belongs to Windows in one line, and your disks in sight"
+  ],
+  "r": [
+   "Parts of Windows can never be closed from Your PC now. The button also came up for one of them",
+   "The days above Your day are easy to read, without the green background",
+   "See the evening on Overview takes you to that evening, and the card says it in a few words",
+   "Your record on Overview opens the day, also right after midnight",
+   "No more boxes that only say what an icon does, like Play or Close",
+   "Sessions: the game icons stay when you point at a day, and the line with the time only shows up at a session",
+   "Sessions: with only one game, the total is shown once",
+   "Every day in Sessions shows your three most played games, and the rest under More, with search",
+   "Text on the pages can no longer be selected by accident. You can still copy errors, and what you write yourself",
+   "The Genshin Impact and Honkai: Star Rail icons are sharp, without the black strip at the bottom",
+   "Marvel Rivals is written in two words",
+   "Full names and the time of each game in the menu, and the list can stay open in smaller windows",
+   "Your 2026 is put away until a whole year has been tracked. Everything is still being saved for it",
+   "Tracked since, and the suggestion about Game night in Shortcuts, are gone",
+   "Days in a row counts the same everywhere when you have had a day on pause",
+   "Customise in Time and stats: the tick boxes line up with the text",
+   "The AI card names every tool that worked at the same time, not just the first",
+   "Longest session keeps names and times on one line in narrow lists",
+   "The nights the clocks change are drawn right in Your day and Time of day"
+  ],
+  "d": "2026-12-28T01:56Z"
  },
  {
   "v": "0.95.0",
