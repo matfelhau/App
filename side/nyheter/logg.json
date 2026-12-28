@@ -1,14 +1,12 @@
 [
  {
   "v": "0.104.1",
-  "d": "2026-12-28T06:47Z",
+  "d": "2026-12-28T06:50Z",
   "n": [
    "Press a team under Now in AI to see what it does next, which version it works on, and what it did before"
   ],
   "r": [
    "Helpers that Codex starts are counted with the session they belong to, not as sessions of their own",
-   "Songs start when you press Play, also when Spotify is already playing something else",
-   "Spotify's window goes back down when the song starts, unless you had it open",
    "The first message in an AI session is only shown once",
    "Older sessions in Projects show their names"
   ]

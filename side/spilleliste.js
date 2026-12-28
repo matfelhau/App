@@ -15,6 +15,8 @@ const lstRad=x=>{const t=x.t,a=x.a,s=(store.lytt||[]).find(q=>q[0]===t&&q[1]===a
 // Sangen du trykket på, viser at den er på vei med en gang, helt til Windows sier at den spiller.
 const lstPaaVei=s=>['finner','aapnet'].includes(LSTS.s)&&LSTS.t===s.t&&LSTS.a===s.a,lstIk=s=>lstPaaVei(s)?aySpinn:ic('play');
 // Lenkene til sangene på siden finnes på forhånd, så et trykk slipper å vente på oppslaget.
+// Er Spotify lukket når du åpner Music, startes den stille, så den første sangen slipper å vente. Kan slås av i Settings.
+let lstKlarT=0;const lstKlar=()=>{if(!lstKan()||store.spklar===false||playing()||document.hidden||Date.now()-lstKlarT<18e5)return;lstKlarT=Date.now();desk.fs.writeFile('spotifyklar:','','utf8').catch(()=>{})};
 let lstFor='';function lstForhand(S){if(!lstKan()||playing())return;const L=S.filter(s=>s.t&&s.a).slice(0,150).map(s=>[s.t,s.a,s.al||'']),k=JSON.stringify(L);if(!L.length||k===lstFor)return;lstFor=k;desk.fs.writeFile('sangforhand:',k,'utf8').catch(()=>{})}
 let lstRader=[],lstRT=0;const lstKn=x=>{if(!x.a||!x.t)return'';lstRader.push(x);clearTimeout(lstRT);lstRT=setTimeout(()=>{const L=lstRader;lstRader=[];if(page==='musikk')lstForhand(L)},800);const d=esc(JSON.stringify([x.t,x.a,x.al||'']));return`<span class="lstk">${lstKan()?`<button data-do="lstsang" data-id="${d}" aria-label="Play ${esc(x.t)}" title="Play">${lstIk(x)}</button>`:''}<button data-do="lstpluss" data-id="${d}" aria-label="Add ${esc(x.t)} to a playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button></span>`};
 // Mange på en gang: albumet, stunden eller listen over sangene til en artist. Sangene hentes først når du trykker.
