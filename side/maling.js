@@ -131,15 +131,6 @@ function take(line){
     ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
     ()=>{if((dirty||litenFinnes&&litenFrist(Date.now()))&&Math.abs(Date.now()-lastSave)>55e3)save('minutt')},()=>roMaling());
 }
-// spillVakt melder bare endringer. Bekreft også en første måling uten spill.
-// En pause eller en annen melding enn forgrunnsvinduet er ingen slik bekreftelse.
-let spillSjekket=false;
-function maalForan(m){
-  seen(m);
-  if(spillSjekket||!own||!loaded||demo||store.off||pauset||!m.n)return;
-  if(!playing()&&!spillerSendt)skall('spiller','');
-  spillSjekket=true
-}
 // Hvert steg for seg: en feil ett sted skal aldri hindre at resten måles og lagres. Den første feilen meldes når alle er ferdige.
 function hverFor(...F){let feil;for(const f of F)try{f()}catch(e){feil??=e}if(feil)throw feil}
 function taImot(m,L){

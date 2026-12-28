@@ -1,7 +1,7 @@
 [
  {
   "v": "0.126.0",
-  "d": "2026-12-28T17:43Z",
+  "d": "2026-12-28T17:50Z",
   "n": [
    "League has This week, Cup and Year. Open Best of seven from a game",
    "Achievements shows them by month or on a wall",
@@ -10,6 +10,7 @@
    "In Library, the covers keep their size when a game is open next to them, and the one you picked stays still"
   ],
   "r": [
+   "The time on the button at the top matches the panel it opens",
    "Own record is gone from League",
    "A game you’ve hidden shows as Hidden game everywhere, except in the list of hidden games. Its time still counts",
    "Delete everything also clears the lists MAYA fetched from the web",
