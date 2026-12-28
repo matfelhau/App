@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:27:41Z",
+ "updated": "2026-12-28T16:31:45Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "0.121.0 is out, now fixing the calendar on PC time",
-   "updated": "2026-12-28T16:08:16Z",
+   "doing": "0.122.0 is out, now putting together the next version",
+   "updated": "2026-12-28T16:31:44Z",
    "log": [
+    [
+     "working",
+     "0.121.0 is out, now fixing the calendar on PC time",
+     "2026-12-28T16:08:16Z"
+    ],
     [
      "working",
      "0.120.0 is out. Testing 0.121.0, a tidier MAYA that can start songs",
@@ -53,11 +58,6 @@
      "working",
      "0.114.0 is out. Testing all the fixes for 0.116.0 together",
      "2026-12-28T11:52:29Z"
-    ],
-    [
-     "working",
-     "0.114.0 is out. Collecting fixes for 0.116.0.",
-     "2026-12-28T11:49:22Z"
     ]
    ]
   },
