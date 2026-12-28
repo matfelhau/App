@@ -8,7 +8,7 @@ function renskPlan(s){
   if(s.plan!==undefined)s.plan=aar(v=>obj(v)?Object.fromEntries(Object.entries(v).filter(([m,n])=>+m>=1&&+m<=12&&typeof n==='string'&&n)):{})(s.plan);
   if(s.plannei!==undefined)s.plannei=aar(v=>(Array.isArray(v)?v:[]).filter(n=>typeof n==='string'&&n))(s.plannei);
 }
-const koBytt=()=>`<div class="ss" role="group" aria-label="View">${[['liste','List'],['kal','Calendar'],['aar','Year'],['live','Live']].map(([k,n])=>`<button data-do="kovis" data-id="${k}" aria-pressed="${koVis===k}">${n}</button>`).join('')}</div>`;
+const koBytt=()=>`<div class="ss" role="group" aria-label="View">${[['liste','List'],['bilder','Pictures'],['tavle','Board'],['kal','Calendar'],['aar','Year'],['live','Live']].map(([k,n])=>`<button data-do="kovis" data-id="${k}" aria-pressed="${koVis===k}">${n}</button>`).join('')}</div>`;
 const kalVises=k=>!(store.kalskjul||[]).includes(k),kortDag=(ym,d)=>ym+'-'+String(d).padStart(2,'0');
 // Det som skjer på hver dag. Bare det som er kjent: slipp med eksakt dag, siste dag for gratisspill og battle pass, og nye kort.
 function kalHendelser(fra,til){
@@ -84,6 +84,6 @@ document.addEventListener('click',e=>{if(kalMeny&&e.target.isConnected&&!e.targe
 document.addEventListener('change',e=>{const k=e.target.dataset?.kalv;if(!k)return;if(venterPåFil())return draw();if(k==='vanlig'){store.kalvanlig=e.target.checked||undefined;if(loaded)save();draw();return document.querySelector('[data-kalv=vanlig]')?.focus()}const S=new Set(store.kalskjul||[]);e.target.checked?S.delete(k):S.add(k);store.kalskjul=[...S];if(loaded)save();draw();document.querySelector(`[data-kalv="${k}"]`)?.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kalMeny){kalMeny=false;draw();document.querySelector('[data-do=kalmeny]')?.focus();return}
   const b=e.target.closest?.('[data-do=kaldag]'),d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!b||!d)return;e.preventDefault();const f=from(b.dataset.id);f.setDate(f.getDate()+d);kalDag=key(f);const n=new Date;kalSteg=(f.getFullYear()-n.getFullYear())*12+f.getMonth()-n.getMonth();draw();document.querySelector(`[data-do=kaldag][data-id="${kalDag}"]`)?.focus()});
-const KALDO={kovis:k=>{koVis=k;kalNullstill();draw()},kalsteg:d=>{kalSteg+= +d;kalDag='';draw()},kalidag:()=>{kalSteg=0;kalDag='';draw()},kalmeny:()=>{kalMeny=!kalMeny;draw()},kaldag:k=>{if(kalPlan&&kalTatt)return planGjor(k,kalTatt);kalDag=k;draw()},kalokt:k=>UDO.ukokt(k),planvelg:m=>planVelg(+m),
+const KALDO={kovis:k=>{koVis=k;uvHusk(k);kalNullstill();draw()},kalsteg:d=>{kalSteg+= +d;kalDag='';draw()},kalidag:()=>{kalSteg=0;kalDag='';draw()},kalmeny:()=>{kalMeny=!kalMeny;draw()},kaldag:k=>{if(kalPlan&&kalTatt)return planGjor(k,kalTatt);kalDag=k;draw()},kalokt:k=>UDO.ukokt(k),planvelg:m=>planVelg(+m),
   planja:m=>{const y=planAar(),p=planen(y)[m];if(!p)return;undone=planSett(y,+m,p.n);save();draw();say(`${p.x.n} is your game for ${fmt(new Date(y,m-1,1),{month:'long'})}.`,true)},
   plannei:m=>{const y=planAar(),p=planen(y)[m],nei=store.plannei;if(!p)return;store.plannei={...nei,[y]:[...(nei?.[y]||[]),p.n]};undone=()=>store.plannei=nei;save();draw();say(`${p.x.n} won’t be suggested for ${y}.`,true)}};

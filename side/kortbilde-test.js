@@ -6,6 +6,7 @@ const lag=async(w,h,topp,bunn)=>{const p=await b.newPage(),u=await p.evaluate(([
 const ROD=await lag(600,900,'#e01010','#10a010'),BLA=await lag(600,900,'#1010e0','#1010e0');
 async function apne(foer,filer={}){
   const c=await b.newContext({viewport:{width:1400,height:1000},timezoneId:'Europe/Oslo'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.clock.install({time:Date.parse('2026-12-28T12:00:00Z')});
+  await p.addInitScript(()=>{const h=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(s,...a){return/webgl/.test(s)?null:h.call(this,s,...a)}}); // effektene har sin egen prøve
   await p.addInitScript(mock,{__own:1,[FIL]:JSON.stringify({v:1,days:{'2026-12-27':{a:{},h:Array(24).fill(0),ai:[]}},sess:[],apps:Object.fromEntries(Object.keys(foer).map(n=>[n,{c:'Spill'}])),foer,links:[],hide:[],imported:true})});
   // Svarene ligger i window.__N og kan byttes underveis. «!» foran er en feil. Alt som spørres om, står i __les.
   await p.addInitScript(N=>{window.__N=N;window.__les=[];const u=claude.use;claude.use=async n=>{const d=await u(n);if(d&&!d.__){d.__=1;const r=d.fs.readFile;d.fs.readFile=async(f,...a)=>{if(/^(steamnavn|varebilde|steambilde):/.test(f)){__les.push(f);const s=__N[f]??'';if(s[0]==='!')throw Error(s.slice(1));return s}return r(f,...a)}}return d}},filer);

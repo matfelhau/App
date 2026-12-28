@@ -18,7 +18,7 @@ function who(m){
   const c=kj||(m.u&&!NOT.test(k)&&!HJELP.test(k)&&!VERKTOY.has(likt(m.d||m.n))||KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
 }
 // En type som er borte, teller som «Annet».
-const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
+const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:ntHar(n)?'Spill':'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
 const day=(t=Date.now())=>store.days[key(t)]||={a:{},h:Array(24).fill(0),ai:[]};
 const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
 const AWAY=(n,k)=>borteEtter(n,k); // så mange sekunder uten mus og tastatur før vi regner deg som borte

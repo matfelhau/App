@@ -38,7 +38,7 @@ async()=>{ // Spilt i dag, med bilde
 async()=>{ // Uten bilde, og ingen spill
   let p=await apne(D2('Beta'),'oversikt',LS);await ro(p);ok('uten bilde: ikonet og fargen',await p.locator('#head.hbi>.stor').count()===1&&/Beta/.test(await p.t('#head')),await p.innerHTML('#head'));await bilde(p,'uten');await p.context().close();
   const d=DD(10);d.days[dag(0)]=dagAv([['Chrome',s(18),s(19)]]);p=await apne(d,'oversikt',LS);ok('ingen spill i dag: vanlig topp',await p.locator('#head.hbi').count()===0);await p.context().close();
-  p=await apne(D2(V,{skjulte:[V]}),'oversikt',B);ok('et skjult spill vises aldri her',/Alfa/.test(await p.t('#head'))&&!/Valheim/.test(await p.t('#head')),await p.t('#head'));await p.context().close()},
+  p=await apne(D2(V,{skjulte:[V]}),'oversikt',B);ok('et skjult spill vises aldri her',/Alfa/.test(await p.t('#view'))&&!/Valheim/.test(await p.t('#head')),await p.t('#head'));await p.context().close()},
 async()=>{ // Mens du spiller
   for(const av of[0,1]){const p=await apne(D2('Alfa',{merker:{[V]:['Boss','Story']},...(av?{spillinje:false}:{})}),'oversikt',B);await send(p,V);await p.clock.runFor(65e3);await send(p,V);await p.clock.runFor(5e3);await ro(p);const t=await p.t('#head');
     ok('spillet du er i, med merkelappene '+av,/Valheim/.test(t)&&/Boss\s*Story/.test(t)&&await p.locator('#head.hbs .gaar').count()===1,t);ok(av?'uten spillinjen står klokka og veien tilbake her':'spillinjen er over, så det står ikke to ganger',av?/Back to the game/.test(t)&&await p.locator('#head .ntid').count()===1:await p.locator('#gbar:visible').count()===1&&!/Back to the game/.test(t),t);

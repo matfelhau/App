@@ -1,5 +1,77 @@
 [
  {
+  "v": "0.99.0",
+  "med": [
+   "0.98.0"
+  ],
+  "n": [
+   "Issues on the AI page are read in the background, so they are ready when you open them",
+   "What is left of your week in Claude and Codex sits next to the tabs on the AI page. Point at it for the details",
+   "Issues look tidy: headings, lists, check boxes, tables and quotes, and #12 opens that issue",
+   "Spending: what you use on games and subscriptions, for the month or the year",
+   "Your MAYA copy can go to Google Drive, OneDrive or any folder you choose, every day. It now also has achievements, Minecraft worlds, your playlists, your own pictures and the list of clips, and never your keys. You can bring in a copy from a file, on a new PC too",
+   "The calendar under PC time gathers short switches into whole blocks, with names you can read. Click one to see every switch",
+   "Gold and special cards have light that moves, and more games have a picture",
+   "Library: your week at the top, the game you are playing now is larger, shelves with one large picture, and Any time to show only what you played this week, this month or this year",
+   "Drag a game from Steam onto Up next to add it",
+   "MAYA can read from a recording what you did in a Genshin session: dailies, resin used, weekly bosses, expeditions and Battle Pass",
+   "A clip opens on its own page: a large video, the timeline under it and your next clips beside it. Cut always makes a new clip",
+   "Choose where your camera sits in a recording, and search and filter your clips",
+   "Up next can be shown as a list, pictures, a board, a calendar or a year, and MAYA remembers which one. On the board you drag games from Queue to Finished"
+  ],
+  "r": [
+   "Last steps on a Codex session shows what it did, not a row of Used a tool, and the files it changed are counted",
+   "Built this week is a list where every name and time can be read. Click a project to open it",
+   "Less text on the AI page",
+   "A session no longer has a web address as its name",
+   "If part of your data is damaged, MAYA brings it back from the copy instead of leaving it empty",
+   "Change on a task under Cards is back next to its own task",
+   "Library fits in a narrow window, with the title on its own line",
+   "Hours a day for your projects shows straight lines from day to day, so one busy day does not look like a hill",
+   "Writing in a long conversation is quick, also with hundreds of messages",
+   "The arrow back works on a project without a folder, and buttons that need a folder are not shown there",
+   "If Claude or Codex gives no number, pointing at it says why, and older versions of Claude Code can answer too"
+  ],
+  "d": "2026-12-28T03:57Z"
+ },
+ {
+  "v": "0.98.0",
+  "d": "2026-12-28T03:35Z",
+  "n": [
+   "Pictures and icons of your games are there at once, also on Cards. MAYA keeps the last ones on your PC, and never shows a stand-in first",
+   "Point at a game and see its picture, the last 7 days and your hours, the same way everywhere",
+   "The four numbers on Overview are always the same four boxes. Press the pencil on one to choose what it shows, also Days in a row, Longest session today and Games in total",
+   "The AI menu lists your sessions by project, with a dot for the ones that work or wait for you",
+   "The top bar is calmer: the arrow says where it takes you, and search is in the middle. Alt and the arrow keys, or the side buttons on your mouse, go back and forward",
+   "While Claude Code or Codex works, Overview shows both of you on one timeline, with the names and the time in the blocks",
+   "Every page has the same top: the title, the tabs next to it and the buttons on the right, always the same height",
+   "Funds: pick from all your games, search, add a whole group such as All gacha, choose the name yourself, and change it later",
+   "The other players in Game Market trade all day, each in their own way. If you never buy anything, you fall behind",
+   "The market has calm and restless times and moves together, and the big trades of the others move the price a little. It starts at midnight, and everything you own stays the same",
+   "Candles on every period in Game Market, from 1 minute to All. MAYA remembers if you chose line or candles",
+   "Game Market has Programs and Indexes next to Games: buy a share of a program, or of a whole group such as all your games, gacha, action or entertainment",
+   "Make your own index with the games and programs you choose, and pick if they all count the same or by hours",
+   "Buy by itself: MAYA buys a game for you while MAYA is open, while you play or when you finish. You choose how much, how often and how many a day",
+   "Buy by itself never uses the coins you want to keep, can wait for a price you like, and shows what it would have bought last week",
+   "Drag a number from the top of Overview down to the bottom line, and it follows you on every page. Up to three, and right click to change them",
+   "Hedda, Emma, Mia, Emilie, Mathilde, Sofie and Nora have a face in Game Market, like Maya"
+  ],
+  "r": [
+   "Overview says things once after you play: the top shows the date while the Last session card tells the rest",
+   "Compare and Time and stats do not show empty parts in the first days",
+   "The buttons on your coins are not cut off in narrow windows",
+   "League now saves who meets whom each day, and when a game moves up, so a later version can show the evening minute by minute",
+   "Across Norway shows the distance and the next stop, nothing more",
+   "The lines under the page titles are gone",
+   "The side menu is always there, and the notice about an update fills the whole width without covering anything",
+   "The search window grows with its content, and no text on a button is cut",
+   "The lines through the names in Arcade are gone",
+   "“Add a game” is no longer a choice in its own list",
+   "The line under Your games stays on one line, so the list never moves when you filter",
+   "The big Codex card on Overview is gone"
+  ]
+ },
+ {
   "v": "0.97.0",
   "n": [
    "Write to a session from MAYA even when it is open in Codex or in a window. Your message goes on in a copy, and the open one is left alone",

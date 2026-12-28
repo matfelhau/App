@@ -1,13 +1,13 @@
-/* Rammen rundt siden: pilene og stien øverst, menyen med levende tall, og statuslinjen nederst. Settes inn foran start.js av build.py. */
-/* ---------- Pilene og stien ---------- */
+/* Rammen rundt siden: pilen tilbake øverst, menyen med levende tall, og statuslinjen nederst. Settes inn foran start.js av build.py. */
+/* ---------- Pilen og stien ---------- */
 const FANENAVN={bib:'Library',ko:'Up next',tid:'Time and stats',bilder:'Screenshots',klipp:'Clips'},UTFNAVN={alt:'All',norge:'Across Norway',league:'League',market:'Game Market',fantasy:'Fantasy',pass:'Battle pass'};
 // Stien er alltid den samme for en side, uansett hvordan du kom dit. Hvert ledd er [navn, adresse, det som skal åpnes først].
 function sti(){
-  const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={uka:['oversikt','Your week'],snart:['oversikt','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
-  if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
+  const P=k=>{const p=PAGES.find(x=>x[0]===k);return[p[1],k]},S={uka:['oversikt','Your week'],snart:['oversikt','Coming up'],utenom:['oversikt','What stands out'],versjoner:['innstillinger','Version history'],jakten:['samlekort','Frames'],milepaeler:['samlekort','Milestones'],ferdig:['samlekort','Finished games'],okt:['okter',page==='okt'&&eoHer()?vis(eoHer().n):'Session'],klippvis:['spill',oqX?kvNavn(oqX):'Clip'],to:['spill','Compare'],graf:['spill','Your graph'],hylle:['spill',page==='hylle'?hsHer()?.n||'Shelf':'']}[page];
+  if(S)return[P(S[0]),...(S[0]==='spill'?[page==='hylle'?[FANENAVN.bib,'spill','bib']:page==='klippvis'?[FANENAVN.klipp,'spill','klipp']:[FANENAVN.tid,'spill','tid']]:[]),[S[1]]];
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[medNavn(sideNavn).n]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
-  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
+  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aiNavn(aiValgt==='?'?'':aiValgt)]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
   if(page==='musikk'){const{a,hva,n}=muAdr(),l=lstHer();return l?[[...P('musikk'),'muover'],[MUFANER.mulister,'musikk','mulister'],[l.n]]:a?[[...P('musikk'),'muover'],...(hva?[[artNavnet(a),artAdr(a).slice(1)],[n]]:[[MUFANER.muart,'musikk','muart'],[artNavnet(a)]])]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
@@ -32,13 +32,18 @@ function huskFane(){
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f)){if(muFane===f)return;muFane=f}else return;if(samme)draw()});
+// Inne i noe (et spill, en økt, et prosjekt, en artist) fører pilen til siden over, og sier hvilken. Ellers går den dit du var.
+const iNoe=()=>page==='spill'?!!sideNavn:page==='ai'?!!aiHer()||aiFane==='aipro'&&!!aiValgt:page==='musikk'?!!msArtist()||!!lstHer():['okt','hylle','versjoner','utenom','ferdig','klippvis'].includes(page);
 function tegnSti(){
   huskFane();
-  const S=sti(),h=`<button class="bt ikon pil" data-do="tilbake1" aria-label="Back" title="Back" ${window.navigation&&!navigation.canGoBack?'disabled':''}>${ic('arrow-left')}</button><button class="bt ikon pil" data-do="fram1" aria-label="Forward" title="Forward" ${window.navigation&&!navigation.canGoForward?'disabled':''}>${ic('arrow-right')}</button><nav aria-label="You are here">${S.map(([n,a,f],i)=>i===S.length-1?`<b class="el" aria-current="location">${esc(n)}</b>`:`<button class="el" data-do="stitil" data-id="${esc(a)}/${f||''}">${esc(n)}</button>${ic('chevron-right')}`).join('')}</nav>`;
-  menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${esc(S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:h);
-  // Er det ikke plass til hele stien, går leddet i midten ut, så navnet på siden kan leses.
-  if(S.length>2){const kort=()=>{const N=$('where').querySelector('nav');if(!N)return;N.classList.remove('stiut');N.classList.toggle('forst',page==='musikk'&&!!muAdr().hva);N.classList.toggle('stiut',[...N.querySelectorAll('.el')].some(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width>e.getBoundingClientRect().width+.05}))};kort();requestAnimationFrame(kort)}
+  const S=sti(),kan=!window.navigation||navigation.canGoBack,opp=page==='utenom'&&utNavn?['What stands out','utnavn','']:page==='spill'&&sideNavn&&FRA[sideFra]?[FRA[sideFra],'stitil',sideFra+'/']:iNoe()&&S.length>1?[S.at(-2)[0],'stitil',`${S.at(-2)[1]}/${S.at(-2)[2]||''}`]:null;
+  const pil=opp?`<button class="bt pil opp" data-do="${opp[1]}" data-id="${esc(opp[2])}" data-nk="opp" aria-label="Back to ${esc(opp[0])}">${ic('arrow-left')}<span class="el">${esc(opp[0])}</span></button>`:kan?`<button class="bt ikon pil" data-do="tilbake1" data-nk="pil" aria-label="Back">${ic('arrow-left')}</button>`:'';
+  // Hele stien er der fortsatt for skjermlesere.
+  menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${esc(S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:`${pil}<nav class="skjul" aria-label="You are here">${S.map(([n],i)=>i===S.length-1?`<b>${esc(n)}</b>`:`<span>${esc(n)}</span>`).join('')}</nav>`);
 }
+// Alt og pil, og knappene på siden av musa, går fram og tilbake som i en nettleser.
+document.addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!/^Arrow(Left|Right)$/.test(e.key)||$('dlg').open||e.target.closest?.('input,textarea,select,[contenteditable],[aria-keyshortcuts*="Alt+Arrow"]'))return;e.preventDefault();e.key==='ArrowLeft'?history.back():history.forward()});
+for(const h of['mousedown','mouseup'])document.addEventListener(h,e=>{if(e.button!==3&&e.button!==4)return;e.preventDefault();if(h==='mouseup'&&!$('dlg').open)e.button===3?history.back():history.forward()});
 /* ---------- Menyen ---------- */
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
 const kortTid=m=>m<1?'':egenTid(m)||(m<60?`${Math.floor(m)} min`:`${Math.floor(m/60)} h ${p2(Math.floor(m%60))}`);
@@ -69,14 +74,14 @@ function tegnMeny(){
 const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));return`<button class="slr ${n.toLowerCase()}" data-do="slgaa" data-id="oversikt" data-nk="slr${n}" data-tip="${hva}. Open Overview" aria-label="${hva} ${v}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(v*.9425).toFixed(1)} 95"/></svg><span><b>${v}%</b><small>${n}</small></span></button>`};
 function tegnStatus(){
   if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
-  const ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,R);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
+  const ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
   if(M){menySett(e,M);return musFyll()}
   const on=!!child,V=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   V.push(ting('innstillinger',`<i class="prikk ${on&&!pauset?'':'av'}"></i>`,demo?'Sample data':on?pauset?'Paused':'Tracking':'Tracking is off','Open Settings'));
   const SK=skjulteNavn(),l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;if(l&&lHva(l)==='tid'&&l.lag.length>=3){const T=stilling(l,l.uke,'tid').filter(t=>!SK.has(likt(t.n))),d=T.length>1?T[0].min-T[1].min:0;if(d>=1&&T[0].min>=1)V.push(ting('league',ic('trophy'),`${esc(vis(T[0].n))} leads by ${dur(d)}`,'Open League'))}
-  menySett(e,`<div class="slv">${V.join('')}${musHint()}</div><div class="slh">${own&&newV?ting('oppdater',ic('download'),'An update is ready','Update'):''}${R}</div>`);
+  menySett(e,`<div class="slv">${V.join('')}${ltHtml()}${musHint()}</div><div class="slh">${own&&newV?ting('oppdater',ic('download'),'An update is ready','Update'):''}${R}</div>`);
 }
-const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{if(/^musikk\/./.test(x)&&!has(MUFANER,x.slice(7))){location.hash=x.slice(0,-1);return}const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(MUFANER,f)){muFane=f;msAntall=1}else if(has(UTFNAVN,f))velgFane(f);else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
+const RAMDO={tilbake1:()=>history.back(),stitil:x=>{if(/^musikk\/./.test(x)&&!has(MUFANER,x.slice(7))){location.hash=x.slice(0,-1);return}const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(MUFANER,f)){muFane=f;msAntall=1}else if(has(UTFNAVN,f))velgFane(f);else if(has(AIFANER,f)){AISDO.aifane(f);return}else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},
   grpvis:g=>{grpBytt=grpBytt.includes(g)?grpBytt.filter(x=>x!==g):[...grpBytt,g].slice(-40);try{localStorage.setItem('altmulig-grpbytt',JSON.stringify(grpBytt))}catch{}draw()},
   mermeny:()=>{const r=document.querySelector('[data-do=mermeny]').getBoundingClientRect(),til=h=>()=>{location.hash=h};meny([['calendar','Your week',til('uka')],['flag','Coming up',til('snart')],['layers','Frames',til('jakten')],['flag','Milestones',til('milepaeler')],['versus','Compare',til('to')],['chart-line','New graph',()=>DO.gny()]],r.left,r.bottom+4)},

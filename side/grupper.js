@@ -35,7 +35,7 @@ function aapKnapp(g){
 // Gruppen med flest programmer åpne er valgt. Er ingen åpne, er ingen valgt.
 function valgtGruppe(){let b='',m=0;for(const g of grpNavn()){const n=aapnes(g).filter(erApen).length;if(n>m){m=n;b=g}}return b}
 const grFarge=g=>g===night()?'gr':/^ai$/i.test(g)?'li':g?'bl':'ga',grSort=(a,b)=>(b===night())-(a===night())||!a-!b||a.localeCompare(b,'en');
-function grVelger(){const G=grpNavn().sort(grSort);if(G.length<2)return'';const v=valgtGruppe();return G.length>4?sel('grbytt',v,[...(v?[]:[['','Switch to']]),...G.map(g=>[g,vis(g)])],'Switch to a group'):`<div class="ss grv" role="group" aria-label="Switch to a group">${G.map(g=>`<button data-do="grbytt" data-id="${esc(g)}" aria-pressed="${g===v}"><i style="--g:var(--${grFarge(g)})"></i>${esc(vis(g))}</button>`).join('')}</div>`}
+function grVelger(){const G=grpNavn().sort(grSort);if(G.length<2)return'';const v=valgtGruppe();return G.length>4?sel('grbytt',v,[...(v?[]:[['','Switch to',1]]),...G.map(g=>[g,vis(g)])],'Switch to a group'):`<div class="ss grv" role="group" aria-label="Switch to a group">${G.map(g=>`<button data-do="grbytt" data-id="${esc(g)}" aria-pressed="${g===v}"><i style="--g:var(--${grFarge(g)})"></i>${esc(vis(g))}</button>`).join('')}</div>`}
 // Et bytte ber programmene i de andre gruppene om å lukke seg, og åpner den nye. Bare programmer som ikke har noe ulagret eller noe på gang, bes om det. Alt annet blir stående.
 const TRYGT=/^(discord\w*|slack|ms-teams|teams|telegram|whatsapp(\.root)?|signal|messenger|skype|element|spotify|deezer|tidal\w*|itunes|applemusic|amazon music|vlc|notion|notion calendar|obsidian|todoist|trello|calculatorapp|weather)$/i;
 async function byttTil(g){
@@ -67,7 +67,7 @@ function grEndre(g){snMeny='';gred={g,M:[...medFor(g)],o:grp(g).orden||'mest'};d
 }
 const grHint=()=>{const o=$('geo').value.trim();$('geh').textContent=o?`Type ${o} in search and press Enter to open all ${aapnes(gred.g).length}.`:'A word of your own that opens this group from search.'};
 function grSkjema(){
-  const V=synlige().filter(x=>x.s==='ok'&&!gred.M.some(m=>navnene(x).includes(m))).sort(BIBSORT.sist);document.querySelector('#gef .gem').innerHTML=gred.M.map(m=>[m,medNavn(m)]).filter(([,x])=>x.m||x.k.length).map(([m,x])=>`<button type="button" class="bt" data-do="gemut" data-id="${esc(m)}" aria-label="Don’t open with ${esc(x.n)}">${spillIko(x)}<span class="el">${esc(x.n)}</span>✕</button>`).join('')+(V.length?sel('geny','',[['','Add a game'],...V.map(x=>[x.id,x.n])],'Add a game','plus'):'');
+  const V=synlige().filter(x=>x.s==='ok'&&!gred.M.some(m=>navnene(x).includes(m))).sort(BIBSORT.sist);document.querySelector('#gef .gem').innerHTML=gred.M.map(m=>[m,medNavn(m)]).filter(([,x])=>x.m||x.k.length).map(([m,x])=>`<button type="button" class="bt" data-do="gemut" data-id="${esc(m)}" aria-label="Don’t open with ${esc(x.n)}">${spillIko(x)}<span class="el">${esc(x.n)}</span>✕</button>`).join('')+(V.length?sel('geny','',[['','Add a game',1],...V.map(x=>[x.id,x.n])],'Add a game','plus'):'');
   document.querySelectorAll('[data-do=geord]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===gred.o));grHint();
 }
 function grLagre(e){

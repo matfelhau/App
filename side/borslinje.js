@@ -1,7 +1,7 @@
 /* Game Market: linjen på 1 h, Today og 1 week, og lysene på 1 og 5 minutter. Settes inn etter borslive.js av build.py. */
-// Linje eller lys på 1 og 5 minutter. Linjen er vanlig.
+// Linje eller lys, det samme valget på alle periodene. Linjen er vanlig.
 let blForm='linje';try{if(localStorage.getItem('altmulig-prisform')==='lys')blForm='lys'}catch{}
-const blFormValg=()=>`<div class="ss ikk blv" role="group" aria-label="Show the price as" ${blPaa()?'':'inert'}>${[['linje','chart-line','Line'],['lys','candles','Candles']].map(([k,i,t])=>`<button data-do="blform" data-id="${k}" aria-pressed="${blForm===k}" aria-label="${t}" data-tip="${t}">${ic(i)}</button>`).join('')}</div>`;
+const blFormValg=()=>`<div class="ss ikk blv" role="group" aria-label="Show the price as" ${bsMed?'inert':''}>${[['linje','chart-line','Line'],['lys','candles','Candles']].map(([k,i,t])=>`<button data-do="blform" data-id="${k}" aria-pressed="${blForm===k}" aria-label="${t}" data-tip="${t}">${ic(i)}</button>`).join('')}</div>`;
 /* ---------- Lysene på 1 og 5 minutter ---------- */
 // Hvert lys er 3 sekunder på 1 minutt og 10 på 5 minutter, og begynner der det forrige sluttet. Det siste vokser fram til nå.
 const BLLYS={x:3,f:10};
@@ -10,8 +10,7 @@ function blLys(T,nå,n,y){
   return[...B].map(([k,L])=>{const o=L[0],c=L.at(-1),f=c<o?'n':'o',m=(k*b+b/2-(nå-n))*w,t=y(Math.max(o,c));return`<path class="${f}" d="M${nf2(m)} ${nf2(y(Math.max(...L)))}V${nf2(y(Math.min(...L)))}"/><rect class="${f}" x="${nf2(m-b*w*.33)}" y="${nf2(t)}" width="${nf2(b*w*.66)}" height="${nf2(Math.max(.7,Math.abs(y(o)-y(c))))}"/>`}).join('');
 }
 /* ---------- Linjen på de lengre ---------- */
-// Prisen faller litt og litt når du ikke spiller, så lys på en halvtime ble bare røde streker etter hverandre. Da er det en linje i stedet.
-const bsStrek=(R,V,spenn)=>R.type!=='m'&&R.type!=='a'||(E=>E.filter(x=>Math.abs(x.c-x.o)<spenn*.035).length>E.length*.5)(V.filter(Boolean));
+const bsStrek=()=>blForm!=='lys';
 const BLURO={h:.0015,d:.008,w:.014,m:.012,a:.014};
 // Det lille draget er for øyet, som på 1 og 5 minutter. Det er likt hver gang, og borte ved enden, så den alltid er prisen nå.
 function bsUro(g,R,t,p,slutt){

@@ -1,0 +1,45 @@
+/* Sikkerhetskopien utenfor MAYA: én fil hver dag på en annen disk eller i en mappe du har valgt, som Google Disk eller OneDrive. MAYA logger ikke inn noe sted, og skriver bare filen.
+   Filen er data.json som den er, med ett felt til: _med={v, laget, sum, filer}. Derfor kan den også legges inn for hånd, og kopier fra før feltet fantes, kan fortsatt hentes. */
+module.exports=d=>{
+  const{fs,path,crypto,DIR,DATA,HOME,win32,dev,state,saveState}=d,P=fs.promises,env=d.env||process.env,BEHOLD=7,MAKS=5e8;
+  const tid=(p,ms=2500)=>Promise.race([p,new Promise((r,j)=>setTimeout(()=>j(Error('ETIMEDOUT')),ms))]),finnes=f=>tid(P.access(f)).then(()=>true,()=>false);
+  // Navnet på filen har en merkelapp for denne installasjonen, så kopier fra en annen PC aldri byttes ut eller slettes.
+  const inst=()=>{if(!/^[0-9a-f]{6}$/.test(state.inst)){state.inst=crypto.randomBytes(3).toString('hex');saveState()}return state.inst};
+  const under=(f,m)=>{const n=x=>path.resolve(x).replace(/[\\/]+$/,'').toLowerCase(),a=n(f),b=n(m);return a===b||a.startsWith(b+path.sep)};
+  /* Google Disk ligger som en egen disk, eller speilet i hjemmemappen. Navnet på mappen følger språket. .shortcut-targets-by-id finnes bare på disken til Google. */
+  const MIN=['My Drive','Min disk','Mit drev','Min enhet','Oma Drive','Meine Ablage','Mon Drive','Mi unidad','Il mio Drive','Mijn Drive'],googleRot=async()=>{
+    const disker=d.disker?d.disker():win32?[...'GHIJKLMNOPQRSTUVWXYZDEF'].map(b=>b+':\\'):[];
+    const en=async r=>{if(!await finnes(path.join(r,'.shortcut-targets-by-id')))return'';const N=(await tid(P.readdir(r,{withFileTypes:true})).catch(()=>[])).filter(x=>x.isDirectory()&&!/^[.$]/.test(x.name)).map(x=>x.name),n=MIN.find(m=>N.includes(m))||(N.length===1?N[0]:'');return n?path.join(r,n):''};
+    const G=(await Promise.all(disker.map(en))).find(Boolean);if(G)return G;for(const n of MIN.slice(0,2))if(await finnes(path.join(HOME,n)))return path.join(HOME,n);return''};
+  const onedrive=async()=>{const m=env.OneDriveConsumer||env.OneDrive||'';return m&&path.isAbsolute(m)&&await finnes(m)?m:''};
+  const steder=async()=>{const[g,o]=await Promise.all([googleRot(),onedrive()]);return[...(g?[['Google Drive',g]]:[]),...(o?[['OneDrive',o]]:[])].map(([navn,rot])=>({navn,rot,sti:path.join(rot,'MAYA backup')}))};
+  // Hvem som ser ut til å synkronisere mappen. Mapper lagt til under «Min datamaskin» står i Google Disk sin egen liste. Den leses bare, og bare etter akkurat denne mappen.
+  const sky=async sti=>{const S=(await steder()).find(x=>under(sti,x.rot));if(S)return S.navn;const a=/[\\/](Proton Drive|Dropbox)([\\/]|$)/i.exec(sti);if(a)return a[1];
+    const db=path.join(env.LOCALAPPDATA||path.join(HOME,'AppData','Local'),'Google','DriveFS','root_preference_sqlite.db');let t='';for(const f of[db,db+'-wal'])try{if((await P.stat(f)).size<5e7)t+=(await P.readFile(f)).toString('utf8').toLowerCase()+'\0'}catch{}
+    if(t)for(let m=path.resolve(sti);path.dirname(m)!==m&&!under(HOME,m);m=path.dirname(m)){const n=m.replace(/^[a-z]:/i,'').toLowerCase();for(const q of new Set([n,n.replaceAll('\\','/')]))for(let i=t.indexOf(q);i>=0;i=t.indexOf(q,i+1))if(!/[\\/]/.test(t[i+q.length]||''))return'Google Drive'}return''};
+  // Siden kan bare bruke en disk, et av forslagene, eller en mappe du selv har valgt i vinduet til Windows.
+  const kjent=()=>(Array.isArray(state.kopimapper)?state.kopimapper:[]).filter(x=>typeof x==='string'),husk=m=>{if(!kjent().includes(m)){state.kopimapper=[...kjent(),m].slice(-20);saveState()}};
+  const mappe=async s=>{
+    if(/^[a-z]:$/i.test(s)){if(dev)return path.join(HOME,'disk-'+s[0]);if(!await finnes(s+'\\'))throw Error('ENOENT: disk');return path.join(s+'\\','MAYA backup')}
+    if(!kjent().includes(s)){if(!(await steder()).some(x=>x.sti===s))throw Error('EINVAL: disk');husk(s)}
+    if(!await finnes(path.dirname(s)))throw Error('ENOENT: folder');return s};
+  const velg=async()=>{let m=await d.velgMappe();if(!m)return'';m=path.resolve(m);if(under(m,DIR))throw Error('EINVAL: own folder');const S=(await steder()).find(x=>x.rot===m);if(S)m=S.sti;else if(path.dirname(m)===m)m=path.join(m,'MAYA backup');husk(m);return JSON.stringify({sti:m,sky:await sky(m)})};
+  const mine=async(M,tmp)=>(await P.readdir(M).catch(e=>{if(e.code==='ENOENT'&&!dev)return[];throw e})).filter(x=>new RegExp(`^MAYA \\d{4}-\\d\\d-\\d\\d ${inst()}\\.json${tmp?'\\.tmp':''}$`).test(x)).sort();
+  const slett=async s=>{const M=await mappe(s);for(const n of[...await mine(M),...await mine(M,true)])await P.rm(path.join(M,n),{force:true});return true};
+  /* Innholdet. Nøklene til Steam og Torn ligger i egne filer som aldri tas med. Adresser som virker som en nøkkel, tas ut av teksten. */
+  const SMAA=[['prestasjoner.json',DATA],['verdener.json',DATA],['liste.json',path.join(DIR,'opptak')]],HEMMELIG=/https:\/\/[^\s"]*(?:\/api\/webhooks\/|hooks\.slack\.com\/)[^\s"]*/gi,rent=t=>t.replace(HEMMELIG,''),summen=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
+  const innhold=async()=>{const D=JSON.parse(rent(await P.readFile(path.join(DATA,'data.json'),'utf8')));if(!D||typeof D.days!=='object')throw Error('EINVAL: data');delete D._med;const filer={};
+    for(const[n,m]of SMAA)try{filer[n]=JSON.parse(rent(await P.readFile(path.join(m,n),'utf8')))}catch(e){if(e.code!=='ENOENT')console.error('kopi',n,e.message)}
+    for(const n of new Set([...Object.values(D.bilder||{}),...Object.values(D.musbild||{}).map(x=>x?.f)]))if(/^spillbilde-\w+\.txt$/.test(n))try{const t=await P.readFile(path.join(DATA,n),'utf8');if(t.startsWith('data:image/jpeg;base64,'))filer[n]=t}catch{}
+    return JSON.stringify({...D,_med:{v:1,laget:Date.now(),sum:summen([D,filer]),filer}})};
+  const p2=n=>String(n).padStart(2,'0');
+  // Filen skrives helt ferdig og leses igjen før den får sitt navn, så en halv kopi aldri tar plassen til en hel.
+  const lag=async s=>{const t=await innhold(),M=await mappe(s),n=new Date,f=path.join(M,`MAYA ${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())} ${inst()}.json`);await P.mkdir(M,{recursive:true});for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true});
+    const h=await P.open(f+'.tmp','w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}if(await P.readFile(f+'.tmp','utf8')!==t)throw Error('EIO: copy');await P.rename(f+'.tmp',f);
+    for(const g of(await mine(M)).slice(0,-BEHOLD))await P.rm(path.join(M,g),{force:true});return true};
+  /* Hente inn en kopi. Filen leses bare. Siden viser hva som skjer, og bytter først når du sier ja. */
+  const les=async f=>{if((await P.stat(f)).size>MAKS)throw Error('KOPI: skadet');let D;try{D=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''))}catch(e){if(e instanceof SyntaxError)throw Error('KOPI: skadet');throw e}const O=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!O(D)||!O(D.days))throw Error('KOPI: ukjent');
+    const m=D._med;delete D._med;if(m!==undefined&&(!O(m)||!O(m.filer)||m.sum!==summen([D,m.filer])))throw Error('KOPI: skadet');return JSON.stringify({n:path.basename(f),laget:+m?.laget||0,d:D,filer:m?.filer||{}})};
+  return{LES:{'kopisteder:':async()=>JSON.stringify((await steder()).map(({navn,sti})=>({navn,sti}))),'kopimappe:':velg,'kopisky:':sky,'diskkopier:':async s=>String((await mine(await mappe(s))).length),'kopifil:':async s=>{let i='';try{if(s)i=await mappe(s)}catch{}const f=await d.velgFil(i);return f?les(f):''}},
+    SKRIV:{'diskkopi:':lag,'slett-diskkopier:':slett}};
+};

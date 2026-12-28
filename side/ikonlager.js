@@ -1,0 +1,27 @@
+/* Ikonene ligger klare fra sist, så de står der med en gang når en side eller en boks åpnes, og de er så skarpe som programmet har dem. Settes inn etter ikoner.js av build.py. */
+// Lageret er [nøkkel, bilde] i localStorage, også for kilder som ikke hadde noe, så MAYA vet hvor det ekte ligger. Hver kilde leses én gang til i hver økt, og siden tegnes bare på nytt når noe er endret.
+const IKL='altmulig-ikonlager',IKLMAKS=160,IKLSTOR=6e4,IKLSUM=3e6,IKBILDE=/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/;
+let ikLager=null,ikVent=0;
+function ikLes(){if(ikLager)return ikLager;ikLager=new Map;try{const o=JSON.parse(localStorage.getItem(IKL)||'null');if(o?.v===1&&Array.isArray(o.L))for(const r of o.L)if(typeof r?.[0]==='string'&&(r[1]===''||typeof r[1]==='string'&&IKBILDE.test(r[1])))ikLager.set(r[0],r[1])}catch{}return ikLager}
+function ikSkriv(){
+  ikVent=0;const L=[];let sum=0;for(const r of[...ikLes()].reverse()){if(r[1].length>IKLSTOR)continue;sum+=r[1].length+r[0].length;if(L.length>=IKLMAKS||sum>IKLSUM)break;L.unshift(r)}
+  try{localStorage.setItem(IKL,JSON.stringify({v:1,L}))}catch{}
+}
+const ikGjem=(k,u)=>{const M=ikLes();M.delete(k);M.set(k,u);if(!ikVent)ikVent=setTimeout(ikSkriv,3e3)},ikTegn=()=>{clearTimeout(ico.t);ico.t=setTimeout(soft,150)};
+// Svaret for en kilde: bildet, '' når den ikke har noe, og null mens den spørres for første gang. nett er kilder på nettet, som aldri spørres mens du spiller.
+function ikKilde(k,les,nett=false){
+  if(ICO.has(k))return ICO.get(k);const før=ikLes().get(k);if(nett&&playing())return før??null;
+  ICO.set(k,før??null);les().catch(()=>'').then(u=>{u=IKBILDE.test(u)?u:'';if(!u&&før)return;if(u===før)return;ICO.set(k,u);ikGjem(k,u);ikTegn()});return ICO.get(k);
+}
+// Det store ikonet i programfilen, gjort om til 128 punkter. Windows gir bare 32, og det blir uskarpt på en skjerm med skalering.
+async function ikLiten(u){
+  try{const i=new Image;i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight;if(!w||w<=128&&h<=128&&/^data:image\/png/.test(u))return u;
+    const s=Math.min(1,128/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/png')}catch{return''}
+}
+const ikFil=async(n,p)=>{const stor=await desk.fs.readFile('storikon:'+p,'utf8').catch(()=>'');if(stor){const u=has(HOYONAVN,n)?await hoyoKutt(stor):await ikLiten(stor);if(u)return u}const u=await desk.fs.readFile('ikon:'+p,'utf8');return has(HOYONAVN,n)?hoyoKutt(u):u};
+// Det du har brukt de siste ukene, gjøres klart i ro etter oppstart, så ikonene er der før du åpner siden.
+let ikKlart=false;
+function ikForvarm(){
+  if(ikKlart||!own||demo||!loaded||playing())return;ikKlart=true;const N=new Set(samling().slice(0,40).map(x=>x.n));for(let k=0;k<30&&N.size<80;k++)for(const n of Object.keys(store.days[key(dayAt(k))]?.a||{}))if(catOf(n)!==HIDE)N.add(n);
+  const L=[...N].slice(0,80),neste=()=>{for(const n of L.splice(0,4)){ico(n);if(catOf(n)==='Spill'){motiv(n);spillBilde(medNavn(n))}}if(L.length&&!playing())setTimeout(neste,250)};setTimeout(neste,1500);
+}
