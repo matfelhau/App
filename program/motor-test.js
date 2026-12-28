@@ -1,0 +1,97 @@
+// node program/motor-test.js. Ingen nettverk eller kjørbare filer. Bruk samme modulinnlasting som core.js.
+const a=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path'),os=require('node:os'),{EventEmitter}=require('node:events');
+const m={exports:{}},kilde=fs.readFileSync(__dirname+'/src/skall.js','utf8');
+new Function('module','require','process',kilde)(m,require,process);
+const motor=m.exports,adresse='https://example.invalid/releases/',data=Buffer.from('Et oppdiktet installasjonsprogram');
+const felt=(v='45.8.2')=>({electron:v,fil:'skall-'+v+'/Alt-mulig-installer.exe',byte:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')});
+let ant=0;
+async function prøve(n,f){
+  const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'motor-')),PROG=path.join(DIR,'program'),fil=path.join(PROG,'motor.exe');
+  fs.mkdirSync(PROG);
+  const x={fri:true,plass:2**30,ok:true,kall:0,utført:[],state:{},tid:2e12,vis:[],exit:0,lagret:0,kopier:0,slutt:0};
+  const lag=()=>motor({
+    fs:{...fs,promises:{...fs.promises,statfs:async()=>({bavail:x.plass,bsize:1})}},path,crypto,DIR,PROG,adresse,
+    versjonNå:'44.1.0',nyere:require('./src/lib').newer,state:x.state,saveState(){},put:fs.writeFileSync,
+    tid:()=>x.tid,fri:()=>x.fri,kanBytte:vis=>vis||!x.åpnet,lagre:async()=>{x.lagret++;return x.ok},taKopi(){x.kopier++;if(x.kopiFeil)throw Error()},
+    avslutt(){x.slutt++},vis:t=>x.vis.push(t),frist:3000,
+    hent:async(u,{signal})=>{
+      x.kall++;x.url=u;
+      if(x.heng)return new Promise((_,nei)=>signal.addEventListener('abort',()=>nei(Error())));
+      return {ok:true,body:(async function*(){
+        yield data.subarray(0,7);
+        if(x.spill){x.fri=false;x.M.avbryt()}
+        if(x.brudd)throw Error();
+        yield data.subarray(7);
+      })()};
+    },
+    spawn:(f,A,o)=>{
+      const p=new EventEmitter;p.unref=()=>x.friKoblet=true;x.utført.push(A);x.fil=f;x.valg=o;
+      setImmediate(()=>{p.emit('spawn');p.emit('exit',x.exit)});return p;
+    }
+  });
+  x.M=lag();x.lag=lag;x.filnavn=fil;x.DIR=DIR;
+  try{await f(x);a.ok(!fs.existsSync(fil+'.tmp'));console.log('ok',n);ant++}
+  finally{fs.rmSync(DIR,{recursive:true,force:true})}
+}
+(async()=>{
+  // Den vanlige oppdateringen tåler en side som er taus tre ganger. Motoren krever alltid et positivt svar.
+  const core=fs.readFileSync(__dirname+'/src/core.js','utf8'),ipc=new EventEmitter;
+  const svar=new Function('ipcMain','send','setTimeout','clearTimeout',
+    core.slice(core.indexOf('let flushed='),core.indexOf('const restart='))+';return {flush,sett:v=>lagret=v}')(
+      ipc,()=>{},f=>setImmediate(f),clearImmediate);
+  for(let i=0;i<4;i++)a.equal(await svar.flush(true),false);
+  for(const v of [undefined,false,true]){
+    const ferdig=svar.flush(true);if(v!==undefined)svar.sett(v);ipc.emit('avsluttet');a.equal(await ferdig,v===true);
+  }
+  a.equal(ipc.listenerCount('avsluttet'),0);
+  const vanlig=svar.flush();ipc.emit('avsluttet');a.ok(await vanlig);
+  console.log('ok bekreftelse før motorbytte');ant++;
+  await prøve('ingen eller feil felt, samme og eldre versjon',async x=>{
+    for(const v of [undefined,null,felt('44.1.0'),felt('44.0.9'),felt('045.9.2'),felt('45.8.2/..'),felt('45.0'),felt('45.8.2\n')])await x.M.prøv(v);
+    for(const v of [{fil:'https://example.invalid/'},{fil:'skall-45.8.1/Alt-mulig-installer.exe'},{byte:-5},{byte:2.5},{byte:'1'},{byte:2**33},{sha256:'a'.repeat(63)},{sha256:'z'.repeat(64)},{ekstra:true}])await x.M.prøv({...felt(),...v});
+    a.equal(x.kall,0);a.deepEqual(x.utført,[]);a.deepEqual(x.state,{});
+  });
+  for(const [n,q] of Object.entries({'feil sum':{sha256:'0'.repeat(64)},'avbrutt':{byte:data.length*2},'for stor':{byte:12},brudd:{},spill:{},heng:{}})){
+    await prøve(n,async x=>{
+      x[n]=true;await x.M.prøv({...felt(),...q});x.fri=true;
+      await x.lag().prøv(felt());a.equal(x.kall,1);a.equal(fs.existsSync(x.filnavn),false);a.deepEqual(x.utført,[]);
+    });
+  }
+  await prøve('opptatt, auto av, for lite plass',async x=>{
+    x.fri=false;await x.M.prøv(felt());x.fri=true;x.state.auto=false;await x.M.prøv(felt());x.state.auto=true;
+    x.plass--;await x.M.prøv(felt());a.equal(x.kall,0);
+  });
+  await prøve('feilet tidligere, ett varsel utenfor spillet, også etter omstart',async x=>{
+    fs.writeFileSync(path.join(x.DIR,'skall-feil.txt'),'45.8.2');x.fri=false;await x.M.prøv(felt());a.equal(x.vis.length,0);
+    x.fri=true;await x.M.prøv(felt());fs.unlinkSync(path.join(x.DIR,'skall-feil.txt'));await x.lag().prøv(felt());a.equal(x.vis.length,1);a.equal(x.kall,0);
+  });
+  await prøve('vinduet åpnet igjen, vent med å bytte',async x=>{
+    await x.M.prøv(felt());x.åpnet=true;a.ok(!await x.M.bytt(false));a.equal(x.slutt,0);a.equal(x.lagret,0);
+  });
+  await prøve('uten felt skrives ingen markør, ny motor bekrefter også uten felt',async x=>{
+    const f=path.join(x.DIR,'skall-ok.txt');x.M.startet();a.ok(!fs.existsSync(f));
+    x.state.skallVenter='44.1.0';x.M.startet();a.equal(fs.readFileSync(f,'utf8'),'44.1.0');
+  });
+  await prøve('klokka rettet etter forsøk i fremtiden',async x=>{
+    x.tid+=30*86400000;x.brudd=true;await x.M.prøv(felt());a.equal(x.kall,1);
+    x.tid-=30*86400000;x.brudd=false;await x.lag().prøv(felt());a.equal(x.kall,2);
+    await x.lag().prøv(felt());a.equal(x.kall,2);
+  });
+  await prøve('nytt forsøk dagen etter',async x=>{
+    x.brudd=true;await x.M.prøv(felt());x.brudd=false;x.tid+=86400000;await x.M.prøv(felt());a.equal(x.kall,2);a.ok(x.M.klar());
+  });
+  await prøve('utpakking feiler',async x=>{x.exit=1;await x.M.prøv(felt());a.equal(x.utført.length,1);a.ok(!x.M.klar());a.ok(!await x.M.bytt(true))});
+  await prøve('endret fil etter utpakking',async x=>{
+    await x.M.prøv(felt());a.equal(x.M.klar(),'45.8.2');fs.writeFileSync(x.filnavn,Buffer.alloc(data.length));
+    a.ok(!await x.M.bytt(true));a.equal(x.utført.length,1);a.ok(!fs.existsSync(x.filnavn));a.equal(x.slutt,0);
+  });
+  for(const åpen of [false,true])await prøve('avvist lagring, kopifeil, nytt forsøk, synlig '+åpen,async x=>{
+    await Promise.all([x.M.prøv(felt()),x.M.prøv(felt())]);a.equal(x.kall,1);a.equal(x.url,adresse+felt().fil);
+    x.fri=false;a.ok(!await x.M.bytt(åpen));x.fri=true;x.ok=false;a.ok(!await x.M.bytt(åpen));a.equal(x.kopier,0);
+    x.ok=true;x.kopiFeil=true;a.ok(!await x.M.bytt(åpen));a.equal(x.slutt,0);a.equal(x.utført.length,1);
+    x.kopiFeil=false;a.ok(await x.M.bytt(åpen));a.equal(x.slutt,1);a.equal(x.fil,x.filnavn);a.ok(x.friKoblet);a.ok(x.valg.detached);
+    a.deepEqual(x.utført,[['/S','/PAKKUT'],['/S','/BYTT',...åpen?[]:['--skjult']]]);
+    x.M.startet(felt());a.equal(fs.readFileSync(path.join(x.DIR,'skall-ok.txt'),'utf8'),'44.1.0');
+  });
+  console.log(ant,'ok');
+})().catch(e=>{console.error(e);process.exitCode=1});
