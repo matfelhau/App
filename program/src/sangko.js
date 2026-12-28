@@ -99,9 +99,12 @@ module.exports=d=>{
     if(d.spiller()){status={s:'spill'};return false}const o=JSON.parse(t),L=(Array.isArray(o.L)?o.L:[]).slice(0,1000).map(sang),i=Number.isInteger(o.i)&&o.i>=0&&o.i<L.length?o.i:0;if(!L.length||L.some(x=>!x))throw Error('EINVAL: songs');
     K={L,i,id:/^[a-z0-9]{1,20}$/.test(o.id)?o.id:'',hopp:0,I:null,gjemt:!!K?.gjemt};klokke||=setInterval(tikk,T.tikk);start(K);return true;
   }
+  // Sanger som ikke er hørt før. Teksten i søkefeltet sendes bare når raden «Find more songs» velges, og verken den eller svaret lagres.
+  const sangsok=async v=>{const q=tekst(vask(v).replace(/\s+/g,' '),100);if(q.length<2)return'[]';if(d.spiller())throw Error('SPILL');const R=await nettJson('labs.api.listenbrainz.org','/recording-search/json?'+new URLSearchParams({query:q}),d.ADRESSE),S=new Set;
+    return JSON.stringify((Array.isArray(R)?R:[]).map(x=>[x?.recording_name,x?.artist_credit_name,x?.release_name].map(n=>tekst(vask(n),200))).filter(([t,a])=>{const k=nokkel({t,a});return t&&a&&!S.has(k)&&S.add(k)}).slice(0,20))};
   return{
     paa:()=>!!K,
-    LES:{
+    LES:{'sangsok:':sangsok,
       'sangko:':()=>JSON.stringify(status),
       // En sang per linje som JSON. Svaret er lenkene som alt er kjent, null der det ikke er spurt ennå.
       'sanglenker:':t=>JSON.stringify(JSON.parse(t).slice(0,1000).map(x=>{const s=sang(x),I=s&&kjent(s);return I?I[0]||'':null})),

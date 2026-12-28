@@ -10,6 +10,7 @@ function soktHtml(x){
 }
 // Alt som ikke er et spill, får navnet, hva det er, og det Tab ellers viser.
 function soktRad(h,i){
+  if(h[4]?.titt)return h[4].titt();
   const n=h[4]?.pluss?.n,har=n&&has(store.apps,n),u=har?span(6,0,'a:'+n):0,d=har?mins(0,'a:'+n):0,V=(h[4]?.valg?.()||[]).slice(1,3);soktF=[['arrow-right',h[4]?.bli?'Choose where':'Open',()=>pick(i),1],...V.map(v=>['chevron-right',v[1],v[3]])];
   return`<div class="soki">${h[0]}</div><div class="sktb"><b class="el">${esc(h[1])}</b><p class="m">${esc(h[4]?.to||h[2]||'')}</p>${har?`<div class="skti">${[[dur(d),'today'],[dur(u),'last 7 days']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>`:''}<div class="soktk">${soktF.map(([k,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}" tabindex="-1">${ic(k)}${esc(t)}</button>`).join('')}</div></div>`;
 }
@@ -24,7 +25,7 @@ function sokMaal(){
 function soktVis(){soktVis2();sokMaal()}
 function soktVis2(){
   const e=$('sokt'),stort=$('sf').classList.contains('stor'),bred=stort&&sokPlass();$('sf').classList.toggle('medt',bred);if(!bred||$('hits').hidden){e.hidden=true;soktId='';return}e.hidden=false;if(sokVed)return;
-  const i=sokI<0?hits.findIndex(h=>h[4]?.sp):sokI,h=hits[i],s=sokI<0&&!h&&!q0()?gameSess().at(-1)?.n:'',x=h?.[4]?.sp||s&&medNavn(s),id=x?x.id+'|'+kjorer(x):h?'r|'+h[1]+'|'+(h[2]||''):'';if(id===soktId)return;soktId=id;
+  const i=sokI<0?hits.findIndex(h=>h[4]?.sp):sokI,h=hits[i],s=sokI<0&&!h&&!q0()?gameSess().at(-1)?.n:'',x=h?.[4]?.sp||s&&medNavn(s),id=x?x.id+'|'+kjorer(x):h?'r|'+h[1]+'|'+(h[2]||'')+'|'+(h[4]?.to||''):'';if(id===soktId)return;soktId=id;
   if(x)VIST.set(x.id,x);e.setAttribute('aria-label',x?vis(x.n):h?h[1]:'');e.innerHTML=x?`<div class="sokn">${soktHtml(x)}</div>`:h?`<div class="sokn">${soktRad(h,i)}</div>`:'';settBilder(e);
 }
 $('sokt').onpointerdown=e=>e.preventDefault();$('sokt').onclick=e=>{const b=e.target.closest('[data-sokt]'),[,,f,selv]=b&&soktF[+b.dataset.sokt]||[];if(f){if(!selv)sokLukk();f()}};addEventListener('resize',()=>{if(!$('hits').hidden&&$('sf').classList.contains('stor'))find()});
