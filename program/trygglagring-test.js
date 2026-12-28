@@ -12,7 +12,8 @@ const hjem=(filer={},H=fs.mkdtempSync(path.join(os.tmpdir(),'trygg-')))=>{const 
 const env=h=>({...process.env,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:h.H,...(win32?{}:{ALTMULIG_PS:h.H+'/pwsh.sh'}),ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9'});
 const start=async h=>{const a=await _electron.launch({executablePath:EXE,args:['--no-sandbox',MAIN],env:env(h),timeout:6e4}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1',{timeout:6e4});return{a,p,pid:a.process().pid}};
 const drep=async pid=>{try{win32?execFileSync('taskkill',['/F','/T','/PID',String(pid)],{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}await vent(1200)};
-const V=h=>les(h.f)?.days?.['2026-01-01']?.a?.Valheim,spilt=h=>(les(h.f)?.sess||[]).filter(x=>x.n===N).reduce((s,x)=>s+x.m,0),spillet=()=>win32?spawn(__dirname+'/liksomspill.exe',[],{stdio:'ignore'}):{kill(){}};
+// Minuttene mellom to hele lagringer ligger i den lille filen ved siden av (lagrelite.js). Den blir borte når alt er lagret i data.json.
+const V=h=>les(h.f)?.days?.['2026-01-01']?.a?.Valheim,LITEN=h=>path.join(h.A,'data-kopi-naa.json'),økter=h=>les(LITEN(h))?.[1]?.sess||les(h.f)?.sess||[],spilt=h=>økter(h).filter(x=>x.n===N).reduce((s,x)=>s+x.m,0),spillet=()=>win32?spawn(__dirname+'/liksomspill.exe',[],{stdio:'ignore'}):{kill(){}};
 // Meldingen nederst står bare noen sekunder.
 const melding=async p=>{const t=await p.evaluate(()=>document.getElementById('msg').textContent);return/Couldn’t save/.test(t)&&t};
 const T={
@@ -38,7 +39,7 @@ const T={
     // Bare filene ved siden av er låst ved start, og slippes etterpå
     slipp=await laas([h.A+'\\prestasjoner.json',h.A+'\\verdener.json']);s=await start(h);await vent(3e4);await slipp();await vent(75e3);ok('de små filene låst ved start: tallene i dem står',les(h.A+'/prestasjoner.json')?.sumt===7&&les(h.A+'/verdener.json')?.t===5,[les(h.A+'/prestasjoner.json'),les(h.A+'/verdener.json')]);
     // Låst mens et spill måles
-    const g=spillet();ok('spillet måles',await til(()=>spilt(h)>.3,15e4),spilt(h));const før=spilt(h);slipp=await laas([h.f]);const t0=Date.now(),m=await til(()=>melding(s.p),13e4);await vent(13e4-(Date.now()-t0));await slipp();ok('låst i to minutter: appen sier fra',m);console.log('     melding: '+m);
+    const g=spillet();ok('spillet måles',await til(()=>spilt(h)>.3,15e4),spilt(h));const før=spilt(h);slipp=await laas([h.f,...(fs.existsSync(LITEN(h))?[LITEN(h)]:[])]);const t0=Date.now(),m=await til(()=>melding(s.p),13e4);await vent(13e4-(Date.now()-t0));await slipp();ok('låst i to minutter: appen sier fra',m);console.log('     melding: '+m);
     ok('og tiden fra da filen var låst, kommer med',await til(()=>spilt(h)>før+1.8,15e4),[før,spilt(h)]);ok('resten av tallene er der',V(h)===90);g.kill();await drep(s.pid)},
   async full(){if(!win32)return console.log('hopp full: data-test.js prøver det på Linux');
     const v=path.join(os.tmpdir(),'trygg.vhdx'),dp=t=>{const f=path.join(os.tmpdir(),'dp.txt');fs.writeFileSync(f,t);return execFileSync('diskpart',['/s',f],{encoding:'utf8'})};dp(`create vdisk file="${v}" maximum=400 type=expandable\nselect vdisk file="${v}"\nattach vdisk\ncreate partition primary\nformat fs=ntfs quick\nassign letter=T\n`);
@@ -53,11 +54,11 @@ const T={
   async av(){
     const h=hjem(),g=spillet();let s=await start(h);ok('spillet måles',await til(()=>spilt(h)>.3,15e4),spilt(h));
     // Strømmen går: ingen får beskjed
-    await vent(8e4);const ekte=Date.now();await drep(s.pid);let x=(les(h.f).sess||[]).findLast(x=>x.n===N);ok('drept uten beskjed: høyst halvannet minutt er borte',ekte-x.e<9e4,(ekte-x.e)/1e3);
+    await vent(8e4);const ekte=Date.now();await drep(s.pid);let x=økter(h).findLast(x=>x.n===N);ok('drept uten beskjed: høyst halvannet minutt er borte',ekte-x.e<9e4,(ekte-x.e)/1e3);
     s=await start(h);await vent(9e4);const n1=spilt(h);ok('og målingen går videre etterpå',n1>.8&&V(h)===90,n1);
     // Windows slås av på vanlig måte: vinduet får beskjed, og prosessen dør like etter
     if(win32){await vent(35e3);const pid=await s.a.evaluate(()=>process.pid),svar=ps(`Add-Type 'using System;using System.Text;using System.Runtime.InteropServices;public class W{public delegate bool E(IntPtr h,IntPtr l);[DllImport("user32.dll")]public static extern bool EnumWindows(E e,IntPtr l);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int GetClassName(IntPtr h,StringBuilder s,int n);[DllImport("user32.dll")]public static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,IntPtr l,uint f,uint t,out IntPtr r);public static int Av(uint pid){int n=0;EnumWindows((h,l)=>{uint p;GetWindowThreadProcessId(h,out p);var s=new StringBuilder(99);GetClassName(h,s,99);if(p==pid&&s.ToString()=="Chrome_WidgetWin_1"){IntPtr r;SendMessageTimeout(h,0x11,IntPtr.Zero,IntPtr.Zero,0,5000,out r);SendMessageTimeout(h,0x16,(IntPtr)1,IntPtr.Zero,0,5000,out r);n++;}return true;},IntPtr.Zero);return n;}}'; [W]::Av(${pid})`),t=Date.now();
-      await vent(2500);await drep(s.pid);x=les(h.f).sess.findLast(x=>x.n===N);ok('Windows slås av: alt til beskjeden kom, er lagret',+svar>0&&t-x.e<2e4,[svar.trim(),(t-x.e)/1e3]);ok('og resten er helt',V(h)===90)}
+      await vent(2500);await drep(s.pid);x=økter(h).findLast(x=>x.n===N);ok('Windows slås av: alt til beskjeden kom, er lagret',+svar>0&&t-x.e<2e4,[svar.trim(),(t-x.e)/1e3]);ok('og resten er helt',V(h)===90)}
     g.kill()}
 };
 (async()=>{for(const n of process.argv[2]?[process.argv[2]]:Object.keys(T))try{console.log('--- '+n);await T[n]()}catch(e){ok(n+' kjørte',false,e.stack)}console.log(feil,'feil');process.exit(feil?1:0)})();
