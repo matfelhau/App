@@ -16,6 +16,7 @@
 #define MAKS_INN  (24u << 20)
 #define MAKS_ORD  256
 #define MAKS_LIST 16384
+#define HZ        16000
 
 static uint32_t tall(const unsigned char * p, int n) {
     uint32_t v = 0;
@@ -28,6 +29,27 @@ static uint32_t tall(const unsigned char * p, int n) {
 static int feil(const char * t) {
     fprintf(stderr, "maya-tale: %s\n", t);
     return 1;
+}
+
+/* Lang tale deles der det er stillest mellom 20 og 35 sekunder ut i biten, for tiden modellen bruker, vokser mer enn lengden på lyden. */
+static int bit(const float * pcm, int n) {
+    const int vindu = HZ * 3 / 10, steg = HZ / 50;
+    int       best = 35 * HZ;
+    float     minst = -1;
+    if (n <= 40 * HZ) {
+        return n;
+    }
+    for (int i = 20 * HZ; i + vindu <= 35 * HZ; i += steg) {
+        float s = 0;
+        for (int j = 0; j < vindu; j++) {
+            s += pcm[i + j] * pcm[i + j];
+        }
+        if (minst < 0 || s < minst) {
+            minst = s;
+            best  = i + vindu / 2;
+        }
+    }
+    return best;
 }
 
 int main(int argc, char ** argv) {
@@ -109,11 +131,15 @@ int main(int argc, char ** argv) {
     k.language     = "nb"; /* Uten språk kan hele ordlisten komme ut som tekst. Engelsk forblir engelsk, se nordlyd.patch. */
     k.vocabulary   = antall ? ord : NULL;
     k.n_vocabulary = antall;
-    st             = transcribe_run(okt, pcm, prover, &k);
-    if (st == TRANSCRIBE_OK) {
-        fputs(transcribe_full_text(okt), stdout);
-        fflush(stdout);
+    for (int i = 0, m; i < prover && st == TRANSCRIBE_OK; i += m) {
+        m  = bit(pcm + i, prover - i);
+        st = transcribe_run(okt, pcm + i, m, &k);
+        if (st == TRANSCRIBE_OK) {
+            fputs(transcribe_full_text(okt), stdout);
+            fputc('\n', stdout);
+        }
     }
+    fflush(stdout);
     transcribe_close(okt);
     free(pcm);
     free(inn);
