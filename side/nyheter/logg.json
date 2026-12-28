@@ -6,6 +6,7 @@
   ],
   "n": [
    "Issues on the AI page are read in the background, so they are ready when you open them",
+   "What is left of your week in Claude and Codex sits next to the tabs on the AI page. Point at it for the details",
    "Issues look tidy: headings, lists, check boxes, tables and quotes, and #12 opens that issue",
    "Spending: what you use on games and subscriptions, for the month or the year",
    "Your MAYA copy can go to Google Drive, OneDrive or any folder you choose, every day. It now also has achievements, Minecraft worlds, your playlists, your own pictures and the list of clips, and never your keys. You can bring in a copy from a file, on a new PC too",
@@ -27,9 +28,11 @@
    "Change on a task under Cards is back next to its own task",
    "Library fits in a narrow window, with the title on its own line",
    "Hours a day for your projects shows straight lines from day to day, so one busy day does not look like a hill",
-   "Writing in a long conversation is quick, also with hundreds of messages"
+   "Writing in a long conversation is quick, also with hundreds of messages",
+   "The arrow back works on a project without a folder, and buttons that need a folder are not shown there",
+   "If Claude or Codex gives no number, pointing at it says why, and older versions of Claude Code can answer too"
   ],
-  "d": "2026-12-28T03:39Z"
+  "d": "2026-12-28T03:57Z"
  },
  {
   "v": "0.98.0",
