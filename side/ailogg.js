@@ -14,7 +14,7 @@ function aiMerRen(a){
   const V={},M={};for(const k of AIVERKT)if(has(a[1],k)&&a[1][k]>0&&nr(a[1][k]))V[k]=a[1][k];for(const k of Object.keys(a[2]).slice(0,40)){const v=a[2][k];if(/^[a-z0-9][\w.:-]{0,59}$/i.test(k)&&Array.isArray(v)&&v.length===3&&v.every(nr)&&v.some(n=>n>0))M[k]=v}
   return a[0].some(n=>n>0)||Object.keys(V).length||Object.keys(M).length?[a[0],V,M]:null;
 }
-let aiTeller=false,aiTeltT=0,aiVentet=0;aiTeltT=0,aiForValg=0;
+let aiTeller=false,aiTeltT=0,aiVentet=0,aiForValg=0;
 // MAYA ser etter nye linjer hvert halve minutt, så korte runder ble nesten borte. Loggen har de riktige tidene, og de slås sammen med det MAYA alt har målt.
 // Når øktene til Claude eller ChatGPT sist ble slettet. Loggene har dem fortsatt, men det som var før, skal ikke komme tilbake.
 const aiSlettT=id=>Math.max(store.fra||0,store.aislett?.[id[0]]||0);

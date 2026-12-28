@@ -1,12 +1,13 @@
 [
  {
   "v": "0.114.0",
-  "d": "2026-12-28T11:02Z",
+  "d": "2026-12-28T11:09Z",
   "n": [
    "A game that moves to another folder or store keeps its time, colour and picture",
    "Licences and sources in Settings"
   ],
   "r": [
+   "Keep on a recording always holds, also while MAYA is making room",
    "Tracking uses about a quarter of the processor time it did",
    "Cards scroll smoothly and use half the memory, also with hundreds of games",
    "Delete everything takes everything, asks clearly first, and leaves copies outside this PC unless you choose them",
@@ -16,7 +17,9 @@
    "A picture that was damaged is fetched again",
    "Clearer text in many places",
    "Undo after deleting music keeps every song on the right play",
-   "The list of clips is always written completely, also if the PC stops"
+   "The list of clips is always written completely, also if the PC stops",
+   "Older AI sessions come in when you turn them on while MAYA reads the logs",
+   "A game you delete is also gone from Boss of the week"
   ]
  },
  {
