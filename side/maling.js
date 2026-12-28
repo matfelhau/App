@@ -104,7 +104,7 @@ function take(line){
   else if(m.k==='b'){bibSett(L(m.l));linje()}
   else if(m.k==='x')egneSett(L(m.l),L(m.r));
   else if(m.k==='e'){say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
-  pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();ikForvarm();hentArtist();hentAlbum();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();roMaling();
+  if(loaded&&!demo)bossSjekk();pauseVakt(m);oqMaal(m);loggMaal(m);trayTekst();moSkriv();spillVakt();etterVakt();diskKopi();forhent();hentSjanger();hentHoyo();ikForvarm();hentArtist();hentAlbum();if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save();roMaling();
 }
 async function run(){
   if(child||starting)return;starting=true;
