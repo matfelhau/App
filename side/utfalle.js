@@ -19,7 +19,7 @@ const fFinnes=(L,n)=>L.includes(n)||(x=>L.includes(x.n)||L.includes(x.m))(medNav
 /* ---------- Fanene ---------- */
 const UFREGLER={
   norge:['How Across Norway works',[['footprints','1 m with the mouse is 100 m on the map'],['gamepad-2','It counts outside games only'],['map-pin','It is 1,901 km from Lindesnes to North Cape'],['undo-2','At the end, the mouse walks back again'],['lock','MAYA saves how far the mouse went, never where']]],
-  market:['How Game Market works',[['trending-up','Prices follow what you play, and move by themselves too'],['calendar','A week off costs nothing'],['pause','They stand still on days the PC is off'],['coins','You start with 1,000 coins'],['users','Eight others trade by themselves, with the same prices as you'],['timer','You buy and sell at the price right now']]],
+  market:['How Game Market works',[['trending-up','Prices follow what you play, and move by themselves too'],['calendar','A week off costs nothing'],['pause','They stand still on days the PC is off'],['coins','You start with 1,000 coins, and get more when you play'],['layers','What you own pays you every Monday'],['users','Eight others trade by themselves, with the same prices as you'],['timer','You buy and sell at the price right now']]],
   league:['How the league works',[['versus','Every game meets all the others each week'],['trophy','Most time wins. Less than ten minutes apart is even'],['plus','A win is 3 points, and even is 1'],['calendar','The week ends on Sunday at midnight'],['undo-2','The last one leaves, and the one you play most outside comes in']]],
   fantasy:['How Fantasy works',[['users','Pick five games for the week'],['timer','One hour gives 10 points'],['star','The captain counts double'],['calendar','A new team counts from Monday'],['lock','The team locks when you start one of its games']]]};
 const ufRegel=k=>{const[t,L]=UFREGLER[k];return`<h6>${t}</h6><ul class="ufg">${L.map(([i,s])=>`<li>${ic(i)}<span>${s}</span></li>`).join('')}</ul>`};
@@ -32,7 +32,7 @@ const TALLORD=['None','One','Two','Three','Four'];
 // Myntene dag for dag, eldst først. Den siste er nå.
 function verdiRekke(K,n){const H=handler(),G=[...new Set(H.map(h=>h[1]))],P=[];for(let k=n-1;k>=0;k--){const til=+dayAt(k-1);P.push(k?ubrukt(til)+G.reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0):verdi(K))}return P}
 const ufStreng=(P,kl)=>{const lo=Math.min(...P),hi=Math.max(...P),d=hi-lo||1,Q=P.map((v,i)=>[i/(P.length-1)*100,hi===lo?60:92-(v-lo)/d*80]);return`<svg class="ufs ${kl}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(Q)}L100 100L0 100Z"/><path class="st" d="${curve(Q)}"/></svg>`};
-const TRINN=[1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,30000,50000,75000,100000];
+const TRINN=[1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,30000,50000,75000,100000,150000,200000,300000,500000,750000,1e6,2e6,3e6,5e6,1e7,2e7,5e7,1e8,2e8,5e8,1e9];
 const UFRAD={
   norge(){
     const{V,m}=nVei();if(!V.length||m<=0)return{tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
@@ -41,8 +41,8 @@ const UFRAD={
   market(){
     const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return{tom:'Prices start when you have played a game.'};
     const H=handler();if(!H.length){const i=g=>K.get(g).at(-2)??10,L=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a)).slice(0,3);return{stort:`${nf(COINS)} coins`,under:'Not used yet',graf:L.map(g=>`<div class="ufb ufpr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${ett(naa(K,g))}</b><span>${pst(naa(K,g),i(g))}</span></div>`).join(''),neste:'Buy your first game'}}
-    const n=Math.min(30,-until(key(H[0][0]))+1),P=verdiRekke(K,Math.max(2,n)),v=P.at(-1),d=Math.round(v)-Math.round(P.at(-2)),til=TRINN.find(t=>t>v)||Math.ceil((v+1)/1e5)*1e5,fra=TRINN.findLast(t=>t<=v)||(v<COINS?0:til-1e5);
-    return{stort:`${nf(v)} coins`,under:d?`<span class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${nf(Math.abs(d))} today</span>`:'Same as yesterday',graf:ufStreng(P,v>=P[0]?'':'ne'),neste:`${nf(til-v)} coins to ${nf(til)}`,pst:(v-fra)/(til-fra)*100}},
+    const n=Math.min(30,-until(key(H[0][0]))+1),P=verdiRekke(K,Math.max(2,n)),v=P.at(-1),d=Math.round(v)-Math.round(P.at(-2)),til=TRINN.find(t=>t>v)||Math.ceil((v+1)/1e9)*1e9,fra=TRINN.findLast(t=>t<=v)||(v<COINS?0:til-1e9);
+    return{stort:`${mtal(v)} coins`,under:d?`<span class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${mtal(Math.abs(d))} today</span>`:'Same as yesterday',graf:ufStreng(P,v>=P[0]?'':'ne'),neste:`${mtal(til-v)} coins to ${mtal(til)}`,pst:(v-fra)/(til-fra)*100}},
   league(){
     const l=liga();if(!l||l.lag.length<3){const n=new Set([...(l?.lag||[]),...venter({lag:l?.lag||[],ut:{}},key(dayAt(-1))).map(x=>x.n)]).size;return{tom:'Starts when you have three games.',merke:`${Math.min(n,3)} of 3 games`,pst:n/3*100}}
     const h=lHva(l),V=LHVA[h][4],T=stilling(l,l.uke),S=T.filter(x=>x.min>=1),topp=Math.max(1,...T.map(x=>x.val)),nå=new Date(),uke=((nå.getDay()+6)%7+(nå.getHours()*60+nå.getMinutes())/1440)/7*100,F=ulikeFarger(T.slice(0,3).map(x=>x.n)),d=S.length>1?T[0].val-T[1].val:0;

@@ -33,10 +33,15 @@ function inSynk(K,L,i=key(Date.now())){
 /* ---------- Prisen ---------- */
 // Hver dag flytter indeksen seg like mye som medlemmene i snitt. Teller den etter timer, veier de siste fire ukene.
 function inPriser(K,r,n){
-  const N=Array.from({length:n},(_,i)=>key(dayAt(n-1-i))),M=r.M.map(([g,fra,til])=>{const P=K.get(g);if(!P)return null;const f=Math.max(K.fra?.get(g)??0,fra?N.findIndex(k=>k>=fra)<0?n:N.findIndex(k=>k>=fra):0);return{g,P,f,t:til?N.findLastIndex(k=>k<=til):n}}).filter(Boolean),V=Array(n).fill(100);if(!M.length)return[V,n];
+  const g=fnGamle(K,'ind:'+r.id,JSON.stringify([r.M,r.hv]),()=>inGamle(K,r,n)),i=n-1;if(!g.M.length||i<=g.start)return[[...g.V],g.start];
+  let s=0,v=0;g.M.forEach((m,j)=>{if(m.f>=i||i>m.t)return;const w=g.W?g.W[j]:1,P=K.get(m.g);s+=w*P[i]/P[i-1];v+=w});return[[...g.V.slice(0,i),g.V[i-1]*(v?s/v:1)],g.start];
+}
+// Alle dagene før i dag, og det hvert medlem veier i dag.
+function inGamle(K,r,n){
+  const N=Array.from({length:n},(_,i)=>key(dayAt(n-1-i))),M=r.M.map(([g,fra,til])=>{const P=K.get(g);if(!P)return null;const f=Math.max(K.fra?.get(g)??0,fra?N.findIndex(k=>k>=fra)<0?n:N.findIndex(k=>k>=fra):0);return{g,P,f,t:til?N.findLastIndex(k=>k<=til):n}}).filter(Boolean),V=Array(n).fill(100);if(!M.length)return{V,M,start:n};
   const start=Math.min(...M.map(m=>m.f)),W=r.hv?M.map(m=>{let s=0;return N.map((k,i)=>{s+=store.days[k]?.a?.[m.g]||0;if(i>=28)s-=store.days[N[i-28]]?.a?.[m.g]||0;return s})}):null;
-  for(let i=start+1;i<n;i++){let s=0,v=0;M.forEach((m,j)=>{if(m.f>=i||i>m.t)return;const w=W?W[j][i-1]+1:1;s+=w*m.P[i]/m.P[i-1];v+=w});V[i]=V[i-1]*(v?s/v:1)}
-  return[V,start];
+  for(let i=start+1;i<n-1;i++){let s=0,v=0;M.forEach((m,j)=>{if(m.f>=i||i>m.t)return;const w=W?W[j][i-1]+1:1;s+=w*m.P[i]/m.P[i-1];v+=w});V[i]=V[i-1]*(v?s/v:1)}
+  return{V,start,M:M.map(m=>({g:m.g,f:m.f,t:m.t})),W:W&&n>1?W.map(w=>w[n-2]+1):null};
 }
 function inKurser(K,n){
   if(demo||!loaded)inSynk(K,inDemo||=[]);
