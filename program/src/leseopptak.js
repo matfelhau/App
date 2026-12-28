@@ -49,13 +49,13 @@ module.exports=d=>{
   // Det som ble gjort, regnet ut av alle sikre lesinger, det nyeste først. nokkel er den samme hver gang, så siden kan huske svaret og aldri spørre to ganger.
   // To klipp kan overlappe, og det eldste kan bli lest sist. Da får hendelsen et nytt opptak og sekund, men det er den samme. Derfor huskes nøkkelen med tiden den gjelder for.
   const NOKLER=path.join(ROT,'nokler.json');let nokler=null;
-  const nokkel=H=>{
+  const nokkel=A=>{const H=[];for(const h of A)if(h.fast){h.nokkel=`${h.spill}|${h.type}|${h.fast}`;delete h.fast}else H.push(h);
     if(!nokler){const o=les(NOKLER);nokler=Array.isArray(o)?o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til)):[]}
     const grupper=new Map;for(const x of nokler){const g=x.k.split('|',2).join('|');grupper.has(g)?grupper.get(g).push(x):grupper.set(g,[x])}
     const par=[];for(const h of H)for(const x of grupper.get(`${h.spill}|${h.type}`)||[])if(h.fraKl<x.til&&x.fra<h.kl)par.push([Math.abs(h.kl-x.til),h,x]);
     const tatt=new Set;let nytt=false;for(const[,h,x]of par.sort((a,b)=>a[0]-b[0]))if(!h.nokkel&&!tatt.has(x)){h.nokkel=x.k;tatt.add(x);if(x.fra!==h.fraKl||x.til!==h.kl){x.fra=h.fraKl;x.til=h.kl;nytt=true}}
     const brukt=new Set(nokler.map(x=>x.k));for(const h of H)if(!h.nokkel){let k=`${h.spill}|${h.type}|${h.id}|${h.t}`;while(brukt.has(k))k+='b';brukt.add(k);h.nokkel=k;nokler.push({k,fra:h.fraKl,til:h.kl});nytt=true}
-    if(nytt){nokler=nokler.sort((a,b)=>a.til-b.til).slice(-5000);skriv(NOKLER,nokler)}return H};
+    if(nytt){nokler=nokler.sort((a,b)=>a.til-b.til).slice(-5000);skriv(NOKLER,nokler)}return A};
   const hendelser=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of f.e)if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const h of O.hendelser(o,L))ut.push({nokkel:'',spill:G.navn,...h})}return nokkel(ut.sort((a,b)=>b.kl-a.kl).slice(0,500))};
   async function rett(t){
     const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
