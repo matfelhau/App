@@ -91,7 +91,7 @@ function egneSett(L,R=[]){
     KJENT.add(p.toLowerCase());legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const p of STIER){const f=p.split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(!sti.test(p)||HJELP.test(f)||FORAN.test(f)||/\\(steamapps|epic games|windowsapps|xboxgames)\\/i.test(p)||KJENT.has(p.toLowerCase())&&!has(GAMES,f)&&!FOLD.test(p))continue;const w=who({n:f,p});if(w?.[1]==='Spill')legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const x of R){const d=String(x?.p||''),n=String(x?.n||'').trim(),f=FOLD.exec(d+'\\x\\');if(!sti.test(d)||!n)continue;const k=kjente.get(likt(n));if(k||f&&!/launcher|client|connect|redist/i.test(n))legg(k||n,d,'')}
-  EGNE=[...ut.values()];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';oktFraFoer(n);dirty=true}}
+  EGNE=[...ut.values()];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';dirty=true}}
   try{localStorage.setItem('altmulig-egne',JSON.stringify(EGNE))}catch{}
 }
 // Siste kjente liste, så spillene er der med en gang appen åpnes og også når målingen er av.
