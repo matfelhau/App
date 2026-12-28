@@ -292,13 +292,13 @@ function feltSkadet(d,K){
 }
 // Manglende valg betyr ofte at brukeren har fjernet dem. En kopi er ingen liste over obligatoriske felt.
 const feltGrupper={
-  tall:'oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
+  tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
   navn:'ktall linjetall mesterSett aistille alltid butikkerAv festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp typer varsler',
   rader:'koaar pauser soner',
-  kart:'aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aisam aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav gpunaa lestVenter oktrute rad',
 };
 const feltSlag=new Map(Object.entries(feltGrupper).flatMap(([t,L])=>L.split(' ').map(k=>[k,t])));
@@ -330,7 +330,7 @@ const feltSang=x=>Array.isArray(x)&&feltSangdel.every((ok,i)=>i>=2&&x[i]===undef
 const feltVerdi=new Map;
 for(const [test,navn] of [
   [Number.isFinite,'aibort aislett foer haand klspilt lengde planlengde vgb'],
-  [feltNavn,'aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg'],
+  [feltNavn,'aisam aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg'],
   [Array.isArray,'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag'],
   [erObj,'aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall']
 ])for(const k of navn.split(' '))feltVerdi.set(k,test);

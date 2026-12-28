@@ -34,13 +34,13 @@ test().catch(e=>{console.error(e);process.exitCode=1});
 const fs=require('node:fs'),a=require('node:assert/strict'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
 const dag='2026-12-01',sang=['Example','Artist','Album',120],rad={id:'test1',n:'Eksempel',u:'https://example.org',d:dag},tid=1796122800000;
 const typer={
-  tall:'oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
+  tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
   navn:'ktall linjetall mesterSett aistille alltid butikkerAv festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
-  kart:'aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aisam aibort aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks kjopregel kjopved ldr mandag market maya mayahist mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',
@@ -51,7 +51,7 @@ for(const [type,L] of Object.entries(typer))for(const k of L.split(' ')){
 }
 const verdirader={
   tall:'aibort aislett foer haand klspilt lengde planlengde vgb',
-  navn:'aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg',
+  navn:'aisam aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg',
   liste:'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag',
   kart:'aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall'
 };
