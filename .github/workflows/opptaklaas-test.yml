@@ -5,12 +5,12 @@ on:
     branches: ['claude/project-thread-h4btm9']
     paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: 6689614d78a3cdd79c8f0fd80af7f4e364dd9203 }
+env: { NY: 6b58963ac98462f9d49acc91e6d8fc9a46cffe84 }
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [krasj] } }
+    strategy: { fail-fast: false, matrix: { del: [krasj, drap, redde] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
