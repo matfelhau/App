@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:46:21Z",
+ "updated": "2026-12-28T17:46:31Z",
  "teams": [
   {
    "id": "development",
@@ -540,10 +540,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Simpler tabs in Compare, Achievements and League, waiting for testing",
-   "updated": "2026-12-28T16:52:46Z",
+   "status": "working",
+   "doing": "Showing both played time and open time for games",
+   "updated": "2026-12-28T17:46:30Z",
    "log": [
+    [
+     "waiting",
+     "Simpler tabs in Compare, Achievements and League, waiting for testing",
+     "2026-12-28T16:52:46Z"
+    ],
     [
      "working",
      "Last look at the new Compare, Achievements and League",
@@ -588,11 +593,6 @@
      "working",
      "Testing Cards through a whole made-up year",
      "2026-12-28T13:56:51Z"
-    ],
-    [
-     "waiting",
-     "Two small fixes for wrong numbers are with testing. Four hours on Windows showed no memory growth",
-     "2026-12-28T13:56:35Z"
     ]
    ]
   },
