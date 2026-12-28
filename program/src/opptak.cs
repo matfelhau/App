@@ -26,7 +26,9 @@ public class Lyd{
  public Lyd(string navn,int pid,string mappe){Navn=navn;this.pid=pid;Mappe=mappe;t=new Thread(Kjor);t.SetApartmentState(ApartmentState.MTA);t.IsBackground=true;t.Start();} // pid 0 er mikrofonen
  public void Slutt(){stopp=true;t.Join(4000);}
  static void Sjekk(int hr,string hva){if(hr<0)throw new Exception(hva+" 0x"+hr.ToString("X8"));}
- public static long Na(){return (DateTime.UtcNow.Ticks-621355968000000000L)/10;}
+ // Klokka leses én gang. Deretter telles tiden jevnt, så lyden ikke forskyves om Windows stiller klokka.
+ static readonly long null0=(DateTime.UtcNow.Ticks-621355968000000000L)/10;static readonly Stopwatch ur=Stopwatch.StartNew();
+ public static long Na(){return null0+ur.ElapsedTicks/(Stopwatch.Frequency/1000)*1000;}
  IKlient Program(){
   IntPtr a=Marshal.AllocHGlobal(12),v=Marshal.AllocHGlobal(24);for(int i=0;i<24;i++)Marshal.WriteByte(v,i,0);
   Marshal.WriteInt32(a,0,1);Marshal.WriteInt32(a,4,pid);Marshal.WriteInt32(a,8,0); // ta med programmet og alt det har startet
@@ -38,26 +40,33 @@ public class Lyd{
  // Filene er like lange, så tiden finnes av nummeret alene, også hvis noe krasjer.
  void Ny(){Lukk();nr++;plass=0;w=File.Create(Path.Combine(Mappe,"lyd-"+Navn+"-"+nr.ToString("D5")+".wav"));Hode(w,BIT*4);}
  void Lukk(){if(w==null)return;if(plass<BIT)Hode(w,plass*4);w.Dispose();w=null;}
- void Inn(byte[] b,int n){int fra=0;bilder+=n;while(n>0){if(w==null||plass==BIT)Ny();int m=Math.Min(n,BIT-plass);w.Write(b,fra*4,m*4);plass+=m;fra+=m;n-=m;}}
+ void Inn(byte[] b,int n){int fra=0;while(n>0){if(w==null||plass==BIT)Ny();int m=Math.Min(n,BIT-plass);w.Write(b,fra*4,m*4);plass+=m;bilder+=m;fra+=m;n-=m;}}
+ long t0=0;readonly byte[] stille=new byte[HZ*4];
+ // Når programmet er stille, kan Windows la være å sende noe. Da fylles det med stillhet. Et hull på over ti minutter betyr at PC-en har sovet, og da er opptaket over.
+ void Fyll(){long mangler=(Na()-t0)*HZ/1000000-bilder;if(mangler>HZ*600L){stopp=true;throw new Exception("hull i tiden");}if(mangler>HZ/5)while(mangler>0){int m=(int)Math.Min(mangler,HZ);Inn(stille,m);mangler-=m;}}
  void Kjor(){
-  try{
-   IKlient k=pid==0?Mikrofon():Program();IntPtr f=Marshal.AllocHGlobal(18);
+  // Blir lyden borte, som når mikrofonen kobles fra, prøves det igjen til den er tilbake. Hullet fylles, så resten av lyden står riktig.
+  string sagt="";for(int nr=0;!stopp&&(t0!=0||nr<5);nr++){
+   try{Fang();}catch(Exception e){string t=e.Message.Replace('\t',' ').Replace('\n',' ').Replace('\r',' ');if(t!=sagt)Hjelper.Si("lydfeil\t"+Navn+"\t"+t);sagt=t;}
+   for(int i=0;i<(nr<30?20:100)&&!stopp;i++){Thread.Sleep(100);if(t0!=0)try{Fyll();}catch{}}}
+  try{Lukk();}catch{}Hjelper.Si("lydslutt\t"+Navn+"\t"+Topp);}
+ void Fang(){
+  IKlient k=null;object o=null;try{
+   k=pid==0?Mikrofon():Program();IntPtr f=Marshal.AllocHGlobal(18);
    Marshal.WriteInt16(f,0,1);Marshal.WriteInt16(f,2,2);Marshal.WriteInt32(f,4,HZ);Marshal.WriteInt32(f,8,HZ*4);Marshal.WriteInt16(f,12,4);Marshal.WriteInt16(f,14,16);Marshal.WriteInt16(f,16,0);
    uint fl=0x80000000|0x08000000;AutoResetEvent ev=new AutoResetEvent(false);if(pid!=0)fl|=0x00020000|0x00040000;
    Sjekk(k.Initialize(0,fl,pid==0?10000000:200000,0,f,IntPtr.Zero),"format");if(pid!=0)Sjekk(k.SetEventHandle(ev.SafeWaitHandle.DangerousGetHandle()),"hendelse");
-   Guid g=typeof(IFanger).GUID;object o;Sjekk(k.GetService(ref g,out o),"fanger");IFanger c=(IFanger)o;Sjekk(k.Start(),"opptak");
-   long t0=Na();Hjelper.Si("lyd\t"+Navn+"\t"+t0);byte[] b=new byte[0];byte[] stille=new byte[HZ*4];
+   Guid g=typeof(IFanger).GUID;Sjekk(k.GetService(ref g,out o),"fanger");IFanger c=(IFanger)o;Sjekk(k.Start(),"opptak");
+   if(t0==0){t0=Na();Hjelper.Si("lyd\t"+Navn+"\t"+t0);}byte[] b=new byte[0];
    while(!stopp){
     ev.WaitOne(10);uint n;int hr;
     while((hr=c.GetNextPacketSize(out n))>=0&&n>0){IntPtr d;uint m,x;ulong p,q;hr=c.GetBuffer(out d,out m,out x,out p,out q);if(hr<0)break;int l=(int)m*4;if(b.Length<l)b=new byte[l];
      if((x&2)!=0)Array.Clear(b,0,l);else Marshal.Copy(d,b,0,l);c.ReleaseBuffer(m);if(bilder-(Na()-t0)*HZ/1000000>HZ*3/10)continue; // foran klokka: hopp over, så lyden ikke forskyves
      Inn(b,(int)m);for(int i=0;i<l;i+=2){int s=Math.Abs((int)(short)(b[i]|b[i+1]<<8));if(s>Topp)Topp=s;}}
     if(hr<0)throw new Exception("lyden ble borte 0x"+hr.ToString("X8"));
-    // Når programmet er stille, kan Windows la være å sende noe. Da fylles det med stillhet.
-    long mangler=(Na()-t0)*HZ/1000000-bilder;if(mangler>HZ/5)while(mangler>0){int m=(int)Math.Min(mangler,HZ);Inn(stille,m);mangler-=m;}}
+    Fyll();}
    k.Stop();
-  }catch(Exception e){Hjelper.Si("lydfeil\t"+Navn+"\t"+e.Message.Replace('\t',' ').Replace('\n',' ').Replace('\r',' '));}
-  try{Lukk();}catch{}Hjelper.Si("lydslutt\t"+Navn+"\t"+Topp);}
+  }finally{if(o!=null)Marshal.ReleaseComObject(o);if(k!=null)Marshal.ReleaseComObject(k);}}
 }
 public class Hjelper{
  [DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);[DllImport("user32.dll")]static extern bool GetClientRect(IntPtr h,out RC r);[DllImport("user32.dll")]static extern bool IsIconic(IntPtr h);

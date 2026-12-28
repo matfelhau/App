@@ -49,5 +49,17 @@
  {
   "t": "Overview names both Claude Code and Codex when they worked on the same project while you were away",
   "b": "-"
+ },
+ {
+  "t": "Challenges is now called Arcade, with Game Market first, then League and Fantasy. Searching for challenges still finds it",
+  "b": "-"
+ },
+ {
+  "t": "Point at a day or a session and the box is easy to read: name and time first, then the details. Other has a colour of its own",
+  "b": "-"
+ },
+ {
+  "t": "The card on Overview for Codex and Claude Code shows their own logo, and one press takes you to the session",
+  "b": "-"
  }
 ]

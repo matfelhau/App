@@ -1,7 +1,9 @@
 /* Sjangrene til artistene du hører på, fra MusicBrainz. Settes inn foran start.js av build.py. */
 // store.sjanger={nøkkelen til artisten: [når det ble spurt, [sjangrene, flest stemmer først], land, id-en hos MusicBrainz]}. Fant de ingen artist med det navnet, er listen tom.
 // Bare navnet på artisten sendes. Hver artist slås opp én gang, én om gangen, og aldri mens du spiller.
-const SJIGJEN=90*864e5,SJMAKS=6e3,sjNokkel=a=>String(a||'').trim().toLowerCase();let sjGang=false,sjVent=0;
+const SJIGJEN=90*864e5,SJMAKS=6e3,sjNokkel=a=>String(a||'').trim().toLowerCase();let sjGang=false,sjVent=0,sjPause=0;
+// Tjenestene er ofte travle en kort stund. Første gang venter vi ett minutt, så lenger og lenger, høyst en halv time.
+const nettPause=n=>Math.min(18e5,6e4*2**n);
 const sjTrengs=(k,nå)=>{const x=has(store.sjanger||{},k)&&store.sjanger[k];return!x||!x[1].length&&nå-x[0]>SJIGJEN};
 // Den du har hørt mest på, kommer først, så de vanligste sjangrene er på plass tidlig.
 function sjNeste(nå){
@@ -13,8 +15,8 @@ async function hentSjanger(nå=Date.now()){
   if(sjGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||nå<sjVent||Object.keys(store.sjanger||{}).length>=SJMAKS)return;const r=sjNeste(nå);if(!r){sjVent=nå+3e5;return}
   sjGang=true;const for_=store;
   // Uten svar lagres ingenting. Da prøver vi igjen senere, for artisten kan godt finnes.
-  try{const x=JSON.parse(await desk.fs.readFile('sjanger:'+[r.a,...[...r.A].slice(0,8)].join('\n'),'utf8'));if(for_===store&&store.lytt){(store.sjanger||={})[r.k]=[nå,(Array.isArray(x.g)?x.g:[]).filter(g=>typeof g==='string'&&g),x.l||'',x.id||''];dirty=true}sjVent=nå+2e4}
-  catch{sjVent=nå+18e5}finally{sjGang=false}
+  try{const x=JSON.parse(await desk.fs.readFile('sjanger:'+[r.a,...[...r.A].slice(0,8)].join('\n'),'utf8'));if(for_===store&&store.lytt){(store.sjanger||={})[r.k]=[nå,(Array.isArray(x.g)?x.g:[]).filter(g=>typeof g==='string'&&g),x.l||'',x.id||''];dirty=true}sjVent=nå+5e3;sjPause=0}
+  catch{sjVent=Date.now()+nettPause(sjPause++)}finally{sjGang=false}
 }
 function renskSjanger(s){
   if(s.sjanger===undefined)return;const T=s.sjanger;if(!T||typeof T!=='object'||Array.isArray(T)||!s.lytt){delete s.sjanger;return}
