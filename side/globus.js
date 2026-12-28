@@ -62,10 +62,10 @@ function veGlobus(c,t,pass){
   let linje=[],rammer=[],venter=false;
   const tegn=()=>{
     venter=false;if(!c.isConnected||document.hidden||playing())return;
-    const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio,2),smal=W<690;
+    const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio,2),smal=W<=690;
     if(!W||!H)return;
     c.width=W*d;c.height=H*d;x.scale(d,d);
-    const X=W*.5,Y=H*.57,R=Math.min(W*.45,H*.48)*s.z;
+    const bredde=W*(smal?1:.71),X=bredde*.5,Y=H*.57,R=Math.min(bredde*.45,H*.48)*s.z;
     s.b=Math.max(-85,Math.min(85,s.b));
     const p=G.geoOrthographic().rotate([-s.l,-s.b]).translate([X,Y]).scale(R).precision(.45),P=G.geoPath(p,x),syn=q=>G.geoDistance(q,[s.l,s.b])<Math.PI/2;
     const g=x.createRadialGradient(X-R*.22,Y-R*.32,0,X,Y,R);
@@ -93,19 +93,19 @@ function veGlobus(c,t,pass){
     const stopp=(q,k,fly)=>{vei(a,q,fly,Math.max(0,Math.min(1,(r.km-km)/(k-km))));a=q;km=k;if(syn(q))punkt(p(q),k<=r.km?'#fff':'#b0bed6',k<=r.km?2.7:1.6)};
     for(const o of KART.T)if(o.km&&KLT[o.n])stopp(KLT[o.n],o.km,false);
     for(const o of B.slice(1))stopp([o.l,o.b],km+o.km,o.fly);
-    const [u,w]=bue(her,sted?.fly,sted?.andel);h.hidden=!syn(her)||u<55||u>W-55||w<60||w>H-78;
+    const [u,w]=bue(her,sted?.fly,sted?.andel);h.hidden=!syn(her)||u<55||u>bredde-55||w<60||w>H-78;
     if(!h.hidden){punkt([u,w],'#fff',4);h.style.left=u+'px';h.style.top=w+'px';rammer.push([u-66,w-56,u+66,w+9])}
     if(smal)return;
     rammer.push([0,0,Math.max(200,c.parentElement.querySelector('h2').offsetWidth+42),114],[0,0,82,252]);
     x.font='500 13px Geist, sans-serif';x.textBaseline='middle';x.fillStyle='#fff';x.shadowColor='#081427';x.shadowBlur=4;
     let ant=0;
     for(const o of [...B].sort((a,b)=>G.geoDistance([a.l,a.b],her)-G.geoDistance([b.l,b.b],her))){
-      if(ant>=10)break;
+      if(ant>=(W<=900?5:10))break;
       if(!syn([o.l,o.b])||o.n===r.P[r.i][0])continue;
       const [a,b]=p([o.l,o.b]),l=x.measureText(o.n).width;
       for(const [i,j]of[[10,0],[-l-10,0],[-l/2,-18],[-l/2,18]]){
         const L=a+i-5,T=b+j-10,U=L+l+10,N=T+20;
-        if(L<6||T<6||U>W-6||N>H-86||rammer.some(([l,t,u,n])=>L<u&&T<n&&U>l&&N>t)||linje.some(([x,y])=>x>L&&x<U&&y>T&&y<N))continue;
+        if(L<6||T<6||U>bredde-6||N>H-86||rammer.some(([l,t,u,n])=>L<u&&T<n&&U>l&&N>t)||linje.some(([x,y])=>x>L&&x<U&&y>T&&y<N))continue;
         rammer.push([L,T,U,N]);x.fillText(o.n,a+i,b+j);ant++;break;
       }
     }

@@ -1,11 +1,26 @@
 // node side/verdenside-test.js [bildemappe]. Bare oppdiktede spill og dager.
 const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('node:fs'),a=require('node:assert/strict');
 const mappe=process.argv[2],html=fs.readFileSync(__dirname+'/index.html','utf8');
+function veRammer(){
+  const feil=[];
+  for(const s of document.querySelectorAll('.vews svg')){
+    const ram=s.querySelector('g').lastElementChild,navn=s.querySelector('text').textContent;
+    let y=0;
+    for(const e of s.querySelectorAll('text,g[transform]')){
+      const b=e.getBBox(),m=e.transform.baseVal.consolidate()?.matrix||new DOMMatrix;
+      const p=new DOMPoint(b.x,b.y).matrixTransform(m),q=new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m);
+      if(p.y<y+1||q.y<=p.y)feil.push([navn,'høyde',p.y,y]);
+      for(const x of [p.x-1.6,q.x+1.6])for(const h of [p.y-1.6,q.y+1.6])if(!ram.isPointInFill(new DOMPoint(x,h)))feil.push([navn,'kant',x,h]);
+      y=q.y;
+    }
+  }
+  return feil;
+}
 function vePrøve(n){
   cur=null;demo=false;store=fresh();velgFane('norge');
-  const i=VERDENBYER.findIndex(x=>x.n===n),km=n==='tom'?0:n==='ferdig'?59894:1901+add(VERDENBYER.slice(0,i+1).map(x=>x.km))+188;
+  const i=VERDENBYER.findIndex(x=>x.n===n),km=n==='tom'?0:n==='start'?25:n==='ferdig'?59894:1901+add(VERDENBYER.slice(0,i+1).map(x=>x.km))+188;
   store.apps={'Game one':{c:'Spill'},'Game two':{c:'Spill'}};
-  for(let j=99;j>0&&km;j--)store.days[key(dayAt(j))]={a:{[j%2?'Game one':'Game two']:40},h:Array(24).fill(0),mus:km*10/99};
+  for(let j=n==='start'?1:99;j>0&&km;j--)store.days[key(dayAt(j))]={a:{[j%2?'Game one':'Game two']:40},h:Array(24).fill(0),mus:km*10/(n==='start'?1:99)};
   draw();
   const g=veHent(),t=verdenTall(g),p=verdenPass(g,t);
   return [t.r.P[t.r.i][0],p.length,document.querySelectorAll('.vews figure').length,Math.abs(KLODELIB().geoInterpolate([141,43],[-150,61])(.5)[0])];
@@ -31,8 +46,24 @@ function vePrøve(n){
       await p.locator('#velinje').evaluate(i=>{i.value=0;i.dispatchEvent(new Event('change'))});
       a.equal(await p.locator('.vews figure').count(),1);
       await p.click('[data-do=veidag]');a.equal(await p.locator('.vews figure').count(),23);
+      await p.setViewportSize({width:1400,height:1450});
+      const bilde=async n=>{if(!mappe)return;await p.clock.runFor(250);await p.screenshot({path:mappe+'/'+tema+'-'+n+'.jpg',quality:89})};
+      await vis('Luxor');await p.click('[data-do=vezoom]');await bilde('zoom');
+      await vis('start');await bilde('start');
+      for(const [n,fil] of [['start','nord'],['Luxor','norge']]){
+        await vis(n);await p.click('[data-do=venorge]');await p.clock.runFor(250);
+        const tekst=await p.locator('.kp').first().innerText();
+        if(n==='start')a.ok(tekst.includes(await p.locator('.vewx b').innerText()),tekst);
+        else{a.match(tekst,/Journey complete/);a.doesNotMatch(tekst,/Trips done|Next stop/)}
+        await bilde(fil);
+      }
+      await p.evaluate(()=>document.getElementById('main').scrollTop=0);
       a.equal((await vis('Sapporo'))[0],'Sapporo');a.equal((await vis('North Cape'))[0],'North Cape');
-      a.equal((await vis('ferdig'))[1],59);a.equal((await vis('tom'))[1],0);
+      a.equal((await vis('ferdig'))[1],59);a.doesNotMatch(await p.locator('.vewh').innerText(),/km left/);await bilde('oslo');
+      await p.click('[data-do=vepass]');a.equal(await p.locator('.vews figure').count(),59);
+      a.deepEqual(await p.evaluate(veRammer),[]);
+      if(mappe){await p.setViewportSize({width:1400,height:2900});await bilde('pass')}
+      a.equal((await vis('tom'))[1],0);
       await p.click('[data-do=venorge]');a.equal(await p.locator('#nkart').count(),1);
       await p.close();
     }

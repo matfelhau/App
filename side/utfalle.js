@@ -1,6 +1,6 @@
 /* Arcade (het Challenges til 0.96.0, og adressen er fortsatt #challenges): siden som viser alle utfordringene, fanene og rekkefølgen deres, og reglene bak spørsmålstegnet. Settes inn foran start.js av build.py. */
 // store.utf={r: rekkefølgen, av: de som er skjult}. Den samme rekkefølgen gjelder fanene, siden All og menyen. En skjult utfordring regnes videre.
-const UFALLE=['market','league','fantasy','norge'],UFIKON={alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={norge:'bl',market:'gr',league:'or',fantasy:'li'};
+const UFALLE=['norge','market','league','fantasy'],UFIKON={alt:'layout-grid',norge:'map-pin',market:'trending-up',league:'trophy',fantasy:'users'},UFFARGE={norge:'bl',market:'gr',league:'or',fantasy:'li'};
 let ufFra='',ufX=null;
 // Er vinduet smalt, rulles raden til fanen som er åpen. Ruller du den selv, blir den stående der.
 const ufRull=()=>{const f=document.querySelector('.ufr .fnr'),b=f?.querySelector('[aria-pressed=true]');if(!f||f.scrollWidth<=f.clientWidth)return;f.scrollLeft=ufX??Math.max(0,b.parentElement.offsetLeft-f.offsetLeft-50);f.onscroll=()=>{ufX=f.scrollLeft}};
