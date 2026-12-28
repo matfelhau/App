@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:36:19Z",
+ "updated": "2026-12-28T22:38:21Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Keeping Spotify in the background when a playlist starts",
-   "updated": "2026-12-28T22:17:06Z",
+   "status": "idle",
+   "doing": "0.140.0 is out",
+   "updated": "2026-12-28T22:38:20Z",
    "log": [
+    [
+     "working",
+     "Keeping Spotify in the background when a playlist starts",
+     "2026-12-28T22:17:06Z"
+    ],
     [
      "idle",
      "0.139.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Packing 0.133.0 with small fixes on Music, Library and Screenshots",
      "2026-12-28T20:22:21Z"
-    ],
-    [
-     "idle",
-     "0.130.0 is out",
-     "2026-12-28T20:22:17Z"
     ]
    ]
   },
