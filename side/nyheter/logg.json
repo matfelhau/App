@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.128.0",
+  "d": "2026-12-28T18:43Z",
+  "n": [
+   "Songs, albums, artists and playlists show the whole way back at the top, such as Music, artist, album",
+   "Press anywhere on a song to play it. Press its name to open the lyrics"
+  ],
+  "r": []
+ },
+ {
   "v": "0.127.0",
   "d": "2026-12-28T18:33Z",
   "n": [
