@@ -1,16 +1,26 @@
 {
  "v": 1,
- "updated": "2026-12-28T09:51:58Z",
+ "updated": "2026-12-28T10:52:02Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "0.111.0 is out. Testing 0.112.0 on Windows: safer cleanup of old recordings",
-   "updated": "2026-12-28T09:51:57Z",
-   "next": "0.114.0, with fixes that must be out before New Year",
-   "version": "0.112.0",
+   "doing": "Putting together 0.114.0, which has to be out before New Year",
+   "updated": "2026-12-28T10:52:01Z",
+   "next": "Testing it on Windows and releasing it",
+   "version": "0.114.0",
    "log": [
+    [
+     "working",
+     "0.112.0 is out. Preparing 0.114.0, ready before New Year",
+     "2026-12-28T09:55:30Z"
+    ],
+    [
+     "working",
+     "0.111.0 is out. Testing 0.112.0 on Windows: safer cleanup of old recordings",
+     "2026-12-28T09:51:57Z"
+    ],
     [
      "working",
      "0.111.0 is out. Testing 0.112.0: safer cleanup of old recordings",
@@ -50,16 +60,6 @@
      "working",
      "0.107.0 is out. Merging the next storage changes",
      "2026-12-28T07:44:38Z"
-    ],
-    [
-     "working",
-     "Testing 0.107.0: more numbers are kept for good",
-     "2026-12-28T07:28:21Z"
-    ],
-    [
-     "waiting",
-     "0.104.1 is out. Waiting for the storage changes for the next version",
-     "2026-12-28T07:06:46Z"
     ]
    ]
   },
@@ -67,11 +67,21 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Testing the finished package with Boss of the week",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Releasing it after 0.112.0",
-   "version": "0.113.0",
+   "doing": "Testing Around the World in Arcade",
+   "updated": "2026-12-28T10:52:01Z",
+   "next": "Releasing it after 0.114.0",
+   "version": "0.115.0",
    "log": [
+    [
+     "working",
+     "Released 0.113.0 with Boss of the week, now tidying texts",
+     "2026-12-28T10:08:41Z"
+    ],
+    [
+     "working",
+     "Testing the finished package with Boss of the week",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Testing Boss of the week",
@@ -111,16 +121,6 @@
      "working",
      "Putting 0.104.0 together. 0.102.0 is ready and waiting for approval",
      "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Building a bar for the game that is running. 0.100.0 is waiting for Testing",
-     "2026-12-28T04:52:00Z"
-    ],
-    [
-     "working",
-     "Putting 0.100.0 together with the new icon, Next and Gacha",
-     "2026-12-28T04:27:00Z"
     ]
    ]
   },
@@ -128,11 +128,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.112.0 and Boss of the week",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Testing what comes before New Year",
-   "version": "0.112.0",
+   "doing": "Testing cheaper tracking on Windows. 0.112.0 and 0.113.0 are approved",
+   "updated": "2026-12-28T10:52:01Z",
+   "next": "Testing 0.114.0",
    "log": [
+    [
+     "working",
+     "Testing 0.112.0 and Boss of the week",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Testing 0.110.0. One part on Windows is running again",
@@ -179,10 +183,21 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "working",
-   "doing": "Reading every text in MAYA to find mistakes",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Changing MAYA after the design review",
+   "doing": "Checking how 0.114.0 looks on every page",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "Checking Territory War against the sketch",
+   "version": "0.114.0",
    "log": [
+    [
+     "waiting",
+     "Design review is ready for answers",
+     "2026-12-28T09:56:26Z"
+    ],
+    [
+     "working",
+     "Reading every text in MAYA to find mistakes",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Reading every text in MAYA for mistakes",
@@ -222,27 +237,51 @@
      "idle",
      "Details about each team approved and handed over",
      "2026-12-28T06:30:26Z"
-    ],
-    [
-     "waiting",
-     "Sketches of celebrations in Game Market are ready",
-     "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Comparing the next version with the approved sketches",
-     "2026-12-28T04:52:00Z"
     ]
    ]
   },
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Tidying up the project files",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "A note on what to fix",
+   "status": "waiting",
+   "doing": "Ready for questions from the other teams",
+   "updated": "2026-12-28T10:52:02Z",
    "log": [
+    [
+     "working",
+     "Preparing three open choices with fresh facts",
+     "2026-12-28T10:17:51Z"
+    ],
+    [
+     "idle",
+     "Note on cheaper PC measuring is finished",
+     "2026-12-28T10:17:14Z"
+    ],
+    [
+     "working",
+     "Finding cheaper ways to measure the PC",
+     "2026-12-28T10:13:20Z"
+    ],
+    [
+     "idle",
+     "The calendar for 2027 is ready",
+     "2026-12-28T10:13:03Z"
+    ],
+    [
+     "working",
+     "Finding the dates in 2027 that affect what MAYA stores",
+     "2026-12-28T10:10:06Z"
+    ],
+    [
+     "idle",
+     "Checked the public repository: no keys or recordings in it",
+     "2026-12-28T10:09:46Z"
+    ],
+    [
+     "working",
+     "Tidying up the project files",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Checking that nothing private is in the public repository",
@@ -257,41 +296,6 @@
      "working",
      "Checking licences for everything that ships with MAYA",
      "2026-12-28T08:51:48Z"
-    ],
-    [
-     "idle",
-     "Checked if the sources MAYA reads from are about to change",
-     "2026-12-28T07:59:08Z"
-    ],
-    [
-     "working",
-     "Checking if the sources MAYA reads from are about to change",
-     "2026-12-28T07:51:47Z"
-    ],
-    [
-     "idle",
-     "Checked which approved ideas are built, and how to read graphics card power safely",
-     "2026-12-28T06:58:05Z"
-    ],
-    [
-     "working",
-     "Checking which approved ideas are built, page by page",
-     "2026-12-28T06:51:59Z"
-    ],
-    [
-     "idle",
-     "Finished comparing speech models. The new one handles English names better",
-     "2026-12-28T06:51:34Z"
-    ],
-    [
-     "working",
-     "Measuring a new speech model that handles English names better",
-     "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Finding out how the microphone can understand English names in Norwegian speech",
-     "2026-12-28T04:52:00Z"
     ]
    ]
   },
@@ -299,10 +303,15 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Planning 0.114.0, which has to be out before New Year",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Handing out new tasks",
+   "doing": "Everyone has new tasks: only fixes and speed",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "0.114.0 before New Year",
    "log": [
+    [
+     "working",
+     "Planning 0.114.0, which has to be out before New Year",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Handing out new tasks and planning the next releases",
@@ -344,10 +353,30 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Testing MAYA across New Year on Windows, second round",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Fixing what has to be right on 1 January",
+   "doing": "Testing that a backup can be restored while a game is open",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "Testing New Year again on 0.114.0",
    "log": [
+    [
+     "working",
+     "Fixing AI sessions that run past midnight while MAYA is closed",
+     "2026-12-28T10:13:07Z"
+    ],
+    [
+     "waiting",
+     "New Year test on Windows passed on 0.112.0",
+     "2026-12-28T10:12:55Z"
+    ],
+    [
+     "working",
+     "New Year test on Windows passed, one last run on the newest version",
+     "2026-12-28T09:57:03Z"
+    ],
+    [
+     "working",
+     "Testing MAYA across New Year on Windows, second round",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Testing MAYA across New Year on Windows",
@@ -377,26 +406,6 @@
      "waiting",
      "The company city in Game Market is built and waits for testing",
      "2026-12-28T06:46:11Z"
-    ],
-    [
-     "working",
-     "Building Company in Game Market",
-     "2026-12-28T06:21:03Z"
-    ],
-    [
-     "working",
-     "Building the new coin balance and dividends in Game Market",
-     "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "The new Sessions page is built. Running the last tests",
-     "2026-12-28T04:52:00Z"
-    ],
-    [
-     "working",
-     "Testing the new Sessions page with a shared timeline",
-     "2026-12-28T04:27:00Z"
     ]
    ]
   },
@@ -404,10 +413,35 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Running the last tests. Cards uses less than half the memory",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Handing it over",
+   "doing": "Testing Screenshots with ten thousand pictures",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "Testing Up next with a long wishlist",
    "log": [
+    [
+     "working",
+     "Checking speed and errors in Screenshots and Up next",
+     "2026-12-28T10:51:28Z"
+    ],
+    [
+     "waiting",
+     "Smoother scrolling in Cards is with the test team",
+     "2026-12-28T10:31:19Z"
+    ],
+    [
+     "working",
+     "Smoother scrolling in Cards",
+     "2026-12-28T10:08:59Z"
+    ],
+    [
+     "idle",
+     "Lighter Cards, and games keep their hours when they move",
+     "2026-12-28T10:00:05Z"
+    ],
+    [
+     "working",
+     "Running the last tests. Cards uses less than half the memory",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Making Cards lighter and checking pictures without internet",
@@ -432,31 +466,6 @@
      "working",
      "Testing calm colours in History, a tidier game page and search in League",
      "2026-12-28T07:51:53Z"
-    ],
-    [
-     "working",
-     "Testing the new top of the game page and League",
-     "2026-12-28T06:45:58Z"
-    ],
-    [
-     "working",
-     "Building new views in League",
-     "2026-12-28T05:52:44Z"
-    ],
-    [
-     "working",
-     "Starting on the League page",
-     "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Testing Library: real icons for more games, and groups you can close",
-     "2026-12-28T04:52:00Z"
-    ],
-    [
-     "working",
-     "Testing the new History tab on the page for a game",
-     "2026-12-28T04:27:00Z"
     ]
    ]
   },
@@ -464,10 +473,20 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Checking that your data survives power cuts and full disks",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Fixing what does not",
+   "doing": "Making sure numbers read from recordings are right",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "Testing 1440p, 4K and HDR",
    "log": [
+    [
+     "waiting",
+     "Your data now survives crashes, locked files and full disks in tests",
+     "2026-12-28T10:41:41Z"
+    ],
+    [
+     "working",
+     "Checking that your data survives power cuts and full disks",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "waiting",
      "Deleting everything now really clears all tracked data",
@@ -507,16 +526,6 @@
      "waiting",
      "Fixed five ways clips and songs could get lost. Waiting for tests",
      "2026-12-28T07:56:50Z"
-    ],
-    [
-     "working",
-     "Fixing clips and songs that could get lost",
-     "2026-12-28T07:44:30Z"
-    ],
-    [
-     "waiting",
-     "MAYA remembers when programs are installed and removed. Waiting for tests",
-     "2026-12-28T07:44:14Z"
     ]
    ]
   },
@@ -524,10 +533,25 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Measuring on Windows for four hours. Collecting numbers now costs far less",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Writing down the numbers and handing it over",
+   "doing": "Four hour test on Windows. Tracking now uses about a fifth of what it did",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "Checking if memory grows",
    "log": [
+    [
+     "working",
+     "Heavy checks now wait while a game is open, long runs on Windows still going",
+     "2026-12-28T10:41:15Z"
+    ],
+    [
+     "working",
+     "Cheaper measuring is with testing, long runs on Windows still going",
+     "2026-12-28T10:00:28Z"
+    ],
+    [
+     "working",
+     "Measuring on Windows for four hours. Collecting numbers now costs far less",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Measuring what the app costs on a real Windows machine",
@@ -562,21 +586,6 @@
      "working",
      "Building one wall for every achievement",
      "2026-12-28T06:32:50Z"
-    ],
-    [
-     "working",
-     "Putting programs next to games in Compare",
-     "2026-12-28T06:12:25Z"
-    ],
-    [
-     "working",
-     "Building more ways to make your own graphs in Time and stats",
-     "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Building cards for programs, and the back of each card",
-     "2026-12-28T04:52:00Z"
     ]
    ]
   },
@@ -584,10 +593,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Finishing Around the World. Fourteen fixes from Codex are out in 0.111.0",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Sending five new fixes to Development",
+   "doing": "Fixing a mistake with recordings you want to keep. Eight fixes are approved",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "Finishing Territory War",
    "log": [
+    [
+     "working",
+     "Finishing Around the World. Fourteen fixes from Codex are out in 0.111.0",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Fixing Around the World after a review. Fourteen bug fixes are approved",
@@ -624,10 +638,20 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Making the big main test faster. 188 tests checked",
-   "updated": "2026-12-28T09:51:58Z",
-   "next": "Handing them over",
+   "doing": "Testing speech when something goes wrong, like a microphone that is unplugged",
+   "updated": "2026-12-28T10:52:02Z",
+   "next": "Doing the same for Automatic in Game Market",
    "log": [
+    [
+     "waiting",
+     "Unstable tests fixed, waiting to go into a release",
+     "2026-12-28T10:07:42Z"
+    ],
+    [
+     "working",
+     "Making the big main test faster. 188 tests checked",
+     "2026-12-28T09:51:58Z"
+    ],
     [
      "working",
      "Running every automatic test again after fixing the ones that failed now and then",
