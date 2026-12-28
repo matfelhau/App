@@ -15,7 +15,7 @@ const alsHusk=(k,f)=>{const M=alsMinne();if(!M.has(k))M.set(k,medBuf(()=>{try{re
 const alsVises=r=>r&&r.v!==null&&r.v!==undefined&&!(typeof r.v==='number'&&!Number.isFinite(r.v))&&!skjultSpill(r.naar?.n);
 const alsTom=g=>!(g.rader.length||g.soyler?.length||g.bilder?.length||g.liste?.length);
 function alsRegn(o,v=''){
-  return has(STATOMR,o)&&alsHusk('r'+o+'/'+v,()=>(STATOMR[o].regn(v)||[]).map(g=>({...g,rader:(g.rader||[]).filter(alsVises),soyler:g.soyler?.filter(x=>!skjultSpill(x.n))})).filter(g=>!alsTom(g)))||[];
+  return has(STATOMR,o)&&alsHusk('r'+o+'/'+v,()=>(STATOMR[o].regn(v)||[]).map(g=>({...g,rader:(g.rader||[]).filter(alsVises),...Object.fromEntries(['soyler','bilder','liste'].filter(f=>g[f]).map(f=>[f,g[f].filter(x=>!skjultSpill(x.n))]))})).filter(g=>!alsTom(g)))||[];
 }
 const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STATOMR[o].hver());return H?{...H,L:H.L.filter(x=>!skjultSpill(x.n))}:null};
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
