@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:16:33Z",
+ "updated": "2026-12-28T22:17:03Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing Spotify in the background with Play playlist",
-   "updated": "2026-12-28T21:53:10Z",
-   "next": "Release 0.138.0 and 0.139.0",
+   "status": "idle",
+   "doing": "0.139.0 is out",
+   "updated": "2026-12-28T22:17:02Z",
    "log": [
+    [
+     "working",
+     "Testing Spotify in the background with Play playlist",
+     "2026-12-28T21:53:10Z"
+    ],
     [
      "working",
      "Packing 0.139.0 with calmer pages and Torn reminders",
@@ -54,11 +58,6 @@
      "working",
      "Testing 0.130.0, with safer recordings",
      "2026-12-28T19:38:02Z"
-    ],
-    [
-     "idle",
-     "0.129.0 is out",
-     "2026-12-28T19:37:59Z"
     ]
    ]
   },
