@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:17:29Z",
+ "updated": "2026-12-28T22:17:47Z",
  "teams": [
   {
    "id": "development",
@@ -665,9 +665,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Song search and playlists that keep playing are built and wait for testing",
-   "updated": "2026-12-28T21:36:29Z",
+   "doing": "Steadier tests and a fix for search in All stats wait for a release",
+   "updated": "2026-12-28T22:17:46Z",
    "log": [
+    [
+     "waiting",
+     "Song search and playlists that keep playing are built and wait for testing",
+     "2026-12-28T21:36:29Z"
+    ],
     [
      "waiting",
      "The song row in playlists is fixed and waits for a release",
@@ -712,11 +717,6 @@
      "waiting",
      "Small fixes are ready for testing",
      "2026-12-28T18:11:07Z"
-    ],
-    [
-     "working",
-     "Fixing small mistakes in PC time and the notifications",
-     "2026-12-28T17:51:33Z"
     ]
    ]
   },
