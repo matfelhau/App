@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:04:24Z",
+ "updated": "2026-12-28T17:06:09Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Overview and tidier lists are ready for testing",
-   "updated": "2026-12-28T16:55:30Z",
+   "doing": "Whole day chart and large graphs are ready for testing",
+   "updated": "2026-12-28T17:06:08Z",
    "log": [
+    [
+     "waiting",
+     "Overview and tidier lists are ready for testing",
+     "2026-12-28T16:55:30Z"
+    ],
     [
      "working",
      "Using the same blue for everything that is selected, also in dark mode",
@@ -112,11 +117,6 @@
      "working",
      "Testing Arcade through a whole made-up year",
      "2026-12-28T13:51:27Z"
-    ],
-    [
-     "waiting",
-     "Fixes for Spending, Next, search and shortcuts are ready for testing",
-     "2026-12-28T13:26:45Z"
     ]
    ]
   },
