@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:17:47Z",
+ "updated": "2026-12-28T22:21:57Z",
  "teams": [
   {
    "id": "development",
@@ -423,11 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Adding missing games to Library, with real icons",
-   "updated": "2026-12-28T21:53:10Z",
-   "next": "Torn as a game",
+   "status": "waiting",
+   "doing": "Games with their own launcher now show up in Library, waiting for testing",
+   "updated": "2026-12-28T22:21:57Z",
    "log": [
+    [
+     "working",
+     "Adding missing games to Library, with real icons",
+     "2026-12-28T21:53:10Z"
+    ],
     [
      "waiting",
      "Fixed a freeze and built the sliding side panel, waiting for testing",
@@ -472,11 +476,6 @@
      "waiting",
      "League and graph fixes are ready for review",
      "2026-12-28T18:02:40Z"
-    ],
-    [
-     "working",
-     "Fixing small mistakes in League and Your graphs",
-     "2026-12-28T17:51:33Z"
     ]
    ]
   },
