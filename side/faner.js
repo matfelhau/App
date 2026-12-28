@@ -6,7 +6,7 @@ try{const d=JSON.parse(localStorage.getItem('altmulig-faner')||'{}');if(Array.is
 const faPaa=()=>store.faner!==false,faAktiv=()=>faL.find(t=>t.id===faNaa);
 const faHusk=()=>{try{localStorage.setItem('altmulig-faner',JSON.stringify({i:faL.findIndex(t=>t.id===faNaa),L:faL.map(({h,f,r})=>({h,f,r}))}))}catch{}};
 const faRuller=()=>{if(!document.body.classList.contains('own'))return document.scrollingElement;const d=document.querySelector('.idd');return d&&getComputedStyle(d).overflowY==='auto'?d:$('main')};
-const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):['ferdig','milepaeler','okt','kveld','hylle','musikk','ai','pc-tid','graf'].includes(page)?location.hash.slice(1):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'&&pcFane!=='pcover'?pcFane:'';
+const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):['ferdig','milepaeler','okt','kveld','hylle','musikk','ai','pc-tid'].includes(page)?location.hash.slice(1):page,faSubNaa=()=>page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'&&pcFane!=='pcover'?pcFane:'';
 // Valgene som følger med fanen, så to faner kan vise hver sin periode, dag eller serie.
 const faValg=()=>({peri,per,serie,valgt,dagV,filt}),faSett=v=>{if(v){peri=v.peri;per=v.per;serie=v.serie;valgt=v.valgt;dagV=v.dagV;filt=v.filt}};
 // [navn, ikon] for en fane.

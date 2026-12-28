@@ -33,6 +33,14 @@ async function forhent(){
     if(n)bhHusk();if(!n&&!bnTell)bhVent=Date.now()+6e5}catch(e){bhVent=Date.now()+3e5;if(n)bhHusk()}finally{bhGang=false}
 }
 // Et spill uten bilde i butikken viser et av dine egne fra spillmappen: en favoritt, ellers det nyeste. Aldri et bilde fra Windows eller Game Bar, for det kan vise hva som helst.
+// Et spill fra Epic som ikke finnes på Steam, har bildet i katalogen til Epic på PC-en. Det brukes når Steam er spurt og ikke har det.
+function epicBilde(x,slag=''){
+  const e=own&&!demo&&x.k.find(e=>e.b==='Epic');if(!e)return null;bnLes();const f=BNAVN.get(x.n);return f&&!f[0]?bilde('epic:'+e.id+slag,()=>desk.fs.readFile('epicbilde:'+e.id+slag),1):null;
+}
+// Er nettet tilbake, prøves alt som manglet med en gang, i stedet for om en halvtime.
+addEventListener('online',()=>{
+  if(!own||demo)return;BNFEIL.clear();BHFEIL.clear();bnVent=bnRad=bhVent=hoyoVent=0;for(const[k,i]of BIL)if(!i&&!BVENT.has(k)&&/^(steam|staa|vare|epic):/.test(k)){BIL.delete(k);BTOM.delete(k)}ikIgjen();soft();forhent();
+});
 let bhSB=null,bhEgne=new Map;
 function bhSkjerm(x,stort){
   if(!SB){hentSkjerm(3e5);return null}if(bhSB!==SB){bhSB=SB;bhEgne=new Map;for(const b of sbListe().L)if(!b.sky&&!b.gjett&&b.k!=='Windows'&&b.k!=='Game Bar'){const f=bhEgne.get(b.n);if(!f||b.f&&!f.f)bhEgne.set(b.n,b)}}

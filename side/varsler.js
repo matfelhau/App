@@ -3,24 +3,35 @@
 // store.varsel={typen: {m: i MAYA, w: i Windows}}. store.varselMinne er det det alt er sagt fra om.
 const VTYPER=[['feil','triangle-alert','ro','Something went wrong','Tracking and saving',true,true],['utgave','download','bl','New version','When it is ready to use',true,false],['kort','layers','li','Cards and records','New frame, longest session',true,false],['utfordring','trophy','gr','Arcade','League is decided, or a game is sold',true,false],['slipp','calendar-days','bl','Games you follow','A release date is moved',true,false],['disk','hard-drive','or','Disk almost full','Less than 20 GB left',true,false],['gratis','gift','gr','New free games','On Epic and Steam, yours to keep',true,false],['ai','sparkles','or','When Claude Code has stopped','After it has worked for 3 minutes or more',true,false],['aigrense','timer','or','Little left of your AI limit','When 20% of the week is left for Claude or Codex',true,false],['torn','swords','bl','Torn','Energy, nerve, landing and more',true,true],['live','radio','rd','Streamers','When someone you picked goes live',true,true],['okt','gamepad-2','gr','After a game','How long you played, with a tag to choose',false,true],['lukk','x','or','When you are done playing','Asks if the programs you opened should close',false,true]];
 const KUNWIN=new Set(['okt','lukk']); // disse finnes bare som varsler fra Windows
-const VMAKS=60,DISKGB=20,VGJOR={utbvis:()=>UTBDO.utbvis(),fivis:()=>fiVis(),aivis:()=>aiVis(),aifort:()=>aiFort(),update:()=>own?.apply(),maal:()=>run(),liga:()=>{fane='league';if(page==='challenges')draw();else location.hash='challenges'},aaret:()=>aarApne(),upnext:()=>{sfane='ko';if(page==='spill'&&!sideNavn)draw();else location.hash='spill'},marked:()=>{fane='market';mvis='t';if(page==='challenges')draw();else location.hash='challenges'},ldrvis:()=>ldrVis(),cnmaya:()=>cnAapne('a'),cnniva:()=>cnAapne('l'),gratis:()=>{BDO.sfane('ko');koVis='liste';if(page==='spill'&&!sideNavn)draw();else location.hash='spill'}};
+const VMAKS=60,DISKGB=20,VGJOR={utbvis:()=>UTBDO.utbvis(),fivis:()=>fiVis(),aivis:()=>aiVis(),aifort:()=>aiFort(),update:()=>own?.apply(),maal:()=>run(),lagre:()=>save().then(ok=>{if(ok){say('Your numbers are saved.');draw()}}),spillene:()=>{BDO.sfane('bib');if(page!=='spill'||sideNavn)location.hash='spill'},kopi:()=>{velgDel('Data');if(page==='innstillinger')draw();else location.hash='innstillinger'},rekord:id=>{const x=store.sess.find(x=>'rekord'+x.s===id);if(x)eoGaa(x);else location.hash='okter'},liga:()=>{fane='league';if(page==='challenges')draw();else location.hash='challenges'},aaret:()=>aarApne(),upnext:()=>{sfane='ko';if(page==='spill'&&!sideNavn)draw();else location.hash='spill'},marked:()=>{fane='market';mvis='t';if(page==='challenges')draw();else location.hash='challenges'},ldrvis:()=>ldrVis(),cnmaya:()=>cnAapne('a'),cnniva:()=>cnAapne('l'),gratis:()=>{BDO.sfane('ko');koVis='liste';if(page==='spill'&&!sideNavn)draw();else location.hash='spill'}};
 const obj2=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let vApen='',vHtml='',vSjekket=0;
 const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:v?.w??!!d?.[6]}};
 // Et spill du har skjult, nevnes ikke her heller. Vises det igjen, er varslene tilbake.
-const synVarsler=()=>(store.varsler||[]).filter(v=>!v.n||catOf(v.n)!==HIDE),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
+// Det samme gjelder League og Game Market når de er skjult.
+const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),synVarsler=()=>(store.varsler||[]).filter(v=>(!v.n||catOf(v.n)!==HIDE)&&!vSkjult(v.t,v.k?.[1])),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
 function renskVarsler(s){
   if(s.aigrense!==undefined)s.aigrense=agRen(s.aigrense);
   if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{})})).slice(0,VMAKS);
   for(const k of['varsel','varselMinne'])if(s[k]!==undefined&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
 }
+// Det som ligger i Windows nå: id → hva et trykk åpner. Det sies bare én gang der til saken er løst.
+const vUte=new Map,vVent=new Map; // vVent er det som bare skal til Windows, og som kom mens et spill var i gang. Det vises når spillet er lukket.
+function vTilWindows(t,{id,T,s='',k}){
+  if(vUte.has(id))return;vUte.set(id,k?.[1]||'');if(vUte.size>50)vUte.delete(vUte.keys().next().value);
+  if(id==='maaling')return winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});
+  // Kan ikke programmet dette ennå, kommer det vanlige varselet.
+  desk.fs.writeFile('tornvarsel:',JSON.stringify(t==='torn'?{id,T,s}:{id,T:'MAYA',s:s?`${T}. ${s}`:T}),'utf8').catch(()=>desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T}));
+}
+// Ett om gangen, så det aldri står to varsler samtidig.
+let vRekke=false;
+function vEtterSpill(){if(vRekke||!vVent.size||playing()||etter&&!etter.lukket)return;const[id,o]=vVent.entries().next().value;vVent.delete(id);const vis=vValg(o.t).w;if(vis)vTilWindows(o.t,o);if(vVent.size){vRekke=true;setTimeout(()=>{vRekke=false;vEtterSpill()},vis?8e3:0)}}
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
 function varsle(t,{id,T,s='',n,k,stille}){
-  if(demo||!loaded||t==='utfordring'&&utfSkjult(k?.[1]==='liga'?'league':'market'))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
+  if(demo||!loaded||vSkjult(t,k?.[1]))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
   // Kort og rekorder står i varselet om økten, så Windows aldri viser to på rad.
-  const iOkt=t==='kort'&&vValg('okt').w&&(n||etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
-  if(v.w&&!stille&&!g&&!playing()&&!iOkt)if(id==='maaling')winVarsel({id,T,s,v:[],k:k?[k[0]]:[],p:'',b:''},a=>{if(a)desk.window.show();else run()});else{const vis=()=>desk.notification?.show?.({title:'MAYA',body:s?`${T}. ${s}`:T});
-    // Et trykk på et varsel om Torn åpner siden. Kan ikke programmet det ennå, kommer det vanlige varselet.
-    if(t==='torn')desk.fs.writeFile('tornvarsel:',JSON.stringify({T,s}),'utf8').catch(vis);else vis()}if(!v.m)return;
+  const iOkt=t==='kort'&&vValg('okt').w&&(n?etter?.n===n&&!etter.sagt:etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
+  if(v.w&&!stille&&!g&&!iOkt){if(!playing())vTilWindows(t,{id,T,s,k});else if(!v.m)vVent.set(id,{t,id,T,s,k})}
+  if(!v.m)return;
   if(g){if(g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
   else{const N=[{id,t,T,s,at:nå,l:false,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N}
   dirty=true;tegnVarsler();
@@ -28,31 +39,54 @@ function varsle(t,{id,T,s='',n,k,stille}){
 // Når tiden til et spill slettes, går også varslene som nevner det i teksten.
 const vaSlett=(s,N)=>{if(!Array.isArray(s.varsler))return;const V=new Set(N.flatMap(n=>[n,vis(n)])),ord=/[\p{L}\p{N}]/u,nevner=t=>typeof t==='string'&&[...V].some(n=>{for(let i=t.indexOf(n);n&&i>=0;i=t.indexOf(n,i+1))if(!ord.test(t[i-1]||'')&&!ord.test(t[i+n.length]||''))return true;return false});s.varsler=s.varsler.filter(v=>!['kort','okt','utfordring'].includes(v?.t)||!nevner(v.T)&&!nevner(v.s))};
 // Det som er i orden igjen, forsvinner.
-function varselBorte(f){const L=store.varsler;if(!L?.length)return;const N=L.filter(v=>!f(v.id));if(N.length===L.length)return;store.varsler=N;dirty=true;tegnVarsler()}
+function varselBorte(f){
+  for(const id of vVent.keys())if(f(id))vVent.delete(id);for(const id of vUte.keys())if(f(id)){vUte.delete(id);if(id==='maaling')winBort(id);else skall('varselbort','m|'+id)}
+  const L=store.varsler;if(!L?.length)return;const N=L.filter(v=>!f(v.id));if(N.length===L.length)return;store.varsler=N;dirty=true;tegnVarsler()}
+// Teksten i en rad som alt står der. Den blir ikke ulest av det, og flytter seg ikke.
+function varselTekst(id,s){const v=store.varsler?.find(v=>v.id===id);if(v&&v.s!==s){v.s=s;dirty=true}}
 /* ---------- Det MAYA sier fra om ---------- */
 function varselSjekk(){
-  if(demo||!own||!loaded||Date.now()-vSjekket<3e4)return;vSjekket=Date.now();const M={...store.varselMinne},først=!store.varselMinne;
+  if(demo||!own||!loaded||Math.abs(Date.now()-vSjekket)<3e4)return;vSjekket=Date.now();vEtterSpill();for(const k in AGN)if(!agUke(k))varselBorte(id=>id.startsWith('aigrense'+k));const M={...store.varselMinne},først=!store.varselMinne?.t;
   if(newV&&M.v!==newV){M.v=newV;varsle('utgave',{id:'utgave'+newV,T:'An update is ready',s:'',k:['Update','update']})}
   varselBorte(id=>id.startsWith('utgave')&&id!=='utgave'+newV);
   // Kortene som har fått ny ramme. Kommer mange på én gang, som når timene hentes fra Steam, blir det én rad.
   // Bare timer som er spilt siden sist, gir et varsel. Et spill som vises igjen, slås sammen eller får timer fra Steam, har ikke nådd noe nå.
   const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,ÅR=iAar(),F=M.y===ÅR?obj2(M.r):{},R={...F},N=[];
   for(const x of aarets()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&rang(f[1])[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått)N.push([x.n,navn])}
-  M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'You find them in your collection',k:['Show','#samlekort']});
-  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'The card has a new frame',k:['Show','#samlekort']})}
+  M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'',k:['Show','#samlekort']});
+  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'',k:['Show','#samlekort']})}
   aarVarsel(M);
-  const S=gameSess(),o=S.at(-1);if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);if(!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m)))varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','#okter']});M.o=o.s}
+  const S=gameSess(),o=S.at(-1);// En liten pause før økten er den lengste, avgjør ingenting.
+  if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);const ny=!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m));if(ny)varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','rekord']});if(ny||først||nå-o.e>GAP)M.o=o.s}
+  // Økten kan fortsette etter en liten pause. Da følger tiden med i raden.
+  else if(o)varselTekst('rekord'+o.s,`${dur(o.m)} of ${vis(o.n)}`);
   cup();const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won League`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
   // Små disker, som minnepinner, er ikke med.
-  for(const[n,fri,alt]of info?.disks||[]){const id='disk'+n;if(alt>=100&&fri<DISKGB){if(!(store.varsler||[]).some(v=>v.id===id)&&M[id]!==key(Date.now())){M[id]=key(Date.now());varsle('disk',{id,T:`Disk ${n} is almost full`,s:`${nf(fri)} GB left`,k:['See your games','#spill']})}}else if(fri>=DISKGB+2){varselBorte(x=>x===id);delete M[id]}}
+  for(const[n,fri,alt]of info?.disks||[]){const id='disk'+n;if(alt>=100&&fri<DISKGB){if(!(store.varsler||[]).some(v=>v.id===id)&&M[id]!==key(Date.now())){M[id]=key(Date.now());varsle('disk',{id,T:`Disk ${n} is almost full`,s:`${nf(fri)} GB left`,k:['See your games','spillene']})}else varselTekst(id,`${nf(fri)} GB left`)}else if(fri>=DISKGB+2){varselBorte(x=>x===id);delete M[id]}}
+  // En disk som er tatt ut, er ikke lenger noe å gjøre noe med.
+  if(info?.disks?.length)varselBorte(x=>x.startsWith('disk')&&!info.disks.some(d=>'disk'+d[0]===x));
   const likt2=JSON.stringify({...M,t:0})===JSON.stringify({...store.varselMinne,t:0});store.varselMinne=M;if(!likt2)dirty=true
 }
 /* ---------- Bjella og listen ---------- */
 const vIkon=v=>{const t=VTYPER.find(x=>x[0]===v.t);return v.n?ico(v.n):`<i class="vik ${t[2]}">${ic(t[1])}</i>`};
+const vKl=v=>{const d=new Date(v.at);return`<span class="vkl">${p2(d.getHours())}:${p2(d.getMinutes())}</span>`},vPrikk=l=>`<u>${l?'':'<span class="vis0">Not read</span>'}</u>`;
+// En rad som bare åpner noe, er selv knappen. Det som gjør noe, som å oppdatere, har en egen knapp.
+function vRad(v){
+  const tekst=[v.s,v.a>1&&v.t==='feil'?`${nf(v.a)} times`:''].filter(Boolean).join(', '),apner=v.k?.[0]==='Show',fort=v.k?.[1]==='aifort';
+  const inn=`${vIkon(v)}<span class="vtx"><b>${esc(v.T)}</b>${tekst?`<span class="m">${esc(tekst)}</span>`:''}${fort?`<span class="vkn"><button class="bt liten bk" data-do="vgjor" data-id="ai">${ic('terminal')}Continue</button><button class="bt liten" data-do="aimappe">Open folder</button></span>`:''}</span>${v.k&&!apner&&!fort?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:vKl(v)}${vPrikk(v.l)}`;
+  return apner?`<button class="var vkrad ${v.l?'':'ulest'}" data-do="vgjor" data-id="${esc(v.id)}">${inn}</button>`:`<div class="var ${v.l?'':'ulest'}">${inn}</div>`;
+}
+// Alt fra Torn samme dag står i én boks: barene som tall, og resten som linjer under. Tallene leses ut av teksten i varselet, så eldre varsler ser like ut.
+const VTORN={land:['plane','bl'],oc:['users','li'],drug:['pill','gr'],booster:['rocket','or'],medical:['syringe','ro'],nokkel:['triangle-alert','ro']};
+function vTorn(V){
+  const bar=v=>v.id.startsWith('torn-bar-')?v.s.split(', ').map(t=>{const m=/^(\w+) ([\d.,\s]+) of ([\d.,\s]+)$/.exec(t),b=m&&TNBAR.find(b=>b[1]===m[1]);return b&&[b,m[2],m[3]]}):[],B=V.find(v=>{const L=bar(v);return L.length&&L.every(Boolean)}),L=V.filter(v=>v!==B);
+  return`<button class="vtb" data-do="vgjor" data-id="${esc(V[0].id)}"><span class="vth">${ic('swords')}Torn${B?vKl(B):''}${vPrikk(V.every(v=>v.l))}</span>${B?`<span class="vtt">${bar(B).map(([[,n,i,f],c,m])=>`<span><b>${c}</b><span class="${f}">${ic(i)}${c===m?n+' full':`of ${m} ${n.toLowerCase()}`}</span></span>`).join('')}</span>`:''}${L.map(v=>{const[i,f]=VTORN[v.id.split('-')[1]]||['swords','bl'];return`<span class="vtj ${v.l?'':'ulest'} ${f}">${ic(i)}<span class="vtx"><b>${esc(v.T)}</b>${v.s?`<span class="m">${esc(v.s)}</span>`:''}</span>${vKl(v)}</span>`}).join('')}</button>`;
+}
+function vRader(V){const T=V.filter(v=>v.t==='torn');return V.map(v=>v.t!=='torn'?vRad(v):v===T[0]?vTorn(T):'').join('')}
 function vListe(){
   const L=synVarsler(),må=L.filter(v=>v.t==='feil'||v.t==='disk'),G=new Map(må.length?[['Needs you',må]]:[]);for(const v of L)if(!må.includes(v)){const d=near(until(key(v.at))*-1);G.set(d,[...(G.get(d)||[]),v])}
   return`<div class="vat"><h2>Notifications</h2>${ulesteVarsler()?'<button class="bt liten" data-do="vlest">Mark all as read</button>':''}<button class="bt liten ikon" data-do="vvalg" aria-label="Choose what you get told" title="Choose what you get told">${ic('settings')}</button></div>`+
-    ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${V.map(v=>`<div class="var ${v.l?'':'ulest'}">${vIkon(v)}<div><b>${esc(v.T)}</b><span class="m">${esc(v.s)}${v.a>1&&v.t==='feil'?`${v.s?', ':''}${nf(v.a)} times`:''}</span>${v.k?.[1]==='aifort'?`<span class="vkn"><button class="bt liten bk" data-do="vgjor" data-id="ai">${ic('terminal')}Continue</button><button class="bt liten" data-do="aimappe">Open folder</button></span>`:''}</div>${v.k&&v.k[1]!=='aifort'?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:''}<u>${v.l?'':'<span class="vis0">Not read</span>'}</u></div>`).join('')}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
+    ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${vRader(V)}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
 }
 // Delen i Settings. Bjella fører hit.
 const vDel=P=>P('Notifications','Everything waits until you close the game',[`<div class="vab m" data-alltid aria-hidden="true"><span>In MAYA</span><span>Windows</span></div>`,...VTYPER.filter(tnVis).map(([t,i,h,T,s])=>{const v=vValg(t);return`<div class="var vav"><i class="vik ${h}">${ic(i)}</i><div><b>${T}</b><span class="m">${s}</span>${t==='torn'?'<button class="bt liten" data-do="tnvelg">Choose which ones</button>':''}</div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>k==='m'&&KUNWIN.has(t)?'<span></span>':`<input type="checkbox" class="sw" role="switch" id="vb-${t}-${k}" data-vars="${t}-${k}" aria-label="${T}, ${n}" ${v[k]?'checked':''}>`).join('')}</div>`})]);
@@ -64,7 +98,9 @@ const vLest=()=>{if(!ulesteVarsler())return;store.varsler=store.varsler.map(v=>(
 // Det du har sett, er lest når du lukker listen.
 function vLukk(){if(!vApen)return;if(vApen==='l')vLest();vApen='';tegnVarsler()}
 const VARDO={varsler:()=>{if(vApen)vLukk();else{vApen='l';tegnVarsler()}},vlest:()=>{vLest();tegnVarsler()},vvalg:()=>{vLukk();ylV=null;velgDel('Notifications');gaaTil('innstillinger')()},
-  vgjor:id=>{const v=(store.varsler||[]).find(x=>x.id===id);if(!v?.k)return;const g=v.k[1];vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]()}};
+  vgjor:id=>{const v=(store.varsler||[]).find(x=>x.id===id);if(!v?.k)return;const g=v.k[1];vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g](id)}};
+// Et trykk på varselet i Windows åpner det samme som knappen i raden, og raden er lest. Oppdateringen settes aldri i gang av det.
+function vTrykk(id){const v=(store.varsler||[]).find(x=>x.id===id),g=v?.k?.[1]??vUte.get(id);if(v&&!v.l){v.l=true;dirty=true}tegnVarsler();if(!g||g==='update'||venterPåFil())return;if(vApen)vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]?.(id)}
 document.addEventListener('change',e=>{const d=e.target.dataset?.vars;if(!d)return;if(venterPåFil())return draw();const[t,k]=d.split('-');store.varsel={...store.varsel,[t]:{...vValg(t),[k]:e.target.checked}};if(loaded)save();tegnVarsler()});
 document.addEventListener('click',e=>{if(vApen&&e.target.isConnected&&!e.target.closest('#vk'))vLukk()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vApen){e.stopImmediatePropagation();vLukk();$('bj').focus()}});

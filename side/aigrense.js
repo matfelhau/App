@@ -2,7 +2,9 @@
    core.js spør programmene (aigrense:), og de svarer med prosentene de selv viser. Går det ikke, sier vi det, og viser aldri et tall vi har gjettet. */
 // store.aigrense={c|x: {t: når det ble lest, w: [[minutter, brukt i prosent, når den nullstilles, modell]]}} er det siste som ble lest. agSt er hvordan det gikk sist: 'ok'|'ingen'|'ut'|'uten'|'?'.
 const AGN={c:'Claude',x:'Codex'},AGLITE=20,agObj=o=>o&&typeof o==='object'&&!Array.isArray(o);let agSt={},agH={},agTomt=0,agHenter=false,agT=0;
-const agRen=o=>{const R={};if(agObj(o))for(const k in AGN){const g=o[k];if(!agObj(g)||!Number.isFinite(g.t)||!Array.isArray(g.w))continue;const w=g.w.filter(v=>Array.isArray(v)&&v.slice(0,3).every(n=>Number.isFinite(n)&&n>=0)&&v[1]<=100&&(v[3]===undefined||typeof v[3]==='string')).slice(0,10);if(w.length)R[k]={t:g.t,w}}return R};
+// En endelig verdi kan fremdeles være utenfor området til Date.
+const agTid=t=>Number.isFinite(t)&&t>=0&&Number.isFinite(new Date(t).getTime());
+const agRen=o=>{const R={};if(agObj(o))for(const k in AGN){const g=o[k];if(!agObj(g)||!agTid(g.t)||!Array.isArray(g.w))continue;const w=g.w.filter(v=>Array.isArray(v)&&Number.isFinite(v[0])&&v[0]>=0&&Number.isFinite(v[1])&&v[1]>=0&&v[1]<=100&&(v[2]===undefined||agTid(v[2]))&&(v[3]===undefined||typeof v[3]==='string')).slice(0,10);if(w.length)R[k]={t:g.t,w}}return R};
 // Et vindu som er nullstilt siden vi leste det, sier ingenting om nå.
 const agVindu=k=>(store.aigrense?.[k]?.w||[]).filter(v=>!v[2]||v[2]>Date.now()),agIgjen=v=>Math.max(0,Math.floor(100-v[1])),agUke=k=>agVindu(k).find(v=>v[0]>=1440&&!v[3]),agKort=k=>agVindu(k).find(v=>v[0]<1440&&!v[3]);
 const agLengde=m=>!m?'in this period':m===10080?'this week':m>=1440?`in ${fl(Math.round(m/1440),'day')}`:`in ${fl(Math.round(m/60),'hour')}`;
@@ -15,7 +17,7 @@ async function agHent(naa){
   catch{for(const k in AGN){agSt[k]='?';agH[k]='stopp'}}finally{agHenter=false;agTegn()}
 }
 // Én gang for hver uke, når det er lite igjen.
-function agVarsle(){for(const k in AGN){const v=agUke(k);varselBorte(id=>id.startsWith('aigrense'+k)&&(!v||agIgjen(v)>AGLITE));if(!v||agIgjen(v)>AGLITE)continue;const M=store.varselMinne||{},m='aig'+k,r=Math.round(v[2]/36e5);if(Math.abs((M[m]||0)-r)<=2)continue;store.varselMinne={...M,[m]:r};dirty=true;varsle('aigrense',{id:'aigrense'+k,T:`${agIgjen(v)}% of ${AGN[k]} left ${agLengde(v[0])}`,s:v[2]?`Resets ${agNaar(v[2])}`:'',k:['Show','#ai']})}}
+function agVarsle(){for(const k in AGN){const v=agUke(k);varselBorte(id=>id.startsWith('aigrense'+k)&&(!v||agIgjen(v)>AGLITE));const M=store.varselMinne||{},m='aig'+k;if(!v)continue;if(agIgjen(v)>AGLITE){if(m in M){const{[m]:_,...R}=M;store.varselMinne=R;dirty=true}continue}const r=Math.round((v[2]||0)/36e5);if(m in M&&Math.abs(M[m]-r)<=2)continue;store.varselMinne={...M,[m]:r};dirty=true;varsle('aigrense',{id:'aigrense'+k,T:`${agIgjen(v)}% of ${AGN[k]} left ${agLengde(v[0])}`,s:v[2]?`Resets ${agNaar(v[2])}`:'',k:['Show','#ai']})}}
 // Kom det ikke noe tall, står det hvorfor, for en AI som er brukt den siste uka. Da vet du om det er noe du kan gjøre.
 const AGPR={c:'Claude Code',x:'Codex'},AGHV={inn:p=>`Sign in to ${p} again to see your limit`,gammel:p=>`Update ${p} to see your limit`,treg:p=>`${p} took too long to answer`,stopp:p=>`${p} stopped before it answered`,tom:p=>`${p} got no number this time`,ukjent:p=>`${p} answers in a new way. MAYA needs an update to read it`};
 const agBrukt=k=>(AINAA?.L||[]).some(r=>r.id[0]===k&&Date.now()-(r.e||r.s)<6048e5),agHvorfor=k=>agBrukt(k)?agSt[k]==='ut'?`Sign in to ${AGPR[k]} to see your limit`:agSt[k]==='?'?(AGHV[agH[k]]||AGHV.tom)(AGPR[k]):'':'';

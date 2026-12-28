@@ -6,8 +6,8 @@ const vsKan=s=>s?.matches?.('select')&&!s.disabled&&!s.multiple&&s.options.lengt
 // Siden kan være tegnet på nytt mens listen er åpen. Da finnes den samme listen igjen på navnet sitt.
 const vsSel=()=>vsA.sel.isConnected?vsA.sel:vsA.sel.id?document.getElementById(vsA.sel.id):null;
 function vsApne(sel,start=''){
-  vsLukk();const spill=!!sel.closest('.medspill,[data-spillrad]'),alt=!!sel.querySelector('optgroup[label=Programs]'),e=document.createElement('div'),L=[...sel.options].map((o,i)=>({i,skjult:o.hidden,v:o.value,h:o.innerHTML,t:[...o.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim(),g:o.parentElement.matches('optgroup')?o.parentElement.label:'',av:o.disabled})).filter(x=>!x.skjult);
-  e.id='vsok';e.popover='manual';e.innerHTML=`<label class="vsq">${ic('search')}<input type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vsl" aria-label="Search in ${esc((sel.getAttribute('aria-label')||'the list').toLowerCase())}" placeholder="${alt?'Find a game, program or type':spill?'Search games':'Search'}"></label><div id="vsl" role="listbox" aria-label="${esc(sel.getAttribute('aria-label')||'')}"></div>`;
+  vsLukk();const spill=!!sel.closest('.medspill,[data-spillrad]'),e=document.createElement('div'),L=[...sel.options].map((o,i)=>({i,skjult:o.hidden,v:o.value,h:o.innerHTML,t:[...o.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join('').trim(),g:o.parentElement.matches('optgroup')?o.parentElement.label:'',av:o.disabled})).filter(x=>!x.skjult);
+  e.id='vsok';e.popover='manual';e.innerHTML=`<label class="vsq">${ic('search')}<input type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="vsl" aria-label="Search in ${esc((sel.getAttribute('aria-label')||'the list').toLowerCase())}" placeholder="${spill?'Search games':'Search'}"></label><div id="vsl" role="listbox" aria-label="${esc(sel.getAttribute('aria-label')||'')}"></div>`;
   (sel.closest('dialog')||document.body).append(e);vsA={sel,e,L,spill,i:-1,valgt:sel.selectedIndex};sel.closest('.sel')?.classList.add('vsapen');const q=e.querySelector('input');q.value=start;vsTegn(true);e.showPopover();vsPlass();q.focus();q.setSelectionRange(start.length,start.length);vsSyn();
 }
 function vsLukk(tilbake){if(!vsA)return;const s=vsSel(),e=vsA.e;document.querySelector('.vsapen')?.classList.remove('vsapen');vsA=null;e.remove();if(tilbake)s?.focus({preventScroll:true})}
@@ -21,7 +21,7 @@ function vsTreff(q){
 const VSFORST=24,VSBIT=60;
 function vsRad(x,j){
   const g=!vsA.søk&&x.g&&x.g!==vsA.T[j-1]?.g?`<b class="vsg" role="presentation">${esc(x.g)}</b>`:'',liten=/<small>.*?<\/small>/.exec(x.h)?.[0]||'';
-  return`${g}<div role="option" id="vso${j}" data-vs="${j}" aria-selected="${j===vsA.i}" ${x.i===vsA.valgt?'aria-current="true"':''} ${x.av?'aria-disabled="true"':''}>${vsA.spill&&x.v&&x.v!=='*'?has(EFOLG,x.v)?ic('repeat'):hvIko(x.v.replace(/^-/,'')):''}<span class="el">${x.h.replace(liten,'')}</span>${liten}</div>`;
+  return`${g}<div role="option" id="vso${j}" data-vs="${j}" aria-selected="${j===vsA.i}" ${x.i===vsA.valgt?'aria-current="true"':''} ${x.av?'aria-disabled="true"':''}>${vsA.spill&&x.v?ico(x.v):''}<span class="el">${x.h.replace(liten,'')}</span>${liten}</div>`;
 }
 // Tegner videre til og med rad nr. til, og setter resten i kø.
 function vsMer(til){

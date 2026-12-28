@@ -21,17 +21,17 @@ const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
 const prHent=id=>prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||nå-(g.st||0)>30*864e5;PRTID.set(id,nå);
-  try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
-    // Det Steam ikke svarte på, beholdes slik det var.
-    const p=r.p?prListe(r.p,2):g?.p||[],tall=r.t?prListe(r.t,2):g?.tall||[],før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
-    PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?prListe(r.s,5):g.s,n:navn?prListe(r.n,2):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
+  try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen&&!g?.s?.length&&!g?.tall?.length?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
+    // Det Steam ikke svarte på, eller ikke har med lenger, beholdes slik det var.
+    const med=(ny,gml=[])=>{const K=new Set(ny.map(q=>q[0]));return[...ny,...gml.filter(q=>!K.has(q[0]))]},p=med(prListe(r.p,2),g?.p),tall=med(prListe(r.t,2),g?.tall),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
+    PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?med(prListe(r.s,5),g?.s?.filter(q=>p.some(k=>k[0]===q[0]))):g.s,n:navn?med(prListe(r.n,2),g?.n):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
   catch(e){if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
 }).then(n=>{if(page==='spill'&&sideNavn||page==='okt')soft();return n});
 // Til stripene i Library: {appid: [klart, i alt]} for alle Steam-spillene i ett kall, høyst én gang om dagen.
 let prSumt={},prSumT=0,prSumSist=0;const prPar=v=>Array.isArray(v)&&v.every(Number.isSafeInteger)&&v[0]>=0&&v[1]>0&&v[0]<=v[1];
 function prSum(A){
   if(!own||demo)return;if(!PR)return void prLes();const nå=Date.now(),I=[...new Set(A.map(prId).filter(id=>/^\d{1,10}$/.test(id)))];if(!prPaa||!I.length||playing()||nå-prSumT<864e5||nå-prSumSist<36e5)return;prSumSist=nå;const runde=prRunde;
-  desk.fs.readFile('steamprsum:'+I.join(),'utf8').then(t=>{if(runde!==prRunde)return;const r=JSON.parse(t);prSumt=Object.fromEntries(Object.entries(r).filter(([,v])=>prPar(v)));prSumT=nå;prSkriv();soft()}).catch(()=>{});
+  desk.fs.readFile('steamprsum:'+I.join(),'utf8').then(t=>{if(runde!==prRunde)return;const r=JSON.parse(t);for(const[id,v]of Object.entries(r))if(prPar(v)){const g=prSumt[id];prSumt[id]=[Math.min(v[1],Math.max(v[0],g?.[0]||0)),v[1]]}prSumT=nå;prSkriv();soft()}).catch(()=>{});
 }
 // Det som er hentet for akkurat det spillet, er nyere enn det felles kallet.
 const prFremd=x=>{const id=prId(x),g=id&&PR?.[id];return prHar(g)?[prAntall(g),g.s.length]:id&&has(prSumt,id)?prSumt[id]:null};
@@ -66,7 +66,7 @@ function prFane(x,g){
   // Avstanden mellom punktene følger timene, men aldri så tett at tekstene går i hverandre.
   const S0=store.sess.filter(s=>s.n===(x.m||x.n)),T0=V.map(o=>add(S0.filter(s=>s.s<o.t).map(s=>s.m))),bredde=V.map((_,i)=>i<n-1?Math.max(1,T0[i+1]-T0[i]):alt?0:Math.max(1,(T0[i]||1)/4)),kol=bredde.map(v=>v?`minmax(72px,${Math.round(v)}fr)`:'44px').join(' ')+(alt?'':' 52px');
   const reise=n?`<div class="prr" style="--k:${kol}">${V.map((o,i)=>`<div data-tip="${esc(o.n)}\n${prNaar(o.t)}">${prIkon(o)}<span class="m">${prTimer(x,o.t).replace(/ in.*$/,'')||prNaar(o.t)}</span></div>`).join('')}${alt?'':`<div class="ute"><i class="pri">${ic('flag')}</i><span class="m">All ${nf(g.s.length)}</span></div>`}</div>`:'';
-  return`<section>${hdr('Your journey',`${nf(F.length)} of ${fl(g.s.length,'achievement')}${m}`,`<div class="ctl prv"><input class="in" type="search" id="prq" placeholder="Search achievements" aria-label="Search achievements" value="${esc(prSok)}" autocomplete="off"><div class="ss" role="group" aria-label="Achievements"><button data-do="prdel" data-id="klart" aria-pressed="${prVis==='klart'}">Got</button><button data-do="prdel" data-id="igjen" aria-pressed="${prVis!=='klart'}">Left, ${nf(g.s.length-F.length)}</button></div></div>`)}${reise}<div id="prl">${prRader(x,g)}</div></section>`+
+  return`<section>${hdr('Your journey',`${nf(F.length)} of ${fl(g.s.length,'achievement')}${m}`,`<div class="ctl prv"><label class="sfl">${ic('search')}<input class="in" type="search" id="prq" placeholder="Find an achievement" aria-label="Find an achievement" value="${esc(prSok)}" autocomplete="off"></label><div class="ss" role="group" aria-label="Achievements"><button data-do="prdel" data-id="klart" aria-pressed="${prVis==='klart'}">Got</button><button data-do="prdel" data-id="igjen" aria-pressed="${prVis!=='klart'}">Left, ${nf(g.s.length-F.length)}</button></div></div>`)}${reise}<div id="prl">${prRader(x,g)}</div></section>`+
     (T?prTallfelt(g):`<section class="m prtom">From Steam, updated ${prSist(g.t)}</section>`);
 }
 const prSist=t=>`${sbDag(t)} at ${sbKlokke(t)}`;
