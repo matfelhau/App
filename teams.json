@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:34:10Z",
+ "updated": "2026-12-28T17:34:14Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.124.0 is out",
-   "updated": "2026-12-28T17:34:09Z",
+   "status": "working",
+   "doing": "Putting together 0.125.0, with new lyrics and song lists",
+   "updated": "2026-12-28T17:34:13Z",
    "log": [
+    [
+     "idle",
+     "0.124.0 is out",
+     "2026-12-28T17:34:09Z"
+    ],
     [
      "working",
      "Testing 0.124.0 on Windows, with safer saving",
@@ -53,11 +58,6 @@
      "working",
      "0.119.0 is out. Preparing 0.120.0, and a new way to start songs",
      "2026-12-28T14:51:28Z"
-    ],
-    [
-     "working",
-     "0.119.0 is out. Preparing 0.120.0.",
-     "2026-12-28T14:41:17Z"
     ]
    ]
   },
