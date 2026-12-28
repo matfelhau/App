@@ -7,7 +7,20 @@ async function svLes(){
   const tall=Number.isFinite,k=erObj(K)&&Array.isArray(K.kamper)?K.kamper.filter(k=>erObj(k)&&tall(k.s)&&tall(k.e)&&tall(k.skade)&&Array.isArray(k.angrep)&&Array.isArray(k.lag)&&typeof k.n==='string'):[],f=erObj(K.folk)?K.folk:{},r=Array.isArray(R)?R.filter(x=>erObj(x)&&tall(x.kl)&&tall(x.v)&&tall(x.tak)&&typeof x.spill==='string'):[],foer=JSON.stringify([svK,svF,svR]);
   svK=k;svF=f;svR=r;svM=null;if(JSON.stringify([svK,svF,svR])!==foer&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}
 }
-addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash))svLes()});
+addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){svLes();svBHent()}});
+/* ---------- Bildene av karakterene ---------- */
+// Hvert bilde hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en. Det store hentes først når du åpner siden til karakteren. Mangler det, prøves det igjen neste gang MAYA starter.
+const svBProvd=new Set,svBFil=(id,s)=>`${DIR}/srbilde-${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
+const svBHer=()=>{const m=/^#stats\/games\/[^/]+\/characters\/(\d{4})$/.exec(location.hash);return m?m[1]:''};
+async function svBHent(){
+  if(svBGang||!own||demo||!loaded||!svM)return;svBGang=true;let nytt=0;
+  try{for(;;){const h=svBHer(),k=[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id)].find(k=>/^\d{4}S?$/.test(k)&&!svB[k]&&!svBProvd.has(k));if(!k)break;const id=k.slice(0,4),s=k.length>4;let u='';
+    try{u=await desk.fs.readFile(svBFil(id,s),'utf8')}catch{}
+    if(!svBOk(u)){if(playing())break;u='';try{const r=await desk.fs.readFile(`srbilde:${id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{})}}catch(e){console.warn(e)}}
+    svBProvd.add(k);if(svBOk(u)){svB[k]=u;nytt++}if(nytt&&(s||nytt%6===0))svBTegn()}}
+  finally{svBGang=false}if(nytt)svBTegn();
+}
+const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page==='spill')soft()};
 /* ---------- Kampene ---------- */
 const svFolk=id=>svF[id]?.[0]||'';
 // Runden får navnet på utfordringen fra en annen kamp i samme runde når den ikke sto på skjermen.
@@ -19,7 +32,7 @@ function svData(n){
   for(const k of L){for(const id of k.folk){const x=p(id);x.kamper.push(k);if(k.sum!==null&&(!x.best||k.sum>x.best.sum))x.best=k}
     for(const a of k.angrep)if(a.hvem){const x=p(a.hvem),t=x.trekk.get(a.navn)||x.trekk.set(a.navn,{navn:a.navn,type:a.type||'',skade:0,ant:0,topp:0}).get(a.navn);x.skade+=a.v;x.ant++;t.skade+=a.v;t.ant++;t.topp=Math.max(t.topp,a.v);if(!x.topp||a.v>x.topp.v)x.topp={...a,k}}}
   const A=L.flatMap(k=>k.angrep.map(a=>({...a,k}))).sort((a,b)=>b.v-a.v);
-  return svM={n,K:L,A,P:[...P.values()].sort((a,b)=>b.skade-a.skade||b.kamper.length-a.kamper.length),skade:add(L.map(k=>k.skade)),siden:L.length?key(L.at(-1).s):''};
+  setTimeout(svBHent);return svM={n,K:L,A,P:[...P.values()].sort((a,b)=>b.skade-a.skade||b.kamper.length-a.kamper.length),skade:add(L.map(k=>k.skade)),siden:L.length?key(L.at(-1).s):''};
 }
 const svHel=t=>({html:`<span class="svh">${esc(t)}</span>`}),svKort=v=>v>=1e6?nf(v/1e6,1)+' M':v>=1e4?nf(v/1e3,0)+' K':nf(v),svVar=s=>s<60?s+' s':`${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`,svKl=t=>{const d=new Date(t);return`${p2(d.getHours())}:${p2(d.getMinutes())}`};
 const svPers=(D,id)=>({navn:svFolk(id),bilde:svBilde(id),gaa:svAdr(D.n,'characters',id)});
@@ -29,7 +42,7 @@ const svBilde=id=>`<span class="svb" data-el="${esc(svF[id]?.[1]||'')}">${svB[id
 const svLag=k=>k.lag.length?`<span class="svl">${k.lag.map(x=>x.id?`<span data-tip="${esc(svFolk(x.id))}">${svBilde(x.id)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
 const svSe=k=>OQL&&!OQL.some(x=>x.id===k.id)?null:{html:`<a class="lnk" href="#klippvis/${esc(k.id)}">Watch</a>`};
 /* ---------- Gruppene ---------- */
-const svKamper=(D,L,id)=>{const m=id?k=>add(k.angrep.filter(a=>a.hvem===id).map(a=>a.v)):null;return{hode:['Fight','Time','Team','Damage',m?'Share':'Attacks','Length','Score',''],rader:L.map(k=>[k.hva,svKl(k.s),svLag(k)?{html:svLag(k)}:null,nf(m?m(k):k.skade),m?(k.skade?Math.round(m(k)/k.skade*100)+'%':null):String(k.angrep.length),svHel(svVar(k.sekunder)),k.poeng!==null?nf(k.poeng):k.sum!==null?nf(k.sum):k.runde||k.modus?null:'',svSe(k)])}};
+const svKamper=(D,L,id)=>{const m=id?k=>add(k.angrep.filter(a=>a.hvem===id).map(a=>a.v)):null;return{hode:['Fight','Time','Team','Damage',m?'Share':'Attacks','Length','Score',''],rader:L.map(k=>[k.hva,svKl(k.s),svLag(k)?{html:svLag(k)}:null,k.angrep.length&&(m?m(k):k.skade)?nf(m?m(k):k.skade):null,m?(m(k)?Math.round(m(k)/k.skade*100)+'%':null):k.angrep.length?String(k.angrep.length):null,svHel(svVar(k.sekunder)),k.poeng!==null?nf(k.poeng):k.sum!==null?nf(k.sum):k.runde||k.modus?null:'',svSe(k)])}};
 const svPerDag=L=>{const M=new Map;for(const k of L){const d=key(k.s);M.has(d)||M.set(d,[]);M.get(d).push(k)}return M};
 const svMnd=(D,f)=>()=>{const M=stsSamlet(D.K,k=>key(k.s));return stsMaaneder(D.siden,m=>M.has(m)?f(M.get(m)):null)};
 function svAlt(D,id=''){
@@ -68,7 +81,7 @@ function svKarakter(D,x){
   const f=svF[x.id]||[],G=[{id:'alt',navn:'In your fights',rader:svAlt(D,x.id)}];if(x.trekk.size)G.push({id:'trekk',navn:'Damage by move',rader:[],tabell:svTrekk(x)});
   G.push({id:'hver',navn:'Fights',rader:[],tabell:svKamper(D,x.kamper,x.id)});const M=new Map;for(const k of x.kamper)for(const id of k.folk)if(id!==x.id)M.set(id,(M.get(id)||0)+1);
   if(M.size)G.push({id:'sammen',navn:'Most together with',rader:[],bilder:[...M].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,n])=>({...svPers(D,id),v:n,f:v=>fl(v,'fight')}))});
-  return{id:x.id,navn:f[0]||'',ikon:svBilde(x.id),bilde:svB[x.id]?`<img src="${esc(svB[x.id])}" alt="">`:'',fakta:[['Element',f[1]],['Path',f[2]],['Rarity',f[3]?f[3]+' stars':'']].filter(y=>y[1]).map(([navn,verdi])=>({navn,verdi})),grupper:G};
+  return{id:x.id,navn:f[0]||'',ikon:svBilde(x.id),bilde:svB[x.id+'S']?`<img class="svstor" data-id="${esc(x.id)}" data-el="${esc(f[1])}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',f[1]],['Path',f[2]],['Rarity',f[3]?f[3]+' stars':'']].filter(y=>y[1]).map(([navn,verdi])=>({navn,verdi})),grupper:G};
 }
 /* ---------- Til rammen ---------- */
 // Undersidene til ett spill: [{id, navn, antall, grupper, under}], eller null når det ikke er lest noe.
