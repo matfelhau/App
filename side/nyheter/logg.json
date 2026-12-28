@@ -13,7 +13,10 @@
    "Gold and special cards have light that moves, and more games have a picture",
    "Library: your week at the top, the game you are playing now is larger, shelves with one large picture, and Any time to show only what you played this week, this month or this year",
    "Drag a game from Steam onto Up next to add it",
-   "MAYA can read from a recording what you did in a Genshin session: resin used, weekly bosses and expeditions"
+   "MAYA can read from a recording what you did in a Genshin session: dailies, resin used, weekly bosses, expeditions and Battle Pass",
+   "A clip opens on its own page: a large video, the timeline under it and your next clips beside it. Cut always makes a new clip",
+   "Choose where your camera sits in a recording, and search and filter your clips",
+   "Up next can be shown as a list, pictures, a board, a calendar or a year, and MAYA remembers which one. On the board you drag games from Queue to Finished"
   ],
   "r": [
    "Last steps on a Codex session shows what it did, not a row of Used a tool, and the files it changed are counted",
