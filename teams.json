@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:21:36Z",
+ "updated": "2026-12-28T23:25:59Z",
  "teams": [
   {
    "id": "development",
@@ -185,9 +185,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "The Ideas page has a new sketch to look at",
-   "updated": "2026-12-28T22:47:42Z",
+   "doing": "Clickable menu sketches are ready for an answer",
+   "updated": "2026-12-28T23:25:58Z",
    "log": [
+    [
+     "waiting",
+     "The Ideas page has a new sketch to look at",
+     "2026-12-28T22:47:42Z"
+    ],
     [
      "waiting",
      "Sketches for Overview and the game pages are approved and handed over",
@@ -232,11 +237,6 @@
      "waiting",
      "The big statistics page is drawn and waiting for an answer",
      "2026-12-28T17:04:23Z"
-    ],
-    [
-     "working",
-     "Drawing the big statistics page",
-     "2026-12-28T16:59:30Z"
     ]
    ]
   },
