@@ -9,9 +9,9 @@ for(const feil of [1e20,-1,NaN,Infinity,'123',null,8640000000000001]){
 a.deepEqual(ren({c:{t:langt,w},x:{t:0,w}}),{c:{t:langt,w},x:{t:0,w}});
 a.deepEqual(ren({x:{t,w:[[300,95,1e20]]}}),{});
 const varsle=new Function('store',`
-const AGN={c:'Claude',x:'Codex'},agUke=k=>store.aigrense[k]?.w[0],agIgjen=v=>100-v[1],AGLITE=20,varselBorte=()=>{},varsle=()=>{},agLengde=()=>'';
-let dirty=false;
+const AGN={c:'Claude',x:'Codex'},agUke=k=>store.aigrense[k]?.w[0],agIgjen=v=>100-v[1],AGLITE=20,varselBorte=()=>{},varsle=()=>antall++,agLengde=()=>'';
+let dirty=false,antall=0;
 ${s.split('\n').find(x=>x.startsWith('function agVarsle('))}
-agVarsle();return store.varselMinne`);
-a.deepEqual(varsle({aigrense:{c:{t,w:[[10080,95]]}}}),{aigc:0});
+agVarsle();const første=antall;agVarsle();return [første,antall,store.varselMinne]`);
+a.deepEqual(varsle({aigrense:{c:{t,w:[[10080,95]]}}}),[1,1,{aigc:0}]);
 console.log('OK: ugyldig lesetid, ett skadet vindu, 0, uten nullstilling og langt frem i tid');

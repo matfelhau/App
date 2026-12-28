@@ -43,14 +43,14 @@ function soneDogn(t){
   const midt=u=>{const[d]=ur(u);let m=u-ur(u)[1];const[e,r]=ur(m);return m+(e===d?-r:864e5-r)},[dag]=ur(t),m=midt(t);let n=midt(m+30*36e5);if(n<=t)n=t+864e5;return[dag,m,Math.min(n,Z[i+1][0])];
 }
 function loggAiTid(id,x,fra){
-  for(let a=fra;a<x.t;){const[dag,midnatt,neste]=soneDogn(a),b=Math.min(x.t,neste),L=((store.days[dag]||day(a)).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&loggSamme(L,p,2))L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
+  for(let a=fra;a<x.t;){const[dag,midnatt,neste]=soneDogn(a),b=Math.min(x.t,neste),L=((store.days[dag]||day(a)).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);litenDag(dag);if(L.length&&loggSamme(L,p,2))L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
 }
 // Etter en reise vestover over midnatt ligger det siste stykket på dagen etter.
 function loggAi(){
   soneSjekk();
   for(const x of ais){
-    const id=x.a+x.id,fra=aiSlettT(id);if(x.t<fra)continue;const d=day(x.t),A=d.ak||={},g=A[id],[før,etter]=[-1,1].map(n=>store.days[pluss(key(x.t),n)]?.ak?.[id]?.[3]),sist=Math.max(g?.[3]??før??0,etter||0),s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
-    if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,Math.max(fra,sist));A[id]=[x.a,x.w||'',Math.max(fra,Math.min(s,g?.[2]??s)),x.t];dirty=true}
+    const id=x.a+x.id,fra=aiSlettT(id);if(x.t<fra)continue;const d=store.days[key(x.t)]||day(x.t),A=d.ak||={},g=A[id],[før,etter]=[-1,1].map(n=>store.days[pluss(key(x.t),n)]?.ak?.[id]?.[3]),sist=Math.max(g?.[3]??før??0,etter||0),s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
+    if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;litenDag(key(x.t));if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,Math.max(fra,sist));A[id]=[x.a,x.w||'',Math.max(fra,Math.min(s,g?.[2]??s)),x.t];dirty=true}
 }
 function loggTungt(f,nå=Date.now()){
   const n=cur?.n;if(!n||catOf(n)!=='Spill'||!Number.isFinite(f.c))return;const l=(day(nå).l||={})[n]||=[0,0,0,0,0,0,0],g=Number.isFinite(f.g)&&f.g!==null;
@@ -100,7 +100,7 @@ function loggFlytt(s,g,n){
 const loggSlett=(s,uten,N)=>{if(s.aistopp&&(N.includes('Claude')||N.includes('ChatGPT'))){s.aistopp=undefined;s.varsler=(s.varsler||[]).filter(v=>v.id!=='ai')}musSlett(s,N);adSlett(s,uten,N);laSlett(s,N);plSlett(s,N);stmSlett(s,N);const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d){for(const f of['o','v','l','f','fs','mic','cam'])uten(d[f]);for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))for(const id in d.ak||{})if(d.ak[id][0]===a){delete d.ak[id];delete d.akt?.[id]}}for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))aiForSlett(s,a);for(const x of s.sess||[])if(x?.ap)uten(x.ap);for(const P of Object.values(s.pris||{}))uten(P)};
 function renskLogg(s){
   aiForRens(s);laRens(s);plRens(s);stmRens(s);pxRens(s);pbRens(s);adRens(s);
-  const tall=(o,ok=v=>Number.isFinite(v)&&v>=0)=>{for(const k in o)if(!ok(o[k]))delete o[k]},dato=k=>/^\d{4}-\d\d-\d\d$/.test(k);
+  const tall=(o,ok=v=>Number.isFinite(v)&&v>=0)=>{for(const k in o)if(!ok(o[k]))delete o[k]},dato=dekDato;
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt','f','ak','akt'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite));tall(d.f||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.akt||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.ak||{},L=>Array.isArray(L)&&L.length===4&&/^[cx]$/.test(L[0])&&typeof L[1]==='string'&&L[2]>0&&L[3]>0)}
   for(const x of s.sess||[])if(x?.ap!==undefined)loggObj(x.ap)?tall(x.ap):delete x.ap;
   for(const f of['pris','vekst'])if(s[f]!==undefined&&!loggObj(s[f]))delete s[f];if(s.koaar!==undefined&&!Array.isArray(s.koaar))delete s.koaar;

@@ -28,8 +28,8 @@ function slippFlytt(x,d){
 }
 let slippProvd=0;
 async function hentSlipp(){
-  hentSteamliste();const L=(store.slipp||[]).filter(x=>(x.q||x.s)&&!(x.w&&slPaa(x.w))&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
-  try{const R=[];for(let i=0;i<L.length;i+=50)R.push(...JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.slice(i,i+50).map(x=>({q:x.q,s:x.s}))),'utf8')));for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s);if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;slippFlytt(x,r.d)}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
+  hentSteamliste();const st=store,L=(store.slipp||[]).filter(x=>(x.q||x.s)&&!(x.w&&slPaa(x.w))&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
+  try{const R=[];for(let i=0;i<L.length;i+=50){R.push(...JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.slice(i,i+50).map(x=>({q:x.q,s:x.s}))),'utf8')));if(st!==store||!loaded){slippProvd=0;return}}for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s);if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;slippFlytt(x,r.d)}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
 }
 // Et spill som er ute, eller som du har hentet gratis, kan rett i køen.
 const koKnapp=(x,g)=>{const y=medNavn(x.n);return iKo(y)>=0?`<b class="m">${iLater(y)?'In Later':'In your queue'}</b>`:iAlltid(y)>=0?'':`<button class="bt" data-do="${g}" data-id="${esc(x.id)}" aria-label="Add ${esc(x.n)} to Later">Add to Later</button>`};
@@ -46,8 +46,8 @@ function folgSkjema(){
   if(!$('dlg').open)$('dlg').showModal();$('fos').focus();
 }
 async function folgSok(t){
-  const nr=++slippNr,ut=(h,hand=false)=>{if($('fot')){$('fot').innerHTML=`<p class="m">${h}</p>`;$('foh').hidden=!hand}};if(!own)return ut('Available in the app on your PC.',true);if(!slippTreff.length)ut('Searching…');
-  let R;try{R=JSON.parse(await desk.fs.readFile('slippsok:'+t,'utf8'))}catch{if(nr===slippNr){slippTreff=[];ut('Couldn’t search right now. Try again, or write the date yourself.',true)}return}if(nr!==slippNr||!$('fot'))return;
+  const st=store,nr=++slippNr,ut=(h,hand=false)=>{if($('fot')){$('fot').innerHTML=`<p class="m">${h}</p>`;$('foh').hidden=!hand}};if(!own)return ut('Available in the app on your PC.',true);if(!slippTreff.length)ut('Searching…');
+  let R;try{R=JSON.parse(await desk.fs.readFile('slippsok:'+t,'utf8'))}catch{if(st===store&&loaded&&nr===slippNr){slippTreff=[];ut('Couldn’t search right now. Try again, or write the date yourself.',true)}return}if(st!==store||!loaded||nr!==slippNr||!$('fot'))return;
   slippTreff=R.filter(r=>r&&r.n&&DATO.test(r.d)).slice(0,6);if(!slippTreff.length)return ut('No games found. You can write the date yourself.',true);$('foh').hidden=true;
   $('fot').innerHTML=slippTreff.map((r,i)=>{const ute=r.d.length===10&&until(r.d)<=0;return`<button type="button" class="krad" data-do="slippvelg" data-id="${i}" ${ute?'disabled':''}><span class="bi uten"${/^\d{1,10}$/.test(r.s)?` data-fob="${r.s}"`:''}>${ic('gamepad-2')}</span><span><b class="el">${esc(r.n)}</b><span class="m el">${esc(r.o)}</span></span><b class="${r.d?'':'m'}">${ute?'Already out':esc(slippTekst(r.d))}</b></button>`}).join('');
   for(const e of $('fot').querySelectorAll('[data-fob]'))desk.fs.readFile('varebilde:'+e.dataset.fob,'utf8').then(u=>{if(!/^data:image\/jpeg/.test(u))return;const i=new Image;i.alt='';i.src=u;e.classList.remove('uten');e.replaceChildren(i)}).catch(()=>{});
@@ -71,8 +71,8 @@ const gratisNei=x=>(store.gratisnei||[]).includes(String(x.id)),gratisGjelder=x=
 const gratisRens=L=>(Array.isArray(L)?L:[]).filter(x=>x&&typeof x.n==='string'&&x.n&&/^(epic:\w{8,64}|steam:\d{1,10})$/.test(x.id)&&/^https:\/\/store\.(epicgames|steampowered)\.com\//.test(x.u)).map(x=>({id:x.id,n:x.n,u:x.u,b:x.b==='Steam'?'Steam':'Epic',t:x.d>0?x.d:0,d:x.d>0?key(x.d):''})).filter(gratisGjelder);
 // Svarer ikke en butikk, blir det den hadde sist, stående, og MAYA prøver igjen etter ti minutter.
 async function hentGratis(){
-  if(!own||playing()||Date.now()<gratisT)return;gratisT=Date.now()+6e5;const F=(GRATIS||[]).filter(gratisGjelder);let L,feil;try{const r=JSON.parse(await desk.fs.readFile('gratis:','utf8'));feil=Array.isArray(r.feil)?r.feil:[];L=gratisRens(r.l)}catch{if(GRATIS)GRATIS=F;return}
-  L.push(...F.filter(x=>feil.includes(x.b)));const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;if(!feil.length)gratisT=Date.now()+216e5;gratisVarsel();if(ny)soft();
+  if(!own||playing()||Date.now()<gratisT)return;gratisT=Date.now()+6e5;const st=store,F=(GRATIS||[]).filter(gratisGjelder);let L,feil;try{const r=JSON.parse(await desk.fs.readFile('gratis:','utf8'));feil=Array.isArray(r.feil)?r.feil:[];L=gratisRens(r.l)}catch{if(GRATIS)GRATIS=F;return}
+  if(st!==store||!loaded){gratisT=0;return}L.push(...F.filter(x=>feil.includes(x.b)));const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;if(!feil.length)gratisT=Date.now()+216e5;gratisVarsel();if(ny)soft();
 }
 // De du verken har, har hentet eller har sagt nei til.
 const gratisLedige=L=>{const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene));return L.filter(x=>!H.has(x.id)&&!gratisNei(x)&&!E.has(likt(x.n)))};
