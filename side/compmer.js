@@ -17,11 +17,11 @@ const cmOm=(m,dager)=>{const[,d]=cmEnh();return d?m/Math.max(1,dager)*d:m},cmOmT
 /* ---------- Ukene: søyler ut fra midten, eller de klareste seirene ---------- */
 function cmSeire(V,F,U,M,open){
   const spilt=M.filter(m=>m[0]||m[1]),v=[0,1].map(i=>spilt.filter(m=>m[i]>m[1-i]).length),D=M.map(m=>m[0]-m[1]),opp=Math.max(0,...D),ned=Math.max(0,...D.map(d=>-d)),sum=opp+ned||1,mid=opp/sum*100,størst=D.reduce((b,d,i)=>Math.abs(d)>Math.abs(D[b])?i:b,0),storst=CMV.seier==='storst'&&v[0]+v[1]>=4,ev=Math.max(1,Math.ceil(U.length/6));
-  const topp=hdr('Weeks won',`${esc(V[0])} ${v[0]}, ${esc(V[1])} ${v[1]}${storst?'. Clearest wins first':''}`,v[0]+v[1]>=4?cmSs('Show','seier',[['uker','Weeks'],['storst','Biggest']]):'');
-  if(age()<6||!spilt.length)return topp+empty(age()<6?'Shows up after a week.':'No weeks with either of them yet.');
+  const sub=`${esc(V[0])} ${v[0]}, ${esc(V[1])} ${v[1]}${storst?'. Clearest wins first':''}`,ctl=v[0]+v[1]>=4?cmSs('Show','seier',[['uker','Weeks'],['storst','Biggest']]):'';
+  if(!spilt.length)return[sub,ctl,empty('No weeks with either of them yet.')];
   const tip=(b,m)=>esc(`${b.full}\n\u0001${V[0]}\t${dur(m[0])}\n\u0001${V[1]}\t${dur(m[1])}`);
-  if(storst){const L=D.map((d,i)=>[i,d]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6),mx=Math.abs(L[0][1]);return topp+`<div class="cst">${L.map(([i,d])=>`<div tabindex="0" data-tip="${tip(U[i],M[i])}"><span>${esc(U[i].full)}</span>${ico(V[d>0?0:1])}<span class="bar"><i style="width:${Math.abs(d)/mx*100}%;background:${F[d>0?0:1]}"></i></span><b>${dur(Math.abs(d))}</b></div>`).join('')}</div>`}
-  return topp+`<div class="cse">${U.map((b,i)=>{const d=D[i],h=Math.abs(d)/sum*100,w=d===0?-1:d>0?0:1;return`<button data-do="cmuke" data-id="${key(dayAt(b.a))}" aria-expanded="${i===open}" aria-label="${esc(`${b.full}. ${w<0?'Level':`${V[w]} by ${dur(Math.abs(d))}`}`)}" data-tip="${tip(b,M[i])}"><span><i style="${w<0?`top:calc(${mid}% - 1px);height:2px;background:var(--edge)`:`background:${F[w]};height:max(2px,${h}%);${w?`top:${mid}%`:`bottom:${100-mid}%`}`}"></i>${i===størst&&d?`<b class="${w?'u':''} ${i<U.length*.2?'v':i>U.length*.8?'h':''}" style="${w?`top:${mid+h}%`:`bottom:${100-mid+h}%`}">${dur(Math.abs(d))}</b>`:''}</span><em>${(U.length-1-i)%ev?'':b.l}</em></button>`}).join('')}<u style="top:calc((100% - 22px)*${mid/100})"></u></div>`;
+  if(storst){const L=D.map((d,i)=>[i,d]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6),mx=Math.abs(L[0][1]);return[sub,ctl,`<div class="cst">${L.map(([i,d])=>`<div tabindex="0" data-tip="${tip(U[i],M[i])}"><span>${esc(U[i].full)}</span>${ico(V[d>0?0:1])}<span class="bar"><i style="width:${Math.abs(d)/mx*100}%;background:${F[d>0?0:1]}"></i></span><b>${dur(Math.abs(d))}</b></div>`).join('')}</div>`]}
+  return[sub,ctl,`<div class="cse">${U.map((b,i)=>{const d=D[i],h=Math.abs(d)/sum*100,w=d===0?-1:d>0?0:1;return`<button data-do="cmuke" data-id="${key(dayAt(b.a))}" aria-expanded="${i===open}" aria-label="${esc(`${b.full}. ${w<0?'Level':`${V[w]} by ${dur(Math.abs(d))}`}`)}" data-tip="${tip(b,M[i])}"><span><i style="${w<0?`top:calc(${mid}% - 1px);height:2px;background:var(--edge)`:`background:${F[w]};height:max(2px,${h}%);${w?`top:${mid}%`:`bottom:${100-mid}%`}`}"></i>${i===størst&&d?`<b class="${w?'u':''} ${i<U.length*.2?'v':i>U.length*.8?'h':''}" style="${w?`top:${mid+h}%`:`bottom:${100-mid+h}%`}">${dur(Math.abs(d))}</b>`:''}</span><em>${(U.length-1-i)%ev?'':b.l}</em></button>`}).join('')}<u style="top:calc((100% - 22px)*${mid/100})"></u></div>`];
 }
 /* ---------- Det som skiller dem mest ---------- */
 // Sammenligner hvor stor del av hvert spill sin egen tid som ligger der, så et spill du alltid spiller mest, ikke vinner alle stedene. {hva: 'time'|'dag', i: plassene, q: hvem, t: teksten}.
@@ -43,7 +43,7 @@ function cmSnuBoks(e){
 TITT.push(['[data-cmsn]',0,cmSnuBoks,e=>'snu'+e.dataset.cmsn]);
 /* ---------- Kurvene: timer eller egen skala, og en kurve du kan skyve ---------- */
 const CMSK={t:'Hours',b:'% of its best',v:'Against its usual'},cmSkalaPaa=()=>age()>=27,cmSkNaa=()=>cmSkalaPaa()&&CMSK[CMV.skala]?CMV.skala:'t';
-const cmSkalaKnapp=to=>`<button class="bt" id="cmskb" data-do="cmskala" data-id="${to?2:3}" aria-haspopup="menu" ${cmSkalaPaa()?'':sperret('Scale','Ready after four weeks of tracking')}>${CMSK[cmSkNaa()]}${ic('chevron-down')}</button>`;
+const cmSkalaKnapp=to=>`<button class="bt" id="cmskb" data-do="cmskala" data-id="${to?2:3}" aria-haspopup="menu">${CMSK[cmSkNaa()]}${ic('chevron-down')}</button>`;
 function cmGraf(V,kurver,P,g,sub){
   const sk=cmSkNaa(),ord={d:'day',u:'week',m:'month'}[g],to=V.length===2,paa=to&&cmSkyvPaa&&cmSkalaPaa()&&P.length>3,s=paa?Math.max(3-P.length,Math.min(P.length-3,cmSkyv)):0;
   const K=kurver.map(x=>{if(sk==='t')return x;const D=x.D.slice(0,-1).filter(v=>v>=1),m=sk==='b'?Math.max(1,...x.D):Math.max(1,add(x.D.slice(0,-1))/Math.max(1,x.D.length-1));return{...x,D:x.D.map(v=>D.length||v?v/m*100:0)}}),valg=sk==='t'?{}:sk==='b'?{tid:false,vis:v=>Math.round(v)+'%',aks:v=>v+'%'}:{tid:false,vis:v=>cmPst(v-100),aks:v=>v===100?'Usual':cmPst(v-100)};
@@ -69,6 +69,9 @@ const CMMER=[
     if(b){const L=V.flatMap(n=>cmLange(n)).sort((x,y)=>y.m-x.m).slice(0,10),A=V.map(n=>[n,L.filter(s=>s.n===n).length]).sort((x,y)=>y[1]-x[1]);return[`Last 30 days. ${esc(A[0][0])} has ${A[0][1]} of the 10 longest`,ctl,`<ol class="cl10">${L.map((s,i)=>`<li><span class="m">${i+1}</span>${ico(s.n)}<span><b>${dur(s.m)}</b><small class="m">${cmDato(-until(key(s.s)))}</small></span></li>`).join('')}</ol>`]}
     const L=V.map(n=>cmLange(n).slice(0,5)),mx=Math.max(...L.flat().map(s=>s.m)),v=L[0].filter((s,i)=>Math.round(s.m)>Math.round(L[1][i].m)).length,w=L[1].filter((s,i)=>Math.round(s.m)>Math.round(L[0][i].m)).length,s=(x,q,tapte)=>`<div class="${q?'b':''} ${tapte?'tapte':''}"><p><b>${dur(x.m)}</b><span class="m">${cmDato(-until(key(x.s)))}</span></p><i style="width:${x.m/mx*100}%;background:${F[q]}"></i></div>`;
     return[`Last 30 days. ${v===w?`${v} rounds each`:`${esc(V[v>w?0:1])} wins ${Math.max(v,w)} of 5 rounds`}`,ctl,`<div class="cl5">${L[0].map((x,i)=>s(x,0,x.m<L[1][i].m)+`<span class="m">${i+1}</span>`+s(L[1][i],1,L[1][i].m<x.m)).join('')}</div>`]}],
+  ['uker','Weeks won',(V,a)=>a<6?'Ready after a week of tracking':'',cmUker],
+  ['time','Hours of the day',()=>'',cmTimer],
+  ['dag','Weekdays',()=>'',cmUkedager],
   ['forst','First and last',()=>cmFlereSpill().length<5?'Needs five days with more than one game':'',()=>{
     const D=cmFlereSpill(),ctl=cmSs('Show','forst',[['a','Share'],['b','Day by day']]);
     if(CMV.forst==='b')return['The last seven days with more than one game',ctl,`<div class="cfd">${D.slice(-7).map(([k,L])=>{const R=L.filter((n,i)=>n!==L[i-1]);return`<div><span class="m">${fmt(from(k),{weekday:'short',day:'numeric'})}</span>${R.slice(0,5).map(n=>`<span data-tip="${esc(vis(n))}">${ico(n)}</span>`).join(ic('arrow-down'))}${R.length>5?`<span class="m">+${R.length-5}</span>`:''}</div>`}).join('')}</div>`];
@@ -92,8 +95,13 @@ const CMMER=[
     const dato=n=>{const k=forsteDag(n);return k?fmt(from(k),{day:'numeric',month:'short',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})}):'–'},H=Array.isArray(store.league?.hist)?store.league.hist:[],S=samling(),T=V.map(n=>({n,t:toTall(n,Math.max(0,age()),0),x:S.find(x=>x.n===n)})),rad=(t,f)=>`<div><span class="m">${t}</span>${T.map(q=>`<b>${f(q)}</b>`).join('')}</div>`,topp=rad('',q=>ico(q.n));
     return['Since MAYA started tracking','',`<div class="toe">${topp}${topp}${rad('Sessions',q=>nf(q.t.o))}${rad('Days in a row, best',q=>nf(q.x.best))}${rad('Days played',q=>nf(q.t.d))}${rad('First played',q=>dato(q.n))}${rad(`Card in ${iAar()}`,q=>rang(jHvor(q.n)?.m||0)[0])}${rad('Weeks as league winner',q=>nf(H.filter(h=>h.m===q.n).length))}</div>`]}]
 ];
+// Disse måler to spill mot hverandre. Med tre eller fire står tallene i tabellen over.
+const CMTO=['uker','time','dag','fakta'];
+// Valget som er åpent, er alltid synlig i raden, og raden blir stående der du skjøv den.
+let cmMerX=0;
+function cmSynlig(){const r=document.querySelector('.cmrk .ss'),b=r?.querySelector('[aria-pressed=true]');if(!b||r.scrollWidth<=r.clientWidth)return;const v=b.offsetLeft-r.offsetLeft;let s=cmMerX;if(v<s||v+b.offsetWidth>s+r.clientWidth)s=Math.max(0,v-40);r.scrollLeft=cmMerX=s;r.onscroll=()=>{cmMerX=r.scrollLeft}}
 function cmMer(V,F,alder){
-  const L=CMMER.filter(q=>q[0]!=='fakta'||V.length===2).map(([k,t,hv,f])=>({k,t,hv:hv(V,alder),f})),x=L.find(q=>q.k===CMV.mer&&!q.hv)||L.find(q=>!q.hv),valg=`<div class="cmrk"><div class="ss" role="group" aria-label="What to show">${L.map(q=>`<button data-do="cmval" data-hva="mer" data-id="${q.k}" aria-pressed="${q===x}" ${q.hv?sperret(q.t,q.hv):''}>${q.t}</button>`).join('')}</div></div>`;
+  const L=CMMER.filter(q=>V.length===2||!CMTO.includes(q[0])).map(([k,t,hv,f])=>({k,t,hv:hv(V,alder),f})),x=L.find(q=>q.k===CMV.mer&&!q.hv)||L.find(q=>!q.hv),valg=`<div class="cmrk"><div class="ss" role="group" aria-label="What to show">${L.map(q=>`<button data-do="cmval" data-hva="mer" data-id="${q.k}" aria-pressed="${q===x}" ${q.hv?sperret(q.t,q.hv):''}>${q.t}</button>`).join('')}</div></div>`;
   if(!x)return`<section>${hdr(`More about ${cmFler(V.length)}`,'')}${valg}${empty('Shows up as you play more.')}</section>`;const[sub,ctl,html]=x.f(V,F,alder);return`<section class="cme1">${hdr(`More about ${cmFler(V.length)}`,sub,ctl)}${valg}${html}</section>`;
 }
 /* ---------- Månedene ---------- */
@@ -114,6 +122,11 @@ document.addEventListener('pointermove',e=>{const c=document.querySelector('.cba
 document.addEventListener('input',e=>{if(e.target.id!=='cmtime')return;cmHusk('time',+e.target.value);draw()});
 const CMMDO={
   cmval:k=>{const h=trykket.dataset.hva;if(!(h in CMV))return;cmHusk(h,k);draw();[...document.querySelectorAll(`[data-do=cmval][data-hva="${h}"]`)].find(b=>b.dataset.id===k)?.focus({preventScroll:true})},cmbak:m=>{cmBakM=cmBakM===m?'':m;draw()},
-  cmskala:t=>{const r=trykket.getBoundingClientRect(),n=cmSkNaa();meny([...Object.entries(CMSK).map(([k,x])=>[{t:'clock',b:'chart-line',v:'gauge'}[k],x,()=>{cmHusk('skala',k);draw()},{paa:n===k}]),...(+t===2?[null,['arrow-right','Move a curve',()=>{cmSkyvPaa=!cmSkyvPaa;cmSkyv=0;draw()},{paa:cmSkyvPaa}]]:[])],r.x,r.bottom+6)},
+  // Skalaen, tallene per dag, uke eller måned, og parene du har lagret.
+  cmskala:t=>{
+    const r=trykket.getBoundingClientRect(),n=cmSkNaa(),a=age()+1,av=cmSkalaPaa()?{}:{av:'After four weeks'},V=toValgt(),her=V&&parHer(V),enh=CMENH[cmEnh()===CMENH.sum?'sum':CMV.enhet];
+    meny([...Object.entries(CMSK).map(([k,x])=>[{t:'clock',b:'chart-line',v:'gauge'}[k],x,()=>{cmHusk('skala',k);draw()},{paa:n===k,...(k==='t'?{}:av)}]),...(+t===2?[['arrow-right','Move a curve',()=>{cmSkyvPaa=!cmSkyvPaa;cmSkyv=0;draw()},{paa:cmSkyvPaa,...av}]]:[]),null,
+      ['calendar','Show time as',null,{h:enh[0],under:Object.entries(CMENH).map(([k,x])=>['',x[0],()=>{cmHusk('enhet',k);draw()},{valgt:enh===x,...(k==='uke'&&a<7?{av:'After a week'}:k==='mnd'&&a<28?{av:'After four weeks'}:{})}])}],null,
+      ...parSynlige().map(p=>[p.n.map(q=>ico(q)).join(''),parNavn(p.n),()=>CMPDO.parvis(p.id),p===her?{valgt:true,under:parValg(p.id)}:{}]),...(V&&!her?[['plus',`Save ${parNavn(V)}`,CMPDO.parlagre]]:[])],r.x,r.bottom+6)},
   cmskyv:()=>{cmSkyv=0;cmSkyvPaa=false;draw()}
 };

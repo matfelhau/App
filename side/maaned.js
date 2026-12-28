@@ -26,7 +26,7 @@ function laasMaaneder(){
   if(nå>=MND0&&age()>=0)for(let k=[MND0,key(dayAt(age())).slice(0,7)].sort()[1];k<=nå;k=mNeste(k)){if(!has(M,k)){const d=mMaal(k).d;if(d||k<nå&&!mVarer(k)){M[k]={d};e=true}}if(k<nå&&mFerdig(M[k])&&!M[k].n&&!mVarer(k)){const x=mKort(k);if(x){M[k]={...x,d:M[k].d};e=true}}}
   if(e)store.mnd=M;
 }
-function renskMnd(s){if(s.mnd===undefined)return;const o=s.mnd;s.mnd=o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,x])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)&&x&&typeof x==='object'&&(x.d===''||/^\d{4}-\d\d-\d\d$/.test(x.d)&&(x.n===undefined||typeof x.n==='string'&&x.n&&Number.isFinite(x.m)))).map(([k,x])=>[k,x.d&&!x.n?{d:x.d}:x.d?{n:x.n,m:x.m,b:+x.b||0,l:+x.l||0,d:x.d}:{d:''}])):{}}
+function renskMnd(s){if(s.mnd===undefined)return;const o=s.mnd;s.mnd=o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,x])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)&&x&&typeof x==='object'&&(x.d===''||dekDato(x.d)&&(x.n===undefined||typeof x.n==='string'&&x.n&&Number.isFinite(x.m)))).map(([k,x])=>[k,x.d&&!x.n?{d:x.d}:x.d?{n:x.n,m:x.m,b:+x.b||0,l:+x.l||0,d:x.d}:{d:''}])):{}}
 const mTegn=(ym,x,stor)=>kort({n:x.n,m:x.m,best:x.b,long:x.l,serie:ym,ramme:[mNavn(ym),0,...MFARGE[+ym.slice(5)-1]]},stor,'m'+ym+':');
 // Spillene en dag, mest først.
 const mDagens=k=>rank(new Map(Object.entries(store.days[k]?.a||{}).filter(([n,m])=>catOf(n)==='Spill'&&m>=1)));

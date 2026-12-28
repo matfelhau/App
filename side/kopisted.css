@@ -1,0 +1,3 @@
+/* Stedene for den daglige kopien. Du kan velge flere, så hvert valgt kort har en hake, og ett som svikter, har en trekant. */
+.dks button[data-do=dkvelg]{position:relative}.dks button[aria-pressed=true]{padding-right:40px}.dks button>i{position:absolute;right:13px;top:12px;color:var(--acc)}.dks button>i svg{width:16px;height:16px;display:block}
+.dks button[data-feil]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}.dks button[data-feil]>i{color:var(--or)}

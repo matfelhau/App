@@ -86,8 +86,7 @@ function gtPynt(B,D,y){
 const gtKlasse=(B,D)=>[gtPaa(D,'e')&&D.G.kv!=='alle'?'gdemp':'',page==='spill'&&!iGraf.length&&B.length<=31&&gtHellig(B,D).length?'ghp':''].filter(Boolean).join(' ');
 // Linjen over grafen: hvem som ledet, og det tilleggene kom fram til.
 function gtLinje(B,D){
-  if(page!=='spill'||iGraf.length||D.G.v==='l')return'';const T=k=>gtPaa(D,k),V=[],H=[],tot=add(B.map(b=>b.m)),smal=innerWidth<=600;
-  if(D.dg===1&&B.length<=(smal?7:14)&&!['t','p','n','4','e','s'].some(T)){const N=new Map;for(const b of B){const w=b.no?'':gtVinner(b,D.f);if(w)N.set(w,(N.get(w)||0)+1)}if(N.size)V.push(...rank(N).slice(0,3).map(([n,d])=>`<span class="glv">${ico(n)}<b>${esc(vis(n))}</b>${fl(d,'day')}</span>`))}
+  if(page!=='spill'||iGraf.length||D.G.v==='l')return'';const T=k=>gtPaa(D,k),V=[],H=[],tot=add(B.map(b=>b.m));
   if(T('p')){const pc=add(B.map(b=>b.a===b.b?gtMin(b.a,''):span(b.a,b.b,'')));if(pc>=1)V.push(`<span><b>${Math.min(100,Math.round(tot/pc*100))}%</b>of your PC time was games</span>`)}
   if(T('n'))V.push('<span>Your biggest days, press a number</span>');
   if(T('g')){const s=gtDrar?.s||gtStrekk(B,D.f,D.G.strekk);if(s)V.push(`<span>${gtDrar?.s?'':'Best '}${fl(s.a-s.b+1,'day')} in a row <b>${gtEt(s.a,s.b)}</b><b class="gtb">${dur(s.m)}</b></span>`)}
