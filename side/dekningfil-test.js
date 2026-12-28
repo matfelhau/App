@@ -21,10 +21,16 @@ const fil='~/AppData/Local/AltMulig/app/data.json',kopi=fil.replace('data.json',
     if(process.argv[2]){const g=await åpne(s,process.argv[2]);s=await lagre(g);a.deepEqual(s.dekning[k],d);await g.close();console.log('Eldre utgave OK')}
     const feil=structuredClone(s);feil.dekning[k].m=[-7];feil.dekning[k].t=[0,130];
     const p=await åpne(feil,null,s);a.deepEqual(await p.evaluate(k=>pr.les()[k],k),{...d,t:[0,130]});
-    await p.evaluate(()=>{pr.slett();__send({k:'mt'})});await p.clock.runFor(15000);
-    await p.evaluate(async()=>{__send({k:'mt'});await pr.steam();await pr.ai()});
+    await p.evaluate(()=>{pr.slett();__send({k:'mt'});__send({k:'f',c:10,r:20,g:15,top:[],w:[]})});await p.clock.runFor(15000);
+    await p.evaluate(async()=>{__send({k:'b',l:[]});__send({k:'f',c:20,r:30,g:10,top:[],w:[]});__send({k:'mt'});await pr.steam();await pr.ai()});
     const r=(await lagre(p)).dekning;a.deepEqual(r[k].m,d.m);const nå=r['2027-01-01'];
     a.equal(nå.m[1]-nå.m[0],15);a.ok(nå.a[0]>=0&&nå.s[0]>=0);
+    a.deepEqual(nå.f,nå.m);
+    // Andre svar mellom f og musikk skal ikke forlenge bitene når de to selv er stille.
+    for(let i=0;i<4;i++){await p.clock.fastForward(30000);await p.evaluate(()=>__send({k:'t',n:'notepad',i:0,m:0,b:0}))}
+    await p.evaluate(()=>{__send({k:'mu',t:'Example',p:1,l:120});__send({k:'x',l:[],r:[],i:[]});__send({k:'f',c:15,r:20,g:5,top:[],w:[]})});
+    const etter=(await lagre(p)).dekning['2027-01-01'];
+    a.deepEqual(etter.f,etter.m);a.equal(etter.m.length,4);a.equal(etter.f[2]-etter.f[1],120);
     a.ok(await p.evaluate(s=>pr.tilbake(s),s));a.deepEqual(await p.evaluate(k=>pr.les()[k],k),d);
     await p.evaluate(()=>pr.alt());a.ok(!(await lagre(p)).dekning?.[k]);
     console.log('OK: skadet felt, kopi, sletting av ett navn, tomme svar, tilbake og slett alt')
