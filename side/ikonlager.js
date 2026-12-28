@@ -15,13 +15,16 @@ async function ikLesbart(u){
   if(!IKBILDE.test(u))return '';
   try{const i=new Image;i.src=u;await i.decode();return u}catch{return ''}
 }
+// Kilder på nettet som ikke svarte. De prøves igjen om en halvtime, eller når nettet er tilbake. Spillet beholder tegnet sitt til da, uten å blinke.
+const IKFEIL=new Set,ikIgjen=()=>{let n=0;for(const k of IKFEIL)if(ICO.get(k)===''){ICO.delete(k);n++}if(n)ikTegn()};
 function ikKilde(k,les,nett=false){
   if(ICO.has(k))return ICO.get(k);const før=ikLes().get(k);if(nett&&playing())return før??null;
-  ICO.set(k,før??null);
+  const igjen=IKFEIL.delete(k);ICO.set(k,før??(igjen?'':null));
   const sett=u=>{if(ICO.get(k)===u)return;ICO.set(k,u);ikGjem(k,u);ikTegn()};
   // Et gammelt bilde kan være ødelagt selv om teksten ser riktig ut.
   if(før)ikLesbart(før).then(u=>{if(!u&&ICO.get(k)===før)sett('')});
-  les().catch(()=>'').then(ikLesbart).then(u=>{if(u||!før)sett(u)});
+  const uten=()=>{IKFEIL.add(k);setTimeout(()=>{if(IKFEIL.has(k)&&ICO.get(k)===''){ICO.delete(k);ikTegn()}},18e5);if(!før&&ICO.get(k)!==''){ICO.set(k,'');ikTegn()}};
+  les().then(ikLesbart,()=>{if(nett){uten();return null}return''}).then(u=>{if(u||u===''&&!før)sett(u)});
   return ICO.get(k);
 }
 // Det store ikonet i programfilen, gjort om til 128 punkter og til PNG. Windows gir bare 32, og det blir uskarpt på en skjerm med skalering. Et ikon i formatet til Windows (.ico) kan ikke lagres som det er.
