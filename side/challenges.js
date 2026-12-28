@@ -51,7 +51,7 @@ function renskUtfordringer(s){
   const tall=Number.isFinite,navn=L=>Array.isArray(L)?[...new Set(L.filter(n=>typeof n==='string'&&n))]:null,dag=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
   if(s.market!==undefined)s.market=(Array.isArray(s.market)?s.market:[]).filter(x=>Array.isArray(x)&&tall(x[0])&&typeof x[1]==='string'&&x[1]&&tall(x[2])&&tall(x[3])&&x[3]>=0);
   if(s.serier!==undefined)s.serier=obj(s.serier)?Object.fromEntries(Object.entries(s.serier).filter(([y,L])=>/^\d{4}$/.test(y)&&Array.isArray(L)).map(([y,L])=>[y,L.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0]&&tall(x[1])).map(x=>[x[0],x[1],+x[2]||0,+x[3]||0])])):{};
-  if(s.hvile!==undefined&&!dag(s.hvile))delete s.hvile;bkRensk(s);renskIndeks(s);renskRegel(s);renskUtlogg(s);
+  if(s.hvile!==undefined&&!dag(s.hvile))delete s.hvile;bkRensk(s);renskIndeks(s);renskRegel(s);renskUtlogg(s);renskLinjetall(s);
   if(s.selgved!==undefined)s.selgved=obj(s.selgved)?Object.fromEntries(Object.entries(s.selgved).filter(([,o])=>obj(o)&&tall(o.p)&&tall(o.t)&&typeof o.opp==='boolean').map(([g,o])=>[g,{p:o.p,opp:o.opp,t:o.t}])):{};
   const l=s.league;if(l===undefined||l===null)return;if(!obj(l)||!dag(l.uke)||!navn(l.lag)||!Array.isArray(l.hist)){s.league=null;return}
   l.lag=navn(l.lag);l.ut=obj(l.ut)?Object.fromEntries(Object.entries(l.ut).filter(([,u])=>dag(u))):{};l.hist=l.hist.filter(h=>obj(h)&&dag(h.u)&&navn(h.L)?.length).map(h=>({...h,L:navn(h.L),m:typeof h.m==='string'?h.m:''})).map(h=>{if(!Array.isArray(h.R)||h.R.length!==h.L.length||!h.R.every(r=>Array.isArray(r)&&r.length===5&&r.every(tall)))delete h.R;if(!has(LHVA,h.h))delete h.h;return h});if(!has(LHVA,l.hva))delete l.hva;

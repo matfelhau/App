@@ -4,7 +4,7 @@ const sammeSom=n=>has(store.samme||{},n)?store.samme[n]:n;
 // Flytter alt som er målt på ett navn, over til et annet. Brukes også når appen lærer det riktige navnet på et spill.
 function flyttSpill(s,g,n){
   for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}const q=s.days[k]?.mp;if(q&&has(q,g)){q[n]=(has(q,n)?q[n]:0)+q[g];delete q[g]}}
-  loggFlytt(s,g,n);sgFlytt(s,g,n);for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);for(const x of s.egettall||[])if(x?.hva==='a:'+g)x.hva='a:'+n;if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}if(s.mestbort&&has(s.mestbort,g)){s.mestbort={...s.mestbort,[n]:s.mestbort[g]};delete s.mestbort[g]}
+  loggFlytt(s,g,n);sgFlytt(s,g,n);for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);for(const x of s.egettall||[])if(x?.hva==='a:'+g)x.hva='a:'+n;if(Array.isArray(s.linjetall))s.linjetall=s.linjetall.map(x=>String(x).startsWith(`t|a:${g}|`)?x.replace(`t|a:${g}|`,()=>`t|a:${n}|`):x);if(has(s.apps,g)){s.apps[n]||=s.apps[g];delete s.apps[g]}if(s.mestbort&&has(s.mestbort,g)){s.mestbort={...s.mestbort,[n]:s.mestbort[g]};delete s.mestbort[g]}
 }
 // Timene før MAYA som ikke kom fra Steam. Er de skrevet inn på et Steam-spill før timene er hentet, er det Steam sine timer, og de byttes ut når de hentes.
 const egneTimer=x=>{const n=foer(x.m)?x.m:x.n;return store.steam?.includes(n)?haand(n):!store.steam&&x.k.some(e=>e.b==='Steam')?0:foer(n)};

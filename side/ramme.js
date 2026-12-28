@@ -67,12 +67,12 @@ function tegnMeny(){
 const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));return`<button class="slr ${n.toLowerCase()}" data-do="slgaa" data-id="oversikt" data-nk="slr${n}" data-tip="${hva}. Open Overview" aria-label="${hva} ${v}%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" style="stroke-dasharray:${(v*.9425).toFixed(1)} 95"/></svg><span><b>${v}%</b><small>${n}</small></span></button>`};
 function tegnStatus(){
   if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
-  const ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,R);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
+  const ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R);e.hidden=ingen&&!M;lyrSjekk(!!M);if(e.hidden)return menySett(e,'');
   if(M){menySett(e,M);return musFyll()}
   const on=!!child,V=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   V.push(ting('innstillinger',`<i class="prikk ${on&&!pauset?'':'av'}"></i>`,demo?'Sample data':on?pauset?'Paused':'Tracking':'Tracking is off','Open Settings'));
   const SK=skjulteNavn(),l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;if(l&&lHva(l)==='tid'&&l.lag.length>=3){const T=stilling(l,l.uke,'tid').filter(t=>!SK.has(likt(t.n))),d=T.length>1?T[0].min-T[1].min:0;if(d>=1&&T[0].min>=1)V.push(ting('league',ic('trophy'),`${esc(vis(T[0].n))} leads by ${dur(d)}`,'Open League'))}
-  menySett(e,`<div class="slv">${V.join('')}${musHint()}</div><div class="slh">${own&&newV?ting('oppdater',ic('download'),`MAYA ${esc(newV)} is ready`,'Update now'):''}${R}</div>`);
+  menySett(e,`<div class="slv">${V.join('')}${ltHtml()}${musHint()}</div><div class="slh">${own&&newV?ting('oppdater',ic('download'),`MAYA ${esc(newV)} is ready`,'Update now'):''}${R}</div>`);
 }
 const RAMDO={tilbake1:()=>history.back(),fram1:()=>history.forward(),stitil:x=>{if(/^musikk\/./.test(x)&&!has(MUFANER,x.slice(7))){location.hash=x.slice(0,-1);return}const[a,f]=x.split('/');if(has(PCFANER,f))pcFane=f;else if(has(MUFANER,f)){muFane=f;msAntall=1}else if(has(UTFNAVN,f))velgFane(f);else if(f)BDO.sfane(f);if(location.hash==='#'+a)draw();else location.hash=a},
   under:()=>{underApen=!underApen;try{localStorage.setItem('altmulig-under',underApen?'1':'0')}catch{}draw()},undertil:k=>{BDO.sfane(k);location.hash='spill'},

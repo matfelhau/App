@@ -54,5 +54,9 @@
  {
   "t": "Buy by itself never uses the coins you want to keep, can wait for a price you like, and shows what it would have bought last week",
   "b": "-"
+ },
+ {
+  "t": "Drag a number from the top of Overview down to the bottom line, and it follows you on every page. Up to three, and right click to change them",
+  "b": "-"
  }
 ]

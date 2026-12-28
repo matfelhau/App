@@ -34,7 +34,7 @@ function etFlis(t){
 }
 const etBlyant=i=>`<button class="etb" data-do="etapne" data-id="${i}" aria-label="Your own number" data-tip="Your own number">${ic('pencil')}</button>`;
 // De fire feltene. L er de vanlige, og et eget tall tar plassen til ett av dem.
-const etFelt=(L,fra=0)=>L.map((h,j)=>{const i=fra+j,t=etPaa(i);return t?etFlis(t):h.replace(/<\/div>$/,etBlyant(i)+'</div>')}).join('');
+const etFelt=(L,fra=0)=>L.map((h,j)=>{const i=fra+j,t=etPaa(i);return ltMerk(t?etFlis(t):h.replace(/<\/div>$/,etBlyant(i)+'</div>'),i)}).join('');
 /* ---------- Vinduet ---------- */
 let etV=null,etSok='';
 const ETNORM=i=>['On the PC today','Played today','AI today','Days in a row',...OTNAVN][i];
