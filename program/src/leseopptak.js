@@ -46,17 +46,19 @@ module.exports=d=>{
   // Det nyeste tallet for hvert spill. Er det nyeste ikke sikkert, følger det siste sikre med.
   const siste=()=>{const S={};for(const[id,o]of funn()){const G=O.finnSpill(o.n);if(!G)continue;for(const e of ut(id,o))((S[G.navn]||={})[e.felt]||=[]).push({...e,video:opptak.liste().some(x=>x.id===id)?1:0})}
     for(const[n,F]of Object.entries(S))for(const[f,L]of Object.entries(F)){L.sort((a,b)=>b.kl-a.kl||b.sikker-a.sikker);const x=L[0],min=O.SPILL.find(s=>s.navn===n).les.find(o=>o.felt===f)?.min,g=x.sikker?null:L.find(y=>y.sikker);F[f]={...x,...(min?{min}:{}),...(g?{forrige:g}:{})}}return S};
+  // Det som ble gjort, regnet ut av alle sikre lesinger, det nyeste først. nokkel er den samme hver gang, så siden kan huske svaret og aldri spørre to ganger.
+  const hendelser=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of f.e)if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const h of O.hendelser(o,L))ut.push({nokkel:`${G.navn}|${h.type}|${h.id}|${h.t}`,spill:G.navn,...h})}return ut.sort((a,b)=>b.kl-a.kl).slice(0,500)};
   async function rett(t){
     const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
     skriv(fil(o.id),x);d.si?.();
     // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
-    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),O.BAND/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('prøvebilde: '+e.message)}
+    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('prøvebilde: '+e.message)}
     return true}
   return{jobber:[jobb,provJobb],venter:x=>paa&&ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON,funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak for hånd, går funnene med. Ryddes det bort av seg selv, blir tallene stående.
     glem:id=>{funn().delete(id);for(const f of[fil(id),fil(id,1)])fs.rmSync(f,{force:true});const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
-    LES:{'lestsiste:':()=>JSON.stringify(siste()),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
+    LES:{'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
     SKRIV:{'lestvalg:':t=>{paa=t==='1';d.endret?.();return true},'lestrett:':rett}};
 };
