@@ -1440,4 +1440,4 @@ section:has(>:is(.cse,.cst))>.t{display:grid;grid-template-columns:minmax(0,1fr)
 .ks:has([aria-pressed=true])>[aria-pressed=false] .kort:has(>canvas.kx){opacity:.85;filter:none}
 /* Bildet av et spill du følger, i Coming up */
 .vik.milb{width:68px;overflow:hidden;padding:0;background:var(--soft)}.milb img{width:100%;height:100%;object-fit:cover;display:block}.mlf .milb.vik{width:136px}
-.mlr:has(>.milb){grid-template-columns:68px minmax(0,1fr) auto}
+.mlr:has(>.milb){grid-template-columns:68px minmax(0,1.3fr) minmax(0,1fr) 180px}@media(max-width:700px){.mlr:has(>.milb){grid-template-columns:68px minmax(0,1fr) auto}}
