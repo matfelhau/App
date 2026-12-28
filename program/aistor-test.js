@@ -31,6 +31,8 @@ const alt=async K=>{const M=new Map;let t='',r=0,maks=0;for(;r<200;r++){const a=
   skriv(cfil(7),['','null','{"type":"event_msg"}','{"type":"event_msg","payload":5}','{"type":"response_item","payload":{"type":"custom_tool_call","name":"exec","input":null}}',cx(0,'session_meta',{id:uid(7),cwd:'/x/Kari'}),tk(1,11),'{"timestamp":"tull","type":"event_msg","payload":{"type":"token_count","info":null}}']);
   // 8: en Codex-økt med seksti hjelpere, som alle er nyere enn økta selv
   skriv(cfil(8),[cx(0,'session_meta',{id:uid(8),cwd:'/x/Kari'}),cx(0,'event_msg',{type:'task_started'}),tk(1,100)],30);for(let i=0;i<60;i++)skriv(cfil(0x800+i),[cx(1,'session_meta',{id:uid(0x800+i),cwd:'/x/Kari',source:{subagent:{thread_spawn:{parent_thread_id:uid(8),agent_nickname:'H'+i}}}}),tk(2,10)],5);
+  // 12 og 13: dager der økta bare har én melding, også på slaget midnatt
+  const mn=(24*60-12*60);skriv(pfil('p',12),[U(-1440,'hei'),A(-1439,'a',5),A(0,'b',7),A(mn-1,'c',9),A(mn,'d',11)]);skriv(cfil(13),[cx(-1440,'session_meta',{id:uid(13),cwd:'/x/Kari'}),tk(-1439,5),tk(0,12),tk(mn-1,20),tk(mn,31)]);
   fs.mkdirSync(path.join(PR,'fil.jsonl'),{recursive:true});fs.mkdirSync(path.join(PR,'p',uid(99)+'.jsonl'));fs.writeFileSync(path.join(PR,'p',uid(98)+'.jsonl'),'');
   const K=lag(),{M,t}=await alt(K),c=i=>M.get('c'+hex(i)),x=i=>M.get('x'+hex(i)),{r,F}=await naa(K),fc=i=>F('c'+hex(i)),fx=i=>F('x'+hex(i));
   ok('en kopi: tokens fra før telles ikke igjen',ut(c(1))===7,ut(c(1)));ok('og tiden fra før heller ikke',sek(c(1))===180,sek(c(1)));
@@ -38,6 +40,7 @@ const alt=async K=>{const M=new Map;let t='',r=0,maks=0;for(;r<200;r++){const a=
   ok('et langt svar har tokens',ut(c(3))===90000,ut(c(3)));ok('Codex: et langt svar fra et verktøy lukker det',fx(4)?.naa===null&&ut(x(4))===40,fx(4));
   ok('700 agenter: alle tokens er med, og kopien telles én gang',ut(c(5))===8005&&fc(5)?.tok[0]===8005,[ut(c(5)),fc(5)?.tok]);ok('og antallet stemmer',sum(c(5),d=>d[2])===701&&fc(5)?.A.length===701,[sum(c(5),d=>d[2]),fc(5)?.A.length]);
   ok('flyttet prosjekt: den nyeste loggen gjelder',ut(c(6))===30&&fc(6)?.tok[0]===30,[ut(c(6)),fc(6)?.tok]);
+  for(const o of[c(12),x(13)])ok('én melding på en dag, og en på slaget midnatt: alle tokens, hver på sin dag',Object.keys(o.D).sort().map(d=>o.D[d][1][0]).join()===(o===c(12)?'5,16,11':'5,15,11'),o);
   ok('ødelagte linjer hoppes over',ut(c(7))===4&&ut(x(7))===11,[c(7),x(7)]);ok('seksti hjelpere skyver ikke økta ut',fx(8)?.tok[0]===700&&fx(8).A.length===60,[fx(8)?.tok,fx(8)?.A.length]);ok('de andre øktene er der også',[1,2,3,5,6,7].every(fc)&&fx(4)&&fx(7),r.L.map(o=>o.id));
   // Halvskrevne linjer: hver bit av linjen kommer for seg, også midt i en æ
   const f=pfil('p',9),l=A(1,'halv',64,[{type:'text',text:'æøå敵'}])+'\n',b=Buffer.from(l);skriv(f,[U(0,'hei')]);await K.ainaa('');for(let i=0;i<b.length;i+=37){fs.appendFileSync(f,b.subarray(i,i+37));await K.ainaa('');if(i%111===0)await K.ailogg(t)}const h=JSON.parse(await K.ainaa('')).L.find(o=>o.id==='c'+hex(9));ok('en linje som skrives litt om gangen, telles én gang',h.tok[0]===64,h.tok);

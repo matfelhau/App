@@ -3,8 +3,8 @@ const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSy
 for(const [navn,t,u] of [['Claude','c','x'],['ChatGPT','x','c']]){
   const id=t+'123456abcdef',b=u+'123456abcdef',nå=+new Date(2026,11,26,12),x={a:t,id:id.slice(1),t:nå-6e4,s:nå-12e4,w:'Eksempel'};
   const d={ai:[id,b],ak:{[id]:[t,x.w,x.s,x.t],[b]:[u,'Annet',x.s,x.t]},akt:{[id]:[0,60]}},store={days:{dag:d},sess:[],aifor:{d:{før:structuredClone(d)}}};
-  const tom=()=>{},h={store,Date:class extends Date{static now(){return nå}},key:()=>'dag',pluss:()=>'i går',day:()=>d,aiDag:()=>d,likt:String,musSlett:tom,adSlett:tom,laSlett:tom,plSlett:tom,stmSlett:tom,aiHusk:tom,auHent:tom};
-  const f=new Function(...Object.keys(h),['let dirty=false,ais=[];',les('lagrelite'),rad('ailogg','const aiSlettT'),rad('ailogg','const aiForSlett'),rad('logg','const loggSlett'),rad('logg','const AIHULL'),del('logg','function loggAiTid'),del('logg','function loggAi()'),del('pcai','function aiOkter'),rad('pcai','const aiMin'),
+  const tom=()=>{},h={store,Date:class extends Date{static now(){return nå}},key:()=>'dag',pluss:()=>'i går',day:()=>d,aiDag:()=>d,likt:String,musSlett:tom,adSlett:tom,laSlett:tom,plSlett:tom,stmSlett:tom,aiHusk:tom,auHent:tom,soneSjekk:tom};
+  const f=new Function(...Object.keys(h),['let dirty=false,ais=[];',les('lagrelite'),rad('ailogg','const aiSlettT'),rad('ailogg','const aiForSlett'),rad('logg','const loggSlett'),rad('logg','const AIHULL'),del('logg','function soneDogn'),del('logg','function loggAiTid'),del('logg','function loggAi()'),del('pcai','function aiOkter'),rad('pcai','const aiMin'),
   'return {les:()=>aiOkter(0,0),slett:n=>loggSlett(store,()=>{},[n]),logg:x=>{ais=[x];loggAi()},ta:l=>{const L=x=>x,m={k:"a",l};if(false){}',rad('maling',"  else if(m.k==='a')"),'loggAi();return ais}}'].join('\n'))(...Object.values(h));
   f.ta([x]);f.slett(navn);a.deepEqual(f.les().map(o=>o.id),[b]);a.deepEqual(store.aifor.d.før.ai,[b]);
   f.logg(x);a.ok(!d.ak[id]);a.deepEqual(f.ta([x]),[]);a.deepEqual(d.ai,[b]);a.ok(!d.ak[id]);
@@ -21,3 +21,4 @@ for(const [navn,t,u] of [['Claude','c','x'],['ChatGPT','x','c']]){
   a.equal(lesIgjen(43260,tid+60000),true);a.deepEqual(store.aifor.d[k].akt[id],[43200,43260]);a.equal(store.aifor.d[k].ak[id][2],tid);
 }
 console.log('OK: begge verktøy, gamle og nye målinger, historikk og første arbeidstid etter sletting.');
+process.exit(0); // side/ailogg.js har en klokke som ellers ville holdt prøven i gang

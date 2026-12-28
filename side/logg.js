@@ -35,12 +35,21 @@ function loggSlaaI(L,hull,minst=0){
 // Øktene i Claude Code og Codex. Prosjektet er navnet på mappen, som alt vises i MAYA.
 // Er loggen skrevet i to ganger med under fem minutter mellom, jobbet økta i mellomtiden. Stykkene ligger i days[dato].akt, i sekunder etter midnatt.
 const AIHULL=3e5;
-function loggAiTid(id,x,fra){
-  for(let a=fra;a<x.t;){const D=new Date(a),midnatt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()),neste=+new Date(D.getFullYear(),D.getMonth(),D.getDate()+1),b=Math.min(x.t,neste),L=(day(a).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&loggSamme(L,p,2))L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
+// Datoen, midnatt og slutten på døgnet der klokka sto da. Et stykke som går over et bytte av tidssone, deles ved byttet.
+function soneDogn(t){
+  const Z=store.soner||[],D=new Date(t),i=Z.findLastIndex(z=>z[0]<=t);if(i<0||i===Z.length-1)return[key(t),+new Date(D.getFullYear(),D.getMonth(),D.getDate()),+new Date(D.getFullYear(),D.getMonth(),D.getDate()+1)];
+  const F=new Intl.DateTimeFormat('en-GB',{timeZone:Z[i][1],hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}),ur=u=>{const p=Object.fromEntries(F.formatToParts(u).map(x=>[x.type,x.value]));return[`${p.year}-${p.month}-${p.day}`,(p.hour*3600+p.minute*60+ +p.second)*1e3+u%1e3]};
+  // Timen kan være stilt siden midnatt, så klokka leses én gang til der.
+  const midt=u=>{const[d]=ur(u);let m=u-ur(u)[1];const[e,r]=ur(m);return m+(e===d?-r:864e5-r)},[dag]=ur(t),m=midt(t);let n=midt(m+30*36e5);if(n<=t)n=t+864e5;return[dag,m,Math.min(n,Z[i+1][0])];
 }
+function loggAiTid(id,x,fra){
+  for(let a=fra;a<x.t;){const[dag,midnatt,neste]=soneDogn(a),b=Math.min(x.t,neste),L=((store.days[dag]||day(a)).akt||={})[id]||=[],p=Math.round((a-midnatt)/1e3),q=Math.round((b-midnatt)/1e3);if(L.length&&loggSamme(L,p,2))L[L.length-1]=Math.max(L.at(-1),q);else L.push(p,q);a=b}
+}
+// Etter en reise vestover over midnatt ligger det siste stykket på dagen etter.
 function loggAi(){
+  soneSjekk();
   for(const x of ais){
-    const id=x.a+x.id,fra=aiSlettT(id);if(x.t<fra)continue;const d=store.days[key(x.t)]||day(x.t),A=d.ak||={},g=A[id],i=store.days[pluss(key(x.t),-1)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
+    const id=x.a+x.id,fra=aiSlettT(id);if(x.t<fra)continue;const d=store.days[key(x.t)]||day(x.t),A=d.ak||={},g=A[id],[før,etter]=[-1,1].map(n=>store.days[pluss(key(x.t),n)]?.ak?.[id]?.[3]),sist=Math.max(g?.[3]??før??0,etter||0),s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
     if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;litenDag(key(x.t));if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,Math.max(fra,sist));A[id]=[x.a,x.w||'',Math.max(fra,Math.min(s,g?.[2]??s)),x.t];dirty=true}
 }
 function loggTungt(f,nå=Date.now()){

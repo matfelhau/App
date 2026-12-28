@@ -1,7 +1,7 @@
 /* ---------- Hendelser ---------- */
 function drop(list,id,what){const i=store[list].findIndex(x=>x.id===id);if(i<0)return;const x=store[list].splice(i,1)[0];undone=()=>store[list].splice(i,0,x);save();draw();say(`Deleted ${what}.`,true)}
 const DO={
-  bosslag:bossLagvalg,bosskort:bossVisKort,
+  bosslag:bossLagvalg,bosskort:bossVisKort,bossalle:()=>{bossAlle=!bossAlle;draw()},
   update:()=>own?.apply(),news:()=>box(`New in ${esc(own.version)}`,nyheter(own.news)+'<p class="vlk"><button class="bt" data-do="vlapne">All versions</button></p>'),
   check:async()=>{say('Checking for a new version…');try{const v=await own.check();if(v)fresher(v);say(v?`${v} is ready.`:'You have the latest version.')}catch(e){say('Couldn’t check for a new version: '+grunn(e))}},
   theme:velgTema,
@@ -39,7 +39,7 @@ $('tb').onclick=async()=>{if(desk?.fs)return toggle();
 const route=()=>{const[h,...R]=location.hash.slice(1).split('/'),p=has(GAMLE,h)?GAMLE[h]:h;const førSide=sideNavn;sideNavn='';if(p==='spill'&&R.length)try{sideNavn=decodeURIComponent(R.join('/'))}catch{}if(sideNavn!==førSide)sgNull();page=has(V,p)?p:'oversikt';huskSide();draw();scrollTo(0,0);$('main').scrollTo(0,0)};addEventListener('hashchange',route);
 const tip=$('tip'),show=(t,x,y)=>{if(grafStor&&t.matches('#plot>.col')&&gpLupe(kolonner().indexOf(t)))return tip.hidden=true;if(t.matches('.uvb'))return tip.hidden=true;const n=t.dataset.tip===undefined&&t.dataset.spill;tip.classList.toggle('pek',!!n);if(n){const sted=n+(t.closest('[data-liga]')?'|l':'');if(tip.dataset.n!==sted||tip.hidden){const h=t.dataset.ko!==undefined?koPek(n):t.closest('[data-liga]')?ligaPek(n):spillInfo(n);if(!h)return tip.hidden=true;tip.innerHTML=h;tip.hidden=false;pekBilde(tip)}tip.dataset.n=sted}else tipFyll(tip,t.dataset.tip);tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(n?y+20+h<innerHeight-8:y-h-14<8)?y+(n?20:18)+'px':Math.max(8,y-h-14)+'px'};
 document.fonts.load('600 20px Geist').then(()=>{skrift=true;if(page==='samlekort')soft()});
-let mx=0,my=0;const atMouse=()=>{const e=document.elementFromPoint(mx,my),t=e?.closest('[data-tip]')||pekSpill(e);t&&!TIPLAGT.test(t.dataset.tip)?show(t,mx,my):tip.hidden=true};
+let mx=0,my=0;const atMouse=()=>{const e=document.elementFromPoint(mx,my),t=e?.closest('[data-tip]')||pekSpill(e);if(pekHold(tip,e,t))return;t&&!TIPLAGT.test(t.dataset.tip)?show(t,mx,my):tip.hidden=true};
 document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;atMouse();const b=page==='samlekort'&&document.querySelector('.big .kort')?.getBoundingClientRect(),i=b&&e.target.closest?.('.big'),S=$('view').style;if(i){S.setProperty('--gx',(mx-b.x)/b.width*100+'%');S.setProperty('--gy',(my-b.y)/b.height*100+'%')}S.setProperty('--ry',i?((mx-b.x)/b.width-.5)*26+'deg':'-13deg');S.setProperty('--rx',i?(.5-(my-b.y)/b.height)*20+'deg':'5deg')});document.documentElement.addEventListener('pointerleave',()=>tip.hidden=true);
 document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t&&!TIPLAGT.test(t.dataset.tip)){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
 // Boksen ved musa følger ikke med til neste side. Den kommer igjen når musa flyttes.

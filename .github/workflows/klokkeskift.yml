@@ -10,9 +10,9 @@ permissions:
 concurrency: { group: klokkeskift, cancel-in-progress: true }
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { del: [vaar, host, reise] } }
+    strategy: { fail-fast: false, matrix: { del: [vaar, host, vaarkveld, hostkveld, reise] } }
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     defaults: { run: { working-directory: program } }
     steps:
       - uses: actions/checkout@v5
