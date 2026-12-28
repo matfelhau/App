@@ -61,7 +61,9 @@ async function aiTell(){
   // Codex byttet måte å skrive meldinger på, og MAYA telte null. Loggene leses derfor én gang til (store.ailogg3), og bare økter som finnes fra før, rettes.
   if(!store.ailogg3){store.ailogg3=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
   // Dagene før midnatt som manglet, hentes én gang fra loggene som finnes (store.ailogg4).
-  if(!store.ailogg4){store.ailogg4=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
+  if(!store.ailogg4){store.ailogg4=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
+  // Meldinger med bilder, logger over 120 MB og økter med flere enn 500 agenter ble telt for lavt. De leses én gang til (store.ailogg5).
+  if(!store.ailogg5){store.ailogg5=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
   try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=o.til;dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
   // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.
   // Flere valg mens vi ventet trenger bare én lesing fra starten.

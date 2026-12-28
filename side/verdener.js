@@ -4,7 +4,16 @@
 // b er blokker, m er mobs, d er dødsfall, r er centimeter, h er hopp, f er fisk, a er dyr, l er ting du har laget, og t er tiden i spillet, 20 per sekund.
 let MC=null,mcPaa=false,mcLaster=false,mcLeser=false,mcVelg=null,mcVerden='',mcGraf='b',mcFeil=false,mcFilKo=Promise.resolve();
 const MCFIL=()=>DIR+'/verdener.json',mcObj=o=>o&&typeof o==='object'&&!Array.isArray(o),mcTallene=o=>Object.fromEntries('b m d r h f a l t'.split(' ').map(k=>[k,Math.max(0,+o?.[k]||0)]));
-const mcPar=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])).slice(0,n),mcRensV=o=>({n:String(o.n||'A world'),t:+o.t||0,l:+o.l||0,...(mcObj(o.tall)?{tall:mcTallene(o.tall),g:Object.fromEntries(['b','m','r','l','d',...'cxup'].filter(k=>'bmrld'.includes(k)||Array.isArray(o.g?.[k])).map(k=>[k,mcPar(o.g?.[k],400)])),adv:mcPar(o.adv,3000)}:{}),...(o.feil?{feil:String(o.feil)}:{}),...(+o.kopi?{kopi:+o.kopi}:{}),...(+o.f?{f:+o.f}:{}),...(+o.m?{m:+o.m}:{}),...(+o.bort?{bort:+o.bort}:{})});
+const mcPar=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])).slice(0,n),mcRensV=o=>({n:String(o.n||'A world'),t:+o.t||0,l:+o.l||0,...(mcObj(o.tall)?{tall:mcTallene(o.tall),g:Object.fromEntries(['b','m','r','l','d',...'cxup'].filter(k=>'bmrld'.includes(k)||Array.isArray(o.g?.[k])).map(k=>[k,mcPar(o.g?.[k],400)])),adv:mcPar(o.adv,3000)}:{}),...(o.feil?{feil:String(o.feil)}:{}),...(+o.kopi?{kopi:+o.kopi}:{}),...(+o.f?{f:+o.f}:{}),...(+o.m?{m:+o.m}:{}),...(+o.bort?{bort:+o.bort}:{}),...(+o.kp?{kp:1}:{}),...(mcObj(o.j)?{j:{tall:Object.fromEntries(Object.entries(mcObj(o.j.tall)?o.j.tall:{}).filter(([k,v])=>/^[bmdrhfalt]$/.test(k)&&Number.isFinite(v))),g:Object.fromEntries('bmrldcxup'.split('').filter(k=>Array.isArray(o.j.g?.[k])).map(k=>[k,mcPar(o.j.g[k],400)]))}}:{})});
+// j er det som skal legges til en verden i summen for alle: minus det en kopi har felles med verdenen den kom fra (kp), pluss det som gikk tapt da en eldre kopi ble lagt tilbake. Ellers ble det samme talt to ganger, eller summen gikk ned.
+const mcPlussG=(a,b,f=1)=>{const M=new Map(a||[]);for(const[n,v]of b||[])M.set(n,(M.get(n)||0)+v*f);return[...M].filter(q=>q[1])},mcJust=w=>w.j&&w.tall?{...w,tall:Object.fromEntries(Object.entries(w.tall).map(([k,v])=>[k,Math.max(0,v+(w.j.tall[k]||0))])),g:Object.fromEntries(Object.entries(w.g).map(([k,L])=>[k,mcPlussG(L,w.j.g[k]).filter(q=>q[1]>0)]))}:w;
+function mcLeggJ(w,tall,g,f){const j=w.j||{tall:{},g:{}};w.j={tall:{...j.tall},g:{...j.g}};for(const k in tall)if(tall[k])w.j.tall[k]=(w.j.tall[k]||0)+tall[k]*f;for(const k in g)if(g[k].length)w.j.g[k]=mcPlussG(w.j.g[k],g[k],f)}
+// Det a har mer enn b, og det de har felles.
+const mcMer=(a,b)=>[Object.fromEntries(Object.entries(a.tall).map(([k,v])=>[k,Math.max(0,v-(b.tall[k]||0))])),Object.fromEntries(Object.entries(a.g).filter(([k])=>b.g[k]).map(([k,L])=>{const M=new Map(b.g[k]);return[k,L.map(([n,v])=>[n,v-(M.get(n)||0)]).filter(q=>q[1]>0)]}))],mcFelles=(a,b)=>[Object.fromEntries(Object.entries(a.tall).map(([k,v])=>[k,Math.min(v,b.tall[k]||0)])),Object.fromEntries(Object.entries(a.g).filter(([k])=>b.g[k]).map(([k,L])=>{const M=new Map(b.g[k]);return[k,L.map(([n,v])=>[n,Math.min(v,M.get(n)||0)]).filter(q=>q[1]>0)]}))];
+function mcKopier(kjente){
+  const F=new Map;for(const[id,v]of Object.entries(MC.v))if(v.f&&v.tall&&!v.kp)F.set(v.f,[...(F.get(v.f)||[]),[id,v]]);
+  for(const L of F.values())if(L.length>1){L.sort((a,b)=>kjente.has(b[0])-kjente.has(a[0])||(a[1].m||0)-(b[1].m||0));for(const[,v]of L.slice(1)){v.kp=1;mcLeggJ(v,...mcFelles(v,L[0][1]),-1)}}
+}
 const renskMcokt=L=>(Array.isArray(L)?L:[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[0])&&typeof r[1]==='string'&&mcObj(r[3])).map(r=>[r[0],r[1],String(r[2]||'A world'),Object.fromEntries(Object.entries(r[3]).filter(([k,v])=>/^[bmdrhfalt]$/.test(k)&&v>0)),(Array.isArray(r[4])?r[4]:[]).map(String),...mcTyperRens(r[5])]);
 // Det en økt ga per type. Mangler en gruppe fra forrige gang, hoppes den over, ellers ville alt fra før ha havnet på denne økta.
 const MCTYPER='bmldcx',mcTyperRens=o=>{const T=mcObj(o)?Object.fromEntries([...MCTYPER].map(k=>[k,mcPar(o[k],80).filter(q=>q[1]>0)]).filter(([,L])=>L.length)):{};return Object.keys(T).length?[T]:[]};
@@ -29,24 +38,26 @@ function mcHva(w,g){
   const mindre=w.tall.t<g.tall.t;if(w.f&&g.f){if(w.f===g.f)return mindre?'kopi':'samme';if(w.f<=g.t)return'annen';if(mcFaar(w,w.f))return'ny';return mindre?'annen':'samme'}
   if(w.m&&w.m>g.t&&w.m!==g.m&&mcFaar(w,w.m))return'ny';return mindre?'kopi':'samme';
 }
-const mcNokkel=(fra,til)=>{MC.v[til]=MC.v[fra];delete MC.v[fra];for(const q of store.mcokt||[])if(q[1]===fra)q[1]=til};
+const mcNokkel=(fra,til)=>{MC.v[til]=MC.v[fra];delete MC.v[fra];for(const q of store.mcokt||[])if(q[1]===fra)q[1]=til;for(const M of Object.values(store.merke||{})){const m=M?.mc?.[1];if(mcObj(m)&&has(m,fra)){m[til]=m[fra];delete m[fra];dirty=true}}};
 // Tar imot det som ble lest, og finner hva som er nytt siden sist.
 function mcInn(r){
-  const nå=Date.now(),første=!MC.t0,rader=[],ute=new Set((Array.isArray(r?.v)?r.v:[]).map(o=>o?.id));
+  const nå=Date.now(),første=!MC.t0,kjente=new Set(Object.keys(MC.v)),rader=[],ute=new Set((Array.isArray(r?.v)?r.v:[]).map(o=>o?.id));
   for(const o of Array.isArray(r?.v)?r.v:[]){
     if(!mcObj(o)||typeof o.id!=='string')continue;const w=mcRensV({...o,l:nå});let g=MC.v[o.id];
     // Ligger det en annen verden i mappen nå, beholdes den gamle for seg selv. Er mappen flyttet, eller hentet tilbake, kjennes verdenen på datoen.
     let hva=g?.tall&&w.tall?mcHva(w,g):'',kopiAv=false;if(hva==='ny'||hva==='annen'){let k=o.id+'~'+(g.f||g.t);while(MC.v[k])k+='1';g.bort=nå;mcNokkel(o.id,k);g=undefined}
-    if(!g&&w.tall&&w.f){const L=Object.entries(MC.v).filter(([,v])=>v.f===w.f&&v.tall),gml=L.find(([k])=>!ute.has(k));if(gml){mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
+    if(!g&&w.tall&&(w.f||w.m)){const L=Object.entries(MC.v).filter(([,v])=>v.tall&&(w.f&&v.f?v.f===w.f:w.m&&v.m===w.m&&w.tall.t>=v.tall.t)),gml=L.filter(([k])=>!ute.has(k)).sort((a,b)=>(b[1].tall.t<=w.tall.t)-(a[1].tall.t<=w.tall.t)||Math.abs(w.tall.t-a[1].tall.t)-Math.abs(w.tall.t-b[1].tall.t))[0];if(gml){mcNokkel(gml[0],o.id);g=MC.v[o.id];delete g.bort;hva=w.tall.t<g.tall.t?'kopi':'samme'}else kopiAv=L.length>0}
     if(w.feil||!w.tall){if(g){if(w.feil!=='tom')g.feil=w.feil}else if(w.feil==='gammel'||w.feil==='feil')MC.v[o.id]={n:w.n,t:0,l:nå,feil:w.feil};continue}
     const S=mcOkt(w.t),kjent=new Set((g?.adv||[]).map(a=>a[0])),nye=w.adv.filter(a=>!kjent.has(a[0])).map(a=>a[0]).slice(0,60);
+    if(g?.j)w.j=g.j;if(g?.kp)w.kp=1;
     if(!g?.tall){if(S&&!kopiAv&&hva!=='annen'&&!MC.pause&&w.tall.t/1200<=S.m+1&&!(w.f&&w.f<S.s-6e4))rader.push([w.t,o.id,w.n,mcTallene(w.tall),nye,mcTyper(w.g)]);else if(!første)rader.push([w.t,o.id,w.n,{},[]])}
-    else if(hva==='kopi'){w.kopi=nå}
+    else if(hva==='kopi'){w.kopi=nå;mcLeggJ(w,...mcMer(g,w),1)}
     // Var lesingen slått av en stund, hører forskjellen til flere økter, og ingen av dem får den.
     else if(MC.pause){if(g.kopi)w.kopi=g.kopi}
     else{const D=Object.fromEntries(Object.entries(w.tall).map(([k,v])=>[k,v-g.tall[k]]).filter(([,v])=>v>0));if(Object.keys(D).length||nye.length)rader.push([w.t,o.id,w.n,D,nye,mcTyper(w.g,g.g)]);if(g.kopi)w.kopi=g.kopi}
     if(w.kopi&&w.kopi!==nå&&rader.some(q=>q[1]===o.id))delete w.kopi;MC.v[o.id]=w;
   }
+  mcKopier(kjente);
   const siste=store.sess.findLast(s=>s.n==='Minecraft');if(siste&&siste.e<=nå&&siste.e>(MC.t||0)&&!r.borte?.length&&!Object.keys(MC.v).some(k=>ute.has(k)&&MC.v[k].feil&&MC.v[k].feil!=='gammel'))MC.les=[...(MC.les||[]),siste.s].slice(-2000);
   delete MC.pause;MC.t=nå;MC.t0||=nå;MC.borte=(Array.isArray(r?.borte)?r.borte:[]).map(id=>MC.mapper[id]||'your folder');
   if(rader.length){store.mcokt=[...(store.mcokt||[]),...renskMcokt(rader)].slice(-5e4);save()}mcSkriv();return(r?.v||[]).some(o=>o.feil==='apen');
@@ -60,7 +71,7 @@ async function mcLes(){
 function mcEtter(e,nå){if(e.n!=='Minecraft'||!own)return;if(!MC)return void mcLast();if(!mcPaa)return;const n=nå-e.lukket;if(!e.mc&&n>=3e4){e.mc=1;mcLes().then(k=>{if(!k)e.mc=2})}else if(e.mc===1&&n>=33e4){e.mc=2;mcLes()}}
 
 /* Tallene som vises */
-const mcVerdenene=()=>Object.entries(MC?.v||{}).map(([id,w])=>({id,...w})),mcMed=()=>mcVerdenene().filter(w=>w.tall&&(!mcVerden||w.id===mcVerden)),mcRaderne=()=>(store.mcokt||[]).filter(r=>!mcVerden||r[1]===mcVerden);
+const mcVerdenene=()=>Object.entries(MC?.v||{}).map(([id,w])=>({id,...w})),mcMed=()=>mcVerdenene().filter(w=>w.tall&&(!mcVerden||w.id===mcVerden)).map(w=>mcVerden?w:mcJust(w)),mcRaderne=()=>(store.mcokt||[]).filter(r=>!mcVerden||r[1]===mcVerden);
 const mcKm=cm=>{const m=cm/100;return m<1000?`${nf(m)} m`:`${nf(m/1000,m<1e5?1:0)} km`},mcNavn=k=>{const t=String(k).replace(/^[^:]*:/,'').split('/').at(-1).replace(/[_.-]+/g,' ').trim();return t?t[0].toUpperCase()+t.slice(1):'Unknown'};
 const MCVEI={walk:'On foot',sprint:'On foot',crouch:'On foot',aviate:'Elytra',swim:'In water',walk_on_water:'In water',walk_under_water:'In water',fly:'Flying',fall:'Falling',climb:'Climbing'},mcVei=k=>{const s=String(k).replace(/^[^:]*:/,'');return has(MCVEI,s)?MCVEI[s]:mcNavn(s)};
 const MCTALL={b:['Blocks mined','pickaxe','bl',v=>nf(v),['block','blocks']],m:['Mobs beaten','swords','gr',v=>nf(v),['mob beaten','mobs beaten']],r:['Travelled','footprints','or',mcKm,['travelled','travelled']],d:['Deaths','skull','li',v=>nf(v),['death','deaths']]};

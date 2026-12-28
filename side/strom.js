@@ -28,11 +28,13 @@ function stSjekk(x,først){
 }
 const stGamle=()=>{const G=(store.varsler||[]).filter(v=>v.id.startsWith('live-')&&Date.now()-v.at>STDOGN).map(v=>v.id);if(G.length)varselBorte(i=>G.includes(i))};
 /* ---------- Henting ---------- */
+// Har PC-en sovet, er det som når MAYA starter: en sending som begynte for lenge siden, er ikke nytt. Etter et spill sies det fra.
+let stSpilt=false;
 // Hvert andre minutt når listen er åpen, ellers hvert femte. Aldri mens et spill er foran.
 const stAapen=()=>page==='spill'&&!sideNavn&&spillFane()==='ko'&&koVis==='live';
 async function stHent(){
   if(stHenter||!stInfo?.paa||!stL().length)return;stHenter=true;const g=stRunde,L=stL().map(x=>x[0]);
-  try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;const først=!stLive;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først)}
+  try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først)}
   catch(e){if(g!==stRunde)return;const k=stKode(e);if(k!=='spill'){stFeil=k;stTry++;stNeste=Date.now()+Math.min(18e5,6e4*2**stTry);if(k==='igjen'||k==='mangler'){stInfo={paa:false};stLive=null}}}
   finally{stHenter=false}soft();
 }
@@ -43,7 +45,7 @@ async function stHentFolk(){
 }
 function stTikk(){
   if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa)stHent();soft()}).catch(()=>{});return}
-  if(!stInfo.paa||playing())return;const nå=Date.now(),alder=Math.abs(nå-stSist);if(nå>=stNeste&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
+  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if(nå>=stNeste&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
 setInterval(stTikk,1e4);
 // Nytt utvalg: det som er på vei, gjelder ikke lenger.

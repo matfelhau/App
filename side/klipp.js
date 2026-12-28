@@ -24,7 +24,7 @@ const oqIgjen=m=>`Room for about ${m} more minutes of recording`;
 function oqStatus(t){
   let o;try{o=JSON.parse(t)}catch{return}const f=OQ;OQ=o;
   if(o.feil&&o.feil!==oqSagt&&o.feil!=='KORT')varsle('feil',{id:'opptak',T:'Recording needs a look',s:OQFEIL[o.feil]||'',k:['Show','opptak']});if(!o.feil)varselBorte(x=>x==='opptak');oqSagt=o.feil;
-  if(o.tar?.igjen&&!f?.tar?.igjen)varsle('feil',{id:'opptakplass',T:'The disk is getting full',s:oqIgjen(o.tar.igjen)+'. What is recorded is saved when it stops',k:['Show','opptak']});if(f?.tar&&!o.tar?.igjen)varselBorte(x=>x==='opptakplass');if(f&&o.nr!==f.nr)oqNr=-1;if(f&&o.tatt!==f.tatt)sbSist=0;soft();
+  if(o.tar?.igjen&&!f?.tar?.igjen)varsle('feil',{id:'opptakplass',T:'The disk is getting full',s:oqIgjen(o.tar.igjen)+'. What is recorded is saved when it stops',k:['Show','opptak']});if(!o.tar?.igjen)varselBorte(x=>x==='opptakplass');if(f&&o.nr!==f.nr)oqNr=-1;if(f&&o.tatt!==f.tatt)sbSist=0;soft();
 }
 const oqStart=async()=>{if(!own)return;oqSend();try{oqStatus(await desk.fs.readFile('opptak:','utf8'))}catch{}try{bjStatus(await desk.fs.readFile('jobber:','utf8'))}catch{}};
 // Bakgrunnsjobbene: {pause, hvorfor: ''|'pause'|'spill'|'opptak', na: {type, n, s, pst}, venter, feilet}. Køen ligger i program/src/jobber.js.
