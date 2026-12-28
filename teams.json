@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:38:21Z",
+ "updated": "2026-12-28T22:38:25Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.140.0 is out",
-   "updated": "2026-12-28T22:38:20Z",
+   "status": "working",
+   "doing": "Adding missing games to Library in the next version",
+   "updated": "2026-12-28T22:38:24Z",
    "log": [
+    [
+     "idle",
+     "0.140.0 is out",
+     "2026-12-28T22:38:20Z"
+    ],
     [
      "working",
      "Keeping Spotify in the background when a playlist starts",
@@ -53,11 +58,6 @@
      "idle",
      "0.131.0 is out",
      "2026-12-28T20:42:31Z"
-    ],
-    [
-     "working",
-     "Packing 0.133.0 with small fixes on Music, Library and Screenshots",
-     "2026-12-28T20:22:21Z"
     ]
    ]
   },
