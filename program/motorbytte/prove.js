@@ -8,7 +8,8 @@ const til=async(f,s=60,hver=250)=>{for(const t=Date.now();Date.now()-t<s*1e3;){t
 let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'::notice::ok ':'::error::FEIL ')+n+(c&&!x?'':' '+(typeof x==='string'?x:JSON.stringify(x))))},si=t=>console.log('     '+t);
 const ps=k=>execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',k+'; exit 0'],{encoding:'utf8',maxBuffer:1e8}).trim();
 const pros=()=>JSON.parse('['+ps(`(Get-CimInstance Win32_Process -Filter "Name='Alt mulig.exe'" | % { [pscustomobject]@{id=$_.ProcessId;c=$_.CommandLine;p=$_.ExecutablePath} | ConvertTo-Json -Compress }) -join ','`)+']').filter(x=>(x.p||'').toLowerCase()===EXE.toLowerCase()),hoved=()=>pros().find(x=>!/--type=/.test(x.c||'')),gaar=()=>/Alt mulig\.exe/.test(execFileSync('tasklist.exe',['/FI','IMAGENAME eq Alt mulig.exe','/FO','CSV','/NH'],{encoding:'utf8'}));
-const motor=(d=APP)=>{try{return ps(`(Get-Item '${d}\\Alt mulig.exe').VersionInfo.ProductVersion`)}catch{return''}},runonce=()=>ps(`(Get-ItemProperty '${RUN}' -ErrorAction SilentlyContinue).'!MAYA-rett'`),state=()=>json(PROG+'\\state.json'),mapper=()=>(finnes(LA+'\\Programs')?fs.readdirSync(LA+'\\Programs'):[]).filter(n=>/^alt-mulig/i.test(n)).sort();
+// Programfilen har nummeret til MAYA, ikke til Electron. Her betyr 0.113.0 alltid den gamle motoren og 0.200.0 den nye. At det stemmer, sjekkes i selve filen.
+const motor=()=>{const v=ps(`(Get-Item '${EXE}' -ErrorAction SilentlyContinue).VersionInfo.ProductVersion`);return v?v.startsWith(V+'.')||v===V?TIL:v.startsWith('0.113.0')?FRA:v:''},inni=v=>fs.readFileSync(EXE).includes('Electron/'+v),runonce=()=>ps(`(Get-ItemProperty '${RUN}' -ErrorAction SilentlyContinue).'!MAYA-rett'`),state=()=>json(PROG+'\\state.json'),mapper=()=>(finnes(LA+'\\Programs')?fs.readdirSync(LA+'\\Programs'):[]).filter(n=>/^alt-mulig/i.test(n)).sort();
 // Dreper bare MAYA og installasjonsfilen MAYA har hentet. PowerShell-barna til MAYA stopper selv.
 const drep=()=>{ps(`Get-Process | ? { $_.Path -and ($_.Path -eq '${EXE}' -or $_.Path -eq '${PROG}\\motor.exe' -or $_.Path -like '${APP}.*') } | Stop-Process -Force -ErrorAction SilentlyContinue`)};
 const S={},OPPE=`!!document.querySelector('h1')&&document.body.innerText.length>200`;
@@ -25,9 +26,9 @@ const data=()=>{const d=json(DATA);return JSON.stringify([d.days?.['2026-12-25']
 const DESK=ps(`[Environment]::GetFolderPath('Desktop')`),STARTM=process.env.APPDATA+'\\Microsoft\\Windows\\Start Menu\\Programs',login=()=>ps(`$p=Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'; ($p.PSObject.Properties | ? { $_.Value -like '*alt-mulig*' } | % { $_.Name+'='+$_.Value }) -join '|'`);
 // Tilbake til en vanlig PC med gammel MAYA. melding er den signerte oppdateringen, og ligger klar som om den alt er hentet.
 async function gammel(melding,fil){drep();await vent(1500);ps(`Remove-ItemProperty '${RUN}' -Name '!MAYA-rett' -ErrorAction SilentlyContinue`);for(const n of mapper())fs.rmSync(LA+'\\Programs\\'+n,{recursive:true,force:true,maxRetries:10,retryDelay:500});fs.rmSync(DIR,{recursive:true,force:true,maxRetries:10,retryDelay:500});
-  execFileSync(F+'/gammel.exe',['/S']);if(motor().split('.').slice(0,3).join('.')!==FRA)throw Error('gammel motor er '+motor());fs.mkdirSync(DIR+'\\app',{recursive:true});fs.mkdirSync(PROG,{recursive:true});fs.writeFileSync(DATA,JSON.stringify(SAA));
+  execFileSync(F+'/gammel.exe',['/S']);if(motor()!==FRA)throw Error('gammel motor er '+motor());fs.mkdirSync(DIR+'\\app',{recursive:true});fs.mkdirSync(PROG,{recursive:true});fs.writeFileSync(DATA,JSON.stringify(SAA));
   if(melding)fs.copyFileSync(F+'/'+melding,PROG+'\\ny.json');T.fil=F+'/'+(fil||'ny.exe');Object.assign(T,{hastighet:0,kutt:0,hentet:0,ferdig:0,steam:[],torn:[]});await vent(500)}
-const er=v=>motor().startsWith(v+'.')||motor()===v,nyMotor=()=>finnes(APP)&&er(TIL),oppe=async(s=60)=>til(async()=>hoved()&&json(PROG+'\\state.json').ok,s,1e3);
+const er=v=>motor()===v,nyMotor=()=>finnes(APP)&&er(TIL),oppe=async(s=60)=>til(async()=>hoved()&&json(PROG+'\\state.json').ok,s,1e3);
 const klarNy=()=>finnes(APP+'.ny\\klar.txt');
 // Slutten på hvert tilfelle: MAYA går, tallene er like, og ingenting ligger igjen.
 async function helt(n,v,o={}){const g=await til(()=>hoved(),o.s||60,1e3);ok(`${n}: MAYA går igjen av seg selv`,g,mapper());if(!g){start('--skjult');await til(()=>hoved(),30)}ok(`${n}: motoren er ${v}`,er(v),motor());ok(`${n}: tallene er de samme`,await til(()=>data()===S.data,20),data());
@@ -35,7 +36,7 @@ async function helt(n,v,o={}){const g=await til(()=>hoved(),o.s||60,1e3);ok(`${n
 const frem=async(del=1)=>{start('--skjult');const s=await side();await til(()=>data(),20);S.data=data();s.sjekk();return s};
 const D={
 async vanlig(){
-  await gammel();start('--skjult');let s=await side();await vent(5e3);
+  await gammel();ok('den gamle har den gamle motoren',inni(FRA)&&!inni(TIL));start('--skjult');let s=await side();await vent(5e3);
   ok('oppstart med Windows slås på',await s.login(true)===true);ok('nøklene lagres i den gamle',await s.skriv('steamnokkel:',SN)!=='' &&await s.skriv('tornnokkel:',TN)!==''&&finnes(DIR+'\\steam.bin')&&finnes(DIR+'\\torn.bin'),fs.readdirSync(DIR));
   T.steam=[];const g=await s.les('steamtimer:'+ID);ok('Steam svarer den gamle med nøkkelen',T.steam.includes(SN),g);S.data=data();s.lukk();
   ps(`$w=New-Object -ComObject WScript.Shell;$l=$w.CreateShortcut('${DESK}\\Prove spill.lnk');$l.TargetPath='${EXE}';$l.Arguments='--spill=steam%3A1';$l.Save()`);if(finnes(DESK+'\\MAYA.lnk'))fs.rmSync(DESK+'\\MAYA.lnk');const L0=login(),startm=ps(`(New-Object -ComObject WScript.Shell).CreateShortcut('${STARTM}\\MAYA.lnk').TargetPath`),K0=[DIR+'\\steam.bin',DIR+'\\torn.bin'].map(f=>fs.readFileSync(f).toString('hex')).join();
@@ -49,7 +50,7 @@ async vanlig(){
   ok('en slettet snarvei kommer ikke tilbake',!finnes(DESK+'\\MAYA.lnk'));ok('snarveien i Start virker',startm===EXE&&finnes(STARTM+'\\MAYA.lnk'),startm);ok('snarveien til et spill er der, og peker på MAYA',ps(`$l=(New-Object -ComObject WScript.Shell).CreateShortcut('${DESK}\\Prove spill.lnk');$l.TargetPath+' '+$l.Arguments`)===EXE+' --spill=steam%3A1');
   ok('oppstart med Windows er som før',L0!==''&&login()===L0,[L0,login()]);await vent(4e4);ok('den hentede filen er slettet',!finnes(PROG+'\\motor.exe'));ok('det er tatt en kopi av tallene før byttet',finnes(DIR+`\\app\\data-for-skall-${TIL}.json`),fs.readdirSync(DIR+'\\app'));ok('den bytter ikke én gang til',T.hentet===1&&nyMotor()&&!klarNy());
   await avslutt();start('--skjult');s=await side();T.steam=[];const e=await s.les('steamtimer:'+ID);ok('Steam-nøkkelen kan leses etter byttet',T.steam.length===1&&T.steam[0]===SN,[T.steam,e]);T.torn=[];const to=await s.les('torn:');ok('Torn-nøkkelen kan leses etter byttet',T.torn.length>0&&T.torn.every(x=>x==='ApiKey '+TN),[T.torn,to]);
-  ok('filene med nøklene er ikke skrevet om',K0===[DIR+'\\steam.bin',DIR+'\\torn.bin'].map(f=>fs.readFileSync(f).toString('hex')).join());ok('siden sier at oppstart med Windows er på',await s.login('undefined')===true);ok('den nye MAYA kjører på den nye motoren',new RegExp('Electron/'+TIL.replace(/\./g,'\\.')).test(await s.kjor('navigator.userAgent'))||er(TIL));s.lukk();
+  ok('filene med nøklene er ikke skrevet om',K0===[DIR+'\\steam.bin',DIR+'\\torn.bin'].map(f=>fs.readFileSync(f).toString('hex')).join());ok('siden sier at oppstart med Windows er på',await s.login('undefined')===true);ok('den nye MAYA kjører på den nye motoren',inni(TIL)&&les(DIR+'\\skall-ok.txt').trim()===TIL,les(DIR+'\\skall-ok.txt'));s.lukk();
   // Samme fil, dobbeltklikket. Den skal be MAYA lagre og lukke, og legge seg over.
   let k=0;try{execFileSync(F+'/ny.exe',['/S'],{timeout:18e4})}catch(e){k=e.status||1}ok('samme fil virker som en vanlig installasjon mens MAYA er åpen',k===0&&nyMotor(),[k,mapper()]);ok('tallene er de samme etterpå',data()===S.data);
 },
