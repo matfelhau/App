@@ -60,7 +60,7 @@ function lmHandle(K,G,L,d,R,økt,spilt,minne,fi){
   const k=key(dayAt(d)),a=+from(k),l=+from(pluss(k,1))-a,nå=Date.now(),q=(g,n)=>K.get(g)?.at(-1-n)??BK.NY;let nr=minne?.nr||0;
   const mon=mandag(a),venter=nå>=utbKl(mon)&&myPaa(pluss(mon,-1))&&L.some(S=>S.ut!==mon);
   if(d||venter||nr<R.length&&a+R[nr][0]*l<=nå){
-    // Utbyttet kommer klokka åtte på mandag, og coins fra spilling samtidig som dine.
+    // Utbyttet kommer mandag klokka GM.UTBKL, og coins fra spilling samtidig som dine.
     const utb=()=>{if(myPaa(pluss(mon,-1)))for(const S of L)if(S.ut!==mon){S.ut=mon;utbAndre(K,S,mon,g=>q(g,d+1))}};
     const tid=!fi&&myPaa(k)?myTid(k,økt):null,faa=(S,c)=>{if(c>S.ink){S.c+=c-S.ink;S.ink=c}};if(!nr)for(const S of L)S.ink=0;
     const M=G.filter(g=>paaBors(K,g,d+1)),bane=new Map,tr=(g,n)=>paaBors(K,g,d+n)?n:0;
