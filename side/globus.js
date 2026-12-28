@@ -55,13 +55,13 @@ const klodeZoom=f=>klode?.zoom(f);
 // Samme landmasse og projeksjon som i Norge. Bare besøkte steder får grenser.
 let veKart,veUtsnitt;
 function veGlobus(c,t,pass){
-  if(!c.isConnected||playing())return;
+  if(!c.isConnected||veSpiller())return;
   if(!veKart){const G=KLODELIB(),d=JSON.parse(KLODEDATA).v;veKart={G,land:G.feature(d,d.objects.l)}}
   const {G,land}=veKart,x=c.getContext('2d'),r=t.r,sted=verdenEtappe(t),her=sted?G.geoInterpolate(sted.fra,sted.til)(sted.andel):r.km<=REISE?klSted(r.km):KLT.Oslo;
   const start=()=>({l:her[0]-6,b:her[1]+4,z:r.km<REISE?2.25:1}),s=veUtsnitt||start(),h=c.parentElement.querySelector('.vewp');
   let linje=[],rammer=[],venter=false;
   const tegn=()=>{
-    venter=false;if(!c.isConnected||document.hidden||playing())return;
+    venter=false;if(!c.isConnected||document.hidden||veSpiller())return;
     const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio,2),smal=W<=690;
     if(!W||!H)return;
     c.width=W*d;c.height=H*d;x.scale(d,d);
@@ -113,9 +113,9 @@ function veGlobus(c,t,pass){
   const be=()=>{if(!venter){venter=true;requestAnimationFrame(tegn)}};
   let fra;
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fra=[e.clientX,e.clientY,s.l,s.b]};
-  c.onpointermove=e=>{if(!fra||playing())return;s.l=fra[2]-(e.clientX-fra[0])*.22/s.z;s.b=fra[3]+(e.clientY-fra[1])*.22/s.z;veUtsnitt=s;be()};
+  c.onpointermove=e=>{if(!fra||veSpiller())return;s.l=fra[2]-(e.clientX-fra[0])*.22/s.z;s.b=fra[3]+(e.clientY-fra[1])*.22/s.z;veUtsnitt=s;be()};
   c.onlostpointercapture=()=>fra=null;
-  c.zoom=f=>{if(playing())return;if(f)s.z=Math.max(1,Math.min(4,s.z*f));else Object.assign(s,start());veUtsnitt=f?s:null;be()};
+  c.zoom=f=>{if(veSpiller())return;if(f)s.z=Math.max(1,Math.min(4,s.z*f));else Object.assign(s,start());veUtsnitt=f?s:null;be()};
   c.onkeydown=e=>{if(['+','-','Home'].includes(e.key)){e.preventDefault();c.zoom(e.key==='+'?1.3:e.key==='-'?1/1.3:0)}};
   tegn();
 }

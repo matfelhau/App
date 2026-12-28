@@ -1,6 +1,8 @@
 /* Reisen fra Lindesnes via North Cape og verden rundt. Ingen tegning.
    Kall verdenStart ved oppstart og datoskifte. Lag verdenGrunn når dagen eller historikken
    endres. verdenTall bruker den samme historikken ved spoling og nye målinger. */
+// Minecraft i eksempeldataene står alltid åpent. Bare et virkelig spill skal stanse reisen.
+const veSpiller=()=>!demo&&playing();
 const verdenDato=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&key(from(k))===k;
 function renskVerden(s){
   const v=s.norge?.verden;if(v===undefined)return;
@@ -15,7 +17,7 @@ function verdenVei(til,meter){
   return{V,m}
 }
 function verdenStart(idag=key(Date.now())){
-  if(playing()||!verdenDato(idag))return;
+  if(veSpiller()||!verdenDato(idag))return;
   const v=store.norge?.verden;
   if(v){
     // Klokken kan ha vært stilt for langt fram da reisen startet.
@@ -54,7 +56,7 @@ function verdenTid(k,d,skjult){
   return Math.min(360,min);
 }
 function verdenGrunn(idag=key(Date.now())){
-  if(playing()||!verdenDato(idag))return null;
+  if(veSpiller()||!verdenDato(idag))return null;
   const v=store.norge?.verden;if(!v)return null;
   const skjult=nSkjult(),meter=k=>verdenMus(k)+(verdenDato(k)&&k>=v.fra?10*verdenTid(k,store.days[k]||{},skjult):0);
   const {V,m}=verdenVei(idag,k=>k===idag?0:meter(k));
@@ -62,7 +64,7 @@ function verdenGrunn(idag=key(Date.now())){
   return{V,m,meter,idag,r};
 }
 function verdenTall(g,til=g?.idag){
-  if(!g||playing()||!verdenDato(til)||til>g.idag)return null;
+  if(!g||veSpiller()||!verdenDato(til)||til>g.idag)return null;
   const {V,idag}=g,m=til===idag?g.m+g.meter(idag):nPaa(V,til);
   // Også returen fra North Cape gir ankomster på dagen musa faktisk gikk.
   const r=nStilt(g.r,Math.min(m/10,g.r.P.at(-1)[1]));
@@ -77,7 +79,7 @@ function verdenTall(g,til=g?.idag){
 // Bruk indeksen, ikke navnet. Oslo er både et stopp i Norge og siste by.
 // Globusen kan sende fra og til rett til geoInterpolate, også over datolinjen.
 function verdenEtappe(t){
-  if(!t||playing()||t.r.km<REISE||!t.r.igjen)return null;
+  if(!t||veSpiller()||t.r.km<REISE||!t.r.igjen)return null;
   const {P,i,igjen}=t.r,j=i-(P.length-VERDENBYER.length);
   const a=VERDENBYER[j],b=VERDENBYER[j+1];
   return{fra:[a.l,a.b],til:[b.l,b.b],fly:b.fly,andel:1-igjen/b.km};
@@ -85,7 +87,7 @@ function verdenEtappe(t){
 // Første ankomst per sted, bare ved endrede data eller ny spoledato.
 // Gå gjennom dagene én gang selv når mange steder er nådd.
 function verdenPass(g,t){
-  if(!g||!t||!t.m||playing())return [];
+  if(!g||!t||!t.m||veSpiller())return [];
   const skjult=nSkjult(),sett=new Set,pass=[],spill=new Map;
   const mest=k=>{if(!spill.has(k))spill.set(k,verdenSpill(k,skjult));return spill.get(k)};
   let i=0,km=REISE;
