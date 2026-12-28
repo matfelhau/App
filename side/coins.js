@@ -77,14 +77,27 @@ function cnForsprang(A,B,navn){
 // Et spill du har skjult, nevnes ikke med navn, ikon eller bilde. Tiden og andelene teller som før. Listen lages én gang for hver tegning.
 let mkSkL=null;const mkSkjult=g=>{if(!mkSkL){mkSkL=skjulteNavn();queueMicrotask(()=>mkSkL=null)}return mkSkL.has(likt(g))||mkSkL.has(likt(navnEkte(g)))},mkVis=g=>mkSkjult(g)?'Hidden game':vis(g),mkIko=g=>mkSkjult(g)?`<span class="app cnfi">${ic('eye-off')}</span>`:ico(g),mkName=g=>mkSkjult(g)?`<div class="n">${mkIko(g)}<b class="el">Hidden game</b></div>`:name(g);
 const cnNavn=g=>inEr(g)?inNavn(inFinn(g)):fnEr(g)?fnFinn(g)?.n||'Fund':mkVis(g),cnIko=g=>inEr(g)?`<span class="app cnfi" style="color:${inFarge(inFinn(g)||{})}">${ic('layers')}</span>`:fnEr(g)?`<span class="app cnfi" style="color:${fsFarge(g)}">${ic('layers')}</span>`:mkIko(g);
+/* ---------- Det du har ---------- */
+// Coins du kan bruke nå, det andelene er verdt, og summen. g er det du ville tjent på å selge alt nå. Andeler fra utbytte har ikke kostet noe. f er det Company teller med.
+function cnHar(K){
+  const S=new Map;for(const h of handler()){const[,g,n,p]=h;if(!n)continue;const o=S.get(g)||{n:0,k:0};if(n>0){o.n+=n;if(!utbRad(h))o.k+=n*p}else{o.k*=Math.max(0,1+n/o.n);o.n+=n}if(o.n<1e-6)S.delete(g);else S.set(g,o)}
+  const L=[...S.keys()].map(g=>[eier(g)*naa(K,g),S.get(g).k]),f=fiVerdi(K),a=add(L.map(x=>x[0]));return{u:Math.max(0,ubrukt()),a,g:a-add(L.map(x=>x[1])),n:L.length,f,alt:verdi(K)};
+}
+// Boksen i midten er resten av summen, så de to første alltid blir den tredje.
+// De samme tre boksene for deg og for de andre: To spend, In shares og In all.
+const cnUsolgt=o=>o.n?Math.abs(o.g)<.5?'Worth what they cost':`<span class="${fkl(o.g)}">${fmynt(o.g)}</span> if sold now`:o.tom,
+  cnBokser=(o,bruk,merke,dag)=>[['coins','bl','To spend',mtal(Math.floor(o.u+1e-6)),'',bruk],['layers','li',o.f>0?'In shares and Company':'In shares',mtal(Math.max(0,Math.round(o.alt)-Math.floor(o.u+1e-6))),'',cnUsolgt(o)],['trending-up','gr','In all',mtal(o.alt),o.alt<1e4&&Math.round((o.alt/COINS-1)*100)?delta(o.alt,COINS).replace('<span',`<span data-tip="Since the start with ${nf(COINS)} coins"`):'',`${merke}<span class="${fkl(dag)}">${Math.abs(dag)<.5?'0':fmynt(dag)}</span> today`]];
 // «2 games, 1 program and 1 fund»
 function cnHva(L){const D=[['game',g=>catOf(g)==='Spill'],['program',g=>!fnEr(g)&&!inEr(g)&&catOf(g)!=='Spill'],['fund',g=>fnEr(g)||inEr(g)]].map(([t,f])=>{const n=L.filter(f).length;return n?fl(n,t):''}).filter(Boolean);return D.length>1?`${D.slice(0,-1).join(', ')} and ${D.at(-1)}`:D[0]||''}
+// Andelene i ett spill som kort i vifte. Mer er en linje til under det de er verdt.
+function cnKort(K,g,n,mer=''){
+  const plass=($('main').clientWidth||900)<620?6:12,ind=inEr(g),v=ind?1:Math.max(1,Math.min(Math.floor(n),plass)),skj=!ind&&!fnEr(g)&&mkSkjult(g),x=fnEr(g)||ind||skj?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):skj?`<span class="bi uten" style="--t:var(--mut)">${ic('eye-off')}</span>`:`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):fsFarge(g)}">${ic('layers')}</span>`;
+  return`<button class="cna" data-do="${x||skj?'maksje':'invelg'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${mtFl(n*naa(K,g))}</span>${mer}</span></button>`;
+}
 function cnAndeler(K){
-  const L=[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0).sort((a,b)=>b[1]*naa(K,b[0])-a[1]*naa(K,a[0])),sum=add(L.map(([g,n])=>n*naa(K,g))),plass=($('main').clientWidth||900)<620?6:12;
+  const L=[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0).sort((a,b)=>b[1]*naa(K,b[0])-a[1]*naa(K,a[0]));
   if(!L.length)return hdr('What you own','')+tomSide('layers','No shares yet','Buy a game, and its cards land here.',`<button class="bt bk" data-do="mvis" data-id="t">See the prices</button>`);
-  return hdr('What you own',`${mtFl(sum)} in ${cnHva(L.map(x=>x[0]))}`)+L.map(([g,n])=>{
-    const ind=inEr(g),v=ind?1:Math.max(1,Math.min(Math.floor(n),plass)),skj=!ind&&!fnEr(g)&&mkSkjult(g),x=fnEr(g)||ind||skj?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):skj?`<span class="bi uten" style="--t:var(--mut)">${ic('eye-off')}</span>`:`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):fsFarge(g)}">${ic('layers')}</span>`;
-    return`<button class="cna" data-do="${x||skj?'maksje':'invelg'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${mtFl(n*naa(K,g))}</span></span></button>`}).join('');
+  return hdr('What you own',cnHva(L.map(x=>x[0])))+L.map(([g,n])=>cnKort(K,g,n)).join('');
 }
 function cnHandler(K){
   const H0=handler(),H=utbHandler(),R=[...new Set(H.map(h=>h[1]))].map(g=>{const h=H.filter(x=>x[1]===g),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),ub=H0.filter(x=>x[1]===g&&utbRad(x)),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),mer=add(ub.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk+mer-ns;return{g,kj:ut/nk,hva:e>1e-6?`worth ${ett(naa(K,g))}`:`sold at ${ett(inn/ns)}`,r:inn+add(ub.map(x=>x[2]?0:x[3]))+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
@@ -100,7 +113,7 @@ function cnKamp(K,m,M,V){
   const hvorfor=!leder?'You have the same number of coins.':W&&W.d>=1?cnHvorfor(cnNavn(W.g),W.d,gev(W.g,s<0),gev(W.g,s>0),s>0):`${s>0?'MAYA has':'You have'} lost less.`;
   return hdr('You against MAYA',`${igjen>0?`${fl(igjen,'day')} left. Richest on ${fmt(from(m.slutt),{day:'numeric',month:'long'})} wins`:'Ends tonight. The richest wins'}`)+
     `<div class="cnv"><div><span class="m">You</span><b>${nf(du)}</b></div><span class="m">against</span><div><span class="m">MAYA</span><b>${nf(ma)}</b></div></div><div class="now cnr">${ic(CNMOT[m.mot][1])}<div><b>${CNMOT[m.mot][0]}</b><span class="m">${cnRegel(m.mot)}</span></div></div>`+
-    `<table class="cnd"><thead><tr><th>Shares</th><th>You</th><th>MAYA</th></tr></thead><tbody>${E.map(g=>`<tr><td>${fnEr(g)?`<span class="vg1">${cnIko(g)}<b class="el">${esc(cnNavn(g))}</b></span>`:mkName(g)}</td><td>${eier(g)?inTall(eier(g)).replace(/\.0+$/,''):'–'}</td><td>${M.E.get(g)||'–'}</td></tr>`).join('')}<tr><td class="m">Not used</td><td>${nf(Math.max(0,ubrukt()))}</td><td>${nf(Math.max(0,M.c))}</td></tr></tbody></table>`+
+    `<table class="cnd"><thead><tr><th>Shares</th><th>You</th><th>MAYA</th></tr></thead><tbody>${E.map(g=>`<tr><td>${fnEr(g)?`<span class="vg1">${cnIko(g)}<b class="el">${esc(cnNavn(g))}</b></span>`:mkName(g)}</td><td>${eier(g)?inTall(eier(g)).replace(/\.0+$/,''):'–'}</td><td>${M.E.get(g)||'–'}</td></tr>`).join('')}<tr><td class="m">To spend</td><td>${nf(Math.max(0,ubrukt()))}</td><td>${nf(Math.max(0,M.c))}</td></tr></tbody></table>`+
     `<p class="cnh"><b>${leder?`Why ${leder==='You'?'you lead':'MAYA leads'}`:'Even'}</b><span class="m">${hvorfor}${sist?` MAYA last ${sist.n>0?'bought':'sold'} ${fl(Math.abs(sist.n),'share')} of ${esc(mkVis(sist.g))} ${(d=>d===0?'today':d===1?'yesterday':'on '+near(d))(-until(key(sist.t)))}.`:' MAYA hasn’t bought anything yet.'}</span></p><button class="bt" data-do="cnslutt">End the match</button>`;
 }
 function cnMotDel(K,V,B,M,niv){
