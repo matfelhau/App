@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.134.0",
+  "d": "2026-12-28T20:42Z",
+  "n": [
+   "Pick a song in MAYA, and Spotify stays in the background"
+  ],
+  "r": [
+   "Songs that MAYA said weren’t on Spotify are found, such as the ones on newer albums",
+   "Songs on the page are looked up faster, so they start sooner when you press them"
+  ]
+ },
+ {
   "v": "0.132.0",
   "d": "2026-12-28T20:12Z",
   "n": [],
