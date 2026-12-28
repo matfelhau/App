@@ -16,20 +16,21 @@ function lySett(m,nå=Date.now()){
   if(q&&L0&&q.i===i&&p>=q.p-3&&gikk<36e2){legg(Math.min(p-q.p,gikk+2));lySist={...q,p,t:nå};return}
   // En ny sang: den forrige fikk spille til den nye begynte.
   if(q&&gikk<=60)legg(Math.min(gikk-p,(S[q.i]?.[2]||1/0)-q.p));
+  if(q&&q.i!==i&&gikk<=60)laHopp(q.k,q.i,q.p+Math.max(0,gikk-p),S[q.i]?.[2]);
   const k=key(nå),d=day(nå),L=d.ly||=[],n=Math.round((nå-+from(k))/1e3);
   // MAYA ble startet på nytt midt i sangen: fortsett på den samme avspillingen.
   if(!q&&L.length&&L.at(-3)===i&&p>=L.at(-1)-5&&n-L.at(-2)-L.at(-1)<600){lySist={k,n:L.length-3,i,p,t:nå};return}
   // Er det lenge siden forrige måling, vet vi bare at den spiller nå. Plassen i sangen kan være fra før pausen.
-  if(L.length>=LYDAG*3)return;const h=Math.round(Math.min(p,gikk<=60?gikk:15));L.push(i,Math.max(0,n-h),h);lySist={k,n:L.length-3,i,p,t:nå};dirty=true;
+  if(L.length>=LYDAG*3)return;const h=Math.round(Math.min(p,gikk<=60?gikk:15));L.push(i,Math.max(0,n-h),h);laTilfeldig(k,ap);lySist={k,n:L.length-3,i,p,t:nå};dirty=true;
 }
-function lyTom(s){delete s.lytt;delete s.sjanger;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
+function lyTom(s){laMusSlett(s);delete s.lytt;delete s.sjanger;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
 // Sletter du tiden til én musikkapp, går bare det den spilte. Raden tømmes og blir stående, for numrene regnes aldri om. Sangene i øktene sier ikke hvilken app de kom fra, så det slås opp her. Står de ikke her, er de fra den gangen bare Spotify ble husket.
 function musSlett(s,N){
   const A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n));if(!A.length)return;if(s===store)lySist=moSist=null;
   const S=Array.isArray(s.lytt)?s.lytt:[],vk=x=>x[0]+'\n'+x[1],ut=x=>A.includes(lyAppen({ap:x[4]})),app=S.filter(x=>x?.[0]).reduce((M,x)=>M.set(vk(x),(M.get(vk(x))??true)&&ut(x)),new Map),bort=i=>!S[i]?.[0]||ut(S[i]);
   if(!S.some((x,i)=>!bort(i)))lyTom(s);else{
     for(const k in s.days||{}){const L=s.days[k]?.ly;if(!Array.isArray(L))continue;const M=[];for(let i=0;i+2<L.length;i+=3)if(!bort(L[i]))M.push(L[i],L[i+1],L[i+2]);if(M.length)s.days[k].ly=M;else delete s.days[k].ly}
-    s.lytt=S.map((x,i)=>bort(i)?['','',0,'']:x);const igjen=new Set(s.lytt.map(x=>sjNokkel(x[1])));for(const a in s.sjanger||{})if(!igjen.has(a))delete s.sjanger[a]}
+    laMusSlett(s,bort);s.lytt=S.map((x,i)=>bort(i)?['','',0,'']:x);const igjen=new Set(s.lytt.map(x=>sjNokkel(x[1])));for(const a in s.sjanger||{})if(!igjen.has(a))delete s.sjanger[a]}
   // Sanger på økter fra før 0.96 har ikke appen. Er den samme sangen spilt i flere apper, vet vi ikke hvilken det var, og da blir den stående.
   const G=Array.isArray(s.sanger)?s.sanger:[],vekk=G.map(x=>!x||(x[4]?A.includes(x[4]):app.get(vk(x))??A.includes('Spotify')));if(!vekk.includes(false))return moTom(s);if(!vekk.includes(true))return;
   for(const x of s.sess||[])if(Array.isArray(x?.mu)){const M=[];for(let i=0;i+1<x.mu.length;i+=2)if(vekk[x.mu[i]]===false)M.push(x.mu[i],x.mu[i+1]);if(M.length)x.mu=M;else delete x.mu}
@@ -60,5 +61,5 @@ function lyBryter(paa){
   else say(paa?'MAYA remembers your music from now on.':'No more music is remembered.');
 }
 const LYDO={lypaa:()=>lyBryter(true),lyslett:()=>{
-  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,d.ly]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);artGlem();lyTom(store);moTom(store);lySist=null;moSist=null;const klipp=oqSangBort();
-  undone=()=>{store.lytt=S;if(J)store.sjanger=J;store.sanger=G;for(const[k,m]of D)if(store.days[k])store.days[k].ly=m;for(const[x,m]of M)x.mu=m;klipp()};save();draw();say('Your music history is deleted.',true)}};
+  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,{ly:d.ly,...(d.hs?{hs:{...d.hs}}:{}),...(d.tf?{tf:d.tf}:{})}]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);artGlem();lyTom(store);moTom(store);lySist=null;moSist=null;const klipp=oqSangBort();
+  undone=()=>{store.lytt=S;if(J)store.sjanger=J;store.sanger=G;for(const[k,m]of D)if(store.days[k])Object.assign(store.days[k],m);for(const[x,m]of M)x.mu=m;klipp()};save();draw();say('Your music history is deleted.',true)}};
