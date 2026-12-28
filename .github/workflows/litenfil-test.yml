@@ -1,18 +1,18 @@
-name: Prøv minuttlagringen på Windows
-# #68: MAYA drept på hvert steg av lagringen, låste filer, og en eldre utgave som åpner etterpå. Koden hentes fra grenen til Codex.
+name: Prøv minuttlagringen og kopiene på Windows
+# #138: kontrollen av sikkerhetskopiene, også i en pakket MAYA. #68: MAYA drept på hvert steg av lagringen, låste filer, og en eldre utgave som åpner etterpå. Koden hentes fra grenen til Codex.
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/litenfil-app-test.js', '.github/workflows/litenfil-test.yml']
+    paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', '.github/workflows/litenfil-test.yml']
 permissions: { contents: read }
 env:
-  NY: 32b9ded7
+  NY: 946ffce2
   GAMMEL: 38f0b745
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, eldre] } }
+    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, eldre, kopi-runde, kopi-drept, kopi-laast, kopi-pakket] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -25,9 +25,6 @@ jobs:
           export ALTMULIG_NOKKEL="$PWD/nokkel"
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" ny && cp -r ny gml
           git -C ny checkout -q $NY; git -C gml checkout -q $GAMMEL
-          # I 32b9ded7 falt denne linjen ut da målingen ble flettet inn. Meldt til Codex.
-          grep -q "save('minutt')" ny/side/maling.js || sed -i "s/()=>{if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save()}/()=>{if((dirty||litenFinnes\&\&litenFrist(Date.now()))\&\&Math.abs(Date.now()-lastSave)>55e3)save('minutt')}/" ny/side/maling.js
-          grep -q "save('minutt')" ny/side/maling.js
           for d in ny gml; do (cd $d/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js); done
           cd p/program && npm i --no-save playwright@1.56.1
       # Spillet klikker på sitt eget vindu, ellers regner Windows maskinen som forlatt, og MAYA teller ingen minutter.
@@ -47,4 +44,11 @@ jobs:
           }
           "@
           Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition $k
-      - run: node p/program/litenfil-app-test.js ny/program gml/program ${{ matrix.del }}
+      - if: ${{ !startsWith(matrix.del, 'kopi') }}
+        run: node p/program/litenfil-app-test.js ny/program gml/program ${{ matrix.del }}
+      - if: ${{ startsWith(matrix.del, 'kopi') && matrix.del != 'kopi-pakket' }}
+        shell: bash
+        run: del=${{ matrix.del }}; node p/program/kopisjekk-app-test.js ny/program "${del#kopi-}"
+      - if: matrix.del == 'kopi-pakket'
+        shell: bash
+        run: (cd ny/program && npx electron-builder --win dir --publish never) && node p/program/kopisjekk-app-test.js "ny/program/ut/win-unpacked/Alt mulig.exe" runde

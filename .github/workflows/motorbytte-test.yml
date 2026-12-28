@@ -7,7 +7,7 @@ on:
 permissions: { contents: read }
 env:
   GAMMEL: 07690cd0
-  NY: 7284b066
+  NY: edcfd126
   FRA: 45.8.1
   TIL: 45.8.2
 jobs:

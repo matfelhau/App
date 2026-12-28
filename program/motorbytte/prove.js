@@ -34,6 +34,8 @@ const klarNy=()=>finnes(APP+'.ny\\klar.txt');
 async function helt(n,v,o={}){const g=await til(()=>hoved(),o.s||60,1e3);ok(`${n}: MAYA går igjen av seg selv`,g,mapper());if(!g){start('--skjult');await til(()=>hoved(),30)}ok(`${n}: motoren er ${v}`,er(v),motor());ok(`${n}: tallene er de samme`,await til(()=>data()===S.data,20),data());
   if(!o.rot){ok(`${n}: ingenting ligger igjen`,await til(()=>!runonce()&&mapper().every(x=>x==='alt-mulig'||x==='alt-mulig.ny'&&v===FRA),60,1e3),[mapper(),runonce()])}}
 const frem=async(del=1)=>{start('--skjult');const s=await side();await til(()=>data(),20);S.data=data();s.sjekk();return s};
+// Et forsøk som ikke gikk, prøves igjen dagen etter.
+const nesteDag=async()=>{await avslutt();const st=state();if(st.skallBytte)st.skallBytte.t-=864e5+6e4;if(st.skallForsøk)st.skallForsøk-=864e5+6e4;fs.writeFileSync(PROG+'\\state.json',JSON.stringify(st));start('--skjult');const s=await side();await til(()=>data(),20);s.sjekk();s.lukk()};
 const D={
 async vanlig(){
   await gammel();ok('den gamle har den gamle motoren',inni(FRA)&&!inni(TIL));start('--skjult');let s=await side();await vent(5e3);
@@ -72,7 +74,7 @@ async spill(){
   const sett=s=>til(async()=>await s.kjor(`/Counter-Strike 2/.test(document.body.innerText)`)===true,60,1e3);
   T.melding=F+'/ny.json';const nå=async s=>JSON.stringify([/cs2/.test(execFileSync('tasklist.exe',{encoding:'utf8'})),await s.kjor(`document.body.innerText.match(/.{0,40}Counter-Strike 2.{0,60}/s)?.[0]||''`),await s.les('synlig:')]);
   await gammel('ny.json');let p=spill();let s=await frem();ok('siden ser spillet',await sett(s));await s.sjekk();await vent(6e4);ok('spill åpent: ingenting hentes',T.hentet===0,T);stopp(p);await vent(3e4);si('30 s etter spillet: '+await nå(s));ok('når spillet er lukket, hentes den av seg selv',await til(()=>T.hentet,1080,1e3),T);ok('og byttet kommer',await til(nyMotor,240),mapper());await helt('etter et spill',TIL);s.lukk();
-  await gammel('ny.json');T.hastighet=4e6;s=await frem();await til(()=>T.hentet,60);p=spill();ok('et spill starter under henting: filen legges bort',await til(()=>T.hentet&&!T.ferdig&&fs.existsSync(PROG)&&!finnes(PROG+'\\motor.exe.tmp'),60)&&!finnes(PROG+'\\motor.exe'),[T,fs.readdirSync(PROG)]);await vent(5e3);ok('MAYA går videre',!!hoved()&&er(FRA));stopp(p);s.lukk();
+  await gammel('ny.json');T.hastighet=4e6;s=await frem();await til(()=>T.hentet,60);p=spill();ok('et spill starter under henting: filen legges bort',await til(()=>T.hentet&&!T.ferdig&&fs.existsSync(PROG)&&!finnes(PROG+'\\motor.exe.tmp'),60)&&!finnes(PROG+'\\motor.exe'),[T,fs.readdirSync(PROG)]);await vent(5e3);ok('MAYA går videre',!!hoved()&&er(FRA));ok('spillet bruker ikke opp dagens forsøk',await til(()=>!state().skallForsøk,10),state());stopp(p);s.lukk();
   await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);s.sjekk();ok('klar til bytte',await til(klarNy,240));await vent(5e3);p=spill();await sett(s);await s.skriv('gjem:','');s.bruk();await vent(75e3);ok('et spill starter før byttet: MAYA venter',er(FRA)&&!!hoved()&&!runonce(),[mapper(),runonce()]);stopp(p);await vent(3e4);si('30 s etter spillet: '+(er(FRA)?await nå(s):'byttet'));ok('og bytter når spillet er lukket',await til(nyMotor,900,1e3),[mapper(),state()]);await helt('etter å ha ventet',TIL);s.lukk();
 },
 async disk(){
@@ -87,21 +89,21 @@ async laast(){
   const hold=f=>new Promise((ja,nei)=>{const c=spawn('powershell.exe',['-NoProfile','-Command',`$f=[IO.File]::Open('${f}','Open','Read','None');'holder';Start-Sleep 3600`]);c.stdout.once('data',()=>ja(()=>c.kill()));c.on('exit',()=>nei(Error('fikk ikke låst '+f)))}),klar=async()=>{await gammel('ny.json');start();const s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);s.sjekk();if(!await til(klarNy,240))throw Error('ikke klar');await vent(5e3);return s};
   let s=await klar(),slipp=await hold(APP+'\\LICENSES.chromium.html'),id=hoved().id;s.bruk();await til(()=>hoved()&&hoved().id!==id,120,1e3);await helt('en fil i MAYA er låst',FRA);s.lukk();
   // Vinduet er lukket og filen fortsatt låst. MAYA skal ikke starte på nytt om og om igjen.
-  await avslutt();start('--skjult');await til(()=>hoved(),30);const sett=new Set;const t0=Date.now();while(Date.now()-t0<48e4){const h=hoved();if(h)sett.add(h.id);await vent(1500)}ok('MAYA prøver ikke igjen og igjen mens filen er låst',sett.size<=2,`${sett.size-1} omstarter på 8 minutter`);slipp();ok('byttet kommer når filen er ledig, senest dagen etter',!state().skallFeil?.includes(TIL),state());
+  await avslutt();start('--skjult');await til(()=>hoved(),30);const sett=new Set;const t0=Date.now();while(Date.now()-t0<48e4){const h=hoved();if(h)sett.add(h.id);await vent(1500)}ok('MAYA prøver ikke igjen og igjen mens filen er låst',sett.size<=2,`${sett.size-1} omstarter på 8 minutter`);slipp();ok('motoren er ikke valgt bort',!state().skallFeil?.includes(TIL),state());await nesteDag();ok('byttet kommer dagen etter, når filen er ledig',await til(nyMotor,300,1e3),[mapper(),state()]);await helt('dagen etter en låst fil',TIL);
   s=await klar();slipp=await hold(APP+'.ny\\LICENSES.chromium.html');id=hoved().id;s.bruk();await til(()=>hoved()&&hoved().id!==id,120,1e3);await helt('antivirus holder en fil i den nye mappen',FRA);await vent(4e4);slipp();ok('en låst fil gjør ikke at denne motoren blir valgt bort for alltid',!finnes(DIR+'\\skall-feil.txt')&&!state().skallFeil?.includes(TIL),[les(DIR+'\\skall-feil.txt'),state()]);s.lukk();
   s=await klar();fs.rmSync(APP+'.ny\\ffmpeg.dll');s.bruk();await til(()=>!hoved(),40,500);await helt('antivirus har fjernet en fil fra den nye mappen',FRA);s.lukk();
 },
 async strom(){
-  const punkter={pakk:'mens filene pakkes ut',varslet:'rett før den gamle mappen flyttes',mellom:'mellom de to navnebyttene',kontroll:'før den nye er godkjent',rydder:'mens det ryddes'};
+  const punkter={pakk:'mens filene pakkes ut',varslet:'rett før den gamle mappen flyttes',mellom:'mellom de to navnebyttene',ny:'rett etter det andre navnebyttet',kontroll:'før den nye er godkjent',reserve:'når den gamle er lagt til side',rydder:'mens det ryddes',flyttet:'mens den gamle skal tilbake',tilbake:'når den gamle er tilbake'};
   for(const[p,tekst]of Object.entries(punkter)){
-    await gammel('punkt.json','punkt.exe');fs.writeFileSync(`${APP}.vent-${p}`,'');const s=await frem();ok(`når ${p}`,await til(()=>finnes(`${APP}.stopp-${p}`),400,100),[mapper(),state()]);
+    const vond=p==='flyttet'||p==='tilbake';await gammel(vond?'starterikke.json':'punkt.json',vond?'starterikke.exe':'punkt.exe');fs.writeFileSync(`${APP}.vent-${p}`,'');const s=await frem();ok(`når ${p}`,await til(()=>finnes(`${APP}.stopp-${p}`),400,100),[mapper(),state()]);
     // Strømmen går: installasjonen og MAYA forsvinner i samme øyeblikk. Så logger Windows på og kjører det som står i RunOnce. Navnet begynner med !, så Windows sletter det først når kommandoen er ferdig.
     drep();await vent(1500);drep();fs.rmSync(`${APP}.vent-${p}`,{force:true});fs.rmSync(`${APP}.stopp-${p}`,{recursive:true,force:true});const R=runonce();si(`${p}: ${mapper().join(', ')} | RunOnce ${R?'står':'står ikke'}`);
     if(R){const m=/^"([^"]+)"\s*(.*)$/.exec(R);ok(`strømmen går ${tekst}: reparasjonen finnes`,!!m&&finnes(m[1]),R);const c=spawn(m[1],m[2].split(' ').filter(Boolean),{cwd:LA,stdio:'ignore'});await Promise.race([new Promise(r=>c.on('exit',r)),vent(15e4)]);await vent(1e3);ps(`Remove-ItemProperty '${RUN}' -Name '!MAYA-rett' -ErrorAction SilentlyContinue`)}
     else start('--skjult');
     await helt(`strømmen går ${tekst}`,er(TIL)?TIL:FRA,{s:40});ok(`${p}: MAYA kommer helt opp`,await til(async()=>{await avslutt();start('--skjult');const q=await side();const v=await til(async()=>await q.kjor(OPPE)===true,40,1e3);q.lukk();return v},90),state());
     ok(`strømmen går ${tekst}: motoren blir ikke valgt bort for alltid`,!state().skallFeil?.includes(TIL)&&!finnes(DIR+'\\skall-feil.txt'),state());
-    if(er(FRA)){const q=await side();q.sjekk();q.lukk();fs.rmSync(`${APP}.vent-${p}`,{force:true});ok(`${p}: byttet blir gjort etterpå`,state().skallFeil?.includes(TIL)||await til(nyMotor,420,1e3),[mapper(),state()]);await til(()=>!runonce(),60)}
+    if(er(FRA)&&!vond){fs.rmSync(`${APP}.vent-${p}`,{force:true});await nesteDag();ok(`${p}: byttet blir gjort etterpå`,state().skallFeil?.includes(TIL)||await til(nyMotor,420,1e3),[mapper(),state()]);await til(()=>!runonce(),60)}
   }
 },
 async svikt(){

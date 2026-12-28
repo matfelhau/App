@@ -25,7 +25,7 @@ p=bytt(p,'  Delete "${DATA}\\skall-ok.txt"\n  IfFileExists','  !insertmacro punk
 p=bytt(p,'rydd:\n','rydd:\n  !insertmacro punkt rydder\n');
 fs.writeFileSync(n+'/punkt.nsi',p);nsis(n,'punkt.exe','punkt.nsi');
 // To motorer som ikke virker: én som ikke starter, og én som starter uten å vise noe.
-const W=n+'/ut/win-unpacked',dll=W+'/ffmpeg.dll',D=fs.readFileSync(dll);fs.writeFileSync(dll,'ikke en dll');nsis(n,'starterikke.exe');fs.writeFileSync(dll,D);
+const W=n+'/ut/win-unpacked',dll=W+'/ffmpeg.dll',D=fs.readFileSync(dll);fs.writeFileSync(dll,'ikke en dll');nsis(n,'starterikke.exe','punkt.nsi');fs.writeFileSync(dll,D);
 const asar=W+'/resources/app.asar',tmp=path.join(process.env.RUNNER_TEMP,'tom');fs.mkdirSync(tmp+'/src',{recursive:true});fs.writeFileSync(tmp+'/package.json','{"name":"alt-mulig","version":"0.0.1","main":"src/main.js"}');fs.writeFileSync(tmp+'/src/main.js','setInterval(()=>{},1e3)');fs.rmSync(asar);sh(`npx asar pack "${tmp}" "${asar}"`,n);nsis(n,'taus.exe');
 // Den signerte oppdateringen for hver av dem. Bare denne sier hva MAYA skal hente.
 const sum=f=>{const b=fs.readFileSync(path.join(UT,f));return{byte:b.length,sha256:crypto.createHash('sha256').update(b).digest('hex')}};
