@@ -33,7 +33,16 @@ function aiTaTelling(o){
       if(d&&!has(d.ak||{},x.id)){const etter=store.days[pluss(n,1)]?.ak?.[x.id];if(!etter||!r[0].length||store.fra&&n<key(store.fra)||!aiFraLogg(d,x.id,r[0],n))continue;(d.ak||={})[x.id]=[x.id[0],etter[1],r[5],r[6]];endret=true}
       if(!d?.ak)continue}
     else if(!ny){d=F?.d?.[n];if(!d?.ak||!has(d.ak,x.id))continue}
-    else{if(!r[0].length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),r[5],r[6]];d.akt[x.id]=r[0]}
+    else{
+      // Ved ny innlesing etter midnatt kan også selve slettedagen ha blitt en gammel dag.
+      let L=r[0],start=r[5];
+      if(slettD&&n===key(slettD)){
+        const natt=new Date(slettD).setHours(0,0,0,0),fra=Math.ceil((slettD-natt)/1e3),etter=[];
+        for(let i=0;i<L.length;i+=2)if(L[i+1]>fra)etter.push(Math.max(fra,L[i]),L[i+1]);
+        if(r[6]<=slettD||!etter.length)continue;
+        L=etter;start=Math.max(slettD,start);endret=true;
+      }
+      if(!L.length)continue;const G=(store.aifor||={til,d:{}}).d;d=G[n]||={ak:{},akt:{},ax:{}};d.ak[x.id]=[x.id[0],String(x.w||'').slice(0,200),start,r[6]];d.akt[x.id]=L}
     const g=d.ax?.[x.id];if(g&&x.kuttet&&g[0]>=ax[0])continue;if(JSON.stringify(g)!==JSON.stringify(ax)){if(!slettD||n!==key(slettD)){(d.ax||={})[x.id]=ax;endret=true}}
     if(aj&&(!slettD||n!==key(slettD))&&JSON.stringify(d.aj?.[x.id])!==JSON.stringify(aj)){(d.aj||={})[x.id]=aj;endret=true}if(n>=til&&aiFraLogg(d,x.id,r[0],n))endret=true}}
   return endret;
@@ -58,4 +67,4 @@ function aiForRens(s){
   if(s.ailest!==undefined&&!(Number.isSafeInteger(s.ailest)&&s.ailest>0))delete s.ailest;const F=s.aifor;if(F===undefined)return;if(!loggObj(F)||!/^\d{4}-\d\d-\d\d$/.test(F.til)||!loggObj(F.d)){delete s.aifor;return}
   for(const n in F.d){const d=F.d[n];if(!/^\d{4}-\d\d-\d\d$/.test(n)||!loggObj(d)||!loggObj(d.ak)||!loggObj(d.akt)){delete F.d[n];continue}if(!loggObj(d.ax))d.ax={};ax(d.ax);for(const id in d.ak){const a=d.ak[id],t=d.akt[id];if(!/^[cx]$/.test(a?.[0])||typeof a[1]!=='string'||!(a[2]>0)||!(a[3]>0)||!Array.isArray(t)||t.length%2||!t.every(v=>Number.isFinite(v)&&v>=0)){delete d.ak[id];delete d.akt[id];delete d.ax[id];if(d.aj)delete d.aj[id]}}}
 }
-const aiForSlett=(s,t)=>{if(t==='x')delete s.aiunder;s.aislett={...s.aislett,[t]:Date.now()};for(const D of[s.days,s.aifor?.d])for(const d of Object.values(D||{}))for(const f of['ak','akt','ax','aj'])for(const id in d?.[f]||{})if(id[0]===t)delete d[f][id]};
+const aiForSlett=(s,t)=>{if(t==='x')delete s.aiunder;s.aislett={...s.aislett,[t]:Date.now()};for(const D of[s.days,s.aifor?.d])for(const d of Object.values(D||{})){if(Array.isArray(d?.ai))d.ai=d.ai.filter(id=>id?.[0]!==t);for(const f of['ak','akt','ax','aj'])for(const id in d?.[f]||{})if(id[0]===t)delete d[f][id]}if(s===store)ais=ais.filter(x=>x.a!==t)};
