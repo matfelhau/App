@@ -23,7 +23,7 @@ const laHak=(x,k,nokkel,på)=>{const H=x[k==='d'?'hd':'hu']||={};H[nokkel]=på?1
 // Det som er lest fra opptakene. En dag du har svart på selv, endres aldri.
 function laLest(H){
   if(!loaded||demo)return;for(const h of H){
-    const k=h.type==='dailies'?'hd':h.type==='ukesboss'&&h.igjen===0?'hu':'';if(!k||!h.bevis||typeof h.spill!=='string'||catOf(h.spill)===HIDE)continue;
+    const k=h.type==='dailies'?'hd':h.type==='ukesboss'&&h.igjen===0?'hu':'';if(!k||!h.bevis||typeof h.spill!=='string'||laVenter(h.spill)||catOf(h.spill)===HIDE)continue;
     let x=gqL().find(x=>likt(x.n)===likt(h.spill));if(x?.nei?.includes(h.nokkel))continue;const I=gqValg(h.spill,x);if(k==='hu'&&I.uk===null)continue;
     const d=k==='hd'?gqDag(I.nt,h.kl):gqUke(I.nt,I.uk,h.kl);if(x?.[k]&&has(x[k],d))continue;
     if(!x)(store.gacha||=[]).push(x={n:h.spill});(x[k]||={})[d]=2;dirty=true}
@@ -36,7 +36,7 @@ function laGachaRens(x){
 }
 // To navn blir ett spill: y blir stående. Det du haket av selv, går foran det som er lest.
 function laGachaFlytt(x,y){
-  for(const k of['hd','hu'])for(const d in x[k]||{}){const H=y[k]||={},a=x[k][d],b=H[d];H[d]=b===undefined?a:b===1||a===1?1:Math.max(a,b)}
+  for(const k of['hd','hu'])for(const d in x[k]||{}){const H=y[k]||={},a=x[k][d],b=H[d];H[d]=b===undefined?a:b===1||a===1?1:Math.min(a,b)}
   if(x.he)y.he=[...x.he,...(y.he||[])].sort((a,b)=>a[0]-b[0]);const har=new Set((y.ev||[]).map(e=>e[0])),E=(x.ev||[]).filter(e=>!har.has(e[0]));if(E.length)y.ev=[...(y.ev||[]),...E];
 }
 /* ---------- Sletting og rens ---------- */
@@ -45,8 +45,10 @@ function laSlett(s,N){
   for(const[n,a]of[['Claude','c|'],['ChatGPT','x|']])if(N.includes(n))for(const d of Object.values(s.days||{}))if(d?.sv){for(const k in d.sv)if(k.startsWith(a))delete d.sv[k];if(!Object.keys(d.sv).length)delete d.sv}
 }
 // Sangene som er borte, sier bort(i).
-const laMusSlett=(s,bort)=>{for(const d of Object.values(s.days||{})){if(!d)continue;if(d.hs)for(const i in d.hs)if(!bort||bort(+i))delete d.hs[i];if(d.hs&&!Object.keys(d.hs).length)delete d.hs;if(!bort)delete d.tf}};
+const laMusSlett=(s,bort,spotify=!bort)=>{for(const d of Object.values(s.days||{})){if(!d)continue;if(d.hs)for(const i in d.hs)if(!bort||bort(+i))delete d.hs[i];if(d.hs&&!Object.keys(d.hs).length)delete d.hs;if(spotify)delete d.tf}};
 function laRens(s){
+  const V=s.lestVenter;
+  if(V!==undefined&&V!=='alt'&&!(Array.isArray(V)&&V.length&&V.every(n=>typeof n==='string'&&n.trim()&&n.length<=512)))delete s.lestVenter;
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const k of['bt','lh','sv','hs'])if(d[k]!==undefined&&!loggObj(d[k]))delete d[k];
     const tall=(o,ok)=>{for(const k in o||{})if(!ok(o[k]))delete o[k]};tall(d.bt,laNr);tall(d.lh,laListe(5));tall(d.sv,laListe(3));tall(d.hs,laNr);laTimer(d.bt);laTimer(d.lh);for(const k in d.sv||{})if(!/^[cx]\|/.test(k))delete d.sv[k];for(const i in d.hs||{})if(!/^\d+$/.test(i))delete d.hs[i];if(d.tf!==undefined&&!laListe(2)(d.tf))delete d.tf}
   if(s.valg!==undefined){if(!loggObj(s.valg))delete s.valg;else for(const k in s.valg)if(!laValgOk(k,s.valg[k]))delete s.valg[k]}
@@ -62,8 +64,51 @@ function laValg(){
 // På en ny PC er det valgene i kopien du vil ha. De gjelder fra neste gang MAYA åpnes.
 const laValgInn=V=>{try{for(const k in V||{})if(laValgOk(k,V[k]))localStorage.setItem(k,V[k])}catch{}};
 /* ---------- Tallene fra opptakene ligger i egne filer hos programmet ---------- */
-// Slettes et spill, går tallene med. Svaret er det som må til for å angre.
-async function laLestSlett(N){
-  if(!own)return async()=>{};let før='';try{før=await desk.fs.readFile('lestalt:','utf8');await desk.fs.writeFile('lestslett:',N?JSON.stringify(N):'','utf8')}catch(e){console.warn(e);return async()=>{}}gqLest={};gqHend=[];gqLes();
-  return async()=>{try{await desk.fs.writeFile('lesthent:',JSON.stringify({...JSON.parse(før),angre:true}),'utf8');gqLes()}catch(e){console.warn(e)}};
+// Lagre bestillingen sammen med slettingen. En eldre utgave lar feltet stå.
+// Bare den uttrykkelige verdien «alt» kan slette alle tall fra opptak.
+const laFeil='The numbers read from your recordings weren’t deleted yet. MAYA keeps trying.';
+let laRunde=0,laKo=Promise.resolve();
+const laVenter=n=>store.lestVenter==='alt'||!!store.lestVenter?.some(x=>likt(x)===likt(n||''));
+function laBestill(N){
+  if(!own)return;
+  laRunde++;
+  if(!N)store.lestVenter='alt';
+  else if(store.lestVenter!=='alt')store.lestVenter=[...new Set([...(store.lestVenter||[]),...N])];
 }
+function laAvslutt(s,N){
+  if(!N)delete s.lestVenter;
+  else if(Array.isArray(s.lestVenter)){
+    s.lestVenter=s.lestVenter.filter(n=>!N.includes(n));
+    if(!s.lestVenter.length)delete s.lestVenter;
+  }
+}
+// En pågående sletting må bli ferdig før Undo legger tallene tilbake.
+function laNeste(f){const t=laKo.then(f);laKo=t.catch(()=>{});return t}
+async function laLestSlett(N,igjen=false){
+  const s=store,v=s.lestVenter;
+  let før=null,skrevet=false;
+  if(!own||!v)return {ok:true};
+  const ok=await laNeste(async()=>{
+    if(s!==store||s.lestVenter!==v)return false;
+    try{
+      if(N&&!igjen)før=JSON.parse(await desk.fs.readFile('lestalt:','utf8'));
+      if(s!==store||s.lestVenter!==v)return false;
+      await desk.fs.writeFile('lestslett:',N?JSON.stringify(N):'','utf8');skrevet=true;
+      if(s!==store||s.lestVenter!==v)return false;
+      laAvslutt(s,N);laRunde++;
+      return await save();
+    }catch(e){console.warn(e);return false}
+    finally{if(s===store){gqLest={};gqHend=[];gqLes()}}
+  });
+  return {ok,angre:()=>laNeste(async()=>{
+    // Et automatisk forsøk kan ha lykkes etter det første.
+    if(før&&(skrevet||!N.some(laVenter)))await desk.fs.writeFile('lesthent:',JSON.stringify({...før,angre:true}),'utf8');
+    laRunde++;gqLes()
+  })};
+}
+function laPrøvIgjen(){
+  if(!own||!loaded||demo||!store.lestVenter||$('dlg').open)return;
+  const v=store.lestVenter;
+  return laLestSlett(v==='alt'?null:v,true);
+}
+setInterval(laPrøvIgjen,60000);

@@ -2,7 +2,23 @@
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1],A='~/AppData/Local/AltMulig/app/',FIL=A+'data.json';
 const T=36e5,N27=+new Date('2027-01-01T12:00:00+01:00'),D26=+new Date('2026-12-28T20:00:00+01:00');let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).slice(0,700))},errs=[];
 const dag=t=>new Date(t+T).toISOString().slice(0,10),data=(nu,x={})=>({v:1,imported:true,hide:[],off:false,links:[],apps:{Alfa:{c:'Spill',p:'C:\\s\\alfa.exe'},Discord:{c:'Prat',p:'C:\\d\\discord.exe'},Chrome:{c:'Nett',p:'C:\\c\\chrome.exe'},Privat:{c:'Ikke mål',p:'C:\\p\\privat.exe'}},sess:[],days:Object.fromEntries([0,1,2,3].map(k=>[dag(nu-k*24*T),{a:{Alfa:60},h:Array(24).fill(0),ai:[]}])),...x});
-(async()=>{const b=await chromium.launch(),apne=async(nu,d,filer={})=>{const p=await(await b.newContext({viewport:{width:1200,height:800},locale:'nb-NO',timezoneId:'Europe/Oslo'})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,...filer,[FIL]:JSON.stringify(d)})})`);await p.clock.install({time:nu});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(400);
+// Samme minutt går til dagens mikrofontid, men bare tiden utenfor spillpausen til økta.
+{
+ const les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),kode=les('aardata'),p=les('pctall');
+ const kjør=new Function('store','day',`
+ const has=Object.hasOwn,add=L=>L.reduce((a,b)=>a+b,0),catOf=()=> 'Spill',pauseMerk=()=>{},loggNavn=()=>new Map,utenPause=(a,b)=>[[a,b]],HIDE='Ikke mål',pxBruktT={},pxBrukt=new Map;let dirty=false;
+ ${les('rette').split('\n').find(x=>x.startsWith('const aktiv='))}
+ ${kode.slice(kode.indexOf('function adPrat'),kode.indexOf('/* ---------- Formuen'))}
+ ${p.slice(p.indexOf('function pxBruk'),p.indexOf('\n}',p.indexOf('function pxBruk'))+2)}
+ return pxBruk`);
+ const t=+new Date('2025-04-01T12:00:00+02:00'),m=60000;
+ for(const [navn,b,ventet]of [['hel',[[t+2*m,t+3*m]],0],['delvis',[[t+2.5*m,t+3.5*m]],.5],['ingen',undefined,1]]){
+   const d={},s={n:'Alfa',s:t,e:t+5*m,...(b?{b}:{})},bruk=kjør({sess:[s]},()=>d);
+   bruk('mic',[],t+2*m);bruk('mic',[{n:'Discord.exe',s:t+2*m,e:t+3*m}],t+6*m);
+   ok('Discord, '+navn+' pause',(s.mi||0)===ventet&&d.mic['Discord.exe']===1,[s.mi,d.mic]);
+ }
+}
+(async()=>{const b=await chromium.launch(),apne=async(nu,d,filer={})=>{const p=await(await b.newContext({viewport:{width:1200,height:800},locale:'nb-NO',timezoneId:'Europe/Oslo'})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,...filer,[FIL]:JSON.stringify(d)})})`);require('./testhjelp.js').rolig(p);await p.clock.install({time:nu});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(400);
  p.frem=async s=>{for(let i=0;i<s;i+=5){await p.clock.runFor(5e3);await new Promise(r=>setTimeout(r,3))}};p.send=o=>p.evaluate(o=>window.__send(o),o);p.data=async()=>{for(const s of[62,5]){await p.frem(s);await p.send({k:'t',n:'explorer',p:'',d:'',t:'',i:999})}await p.frem(5);return p.evaluate(f=>JSON.parse(window.__F[f]),FIL)};return p};
 const KL=(nr,l)=>({'opptak:':JSON.stringify({nr,feil:''}),'opptakliste:':JSON.stringify({l,ledig:1,mappe:''})}),k=(id,t,x={})=>({id,n:'Alfa',s:t,l:30,type:'klipp',b:1,m:[],...x});
 await Promise.all([

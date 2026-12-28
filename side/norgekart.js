@@ -19,7 +19,7 @@ const nUkeNavn=u=>u===mandag(Date.now())?'This week':`Week ${week(from(u))}`;
 /* ---------- Kartet ---------- */
 function nKart(t){
   const{s}=t,v=nUtsnitt(s),z=v.z,u=nLite(z),T=nStopper(),pos=s.nord?s.km:REISE-s.km,{x:X,y:Y}=nHer(s),P=s.P.map(([n])=>T.find(q=>q.n===n)),vei=L=>'M'+L.map(q=>q.x+' '+q.y).join('L'),her={x:X,y:Y};
-  const tekst=ned0(s.km)+' km',W=tekst.length*6+14,uke=add(Array.from({length:7},(_,q)=>nMus(pluss(t.til,-q))))/10,ut=`+${ned0(uke)} km in 7 days`,U=ut.length*4.6+12,naer=!!store.norge?.naer&&!nZ,j=nStopp&&!nUker?s.P.findIndex(([n])=>n===nStopp):-1,mk=nNy?.kart&&nNy.km?nPunkt(nNy.km):null,L=nUker&&s.km?nUkene(t):null;
+  const tekst=ned0(s.km)+' km',W=tekst.length*6+14,uke=add(Array.from({length:7},(_,q)=>t.meter(pluss(t.til,-q))))/10,ut=`+${ned0(uke)} km in 7 days`,U=ut.length*4.6+12,naer=!!store.norge?.naer&&!nZ,j=nStopp&&!nUker?s.P.findIndex(([n])=>n===nStopp):-1,mk=nNy?.kart&&nNy.km?nPunkt(nNy.km):null,L=nUker&&s.km?nUkene(t):null;
   // Ligger en annen prikk der navnet skulle stått, prøves venstre side, over og under.
   const V=T.filter(q=>q.egen||z>=2||!NBORT.test(q.n)),navn=V.map(q=>{
     const w=(q.n.length*6.2+4)*u,y0=(q.n==='Alta'||q.n==='Tromsø'?14:3)*u,S=[[Math.hypot(q.x-X,q.y-Y)<16*u?Math.max(8*u,X-q.x+16*u):8*u,y0,0],[-8*u,3*u,-w],[-w/2,-9*u,0],[-w/2,17*u,0]],fri=([x,y,v])=>!V.some(o=>o!==q&&o.x>q.x+x+v-4*u&&o.x<q.x+x+v+w&&o.y>q.y+y-12*u&&o.y<q.y+y+5*u),[x,y,v]=S.find(fri)||S[0];

@@ -52,12 +52,36 @@ module.exports=({battlepass})=>{
   function samle(R,les){
     const ut=[];
     for(const o of les){let F=null,sist=null;const lukk=()=>{if(!F)return;F.sikker=F.n>1&&F.ok&&mulig(o,sist,F);if(F.sikker)sist=F;ut.push(F);F=null};
-      for(const r of R.filter(r=>r.felt===o.felt).sort((a,b)=>a.t-b.t)){if(F&&(F.v!==r.v||F.tak!==r.tak||F.hentet!==r.hentet||r.t-F.til>30))lukk();if(!F)F={...r,til:r.t,n:0,ok:true};F.til=r.t;F.n+=r.n||1;F.ok&&=!!r.ok;if(r.res!==undefined)F.res=r.res;if(r.igjenMin!==undefined&&(o.felt==='eksp'||o.felt in RUNDER))F.igjenMin=Math.min(F.igjenMin??1e9,r.igjenMin);if(r.ferdig)F.ferdig=Math.max(F.ferdig||0,r.ferdig)}lukk()}
+      for(const r of R.filter(r=>r.felt===o.felt).sort((a,b)=>a.t-b.t)){if(F&&(F.v!==r.v||F.tak!==r.tak||F.hentet!==r.hentet||F.poeng!==r.poeng||r.t-F.til>30))lukk();if(!F)F={...r,til:r.t,n:0,ok:true};F.til=r.t;F.n+=r.n||1;F.ok&&=!!r.ok;if(r.res!==undefined)F.res=r.res;if(r.igjenMin!==undefined&&(o.felt==='eksp'||o.felt in RUNDER))F.igjenMin=Math.min(F.igjenMin??1e9,r.igjenMin);if(r.ferdig)F.ferdig=Math.max(F.ferdig||0,r.ferdig)}lukk()}
     return ut.sort((a,b)=>a.t-b.t).map(({t,til,felt,v,tak,n,sikker,res,poeng,avPoeng,igjenMin,hentet,ferdig})=>({t:Math.round(t),til:Math.round(til),felt,v,tak,n,sikker,...(res===undefined?{}:{res}),...(poeng===undefined?{}:{poeng,avPoeng}),...(igjenMin===undefined?{}:{igjenMin}),...(hentet?{hentet}:{}),...(ferdig?{ferdig}:{})}))}
   // Mellom to lesinger øker energien med tiden. Alt den brukes på, og alt som fyller den, går opp i ti. Reserven i Star Rail kan hentes ut i alle mengder, så der må det holde at tallet ikke er for høyt uten grunn.
   function mulig(o,f,F){
-    if(!f||o.felt==='eksp'||o.felt==='daglig'||o.felt==='kort'||o.felt in RUNDER)return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return F.v>=f.v||F.v<3;const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
+    if(!f||o.felt==='eksp'||o.felt==='daglig'||o.felt==='kort'||o.felt in RUNDER)return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return passMulig({...f,kl:f.til*1e3},{...F,kl:F.til*1e3,kl0:F.t*1e3});const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
     const ventet=f.v+min/o.min;if(ventet>=f.tak)return true;const rest=((F.v-ventet)%10+10)%10;return rest<=1.1||rest>=8.9||f.res!==undefined&&F.res!==undefined&&F.res<f.res&&F.v>f.v}
+  // Nivået i Battle Pass går bare ned når et nytt pass har begynt. Det vet vi når tiden på det forrige er ute, eller når det nye slutter mye senere. Et pass varer i seks uker.
+  // Et hopp langt over det en uke gir, og det du kan kjøpe på én gang, er også et tegn på at tallet er lest feil.
+  function passMulig(a,b){
+    const D=864e5,slutt=x=>Number.isFinite(x.igjenMin)?x.kl+x.igjenMin*6e4:null,sa=slutt(a),sb=slutt(b);
+    if(sa!==null&&(b.kl0>=sa-6e5||sb!==null&&sb-sa>7*D)||sa===null&&(sb!==null?a.kl<sb-43*D:b.kl0-a.kl>=42*D))return true;
+    return b.v>=a.v&&b.v-a.v<=20+10*Math.floor(Math.max(0,b.kl0-a.kl)/(7*D))&&!(b.v===a.v&&b.poeng<a.poeng)}
+  // Kan b stemme når a er lest før, også i et annet opptak? kl er når tallet sist sto der, og kl0 når det først gjorde det.
+  function stemmer(o,a,b){
+    const D=864e5,dag=t=>Math.floor((t-108e5)/D),d=dag(b.kl0)-dag(a.kl);
+    if(b.rettet&&a.rettet)return true;if(o.felt==='pass')return passMulig(a,b);
+    // Dagens oppdrag går bare opp til dagen skifter. Ukens bosser teller ned til mandag klokken 04 på serveren. 1. januar 1970 var en torsdag.
+    if(o.felt==='daglig')return d>0||b.v>=a.v&&!(a.hentet&&!b.hentet);
+    if(o.felt==='ukesboss')return b.v<=a.v||Math.floor((dag(b.kl0)+3)/7)>Math.floor((dag(a.kl)+3)/7);
+    // Månedskortet mister én dag om dagen, og får 30 når det fornyes.
+    if(o.felt==='kort'){const v=a.v-d;return v<0||((b.v-v+1)%30+30)%30<=2&&b.v>=v-1}
+    // Færre stjerner betyr en ny runde, og en runde bytter ikke mens du spiller.
+    if(o.felt in RUNDER)return b.v>=a.v||(Number.isFinite(a.igjenMin)?b.kl0>=a.kl+a.igjenMin*6e4-6e5:b.kl0-a.kl>=D/2);
+    if(o.felt==='energi'){const t=a.kl/1e3;return mulig(o,{...a,til:t},{...b,t:Math.max(t,b.kl0/1e3)})}
+    return true}
+  // Lesingene av ett tall fra alle opptakene, eldste først. Den lengste rekken der hvert tall stemmer med det forrige, gjelder, og resten er feil lest. Det du har rettet selv, går foran.
+  // Står to tall mot hverandre, gjelder det eldste til et nytt opptak sier det samme som det nye. Da kan én feil aldri stenge for alt som kommer etter.
+  function kjede(o,L){
+    const S=[],F=[];let best=-1;for(let i=0;i<L.length;i++){let j=-1;for(let k=i-1;k>=Math.max(0,i-200);k--)if((j<0||S[k]>S[j])&&stemmer(o,L[k],L[i]))j=k;S[i]=(L[i].rettet?1e4:1)+(j<0?0:S[j]);F[i]=j;if(best<0||S[i]>S[best])best=i}
+    const ut=[];for(let i=best;i>=0;i=F[i])ut.push(L[i]);return ut.reverse()}
   // Hva som ble gjort, ut fra to lesinger etter hverandre. L er sikre lesinger av ett tall i ett spill, eldste først, med kl (når det sto der) og id (opptaket).
   // «bevis» er sant bare når spillet selv sier det. At energi er brukt, betyr at noe ble gjort, ikke hva. «utenfor» betyr at det skjedde mellom to opptak eller i et opptak som ikke viste det.
   function hendelser(o,L){
@@ -72,5 +96,5 @@ module.exports=({battlepass})=>{
       // En ekspedisjon kan også kalles tilbake, og kartet viser bare ett land, så dette er et tegn og ikke et bevis.
       else if(o.felt==='eksp'){if(b.v<a.v)h('eksp',{n:a.v-b.v,bevis:false});else if(a.igjenMin!==undefined&&b.igjenMin!==undefined&&a.kl+a.igjenMin*6e4<b.kl0)h('eksp',{bevis:false})}}
     return ut}
-  return{VERSJON,BAND,HEL,hendelser,SPILL,finnSpill,plass,ro,samle,mulig};
+  return{VERSJON,BAND,HEL,hendelser,SPILL,finnSpill,plass,ro,samle,mulig,kjede};
 };

@@ -37,10 +37,10 @@ let sisteSide=sistSide();const huskSide=()=>{try{const s=PAGES.find(p=>p[0]===pa
 const startSide=()=>{if(location.protocol!=='app:'||location.hash)return;const h=faStart()||husk()&&sisteSide;if(h)history.replaceState(null,'','#'+h)};
 /* ---------- Slett bare noe ---------- */
 // Fjerner alt som er målt på spillene og programmene i N fra s. Det du har laget selv, som snarveier og «finished», blir stående.
-function slettMaalt(s,N){
+function slettMaalt(s,N){bibGlemTid();
   const S=new Set(N),uten=o=>{if(o&&typeof o==='object')for(const n of N)if(has(o,n))delete o[n]};
-  for(const d of Object.values(s.days||{})){if(!d?.a)continue;for(const n of N){if(!has(d.a,n))continue;const T=has(d.t||{},n)?d.t[n]:null,H=Array.isArray(d.h)?d.h:[],sum=add(H.map(x=>x||0));H.forEach((x,i)=>{H[i]=Math.max(0,x-(T?T[i]||0:sum?d.a[n]*x/sum:0))});delete d.a[n]}uten(d.t);uten(d.mp)}loggSlett(s,uten,N);
-  s.sess=(s.sess||[]).filter(x=>!S.has(x?.n));for(const k of['foer','haand','mester','selgved','kjopved','mandag','autosist','kjopregel'])uten(s[k]);krSlett(s,S);fnSlett(s,uten);inSlett(s,S);ulSlett(s,S);fiSlett(s,S);if(S.has(s.maya?.f?.[0]))delete s.maya;uten(s.varselMinne?.r);if(Array.isArray(s.steam))s.steam=s.steam.filter(n=>!S.has(n));if(Array.isArray(s.market)){s.market=s.market.filter(h=>!S.has(h[1]));mkKvitt(s)}
+  for(const d of Object.values(s.days||{})){if(!d?.a)continue;for(const n of N){if(!has(d.a,n))continue;const T=has(d.t||{},n)?d.t[n]:null,H=Array.isArray(d.h)?d.h:[],sum=add(H.map(x=>x||0));H.forEach((x,i)=>{H[i]=Math.max(0,x-(T?T[i]||0:sum?d.a[n]*x/sum:0))});delete d.a[n]}uten(d.t);uten(d.mp)}loggSlett(s,uten,N);krig.slett(s,S);bossSlett(s,S);
+  s.sess=(s.sess||[]).filter(x=>!S.has(x?.n));for(const k of['foer','haand','mester','selgved','kjopved','mandag','autosist','kjopregel'])uten(s[k]);krSlett(s,S);fnSlett(s,uten);inSlett(s,S);ulSlett(s,S);ksSlett(s,S);vaSlett(s,N);fiSlett(s,S);if(S.has(s.maya?.f?.[0]))delete s.maya;uten(s.varselMinne?.r);if(Array.isArray(s.steam))s.steam=s.steam.filter(n=>!S.has(n));if(Array.isArray(s.market)){s.market=s.market.filter(h=>!S.has(h[1]));mkKvitt(s)}
   for(const y in s.serier||{}){s.serier[y]=s.serier[y].filter(x=>!S.has(x[0]));if(!s.serier[y].length)delete s.serier[y]}for(const x of Object.values(s.mnd||{}))if(S.has(x?.n))for(const k of['n','m','b','l'])delete x[k];
   if(S.has(s.jakt?.n))s.jakt=null;if(Array.isArray(s.varsler))s.varsler=s.varsler.filter(v=>!S.has(v?.n));if(Array.isArray(s.mesterSett))s.mesterSett=s.mesterSett.filter(n=>!S.has(n));return s;
 }
@@ -64,24 +64,79 @@ function trefletting(før,etter,nå){
   if(Array.isArray(før)&&Array.isArray(nå)){const E=new Set((etter||[]).map(J)),N=new Set(nå.map(J)),F=new Set(før.map(J));return kopi([...før.filter(x=>!E.has(J(x))||N.has(J(x))),...nå.filter(x=>!E.has(J(x))&&!F.has(J(x)))])}
   if(!obj(før)||!obj(nå))return kopi(nå===undefined?før:nå);const f={};for(const k of new Set([...Object.keys(før),...Object.keys(nå)])){const v=trefletting(før[k],etter?.[k],nå[k]);if(v!==undefined)f[k]=v}return f;
 }
+// Sletting beholder tomme plasser i sanglisten, unntatt når alle appene slettes.
+// Nummeret i en ny avspilling gjelder derfor bare listen slik den er nå.
+function angreSanger(f,før,nå,felt){
+  if(!før[felt]&&!nå[felt])return [];
+  // I dagslisten betyr manglende app Spotify. Eldre økter kan ha ukjent app.
+  const id=x=>JSON.stringify([x[0],x[1],x[4]||(felt==='lytt'?'Spotify':'')]);
+  const S=f[felt]=structuredClone(før[felt]||[]),nr=new Map;
+  S.forEach((x,i)=>{if(x[0])nr.set(id(x),i)});
+  return (nå[felt]||[]).map((x,j)=>{
+    if(!x[0])return;
+    const k=id(x);let i=S[j]&&id(S[j])===k?j:nr.get(k);
+    if(i===undefined){i=S.push(x.slice())-1;nr.set(k,i)}
+    else{if(!S[i][2]&&x[2])S[i][2]=x[2];if(!S[i][3]&&x[3])S[i][3]=x[3]}
+    return i;
+  });
+}
+function angreLytt(f,før,etter,nå){
+  const flytt=angreSanger(f,før,nå,'lytt');
+  for(const [k,d] of Object.entries(nå.days)){
+    if(!d.ly&&!d.hs)continue;
+    const E=etter.days[k],L=f.days[k],a=E?.ly||[],b=d.ly||[],r=[...(før.days[k]?.ly||[])];
+    // En avspilling som fortsatte etter slettingen får bare de nye sekundene.
+    let j=0;
+    for(let i=0;i<b.length;i+=3){
+      const n=flytt[b[i]];if(n===undefined)continue;
+      if(i<a.length){
+        while(j<r.length&&(r[j]!==n||r[j+1]!==a[i+1]))j+=3;
+        if(j<r.length)r[j+2]+=b[i+2]-a[i+2];
+        j+=3;
+      }else r.push(n,b[i+1],b[i+2]);
+    }
+    if(r.length)L.ly=r;
+    if(d.hs){
+      const H={...før.days[k]?.hs};
+      for(const i in d.hs){
+        const n=flytt[i],pluss=d.hs[i]-(E?.hs?.[i]||0);
+        if(n!==undefined&&pluss)H[n]=(H[n]||0)+pluss;
+      }
+      L.hs=H;
+    }
+  }
+}
 function medNytt(før,etter,nå){
-  const uten=({days,sess,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};f.days=tilMed(f.days,etter.days,nå.days);const G=new Map((etter.sess||[]).map(x=>[x.n+'|'+x.s,x]));
-  for(const x of nå.sess||[]){const g=G.get(x.n+'|'+x.s);if(!g)f.sess.push(structuredClone(x));else if(x.m!==g.m||x.e!==g.e){const i=f.sess.findIndex(y=>y.n===x.n&&y.s===x.s);if(i>=0)f.sess[i]=structuredClone(x)}}
+  const uten=({days,sess,lytt,sanger,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};for(const [k,{ly,hs,...d}] of Object.entries(nå.days))tilMed(f.days[k]||={},etter.days[k],d);
+  angreLytt(f,før,etter,nå);
+  const flytt=angreSanger(f,før,nå,'sanger'),id=x=>x.n+'|'+x.s;
+  const G=new Map((etter.sess||[]).map(x=>[id(x),x])),plass=new Map(f.sess.map((x,i)=>[id(x),i]));
+  for(const x of nå.sess||[]){
+    const g=G.get(id(x)),i=g?plass.get(id(x)):undefined,start=g?.mu?.length||0;
+    if(g&&x.m===g.m&&x.e===g.e&&(x.mu?.length||0)===start)continue;
+    // De gamle parene har allerede riktig sangnummer. Bare nye par skal flyttes.
+    const y=structuredClone(x),M=i===undefined?[]:f.sess[i].mu||[];
+    for(let j=start;j+1<(x.mu?.length||0);j+=2){
+      const n=flytt[x.mu[j]];if(n!==undefined)M.push(n,x.mu[j+1]);
+    }
+    if(M.length)y.mu=M;else delete y.mu;
+    if(i===undefined)f.sess.push(y);else f.sess[i]=y;
+  }
   f.sess.sort((x,y)=>x.s-y.s);return f;
 }
 const heleEl=m=>m<600?dur(m):heleTimer(m);
 async function slettNoe(N){
   const m=add(N.map(maaltPaa)),navn=N.length>3?`${N.length} games and programs`:ramse(N.map(vis));$('dlg').close();if(!await save())return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.');
   if(own)try{await desk.fs.copyFile(FILE,DIR+FOER)}catch(e){return say('Nothing was deleted, because the copy couldn’t be saved: '+grunn(e))}
-  const før=structuredClone(store);mkSplitt(()=>slettMaalt(store,N));store.tilbake=Date.now();if(own){store.tilbakeT=Date.now();store.tilbakeM=tyngde(store)}cur=null;laast='';
+  const før=structuredClone(store);mkSplitt(()=>slettMaalt(store,N));laBestill(N);store.tilbake=Date.now();if(own){store.tilbakeT=Date.now();store.tilbakeM=tyngde(store)}cur=null;laast='';
   if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}
-  const etter=structuredClone(store),A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n)),klipp=A.length?oqSangBort(A):null,lestTilbake=await laLestSlett(N);
-  draw();$('dlg').innerHTML=`<div class="f"><h2>Deleted ${heleEl(m)}</h2><p class="m">${esc(navn)} ${N.length>1?'start':'starts'} from zero again.${own?` The older copies still have the old time${kopidisker().length?`, also on ${ogListe(kopidisker())}`:''}.`:''}</p><div class="end">${own?'<button class="bt" id="slr">Delete it from the copies too</button>':''}<button class="bt" id="slu">Undo</button><button class="bt bk" data-do="close">Done</button></div></div>`;$('dlg').showModal();
+  const etter=structuredClone(store),A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n)),klipp=A.length?oqSangBort(A):null,lest=await laLestSlett(N);
+  draw();$('dlg').innerHTML=`<div class="f"><h2>Deleted ${heleEl(m)}</h2>${lest.ok?'':'<p>'+laFeil+'</p>'}<p class="m">${esc(navn)} ${N.length>1?'start':'starts'} from zero again.${own?` The older copies still have the old time${kopidisker().length?`, also on ${ogListe(kopidisker())}`:''}.`:''}</p><div class="end">${own?'<button class="bt" id="slr">Delete it from the copies too</button>':''}<button class="bt" id="slu">Undo</button><button class="bt bk" data-do="close">Done</button></div></div>`;$('dlg').showModal();
   // Har du brukt PC-en siden, blir den nye tiden med når du angrer.
   $('slu').onclick=async()=>{
-    const nå=store,økt=cur;store=medNytt(før,etter,nå);store.tilbake=Date.now();cur=null;laast='';
+    const nå=store,økt=cur;store=medNytt(før,etter,nå);laAvslutt(store,N);laRunde++;store.tilbake=Date.now();cur=null;laast='';
     if(!await save()){store=nå;cur=økt;draw();return say('Nothing was brought back. The file is locked or the disk is full, so try again in a moment.')}
-    klipp?.();lestTilbake();$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
+    lySist=null;lyNr++;klipp?.();try{await lest.angre?.()}catch(e){console.warn(e);say('The numbers from your recordings couldn’t be restored.');return}$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
   if($('slr'))$('slr').onclick=()=>slettFraKopier(N,navn);
 }
 // Tar det bort i hver kopi på denne PC-en. Kopiene på en annen disk kan bare slettes hele, så der lages en ny med en gang.
@@ -112,7 +167,7 @@ function innstDeler(){
   vDel(P),nxtDel(P,row,sw),P('Pages','What the pages show',[row('Boxes on Overview','',btn('Change','oppsett')),row('Parts of Library','',btn('Change','bdvis')),row('Right-click menu on games','',btn('Change','bmapne')),kalVisDel(),pcEnhetValg(row,ss),ufDel()]),
   P('Tracking','What counts, and how',[row('Count me as away after','Doesn’t apply to games and video',sel('away',store.away||5,BORTE.slice(0,4).map(m=>[m,m+' minutes']),'Away after'),'away'),borteBoks(),row('Games and programs','Choose what counts as a game, and what to hide',btn('Change','types')),row('How time is tracked','',btn('Read','how'))]),kobDel(P,row,sw,btn),...(own?[oqDel(P,row,sw,btn)]:[]),bibValg(P,row,sw,btn),gqDel(P,row,sw,btn),stDel(P,row,sw,btn),...(own&&TNKLAR&&tnHar?[tnDel(P,row,sw,btn)]:[]),
   P('Data','Your numbers are yours',own?[diskRad(row,sw),row('Go back to a copy','One for each of the last seven days, one a week for three months, and one a month for a year',(kanAngre()?btn('Undo','angrekopi'):'')+btn('Choose day','hentkopi')),row('Bring in a copy from a file','From Google Drive, another disk or your old PC. You see what changes before anything happens',btn('Choose a file','kopifil')),row('Save a copy now','Everything tracked, in one file in Downloads. The file also shows where programs are located on your PC',btn('Save','export')),row('Data folder','',btn('Open','dir')),row('Delete tracked time','One game, one program or everything',btn('Delete','slettnoe','red'))]:[row('Save and delete','Available in the app on your PC','')]),
-  own&&!demo?(d=>({...d,html:rgDel()+d.html}))(P('AI','MAYA uses the sign-in these programs already have',[atInnst(row,sw),row('Answer Claude Code from MAYA','MAYA shows the whole question, with Allow once and Deny. You see what changes first','<button class="bt" data-do="achook">Set up</button>'),taInnst(row),row('AI sessions from before MAYA','Read once from the logs Claude Code and Codex keep on this PC. Off deletes them from MAYA',sw('aifor',!store.aiforav),'aifor')])):'',own?P('About the app','Checks for a new version every 5 minutes',[row(`Version ${esc(own.version)}`,newV?`${esc(newV)} is ready`:'You have the newest version',btn('What’s new','news')+btn('Version history','vlapne')+(newV?btn('Update now','update','bk'):btn('Check now','check'))),autoRad(row,sw),LOGG.length?row('Error log',`${fl(LOGG.length,'error')} saved, in case you want to send ${LOGG.length===1?'it':'them'}`,btn('Show','logg')):'',row('Sources','Artists, albums and genres from <a class="under" href="https://musicbrainz.org/doc/About/Data_License" target="_blank" rel="noopener">MusicBrainz</a> (genres CC BY-NC-SA 3.0). Covers from the <a class="under" href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>. Artist photos from Wikimedia Commons and texts from Wikipedia (CC BY-SA 4.0), credited on each artist. Speech recognition from <a class="under" href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a> (MIT) and NB-Whisper from the National Library of Norway (Apache 2.0)')]):null].filter(x=>x);
+  own&&!demo?(d=>({...d,html:rgDel()+d.html}))(P('AI','MAYA uses the sign-in these programs already have',[atInnst(row,sw),row('Answer Claude Code from MAYA','MAYA shows the whole question, with Allow once and Deny. You see what changes first','<button class="bt" data-do="achook">Set up</button>'),taInnst(row),row('AI sessions from before MAYA','Read once from the logs Claude Code and Codex keep on this PC. Off deletes them from MAYA',sw('aifor',!store.aiforav),'aifor')])):'',own?P('About the app','Checks for a new version every 5 minutes',[row(`Version ${esc(own.version)}`,newV?`${esc(newV)} is ready`:'You have the latest version',btn('What’s new','news')+btn('Version history','vlapne')+(newV?btn('Update now','update','bk'):btn('Check now','check'))),autoRad(row,sw),LOGG.length?row('Error log',`${fl(LOGG.length,'error')} saved, in case you want to send ${LOGG.length===1?'it':'them'}`,btn('Show','logg')):'',row('Sources','Artists, albums and genres from <a class="under" href="https://musicbrainz.org/doc/About/Data_License" target="_blank" rel="noopener">MusicBrainz</a> (genres CC BY-NC-SA 3.0). Covers from the <a class="under" href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>. Artist photos from Wikimedia Commons and texts from Wikipedia (CC BY-SA 4.0), credited on each artist. Speech recognition from <a class="under" href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a> (MIT) with NB-Whisper from the National Library of Norway and Nordlyd (both Apache 2.0). Place names from <a class="under" href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (<a class="under" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, shortened and adapted). Maps from Natural Earth. Icons from Lucide. Font Geist. Recording with FFmpeg (GPLv3). Text in screenshots read with RapidOCR (Apache 2.0) and onnxruntime-web (MIT)'),row('Licences','',btn('Show','lisenser'))]):null].filter(x=>x);
 }
 const settValg=(k,v)=>{if(v)store[k]=v;else delete store[k];if(loaded)save();draw()};
 document.addEventListener('change',e=>{

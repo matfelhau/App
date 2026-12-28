@@ -38,8 +38,8 @@ function loggAiTid(id,x,fra){
 }
 function loggAi(){
   for(const x of ais){
-    const id=x.a+x.id;if(x.t<(store.fra||0))continue;const d=day(x.t),A=d.ak||={},g=A[id],i=store.days[pluss(key(x.t),-1)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
-    if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,sist);A[id]=[x.a,x.w||'',Math.min(s,g?.[2]??s),x.t];dirty=true}
+    const id=x.a+x.id,fra=aiSlettT(id);if(x.t<fra)continue;const d=day(x.t),A=d.ak||={},g=A[id],i=store.days[pluss(key(x.t),-1)]?.ak?.[id],sist=g?.[3]??i?.[3],s=x.s>0&&x.s<=x.t&&key(x.s)===key(x.t)?x.s:g?.[2]??x.t;
+    if(g&&g[3]===x.t&&g[1]===(x.w||''))continue;if(sist<x.t&&x.t-sist<AIHULL)loggAiTid(id,x,Math.max(fra,sist));A[id]=[x.a,x.w||'',Math.max(fra,Math.min(s,g?.[2]??s)),x.t];dirty=true}
 }
 function loggTungt(f,nå=Date.now()){
   const n=cur?.n;if(!n||catOf(n)!=='Spill'||!Number.isFinite(f.c))return;const l=(day(nå).l||={})[n]||=[0,0,0,0,0,0,0],g=Number.isFinite(f.g)&&f.g!==null;
@@ -68,7 +68,10 @@ function loggRydd(nå=Date.now()){
   for(const q in store.pris||{})if(q<g){delete store.pris[q];dirty=true}else if(q<p)for(const n in store.pris[q]){const P=store.pris[q][n];if(Array.isArray(P))continue;const v=Object.keys(P).sort((a,b)=>a-b).map(i=>P[i]);store.pris[q][n]=[v[0],Math.max(...v),Math.min(...v),v.at(-1)];dirty=true}
 }
 function loggMaal(m){
-  if(!loaded||demo||pauset)return;pxMaal(m);if(m.k==='w')stmMaal(m);if(m.k==='f'){stmSkriv();laTungt(m);laValg();laDaglig();loggApne(VINDU);loggTungt(perf);loggKoen();loggRydd();if(!playing())loggPris()}else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='x')plMaal(m.i);else if(m.k==='a'){loggAi();aiSjekk()}
+  if(!loaded||demo||pauset)return;
+  hverFor(()=>pxMaal(m),()=>{if(m.k==='w')stmMaal(m)},()=>{
+    if(m.k==='f')hverFor(()=>stmSkriv(),()=>laTungt(m),()=>laValg(),()=>laDaglig(),()=>loggApne(VINDU),()=>loggTungt(perf),()=>loggKoen(),()=>loggRydd(),()=>{if(!playing())loggPris()});
+    else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='x')plMaal(m.i);else if(m.k==='a')hverFor(()=>loggAi(),()=>aiSjekk())});
 }
 const loggMus=(d,meter)=>loggPluss(d.mt||={},new Date().getHours(),meter);
 // Når to navn blir ett spill.
