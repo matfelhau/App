@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:49:32Z",
+ "updated": "2026-12-28T18:52:15Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Building the frame of the big statistics page",
-   "updated": "2026-12-28T18:29:58Z",
+   "doing": "Putting the big statistics page together from every team",
+   "updated": "2026-12-28T18:52:13Z",
+   "next": "Hand it to Testing",
    "log": [
+    [
+     "working",
+     "Building the frame of the big statistics page",
+     "2026-12-28T18:29:58Z"
+    ],
     [
      "working",
      "Removing the small line under the page name on the last pages",
@@ -112,11 +118,6 @@
      "working",
      "Making the game card clickable",
      "2026-12-28T14:44:28Z"
-    ],
-    [
-     "waiting",
-     "Arcade fixes for a whole year of play are ready for testing",
-     "2026-12-28T14:34:25Z"
     ]
    ]
   },
@@ -183,10 +184,17 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Three new ideas are ready with pictures",
-   "updated": "2026-12-28T18:44:49Z",
+   "status": "waiting",
+   "doing": "Three new ideas with pictures are ready for answers",
+   "updated": "2026-12-28T18:52:13Z",
+   "next": "Look over the big statistics page",
+   "you": "2026-12-28T18:52:13Z",
    "log": [
+    [
+     "idle",
+     "Three new ideas are ready with pictures",
+     "2026-12-28T18:44:49Z"
+    ],
     [
      "idle",
      "Numbers at the top, tidier replies and the statistics page are approved",
@@ -231,11 +239,6 @@
      "waiting",
      "Pictures of three finished pages are ready for answers",
      "2026-12-28T14:59:50Z"
-    ],
-    [
-     "waiting",
-     "The list of buttons and lists that look different is done",
-     "2026-12-28T14:51:28Z"
     ]
    ]
   },
@@ -302,10 +305,15 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Sharing out small fixes, and planning 0.126.0",
-   "updated": "2026-12-28T17:51:33Z",
-   "next": "Compare, Achievements and League",
+   "doing": "Sharing out small mistakes found on every page",
+   "updated": "2026-12-28T18:52:13Z",
+   "next": "Numbers at the top, then the big statistics page",
    "log": [
+    [
+     "working",
+     "Sharing out small fixes, and planning 0.126.0",
+     "2026-12-28T17:51:33Z"
+    ],
     [
      "working",
      "Handing out new tasks while 0.123.0 is being tested",
@@ -350,11 +358,6 @@
      "working",
      "Handing out new tasks and planning the next releases",
      "2026-12-28T08:52:04Z"
-    ],
-    [
-     "working",
-     "Handing out new tasks after 0.107.0",
-     "2026-12-28T07:51:53Z"
     ]
    ]
   },
@@ -363,8 +366,18 @@
    "name": "Sessions",
    "status": "waiting",
    "doing": "Shorter issue replies and the AI and Coding numbers are ready for testing",
-   "updated": "2026-12-28T18:47:05Z",
+   "updated": "2026-12-28T18:52:14Z",
    "log": [
+    [
+     "working",
+     "Starting on small details in issue replies",
+     "2026-12-28T18:52:13Z"
+    ],
+    [
+     "waiting",
+     "Shorter issue replies and the AI and Coding numbers are ready for testing",
+     "2026-12-28T18:47:05Z"
+    ],
     [
      "working",
      "Trying the new share prices together with the safer saving",
@@ -404,26 +417,22 @@
      "working",
      "Deleting time for one game removes its name everywhere",
      "2026-12-28T15:32:19Z"
-    ],
-    [
-     "waiting",
-     "Fantasy is put away, ready for review",
-     "2026-12-28T15:31:56Z"
-    ],
-    [
-     "working",
-     "Putting Fantasy away in Arcade, while points keep counting",
-     "2026-12-28T15:17:28Z"
     ]
    ]
   },
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Game numbers for the big stats page are ready",
-   "updated": "2026-12-28T18:33:52Z",
+   "status": "working",
+   "doing": "Fixing small mistakes on League, Library and Overview",
+   "updated": "2026-12-28T18:52:13Z",
+   "next": "Check every way into the statistics page",
    "log": [
+    [
+     "waiting",
+     "Game numbers for the big stats page are ready",
+     "2026-12-28T18:33:52Z"
+    ],
     [
      "waiting",
      "League and graph fixes are ready for review",
@@ -468,22 +477,22 @@
      "working",
      "Tidying up the Cards page",
      "2026-12-28T15:51:50Z"
-    ],
-    [
-     "waiting",
-     "Library cleanup is ready and waiting for a check",
-     "2026-12-28T15:39:37Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "The PC and MAYA numbers for the new stats page are ready to merge",
-   "updated": "2026-12-28T18:38:19Z",
-   "next": "Windows checks on the next storage changes",
+   "status": "working",
+   "doing": "Testing safer recordings on Windows",
+   "updated": "2026-12-28T18:52:13Z",
+   "next": "Check the music and AI numbers again",
    "log": [
+    [
+     "idle",
+     "The PC and MAYA numbers for the new stats page are ready to merge",
+     "2026-12-28T18:38:19Z"
+    ],
     [
      "working",
      "Testing New Year's Eve and backups on Windows",
@@ -528,21 +537,23 @@
      "working",
      "Testing saves, backups and the engine upgrade on Windows",
      "2026-12-28T13:54:29Z"
-    ],
-    [
-     "working",
-     "Testing the engine upgrade and the backup check again with new fixes",
-     "2026-12-28T13:51:44Z"
     ]
    ]
   },
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Open time next to played time is ready, waiting for a yes on the sketch",
-   "updated": "2026-12-28T18:11:10Z",
+   "status": "working",
+   "doing": "Building numbers you pick yourself at the top of MAYA",
+   "updated": "2026-12-28T18:52:13Z",
+   "next": "Hand it to Testing",
+   "version": "0.128.0",
    "log": [
+    [
+     "waiting",
+     "Open time next to played time is ready, waiting for a yes on the sketch",
+     "2026-12-28T18:11:10Z"
+    ],
     [
      "working",
      "Showing both played time and open time for games",
@@ -587,11 +598,6 @@
      "working",
      "Reviewing safer saving and backup checks",
      "2026-12-28T14:24:41Z"
-    ],
-    [
-     "waiting",
-     "Cards tested through a whole made-up year, fixes with Test",
-     "2026-12-28T14:24:22Z"
     ]
    ]
   },
@@ -658,10 +664,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Music numbers for the All stats page are ready to merge",
-   "updated": "2026-12-28T18:40:42Z",
+   "status": "working",
+   "doing": "Fixing small mistakes on the AI page, PC time and Up next",
+   "updated": "2026-12-28T18:52:13Z",
    "log": [
+    [
+     "waiting",
+     "Music numbers for the All stats page are ready to merge",
+     "2026-12-28T18:40:42Z"
+    ],
     [
      "working",
      "Adding music numbers to the All stats page",
@@ -706,11 +717,6 @@
      "working",
      "Fixing small mistakes nobody else has",
      "2026-12-28T14:51:29Z"
-    ],
-    [
-     "waiting",
-     "Small fixes for the next version are ready to be checked",
-     "2026-12-28T14:23:54Z"
     ]
    ]
   }
