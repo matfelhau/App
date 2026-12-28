@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:33:44Z",
+ "updated": "2026-12-28T21:35:48Z",
  "teams": [
   {
    "id": "development",
@@ -243,10 +243,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Finding which numbers each game can give",
-   "updated": "2026-12-28T21:28:51Z",
+   "status": "idle",
+   "doing": "List of numbers per game is finished",
+   "updated": "2026-12-28T21:35:47Z",
    "log": [
+    [
+     "working",
+     "Finding which numbers each game can give",
+     "2026-12-28T21:28:51Z"
+    ],
     [
      "waiting",
      "Ready for questions from the other teams",
@@ -291,11 +296,6 @@
      "working",
      "Checking that nothing private is in the public repository",
      "2026-12-28T09:51:24Z"
-    ],
-    [
-     "idle",
-     "Checked the licences for everything that ships with MAYA",
-     "2026-12-28T08:56:18Z"
     ]
    ]
   },
