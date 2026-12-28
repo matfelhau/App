@@ -4,3 +4,6 @@ ut/
 !program/src/offentlig.pem
 side/index.html
 side/deler.html
+side/*-side.html
+program/src-nyttaar/
+program/src-kopihent/

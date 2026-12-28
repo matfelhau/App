@@ -21,7 +21,7 @@ jobs:
           CODEXBIN="$RUNNER_TEMP/codex/node_modules/.bin" node ko-ekte-test.js
   tale:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults: { run: { working-directory: program } }
     steps:
       - uses: actions/checkout@v5

@@ -22,6 +22,8 @@ async()=>{ // Prosjektene fra mandag til søndag
   const p=await apneU(D),B=await p.alle('.uwb button');ok('de to fra denne uka, mest først',B.length===2&&/1 h 30 minNettside1 session/.test(B[0])&&/Bot/.test(B[1]),B);ok('datoene står der',/Built this week21–27 December/.test(await V(p)),await V(p));await trykk(p,'.uwb button >> nth=0');await vent(p);ok('trykk åpner prosjektet',await her(p)==='#ai'&&/Nettside/.test(await V(p)),await her(p));await p.context().close();
   const q=await apneU(lag([S('Alfa',dag(1),'18:00',60)]));ok('uten prosjekter: skjult',!await q.locator('.uwb').count());ok('under 30 dager: ikke noe sjeldent',!await q.locator('.uwr').count());await q.context().close()},
 async()=>{ // Det sjeldneste
+  const M=[];for(let i=1;i<=50;i++){if(i===20)for(const t of ['08:00','11:00','14:00','17:00'])M.push(S('Alfa',dag(i),t,70));else M.push(S('Alfa',dag(i),'18:00',i===45?300:i===1?200:60))}
+  const l=await apneU(lag(M));ok('lengste økt på lenge',/Your longest Alfa session since/.test(await l.t('.uwr')),await l.t('.uwr'));await trykk(l,'.uwr');await vent(l);ok('trykk åpner økta',(await her(l)).startsWith('#okt/'),await her(l));await l.context().close();
   const L=[];for(let i=1;i<=50;i++)L.push(S('Alfa',dag(i),'18:00',i===45?300:i===1?200:i%7===3?90:60));const p=await apneU(lag(L));ok('største dag på lenge, med datoen',/Your biggest day since 11 November3 h 20 min on Friday/.test(await p.t('.uwr')),await p.t('.uwr'));await trykk(p,'.uwr');await vent(p);ok('trykk åpner dagen',await her(p)==='#okter');await p.context().close();
   const q=await apneU(lag(L.map(x=>x.m===200?S('Alfa',dag(1),'18:00',60):x)));ok('en vanlig uke har ingen linje',!await q.locator('.uwr').count());await q.context().close()},
 async()=>{ // Forslaget

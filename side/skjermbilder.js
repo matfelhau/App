@@ -34,30 +34,49 @@ const bareSkjult=B=>B&&Object.fromEntries(Object.entries(B).filter(([,o])=>o.h).
 /* Favoritter, navn og skjulte bilder følger innholdet i bildet. Bare bilder med samme størrelse som et vi husker, leses for å sjekke det. */
 const sbNokkel=async id=>{if(!SBN.has(id)){const h=await desk.fs.readFile('bildehash:'+id).catch(()=>'');if(!/^[0-9a-f]{20}$/.test(h))return'';SBN.set(id,h)}return SBN.get(id)};
 async function sbKjenn(){
-  SBR.clear();const R=Object.entries(store.bild||{});if(!R.length)return;const str=new Map;for(const x of SB){if(!str.has(x[5]))str.set(x[5],[]);str.get(x[5]).push(x[0])}
-  const ny={},naa=Date.now();let endret=false;for(const[h,o]of R){let i='';for(const id of str.get(o.b)||[]){if(id===o.i)SBN.set(id,h);if(await sbNokkel(id)===h){SBR.set(id,h);i=id===o.i?id:i||id}}
-    // Finnes ikke bildet, ligger det stille i 30 dager før det glemmes.
-    if(i){ny[h]=o;if(o.i!==i||o.s){ny[h]={...o,i};delete ny[h].s;endret=true}}else if(!o.s){ny[h]={...o,s:naa};endret=true}else if(naa-o.s<30*864e5)ny[h]=o;else endret=true}
-  if(endret){store.bild=ny;save()}
+  SBR.clear();const st=store,R=Object.entries(st.bild||{});if(!R.length)return;const str=new Map;for(const x of SB){if(!str.has(x[5]))str.set(x[5],[]);str.get(x[5]).push(x[0])}
+  const rett=[],naa=Date.now();
+  for(const[h,o]of R){
+    let i='';for(const id of str.get(o.b)||[]){
+      if(id===o.i)SBN.set(id,h);
+      if(await sbNokkel(id)===h){SBR.set(id,h);i=id===o.i?id:i||id}
+    }
+    // Finnes ikke bildet, kan mappen ligge på en disk som er koblet fra. Et bilde du har skjult, glemmes aldri, for da ville det vist seg igjen. Favoritter og navn ligger stille i et år.
+    if(i?o.i!==i||o.s:!o.s||!o.h&&naa-o.s>=365*864e5)rett.push([h,o,i])
+  }
+  // Er alt slettet imens, skrives ingenting. Bildene er likevel kjent igjen, så de skjulte forblir skjult.
+  if(store!==st)return;
+  // Bruk dagens navn, hjerte og skjuling, også om de ble endret underveis.
+  let ny;
+  for(const[h,o,i]of rett){
+    const x=st.bild?.[h];if(!x||x.i!==o.i||x.s!==o.s)continue;
+    ny||={...st.bild};
+    if(i){ny[h]={...x,i};delete ny[h].s}
+    else if(!x.s)ny[h]={...x,s:naa};
+    else if(x===o)delete ny[h]
+  }
+  if(ny){st.bild=ny;save()}
 }
 // Skriver o på bildene, og gir antallet det gikk bra med. Et bilde som bare er i skyen, kan ikke kjennes igjen før det er lastet ned.
 async function sbNoter(I,o,tekst){
-  if(venterPåFil())return 0;const H=[];for(const id of I){const h=await sbNokkel(id);if(h)H.push([id,h])}if(!H.length){say('MAYA needs the file to remember this picture. If it is in the cloud, open it once first.');return 0}
+  if(venterPåFil())return 0;const st=store,H=[];for(const id of I){const h=await sbNokkel(id);if(store!==st)return 0;if(h)H.push([id,h])}if(!H.length){say('MAYA needs the file to remember this picture. If it is in the cloud, open it once first.');return 0}
   const før=store.bild,ny={...før};for(const[id,h]of H){const r={...(ny[h]||{i:id,b:SB.find(x=>x[0]===id)?.[5]}),...o};for(const k of['f','n','h'])if(!r[k])delete r[k];if(r.f||r.n||r.h)ny[h]=r;else delete ny[h];SBR.set(id,h);for(const x of SB)if(SBN.get(x[0])===h)SBR.set(x[0],h)}
   store.bild=ny;if(tekst)undone=()=>store.bild=før;save();draw();if(tekst)say(tekst(H.length),true);return H.length;
 }
 
 /* En bunke er bildene fra én økt. Bilder uten en økt ligger sammen per dag. */
+// Øktene ligger etter når de sluttet. Den siste som var begynt, brukes, og bare de nærmeste kan passe.
+const sbOkt=(S,t)=>{let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].s-6e4<=t?a=m+1:b=m}for(let i=a-1;i>=0&&i>a-5;i--)if(t<=S[i].e+GAP)return S[i]};
 function sbBunker(L){
   const S=new Map,N=new Map,B=new Map;for(const s of gameSess()){const n=likt(vis(s.n));if(!S.has(n))S.set(n,[]);S.get(n).push(s)}
-  for(const x of L){if(!N.has(x.n)){const m=medNavn(x.n);N.set(x.n,S.get(likt(vis(m.m||m.n)))||[])}const s=N.get(x.n).findLast(s=>x.t>=s.s-6e4&&x.t<=s.e+GAP),id=(s?'o'+s.s:'d'+key(x.t))+'|'+x.n;if(!B.has(id))B.set(id,{id,n:x.n,s,L:[]});B.get(id).L.push(x)}
+  for(const x of L){if(!N.has(x.n)){const m=medNavn(x.n);N.set(x.n,S.get(likt(vis(m.m||m.n)))||[])}const s=sbOkt(N.get(x.n),x.t),id=(s?'o'+s.s:'d'+key(x.t))+'|'+x.n;if(!B.has(id))B.set(id,{id,n:x.n,s,L:[]});B.get(id).L.push(x)}
   return[...B.values()];
 }
 // Hvor mange timer spillet hadde da bildet ble tatt: alt du har nå, minus det som er spilt etterpå. Er bildet eldre enn MAYA, vet vi det ikke.
-const SBT=new Map;
+const SBT=new Map,sbFoer=(L,f)=>{let a=0,b=L.length;while(a<b){const m=a+b>>1;f(L[m])?a=m+1:b=m}return a},sbEtter=(S,t,slutt)=>{const R=[];for(let i=sbFoer(S,s=>s.e<=t);i<S.length;i++){if(S[i].s<slutt)R.push(S[i]);else if(S[i].s>slutt+864e5)break}return R};
 function sbTimer(x){
-  let o=SBT.get(x.n);if(!o){const m=medNavn(x.n),n=m.m,D=n?Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort():[];let s=0;const E={};for(const k of[...D].reverse()){E[k]=s;s+=store.days[k].a[n]}o={n,D,E,sum:s,foer:n?foer(n):0,S:n?store.sess.filter(q=>q.n===n):[]};SBT.set(x.n,o)}
-  const k=key(x.t);if(!o.D.length||k<o.D[0])return'';const u=new Date(x.t),slutt=+new Date(u.getFullYear(),u.getMonth(),u.getDate()+1),i=o.D.findLast(q=>q<=k);let etter=o.E[i];if(i===k)etter+=Math.min(store.days[k].a[o.n],add(o.S.filter(s=>s.e>x.t&&s.s<slutt).map(s=>s.m*Math.max(0,Math.min(s.e,slutt)-Math.max(x.t,s.s))/Math.max(1,s.e-s.s))));
+  let o=SBT.get(x.n);if(!o){const m=medNavn(x.n),n=m.m,D=n?Object.keys(store.days).filter(k=>store.days[k].a?.[n]>=1).sort():[];let s=0;const E={};for(const k of[...D].reverse()){E[k]=s;s+=store.days[k].a[n]}o={n,D,E,sum:s,foer:n?foer(n):0,S:n?store.sess.filter(q=>q.n===n).sort((a,b)=>a.e-b.e):[]};SBT.set(x.n,o)}
+  const k=key(x.t);if(!o.D.length||k<o.D[0])return'';const u=new Date(x.t),slutt=+new Date(u.getFullYear(),u.getMonth(),u.getDate()+1),i=o.D[sbFoer(o.D,q=>q<=k)-1];let etter=o.E[i];if(i===k)etter+=Math.min(store.days[k].a[o.n],add(sbEtter(o.S,x.t,slutt).map(s=>s.m*Math.max(0,Math.min(s.e,slutt)-Math.max(x.t,s.s))/Math.max(1,s.e-s.s))));
   const m=o.sum-etter+o.foer;return m<1?'':`${tt(m)} in${o.foer?'':' MAYA'}`;
 }
 const sbKlokke=t=>`${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}`,SBD=new Map,sbDag=(t,lang)=>{const n=key(t),k=n+lang+key(Date.now());if(!SBD.has(k)){if(SBD.size>9e3)SBD.clear();SBD.set(k,sbDagen(t,-until(n),lang))}return SBD.get(k)},sbDagen=(t,k,lang)=>k===0?'today':k===1?'yesterday':!lang&&k>1&&k<7?fmt(t,{weekday:'long'}):fmt(t,{day:'numeric',month:lang?'long':'short',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}),stor1=s=>s.replace(/^./,c=>c.toUpperCase());
@@ -73,13 +92,21 @@ function sbPanel(b){
   const L=[...b.L].reverse(),R=sbSerier(L),alle=sbAlle.has(b.id)||R.length<=20,x=L[0],y=L.at(-1),d=fmt(x.t,{weekday:'long',day:'numeric',month:'long',...(new Date(x.t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}).replace(',','');
   return`<div class="sbp"><div>${spillIko(medNavn(b.n))}<b class="el">${esc(b.n)}</b><span class="m">${d}, ${sbKlokke(x.t)}${L.length>1?` to ${sbKlokke(y.t)}`:''}</span><button class="bt" data-do="sbbred" data-id="">Close</button></div><div class="sbpg">${(alle?R:R.slice(0,20)).map(r=>sbRute(r,{klokke:true})).join('')}</div>${alle?'':`<button class="bt" data-do="sballe" data-id="${esc(b.id)}">Show all ${nf(L.length)}</button>`}</div>`;
 }
+// Kommer eller forsvinner det bilder over det du ser på, blir det du ser på, stående. Står siden øverst, ser du de nye med en gang.
+let sbSted=null,sbStedNr=-1;
+function sbMerkSted(){
+  sbSted=null;const samme=sbStedNr===sbNr;sbStedNr=sbNr;const m=faRuller();if(samme||page!=='spill'||!m?.scrollTop||!document.querySelector('.sbw'))return;
+  const o=m===document.scrollingElement?0:m.getBoundingClientRect().top;sbSted=[];for(const e of document.querySelectorAll('.sbw .sbo[data-bunke]')){const r=e.getBoundingClientRect();if(!r.height||r.bottom<o)continue;sbSted.push([e.dataset.bunke,r.top]);if(sbSted.length>40)break}
+}
+function sbTilSted(){const S=sbSted;sbSted=null;if(!S)return;const N=new Map;for(const e of document.querySelectorAll('.sbw .sbo[data-bunke]'))N.has(e.dataset.bunke)||N.set(e.dataset.bunke,e);
+  const s=S.find(s=>N.has(s[0]));if(!s)return;for(let i=0;i<3;i++){const d=N.get(s[0]).getBoundingClientRect().top-s[1];if(Math.abs(d)<1)return;faRuller().scrollBy({top:d,behavior:'instant'})}}
 function skjermside(){
-  hentSkjerm();sbTegnet=sbTegn();SBT.clear();SBM.clear();const{L,H,ute}=sbListe();if(sbBare==='skjult'&&!H.length)sbBare='';
+  sbMerkSted();hentSkjerm();sbTegnet=sbTegn();SBT.clear();SBM.clear();const{L,H,ute}=sbListe();if(sbBare==='skjult'&&!H.length)sbBare='';
   if(own&&loaded&&SB){sbNyFra??=store.sbsett??Infinity;const m=Math.max(0,...L.map(x=>x.t));if(m>(store.sbsett??0)){store.sbsett=m;save()}}
   moLag(L);const skj=sbBare==='skjult',mo=!skj&&sbkV==='mo'&&MO.size>0,alle=skj?H:mo?L.filter(x=>MO.has(x.id)):L,T=new Map;for(const x of alle)T.set(x.n,(T.get(x.n)||0)+1);const spill=[...T].sort((a,b)=>(a[0]==='Other')-(b[0]==='Other')||b[1]-a[1]||a[0].localeCompare(b[0],'en')).map(x=>x[0]);if(!T.has(sbSpill))sbSpill='';
   SBV=alle.filter(x=>(!sbSpill||x.n===sbSpill)&&(!sbSok||sbPasser(x)));const har=new Set(SBV.map(x=>x.id));for(const i of sbValgt)if(!har.has(i))sbValgt.delete(i);
   const k=sbKol(),K=[...new Set(SBV.map(x=>x.k))],fra=sbSpill||(K.length>1?K.slice(0,-1).join(', ')+' and '+K.at(-1):K[0]),under=demo||!SB||!SBV.length?SB||demo?'Every picture you take, in one place':'Looking for your pictures':`${fl(SBV.length,skj?'hidden picture':mo?'moment':'screenshot')} from ${fra}`;
-  SBB=sbBunker(SBV);const uke=+dayAt((new Date().getDay()+6)%7),mnd=key(Date.now()).slice(0,7);SBG=[];const E=skj||mo?[]:[...SBB.map(b=>({...b,t:b.L[0].t})),...sbUten([...L,...H])].sort((a,b)=>b.t-a.t);for(const b of E){const t=b.t,id=t>=uke?'uke':key(t).slice(0,7);let g=SBG.at(-1);if(g?.id!==id)SBG.push(g={id,ut:id==='uke'?'This week':(id===mnd&&SBG.length?'Earlier in ':'')+fmt(t,{month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}),B:[]});const f=g.B.at(-1);if(b.U&&f?.U)f.U.push(...b.U);else g.B.push(b)}
+  SBB=sbBunker(SBV);const uke=+dayAt((new Date().getDay()+6)%7),mnd=key(Date.now()).slice(0,7);SBG=[];const E=skj||mo?[]:[...SBB.map(b=>({...b,t:b.L[0].t})),...sbUten([...L,...H])].sort((a,b)=>b.t-a.t);for(const b of E){const t=b.t,id=t>=uke?'uke':key(t).slice(0,7);let g=SBG.at(-1);if(g?.id!==id)SBG.push(g={id,ut:id==='uke'?'This week':(id===mnd&&SBG.length?'Earlier in ':'')+fmt(t,{month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}),B:[]});const f=g.B.at(-1);if(b.U&&f?.U&&f.U.length+b.U.length<=40)f.U.push(...b.U);else g.B.push(b)}
   const uten=B=>add(B.map(b=>b.U?.length||0)),ord=B=>B.every(b=>b.s)?fl(B.length,'session'):fl(new Set(B.map(b=>b.id[0]==='d'?b.id.slice(1,11):key(b.s.s))).size,'day');
   const om=A=>{const B=A.filter(b=>!b.U),u=uten(A);return B.length?`${fl(add(B.map(b=>b.L.length)),'picture')} from ${ord(B)}${u?`, and ${u} without any`:''}`:`${fl(u,'session')} without pictures`};
   const bunke=b=>{if(b.U)return sbUtenRute(b);const L=[...b.L].reverse(),x=b.L[0],en=L.length<2,ap=sbBunke===b.id;return`<div class="sbt">${sbRute({id:b.id,L},{bunke:true})}<button class="sbc" ${en?`data-do="sbapne" data-id="${x.id}" tabindex="-1"`:`data-do="sbbred" data-id="${esc(b.id)}" aria-expanded="${ap}"`}>${spillIko(medNavn(b.n))}<span><b class="el">${esc(b.n)}</b><span class="m el">${sbNaar(x.t)}</span></span><span class="m">${fl(L.length,'picture')}</span></button></div>${ap&&!en?sbPanel(b):''}`};
@@ -91,7 +118,7 @@ function skjermside(){
 
   const M=SBG.filter(g=>g.id.length===7&&g.B.some(b=>!b.U)),aar=new Set(M.map(g=>g.id.slice(0,4))),hopp=M.length>24?M.filter((g,i)=>!i||g.id.slice(0,4)!==M[i-1].id.slice(0,4)):M,har2=!kal&&!mo&&hopp.length>2;
   const skjult=skj?`<section>${hdr('Hidden pictures','They are only hidden here. The files are where they were',`<button class="bt" data-do="sbtilbake">Back to Screenshots</button>`)}<div class="sbg">${SBV.map(x=>`<div class="sbt">${sbRute({id:'h'+x.id,L:[x]})}<div class="sbc">${spillIko(medNavn(x.n))}<span><b class="el">${esc(x.n)}</b><span class="m el">${sbNaar(x.t)}</span></span></div></div>`).join('')}</div></section>`:'';
-  const tom=SB||demo?`<section class="sbtom"><i>${ic('image')}</i><h2>No screenshots yet</h2><p class="m">Take one in a game with F12 in Steam, or Windows + Alt + Print Screen. It shows up here.</p></section>`:`<section>${empty('Looking for your pictures …')}</section>`;
+  const tom=SB||demo?`<section class="sbtom"><i>${ic('image')}</i><h2>No screenshots yet</h2><p class="m">Take one in a game with F12 in Steam, or Windows + Alt + Print Screen. It shows up here.</p></section>`:`<section>${empty('Looking for your pictures…')}</section>`;
   const rest=ute&&!skj?`<section class="srad"><div><b>${fl(ute,'picture')} from Windows ${ute===1?'is':'are'} not from a game</b><span class="m">They may be private, so they are left out until you turn them on.</span></div><button class="bt" data-do="sbvanlige">Show them too</button></section>`:'';
   return['Games',under,spillFaner(),`${rad}<div class="sbw${har2?' har2':''}" style="--k:${k}"><div>${skjult||(kal?sbkSide():sbSok&&!SBV.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="sbsokalt">Show everything</button></p>`:mo?moSide(k):fav+SBG.map(del).join(''))||tom}${rest}</div>${har2?`<nav class="sbd" aria-label="Go to month">${hopp.map((g,i)=>{const y=g.id.slice(0,4),ny=aar.size>1&&(!i||hopp[i-1].id.slice(0,4)!==y);if(M.length>24)return`<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${y}">${y}</button>`;return`${ny?`<b>${y}</b>`:''}<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${fmt(from(g.id+'-01'),{month:'long',year:'numeric'})}">${fmt(from(g.id+'-01'),{month:'short'})}</button>`}).join('')}</nav>`:''}</div>${sbLinje()}`];
 }
@@ -113,13 +140,14 @@ function settSkjerm(){
   sbSer?.disconnect();SBK.length=0;$('view').classList.toggle('sbvelg',!!sbValgt.size);const E=$('view').querySelectorAll('[data-sb]');if(!E.length)return;
   sbSer=new IntersectionObserver(L=>{for(const o of L){o.target.synes=o.isIntersecting;if(o.isIntersecting)sbHent(o.target)}sbKjor()},{root:document.body.classList.contains('own')?$('main'):null,rootMargin:'500px 0px'});
   for(const e of E){const i=SBI.get(e.dataset.sb);if(i)sbFyll(e,i);sbSer.observe(e)}
+  sbTilSted();
 }
 // Små utgaver hentes to om gangen, bare for det som er nær skjermen, og aldri mens et spill er foran.
 function sbKjor(){
   if(playing()){if(SBK.length)setTimeout(sbKjor,5e3);return}
   while(sbJobb<2&&SBK.length){const e=SBK.shift(),id=e.dataset.sb;if(!e.synes||!e.isConnected)continue;if(SBI.has(id)){sbHent(e);continue}sbJobb++;
     desk.fs.readFile('litebilde:'+id).then(async u=>{if(!/^data:image\/jpeg;base64,/.test(u)){e.dataset.tom=id;return}const i=new Image;i.alt='';i.draggable=false;i.src=u;await i.decode();SBI.set(id,i);for(const m of document.querySelectorAll(`[data-sb="${id}"]`))sbFyll(m,i);
-      if(SBI.size>500)for(const k of SBI.keys()){if(SBI.size<=400)break;const B=[...document.querySelectorAll(`[data-sb="${k}"]`)];if(B.some(b=>b.synes))continue;SBI.delete(k);for(const b of B){b.firstElementChild.innerHTML=ic('image');delete b.dataset.vist}}}).catch(()=>{e.dataset.tom=id}).finally(()=>{sbJobb--;sbKjor()})}
+      if(SBI.size>240)for(const k of SBI.keys()){if(SBI.size<=180)break;const B=[...document.querySelectorAll(`[data-sb="${k}"]`)];if(B.some(b=>b.synes))continue;SBI.delete(k);for(const b of B){b.firstElementChild.innerHTML=ic('image');delete b.dataset.vist}}}).catch(()=>{e.dataset.tom=id}).finally(()=>{sbJobb--;sbKjor()})}
 }
 // Bla i en bunke ved å dra musen over den, eller med piltastene når den har fokus.
 function sbBla(o,i){
@@ -146,13 +174,17 @@ let sbDet=false;
 const sbStripe=b=>{const i=SBB.indexOf(b),ute=b.L.length>1,N=ute?5:6,f=Math.max(0,Math.min(i-2,SBB.length-N)),dag=q=>fmt(q.L[0].t,{weekday:'short',day:'numeric'}),bilde=x=>`<span class="sbk" data-sb="${x.id}"><i>${ic('image')}</i></span>`,her=SBV[sbApen];
   return SBB.slice(f,f+N).map(q=>{if(q!==b||!ute)return`<button data-do="sbkveld" data-id="${esc(q.id)}" ${q===b?'aria-current="true"':''} aria-label="${esc(q.n)}, ${sbDag(q.L[0].t,true)}, ${fl(q.L.length,'picture')}">${bilde(q===b?her:q.L[0])}<span><span>${dag(q)}</span><span>${nf(q.L.length)}</span></span></button>`;
     const k=Math.max(0,Math.min(q.L.indexOf(her)-1,q.L.length-4)),V=q.L.slice(k,k+4);return`<div class="sbut" role="group" aria-label="${esc(q.n)}, ${sbDag(q.L[0].t,true)}"><div>${V.map(x=>`<button data-do="sbapne" data-id="${esc(x.id)}" ${x===her?'aria-current="true"':''} aria-label="Picture ${q.L.length-q.L.indexOf(x)} of ${q.L.length}, ${sbKlokke(x.t)}">${bilde(x)}</button>`).join('')}</div><span><span>${dag(q)}</span><span>${nf(q.L.length)}</span></span></div>`}).join('')};
+let sbSistVist=0;
+document.addEventListener('close',e=>{if(e.target.id==='dlg'&&!$('dlg').open)$('sbs')?.replaceChildren()},true); // et bilde i 4K tar mye minne, så det slippes når vinduet lukkes
 async function sbVis(i){
   const x=SBV[i];if(!x)return;sbApen=i;const ny=!$('sbv'),b=SBB.find(b=>b.L.includes(x));
   if(ny){sbDet=false;moLag(sbListe().L);$('dlg').innerHTML=`<div class="f sbv" id="sbv"><div class="sbs" id="sbs"></div><div class="mon" id="mon" hidden></div><label class="sbnv">${ic('pencil')}<input class="in" id="sbnavn" maxlength="80" placeholder="Give it a name" aria-label="Name of the picture" autocomplete="off"></label><dl class="sbdt" id="sbdt" hidden></dl><div class="sbst" id="sbst"></div><div class="sbf"><div><button class="el" id="sbn" data-do="sbdet" aria-expanded="false" title="About this picture"></button><span class="m el" id="sbt"></span></div><button class="bt ikon sbhj2" id="sbhj" data-do="sbhjerte2" aria-label="Favourite" title="Favourite">${ic('heart')}</button><button class="bt" id="sbkp" data-do="sbkopi2">${ic('copy')}<span>Copy</span></button><button class="bt" id="sbm" data-do="sbmappe">Show in folder</button><button class="bt ikon" id="sbf" data-do="sbforrige" aria-label="Newer picture" title="Newer picture">${ic('chevron-left')}</button><button class="bt ikon" id="sbe" data-do="sbneste" aria-label="Older picture" title="Older picture">${ic('chevron-right')}</button><button class="bt bk" data-do="close">Close</button></div></div>`}
   const t=sbTimer(x),N=b.L.length;$('sbn').textContent=x.n;$('sbt').textContent=`${stor1(sbDag(x.t,true))} at ${sbKlokke(x.t)}${t?', '+t:''}${N>1?`, ${N-b.L.indexOf(x)} of ${N} from this ${b.s?'session':'day'}`:''}${x.gjett?`, taken while you played`:x.n===x.k||t?'':`, from ${x.k}`}`;$('sbf').disabled=!i;$('sbe').disabled=i===SBV.length-1;$('sbhj').setAttribute('aria-pressed',x.f);$('sbkp').lastElementChild.textContent='Copy';
   const inn=$('sbnavn');inn.value=x.navn;inn.dataset.id=x.id;$('sbst').hidden=SBB.length<2;$('sbst').innerHTML=SBB.length<2?'':sbStripe(b);for(const q of $('sbst').querySelectorAll('[data-sb]')){q.synes=true;sbHent(q)}sbKjor();sbOm(x,b);moRad(x);
-  const liten=SBI.get(x.id);if(liten)$('sbs').replaceChildren(liten.cloneNode());else $('sbs').innerHTML=`<p>${x.sky?'Getting it from the cloud …':'Opening …'}</p>`;if(!$('dlg').open){$('dlg').showModal();$('dlg').querySelector('.bk').focus()}
-  try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u))throw 0;const k=new Image;k.src=u;k.alt=x.navn||`Screenshot from ${x.n}`;await k.decode();if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id){$('sbs').replaceChildren(k);sbOm(x,b,k)}}catch{if(sbApen===i&&$('sbs')&&!liten)$('sbs').innerHTML='<p>Could not open this picture. It may have been moved or deleted.</p>'}
+  const liten=SBI.get(x.id);if(liten)$('sbs').replaceChildren(liten.cloneNode());else $('sbs').innerHTML=`<p>${x.sky?'Getting it from the cloud…':'Opening…'}</p>`;if(!$('dlg').open){$('dlg').showModal();$('dlg').querySelector('.bk').focus()}
+  // Holder du pilen nede, leses bare det bildet du stopper på. Et bilde i 4K kan være over ti megabyte.
+  const n=Date.now(),fort=n-sbSistVist<250;sbSistVist=n;if(fort){await new Promise(r=>setTimeout(r,160));if(sbApen!==i||sbSistVist!==n||!$('dlg').open)return}
+  let borte=true;try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u)){borte=!SB?.some(q=>q[0]===x.id);throw 0}borte=false;const k=new Image;k.src=u;k.alt=x.navn||`Screenshot from ${x.n}`;await k.decode();if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id){$('sbs').replaceChildren(k);sbOm(x,b,k)}}catch{if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id&&(borte||!liten))$('sbs').innerHTML='<p>Couldn’t open this picture. It may have been moved or deleted.</p>'}
 }
 async function sbOm(x,b,k=$('sbs')?.querySelector('img[alt]:not([alt=""])')){
   const e=$('sbdt');if(!e)return;e.hidden=!sbDet;$('sbn').setAttribute('aria-expanded',sbDet);if(!sbDet)return;let o={};try{o=JSON.parse(await desk.fs.readFile('bildeinfo:'+x.id))||{}}catch{}if(!$('sbdt')||SBV[sbApen]?.id!==x.id)return;

@@ -5,7 +5,7 @@ let puMinne=['',null];
 function puTimer(){
   const id=[...Array(3)].map((_,k)=>mins(k)).join()+'|'+age()+'|'+key(dayAt(0))+'|'+JSON.stringify(store.hide||[])+Object.keys(store.apps).length;if(puMinne[0]===id)return puMinne[1];
   const SK=skjulteNavn(),R=UKED.map(()=>Array.from({length:24},()=>({M:new Map,ny:new Map,gml:new Map,siste:[new Map,new Map]}))),dager=new Set;
-  for(let k=Math.min(age(),PUUKER*7);k>=0;k--){const t=store.days[key(dayAt(k))]?.t;if(!t)continue;for(const n in t){if(catOf(n)===HIDE||SK.has(likt(n)))continue;for(const h in t[n]){const m=t[n][h];if(!(m>0))continue;const q=+h<PDNATT?k+1:k,c=R[pdUkedag(q)][pdJ(+h)],uke=Math.floor(q/7),L=[c.M,uke<2?c.ny:c.gml];if(uke<2)L.push(c.siste[uke]);dager.add(k);for(const X of L)X.set(n,(X.get(n)||0)+m)}}}
+  for(let k=Math.min(age(),PUUKER*7-1);k>=0;k--){const t=store.days[key(dayAt(k))]?.t;if(!t)continue;for(const n in t){if(catOf(n)===HIDE||SK.has(likt(n)))continue;for(const h in t[n]){const m=t[n][h];if(!(m>0))continue;const q=+h<PDNATT?k+1:k;if(q>=PUUKER*7)continue;const c=R[pdUkedag(q)][pdJ(+h)],uke=Math.floor(q/7),L=[c.M,uke<2?c.ny:c.gml];if(uke<2)L.push(c.siste[uke]);dager.add(q);for(const X of L)X.set(n,(X.get(n)||0)+m)}}}
   puMinne=[id,{R,dager:dager.size}];return puMinne[1];
 }
 // «Took over» bare når den nye eide timen i begge de to siste ukene, og en annen eide den før det.

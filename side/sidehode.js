@@ -3,12 +3,13 @@
 // L er [[id, navn, antall nye]]. Et trykk kaller DO[gjor] med id-en.
 const sideFaner=(navn,gjor,valgt,L)=>`<nav class="fnr" data-sidefaner aria-label="Pages in ${navn}">${L.map(([k,t,a])=>`<button data-do="${gjor}" data-id="${k}" aria-pressed="${valgt===k}">${t}${a?`<em class="sbant" aria-label="${nf(a)} new">${nf(a)}</em>`:''}</button>`).join('')}</nav>`;
 // Kalles rett etter at siden er tegnet, og når noe i hodet får en annen bredde. Er det for smalt, faller ikonene i fanene bort først. Så går knappene ned på en egen linje. Holder ikke det, ruller fanene sidelengs, og den som er valgt, er synlig.
-let shX={};
-function hodePlass(){const h=$('head'),r=h?.querySelector('.fnr');if(!h)return;const full=()=>r&&r.scrollWidth>r.clientWidth+1;h.classList.remove('trang','trang2','trang3');for(const k of['trang','trang2'])if(full())h.classList.add(k);if(!full())return;h.classList.remove('trang','trang2');h.classList.add('trang3');for(const k of['trang','trang2'])if(full())h.classList.add(k)}
+// Den bredeste raden med knapper på hver side: i et smalt vindu og i et bredt (fra 1250). Da avgjør vinduet hvor tett fanene står, ikke hvilken visning du er på.
+const SHK={okter:[260,260],spill:[143,310],'pc-tid':[344,344],samlekort:[163,254],ai:[133,307],to:[430,430]},SHSAMME={jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',albumet:'samlekort',snart:'samlekort'};let shX={};
+function hodePlass(){const h=$('head'),r=h?.querySelector('.fnr');if(!h)return;const k=r&&h.classList.contains('medf')&&!sideNavn&&SHK[SHSAMME[page]||page];h.classList.toggle('holdk',!!k);if(k)h.style.setProperty('--shk',k[innerWidth<1250?0:1]+'px');const full=()=>r&&r.scrollWidth>r.clientWidth+1;h.classList.remove('trang','trang2','trang3');for(const k of['trang','trang2'])if(full())h.classList.add(k);if(!full())return;h.classList.remove('trang','trang2');h.classList.add('trang3');for(const k of['trang','trang2'])if(full())h.classList.add(k)}
 addEventListener('resize',hodePlass);
 function sideHode(){
   const h=$('head'),c=h.lastElementChild;let f=c.querySelector(':scope>[data-sidefaner]');if(!f){const v=$('view').firstElementChild;if(v?.matches('.fnr,.ufr')&&!v.matches('.snf'))f=v}
   h.classList.toggle('medf',!!f);if(!f)return;h.insertBefore(f,c);
   const r=f.matches('.fnr')?f:f.querySelector('.fnr');hodePlass();const b=r?.querySelector('[aria-pressed=true]');if(!b||f.matches('.ufr')||r.scrollWidth<=r.clientWidth)return;
-  r.scrollLeft=shX[page]??Math.max(0,b.offsetLeft-r.offsetLeft-40);const p=page;r.onscroll=()=>{shX[p]=r.scrollLeft};
+  const v=b.offsetLeft-r.offsetLeft;let s=shX[page]??Math.max(0,v-40);if(v<s||v+b.offsetWidth>s+r.clientWidth)s=Math.max(0,v-40);r.scrollLeft=s;const p=page;r.onscroll=()=>{shX[p]=r.scrollLeft};
 }

@@ -44,13 +44,13 @@ function cnMaya(K,m,til=0){
 // Kampen gjøres opp til prisene da siste dag var over. Så lagres resultatet, og det endres ikke mer.
 function cnOppgjor(K,nå){
   const m=store.maya;if(!m||key(nå)<=m.slutt)return;const til=-until(m.slutt),du=Math.round(verdiRekke(K,til+1)[0]),ma=Math.round(cnMaya(K,m,til).V.at(-1));
-  store.mayahist=[...(store.mayahist||[]),{fra:key(m.t),til:m.slutt,mot:m.mot,du,ma}].slice(-50);delete store.maya;
+  store.mayahist=[...(store.mayahist||[]),{fra:key(m.t),til:m.slutt,mot:m.mot,du,ma}].slice(-1000);delete store.maya;
   varsle('utfordring',{id:'maya'+m.slutt,T:du===ma?'You and MAYA finished even':du>ma?'You beat MAYA':'MAYA won this one',s:`${nf(du)} against ${nf(ma)} coins`,k:['Show','cnmaya']});save();
 }
 // Nivået og kampen, sammen med de andre varslene. Første gang sies ingenting om nivåer du alt har.
 let cnSist=0;
 function coinsSjekk(nå=Date.now()){
-  if(demo||!loaded||nå-cnSist<3e4&&nå>=cnSist)return;cnSist=nå;if(!handler().length&&!store.maya){if(!store.ldr&&age()>=0){store.ldr={t:key(dayAt(ldrFra())),p:0,m:key(nå).slice(0,7)};save()}return}
+  if(demo||!loaded||nå-cnSist<3e4&&nå>=cnSist)return;cnSist=nå;if(!handler().length&&!store.maya){if(!store.ldr&&age()>=0){store.ldr={t:key(dayAt(ldrFra())),r:nå,p:0,m:key(nå).slice(0,7)};save()}return}
   const K=kurser();cnOppgjor(K,nå);ldrSjekk(K,nå);const før=store.borstopp,t=Math.round(cnTopp(K)*100)/100;if(t<=(før||0))return;store.borstopp=t;dirty=true;
   const i=CNIVA.findLastIndex(n=>t>=n[1]);if(før&&i>0&&før<CNIVA[i][1]){varsle('utfordring',{id:'niva'+i,T:`You are now a ${CNIVA[i][0]}`,s:`You reached ${mtal(CNIVA[i][1])} coins`,k:['Show','cnniva']});save()}
 }
@@ -99,7 +99,7 @@ function cnKamp(K,m,M,V){
   return hdr('You against MAYA',`${igjen>0?`${fl(igjen,'day')} left. Richest on ${fmt(from(m.slutt),{day:'numeric',month:'long'})} wins`:'Ends tonight. The richest wins'}`)+
     `<div class="cnv"><div><span class="m">You</span><b>${nf(du)}</b></div><span class="m">against</span><div><span class="m">MAYA</span><b>${nf(ma)}</b></div></div><div class="now cnr">${ic(CNMOT[m.mot][1])}<div><b>${CNMOT[m.mot][0]}</b><span class="m">${cnRegel(m.mot)}</span></div></div>`+
     `<table class="cnd"><thead><tr><th>Shares</th><th>You</th><th>MAYA</th></tr></thead><tbody>${E.map(g=>`<tr><td>${fnEr(g)?`<span class="vg1">${cnIko(g)}<b class="el">${esc(cnNavn(g))}</b></span>`:name(g)}</td><td>${eier(g)?inTall(eier(g)).replace(/\.0+$/,''):'–'}</td><td>${M.E.get(g)||'–'}</td></tr>`).join('')}<tr><td class="m">Not used</td><td>${nf(Math.max(0,ubrukt()))}</td><td>${nf(Math.max(0,M.c))}</td></tr></tbody></table>`+
-    `<p class="cnh"><b>${leder?`Why ${leder==='You'?'you lead':'MAYA leads'}`:'Even'}</b><span class="m">${hvorfor}${sist?` MAYA last ${sist.n>0?'bought':'sold'} ${fl(Math.abs(sist.n),'share')} of ${esc(vis(sist.g))} ${(d=>d===0?'today':d===1?'yesterday':'on '+near(d))(-until(key(sist.t)))}.`:' MAYA has not bought anything yet.'}</span></p><button class="bt" data-do="cnslutt">End the match</button>`;
+    `<p class="cnh"><b>${leder?`Why ${leder==='You'?'you lead':'MAYA leads'}`:'Even'}</b><span class="m">${hvorfor}${sist?` MAYA last ${sist.n>0?'bought':'sold'} ${fl(Math.abs(sist.n),'share')} of ${esc(vis(sist.g))} ${(d=>d===0?'today':d===1?'yesterday':'on '+near(d))(-until(key(sist.t)))}.`:' MAYA hasn’t bought anything yet.'}</span></p><button class="bt" data-do="cnslutt">End the match</button>`;
 }
 function cnMotDel(K,V,B,M,niv){
   const F=CNIVA[niv][2],m=store.maya,L=[['You',F,V],['The whole market','light-dark(#e08a24,#f0a850)',B,'st'],...(M?[['MAYA','var(--ink)',M.V,'cnmv']]:[])],mot=cnMot==='m'&&M?M.V:B,navn=cnMot==='m'&&M?'MAYA':'The market',d=V.at(-1)-mot.at(-1);
@@ -116,5 +116,5 @@ function coinside(K,niv){
     html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='u'?utbSide(K):cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
 }
 const CNDO={cndel:k=>{cnDel=k;bsHusk('coinsdel',k);draw()},cnalle:()=>{cnAlle=!cnAlle;draw()},cnmot:k=>{cnMot=k;draw()},
-  cnslutt:()=>{const m=store.maya;if(!m)return;delete store.maya;if(loaded)save();draw();undone=()=>{store.maya=m};say('Match ended. It does not count.',true)}};
+  cnslutt:()=>{const m=store.maya;if(!m)return;delete store.maya;if(loaded)save();draw();undone=()=>{store.maya=m};say('Match ended. It doesn’t count.',true)}};
 const cnAapne=d=>{fane='market';mvis='c';cnDel=d;if(page==='challenges')draw();else location.hash='challenges'};

@@ -14,8 +14,10 @@ const BK={
 const levende=k=>typeof store.nykurs?.m==='string'&&k>store.nykurs.m&&k>store.nykurs.d;
 const nyKurs=k=>!!store.nykurs&&k>store.nykurs.d,bkBunn=()=>nyKurs(key(Date.now()))?1:10;
 /* ---------- Svingningen ---------- */
-const bkKast=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296};
-const bkNorm=t=>{const u=Math.max(1e-9,bkKast(t+'a')),v=bkKast(t+'b');return Math.max(-2.5,Math.min(2.5,Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)))};
+// bkHak kan begynne der en annen tekst sluttet, så det som er likt i mange kast, bare regnes én gang.
+const bkHak=(t,h=2166136261)=>{for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return h};
+const bkKast=(t,fra)=>{let h=bkHak(t,fra);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296};
+const bkNorm=(t,fra)=>{const u=Math.max(1e-9,bkKast(t+'a',fra)),v=bkKast(t+'b',fra);return Math.max(-2.5,Math.min(2.5,Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)))};
 const bkFro=(g,k)=>`${store.nykurs.f}|${store.nykurs.n?.[g]??g}|${k}`;
 const BKHALV=2**(-1/BK.TILBAKE),bkNeste=(S,norm)=>S*BKHALV+BK.SVING*norm;
 // Dagens kast for et spill, regnet én gang.

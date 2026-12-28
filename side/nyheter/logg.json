@@ -1,5 +1,149 @@
 [
  {
+  "v": "0.116.0",
+  "d": "2026-12-28T12:09Z",
+  "n": [
+   "If the microphone is disconnected, a game starts or you go to another page, MAYA keeps what you said",
+   "A stopped speech download continues where it left off",
+   "MAYA tells you once when your Torn key stops working"
+  ],
+  "r": [
+   "MAYA sees what you play from the first seconds after it starts",
+   "Screenshots and Up next are faster, also with thousands of pictures",
+   "Hidden pictures stay hidden, and favourites are kept for a year if the drive is unplugged",
+   "Deleted names, hearts and numbers from recordings don’t come back",
+   "The winner in Territory War is picked when the month is over",
+   "Your longest session in Your week opens the session",
+   "All tabs on the page for a game fit in a narrow window",
+   "A number read from a recording is only used when it fits the ones before it",
+   "Automatic keeps your price rules when a game is hidden, and turns them off when two games are merged",
+   "Torn catches up right after the internet is back"
+  ]
+ },
+ {
+  "v": "0.115.0",
+  "d": "2026-12-28T11:41Z",
+  "n": [
+   "World in Arcade: Across Norway goes on from North Cape and around the world, with a globe, arrivals and a passport with 59 stamps",
+   "War in Arcade: your games fight for an island each month, and the time you play decides who wins"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.114.0",
+  "d": "2026-12-28T11:09Z",
+  "n": [
+   "A game that moves to another folder or store keeps its time, colour and picture",
+   "Licences and sources in Settings"
+  ],
+  "r": [
+   "Keep on a recording always holds, also while MAYA is making room",
+   "Tracking uses about a quarter of the processor time it did",
+   "Cards scroll smoothly and use half the memory, also with hundreds of games",
+   "Delete everything takes everything, asks clearly first, and leaves copies outside this PC unless you choose them",
+   "AI sessions that go past midnight count on both days",
+   "Damaged history and playlists are repaired from the copy",
+   "The last day of a Battle Pass is the evening before when it ends at night",
+   "A picture that was damaged is fetched again",
+   "Clearer text in many places",
+   "Undo after deleting music keeps every song on the right play",
+   "The list of clips is always written completely, also if the PC stops",
+   "Older AI sessions come in when you turn them on while MAYA reads the logs",
+   "A game you delete is also gone from Boss of the week"
+  ]
+ },
+ {
+  "v": "0.113.0",
+  "d": "2026-12-28T09:44Z",
+  "n": [
+   "Boss of the week in Arcade: fight a new boss with your games, music and coding, and earn its card"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.112.0",
+  "d": "2026-12-28T09:29Z",
+  "n": [],
+  "r": [
+   "Cleaning up old recordings never deletes more than it should",
+   "Clips opens fast with a thousand clips",
+   "A full disk is cleaned up before a new recording starts",
+   "Tracking goes on after an error, and starts again by itself if it hangs"
+  ]
+ },
+ {
+  "v": "0.111.0",
+  "d": "2026-12-28T08:55Z",
+  "n": [
+   "Search when you pick your team in Fantasy"
+  ],
+  "r": [
+   "Each game has one calm colour in History and Sessions, and keeps it",
+   "The top of a game’s page is tidier, with one button",
+   "PC time gets averages, eight weeks and the days the clocks change right",
+   "PC time no longer shows more time than a block lasts",
+   "Hours in Library follow the period you pick, and Library is faster",
+   "Cards open faster",
+   "All sessions in Screenshots can be opened",
+   "Deleting Spotify no longer touches TIDAL",
+   "Playlists keep their order after a restart",
+   "Edited replies show up in Issues",
+   "Talking on Discord during a break is no longer counted as playing",
+   "Icons keep loading after a game"
+  ]
+ },
+ {
+  "v": "0.110.0",
+  "d": "2026-12-28T08:24Z",
+  "n": [],
+  "r": [
+   "Messages you write to Codex are counted again, also on earlier days",
+   "Clips and recordings are kept when the disk runs full",
+   "A recording is kept when its disk is unplugged, and a microphone you connect late is recorded",
+   "Two clips can no longer get the same name, and Delete always takes the right one",
+   "Listening time is counted after midnight",
+   "A program you hide is no longer noted as removed"
+  ]
+ },
+ {
+  "v": "0.109.0",
+  "d": "2026-12-28T08:23Z",
+  "n": [
+   "Company in Game Market: buy businesses with your coins, hire people, and get paid every Monday",
+   "The other players buy and sell more often",
+   "Choose between two speech models in Settings. Nordlyd gets more names right and keeps English as English"
+  ],
+  "r": [
+   "The tabs and the title stay in the same place when you change view on a page",
+   "Fewer lines of explanation in Settings, League, Across Norway and Coming up",
+   "Long names in Spending, Habits and Cards are no longer cut"
+  ]
+ },
+ {
+  "v": "0.108.0",
+  "d": "2026-12-28T07:51Z",
+  "n": [
+   "MAYA remembers when programs are installed and removed"
+  ],
+  "r": [
+   "MAYA uses less of your PC while you play: it no longer draws pages you can’t see",
+   "MAYA starts faster, and evenings open faster"
+  ]
+ },
+ {
+  "v": "0.107.0",
+  "d": "2026-12-28T07:26Z",
+  "n": [
+   "MAYA keeps more of what happens for good: exact times, how hard the PC works each hour, dailies and weeklies, and numbers from recordings",
+   "The daily copy includes the numbers read from your recordings"
+  ],
+  "r": [
+   "Library shows only the hours from the period you picked",
+   "A damaged copy can no longer empty data that is fine",
+   "Short messages no longer cover Send in an AI session"
+  ]
+ },
+ {
   "v": "0.106.0",
   "d": "2026-12-28T07:00Z",
   "n": [

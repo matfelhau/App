@@ -16,8 +16,14 @@ const helPenger=s=>s.penger===undefined||erObj(s.penger)&&Array.isArray(s.penger
 function reddPenger(s,K){
   if(helPenger(s))return;const P=erObj(s.penger)?s.penger:{},k=erObj(K?.penger)?K.penger:{},N={...P};
   for(const[f,ok]of[['kj',pzKjOk],['ab',pzAbOk]]){const G=(Array.isArray(k[f])?k[f]:[]).filter(ok);if(!Array.isArray(P[f])){N[f]=structuredClone(G);continue}
-    // Bare så mange rader som er ødelagt, hentes, så det du har slettet, ikke kommer tilbake.
-    const L=P[f].filter(ok),dårlige=P[f].filter(x=>!ok(x)),har=new Set(L.map(x=>x.id)),mangler=G.filter(x=>!har.has(x.id));for(const x of dårlige){const i=mangler.findIndex(y=>y.id===x?.id),y=mangler.splice(i<0?mangler.length-1:i,1)[0];if(y)L.push(structuredClone(y))}N[f]=L}
+    // En kjent id må stemme. Ta disse først så en rad uten id ikke kan bruke opp den riktige kopien.
+    const L=P[f].filter(ok),har=new Set(L.map(x=>x.id)),mangler=new Map(G.filter(x=>!har.has(x.id)).map(x=>[x.id,x]));
+    let uten=0;for(const x of P[f])if(!ok(x)){
+      if(typeof x?.id!=='string'||!x.id){uten++;continue}
+      if(mangler.has(x.id)){L.push(structuredClone(mangler.get(x.id)));mangler.delete(x.id)}
+    }
+    if(uten)for(const y of [...mangler.values()].slice(-uten))L.push(structuredClone(y));
+    N[f]=L}
   s.penger=N;
 }
 function renskPenger(s){

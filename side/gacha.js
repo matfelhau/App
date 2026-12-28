@@ -1,5 +1,6 @@
 /* Gacha: energi, dailies, weeklies, battle pass, månedskort, events, penger og tid for hvert gacha-spill. MAYA fører bare tallene, og gjør aldri noe i spillet. Settes inn foran start.js av build.py. */
 // store.gacha = [{n: spill, av?: skjult, lagt?: når du la det til selv, e?: {v, t} energien du skrev og når, d?: dagen dailies ble haket av, u?: uken (mandagen),
+//   hd, hu, he: dagene, ukene og energien bakover (lagrealt.js),
 //   nei?: [nøkler på lesinger du har tatt bort haken for], ev?: [[id, navn, siste dag]], c?: det du har rettet: {nt, uk, e: [navn, tak, minutter] eller false}}]. Dagene er spillets egne, regnet i UTC.
 const GQDAG=864e5,gqErNt=v=>Number.isInteger(v)&&v>=0&&v<1440,gqErE=e=>Array.isArray(e)&&e.length===3&&pzTekst(e[0],40)&&Number.isInteger(e[1])&&e[1]>0&&e[1]<=9999&&Number.isFinite(e[2])&&e[2]>0&&e[2]<=1440;
 const gqEv=x=>Array.isArray(x)&&typeof x[0]==='string'&&pzTekst(x[1],60)&&pzErDag(x[2]);
@@ -12,10 +13,10 @@ function reddGacha(s,K){
   s.gacha=s.gacha.map(x=>gqOk(x)?x:structuredClone(k.find(y=>y.n===x?.n))||(erObj(x)&&pzTekst(x.n,120)?{n:x.n,...(x.av?{av:true}:{})}:null)).filter(Boolean);
 }
 function renskGacha(s){
-  if(s.gacha===undefined)return;reddGacha(s);const M=new Map;for(const x of s.gacha){if(!M.has(likt(x.n)))M.set(likt(x.n),x);if(x.ev){x.ev=x.ev.filter(e=>until(e[2])>=-30);if(!x.ev.length)delete x.ev}if(x.nei)x.nei=x.nei.slice(-60)}s.gacha=[...M.values()];if(!s.gacha.length)delete s.gacha;
+  if(s.gacha===undefined)return;reddGacha(s);const M=new Map;for(const x of s.gacha){if(!M.has(likt(x.n)))M.set(likt(x.n),x);laGachaRens(x);if(x.nei)x.nei=x.nei.slice(-60)}s.gacha=[...M.values()];if(!s.gacha.length)delete s.gacha;
 }
 // Får et spill et annet navn, følger alt med. Finnes det nye fra før, gjelder det.
-const gqFlytt=(s,g,n)=>{if(!Array.isArray(s.gacha))return;const x=s.gacha.find(x=>x?.n===g);if(!x)return;if(s.gacha.some(y=>y?.n===n))s.gacha=s.gacha.filter(y=>y!==x);else x.n=n};
+const gqFlytt=(s,g,n)=>{if(!Array.isArray(s.gacha))return;const x=s.gacha.find(x=>x?.n===g);if(!x)return;const y=s.gacha.find(y=>y?.n===n);if(y){laGachaFlytt(x,y);s.gacha=s.gacha.filter(y=>y!==x)}else x.n=n};
 /* ---------- Tid: alt regnes fra når en ny dag begynner hos spillet, i minutter etter midnatt UTC ---------- */
 // Asia begynner dagen 20.00 UTC, og det er da allerede neste dag hos dem.
 const gqSkift=nt=>(nt<=720?-nt:1440-nt)*6e4,gqIso=t=>new Date(t).toISOString().slice(0,10);
@@ -65,8 +66,9 @@ addEventListener('hashchange',()=>{gqRad=[];gqApen='';gqAlt=false;if(['#gacha','
 setInterval(()=>{if(page==='gacha'&&loaded&&!document.hidden&&!$('dlg').open)draw()},6e4);
 // Tallene fra opptakene ligger på PC-en. Eldre utgaver av programmet kjenner ikke lesingen, og da er det bare tomt.
 async function gqLes(){
-  if(!own||!loaded)return;const les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},L=await les('lestsiste:',{}),H=await les('lesthendelser:',[]);
-  const f=JSON.stringify([gqLest,gqHend]);gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass=x.pass;for(const k of['daglig','kort','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)):[];if(page==='gacha'&&f!==JSON.stringify([gqLest,gqHend])&&!$('dlg').open)draw();
+  if(!own||!loaded)return;const st=store,runde=laRunde,les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},L=await les('lestsiste:',{}),H=await les('lesthendelser:',[]);
+  if(st!==store||runde!==laRunde)return;
+  const f=JSON.stringify([gqLest,gqHend]);gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x)||laVenter(n))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass=x.pass;for(const k of['daglig','kort','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&!laVenter(h.spill)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)):[];laLest(gqHend);if(!demo)gqPassRett();if(page==='gacha'&&f!==JSON.stringify([gqLest,gqHend])&&!$('dlg').open)draw();
 }
 /* ---------- Kortet ---------- */
 function gqRing(e,liten=''){const o=2*Math.PI*42,d=Math.min(1,e.naa/e.tak);return`<div class="gqr ${liten} ${d>=1?'full':e.full-Date.now()<144e5?'snart':''}" ${liten?`data-tip="${esc(`${e.navn}\t${nf(e.naa)} of ${nf(e.tak)}`)}"`:''}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${d?`<circle class="f" cx="50" cy="50" r="42" stroke-dasharray="${o*d} ${o}"/>`:''}</svg><b>${nf(e.naa)}</b>${liten?'':`<span>of ${nf(e.tak)}</span>`}</div>`}
@@ -85,11 +87,21 @@ const gqLinje=(navn,under,tall,{strek=null,knapp='',c=''}={})=>`<li><div><b clas
 function gqSum(fra){const T=new Map,B=new Map;for(const k in store.days)if(k.startsWith(fra))for(const n in store.days[k].a)T.set(likt(n),(T.get(likt(n))||0)+store.days[k].a[n]);for(const q of pzAlt())if(q.t!=='abo'&&q.d.startsWith(fra)){const b=B.get(likt(q.n))||[0,0];b[0]+=q.b;if(q.d>=pzDag1())b[1]+=q.b;B.set(likt(q.n),b)}return n=>({t:T.get(likt(n))||0,b:B.get(likt(n))?.[0]||0,m:B.get(likt(n))?.[1]||0})}
 // Når det som er lest, slutter å gjelde: når runden er ferdig, eller to uker etter lesingen når slutten ikke er kjent.
 const gqLestSlutt=l=>l.kl+(l.igjenMin>0?l.igjenMin*6e4:14*GQDAG);
+// Siste dag i et pass. Slutter det før kl. 06, er kvelden før den siste.
+const gqPassDag=l=>key(gqLestSlutt(l)-216e5);
+// Et pass som ble lagt inn med datoen det slutter om natten, får rett siste dag. Bare én gang, så en dato du retter selv, står.
+function gqPassRett(){
+  for(const n in gqLest){
+    const l=gqLest[n].pass;if(!l?.sikker||!(l.igjenMin>0))continue;
+    const d=key(gqLestSlutt(l)),ny=gqPassDag(l);if(d===ny)continue;
+    for(const p of passer())if(likt(p.n)===likt(n)&&p.slutt===d&&!p.rettet){p.slutt=ny;p.rettet=true;dirty=true}
+  }
+}
 function gqKort(n,M=gqSum(key(Date.now()).slice(0,7)),bred=false){
   const x=gqX(n),I=gqValg(n,x),e=gqEnergi(n,x,I),F=gqFerdig(n,x,I),p=gqPass(n),k=gqKortet(n),y=medNavn(n),idag=iDag('a:'+n),l=gqLest[n]||{},lp=l.pass,ld=l.daglig?.tak>0&&gqDag(I.nt,l.daglig.kl)===gqDag(I.nt)?l.daglig:null,m=M(n);VIST.set(y.id,y);
   const mangler=(t,gj)=>gqLinje(t,'','',{knapp:`<button class="bt" data-do="${gj}" data-id="${esc(n)}" aria-label="Add ${t.toLowerCase()}">Add</button>`}),igjen=u=>u?`${fl(u,'day')} left`:'Ends today';
   const pass=p.map(p=>{const t=passTall(p),u=until(p.slutt),ny=lp&&lp.sikker&&p===gqPass(n)[0]&&lp.v>t.naa&&lp.v<=p.max&&lp.kl>p.L.at(-1)[0],sen=!t.klarer&&(t.fart!==null||!u);
-    return gqLinje(`<button class="gql" data-do="gqpass" data-id="${p.id}">Battle pass</button>`,ny?`Your recording says level ${nf(lp.v)}`:igjen(u)+(sen?`, ${t.tekst.replace('You need ','').replace(' today','')}`:''),`${nf(t.naa)} of ${nf(p.max)}`,{strek:t.naa/p.max*100,c:sen&&!ny?'us':'',knapp:ny?`<button class="bt" data-do="gqniva" data-id="${p.id}|${lp.v}">Use it</button>`:''})}).join('')||(lp&&lp.sikker&&lp.max>0&&gqLestSlutt(lp)>=Date.now()?gqLinje(`<button class="gql" data-do="gqnypass" data-id="${esc(n)}">Battle pass</button>`,lp.igjenMin>0?igjen(Math.max(0,until(key(gqLestSlutt(lp))))):`Read ${gqNaar(lp.kl)}`,`${nf(lp.v)} of ${nf(lp.max)}`,{strek:lp.v/lp.max*100}):mangler('Battle pass','gqnypass'));
+    return gqLinje(`<button class="gql" data-do="gqpass" data-id="${p.id}">Battle pass</button>`,ny?`Your recording says level ${nf(lp.v)}`:igjen(u)+(sen?`, ${t.tekst.replace('You need ','').replace(' today','')}`:''),`${nf(t.naa)} of ${nf(p.max)}`,{strek:t.naa/p.max*100,c:sen&&!ny?'us':'',knapp:ny?`<button class="bt" data-do="gqniva" data-id="${p.id}|${lp.v}">Use it</button>`:''})}).join('')||(lp&&lp.sikker&&lp.max>0&&gqLestSlutt(lp)>=Date.now()?gqLinje(`<button class="gql" data-do="gqnypass" data-id="${esc(n)}">Battle pass</button>`,lp.igjenMin>0?igjen(Math.max(0,until(gqPassDag(lp)))):`Read ${gqNaar(lp.kl)}`,`${nf(lp.v)} of ${nf(lp.max)}`,{strek:lp.v/lp.max*100}):mangler('Battle pass','gqnypass'));
   // Dagene som er lest fra spillet, gjelder foran dem som er regnet ut fra kjøpet, om de er lest etter det.
   const lk=l.kort&&(!k||key(l.kort.kl)>k.x.d)?key(+from(key(l.kort.kl))+l.kort.v*GQDAG+GQDAG/2):'',ks=lk&&until(lk)>=0?lk:k?.slutt,u=ks&&until(ks),kort=ks?gqLinje(esc(k?.x.p||'Monthly card'),`Runs out ${fmt(from(ks),SH)}`,u?`${fl(u,'day')} left`:'Last day',{strek:(u+1)/30*100,knapp:k&&u<=3?`<button class="bt" data-do="pzigjen" data-id="${k.x.id}">Bought again</button>`:''}):mangler('Monthly card','gqkjop');
   // Stjernene i utfordringene samles i én rad, så lenge runden de ble lest i, kan vare.
@@ -131,11 +143,11 @@ function gqEndre(n,f,t){
 }
 function gqHak(n,k){
   const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),på=!F[k],a=gqAuto(n,x,I,k);if(F[k]===null)return;
-  gqEndre(n,x=>{if(på)x[k]=k==='d'?gqDag(I.nt):gqUke(I.nt,I.uk);else{delete x[k];if(a)x.nei=[...(x.nei||[]),a.nokkel].slice(-60)}},`${k==='d'?'Dailies':'Weeklies'} in ${vis(n)} ${på?'are done':'are not done'}.`);
+  gqEndre(n,x=>{const nå=k==='d'?gqDag(I.nt):gqUke(I.nt,I.uk);laHak(x,k,nå,på);if(på)x[k]=nå;else{delete x[k];if(a)x.nei=[...(x.nei||[]),a.nokkel].slice(-60)}},`${k==='d'?'Dailies':'Weeklies'} in ${vis(n)} ${på?'are done':'are not done'}.`);
 }
 function gqSett(n){
   const x=gqX(n),e=gqEnergi(n,x);if(!e)return;
-  skjema(`${esc(e.navn)} in ${esc(vis(n))}`,`<label>How much you have now<input class="in" id="gqi" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${e.v===null?'':e.naa}"></label><button type="button" class="bt" id="gqtom">${e.navn==='AFK rewards'?'Collected now':'Used it all'}</button>`,'Save',()=>{const v=+$('gqi').value;gqEndre(n,x=>{x.e={v,t:Date.now()}},`${e.navn} is ${nf(v)}.`)});
+  skjema(`${esc(e.navn)} in ${esc(vis(n))}`,`<label>How much you have now<input class="in" id="gqi" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${e.v===null?'':e.naa}"></label><button type="button" class="bt" id="gqtom">${e.navn==='AFK rewards'?'Collected now':'Used it all'}</button>`,'Save',()=>{const v=+$('gqi').value;gqEndre(n,x=>{x.e={v,t:Date.now()};laEnergi(x,v,x.e.t)},`${e.navn} is ${nf(v)}.`)});
   $('gqtom').onclick=()=>{$('gqi').value=0;$('dlg').querySelector('form').requestSubmit()};$('gqi').select();
 }
 // En usikker lesing: du sier hva som sto i bildet, eller at tallet ikke var der. Leseren lærer av svaret.
@@ -174,7 +186,7 @@ function gqDel(P,row,sw,btn){
   return P('Gacha','Your games, and when they reset',[row('Games on the page','Games MAYA knows show up when you play them',btn('Choose games','gqvelg')),...gqSpill().sort((a,b)=>vis(a).localeCompare(vis(b))).map(n=>{const I=gqValg(n),s=GSFIRE.includes(gachaInfo(n)?.[0])&&GSERVER.find(s=>s[0]===I.nt)?.[1];return row(esc(vis(n)),[s,I.vet?`New day at ${gqLokal(I.nt)}`:'Not set up yet',I.e?`${esc(I.e.navn)} is full at ${nf(I.e.tak)}`:''].filter(Boolean).join('. '),`<button class="bt" data-do="gqtider" data-id="${esc(n)}" aria-label="Edit ${esc(vis(n))}">Edit</button>`)})]);
 }
 const GQDO={gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqalt:()=>{gqAlt=!gqAlt;draw()},gqliten:()=>{gqLiten=!gqLiten;draw()},gqapne:n=>{gqApen=gqApen===n?'':n;draw()},
-  gqkjop:n=>pzKjopI(n),gqnypass:n=>{const l=gqLest[n]?.pass;passSkjema(l?.sikker&&l.max>0&&gqLestSlutt(l)>=Date.now()?{n,max:l.max,nivaa:l.v,slutt:l.igjenMin>0?key(gqLestSlutt(l)):''}:{n})},gqpass:id=>{pvalgt=id;draw();document.querySelector(`.psk[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},
+  gqkjop:n=>pzKjopI(n),gqnypass:n=>{const l=gqLest[n]?.pass;passSkjema(l?.sikker&&l.max>0&&gqLestSlutt(l)>=Date.now()?{n,max:l.max,nivaa:l.v,slutt:l.igjenMin>0?gqPassDag(l):''}:{n})},gqpass:id=>{pvalgt=id;draw();document.querySelector(`.psk[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},
   gqniva:id=>{const[i,v]=id.split('|'),p=passer().find(p=>p.id===i);if(!p||venterPåFil())return;const L=p.L;passNiva(p,+v);undone=()=>{p.L=L};if(loaded)save();draw();say(`Level ${v} in ${vis(p.n)}.`,true)}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
 const gqProve=()=>{const t=Date.now(),h=36e5;return[{n:'Genshin Impact',e:{v:64,t:t-9*h},d:gqDag(180),u:gqUke(180,0),ev:[['v1','Lantern Rite',key(dayAt(-12))]]},{n:'Honkai: Star Rail',e:{v:262,t:t-3*h}},{n:'Zenless Zone Zero',e:{v:90,t:t-2*h},d:gqDag(180)},{n:'Wuthering Waves',e:{v:30,t:t-5*h}},{n:'AFK Journey',e:{v:0,t:t-7*h}}].map(x=>({...x,lagt:t}))};
