@@ -8,7 +8,9 @@ const YTALL=['no','one','two','three','four','five','six','seven','eight','nine'
 const ySynlig=()=>{const SK=skjulteNavn();return n=>catOf(n)==='Spill'&&!SK.has(likt(n))&&!SK.has(likt(vis(n)))};
 const yAarene=()=>{const ok=ySynlig(),Y=new Set;for(const k in store.days)if(!Y.has(k.slice(0,4)))for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&ok(n)){Y.add(k.slice(0,4));break}return[...Y].filter(y=>y<=iAar()).sort().reverse()};
 // Året i år er med fra 1. desember. Ellers er det siste hele året det som vises.
-const yKlare=()=>yAarene().filter(y=>y<iAar()||new Date().getMonth()===11);
+// Mathias vil ikke ha årsoppsummeringen før 2027 er målt, så ingen innganger vises for år før YFRA. Koden og tallene er der. Testene setter altmulig-aarfra for å prøve sidene.
+const YFRA=(()=>{try{return localStorage.getItem('altmulig-aarfra')||'2027'}catch{return'2027'}})(),yVises=y=>y>=YFRA;if(!(iAar()>YFRA||iAar()===YFRA&&new Date().getMonth()===11))delete AIFANER.aiaar;
+const yKlare=()=>yAarene().filter(yVises).filter(y=>y<iAar()||new Date().getMonth()===11);
 const yNavn=y=>`Your ${y}${y===iAar()?' so far':''}`;
 const aarKnapp=y=>{const Y=yKlare(),v=y?Y.includes(y)&&y:Y[0];return v?`<button class="bt" data-do="aaret" data-id="${v}">${ic('sparkles')}${yNavn(v)}</button>`:''};
 function yData(y){
@@ -55,7 +57,7 @@ function ySider(d){
     L('rekord',d.kort?'Longest session':'Records',x,2,`<p class="yov">Your longest session${d.iAar?' so far':''}</p><h1 class="ymid">${dur(lengst.m)}</h1><p class="yun">${esc(x.n)}, ${yLang(key(lengst.s))}, ${klok(lengst.s)} to ${klok(lengst.e)}</p>${yFyll}${yRad(R)}`);
   }
   const K=serieKort(d.y).filter(k=>rang(k.m)!==TOM&&ok(k.n)).sort((p,q)=>q.m-p.m),ny=add(K.map(k=>RANG.filter(r=>Math.round(k.m)>=r[1]*60).length)),hr=RANG.find(r=>r[1]>=250&&K.some(k=>rang(k.m)===r)),holo=hr?K.filter(k=>rang(k.m)===hr).length:0;
-  if(K.length)L('kort','Your cards',siste(b),3,`<div class="yto"><div class="ykr" style="--n:${Math.min(3,K.length)}">${K.slice(0,3).map(k=>kort(sideB()<=600?{...k,kun:true}:k,false,(sideB()<=600?'smal':'')+'aar'+d.y+':')).join('')}</div><div class="ysi">${yTall(nf(ny),`new frame${T(ny)}`)}${holo?yTall(nf(holo),`${hr[0].toLowerCase()} card${T(holo)}`):''}<p>${d.iAar?`The ${d.y} series is locked on 1 January. The ${neste} series starts from zero.`:`The ${d.y} series is locked. The ${neste} series has started from zero.`}</p><button class="bt" data-do="aarkort">${ic('layers')}See your cards</button></div></div>`);
+  if(K.length)L('kort','Your cards',siste(b),3,()=>`<div class="yto"><div class="ykr" style="--n:${Math.min(3,K.length)}">${K.slice(0,3).map(k=>kort(sideB()<=600?{...k,kun:true}:k,false,(sideB()<=600?'smal':'')+'aar'+d.y+':')).join('')}</div><div class="ysi">${yTall(nf(ny),`new frame${T(ny)}`)}${holo?yTall(nf(holo),`${hr[0].toLowerCase()} card${T(holo)}`):''}<p>${d.iAar?`The ${d.y} series is locked on 1 January. The ${neste} series starts from zero.`:`The ${d.y} series is locked. The ${neste} series has started from zero.`}</p><button class="bt" data-do="aarkort">${ic('layers')}See your cards</button></div></div>`);
   // Månedens vinner: flest timer, så flest dager, så det som ble spilt sist.
   const V=mnd.map(m=>({m,g:[...d.M.get(m).G.values()].filter(g=>g.m>=1).sort((p,q)=>Math.round(q.m)-Math.round(p.m)||q.d-p.d||(q.sist>p.sist?1:-1))[0]})),W=V.filter(v=>v.g);
   if(W.length>1){const T1=new Map;for(const v of W)T1.set(v.g.n,(T1.get(v.g.n)||0)+1);const[[n,k]]=[...T1].sort((p,q)=>q[1]-p[1]);
@@ -72,10 +74,12 @@ function ySider(d){
 const prSteamSum=(x,n)=>{const k=[n,x.m,x.n].find(k=>(store.steam||[]).includes(k)&&foer(k)>=1);return k&&haand(k)<1?foer(k)+add(Object.values(store.days).map(q=>q.a[k]||0)):0};
 const YSLOER=['','linear-gradient(0deg,#07090df5,#07090d4d 62%,#07090d40)','linear-gradient(90deg,#07090df2,#07090db3 46%,#07090d73 100%),linear-gradient(0deg,#07090de6,#07090d00 50%)','linear-gradient(#07090de0,#07090de0)','linear-gradient(#0b0d12f5,#0b0d12f5)'];
 let ySer=[];
+// Året regnes ut én gang når det åpnes, og så høyst hvert minutt, eller når noe nytt er hentet. Ellers ble alt regnet på nytt hver gang siden under ble tegnet.
+let yMinne=null;
 function yTegn(vei=0){
-  const e=$('yr');if(!e?.open)return;const d=yData(yAar);ySer=ySider(d);if(!ySer.length)return e.close();let i=ySer.findIndex(p=>p.id===yVis);if(i<0)i=0;const p=ySer[i];yVis=p.id;const Y=yKlare(),nabo=(q,s)=>`<div class="ynb ${s}">${yBak(q.x)}</div><button class="bt ikon ypl ${s}" data-do="aarbla" data-id="${s==='h'?1:-1}" aria-label="${s==='h'?'Next':'Previous'}: ${q.navn}">${ic(s==='h'?'chevron-right':'chevron-left')}</button>`;
+  const e=$('yr');if(!e?.open)return;const nå=Date.now();if(!yMinne||yMinne.y!==yAar||nå-yMinne.t>6e4)yMinne={y:yAar,t:nå,L:ySider(yData(yAar))};ySer=yMinne.L;if(!ySer.length)return e.close();let i=ySer.findIndex(p=>p.id===yVis);if(i<0)i=0;const p=ySer[i];yVis=p.id;const Y=yKlare(),nabo=(q,s)=>`<div class="ynb ${s}">${yBak(q.x)}</div><button class="bt ikon ypl ${s}" data-do="aarbla" data-id="${s==='h'?1:-1}" aria-label="${s==='h'?'Next':'Previous'}: ${q.navn}">${ic(s==='h'?'chevron-right':'chevron-left')}</button>`;
   const h=`<header class="ytp"><b>${yNavn(yAar)}</b><span aria-live="polite">${i+1} of ${ySer.length}</span>${Y.filter(y=>y!==yAar).slice(0,4).map(y=>`<button class="bt" data-do="aaret" data-id="${y}">${y}</button>`).join('')}<button class="bt ikon" data-do="aarlukk" aria-label="Close" title="Close">${ic('x')}</button></header>
-  <div class="ysc">${i?nabo(ySer[i-1],'v'):''}<section class="ysd" aria-label="${p.navn}">${yBak(p.x)}<i class="ysl0" style="background:${YSLOER[p.s]}"></i><div class="ysl" tabindex="-1">${p.h}</div></section>${i<ySer.length-1?nabo(ySer[i+1],'h'):''}</div>
+  <div class="ysc">${i?nabo(ySer[i-1],'v'):''}<section class="ysd" aria-label="${p.navn}">${yBak(p.x)}<i class="ysl0" style="background:${YSLOER[p.s]}"></i><div class="ysl" tabindex="-1">${typeof p.h==='function'?p.h():p.h}</div></section>${i<ySer.length-1?nabo(ySer[i+1],'h'):''}</div>
   <nav class="ymi" aria-label="Pages">${ySer.map((q,j)=>`<button data-do="aarside" data-id="${esc(q.id)}" ${j===i?'aria-current="page"':''}><span>${yBak(q.x)}</span><b class="el">${q.navn}</b></button>`).join('')}</nav>`;
   if(h!==yHtml||vei){const f=document.activeElement?.closest?.('#yr [data-do]'),[a,b]=f?[f.dataset.do,f.dataset.id]:[];yHtml=h;e.innerHTML=h;if(a)(a==='aarside'?e.querySelector('.ymi [aria-current]'):e.querySelector(`[data-do="${a}"][data-id="${CSS.escape(b||'')}"]`)||e.querySelector(`[data-do="${a}"]`)||e.querySelector('.ymi [aria-current]'))?.focus({preventScroll:true});e.querySelector('.ymi [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
   yFyllInn(e);if(vei&&!skRolig())e.querySelector('.ysd').animate([{translate:vei*60+'px',opacity:.35},{translate:'0px',opacity:1}],{duration:250,easing:'cubic-bezier(.2,.8,.3,1)'});
@@ -83,23 +87,26 @@ function yTegn(vei=0){
 // Bildene settes inn som ferdige bilder, som ellers i appen.
 function yFyllInn(e){
   const X=new Map;for(const p of ySer)if(p.x)X.set(p.x.id,p.x);const finn=id=>{if(!X.has(id))X.set(id,bibliotek().find(x=>x.id===id));return X.get(id)};
-  for(const q of e.querySelectorAll('[data-yp]')){const x=finn(q.dataset.yp),i=x&&(q.clientWidth>BREDT?stortBilde:spillBilde)(x);if(!i||q.dataset.ok)continue;const k=new Image;k.src=i.src;k.alt='';k.draggable=false;q.replaceChildren(k);q.dataset.ok=1}
+  for(const q of e.querySelectorAll('[data-yp]')){const x=finn(q.dataset.yp),i=x&&(q.clientWidth>BREDT?stortBilde:spillBilde)(x);if(!i||q.dataset.ok)continue;const k=new Image;k.decoding='async';k.src=i.src;k.alt='';k.draggable=false;q.replaceChildren(k);q.dataset.ok=1}
   for(const q of e.querySelectorAll('[data-yi]')){const x=finn(q.dataset.yi),[i,ekte]=x?motiv(x.m||x.n,spillSti(x)):[];if(!i||!ekte||q.dataset.ok)continue;const k=new Image;k.src=i.src;k.alt='';q.replaceChildren(k);q.dataset.ok=1}
   for(const q of e.querySelectorAll('[data-kort]'))q.prepend(KORT.get(q.dataset.kort).e);for(const q of e.querySelectorAll('[data-sb]')){q.synes=true;sbHent(q)}sbKjor();
 }
 // Prestasjonene hentes for alle Steam-spillene du har spilt, ett om gangen, så året ikke bare gjelder spillene du har åpnet siden til.
+// Første svar vises med en gang, resten samles, så året ikke regnes ut for hvert spill som hentes.
+let yFerskT=0,yFerskSist=0;
+const yFersk=()=>{clearTimeout(yFerskT);const n=Date.now(),v=Math.max(0,yFerskSist+1500-n);yFerskT=setTimeout(()=>{if(!$('yr')?.open)return;yFerskSist=Date.now();yMinne=null;yTegn()},v)};
 async function yHentPrest(){
-  if(yHentet||!own||demo)return;await prLes();if(!prPaa||!PR)return;yHentet=true;yTegn();for(const x of bibliotek()){if(!$('yr')?.open||playing()){yHentet=false;return}if(x.min>=1&&prId(x)){prSe(x);await prKo;yTegn()}}
+  if(yHentet||!own||demo)return;await prLes();if(!prPaa||!PR)return;yHentet=true;yFersk();for(const x of bibliotek()){if(!$('yr')?.open||playing()){yHentet=false;return}if(x.min>=1&&prId(x)){prSe(x);await prKo;yFersk()}}
 }
 function aarApne(y){
-  let e=$('yr');if(!e){e=document.createElement('dialog');e.id='yr';document.body.append(e);e.addEventListener('close',()=>{yHtml='';e.innerHTML='';yHentet=false;draw();document.querySelector(`#main [data-do=aaret]`)?.focus({preventScroll:true})});
+  let e=$('yr');if(!e){e=document.createElement('dialog');e.id='yr';document.body.append(e);e.addEventListener('close',()=>{yHtml='';e.innerHTML='';yHentet=false;yMinne=null;draw();document.querySelector(`#main [data-do=aaret]`)?.focus({preventScroll:true})});
     e.addEventListener('keydown',v=>{const k={ArrowRight:1,ArrowLeft:-1,PageDown:1,PageUp:-1}[v.key];if(k){v.preventDefault();yBla(k)}else if(v.key==='Home'||v.key==='End'){v.preventDefault();yBla(v.key==='Home'?-99:99)}});
     e.addEventListener('wheel',v=>{const s=e.querySelector('.ysl'),dy=v.deltaY||v.deltaX,nå=Date.now();if(!dy||v.ctrlKey||s&&s.contains(v.target)&&s.scrollHeight>s.clientHeight+1&&(dy>0?s.scrollTop+s.clientHeight<s.scrollHeight-1:s.scrollTop>0))return;if(nå-yHjul<400)return;yHjul=nå;yBla(dy>0?1:-1)},{passive:true});
     e.addEventListener('pointerdown',v=>yBeroert=v.pointerType==='touch'?[v.clientX,v.clientY]:null);e.addEventListener('pointerup',v=>{if(!yBeroert)return;const x=v.clientX-yBeroert[0],q=v.clientY-yBeroert[1];yBeroert=null;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(q)*1.5)yBla(x<0?1:-1)})}
-  const v=yKlare(),ny=v.includes(y)?y:v[0];if(!ny)return;if(ny!==yAar)yVis='';yAar=ny;if(!e.open){yVis='';e.showModal()}tip.hidden=true;yTegn();e.querySelector('.ymi [aria-current]')?.focus({preventScroll:true});hentSkjerm(3e5)?.then(()=>yTegn());yHentPrest();
+  const v=yKlare(),ny=v.includes(y)?y:v[0];if(!ny)return;if(ny!==yAar)yVis='';yAar=ny;if(!e.open){yVis='';e.showModal()}tip.hidden=true;yTegn();e.querySelector('.ymi [aria-current]')?.focus({preventScroll:true});setTimeout(()=>{if(!e.open)return;hentSkjerm(3e5)?.then(yFersk);yHentPrest()},400);
 }
 function yBla(k){const i=ySer.findIndex(p=>p.id===yVis),j=Math.max(0,Math.min(ySer.length-1,i+k));if(i===j)return;yVis=ySer[j].id;yTegn(Math.sign(k))}
 const AARDO={aaret:aarApne,aarlukk:()=>$('yr').close(),aarbla:k=>yBla(+k),aarside:id=>yBla(ySer.findIndex(p=>p.id===id)-ySer.findIndex(p=>p.id===yVis)),
   aarkort:()=>{serie=yAar;valgt='';$('yr').close();if(page==='samlekort')draw();else location.hash='samlekort'},aarbilder:()=>{sfane='bilder';$('yr').close();if(page==='spill'&&!sideNavn)draw();else location.hash='spill'}};
 // Første gang i januar: én linje under bjella, og aldri noe vindu som åpner seg selv.
-function aarVarsel(M){const f=String(+iAar()-1);if(new Date().getMonth()||M.aar===f||!yAarene().includes(f))return;M.aar=f;varsle('kort',{id:'aar'+f,T:`Your ${f} is ready`,s:'Your year in games',k:['Show','aaret'],stille:true})}
+function aarVarsel(M){const f=String(+iAar()-1);if(new Date().getMonth()||M.aar===f||!yKlare().includes(f))return;M.aar=f;varsle('kort',{id:'aar'+f,T:`Your ${f} is ready`,s:'Your year in games',k:['Show','aaret'],stille:true})}

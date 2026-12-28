@@ -8,7 +8,7 @@ let aiVent=false;
 async function aiGjor(id,hva,velg){
   if(aiVent||!own)return;aiVent=true;let s='feil';try{s=await desk.fs.readFile(`aiokt:${id}|${hva}${velg?'|velg':''}`)}catch{}aiVent=false;aiMelding=null;
   const w=aiAlleOkter().find(o=>o.id===id)?.w||'';
-  if(s==='ok'){if(hva!=='mappe')say(hva==='ny'?`Opening a new session in ${velg?'the folder':aiW(w)}.`:`Opening the session in ${velg?'the folder':aiW(w)}.`)}
+  if(s==='ok'){if(hva!=='mappe')say(hva.startsWith('ny')?`Opening a new session in ${velg?'the folder':aiW(w)}.`:`Opening the session in ${velg?'the folder':aiW(w)}.`)}
   else if(s==='opptatt')say('This session is still working, or it stopped less than two minutes ago.');
   else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='ai')AIDO.ais()}
   if(page==='ai')draw();
@@ -19,14 +19,14 @@ function aiHusk(){if(!own||!loaded||playing())return;const t=ais.filter(x=>x.t>=
 const aiAlleOkter=()=>aiOkter(Math.max(0,aiAlder()),0);
 // Hva som mangler, over øktene i prosjektet det gjelder.
 function aiMangler(L){
-  const f=aiMelding;if(!f||!L.some(o=>o.id===f.id))return'';const andre=L.find(o=>o.id!==f.id&&o.id[0]===f.id[0]&&Date.now()-o.e<12096e5),P=aiProg(f.id);
+  const f=aiMelding;if(!f||!L.some(o=>o.id===f.id))return'';const andre=L.find(o=>o.id!==f.id&&o.id[0]===f.id[0]&&Date.now()-o.e<12096e5),P=aiProg(/^ny[cx]$/.test(f.hva)?f.hva[2]:f.id);
   const[i,t,k,c]=f.s==='flyttet'?['folder-x',`Can’t find the folder for ${esc(aiW(f.w))}. It may have been moved.`,`<button class="bt" data-do="aivelg">Choose the folder</button>`,'or']:f.s.startsWith('borte')?['terminal',`${P} has deleted its log of this session, so it can’t be opened again.`,andre||f.s==='bortemappe'?`<button class="bt" data-do="ainy" data-id="${f.s==='bortemappe'?f.id:andre.id}">New session here</button>`:'','bl']:f.s==='uten'?['download',`${P} was not found on this PC.`,`<a class="bt" href="${f.id[0]==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">${ic('arrow-up-right')}How to install it</a>`,'or']:['triangle-alert','Windows couldn’t open it. Try again in a moment.','','or'];
   return`<div class="aimg ${c}" role="status">${ic(i)}<span>${t}</span>${k}<button class="bt liten ikon" data-do="ailukk" aria-label="Close" title="Close">${ic('x')}</button></div>`;
 }
 const aiKnapp=o=>own?`<button class="bt ikon aimr" data-do="aimer" data-id="${o.id}" aria-haspopup="menu" aria-label="More for this session" title="More for this session">${ic('ellipsis')}</button>`:'';
 function aiMeny(id){
   const o=aiAlleOkter().find(o=>o.id===id);if(!o)return;const W=aiW(o.w),st=(store.aistille||[]).includes(o.w||''),opp=aiNaa(o),r=document.querySelector(`[data-do=aimer][data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
-  meny([['terminal','Continue this session',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['plus',o.w?`New session in ${W}`:'New session here',()=>aiGjor(id,'ny')],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],
+  meny([['message-circle',opp?'Open this session':'Continue this session',()=>acApne(id)],['plus',o.w?`New session in ${W}`:'New session here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],
     ...(o.w!==null&&vValg('ai').m?[null,[st?'bell':'bell-off',st?`Notifications from ${W}`:`No notifications from ${W}`,()=>AIFDO.aistille(o.w||'')]]:[])],(r?.right??innerWidth)-250,(r?.bottom??80)+6);
 }
 /* ---------- Beskjeden når en økt har stoppet ---------- */
@@ -53,8 +53,8 @@ function aiRad(L,ny){
   if(!ny){const v=(store.varsler||[]).find(v=>v.id==='ai');if(v){v.at=før.at;v.l=før.l;store.varsler=[...store.varsler].sort((a,b)=>b.at-a.at);tegnVarsler()}}
 }
 const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiValgt=s.w;draw()}};
-const aiFort=()=>{const s=store.aistopp?.[0];if(s)aiGjor(s.id,'fortsett')};
-const AIFDO={aimer:aiMeny,ainy:id=>aiGjor(id,'ny'),aivelg:()=>{const f=aiMelding;if(f)aiGjor(f.id,f.hva,1)},ailukk:()=>{aiMelding=null;draw()},
+const aiFort=()=>{const s=store.aistopp?.[0];if(s)acApne(s.id)};
+const AIFDO={aimer:aiMeny,aivelg:()=>{const f=aiMelding;if(f)aiGjor(f.id,f.hva,1)},ailukk:()=>{aiMelding=null;draw()},
   aimappe:()=>{const s=store.aistopp?.[0];vLukk();if(s)aiGjor(s.id,'mappe')},
   aistille:w=>{const L=store.aistille||[],på=!L.includes(w),før=store.aistille;store.aistille=på?[...L,w].slice(-60):L.filter(x=>x!==w);if(!store.aistille.length)store.aistille=undefined;undone=()=>store.aistille=før;if(på&&store.aistopp?.some(s=>s.w===w))aiRad(store.aistopp.filter(s=>s.w!==w));save();say(på?`No more notifications from ${aiW(w)}.`:`You get notifications from ${aiW(w)} again.`,true)}};
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')aiMelding=null});

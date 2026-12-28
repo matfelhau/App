@@ -39,7 +39,7 @@ function oktRett(x){oktTilDagen(x,()=>{if(oktV!=='mnd'){oktV='';ukeOp.set(mandag
 /* ---------- Boksene ved peking ---------- */
 function oktTitt(id){
   const x=merkOkt(id);if(!x)return'';const N=nyttIOkta(x),R=[...(N.ramme?[`${N.ramme[0]} frame`]:[]),...(N.rekord?['Longest so far']:[]),...(eoPrest(x).length?[fl(eoPrest(x).length,'achievement')]:[]),...(x.k?[x.k]:[])];
-  return`<div class="obk">${ico(x.n)}<div><b class="el">${esc(vis(x.n))}, ${dur(x.m)}</b><span class="m">${klok(x.s)}–${pagar(x)?'now':klok(x.e)}</span></div></div>${R.length?`<p class="m">${esc(R.join(', '))}</p>`:''}`;
+  return boksTopp(ico(x.n),esc(vis(x.n)),dur(x.m),`${klok(x.s)} to ${pagar(x)?'now':klok(x.e)}`)+boksMerker(R);
 }
 function vanligTitt(u){
   const V=vanligUke(u,UKA);if(!V)return'';const B=[...V.W].reverse().concat([[u,V.m]]),top=Math.max(1,...B.map(b=>b[1]));
@@ -52,15 +52,15 @@ document.addEventListener('pointerover',e=>{
   const s=e.target.closest?.('[data-uspi]'),u=s?.closest('.uk');if(oktPekt&&oktPekt!==s){for(const i of document.querySelectorAll('.dgn .svk'))i.classList.remove('svk')}oktPekt=s||null;if(u)for(const i of u.querySelectorAll('.dgn i'))i.classList.toggle('svk',i.dataset.n!==s.dataset.uspi);
 });
 /* ---------- Streken gjennom uka, og tidsrommet ---------- */
-const oktStrekBort=()=>{document.querySelector('.ukst')?.remove();for(const r of document.querySelectorAll('.ur .ovs'))r.remove()};
-function oktStrek(u,X){
-  const l=u.querySelector('.akl');if(!l)return;const r=l.getBoundingClientRect(),U=u.getBoundingClientRect(),p=Math.max(0,Math.min(1,(X-r.left)/r.width)),R=[...u.querySelectorAll('.ur')],s=R.at(-1)?.getBoundingClientRect();if(!s)return;let e=u.querySelector('.ukst');
-  if(!e){oktStrekBort();e=document.createElement('div');e.className='ukst';e.innerHTML='<span></span>';u.append(e)}e.style.left=r.left-U.left+p*r.width+'px';e.style.top=r.top-U.top+'px';e.style.height=s.bottom-r.top+'px';e.firstChild.textContent=tidTekst(Math.min(1439,Math.round(p*1440)));
-  for(const q of R){const i=[...q.querySelectorAll('.dgn i')].filter(i=>{const a=parseFloat(i.style.left),b=a+parseFloat(i.style.width);return p*100>=a&&p*100<=b})[0],n=i?.dataset.n||'';let g=q.querySelector('.ovs');if(!g){g=document.createElement('span');g.className='ovs';q.querySelector('.sg').append(g)}if(g.dataset.n!==n){g.dataset.n=n;g.innerHTML=n?ico(n):''}}
+const oktStrekBort=()=>document.querySelector('.ukst')?.remove();
+// Streken går fra klokken øverst og ned til økta du peker på. I tomrommet er det ingen strek, og ikonene til høyre står alltid.
+function oktStrek(i,X){
+  const u=i.closest('.uk'),l=u?.querySelector('.akl'),q=i.closest('.dgn');if(!l)return oktStrekBort();const r=l.getBoundingClientRect(),U=u.getBoundingClientRect(),d=q.getBoundingClientRect(),o=i.getBoundingClientRect(),x=Math.max(o.left,Math.min(o.right,X)),p=Math.max(0,Math.min(1,(x-r.left)/r.width));let e=u.querySelector('.ukst');
+  if(!e){oktStrekBort();e=document.createElement('div');e.className='ukst';e.innerHTML='<span></span>';u.append(e)}e.style.left=r.left-U.left+p*r.width+'px';e.style.top=r.top-U.top+'px';e.style.height=d.bottom-r.top+'px';e.firstChild.textContent=tidTekst(Math.min(1439,Math.round(p*1440)));
 }
 document.addEventListener('pointermove',e=>{
   if(oktDrar){const r=oktDrar.l.getBoundingClientRect(),m=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*96)*15;oktDrar.til=m;const[a,b]=[oktDrar.fra,m].sort((x,y)=>x-y);let v=oktDrar.l.querySelector('.akv');if(!v){v=document.createElement('u');v.className='akv';oktDrar.l.append(v)}v.style.left=a/14.4+'%';v.style.width=(b-a)/14.4+'%';v.textContent=b-a>=120?`${tidTekst(a)}–${tidTekst(b)}`:'';oktStrekBort();return}
-  const t=e.target,l=page==='okter'&&e.pointerType!=='touch'&&t.closest?.('.akl,.uk .dgn');l&&!t.closest('i,em')?oktStrek(l.closest('.uk'),e.clientX):document.querySelector('.ukst')&&oktStrekBort();
+  const i=page==='okter'&&e.pointerType!=='touch'&&e.target.closest?.('.uk .dgn i[data-okt]');i?oktStrek(i,e.clientX):document.querySelector('.ukst')&&oktStrekBort();
 });
 document.addEventListener('pointerdown',e=>{const l=e.target.closest?.('.akl');if(!l||e.button)return;e.preventDefault();const r=l.getBoundingClientRect(),m=Math.round((e.clientX-r.left)/r.width*96)*15;oktDrar={l,fra:Math.max(0,Math.min(1440,m)),til:m}});
 addEventListener('pointerup',()=>{if(!oktDrar)return;const[a,b]=[oktDrar.fra,oktDrar.til].sort((x,y)=>x-y);oktDrar=null;document.querySelector('.akv')?.remove();if(b-a<15)return;shown=30;delV=b-a===1440?'':b-a===360&&a%360===0?String(a/60):`${a}-${b}`;draw()});

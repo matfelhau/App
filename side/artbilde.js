@@ -1,7 +1,7 @@
 /* Bildene av artistene, og noen setninger om dem. Settes inn foran start.js av build.py. */
 // Artisten er alt kjent hos MusicBrainz fra sjanger.js, så det er alltid riktig person. Bildet er et fritt bilde fra Wikimedia Commons, og teksten er fra Wikipedia. Hovedprogrammet lagrer begge på PC-en.
 // ARTB={id hos MusicBrainz: {b: bildet, n: fotograf, l: lisens, k: siden til bildet, t: teksten, w: siden på Wikipedia, i: ferdig Image}}, eller null når det ikke er hentet ennå.
-const ARTB=new Map,ARTKO=[];let artGang=false,artVent=0;
+const ARTB=new Map,ARTKO=[];let artGang=false,artVent=0,artPause=0;
 const artId=k=>(has(store.sjanger||{},k)&&store.sjanger[k][3])||'',artInfo=k=>ARTB.get(artId(k))||null;
 async function artLes(id,lager){
   const r=JSON.parse(await desk.fs.readFile(`artistbilde:${id}${lager?'|lager':''}`,'utf8')||'null');if(!r)return false;const x={};for(const f of['n','l','k','t','w'])x[f]=typeof r[f]==='string'?r[f]:'';
@@ -21,6 +21,6 @@ function artNeste(){
 }
 async function hentArtist(){
   if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||Date.now()<artVent)return;const id=artNeste();if(!id){artVent=Date.now()+6e4;return}artGang=true;if(!ARTB.has(id))ARTB.set(id,null);
-  try{const f=await artLes(id,true);if(!f){await artLes(id);artVent=Date.now()+8e3;if(page==='musikk')soft()}}catch{ARTB.delete(id);artVent=Date.now()+18e5}finally{artGang=false}
+  try{const f=await artLes(id,true);if(!f){await artLes(id);artVent=Date.now()+3e3;if(page==='musikk')soft()}artPause=0}catch{ARTB.delete(id);artVent=Date.now()+nettPause(artPause++)}finally{artGang=false}
 }
-const artGlem=()=>{ARTB.clear();ARTKO.length=0;ALBUM.clear();ALBKO.length=0;FOTO.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};
+const artGlem=()=>{ARTB.clear();ARTKO.length=0;ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};
