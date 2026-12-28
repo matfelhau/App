@@ -44,7 +44,7 @@ const OTNAVN=['Games this week','Games this month','Longest session today','Game
 function otStd(i){
   if(i===4||i===5){const r=etRegn({hva:'c:Spill',naar:i===4?'uke':'mnd',mot:'f'});return{ik:i===4?'calendar-days':'calendar',h:i===4?'bl':'gr',v:dur(r.m),u:r.u}}
   if(i===6){const SK=skjulteNavn(),t0=+dayAt(0),S=gameSess().filter(x=>x.e>t0&&x.m>=1&&!SK.has(likt(x.n))).map(x=>({...x,m:pagar(x)?Math.max(x.m,nowMin()):x.m})),b=S.sort((a,b)=>b.m-a.m)[0];return{ik:'timer',h:'li',v:b?dur(b.m):'–',u:b?`${esc(vis(b.n))}, from ${klok(b.s)}`:'No games yet today'}}
-  const a=Math.max(0,age());return{ik:'library',h:'or',v:yTimer(span(a,1,'c:Spill')*(a>0)+iDag('c:Spill')),u:`Since ${otDag(a)}`};
+  const a=Math.max(0,age());return{ik:'library',h:'or',v:yTimer(span(a,1,'c:Spill')*(a>0)+iDag('c:Spill')),u:`${dur(span(a,0,'c:Spill')/(a+1))} a day on average`};
 }
 const otFire=()=>[4,5,6,7].map(i=>{const s=otStd(i);return`<div><h3><i class="${s.h}">${ic(s.ik)}</i><span class="el">${OTNAVN[i-4]}</span></h3><div class="v"><b>${s.v}</b></div><p class="el">${s.u||'&nbsp;'}</p></div>`});
 const otBla=()=>`<div class="otb" role="group" aria-label="Your numbers"><button class="kpl" data-do="otbla" data-id="0" aria-label="The first four numbers" ${otSide?'':'disabled'}>${ic('chevron-down')}</button><i class="${otSide?'':'paa'}"></i><i class="${otSide?'paa':''}"></i><button class="kpl" data-do="otbla" data-id="1" aria-label="Four more numbers" ${otSide?'disabled':''}>${ic('chevron-down')}</button></div>`;

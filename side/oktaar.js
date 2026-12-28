@@ -1,7 +1,8 @@
 /* Sessions: visningen Year med hver dag i året, og Every session når ett spill er valgt. Settes inn foran start.js av build.py. */
 // oaV er året som vises (0 er det nyeste), asUt utsnittet i Every session som [første økt, siste økt] i tid, og asN spillet det gjelder for.
 let oaV=0,asUt=null,asN='',asDrar=null,asNett=0;
-const oaSkift=(m,p)=>pluss(p,1)===m;
+// Dager på pause bryter ikke rekka, som ellers i MAYA.
+const oaSkift=(m,p)=>{let k=pluss(p,1);while(k<m&&pausedag(-until(k)))k=pluss(k,1);return k===m};
 // Den lengste rekka av dager på rad i en sortert liste, som [antall, siste dag].
 function oaRekke(K){let r=0,b=[0,''],f='';for(const k of K){r=f&&oaSkift(k,f)?r+1:1;f=k;if(r>b[0])b=[r,k]}return b}
 // Dagen som er åpen under kalenderen. D er øktene per dag.
@@ -16,12 +17,12 @@ function oaSide(S,L){
   const[rk,re]=oaRekke(K),l=V.reduce((m,x)=>!m||x.m>m.m?x:m,null),dm=k=>fmt(from(k),{day:'numeric',month:'long'});
   const pil=(d,t,av)=>`<button class="bt" data-do="oabla" data-id="${d}" aria-label="${t}" ${av?'aria-disabled="true"':''}>${ic('chevron-down')}</button>`;
   // De mest spilte i året, uansett hva som er valgt, så du kan bytte med ett trykk.
-  const topp=perSpill([...alle.values()].flat()).slice(0,4);
+  const topp=perSpill([...alle.values()].flat());
   const rute=k=>{const t=dm(k);if(k>nå)return'<i class="oakom"></i>';const Q=D.get(k);if(!Q?.length)return Q?`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" aria-label="${t}, deleted"></button>`:`<i class="${alle.has(k)?'oasv':'oanei'}" data-tip="${t}\n${alle.has(k)?ett?`No ${esc(vis(ett))}`:'Other games':k<start?'Before MAYA':'No games'}"></i>`;
     const P=perSpill(Q),n=P[0]?.[0]||Q[0].n,s=dur(delSum(Q));return`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" style="--q:${spillfarge(n)}" aria-label="${t}, ${s}, most ${esc(vis(n))}" data-tip="${t}\t${s}${P.slice(0,4).map(([g,m])=>`\n${esc(vis(g))}\t${dur(m)}`).join('')}">${ico(n)}</button>`};
   return`<section class="oah"><div class="t"><div><h2>${oaV===iår?`${y} so far`:y}</h2><p class="m">${dm(start)} to ${dm(slutt)}</p></div><div class="pil">${pil(-1,'Year before',oaV<=f)}${pil(1,'Year after',oaV>=iår)}</div></div></section>`+
   kpi([['clock','bl',ett?`In ${esc(vis(ett))}`:'Played',dur(delSum(V)),'',fl(V.length,'session')],['calendar','li',ett?'Days with it':'Days with games',nf(K.length),'',`of ${fl(dager,'day')}${oaV===iår?' so far':''}`],['flame','or','Most days in a row',fl(rk,'day'),'',rk?re===nå||re===pluss(nå,-1)?'Still going':`Ended ${dm(re)}`:'No games yet'],['timer','li','Longest session',l?dur(l.m):'–','',l?`${ett?'':esc(vis(l.n))+', '}${dm(key(l.s))}`:'No sessions yet']])+
-  `<section>${hdr('Every day',valg?`${ett?`The days you played ${esc(vis(ett))}`:'The days that match'}. The others are faded`:'The colour is the game you played the most that day',topp.length>1?`<div class="oag" role="group" aria-label="Show one game">${topp.map(([n,m])=>`<button class="bt" data-do="oaspill" data-id="${esc(n)}" aria-pressed="${n===ett}">${ico(n)}<span class="el">${esc(vis(n))}</span><span class="m">${m<60?dur(m):nf(Math.round(m/60))+' h'}</span></button>`).join('')}</div>`:'')}
+  `<section>${hdr('Every day',valg?`${ett?`The days you played ${esc(vis(ett))}`:'The days that match'}`:'The colour is the game you played the most that day',topp.length>1?spillKnapper(topp,ett,'oaspill'):'')}
   <div class="oar"><span></span>${Array.from({length:31},(_,i)=>`<s ${(i+1)%5&&i?'class="sm"':''}>${i+1}</s>`).join('')}<span></span>${Array.from({length:12},(_,m)=>{const ym=y+'-'+p2(m+1),n=new Date(oaV,m+1,0).getDate(),t=delSum(V.filter(x=>mkey(x.s)===ym));return`<button class="oam" data-do="mnd" data-id="${ym}" ${ym>nå.slice(0,7)||ym<mndForst(S)?'disabled':''} aria-label="Open ${mnavn(ym,{month:'long'})}">${mnavn(ym,{month:'short'}).slice(0,3)}</button>${Array.from({length:31},(_,i)=>i<n?rute(ym+'-'+p2(i+1)):'<i></i>').join('')}<b>${t>=30?nf(Math.round(t/60))+' h':t>=.5?dur(t):''}</b>`}).join('')}</div>${V.length?'':`<p class="m mdt">No sessions in ${y}${delV||valgteS.length?' with these choices':''}.</p>`}</section>`+aapenDag(D,L);
 }
 /* ---------- Every session ---------- */

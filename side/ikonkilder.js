@@ -9,7 +9,7 @@ function ikKilder(n,spill){
 }
 // Første kilde som har svart med et bilde. Den neste spørres først når den forrige er tom, og ingenting hentes fra nettet mens du spiller.
 function ikFra(n,spill){
-  for(const k of ikKilder(n,spill)){if(!ICO.has(k)){if(k.startsWith('prikon:')&&playing())return'';ICO.set(k,null);desk.fs.readFile(k,'utf8').catch(()=>'').then(u=>{ICO.set(k,/^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(u)?u:'');clearTimeout(ico.t);ico.t=setTimeout(soft,150)})}
+  for(const k of ikKilder(n,spill)){if(!ICO.has(k)){if(k.startsWith('prikon:')&&playing())return'';ICO.set(k,null);(k.startsWith('ikon:')?hoyoLesIkon(n,k.slice(5)):desk.fs.readFile(k,'utf8')).catch(()=>'').then(u=>{ICO.set(k,/^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(u)?u:'');clearTimeout(ico.t);ico.t=setTimeout(soft,150)})}
     const u=ICO.get(k);if(u)return u;if(u===null)return''}
   if(spill)ikHent();return'';
 }

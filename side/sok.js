@@ -28,7 +28,7 @@ function spillUnder(x){
 /* ---------- Sidene og innstillingene ---------- */
 const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Your week','calendar','Overview',gaaTil('uka')],['Coming up','flag','Overview',gaaTil('snart')],['What stands out','sparkles','Overview',gaaTil('utenom')],['Version history','history','Settings',gaaTil('versjoner')],['Your hunt','layers','Cards',()=>tilRamme('hunt')],['Frames','layers','Cards',()=>tilRamme('aar')],['Race to a frame','flag','Cards',()=>tilRamme('race')],['Milestones','flag','Cards',gaaTil('milepaeler')],...yKlare().map(y=>[yNavn(y),'sparkles','Games',()=>aarApne(y)]),['Compare','versus','Games',gaaTil('to')],['Two months','calendar','Compare',()=>CMPDO.cmvis('mnd')],
   ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line'],['bilder','Screenshots','image'],['klipp','Clips','video']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
-  ...UFALLE.map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Challenges',()=>{DO.fane(k);gaaTil('challenges')()}])];
+  ...UFALLE.map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Arcade',()=>{DO.fane(k);gaaTil('challenges')()}])];
 // Navnene på innstillingene leses fra siden selv, så de alltid er de samme.
 // Hver rad i Settings med delen den står i, også delene som ikke er framme.
 // Radene i Settings leses én gang, og huskes mens du skriver.
@@ -44,7 +44,7 @@ function finnTreff(m,q){
   // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
   const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
   return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
-    ['Artists',artTreff(m)],['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(x=>m(x[0])).map(([n,d])=>[sokSy('settings'),n,'Settings, '+d,tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
+    ['Artists',artTreff(m)],['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])||p[0]==='Arcade'&&m('Challenges')).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(x=>m(x[0])).map(([n,d])=>[sokSy('settings'),n,'Settings, '+d,tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
 const SOKNETT=[['YouTube','https://www.youtube.com/results?search_query='],['Google','https://www.google.com/search?q='],['Reddit','https://www.reddit.com/search/?q=']],sokNettR=q=>SOKNETT.map(([n,u])=>[ico(n),n,'',()=>launch({n,u:u+encodeURIComponent(q)})]);
