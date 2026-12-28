@@ -1,0 +1,39 @@
+/* Next: det som trenger deg nå, og de tre øverste på Overview. Regnes ut på nytt hver gang, så en rad er borte når saken er løst. Det som har skjedd, står i bjella. Settes inn foran start.js av build.py. */
+// En kilde er [nøkkel, navn, det den sier fra om, funksjon som gir radene]. En rad er {id, i: ikon, T, s, v: når det haster, k: [knappen, data-do, data-id]}. Lavest v står først, og 0 er det som står og venter.
+// store.nxt={av: kildene som er slått av, skjul: {rad: dagen den er skjult ut}, over: false når Overview ikke viser dem}.
+const NXMAKS=7,NXPER=2,nxtS=()=>obj2(store.nxt),nxtAv=()=>Array.isArray(nxtS().av)?nxtS().av:[];let nxtAlle=false,nxtSist=[];
+const nxtSlutt=d=>+from(pluss(d,1)),nxtIkon=(i,h)=>`<i class="vik ${h}">${ic(i)}</i>`,nxtDager=n=>n===0?'the last day is today':`${fl(n,'day')} left`;
+// Blir det flere enn to rader fra en kilde, blir de til én.
+const nxtSamle=(L,en)=>L.length>NXPER?[en(L)]:L;
+const NXKILDER=[
+  ['feil','Problems','When MAYA can’t track or save',()=>(store.varsler||[]).filter(v=>v.t==='feil'&&['maaling','lagre','kopi','opptak'].includes(v.id)).map(v=>({id:'feil-'+v.id,i:nxtIkon('triangle-alert','ro'),T:v.T,s:v.s,v:0,k:['Fix','vgjor',v.id]}))],
+  ['ai','AI sessions','When one waits for an answer',()=>nxtSamle((AINAA?.L||[]).filter(r=>!ayFast(r)&&aiKol(r)==='vent').map(r=>({id:'ai-'+r.id,i:ayLogo(r.id),T:aiTit(r),raa:true,s:aiStatT(r,'vent'),v:1,k:['Open session','nxtaapne','ai/'+r.id]})),L=>({id:'ai',i:nxtIkon('hand','or'),T:`${L.length} AI sessions wait for you`,s:'',v:1,k:['See them','nxtaapne','ai']}))],
+  ['torn','Torn','Full bars and organized crime',()=>{
+    if(!tnHar||!tnD)return[];const E=tnEst(tnD),F=E.hjemme?TNBAR.filter(([k])=>tnPaa(k)&&E.B[k]&&E.B[k].c>=E.B[k].x).map(x=>x[1]):[],L=[];
+    if(F.length)L.push(`${ogListe(F.map((n,i)=>i?n.toLowerCase():n))} ${F.length>1?'are':'is'} ready`);if(E.ocKlar&&tnPaa('oc'))L.push('Your organized crime is ready');
+    return L.length?[{id:'torn',i:nxtIkon('swords','bl'),T:L[0],s:L[1]||'Torn',v:2,k:['Open Torn','nxtaapne','torn']}]:[]}],
+  ['pass','Battle pass','When you are behind and it ends within a week',()=>{const SK=nSkjult();return nxtSamle(passer().filter(p=>!SK(p.n)).map(p=>[p,passTall(p),until(p.slutt)]).filter(([,t,d])=>d>=0&&d<=7&&t.igjen&&!t.klarer).map(([p,t,d])=>({id:'pass-'+p.id,i:ico(p.n),T:vis(p.n)+' battle pass',s:`Level ${nf(t.naa)} of ${nf(p.max)}, ${nxtDager(d)}`,v:nxtSlutt(p.slutt),k:['Update level','pniva',p.id]})),L=>({id:'pass',i:nxtIkon('ticket','ro'),T:`${L.length} battle passes end soon`,s:'You are behind on all of them',v:L[0].v,k:['See them','slgaa','pass']}))}],
+  ['gratis','Free games','On the last day',()=>{const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene));return nxtSamle((demo?[]:GRATIS||[]).filter(x=>x.d===key(Date.now())&&gratisGjelder(x)&&!gratisNei(x)&&!H.has(x.id)&&!E.has(likt(x.n))).map(x=>({id:'gratis-'+x.id,i:nxtIkon('gift','gr'),T:`${x.n} is free`,s:`Last day on ${x.b}`,v:x.t||nxtSlutt(x.d),k:['Get it','gratishent',x.id]})),L=>({id:'gratis',i:nxtIkon('gift','gr'),T:`Last day for ${L.length} free games`,s:'',v:L[0].v,k:['See them','nxtgratis','']}))}],
+  ['slipp','Games you follow','The day they come out',()=>{const SK=nSkjult();return nxtSamle((store.slipp||[]).filter(x=>x.d===key(Date.now())&&!SK(x.n)).map(x=>({id:'slipp-'+x.id,i:spillIko(medNavn(x.n)),T:x.n,s:'Out today',v:nxtSlutt(x.d)+1,k:['Open game','slippside',x.id]})),L=>({id:'slipp',i:nxtIkon('calendar-days','bl'),T:`${L.length} games you follow are out today`,s:ramse(L.slice(0,3).map(x=>x.T)),v:L[0].v,k:['See them','undertil','ko']}))}]];
+// Mens et spill er åpent, regnes ingenting, og listen står som den var.
+function nxtRader(){
+  if(!loaded&&!demo)return[];if(playing())return nxtSist;const av=nxtAv(),S=obj2(nxtS().skjul),idag=key(Date.now());
+  return nxtSist=NXKILDER.filter(([k])=>!av.includes(k)).flatMap(([,,,f])=>f()).filter(r=>!(S[r.id]>=idag)).sort((a,b)=>a.v-b.v);
+}
+const nxtRad=r=>`<div class="nxt" data-nxt="${esc(r.id)}">${r.i}<div><b class="el">${r.raa?r.T:esc(r.T)}</b>${r.s?`<span class="m el">${esc(r.s)}</span>`:''}</div><button class="bt" data-do="${r.k[1]}" data-id="${esc(r.k[2])}">${r.k[0]}</button></div>`;
+function nxtSide(){
+  const L=nxtRader(),V=nxtAlle?L:L.slice(0,NXMAKS);
+  return['Next','','',L.length?`<section class="nxtl">${V.map(nxtRad).join('')}${L.length>V.length?`<button class="bt flere" data-do="nxtalle">Show ${L.length-V.length} more</button>`:''}</section>`:`<section>${tomSide('check','Nothing needs you','')}</section>`];
+}
+// På Overview: de tre øverste. Er det ingenting, er det ikke noe felt.
+function nxtFelt(){
+  if(nxtS().over===false||oppRed)return'';const L=nxtRader();if(!L.length)return'';
+  return`<section class="nxtl" aria-label="Next">${L.slice(0,3).map(nxtRad).join('')}${L.length>3?`<a class="bt flere" href="#next">Show all ${L.length}</a>`:''}</section>`;
+}
+const nxtLagre=o=>{store.nxt={...nxtS(),...o};if(loaded)save();draw()};
+const nxtSkjul=id=>{const før=store.nxt,S=Object.fromEntries(Object.entries(obj2(nxtS().skjul)).filter(([,d])=>d>=key(Date.now())));undone=()=>{store.nxt=før};nxtLagre({skjul:{...S,[id]:key(Date.now())}});say('Hidden until tomorrow.',true)};
+document.addEventListener('contextmenu',e=>{const r=e.target.closest?.('[data-nxt]');if(!r)return;e.preventDefault();e.stopImmediatePropagation();const b=r.getBoundingClientRect(),id=r.dataset.nxt;meny([['clock','Hide until tomorrow',()=>{if(!venterPåFil())nxtSkjul(id)}],['settings','Choose what shows here',()=>{velgDel('Next');gaaTil('innstillinger')()}]],e.clientX||b.x+20,e.clientY||b.y+20)},true);
+document.addEventListener('change',e=>{const k=/^nxt-(.+)$/.exec(e.target.id||'')?.[1];if(!k)return;if(venterPåFil())return draw();const paa=e.target.checked;if(k==='over')return nxtLagre({over:paa});nxtLagre({av:paa?nxtAv().filter(x=>x!==k):[...nxtAv(),k]})});
+const nxtDel=(P,row,sw)=>P('Next','What it reminds you about',[row('Next on Overview','The first three, at the top',sw('nxt-over',nxtS().over!==false),'nxt-over'),...NXKILDER.filter(([k])=>k!=='torn'||tnHar).map(([k,n,s])=>row(n,s,sw('nxt-'+k,!nxtAv().includes(k)),'nxt-'+k))]);
+function renskNxt(s){if(s.nxt===undefined)return;const o=obj2(s.nxt);s.nxt={...(Array.isArray(o.av)?{av:o.av.filter(k=>NXKILDER.some(x=>x[0]===k))}:{}),...(o.over===false?{over:false}:{}),skjul:Object.fromEntries(Object.entries(obj2(o.skjul)).filter(([,d])=>/^\d{4}-\d\d-\d\d$/.test(d)))}}
+const NXTDO={nxtaapne:h=>{location.hash=h},nxtalle:()=>{nxtAlle=true;draw()},nxtgratis:()=>VGJOR.gratis()};

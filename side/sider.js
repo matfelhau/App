@@ -4,7 +4,7 @@ challenges:()=>utfordringer(),
 uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),
 to:()=>toSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
-oversikt:()=>forsiden(),
+oversikt:()=>forsiden(),next:()=>nxtSide(),
 spill(){
   if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();if(spillFane()==='klipp')return klippside();
   if(pqAar&&pqKan()){const n=aarKnapp()+spillFaner();return['Games','Your achievements from Steam, with the day you got them.',n,pqSide()]}
