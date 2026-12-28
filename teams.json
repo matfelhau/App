@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:10:29Z",
+ "updated": "2026-12-28T16:12:15Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying a safer way to save: sudden shutdowns, and whether every number is still there",
-   "updated": "2026-12-28T16:06:48Z",
+   "doing": "Trying 0.122.0: the new calendar in PC time, and every page in four sizes",
+   "updated": "2026-12-28T16:12:14Z",
+   "next": "0.123.0, a safer way to save",
    "version": "0.122.0",
    "log": [
+    [
+     "working",
+     "Trying a safer way to save: sudden shutdowns, and whether every number is still there",
+     "2026-12-28T16:06:48Z"
+    ],
     [
      "working",
      "Going through every page of 0.121.0, also on Windows",
@@ -174,11 +180,6 @@
      "working",
      "Testing that MAYA uses less of the PC when its window is closed",
      "2026-12-28T07:51:53Z"
-    ],
-    [
-     "working",
-     "Testing Company in Game Market. 0.104.1 and 0.106.0 are approved",
-     "2026-12-28T06:51:45Z"
     ]
    ]
   },
