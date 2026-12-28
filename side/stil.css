@@ -1655,3 +1655,5 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 /* Knappene over grafen går under overskriften før den brytes, og Customise får to kolonner så hele menyen synes. */
 :has(>.gtop):has(>div>h2){flex-wrap:wrap}:has(>.gtop)>div:has(>h2){flex:1 0 210px}
 @media(min-width:900px){.kal.gpk{width:470px;scroll-margin-bottom:12px}.gpk>.gva:not(.gfr){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.gpk>.gva>:not(button){grid-column:1/-1}}
+/* Et langt navn går høyere opp i artistbildet, og skyggen følger med. */
+.arbn:has(h1.lang)>.arbs{background:linear-gradient(#0b0a1000 8%,#0b0a108c 38%,#0b0a10a6 68%,#0b0a10d4),linear-gradient(90deg,#0b0a1038,#0b0a1000 50%)}
