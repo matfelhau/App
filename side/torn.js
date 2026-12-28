@@ -1,6 +1,6 @@
 /* Torn, nettspillet: hvor mye energy, nerve, happy og life du har, hvor du er, og beskjed når noe er klart. Settes inn foran start.js av build.py. */
 // Alt kommer fra det offisielle API-et, aldri fra en side i nettleseren, og MAYA gjør ingenting i spillet. Lenker til Torn går bare til forsiden, og ingen bilder er fra Torn: det er reglene deres.
-// store.torn={av: {e: true}, naar: {e: 75}, m: det det alt er sagt fra om, pan: {ws: true}, timer: 24, dager: 90, lenker: [[navn, adresse]], sok: [sist søkte varer], status, orden}. Tallene fra Torn ligger bare i minnet.
+// store.torn={av: {e: true}, naar: {e: 75}, m: det det alt er sagt fra om, sagt: at nøkkelen ikke virker, er sagt, pan: {ws: true}, timer: 24, dager: 90, lenker: [[navn, adresse]], sok: [sist søkte varer], status, orden}. Tallene fra Torn ligger bare i minnet.
 // Settes til false for å skjule alt av Torn. Da spørres heller ingenting.
 const TNKLAR=true;let tnHar=null,tnInfo={},tnD=null,tnFeil='',tnHenter=false,tnNeste=0,tnTry=0,tnSist=0;
 const TNBAR=[['e','Energy','zap','or'],['n','Nerve','flame','ro'],['h','Happy','sun','gr'],['l','Life','heart','bl']],TNAV=new Set(['h','booster','medical']),TNSI=[['land','Landed','When you arrive, and what is full when you get home'],['oc','Organized crime','When your OC is ready'],['drug','Drug cooldown','When it is over'],['booster','Booster cooldown','When it is over'],['medical','Medical cooldown','When it is over']],TNCD=[['drug','d'],['booster','b'],['medical','m']];
@@ -8,7 +8,7 @@ const TNFEIL={form:'That doesn’t look like a Torn key. It is 16 letters and nu
 const tnKode=e=>/TORN: (\w+)/.exec(e?.message||'')?.[1]||'svar',tnVis=x=>x[0]!=='torn'||!!tnHar,tnS=()=>store.torn||{},tnPaa=k=>{const a=tnS().av;return has(a||{},k)?!a[k]:!TNAV.has(k)};
 function renskTorn(s){
   if(s.torn===undefined)return;const o=obj2(s.torn),K=[...TNBAR,...TNSI].map(x=>x[0]),m=o.m&&typeof o.m==='object'&&!Array.isArray(o.m)?o.m:undefined;
-  s.torn={av:Object.fromEntries(Object.entries(obj2(o.av)).filter(([k,v])=>K.includes(k)&&typeof v==='boolean')),naar:Object.fromEntries(Object.entries(obj2(o.naar)).filter(([k,v])=>K.includes(k)&&[25,50,75].includes(v))),...(m?{m}:{}),...(o.timer===24?{timer:24}:{}),...([90,365].includes(o.dager)?{dager:o.dager}:{}),pan:Object.fromEntries(Object.entries(obj2(o.pan)).filter(([k,v])=>TNPAN.some(x=>x[0]===k)&&typeof v==='boolean')),...(Array.isArray(o.lenker)?{lenker:o.lenker.filter(x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==='string')&&x[0]&&tnLov(x[1])).slice(0,12).map(([n,u])=>[n.slice(0,40),u])}:{}),...(Array.isArray(o.sok)?{sok:o.sok.filter(x=>typeof x==='string'&&x).slice(0,6).map(x=>x.slice(0,60))}:{}),...(TESTAT.some(x=>x[0]===o.status)?{status:o.status}:{}),...(TEORD.some(x=>x[0]===o.orden)?{orden:o.orden}:{})};
+  s.torn={av:Object.fromEntries(Object.entries(obj2(o.av)).filter(([k,v])=>K.includes(k)&&typeof v==='boolean')),naar:Object.fromEntries(Object.entries(obj2(o.naar)).filter(([k,v])=>K.includes(k)&&[25,50,75].includes(v))),...(m?{m}:{}),...(o.sagt===true?{sagt:true}:{}),...(o.timer===24?{timer:24}:{}),...([90,365].includes(o.dager)?{dager:o.dager}:{}),pan:Object.fromEntries(Object.entries(obj2(o.pan)).filter(([k,v])=>TNPAN.some(x=>x[0]===k)&&typeof v==='boolean')),...(Array.isArray(o.lenker)?{lenker:o.lenker.filter(x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==='string')&&x[0]&&tnLov(x[1])).slice(0,12).map(([n,u])=>[n.slice(0,40),u])}:{}),...(Array.isArray(o.sok)?{sok:o.sok.filter(x=>typeof x==='string'&&x).slice(0,6).map(x=>x.slice(0,60))}:{}),...(TESTAT.some(x=>x[0]===o.status)?{status:o.status}:{}),...(TEORD.some(x=>x[0]===o.orden)?{orden:o.orden}:{})};
 }
 /* ---------- Regning ---------- */
 // Når en bar når x. Ingenting spørres for å vite det: Torn sier hvor mye som kommer, og hvor ofte.
@@ -36,13 +36,14 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
 const tnI=l=>/^(United Kingdom|UAE|Cayman Islands)$/.test(l)?'the '+l:l;
 /* ---------- Henting ---------- */
 // Slutter nøkkelen å virke, kommer det ingen flere beskjeder. Da sier MAYA fra om det, én gang.
-function tnMistet(k){if(!(store.varsler||[]).some(v=>v.id==='torn-nokkel'))varsle('torn',{id:'torn-nokkel',T:'MAYA can’t read your numbers from Torn',s:k==='nivaa'?'The key can’t see your bars any more. Connect a new one.':'Torn doesn’t accept the key any more. Connect a new one.',k:['Show','#torn']});if(k!=='nivaa'){tnHar=false;tnD=null;tnFeil=k}}
+function tnMistet(k){if(!tnS().sagt){store.torn={...tnS(),sagt:true};dirty=true;varsle('torn',{id:'torn-nokkel',T:'MAYA can’t read your numbers from Torn',s:k==='nivaa'?'The key can’t see your bars any more. Connect a new one.':'Torn doesn’t accept the key any more. Connect a new one.',k:['Show','#torn']})}if(k!=='nivaa'){tnHar=false;tnD=null;tnFeil=k}}
+const tnVirker=()=>{if(store.torn?.sagt){delete store.torn.sagt;dirty=true}varselBorte(i=>i==='torn-nokkel')};
 // Uten nett spørres det oftere enn når Torn selv ber om ro. Kommer nettet tilbake, spørres det med en gang.
 const tnPause=k=>['borte','pause','fengsel'].includes(k)?36e5:Math.min(k==='nett'?3e5:18e5,6e4*2**Math.min(tnTry,9));addEventListener('online',()=>{if(tnHar&&tnFeil==='nett'){tnNeste=0;tnTikk()}});
 // Hvert minutt når siden er åpen, ellers hvert femte. Er noe på vei til å bli klart, spørres det én gang til først, så du ikke får beskjed om energy du nettopp brukte.
 async function tnHent(){
   if(tnHenter||!tnHar)return;tnHenter=true;const info=tnInfo; // er nøkkelen byttet eller fjernet imens, gjelder ikke svaret
-  try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;varselBorte(i=>i==='torn-nokkel');tnSjekk(tnEst(d));
+  try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;tnVirker();tnSjekk(tnEst(d));
     if(Array.isArray(d.v)&&d.v.join()!==(tnInfo.v||[]).join()){const v=await desk.fs.readFile('torninfo:','utf8').catch(()=>'');if(v&&info===tnInfo)tnInfo=JSON.parse(v)}}
   catch(e){const k=tnKode(e);if(info!==tnInfo)return;if(k==='spill')tnNeste=Date.now()+3e4;else if(k!=='vent'){tnFeil=k;tnTry++;tnNeste=Date.now()+tnPause(k);if(k==='nokkel'||k==='nivaa')tnMistet(k);else if(k==='mangler'){tnHar=false;tnD=null}}}
   finally{tnHenter=false}if(page==='torn')soft();
@@ -53,13 +54,13 @@ function tnTikk(){
   if(nå>=tnNeste&&(alder>=(page==='torn'?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else if(page==='torn')soft();
 }
 setInterval(tnTikk,1e4);
-const tnGlem=async()=>{await desk.fs.writeFile('tornnokkel:','','utf8');tnHar=false;tnInfo={};tnD=null;tnG={};tnVarer=null;tnFeil='';tnNeste=tnTry=0;if(store.torn)delete store.torn.m;varselBorte(i=>i.startsWith('torn-'))};
+const tnGlem=async()=>{await desk.fs.writeFile('tornnokkel:','','utf8');tnHar=false;tnInfo={};tnD=null;tnG={};tnVarer=null;tnFeil='';tnNeste=tnTry=0;if(store.torn)delete store.torn.m;tnVirker();varselBorte(i=>i.startsWith('torn-'))};
 /* ---------- Koble til ---------- */
 function tnSkjema(){
   if(demo||!own)return say('Available in the app on your PC.');
   $('dlg').innerHTML=`<form id="tnf" class="stf"><h2>Connect Torn</h2><p class="m">MAYA reads your numbers from Torn’s own API and tells you when something is ready. It never does anything in the game.</p><ol><li><div><b>Make a key</b><span class="m">On Torn, open Settings and then API Keys. A Minimal key gives everything but money, points and battle stats. For those too, make a custom key with these under User: bars, cooldowns, travel, organizedcrime, refills, basic, merits, workstats, personalstats, money and battlestats. Add items under Torn to get item names suggested.</span></div><button type="button" class="bt" data-do="tnapne">Open Torn</button></li><li><div><b>Paste it here</b><input class="in" id="tnk" type="password" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Torn key" required></div></li></ol><dl class="tnv">${[['Data storage','Only on this PC, until you remove the key'],['Data sharing','Nobody'],['Purpose','Your own status and notifications'],['Key storage','Encrypted on this PC, used only to ask Torn, not shared'],['Key access','Minimal, or custom with the choices above']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="fm" id="tne" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="tng">Connect</button></div></form>`;
   $('tnf').onsubmit=async e=>{e.preventDefault();const i=$('tnk'),k=i.value.trim(),g=$('tng');$('tne').hidden=true;g.disabled=true;g.textContent='Asking Torn …';
-    try{await desk.fs.writeFile('tornnokkel:',k,'utf8');i.value='';tnInfo=JSON.parse(await desk.fs.readFile('torninfo:','utf8')||'{}');tnHar=true;tnFeil='';tnD=null;tnG={};tnNeste=tnTry=0;if(store.torn)delete store.torn.m;varselBorte(i=>i==='torn-nokkel');if($('tnf'))$('dlg').close();draw();say('Torn is connected.');tnHent()}
+    try{await desk.fs.writeFile('tornnokkel:',k,'utf8');i.value='';tnInfo=JSON.parse(await desk.fs.readFile('torninfo:','utf8')||'{}');tnHar=true;tnFeil='';tnD=null;tnG={};tnNeste=tnTry=0;if(store.torn)delete store.torn.m;tnVirker();if($('tnf'))$('dlg').close();draw();say('Torn is connected.');tnHent()}
     catch(x){if(!$('tne'))return;$('tne').hidden=false;$('tne').textContent=TNFEIL[tnKode(x)];g.disabled=false;g.textContent='Connect'}};
   if(!$('dlg').open)$('dlg').showModal();
 }

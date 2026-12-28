@@ -45,7 +45,7 @@ const sgDatoDel=(x,S)=>!sgDato?'':`<section class="sgdg0"><div class="sgdk0" sty
 // Mens du drar, byttes bare datoen, tallene, kortet og øktene. Resten av siden følger med når du slipper.
 function sgDatoFlytt(i){
   sgDato=pluss(sgDatoK.fra,i);const d=$('sgdatod');d.parentElement.style.setProperty('--p',(i/sgDatoK.N*100).toFixed(3)+'%');d.setAttribute('aria-valuetext',sgDatoNavn());$('sgdtn').textContent=sgDatoNavn();
-  sgDatoTegn||=requestAnimationFrame(()=>{sgDatoTegn=0;const e=$('sgdt');if(!sgDato||!e)return;e.innerHTML=medDato(()=>{const x=medNavn(sideNavn),n=sideFor(x);return sgDatoTall(x,store.sess.filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e))});e.querySelectorAll('[data-kort]').forEach(q=>q.prepend(KORT.get(q.dataset.kort).e))});
+  sgDatoTegn||=requestAnimationFrame(()=>{sgDatoTegn=0;const e=$('sgdt');if(!sgDato||!e)return;e.innerHTML=medDato(()=>{const x=medNavn(sideNavn),n=sideFor(x);return sgDatoTall(x,store.sess.filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e))});kortInn(e)});
 }
 const sgDatoRen=()=>{sgListe=sgVindu=sgTrykt=null;sgHist=sgRekke=false;sgMnd=sgMndN='';sgRingM='';sgAlleOkter=0};
 document.addEventListener('input',e=>{if(e.target.id==='sgdatod'&&sgDatoK)sgDatoFlytt(+e.target.value)});

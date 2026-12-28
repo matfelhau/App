@@ -7,7 +7,9 @@ const START="const L=require('readline').createInterface({input:process.stdin});
 module.exports=d=>{
   const{fs,path,DIR,spawn,crypto,opptak}=d,P=fs.promises,O=d.oppskrifter,ROT=path.join(DIR,'opptak'),VERK=d.leseverk||path.join(ROT,'leser'),FUNN=path.join(ROT,'funn'),PROVE=path.join(ROT,'prove'),PROVFIL=path.join(PROVE,'prove.json'),logg=opptak.logg;
   let paa=false,cache=null,verkOk=false;const erId=id=>/^[0-9a-z]{6,24}$/.test(id),fil=(id,del)=>path.join(FUNN,id+(del?'.del':'')+'.json');
-  const les=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}},skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f+'.tmp',JSON.stringify(o));fs.renameSync(f+'.tmp',f)};
+  // Et antivirus kan holde på filen et øyeblikk, så det prøves noen ganger. Skrives helt ut på disken før den gamle byttes, så strømbrudd ikke gir en tom fil.
+  const LAAST=['EBUSY','EPERM','EACCES'],iro=gjor=>{for(let i=0;;i++)try{return gjor()}catch(e){if(i>4||!LAAST.includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
+  const les=f=>{try{return JSON.parse(iro(()=>fs.readFileSync(f,'utf8')))}catch{return null}},skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});const h=fs.openSync(f+'.tmp','w');try{fs.writeSync(h,JSON.stringify(o));fs.fsyncSync(h)}finally{fs.closeSync(h)}iro(()=>fs.renameSync(f+'.tmp',f))};
   const funn=()=>{if(cache)return cache;cache=new Map;let N=[];try{N=fs.readdirSync(FUNN)}catch{}for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n),o=m&&les(path.join(FUNN,n));if(o&&Array.isArray(o.e))cache.set(m[1],o)}return cache};
   // Er et klipp en del av en økt som også er tatt opp, står alt i økten.
   const dekket=(x,A)=>x.type==='klipp'&&A.some(o=>o.type==='okt'&&o.n===x.n&&o.s<=x.s+1e3&&o.s+o.l*1e3>=x.s+x.l*1e3-1e3);
@@ -17,7 +19,7 @@ module.exports=d=>{
   // Verktøyet hentes én gang, fra faste adresser, og brukes bare når innholdet er akkurat det som er prøvd.
   async function klar(stopp){
     if(verkOk)return;for(const H of HENT){let god=true;for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n)).catch(()=>'')!==s)god=false;if(god)continue;
-      if(d.leseverk)throw Error('VERKTOY');logg('henter det som trengs for å lese opptak');await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.pakke');
+      if(d.leseverk)throw Error('VERKTOY');logg('getting what is needed to read recordings');await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.pakke');
       try{const r=await d.fetch(H.url);if(!r.ok||!r.body)throw Error('NETT '+r.status);const w=await P.open(z,'w');let n=0;try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');n+=b.length;if(n>H.b)throw Error('SUM');await w.write(b)}}finally{await w.close()}if(await sum(z)!==H.sum)throw Error('SUM');
         await new Promise((r,j)=>{const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',z,'-C',VERK,'--strip-components',String(H.fra.split('/').length-1),...Object.keys(H.ut).map(n=>H.fra+n)],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('VERKTOY')):r())});
         for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n))!==s)throw Error('SUM')}finally{await P.rm(z,{force:true}).catch(()=>{})}}
@@ -36,12 +38,12 @@ module.exports=d=>{
       if(!opptak.liste().some(y=>y.id===x.id)||funn().get(x.id)?.slettet){await P.rm(fil(x.id,1),{force:true});return}
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
       const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
-      skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`lest ${x.id}: ${e.length} funn, ${e.filter(e=>e.sikker).length} sikre`);d.si?.();await opptak.rydd()}};
+      skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
     async kjor(j,{stopp,pst}){await klar(stopp);await opptak.klar();const B=bilder();let riktig=0,sikkerFeil=0,i=0;for(const b of B.b){let s;await kjor({gjor:'prov',ff:opptak.exe,fil:path.join(PROVE,b.f),spill:b.n,felt:b.felt,h:b.h},stopp,m=>s=m.svar);if(s?.v===b.v)riktig++;else if(s?.ok)sikkerFeil++;pst(++i/B.b.length*100)}
-      const N=bilder();skriv(PROVFIL,{...N,v:O.VERSJON,antall:B.b.length,riktig,sikkerFeil});logg(`prøvebildene: ${riktig} av ${B.b.length} riktige, ${sikkerFeil} sikre feil`)}};
+      const N=bilder();skriv(PROVFIL,{...N,v:O.VERSJON,antall:B.b.length,riktig,sikkerFeil});logg(`test pictures: ${riktig} of ${B.b.length} right, ${sikkerFeil} certain but wrong`)}};
   const ut=(id,o)=>o.e.map(e=>({...e,id,kl:o.s+e.til*1e3}));
   // Det nyeste tallet for hvert spill. Er det nyeste ikke sikkert, følger det siste sikre med.
   const siste=()=>{const S={};for(const[id,o]of funn()){const G=O.finnSpill(o.n);if(!G)continue;for(const e of ut(id,o))((S[G.navn]||={})[e.felt]||=[]).push({...e,video:opptak.liste().some(x=>x.id===id)?1:0})}
@@ -55,15 +57,17 @@ module.exports=d=>{
     const par=[];for(const h of H)for(const x of grupper.get(`${h.spill}|${h.type}`)||[])if(h.fraKl<x.til&&x.fra<h.kl)par.push([Math.abs(h.kl-x.til),h,x]);
     const tatt=new Set;let nytt=false;for(const[,h,x]of par.sort((a,b)=>a[0]-b[0]))if(!h.nokkel&&!tatt.has(x)){h.nokkel=x.k;tatt.add(x);if(x.fra!==h.fraKl||x.til!==h.kl){x.fra=h.fraKl;x.til=h.kl;nytt=true}}
     const brukt=new Set(nokler.map(x=>x.k));for(const h of H)if(!h.nokkel){let k=`${h.spill}|${h.type}|${h.id}|${h.t}`;while(brukt.has(k))k+='b';brukt.add(k);h.nokkel=k;nokler.push({k,fra:h.fraKl,til:h.kl});nytt=true}
-    if(nytt){nokler=nokler.sort((a,b)=>a.til-b.til).slice(-50000);skriv(NOKLER,nokler)}return A};
+    if(nytt){nokler=nokler.sort((a,b)=>a.til-b.til).slice(-50000);skrivNokler()}return A};
   const hendelser=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of f.e)if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const h of O.hendelser(o,L))ut.push({nokkel:'',spill:G.navn,...h})}return nokkel(ut.sort((a,b)=>b.kl-a.kl).slice(0,500))};
   async function rett(t){
     const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
     skriv(fil(o.id),x);d.si?.();
     // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
-    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('prøvebilde: '+e.message)}
+    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
     return true}
-  const hentNokler=()=>{if(!nokler){const o=les(NOKLER);nokler=Array.isArray(o)?o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til)):[]}return nokler};
+  // Er filen låst, kastes feilen, ellers ville en tom liste blitt skrevet over den. Er den ødelagt, brukes kopien.
+  const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
+  const skrivNokler=()=>{skriv(NOKLER,nokler);try{skriv(NOKLER+'.kopi',nokler)}catch(e){logg('copy of the keys: '+e.message)}};
   // Alle tallene samlet, til sikkerhetskopien og til å angre en sletting.
   const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler()});
   // Tom tekst er alle spill. Finnes opptaket fortsatt, blir det stående et tomt funn, så det ikke leses på nytt og tallene kommer tilbake.
@@ -71,14 +75,14 @@ module.exports=d=>{
     for(const x of opptak.liste())if(O.finnSpill(x.n)&&med(x)&&!funn().has(x.id))funn().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
     for(const[id,o]of[...funn()])if(med(o)){fs.rmSync(fil(id,1),{force:true});for(const n of G(o))borte.add(n);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}
       if(opptak.liste().some(x=>x.id===id)){const T={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),T);funn().set(id,T)}else{fs.rmSync(fil(id),{force:true});funn().delete(id)}}
-    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skriv(NOKLER,nokler);d.endret?.();return true};
+    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();d.endret?.();return true};
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
       const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))};if(x.v>0){skriv(fil(id),f);funn().set(id,f)}}
     // Opptak som ikke var lest da spillet ble slettet, leses igjen når du angrer.
     if(o.angre)for(const[id,x]of[...funn()])if(x.slettet&&!x.v){fs.rmSync(fil(id),{force:true});funn().delete(id)}
-    const har=new Set(hentNokler().map(x=>x.k));nokler=[...nokler,...(Array.isArray(o.nokler)?o.nokler:[]).filter(x=>typeof x?.k==='string'&&x.k.length<200&&tall(x.fra)&&tall(x.til)&&!har.has(x.k)).map(({k,fra,til})=>({k,fra,til}))];skriv(NOKLER,nokler);d.endret?.();d.si?.();return true};
+    const har=new Set(hentNokler().map(x=>x.k));nokler=[...nokler,...(Array.isArray(o.nokler)?o.nokler:[]).filter(x=>typeof x?.k==='string'&&x.k.length<200&&tall(x.fra)&&tall(x.til)&&!har.has(x.k)).map(({k,fra,til})=>({k,fra,til}))];skrivNokler();d.endret?.();d.si?.();return true};
   return{jobber:[jobb,provJobb],// En økt som ikke er lest, skånes for plassgrensen i to døgn. Etter det gjelder grensen, ellers fylles disken mens lesingen står på pause.
     venter:x=>paa&&Date.now()-x.s-x.l*1e3<1728e5&&ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
