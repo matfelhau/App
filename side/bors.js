@@ -16,12 +16,12 @@ function bsLys(K,g){
 function bsRom(K,g){
   const nå=Date.now(),n=K.get(g).length,L=[];let a,b=0,type=bsV,start=0;const ny=førsteDag(K,g);if(ny&&type!=='h')type='d';
   if(bsFri&&!ny){a=Math.min(n-1,bsFri.a);b=Math.min(a,bsFri.b);type=a-b<3?'t':a-b<10?'w':a-b<=100?'m':'a'}
-  else if(type==='h'){for(let t=Math.floor(nå/12e4)*12e4-58*6e4;t<=nå;t+=12e4)L.push([t,t+12e4]);return{L,type}}
+  else if(type==='h'){for(let t=Math.floor(nå/6e4)*6e4-59*6e4;t<=nå;t+=6e4)L.push([t,t+6e4]);return{L,type}}
   else{a={x:0,f:0,d:0,w:6,m:29,a:n-1}[type];a=Math.min(a,n-1);if(type==='a'&&a<=60)type='m'}
   if(ny){const f=store.sess.find(x=>x.n===g&&x.e>+dayAt(0));start=f?Math.max(+dayAt(0),new Date(f.s).setMinutes(0,0,0)):0}
   if(type==='m')for(let k=a;k>=b;k--)L.push([+dayAt(k),+dayAt(k-1)]);
-  else if(type==='a'){let q=mandag(dayAt(a));for(const s=+dayAt(b-1);+from(q)<s;q=pluss(q,7))L.push([+from(q),Math.min(s,+from(pluss(q,7)))])}
-  else{const steg=type==='w'?(($('main').clientWidth||900)<620?4:1):type==='t'?1:.5;for(let k=a;k>=b;k--){const d=dayAt(k),s=+dayAt(k-1);for(let t=0;t<24;t+=steg){const q=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(t),t%1*60);if(q>=start&&q<s&&(!L.length||q>L.at(-1)[0])){if(L.length)L.at(-1)[1]=q;L.push([q,s])}}}if(ny)L.splice(Math.max(4,Math.ceil((nå-start)/18e5)+1))}
+  else if(type==='a'){const v=Math.ceil((a-b+1)/60);for(let k=b;k<=a;k+=v)L.unshift([+dayAt(Math.min(a,k+v-1)),+dayAt(k-1)])}
+  else{const steg=type==='w'?(($('main').clientWidth||900)<620?6:3):type==='t'?1:.5;for(let k=a;k>=b;k--){const d=dayAt(k),s=+dayAt(k-1);for(let t=0;t<24;t+=steg){const q=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(t),t%1*60);if(q>=start&&q<s&&(!L.length||q>L.at(-1)[0])){if(L.length)L.at(-1)[1]=q;L.push([q,s])}}}if(ny)L.splice(Math.max(4,Math.ceil((nå-start)/18e5)+1))}
   return{L,type:type==='t'?'w':type};
 }
 function bsRegn(K,g,R){
@@ -34,9 +34,9 @@ function bsMerker(R){
   const n=R.L.length,smal=($('main').clientWidth||900)<620,maks=smal?4:7,M=[];let sist='';R.L.forEach(([a],i)=>{const d=new Date(a),t=R.type==='h'?(Math.round(a/6e4)%10===0?klok(a):''):R.type==='d'?(d.getMinutes()?'':klok(a)):R.type==='w'?(d.getHours()?'':fmt(a,{weekday:'short',day:'numeric'})):R.type==='m'?fmt(a,SH):fmt(a,{month:'short'});if(t&&t!==sist){M.push([i,t]);sist=t}});
   const h=Math.max(1,Math.ceil(M.length/maks));return M.filter((_,j)=>(M.length-1-j)%h===0).map(([i,t])=>`<s style="left:${(i+.5)/n*100}%">${t}</s>`).join('');
 }
-const bsNaar=(R,x)=>R.type==='m'?near(-until(key(x.t0))):R.type==='a'?ukeNavn(key(x.t0)):R.type==='w'?`${fmt(x.t0,{weekday:'long'})}, ${klok(x.t0)} to ${klok(x.t1)}`:`${klok(x.t0)} to ${klok(x.t1)}`;
+const bsNaar=(R,x)=>R.type==='m'?near(-until(key(x.t0))):R.type==='a'?pspenn(key(x.t0),key(x.t1-1)):R.type==='w'?`${fmt(x.t0,{weekday:'long'})}, ${klok(x.t0)} to ${klok(x.t1)}`:`${klok(x.t0)} to ${klok(x.t1)}`;
 function bsGraf(K,g,R,V){
-  const n=V.length,E=V.filter(Boolean),p=naa(K,g),lav=Math.min(...E.map(x=>x.l)),høy=Math.max(...E.map(x=>x.h)),strek=bsStrek(R,V,bsSkala(lav,høy)[2]-bsSkala(lav,høy)[1]),Q=strek&&bsPunkter(K,g,R,V),[st,A,Y]=strek?bsSkala(Math.min(...Q.map(q=>q[1])),Math.max(...Q.map(q=>q[1]))):bsSkala(lav,høy),y=v=>100-(v-A)/(Y-A)*100,w=100/n,mest=Math.max(1,...E.map(x=>x.m)),d=st<1?st<.1?2:1:0,H=handler().filter(h=>h[1]===g);
+  const n=V.length,E=V.filter(Boolean),p=naa(K,g),lav=Math.min(...E.map(x=>x.l)),høy=Math.max(...E.map(x=>x.h)),strek=bsStrek(),Q=strek&&bsPunkter(K,g,R,V),[st,A,Y]=strek?bsSkala(Math.min(...Q.map(q=>q[1])),Math.max(...Q.map(q=>q[1]))):bsSkala(lav,høy),y=v=>100-(v-A)/(Y-A)*100,w=100/n,mest=Math.max(1,...E.map(x=>x.m)),d=st<1?st<.1?2:1:0,H=handler().filter(h=>h[1]===g);
   const lys=strek?bsLinje(Q,y):V.map((x,i)=>{if(!x)return'';const ned=x.c<x.o-1e-9,t=y(Math.max(x.o,x.c)),h=Math.max(.9,Math.abs(y(x.o)-y(x.c))),c=ned?'n':'o',m=(i+.5)*w;return`<path class="${c}" d="M${nf2(m)} ${nf2(y(x.h))}V${nf2(y(x.l))}"/><rect class="${c}" x="${nf2(m-w*.29)}" y="${nf2(t)}" width="${nf2(w*.58)}" height="${nf2(h)}"/>`}).join('');
   const felt=V.map((x,i)=>{if(!x)return'';const D=new Map;for(const[t,,a,q]of H)if(t>=x.t0&&t<x.t1){const s=a<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(a);o.v+=Math.abs(a)*q;D.set(s,o)}
     const k=key(x.t0),tip=R.type==='m'?prisHvorfor(K,g,k):`${bsNaar(R,x)}\nPrice\t${ett(x.o)} to ${ett(x.c)}${x.m>=1?`\n${catOf(g)==='Spill'?'Played':'Used'}\t${dur(x.m)}`:''}${[...D].map(([s,o])=>`\n${s}\t${nf(o.n)} at ${ett(o.v/o.n)}`).join('')}`,dag=R.type==='m';
@@ -58,7 +58,7 @@ function bsStripe(K,g){
 }
 const bsFelt=(K,g)=>{if(blPaa())return blGraf(K,g)+(førsteDag(K,g)?'':bsStripe(K,g));const R=bsRom(K,g);return(bsMed&&K.has(bsMed)&&bsMed!==g&&!førsteDag(K,g)&&bsTo(K,g,bsMed,R)||bsGraf(K,g,R,bsRegn(K,g,R)))+(førsteDag(K,g)?'':bsStripe(K,g))};
 function bsTil(a,b){const n=kurser().get(aksje)?.length||1;b=Math.max(0,Math.min(n-1,b));a=Math.max(b,Math.min(n-1,a));bsFri={a,b};const e=$('bsfelt');if(!e)return;e.innerHTML=bsFelt(kurser(),aksje);for(const x of document.querySelectorAll('[data-do=prvis]'))x.setAttribute('aria-pressed','false');const u=$('bsu');if(u)u.textContent=bsUnder()}
-const bsUnder=()=>bsFri?pspenn(key(dayAt(bsFri.a)),key(dayAt(bsFri.b))):{x:'The last minute, live',f:'The last 5 minutes, live',h:'The last hour',d:'Price today, live',w:'The last 7 days, hour by hour',m:'The last 30 days, day by day',a:'Since you started'}[bsV];
+const bsUnder=()=>bsFri?pspenn(key(dayAt(bsFri.a)),key(dayAt(bsFri.b))):{x:'The last minute, live',f:'The last 5 minutes, live',h:'The last hour',d:'Price today, live',w:'The last 7 days',m:'The last 30 days, day by day',a:'Since you started'}[bsV];
 document.addEventListener('pointerdown',e=>{const s=e.target.closest?.('#bss');if(!s||e.button)return;e.preventDefault();const n=kurser().get(aksje).length,r=s.getBoundingClientRect();let{a,b}=bsVindu(n);if(!e.target.closest('.bsw')){const l=a-b;b=Math.max(0,Math.min(n-1-l,Math.round((1-(e.clientX-r.left)/r.width)*n-l/2)));a=b+l;bsTil(a,b)}bsDra={r,n,a,b,x:e.clientX,kant:e.target.dataset?.kant||''}});
 document.addEventListener('pointermove',e=>{if(!bsDra)return;if(!(e.buttons&1)){bsDra=null;return}const{r,n,a,b,x,kant}=bsDra,d=Math.round((x-e.clientX)/r.width*n);let A=a,B=b;if(!kant){const l=a-b;B=Math.max(0,Math.min(n-1-l,b+d));A=B+l}else if(kant==='v')A=Math.max(b,a+d);else B=Math.min(a,b+d);const v=bsVindu(n);if(A!==v.a||B!==v.b)bsTil(A,B)});
 addEventListener('pointerup',()=>{if(bsDra){bsDra=null;$('bsw')?.focus({preventScroll:true})}});addEventListener('pointercancel',()=>bsDra=null);

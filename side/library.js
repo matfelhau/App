@@ -4,7 +4,7 @@ const START=new Map; // spillet du trykket Play på, og når
 const bibHusk=(k,v)=>{if(k==='bsort')bsort=has(BIBSORT,v)?v:'sist';else bvalg=v;try{localStorage.setItem('altmulig-bibvalg',bvalg+' '+bsort)}catch{}};
 const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliotek().filter(x=>!navnene(x).some(n=>S.has(n)))};
 const spillFane=()=>['bib','ko','tid','bilder','klipp'].includes(sfane)?sfane:BIB.length?'bib':'tid';
-const spillFaner=()=>`<div class="ss" role="group" aria-label="Games">${[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']].map(([k,n,a])=>`<button data-do="sfane" data-id="${k}" aria-pressed="${spillFane()===k}">${n}${a?`<em class="sbant" aria-label="${nf(a)} new">${nf(a)}</em>`:''}</button>`).join('')}</div>`;
+const spillFaner=()=>sideFaner('Games','sfane',spillFane(),[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']]);
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
 const spillSti=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(n=>n?store.apps[n].p:'')(Object.keys(store.apps).find(n=>store.apps[n]?.p&&catOf(n)==='Spill'&&navnene(x).includes(likt(n))))||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);

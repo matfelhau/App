@@ -84,7 +84,7 @@ function tjenerNaa(g){
 const tjentTall=v=>`${v<-.049?'−':'+'}${ett(Math.abs(v))}`;
 // Et spill som kom på børsen i dag, og som du ikke har kjøpt. Er det flere, vises det siste.
 function nykommer(K,G){
-  if(age()<1)return'';const L=G.filter(g=>førsteDag(K,g)&&!handler().some(h=>h[1]===g)).map(g=>({g,s:store.sess.find(x=>x.n===g)?.s||0})).sort((a,b)=>b.s-a.s),g=L[0]?.g;if(!g)return'';
+  if(age()<1)return'';const L=G.filter(g=>ntSpilt(K)(g)&&førsteDag(K,g)&&!handler().some(h=>h[1]===g)).map(g=>({g,s:store.sess.find(x=>x.n===g)?.s||0})).sort((a,b)=>b.s-a.s),g=L[0]?.g;if(!g)return'';
   const x=medNavn(g),p=naa(K,g);VIST.set(x.id,x);return`<section class="nyk"><div>${spillPynt(x)}<div><span class="m opp">New on the market today</span><b class="el">${esc(vis(g))}</b><span class="m">${nyKurs(key(Date.now()))?'Started at 20.0':p<10.05?'Starts at 10.0, the lowest price there is':'Started at 10.0, the lowest price there is'}</span></div><button class="bt kjop" data-do="mkjopny" data-id="${esc(g)}" ${p>ubrukt()+1e-6?'disabled':''}>Buy at ${ett(p)}</button></div></section>`;
 }
 // Snittprisen på andelene du har nå. Selger du alt og kjøper igjen, begynner den på nytt.

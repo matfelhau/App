@@ -11,7 +11,7 @@ const cnNiva=K=>{const t=cnTopp(K);return Math.max(0,CNIVA.findLastIndex(n=>t>=n
 /* ---------- Hele børsen ---------- */
 // 1000 coins delt likt på hvert spill som hadde en pris i det øyeblikket du begynte, og så rørt aldri mer. n dager, eldst først.
 function cnBors(K,n){
-  const t=Math.min(handler()[0]?.[0]??Infinity,store.maya?.t??Infinity),G=[...K.keys()].filter(g=>catOf(g)==='Spill'),pr=(g,k)=>k?K.get(g).at(-1-k)??10:naa(K,g);if(!Number.isFinite(t))return Array(n).fill(COINS);
+  const t=Math.min(handler()[0]?.[0]??Infinity,store.maya?.t??Infinity),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),pr=(g,k)=>k?K.get(g).at(-1-k)??10:naa(K,g);if(!Number.isFinite(t))return Array(n).fill(COINS);
   const L=G.map(g=>{const f=prisBane(K,g,key(t),store.sess.filter(x=>x.n===g));return[g,!f.okter&&key(t)===key(Date.now())?naa(K,g):f(t),nyKurs(key(t))?paaBors(K,g,dgSiden(key(t))+1)||f.m(t)>0:true]}).filter(x=>x[2]&&(x[1]>10||nyKurs(key(t))));if(!L.length)return Array(n).fill(COINS);return Array.from({length:n},(_,i)=>COINS*add(L.map(([g,p])=>pr(g,n-1-i)/p))/L.length);
 }
 /* ---------- MAYA ---------- */
@@ -20,7 +20,7 @@ function cnBors(K,n){
 const CNMOT={folger:['The follower','trending-up','gr','Every night it moves everything to the game that rose most that day.'],billig:['The bargain hunter','coins','or','Buys the cheapest game you have played lately, and holds on to it.'],falt:['The Monday buyer','calendar','bl','Every Monday it puts a tenth of its coins in the game that fell most.']};
 // Det MAYA kjøper når dag d (dager siden) er over. d er 0 mens dagen går.
 function cnPlukk(K,mot,d){
-  const G=[...K.keys()].filter(g=>catOf(g)==='Spill'),pr=(g,k)=>K.get(g).at(-1-k)??10;let best=null;
+  const G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),pr=(g,k)=>K.get(g).at(-1-k)??10;let best=null;
   if(mot==='billig'){for(const g of G)if(Array.from({length:30},(_,i)=>store.days[key(dayAt(d+i))]?.a?.[g]||0).some(m=>m>=1)&&paaBors(K,g,d)&&(!best||pr(g,d)<pr(best,d)))best=g;return best}
   const l=mot==='falt'?7:1,v=g=>pr(g,d)/pr(g,d+l)-1;for(const g of G){if(!(paaBors(K,g,d+l)||mot==='folger'&&paaBors(K,g,d)))continue;const x=v(g);if(mot==='falt'?x<-.0005&&(!best||x<v(best)):x>.0005&&(!best||x>v(best)))best=g}return best;
 }
