@@ -10,8 +10,7 @@ function skrivefeil(q,o){
 }
 // Én feil i korte ord og to i lange. Første bokstav må stemme, ellers blir det for mange gale treff.
 const nesten=(q,n)=>{const f=q.length<4?0:q.length<8?1:2,O=n.toLowerCase().split(/[^\p{L}\p{N}’']+/u).filter(Boolean);return f>0&&O.some((_,i)=>{const o=O.slice(i).join(' ');return o[0]===q[0]&&skrivefeil(q,o)<=f})};
-let sok=false; // siden til et spill ble åpnet fra søket
-const tilSide=n=>()=>{sok=true;location.hash=sideAdr(n);if(sideNavn===n)sok=false};
+const tilSide=n=>()=>{location.hash=sideAdr(n)};
 // h er [ikon, navn, tekst til høyre, det som skjer, {under: rad under et spill, valg: det Tab viser, pluss: kan legges i en gruppe, to: linje to}].
 const sokSy=i=>`<span class="sy">${ic(i)}</span>`,gaaTil=h=>()=>{if(location.hash==='#'+h)draw();else location.hash=h};
 // Er q hele navnet eller begynnelsen av det?

@@ -281,6 +281,18 @@
     {
       "id": "kn",
       "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
+    },
+    {
+      "id": "sgmv|spilldato.js|spillokt.js",
+      "grunn": "Samme plass og stil til høyre for fanene, brukt med vilje"
+    },
+    {
+      "id": "n1",
+      "grunn": "Bare sammen med .omb: ett bilde i About"
+    },
+    {
+      "id": "iq",
+      "grunn": "Bare i ideer.js"
     }
   ]
 }
