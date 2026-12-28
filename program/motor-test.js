@@ -72,6 +72,11 @@ async function prøve(n,f){
     const f=path.join(x.DIR,'skall-ok.txt');x.M.startet();a.ok(!fs.existsSync(f));
     x.state.skallVenter='44.1.0';x.M.startet();a.equal(fs.readFileSync(f,'utf8'),'44.1.0');
   });
+  await prøve('klokka rettet etter forsøk i fremtiden',async x=>{
+    x.tid+=30*86400000;x.brudd=true;await x.M.prøv(felt());a.equal(x.kall,1);
+    x.tid-=30*86400000;x.brudd=false;await x.lag().prøv(felt());a.equal(x.kall,2);
+    await x.lag().prøv(felt());a.equal(x.kall,2);
+  });
   await prøve('nytt forsøk dagen etter',async x=>{
     x.brudd=true;await x.M.prøv(felt());x.brudd=false;x.tid+=86400000;await x.M.prøv(felt());a.equal(x.kall,2);a.ok(x.M.klar());
   });

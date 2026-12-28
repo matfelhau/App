@@ -72,7 +72,7 @@ module.exports=({fs,path,spawn,crypto,DIR,PROG,state,saveState,put,adresse,hent,
       if(!(bavail*bsize>=1073741824)||!tillatt(x))return;
       if(!await sjekk(x).catch(()=>false)){
         await P.unlink(fil).catch(()=>{});await P.unlink(tmp).catch(()=>{});
-        if(!tillatt(x)||tid()-state.skallForsøk<86400000)return;
+        if(!tillatt(x)||Math.abs(tid()-state.skallForsøk)<86400000)return;
         state.skallForsøk=tid();saveState();await last(x);
       }
       if(tillatt(x)&&await kjør(x,false,false))klar=x;
