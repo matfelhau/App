@@ -110,7 +110,8 @@ globalThis.feltStart=async(d,K)=>{
       if(v===undefined)delete d[k];
       try{
         const [s,b]=await feltStart(d,frisk);
-        if(!lik(s[k],ventet)||!lik(b[k],ventet))F.push([k,navn,'felt',s[k],b[k]]);
+        const etter=k==='lestVenter'&&navn==='type'?undefined:ventet;
+        if(!lik(s[k],etter)||!lik(b[k],ventet))F.push([k,navn,'felt',s[k],b[k]]);
         delete s[k];delete b[k];delete frisk[k];
         if(!lik(s,k==='days'&&navn!=='frisk'?frisk:{...frisk,prøve:'ny'})||!lik({...b,prøve:'ny'},{...frisk,prøve:'ny'}))F.push([k,navn,'nabo'])
       }catch(e){F.push([k,navn,e.message])}

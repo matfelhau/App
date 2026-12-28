@@ -311,7 +311,6 @@ const feltDeler=new Map([
 const feltRad=(k,x)=>{
   if(k==='rad'||k==='oktrute')return x===null||feltNavn(x);
   if(k==='gpunaa')return Number.isFinite(x)||feltNavn(x);
-  if(k==='lestVenter')return feltNavn(x);
   if(k==='gratissett'||k==='gratisnei')return feltNavn(x)||Number.isFinite(x);
   if(k==='pauser')return Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)&&(!x[1]||x[1]>=x[0]);
   if(k==='soner')return Array.isArray(x)&&x.length===2&&Number.isFinite(x[0])&&x[0]>=0&&feltNavn(x[1])&&/^[\w+/-]{1,60}$/.test(x[1]);
@@ -367,7 +366,7 @@ function feltHel(k,v){
   if(k==='aifor')return erObj(v)&&feltDato(v.til)&&erObj(v.d);
   if(v===null&&['league','fantasy','jakt','bibmeny'].includes(k))return true;
   if(k==='aiforav')return v===1||typeof v==='boolean';
-  if(k==='lestVenter'&&v==='alt')return true;
+  if(k==='lestVenter')return v==='alt'||Array.isArray(v)&&v.length>0&&v.every(laLestNavn);
   switch(feltSlag.get(k)){
     case 'ja':return typeof v==='boolean';
     case 'tall':return Number.isFinite(v);
@@ -385,6 +384,8 @@ function feltRedd(d,K){
   const samme=JSON.stringify(d.aislett)===JSON.stringify(K?.aislett);
   for(const k of Object.keys(d)){
     const v=d[k];if(v===undefined||feltHel(k,v))continue;
+    // En gammel sletteordre kan gjelde flere spill, eller allerede være utført.
+    if(k==='lestVenter'){laRensVenter(d);tvil=rettet=true;continue}
     const b=K?.[k];
     // Dato og historikk reddes hver for seg. En gammel kopi kan mangle nye økter.
     if(k==='aifor'&&erObj(v)&&erObj(v.d)){
@@ -456,7 +457,7 @@ async function load(){
   else if(d){if(!skade.tvil){friskStart=!!d.imported;await kopier(d,true,t)}}
   else{
     if(t!==null)await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);
-    k=await finnKopi();if(k){d=k.d;reddDager(d.days);reddOkter(d);reddApps(d);const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
+    k=await finnKopi();if(k){d=k.d;delete d.lestVenter;reddDager(d.days);reddOkter(d);reddApps(d);const fra=k.dag?' from '+fmt(from(k.dag),{day:'numeric',month:'long'}):'';say(`The file with your data was ${t===null?'missing':'damaged'}. Restored the backup${fra}.`)}
     else if(t!==null)say('The saved file was damaged. It has been kept, and the app started fresh.');
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
