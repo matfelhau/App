@@ -25,7 +25,7 @@ const UFREGLER={
 const ufRegel=k=>{const[t,L]=UFREGLER[k];return`<h6>${t}</h6><ul class="ufg">${L.map(([i,s])=>`<li>${ic(i)}<span>${s}</span></li>`).join('')}</ul>`};
 function utfFaner(){
   const T=utfTeller(),L=utfRekke();if(fane!=='alt'&&!L.includes(fane))L.push(fane);
-  return`<div class="ufr"><div class="fnr" role="group" aria-label="Arcade">${['alt',...L].map(k=>`<span><button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}${UTFNAVN[k]}</button>${fane===k&&k!=='alt'?`<button class="ufq" data-do="ufregel" data-id="${k}" aria-label="How it works" title="How it works">${ic('help')}</button>`:''}</span>`).join('')}</div></div>`;
+  return`<div class="ufr"><div class="fnr" role="group" aria-label="Arcade">${['alt',...L].map(k=>`<span><button data-do="fane" data-id="${k}" aria-pressed="${fane===k}">${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}${UTFNAVN[k]}</button></span>`).join('')}</div>${fane!=='alt'?`<button class="ufq" data-do="ufregel" data-id="${fane}" aria-label="How it works" title="How it works">${ic('help')}</button>`:''}</div>`;
 }
 /* ---------- Alle på én side ---------- */
 const TALLORD=['None','One','Two','Three','Four'];

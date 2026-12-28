@@ -89,7 +89,7 @@ const fiBilde=o=>`<span class="fzb1"><i class="ldrp ldrp-${o.id}"></i></span>`;
 /* ---------- Vinduene ---------- */
 // fiV er vinduet som er åpent: {v: 'by', p, g, k, f, n, eget} for en ny, {v: 'b', id}, {v: 'folk', id, m}, {v: 'hun', id} eller {v: 'navn'}.
 let fiV=null;
-const fiKortNavn=g=>{const n=vis(g).replace(/^[^:]+: (?=.)/,'');return({'Genshin Impact':'Genshin','Marvel Rivals':'Rivals','Zenless Zone Zero':'Zenless','Wuthering Waves':'Wuthering'})[n]||n},fiForslag=(g,k)=>`${fiKortNavn(g)} ${FITYPE[k][0]}`.slice(0,28),fiLukk=()=>`<button type="button" class="bt ib fzx0" data-do="close" aria-label="Close">${ic('x')}</button>`;
+const fiKortNavn=g=>{const n=vis(g).replace(/^[^:]+: (?=.)/,'');return({'Genshin Impact':'Genshin','Marvel Rivals':'Rivals','Zenless Zone Zero':'Zenless','Wuthering Waves':'Wuthering'})[n]||n},fiForslag=(g,k)=>`${fiKortNavn(g)} ${FITYPE[k][0]}`.slice(0,28),fiLukk=()=>`<button type="button" class="bt ikon fzx0" data-do="close" aria-label="Close">${ic('x')}</button>`;
 const fiSpill=K=>[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)&&!fiLev().some(b=>b.g===g)).sort((a,b)=>add(Array.from({length:28},(_,i)=>store.days[key(dayAt(i))]?.a?.[b]||0))-add(Array.from({length:28},(_,i)=>store.days[key(dayAt(i))]?.a?.[a]||0)));
 const fiFarger=(k,n,f)=>`<h3>Look</h3><div class="fz5">${FIFARGE.map(([t],i)=>`<button type="button" class="fzu" data-do="fifarge" data-id="${i}" aria-pressed="${i===f}" aria-label="${t}">${fiBygg(k+fiTrinn(n),i)}</button>`).join('')}</div>`;
 const fiNavnFelt=n=>`<input class="fznv" id="finv" value="${esc(n)}" maxlength="28" aria-label="Name" autocomplete="off" spellcheck="false">`;
