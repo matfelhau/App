@@ -9,7 +9,7 @@ module.exports=d=>{
 
   /* ---------- Fra navn til lenke ---------- */
   // Husk={nøkkel: {i:[id, …], d: når}}. En tom liste betyr at sangen ikke fantes, og da spørres det igjen etter en måned. Ligger sammen med artistbildene og slettes med dem.
-  let Husk=null,neste=0,kø=Promise.resolve();
+  let runde=0,Husk=null,neste=0,kø=Promise.resolve();
   const husk=()=>{if(!Husk){try{Husk=JSON.parse(fs.readFileSync(FIL(),'utf8'))}catch{}if(!Husk||typeof Husk!=='object'||Array.isArray(Husk))Husk={}}return Husk};
   const lagre=()=>{try{fs.mkdirSync(ARTDIR,{recursive:true});fs.writeFileSync(FIL()+'.tmp',JSON.stringify(Husk));fs.renameSync(FIL()+'.tmp',FIL())}catch{}};
   const kjent=s=>{const x=husk()[nokkel(s)];return x&&Array.isArray(x.i)&&(x.i.length||Date.now()-x.d<MND)?x.i:null};
@@ -18,17 +18,20 @@ module.exports=d=>{
     const g=GJEST.exec(s.t),V=[[s.a,s.al,s.t]];if(g){const alle=[s.a,...g[1].split(/\s*(?:,|&|\sand\s)\s*/)].filter(Boolean).join(', ');V.push([alle,'',s.t],[alle,'',ren(s.t)],[s.a,'',ren(s.t)])}
     if(kort(s.t)!==ren(s.t))V.push([s.a,'',kort(s.t)]);if(s.al&&!g)V.push([s.a,'',s.t]);return V;
   }
-  async function slaaOpp(s){
+  async function slaaOpp(s,nr){
+    if(nr!==runde)return [];
     const før=kjent(s);if(før)return før;let I=[];
     for(const[a,r,t]of former(s)){
       if(d.spiller())throw Error('SPILL');const v=neste-Date.now();neste=Math.max(Date.now(),neste)+T.takt;if(v>0)await new Promise(r=>setTimeout(r,v));
+      if(nr!==runde)return [];
       const x=await nettJson('labs.api.listenbrainz.org','/spotify-id-from-metadata/json?'+new URLSearchParams({artist_name:a,release_name:r,track_name:t}),d.ADRESSE);
+      if(nr!==runde)return [];
       if(!Array.isArray(x))throw Error('NETT: svar');I=(x[0]?.spotify_track_ids||[]).filter(i=>/^[A-Za-z0-9]{22}$/.test(i)).slice(0,4);if(I.length)break;
     }
     husk()[nokkel(s)]={i:I,d:Date.now()};lagre();return I;
   }
   // Ett oppslag om gangen, også når mange sanger spørres om samtidig.
-  const finn=s=>{const p=kø.then(()=>slaaOpp(s));kø=p.catch(()=>{});return p};
+  const finn=s=>{const nr=runde,p=kø.then(()=>slaaOpp(s,nr));kø=p.catch(()=>{});return p};
   // Sangene på siden slås opp på forhånd, rolig og én om gangen, så et trykk går rett til Spotify. Et trykk går foran resten.
   let Vent=[],gaar=false,haster=0;const forhand=async L=>{Vent=L.filter(s=>!kjent(s));if(gaar)return;gaar=true;try{while(Vent.length&&!d.spiller()){if(haster||K){await new Promise(r=>setTimeout(r,T.rolig));continue}await finn(Vent.shift());await new Promise(r=>setTimeout(r,T.rolig))}}catch{}gaar=false};
   const sang=x=>{const s=Array.isArray(x)?x:[],u={t:tekst(vask(s[0]),200),a:tekst(vask(s[1]),200),al:tekst(vask(s[2]),200)};return u.t&&u.a?u:null};
@@ -97,5 +100,10 @@ module.exports=d=>{
       // En hel spilleliste som ligger i Spotify. Den går av seg selv, også mens du spiller.
       'spotifyliste:':async t=>{if(!/^[A-Za-z0-9]{22}$/.test(t))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');await d.apne('spotify:playlist:'+t);return true}},
     // Navnene er borte når musikkhistorikken slettes.
-    glem:()=>{Husk={};Vent=[]}};
+    glem:()=>{
+      // Oppslag kan vente i kø, på neste tillatte forespørsel eller på svar.
+      runde++;Husk={};Vent=[];
+      if(K)slutt('stoppet');
+      status={s:''}
+    }};
 };

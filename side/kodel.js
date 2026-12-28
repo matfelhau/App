@@ -121,7 +121,7 @@ function nesteSpill(ferdig,meld,tom=null){
   $('nsp').onclick=()=>{const x=finnSpill(L[v].id);if(topp){koSett(topp.kn,{q:tom});koLagre()}$('dlg').close();if(x)klar(x)?startSpill(x):VDO.installer(x.id)};$('dlg').addEventListener('close',meld,{once:true});settBilder();$('dlg').showModal();$('nsp').focus();
 }
 
-/* «New since Wednesday» øverst, i stedet for undertittelen. Regnes mot forrige gang du var på siden, og er borte neste gang. */
+/* «New since Wednesday» under Your queue, i stedet for summen. Regnes mot forrige gang du var på siden, og er borte neste gang. */
 function koNytt(){
   if(demo||!loaded)return'';const G=GRATIS&&GRATIS.filter(x=>!gratisNei(x)).map(x=>String(x.id));if(!koInne){koInne=true;koFoer=store.kosett||null;store.kosett={t:Date.now(),g:koFoer?.g||[],d:Object.fromEntries((store.slipp||[]).map(x=>[x.id,x.d]))};dirty=true}
   if(G&&G.some(i=>!store.kosett.g.includes(i))){store.kosett.g=G;dirty=true}if(!koFoer)return'';

@@ -84,10 +84,10 @@ async function ksBytt(f,t,fortsett=()=>true,fra=FILE){
 }
 async function ksNeste(){
   if(ksLeser||!ksFri())return;
-  const st=store,dag=key(Date.now()),disk=st.diskkopi,kan=()=>st===store&&disk===store.diskkopi&&dag===key(Date.now())&&ksFri();
+  const st=store,dag=key(Date.now()),steder=kopiSted().join('\n'),kan=()=>st===store&&steder===kopiSted().join('\n')&&dag===key(Date.now())&&ksFri();
   if(ksRunde?.st!==st||ksRunde.dag!==dag){
     if(store.kopisjekk?.dag>=dag)return;
-    ksRunde={st,dag,kø:[...(disk?['ute:'+disk]:[]),...KOPIER.map(f=>f.slice(1))],start:true};
+    ksRunde={st,dag,kø:[...kopiSted().map(d=>'ute:'+d),...KOPIER.map(f=>f.slice(1))],start:true};
   }
   const r=ksRunde;if(!r.kø.length)return;
   ksLeser=true;
@@ -101,7 +101,7 @@ async function ksNeste(){
       st.kopisjekk={dag,svar:'ukjent'};dirty=true;
       if(!await save()){r.start=true;return}if(!kan())return
     }
-    const n=r.kø.shift(),ute=n.startsWith('ute:');
+    const n=r.kø.shift(),ute=n.startsWith('ute:'),sted=ute?n.slice(4):'';if(ute&&!kopiSted().includes(sted))return;
     let x;
     let avbrutt=false;
     const stopp=setInterval(()=>{if(!avbrutt&&!kan()){avbrutt=true;desk.fs.readFile('kopidom:stopp').catch(()=>{})}},250);
@@ -111,7 +111,7 @@ async function ksNeste(){
     if(svar==='skadet'){
       // Ikke rør historiske filer. En ny timekopi eller dagskopi får dagens tall.
       try{
-        if(ute){await diskKopi(true,kan);if(!kan())return;svar=diskFeil?'feil':'laget'}
+        if(ute){await diskKopi(true,kan,[sted]);if(!kan())return;svar=dkS(sted).feil?'feil':'laget'}
         else{
           const f=DIR+(x.dag===dag&&n!=='data-kopi-vern.json'&&!n.startsWith('data-for-')?'/'+n:KOPIER[0]);
           if(f===DIR+'/'+n){
@@ -120,13 +120,13 @@ async function ksNeste(){
           }else if(!r.ny){await kopier(st,false,undefined,kan);r.ny=!kopiFeil}
           svar=kopiFeil?'feil':'laget'
         }
-      }catch(e){if(!kan())return;if(ute)diskFeil=grunn(e);else kopiFeil=grunn(e);svar='feil'}
+      }catch(e){if(!kan())return;if(ute)dkS(sted).feil=grunn(e);else kopiFeil=grunn(e);svar='feil'}
     }
     if(!kan())return;
     if(svar==='grunnlag')kopiFeil='The current file couldn’t be checked.';
     if(svar==='mer'&&x.mangler){
       const t='An older copy has more recorded days. It has been kept.';
-      if(ute)diskFeil=t;else kopiFeil=t
+      if(ute)dkS(sted).feil=t;else kopiFeil=t
     }
     if(svar!=='ukjent'&&(st.kopisjekk.svar==='ukjent'||ksSvar.indexOf(svar)>ksSvar.indexOf(st.kopisjekk.svar))){st.kopisjekk.svar=svar;dirty=true}
   }finally{ksLeser=false}
