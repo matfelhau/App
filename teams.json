@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:53:30Z",
+ "updated": "2026-12-28T23:55:20Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Checking song starts in Spotify before 0.142.0 goes out",
-   "updated": "2026-12-28T23:51:40Z",
-   "next": "0.143.0 with animations and better song lookup",
-   "version": "0.142.0",
+   "status": "idle",
+   "doing": "0.142.0 is out",
+   "updated": "2026-12-28T23:55:19Z",
    "log": [
+    [
+     "working",
+     "Checking song starts in Spotify before 0.142.0 goes out",
+     "2026-12-28T23:51:40Z"
+    ],
     [
      "working",
      "Putting together the new top of Overview and game pages on Stats",
@@ -55,11 +58,6 @@
      "working",
      "Packing 0.139.0 with calmer pages and Torn reminders",
      "2026-12-28T21:33:43Z"
-    ],
-    [
-     "idle",
-     "0.137.0 is out",
-     "2026-12-28T21:33:39Z"
     ]
    ]
   },
