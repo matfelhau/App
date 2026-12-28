@@ -1,5 +1,36 @@
 [
  {
+  "v": "0.130.0",
+  "d": "2026-12-28T19:30Z",
+  "n": [
+   "Replies on issues and pull requests open one at a time, with the newest first",
+   "MAYA teams in the cloud show a check mark on what’s delivered"
+  ],
+  "r": [
+   "A recording is saved even if MAYA closes right after it stops, or in the middle of it",
+   "Deleting a clip leaves all of it in place if one of its files is in use",
+   "A backup that’s locked for a moment is tried again",
+   "AI shows the newest status when two answers come at the same time",
+   "Issues with a lot of new replies say so when some are missing",
+   "The tabs in All stats fit in a narrow window"
+  ]
+ },
+ {
+  "v": "0.129.0",
+  "d": "2026-12-28T19:10Z",
+  "n": [
+   "All your numbers in one place: games, music, AI, coding and your PC, under Stats"
+  ],
+  "r": [
+   "An AI session shows the way back to its project at the top",
+   "Built this week in AI counts from Monday, the same as Your week",
+   "The share of a genre in Music is of everything you’ve heard, and the rest shows as No genre yet",
+   "Times on the AI cards are no longer cut off",
+   "A clip is marked in the menu when you open it",
+   "League says Days won, so it isn’t mixed up with weeks"
+  ]
+ },
+ {
   "v": "0.128.0",
   "d": "2026-12-28T18:43Z",
   "n": [
