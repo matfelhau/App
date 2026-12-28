@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:46:31Z",
+ "updated": "2026-12-28T17:49:22Z",
  "teams": [
   {
    "id": "development",
@@ -599,11 +599,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Building a tougher year-long test, with power cuts and clock changes",
-   "updated": "2026-12-28T17:20:59Z",
-   "next": "Last check before engine updates are tried on Windows",
+   "status": "waiting",
+   "doing": "Engine updates are built, and wait for a test on Windows",
+   "updated": "2026-12-28T17:49:21Z",
    "log": [
+    [
+     "working",
+     "Building a tougher year-long test, with power cuts and clock changes",
+     "2026-12-28T17:20:59Z"
+    ],
     [
      "waiting",
      "Fifteen fixes and safer backups are built, and wait for a test on Windows",
@@ -648,11 +652,6 @@
      "working",
      "14 fixes are out in 0.114.0. MAYA will remember how long it tracked each day",
      "2026-12-28T11:52:29Z"
-    ],
-    [
-     "working",
-     "Fixing a mistake with recordings you want to keep. Eight fixes are approved",
-     "2026-12-28T10:52:02Z"
     ]
    ]
   },
