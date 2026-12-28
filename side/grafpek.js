@@ -3,7 +3,7 @@
 let gpDag='';
 function gpListe(k){
   const f=uten.size?'v:Spill':'c:Spill',b={a:k,b:k},m=k?mins(k,f):iDag(f),S=dagsS(k).filter(s=>med(s.n,'Spill',f)),L=rank(group(k,k,f,'a')).filter(x=>x[1]>=1),mx=Math.max(1,L[0]?.[1]||1);
-  return hdr(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',m>=1?`${dur(m)}${S.length?` in ${fl(S.length,'session')}`:''}`:'No games this day')+L.slice(0,6).map(([n,q])=>{const O=S.filter(s=>s.n===n),t=O.length?O.length>2?fl(O.length,'session'):O.map(s=>`${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}`).join(', '):'';return line(n,dur(q),q/mx*100,[t],ico(n),spillfarge(n))}).join('');
+  return hdr(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',m>=1?`${dur(m)}${S.length?` in ${fl(S.length,'session')}`:''}`:'No games this day')+L.slice(0,6).map(([n,q])=>{const O=S.filter(s=>s.n===n),t=O.length?O.length>2?fl(O.length,'session'):O.map(s=>`${klok(s.s)} to ${pagar(s)?'now':klokE(s)}`).join(', '):'';return line(n,dur(q),q/mx*100,[t],ico(n),spillfarge(n))}).join('');
 }
 const dagsS=k=>{const a=+dayAt(k),e=+dayAt(k-1);return gameSess().filter(s=>s.s>=a&&s.s<e)};
 const gpBort=()=>{if(!gpDag)return;gpDag='';document.querySelector('.gpd')?.remove();document.querySelector('.gpk0')?.classList.remove('gpk0')};

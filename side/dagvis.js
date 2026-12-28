@@ -27,7 +27,7 @@ function satteDeg(){
   const i=K.find(([a])=>a>=m);if(i)return{t:i[0]};const s=K.at(-1);if(!s||s[1]<=m)return null;return{natt:true,t:nå-s[0]<=864e5&&s[0]>=+dayAt(1)&&nå-s[1]<108e5?s[0]:0};
 }
 // Teksten under Your day. ellers er klokkeslettet å bruke når du satte deg i dag, fra timene som vises.
-function satteDegTekst(ellers){const s=satteDeg();return s?.natt?s.t?`On since ${klok(s.t)} yesterday`:'':`You started around ${ellers(s?.t||0)}`}
+function satteDegTekst(ellers){const s=satteDeg();return s?.natt?s.t?`On since ${klok(s.t)} yesterday`:'':s?`You started at ${klok(s.t)}`:`You started around ${ellers(0)}`}
 /* ---------- Det som skjedde ---------- */
 // Ny ramme, ny rekord og nytt spill, på klokkeslettet økta sluttet eller begynte. Ligger de tett, blir de én prikk.
 const DAGHN=new Map;
@@ -45,9 +45,12 @@ function dagEkstra(k,B,f,Y,P,kl){
   const n=B.length-1,y=m=>100-m/Y*100,K=B.map((q,i)=>[q.px??i/n*100,y(q.py??q.m)]).filter((_,i)=>!B[i].no&&!B[i].kort),hoyde=p=>{const j=K.findIndex(q=>q[0]>=p);if(j<1)return(K[j]||K.at(-1))[1];const[a,b]=[K[j-1],K[j]];return a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0]||1)};let h='';
   const s=dagForm!=='sum'&&!filt&&lengstStrekk(k);if(s){const a=P(kl(s[0])),b=P(kl(s[1]));if(b-a>1)h+=`<svg class="strk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><clipPath id="strkk"><rect x="${a}" y="-10" width="${b-a}" height="120"/></clipPath><g clip-path="url(#strkk)">${toBiter(curve(K),B.some(q=>q.stip)&&'stip')}</g></svg>`}
   h+=dagHendelser(k).map((e,i)=>{const p=P(kl(e.t));return`<button class="hnd" data-hnd="${i}" style="left:${p}%;top:${hoyde(p)}%" aria-label="${esc(e.L.map(x=>`${klok(x[0])}, ${x[1]}`).join('. '))}"></button>`}).join('');
-  if(kjentTime(k)&&!dagForm&&!dagStykke){const siste=k?f+n+1:new Date().getHours()+1,v=dagTil<0?siste:Math.min(dagTil,siste),p=dagTil<0?100:P(v);
-    h+=(dagTil<0?'':`<div class="dht" style="left:${p}%"></div><i class="dhs" style="left:${p}%"></i><span class="naat dhn ${p<8?'v':p>92?'h':''}" style="left:${p}%;top:0">${p2(v%24)}:00</span>`)+`<button class="dhd" role="slider" aria-label="Go back in the day" aria-valuemin="${f+1}" aria-valuemax="${siste}" aria-valuenow="${v}" aria-valuetext="${dagTil<0?'Now':p2(v%24)+':00'}" ${dagTil<0?'data-tip="Drag to go back in the day" ':''}style="left:${p}%">${ic('grip')}</button>`}
   return h;
+}
+// Håndtaket som går tilbake i dagen, fra den første til den siste timen.
+function dagHaandtak(fra,siste,P){
+  const v=dagTil<0?siste:Math.min(dagTil,siste),p=P(v);
+  return(dagTil<0?'':`<div class="dht" style="left:${p}%"></div><i class="dhs" style="left:${p}%"></i><span class="naat dhn ${p<8?'v':p>92?'h':''}" style="left:${p}%;top:0">${p2(v%24)}:00</span>`)+`<button class="dhd" role="slider" aria-label="Go back in the day" aria-valuemin="${fra}" aria-valuemax="${siste}" aria-valuenow="${v}" aria-valuetext="${dagTil<0?'Now':p2(v%24)+':00'}" ${dagTil<0?'data-tip="Drag to go back in the day" ':''}style="left:${p}%">${ic('grip')}</button>`;
 }
 /* ---------- Håndtaket ---------- */
 // Det går time for time. dagTil er klokkeslettet det står på, eller -1 når hele dagen vises.
@@ -56,7 +59,7 @@ const dagNull=()=>{dagTil=-1;dagStykke=null};
 function dagSett(v){const e=document.querySelector('.dhd');if(!e)return;const a=+e.getAttribute('aria-valuemin'),b=+e.getAttribute('aria-valuemax'),ny=v>=b?-1:Math.max(a,v);if(ny===dagTil)return;dagTil=ny;timeV=-1;draw()}
 let dagDrar=false;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.dhd'))return;e.preventDefault();dagDrar=true;tip.hidden=true;document.body.classList.add('dhdra')});
-addEventListener('pointermove',e=>{if(!dagDrar)return;const p=document.querySelector('.dgr #plot'),h=p?.querySelector('.dhd');if(!h)return;const r=p.getBoundingClientRect(),n=p.querySelectorAll('.col').length-1,f=+h.getAttribute('aria-valuemin')-1;dagSett(Math.round((e.clientX-r.left)/r.width*n+.5)+f)});
+addEventListener('pointermove',e=>{if(!dagDrar)return;const p=document.querySelector('.dgr #plot'),h=p?.querySelector('.dhd');if(!h)return;dagSett(Math.round(dagKlokke(p,e.clientX).t))});
 for(const t of['pointerup','pointercancel','blur'])addEventListener(t,()=>{if(!dagDrar)return;dagDrar=false;document.body.classList.remove('dhdra');document.querySelector('.dhd')?.focus({preventScroll:true})});
 document.addEventListener('keydown',e=>{
   if(e.target.classList?.contains('dhd')){const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d||e.key==='Home'||e.key==='End'){e.preventDefault();dagSett(e.key==='Home'?0:e.key==='End'?99:+e.target.getAttribute('aria-valuenow')+d);document.querySelector('.dhd')?.focus({preventScroll:true});return}}

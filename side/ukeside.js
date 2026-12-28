@@ -10,8 +10,8 @@ function ukeTall(u,k0,k1,nå,S){
   if(handler().some(h=>h[0]<+dayAt(k1-1))){const K=kurser(),a=verdiDag(K,k0+1),b=verdiDag(K,k1),d=Math.round(b-a);R.push(['trending-up','gr','Game Market',(d>0?'+':d<0?'−':'')+nf(Math.abs(d)),'',`${nf(b)} coins in total`])}
   const Vtur=veVei().V,mus=k=>Vtur.findLast(q=>q.k<k)?.m||0,m0=mus(u),m1=mus(pluss(u,7));
   if(m1>m0){const a=reise(m0),b=reise(m1),ny=b.tur>a.tur||b.i>a.i;R.push(['map-pin','li','World',ned0((m1-m0)/10)+' km','',ny&&(b.i||b.tur>a.tur)?`You passed ${b.P[b.i][0]}`:nå?`${opp0(b.igjen)} km to ${b.neste}`:`On the way to ${b.neste}`])}
-  if(store.fantasy&&Array.isArray(store.fantasy.hist)){const f=fantasy(),P=x=>x===f.uke&&f.lag.length?fSum(bibliotek(),f.lag,x):f.hist.find(h=>h.u===x)?.p??null,p=P(u),v=nå?null:P(pluss(u,-7)),K=(nå?f.lag:f.hist.find(h=>h.u===u)?.L)?.[0];
-    if(p!==null)R.push(['trophy','or','Fantasy',fl(p,'point'),'',v!==null?p===v?'Same as the week before':`${nf(Math.abs(p-v))} ${p>v?'more':'fewer'} than the week before`:`${esc(vis(K))} ${nå?'is':'was'} captain`])}
+  if(!utfSkjult('fantasy')&&store.fantasy&&Array.isArray(store.fantasy.hist)){const f=fantasy(),P=x=>x===f.uke&&f.lag.length?fSum(bibliotek(),f.lag,x):f.hist.find(h=>h.u===x)?.p??null,p=P(u),v=nå?null:P(pluss(u,-7)),K=(nå?f.lag:f.hist.find(h=>h.u===u)?.L)?.[0];
+    if(p!==null)R.push(['trophy','or','Fantasy',fl(p,'point'),'',v!==null?p===v?'Same as the week before':`${nf(Math.abs(p-v))} ${p>v?'more':'fewer'} than the week before`:K?`${esc(vis(K))} ${nå?'is':'was'} captain`:''])}
   const L=S.reduce((m,x)=>!m||x.m>m.m?x:m,null),D=Array.from({length:n},(_,i)=>mins(k0-i,'c:Spill')).filter(m=>m>=1).length;
   return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on those days`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
 }
@@ -30,7 +30,7 @@ function ukMål(d,B,H,top){
 // Øktene bak en dag i uka, ved siden av søylen.
 function ukeDag(k){
   const a=+from(k),b=+from(pluss(k,1)),del=x=>x.m*(Math.min(b,x.e)-Math.max(a,x.s))/Math.max(1,x.e-x.s),S=gameSess().filter(x=>x.e>a&&x.s<b&&del(x)>=1);
-  return`<div class="kal ukp" role="dialog" aria-label="Sessions that day"><div class="t"><b>${fmt(a,{weekday:'long',day:'numeric',month:'long'})}</b><b>${dur(mins(dagerSiden(k),'c:Spill'))}</b></div><div class="ukq">${S.map(x=>`<div>${ico(x.n)}<div><b class="el">${esc(vis(x.n))}</b><span class="m">${klok(x.s)}–${klok(x.e)}</span></div><b>${dur(del(x))}</b></div>`).join('')||'<p class="m">Only short stops that day.</p>'}</div><button class="bt" data-do="ukokt" data-id="${k}">Open in Sessions</button></div>`;
+  return`<div class="kal ukp" role="dialog" aria-label="Sessions that day"><div class="t"><b>${fmt(a,{weekday:'long',day:'numeric',month:'long'})}</b><b>${dur(mins(dagerSiden(k),'c:Spill'))}</b></div><div class="ukq">${S.map(x=>`<div>${ico(x.n)}<div><b class="el">${esc(vis(x.n))}</b><span class="m">${klok(x.s)}–${klokE(x)}</span></div><b>${dur(del(x))}</b></div>`).join('')||'<p class="m">Only short stops that day.</p>'}</div><button class="bt" data-do="ukokt" data-id="${k}">Open in Sessions</button></div>`;
 }
 // Alle ukene som er målt, med timene.
 function ukeVelger(første,denne){

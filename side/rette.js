@@ -47,8 +47,8 @@ function angreSlett(){
   const y=store.sess.find(y=>y.n===x.n&&y.s>=x.e-1e3&&y.s-x.e<GAP&&!y.d);if(y){store.sess.splice(store.sess.indexOf(y),1);if(Array.isArray(x.b))x.b=[...x.b,[x.e,y.s],...(y.b||[])];x.e=y.e;x.m+=y.m;if(!x.k&&y.k)x.k=y.k;if(y.mu)x.mu=[...(x.mu||[]),...y.mu].slice(0,MOOKT*2)}
   store.sess.push(x);store.sess.sort((a,b)=>a.s-b.s);save();
 }
-const tidFelt=x=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(visX(x))} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}–${klok(x.e)}</button>`;
-const slettKnapp=x=>`<button class="slb" data-do="slett" data-id="${mid(x)}" aria-label="Delete ${esc(vis(x.n))}, ${dur(x.m)}" title="Delete">${ic('trash-2')}</button>`;
+const tidFelt=x=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(visX(x))} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}–${klokE(x)}</button>`;
+const slettKnapp=x=>`<button class="slb" data-do="slett" data-id="${mid(x)}" aria-label="Delete ${esc(visX(x))}, ${dur(x.m)}" title="Delete">${ic('trash-2')}</button>`;
 const slettRad=k=>slettet?.k===k?`<div class="ok sld" role="status"><span class="el">${esc(slettet.x.n)}, ${dur(slettet.x.m)}, deleted</span><button class="bt" data-do="slettangre">${ic('undo-2')}Undo</button></div>`:'';
 const rettAv=()=>{const id=rettV;rettV='';draw();[...document.querySelectorAll('[data-do=rett]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})};
 const RETTDO={

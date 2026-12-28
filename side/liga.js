@@ -71,7 +71,7 @@ const ligaHvem=g=>lgTab?ligaInfo(g,lgTab.T,lgTab.uke,ligaDuell(lgTab.T,lgTab.hva
 function ligaOkter(g){
   if(lgApp)return Array.from({length:lgDag||7},(_,i)=>pluss(lgTab.uke,i)).filter(k=>store.days[k]?.a?.[g]>=1).reverse().map(k=>`<div class="ttr"><span class="el">${fmt(from(k),{weekday:'long'})}</span><b>${dur(store.days[k].a[g])}</b></div>`).join('')||'<p class="m">Not used this week.</p>';
   const u=lgTab?.uke;if(!u)return'';const a=+from(u),b=+from(pluss(u,lgDag||7)),O=store.sess.filter(x=>x.n===g&&x.s>=a&&x.s<b&&x.m>=1).reverse(),R=O.slice(0,7);
-  return(R.map(x=>`<div class="ttr tto"><span>${fmt(x.s,{weekday:'long'})}</span><span class="m">${klok(x.s)} to ${pagar(x)?'now':klok(x.e)}</span><b>${dur(x.m)}</b></div>`).join('')+(O.length>7?`<p class="m">And ${fl(O.length-7,'more session','more sessions')}</p>`:''))||'<p class="m">No sessions this week.</p>';
+  return(R.map(x=>`<div class="ttr tto"><span>${fmt(x.s,{weekday:'long'})}</span><span class="m">${klok(x.s)} to ${pagar(x)?'now':klokE(x)}</span><b>${dur(x.m)}</b></div>`).join('')+(O.length>7?`<p class="m">And ${fl(O.length-7,'more session','more sessions')}</p>`:''))||'<p class="m">No sessions this week.</p>';
 }
 // Timene dag for dag i uka som vises, lagt sammen.
 function ligaDager(l,T0){

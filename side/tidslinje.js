@@ -31,7 +31,7 @@ function tidslinje(){
   const a=Math.min(pc,forst[0].R[0][0]);if(b-a<6e5)return'';
   const S=[5,10,15,30,60,120].find(s=>(b-a)/6e4/s<=6)||120,X=t=>+((t-a)/(b-a)*100).toFixed(2),T=[];for(let t=new Date(a).setMinutes(0,0,0);t<=b;t+=S*6e4)if(t>=a)T.push(t);
   // Så brede blokker viser navnet og tiden selv. De smalere sier det ved peking.
-  const bred=(s,e)=>(X(e)-X(s))/100*Math.max(200,$('view').clientWidth-330),mel=(s,e)=>`${klok(s)} to ${b-e<9e4?'now':klok(e)}`;
+  const bred=(s,e)=>(X(e)-X(s))/100*Math.max(200,$('view').clientWidth-330),mel=(s,e)=>`${klok(s)} to ${b-e<9e4?'now':klokE({s,e})}`;
   const linjer=T.map(t=>`<s style="left:${X(t)}%"></s>`).join(''),rad=(i,n,u,p,v)=>`<div class="tlrad">${i}<div><b>${n}</b><small>${u}</small></div><p>${linjer}${p}</p><b>${v}</b></div>`;
   const ai=forst.map(({v,R,n,m})=>rad(ayLogo(v),v==='c'?'Claude Code':'Codex',fl(n,'session'),R.map(([s,e,W],j)=>`<i class="tlai" style="left:${X(s)}%;width:${(X(e)-X(s)).toFixed(2)}%" data-tip="${esc([...W].slice(0,3).join(', '))}\n${mel(s,e)}\t${dur((e-s)/6e4)}"></i><span class="tltid" style="left:${X(e)}%;width:${((R[j+1]?X(R[j+1][0]):100)-X(e)).toFixed(2)}%"><u></u><em>${dur((e-s)/6e4)}</em></span>`).join(''),dur(m))).join('');
   const P=tlSamle(tlPc(pc,b),pc,b),alle=new Set(P.flatMap(x=>[...x.P.keys()])),du=P.map(x=>{const n=tlMest(x),R=rank(x.P),t=(x.e-x.s)/6e4,synes=bred(x.s,x.e)>150;return`<i class="tlpc" style="left:${X(x.s)}%;width:${(X(x.e)-X(x.s)).toFixed(2)}%;--q:${dgFarge(n)}" data-tip="${esc(synes?'':vis(n)+'\n')}${mel(x.s,x.e)}${synes?'':`\t${dur(t)}`}${R.length>1?R.slice(0,4).map(([n,m])=>`\n${esc(vis(n))}\t${dur(m)}`).join(''):''}${R.length>4?`\nand ${R.length-4} more`:''}"><u></u>${ico(n)}<span>${esc(vis(n))}<em>${dur(t)}</em></span></i>`}).join('');
