@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency: { group: 'doegn-${{ github.sha }}' }
 # main er utgaven som er ute, og ny er en commit på grenen, uten sider som ikke er ute ennå. Måleverktøyet er det samme for begge.
-env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67, NY: 55b12fd3eaec7bb04b84b6daf9ef3e800fc7e381 }
+env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67, NY: cbcc7f780c11f89fc10bfb5898fccb74f27d459e }
 jobs:
   timer:
     strategy: { fail-fast: false, matrix: { utgave: [ny] } }

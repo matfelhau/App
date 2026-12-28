@@ -1,6 +1,6 @@
 # MAYA i flere timer paa ekte Windows: lukket til ikonet ved klokka, med et liksom-spill foran. Maaler prosessor og minne for hver prosess.
 # Spillet er foran i 50 av 60 minutter. Musa flyttes litt, saa Windows ikke regner brukeren som borte. Bruk: doegn.ps1 -Timer 4 -Navn main
-# Kjoeres av .github/workflows/doegn.yml. Hvilken utgave som maales, staar der.
+# Kjoeres av .github/workflows/doegn.yml. Hvilke utgaver som maales, staar der.
 param([double]$Timer=4,[string]$Navn='main')
 $ErrorActionPreference='Stop'
 $mappe="$env:LOCALAPPDATA\Programs\alt-mulig"; $exe="$mappe\Alt mulig.exe"; $D="$env:LOCALAPPDATA\AltMulig"
