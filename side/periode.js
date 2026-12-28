@@ -33,9 +33,9 @@ function huskPeri(){try{if(!peri)localStorage.setItem('altmulig-periode',per);el
 function velgPeri(p,n){zoom=null;haAar='';haV=null;peri=p;if(!p&&n!==undefined)per=n;huskPeri();perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
 const pilKnapp=(gjør,d,t,av)=>`<button class="kpl" data-do="${gjør}" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
 // Rutene i en måned. av sier om dagen ikke kan velges, og trykt om den er valgt.
-function kalRuter(ym,gjør,av,klasse){
+function kalRuter(ym,gjør,av,klasse,mer=()=>''){
   const[y,m]=ym.split('-'),s=new Date(+y,m-1,1),n=new Date(+y,+m,0).getDate();
-  return`<div class="kag">${WD.map(d=>`<span>${d.slice(0,2)}</span>`).join('')}${'<i></i>'.repeat((s.getDay()+6)%7)}${Array.from({length:n},(_,i)=>{const k=`${ym}-${p2(i+1)}`,c=klasse(k);return`<button data-do="${gjør}" data-id="${k}" class="${c}" ${av(k)?'disabled':''} aria-pressed="${/\bvd\b/.test(c)}" aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}">${i+1}</button>`}).join('')}</div>`;
+  return`<div class="kag">${WD.map(d=>`<span>${d.slice(0,2)}</span>`).join('')}${'<i></i>'.repeat((s.getDay()+6)%7)}${Array.from({length:n},(_,i)=>{const k=`${ym}-${p2(i+1)}`,c=klasse(k);return`<button data-do="${gjør}" data-id="${k}" class="${c}" ${av(k)?'disabled':''} ${mer(k)} aria-pressed="${/\bvd\b/.test(c)}" aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}">${i+1}</button>`}).join('')}</div>`;
 }
 // På Games: ukene, og nederst det som regnes fra noe som skjedde, med datoen til høyre.
 function perSiden(){
@@ -77,16 +77,16 @@ function lesDato(t){
   if(y&&y<100)y+=2000;const nå=new Date(),lag=å=>{const D=new Date(å,m-1,d);return m>0&&D.getMonth()===m-1&&D.getDate()===d?key(D):''};if(y)return lag(y);
   for(let i=0;i<9;i++){const k=lag(nå.getFullYear()-i);if(k&&k<=key(nå))return k}return'';
 }
-const datoOkter=k=>gameSess().filter(x=>key(x.s)===k),datoSvar=t=>{if(!t.trim())return'';const k=lesDato(t);if(!k)return'For example 14 Nov';const L=datoOkter(k);return L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))}`:'No sessions that day'};
+const datoOkter=k=>gameSess().filter(x=>key(x.s)===k),datoSvar=t=>{if(!t.trim())return'';const T=doTreff(t);if(T.length)return fl(doDager(T),'day');const k=lesDato(t);if(!k)return'For example 14 Nov';const L=datoOkter(k);return L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))}`:'No sessions that day'};
 function datoKal(){
-  const S=new Set(gameSess().map(x=>key(x.s))),F=[...S].sort(),nå=key(Date.now()).slice(0,7),v=lesDato(datoQ);
-  return`<div class="kat"><b>${fmt(from(datoM+'-01'),{month:'long',year:'numeric'})}</b>${pilKnapp('datobla',-1,'Month before',datoM<=(F[0]||nå).slice(0,7))}${pilKnapp('datobla',1,'Month after',datoM>=nå)}</div>${kalRuter(datoM,'datogaa',k=>!S.has(k),k=>k===v?'vd':'')}`;
+  const T=doTreff(datoQ);if(T.length)return doVis(T);const S=new Set(gameSess().map(x=>key(x.s))),F=[...S].sort(),nå=key(Date.now()).slice(0,7),v=lesDato(datoQ);
+  return`<div class="kat"><b>${fmt(from(datoM+'-01'),{month:'long',year:'numeric'})}</b>${pilKnapp('datobla',-1,'Month before',datoM<=(F[0]||nå).slice(0,7))}${pilKnapp('datobla',1,'Month after',datoM>=nå)}</div>${kalRuter(datoM,'datogaa',k=>!S.has(k),k=>k===v?'vd':'',doFarger(datoM))}`;
 }
 const datoKnapp=()=>`<span class="kalw gdw"><button class="bt" data-do="datoapne" aria-expanded="${!!datoM}">${ic('calendar')}Go to date</button>${datoM?`<div class="kal gdk" role="dialog" aria-label="Go to a date"><div class="gdf"><input class="in" id="gdato" value="${esc(datoQ)}" placeholder="14 Nov" aria-label="Date" autocomplete="off" maxlength="30"><span class="m" id="gsvar" aria-live="polite">${datoSvar(datoQ)}</span></div><div id="gkal">${datoKal()}</div></div>`:''}</span>`;
 const datoGaa=k=>{if(!datoOkter(k).length)return;datoM='';datoQ='';UDO.ukokt(k);if(page==='okter')draw()};
-const DATODO={datoapne:()=>{datoM=datoM?'':key(Date.now()).slice(0,7);datoQ='';draw();$('gdato')?.focus()},datobla:d=>{datoM=mndFlytt(datoM,+d);$('gkal').innerHTML=datoKal();document.querySelector(`#gkal .kpl[data-id="${d}"]:enabled`)?.focus({preventScroll:true})},datogaa:datoGaa};
-document.addEventListener('input',e=>{if(e.target.id==='gdato'){datoQ=e.target.value;const k=lesDato(datoQ);if(k&&k<=key(Date.now()))datoM=k.slice(0,7);$('gsvar').textContent=datoSvar(datoQ);$('gkal').innerHTML=datoKal()}});
-document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const k=lesDato(datoQ);if(k)datoGaa(k)}});
+const DATODO={datoapne:()=>{doListe=null;datoM=datoM?'':key(Date.now()).slice(0,7);datoQ='';draw();$('gdato')?.focus()},datobla:d=>{datoM=mndFlytt(datoM,+d);$('gkal').innerHTML=datoKal();document.querySelector(`#gkal .kpl[data-id="${d}"]:enabled`)?.focus({preventScroll:true})},datogaa:datoGaa};
+document.addEventListener('input',e=>{if(e.target.id==='gdato'){tip.hidden=true;datoQ=e.target.value;const k=lesDato(datoQ);if(k&&k<=key(Date.now()))datoM=k.slice(0,7);$('gsvar').textContent=datoSvar(datoQ);$('gkal').innerHTML=datoKal()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const T=doTreff(datoQ),k=T.length?doDager(T)===1?T[0][0]:'':lesDato(datoQ);if(k)datoGaa(k);else document.querySelector('.dol button')?.focus()}});
 addEventListener('resize',()=>plasserKal());
 // Menyene i overskriften holder seg inne på siden, uansett hvor knappen står.
 function plasserKal(){for(const e of document.querySelectorAll('.pem,.gdk,.gpk')){e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}
