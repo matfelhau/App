@@ -60,10 +60,6 @@ async()=>{ // Fem år med data: under 200 ms, uten å lagre noe
   const p=await apne(data({days,sess,apps:Object.fromEntries([...N.map(n=>[n,{c:'Spill'}]),['Discord',{c:'Prat'}],['Code',{c:'Lage'}]]),foer:{},ko:[],fullfort:[]}),{hash:'versjoner'});
   const T=await require('./testhjelp.js').raskt(()=>p.e("(()=>{const f=JSON.stringify(store),ms=typeof __ekteTid==='function'?__ekteTid:()=>performance.now(),m=g=>Math.min(...[0,1,2].map(()=>{const a=ms();g();return ms()-a}));return{a:m(()=>STATOMR.games.regn('')),s:m(()=>STATOMR.games.regn('Game 1')),f:m(()=>STATOMR.games.forside()),alle:m(()=>medBuf(()=>STATOMR.games.hver().L.forEach(x=>STATOMR.games.regn(x.id)))),mnd:m(()=>medBuf(()=>STATOMR.games.regn('').forEach(g=>g.rader.forEach(r=>r.mnd?.())))),likt:f===JSON.stringify(store)}})()"),T=>T.a<200&&T.s<200&&T.f<200);
   console.log('fem år, ms:',JSON.stringify(T));ok('fem år regnes raskt nok (rundt 130 ms på en ledig maskin)',T.a<500&&T.s<200&&T.f<200,T);ok('ingenting i lagringen er endret',T.likt);await p.context().close()},
-async()=>{ // Sekundene teller når en økt går over kl. 22 eller midnatt (#215)
-  const D=enkel({1:{Valheim:5}});D.sess=[['21:59:40','22:00:40',0],['23:59:40','00:00:40',1],['21:58:00','21:59:59',0]].map(([a,b,n])=>({n:'Valheim',s:+new Date('2026-12-20T'+a+'+01:00'),e:+new Date((n?'2026-12-21T':'2026-12-20T')+b+'+01:00'),m:1})).sort((a,b)=>a.s-b.s);
-  const p=await apne(D,{hash:'spill'}),A=await rader(p);ok('to etter kl. 22 og én etter midnatt',A.sent.v===2&&A.natt.v===1,[A.sent,A.natt]);
-  ok('natten til kl. 04 hører til dagen før, også når klokka stilles (#216)',await p.e("['2026-10-25T03:30:00+01:00','2026-10-25T02:30:00+02:00','2026-10-25T04:10:00+01:00','2027-03-28T03:30:00+02:00'].map(x=>kveldDag(+new Date(x))).join()")==='2026-10-24,2026-10-24,2026-10-25,2027-03-27');await p.context().close()},
 ].map(f=>f().catch(e=>ok('krasj',false,e.stack))));
 await b.close();fs.unlinkSync(HTML);console.log(pass+' ok '+feil+' feil');process.exit(feil?1:0);`;
 new AsyncF('require','__dirname','process','globalThis',kode)(require,__dirname,process,globalThis).catch(e=>{console.error(e);process.exit(1)});

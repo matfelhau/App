@@ -82,10 +82,7 @@ function startKommando(e){
 }
 // Spill uten butikk startes med snarveien fra startmenyen, når den finnes.
 // Snarveien kan ha et litt annet navn enn spillet. Da kjennes den igjen på at den peker inn i mappen til spillet.
-const egetNavn=n=>likt(n).replace(/ii$/,'2');
-// Startmenyen slås opp én gang per spill, så navnene i den regnes ut bare når den er ny.
-let stNavnM=null;const stOpp=()=>{if(stNavnM?.L===start&&stNavnM.n===start.length)return stNavnM.M;const M=new Map;for(const a of start){const l=egetNavn(a.n);if(l&&!M.has(l))M.set(l,a)}stNavnM={L:start,n:start.length,M};return M};
-const fraStart=(n,e)=>{const l=egetNavn(n);return l&&((n==='Minecraft'?start.find(a=>egetNavn(a.n)===l||/^minecraft launcher$/i.test(a.n)):stOpp().get(l))||e?.d&&start.find(a=>a.id.toLowerCase().startsWith(e.d.toLowerCase()+'\\')&&!HJELP.test(a.n.toLowerCase())))};
+const egetNavn=n=>likt(n).replace(/ii$/,'2'),fraStart=(n,e)=>{const l=egetNavn(n);return l&&(start.find(a=>egetNavn(a.n)===l||n==='Minecraft'&&/^minecraft launcher$/i.test(a.n))||e?.d&&start.find(a=>a.id.toLowerCase().startsWith(e.d.toLowerCase()+'\\')&&!HJELP.test(a.n.toLowerCase())))};
 // Spill med egen installasjon, uten Steam, Epic, HoYoPlay eller Xbox: [{n: navn, d: mappen, p: programfilen, eller tom}]. Måleskriptet ser bare etter filene som viser at mappen er et spill laget med Unity eller Unreal, og åpner dem aldri.
 let EGNE=[];
 function egneSett(L,R=[]){

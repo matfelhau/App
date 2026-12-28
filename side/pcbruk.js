@@ -6,7 +6,7 @@ const PBMIN=10;
 // Når kvelden før tok slutt, i sekunder etter midnatt. 0 når den var over før midnatt. Samme regel som pcSpenn: et opphold på tre timer skiller to kvelder.
 function pbNatt(k){
   const m=+from(k),til=+from(pluss(k,1)),K=[];for(const[a,b]of(store.pc||[]).filter(x=>Array.isArray(x)&&x[1]>=x[0]&&x[1]>m-1728e5&&x[0]<til).sort((x,y)=>x[0]-y[0])){const s=K.at(-1);if(s&&a-s[1]<108e5)s[1]=Math.max(s[1],b);else K.push([a,b])}
-  return Math.max(0,...K.filter(([a,b])=>b>m&&kveldDag(a)<k).map(([,b])=>(Math.min(til,b)-m)/1e3+1));
+  return Math.max(0,...K.filter(([a,b])=>b>m&&key(new Date(a).getHours()<4?a-144e5:a)<k).map(([,b])=>(Math.min(til,b)-m)/1e3+1));
 }
 // Regner ut dagen fra de nøyaktige tidene. Et stykke som går over midnatt, er én gang, og teller på dagen det begynte.
 function pbRegn(k){
