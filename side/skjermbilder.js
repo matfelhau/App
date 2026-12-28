@@ -39,12 +39,13 @@ async function sbKjenn(){
   for(const[h,o]of R){
     let i='';for(const id of str.get(o.b)||[]){
       if(id===o.i)SBN.set(id,h);
-      const k=await sbNokkel(id);if(store!==st)return;
-      if(k===h){SBR.set(id,h);i=id===o.i?id:i||id}
+      if(await sbNokkel(id)===h){SBR.set(id,h);i=id===o.i?id:i||id}
     }
     // Finnes ikke bildet, ligger det stille i 30 dager før det glemmes.
     if(i?o.i!==i||o.s:!o.s||naa-o.s>=30*864e5)rett.push([h,o,i])
   }
+  // Er alt slettet imens, skrives ingenting. Bildene er likevel kjent igjen, så de skjulte forblir skjult.
+  if(store!==st)return;
   // Bruk dagens navn, hjerte og skjuling, også om de ble endret underveis.
   let ny;
   for(const[h,o,i]of rett){

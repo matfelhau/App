@@ -66,7 +66,7 @@ const laValgInn=V=>{try{for(const k in V||{})if(laValgOk(k,V[k]))localStorage.se
 /* ---------- Tallene fra opptakene ligger i egne filer hos programmet ---------- */
 // Lagre bestillingen sammen med slettingen. En eldre utgave lar feltet stå.
 // Bare den uttrykkelige verdien «alt» kan slette alle tall fra opptak.
-const laFeil='The numbers read from your recordings weren’t deleted. Try again in a moment.';
+const laFeil='The numbers read from your recordings weren’t deleted yet. MAYA keeps trying.';
 let laRunde=0,laKo=Promise.resolve();
 const laVenter=n=>store.lestVenter==='alt'||!!store.lestVenter?.some(x=>likt(x)===likt(n||''));
 function laBestill(N){

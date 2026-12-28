@@ -24,7 +24,7 @@ const fil='~/AppData/Local/AltMulig/app/data.json';
         fri(h);const antall=await jobb;await saving;
         const bilde=JSON.parse(__F[FILE]).bild[h];desk.fs.readFile=r;
         if(valg==='angre'){undone();await save()}
-        return {bilde,sagt,antall,etter:JSON.parse(__F[FILE]).bild[h]}
+        return {bilde,sagt,antall,kjent:SBR.get(id)===h,etter:JSON.parse(__F[FILE]).bild[h]}
       }
     }
     const html=les(__dirname+'/index.html').replaceAll("location.protocol==='app:'","location.protocol=='http:'").replace('</script></body>',()=>'\n('+hjelp+')();</script></body>');
@@ -33,7 +33,7 @@ const fil='~/AppData/Local/AltMulig/app/data.json';
     await p.clock.install({time:new Date('2026-12-26T18:00:00+01:00')});await p.goto(adr);await p.clock.runFor(2000);
     const kjør=(k,v)=>p.evaluate(a=>kjør(a),[k,v]);
     for(const k of [true,false]){
-      const r=await kjør(k,'slett');a.deepEqual(r.bilde,{i:'a'.repeat(16),b:123,h:1});a.equal(r.sagt,false);if(!k)a.equal(r.antall,0);
+      const r=await kjør(k,'slett');a.deepEqual(r.bilde,{i:'a'.repeat(16),b:123,h:1});a.equal(r.sagt,false);if(k)a.equal(r.kjent,true,'et skjult bilde må fortsatt kjennes igjen');if(!k)a.equal(r.antall,0);
       const x=await kjør(k,'låst');a.equal(x.bilde.h,1);if(k)a.equal(x.bilde.i,'b'.repeat(16));else a.equal(x.bilde.n,'Etter')
     }
     const x=await kjør(true,'samtidig');a.deepEqual(x.bilde,{i:'b'.repeat(16),n:'Nytt',f:1,h:1,b:123});
