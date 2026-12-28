@@ -26,7 +26,7 @@ function aiMangler(L){
 const aiKnapp=o=>own?`<button class="bt ikon aimr" data-do="aimer" data-id="${o.id}" aria-haspopup="menu" aria-label="More for this session" title="More for this session">${ic('ellipsis')}</button>`:'';
 function aiMeny(id){
   const o=aiAlleOkter().find(o=>o.id===id);if(!o)return;const W=aiW(o.w),st=(store.aistille||[]).includes(o.w||''),opp=aiNaa(o),r=document.querySelector(`[data-do=aimer][data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
-  meny([['message-circle',opp?'Open this session':'Continue this session',()=>acApne(id)],['plus',o.w?`New session in ${W}`:'New session here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],
+  meny([['message-circle',opp?'Open this session':'Continue this session',()=>acApne(id)],['plus',o.w?`New session in ${W}`:'New session here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],...aiPauseValg(id),
     ...(o.w!==null&&vValg('ai').m?[null,[st?'bell':'bell-off',st?`Notifications from ${W}`:`No notifications from ${W}`,()=>AIFDO.aistille(o.w||'')]]:[])],(r?.right??innerWidth)-250,(r?.bottom??80)+6);
 }
 /* ---------- Beskjeden når en økt har stoppet ---------- */
@@ -43,7 +43,7 @@ function aiSjekk(nå=Date.now()){
   const L=Array.isArray(store.aistopp)?store.aistopp:[],igjen=L.filter(s=>!ais.some(x=>x.a+x.id===s.id&&x.t>s.t));let N=[];for(const[k,t]of aiSagt)if(nå-t>AIFERSK)aiSagt.delete(k);
   for(const x of ais){
     const id=x.a+x.id,q=nå-x.t,nr=id+x.t;if(hviler||q<AISTOPPET||q>AIFERSK||aiSagt.has(nr)||auHar(id)||L.some(s=>s.id===id&&s.t===x.t)||x.t<(store.fra||0))continue;const m=aiSiste(id,x.t);aiSagt.set(nr,x.t);
-    if(m<AIMINST||(store.aistille||[]).includes(aiS(x.w||'')))continue;N.push({id,w:aiS(x.w||''),t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
+    if(m<AIMINST||aiStille(id,x.t)||(store.aistille||[]).includes(aiS(x.w||'')))continue;N.push({id,w:aiS(x.w||''),t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
   if(N.length)store.varselMinne={...store.varselMinne,ai:Object.fromEntries(aiSagt)};
   if(!N.length){if(igjen.length<L.length)aiRad(igjen);return}
   // En rad du har lest, begynner på nytt. Ellers samles øktene i den samme raden.
