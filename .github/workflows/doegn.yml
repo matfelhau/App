@@ -1,0 +1,50 @@
+name: Hva MAYA koster over tid
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['program/doegn.ps1', 'program/skriptkost.js', '.github/workflows/doegn.yml']
+permissions:
+  contents: read
+concurrency: { group: 'doegn-${{ github.sha }}' }
+# main er utgaven som er ute, og ny er det som ligger på grenen. Måleverktøyet er det samme for begge.
+env: { MAIN: 887228807018175c52f6a37b3394a580e79c4a67 }
+jobs:
+  deler:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Hver del av måleskriptet, main og grenen etter hverandre på samme maskin
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/gammel"; git archive "$MAIN" side/maling.js | tar -x -C "$RUNNER_TEMP/gammel"; mkdir -p "$RUNNER_TEMP/gammel/program"; cp program/skriptkost.js "$RUNNER_TEMP/gammel/program/"
+          node program/liksomlogger.js
+          node "$RUNNER_TEMP/gammel/program/skriptkost.js"
+          cmp -s side/maling.js "$RUNNER_TEMP/gammel/side/maling.js" || node program/skriptkost.js
+  timer:
+    strategy: { fail-fast: false, matrix: { utgave: [main] } }
+    runs-on: windows-latest
+    timeout-minutes: 330
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Velg utgave, og pakk den med en nøkkel som bare finnes i denne kjøringen
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/maal"; cp doegn.ps1 doegn-les.js liksomlogger.js ytelse-data.js "$RUNNER_TEMP/maal/"
+          if [ ${{ matrix.utgave }} = main ]; then git checkout -q -f "$MAIN"; fi; cp "$RUNNER_TEMP/maal/"* .; git log --oneline -1
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          npm ci && npx electron-builder --win dir --publish never
+      - name: Mål i fire timer
+        shell: powershell
+        run: ./doegn.ps1 -Timer 4 -Navn ${{ matrix.utgave }}
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: 'maalt-${{ matrix.utgave }}', path: program/maalt-*.csv, if-no-files-found: ignore }
