@@ -13,7 +13,8 @@ const env=h=>({...process.env,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:h
 const start=async h=>{const a=await _electron.launch({executablePath:EXE,args:['--no-sandbox',MAIN],env:env(h),timeout:6e4}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1',{timeout:6e4});return{a,p,pid:a.process().pid}};
 const drep=async pid=>{try{win32?execFileSync('taskkill',['/F','/T','/PID',String(pid)],{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}await vent(1200)};
 const V=h=>les(h.f)?.days?.['2026-01-01']?.a?.Valheim,spilt=h=>(les(h.f)?.sess||[]).filter(x=>x.n===N).reduce((s,x)=>s+x.m,0),spillet=()=>win32?spawn(__dirname+'/liksomspill.exe',[],{stdio:'ignore'}):{kill(){}};
-const fil=(p,hva,...a)=>p.evaluate(([h,a])=>claude.use('desktop').then(d=>d.fs[h](...a)).then(()=>'ok',e=>e.message),[hva,a]);
+// Meldingen nederst står bare noen sekunder.
+const melding=async p=>{const t=await p.evaluate(()=>document.getElementById('msg').textContent);return/Couldn’t save/.test(t)&&t};
 const T={
   async drap(){
     // Hele appen, drept på et tilfeldig sted mens den starter, retter opp, tar kopier og lagrer.
@@ -37,12 +38,12 @@ const T={
     // Bare filene ved siden av er låst ved start, og slippes etterpå
     slipp=await laas([h.A+'\\prestasjoner.json',h.A+'\\verdener.json']);s=await start(h);await vent(3e4);await slipp();await vent(75e3);ok('de små filene låst ved start: tallene i dem står',les(h.A+'/prestasjoner.json')?.sumt===7&&les(h.A+'/verdener.json')?.t===5,[les(h.A+'/prestasjoner.json'),les(h.A+'/verdener.json')]);
     // Låst mens et spill måles
-    const g=spillet();ok('spillet måles',await til(()=>spilt(h)>.3,15e4),spilt(h));const før=spilt(h);slipp=await laas([h.f]);await vent(13e4);const m=await s.p.evaluate(()=>document.body.innerText);await slipp();ok('låst i to minutter: appen sier fra',/weren’t saved|Couldn’t save|locked/.test(m),m.slice(0,200));
+    const g=spillet();ok('spillet måles',await til(()=>spilt(h)>.3,15e4),spilt(h));const før=spilt(h);slipp=await laas([h.f]);const t0=Date.now(),m=await til(()=>melding(s.p),13e4);await vent(13e4-(Date.now()-t0));await slipp();ok('låst i to minutter: appen sier fra',m);console.log('     melding: '+m);
     ok('og tiden fra da filen var låst, kommer med',await til(()=>spilt(h)>før+1.8,15e4),[før,spilt(h)]);ok('resten av tallene er der',V(h)===90);g.kill();await drep(s.pid)},
   async full(){if(!win32)return console.log('hopp full: data-test.js prøver det på Linux');
     const v=path.join(os.tmpdir(),'trygg.vhdx'),dp=t=>{const f=path.join(os.tmpdir(),'dp.txt');fs.writeFileSync(f,t);return execFileSync('diskpart',['/s',f],{encoding:'utf8'})};dp(`create vdisk file="${v}" maximum=400 type=expandable\nselect vdisk file="${v}"\nattach vdisk\ncreate partition primary\nformat fs=ntfs quick\nassign letter=T\n`);
-    try{const h=hjem({},'T:\\hjem'),g=spillet(),s=await start(h);ok('spillet måles',await til(()=>spilt(h)>.3,15e4),spilt(h));const før=spilt(h);let i=0;const fyll=()=>{for(const n of[5e7,5e6,5e5,5e4,4096,512])for(;;)try{fs.writeFileSync('T:\\fyll'+i++,Buffer.alloc(n))}catch{break}};fyll();await vent(5e4);fyll();await vent(5e4);
-      const m=await s.p.evaluate(()=>document.body.innerText);ok('full disk: appen sier fra',/weren’t saved|Couldn’t save|full/.test(m),m.slice(0,200));ok('full disk: siste hele utgave ligger der',V(h)===90&&spilt(h)>=før,[V(h),spilt(h)]);await drep(s.pid);
+    try{const h=hjem({},'T:\\hjem'),g=spillet(),s=await start(h);ok('spillet måles',await til(()=>spilt(h)>.3,15e4),spilt(h));const før=spilt(h);let i=0;const fyll=()=>{for(const n of[5e7,5e6,5e5,5e4,4096,512])for(;;)try{fs.writeFileSync('T:\\fyll'+i++,Buffer.alloc(n))}catch{break}};fyll();const m=await til(async()=>{fyll();return melding(s.p)},15e4);
+      ok('full disk: appen sier fra',m);console.log('     melding: '+m);ok('full disk: siste hele utgave ligger der',V(h)===90&&spilt(h)>=før,[V(h),spilt(h)]);await drep(s.pid);
       const s2=await start(h).catch(e=>({e}));ok('full disk: MAYA starter',!s2.e,String(s2.e));await vent(5e3);ok('full disk: tallene er der etter en omstart',V(h)===90&&spilt(h)>=før);for(const f of fs.readdirSync('T:\\'))if(f.startsWith('fyll'))fs.rmSync('T:\\'+f);
       const n=spilt(h);ok('plass igjen: måler og lagrer videre',await til(()=>spilt(h)>n+.5,18e4),[n,spilt(h)]);g.kill();if(s2.pid)await drep(s2.pid)}finally{await vent(2e3);try{dp(`select vdisk file="${v}"\ndetach vdisk\n`)}catch(e){console.log('     '+e.message)}}},
   async to(){

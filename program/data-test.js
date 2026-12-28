@@ -9,7 +9,7 @@ const les=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null
 const hjem=(n,filer,H=path.join(ROT,n))=>{const A=path.join(H,'AppData/Local/AltMulig/app');fs.mkdirSync(A,{recursive:true});fs.writeFileSync(H+'/ps.sh',PS,{mode:0o755});for(const[k,v]of Object.entries(filer))fs.writeFileSync(path.join(A,k),v);return{H,A,P:path.join(A,'../program')}};
 const start=async h=>{const a=await _electron.launch({executablePath:'node_modules/electron/dist/electron',args:['--no-sandbox','src/main.js'],env:{...process.env,ALTMULIG_HOME:h.H,ALTMULIG_PS:h.H+'/ps.sh',ALTMULIG_URL:'http://127.0.0.1:9/x'},timeout:40000}),p=await a.firstWindow();
   const s={a,p,feil:[]};p.on('pageerror',e=>s.feil.push(e.message));await p.waitForSelector('h1',{timeout:30000});await wait(6000);s.msg=(await p.textContent('#msg').catch(()=>''))||'';s.tekst=await p.evaluate(()=>document.body.innerText);return s};
-const stopp=async s=>{const pid=s.a.process().pid;try{process.kill(pid,'SIGKILL')}catch{}await wait(1500)};
+const stopp=async s=>{const pid=s.a.process().pid;try{process.platform==='win32'?execSync(`taskkill /F /T /PID ${pid}`,{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}await wait(1500)};
 const T={
   async vanlig(){const h=hjem('vanlig',{'data.json':JSON.stringify(DATA())}),s=await start(h);ok('vanlig fil: data med og kopi laget',valheim(h.A+'/data.json')===90&&valheim(h.A+'/data-kopi.json')===90,s.msg);await stopp(s)}
 };
