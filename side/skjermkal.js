@@ -9,10 +9,11 @@ function sbkAlt(){
   sbkKv=new Map;oqLes();const SK=skjulteNavn(),m=sbSpill&&medNavn(sbSpill),n=m&&likt(vis(m.m||m.n)),O=sbSok.toLowerCase().split(/\s+/).filter(Boolean),med=(navn,t='')=>!SK.has(likt(navn))&&!SK.has(likt(vis(navn)))&&(!n||likt(vis(navn))===n||likt(navn)===likt(sbSpill))&&O.every(o=>`${vis(navn)} ${t}`.toLowerCase().includes(o));
   return{P:SBV,K:(OQL||[]).filter(x=>med(x.n,x.navn)),S:gameSess().filter(x=>med(x.n))};
 }
-const sbkMnd=(A=sbkAlt())=>[...new Set([...A.P.map(x=>sbkHvilken(x.t)),...A.K.map(x=>sbkHvilken(x.s)),...A.S.map(x=>sbkHvilken(x.s))].map(k=>k.slice(0,7)))].sort();
+// Bare den første natten i måneden kan høre til måneden før, så resten trenger ikke slås opp.
+const sbkMnd=(A=sbkAlt())=>{const M=new Set,inn=t=>{const d=new Date(t);M.add((d.getDate()===1&&d.getHours()<5?sbkHvilken(t):key(t)).slice(0,7))};for(const x of A.P)inn(x.t);for(const x of A.K)inn(x.s);for(const x of A.S)inn(x.s);return[...M].sort()};
 // Alt fra én måned: {dag: {P: bilder, K: klipp, S: økter}}.
 function sbkDager(m,A){
-  const D=new Map,inn=(f,x,t)=>{const k=sbkHvilken(t);if(!k.startsWith(m))return;let d=D.get(k);if(!d)D.set(k,d={P:[],K:[],S:[]});d[f].push(x)};
+  const fra=+from(m+'-01'),til=+from(mndFlytt(m,1)+'-01')+5*36e5,D=new Map,inn=(f,x,t)=>{if(t<fra||t>til)return;const k=sbkHvilken(t);if(!k.startsWith(m))return;let d=D.get(k);if(!d)D.set(k,d={P:[],K:[],S:[]});d[f].push(x)};
   for(const x of A.P)inn('P',x,x.t);for(const x of A.K)inn('K',x,x.s);for(const x of A.S)inn('S',x,x.s);return D;
 }
 // Er måneden tom, for eksempel fordi du valgte et annet spill, vises den nærmeste før den.
