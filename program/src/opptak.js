@@ -186,10 +186,37 @@ module.exports=d=>{
   // Det som ligger på en disk som er koblet fra, røres ikke og regnes ikke med. Lar en økt seg ikke slette, blir den stående i listen, og ingen andre slettes i stedet for den.
   const paaDisk=async x=>await finnes(path.parse(x.f).root||'/')&&await finnes(path.dirname(path.dirname(x.f))),slettFil=(x,f)=>P.rm(f,{force:true,maxRetries:3}).then(()=>paaDisk(x),e=>{logg(`can’t delete ${path.basename(f)}: ${e.code||e.message}`);return false});
   // Én rydding om gangen. Gikk to samtidig, etter et klipp og etter en lesing, telte de samme økten hver for seg, og en for mye ble slettet.
-  let rydder=Promise.resolve();const rydd=()=>{const p=rydder.then(rydd1);rydder=p.catch(()=>{});return p};
+  let ryddes=null,rydder=Promise.resolve();const rydd=()=>{const p=rydder.then(rydd1);rydder=p.catch(()=>{});return p};
   async function rydd1(){const maks=(V.plass||100)*GB;await sjekkListe();const H=[],D=new Map;for(const x of lesListe()){const m=path.dirname(path.dirname(x.f));if(!D.has(m))D.set(m,await paaDisk(x));if(D.get(m))H.push(x)}let sum=H.reduce((a,x)=>a+x.b,0);const O=H.filter(x=>x.type==='okt'&&!x.hold).sort((a,b)=>a.s-b.s);O.pop();
-    for(const x of O){if(sum<=maks)break;if(x.hold)continue;sum-=x.b;if(!lesListe().includes(x)||d.venter?.(x))continue;let kam=0;if(x.k){try{kam=(await P.stat(x.k)).size}catch{}if(!await slettFil(x,x.k))continue;for(const k of['k','ka','ks','kb','kp'])delete x[k];x.b=Math.max(0,x.b-kam)}
-      if(!await slettFil(x,x.f)){skrivListe();continue}logg(`deleted a session from ${new Date(x.s).toISOString().slice(0,10)}, more than ${V.plass} GB`);await borte(path.join(BILDER,x.id+'.jpg'));liste=liste.filter(y=>y!==x);skrivListe();ryddet++}}
+    for(const valgt of O){
+      if(sum<=maks)break;
+      // Behold plassen i regnestykket ved avbrudd. Ingen nyere økt skal slettes i stedet.
+      sum-=valgt.b;
+      const hent=()=>lesListe().find(x=>x.id===valgt.id&&x.f===valgt.f&&x.type==='okt');
+      const fri=x=>x&&!x.hold&&!d.venter?.(x);
+      let x=hent();if(!fri(x))continue;
+      const kamera=x.k;let kam=0;
+      if(kamera){
+        try{kam=(await P.stat(kamera)).size}catch{}
+        x=hent();if(!fri(x)||x.k!==kamera)continue;
+      }
+      // Fra første sletting til listen er lagret, kan vi ikke lenger love å beholde filene.
+      ryddes=x.id;
+      try{
+        if(kamera){
+          if(!await slettFil(x,kamera))continue;
+          x=hent();if(!x||x.k!==kamera)continue;
+          for(const k of ['k','ka','ks','kb','kp'])delete x[k];
+          x.b=Math.max(0,x.b-kam);
+          if(!fri(x)){skrivListe();continue}
+        }
+        if(!await slettFil(x,x.f)){skrivListe();continue}
+        logg(`deleted a session from ${new Date(x.s).toISOString().slice(0,10)}, more than ${V.plass} GB`);
+        await borte(path.join(BILDER,x.id+'.jpg'));
+        x=hent();if(x){liste=liste.filter(y=>y!==x);skrivListe();ryddet++}
+      }finally{ryddes=null}
+    }
+  }
   // En fil som er flyttet eller slettet utenfor MAYA, går ut av listen. Er hele disken borte, blir den stående.
   // Bare når Windows sier at filen ikke finnes. Andre feil kan gå over, som når en annen app holder på den.
   const borteNaa=f=>P.access(f).then(()=>false,e=>e.code==='ENOENT');
@@ -244,7 +271,7 @@ module.exports=d=>{
     const nå=lesListe(),ider=new Set(nå.map(x=>x.id)),filer=new Set(nå.map(x=>x.f)),klar=[];
     for(const x of nye)if(!ider.has(x.id)&&!filer.has(x.f)){klar.push(x);ider.add(x.id);filer.add(x.f)}
     if(klar.length){skrivListe(nå.concat(klar).sort((a,b)=>a.s-b.s));status()}return klar.length};
-  const endreRad=(id,endre)=>{const x=finn(id),y={...x};endre(y);skrivListe(liste.map(r=>r===x?y:r));status();return true};
+  const endreRad=(id,endre)=>{if(ryddes===id)throw Error('This recording is being deleted.');const x=finn(id),y={...x};endre(y);skrivListe(liste.map(r=>r===x?y:r));status();return true};
   const SKRIV={'opptakhent:':hentInn,'opptakvalg:':valg,'opptakspill:':t=>{const x=t?JSON.parse(t):null;if(x&&!(typeof x.n==='string'&&x.n.length<200&&/^[^\\/\t\r\n]{1,100}$/.test(x.exe)))throw Error('EINVAL: game');if(x)x.sang=erSang(x.sang)?x.sang:undefined;spill(x);return true},'opptaksang:':sanger,'opptakklipp:':()=>{if(!klipp())throw Error('INGENTING');return true},'opptakokt:':t=>{if(!okt(t==='1'))throw Error('INGENTING');return true},'opptakslett:':slett,'opptakrester:':resterGjor,'opptakskjermbilde:':()=>{if(!bilde())throw Error('INGENTING');return true},'opptakhold:':t=>{const[id,v]=t.split('|');return endreRad(id,x=>{if(v==='1')x.hold=1;else delete x.hold})},'opptaknavn:':t=>{const i=t.indexOf('|');return endreRad(t.slice(0,i),x=>{x.navn=t.slice(i+1).replace(/\s+/g,' ').trim().slice(0,80)})},'opptaksnitt:':utsnitt,'opptakdel:':dele,'opptakvis:':t=>{if(t)d.vis(finn(t).f);else{fs.mkdirSync(utmappe(),{recursive:true});d.apne(utmappe())}return true}};
   // sovner sier fra akkurat når PC-en sovner, så økten slutter på sekundet.
   return{LES,SKRIV,fil,status,liste:lesListe,kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=Date.now()},opptatt:()=>!!S||bygger+slutter>0,
