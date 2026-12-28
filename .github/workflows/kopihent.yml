@@ -10,7 +10,6 @@ permissions:
 concurrency: { group: kopihent, cancel-in-progress: true }
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { gang: [1, 2, 3] } }
     runs-on: windows-latest
     timeout-minutes: 15
     defaults: { run: { working-directory: program } }
