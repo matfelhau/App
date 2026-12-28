@@ -45,13 +45,13 @@ function simuler(navn,valg,plan=()=>1){
   dager.sort((a,b)=>a-b);const pst=n=>Math.round(100*n/startet)+'%';
   console.log('| '+[navn,pst(samme),pst(dager.length),dager[dager.length>>1]].join(' | ')+' |');
 }
-console.log('| Mønster | Samme uke | Til slutt | Median, mandag = 1 |\n|---|---|---|---|');
-simuler('Tre timer',{});
-simuler('To dager i snitt',{fri:5/7,min:400});
-simuler('En time',{min:60,ko:20});
-simuler('Sju timer',{min:420});
-simuler('Halv uke annenhver gang',{},u=>u%2?.5:1);
-simuler('Borte hver fjerde uke',{},u=>u%4===3?0:1);
-simuler('Nesten bare koding',{min:15,ko:240});
-simuler('5 % mindre per uke',{},u=>u<0?1:.95**u);
-simuler('Dobbelt etter uke 8',{},u=>u>8?2:1);
+console.log('| Pattern | Same week | Eventually | Median, Monday = 1 |\n|---|---|---|---|');
+simuler('Three hours',{});
+simuler('Two days on average',{fri:5/7,min:400});
+simuler('One hour',{min:60,ko:20});
+simuler('Seven hours',{min:420});
+simuler('Half every other week',{},u=>u%2?.5:1);
+simuler('Away every fourth week',{},u=>u%4===3?0:1);
+simuler('Almost only coding',{min:15,ko:240});
+simuler('5% less each week',{},u=>u<0?1:.95**u);
+simuler('Double after week 8',{},u=>u>8?2:1);
