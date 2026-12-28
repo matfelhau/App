@@ -54,7 +54,7 @@ const iDagAi=k=>{const d=aiDag(k);return d?.akt?aiMin(loggSlaaI(Object.values(d.
 /* ---------- Én økt ---------- */
 const aiMill=n=>n>=1e6?`${(n/1e6).toFixed(1)} million`:nf(Math.round(n));
 function aiOktSide(id){
-  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);if(!r)return[w||'No folder',AINAA&&!aiHenter?'The log of this session is gone':'',`<a class="bt" href="#ai">${ic('arrow-left')}All sessions</a>`,`<section>${AINAA&&!aiHenter?tomSide('terminal','Can’t show this session','Claude Code and Codex delete their logs after about a month.'):'<div class="empty" aria-busy="true" aria-label="The session"></div>'}</section>`];
+  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);if(!r)return[w||'No folder',AINAA&&!aiHenter?'The log of this session is gone':'','',`<section>${AINAA&&!aiHenter?tomSide('terminal','Can’t show this session','Claude Code and Codex delete their logs after about a month.'):'<div class="empty" aria-busy="true" aria-label="The session"></div>'}</section>`];
   const k=aiKol(r),m=aiJobbet(id),A=[...r.A].sort((a,b)=>a.s-b.s),still=m===null?null:Math.max(0,(r.e-r.s)/6e4-m),fra=r.s,til=Math.max(k==='jobb'?Date.now():r.e,fra+1),X=t=>Math.max(0,Math.min(100,(t-fra)/(til-fra)*100)),bånd=(a,b,f)=>`<div class="aibb" style="--f:${f}"><i style="left:${X(a)}%;width:max(4px,${X(b)-X(a)}%)"></i></div>`;
   const j=A.filter(a=>a.st==='jobber').length,f=A.filter(a=>a.st==='ferdig').length;
   return[aiTitR(r),`${aiNavn(w)}, ${aiProg(id)}, started ${aiNaarT(r.s)}`,`<button class="bt" data-do="aiapne" data-id="${id}">${ic('folder-open')}Open folder</button>${aiKnapp2(r,k).replace(' liten','').replace('class="bt"','class="bt bk"')}`,
@@ -87,7 +87,7 @@ function aiProSaker(v){
 const AIPDEL=[aiProOkter,aiProSaker];
 function aiProSide(v){
   const s=aiSisteOkt(v.O),r=AINAA?.L.find(x=>x.id===s.id),uke=aiProsjekter(6,0,aiOkter(6,0)).find(p=>p.w===v.w)?.m||0;if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}
-  return`<section class="aiph" style="--f:${aiFarge(v.w)}"><button class="bt ikon" data-do="aipros" data-id="${esc(v.w)}" aria-label="All projects" title="All projects">${ic('arrow-left')}</button><i class="aim">${ic(v.w?'folder':'terminal')}</i><div><h2 class="el">${aiNavn(v.w)}</h2><p>${v.m?`${dur(v.m)} in `:''}${fl(v.O.length,'session')}${uke>=1&&uke<(v.m||0)-1?`, ${dur(uke)} the last 7 days`:''}</p></div><button class="bt" data-do="aiapne" data-id="${s.id}">${ic('folder-open')}Open folder</button><button class="bt" data-do="ainy" data-id="${s.id}">${ic('plus')}New session</button>${aiKnapp2(r||s,r?aiKol(r):'tur').replace(' liten','').replace('class="bt"','class="bt bk"')}</section>`+AIPDEL.map(f=>f(v)).join('');
+  return`<section class="aiph" style="--f:${aiFarge(v.w)}"><i class="aim">${ic(v.w?'folder':'terminal')}</i><div><h2 class="el">${aiNavn(v.w)}</h2><p>${v.m?`${dur(v.m)} in `:''}${fl(v.O.length,'session')}${uke>=1&&uke<(v.m||0)-1?`, ${dur(uke)} the last 7 days`:''}</p></div><button class="bt" data-do="aiapne" data-id="${s.id}">${ic('folder-open')}Open folder</button><button class="bt" data-do="ainy" data-id="${s.id}">${ic('plus')}New session</button>${aiKnapp2(r||s,r?aiKol(r):'tur').replace(' liten','').replace('class="bt"','class="bt bk"')}</section>`+AIPDEL.map(f=>f(v)).join('');
 }
 /* ---------- Tiden ---------- */
 // Hvor lenge én, to og tre eller flere økter jobbet samtidig, i sekunder.

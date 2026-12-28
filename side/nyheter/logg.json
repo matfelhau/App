@@ -7,6 +7,8 @@
    "Point at a game and see its picture, the last 7 days and your hours, the same way everywhere",
    "The four numbers on Overview are always the same four boxes. Press the pencil on one to choose what it shows, also Days in a row, Longest session today and Games in total",
    "The AI menu lists your sessions by project, with a dot for the ones that work or wait for you",
+   "The top bar is calmer: the arrow says where it takes you, and search is in the middle. Alt and the arrow keys, or the side buttons on your mouse, go back and forward",
+   "While Claude Code or Codex works, Overview shows both of you on one timeline, with the names and the time in the blocks",
    "Every page has the same top: the title, the tabs next to it and the buttons on the right, always the same height",
    "Funds: pick from all your games, search, add a whole group such as All gacha, choose the name yourself, and change it later",
    "The other players in Game Market trade all day, each in their own way. If you never buy anything, you fall behind",
@@ -30,8 +32,8 @@
    "The search window grows with its content, and no text on a button is cut",
    "The lines through the names in Arcade are gone",
    "“Add a game” is no longer a choice in its own list",
-   "The Codex card is gone from the timeline on Overview",
-   "The line under Your games stays on one line, so the list never moves when you filter"
+   "The line under Your games stays on one line, so the list never moves when you filter",
+   "The big Codex card on Overview is gone"
   ]
  },
  {
