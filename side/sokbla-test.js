@@ -1,6 +1,6 @@
 // Måneder å bla i, og de siste spørsmålene i søket. Kjør etter build.py: node side/sokbla-test.js [mappe for bilder]
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+`
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const DAG=864e5,NAA=+new Date('2026-12-26T17:00:00Z'),nk=k=>new Date(NAA-k*DAG).toISOString().slice(0,10),okt=(n,k,m)=>({n,s:NAA-k*DAG-m*6e4-36e5,e:NAA-k*DAG-36e5,m}),mappe=process.argv[2];
 const days={},sess=[];for(let k=0;k<120;k++){const a={};if(k%2===0){a.Valheim=60+k;sess.push(okt('Valheim',k,60+k))}if(k>40&&k%10===0){a['Hades II']=120;sess.push(okt('Hades II',k,120))}days[nk(k)]=dg(a)}sess.reverse();
 const ta=async(p,n)=>{if(mappe){await p.clock.runFor(300);await p.screenshot({path:mappe+'/'+n+'.png'})}},sok=async(p,q)=>{await p.click('#q');await p.fill('#q',q);await p.clock.runFor(100);return p.textContent('#hits')},T=p=>p.textContent('#hits'),lukk=async p=>{await p.keyboard.press('Escape');await p.clock.runFor(100)};
