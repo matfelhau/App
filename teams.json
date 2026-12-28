@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:21:20Z",
+ "updated": "2026-12-28T17:22:20Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "0.123.0 is out, now keeping Spotify in the background",
-   "updated": "2026-12-28T16:59:03Z",
+   "status": "idle",
+   "doing": "0.123.0 is out",
+   "updated": "2026-12-28T17:22:19Z",
    "log": [
+    [
+     "working",
+     "0.123.0 is out, now keeping Spotify in the background",
+     "2026-12-28T16:59:03Z"
+    ],
     [
      "working",
      "0.122.0 is out. Checking 0.123.0, and making Spotify stay in the background",
@@ -53,11 +58,6 @@
      "working",
      "0.117.0 is out. Collecting 0.118.0.",
      "2026-12-28T13:39:03Z"
-    ],
-    [
-     "working",
-     "0.116.0 is out. Preparing 0.117.0.",
-     "2026-12-28T12:58:35Z"
     ]
    ]
   },
