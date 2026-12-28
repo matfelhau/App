@@ -67,4 +67,6 @@ $pw=ConvertTo-SecureString ([guid]::NewGuid().ToString()+'aA!') -AsPlainText -Fo
 Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File $T\sti.ps1" -Credential (New-Object PSCredential 'vanlig',$pw) -WorkingDirectory $T
 for($n=0;$n -lt 30 -and -not (Test-Path "$T\sti.txt");$n++){ Start-Sleep 1 }; Start-Sleep 1
 $sti="$(Get-Content "$T\sti.txt" -Raw -ErrorAction SilentlyContinue)" -replace '\s+',' '; Ok 'sti til spill som kjorer som administrator' ($sti -match 'vanlig=\[\] ny=\[C:\\altmulig-test\\GenshinImpact\.exe\]') $sti; Stop-Process $g
+# Ikonet foelger utgaven: snarveien paa skrivebordet viser filen MAYA har lagt i datamappen.
+$ikon=(New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\MAYA.lnk").IconLocation; Ok 'snarveien har ikonet til utgaven' ($ikon -match 'maya-[0-9a-f]{8}\.ico' -and (Test-Path ($ikon -replace ',-?\d+$',''))) $ikon
 if($feil){exit 1}
