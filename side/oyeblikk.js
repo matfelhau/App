@@ -8,7 +8,7 @@ function oyUtbytte(){
   const sist=store.mynt?.sett?.u||'',R=handler().filter(h=>utbRad(h)&&h[4].slice(1)>sist),G=new Map;for(const h of R){const x=G.get(h[1])||{g:h[1],n:0,c:0};x.n+=h[2];x.c+=h[5]??h[3];G.set(h[1],x)}
   const uker=new Set(R.map(h=>h[4])).size;return{uker,siste:R.reduce((m,h)=>h[4].slice(1)>m?h[4].slice(1):m,''),L:[...G.values()].sort((a,b)=>b.c-a.c),sum:add([...G.values()].map(x=>x.c))};
 }
-const oyKlar=()=>loaded&&!demo&&store.mynt&&page==='challenges'&&fane==='market'&&!document.hidden&&!playing()&&!$('dlg').open&&!document.querySelector('dialog[open]')&&!fnRed&&!inRed&&!autoUt&&!selgUt&&!$('smeny');
+const oyKlar=()=>loaded&&!demo&&store.mynt&&page==='challenges'&&fane==='market'&&!document.hidden&&!playing()&&!$('dlg').open&&!document.querySelector('dialog[open]')&&!fnRed&&!inRed&&!$('smeny');
 let oyVent=false;
 function oySjekk(){
   oyVent=false;if(!oyKlar())return;const s=store.mynt.sett,n=cnNiva(kurser());
