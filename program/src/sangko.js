@@ -160,8 +160,8 @@ module.exports=d=>{
   const igjen=async f=>{try{return await f()}catch(e){vakt();await pust(T.takt);vakt();return f()}};
   const labs=q=>igjen(()=>nettJson('labs.api.listenbrainz.org','/recording-search/json?'+new URLSearchParams({query:q}),d.ADRESSE)).then(R=>(Array.isArray(R)?R:[]).filter(Boolean).map(x=>({id:x.recording_mbid,t:x.recording_name,a:x.artist_credit_name,al:x.release_name})));
   const kjente=async(hva,I)=>{I=[...new Set(I)].filter(i=>MBID.test(i)).slice(0,250);if(!I.length)return new Map;const R=await igjen(()=>nettJson(LB,'/1/popularity/'+hva,d.ADRESSE,{[hva+'_mbids']:I}));return new Map((Array.isArray(R)?R:[]).map(x=>[x?.[hva+'_mbid'],+x?.total_listen_count||0]))};
-  // MusicBrainz sier ofte «prøv igjen om et sekund». Når du venter på svaret, gjøres det, og ikke med stadig lengre pauser.
-  const mbNaa=async(vei,til)=>{for(;;){vakt();try{return await nettJson('musicbrainz.org','/ws/2/'+vei,d.ADRESSE)}catch(e){if(e.kode!==503||Date.now()+T.takt>til)throw e;await pust(T.takt*1.1)}}};
+  // MusicBrainz sier ofte «prøv igjen om et sekund». Når du venter på svaret, gjøres det, men alle kallene deler plassene med resten av MAYA, så det aldri blir mer enn ett i sekundet.
+  const mbNaa=async(vei,til)=>{for(;;){vakt();if(!await d.mbPlass(til))throw Error('NETT: sein');vakt();try{return await nettJson('musicbrainz.org','/ws/2/'+vei,d.ADRESSE)}catch(e){if(e.kode!==503)throw e}}};
   // De mest kjente sangene til en artist.
   async function topp(id){
     const r=await igjen(()=>nettJson(LB,`/1/lb-radio/artist/${id}?mode=easy&max_similar_artists=0&max_recordings_per_artist=300&pop_begin=0&pop_end=100`,d.ADRESSE)),L=Object.values(r||{}).flat().filter(x=>MBID.test(x?.recording_mbid)).map(x=>[x.recording_mbid,+x.total_listen_count||0]).sort((a,b)=>b[1]-a[1]).slice(0,45);if(!L.length)return[];vakt();
