@@ -15,7 +15,7 @@ b=await chromium.launch();const rent=p=>p.locator('#view').innerText().then(t=>t
 const taster=async(p,s,t)=>{await p.fill('#alsok',t);await p.vent(s||50)};
 await Promise.all([
 async()=>{ // Med ekte tall for Games
-  const p=await apne(data(),{hash:'stats'}),F=await p.e("({t:dur(alsForside('games').v),n:document.querySelectorAll('.alst a').length})");ok('oversikten viser Games',await p.locator('.als-games .alsn').count()===1&&F.n>0,F);await bilde(p,'alle');
+  const p=await apne(data(),{hash:'stats'});await p.e('VIST.clear();draw();0');const F=await p.e("({t:dur(alsForside('games').v),n:document.querySelectorAll('.alst a').length})");ok('oversikten viser Games',await p.locator('.als-games .alsn').count()===1&&F.n>0,F);ok('bildene av spillene kan fylles inn',await p.e("alsForside('games').topp.every(x=>VIST.has(medNavn(x.n).id))"));await bilde(p,'alle');
   await p.locator('.als-games .alsh').click();await p.vent(200);ok('overskriften går til området',await p.e('location.hash')==='#stats/games'&&await p.locator('.fnr [aria-pressed=true]').innerText()==='Games');
   await p.locator('.alsj',{hasText:'Valheim'}).click();await p.vent(200);ok('ett spill har egne tall',await p.e('location.hash')==='#stats/games/Valheim'&&await p.locator('.alsvn h2').innerText()==='Valheim');await bilde(p,'spill');
   await p.e("store.skjulte=['Valheim'];draw();0");await p.vent(100);ok('et skjult spill nevnes ikke',!/Valheim/.test(await p.locator('#main').innerText()),await rent(p));
@@ -31,7 +31,7 @@ async()=>{ // Rader, lister og måneder
   ok('tolv måneder, og toppen er merket',M.length===12&&M.filter(m=>m[0]==='topp').length===1&&/September 2026\\t999/.test(M[8][1])&&M[8][0]==='topp',M);ok('en måned uten måling er ikke null',/Not measured/.test(M[7][1])&&M[7][2]===0&&M[7][0]==='uten',M[7]);await bilde(p,'maaned');
   await p.locator('[data-do=alsbla][data-id="1"]').click();await p.vent(100);ok('du kan gå tilbake',/January 2025 to December 2025/.test(await rent(p))&&await p.locator('[data-do=alsbla][data-id="1"]').isDisabled());ok('et målt null er null',/April 2025\\t0/.test(await p.locator('.alss>div').nth(3).getAttribute('data-tip')));
   await p.locator('button.alsd').click();await p.vent(100);ok('et trykk til lukker',await p.locator('.alsa').count()===0);
-  ok('listen er kort først',await p.locator('.alsli>*').count()===10);await p.locator('[data-do=alsalle]').click();await p.vent(100);ok('og viser alt etter et trykk',await p.locator('.alsli>*').count()===30);ok('navn er tekst',/Tune <0>/.test(await rent(p)));
+  ok('listen er kort først',await p.locator('.alsli>*').count()===10);await p.locator('[data-do=alsalle]').click();await p.vent(100);ok('og viser alt etter et trykk',await p.locator('.alsli>*').count()===30);ok('og kan kortes igjen',/Show fewer/.test(await rent(p)));ok('navn er tekst',/Tune <0>/.test(await rent(p)));
   await p.locator('[data-do=alsgr][data-id=song]').click();await p.vent(900);await p.e('alsRull();0');ok('gruppen du går til, er merket',await p.locator('.alsv [aria-current=true]').innerText()==='Songs');
   await p.e("location.hash='stats';0");await p.vent(200);ok('et område som feiler, tar ikke med seg resten',/8,214 songs/.test(await rent(p))&&/<b>Lantern<\\/b>/.test(await rent(p)),await rent(p));ok('ingen feil',!p.feil.length,p.feil);
 },
@@ -48,6 +48,7 @@ async()=>{ // Søket finner tallene for ett spill, litt etter litt
 },
 async()=>{ // Ingen data, og små vinduer
   const p=await apne(data({days:{},sess:[],foer:{},ko:[],fullfort:[],serier:{}}),{hash:'stats'});ok('en tom side sier det',/No numbers yet/.test(await rent(p)),await rent(p));ok('uten søk når det ikke er noe å finne',!await p.locator('#alsok').count());await p.context().close();
+  const d=await apne(data({days:{[dag(0)]:{a:{Valheim:60},h:Array(24).fill(0),ai:[]}},sess:[{n:'Valheim',s:kl(0,'12:00'),e:kl(0,'13:00'),m:60}]}),{hash:'stats'}),br=await d.evaluate(()=>{const r=document.querySelector('.alsdd i').getBoundingClientRect();return{width:r.width}});ok('én dag er ikke én stor kloss',br.width<=64,br);await d.context().close();
   const q=await apne(data(),{hash:'stats/games'});for(const w of[1440,1000,700,420]){await q.setViewportSize({width:w,height:900});await q.vent(100);for(const h of['stats','stats/games']){await q.e("location.hash='"+h+"';0");await q.vent(200);const K=await q.evaluate(()=>[document.documentElement.scrollWidth>innerWidth,...[...document.querySelectorAll('.alsd>.el,.alsn,.alshd h2,.alsd b,.alsu')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.innerText)]);ok(h+' ved '+w+': ingenting er kuttet',!K[0]&&K.length===1,K);await bilde(q,h.replace('/','-')+w)}}ok('ingen feil',!q.feil.length,q.feil);
 },
 async()=>{ // Fem år med data

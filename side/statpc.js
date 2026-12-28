@@ -39,7 +39,7 @@ function spTid(B){
 function spRekke(B){
   const D=B.filter(x=>x.m>=1),i=spIDag(),ut=[];let r=0,sist='';for(const{k}of D){let q=sist&&pluss(sist,1);while(q&&q<k&&pausedag(-until(q)))q=pluss(q,1);r=q===k?r+1:1;sist=k;ut.push([k,r])}
   let slutt=ut.at(-1)?.[0];if(slutt){slutt=pluss(slutt,1);while(slutt<i&&pausedag(-until(slutt)))slutt=pluss(slutt,1)}
-  const b=spBest(ut),gaar=b&&b[0]===ut.at(-1)[0]&&slutt>=i;return spRekord('rekke','Days in a row','dager',ut,{uke:undefined,naar:b&&!gaar?{k:b[0],slutt:true}:undefined,sok:'streak record'});
+  const b=spBest(ut),gaar=b&&b[0]===ut.at(-1)[0]&&slutt>=i;return spRekord('rekke','Days in a row','tall',ut,{uke:undefined,naar:b&&!gaar?{k:b[0],slutt:true}:b?.[1]>1?{tekst:'Still going'}:undefined,sok:'streak record'});
 }
 function spVaner(B){
   const S=[],E=[],nå=Date.now();for(const{k}of B){const s=pcSpenn(-until(k));if(!s||s[1]-s[0]>=864e5)continue;S.push([k,pdKlokke(-until(k),s[0])*60]);if(nå-s[1]>=GAP)E.push([k,pdKlokke(-until(k),s[1])*60])}
