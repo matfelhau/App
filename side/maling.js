@@ -118,18 +118,24 @@ while($true){ $i++;
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>maalForan(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
-    ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
+  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
+    ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>maalSpill(m),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
     ()=>{if((dirty||litenFinnes&&litenFrist(Date.now()))&&Math.abs(Date.now()-lastSave)>55e3)save('minutt')},()=>roMaling());
 }
-// spillVakt melder bare endringer. Bekreft også en første måling uten spill.
-// En pause eller en annen melding enn forgrunnsvinduet er ingen slik bekreftelse.
-let spillSjekket=false;
-function maalForan(m){
-  seen(m);
-  if(spillSjekket||!own||!loaded||demo||store.off||pauset||!m.n)return;
-  if(!playing()&&!spillerSendt)skall('spiller','');
-  spillSjekket=true
+// Et tomt svar slipper motoren til. Vent på både forgrunn og vindusliste,
+// også når siden starter på nytt mens spillet ligger bak et annet vindu.
+let spillSjekket=false,spillForan=false,spillVinduer=false,spillBak=false;
+function maalSpill(m){
+  if(!own||!loaded||demo||pauset)return;
+  if(store.off){
+    if(!spillSjekket||spillerSendt){spillerSendt='';skall('spiller','')}
+    spillSjekket=true;spillForan=spillVinduer=spillBak=false;return
+  }
+  if(m.k==='t'&&m.n)spillForan=true;
+  if(m.k==='f')spillVinduer=true;
+  if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=synlige().some(spillApent);
+  if(!spillSjekket&&!playing()&&(!spillForan||!spillVinduer))return;
+  spillVakt(spillBak,!spillSjekket);spillSjekket=true
 }
 // Hvert steg for seg: en feil ett sted skal aldri hindre at resten måles og lagres. Den første feilen meldes når alle er ferdige.
 function hverFor(...F){let feil;for(const f of F)try{f()}catch(e){feil??=e}if(feil)throw feil}
@@ -157,7 +163,7 @@ async function run(){
   if(child||starting)return;starting=true;
   try{
     if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
-    if(!loaded){await load();hentAuto();hentDisk();settTast();oqStart()}pauseSkall();if(store.off)setTimeout(hentStart,2e3);
+    if(!loaded){await load();hentAuto();hentDisk();settTast();oqStart()}pauseSkall();if(store.off){maalSpill({});setTimeout(hentStart,2e3)}
     if(!store.off){
       await friSkriv(true);await nsSkriv(true);await moSkriv(true);
       const c=child=desk.childProcess.spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS]);let buf='',err='';last=0;mvLinjer=mvSist=0;mvFeil=false;
@@ -169,6 +175,6 @@ async function run(){
   }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}
   starting=false;draw();
 }
-function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;dekValg();pauseSkall();save();draw()}
+function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;dekValg();pauseSkall();maalSpill({});save();draw()}
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#1c1e21';x.beginPath();x.roundRect(8,8,240,240,56);x.fill();[[62,62,'#fff'],[136,62,'#9b9fa5'],[62,136,'#9b9fa5'],[136,136,'#fff']].forEach(([a,b,f])=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,58,58,14);x.fill()});return c.toDataURL('image/png')}
 
