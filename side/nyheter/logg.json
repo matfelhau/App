@@ -1,7 +1,7 @@
 [
  {
   "v": "0.102.0",
-  "d": "2026-12-28T05:14Z",
+  "d": "2026-12-28T05:16Z",
   "n": [
    "The game you have open is at the top of every page, with a red dot when it is recorded. Press it to save the last minutes, stop or start recording the session, or go back to the game",
    "Connections in Settings has every service in one place: Steam, Twitch, Torn, Minecraft, music, Claude and Codex, and what is sent without signing in",
@@ -25,16 +25,21 @@
  },
  {
   "v": "0.101.0",
-  "d": "2026-12-28T04:47Z",
+  "d": "2026-12-28T05:10Z",
   "n": [
+   "Rules for Claude and Codex have one list, in Settings under AI: a switch for each rule, and your own changes save by themselves. You see the whole text the first time, before anything is written",
    "Speak your messages on the AI page: press the microphone, talk, and press it again. MAYA writes it down in Norwegian on this PC, and you can change it before you send it. The first time it downloads 1.1 GB",
-   "The calendar in Screenshots has every day you played, with pictures, clips and sessions"
+   "The calendar in Screenshots has every day you played, with pictures, clips and sessions",
+   "The teams that work on MAYA show under Now on the AI page without MAYA’s code on your PC, also while a game is open behind MAYA. Turn them off in Settings, AI"
   ],
   "r": [
    "The line for Claude and Codex next to the tabs changes colour as you run low, and the box behind it is new",
    "The grey field when you point at a row in Built this week has room on both sides, and the projects have room under the search",
-   "All the tabs at the top show in narrower windows, like Playlists in Music and Long term on PC time",
-   "The rule about Codex in New project fits how Codex works now"
+   "All the tabs at the top show in narrower windows. When there is no room, the buttons move to a line below",
+   "The rule about Codex in New project fits how Codex works now",
+   "Damaged history in the data file is repaired from the newest copy, and the good copy is no longer overwritten",
+   "Music counts each minute once when a game and coding overlap",
+   "A day in the Screenshots calendar without a picture shows the game’s icon in the middle"
   ]
  },
  {

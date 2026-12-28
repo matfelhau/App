@@ -730,7 +730,7 @@ while($true){
   // Skrive og svare på AI-siden. Også i sin egen fil, av samme grunn.
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
   const aichat=last('aichat.js',{http:require('http'),logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
-  const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller});
+  const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Det du sier i mikrofonen, blir tekst på PC-en. Siden får bare teksten.
   const tale=last('tale.js',{spiller:()=>spillApent,fetch:(u,signal)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
   const bildekilde=last('bildekilde.js',{nettJson,likn,tekst,...(dev&&process.env.ALTMULIG_NETT?{takt:5}:{})});

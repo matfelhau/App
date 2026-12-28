@@ -1,7 +1,7 @@
 // Sakene på GitHub i prosjektene dine, hentet i bakgrunnen, så de er klare når du åpner dem. Bare åpne lagre, uten innlogging.
 // GitHub svarer på 60 spørsmål i timen uten innlogging. Derfor hentes alt én gang i døgnet, og ellers bare det som er endret siden sist.
 // aisaker.json: {lager: listen siden viser}. aisaktekst.json: {lager: {full, siden, ks, T: {nr: [hvem, teksten]}, K: {nr: {id: [hvem, når, teksten]}}}}.
-module.exports=({fs,path,DIR,nettJson,tekst,spiller,nå=()=>Date.now()})=>{
+module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date.now()})=>{
   const REP=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i,LISTE=path.join(DIR,'aisaker.json'),TEKST=path.join(DIR,'aisaktekst.json'),VERT='api.github.com',DOGN=864e5;
   const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),liste=x=>Array.isArray(x)?x:[],tid=x=>Date.parse(x)||0,gaar=new Map;let H=null,B=null;
   const les=f=>{try{const o=JSON.parse(fs.readFileSync(f,'utf8'));return obj(o)?o:{}}catch{return{}}},hode=()=>H||=les(LISTE),lager=()=>B||=les(TEKST);
@@ -34,7 +34,7 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,nå=()=>Date.now()})=>{
     if(x&&b){b.T[n]=[tekst(q.user?.login,60),kort(q.body)];b.K[n]=Object.fromEntries(R.filter(c=>c?.id>0).map(c=>[c.id,svar(c)]));try{skriv(TEKST,B)}catch{}}
     return JSON.stringify({nr:+n,t:tekst(q.title,250),lukket:q.state==='closed',av:tekst(q.user?.login,60),laget:tid(q.created_at),b:kort(q.body),K:R.map(svar),n:+q.comments||0,hel:true})};
   // Teamene som jobber på MAYA i skyen. De skriver selv en kort status i en åpen fil, og den leses høyst hvert femte minutt. Bare ren tekst og kjente tilstander slipper gjennom.
-  let TM=null;const aiteam=async()=>{if(TM&&nå()-TM.lest<3e5||spiller())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
+  let TM=null;const aiteam=async()=>{if(TM&&nå()-TM.lest<3e5||spiller()&&!foran())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
     TM={lest:nå(),L:liste(o.teams).slice(0,30).filter(x=>obj(x)&&['working','waiting','idle'].includes(x.status)&&tid(x.updated)).map(x=>[tekst(x.name,40),x.status,tekst(x.doing,160),tid(x.updated)])};return JSON.stringify(TM)};
   return{REP,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
 };

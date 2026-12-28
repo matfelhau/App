@@ -7,9 +7,9 @@ const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||diskFeil&&store.diskkopi):n=
 // Søket viser radene som passer fra alle delene, og de virker med en gang. En overskrift over en rad (data-alltid) blir med når noe under den passer.
 function idTreff(D){
   const O=likt(idSok).split(/\s+/).filter(Boolean);let ut='';
-  for(const d of D){const t=document.createElement('template');t.innerHTML=d.html;const S=t.content.querySelector('.set'),B=S?.querySelector('.bx');if(!B)continue;const navn=likt(d.n),R=[...B.children];let n=0;
+  for(const d of D){const t=document.createElement('template');t.innerHTML=d.html;for(const S of t.content.querySelectorAll('.set')){const B=S.querySelector('.bx');if(!B)continue;const navn=likt(d.n),R=[...B.children];let n=0;
     for(const r of R)if(!r.hasAttribute('data-alltid')){const x=likt(r.textContent)+' '+navn;if(O.every(o=>x.includes(o)))n++;else r.remove()}
-    if(n)ut+=S.outerHTML}
+    if(n)ut+=S.outerHTML}}
   return ut||`<p class="idtom">No setting has “${esc(idSok.trim())}” in it.</p>`;
 }
 const idSokt=()=>!!idSok.trim();
