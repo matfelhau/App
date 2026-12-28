@@ -2,7 +2,7 @@ name: Hva hver del av måleskriptet koster
 on:
   push:
     branches: ['claude/project-thread-lwhulc']
-    paths: ['program/skriptkost.js', 'side/maling.js', '.github/workflows/skriptkost.yml']
+    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', '.github/workflows/skriptkost.yml']
 permissions:
   contents: read
 concurrency: { group: 'skriptkost-${{ github.sha }}' }
@@ -22,5 +22,7 @@ jobs:
         run: |
           mkdir -p ../gammel/side ../gammel/program; git show "$MAIN:side/maling.js" > ../gammel/side/maling.js; cp program/skriptkost.js ../gammel/program/
           node program/liksomlogger.js
-          node ../gammel/program/skriptkost.js
-          cmp -s side/maling.js ../gammel/side/maling.js || node program/skriptkost.js
+          node program/maalelik-test.js ../gammel/side/maling.js || echo lik > ../rod
+          node ../gammel/program/skriptkost.js 360
+          cmp -s side/maling.js ../gammel/side/maling.js || node program/skriptkost.js 360
+          [ ! -f ../rod ]

@@ -15,7 +15,7 @@ const pxDag=()=>day(Date.now()).px||={},pxMaks=(k,v)=>{if(!Number.isFinite(v)||v
 function pxMaal(m){
   if(m.k==='t'){const n=String(m.n||'').toLowerCase();if(!n||LOGGIKKE.test(n))return;if(pxSist&&pxSist!==n){loggPluss(pxDag(),'b',1);laBytte()}pxSist=n}
   else if(m.k==='f'){pxMaks('w',[...VINDU].filter(n=>!LOGGIKKE.test(n)).length);for(const k of['c','g'])if(m[k]!==null)pxMaks(k,Math.min(100,+m[k]));pxMaks('m',Math.min(100,+m.r));adTungt(m)}
-  else if(m.k==='i'){pxOppe(+m.bt);pxNettet(m.net);for(const f of['mic','cam'])pxBruk(f,m[f])}
+  else if(m.k==='i')hverFor(()=>pxOppe(+m.bt),()=>pxNettet(m.net),()=>pxBruk('mic',m.mic),()=>pxBruk('cam',m.cam))
 }
 // Klokka på PC-en kan stilles litt, så bare et tidspunkt som er flyttet mer enn to minutter fram, er en omstart.
 function pxOppe(t,nå=Date.now()){
