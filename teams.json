@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:27:10Z",
+ "updated": "2026-12-28T18:29:59Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Removing the small line under the page name on the last pages",
-   "updated": "2026-12-28T17:51:32Z",
-   "next": "Hand it to Testing",
+   "doing": "Building the frame of the big statistics page",
+   "updated": "2026-12-28T18:29:58Z",
    "log": [
+    [
+     "working",
+     "Removing the small line under the page name on the last pages",
+     "2026-12-28T17:51:32Z"
+    ],
     [
      "waiting",
      "Whole day chart and large graphs are ready for testing",
@@ -113,11 +117,6 @@
      "waiting",
      "Arcade fixes for a whole year of play are ready for testing",
      "2026-12-28T14:34:25Z"
-    ],
-    [
-     "working",
-     "Playing through a made-up 2027 in Arcade, day by day",
-     "2026-12-28T13:51:44Z"
     ]
    ]
   },
