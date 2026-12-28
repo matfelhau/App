@@ -1748,3 +1748,5 @@ button.mvr{width:100%;text-align:left}button.mvr:hover,button.mvr[aria-pressed=t
 :is(#tip,#titt).inne{pointer-events:auto;cursor:pointer}:is(#tip,#titt).inne .pekb-n b{color:var(--acc)}.app.apner{cursor:pointer}
 /* Overskriften som åpner Start and end */
 .pdsk{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.pdsk svg{width:16px;height:16px;opacity:.5}.pdsk:hover svg{opacity:1}.pdsk:focus-visible{outline:2px solid var(--bl);outline-offset:3px;border-radius:var(--d-hjorne)}
+/* Typen i tabellen uten farge bak. Fargen kommer i listen når den er åpen. */
+#pgl .pct select.st{background:none;padding-left:0;color:var(--ink2,inherit);font-weight:400}
