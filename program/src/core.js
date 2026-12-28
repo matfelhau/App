@@ -66,7 +66,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=()=>new Promise(r=>{lagret=true;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js'].some(n=>next.files[n]!==bundle.files[n]);
+  const annenKode=()=>['core.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','sangko.js'].some(n=>next.files[n]!==bundle.files[n]);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next||busy)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
@@ -401,10 +401,10 @@ while($true){
     const m={sett:Date.now(),siste:{s:'venter',n:++musN},bilde:'',nr:0,buf:'',vent:[]};m.p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(musikkKode,'utf16le').toString('base64')],{windowsHide:true,stdio:['pipe','pipe','ignore'],env:{...process.env,MAYA_MUSIKK:dev&&process.env.ALTMULIG_MUSIKK||'(?i)spotify',MAYA_LYDNAVN:dev&&process.env.ALTMULIG_LYDNAVN||'Spotify'}});
     m.p.stdin.on('error',()=>{});m.p.stdout.setEncoding('utf8');m.p.stdout.on('data',d=>{m.buf+=d;if(m.buf.length>1e7)m.buf='';for(let i;(i=m.buf.indexOf('\n'))>=0;){const l=m.buf.slice(0,i);m.buf=m.buf.slice(i+1);let o;try{o=JSON.parse(l)}catch{continue}
       if(o.t!==m.siste.t||o.a!==m.siste.a){m.bilde='';m.nr++}if(o.b){try{const b=nativeImage.createFromBuffer(Buffer.from(o.b,'base64')),{width:w,height:h}=b.getSize();if(w){m.bilde=(Math.max(w,h)>300?b.resize(w>=h?{width:300,quality:'good'}:{height:300,quality:'good'}):b).toDataURL();m.nr++}}catch{}delete o.b}const ny={...o,nr:m.bilde?m.nr:0,at:Date.now()};ny.n=musLik(m.siste,ny)?m.siste.n:++musN;m.siste=ny;if(ny.n===musN)musVekk(m)}});
-    const slutt=()=>{if(mus===m){clearInterval(m.vakt);m.dod=Date.now();m.siste={s:'nei'};musVekk(m)}};m.p.on('error',slutt);m.p.on('exit',slutt);m.vakt=setInterval(()=>{if(Date.now()-m.sett>7e3||!win?.isVisible())musSlutt()},2e3);return mus=m};
+    const slutt=()=>{if(mus===m){clearInterval(m.vakt);m.dod=Date.now();m.siste={s:'nei'};musVekk(m)}};m.p.on('error',slutt);m.p.on('exit',slutt);m.vakt=setInterval(()=>{if((Date.now()-m.sett>7e3||!win?.isVisible())&&!sangko?.paa())musSlutt()},2e3);return mus=m};
   // Svaret er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re:'None'|'List'|'Track', nr: bildet, at: når}, v: volumet til Spotify i prosent, vm: dempet, n: nummeret på svaret, ellers {s:'venter'}, {s:'ingen'} eller {s:'nei'}.
   // Spør siden med nummeret på svaret den har, venter vi til noe er nytt, i høyst fire sekunder. Da vises en ny sang med en gang, uten å spørre ofte.
-  const musikk=async t=>{if(!win32||spiller||!win?.isVisible()||win.isMinimized()){musSlutt();return'{"s":"ingen"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(spiller||mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
+  const musikk=async t=>{if(!win32||spiller||!win?.isVisible()||win.isMinimized()){if(spiller||!sangko?.paa())musSlutt();return'{"s":"ingen"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(spiller||mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
   const musikkTrykk=k=>{if(k==='artist'){const a=mus?.siste?.a;if(!a||spiller)return false;return shell.openExternal('spotify:search:'+encodeURIComponent(String(a).slice(0,200))).then(()=>true)}if(!['toggle','next','previous','shuffle','repeat'].includes(k)&&!/^(seek \d{1,5}|volum (\d\d?|100)|demp [01])$/.test(k))throw Error('EINVAL: music');if(!mus||mus.dod||spiller)return false;mus.p.stdin.write(k+'\n');return true};
   // Sangteksten fra LRCLIB, til sangen som spilles, eller til «sang, artist, lengde» på hver sin linje når siden til en sang er åpen. Hentes bare når du åpner teksten, ligger i minnet for de siste tjue sangene, og lagres aldri. Bare navnet på sangen og artisten sendes.
   const TEKST=new Map,forenkle=t=>t.replace(/\s[-–]\s.*(remaster|version|edit|mix|live|mono|stereo).*$/i,'').replace(/\s*[([](feat|ft|with)\b[^)\]]*[)\]]/ig,'').trim(),sangtekst=async(q='')=>{
@@ -657,7 +657,7 @@ while($true){
     await fs.promises.mkdir(M,{recursive:true});for(const g of await mineKopier(M,true))await fs.promises.rm(path.join(M,g),{force:true});await fs.promises.copyFile(path.join(DATA,'data.json'),f+'.tmp');await fs.promises.rename(f+'.tmp',f);
     for(const g of(await mineKopier(M)).slice(0,-7))await fs.promises.rm(path.join(M,g),{force:true});return true};
   const special=(p,d)=>{
-    for(const m of[aichat,prosjekt,jobber,tallfra])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
+    for(const m of[aichat,prosjekt,jobber,tallfra,sangko])if(m&&Object.hasOwn(m.SKRIV,p))return m.SKRIV[p](String(d));
     if(p==='gjem:'){win.hide();return true}
     if(p==='pause:'){pause=['0','1'].includes(d)?d:'';menu();return true}
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
@@ -677,7 +677,7 @@ while($true){
     if(p==='tema:'){if(!TEMA.includes(d))throw Error('EPERM: unknown theme');state.tema=d;saveState();nativeTheme.themeSource=d;return true}
     if(p==='tekst:'){if(!Object.hasOwn(STR,d))throw Error('EPERM: unknown size');state.tekst=d;saveState();storrelse();return true}
     if(p==='omslagkopi:')return lagreOmslag(String(d));
-    if(p==='artistbilder:'){if(d!=='')throw Error('EINVAL');fs.rmSync(ARTDIR,{recursive:true,force:true});fs.rmSync(ALBDIR,{recursive:true,force:true});fs.rmSync(OMSDIR,{recursive:true,force:true});return true}
+    if(p==='artistbilder:'){if(d!=='')throw Error('EINVAL');fs.rmSync(ARTDIR,{recursive:true,force:true});fs.rmSync(ALBDIR,{recursive:true,force:true});fs.rmSync(OMSDIR,{recursive:true,force:true});sangko?.glem();return true}
     if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');fs.rmSync(SKONTO,{force:true});return true}
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
@@ -700,10 +700,13 @@ while($true){
   const bildekilde=last('bildekilde.js',{nettJson,likn,tekst,...(dev&&process.env.ALTMULIG_NETT?{takt:5}:{})});
   const prosjekt=last('prosjekt.js',{spiller:()=>spiller,versjon:String(bundle.v||''),navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
   // Køen for tungt arbeid i bakgrunnen, og jobben som leser tall fra opptakene. Går bare når ingen spill er åpne.
+  // Spotify legger seg gjerne foran når den åpner en lenke. Var MAYA foran, hentes den tilbake én gang, så du blir der du trykket.
+  const apneSpotify=async u=>{const her=win?.isFocused();if(her){const tilbake=()=>setTimeout(()=>{if(!spiller&&win&&!win.isDestroyed()&&win.isVisible())win.focus()},150);win.once('blur',tilbake);setTimeout(()=>win?.removeListener('blur',tilbake),2500)}await shell.openExternal(u,{activate:false})};
+  const sangko=last('sangko.js',{ARTDIR,nettJson,tekst,ADRESSE,spiller:()=>spiller,mus:()=>win32&&!spiller?(mus&&!mus.dod?mus:musStart()).siste:null,apne:apneSpotify,...(dev&&process.env.ALTMULIG_NETT?{tid:{takt:5}}:{})});
   const jobber=opptak&&last('jobber.js',{apent:global.__opptak&&dev?global.__opptak.apent:undefined,vakt:dev&&global.__opptak?.vakt,venter:dev&&global.__opptak?.jobbvent,logg:opptak.logg,spiller:()=>spillApent,opptatt:()=>opptak.opptatt(),si:t=>side('jobber',t)});
   let tallfra=null;if(jobber)try{const kode={};for(const n of['leser.js','lesbilde.js','oppskrifter.js','battlepass.js'])kode[n]=bundle.files[n];const m={exports:{}};new Function('module','require','process',kode['battlepass.js'])(m,require,process);
     tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl(tallfra);tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
-  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
     twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas:{kan:()=>safeStorage.isEncryptionAvailable(),lukk:t=>safeStorage.encryptString(t),aapne:b=>safeStorage.decryptString(b)},hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
