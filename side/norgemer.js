@@ -47,7 +47,7 @@ document.addEventListener('keydown',e=>{if(!nNy||e.isComposing)return;if(e.key==
 let nBiter=[],nFartKl=0;
 const nMusNaa=(m,nå=Date.now())=>{nBiter.push([nå,m]);while(nBiter.length&&nBiter[0][0]<nå-6e4)nBiter.shift()};
 function nFartTekst(){
-  if(playing())return'Stands still while you play';const nå=Date.now(),v=add(nBiter.filter(([t])=>t>nå-6e4&&t<=nå).map(x=>x[1]))*6;return`${v<.05?0:v<10?v.toFixed(1):nf(v)} km an hour right now`;
+  if(playing())return'';const nå=Date.now(),v=add(nBiter.filter(([t])=>t>nå-6e4&&t<=nå).map(x=>x[1]))*6;return`${v<.05?0:v<10?v.toFixed(1):nf(v)} km an hour right now`;
 }
 function nFartTikk(){const E=document.querySelectorAll('[data-nfart]');if(!E.length){clearInterval(nFartKl);nFartKl=0;return}if(document.hidden)return;const t=nFartTekst();for(const e of E)if(e.textContent!==t)e.textContent=t}
 // De ekte meterne på pulten.

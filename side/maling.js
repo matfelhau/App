@@ -101,7 +101,7 @@ function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
   mvLinjer++;hverFor(()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
     ()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>spillVakt(),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
-    ()=>{if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save()},()=>{if(!document.hidden)soft()});
+    ()=>{if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save()},()=>roMaling());
 }
 // Hvert steg for seg: en feil ett sted skal aldri hindre at resten måles og lagres. Den første feilen meldes når alle er ferdige.
 function hverFor(...F){let feil;for(const f of F)try{f()}catch(e){feil??=e}if(feil)throw feil}

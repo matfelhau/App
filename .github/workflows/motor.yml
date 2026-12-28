@@ -1,0 +1,40 @@
+name: Bygg motoren til Nordlyd
+# Bygger program/motor/maya-tale.exe av åpen kildekode (transcribe.cpp 0.6.0, MIT) med maya-tale.c og nordlyd.patch, prøver den med den ekte modellen, og legger den på grenen. MAYA henter den herfra og bruker den bare når innholdet er akkurat det som står i src/tale.js.
+on:
+  push:
+    branches: ['claude/project-thread-wuuan0']
+    paths: ['program/motor/maya-tale.c', 'program/motor/nordlyd.patch', '.github/workflows/motor.yml']
+permissions:
+  contents: write
+jobs:
+  motor:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Hent og bygg
+        run: |
+          curl -fsSL -o kilde.tar.gz https://files.pythonhosted.org/packages/40/a6/fc16611363ae7ac2c974f9e88ffe3877638b641a923dc19fdef77bd3c784/transcribe_cpp_native-0.6.0.tar.gz
+          echo "24ad609713d93c960638a1b7a981563ef8ebaa59552f076b495cb1c9b0e7b861 *kilde.tar.gz" | sha256sum -c
+          mkdir kilde && tar xzf kilde.tar.gz -C kilde --strip-components 1
+          tr -d '\r' < program/motor/nordlyd.patch | patch -d kilde -p1
+          cp program/motor/maya-tale.c kilde/examples/hello/main.c
+          # AVX2 finnes på alle PC-er fra de siste ti årene. Uten OpenMP og med alt innebygd trengs ingen andre filer.
+          cmake -S kilde -B b -A x64 -DTRANSCRIBE_BUILD_TESTS=OFF -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build b --config Release --target transcribe-hello -j 4
+          cp "$(find b -name transcribe-hello.exe | head -1)" program/motor/maya-tale.exe
+          { echo "maya-tale.exe is built from transcribe.cpp 0.6.0 and ggml. The model is Nordlyd ASR 1.7b (December 2026 preview) from the National Library of Norway, converted by icebit-app, under the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0"; for f in kilde/LICENSE kilde/ggml/LICENSE kilde/bindings/python-native-cu12/LICENSE-*; do printf '\n---- %s ----\n\n' "$(basename "$f")"; cat "$f"; done; } | tr -d '\r' > program/motor/LICENSES.txt
+      - name: Prøv den med den ekte modellen
+        run: |
+          curl -fsSL --retry 3 -o nordlyd.bin https://huggingface.co/icebit-app/nordlyd-asr-qwen17b-dec26preview-gguf/resolve/b8f155b7722c212677903207dfa5d0f035a7f769/nordlyd-asr-qwen17b-dec26preview-Q8_0.gguf
+          echo "0df54b4b0b27108316e71a55c28b5f594997dbccfb72698e5d8d5228ffffcdb4 *nordlyd.bin" | sha256sum -c
+          ORD=$'Genshin Impact\nCodex\nBlåbær'
+          time { printf '%s\n%s' "$(printf %s "$ORD" | wc -c)" "$ORD"; cat program/test/tale.wav; } | env -i SYSTEMROOT="$SYSTEMROOT" program/motor/maya-tale.exe nordlyd.bin 4 > ut.txt
+          cat ut.txt; grep -q "Genshin Impact" ut.txt; grep -qi "stemmer" ut.txt
+          grep -aoiE '(vcruntime|msvcp|vcomp|ggml)[a-z0-9_-]*\.dll' program/motor/maya-tale.exe && exit 1 || true
+      - name: Legg den på grenen
+        run: |
+          sha256sum program/motor/maya-tale.exe program/motor/LICENSES.txt; wc -c program/motor/maya-tale.exe program/motor/LICENSES.txt
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f program/motor/maya-tale.exe program/motor/LICENSES.txt && git commit -m "Motoren til Nordlyd, bygget fra ${GITHUB_SHA::8}" && git push origin "HEAD:$GITHUB_REF_NAME"
