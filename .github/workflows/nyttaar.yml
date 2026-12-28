@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-kezdl3']
-    paths: ['.github/workflows/nyttaar.yml', 'program/nyttaar-test.js']
+    paths: ['.github/workflows/nyttaar.yml', 'program/nyttaar-test.js', 'program/src/bundle.json']
 permissions:
   contents: read
 concurrency: { group: nyttaar, cancel-in-progress: true }
