@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:13:58Z",
+ "updated": "2026-12-28T16:27:03Z",
  "teams": [
   {
    "id": "development",
@@ -423,12 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Tidying up the Cards page",
-   "updated": "2026-12-28T15:51:50Z",
-   "next": "Run the tests and send it to Testing",
-   "version": "0.122.0",
+   "status": "waiting",
+   "doing": "The tidied Cards page is ready for testing",
+   "updated": "2026-12-28T16:27:03Z",
    "log": [
+    [
+     "working",
+     "Tidying up the Cards page",
+     "2026-12-28T15:51:50Z"
+    ],
     [
      "waiting",
      "Library cleanup is ready and waiting for a check",
@@ -473,11 +476,6 @@
      "waiting",
      "Fixes for the page for a game are ready for testing",
      "2026-12-28T12:31:37Z"
-    ],
-    [
-     "working",
-     "Fixing small things on the page for a game",
-     "2026-12-28T11:52:29Z"
     ]
    ]
   },
