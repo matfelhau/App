@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:33:31Z",
+ "updated": "2026-12-28T17:33:33Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.124.0",
-   "updated": "2026-12-28T17:33:31Z",
-   "version": "0.124.0",
+   "status": "working",
+   "doing": "Testing 0.125.0 on Windows",
+   "updated": "2026-12-28T17:33:33Z",
+   "next": "Compare, Achievements and League",
+   "version": "0.125.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.124.0",
+     "2026-12-28T17:33:31Z"
+    ],
     [
      "working",
      "Testing 0.124.0 on Windows, looking into two red runs",
@@ -172,11 +178,6 @@
      "working",
      "Trying a safer way to save: sudden shutdowns, and whether every number is still there",
      "2026-12-28T16:06:48Z"
-    ],
-    [
-     "working",
-     "Going through every page of 0.121.0, also on Windows",
-     "2026-12-28T15:51:50Z"
     ]
    ]
   },
