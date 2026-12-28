@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:01:38Z",
+ "updated": "2026-12-28T18:01:42Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.125.0 is out",
-   "updated": "2026-12-28T18:01:37Z",
+   "status": "working",
+   "doing": "Testing 0.126.0 with the new Compare, Achievements and League",
+   "updated": "2026-12-28T18:01:41Z",
    "log": [
+    [
+     "idle",
+     "0.125.0 is out",
+     "2026-12-28T18:01:37Z"
+    ],
     [
      "working",
      "Getting 0.125.0 ready to go out, and putting together 0.126.0",
@@ -53,11 +58,6 @@
      "working",
      "0.121.0 is out, now fixing the calendar on PC time",
      "2026-12-28T16:08:16Z"
-    ],
-    [
-     "working",
-     "0.120.0 is out. Testing 0.121.0, a tidier MAYA that can start songs",
-     "2026-12-28T15:51:50Z"
     ]
    ]
   },
