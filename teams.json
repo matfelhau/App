@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T21:57:16Z",
+ "updated": "2026-12-28T21:59:39Z",
  "teams": [
   {
    "id": "development",
@@ -245,10 +245,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Looking up endgame modes in Honkai: Star Rail",
-   "updated": "2026-12-28T21:57:15Z",
+   "status": "idle",
+   "doing": "Endgame research for Star Rail is finished",
+   "updated": "2026-12-28T21:59:38Z",
    "log": [
+    [
+     "working",
+     "Looking up endgame modes in Honkai: Star Rail",
+     "2026-12-28T21:57:15Z"
+    ],
     [
      "idle",
      "List of numbers per game is finished",
@@ -293,11 +298,6 @@
      "idle",
      "Checked the public repository: no keys or recordings in it",
      "2026-12-28T10:09:46Z"
-    ],
-    [
-     "working",
-     "Tidying up the project files",
-     "2026-12-28T09:51:58Z"
     ]
    ]
   },
