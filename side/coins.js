@@ -92,7 +92,7 @@ function cnHva(L){const D=[['game',g=>catOf(g)==='Spill'],['program',g=>!fnEr(g)
 // Andelene i ett spill som kort i vifte. Mer er en linje til under det de er verdt.
 function cnKort(K,g,n,mer=''){
   const plass=($('main').clientWidth||900)<620?6:12,ind=inEr(g),v=ind?1:Math.max(1,Math.min(Math.floor(n),plass)),skj=!ind&&!fnEr(g)&&mkSkjult(g),x=fnEr(g)||ind||skj?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):skj?`<span class="bi uten" style="--t:var(--mut)">${ic('eye-off')}</span>`:`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):fsFarge(g)}">${ic('layers')}</span>`;
-  return`<button class="cna" data-do="${x||skj?'maksje':'invelg'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${mtFl(n*naa(K,g))}</span>${mer}</span></button>`;
+  return`<button class="cna" data-do="${x||skj?'maksje':'invelg'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk" style="--ant:${v}">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${mtFl(n*naa(K,g))}</span>${mer}</span></button>`;
 }
 function cnAndeler(K){
   const L=[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0).sort((a,b)=>b[1]*naa(K,b[0])-a[1]*naa(K,a[0]));
