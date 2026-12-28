@@ -1,0 +1,58 @@
+/* Boss i Arcade. Bildene er innebygd i stilarket, aldri i lagringen. */
+const bossNavnet=id=>BOSSER.find(x=>x[0]===id)?.[1]||'Boss';
+const bossSvakhet={kode:['file-code','Coding'],musikk:['music','Music'],favoritt:['star','Favourite game'],ny:['gamepad-2','Something new'],kveld:['moon','Evening']};
+const bossKl=t=>fmt(t,{hour:'2-digit',minute:'2-digit'}),bossDato=t=>fmt(t,{day:'numeric',month:'short'});
+const bossIkon=n=>n==='Coding'?ic('file-code'):n==='Music'?ic('music'):ico(n);
+const bossVenter='Your first hour on the PC this week starts the battle.';
+function bossRad(){
+  const r=bossSjekk();if(!r)return{tom:bossVenter};
+  return{stort:bossNavnet(r.id),under:r.igjen?nf(Math.ceil(r.igjen))+' health left':'Beaten',graf:'',neste:r.igjen?'Boss card':'Next week',pst:100*(1-r.igjen/r.liv)};
+}
+function bossKort(x,stor=false){
+  const t=x.slag[1];
+  return `<div class="ukbosskort ${stor?'ukbossstor':''} ${x.sjelden?'ukbossfolie':''}" style="background-image:var(--boss-${x.id}-kort)"><span>${bossNavnet(x.id)}<small>${x.sjelden&&stor?'Rare, ':''}${bossDato(t)}${stor?' '+new Date(t).getFullYear():''}</small></span></div>`;
+}
+function bossSeiersfelt(x){
+  const [n,t]=x.slag;
+  return `<div class="ukbossseier">${bossKort(x,true)}<div><h2>You beat ${bossNavnet(x.id)}</h2><div class="ukbossslag">${bossIkon(n)}<span class="el">${esc(vis(n))}<small>Final hit, ${bossKl(t)}</small></span></div><button class="bt" data-do="bosskort">See the card</button></div></div>`;
+}
+function bossSide(r=bossSjekk()){
+  if(!r)return `<section><p class="m">${playing()?'Close the game to see your hits.':bossVenter}</p></section>`;
+  const [ikon,sv]=bossSvakhet[r.sv]||[],liv=100*r.igjen/r.liv,siste=100*(r.treff[0]?.skade||0)/r.liv;
+  const sum=new Map;
+  for(const x of r.treff){const n=x.slag[0];sum.set(n,(sum.get(n)||0)+x.skade)}
+  const L=[...sum].sort((a,b)=>b[1]-a[1]),dag=store.boss.dager+1+(new Date().getDay()+6)%7;
+  const treff=x=>{const [n,t]=x.slag;return `<div>${bossIkon(n)}<span class="el">${esc(vis(n))}<small>${bossKl(t)}</small></span><b class="${x.svak?'ukbosstreff':''}">${nf(Math.round(x.skade))}</b></div>`};
+  const lag=n=>{
+    const x=medNavn(n),b=spillBilde(x);
+    return `<article${b?' style="background-image:url('+esc(b)+')"':''}>${b?'':ico(n)}<b class="el">${esc(vis(n))}</b><span>${nf(Math.round(sum.get(n)||0))} damage</span></article>`;
+  };
+  const rad=([n,m])=>`<div>${bossIkon(n)}<span class="el">${esc(vis(n))}</span><b>${nf(Math.round(m))}</b><i class="ukbosslinje"><u style="width:${100*m/L[0][1]}%"></u></i></div>`;
+  const kort=r.hist.slice(-8).reverse(),halv=liv<=50;
+  return `<div class="ukboss" style="background-image:var(--boss-${r.id}-${halv?'halv':'stor'});--b:${halv?'linear-gradient(90deg,#ff3846,#ffa24c)':'linear-gradient(90deg,#00b7ed,#77f0ff)'}">
+    ${!liv?bossSeiersfelt(kort[0]):`<h2>${bossNavnet(r.id)}</h2>${sv?`<div class="ukbosssv">Weak to <b>${ic(ikon)}${sv}</b></div>`:''}
+    ${L.length?`<div class="ukbosssl"><h3>Last hits</h3>${r.treff.slice(0,4).map(treff).join('')}</div>`:''}
+    <div class="ukbossliv"><p><b>${nf(Math.ceil(r.igjen))}</b> of ${nf(Math.round(r.liv))} left<em>Day ${dag}</em></p><div class="ukbossba"><i style="width:${liv}%"></i><u style="left:${liv}%;width:${siste}%"></u><s></s></div></div>`}
+    </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length?'<button class="bt" data-do="bosslag">Change</button>':''}</div>
+    ${r.lag.length?`<div class="ukbossk">${r.lag.map(lag).join('')}</div>`:'<p class="m">Play a game to add it to your team.</p>'}</section>
+    <section><div class="ukbosst"><h2>Damage this week</h2></div>${L.length?`<div class="ukbossr">${L.map(rad).join('')}</div>`:'<p class="m">Play a game, code or listen to music to deal damage.</p>'}</section></div>
+    ${kort.length?`<section class="ukbosssam"><h2>Bosses</h2><div class="ukbosssr">${kort.map(x=>bossKort(x)).join('')}${('<div class="ukbosslaas">'+ic('lock')+'</div>').repeat(8-kort.length)}</div></section>`:''}`;
+}
+function bossLagvalg(){
+  const r=bossSjekk();if(!r)return;
+  const skj=skjulteNavn(),L=Object.keys(store.apps).filter(n=>bossSynlig(n,skj)).sort((a,b)=>vis(a).localeCompare(vis(b)));
+  const felt=L.map((n,i)=>`<label><input type="checkbox" name="lag" value="${i}" ${r.lag.includes(n)?'checked':''}>${ico(n)}<span class="el">${esc(vis(n))}</span></label>`).join('');
+  skjema('Your team',`<p class="m">Choose up to three games. Changes apply from now on.</p><div class="ukbossvalg">${felt}</div>`,'Save',()=>{
+    const lag=[...$('dlg').querySelectorAll('input:checked')].map(e=>L[e.value]);
+    if(!lag.length||lag.length>3||!bossBytt(lag))return;
+    $('dlg').close();if(loaded)save();draw();
+  });
+  const rot=$('dlg').querySelector('.ukbossvalg'),knapp=$('dlg').querySelector('.bk');
+  rot.onchange=()=>{const n=rot.querySelectorAll(':checked').length;knapp.setAttribute('aria-disabled',String(!n||n>3));if(!n||n>3)knapp.dataset.tip='Save\nChoose one to three games';else delete knapp.dataset.tip};rot.onchange();
+}
+function bossVisKort(){
+  const x=bossSjekk()?.hist.at(-1);if(!x)return;
+  $('dlg').innerHTML=`<form class="f" method="dialog">${bossKort(x,true)}<div class="end"><button class="bt">Close</button></div></form>`;$('dlg').showModal();
+}
+
+try{if(localStorage.getItem('altmulig-fane')==='boss')fane='boss'}catch{}
