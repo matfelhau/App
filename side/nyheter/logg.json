@@ -10,9 +10,15 @@
    "Overview names both Claude Code and Codex when they worked on the same project while you were away",
    "Challenges is now called Arcade, with Game Market first, then League and Fantasy. Searching for challenges still finds it",
    "Point at a day or a session and the box is easy to read: name and time first, then the details. Other has a colour of its own",
-   "The card on Overview for Codex and Claude Code shows their own logo, and one press takes you to the session"
+   "The card on Overview for Codex and Claude Code shows their own logo, and one press takes you to the session",
+   "Your PC now is wider and tidier: five programs with their own icons, everything that belongs to Windows in one line, and your disks in sight"
   ],
   "r": [
+   "Parts of Windows can never be closed from Your PC now. The button also came up for one of them",
+   "The days above Your day are easy to read, without the green background",
+   "See the evening on Overview takes you to that evening, and the card says it in a few words",
+   "Your record on Overview opens the day, also right after midnight",
+   "No more boxes that only say what an icon does, like Play or Close",
    "Sessions: the game icons stay when you point at a day, and the line with the time only shows up at a session",
    "Sessions: with only one game, the total is shown once",
    "Every day in Sessions shows your three most played games, and the rest under More, with search",
@@ -25,9 +31,10 @@
    "Days in a row counts the same everywhere when you have had a day on pause",
    "Customise in Time and stats: the tick boxes line up with the text",
    "The AI card names every tool that worked at the same time, not just the first",
-   "Longest session keeps names and times on one line in narrow lists"
+   "Longest session keeps names and times on one line in narrow lists",
+   "The nights the clocks change are drawn right in Your day and Time of day"
   ],
-  "d": "2026-12-28T01:13Z"
+  "d": "2026-12-28T01:56Z"
  },
  {
   "v": "0.95.0",

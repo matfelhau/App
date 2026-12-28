@@ -26,7 +26,7 @@ function stykkeProg(k,a,b){
   return M;
 }
 const dsLag=P=>{if(!dagStykke)return'';const[a,b]=dagStykke,v=P(a),h=P(b);return`<div class="dgs" style="left:${v}%;width:${h-v}%"><s>${dgKl(a)}</s><s>${dgKl(b)}</s></div>`};
-const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagStykke[1]-dagStykke[0])*60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
+const dsTopp=(k,D)=>hdr(`${dgKl(dagStykke[0])} to ${dgKl(dagStykke[1])}`,!D.size&&kjentTime(k)?'Nothing used in this time':`${dur(add([...D.values()]))} used in ${dur(Math.round((dagSek(k,dagStykke[1])-dagSek(k,dagStykke[0]))/60))}`,'<button class="bt" data-do="dsvekk">Whole day</button>');
 // Klokka under musa. Helt ute i kanten er det hele den første eller den siste timen.
 function dsTid(x){
   const p=document.querySelector('.dgr #plot');if(!p)return null;const r=p.getBoundingClientRect(),C=p.querySelectorAll('.col[data-t]'),f=+C[0].dataset.t,n=C.length-1,q=(x-r.left)/r.width,nå=dagK()?24:zbNaa()/3600;

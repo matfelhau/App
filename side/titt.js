@@ -12,6 +12,9 @@ function tittVis(e,id,html,fast=false,side=false){
 // Den felles formen: ikonet til venstre, navnet og tallet på første linje, det lille under, så en tynn linje og merkene.
 const boksTopp=(ikon,navn,tall,under='')=>`<div class="bxh">${ikon}<b class="el">${navn}</b><strong>${tall}</strong>${under?`<span class="m">${under}</span>`:''}</div>`,boksMerker=L=>L.length?`<div class="bxm">${L.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'';
 // Det det går an å peke på: [velgeren, ventetiden, innholdet]. Id er teksten som skiller dem fra hverandre.
+// En boks som bare sier hva et tydelig ikon gjør, vises ikke, verken vår egen eller den Windows lager av title. Navnet blir stående for skjermlesere.
+const TIPLAGT=/^(Play|Line|Candles|Starting|Install|Close|Search|Back|Forward|Earlier|Later|Settings|Notifications|Remove|Edit|Change|Hide|(Next|Previous|More|Opens?)( .*)?|Edit Overview|(Show|Hide) the list of pages)$/;
+document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[title]');if(!t||!TIPLAGT.test(t.title))return;if(!t.hasAttribute('aria-label')&&!t.textContent.trim())t.setAttribute('aria-label',t.title);t.removeAttribute('title')},true);
 const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei],
   ['.ks.alle [data-do=kort] .kort',400,e=>mBoks(e.closest('[data-do]').dataset.id),e=>'mester'+e.closest('[data-do]').dataset.id,true],['li[data-mmnd]',250,e=>mMndBoks(e.dataset.mmnd),e=>'mmnd'+e.dataset.mmnd]];
 function tittPek(m){
