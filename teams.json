@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:31:45Z",
+ "updated": "2026-12-28T16:36:57Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "0.122.0 passed every test. Trying clock times in AI chats and the new Cards page",
-   "updated": "2026-12-28T16:27:41Z",
+   "doing": "Looking over the last parts of 0.123.0 before the Windows run",
+   "updated": "2026-12-28T16:36:56Z",
    "version": "0.123.0",
    "log": [
+    [
+     "working",
+     "0.122.0 passed every test. Trying clock times in AI chats and the new Cards page",
+     "2026-12-28T16:27:41Z"
+    ],
     [
      "working",
      "Trying 0.122.0: the new calendar in PC time, and every page in four sizes",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.112.0 and Boss of the week",
      "2026-12-28T09:51:58Z"
-    ],
-    [
-     "working",
-     "Testing 0.110.0. One part on Windows is running again",
-     "2026-12-28T08:52:04Z"
     ]
    ]
   },
