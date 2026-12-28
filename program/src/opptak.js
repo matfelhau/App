@@ -160,44 +160,46 @@ module.exports=d=>{
   }
   // En brå slutt kan etterlate video uten den siste linjen i segmentlisten.
   // Bruk tidene fra listen der de finnes. Mål bare de manglende bitene.
+  // Ble MAYA drept, er den siste biten i hver del ofte bare påbegynt. Den hoppes over, og økten lages av de hele bitene.
   async function finnBiter(s){
-    const F=await P.readdir(s.m),video=F.filter(f=>f.endsWith('.mkv'));
-    const deler=new Set;
+    const F=await P.readdir(s.m),video=F.filter(f=>f.endsWith('.mkv')),sett=new Set;
+    // En del som så vidt var startet, kan mangle i okt.json. Filene viser at den finnes.
+    for(const f of video){const x=/^(bilde|kamera)(\d+)-\d+\.mkv$/.exec(f);if(x&&!s.deler.some(D=>D.p===x[1]&&D.i===+x[2]))s.deler.push({p:x[1],i:+x[2],t0:0,seg:[]})}
+    const lengde=async f=>{const u=await kjor(exe,['-hide_banner','-v','info','-i',f,'-map','0:v:0','-c','copy','-progress','pipe:2','-f','null','-'],3e4,{cwd:s.m});
+      const tid=/Duration: (\d+):(\d+):([\d.]+)/.exec(u),l=tid?tid[1]*3600+tid[2]*60+Number(tid[3]):Number([...u.matchAll(/out_time_us=(\d+)/g)].at(-1)?.[1])/1e6;
+      if(!(l>0))throw Error('kode 0: no picture');return l};
+    // Bare en fil som lar seg lese helt fra disken, men som FFmpeg ikke forstår, er ødelagt. En låst fil og en disk som er borte, stopper redningen, så den kan prøves igjen.
+    const odelagt=async(f,e)=>{if(!/^kode /.test(e.message)||/Permission denied|No such file/i.test(e.message))return false;await new Promise((r,j)=>fs.createReadStream(path.join(s.m,f)).on('error',j).on('end',r).resume());return true};
+    // Er filen helt fersk, kan den fortsatt bli skrevet ferdig. Derfor prøves den to ganger. Svaret er 0 når den er ødelagt.
+    const maal=async f=>{try{return await lengde(f)}catch(e){if(!await odelagt(f,e))throw e}await vent(3e3);try{return await lengde(f)}catch(e){if(!await odelagt(f,e))throw e;logg(`a part of the recording is damaged: ${f}`);return 0}};
     for(const D of s.deler){
-      if(!D.t0)continue;
       lesBiter(s,D);
       const fil=D.p+D.i+'-',L=video.filter(f=>f.startsWith(fil)&&/^\d+\.mkv$/.test(f.slice(fil.length))).sort();
       const M=new Map(D.seg.map(g=>[g[0],g])),G=[];
       let t=0;
       for(const f of L){
-        const g=M.get(f);
-        if(g&&g[1]>=0&&g[2]>g[1]&&Number.isFinite(g[2])){G.push(g);t=g[2]}
-        else{
-          const maal=()=>kjor(exe,['-hide_banner','-v','info','-i',f,'-map','0:v:0','-c','copy','-progress','pipe:2','-f','null','-'],3e4,{cwd:s.m});
-          let u;try{u=await maal()}catch(e){
-            // Ble MAYA drept, er den siste biten ofte bare påbegynt. Da lages økten av de andre. Er filen helt fersk, kan den fortsatt bli skrevet ferdig.
-            const siste=f===L.at(-1)&&G.length,odelagt=e=>/Invalid data|EBML header|End of file/i.test(e.message);
-            if(!siste||!odelagt(e))throw e;await vent(3e3);
-            try{u=await maal()}catch(e){if(!odelagt(e))throw e;logg(`the last part of the recording is damaged: ${f}`);deler.add(f);s.skadet=true;continue}
-          }
-          const tid=/Duration: (\d+):(\d+):([\d.]+)/.exec(u);
-          const l=tid?tid[1]*3600+tid[2]*60+Number(tid[3]):Number([...u.matchAll(/out_time_us=(\d+)/g)].at(-1)?.[1])/1e6;
-          if(!(l>0))throw Error('Incomplete video');
-          G.push([f,t,t+l]);t+=l
-        }
-        deler.add(f)
+        sett.add(f);const g=M.get(f);
+        if(g&&g[1]>=0&&g[2]>g[1]&&Number.isFinite(g[2])){G.push(g);t=g[2];continue}
+        const l=await maal(f);
+        if(l){G.push([f,t,t+l]);t+=l;continue}
+        // En ødelagt bit midt i bildet er noe annet enn en brå slutt. Da røres ingenting. Kameraet brukes så langt det er helt.
+        if(D.p==='bilde'){if(f!==L.at(-1))throw Error('Incomplete recording');s.skadet=true}else{for(const f of L)sett.add(f);break}
       }
-      D.seg=G
+      // Starten på delen ble ikke skrevet ned. Den første biten ble ferdig da filen sist ble endret.
+      if(!D.t0&&G.length)D.t0=Math.round((await P.stat(path.join(s.m,G[0][0]))).mtimeMs-G[0][2]*1e3);
+      D.seg=G;D.tom=!G.length
     }
-    if(deler.size!==video.length||!s.deler.some(D=>D.p==='bilde'&&D.seg.length))throw Error('Incomplete recording')
+    if(sett.size!==video.length||!s.deler.some(D=>D.p==='bilde'&&!D.tom))throw Error('Incomplete recording')
   }
   // Øktene lages ferdig etter at spillet er lukket, én om gangen.
   const lagOkter=s=>ibygg(async()=>{while(s.laas)await vent(300);if(await utenDisk(s.m))return savn(s.m);let feil='';
     if(s.redning)try{await finnBiter(s)}catch(e){await rest(s.m);brudd('LAGRE',e.message);return}
     s.ferdig||=[];s.klipp||=[];
     // Klipp som ikke rakk å bli laget før MAYA ble borte.
-    for(const K of[...s.klipp]){const D=s.deler.findLast(D=>D.p==='bilde'&&D.t0&&D.t0<K.til);try{if(!D&&s.redning)throw Error('Incomplete clip');if(D)await bygg(s,D,K.til-K.sek*1e3,K.til,'klipp',K.sang)}catch(e){if(e.message!=='KORT'){feil=e.message||'ukjent';continue}}s.klipp=s.klipp.filter(x=>x!==K);skrivOkt(s)}
-    for(const[fra,til,kutt]of s.vent)for(const D of s.deler.filter(D=>D.p==='bilde'&&D.t0)){const k=D.i+'|'+fra;if(s.ferdig.includes(k))continue;try{await bygg(s,D,fra,til,'okt',null,kutt);s.ferdig.push(k);skrivOkt(s)}catch(e){if(s.skadet||e.message!=='KORT')feil=e.message||'ukjent'}}
+    for(const K of[...s.klipp]){const D=s.deler.findLast(D=>D.p==='bilde'&&D.t0&&!D.tom&&D.t0<K.til);try{if(!D&&s.redning)throw Error('Incomplete clip');if(D)await bygg(s,D,K.til-K.sek*1e3,K.til,'klipp',K.sang)}catch(e){if(e.message!=='KORT'){feil=e.message||'ukjent';continue}}s.klipp=s.klipp.filter(x=>x!==K);skrivOkt(s)}
+    for(const[fra,til,kutt]of s.vent)for(const D of s.deler.filter(D=>D.p==='bilde'&&D.t0&&!D.tom)){const k=D.i+'|'+fra;if(s.ferdig.includes(k))continue;try{await bygg(s,D,fra,til,'okt',null,kutt);s.ferdig.push(k);skrivOkt(s)}catch(e){if(e.message!=='KORT')feil=e.message||'ukjent'}}
+    // Er det hele som er igjen, for kort til en økt, og noe var ødelagt, slettes ingenting av seg selv.
+    if(s.skadet&&s.vent.length&&!s.ferdig.length)feil||='KORT';
     // Gikk det galt, blir bitene liggende til det går, eller til noen sletter dem. Det som alt er lagret, lages ikke en gang til.
     if(avslutter)return;if(feil&&await utenDisk(s.m))return savn(s.m);if(feil){await rest(s.m);brudd('LAGRE',feil)}else{s.borte=true;await borte(s.m);iBruk.delete(s.m);rester.delete(s.m);if(bruddet==='LAGRE'&&!rester.size)bruddet=''}await rydd()});
   /* Disken kan bli koblet fra mens noe tas opp. Bitene ligger der, så økten lages ferdig når disken er tilbake, uten at noen gjør noe. Ingenting slettes imens. */
@@ -221,7 +223,7 @@ module.exports=d=>{
     const n=spor.length,kart=[];let fc='';if(n===1){fc=flt[0]+'[a0]';kart.push('-map','[a0]','-metadata:s:a:0','handler_name=Game')}else if(n){fc=flt.map((f,i)=>`${f},asplit=2[m${i}][s${i}]`).join(';')+`;${spor.map((_,i)=>`[m${i}]`).join('')}amix=inputs=${n}:normalize=0:duration=longest,alimiter=limit=0.95:level=0[alt]`;kart.push('-map','[alt]','-metadata:s:a:0','handler_name=All',...spor.flatMap((t,i)=>['-map',`[s${i}]`,`-metadata:s:a:${i+1}`,'handler_name='+t]))}
     const unik=Date.now().toString(36),tmp=path.join(s.m,`${id}-${unik}.mp4`);await kjor(exe,['-hide_banner','-y','-v','error',...inn,...(fc?['-filter_complex',fc]:[]),'-map','0:v',...kart,'-c:v','copy','-c:a','aac','-b:a','160k','-t',L.toFixed(3),...(type==='klipp'?['-movflags','+faststart']:[]),tmp],36e5,{cwd:s.m}).catch(async e=>{await borte(tmp);throw e});
     // Kameraet er en egen fil ved siden av, så det kan skrus av når du ser på.
-    let kam=null;const K=s.deler.filter(x=>x.p==='kamera'&&x.t0).map(x=>{if(!x.seg.length)lesBiter(s,x);return[x,x.seg.filter(g=>x.t0+g[2]*1e3>A&&x.t0+g[1]*1e3<A+L*1e3&&fs.existsSync(path.join(s.m,g[0])))]}).sort((a,b)=>b[1].length-a[1].length)[0];
+    let kam=null;const K=s.deler.filter(x=>x.p==='kamera'&&x.t0&&!x.tom).map(x=>{if(!x.seg.length)lesBiter(s,x);return[x,x.seg.filter(g=>x.t0+g[2]*1e3>A&&x.t0+g[1]*1e3<A+L*1e3&&fs.existsSync(path.join(s.m,g[0])))]}).sort((a,b)=>b[1].length-a[1].length)[0];
     if(K?.[1].length)try{const t=path.join(s.m,`${id}-${unik}k.mp4`);await kjor(exe,['-hide_banner','-y','-v','error',...await cat('k',K[1].map(g=>[g[0],g[2]-g[1]])),'-map','0:v','-c','copy',t],36e5,{cwd:s.m});kam=[t,(K[0].t0+K[1][0][1]*1e3-A)/1e3]}catch(e){logg('camera: '+e.message)}
     await P.mkdir(mappe,{recursive:true});let f=path.join(mappe,`${navn} ${tid}${type==='okt'?' session':''}`),i=1;for(;;i++){const g=f+(i>1?` (${i})`:'');if(!await finnes(g+'.mp4')&&!(kam&&await finnes(g+' camera.mp4'))){f=g;break}}
     if(kam)try{await flytt(kam[0],f+' camera.mp4')}catch(e){logg('camera: '+e.message);await borte(kam[0]);kam=null}try{await flytt(tmp,f+'.mp4')}catch(e){await borte(tmp);if(kam)await borte(f+' camera.mp4');throw e}
