@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.101.0",
+  "d": "2026-12-28T04:37Z",
+  "n": [
+   "Speak your messages on the AI page: press the microphone, talk, and press it again. MAYA writes it down in Norwegian on this PC, and you can change it before you send it. The first time it downloads 1.1 GB",
+   "The calendar in Screenshots has every day you played, with pictures, clips and sessions"
+  ],
+  "r": [
+   "The line for Claude and Codex next to the tabs changes colour as you run low, and the box behind it is new",
+   "The grey field when you point at a row in Built this week has room on both sides",
+   "The rule about Codex in New project fits how Codex works now"
+  ]
+ },
+ {
   "v": "0.100.0",
   "d": "2026-12-28T04:32Z",
   "n": [
