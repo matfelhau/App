@@ -43,9 +43,11 @@ function sipFlytt(hva,P,id,gjor,vei=0){const b=sipRolig()?null:SIPBEV[hva],m=b?.
 const sipI=()=>Date.now()<sipBeveger;
 // Det du trykker på, blir stående der det er på skjermen når panelet åpnes og lukkes, selv om radene får færre eller flere bilder.
 // På smale skjermer er lista borte mens panelet er åpent. Da åpnes panelet fra toppen, og hjem er stedet lista sto da det ble åpnet.
+// Står det noe høyt over panelet, som toppen i Library, åpnes det ved panelet i stedet, så navnet og knappene synes med en gang.
+const sipTopp=m=>{const e=document.querySelector('.bpn'),r=m.getBoundingClientRect(),o=e?e.getBoundingClientRect().top-Math.max(0,r.top)+m.scrollTop:0;m.scrollTo({top:o>m.clientHeight/3?o-12:0,behavior:'instant'})};
 function sipHold(velger,gjor,hjem=null){
   const alle=()=>[...document.querySelectorAll(velger)].filter(e=>e.getClientRects().length),y=e=>e.getBoundingClientRect().top,midt=innerHeight/2,F=alle(),i=F.reduce((a,e,j)=>Math.abs(y(e)-midt)<Math.abs(y(F[a])-midt)?j:a,0),m=faRuller(),fra=F.length?y(F[i]):null;
-  gjor();if(fra===null){if(hjem!==null)m.scrollTo({top:hjem,behavior:'instant'});return}if(!alle().length)return void m.scrollTo({top:0,behavior:'instant'});
+  gjor();if(fra===null){if(hjem!==null)m.scrollTo({top:hjem,behavior:'instant'});return}if(!alle().length)return sipTopp(m);
   for(let n=0;n<4;n++){const e=alle()[i],d=e?y(e)-fra:0;if(Math.abs(d)<1)break;const mangler=m.scrollTop+d-(m.scrollHeight-m.clientHeight);if(mangler>0)ssSett(ssLuft+mangler);m.scrollTo({top:m.scrollTop+d,behavior:'instant'})}
 }
 function sipLag(o){
