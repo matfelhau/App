@@ -1,9 +1,8 @@
 [
  {
   "v": "0.125.0",
-  "d": "2026-12-28T17:19Z",
+  "d": "2026-12-28T17:34Z",
   "n": [
-   "Pick a song in MAYA, and Spotify stays in the background",
    "Lyrics follow the song: the line being sung is sharp, and the rest fades and blurs",
    "Point at a song in Music, and the play button takes the place of the number. Press the name to open the song with its lyrics"
   ],
