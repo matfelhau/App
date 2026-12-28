@@ -7,7 +7,7 @@ const erSpillprosess=n=>{const l=n.toLowerCase();return has(GAMES,l)||Object.key
 // Bare det vi vet ligger et vanlig sted på disken, kan lukkes. Alt i Windows-mappa, og alt vi ikke vet hvor ligger, får ingen knapp. Core sjekker det samme en gang til.
 const topRad=n=>perf?.top?.find(x=>x[0].toLowerCase()===n.toLowerCase()),visProsess=n=>Object.keys(store.apps).find(a=>filnavn(a)===n.toLowerCase())||topRad(n)?.[2]?.d||n;
 const prosessSti=n=>{const t=topRad(n)?.[2];if(t?.w)return'';if(t?.p)return t.p;const l=n.toLowerCase(),a=Object.keys(store.apps).find(a=>filnavn(a)===l);return a?store.apps[a].p||'':''};
-const trygtSted=p=>/^[a-z]:\\[^\\]+\\/i.test(p)&&!/^[a-z]:\\windows\\/i.test(p);
+const trygtSted=p=>/^[a-z]:\\[^\\]+\\/i.test(p)&&!/^[a-z]:\\(windows|programdata\\microsoft\\windows defender)\\/i.test(p);
 const kanLukkes=n=>demo?['Google Chrome','Discord','Claude','Spotify'].includes(n):!!child&&/^[\w .+()&-]{1,60}$/.test(n)&&trygtSted(prosessSti(n))&&!ALDRI.test(n)&&!erSpillprosess(n)&&VINDU.has(n.toLowerCase());
 let minneAlle=false;
 function minneListe(){
