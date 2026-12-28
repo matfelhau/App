@@ -78,7 +78,7 @@ function vRad(v){
   return vsMed(v,apner?`<button class="var vkrad ${v.l?'':'ulest'}" data-do="vgjor" data-id="${esc(v.id)}">${inn}</button>`:`<div class="var ${v.l?'':'ulest'}">${inn}</div>`);
 }
 // Alt fra Torn samme dag står i én boks: barene som tall, og resten som linjer under. Tallene leses ut av teksten i varselet, så eldre varsler ser like ut.
-const VTORN={land:['plane','bl'],oc:['users','li'],drug:['pill','gr'],booster:['rocket','or'],medical:['syringe','ro'],nokkel:['triangle-alert','ro']};
+const VTORN={land:['plane','bl'],oc:['users','li'],drug:['pill','tu'],booster:['rocket','tu'],medical:['syringe','tu'],nokkel:['triangle-alert','ro']};
 function vTorn(V){
   const bar=v=>v.id.startsWith('torn-bar-')?v.s.split(', ').map(t=>{const m=/^(\w+) ([\d.,\s]+) of ([\d.,\s]+)$/.exec(t),b=m&&TNBAR.find(b=>b[1]===m[1]);return b&&[b,m[2],m[3]]}):[],B=V.find(v=>{const L=bar(v);return L.length&&L.every(Boolean)}),L=V.filter(v=>v!==B);
   return`<button class="vtb" data-do="vgjor" data-id="${esc(V[0].id)}"><span class="vth">${ic('swords')}Torn${B?vKl(B):''}${vPrikk(V.every(v=>v.l))}</span>${B?`<span class="vtt">${bar(B).map(([[,n,i,f],c,m])=>`<span><b>${c}</b><span class="${f}">${ic(i)}${c===m?n+' full':`of ${m} ${n.toLowerCase()}`}</span></span>`).join('')}</span>`:''}${L.map(v=>{const[i,f]=VTORN[v.id.split('-')[1]]||['swords','bl'];return`<span class="vtj ${v.l?'':'ulest'} ${f}">${ic(i)}<span class="vtx"><b>${esc(v.T)}</b>${v.s?`<span class="m">${esc(v.s)}</span>`:''}</span>${vKl(v)}</span>`}).join('')}</button>`;
@@ -99,7 +99,7 @@ const vLest=()=>{if(!ulesteVarsler())return;store.varsler=store.varsler.map(v=>(
 // Det du har sett, er lest når du lukker listen.
 function vLukk(){if(!vApen)return;if(vApen==='l')vLest();vApen='';tegnVarsler()}
 const VARDO={varsler:()=>{if(vApen)vLukk();else{vApen='l';tegnVarsler()}},vlest:()=>{vLest();tegnVarsler()},vvalg:()=>{vLukk();ylV=null;velgDel('Notifications');gaaTil('innstillinger')()},
-  vgjor:id=>{const v=(store.varsler||[]).find(x=>x.id===id);if(!v?.k)return;const g=v.k[1];vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g](id)}};
+  vgjor:id=>{const v=(store.varsler||[]).find(x=>x.id===id);if(!v?.k)return;const g=v.k[1];vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]?.(id)}};
 // Et trykk på varselet i Windows åpner det samme som knappen i raden, og raden er lest. Oppdateringen settes aldri i gang av det.
 function vTrykk(id){const v=(store.varsler||[]).find(x=>x.id===id),g=v?.k?.[1]??vUte.get(id);if(v&&!v.l){v.l=true;dirty=true}tegnVarsler();if(!g||g==='update'||venterPåFil())return;if(vApen)vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]?.(id)}
 document.addEventListener('change',e=>{const d=e.target.dataset?.vars;if(!d)return;if(venterPåFil())return draw();const[t,k]=d.split('-');store.varsel={...store.varsel,[t]:{...vValg(t),[k]:e.target.checked}};if(loaded)save();tegnVarsler()});

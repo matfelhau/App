@@ -32,10 +32,10 @@ function eSetning(g,S){
 /* ---------- Tegningen ---------- */
 // EKD har tallene bak hver tegning, så pekeren kan lese dem uten å tegne siden på nytt.
 const EKD=new Map;
-const ePar=(D,n,Y)=>{const x=i=>n>1?i/(n-1)*100:50,B=[];let r=[];D.forEach((v,i)=>{if(v===null){if(r.length)B.push(r);r=[]}else r.push([x(i),100-v/Y*100])});if(r.length)B.push(r);return B};
+const ePar=(D,n,Y,bro)=>{const x=i=>n>1?i/(n-1)*100:50,B=[];let r=[];D.forEach((v,i)=>{if(v===null){if(r.length&&!bro)B.push(r),r=[]}else r.push([x(i),100-v/Y*100])});if(r.length)B.push(r);return B};
 function eTegn(id,S,P,{n=P.length,topp=0,v='t',gruppe='',akse=false,fot=null,navn=''}){
   const[st,Y,t]=linjeAkse(Math.max(v==='o'?1:20,topp,...S.flatMap(s=>s.D.map(x=>x||0))),v!=='o');EKD.set(id,{S,P,n,Y,v,gruppe,navn});
-  return`<span class="epl${akse?' ekax':''}" data-ekd="${esc(id)}">${akse?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<i class="gl" style="bottom:${i*st/Y*100}%"><em>${t(i*st)}</em></i>`).join(''):''}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.map(s=>ePar(s.D,n,Y).map(r=>{const c=r.length>1?curve(r):`M${r[0][0]-.6} ${r[0][1]}h1.2`;return`${S.length===1&&r.length>1?`<path class="fl" style="fill:${s.f}" d="${c}L${r.at(-1)[0]} 100L${r[0][0]} 100Z"/>`:''}<path style="stroke:${s.f}" d="${c}"/>`}).join('')).join('')}</svg></span>${fot?`<span class="epf${akse?' ekax':''}">${fot.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}`;
+  return`<span class="epl${akse?' ekax':''}" data-ekd="${esc(id)}">${akse?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<i class="gl" style="bottom:${i*st/Y*100}%"><em>${t(i*st)}</em></i>`).join(''):''}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.map(s=>ePar(s.D,n,Y,v==='s').map(r=>{const c=r.length>1?curve(r):`M${r[0][0]-.6} ${r[0][1]}h1.2`;return`${S.length===1&&r.length>1?`<path class="fl" style="fill:${s.f}" d="${c}L${r.at(-1)[0]} 100L${r[0][0]} 100Z"/>`:''}<path style="stroke:${s.f}" d="${c}"/>`}).join('')).join('')}</svg></span>${fot?`<span class="epf${akse?' ekax':''}">${fot.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}`;
 }
 const eFot=P=>P.length<3?P.map(p=>p.l):[P[0].l,P[Math.floor((P.length-1)/2)].l,P.at(-1).l];
 /* ---------- Kortene ---------- */
