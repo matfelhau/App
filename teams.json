@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T22:36:17Z",
+ "updated": "2026-12-28T22:36:19Z",
  "teams": [
   {
    "id": "development",
@@ -124,10 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.140.0",
-   "updated": "2026-12-28T22:36:17Z",
+   "status": "working",
+   "doing": "Testing the new top of Overview",
+   "updated": "2026-12-28T22:36:19Z",
+   "next": "0.141.0 on Windows",
    "log": [
+    [
+     "idle",
+     "Approved 0.140.0",
+     "2026-12-28T22:36:17Z"
+    ],
     [
      "working",
      "Testing 0.140.0 on Windows",
@@ -172,11 +178,6 @@
      "working",
      "Trying 0.134.0 with Spotify in the background",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "working",
-     "Trying 0.132.0 through midnight on Windows",
-     "2026-12-28T20:44:01Z"
     ]
    ]
   },
