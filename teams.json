@@ -1,16 +1,26 @@
 {
  "v": 1,
- "updated": "2026-12-28T14:51:29Z",
+ "updated": "2026-12-28T15:51:51Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "0.119.0 is out. Preparing 0.120.0, and a new way to start songs",
-   "updated": "2026-12-28T14:51:28Z",
-   "next": "Package 0.120.0 and test it on Windows",
-   "version": "0.120.0",
+   "doing": "0.120.0 is out. Testing 0.121.0, a tidier MAYA that can start songs",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Release 0.121.0",
+   "version": "0.121.0",
    "log": [
+    [
+     "working",
+     "Version 0.120.0 is out. Testing 0.121.0, a tidier MAYA",
+     "2026-12-28T15:44:41Z"
+    ],
+    [
+     "working",
+     "0.119.0 is out. Preparing 0.120.0, and a new way to start songs",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "working",
      "0.119.0 is out. Preparing 0.120.0.",
@@ -50,16 +60,6 @@
      "working",
      "Putting together 0.114.0, which has to be out before New Year",
      "2026-12-28T10:52:01Z"
-    ],
-    [
-     "working",
-     "0.112.0 is out. Preparing 0.114.0, ready before New Year",
-     "2026-12-28T09:55:30Z"
-    ],
-    [
-     "working",
-     "0.111.0 is out. Testing 0.112.0 on Windows: safer cleanup of old recordings",
-     "2026-12-28T09:51:57Z"
     ]
    ]
   },
@@ -67,11 +67,26 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Rows in Sessions and the game card are fixed. Running all the tests",
-   "updated": "2026-12-28T14:51:28Z",
-   "next": "Shared buttons on Boss, World and War",
-   "version": "0.120.0",
+   "doing": "Overview is tidied. Testing a quick look at a session with the space bar",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Hand it to Testing",
+   "version": "0.122.0",
    "log": [
+    [
+     "working",
+     "Testing the tidier pages together",
+     "2026-12-28T15:51:20Z"
+    ],
+    [
+     "working",
+     "Tidying up Overview",
+     "2026-12-28T15:16:48Z"
+    ],
+    [
+     "working",
+     "Rows in Sessions and the game card are fixed. Running all the tests",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "working",
      "Making the game card clickable",
@@ -106,21 +121,6 @@
      "working",
      "Looking for mistakes in Gacha, Spending, Next, search and Shortcuts",
      "2026-12-28T12:51:44Z"
-    ],
-    [
-     "waiting",
-     "World and Territory War are out. Small fixes are ready for the next version",
-     "2026-12-28T12:27:24Z"
-    ],
-    [
-     "working",
-     "World and Territory War are out, fixing small things in Arcade",
-     "2026-12-28T12:02:31Z"
-    ],
-    [
-     "working",
-     "Testing World and Territory War for Arcade on Windows",
-     "2026-12-28T11:52:29Z"
     ]
    ]
   },
@@ -128,11 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Approved 0.119.0. Testing a whole year in Arcade",
-   "updated": "2026-12-28T14:51:28Z",
-   "next": "All of 0.120.0 on Windows",
-   "version": "0.120.0",
+   "doing": "Going through every page of 0.121.0, also on Windows",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Deleting the time for one game",
+   "version": "0.121.0",
    "log": [
+    [
+     "working",
+     "Approved 0.119.0. Testing a whole year in Arcade",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "waiting",
      "Approved 0.117.0 and every part of 0.118.0. Waiting for 0.118.0 to be packaged",
@@ -177,11 +182,6 @@
      "working",
      "Testing 0.103.0, starting with deleting a project folder",
      "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Checking 0.100.0, and how every page looks in different window sizes",
-     "2026-12-28T04:52:00Z"
     ]
    ]
   },
@@ -189,9 +189,20 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "The list of buttons and lists that look different is done",
-   "updated": "2026-12-28T14:51:28Z",
+   "doing": "Pictures of League, Achievements and Compare are ready for answers",
+   "updated": "2026-12-28T15:51:50Z",
+   "you": "2026-12-28T15:51:50Z",
    "log": [
+    [
+     "waiting",
+     "Pictures of three finished pages are ready for answers",
+     "2026-12-28T14:59:50Z"
+    ],
+    [
+     "waiting",
+     "The list of buttons and lists that look different is done",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "waiting",
      "The plan for after the design review is ready",
@@ -231,16 +242,6 @@
      "working",
      "Reading every text in MAYA for mistakes",
      "2026-12-28T09:51:28Z"
-    ],
-    [
-     "waiting",
-     "Design review is ready for answers",
-     "2026-12-28T08:57:56Z"
-    ],
-    [
-     "working",
-     "Checking the next version against the sketches",
-     "2026-12-28T08:57:25Z"
     ]
    ]
   },
@@ -307,10 +308,20 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "0.119.0 is out, ready for New Year. Everyone has tasks",
-   "updated": "2026-12-28T14:51:28Z",
-   "next": "0.120.0 with better rows in Sessions and a clickable game card",
+   "doing": "Everyone is tidying one page each after the design review",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "0.122.0 with safer saving",
    "log": [
+    [
+     "working",
+     "Sharing out the clean-up of the pages",
+     "2026-12-28T15:51:15Z"
+    ],
+    [
+     "working",
+     "0.119.0 is out, ready for New Year. Everyone has tasks",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "working",
      "0.116.0 and 0.117.0 are out. Everyone works on fixes",
@@ -350,16 +361,6 @@
      "working",
      "Coordinating the next three releases",
      "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Coordinating the next releases and sharing out the open bug reports",
-     "2026-12-28T04:51:47Z"
-    ],
-    [
-     "working",
-     "Handing out the next tasks",
-     "2026-12-28T04:27:00Z"
     ]
    ]
   },
@@ -367,10 +368,51 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Giving Game Market and Company the same look as the rest",
-   "updated": "2026-12-28T14:51:28Z",
-   "next": "Send it to Testing",
+   "doing": "Fixing two mistakes in Boss and War",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Stopping alerts from one game",
+   "version": "0.122.0",
    "log": [
+    [
+     "waiting",
+     "Deleting one game now clears it from League, Cup and Finished, waiting for Test",
+     "2026-12-28T15:42:48Z"
+    ],
+    [
+     "working",
+     "Deleting time for one game removes its name everywhere",
+     "2026-12-28T15:32:19Z"
+    ],
+    [
+     "waiting",
+     "Fantasy is put away, ready for review",
+     "2026-12-28T15:31:56Z"
+    ],
+    [
+     "working",
+     "Putting Fantasy away in Arcade, while points keep counting",
+     "2026-12-28T15:17:28Z"
+    ],
+    [
+     "waiting",
+     "Backup fix and Game Market changes are ready for review",
+     "2026-12-28T15:16:53Z"
+    ],
+    [
+     "working",
+     "Finding out why one daily backup was missed",
+     "2026-12-28T14:52:08Z"
+    ],
+    [
+     "waiting",
+     "Company and Game Market design is out for review",
+     "2026-12-28T14:51:51Z"
+    ],
+    [
+     "working",
+     "Giving Game Market and Company the same look as the rest",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "working",
      "Company and Game Market use the shared design parts",
@@ -380,46 +422,6 @@
      "idle",
      "Clock changes and travel tested, fixes handed over",
      "2026-12-28T14:36:46Z"
-    ],
-    [
-     "working",
-     "Both nights the clock changes passed. Testing travel on Windows with the last fix",
-     "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "Testing travel between time zones on Windows",
-     "2026-12-28T13:30:49Z"
-    ],
-    [
-     "working",
-     "Testing the nights the clock changes in 2027. Travel showed AI time counted twice",
-     "2026-12-28T12:51:45Z"
-    ],
-    [
-     "working",
-     "New Year passed on Windows. Testing the clock changes and travel in 2027",
-     "2026-12-28T11:52:29Z"
-    ],
-    [
-     "waiting",
-     "Checked bringing in a backup on Windows, waiting for 0.114.0",
-     "2026-12-28T11:22:43Z"
-    ],
-    [
-     "working",
-     "Testing that a backup can be restored while a game is open",
-     "2026-12-28T10:52:02Z"
-    ],
-    [
-     "working",
-     "Fixing AI sessions that run past midnight while MAYA is closed",
-     "2026-12-28T10:13:07Z"
-    ],
-    [
-     "waiting",
-     "New Year test on Windows passed on 0.112.0",
-     "2026-12-28T10:12:55Z"
     ]
    ]
   },
@@ -427,10 +429,21 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Showing the end date on very long sessions",
-   "updated": "2026-12-28T14:51:28Z",
-   "next": "Fix sessions that go past midnight in History",
+   "doing": "Tidying up the Cards page",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Run the tests and send it to Testing",
+   "version": "0.122.0",
    "log": [
+    [
+     "waiting",
+     "Library cleanup is ready and waiting for a check",
+     "2026-12-28T15:39:37Z"
+    ],
+    [
+     "working",
+     "Showing the end date on very long sessions",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "waiting",
      "Numbers from Steam and Minecraft are fixed, waiting for the test team",
@@ -470,16 +483,6 @@
      "working",
      "Fixing small things on the page for a game",
      "2026-12-28T11:52:29Z"
-    ],
-    [
-     "working",
-     "Fixing small design errors on the page for a game",
-     "2026-12-28T11:51:18Z"
-    ],
-    [
-     "waiting",
-     "Screenshots and Up next fixes are ready for testing",
-     "2026-12-28T11:29:23Z"
     ]
    ]
   },
@@ -487,10 +490,30 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing two fixes for Clips on Windows",
-   "updated": "2026-12-28T14:51:28Z",
-   "next": "Test the safer saving from Codex",
+   "doing": "New Clips overview is in 0.121.0. Checking safer saving on Windows",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Report what is left to fix",
    "log": [
+    [
+     "working",
+     "New Clips overview is ready, checking the storage changes on Windows",
+     "2026-12-28T15:24:53Z"
+    ],
+    [
+     "working",
+     "New Clips overview is built, testing on Windows",
+     "2026-12-28T15:12:00Z"
+    ],
+    [
+     "waiting",
+     "Clips fixes are ready, and saves and the engine upgrade are tested",
+     "2026-12-28T14:54:53Z"
+    ],
+    [
+     "working",
+     "Testing two fixes for Clips on Windows",
+     "2026-12-28T14:51:28Z"
+    ],
     [
      "working",
      "Testing saves, backups and the engine upgrade on Windows",
@@ -520,26 +543,6 @@
      "working",
      "Making sure numbers read from recordings are right",
      "2026-12-28T10:52:02Z"
-    ],
-    [
-     "waiting",
-     "Your data now survives crashes, locked files and full disks in tests",
-     "2026-12-28T10:41:41Z"
-    ],
-    [
-     "working",
-     "Checking that your data survives power cuts and full disks",
-     "2026-12-28T09:51:58Z"
-    ],
-    [
-     "waiting",
-     "Deleting everything now really clears all tracked data",
-     "2026-12-28T09:45:32Z"
-    ],
-    [
-     "working",
-     "Checking that deleted data is really gone",
-     "2026-12-28T09:22:20Z"
     ]
    ]
   },
@@ -547,11 +550,21 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Building the new design for notifications",
-   "updated": "2026-12-28T14:51:29Z",
-   "next": "Testing it in light, dark and narrow windows",
-   "version": "0.120.0",
+   "doing": "Time and stats and Compare are tidied. Finding out why a long test failed",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Hand over both pages",
+   "version": "0.122.0",
    "log": [
+    [
+     "working",
+     "Handing over the new notifications and two AI project features for testing",
+     "2026-12-28T15:13:45Z"
+    ],
+    [
+     "working",
+     "Building the new design for notifications",
+     "2026-12-28T14:51:29Z"
+    ],
     [
      "waiting",
      "Review done, fixes with Test and Codex",
@@ -591,16 +604,6 @@
      "working",
      "Testing the AI page with very large and broken logs",
      "2026-12-28T12:52:22Z"
-    ],
-    [
-     "working",
-     "Testing the AI page with very large logs",
-     "2026-12-28T12:51:45Z"
-    ],
-    [
-     "waiting",
-     "Fixes for when Torn or the key fails are with testing. Long runs on Windows still going",
-     "2026-12-28T11:55:52Z"
     ]
    ]
   },
@@ -608,10 +611,16 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Fixing three ways data could be lost, before the safer saving goes out",
-   "updated": "2026-12-28T14:51:29Z",
-   "next": "Undo for recordings",
+   "doing": "Testing safer saving and a check of every saved number on Windows",
+   "updated": "2026-12-28T15:51:50Z",
+   "next": "Fix what the tests find",
+   "version": "0.122.0",
    "log": [
+    [
+     "working",
+     "Fixing three ways data could be lost, before the safer saving goes out",
+     "2026-12-28T14:51:29Z"
+    ],
     [
      "working",
      "Making MAYA start faster, then four of the pages",
@@ -656,11 +665,6 @@
      "working",
      "First two fixes are out in 0.101.0. Has the next bugs and mini games",
      "2026-12-28T05:52:00Z"
-    ],
-    [
-     "working",
-     "Four deliveries approved. Territory War is being prepared next",
-     "2026-12-28T04:52:00Z"
     ]
    ]
   },
@@ -668,10 +672,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Fixing small mistakes nobody else has",
-   "updated": "2026-12-28T14:51:29Z",
-   "next": "Hidden games are never mentioned by name",
+   "doing": "Hidden games are never mentioned by name. The last tests are running",
+   "updated": "2026-12-28T15:51:51Z",
+   "next": "Hand it to Testing",
    "log": [
+    [
+     "working",
+     "Fixing small mistakes nobody else has",
+     "2026-12-28T14:51:29Z"
+    ],
     [
      "waiting",
      "Small fixes for the next version are ready to be checked",
@@ -716,11 +725,6 @@
      "waiting",
      "Microphone and Automatic fixes ready for the next release",
      "2026-12-28T11:21:48Z"
-    ],
-    [
-     "working",
-     "Testing speech when something goes wrong, like a microphone that is unplugged",
-     "2026-12-28T10:52:02Z"
     ]
    ]
   }
