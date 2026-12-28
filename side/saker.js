@@ -1,13 +1,13 @@
 /* AI-siden, fanen Issues: sakene på GitHub i prosjektet du velger, og hver sak til å lese. Settes inn foran start.js av build.py.
    Titler og tekst er skrevet av andre. De vises som ren tekst, og ingenting i dem blir til kode, bilder eller lenker. */
 // store.sakrep={r: lageret du valgte sist, egne: [lagre du skrev inn selv]}. SKR=[[prosjekt, lager]] fra mappene til øktene dine. SKD={lager: svaret fra core.js}.
-let SKR=null,skHenter=false,skFeil='',skId=0,skSak=null;const SKD=new Map,skS=()=>loggObj(store.sakrep)?store.sakrep:{},SKRE=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i;
+let skProT=0,skProN='',SKR=null,skHenter=false,skFeil='',skId=0,skSak=null;const SKD=new Map,skS=()=>loggObj(store.sakrep)?store.sakrep:{},SKRE=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i;
 const skAlle=()=>{const M=new Map;for(const[w,r]of[...(SKR||[]),...(skS().egne||[]).map(r=>[r.split('/')[1],r])])if(!M.has(r.toLowerCase()))M.set(r.toLowerCase(),{w,r});return[...M.values()]};
 const skVelg=()=>{const L=skAlle(),v=skS().r;return L.find(x=>x.r===v)||L[0]||null};
 async function skHent(){
-  if(skHenter||!own||demo||page!=='ai'||aiFane!=='aisak'||aiHer()||document.hidden||playing())return;skHenter=true;const vis=()=>{if(page==='ai'&&aiFane==='aisak')soft()};
+  if(skHenter||!own||demo||page!=='ai'||aiFane!=='aisak'&&!(aiFane==='aipro'&&aiValgt)||aiHer()||document.hidden||playing())return;skHenter=true;const vis=()=>{if(page==='ai'&&(aiFane==='aisak'||aiFane==='aipro'&&aiValgt))soft()};
   try{if(!SKR){const o=JSON.parse(await desk.fs.readFile('airepoer:'));SKR=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&SKRE.test(x[1])).map(x=>[String(x[0]),x[1]]);vis()}
-    const v=skVelg();if(!v)return;const les=async x=>{const o=JSON.parse(await desk.fs.readFile('aisaker:'+v.r+x));if(o)SKD.set(v.r,{...o,L:(Array.isArray(o.L)?o.L:[]).filter(q=>q&&q.nr>0).map(q=>({...q,t:String(q.t),merk:Array.isArray(q.merk)?q.merk.map(String):[]}))})};
+    const v=aiFane==='aipro'?skAlle().find(x=>x.w.toLowerCase()===aiValgt.toLowerCase()):skVelg();if(!v)return;const les=async x=>{const o=JSON.parse(await desk.fs.readFile('aisaker:'+v.r+x));if(o)SKD.set(v.r,{...o,L:(Array.isArray(o.L)?o.L:[]).filter(q=>q&&q.nr>0).map(q=>({...q,t:String(q.t),merk:Array.isArray(q.merk)?q.merk.map(String):[]}))})};
     // Det forrige svaret først, så noe står der med en gang.
     if(!SKD.has(v.r)){await les('');if(SKD.has(v.r))vis()}
     try{await les('|ny');skFeil=''}catch(e){skFeil=/404/.test(e?.message)?'borte':'nett'}

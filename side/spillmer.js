@@ -14,7 +14,8 @@ function sgUka(x){
 // Dagen du spilte sist: øktene i dette spillet. Var det pause midt i, står det hvor mye av tiden du spilte.
 function sgSistTip(x){
   if(!x.sist)return'';const k=key(x.sist),L=store.sess.filter(s=>s.m>=1&&key(s.s)===k&&s.n===sideFor(x)).sort((a,b)=>a.s-b.s);if(!L.length)return'';
-  const tid=s=>`${dur(s.m)}${(s.e-s.s)/6e4-s.m>=2?' played':''}`;return` class="sgsi" tabindex="0" data-tip="${esc([`${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}\t${dur(add(L.map(s=>s.m)))}`,...L.slice(-8).map(s=>`${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}\t${tid(s)}`)].join('\n'))}"`;
+  // Lengden står alt i linjen du peker på. Én økt gir bare når den var, flere gir én rad hver, uten summen.
+  const naar=s=>`${klok(s.s)} to ${pagar(s)?'now':klok(s.e)}`,dag=fmt(from(k),{weekday:'short',day:'numeric',month:'short'});return` class="sgsi" tabindex="0" data-do="sgdag" data-id="${k}" data-tip="${esc(L.length===1?`${dag}, ${naar(L[0])}`:[dag,...L.slice(-8).map(s=>`${naar(s)}\t${dur(s.m)}`)].join('\n'))}"`;
 }
 
 /* ---------- Ved navnet ---------- */

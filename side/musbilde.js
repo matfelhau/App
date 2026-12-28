@@ -15,10 +15,11 @@ const mbKnapp=k=>own&&!demo?`<button class="bt mbk" data-do="mbivelg" data-id="$
 /* ---------- Størrelsen i toppen ---------- */
 // Et bilde strekkes aldri. Er det for lite til å fylle plassen skarpt, vises det i sin egen størrelse, med det samme bildet uskarpt bak.
 function snftPass(){
-  for(const f of document.querySelectorAll('.snft')){const i=f.querySelector('img');if(!i?.naturalWidth)continue;const r=f.getBoundingClientRect(),z=devicePixelRatio||1,k=Math.max(r.width/i.naturalWidth,r.height/i.naturalHeight)*z,s=Math.min(r.height-56,r.width-72,Math.min(i.naturalWidth,i.naturalHeight)/z);
-    f.classList.toggle('liten',k>1.12);if(k>1.12)f.style.setProperty('--s',Math.round(Math.max(96,s))+'px')}
+  for(const f of document.querySelectorAll('.snft')){const i=f.querySelector('img');if(!i?.naturalWidth)continue;const z=devicePixelRatio||1,W=i.naturalWidth/z,H=i.naturalHeight/z,h=f.parentElement.clientHeight;
+    // Opptil en femdel større enn det er, synes ikke. Er plassen bredere, blir bildet smalere i stedet for strukket.
+    const liten=H*1.2<h||W*1.2<Math.min(420,f.parentElement.clientWidth*.45);f.classList.toggle('liten',liten);f.style.maxWidth=liten?'':Math.round(W*1.2)+'px';if(liten)f.style.setProperty('--s',Math.round(Math.max(96,Math.min(h-56,W,H)))+'px')}
 }
-document.addEventListener('load',e=>{if(e.target.closest?.('.snft'))snftPass()},true);
+addEventListener('resize',snftPass);document.addEventListener('load',e=>{if(e.target.closest?.('.snft'))snftPass()},true);
 /* ---------- Vinduet ---------- */
 async function mbLes(fil){
   const u=URL.createObjectURL(fil);try{const i=new Image;i.src=u;await i.decode();if(i.naturalWidth<40)throw 0;const s=Math.min(1,1920/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.92)}finally{URL.revokeObjectURL(u)}
