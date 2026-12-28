@@ -6,8 +6,8 @@ const ALLE='*',EV=[['t','Hours'],['o','Sessions'],['s','Session length']],EP=[['
 let eg=null;
 // Det valgfrie, uten det som ikke gir mening.
 function eEkstra(g){
-  const{st,se,f,mk,an,de,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))].slice(0,20),F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
-  return{...r,...(st==='m'||st==='l'?{st}:{}),...(se==='n'||se==='0'?{se}:{}),...(mk?{mk:1}:{}),...(['g','u','m'].includes(de)?{de}:{}),...(A.length?{an:A}:{}),...(Object.keys(F).length?{f:F}:{})};
+  const{st,se,f,mk,an,de,kl,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))].slice(0,20),F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
+  return{...r,...(st==='m'||st==='l'?{st}:{}),...(se==='n'||se==='0'?{se}:{}),...(has(GFV,String(kl))?{kl}:{}),...(mk?{mk:1}:{}),...(['g','u','m'].includes(de)?{de}:{}),...(A.length?{an:A}:{}),...(Object.keys(F).length?{f:F}:{})};
 }
 const eNavn=n=>n===ALLE?'All games':n,eIko=n=>n===ALLE?`<span class="sy">${ic('gamepad-2')}</span>`:ico(n);
 // Fire uker har ikke nok måneder, og tolv måneder har for mange dager.
@@ -15,7 +15,7 @@ const eLov=(p,l)=>!(p==='m'&&l==='4'||p==='d'&&l==='aar');
 const eGyldig=g=>({...eEkstra(g),v:EV.some(x=>x[0]===g.v)?g.v:'t',l:EL.some(x=>x[0]===g.l)?g.l:'12',...(EP.some(x=>x[0]===g.p)&&eLov(g.p,EL.some(x=>x[0]===g.l)?g.l:'12')?{p:g.p}:{p:'u'})});
 function renskGrafer(s){
   if(s.topp!==undefined&&!(Array.isArray(s.topp)&&s.topp.every(x=>typeof x==='string')))delete s.topp;if(s.grafer===undefined)return;
-  s.grafer=(Array.isArray(s.grafer)?s.grafer:[]).filter(g=>g&&typeof g.id==='string'&&typeof g.navn==='string'&&Array.isArray(g.n)).map(g=>eGyldig({id:g.id,navn:g.navn.slice(0,40),n:[...new Set(g.n.filter(x=>typeof x==='string'))].slice(0,EMAKS),v:g.v,p:g.p,l:g.l,st:g.st,se:g.se,f:g.f,mk:g.mk,an:g.an,de:g.de})).filter(g=>g.n.length||g.an).slice(0,GMAKS);
+  s.grafer=(Array.isArray(s.grafer)?s.grafer:[]).filter(g=>g&&typeof g.id==='string'&&typeof g.navn==='string'&&Array.isArray(g.n)).map(g=>eGyldig({id:g.id,navn:g.navn.slice(0,40),n:[...new Set(g.n.filter(x=>typeof x==='string'))].slice(0,EMAKS),v:g.v,p:g.p,l:g.l,st:g.st,se:g.se,f:g.f,mk:g.mk,an:g.an,de:g.de,kl:g.kl})).filter(g=>g.n.length||g.an).slice(0,GMAKS);
 }
 /* ---------- Tallene ---------- */
 // Punktene eldst først. Uker går fra mandag og måneder fra den første, og det som er eldre enn målingen, er ikke med.
@@ -36,7 +36,8 @@ const eVis=(v,m)=>m===null?'No sessions':v==='o'?fl(m,'session'):m>=1?dur(m):'�
 const eUnder=g=>`${{t:'Hours',o:'Sessions',s:'Session length'}[g.v]} per ${{d:'day',u:'week',m:'month'}[g.p]}`,eForslag=g=>`${g.n.length>2?fl(g.n.length,'game'):g.n.map(n=>has(EFOLG,n)?n==='>s'?'Last played':'Most played':eNavn(n)).join(' and ')||'Others'}, ${eUnder(g).toLowerCase()}`.slice(0,40);
 /* ---------- Siden ---------- */
 function egenSide(){
-  const alle=toNavn();eg=eGyldig(eg||{n:alle.slice(0,3),v:'t',p:'u',l:'12'});eg.n=eg.n.filter(n=>n===ALLE||has(EFOLG,n)||alle.includes(n));
+  const ferdig=gfHer();if(ferdig)return gfSide(ferdig);
+  const alle=toNavn();eg=eGyldig(eg&&!eg.kl?eg:{n:alle.slice(0,3),v:'t',p:'u',l:'12'});eg.n=eg.n.filter(n=>n===ALLE||has(EFOLG,n)||alle.includes(n));
   const lagret=(store.grafer||[]).find(g=>g.id===eg.id),P=ePunkter(eg.p,eg.l),S=eSerier(eg,P),en=S.length&&eEtt(eg),fri=[ALLE,...alle].filter(n=>!eg.n.includes(n)&&!(eg.an||[]).includes(n)),folg=Object.keys(EFOLG).filter(n=>!eg.n.includes(n));
   const hvorfor=(k,id)=>k==='p'&&(eg.de==='u'||eg.de==='m')?eg.de==='u'?'Split by weekday already goes week by week':'Split by month already goes day by day':k==='p'&&!eLov(id,eg.l)||k==='l'&&!eLov(eg.p,id)?id==='m'||id==='4'?'Four weeks is too short to show months':'Too many days for 12 months. Use weeks or months':k==='mk'&&id&&!en?'Works with one game':'';
   const valg=(t,k,L)=>`<div><span class="m">${t}</span><div class="ss" role="group" aria-label="${t}">${L.map(([id,n])=>{const h=hvorfor(k,id);return`<button data-do="gegen" data-id="${k}:${id}" aria-pressed="${String(k==='mk'?en&&eg.mk||'':eg[k]||'')===id}" ${h?sperret(n,h):''}>${n}</button>`}).join('')}</div></div>`;
@@ -56,8 +57,8 @@ function lagreGraf(){
 }
 const EGDO={
   gegen:id=>{const[k,v]=id.split(':');eg[k]=v;draw()},gbort:n=>{if(n===EREST)delete eg.an;else eg.n=eg.n.filter(x=>x!==n);draw()},glagre:lagreGraf,
-  gny:()=>{eg=null;if(page==='graf')draw();else location.hash='graf'},
-  gapnel:id=>{const g=(store.grafer||[]).find(x=>x.id===id);if(!g)return;eg={...g,n:[...g.n]};if(page==='graf'){draw();$('main').scrollTo({top:0,behavior:'smooth'})}else location.hash='graf'},
+  gny:()=>{location.hash='graf/ny'},
+  gapnel:id=>{const g=(store.grafer||[]).find(x=>x.id===id);if(!g)return;if(g.kl){gfValgt='';location.hash='graf/'+g.kl;return}eg={...g,n:[...g.n]};if(page==='graf'&&!gfHer()){draw();$('main').scrollTo({top:0,behavior:'smooth'})}else location.hash='graf'},
   gslett:id=>{const L=store.grafer||[],i=L.findIndex(g=>g.id===id);if(i<0)return;const g=L[i];store.grafer=L.filter(x=>x!==g);const åpen=eg?.id===id;if(åpen)eg={...eg,id:undefined};save();draw();undone=()=>{const N=[...(store.grafer||[])];N.splice(i,0,g);store.grafer=N;if(åpen&&eg&&!eg.id)eg={...eg,id}};say(`${g.navn} is deleted.`,true)}
 };
 document.addEventListener('change',e=>{if(e.target.id==='gadd'&&e.target.value&&eg){eg.n=[...eg.n,e.target.value];draw()}});
