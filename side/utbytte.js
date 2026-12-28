@@ -57,4 +57,4 @@ function utbSide(K){
 }
 const utbAnt=n=>nf(n,n<.01?4:n<1?2:1);
 const UTBDO={utbvalg:v=>{const i=v.indexOf('|'),k=v.slice(0,i),g=v.slice(i+1),m=store.mynt;if(!m||venterPåFil())return;if(g)m.ug={...m.ug,[g]:k};else{delete m.ug;if(k==='c')m.uc=true;else delete m.uc}if(loaded)save();draw();document.dispatchEvent(new CustomEvent('utbvalg'))},
-  utbvis:()=>cnAapne('u'),utbaapne:g=>fnEr(g)?DO.fnapne(g):inEr(g)?DO.invelg(g.slice(4)):DO.maksje(g)};
+  utbvis:()=>cnAapne('u'),utbaapne:g=>fnEr(g)?DO.invelg(g):inEr(g)?DO.invelg(g.slice(4)):DO.maksje(g)};

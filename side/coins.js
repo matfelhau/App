@@ -1,10 +1,10 @@
 /* Game Market: siden Your coins, med andelene, kurven mot hele børsen, kampen mot MAYA og nivåene. Settes inn foran start.js av build.py. */
 let cnDel='s',cnMot='b'; // cnMot: hvem forspranget måles mot, b er hele børsen og m er MAYA
-try{const v=localStorage.getItem('altmulig-coinsdel');if('salnu'.includes(v||'-'))cnDel=v}catch{}
-const CNDEL={s:'Shares',u:'Dividends',f:'Funds',a:'Against the market',l:'Levels'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${mtal(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
+try{const v=localStorage.getItem('altmulig-coinsdel');if('salu'.includes(v||'-'))cnDel=v}catch{}
+const CNDEL={s:'Shares',u:'Dividends',a:'Against the market',l:'Levels'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${mtal(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
 /* ---------- Nivåene ---------- */
 // store.borstopp er det meste du har hatt. Nivået regnes av det, så det går aldri ned. Det endrer bare fargen på kurven din og merket.
-const CNIVA=[['Beginner',COINS,'light-dark(#3f7df6,#6b9bff)','Blue'],['Trader',1250,'light-dark(#1b9a90,#3fc7bb)','Teal'],['Broker',1600,'light-dark(#8a63e8,#ab8cf5)','Purple'],['Legend',2500,'light-dark(#d08a12,#f0b445)','Gold'],['Tycoon',1e4,'light-dark(#c8453a,#f28b80)','Red'],['Magnate',1e5,'light-dark(#c23a7e,#f07fb4)','Pink'],['Millionaire',1e6,'light-dark(#3f8f3a,#79c873)','Green'],['Billionaire',1e9,'light-dark(#33424f,#c3cfda)','Steel']];
+const CNIVA=[['Beginner',COINS,'light-dark(#3f7df6,#6b9bff)','Blue','#2f62d9'],['Trader',1250,'light-dark(#1b9a90,#3fc7bb)','Teal','#148a7b'],['Broker',1600,'light-dark(#8a63e8,#ab8cf5)','Purple','#6d2fd0'],['Legend',2500,'light-dark(#d08a12,#f0b445)','Gold','#b8791a'],['Tycoon',1e4,'light-dark(#cf4a18,#ff8f63)','Orange','#c22f14'],['Magnate',1e5,'light-dark(#c23a7e,#f07fb4)','Pink','#c21f56'],['Millionaire',1e6,'light-dark(#24809f,#7fd3ee)','Ice blue','#3a8fb0'],['Billionaire',1e9,'light-dark(#2c2618,#f3dc9a)','Black and gold','#5a4413']];
 const cnDager=()=>{const t=Math.min(handler()[0]?.[0]??Infinity,store.maya?.t??Infinity);return Number.isFinite(t)?Math.max(1,-until(key(t))+1):1};
 const cnTopp=K=>Math.max(COINS,store.borstopp||0,...(store.borstopp?[verdi(K)]:verdiRekke(K,cnDager())));
 const cnNiva=K=>{const t=cnTopp(K);return Math.max(0,CNIVA.findLastIndex(n=>t>=n[1]-1e-6))},cnMerke=i=>`<span class="cnm" style="--nf:${CNIVA[i][2]}">${CNIVA[i][0]}</span>`;
@@ -74,15 +74,15 @@ function cnForsprang(A,B,navn){
   return`<div class="cnf">${[Y,0,-Y].map(v=>`<div class="gl ${v?'':'null'}" style="bottom:${(v+Y)/Y*50}%"><em>${v?(v>0?'+':'−')+mtal(Math.abs(v)):'0'}</em></div>`).join('')}${D.map((v,i)=>{const k=n-1-i,h=Math.abs(v)/Y*50;return`<div class="col" role="img" tabindex="0" style="left:${nf2((i+.5)/n*100)}%;width:${nf2(100/n)}%" data-tip="${esc(`${near(k)}\n${Math.abs(v)<.5?'Even':v>0?'You are ahead by':`${navn} is ahead by`}\t${Math.abs(v)<.5?'':fl(Math.round(Math.abs(v)),'coin')}`)}"><i class="${v<0?'n':'o'}${k?'':' na'}" style="${v<0?'top':'bottom'}:50%;height:max(2px,${nf2(h)}%)"></i>${k%ev?'':`<s>${near(k)}</s>`}</div>`}).join('')}</div>`;
 }
 /* ---------- Delene av siden ---------- */
-const cnNavn=g=>inEr(g)?inNavn(inFinn(g)):fnEr(g)?fnFinn(g)?.n||'Fund':vis(g),cnIko=g=>inEr(g)?`<span class="app cnfi" style="color:${inFarge(inFinn(g)||{})}">${ic('layers')}</span>`:fnEr(g)?`<span class="app cnfi">${ic('layers')}</span>`:ico(g);
-// «2 games, 1 program and 1 index»
-function cnHva(L){const D=[['game',g=>catOf(g)==='Spill'],['program',g=>!fnEr(g)&&!inEr(g)&&catOf(g)!=='Spill'],['fund',fnEr],['index',inEr,'indexes']].map(([t,f,m])=>{const n=L.filter(f).length;return n?fl(n,t,m):''}).filter(Boolean);return D.length>1?`${D.slice(0,-1).join(', ')} and ${D.at(-1)}`:D[0]||''}
+const cnNavn=g=>inEr(g)?inNavn(inFinn(g)):fnEr(g)?fnFinn(g)?.n||'Fund':vis(g),cnIko=g=>inEr(g)?`<span class="app cnfi" style="color:${inFarge(inFinn(g)||{})}">${ic('layers')}</span>`:fnEr(g)?`<span class="app cnfi" style="color:${fsFarge(g)}">${ic('layers')}</span>`:ico(g);
+// «2 games, 1 program and 1 fund»
+function cnHva(L){const D=[['game',g=>catOf(g)==='Spill'],['program',g=>!fnEr(g)&&!inEr(g)&&catOf(g)!=='Spill'],['fund',g=>fnEr(g)||inEr(g)]].map(([t,f])=>{const n=L.filter(f).length;return n?fl(n,t):''}).filter(Boolean);return D.length>1?`${D.slice(0,-1).join(', ')} and ${D.at(-1)}`:D[0]||''}
 function cnAndeler(K){
   const L=[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)]).filter(x=>x[1]>0).sort((a,b)=>b[1]*naa(K,b[0])-a[1]*naa(K,a[0])),sum=add(L.map(([g,n])=>n*naa(K,g))),plass=($('main').clientWidth||900)<620?6:12;
   if(!L.length)return hdr('What you own','')+tomSide('layers','No shares yet','Buy a game, and its cards land here.',`<button class="bt bk" data-do="mvis" data-id="t">See the prices</button>`);
   return hdr('What you own',`${mtFl(sum)} in ${cnHva(L.map(x=>x[0]))}`)+L.map(([g,n])=>{
-    const ind=inEr(g),v=ind?1:Math.max(1,Math.min(Math.floor(n),plass)),x=fnEr(g)||ind?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):spillTone(medNavn(fnBland(fnFinn(g))[0]?.[0]||g))}">${ic('layers')}</span>`;
-    return`<button class="cna" data-do="${x?'maksje':ind?'invelg':'fnapne'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${mtFl(n*naa(K,g))}</span></span></button>`}).join('');
+    const ind=inEr(g),v=ind?1:Math.max(1,Math.min(Math.floor(n),plass)),x=fnEr(g)||ind?null:medNavn(g);if(x)VIST.set(x.id,x);const k=x?osBilde(x):`<span class="bi uten" style="--t:${ind?inFarge(inFinn(g)):fsFarge(g)}">${ic('layers')}</span>`;
+    return`<button class="cna" data-do="${x?'maksje':'invelg'}" data-id="${esc(ind?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}, ${krAnt(n)} worth ${nf(n*naa(K,g))} coins"><span class="cnk">${Array.from({length:v},(_,i)=>`<i>${k}${i===v-1&&Math.floor(n)>v&&!ind?`<em>+${nf(Math.floor(n)-v)}</em>`:''}</i>`).join('')}</span><span class="cnb"><b class="el">${n%1?inTall(n):nf(n)} ${esc(cnNavn(g))}</b><span class="m">${mtFl(n*naa(K,g))}</span></span></button>`}).join('');
 }
 function cnHandler(K){
   const H0=handler(),H=utbHandler(),R=[...new Set(H.map(h=>h[1]))].map(g=>{const h=H.filter(x=>x[1]===g),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),ub=H0.filter(x=>x[1]===g&&utbRad(x)),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),mer=add(ub.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk+mer-ns;return{g,kj:ut/nk,hva:e>1e-6?`worth ${ett(naa(K,g))}`:`sold at ${ett(inn/ns)}`,r:inn+add(ub.map(x=>x[2]?0:x[3]))+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
@@ -107,13 +107,13 @@ function cnMotDel(K,V,B,M,niv){
   return`<div class="r cnr2">${m&&M?`<section>${kurve+led}</section><section>${cnKamp(K,m,M,V)}</section>`:`<section>${kurve}</section><section>${led+før}</section>`}</div>`;
 }
 function cnNivaer(K,niv){
-  const t=cnTopp(K),n=CNIVA[niv+1],del=n?Math.min(1,Math.max(0,(t-CNIVA[niv][1])/(n[1]-CNIVA[niv][1]))):1,rad=r=>`<div class="cnl"><div class="cnl0"><u style="width:${nf2(Math.max(0,Math.min(4,niv+del-r))/4*100)}%;background:${CNIVA[niv][2]}"></u></div>${CNIVA.slice(r,r+4).map(([navn,v,f,farge],q)=>(i=>`<div class="${i<=niv?'tatt':''}"><i style="--nf:${f}">${ic(i<=niv?'check':'lock')}</i><b>${navn}</b><span>${mtal(v)} coins</span><span class="m">${i===niv?'You are here':`${farge} line and badge`}</span></div>`)(r+q)).join('')}</div>`;
+  const t=cnTopp(K),n=CNIVA[niv+1],del=n?Math.min(1,Math.max(0,(t-CNIVA[niv][1])/(n[1]-CNIVA[niv][1]))):1,rad=r=>`<div class="cnl"><div class="cnl0"><u style="width:${nf2(Math.max(0,Math.min(4,niv+del-r))/4*100)}%;background:${CNIVA[niv][2]}"></u></div>${CNIVA.slice(r,r+4).map(([navn,v,,farge],q)=>(i=>`<div class="${i<=niv?'tatt':''}">${oyMerke(i,i<=niv?'':'igjen')}<b>${navn}</b><span>${mtal(v)} coins</span><span class="m">${i===niv?'You are here':`${farge} line and badge`}</span></div>`)(r+q)).join('')}</div>`;
   return`<section>${hdr('Levels',n?`${mtFl(Math.ceil(n[1]-t-1e-6))} more to ${n[0]}`:'You are at the top',cnMerke(niv))}${rad(0)}${rad(4)}<div class="now">${ic('trophy')}<div><b>The most you have had is ${mtFl(t)}</b></div></div></section>`;
 }
 function coinside(K,niv){
   const n=cnDager(),først=n===1?[COINS]:[],V=[...først,...verdiRekke(K,n)],m=store.maya,M=m?cnMaya(K,m):null;
-  return{topp:`<section class="lgv"><div class="ss" role="group" aria-label="Your coins">${Object.entries(CNDEL).filter(([k])=>k!=='f'||fnLev().length||fnRed||cnDel==='f').map(([k,t])=>`<button data-do="cndel" data-id="${k}" aria-pressed="${k===cnDel}">${t}</button>`).join('')}</div></section>`,V,B:[...først,...cnBors(K,n)],M,
-    html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='f'?fnSide(K):cnDel==='u'?utbSide(K):cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
+  return{topp:`<section class="lgv"><div class="ss" role="group" aria-label="Your coins">${Object.entries(CNDEL).map(([k,t])=>`<button data-do="cndel" data-id="${k}" aria-pressed="${k===cnDel}">${t}</button>`).join('')}</div></section>`,V,B:[...først,...cnBors(K,n)],M,
+    html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='u'?utbSide(K):cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
 }
 const CNDO={cndel:k=>{cnDel=k;bsHusk('coinsdel',k);draw()},cnalle:()=>{cnAlle=!cnAlle;draw()},cnmot:k=>{cnMot=k;draw()},
   cnslutt:()=>{const m=store.maya;if(!m)return;delete store.maya;if(loaded)save();draw();undone=()=>{store.maya=m};say('Match ended. It does not count.',true)}};
