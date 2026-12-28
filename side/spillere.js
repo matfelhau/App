@@ -6,7 +6,7 @@ const LDRTID={alt:'All time',mnd:'Month',uke:'Week'};
 // Hver regel får x: k er dager siden, w er ukedagen, q(g,d) er prisen da dagen for d dager siden var over, og spilt(g,n) er minuttene de siste n dagene før.
 const ldrBest=(G,f)=>{let b=null,v=0;for(const g of G){const x=f(g);if(x!==null&&(b===null||x>v)){b=g;v=x}}return b},ldrOpp=(x,g,n)=>paaBors(x.K,g,x.k+1+n)?x.q(g,x.k+1)/x.q(g,x.k+1+n)-1:null;
 const LDRS=[
-  {id:'maya',s:'Follows the trend',n:'MAYA',i:'sparkles',f:'#3f7df6',t:8,r:'Buys what has risen for a few days, and sells when it turns.',gjor(x){const g=ldrBest(x.G,g=>(v=>v>.0005?v:null)(ldrOpp(x,g,1)));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
+  {id:'maya',s:'Follows the trend',n:'Maya',i:'sparkles',f:'#3f7df6',t:8,r:'Buys what has risen for a few days, and sells when it turns.',gjor(x){const g=ldrBest(x.G,g=>(v=>v>.0005?v:null)(ldrOpp(x,g,1)));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
   {id:'viktor',s:'Everything on one game',n:'Mathilde',i:'flame',f:'#d9534a',t:18,r:'Puts everything on the hottest game, and gets out when it drops 5%.',gjor(x){const g=ldrBest(x.G,g=>x.q(g,x.k+1));if(g&&!x.E.has(g)){x.selgAlt();x.kjop(g,x.c())}}},
   {id:'luna',s:'A little of everything',n:'Hedda',i:'layers',f:'#8a63e8',t:20,r:'Spreads the coins over the six games you play most, and keeps them even.',gjor(x){if(x.w)return;const L=x.G.map(g=>[g,ldrOpp(x,g,7)]).filter(o=>o[1]>.0005).sort((a,b)=>b[1]-a[1]).slice(0,5);if(!L.length)return;x.selgAlt();const del=x.c()/L.length;for(const[g]of L)x.kjop(g,del)}},
   {id:'otto',s:'Hunts bargains',n:'Emilie',i:'coins',f:'#d08a12',t:12,r:'Buys games you still play after a big fall, and sells at 7% up.',gjor(x){if(x.w!==1)return;const g=ldrBest(x.G,g=>x.spilt(g,30)>=1?-x.q(g,x.k+1):null);if(g)x.kjop(g,x.sum()*.25)}},
@@ -48,7 +48,7 @@ function ldrMnder(L){
 }
 /* ---------- Siden ---------- */
 // Bildene ligger én gang i en stil, så de ikke skrives på nytt for hver rad.
-{const S=document.createElement('style'),R=(k,i)=>`{background-image:url(${LDRB[k][i]})}`;S.textContent=Object.keys(LDRB).map(k=>`.ldrp-${k}${R(k,0)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ldrp-${k}${R(k,1)}}:root[data-theme=dark] .ldrp-${k}${R(k,1)}`).join('');document.head.append(S)}
+{const S=document.createElement('style'),R=(k,i)=>`{background-image:url(${LDRB[k][i]})}`;S.textContent=Object.keys(LDRB).map(k=>`.ldrp-${k}${R(k,0)}`+(LDRB[k].length<2?'':`@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ldrp-${k}${R(k,1)}}:root[data-theme=dark] .ldrp-${k}${R(k,1)}`)).join('');document.head.append(S)}
 const ldrIko=(o,st='')=>has(LDRB,o.id)?`<i class="ldri ldrp ldrp-${o.id} ${st}"></i>`:`<i class="ldri ${st}" style="--f:${o.f}">${o.i?ic(o.i):'You'}</i>`,ldrKl=t=>{const d=-until(key(t));return`${d===0?'Today':d===1?'Yesterday':near(d)}, ${klok(t)}`};
 function ldrRad(o,i,D,v){
   const vekst=ldrVekst(v),dag=o.V.at(-1)-ldrDa(o,1),x=v==='alt'?null:vekst(o),før=v==='alt'&&o.V.length>1?ldrSort(D.L,o=>ldrDa(o,1)).findIndex(y=>y.id===o.id)-i:0;

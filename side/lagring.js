@@ -55,6 +55,7 @@ function reddOkter(d,K){
   if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte));d.sess=L.sort((a,b)=>a.s-b.s);
 }
 async function load(){
+  await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=t===null?null:tolk(t),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.

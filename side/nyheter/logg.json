@@ -1,7 +1,14 @@
 [
  {
   "v": "0.97.0",
+  "d": "2026-12-28T02:23Z",
   "n": [
+   "Every page has the same top: the title, the tabs next to it and the buttons on the right, always the same height",
+   "Funds: pick from all your games, search, add a whole group such as All gacha, choose the name yourself, and change it later",
+   "The other players in Game Market trade all day, each in their own way. If you never buy anything, you fall behind",
+   "The market has calm and restless times and moves together, and the big trades of the others move the price a little. It starts at midnight, and everything you own stays the same",
+   "Candles on every period in Game Market, from 1 minute to All. MAYA remembers if you chose line or candles",
+   "The other players have new names, and Maya has a face",
    "Game Market has Programs and Indexes next to Games: buy a share of a program, or of a whole group such as all your games, gacha, action or entertainment",
    "Make your own index with the games and programs you choose, and pick if they all count the same or by hours",
    "Buy by itself: MAYA buys a game for you while MAYA is open, while you play or when you finish. You choose how much, how often and how many a day",
@@ -12,7 +19,9 @@
    "Overview says things once after you play: the top shows the date while the Last session card tells the rest",
    "Compare and Time and stats do not show empty parts in the first days",
    "The buttons on your coins are not cut off in narrow windows",
-   "League now saves who meets whom each day, and when a game moves up, so a later version can show the evening minute by minute"
+   "League now saves who meets whom each day, and when a game moves up, so a later version can show the evening minute by minute",
+   "Across Norway shows the distance and the next stop, nothing more",
+   "The lines under the page titles are gone"
   ]
  },
  {
@@ -27,7 +36,8 @@
    "Challenges is now called Arcade, with Game Market first, then League and Fantasy. Searching for challenges still finds it",
    "Point at a day or a session and the box is easy to read: name and time first, then the details. Other has a colour of its own",
    "The card on Overview for Codex and Claude Code shows their own logo, and one press takes you to the session",
-   "Your PC now is wider and tidier: five programs with their own icons, everything that belongs to Windows in one line, and your disks in sight"
+   "Your PC now is wider and tidier: five programs with their own icons, everything that belongs to Windows in one line, and your disks in sight",
+   "When an update is ready, MAYA only says so and shows the button. What is new is here, in the version history"
   ],
   "r": [
    "Parts of Windows can never be closed from Your PC now. The button also came up for one of them",
@@ -50,7 +60,7 @@
    "Longest session keeps names and times on one line in narrow lists",
    "The nights the clocks change are drawn right in Your day and Time of day"
   ],
-  "d": "2026-12-28T01:56Z"
+  "d": "2026-12-28T02:10Z"
  },
  {
   "v": "0.95.0",

@@ -9,7 +9,7 @@ function sample(){
   s.nykurs={d:key(dayAt(180)),f:'maya'};
   s.norge={sett:add(Object.values(s.days).map(d=>d.mus||0))-1300};
   for(let k=399;k>=0;k--){const x=s.days[key(dayAt(k))];let h=+dayAt(k)+(9+r()*10)*36e5;for(const n in x.a)if(s.apps[n].c==='Spill'){const m=x.a[n];if(h+m*6e4<Date.now()||k)s.sess.push({n,s:h,e:h+m*6e4,m});h+=(m+25)*6e4}}
-  s.links=[['Steam','app:steam','Game night'],['Discord','app:discord','Game night'],['Spotify','app:spotify','Game night'],['YouTube','https://www.youtube.com/',''],['Claude','https://claude.ai/','AI'],['ChatGPT','https://chatgpt.com/','AI']].map(([n,u,g])=>({id:uid(),n,u,g}));
+  s.links=[['Steam','app:steam','Games'],['Discord','app:discord','Games'],['Spotify','app:spotify','Games'],['YouTube','https://www.youtube.com/',''],['Claude','https://claude.ai/','AI'],['ChatGPT','https://chatgpt.com/','AI']].map(([n,u,g])=>({id:uid(),n,u,g}));
   return s;
 }
 let own=null,newV='';

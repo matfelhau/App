@@ -27,7 +27,7 @@ const spillMappe=x=>{const d=x.v?.s==='ok'&&x.v.d||x.k.find(e=>e.s==='ok'&&e.d)?
 function aapneMappe(x){const d=spillMappe(x);if(!d)return;if(demo)return say('In the app on your PC, the folder would open now.');desk.childProcess.spawn('explorer.exe',[d]).on('error',e=>say('Couldn’t open the folder: '+grunn(e)))}
 // Et spill i menyen er en snarvei med adressen spill:<navn>. Den starter spillet slik Play gjør.
 function spillLenke(x){
-  const g=night()||'Game night',u='spill:'+(x.m||x.n);if(store.links.some(l=>l.g===g&&/^spill:/.test(l.u)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${x.n} is already in the menu.`);
+  const g=night()||'Games',u='spill:'+(x.m||x.n);if(store.links.some(l=>l.g===g&&/^spill:/.test(l.u)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${x.n} is already in the menu.`);
   const l={id:uid(),n:vis(x.m||x.n),u,g},I=store.links.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0);store.links.splice(I.length>5?I[5]:store.links.length,0,l);undone=()=>{store.links=store.links.filter(y=>y.id!==l.id)};save();draw();say(`${x.n} is in the menu.`,true);
 }
 const startLenke=l=>{const x=medNavn(l.u.slice(6));x.v&&x.s==='ok'?startSpill(x):say(`${l.n} isn’t installed.`)};
