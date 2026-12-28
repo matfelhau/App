@@ -1,7 +1,7 @@
 [
  {
   "v": "0.106.0",
-  "d": "2026-12-28T06:31Z",
+  "d": "2026-12-28T06:59Z",
   "n": [
    "Game Market has a new balance: you earn coins when you play, and there is always something you can afford",
    "Dividends every Monday from everything you own, and they buy more of the same",
@@ -15,6 +15,18 @@
    "Battle passes at the bottom of Gacha are in tidy rows again",
    "The dates under Your lead in Your coins no longer lie on top of each other",
    "Price rules for Honkai: Star Rail, Zenless Zone Zero and Marvel Rivals are kept when MAYA is opened again"
+  ]
+ },
+ {
+  "v": "0.104.1",
+  "d": "2026-12-28T06:50Z",
+  "n": [
+   "Press a team under Now in AI to see what it does next, which version it works on, and what it did before"
+  ],
+  "r": [
+   "Helpers that Codex starts are counted with the session they belong to, not as sessions of their own",
+   "The first message in an AI session is only shown once",
+   "Older sessions in Projects show their names"
   ]
  },
  {

@@ -14,9 +14,9 @@ function auTekst(t,g,o){
   if(t==='s')return[`Sell ${o.n?`${fl(o.n,'share')} of`:'all'} ${n}`,`When it ${o.opp?'reaches':'falls to'} ${nf(o.p,2)} coins`];if(t==='f')return[`Buy ${krMengde(o)} of ${n}`,`When it falls to ${nf(o.p,2)} coins`];
   const dg=auDagnavn(o.dg,1),d=dg&&(dg==='at weekends'?', ':' ')+dg;return[`Buy ${krMengde(o)} of ${n}`,o.naar==='tid'?`${auDagnavn(o.dg)} at ${auOg([...o.kl].sort())}`:o.naar==='ferdig'?`Every time I finish${d}`:`E${krHvert(o.h).slice(1)} ${o.naar==='maya'?'with MAYA open':'I '+bruk}${d}`];
 }
-const auDag=d=>{const n=until(d);return n===0?'today':n===1?'tomorrow':`on ${fmt(from(d),{weekday:'long'})}`};
+const auDagen=d=>{const n=until(d);return n===0?'today':n===1?'tomorrow':`on ${fmt(from(d),{weekday:'long'})}`};
 function auStatus(t,g,o,K){
-  if(o.av)return'Off';if(t!=='k')return K.has(g)?`It is ${ett(naa(K,g))} now`:'';if(o.naar==='tid'){const x=krNeste(o);return x?`Next ${auDag(x.d)}`:''}
+  if(o.av)return'Off';if(t!=='k')return K.has(g)?`It is ${ett(naa(K,g))} now`:'';if(o.naar==='tid'){const x=krNeste(o);return x?`Next ${auDagen(x.d)}`:''}
   const f=o.naar==='ferdig'?'f':(o.naar==='maya'?'m':'s')+o.h,n=krHandler(g==='*'?'':g,+from(mandag(Date.now()))).filter(h=>h[2]>0&&(f==='f'?h[4][0]==='f':h[4]===f)&&(g!=='*'||!krEgen(h[1],o))).length;return n?n===1?'Once this week':`${n} times this week`:'Not yet this week';
 }
 const auGrunn=h=>{const r=h[4]??h[2],m=+r.slice(1),v=nf(m,2);return{t:()=>r.slice(1)===klok(h[0])?'As planned':`Planned for ${r.slice(1)}`,f:()=>`When you finished, after ${dur(m)}`,m:()=>`MAYA had been open for ${m===60?'an hour':krTid(m)}`,s:()=>`After ${m===60?'an hour':krTid(m)} of ${auSpill(h[1])?'play':'use'}`,k:()=>`It fell to ${v}`,n:()=>`It fell to ${v}`,o:()=>`It reached ${v}`}[r[0]]?.()||''};
