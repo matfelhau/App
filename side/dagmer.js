@@ -5,7 +5,7 @@ function dmStopp(k){
   const d=key(dayAt(k)),M=store.days[d]?.mt;if(!M||!nMus(d))return[];const før=veVei().V.findLast(x=>x.k<d)?.m||0;
   // Timene er de samme meterne som dagen. Er en time borte, er resten likevel i forhold.
   const sum=add(Object.values(M).map(v=>v>0?v:0)),dag=nMus(d);if(!(sum>0))return[];const R=[];let m=før;
-  for(let h=0;h<24;h++){const x=(M[h]>0?M[h]:0)/sum*dag;if(!x)continue;const r=reise(m),t0=r.tur*TUR;for(const[n,km]of r.P){const p=t0+km*10;if(km>0&&p>m+1e-6&&p<=m+x+1e-6)R.push([+dayAt(k)+(h+(p-m)/x)*36e5,n])}m+=x}
+  for(let h=0;h<24;h++){const x=(M[h]>0?M[h]:0)/sum*dag;if(!x)continue;const r=reise(m),t0=r.tur*TUR;for(const[n,km]of r.P){const p=t0+km*10;if(km>0&&p>m+1e-6&&p<=m+x+1e-6)R.push([dagPunkt(k,h+(p-m)/x),n])}m+=x}
   return R.filter(([t])=>t<=Date.now());
 }
 /* ---------- Dagens plass i måneden ---------- */
