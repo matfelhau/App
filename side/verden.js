@@ -7,8 +7,10 @@ const verdenDato=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&key(from(k
 function renskVerden(s){
   const v=s.norge?.verden;if(v===undefined)return;
   if(!verdenDato(v?.fra)){delete s.norge.verden;return}
+  const tid=Array.isArray(v.tid)&&v.tid.length&&v.tid.every(x=>Number.isFinite(x)&&x>=0&&x<=360)?v.tid:null;
   s.norge.verden={fra:v.fra,snudd:Number.isFinite(v.snudd)&&v.snudd>=0?v.snudd:0};
   if(Number.isInteger(v.vist)&&v.vist>0&&v.vist<=59)s.norge.verden.vist=v.vist;
+  if(tid)s.norge.verden.tid=tid;
 }
 const verdenMus=k=>verdenDato(k)&&Number.isFinite(nMus(k))?nMus(k):0;
 function verdenVei(til,meter){
@@ -21,8 +23,8 @@ function verdenStart(idag=key(Date.now())){
   const v=store.norge?.verden;
   if(v){
     // Klokken kan ha vært stilt for langt fram da reisen startet.
-    if(v.fra>idag){v.fra=idag;dirty=true}
-    return;
+    if(v.fra>idag){v.fra=idag;delete v.tid;dirty=true}
+    verdenFrys(v,idag);return;
   }
   // Returen er allerede med i musemålingen. Legg den aldri til på nytt.
   const snudd=Math.max(0,verdenVei(idag,verdenMus).m/10-REISE);
@@ -55,10 +57,26 @@ function verdenTid(k,d,skjult){
   }
   return Math.min(360,min);
 }
+// v.tid er minuttene for hver dag fra v.fra, så reisen aldri går bakover når et spill slettes, skjules eller får ny type.
+// I dag og i går kan bare øke. Eldre dager står fast. En dag regnes høyst hvert femte minutt.
+const verdenNr=(v,k)=>Math.round((from(k)-from(v.fra))/864e5);
+let verdenFrosset=null;
+function verdenFrys(v,idag){
+  const naa=Date.now(),f=verdenFrosset;if(f?.v===v&&f.idag===idag&&naa>=f.naa&&naa-f.naa<3e5)return;
+  verdenFrosset={v,idag,naa};
+  const T=v.tid||=[],n=verdenNr(v,idag),skjult=nSkjult();if(T.length>n+1)T.length=n+1;
+  for(let i=Math.max(0,Math.min(T.length,n-1));i<=n;i++){
+    const k=pluss(v.fra,i),m=Math.ceil(verdenTid(k,store.days[k]||{},skjult)*100-1e-6)/100;
+    if(T[i]===undefined||m>T[i]){T[i]=m;dirty=true}
+  }
+}
 function verdenGrunn(idag=key(Date.now())){
   if(veSpiller()||!verdenDato(idag))return null;
   const v=store.norge?.verden;if(!v)return null;
-  const skjult=nSkjult(),meter=k=>verdenMus(k)+(verdenDato(k)&&k>=v.fra?10*verdenTid(k,store.days[k]||{},skjult):0);
+  const skjult=nSkjult(),tid=k=>{
+    const x=v.tid?.[verdenNr(v,k)];
+    return x!==undefined&&k<idag?x:Math.max(x||0,verdenTid(k,store.days[k]||{},skjult));
+  },meter=k=>verdenMus(k)+(verdenDato(k)&&k>=v.fra?10*tid(k):0);
   const {V,m}=verdenVei(idag,k=>k===idag?0:meter(k));
   const r=reise(0);
   return{V,m,meter,idag,r};

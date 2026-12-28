@@ -1,7 +1,7 @@
 /* ---------- Hendelser ---------- */
 function drop(list,id,what){const i=store[list].findIndex(x=>x.id===id);if(i<0)return;const x=store[list].splice(i,1)[0];undone=()=>store[list].splice(i,0,x);save();draw();say(`Deleted ${what}.`,true)}
 const DO={
-  bosslag:bossLagvalg,bosskort:bossVisKort,
+  bosslag:bossLagvalg,bosskort:bossVisKort,bossalle:()=>{bossAlle=!bossAlle;draw()},
   update:()=>own?.apply(),news:()=>box(`New in ${esc(own.version)}`,nyheter(own.news)+'<p class="vlk"><button class="bt" data-do="vlapne">All versions</button></p>'),
   check:async()=>{say('Checking for a new version…');try{const v=await own.check();if(v)fresher(v);say(v?`${v} is ready.`:'You have the latest version.')}catch(e){say('Couldn’t check for a new version: '+grunn(e))}},
   theme:velgTema,

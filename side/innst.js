@@ -108,6 +108,8 @@ function angreLytt(f,før,etter,nå){
 }
 function medNytt(før,etter,nå){
   const uten=({days,sess,lytt,sanger,...o})=>o,f={...trefletting(uten(før),uten(etter),uten(nå)),days:structuredClone(før.days),sess:structuredClone(før.sess||[])};for(const [k,{ly,hs,...d}] of Object.entries(nå.days))tilMed(f.days[k]||={},etter.days[k],d);
+  // Skaden er tilbake, så det som ble gitt for den, skal bort.
+  if(før.boss?.fra&&f.boss?.fra===før.boss.fra)for(const k of['naa','gitt'])if(før.boss[k]===undefined)delete f.boss[k];else f.boss[k]=før.boss[k];
   angreLytt(f,før,etter,nå);
   const flytt=angreSanger(f,før,nå,'sanger'),id=x=>x.n+'|'+x.s;
   const G=new Map((etter.sess||[]).map(x=>[id(x),x])),plass=new Map(f.sess.map((x,i)=>[id(x),i]));
