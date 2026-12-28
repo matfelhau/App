@@ -48,7 +48,7 @@ function radTitt(n){
   const x=samling().find(x=>x.n===n),lang=paaLengeTitt('a:'+n,k);
   return pekBoks(n,{under:'',linje:b,tall:[k?[fmt(dayAt(k),{day:'numeric',month:'short'}),pekTid(mins(k,'a:'+n))]:['Today',pekTid(mins(0,'a:'+n))],['Last 7 days',pekTid(span(k+6,k,'a:'+n))],v===null?['All time',dur(x?.m||span(age(),0,'a:'+n))]:[`A usual ${fmt(dayAt(k),{weekday:'short'})}`,dur(v)]],D:PEKB.map(q=>mins(k+q,'a:'+n)),L:pekDager(k),idag:6,mer:lang});
 }
-TITT.push(['button.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest]);
+TITT.push(['button.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest,true]);
 /* ---------- Økta i grafen ---------- */
 // Trykk på et farget felt viser økta. Utenfor feltene velger trykket timen, som før.
 function oktBoks(e,s){
