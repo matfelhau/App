@@ -1,6 +1,6 @@
 [
  {
-  "v": "0.92.0",
+  "v": "0.94.0",
   "n": [
    "The menu has two columns: Home, Play, PC, AI and Stats at the edge, and the pages of each one next to it",
    "Hide the list with the arrow at the bottom of the menu, and only the five icons stay. In a smaller window it hides by itself, so the page gets more room",
@@ -13,7 +13,8 @@
    "Customise in Time and stats: the tick boxes line up with the text",
    "The AI card names every tool that worked at the same time, not just the first",
    "Longest session keeps names and times on one line in narrow lists"
-  ]
+  ],
+  "d": "2026-12-28T00:32Z"
  },
  {
   "v": "0.91.0",
