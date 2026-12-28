@@ -14,7 +14,7 @@ function cnBors(K,n){
   const t=Math.min(handler()[0]?.[0]??Infinity,store.maya?.t??Infinity),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),pr=(g,k)=>k?K.get(g).at(-1-k)??10:naa(K,g);if(!Number.isFinite(t))return Array(n).fill(COINS);
   const L=G.map(g=>{const f=prisBane(K,g,key(t),store.sess.filter(x=>x.n===g));return[g,!f.okter&&!nyKurs(key(t))&&key(t)===key(Date.now())?naa(K,g):f(t),nyKurs(key(t))?paaBors(K,g,dgSiden(key(t))+1)||f.m(t)>0:true]}).filter(x=>x[2]&&(x[1]>10||nyKurs(key(t))));if(!L.length)return Array(n).fill(COINS);
   // Coins fra spilling deles likt på de samme spillene, og utbyttet kjøper mer av hvert.
-  const E=L.map(([g,p])=>[g,COINS/L.length/p]);return Array.from({length:n},(_,i)=>{const d=n-1-i,k=key(dayAt(d));cnFyll(K,E,d,k);const inn=myPaa(k)?myDagen(k):0;if(inn)for(const e of E)e[1]+=inn/E.length/pr(e[0],d);return add(E.map(([g,a])=>a*pr(g,d)))});
+  const E=L.map(([g,p])=>[g,COINS/L.length/p]);return Array.from({length:n},(_,i)=>{const d=n-1-i,k=key(dayAt(d));cnFyll(K,E,d,k);const lev=E.filter(e=>{const v=!knVed(K,e[0],K.get(e[0]).length-1-d);if(!v)e[1]=0;return v}),inn=myPaa(k)?myDagen(k):0;if(inn)for(const e of lev)e[1]+=inn/lev.length/pr(e[0],d);return add(E.map(([g,a])=>a*pr(g,d)))});
 }
 // Mandagen er her når utbyttet er kommet: E er [spill, andeler], og hvert får sin sats på det som var der hele uken.
 function cnFyll(K,E,d,k){if(from(k).getDay()!==1||!myPaa(pluss(k,-1))||!d&&Date.now()<utbKl(k))return;const u=pluss(k,-7),del=Math.min(1,(dgSiden(store.mynt.d)-1-d)/7);for(const e of E)e[1]*=1+del*utbSats(K,e[0],u)}
@@ -24,7 +24,7 @@ function cnFyll(K,E,d,k){if(from(k).getDay()!==1||!myPaa(pluss(k,-1))||!d&&Date.
 const CNMOT={folger:['The follower','trending-up','gr','Every night it moves everything to the game that rose most that day.'],billig:['The bargain hunter','coins','or','Buys the cheapest game you have played lately, and holds on to it.'],falt:['The Monday buyer','calendar','bl','Every Monday it puts a tenth of its coins in the game that fell most.']};
 // Det MAYA kjøper når dag d (dager siden) er over. d er 0 mens dagen går.
 function cnPlukk(K,mot,d){
-  const G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),pr=(g,k)=>K.get(g).at(-1-k)??10;let best=null;
+  const G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)&&!knBorte(K,g)),pr=(g,k)=>K.get(g).at(-1-k)??10;let best=null;
   if(mot==='billig'){for(const g of G)if(Array.from({length:30},(_,i)=>store.days[key(dayAt(d+i))]?.a?.[g]||0).some(m=>m>=1)&&paaBors(K,g,d)&&(!best||pr(g,d)<pr(best,d)))best=g;return best}
   const l=mot==='falt'?7:1,v=g=>pr(g,d)/pr(g,d+l)-1;for(const g of G){if(!(paaBors(K,g,d+l)||mot==='folger'&&paaBors(K,g,d)))continue;const x=v(g);if(mot==='falt'?x<-.0005&&(!best||x<v(best)):x>.0005&&(!best||x>v(best)))best=g}return best;
 }
@@ -100,7 +100,7 @@ function cnAndeler(K){
   return hdr('What you own',cnHva(L.map(x=>x[0])))+L.map(([g,n])=>cnKort(K,g,n)).join('');
 }
 function cnHandler(K){
-  const H0=handler(),H=utbHandler(),R=[...new Set(H.map(h=>h[1]))].map(g=>{const h=H.filter(x=>x[1]===g),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),ub=H0.filter(x=>x[1]===g&&utbRad(x)),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),mer=add(ub.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk+mer-ns;return{g,kj:ut/nk,hva:e>1e-6?`worth ${ett(naa(K,g))}`:`sold at ${ett(inn/ns)}`,r:inn+add(ub.map(x=>x[2]?0:x[3]))+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
+  const H0=handler(),H=utbHandler(),R=[...new Set(H.map(h=>h[1]))].map(g=>{const h=H.filter(x=>x[1]===g),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),ub=H0.filter(x=>x[1]===g&&utbRad(x)),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),mer=add(ub.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk+mer-ns;return{g,kj:ut/nk,hva:sa.at(-1)?.[4]?.[0]==='x'&&!(e>1e-6)?'went bankrupt':e>1e-6?`worth ${ett(naa(K,g))}`:`sold at ${ett(inn/ns)}`,r:inn+add(ub.map(x=>x[2]?0:x[3]))+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
   return hdr('Your trades','Best first')+(R.slice(0,cnAlle?999:6).map(x=>`<div class="hl">${cnIko(x.g)}<div><b class="el">${esc(cnNavn(x.g))}</b><span class="m">Bought at ${ett(x.kj)}, ${x.hva}</span></div><b class="${fkl(x.r)}">${fmynt(x.r)}</b></div>`).join('')||empty('Your first trade shows up here.'))+(R.length>6?`<button class="lnk cnal" data-do="cnalle">${cnAlle?'Show fewer':`Show all ${R.length}`}</button>`:'');
 }
 let cnAlle=false;

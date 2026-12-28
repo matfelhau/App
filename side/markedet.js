@@ -63,11 +63,11 @@ function lmHandle(K,G,L,d,R,økt,spilt,minne,fi){
     // Utbyttet kommer mandag klokka GM.UTBKL, og coins fra spilling samtidig som dine.
     const utb=()=>{if(myPaa(pluss(mon,-1)))for(const S of L)if(S.ut!==mon){S.ut=mon;utbAndre(K,S,mon,g=>q(g,d+1))}};
     const tid=!fi&&myPaa(k)?myTid(k,økt):null,faa=(S,c)=>{if(c>S.ink){S.c+=c-S.ink;S.ink=c}};if(!nr)for(const S of L)S.ink=0;
-    const M=G.filter(g=>paaBors(K,g,d+1)),bane=new Map,tr=(g,n)=>paaBors(K,g,d+n)?n:0;
+    const M=G.filter(g=>paaBors(K,g,d+1)&&!knVed(K,g,K.get(g).length-1-d)),bane=new Map,tr=(g,n)=>paaBors(K,g,d+n)&&knSamme(K,g,K.get(g).length-1-d-n,K.get(g).length-1-d)?n:0;
     for(;nr<R.length;nr++){
       const[f,i,nye]=R[nr],T=a+f*l;if(T>nå)break;if(T>=utbKl(mon))utb();const S=L[i];if(tid)faa(S,tid(T));const P=new Map,p=g=>{let v=P.get(g);if(v===undefined){if(!bane.has(g))bane.set(g,prisBane(K,g,k,økt(g)));P.set(g,v=kr3(bane.get(g)(T)))}return v},sum=()=>S.c+add([...S.E].map(([g,n])=>n*p(g)));
       const flytt=(g,m)=>fi||K.st.get(g)?.[K.get(g).length-1-d]?.o?.h.push([f,LM.TRYKK*Math.tanh(m/LM.STORT)]);
-      const x={G:M,E:S.E,p,c:()=>S.c,sum,rom:()=>S.c/sum(),del:g=>(S.E.get(g)||0)*p(g)/sum(),gev:g=>p(g)/S.kost[g]-1,tr:(g,n)=>tr(g,n)?p(g)/q(g,d+n)-1:null,nt:(g,n)=>{while(n>1&&!tr(g,n))n--;return tr(g,n)?p(g)/q(g,d+n)-1:0},topp:(g,n)=>{let h=0;for(let j=1;j<=n&&paaBors(K,g,d+j);j++)h=Math.max(h,q(g,d+j));return h?p(g)/h-1:null},spilt:(g,n)=>spilt(g,d,n),
+      const x={G:M,E:S.E,p,c:()=>S.c,sum,rom:()=>S.c/sum(),del:g=>(S.E.get(g)||0)*p(g)/sum(),gev:g=>p(g)/S.kost[g]-1,tr:(g,n)=>tr(g,n)?p(g)/q(g,d+n)-1:null,nt:(g,n)=>{while(n>1&&!tr(g,n))n--;return tr(g,n)?p(g)/q(g,d+n)-1:0},topp:(g,n)=>{let h=0;for(let j=1;j<=n&&tr(g,j);j++)h=Math.max(h,q(g,d+j));return h?p(g)/h-1:null},spilt:(g,n)=>spilt(g,d,n),
         kjop:(g,m)=>{const v=p(g),n=Math.floor(Math.min(m,S.c)/v+1e-9)||(v<=S.c&&v<sum()*.4?1:0);if(n<1)return;const før=S.E.get(g)||0;S.kost[g]=(før*(S.kost[g]||0)+n*v)/(før+n);S.c-=n*v;S.E.set(g,før+n);S.N.push([T,g,n,v]);flytt(g,n*v)},
         selg:(g,del=1)=>{const har=S.E.get(g),n=del<1?Math.max(1,Math.floor(har*del)):har,v=p(g);S.c+=n*v;S.N.push([T,g,-n,v]);if(n<har)S.E.set(g,har-n);else{S.E.delete(g);delete S.kost[g]}flytt(g,-n*v)}};
       (nye?LMN:LMS)[S.fi||LDRS[i].id].gjor(x);
@@ -86,19 +86,19 @@ function lmKjor(K,GG,ny,n){
   if(iM<0)return;
   const g0=+dayAt(0),øk=new Map;let ant=0,sum=0;for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x);if(x.e<=g0){ant++;sum+=x.s%1e7+x.e%1e5}}
   const økt=g=>øk.get(g)||[],Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),a=ldrFra(),hale=(k,M)=>{let s=0;for(let i=0;i<n-1;i++)s+=M[i]*(i%997+1);return k+':'+s.toFixed(2)};
-  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),JSON.stringify(store.nykurs.n||0),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join(''),ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
+  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.kn]),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join(''),ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
   const spilt=(g,d,m)=>{const M=GG.get(g)?.M;if(!M)return 0;let s=0;for(let j=1;j<=m;j++)s+=M[n-1-d-j]||0;return s};
   if(lmHusk?.merke!==merke){
     // Dagene før det levende markedet følger de gamle reglene, og handlene derfra blir stående.
     let L=LDRS.map(()=>({c:COINS,E:new Map,kost:{},N:[],V:[]}));const dM=n-1-iM,G=Sp;
     for(let k=a;k>dM;k--)LDRS.forEach((B,i)=>ldrDag(K,G,B,L[i],k,økt));
-    myFriske.clear();for(let i=iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of alle)G.apne(i);if(d<=a&&!ny.D[i].av)lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of alle)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))))}
-    lmHusk={merke,L,dag:null,G:new Map([...GG].map(([g,G])=>[g,{P:K.get(g).slice(iM,n-1),T:G.T.slice(iM,n-1),s:G.s,Z:[...G.Z]}]))};
-  }else for(const[g,G]of GG){const h=lmHusk.G.get(g),P=K.get(g);h.P.forEach((v,j)=>P[iM+j]=v);h.T.forEach((v,j)=>{if(v)G.T[iM+j]=v});G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z)}
+    myFriske.clear();for(let i=iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of alle)G.apne(i);if(d<=a)knTom(K,L,d);if(d<=a&&!ny.D[i].av)lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of alle)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))))}
+    lmHusk={merke,L,dag:null,G:new Map([...GG].map(([g,G])=>[g,{P:K.get(g).slice(iM,n-1),T:G.T.slice(iM,n-1),s:G.s,Z:[...G.Z],kon:G.kon.map(x=>[...x])}]))};
+  }else for(const[g,G]of GG){const h=lmHusk.G.get(g),P=K.get(g);h.P.forEach((v,j)=>P[iM+j]=v);h.T.forEach((v,j)=>{if(v)G.T[iM+j]=v});G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
   myDag(K,GG,ny.D,n-1);
   const D=lmHusk.dag||={L:lmKopi(lmHusk.L),nr:0,h:new Map,R:lmRuter(ny.D[n-1].k)};
   for(const[g,G]of GG){G.apne(n-1);if(G.T[n-1]){if(D.h.has(g))G.T[n-1].o.h=D.h.get(g);else D.h.set(g,G.T[n-1].o.h)}}
-  D.nr=lmHandle(K,Sp,D.L,0,D.R,økt,spilt,D);
+  knTom(K,D.L,0);D.nr=lmHandle(K,Sp,D.L,0,D.R,økt,spilt,D);
   for(const G of alle)G.lukk(n-1);
   K.ldr=lmKopi(D.L);const iDag=myPaa(ny.D[n-1].k)?myDagen(ny.D[n-1].k):0;for(const o of K.ldr){if(iDag)o.c+=Math.max(0,iDag-(D.nr?o.ink:0));o.V.push(o.c+add([...o.E].map(([g,m])=>m*naa(K,g))))}
 }
