@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T19:40:07Z",
+ "updated": "2026-12-28T19:52:05Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,16 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "The big statistics page is ready and waits for the next release",
-   "updated": "2026-12-28T19:29:45Z",
+   "status": "working",
+   "doing": "Fixing number boxes, Your graphs and Spending",
+   "updated": "2026-12-28T19:52:04Z",
+   "next": "Press space to look into a session",
    "log": [
+    [
+     "waiting",
+     "The big statistics page is ready and waits for the next release",
+     "2026-12-28T19:29:45Z"
+    ],
     [
      "working",
      "The big statistics page is with Test and Ideas",
@@ -112,11 +118,6 @@
      "working",
      "Testing the tidier pages together",
      "2026-12-28T15:51:20Z"
-    ],
-    [
-     "working",
-     "Tidying up Overview",
-     "2026-12-28T15:16:48Z"
     ]
    ]
   },
@@ -186,9 +187,9 @@
    "name": "Ideas",
    "status": "waiting",
    "doing": "Three new ideas with pictures are ready for answers",
-   "updated": "2026-12-28T18:52:13Z",
-   "next": "Look over the big statistics page",
-   "you": "2026-12-28T18:52:13Z",
+   "updated": "2026-12-28T19:52:04Z",
+   "next": "Look over what the other teams make",
+   "you": "2026-12-28T19:52:04Z",
    "log": [
     [
      "idle",
@@ -305,10 +306,15 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Sharing out small mistakes found on every page",
-   "updated": "2026-12-28T18:52:13Z",
-   "next": "Numbers at the top, then the big statistics page",
+   "doing": "Sharing out the last fixes from the check of every page",
+   "updated": "2026-12-28T19:52:04Z",
+   "next": "Numbers next to the logo in 0.131.0",
    "log": [
+    [
+     "working",
+     "Sharing out small mistakes found on every page",
+     "2026-12-28T18:52:13Z"
+    ],
     [
      "working",
      "Sharing out small fixes, and planning 0.126.0",
@@ -353,21 +359,22 @@
      "working",
      "Planning 0.114.0, which has to be out before New Year",
      "2026-12-28T09:51:58Z"
-    ],
-    [
-     "working",
-     "Handing out new tasks and planning the next releases",
-     "2026-12-28T08:52:04Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Issue replies and team check marks are waiting for testing",
-   "updated": "2026-12-28T18:54:50Z",
+   "status": "working",
+   "doing": "Going through Game Market and the rest of Arcade for mistakes",
+   "updated": "2026-12-28T19:52:04Z",
+   "next": "Fixing what turns up",
    "log": [
+    [
+     "waiting",
+     "Issue replies and team check marks are waiting for testing",
+     "2026-12-28T18:54:50Z"
+    ],
     [
      "waiting",
      "Shorter issue replies and the AI and Coding numbers are ready for testing",
@@ -537,10 +544,16 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Your own numbers next to the logo are built and going to testing",
-   "updated": "2026-12-28T19:35:38Z",
+   "status": "working",
+   "doing": "Two last fixes to the numbers next to the logo",
+   "updated": "2026-12-28T19:52:04Z",
+   "next": "Back to Testing",
    "log": [
+    [
+     "waiting",
+     "Your own numbers next to the logo are built and going to testing",
+     "2026-12-28T19:35:38Z"
+    ],
     [
      "working",
      "Building numbers you pick yourself at the top of MAYA",
@@ -585,11 +598,6 @@
      "working",
      "Building the new design for notifications",
      "2026-12-28T14:51:29Z"
-    ],
-    [
-     "waiting",
-     "Review done, fixes with Test and Codex",
-     "2026-12-28T14:36:40Z"
     ]
    ]
   },
