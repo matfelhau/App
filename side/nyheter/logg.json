@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.99.1",
+  "n": [
+   "Songs start faster: MAYA finds them before you click, tries again when Spotify is ready, and the row shows at once that the song is on its way",
+   "Spotify starts in the background when you open Music. Turn it off in Settings, Keep Spotify ready",
+   "A new window for adding songs to a playlist: search songs, artists and albums, click anywhere on a row, and see the playlist as it will be"
+  ],
+  "r": [
+   "Your own pictures for artists and albums, and your own icons, could not be read. PNG, JPG, WebP, AVIF, GIF and BMP work now",
+   "MAYA says clearly when Claude Code is too old to show your limit, and uses the newest one if you have several",
+   "All the tabs on the AI page fit in narrow windows",
+   "The title on Your week was cut off",
+   "A button in Library did nothing when no games were installed"
+  ],
+  "d": "2026-12-28T04:16Z"
+ },
+ {
   "v": "0.99.0",
   "med": [
    "0.98.0"
