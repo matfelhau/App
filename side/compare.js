@@ -97,8 +97,8 @@ function cmRad(V){
   return`<div class="cmf">${P.map(p=>`<button class="bt" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}" ${cmVis==='spill'&&her===p?'aria-current="true"':''}><span class="cmi">${p.n.map(n=>ico(n)).join('')}</span><span class="el">${esc(parNavn(p.n))}</span></button>`).join('')}${cmVis!=='spill'||!V?'':her?`<button class="bt" data-do="parmeny" data-id="${esc(her.id)}" aria-haspopup="menu">${ic('check')}Saved${ic('chevron-down')}</button>`:`<button class="bt" data-do="parlagre">${ic('plus')}Save</button>`}${cmVis==='spill'&&V?cmEnhValg():''}</div>`;
 }
 function toSide(){
-  const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),cmRad(V)+h]}
-  if(!V)return['Compare','Everything side by side',cmFane(),cmRad(null)+`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
+  const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}
+  if(!V)return['Compare','Everything side by side',cmFane(),`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
   const F=ulikeFarger(V),S=samling(),X=V.map(n=>S.find(x=>x.n===n)),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A,B]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),fri=N.filter(n=>!V.includes(n));
   const g=toG==='7'?'d':toG==='12'?'u':alder<84?'u':'m';let P=toG==='7'?punkter(Math.min(6,alder),0,7):toG==='12'?buckets('u').filter(b=>b.b<=alder):buckets(alder<84?'u':'m').filter(b=>b.b<=alder);
   // Alt som er målt, også det som er eldre enn tolv måneder.
@@ -106,11 +106,11 @@ function toSide(){
   const kurver=V.map((n,i)=>({n,f:F[i],D:P.map(p=>span(p.a,p.b,'a:'+n))})),uker=`Last ${fl(Math.max(1,Math.min(12,Math.ceil(alder/7))),'week')}`;
   const G=cmGraf(V,kurver,P,g,{7:'Last 7 days',12:`Last ${fl(P.length,'week')}`,alt:'Since MAYA started tracking'}[toG]),graf=hdr(`Hours per ${{d:'day',u:'week',m:'month'}[g]}`,G.tekst,`<div class="ctl cgk">${G.knapp}${cmSkalaKnapp(to)}<div class="ss" role="group" aria-label="Show">${[['7','7 days'],['12','12 weeks'],['alt','All time']].map(([k,t])=>`<button data-do="tog" data-id="${k}" aria-pressed="${toG===k}">${t}</button>`).join('')}</div></div>`)+toNokkel(V,F)+G.html;
   const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1]):`<span class="cmub">${toVelg(i,N,n,V[i?0:1])}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${esc(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(V.length<4&&fri.length?toVelg(-1,fri,'',A):''),hode=h=>['Compare','',cmFane(),`<section class="cmvl"><div class="ctl">${velgere}</div><span class="cmh m">${cmForan(V)}</span></section>`+h];
-  if(!to)return hode(cmNaa(V)+cmRad(V)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
+  if(!to)return hode(cmNaa(V)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
   const U=buckets('u').filter(b=>b.b<=alder),M=U.map(b=>V.map(n=>Math.round(span(b.a,b.b,'a:'+n))));
   const sk=cmSkille(V,alder),d7=Math.min(7,alder+1);
-  return hode(cmNaa(V)+cmRad(V)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${cmKort('Longest session',TA[0].l,TA[1].l,d,F)}${cmKort('Average session',TA[0].s,TA[1].s,d,F)}</div>`+
-  (alder<6?`<section>${hdr('Hours per week and Weeks won',`Show up after a week of tracking, ${(d=>d===1?'tomorrow':`in ${d} days`)(6-alder)}`)}</section>`:two(graf,cmUker(V,F,U,M)))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder));
+  return hode(cmNaa(V)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${cmKort('Longest session',TA[0].l,TA[1].l,d,F)}${cmKort('Average session',TA[0].s,TA[1].s,d,F)}</div>`+
+  (alder<6?`<section>${hdr('Hours per week and Weeks won',`Show up after a week of tracking, ${(d=>d===1?'tomorrow':`in ${d} days`)(6-alder)}`,cmSkalaKnapp(to))}</section>`:two(graf,cmUker(V,F,U,M)))+`<div class="r lik"><section>${cmTimer(V,F,uker,sk)}</section><section>${cmUkedager(V,F,alder,sk)}</section></div>`+cmLedet(V,F)+cmMer(V,F,alder));
 }
 /* ---------- Blant Your graphs ---------- */
 // Et par viser hvor mange uker hvert spill vant. Tre eller fire viser timene per uke. Hvem som ledet, er et eget kort.
@@ -129,6 +129,6 @@ const parMeny=e=>{const b=e?.closest?.('[data-par]');return b?parValg(b.dataset.
 const CMPDO={
   tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>{cmUke=cmUke===k?'':k;draw()},cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);draw()},
   parvis:id=>{const p=(store.par||[]).find(x=>x.id===id);if(p)toÅpne([...p.n])()},parmeny:id=>{const V=parValg(id),r=trykket?.getBoundingClientRect();if(V&&r)meny(V,r.x,r.bottom+6)},
-  parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=()=>{store.par=før};save();draw();say(`${parNavn(V)} is saved here, and under Your graphs in Time and stats.`,true)}
+  parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=()=>{store.par=før};save();draw();say(`${parNavn(V)} is saved in the menu, and under Your graphs in Time and stats.`,true)}
 };
 document.addEventListener('change',e=>{const t=e.target,m=/^cmm([01])$/.exec(t.id);if(m){const i=+m[1];if(cmM[1-i]===t.value)cmM[1-i]=cmM[i];cmM[i]=t.value;draw()}else if(t.id==='cmg'){cmG=t.value;draw()}else if(t.id==='tosny'&&t.value){toS=[...toS,t.value];draw()}else if(t.id==='cmdiff'){cmDiff=t.checked;draw();$('cmdiff')?.focus()}});

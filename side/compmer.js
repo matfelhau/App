@@ -43,7 +43,7 @@ function cmSnuBoks(e){
 TITT.push(['[data-cmsn]',0,cmSnuBoks,e=>'snu'+e.dataset.cmsn]);
 /* ---------- Kurvene: timer eller egen skala, og en kurve du kan skyve ---------- */
 const CMSK={t:'Hours',b:'% of its best',v:'Against its usual'},cmSkalaPaa=()=>age()>=27,cmSkNaa=()=>cmSkalaPaa()&&CMSK[CMV.skala]?CMV.skala:'t';
-const cmSkalaKnapp=to=>`<button class="bt" id="cmskb" data-do="cmskala" data-id="${to?2:3}" aria-haspopup="menu" ${cmSkalaPaa()?'':sperret('Scale','Ready after four weeks of tracking')}>${CMSK[cmSkNaa()]}${ic('chevron-down')}</button>`;
+const cmSkalaKnapp=to=>`<button class="bt" id="cmskb" data-do="cmskala" data-id="${to?2:3}" aria-haspopup="menu">${CMSK[cmSkNaa()]}${ic('chevron-down')}</button>`;
 function cmGraf(V,kurver,P,g,sub){
   const sk=cmSkNaa(),ord={d:'day',u:'week',m:'month'}[g],to=V.length===2,paa=to&&cmSkyvPaa&&cmSkalaPaa()&&P.length>3,s=paa?Math.max(3-P.length,Math.min(P.length-3,cmSkyv)):0;
   const K=kurver.map(x=>{if(sk==='t')return x;const D=x.D.slice(0,-1).filter(v=>v>=1),m=sk==='b'?Math.max(1,...x.D):Math.max(1,add(x.D.slice(0,-1))/Math.max(1,x.D.length-1));return{...x,D:x.D.map(v=>D.length||v?v/m*100:0)}}),valg=sk==='t'?{}:sk==='b'?{tid:false,vis:v=>Math.round(v)+'%',aks:v=>v+'%'}:{tid:false,vis:v=>cmPst(v-100),aks:v=>v===100?'Usual':cmPst(v-100)};
@@ -114,6 +114,12 @@ document.addEventListener('pointermove',e=>{const c=document.querySelector('.cba
 document.addEventListener('input',e=>{if(e.target.id!=='cmtime')return;cmHusk('time',+e.target.value);draw()});
 const CMMDO={
   cmval:k=>{const h=trykket.dataset.hva;if(!(h in CMV))return;cmHusk(h,k);draw();[...document.querySelectorAll(`[data-do=cmval][data-hva="${h}"]`)].find(b=>b.dataset.id===k)?.focus({preventScroll:true})},cmbak:m=>{cmBakM=cmBakM===m?'':m;draw()},
-  cmskala:t=>{const r=trykket.getBoundingClientRect(),n=cmSkNaa();meny([...Object.entries(CMSK).map(([k,x])=>[{t:'clock',b:'chart-line',v:'gauge'}[k],x,()=>{cmHusk('skala',k);draw()},{paa:n===k}]),...(+t===2?[null,['arrow-right','Move a curve',()=>{cmSkyvPaa=!cmSkyvPaa;cmSkyv=0;draw()},{paa:cmSkyvPaa}]]:[])],r.x,r.bottom+6)},
+  // Skalaen, tallene per dag, uke eller måned, og parene du har lagret.
+  cmskala:t=>{
+    const r=trykket.getBoundingClientRect(),n=cmSkNaa(),a=age()+1,av=cmSkalaPaa()?{}:{av:'After four weeks'},V=toValgt(),her=V&&parHer(V),enh=CMENH[cmEnh()===CMENH.sum?'sum':CMV.enhet];
+    meny([...Object.entries(CMSK).map(([k,x])=>[{t:'clock',b:'chart-line',v:'gauge'}[k],x,()=>{cmHusk('skala',k);draw()},{paa:n===k,...(k==='t'?{}:av)}]),...(+t===2?[['arrow-right','Move a curve',()=>{cmSkyvPaa=!cmSkyvPaa;cmSkyv=0;draw()},{paa:cmSkyvPaa,...av}]]:[]),null,
+      ['calendar','Show time as',null,{h:enh[0],under:Object.entries(CMENH).map(([k,x])=>['',x[0],()=>{cmHusk('enhet',k);draw()},{valgt:enh===x,...(k==='uke'&&a<7?{av:'After a week'}:k==='mnd'&&a<28?{av:'After four weeks'}:{})}])}],null,
+      ...parSynlige().map(p=>[p.n.map(q=>ico(q)).join(''),parNavn(p.n),()=>CMPDO.parvis(p.id),{valgt:p===her}]),
+      ...(her?[['check','Saved',null,{under:parValg(her.id)}]]:V?[['plus',`Save ${parNavn(V)}`,CMPDO.parlagre]]:[])],r.x,r.bottom+6)},
   cmskyv:()=>{cmSkyv=0;cmSkyvPaa=false;draw()}
 };
