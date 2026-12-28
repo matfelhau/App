@@ -5,22 +5,26 @@ const ksSvar=['ok','ulik','mer','endret','ukjent','skadet','grunnlag','laget','f
 // En ny korrigering kan gi færre timer uten at noen fil er skadet.
 // Behold den eldre filen ved tvil og la kontrollen ta seg av sammenlikningen.
 function ksMer(g,d){
-  if((g.sess?.length||0)>(d.sess?.length||0))return true;
-  for(const k in g.days){
-    const x=g.days[k],y=d.days[k];if(!y)return true;
-    if((x?.ly?.length||0)>(y.ly?.length||0))return true;
-    for(const n in x?.a||{})if(x.a[n]>(y.a?.[n]||0)+.01)return true
-  }
+  const sum=x=>Object.values(x?.a||{}).reduce((s,m)=>Number.isFinite(m)?s+m:s,0);
+  for(const k in g.days)if(!d.days[k]||sum(g.days[k])>sum(d.days[k])+1)return true;
   return false
+}
+// Ett navn utenom rotasjonen. Ta vare på den med mest tid, også når neste dag er større.
+async function ksVern(g,f,t,kan){
+  const v=DIR+KOPIER.at(-1);
+  let b;
+  try{b=tolk(await desk.fs.readFile(v,'utf8'))}catch(e){if(!gone(e))throw e}
+  if(b&&helFil(b)&&tyngde(b)>=tyngde(g))return;
+  if(kan())await ksBytt(v,t,kan,f)
 }
 function ksRens(s){
   const x=s.kopisjekk;
   if(!erObj(x)||Object.keys(x).length!==2||typeof x.dag!=='string'||!/^\d{4}-\d\d-\d\d$/.test(x.dag)||key(from(x.dag))!==x.dag||!ksSvar.includes(x.svar))delete s.kopisjekk
 }
 const ksFri=()=>own&&loaded&&!demo&&!playing()&&!lagreFeil&&!litenLest&&!$('dlg').open&&Date.now()-ksRo>=12e4;
-async function ksBytt(f,t,fortsett=()=>true){
+async function ksBytt(f,t,fortsett=()=>true,fra=FILE){
   const tmp=f+'.tmp';
-  await desk.fs.copyFile(FILE,tmp);
+  await desk.fs.copyFile(fra,tmp);
   if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');
   if(!fortsett())return false;
   await desk.fs.rename(tmp,f);return true
@@ -56,7 +60,7 @@ async function ksNeste(){
       try{
         if(ute){await diskKopi(true,kan);if(!kan())return;svar=diskFeil?'feil':'laget'}
         else{
-          const f=DIR+(x.dag===dag&&!n.startsWith('data-for-')?'/'+n:KOPIER[0]);
+          const f=DIR+(x.dag===dag&&n!=='data-kopi-vern.json'&&!n.startsWith('data-for-')?'/'+n:KOPIER[0]);
           if(f===DIR+'/'+n){
             const t=await desk.fs.readFile(FILE,'utf8');
             if(!kan()||!await ksBytt(f,t,kan))return

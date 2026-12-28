@@ -37,6 +37,7 @@ async function test(){
   await målTid('ute:D:')
 }
 async function målTid(n){
+  globalThis.gc?.();
   const før=process.memoryUsage.rss();let topp=før,sist=performance.now(),ms=0;
   const mål=setInterval(()=>{topp=Math.max(topp,process.memoryUsage.rss());ms=Math.max(ms,performance.now()-sist);sist=performance.now()},2);
   try{a.equal((await dom(n)).svar,'ok')}finally{clearInterval(mål)}

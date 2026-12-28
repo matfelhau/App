@@ -1,9 +1,9 @@
 /* ---------- Lagring på PC-en ---------- */
 const OLD='~/AppData/Local/AltMulig/data.json';let DIR='~/AppData/Local/AltMulig',FILE=OLD;let saving=Promise.resolve(),lastSave=0,dirty=false;
 const gone=e=>e.message.startsWith('ENOENT');
-// Sikkerhetskopier: data-kopi.json ved hver oppstart, én for hver ukedag, én for hver av de tretten siste ukene (u) og én for hver måned i et år (m). Uken og måneden vi er i, følger med dag for dag. En kopi byttes aldri ut med noe som har mindre målt tid.
+// Sikkerhetskopier: data-kopi.json ved hver oppstart, én for hver ukedag, én for hver av de tretten siste ukene (u) og én for hver måned i et år (m). Uken og måneden vi er i, følger med dag for dag. Den siste plassen er reservert for en eldre kopi med mer målt tid.
 const tolk=t=>{try{const d=JSON.parse(t);return d&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)?d:null}catch{return null}},lesFil=async f=>{try{return tolk(await desk.fs.readFile(f,'utf8'))}catch{return null}};
-const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i),...Array.from({length:13},(_,i)=>'data-kopi-u'+i),...Array.from({length:12},(_,i)=>'data-kopi-m'+i)].map(n=>`/${n}.json`);
+const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).filter(Number.isFinite)),KOPIER=['data-kopi',...Array.from({length:7},(_,i)=>'data-kopi-'+i),...Array.from({length:13},(_,i)=>'data-kopi-u'+i),...Array.from({length:12},(_,i)=>'data-kopi-m'+i),'data-kopi-vern'].map(n=>`/${n}.json`);
 // Hovedprogrammet lager en kopi for hver ny utgave. De hentes fram når alt annet mangler, så de må også være med når noe slettes fra kopiene.
 const utgaveKopier=()=>{const F=[];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}return F};
 // kopiert er dagen de fire kopiene sist ble tatt. data-kopi.json tas i tillegg hver time, så en ødelagt fil på kvelden ikke koster hele dagen. Svikter det, prøves det igjen etter en time.
@@ -12,16 +12,20 @@ async function kopier(d,alle=true,t,kan=()=>true){
   if(litenLest)return;
   if(!helFil(d)){kopiFeil='The current file couldn’t be checked.';return}
   kopiT=Date.now();const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);
+  let vernFeil='';
   for(const f of[KOPIER[0],...(alle?[KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]:[])]){
     try{
-      let g;
-      try{g=tolk(await desk.fs.readFile(DIR+f,'utf8'))}catch(e){if(!gone(e))throw e}
-      if(g&&(g.tilbake||0)===(d.tilbake||0)&&(tyngde(g)>tyngde(d)+1||ksMer(g,d)))continue;
+      let g,r;
+      try{r=await desk.fs.readFile(DIR+f,'utf8');g=tolk(r)}catch(e){if(!gone(e))throw e}
+      if(g&&(g.tilbake||0)===(d.tilbake||0)&&ksMer(g,d)&&helFil(g)){
+        try{await ksVern(g,DIR+f,r,kan)}catch(e){vernFeil=grunn(e)}
+      }
       t??=await desk.fs.readFile(FILE,'utf8');
       if(!kan()||!await ksBytt(DIR+f,t,kan))return;
       if(f===KOPIER[0])kopiFeil=''
     }catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}
   }
+  if(vernFeil)kopiFeil=vernFeil;
   if(alle)kopiert=key(nå)
 }
 const kopiTid=()=>Math.abs(Date.now()-kopiT)>=36e5;

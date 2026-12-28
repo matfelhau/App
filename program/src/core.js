@@ -3,6 +3,9 @@ const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,native
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
+  // Bare våre uferdige kopier fra forrige oppstart.
+  const kopiRest=n=>/^data-kopi(?:-(?:vern|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n);
+  try{for(const n of fs.readdirSync(DATA))if(kopiRest(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
   let bundle=first;
   // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.
   app.commandLine.appendSwitch('lang','en-GB');
@@ -731,7 +734,7 @@ while($true){
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
-    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
     return null};
   const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     // En kopi du har fra før, skrives aldri over.

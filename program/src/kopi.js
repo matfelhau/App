@@ -67,7 +67,7 @@ module.exports=d=>{
     const r=++nr,ute=n.startsWith('ute:');let M=DATA,w,t;
     try{
       if(ute){M=await mappe(n.slice(4));n=(await mine(M)).at(-1);if(!n)return ukjent}
-      else if(!/^data-kopi(?:-(?:[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json$/.test(n)&&!JSON.parse(await utgaver()).includes(n))return ukjent;
+      else if(!/^data-kopi(?:-(?:vern|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json$/.test(n)&&!JSON.parse(await utgaver()).includes(n))return ukjent;
       if(r!==nr||arbeid)return ukjent;
       const info={fil:path.join(M,n),grunn:path.join(DATA,'data.json'),ute,dag:ute?n.slice(5,15):'',maks:MAKS};
       w=arbeid=new (require('node:worker_threads').Worker)('const lesData=('+lesData.toString()+');\n'+d.kontroll,{eval:true,workerData:info,resourceLimits:{maxOldGenerationSizeMb:512,maxYoungGenerationSizeMb:32}});
