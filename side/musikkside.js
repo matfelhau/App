@@ -74,7 +74,7 @@ function artFlytt(F){
   const M=F&&new Map(F.A.map((x,i)=>[x.k,i])),sett=F&&new Set(msAlle().filter(x=>x.k<F.a).map(x=>x.ar));return(k,i)=>{if(!F)return'';const j=M.get(k);if(j===undefined)return sett.has(k)?'<span class="m">Back</span>':'<span class="mqn">New</span>';return j===i?'<span class="m">Same</span>':j>i?`<span class="mqn">Up ${j-i}</span>`:`<span class="m">Down ${i-j}</span>`};
 }
 const artRad=(x,i,til='',nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${artBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}</div><span>${msTid(x.m)}</span>${til===null?'':`<span class="mqf">${til}</span>`}</li>`;
-const sangRad=(s,i,hoyre=fl(s.c,'time'),nr=true)=>`<li>${nr?lstNr(s,i+1)+omsl(s.a,s.al):lstBi(s)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="mqgn">${hoyre}</span></li>`;
+const sangRad=(s,i,hoyre=fl(s.c,'time'),nr=true)=>`<li>${nr?lstNr(s,i+1)+omsl(s.a,s.al||s.t):lstBi(s)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="mqgn">${hoyre}</span></li>`;
 const msMer=(n,av)=>n<av?`<button class="bt mqm" data-do="msflere">Show ${Math.min(MSVIS,av-n)} more</button>`:'';
 /* ---------- Grafen ---------- */
 // Punktene i en periode: timer per dag i uker og måneder, og per måned i år og alt.
@@ -115,7 +115,7 @@ function msArtister(p,P,F){
 }
 const msIPer=p=>msPer==='alt'?`since ${fmt(from(p.f),{day:'numeric',month:'long',year:'numeric'})}`:msPer==='uke'?/week/.test(p.n)?p.n.toLowerCase():esc(p.n):'in '+esc(p.n);
 function msSanger(p,P){
-  const T=msSum(P),V=T.S.slice(0,MSVIS*msAntall);return`<section>${hdr(fl(T.S.length,'song'),'')}${msListe(V.map((s,i)=>`<li class="bred">${lstNr(s,i+1)}${omsl(s.a,s.al)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="m el mqal">${albL(s.a,s.al)}</span><span>${fl(s.c,'time')}</span><span class="m">${msTid(s.m)}</span></li>`))}${msMer(V.length,T.S.length)}</section>`;
+  const T=msSum(P),V=T.S.slice(0,MSVIS*msAntall);const naa=s=>MUS?.s==='spiller'&&sangNaa(s.a,s.t);sangListe=sangMusNk();return spMed(`<section>${hdr(fl(T.S.length,'song'),'')}${msListe(V.map((s,i)=>`<li class="bred${naa(s)?' lsnaa':''}${spSang===spId(s)?' valgt':''}" data-sipd="${esc(spId(s))}">${lstNr(s,naa(s)?'<span class="snnaa" role="img" aria-label="Playing now"><i></i><i></i><i></i></span>':i+1)}${spBilde(s)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="m el mqal">${albL(s.a,s.al)}</span><span>${fl(s.c,'time')}</span><span class="m">${msTid(s.m)}</span></li>`))}${msMer(V.length,T.S.length)}</section>`,V);
 }
 // Andelen hver sjanger har av hver måned, som bånd som følger hverandre.
 function sjBaand(p,P,G,f){

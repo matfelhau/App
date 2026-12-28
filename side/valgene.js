@@ -29,5 +29,9 @@ const tomSide=(i,t,s,k='')=>`<div class="tms"><i>${ic(i)}</i><b>${t}</b><p>${s}<
 // Snarveien kan ha fått et eget navn. snProg gir navnet på programmet bak den.
 const snProg=l=>/^app:/.test(l.u)&&start.find(a=>a.id===l.u.slice(4))?.n||/^[a-z]:\\/i.test(l.u)&&Object.keys(store.apps).find(a=>store.apps[a].p&&store.apps[a].p.toLowerCase()===l.u.toLowerCase())||typeof l.p==='string'&&l.p||l.n;
 const vinduTil=l=>{if(!child||!/^(app:|[a-z]:\\)/i.test(l.u))return'';const N=snProg(l),e=filnavn(N),n=N.toLowerCase().replace(/\s+/g,'');return[e,n,n==='steam'?'steamwebhelper':''].find(x=>x&&VINDU.has(x))||''},erApen=l=>demo?['Steam','Discord'].includes(snProg(l)):!!vinduTil(l);
+// Et navn det ikke er plass til, vises helt når du peker på det eller går dit med Tab. Gjelder alle navn med klassen el, og valget i en nedtrekksliste.
+const kuttNavn=e=>{const x=e?.closest?.('#main :is(.el,select)');if(!x||x.closest('[title]'))return null;const k=x.matches('select')?x.querySelector('selectedcontent'):x;return k&&(k.scrollWidth>k.clientWidth+1||k.scrollHeight>k.clientHeight+2&&getComputedStyle(k).webkitLineClamp!=='none')?x:null};
+const kuttTekst=x=>(x.matches('select')?x.querySelector('selectedcontent')?.innerText||'':x.textContent).replace(/\s+/g,' ').trim();
+const kuttFokus=e=>e.matches?.('#main :is(a,button,select):focus-visible')?[e,...e.querySelectorAll('.el')].map(kuttNavn).find(Boolean):null;
 const pekSpill=e=>{const r=e?.closest('#view,#minespill')&&!e.closest('.kort,select,.bt,[data-lhvem],.dgr .mu,.bsta,.bsv')&&(e.closest('[data-spill]')||e.closest('.pr.ik,.n,.mu>div,.hl,.vei')?.querySelector('[data-spill]'));return r||null};
 const VALGDO={grain:k=>{grain=k;draw()},korte:k=>{korteVis=korteVis===k?'':k;draw()}};

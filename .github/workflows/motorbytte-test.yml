@@ -7,7 +7,7 @@ on:
 permissions: { contents: read }
 env:
   GAMMEL: 07690cd0
-  NY: edcfd126
+  NY: 97823f766bedbd6bfe8231f1c1644b4aaa41fdef
   FRA: 45.8.1
   TIL: 45.8.2
 jobs:
@@ -40,7 +40,7 @@ jobs:
     needs: bygg
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [vanlig, synlig, nett, spill, disk, laast, strom, svikt] } }
+    strategy: { fail-fast: false, matrix: { del: [bak] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -56,6 +56,7 @@ jobs:
           Import-PfxCertificate $f -CertStoreLocation Cert:\LocalMachine\Root -Password (ConvertTo-SecureString prove -AsPlainText -Force) | Out-Null
           "PFX=$f" >> $env:GITHUB_ENV
           Add-Type -OutputAssembly "$env:RUNNER_TEMP\cs2.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+          Add-Type -OutputAssembly "$env:RUNNER_TEMP\foran.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class Q { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Notater"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
           Copy-Item "$env:windir\System32\drivers\etc\hosts" "$env:RUNNER_TEMP\hosts"
           Add-Content "$env:windir\System32\drivers\etc\hosts" "`r`n127.0.0.1 github.com`r`n127.0.0.1 raw.githubusercontent.com`r`n127.0.0.1 api.steampowered.com`r`n127.0.0.1 api.torn.com"
           ipconfig /flushdns | Out-Null

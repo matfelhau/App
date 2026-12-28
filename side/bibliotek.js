@@ -12,7 +12,7 @@ function renskBibliotek(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),tekst=(o,re)=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==='string'&&re.test(v))):{};
   // En dag uten innhold skal ikke stoppe resten.
   if(obj(s.days))for(const k in s.days){const d=s.days[k];if(!obj(d))delete s.days[k];else if(!obj(d.a))d.a={}}
-  for(const k of['skjulte','butikkerAv','steam','festet','spurt'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
+  for(const k of['skjulte','butikkerAv','steam','festet','spurt','egne'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(n=>typeof n==='string'&&n):[];
   if(s.spillik!==undefined)s.spillik=tekst(s.spillik,/^data:image\/png;base64,[\w+/]{1,40000}=*$/);if(s.sfarge!==undefined)s.sfarge=tekst(s.sfarge,/^(rod|gronn|blaa|lilla|gul|tur)$/);if(s.bildetype!==undefined)s.bildetype=tekst(s.bildetype,/^(banner|scene|staa)$/);if(s.bildeform!==undefined)s.bildeform=obj(s.bildeform)?Object.fromEntries(Object.entries(s.bildeform).filter(([,v])=>obj(v)).map(([k,v])=>[k,Object.fromEntries(['s','l'].filter(f=>Array.isArray(v[f])&&v[f].length===3&&v[f].every(Number.isFinite)).map(f=>[f,[Math.max(0,Math.min(100,v[f][0])),Math.max(0,Math.min(100,v[f][1])),Math.max(1,Math.min(4,v[f][2]))]]))])):{};
   if(obj(s.apps))for(const n in s.apps){const a=s.apps[n];if(obj(a)&&a.c==='Spill'&&!a.u&&VERKTOY.has(likt(n)))a.c='Annet'}
   if(s.hyller!==undefined)s.hyller=renskHyller(s.hyller);if(s.sgtall!==undefined)s.sgtall=renskSgtall(s.sgtall);if(s.mcokt!==undefined)s.mcokt=renskMcokt(s.mcokt);if(s.bibdeler!==undefined)s.bibdeler=renskDeler(s.bibdeler);if(s.bibmeny!==undefined)s.bibmeny=renskMeny(s.bibmeny);
@@ -71,6 +71,7 @@ function bibLag(){
   for(const e of EGNE){const d=e.d.toLowerCase()+'\\';if([...G.values()].some(x=>x.k.some(k=>k.d&&(d.startsWith(k.d.toLowerCase().replace(/\\+$/,'')+'\\')||k.d.toLowerCase().startsWith(d)))))continue;
     const l=egetNavn(e.n),m=S.find(n=>String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>egetNavn(n)===l)||'';if(m&&catOf(m)!=='Spill'&&(store.apps[m].u||catOf(m)===HIDE))continue;
     const g=m?'m:'+m:'l:'+likt(e.n),a=fraStart(m||e.n,e),k={b:'',n:e.n,d:e.d,id:a?a.id:'',p:e.p,gb:0,s:'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k)}else G.set(g,{n:m?navnEkte(m):e.n,m,k:[k]})}
+  egneLag(G,S);
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }
 const BIBSORT={lenge:(a,b)=>a.sist-b.sist||a.n.localeCompare(b.n,'en'),sist:(a,b)=>b.sist-a.sist||a.n.localeCompare(b.n,'en'),mest:(a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en'),navn:(a,b)=>a.n.localeCompare(b.n,'en')};
@@ -88,14 +89,16 @@ let stNavnM=null;const stOpp=()=>{if(stNavnM?.L===start&&stNavnM.n===start.lengt
 const fraStart=(n,e)=>{const l=egetNavn(n);return l&&((n==='Minecraft'?start.find(a=>egetNavn(a.n)===l||/^minecraft launcher$/i.test(a.n)):stOpp().get(l))||e?.d&&start.find(a=>a.id.toLowerCase().startsWith(e.d.toLowerCase()+'\\')&&!HJELP.test(a.n.toLowerCase())))};
 // Spill med egen installasjon, uten Steam, Epic, HoYoPlay eller Xbox: [{n: navn, d: mappen, p: programfilen, eller tom}]. Måleskriptet ser bare etter filene som viser at mappen er et spill laget med Unity eller Unreal, og åpner dem aldri.
 let EGNE=[];
-function egneSett(L,R=[]){
+function egneSett(L,R=[],I=[]){
   const sti=/^[a-z]:\\[^"<>|?*]+$/i,ut=new Map,kjente=new Map(Object.values(GAMES).map(n=>[likt(n),n])),legg=(n,d,p)=>{const l=egetNavn(n);if(!l||NOT.test(n)||erVerktoy({b:'',n})||/^(maya|altmulig)$/.test(l))return;const x=ut.get(l);if(!x||!x.p&&p)ut.set(l,{n,d,p})};
   for(const x of L){const p=String(x?.p||''),f=p.split('\\').pop().replace(/\.exe$/i,'');if(!sti.test(p)||HJELP.test(f.toLowerCase())||FORAN.test(f.toLowerCase()))continue;const w=who({n:f,p,d:String(x.n||'')});if(!w||!['Spill','Annet'].includes(w[1]))continue;
     KJENT.add(p.toLowerCase());legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const p of STIER){const f=p.split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(!sti.test(p)||HJELP.test(f)||FORAN.test(f)||/\\(steamapps|epic games|windowsapps|xboxgames)\\/i.test(p)||KJENT.has(p.toLowerCase())&&!has(GAMES,f)&&!FOLD.test(p))continue;const w=who({n:f,p});if(w?.[1]==='Spill')legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const x of R){const d=String(x?.p||''),n=String(x?.n||'').trim(),f=FOLD.exec(d+'\\x\\');if(!sti.test(d)||!n)continue;const k=kjente.get(likt(n));if(k||f&&!/launcher|client|connect|redist/i.test(n))legg(k||n,d,'')}
+  // Spill der Windows bare vet navnet, for eksempel når det er launcheren som er installert. De står i Library med snarveien fra startmenyen.
+  for(const n of I){const k=EGNEKJENT.get(likt(plNavn(n)));if(k)legg(k,'','')}
   EGNE=[...ut.values()];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';oktFraFoer(n);dirty=true}}
   try{localStorage.setItem('altmulig-egne',JSON.stringify(EGNE))}catch{}
 }
 // Siste kjente liste, så spillene er der med en gang appen åpnes og også når målingen er av.
-function bibHent(){BIB=[];EGNE=[];bibKlar=false;START.clear();try{const L=JSON.parse(localStorage.getItem('altmulig-egne'));if(Array.isArray(L))EGNE=L.filter(e=>e&&typeof e.n==='string'&&e.n&&typeof e.d==='string'&&e.d&&typeof e.p==='string')}catch{}try{const L=JSON.parse(localStorage.getItem('altmulig-spill'));if(Array.isArray(L)&&L.length)bibSett(L)}catch{}}
+function bibHent(){BIB=[];EGNE=[];bibKlar=false;START.clear();try{const L=JSON.parse(localStorage.getItem('altmulig-egne'));if(Array.isArray(L))EGNE=L.filter(e=>e&&typeof e.n==='string'&&e.n&&typeof e.d==='string'&&typeof e.p==='string')}catch{}try{const L=JSON.parse(localStorage.getItem('altmulig-spill'));if(Array.isArray(L)&&L.length)bibSett(L)}catch{}}

@@ -1,0 +1,18 @@
+/* Music, Songs: sangen åpnet ved siden av. Coveret åpner panelet, navnet går til siden, og raden spiller som før. Skallet, pilene og tastene ligger i sidepanel.js. Settes inn foran start.js av build.py. */
+let spSang='',spListe=[];const spId=s=>JSON.stringify([s.t,s.a,s.al||'']);
+// Coveret er en egen knapp på raden. Ikonet av et panel kommer når du peker på det.
+const spBilde=s=>s.a?`<button class="spcv" data-do="spapne" data-id="${esc(spId(s))}" aria-label="Show details for ${esc(s.t)}" title="Show details" aria-expanded="${spSang===spId(s)}">${omsl(s.a,s.al||s.t)}<i>${ic('panel-right')}</i></button>`:omsl(s.a,s.al||s.t);
+// Er sangen den som er i gang i Spotify, setter knappen den på pause eller fortsetter der den var. Ellers starter den sangen.
+const spSpill=x=>MUS?.k[1]&&sangNaa(x.a,x.t)?`<button class="bt spb" data-do="muspause">${MUS.s==='spiller'?ic('pause')+'Pause':ic('play')+'Play'}</button>`:lstKan()?`<button class="bt spb" data-do="lstsang" data-id="${lstData(x)}">${lstIk(x)}Play</button>`:'',sangMusNk=()=>MUS?[MUS.s,MUS.a,MUS.t].join('\n'):'';
+// Tallene gjelder alt du har hørt, som på siden for sangen, også når listen viser én måned.
+function sangpanel(liste){
+  const[t,a,al]=JSON.parse(spSang),ar=sjNokkel(a),lik=likN(t),I=msAlle().filter(x=>x.ar===ar&&likN(x.t)===lik);if(!I.length)return'';
+  const x={t,a,al:al||I.findLast(q=>q.al)?.al||''},H=I.filter(q=>q.m>=MSFULL),D=new Map,U=Array(12).fill(0);for(const q of H){D.set(q.k,(D.get(q.k)||0)+1);const u=Math.floor(-until(q.k)/7);if(u>=0&&u<12)U[11-u]++}
+  const sek=add(I.map(q=>q.m)),mest=rank(D)[0]?.[1]||0,topp=Math.max(...U),spill=rank(msImens(I).G).filter(([,s])=>s>=60).slice(0,3);
+  const T=[[H.length?nf(H.length):'None',H.length===1?'play':'plays','plays|'+H.length],[msTid(sek),'listened',`listened|${sek/60}|tid`],[muDato(I[0].k),'first heard'],...(mest>1?[[nf(mest),'most in a day','most|'+mest]]:[])];
+  return SANGPAN.skall(liste,{id:spSang,navn:t,tilbake:'Songs',hva:'song',attr:'data-sang',bilde:omsl(a,x.al,'spst'),under:artLenke(a),innhold:`<div class="bpk">${spSpill(x)}<a class="bt" href="${sangAdr(a,t)}">Open</a></div><div class="bpt">${T.map(([v,n,k])=>`<div><b${k?` data-siltall="${k}"`:''}>${v}</b><span class="m">${n}</span></div>`).join('')}</div>${topp?`<div class="bpg" data-silkurve="${U}"><h3>Last 12 weeks<span class="m">Top week: ${fl(topp,'play')}</span></h3>${spark(U,'var(--acc)')}</div>`:''}${spill.length?`<div class="spim"><h3>Heard most in</h3>${spill.map(([n,s])=>`<div>${ico(n)}<span class="el">${tilSpill(n)}</span><span class="m">${msTid(s)}</span></div>`).join('')}</div>`:''}`});
+}
+// R er sangene i den rekkefølgen de står, og pilene følger den.
+function spMed(liste,R){spListe=R.filter(s=>s.a).map(spId);const p=spSang&&sangpanel(liste);if(p)return p;spSang='';return liste}
+const spCover=id=>`.spcv[data-id="${CSS.escape(id)}"]`,SANGPAN=sipLag({valgt:()=>spSang,sett:id=>{spSang=id},rekke:()=>spListe,aapen:()=>page==='musikk'&&muFane==='musang'&&!muAdr().a,rad:id=>`.mql>li:has(${spCover(id)})`,fokus:spCover,deler:'#view .mql>li[data-sipd]'});
+Object.assign(ARDO,{spapne:SANGPAN.veksle});

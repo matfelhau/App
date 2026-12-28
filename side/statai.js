@@ -74,9 +74,10 @@ function stANaar(B,v){
   return{id:'habits',navn:'Habits',rader:[spRad('ukedag','Favourite day','tall',nok?topp(U,i=>UKED[i]):null,D,{uke:topp(uU,i=>UKED[i]),sok:'busiest weekday'}),spRad('time','Favourite hour','tall',nok?topp(T,time):null,D,{uke:topp(uT,time),sok:'busiest hour clock'})]};
 }
 STATOMR.ai={
+  tomme:{time:'None yet',sessions:'None yet',tokens:'None yet',agents:'None yet',habits:'None yet'},
   regn(v){const B=stADager();return B.length?spHver(()=>stATid(B,v),()=>stAOktDel(B,v),()=>stATokens(B,v),()=>stAAgenter(B,v),()=>stANaar(B,v)):[]},
   // Med bare én av dem er listen til venstre det samme en gang til.
-  hver(){const S=new Set;for(const{d}of stADager())for(const id of[...(d.ai||[]),...Object.keys(d.ak||{})])S.add(id[0]);return S.size>1?{navn:'Each AI',L:Object.keys(STAI).filter(v=>S.has(v)).map(v=>({id:v,navn:STAI[v][0],ikon:ico(STAI[v][2])}))}:null},
+  hver(){const S=new Set;for(const{d}of stADager())for(const id of[...(d.ai||[]),...Object.keys(d.ak||{})])S.add(id[0]);return S.size>1?{navn:'Each AI',alle:'All AI',L:Object.keys(STAI).filter(v=>S.has(v)).map(v=>({id:v,navn:STAI[v][0],ikon:ico(STAI[v][2])}))}:null},
   forside(){
     const B=stADager(),m=v=>add(B.map(x=>aiMin(stABiter(x.d,v)))),tot=m('');if(tot<60)return null;const O=stAOkter(B),p=new Set(O.filter(o=>o.w!==null).map(o=>o.w)).size;
     return{v:tot,f:'tid',under:`${fl(O.length,'session')}${p?` in ${fl(p,'project')}`:''}`,linjer:Object.keys(STAI).map(v=>({navn:STAI[v][0],m:m(v),farge:STAI[v][1]})).filter(x=>x.m>=1)};
