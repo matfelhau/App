@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T16:12:15Z",
+ "updated": "2026-12-28T16:13:58Z",
  "teams": [
   {
    "id": "development",
@@ -484,11 +484,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "New Clips overview is in 0.121.0. Checking safer saving on Windows",
-   "updated": "2026-12-28T15:51:50Z",
-   "next": "Report what is left to fix",
+   "status": "waiting",
+   "doing": "Storage changes pass on Windows, two small findings reported",
+   "updated": "2026-12-28T16:13:57Z",
+   "next": "Fix what the test team finds in the new Clips overview",
    "log": [
+    [
+     "working",
+     "New Clips overview is in 0.121.0. Checking safer saving on Windows",
+     "2026-12-28T15:51:50Z"
+    ],
     [
      "working",
      "New Clips overview is ready, checking the storage changes on Windows",
@@ -533,11 +538,6 @@
      "waiting",
      "Numbers read from recordings are checked against each other",
      "2026-12-28T11:47:49Z"
-    ],
-    [
-     "working",
-     "Making sure numbers read from recordings are right",
-     "2026-12-28T10:52:02Z"
     ]
    ]
   },
