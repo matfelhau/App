@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:47:45Z",
+ "updated": "2026-12-28T23:49:54Z",
  "teams": [
   {
    "id": "development",
@@ -601,11 +601,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Fixing a damaged delete list",
-   "updated": "2026-12-28T22:51:22Z",
-   "next": "Six more confirmed fixes",
+   "status": "waiting",
+   "doing": "A damaged list can never delete more than you asked for, being tested",
+   "updated": "2026-12-28T23:49:54Z",
    "log": [
+    [
+     "working",
+     "Fixing a damaged delete list",
+     "2026-12-28T22:51:22Z"
+    ],
     [
      "idle",
      "Pages stay still while MAYA counts, and three more fixes are out",
@@ -650,11 +654,6 @@
      "working",
      "Finding the slowest parts of MAYA and making them faster",
      "2026-12-28T19:14:41Z"
-    ],
-    [
-     "waiting",
-     "Recordings now survive a sudden stop in four more cases, being tested on Windows",
-     "2026-12-28T19:14:36Z"
     ]
    ]
   },
