@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T18:55:24Z",
+ "updated": "2026-12-28T18:55:27Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.127.0 is out",
-   "updated": "2026-12-28T18:55:23Z",
+   "status": "working",
+   "doing": "Testing 0.128.0, with the way back at the top in Music",
+   "updated": "2026-12-28T18:55:27Z",
    "log": [
+    [
+     "idle",
+     "0.127.0 is out",
+     "2026-12-28T18:55:23Z"
+    ],
     [
      "working",
      "Testing 0.127.0, and Spotify starting songs in the background",
@@ -53,11 +58,6 @@
      "idle",
      "0.123.0 is out",
      "2026-12-28T17:22:19Z"
-    ],
-    [
-     "working",
-     "0.123.0 is out, now keeping Spotify in the background",
-     "2026-12-28T16:59:03Z"
     ]
    ]
   },
