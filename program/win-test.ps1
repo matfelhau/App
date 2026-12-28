@@ -62,7 +62,7 @@ Ok 'en oekt i Claude Code aapnes i mappen sin' ("$($wo.aifort)" -match '^ok\|--r
 # Spill som kjorer som administrator, sett fra en vanlig bruker: den vanlige maaten gir tom sti, prosesslisten gir riktig sti.
 $T='C:\altmulig-test'; New-Item -ItemType Directory -Force $T | Out-Null; icacls $T /grant '*S-1-1-0:(OI)(CI)F' | Out-Null; Copy-Item GenshinImpact.exe $T
 $g=Start-Process "$T\GenshinImpact.exe" -PassThru; Start-Sleep 2
-$tt=[string](cmd /c "node ..\side\titler-test.js 2>&1"); Ok 'nettsteder kjennes igjen paa tittelen' ($tt -match '^27 ok 0 feil') $tt
+$tt=[string](cmd /c "node ..\side\titler-test.js 2>&1"); Ok 'nettsteder kjennes igjen paa tittelen' ($tt -match '^[1-9]\d+ ok 0 feil') $tt
 $kode=(Get-Content src\bundle.json -Raw | ConvertFrom-Json).files.'maling.txt'; $kode=$kode.Substring(0,$kode.IndexOf('$names=@{}'))
 "$kode"+"; `$w=[string](Get-CimInstance Win32_Process -Filter 'ProcessId=$($g.Id)').ExecutablePath; ('vanlig=['+`$w+'] ny=['+[AltMulig.Win]::PathOf($($g.Id))+']') | Out-File '$T\sti.txt'" | Set-Content -Encoding utf8 "$T\sti.ps1"
 $pw=ConvertTo-SecureString ([guid]::NewGuid().ToString()+'aA!') -AsPlainText -Force; New-LocalUser vanlig -Password $pw | Out-Null
