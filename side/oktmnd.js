@@ -1,9 +1,10 @@
 /* Sessions: kurven med månedene, visningen Month, og de lengste øktene i hvert spill. Settes inn foran start.js av build.py. */
 // mndSort er '' (måned for måned) eller 'timer' (mest først), og langN hvor mange spill Longest viser.
 let mndSort='',langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-mndgraf')==='1'}catch{} // mndGraf: kurven i stedet for strekene
-const oktVelger=()=>`<div class="ss" role="group" aria-label="Show">${[['','Weeks'],['mnd','Month'],['aar','Year'],['lengst',valgteS.length===1?'Every session':'Longest']].map(([k,n])=>`<button data-do="oktvis2" data-id="${k}" aria-pressed="${oktV===k}">${n}</button>`).join('')}</div>`;
+// Visningene ligger i sidehodet. Linjen under har tiden på døgnet, og helt til høyre valgene som bare gjelder visningen du er i.
+const oktVelger=()=>sideFaner('Sessions','oktvis2',oktV,[['','Weeks'],['mnd','Month'],['aar','Year'],['lengst','Longest'],['alle','All']]);
 const delVelger=()=>`<div class="ss" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
-const verktoy=()=>`<section class="okv2">${oktVelger()}${oktV!=='mnd'||delV?delVelger():''}</section>`;
+const verktoy=()=>`<section class="okv2">${delVelger()}${oktV==='aar'?oaVisVelger():oktV==='alle'?oaVelger():''}</section>`;
 // Ingen økter passer til valgene. De blir stående, så du ser hvorfor.
 function ingenOkter(S){
   const alle=S.filter(x=>!valgteS.length||valgteS.includes(x.n)),l=alle.reduce((a,x)=>!a||x.m>a.m?x:a,null);
@@ -11,8 +12,8 @@ function ingenOkter(S){
 }
 // S er alle øktene, eldst først. L er øktene for de valgte spillene, nyest først.
 function maneder(S,L){
-  if(!S.length)return'';const ett=oktV==='lengst'&&valgteS.length===1&&L.length,topp=verktoy()+(oktV==='aar'||ett?'':mndKurve(S,L));if(oktV==='aar')return topp+oaSide(S,L);if(ett)return topp+alleSide();
-  return topp+(oktV==='mnd'?mndSide(S,L):!L.length&&!slettet?ingenOkter(S):oktV==='lengst'?lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div>${uker(L)}</div>`);
+  if(!S.length)return'';const topp=verktoy()+(oktV==='aar'||oktV==='alle'?'':mndKurve(S,L));if(oktV==='aar')return topp+oaSide(S,L);
+  return topp+(oktV==='mnd'?mndSide(S,L):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='lengst'?lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div>${uker(L)}</div>`);
 }
 const mndForst=S=>mkey(S[0].s);
 function mndKurve(S,L){
@@ -47,8 +48,8 @@ function mndSide(S,L){
 /* ---------- Longest ---------- */
 function lengsteSide(L){
   const G=new Map;for(const x of L){G.has(x.n)||G.set(x.n,[]);G.get(x.n).push(x)}const A=[...G].map(([n,Q])=>[n,Q,delSum(Q)]).sort((a,b)=>b[2]-a[2]),V=A.slice(0,langN);
-  return`<section class="lge${V.length===1?' en':''}">${V.map(([n,Q])=>{const B=Q.map(x=>[x,delMin(x)]).sort((a,b)=>Math.round(b[1])-Math.round(a[1])||b[0].s-a[0].s).slice(0,8);return`<div style="--q:${spillfarge(n)}"><div class="n">${ico(n)}<div><b class="el">${tilSpill(n)}</b><span class="m">${fl(Q.length,'session')}</span></div></div>${B.map(([x,m],i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(m)}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})})}</span></span>${bar(m/B[0][1]*100)}</span></button>`).join('')}</div>`}).join('')}</section>${A.length>V.length?'<section><button class="bt" data-do="langmer">Show more games</button></section>':''}`;
+  return`<section class="lge${V.length===1?' en':''}">${V.map(([n,Q])=>{const B=Q.map(x=>[x,delMin(x)]).sort((a,b)=>Math.round(b[1])-Math.round(a[1])||b[0].s-a[0].s).slice(0,8);return`<div style="--q:${spillfarge(n)}"><div class="n">${ico(n)}<div><b class="el">${tilSpill(n)}</b><span class="m">${fl(Q.length,'session')}</span></div></div>${B.map(([x,m],i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(m)}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})})}</span></span>${bar(m/B[0][1]*100)}</span></button>`).join('')}</div>`}).join('')}${valgteS.length===1?foerNaa():''}</section>${A.length>V.length?'<section><button class="bt" data-do="langmer">Show more games</button></section>':''}`;
 }
-const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{oktV=k;apen='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;if(k==='mnd')mnd='';ukeBare('');draw()},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
+const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{oktV=k;apen='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');draw()},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
   mndbla:d=>{const S=gameSess(),m=mndFlytt(mnd,+d);if(!S.length||m<mndForst(S)||m>mkey(Date.now()))return;mnd=m;apen='';draw()},mndag:k=>{apen=apen===k?'':k;rettV='';oktMrk='';draw();document.querySelector('.mdd')?.scrollIntoView({block:'nearest'})},
   langmer:()=>{langN+=3;draw()},oktlang:id=>{const x=merkOkt(id);if(!x)return;const G=valgteS;UDO.ukokt(key(x.s));valgteS=G;oktMrk=id;draw()}};

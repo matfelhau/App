@@ -1,10 +1,13 @@
-/* Sessions: visningen Year med hver dag i året, og Every session når ett spill er valgt. Settes inn foran start.js av build.py. */
-// oaV er året som vises (0 er det nyeste), asUt utsnittet i Every session som [første økt, siste økt] i tid, og asN spillet det gjelder for.
-let oaV=0,asUt=null,asN='',asDrar=null,asNett=0;
+/* Sessions: visningen Year med hver dag i året eller hver økt på klokka, og søylene for alle øktene når ett spill er valgt. Settes inn foran start.js av build.py. */
+// oaV er året som vises (0 er det nyeste), oaLinje om Year viser tidslinjen, asUt utsnittet av søylene som [første økt, siste økt] i tid, og asN spillet det gjelder for.
+let oaV=0,oaLinje=false,asUt=null,asN='',asDrar=null,asNett=0;try{oaLinje=localStorage.getItem('altmulig-oalinje')==='1'}catch{}
 // Dager på pause bryter ikke rekka, som ellers i MAYA.
 const oaSkift=(m,p)=>{let k=pluss(p,1);while(k<m&&pausedag(-until(k)))k=pluss(k,1);return k===m};
-// Den lengste rekka av dager på rad i en sortert liste, som [antall, siste dag].
-function oaRekke(K){let r=0,b=[0,''],f='';for(const k of K){r=f&&oaSkift(k,f)?r+1:1;f=k;if(r>b[0])b=[r,k]}return b}
+// Den lengste rekka av dager på rad i en sortert liste, som [antall, siste dag], blant dem som er innom året y. Nyttår stopper den ikke, som i streak().
+function oaRekke(K,y=''){let r=0,b=[0,''],f='';for(const k of K){r=f&&oaSkift(k,f)?r+1:1;f=k;if(r>b[0]&&(!y||k.startsWith(y)))b=[r,k]}return b}
+// Dagene rekka regnes av. Uten valg er det de samme dagene som streak() teller, ellers dagene med en økt som passer.
+const oaDager=L=>valgteS.length||delV?[...new Set(L.map(x=>key(x.s)))].sort():Object.keys(store.days).sort().filter(k=>mins(-until(k),'c:Spill')>=1);
+const oaVisVelger=()=>`<div class="ss" role="group" aria-label="Show the year as">${[['','Calendar'],['1','Timeline']].map(([k,t])=>`<button data-do="oalinje" data-id="${k}" aria-pressed="${oaLinje===!!k}">${t}</button>`).join('')}</div>`;
 // Dagen som er åpen under kalenderen. D er øktene per dag.
 const aapenDag=(D,L)=>{const pg=L.find(pagar);return apen&&D.has(apen)?`<section class="mdd"><h2>${fmt(from(apen),{weekday:'long',day:'numeric',month:'long',...(apen.startsWith(iAar())?{}:{year:'numeric'})})}</h2>${dagBoks(apen,D.get(apen),x=>x===pg,rekorder(),new Set([...D].filter(d=>d[1].length).map(d=>d[0])))}</section>`:''};
 const perDag=L=>{const D=new Map;for(const x of L){const k=key(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}return D};
@@ -14,18 +17,18 @@ function oaSide(S,L){
   const y=String(oaV),V=L.filter(x=>key(x.s).startsWith(y)),D=perDag(V),alle=perDag(S.filter(x=>key(x.s).startsWith(y)&&delMin(x)>=.5)),K=[...D.keys()].sort(),G=perSpill(V),ett=valgteS.length===1&&valgteS[0],valg=valgteS.length||delV;
   if(slettet?.k.startsWith(y)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
   const fra=[y+'-01-01',Object.keys(store.days).sort()[0]||nå,key(S[0].s)].sort(),start=fra[0]===y+'-01-01'?[y+'-01-01',[fra[1],fra[2]].sort()[0]].sort()[1]:y+'-01-01',slutt=oaV===iår?nå:y+'-12-31',dager=Math.round((until(slutt)-until(start))/1)+1;
-  const[rk,re]=oaRekke(K),l=V.reduce((m,x)=>!m||x.m>m.m?x:m,null),dm=k=>fmt(from(k),{day:'numeric',month:'long'});
+  const[rk,re]=oaRekke(oaDager(L),y),l=V.reduce((m,x)=>!m||x.m>m.m?x:m,null),dm=k=>fmt(from(k),{day:'numeric',month:'long'});
   const pil=(d,t,av)=>`<button class="bt" data-do="oabla" data-id="${d}" aria-label="${t}" ${av?'aria-disabled="true"':''}>${ic('chevron-down')}</button>`;
   // De mest spilte i året, uansett hva som er valgt, så du kan bytte med ett trykk.
   const topp=perSpill([...alle.values()].flat());
   const rute=k=>{const t=dm(k);if(k>nå)return'<i class="oakom"></i>';const Q=D.get(k);if(!Q?.length)return Q?`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" aria-label="${t}, deleted"></button>`:`<i class="${alle.has(k)?'oasv':'oanei'}" data-tip="${t}\n${alle.has(k)?ett?`No ${esc(vis(ett))}`:'Other games':k<start?'Before MAYA':'No games'}"></i>`;
     const P=perSpill(Q),n=P[0]?.[0]||Q[0].n,s=dur(delSum(Q));return`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" style="--q:${spillfarge(n)}" aria-label="${t}, ${s}, most ${esc(vis(n))}" data-tip="${t}\t${s}${P.slice(0,4).map(([g,m])=>`\n${esc(vis(g))}\t${dur(m)}`).join('')}">${ico(n)}</button>`};
   return`<section class="oah"><div class="t"><div><h2>${oaV===iår?`${y} so far`:y}</h2><p class="m">${dm(start)} to ${dm(slutt)}</p></div><div class="pil">${pil(-1,'Year before',oaV<=f)}${pil(1,'Year after',oaV>=iår)}</div></div></section>`+
-  kpi([['clock','bl',ett?`In ${esc(vis(ett))}`:'Played',dur(delSum(V)),'',fl(V.length,'session')],['calendar','li',ett?'Days with it':'Days with games',nf(K.length),'',`of ${fl(dager,'day')}${oaV===iår?' so far':''}`],['flame','or','Most days in a row',fl(rk,'day'),'',rk?re===nå||re===pluss(nå,-1)?'Still going':`Ended ${dm(re)}`:'No games yet'],['timer','li','Longest session',l?dur(l.m):'–','',l?`${ett?'':esc(vis(l.n))+', '}${dm(key(l.s))}`:'No sessions yet']])+
-  `<section>${hdr('Every day',valg?`${ett?`The days you played ${esc(vis(ett))}`:'The days that match'}`:'The colour is the game you played the most that day',topp.length>1?spillKnapper(topp,ett,'oaspill'):'')}
-  <div class="oar"><span></span>${Array.from({length:31},(_,i)=>`<s ${(i+1)%5&&i?'class="sm"':''}>${i+1}</s>`).join('')}<span></span>${Array.from({length:12},(_,m)=>{const ym=y+'-'+p2(m+1),n=new Date(oaV,m+1,0).getDate(),t=delSum(V.filter(x=>mkey(x.s)===ym));return`<button class="oam" data-do="mnd" data-id="${ym}" ${ym>nå.slice(0,7)||ym<mndForst(S)?'disabled':''} aria-label="Open ${mnavn(ym,{month:'long'})}">${mnavn(ym,{month:'short'}).slice(0,3)}</button>${Array.from({length:31},(_,i)=>i<n?rute(ym+'-'+p2(i+1)):'<i></i>').join('')}<b>${t>=30?nf(Math.round(t/60))+' h':t>=.5?dur(t):''}</b>`}).join('')}</div>${V.length?'':`<p class="m mdt">No sessions in ${y}${delV||valgteS.length?' with these choices':''}.</p>`}</section>`+aapenDag(D,L);
+  kpi([['clock','bl',ett?`In ${esc(vis(ett))}`:'Played',dur(delSum(V)),'',fl(V.length,'session')],['calendar','li',ett?'Days with it':'Days with games',nf(K.length),'',`of ${fl(dager,'day')}${oaV===iår?' so far':''}`],['flame','or','Most days in a row',fl(rk,'day'),'',rk?re===nå||oaSkift(nå,re)?'Still going':`Ended ${dm(re)}`:'No games yet'],['timer','li','Longest session',l?dur(l.m):'–','',l?`${ett?'':esc(vis(l.n))+', '}${dm(key(l.s))}`:'No sessions yet']])+
+  (oaLinje?V.length?`<section>${dklDel({id:'aar',S:V,fra:start,til:slutt,del:delTid(),min:x=>delMin(x)})}</section>`:ingenOkter(S):`<section>${hdr('Every day',valg?`${ett?`The days you played ${esc(vis(ett))}`:'The days that match'}`:'The colour is the game you played the most that day',topp.length>1?spillKnapper(topp,ett,'oaspill'):'')}
+  <div class="oar"><span></span>${Array.from({length:31},(_,i)=>`<s ${(i+1)%5&&i?'class="sm"':''}>${i+1}</s>`).join('')}<span></span>${Array.from({length:12},(_,m)=>{const ym=y+'-'+p2(m+1),n=new Date(oaV,m+1,0).getDate(),t=delSum(V.filter(x=>mkey(x.s)===ym));return`<button class="oam" data-do="mnd" data-id="${ym}" ${ym>nå.slice(0,7)||ym<mndForst(S)?'disabled':''} aria-label="Open ${mnavn(ym,{month:'long'})}">${mnavn(ym,{month:'short'}).slice(0,3)}</button>${Array.from({length:31},(_,i)=>i<n?rute(ym+'-'+p2(i+1)):'<i></i>').join('')}<b>${t>=30?nf(Math.round(t/60))+' h':t>=.5?dur(t):''}</b>`}).join('')}</div>${V.length?'':`<p class="m mdt">No sessions in ${y}${delV||valgteS.length?' with these choices':''}.</p>`}</section>`+aapenDag(D,L));
 }
-/* ---------- Every session ---------- */
+/* ---------- Søylene for alle øktene ---------- */
 // Alle øktene i ett spill, eldst først, og de som er med i utsnittet.
 const asListe=()=>gameSess().filter(x=>x.n===valgteS[0]&&(!delV||delMin(x)>=.5)).sort((a,b)=>a.s-b.s);
 const asValgt=Q=>asUt&&asN===valgteS[0]?Q.filter(x=>x.s>=asUt[0]&&x.s<=asUt[1]):[];
@@ -42,11 +45,15 @@ function asMaaneder(Q){
 }
 const asTittel=V=>{const a=key(V[0].s),b=key(V.at(-1).s),y=b.startsWith(iAar())?{}:{year:'numeric'};return a.slice(0,7)===b.slice(0,7)?asUt[2]?mnavn(asUt[2],{month:'long',...y}):a===b?fmt(from(a),{day:'numeric',month:'long',...y}):`${+a.slice(8)}–${fmt(from(b),{day:'numeric',month:'long',...y})}`:`${fmt(from(a),{...SH,...(a.slice(0,4)===b.slice(0,4)?{}:{year:'numeric'})})} – ${fmt(from(b),{...SH,...y})}`};
 const typiskM=Q=>{const M=Q.filter(x=>x.m>=5).map(x=>delMin(x)).sort((a,b)=>a-b);return M.length?M[Math.floor((M.length-1)/2)]:0};
-function alleSide(){
-  const Q=asListe(),n=valgteS[0];if(!Q.length)return'';const V=asValgt(Q);if(!V.length)asUt=null;const U=V.length?V:Q,B=[...U].sort((a,b)=>Math.round(delMin(b))-Math.round(delMin(a))||b.s-a.s),t=typiskM(U),over=U.filter(x=>delMin(x)>=120).length,dt=x=>fmt(x.s,{day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),halv=Math.floor(U.length/2),A1=U.slice(0,halv),A2=U.slice(halv);
+function alleGraf(){
+  const Q=asListe(),n=valgteS[0];if(!Q.length)return'';const V=asValgt(Q);if(!V.length)asUt=null;const U=V.length?V:Q,l=U.reduce((a,x)=>delMin(x)>delMin(a)?x:a),t=typiskM(U),over=U.filter(x=>delMin(x)>=120).length,dt=x=>fmt(x.s,{day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})});
   return`<section class="ass">${hdr('From the first to the last',Q.length>1?'One bar for each session. Drag over the part you want to see':'The next ones show up here')}${asGraf(Q,V,0,asMaaneder(Q))}</section>${V.length?`<section class="ass">${hdr(asTittel(V),`${fl(V.length,'session')}, ${dur(delSum(V))}`,'<button class="bt" data-do="asalle">Show all</button>')}${asGraf(V,[],Q.indexOf(V[0]),V.length<=62?V.map((x,i)=>i%Math.ceil(V.length/($('main').clientWidth>700?16:7))?'':`<span style="left:${((i+.5)/V.length*100).toFixed(2)}%">${+key(x.s).slice(8)}</span>`).join(''):asMaaneder(V))}</section>`:''}`+
-  kpi([['history','bl','Sessions',nf(U.length),'',V.length?`of ${nf(Q.length)}`:`Since ${dt(Q[0])}`],['timer','or','The longest',dur(delMin(B[0])),'',dt(B[0])],['clock','li','Usual length',t?dur(t):'–','','The one in the middle'],['trending-up','gr','Over two hours',nf(over),'',`${Math.round(over/U.length*100)}% of the sessions`]])+
-  `<section class="lge en" style="--q:${spillfarge(n)}"><div>${hdr('The longest','')}${B.slice(0,8).map((x,i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(delMin(x))}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})})}</span></span>${bar(delMin(x)/delMin(B[0])*100)}</span></button>`).join('')}</div>${U.length>=20&&!V.length?`<div class="asf">${hdr('Then and now','The usual length in each half')}${[['First '+fl(A1.length,'session'),A1],['Last '+fl(A2.length,'session'),A2]].map(([o,H])=>`<div><span>${o}<span class="m">${fmt(H[0].s,{month:'short',year:'numeric'})} to ${fmt(H.at(-1).s,{month:'short',year:'numeric'})}</span></span><b>${dur(typiskM(H))}</b></div>`).join('')}</div>`:''}</section>`;
+  kpi([['history','bl','Sessions',nf(U.length),'',V.length?`of ${nf(Q.length)}`:`Since ${dt(Q[0])}`],['timer','or','The longest',dur(delMin(l)),'',dt(l)],['clock','li','Usual length',t?dur(t):'–','','The one in the middle'],['trending-up','gr','Over two hours',nf(over),'',`${Math.round(over/U.length*100)}% of the sessions`]]);
+}
+// Under de lengste øktene når ett spill er valgt: den vanlige lengden før og nå.
+function foerNaa(){
+  const Q=asListe(),halv=Math.floor(Q.length/2),A1=Q.slice(0,halv),A2=Q.slice(halv);if(Q.length<20)return'';
+  return`<div class="asf">${hdr('Then and now','The usual length in each half')}${[['First '+fl(A1.length,'session'),A1],['Last '+fl(A2.length,'session'),A2]].map(([o,H])=>`<div><span>${o}<span class="m">${fmt(H[0].s,{month:'short',year:'numeric'})} to ${fmt(H.at(-1).s,{month:'short',year:'numeric'})}</span></span><b>${dur(typiskM(H))}</b></div>`).join('')}</div>`;
 }
 /* Musa over søylene: én økt om gangen, og dra for å se nærmere. */
 const asNr=(b,x)=>{const r=b.getBoundingClientRect(),n=+b.dataset.n;return Math.max(0,Math.min(n-1,Math.floor((x-r.left)/r.width*n)))};
@@ -62,11 +69,11 @@ addEventListener('pointerup',()=>{
 addEventListener('pointercancel',()=>{asDrar=null;document.querySelector('.asm')?.remove()});
 // Slippet etter å ha dratt er ikke et trykk på økta under musa.
 addEventListener('click',e=>{if(asNett&&Date.now()-asNett<300&&e.target.closest?.('.asb')){e.stopPropagation();e.preventDefault()}asNett=0},true);
-const OADO={oabla:d=>{const y=oaV+ +d,S=gameSess();if(!S.length||y<+key(S[0].s).slice(0,4)||y>new Date().getFullYear())return;oaV=y;apen='';draw()},
+const OADO={oalinje:k=>{oaLinje=!!k;bsHusk('oalinje',k);draw()},oabla:d=>{const y=oaV+ +d,S=gameSess();if(!S.length||y<+key(S[0].s).slice(0,4)||y>new Date().getFullYear())return;oaV=y;apen='';draw()},
   oaspill:n=>{valgteS=valgteS.length===1&&valgteS[0]===n?[]:[n];draw()},asalle:()=>{asUt=null;draw()},
   asmnd:m=>{const V=asListe().filter(x=>mkey(x.s)===m);if(!V.length)return;asUt=[V[0].s,V.at(-1).s,m];asN=valgteS[0];draw()},
   // Fra siden for økta: alle øktene i det spillet.
-  asse:n=>{svUt=null;velgSpill(n);mnd='';oktV='lengst';delV='';apen='';oktMrk='';asUt=null;location.hash='okter'}};
+  asse:n=>{svUt=null;velgSpill(n);mnd='';oktV='alle';delV='';apen='';oktMrk='';asUt=null;location.hash='okter'}};
 // Måneden mot den før, fram til like mange dager og timer når den ikke er over.
 function motMnd(L,m,sum){
   const f=mndFlytt(m,-1),F=Object.keys(store.days).sort()[0],nå=mkey(Date.now())===m,a=+from(f+'-01');if(!F||F>f+'-01')return'';
