@@ -2,7 +2,7 @@
 // Lenken til en sang finnes hos ListenBrainz ut fra artist, album og navn, og ellers hos MusicBrainz. Når du hørte på den, sendes aldri.
 // MAYA åpner én sang om gangen og ser på det Windows sier om musikken for å vite når den neste skal i gang. Ingenting åpnes mens et spill er foran.
 module.exports=d=>{
-  const{fs,path,ARTDIR,nettJson,mb,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:1500,lenge:3e4,stille:2500,vekk:2500,venter:4e3,titt:40,klar:150,nett:2500,midt:600,sakte:8e3,...d.tid};
+  const{fs,path,ARTDIR,nettJson,mb,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:1500,lenge:3e4,stille:2500,vekk:2500,venter:4e3,titt:40,klar:150,nett:2500,midt:600,sakte:8e3,artist:12e3,...d.tid};
   const vask=s=>String(s||'').replace(/[\r\n]+/g,' ').trim(),lik=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')||String(s||'').toLowerCase().trim();
   const GJEST=/\s*[([](?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]|\s+(?:feat\.|ft\.|featuring)\s+(.+?)(?=\s+[-–]\s|\s*[([]|$)/i,gjestI=t=>{const g=GJEST.exec(t);return g?(g[1]||g[2]).split(/\s*(?:,|&|\sand\s)\s*/).filter(Boolean):[]},ren=t=>t.replace(GJEST,'').trim();
   // Spotify legger ofte til hvor sangen er fra, som «(From F1® The Movie)» og «- 2018 Remaster». Det er fortsatt samme innspilling, og oppslaget kjenner den oftest uten.
@@ -155,8 +155,30 @@ module.exports=d=>{
     K={L,i:o.sh===true&&o.fritt===true?Math.random()*L.length|0:i,j:0,egne:L.length,etter,re:['List','Track'].includes(o.re)?o.re:'None',nei:0,nett:0,strek:0,trykket:true,id:/^[a-z0-9]{1,20}$/.test(o.id)?o.id:'',hopp:0,I:null,gjemt:!!K?.gjemt};klokke||=setInterval(tikk,T.tikk);blandet(K,o.sh===true);start(K);return true;
   }
   // Sanger som ikke er hørt før. Teksten i søkefeltet sendes bare når raden «Find more songs» velges, og verken den eller svaret lagres.
-  const sangsok=async v=>{const q=tekst(vask(v).replace(/\s+/g,' '),100);if(q.length<2)return'[]';if(d.spiller())throw Error('SPILL');const R=await nettJson('labs.api.listenbrainz.org','/recording-search/json?'+new URLSearchParams({query:q}),d.ADRESSE),S=new Set;
-    return JSON.stringify((Array.isArray(R)?R:[]).map(x=>[x?.recording_name,x?.artist_credit_name,x?.release_name].map(n=>tekst(vask(n),200))).filter(([t,a])=>{const k=nokkel({t,a});return t&&a&&!S.has(k)&&S.add(k)}).slice(0,20))};
+  // Er det navnet på en artist, også bare begynnelsen, kommer sangene til artisten. ListenBrainz vet hvor mye noe er hørt i alt, så de mest kjente står først.
+  const LB='api.listenbrainz.org',ord=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/\p{M}+/gu,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean),vakt=()=>{if(d.spiller())throw Error('SPILL')};
+  const igjen=async f=>{try{return await f()}catch(e){vakt();await pust(T.takt);vakt();return f()}};
+  const labs=q=>igjen(()=>nettJson('labs.api.listenbrainz.org','/recording-search/json?'+new URLSearchParams({query:q}),d.ADRESSE)).then(R=>(Array.isArray(R)?R:[]).filter(Boolean).map(x=>({id:x.recording_mbid,t:x.recording_name,a:x.artist_credit_name,al:x.release_name})));
+  const kjente=async(hva,I)=>{I=[...new Set(I)].filter(i=>MBID.test(i)).slice(0,250);if(!I.length)return new Map;const R=await igjen(()=>nettJson(LB,'/1/popularity/'+hva,d.ADRESSE,{[hva+'_mbids']:I}));return new Map((Array.isArray(R)?R:[]).map(x=>[x?.[hva+'_mbid'],+x?.total_listen_count||0]))};
+  // MusicBrainz sier ofte «prøv igjen om et sekund». Når du venter på svaret, gjøres det, og ikke med stadig lengre pauser.
+  const mbNaa=async(vei,til)=>{for(;;){vakt();try{return await nettJson('musicbrainz.org','/ws/2/'+vei,d.ADRESSE)}catch(e){if(e.kode!==503||Date.now()+T.takt>til)throw e;await pust(T.takt*1.1)}}};
+  // De mest kjente sangene til en artist.
+  async function topp(id){
+    const r=await igjen(()=>nettJson(LB,`/1/lb-radio/artist/${id}?mode=easy&max_similar_artists=0&max_recordings_per_artist=300&pop_begin=0&pop_end=100`,d.ADRESSE)),L=Object.values(r||{}).flat().filter(x=>MBID.test(x?.recording_mbid)).map(x=>[x.recording_mbid,+x.total_listen_count||0]).sort((a,b)=>b[1]-a[1]).slice(0,45);if(!L.length)return[];vakt();
+    const M=await igjen(()=>nettJson(LB,'/1/metadata/recording/?recording_mbids='+L.map(x=>x[0]).join(',')+'&inc=artist+release',d.ADRESSE));return L.map(([i,n])=>{const x=M?.[i];return x&&{id:i,n,t:x.recording?.name,a:x.artist?.name,al:x.release?.name}}).filter(Boolean);
+  }
+  async function artister(q,til){
+    const O=ord(q);if(!O.length)return[];const r=await mbNaa('artist?query='+encodeURIComponent(O.map(o=>`artist:${o}*`).join(' AND '))+'&limit=50&fmt=json',til);vakt();
+    const A=(r?.artists||[]).filter(a=>{const W=ord(a?.name);return MBID.test(a?.id)&&O.every(o=>W.some(w=>w.startsWith(o)))});if(!A.length)return[];const P=await kjente('artist',A.map(a=>a.id)).catch(()=>new Map),hel=O.join(' '),n=a=>{const w=ord(a.name).join(' ');return((P.get(a.id)||0)+1)*(w===hel?20:w.startsWith(hel)?5:1)};A.sort((a,b)=>n(b)-n(a));return A.slice(0,2).filter((a,i)=>!i||n(a)*5>n(A[0])).map(a=>a.id);
+  }
+  // Etter en tabulator kan siden sende id-en til en artist du har hørt, som teksten passer på. Da trengs ikke oppslaget.
+  const sangsok=async v=>{const[v0,id='']=v.split('\t'),q=tekst(vask(v0).replace(/\s+/g,' '),100);if(q.length<2)return'[]';vakt();let feil=null;const til=Date.now()+T.artist*.6,tom=()=>[];
+    const[L,A,M]=await Promise.all([labs(q).catch(e=>{feil=e;return[]}),
+      Promise.race([(async()=>{const I=MBID.test(id)?[id]:await artister(q,til);vakt();return(await Promise.all(I.map(i=>topp(i).catch(tom)))).flat()})().catch(tom),pust(T.artist).then(tom)]),
+      Promise.race([mbNaa('recording?query='+encodeURIComponent(`recording:"${q.replace(/[\\"]/g,'\\$&')}"`)+'&limit=100&fmt=json',til).then(r=>(r?.recordings||[]).map(x=>({id:x.id,t:x.title,a:(x['artist-credit']||[]).map(c=>(c.name||'')+(c.joinphrase||'')).join(''),al:x.releases?.[0]?.title||''}))).catch(tom),pust(T.artist).then(tom)])]);
+    vakt();if(feil&&!A.length&&!M.length)throw feil;let R=[...A,...L,...M];
+    if(A.length||M.length){const P=await kjente('recording',R.filter(x=>x.n===undefined).map(x=>x.id)).catch(()=>new Map),hel=lik(q),n=x=>(x.n??P.get(x.id)??0)*(lik(kort(String(x.t||'')))===hel?20:1);R=R.map((x,i)=>[x,n(x),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0])}
+    const S=new Set;return JSON.stringify(R.map(x=>[x.t,x.a,x.al].map(n=>tekst(vask(n),200))).filter(([t,a])=>{const k=lik(a)+'|'+lik(kort(t));return t&&a&&!S.has(k)&&S.add(k)}).slice(0,40))};
   return{
     paa:()=>!!K,
     LES:{'sangsok:':sangsok,
