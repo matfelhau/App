@@ -8,6 +8,18 @@ const SIDEN=fs.readFileSync(__dirname+'/index.html','utf8'),BILDEREGEL=/img-src 
 (async()=>{const b=await chromium.launch();
 const apne=async(d,side,w=1400,egen=0)=>{const p=await(await b.newContext({viewport:{width:w,height:940},locale:'nb-NO',timezoneId:'Europe/Oslo'})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`(${mock})(${JSON.stringify(egen?{__own:1,[FIL.replace('AltMulig/','AltMulig/app/')]:JSON.stringify(d)}:{[FIL]:JSON.stringify(d)})})`);require('./testhjelp.js').rolig(p);await p.clock.install({time:NU});await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',headers:{'content-security-policy':BILDEREGEL},body:SIDEN}));await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(200);if(!egen)await p.evaluate(()=>document.getElementById('tb').click());p.gå=async v=>{await p.evaluate(v=>location.hash=v,v);await new Promise(r=>setTimeout(r,40));await p.clock.runFor(300)};p.t=s=>p.textContent(s).then(x=>x.replace(/[\u00a0\u202f]/g,' '));p.alle=s=>p.locator(s).allTextContents().then(a=>a.map(x=>x.replace(/[\u00a0\u202f]/g,' ')));p.bred=()=>p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);await p.gå(side);return p};
 await Promise.all([
+async()=>{ // År med bare programkort skal kunne velges.
+  const p=await apne(data({'2023-05-01':{Editor:5},'2024-03-01':{Alfa:660},'2025-02-01':{Editor:350},'2025-03-01':{Editor:310}},{apps:{...sp('Alfa'),Editor:{c:'Annet'}}}),'progkort',1400,1);
+  await p.click('[data-do=vmapne][data-id=serie]');
+  const år=y=>p.locator('[data-do=serie][data-id="'+y+'"]');
+  ok('programår uten spill og bare år med kort',await år(2025).count()===1&&!await år(2023).count()&&!await år(2024).count());
+  if(await år(2025).count()){
+    await år(2025).click();await p.clock.runFor(100);
+    ok('programkort fra to dager i samme år',/Programs 2025/.test(await p.t('#view'))&&/Editor/i.test(await p.locator('.kpg .kg a').first().getAttribute('href')));
+    await p.gå('samlekort');ok('Games velger nyeste år med spill',/2024/.test(await p.t('#head'))&&/Alfa/.test(await p.t('#view')))
+  }
+  await p.close()
+},
 async()=>{ // Kortets vei
   const p=await apne(data({[dag(400)]:{Alfa:600,Beta:599.4},[dag(30)]:{Alfa:2400},[dag(0)]:{Gamma:3100,Delta:120}},{apps:sp('Alfa','Beta','Gamma','Delta')}),'samlekort');await p.click('[data-do=vmapne][data-id=serie]');await p.click('[data-do=serie][data-id=alle]');await p.clock.runFor(100);
   await p.click('[data-do=kort][data-id=Alfa]');await p.clock.runFor(100);ok('kortet på nøyaktig ti timer har datoen det kom, med årstall',/Bronze21 Nov 2025/.test(await p.t('.kvn')),await p.t('.kvn'));ok('sølv samme dag som femti timer er nådd',/Silver26 Dec/.test((await p.click('[data-do=kort][data-id=Gamma]'),await p.clock.runFor(100),await p.t('.kvn'))),await p.t('.kvn'));
