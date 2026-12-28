@@ -15,7 +15,7 @@ function data(x={}){
 const errs=[];let b;
 async function apne(D,{ls={},hash='',w=1300,F={}}={}){
   const c=await b.newContext({viewport:{width:w,height:900},timezoneId:'Europe/Oslo',locale:'en-GB',reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(15000);p.feil=[];p.on('pageerror',e=>{if(!/network error/i.test(e.message))p.feil.push(e.message)});p.on('dialog',d=>d.dismiss());
-  await p.addInitScript(L=>{try{if(!sessionStorage.getItem('ls')){sessionStorage.setItem('ls','1');for(const k in L)localStorage.setItem(k,L[k])}}catch{}},ls);await p.clock.install({time:NÅ});await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,[FIL]:JSON.stringify(D),...F})})`);await p.goto('file://'+HTML+(hash?'#'+hash:''));
+  await p.addInitScript(L=>{try{if(!sessionStorage.getItem('ls')){sessionStorage.setItem('ls','1');for(const k in L)localStorage.setItem(k,L[k])}}catch{}},ls);await p.clock.install({time:NÅ});await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,[FIL]:JSON.stringify(D),...F})})`);await p.goto('file://'+HTML+(hash?'#'+hash:''),{timeout:60000});
   p.e=s=>p.evaluate(s=>INNE(s),s);p.vent=async(n=250)=>{await p.clock.runFor(n);await new Promise(r=>setTimeout(r,8))};for(let i=0;i<80&&!await p.e('!!(store&&loaded)').catch(()=>0);i++){await p.vent(200);await new Promise(r=>setTimeout(r,30))}await p.vent();return p;
 }
 // Det siden viser nå. En fane som er valgt, skal finnes i raden, og siden skal ha innhold under toppen.
@@ -77,7 +77,7 @@ async lenkene(){
 async allstats(){
   // I tillegg til spillene: musikk, AI-økter, koding og når PC-en sto på, så alle områdene har tall.
   const alt=(x={})=>{const D=data({lytt:[['Salt and Timber','Low Harbour',200,'Tide Tables'],['Clear Fruit','Glass Orchard',208,'Orchard Road']],sjanger:{'low harbour':[1,['indie folk']]},ailogg2:1,pcti:dag(60),pc:[],...x});for(let k=60;k>=0;k--){const d=D.days[dag(k)],n=kl(k,'00:00'),i='c'+k.toString(16).padStart(12,'0');d.ly=[k%2,43200,200,(k+1)%2,43500,200];if(k%3===0){d.ai=[i];d.ak={[i]:['c','maya',n+36e6,n+432e5]};d.akt={[i]:[36000,43200]};d.ax={[i]:[1000,2000,3000,5,3600,4]}}D.pc.push([n+324e5,n+79e6])}return D};
-  const p=await apne(alt(),{hash:'stats'}),gaa=async h=>{await p.evaluate(h=>location.hash=h,h);await p.vent(200)},hvor=()=>p.evaluate(()=>[document.querySelector('.fnr [aria-pressed=true]')?.textContent,document.querySelector('.alsvn h2')?.textContent||'']);
+  const p=await apne(alt(),{hash:'stats'}),gaa=async h=>{await p.evaluate(h=>location.hash=h,h);await p.vent(200)},hvor=()=>p.evaluate(()=>[document.querySelector('.fnr [aria-pressed=true]')?.textContent,document.querySelector('.alsvn h2,.stthe h2')?.textContent||'']);
   const O=await p.e("Object.keys(ALSNAVN).map(o=>[o,ALSNAVN[o],alsHar(o),alsHver(o)?.L.map(x=>x.id)||[]])");ok('alle områdene har tall',O.every(o=>o[2]),O);
   const L=new Map;for(const[o,n,,V]of O){
     await gaa('stats');await p.locator('.fnr button',{hasText:n}).first().click();await p.vent(200);await se(p,'fanen '+n,'stats');ok('fanen '+n+' har egen adresse',(await naa(p)).hash==='#stats/'+o,await naa(p));
@@ -85,6 +85,7 @@ async allstats(){
       const D=await p.evaluate(()=>{const DO=INNE('DO');return{h:[...document.querySelectorAll('#view a[href^="#"]')].map(a=>a.getAttribute('href')),d:[...document.querySelectorAll('[data-do]')].map(b=>b.dataset.do).filter(d=>typeof DO[d]!=='function')}});ok('alle knappene gjør noe: #'+h,!D.d.length,D.d);
       // Lenken i en rad kommer først når raden er åpen.
       for(const g of await p.e(`alsRegn(${JSON.stringify(o)},${JSON.stringify(v)}).flatMap(g=>g.rader.map(r=>r.gaa)).filter(Boolean)`))D.h.push('#'+g);for(const l of D.h)if(!l.startsWith('#stats'))L.set(l,h);
+      for(const l of await p.locator('.sttun a').evaluateAll(L=>L.map(a=>a.getAttribute('href')))){await gaa(l);await se(p,l,'stats');ok('undersiden er merket: '+l,await p.locator('.sttun [aria-current]').getAttribute('href')===l)}
       const G=await p.locator('.alsv [data-do=alsgr]').count();for(let i=0;i<G;i++){const b=p.locator('.alsv [data-do=alsgr]').nth(i);await b.click();await p.vent(60);if(await b.getAttribute('aria-current')!=='true')ok('gruppen blir merket: #'+h,false,await b.textContent())}}
   }
   ok('sidene har lenker ut',L.size>3,[...L]);const sett=new Map;for(const[l,h]of L){const f=l.split('/')[0];if((sett.get(f)||0)>=6)continue;sett.set(f,(sett.get(f)||0)+1);await hjem(p);await gaa(l);const s=await se(p,`lenken ${l} fra #${h}`,f.slice(1));ok('lenken blir stående: '+l,s.hash===l,s.hash)}

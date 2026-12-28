@@ -1,5 +1,5 @@
-/* All stats: siden for ett spill, med bildet, fire faste tall, og spillets egne tall i den første fanen. Tallene regnes i statspill.js og statvideo.js. Settes inn foran start.js av build.py. */
-// Valgt av Mathias 28.12.2026 (spillsiden A). Fanen med egne tall finnes bare når spillet har noen. Har det bare prestasjoner, heter fanen Achievements.
+/* All stats: siden for ett spill, med bildet, fire faste tall, og spillets egne tall under. Tallene regnes i statspill.js og statvideo.js. Settes inn foran start.js av build.py. */
+// Valgt av Mathias 28.12.2026 (spillsiden A). Undersidene står i menyen til venstre, under spillet.
 /* ---------- Faste navn på tall fra Steam, og hvor de står ---------- */
 // Noen spill gir bare koden for tallet, ikke navnet. Tall som ikke står her og ikke har et navn, vises aldri. Tidene i Rust står ikke her, for Steam sier ikke hvilken enhet de har.
 const STTNAVN={kill_player:'Players killed',deaths:'Deaths',headshot:'Headshots',harvested_wood:'Wood',harvested_stones:'Stone','acquired_metal.ore':'Metal ore',acquired_scrap:'Scrap',harvested_cloth:'Cloth',acquired_lowgradefuel:'Low grade fuel',
@@ -29,17 +29,20 @@ function sttKarriere(n){
   return[{id:'karriere',navn:'Your career',rader:[],alle:prAntall(g),punkter:L.map(o=>{const h=T?.da(o.t);return{navn:o.n,k:key(o.t),bilde:prIkon(o),timer:h>=60?`${nf(Math.floor(h/60))} h in`:''}})}];
 }
 /* ---------- Siden ---------- */
-const STTFAST=['tid','okter','vaner','mer','prest'];let sttFane='',sttMaal=null;
-const sttTimer=m=>m<60?dur(m):`${nf(Math.floor(m/60))} h`,sttKort=n=>dlrNavn(n).replace(/ (19|20)\d\d$/,'');
-const sttFelles=(g,maalt)=>[...(maalt?[['tid','Time',[...g('tid'),...g('mer')]]]:g('mer').length?[['tid','More',g('mer')]]:[]),...(g('okter').length?[['okter','Sessions',g('okter')]]:[]),...(maalt&&g('vaner').length?[['vaner','Habits',g('vaner')]]:[])];
-// Fanene: [id, navn, gruppene]. Uten økter målt av MAYA er det bare timene øverst, og da er Time borte.
-function sttFaner(n,G){
-  const g=id=>G.filter(x=>x.id===id),E=G.filter(x=>!STTFAST.includes(x.id)&&!x.fane),M=new Map,P=g('prest'),maalt=g('tid')[0]?.rader.some(r=>r.id==='timer');
-  // Et område som gir flere faner, merker hver gruppe med fanen sin: [id, navn].
-  for(const x of G)if(x.fane){M.has(x.fane[0])||M.set(x.fane[0],[...x.fane,[]]);M.get(x.fane[0])[2].push(x)}
-  if(M.size)return[...M.values(),...(E.length||P.length?[['egen',E.length?'More':'Achievements',[...E,...P]]]:[]),...sttFelles(g,maalt)];
-  return[...(E.length||P.length?[['egen',E.length?sttKort(n):'Achievements',[...E,...P]]]:[]),...sttFelles(g,maalt)];
+const STTFAST=['tid','okter','vaner','mer','prest'];
+const sttTimer=m=>m<60?dur(m):`${nf(Math.floor(m/60))} h`;
+// Sidene for et spill: [{id, navn, grupper, antall, under, fast}]. Den første er Overview, med adressen til selve spillet. De faste (Time, Sessions og Habits) kommer sist.
+// Uten egne tall viser Overview prestasjonene, og uten dem tiden. Da har ikke det samme en egen side.
+function sttSider(n,G){
+  const g=id=>G.filter(x=>x.id===id),E=G.filter(x=>!STTFAST.includes(x.id)&&!x.fane),V=[],P=g('prest'),tid=[...g('tid'),...g('mer')],maalt=g('tid')[0]?.rader.some(r=>r.id==='timer');
+  // Et område som gir flere sider, merker hver gruppe med siden sin: {id, navn, antall, under}.
+  for(const x of G)if(x.fane){let f=V.find(f=>f.id===x.fane.id);if(!f)V.push(f={...x.fane,grupper:[]});f.grupper.push(x)}
+  const o=V.findIndex(f=>f.navn==='Overview'),egne=[...(o<0?[]:V.splice(o,1)[0].grupper),...E,...P],S=[{id:'',navn:'Overview',grupper:egne.length?egne:tid},...V];
+  if(egne.length&&tid.length)S.push({id:'time',navn:'Time',grupper:tid,fast:true});if(g('okter').length)S.push({id:'sessions',navn:'Sessions',grupper:g('okter'),fast:true});if(maalt&&g('vaner').length)S.push({id:'habits',navn:'Habits',grupper:g('vaner'),fast:true});
+  return S;
 }
+// Siden en gruppe står på, som slutten av adressen.
+const sttSted=(n,g)=>{const s=sttSider(n,alsRegn('games',n)).find(s=>s.grupper.some(x=>x.id===g));return s?.id?'/'+encodeURIComponent(s.id):''};
 // Timene er de samme som i listen til venstre og på Cards, også de fra før MAYA.
 function sttTopp(n,G){
   const rad=(g,id)=>G.find(x=>x.id===g)?.rader.find(r=>r.id===id)?.v,S=stsSpill(),x=S.find(x=>x.n===n),L=[[sttTimer(x.m),'Hours played']];
@@ -49,10 +52,21 @@ function sttTopp(n,G){
   }else{const plass=[...S].sort((a,b)=>b.m-a.m).findIndex(x=>x.n===n)+1,t=medNavn(n).sist;L.push([`No. ${plass}`,'Of all your games']);if(t)L.push([alsDato(key(t)),'Last played'])}
   return L;
 }
+// Kort i et rutenett, med valg over: g.filtre [{id, navn, verdier}] og g.sortering [{id, navn}]. Kortene har verdiene sine i f og tallene i s. En verdi kan være en liste, og et valg kan være [id, navn].
+// Valgene huskes til MAYA lukkes, også når du har vært inne på et kort.
+const STTVIS=new Map,sttVis=(v,g)=>{const k=v+'/'+g;STTVIS.has(k)||STTVIS.set(k,{f:{},s:''});return STTVIS.get(k)},sttPar=x=>Array.isArray(x)?x:[x,String(x)];
+function sttKort(v,g,a,hode){
+  const V=sttVis(v,g.id),F=g.filtre||[],O=g.sortering||[],s=O.find(o=>o.id===V.s)||O[0],på=F.filter(f=>V.f[f.id]!==undefined&&f.verdier.some(x=>sttPar(x)[0]===V.f[f.id])),kn=(f,t,valgt)=>`<button class="bt${valgt?' sttpa':''}" data-do="sttvelg" data-id="${esc([g.id,f].join('/'))}" aria-haspopup="menu">${esc(t)}${ic('chevron-down')}</button>`;
+  let L=g.kort.filter(k=>på.every(f=>[k.f?.[f.id]].flat().includes(V.f[f.id])));
+  if(s)L=L.map((k,i)=>[k,i]).sort(([a,i],[b,j])=>{const x=a.s?.[s.id],y=b.s?.[s.id],ux=x===undefined||x===null,uy=y===undefined||y===null;return ux||uy?ux-uy||i-j:(typeof x==='string'?x.localeCompare(y,'en'):y-x)||i-j}).map(x=>x[0]);
+  const valg=F.length||O.length>1?`<div class="sttvg">${F.map(f=>{const x=på.includes(f)&&sttPar(f.verdier.find(x=>sttPar(x)[0]===V.f[f.id]));return kn(f.id,x?x[1]:f.navn,!!x)}).join('')}${på.length?`<button class="lnk" data-do="sttnull" data-id="${esc(g.id)}">Clear</button>`:''}${O.length>1?`<span>${kn('',s.navn)}</span>`:''}</div>`:'';
+  return`<section ${a}>${hode}${valg}${L.length?`<div class="sttko">${L.map(k=>`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}</span><b>${esc(k.navn)}</b>${k.under?`<span class="m">${esc(k.under)}</span>`:''}</a>`).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
+}
 function sttGruppe(v,g){
   const kilde=g.kilde?`<span class="m">${esc(g.kilde)}</span>`:'',hode=mer=>`<div class="alshd"><h2>${esc(g.navn)}</h2>${mer||kilde}</div>`,a=`data-alsg="${esc(g.id)}"`;
-  if(g.stor)return`<section ${a}>${hode()}<div class="sttst">${g.rader.map(r=>`<div data-alsr="${esc(['games',v,r.id].join('/'))}"><b>${esc(alsT(r.v,r.f))}</b><span>${esc(r.navn)}</span><small>${[r.uke>0||r.uke===0?`${r.pluss&&r.uke>0?'+':''}${esc(alsT(r.uke,r.f))} this week`:'',r.naar?alsNaar(r,''):''].filter(Boolean).join(', ')}</small></div>`).join('')}</div>${alsLister(g)[0]}${sttTabell(g)}</section>`;
+  if(g.stor)return`<section ${a}>${hode()}<div class="sttst">${g.rader.map(r=>`<div data-alsr="${esc(['games',v,r.id].join('/'))}"><b>${esc(alsT(r.v,r.f))}</b><span>${esc(r.navn)}</span><small>${[r.uke>0||r.uke===0&&!r.pluss?`${r.pluss&&r.uke>0?'+':''}${esc(alsT(r.uke,r.f))} this week`:'',r.naar?alsNaar(r,''):''].filter(Boolean).join(', ')}</small></div>`).join('')}</div>${alsLister(g)[0]}${sttTabell(g)}</section>`;
   if(g.punkter)return`<section ${a}>${hode(`<button class="lnk" data-do="sttprest" data-id="${esc(v)}">Show all ${nf(g.alle)}</button>`)}<div class="sttmp">${g.punkter.map(p=>`<div data-alsn="${esc(p.navn)}">${p.bilde}<b>${esc(p.navn)}</b><span>${alsDato(p.k)}</span><span>${p.timer}</span></div>`).join('')}</div></section>`;
+  if(g.kort)return sttKort(v,g,a,g.navn?hode():'');
   if(g.tabell)return`<section ${a}>${hode()}${sttTabell(g)}</section>`;
   return kilde&&!g.rader.length?alsGruppe('games',v,g).replace('</h2>','</h2>'+kilde):alsGruppe('games',v,g);
 }
@@ -62,16 +76,32 @@ const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hod
 function sttInnhold(v,G){
   let H='';for(let i=0;i<G.length;i++){const smal=g=>g&&!g.rader.length&&g.soyler&&!g.tabell;if(smal(G[i])&&smal(G[i+1])){H+=`<div class="stto">${sttGruppe(v,G[i])}${sttGruppe(v,G[i+1])}</div>`;i++}else H+=sttGruppe(v,G[i])}return H;
 }
-function sttSide(n){
-  const G=alsRegn('games',n),F=sttFaner(n,G),x=medNavn(n),T=sttTopp(n,G);
-  // Et treff i søket åpner fanen der tallet står.
-  if(sttMaal){const f=F.find(f=>f[2].some(g=>sttMaal.gr?g.id===sttMaal.gr:g.rader.some(r=>['games',n,r.id].join('/')===sttMaal.id)));if(f)sttFane=f[0];sttMaal=null}
-  const her=F.find(f=>f[0]===sttFane)||F[0];VIST.set(x.id,x);
+const sttAdr=(n,...u)=>[alsAdr('games',n),...u.filter(Boolean).map(encodeURIComponent)].join('/');
+// En side under en underside, som en karakter: bildet med navnet på, eller bare navnet når det ikke er noe bilde. Fakta uten verdi vises ikke.
+function sttUnder(n,s,k){
+  const til=`href="${sttAdr(n,s.id)}">${ic('chevron-left')}${esc(s.navn)}</a>`,F=(k.fakta||[]).filter(f=>f.verdi!==undefined&&f.verdi!==null&&f.verdi!=='');
+  return(k.bilde?`<div class="stthe sttka" style="--t:${spillTone(medNavn(n))}"><span class="bi">${k.bilde}</span><a class="stttb1" ${til}<div><h2>${esc(k.navn)}</h2></div></div>`:`<div class="sttov"><a class="m" ${til}<h2>${esc(k.navn)}</h2></div>`)
+    +(F.length?`<div class="sttop" style="--n:${F.length}">${F.map(f=>`<div><b>${esc(String(f.verdi))}</b><span>${esc(f.navn)}</span></div>`).join('')}</div>`:'')+sttInnhold(n,k.grupper||[]);
+}
+const sttHer=(S,u)=>S.find(s=>s.id===u[0])||S[0];
+function sttSide(n,u=[]){
+  const G=alsRegn('games',n),S=sttSider(n,G),her=sttHer(S,u),x=medNavn(n);VIST.set(x.id,x);
+  // På smal skjerm står undersidene her, ellers i menyen til venstre.
+  const rad=S.length>1?`<nav class="sttfa" aria-label="${esc(vis(n))}">${S.map(s=>`<a href="${sttAdr(n,s.id)}" ${s===her?'aria-current="page"':''}>${esc(s.navn)}</a>`).join('')}</nav>`:'';
+  if(her.id){const k=u[1]&&her.under?.find(k=>k.id===u[1]);return rad+(k?sttUnder(n,her,k):her.grupper[0]?.navn===her.navn?sttInnhold(n,her.grupper):`<div class="sttov"><h2>${esc(her.navn)}</h2></div>${sttInnhold(n,her.grupper)}`)}
+  const T=sttTopp(n,G);
   return`<div class="stthe" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:''}<a class="stttb1" href="${alsAdr('games')}">${ic('chevron-left')}All games</a><div>${spillIko(x)}<h2 class="el">${tilSpill(sideFor(x),esc(vis(n)))}</h2></div></div>
   <div class="sttop" style="--n:${T.length}">${T.map(([b,t])=>`<div><b>${esc(b)}</b><span>${t}</span></div>`).join('')}</div>
-  ${F.length>1||F[0]&&F[0][0]!=='tid'?`<nav class="sttfa" aria-label="${esc(vis(n))}">${F.map(([k,t])=>`<button data-do="sttfane" data-id="${k}" ${k===her[0]?'aria-current="page"':''}>${esc(t)}</button>`).join('')}</nav>`:''}${her?sttInnhold(n,her[2]):''}${T[1]?.[1]==='Sessions'?'':'<section class="stttm">Sessions and habits show up here the next time you play it</section>'}`;
+  ${rad}${sttInnhold(n,her.grupper)}${T[1]?.[1]==='Sessions'?'':'<section class="stttm">Sessions and habits show up here the next time you play it</section>'}`;
 }
-// Listen til venstre er den samme på alle sidene i Games.
-const sttListe=(H,v)=>`<nav class="alsv sttli" aria-label="Games"><a class="sttal" href="${alsAdr('games')}" ${v?'':'aria-current="page"'}>${ic('layers')}<span class="el">All games</span></a><hr>${H.L.map(x=>`<a class="alsj" data-spill="${esc(x.n)}" href="${alsAdr('games',x.id)}" ${x.id===v?'aria-current="page"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span><span class="m">${sttTimer(x.m)}</span></a>`).join('')}</nav>`;
-addEventListener('hashchange',()=>{if(!location.hash.startsWith('#stats/games/'))sttFane=''});
-const STTDO={sttfane:k=>{sttFane=k;alsApen='';draw();document.querySelector(`[data-do=sttfane][data-id="${k}"]`)?.focus({preventScroll:true})},sttprest:n=>{const x=medNavn(n),g=PR?.[prId(x)],o=g&&prFaatt(g)[0];if(!o)return;prGaa={...o,n:''};location.hash=sideAdr(sideFor(x))}};
+// Listen til venstre er den samme på alle sidene i Games. Undersidene står under det valgte spillet.
+function sttListe(H,v,u=[]){
+  const under=()=>{const S=sttSider(v,alsRegn('games',v)),her=sttHer(S,u);return S.length<2?'':`<div class="sttun">${S.map((s,i)=>`${s.fast&&!S[i-1].fast&&i>1?'<hr>':''}<a href="${sttAdr(v,s.id)}" ${s===her?'aria-current="page"':''}><span class="el">${esc(s.navn)}</span>${s.antall?`<span class="m">${esc(String(s.antall))}</span>`:''}</a>`).join('')}</div>`};
+  return`<nav class="alsv sttli" aria-label="Games"><a class="sttal" href="${alsAdr('games')}" ${v?'':'aria-current="page"'}>${ic('layers')}<span class="el">All games</span></a><hr>${H.L.map(x=>`<a class="alsj" data-spill="${esc(x.n)}" href="${alsAdr('games',x.id)}" ${x.id===v?'aria-current="true"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span><span class="m">${sttTimer(x.m)}</span></a>${x.id===v?under():''}`).join('')}</nav>`;
+}
+const STTDO={sttvelg:id=>{
+    const[gr,f]=id.split('/'),v=alsHer().v,g=alsRegn('games',v).find(g=>g.id===gr);if(!g)return;const V=sttVis(v,gr),r=trykket.getBoundingClientRect(),sett=k=>()=>{if(!f)V.s=k;else if(k===undefined)delete V.f[f];else V.f[f]=k;draw();document.querySelector(`[data-do=sttvelg][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})};
+    if(!f)return meny(['Sort by',...g.sortering.map((o,i)=>['',o.navn,sett(o.id),{valgt:V.s?V.s===o.id:!i}])],r.right-210,r.bottom+6);
+    const F=g.filtre.find(x=>x.id===f);meny([['','All',sett(undefined),{valgt:V.f[f]===undefined}],...F.verdier.map(sttPar).map(([k,t])=>['',t,sett(k),{valgt:V.f[f]===k}])],r.left,r.bottom+6)},
+  sttnull:gr=>{sttVis(alsHer().v,gr).f={};draw()},
+  sttprest:n=>{const x=medNavn(n),g=PR?.[prId(x)],o=g&&prFaatt(g)[0];if(!o)return;prGaa={...o,n:''};location.hash=sideAdr(sideFor(x))}};

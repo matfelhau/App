@@ -158,11 +158,11 @@ function stsMer(n,D){
 const stsSpill=()=>{const S=nSkjult();return samling().filter(x=>x.m>=1&&!S(x.n))};
 function stsRegn(n){
   if(n&&!stsSpill().some(x=>x.n===n))return[];const D=stsDager(n),G=(id,navn,rader)=>({id,navn,rader});
-  return[G('tid','Time',stsTid(n,D)),G('okter','Sessions',stsOkter(n,D)),G('vaner','Habits',stsVaner(n,D)),G('prest','Achievements',stsPrest(n)),...(n?[...(n==='Minecraft'?stsMc():[]),...sttKarriere(n),...sttSteam(n,stsSteam(n)),...(typeof statVideo==='function'?(statVideo(n)||[]).flatMap(f=>f.grupper.map(g=>({...g,fane:[f.id,f.navn]}))):[]),G('mer','More',stsMer(n,D))]:[G('ko','Queue',stsKoen())])].map(g=>g.rader?.length?{...g,rader:g.rader.filter(r=>r.v!==null&&r.v!==undefined)}:g).filter(g=>['rader','liste','soyler','punkter'].some(f=>g[f]?.length)||g.tabell);
+  return[G('tid','Time',stsTid(n,D)),G('okter','Sessions',stsOkter(n,D)),G('vaner','Habits',stsVaner(n,D)),G('prest','Achievements',stsPrest(n)),...(n?[...(n==='Minecraft'?stsMc():[]),...sttKarriere(n),...sttSteam(n,stsSteam(n)),...(typeof statVideo==='function'?(statVideo(n)||[]).flatMap(f=>f.grupper.map(g=>({...g,...(g.kort?{kort:g.kort.map(k=>({...k,gaa:k.gaa||alsAdr('games',n).slice(1)+`/${encodeURIComponent(f.id)}/${encodeURIComponent(k.id)}`}))}:{}),fane:{id:f.id,navn:f.navn,antall:f.antall,under:f.under}}))):[]),G('mer','More',stsMer(n,D))]:[G('ko','Queue',stsKoen())])].map(g=>g.rader?.length?{...g,rader:g.rader.filter(r=>r.v!==null&&r.v!==undefined)}:g).filter(g=>['rader','liste','soyler','punkter','bilder','kort'].some(f=>g[f]?.length)||g.tabell);
 }
 function stsForside(){
   const D=stsDager(''),tot=add(D.map(d=>d.m));if(tot<1)return null;const u=stsUke(),U=D.filter(d=>d.k>=u),m=add(U.map(d=>d.m)),n=new Set(U.flatMap(d=>d.g)).size,S=nSkjult(),M=stsSamlet(D,d=>d.k);
   return{v:tot,f:'tid',under:m>=1?`${dur(m)} this week${n?`, in ${fl(n,'game')}`:''}`:'Nothing this week',topp:rank(group(age(),0,'c:Spill','a')).filter(([g,t])=>t>=1&&!S(g)).slice(0,3).map(([n,m])=>({n,m})),mnd:stsMaaneder(D[0].k,m=>M.has(m)?add(M.get(m).map(d=>d.m)):null)};
 }
 // liste og side: Games har sin egen liste til venstre og sin egen side for ett spill (statside.js).
-STATOMR.games={liste:(H,v)=>sttListe(H,v),side:n=>sttSide(n),regn:v=>medBuf(()=>stsRegn(v||'')),hver:()=>medBuf(()=>({navn:'Each game',L:stsSpill().map(x=>({id:x.n,n:x.n,m:x.m}))})),forside:()=>medBuf(stsForside)};
+STATOMR.games={liste:(H,v,u)=>sttListe(H,v,u),side:(n,u)=>sttSide(n,u),sted:(n,g)=>sttSted(n,g),regn:v=>medBuf(()=>stsRegn(v||'')),hver:()=>medBuf(()=>({navn:'Each game',L:stsSpill().map(x=>({id:x.n,n:x.n,m:x.m}))})),forside:()=>medBuf(stsForside)};
