@@ -3,8 +3,8 @@
 let kr=null,krFlere=false;
 const AUNYE=[['tid','k','calendar','Buy on chosen days','Days and times','b'],['spill','k','gamepad-2','Buy while I play','Every hour, or when I finish','l'],['fall','f','trending-down','Buy when it falls','At a price you choose','r'],['salg','s','trending-up','Sell when it rises','At a price you choose','g']];
 const AUTITTEL={tid:'Buy on chosen days',spill:'Buy while I play',ferdig:'Buy when I finish',maya:'Buy while MAYA is open'},AUDAGER=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],AUDAGERL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-// Alle reglene, uansett hvor de ligger: [slag, spill, regel].
-const auAlle=()=>[...krListe().map(([g,o])=>['k',g,o]),...Object.entries(kjopved()).map(([g,o])=>['f',g,o]),...Object.entries(selgved()).map(([g,o])=>['s',g,o])],auSpill=g=>g==='*'||catOf(g)==='Spill',auPrisbar=g=>!fnEr(g)&&!inEr(g);
+// Alle reglene, uansett hvor de ligger: [slag, spill, regel]. Et spill du har skjult, vises ikke her, og reglene har pause til det vises igjen.
+const auAlle=()=>[...krListe().map(([g,o])=>['k',g,o]),...Object.entries(kjopved()).map(([g,o])=>['f',g,o]),...Object.entries(selgved()).map(([g,o])=>['s',g,o])].filter(([,g])=>g==='*'||omsettes(g)),auSpill=g=>g==='*'||catOf(g)==='Spill',auPrisbar=g=>!fnEr(g)&&!inEr(g);
 const auEide=()=>[...new Set(handler().map(h=>h[1]))].filter(g=>eier(g)>0&&auPrisbar(g)&&omsettes(g));
 function autoKnapp(){const n=auAlle().filter(x=>!x[2].av).length;return`<button class="auk" data-do="auapne">${ic('clock')}Automatic<em>${n?`${n} on`:'Off'}</em></button>`}
 const auOg=L=>L.length>1?`${L.slice(0,-1).join(', ')} and ${L.at(-1)}`:L[0]||'',auDagnavn=(D,foran='')=>{const k=D.join('');return k==='1234567'?foran?'':'Every day':k==='12345'?foran?'on weekdays':'Weekdays':k==='67'?foran?'at weekends':'Weekends':(foran&&'on ')+auOg(D.map(d=>(D.length>3?AUDAGER:AUDAGERL)[d-1]))};

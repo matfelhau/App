@@ -1,5 +1,26 @@
 [
  {
+  "v": "0.116.0",
+  "d": "2026-12-28T12:09Z",
+  "n": [
+   "If the microphone is disconnected, a game starts or you go to another page, MAYA keeps what you said",
+   "A stopped speech download continues where it left off",
+   "MAYA tells you once when your Torn key stops working"
+  ],
+  "r": [
+   "MAYA sees what you play from the first seconds after it starts",
+   "Screenshots and Up next are faster, also with thousands of pictures",
+   "Hidden pictures stay hidden, and favourites are kept for a year if the drive is unplugged",
+   "Deleted names, hearts and numbers from recordings don’t come back",
+   "The winner in Territory War is picked when the month is over",
+   "Your longest session in Your week opens the session",
+   "All tabs on the page for a game fit in a narrow window",
+   "A number read from a recording is only used when it fits the ones before it",
+   "Automatic keeps your price rules when a game is hidden, and turns them off when two games are merged",
+   "Torn catches up right after the internet is back"
+  ]
+ },
+ {
   "v": "0.115.0",
   "d": "2026-12-28T11:41Z",
   "n": [

@@ -68,6 +68,7 @@ async function aiTell(){
   // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.
   // Flere valg mens vi ventet trenger bare én lesing fra starten.
   if(st===store&&valgt!==aiForValg){if(!store.aiforav)return aiTell();return}
+  if(typeof dekLes==='function')dekLes(st,'a',lest);
   if(mer)setTimeout(aiTell,3e3);else if(lest&&st===store&&store.ailogg2===2){store.ailogg2=1;dirty=true}
 }
 setTimeout(aiTell,45e3);setInterval(()=>{if(Date.now()-aiTeltT>=(ais.some(x=>x.t>aiTeltT)?115e3:6e5))aiTell()},6e4);
