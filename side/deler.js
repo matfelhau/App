@@ -19,3 +19,6 @@ function spillKnapper(G,valgt,gjor,hva='Show one game'){
   return`<div class="oag" role="group" aria-label="${hva}">${V.map(([n,m])=>`<button class="bt" data-do="${gjor}" data-id="${esc(n)}" aria-pressed="${n===valgt}">${ico(n)}<span class="el">${esc(vis(n))}</span><span class="m">${m<60?dur(m):nf(Math.round(m/60))+' h'}</span></button>`).join('')}${alle?'':`<span data-spillrad="${gjor}">${sel(gjor+'mer','',[['','More'],...G.filter(g=>!V.includes(g)).map(([n])=>[n,vis(n)])],'More games')}</span>`}</div>`;
 }
 document.addEventListener('change',e=>{const s=e.target.closest?.('[data-spillrad]');if(s&&e.target.value)DO[s.dataset.spillrad](e.target.value)});
+// Skyveknappen viser hvor langt den er dratt. Startverdien settes med skyvP der den tegnes.
+const skyvP=(v,min,maks)=>`--p:${maks>min?((v-min)/(maks-min)*100).toFixed(1):100}%`;
+document.addEventListener('input',e=>{const s=e.target;if(s.matches?.('.skyv'))s.style.cssText=skyvP(+s.value,+s.min,+s.max)},true);
