@@ -44,15 +44,30 @@ function fVelg(A,f){ // siden der laget settes sammen
 // Listen der et spill velges, med det spillene ga de fem siste ukene. Haken tar et spill ut av laget.
 function fListe(A,L,i,pr){
   const denne=mandag(Date.now()),U=[5,4,3,2,1].map(i=>pluss(denne,-7*i)),V=fValg(A),inne=x=>L.find(n=>n===x.m||n===x.n);for(const n of L)if(!V.some(x=>inne(x)===n)){const x=fFinn(A,n);V.push(x||medNavn(n,A))}
-  V.sort((a,b)=>!!inne(b)-!!inne(a));return`<div class="kal fpv ${i>2?'h':i===2?'mi':''}" role="group" aria-label="Pick a game"><div class="fvh m"><b>${fApen.n?`Instead of ${esc(vis(fApen.n))}`:L.length?'Pick a game':'Pick your captain'}</b>${U.map(u=>`<u>wk ${week(from(u))}</u>`).join('')}<i></i></div><div class="fvr">${V.map(x=>{const n=inne(x);return`<button class="fvl" data-do="${n?'fbort':'fta'}" data-id="${esc(n||fNavn(x))}" aria-pressed="${!!n}" title="${n?'Take it off the team':'Add'}">${fIko(A,n||fNavn(x))}<b class="el">${esc(vis(x.n))}${pr(n||fNavn(x))?` <span class="m">${pr(n||fNavn(x))}</span>`:''}</b>${fPleier(A,x,U)}<i>${ic(n?'check':'plus')}</i></button>`}).join('')}</div></div>`;
+  V.sort((a,b)=>!!inne(b)-!!inne(a));
+  // Tallene for de fem ukene regnes én gang, ikke for hver bokstav du skriver. Har ingen av spillene to uker å vise, står det én gang i overskriften.
+  const P=new Map(V.map(x=>[x,fPleier(A,x,U)])),tidlig=![...P.values()].some(p=>p.filter(v=>v!==null).length>1),lang=V.length>VSMIN;
+  fRader=q=>{const k=q.trim().toLowerCase(),T=k?V.map((x,i)=>[Math.min(vsRang(vis(x.n),k),vsRang(x.n,k)),i,x]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V,topp=k?T.find(x=>!inne(x)):null;
+    return T.map(x=>{const n=inne(x);return`<button class="fvl${x===topp?' fvt':''}" data-do="${n?'fbort':'fta'}" data-id="${esc(n||fNavn(x))}" aria-pressed="${!!n}" title="${n?'Take it off the team':'Add'}">${fIko(A,n||fNavn(x))}<b class="el">${esc(vis(x.n))}${pr(n||fNavn(x))?` <span class="m">${pr(n||fNavn(x))}</span>`:''}</b>${tidlig?'':P.get(x).map((v,i)=>`<u class="${i===4?'si':''}">${v===null?'–':nf(v)}</u>`).join('')}<i>${ic(n?'check':'plus')}</i></button>`}).join('')||`<p class="m fvn">Nothing matches “${esc(q.trim())}”.</p>`};
+  return`<div class="kal fpv ${i>2?'h':i===2?'mi':''} ${tidlig?'tidl':''}" role="group" aria-label="Pick a game"><div class="fvh m"><b>${fApen.n?`Instead of ${esc(vis(fApen.n))}`:L.length?'Pick a game':'Pick your captain'}</b>${tidlig?'<span>Points per week: too early to say</span>':U.map(u=>`<u>wk ${week(from(u))}</u>`).join('')}<i></i></div>${lang?`<label class="vsq">${ic('search')}<input type="text" class="in" id="fsok" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search games" value="${esc(fApen.q||'')}"></label>`:''}<div class="fvr" id="fvr" style="height:${Math.min(300,V.length*40)}px">${fRader(lang?fApen.q||'':'')}</div></div>`;
 }
+let fRader=()=>'';
+// Søkefeltet får fokus når listen åpnes. Er listen kort nok til å se alt, har den ikke noe felt.
+const fFokus=()=>($('fsok')||document.querySelector('.fpv .fvl'))?.focus({preventScroll:true});
+document.addEventListener('input',e=>{if(e.target.id==='fsok'&&fApen){fApen.q=e.target.value;$('fvr').innerHTML=fRader(fApen.q);$('fvr').scrollTop=0}});
+// Enter tar det øverste treffet som ikke er på laget fra før. Pilene går mellom feltet og radene.
+document.addEventListener('keydown',e=>{
+  const f=e.target.id==='fsok',r=!f&&e.target.closest?.('.fpv .fvl');if(!f&&!r)return;
+  if(f&&e.key==='Enter'){e.preventDefault();document.querySelector('.fvr .fvt')?.click()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const ned=e.key==='ArrowDown',til=f?ned&&document.querySelector('.fvr .fvl'):ned?r.nextElementSibling:r.previousElementSibling||$('fsok');til&&til.focus?.()}
+});
 // Hvor du ligger an mot forrige uke på samme ukedag og klokkeslett.
 const fSammeTid=(A,h)=>{const n=new Date,d=dayAt(7),T=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),n.getHours(),n.getMinutes());return add(fPerTil(A,h.L,h.u,key(d),T))};
 let fSist=null;
 // Hva spillet ga de fem siste hele ukene, uten kapteinen. Uker før spillet kom inn, står tomme.
 function fPleier(A,x,U){
   const N=[x.n,x.m].filter(Boolean);let først='';for(const k of Object.keys(store.days).sort())if(N.some(n=>store.days[k].a?.[n]>=1)){først=k;break}
-  const V=U.map(u=>først&&pluss(u,6)>=først?fPoeng(fMin(A,fNavn(x),u),false):null);return V.filter(v=>v!==null).length<2?'<span class="m ftt">Too early to say</span>':V.map((v,i)=>`<u class="${i===4?'si':''}">${v===null?'–':nf(v)}</u>`).join('');
+  const V=U.map(u=>først&&pluss(u,6)>=først?fPoeng(fMin(A,fNavn(x),u),false):null);return V;
 }
 function fantasyside(){
   const under='Pick five games on Monday. Every hour gives points.',A=bibliotek(),f=fantasy(A),V=fValg(A);VIST=new Map(A.map(x=>[x.id,x]));
@@ -68,10 +83,10 @@ function fantasyside(){
 }
 const FDO={
   fplan:()=>{fplan=!fplan;fApen=null;fKap=false;fTomt=false;draw()},
-  fvelg:i=>{fKap=false;fApen=fApen&&fApen.i===+i?null:{i:+i,n:''};draw();document.querySelector('.fpv .fvl')?.focus()},
-  fbytt:n=>{const i=fUtkast(fantasy()).indexOf(n);fKap=false;fApen=fApen?.i===i?null:{i,n};draw();document.querySelector('.fpv .fvl')?.focus()},
-  fta:n=>{const L=fUtkast(fantasy()),ut=fApen?.n;if(L.includes(n))return;if(ut&&L.includes(ut)){fApen=null;return fSett(L.map(x=>x===ut?n:x))}if(L.length>=FEM)return;if(fApen)fApen=L.length+1<FEM?{i:L.length+1,n:''}:null;fSett([...L,n])},
-  fbort:n=>{const L=fUtkast(fantasy()).filter(x=>x!==n);if(fApen)fApen={i:L.length,n:''};fSett(L)},
+  fvelg:i=>{fKap=false;fApen=fApen&&fApen.i===+i?null:{i:+i,n:''};draw();fFokus()},
+  fbytt:n=>{const i=fUtkast(fantasy()).indexOf(n);fKap=false;fApen=fApen?.i===i?null:{i,n};draw();fFokus()},
+  fta:n=>{const L=fUtkast(fantasy()),ut=fApen?.n;if(L.includes(n))return;if(ut&&L.includes(ut)){fApen=null;return fSett(L.map(x=>x===ut?n:x))}if(L.length>=FEM)return;if(fApen)fApen=L.length+1<FEM?{i:L.length+1,n:''}:null;fSett([...L,n]);if(fApen)fFokus()},
+  fbort:n=>{const L=fUtkast(fantasy()).filter(x=>x!==n);if(fApen)fApen={i:L.length,n:''};fSett(L);if(fApen)fFokus()},
   fkapm:()=>{fApen=null;fKap=!fKap;draw();fKap?document.querySelector('.f2k [aria-pressed=true]')?.focus():$('fkb')?.focus()},
   fkapt:n=>{fKap=false;const L=fUtkast(fantasy());if(L.includes(n))fSett([n,...L.filter(x=>x!==n)]);$('fkb')?.focus()}};
 document.addEventListener('click',e=>{if((fApen||fKap)&&e.target.isConnected&&!e.target.closest('.fpv,.f2k')){fApen=null;fKap=false;draw()}});
