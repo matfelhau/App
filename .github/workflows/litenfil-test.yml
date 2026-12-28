@@ -1,0 +1,35 @@
+name: Prøv minuttlagringen på Windows
+# #68: MAYA drept på hvert steg av lagringen, låste filer, og en eldre utgave som åpner etterpå. Koden hentes fra grenen til Codex.
+on:
+  push:
+    branches: ['claude/project-thread-h4btm9']
+    paths: ['program/litenfil-app-test.js', '.github/workflows/litenfil-test.yml']
+permissions: { contents: read }
+env:
+  NY: 32b9ded7
+  GAMMEL: 38f0b745
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { del: [steg1, steg2, laas, eldre] } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: { path: p }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          export ALTMULIG_NOKKEL="$PWD/nokkel"
+          git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" ny && cp -r ny gml
+          git -C ny checkout -q $NY; git -C gml checkout -q $GAMMEL
+          # I 32b9ded7 falt denne linjen ut da målingen ble flettet inn. Meldt til Codex.
+          grep -q "save('minutt')" ny/side/maling.js || sed -i "s/()=>{if(dirty&&Math.abs(Date.now()-lastSave)>55e3)save()}/()=>{if((dirty||litenFinnes\&\&litenFrist(Date.now()))\&\&Math.abs(Date.now()-lastSave)>55e3)save('minutt')}/" ny/side/maling.js
+          grep -q "save('minutt')" ny/side/maling.js
+          for d in ny gml; do (cd $d/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js); done
+          cd p/program && npm i --no-save playwright@1.56.1
+      - shell: powershell
+        run: Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Liksom-spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+      - run: node p/program/litenfil-app-test.js ny/program gml/program ${{ matrix.del }}
