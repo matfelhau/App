@@ -91,7 +91,7 @@ const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{w
 /* ---------- Fanen ---------- */
 function ayNaa(){
   ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)),K={vent:[],jobb:[],tur:[],stopp:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg',bryter=!rolig||deg||atMed()&&!!ATL?.length;
-  const alle=[...K.vent,...K.jobb,...K.tur,...K.stopp],topp=`<div class="ayn"><div></div>${G.length?`<button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled<span class="ovl">${G.length}</span></button>`:''}${!bryter?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`}</div>`;
+  const VIS=!bryter?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`,alle=[...K.vent,...K.jobb,...K.tur,...K.stopp],topp=`<div class="ayn"><div>${VIS}</div>${G.length?`<button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled<span class="ovl">${G.length}</span></button>`:''}${aiKn()}</div>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
   // Uten økter og faste jobber er det ingenting i feltet øverst.
   if(!bryter&&!G.length)return aiRolig(K);
