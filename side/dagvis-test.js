@@ -30,8 +30,8 @@ async()=>{ // Håndtaket
  await p.focus(h);await p.keyboard.press('ArrowLeft');await p.clock.runFor(60);await trykk(p,'[data-do=dagnaa]');ok('Now går tilbake',/today/.test(await p.t('.kp')));
  await trykk(p,`[data-do=dagv][data-id="${dag(1)}"]`);await p.focus(h);await p.keyboard.press('ArrowLeft');await p.clock.runFor(60);ok('en annen dag: tallene øverst er fortsatt i dag',/On the PC today/.test(await p.t('.kp'))&&/Whole day/.test(await p.t('.dgr')));await p.gå('spill');await p.gå('oversikt');ok('står på nå når du kommer tilbake',await p.getAttribute(h,'aria-valuetext')==='Now');await p.context().close()},
 async()=>{ // Strekk, prikker og plass
- const p=await apne(full(),'oversikt');await p.selectOption('#dagform','dogn');await p.clock.runFor(150);ok('lengst uten pause',await p.locator('.strk').count()===1&&/Without a break\s*2 h 44 min/.test(await p.getAttribute('.col[data-t=\"19\"]','data-tip')),await p.getAttribute('.col[data-t=\"19\"]','data-tip'));
- const n=await p.locator('.hnd').count();ok('prikker, høyst fem',n>=1&&n<=5,n);await p.hover('.hnd >> nth=0');await p.clock.runFor(100);ok('prikken sier hva',/Longest session in Alfa/.test(await p.t('#titt')),await p.t('#titt'));
+ const p=await apne(full(),'oversikt');await p.selectOption('#dagform','dogn');await p.clock.runFor(150);ok('lengst uten pause',!await p.locator('.strk').count()&&/Without a break\s*2 h 44 min/.test(await p.getAttribute('.col[data-t=\"19\"]','data-tip')),await p.getAttribute('.col[data-t=\"19\"]','data-tip'));
+ ok('ingen prikker over søylene',!await p.locator('.hnd').count());
  await p.hover('.kf >> nth=0');await p.clock.runFor(300);ok('plassen i måneden',/Longest day this month$/.test(await p.t('#titt')),await p.t('#titt'));ok('en ny rekord tar over linjen',/New record, it was 2 h/.test(await p.t('.kp>div >> nth=0')),await p.t('.kp'));await bilde(p,'dv5');await p.context().close();
  const q=await apne(full({pcti:undefined}),'oversikt');ok('eldre målinger uten nøyaktige pauser: ingen strek',!await q.locator('.strk').count());await q.context().close()},
 async()=>{ // Første dag, og ødelagt

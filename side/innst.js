@@ -128,18 +128,20 @@ function medNytt(før,etter,nå){
 }
 const heleEl=m=>m<600?dur(m):heleTimer(m);
 async function slettNoe(N){
-  const m=add(N.map(maaltPaa)),navn=N.length>3?`${N.length} games and programs`:ramse(N.map(vis));$('dlg').close();if(!await save())return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.');
-  if(own)try{await desk.fs.copyFile(FILE,DIR+FOER)}catch(e){return say('Nothing was deleted, because the copy couldn’t be saved: '+grunn(e))}
+  const start=store,samme=()=>loaded&&store===start;if(!samme())return;
+  const m=add(N.map(maaltPaa)),navn=N.length>3?`${N.length} games and programs`:ramse(N.map(vis));$('dlg').close();const klar=await save();if(!samme())return;if(!klar)return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.');
+  if(own)try{await desk.fs.copyFile(FILE,DIR+FOER)}catch(e){if(!samme())return;return say('Nothing was deleted, because the copy couldn’t be saved: '+grunn(e))}
+  if(!samme())return;
   const før=structuredClone(store),alle=utfNavn(N);mkSplitt(()=>slettMaalt(store,N,alle));laBestill(N);store.tilbake=Date.now();if(own){store.tilbakeT=Date.now();store.tilbakeM=tyngde(store)}cur=null;laast='';
-  if(!await save()){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}
+  const lagret=await save();if(!samme())return;if(!lagret){store=før;draw();return say('Nothing was deleted. The file is locked or the disk is full, so try again in a moment.')}
   const etter=structuredClone(store),A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n)),klipp=A.length?oqSangBort(A):null,lest=await laLestSlett(N);
-  draw();$('dlg').innerHTML=`<div class="f"><h2>Deleted ${heleEl(m)}</h2>${lest.ok?'':'<p>'+laFeil+'</p>'}<p class="m">${esc(navn)} ${N.length>1?'start':'starts'} from zero again.${own?` The older copies still have the old time${kopidisker().length?`, also on ${ogListe(kopidisker())}`:''}.`:''}</p><div class="end">${own?'<button class="bt" id="slr">Delete it from the copies too</button>':''}<button class="bt" id="slu">Undo</button><button class="bt bk" data-do="close">Done</button></div></div>`;$('dlg').showModal();
+  if(!samme())return;draw();$('dlg').innerHTML=`<div class="f"><h2>Deleted ${heleEl(m)}</h2>${lest.ok?'':'<p>'+laFeil+'</p>'}<p class="m">${esc(navn)} ${N.length>1?'start':'starts'} from zero again.${own?` The older copies still have the old time${kopidisker().length?`, also on ${ogListe(kopidisker())}`:''}.`:''}</p><div class="end">${own?'<button class="bt" id="slr">Delete it from the copies too</button>':''}<button class="bt" id="slu">Undo</button><button class="bt bk" data-do="close">Done</button></div></div>`;$('dlg').showModal();
   // Har du brukt PC-en siden, blir den nye tiden med når du angrer.
   $('slu').onclick=async()=>{
-    const nå=store,økt=cur;store=medNytt(før,etter,nå);laAvslutt(store,N);laRunde++;store.tilbake=Date.now();cur=null;laast='';
-    if(!await save()){store=nå;cur=økt;draw();return say('Nothing was brought back. The file is locked or the disk is full, so try again in a moment.')}
-    lySist=null;lyNr++;klipp?.();try{await lest.angre?.()}catch(e){console.warn(e);say('The numbers from your recordings couldn’t be restored.');return}$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
-  if($('slr'))$('slr').onclick=()=>slettFraKopier(N,navn,alle);
+    if(!samme())return;const nå=store,økt=cur;store=medNytt(før,etter,nå);laAvslutt(store,N);laRunde++;store.tilbake=Date.now();cur=null;laast='';
+    const ny=store,angret=()=>loaded&&store===ny,ok=await save();if(!angret())return;if(!ok){store=nå;cur=økt;draw();return say('Nothing was brought back. The file is locked or the disk is full, so try again in a moment.')}
+    lySist=null;lyNr++;klipp?.();try{await lest.angre?.()}catch(e){if(!angret())return;console.warn(e);say('The numbers from your recordings couldn’t be restored.');return}if(!angret())return;$('dlg').close();draw();say(`${navn} ${N.length>1?'are':'is'} back.`)};
+  if($('slr'))$('slr').onclick=()=>samme()&&slettFraKopier(N,navn,alle);
 }
 // Tar det bort i hver kopi på denne PC-en. Kopiene på en annen disk kan bare slettes hele, så der lages en ny med en gang.
 async function slettFraKopier(N,navn,alle){
@@ -188,7 +190,7 @@ function renskInnst(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),kl=t=>TIMER24.includes(t);if(s.morkt!==undefined)s.morkt=obj(s.morkt)?{paa:s.morkt.paa===true,fra:kl(s.morkt.fra)?s.morkt.fra:'20:00',til:kl(s.morkt.til)?s.morkt.til:'07:00'}:undefined;if(!['system','light','dark'].includes(s.morktV))delete s.morktV;if(!Number.isFinite(s.morktTil))delete s.morktTil;
   if(!INNFARGE.some(x=>x[0]===s.farge))delete s.farge;if(!TEKST.some(x=>x[0]===s.tekst))delete s.tekst;if(!has(TIDF,String(s.tidsform)))delete s.tidsform;if(!has(TIDS,String(s.tidstor)))delete s.tidstor;
   if(s.borte!==undefined){const R=o=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>BORTE.includes(v))):{};s.borte=obj(s.borte)?{typer:R(s.borte.typer),prog:R(s.borte.prog)}:undefined}
-  if(!has(KOL,String(s.mestkol)))delete s.mestkol;if(s.fold!==undefined&&!Array.isArray(s.fold))delete s.fold;if(s.mestbort!==undefined)s.mestbort=obj(s.mestbort)?Object.fromEntries(Object.entries(s.mestbort).filter(([,v])=>v==='alltid'||/^\d{4}-\d\d-\d\d$/.test(v)&&v>=key(Date.now()))):undefined;
+  if(!has(KOL,String(s.mestkol)))delete s.mestkol;if(s.fold!==undefined&&!Array.isArray(s.fold))delete s.fold;if(s.mestbort!==undefined)s.mestbort=obj(s.mestbort)?Object.fromEntries(Object.entries(s.mestbort).filter(([,v])=>v==='alltid'||dekDato(v)&&v>=key(Date.now()))):undefined;
   if(s.grp!==undefined)s.grp=obj(s.grp)?Object.fromEntries(Object.entries(s.grp).filter(([,o])=>obj(o)).map(([g,o])=>[g,{...(typeof o.ord==='string'&&o.ord?{ord:o.ord.slice(0,30)}:{}),...(['mest','min','az'].includes(o.orden)?{orden:o.orden}:{})}])):undefined;if(s.naaNei!==undefined&&!Array.isArray(s.naaNei))delete s.naaNei;
-  if(s.pc!==undefined)s.pc=Array.isArray(s.pc)?s.pc.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>=x[0]):undefined;if(s.pcti!==undefined&&!/^\d{4}-\d\d-\d\d$/.test(s.pcti))delete s.pcti;if(s.ledig!==undefined&&!obj(s.ledig))delete s.ledig;
+  if(s.pc!==undefined)s.pc=Array.isArray(s.pc)?s.pc.filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>=x[0]):undefined;if(s.pcti!==undefined&&!dekDato(s.pcti))delete s.pcti;if(s.ledig!==undefined&&!obj(s.ledig))delete s.ledig;
 }

@@ -78,8 +78,8 @@ function startSpill(x,e=x.v){
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
-  const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
-  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture MAYA can read.')}};f.click();
+  const st=store,f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
+  f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});if(st===store&&loaded&&await settSpillbilde(x,u))etter?.()}catch{say('That file isn’t a picture MAYA can read.')}};f.click();
 }
 // Velges to bilder raskt etter hverandre, gjelder det siste, uansett hvilken fil som er skrevet først. EBSATT er nummeret på det siste valget som er tatt i bruk, også når bildet er tatt bort.
 let ebNr=0;const EBSATT=new Map,tomFil=n=>desk.fs.writeFile(`${DIR}/${n}`,'','utf8').catch(()=>{}),utenEget=x=>{EBSATT.set(x.id,++ebNr);const f=egetBilde(x);if(!f)return false;store.bilder=utenNavn(store.bilder,x);tomFil(f);return true};
