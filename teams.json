@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T20:25:45Z",
+ "updated": "2026-12-28T20:27:13Z",
  "teams": [
   {
    "id": "development",
@@ -365,11 +365,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Going through Game Market and the rest of Arcade for mistakes",
-   "updated": "2026-12-28T19:52:04Z",
-   "next": "Fixing what turns up",
+   "status": "waiting",
+   "doing": "Small fixes in Game Market and Arcade are ready for Test",
+   "updated": "2026-12-28T20:27:12Z",
    "log": [
+    [
+     "working",
+     "Going through Game Market and the rest of Arcade for mistakes",
+     "2026-12-28T19:52:04Z"
+    ],
     [
      "waiting",
      "Issue replies and team check marks are waiting for testing",
@@ -414,11 +418,6 @@
      "waiting",
      "Deleting one game now clears it from League, Cup and Finished, waiting for Test",
      "2026-12-28T15:42:48Z"
-    ],
-    [
-     "working",
-     "Deleting time for one game removes its name everywhere",
-     "2026-12-28T15:32:19Z"
     ]
    ]
   },
