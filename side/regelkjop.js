@@ -19,7 +19,7 @@ function autoHandle(g,a,grunn,t,p){if(!omsettes(g)||!a||a>0&&a*p>ubrukt()+1e-6||
 function autoMangler(g,grunn,t,kost){store.autologg=[...(Array.isArray(store.autologg)?store.autologg:[]),[t,g,grunn,kost]].slice(-60);dirty=krNy=true}
 const autoVarsel=(id,g,T,s)=>varsle('utfordring',{id,n:g,T,s,k:['Show','marked']});
 function krKjop(g,o,hvorfor,nå,K){
-  const n=krMaal(g,o),i=key(nå),tid=o.naar==='tid';if(!n||!K.has(n)||!omsettes(n))return;const p=naa(K,n),a=krAndeler(o,p);if(!(a>0)||o.p&&p>=o.p)return;if(o.kd!==i){o.kd=i;o.k=0}if(!tid&&o.k>=o.maks)return;
+  const n=krMaal(g,o),i=key(nå),tid=o.naar==='tid';if(!n||!K.has(n)||knBorte(K,n)||!omsettes(n))return;const p=naa(K,n),a=krAndeler(o,p);if(!(a>0)||o.p&&p>=o.p)return;if(o.kd!==i){o.kd=i;o.k=0}if(!tid&&o.k>=o.maks)return;
   const har=Math.max(0,ubrukt()-(o.hold||0)),id=`auto${nå}${g}${hvorfor}${krAlle()[g]?.indexOf(o)}`;
   if(a*p>har+1e-6){if(!tid){if(o.mk===i)return;o.mk=i}autoMangler(n,hvorfor,nå,a*p);if(tid)autoVarsel(id,n,`Not enough coins for ${mkVis(n)}`,`${krMengde(o)} at ${hvorfor.slice(1)} cost ${nf(a*p)}, and you have ${nf(har)} to spend`);return}
   if(!autoHandle(n,a,hvorfor,nå,p))return;o.k++;if(tid)autoVarsel(id,n,`Bought ${krAnt(a)} of ${mkVis(n)}`,`For ${nf(p,2)} coins each, at ${klok(nå)}`);

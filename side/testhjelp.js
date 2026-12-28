@@ -8,6 +8,7 @@
 const ro=p=>p.evaluate(()=>new Promise(r=>{let n=0;const f=()=>{const o=new IntersectionObserver(()=>{o.disconnect();++n<2?f():r()});o.observe(document.documentElement)};f()}));
 // Setter begge delene på siden. Skal stå rett før p.clock.install.
 function rolig(p){
+  p.setDefaultNavigationTimeout?.(9e4); // En travel maskin kan bruke over et halvt minutt på å åpne siden.
   // Med klokka stoppet viser også performance.now() det samme hele tiden. Prøver som måler fart, må bruke __ekteTid().
   const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
   for(const n of['click','hover','setViewportSize']){const f=p[n].bind(p);p[n]=async(...a)=>{const v=await f(...a);await ro(p);return v}}

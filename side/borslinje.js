@@ -18,14 +18,14 @@ function bsUro(g,R,t,p,slutt){
 }
 function bsPunkter(K,g,R,V){
   const n=V.length,q=Math.max(1,Math.ceil(260/n)),nå=Date.now(),P=[],B=new Map,S=store.sess.filter(x=>x.n===g),ekte=t=>{const k=key(t);if(!B.has(k))B.set(k,nyKurs(k)?prisBane(K,g,k,S,true):null);return B.get(k)};
-  V.forEach((x,i)=>{if(!x)return;const e=Math.min(x.t1,nå),l=x.t1-x.t0;for(let j=P.length?1:0;j<=q;j++){const t=x.t0+(e-x.t0)*j/q,p=x.o+(x.c-x.o)*j/q,b=ekte(t);P.push([(i+(t-x.t0)/l)/n*100,j===q&&e===nå?x.c:b?b(t):p+bsUro(g,R,t,p,nå)])}});return P;
+  let brudd=false;V.forEach((x,i)=>{if(!x){brudd=P.length>0;return}const e=Math.min(x.t1,nå),l=x.t1-x.t0;for(let j=P.length&&V[i-1]?1:0;j<=q;j++){const t=x.t0+(e-x.t0)*j/q;if(knLys(K,g,t,t+1)===null){brudd=P.length>0;continue}const p=x.o+(x.c-x.o)*j/q,b=ekte(t);P.push([(i+(t-x.t0)/l)/n*100,j===q&&e===nå?x.c:b?b(t):p+bsUro(g,R,t,p,nå),brudd]);brudd=false}});return P;
 }
 // Det som trengs for å flytte enden hvert sekund uten å tegne alt på nytt.
 let bljNaa=null;
 function bsLinje(P,y,R,n){
-  const L=P.slice(0,-1).map(([x,p],i)=>`${i?'L':'M'}${nf2(x)} ${nf2(y(p))}`).join('')||`M0 ${nf2(y(P[0][1]))}`,x0=P[0][0];bljNaa={L,x0,y,slutt:P.at(-1)[1],x:P.at(-1)[0]};return blFlateTil(bljNaa);
+  const D=(b,Q=P.at(-1)[2]?P:P.slice(0,-1))=>Q.map(([x,p,ny],i)=>`${ny?b(x,Q[i-1][0]):i?'L':'M'}${nf2(x)} ${nf2(y(p))}`).join('')||`M0 ${nf2(y(P[0][1]))}`,L=D(()=>'M'),F=D((x,f)=>`V100H${nf2(x)}L`),x0=P[0][0];bljNaa={L,F,x0,y,slutt:P.at(-1)[1],x:P.at(-1)[0]};return blFlateTil(bljNaa);
 }
-const blFlateTil=o=>{const d=`${o.L}L${nf2(o.x)} ${nf2(Math.max(0,Math.min(100,o.y(o.slutt))))}`;return`<path class="blf" d="${d}V100H${nf2(o.x0)}Z"/><path class="c" d="${d}"/>`};
+const blFlateTil=o=>{const e=`L${nf2(o.x)} ${nf2(Math.max(0,Math.min(100,o.y(o.slutt))))}`,d=o.L+e;return`<path class="blf" d="${o.F+e}V100H${nf2(o.x0)}Z"/><path class="c" d="${d}"/>`};
 function bljTikk(v0){
   const E=$('bsg'),e=E?.classList.contains('blj')&&E.querySelector('.bsl');if(!e||!bljNaa||E.dataset.fri)return;bljNaa.slutt=v0;E.querySelector('svg').innerHTML=blFlateTil(bljNaa);e.style.top=nf2(Math.max(0,Math.min(100,bljNaa.y(v0))))+'%';
 }
