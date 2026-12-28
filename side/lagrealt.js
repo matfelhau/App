@@ -16,7 +16,7 @@ function laSvar(q,ja,nå=Date.now()){
   L[ja?0:1]++;if(q.t>0&&q.t<=nå)L[2]+=Math.min(86400,Math.round((nå-q.t)/1e3));dirty=true;
 }
 // En sang er hoppet over når tittelen skifter før halvveis. p er hvor langt den var kommet da den nye begynte.
-function laHopp(k,i,p,len){if(len>0&&Number.isFinite(len)&&p<len/2&&store.days[k]){loggPluss(store.days[k].hs||={},i,1);dirty=true}}
+function laHopp(k,i,p,len){if(len>0&&Number.isFinite(len)&&p<len/2&&store.days[k]){litenDag(k);loggPluss(store.days[k].hs||={},i,1);dirty=true}}
 function laTilfeldig(k,app){if(app!=='Spotify'||!MUS?.k?.[4])return;const L=day(+from(k)).tf||=[0,0];L[0]++;if(MUS.sh)L[1]++}
 /* ---------- Gacha ---------- */
 const laHak=(x,k,nokkel,på)=>{const H=x[k==='d'?'hd':'hu']||={};H[nokkel]=på?1:0},laEnergi=(x,v,t)=>{(x.he||=[]).push([t,v])};

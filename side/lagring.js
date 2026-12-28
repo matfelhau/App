@@ -8,7 +8,7 @@ const tyngde=d=>add(Object.values(d.days).flatMap(x=>Object.values(x?.a||{})).fi
 const utgaveKopier=()=>{const F=[];if(own){const[a,b]=own.version.split('.').map(Number);for(let m=b;m>=0;m--)for(let p=0;p<16;p++)F.push(`/data-for-${a}.${m}.${p}.json`)}return F};
 // kopiert er dagen de fire kopiene sist ble tatt. data-kopi.json tas i tillegg hver time, så en ødelagt fil på kvelden ikke koster hele dagen. Svikter det, prøves det igjen etter en time.
 let kopiert='',kopiFeil='',kopiT=0;
-async function kopier(d,alle=true){kopiT=Date.now();const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);for(const f of[KOPIER[0],...(alle?[KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]:[])]){const g=await lesFil(DIR+f);if(g&&(g.tilbake||0)===(d.tilbake||0)&&tyngde(g)>tyngde(d)+1)continue;try{await desk.fs.copyFile(FILE,DIR+f);if(f===KOPIER[0])kopiFeil=''}catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}}if(alle)kopiert=key(nå)}
+async function kopier(d,alle=true){if(litenLest)return;kopiT=Date.now();const nå=new Date,uke=Math.floor((Math.round(Date.UTC(nå.getFullYear(),nå.getMonth(),nå.getDate())/864e5)+3)/7);for(const f of[KOPIER[0],...(alle?[KOPIER[1+nå.getDay()],KOPIER[8+uke%13],KOPIER[21+nå.getMonth()]]:[])]){const g=await lesFil(DIR+f);if(g&&(g.tilbake||0)===(d.tilbake||0)&&tyngde(g)>tyngde(d)+1)continue;try{await desk.fs.copyFile(FILE,DIR+f);if(f===KOPIER[0])kopiFeil=''}catch(e){console.warn(e);if(f===KOPIER[0]){kopiFeil=grunn(e);return}}}if(alle)kopiert=key(nå)}
 const kopiTid=()=>Math.abs(Date.now()-kopiT)>=36e5;
 async function finnKopi(){ // den kopien som går lengst fram i tid, og så den med mest målt. En kopi uten målt tid kan ha snarveier og valg, og teller også
   const F=[...KOPIER,...utgaveKopier()];
@@ -120,7 +120,7 @@ function feltSkadet(d,K){
 async function load(){
   await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
-  let d=t===null?null:tolk(t),k=null;
+  let d=await litenLes(t,t===null?null:tolk(t)),k=null;
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
   if(d)delete d._med;const K0=d&&await lesFil(DIR+KOPIER[0]),F0=d?feltSkadet(d,K0):[];
   if(d&&(!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
@@ -145,5 +145,6 @@ async function load(){
 }
 // Svarer true når dataene ligger på disken, ellers false.
 // Andelene i et fond lagres nøyaktig. Ellers ville kursen flyttet seg litt hver gang fila leses inn.
-function save(){if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u)));await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(store,function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v}),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);{const ny=kopiert!==key(Date.now());if(kopiTid()||ny&&!kopiFeil)await kopier(store,ny)}lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying'});return false})}
+function lagreTekst(s){const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u)));return JSON.stringify(s,function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v})}
+function save(slag){if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();return saving=saving.then(async()=>{await desk.fs.mkdir(DIR,{recursive:true});await litenSkriv(slag==='minutt');lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying'});return false})}
 

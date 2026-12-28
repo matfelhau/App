@@ -13,7 +13,7 @@ function lySett(m,nå=Date.now()){
   const len=S[i][2]||1/0,q=lySist,gikk=q?Math.max(0,(nå-q.t)/1e3):1/0;let p=Math.max(0,+m.p||0);
   // Noen apper oppgir plassen i hele lista og ikke i sangen. Da brukes klokka.
   if(p>len+5&&m.ap)p=q?.i===i?q.p+Math.min(gikk,20):0;p=Math.min(len,p);
-  const L0=q&&store.days[q.k]?.ly,legg=x=>{if(L0&&x>0){L0[q.n+2]=Math.round(Math.min(S[q.i]?.[2]||1/0,L0[q.n+2]+x));lyNr++;dirty=true}};
+  const L0=q&&store.days[q.k]?.ly,legg=x=>{if(L0&&x>0){litenDag(q.k);L0[q.n+2]=Math.round(Math.min(S[q.i]?.[2]||1/0,L0[q.n+2]+x));lyNr++;dirty=true}};
   if(q&&L0&&q.i===i&&p>=q.p-3&&gikk<36e2){legg(Math.min(p-q.p,gikk+2));lySist={...q,p,t:nå};return}
   // En ny sang: den forrige fikk spille til den nye begynte.
   if(q&&gikk<=60)legg(Math.min(gikk-p,(S[q.i]?.[2]||1/0)-q.p));
