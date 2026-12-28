@@ -45,7 +45,7 @@ function laSlett(s,N){
   for(const[n,a]of[['Claude','c|'],['ChatGPT','x|']])if(N.includes(n))for(const d of Object.values(s.days||{}))if(d?.sv){for(const k in d.sv)if(k.startsWith(a))delete d.sv[k];if(!Object.keys(d.sv).length)delete d.sv}
 }
 // Sangene som er borte, sier bort(i).
-const laMusSlett=(s,bort)=>{for(const d of Object.values(s.days||{})){if(!d)continue;if(d.hs)for(const i in d.hs)if(!bort||bort(+i))delete d.hs[i];if(d.hs&&!Object.keys(d.hs).length)delete d.hs;if(!bort)delete d.tf}};
+const laMusSlett=(s,bort,spotify=!bort)=>{for(const d of Object.values(s.days||{})){if(!d)continue;if(d.hs)for(const i in d.hs)if(!bort||bort(+i))delete d.hs[i];if(d.hs&&!Object.keys(d.hs).length)delete d.hs;if(spotify)delete d.tf}};
 function laRens(s){
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const k of['bt','lh','sv','hs'])if(d[k]!==undefined&&!loggObj(d[k]))delete d[k];
     const tall=(o,ok)=>{for(const k in o||{})if(!ok(o[k]))delete o[k]};tall(d.bt,laNr);tall(d.lh,laListe(5));tall(d.sv,laListe(3));tall(d.hs,laNr);laTimer(d.bt);laTimer(d.lh);for(const k in d.sv||{})if(!/^[cx]\|/.test(k))delete d.sv[k];for(const i in d.hs||{})if(!/^\d+$/.test(i))delete d.hs[i];if(d.tf!==undefined&&!laListe(2)(d.tf))delete d.tf}
