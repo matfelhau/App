@@ -47,10 +47,10 @@ function albStatus(a,al){
 // Hentes bare når siden er åpen. Til det er her, vises det lille. Bare de fire siste beholdes i minnet.
 const FOTO=new Map;
 function artFoto(ar){
-  const eg=mbBilde('a|'+ar);if(eg)return{b:eg.src,id:'eget',u:mbU('a|'+ar)};
+  const eg=mbBilde('a|'+ar);if(eg)return{b:eg.src,id:'eget',m:[eg.naturalWidth,eg.naturalHeight]};
   const x=artInfo(ar),id=artId(ar);if(!x?.i)return null;
-  if(!FOTO.has(id)&&own&&!demo&&!playing()){FOTO.set(id,'');if(FOTO.size>4)FOTO.delete(FOTO.keys().next().value);desk.fs.readFile('artistfoto:'+id,'utf8').then(async b=>{if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();if(!FOTO.has(id))return;FOTO.set(id,b);for(const e of document.querySelectorAll(`.snh img[data-foto="${id}"]`))e.src=b}).catch(()=>setTimeout(()=>{if(FOTO.get(id)==='')FOTO.delete(id);if(page==='musikk'&&artId(sjNokkel(msArtist()))===id)soft()},6e4))}
-  return{b:FOTO.get(id)||x.i.src,id,u:[50,22,1]};
+  if(!FOTO.has(id)&&own&&!demo&&!playing()){FOTO.set(id,'');if(FOTO.size>4)FOTO.delete(FOTO.keys().next().value);desk.fs.readFile('artistfoto:'+id,'utf8').then(async b=>{if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();if(!FOTO.has(id))return;b=FOTO.set(id,{b,m:[i.naturalWidth,i.naturalHeight]}).get(id);for(const e of document.querySelectorAll(`.arbn img[data-foto="${id}"]`)){e.src=b.b;e.closest('.arbn').dataset.m=b.m.join()}arbPass()}).catch(()=>setTimeout(()=>{if(FOTO.get(id)==='')FOTO.delete(id);if(page==='musikk'&&artId(sjNokkel(msArtist()))===id)soft()},6e4))}
+  return{...FOTO.get(id)||{b:x.i.src,m:[x.i.naturalWidth,x.i.naturalHeight]},id};
 }
 /* ---------- Teksten til sangen siden handler om ---------- */
 // Hentes når fanen er åpen, og ligger bare i minnet til du går videre. Spilles sangen nå, følger linjene med. SANGX={k, h: 'henter'|'klar'|'ingen'|'feil', L, R, instr}.
