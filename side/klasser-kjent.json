@@ -190,8 +190,6 @@
     "gc|background|stil.css|linear-gradient(160deg,color-mix(in srgb,var(--g) 13%,var(--card)),color-mix(in srgb,var(--g) 3%,var(--card)) 75%)|stil.css|var(--card)|",
     "gvn|border-top|stil.css|1.75px solid var(--or)|stil.css|1.75px dashed var(--gr)|",
     "hd|min-height|stil.css|84px|stil.css|100px|",
-    "mdl|display|stil.css|flex|stil.css|grid|",
-    "mdl|margin|stil.css|10px 0 4px|stil.css|0 0 6px calc(var(--n)*20px)|",
     "okv2|gap|stil.css|10px 14px|stil.css|12px|",
     "rl|grid-template-columns|stil.css|10px minmax(0,1fr) auto 84px 36px|stil.css|10px minmax(0,1fr) auto 44px|",
     "rl|height|stil.css|34px|stil.css|37px|",
@@ -205,8 +203,20 @@
   ],
   "varsler": [
     "lvt|compare.js|stats.js",
-    "mbk|mesterskap.js|musbilde.js",
-    "mdl|aichat.js|challenges.js",
     "okb|dagfelt.js|overst.js"
+  ],
+  "godtatt": [
+    {
+      "id": "ttr|gap|stil.css|11px|stil.css|10px|",
+      "grunn": "Felles avstand og høyde for alle verktøytips i 0.99.0."
+    },
+    {
+      "id": "ttr|min-height|stil.css|32px|stil.css|26px|",
+      "grunn": "Felles avstand og høyde for alle verktøytips i 0.99.0."
+    },
+    {
+      "id": "kx",
+      "grunn": "Eksisterende korteffekt i 0.99.0, avgrenset til canvas.kx på kort."
+    }
   ]
 }

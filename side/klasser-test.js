@@ -1,5 +1,6 @@
-// node side/klasser-test.js [--vis | --oppdater]. Ingen bygging eller nettleser trengs.
+// node side/klasser-test.js [--vis | --oppdater | --godta .navn "grunn"]. Ingen bygging eller nettleser trengs.
 // --vis viser også gamle tilfeller. --oppdater stryker bare det som er rettet.
+// --godta gjelder kun dagens nye treff for ett navn. Andre feil stopper fortsatt testen.
 const fs=require('node:fs'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),bygg=les('build.py');
 const stil=[...new Set([...bygg.matchAll(/\br\(['"]([^'"]+\.css)['"]\)/g)].map(m=>m[1]))];
 const filer=bygg.match(/^FILER\s*=\s*['"]([^'"]+)['"]/m)[1].split(/\s+/).map(n=>n+'.js').concat('body.html');
@@ -68,7 +69,15 @@ for(const fil of filer){
     }
   }
 }
-const vis=process.argv.includes('--vis'),kort=[],varsler=new Map();
+const [valg,klasse,tekst,...ekstra]=process.argv.slice(2),grunn=tekst?.trim(),vis=valg==='--vis',godta=valg==='--godta';
+const gyldig=godta
+  ? /^\.[-_\p{L}][-\w\p{L}]*$/u.test(klasse)&&grunn&&!grunn.startsWith('--')&&!ekstra.length
+  : [undefined,'--vis','--oppdater'].includes(valg)&&klasse===undefined;
+if(!gyldig){
+  console.error('Bruk node side/klasser-test.js [--vis | --oppdater | --godta .navn "grunn"]');
+  process.exit(1);
+}
+const kort=[],varsler=new Map();
 // Ett og to tegn gir lite rom for å skille sider (bare 676 par med a-z).
 for(const n of new Set([...klasser.keys(),...bruk.keys()])){
   const a=klasser.get(n)||[],b=bruk.get(n)||[],f=new Set(a.map(x=>x.fil)),r=regler.get(n)||[];
@@ -99,15 +108,29 @@ for(const n of new Set([...klasser.keys(),...bruk.keys()])){
     }
   }
 }
-const fil='klasser-kjent.json',kjent=JSON.parse(les(fil)),gamle=new Set([...kjent.korte,...kjent.kollisjoner]);
-for(const [id,m] of varsler)if(vis||!kjent.varsler.includes(id))console.warn(m);
+const fil='klasser-kjent.json',kjent=JSON.parse(les(fil)),gamle=new Set([...kjent.korte,...kjent.kollisjoner,...kjent.varsler]);
+const skriv=o=>fs.writeFileSync(__dirname+'/'+fil,JSON.stringify(o,null,2)+'\n');
+kjent.godtatt??=[];
+for(const {id,grunn} of kjent.godtatt){
+  if(typeof grunn!=='string'||!grunn.trim())throw Error('Mangler grunn for '+id);
+  gamle.add(id);
+}
+if(godta){
+  const nye=[...feil.keys(),...varsler.keys()].filter(id=>!gamle.has(id)&&id.split('|')[0]===klasse.slice(1));
+  if(!nye.length){console.error('Ingen nye treff for '+klasse);process.exit(1)}
+  for(const id of nye){
+    console.log('Godtatt:',feil.get(id)||varsler.get(id),grunn);
+    kjent.godtatt.push({id,grunn});gamle.add(id);
+  }
+  skriv(kjent);
+}
+for(const [id,m] of varsler)if(vis||!gamle.has(id))console.warn(m);
 for(const [id,m] of feil)if(!gamle.has(id)){console.error(m);process.exitCode=1}
 const behold=a=>a.filter(id=>feil.has(id));
-const igjen={korte:behold(kjent.korte),kollisjoner:behold(kjent.kollisjoner),varsler:kjent.varsler.filter(id=>varsler.has(id))};
-if(!process.exitCode&&process.argv.includes('--oppdater')){
-  fs.writeFileSync(__dirname+'/'+fil,JSON.stringify(igjen,null,2)+'\n');
-}else if(JSON.stringify(igjen)!==JSON.stringify(kjent)){
-  console.error('Gamle unntak kan strykes. Kjør node side/klasser-test.js --oppdater etter at nye kollisjoner er rettet.');
-  process.exitCode=1;
+const igjen={korte:behold(kjent.korte),kollisjoner:behold(kjent.kollisjoner),varsler:kjent.varsler.filter(id=>varsler.has(id)),
+  godtatt:kjent.godtatt.filter(({id})=>feil.has(id)||varsler.has(id))};
+if(JSON.stringify(igjen)!==JSON.stringify(kjent)){
+  if(valg==='--oppdater')skriv(igjen);
+  else console.warn('Gamle unntak kan strykes med node side/klasser-test.js --oppdater.');
 }
 console.log(klasser.size,'klasser i CSS,',kort.length,'korte navn,',feil.size-kort.length,'kjente eller nye forskjeller.');
