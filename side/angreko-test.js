@@ -3,7 +3,7 @@ const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__d
 const del=(n,f,t)=>{const s=les(n);return s.slice(s.indexOf(f),s.indexOf(t,s.indexOf(f)))};
 const lag=new Function('store',`
 let undone;const E={},$=id=>E[id]||={close(){},showModal(){},focus(){},select(){}};
-const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,uid=()=>'ny',say=()=>{},save=()=>{},draw=()=>{};
+const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,visX=x=>x.n,uid=()=>'ny',say=()=>{},save=()=>{},draw=()=>{};
 ${del('kodel','const koInfoFor=','const skjulteNavn=')}
 const koLagre=()=>koTid();
 ${del('kolater','const KOPLASS=',"const koOpp=")}

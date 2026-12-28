@@ -1,7 +1,7 @@
 [
  {
   "v": "0.126.0",
-  "d": "2026-12-28T17:53Z",
+  "d": "2026-12-28T18:06Z",
   "n": [
    "League has This week, Cup and Year. Open Best of seven from a game",
    "Achievements shows them by month or on a wall",
@@ -17,7 +17,6 @@
    "Delete everything also clears the lists MAYA fetched from the web",
    "Undo on Got it brings the whole list back",
    "A session that ends at midnight belongs to the day before",
-   "A clip that is in use stays in Clips when it can’t be deleted",
    "A late answer from Steam no longer changes a form you’ve moved on from"
   ]
  },
