@@ -1,7 +1,7 @@
 /* Spending: abonnementer og kjøp i spill, som du fører selv. Settes inn foran start.js av build.py. */
 // store.penger = {val: 'kr',
 //   kj: [{id, d: dag, n: spill, t: type, p: hva, b: beløp, k: 'selv' eller 'opptak'}],
-//   ab: [{id, n: tjeneste, p: plan, pr: [[fra, beløp], …], h: 'mnd' eller 'aar', til: siste dag det ble betalt}],
+//   ab: [{id, n: tjeneste, p: plan, pr: [[fra, beløp, ny h når den ble byttet], …], h: 'mnd' eller 'aar' fra første dag, til: siste dag det ble betalt}],
 //   f: [{id, d, n, t, p, b, kl}] forslag fra opptak som ikke er besvart, nei: [id-er du har sagt nei til]}.
 // Typene er kort, pass, topp og annet, og abo for det som føres av seg selv. Beløpene ligger bare i datafilen på denne PC-en: aldri i varsler, bilder eller søk, og aldri kort, e-post eller kvitteringer.
 const PZT={kort:['Monthly card','calendar-days','monthly cards'],pass:['Battle pass','ticket','battle passes'],topp:['Top-up','coins','top-ups'],annet:['Other','gift','other purchases'],abo:['Subscription','repeat','payments']},PZAI=['ChatGPT','Claude','Codex','Gemini'],PZMAKS=1e6;
@@ -10,7 +10,7 @@ const PZPK={'Genshin Impact':['Genesis Crystals',[12,59,179,379,599,1290],[['Ble
   'Zenless Zone Zero':['Monochrome',[19,59,199,399,649,1290],[['Inter-Knot Membership',59]],[['Growth Plan',129],['Premium Plan',null]]],'Wuthering Waves':['Lunite',[9,59,199,399,599,1290],[['Lunite Subscription',59]],[['Insider Channel',129],['Connoisseur Channel',249]]]},PZANT=[60,300,980,1980,3280,6480];
 let pzAar='',pzValgt='',pzAlle=false;
 const pzNy=()=>({val:'kr',kj:[],ab:[]}),pzErDag=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>='2005-01-01'&&key(+from(d))===d,pzErB=b=>Number.isFinite(b)&&b>=0&&b<PZMAKS,pzTekst=(t,n)=>typeof t==='string'&&!!t.trim()&&t.length<=n;
-const pzKjOk=x=>erObj(x)&&typeof x.id==='string'&&pzErDag(x.d)&&pzTekst(x.n,120)&&pzTekst(x.p,60)&&has(PZT,x.t)&&x.t!=='abo'&&pzErB(x.b),pzAbOk=x=>erObj(x)&&typeof x.id==='string'&&pzTekst(x.n,60)&&(x.p===undefined||typeof x.p==='string')&&['mnd','aar'].includes(x.h)&&(x.til===undefined||pzErDag(x.til))&&Array.isArray(x.pr)&&x.pr.length>0&&x.pr.every((p,i)=>Array.isArray(p)&&pzErDag(p[0])&&pzErB(p[1])&&(!i||p[0]>x.pr[i-1][0]));
+const pzKjOk=x=>erObj(x)&&typeof x.id==='string'&&pzErDag(x.d)&&pzTekst(x.n,120)&&pzTekst(x.p,60)&&has(PZT,x.t)&&x.t!=='abo'&&pzErB(x.b),pzAbOk=x=>erObj(x)&&typeof x.id==='string'&&pzTekst(x.n,60)&&(x.p===undefined||typeof x.p==='string')&&['mnd','aar'].includes(x.h)&&(x.til===undefined||pzErDag(x.til))&&Array.isArray(x.pr)&&x.pr.length>0&&x.pr.every((p,i)=>Array.isArray(p)&&pzErDag(p[0])&&pzErB(p[1])&&(p[2]===undefined||['mnd','aar'].includes(p[2]))&&(!i||p[0]>x.pr[i-1][0]));
 /* ---------- Filen: det som er skadet, hentes fra kopien ---------- */
 const helPenger=s=>s.penger===undefined||erObj(s.penger)&&Array.isArray(s.penger.kj)&&s.penger.kj.every(pzKjOk)&&Array.isArray(s.penger.ab)&&s.penger.ab.every(pzAbOk);
 function reddPenger(s,K){
@@ -22,14 +22,19 @@ function reddPenger(s,K){
 }
 function renskPenger(s){
   if(s.penger===undefined)return;reddPenger(s);const P=s.penger;P.val=pzTekst(P.val,6)?P.val:'kr';
-  if(P.f!==undefined){P.f=Array.isArray(P.f)?P.f.filter(x=>pzKjOk({...x,b:x?.b??0,p:x?.p??'?'})).slice(-50):[];if(!P.f.length)delete P.f}if(P.nei!==undefined)P.nei=Array.isArray(P.nei)?P.nei.filter(x=>typeof x==='string').slice(-200):[];
+  if(P.f!==undefined){P.f=Array.isArray(P.f)?P.f.filter(x=>pzKjOk({...x,b:x?.b??0,p:x?.p||'?'})).slice(-50):[];if(!P.f.length)delete P.f}if(P.nei!==undefined)P.nei=Array.isArray(P.nei)?P.nei.filter(x=>typeof x==='string').slice(-200):[];
 }
 // Slås to spill sammen, eller får et spill et annet navn, følger kjøpene med.
 const pzFlytt=(s,g,n)=>{for(const f of['kj','f'])for(const x of s.penger?.[f]||[])if(x.n===g)x.n=n};
 /* ---------- Regningen ---------- */
 const pzP=()=>store.penger||(demo?pzProve():pzNy()),pzKr=b=>`${nf(b,b%1?2:0)} ${esc(pzP().val)}`,pzMnd=k=>fmt(from(k.slice(0,7)+'-01'),{month:'long'});
 // Når et abonnement ble betalt, til og med en dag: samme dag hver måned. Den 31. blir siste dag i korte måneder.
-function pzGanger(a,til){const L=[],[y,m,d]=a.pr[0][0].split('-').map(Number);for(let i=0;i<1200;i++){const j=a.h==='aar'?i*12:i,s=new Date(y,m+j,0).getDate(),k=key(+new Date(y,m-1+j,Math.min(d,s)));if(k>til||a.til&&k>a.til)break;L.push([k,a.pr.filter(p=>p[0]<=k).at(-1)[1]])}return L}
+// Byttes det mellom måned og år, telles det videre fra dagen byttet gjelder, og det som er betalt før, står.
+const pzHvorOfte=a=>a.pr.findLast(p=>p[2])?.[2]||a.h;
+function pzGanger(a,til){
+  const L=[],D=a.pr.map((p,i)=>i&&!p[2]?null:{fra:p[0],h:p[2]||a.h}).filter(Boolean);
+  D.forEach(({fra,h},n)=>{const[y,m,d]=fra.split('-').map(Number),slutt=D[n+1]?.fra;for(let i=0;i<1200;i++){const j=h==='aar'?i*12:i,s=new Date(y,m+j,0).getDate(),k=key(+new Date(y,m-1+j,Math.min(d,s)));if(k>til||a.til&&k>a.til||slutt&&k>=slutt)break;L.push([k,a.pr.findLast(p=>p[0]<=k)[1]])}});return L;
+}
 const pzNeste=a=>{const i=key(Date.now());return a.til?null:pzGanger(a,pluss(i,370)).find(x=>x[0]>i)||null};
 function pzAlt(til=key(Date.now())){const P=pzP();return[...P.kj.filter(x=>x.d<=til),...P.ab.flatMap(a=>pzGanger(a,til).map(([d,b])=>({id:a.id,d,n:a.n,p:a.p,t:'abo',b})))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
 const pzSum=L=>add(L.map(x=>x.b)),pzDag1=()=>key(dayAt(Math.max(0,age())));
@@ -105,7 +110,7 @@ function pzEndre(id){
 /* ---------- Abonnementene ---------- */
 function pzAbo(){
   const L=pzP().ab;if(!L.length)return pzAboNy();
-  $('dlg').innerHTML=`<div class="pzf"><h2>Subscriptions</h2><ul class="pzl">${[...L].sort((a,b)=>!!a.til-!!b.til||a.n.localeCompare(b.n)).map(a=>{const x=pzNeste(a);return`<li><button class="pzr" data-pza="${esc(a.id)}">${ico(a.n)}<div><b class="el">${esc(a.n)}${a.p?' '+esc(a.p):''}</b><small class="el">${a.til?`Stopped ${fmt(from(a.til),{...SH,year:'numeric'})}`:x?`Next ${fmt(from(x[0]),SH)}`:''}</small></div><strong>${pzKr(a.pr.at(-1)[1])} ${a.h==='aar'?'a year':'a month'}</strong>${ic('chevron-right')}</button></li>`}).join('')}</ul><div class="end"><button class="bt" data-do="close">Close</button><button class="bt bk" id="pzan">${ic('plus')}Add subscription</button></div></div>`;
+  $('dlg').innerHTML=`<div class="pzf"><h2>Subscriptions</h2><ul class="pzl">${[...L].sort((a,b)=>!!a.til-!!b.til||a.n.localeCompare(b.n)).map(a=>{const x=pzNeste(a);return`<li><button class="pzr" data-pza="${esc(a.id)}">${ico(a.n)}<div><b class="el">${esc(a.n)}${a.p?' '+esc(a.p):''}</b><small class="el">${a.til?`Stopped ${fmt(from(a.til),{...SH,year:'numeric'})}`:x?`Next ${fmt(from(x[0]),SH)}`:''}</small></div><strong>${pzKr(a.pr.at(-1)[1])} ${pzHvorOfte(a)==='aar'?'a year':'a month'}</strong>${ic('chevron-right')}</button></li>`}).join('')}</ul><div class="end"><button class="bt" data-do="close">Close</button><button class="bt bk" id="pzan">${ic('plus')}Add subscription</button></div></div>`;
   for(const b of $('dlg').querySelectorAll('[data-pza]'))b.onclick=()=>pzAboEndre(b.dataset.pza);$('pzan').onclick=pzAboNy;if(!$('dlg').open)$('dlg').showModal();
 }
 const pzHvor=h=>`<div class="vk pzty" role="group" aria-label="How often">${[['mnd','Every month'],['aar','Every year']].map(([k,t])=>`<button type="button" data-pzv="${k}" aria-pressed="${k===h}">${t}</button>`).join('')}</div>`;
@@ -116,14 +121,14 @@ function pzAboNy(){
   if(!$('dlg').open)$('dlg').showModal();
 }
 function pzAboEndre(id){
-  const a=pzP().ab.find(a=>a.id===id);if(!a)return;const i=key(Date.now()),pris=a.pr.at(-1)[1],neste=pzNeste(a)?.[0]||i;
-  $('dlg').innerHTML=`<form id="pzf" class="pzf" novalidate><h2>${esc(a.n)}</h2><div class="pz2"><label>Plan<input class="in" id="pzp" maxlength="40" autocomplete="off" value="${esc(a.p||'')}"></label><label>Price in ${esc(pzP().val)}<input class="in" id="pzb" inputmode="decimal" autocomplete="off" value="${pris}"></label></div><label id="pzfl" hidden>The new price counts from<input class="in" type="date" id="pzfra" min="2005-01-01" value="${neste}"></label>${pzHvor(a.h)}<div class="pzbn"><label>First paid<input class="in" type="date" id="pzdato" value="${a.pr[0][0]}" min="2005-01-01" required></label></div><p id="pze" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt red pzv1" id="pzs">Delete</button><button type="button" class="bt" id="pzst">${a.til?'Start again today':'Stop'}</button><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
-  const F=$('pzf'),gjor=(f,t)=>{if(venterPåFil())return;const P=pzSkriv(),før=structuredClone(P.ab);f(P);$('dlg').close();undone=()=>{store.penger.ab=før};pzLagre();say(t,true)};pzValg(F);$('pzb').oninput=()=>{const b=pzTall($('pzb').value);$('pzfl').hidden=b===null||b===pris};
+  const a=pzP().ab.find(a=>a.id===id);if(!a)return;const i=key(Date.now()),pris=a.pr.at(-1)[1],ofte=pzHvorOfte(a),videre=a.til&&!pzGanger({...a,til:undefined},i).some(x=>x[0]>a.til),neste=pzNeste(a)?.[0]||i;
+  $('dlg').innerHTML=`<form id="pzf" class="pzf" novalidate><h2>${esc(a.n)}</h2><div class="pz2"><label>Plan<input class="in" id="pzp" maxlength="40" autocomplete="off" value="${esc(a.p||'')}"></label><label>Price in ${esc(pzP().val)}<input class="in" id="pzb" inputmode="decimal" autocomplete="off" value="${pris}"></label></div><label id="pzfl" hidden>The change counts from<input class="in" type="date" id="pzfra" min="2005-01-01" value="${neste}"></label>${pzHvor(ofte)}<div class="pzbn"><label>First paid<input class="in" type="date" id="pzdato" value="${a.pr[0][0]}" min="2005-01-01" required></label></div><p id="pze" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt red pzv1" id="pzs">Delete</button><button type="button" class="bt" id="pzst">${a.til?videre?'Start again':'Start again today':'Stop'}</button><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
+  const F=$('pzf'),gjor=(f,t)=>{if(venterPåFil())return;const P=pzSkriv(),før=structuredClone(P.ab);f(P);$('dlg').close();undone=()=>{store.penger.ab=før};pzLagre();say(t,true)},fraVis=()=>{const b=pzTall($('pzb').value);$('pzfl').hidden=(b===null||b===pris)&&pzV()===ofte};pzValg(F,fraVis);$('pzb').oninput=fraVis;
   $('pzs').onclick=()=>gjor(P=>{P.ab=P.ab.filter(x=>x.id!==id)},`${a.n} and its payments are deleted.`);
-  // Starter det igjen, blir det et nytt abonnement, så månedene uten ikke fylles.
-  $('pzst').onclick=()=>a.til?gjor(P=>{P.ab.push({id:uid(),n:a.n,p:a.p,pr:[[i,pris]],h:a.h})},`${a.n} is started again.`):gjor(P=>{P.ab.find(x=>x.id===id).til=i},`${a.n} is stopped. What you have paid stays.`);
-  F.onsubmit=e=>{e.preventDefault();const b=pzTall($('pzb').value),d=$('pzdato').value,fra=$('pzfra').value;if(b===null)return pzFeil(pzPrisfeil,$('pzb'));if(!pzErDag(d)||a.til&&d>a.til)return pzFeil('Choose the day you first paid.',$('pzdato'));if(b!==pris&&!pzErDag(fra))return pzFeil('Choose the day the new price counts from.',$('pzfra'));const p=$('pzp').value.trim(),h=pzV();
-    gjor(P=>{const x=P.ab.find(x=>x.id===id);let pr=x.pr.map(y=>[...y]);if(d!==pr[0][0]){const g=pr.filter(y=>y[0]<=d).at(-1)||pr[0];pr=[[d,g[1]],...pr.filter(y=>y[0]>d&&y!==g)]}if(b!==pris)pr=fra<=pr[0][0]?[[pr[0][0],b]]:[...pr.filter(y=>y[0]<fra),[fra,b]];Object.assign(x,{p,h,pr})},`${a.n} is changed.`)};
+  // Er det betalte ikke ute, fortsetter det som før. Ellers blir det et nytt abonnement, så månedene uten ikke fylles.
+  $('pzst').onclick=()=>a.til?gjor(P=>{if(videre)delete P.ab.find(x=>x.id===id).til;else P.ab.push({id:uid(),n:a.n,p:a.p,pr:[[i,pris]],h:ofte})},`${a.n} is started again.`):gjor(P=>{P.ab.find(x=>x.id===id).til=i},`${a.n} is stopped. What you have paid stays.`);
+  F.onsubmit=e=>{e.preventDefault();const b=pzTall($('pzb').value),d=$('pzdato').value,fra=$('pzfra').value;if(b===null)return pzFeil(pzPrisfeil,$('pzb'));if(!pzErDag(d)||a.til&&d>a.til)return pzFeil('Choose the day you first paid.',$('pzdato'));const p=$('pzp').value.trim(),h=pzV(),nytt=b!==pris||h!==ofte;if(nytt&&!pzErDag(fra))return pzFeil('Choose the day the change counts from.',$('pzfra'));
+    gjor(P=>{const x=P.ab.find(x=>x.id===id);let pr=x.pr.map(y=>[...y]),h0=x.h;if(d!==pr[0][0]){const g=pr.findLast(y=>y[0]<=d)||pr[0];h0=pr.slice(0,pr.indexOf(g)+1).findLast(y=>y[2])?.[2]||h0;pr=[[d,g[1]],...pr.filter(y=>y[0]>d&&y!==g)]}if(nytt){const F=pr.filter(y=>y[0]<fra);if(F.length)pr=[...F,h===pzHvorOfte({h:h0,pr:F})?[fra,b]:[fra,b,h]];else{pr=[[pr[0][0],b]];h0=h}}Object.assign(x,{p,h:h0,pr})},`${a.n} is changed.`)};
   if(!$('dlg').open)$('dlg').showModal();
 }
 /* ---------- Forslag fra opptak: ingenting føres før du trykker Yes ---------- */
