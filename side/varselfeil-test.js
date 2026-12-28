@@ -16,6 +16,8 @@ const dg=a=>({a,h:Array(24).fill(0),ai:[]}),BARE={m:false,w:true},BEGGE={m:true,
   p.trykk=async id=>{await p.evaluate(id=>MAYAKALL('melding',id),id);await p.clock.runFor(400)};
   p.data=()=>p.i(async()=>{await save();return JSON.stringify(store)});return p};
  const K=[];
+ // Fire varsler venter mens et spill går. Etterpå kommer de ett om gangen.
+ K.push(async()=>{const p=await mk({varsel:{torn:BARE}});await p.min(2,'Alfa');await p.i(()=>{for(let i=0;i<4;i++)varsle('torn',{id:'torn-x-'+i,T:'Four '+i})});await p.min(2,'Alfa');const N=[];for(let i=0;i<110;i++){await p.clock.runFor(1e3);if(i%5===4)await p.send({k:'t',n:'explorer',p:'C:\\Windows\\explorer.exe',d:'',t:'',i:0});N.push((await p.win()).filter(t=>/Four/.test(t)).length)}const T=[1,2,3,4].map(n=>N.findIndex(x=>x>=n));ok('fire som ventet: ett om gangen, aldri to innen syv sekunder',N.at(-1)===4&&T.every((t,i)=>!i||t-T[i-1]>=7),T.join()+' '+N.at(-1))});
  // To beskjeder på likt, og hva et trykk åpner.
  K.push(async()=>{const p=await mk({varsel:{disk:BEGGE,utfordring:BEGGE}});await p.i(()=>{varsle('utfordring',{id:'utb1',T:'Your shares paid 5 coins',s:'From Alfa',k:['Show','utbvis']});varsle('disk',{id:'diskD:',T:'Disk D: is almost full',s:'9 GB left',k:['See your games','spillene']})});await p.clock.runFor(200);
   ok('to på likt: begge vises, én gang hver',(await p.win()).join('|')==='Your shares paid 5 coins. From Alfa|Disk D: is almost full. 9 GB left',await p.win());

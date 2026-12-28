@@ -39,6 +39,7 @@ await Promise.all([
   ok(`${navn}: fire timer er fire timer, i alt som lagres`,nær(r.v,239,.1)&&nær(r.h,239,.1)&&nær(r.t,239,.1)&&nær(r.f,239*60,3)&&nær(r.akt,240*60,120)&&nær(r.ly,240*60,300),r);ok(`${navn}: én økt`,d.sess.filter(s=>s.e>nu).length===1&&nær(d.sess.at(-1).m,239,.1),d.sess.at(-1));
   ok(`${navn}: ingen stykker går bakover`,Object.values(d.days).every(x=>[...Object.values(x.f||{}),...Object.values(x.akt||{})].every(L=>L.every((v,i)=>i%2===0||v>=L[i-1]))),r.K.map(k=>d.days[k].f));
   ok(`${navn}: dagen i dag er den samme overalt`,await p.e('dagNk(0)===key(Date.now())&&until(key(Date.now()))===0'),await p.e('[dagNk(0),key(Date.now()),until(key(Date.now()))]'));
+  ok(`${navn}: sonen er lagret, så loggene til Claude deles der midnatt var`,d.soner?.length===2&&d.soner[0].join()==='0,'+OSLO&&d.soner[1][1]===sone&&nær((d.soner[1][0]-nu)/MIN,før,1.1),d.soner);
   await p.sone(OSLO);await p.spill('Valheim',30);const h=tell(await p.les(),'2027-05-12','2027-05-13');ok(`${navn}: og hjem igjen`,nær(h.v,269,.1)&&nær(h.f,269*60,3)&&nær(h.akt,270*60,150),h);await p.ferdig();
 }),
 async()=>{ // Mandag kl. 06.00 kommer utbyttet og pengene fra Company, og kl. 06.01 kjøper Automatic. Etter en reise vestover er det søndag igjen, og så mandag én gang til.
