@@ -13,9 +13,9 @@ function pkDag(k){
 }
 // Blokkene som vises. Korte bytter tett på hverandre slås sammen til blokker på minst 20 minutter, med navnet på det det var mest av. En spilløkt er alltid sin egen, også når du var kort innom noe annet underveis.
 // En blokk er {n, a, b, s, e, L: byttene i rekkefølge, M: Map(program → minutter)}. Summene og det som er lagret, røres ikke.
-const PKBLOKK=1200,PKPAUSE=900,PKOKT=600,pkMest=M=>rank(M)[0][0],pkSum=L=>{const M=new Map;for(const x of L)M.set(x.n,(M.get(x.n)||0)+(x.b-x.a)/60);return M},pkHusk=new Map;
+const PKBLOKK=1200,PKPAUSE=900,PKOKT=600,pkMest=M=>rank(M)[0][0],pkSum=L=>{const M=new Map;for(const x of L)M.set(x.n,(M.get(x.n)||0)+(x.b-x.a)*(x.vekt??1)/60);return M},pkHusk=new Map;
 function pkBlokker(k){
-  const d=store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+(F[n]?.length||0)).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
+  const d=store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+':'+d.a[n]+':'+(F[n]?.length||0)+':'+F[n]?.at(-1)).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
   const g=pkDag(k).g,B=g?pkGrove(d,N):pkFine(k,F,N),R={B,g};if(pkHusk.size>60)pkHusk.clear();pkHusk.set(k,{id,R});return R;
 }
 // Vet vi bare minuttene per time, blir alt i timen utenom spill én blokk.
@@ -24,18 +24,29 @@ function pkGrove(d,N){
     let t=i*3600;for(const[n,m,M]of G.sort((x,y)=>y[1]-x[1])){const b=Math.min((i+1)*3600,t+m*60);if(b-t<60)break;B.push({n,a:t,b,g:true,i,m,M,L:[]});t=b}}return B;
 }
 function pkFine(k,F,N,minst=PKBLOKK){
-  const P=N.flatMap(n=>{const L=loggSlaaI(F[n]||[],30,10),U=[];for(let i=0;i<L.length;i+=2)U.push({n,a:L[i],b:L[i+1]});return U}).sort((x,y)=>x.a-y.a),spill=[];
+  // En komprimert rad kan dekke tid i et annet program. Fordel dagsmålingen
+  // på stykkene etter lengde, uten å endre start og slutt i loggen.
+  const P=N.flatMap(n=>{
+    const L=loggSlaaI(F[n]||[],1,10),U=[];let sum=0;
+    for(let i=0;i<L.length;i+=2){U.push({n,a:L[i],b:L[i+1]});sum+=L[i+1]-L[i]}
+    const m=store.days[k]?.a?.[n];
+    if(Number.isFinite(m)&&m>=0&&m*60<sum)for(const x of U)x.vekt=m*60/sum;
+    return U;
+  }).sort((x,y)=>x.a-y.a),spill=[];
   for(const x of P.filter(x=>catOf(x.n)==='Spill')){const f=spill.at(-1);if(f&&f.n===x.n&&x.a-f.b<PKOKT){f.b=Math.max(f.b,x.b);f.L.push(x)}else spill.push({n:x.n,a:x.a,b:x.b,L:[x]})}
   const S=spill.filter(x=>add(x.L.map(q=>q.b-q.a))>=PKMIN),K=[];let j=0,ny=true;
   for(const x of P){if(catOf(x.n)==='Spill')continue;while(j<S.length&&S[j].b<=x.a+1){j++;ny=true}if(S[j]&&x.a>=S[j].a-1){S[j].L.push(x);continue}
     const f=K.at(-1);if(ny||!f||x.a-f.at(-1).b>PKPAUSE)K.push([x]);else f.push(x);ny=false}
   const ut=S.map(x=>({...x,L:x.L.sort((p,q)=>p.a-q.a)}));for(const L of K)ut.push(...pkSlaa(L,minst));const m=+from(k);
-  return ut.filter(x=>add(x.L.map(q=>q.b-q.a))>=PKMIN).sort((x,y)=>x.a-y.a).map(x=>{const a=pkVegg(k,x.a);return{...x,a,b:Math.max(a+60,pkVegg(k,x.b)),s:m+x.a*1e3,e:m+x.b*1e3,M:pkSum(x.L),L:x.L.map(q=>({n:q.n,s:m+q.a*1e3,e:m+q.b*1e3}))}});
+  return ut.filter(x=>add(x.L.map(q=>q.b-q.a))>=PKMIN).sort((x,y)=>x.a-y.a).map(x=>{const a=pkVegg(k,x.a),M=pkSum(x.L),sum=add([...M.values()]),maks=(x.b-x.a)/60;
+    const andel=sum>maks?maks/sum:1;
+    if(andel<1)for(const [n,v]of M)M.set(n,v*andel);
+    return{...x,anslag:andel<1||x.L.some(q=>q.vekt!==undefined),a,b:Math.max(a+60,pkVegg(k,x.b)),s:m+x.a*1e3,e:m+x.b*1e3,M,L:x.L.map(q=>({n:q.n,vekt:(q.vekt??1)*andel,s:m+q.a*1e3,e:m+q.b*1e3}))}});
 }
 // Den korteste blokka går inn i naboen til alle er lange nok: helst en med samme navn, ellers den korteste av dem.
 function pkSlaa(P,minst){
   const G=[],sett=x=>{x.n=pkMest(pkSum(x.L));return x},inn=i=>{G[i]=sett({a:G[i].a,b:Math.max(G[i].b,G[i+1].b),L:[...G[i].L,...G[i+1].L]});G.splice(i+1,1)},lik=()=>{for(let i=0;i<G.length-1;)if(G[i].n===G[i+1].n)inn(i);else i++};
-  for(const x of P){const f=G.at(-1);if(f&&(f.n===x.n&&f.L.length<2||f.b-f.a<120)){f.L.push(x);f.b=x.b;sett(f)}else G.push({n:x.n,a:x.a,b:x.b,L:[x]})}lik();
+  for(const x of P){const f=G.at(-1);if(f&&(f.n===x.n&&f.L.length<2||f.b-f.a<120)){f.L.push(x);f.b=Math.max(f.b,x.b);sett(f)}else G.push({n:x.n,a:x.a,b:x.b,L:[x]})}lik();
   for(;G.length>1;){let i=0;for(let q=1;q<G.length;q++)if(G[q].b-G[q].a<G[i].b-G[i].a)i=q;if(G[i].b-G[i].a>=minst)break;const f=G[i-1],e=G[i+1];inn(!f?i:!e?i-1:f.n===G[i].n?i-1:e.n===G[i].n?i:f.b-f.a<=e.b-e.a?i-1:i)}
   lik();return G;
 }
@@ -53,7 +64,7 @@ function pkHel(k,b){
 }
 function pkOkt(k,b){if(b.g||catOf(b.n)!=='Spill')return null;const{s:a,e}=pkHel(k,b);return store.sess.filter(x=>x.n===b.n&&x.s<e&&x.e>a).sort((x,y)=>Math.min(y.e,e)-Math.max(y.s,a)-Math.min(x.e,e)+Math.max(x.s,a))[0]||null}
 // Alle byttene i blokka, på sekundet. For dagene med bare timer: hvor mye hvert program tok.
-const pkBytter=b=>`<ol class="pkby" tabindex="0" aria-label="What you switched between">${b.g?rank(b.M).map(([n,m])=>`<li><time></time>${ico(n)}<span class="el">${esc(vis(n))}</span><em>${dur(m)}</em></li>`).join(''):b.L.map(x=>`<li><time>${pkT(x.s)}</time>${ico(x.n)}<span class="el">${esc(vis(x.n))}</span><em>${pkLengde((x.e-x.s)/1e3)}</em></li>`).join('')}</ol>`;
+const pkBytter=b=>`<ol class="pkby" tabindex="0" aria-label="What you switched between">${b.g||b.anslag?rank(b.M).map(([n,m])=>`<li><time></time>${ico(n)}<span class="el">${esc(vis(n))}</span><em>${dur(m)}</em></li>`).join(''):b.L.map(x=>`<li><time>${pkT(x.s)}</time>${ico(x.n)}<span class="el">${esc(vis(x.n))}</span><em>${pkLengde((x.e-x.s)/1e3)}</em></li>`).join('')}</ol>`;
 function pkBoks(k,b,B,kol,topp,ant){
   const H=pkHel(k,b),fl2=b.M.size>1,L=B.filter(x=>x!==b&&x.n!==b.n),før=b.g?null:L.findLast(x=>x.b<=b.a+60&&b.a-x.b<=1800),et=b.g?null:L.find(x=>x.a>=b.b-60&&x.a-b.b<=1800),rad=(t,v)=>`<dt>${t}</dt><dd>${v}</dd>`,p=x=>`${ico(x.n)}<span class="el">${esc(vis(x.n))}</span>`,sp=catOf(b.n)==='Spill',o=pkOkt(k,b),en='a:'+b.n===pkF;
   return`<div class="pkx ${kol>=ant/2?'vn':''}" style="--k:${kol};--t:${Math.round(topp)}px" role="dialog" aria-label="${esc(vis(b.n))}"><div class="pkh">${ico(b.n)}<div><b class="el">${fl2&&!sp?'Mostly ':''}${tilProg(b.n)}</b><span class="m">${pkDagN(k)}</span></div><button class="bt ikon" data-do="pklukk" aria-label="Close" title="Close">${ic('x')}</button></div>
