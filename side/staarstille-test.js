@@ -2,8 +2,8 @@
 // Bruker oppsettet i compare-test.js, med egne prøver.
 const fs=require('fs'),cmp=fs.readFileSync(__dirname+'/compare-test.js','utf8'),i=cmp.indexOf('await Promise.all([\nasync')+20,j=cmp.lastIndexOf('\n].map(f=>f()');
 const prover=()=>[
-async()=>{ // Cards og Table nederst på Time and stats, også når siden blir kortere
-  const N=Array.from({length:14},(_,i)=>'Spill'+i),p=await Q(data(fyll(20,k=>Object.fromEntries(N.map((n,i)=>[n,60-i+k%3]))),{apps:sp(...N)}));await tid(p);
+async()=>{ // Cards og Table under Your graphs, også når siden blir kortere
+  const N=Array.from({length:14},(_,i)=>'Spill'+i),p=await Q(data(fyll(20,k=>Object.fromEntries(N.map((n,i)=>[n,60-i+k%3]))),{apps:sp(...N)}));await p.gå('graf');
   const k=x=>'[data-do=gsvis][data-id='+x+']',y=()=>p.evaluate(()=>Math.round(document.querySelector('[data-do=gsvis]').getBoundingClientRect().top)),luft=()=>p.evaluate(()=>parseFloat(document.getElementById('view').style.paddingBottom)||0);
   await p.locator(k('kort')).scrollIntoViewIfNeeded();await p.evaluate(()=>document.querySelector('[data-do=gsvis]').scrollIntoView({block:'start'}));await p.clock.runFor(100);const Y=[await y()];for(const x of['tabell','kort','tabell']){await trykk(p,k(x));Y.push(await y())}
   ok('Cards og Table flytter seg ikke',Math.max(...Y)-Math.min(...Y)<=1,Y);
