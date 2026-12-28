@@ -41,7 +41,11 @@ function koPek(id){
 function lengdeSkjema(n){
   const x=medNavn(n),L=lengdeFor(x);
   $('dlg').innerHTML=`<form id="lf"><h2>How long is ${esc(x.n)}?</h2><p class="m">${x.min>=1?`You have played ${timerT(x.min)}. `:''}A rough guess is fine.</p><label>Hours in total<input class="in" id="lt" inputmode="numeric" maxlength="6" autocomplete="off" value="${L||''}"></label><p class="fm" id="lfe" role="alert" hidden></p><div class="end">${L?'<button type="button" class="bt red" id="lx">Remove the length</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
-  const sett=v=>{const gml=store.lengde;store.lengde={...utenNavn(store.lengde,x),...(v?{[fastNavn(x)]:v}:{})};undone=()=>store.lengde=gml;save();$('dlg').close();draw();say(v?`${x.n} is about ${nf(v)} h.`:`Removed the length of ${x.n}.`,true)};
+  const sett=v=>{const gml=store.lengde;store.lengde={...utenNavn(store.lengde,x),...(v?{[fastNavn(x)]:v}:{})};undone=()=>{
+    const L=utenNavn(store.lengde,x);
+    for(const k of navnene(x))if(Object.hasOwn(gml||{},k))L[k]=gml[k];
+    store.lengde=Object.keys(L).length?L:gml&&{}
+  };save();$('dlg').close();draw();say(v?`${x.n} is about ${nf(v)} h.`:`Removed the length of ${x.n}.`,true)};
   if(L)$('lx').onclick=()=>sett(0);$('lf').onsubmit=e=>{e.preventDefault();const v=Math.round(+$('lt').value.trim().replace(/\s*h(ours?)?$/i,'').replace(',','.'));if(!(v>0&&v<1e5)){$('lfe').hidden=false;$('lfe').textContent='Write the hours as a number, like 45.';return $('lt').focus()}sett(v)};
   if(!$('dlg').open)$('dlg').showModal();$('lt').focus();$('lt').select();
 }
@@ -69,18 +73,18 @@ function venterLenge(K){
 function koFlytt(n,q){const rom=koRom(q),k=koer().find(k=>k.id===q)?.n||'your queue';koGjor(()=>{koSett(n,{q,l:!rom});return n},rom?`${medNavn(n).n} is in ${k} now.`:`${k} is full, so ${medNavn(n).n} is in Later.`)}
 function nyKo(n){
   const alt=!!store.koer;$('dlg').innerHTML=`<form id="nk"><h2>New queue</h2><p class="m">${esc(medNavn(n).n)} moves to the new queue.</p><label>Name<input class="in" id="nkn" required maxlength="30" autocomplete="off" placeholder="Weekends"></label>${alt?'':'<label>Name of the queue you have<input class="in" id="nkg" required maxlength="30" autocomplete="off" placeholder="Weekdays"></label>'}<div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Make the queue</button></div></form>`;
-  $('nk').onsubmit=e=>{e.preventDefault();const a=$('nkn').value.trim(),b=alt?'':$('nkg').value.trim();if(!a||!alt&&!b)return;const id=uid(),u=koHusk();store.koer=[...(store.koer||[{id:'',n:b}]),{id,n:a}];$('dlg').close();koFlytt(n,id);undone=u};
+  $('nk').onsubmit=e=>{e.preventDefault();const a=$('nkn').value.trim(),b=alt?'':$('nkg').value.trim();if(!a||!alt&&!b)return;const id=uid(),u=koHusk(id);store.koer=[...(store.koer||[{id:'',n:b}]),{id,n:a}];$('dlg').close();koFlytt(n,id);u.etter();undone=u};
   $('dlg').showModal();$('nkn').focus();
 }
 function koNavn(id){
   const k=store.koer?.find(k=>k.id===id);if(!k)return;const ut=!!id;
   $('dlg').innerHTML=`<form id="nk"><h2>${esc(k.n)}</h2><label>Name<input class="in" id="nkn" required maxlength="30" autocomplete="off" value="${esc(k.n)}"></label>${ut?`<p class="m">If you remove this queue, its games move to Later.</p>`:''}<div class="end">${ut?'<button type="button" class="bt red" id="nkx">Remove the queue</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
-  if(ut)$('nkx').onclick=()=>{const u=koHusk(),G=(store.ko||[]).filter(n=>koQ(n)===id);for(const n of G)Object.assign(koInfoFor(n),{q:'',l:1});store.koer=store.koer.length>2?store.koer.filter(x=>x!==k):undefined;undone=u;$('dlg').close();koLagre();say(`${k.n} is gone.${G.length?' Its games are in Later.':''}`,true)};
+  if(ut)$('nkx').onclick=()=>{const u=koHusk(id),G=(store.ko||[]).filter(n=>koQ(n)===id);for(const n of G)Object.assign(koInfoFor(n),{q:'',l:1});store.koer=store.koer.length>2?store.koer.filter(x=>x!==k):undefined;undone=u;$('dlg').close();koLagre();u.etter();say(`${k.n} is gone.${G.length?' Its games are in Later.':''}`,true)};
   $('nk').onsubmit=e=>{e.preventDefault();const a=$('nkn').value.trim();if(!a)return;k.n=a;$('dlg').close();koLagre()};$('dlg').showModal();$('nkn').focus();$('nkn').select();
 }
 const iAlltid=x=>(store.alltid||[]).findIndex(n=>navnene(x).includes(likt(n)));
 function alltidInn(x){const u=koHusk(),i=iKo(x);if(iAlltid(x)>=0)return;store.alltid=[...(store.alltid||[]),vis(x.m||x.n)];if(i>=0)store.ko=store.ko.filter((_,j)=>j!==i);undone=u;koLagre();say(`${x.n} is in Always playing${i>=0?', and out of your queue':', under Up next'}.`,true)}
-function alltidUt(x){const A=store.alltid,i=iAlltid(x);if(i<0)return;store.alltid=A.filter((_,j)=>j!==i);undone=()=>store.alltid=A;save();draw();say(`${x.n} is out of Always playing.`,true)}
+function alltidUt(x){const A=store.alltid,i=iAlltid(x);if(i<0)return;store.alltid=A.filter((_,j)=>j!==i);undone=()=>{if(iAlltid(x)<0&&iKo(x)<0)(store.alltid||=[]).splice(i,0,A[i])};save();draw();say(`${x.n} is out of Always playing.`,true)}
 function alltidFelt(B,SK){
   const L=(store.alltid||[]).map(n=>medNavn(n,B)).filter(x=>!navnene(x).some(n=>SK.has(n)));for(const x of L)VIST.set(x.id,x);
   return L.length?`<section>${hdr('Always playing')}<div class="lg3 fire">${L.map(x=>`<article class="spk" data-alltid data-spill="${esc(x.id)}">${spillPynt(x)}<div><div><b class="el" title="${esc(x.n)}">${tilSpill(sideFor(x),esc(x.n))}</b><span class="m el">${x.min>=1?timerT(x.min):'No time yet'}</span></div>${spillKnapp(x)}</div></article>`).join('')}</div></section>`:'';
