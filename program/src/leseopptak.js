@@ -10,7 +10,20 @@ module.exports=d=>{
   // Et antivirus kan holde på filen et øyeblikk, så det prøves noen ganger. Skrives helt ut på disken før den gamle byttes, så strømbrudd ikke gir en tom fil.
   const LAAST=['EBUSY','EPERM','EACCES'],iro=gjor=>{for(let i=0;;i++)try{return gjor()}catch(e){if(i>4||!LAAST.includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
   const les=f=>{try{return JSON.parse(iro(()=>fs.readFileSync(f,'utf8')))}catch{return null}},skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});const h=fs.openSync(f+'.tmp','w');try{fs.writeSync(h,JSON.stringify(o));fs.fsyncSync(h)}finally{fs.closeSync(h)}iro(()=>fs.renameSync(f+'.tmp',f))};
-  const funn=()=>{if(cache)return cache;cache=new Map;let N=[];try{N=fs.readdirSync(FUNN)}catch{}for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n),o=m&&les(path.join(FUNN,n));if(o&&Array.isArray(o.e))cache.set(m[1],o)}return cache};
+  // En låst fil er ikke en tom fil. Bare en fullført runde kan gjenbrukes.
+  let skadet=new Set;
+  const funn=()=>{
+    if(cache)return cache;
+    const M=new Map,U=new Set;let N;
+    try{N=iro(()=>fs.readdirSync(FUNN))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
+    for(const n of N){
+      const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;
+      const t=iro(()=>fs.readFileSync(path.join(FUNN,n),'utf8'));
+      let o;try{o=JSON.parse(t)}catch{}
+      if(Array.isArray(o?.e)&&typeof o.n==='string')M.set(m[1],o);else U.add(m[1])
+    }
+    skadet=U;cache=M;return M
+  };
   // Er et klipp en del av en økt som også er tatt opp, står alt i økten.
   const dekket=(x,A)=>x.type==='klipp'&&A.some(o=>o.type==='okt'&&o.n===x.n&&o.s<=x.s+1e3&&o.s+o.l*1e3>=x.s+x.l*1e3-1e3);
   const ugjort=()=>{if(!paa)return[];let L;try{L=opptak.liste()}catch{return[]}const A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
@@ -75,9 +88,15 @@ module.exports=d=>{
   const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler()});
   // Tom tekst er alle spill. Finnes opptaket fortsatt, blir det stående et tomt funn, så det ikke leses på nytt og tallene kommer tilbake.
   const slettTall=t=>{const N=t?JSON.parse(t).map(n=>String(n).toLowerCase()):null,G=o=>[o.n,O.finnSpill(o.n)?.navn].filter(Boolean).map(n=>n.toLowerCase()),med=o=>!N||G(o).some(n=>N.includes(n)),borte=new Set;
-    for(const x of opptak.liste())if(O.finnSpill(x.n)&&med(x)&&!funn().has(x.id))funn().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
+    // Les også nøklene og opptakslisten før første endring. Uten spillnavn kan
+    // en skadet fil bare knyttes til en bestemt sletting via videoen.
+    const M=funn(),L=opptak.liste();hentNokler();
+    if(!N)for(const id of skadet)if(!M.has(id)&&!L.some(x=>x.id===id)){
+      fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)
+    }
+    for(const x of L)if(O.finnSpill(x.n)&&med(x)&&!funn().has(x.id))funn().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
     for(const[id,o]of[...funn()])if(med(o)){fs.rmSync(fil(id,1),{force:true});for(const n of G(o))borte.add(n);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}
-      if(opptak.liste().some(x=>x.id===id)){const T={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),T);funn().set(id,T)}else{fs.rmSync(fil(id),{force:true});funn().delete(id)}}
+      if(L.some(x=>x.id===id)){const T={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),T);funn().set(id,T)}else{fs.rmSync(fil(id),{force:true});funn().delete(id)}}
     nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();d.endret?.();return true};
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
