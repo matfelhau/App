@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:55:20Z",
+ "updated": "2026-12-28T23:55:24Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.142.0 is out",
-   "updated": "2026-12-28T23:55:19Z",
+   "status": "working",
+   "doing": "Adding the new animations to the next version",
+   "updated": "2026-12-28T23:55:23Z",
    "log": [
+    [
+     "idle",
+     "0.142.0 is out",
+     "2026-12-28T23:55:19Z"
+    ],
     [
      "working",
      "Checking song starts in Spotify before 0.142.0 goes out",
@@ -53,11 +58,6 @@
      "working",
      "Testing Spotify in the background with Play playlist",
      "2026-12-28T21:53:10Z"
-    ],
-    [
-     "working",
-     "Packing 0.139.0 with calmer pages and Torn reminders",
-     "2026-12-28T21:33:43Z"
     ]
    ]
   },
