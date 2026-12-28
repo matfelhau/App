@@ -6,7 +6,7 @@ module.exports=d=>{
   const STED={claude:{p:'claude',g:12000,u:(t)=>'claude://claude.ai/new?q='+t},kode:{p:'claude-cli',g:4800,u:(t,m)=>`claude-cli://open?cwd=${m}&q=${t}`},codex:{p:'codex',g:12000,u:(t,m)=>`codex://threads/new?path=${m}&prompt=${t}`}};
   const har=k=>{try{return!!navn(STED[k].p+'://')}catch{return false}};
   // Hvor teksten kan åpnes. Claude Code kan også startes i et vindu, uten lenken.
-  const mulig=()=>JSON.stringify({claude:har('claude'),kode:har('kode')||!!d.finnProgram('claude'),codex:har('codex')});
+  const mulig=()=>JSON.stringify({claude:har('claude'),kode:har('kode')||!!d.finnProgram('claude'),codex:har('codex'),kodex:!!d.finnProgram('codex'),koden:!!d.finnProgram('claude')});
   // Mappen velges i vinduet til Windows, og huskes her. Siden kan aldri finne på en mappe selv.
   const M=new Map;const mappe=async()=>{const f=await velg();if(!f)return'';const id=crypto.randomBytes(8).toString('hex');M.clear();M.set(id,f);let n=0;try{await P.mkdir(f,{recursive:true});n=(await P.readdir(f)).filter(x=>!/^(desktop\.ini|thumbs\.db|\.ds_store)$/i.test(x)).length}catch{return''}return JSON.stringify({id,sti:f,n})};
   // Lenken er teksten gjort om med encodeURIComponent, gitt til Windows utenfor kommandoen. Bare de tre adressene over kan åpnes.
@@ -29,5 +29,5 @@ module.exports=d=>{
     let ny;if(k==='c')ny=tekst?tekst+'\n':'';else if(tekst){const b=`${START}\n${tekst}\n${SLUTT}`;ny=D.naa===null?(D.for&&D.for+'\n\n')+b+'\n':D.for+b+D.etter}else ny=D.for.replace(/\n\n$/,'')+D.etter.replace(/^\r?\n/,'');
     if(k==='x'&&tekst&&Buffer.byteLength(ny)>32768)return'stor';await P.mkdir(path.dirname(f),{recursive:true});try{f=await P.realpath(f)}catch{}if(gml!==null){await P.writeFile(f+'.before-maya',gml);if(await les(f)!==gml)return'byttet'}
     if(!ny)await P.rm(f,{force:true});else await trygt(f,ny);const S=skrevet();if(tekst)S[k]=hash(tekst);else delete S[k];await trygt(SKREV,JSON.stringify(S));return'ok'};
-  return{LES:{'prosjektmulig:':mulig,'prosjektmappe:':mappe,'regler:':regler},SKRIV:{'prosjekt:':start,'kopier:':kopi,'regler:':settRegler}};
+  return{mappe:id=>M.get(id)||'',LES:{'prosjektmulig:':mulig,'prosjektmappe:':mappe,'regler:':regler},SKRIV:{'prosjekt:':start,'kopier:':kopi,'regler:':settRegler}};
 };
