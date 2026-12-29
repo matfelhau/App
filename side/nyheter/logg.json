@@ -1,12 +1,12 @@
 [
  {
   "v": "0.145.0",
-  "d": "2026-12-29T02:21Z",
+  "d": "2026-12-29T02:27Z",
   "n": [
    "Copy the songs in a Spotify playlist and paste them into a playlist in MAYA with Ctrl + V",
    "Songs you add to a playlist get their cover, even before you play them",
    "Genshin dailies are now ticked off from your recordings, even when the page is only open for a moment",
-   "The song panel follows what you are playing, and the song and artist names open their pages",
+   "The song panel follows what you are playing and can show the lyrics, and the song and artist names open their pages",
    "The page for an AI session shows the agents that are working first, and the finished ones on one line per day",
    "Call Maya: a phone next to the bell opens your project on claude.ai. Add the link in Settings, AI",
    "Tables in AI chats and issues are easier to read",
@@ -14,6 +14,7 @@
   ],
   "r": [
    "The numbers on Overview no longer blink when you switch between Today, Week and Month",
+   "Songs start faster when you change your mind and press another one",
    "Release dates come from Steam, so Fable is back on 23 February 2027",
    "Songs with a similar artist name no longer play by mistake",
    "Old answers from yesterday no longer show as Your turn on the AI board",
