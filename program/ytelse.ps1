@@ -1,5 +1,6 @@
 # Maaler ytelsen paa ekte Windows. -Del app: ferdig installert app. -Del skript: hva hver del av maaleskriptet koster.
-param([string]$Del='app',[int]$Sekunder=120)
+# -Minutter: lar appen stå så lenge til slutt, og leser minnet hvert tiende minutt.
+param([string]$Del='app',[int]$Sekunder=120,[int]$Minutter=0)
 $ErrorActionPreference='Stop'
 function Vis($navn,$verdi){ $j=($verdi | ConvertTo-Json -Compress -Depth 5); Write-Host "::notice title=$navn::$j" }
 $wmi=[int](Get-CimInstance Win32_Service -Filter "Name='Winmgmt'").ProcessId
@@ -51,7 +52,7 @@ function Bruk($navn){ $app=@(Get-Process 'Alt mulig' | ForEach-Object Id); $ps=@
   Vis $navn ([ordered]@{app_pst=[math]::Round(100*($a2-$a)/$e,2);skript_pst=[math]::Round(100*($s2-$s)/$e,2);wmi_pst=[math]::Round(100*($w2-$w)/$e,2);topp_sekund_pst=[math]::Round($topp[-1],1);p95_sekund_pst=[math]::Round($topp[[int]($topp.Count*.95)-1],1);skript_antall=$ps.Count;kjerner=$kjerner;minne_MB=(Minne)}) }
 # Et liksom-spill foran alt annet, og en liksom-Spotify som bytter sang hvert halve minutt.
 function Program($navn,$tekst,$foran){ Add-Type -IgnoreWarnings -OutputAssembly "$PWD\$navn.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition ('using System.Windows.Forms; public class P'+$navn+' { [System.STAThread] public static void Main(){ Form f=new Form(); int n=0; f.Text="'+$tekst+' 0"; f.TopMost='+$foran+'; Timer t=new Timer(); t.Interval=30000; t.Tick+=delegate{ n++; f.Text="'+$tekst+' "+n; }; if("'+$navn+'"=="Spotify") t.Start(); f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }') }
-Program 'cs2' 'Spill' 'true'; Program 'Spotify' 'Artist - Song' 'false'
+Program 'valheim' 'Spill' 'true'; Program 'Spotify' 'Artist - Song' 'false'
 function Lukk { (Get-Process 'Alt mulig' | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1).CloseMainWindow() | Out-Null; Start-Sleep 20 }
 Start-Sleep 30; Bruk 'Vindu aapent, lite data'
 foreach($musikk in '','ja'){
@@ -60,5 +61,9 @@ foreach($musikk in '','ja'){
   do{ Start-Sleep -Milliseconds 20; $h=Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } }until($h -or $k.Elapsed.TotalSeconds -gt 60)
   if(-not $musikk){ Vis 'Oppstart ms, tre aar' ([int]$k.ElapsedMilliseconds) }; Start-Sleep 30
   if(-not $musikk){ Bruk 'Vindu aapent, tre aar' }; Lukk; if(-not $musikk){ Bruk 'Vindu lukket, tre aar' }
-  $spill=Start-Process "$PWD\cs2.exe" -PassThru; Start-Sleep 20; Bruk ('Spill foran, tre aar'+$(if($musikk){', med sanger'}else{''})); Stop-Process $spill; if($musikk){ Stop-Process $sp } }
+  $spill=Start-Process "$PWD\valheim.exe" -PassThru; Start-Sleep 20; Bruk ('Spill foran, tre aar'+$(if($musikk){', med sanger'}else{''})); Stop-Process $spill; if($musikk){ Stop-Process $sp } }
 Stopp; Start-Sleep 15; $w=WmiTid; Start-Sleep 60; Vis 'WMI uten appen' ([math]::Round(100*((WmiTid)-$w)/60,2))
+# Minnet over tid, med tre år, sanger og vinduet åpent. Spillet er foran i annethvert tidsrom.
+if($Minutter){ node ytelse-data.js "$D\app\data.json" ja; $sp=Start-Process "$PWD\Spotify.exe" -PassThru; $null=Start-Process $exe -PassThru; Start-Sleep 60; $rad=@(Minne)
+  for($i=10;$i -le $Minutter;$i+=10){ $spill=$null; if($i%20 -eq 0){ $spill=Start-Process "$PWD\valheim.exe" -PassThru }; Start-Sleep 600; $rad+=(Minne); if($spill){ Stop-Process $spill } }
+  Vis 'Minne over tid, hvert tiende minutt' $rad; Stop-Process $sp }

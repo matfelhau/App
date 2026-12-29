@@ -138,7 +138,9 @@ function msForste(P,f){
 const msFaner=N=>`<nav class="fnr pcfn mqn2" aria-label="Pages in Music">${N.map(k=>`<button data-do="msfane" data-id="${k}" aria-pressed="${muFane===k}">${MUFANER[k]}</button>`).join('')}</nav>`;
 const msValg=()=>`<button class="bt" data-do="msinnst">${ic('settings')}Settings</button>`;
 // Undersidene som har noe å vise. Uten avspillinger er det bare listene.
-const msSider=(P=msAlle())=>P.length?Object.keys(MUFANER).filter(k=>k!=='musjang'||P.some(x=>sjFor(x.ar).length)):store.lister?.length?['mulister']:[];
+// Menyen spør om sidene flere ganger per tegning, så artistene i en liste over avspillinger samles én gang.
+const msArH=new WeakMap,msArNokler=P=>{let A=msArH.get(P);if(!A)msArH.set(P,A=[...new Set(P.map(x=>x.ar))]);return A};
+const msSider=(P=msAlle())=>P.length?Object.keys(MUFANER).filter(k=>k!=='musjang'||msArNokler(P).some(a=>sjFor(a).length)):store.lister?.length?['mulister']:[];
 function musikkside(){
   const q=muAdr(),l=lstHer();if(l)return listeside(l);if(q.a)return q.hva==='album'?albumside(q.a,q.n):q.hva==='song'?sangside(q.a,q.n):artistside(q.a);const P=msAlle(),nå=key(Date.now()),idag=P.filter(x=>x.k===nå),f=P[0]?.k;
   const under=idag.length?`${msTid(add(idag.map(x=>x.m)))} today, ${fl(idag.filter(x=>x.m>=MSFULL).length,'song')}`:'No music today yet';
