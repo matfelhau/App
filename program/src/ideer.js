@@ -4,7 +4,7 @@
 // Er .maya eller en mappe i den en snarvei til et annet sted, røres ingenting.
 module.exports=d=>{
   const{fs,path}=d,P=fs.promises,MAPPER=['ideas','images','answers','status'],ID=/^(?!(?:con|prn|aux|nul|com\d|lpt\d)$)[a-z\d][a-z\d_-]{0,63}$/i,FRA=/^(?:[cx][0-9a-f]{12}|[0-9a-f]{16})$/;
-  const SVAR=['yes','no','change','a','b','both'],STEG=['planned','building','testing','done'],STR=['small','medium','large'],MAKS=500,FILMAKS=65536,BILDEMAKS=8e6;
+  const SVAR=['yes','no','change','a','b','both','later'],STEG=['planned','building','testing','done'],STR=['small','medium','large'],MAKS=500,FILMAKS=65536,BILDEMAKS=8e6;
   const ren=(x,n)=>typeof x==='string'?x.replace(/\r\n?/g,'\n').replace(/[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'').trim().slice(0,n).toWellFormed():'',linje=(x,n)=>ren(x,n).replace(/\s+/g,' '),av=(x,L)=>{const v=String(x??'').trim().toLowerCase();return L.includes(v)?v:''};
   const lstat=f=>P.lstat(f).catch(e=>{if(e.code==='ENOENT'||e.code==='ENOTDIR')return null;throw e});
   const rot=async fra=>{if(!FRA.test(fra))throw Error('EINVAL: project');const m=await d.mappeTil(fra);return m&&d.erMappe(m)?m:''};
@@ -20,7 +20,7 @@ module.exports=d=>{
   // Et svar «Change» gjelder bare den versjonen det ble gitt på. Kommer idéen i ny versjon, venter den på svar igjen, og den gamle kommentaren følger med.
   const les=async(m,bare)=>{const[I,S]=[await alle(m,'ideas'),await alle(m,'answers')],T=bare?new Map:await alle(m,'status'),B=new Map;if(!bare)for(const f of(await filer(m,'images',BI))[1]){const[,i,b]=BI.exec(f);if(ID.test(i))B.set(i,[...new Set([...(B.get(i)||[]),b.toLowerCase()])].sort())}
     const ut=[];let feil=0;for(const[id,{o,t}]of I){const n=linje(o.title,120);if(!n){feil++;continue}const nr=Number.isInteger(o.version)&&o.version>0?o.version:1,s=svaret(S.get(id)),nytt=s?.v==='change'&&nr>s.n,c=o.choices&&typeof o.choices==='object'?o.choices:{},A=linje(c.A??c.a,160),Bv=linje(c.B??c.b,160),st=T.get(id),steg=av(st?.o.status,STEG);
-      ut.push({id,n,b:ren(o.text,4000),str:av(o.size,STR),anb:ren(o.recommendation,600),v:A&&Bv?[A,Bv]:null,B:B.get(id)||[],nr,t:Date.parse(o.created)||t,s:nytt?null:s,gml:nytt?s.k:'',st:steg?{v:steg,k:linje(st.o.note,200)}:null})}
+      ut.push({id,n,b:ren(o.text,4000),a:linje(o.area,40),str:av(o.size,STR),anb:ren(o.recommendation,600),v:A&&Bv?[A,Bv]:null,B:B.get(id)||[],nr,t:Date.parse(o.created)||t,s:nytt?null:s,gml:nytt?s.k:'',st:steg?{v:steg,k:linje(st.o.note,200)}:null})}
     return{L:ut.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1)),feil}};
   const liste=async fra=>{if(d.spiller())throw Error('EBUSY');const m=await rot(fra);if(!m)return'{"st":"flyttet"}';try{return JSON.stringify({st:'ok',...await les(m)})}catch(e){if(/^EPERM: link/.test(e.message))return'{"st":"lenke"}';throw e}};
   // Hvor mange som venter på svar i hvert prosjekt. Et prosjekt som ikke kan leses, er 0.
