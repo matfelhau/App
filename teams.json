@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:50:44Z",
+ "updated": "2026-12-29T22:51:39Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Musikklinjen virker mens du spiller. Venter på ja fra Test",
-   "updated": "2026-12-29T22:34:18Z",
+   "doing": "The music line now works while you play, waiting for the next version",
+   "updated": "2026-12-29T22:51:35Z",
+   "version": "0.170.0",
    "log": [
+    [
+     "waiting",
+     "Musikklinjen virker mens du spiller. Venter på ja fra Test",
+     "2026-12-29T22:34:18Z"
+    ],
     [
      "working",
      "The music line now works while you play, testing it on Windows",
@@ -112,11 +118,6 @@
      "working",
      "Bygger den nye menyen på Home, Shortcuts, bunnlinjen og ni milepæler",
      "2026-12-29T15:48:19Z"
-    ],
-    [
-     "working",
-     "Building the faster version on Windows",
-     "2026-12-29T14:51:29Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -185,11 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "New Codex chats: one choice left, on or off from the start",
-   "updated": "2026-12-29T22:28:37Z",
-   "you": "2026-12-29T22:28:37Z",
+   "status": "idle",
+   "doing": "New Codex chats are chosen and being tested",
+   "updated": "2026-12-29T22:51:35Z",
    "log": [
+    [
+     "waiting",
+     "New Codex chats: one choice left, on or off from the start",
+     "2026-12-29T22:28:37Z"
+    ],
     [
      "waiting",
      "The sketch of new Codex chats is ready to choose from",
@@ -234,14 +239,9 @@
      "waiting",
      "The new Ideas page is waiting for Windows tests",
      "2026-12-29T05:25:48Z"
-    ],
-    [
-     "waiting",
-     "The new Ideas page is first in line, starting around noon",
-     "2026-12-29T04:51:35Z"
     ]
    ],
-   "asked": "2026-12-29T15:51:17Z"
+   "asked": "2026-12-29T22:51:35Z"
   },
   {
    "id": "research",
@@ -366,9 +366,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Testing that everything works when the new year starts",
-   "updated": "2026-12-29T22:28:37Z",
+   "doing": "Checked that the new year works, sending three small findings on",
+   "updated": "2026-12-29T22:51:35Z",
    "log": [
+    [
+     "working",
+     "Testing that everything works when the new year starts",
+     "2026-12-29T22:28:37Z"
+    ],
     [
      "waiting",
      "The new Game Market is with Test",
@@ -413,11 +418,6 @@
      "waiting",
      "More numbers for Stats start later this morning",
      "2026-12-29T02:51:50Z"
-    ],
-    [
-     "waiting",
-     "Game Market: pay, livelier prices and a check of every graph are with Test",
-     "2026-12-28T23:30:05Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -485,9 +485,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Reading characters from a recording and checking each one",
-   "updated": "2026-12-29T22:28:37Z",
+   "doing": "Adding a way to delete screenshots",
+   "updated": "2026-12-29T22:51:35Z",
    "log": [
+    [
+     "working",
+     "Reading characters from a recording and checking each one",
+     "2026-12-29T22:28:37Z"
+    ],
     [
      "working",
      "Fixing how recordings are shown, and reading new characters",
@@ -532,11 +537,6 @@
      "waiting",
      "Reading a new recording starts around noon",
      "2026-12-29T04:51:35Z"
-    ],
-    [
-     "waiting",
-     "Genshin dailies from recordings are out in 0.145.0",
-     "2026-12-29T03:53:10Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -665,9 +665,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Finding out why two pages open a little slower",
-   "updated": "2026-12-29T22:28:37Z",
+   "doing": "Making songs start from MAYA while a game is open",
+   "updated": "2026-12-29T22:51:35Z",
    "log": [
+    [
+     "working",
+     "Finding out why two pages open a little slower",
+     "2026-12-29T22:28:37Z"
+    ],
     [
      "working",
      "Fixing songs without names and songs added twice to playlists",
@@ -712,21 +717,21 @@
      "waiting",
      "Music History changes are being tested",
      "2026-12-29T03:40:26Z"
-    ],
-    [
-     "waiting",
-     "Pasting songs, lyrics in the song panel and quicker covers are in 0.145.0",
-     "2026-12-29T02:51:50Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "A game launcher fix and calmer Game Market are with the test team",
-   "updated": "2026-12-29T22:25:45Z",
+   "status": "working",
+   "doing": "Sending small fixes on the Settings page to testing",
+   "updated": "2026-12-29T22:51:35Z",
    "log": [
+    [
+     "waiting",
+     "A game launcher fix and calmer Game Market are with the test team",
+     "2026-12-29T22:25:45Z"
+    ],
     [
      "working",
      "Making a game start through its own launcher",
@@ -771,11 +776,6 @@
      "waiting",
      "Checked movement on the new pages. One small fix is waiting for testing",
      "2026-12-29T12:15:38Z"
-    ],
-    [
-     "waiting",
-     "The page no longer jumps when a menu closes. Out in 0.149.0",
-     "2026-12-29T05:51:53Z"
     ]
    ]
   }
