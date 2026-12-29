@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:42:51Z",
+ "updated": "2026-12-29T00:52:30Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Adding the new animations to the next version",
-   "updated": "2026-12-28T23:55:23Z",
+   "status": "waiting",
+   "doing": "Animations and livelier Game Market are in final Windows testing",
+   "updated": "2026-12-29T00:52:29Z",
+   "next": "Sending it out when Testing says yes",
+   "version": "0.143.0",
    "log": [
+    [
+     "working",
+     "Adding the new animations to the next version",
+     "2026-12-28T23:55:23Z"
+    ],
     [
      "idle",
      "0.142.0 is out",
@@ -53,11 +60,6 @@
      "idle",
      "0.139.0 is out",
      "2026-12-28T22:17:02Z"
-    ],
-    [
-     "working",
-     "Testing Spotify in the background with Play playlist",
-     "2026-12-28T21:53:10Z"
     ]
    ]
   },
@@ -65,9 +67,16 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Undersider i sidemenyen, med piler: bygget, prøves nå",
-   "updated": "2026-12-29T00:27:46Z",
+   "doing": "Fixing three small things in the side menu with subpages and arrows",
+   "updated": "2026-12-29T00:52:29Z",
+   "next": "Full tests on Windows",
+   "version": "0.144.0",
    "log": [
+    [
+     "working",
+     "Undersider i sidemenyen, med piler: bygget, prøves nå",
+     "2026-12-29T00:27:46Z"
+    ],
     [
      "working",
      "Cleaning up old tests that have failed for a while",
@@ -112,11 +121,6 @@
      "waiting",
      "The big statistics page is ready and waits for the next release",
      "2026-12-28T19:29:45Z"
-    ],
-    [
-     "working",
-     "The big statistics page is with Test and Ideas",
-     "2026-12-28T19:01:48Z"
     ]
    ]
   },
@@ -124,10 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.143.0 on Windows and comparing every page",
-   "updated": "2026-12-29T00:23:12Z",
+   "doing": "Last Windows test of 0.143.0, and looking over the new side menu",
+   "updated": "2026-12-29T00:52:29Z",
+   "next": "Side menu on Windows",
    "version": "0.143.0",
    "log": [
+    [
+     "working",
+     "Testing 0.143.0 on Windows and comparing every page",
+     "2026-12-29T00:23:12Z"
+    ],
     [
      "waiting",
      "Tested the new Ideas page and sent back two small fixes",
@@ -172,11 +182,6 @@
      "waiting",
      "Everything handed in is checked, waiting for the next release",
      "2026-12-28T23:12:47Z"
-    ],
-    [
-     "working",
-     "Checking stats read from recordings in narrow windows",
-     "2026-12-28T23:05:14Z"
     ]
    ]
   },
@@ -301,11 +306,16 @@
   {
    "id": "planning",
    "name": "Planning",
-   "status": "working",
-   "doing": "Handing out side panels for Music and Sessions",
-   "updated": "2026-12-28T20:51:59Z",
-   "next": "Animations, once they are picked",
+   "status": "waiting",
+   "doing": "Keeping the order of the next versions",
+   "updated": "2026-12-29T00:52:29Z",
+   "next": "0.143.0, then the new side menu",
    "log": [
+    [
+     "working",
+     "Handing out side panels for Music and Sessions",
+     "2026-12-28T20:51:59Z"
+    ],
     [
      "working",
      "Sharing out the last fixes from the check of every page",
@@ -350,11 +360,6 @@
      "working",
      "World and Territory War are out. Everyone has tasks: only fixes and speed",
      "2026-12-28T12:51:45Z"
-    ],
-    [
-     "working",
-     "Everyone has new tasks: only fixes and speed",
-     "2026-12-28T11:52:51Z"
     ]
    ]
   },
@@ -479,11 +484,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Waiting for tonight's other games to be recorded",
-   "updated": "2026-12-29T00:42:51Z",
-   "next": "Read them game by game",
+   "status": "waiting",
+   "doing": "Reading Genshin dailies from recordings is ready for testing",
+   "updated": "2026-12-29T00:52:29Z",
+   "next": "Reading more games from new recordings",
    "log": [
+    [
+     "working",
+     "Waiting for tonight's other games to be recorded",
+     "2026-12-29T00:42:51Z"
+    ],
     [
      "working",
      "Testing on Windows that recordings tick off Genshin dailies",
@@ -528,11 +538,6 @@
      "working",
      "Testing safer saving of recordings on Windows",
      "2026-12-28T19:40:07Z"
-    ],
-    [
-     "working",
-     "Testing safer recordings on Windows",
-     "2026-12-28T18:52:13Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -601,10 +606,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Five more confirmed fixes",
-   "updated": "2026-12-28T23:51:41Z",
-   "next": "Checking the last five once they are out",
+   "doing": "Going through eight new findings and putting together the next fixes",
+   "updated": "2026-12-29T00:52:29Z",
+   "next": "Checking fixes again when 0.143.0 is out",
    "log": [
+    [
+     "working",
+     "Five more confirmed fixes",
+     "2026-12-28T23:51:41Z"
+    ],
     [
      "waiting",
      "Hidden games stay hidden after a new name, being tested",
@@ -649,11 +659,6 @@
      "working",
      "Making MAYA leave a page alone when nothing on it has changed",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "idle",
-     "Measured what MAYA redraws and how it starts with five years of data",
-     "2026-12-28T19:58:34Z"
     ]
    ]
   },
