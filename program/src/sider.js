@@ -3,7 +3,7 @@
 // Alt må stå på den siden oppskriften kjenner. Passer det ikke, blir det ingenting. Hele teksten lagres aldri, bare disse feltene. UID-en står under det som leses.
 // Øk VERSJON når en oppskrift endres, så opptakene leses på nytt.
 module.exports=()=>{
-  const VERSJON=1,tall=t=>{const s=String(t).replace(/[\s,]/g,'');return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
+  const VERSJON=2,tall=t=>{const s=String(t).replace(/[\s,]/g,'');return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
   const midt=x=>x.y+x.h/2,mx=x=>x.x+x.b/2,god=L=>L.filter(x=>x.p>=.8),har=(L,re,f)=>L.find(x=>re.test(x.t)&&(!f||f(x)));
   // Navn skrives av spillet. Tegn som bare er støy fra lesingen, gjør at linjen ikke brukes.
   const navn=t=>{const s=t.replace(/^[^\p{L}\d]+|[^\p{L}\d.!?)]+$/gu,'').replace(/\s+/g,' ');return/^[\p{Script=Latin}\d][\p{Script=Latin}\d '’.,:&()!?/-]{1,60}$/u.test(s)?s:''};
@@ -20,6 +20,10 @@ module.exports=()=>{
       const c=ved(/^\W*daily\s*commission$/i),r=ved(/^\W*original\s*resin$/i);if(c&&c[1]===4&&c[0]<=4)ut.push({type:'dag',k:'Commissions',d:{v:c[0],tak:4}});if(r&&r[0]<=r[1])ut.push({type:'dag',k:'Original Resin',d:{v:r[0],tak:r[1]}});
       const w=har(L,/^\W*weekly\s*training\s*progress\W*$/i),wv=w&&L.filter(x=>x.y>w.y&&x.y<w.y+60&&Math.abs(mx(x)-mx(w))<60).map(x=>brok(x.t)).filter(Boolean);if(wv?.length===1&&wv[0][1]===5&&wv[0][0]<=5)ut.push({type:'uke',k:'Weekly Training',d:{v:wv[0][0],tak:5}});
       const e=har(L,/^\W*long.?term\s*encounter\s*points/i),ev=e&&L.filter(x=>x.x>e.x+e.b*.8&&Math.abs(midt(x)-midt(e))<20).map(x=>/^\D{0,4}(\d{1,5}(?:\.\d)?)$/.exec(x.t)).filter(Boolean);if(ev?.length===1)ut.push({type:'valuta',k:'Encounter Points',d:{v:+ev[0][1]}});return ut},
+    // Belønningene i Battle Pass. Er den betalte rekken låst, står knappen «Unlock Gnostic Hymn» nede til høyre. Er resten av siden lest og knappen borte, er den trolig kjøpt, og da spør MAYA.
+    function passkjop(L){if(!har(L,/battle\s*pass\s*\/\s*gnostic\s*(hymn|chorus)\W*$/i,x=>x.y<80&&x.x<400))return[];const t=L.map(x=>/time\s*remaining\s*this\s*bp\s*period\W*(\d{1,2})\s*day\(?s?\)?(?:\s*(\d{1,2})\s*hour)?/i.exec(x.t)).filter(Boolean);if(t.length!==1)return[];
+      const laast=har(L,/^\W*unlock/i,x=>x.x>1400&&x.y>880),hel=har(L,/^\W*bp\s*level/i)&&har(L,/^\W*reward\W*$/i)&&har(L,/^\W*gnostic\s*hymn\W*$/i,x=>x.y>600)&&L.filter(x=>/^\W*lv\W{0,2}\d{1,2}\W*$/i.test(x.t)).length>=6;
+      return laast||hel?[{type:'passkjop',k:'Gnostic Hymn',d:{kjopt:laast?0:1,igjenMin:+t[0][1]*1440+(+t[0][2]||0)*60}}]:[]},
     // Oppdragene i Battle Pass, med hvilken liste som er åpen. Listen som er åpen, er lys, så den kjennes på oppdragene: «Log in» står bare i dagens.
     function oppdrag(L){if(!har(L,/battle\s*pass\s*\/\s*missions/i,x=>x.y<80))return[];const T=L.filter(x=>x.x>400&&x.x<700&&x.y>320&&x.y<900),ut=[];const dag=T.some(x=>/^\W*log\s*in\W*$/i.test(x.t)),uke=!dag&&T.some(x=>/use\s*a\s*total\s*of\s*1200\s*original\s*resin|spend\s*a\s*total\s*of\s*500,?000\s*mora/i.test(x.t));
       for(const x of T){const v=brok(x.t);if(!v)continue;const t=T.filter(y=>y.y<x.y&&x.y-y.y<88&&!brok(y.t)&&Math.abs(y.x-x.x)<60&&!T.some(z=>brok(z.t)&&z.y>y.y&&z.y<x.y)).sort((a,b)=>a.y-b.y),n=navn(t.map(y=>y.t).join(' '));if(n&&v[0]<=v[1])ut.push({type:'oppdrag',k:n,d:{v:v[0],tak:v[1],...(dag?{hver:'dag'}:uke?{hver:'uke'}:{})}})}

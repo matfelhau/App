@@ -5,7 +5,7 @@ const lag=new Function('store',`
   const has=Object.hasOwn,own=true,loaded=true,lyPaa=()=>false,venterPåFil=()=>false,skjultSpill=()=>false,HIDE='-';
   const draw=()=>{},save=()=>{},say=()=>{},oktFraFoer=()=>[],catOf=n=>store.apps[n].c,playing=()=>({n:navn});
   let navn,melding,V,endre,pcSkriv,undone;
-  const desk={fs:{writeFile:async(k,t)=>{if(k==='opptakspill:')melding=JSON.parse(t);if(k==='opptakvalg:')V=JSON.parse(t)}}};
+  const desk={fs:{writeFile:async(k,t)=>{if(k==='opptakspill:')melding=JSON.parse(t);if(k==='opptakvalg:'){V=JSON.parse(t);V.ute=(V.ute||[]).map(norm)}}}};
   const dokument={},document={addEventListener:(k,f)=>{endre=f}},$=()=>({open:true,close(){}}),sel=(id,v,L)=>{dokument[id]={v,L};return ''};
   const esc=String,ic=()=>'',ico=ic,empty=ic,kryss='',maaltPaa=()=>1;
   ${les('start').split('\n').find(l=>l.startsWith('const EN='))}
@@ -15,12 +15,14 @@ const lag=new Function('store',`
   ${del(klipp,'function oqDel(','/* Der kameraet')}
   ${del(klipp,"document.addEventListener('change',e=>","const oqGjor=")}
   ${motor.split('\n').find(l=>l.startsWith('const NEI='))}
-  ${del(motor,'const modus=','let rekke=')}
+  ${del(motor,'  // ute er navn','let rekke=')}
+  const KVAL={liten:1,vanlig:2,stor:3};
   renskOpptak(store);oqSend();
   return {
     flytt(g,n){oqBytt(store,g,n);if(!store.apps[n])store.apps[n]=store.apps[g];delete store.apps[g]},valgt:()=>V.spill,
     bytt(n,v){settType(n,'Annet');pcNavnSett(n,v);settType(n,'Spill')},
     sett(n,value){endre({target:{id:'oqp-'+n,value}})},
+    ute(n,ut=true){oqPUte(n,ut);return store.opptak.ute},egenFor(n,sek,kval){if(sek!==undefined)endre({target:{id:'oqps-'+n,value:sek}});if(kval!==undefined)endre({target:{id:'oqpk-'+n,value:kval}});return[sekFor({n}),kvalFor({n})]},V:()=>V,
     meny(n){oqPer();return dokument['oqp-'+n].v},
     maal(n,exe){navn=n;oqMaal({k:'t',n:exe});return [melding.n,modus(melding)]}
   }
@@ -58,5 +60,13 @@ a.deepEqual(await flytt(spill('A','B'),{A:'nei',B:'okt'},'A','B'),{B:'nei'});
 a.deepEqual(await flytt(spill('A','B'),{A:'okt',B:'nei'},'A','B'),{B:'nei'});
 a.deepEqual(await flytt(spill('A','B'),{A:'klipp',B:'okt'},'A','B'),{B:'okt'});
 a.deepEqual(await flytt(spill('A','VALORANT'),{A:'okt'},'A','VALORANT'),{});
+// Et spill MAYA aldri har sett, utelates ved navnet. Når det dukker opp, er valget ditt på spillet.
+{const st={apps:spill('Alfa'),opptak:{paa:true,sek:120}},q=lag(st);a.deepEqual(q.ute('Elden Ring'),['Elden Ring']);a.deepEqual(q.ute('elden ring™'),['elden ring™']);
+a.equal(q.maal('Alfa','alfa')[1],'klipp');st.apps['ELDEN RING']={c:'Spill',f:'eldenring'};a.deepEqual(q.maal('ELDEN RING','eldenring'),['ELDEN RING','nei']);a.equal(q.meny('ELDEN RING'),'nei');a.equal(st.opptak.ute,undefined);
+q.sett('ELDEN RING','klipp');a.equal(q.maal('ELDEN RING','eldenring')[1],'klipp');q.ute('HTGame.exe');st.apps.NTE={c:'Spill'};a.equal(q.maal('NTE','HTGame')[1],'nei');a.equal(q.ute('HTGame.exe',false),undefined);a.equal(q.maal('NTE','HTGame')[1],'klipp');
+st.apps['ELDEN RING NIGHTREIGN']={c:'Spill'};q.ute('Elden Ring');a.equal(q.maal('ELDEN RING NIGHTREIGN','nightreign')[1],'klipp');
+// Egen lengde og kvalitet, som følger med når navnet endres og tåler omstart.
+a.deepEqual(q.egenFor('Alfa'),[120,2]);a.deepEqual(q.egenFor('Alfa','30','stor'),[30,3]);const r=lag(JSON.parse(JSON.stringify(st)));a.deepEqual(r.egenFor('Alfa'),[30,3]);r.flytt('Alfa','Beta');await null;a.deepEqual(r.egenFor('Beta'),[30,3]);a.deepEqual(r.egenFor('Alfa','',''),[120,2]);
+const f=lag({apps:spill('A'),opptak:{paa:true,psek:{A:7,B:60},pkval:[1],ute:['  ',3,'X1','x 1']}});a.deepEqual([f.V().psek,f.V().pkval,f.V().ute],[{B:60},undefined,['x1']])}
 console.log('OK: visningsnavn, eldre valg, navnekollisjon, Riot, omstart, standardvalg og sammenslåing');
 })().catch(e=>{console.error(e);process.exitCode=1});

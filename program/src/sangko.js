@@ -1,4 +1,4 @@
-// Sanger og spillelister startet fra MAYA. Spotify brukes bare gjennom sine egne lenker (spotify:track: og spotify:playlist:), aldri gjennom innlogging eller API.
+// Sanger og spillelister startet fra MAYA. Spotify brukes bare gjennom sine egne lenker (spotify:track:), aldri gjennom innlogging eller API.
 // Lenken til en sang finnes hos ListenBrainz ut fra artist, album og navn, og ellers hos MusicBrainz. Når du hørte på den, sendes aldri.
 // MAYA åpner én sang om gangen og ser på det Windows sier om musikken for å vite når den neste skal i gang. Ingenting åpnes mens et spill er foran.
 module.exports=d=>{
@@ -96,7 +96,7 @@ module.exports=d=>{
   /* ---------- Avspillingen ---------- */
   // Rekkefølgen er O (numre i L), og j er plassen i den. sh og re er shuffle og repeat for lista, og egne antallet du startet med. Bak dem kommer etter: sanger du liker, som siden har valgt, når lista er slutt og repeat er av.
   // K={L: sangene, i: den som er i gang, prøvd: lenker prøvd på den, til: frist for at den skal høres, hørt, rest: sekunder igjen sist}. Status til siden: {s:'finner'|'aapnet'|'spiller'|'ferdig'|'trykk'|'ukjent'|'spill'|'nett'|'byttet', i, n, t, a}.
-  let K=null,lnr=0,klokke=null,status={s:''};
+  let K=null,klokke=null,status={s:''};
   const si=(s,o={})=>{const x=K?.L[K.i];status={s,i:K?.i??0,n:K?.L.length??0,id:K?.id||'',t:x?.t||'',a:x?.a||'',hopp:K?.hopp||0,nett:K?.nett||0,paa:!!K,sh:!!K?.sh,re:K?.re||'None',egne:K?.egne??0,...(K&&K.i>=K.egne?{id:''}:{}),...o}};
   // Hjelperen kan være midt i noe annet, eller nettopp startet. Lenken venter til den har sagt at vinduet er tatt hånd om, ellers popper Spotify opp.
   const gjem=()=>{const p=d.klar?d.klar():new Promise(r=>setTimeout(r,T.klar));d.trykk?.('husk');return p};
@@ -245,13 +245,7 @@ module.exports=d=>{
       'sanglenke:':t=>{const x=JSON.parse(t),s=sang(x);if(!s?.t||x[2]!==''&&!/^[A-Za-z0-9]{22}$/.test(x[2]))throw Error('EINVAL: link');if(x[2])husk()[nokkel(s)]={i:[x[2]],d:Date.now(),m:GRUNDIG,eg:1};else delete husk()[nokkel(s)];lagre();return true},
       // Knappene i musikklinjen: neste, forrige, «sh 0|1» og «re None|List|Track».
       'sangkostyr:':styr,
-      'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t),
-      // En hel spilleliste som ligger i Spotify. Den går av seg selv, også mens du spiller.
-      // Etter id-en kan sangene i lista komme på en egen linje. Begynner den ikke av seg selv, spiller MAYA dem én og én i stedet for å vise Spotify.
-      'spotifyliste:':async t=>{const[id,...R]=t.split('\n'),L=R.join('\n');if(!/^[A-Za-z0-9]{22}$/.test(id))throw Error('EINVAL: playlist');if(d.spiller())return false;if(K)slutt('stoppet');const nr=++lnr,ute=()=>!!K||d.spiller()||nr!==lnr;await gjem();
-        // Som for en sang: spiller Spotify noe, viser lenken bare siden til lista. Derfor pauses det først.
-        if(!ute()&&d.mus()?.s==='spiller'){d.trykk?.('pause');await til(T.stille,()=>ute()||d.mus()?.s!=='spiller')}if(ute())return true;await d.apne('spotify:playlist:'+id);
-        til(T.vent/2,()=>ute()||d.mus()?.s==='spiller').then(()=>{if(ute())return;if(d.mus()?.s==='spiller')d.trykk?.('minimer');else if(L)spill(L);else d.trykk?.('vis')}).catch(()=>{});return true}},
+      'sangko:':t=>t===''?(K&&slutt('stoppet'),true):spill(t)},
     // Navnene er borte når musikkhistorikken slettes.
     glem:()=>{
       // Oppslag kan vente i kø, på neste tillatte forespørsel eller på svar.
