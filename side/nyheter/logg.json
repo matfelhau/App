@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.168.0",
+  "d": "2026-12-29T22:04Z",
+  "n": [
+   "Clips is its own page under PC, with clips, screenshots and sessions in one place",
+   "Achievements opens on Newest, and plays your recording from 15 seconds before",
+   "Settings shows if everything in your recordings is read right"
+  ],
+  "r": [
+   "Gacha games set their own reset time, so you don’t have to",
+   "Small messages no longer cover buttons on Events, Shortcuts and Cards",
+   "If your backup is locked when MAYA starts, MAYA tries again every hour",
+   "A monthly card you add yourself isn’t suggested again the same day"
+  ]
+ },
+ {
   "v": "0.167.0",
   "d": "2026-12-29T18:57Z",
   "n": [
