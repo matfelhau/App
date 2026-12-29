@@ -77,11 +77,11 @@ function sttInnhold(v,G){
   let H='';for(let i=0;i<G.length;i++){const smal=g=>g&&!g.rader.length&&g.soyler&&!g.tabell;if(smal(G[i])&&smal(G[i+1])){H+=`<div class="stto">${sttGruppe(v,G[i])}${sttGruppe(v,G[i+1])}</div>`;i++}else H+=sttGruppe(v,G[i])}return H;
 }
 const sttAdr=(n,...u)=>[alsAdr('games',n),...u.filter(Boolean).map(encodeURIComponent)].join('/');
-// En side under en underside, som en karakter: bildet med navnet på, eller bare navnet når det ikke er noe bilde. Fakta uten verdi vises ikke.
+// En side under en underside, som en karakter: bildet med navnet på, eller bare navnet når det ikke er noe bilde. Fakta uten verdi vises ikke. En dato har en kortere form (kort) til når det er trangt.
 function sttUnder(n,s,k){
   const til=`href="${sttAdr(n,s.id)}">${ic('chevron-left')}${esc(s.navn)}</a>`,F=(k.fakta||[]).filter(f=>f.verdi!==undefined&&f.verdi!==null&&f.verdi!=='');
   return(k.bilde?`<div class="stthe sttka" style="--t:${spillTone(medNavn(n))}"><span class="bi">${k.bilde}</span><a class="stttb1" ${til}<div><h2>${esc(k.navn)}</h2></div></div>`:`<div class="sttov"><a class="m" ${til}<h2>${esc(k.navn)}</h2></div>`)
-    +(F.length?`<div class="sttop" style="--n:${F.length}">${F.map(f=>`<div><b>${esc(String(f.verdi))}</b><span>${esc(f.navn)}</span></div>`).join('')}</div>`:'')+sttInnhold(n,k.grupper||[]);
+    +(F.length?`<div class="sttop" style="--n:${F.length}">${F.map(f=>`<div><b>${f.kort?`<span class="sttlg">${esc(String(f.verdi))}</span><span class="sttkt">${esc(f.kort)}</span>`:esc(String(f.verdi))}</b><span>${esc(f.navn)}</span></div>`).join('')}</div>`:'')+sttInnhold(n,k.grupper||[]);
 }
 // Veien rett til tallene, fra panelet i Library og fra siden for spillet. Bare spill som har en side i Stats.
 const sttKnapp=(x,c='')=>stsSpill().some(y=>y.n===x.m)?`<a class="bt ${c}" href="${sttAdr(x.m)}">Stats</a>`:'';

@@ -5,21 +5,27 @@ const svAdr=(n,...r)=>['stats/games/'+encodeURIComponent(n),...r.map(encodeURICo
 async function svLes(){
   if(!own||!loaded)return;svSist=Date.now();const nr=++svLaster,st=store,les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},K=await les('lestkamper:',{}),R=await les('lestrunder:',[]),GL=await les('lestsider:',[]),GF=await les('lestfolk:',{});if(nr!==svLaster||st!==store)return;
   const tall=Number.isFinite,k=erObj(K)&&Array.isArray(K.kamper)?K.kamper.filter(k=>erObj(k)&&tall(k.s)&&tall(k.e)&&tall(k.skade)&&Array.isArray(k.angrep)&&Array.isArray(k.lag)&&typeof k.n==='string'):[],f=erObj(K.folk)?K.folk:{},r=Array.isArray(R)?R.filter(x=>erObj(x)&&tall(x.kl)&&tall(x.v)&&tall(x.tak)&&typeof x.spill==='string'):[],foer=JSON.stringify([svK,svF,svR]),gkNy=gkTaImot(GL,GF);
-  svK=k;svF=f;svR=r;svM=null;if((gkNy||JSON.stringify([svK,svF,svR])!==foer)&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}
+  svK=k;svF=f;svR=r;svM=null;if((gkNy||JSON.stringify([svK,svF,svR])!==foer)&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}svForut();
 }
 addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){svLes();svBHent()}});
 /* ---------- Bildene av karakterene ---------- */
 // Hvert bilde hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en. Det store hentes først når du åpner siden til karakteren. Mangler det, prøves det igjen neste gang MAYA starter.
 const svBProvd=new Set,svBFil=(id,s)=>`${DIR}/${gkBildeId.test(id)?'':'srbilde-'}${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
 const svBHer=()=>{const m=/^#stats\/games\/[^/]+\/characters\/(\d{4}|gi[A-Za-z0-9]+)$/.exec(location.hash);return m?m[1]:''};
+// Bildene som ligger på PC-en, leses alle på én gang, og siden tegnes én gang når de er klare. Bare de som mangler, hentes fra nettet, fire om gangen.
+const svBIder=()=>{const h=svBHer();return[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id),...(gkM?.P||[]).map(x=>x.id)].filter((k,i,A)=>(/^\d{4}S?$/.test(k)||gkBildeId.test(k))&&!svB[k]&&!svBProvd.has(k)&&A.indexOf(k)===i)};
 async function svBHent(){
-  if(svBGang||!own||demo||!loaded||!svM&&!gkM)return;svBGang=true;let nytt=0;
-  try{for(;;){const h=svBHer(),k=[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id),...(gkM?.P||[]).map(x=>x.id)].find(k=>(/^\d{4}S?$/.test(k)||gkBildeId.test(k))&&!svB[k]&&!svBProvd.has(k));if(!k)break;const s=k===h+'S',id=s?h:k,gi=gkBildeId.test(id)?gkM?.P.find(x=>x.id===id)?.navn:'';let u='';
-    try{u=await desk.fs.readFile(svBFil(id,s),'utf8')}catch{}
-    if(!svBOk(u)){if(playing())break;u='';try{const r=await desk.fs.readFile(`${gi?'gibilde:'+gi:'srbilde:'+id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{})}}catch(e){console.warn(e)}}
-    svBProvd.add(k);if(svBOk(u)){svB[k]=u;nytt++}if(nytt&&(s||nytt%6===0))svBTegn()}}
-  finally{svBGang=false}if(nytt)svBTegn();
+  if(svBGang||!own||demo||!loaded||!svM&&!gkM)return;svBGang=true;const del=k=>{const s=k===svBHer()+'S';return[s?k.slice(0,-1):k,s]};
+  try{for(let L;(L=svBIder()).length;){
+    const naa=L.map(k=>[k,...del(k)]),lest=await Promise.all(naa.map(async([k,id,s])=>{try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u))return svB[k]=u}catch{}})),M=naa.filter((_,i)=>!lest[i]);if(M.length<naa.length)svBTegn();if(!M.length)continue;if(playing())break;
+    let nytt=0;const en=async()=>{for(let x;x=M.shift();){if(playing())return;const[k,id,s]=x,gi=gkBildeId.test(id)?gkM?.P.find(x=>x.id===id)?.navn:'';
+      try{const r=await desk.fs.readFile(`${gi?'gibilde:'+gi:'srbilde:'+id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{});if(svBOk(u)){svB[k]=u;nytt++;if(s)svBTegn()}}}catch(e){console.warn(e)}
+      svBProvd.add(k)}};
+    await Promise.all([en(),en(),en(),en()]);if(nytt)svBTegn();if(playing())break}}
+  finally{svBGang=false}
 }
+// Bildene gjøres klare når MAYA starter og når et opptak er lest, så de står der når du åpner siden.
+function svForut(){if(!own||demo||!loaded)return;for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent()}
 const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page==='spill')soft()};
 /* ---------- Kampene ---------- */
 const svFolk=id=>svF[id]?.[0]||'';
@@ -38,7 +44,7 @@ const svHel=t=>({html:`<span class="svh">${esc(t)}</span>`}),svKort=v=>v>=1e6?nf
 const svPers=(D,id)=>({navn:svFolk(id),bilde:svBilde(id),gaa:svAdr(D.n,'characters',id)});
 // Nye tall hentes når du går til siden, og ellers høyst én gang i minuttet mens den brukes.
 // Bildet av karakteren. Finnes det ikke, står forbokstavene, aldri et annet bilde.
-const svBilde=id=>`<span class="svb" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?`<img src="${esc(svB[id])}" alt="">`:`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
+const svBilde=id=>`<span class="svb" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?`<img src="${esc(svB[id])}" alt="" decoding="sync">`:`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
 const svLag=k=>k.lag.length?`<span class="svlag">${k.lag.map(x=>x.id?`<span data-tip="${esc(svFolk(x.id))}">${svBilde(x.id)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
 const svSe=k=>OQL&&!OQL.some(x=>x.id===k.id)?null:{html:`<a class="lnk" href="#klippvis/${esc(k.id)}">Watch</a>`};
 /* ---------- Gruppene ---------- */
