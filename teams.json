@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T05:31:21Z",
+ "updated": "2026-12-29T05:44:56Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the new Ideas page and its first connection on Windows",
-   "updated": "2026-12-29T05:31:20Z",
+   "status": "waiting",
+   "doing": "Answers on the new Ideas page are not sent yet, waiting for the fix",
+   "updated": "2026-12-29T05:44:56Z",
    "version": "0.151.0",
    "log": [
+    [
+     "working",
+     "Testing the new Ideas page and its first connection on Windows",
+     "2026-12-29T05:31:20Z"
+    ],
     [
      "working",
      "Testing the new Ideas page and its first connection",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.148.0, with the smoother menu, on Windows",
      "2026-12-29T04:10:28Z"
-    ],
-    [
-     "working",
-     "Testing the finished 0.147.0 on Windows",
-     "2026-12-29T03:52:51Z"
     ]
    ]
   },
