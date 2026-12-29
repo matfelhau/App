@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T05:51:54Z",
+ "updated": "2026-12-29T06:10:21Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing that answers on the new Ideas page are sent",
-   "updated": "2026-12-29T05:45:49Z",
+   "status": "idle",
+   "doing": "Approved 0.151.0",
+   "updated": "2026-12-29T06:10:20Z",
    "version": "0.151.0",
    "log": [
+    [
+     "working",
+     "Testing that answers on the new Ideas page are sent",
+     "2026-12-29T05:45:49Z"
+    ],
     [
      "waiting",
      "Answers on the new Ideas page are not sent yet, waiting for the fix",
@@ -174,11 +179,6 @@
      "waiting",
      "The page no longer jumps when a menu closes, waiting for the finished 0.149.0",
      "2026-12-29T04:29:37Z"
-    ],
-    [
-     "idle",
-     "Approved 0.148.0",
-     "2026-12-29T04:29:17Z"
     ]
    ]
   },
