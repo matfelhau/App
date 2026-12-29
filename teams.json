@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T04:41:34Z",
+ "updated": "2026-12-29T04:47:22Z",
  "teams": [
   {
    "id": "development",
@@ -667,9 +667,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Music History changes are being tested",
-   "updated": "2026-12-29T03:40:26Z",
+   "doing": "Waiting for a sound test on Windows",
+   "updated": "2026-12-29T04:47:21Z",
    "log": [
+    [
+     "waiting",
+     "Music History changes are being tested",
+     "2026-12-29T03:40:26Z"
+    ],
     [
      "waiting",
      "Pasting songs, lyrics in the song panel and quicker covers are in 0.145.0",
@@ -714,11 +719,6 @@
      "waiting",
      "New spot for Add to playlist and a smoother play button are waiting for testing",
      "2026-12-28T20:40:35Z"
-    ],
-    [
-     "waiting",
-     "Fixes for Music, AI and PC time are ready and waiting for testing",
-     "2026-12-28T20:13:58Z"
     ]
    ]
   },
