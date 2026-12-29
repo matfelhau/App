@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T08:34:53Z",
+ "updated": "2026-12-29T09:35:57Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Listen over alle innstillingene er sendt til skissene. Compare, Achievements og bunnlinjen tas etter kl. 12.",
-   "updated": "2026-12-29T08:34:52Z",
+   "doing": "The list of everything in Settings is ready for new sketches",
+   "updated": "2026-12-29T08:51:08Z",
+   "next": "Compare, Achievements and the bottom bar, after noon",
    "log": [
+    [
+     "waiting",
+     "Listen over alle innstillingene er sendt til skissene. Compare, Achievements og bunnlinjen tas etter kl. 12.",
+     "2026-12-29T08:34:52Z"
+    ],
     [
      "waiting",
      "Clearer boxes on Stats and faster cards are out in 0.150.0",
@@ -112,11 +118,6 @@
      "working",
      "Cleaning up old tests that have failed for a while",
      "2026-12-28T23:51:40Z"
-    ],
-    [
-     "working",
-     "Building the Star Rail pages into Stats",
-     "2026-12-28T22:51:22Z"
     ]
    ]
   },
@@ -362,10 +363,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "More numbers for Stats start later this morning",
-   "updated": "2026-12-29T02:51:50Z",
-   "next": "Sketch of new things in Game Market",
+   "doing": "Casino and loans sketch waits for an answer, stats and streamers are with Test",
+   "updated": "2026-12-29T09:35:56Z",
    "log": [
+    [
+     "waiting",
+     "More numbers for Stats start later this morning",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "waiting",
      "Game Market: pay, livelier prices and a check of every graph are with Test",
@@ -410,11 +415,6 @@
      "waiting",
      "Small fixes in Game Market and Arcade are ready for Test",
      "2026-12-28T20:27:12Z"
-    ],
-    [
-     "working",
-     "Going through Game Market and the rest of Arcade for mistakes",
-     "2026-12-28T19:52:04Z"
     ]
    ]
   },
