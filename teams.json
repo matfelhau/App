@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:20:39Z",
+ "updated": "2026-12-29T22:25:46Z",
  "teams": [
   {
    "id": "development",
@@ -725,10 +725,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Making a game start through its own launcher",
-   "updated": "2026-12-29T22:02:51Z",
+   "status": "waiting",
+   "doing": "A game launcher fix and calmer Game Market are with the test team",
+   "updated": "2026-12-29T22:25:45Z",
    "log": [
+    [
+     "working",
+     "Making a game start through its own launcher",
+     "2026-12-29T22:02:51Z"
+    ],
     [
      "idle",
      "Smoother message cards are approved for the next version",
@@ -773,11 +778,6 @@
      "waiting",
      "The page no longer jumps when a menu closes. Out in 0.149.0",
      "2026-12-29T05:51:53Z"
-    ],
-    [
-     "waiting",
-     "The page no longer jumps when a menu closes. Testing on Windows",
-     "2026-12-29T04:51:35Z"
     ]
    ]
   }
