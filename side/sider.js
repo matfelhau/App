@@ -41,8 +41,5 @@ samlekort(){
   (K.length?kortvei(K,P,B):`<div class="sk ${B&&K.length?rang(B.m)[0]:''}"><section>${B?`<div class="big">${kort(B,true)}</div>${K.length?'':`<p class="ig"><b>${igjen(B)} to go</b><span class="m">until ${esc(vis(B.n))} becomes a bronze card</span></p>`}`:'<div class="big"><div class="ny">'+ic('layers')+'<b>Your first card</b><span class="m">Play one game for 10 hours in total<br>and it shows up here.</span></div></div>'}${kan?'':regler}</section>
   <section>${kan}${K.length?hdr('Your collection','',N?`<span class="m">${esc(vis(N.n))} is ${igjen(N)} away from ${over(N.m)[0].toLowerCase()}</span>`:'')+`<div class="kg">${K.filter(x=>x!==B).map(x=>`<button data-do="kort" data-id="${esc(x.n)}">${kort(x)}</button>`).join('')}${neste}</div>`:''}${vei?`<div class="vs">${hdr('In progress',K.length?'':'Time counts by itself while you play')}${vei}</div>`:K.length?'':hdr('In progress')+empty('The games you play show up here with how far there is to go.')}</section></div>`)+(K.length?'':kortSkjulte('alle'))+kortBunn('alle')];
 },
-snarveier(){
-  const F=forslag();
-  const T=store.links.some(l=>!erSide(l)&&snIdag(l.n)>=1);return['Shortcuts',T?'Under each name is the time you used it today.':'Open one program, or a whole group with one press.',grVelger()+'<button class="bt bk" data-do="newlink">New shortcut</button>',(store.links.length?grupper():'')+F||`<section>${tomSide('zap','No shortcuts yet','For example, make a group called “Game night” with Steam, Discord and Spotify, and open everything at once.','<button class="bt bk" data-do="newlink">New shortcut</button>')}</section>`];
-},
+snarveier(){return['Shortcuts','',`<button class="bt" data-do="nysett">${ic('plus')}New set</button>`,snarSide()]},
 innstillinger(){return innstSide()}};

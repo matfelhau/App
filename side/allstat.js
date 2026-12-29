@@ -127,10 +127,23 @@ function alsSide(){
   return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1()];
 }
 // Gruppen du har rullet til, er den som er merket til venstre.
-// Listen til venstre står der du rullet den når siden tegnes på nytt. Kommer du til et nytt sted, er det valgte synlig.
-let alsRulle=['',0,0];
+// Listen til venstre står der du rullet den når siden tegnes på nytt, også når du går til en annen underside eller et annet spill i den. Kommer du utenfra, er det valgte midt i listen.
+let alsRulle=['',0,0],alsTrykk=null;const alsSted=h=>h.split('/').slice(0,2).join('/');
+document.addEventListener('click',e=>{const a=e.target.closest?.('.alsv a'),r=a?.getBoundingClientRect();alsTrykk=a?{h:a.hash,x:r.left,y:r.top,m:$('main').scrollTop,spill:a.matches('.alsj')}:null},true);
+// Ruller listen akkurat så langt at a til b er synlig. Er det for høyt, gjelder a.
+function alsSynlig(n,a,b=a){
+  const o=n.getBoundingClientRect(),t=(n.querySelector('.alsfs')?.offsetHeight||0)+4,A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),luft=8;
+  if(n.scrollWidth>n.clientWidth){if(A.left<o.left+luft)n.scrollLeft+=A.left-o.left-luft;else if(A.right>o.right-luft)n.scrollLeft+=A.right-o.right+luft;return}
+  const ned=B.bottom-o.bottom+luft,opp=A.top-o.top-t;if(ned>0)n.scrollTop+=Math.min(ned,opp);else if(opp<0)n.scrollTop+=opp;
+}
+// Lenken du trykket på, blir stående under musa. Er siden rullet, begynner den nye rett under overskriften, for da har listen samme plass.
+function alsStaa(){
+  const t=alsTrykk;alsTrykk=null;const n=t&&t.h===location.hash&&page==='stats'&&document.querySelector('.alsv');if(!n)return;const a=[...n.querySelectorAll('a')].filter(e=>e.hash===t.h),e=(t.spill?a[0]:a.at(-1));if(!e)return;const M=$('main'),bred=getComputedStyle(n).position==='sticky';
+  if(bred&&t.m)M.scrollTop=Math.min(t.m,n.parentElement.getBoundingClientRect().top-M.getBoundingClientRect().top+M.scrollTop);
+  const r=e.getBoundingClientRect();n.scrollTop+=r.top-t.y;if(!bred)n.scrollLeft+=r.left-t.x;alsSynlig(n,e,t.spill?e.nextElementSibling?.matches('.sttun')?e.nextElementSibling:e:e);alsRulle=[location.hash,n.scrollLeft,n.scrollTop];
+}
 function alsEtter(){
-  const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;if(alsRulle[0]===h){n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2]}else{const e=n.querySelector('[aria-current=page],[aria-current=true]');alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
+  const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;const samme=alsSted(alsRulle[0])===alsSted(h),valgt=[...n.querySelectorAll('[aria-current=page],[aria-current=true]')].filter(e=>e.offsetWidth);if(samme){const ny=alsRulle[0]!==h;n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2];if(ny&&valgt.length)alsSynlig(n,valgt.at(-1));alsRulle=[h,n.scrollLeft,n.scrollTop]}else{const e=valgt[0];alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
   const rad=document.querySelector('.sttfa'),her=rad?.querySelector('[aria-current]');if(her)rad.scrollLeft=Math.max(0,her.offsetLeft-rad.offsetLeft-60);
   alsFinn();n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
 }

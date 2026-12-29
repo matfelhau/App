@@ -18,10 +18,9 @@ function mpopInn(p,n){
   if(p==='challenges')return topp+`<div class="mpl">${utfRekke().map(k=>rad(k,UTFNAVN[k],UFIKON[k],'slgaa')).join('')}</div>`;
   if(p==='oversikt')return topp+`<div class="mpl">${rad('next','Next','circle-check','slgaa')}${rad('uka','Your week','calendar','slgaa')}${rad('utenom','What stands out','sparkles','slgaa')}</div>`;
   if(p==='samlekort')return topp+`<div class="mpl">${rad('progkort','Programs','monitor','slgaa')}${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}${rad('veien','Road','route','slgaa')}${rad('albumet','Album','book-open','slgaa')}${rad('snart','Coming up','calendar-days','slgaa')}</div>`;
-  if(p==='snarveier'){const N=[...new Set(store.links.map(l=>l.g).filter(Boolean))];return topp+N.slice(0,5).map(g=>`<h6>${esc(vis(g))}</h6>${menyGruppe(g)}`).join('')}
+  if(p==='snarveier'){const F=festede().slice(0,8);return topp+(F.length?`<div class="hjpn">${F.map(l=>`<button data-do="open" data-id="${l.id}" title="${esc(l.n)}" aria-label="${esc(l.n)}">${lenkeIko(l)}</button>`).join('')}</div>`:'')}
   return topp;
 }
-const menyGruppe=g=>`<div class="qik">${store.links.filter(l=>l.g===g).slice(0,12).map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}" title="${esc(l.n)}">${lenkeIko(l)}<span class="skjul">${esc(l.n)}</span></button>`).join('')}</div>`;
 function mpopVis(a){
   const p=a.dataset.nk,P=PAGES.find(x=>x[0]===p);if(!P||!a.isConnected)return;mpopBort();const m=document.createElement('div'),h=mpopInn(p,P[1]);m.id='mpop';m.setAttribute('role','group');m.setAttribute('aria-label',P[1]);m.innerHTML=h;m.classList.toggle('enkel',!/<(button|a) /.test(h));document.body.append(m);mpFor=p;settBilder();
   const r=a.getBoundingClientRect(),t=menyForm()==='topp';m.style.left=Math.max(8,Math.min(t?r.left:r.right+8,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(t?r.bottom+4:r.top,innerHeight-m.offsetHeight-8))+'px';
