@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:47:50Z",
+ "updated": "2026-12-29T11:49:42Z",
  "teams": [
   {
    "id": "development",
@@ -601,11 +601,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reviewing ideas and test results from Codex",
-   "updated": "2026-12-29T11:15:08Z",
-   "next": "Fixes for saving and the new year",
+   "status": "idle",
+   "doing": "Reviewed everything from the night: tests for 2027 pass and 30 reports are closed",
+   "updated": "2026-12-29T11:49:41Z",
    "log": [
+    [
+     "working",
+     "Reviewing ideas and test results from Codex",
+     "2026-12-29T11:15:08Z"
+    ],
     [
      "waiting",
      "Sixty ideas for MAYA are ready to look through",
@@ -650,11 +654,6 @@
      "working",
      "Checking three new fixes and three new findings",
      "2026-12-29T02:44:28Z"
-    ],
-    [
-     "waiting",
-     "Three more fixes are ready and waiting for a release",
-     "2026-12-29T01:44:27Z"
     ]
    ]
   },
