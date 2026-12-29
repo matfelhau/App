@@ -20,7 +20,7 @@ module.exports=d=>{
   // Et svar «Change» gjelder bare den versjonen det ble gitt på. Kommer idéen i ny versjon, venter den på svar igjen, og den gamle kommentaren følger med.
   const les=async(m,bare)=>{const[I,S]=[await alle(m,'ideas'),await alle(m,'answers')],T=bare?new Map:await alle(m,'status'),B=new Map;if(!bare)for(const f of(await filer(m,'images',BI))[1]){const[,i,b]=BI.exec(f);if(ID.test(i))B.set(i,[...new Set([...(B.get(i)||[]),b.toLowerCase()])].sort())}
     const ut=[];let feil=0;for(const[id,{o,t}]of I){const n=linje(o.title,120);if(!n){feil++;continue}const nr=Number.isInteger(o.version)&&o.version>0?o.version:1,s=svaret(S.get(id)),nytt=s?.v==='change'&&nr>s.n,c=o.choices&&typeof o.choices==='object'?o.choices:{},A=linje(c.A??c.a,160),Bv=linje(c.B??c.b,160),st=T.get(id),steg=av(st?.o.status,STEG);
-      ut.push({id,n,b:ren(o.text,4000),str:av(o.size,STR),anb:ren(o.recommendation,600),v:A&&Bv?[A,Bv]:null,B:B.get(id)||[],nr,t:Date.parse(o.created)||t,s:nytt?null:s,gml:nytt?s.k:'',st:steg?{v:steg,k:linje(st.o.note,200)}:null})}
+      ut.push({id,n,b:ren(o.text,4000),a:linje(o.area,40),str:av(o.size,STR),anb:ren(o.recommendation,600),v:A&&Bv?[A,Bv]:null,B:B.get(id)||[],nr,t:Date.parse(o.created)||t,s:nytt?null:s,gml:nytt?s.k:'',st:steg?{v:steg,k:linje(st.o.note,200)}:null})}
     return{L:ut.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1)),feil}};
   const liste=async fra=>{if(d.spiller())throw Error('EBUSY');const m=await rot(fra);if(!m)return'{"st":"flyttet"}';try{return JSON.stringify({st:'ok',...await les(m)})}catch(e){if(/^EPERM: link/.test(e.message))return'{"st":"lenke"}';throw e}};
   // Hvor mange som venter på svar i hvert prosjekt. Et prosjekt som ikke kan leses, er 0.
