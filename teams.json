@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:38:40Z",
+ "updated": "2026-12-29T03:38:43Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.146.0 is out",
-   "updated": "2026-12-29T03:38:39Z",
+   "status": "working",
+   "doing": "Getting ready for 0.147.0",
+   "updated": "2026-12-29T03:38:42Z",
    "log": [
+    [
+     "idle",
+     "0.146.0 is out",
+     "2026-12-29T03:38:39Z"
+    ],
     [
      "working",
      "Testing 0.146.0",
@@ -53,11 +58,6 @@
      "working",
      "Preparing pages in the side menu for the next version",
      "2026-12-29T01:11:30Z"
-    ],
-    [
-     "idle",
-     "0.143.0 is out",
-     "2026-12-29T01:11:26Z"
     ]
    ]
   },
