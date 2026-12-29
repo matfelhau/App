@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T07:02:19Z",
+ "updated": "2026-12-29T07:12:47Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.152.0, with a tidier League",
-   "updated": "2026-12-29T07:02:18Z",
+   "status": "waiting",
+   "doing": "Waiting for a League fix before 0.152.0",
+   "updated": "2026-12-29T07:12:46Z",
    "version": "0.152.0",
    "log": [
+    [
+     "working",
+     "Testing 0.152.0, with a tidier League",
+     "2026-12-29T07:02:18Z"
+    ],
     [
      "idle",
      "Approved 0.151.0",
@@ -173,11 +178,6 @@
      "working",
      "Testing the finished 0.149.0 on Windows",
      "2026-12-29T04:41:33Z"
-    ],
-    [
-     "waiting",
-     "Artist pictures in search look good, waiting for the finished 0.149.0",
-     "2026-12-29T04:37:44Z"
     ]
    ]
   },
