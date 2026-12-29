@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T23:32:01Z",
+ "updated": "2026-12-29T23:50:51Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Testing 0.168.0 and putting the new Game Market together",
-   "updated": "2026-12-29T22:42:26Z",
+   "doing": "Testing 0.170.0 and 0.171.0 on Windows",
+   "updated": "2026-12-29T23:50:49Z",
    "log": [
+    [
+     "working",
+     "Testing 0.168.0 and putting the new Game Market together",
+     "2026-12-29T22:42:26Z"
+    ],
     [
      "idle",
      "0.167.0 is out",
@@ -53,11 +58,6 @@
      "idle",
      "0.164.0 is out",
      "2026-12-29T17:51:28Z"
-    ],
-    [
-     "working",
-     "Testing 0.164.0 before it goes out",
-     "2026-12-29T17:17:27Z"
     ]
    ]
   },
