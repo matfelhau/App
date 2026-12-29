@@ -20,8 +20,8 @@ function ytStrek(G,f){
 function ytGraf(){
   const P=ytTall(ytDag),t=ytDag?'Yesterday':'Today';ytG=null;if(P.length<2)return`<section class="ytg">${hdr(t,'')}${empty(ytDag?'Nothing was tracked yesterday.':'It fills in while you use the PC.')}</section>`;
   // Hele timer på begge sider, og minst fire timer, så noen få minutter ikke fyller hele bredden.
-  let a=Math.floor(P[0].i/12)*12,b=Math.ceil((P.at(-1).i+1)/12)*12;if(b-a<48){b=Math.min(288,a+48);a=Math.max(0,b-48)}
-  const m=ytMidnatt(ytDag),x=i=>(i-a)/(b-a)*100,S=ytSpill(ytDag).map(([n,s,e])=>[n,Math.max(a,s),Math.min(b,e)]).filter(r=>r[2]>r[1]),G=ytG={P,a,b,m,x,S},timer=(b-a)/12,steg=[1,2,3,4,6].find(s=>timer/s<=(($('main').clientWidth||900)<600?5:8))||6;
+  let a=Math.floor(P[0].i/12)*12,b=Math.ceil((P.at(-1).i+1)/12)*12;const m=ytMidnatt(ytDag);if(b-a<48){b=Math.min(Math.round((ytMidnatt(ytDag-1)-m)/YTBOLK),a+48);a=Math.max(0,b-48)} // en dag har 23, 24 eller 25 timer
+  const x=i=>(i-a)/(b-a)*100,S=ytSpill(ytDag).map(([n,s,e])=>[n,Math.max(a,s),Math.min(b,e)]).filter(r=>r[2]>r[1]),G=ytG={P,a,b,m,x,S},timer=(b-a)/12,steg=[1,2,3,4,6].find(s=>timer/s<=(($('main').clientWidth||900)<600?5:8))||6;
   const strek=(f,q,flate)=>ytStrek(G,f).map(([d,p,s])=>(flate?`<path class="ytfl" style="fill:${q}" d="${d}L${s} 250L${p} 250Z"/>`:'')+`<path class="ytst" style="stroke:${q}" d="${d}"/>`).join('');
   const T=[];for(let i=a;i<=b;i+=steg*12)T.push(`<s style="left:${x(i).toFixed(2)}%"${i===a?' class="f"':i===b?' class="s"':''}>${klok(m+i*YTBOLK)}</s>`);
   const c=ytSnitt(P,'c'),g=ytSnitt(P,'g');
@@ -48,6 +48,8 @@ function ytVis(){
   const i=G.a+ytPek*(G.b-G.a),p=G.P.reduce((b,q)=>Math.abs(q.i+.5-i)<Math.abs(b.i+.5-i)?q:b),maalt=Math.abs(p.i+.5-i)<=1.5,s=G.S.find(r=>i>=r[1]&&i<=r[2]);
   e.hidden=false;e.style.left=(maalt?(p.i+.5-G.a)/(G.b-G.a):ytPek)*100+'%';e.classList.toggle('ytbak',ytPek>.68);
   e.firstChild.innerHTML=`<b>${klok(G.m+(maalt?p.i:Math.floor(i))*YTBOLK)}${s?`, ${esc(vis(s[0]))}`:''}</b>${maalt?[['c',0],['g',1]].filter(([f])=>p[f]!==null).map(([f,j])=>`<span><i style="--q:${YTF[j][1]}"></i>${YTF[j][0]}<em>${p[f]}%</em></span>`).join(''):'<span>Not tracked</span>'}`;
+  // Boksen holder seg innenfor grafen, også med et langt navn.
+  const q=e.firstChild,W=e.parentElement.clientWidth,x=e.offsetLeft;q.style.maxWidth=W+'px';q.style.translate='';const bak=e.classList.contains('ytbak'),v=bak?x-9-q.offsetWidth:x+9,ny=Math.max(0,Math.min(W-q.offsetWidth,v));if(ny!==v)q.style.translate=ny-v+'px';
   for(const u of e.querySelectorAll('u'))u.remove();if(maalt)for(const[f,j]of[['g',1],['c',0]])if(p[f]!==null)e.insertAdjacentHTML('beforeend',`<u style="--q:${YTF[j][1]};top:${250-p[f]*2.4}px"></u>`);
 }
 document.addEventListener('pointermove',e=>{
