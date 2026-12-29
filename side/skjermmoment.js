@@ -27,9 +27,9 @@ const moSide=k=>`<section><div class="mog">${SBV.map((x,i)=>moRute(x,!i&&k>2&&SB
 function moRad(x){const e=$('mon'),o=MO.get(x.id);if(!e)return;e.hidden=!o;e.innerHTML=o?`${prIkon(o)}<div><b class="el">${esc(o.n)}</b>${o.d?`<span class="m el">${esc(o.d)}</span>`:''}</div>`:'';if(o)prIkoner()}
 
 /* ---------- Øktene uten bilder ---------- */
-// store.sbuten er false når de er skrudd av. Bare økter på minst et kvarter, og bare etter det eldste bildet: før det er det ingenting å ha hull i.
+// store.sbuten er true når de er skrudd på. Bare økter på minst et kvarter, og bare etter det eldste bildet: før det er det ingenting å ha hull i.
 function sbUten(alle){
-  if(store.sbuten===false||sbSok||!SBV.length)return[];const har=new Set(sbBunker(alle).map(b=>b.s)),fra=SBV.at(-1).t,SK=skjulteNavn(),m=sbSpill&&medNavn(sbSpill),n=m&&likt(navnEkte(m.m||m.n));
+  if(store.sbuten!==true||sbSok||!SBV.length)return[];const har=new Set(sbBunker(alle).map(b=>b.s)),fra=SBV.at(-1).t,SK=skjulteNavn(),m=sbSpill&&medNavn(sbSpill),n=m&&likt(navnEkte(m.m||m.n));
   return gameSess().filter(s=>s.m>=15&&s.s>fra&&!har.has(s)&&!SK.has(likt(s.n))&&!SK.has(likt(navnEkte(s.n)))&&(!n||likt(navnEkte(s.n))===n)&&!pagar(s)).map(s=>({id:'u'+s.s,L:[],U:[s],t:s.s}));
 }
 const sbSpenn=U=>{const a=sbDag(U.at(-1).s),b=sbDag(U[0].s);return a===b?a:`${a} to ${b}`};
@@ -41,6 +41,6 @@ function sbUtenRute(b){
 /* ---------- Søket ---------- */
 let sbSok='';const sbPasser=x=>{const o=sbSok.toLowerCase().split(/\s+/).filter(Boolean),t=`${x.n} ${x.navn} ${MO.get(x.id)?.n||''} ${fmt(x.t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`.toLowerCase();return o.every(w=>t.includes(w))};
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='oqsok'||e.isComposing||!clBilder())return;oqSok=t.value;const m=document.createElement('template');m.innerHTML=skjermside();const ny=m.content.querySelector('.sbw'),g=document.querySelector('.sbw');if(ny&&g){g.replaceWith(ny);settInn();sbMerk()}});
-document.addEventListener('change',e=>{if(e.target.id!=='sbuten')return;if(venterPåFil())return draw();if(e.target.checked)delete store.sbuten;else store.sbuten=false;save();draw()});
+document.addEventListener('change',e=>{if(e.target.id!=='sbuten')return;if(venterPåFil())return draw();if(e.target.checked)store.sbuten=true;else delete store.sbuten;save();draw()});
 const MOMDO={sbsokalt:()=>{sbSok=oqSok=oqSpill='';draw()},
   sbutenapne:(id,e)=>{const b=SBG.flatMap(g=>g.B).find(b=>b.id===id);if(!b)return;if(b.U.length<2)return eoGaa(b.U[0]);const r=document.querySelector(`[data-do=sbutenapne][data-id="${id}"]`).getBoundingClientRect();meny(b.U.map(s=>[spillIko(medNavn(s.n)),vis(s.n),()=>eoGaa(s),{h:`${stor1(sbDag(s.s))}, ${dur(s.m)}`}]),r.left,r.top+40)}};

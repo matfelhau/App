@@ -5,7 +5,7 @@ const T0=Date.UTC(2027,0,5,18),G='Genshin Impact',SR='Honkai: Star Rail',V=path.
 const L=[{id:'aaaaaa',n:G,type:'okt',s:T0,l:3600,f:V},{id:'bbbbbb',n:SR,type:'okt',s:T0+1e7,l:600,f:V},{id:'cccccc',n:'Hades II',type:'okt',s:T0+2e7,l:60,f:V},{id:'dddddd',n:G,type:'okt',s:T0+3e7,l:60,f:V}];
 const f=(felt,t,v,tak,sikker=true)=>({felt,t,til:t+4,v,tak,n:2,sikker}),e=(type,k,d,t,sikker=true)=>({type,k,d,t,til:t+1,n:2,sikker});
 skriv('funn','aaaaaa',{v:O.VERSJON,n:G,type:'okt',s:T0,l:3600,e:[f('energi',10,143,200),f('energi',900,23,200),f('daglig',50,4,4)]});
-skriv('sider','aaaaaa',{v:SD.VERSJON,n:G,type:'okt',s:T0,l:3600,e:[e('karakter','Testina',{element:'Geo',niva:60,maks:70},100),e('karakter','Testina',{element:'Geo',niva:61,maks:70},200),e('talenter','Testina',{element:'Geo',nivaer:[1,6,7]},210),e('eier','Prøvemann',{},300),e('valuta','Mora',{v:1234567},400),e('valuta','Mora',{v:9},500,false),e('rang','Adventure Rank',{v:45},600,false)]});
+skriv('sider','aaaaaa',{v:SD.VERSJON,n:G,type:'okt',s:T0,l:3600,e:[e('karakter','Testina',{element:'Geo',niva:60,maks:70},100),e('karakter','Testina',{element:'Geo',niva:61,maks:70},200),e('talenter','Testina',{element:'Geo',nivaer:[1,6,7]},210),e('eier','Prøvemann',{},300),e('valuta','Mora',{v:1234567},400),e('valuta','Mora',{v:9},500,false),e('rang','Adventure Rank',{v:46},590,false),e('rang','Adventure Rank',{v:45},600,false)]});
 skriv('funn','bbbbbb',{v:O.VERSJON,n:SR,type:'okt',s:T0+1e7,l:600,e:[]});const bilde=(t,v)=>({t,...(v?{tot:[String(v),.99]}:{})}),R=[1000,0,2500].flatMap(v=>Array(v?4:6).fill(v)).map((v,i)=>bilde(+(10+i/5).toFixed(2),v));
 skriv('kamper','bbbbbb',{v:1,n:SR,type:'okt',s:T0+1e7,l:600,k:[{...KM.pakk(R,5),lag:[],res:[{t:12.5,poeng:3000,modus:'Pure Fiction',runde:'Example',noder:[1000,2000]}]}]});
 const kode={};for(const n of['leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','sider.js'])kode[n]=fs.readFileSync(src(n),'utf8');
@@ -16,6 +16,7 @@ let kall=0;const lag=()=>{const m=require(src('leseopptak.js'))({fs,path,DIR,cry
   const A=ett('aaaaaa').K;prov('det nyeste av hvert tall, og det usikre først',JSON.stringify(A.map(k=>[k.felt,k.v,k.sikker]))===JSON.stringify([['rang',45,false],['daglig',4,true],['karakter',61,true],['talenter',[1,6,7],true],['valuta',1234567,true],['energi',23,true]]),A);
   prov('et usikkert tall vises ikke når det samme er lest sikkert',!A.some(k=>k.k==='Mora'&&k.v===9));prov('navn uten tall er ikke med',!A.some(k=>k.felt==='eier'));
   prov('kampene: sterkeste angrep og poengene',JSON.stringify(ett('bbbbbb').K.map(k=>[k.felt,k.v]))==='[["skade",2500],["poeng",3000]]',ett('bbbbbb').K);
+  prov('de to tallene som ble lest på samme sted',JSON.stringify(A[0].andre)==='[46]'&&A.slice(1).every(k=>!k.andre),A[0]);
   // Rettelser
   prov('usikkert tall som er riktig',await rett('aaaaaa',A[0].nr,45)==='ok'&&ett('aaaaaa').st==='ferdig'&&ett('aaaaaa').K.find(k=>k.felt==='rang').rettet===1);
   prov('et nivå kan rettes, og går videre til statistikken',await rett('aaaaaa',A[2].nr,62)==='ok'&&JSON.parse(M.LES['lestsider:']()).some(x=>x.type==='karakter'&&x.d.niva===62));

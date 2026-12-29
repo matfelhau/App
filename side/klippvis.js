@@ -1,6 +1,7 @@
 /* Siden der ett klipp spilles av: videoen, tidslinjen og kontrollene, og de neste klippene ved siden av. Settes inn foran start.js av build.py. Listen over klipp ligger i klipp.js. */
 // Adressen er #klippvis/<id>. Videoen flyttes med når siden tegnes på nytt, så den aldri begynner forfra.
-let oqX=null,kvEl=null,kvKutt=null,kvMer=false,kvKam=true,kvRo=0,kvDrar=false,kvBilder='',kvFart=1,kvLyd=(()=>{try{const v=JSON.parse(localStorage.getItem('altmulig-klipplyd'));return{v:v.v>=0&&v.v<=1?v.v:1,m:v.m===true}}catch{return{v:1,m:false}}})();
+// kvFra er sekundet videoen skal begynne på, når du kommer fra et bestemt sted i den.
+let kvFra=0,oqX=null,kvEl=null,kvKutt=null,kvMer=false,kvKam=true,kvRo=0,kvDrar=false,kvBilder='',kvFart=1,kvLyd=(()=>{try{const v=JSON.parse(localStorage.getItem('altmulig-klipplyd'));return{v:v.v>=0&&v.v<=1?v.v:1,m:v.m===true}}catch{return{v:1,m:false}}})();
 const kvHer=()=>page==='klippvis'?location.hash.split('/')[1]||'':'',oqVis=id=>{location.hash='klippvis/'+id},oqV=()=>$('oqv'),kvNavn=x=>x.navn||vis(x.n),kvLen=x=>oqV()?.duration||x.l;
 const kvRolig=()=>page==='klippvis'&&!!oqX&&oqX.id===kvHer()&&!!$('oqw');
 const kvRamme=x=>`<div class="oqw" id="oqw"><video id="oqv" preload="auto" autoplay disablepictureinpicture src="app://alt/opptak/${x.id}.mp4" aria-label="${esc(kvNavn(x))}"></video>${x.k?`<video id="oqk" class="${x.ks||'oh'} ${x.kb||'vanlig'}"${oqPosOk(x.kp)?` style="${oqStil(x.kp)}"`:''} muted src="app://alt/opptak/${x.id}-k.mp4" aria-label="Your camera"></video>`:''}</div>`;
@@ -21,7 +22,7 @@ function settKlippvis(){
   if(!kvRolig()&&!$('klvp')){if(kvEl)kvSlutt();return}const x=oqX,ny=!kvEl,spilte=kvEl?.querySelector('#oqv')?.paused===false;
   if(ny){const t=document.createElement('template');t.innerHTML=kvRamme(x);kvEl=t.content.firstElementChild}$('klvp').replaceWith(kvEl);const v=oqV(),k=$('oqk');if(!ny&&spilte)v?.play().catch(()=>{});
   const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn" data-do="klvnavn" title="Change the name"><span class="el">${esc(kvNavn(x))}</span></button>`;
-  if(ny){adSpilt(x.id);
+  if(ny){adSpilt(x.id);if(kvFra)v.currentTime=kvFra;kvFra=0;
     v.volume=kvLyd.v;v.muted=kvLyd.m;v.addEventListener('error',()=>{if(oqX===x)$('oqw').innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});
     // Rammen får samme form som videoen. Ellers vises det svarte bak den som en kant.
     v.addEventListener('loadedmetadata',()=>{if(v.videoWidth)$('oqw')?.style.setProperty('--f',v.videoWidth/v.videoHeight);kvTegn()});
