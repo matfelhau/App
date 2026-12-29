@@ -33,7 +33,7 @@ function omsRad(t,a,al){
 // Cover til sanger i spillelistene som aldri er spilt her. Bare for det du ser på, og én sang om gangen. Først det som ligger på PC-en, så MusicBrainz og Cover Art Archive.
 const omsLett=new Set;let omsGang=false,omsVent=0,omsPause=0;
 async function omsLet(){
-  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||document.hidden||Date.now()<omsVent)return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):(store.lister||[]).flatMap(l=>l.s.slice(0,8));omsGang=true;
+  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||document.hidden||Date.now()<omsVent||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):(store.lister||[]).flatMap(l=>l.s.slice(0,8));omsGang=true;
   try{for(const x of S){
     if(!x[0]||!x[1])continue;const a=x[1],al=x[2]||x[0],k=albKey(a,al);if(omsLett.has(k)||omsHar(a,al))continue;if(KOPI.get(k)===undefined)await kopiLes(a,al);if(omsHar(a,al))continue;
     const h=store.lytt?.find(s=>s?.[3]&&likN(s[3])!==likN(al)&&lstNk(s)===lstNk(x));if(h){if(KOPI.get(albKey(h[1],h[3]))===undefined)await kopiLes(h[1],h[3]);omsRad(h[0],h[1],h[3]);if(x[2]===h[3])continue}
@@ -80,7 +80,7 @@ const sangGlem=()=>{SANGX=null;sangFri=false;sangI=-2;sangY=0;clearTimeout(sangT
 async function sangHent(a,t,d){
   const x=SANGX={k:t+'\n'+a,h:'henter',L:[],R:[]};
   try{const v=await desk.fs.readFile('sangtekst:'+[t,a,Math.round(d)||''].map(x=>String(x).replace(/[\r\n]+/g,' ')).join('\n'),'utf8'),o=v?JSON.parse(v):null;if(SANGX!==x)return;if(!o){SANGX=null;return}x.L=lesLrc(o.synk);x.R=x.L.length?[]:String(o.tekst||'').split(/\r?\n/).map(q=>q.trim());if(!x.R.some(Boolean))x.R=[];x.instr=!!o.instr;x.h=x.L.length||x.R.length||x.instr?'klar':'ingen'}
-  catch{if(SANGX===x)x.h='feil'}if(SANGX===x&&page==='musikk')soft();
+  catch{if(SANGX===x)x.h='feil'}const vis=()=>{if(SANGX!==x||page!=='musikk')return;if(sipI())return setTimeout(vis,Math.max(30,sipBeveger-Date.now()+30));soft()};vis(); // mens panelet glir, tegnes ikke siden, så da vises teksten rett etterpå
 }
 function sangTekst(a,t,d,nå){
   if(!own||demo)return lyrTom('mic-vocal','Lyrics','The words show up here in the app.');if(SANGX?.k!==t+'\n'+a){if(playing())return lyrTom('gamepad-2','Lyrics wait until you are done playing','MAYA fetches nothing while a game is open.');sangHent(a,t,d)}
