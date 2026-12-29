@@ -37,7 +37,7 @@ function tegnSti(){
   huskFane();
   const S=sti();
   // Toppen har ingen vei. Den står foran navnet på siden (vei.js), og her bare for skjermlesere.
-  menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${esc(undTittel()?.slice(0,2).reverse().join(' / ')||S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:`<nav class="skjul" aria-label="You are here">${S.map(([n],i)=>i===S.length-1?`<b>${esc(n)}</b>`:`<span>${esc(n)}</span>`).join('')}</nav>`);
+  menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(S.at(-1)[0])}"><span class="el">${(u=>u?`<i class="mobover">${esc(u[1])} / </i>`:'')(undTittel())}${esc(S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:`<nav class="skjul" aria-label="You are here">${S.map(([n],i)=>i===S.length-1?`<b>${esc(n)}</b>`:`<span>${esc(n)}</span>`).join('')}</nav>`);
 }
 // Alt og pil, og knappene på siden av musa, går fram og tilbake som i en nettleser.
 document.addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!/^Arrow(Left|Right)$/.test(e.key)||$('dlg').open||e.target.closest?.('input,textarea,select,[contenteditable],[aria-keyshortcuts*="Alt+Arrow"]'))return;e.preventDefault();e.key==='ArrowLeft'?history.back():history.forward()});

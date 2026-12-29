@@ -8,4 +8,6 @@
 #side :is(.undl,.unda) button[aria-current]{background:var(--card);border-color:var(--edge);color:var(--ink);font-weight:500;box-shadow:0 1px 3px #0000000f}.unda [aria-current] svg.i{color:var(--d-valgt)}
 #nav[data-gli] .undpil svg.i{transition:rotate .24s cubic-bezier(.22,.8,.24,1)}#nav[data-gli] .undl{transition:grid-template-rows .26s cubic-bezier(.32,.72,0,1),margin .26s}#nav[data-gli] .undl>div{transition:opacity .2s,visibility .26s}
 [data-meny=mob] #side .undpil{width:38px;height:36px;top:3px}[data-meny=mob] .undp>a{padding-right:46px!important}[data-meny=mob] .undl button{height:40px;font-size:15px}[data-meny=mob] .undl>div{margin-left:19px;padding-left:12px}[data-meny=mob] #side .undl button[aria-current]{background:var(--fill);box-shadow:none}
+/* Øverst i et smalt vindu er det ikke plass til begge leddene. */
+.mobover{font-style:normal}@media(max-width:520px){.mobover{display:none}}
 @media(prefers-reduced-motion:reduce){#nav[data-gli] :is(.undl,.undl>div,.undpil svg.i){transition:none}}
