@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:25:46Z",
+ "updated": "2026-12-29T22:28:38Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Finding out why the music line goes empty while a game is open",
-   "updated": "2026-12-29T22:02:50Z",
-   "next": "Settings goes out in 0.167.0",
+   "doing": "The music line now works while you play, testing it on Windows",
+   "updated": "2026-12-29T22:28:37Z",
    "log": [
+    [
+     "working",
+     "Finding out why the music line goes empty while a game is open",
+     "2026-12-29T22:02:50Z"
+    ],
     [
      "working",
      "Fixing one button on the new Settings page",
@@ -113,11 +117,6 @@
      "waiting",
      "Raskere bytte av side er sendt til Test",
      "2026-12-29T14:51:05Z"
-    ],
-    [
-     "working",
-     "Fixing slower page changes, MAYA is nearly as fast as before again",
-     "2026-12-29T13:51:13Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -187,10 +186,15 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "The sketch of new Codex chats is ready to choose from",
-   "updated": "2026-12-29T18:51:57Z",
-   "you": "2026-12-29T18:51:57Z",
+   "doing": "New Codex chats: one choice left, on or off from the start",
+   "updated": "2026-12-29T22:28:37Z",
+   "you": "2026-12-29T22:28:37Z",
    "log": [
+    [
+     "waiting",
+     "The sketch of new Codex chats is ready to choose from",
+     "2026-12-29T18:51:57Z"
+    ],
     [
      "working",
      "Sketching how new Codex chats look in MAYA",
@@ -235,11 +239,6 @@
      "waiting",
      "The new Ideas page is first in line, starting around noon",
      "2026-12-29T04:51:35Z"
-    ],
-    [
-     "waiting",
-     "New sketches start around noon",
-     "2026-12-29T02:51:50Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -366,11 +365,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "The new Game Market is with Test",
-   "updated": "2026-12-29T22:02:51Z",
-   "version": "0.169.0",
+   "status": "working",
+   "doing": "Testing that everything works when the new year starts",
+   "updated": "2026-12-29T22:28:37Z",
    "log": [
+    [
+     "waiting",
+     "The new Game Market is with Test",
+     "2026-12-29T22:02:51Z"
+    ],
     [
      "working",
      "Fixing the last tests on the new Game Market",
@@ -415,11 +418,6 @@
      "waiting",
      "Game Market: pay, livelier prices and a check of every graph are with Test",
      "2026-12-28T23:30:05Z"
-    ],
-    [
-     "working",
-     "Testing pay in Game Market over a made-up year",
-     "2026-12-28T22:51:22Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -487,9 +485,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Fixing how recordings are shown, and reading new characters",
-   "updated": "2026-12-29T22:02:50Z",
+   "doing": "Reading characters from a recording and checking each one",
+   "updated": "2026-12-29T22:28:37Z",
    "log": [
+    [
+     "working",
+     "Fixing how recordings are shown, and reading new characters",
+     "2026-12-29T22:02:50Z"
+    ],
     [
      "working",
      "Last recording test on Windows for the Clips page",
@@ -534,11 +537,6 @@
      "waiting",
      "Genshin dailies from recordings are out in 0.145.0",
      "2026-12-29T03:53:10Z"
-    ],
-    [
-     "waiting",
-     "Genshin dailies from recordings are approved for the next version",
-     "2026-12-29T01:52:01Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -547,9 +545,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Fixing small faults on the AI, Torn and Cards pages",
-   "updated": "2026-12-29T22:02:51Z",
+   "doing": "Testing the line that shows when Codex opens a new chat",
+   "updated": "2026-12-29T22:28:37Z",
    "log": [
+    [
+     "working",
+     "Fixing small faults on the AI, Torn and Cards pages",
+     "2026-12-29T22:02:51Z"
+    ],
     [
      "waiting",
      "Search in AI chats is approved and comes in 0.166.0",
@@ -594,11 +597,6 @@
      "waiting",
      "AI chat queue, short titles and the Torn travel timer are with Test",
      "2026-12-29T13:10:16Z"
-    ],
-    [
-     "working",
-     "Fixing old sessions on the AI board, panels, queued messages and the Torn travel timer",
-     "2026-12-29T11:06:30Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -667,9 +665,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Fixing songs without names and songs added twice to playlists",
-   "updated": "2026-12-29T22:02:51Z",
+   "doing": "Finding out why two pages open a little slower",
+   "updated": "2026-12-29T22:28:37Z",
    "log": [
+    [
+     "working",
+     "Fixing songs without names and songs added twice to playlists",
+     "2026-12-29T22:02:51Z"
+    ],
     [
      "working",
      "Measuring on Windows if the new pages make MAYA slower",
@@ -714,11 +717,6 @@
      "waiting",
      "Pasting songs, lyrics in the song panel and quicker covers are in 0.145.0",
      "2026-12-29T02:51:50Z"
-    ],
-    [
-     "working",
-     "Fixing three small things in pasting songs from Spotify",
-     "2026-12-29T01:52:01Z"
     ]
    ]
   },
