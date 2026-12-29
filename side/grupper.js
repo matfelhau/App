@@ -4,7 +4,7 @@ const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(stor
   // Gruppen som alt heter det du skrev, også med andre store bokstaver. Et navn av bare tegn har ingen bokstaver å ligne på.
   grpLik=g=>grpNavn().find(x=>navnEkte(x)===g)??(likt(g)?grpNavn().find(x=>likt(navnEkte(x))===likt(g)):undefined),erSide=l=>/^side:/.test(l.u);
 // Sidene i MAYA som kan ligge blant snarveiene, som u:'side:okter'.
-const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Your hunt','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
+const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Frames','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:/^spill:/.test(l.u)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
 /* ---------- Rekkefølgen ---------- */
 // «Most used» regnes ut når siden åpnes, og står stille mens den er framme.
 let snRang=new Map,avhakt=new Set,snMeny='',limInn=null;const nySnRang=()=>{snRang=new Map(store.links.map(l=>[l.id,has(store.apps,snProg(l))?span(29,0,'a:'+snProg(l)):0]))};

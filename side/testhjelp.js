@@ -46,3 +46,9 @@ Object.assign(module.exports,{les,hode,start});
 const HJEMME={alt:'challenges',pcover:'pc-tid',muover:'musikk',samlekort:'samlekort'};
 const fane=(p,gjor,id)=>p.evaluate(([d,k,h])=>{const q=`[data-do=${d}][data-id="${k}"]`,e=document.querySelector('#head .fnr '+q)||document.querySelector('#nav '+q)||h&&document.querySelector(`#nav a[data-nk="${h}"]`);if(!e)throw Error('finner ikke undersiden '+d+' '+k);e.click()},[gjor,id,HJEMME[id]||'']);
 Object.assign(module.exports,{fane});
+// Åpner et kort på Cards, og en av knappene under det (sti, tall, mnd eller mot). Er et annet kort åpent, lukkes det først. Uten navn åpnes det første.
+const kortet=async(p,n='',fane='')=>{
+  for(const[k,x]of[['.kv [data-do=kstlukk]',1],[n?'.ks [data-do=kort][data-id="'+n+'"]':'.ks [data-do=kort]',0],...(fane?[['.kv [data-do=kvfane][data-id='+fane+']',0]]:[])]){
+    if(!await p.evaluate(k=>{const e=document.querySelector(k);e?.click();return!!e},k)&&!x)throw Error('finner ikke '+k);await p.clock.runFor(150)}
+};
+Object.assign(module.exports,{kortet});
