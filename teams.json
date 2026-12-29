@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:40:27Z",
+ "updated": "2026-12-29T03:40:54Z",
  "teams": [
   {
    "id": "development",
@@ -606,11 +606,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Listing everything MAYA can measure and testing the new year",
-   "updated": "2026-12-29T03:20:36Z",
-   "next": "Reviewing the next update and the backups",
+   "status": "idle",
+   "doing": "Five more checks of speed, privacy and errors are done",
+   "updated": "2026-12-29T03:40:53Z",
    "log": [
+    [
+     "working",
+     "Listing everything MAYA can measure and testing the new year",
+     "2026-12-29T03:20:36Z"
+    ],
     [
      "waiting",
      "Eight more fixes are ready, and nine new tasks are handed out",
@@ -655,11 +659,6 @@
      "waiting",
      "Hidden games stay hidden after a new name, being tested",
      "2026-12-28T23:50:00Z"
-    ],
-    [
-     "waiting",
-     "Your day is right on the days the clocks change, being tested",
-     "2026-12-28T23:49:57Z"
     ]
    ]
   },
