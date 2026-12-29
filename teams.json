@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T17:03:15Z",
+ "updated": "2026-12-29T17:03:56Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Wishlist and Events are built and waiting for testing",
-   "updated": "2026-12-29T16:38:58Z",
+   "doing": "Tested the new Home menu, waiting for the new Settings",
+   "updated": "2026-12-29T17:03:55Z",
    "log": [
+    [
+     "waiting",
+     "Wishlist and Events are built and waiting for testing",
+     "2026-12-29T16:38:58Z"
+    ],
     [
      "working",
      "Building the Events timeline",
@@ -472,11 +477,6 @@
      "waiting",
      "Fable's date and a Stats button in Library are in 0.145.0",
      "2026-12-29T02:51:50Z"
-    ],
-    [
-     "waiting",
-     "Fable's date and a Stats button in Library are with Test",
-     "2026-12-29T02:11:48Z"
     ]
    ]
   },
