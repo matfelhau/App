@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:42:26Z",
+ "updated": "2026-12-29T22:49:20Z",
  "teams": [
   {
    "id": "development",
@@ -605,10 +605,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "idle",
-   "doing": "Nine small fixes on Home, Performance and Up next are ready",
-   "updated": "2026-12-29T22:17:40Z",
+   "doing": "Safer saving and fourteen fixes are out and checked",
+   "updated": "2026-12-29T22:49:19Z",
    "next": "Fixes for Cards and Frames",
    "log": [
+    [
+     "idle",
+     "Nine small fixes on Home, Performance and Up next are ready",
+     "2026-12-29T22:17:40Z"
+    ],
     [
      "idle",
      "Fixes for Events, Wishlist, Performance and Shortcuts are ready for the next version",
@@ -653,11 +658,6 @@
      "idle",
      "21 fixes from Codex are ready for the next version",
      "2026-12-29T16:42:22Z"
-    ],
-    [
-     "working",
-     "Testing eleven fixes and a cleanup from Codex together",
-     "2026-12-29T15:44:41Z"
     ]
    ]
   },
