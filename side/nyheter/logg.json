@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.156.0",
+  "d": "2026-12-29T12:21Z",
+  "n": [
+   "Clips: leave out a game by typing its name, and choose length and quality for each game",
+   "Gacha: the monthly card in Genshin, and a Characters page like the one for Star Rail",
+   "Spending suggests cards and battle passes seen in your recordings, and counts them only when you say yes"
+  ],
+  "r": [
+   "Recording starts again right away when a disk that dropped out is back",
+   "You stay on the same tab when MAYA updates",
+   "Settings no longer jumps while the first copy is made"
+  ]
+ },
+ {
   "v": "0.155.0",
   "d": "2026-12-29T12:01Z",
   "n": [
