@@ -45,7 +45,7 @@ async()=>{ // Ring og perioden før
   const r=await apne(data({[dag(0)]:{Chrome:50}},{apps}),'pc-tid');ok('én type alene er hele ringen',(await r.alle('.rl>.m')).join()==='100%');await r.context().close()},
 async()=>{ // Store grupper
   const L=(n,g)=>({id:n,n,u:'app:x.'+n,g}),p=await apne(data({[dag(0)]:{Alfa:30}},{apps:sp('Alfa'),links:[...Array.from({length:20},(_,i)=>L('Program '+i,'Jobb')),L('Steam','Spillkveld'),L('Alene','Et veldig langt gruppenavn som aldri tar slutt i det hele tatt'),L('Løs','')]}),'snarveier',900);
-  ok('bare gruppen med flere er et sett',await p.locator('.snst').count()===1,await p.locator('.snst').count());ok('et stort sett viser fire og resten som tall',await p.locator('.snst .snmer').textContent()==='+16',await p.locator('.snst .snmer').allTextContents());ok('de andre er festet',await p.locator('.snfi[data-sn]').count()===3,await p.locator('.snfi[data-sn]').count());
+  ok('bare gruppen med flere er et sett',await p.locator('.snst').count()===1,await p.locator('.snst').count());ok('et stort sett viser fire og resten som tall',await p.locator('.snst .snmer').textContent()==='+16',await p.locator('.snst .snmer').allTextContents());ok('alle snarveiene er festet',await p.locator('.snfi[data-sn]').count()===23,await p.locator('.snfi[data-sn]').count());
   for(const w of[900,600,420]){await p.setViewportSize({width:w,height:900});await p.clock.runFor(50);const kl=await p.$$eval('.snst .bt',e=>e.filter(x=>x.scrollWidth>x.clientWidth+1).length);ok('settene får plass ved '+w,await p.bred()&&!kl,kl)}
   await p.context().close()},
 async()=>{ // Forbokstaver i søket, og ikoner i Most played
