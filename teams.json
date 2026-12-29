@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T07:20:54Z",
+ "updated": "2026-12-29T07:38:33Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.152.0 again, with the League fix",
-   "updated": "2026-12-29T07:20:53Z",
+   "status": "idle",
+   "doing": "Approved 0.152.0",
+   "updated": "2026-12-29T07:38:33Z",
    "version": "0.152.0",
    "log": [
+    [
+     "working",
+     "Testing 0.152.0 again, with the League fix",
+     "2026-12-29T07:20:53Z"
+    ],
     [
      "waiting",
      "Waiting for a League fix before 0.152.0",
@@ -173,11 +178,6 @@
      "working",
      "Testing the finished 0.150.0 on Windows",
      "2026-12-29T05:00:19Z"
-    ],
-    [
-     "idle",
-     "Approved 0.149.0",
-     "2026-12-29T04:59:06Z"
     ]
    ]
   },
