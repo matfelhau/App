@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.150.0",
+  "d": "2026-12-29T04:57Z",
+  "n": [
+   "The first time you play a game, its page shows the session while it runs",
+   "Press anywhere in a box on All stats to open it. The line at the bottom says where it goes"
+  ],
+  "r": [
+   "Cards and Road no longer show the old look for a moment before the new one",
+   "The line under the date on Overview stays light when you point at it"
+  ]
+ },
+ {
   "v": "0.149.0",
   "d": "2026-12-29T04:36Z",
   "n": [
