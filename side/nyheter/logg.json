@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.165.0",
+  "d": "2026-12-29T17:37Z",
+  "n": [
+   "Home: Continue and your shortcuts are in the menu",
+   "Shortcuts is one grid, and Open together opens several at once",
+   "The music line at the bottom always stays, with your last song ready to play",
+   "Nine new milestones",
+   "Cards and Frames have a new look. Press a card to see its path, numbers and months"
+  ],
+  "r": [
+   "The list on Stats stays in place when you switch pages"
+  ]
+ },
+ {
   "v": "0.164.0",
   "d": "2026-12-29T16:51Z",
   "n": [
