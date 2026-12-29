@@ -9,7 +9,7 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
 }
 { // #47 og #49: døgnet klokken stilles
   const dS=new Function('dayAt',mellom(les('daggraf.js'),'function dagSek(','// Mellom klokkens')+';return dagSek')(()=>from('2026-10-25')),dV=new Function('dayAt',mellom(les('daggraf.js'),'function dagSek(','// Mellom klokkens')+';return dagSek')(()=>from('2026-03-29'));
-  ok('#47 fra 01 til 04 er fire timer når klokken stilles tilbake, og to når den stilles fram',dS(0,4)-dS(0,1)===4*3600&&dV(0,4)-dV(0,1)===2*3600&&/dagSek\(k,dagStykke\[1\]\)-dagSek\(k,dagStykke\[0\]\)/.test(les('daggraf.js')),[dS(0,4)-dS(0,1)]);
+  ok('#47 fra 01 til 04 er fire timer når klokken stilles tilbake, og to når den stilles fram',dS(0,4)-dS(0,1)===4*3600&&dV(0,4)-dV(0,1)===2*3600&&/dagSek\(d,h\)\*1000/.test(les('daggraf.js')),[dS(0,4)-dS(0,1)]);
   const p=new Function('a','dayAt','return '+/p=(t=>\{const d=new Date\(t\).*?\/14\.4\})/.exec(les('doegnhver.js'))[1])(+from('2026-10-25'),()=>from('2026-10-26'));ok('#49 klokka 12 står midt på linjen også da',p(+new Date(2026,9,25,12))===50&&p(+from('2026-10-26'))===100&&p(+from('2026-10-25'))===0,p(+new Date(2026,9,25,12)));
 }
 { // #40

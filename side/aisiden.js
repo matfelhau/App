@@ -110,7 +110,7 @@ function aiAarFane(){
 }
 /* ---------- Siden ---------- */
 // Øverste linje er lik på alle fanene: fanene til venstre, og Claude og Codex til høyre. Knappene til en fane står på den første linjen under (aiKn). Har fanen ingen slik linje, lager aiMedKn en.
-const aiKn=()=>{const k=!own?'':aiFane==='aitid'?pcPeriode():aiFane==='aisak'?'':aiFane==='aiide'?`<button class="bt hdsm" data-do="iqpanel" title="Ideas for MAYA">${ic('arrow-up-right')}<span>Ideas for MAYA</span></button>`+ideKnapp():aiFane==='aipro'?aiValgt?pjsCtl():demo?'':aiNyKnapp().replace('bt bk','bt')+`<button class="bt bk" data-do="npny">${ic('plus')}New project</button>`:demo?'':aiFane==='ainaa'?aiSky()+aiNyKnapp():'';return k?`<div class="aikn">${k}</div>`:''};
+const aiKn=()=>{const k=!own?'':aiFane==='aitid'?pcPeriode():aiFane==='aisak'?'':aiFane==='aiide'?'':aiFane==='aipro'?aiValgt?pjsCtl():demo?'':aiNyKnapp().replace('bt bk','bt')+`<button class="bt bk" data-do="npny">${ic('plus')}New project</button>`:demo?'':aiFane==='ainaa'?aiSky()+aiNyKnapp():'';return k?`<div class="aikn">${k}</div>`:''};
 const aiMedKn=h=>{const k=aiKn();return!k||h.includes('class="aikn"')?h:`<div class="aikr">${aiFane==='aitid'?'<h2>Your AI time</h2>':aiFane==='aipro'&&!aiValgt?'<h2>Your projects</h2>':''}${k}</div>${h}`};
 const aiSky=()=>own?`<button class="bt hdsm" data-do="aigpt" data-tip="Open ChatGPT">${ic('logo-codex')}<span>Open ChatGPT</span></button><button class="bt hdsm" data-do="aisky" data-tip="Cloud sessions">${ic('cloud')}<span>Cloud sessions</span></button>`:'',aiNyKnapp=()=>own?`<button class="bt bk hdsn" data-do="aiveny" id="aiveny">${ic('plus')}<span>New session</span></button>`:'';
 function aiHoved(){
