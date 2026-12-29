@@ -9,7 +9,7 @@ const U={apps:{...sp('Alfa','Beta'),Koder:{c:'Lage'},Claude:{c:'AI'},Chrome:{c:'
 await Promise.all([
 async()=>{ // Settings i et vanlig, lite vindu
   const p=await apne(data({[dag(1)]:{Alfa:60}},U)),bilde=n=>process.env.BILDER?p.screenshot({path:process.env.BILDER+'/'+n+'.png'}):0,topp=()=>p.evaluate(()=>['.idh','#idq','.idl button'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top))+''),del=async n=>{await p.click(`.idl [data-id="${n}"]`);await p.clock.runFor(100)};
-  await p.evaluate(()=>sessionStorage.removeItem('altmulig-idel'));await p.setViewportSize({width:965,height:640});await p.gå('oversikt');await p.gå('innstillinger');await del('Menu and bars');
+  await p.evaluate(()=>sessionStorage.removeItem('altmulig-idel'));await p.setViewportSize({width:965,height:640});await p.gå('oversikt');await p.gå('innstillinger');await del('Notifications');
   const t0=await topp(),rom=()=>p.evaluate(()=>{const m=document.querySelector('#main'),d=document.querySelector('.idd');return[m.scrollHeight-m.clientHeight,d.scrollHeight-d.clientHeight,d.scrollTop]});let r=await rom();ok('siden selv rulles ikke, bare delen',r[0]===0&&r[1]>40,r);
   await p.hover('.idd');await p.mouse.wheel(0,2000);await new Promise(r=>setTimeout(r,300));r=await rom();ok('toppen og listen står stille når du ruller',r[2]>40&&await topp()===t0,[r,await topp(),t0]);await bilde('rullet');
   await p.evaluate(()=>{const i=[...document.querySelectorAll('.idd .sw')].at(-1);i.click()});await p.clock.runFor(100);ok('et trykk nede på siden flytter den ikke',(await rom())[2]>=r[1]-90&&(await rom())[2]>0,await rom());
@@ -19,8 +19,8 @@ async()=>{ // Settings i et vanlig, lite vindu
   await p.mouse.move(boks.x+20,boks.y+8);ok('teksten lyser ikke opp bryteren',(await S()).endsWith('false'),await S());await p.mouse.click(boks.x+20,boks.y+8);await p.clock.runFor(100);ok('og slår den ikke av eller på',await S()===m0,[m0,await S()]);
   await p.click('#'+id);await p.clock.runFor(100);ok('bryteren virker',await S()!==m0,await S());ok('og har fortsatt et navn',await p.evaluate(i=>document.getElementById(i).labels[0].textContent.length>2,id));
   // Beskjeden
-  await del('About the app');
-  await p.setViewportSize({width:1000,height:800});await p.clock.runFor(100);{const m=await p.evaluate(()=>{const c=document.querySelector('.idd [data-do=check]').parentElement,Y=[...c.children].map(x=>Math.round(x.getBoundingClientRect().top));return[new Set(Y).size,c.previousElementSibling.getBoundingClientRect().bottom<=Y[0]]});ok('knappene på én linje under teksten',m+''==='1,true',m);await bilde('om')}
+  await del('General');await p.click('.idn [data-id="About MAYA"]');await p.clock.runFor(100);
+  await p.setViewportSize({width:1000,height:800});await p.clock.runFor(100);{const m=await p.evaluate(()=>{const k=document.querySelector('.idd [data-do=check]'),r=k.closest('.row').getBoundingClientRect(),b=k.getBoundingClientRect();return[b.right<=r.right+1,b.top>=r.top&&b.bottom<=r.bottom]});ok('Check now står inne i raden for utgaven',m+''==='true,true',m);await bilde('om')}
   for(const[w,h]of[[1400,900],[965,640],[700,800],[420,800]]){await p.setViewportSize({width:w,height:h});await p.clock.runFor(100);await p.evaluate(()=>document.querySelector('.idd [data-do=check],[data-do=check]')?.click());await p.clock.runFor(300);
     const b=await p.evaluate(()=>{const m=document.querySelector('#msg'),a=m.getBoundingClientRect(),s=document.querySelector('#slin').getBoundingClientRect(),g=document.querySelector('#main').getBoundingClientRect();return{t:m.hidden?'':m.textContent,inne:a.right<=g.right&&a.left>=g.left&&a.bottom<=g.bottom,over:s.height>0&&a.bottom>s.top,h:g.right-a.right}});ok(`${w}: beskjeden står inne i siden, ikke over linjen nederst`,b.t&&b.inne&&!b.over&&b.h<40,b);await bilde('beskjed-'+w);await p.clock.runFor(6000)}
   await p.context().close()},

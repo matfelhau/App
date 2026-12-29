@@ -46,3 +46,6 @@ Object.assign(module.exports,{les,hode,start});
 const HJEMME={alt:'challenges',pcover:'pc-tid',muover:'musikk',samlekort:'samlekort'};
 const fane=(p,gjor,id)=>p.evaluate(([d,k,h])=>{const q=`[data-do=${d}][data-id="${k}"]`,e=document.querySelector('#head .fnr '+q)||document.querySelector('#nav '+q)||h&&document.querySelector(`#nav a[data-nk="${h}"]`);if(!e)throw Error('finner ikke undersiden '+d+' '+k);e.click()},[gjor,id,HJEMME[id]||'']);
 Object.assign(module.exports,{fane});
+// Et valg som er tatt bort fra Settings, vises bare for den som har brukt det før. Prøven gjør det samme som bryteren, knappen eller listen gjorde, så valget er satt når siden åpnes.
+const gammeltValg=(p,m)=>p.evaluate(m=>{const v=m.verdi!==undefined,e=document.createElement(m.gjor?'button':v?'select':'input');if(m.id)e.id=m.id;for(const[k,x]of Object.entries(m.data||{}))e.dataset[k]=x;if(m.gjor){e.dataset.do=m.gjor;document.body.append(e);e.click()}else{if(v){e.append(new Option(m.verdi,m.verdi));e.value=m.verdi}else{e.type='checkbox';e.checked=!!m.paa}document.body.append(e);e.dispatchEvent(new Event('change',{bubbles:true}))}e.remove()},m);
+Object.assign(module.exports,{gammeltValg});
