@@ -7,10 +7,12 @@
 // IntersectionObserver svarer først når nettleseren har tegnet et bilde, og da er hendelsene i punkt 2 sendt. Klokka i prøven styrer den ikke. To bilder, for en ny størrelse kan gi en runde til.
 const ro=p=>p.evaluate(()=>new Promise(r=>{let n=0;const f=()=>{const o=new IntersectionObserver(()=>{o.disconnect();++n<2?f():r()});o.observe(document.documentElement)};f()}));
 // Setter begge delene på siden. Skal stå rett før p.clock.install.
+// Bevegelsene i bevegelse.js er ferdige med en gang, så prøven måler siden slik den blir stående. De har sin egen prøve, bevegelse-test.js.
+const utenGlid=p=>p.addInitScript(()=>{const a=Element.prototype.animate;Element.prototype.animate=function(...x){const r=a.apply(this,x);if(r.id==='glid')r.finish();return r};document.startViewTransition=undefined});
 function rolig(p){
   p.setDefaultNavigationTimeout?.(9e4); // En travel maskin kan bruke over et halvt minutt på å åpne siden.
   // Med klokka stoppet viser også performance.now() det samme hele tiden. Prøver som måler fart, må bruke __ekteTid().
-  const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
+  const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await utenGlid(p);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
   for(const n of['click','hover','setViewportSize']){const f=p[n].bind(p);p[n]=async(...a)=>{const v=await f(...a);await ro(p);return v}}
   // Det som nettopp ble skrevet i localStorage, var av og til borte når siden ble lastet på nytt med en gang.
   const om=p.reload.bind(p);p.reload=async(...a)=>{await new Promise(r=>setTimeout(r,150));const v=await om(...a);await ro(p);return v};
@@ -25,7 +27,7 @@ const dra=async(p,fra,til)=>{await fra.hover();await p.mouse.down();await til.ho
 const gaa=async(p,lofte,steg=250)=>{let ferdig=false;lofte.catch(()=>{}).then(()=>ferdig=true);while(await new Promise(r=>setTimeout(r,5)),!ferdig)await p.clock.runFor(steg);return lofte};
 // Måler fart igjen til det er raskt nok, høyst åtte ganger med en pause imellom. Er koden for treg, er alle åtte for trege. Er maskinen opptatt et øyeblikk, er en av dem rask nok.
 const raskt=async(mal,godt,{ganger=8,pause=700}={})=>{let v;for(let i=0;i<ganger;i++){if(i)await new Promise(r=>setTimeout(r,pause));v=await mal();if(godt(v))break}return v};
-module.exports={ro,rolig,til,dra,gaa,raskt};
+module.exports={ro,rolig,utenGlid,til,dra,gaa,raskt};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');

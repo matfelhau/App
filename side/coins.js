@@ -1,7 +1,7 @@
 /* Game Market: siden Your coins, med andelene, kurven mot hele børsen, kampen mot MAYA og nivåene. Settes inn foran start.js av build.py. */
 let cnDel='s',cnMot='b'; // cnMot: hvem forspranget måles mot, b er hele børsen og m er MAYA
-try{const v=localStorage.getItem('altmulig-coinsdel');if('salu'.includes(v||'-'))cnDel=v}catch{}
-const CNDEL={s:'Shares',u:'Dividends',a:'Against the market',l:'Levels'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${mtal(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
+try{const v=localStorage.getItem('altmulig-coinsdel');if('saluj'.includes(v||'-'))cnDel=v}catch{}
+const CNDEL={s:'Shares',j:'Pay',u:'Dividends',a:'Against the market',l:'Levels'},fmynt=v=>`${v>=.5?'+':v<=-.5?'−':''}${mtal(Math.abs(v))}`,fkl=v=>v>=.5?'opp':v<=-.5?'ned':'';
 /* ---------- Nivåene ---------- */
 // store.borstopp er det meste du har hatt. Nivået regnes av det, så det går aldri ned. Det endrer bare fargen på kurven din og merket.
 const CNIVA=[['Beginner',COINS,'light-dark(#3f7df6,#6b9bff)','Blue','#2f62d9'],['Trader',1250,'light-dark(#1b9a90,#3fc7bb)','Teal','#148a7b'],['Broker',1600,'light-dark(#8a63e8,#ab8cf5)','Purple','#6d2fd0'],['Legend',2500,'light-dark(#d08a12,#f0b445)','Gold','#b8791a'],['Tycoon',1e4,'light-dark(#cf4a18,#ff8f63)','Orange','#c22f14'],['Magnate',1e5,'light-dark(#c23a7e,#f07fb4)','Pink','#c21f56'],['Millionaire',1e6,'light-dark(#24809f,#7fd3ee)','Ice blue','#3a8fb0'],['Billionaire',1e9,'light-dark(#2c2618,#f3dc9a)','Black and gold','#5a4413']];
@@ -128,7 +128,7 @@ function cnNivaer(K,niv){
 function coinside(K,niv){
   const n=cnDager(),først=n===1?[COINS]:[],V=[...først,...verdiRekke(K,n)],m=store.maya,M=m?cnMaya(K,m):null;
   return{topp:`<section class="lgv"><div class="ss" role="group" aria-label="Your coins">${Object.entries(CNDEL).map(([k,t])=>`<button data-do="cndel" data-id="${k}" aria-pressed="${k===cnDel}">${t}</button>`).join('')}</div></section>`,V,B:[...først,...cnBors(K,n)],M,
-    html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='u'?utbSide(K):cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
+    html(){return cnDel==='s'?two(cnAndeler(K),cnHandler(K)):cnDel==='j'?loSide(K):cnDel==='u'?utbSide(K):cnDel==='l'?cnNivaer(K,niv):cnMotDel(K,V,this.B,M,niv)}};
 }
 const CNDO={cndel:k=>{cnDel=k;bsHusk('coinsdel',k);draw()},cnalle:()=>{cnAlle=!cnAlle;draw()},cnmot:k=>{cnMot=k;draw()},
   cnslutt:()=>{const m=store.maya;if(!m)return;delete store.maya;if(loaded)save();draw();undone=()=>{store.maya=m};say('Match ended. It doesn’t count.',true)}};
