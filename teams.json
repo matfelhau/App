@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:19:02Z",
+ "updated": "2026-12-29T00:19:08Z",
  "teams": [
   {
    "id": "development",
@@ -482,10 +482,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing on Windows that dailies in Genshin are read from recordings",
-   "updated": "2026-12-28T23:51:40Z",
-   "next": "Reading more games from recordings",
+   "doing": "Testing on Windows that recordings tick off Genshin dailies",
+   "updated": "2026-12-29T00:19:07Z",
+   "next": "Read tonight's other games",
    "log": [
+    [
+     "working",
+     "Testing on Windows that dailies in Genshin are read from recordings",
+     "2026-12-28T23:51:40Z"
+    ],
     [
      "working",
      "Testing the Star Rail statistics pages on Windows",
@@ -530,11 +535,6 @@
      "idle",
      "The PC and MAYA numbers for the new stats page are ready to merge",
      "2026-12-28T18:38:19Z"
-    ],
-    [
-     "working",
-     "Testing New Year's Eve and backups on Windows",
-     "2026-12-28T17:51:33Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
