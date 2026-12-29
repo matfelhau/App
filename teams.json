@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:27:47Z",
+ "updated": "2026-12-29T00:42:51Z",
  "teams": [
   {
    "id": "development",
@@ -480,10 +480,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing on Windows that recordings tick off Genshin dailies",
-   "updated": "2026-12-29T00:19:07Z",
-   "next": "Read tonight's other games",
+   "doing": "Waiting for tonight's other games to be recorded",
+   "updated": "2026-12-29T00:42:51Z",
+   "next": "Read them game by game",
    "log": [
+    [
+     "working",
+     "Testing on Windows that recordings tick off Genshin dailies",
+     "2026-12-29T00:19:07Z"
+    ],
     [
      "working",
      "Testing on Windows that dailies in Genshin are read from recordings",
@@ -528,11 +533,6 @@
      "working",
      "Testing safer recordings on Windows",
      "2026-12-28T18:52:13Z"
-    ],
-    [
-     "idle",
-     "The PC and MAYA numbers for the new stats page are ready to merge",
-     "2026-12-28T18:38:19Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
