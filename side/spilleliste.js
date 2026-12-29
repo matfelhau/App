@@ -93,12 +93,14 @@ document.addEventListener('paste',e=>{
   if(!I.length&&!liste)return;e.preventDefault();if(venterPåFil())return;I.length?lstLim(l,I):lstVei(l)});
 /* ---------- Avspillingen ---------- */
 const lstDen=s=>s.t||'the song';
+// Beskjeden når en sang startes: coveret, og en grønn linje til den spiller. Så står det Playing et øyeblikk.
+const lstBesk=(t,x,l)=>say(t,false,'Undo',{s:x.t||'the song',b:x.a?omsl(x.a,x.al||x.t,'stor'):ic('music'),laster:l,...(l===2?{tid:2100}:{})});
 const LSTORD={trykk:s=>`Spotify opened ${lstDen(s)}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t||'The song'} was not found on Spotify.`,nett:s=>`Couldn’t check ${lstDen(s)} right now. Try again in a moment.`,spill:()=>'Songs can’t be started while a game is in front.'};
 // Tar det tid før sangen er i gang, står det hva MAYA venter på til den spiller, så det aldri ser ut som om trykket ikke ble tatt imot.
 let lstVK='',lstVT=0;function lstVenter(s){const k=['finner','aapnet'].includes(s.s)?[s.id,s.i,s.t].join('\n'):'';if(k!==lstVK){lstVK=k;lstVT=Date.now()+4e3}if(!k||Date.now()<lstVT)return;lstVT=Date.now()+4500;say(s.s==='finner'?`Still looking for ${lstDen(s)} on Spotify…`:`Waiting for Spotify to start ${lstDen(s)}…`)}
 async function lstSjekk(){
-  clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
-  if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${lstDen(s)} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))say('');
+  clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
+  if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${lstDen(s)} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))lstBesk('Playing',{t:s.t||før.t,a:s.a||før.a,al:før.al},2);
   lstVenter(s);if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);if(s.nett&&s.nett!==før.nett)say(`Couldn’t check ${fl(s.nett,'song')} right now. The rest plays on.`);
   if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
 }
@@ -116,7 +118,7 @@ function lstLiker(S,n=60){
 }
 // fritt: er shuffle på, kan den begynne hvor som helst i lista.
 async function lstSpill(S,i=0,id='',fritt=false){
-  if(!lstKan())return;if(playing())return say(LSTORD.spill());const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{LSTS={s:'finner',i,n:S.length,id,t:x[0],a:x[1],sh,re};if(!fritt||!sh)say(`Starting ${x[0]||'the song'} …`);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstLiker(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else lstT=setTimeout(lstSjekk,150)}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
+  if(!lstKan())return;if(playing())return say(LSTORD.spill());const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{LSTS={s:'finner',i,n:S.length,id,t:x[0],a:x[1],al:x[2],sh,re};if(!fritt||!sh)lstBesk('Starting',{t:x[0],a:x[1],al:x[2]},1);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstLiker(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else lstT=setTimeout(lstSjekk,150)}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
 }
 const lstId=()=>{const b=trykket?.closest?.('[data-l]')?.dataset.l;return b&&(store.lister||[]).find(l=>l.id===b)||lstHer()};
 /* ---------- Sidene ---------- */

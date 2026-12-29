@@ -32,7 +32,7 @@ function prøve(){
   const filen=p=>p.evaluate(f=>JSON.parse(__F[f]),fil),har=(d,n)=>d.gacha?.some(x=>x.n===n&&x.hd?.[dag]===2);
   for(const n of [null,A]){
     let p=await åpne(s);await p.evaluate(()=>pr.les());a.ok(har(await filen(p),A));
-    await p.evaluate(n=>pr.slett(n),n);const varsel=await p.innerText(n?'#dlg':'#msg');a.match(varsel,/The numbers read from your recordings weren’t deleted yet. MAYA keeps trying./);
+    await p.evaluate(n=>pr.slett(n),n);const varsel=await p.textContent(n?'#dlg':'#msg');a.match(varsel,/The numbers read from your recordings weren’t deleted yet. MAYA keeps trying./);
     if(process.argv[3]){
       await p.clock.runFor(350);
       for(const colorScheme of ['light','dark'])for(const width of [1400,1000,900,640,420]){
