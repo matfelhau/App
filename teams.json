@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:27:38Z",
+ "updated": "2026-12-29T00:27:47Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Cleaning up old tests that have failed for a while",
-   "updated": "2026-12-28T23:51:40Z",
-   "next": "Open notes from the page check",
+   "doing": "Undersider i sidemenyen, med piler: bygget, prøves nå",
+   "updated": "2026-12-29T00:27:46Z",
    "log": [
+    [
+     "working",
+     "Cleaning up old tests that have failed for a while",
+     "2026-12-28T23:51:40Z"
+    ],
     [
      "working",
      "Building the Star Rail pages into Stats",
@@ -113,11 +117,6 @@
      "working",
      "The big statistics page is with Test and Ideas",
      "2026-12-28T19:01:48Z"
-    ],
-    [
-     "working",
-     "Putting the big statistics page together from every team",
-     "2026-12-28T18:52:13Z"
     ]
    ]
   },
