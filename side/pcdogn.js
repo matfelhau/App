@@ -39,7 +39,7 @@ function pdKlokke(k,t){
   return (t-start)/36e5+(start.getTimezoneOffset()-d.getTimezoneOffset())/60;
 }
 // Den første økta med et spill mens du satt der, som [navn, når].
-function pdForstSpill(k,[a,b]){const SK=skjulteNavn();let f=null;for(const x of store.sess)if(x.s>=a-6e4&&x.s<=b&&catOf(x.n)==='Spill'&&!SK.has(likt(x.n))&&(!f||x.s<f.s))f=x;return f&&{n:f.n,t:pdKlokke(k,Math.max(a,f.s)),vent:Math.max(0,f.s-a)/36e5}}
+function pdForstSpill(k,[a,b]){const SK=skjulteNavn(),nå=Date.now();let f=null;for(const x of store.sess)if(x.s<=nå&&x.s>=a-6e4&&x.s<=b&&catOf(x.n)==='Spill'&&!SK.has(likt(x.n))&&(!f||x.s<f.s))f=x;return f&&{n:f.n,t:pdKlokke(k,Math.max(a,f.s)),vent:Math.max(0,f.s-a)/36e5}}
 function pdStart(bare){
   const uke=pdU>=0,KK=uke?pdDager(pdU).slice().reverse():[7,6,5,4,3,2,1,0];
   const h=pdKlokke,R=[];for(const k of KK){const s=pcSpenn(k);R.push({k,s:s&&{a:h(k,s[0]),b:h(k,s[1]),n:pdForst(s[0]),sp:pdForstSpill(k,s),naa:pcNaa(k,s[1])}})}const M=R.filter(r=>r.s);if(!M.length)return!uke&&age()>0?'':`${hdr('Start and end')}${empty(uke?`Nothing here yet. It comes after your next ${UKED[pdU]}.`:'It shows up here after your first day.')}`;
