@@ -1,8 +1,8 @@
 /* Karakterene i gacha-spill som leses side for side fra opptakene. De får den samme siden Characters som Honkai: Star Rail (statvideo.js). Settes inn foran start.js av build.py. */
 // Bare det spillet selv viste, vises. En side som ikke er åpnet i et opptak, mangler, og regnes aldri ut. Alt er det siste som ble lest.
 let gkL=[],gkF={},gkM=new Map;const GKTYPER=['karakter','talenter','vaapen','eier','fikk'],GKSPILL=[[/^genshin impact/i,'Genshin Impact'],[/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,'Neverness to Everness']],gkSpill=n=>GKSPILL.find(x=>x[0].test(navnEkte(n)))?.[1]||'';
-// Bildene og det faste om en karakter finnes bare for Genshin. gkAlle er alle karakterene som er regnet ut, i alle spill.
-const gkAlle=()=>[...gkM.values()].flatMap(D=>D.P),gkId=k=>'gi'+(gkF[k]?.[0]||''),gkBildeId=/^gi[A-Za-z0-9]{2,40}$/;
+// Det faste om en karakter finnes bare for Genshin. Bildene derfra har gi først i navnet, og de fra Neverness to Everness, som klippes ut av opptakene, har nt. gkAlle er alle karakterene som er regnet ut, i alle spill.
+const gkAlle=()=>[...gkM.values()].flatMap(D=>D.P),gkId=k=>'gi'+(gkF[k]?.[0]||''),gkBildeId=/^(gi|nt)[A-Za-z0-9]{2,40}$/;
 // Kalles når de andre tallene fra opptakene leses. Svarer om noe er nytt.
 function gkTaImot(L,F){
   const tall=Number.isFinite,l=Array.isArray(L)?L.filter(e=>erObj(e)&&GKTYPER.includes(e.type)&&typeof e.k==='string'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[],f=erObj(F)?Object.fromEntries(Object.entries(F).filter(([,x])=>Array.isArray(x)&&typeof x[0]==='string'&&/^[A-Za-z0-9]{2,38}$/.test(x[0]))):{},ny=JSON.stringify([l,f])!==JSON.stringify([gkL,gkF]);
@@ -11,7 +11,7 @@ function gkTaImot(L,F){
 function gkData(n){
   const spill=gkSpill(n);if(!spill||skjultSpill(n))return null;if(own&&loaded&&Date.now()-svSist>6e4){svSist=Date.now();setTimeout(svLes)}if(gkM.has(n))return gkM.get(n);
   const M=new Map;for(const e of gkL)if(e.spill===spill){const x=M.get(e.k)||M.set(e.k,{navn:e.k,sist:0}).get(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl};x.sist=Math.max(x.sist,e.kl)}
-  if(!M.size)return null;const P=[...M.values()].map(x=>{const f=spill==='Genshin Impact'&&gkF[x.navn]||[];return{...x,id:f[0]?gkId(x.navn):x.navn,element:f[1]||x.karakter?.element||x.talenter?.element||'',vtype:f[2]||'',art:x.karakter?.art||'',rolle:x.karakter?.rolle||'',stj:f[3]||0,niva:x.karakter?.niva||0}}).sort((a,b)=>b.niva-a.niva||b.stj-a.stj||a.navn.localeCompare(b.navn));
+  if(!M.size)return null;const P=[...M.values()].map(x=>{const f=spill==='Genshin Impact'&&gkF[x.navn]||[];return{...x,id:f[0]?gkId(x.navn):spill==='Neverness to Everness'&&/^[A-Za-z0-9 ]{2,38}$/.test(x.navn)&&x.karakter?'nt'+x.navn.replace(/ /g,''):x.navn,element:f[1]||x.karakter?.element||x.talenter?.element||'',vtype:f[2]||'',art:x.karakter?.art||'',rolle:x.karakter?.rolle||'',stj:f[3]||0,niva:x.karakter?.niva||0}}).sort((a,b)=>b.niva-a.niva||b.stj-a.stj||a.navn.localeCompare(b.navn));
   setTimeout(svBHent);const D={n,P};gkM.set(n,D);return D;
 }
 const gkBilde=x=>`<span class="svb" data-el="${esc(x.element)}">${svB[x.id]?`<img src="${esc(svB[x.id])}" alt="" decoding="sync">`:`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
