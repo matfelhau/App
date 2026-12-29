@@ -1,0 +1,18 @@
+/* Artistene i Music som et bibliotek (artistbib.js). Skallet til panelet er .bpv, som i Library. */
+.abv>.t{flex-wrap:wrap;row-gap:12px;margin-bottom:18px}.abv>.t>:first-child{flex:1 1 150px;min-width:0}.abv>.t>.ctl{flex:0 1 auto;flex-wrap:nowrap}.abv .sfl .in{width:190px}.absk{white-space:nowrap}
+.abg{display:grid}.abv:has(.abg){container-type:inline-size}.abg{grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px}
+.bpi .abg{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container(max-width:900px){.abg{grid-template-columns:repeat(4,minmax(0,1fr))}}@container(max-width:620px){.abg,.bpi .abg{grid-template-columns:repeat(3,minmax(0,1fr))}}@container(max-width:480px){.abg,.bpi .abg{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}}
+.abk{min-width:0}.abb{display:block;width:100%;padding:0;border:0;background:none;border-radius:var(--d-hjorne);cursor:pointer}.abk.valgt .abb{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+.mqb.abi{width:100%;height:auto;aspect-ratio:1}.abi:not(.mqf2){gap:5%;padding:0 20%}.abi:not(.mqf2) i{flex:1 1 0;max-height:62%}.abi.omsl{padding:0}.abb:hover .abi img{filter:brightness(1.07)}
+.abn{display:flex;align-items:flex-start;gap:8px;padding-top:10px}.abn>div{flex:1;min-width:0;display:grid}.abn a{justify-self:start;max-width:100%;overflow-wrap:anywhere;color:inherit;font-weight:500;font-size:15px;line-height:20px;text-decoration:none}.abn a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}.abn .m{font-size:13px;line-height:18px}
+.abp{margin-top:3px;display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink);cursor:pointer}.abp svg.i{width:13px;height:13px;fill:currentColor}.abp:is(:hover,.gaar){background:var(--d-valgt);color:light-dark(#fff,#10131c)}
+.abgr{display:inline-flex;min-width:0}.abgr .bt:first-child{border-radius:var(--d-hjorne) 0 0 var(--d-hjorne);max-width:180px;border-right:0;padding-right:4px}.abgr .bt:last-child{border-radius:0 var(--d-hjorne) var(--d-hjorne) 0;border-left:0}
+.absj{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;max-width:100%}.absj:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}.mql .absj{justify-self:start;font-weight:500}.arg .absj{padding:4px 10px;font-size:13.5px;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--d-valgt)}
+.absr{display:flex;flex-wrap:wrap;gap:2px 14px}.absr .absj{text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.absr .absj:hover{text-decoration-color:currentColor}
+.bpb>.abst{width:100%;height:auto;aspect-ratio:1.45;border-radius:0}.bpb>.abst:not(.mqf2){gap:2%;padding:0 30%}.bpb>.abst:not(.mqf2) i{flex:1 1 0;max-height:62%}.bpb>.abst.omsl{padding:0}.bpb>.abst.omsl img{object-fit:cover;border-radius:0}
+.abs{padding-top:18px}.abs h3{font-size:14px;font-weight:500;margin:0 0 4px}.abs .mql>li{min-height:44px;gap:10px}#abmere{display:block;height:1px}
+@media(max-width:1340px){.bpi .abv>.t>:first-child{flex-basis:100%}.bpi .abv>.t>.ctl{flex:1}.bpi .abv .sfl{flex:1;min-width:90px}.bpi .abv .sfl .in{width:100%}}
+@media(max-width:1000px){.abv>.t>:first-child{flex-basis:100%}.abv>.t>.ctl{flex:1}.abv .sfl{flex:1;min-width:120px}.abv .sfl .in{width:100%}}@media(max-width:600px){.abv>.t>.ctl{flex-wrap:wrap}.abv .sfl{flex:1 0 100%}}
+#view .abv>.t .ikk{order:3;position:static}@media(max-width:1100px){.bpi .abv>.t>.ctl{flex-wrap:wrap}.bpi .abv .sfl{flex:1 0 100%}}
+@media(max-width:1180px){.abl>li.bred>.bar{display:none}}.abl>li.bred>div{min-width:120px}.abl small{white-space:nowrap}
