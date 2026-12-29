@@ -62,6 +62,8 @@ function tilMed(f,a,b){
 // Legger tilbake bare det slettingen endret, fra etter til før, og lar alt nytt i nå stå.
 function trefletting(før,etter,nå){
   const J=x=>JSON.stringify(x),kopi=x=>x===undefined?x:structuredClone(x),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);if(J(før)===J(etter))return kopi(nå);if(J(nå)===J(etter))return kopi(før);
+  // Er lista like lang alle tre stedene, har hver plass sin egen mening eller er den samme raden. Er den bare sortert om, er den en samling.
+  if([før,etter,nå].every(Array.isArray)&&før.length===etter.length&&nå.length===etter.length&&J(etter.map(J).sort())!==J(nå.map(J).sort()))return før.map((x,i)=>trefletting(x,etter[i],nå[i]));
   if(Array.isArray(før)&&Array.isArray(nå)){const E=new Set((etter||[]).map(J)),N=new Set(nå.map(J)),F=new Set(før.map(J));return kopi([...før.filter(x=>!E.has(J(x))||N.has(J(x))),...nå.filter(x=>!E.has(J(x))&&!F.has(J(x)))])}
   if(!obj(før)||!obj(nå))return kopi(nå===undefined?før:nå);const f={};for(const k of new Set([...Object.keys(før),...Object.keys(nå)])){const v=trefletting(før[k],etter?.[k],nå[k]);if(v!==undefined)f[k]=v}return f;
 }

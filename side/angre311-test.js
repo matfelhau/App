@@ -9,7 +9,7 @@ const nær=(x,y)=>a.ok(Math.abs(x-y)<1e-8,x+' skulle vært '+y);
     const p=await b.newPage({timezoneId:'Europe/Oslo'}),fra=nettsted?'Eksempel':'Valheim',tilNavn=nettsted?'chrome':'Rocket League';
     const d={v:1,imported:true,apps:{[fra]:{c:'Spill'},[tilNavn]:{c:nettsted?'Nett':'Spill'}},opptak:{sek:120,psek:{[fra]:120}},foer:{[fra]:45,[tilNavn]:25},
       days:{[k]:{a:{[fra]:10,[tilNavn]:5},t:{[fra]:{15:10},[tilNavn]:{15:5}},h:Array(24).fill(0),ai:[],f:{[fra]:[56400,57000],[tilNavn]:[55000,55300]}}},
-      sess:[{n:fra,s:T-6e5,e:T,m:10,b:[]}],...(nettsted?{nettsted:[{n:fra,fra:T-6e5,b:tilNavn}]}:{ko:[fra],varselav:[fra]})};
+      sess:[{n:fra,s:T-6e5,e:T,m:10,b:[]}],...(nettsted?{nettsted:[{n:fra,fra:T-6e5,b:tilNavn}]}:{ko:[fra],varselav:[fra],mester:{[fra]:['','','','2026-10-28',''],[tilNavn]:['2026-09-01','','','',''],Stardew:['','','','','']},dagrunde:{n:{t:T-6e5,o:'x',i:0,st:'ask',s:T,h:'pause',L:[[fra,null],['Stardew',null]]}}})};
     try{
       await p.addInitScript('('+mock+')('+JSON.stringify({__own:1,[fil]:JSON.stringify(d)})+')');rolig(p);await p.clock.install({time:T});
       await p.route('**/*',r=>r.request().url()==='https://maya.invalid/'?r.fulfill({contentType:'text/html',body:html.slice(0,sl)+'\nwindow.prove=s=>eval(s);\n'+html.slice(sl)}):r.abort());
@@ -19,6 +19,7 @@ const nær=(x,y)=>a.ok(Math.abs(x-y)<1e-8,x+' skulle vært '+y);
       }
       const lesData=()=>e("structuredClone(store)"),etter=await lesData();nær(etter.days[k].a[tilNavn],15);
       await e("store.opptak.psek.Stardew=600;store.opptak.pkval={Stardew:'stor'};last=0");
+      if(!nettsted)await e("store.mester['Rocket League']=['2026-09-01','','2026-12-28','2026-11-01',''];store.mester.Stardew[1]='2026-12-28';store.dagrunde.n.L[0][1]=5;1");
       const mål=nettsted?'chrome':'rocketleague';
       await e("const t="+T+";seen({k:'t',n:'"+mål+"',i:0},t);seen({k:'t',n:'"+mål+"',i:0},t+5000);seen({k:'t',n:'cs2',i:0},t+10000);1");
       const målt=await lesData();nær(målt.days[k].a[tilNavn],15+5/60);nær(målt.days[k].a['Counter-Strike 2'],5/60);
@@ -29,7 +30,8 @@ const nær=(x,y)=>a.ok(Math.abs(x-y)<1e-8,x+' skulle vært '+y);
       a.equal(s.foer[fra],45);a.equal(s.foer[tilNavn],25);
       nær(s.sess.find(x=>x.n===fra).m,10);nær(s.sess.find(x=>x.n==='Counter-Strike 2').m,5/60);
       if(nettsted)a.deepEqual(s.nettsted,d.nettsted);else{
-        nær(s.sess.findLast(x=>x.n===tilNavn).m,5/60);a.deepEqual(s.ko,d.ko);a.deepEqual(s.varselav,d.varselav);a.equal(s.samme?.[fra],undefined)
+        nær(s.sess.findLast(x=>x.n===tilNavn).m,5/60);a.deepEqual(s.ko,d.ko);a.deepEqual(s.varselav,d.varselav);a.equal(s.samme?.[fra],undefined);
+        a.deepEqual(s.mester,{...d.mester,Stardew:['','2026-12-28','','','']});a.deepEqual(s.dagrunde.n.L,[[fra,5],['Stardew',null]])
       }
       console.log('ok',fra)
     }catch(err){feil.push(err);console.error('FAIL',fra,err)}finally{await p.close()}
