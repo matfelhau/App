@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:49:45Z",
+ "updated": "2026-12-29T11:51:27Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Undersider for Compare og Achievements er hos Test. Bunnlinjen og flere milepæler venter på svar.",
-   "updated": "2026-12-29T11:38:26Z",
+   "status": "working",
+   "doing": "Fixing two things on Stats: a picked number that stays hidden, and Music that shows up late",
+   "updated": "2026-12-29T11:51:24Z",
    "log": [
+    [
+     "waiting",
+     "Undersider for Compare og Achievements er hos Test. Bunnlinjen og flere milepæler venter på svar.",
+     "2026-12-29T11:38:26Z"
+    ],
     [
      "waiting",
      "The list of everything in Settings is ready for new sketches",
@@ -112,11 +117,6 @@
      "working",
      "Fixing three small things in the side menu with subpages and arrows",
      "2026-12-29T00:52:29Z"
-    ],
-    [
-     "working",
-     "Undersider i sidemenyen, med piler: bygget, prøves nå",
-     "2026-12-29T00:27:46Z"
     ]
    ]
   },
@@ -183,10 +183,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "The new Ideas page is out in 0.151.0",
-   "updated": "2026-12-29T06:11:13Z",
+   "status": "working",
+   "doing": "Drawing the best ideas from Codex, and Daily run",
+   "updated": "2026-12-29T11:51:24Z",
    "log": [
+    [
+     "idle",
+     "The new Ideas page is out in 0.151.0",
+     "2026-12-29T06:11:13Z"
+    ],
     [
      "waiting",
      "The new Ideas page is waiting for Windows tests",
@@ -231,11 +236,6 @@
      "waiting",
      "The Ideas page has a new sketch to look at",
      "2026-12-28T22:47:42Z"
-    ],
-    [
-     "waiting",
-     "Sketches for Overview and the game pages are approved and handed over",
-     "2026-12-28T21:53:10Z"
     ]
    ]
   },
@@ -363,8 +363,8 @@
    "name": "Sessions",
    "status": "waiting",
    "doing": "Streamers and more stats are out in 0.153.0. The casino sketch waits for an answer",
-   "updated": "2026-12-29T10:51:13Z",
-   "you": "2026-12-29T10:51:13Z",
+   "updated": "2026-12-29T11:51:24Z",
+   "you": "2026-12-29T11:51:24Z",
    "log": [
     [
      "waiting",
@@ -480,11 +480,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Reading a new recording starts around noon",
-   "updated": "2026-12-29T04:51:35Z",
-   "next": "Monthly cards and battle passes on Spending",
+   "status": "working",
+   "doing": "Trying recording choices per game and a characters page for Genshin on Windows",
+   "updated": "2026-12-29T11:51:24Z",
    "log": [
+    [
+     "waiting",
+     "Reading a new recording starts around noon",
+     "2026-12-29T04:51:35Z"
+    ],
     [
      "waiting",
      "Genshin dailies from recordings are out in 0.145.0",
@@ -529,11 +533,6 @@
      "working",
      "Reading Star Rail battles from recordings",
      "2026-12-28T21:53:10Z"
-    ],
-    [
-     "waiting",
-     "Sketch of battle stats from recordings, ready for an answer",
-     "2026-12-28T20:51:59Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -602,10 +601,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Two large jobs are ready for Codex: safer saving and eleven fixes",
-   "updated": "2026-12-29T11:49:44Z",
-   "next": "Review the fixes from Codex",
+   "doing": "Codex has two large jobs: safer saving and eleven fixes",
+   "updated": "2026-12-29T11:51:24Z",
    "log": [
+    [
+     "waiting",
+     "Two large jobs are ready for Codex: safer saving and eleven fixes",
+     "2026-12-29T11:49:44Z"
+    ],
     [
      "idle",
      "Reviewed everything from the night: tests for 2027 pass and 30 reports are closed",
@@ -650,11 +653,6 @@
      "waiting",
      "Eight more fixes are ready, and nine new tasks are handed out",
      "2026-12-29T03:09:55Z"
-    ],
-    [
-     "waiting",
-     "Eight more fixes are ready and waiting for a release",
-     "2026-12-29T02:54:10Z"
     ]
    ]
   },
