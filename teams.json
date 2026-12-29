@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T07:39:01Z",
+ "updated": "2026-12-29T07:39:04Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.152.0 is out",
-   "updated": "2026-12-29T07:39:00Z",
+   "status": "waiting",
+   "doing": "0.153.0 waits for a sound test on the PC",
+   "updated": "2026-12-29T07:39:04Z",
    "log": [
+    [
+     "idle",
+     "0.152.0 is out",
+     "2026-12-29T07:39:00Z"
+    ],
     [
      "working",
      "Testing 0.152.0",
@@ -53,11 +58,6 @@
      "idle",
      "0.149.0 is out",
      "2026-12-29T05:00:15Z"
-    ],
-    [
-     "working",
-     "Testing 0.149.0",
-     "2026-12-29T04:29:59Z"
     ]
    ]
   },
