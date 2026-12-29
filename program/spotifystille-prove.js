@@ -1,4 +1,4 @@
-// Prøver mot ekte Spotify på en PC at vinduet ikke popper opp når en sang startes. Kjøres for hånd: node spotifystille-prove.js, med lister bak for hele spillelister, knapper for neste, forrige og gjenta, plass for hvor sangen begynner, eller dekket for et vindu som dekker hele Spotify.
+// Prøver mot ekte Spotify på en PC at vinduet ikke popper opp når en sang startes. Kjøres for hånd: node spotifystille-prove.js, med lister bak for hele spillelister, knapper for neste, forrige og gjenta, plass for hvor sangen begynner, limt for rader med bare en lenke, eller dekket for et vindu som dekker hele Spotify.
 // Et lite, blått vindu står i for MAYA. Bare vinduet til Spotify blir spurt om hvordan det står, ingenting av skjermen leses. Volum, vindu og pause settes tilbake.
 const{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os'),vent=ms=>new Promise(r=>setTimeout(r,ms)),logg=(...x)=>console.log(new Date().toISOString().slice(11,23),...x);
 const src=fs.readFileSync(path.join(__dirname,'src','core.js'),'utf8').replace(/\r/g,''),kode=/const musikkKode=`([\s\S]*?)`;/.exec(src)[1],vindu=/const vinduKode=String.raw`([\s\S]*?)`;/.exec(src)[1],D=fs.mkdtempSync(path.join(os.tmpdir(),'sps-'));
@@ -65,8 +65,15 @@ fs.writeFileSync(path.join(D,'p.cs'),CS);execFileSync('C:\\Windows\\Microsoft.NE
     await trykk('A igjen','Cola',p=>p<9);await trykk('B igjen','Get Free',p=>p<9);
     inn('seek 90');await vent(2500);inn('pause');await vent(6000);logg('     på pause, på',naa().toFixed(1));await trykk('B fra pause','Get Free',p=>p>85&&p<110);S.SKRIV['sangko:']('');
   };
+  // Rader limt inn fra Spotify har bare en lenke. Riktig sang skal starte, og raden skal få navnet fra Windows, også når noe annet spiller fra før.
+  const limt=async()=>{
+    for(const[n,id,vil]of[['limt rad 1','1AuIetjrb3KjWrAC56Tzxo','Get Free'],['limt rad 2, mens den første spiller','4XjYVIweUldL23o4wsgQ3c','Cola']]){
+      const N=()=>JSON.parse(S.LES['sangnavn:'](JSON.stringify([id]))).N[id];await maal(n,async()=>{S.SKRIV['sangko:'](JSON.stringify({L:[['','','',0,id]],i:0,id:'p'}))},()=>st().s==='spiller'||ute());
+      for(let i=0;i<100&&!N();i++)await vent(100);logg(siste.t===vil&&N()?.[0]===vil?'OK  ':'FEIL','     spiller',siste.t,'| raden fikk navnet',JSON.stringify(N()||null))}
+    S.SKRIV['sangko:']('');
+  };
   while(siste.s==='venter')await vent(100);await vent(3000);await si('husk');const v0=siste.v??null,spilte=siste.s,for_=await si('?');logg('start',spilte,siste.t||'','volum',v0,'|',for_);if(v0!==null)inn('volum 8');
-  try{if(/uten vindu/.test(for_)&&siste.s==='ingen')logg('Spotify er lukket, så ingenting prøves');else if(process.argv[2]==='lister')await lister();else if(process.argv[2]==='knapper')await knapper();else if(process.argv[2]==='plass')await plass();else if(process.argv[2]==='dekket')await dekket();else{
+  try{if(/uten vindu/.test(for_)&&siste.s==='ingen')logg('Spotify er lukket, så ingenting prøves');else if(process.argv[2]==='lister')await lister();else if(process.argv[2]==='knapper')await knapper();else if(process.argv[2]==='plass')await plass();else if(process.argv[2]==='limt')await limt();else if(process.argv[2]==='dekket')await dekket();else{
     await si('ned');await vent(700);await kjor('minimert 1','Cola');inn('volum 8');await kjor('minimert 2','Get Free');await kjor('minimert 3','Cola');
     inn('pause');await vent(1500);await kjor('minimert, på pause','Get Free');
     await si('opp');await vent(700);logg('åpnet',await si('?'));await kjor('åpent bak 1','Cola');await kjor('åpent bak 2','Get Free')}
