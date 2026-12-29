@@ -1,11 +1,17 @@
 /* Teamene som jobber på MAYA i skyen, under Now på AI-siden. De ligger ikke på PC-en, så dette er bare det de selv har skrevet i en åpen fil på GitHub. Settes inn foran start.js av build.py. */
 // store.skyteam er bryteren i Settings. Uten valg er den på hos den som hadde MAYA før den kom, eller har lageret til MAYA på PC-en, og av for alle andre. Et team som ikke har skrevet på halvannen time, vises aldri som i arbeid.
-const ATREP='matfelhau/app',ATGML=54e5,ATST={working:['ay-jobb','Working'],waiting:['ay-vent','Waiting'],idle:['ay-stopp','Finished']};let ATL=null,atHenter=false,atT=0,atFeil='',atValg='',atOpp=0;
+const ATREP='matfelhau/app',ATGML=54e5,ATST={working:['ay-jobb','Working'],waiting:['ay-vent','Waiting'],idle:['ay-stopp','Finished']};let ATL=null,atHenter=false,atT=0,atFeil='',atValg='',atOpp=0,atJobb=[],atJobbT=0;
 const ATFRA='2026-12-28',atPaa=()=>typeof store.skyteam==='boolean'?store.skyteam:Object.keys(store.days).some(k=>k<ATFRA)||(SKR||[]).some(x=>x[1].toLowerCase()===ATREP),atMed=()=>own&&!demo&&atPaa();
 const atInnst=(row,sw)=>row('MAYA teams in the cloud','',sw('skyteam',atPaa()),'skyteam');
 async function atHent(){
   if(atHenter||page!=='ai'||aiFane!=='ainaa'||document.hidden||playing()&&!document.hasFocus()||Date.now()-atT<(atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
-  try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
+  try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0;atJobb=(Array.isArray(o.J)?o.J:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string');atJobbT=+o.jopp||0}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
+}
+// Oppgavene som går av seg selv i skyen, under Scheduled. Neste gang regnes ut herfra når listen er fersk nok til at det stemmer.
+const atJobber=()=>{if(!own||demo)return[];setTimeout(atHent);return atMed()?atJobb:[]},atOfte=m=>!m?'':m%10080===0?m===10080?'Every week':`Every ${m/10080} weeks`:m%1440===0?m===1440?'Every day':`Every ${m/1440} days`:m%60===0?m===60?'Every hour':`Every ${m/60} hours`:`Every ${m} min`;
+function atSkyliste(){
+  const nå=Date.now(),J=atJobber();if(!J.length)return'';const fersk=nå-atJobbT<108e5,neste=([,m,,n,paa])=>{if(!paa||!n||!fersk)return 0;while(m&&n<=nå)n+=m*6e4;return n>nå?n:0};
+  return`<h3 class="ayzs">${ic('cloud')}In the cloud</h3><ul>${[...J].sort((a,b)=>b[4]-a[4]||(neste(a)||1/0)-(neste(b)||1/0)).map(j=>{const n=neste(j);return`<li>${ayLogo('c')}<div><b class="el">${esc(j[0])}</b><small class="el">${[atOfte(j[1]),n?`next ${dag2(n)}${klok(n)}`:''].filter(Boolean).join(', ')}</small></div><time>${j[2]?aySiden(j[2]):'Not run yet'}</time>${j[4]?'':ayPil('lagt','Off')}</li>`}).join('')}</ul>`;
 }
 function atDel(){
   if(!own||demo)return'';setTimeout(atHent);if(!atMed())return'';if(!ATL?.length)return`<section class="aitm">${hdr('MAYA teams in the cloud','')}<p class="m" role="status">${atFeil==='nett'?'MAYA couldn’t reach the list. It tries again in a minute.':atFeil?'The list comes when your game is in the background.':ATL?'No team has written anything yet.':'Finding the teams…'}</p></section>`;const nå=Date.now(),gml=x=>x[1]!=='idle'&&nå-x[3]>ATGML,du=x=>x[4]?.du>0&&nå-x[4].du<ATGML,R=x=>du(x)?0:gml(x)?2:x[1]==='working'?1:x[1]==='waiting'?3:4;

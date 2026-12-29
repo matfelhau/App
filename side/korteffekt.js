@@ -1,8 +1,8 @@
 /* Effektene på samlekortene: bronse i piksler, sølv med dybde, gravert gull, holo, slipte flater og obsidian som lever. Settes inn foran start.js av build.py. */
 // Ett usynlig lerret tegner alle kortene, ett om gangen, og kortet får en kopi. Uten WebGL, og til kortet er klart, vises kortet slik tegn() lager det.
-// Bare kortet under musa tegnes løpende, og det store obsidiankortet. Alt stopper når et spill er foran eller vinduet er skjult, og da slippes skjermkortet.
+// Bare kortet under musa tegnes løpende, og det store obsidiankortet. Alt stopper når et spill er foran eller vinduet er skjult, og da slippes skjermkortet. Er MAYA vinduet du bruker, får kortene effekten én gang likevel (kxStille).
 const KX={Bronze:0,Silver:1,Gold:2,Holo:3,Ruby:4,Diamond:4,Obsidian:5},KXHVILE=[-.35,-.45],KXFARGE={Ruby:['1.,.22,.36','1.,.78,.84','.40,.02,.10','1.,.55,.66','5.2','.7'],Diamond:['.36,.74,1.','.90,.98,1.','.10,.36,.52','.86,.98,1.','8.4','.4']};
-const kxRolig=matchMedia('(prefers-reduced-motion:reduce)'),kxStopp=()=>document.hidden||!!playing();
+const kxRolig=matchMedia('(prefers-reduced-motion:reduce)'),kxStopp=()=>document.hidden||!!playing(),kxStille=()=>document.hidden||!!playing()&&!document.hasFocus();
 let kxG=null,kxFeil=0,kxMistet=0,kxRull=0,kxP={},kxTex=new Map,kxAf=0,kxSok=0,kxVent=0,kxTekstC=null;
 const kxGitt=()=>{if(kxFeil===3&&Date.now()-kxMistet>3e5)kxFeil=0;return kxFeil>2};
 // Lerretet lages når det første kortet trenger det. Mistes det tre ganger på kort tid, brukes kortene uten effekt i fem minutter.
@@ -56,21 +56,25 @@ function kxSkriv(c,{x,W,r,logo}){
 function kxTegn(e,{m=KXHVILE,h=0,t=4,b=0,tekst=null,naa=false}={}){
   const k=e.kx,p=kxProgram(k.r,naa);if(!p)return false;const T=kxBilde(k);if(!T)return false;const{G,l}=kxG,W=e.width,H=e.height,w=Math.min(W,b||W),v=Math.min(H,Math.round(w*1.42));if(l.width<w){l.width=w;l.height=Math.ceil(w*1.42)}
   G.viewport(0,0,w,v);G.useProgram(p.P);G.bindTexture(G.TEXTURE_2D,T);G.uniform2f(p.m,...m);G.uniform1f(p.h,KX[k.r]?.35+.65*h:h);G.uniform1f(p.t,t);G.uniform1f(p.LI,W>600?96:64);G.drawArrays(G.TRIANGLES,0,3);if(G.isContextLost())return false;
-  const c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.save();rund(c,0,0,W,H,W*.07);c.clip();c.imageSmoothingQuality='high';c.drawImage(l,0,l.height-v,w,v,0,0,W,H);c.restore();if(tekst)c.drawImage(tekst,m[0]*h*W*.006,m[1]*h*W*.006);else kxSkriv(c,k);return k.ferdig=true;
+  const c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.save();rund(c,0,0,W,H,W*.07);c.clip();c.imageSmoothingQuality='high';c.drawImage(l,0,l.height-v,w,v,0,0,W,H);c.restore();if(tekst)c.drawImage(tekst,m[0]*h*W*.006,m[1]*h*W*.006);else kxSkriv(c,k);kxVis(e);return k.ferdig=true;
 }
+// Til effekten er klar, står kortet som en rolig grå flate, så det aldri bytter fra ett utseende til et annet foran deg (Mathias, 29.12.2026). Kommer den ikke, vises kortet slik tegn() laget det.
+const KXTOM='brightness(0) invert(.5) opacity(.16)';
+function kxVis(e){if(e.kxt){clearTimeout(e.kxt);e.kxt=0;e.style.filter=''}}
+function kxSkjul(e){if(e.kxt||kxStille()||kxGitt())return;e.style.filter=KXTOM;e.kxt=setTimeout(()=>kxVis(e),6e3)}
 // Om kortet får effekten når det er tegnet.
 const kxKan=x=>!x.ramme&&!skjultSpill(x.n)&&has(KX,rang(x.m)[0])&&kxFeil<9&&!!(kortMotiv(x.n)||motiv(x.n)[0]);
 // Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang.
 function kxFest(e,x,W,naa){
-  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;const B=kortMotiv(x.n),i=B?B.i:motiv(x.n)[0];if(!i)return e;
-  e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:false};e.classList.add('kx');if(naa)kxTegn(e,{naa:true});kxSnart();return e;
+  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;kxVis(e);const B=kortMotiv(x.n),q=B?null:motiv(x.n),i=B?B.i:q[0];if(!i||!B&&kortVenter(x.n)){if(!naa&&(q?.[2]||kortVenter(x.n)))kxSkjul(e);return e}
+  e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:false};e.classList.add('kx');if(naa)kxTegn(e,{naa:true});else if(!(W>600&&!kxStille()&&kxP[r]?.ok&&kxTegn(e)))kxSkjul(e);kxSnart();return e;
 }
 /* ---------- De stille kortene: de på skjermen først, noen få om gangen ---------- */
 // Mens siden rulles, tegnes ingenting, så rullingen ikke hakker.
 const kxSnart=(ms=0)=>{if(kxSok)return;kxSok=setTimeout(()=>requestAnimationFrame(()=>{kxSok=0;kxSe()}),ms)};
 function kxSe(){
-  if(kxStopp())return;if(kxGitt()){if(kxFeil===3)kxSnart(6e4);return}if(performance.now()-kxRull<120)return kxSnart(60);const t0=performance.now();let mer=0;
-  const L=[...document.querySelectorAll('canvas.kx')].filter(e=>e.kx&&!e.kx.ferdig).map(e=>[e,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.bottom>-500&&r.top<innerHeight+500).sort((a,b)=>Math.abs(a[1].top)-Math.abs(b[1].top));
+  if(kxStille())return;if(kxGitt()){for(const e of document.querySelectorAll('canvas.kx'))kxVis(e);if(kxFeil===3)kxSnart(6e4);return}if(performance.now()-kxRull<120)return kxSnart(60);const t0=performance.now();let mer=0;
+  const L=[...document.querySelectorAll('canvas.kx')].filter(e=>e.kx&&!e.kx.ferdig).map(e=>[e,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.bottom>-1200&&r.top<innerHeight+1200).sort((a,b)=>Math.abs(a[1].top)-Math.abs(b[1].top));
   for(const[e]of L){if(performance.now()-t0>4){mer=1;break}if(!kxTegn(e))mer=50}
   if(L.length)kxHold();if(mer&&!kxGitt())kxSnart(mer);kxLever();
 }

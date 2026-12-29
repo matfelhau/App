@@ -8,37 +8,52 @@ const boksBunn=()=>{const r=document.querySelector('#slin:not([hidden])')?.getBo
 function tittVis(e,id,html,fast=false,side=false){
   clearTimeout(tittOm);let b=$('titt');if(!html)return tittBort();if(!b){b=document.createElement('div');b.id='titt';b.className='meny';document.body.append(b)}
   b.innerHTML=html;b.hidden=false;b.classList.toggle('fast',fast);if(e.closest('dialog')){b.popover='manual';b.showPopover()}else if(b.popover)b.removeAttribute('popover');tittVed=id;tittFast=fast;// I en liste er det hele raden boksen skal ligge ved siden av, så den ikke dekker tallene i den.
-  tittRad=side?e.closest('li,tr'):null;const r=(tittRad||e).getBoundingClientRect(),bunn=boksBunn(),w=b.offsetWidth,h=b.offsetHeight;
-  b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';b.style.top=(r.bottom+6+h>bunn-8&&r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';
-  const høyre=r.right+10+w<=innerWidth-8,venstre=r.left-w-10>=8;b.classList.toggle('under',!høyre&&!venstre);
-  if(side&&(høyre||venstre)){b.style.left=(høyre?r.right+10:r.left-w-10)+'px';b.style.top=Math.max(8,Math.min(bunn-h-8,r.top))+'px'}
+  // Mål på nytt uten rullefeltet fra forrige rad.
+  b.style.maxHeight=b.style.overflowY=b.style.pointerEvents=b.style.overscrollBehavior='';b.removeAttribute('tabindex');b.scrollTop=0;
+  tittRad=side?e.closest('li,tr'):null;const r=(tittRad||e).getBoundingClientRect(),bunn=boksBunn()-8,w=b.offsetWidth;
+  const høyre=r.right+10+w<=innerWidth-8,venstre=r.left-w-10>=8,ved=side&&(høyre||venstre),over=r.top-14,under=bunn-r.bottom-6;
+  const plass=Math.floor(ved||Math.max(over,under)<=0?bunn-8:Math.max(over,under));
+  b.classList.toggle('under',!høyre&&!venstre);
+  if(b.offsetHeight>plass){
+    b.style.maxHeight=plass+'px';b.style.overflowY='auto';b.style.overscrollBehavior='contain';b.style.pointerEvents='auto';b.tabIndex=0
+  }
+  // Uten mellomrom kan musa gå rett inn på rullefeltet uten å treffe neste rad.
+  const gap=b.tabIndex===0?0:6,x=ved?(høyre?r.right+10:r.left-b.offsetWidth-10):r.left,h=b.offsetHeight,y=ved?r.top:over>under?r.top-gap-h:r.bottom+gap;
+  b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,x))+'px';b.style.top=Math.max(8,Math.min(bunn-h,y))+'px'
 }
 // Den felles formen: ikonet til venstre, navnet og tallet på første linje, det lille under, så en tynn linje og merkene.
 const boksTopp=(ikon,navn,tall,under='')=>`<div class="bxh">${ikon}<b class="el">${navn}</b><strong>${tall}</strong>${under?`<span class="m">${under}</span>`:''}</div>`,boksMerker=L=>L.length?`<div class="bxm">${L.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'';
 // Teksten i data-tip får den samme formen i hele appen: overskriften og tallet øverst, en strek, og så radene med tallene rett under hverandre.
-// \t skiller navnet fra tallet, \n er ny linje, \u0001 foran et navn gir ikonet, og \u0002klasse| gir en fargeprikk. En linje uten tall er en merknad. Et spill eller program på en rad får alltid ikonet sitt.
+// \t skiller navnet fra tallet, \n er ny linje, \u0001 foran et navn gir ikonet, \u0002klasse| gir en fargeprikk, og \u0003type|farge| gir ikonet til typen, eller bare fargen. En linje uten tall er en merknad. Et spill eller program på en rad får alltid ikonet sitt.
 const TIPTALL=/^(under |over |about )?[−+]?[\d.,]+ ?(h|min|s|%|coins?|days?|sessions?|km|m|times?)?( \d+ (min|s))?$/i;
 function tipFyll(tip,tekst){
-  const L=tekst.replace(/(\d\d:\d\d)–(?=\d\d:\d\d)/g,'$1 to ').split('\n').map((r,nr)=>{const ik=r[0]==='\u0001',pr=r[0]==='\u0002',i=r.indexOf('|');const D=(ik?r.slice(1):pr?r.slice(i+1):r).split('\t');return{ik:ik||!pr&&nr>0&&D.length>1&&has(store.apps,D[0]),pr:pr?r.slice(1,i):'',D}});
+  const L=tekst.replace(/(\d\d:\d\d)–(?=\d\d:\d\d)/g,'$1 to ').split('\n').map((r,nr)=>{const ik=r[0]==='\u0001',pr=r[0]==='\u0002',ty=r[0]==='\u0003'?r.slice(1).split('|',2):null,i=ty?ty.join('|').length+1:r.indexOf('|');const D=(ik?r.slice(1):pr||ty?r.slice(i+1):r).split('\t');return{ty,ik:ik||!pr&&!ty&&nr>0&&D.length>1&&has(store.apps,D[0]),pr:pr?r.slice(1,i):'',D}});
   // Står tallet alene på linjen under overskriften, hører det til den.
   if(L[1]&&L[0].D.length===1&&L[1].D.length===1&&!L[1].ik&&!L[1].pr&&TIPTALL.test(L[1].D[0]))L[0].D.push(...L.splice(1,1)[0].D);
-  const rad=x=>x.ik||x.pr||x.D.length>1&&x.D[1]!=='';let foer='hode';tip.classList.toggle('en',L.length===1&&!rad(L[0]));
-  tip.replaceChildren(...L.map((x,i)=>{const d=document.createElement('div'),type=!i&&!x.ik&&!x.pr?'hode':rad(x)?'rad':'merk';d.className=(type==='hode'?'tph':type==='rad'?'ts':'tpn')+(x.pr?' tt':'')+(i&&type==='rad'&&foer!=='rad'||type==='merk'&&foer==='rad'?' tpd':'');foer=type;
-    if(x.ik)d.innerHTML=ico(x.D[0]);else if(x.pr)d.innerHTML=`<i class="${esc(x.pr)}"></i>`;d.append(...x.D.map(v=>{const e=document.createElement('span');e.textContent=v;return e}));return d}));
+  const rad=x=>x.ik||x.pr||x.ty||x.D.length>1&&x.D[1]!=='';let foer='hode';tip.classList.toggle('en',L.length===1&&!rad(L[0]));
+  tip.replaceChildren(...L.map((x,i)=>{const d=document.createElement('div'),type=!i&&!x.ik&&!x.pr?'hode':rad(x)?'rad':'merk';d.className=(type==='hode'?'tph':type==='rad'?'ts':'tpn')+(x.pr||x.ty&&!x.ty[0]?' tt':'')+(i&&type==='rad'&&foer!=='rad'||type==='merk'&&foer==='rad'?' tpd':'');foer=type;
+    if(x.ik)d.innerHTML=ico(x.D[0]);else if(x.ty)d.innerHTML=x.ty[0]?hvTypeIko(...x.ty):`<i style="--c:${esc(x.ty[1])}"></i>`;else if(x.pr)d.innerHTML=`<i class="${esc(x.pr)}"></i>`;d.append(...x.D.map(v=>{const e=document.createElement('span');e.textContent=v;return e}));return d}));
 }
 // Det det går an å peke på: [velgeren, ventetiden, innholdet]. Id er teksten som skiller dem fra hverandre.
 // En boks som bare sier hva et tydelig ikon gjør, vises ikke, verken vår egen eller den Windows lager av title. Navnet blir stående for skjermlesere.
 const TIPLAGT=/^(Play|Line|Candles|Starting|Install|Close|Search|Back|Forward|Earlier|Later|Settings|Notifications|Remove|Edit|Change|Hide|(Next|Previous|More|Opens?)( .*)?|Edit Overview)$/;
 document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[title]');if(!t||!TIPLAGT.test(t.title))return;if(!t.hasAttribute('aria-label')&&!t.textContent.trim())t.setAttribute('aria-label',t.title);t.removeAttribute('title')},true);
-const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei],
+const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['.undut [data-do=fane]:not([aria-current])',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id,true],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei],
   ['.ks.alle [data-do=kort] .kort',400,e=>mBoks(e.closest('[data-do]').dataset.id),e=>'mester'+e.closest('[data-do]').dataset.id,true],['li[data-mmnd]',250,e=>mMndBoks(e.dataset.mmnd),e=>'mmnd'+e.dataset.mmnd]];
 function tittPek(m){
+  const b=$('titt');if(b&&!b.hidden&&b.tabIndex===0&&(b.contains(m)||tittRad?.contains(m)))return;
   if(tittFast)return;const t=m?.closest?.('.lgt')?null:TITT.map(([v,ms,f,id,side])=>{const e=m?.closest?.(v);return e&&{e,ms,f,id:id(e),side}}).find(Boolean);
   if($('titt')&&pekHold($('titt'),m,t))return;if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,medDato(()=>t.f(t.e)),false,t.side)};t.ms?tittOm=setTimeout(vis,t.ms):vis();
 }
 document.addEventListener('pointermove',e=>tittPek(e.target));document.addEventListener('focusin',e=>e.target.matches?.(':focus-visible')&&tittPek(e.target));
 document.addEventListener('scroll',e=>e.target.id!=='titt'&&tittBort(),true);addEventListener('hashchange',tittBort);addEventListener('resize',tittBort);document.documentElement.addEventListener('pointerleave',()=>!tittFast&&tittBort());
 document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,.ufq,[data-do=lgtrone],[data-do=kplass]'))tittBort()});
+// La tastaturet rulle boksen mens lenken i raden fortsatt har fokus.
+document.addEventListener('keydown',e=>{
+  if(!tittVed||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!['PageDown','PageUp'].includes(e.key)||!tittRad?.contains(e.target)||!e.target.matches('a,button'))return;
+  const b=$('titt');if(!b||b.hidden||b.tabIndex!==0)return;
+  e.preventDefault();b.scrollTop+=(e.key==='PageDown'?1:-1)*b.clientHeight
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tittVed&&!$('titt')?.hidden){e.stopImmediatePropagation();e.preventDefault();tittBort()}});
 // Stillingen i en utfordring, når du peker på fanen.
 function faneTitt(k){

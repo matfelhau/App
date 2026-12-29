@@ -101,7 +101,7 @@ button.blokk:hover{background:color-mix(in srgb,var(--ink) 14%,var(--card))!impo
 
 /* RADER du kan trykke på, og som går helt ut til kanten av teksten rundt. Bakgrunnen stikker 10 px ut på begge sider når du peker, og teksten står i ro.
    En ny rad uten egen luft på sidene legges inn i listen her. radluft-test.js finner dem som mangler. */
-:is(button.mvr,button.rl,button.odk,.uwo button,.lge button,.shuk button,.sgol>button,button.alsd):is(:hover,:focus-visible){background:var(--d-peker);box-shadow:-10px 0 var(--d-peker),10px 0 var(--d-peker)}
+:is(button.mvr,button.rl,button.odk,.uwo button,.lge button,.shuk button,.sgol>button,button.alsd,button.aiog):is(:hover,:focus-visible){background:var(--d-peker);box-shadow:-10px 0 var(--d-peker),10px 0 var(--d-peker)}
 
 /* MENYER (.meny): et trykk gjør noe. Knappene ligger rett inni. valgt = aria-pressed, og får en hake (ikke når raden har sin egen avkryssing først). skille = <hr>. */
 .meny,#smeny{display:grid;gap:1px;min-width:190px;padding:6px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);box-shadow:var(--d-skygge)}
@@ -114,7 +114,7 @@ button.blokk:hover{background:color-mix(in srgb,var(--ink) 14%,var(--card))!impo
 :is(.meny,#smeny) hr{border:0;border-top:1px solid var(--line);margin:5px 0}
 
 /* DIALOGER. box() i klosser.js lager en med kryss, bekreft() i deler.js spør før noe slettes. Knappene ligger i .end, den viktigste sist. */
-dialog{margin:auto;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:inherit;padding:22px;width:min(500px,92vw);box-shadow:0 20px 70px #0005}
+dialog{position:fixed;inset:0;height:fit-content;margin:auto;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:inherit;padding:22px;width:min(500px,92vw);box-shadow:0 20px 70px #0005}
 dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur(9px)}
 
 /* MELDINGEN nederst på midten: say() i tegning.js. Undo når det går an. */

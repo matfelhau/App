@@ -46,7 +46,7 @@ function pcFarge(id){
 /* ---------- To typer mot hverandre ---------- */
 // Feltet mellom kurvene har fargen til den som er øverst.
 function pcMotGraf(){
-  const[x,y]=pcMot,e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),F=[x,y].map(pcTypeF),N=[x,y].map(pcTypeN),P=punkter(a,e,31),S=[x,y].map((c,i)=>({n:N[i],f:`var(--${hueC(c)})`,D:P.map(p=>span(p.a,p.b,F[i])/(p.a-p.b+1))})),V=[0,0];let brukt=0;
+  const[x,y]=pcMot,e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),F=[x,y].map(pcTypeF),N=[x,y].map(pcTypeN),P=punkter(a,e,31),S=[x,y].map((c,i)=>({n:N[i],t:c,f:`var(--${hueC(c)})`,D:P.map(p=>span(p.a,p.b,F[i])/(p.a-p.b+1))})),V=[0,0];let brukt=0;
   for(let k=a;k>=e;k--){const[p,q]=F.map(f=>Math.round(span(k,k,f)));if(p||q)brukt++;if(p>q)V[0]++;else if(q>p)V[1]++}
   const v=V[1]>V[0]?1:0,under=!brukt?'Neither was used in this period':V[0]===V[1]?`${V[0]} ${V[0]===1?'day':'days'} each`:`${esc(N[v])} won ${V[v]} of ${fl(brukt,'day')}`,lukk=`<button class="bt ikon" data-do="pcmotbort" aria-label="Stop comparing" title="Stop comparing">${ic('x')}</button>`;
   const L=P.map((p,i)=>{const d=Math.round(S[0].D[i])-Math.round(S[1].D[i]);return{...p,full:p.full+(d?`: ${N[d>0?0:1]} by ${dur(Math.abs(d))}`:'')+(p.a>p.b?' a day':'')}});

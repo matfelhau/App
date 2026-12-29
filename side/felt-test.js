@@ -36,7 +36,7 @@ const dag='2026-12-01',sang=['Example','Artist','Album',120],rad={id:'test1',n:'
 const typer={
   tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
-  tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
+  tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp diskmer egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
@@ -110,7 +110,8 @@ globalThis.feltStart=async(d,K)=>{
       if(v===undefined)delete d[k];
       try{
         const [s,b]=await feltStart(d,frisk);
-        if(!lik(s[k],ventet)||!lik(b[k],ventet))F.push([k,navn,'felt',s[k],b[k]]);
+        const etter=k==='lestVenter'&&navn==='type'?undefined:ventet;
+        if(!lik(s[k],etter)||!lik(b[k],ventet))F.push([k,navn,'felt',s[k],b[k]]);
         delete s[k];delete b[k];delete frisk[k];
         if(!lik(s,k==='days'&&navn!=='frisk'?frisk:{...frisk,prøve:'ny'})||!lik({...b,prøve:'ny'},{...frisk,prøve:'ny'}))F.push([k,navn,'nabo'])
       }catch(e){F.push([k,navn,e.message])}

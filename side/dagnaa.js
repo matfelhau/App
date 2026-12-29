@@ -1,17 +1,6 @@
 /* Overview, det som bare vises når det gjelder: linjen under datoen, streken mot i går, planen i menyen, Claude mens du var borte, prosjektet du bygger på, og runde dager. Settes inn foran start.js av build.py. */
 /* ---------- Linjen under datoen, høyst én ---------- */
-// Kvelden du sitter i når klokka har passert midnatt. Den begynner tidligst klokka 17, og er over når PC-en har vært stille i en halvtime, eller klokka seks.
-function kveldNaa(){
-  const P=store.pc||[],nå=Date.now(),t0=+dayAt(0),kl17=new Date(+dayAt(1)).setHours(17);let i=P.length-1;if(new Date().getHours()>=6||i<0||nå-P[i][1]>18e5)return null;
-  let s=P[i][0],m=P[i][1]-Math.max(s,kl17);while(i>0&&s>kl17&&s-P[i-1][1]<36e5){i--;s=P[i][0];m+=Math.max(0,P[i][1]-Math.max(s,kl17))}s=Math.max(s,kl17);if(s>=t0||m<36e5)return null;
-  const SK=skjulteNavn(),S=gameSess().filter(x=>x.e>s&&!SK.has(likt(x.n))),G=new Map;for(const x of S)G.set(x.n,(G.get(x.n)||0)+(pagar(x)?Math.max(x.m,nowMin()):x.m)*(x.s<s?(x.e-s)/(x.e-x.s):1));
-  return{s,m:m/6e4,g:add([...G.values()]),n:rank(G)[0]?.[0]};
-}
 const nalRad=(i,t,k,u='')=>`<section class="nalin">${i}<div><b>${t}</b>${u?`<span class="m">${u}</span>`:''}</div>${k}</section>`;
-function nalKveld(){
-  const v=kveldNaa();if(!v)return'';
-  return nalRad(v.n?ico(v.n):ic('moon'),'Tonight',`<button class="bt" data-do="kveldvis">See the evening</button>`,v.g>=1?`${dur(v.g)} of games`:`${dur(v.m)} on the PC`);
-}
 // Ligaen de to siste dagene i uka.
 function nalLiga(){
   const l=liga();if(!l||l.lag.length<3)return'';const d=until(pluss(l.uke,6));if(d>1||d<0)return'';const[a,b]=stilling(l,l.uke),SK=nSkjult();if(!a||!(a.min>=1)||SK(a.n))return'';
@@ -28,7 +17,7 @@ function nalUtenom(){
   if(age()+1<utMin)return'';const x=utRader(0,false).find(x=>x.en>=10&&(x.siden<0||x.siden>=14));if(!x)return'';
   return nalRad(ico(x.n),`${dur(x.m)} ${utMed(x.n)} ${esc(vis(x.n))}, the most ${x.siden<0?'ever':'since '+otDag(x.siden)}`,'<a class="bt" href="#utenom">What stands out</a>');
 }
-const naaLinje=()=>!loaded&&!demo?'':nalKveld()||nalLiga()||nalKort()||nalUtenom();
+const naaLinje=()=>!loaded&&!demo?'':nalLiga()||nalKort()||nalUtenom();
 /* ---------- Mot gårsdagen, mens du spiller ---------- */
 function igarStrek(){
   if(!playing()||age()<1)return'';const y=mins(1,'c:Spill'),t=iDag('c:Spill');if(y<1||t>=Math.floor(y))return'';const n=Date.now()+(y-t)*6e4;
@@ -59,4 +48,4 @@ function rundFelt(){
 }
 // Dagen står lenger nede på siden, så den rulles fram. Ellers ser det ut som om knappen ikke gjør noe.
 const dagFram=()=>{const e=document.querySelector('.dgr'),m=$('main');if(e)m.scrollTo({top:m.scrollTop+e.getBoundingClientRect().top-m.getBoundingClientRect().top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},kveldvis:()=>{DO.dagv(key(dayAt(1)));dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};
+const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};

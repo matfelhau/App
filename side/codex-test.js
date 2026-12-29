@@ -8,8 +8,8 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   ok('#14 en dag som ikke er en dag',lik(R({d:null,e:5},{d:frisk}),{d:frisk}));ok('#14 et tall som ikke er et tall',lik(R({d:{a:{Example:null,B:2},h:h(9)}},{d:frisk}).d.a,{Example:30,B:2}));const g={d:JSON.parse(JSON.stringify(frisk))};ok('#14 en frisk dag røres ikke',lik(R(g,{d:{a:{X:1},h:h(1)}}),{d:frisk}));
 }
 { // #47 og #49: døgnet klokken stilles
-  const dS=new Function('dayAt',(/const dagSek=.*/.exec(les('daggraf.js')))[0]+';return dagSek')(()=>from('2026-10-25')),dV=new Function('dayAt',(/const dagSek=.*/.exec(les('daggraf.js')))[0]+';return dagSek')(()=>from('2026-03-29'));
-  ok('#47 fra 01 til 04 er fire timer når klokken stilles tilbake, og to når den stilles fram',dS(0,4)-dS(0,1)===4*3600&&dV(0,4)-dV(0,1)===2*3600&&/dagSek\(k,dagStykke\[1\]\)-dagSek\(k,dagStykke\[0\]\)/.test(les('daggraf.js')),[dS(0,4)-dS(0,1)]);
+  const dS=new Function('dayAt',/function dagSek[\s\S]*?\n}/.exec(les('daggraf.js'))[0]+';return dagSek')(()=>from('2026-10-25')),dV=new Function('dayAt',/function dagSek[\s\S]*?\n}/.exec(les('daggraf.js'))[0]+';return dagSek')(()=>from('2026-03-29'));
+  ok('#47 fra 01 til 04 er fire timer når klokken stilles tilbake, og to når den stilles fram',dS(0,4)-dS(0,1)===4*3600&&dV(0,4)-dV(0,1)===2*3600&&/s=dagSek\(k,b\)-dagSek\(k,a\)/.test(les('daggraf.js')),[dS(0,4)-dS(0,1)]);
   const p=new Function('a','dayAt','return '+/p=(t=>\{const d=new Date\(t\).*?\/14\.4\})/.exec(les('doegnhver.js'))[1])(+from('2026-10-25'),()=>from('2026-10-26'));ok('#49 klokka 12 står midt på linjen også da',p(+new Date(2026,9,25,12))===50&&p(+from('2026-10-26'))===100&&p(+from('2026-10-25'))===0,p(+new Date(2026,9,25,12)));
 }
 { // #40
@@ -17,7 +17,7 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   ok('#40 et tall i timekartet oppdages',!redd.helDag(D({t:{A:7}}))&&!redd.helDag(D({t:null}))&&!redd.helDag(D({ai:null}))&&redd.helDag(D()));ok('#40 hentes fra kopien',lik(R(D({t:{A:7,B:{1:2}}}),D()).t,{A:{10:30},B:{1:2}})&&lik(R(D({ai:null}),D()).ai,['c1']));ok('#40 uten kopi går bare det skadde bort',lik(R(D({t:{A:null,B:{1:2}}})),D({t:{B:{1:2}}}))&&lik(R(D({ai:5})).ai,[])&&!('t' in R(D({t:3}))));ok('#40 en dag uten listen over AI teller likevel',/\.ai\|\|=\[\]/.test(les('maling.js')));ok('#39 musikksiden regner heller ikke pauser',/!\(s\.b\|\|\[\]\)\.some/.test(les('musikkside.js')))}
 { // #18
   const store={apps:{Spill:{c:'Spill'},Annet:{c:'Annet'}},sess:[],days:{}},day=t=>store.days[key(t)]||={a:{},h:Array(24).fill(0)},src=les('program.js');
-  const lag=new Function('store','day','has','add','key',`let last=0,cur=null,dirty=false,pauset=false,pauseSpill='',pauseSlutt=null;const HIDE='-',GAP=6e5,sammeSom=n=>n,AWAY=()=>1e9,loggForan=()=>{},loggAapent=()=>{},medStart=()=>{},settPause=()=>{},who=m=>[m.n,store.apps[m.n].c],catOf=n=>store.apps[n].c;`+mellom(src,'const brukt=','// Ledig plass')+mellom(les('rette.js'),'const aktiv=','const pagar=')+';return{seen,aktiv}')(store,day,has,add,key);
+  const lag=new Function('store','day','has','add','key',`let last=0,cur=null,dirty=false,pauset=false,pauseSpill='',pauseSlutt=null;const nettSp=()=>false,HIDE='-',GAP=6e5,sammeSom=n=>n,AWAY=()=>1e9,loggForan=()=>{},loggAapent=()=>{},medStart=()=>{},settPause=()=>{},who=m=>[m.n,store.apps[m.n].c],catOf=n=>store.apps[n].c;`+mellom(src,'const brukt=','// Ledig plass')+mellom(les('rette.js'),'const aktiv=','const pagar=')+';return{seen,aktiv}')(store,day,has,add,key);
   const T=+new Date(2026,11,26,23,57,55);let b=1000;for(let s=0;s<=185;s+=5){const t=T+s*1e3;lag.seen({n:s>60&&s<125?'Annet':'Spill',b:b+s},t)}
   const x=store.sess[0],sum=add(Object.values(store.days).map(d=>d.a.Spill||0));ok('#18 én økt med én pause',store.sess.length===1&&x.b.length===1,store.sess);ok('#18 aktiv tid er like lang som det som er målt',Math.abs(lag.aktiv(x,x.s,x.e)/6e4-x.m)<.001&&Math.abs(sum-x.m)<.001,[lag.aktiv(x,x.s,x.e)/6e4,x.m,sum]);
 }
@@ -28,7 +28,7 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   store.days={[k]:{a:{X:20},f:{X:[10200,11400]}}};const V=K.pkHel(k,K.pkDag(k).B[0]);ok('#33 klokka stilles tilbake midt i',K.pkT(V.s)==='02:50'&&K.pkT(V.e)==='02:10',[K.pkT(V.s),K.pkT(V.e)]);
 }
 { // #41 og resten av #36
-  const store={days:{}},dayAt=k=>from(k),src=les('daggraf.js'),S=new Function('store','dayAt','key','catOf','HIDE','zbKjent','progTimer','filt','add','dur',mellom(les('deler.js'),'function tipListe','// En dag som')+mellom(src,'const dgTime=','/* ---------- Dra over')+mellom(src,'const dagSek=','const dsLag=')+';return{stykkeProg,dgTime}')(store,dayAt,key,()=>'Annet','-',()=>true,()=>[],'',add,m=>m+' min');
+  const store={days:{}},dayAt=k=>from(k),src=les('daggraf.js'),S=new Function('store','dayAt','key','catOf','HIDE','zbKjent','progTimer','filt','add','dur',mellom(les('deler.js'),'function tipListe','// En dag som')+mellom(src,'const dgTime=','/* ---------- Dra over')+mellom(src,'function dagSek(','const dsLag=')+';return{stykkeProg,dgTime}')(store,dayAt,key,()=>'Annet','-',()=>true,()=>[],'',add,m=>m+' min');
   for(const k of['2026-03-29','2026-10-25','2026-10-26']){const m=+from(k),a=(+new Date(+m).setHours(15)-m)/1e3;store.days={[k]:{a:{X:30},f:{X:[a,a+1800]}}};ok('#41 15 til 16 den '+k,S.stykkeProg(k,15,16).get('X')===30&&!S.stykkeProg(k,14,15).size&&!S.stykkeProg(k,16,17).size,[...S.stykkeProg(k,15,16)])}
   ok('#36 timen som kommer to ganger',/90 min/.test(S.dgTime([['X',{2:90}]],2)),S.dgTime([['X',{2:90}]],2));
 }

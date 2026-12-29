@@ -4,7 +4,7 @@ const START=new Map; // spillet du trykket Play på, og når
 const bibHusk=(k,v)=>{if(k==='bsort')bsort=has(BIBSORT,v)?v:'sist';else bvalg=v;try{localStorage.setItem('altmulig-bibvalg',bvalg+' '+bsort)}catch{}};
 const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliotek().filter(x=>!navnene(x).some(n=>S.has(n)))};
 const spillFane=()=>['bib','ko','tid','bilder','klipp'].includes(sfane)?sfane:BIB.length?'bib':'tid';
-const spillFaner=()=>sideFaner('Games','sfane',spillFane(),[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']]);
+const spillFaner=()=>sideFaner('Games','sfane',spillFane(),UNDER.spill.L());
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
 // Spill med juksevern lar ikke Windows si hvor programfilen ligger. Da brukes navnet på prosessen, og mappen HoYoPlay oppgir.
 const prosess=x=>store.apps[x.m]?.f||(L=>L.find(k=>VINDU.has(k))||L[0])(Object.keys(GAMES).filter(k=>likt(GAMES[k])===likt(x.n)))||'';
@@ -84,10 +84,23 @@ function velgBilde(x,etter){
 }
 // Velges to bilder raskt etter hverandre, gjelder det siste, uansett hvilken fil som er skrevet først. EBSATT er nummeret på det siste valget som er tatt i bruk, også når bildet er tatt bort.
 let ebNr=0;const EBSATT=new Map,tomFil=n=>desk.fs.writeFile(`${DIR}/${n}`,'','utf8').catch(()=>{}),utenEget=x=>{EBSATT.set(x.id,++ebNr);const f=egetBilde(x);if(!f)return false;store.bilder=utenNavn(store.bilder,x);tomFil(f);return true};
-async function settSpillbilde(x,u){
+async function settSpillbilde(x,u,tillegg){
   const nr=++ebNr,S=store;try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
-    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');if(store!==S||nr<EBSATT.get(x.id)){tomFil(n);return false}EBSATT.set(x.id,nr);const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)tomFil(gml);save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
+    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');if(store!==S||tillegg?.avbrutt||nr<EBSATT.get(x.id)){tomFil(n);return false}EBSATT.set(x.id,nr);const gml=egetBilde(x),sn=sideFor(x);
+    if(tillegg){
+      // Add a game kan angres også etter skrivingen. Ta bare med nøklene dette spillet bruker.
+      const N=navnene(x),før=['bilder','bildetype','bildeform','spillik','sider'].map(k=>[k,store[k],k==='sider'?[sn]:N]);
+      tillegg.angre=()=>{if(store!==S||egetBilde(x)!==n)return;
+        for(const[k,o,L]of før){const v={...store[k]};for(const l of L)if(has(o||{},l))v[l]=o[l];else delete v[l];if(o||Object.keys(v).length)store[k]=v;else delete store[k]}
+        tomFil(n)
+      };
+      store.spillik={...store.spillik,[fastNavn(x)]:tillegg.ikon};
+      if(gml){ // Undo vises i 12 sekunder. Ikke tøm filen mens valget ennå kan angres.
+        const angre=undone;setTimeout(()=>{if(store===S&&(!angre||angre!==undone)&&!tillegg.avbrutt&&!Object.values(store.bilder||{}).includes(gml))tomFil(gml)},13000)
+      }
+    }else if(gml)tomFil(gml);
+    store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};save();draw();return true}catch(e){if(!tillegg?.avbrutt)say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
 }
 // Den samme menyen på alle spill og programmer, uansett hvilken side de står på.
 function menyValg(x,rad=[]){
@@ -128,7 +141,7 @@ addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const u=document.activeElement?.closest?.('.smu')||m,K=[...u.querySelectorAll(':scope>button')],i=K.indexOf(document.activeElement),rad=m.querySelector(':scope>[aria-expanded=true]');if(e.key==='ArrowRight'&&u===m&&K[i]?.getAttribute('aria-haspopup')){e.preventDefault();K[i].click()}else if(u!==m&&(e.key==='ArrowLeft'||e.key==='Escape')){e.preventDefault();e.stopImmediatePropagation();smLukkUnder(m);rad?.focus()}else if(e.key==='Escape'||e.key==='Tab'){m.remove();if(e.key==='Escape'&&m.fra?.isConnected)m.fra.focus({preventScroll:true})}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
 const BDO={
-  sfane:k=>{sfane=k;koInne=false;stedAapen='';if(koVis!==uvFast){koVis=uvFast;kalNullstill()}try{localStorage.setItem('altmulig-spillfane',k)}catch{}draw()},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
+  sfane:k=>{sfane=k;koInne=false;stedAapen='';if(koVis!==uvFast){koVis=uvFast;kalNullstill()}try{localStorage.setItem('altmulig-spillfane',k)}catch{}if(page==='spill'&&!sideNavn)draw();else location.hash='spill'},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id);if(!x||!utenEget(x))return;store.bildeform=utenNavn(store.bildeform,x);save();draw()},

@@ -1,7 +1,7 @@
 /* ---------- Tegning ---------- */
 // En beskjed fra sayFast blir stående til du har svart på den, og kommer tilbake etter andre beskjeder.
 let roDag='',timer,fast=null;const visFast=()=>{const F=fast;say(F.t,true,F.k);clearTimeout(timer);undone=()=>{fast=null;F.f()};$('msgok').hidden=false},sayFast=(t,k,f)=>{fast={t,k,f};visFast()};
-function say(t,undo,knapp='Undo'){if(!t&&fast&&!undo)return visFast();if(t)liteFeil(t);$('msgok').hidden=true;const m=$('msg');clearTimeout(timer);m.hidden=!t;if(t)msgPlass();m.firstElementChild.textContent=t;$('undo').hidden=!undo;$('undo').textContent=knapp;if(t)timer=setTimeout(()=>{undone=null;m.hidden=true;if(fast)visFast()},undo||t.length>60?12e3:5e3)}
+function say(t,undo,knapp='Undo'){if(!t&&fast&&!undo)return visFast();if(t)liteFeil(t);$('msgok').hidden=true;const m=$('msg');clearTimeout(timer);m.hidden=!t;if(t){msgPlass();m.firstElementChild.textContent=t;$('undo').hidden=!undo;$('undo').textContent=knapp;timer=setTimeout(()=>{undone=null;m.hidden=true;if(fast)visFast()},undo||t.length>60?12e3:5e3)}}
 let feilet=false;function status(){
   const on=!!child,s=$('stat'),t=demo?'Sample data':own&&!loaded?'Waiting for the file':on?(pauset?'Paused':cur?vis(cur.n):'Tracking'):'Tracking off';if(s.textContent!==t)s.textContent=t;
   const b=$('tb'),venter=own&&!loaded;b.hidden=!!venter;$('track').hidden=!!desk?.fs&&(on&&!pauset||starting&&!feilet)||location.protocol==='app:'&&!desk;
@@ -10,7 +10,7 @@ let feilet=false;function status(){
 }
 function fresher(v){newV=v;$('up').hidden=false;$('up').textContent='Update';nyUtgave(v);if(page==='innstillinger')soft()}
 // Spillene slås opp én gang per tegning, også for menyen og linjene rundt siden.
-const draw=()=>medBuf(tegnAlt),soft=()=>medBuf(tegnRolig);
+const draw=()=>glid(()=>medBuf(tegnAlt)),soft=()=>medBuf(tegnRolig);
 // Hode og innhold hører sammen. sideHode kan flytte faner mellom dem.
 // På Overview legges spill og klokke til etterpå. Bildelasteren bytter ico.t når et bilde kommer.
 let tegnSist;
@@ -19,7 +19,7 @@ function tegnEkstra(){
   return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o),oktKortet(b.o)].join()].join():null;
 }
 function tegnAlt(rolig=false){roDag=key(Date.now());spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
-  status();GRAF=null;const[t,s,c,h,H=t,p='']=medBuf(V[page]),a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
+  status();GRAF=null;const[t,s,c,h,H0=t,p='']=medBuf(V[page]),H=undTittel()?.[0]||H0,a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'';
   // Linjen under tittelen vises ikke lenger, men skjermlesere får den fortsatt.
   const topp=`<div><h1${String(H).length>34?` class="lang" title="${esc(H)}"`:''}>${esc(H)}</h1>${(u=>u||page==='spill'&&sideNavn&&!komHer()?`<p class="m">${u}</p>`:typeof s==='string'&&s?`<span class="skjul">${s}</span>`:'')(underTittel(page==='spill'&&sideNavn&&s&&!s.maa?maa(s):s,p))}</div><div class="ctl">${c}</div>`;
   const ekstra=tegnEkstra(),sist=tegnSist;
@@ -40,13 +40,13 @@ function tegnAlt(rolig=false){roDag=key(Date.now());spn=0;const inn=document.act
     // Et bilde som ble ferdig lest etter forrige tegning, står ikke i HTML-en.
     settArtister();settAlbum();omEtter();
   }
-  tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnTopptall();tegnVarsler();ksVakt();
-  document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(f)[...document.querySelectorAll('#main '+f)].find(e=>!e.closest('[inert]'))?.focus({preventScroll:true});if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
+  lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();
+  document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\||\u0003[^|]*\|[^|]*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(f)[...document.querySelectorAll('#main '+f)].find(e=>!e.closest('[inert]'))?.focus({preventScroll:true});if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.
 // Det som går også når siden ikke tegnes: varslene, kursene og reglene i Game Market, og det som logges.
 function roligSjekk(){status();kSettStart();minneNy();varselSjekk();if(roKlar()){selgSjekk();myStart();utbSjekk();coinsSjekk();indeksSjekk();krSjekk();utflogg()}}
-function tegnRolig(){roligSjekk();if(vApen)tegnVarsler();tegnStatus();tegnBrikke();tegnTopptall();if(sipI()||vsA||arbF||oktDrar||dklDrar||$('pcri')||sbRolig()||oqRolig()||ideRolig()||sgDrag||drar!==''||rettV||gApen||lgApen||idApen||vmApen||fApen||fKap||fUkA||bsMeny||bsDra||uvDrar||fnRed||inRed||gsMeny||nNy||nDrar||klode?.drar()||nMaal||['savp','kjp','prq','tnsok','alsok'].includes(document.activeElement?.id)||uvApen||perApen||toppApen||datoM||$('dlg').open||document.querySelector('#main :active')||document.querySelector(CSS.supports('selector(select:open)')?'#main select:open':'#main select:focus')||document.activeElement?.matches('.col:focus-visible')||getSelection()?.toString())return;const t=!$('tip').hidden;tegnAlt(true);mesterNytt();if(t)atMouse()}
+function tegnRolig(){roligSjekk();if(vApen)tegnVarsler();tegnStatus();tegnBrikke();tegnTopptall();if(sipI()||vsA||arbF||oktDrar||dklDrar||$('pcri')||sbRolig()||oqRolig()||ideRolig()||sgDrag||drar!==''||rettV||gApen||lgApen||idApen||vmApen||fApen||fKap||fUkA||bsMeny||bsDra||uvDrar||fnRed||inRed||gsMeny||nNy||nDrar||klode?.drar()||nMaal||['savp','kjp','prq','tnsok','alsok'].includes(document.activeElement?.id)||uvApen||perApen||toppApen||datoM||$('dlg').open||document.querySelector('#main :active')||document.querySelector(CSS.supports('selector(select:open)')?'#main select:open':'#main select:focus')||document.activeElement?.matches('.col:focus-visible')||getSelection()?.toString())return;const t=!$('tip').hidden;glid(()=>tegnAlt(true));mesterNytt();if(t)atMouse()}
 // Siden tegnes på nytt mens noe snurrer eller pulserer, og da begynner animasjonen forfra. Alle som går i ring, følger derfor den samme klokka, så en ny sirkel fortsetter der den gamle var.
 const evigTakt=()=>{for(const a of document.getAnimations())if(a.startTime!==0&&a.playState==='running'&&a.effect?.getTiming().iterations===Infinity)a.startTime=0};
 new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigTakt()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigTakt);

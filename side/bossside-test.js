@@ -34,7 +34,7 @@ function eksempel(tilstand){
       await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.eksempel='+eksempel+';</script></body>')}));
       require('./testhjelp.js').rolig(p);await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
-      await p.locator('.fnr [data-id=boss]').first().click();
+      await p.locator('#nav [data-id=boss]').first().click();
       await p.evaluate(()=>window.eksempel('ny'));a.equal(await p.locator('.ukbossliv b').innerText(),'510');
       // Alle seirene kan vises, ikke bare de åtte siste
       await p.evaluate(()=>window.eksempel('mange'));a.equal(await p.locator('.ukbosskort').count(),8);

@@ -10,7 +10,8 @@ function hvNavn(n){
   const c=n.slice(2),t=visT(c);return'All '+(CATS.includes(c)&&c!=='AI'?t.toLowerCase():t);
 }
 const hvE=n=>esc(hvNavn(n)),hvHex=c=>HVFARGE[hueC(c)]||HVFARGE.ga;
-const hvIko=n=>n===ALLE?`<span class="sy">${ic('gamepad-2')}</span>`:hvType(n)?`<i class="app" style="--t:${hvHex(n.slice(2))}" aria-hidden="true">${ic(TIKON[n.slice(2)]||'layout-grid')}</i>`:hvLag(n)?`<span class="ekst">${hvDeler(n).slice(0,3).map(x=>ico(x)).join('')}</span>`:ico(n);
+const hvTypeIko=(c,f)=>`<i class="app" style="--t:${esc(f)}" aria-hidden="true">${ic(TIKON[c]||'layout-grid')}</i>`;
+const hvIko=(n,f='')=>n===ALLE?`<span class="sy">${ic('gamepad-2')}</span>`:hvType(n)?hvTypeIko(n.slice(2),f||hvHex(n.slice(2))):hvLag(n)?`<span class="ekst">${hvDeler(n).slice(0,3).map(x=>ico(x)).join('')}</span>`:ico(n);
 const hvFarge=n=>hvType(n)?hvHex(n.slice(2)):hvLag(n)?spillfarge(hvDeler(n)[0]):n===ALLE?HVFARGE.gr:spillfarge(n);
 // Navnet i en data-tip, med ikonet foran, eller en prikk når det ikke er ett program.
 const hvPrikk=n=>n===ALLE?'gr':hvType(n)?ringF(n.slice(2)):'',hvTip=n=>hvPrikk(n)?`\u0002${hvPrikk(n)}|${hvNavn(n)}`:hvLag(n)||vis(n)!==n?hvNavn(n):`\u0001${n}`;

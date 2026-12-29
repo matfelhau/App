@@ -1,27 +1,34 @@
 /* Bildene av artistene, og noen setninger om dem. Settes inn foran start.js av build.py. */
 // Artisten er alt kjent hos MusicBrainz fra sjanger.js, så det er alltid riktig person. Bildet er et fritt bilde fra Wikimedia Commons, og teksten er fra Wikipedia. Hovedprogrammet lagrer begge på PC-en.
 // ARTB={id hos MusicBrainz: {b: bildet, n: fotograf, l: lisens, k: siden til bildet, t: teksten, w: siden på Wikipedia, i: ferdig Image}}, eller null når det ikke er hentet ennå.
-const ARTB=new Map,ARTKO=[];let artGang=false,artVent=0,artPause=0;
+const ARTB=new Map,ARTKO=[];let artGang=false,artVent=0,artPause=0,artLedig=false;const ARTFEIL=new Map;
+// Rett etter at en ny artist er kjent, hentes bildet uten å vente. Er det artisten du ser på, går det foran.
+const artVekk=k=>{if(artLedig){artLedig=false;artVent=0}if(page==='musikk'&&(sjNokkel(msArtist())===k||document.querySelector(`[data-art="${CSS.escape(k)}"]`)))soft()};
 const artId=k=>(has(store.sjanger||{},k)&&store.sjanger[k][3])||'',artInfo=k=>ARTB.get(artId(k))||null;
 async function artLes(id,lager){
   const r=JSON.parse(await desk.fs.readFile(`artistbilde:${id}${lager?'|lager':''}`,'utf8')||'null');if(!r)return false;const x={};for(const f of['n','l','k','t','w'])x[f]=typeof r[f]==='string'?r[f]:'';
-  if(/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});if(i.naturalWidth)x.i=i}x.gml=r.v!==3;ARTB.set(id,x);settArtister();return x;
+  if(/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});if(i.naturalWidth)x.i=i}x.gml=!(r.v>=(x.i?3:4));ARTB.set(id,x);settArtister();return x;
 }
-// Lydbølgen står til bildet er her, så ingenting hopper.
+// Til bildet er her, og når det ikke finnes, står coveret til albumet du har hørt mest på av dem. Uten album står lydbølgen.
+let artAlH=[];const artAlbum=k=>{const P=msAlle();if(artAlH[0]!==P){const M=new Map;for(const x of P)if(x.al){const r=M.get(x.ar)||M.set(x.ar,new Map).get(x.ar),l=likN(x.al),q=r.get(l)||r.set(l,{t:x.a+'\n'+x.al,m:0}).get(l);q.m+=x.m}artAlH=[P,new Map([...M].map(([k,r])=>[k,[...r.values()].sort((a,b)=>b.m-a.m)[0].t]))]}return artAlH[1].get(k)||''};
 const artBolge=(k,c='')=>msBolge(k,c).replace('<span ',`<span data-art="${esc(k)}" `);
+const artSett=(e,x)=>{const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.classList.remove('omsl');e.replaceChildren(i);delete e.dataset.art;delete e.dataset.omsl};
+// data-topp: et stort felt, der ditt eget banner går foran ditt eget bilde av artisten.
+const artEget=e=>{const k=e.dataset.art;return mbBilde((has(e.dataset,'topp')&&mbRad('t|'+k)?.f?'t|':'a|')+k)};
 function settArtister(){
-  for(const e of document.querySelectorAll('[data-art]')){const eg=mbBilde('a|'+e.dataset.art);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!id||!own||demo)continue;
+  let nytt=false;
+  for(const e of document.querySelectorAll('[data-art]')){const eg=artEget(e);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!own||demo)continue;if(!ARTB.get(id)?.i&&!has(e.dataset,'cov')){e.dataset.cov='';const t=artAlbum(e.dataset.art);if(t){e.dataset.omsl=t;nytt=true}}if(!id)continue;
     if(!ARTB.has(id)){ARTB.set(id,null);artLes(id,true).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{});continue}
-    const x=ARTB.get(id);if(!x?.i)continue;const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.replaceChildren(i);delete e.dataset.art;if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
-  arbPass();
+    const x=ARTB.get(id);if(!x?.i)continue;artSett(e,x);if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
+  if(nytt)settAlbum();arbPass();
 }
 // Først dem du ser på nå, så dem du har hørt mest på. Én om gangen, og aldri mens du spiller.
 function artNeste(){
-  if(ARTKO.length)return ARTKO.shift();const M=new Map;for(const x of msAlle())M.set(x.ar,(M.get(x.ar)||0)+x.m);
-  for(const[k]of[...M].sort((a,b)=>b[1]-a[1]).slice(0,300)){const id=artId(k);if(id&&!ARTB.has(id))return id}
+  const her=page==='musikk'&&artId(sjNokkel(msArtist()));if(her&&!ARTB.has(her)&&!koVenter(ARTFEIL,her))return her;const i=ARTKO.findIndex(id=>id===her&&!koVenter(ARTFEIL,id)),j=i<0?ARTKO.findIndex(id=>!koVenter(ARTFEIL,id)):i;if(j>=0)return ARTKO.splice(j,1)[0];const M=new Map;for(const x of msAlle())M.set(x.ar,(M.get(x.ar)||0)+x.m);
+  for(const[k]of[...M].sort((a,b)=>b[1]-a[1]).slice(0,300)){const id=artId(k);if(id&&!ARTB.has(id)&&!koVenter(ARTFEIL,id))return id}
 }
 async function hentArtist(){
-  if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||Date.now()<artVent)return;const id=artNeste();if(!id){artVent=Date.now()+6e4;return}artGang=true;if(!ARTB.has(id))ARTB.set(id,null);
-  try{const f=await artLes(id,true);if(!f||f.gml){await artLes(id);FOTO.delete(id);artVent=Date.now()+3e3;if(page==='musikk')soft()}artPause=0}catch{if(!ARTB.get(id))ARTB.delete(id);else ARTKO.push(id);artVent=Date.now()+nettPause(artPause++)}finally{artGang=false}
+  if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||Date.now()<artVent)return;const id=artNeste();if(!id){artVent=Date.now()+6e4;artLedig=true;return}artLedig=false;artGang=true;if(!ARTB.has(id))ARTB.set(id,null);
+  try{const f=await artLes(id,true);if(!f||f.gml){await artLes(id);FOTO.delete(id);artVent=Date.now()+3e3;if(page==='musikk')soft()}ARTFEIL.delete(id);artPause=0}catch{if(!ARTB.get(id))ARTB.delete(id);else ARTKO.push(id);if(!playing())koFeil(ARTFEIL,id);artVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(artPause++)))}finally{artGang=false}
 }
-const artGlem=()=>{ARTB.clear();ARTKO.length=0;ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};
+const artGlem=()=>{ARTB.clear();ARTKO.length=0;ARTFEIL.clear();ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};

@@ -4,13 +4,15 @@
 const sideFaner=(navn,gjor,valgt,L)=>`<nav class="fnr" data-sidefaner aria-label="Pages in ${navn}">${L.map(([k,t,a])=>`<button data-do="${gjor}" data-id="${k}" aria-pressed="${valgt===k}">${t}${a?`<em class="sbant" aria-label="${nf(a)} new">${nf(a)}</em>`:''}</button>`).join('')}</nav>`;
 // Kalles rett etter at siden er tegnet, og når noe i hodet får en annen bredde. Er det for smalt, faller ikonene i fanene bort først. Så går knappene ned på en egen linje. Holder ikke det, ruller fanene sidelengs, og den som er valgt, er synlig.
 // Den bredeste raden med knapper på hver side: i et smalt vindu og i et bredt (fra 1250). Da avgjør vinduet hvor tett fanene står, ikke hvilken visning du er på.
-const SHK={okter:[260,260],spill:[143,310],'pc-tid':[344,344],samlekort:[254,254],ai:[133,307],to:[430,430]},SHSAMME={jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',progkort:'samlekort',albumet:'samlekort',snart:'samlekort'};let shX={};
+const SHK={okter:[260,260],spill:[189,310],'pc-tid':[344,344],samlekort:[254,254],ai:[78,210],to:[430,430]},SHSAMME={jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',progkort:'samlekort',albumet:'samlekort',snart:'samlekort'};let shX={};
 function hodePlass(){const h=$('head'),r=h?.querySelector('.fnr');if(!h)return;const k=r&&h.classList.contains('medf')&&!sideNavn&&SHK[SHSAMME[page]||page];h.classList.toggle('holdk',!!k);if(k)h.style.setProperty('--shk',k[innerWidth<1250?0:1]+'px');const full=()=>r&&r.scrollWidth>r.clientWidth+1;h.classList.remove('trang','trang2','trang3');for(const k of['trang','trang2'])if(full())h.classList.add(k);if(!full())return;h.classList.remove('trang','trang2');h.classList.add('trang3');for(const k of['trang','trang2'])if(full())h.classList.add(k)}
 // Et langt navn på et spill skal ikke skyve knappene ned på en egen linje. Er det det som skal til, blir tittelen litt mindre. Hjelper det ikke, er den som før.
 function hodeNavn(){const h=$('head'),c=h?.lastElementChild;if(!c)return;h.classList.remove('hsmal');if(page!=='spill'||!sideNavn||innerWidth<=600||c===h.firstElementChild)return;const nede=()=>c.offsetTop>=h.firstElementChild.offsetTop+h.firstElementChild.offsetHeight;if(!nede())return;h.classList.add('hsmal');if(nede())h.classList.remove('hsmal')}
 addEventListener('resize',()=>{hodePlass();hodeNavn()});
+// Åpnes et panel ved siden av, blir hodet smalere uten at vinduet endrer seg.
+let shB=0;new ResizeObserver(()=>{const b=$('head').clientWidth;if(b===shB)return;shB=b;hodePlass();hodeNavn()}).observe(document.getElementById('head'));
 function sideHode(){
-  const h=$('head'),c=h.lastElementChild;let f=c.querySelector(':scope>[data-sidefaner]');if(!f){const v=$('view').firstElementChild;if(v?.matches('.fnr,.ufr')&&!v.matches('.snf'))f=v}
+  const h=$('head'),c=h.lastElementChild;if(undMeny())undHode(h,c);let f=c.querySelector(':scope>[data-sidefaner]');if(!f){const v=$('view').firstElementChild;if(v?.matches('.fnr,.ufr')&&!v.matches('.snf'))f=v}
   h.classList.toggle('medf',!!f);if(!f)return;
   // Kommer du fra Overview, ligger klassene for bildet i toppen der ennå. Da måles bredden feil.
   h.classList.remove('hbi','hbk','hbs');h.insertBefore(f,c);

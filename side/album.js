@@ -20,10 +20,30 @@ const KOPI=new Map,omsSett=(e,b)=>{const i=new Image;i.src=b.src;i.alt='';i.drag
 async function kopiLes(a,al){const k=albKey(a,al);KOPI.set(k,null);const b=await desk.fs.readFile('omslagkopi:'+a+'\n'+al);if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();KOPI.set(k,i);settAlbum()}
 // Kalles når bildet av sangen som spiller, er her. Albumet er kjent fra målingen, og kommer ofte litt etter. Oppgir ikke appen noe album, ligger omslaget under navnet på sangen.
 async function kopiTa(){
-  if(!own||demo||!lyPaa()||!MUS?.nr||!MUS.bilde?.naturalWidth)return;const t=lyRen(MUS.t),a=lyRen(MUS.a),nr=MUS.nr,al=store.lytt?.findLast(s=>s[0]===t&&s[1]===a)?.[3]||lyRen(MUS.al)||t;if(!t||!a||KOPI.get(albKey(a,al)))return;
-  try{if(await desk.fs.writeFile('omslagkopi:',[a,al,nr].join('\n'),'utf8')==='ok')await kopiLes(a,al)}catch{}
+  if(!own||demo||!lyPaa()||!MUS?.nr||!MUS.bilde?.naturalWidth)return;const t=lyRen(MUS.t),a=lyRen(MUS.a),nr=MUS.nr,al=store.lytt?.findLast(s=>s[0]===t&&s[1]===a)?.[3]||lyRen(MUS.al)||t;if(!t||!a)return;if(KOPI.get(albKey(a,al)))return omsRad(t,a,al);
+  try{if(await desk.fs.writeFile('omslagkopi:',[a,al,nr].join('\n'),'utf8')==='ok'){await kopiLes(a,al);omsRad(t,a,al)}}catch{}
 }
-setInterval(()=>{if(lstFyll()&&lstHer())soft();if(!document.hidden&&!playing())kopiTa()},15e3);
+// En sang du fant med «Find more songs», kan ha et kortere albumnavn enn Spotify bruker («Armageddon» og «Armageddon - The 1st Album»). Mangler raden cover, får den albumet Spotify oppgir, og dermed coveret.
+const omsHar=(a,al)=>{const k=albKey(a,al);return!!(KOPI.get(k)||ALBUM.get(k)?.i||mbBilde('b|'+k))};
+function omsRad(t,a,al){
+  const k=lstNk([t,a]);let ny=false;if(!KOPI.get(albKey(a,al)))return;
+  for(const l of store.lister||[])for(const x of l.s)if(x[0]&&lstNk(x)===k&&likN(x[2]||x[0])!==likN(al)&&KOPI.get(albKey(x[1],x[2]||x[0]))!==undefined&&!omsHar(x[1],x[2]||x[0])){x[2]=al;ny=true}
+  if(ny){dirty=true;if(page==='musikk')soft()}
+}
+// Cover til sanger i spillelistene som aldri er spilt her. Bare for det du ser på, og én sang om gangen. Først det som ligger på PC-en, så MusicBrainz og Cover Art Archive.
+const omsLett=new Set;let omsGang=false,omsVent=0,omsPause=0;
+async function omsLet(){
+  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||document.hidden||Date.now()<omsVent||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):(store.lister||[]).flatMap(l=>l.s.slice(0,8));omsGang=true;
+  try{for(const x of S){
+    if(!x[0]||!x[1])continue;const a=x[1],al=x[2]||x[0],k=albKey(a,al);if(omsLett.has(k)||omsHar(a,al))continue;if(KOPI.get(k)===undefined)await kopiLes(a,al);if(omsHar(a,al))continue;
+    const h=store.lytt?.find(s=>s?.[3]&&likN(s[3])!==likN(al)&&lstNk(s)===lstNk(x));if(h){if(KOPI.get(albKey(h[1],h[3]))===undefined)await kopiLes(h[1],h[3]);omsRad(h[0],h[1],h[3]);if(x[2]===h[3])continue}
+    if(x[2]&&!ALBUM.get(k)&&artId(sjNokkel(a)))await albLes(a,al,true);if(omsHar(a,al)){settAlbum();continue}
+    if(playing())return;const b=await desk.fs.readFile('sangomslag:'+[a,al,x[0]].join('\n'),'utf8');omsLett.add(k);omsPause=0;if(b)await kopiLes(a,al);return}
+  }catch{omsVent=Date.now()+nettPause(omsPause++)}finally{omsGang=false}
+}
+setInterval(omsLet,1500);
+// Med en gang en ny sang er her, så raden i listen får coveret samtidig med linjen nederst, og ellers av og til, for det som blir kjent senere.
+const omsStraks=()=>{if(lstFyll()&&lstHer())soft();if(!document.hidden&&!playing())kopiTa()};setInterval(omsStraks,15e3);
 function settAlbum(){
   for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.omsl}continue}if(!own||demo)continue;const b=KOPI.get(k);if(b){omsSett(e,b);continue}if(b===undefined)kopiLes(a,al).catch(()=>{});if(!artId(sjNokkel(a)))continue;
     if(!ALBUM.has(k)){ALBUM.set(k,null);albLes(a,al,true).then(x=>{if(x)albNy();if(x&&!x.u)return;albVekk();ALBKO.some(q=>albKey(...q)===k)||ALBKO.push([a,al])}).catch(()=>{});continue}
@@ -60,7 +80,7 @@ const sangGlem=()=>{SANGX=null;sangFri=false;sangI=-2;sangY=0;clearTimeout(sangT
 async function sangHent(a,t,d){
   const x=SANGX={k:t+'\n'+a,h:'henter',L:[],R:[]};
   try{const v=await desk.fs.readFile('sangtekst:'+[t,a,Math.round(d)||''].map(x=>String(x).replace(/[\r\n]+/g,' ')).join('\n'),'utf8'),o=v?JSON.parse(v):null;if(SANGX!==x)return;if(!o){SANGX=null;return}x.L=lesLrc(o.synk);x.R=x.L.length?[]:String(o.tekst||'').split(/\r?\n/).map(q=>q.trim());if(!x.R.some(Boolean))x.R=[];x.instr=!!o.instr;x.h=x.L.length||x.R.length||x.instr?'klar':'ingen'}
-  catch{if(SANGX===x)x.h='feil'}if(SANGX===x&&page==='musikk')soft();
+  catch{if(SANGX===x)x.h='feil'}const vis=()=>{if(SANGX!==x||page!=='musikk')return;if(sipI())return setTimeout(vis,Math.max(30,sipBeveger-Date.now()+30));soft()};vis(); // mens panelet glir, tegnes ikke siden, så da vises teksten rett etterpå
 }
 function sangTekst(a,t,d,nå){
   if(!own||demo)return lyrTom('mic-vocal','Lyrics','The words show up here in the app.');if(SANGX?.k!==t+'\n'+a){if(playing())return lyrTom('gamepad-2','Lyrics wait until you are done playing','MAYA fetches nothing while a game is open.');sangHent(a,t,d)}
@@ -79,7 +99,7 @@ function sangTakt(straks=false){
 function sangEtter(){const e=document.querySelector('.snlt.med');if(!e){clearTimeout(sangT);return}const y=sangY;sangI=-2;if(sangFri)e.scrollTop=y;sangTakt()}
 // Begynner eller stopper sangen på siden, tegnes toppen på nytt.
 let sangListe='';
-const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&muFane==='musang'&&sangListe!==sangMusNk())return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
+const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&['musang','muart'].includes(muFane)&&sangListe!==sangMusNk())return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
 for(const t of['wheel','touchmove'])document.addEventListener(t,e=>{const s=e.target.closest?.('.snlt.med');if(s&&!sangFri){sangFri=true;s.scrollTo({top:s.scrollTop,behavior:'instant'});sangTakt()}},{passive:true});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('.snlt.med')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!sangFri){sangFri=true;sangTakt()}});
 document.addEventListener('scroll',e=>{if(sangFri&&e.target.matches?.('.snlt.med'))sangY=e.target.scrollTop},true);

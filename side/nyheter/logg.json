@@ -1,5 +1,139 @@
 [
  {
+  "v": "0.152.0",
+  "d": "2026-12-29T07:16Z",
+  "n": [
+   "League: press a game to open its page, or the cross on its row to take it out"
+  ],
+  "r": [
+   "Long names fit in League, and who goes out is written once at the top",
+   "Pictures on Coming up stay in place",
+   "Games you haven’t played yet get their own icon",
+   "Ideas keeps sending your answers after a download that was cut off"
+  ]
+ },
+ {
+  "v": "0.151.0",
+  "d": "2026-12-29T05:45Z",
+  "n": [
+   "Ideas for MAYA: go through one idea at a time and press Approve, Maybe later or No. Write your own too, and see your to-do list next to them",
+   "Find it under AI, Ideas. The first time, paste the link to your private list on GitHub"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.150.0",
+  "d": "2026-12-29T04:57Z",
+  "n": [
+   "The first time you play a game, its page shows the session while it runs",
+   "Press anywhere in a box on All stats to open it. The line at the bottom says where it goes"
+  ],
+  "r": [
+   "Cards and Road no longer show the old look for a moment before the new one",
+   "The line under the date on Overview stays light when you point at it"
+  ]
+ },
+ {
+  "v": "0.149.0",
+  "d": "2026-12-29T04:36Z",
+  "n": [
+   "Search shows a picture of the artist"
+  ],
+  "r": [
+   "The artist card only shows when you point at the artist’s name, not at the song",
+   "The page no longer jumps to the left when you close a menu"
+  ]
+ },
+ {
+  "v": "0.148.0",
+  "d": "2026-12-29T04:02Z",
+  "n": [],
+  "r": [
+   "The menu on the left moves smoothly when you open Issues"
+  ]
+ },
+ {
+  "v": "0.147.0",
+  "d": "2026-12-29T03:47Z",
+  "n": [
+   "Pick songs in Music history like files: Ctrl for one more, Shift for a row of them, and Ctrl + A for the whole session. Then add them to a playlist",
+   "Press the artist name in a session in Music history to open the artist"
+  ],
+  "r": [
+   "Add all to playlist is gone from Music history, and Show all is easier to see"
+  ]
+ },
+ {
+  "v": "0.146.0",
+  "d": "2026-12-29T03:00Z",
+  "n": [
+   "Press Sessions or Games in the menu to fold them in and out. You stay on the page you are on",
+   "Press Music, Cards, Arcade, PC time or All stats to open their page, and press again to fold them",
+   "Find a game: a search at the top of the list of games in Stats. Long lists there have one too when you show all"
+  ],
+  "r": [
+   "The box in How the day went, and in the other graphs with lines, has the same icons and colours as the lines, and no longer covers where they end",
+   "Tonight is gone from Overview",
+   "No web address shows when you drag a page in the menu",
+   "Find more songs works under Artists and Albums when you add songs to a playlist",
+   "An AI session that failed no longer counts as finished when you pause it"
+  ]
+ },
+ {
+  "v": "0.145.0",
+  "d": "2026-12-29T02:27Z",
+  "n": [
+   "Copy the songs in a Spotify playlist and paste them into a playlist in MAYA with Ctrl + V",
+   "Songs you add to a playlist get their cover, even before you play them",
+   "Genshin dailies are now ticked off from your recordings, even when the page is only open for a moment",
+   "The song panel follows what you are playing and can show the lyrics, and the song and artist names open their pages",
+   "The page for an AI session shows the agents that are working first, and the finished ones on one line per day",
+   "Call Maya: a phone next to the bell opens your project on claude.ai. Add the link in Settings, AI",
+   "Tables in AI chats and issues are easier to read",
+   "Go from a game in Library straight to its stats"
+  ],
+  "r": [
+   "The numbers on Overview no longer blink when you switch between Today, Week and Month",
+   "Songs start faster when you change your mind and press another one",
+   "Release dates come from Steam, so Fable is back on 23 February 2027",
+   "Songs with a similar artist name no longer play by mistake",
+   "Old answers from yesterday no longer show as Your turn on the AI board",
+   "The ring on Play while a song loads is easy to see"
+  ]
+ },
+ {
+  "v": "0.144.0",
+  "d": "2026-12-29T01:34Z",
+  "n": [
+   "Pages now sit in the menu on the left. Press the arrow to fold them out, and keep open as many as you like",
+   "Fold the AI sessions under each project with the same arrow",
+   "Ideas shows all your projects in a list, and you ask for new ideas right on the page",
+   "Scheduled on the AI page shows what the MAYA teams in the cloud run on a timer"
+  ],
+  "r": [
+   "The Play button in a row stays easy to see when you point at it",
+   "Torn is the online game everywhere, with its own icon and text",
+   "AI sessions get a name that says what they are about",
+   "Cards and PC time fit better in small windows"
+  ]
+ },
+ {
+  "v": "0.143.0",
+  "d": "2026-12-29T00:11Z",
+  "n": [
+   "Artists in Music show big pictures, with search, genres and play on each card",
+   "Add songs to a playlist: find songs you haven’t heard, add whole albums, and see what’s playing now",
+   "Time on your PC now pays coins, and the other players have jobs too",
+   "Smooth animations all over MAYA, for example when numbers change and menus open"
+  ],
+  "r": [
+   "The top of the AI page looks the same on every tab",
+   "Hidden games stay hidden everywhere, also after a new name",
+   "Your day is right on the days the clocks change",
+   "The search box in Music history fits in a narrow window"
+  ]
+ },
+ {
   "v": "0.142.0",
   "d": "2026-12-28T23:23Z",
   "n": [

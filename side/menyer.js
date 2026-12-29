@@ -6,7 +6,7 @@ const mittValg=()=>typeof store.meny==='string'&&has(MFORMER,store.meny)?store.m
 let mobApen=false;
 for(const q of['(max-width:599.9px)','(max-width:999.9px)','(max-width:1319.9px)'])matchMedia(q).addEventListener('change',()=>{mobApen=false;mpopBort();draw()});
 const mobLukk=()=>{if(!mobApen)return;mobApen=false;$('side').classList.remove('aapen');$('mobk')?.setAttribute('aria-expanded',false)};
-addEventListener('hashchange',mobLukk);
+addEventListener('hashchange',()=>{if(undHold)undHold=false;else mobLukk()});
 document.addEventListener('pointerdown',e=>{if(mobApen&&!e.target.closest?.('#side,#mobk,#smeny,#dlg'))mobLukk()});
 /* ---------- Boksen ved ikonet ---------- */
 let mpOm=0,mpFor='';
@@ -14,7 +14,7 @@ function mpopBort(){clearTimeout(mpOm);mpFor='';$('mpop')?.remove()}
 function mpopInn(p,n){
   const tall=menyTall[p]?.()||'',topp=`<div class="t"><b>${n}</b><span class="m">${tall}</span></div>`,rad=(k,t,i,gj)=>`<button data-do="${gj}" data-id="${k}">${ic(i)}${t}</button>`;
   if(p==='spill'){const G=aapentSpill(),L=menySpill().filter(q=>q!==G?.n).slice(0,2).map(q=>medNavn(q));for(const x of L)VIST.set(x.id,x);
-    return topp+(L.length?`<div class="mpg">${L.map(x=>`<a href="${sideAdr(sideFor(x))}">${spillPynt(x)}<span class="el">${esc(vis(x.n))}</span></a>`).join('')}</div>`:'')+`<div class="mpl">${[['bib','layout-grid'],['ko','list'],['tid','chart-line'],['bilder','image'],['klipp','video']].map(([k,i])=>rad(k,FANENAVN[k],i,'undertil')).join('')}</div>`}
+    return topp+(L.length?`<div class="mpg">${L.map(x=>`<a href="${sideAdr(sideFor(x))}">${spillPynt(x)}<span class="el">${esc(visX(x))}</span></a>`).join('')}</div>`:'')+`<div class="mpl">${[['bib','layout-grid'],['ko','list'],['tid','chart-line'],['bilder','image'],['klipp','video']].map(([k,i])=>rad(k,FANENAVN[k],i,'undertil')).join('')}</div>`}
   if(p==='challenges')return topp+`<div class="mpl">${utfRekke().map(k=>rad(k,UTFNAVN[k],UFIKON[k],'slgaa')).join('')}</div>`;
   if(p==='oversikt')return topp+`<div class="mpl">${rad('next','Next','circle-check','slgaa')}${rad('uka','Your week','calendar','slgaa')}${rad('utenom','What stands out','sparkles','slgaa')}</div>`;
   if(p==='samlekort')return topp+`<div class="mpl">${rad('progkort','Programs','monitor','slgaa')}${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}${rad('veien','Road','route','slgaa')}${rad('albumet','Album','book-open','slgaa')}${rad('snart','Coming up','calendar-days','slgaa')}</div>`;

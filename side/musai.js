@@ -44,12 +44,12 @@ function maFelt(a,b){
   const {R,G}=H,S=store.lytt;if(!R.sek)return`<section class="maf">${hode('No songs while Claude worked in this period')}</section>`;
   const beg=R.T.filter(q=>G.I.has(q.i)).length,topp=rank(R.A).filter(x=>x[0])[0],mest=R.T.sort((x,y)=>y.n-x.n)[0];
   const velg=`<div class="ss" role="group" aria-label="Show">${[['','By session'],['1','Against gaming']].map(([k,n])=>`<button data-do="mavis" data-id="${k}" aria-pressed="${maMot===!!k}">${n}</button>`).join('')}</div>`;
-  const under=[dur(R.sek/60),topp&&`mostly ${esc(topp[0])}`,mest?.n>2&&`${esc(mest.t)} played ${mest.n} times`,beg&&`${beg} of ${fl(R.T.length,'song')} also in your games`].filter(Boolean).join(', ');
+  const under=[dur(R.sek/60),topp&&`mostly ${artLenke(topp[0])}`,mest?.n>2&&`${esc(mest.t)} played ${mest.n} times`,beg&&`${beg} of ${fl(R.T.length,'song')} also in your games`].filter(Boolean).join(', ');
   return`<section class="maf">${hode(under,velg)}${maMot?maDuell(R,G):R.O.length?maOkter(R.O,S):''}</section>`;
 }
 function maOkter(O,S){
   const V=maAlle?O:O.slice(0,MAVIS),M=Math.max(...V.map(o=>add(o.L.map(x=>x.m)))),når=t=>{const k=-until(key(t));return`${k>1&&k<7?fmt(dayAt(k),{weekday:'long'}):near(k)}, ${klok(t)}`};
-  return`<ol class="mao">${V.map(o=>`<li><div><b class="el">${aiNavn(o.w)}</b><span class="m el">${når(o.s)}</span></div><div>${o.L.map(x=>{const[t,a]=S[x.i];return`<span class="el" tabindex="0" style="width:${(x.m/M*100).toFixed(2)}%" data-tip="${esc(`${t}\n${a||'Unknown artist'}\n${klok(x.s*1e3)}`)}">${esc(t)}</span>`}).join('')}</div><span>${fl(o.L.length,'song')}</span></li>`).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
+  return`<ol class="mao">${V.map(o=>`<li><div><b class="el">${aiNavn(o.w)}</b><span class="m el">${når(o.s)}</span></div><div${o.L.length>40?` style="gap:${o.L.length>90?0:1}px"`:''}>${o.L.map(x=>{const[t,a]=S[x.i];return`<span class="el" tabindex="0" style="width:${(x.m/M*100).toFixed(2)}%" data-tip="${esc(`${t}\n${a||'Unknown artist'}\n${klok(x.s*1e3)}`)}">${esc(t)}</span>`}).join('')}</div><span>${fl(o.L.length,'song')}</span></li>`).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
 }
 // Andelen hver artist har av musikken, mens Claude jobber og mens du spiller.
 function maDuell(R,G){

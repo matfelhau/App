@@ -17,7 +17,7 @@ function kortFyll(c,{i,u},X,Y,W,H){
 let kbGang=null,kbStans=false;
 const kbKort=()=>kortSynlig(samling()).filter(x=>rang(x.m)!==TOM);
 // Et kort venter når bildet er på vei, og mangler når ingen av kildene har noe.
-const kbStand=x=>{if(kortMotiv(x.n))return'har';const y=medNavn(x.n),s=bildeSteam(y);bnLes();return s&&/^\d{1,10}$/.test(s.id)?BTOM.has('staa:'+s.id)?'tom':'venter':BNAVN.has(y.n)||y.k.some(e=>e.b&&e.b!=='Steam')?'ukjent':'venter'};
+const kbStand=x=>{if(kortMotiv(x.n))return'har';const y=medNavn(x.n),s=bildeSteam(y);bnLes();return s&&/^\d{1,10}$/.test(s.id)?BTOM.has('staa:'+s.id)?'tom':'venter':BNAVN.has(y.n)||nettSp(y.n)||y.k.some(e=>e.b&&e.b!=='Steam')?'ukjent':'venter'};
 const kbMangler=()=>own&&!demo?kbKort().map(x=>[x,kbStand(x)]).filter(x=>x[1]!=='har'):[];
 // Knappen over kortene. Den vises bare når noe faktisk mangler, ikke mens bildene er på vei.
 function kbLinje(){const L=kbMangler().filter(x=>x[1]!=='venter');return L.length?`<button class="bt" data-do="kbvis">${fl(L.length,'card')} without a picture</button>`:''}
@@ -35,7 +35,7 @@ function kbVindu(){
 async function kbFinn(){
   if(kbGang||playing())return;const L=kbMangler().map(x=>medNavn(x[0].n));if(!L.length)return;kbGang={i:0,n:0,t:L.length};kbStans=false;bnLes();let feil=0;
   for(const x of L){if(kbStans||playing()||feil>=3)break;kbTegn();
-    if(!BNAVN.get(x.n)?.[0])BNAVN.delete(x.n);BNFEIL.delete(x.n);const id=async()=>bildeSteam(x)?.id;let s=await id();if(!s){if(await bnSpor(x)===null)feil++;else feil=0;s=await id()}
+    if(!BNAVN.get(x.n)?.[0]&&!bnNei(x.n))BNAVN.delete(x.n);BNFEIL.delete(x.n);const id=async()=>bildeSteam(x)?.id;let s=await id();if(!s){if(await bnSpor(x)===null)feil++;else feil=0;s=await id()}
     if(/^\d{1,10}$/.test(s||'')){for(const[k,slag]of[['staa:'+s,'/staa'],['steam:'+s,'']]){BTOM.delete(k);BIL.delete(k);let u='';try{u=await desk.fs.readFile(`steambilde:${s}${slag}`)||await desk.fs.readFile(`varebilde:${s}${slag}`)}catch{feil++}if(u){feil=0;kbGang.n++;break}}BHFEIL.delete(s)}
     kbGang.i++}
   const n=kbGang.n;kbGang=null;soft();if(feil>=3)say('No contact with Steam right now. MAYA tries again by itself.');else if(!kbStans)say(n?`Found ${fl(n,'picture')}.`:'No new pictures. You can choose one yourself.');

@@ -2,10 +2,12 @@
 // Lesingene ligger i opptak/kamper/<id>.json, slik de sto på skjermen. Ingen bilder lagres. Tallene regnes ut av kamper.js når noen spør.
 const VERSJON=1,SPILL=/star ?rail/i,tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x);
 module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg})=>{
-  const MAPPE=path.join(ROT,'kamper'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null;
+  const MAPPE=path.join(ROT,'kamper'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null,skadet=new Set;
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
-    for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(gyldig(o))M.set(m[1],o)}catch{logg(`${n} is damaged`)}}return cache=M};
-  const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.k)&&o.k.every(k=>erO(k)&&tall(k.t0)&&k.fps>0&&k.fps<=30&&Number.isInteger(k.n)&&k.n>=0&&k.n<1e6&&erO(k.f)&&Object.values(k.f).every(L=>Array.isArray(L)&&L.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&Number.isInteger(x[1])&&typeof x[2]==='string'))&&(k.lag===undefined||Array.isArray(k.lag)&&k.lag.every(t=>typeof t==='string'))&&(k.sted===undefined||erO(k.sted))&&(k.res===undefined||Array.isArray(k.res)&&k.res.every(r=>erO(r)&&tall(r.t))));
+    for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;M.set(m[1],vask(o))}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}return cache=M};
+  // Er et resultat skadet, utelates det, og resten av kampen står.
+  const erRes=r=>erO(r)&&tall(r.t)&&(r.noder===undefined||Array.isArray(r.noder)&&r.noder.every(tall))&&['poeng','grad'].every(n=>r[n]===undefined||tall(r[n]))&&['runde','modus'].every(n=>r[n]===undefined||typeof r[n]==='string'),vask=o=>({...o,k:o.k.map(k=>k.res===undefined?k:{...k,res:k.res.filter(erRes)})});
+  const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.k)&&o.k.every(k=>erO(k)&&tall(k.t0)&&k.fps>0&&k.fps<=30&&Number.isInteger(k.n)&&k.n>=0&&k.n<1e6&&erO(k.f)&&Object.values(k.f).every(L=>Array.isArray(L)&&L.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&Number.isInteger(x[1])&&typeof x[2]==='string'))&&(k.lag===undefined||Array.isArray(k.lag)&&k.lag.every(t=>typeof t==='string'))&&(k.sted===undefined||erO(k.sted))&&(k.res===undefined||Array.isArray(k.res)));
   const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}return L.filter(x=>SPILL.test(x.n)&&fs.existsSync(x.f)&&!slettet(x.id)&&!((alle().get(x.id)?.v||0)>=VERSJON)&&!dekket(x,L)).sort((a,b)=>b.s-a.s)};
   const jobb={navn:'kamp',etter:['les'],finn:()=>ugjort().map(x=>({for:x.id,v:VERSJON,vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
@@ -22,7 +24,10 @@ module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket
     alt:()=>Object.fromEntries(alle()),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går kampene også.
-    slett:med=>{for(const[id,o]of[...alle()])if(med(o)){fs.rmSync(fil(id),{force:true});alle().delete(id)}let N;try{N=fs.readdirSync(MAPPE)}catch{N=[]}for(const n of N)if(n.endsWith('.del.json')){const x=opptak.liste().find(x=>x.id===n.slice(0,-9));if(!x||med(x))fs.rmSync(path.join(MAPPE,n),{force:true})}},
+    slett:(med,helt)=>{
+      // En skadet fil sier ikke hvilket spill den er fra. Den går når alt slettes, eller når opptaket den hører til, er fra spillet som slettes.
+      alle();const V=opptak.liste();for(const id of[...skadet]){const x=V.find(x=>x.id===id);if(helt||x&&med(x)){fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)}}
+      for(const[id,o]of[...alle()])if(med(o)){fs.rmSync(fil(id),{force:true});alle().delete(id)}let N;try{N=fs.readdirSync(MAPPE)}catch{N=[]}for(const n of N)if(n.endsWith('.del.json')){const x=opptak.liste().find(x=>x.id===n.slice(0,-9));if(!x||med(x))fs.rmSync(path.join(MAPPE,n),{force:true})}},
     // Fra en sikkerhetskopi, eller når du angrer. Det som er her, står.
-    hent:K=>{for(const[id,o]of Object.entries(erO(K)?K:{}))if(/^[0-9a-z]{6,24}$/.test(id)&&SPILL.test(o?.n)&&gyldig(o)&&!alle().has(id)){const x={v:o.v,n:o.n,type:o.type==='klipp'?'klipp':'okt',s:o.s,l:o.l,k:o.k};skriv(fil(id),x);alle().set(id,x)}}};
+    hent:K=>{for(const[id,o]of Object.entries(erO(K)?K:{}))if(/^[0-9a-z]{6,24}$/.test(id)&&SPILL.test(o?.n)&&gyldig(o)&&!alle().has(id)){const x={v:o.v,n:o.n,type:o.type==='klipp'?'klipp':'okt',s:o.s,l:o.l,k:vask(o).k};skadet.delete(id);skriv(fil(id),x);alle().set(id,x)}}};
 };

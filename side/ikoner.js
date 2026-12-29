@@ -19,7 +19,7 @@ function mcStier(){const k=Object.keys(store.apps).length+'|'+STIER.length;if(mc
 const ikonStier=(n,p)=>n==='Minecraft'&&(!p||/\\javaw?\.exe$/i.test(p))?mcStier():p?[p]:[];
 // Ikonet du har valgt selv til et spill: store.spillik={spill: bilde}.
 const spillIk=n=>{const o=store.spillik,k=o&&n&&likt(n);return k&&has(o,k)?o[k]:''};
-function ico(n,c='',p=has(store.apps,n)?store.apps[n].p:'',spill=catOf(n)==='Spill',vanlig=false){
+function ico(n,c='',p=has(store.apps,n)?store.apps[n].p:'',spill=catOf(n)==='Spill'||!!n&&!has(store.apps,n)&&bibNavn().has(likt(n)),vanlig=false){
   if(skjultSpill(n))return skjultIko(c);
   const d=spill?` data-spill="${esc(n)}"`:has(store.apps,n)&&catOf(n)!==HIDE?` data-prog="${esc(n)}"`:'';
   // MAYA og Codex har alltid sitt eget merke. Ikonet Windows gir for dem, er det vanlige for programmer.

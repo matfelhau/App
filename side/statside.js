@@ -83,6 +83,8 @@ function sttUnder(n,s,k){
   return(k.bilde?`<div class="stthe sttka" style="--t:${spillTone(medNavn(n))}"><span class="bi">${k.bilde}</span><a class="stttb1" ${til}<div><h2>${esc(k.navn)}</h2></div></div>`:`<div class="sttov"><a class="m" ${til}<h2>${esc(k.navn)}</h2></div>`)
     +(F.length?`<div class="sttop" style="--n:${F.length}">${F.map(f=>`<div><b>${esc(String(f.verdi))}</b><span>${esc(f.navn)}</span></div>`).join('')}</div>`:'')+sttInnhold(n,k.grupper||[]);
 }
+// Veien rett til tallene, fra panelet i Library og fra siden for spillet. Bare spill som har en side i Stats.
+const sttKnapp=(x,c='')=>stsSpill().some(y=>y.n===x.m)?`<a class="bt ${c}" href="${sttAdr(x.m)}">Stats</a>`:'';
 const sttHer=(S,u)=>S.find(s=>s.id===u[0])||S[0];
 function sttSide(n,u=[]){
   const G=alsRegn('games',n),S=sttSider(n,G),her=sttHer(S,u),x=medNavn(n);VIST.set(x.id,x);
@@ -97,7 +99,7 @@ function sttSide(n,u=[]){
 // Listen til venstre er den samme på alle sidene i Games. Undersidene står under det valgte spillet.
 function sttListe(H,v,u=[]){
   const under=()=>{const S=sttSider(v,alsRegn('games',v)),her=sttHer(S,u);return S.length<2?'':`<div class="sttun">${S.map((s,i)=>`${s.fast&&!S[i-1].fast&&i>1?'<hr>':''}<a href="${sttAdr(v,s.id)}" ${s===her?'aria-current="page"':''}><span class="el">${esc(s.navn)}</span>${s.antall?`<span class="m">${esc(String(s.antall))}</span>`:''}</a>`).join('')}</div>`};
-  return`<nav class="alsv sttli" aria-label="Games"><a class="sttal" href="${alsAdr('games')}" ${v?'':'aria-current="page"'}>${ic('layers')}<span class="el">All games</span></a><hr>${H.L.map(x=>`<a class="alsj" data-spill="${esc(x.n)}" href="${alsAdr('games',x.id)}" ${x.id===v?'aria-current="true"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span><span class="m">${sttTimer(x.m)}</span></a>${x.id===v?under():''}`).join('')}</nav>`;
+  return`<nav class="alsv sttli" aria-label="Games">${H.L.length>8?alsFelt('alsfi',alsFq,'Find a game')+'<p class="m alsing" hidden>No matches</p>':''}<a class="sttal" href="${alsAdr('games')}" ${v?'':'aria-current="page"'}>${ic('layers')}<span class="el">All games</span></a><hr>${H.L.map(x=>`<a class="alsj" data-spill="${esc(x.n)}" href="${alsAdr('games',x.id)}" ${x.id===v?'aria-current="true"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span><span class="m">${sttTimer(x.m)}</span></a>${x.id===v?under():''}`).join('')}</nav>`;
 }
 const STTDO={sttvelg:id=>{
     const[gr,f]=id.split('/'),v=alsHer().v,g=alsRegn('games',v).find(g=>g.id===gr);if(!g)return;const V=sttVis(v,gr),r=trykket.getBoundingClientRect(),sett=k=>()=>{if(!f)V.s=k;else if(k===undefined)delete V.f[f];else V.f[f]=k;draw();document.querySelector(`[data-do=sttvelg][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})};

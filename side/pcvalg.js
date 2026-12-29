@@ -29,7 +29,7 @@ function pvTi(C){
   else if(g==='u'){const dow=pdUkedag(0);for(let i=Math.floor((N-1+6-dow)/7);i>=0;i--){const b=i?dow+1+(i-1)*7:0,a=Math.min(age(),dow+i*7);P.push({a,b,l:fmt(dayAt(a),SH),full:`Week from ${fmt(dayAt(a),SH)}`})}}
   else for(let k=age();k>=0;k--)P.push({a:k,b:k,l:k?fmt(dayAt(k),{weekday:'short'}):'Today',full:near(k)});
   const V=C.filter(([c])=>c!=='Annet').slice(0,4),tot=P.map(p=>span(p.a,p.b,'')),brukt=P.map((p,i)=>i).filter(i=>tot[i]>=1);if(brukt.length<2)return empty('It comes when you have used the PC on two days.');
-  const D=V.map(([c])=>P.map((p,i)=>tot[i]>=1?span(p.a,p.b,pcTypeF(c))/tot[i]*10:null)),rest=C.length>V.length?P.map((p,i)=>tot[i]>=1?Math.max(0,10-add(D.map(d=>d[i]))):null):null,S=[...V.map(([c],i)=>({n:pcTypeN(c),f:`var(--${ringF(c)==='an'?'mut':ringF(c)})`,k:ringF(c),D:D[i]})),...(rest?[{n:'Everything else',f:'var(--mut)',k:'an',D:rest}]:[])],h=v=>nf(v,1)+' h',siste=brukt.at(-1);
+  const D=V.map(([c])=>P.map((p,i)=>tot[i]>=1?span(p.a,p.b,pcTypeF(c))/tot[i]*10:null)),rest=C.length>V.length?P.map((p,i)=>tot[i]>=1?Math.max(0,10-add(D.map(d=>d[i]))):null):null,S=[...V.map(([c],i)=>({n:pcTypeN(c),t:c,f:`var(--${ringF(c)==='an'?'mut':ringF(c)})`,k:ringF(c),D:D[i]})),...(rest?[{n:'Everything else',t:'',f:'var(--mut)',k:'an',D:rest}]:[])],h=v=>nf(v,1)+' h',siste=brukt.at(-1);
   return linjer(S,P,{vis:h,tid:false,kl:'pvt',aks:v=>v+' h'})+`<div class="pvn">${S.map(s=>`<div class="${s.k}"><i></i><b class="el">${esc(s.n)}</b><span>${h(s.D[siste])}</span></div>`).join('')}</div>`;
 }
 /* ---------- Most used ---------- */

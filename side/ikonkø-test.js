@@ -19,3 +19,6 @@ async function prøv(før,ny){
   a.equal(f.ikFra('Test',true),ok);a.equal(kall.length,før===ok?1:2);
 }
 (async()=>{await prøv(feil,'');await prøv('',feil);await prøv(ok,'');await prøv(ok,feil);console.log('OK: to avbrudd, åtte ikoner, uleselige bilder og frakoblet lager')})();
+// Kildene til et navn huskes for seg når det er et spill. Ellers ga den som spurte først, den tomme filen fra startmenyen til alle.
+{const kode=les('ikonkilder'),h={own:true,BIB:[1],start:[],STIER:[],BNAVN:new Map,localStorage:{getItem:()=>null},likt:n=>n.toLowerCase(),nettSp:()=>false,medNavn:n=>({n,k:[]}),ikonStier:()=>['C:\\S\\s.exe'],spillSti:()=>'',bildeSteam:()=>null,hoyoId:()=>null,appMed:()=>false};
+ const f=new Function(...Object.keys(h),kode+';return ikKilder')(...Object.values(h));a.deepEqual(f('Silver',false),['startikon:Silver']);a.equal(f('Silver',true)[0],'ikon:C:\\S\\s.exe');console.log('ikonkildene er riktige for spill')}

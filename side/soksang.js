@@ -15,7 +15,17 @@ function sosAlle(){
 const sosOrd=q=>{const O=sosNorm(q).split(' ').filter(Boolean);return w=>O.length>0&&O.every(o=>w.includes(/^[\u0000-\u024f]+$/.test(o)?' '+o:o))};
 const sosBilde=(a,al)=>`<span class="sos">${omsl(a,al)}<i>${ic('play')}</i></span>`;
 // Omslagene som alt er på PC-en. Søket henter ingen nye, ellers ble det ett oppslag for hver bokstav.
-function sosOmslag(){for(const e of document.querySelectorAll('#hits .sos>[data-omsl],#sokt .sost>[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg)mbInn(e,eg),delete e.dataset.omsl;else if(eg===undefined&&own&&!demo){const b=KOPI.get(k)||ALBUM.get(k)?.i;if(b)omsSett(e,b);else if(KOPI.get(k)===undefined)kopiLes(a,al).then(sosOmslag,()=>{})}}}
+function sosOmslag(){for(const e of document.querySelectorAll('#hits .sos>[data-omsl],#sokt .sost>[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg)mbInn(e,eg),delete e.dataset.omsl;else if(eg===undefined&&own&&!demo){const b=KOPI.get(k)||ALBUM.get(k)?.i;if(b)omsSett(e,b);else if(KOPI.get(k)===undefined)kopiLes(a,al).then(sosBilder,()=>{})}}}
+// Artistene i søket har bildet sitt, eller coveret til albumet du har hørt mest på. Også dette bare fra PC-en.
+const SOSART=new Set,sosArtRad=x=>{const side=gaaTil(artAdr(x.n).slice(1));return[`<span class="sos">${artBolge(x.k)}</span>`,x.n,msTid(x.m),side,{titt:()=>{
+  soktF=[['music','Open',side]];return`<div class="sosa">${artBolge(x.k).replace('data-art','data-topp data-art')}</div><div class="sktb"><b class="el">${esc(x.n)}</b><p class="m">Artist</p><div class="skti">${[[nf(x.c),x.c===1?'play':'plays'],[msTid(x.m),'listened']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div><div class="soktk"><button type="button" class="bt ba" data-sokt="0" tabindex="-1">${ic('music')}Open</button></div></div>`}}]};
+const sosBilder=()=>{sosOmslag();sosArtister()};
+function sosArtister(){
+  if(!own||demo)return;for(const e of document.querySelectorAll('#hits .sos>[data-art],#sokt .sosa>[data-art]')){
+    const k=e.dataset.art,eg=artEget(e),id=artId(k);if(eg){mbInn(e,eg);delete e.dataset.art;continue}if(eg===null)continue;if(ARTB.get(id)?.i){artSett(e,ARTB.get(id));continue}
+    if(id&&!ARTB.get(id)&&!SOSART.has(id)){SOSART.add(id);artLes(id,true).catch(()=>{}).then(sosArtister);continue}
+    const[a,al]=artAlbum(k).split('\n');if(!al)continue;const n=albKey(a,al),b=KOPI.get(n)||ALBUM.get(n)?.i;if(b)omsSett(e,b);else if(KOPI.get(n)===undefined)kopiLes(a,al).then(sosBilder,()=>{})}
+}
 const sosSpill=r=>()=>lstKan()?lstSpill([[r.t,r.a,r.al,0]]):say('Songs start from the app on your PC.'),sosListe=r=>()=>{
   const S=[lstRad(r)],L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));sokInn({ikon:sosBilde(r.a,r.al||r.t),navn:r.t,sp:'Which playlist?',H:[...L.map(l=>{const inne=l.s.some(x=>lstNk(x)===lstNk(S[0]));return[sokSy(inne?'check':'list'),l.n,inne?'Already there':fl(l.s.length,'song'),()=>{if(!venterPåFil())lstTil(l,S)}]}),[sokSy('plus'),'New playlist','',()=>lstNy(S)]]})};
 function sosRad(r){
@@ -40,11 +50,13 @@ function sosInn(G,M,q){
 }
 /* ---------- Sanger du ikke har hørt ---------- */
 // Teksten i feltet sendes til ListenBrainz når du velger raden, og aldri før. Aldri mens et spill er foran.
+// Passer teksten på navnet til en artist du har hørt, følger id-en til artisten med etter en tabulator, så de mest kjente sangene kommer raskt.
+const sosArtist=q=>{const m=sosOrd(q),M=new Map;for(const x of msAlle())if(x.a)M.set(x.ar,(M.get(x.ar)||0)+x.m);const ar=[...M].filter(([k])=>m(' '+sosNorm(k))).sort((a,b)=>b[1]-a[1])[0]?.[0],id=ar&&artId(ar);return id?'\t'+id:''};
 let sosNr=0;
 async function sosFinn(q){
   const nr=++sosNr,v={ikon:sokSy('search'),navn:q,sp:'Songs called…',H:[],tom:'Looking…',alt:true};if(playing())return say('Songs can’t be looked up while a game is in front.');sokInn(v);const mitt=sokVed;
-  let R=null;try{R=JSON.parse(await desk.fs.readFile('sangsok:'+q,'utf8'))}catch{}if(nr!==sosNr||sokVed!==mitt)return;
-  if(!Array.isArray(R))mitt.tom='Couldn’t look up songs. Try again in a moment.';else{const kjent=new Map(sosAlle().S.map(r=>[sjNokkel(r.a)+'\n'+likN(r.t),r]));mitt.H=R.filter(x=>Array.isArray(x)&&x[0]&&x[1]).slice(0,20).map(([t,a,al])=>sosRad(kjent.get(sjNokkel(a)+'\n'+likN(t))||{t:String(t),a:String(a),al:String(al||''),c:0,m:0,ny:1}));mitt.tom='No songs found'}
+  let R=null;try{R=JSON.parse(await desk.fs.readFile('sangsok:'+q+sosArtist(q),'utf8'))}catch{}if(nr!==sosNr||sokVed!==mitt)return;
+  if(!Array.isArray(R))mitt.tom='Couldn’t look up songs. Try again in a moment.';else{const kjent=new Map(sosAlle().S.map(r=>[sjNokkel(r.a)+'\n'+likN(r.t),r]));mitt.H=R.filter(x=>Array.isArray(x)&&x[0]&&x[1]).slice(0,40).map(([t,a,al])=>sosRad(kjent.get(sjNokkel(a)+'\n'+likN(t))||{t:String(t),a:String(a),al:String(al||''),c:0,m:0,ny:1}));mitt.tom='No songs found'}
   sokGml='\0';find();
 }
 const sosFlere=q=>q.length<2||!lstKan()?[]:[[sokSy('music'),'Find more songs','ListenBrainz',()=>sosFinn(q),{bli:true}]];

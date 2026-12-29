@@ -6,7 +6,7 @@ function soktKnapper(x){
 }
 function soktHtml(x){
   const u=x.m?span(6,0,'a:'+x.m):0,P=bpUker(x),topp=Math.max(0,...P),S=x.m?store.sess.filter(s=>s.n===x.m&&s.m>=1).length:0,o=x.m?sokSist(x.m):'',T=[[x.min>=1?timerTekst(x.min):'0 h','in all'],[dur(u),'last 7 days'],...(S?[[nf(S),S===1?'session':'sessions']]:[])];soktF=soktKnapper(x);
-  return`${spillPynt(x)}<div class="sktb"><b class="el">${esc(vis(x.n))}</b><p class="m">${o||(x.min>=1?spillDag(x):'Not played yet')}</p><div class="skti">${T.map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>${topp>=1?`<div class="sktu" role="img" aria-label="The last 12 weeks">${P.map(m=>`<i style="height:${Math.max(2,m/topp*34).toFixed(0)}px"></i>`).join('')}</div><p class="m sktl"><span>12 weeks ago</span><span>Now</span></p>`:''}<div class="soktk">${soktF.map(([i,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}" tabindex="-1">${ic(i)}${t}</button>`).join('')}</div></div>`;
+  return`${spillPynt(x)}<div class="sktb"><b class="el">${esc(visX(x))}</b><p class="m">${o||(x.min>=1?spillDag(x):'Not played yet')}</p><div class="skti">${T.map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>${topp>=1?`<div class="sktu" role="img" aria-label="The last 12 weeks">${P.map(m=>`<i style="height:${Math.max(2,m/topp*34).toFixed(0)}px"></i>`).join('')}</div><p class="m sktl"><span>12 weeks ago</span><span>Now</span></p>`:''}<div class="soktk">${soktF.map(([i,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}" tabindex="-1">${ic(i)}${t}</button>`).join('')}</div></div>`;
 }
 // Alt som ikke er et spill, får navnet, hva det er, og det Tab ellers viser.
 function soktRad(h,i){
@@ -22,10 +22,10 @@ function sokMaal(){
   if(sokHoyde)return;if(q0()||sokVed){sokHoyde=560;return}const maal=e=>{if(e.hidden)return 0;e.style.height='auto';const h=e.getBoundingClientRect().height;e.style.height='';return h};
   sokHoyde=Math.max(380,Math.min(560,Math.ceil(Math.max(maal($('hits')),maal($('sokt'))))));$('sf').style.setProperty('--sokh',sokHoyde+'px');
 }
-function soktVis(){soktVis2();sokMaal()}
+function soktVis(){soktVis2();sokMaal();sosBilder()}
 function soktVis2(){
   const e=$('sokt'),stort=$('sf').classList.contains('stor'),bred=stort&&sokPlass();$('sf').classList.toggle('medt',bred);if(!bred||$('hits').hidden){e.hidden=true;soktId='';return}e.hidden=false;if(sokVed&&!sokVed.alt)return;
   const i=sokI<0?hits.findIndex(h=>h[4]?.sp):sokI,h=hits[i],s=sokI<0&&!h&&!q0()?gameSess().at(-1)?.n:'',x=h?.[4]?.sp||s&&medNavn(s),id=x?x.id+'|'+kjorer(x):h?'r|'+h[1]+'|'+(h[2]||'')+'|'+(h[4]?.to||''):'';if(id===soktId)return;soktId=id;
-  if(x)VIST.set(x.id,x);e.setAttribute('aria-label',x?vis(x.n):h?h[1]:'');e.innerHTML=x?`<div class="sokn">${soktHtml(x)}</div>`:h?`<div class="sokn">${soktRad(h,i)}</div>`:'';settBilder(e);
+  if(x)VIST.set(x.id,x);e.setAttribute('aria-label',x?visX(x):h?h[1]:'');e.innerHTML=x?`<div class="sokn">${soktHtml(x)}</div>`:h?`<div class="sokn">${soktRad(h,i)}</div>`:'';settBilder(e);
 }
 $('sokt').onpointerdown=e=>e.preventDefault();$('sokt').onclick=e=>{const b=e.target.closest('[data-sokt]'),[,,f,selv]=b&&soktF[+b.dataset.sokt]||[];if(f){if(!selv)sokLukk();f()}};addEventListener('resize',()=>{if(!$('hits').hidden&&$('sf').classList.contains('stor'))find()});

@@ -21,6 +21,8 @@ const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STA
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
 // En fane uten innhold vises ikke.
 const alsHar=o=>!!alsForside(o)||alsRegn(o).length>0;
+// Menyen viser de samme områdene. Utenfor Stats regnes de ikke ut på nytt hvert minutt bare for den.
+let alsSidene=null;function alsSider(){if(page==='stats'||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
 /* ---------- Tallene i ord ---------- */
 const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
@@ -53,16 +55,20 @@ function alsBoks(r){
 }
 /* ---------- Listene under radene ---------- */
 // Først de øverste, så ALSOM om gangen, for noen tusen rader tar lang tid å tegne. Gir radene, knappen i overskriften og knappen under listen.
+// Er listen foldet ut, har den et søk øverst. Listen til venstre har også ett når den er lang (alsFelt).
+const alsOrd=q=>q.toLowerCase().split(/\s+/).filter(Boolean),alsNavnTreff=(t,q)=>{const l=t.toLowerCase();return alsOrd(q).every(w=>l.includes(w))},alsLQ=new Map;
+const alsFelt=(id,q,t,navn=t,data='')=>`<label class="sfl alsfs">${ic('search')}<input class="in" id="${esc(id)}" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t)}" aria-label="${esc(navn)}" value="${esc(q)}" ${data}></label>`;
 const ALSOM=200,alsKnapp=(k,n,t)=>`<button class="lnk" data-do="alsalle" data-id="${n} ${esc(k)}">${t}</button>`;
 function alsAlt(g,L,n){
-  const k=location.hash+'/'+g.id,N=L.length,v=alsVist.get(k)||0;if(N<=n+1)return[L,'',''];if(!v)return[L.slice(0,n),alsKnapp(k,ALSOM,`Show all ${nf(N)}`),''];
-  return[L.slice(0,v),alsKnapp(k,0,'Show fewer'),v<N?`<p class="alsfl">${alsKnapp(k,v+ALSOM,`Show ${nf(Math.min(ALSOM,N-v))} more`)}</p>`:''];
+  const k=location.hash+'/'+g.id,v=alsVist.get(k)||0,q=alsLQ.get(k)||'';let N=L.length;if(N<=n+1)return[L,'','',''];if(!v)return[L.slice(0,n),alsKnapp(k,ALSOM,`Show all ${nf(N)}`),'',''];
+  const felt=alsFelt('alsf-'+g.id,q,'Find in this list','Find in '+g.navn,`data-alsf="${esc(k)}"`);if(q.trim())L=L.filter(x=>alsNavnTreff([(x.n?vis(x.n):x.navn)||'',x.under||''].join(' '),q));N=L.length;
+  return[L.slice(0,v),alsKnapp(k,0,'Show fewer'),!N?'<p class="m alsfl">No matches</p>':v<N?`<p class="alsfl">${alsKnapp(k,v+ALSOM,`Show ${nf(Math.min(ALSOM,N-v))} more`)}</p>`:'',felt];
 }
 function alsLister(g){
   let H='',alle='',ned='';const rn=x=>`data-alsn="${esc(x.n?vis(x.n):x.navn||'')}"`,gaa=(x,i)=>x.gaa?`<a ${rn(x)} href="#${esc(x.gaa)}">${i}</a>`:`<div ${rn(x)}>${i}</div>`;
-  if(g.soyler?.length){const[L,a,n]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;ned=n;H+=`<div class="alsmu">${L.map(x=>`<div ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></div>`).join('')}</div>`}
-  if(g.bilder?.length){const[L,a,n]=alsAlt(g,g.bilder,5);alle=alle||a;ned=ned||n;H+=`<div class="alsar">${L.map(x=>gaa(x,`${x.bilde||''}<b class="el">${alsNavn(x)}</b><span class="m el">${[x.under?esc(x.under):'',esc(alsT(x.v,x.f))].filter(Boolean).join(', ')}</span>`)).join('')}</div>`}
-  if(g.liste?.length){const[L,a,n]=alsAlt(g,g.liste,10);alle=alle||a;ned=ned||n;H+=`<div class="alsli">${L.map((x,i)=>gaa(x,`<em class="m">${i+1}</em>${alsIko(x)}<span class="el"><b>${alsNavn(x)}</b>${x.under?`<span class="m">${esc(x.under)}</span>`:''}</span><b>${esc(alsT(x.v,x.f))}</b>`)).join('')}</div>`}
+  if(g.soyler?.length){const[L,a,n,f]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;ned=n;H+=f+`<div class="alsmu">${L.map(x=>`<div ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></div>`).join('')}</div>`}
+  if(g.bilder?.length){const[L,a,n,f]=alsAlt(g,g.bilder,5);alle=alle||a;ned=ned||n;H+=f+`<div class="alsar">${L.map(x=>gaa(x,`${x.bilde||''}<b class="el">${alsNavn(x)}</b><span class="m el">${[x.under?esc(x.under):'',esc(alsT(x.v,x.f))].filter(Boolean).join(', ')}</span>`)).join('')}</div>`}
+  if(g.liste?.length){const[L,a,n,f]=alsAlt(g,g.liste,10);alle=alle||a;ned=ned||n;H+=f+`<div class="alsli">${L.map(x=>gaa(x,`<em class="m">${g.liste.indexOf(x)+1}</em>${alsIko(x)}<span class="el"><b>${alsNavn(x)}</b>${x.under?`<span class="m">${esc(x.under)}</span>`:''}</span><b>${esc(alsT(x.v,x.f))}</b>`)).join('')}</div>`}
   return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
@@ -78,7 +84,9 @@ function alsOmrade(o,v,u){
   return`<div class="alsS">${venstre}<div class="alsR">${valgt&&STATOMR[o].side?STATOMR[o].side(v,u):(valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:'')+(G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC')}</section>`)}</div></div>`;
 }
 /* ---------- Oversikten ---------- */
-const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2>${ic('chevron-right')}</a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
+// Linjen nederst i hver boks (Mathias, 29.12.2026): den sier hvor et trykk går, så boksen trenger ingen pil ved navnet.
+const ALSSE={games:'game',music:'music',ai:'AI',coding:'coding',pc:'PC',maya:'MAYA'},alsSe=o=>`<a class="alsse" href="${alsAdr(o)}">All ${ALSSE[o]} stats</a>`;
+const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2></a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
 function alsKurve(M){
   const L=M.slice(-12),T=Math.max(1,...L.map(x=>x[1]||0))*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y(m[1]||0)]),d=curve(P),br=100/(n-1);
   return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L100 60L0 60Z"/><path class="li" d="${d}"/></svg>${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
@@ -100,18 +108,20 @@ const ALSBILDE={
     return alsStor('coding',F,D.length?`<div class="alsq">${N.map((v,i)=>{const k=N.length-7+u-i;return`<i data-v="${n(v)}" ${k<0?'':`data-tip="${esc(fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}))}\t${v===null?'Not measured':dur(v)}"`}></i>`}).join('')}</div>`:'');
   },
   pc(F){const T=F.timer||[],m=Math.max(0,...T),t=T.indexOf(m);return alsStor('pc',F,m>0?`<div class="alsdg">${T.map((v,i)=>`<i class="${i===t?'topp':''}" style="height:${Math.max(2,v/m*100)}%" data-tip="${p2(i)}:00–${p2((i+1)%24)}:00\t${dur(v)}"></i>`).join('')}</div><div class="alsm alsto"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`:'')},
-  maya:F=>`<a class="alsh" href="${alsAdr('maya')}"><h2>MAYA</h2>${ic('chevron-right')}</a>${(F.tall||[]).slice(0,5).map(([a,t])=>`<div><b>${esc(typeof a==='number'?nf(a):a)}</b><span class="m">${esc(t)}</span></div>`).join('')}`
+  maya:F=>`<a class="alsh" href="${alsAdr('maya')}"><h2>MAYA</h2></a>${(F.tall||[]).slice(0,5).map(([a,t])=>`<div><b>${esc(typeof a==='number'?nf(a):a)}</b><span class="m">${esc(t)}</span></div>`).join('')}`
 };
 // Games er to ruter bred, de andre én. Den siste i hver rad fyller det som er igjen, så det aldri blir et hull når et område mangler.
 function alsAlt1(){
   const O=Object.keys(ALSNAVN).filter(o=>alsForside(o)),B=O.filter(o=>o!=='maya');if(!O.length)return tomSide('chart-column','No numbers yet','They show up here as you use your PC');
   const R=[];let r=[],n=0;for(const o of B){const b=o==='games'?2:1;if(n+b>3){R.push(r);r=[];n=0}r.push([o,b]);n+=b}if(r.length)R.push(r);
   for(const x of R)x.at(-1)[1]+=3-add(x.map(y=>y[1]));
-  return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}</section>`).join('')).join('')}${O.includes('maya')?`<section class="als-maya">${ALSBILDE.maya(alsForside('maya'))}</section>`:''}</div></div>`;
+  return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section data-alsb="${o}" class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}${alsSe(o)}</section>`).join('')).join('')}${O.includes('maya')?`<section data-alsb="maya" class="als-maya">${ALSBILDE.maya(alsForside('maya'))}${alsSe('maya')}</section>`:''}</div></div>`;
 }
+// Hele boksen åpner området. Spillene og sangene inni går til sitt eget.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alsb]');if(b&&!e.target.closest('a,button')&&!String(getSelection()))location.hash=alsAdr(b.dataset.alsb)});
 /* ---------- Siden ---------- */
 function alsSide(){
-  const{o,v,u}=alsHer(),O=Object.keys(ALSNAVN).filter(alsHar),her=O.includes(o)?o:'';
+  const{o,v,u}=alsHer(),O=alsSider(),her=O.includes(o)?o:'';
   const felt=`<label class="sfl alsf">${ic('search')}<input class="in" id="alsok" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="alssk" placeholder="Find a number" aria-label="Find a number" value="${esc(alsQ)}"></label>`;
   return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1()];
 }
@@ -121,8 +131,17 @@ let alsRulle=['',0,0];
 function alsEtter(){
   const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;if(alsRulle[0]===h){n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2]}else{const e=n.querySelector('[aria-current=page],[aria-current=true]');alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
   const rad=document.querySelector('.sttfa'),her=rad?.querySelector('[aria-current]');if(her)rad.scrollLeft=Math.max(0,her.offsetLeft-rad.offsetLeft-60);
-  n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
+  alsFinn();n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
 }
+// Søket i listen til venstre skjuler radene som ikke passer. Det står til du går til et annet område.
+let alsFq='',alsFo='';
+function alsFinn(){
+  const n=document.querySelector('.alsv'),f=n&&$('alsfi');if(!f)return;const o=alsHer().o;if(alsFo!==o){alsFo=o;alsFq=f.value=''}
+  const q=alsFq.trim();let vis=true,treff=0;for(const e of n.children){if(e.matches('.alsfs,.alsing'))continue;if(!e.matches('.sttun'))vis=!q||e.matches('.alsj')&&alsNavnTreff(e.querySelector('.el').textContent,q);e.hidden=!vis;if(vis&&e.matches('.alsj'))treff++}
+  n.querySelector('.alsing').hidden=!q||treff>0;
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='alsfi'){alsFq=t.value;alsFinn();t.closest('.alsv').scrollTo(0,0)}else if(t.dataset?.alsf){alsLQ.set(t.dataset.alsf,t.value);draw()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.id!=='alsfi'&&!t.dataset?.alsf)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!t.value)return t.blur();t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))}else if(e.key==='Enter'&&t.id==='alsfi'&&alsFq.trim()){e.preventDefault();document.querySelector('.alsv .alsj:not([hidden])')?.click()}});
 // Helt nede er det den siste. Den du trykket på, er merket til du ruller selv, også når den ikke rekker opp til toppen.
 let alsFast=false;for(const t of['wheel','touchmove','pointerdown','keydown'])document.addEventListener(t,()=>{alsFast=false},{capture:true,passive:true});
 function alsRull(){
@@ -185,6 +204,6 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alst]');
 addEventListener('resize',()=>{if($('alssk'))alsTegnSok()});
 const ALSDO={
   alsfane:k=>{alsApen='';location.hash=alsAdr(k)},
-  alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;draw()},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):alsVist.delete(k);draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
+  alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;draw()},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):(alsVist.delete(k),alsLQ.delete(k));draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
   alsgr:g=>{const{o,v}=alsHer();if(v){location.hash=alsAdr(o);addEventListener('hashchange',()=>setTimeout(()=>ALSDO.alsgr(g)),{once:true});return}const s=document.querySelector(`[data-alsg="${CSS.escape(g)}"]`);if(!s)return;alsMerkGr(g);alsFast=true;s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 };
