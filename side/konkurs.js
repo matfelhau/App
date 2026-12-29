@@ -12,6 +12,8 @@ const knFall=(s,m,f)=>2**(-f/KN.HALV*Math.max(0,1-m/Math.max(.01,KN.MIN-s.kts)))
 const knTell=(s,m,k,pause)=>{if(!knPaa(k)||pause)return{tom:s.tom||0,kts:s.kts||0};const t=(s.kts||0)+m;return t>=KN.MIN?{tom:0,kts:0}:{tom:(s.tom||0)+1,kts:t}};
 // K.kon er [første dag borte, dagen det kom tilbake eller null] for hvert spill, som plasser i prisene.
 const knVed=(K,g,i)=>!!K.kon?.get(g)?.some(([a,b])=>i>=a&&(b===null||i<b)),knBorte=(K,g)=>knVed(K,g,(K.get(g)?.length||0)-1);
+// Prisen i går, som dagens endring måles mot. Kom det tilbake i dag, er det startprisen. Dagen i går står på null, så ingenting som er over, endres.
+const knIgår=P=>P?.at(-2)===0?BK.NY:P?.at(-2)??10;
 const knSamme=(K,g,i,j)=>!K.kon?.get(g)?.some(([a])=>a>i&&a<=j);
 // Er andeler fra dagen t tapt når det er k dager siden?
 const knTapt=(K,g,t,k=0)=>{const L=K.kon?.get(g);if(!L?.length)return false;const n=K.get(g).length;return!knSamme(K,g,n-1-dgSiden(key(t)),n-1-k)};
