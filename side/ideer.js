@@ -3,7 +3,7 @@
 // IDX={prosjekt: svaret fra core.js}. En idé er {id, n: tittel, b: tekst, str: størrelse, anb: anbefaling, v: [A, B] eller null, B: ['a','b'] bildene, nr: versjon, s: svaret ditt {v,k,t} eller null, gml: kommentaren til en forrige versjon, st: {v,k} fra den som bygger}.
 // Svarene lagres bare når du trykker. MAYA gjetter aldri et svar.
 const IDX=new Map,IDEANT=new Map,IDEUTK=new Map,IDEBI=new Map,IDELIST={vent:'Waiting',yes:'Yes',no:'No',change:'Change'},IDESTEG={planned:'Planned',building:'Building',testing:'Testing',done:'Done'},IDESVAR={yes:'Yes',no:'No',change:'Change',a:'A',b:'B',both:'Both'},IDESTR={small:'Small',medium:'Medium',large:'Large'};
-let ideW='',ideListe='vent',ideId='',ideApen='',ideHenter=false,ideFeil=false,ideSkriver=0,ideMangler=false,ideStart=null,ideStarter=false,ideFelt='',ideK='',ideTellT=0,ideNavX=0,ideKanT=0;
+let ideW='',ideListe='vent',ideId='',ideApen='',ideMangler=false,ideStart=null,ideStarter=false,ideFelt='',ideK='',ideTellT=0,ideNavX=0,ideKanT=0;
 // IDEOM: det du har skrevet om hva idéene skal handle om, ett per prosjekt. IDEJOBB: økten som lager idéer akkurat nå, {id, k, t: start, for: det som fantes før, slutt, tom}. Begge bare i minnet.
 const IDEOM=new Map,IDEJOBB=new Map;
 // Idéene til MAYA selv ligger i panelet på claude.ai. Lenken er din: den limes inn én gang, ligger bare på PC-en (store.idepanel), og står aldri i koden.
@@ -15,10 +15,34 @@ const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l)
 const ideRolig=()=>['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
 /* ---------- Hentingen ---------- */
 const ideVises=()=>page==='ai'&&aiFane==='aiide'&&!aiHer()||pjsI()&&pjsF()==='ideer';
-async function ideHent(){
-  if(ideHenter||ideSkriver||!own||demo||!ideVises()||miPaa()||document.hidden||playing())return;const p=ideP();if(!p)return;ideJobbSe();ideJobbAndre(p.w);const start=Date.now();ideHenter=true;let nytt=false;
-  try{const o=JSON.parse(await desk.fs.readFile('ideer:'+p.id));if(!ideSkriver){const n={st:String(o.st),feil:+o.feil||0,L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.id&&x.n)};nytt=JSON.stringify(n)!==JSON.stringify(IDX.get(p.w));if(nytt)ideBilderBort();IDX.set(p.w,n);IDEANT.set(p.w,n.L.filter(x=>!x.s).length);if(ideJobbSlutt(p.w,n.L,start))nytt=true}if(ideFeil)nytt=true;ideFeil=false}
-  catch(e){if(!/EBUSY/.test(e?.message)){nytt=!ideFeil;ideFeil=true}}finally{ideHenter=false;if(nytt&&ideVises())soft();if(ideP()?.w!==p.w)setTimeout(ideHent)}
+// Ett oppslag per prosjekt. Bare lesingen av det valgte prosjektet kan tegne siden på nytt.
+const ideHenter=new Map,ideFeil=new Set,ideSkriver=new Map,ideKanLese=()=>own&&!demo&&ideVises()&&!document.hidden&&!playing();
+async function ideLes({w,id}){
+  if(ideHenter.has(w)||ideSkriver.has(w))return;
+  const start=Date.now(),les={};ideHenter.set(w,les);let nytt=false;
+  try{
+    const o=JSON.parse(await desk.fs.readFile('ideer:'+id));
+    if(ideHenter.get(w)!==les)return; // En lagring har gjort dette svaret utdatert.
+    const n={st:String(o.st),feil:+o.feil||0,L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.id&&x.n)};
+    nytt=ideFeil.delete(w)||JSON.stringify(n)!==JSON.stringify(IDX.get(w));
+    IDX.set(w,n);IDEANT.set(w,n.L.filter(x=>!x.s).length);if(ideJobbSlutt(w,n.L,start))nytt=true;
+  }catch(e){if(ideHenter.get(w)===les&&!/EBUSY/.test(e?.message)){nytt=!ideFeil.has(w);ideFeil.add(w)}}
+  finally{if(ideHenter.get(w)===les)ideHenter.delete(w)}
+  if(nytt&&ideVises()&&!miPaa()&&ideP()?.w===w){ideBilderBort();if(document.querySelector('.iqr[inert],.iqr .empty[aria-busy]'))draw();else soft()}
+}
+function ideHent(){
+  if(!ideKanLese())return;if(miPaa())return ideForhand();const p=ideP();if(!p)return;ideJobbSe();ideLes(p);ideJobbAndre(p.w);ideForhand();
+}
+// I bakgrunnen leses bare ukjente lister, med en pause mellom hver. Ved bytte går trykket utenom køen.
+let ideLeser=false;
+async function ideForhand(){
+  if(ideLeser||pjsI()||!ideKanLese())return;ideLeser=true;
+  try{for(const p of idePr()){
+    if(p.w===ideW||IDX.has(p.w)||ideFeil.has(p.w)||ideHenter.has(p.w))continue;
+    await new Promise(r=>setTimeout(r,200));
+    if(!ideKanLese()||pjsI())return;
+    if(p.w!==ideW&&!IDX.has(p.w)&&!ideFeil.has(p.w))await ideLes(p);
+  }}finally{ideLeser=false}
 }
 async function ideTell(){if(!own||demo||playing())return;const P=idePr();if(!P.length)return;ideTellT=Date.now();const før=JSON.stringify([...IDEANT]);try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+P.map(p=>p.id).join()));for(const p of P)if(o[p.id]>=0&&p.w!==ideP()?.w)IDEANT.set(p.w,+o[p.id])}catch{}if(ideVises()&&JSON.stringify([...IDEANT])!==før)soft()}
 setInterval(()=>{ideHent();if(ideVises()&&!pjsI()&&!document.hidden&&Date.now()-ideTellT>6e4)ideTell()},8e3);
@@ -32,7 +56,7 @@ function ideJobbSlutt(w,L,start){const j=IDEJOBB.get(w);if(!j?.slutt||start<j.sl
 // Økter for andre prosjekter enn det som vises: listen leses én gang når økten er ferdig, så hjulet stopper og tallet i menyen er riktig.
 async function ideJobbAndre(vist){
   let nytt=false;for(const[w,j]of[...IDEJOBB]){if(w===vist||!j.slutt||j.tom||j.leser)continue;const p=nyProsjekter().find(p=>p.w===w);if(!p){IDEJOBB.delete(w);nytt=true;continue}const start=Date.now();j.leser=true;
-    try{const o=JSON.parse(await desk.fs.readFile('ideer:'+p.id)),L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.id&&x.n);if(!ideSkriver&&IDEJOBB.get(w)===j&&ideJobbSlutt(w,L,start)){IDEANT.set(w,L.filter(x=>!x.s).length);nytt=true}}catch{}finally{j.leser=false}}
+    try{const o=JSON.parse(await desk.fs.readFile('ideer:'+p.id)),L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.id&&x.n);if(!ideSkriver.has(w)&&IDEJOBB.get(w)===j&&ideJobbSlutt(w,L,start)){IDEANT.set(w,L.filter(x=>!x.s).length);nytt=true}}catch{}finally{j.leser=false}}
   if(nytt&&ideVises())soft();
 }
 function ideJobbLinje(w){
@@ -66,6 +90,16 @@ function ideBeFelt(p,avbryt){
 }
 /* ---------- Fanen ---------- */
 const ideNav=p=>`<nav class="iqnav" aria-label="Projects">${idePr().map(q=>{const n=IDEANT.get(q.w)||0;return`<button data-do="iqpro" data-id="${esc(q.w)}" ${q.w===p?.w?'aria-current="page"':''}>${ic('folder')}<span class="el">${esc(q.w)}</span>${IDEJOBB.has(q.w)&&!IDEJOBB.get(q.w).tom?aySpinn:n?`<em aria-label="${n} waiting">${n}</em>`:''}</button>`}).join('')}<button class="iqpan" data-do="iqmaya" ${p?'':'aria-current="page"'}>${ic('sparkles')}<span class="el">MAYA</span>${miVent()?`<em aria-label="${miVent()} waiting">${miVent()}</em>`:''}</button></nav>`;
+// Behold navn og innhold sammen under byttet. Flere raske trykk forlenger ikke fristen.
+let ideSist='',ideFrist=0;
+function ideBytt(w){
+  const mi=miPaa();if(w===ideW&&!mi)return;miVis=false;if(mi){clearTimeout(ideFrist);ideFrist=0;ideSist=''}
+  if(ideSist&&!IDX.has(w)&&!ideFeil.has(w)&&!ideFrist)ideFrist=setTimeout(()=>{
+    ideFrist=0;ideSist='';if(ideVises()&&document.querySelector('.iqr[inert]'))draw();
+  },500);
+  ideW=w;ideListe='vent';ideId=ideApen=ideFelt='';ideMangler=false;ideBilderBort();ideHent();draw();
+  document.querySelector('.iqnav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function ayIdeFane(){
   if(!own||demo)return`<section>${tomSide('lightbulb','Only in the app','In the app on your PC, this shows ideas for your projects.')}</section>`;
   const p=ideP(),mi=miPaa();if(!p&&!mi)return`<section>${tomSide('folder','No projects yet','Projects show up here when you build something with AI on this PC.')}<p class="iqtm"><button class="bt" data-do="iqmaya">Ideas for MAYA</button></p></section>`;
@@ -73,8 +107,11 @@ function ayIdeFane(){
   const D=IDX.get(p.w),jobb=IDEJOBB.get(p.w),tomt=D?.st==='ok'&&!D.L.length,felt=!jobb&&D?.st==='ok'&&(tomt||ideFelt===p.w),S=D?.st==='ok'&&!tomt?`<div class="ss" role="group" aria-label="Ideas">${Object.entries(IDELIST).map(([k,t])=>`<button data-do="iqliste" data-id="${k}" aria-pressed="${ideListe===k&&!felt}">${t}<span class="iqn">${ideI(k).length||''}</span></button>`).join('')}</div>`:'';
   const kn=aiKn(),topp=pjsI()?(S||kn)&&`<div class="iqtopp">${S}${kn}</div>`:`<div class="iqtopp"><h2 class="el">${esc(p.w)}</h2>${S}${S&&!felt&&!jobb?`<button class="bt bk" data-do="iqflere" id="iqflere">${ic('lightbulb')}Give me ideas</button>`:''}</div>`;
   const liste=pjsI()?'':ideNav(p);
-  const ut=h=>`<section class="ay iq${liste?' iqd2':''}">${liste}<div class="iqr">${tomt&&felt&&!pjsI()?'':topp}${ideJobbLinje(p.w)}${h}</div></section>`;
-  if(!D)return ut(ideFeil?tomSide('lightbulb','Couldn’t read the ideas','MAYA tries again by itself in a moment.'):'<div class="empty" aria-busy="true" aria-label="Ideas"></div>');
+  const ramme=(h,vent=false)=>`<section class="ay iq${liste?' iqd2':''}">${liste}<div class="iqr"${vent?' inert aria-busy="true"':''}>${h}</div></section>`;
+  if(liste&&!D&&!ideFeil.has(p.w)&&ideFrist)return ramme(ideSist,true);
+  clearTimeout(ideFrist);ideFrist=0;
+  const ut=h=>{const inn=(tomt&&felt&&!pjsI()||!D&&!ideFeil.has(p.w)?'':topp)+ideJobbLinje(p.w)+h;ideSist=liste&&D?inn:'';return ramme(inn)};
+  if(!D)return ut(ideFeil.has(p.w)?tomSide('lightbulb','Couldn’t read the ideas','MAYA tries again by itself in a moment.'):'<div class="empty" aria-busy="true" aria-label="Ideas"></div>');
   if(D.st==='flyttet')return ut(tomSide('folder','The folder has moved','MAYA can’t find the folder of this project any more.'));
   if(D.st==='lenke')return ut(tomSide('folder','Can’t read the ideas','The folder .maya in this project points to another place, so MAYA leaves it alone.'));
   const feil=D.feil?`<p class="m iqf">${fl(D.feil,'idea')} couldn’t be read.</p>`:'',L=ideI(ideListe);
@@ -85,14 +122,14 @@ function ayIdeFane(){
 }
 // Knappen øverst på siden for ett prosjekt. På fanen Ideas står den ved navnet på prosjektet.
 const ideKnapp=()=>{const p=pjsI()&&own&&!demo&&ideP();return p&&!IDEJOBB.has(p.w)&&ideFelt!==p.w&&!(IDX.get(p.w)?.st==='ok'&&!IDX.get(p.w).L.length)?`<button class="bt bk" data-do="iqflere" id="iqflere">${ic('lightbulb')}Give me ideas</button>`:''};
-function ideEtter(){if(!ideVises())return;document.querySelectorAll('[data-iqb]').forEach(ideFyll);if(miPaa()){if(!MI)setTimeout(miLes)}else if(!IDX.has(ideP()?.w)&&!ideFeil)setTimeout(ideHent);if(!ideTellT&&!pjsI())setTimeout(ideTell);
+function ideEtter(){if(!ideVises())return;document.querySelectorAll('.iqr:not([inert]) [data-iqb]').forEach(ideFyll);const w=ideP()?.w;if(miPaa()){if(!MI)setTimeout(miLes);ideForhand()}else if(!IDX.has(w)&&!ideFeil.has(w)&&!ideHenter.has(w))setTimeout(ideHent);else ideForhand();if(!ideTellT&&!pjsI())setTimeout(ideTell);
   if(desk&&!nyKan&&!ideKanT){ideKanT=1;desk.fs.readFile('prosjektmulig:').then(s=>{nyKan=JSON.parse(s);if(ideVises())soft()}).catch(()=>{})}
   const n=document.querySelector('.iqnav');if(n){n.scrollLeft=ideNavX;n.onscroll=()=>ideNavX=n.scrollLeft}}
 /* ---------- Svaret ---------- */
 const ideGrunn=s=>({flyttet:'The folder of this project has moved, so your answer isn’t saved.',borte:'That idea is gone from the project, so your answer isn’t saved.',lenke:'The folder .maya in this project points to another place, so your answer isn’t saved.'})[s]||'Couldn’t save your answer. The disk may be full, or the folder is locked.';
 // Svaret vises med en gang. Går det ikke å lagre det, kommer det forrige tilbake, og teksten din blir stående.
 async function ideLagre(p,x,v,k){
-  const før=x.s,utk=IDEUTK.get(p.w+'|'+x.id);x.s=v?{v,k,t:Date.now()}:null;IDEUTK.delete(p.w+'|'+x.id);ideSkriver++;ideTelle(p);let s='feil';try{s=await desk.fs.writeFile('ideesvar:',JSON.stringify({fra:p.id,id:x.id,v,k,nr:x.nr}))}catch{}finally{ideSkriver--}
+  const før=x.s,utk=IDEUTK.get(p.w+'|'+x.id);x.s=v?{v,k,t:Date.now()}:null;IDEUTK.delete(p.w+'|'+x.id);ideHenter.delete(p.w);ideSkriver.set(p.w,(ideSkriver.get(p.w)||0)+1);ideTelle(p);let s='feil';try{s=await desk.fs.writeFile('ideesvar:',JSON.stringify({fra:p.id,id:x.id,v,k,nr:x.nr}))}catch{}finally{const n=ideSkriver.get(p.w)-1;if(n)ideSkriver.set(p.w,n);else ideSkriver.delete(p.w)}
   if(s==='ok')return true;const n=IDX.get(p.w)?.L.find(y=>y.id===x.id)||x;n.s=før;IDEUTK.set(p.w+'|'+x.id,utk??k);ideTelle(p);if(ideVises())draw();say(ideGrunn(s));return false;
 }
 const ideTelle=p=>IDEANT.set(p.w,(IDX.get(p.w)?.L||[]).filter(x=>!x.s).length);
@@ -156,12 +193,12 @@ document.addEventListener('submit',e=>{const id=e.target.id;if(id!=='iqd'&&id!==
 document.addEventListener('submit',e=>{if(e.target.id!=='iqpf')return;e.preventDefault();const u=$('iqpl').value.trim();if(!IDEPAN.test(u)){$('iqpe').textContent='That isn’t a link to claude.ai.';return}store.idepanel=u;save();$('dlg').close();IDEDO.iqpanel()});
 /* ---------- Trykk og taster ---------- */
 const IDEDO={iqliste:k=>{ideListe=k;ideApen=ideFelt='';ideMangler=false;draw()},iqbla:ideBla,iqsvar:ideSvar,iqapne:id=>{ideApen=ideApen===id?'':id;ideMangler=false;draw()},iqflere:()=>{ideFelt=ideP()?.w||'';agHent();draw();$('iqom')?.focus()},iqavbryt:()=>{ideFelt='';draw();$('iqflere')?.focus()},iqmed:k=>{ideK=k;draw()},iqlukk:()=>{IDEJOBB.delete(ideP()?.w);draw()},iqhele:()=>{const p=ideP();if(p)ideDialog(`Ideas for ${p.w}`,ideBe((IDEOM.get(p.w)||'').trim()),'Start',true)},
-  iqpro:w=>{if(w===ideW&&!miPaa())return;miVis=false;ideW=w;ideListe='vent';ideId=ideApen=ideFelt='';ideMangler=ideFeil=false;ideBilderBort();draw();document.querySelector('.iqnav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});ideHent()},iqbygg:id=>{const x=ideFinn(id);if(x)ideDialog(`Build “${x.n}”`,ideByggTekst(x),'Build')},iqprog:k=>{if(ideStarter)return;ideStart.k=k;ideStart.feil='';ideDlg();document.querySelector(`[data-do=iqprog][data-id=${k}]`)?.focus()},iqpanel:()=>{if(store.idepanel)return launch({n:'The idea panel',u:store.idepanel});$('dlg').innerHTML=`<form class="f" id="iqpf"><h2>Ideas for MAYA</h2><p class="m">Paste the link to your idea panel once. It is kept only on this PC.</p><input class="in" id="iqpl" placeholder="https://claude.ai/…" aria-label="Link to the idea panel" autocomplete="off" spellcheck="false"><p class="er" id="iqpe" role="alert"></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save and open</button></div></form>`;$('dlg').showModal()},
+  iqpro:ideBytt,iqbygg:id=>{const x=ideFinn(id);if(x)ideDialog(`Build “${x.n}”`,ideByggTekst(x),'Build')},iqprog:k=>{if(ideStarter)return;ideStart.k=k;ideStart.feil='';ideDlg();document.querySelector(`[data-do=iqprog][data-id=${k}]`)?.focus()},iqpanel:()=>{if(store.idepanel)return launch({n:'The idea panel',u:store.idepanel});$('dlg').innerHTML=`<form class="f" id="iqpf"><h2>Ideas for MAYA</h2><p class="m">Paste the link to your idea panel once. It is kept only on this PC.</p><input class="in" id="iqpl" placeholder="https://claude.ai/…" aria-label="Link to the idea panel" autocomplete="off" spellcheck="false"><p class="er" id="iqpe" role="alert"></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save and open</button></div></form>`;$('dlg').showModal()},
   iqstor:n=>{const u=IDEBI.get(n);if(!u)return;$('dlg').innerHTML=`<div class="f iqst2"><img alt="">${kryss}</div>`;$('dlg').querySelector('img').src=u;$('dlg').showModal()}};
 document.addEventListener('input',e=>{if(e.target.id==='iqom'){const p=ideP();if(p)IDEOM.set(p.w,e.target.value)}});
 document.addEventListener('input',e=>{if(e.target.id!=='iqk')return;const x=ideValgt();if(!x)return;IDEUTK.set(ideNokkel(x),e.target.value);if(ideMangler&&e.target.value.trim()){ideMangler=false;e.target.removeAttribute('aria-invalid')}});
 // På en idé du alt har svart på, lagres kommentaren når du går ut av feltet.
 document.addEventListener('change',e=>{if(e.target.id!=='iqk')return;const x=ideValgt(),k=e.target.value.trim(),p=ideP();if(!x?.s||k===x.s.k||x.s.v==='change'&&!k)return;const v=x.s.v;ideLagre(p,x,v,k).then(o=>{if(o)say('Comment saved.')})});
 document.addEventListener('keydown',e=>{
-  if(!ideVises()||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||$('dlg').open||$('smeny')||e.target.closest?.('input,textarea,select,aside,#top,#meny'))return;const x=ideListe==='vent'&&!miPaa()&&document.querySelector('.iqc')&&ideNaa();if(!x)return;const k=e.key.toLowerCase();
+  if(!ideVises()||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||$('dlg').open||$('smeny')||e.target.closest?.('input,textarea,select,aside,#top,#meny'))return;const x=ideListe==='vent'&&!miPaa()&&document.querySelector('.iqr:not([inert]) .iqc')&&ideNaa();if(!x)return;const k=e.key.toLowerCase();
   if(k==='arrowleft'||k==='arrowright')ideBla(k==='arrowleft'?-1:1);else if(e.repeat)return;else if(k==='n')ideSvar('no');else if(x.v?k==='a'||k==='b':k==='y')ideSvar(x.v?k:'yes');else return;e.preventDefault()});
