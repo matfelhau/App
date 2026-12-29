@@ -6,12 +6,13 @@ on:
     paths: ['.github/workflows/ytelse.yml', 'program/ytelse.ps1']
 permissions:
   contents: read
-# foer er 0.29.0, naa er main, og neste er det som ligger på grenen. Måleskriptet er det samme for alle.
+# foer og naa er 0.139.0 og 0.156.0. Måleskriptet er det samme for begge. Tre maskiner hver, for de er ulikt raske.
+env: { FOER: a50ba90d, NAA: 87ae1b3d }
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { utgave: [foer, naa, neste] } }
+    strategy: { fail-fast: false, matrix: { utgave: [foer, naa], maskin: [1, 2, 3] } }
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 140
     defaults: { run: { working-directory: program } }
     steps:
       - uses: actions/checkout@v5
@@ -25,7 +26,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/maal"; cp program/ytelse.ps1 program/ytelse-data.js "$RUNNER_TEMP/maal/"
           git fetch -q origin main:refs/remotes/origin/main
-          [ "$UTGAVE" = foer ] && git checkout -q -f 423977f; [ "$UTGAVE" = naa ] && git checkout -q -f origin/main
+          [ "$UTGAVE" = foer ] && git checkout -q -f "$FOER" || git checkout -q -f "$NAA"
           cp "$RUNNER_TEMP/maal/"* program/; git log --oneline -1
       - run: npm ci
       - run: npx electron-builder --win nsis --publish never
@@ -39,4 +40,4 @@ jobs:
           if($LASTEXITCODE){ exit 1 }
       - name: Mål
         shell: powershell
-        run: ./ytelse.ps1
+        run: ./ytelse.ps1 -Minutter $(if('${{ matrix.maskin }}' -eq '1'){60}else{0})
