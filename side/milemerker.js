@@ -5,8 +5,9 @@ const MMTRAPP=[1,3,5,10,25,50,100,250,500,1000],mmStige=(L,steg)=>v=>L.find(x=>x
 // Tallene fra musikken går gjennom alle avspillingene. De huskes til en ny sang eller en ny dag kommer til, for da gir msAlle en ny liste.
 let mmMus={P:null,fra:''};
 function mmMusikk(fra){
-  const P=msAlle();if(mmMus.P===P&&mmMus.fra===fra)return mmMus;const A=new Map,S=new Map,sang=[];let m=0,ny=0,mest=0;
-  for(const x of P){m+=x.m;if(x.k>=fra)ny+=x.m;if(x.ar&&!A.has(x.ar))A.set(x.ar,x.k);if(x.m<MSFULL)continue;const k=x.ar+'\n'+likN(x.t),q=S.get(k)||{x,c:0};q.x=x;if(++q.c===100)sang.push([x.k,'',0,q]);S.set(k,q);if(q.c>mest)mest=q.c}
+  const P=msAlle();if(mmMus.P===P&&mmMus.fra===fra)return mmMus;const A=new Map,S=new Map,I=[],sang=[];let m=0,ny=0,mest=0;
+  // I er sangen for hvert nummer i lytt, så navnene bare slås opp én gang.
+  for(const x of P){m+=x.m;if(x.k>=fra)ny+=x.m;let q=I[x.i];if(!q){if(x.ar&&!A.has(x.ar))A.set(x.ar,x.k);const k=x.ar+'\n'+likN(x.t);q=S.get(k);if(!q)S.set(k,q={x,c:0});I[x.i]=q}if(x.m<MSFULL)continue;q.x=x;if(++q.c===100)sang.push([x.k,'',0,q]);if(q.c>mest)mest=q.c}
   for(const x of sang)x[2]=x[3].c;return mmMus={P,fra,m,ny,A,sang,mest};
 }
 const mmDager=()=>Math.min(28,age()+1);
