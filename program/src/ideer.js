@@ -4,7 +4,7 @@
 // Er .maya eller en mappe i den en snarvei til et annet sted, røres ingenting.
 module.exports=d=>{
   const{fs,path}=d,P=fs.promises,MAPPER=['ideas','images','answers','status'],ID=/^(?!(?:con|prn|aux|nul|com\d|lpt\d)$)[a-z\d][a-z\d_-]{0,63}$/i,FRA=/^(?:[cx][0-9a-f]{12}|[0-9a-f]{16})$/;
-  const SVAR=['yes','no','change','a','b','both'],STEG=['planned','building','testing','done'],STR=['small','medium','large'],MAKS=500,FILMAKS=65536,BILDEMAKS=8e6;
+  const SVAR=['yes','no','change','a','b','both','later'],STEG=['planned','building','testing','done'],STR=['small','medium','large'],MAKS=500,FILMAKS=65536,BILDEMAKS=8e6;
   const ren=(x,n)=>typeof x==='string'?x.replace(/\r\n?/g,'\n').replace(/[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'').trim().slice(0,n).toWellFormed():'',linje=(x,n)=>ren(x,n).replace(/\s+/g,' '),av=(x,L)=>{const v=String(x??'').trim().toLowerCase();return L.includes(v)?v:''};
   const lstat=f=>P.lstat(f).catch(e=>{if(e.code==='ENOENT'||e.code==='ENOTDIR')return null;throw e});
   const rot=async fra=>{if(!FRA.test(fra))throw Error('EINVAL: project');const m=await d.mappeTil(fra);return m&&d.erMappe(m)?m:''};
