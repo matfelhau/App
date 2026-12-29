@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:49:42Z",
+ "updated": "2026-12-29T11:49:45Z",
  "teams": [
   {
    "id": "development",
@@ -601,10 +601,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Reviewed everything from the night: tests for 2027 pass and 30 reports are closed",
-   "updated": "2026-12-29T11:49:41Z",
+   "status": "waiting",
+   "doing": "Two large jobs are ready for Codex: safer saving and eleven fixes",
+   "updated": "2026-12-29T11:49:44Z",
+   "next": "Review the fixes from Codex",
    "log": [
+    [
+     "idle",
+     "Reviewed everything from the night: tests for 2027 pass and 30 reports are closed",
+     "2026-12-29T11:49:41Z"
+    ],
     [
      "working",
      "Reviewing ideas and test results from Codex",
@@ -649,11 +655,6 @@
      "waiting",
      "Eight more fixes are ready and waiting for a release",
      "2026-12-29T02:54:10Z"
-    ],
-    [
-     "working",
-     "Checking three new fixes and three new findings",
-     "2026-12-29T02:44:28Z"
     ]
    ]
   },
