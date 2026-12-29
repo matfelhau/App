@@ -100,7 +100,7 @@ const gmsY=e=>{const r=gmsAkse.E.getBoundingClientRect(),d=1-(e.clientY-r.top)/r
 // Hva et trykk ved denne prisen gjør: kjøp under, salg over når du eier noe.
 const gmsSlag=p=>{const K=kurser(),n=naa(K,aksje);return knBorte(K,aksje)?'':p<n?'k':p>n&&eier(aksje)>0?'s':''};
 function gmsVink(e){
-  const L=gmsAkse?.E.isConnected&&gmsAkse.E,f=L?.querySelector('.gmsc');if(!L)return;const inne=e&&e.pointerType!=='touch'&&!gmsDra&&!demo&&L.contains(e.target)&&!e.target.closest('.gmsj'),q=inne&&gmsY(e),s=q&&q.d>=0&&q.d<=1&&q.x<=1?gmsSlag(q.p):'';if(!s)return void f?.remove();
+  const L=gmsAkse?.E.isConnected&&gmsAkse.E,f=L&&L.querySelector('.gmsc');if(!L)return;const inne=e&&e.pointerType!=='touch'&&!gmsDra&&!demo&&L.contains(e.target)&&!e.target.closest('.gmsj'),q=inne&&gmsY(e),s=q&&q.d>=0&&q.d<=1&&q.x<=1?gmsSlag(q.p):'';if(!s)return void f?.remove();
   const h=f||L.appendChild(Object.assign(document.createElement('div'),{innerHTML:'<b></b>'}));h.className='gmsc '+s;h.style.top=nf2(100-q.d*100)+'%';h.firstChild.textContent=`${s==='k'?'Buy':'Sell'} at ${gmsP(q.p)}`;
 }
 function gmsSett(s,g,p,flytt){

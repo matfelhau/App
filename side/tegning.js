@@ -31,7 +31,7 @@ function tegnAlt(rolig=false){roDag=key(Date.now());spn=0;const inn=document.act
   if(!lik){
     // Alt som flytter faner, setter inn bilder og veier, eller binder hendelser, kjøres én gang per nytt innhold.
     tegnSist=null;
-    $('head').innerHTML=topp;const iR=document.querySelector('.idd')?.scrollTop,sR=sipRull();krFor();$('view').innerHTML=h;sipRullTil(sR);veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();settInn();ufRull();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();tvTegn();hodeNavn();menyPlass();
+    $('head').innerHTML=topp;const iR=document.querySelector('.idd')?.scrollTop,sR=sipRull(),gR=$('gmsi')?.scrollTop;krFor();$('view').innerHTML=h;sipRullTil(sR);if(gR&&$('gmsi'))$('gmsi').scrollTop=gR;veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();settInn();ufRull();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();tvTegn();hodeNavn();menyPlass();
     tegnSist={page,hash:location.hash,dag:roDag,store,topp,h,ekstra,ikon:ico.t,spill:playing()?.n,hode:$('head').firstChild,inn:$('view').firstChild};
   }else{
     // Dataene bak lerretet kan ha endret seg selv om HTML-en er lik.
@@ -40,7 +40,7 @@ function tegnAlt(rolig=false){roDag=key(Date.now());spn=0;const inn=document.act
     // Et bilde som ble ferdig lest etter forrige tegning, står ikke i HTML-en.
     settArtister();settAlbum();omEtter();
   }
-  lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();if(!lik)krEtter();
+  gmsLinjer();lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();if(!lik)krEtter();
   document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\||\u0003[^|]*\|[^|]*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(f)[...document.querySelectorAll('#main '+f)].find(e=>!e.closest('[inert]'))?.focus({preventScroll:true});if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.
