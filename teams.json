@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:15:09Z",
+ "updated": "2026-12-29T11:16:01Z",
  "teams": [
   {
    "id": "development",
@@ -423,10 +423,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "League fixes and Coming up pictures are out in 0.152.0",
-   "updated": "2026-12-29T07:51:13Z",
-   "next": "A background for Torn",
+   "doing": "Torn background waits for your choice, Best of seven is with Test",
+   "updated": "2026-12-29T11:16:00Z",
    "log": [
+    [
+     "waiting",
+     "League fixes and Coming up pictures are out in 0.152.0",
+     "2026-12-29T07:51:13Z"
+    ],
     [
      "waiting",
      "League fixes and Coming up pictures are with Test",
@@ -471,11 +475,6 @@
      "waiting",
      "Artist library is built and waiting for testing",
      "2026-12-29T00:01:54Z"
-    ],
-    [
-     "working",
-     "Building the Artist Library in Music",
-     "2026-12-28T23:51:40Z"
     ]
    ]
   },
