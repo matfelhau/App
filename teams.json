@@ -1,14 +1,26 @@
 {
  "v": 1,
- "updated": "2026-12-29T02:44:29Z",
+ "updated": "2026-12-29T02:51:51Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Putting together 0.145.0",
-   "updated": "2026-12-29T02:11:10Z",
+   "doing": "Trying 0.145.0 on Windows before it goes out",
+   "updated": "2026-12-29T02:51:50Z",
+   "next": "Sending it out when Testing says yes",
+   "version": "0.145.0",
    "log": [
+    [
+     "idle",
+     "0.144.0 is out",
+     "2026-12-29T02:51:50Z"
+    ],
+    [
+     "working",
+     "Putting together 0.145.0",
+     "2026-12-29T02:11:10Z"
+    ],
     [
      "idle",
      "0.144.0 is out",
@@ -48,28 +60,23 @@
      "idle",
      "0.142.0 is out",
      "2026-12-28T23:55:19Z"
-    ],
-    [
-     "working",
-     "Checking song starts in Spotify before 0.142.0 goes out",
-     "2026-12-28T23:51:40Z"
-    ],
-    [
-     "working",
-     "Putting together the new top of Overview and game pages on Stats",
-     "2026-12-28T23:11:35Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Side menu with arrows is in final Windows testing",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Going through every setting to tidy up Settings",
-   "version": "0.144.0",
+   "status": "working",
+   "doing": "Running every test on the easier side menu",
+   "updated": "2026-12-29T02:51:50Z",
+   "next": "Going through every setting",
+   "version": "0.146.0",
    "log": [
+    [
+     "waiting",
+     "Side menu with arrows is in final Windows testing",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "working",
      "Fixing three small things in the side menu with subpages and arrows",
@@ -114,11 +121,6 @@
      "working",
      "Testing hover boxes for games and artists",
      "2026-12-28T20:47:00Z"
-    ],
-    [
-     "working",
-     "Fixing number boxes, Your graphs and Spending",
-     "2026-12-28T19:52:04Z"
     ]
    ]
   },
@@ -127,7 +129,8 @@
    "name": "Testing",
    "status": "working",
    "doing": "Testing 0.145.0 on Windows",
-   "updated": "2026-12-29T02:34:15Z",
+   "updated": "2026-12-29T02:51:50Z",
+   "next": "The easier side menu in 0.146.0",
    "version": "0.145.0",
    "log": [
     [
@@ -186,10 +189,15 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Session page is chosen, waiting for a list of every setting",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Sketches of a tidier Settings page",
+   "doing": "New sketches start around noon",
+   "updated": "2026-12-29T02:51:50Z",
+   "next": "Settings, Shortcuts, Wishlist, Events and Goals",
    "log": [
+    [
+     "waiting",
+     "Session page is chosen, waiting for a list of every setting",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "idle",
      "Session page chosen and handed over to be built",
@@ -234,11 +242,6 @@
      "waiting",
      "Three new ideas with pictures are ready for answers",
      "2026-12-28T19:52:04Z"
-    ],
-    [
-     "idle",
-     "Three new ideas are ready with pictures",
-     "2026-12-28T18:44:49Z"
     ]
    ]
   },
@@ -366,8 +369,8 @@
    "name": "Sessions",
    "status": "waiting",
    "doing": "More numbers for Stats start later this morning",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Checking the Game Market graphs first",
+   "updated": "2026-12-29T02:51:50Z",
+   "next": "Sketch of new things in Game Market",
    "log": [
     [
      "waiting",
@@ -425,9 +428,16 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Fable's date and a Stats button in Library are with Test",
-   "updated": "2026-12-29T02:11:48Z",
+   "doing": "Fable's date and a Stats button in Library are in 0.145.0",
+   "updated": "2026-12-29T02:51:50Z",
+   "next": "Drawing a background for Torn",
+   "version": "0.145.0",
    "log": [
+    [
+     "waiting",
+     "Fable's date and a Stats button in Library are with Test",
+     "2026-12-29T02:11:48Z"
+    ],
     [
      "working",
      "Fixing a wrong release date in Up next",
@@ -472,11 +482,6 @@
      "working",
      "Adding missing games to Library, with real icons",
      "2026-12-28T21:53:10Z"
-    ],
-    [
-     "waiting",
-     "Fixed a freeze and built the sliding side panel, waiting for testing",
-     "2026-12-28T21:11:13Z"
     ]
    ]
   },
@@ -546,9 +551,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "A Call Maya button and a calmer Now page, ready for testing",
-   "updated": "2026-12-29T02:00:40Z",
+   "doing": "The Call Maya button is in 0.145.0",
+   "updated": "2026-12-29T02:51:50Z",
+   "version": "0.145.0",
    "log": [
+    [
+     "waiting",
+     "A Call Maya button and a calmer Now page, ready for testing",
+     "2026-12-29T02:00:40Z"
+    ],
     [
      "working",
      "Adding a call button to the top bar",
@@ -593,11 +604,6 @@
      "working",
      "Building a message when a Torn number reaches what you pick",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "working",
-     "Two last fixes to the numbers next to the logo",
-     "2026-12-28T19:52:04Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -664,12 +670,16 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Fixing three small things in pasting songs from Spotify",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Handing it over to testing again",
+   "status": "waiting",
+   "doing": "Pasting songs, lyrics in the song panel and quicker covers are in 0.145.0",
+   "updated": "2026-12-29T02:51:50Z",
    "version": "0.145.0",
    "log": [
+    [
+     "working",
+     "Fixing three small things in pasting songs from Spotify",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "waiting",
      "Better song lookup and a new Add songs window are waiting for testing",
@@ -714,11 +724,6 @@
      "waiting",
      "Seven small fixes on AI, Music and Up next are ready to merge",
      "2026-12-28T19:08:25Z"
-    ],
-    [
-     "working",
-     "Fixing small mistakes on the AI page, PC time and Up next",
-     "2026-12-28T18:52:13Z"
     ]
    ]
   },
@@ -726,9 +731,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "waiting",
-   "doing": "Number flicker fixed, waiting for testing",
-   "updated": "2026-12-29T02:03:35Z",
+   "doing": "The number flicker fix and the new AI session page are in 0.145.0",
+   "updated": "2026-12-29T02:51:50Z",
+   "version": "0.145.0",
    "log": [
+    [
+     "waiting",
+     "Number flicker fixed, waiting for testing",
+     "2026-12-29T02:03:35Z"
+    ],
     [
      "working",
      "Running every test on the calmer page for one AI session",
