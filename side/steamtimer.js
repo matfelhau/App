@@ -15,7 +15,7 @@ const maaltTil=(n,d='~')=>{let m=0;for(const k in store.days)if(k<d)m+=store.day
 function steamRegn(spill){
   const B=bibliotek(),G=new Map;
   // To Steam-spill som er slått sammen, er ett spill her også: tallene fra Steam legges sammen, og den målte tiden trekkes fra én gang.
-  for(const[id,navn,min]of spill){const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id))||B.find(x=>bidAv(x.m).includes('Steam:'+id))||B.find(x=>navnene(x).includes(likt(navn))),n=x?.m||sammeSom(navn),g=G.get(n);if(g)g.min+=min;else G.set(n,{n,navn:x?.n||n,x:x||medNavn(n,B),min})}
+  for(const[id,sn,min]of spill){const navn=butNavn(sn);const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id))||B.find(x=>bidAv(x.m).includes('Steam:'+id))||B.find(x=>navnene(x).includes(likt(navn))),n=x?.m||sammeSom(navn),g=G.get(n);if(g)g.min+=min;else G.set(n,{n,navn:x?.n||n,x:x||medNavn(n,B),min})}
   return[...G.values()].map(r=>{const maalt=maaltTil(r.n);return{...r,maalt,pluss:Math.max(0,Math.round(r.min-maalt),steamGulv(r.n))}}).filter(r=>r.pluss>=1&&catOf(r.n)!==HIDE).sort((a,b)=>b.pluss-a.pluss);
 }
 // store.haand={navn: minutter}: den delen av store.foer som du selv har skrevet inn, på et spill som også har timer fra Steam. Oppstår når to spill slås sammen.
