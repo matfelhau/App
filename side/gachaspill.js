@@ -5,7 +5,7 @@
 const GSPILL=[
   ['Genshin Impact',['Original Resin',200,8],180,0],['Honkai: Star Rail',['Trailblaze Power',300,6],180,0],['Zenless Zone Zero',['Battery Charge',240,6],180,0],['Wuthering Waves',['Waveplates',240,6],180,0],
   ['Brown Dust 2',null,0,0],['AFK Journey',['AFK rewards',12,60],0,null],
-  ['Neverness to Everness',['Character Pixels',360,6],240,0,['Neverness','NTE','HTGame']],
+  ['Neverness to Everness',['Stamina',360,6],240,0,['Neverness','NTE','HTGame']],
   // Resten: to kilder eller flere er enige om tiden (tabellen til Game Time Master på GitHub og GachaList 29.12.2026, og guider for de fleste). Uken står bare der en kilde sier dagen.
   ['Honkai Impact 3rd',null,180,0],['Duet Night Abyss',null,240,0],['Epic Seven',null,180,null],['Infinity Nikki',['Vital Energy',350,5],120,null],['Path to Nowhere',null,180,null],['Silver Palace',['Vitality',240,6],180,0],
   // Én tid for hele verden, eller Europa sammen med Amerika.

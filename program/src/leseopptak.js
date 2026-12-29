@@ -20,7 +20,7 @@ module.exports=d=>{
       const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;
       const t=iro(()=>fs.readFileSync(path.join(FUNN,n),'utf8'));
       let o;try{o=JSON.parse(t)}catch{}
-      if(Array.isArray(o?.e)&&typeof o.n==='string')M.set(m[1],o);else U.add(m[1])
+      if(Array.isArray(o?.e)&&typeof o.n==='string'){O.enige(o.e,O.finnSpill(o.n)?.les||[]);M.set(m[1],o)}else U.add(m[1])
     }
     skadet=U;cache=M;return M
   };
