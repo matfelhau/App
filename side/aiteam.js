@@ -2,7 +2,7 @@
 // store.skyteam er bryteren i Settings. Uten valg er den på hos den som hadde MAYA før den kom, eller har lageret til MAYA på PC-en, og av for alle andre. Et team som ikke har skrevet på halvannen time, vises aldri som i arbeid.
 const ATREP='matfelhau/app',ATGML=54e5,ATST={working:['ay-jobb','Working'],waiting:['ay-vent','Waiting'],idle:['ay-stopp','Finished']};let ATL=null,atHenter=false,atT=0,atFeil='',atValg='',atOpp=0,atJobb=[],atJobbT=0;
 const ATFRA='2026-12-28',atPaa=()=>typeof store.skyteam==='boolean'?store.skyteam:Object.keys(store.days).some(k=>k<ATFRA)||(SKR||[]).some(x=>x[1].toLowerCase()===ATREP),atMed=()=>own&&!demo&&atPaa();
-const atInnst=(row,sw)=>row('MAYA teams in the cloud','',sw('skyteam',atPaa()),'skyteam');
+const atInnst=(row,sw)=>row('Cloud teams','Show them on the AI page',sw('skyteam',atPaa()),'skyteam');
 // Når klokken stilles tilbake, er oppslag fra fremtiden ikke lenger ferske.
 const atFersk=(nå,t,grense)=>t>0&&t<=nå&&nå-t<grense;
 async function atHent(){

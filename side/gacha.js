@@ -135,7 +135,7 @@ function gqKommer(N){
 }
 const gqDagOm=d=>{const u=until(d);return u<1?'Today':u===1?'Tomorrow':`${fmt(from(d),SH)}, in ${u} days`};
 function gachaside(){
-  const N=gqOrden(),inn='<a class="bt" href="#innstillinger" data-del="Gacha">'+ic('settings')+'Choose games</a>',kj=`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button><button class="bt" data-do="pzny">${ic('plus')}Add purchase</button>`;
+  const N=gqOrden(),inn='<a class="bt" href="#innstillinger" data-del="Gacha games">'+ic('settings')+'Choose games</a>',kj=`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button><button class="bt" data-do="pzny">${ic('plus')}Add purchase</button>`;
   if(!N.length)return['Gacha','',`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button>`,`<section class="pasm">${ic('star')}<b>No gacha games yet</b><p class="m">Genshin Impact, Honkai: Star Rail and the others MAYA knows show up when you play them. You can also choose your own.</p><button class="bt bk" data-do="gqvelg">Choose games</button></section>${passDel1()}`];
   const nå=Date.now(),få=N.length<4,A=få?N:N.filter(n=>nå-gqSist(n)<14*GQDAG||gqPass(n).length),S=få?[]:N.filter(n=>!A.includes(n)),K=få?N:A.slice(0,3),R=A.filter(n=>!K.includes(n)),M=gqSum(key(nå).slice(0,7));
   const liste=L=>`<ul class="gqL">${L.map(n=>gqRadH(n,M)).join('')}</ul>`;
@@ -188,9 +188,9 @@ function gqTider(n){
     gqEndre(n,x=>{if(Object.keys(c).length)x.c=c;else delete x.c},`${vis(n)} is changed.`)});
   if($('gqs'))$('gqs').onchange=()=>{if($('gqs').value)$('gqk').value=gqLokal(+$('gqs').value)};
 }
-// Delen «Gacha» i Settings.
-function gqDel(P,row,sw,btn){
-  return P('Gacha','Your games, and when they reset',[row('Games on the page','Games MAYA knows show up when you play them',btn('Choose games','gqvelg')),...gqSpill().sort((a,b)=>vis(a).localeCompare(vis(b))).map(n=>{const I=gqValg(n),s=GSFIRE.includes(gachaInfo(n)?.[0])&&GSERVER.find(s=>s[0]===I.nt)?.[1];return row(esc(vis(n)),[s,I.vet?`New day at ${gqLokal(I.nt)}`:'Not set up yet',I.e?`${esc(I.e.navn)} is full at ${nf(I.e.tak)}`:''].filter(Boolean).join('. '),`<button class="bt" data-do="gqtider" data-id="${esc(n)}" aria-label="Edit ${esc(vis(n))}">Edit</button>`)})]);
+// Siden «Gacha games» i Settings, under Games.
+function gqRader(row){
+  return[row('Games on the page','Games MAYA knows show up when you play them','<button class="bt" data-do="gqvelg">Choose games</button>'),...gqSpill().sort((a,b)=>vis(a).localeCompare(vis(b))).map(n=>{const I=gqValg(n),s=GSFIRE.includes(gachaInfo(n)?.[0])&&GSERVER.find(s=>s[0]===I.nt)?.[1];return row(esc(vis(n)),[s,I.vet?`New day at ${gqLokal(I.nt)}`:'Not set up yet',I.e?`${esc(I.e.navn)} is full at ${nf(I.e.tak)}`:''].filter(Boolean).join('. '),`<button class="bt" data-do="gqtider" data-id="${esc(n)}" aria-label="Edit ${esc(vis(n))}">Edit</button>`)})];
 }
 const GQDO={gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>{gqLiten=!gqLiten;draw()},gqapne:n=>{gqApen=gqApen===n?'':n;draw()},
   gqkjop:n=>pzKjopI(n),gqnypass:n=>{const l=gqLest[n]?.pass;passSkjema(l?.sikker&&l.max>0&&gqLestSlutt(l)>=Date.now()?{n,max:l.max,nivaa:l.v,slutt:l.igjenMin>0?gqPassDag(l):''}:{n})},gqmeny:gqMeny,
