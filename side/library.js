@@ -84,10 +84,23 @@ function velgBilde(x,etter){
 }
 // Velges to bilder raskt etter hverandre, gjelder det siste, uansett hvilken fil som er skrevet først. EBSATT er nummeret på det siste valget som er tatt i bruk, også når bildet er tatt bort.
 let ebNr=0;const EBSATT=new Map,tomFil=n=>desk.fs.writeFile(`${DIR}/${n}`,'','utf8').catch(()=>{}),utenEget=x=>{EBSATT.set(x.id,++ebNr);const f=egetBilde(x);if(!f)return false;store.bilder=utenNavn(store.bilder,x);tomFil(f);return true};
-async function settSpillbilde(x,u){
+async function settSpillbilde(x,u,tillegg){
   const nr=++ebNr,S=store;try{const i=new Image;i.src=u;await i.decode().catch(()=>{throw Error('bilde')});
     const s=Math.min(1,1280/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const n=`spillbilde-${uid()}.txt`;
-    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');if(store!==S||nr<EBSATT.get(x.id)){tomFil(n);return false}EBSATT.set(x.id,nr);const gml=egetBilde(x);store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);const sn=sideFor(x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};if(gml)tomFil(gml);save();draw();return true}catch(e){say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
+    await desk.fs.writeFile(`${DIR}/${n}`,c.toDataURL('image/jpeg',.86),'utf8');if(store!==S||tillegg?.avbrutt||nr<EBSATT.get(x.id)){tomFil(n);return false}EBSATT.set(x.id,nr);const gml=egetBilde(x),sn=sideFor(x);
+    if(tillegg){
+      // Add a game kan angres også etter skrivingen. Ta bare med nøklene dette spillet bruker.
+      const N=navnene(x),før=['bilder','bildetype','bildeform','spillik','sider'].map(k=>[k,store[k],k==='sider'?[sn]:N]);
+      tillegg.angre=()=>{if(store!==S||egetBilde(x)!==n)return;
+        for(const[k,o,L]of før){const v={...store[k]};for(const l of L)if(has(o||{},l))v[l]=o[l];else delete v[l];if(o||Object.keys(v).length)store[k]=v;else delete store[k]}
+        tomFil(n)
+      };
+      store.spillik={...store.spillik,[fastNavn(x)]:tillegg.ikon};
+      if(gml){ // Undo vises i 12 sekunder. Ikke tøm filen mens valget ennå kan angres.
+        const angre=undone;setTimeout(()=>{if(store===S&&(!angre||angre!==undone)&&!tillegg.avbrutt&&!Object.values(store.bilder||{}).includes(gml))tomFil(gml)},13000)
+      }
+    }else if(gml)tomFil(gml);
+    store.bilder={...utenNavn(store.bilder,x),[fastNavn(x)]:n};store.bildetype=utenNavn(store.bildetype,x);store.bildeform=utenNavn(store.bildeform,x);if(sgInfo(sn).skift)store.sider={...store.sider,[sn]:{...sgInfo(sn),skift:undefined}};save();draw();return true}catch(e){if(!tillegg?.avbrutt)say(e.message==='bilde'?'That file isn’t a picture MAYA can read.':'Couldn’t save the picture: '+grunn(e));return false}
 }
 // Den samme menyen på alle spill og programmer, uansett hvilken side de står på.
 function menyValg(x,rad=[]){
