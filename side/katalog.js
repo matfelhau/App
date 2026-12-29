@@ -94,8 +94,9 @@ Object.assign(MERKE,{"Disney+":"<rect width=\"24\" height=\"24\" rx=\"5\" fill=\
 "Kimi":"<rect width=\"24\" height=\"24\" rx=\"5\" fill=\"#000\"/><g fill=\"#fff\" transform=\"translate(3.84 3.84) scale(0.68)\"><path d=\"M21.846 0a1.923 1.923 0 110 3.846H20.15a.226.226 0 01-.227-.226V1.923C19.923.861 20.784 0 21.846 0z\" fill=\"#1783FF\"></path><path d=\"M11.065 11.199l7.257-7.2c.137-.136.06-.41-.116-.41H14.3a.164.164 0 00-.117.051l-7.82 7.756c-.122.12-.302.013-.302-.179V3.82c0-.127-.083-.23-.185-.23H3.186c-.103 0-.186.103-.186.23V19.77c0 .128.083.23.186.23h2.69c.103 0 .186-.102.186-.23v-3.25c0-.069.025-.135.069-.178l2.424-2.406a.158.158 0 01.205-.023l6.484 4.772a7.677 7.677 0 003.453 1.283c.108.012.2-.095.2-.23v-3.06c0-.117-.07-.212-.164-.227a5.028 5.028 0 01-2.027-.807l-5.613-4.064c-.117-.078-.132-.279-.028-.381z\" fill=\"#fff\"></path></g>",
 "Cursor":"<rect width=\"24\" height=\"24\" rx=\"5\" fill=\"#fff\"/><g fill=\"#000\" transform=\"translate(3.36 3.36) scale(0.72)\"><path d=\"M22.106 5.68L12.5.135a.998.998 0 00-.998 0L1.893 5.68a.84.84 0 00-.419.726v11.186c0 .3.16.577.42.727l9.607 5.547a.999.999 0 00.998 0l9.608-5.547a.84.84 0 00.42-.727V6.407a.84.84 0 00-.42-.726zm-.603 1.176L12.228 22.92c-.063.108-.228.064-.228-.061V12.34a.59.59 0 00-.295-.51l-9.11-5.26c-.107-.062-.063-.228.062-.228h18.55c.264 0 .428.286.296.514z\"></path></g>"});
 const KTALIAS=new Map([...KTSPILL].flatMap(([n,x])=>[n,...x.a].map(a=>[likt(a),n])));
-for(const[n,x]of KTSPILL)if(x.id&&!has(BNFAST,likt(n)))BNFAST[likt(n)]=x.id;
-const ktHar=n=>KTSPILL.has(n)||KTPROG.has(n)||KTALIAS.has(likt(n)),ktType=n=>KTPROG.get(n)?.t||'',ktFond=n=>KTSPILL.get(KTALIAS.get(likt(n)))?.t||'';
+// Bildet av et spill du ikke har brukt. Har du brukt det, finnes det på vanlig måte.
+const ktSteam=n=>has(store.apps,n)?'':KTSPILL.get(KTALIAS.get(likt(n)))?.id||'';
+const ktHar=n=>KTSPILL.has(n)||KTPROG.has(n)||KTALIAS.has(likt(n)),ktType=n=>KTPROG.get(n)?.t||'',ktFond=n=>KTSPILL.get(KTALIAS.get(likt(n))||KTALIAS.get(likt(navnEkte(n))))?.t||'';
 // Nettsteder som får sin egen tid når de er åpne i nettleseren, i tillegg til de faste og de du har lagt til selv.
 const ktNett=[...KTPROG].filter(([n,x])=>!x.ord&&!has(TAGS,n)).map(x=>x[0]);
 // Navnet programmet eller spillet har fra før på denne PC-en, om det er målt.
@@ -106,7 +107,8 @@ function ktMaalt(n){
 let ktSett='';const ktMerke=i=>[i,Object.keys(store.apps).length,Object.keys(store.notert||{}).length,store.skjulte?.length||0].join('|');
 function ktSjekk(nå=Date.now()){
   if(demo||!loaded||!store.apps)return;const i=key(nå);if(ktMerke(i)===ktSett)return;
-  const K=kurser(),S=skjulteNavn(),P=new Set([...K.keys()].filter(g=>!fnEr(g)&&!inEr(g)).flatMap(g=>[likt(g),likt(navnEkte(g))]));let ny=0;
+  // Et navn du har slått sammen med et annet spill, kommer ikke tilbake som sin egen aksje.
+  const K=kurser(),S=skjulteNavn(),P=new Set([...Object.keys(store.samme||{}).map(likt),...K.keys()].filter(g=>!fnEr(g)&&!inEr(g)).flatMap(g=>[likt(g),likt(navnEkte(g))]));let ny=0;
   for(const n of[...KTSPILL.keys(),...KTPROG.keys()]){
     const N=[n,...KTSPILL.get(n)?.a||[]].map(likt);if(N.some(a=>P.has(a)||S.has(a)))continue;const g=ktMaalt(n)||n;if(K.has(g)||catOf(g)===HIDE)continue;(store.notert||={})[g]=i;ny++;
   }

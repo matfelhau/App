@@ -25,7 +25,7 @@ function inSynk(K,L,i=key(Date.now())){
   const N=[...K.keys()].filter(g=>!fnEr(g)&&!inEr(g)&&catOf(g)!==HIDE&&(ntSpilt(K)(g)||ktHar(g))),T=new Map(N.map(g=>[g,inTyper(g)]));let ny=false;
   for(const id in INDF){
     let r=L.find(x=>x.id===id);const fins=!!r;if(!r){L.push(r={id,t:Date.now(),M:[]});ny=true}const handlet=fins&&handler().some(h=>h[1]==='ind:'+id),vil=new Set(N.filter(g=>r.eg&&has(r.eg,g)?r.eg[g]:T.get(g).has(id)));
-    for(const m of r.M)if(!m[2]&&!vil.has(m[0])){if(handlet)m[2]=i;else m[2]='-';ny=true}if(!handlet)r.M=r.M.filter(m=>m[2]!=='-');const nå=new Set(inMed(r));for(const g of vil)if(!nå.has(g)){r.M.push([g,handlet?i:'','']);ny=true}
+    for(const m of r.M)if(!m[2]&&!vil.has(m[0])){if(handlet)m[2]=i;else m[2]='-';ny=true}if(!handlet)r.M=r.M.filter(m=>m[2]!=='-');const nå=new Set(inMed(r));for(const g of vil)if(!nå.has(g)){r.M.push([g,handlet||fins&&ktHar(g)?i:'','']);ny=true}
   }
   for(const r of L)if(inUkjent(r))for(const m of r.M)if(!m[2]&&K.has(m[0])&&catOf(m[0])===HIDE){m[2]=i;ny=true}
   return ny;

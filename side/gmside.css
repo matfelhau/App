@@ -40,4 +40,5 @@ dialog:has(.bnkd){width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 24
 .gmsi .kth{margin:14px 9px 6px;font-size:13px;font-weight:400;line-height:20px;color:var(--mid)}.gmsi .kth:first-child{margin-top:4px}.gmsi .ktb{width:calc(100% - 18px);height:34px;margin:8px 9px 4px;justify-content:center}
 /* Er det ikke plass til fanene og lommeboken på samme rad, går lommeboken ned. Ingen fane kuttes. */
 @media(min-width:601px){#head:has(>.ctl .gmsv){flex-wrap:wrap;row-gap:0}#head:has(>.ctl .gmsv)>.fnr{flex:1 0 max-content}#head:has(>.ctl .gmsv)>.ctl{min-height:46px;align-items:center;margin-left:auto}}
+@media(max-width:1420px){#gmsn{flex:1 0 100%}}
 @media(min-width:801px) and (max-width:1420px){#head .gmsv>i,#head .gmsv>i~*:not(svg){display:none}}
