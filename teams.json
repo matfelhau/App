@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:20:36Z",
+ "updated": "2026-12-29T03:32:08Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the finished 0.146.0 on Windows",
-   "updated": "2026-12-29T03:14:22Z",
+   "status": "idle",
+   "doing": "Approved 0.146.0",
+   "updated": "2026-12-29T03:32:07Z",
    "version": "0.146.0",
    "log": [
+    [
+     "working",
+     "Testing the finished 0.146.0 on Windows",
+     "2026-12-29T03:14:22Z"
+    ],
     [
      "working",
      "Testing 0.146.0 with the new menu",
@@ -174,11 +179,6 @@
      "waiting",
      "Sent back two fixes for 0.144.0",
      "2026-12-29T01:06:57Z"
-    ],
-    [
-     "working",
-     "Testing 0.144.0 with pages in the side menu",
-     "2026-12-29T01:06:41Z"
     ]
    ]
   },
