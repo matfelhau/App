@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T10:26:19Z",
+ "updated": "2026-12-29T11:06:31Z",
  "teams": [
   {
    "id": "development",
@@ -363,9 +363,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "Casino and loans sketch waits for an answer, stats and streamers are with Test",
-   "updated": "2026-12-29T09:35:56Z",
+   "doing": "Streamers and more stats are out in 0.153.0. The casino sketch waits for an answer",
+   "updated": "2026-12-29T10:51:13Z",
+   "you": "2026-12-29T10:51:13Z",
    "log": [
+    [
+     "waiting",
+     "Casino and loans sketch waits for an answer, stats and streamers are with Test",
+     "2026-12-29T09:35:56Z"
+    ],
     [
      "waiting",
      "More numbers for Stats start later this morning",
@@ -410,11 +416,6 @@
      "working",
      "Testing the corrected price graph and Boss pictures",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "waiting",
-     "Small fixes in Game Market and Arcade are ready for Test",
-     "2026-12-28T20:27:12Z"
     ]
    ]
   },
@@ -542,11 +543,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Call Maya is out in 0.145.0",
-   "updated": "2026-12-29T04:51:35Z",
-   "next": "Always show the phone, and a countdown to landing in Torn",
+   "status": "working",
+   "doing": "Fixing old sessions on the AI board, panels, queued messages and the Torn travel timer",
+   "updated": "2026-12-29T11:06:30Z",
    "log": [
+    [
+     "waiting",
+     "Call Maya is out in 0.145.0",
+     "2026-12-29T04:51:35Z"
+    ],
     [
      "waiting",
      "The Call Maya button is in 0.145.0",
@@ -591,11 +596,6 @@
      "waiting",
      "Tidied up Torn, Compare and Time and stats, ready for testing",
      "2026-12-28T22:35:38Z"
-    ],
-    [
-     "waiting",
-     "Drag the bell to choose when Torn tells you, ready for testing",
-     "2026-12-28T21:23:52Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
