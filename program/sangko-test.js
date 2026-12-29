@@ -130,6 +130,24 @@ const ID=c=>c.repeat(22);
    svar['A|Rolig']=[ID('R')];t('sangene i listene',S.SKRIV['sanglister:']('[["Rolig","A"],["Kommer","A"]]')===true);await vent(60);t('slås opp på forhånd',nk('Rolig')===JSON.stringify([ID('R')]));spiller=true;t('ikke i spill',S.SKRIV['sanglister:']('[["Rolig2","A"]]')===false);spiller=false;
    t('lenken du limte inn',S.SKRIV['sanglenke:'](JSON.stringify(['Aldri','A',ID('L')]))===true&&nk('Aldri')===JSON.stringify([ID('L')]));S=lag();t('huskes etter omstart',nk('Aldri')===JSON.stringify([ID('L')]));t('uten id glemmes den',S.SKRIV['sanglenke:'](JSON.stringify(['Aldri','A','']))===true&&nk('Aldri')==='[null]');t('bare en gyldig id',(()=>{try{S.SKRIV['sanglenke:']('["Aldri","A","x&calc"]');return false}catch{return true}})());
    A.length=0;spill('Gammel','X');gaa([['Helt ukjent','A','',0,ID('H')]]);await vent(40);t('lenken i raden brukes uten oppslag',A.at(-1)==='spotify:track:'+ID('H'),A);S.SKRIV['sangko:']('');S=S2}
+  // Gamle treff på deler av artistnavn må sjekkes på nytt. Egne lenker gjelder fortsatt.
+  {const f=path.join(DIR,'artister','lenker.json'),H=JSON.parse(fs.readFileSync(f));
+   H['lisa|chill']={i:[ID('x')],m:1,d:Date.now()};H['lisa|egen']={i:[ID('e')],m:1,eg:1,d:Date.now()};fs.writeFileSync(f,JSON.stringify(H));S=lag();
+   const k=K.length;t('egen lenke beholdes',await lenke(['Egen','LISA'])===ID('e')&&K.length===k);
+   t('gammel feil lenke prøves igjen',await lenke(['Chill','LISA'])===ID('c')&&K.length>k);
+   const j=K.length;S=lag();t('det nye svaret huskes',await lenke(['Chill','LISA'])===ID('c')&&K.length===j);
+   const [feil,,rett]=sok['LISA Chill'];
+   sok['Alex Duo']=[{...feil,recording_name:'Duo',artist_credit_name:'Alex feat. Lisa Hilton'},{...rett,recording_name:'Duo',artist_credit_name:'Alex feat. LISA'}];
+   t('også gjesten må ha samme navn',await lenke(['Duo (feat. LISA)','Alex'])===ID('c'));
+   for(const [i,[a,c,ja]] of [['LISA','Lisa Hilton',false],['Ale','Alex',false],['Weeknd','The Weeknd',true],['The Beatles','Beatles',true],['Br','Brandy',false],['Earth, Wind & Fire','Earth, Wind & Fire',true],...[', ',' & ',' and ',' x ',' feat. ',' ft. '].map(d=>['Alex','Brandy'+d+'Alex',true])].entries()){
+     const n='Test '+i;sok[a+' '+n]=[{...rett,recording_name:n,artist_credit_name:c}];
+     t(a+' i '+c,await lenke([n,a])===(ja?ID('c'):''))
+   }
+   const lang='L'.repeat(120);
+   for(const [a,c,ja] of [['LISA','Lisa Hilton',false],['Lisa Hilton','LISA',false],['LISA','LISA ft. Alex',true],['LISA & Alex','LISA',true],['The Weeknd','Weeknd',true],['Beatles','The Beatles',true],['Ola, The Weeknd','Weeknd feat. Ola',true],['The The','The',true],['The Air','Air Supply',false],['Alex, LISA feat. Brandy','Alex, LISA',true],['Alex, LISA','Alex, Ola',false],[lang,lang+' More',true]]){
+     M={s:'ingen'};gaa([['Demo',a,'',0,ID('h')]]);await vent(40);spill('Demo',c);await vent(40);
+     t('Windows: '+a.slice(0,12)+' og '+c.slice(0,12),(st().s==='spiller')===ja,st());S.SKRIV['sangko:']('')
+   }}
   // Søk etter sanger som ikke er hørt før
   {sok['ny sang']=[{recording_name:'Ny Sang',artist_credit_name:'B',release_name:'Plate'},{recording_name:'Ny sang',artist_credit_name:'b',release_name:'Samling'},{recording_name:'',artist_credit_name:'B'},null,{recording_name:'x'.repeat(500),artist_credit_name:'C'},...Array.from({length:60},(_,i)=>({recording_name:'N'+i,artist_credit_name:'D'}))];
    const f=()=>JSON.stringify(fs.readdirSync(DIR,{recursive:true}).map(n=>[n,fs.statSync(path.join(DIR,n)).size])),før=f(),k0=K.length,R=JSON.parse(await S.LES['sangsok:'](' ny\n sang '));t('søket gir navn, artist og album, hver sang én gang',R.length===40&&R[0].join()==='Ny Sang,B,Plate'&&R[1][0].length===200&&R[2][0]==='N0',R.slice(0,3));t('bare adressen til lageret følger med',K.slice(k0).every(x=>x[4]===' ( adresse )'&&/(listenbrainz|musicbrainz)\.org$/.test(x[0])),K.slice(k0));t('ingenting lagres',f()===før);
@@ -157,6 +175,9 @@ const ID=c=>c.repeat(22);
    const g=L=>N.SKRIV['sangko:'](JSON.stringify({L,i:0,id:'l1'})),s2=()=>JSON.parse(N.LES['sangko:']());M={s:'pause',t:'Gammel',a:'X',p:50,d:200,at:Date.now()};A.length=0;g([['','','',0,ID('d')],['','','',0,ID('e')]]);await vent(60);t('spilles rett fra lenken',A.at(-1)==='spotify:track:'+ID('d'),A);
    M={s:'spiller',t:'Gammel',a:'X',p:51,d:200,at:Date.now()};await vent(30);t('den gamle sangen gir ikke navnet',!les('d').N[ID('d')]);spill('Ny Tone','Cy Lark',0,200);M.al='Tones';await vent(60);t('navnet kommer fra Windows når den spiller',les('d').N[ID('d')]?.join('|')==='Ny Tone|Cy Lark|Tones|200'&&s2().s==='spiller'&&s2().t==='Ny Tone',[les('d'),s2()]);
    M={...M,p:199.5,at:Date.now()};await vent(300);t('og så den neste uten navn',A.at(-1)==='spotify:track:'+ID('e'),A);N.SKRIV['sangko:']('');t('uten lenke er det ingen sang',(()=>{try{g([['','','',0]]);return false}catch{return true}})());
+   // Lenken virker ikke, den gamle sangen lar seg ikke pause, og når den er slutt, begynner en annen. Den er ikke sangen din.
+   M={s:'spiller',t:'Gammel',a:'X',p:199.8,d:200,at:Date.now()};g([['','','',0,ID('g')]]);await vent(150);M={s:'spiller',t:'Tilfeldig',a:'Hvem',p:0,d:200,at:Date.now()};await vent(200);t('den neste i Spotify gir ikke navnet',!les('g').N[ID('g')]&&s2().s!=='spiller',[les('g'),s2()]);N.SKRIV['sangko:']('');
+   M={s:'spiller',t:'Gammel',a:'X',p:20,d:200,at:Date.now()};g([['','','',0,ID('h')]]);await vent(150);M={s:'spiller',t:'Riktig',a:'Din',p:0,d:200,at:Date.now()};await vent(100);t('begynner den midt i den gamle, er det sangen din',les('h').N[ID('h')]?.[0]==='Riktig',[les('h'),s2()]);N.SKRIV['sangko:']('');
    feilN=99;be('f');await vent(5000);feilN=0;N.glem();t('navnene glemmes med resten',!Object.keys(les('a','b','d').N).length)}
   S.glem();fs.rmSync(path.join(DIR,'artister'),{recursive:true});t('glemt',S.LES['sanglenker:'](JSON.stringify([['En','A']]))==='[null]');fs.rmSync(DIR,{recursive:true});console.log(`${ok} ok ${feil} feil`);process.exit(feil?1:0)
 })();

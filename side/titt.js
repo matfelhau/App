@@ -8,10 +8,18 @@ const boksBunn=()=>{const r=document.querySelector('#slin:not([hidden])')?.getBo
 function tittVis(e,id,html,fast=false,side=false){
   clearTimeout(tittOm);let b=$('titt');if(!html)return tittBort();if(!b){b=document.createElement('div');b.id='titt';b.className='meny';document.body.append(b)}
   b.innerHTML=html;b.hidden=false;b.classList.toggle('fast',fast);if(e.closest('dialog')){b.popover='manual';b.showPopover()}else if(b.popover)b.removeAttribute('popover');tittVed=id;tittFast=fast;// I en liste er det hele raden boksen skal ligge ved siden av, så den ikke dekker tallene i den.
-  tittRad=side?e.closest('li,tr'):null;const r=(tittRad||e).getBoundingClientRect(),bunn=boksBunn(),w=b.offsetWidth,h=b.offsetHeight;
-  b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';b.style.top=(r.bottom+6+h>bunn-8&&r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';
-  const høyre=r.right+10+w<=innerWidth-8,venstre=r.left-w-10>=8;b.classList.toggle('under',!høyre&&!venstre);
-  if(side&&(høyre||venstre)){b.style.left=(høyre?r.right+10:r.left-w-10)+'px';b.style.top=Math.max(8,Math.min(bunn-h-8,r.top))+'px'}
+  // Mål på nytt uten rullefeltet fra forrige rad.
+  b.style.maxHeight=b.style.overflowY=b.style.pointerEvents=b.style.overscrollBehavior='';b.removeAttribute('tabindex');b.scrollTop=0;
+  tittRad=side?e.closest('li,tr'):null;const r=(tittRad||e).getBoundingClientRect(),bunn=boksBunn()-8,w=b.offsetWidth;
+  const høyre=r.right+10+w<=innerWidth-8,venstre=r.left-w-10>=8,ved=side&&(høyre||venstre),over=r.top-14,under=bunn-r.bottom-6;
+  const plass=Math.floor(ved||Math.max(over,under)<=0?bunn-8:Math.max(over,under));
+  b.classList.toggle('under',!høyre&&!venstre);
+  if(b.offsetHeight>plass){
+    b.style.maxHeight=plass+'px';b.style.overflowY='auto';b.style.overscrollBehavior='contain';b.style.pointerEvents='auto';b.tabIndex=0
+  }
+  // Uten mellomrom kan musa gå rett inn på rullefeltet uten å treffe neste rad.
+  const gap=b.tabIndex===0?0:6,x=ved?(høyre?r.right+10:r.left-b.offsetWidth-10):r.left,h=b.offsetHeight,y=ved?r.top:over>under?r.top-gap-h:r.bottom+gap;
+  b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,x))+'px';b.style.top=Math.max(8,Math.min(bunn-h,y))+'px'
 }
 // Den felles formen: ikonet til venstre, navnet og tallet på første linje, det lille under, så en tynn linje og merkene.
 const boksTopp=(ikon,navn,tall,under='')=>`<div class="bxh">${ikon}<b class="el">${navn}</b><strong>${tall}</strong>${under?`<span class="m">${under}</span>`:''}</div>`,boksMerker=L=>L.length?`<div class="bxm">${L.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'';
@@ -33,12 +41,19 @@ document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[title]'
 const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['.undut [data-do=fane]:not([aria-current])',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id,true],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei],
   ['.ks.alle [data-do=kort] .kort',400,e=>mBoks(e.closest('[data-do]').dataset.id),e=>'mester'+e.closest('[data-do]').dataset.id,true],['li[data-mmnd]',250,e=>mMndBoks(e.dataset.mmnd),e=>'mmnd'+e.dataset.mmnd]];
 function tittPek(m){
+  const b=$('titt');if(b&&!b.hidden&&b.tabIndex===0&&(b.contains(m)||tittRad?.contains(m)))return;
   if(tittFast)return;const t=m?.closest?.('.lgt')?null:TITT.map(([v,ms,f,id,side])=>{const e=m?.closest?.(v);return e&&{e,ms,f,id:id(e),side}}).find(Boolean);
   if($('titt')&&pekHold($('titt'),m,t))return;if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,medDato(()=>t.f(t.e)),false,t.side)};t.ms?tittOm=setTimeout(vis,t.ms):vis();
 }
 document.addEventListener('pointermove',e=>tittPek(e.target));document.addEventListener('focusin',e=>e.target.matches?.(':focus-visible')&&tittPek(e.target));
 document.addEventListener('scroll',e=>e.target.id!=='titt'&&tittBort(),true);addEventListener('hashchange',tittBort);addEventListener('resize',tittBort);document.documentElement.addEventListener('pointerleave',()=>!tittFast&&tittBort());
 document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,.ufq,[data-do=lgtrone],[data-do=kplass]'))tittBort()});
+// La tastaturet rulle boksen mens lenken i raden fortsatt har fokus.
+document.addEventListener('keydown',e=>{
+  if(!tittVed||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!['PageDown','PageUp'].includes(e.key)||!tittRad?.contains(e.target)||!e.target.matches('a,button'))return;
+  const b=$('titt');if(!b||b.hidden||b.tabIndex!==0)return;
+  e.preventDefault();b.scrollTop+=(e.key==='PageDown'?1:-1)*b.clientHeight
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tittVed&&!$('titt')?.hidden){e.stopImmediatePropagation();e.preventDefault();tittBort()}});
 // Stillingen i en utfordring, når du peker på fanen.
 function faneTitt(k){

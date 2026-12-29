@@ -3,7 +3,7 @@
 // Avspillingen ligger i sangko.js i hovedprogrammet. Den åpner sangene i Spotify og går videre i lista når en sang er ferdig, bare når ingen spill er foran.
 const LSTMAKS=1000,LSTVIS=60;let LSTS={s:''},lstSpurt=false,lstT=0,lstSist='',lstDra=null;
 const lstHer=()=>{const m=page==='musikk'&&/^#musikk\/\/([a-z0-9]{1,20})$/.exec(location.hash);return m&&(store.lister||[]).find(l=>l.id===m[1])||null},lstAdr=l=>'#musikk//'+l.id;
-const lstKan=()=>!!own&&!demo,lstNk=x=>x[0]?sjNokkel(x[1])+'\n'+likN(x[0]):'id\n'+x[4],lstNavn=(x,i)=>x[0]||`Song ${i+1}`,lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
+const lstKan=()=>!!own&&!demo,lstNk=x=>x[0]?sjNokkel(x[1])+'\n'+likN(x[0]):'id\n'+x[4],lstNavn=(x,i)=>x[0]||`Song ${i+1}`,lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60&&S.filter(x=>x[3]).length>=S.length*.8?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
 function renskLister(s){
   if(s.lister===undefined)return;if(!Array.isArray(s.lister)){delete s.lister;return}const sett=new Set;
   s.lister=s.lister.filter(l=>l&&typeof l==='object'&&/^[a-z0-9]{1,20}$/.test(l.id)&&!sett.has(l.id)&&sett.add(l.id)).map(l=>({id:l.id,...(Number.isFinite(l.at)&&l.at>0&&l.at<=Date.now()?{at:l.at}:{}),n:typeof l.n==='string'&&l.n.trim()?l.n:'Playlist',s:(Array.isArray(l.s)?l.s:[]).filter(helSang).filter(x=>x[0]&&x[1]||!x[0]&&!x[1]&&/^[A-Za-z0-9]{22}$/.test(x[4])).slice(0,LSTMAKS).map(x=>[lyHel(x[0]),lyHel(x[1]),typeof x[2]==='string'?lyHel(x[2]):'',x[3]>0?+x[3]:0,...(/^[A-Za-z0-9]{22}$/.test(x[4])?[x[4]]:[])]),...(/^[A-Za-z0-9]{22}$/.test(l.sp)?{sp:l.sp}:{}),...(typeof l.spn==='string'?{spn:l.spn}:{})}));
@@ -71,7 +71,9 @@ let lstVindu=null;
 let lstNvT=0,lstLeter=false;const lstSpurte=new Set;const lstUten=()=>[...new Set((store.lister||[]).flatMap(l=>l.s).filter(x=>!x[0]).map(x=>x[4]))].slice(0,5000);
 async function lstNavnHent(){
   clearTimeout(lstNvT);const st=store,I=lstUten();if(!lstKan()||!I.length)return;let o;try{o=JSON.parse(await desk.fs.readFile('sangnavn:'+JSON.stringify(I),'utf8'))}catch{return}if(st!==store)return;
-  let ny=false;for(const l of store.lister||[])for(const x of l.s){const v=!x[0]&&o.N?.[x[4]];if(!v?.[0]||!v[1])continue;[x[0],x[1]]=[lyHel(v[0]),lyHel(v[1])];x[2]=lyHel(v[2]||'');x[3]=v[3]>0?+v[3]:0;ny=true}
+  let ny=false;for(const l of store.lister||[])for(const x of [...l.s]){const v=!x[0]&&o.N?.[x[4]];if(!v?.[0]||!v[1])continue;[x[0],x[1]]=[lyHel(v[0]),lyHel(v[1])];x[2]=lyHel(v[2]||'');x[3]=v[3]>0?+v[3]:0;ny=true;
+    // Sto sangen i listen fra før uten lenke, får den raden lenken, så sangen ikke står to ganger.
+    const q=l.s.find(y=>y!==x&&!y[4]&&lstNk(y)===lstNk(x));if(q){q[4]=x[4];q[2]||=x[2];q[3]||=x[3];l.s=l.s.filter(y=>y!==x)}}
   if(ny){lstFyll();dirty=true}const før=lstLeter;lstLeter=!!o.gaar;const U=lstUten().filter(i=>!lstSpurte.has(i));if(U.length&&!playing()){for(const i of U)lstSpurte.add(i);if(await desk.fs.writeFile('sangnavn:',JSON.stringify(U),'utf8').catch(()=>false)===true)lstLeter=true}
   if((ny||før!==lstLeter)&&page==='musikk')soft();if(lstLeter)lstNvT=setTimeout(lstNavnHent,2500);
 }
