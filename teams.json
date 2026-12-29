@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T13:45:02Z",
+ "updated": "2026-12-29T13:48:39Z",
  "teams": [
   {
    "id": "development",
@@ -123,10 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "waiting",
-   "doing": "Waiting for 0.157.0 to be put together",
-   "updated": "2026-12-29T13:45:02Z",
+   "status": "working",
+   "doing": "Testing 0.157.0",
+   "updated": "2026-12-29T13:48:39Z",
+   "version": "0.157.0",
    "log": [
+    [
+     "waiting",
+     "Waiting for 0.157.0 to be put together",
+     "2026-12-29T13:45:02Z"
+    ],
     [
      "working",
      "Testing the fixes to the message queue",
@@ -171,11 +177,6 @@
      "working",
      "Testing 0.155.0 again, with the menu fix",
      "2026-12-29T12:07:05Z"
-    ],
-    [
-     "working",
-     "Testing 0.155.0, with Compare in the menu",
-     "2026-12-29T11:47:20Z"
     ]
    ]
   },
