@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:44:43Z",
+ "updated": "2026-12-29T15:44:52Z",
  "teams": [
   {
    "id": "development",
@@ -541,10 +541,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "The tidier Torn bell is built and waiting for Test",
-   "updated": "2026-12-29T15:26:29Z",
+   "status": "working",
+   "doing": "Building the new Cards and Frames pages",
+   "updated": "2026-12-29T15:44:51Z",
    "log": [
+    [
+     "waiting",
+     "The tidier Torn bell is built and waiting for Test",
+     "2026-12-29T15:26:29Z"
+    ],
     [
      "idle",
      "Unsent text on the AI page survives a restart, out in 0.158.0",
@@ -589,11 +594,6 @@
      "waiting",
      "Tidier tables in AI answers and a calmer Now page, ready for testing",
      "2026-12-29T01:38:52Z"
-    ],
-    [
-     "waiting",
-     "Sessions that fold away in the AI menu, ready for testing",
-     "2026-12-29T00:23:36Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
