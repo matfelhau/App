@@ -14,10 +14,14 @@ const t=s=>+new Date(s),k='2026-12-28',m=(c,g,r)=>({c,g,r});
 {const L=ny({[k]:{yt:{1:[1,2,3,4],2:[1,2,3],x:[1,2,3,4],300:[1,2,3,4],4:[1.5,2,3,4]}},b:{yt:'tull'},c:{yt:{5:0}},d:{}});L.rens({days:L.days},t(k+'T12:00:00'));ok('ødelagte tall går ut, resten står',L.days,{[k]:{yt:{1:[1,2,3,4]}},b:{},c:{},d:{}})}
 {const L=ny(),s=t(k+'T08:00:00');for(let i=0;i<192;i++)L.logg(m(35,88,61),s+i*3e5);const b=JSON.stringify(L.days[k].yt).length;ok('en lang dag tar under 4 kB',b<4096,true);console.log('16 timer tar',b,'tegn')}
 { // Etter to uker blir en dag til én bolk i timen, med det samme snittet. Dagene siden viser, og de siste to ukene, står som de er.
- const Y=(g=40)=>Object.fromEntries(Array.from({length:168},(_,i)=>[i+108,[20,i%12*2,i%12<6?g:-1,50]])),dag=x=>({a:{},yt:x}),L=ny({'2026-12-13':dag(Y()),'2026-12-14':dag(Y()),'2026-12-01':dag({7:[3,10,-1,20],8:[1,50,-1,40],299:[2,5,6,7]}),[k]:dag(Y())}),nå=t(k+'T12:00:00');
+ const Y=(g=40)=>Object.fromEntries(Array.from({length:168},(_,i)=>[i+108,[20,i%12*2,i%12<6?g:-1,50]])),dag=x=>({a:{},yt:x}),L=ny({'2026-12-13':dag(Y()),'2026-12-14':dag(Y()),'2026-12-01':dag({7:[3,10,-1,20],8:[1,50,-1,40],299:[2,5,6,7]}),[k]:dag(Y())}),nå=t(k+'T12:00:00');for(let i=15;i<28;i++)L.days['2026-12-'+i]=dag({5:[1,2,3,4]});
  L.tynn({days:L.days},nå);ok('snittet for timen, og skjermkortet bare der det er målt',[Object.keys(L.days['2026-12-13'].yt).length,L.days['2026-12-13'].yt[108]],[14,[240,11,40,50]]);ok('ulikt antall målinger teller riktig',L.days['2026-12-01'].yt,{0:[4,20,-1,25],288:[2,5,6,7]});
  ok('de siste to ukene er urørt',[L.days['2026-12-14'].yt,L.days[k].yt],[Y(),Y()]);const før=JSON.stringify(L.days);L.tynn({days:L.days},nå);ok('gjøres bare én gang',JSON.stringify(L.days),før);ok('fortsatt gyldige tall',Object.values(L.days).every(d=>Object.entries(d.yt).every(([i,v])=>L.ok(v,i))),true);
  L.logg(m(5,5,5),t('2026-12-29T08:00:00'));ok('skjer også ved en ny dag uten omstart',Object.keys(L.days['2026-12-14'].yt).length,14)}
+{ // Klokka står to uker, og så et år, fram en time. De nyeste dagene det er målt på, slås ikke sammen.
+ const Y={},L=ny(),dager=[];for(let i=108;i<276;i++)Y[i]=[20,30,40,50];for(let i=15;i<29;i++){const d='2026-12-'+i;dager.push(d);L.days[d]={a:{},yt:{...Y}}}
+ for(const f of['2027-01-12','2027-12-28'])for(let i=0;i<240;i++)L.logg(m(5,5,5),t(f+'T12:00:00')+i*15e3);L.rens({days:L.days},t('2027-12-28T14:00:00'));
+ ok('klokke som står fram: de tolv nyeste dagene er hele',dager.slice(2).every(d=>Object.keys(L.days[d].yt).length===168),true)}
 { // Kontrollen av kopiene i bakgrunnen har sin egen utgave av de samme reglene. Kjør etter build.py
  const h=fs.readFileSync(__dirname+'/index.html','utf8'),i=h.indexOf('id="kopiarbeid">')+16,del=h.slice(i,h.indexOf('// Bare hovedprogrammet',i)),hel=new Function(del+';return helFil')(),d=yt=>({v:1,fra:0,apps:{},sess:[],days:{[k]:{a:{},h:Array(24).fill(0),ai:[],...(yt?{yt}:{})}}});
  ok('en kopi godkjennes med og uten tallene, og ikke når de er ødelagt',[hel(d()),hel(d({120:[20,1,-1,3]})),hel(d({120:[20,1]}))],[true,true,false])}

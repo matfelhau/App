@@ -18,9 +18,10 @@ function ytLogg(f,nå=Date.now()){
 // Siden viser bare i dag og i går. Fem minutter per bolk for hele året ville nesten doblet data.json, så etter to uker blir hver dag til én bolk i timen, med snittet og antall målinger.
 const YTFULL=14;
 function ytTynn(s,nå=Date.now()){
-  const D=new Date(nå),til=key(new Date(D.getFullYear(),D.getMonth(),D.getDate()-YTFULL));
+  const D=new Date(nå),til=key(new Date(D.getFullYear(),D.getMonth(),D.getDate()-YTFULL)),grense=Object.keys(s.days||{}).filter(k=>s.days[k]?.yt).sort().at(-YTFULL);
+  // Klokka kan stå feil en stund. Derfor må det også være målt på to uker med dager etterpå.
   for(const k in s.days||{}){
-    const Y=k<til&&s.days[k]?.yt;if(!Y||Object.keys(Y).every(i=>i%12===0))continue;const T={};
+    const Y=k<til&&k<grense&&s.days[k]?.yt;if(!Y||Object.keys(Y).every(i=>i%12===0))continue;const T={};
     for(const i in Y){const[n,c,g,r]=Y[i],q=T[i-i%12]||=[0,0,0,0,0];q[0]+=n;q[1]+=c*n;q[3]+=r*n;if(g>=0){q[2]+=g*n;q[4]+=n}}
     s.days[k].yt=Object.fromEntries(Object.entries(T).map(([i,[n,c,g,r,m]])=>[i,[n,Math.round(c/n),m?Math.round(g/m):-1,Math.round(r/n)]]))}
 }
