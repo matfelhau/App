@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T16:38:58Z",
+ "updated": "2026-12-29T16:42:23Z",
  "teams": [
   {
    "id": "development",
@@ -605,11 +605,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Testing eleven fixes and a cleanup from Codex together",
-   "updated": "2026-12-29T15:44:41Z",
-   "next": "Hand them over for the next version",
+   "status": "idle",
+   "doing": "21 fixes from Codex are ready for the next version",
+   "updated": "2026-12-29T16:42:22Z",
    "log": [
+    [
+     "working",
+     "Testing eleven fixes and a cleanup from Codex together",
+     "2026-12-29T15:44:41Z"
+    ],
     [
      "waiting",
      "Codex has two large jobs ready and starts again when the PC is on",
@@ -654,11 +658,6 @@
      "working",
      "Listing everything MAYA can measure and testing the new year",
      "2026-12-29T03:40:58Z"
-    ],
-    [
-     "idle",
-     "Five more checks of speed, privacy and errors are done",
-     "2026-12-29T03:40:53Z"
     ]
    ]
   },
