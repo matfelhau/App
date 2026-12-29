@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T23:02:21Z",
+ "updated": "2026-12-29T23:05:38Z",
  "teams": [
   {
    "id": "development",
@@ -544,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "New Codex chats are with Test",
-   "updated": "2026-12-29T22:30:33Z",
+   "doing": "New Codex chats passed on Windows, waiting for Test",
+   "updated": "2026-12-29T23:05:37Z",
    "log": [
+    [
+     "waiting",
+     "New Codex chats are with Test",
+     "2026-12-29T22:30:33Z"
+    ],
     [
      "working",
      "Testing the line that shows when Codex opens a new chat",
@@ -591,11 +596,6 @@
      "idle",
      "Unsent text on the AI page survives a restart, out in 0.158.0",
      "2026-12-29T14:51:29Z"
-    ],
-    [
-     "waiting",
-     "Unsent text on the AI page now survives a restart, waiting for Test",
-     "2026-12-29T14:13:14Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
