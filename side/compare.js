@@ -19,10 +19,12 @@ function ledelse(N,fra=''){
   return{k0,D,foran,bytter,leder};
 }
 // Linjen under tittelen: hvem som leder foran nummer to, i sekunder når et av de to er åpent.
+// Forskjellen mellom to tider. Fra 100 timer vises bare hele timer, og da regnes den fra tallene på siden, så 1 555 h mot 1 380 h er 175 h.
+const cmVist=m=>m>=6000&&!egenTid(visMin(m))?Math.floor(visMin(m)/60)*60:visMin(m),cmSkiller=(a,b)=>{const d=Math.abs(a-b);return d>=6000?Math.max(6000,Math.abs(cmVist(a)-cmVist(b))):d};
 function cmForan(V){
-  const[a,b]=V.map(hvTall).sort((x,y)=>y.m-x.m),G=cur?[a.n,b.n].filter(n=>teller(toFilter(n))):[],her=G.length===1?G[0]:'',ekstra=her?livSek(toFilter(her))-mins(0,toFilter(her))*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(Math.floor(Math.max(0,s)/60));
+  const[a,b]=V.map(hvTall).sort((x,y)=>y.m-x.m),G=cur?[a.n,b.n].filter(n=>teller(toFilter(n))):[],her=G.length===1?G[0]:'',ekstra=her?livSek(toFilter(her))-mins(0,toFilter(her))*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(cmSkiller(a.m+(her===a.n?ekstra:0)/60,b.m+(her===b.n?ekstra:0)/60));
   if(!her)return`<span>${s<60?`${hvE(a.n)} and ${hvE(b.n)} are level in total`:`<b>${hvE(a.n)}</b> ${n1(a.n)} ${t} ahead of ${hvE(b.n)} in total`}</span>`;
-  const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
+  const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90||s>=36e4?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
   return`<i class="cmp"></i><span>${her===ALLE?'A game':esc(hvType(her)?visT(her.slice(2)):vis(cur.n))} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${hvE(b.n)}`:`behind ${hvE(a.n)}`}</span>`;
 }
 const n1=n=>n===ALLE||hvLag(n)?'are':'is',cmDagSeire=(V,alder)=>{const S=[0,0];for(let k=alder;k>=0;k--){const d=mins(k,toFilter(V[0]))-mins(k,toFilter(V[1]));if(d>=1)S[0]++;else if(d<=-1)S[1]++}return S};
@@ -63,7 +65,7 @@ function cmLedet(V,F){
 /* ---------- Tabellen for tre og fire ---------- */
 function cmTabell(V,F,X,T7,TA){
   const d=v=>v>=1?dur(v):'–',t=v=>nf(v),A=Math.max(0,age())+1,okt=V.every(hvOkt),R=[[cmOmT('all time'),X.map(x=>cmOm(x.m,A)),d],[cmOmT('last 7 days'),T7.map(x=>cmOm(x.m,Math.min(7,A))),d],...(okt?[['Longest session',TA.map(x=>x.l),d],['Average session',TA.map(x=>x.s),d],['Sessions',TA.map(x=>x.o),t]]:[['Biggest day',TA.map(x=>x.st),d]]),[okt?'Days played':'Days used',TA.map(x=>x.d),t],['Most days in a row',X.map(x=>x.best),t]].map(([n,L,f])=>[n,L.map(f===d?visMin:Math.round),f]); // tiden rundes som ellers, så snittet er det samme her som med to spill
-  const forskj=(v,a,f)=>v===a?'Same':`${v>a?'+':'−'}${f(Math.abs(v-a))}`;
+  const forskj=(v,a,f)=>v===a?'Same':`${v>a?'+':'−'}${f(f===d?cmSkiller(v,a):Math.abs(v-a))}`;
   return`<section class="cmtb"><table><thead><tr><th scope="col"><label><input type="checkbox" class="sw" id="cmdiff" aria-label="Show differences" ${cmDiff?'checked':''}><span>${cmDiff?`Difference from ${hvE(V[0])}`:'Show differences'}</span></label></th>${V.map(n=>`<th scope="col"><span>${hvIko(n)}<span class="el">${hvE(n)}</span></span></th>`).join('')}</tr></thead><tbody>${R.map(([n,L,f])=>{const top=Math.max(...L),en=top>0&&L.filter(x=>x===top).length===1;return`<tr><th scope="row">${n}</th>${L.map((v,i)=>{const m=en&&v===top;return`<td>${cmDiff&&i?`<span class="${v>L[0]?'cmpl':'m'}">${forskj(v,L[0],f)}</span>`:`<span class="${m&&!cmDiff||cmDiff?'cmb1':''}">${f(v)}</span>${m&&!cmDiff?`<i style="background:${F[i]}" role="img" aria-label="Most"></i>`:''}`}</td>`}).join('')}</tr>`}).join('')}</tbody></table></section>`;
 }
 /* ---------- To måneder ---------- */
@@ -79,7 +81,7 @@ function cmMaaneder(){
   const spill=`<span class="bt sel medspill">${hvIko(n)}<select id="cmg" aria-label="What to compare"><button><selectedcontent></selectedcontent></button><option value="" ${n===ALLE?'selected':''}>All games</option>${hvLag(n)?`<option value="${esc(n)}" selected>${hvE(n)}</option>`:''}${toNavn().map(q=>`<option value="${esc(q)}" ${q===n?'selected':''}>${hvE(q)}</option>`).join('')}${hvAndre([ALLE],n)}</select>${ic('chevron-down')}</span>`,T=[far,grå];
   return[`${hvNavn(n)}, ${halv?`the first ${fl(lik,'day')} of each month`:'the whole of each month'}`,spill+valg(1,B)+'<span class="m">vs</span>'+valg(0,A),
   `<div class="tkr">${cmKort(okt?'Played':'Time',TB.m,TA.m,d,T)}${cmKort(okt?'Days played':'Days used',TB.d,TA.d,nf,T)}${okt?cmKort('Longest session',TB.l,TA.l,d,T)+cmKort('Average session',TB.s,TA.s,d,T):cmKort('Biggest day',TB.st,TA.st,d,T)+cmKort('Per day',TB.m/Math.max(1,nb),TA.m/Math.max(1,na),d,T)}</div>
-  <section class="cmmd">${CMV.mnd==='alle'?hdr('Added up, day by day',`${hvE(n)}, every month. Point at one to compare it with ${fmt(from(L[0]+'-01'),{month:'long'})}`,cmSs('Months','mnd',[['to','These two'],['alle','All months']]))+cmAlleMnd(L,f,far)+'</section>'+cmKlokka(n,A,B,far,grå,nv):`${hdr('Added up, day by day',Math.abs(D)<1?`The same${halv?` after ${fl(lik,'day')}`:''}`:`${nv(D<0?A:B)} had ${dur(Math.abs(D))} more${halv?` after ${fl(lik,'day')}`:''}`,cmSs('Months','mnd',[['to','These two'],['alle','All months']]))}<div class="lg2"><span><i style="border-color:${far}"></i>${nv(B)} <b>${dur(b[nb-1])}</b></span><span><i style="border-color:${grå}"></i>${nv(A)}${a.length>na?', same day':''} <b>${dur(a[na-1])}</b></span></div>
+  <section class="cmmd">${CMV.mnd==='alle'?hdr('Added up, day by day',`${hvE(n)}, every month. Point at one to compare it with ${fmt(from(L[0]+'-01'),{month:'long'})}`,cmSs('Months','mnd',[['to','These two'],['alle','All months']]))+cmAlleMnd(L,f,far)+'</section>'+cmKlokka(n,A,B,far,grå,nv):`${hdr('Added up, day by day',Math.abs(D)<1?`The same${halv?` after ${fl(lik,'day')}`:''}`:`${nv(D<0?A:B)} had ${dur(cmSkiller(b[nb-1],a[na-1]))} more${halv?` after ${fl(lik,'day')}`:''}`,cmSs('Months','mnd',[['to','These two'],['alle','All months']]))}<div class="lg2"><span><i style="border-color:${far}"></i>${nv(B)} <b>${dur(b[nb-1])}</b></span><span><i style="border-color:${grå}"></i>${nv(A)}${a.length>na?', same day':''} <b>${dur(a[na-1])}</b></span></div>
   <div class="tog lin">${Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${akseTid(i*st)||(st<60?i*st+' min':nf(i*st/60)+' h')}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" style="fill:${far}" d="${bane(b)}L${x(b.length-1)} 100L0 100Z"/><path class="c" style="stroke:${grå}" d="${bane(a)}"/><path class="c" style="stroke:${far}" d="${bane(b)}"/></svg>
   <i class="pk" style="border-color:${far};left:${x(b.length-1)}%;top:${y(b.at(-1))}%"></i>${Array.from({length:X},(_,i)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/(X-1)}%" data-tip="Day ${i+1}\n${nv(B)}\t${i<b.length?dur(b[i]):'–'}\n${nv(A)}\t${i<a.length?dur(a[i]):'–'}">${i%5?'':`<s>${i+1}</s>`}</div>`).join('')}</div></section>${cmKlokka(n,A,B,far,grå,nv)}`}`];
 }
@@ -89,7 +91,7 @@ function cmFoelg(){const n=len()+pB();toG=n<=7?'7':n<=84?'12':'alt';const V=toVa
 const forsteDag=n=>{const D=store.days,ett=n!==ALLE&&!hvType(n)&&!hvLag(n);return Object.keys(D).filter(ett?k=>D[k].a?.[n]>=1:k=>Object.keys(D[k].a||{}).some(x=>D[k].a[x]>=1&&hvMed(n,x))).sort()[0]};
 const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b>${vis(a)}</b><b>${vis(b)}</b></div><u>${a+b>0?`<i style="flex:${a||.0001};background:${F[0]}"></i><i style="flex:${b||.0001};background:${F[1]}"></i>`:''}</u></div>`;
 // Spill eller måneder. Står sist øverst til høyre, som fanene på de andre sidene, så de ikke flytter seg.
-const cmFane=()=>sideFaner('Compare','cmvis',cmVis,[['spill','Games'],['mnd','Months'],['dato','Any dates']]);
+const CMSIDER=[['spill','Games'],['mnd','Months'],['dato','Any dates']],cmFane=()=>sideFaner('Compare','cmvis',cmVis,CMSIDER);
 // Raden under tittelen: parene du har lagret.
 function cmRad(V){
   const P=parSynlige(),her=V&&parHer(V);

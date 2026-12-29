@@ -3,7 +3,7 @@
 let pqVis='mnd',pqSort='ny',pqMotV='',pqMotAar='',pqAlleB=false,pqFylt=new Set,pqSer=null;
 // Best days (dag) og Two games (to) er skjult etter ønske fra Mathias 28.12.2026. Koden er der.
 const PQV=[['mnd','By month'],['vegg','Wall']],PQSORT=[['ny','Newest first'],['naer','Closest to all'],['flest','Most unlocked'],['navn','A to Z']],PQTAK=300;
-const pqFaner=()=>`<div class="cmf pqfa"><div class="ss" role="group" aria-label="Achievements">${PQV.map(([k,t])=>`<button data-do="pqfane" data-id="${k}" aria-pressed="${pqVis===k}">${t}</button>`).join('')}</div><button class="bt" data-do="pqut">${ic('x')}Back to time</button></div>`;
+const pqFaner=()=>sideFaner('Achievements','pqfane',pqVis,PQV);
 const pqTom=(b,t)=>`<section><div class="zbn"><i>${ic('trophy')}</i><div><b>${b}</b><p class="m">${t}</p></div></div></section>`,pqVenter=()=>pqGang?'MAYA is asking Steam, one game at a time.':'Steam has none for your games.';
 const pqBilde=x=>{VIST.set(x.id,x);return`<span class="pqbi">${osBilde(x)}</span>`};
 // Timene du hadde i spillet på et tidspunkt. null når MAYA ikke har målt alt: noe kom fra Steam, er skrevet inn, eller er fra før målingen begynte.
@@ -89,5 +89,5 @@ function pqDuell({G,L}){
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pqsort')pqSort=t.value;else if(t.id==='pqmaar')pqMotAar=t.value;else return;draw();$(t.id)?.focus({preventScroll:true})});
 const pqNullV=()=>{pqVis='mnd';pqMotAar='';pqAlleB=false;pqFylt.clear()};
-const PQVDO={pqfane:k=>{pqVis=PQV.some(x=>x[0]===k)?k:'mnd';pqFylt.clear();draw();document.querySelector(`[data-do=pqfane][data-id="${k}"]`)?.focus({preventScroll:true})},pqboks:pqBoks,pqokt:a=>{$('dlg').close();location.hash=a},pqalleb:()=>{pqAlleB=true;draw()},pqmotv:k=>{pqMotV=k;draw()},
+const PQVDO={pqfane:k=>{pqVis=PQV.some(x=>x[0]===k)?k:'mnd';pqFylt.clear();if(page==='prest')draw();else location.hash='prest'},pqboks:pqBoks,pqokt:a=>{$('dlg').close();location.hash=a},pqalleb:()=>{pqAlleB=true;draw()},pqmotv:k=>{pqMotV=k;draw()},
   pqdag:id=>{const i=id.lastIndexOf('|'),k=id.slice(i+1);pqSp=id.slice(0,i);pqAar=k.slice(0,4);pqM=k.slice(0,7);pqVis='mnd';draw();$('main').scrollTo(0,0);document.querySelector(`[data-do=pqmnd][data-id="${pqM}"]`)?.focus()}};
