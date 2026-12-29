@@ -28,5 +28,6 @@ async function lop(navn,{skade,laaser=[],slipp=0}){
   try{fs.rmSync(H,{recursive:true,force:true,maxRetries:5,retryDelay:500})}catch{}
 }
 const halv=(f,t)=>fs.writeFileSync(f,t.slice(0,t.length>>1)),null0=(f,t)=>fs.writeFileSync(f,Buffer.alloc(t.length));
-(async()=>{const R=[['hel fil',{}],['halv fil',{skade:halv}],['bare nuller',{skade:null0}],...(win32?[['låst data.json',{laaser:['data.json'],slipp:8e3}],['låst kopi',{laaser:['data-kopi.json']}],['halv fil og låst kopi',{skade:halv,laaser:['data-kopi.json'],slipp:8e3}]]:[])];
+(async()=>{if(!fs.existsSync(path.join(__dirname,'node_modules/electron/dist/electron'+(win32?'.exe':''))))require('child_process').execFileSync(process.execPath,[path.join(__dirname,'node_modules/electron/install.js')],{stdio:'inherit'});
+  const R=[['hel fil',{}],['halv fil',{skade:halv}],['bare nuller',{skade:null0}],...(win32?[['låst data.json',{laaser:['data.json'],slipp:8e3}],['låst kopi',{laaser:['data-kopi.json']}],['halv fil og låst kopi',{skade:halv,laaser:['data-kopi.json'],slipp:8e3}]]:[])];
   await Promise.all(R.map(([n,o])=>lop(n,o)));console.log(ant-feil+' ok '+feil+' feil');process.exit(feil?1:0)})();
