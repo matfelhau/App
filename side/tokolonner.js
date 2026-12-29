@@ -1,8 +1,8 @@
 /* Sidemenyen i to kolonner (valget «List»): fem faste deler ytterst, og sidene i den valgte delen ved siden av. Under listen står noe fra delen. Settes inn foran start.js av build.py. */
 // [nøkkel, navn, tegn, sidene i delen]. En side hører bare til én del, og rekkefølgen i delen følger store.menyrekke.
-const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka']],['spille','Play','gamepad-2',['spill','okter','gacha','samlekort','spending','challenges','torn']],['pc','PC','monitor',['pc-tid','musikk','snarveier']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf']]];
+const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka']],['spille','Play','gamepad-2',['spill','okter','gacha','samlekort','spending','challenges','torn']],['pc','PC','monitor',['pc-tid','musikk','snarveier']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf','prest']]];
 // Sidene som ikke står i PAGES, med siden de kommer etter i den første rekkefølgen.
-const TKEKSTRA=[['next','Next','circle-check','oversikt'],['uka','Your week','calendar','next'],['stats','All stats','chart-column','challenges'],['to','Compare','versus','stats'],['graf','Your graphs','chart-line','to']];
+const TKEKSTRA=[['next','Next','circle-check','oversikt'],['uka','Your week','calendar','next'],['stats','All stats','chart-column','challenges'],['to','Compare','versus','stats'],['graf','Your graphs','chart-line','to'],['prest','Achievements','trophy','graf']];
 let tkSist='hjem';
 const tkHer=()=>TKDELER.some(d=>d[3].includes(page))?page:menySide(),tkDel=()=>TKDELER.find(d=>d[3].includes(tkHer()))?.[0]||'';
 // Er vinduet smalere enn TKMINST, er det ikke plass til begge kolonnene. Da står sidene i den valgte delen rett under den, i den samme kolonnen.
