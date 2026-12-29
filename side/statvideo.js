@@ -63,7 +63,7 @@ function svRunder(D){
     if(R.length)ut.push({felt,navn,R:R.reverse()})}
   return ut;
 }
-const svIgjen=t=>{const d=Math.floor((t-Date.now())/864e5);return d>0?`Resets in ${fl(d,'day')}`:'Resets today'},svDato=t=>fmt(new Date(t),{day:'numeric',month:'long'});
+const svIgjen=t=>{const n=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())},d=Math.round((n(t)-n(Date.now()))/864e5);return d>1?`Resets in ${fl(d,'day')}`:d===1?'Resets tomorrow':'Resets today'},svDato=t=>fmt(new Date(t),{day:'numeric',month:'long'});
 const svStj=r=>`<span class="svst">${ic('star')}${r.v} of ${r.tak}</span>`;
 const svRute=(r,na)=>({html:`<span class="svru${r.v>=r.tak?' alt':''}${na?' na':''}">${svStj(r)}<span>${svDato(r.kl)}</span></span>`});
 function svEndgame(D,kort){

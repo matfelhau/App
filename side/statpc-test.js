@@ -1,7 +1,7 @@
 // All stats: The PC og MAYA. Kjør etter build.py: node side/statpc-test.js
 // Alle tall er oppdiktet. Fasiten regnes her, uten koden fra MAYA, og tallene måles også mot sidene de står på fra før.
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/windows-test.js','utf8'),i=felles.indexOf('\n{const p=await apne();'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const test=fs.readFileSync(__dirname+'/test.js','utf8'),hode=felles.slice(felles.indexOf('+`\n')+3,i),kode=test.slice(0,test.indexOf('\n // utseende, alle sider')).replace('(async()=>{const b','const b')+'\n'+new Function('return`'+hode+'`')()+'\n;await('+(async function(apne,ok,errs,dg,fart){
+const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+'\n;await('+(async function(apne,ok,errs,dg,fart){
   // Klokka i testen står på lørdag 26. desember 2026.
   const idag='2026-12-26',ms=(k,t,m=0)=>+new Date(k+'T00:00:00+01:00')+(t*60+m)*6e4,H=o=>Array.from({length:24},(_,i)=>o[i]||0);
   const dag=(a,h,x={})=>({a,h:H(h),ai:[],...x});
