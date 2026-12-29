@@ -71,10 +71,10 @@ const MNDER=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','
 function lesDato(t){
   t=t.trim().toLowerCase();if(t==='today')return key(dayAt(0));if(t==='yesterday')return key(dayAt(1));
   const mnd=s=>/^\d+$/.test(s)?+s:MNDNO[s.slice(0,3)]||MNDER.indexOf(s.slice(0,3))+1;let d,m,y,x;
-  if(x=/^(\d{4})-(\d\d?)-(\d\d?)$/.exec(t))[y,m,d]=[+x[1],+x[2],+x[3]];
-  else if(x=/^(\d\d?)(?:st|nd|rd|th)?(?:[\s./-]+(?=\d)|[\s./-]*(?=[a-z]))(\d\d?|[a-z]{3,})\.?(?:[\s./,-]+(\d{4}|\d\d))?$/.exec(t))[d,m,y]=[+x[1],mnd(x[2]),x[3]?+x[3]:0];
-  else if(x=/^([a-z]{3,})\.?\s*(\d\d?)(?:[\s,]+(\d{4}))?$/.exec(t))[d,m,y]=[+x[2],mnd(x[1]),x[3]?+x[3]:0];else return'';
-  if(y&&y<100)y+=2000;const nå=new Date(),lag=å=>{const D=new Date(å,m-1,d);return m>0&&D.getMonth()===m-1&&D.getDate()===d?key(D):''};if(y)return lag(y);
+  if(x=/^(\d{4})-(\d\d?)-(\d\d?)$/.exec(t))[y,m,d]=[x[1],+x[2],+x[3]];
+  else if(x=/^(\d\d?)(?:st|nd|rd|th)?(?:[\s./-]+(?=\d)|[\s./-]*(?=[a-z]))(\d\d?|[a-z]{3,})\.?(?:[\s./,-]+(\d{4}|\d\d))?$/.exec(t))[d,m,y]=[+x[1],mnd(x[2]),x[3]];
+  else if(x=/^([a-z]{3,})\.?\s*(\d\d?)(?:[\s,]+(\d{4}))?$/.exec(t))[d,m,y]=[+x[2],mnd(x[1]),x[3]];else return'';
+  const nå=new Date(),lag=å=>{const D=new Date(å,m-1,d);return m>0&&D.getMonth()===m-1&&D.getDate()===d?key(D):''};if(y)return y.length===2?lag(2000+Number(y)):+y>=100?lag(+y):'';
   for(let i=0;i<9;i++){const k=lag(nå.getFullYear()-i);if(k&&k<=key(nå))return k}return'';
 }
 const datoOkter=k=>gameSess().filter(x=>key(x.s)===k),datoSvar=t=>{if(!t.trim())return'';const T=doTreff(t);if(T.length)return fl(doDager(T),'day');const k=lesDato(t);if(!k)return'For example 14 Nov';const L=datoOkter(k);return L.length?`${fl(L.length,'session')}, ${dur(add(L.map(x=>x.m)))}`:'No sessions that day'};
