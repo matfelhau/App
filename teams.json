@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T13:48:39Z",
+ "updated": "2026-12-29T13:51:17Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Measuring whether MAYA has become slower with everything added today",
-   "updated": "2026-12-29T12:52:31Z",
+   "doing": "Fixing slower page changes, MAYA is nearly as fast as before again",
+   "updated": "2026-12-29T13:51:13Z",
+   "next": "Send the fixes to testing",
    "log": [
+    [
+     "working",
+     "Measuring whether MAYA has become slower with everything added today",
+     "2026-12-29T12:52:31Z"
+    ],
     [
      "idle",
      "Achievements page and stats fixes are out in 0.155.0",
@@ -112,11 +118,6 @@
      "waiting",
      "0.146.0 har ja fra Test og går ut fra Utvikling. Boksene på Stats er klare til 0.147.0, etter kl. 12",
      "2026-12-29T03:37:42Z"
-    ],
-    [
-     "working",
-     "Running every test on the easier side menu",
-     "2026-12-29T02:51:50Z"
     ]
    ]
   },
@@ -602,9 +603,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Codex has two large jobs: safer saving and eleven fixes",
-   "updated": "2026-12-29T11:51:24Z",
+   "doing": "Codex has two large jobs ready and starts again when the PC is on",
+   "updated": "2026-12-29T13:51:13Z",
    "log": [
+    [
+     "waiting",
+     "Codex has two large jobs: safer saving and eleven fixes",
+     "2026-12-29T11:51:24Z"
+    ],
     [
      "waiting",
      "Two large jobs are ready for Codex: safer saving and eleven fixes",
@@ -649,11 +655,6 @@
      "working",
      "Listing everything MAYA can measure and testing the new year",
      "2026-12-29T03:20:36Z"
-    ],
-    [
-     "waiting",
-     "Eight more fixes are ready, and nine new tasks are handed out",
-     "2026-12-29T03:09:55Z"
     ]
    ]
   },
@@ -662,8 +663,7 @@
    "name": "Voice",
    "status": "waiting",
    "doing": "Music with the sound off is ready, waiting for a test on the PC",
-   "updated": "2026-12-29T12:52:16Z",
-   "version": "0.157.0",
+   "updated": "2026-12-29T13:51:13Z",
    "log": [
     [
      "waiting",
