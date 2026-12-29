@@ -9,11 +9,21 @@ let idApen=false,idSok='';
 const velgDel=n=>{idApen=false;idSok='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{let v=velgDel.n||'';try{v=sessionStorage.getItem('altmulig-idel')||v}catch{}return IDGAMLE[v]||v};
 // En feil i en del som ikke er framme, gir en rød prikk i listen.
 const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||dkFeil().length):n==='Games'?kobFeil():n==='General'&&!!(tastFeil&&tasten());
+// Ord man leter etter, men som ikke står på raden. Navnene fra før 0.162.0 er med. Nøkkelen er navnet på raden.
+const IDORD={'Start with Windows':'startup autostart boot open by itself','Track my time':'tracking measure pause stop counting','Open the small window from anywhere':'keyboard key hotkey quick search','Update by itself':'updates automatic',
+  Appearance:'theme colour color night dark in the evening light mode',"Your look":'text size font bigger smaller letters accent color theme game pictures rounded density compact','How time is written':'hours minutes format clock large numbers','Boxes on Overview':'home page customise edit hide show',
+  Tabs:'browser pages','Numbers at the top and bottom':'numbers at the bottom status line bar battery cpu gpu temperature weather','Something went wrong':'error errors','When Claude Code stops':'ai done finished','AI limit is almost used':'usage codex claude','Dailies and weeklies':'daily weekly reset','Energy in gacha games':'resin stamina full','Games you follow':'release dates','Wishlist':'price sale discount','New version':'update','Cards, records and Arcade':'cards and records challenge','When you are done playing':'after a game summary session close end','Battle pass and monthly cards':'season','Disk almost full':'space storage',
+  'Record my games':'recording recordings video clips microphone mic camera quality folder sound audio','Take screenshots':'picture pictures key','Gacha games':'energy dailies weekly reset pity','Hours from before MAYA':'steam hours hours by hand old playtime add hours','Steam':'steam hours playtime account','Where games come from':'stores epic hoyoplay library launcher','Parts of Library':'hide show sections','Screenshots outside games':'private pictures',
+  Spotify:'player song bar','Keep the music going':'autoplay next','Lyrics':'words karaoke','Music history':'privacy listening songs genres','Count me as away after':'idle afk inactive','Own limit for each program':'idle away afk','Games and programs':'hidden games hide type category',
+  'Rules':'instructions claude.md agents.md','Answer Claude Code from MAYA':'permission allow deny hook','Call Maya':'phone voice','Cloud teams':'projects threads','Speak your messages':'speech model voice microphone mic dictation',
+  'Copy every day to another place':'backup back up google drive onedrive cloud','Bring back a copy':'bring in a copy restore import backup undo','Save a copy now':'backup export download','What is sent':'privacy internet online data','Data folder':'files location','Delete tracked time':'reset remove erase privacy','Is everything read right?':'recordings numbers check',
+  'What’s new':'news version history','Sources and licences':'licenses credits about'};
+const idOrd=r=>{const n=r.querySelector('label,b')?.textContent.trim()||'';return has(IDORD,n)?' '+likt(IDORD[n]):''};
 // Søket viser radene som passer fra alle delene, og de virker med en gang. En overskrift over en rad (data-alltid) blir med når noe under den passer.
 function idTreff(D){
   const O=likt(idSok).split(/\s+/).filter(Boolean);let ut='';
   for(const d of D){const t=document.createElement('template');t.innerHTML=d.html;for(const S of t.content.querySelectorAll('.set')){const B=S.querySelector('.bx');if(!B)continue;const navn=likt(d.n),R=[...B.children];let n=0;
-    for(const r of R)if(!r.hasAttribute('data-alltid')){const x=likt(r.textContent)+' '+navn;if(O.every(o=>x.includes(o)))n++;else r.remove()}
+    for(const r of R)if(!r.hasAttribute('data-alltid')){const x=likt(r.textContent)+' '+navn+idOrd(r);if(O.every(o=>x.includes(o)))n++;else r.remove()}
     if(n)ut+=S.outerHTML}}
   return ut||`<p class="idtom">No setting has “${esc(idSok.trim())}” in it.</p>`;
 }
