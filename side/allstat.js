@@ -113,8 +113,10 @@ function alsAlt1(){
   const O=Object.keys(ALSNAVN).filter(o=>alsForside(o)),B=O.filter(o=>o!=='maya');if(!O.length)return tomSide('chart-column','No numbers yet','They show up here as you use your PC');
   const R=[];let r=[],n=0;for(const o of B){const b=o==='games'?2:1;if(n+b>3){R.push(r);r=[];n=0}r.push([o,b]);n+=b}if(r.length)R.push(r);
   for(const x of R)x.at(-1)[1]+=3-add(x.map(y=>y[1]));
-  return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}</section>`).join('')).join('')}${O.includes('maya')?`<section class="als-maya">${ALSBILDE.maya(alsForside('maya'))}</section>`:''}</div></div>`;
+  return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section data-alsb="${o}" class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}</section>`).join('')).join('')}${O.includes('maya')?`<section data-alsb="maya" class="als-maya">${ALSBILDE.maya(alsForside('maya'))}</section>`:''}</div></div>`;
 }
+// Hele boksen åpner området. Spillene og sangene inni går til sitt eget.
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alsb]');if(b&&!e.target.closest('a,button')&&!String(getSelection()))location.hash=alsAdr(b.dataset.alsb)});
 /* ---------- Siden ---------- */
 function alsSide(){
   const{o,v,u}=alsHer(),O=alsSider(),her=O.includes(o)?o:'';
