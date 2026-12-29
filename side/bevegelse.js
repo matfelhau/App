@@ -109,7 +109,9 @@ function glReise(i,fra,til,o={}){
 }
 // Et lag som blir igjen et øyeblikk og toner ut, der det gamle sto.
 function glUt(e,inni,o={}){
-  if(!e)return;e=e.cloneNode(true);if(e.id)e.classList.add('gl-'+e.id);for(const x of[e,...e.querySelectorAll('[id],[data-do]')]){x.removeAttribute('id');x.removeAttribute('data-do')}e.inert=true;e.setAttribute('aria-hidden','true');e.classList.add('glut');inni.append(e);glSpill(e,o.k||[{opacity:1},{opacity:0,scale:.97}],{duration:o.tid||130,easing:o.easing||'ease-in',fill:'forwards'}).finished.finally(()=>e.remove());
+  if(!e)return;e=e.cloneNode(true);if(e.id)e.classList.add('gl-'+e.id);for(const x of[e,...e.querySelectorAll('[id],[data-do]')]){x.removeAttribute('id');x.removeAttribute('data-do')}e.inert=true;e.setAttribute('aria-hidden','true');e.classList.add('glut');inni.append(e);
+  // En kopi som tar plass på siden, ville flyttet det andre. Da forsvinner boksen heller med en gang.
+  if(inni===document.body&&getComputedStyle(e).position!=='fixed')return e.remove();glSpill(e,o.k||[{opacity:1},{opacity:0,scale:.97}],{duration:o.tid||130,easing:o.easing||'ease-in',fill:'forwards'}).finished.finally(()=>e.remove());
 }
 // Bruk transform her, ikke translate: plasserKal flytter boksen inn i vinduet med translate, og en animasjon av den ville slått av flyttingen.
 // Boksen vokser fra hjørnet nærmest det du trykket på.
