@@ -2,7 +2,7 @@
 // store.lytt=[[sang, artist, sekunder, album, appen når det ikke var Spotify], …], hver sang én gang per app. Dagen har ly=[nummer i listen, start i sekunder etter midnatt, hørt i sekunder, …], tre tall per avspilling, eldst først.
 // En avspilling hører til dagen den begynte. Numrene regnes aldri om, så en dag som hentes fra en kopi, peker fortsatt på riktig sang.
 // Måleskriptet spør Windows om sangen, uten innlogging. Alt lagres bare på PC-en. Bare navnet på artisten sendes, til sjangrene i sjanger.js.
-const LYMAKS=1e5,LYDAG=1500,LYTEGN=300,LYLANG=35999,lyPaa=()=>!store.lyttav,lyAppen=m=>['Apple Music','TIDAL','YouTube Music'].includes(m.ap)?m.ap:'Spotify',lyMed=m=>lyPaa()&&catOf(lyAppen(m))!==HIDE;let lySist=null,lyNr=0,lyNy=false,lyApp={},lyLest=false;
+const LYMAKS=1e5,LYDAG=1500,LYTEGN=300,LYLANG=35999,lyPaa=()=>!store.lyttav,lyAppen=m=>['Apple Music','TIDAL','YouTube Music'].includes(m.ap)?m.ap:'Spotify',lyMed=m=>lyPaa()&&catOf(lyAppen(m))!==HIDE;let lySist=null,lyNr=0,lyNy=false,lyStum=false,lyApp={},lyLest=false;
 // Et navn kuttes aldri midt i et tegn, og é er det samme tegnet uansett hvordan appen skriver det.
 const lyHel=v=>v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'').trim(),lyRen=v=>lyHel(String(v||'').normalize('NFC').replace(/\s+/g,' ').trim().slice(0,LYTEGN));
 // Navn ble kuttet etter 120 tegn før 0.117.0. Kommer hele navnet nå, er det den samme sangen.
@@ -11,28 +11,38 @@ const lyLikt=(s,t)=>s===t||t.length>s.length&&s.length>=115&&s.length<=120&&t.st
 // Mellom to målinger er det plassen i sangen som teller, ikke klokka. Står den stille, var det pause, og går den mer fram enn klokka, ble det spolt.
 // Plassene ligger også i localStorage, bare som tall, så en omstart etter en pause eller spoling ikke gir en ny avspilling. Er avspillingen ikke lagret i data.json, brukes de ikke.
 function lyHusk(){if(lyLest)return;lyLest=true;try{const H=JSON.parse(localStorage.getItem('altmulig-lysist')||'{}');for(const ap in H){const x=H[ap];if(Number.isFinite(x?.p)&&Number.isFinite(x.t)&&x.t<=Date.now()+6e4&&store.days[x.k]?.ly?.[x.n]===x.i){lyApp[ap]=x;if(!lySist||x.t>lySist.t)lySist=x}}}catch{}}
+// Er lyden av eller på null i Windows (dm fra måleskriptet), teller verken tiden eller avspillingen. Plassen flyttes med, så det som gikk stille, ikke legges til når lyden kommer på igjen. Tiden mellom to målinger følger lyden ved den første av dem.
+function lyStille(er,m,nå,legg){
+  const q=lySist;if(!q)return;const s=store.lytt?.[q.i],len=s?.[2]||1/0,gikk=Math.max(0,(nå-q.t)/1e3),p0=Math.max(0,+m.p||0),p=p0>len+5&&m.ap?q.p+Math.min(gikk,20):p0;
+  if(!er(s)){if(gikk<=60)legg(q,Math.min(gikk-p,len-q.p));lySist=null;return}
+  if(p>=q.p-3)legg(q,Math.min(p-q.p,gikk+2));else if(p<=gikk+3){if(gikk<=60)legg(q,Math.min(gikk-p,len-q.p));lySist=null;return}
+  q.p=Math.min(len,p);q.t=nå;
+}
 // Fortsetter en sang der den var, er det den samme avspillingen: etter en pause, når du spoler, og når en annen app spilte imens. lyApp husker hvor hver app var.
 function lySett(m,nå=Date.now()){
-  lyNy=false;const t=lyRen(m.t),a=lyRen(m.a),al=lyRen(m.al),l=Math.round(+m.l)||0,bra=l>0&&l<36e3;if(!lyMed(m)||pauset){lySist=null;return}if(!t||t==='Advertisement'&&(!a||a==='Spotify'))return;lyHusk();if(!lySist)lyApp={};
-  const S=store.lytt||=[],ap=lyAppen(m),er=s=>s?.[0]===t&&s[1]===a&&(s[4]||'Spotify')===ap;let i=lySist&&er(S[lySist.i])?lySist.i:S.findIndex(er);
+  lyNy=false;const t=lyRen(m.t),a=lyRen(m.a),al=lyRen(m.al),l=Math.round(+m.l)||0,bra=l>0&&l<36e3;if(!lyMed(m)||pauset){lySist=null;return}if(!t||t==='Advertisement'&&(!a||a==='Spotify'))return;lyHusk();if(!lySist)lyApp={};const stum=m.dm===1,før=lyStum;lyStum=stum;
+  const S=store.lytt||=[],ap=lyAppen(m),er=s=>s?.[0]===t&&s[1]===a&&(s[4]||'Spotify')===ap;
+  const legg=(x,sek)=>{const L=store.days[x.k]?.ly;if(L?.[x.n]===x.i&&sek>0&&!før){litenDag(x.k);L[x.n+2]=Math.round(Math.min(S[x.i]?.[2]||1/0,LYLANG,L[x.n+2]+sek));lyNr++;dirty=true}};
+  if(stum){lyStille(er,m,nå,legg);return}
+  let i=lySist&&er(S[lySist.i])?lySist.i:S.findIndex(er);
   if(i<0&&(t.length>115||a.length>115)){i=S.findIndex(s=>s?.[0]&&lyLikt(s[0],t)&&lyLikt(s[1],a)&&(s[4]||'Spotify')===ap);if(i>=0){S[i]=[t,a,...S[i].slice(2)];LYKAN.delete(S);dirty=true}}
   if(i<0){if(S.length>=LYMAKS)return;i=S.push([t,a,bra?l:0,al,...(ap==='Spotify'?[]:[ap])])-1;dirty=true}
   const s=S[i];if(bra&&!s[2]||al&&!s[3]){S[i]=[t,a,s[2]||(bra?l:0),s[3]||al,...s.slice(4)];dirty=true}
   const len=S[i][2]||1/0,q=lySist,gikk=q?Math.max(0,(nå-q.t)/1e3):1/0,k=key(nå),finnes=x=>x?.i===i&&store.days[x.k]?.ly?.[x.n]===i,r=finnes(q)?q:finnes(lyApp[ap])?lyApp[ap]:null;let p=Math.max(0,+m.p||0);
   // Noen apper oppgir plassen i hele lista og ikke i sangen. Da brukes klokka.
   if(p>len+5&&m.ap)p=r?r.p+Math.min(gikk,20):0;p=Math.min(len,p);
-  const legg=(x,sek)=>{const L=store.days[x.k]?.ly;if(L?.[x.n]===x.i&&sek>0){litenDag(x.k);L[x.n+2]=Math.round(Math.min(S[x.i]?.[2]||1/0,LYLANG,L[x.n+2]+sek));lyNr++;dirty=true}},her=(k,n)=>{lySist=lyApp[ap]={k,n,i,p,t:nå,ap};try{localStorage.setItem('altmulig-lysist',JSON.stringify(lyApp))}catch{}};
+  const her=(k,n)=>{lySist=lyApp[ap]={k,n,i,p,t:nå,ap};try{localStorage.setItem('altmulig-lysist',JSON.stringify(lyApp))}catch{}};
   // Står sangen lenger fram enn det har gått tid til å spille, ble den ikke startet på nytt.
   if(r){const borte=(nå-r.t)/1e3,fram=p>=r.p-3;if(r===q?borte<36e2&&(fram||p>gikk+3)||k===r.k&&fram&&p<=r.p+60:(borte<36e2||k===r.k)&&fram&&p<=r.p+gikk+5){
     const sek=fram?Math.min(p-r.p,gikk+2):gikk<=60?gikk:0;legg(r,sek);if(r!==q&&gikk<=60)legg(q,Math.min(gikk-Math.max(0,sek),(S[q.i]?.[2]||1/0)-q.p));her(r.k,r.n);return}}
   // En ny sang: den forrige fikk spille til den nye begynte. Bytter du app, er den ikke hoppet over.
   if(q&&gikk<=60)legg(q,Math.min(gikk-p,(S[q.i]?.[2]||1/0)-q.p));
-  if(q&&q.i!==i&&gikk<=60&&q.ap===ap)laHopp(q.k,q.i,q.p+Math.max(0,gikk-p),S[q.i]?.[2]);
+  if(q&&!før&&q.i!==i&&gikk<=60&&q.ap===ap)laHopp(q.k,q.i,q.p+Math.max(0,gikk-p),S[q.i]?.[2]);
   // MAYA ble startet på nytt midt i sangen: fortsett på den samme avspillingen, også når den begynte før midnatt.
   if(!q)for(const d of new Set([k,key(nå-6e5)])){const L=store.days[d]?.ly||[];for(let n=L.length-3,x=0;n>=0&&x<3;n-=3,x++){const h=L[n+2],siden=nå/1e3-+from(d)/1e3-L[n+1]-h;if(L[n]===i&&siden<600&&p>=h-5&&(!x&&d===k||p<=h+Math.max(0,siden)+5)){her(d,n);return}}}
   const d=day(nå),L=d.ly||=[],n=Math.round((nå-+from(k))/1e3);
   // Er det lenge siden forrige måling, vet vi bare at den spiller nå. Plassen i sangen kan være fra før pausen.
-  if(L.length>=LYDAG*3)return;const h=Math.round(Math.min(p,gikk<=60?gikk:15));L.push(i,Math.max(0,n-h),h);laTilfeldig(k,ap);her(k,L.length-3);lyNy=true;dirty=true;
+  if(L.length>=LYDAG*3)return;const h=før?0:Math.round(Math.min(p,gikk<=60?gikk:15));L.push(i,Math.max(0,n-h),h);laTilfeldig(k,ap);her(k,L.length-3);lyNy=true;dirty=true;
 }
 function lyTom(s){laMusSlett(s);delete s.lytt;delete s.sjanger;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
 // Sletter du tiden til én musikkapp, går bare det den spilte. Raden tømmes og blir stående, for numrene regnes aldri om. Sangene i øktene sier ikke hvilken app de kom fra, så det slås opp her. Står de ikke her, er de fra den gangen bare Spotify ble husket.
