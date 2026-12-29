@@ -49,3 +49,9 @@ addEventListener('hashchange',()=>{tip.hidden=true;mx=my=-1});
 document.addEventListener('scroll',()=>tip.hidden=true,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)save()}else soft()});
 let W=innerWidth;addEventListener('resize',()=>{if(W!==innerWidth){W=innerWidth;soft()}});
 startSide();route();
+// Chrome viser adressen til en lenke når den dras. Lenker i MAYA og bilder kan bare dras der det flytter noe, og da er det raden selv som følger musa.
+addEventListener('dragstart',e=>{
+  const t=e.target,a=t.closest?.('a[href]');if(e.defaultPrevented||!t.matches?.('a,img'))return;const rad=t.closest('[draggable=true]');
+  if(!rad&&drar===''){if(t.matches('img')||a.origin===location.origin&&a.pathname===location.pathname)e.preventDefault();return}
+  const n=rad||a||t,r=n.getBoundingClientRect(),d=e.dataTransfer;d.clearData('text/uri-list');d.clearData('text/html');d.setDragImage(n,e.clientX-r.left,e.clientY-r.top);
+});
