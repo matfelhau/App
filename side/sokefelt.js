@@ -17,7 +17,7 @@ function find(){
   const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A,valgt=hits[sokI],enter=A?.enter&&!D.F?.length?A.enter:sokVed||!valgt?'':'Open',taster=valgt&&(q||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${valgt[4]?.enter||enter||'Open'}</span>${valgt[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:'';
   $('hits').hidden=!q&&document.activeElement!==$('q')&&!sokVed;$('hits').setAttribute('role','listbox');
   sokTegn((D.kort||'')+(D.F||[]).map(del).join('')+(A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||!q&&sokVed?.tom||'No matches'}</p>`))+taster,q);
-  $('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;sqvHent();soktVis();sosOmslag();$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search games, songs and pages';sokMerk();
+  $('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;sqvHent();soktVis();$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search games, songs and pages';sokMerk();
 }
 // Bytter bare det som er nytt. En rad som sto der fra før, beholder ikonet sitt, så ingenting blinker mellom to bokstaver.
 let sokSist0='';
