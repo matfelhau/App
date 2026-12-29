@@ -14,7 +14,9 @@ kopi=lambda c:re.sub(r'(?<!:has\()(?<!>)#(smeny|mpop|bfil|vp|msg)(?![\w-])',r':i
 # Noe som er slått av, skal aldri reagere på musa. :where gjør at regelen ellers gjelder akkurat som før.
 # (hover:hover) i en @media er ikke musa over noe, og må stå som det er. Ellers gjelder ikke reglene i den.
 hover=lambda c:kopi(re.sub(r'(?<!\(hover):hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c))
-js='const NYBILDER='+json.dumps(NY)+',VLOGG='+json.dumps(json.loads(r('nyheter/logg.json')),ensure_ascii=False,separators=(',',':'))+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
+# Tegningene våre til spill i nettleseren (bare Torn nå): liggende og stående.
+NETTB={'Torn':{f:'data:image/jpeg;base64,'+base64.b64encode(open(D+f'nettbilder/torn-{f}.jpg','rb').read()).decode() for f in 'ls'}}
+js='const NETTBILDER='+json.dumps(NETTB)+',NYBILDER='+json.dumps(NY)+',VLOGG='+json.dumps(json.loads(r('nyheter/logg.json')),ensure_ascii=False,separators=(',',':'))+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 # Samme kontroller i bakgrunnen som ved innlasting. Bygget skal feile hvis en grense flyttes.
 def delkode(f,a,b=None):
     s=r(f+'.js')
