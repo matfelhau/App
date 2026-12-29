@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:58:53Z",
+ "updated": "2026-12-29T23:01:51Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.168.0",
-   "updated": "2026-12-29T22:58:53Z",
-   "next": "Songs that start while a game is open, and a calmer Game Market",
-   "version": "0.168.0",
+   "status": "waiting",
+   "doing": "Everything handed in is tested, waiting for 0.169.0",
+   "updated": "2026-12-29T23:01:51Z",
+   "next": "0.169.0 on Windows",
    "log": [
+    [
+     "idle",
+     "Approved 0.168.0",
+     "2026-12-29T22:58:53Z"
+    ],
     [
      "working",
      "Testing 0.168.0, with Clips on its own page, on Windows",
@@ -175,11 +179,6 @@
      "idle",
      "Approved 0.164.0",
      "2026-12-29T17:45:16Z"
-    ],
-    [
-     "working",
-     "Testing 0.164.0",
-     "2026-12-29T17:17:59Z"
     ]
    ]
   },
