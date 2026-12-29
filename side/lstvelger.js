@@ -20,7 +20,7 @@ function lstVelger(l){
   /* Hele albumet eller alle sangene til en artist. Sporlisten til albumet brukes når den er kjent, så sanger du ikke har hørt, blir med. */
   const spor=r=>{const T=r.a&&ALBUM.get(albKey(r.a,r.n))?.T,M=new Map(r.L.map(s=>[s.k,s]));for(const[t,d]of T||[]){const s={t,a:r.a,al:r.n,d,c:0};s.k=nk(s);if(!M.has(s.k))M.set(s.k,s)}return[...M.values()].filter(s=>!har(s.k))},alle=r=>{const S=spor(r);return S.length>0&&S.every(s=>V.has(s.k))};
   const grKnapp=r=>{const S=spor(r),v=alle(r);return S.length?`<button type="button" class="bt" data-lvg="${esc(r.k)}" aria-pressed="${v}">${ic(v?'check':'plus')}${v?'Selected':r.a?'Add album':'Add all '+S.length}</button>`:'<i>In playlist</i>'};
-  const hode=(s,i)=>{const k=gr(s);if(!k||i&&gr(T[i-1])===k)return'';const r=GR.get(k);return`<h3><span class="el">${esc(r.n)}${r.a?`<small>${esc(r.a)}</small>`:''}</span>${grKnapp(r)}</h3>`};
+  const hode=(s,i)=>{const k=gr(s);if(i<0||!k||i&&gr(T[i-1])===k)return'';const r=GR.get(k);return`<h3><span class="el">${esc(r.n)}${r.a?`<small>${esc(r.a)}</small>`:''}</span>${grKnapp(r)}</h3>`};
   const rad=(s,i)=>{const h=har(s.k),v=V.has(s.k);
     return hode(s,i)+`<button type="button" class="ljr" data-i="${esc(s.k)}" ${h?'disabled':`aria-pressed="${v}"`}>${omsl(s.a,s.al||s.t)}${navn(s)}<em class="el">${esc(s.al||'')}</em>${h?'<i>In playlist</i>':`<em>${s.c?s.c+'×':''}</em><u aria-hidden="true">${ic(v?'check':'plus')}</u>`}</button>`};
   /* Sanger du ikke har hørt */
@@ -47,8 +47,8 @@ function lstVelger(l){
   const bytt=k=>{if(V.has(k))V.delete(k);else V.add(k);merk()},ferdig=()=>{if(!V.size)return;D.close();lstTil(l,[...V].map(k=>lstRad(I.get(k))))};
   // Er sporlisten ikke hentet, legges sangene du har hørt inn med en gang, og resten når den kommer, hvis du ikke har ombestemt deg.
   async function gruppe(k){
-    const r=GR.get(k);if(!r)return;const ta=()=>{for(const s of spor(r)){if(!I.has(s.k))I.set(s.k,s);V.add(s.k)}merk()};if(alle(r)){for(const s of spor(r))V.delete(s.k);return merk()}ta();
-    const ak=r.a&&albKey(r.a,r.n);if(!ak||ALBUM.get(ak)?.T||!own||demo||playing()||!artId(sjNokkel(r.a)))return;try{const x=await albLes(r.a,r.n,true);if(!x?.T)await albLes(r.a,r.n)}catch{return}if(F.isConnected&&GR.get(k)&&r.L.some(s=>V.has(s.k)))ta();
+    const r=GR.get(k);if(!r)return;let før=new Set;const ta=()=>{for(const s of spor(r)){if(før.has(s.k)&&!V.has(s.k))continue;if(!I.has(s.k))I.set(s.k,s);V.add(s.k)}merk()};if(alle(r)){for(const s of spor(r))V.delete(s.k);return merk()}ta();før=new Set(V);
+    const ak=r.a&&albKey(r.a,r.n);if(!ak||ALBUM.get(ak)?.T||!own||demo||playing()||!artId(sjNokkel(r.a)))return;try{const x=await albLes(r.a,r.n,true);if(!x?.T)await albLes(r.a,r.n)}catch{return}if(F.isConnected&&GR.get(k)&&r.L.some(s=>V.has(s.k)))ta(); // Det du tok bort mens listen ble hentet, blir borte.
   }
   // Sanger limt inn fra Spotify legges rett i listen, sammen med det du alt har valgt.
   lstVindu=I2=>{D.close();lstLim(l,I2,[...V].map(k=>lstRad(I.get(k))))};
