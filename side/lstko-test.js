@@ -1,6 +1,8 @@
 // Avspilling som i en musikkapp: en sang fortsetter med resten av listen, Play blir Pause, og shuffle, repeat, neste og forrige gjelder listen. Sanger du liker følger med til slutt. Alt er oppdiktet. Kjør etter build.py: node side/lstko-test.js
 const fs=require('fs'),K=fs.readFileSync(__dirname+'/veiene-test.js','utf8'),slutt=K.indexOf('\n',K.indexOf('const lukk='))+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const kode=K.slice(0,slutt)+`
+// Klokka står stille mellom stegene. Ellers rekker siden å spørre om listen på en travel maskin før prøven har svart som programmet gjør.
+const UR='await p.clock.install({time:NÅ})';if(!K.includes(UR))throw Error('klokka i veiene-test er flyttet');
+const kode=K.slice(0,slutt).replace(UR,"require('./testhjelp.js').rolig(p);"+UR)+`
 b=await chromium.launch();
 const S=[['Salt and Timber','Low Harbour',200,'First Light'],['Clear Fruit','Glass Orchard',208,'Orchard Nights'],['Paper Boats','Low Harbour',190,'First Light'],['Lamplighter','Low Harbour',180,'First Light'],...Array.from({length:30},(_,i)=>['Tune '+i,'Band '+i%7,180,'Record '+i%9])];
 const D=(o={})=>{const d=data({lytt:S,lister:[{id:'l1',n:'Late night',at:2,s:S.slice(0,4).map(([t,a,m,al])=>[t,a,al,m])}],...o});for(let k=0;k<12;k++){const x=d.days[dag(k)];x.ly=[];let t=20000;S.forEach((_,i)=>{if(i<4||(i+k)%(1+i%6)===0){x.ly.push(i,t,170);t+=300}})}return d};
