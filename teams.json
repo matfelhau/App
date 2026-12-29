@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:01:54Z",
+ "updated": "2026-12-29T00:11:06Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing pay in Game Market and five new fixes",
-   "updated": "2026-12-28T23:51:40Z",
-   "next": "0.143.0 on Windows",
+   "status": "idle",
+   "doing": "Approved seven parts for the next version",
+   "updated": "2026-12-29T00:11:05Z",
    "log": [
+    [
+     "working",
+     "Testing pay in Game Market and five new fixes",
+     "2026-12-28T23:51:40Z"
+    ],
     [
      "working",
      "Testing the new top of the AI page and pay in Game Market",
@@ -173,11 +177,6 @@
      "working",
      "Testing the new top of Overview",
      "2026-12-28T22:36:19Z"
-    ],
-    [
-     "idle",
-     "Approved 0.140.0",
-     "2026-12-28T22:36:17Z"
     ]
    ]
   },
