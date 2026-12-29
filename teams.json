@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:09:56Z",
+ "updated": "2026-12-29T03:10:16Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Trying 0.145.0 on Windows before it goes out",
-   "updated": "2026-12-29T02:51:50Z",
-   "next": "Sending it out when Testing says yes",
-   "version": "0.145.0",
+   "status": "idle",
+   "doing": "0.145.0 is out",
+   "updated": "2026-12-29T03:10:15Z",
    "log": [
+    [
+     "working",
+     "Trying 0.145.0 on Windows before it goes out",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "idle",
      "0.144.0 is out",
@@ -55,11 +58,6 @@
      "working",
      "Adding the new animations to the next version",
      "2026-12-28T23:55:23Z"
-    ],
-    [
-     "idle",
-     "0.142.0 is out",
-     "2026-12-28T23:55:19Z"
     ]
    ]
   },
