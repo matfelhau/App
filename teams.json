@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T02:11:11Z",
+ "updated": "2026-12-29T02:11:49Z",
  "teams": [
   {
    "id": "development",
@@ -425,11 +425,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Fixing a wrong release date in Up next",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Handing it over to testing",
+   "status": "waiting",
+   "doing": "Fable's date and a Stats button in Library are with Test",
+   "updated": "2026-12-29T02:11:48Z",
    "log": [
+    [
+     "working",
+     "Fixing a wrong release date in Up next",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "idle",
      "Torn and the artist library are in the next version",
@@ -474,11 +478,6 @@
      "waiting",
      "Fixed a freeze and built the sliding side panel, waiting for testing",
      "2026-12-28T21:11:13Z"
-    ],
-    [
-     "working",
-     "Making the side panel in Library slide in smoothly",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   },
