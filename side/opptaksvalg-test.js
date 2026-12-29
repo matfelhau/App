@@ -12,7 +12,7 @@ const lag=new Function('store',`
   ${del(les('programmer'),'function settType','function nyType')}
   ${del(les('pcliste'),'function pcNavnSett','// Blyanten')}
   ${del(klipp,'const OQSEK=','const oqIgjen=')}
-  ${del(klipp,'function oqDel(','/* Der kameraet')}
+  ${del(klipp,'// topp er de to bryterne','/* Der kameraet')}
   ${del(klipp,"document.addEventListener('change',e=>","const oqGjor=")}
   ${motor.split('\n').find(l=>l.startsWith('const NEI='))}
   ${del(motor,'  // ute er navn','let rekke=')}

@@ -12,7 +12,7 @@ function menyDelt(V,x){
   const u=t=>U.filter(v=>v[1]===t),fest=rest.filter(v=>['Unpin','Pin it first in Library'].includes(v[1])),ferdig=rest.filter(v=>v[1]==='Mark as finished'),K={spill,fest,ferdig,plan:u('Plan'),aapne:u('Open'),steam:u('On Steam'),bilde:bild,skjul:bort},d=bmSett(),mine=d.r.filter(k=>!d.b.includes(k)).flatMap(k=>K[k]);
   const L=[...rest.filter(v=>!fest.includes(v)&&!ferdig.includes(v)),...mine];
   // Er alt tatt bort, går den eneste raden til Settings, så menyen aldri er tom.
-  return L.length||B.length?[...L,...(L.length&&B.length?[null]:[]),...B]:[['settings','Choose what is here',()=>{velgDel('Pages');location.hash='innstillinger'}]];
+  return L.length||B.length?[...L,...(L.length&&B.length?[null]:[]),...B]:[['settings','Choose what is here',()=>{velgDel('Games');location.hash='innstillinger'}]];
 }
 const bmSjekk=x=>{if(demo)return say('In the app on your PC, Steam would check the files now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://validate/'+x.v.id]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)));say(`Steam is checking the files for ${visX(x)}. You can follow it in Steam.`)};
 // Undermenyen ligger inni raden sin meny, så et trykk i den aldri lukker den store først.

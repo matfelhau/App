@@ -69,7 +69,7 @@ let taSpurt=0;
 function taInnst(row){
   if(Date.now()-taSpurt>5e3){taSpurt=Date.now();const før=JSON.stringify(taSt);taStatus().then(()=>{if(før!==JSON.stringify(taSt)&&page==='innstillinger')soft()})}
   return row('Speak your messages',`<span id="tast">${taLinje()}</span>`,taSt?.st==='klar'?`<button class="bt" data-do="taleslett" aria-label="Remove the ${taNavn(taSt.v)} speech model">Remove</button>`:taSt?.st==='mangler'&&!taHenter()?'<button class="bt" data-do="talevindu">Download</button>':'')
-    +row('Speech model','',taSt?`<div class="ss" role="group" aria-label="Speech model">${TAM.map(([v,n])=>`<button data-do="talevelg" data-id="${v}" aria-pressed="${v===taSt.v}">${n}, ${taStr(v)}</button>`).join('')}</div>`:'');
+    +(taSt?.st!=='klar'?'':row('Speech model','',taSt?`<div class="ss" role="group" aria-label="Speech model">${TAM.map(([v,n])=>`<button data-do="talevelg" data-id="${v}" aria-pressed="${v===taSt.v}">${n}, ${taStr(v)}</button>`).join('')}</div>`:''));
 }
 // Er modellen hentet, byttes det med en gang. Ellers kommer vinduet med størrelsen først.
 async function taVelg(v){await taStatus();if(taSt.M[v].st!=='klar')return taHentVindu(v);try{taSt=JSON.parse(await desk.fs.writeFile('talevelg:',v))}catch{}draw()}
