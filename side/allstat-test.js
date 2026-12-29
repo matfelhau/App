@@ -14,6 +14,12 @@ const FYLL="(()=>{const sv='<svg viewBox=\\"0 0 9 9\\"><rect width=\\"9\\" heigh
 b=await chromium.launch();const rent=p=>p.locator('#view').innerText().then(t=>t.replace(/\\s+/g,' ')),bilde=async(p,n)=>{if(process.argv[2])await p.screenshot({path:process.argv[2]+'/allstat-'+n+'.png'})};
 const taster=async(p,s,t)=>{await p.fill('#alsok',t);await p.vent(s||50)};
 await Promise.all([
+async()=>{ // Et filter i listen skal ikke skjule det du velger i søket øverst
+  const p=await apne(data(),{hash:'stats/music'});await p.e(FYLL);await p.vent(200);await p.locator('[data-alsg=song] button',{hasText:'Show all'}).click();await p.vent(200);await p.fill('#alsf-song','Tune <1>');await p.vent(200);const n=await p.locator('[data-alsg=song] [data-alsn]').count();
+  await p.fill('#alsok','Tune <25>');await p.vent(300);await p.keyboard.press('Enter');await p.vent(500);ok('raden du valgte i søket, vises selv om listen var filtrert',n===1&&await p.locator('[data-alsn="Tune <25>"]').count()===1&&!await p.inputValue('#alsf-song'),[n,await p.inputValue('#alsf-song').catch(()=>'')]);await p.context().close()},
+async()=>{ // Music i menyen følger musikken, også når du ikke er på Stats
+  const p=await apne(data(),{hash:'oversikt'}),har=()=>p.e("alsSider().includes('music')&&undSok().some(x=>x[0]==='Music'&&x[2]==='Stats')");await p.e("store.lytt=[];store.sanger=[];location.hash='stats';0");await p.vent(300);await p.e("location.hash='innstillinger';0");await p.vent(300);const a=await har();
+  await p.e("lySett({s:'spiller',t:'Northern Drive',a:'Velvet Harbour',p:0,d:200,nr:1},Date.now()-24e4);lySett({s:'spiller',t:'Northern Drive',a:'Velvet Harbour',p:120,d:200,nr:1},Date.now()-12e4);0");const b=await har();await p.e("LYDO.lyslett();0");const c=await har();ok('Music kommer og går i menyen',!a&&b&&!c,[a,b,c]);await p.context().close()},
 async()=>{ // Med ekte tall for Games
   const p=await apne(data(),{hash:'stats'});await p.e('VIST.clear();draw();0');const F=await p.e("({t:dur(alsForside('games').v),n:document.querySelectorAll('.alst a').length})");ok('oversikten viser Games',await p.locator('.als-games .alsn').count()===1&&F.n>0,F);ok('bildene av spillene kan fylles inn',await p.e("alsForside('games').topp.every(x=>VIST.has(medNavn(x.n).id))"));await bilde(p,'alle');
   await p.locator('.als-games .alsh').click();await p.vent(200);ok('overskriften går til området',await p.e('location.hash')==='#stats/games'&&await p.locator('#nav button[aria-current=page]').innerText()==='Games');
