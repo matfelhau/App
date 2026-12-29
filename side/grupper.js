@@ -12,7 +12,7 @@ function renskSnar(s){
   s.links=[...fest,...inni];if(s.grp)s.grp=grp;if(s.medspill)s.medspill=med;
 }
 // Sidene i MAYA som kan ligge blant snarveiene, som u:'side:okter'.
-const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Your hunt','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:erSpill(l)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
+const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Frames','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:erSpill(l)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
 // Det Open åpner. Et spill startes bare med Play.
 const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!erSpill(l)),settSpill=g=>store.links.find(l=>l.g===g&&erSpill(l));
 /* ---------- Å åpne et sett ---------- */
