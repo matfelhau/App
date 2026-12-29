@@ -1,9 +1,12 @@
 [
  {
   "v": "0.149.0",
-  "d": "2026-12-29T04:30Z",
-  "n": [],
+  "d": "2026-12-29T04:36Z",
+  "n": [
+   "Search shows a picture of the artist"
+  ],
   "r": [
+   "The artist card only shows when you point at the artist’s name, not at the song",
    "The page no longer jumps to the left when you close a menu"
   ]
  },
