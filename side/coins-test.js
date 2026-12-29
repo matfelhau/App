@@ -1,5 +1,5 @@
 // Game Market: Your coins, med andelene, hele børsen, kampen mot MAYA, nivåene og fondene. Kjør etter build.py: node side/coins-test.js
-const KATALOG=require('fs').readFileSync(__dirname+'/katalog.js','utf8');
+globalThis.KATALOG=require('fs').readFileSync(__dirname+'/katalog.js','utf8');
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/utfalle-test.js','utf8'),i=felles.indexOf("\nawait Promise.all(["),nyere=fs.readFileSync(__dirname+'/nyere-test.js','utf8'),j=nyere.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const hjelp=felles.slice(felles.indexOf('+`\n')+3,i).replace(/\\\\/g,'\\');
 const kode=nyere.slice(0,j).replace('(async()=>{const b','const b').replace('w=1400,egen=0)','w=1400,egen=0,nu=NU,fane="",ls={})').replace('{time:NU}','{time:nu}').replace('await p.addInitScript(','await p.addInitScript(([f,l])=>{if(f&&!localStorage.getItem("altmulig-fane"))localStorage.setItem("altmulig-fane",f);for(const k in l)if(!localStorage.getItem(k))localStorage.setItem(k,l[k])},[fane,ls]);await p.addInitScript(')+hjelp+`
