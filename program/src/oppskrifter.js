@@ -43,9 +43,9 @@ module.exports=({battlepass})=>{
   const SPILL=[
     {re:/genshin/i,navn:'Genshin Impact',les:[{felt:'energi',min:8,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(200)},{...passet,ro:[180,218,1340,44],naer:bpNaer,finn:pass('Genshin Impact')},{felt:'ukesboss',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:ukesboss},{felt:'daglig',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:daglig},{felt:'eksp',ved:['energi',/expedition\s*limit/i],utsnitt:[0,0,1920,HEL],lang:1920,finn:ekspedisjon}]},
     {re:/star ?rail/i,navn:'Honkai: Star Rail',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(300,true)},{...passet,finn:pass('Honkai: Star Rail')},{felt:'daglig',fullt:true,...lister,finn:trening},{felt:'kort',utsnitt:[0,0,1920,BAND],lang:1920,stille:true,ro:[700,40,520,130],finn:maanedskort},{felt:'hall',...lister,finn:runde('Forgotten Hall',36)},{felt:'fiksjon',...lister,finn:runde('Pure Fiction',12)},{felt:'skygge',...lister,finn:runde('Apocalyptic Shadow',12)}]},
-    {re:/neverness\s*to\s*everness/i,navn:'Neverness to Everness',tysk:true,les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:pixels},{felt:'daglig',fullt:true,tysk:true,fra:'sider'},{felt:'pass',fra:'sider'}]}];
-  // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness følger klokken i Europa: 05 lokal tid, så 04 UTC om vinteren og 03 UTC om sommeren.
-  const sisteSon=(aar,m)=>{const d=new Date(Date.UTC(aar,m+1,0,1));return+d-d.getUTCDay()*864e5},nyDag=(o,t)=>{if(!o.tysk)return 108e5;const y=new Date(t).getUTCFullYear();return t>=sisteSon(y,2)&&t<sisteSon(y,9)?108e5:144e5};
+    {re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:pixels},{felt:'daglig',fullt:true,ny:144e5,fra:'sider'},{felt:'pass',fra:'sider'}]}];
+  // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness: 05 på den samme serverklokken, 04 UTC hele året.
+  const nyDag=o=>o.ny||108e5;
   const finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Utsnittet i bildets egne piksler. h er høyden på hele spillbildet, også når bare det øverste er hentet.
   const plass=(o,w,h)=>{const s=Math.min(w/1920,h/1080),[x,y,b,hh]=o.utsnitt,full=b>=1920;return full?[0,0,w,Math.round(hh*s)]:[Math.round(o.hoyre?w-(1920-x)*s:x*s),Math.round(y*s),Math.round(b*s),Math.round(hh*s)]};
@@ -57,7 +57,7 @@ module.exports=({battlepass})=>{
   function samle(R,les){
     const ut=[];
     for(const o of les){let F=null,sist=null;const lukk=()=>{if(!F)return;F.sikker=F.n>1&&F.ok&&mulig(o,sist,F);if(F.sikker)sist=F;ut.push(F);F=null};
-      for(const r of R.filter(r=>r.felt===o.felt).sort((a,b)=>a.t-b.t)){if(F&&(F.v!==r.v||F.tak!==r.tak||F.hentet!==r.hentet||F.poeng!==r.poeng||r.t-F.til>30))lukk();if(!F)F={...r,til:r.t,n:0,ok:true};F.til=r.t;F.n+=r.n||1;F.ok&&=!!r.ok;if(r.res!==undefined)F.res=r.res;if(r.igjenMin!==undefined&&(o.felt==='eksp'||o.felt in RUNDER))F.igjenMin=Math.min(F.igjenMin??1e9,r.igjenMin);if(r.ferdig)F.ferdig=Math.max(F.ferdig||0,r.ferdig)}lukk()}
+      for(const r of R.filter(r=>r.felt===o.felt).sort((a,b)=>a.t-b.t)){if(F&&(F.v!==r.v||F.tak!==r.tak||F.hentet!==r.hentet||F.poeng!==r.poeng||r.t-F.til>30))lukk();if(!F)F={...r,til:r.t,n:0,ok:true};F.til=r.t;F.n+=r.n||1;F.ok&&=!!r.ok;if(r.alt!==undefined)F.alt=r.alt;if(r.res!==undefined)F.res=r.res;if(r.igjenMin!==undefined&&(o.felt==='eksp'||o.felt in RUNDER))F.igjenMin=Math.min(F.igjenMin??1e9,r.igjenMin);if(r.ferdig)F.ferdig=Math.max(F.ferdig||0,r.ferdig)}lukk()}
     return ut.sort((a,b)=>a.t-b.t).map(({t,til,felt,v,tak,n,sikker,res,poeng,avPoeng,igjenMin,hentet,ferdig})=>({t:Math.round(t),til:Math.round(til),felt,v,tak,n,sikker,...(res===undefined?{}:{res}),...(poeng===undefined?{}:{poeng,avPoeng}),...(igjenMin===undefined?{}:{igjenMin}),...(hentet?{hentet}:{}),...(ferdig?{ferdig}:{})}))}
   // Mellom to lesinger øker energien med tiden. Alt den brukes på, og alt som fyller den, går opp i ti. Reserven i Star Rail kan hentes ut i alle mengder, så der må det holde at tallet ikke er for høyt uten grunn.
   function mulig(o,f,F){

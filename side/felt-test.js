@@ -27,6 +27,10 @@ async function test(){
   // Belastningen gjennom dagen: en skadd bolk hentes fra kopien, resten står
   const K2=ny();K2.days[k].yt={120:[20,14,46,50],121:[20,15,-1,51]};const z=structuredClone(K2);z.days[k].yt={120:[20,140,46,50],121:[20,15,-1,51],122:[3,9,8,7],999:[1,1,1,1]};await rett(z,K2);
   a.deepEqual(z.days[k].yt,{120:[20,14,46,50],121:[20,15,-1,51],122:[3,9,8,7]});const u=structuredClone(K2);delete u.days[k].yt;await rett(u,K2,false);a.equal(u.days[k].yt,undefined);
+  const K3=structuredClone(K2);K3.days[k].yt[120].push(6);await rett(structuredClone(K3),K3,false);
+  for(const v of [[20,14,46,50,21],[20,14,46,50,0],[20,14,-1,50,2],[20,14,46,50,2.5]]){
+    const d=structuredClone(K3);d.days[k].yt[120]=v;await rett(d,K3);a.deepEqual(d.days[k].yt,K3.days[k].yt)
+  }
   console.log('OK: skadde felt, flytting, tvetydige treff, nyere rader og sletting');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});
@@ -132,6 +136,17 @@ globalThis.feltStart=async(d,K)=>{
       if(!lik(b,frisk)||!lik(s,{days:{},[k]:ventet,prøve:7}))F.push([k,'rad',s[k],b[k]])
     };
     // Én skadet verdi skal ikke sette resten av et endret kort eller en lenke tilbake.
+    // Rader inne i et kart. Prisene og rundene finnes bare her og i kopien.
+    const spill={s:'777',n:'Example',e:1,p:19900,f:29900,til:0,u:150,h:[['2026-12-01',29900],['2026-12-20',19900]]},annet={s:'778',n:'Other',w:1,p:900,f:900,til:0,h:[['2026-12-01',900]]},O=(...l)=>({t:5,l});
+    for(const x of [null,'?',{...spill,s:null},{...spill,n:7},{...spill,h:null},{...spill,h:[spill.h[0],['2026-12-20','?']]},{...spill,p:'?'},{...spill,u:-4}])await radprøve('onsker',O(spill,annet),O(x,annet),O(spill,annet));
+    const nyPris=['2026-12-24',9900],inni=async(k,v,d,ventet)=>{const [s]=await feltStart({days:{},[k]:d},{days:{},[k]:v});if(!lik(s[k],ventet))F.push([k,'inni',s[k]])};
+    await inni('onsker',O(spill),O({...spill,u:99,h:[...spill.h,nyPris,null]}),O({...spill,u:99,h:[...spill.h,nyPris]}));
+    await inni('onsker',O(spill),{t:5,l:'?'},O(spill));await inni('onsker',O(spill,annet),O(null,null),O(null,null));
+    const runde=[1766000000000,1766000900000,[['A',12],['B',-1]]],R2=[1766100000000,1766100900000,[['B',8]]],H=(...h)=>({h});
+    for(const x of [null,[...runde.slice(0,2),null],[runde[0],'?',runde[2]],[runde[0],runde[1],[['A','?']]]])await inni('dagrunde',H(runde,R2),H(x,R2),H(runde,R2));
+    const ev={i:'gi:b:test:1',k:'gi',y:'b',n:'Test',a:'2027-01-05T06:008',b:'',u:'1'},E=(...l)=>({t:{gi:1},l,f:{'gi:b:test:1':'a'}});await inni('evdato',E(ev),E({...ev,a:null}),E(ev));
+    // Noe du har tatt bort selv, kommer ikke tilbake, og en hel liste melder ingenting.
+    {const [s,b,f,m]=await feltStart({days:{},onsker:O(annet)},{days:{},onsker:O(spill,annet)});if(!lik(s.onsker,O(annet))||!lik(b.onsker,O(annet))||f||m)F.push(['onsker','tatt bort',f,m])}
     const kort={id:'k1',n:'A',d:'2026-11-02',k:6,m:40},endret={...kort,k:9,m:80};
     for(const f of ['d','n','k','m']){
       const ny={...endret,[f]:kort[f]};
@@ -200,7 +215,7 @@ globalThis.feltStart=async(d,K)=>{
     const t=Date.parse('2026-10-25T23:15:00+01:00');
     const høst={til:'2026-11-01',d:{'2026-10-25':{ak:{[id]:['x','Test',t,t+900000]},akt:{[id]:[87300,88200]},ax:{[id]:[1,2,3,4,5,6]}}}};
     await helHistorikk(høst);
-    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
+    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},yt:{120:[20,14,46,50]},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
     for(const f of Object.keys(måling)){
       const hel={days:{[dag]:måling}};
       for(const feil of ['type','rad','mangler']){

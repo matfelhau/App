@@ -93,13 +93,17 @@ module.exports=()=>{
       if(h&&t&&f&&navn(f[1]))ut.push({type:'banner',k:navn(h.t),d:{hvem:navn(f[1]),igjenMin:t}});if(v&&v[0]<=90)ut.push({type:'garanti',k:'Limited Board',d:{v:v[0],tak:90}});
       const N=L.filter(x=>x.y<70&&x.x>1100&&x.x<1780&&/^\d[\d,]*$/.test(x.t)).map(x=>({v:tall(x.t),h:x.x+x.b})),a=en1(N.filter(x=>x.h>1525&&x.h<1560)),d=en1(N.filter(x=>x.h>1360&&x.h<1395));if(a&&a.v!==null)ut.push({type:'valuta',k:'Annulith',d:{v:a.v}});if(d&&d.v!==null)ut.push({type:'valuta',k:'Solid Dice',d:{v:d.v}});return ut},
     // Listen over kast: hva du fikk, og når. En rad er med bare når både navnet og tiden er lest.
-    function kast(L){if(!har(L,/^\W*dice\s*roll\s*records\W*$/i)||!har(L,/^\W*acquisition\s*time\W*$/i))return[];const M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],ut=[];
-      for(const x of L){const m=/^\W*([a-z]{3})\w*\.?\s*(\d{1,2}),\s*(\d{4})\s*(\d\d:\d\d:\d\d)\W*$/i.exec(x.t),i=m?M.indexOf(m[1].toLowerCase()):-1;if(i<0||+m[2]>31)continue;const n=en1(L.filter(y=>y.x<1000&&y.x+y.b/2>650&&Math.abs(midt(y)-midt(x))<14).map(y=>/^\W*(character|arc)\s*[-–—]\s*(.+)$/i.exec(y.t)).filter(Boolean)),k=n&&navn(n[2]);if(!k)continue;const dag=`${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`;ut.push({type:'kast',k,d:{slag:n[1].toLowerCase()==='arc'?'arc':'karakter',dag,kl:m[4]}});if(/^c/i.test(n[1]))ut.push({type:'eier',k,d:{}})}return ut},
+    function kast(L){if(!har(L,/^\W*dice\s*roll\s*records\W*$/i)||!har(L,/^\W*acquisition\s*time\W*$/i))return[];const M=['january','february','march','april','may','june','july','august','september','october','november','december'],ut=[];
+      for(const x of L){
+        const m=/^\W*([a-z]{3,})\.?\s*(\d{1,2}),\s*(\d{4})\s*((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)\W*$/i.exec(x.t);if(!m)continue;
+        const måned=m[1].toLowerCase(),i=M.findIndex(n=>måned===n||måned===n.slice(0,3)||måned==='sept'&&n==='september');
+        if(i<0||!+m[3]||+m[2]<1||+m[2]>new Date(Date.UTC(+m[3],i+1,0)).getUTCDate())continue;
+        const n=en1(L.filter(y=>y.x<1000&&y.x+y.b/2>650&&Math.abs(midt(y)-midt(x))<14).map(y=>/^\W*(character|arc)\s*[-–—]\s*(.+)$/i.exec(y.t)).filter(Boolean)),k=n&&navn(n[2]);if(!k)continue;const dag=`${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`;ut.push({type:'kast',k,d:{slag:n[1].toLowerCase()==='arc'?'arc':'karakter',dag,kl:m[4]}});if(/^c/i.test(n[1]))ut.push({type:'eier',k,d:{}})}return ut},
     function rang(L){const ut=[];for(const[re,k,tak]of[[/^\W*hunter\s*level\W*(\d{1,3})?\W*$/i,'Hunter Level',100],[/^\W*appraisal\s*level\W*(\d{1,2})\W*$/i,'Appraisal Level',20]]){const T=L.map(x=>({x,m:re.exec(x.t)})).filter(o=>o.m);if(T.length!==1)continue;const o=T[0],v=o.m[1]?+o.m[1]:(x=>x&&tall(x.t))(ved(L,o.x,60));if(v>0&&v<=tak)ut.push({type:'rang',k,d:{v}})}return ut},
     // Kartet: hvor mye av området som er utforsket. Navnet på området står rett over.
     function kart(L){const x=en1(L.map(x=>({x,m:/^\W*footprint\s*points\s*(\d{1,3})\s*%\W*$/i.exec(x.t)})).filter(o=>o.m&&o.x.y<140&&+o.m[1]<=100)),n=x&&en1(L.filter(y=>y!==x.x&&y.x<400&&y.y<x.x.y&&x.x.y-y.y<45&&navn(y.t).length>3));return n?[{type:'utforsk',k:navn(n.t),d:{pst:+x.m[1]}}]:[]}
   ];
-  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness/i,navn:'Neverness to Everness',les:nte}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
+  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Alt ett bilde sier. En oppskrift som feiler, skal ikke ta med seg de andre.
   const bilde=(S,L)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G))}catch{}return ut};
   // Bildene samles til funn. Det samme på rad er ett funn. Det er sikkert når det sto likt i minst to bilder, eller når det er en setning spillet bare viser et øyeblikk (ett).
@@ -113,7 +117,13 @@ module.exports=()=>{
     const N=(g,n)=>{let ut=n,c=M[g].get(n)*3;for(const[m,k]of M[g])if(m!==n&&k>=c&&en(m,n)){ut=m;c=k+1}return ut};
     return R.map(r=>({t:r.t,e:r.e.map(x=>x.type==='lag'?{...x,d:{navn:x.d.navn.map(n=>N('folk',n))}}:FOLK.test(x.type)?{...x,k:N('folk',x.k)}:x.type==='utforsk'?{...x,k:N('utforsk',x.k)}:x)}))};
   function samle(R0){
-    R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;for(const{t,e}of R)for(const x of e){const n=x.type+'|'+x.k,s=JSON.stringify(x.d),f=siste.get(n);if(f&&f.s===s&&t-f.til<=(x.ett?20:120)){f.n++;f.til=t}else{const y={t,til:t,type:x.type,k:x.k,d:x.d,n:1,s,ett:x.ett};F.push(y);siste.set(n,y)}}
+    R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;
+    // Samme figur kan stå på flere rader i bildet. Hvert kast har sin egen tid.
+    for(const{t,e}of R)for(const x of e){
+      const s=JSON.stringify(x.d),n=x.type+'|'+x.k+(x.type==='kast'?'|'+s:''),f=siste.get(n);
+      if(f&&f.s===s&&t-f.til<=(x.ett?20:120)){if(t!==f.til)f.n++;f.til=t}
+      else{const y={t,til:t,type:x.type,k:x.k,d:x.d,n:1,s,ett:x.ett};F.push(y);siste.set(n,y)}
+    }
     return[...F.map(({s,ett,...f})=>({...f,sikker:f.n>1||!!ett})),...ting(R0)].sort((a,b)=>a.t-b.t)}
   // Er dagens oppdrag gjort? 4 av 4 er gjort, og er belønningen hentet hos Katheryne også, er dagen ferdig.
   const daglig=o=>{const spill=finnSpill(o.n)?.navn,S=o.e.filter(e=>e.sikker);
