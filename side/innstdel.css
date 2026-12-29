@@ -21,7 +21,8 @@
 @media(max-width:760px){#main:has(>#view>.ids)>#head{display:flex}.idh,.idv>.idn{display:none}.idsm{display:block;padding:0 22px 18px}.ids .set{padding:18px 22px 22px}}
 @media(max-width:600px){.ids .set{padding-inline:14px}.idsm{padding-inline:14px}.vab span{width:58px}.vav{gap:6px}.vav>span{width:52px}.ids .dmg{grid-template-columns:minmax(0,1fr)}}
 .ids .brt,.ids .brt>div{border-left:0;margin-left:0;padding-left:0}@media(max-width:600px){.ids .tmv3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.ids .tmv3 i{width:100%;height:52px}}
-@media(min-width:601px){.ids .row>.ctl{flex-wrap:nowrap}}
+/* Med tre knapper må den siste få gå ned på neste linje. */
+@media(min-width:601px){.ids .row>.ctl:not(:has(>.bt:nth-child(3))){flex-wrap:nowrap}}
 /* Halvveis: på for noen av varslene i raden. */
 .sw.swn{background:color-mix(in srgb,var(--d-valgt) 45%,light-dark(#d3d3d9,#4a4a52))}.sw.swn::after{translate:8px}
 .idl button:focus-visible{outline-offset:-2px}
