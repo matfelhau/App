@@ -13,8 +13,9 @@ const bilKlar=(async()=>{
 function bilGjem(k,u){if(!own||demo||!BILSLAG.test(k)||u.length>BILSTOR)return;bilNy.set(k,u);if(!bilT)bilT=setTimeout(bilSkriv,4e3)}
 async function bilSkriv(){
   bilT=0;const N=bilNy;bilNy=new Map;try{const d=await bilAapne(),t=d.transaction('b','readwrite').objectStore('b'),nå=Date.now();for(const[k,u]of N)t.put({k,u,t:nå});localStorage.setItem(BILN,'1');
-    // Er det blitt mye, ryker det som er brukt for lengst siden.
-    const L=(await bilSpor(t.getAll())).sort((a,b)=>b.t-a.t);let sum=0;L.forEach((r,i)=>{sum+=r.u.length;if(i>=BILMAKS||sum>BILSUM)t.delete(r.k)})}catch{}
+    // Er det blitt mye, ryker det som er brukt for lengst siden, men aldri bildene av spill du følger eller har i køen. Er et spill tatt ut derfra, ryker bildet, om det ikke er vist i denne økten.
+    const F=bilFast(),L=(await bilSpor(t.getAll())).sort((a,b)=>F.has(b.k)-F.has(a.k)||b.t-a.t);let sum=0;L.forEach((r,i)=>{sum+=r.u.length;if(i>=BILMAKS||sum>BILSUM||r.k.startsWith('vare:')&&!F.has(r.k)&&!BIL.has(r.k))t.delete(r.k)})}catch{}
 }
+const bilFast=()=>new Set([...(store.slipp||[]),...Object.values(store.koi||{})].filter(x=>x?.s).map(x=>'vare:'+x.s));
 // Bildet fra sist, til det er lest på nytt. Hvert bilde merkes som brukt én gang i hver økt.
 function bilFra(k){const i=BILI.get(k);if(i&&!bilBrukt.has(k)){bilBrukt.add(k);bilGjem(k,i.src)}return i||null}

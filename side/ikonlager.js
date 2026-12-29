@@ -34,17 +34,20 @@ async function ikLiten(u){
 }
 const ikFil=async(n,p)=>{const stor=await desk.fs.readFile('storikon:'+p,'utf8').catch(()=>'');if(stor){const u=await ikLiten(has(HOYONAVN,n)?await hoyoKutt(stor):stor);if(u)return u}const u=await desk.fs.readFile('ikon:'+p,'utf8');return has(HOYONAVN,n)?hoyoKutt(u):u};
 // Det du har brukt de siste ukene, gjøres klart i ro etter oppstart, så ikonene er der før du åpner siden.
-let ikKlart=false,ikKø=null;
+let ikKlart=false,ikKø=null,ikFølg=[];
 function ikForvarm(){
   if(ikKlart||!own||demo||!loaded||playing())return;ikKlart=true;
   if(!ikKø){
     const N=new Set(samling().slice(0,40).map(x=>x.n));for(let k=0;k<30&&N.size<80;k++)for(const n of Object.keys(store.days[key(dayAt(k))]?.a||{}))if(catOf(n)!==HIDE)N.add(n);
     ikKø=[...N].slice(0,80);
+    // Spill du følger, vises på Coming up og Up next. Bildene hentes nå, så de er der når du åpner sidene.
+    ikFølg=[...(store.slipp||[])];
   }
   function neste(){
     if(playing()){ikKlart=false;return}
+    for(const x of ikFølg.splice(0,4))spillBilde(slippSpill(x));
     for(const n of ikKø.splice(0,4)){ico(n);if(catOf(n)==='Spill'){motiv(n);spillBilde(medNavn(n))}}
-    if(ikKø.length)setTimeout(neste,250);
+    if(ikKø.length||ikFølg.length)setTimeout(neste,250);
   }
   setTimeout(neste,1500);
 }
