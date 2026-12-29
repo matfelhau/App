@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T23:08:46Z",
+ "updated": "2026-12-29T23:19:22Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Nyttår er klart hos Test. Sjekker tallene for AI og PC-en i dag",
-   "updated": "2026-12-29T23:08:45Z",
+   "status": "waiting",
+   "doing": "Nyttår, musikklinjen og tallene på Overview er klare, venter på Test",
+   "updated": "2026-12-29T23:19:21Z",
    "log": [
+    [
+     "working",
+     "Nyttår er klart hos Test. Sjekker tallene for AI og PC-en i dag",
+     "2026-12-29T23:08:45Z"
+    ],
     [
      "waiting",
      "The music line now works while you play, waiting for the next version",
@@ -112,11 +117,6 @@
      "working",
      "Testing the new Home menu, Shortcuts, bottom bar and Settings",
      "2026-12-29T16:51:33Z"
-    ],
-    [
-     "working",
-     "Building the new menu on Home, Shortcuts, the bottom bar and nine milestones",
-     "2026-12-29T15:51:17Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
