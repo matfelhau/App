@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T17:45:17Z",
+ "updated": "2026-12-29T17:46:49Z",
  "teams": [
   {
    "id": "development",
@@ -542,10 +542,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Cards and Frames are with Test, starting search in AI chats",
-   "updated": "2026-12-29T17:14:43Z",
+   "status": "waiting",
+   "doing": "Search in AI chats is with Test",
+   "updated": "2026-12-29T17:46:48Z",
    "log": [
+    [
+     "working",
+     "Cards and Frames are with Test, starting search in AI chats",
+     "2026-12-29T17:14:43Z"
+    ],
     [
      "working",
      "Running the last tests on the new Cards and Frames pages",
@@ -590,11 +595,6 @@
      "waiting",
      "The Call Maya button is in 0.145.0",
      "2026-12-29T02:51:50Z"
-    ],
-    [
-     "waiting",
-     "A Call Maya button and a calmer Now page, ready for testing",
-     "2026-12-29T02:00:40Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
