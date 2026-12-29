@@ -17,7 +17,7 @@ function auDag(d){
     if(t)ut.akt[m]=ut.akt[m]?loggSlaaI([...ut.akt[m],...t],1):t;
     if(x){const y=ut.ax[m]||[0,0,0,0,0,0];ut.ax[m]=[y[0]+x[0],y[1]+x[1],y[2]+x[2],y[3]+x[3]+(m===id?0:1),y[4]+x[4]+Math.round(aiMin(t||[])*60),y[5]+x[5]]}
     // Meldinger, turer og avbrutte svar er dine, ikke hjelperens.
-    if(j){const y=ut.aj[m]||[[0,0,0,0,0,0,0,0],{},{}],pl=(A,B)=>{const o={...A};for(const k in B)o[k]=Array.isArray(B[k])?B[k].map((v,i)=>v+(o[k]?.[i]||0)):B[k]+(o[k]||0);return o};ut.aj[m]=[y[0].map((v,i)=>[0,4,5].includes(i)?v:v+j[0][i]),pl(y[1],j[1]),pl(y[2],j[2])]}
+    if(j){const y=ut.aj[m]||[[0,0,0,0,0,0,0,0],{},{}],pl=(A,B)=>{const o={...A};for(const k in B)o[k]=Array.isArray(B[k])?B[k].map((v,i)=>v+(o[k]?.[i]||0)):B[k]+(o[k]||0);return o};ut.aj[m]=[y[0].map((v,i)=>[0,4,5].includes(i)?v:v+j[0][i]),pl(y[1],j[1]),pl(y[2],j[2]),...(y[3]||j[3]?[Array.from({length:7},(_,i)=>(y[3]?.[i]||0)+(i===1||i>4?j[3]?.[i]||0:0))]:[])]}
   }
   return ut;
 }

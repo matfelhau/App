@@ -1,6 +1,6 @@
 // Undersidene i sidemenyen: pilene, hva som er merket, hva som huskes, rullingen, og at fanene øverst er borte. Alt er eksempeldata. Kjør etter build.py: node side/undermeny-test.js
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright');let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.stringify(x).slice(0,600))},errs=[];
-const SIDER={spill:5,okter:6,samlekort:6,challenges:5,'pc-tid':3,stats:4};
+const SIDER={spill:5,okter:6,samlekort:6,challenges:5,'pc-tid':3,stats:4,to:3};
 (async()=>{const b=await chromium.launch();
 const apne=async(w,h=900,rolig=true,ctx=null,hash='')=>{const c=ctx||await b.newContext({viewport:{width:w,height:h},reducedMotion:rolig?'reduce':'no-preference',timezoneId:'Europe/Oslo'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+__dirname+'/index.html'+hash);await p.waitForTimeout(500);
   p.vent=(t=120)=>p.waitForTimeout(t);p.til=async s=>{await p.evaluate(s=>location.hash=s,s);await p.vent()};p.trykk=async s=>{await p.locator(s).click();await p.vent()};
@@ -10,12 +10,12 @@ await Promise.all([
 async()=>{ // Hver underside: nettopp én linje er merket, navnet står øverst, og ingen faner
   const p=await apne(1440);for(const[s,n]of Object.entries(SIDER)){await p.til(s);const L=await p.locator(`#nav .undl button[data-nk^="${s}/"]`).evaluateAll(E=>E.map(e=>[e.dataset.nk,e.querySelector('span').textContent]));ok(s+': har undersider',L.length>=n,L);
     for(const[k,t]of L){await p.locator(`#nav [data-nk="${k}"]`).click();await p.vent();const q=await p.stil();ok(`${k}: én linje er merket, og navnet står øverst`,lik(q.merket,[k])&&q.h1===t&&q.vei&&!q.faner,q);const ut=await p.evaluate(()=>[document.querySelector('#main'),document.querySelector('#srull')].map(e=>e.scrollWidth-e.clientWidth));ok(k+': ingenting er bredere enn plassen',ut[0]<=0&&ut[1]<=0,ut)}
-    const over=!['spill','okter'].includes(s),rad=`#nav a[data-nk="${s}"]`;let q=await p.stil(),før=q;const siste=L.at(-1)[0];
+    const over=!['spill','okter','to'].includes(s),rad=`#nav a[data-nk="${s}"]`;let q=await p.stil(),før=q;const siste=L.at(-1)[0];
     if(over){await p.trykk(rad);før=await p.stil();ok(s+': navnet åpner siden selv, også fra en underside',!før.vei&&før.h1!==q.h1&&før.apne.includes(s)&&lik(før.merket,[s]),før)}
     await p.trykk(rad);q=await p.stil();ok(s+': så folder navnet gruppen inn, og siden blir stående',!q.apne.includes(s)&&q.h1===før.h1&&q.hash===før.hash&&lik(q.merket,[s]),[før,q]);await p.trykk(rad);q=await p.stil();ok(s+': og ut igjen, på samme side',q.apne.includes(s)&&q.h1===før.h1&&lik(q.merket,før.merket),q);
-    await p.til({'pc-tid':'snarveier',stats:'to'}[s]||'gacha');await p.trykk(rad);q=await p.stil();ok(s+': fra en annen side åpner navnet siden, eller undersiden du sist var på',q.h1===før.h1&&lik(q.merket,[over?s:siste])&&q.apne.includes(s),q)}
+    await p.til({'pc-tid':'snarveier',stats:'to',to:'stats'}[s]||'gacha');await p.trykk(rad);q=await p.stil();ok(s+': fra en annen side åpner navnet siden, eller undersiden du sist var på',q.h1===før.h1&&lik(q.merket,[over?s:siste])&&q.apne.includes(s),q)}
   for(const[q,t,h]of[['habits','Habits','Sessions'],['through','Through the day','PC time'],['issues','Issues','AI']]){await p.fill('#q',q);await p.vent();const r=p.locator('#hits :is(a,button,[role=option])',{hasText:t}).filter({hasText:h}).first();ok('søket finner '+t,await r.count()===1,await p.textContent('#hits'));await r.click();await p.vent(300);ok('og går dit',(await p.stil()).h1===t,await p.stil())}
-  await p.til('to');ok('Compare beholder fanene',(await p.stil()).faner===1);await p.context().close()},
+  await p.til('to');ok('Compare har ingen faner øverst',(await p.stil()).faner===0);await p.context().close()},
 async()=>{ // Pilene
   const p=await apne(1440,900,false);await p.til('okter');let q=await p.stil();ok('siden du kommer til, er foldet ut',lik(q.apne,['okter'])&&lik(q.merket,['okter/']),q);
   await p.locator('[data-nk=pil-samlekort]').click();const under=await p.evaluate(()=>document.querySelector('[data-nk=pil-samlekort]').parentElement.querySelector('.undl').getAnimations().length);await p.vent(450);q=await p.stil();ok('pilen folder ut uten å bytte side, og flere er åpne',q.hash==='#okter'&&lik(q.apne,['okter','samlekort']),q);ok('den glir når du trykker',under>0,under);

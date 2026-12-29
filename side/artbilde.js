@@ -12,11 +12,14 @@ async function artLes(id,lager){
 // Til bildet er her, og når det ikke finnes, står coveret til albumet du har hørt mest på av dem. Uten album står lydbølgen.
 let artAlH=[];const artAlbum=k=>{const P=msAlle();if(artAlH[0]!==P){const M=new Map;for(const x of P)if(x.al){const r=M.get(x.ar)||M.set(x.ar,new Map).get(x.ar),l=likN(x.al),q=r.get(l)||r.set(l,{t:x.a+'\n'+x.al,m:0}).get(l);q.m+=x.m}artAlH=[P,new Map([...M].map(([k,r])=>[k,[...r.values()].sort((a,b)=>b.m-a.m)[0].t]))]}return artAlH[1].get(k)||''};
 const artBolge=(k,c='')=>msBolge(k,c).replace('<span ',`<span data-art="${esc(k)}" `);
+const artSett=(e,x)=>{const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.classList.remove('omsl');e.replaceChildren(i);delete e.dataset.art;delete e.dataset.omsl};
+// data-topp: et stort felt, der ditt eget banner går foran ditt eget bilde av artisten.
+const artEget=e=>{const k=e.dataset.art;return mbBilde((has(e.dataset,'topp')&&mbRad('t|'+k)?.f?'t|':'a|')+k)};
 function settArtister(){
   let nytt=false;
-  for(const e of document.querySelectorAll('[data-art]')){const eg=mbBilde('a|'+e.dataset.art);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!own||demo)continue;if(!ARTB.get(id)?.i&&!has(e.dataset,'cov')){e.dataset.cov='';const t=artAlbum(e.dataset.art);if(t){e.dataset.omsl=t;nytt=true}}if(!id)continue;
+  for(const e of document.querySelectorAll('[data-art]')){const eg=artEget(e);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!own||demo)continue;if(!ARTB.get(id)?.i&&!has(e.dataset,'cov')){e.dataset.cov='';const t=artAlbum(e.dataset.art);if(t){e.dataset.omsl=t;nytt=true}}if(!id)continue;
     if(!ARTB.has(id)){ARTB.set(id,null);artLes(id,true).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{});continue}
-    const x=ARTB.get(id);if(!x?.i)continue;const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.classList.remove('omsl');e.replaceChildren(i);delete e.dataset.art;delete e.dataset.omsl;if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
+    const x=ARTB.get(id);if(!x?.i)continue;artSett(e,x);if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
   if(nytt)settAlbum();arbPass();
 }
 // Først dem du ser på nå, så dem du har hørt mest på. Én om gangen, og aldri mens du spiller.

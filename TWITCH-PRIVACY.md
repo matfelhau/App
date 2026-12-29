@@ -11,6 +11,6 @@ MAYA can show when streamers you choose are live on Twitch. This is optional, an
 - When a stream started, and the notification about it, are deleted after 24 hours.
 - Titles, numbers, pictures and schedules are only kept in memory, and are gone when MAYA closes.
 
-**How to delete it.** Settings, Streamers, Disconnect. MAYA then asks Twitch to cancel the sign-in, and deletes it together with everything that came from Twitch. You can also remove MAYA on Twitch, under Settings, Connections.
+**How to delete it.** Settings, Connections, Disconnect. MAYA then asks Twitch to cancel the sign-in, and deletes it together with everything that came from Twitch. You can also remove MAYA on Twitch, under Settings, Connections.
 
 Questions: open an issue in this repository. MAYA is not made by or affiliated with Twitch.

@@ -1,5 +1,103 @@
 [
  {
+  "v": "0.155.0",
+  "d": "2026-12-29T11:44Z",
+  "n": [
+   "Compare: Games, Months and Any dates are in the menu now",
+   "Achievements has its own page under Stats when Steam is connected",
+   "Best of seven is back: pick two games at the bottom of Cup"
+  ],
+  "r": [
+   "Compare shows the right difference in hours when there are 100 hours or more",
+   "A game on both Steam lists stays when you turn one of the lists off"
+  ]
+ },
+ {
+  "v": "0.154.0",
+  "d": "2026-12-29T11:23Z",
+  "n": [
+   "Copy every day to another place: you choose the place yourself when you turn it on, and MAYA remembers it if you turn it off"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.153.0",
+  "d": "2026-12-29T10:00Z",
+  "n": [
+   "Streamers is back: connect Twitch in Settings, Connections, and see who is live in Up next. You get a notification when someone starts",
+   "Stats, AI: tasks finished, commits, files and lines, and how long you waited for the AI",
+   "Stats, a game: the songs and artists you hear most while you play it",
+   "Stats, The PC: how long you usually sit at the PC before your first game"
+  ],
+  "r": [
+   "The time next to a program on the timeline on Overview is only for that program"
+  ]
+ },
+ {
+  "v": "0.152.0",
+  "d": "2026-12-29T07:16Z",
+  "n": [
+   "League: press a game to open its page, or the cross on its row to take it out"
+  ],
+  "r": [
+   "Long names fit in League, and who goes out is written once at the top",
+   "Pictures on Coming up stay in place",
+   "Games you haven’t played yet get their own icon",
+   "Ideas keeps sending your answers after a download that was cut off"
+  ]
+ },
+ {
+  "v": "0.151.0",
+  "d": "2026-12-29T05:45Z",
+  "n": [
+   "Ideas for MAYA: go through one idea at a time and press Approve, Maybe later or No. Write your own too, and see your to-do list next to them",
+   "Find it under AI, Ideas. The first time, paste the link to your private list on GitHub"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.150.0",
+  "d": "2026-12-29T04:57Z",
+  "n": [
+   "The first time you play a game, its page shows the session while it runs",
+   "Press anywhere in a box on All stats to open it. The line at the bottom says where it goes"
+  ],
+  "r": [
+   "Cards and Road no longer show the old look for a moment before the new one",
+   "The line under the date on Overview stays light when you point at it"
+  ]
+ },
+ {
+  "v": "0.149.0",
+  "d": "2026-12-29T04:36Z",
+  "n": [
+   "Search shows a picture of the artist"
+  ],
+  "r": [
+   "The artist card only shows when you point at the artist’s name, not at the song",
+   "The page no longer jumps to the left when you close a menu"
+  ]
+ },
+ {
+  "v": "0.148.0",
+  "d": "2026-12-29T04:02Z",
+  "n": [],
+  "r": [
+   "The menu on the left moves smoothly when you open Issues"
+  ]
+ },
+ {
+  "v": "0.147.0",
+  "d": "2026-12-29T03:47Z",
+  "n": [
+   "Pick songs in Music history like files: Ctrl for one more, Shift for a row of them, and Ctrl + A for the whole session. Then add them to a playlist",
+   "Press the artist name in a session in Music history to open the artist"
+  ],
+  "r": [
+   "Add all to playlist is gone from Music history, and Show all is easier to see"
+  ]
+ },
+ {
   "v": "0.146.0",
   "d": "2026-12-29T03:00Z",
   "n": [
