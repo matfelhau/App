@@ -32,10 +32,10 @@ function acHentTilbake(){
   acTilbake(id,L.map(x=>x.tekst).join('\n\n'));const g=L[0].feil;acFeil=g==='stoppet'?'You stopped it, so what you had in the queue is back here.':ACNEI[g]||'What you had in the queue wasn’t sent. It is back here.';
 }
 function acEtterSvar(){
-  const s=acD.send,t=acFor.get(acId);if(!t)return;if(acD.kan==='borte'&&!acD.S.length&&s?.st!=='sender'&&s?.st!=='jobber'){const id=acId;acFor.delete(id);if(nyTilbake(id,t,s?.feil||''))return}const ut=()=>acFor.delete(acId),inn=f=>{ut();acTilbake(acId,t);acFeil=f};
-  if(s?.st==='jobber'||s?.st==='ferdig'||s?.st==='stoppet'&&s.fram)ut();else if(s?.st==='angret')inn('');else if(s?.st==='feil'||s?.st==='stoppet')inn(s.st==='stoppet'?'You stopped it.':s.feil?`It didn’t get through: ${s.feil}`:'It didn’t get through. Try again in a moment.');
+  const s=acD.send,t=acFor.get(acId);if(!t)return;if(acD.kan==='borte'&&!acD.S.length&&s?.st!=='sender'&&s?.st!=='jobber'){const id=acId;acFor.delete(id);if(nyTilbake(id,t,s?.feil||''))return}const ut=()=>acFor.delete(acId),tilb=f=>{ut();acTilbake(acId,t);acFeil=f};
+  if(s?.st==='jobber'||s?.st==='ferdig'||s?.st==='stoppet'&&s.fram)ut();else if(s?.st==='angret')tilb('');else if(s?.st==='feil'||s?.st==='stoppet')tilb(s.st==='stoppet'?'You stopped it.':s.feil?`It didn’t get through: ${s.feil}`:'It didn’t get through. Try again in a moment.');
   // MAYA kan ha glemt sendingen, for eksempel etter en omstart. Da er det samtalen selv som viser om den kom fram.
-  else if(!s&&acD.kan!=='sender'){if(acD.S.some(x=>x[0]==='m'&&acLik(x[1],t)))ut();else inn('MAYA can’t tell if this got through. Look in the session before you send it again.')}
+  else if(!s&&acD.kan!=='sender'){if(acD.S.some(x=>x[0]==='m'&&acLik(x[1],t)))ut();else tilb('MAYA can’t tell if this got through. Look in the session before you send it again.')}
 }
 const acLik=(a,b)=>{const r=x=>x.replace(/\s+/g,' ').trim().slice(0,7900);return r(a)===r(b)};
 const ACNEI={full:'Ten messages are waiting already. Take one back, or wait for the answer.',opptatt:'It is still working on your last message.',jobber:'It started working again, so nothing was sent.',vindu:'It was opened somewhere else just now, so nothing was sent.',skriv:'It is free again, so you can send it straight to the session.',spill:'MAYA doesn’t send anything while a game is in front.',ukjent:'MAYA can’t tell if the session is open somewhere else. Update Claude Code, and try again.',uten:'Claude Code was not found on this PC.',flyttet:'The folder of this session has been moved.',borte:'The log of this session is gone.',annet:'This session belongs to another app. Write there instead.'};
