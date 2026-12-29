@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:19:08Z",
+ "updated": "2026-12-29T00:21:26Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the new Ideas page",
-   "updated": "2026-12-29T00:15:34Z",
+   "status": "waiting",
+   "doing": "Tested the new Ideas page and sent back two small fixes",
+   "updated": "2026-12-29T00:21:25Z",
    "next": "The next version on Windows",
    "version": "0.143.0",
    "log": [
+    [
+     "working",
+     "Testing the new Ideas page",
+     "2026-12-29T00:15:34Z"
+    ],
     [
      "waiting",
      "Waiting for the next version to be put together",
@@ -174,11 +179,6 @@
      "idle",
      "Approved 0.141.0",
      "2026-12-28T23:05:12Z"
-    ],
-    [
-     "working",
-     "Testing 0.141.0 on Windows",
-     "2026-12-28T22:58:02Z"
     ]
    ]
   },
