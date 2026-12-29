@@ -1,0 +1,45 @@
+name: fartvakt
+# Måler hver side og veksten i data.json mot main for et døgn siden, med oppdiktede tall. Rød når noe er mer enn ti prosent tregere i to målinger på rad.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'
+permissions:
+  contents: read
+concurrency: fartvakt
+jobs:
+  maal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Er noe endret det siste døgnet?
+        id: eldre
+        run: |
+          sha=$(git rev-list -1 --first-parent --before="24 hours ago" origin/main)
+          if git diff --quiet "$sha" HEAD -- side program; then
+            echo "Ingenting er endret siden i går." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.eldre.outputs.sha
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.56.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Mål
+        if: steps.eldre.outputs.sha
+        env:
+          SHA: ${{ steps.eldre.outputs.sha }}
+          RUNDER: 3
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node side/fartvakt.js "$SHA" "$RUNNER_TEMP/rapport.md"
+          if [ -s "$RUNNER_TEMP/rapport.md" ]; then
+            cat "$RUNNER_TEMP/rapport.md" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Noe ble mer enn ti prosent tregere. Se oppsummeringen."
+            exit 1
+          fi
+          echo "Ingenting er mer enn ti prosent tregere enn i går." >> "$GITHUB_STEP_SUMMARY"
