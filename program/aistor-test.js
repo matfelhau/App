@@ -11,7 +11,7 @@ const cx=(m,type,payload)=>JSON.stringify({timestamp:ts(m),type,payload}),tk=(m,
 const alt=async K=>{const M=new Map;let t='',r=0,maks=0;for(;r<200;r++){const a=Date.now(),o=JSON.parse(await K.ailogg(t));maks=Math.max(maks,Date.now()-a);for(const x of o.L)M.set(x.id,x);t=String(o.til);if(!o.mer)break}return{M,r:r+1,maks,t}},sum=(x,f)=>Object.values(x?.D||{}).reduce((a,d)=>a+f(d),0),ut=x=>sum(x,d=>d[1][0]),sek=x=>sum(x,d=>d[0].reduce((a,v,i)=>a+(i%2?v:-v),0)),naa=async K=>{let r,i=0,maks=0;do{const a=Date.now();r=JSON.parse(await K.ainaa(''));maks=Math.max(maks,Date.now()-a)}while(r.mer&&++i<200);return{r,maks,i,F:h=>r.L.find(x=>x.id===h)}};
 (async()=>{try{
  {// Ingen av programmene finnes på PC-en
-  const K=lag(),a=JSON.parse(await K.ainaa('')),b=JSON.parse(await K.ailogg(''));ok('verken Claude Code eller Codex: tomt, uten feil',a.L.length===0&&a.st==='logg'&&b.L.length===0&&!b.mer,[a,b]);ok('og navn og hjelpere er tomme',await K.ainavn('c'+hex(1))==='{}'&&await K.aiunder('x'+hex(1))==='{}')}
+  const K=lag(),a=JSON.parse(await K.ainaa('')),b=JSON.parse(await K.ailogg(''));ok('verken Claude Code eller Codex: tomt, uten feil',a.L.length===0&&a.st==='logg'&&b.L.length===0&&!b.mer,[a,b]);{const N=[await K.ainavn('c'+hex(1)),await K.aiunder('x'+hex(1))];ok('og ingen navn, og en økt uten fil er ferdig undersøkt og uten hjelper (#201)',N[0]==='{}'&&N[1]===JSON.stringify({['x'+hex(1)]:null}),N)}}
  {// Rare logger, med kjent fasit
   // 1: en kopi av en økt. Det som var før kopien, er talt i den gamle økta, også de lange linjene.
   skriv(pfil('p',1),[JSON.stringify({type:'queue-operation',timestamp:ts(100)}),U(0,'gammelt'),A(1,'g1',500),R(2,'q','y'.repeat(4e5)),R(6,'q','y'.repeat(4e5)),A(10,'g2',500),U(100,'nytt'),A(103,'n1',7)]);

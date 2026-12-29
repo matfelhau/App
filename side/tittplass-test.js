@@ -8,7 +8,7 @@ const dag='2026-12-28',sang='Salt and Timber',D={v:1,imported:true,apps:{},sess:
   p.on('pageerror',e=>feil.push(e.message));await p.addInitScript('('+mock+')('+JSON.stringify({__own:1,'~/AppData/Local/AltMulig/app/data.json':JSON.stringify(D)})+')');
   rolig(p);await p.clock.install({time:new Date(dag+'T21:00:00+01:00')});
   await p.goto(require('url').pathToFileURL(__dirname+'/index.html').href+'#musikk');
-  const lenke=p.locator('#view li a[href*="/song/"]').first(),boks=p.locator('#titt');
+  const lenke=p.locator('#view li small a[href^="#musikk/"]:not([href*="/song/"])').first(),boks=p.locator('#titt');
   a.ok(await til(p,()=>lenke.isVisible()));
   for(const width of [420,900,1400]){
    await p.mouse.move(1,1);await p.setViewportSize({width,height:720});

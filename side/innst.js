@@ -34,7 +34,8 @@ function borteBoks(){
 // Ligger i vinduet og ikke i filen, så siden er klar før tallene er lest. Et spill huskes ikke, for det kan være borte.
 const husk=()=>{try{return localStorage.getItem('altmulig-husk')!=='0'}catch{return false}},sistSide=()=>{try{const s=localStorage.getItem('altmulig-side');return PAGES.find(p=>p[0]===s)?s:''}catch{return''}};
 let sisteSide=sistSide();const huskSide=()=>{try{const s=PAGES.find(p=>p[0]===page)?page:'';if(s&&s!=='innstillinger')localStorage.setItem('altmulig-side',s)}catch{}};
-const startSide=()=>{if(location.protocol!=='app:'||location.hash)return;const h=faStart()||husk()&&sisteSide;if(h)history.replaceState(null,'','#'+h)};
+// En ny utgave laster siden på nytt med adressen i behold. Da skal undersiden i fanen du sto på, fortsatt være åpen.
+const startSide=()=>{if(location.protocol!=='app:')return;if(location.hash){const t=husk()&&faAktiv();if(!t||location.hash!=='#'+t.h)return}const h=faStart()||!location.hash&&husk()&&sisteSide;if(h&&location.hash!=='#'+h)history.replaceState(null,'','#'+h)};
 /* ---------- Slett bare noe ---------- */
 // Fjerner alt som er målt på spillene og programmene i N fra s. Det du har laget selv, som snarveier og «finished», blir stående.
 function slettMaalt(s,N,alle=utfNavn(N)){utfSlett(s,alle);bibGlemTid();
