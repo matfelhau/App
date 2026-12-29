@@ -1,0 +1,7 @@
+/* Daily run øverst på Gacha */
+.drnrad{display:grid;gap:18px}.drnrad header{display:flex;gap:14px;align-items:center;min-height:44px}.drnrad header>div:first-child{flex:1;min-width:0}#view .drnrad h2{font-size:22px;line-height:30px;font-weight:500;letter-spacing:-.03em;overflow-wrap:anywhere}.drnkn{display:flex;gap:8px;flex:none}
+.drnrad ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:0;padding:0;list-style:none}.drnrad li{position:relative;display:flex;align-items:center;gap:13px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--d-hjorne);overflow:hidden;transition:border-color .24s,background .24s}.drnrad li>div{flex:1;min-width:0;display:grid}.drnrad li b{font-weight:500;line-height:20px;overflow-wrap:anywhere}.drnrad li .m{font-size:13.5px}.drnrad .app{width:44px;height:44px;flex:none}
+.drnrad .na{border-color:var(--d-valgt);background:color-mix(in srgb,var(--d-valgt) 6%,var(--card))}.drnrad .fyl::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--d-valgt);transform-origin:0 0;animation:drnfyl 10s linear var(--fra,0ms) both}@keyframes drnfyl{from{transform:scaleX(0)}}
+.drnok{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#22a05a;color:#fff}.drnok svg.i{width:14px;height:14px}
+@media(prefers-reduced-motion:reduce){.drnrad .fyl::after{animation:none}}
+@media(max-width:600px){.drnrad header{flex-wrap:wrap}.drnrad header>div:first-child{flex:1 0 100%}}

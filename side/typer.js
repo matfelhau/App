@@ -1,6 +1,6 @@
 /* Games and programs i tre kolonner: spill, programmer og skjult, mest brukt øverst. Settes inn foran app.js av build.py. */
 function typene(){
-  const T={};for(const d of Object.values(store.days))for(const n in d.a)T[n]=(T[n]||0)+d.a[n];
+  const T={};for(const k of maalteDager())for(const n in store.days[k].a)T[n]=(T[n]||0)+store.days[k].a[n];
   const L=Object.keys(store.apps).sort((a,b)=>(T[b]||0)-(T[a]||0)||vis(a).localeCompare(vis(b),'en'));
   // Spill som er skjult fra Library, telles fortsatt, og kan hentes fram igjen her.
   const S=own?store.skjulte||[]:[],skj=S.length?`<ul>${S.map(n=>`<li>${ico(n)}<div><b class="el">${esc(n)}</b><span class="m el">Hidden from Library</span></div><button class="bt liten" data-do="bvis" data-id="${esc(n)}">Show again</button></li>`).join('')}</ul>`:'';

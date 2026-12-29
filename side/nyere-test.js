@@ -16,16 +16,16 @@ async()=>{ // År med bare programkort skal kunne velges.
   if(await år(2025).count()){
     await år(2025).click();await p.clock.runFor(100);
     ok('programkort fra to dager i samme år',/Programs 2025/.test(await p.t('#view'))&&/Editor/i.test(await p.locator('.kpg .kg a').first().getAttribute('href')));
-    await p.gå('samlekort');ok('Games velger nyeste år med spill',/2024/.test(await p.t('#head'))&&/Alfa/.test(await p.t('#view')))
+    await p.gå('samlekort');ok('Games velger nyeste år med spill',/2024/.test(await p.t('#head'))&&await p.locator('.ks [data-id=Alfa]').count()===1)
   }
   await p.close()
 },
 async()=>{ // Kortets vei
   const p=await apne(data({[dag(400)]:{Alfa:600,Beta:599.4},[dag(30)]:{Alfa:2400},[dag(0)]:{Gamma:3100,Delta:120}},{apps:sp('Alfa','Beta','Gamma','Delta')}),'samlekort');await p.click('[data-do=vmapne][data-id=serie]');await p.click('[data-do=serie][data-id=alle]');await p.clock.runFor(100);
-  await p.click('[data-do=kort][data-id=Alfa]');await p.clock.runFor(100);ok('kortet på nøyaktig ti timer har datoen det kom, med årstall',/Bronze21 Nov 2025/.test(await p.t('.kvn')),await p.t('.kvn'));ok('sølv samme dag som femti timer er nådd',/Silver26 Dec/.test((await p.click('[data-do=kort][data-id=Gamma]'),await p.clock.runFor(100),await p.t('.kvn'))),await p.t('.kvn'));
+  const{kortet}=require('./testhjelp.js');await kortet(p,'Alfa','sti');ok('kortet på nøyaktig ti timer har datoen det kom, med årstall',/Bronze21 Nov 2025/.test(await p.t('.kvn')),await p.t('.kvn'));ok('sølv samme dag som femti timer er nådd',/Silver26 Dec/.test((await kortet(p,'Gamma','sti'),await p.t('.kvn'))),await p.t('.kvn'));
   ok('to nivåer på samme dag får begge et merke',await p.locator('.kvp i').count()===2);ok('neste nivå viser hvor langt det er igjen',/Gold48 h 20 min to go/.test(await p.t('.kvn')),await p.t('.kvn'));
-  ok('kurven har ingen ugyldige tall',!/NaN|Infinity/.test(await p.innerHTML('#view')));ok('et spill rett under ti timer står på vei, ikke som kort',/Beta/.test(await p.t('.vs'))&&await p.locator('.ks button').count()===2,await p.t('.vs'));
-  await p.gå('oversikt');await p.gå('samlekort');ok('valgt kort er merket i samlingen',await p.locator('.ks [aria-pressed=true]').count()===1);for(const w of[1200,1000,600,420]){await p.setViewportSize({width:w,height:900});await p.clock.runFor(50);const ut=await p.evaluate(()=>{const v=document.getElementById('view').getBoundingClientRect().right+1;return[...document.querySelectorAll('.kv *')].filter(e=>!e.closest('svg')&&e.getBoundingClientRect().right>v).length});ok('Kortets vei får plass ved '+w,!ut&&await p.bred(),ut)}await p.context().close()},
+  ok('kurven har ingen ugyldige tall',!/NaN|Infinity/.test(await p.innerHTML('#view')));ok('spill under ti timer ligger under In progress',await p.locator('.ks button').count()===4&&(await p.alle('[data-do=krramme]')).join()==='All4,Silver2,In progress2',await p.alle('[data-do=krramme]'));
+  await p.gå('oversikt');await p.gå('samlekort');ok('en ny tur til siden åpner ingen kort',!await p.locator('.kv').count());await kortet(p,'Alfa','sti');for(const w of[1200,1000,600,420]){await p.setViewportSize({width:w,height:900});await p.clock.runFor(50);const ut=await p.evaluate(()=>{const v=innerWidth;return[...document.querySelectorAll('.kv *')].filter(e=>!e.closest('svg')&&e.getBoundingClientRect().right>v).length});ok('Kortets vei får plass ved '+w,!ut&&await p.bred(),ut)}await p.context().close()},
 async()=>{ // Uker og måneder
   const S=(n,d,a,z,m)=>({n,s:kl(d,a),e:kl(d,a)+m*6e4,m}),ses=[S('Alfa','2025-10-05','18:00','',60),S('Alfa','2026-10-31','23:30','',60),S('Beta','2026-12-20','20:00','',90),S('Alfa','2026-12-21','20:00','',30),S('Alfa','2026-12-26','19:00','',45)],dg={};for(const x of ses){const k=new Date(x.s+36e5).toISOString().slice(0,10);(dg[k]||={})[x.n]=(dg[k][x.n]||0)+x.m}
   const p=await apne(data(dg,{sess:ses,apps:sp('Alfa','Beta')}),'okter');

@@ -39,13 +39,6 @@ function paaLengeTitt(f,k){
   const p=paaLenge(f,k);if(!p)return'';
   return`<p class="up9">${p.siden<0?'Your most ever':`Most since ${otDag(p.siden)}`}</p>${ttL(k?fmt(dayAt(k),{day:'numeric',month:'long'}):'Today',dur(p.m))}${p.D.map(d=>ttL(otDag(d),dur(mins(d,f)))).join('')}<p class="m">Number ${nf(p.nr)} of ${nf(p.av)} days</p>`;
 }
-/* ---------- Det du pleier, men ikke har brukt i dag ---------- */
-// Minst fire like ukedager, brukt på minst halvparten av dem, og ti minutter i snitt.
-function pleierDel(vist=[]){
-  const L=like(0).filter(d=>mins(d)>=1);if(L.length<4)return'';const M=new Map;for(const d of L)for(const[n,m]of group(d,d,filt?'c:'+filt:'','a'))if(m>=1){const x=M.get(n)||[0,0];M.set(n,[x[0]+m,x[1]+1])}
-  const R=[...M].filter(([n,[m,g]])=>g*2>=L.length&&m/L.length>=10&&mins(0,'a:'+n)<1&&!mestBort(n)&&!vist.includes(n)).sort((a,b)=>b[1][0]-a[1][0]).slice(0,3);if(!R.length)return'';
-  return`<div class="otm"><p>Usual on a ${ukedag(0)}, not today</p>${R.map(([n,[m]])=>`<div data-otm="${esc(n)}">${ico(n)}<span class="el">${catOf(n)==='Spill'?tilSpill(n):esc(vis(n))}</span><span>${dur(m/L.length)}</span></div>`).join('')}</div>`;
-}
 /* ---------- Hvor ofte et spill er spilt på denne ukedagen ---------- */
 function ofteRad(x){
   const L=like(0).filter(d=>d<=age());if(L.length<4)return'';const n=navnene(x),g=L.filter(d=>{for(const[p,m]of group(d,d,'c:Spill','a'))if(m>=1&&n.includes(likt(p)))return true;return false}).length;

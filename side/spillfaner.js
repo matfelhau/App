@@ -23,7 +23,7 @@ function timekart(R,trykk,hoyre){
 // Minuttene i hver time for et spill, dag for dag. Dager fra før timene ble lagret, og dagen lagringen begynte midt i, regnes ut av øktene.
 function sgTimene(n,S,rad,ok=()=>true){
   const R={},inn=(k,h,m)=>{if(!ok(k))return;const r=R[rad(k)]||=Array(24).fill(0);r[h]+=m},har=new Set,oktdag=new Set(S.flatMap(o=>[key(o.s),key(o.e-1)]));
-  for(const k in store.days){const t=store.days[k].t;if(!t||!has(t,n)||oktdag.has(k)&&add(Object.values(t[n]))+1<(store.days[k].a?.[n]||0))continue;har.add(k);for(const h in t[n])if(+h>=0&&+h<24)inn(k,+h,t[n][h])}
+  for(const k of maalteDager()){const t=store.days[k].t;if(!t||!has(t,n)||oktdag.has(k)&&add(Object.values(t[n]))+1<(store.days[k].a?.[n]||0))continue;har.add(k);for(const h in t[n])if(+h>=0&&+h<24)inn(k,+h,t[n][h])}
   for(const o of S)for(let t=o.s;t<o.e;){const neste=Math.min(o.e,new Date(t).setMinutes(60,0,0)),k=key(t);if(!har.has(k))inn(k,new Date(t).getHours(),(neste-t)/6e4*Math.min(1,o.m*6e4/Math.max(1,o.e-o.s)));t=neste}
   return R;
 }
@@ -31,7 +31,7 @@ const SGDAG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sund
 // Øktene bak ruta som er trykket på, nyeste først. En økt er med når den var i gang i den timen.
 function sgBak(){
   if(!sgTrykt)return null;const uke=sgKart==='uke',{r,h}=sgTrykt,n=sgHvem(),t=`${uke?SGDAG[r]+'s':fmt(new Date(2026,r,1),{month:'long'})} from ${p2(h)} to ${p2((h+1)%24)}`;
-  return{t,L:store.sess.filter(s=>{if(s.n!==n||s.m<1)return false;for(let q=new Date(s.s).setMinutes(0,0,0);q<s.e;q+=36e5){const d=new Date(q);if(d.getHours()===h&&(uke?(d.getDay()+6)%7:d.getMonth())===r)return true}return false}).sort((a,b)=>b.s-a.s)};
+  return{t,L:maalteOkter().filter(s=>{if(s.n!==n||s.m<1)return false;for(let q=new Date(s.s).setMinutes(0,0,0);q<s.e;q+=36e5){const d=new Date(q);if(d.getHours()===h&&(uke?(d.getDay()+6)%7:d.getMonth())===r)return true}return false}).sort((a,b)=>b.s-a.s)};
 }
 function sgBakFelt(sum){
   const B=sgBak();if(!B)return'';const år=iAar();return`<div class="sgbk"><div class="sgbh"><b>${B.t}</b><span class="m">${dur(sum)} in all</span><button class="bt ikon" data-do="sgrutel" aria-label="Close" title="Close">${ic('x')}</button></div>${B.L.slice(0,3).map(s=>`<button class="sgbr" data-do="eogaa" data-id="${mid(s)}"><b>${fmt(s.s,{weekday:'long',day:'numeric',month:'long',...(key(s.s).startsWith(år)?{}:{year:'numeric'})}).replace(',','')}</b><span class="m">${klok(s.s)} to ${pagar(s)?'now':klokE(s)}</span><span>${dur(s.m)}</span></button>`).join('')||'<p class="m">These hours are from before MAYA saved each session.</p>'}${B.L.length>3?`<button class="bt" data-do="sgrutes">Show all ${B.L.length} in Sessions</button>`:''}</div>`;

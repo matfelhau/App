@@ -81,7 +81,7 @@ const DAGDO={filt:c=>{filt=filt===c?'':c;draw()},time:i=>{timeV=timeV===+i?-1:+i
 document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw,#smeny')&&e.target.isConnected){kal='';kalMot=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
 function forsiden(){
-  if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+oppKnapp(),u.h,u.t,u.u]}
+  if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),u.h,u.t,u.u]}
   const h=dlrRad()+nxtFelt()+naaLinje()+oppBygg();
-  return['Overview','',heBryter()+oppKnapp(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),dliHtml()];
+  return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),`<span class="dli">${esc(dagLinje())}</span>`];
 }

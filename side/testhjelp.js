@@ -49,3 +49,9 @@ Object.assign(module.exports,{fane});
 // Et valg som er tatt bort fra Settings, vises bare for den som har brukt det før. Prøven gjør det samme som bryteren, knappen eller listen gjorde, så valget er satt når siden åpnes.
 const gammeltValg=(p,m)=>p.evaluate(m=>{const v=m.verdi!==undefined,e=document.createElement(m.gjor?'button':v?'select':'input');if(m.id)e.id=m.id;for(const[k,x]of Object.entries(m.data||{}))e.dataset[k]=x;if(m.gjor){e.dataset.do=m.gjor;document.body.append(e);e.click()}else{if(v){e.append(new Option(m.verdi,m.verdi));e.value=m.verdi}else{e.type='checkbox';e.checked=!!m.paa}document.body.append(e);e.dispatchEvent(new Event('change',{bubbles:true}))}e.remove()},m);
 Object.assign(module.exports,{gammeltValg});
+// Åpner et kort på Cards, og en av knappene under det (sti, tall, mnd eller mot). Er et annet kort åpent, lukkes det først. Uten navn åpnes det første.
+const kortet=async(p,n='',fane='')=>{
+  for(const[k,x]of[['.kv [data-do=kstlukk]',1],[n?'.ks [data-do=kort][data-id="'+n+'"]':'.ks [data-do=kort]',0],...(fane?[['.kv [data-do=kvfane][data-id='+fane+']',0]]:[])]){
+    if(!await p.evaluate(k=>{const e=document.querySelector(k);e?.click();return!!e},k)&&!x)throw Error('finner ikke '+k);await p.clock.runFor(150)}
+};
+Object.assign(module.exports,{kortet});

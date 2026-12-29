@@ -18,7 +18,7 @@ async function egneIkon(u){const i=new Image;i.src=u;await i.decode();const s=Ma
 // Vinduet «Add a game»: skriv navnet og velg et bilde, eller hak av programmer MAYA har målt som ikke regnes som spill.
 function manglerSkjema(){
   let egBilde;
-  const T=new Map;for(const k in store.days)for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&(T.get(n)||'')<k)T.set(n,k);
+  const T=new Map;for(const k of maalteDager())for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&(T.get(n)||'')<k)T.set(n,k);
   const L=[...T].filter(([n])=>has(store.apps,n)&&!['Spill',HIDE].includes(catOf(n))).sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0],'en'));
   $('dlg').innerHTML=`<form id="mgf"><h2>Add a game</h2><div class="egn"><button type="button" class="egb" id="egb" aria-label="Choose a picture" title="Choose a picture">${ic('image')}</button><label>Name<input class="in" id="egnn" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Name of the game"></label></div><p class="m" id="egs" role="status"></p>${L.length?`<h3 class="egh">Or a program you have used</h3><div class="mgl" tabindex="0">${L.map(([n,k])=>`<label><input type="checkbox" value="${esc(n)}">${ico(n)}<span><b class="el">${esc(vis(n))}</b><span class="m">Used ${lav(near(-until(k)))}</span></span></label>`).join('')}</div>`:''}<div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="mgk" disabled>Add</button></div></form>`;
   const V=()=>[...$('mgf').querySelectorAll('input:checked')].map(e=>e.value),navn=()=>$('egnn').value.replace(/\s+/g,' ').trim();

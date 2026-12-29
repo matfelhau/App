@@ -36,9 +36,9 @@ async()=>{ // Med ekte tall for Games
   ok('beløp står ikke her',!(await p.e("JSON.stringify(alsHver('games').L.map(x=>alsRegn('games',x.id)))")).includes('Money'));ok('ingen feil',!p.feil.length,p.feil);
 },
 async()=>{ // Hele boksen på oversikten er en knapp, det inni beholder sine egne trykk
-  const p=await apne(data(),{hash:'stats'});await p.vent(200);
+  const p=await apne(data(),{hash:'stats'});await p.vent(1500);
   const b=await p.locator('[data-alsb]').evaluateAll(l=>l.map(x=>({o:x.dataset.alsb,c:getComputedStyle(x).cursor})));ok('boksene viser at de kan trykkes',b.some(x=>x.o==='games')&&b.every(x=>x.c==='pointer'),b);
-  for(const {o} of b){await p.e("location.hash='stats';0");await p.vent(150);const h=p.locator('[data-alsb="'+o+'"]');await h.scrollIntoViewIfNeeded();await h.click({position:{x:4,y:4}});await p.vent(150);ok('trykk i kanten åpner '+o,await p.e('location.hash')==='#stats/'+o,await p.e('location.hash'));}
+  for(const {o} of b){await p.e("location.hash='stats';0");await p.vent(150);const h=p.locator('[data-alsb="'+o+'"]');await h.click({position:{x:4,y:4}});await p.vent(150);ok('trykk i kanten åpner '+o,await p.e('location.hash')==='#stats/'+o,await p.e('location.hash'));}
   await p.e("location.hash='stats';0");await p.vent(150);const g=p.locator('[data-alsb="games"] a[href*="games/"]').first();
   if(await g.count()){const m=await g.getAttribute('href');await g.click();await p.vent(150);ok('et spill i boksen åpner spillet',decodeURI(await p.e('location.hash'))===decodeURI(m),[m,await p.e('location.hash')]);}else ok('fant et spill i boksen',false,await p.locator('[data-alsb="games"]').innerHTML());
   ok('ingen feil',!p.feil.length,p.feil);
