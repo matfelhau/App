@@ -89,8 +89,26 @@ async function test(n,f){
   await test('tredje samtidige avvises',async a=>{
     const b=await a.be(1),c=await a.be(2);await a.be(3,false);b.slutt();c.slutt();await a.ro()
   });
-  await test('to aktive plasser overlever omstart',async a=>{
-    const b=await a.be(1),c=await a.be(2);a.omstart();await a.be(3,false);b.slutt();c.slutt();await vent(60)
+  await test('to gamle plasser frigjøres ved omstart, sakene beholdes',async a=>{
+    await a.be(1);await a.be(2);a.omstart();await a.be(1,false);(await a.be(3)).slutt();await a.ro()
+  });
+  await test('etter et døgn kan samme sak startes igjen',async a=>{
+    (await a.be(1)).slutt();await a.ro();await vent(40);
+    const f=path.join(a.DIR,'ny-okt.json'),s=JSON.parse(fs.readFileSync(f));s.L[0].t-=86400000;
+    fs.writeFileSync(f,JSON.stringify(s));(await a.be(1)).slutt();await a.ro()
+  });
+  for(const k of ['primary','secondary'])await test('bare '+k,async a=>{
+    a.kvote={rateLimits:{primary:null,[k]:{usedPercent:40}}};(await a.be(14)).slutt();await a.ro()
+  });
+  await test('svar fra logg, fersk kvote og ingen duplikat fra samme tur',async a=>{
+    const g=await a.ny(),o={id:g.id,turnId:g.tur,mappe:a.mappe,tekst:linje(61),rett:{approvalPolicy:'on-request',sandbox:{type:'workspaceWrite',writableRoots:[],networkAccess:false}}};
+    g.item(linje(61));g.slutt();await vent(100);
+    assert.equal(a.spor(g.id).st,'apnet');await a.app.fraLogg(o);
+    assert.equal(a.spor(g.id).st,'apnet');assert.equal(a.økter.length,2);a.økter[1].slutt();await a.ro();
+    a.kvote=grense(99);await a.app.fraLogg({...o,turnId:'b',tekst:linje(62)});
+    assert.equal(a.spor(g.id).st,'kvote');assert.equal(a.økter.at(-1).tekst,undefined);
+    a.kvote=grense(10);await a.app.fraLogg({...o,turnId:'c',tekst:linje(63)});
+    assert.equal(a.økter.at(-1).tekst,oppdrag(63));a.økter.at(-1).slutt();await a.ro()
   });
   await test('bryteren slås av før oppslaget svarer',async a=>{
     let fri;const ventende=new Promise(r=>fri=r);
