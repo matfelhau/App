@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.164.0",
+  "d": "2026-12-29T16:51Z",
+  "n": [
+   "Wishlist, a new page under Play with prices from Steam",
+   "Events, a new page under Play with banners and new versions for your gacha games"
+  ],
+  "r": [
+   "Sessions a project uses on this PC no longer show as Your turn",
+   "Many small fixes in the numbers and the pages"
+  ]
+ },
+ {
   "v": "0.163.0",
   "d": "2026-12-29T16:49Z",
   "n": [
