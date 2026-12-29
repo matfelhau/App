@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:45:08Z",
+ "updated": "2026-12-29T15:45:18Z",
  "teams": [
   {
    "id": "development",
@@ -422,10 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Best of seven is out in 0.155.0",
-   "updated": "2026-12-29T12:52:16Z",
+   "status": "working",
+   "doing": "Torn background is with Test, building Daily run on Gacha",
+   "updated": "2026-12-29T15:45:17Z",
    "log": [
+    [
+     "idle",
+     "Best of seven is out in 0.155.0",
+     "2026-12-29T12:52:16Z"
+    ],
     [
      "waiting",
      "Torn background waits for your choice, Best of seven is with Test",
@@ -470,11 +475,6 @@
      "idle",
      "Torn and the artist library are in the next version",
      "2026-12-29T00:55:20Z"
-    ],
-    [
-     "waiting",
-     "Torn is the web game again, waiting for testing",
-     "2026-12-29T00:27:37Z"
     ]
    ]
   },
