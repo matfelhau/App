@@ -1,7 +1,7 @@
 /* Undersidene i sidemenyen (Mathias valgte B, «med piler», 28.12.2026). Et trykk på navnet åpner siden og folder ut undersidene. Pilen folder ut og inn uten å bytte side. Settes inn foran start.js av build.py. */
 // Vinduer på 600 til 1000 piksler, og de andre menyene (Tiles, Icons og On top), har fortsatt faner øverst på siden.
 const undMeny=()=>{const F=menyForm();return F==='mob'||F==='liste'&&innerWidth>=TKMINST};
-// L er [[id, navn, antall nye, teller nå]], og et trykk kaller DO[gjor] med id-en, akkurat som en fane. forst er det navnet på siden åpner. Er forst en ren oversikt (over), er siden selv oversikten, og den har ingen egen linje.
+// L er [[id, navn, antall nye, teller nå]], og et trykk kaller DO[gjor] med id-en, akkurat som en fane. forst er det navnet på siden åpner. Har siden en ren oversikt (over), står den øverst som «Overview», så den kan nås også når navnet bare folder.
 // naa er undersiden du er på, eller null når det er siden selv.
 const UNDER={
   spill:{gjor:'sfane',L:()=>[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']],forst:()=>BIB.length?'bib':'tid',naa:()=>page==='klippvis'?'klipp':page==='hylle'?'bib':page!=='spill'?null:!sideNavn?spillFane():undSpill()?null:komHer()?'ko':'bib'},
@@ -15,18 +15,18 @@ const UNDER={
 };
 // Spillet ditt står under listen, og da er det den linjen som er merket.
 const undSpill=()=>{const n=likt(medNavn(sideNavn).m||sideNavn);return menySpill().some(q=>likt(q)===n)};
-const undListe=p=>{const U=UNDER[p];return U?U.L().filter(x=>U.over===undefined||x[0]!==U.over):[]};
+const undListe=p=>{const U=UNDER[p];if(!U)return[];const L=U.L(),o=L.find(x=>x[0]===U.over);return o?L.length>1?[[o[0],'Overview'],...L.filter(x=>x!==o)]:[]:L};
 // Undersiden du er på, blant dem som har en linje i menyen. null betyr siden selv.
-function undNaa(p){const U=UNDER[p];if(!U||tkHer()!==p)return null;const k=U.naa();return k===null||k===U.over||!undListe(p).some(x=>x[0]===k)?null:k}
+function undNaa(p){const U=UNDER[p];if(!U||tkHer()!==p)return null;const k=U.naa();return k===null||!undListe(p).some(x=>x[0]===k)?null:k}
 // Undersidene i søket. De på Games, Cards og Arcade står i SOKSIDER fra før, med egne ikoner.
-const undSok=()=>['okter','pc-tid','musikk','ai','stats'].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||'';return undListe(p).map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
+const undSok=()=>['okter','pc-tid','musikk','ai','stats'].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||'';return undListe(p).filter(x=>x[0]!==UNDER[p].over).map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
 /* ---------- Hva som er foldet ut ---------- */
 // Huskes til neste gang MAYA starter. Siden du starter på, er alltid åpen.
 let undApne=null,undSist='',undVent=0,undHold=false;try{const L=JSON.parse(localStorage.getItem('altmulig-undermeny'));if(Array.isArray(L))undApne=new Set(L.filter(k=>k in UNDER))}catch{}
 const undLagre=()=>{try{localStorage.setItem('altmulig-undermeny',JSON.stringify([...undApne]))}catch{}};
 function undSett(p,paa){if(undApne.has(p)===paa)return;paa?undApne.add(p):undApne.delete(p);undLagre()}
 // Kommer du til en side fra et annet sted, foldes den ut (også når undersidene først kommer sammen med tallene), og linjen din rulles fram etter at menyen er tegnet.
-function undKom(her){undApne??=new Set;const ny=her!==undSist;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)}
+function undKom(her){undApne??=new Set;{const k=has(UNDER,her)?undPaa(her):null;if(k!==null)undHusk.set(her,k)}const ny=her!==undSist;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)}
 // Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
 function undGli(){const n=$('nav');n.dataset.gli='';clearTimeout(undVent);undVent=setTimeout(()=>{delete n.dataset.gli;undSyn()},300)}
 let undSted='';
@@ -51,20 +51,26 @@ const UNDGJOR=new Set(Object.values(UNDER).map(u=>u.gjor));
 function undHode(h,c){
   for(const f of[...c.querySelectorAll(':scope>.fnr'),...$('view').querySelectorAll(':scope>:is(.fnr,.ufr)')]){if(!UNDGJOR.has(f.querySelector('button')?.dataset.do))continue;const q=f.querySelector('button.ufq');if(q)c.append(q);f.remove()}
 }
+// Undersiden som er åpen, eller null når du er lenger inne, som i et spill eller et prosjekt.
 // «Sessions / Habits»: siden foran, og undersiden som navn. Er du på siden selv, eller lenger inne, er navnet som før.
-function undTittel(){const p=tkHer();if(!undMeny()||!has(UNDER,p)||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||aiFane==='aipro'&&aiValgt)||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/'))return null;const k=undNaa(p);return k===null?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
+function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||aiFane==='aipro'&&aiValgt)||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/')?null:undNaa(p)}
+function undTittel(){const p=tkHer(),k=undMeny()?undPaa(p):null;return k===null||k===UNDER[p].over?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
 /* ---------- Trykk ---------- */
-// Åpner siden på den første undersiden, eller på oversikten.
-const undGaa=p=>{const U=UNDER[p];DO[U.gjor](U.over??U.forst())};
+// Åpner siden på undersiden du sist var på, ellers på oversikten eller den første.
+const undHusk=new Map,undGaa=p=>{const U=UNDER[p],k=undHusk.get(p);DO[U.gjor](undListe(p).some(x=>x[0]===k)?k:U.over??U.forst())};
+const undFold=p=>{undGli();undSett(p,!undApne.has(p));tegnMeny()};
 const UNDDO={
-  undpil:p=>{undGli();undSett(p,!undApne.has(p));tegnMeny()},
-  undopp:p=>undGaa(p)
+  undpil:undFold,
+  undopp:p=>DO[UNDER[p].gjor](UNDER[p].over)
 };
 document.addEventListener('click',e=>{
   if(!undMeny()||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.('#nav a[data-nk]'),p=a?.dataset.nk;
   if(!a){if(mobApen&&e.target.closest?.('#nav [data-nk*="/"]'))mobLukk();return}
   if(!has(UNDER,p))return;const L=undListe(p);if(!L.length&&UNDER[p].over===undefined)return;
-  e.preventDefault();e.stopPropagation();if(L.length&&!undApne.has(p)){undGli();undSett(p,true);tegnMeny()}
+  e.preventDefault();e.stopPropagation();
+  // Er du alt på en av undersidene, folder navnet gruppen inn og ut, og siden blir stående.
+  if(L.length&&undPaa(p)!==null)return undFold(p);
+  if(L.length&&!undApne.has(p)){undGli();undSett(p,true);tegnMeny()}
   // I et smalt vindu blir menyen stående, så du kan velge en av undersidene.
   const fra=location.hash;undGaa(p);if(mobApen){if(!L.length)mobLukk();else if(location.hash!==fra)undHold=true}
 },true);
