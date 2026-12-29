@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T12:52:34Z",
+ "updated": "2026-12-29T13:10:17Z",
  "teams": [
   {
    "id": "development",
@@ -540,10 +540,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Fixing old sessions on the AI board, panels, queued messages and the Torn travel timer",
-   "updated": "2026-12-29T11:06:30Z",
+   "status": "waiting",
+   "doing": "AI chat queue, short titles and the Torn travel timer are with Test",
+   "updated": "2026-12-29T13:10:16Z",
    "log": [
+    [
+     "working",
+     "Fixing old sessions on the AI board, panels, queued messages and the Torn travel timer",
+     "2026-12-29T11:06:30Z"
+    ],
     [
      "waiting",
      "Call Maya is out in 0.145.0",
@@ -588,11 +593,6 @@
      "working",
      "Tidying up AI sessions, with a way to pause them",
      "2026-12-28T22:51:22Z"
-    ],
-    [
-     "waiting",
-     "Tidied up Torn, Compare and Time and stats, ready for testing",
-     "2026-12-28T22:35:38Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
