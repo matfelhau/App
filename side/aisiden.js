@@ -30,7 +30,7 @@ setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. Uten sikker status sier vi aldri at den venter.
 // lagt = satt på pause, selv = en fast jobb i økta var det siste som skjedde, lest = du har sett svaret, og det spør ikke om noe (aipause.js).
 function aiKol(r,utenPause=false){
-  const k=aiKol0(r);if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
+  const k=aiKol0(r);if(utenPause!==true&&k!=='jobb'&&aiVekk(r))return'lest';if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
   if(r.selv)return r.svart&&ayNylig({e:r.svart})&&!aiLest(r)?'tur':ayJobbTil(r)||ayJobber.feil.includes(r.id[0])?'selv':'lest';return k==='tur'&&(aiLest(r)||!ayNylig({e:r.svart||(r.ferdig&&r.svart===0?0:r.e)}))?'lest':k;
 }
 function aiKol0(r){
