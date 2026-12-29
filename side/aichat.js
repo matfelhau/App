@@ -13,7 +13,7 @@ const acHvor=q=>`${q.agent?`<small>Asked by an agent: ${esc(q.agent)}</small>`:'
 const acKort=q=>{const hel=!q.lang&&q.L.reduce((a,f)=>a+f[1].length+f[1].split('\n').length*30,0)<420;return`<div class="aq"><b>${acTit(q)}</b>${acSpor(q.id).length>1?`<small>One of ${acSpor(q.id).length} questions</small>`:''}${hel?acFelt(q)+acHvor(q)+acKnapper(q):`<div class="aqk"><button class="bt" data-do="acapne" data-id="${q.id}">Read it and answer</button></div>`}</div>`};
 /* ---------- Hentingen ---------- */
 async function acHent(){
-  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&aiFane==='ainaa'||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId;
+  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||ideJobbSpor())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId;
   try{const o=await acLes('aispor');acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);
     const vis=JSON.stringify([acQ,[...acG]]);if(vis!==acVist&&page==='ai'){acVist=vis;soft()}
     if(id&&!playing()){const d=await acLes('aichat',id+(acAlle===id?'|alle':''));if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{acHenter=false}
