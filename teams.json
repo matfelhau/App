@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T09:59:49Z",
+ "updated": "2026-12-29T10:02:45Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.152.0",
-   "updated": "2026-12-29T07:38:33Z",
-   "version": "0.152.0",
+   "status": "working",
+   "doing": "Testing 0.153.0, with Streamers back",
+   "updated": "2026-12-29T10:02:45Z",
+   "version": "0.153.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.152.0",
+     "2026-12-29T07:38:33Z"
+    ],
     [
      "working",
      "Testing 0.152.0 again, with the League fix",
@@ -173,11 +178,6 @@
      "idle",
      "Approved 0.150.0",
      "2026-12-29T05:17:38Z"
-    ],
-    [
-     "working",
-     "Testing the finished 0.150.0 on Windows",
-     "2026-12-29T05:00:19Z"
     ]
    ]
   },
