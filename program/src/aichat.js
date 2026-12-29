@@ -192,5 +192,5 @@ module.exports=d=>{
   const spor=()=>JSON.stringify({Q:[...Q.values()].map(vis),G:[...new Set([...[...G].filter(([,g])=>g.p).map(([id])=>id),...[...KOE].filter(([,L])=>L.some(koeIgjen)).map(([id])=>id)])]});
   // Er det slått på i Claude Code, må vi lytte fra MAYA starter.
   if(K.port)apne().catch(()=>{});
-  return{LES:{'aichat:':chat,'aispor:':spor,'aihook:':valg},SKRIV:{'aisend:':send,'ainy:':ny,'aisvar:':svar,'aistoppsend:':stopp,'aikoe:':koeGjor,'aihook:':settValg},opptatt:()=>holder>0||[...KOE.values()].some(L=>L.some(x=>koeIgjen(x)||Date.now()-x.tid<72e5)),uferdig:()=>[...KOE].flatMap(([id,L])=>L.map(x=>[id,x.tekst])),_:{utenKo:v=>koNei=v,synlig,felter,port:()=>port,kode:()=>K.kode}};
+  return{LES:{'aichat:':chat,'aispor:':spor,'aihook:':valg},SKRIV:{'aisend:':send,'ainy:':ny,'aisvar:':svar,'aistoppsend:':stopp,'aikoe:':koeGjor,'aihook:':settValg},opptatt:()=>holder>0||[...KOE.values()].some(L=>L.some(x=>koeIgjen(x)||Date.now()-x.tid<72e5)),uferdig:()=>[...KOE].flatMap(([id,L])=>L.map(x=>[id,x.tekst])),_:{linje:samLinje,lesbar,utenKo:v=>koNei=v,synlig,felter,port:()=>port,kode:()=>K.kode}};
 };
