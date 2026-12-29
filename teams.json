@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T06:11:00Z",
+ "updated": "2026-12-29T06:11:14Z",
  "teams": [
   {
    "id": "development",
@@ -184,10 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "The new Ideas page is waiting for Windows tests",
-   "updated": "2026-12-29T05:25:48Z",
+   "status": "idle",
+   "doing": "The new Ideas page is out in 0.151.0",
+   "updated": "2026-12-29T06:11:13Z",
    "log": [
+    [
+     "waiting",
+     "The new Ideas page is waiting for Windows tests",
+     "2026-12-29T05:25:48Z"
+    ],
     [
      "waiting",
      "The new Ideas page is first in line, starting around noon",
@@ -232,11 +237,6 @@
      "waiting",
      "Sketches for Overview and the game pages are approved and handed over",
      "2026-12-28T21:53:10Z"
-    ],
-    [
-     "waiting",
-     "Waiting for pictures of For you, to compare with the sketch",
-     "2026-12-28T20:56:30Z"
     ]
    ]
   },
