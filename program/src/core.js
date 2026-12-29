@@ -80,7 +80,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
+  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next)return byttMotor(vis);
@@ -504,7 +504,7 @@ while($true){
       // Vinduet til Spotify er tatt hånd om, så lenken kan åpnes.
       if(o.klar){for(const f of m.klar?.splice(0)||[])f();continue}
       // Beholdt Spotify tastaturet, tar MAYA det tilbake selv. Trykket ditt var i MAYA, så Windows slipper det til.
-      if(o.fokus){if(mus===m&&!spiller&&win?.isVisible()&&!win.isMinimized())win.focus();continue}
+      if(o.fokus){if(mus===m&&(!spiller||Date.now()-sangApnet<15e3)&&win?.isVisible()&&!win.isMinimized())win.focus();continue}
       if(o.t!==m.siste.t||o.a!==m.siste.a){m.bilde='';m.nr++}if(o.b){try{const b=nativeImage.createFromBuffer(Buffer.from(o.b,'base64')),{width:w,height:h}=b.getSize();if(w){m.bilde=(Math.max(w,h)>300?b.resize(w>=h?{width:300,quality:'good'}:{height:300,quality:'good'}):b).toDataURL();m.nr++}}catch{}delete o.b}const ny={...o,nr:m.bilde?m.nr:0,at:Date.now()};ny.n=musLik(m.siste,ny)?m.siste.n:++musN;m.siste=ny;if(ny.n===musN)musVekk(m)}});
     const slutt=()=>{if(mus===m){clearInterval(m.vakt);m.dod=Date.now();m.siste={s:'nei'};musVekk(m)}};m.p.on('error',slutt);m.p.on('exit',slutt);m.vakt=setInterval(()=>{if((Date.now()-m.sett>7e3||!win?.isVisible())&&!sangko?.paa())musSlutt()},2e3);return mus=m};
   // Svaret er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re:'None'|'List'|'Track', nr: bildet, at: når}, v: volumet til Spotify i prosent, vm: dempet, n: nummeret på svaret, ellers {s:'venter'}, {s:'ingen'} eller {s:'nei'}.
@@ -513,7 +513,7 @@ while($true){
   // isVisible() er sann også da, så vi sammenligner med rammen til vinduet foran, som måleskriptet leser hvert femte sekund.
   let ramme=null;const settRamme=t=>{const r=t.split(',').map(Number);ramme=r.length===4&&r.every(Number.isFinite)?r:null;return true};
   const dekket=()=>{if(!spiller||!ramme||win.isFocused())return false;const b=win.getBounds(),s=screen.getDisplayMatching(b).bounds,x=Math.max(b.x,s.x),y=Math.max(b.y,s.y),u=screen.dipToScreenRect(win,{x,y,width:Math.min(b.x+b.width,s.x+s.width)-x,height:Math.min(b.y+b.height,s.y+s.height)-y});return ramme[0]<=u.x+2&&ramme[1]<=u.y+2&&ramme[2]>=u.x+u.width-2&&ramme[3]>=u.y+u.height-2};
-  const musikk=async t=>{if(!win32||!win?.isVisible()||win.isMinimized()){if(!sangko?.paa())musSlutt();return'{"s":"ingen"}'}if(dekket()){musSlutt();return'{"s":"venter"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
+  const musikk=async t=>{if(!win32||!win?.isVisible()||win.isMinimized()){if(!sangko?.paa())musSlutt();return'{"s":"ingen"}'}if(dekket()){if(!sangko?.paa())musSlutt();return'{"s":"venter"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
   const musikkTrykk=k=>{if(k==='artist'){const a=mus?.siste?.a;if(!a||spiller)return false;return shell.openExternal('spotify:search:'+encodeURIComponent(String(a).slice(0,200))).then(()=>true)}if(!['toggle','next','previous','shuffle','repeat'].includes(k)&&!/^(seek \d{1,5}|volum (\d\d?|100)|demp [01])$/.test(k))throw Error('EINVAL: music');if(!mus||mus.dod)return false;mus.p.stdin.write(k+'\n');return true};
   // Sangteksten fra LRCLIB, til sangen som spilles, eller til «sang, artist, lengde» på hver sin linje når siden til en sang er åpen. Hentes bare når du åpner teksten, ligger i minnet for de siste tjue sangene, og lagres aldri. Bare navnet på sangen og artisten sendes.
   const TEKST=new Map,forenkle=t=>t.replace(/\s[-–]\s.*(remaster|version|edit|mix|live|mono|stereo).*$/i,'').replace(/\s*[([](feat|ft|with)\b[^)\]]*[)\]]/ig,'').trim(),sangtekst=async(q='')=>{
@@ -912,6 +912,7 @@ while($true){
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
   const ideMappe=async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
+  const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
   const minide=last('minide.js',{spiller:()=>spiller});
   const ideer=last('ideer.js',{spiller:()=>spiller,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
@@ -930,8 +931,10 @@ while($true){
   const prosjekt=last('prosjekt.js',{nyesteProgram,spiller:()=>spiller,versjon:String(bundle.v||''),navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
   // Køen for tungt arbeid i bakgrunnen, og jobben som leser tall fra opptakene. Går bare når ingen spill er åpne.
   // Spotify legger seg gjerne foran når den åpner en lenke. Var MAYA foran, hentes den tilbake én gang, så du blir der du trykket.
-  const apneSpotify=async(u,kald)=>{const her=win?.isFocused();if(her){const tilbake=()=>setTimeout(()=>{if(!spiller&&win&&!win.isDestroyed()&&win.isVisible())win.focus()},150);win.once('blur',tilbake);setTimeout(()=>win?.removeListener('blur',tilbake),kald?5e3:2500)}await shell.openExternal(u,{activate:false})};
-  const sangko=last('sangko.js',{ARTDIR,nettJson,mb,mbPlass,tekst,ADRESSE,spiller:()=>spiller,mus:()=>win32&&!spiller?(mus&&!mus.dod?mus:musStart()).siste:null,apne:apneSpotify,trykk:k=>{if(win32&&!spiller)(mus&&!mus.dod?mus:musStart()).p.stdin.write(k+'\n')},klar:()=>new Promise(r=>{if(!win32||spiller)return r();const m=mus&&!mus.dod?mus:musStart();(m.klar||=[]).push(r);setTimeout(r,4e3)}),...(dev&&process.env.ALTMULIG_NETT?{tid:{takt:5}}:{})});
+  // Måleskriptet ser bare etter spillet hvert femte sekund. Har MAYA tastaturet, er ikke spillet foran, uansett hva det sist sa. Spotify tar tastaturet et øyeblikk når lenken åpnes, og det teller heller ikke.
+  let sangApnet=0;const spillForan=()=>spiller&&!win?.isFocused()&&Date.now()-sangApnet>2500,sangMus=()=>win32&&(!spillForan()||sangko?.paa())?(mus&&!mus.dod?mus:musStart()):null;
+  const apneSpotify=async(u,kald)=>{sangApnet=Date.now();const her=win?.isFocused();if(her){const tilbake=()=>setTimeout(()=>{if(!spiller&&win&&!win.isDestroyed()&&win.isVisible())win.focus()},150);win.once('blur',tilbake);setTimeout(()=>win?.removeListener('blur',tilbake),kald?5e3:2500)}await shell.openExternal(u,{activate:false})};
+  const sangko=last('sangko.js',{ARTDIR,nettJson,mb,mbPlass,tekst,ADRESSE,spiller:spillForan,mus:()=>sangMus()?.siste??null,apne:apneSpotify,trykk:k=>{sangMus()?.p.stdin.write(k+'\n')},klar:()=>new Promise(r=>{const m=sangMus();if(!m)return r();(m.klar||=[]).push(r);setTimeout(r,4e3)}),...(dev&&process.env.ALTMULIG_NETT?{tid:{takt:5}}:{})});
   const jobber=opptak&&last('jobber.js',{apent:global.__opptak&&dev?global.__opptak.apent:undefined,vakt:dev&&global.__opptak?.vakt,venter:dev&&global.__opptak?.jobbvent,logg:opptak.logg,spiller:()=>spillApent,opptatt:()=>opptak.opptatt(),si:t=>side('jobber',t)});
   const hentJs=fil=>{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports};
   let tallfra=null;if(jobber)try{const kode={};for(const n of['leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','sider.js'])kode[n]=bundle.files[n];const m={exports:{}};new Function('module','require','process',kode['battlepass.js'])(m,require,process);
@@ -939,7 +942,7 @@ while($true){
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
   const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
-  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,minide,endringer,utkast])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,minide,endringer,utkast,aisok])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
     twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
@@ -953,8 +956,15 @@ while($true){
     hent:(u,o)=>net.fetch(u,o),versjonNå:process.versions.electron,nyere:lib.newer,
     fri:()=>motorFri()&&!busy&&!opptak?.opptatt()&&!aichat?.opptatt()&&!utkast?.venter(),
     kanBytte:vis=>vis||!win.isVisible(),lagre:()=>flush(true),taKopi:v=>{
-      const f=path.join(DATA,'data.json');
-      fs.copyFileSync(f,path.join(DATA,'data-for-skall-'+v+'.json'));
+      // Ved avbrudd blir arbeidsfilen tatt med i «slett-kopier», men aldri i listen over utgaver.
+      const f=path.join(DATA,'data-for-skall-'+v+'.json'),tmp=path.join(DATA,'data-kopi-skall.json');
+      const t=fs.readFileSync(path.join(DATA,'data.json'),'utf8'),d=JSON.parse(t).days;
+      if(!d||typeof d!=='object'||Array.isArray(d))throw Error('EINVAL: data');
+      try{
+        fs.writeFileSync(tmp,t,{flush:true});
+        if(fs.readFileSync(tmp,'utf8')!==t)throw Error('EIO: copy');
+        fs.renameSync(tmp,f)
+      }catch(e){fs.rmSync(tmp,{force:true});throw e}
     },
     avslutt:()=>app.quit(),vis:t=>api.note(t)
   }):null;

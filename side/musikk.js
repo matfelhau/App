@@ -33,13 +33,12 @@ function musSiste(){
   for(let b=0;b<400;b++){const k=key(dayAt(b)),L=store.days[k]?.ly?lyDag(k):[];for(let i=L.length-1;i>=0;i--){const x=L[i],s=store.lytt[x.i],ap=s?.[4]||'Spotify';if(!s?.[0]||x.m<5||catOf(ap)===HIDE)continue;return{t:s[0],a:s[1]||'',al:s[3]||'',ap,naar:x.e*1e3,b}}}return null;
 }
 const musNaar=x=>`Last played ${x.b?x.b===1?'yesterday':jDag(key(x.naar)):klok(x.naar)}`;
-// Mens et spill er åpent, åpner Play bare appen. En bestemt sang kan ta skjermen fra spillet når den startes.
 function musStille(maalere,sier){
-  const x=musSiste(),spill=playing(),hint=musHint(),h=`<div class="mzh mzst">${sier}${maalere}</div>`;
+  const x=musSiste(),hint=musHint(),h=`<div class="mzh mzst">${sier}${maalere}</div>`;
   if(!loaded)return'<div class="mzz"></div><div class="mzm"></div>'+h;
   if(!x)return`<div class="mzz" role="group" aria-label="Music"><span class="mzb mztom">${ic('music')}</span><div class="mzt"><a class="mzap" href="#musikk">Open Music</a></div></div><div class="mzm">${hint}</div>${h}`;
-  const egen=x.ap==='Spotify'&&!spill,hva=egen?`Play ${x.t}`:`Open ${x.ap}`;
-  return`<div class="mzz" role="group" aria-label="Last played"><span class="mzb">${x.a?omsl(x.a,x.al||x.t):ico(x.ap)}</span><div class="mzt"><b class="el" title="${esc(x.t)}">${esc(x.t)}</b>${x.a?`<a class="el mza" href="${artAdr(x.a)}" title="Open ${esc(x.a)}">${esc(x.a)}</a>`:''}</div></div><div class="mzm" role="group" aria-label="${esc(x.ap)}"><div class="mzn"><button class="mzk stor" data-do="${egen?'mussiste':'aapne'}" data-id="${egen?'':esc(x.ap)}" aria-label="${esc(hva)}" title="${esc(hva)}">${ic('play')}</button></div><span class="mzsi">${spill?esc(hva):musNaar(x)}</span></div>${h}`;
+  const egen=x.ap==='Spotify',hva=egen?`Play ${x.t}`:`Open ${x.ap}`;
+  return`<div class="mzz" role="group" aria-label="Last played"><span class="mzb">${x.a?omsl(x.a,x.al||x.t):ico(x.ap)}</span><div class="mzt"><b class="el" title="${esc(x.t)}">${esc(x.t)}</b>${x.a?`<a class="el mza" href="${artAdr(x.a)}" title="Open ${esc(x.a)}">${esc(x.a)}</a>`:''}</div></div><div class="mzm" role="group" aria-label="${esc(x.ap)}"><div class="mzn"><button class="mzk stor" data-do="${egen?'mussiste':'aapne'}" data-id="${egen?'':esc(x.ap)}" aria-label="${esc(hva)}" title="${esc(hva)}">${ic('play')}</button></div><span class="mzsi">${musNaar(x)}</span></div>${h}`;
 }
 function musFelt(e,maalere='',sier=''){
   const paa=!!own&&!demo&&store.musikk!==false;const spor=paa&&(!!MUS||musApen()||musIdag()),M=paa?MUS:null;e.toggleAttribute('data-musikk',spor);musKlokker(spor,!!M);const staar=paa&&store.linje!==false;e.classList.toggle('medmus',!!M||staar);if(!M)return staar?musStille(maalere,sier):'';

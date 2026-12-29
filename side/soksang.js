@@ -54,7 +54,7 @@ function sosInn(G,M,q){
 const sosArtist=q=>{const m=sosOrd(q),M=new Map;for(const x of msAlle())if(x.a)M.set(x.ar,(M.get(x.ar)||0)+x.m);const ar=[...M].filter(([k])=>m(' '+sosNorm(k))).sort((a,b)=>b[1]-a[1])[0]?.[0],id=ar&&artId(ar);return id?'\t'+id:''};
 let sosNr=0;
 async function sosFinn(q){
-  const nr=++sosNr,v={ikon:sokSy('search'),navn:q,sp:'Songs called…',H:[],tom:'Looking…',alt:true};if(playing())return say('Songs can’t be looked up while a game is in front.');sokInn(v);const mitt=sokVed;
+  const nr=++sosNr,v={ikon:sokSy('search'),navn:q,sp:'Songs called…',H:[],tom:'Looking…',alt:true};if(lstForan())return say('Songs can’t be looked up while a game is in front.');sokInn(v);const mitt=sokVed;
   let R=null;try{R=JSON.parse(await desk.fs.readFile('sangsok:'+q+sosArtist(q),'utf8'))}catch{}if(nr!==sosNr||sokVed!==mitt)return;
   if(!Array.isArray(R))mitt.tom='Couldn’t look up songs. Try again in a moment.';else{const kjent=new Map(sosAlle().S.map(r=>[sjNokkel(r.a)+'\n'+likN(r.t),r]));mitt.H=R.filter(x=>Array.isArray(x)&&x[0]&&x[1]).slice(0,40).map(([t,a,al])=>sosRad(kjent.get(sjNokkel(a)+'\n'+likN(t))||{t:String(t),a:String(a),al:String(al||''),c:0,m:0,ny:1}));mitt.tom='No songs found'}
   sokGml='\0';find();
