@@ -1,0 +1,20 @@
+// Neverness to Everness på ekte Windows: MAYA finner spillet, og Play åpner launcheren og aldri spillfilen. Spillet og launcheren er tomme vinduer laget her. Kjøres bare på GitHub: node nte-app-test.js
+const{_electron}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),http=require('http'),{execFileSync}=require('child_process'),{byggSrc,ps,byggExe}=require('./winhjelp.js');
+if(process.platform!=='win32'||!process.env.GITHUB_ACTIONS){console.log('Kjøres bare på GitHub.');process.exit(1)}
+let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log(`::${c?'notice':'error'}::${c?'ok':'FEIL'} ${n} ${JSON.stringify(x).slice(0,900)}`)},vent=ms=>new Promise(r=>setTimeout(r,ms)),N='Neverness to Everness';
+const M0=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'nte-')),ROT='C:\\Spillprove\\Neverness To Everness',WIN=ROT+'\\Client\\WindowsNoEditor\\HT\\Binaries\\Win64',REG='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NTEProve';
+fs.mkdirSync(WIN,{recursive:true});byggExe(WIN,'HTGame');byggExe(ROT,'NTEGlobalLauncher');const reg=(...a)=>execFileSync('reg.exe',a,{stdio:'ignore'});reg('add',REG,'/v','DisplayName','/d','Neverness To Everness','/f');reg('add',REG,'/v','InstallLocation','/d',ROT,'/f');
+const gaar=n=>!/^\s*$/.test(ps(`@(Get-Process -Name '${n}' -ErrorAction SilentlyContinue).Id -join ','`)),drep=()=>{for(const n of['HTGame','NTEGlobalLauncher'])try{execFileSync('taskkill',['/F','/IM',n+'.exe'],{stdio:'ignore'})}catch{}};
+byggSrc('src-nte','play:n=>startSpill(medNavn(n)),x:n=>{const x=medNavn(n);return{s:x.s,v:x.v,k:startKommando(x.v),l:launcherFor(x)}},naa:()=>start.filter(a=>/nte|neverness/i.test(a.n+a.id))');
+const srv=http.createServer((q,r)=>{r.statusCode=404;r.end()}).listen(8126),H=path.join(M0,'hjem'),D=path.join(H,'AppData','Local','AltMulig','app');fs.mkdirSync(D,{recursive:true});
+fs.writeFileSync(path.join(D,'data.json'),JSON.stringify({v:1,imported:true,days:{'2026-12-28':{a:{[N]:60},h:Array.from({length:24},(_,i)=>i===18?60:0),ai:[]}},sess:[],apps:{[N]:{c:'Spill',p:WIN+'\\HTGame.exe'}}}));
+const runde=async(navn,riktig)=>{const u='http://127.0.0.1:8126',a=await _electron.launch({executablePath:path.join(__dirname,'node_modules','electron','dist','electron.exe'),args:['--no-sandbox','src-nte/main.js'],cwd:__dirname,env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_NETT:u,ALTMULIG_URL:u+'/x',ALTMULIG_STEAMAPI:u,ALTMULIG_TORNAPI:u}}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));
+  let x={};for(let i=0;i<180;i++){try{x=await p.evaluate(n=>window.__p.x(n),N)}catch{}if(x.k&&riktig(x))break;await vent(500)}ok(navn+': MAYA vet hvordan den åpnes',!!x.k&&riktig(x)&&x.l==='the NTE launcher',[x,await p.evaluate(()=>window.__p.naa())]);
+  ok(navn+': ingenting går før Play',!gaar('NTEGlobalLauncher')&&!gaar('HTGame'));await p.evaluate(n=>window.__p.play(n),N);let l=false;for(let i=0;i<40&&!(l=gaar('NTEGlobalLauncher'));i++)await vent(500);await vent(3e3);ok(navn+': launcheren åpnet seg',l);ok(navn+': spillfilen ble ikke startet',!gaar('HTGame'));
+  ok(navn+': beskjeden',/Press Start in the NTE launcher/.test(await p.textContent('#msg')),await p.textContent('#msg'));drep();await a.close();await vent(2e3)};
+(async()=>{
+  await runde('uten snarvei',x=>x.v?.d!==undefined&&/NTEGlobalLauncher\.exe$/.test(x.k[1][0]));
+  ps(`$w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Neverness To Everness.lnk')); $s.TargetPath='${ROT}\\NTEGlobalLauncher.exe'; $s.Save()`);
+  let S='';for(let i=0;i<30&&!/Neverness/.test(S);i++){S=ps(`Get-StartApps | Where-Object { $_.Name -match 'Neverness' } | ForEach-Object { $_.Name+' | '+$_.AppID }`);await vent(1e3)}console.log('Startmenyen:',S.trim());
+  await runde('med snarvei',x=>/^shell:AppsFolder/.test(x.k[1][0]));
+})().catch(e=>ok('prøven gikk til ende',false,e.stack)).finally(()=>{drep();try{reg('delete',REG,'/f')}catch{}srv.close();console.log(feil+' feil');process.exit(feil?1:0)});
