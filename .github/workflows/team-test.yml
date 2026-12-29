@@ -12,8 +12,28 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: node program/oktmappe-test.js
+  # Kø og Steer med det ekte Claude Code og det ekte Codex, og liksom-modeller på maskinen. Ingen konto.
+  styr:
+    if: "!contains(github.event.head_commit.message, 'bare:') || contains(github.event.head_commit.message, 'bare:styr')"
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Hent programmene
+        shell: pwsh
+        run: |
+          mkdir "$env:RUNNER_TEMP\ekte" | Out-Null; Set-Location "$env:RUNNER_TEMP\ekte"; npm init -y | Out-Null; npm i @anthropic-ai/claude-code@2.1.358 @openai/codex@0.180.0
+          $x=(Get-ChildItem node_modules -Recurse -Filter codex.exe | Select-Object -First 1); Copy-Item node_modules\@anthropic-ai\claude-code\bin\claude.exe $x.DirectoryName
+          "EKTEBIN=$($x.DirectoryName)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV; Get-ChildItem $x.DirectoryName
+      - run: node program/styr-ekte-test.js
+      - run: node program/aichat-test.js
+        if: always()
+      - run: node program/ainaa-test.js
+        if: always()
   windows:
-    if: "!contains(github.event.head_commit.message, 'bare:mappe')"
+    if: "!contains(github.event.head_commit.message, 'bare:mappe') && !contains(github.event.head_commit.message, 'bare:styr')"
     strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:varsel') && '[\"varsel\"]' || contains(github.event.head_commit.message, 'bare:ideas') && '[\"ideas\"]' || contains(github.event.head_commit.message, 'bare:tre') && '[\"ui\",\"skala\",\"navn\"]' || contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || contains(github.event.head_commit.message, 'bare:snarvei') && '[\"snarvei\"]' || contains(github.event.head_commit.message, 'bare:minecraft') && '[\"minecraft\"]' || contains(github.event.head_commit.message, 'bare:hopp') && '[\"hopp\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\",\"snarvei\",\"minecraft\",\"varsel\",\"ideas\"]') }}" } }
     runs-on: windows-latest
     timeout-minutes: 25
