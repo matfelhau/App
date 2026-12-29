@@ -69,15 +69,15 @@ const evlAlle=()=>gqOrden().flatMap(evlFor),evlD=t=>fmt(t,{day:'numeric',month:'
 const evlNaar=x=>!x.b||x.a>Date.now()&&x.y==='v'?`from ${evlD(x.a)}`:x.a>Date.now()?`${evlD(x.a)} to ${evlD(x.b)}`:x.b<Date.now()?`ended ${evlD(x.b)}`:`until ${evlD(x.b)}`;
 const evlOm=t=>{const d=until(key(t)),h=(t-Date.now())/36e5;return d<=0?h<1?'in less than an hour':`in ${fl(Math.round(h),'hour')}`:d===1?'tomorrow':`in ${d} days`};
 const evlIgjen=x=>x.a>Date.now()?`Starts ${evlOm(x.a)}`:x.b&&x.b<=Date.now()?'Over':x.b?`Ends ${evlOm(x.b)}`:'Out now';
-// Bannere først, så nye versjoner og dine egne, så det som slutter snart. Hver boks får den første linjen med plass.
+// Det som slutter innen tre dager først, så bannere, nye versjoner, dine egne og resten. Hver boks får den første linjen med plass.
 function evlLinjer(L){
-  const R={b:0,v:1,o:2,e:3},nå=Date.now(),S=[...L].sort((p,q)=>(p.b&&p.b<nå)-(q.b&&q.b<nå)||R[p.y]-R[q.y]||(p.b||1e15)-(q.b||1e15)),B=[];
+  const R={b:0,v:1,o:2,e:3},nå=Date.now(),haster=x=>x.b>nå&&until(key(x.b))<=3?0:1,dag=x=>x.b?until(key(x.b)):1e6,S=[...L].sort((p,q)=>(p.b&&p.b<nå)-(q.b&&q.b<nå)||haster(p)-haster(q)||(haster(p)?0:dag(p)-dag(q))||R[p.y]-R[q.y]||(p.b||1e15)-(q.b||1e15)),B=[];
   for(const x of S){const a=evlX(x.a),b=Math.max(a+EVLDAG,evlX(x.b||x.a+14*864e5));let l=B.findIndex(r=>r.every(q=>q.v>=b||q.h<=a));if(l<0){l=B.length;B.push([])}B[l].push({x,v:a,h:b})}return B;
 }
 const evlX=t=>Math.max(0,((t-evlMidt(Date.now()))/864e5+EVLFOR)*EVLDAG);
 function evlRad(n){
   const L=evlFor(n),B=evlLinjer(L),å=evlAlt.has(n),V=å||B.length<=3?B:B.slice(0,3),rest=add(B.slice(V.length).map(r=>r.length)),y=medNavn(n),en=V.length<2,q=`color-mix(in srgb,${spillTone(y)} 62%,#0b0d15)`;VIST.set(y.id,y);
-  return`<div class="evlr" style="--q:${q};height:${en?126:44+V.length*38+14}px"><h3><span>${ico(n)}${esc(vis(n))}</span>${rest||å&&B.length>3?`<button class="bt liten" data-do="evlalt" data-id="${esc(n)}" aria-expanded="${å}">${å?'Show fewer':`${rest} more`}</button>`:''}</h3>${L.length?V.map((r,l)=>r.sort((a,b)=>a.v-b.v).map(({x,v,h})=>
+  return`<div class="evlr${L.length?'':' evltm'}" style="--q:${q};height:${en?126:44+V.length*38+14}px"><h3><span>${ico(n)}${esc(vis(n))}</span>${rest||å&&B.length>3?`<button class="bt liten" data-do="evlalt" data-id="${esc(n)}" aria-expanded="${å}">${å?'Show fewer':`${rest} more`}</button>`:''}</h3>${L.length?V.map((r,l)=>r.sort((a,b)=>a.v-b.v).map(({x,v,h})=>
     `<button class="evlb${en?' evlst':''}${x.b&&x.b<Date.now()?' evlov':''}${x.b?'':' evlop'}" data-do="evlvelg" data-id="${esc(x.i)}" aria-pressed="${evlValgt===x.i}" style="left:${Math.round(v)+2}px;width:${Math.round(h-v)-4}px;top:${44+l*38}px" data-tip="${esc(x.n)}\t${evlNaar(x)}">${spillPynt(y)}<span><b>${esc(x.n)}</b><small>${evlNaar(x)}</small></span></button>`).join('')).join(''):`<p class="m">${evlKilde(n)?evlGang||!demo&&!store.evdato?.t?.[evlKilde(n)]?'Looking for dates…':'No dates right now':'This game has no dates MAYA can read'}</p>`}</div>`;
 }
 function evlDel(x){
@@ -92,8 +92,14 @@ function eventside(){
 }
 // Tidslinjen står der du dro den, også når siden tegnes på nytt.
 const evlStart=()=>EVLFOR*EVLDAG-($('evlt').clientWidth<600?60:120);
-function settEvents(){const e=$('evlt');if(!e)return;const r=evlRull??evlStart();if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r}
-document.addEventListener('scroll',e=>{if(e.target.id==='evlt')evlRull=e.target.scrollLeft},true);
+function settEvents(){const e=$('evlt');if(!e)return;const r=evlRull??evlStart();if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r;evlPlass()}
+// Navnet står ved kanten så lenge boksen synes. Er det for trangt til datoen, vises bare navnet, og datoen står ved peking.
+const evlMaal=new WeakMap;
+function evlPlass(){
+  const e=$('evlt');if(!e)return;const s=e.scrollLeft,A=[...e.querySelectorAll('.evlb')].map(b=>{const t=b.lastElementChild,l=parseFloat(b.style.left),igjen=l+parseFloat(b.style.width)-Math.max(s,l),n=t.textContent;let m=evlMaal.get(b);if(m?.n!==n){const[x,y]=t.children;b.classList.remove('evlsm');t.style.maxWidth='none';const p=x.scrollWidth,q=y.scrollWidth;evlMaal.set(b,m={n,w:(b.classList.contains('evlst')?Math.max(p,q):p+q+9)+26})}return[b,t,igjen,m.w]});
+  for(const[b,t,i,w]of A){b.classList.toggle('evlsm',i<w);t.style.maxWidth=Math.max(0,i)+'px'}
+}
+document.addEventListener('scroll',e=>{if(e.target.id==='evlt'){evlRull=e.target.scrollLeft;evlPlass()}},true);
 document.addEventListener('pointerdown',e=>{evlDro=false;const t=e.target.closest?.('#evlt');if(t&&e.pointerType==='mouse'&&e.button===0)evlDrar={x:e.clientX,s:t.scrollLeft,m:false}});
 document.addEventListener('pointermove',e=>{const t=evlDrar&&$('evlt');if(!t)return;const d=e.clientX-evlDrar.x;if(Math.abs(d)>4)evlDrar.m=true;if(evlDrar.m){t.classList.add('evldr');t.scrollLeft=evlDrar.s-d}});
 for(const h of['pointerup','pointercancel'])document.addEventListener(h,()=>{if(!evlDrar)return;evlDro=evlDrar.m;evlDrar=null;$('evlt')?.classList.remove('evldr');setTimeout(()=>{evlDro=false})});
