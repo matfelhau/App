@@ -53,12 +53,13 @@ module.exports=d=>{
       const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
       skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
+  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
     async kjor(j,{stopp,pst}){await klar(stopp);await opptak.klar();const B=bilder();let riktig=0,sikkerFeil=0,i=0;for(const b of B.b){let s;await kjor({gjor:'prov',ff:opptak.exe,fil:path.join(PROVE,b.f),spill:b.n,felt:b.felt,h:b.h},stopp,m=>s=m.svar);if(s?.v===b.v)riktig++;else if(s?.ok)sikkerFeil++;pst(++i/B.b.length*100)}
       const N=bilder();skriv(PROVFIL,{...N,v:O.VERSJON,antall:B.b.length,riktig,sikkerFeil});logg(`test pictures: ${riktig} of ${B.b.length} right, ${sikkerFeil} certain but wrong`)}};
-  const ut=(id,o)=>o.e.map(e=>({...e,id,kl:o.s+e.til*1e3}));
+  const ut=(id,o)=>medSider(id,o.e).map(e=>({...e,id,kl:o.s+e.til*1e3}));
   // Det nyeste tallet for hvert spill. Er det nyeste ikke sikkert, følger det siste sikre med.
   // Et sikkert tall som ikke kan stemme med de andre opptakene, regnes som usikkert.
   const siste=()=>{const S={};for(const[id,o]of funn()){const G=O.finnSpill(o.n);if(!G)continue;for(const e of ut(id,o))((S[G.navn]||={})[e.felt]||=[]).push({...e,kl0:o.s+e.t*1e3,video:opptak.liste().some(x=>x.id===id)?1:0})}
@@ -75,9 +76,9 @@ module.exports=d=>{
     const tatt=new Set;let nytt=false;for(const[,h,x]of par.sort((a,b)=>a[0]-b[0]))if(!h.nokkel&&!tatt.has(x)){h.nokkel=x.k;tatt.add(x);if(x.fra!==h.fraKl||x.til!==h.kl){x.fra=h.fraKl;x.til=h.kl;nytt=true}}
     const brukt=new Set(nokler.map(x=>x.k));for(const h of H)if(!h.nokkel){let k=`${h.spill}|${h.type}|${h.id}|${h.t}`;while(brukt.has(k))k+='b';brukt.add(k);h.nokkel=k;nokler.push({k,fra:h.fraKl,til:h.kl});nytt=true}
     if(nytt){nokler=nokler.sort((a,b)=>a.til-b.til).slice(-50000);skrivNokler()}return A};
-  const hendelser=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of f.e)if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const h of O.hendelser(o,O.kjede(o,L)))ut.push({nokkel:'',spill:G.navn,...h})}return nokkel(ut.sort((a,b)=>b.kl-a.kl).slice(0,500))};
+  const hendelser=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of medSider(id,f.e))if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const h of O.hendelser(o,O.kjede(o,L)))ut.push({nokkel:'',spill:G.navn,...h})}return nokkel(ut.sort((a,b)=>b.kl-a.kl).slice(0,500))};
   // Stjernene i utfordringene som går i runder, slik de sto hver gang: {spill, felt, navn, kl, v, tak, slutt når spillet viste hvor lenge runden varer}.
-  const runder=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){if(!O.RUNDER[o.felt])continue;const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of f.e)if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const e of O.kjede(o,L))ut.push({spill:G.navn,felt:o.felt,navn:O.RUNDER[o.felt],kl:e.kl,v:e.v,tak:e.tak,...(Number.isFinite(e.igjenMin)?{slutt:e.kl+e.igjenMin*6e4}:{})})}return ut.sort((a,b)=>a.kl-b.kl)};
+  const runder=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){if(!O.RUNDER[o.felt])continue;const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of medSider(id,f.e))if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const e of O.kjede(o,L))ut.push({spill:G.navn,felt:o.felt,navn:O.RUNDER[o.felt],kl:e.kl,v:e.v,tak:e.tak,...(Number.isFinite(e.igjenMin)?{slutt:e.kl+e.igjenMin*6e4}:{})})}return ut.sort((a,b)=>a.kl-b.kl)};
   async function rett(t){
     const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
     skriv(fil(o.id),x);d.si?.();
@@ -88,7 +89,7 @@ module.exports=d=>{
   const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
   const skrivNokler=()=>{skriv(NOKLER,nokler);try{skriv(NOKLER+'.kopi',nokler)}catch(e){logg('copy of the keys: '+e.message)}};
   // Alle tallene samlet, til sikkerhetskopien og til å angre en sletting.
-  const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler(),...(KJ?{kamper:KJ.alt()}:{})});
+  const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler(),...(KJ?{kamper:KJ.alt()}:{}),...(KS?{sider:KS.alt()}:{})});
   // Tom tekst er alle spill. Finnes opptaket fortsatt, blir det stående et tomt funn, så det ikke leses på nytt og tallene kommer tilbake.
   const slettTall=t=>{const N=t?JSON.parse(t).map(n=>String(n).toLowerCase()):null,G=o=>[o.n,O.finnSpill(o.n)?.navn].filter(Boolean).map(n=>n.toLowerCase()),med=o=>!N||G(o).some(n=>N.includes(n)),borte=new Set;
     // Les også nøklene og opptakslisten før første endring. Uten spillnavn kan
@@ -100,7 +101,7 @@ module.exports=d=>{
     for(const x of L)if(O.finnSpill(x.n)&&med(x)&&!funn().has(x.id))funn().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
     for(const[id,o]of[...funn()])if(med(o)){fs.rmSync(fil(id,1),{force:true});for(const n of G(o))borte.add(n);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}
       if(L.some(x=>x.id===id)){const T={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),T);funn().set(id,T)}else{fs.rmSync(fil(id),{force:true});funn().delete(id)}}
-    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();KJ?.slett(med);d.endret?.();return true};
+    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();KJ?.slett(med,!N);KS?.slett(med,!N);d.endret?.();return true};
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
@@ -112,13 +113,13 @@ module.exports=d=>{
         fs.rmSync(fil(id),{force:true});funn().delete(id)
       }
     }
-    const har=new Set(hentNokler().map(x=>x.k));nokler=[...nokler,...(Array.isArray(o.nokler)?o.nokler:[]).filter(x=>typeof x?.k==='string'&&x.k.length<200&&tall(x.fra)&&tall(x.til)&&!har.has(x.k)).map(({k,fra,til})=>({k,fra,til}))];skrivNokler();KJ?.hent(o.kamper);d.endret?.();d.si?.();return true};
-  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[])],// En økt som ikke er lest, skånes for plassgrensen i to døgn. Etter det gjelder grensen, ellers fylles disken mens lesingen står på pause.
-    venter:x=>paa&&Date.now()-x.s-x.l*1e3<1728e5&&(ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`)||!!KJ?.ugjort(x.id)&&!d.gittOpp?.(`kamp|${x.id}|${KJ.VERSJON}`)),
+    const har=new Set(hentNokler().map(x=>x.k));nokler=[...nokler,...(Array.isArray(o.nokler)?o.nokler:[]).filter(x=>typeof x?.k==='string'&&x.k.length<200&&tall(x.fra)&&tall(x.til)&&!har.has(x.k)).map(({k,fra,til})=>({k,fra,til}))];skrivNokler();KJ?.hent(o.kamper);KS?.hent(o.sider,o.angre?x=>o.spill===undefined||[x.n,O.finnSpill(x.n)?.navn].some(n=>n&&(o.spill||[]).some(m=>String(m).toLowerCase()===n.toLowerCase())):null);d.endret?.();d.si?.();return true};
+  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])],// En økt som ikke er lest, skånes for plassgrensen i to døgn. Etter det gjelder grensen, ellers fylles disken mens lesingen står på pause.
+    venter:x=>paa&&Date.now()-x.s-x.l*1e3<1728e5&&(ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`)||!!KJ?.ugjort(x.id)&&!d.gittOpp?.(`kamp|${x.id}|${KJ.VERSJON}`)||!!KS?.ugjort(x.id)&&!d.gittOpp?.(`side|${x.id}|${KS.VERSJON}`)),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
-    ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
+    ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
-    glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
-    alt,LES:{'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
+    glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);KS?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
+    alt,LES:{'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),...(KS?{'lestsider:':()=>JSON.stringify(KS.funn())}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
     SKRIV:{'lestvalg:':t=>{paa=t==='1';d.endret?.();return true},'lestrett:':rett,'lestslett:':slettTall,'lesthent:':hent}};
 };

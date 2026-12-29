@@ -33,6 +33,10 @@ const F=(id,d='')=>path.join(ROT,'kamper',id+d+'.json');
   // En kopi med rare verdier skal ikke kunne skrive utenfor mappen eller velte noe.
   const g=kopi.aaaaaa;J.hent({'../../x':g,ffffff:{...g,n:'Hades II'},gggggg:{...g,k:[{t0:0,fps:5,n:1e9,f:{}}]},hhhhhh:null,iiiiii:{...g,k:[{...g.k[0],f:{tot:[[-1,1,'5']]}}]}});sjekk('ugyldige kamper i en kopi hoppes over',Object.keys(J.alt()).sort().join()==='aaaaaa,cccccc'&&!fs.existsSync(path.join(ROT,'x.json')));
   fs.writeFileSync(F('aaaaaa'),'{"v":1,');J=lag();borte=new Set;sjekk('en skadet fil velter ikke resten, og opptaket leses på nytt',!!J.alt().cccccc&&!J.alt().aaaaaa&&finn()==='aaaaaa');
+  // En skadet fil uten opptak går bare når alt slettes.
+  liste=[];fs.writeFileSync(F('jjjjjj'),'{"v":1,');J=lag();J.slett(x=>x.n==='Genshin Impact');const enda=fs.existsSync(F('jjjjjj'));J.slett(()=>true,true);sjekk('en skadet fil går når alt slettes, men ikke når et annet spill slettes',enda&&!fs.existsSync(F('jjjjjj'))&&!fs.readdirSync(path.join(ROT,'kamper')).length);
+  // Et skadet resultat tar ikke med seg kampen.
+  J.hent({kkkkkk:{...g,k:[{...g.k[0],res:[{t:20,noder:123,poeng:123,runde:'Example'},{t:21,noder:[60,63],poeng:123,runde:'Example'}]}]}});{const k=J.alt().kkkkkk?.k[0];sjekk('en skadet nodeliste utelates, og resten av kampen står',k?.res.length===1&&k.res[0].noder.length===2&&J.kamper().length>0,JSON.stringify(k?.res))}
   // Pakkingen skal gi de samme lesingene tilbake, uten de usikre.
   const R=[{t:3,tot:['100',.9],av:['80',.99]},{t:3.2,tot:['100',.9]},{t:3.4,tot:['1OO',.2]},{t:3.6},{t:3.8,tot:['100',.9],navn:['Move',.9]}],P=KM.pakk(R),U=KM.utvid(JSON.parse(JSON.stringify(P)));
   sjekk('pakk og utvid gir det samme',U.length===5&&U[1].tot?.[0]==='100'&&!U[2].tot&&!U[3].tot&&U[4].navn?.[0]==='Move'&&U[0].av?.[0]==='80'&&U[4].t===3.8,JSON.stringify(U));sjekk('det samme feltet lagres én gang',P.f.tot.length===2,JSON.stringify(P.f.tot));sjekk('tomt opptak',KM.utvid(KM.pakk([])).length===0);

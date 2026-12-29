@@ -40,7 +40,7 @@ function tegnAlt(rolig=false){roDag=key(Date.now());spn=0;const inn=document.act
     // Et bilde som ble ferdig lest etter forrige tegning, står ikke i HTML-en.
     settArtister();settAlbum();omEtter();
   }
-  lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnTopptall();tegnVarsler();ksVakt();
+  lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();
   document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(f)[...document.querySelectorAll('#main '+f)].find(e=>!e.closest('[inert]'))?.focus({preventScroll:true});if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.

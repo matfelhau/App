@@ -294,7 +294,7 @@ function feltSkadet(d,K){
 const feltGrupper={
   tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei sbuten skyteam spklar steamnei tastspill vanlige',
-  tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme tast tekst theme tidsform tidstor utg',
+  tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp diskmer egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'koaar pauser soner',
@@ -318,12 +318,14 @@ const feltRad=(k,x)=>{
   if(k==='mcokt')return Array.isArray(x)&&Number.isFinite(x[0]);
   if(feltSlag.get(k)==='navn')return feltNavn(x);
   if(!erObj(x))return false;
-  if(k==='lister')return feltNavn(x.id)&&/^[a-z0-9]{1,20}$/.test(x.id)&&feltNavn(x.n)&&Array.isArray(x.s)&&x.s.every(feltSang);
+  if(k==='lister')return feltNavn(x.id)&&/^[a-z0-9]{1,20}$/.test(x.id)&&feltNavn(x.n)&&Array.isArray(x.s)&&x.s.every(feltListesang);
   if(feltDeler.has(k))return Object.entries(feltDeler.get(k)).every(([f,ok])=>ok(x[f]));
   if(['koer','typer','nettsted','slipp','hyller'].includes(k))return feltNavn(x.n);
   return true
 };
 const feltSangdel=[v=>feltNavn(v)&&!!v,v=>feltNavn(v)&&!!v,feltNavn,v=>Number.isFinite(v)&&v>=0];
+// En sang limt inn fra Spotify har bare lenken til navnet er funnet.
+const feltListesang=x=>feltSang(x)||Array.isArray(x)&&x[0]===''&&x[1]===''&&/^[A-Za-z0-9]{22}$/.test(x[4]);
 const feltSang=x=>Array.isArray(x)&&feltSangdel.every((ok,i)=>i>=2&&x[i]===undefined||ok(x[i]));
 // Kart med like rader. I et sammensatt valg kan underfeltene ha forskjellige typer.
 const feltVerdi=new Map;
@@ -417,7 +419,7 @@ function feltRedd(d,K){
         if(k==='lister'&&y&&feltRad(k,y)){
           if(!feltNavn(x.n))x.n=y.n;
           if(!Array.isArray(x.s))x.s=structuredClone(y.s);
-          else for(const [j,r] of x.s.entries())if(!feltSang(r)&&Array.isArray(r)){
+          else for(const [j,r] of x.s.entries())if(!feltListesang(r)&&Array.isArray(r)){
             const passer=s=>[0,1].every(h=>!feltNavn(r[h])||!r[h]||s[h]===r[h]);
             const L=y.s.filter(passer);
             if(L.length===1&&r.slice(0,2).some(t=>feltNavn(t)&&t)&&x.s.filter(s=>Array.isArray(s)&&passer(s)).length===1){

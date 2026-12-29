@@ -22,19 +22,22 @@ function ayKort(r,k){
   const V=k==='jobb'?ayAg(r,4):[];
   return`<article class="ayk ay-${k}" data-ay="${r.id}"><header>${ayHvem(r)}${AYRO.includes(k)?ayPil(k):''}</header>${ayTitR(r)}${ayStatus(r,k)}${V.length?`<ul class="aya">${V.map(ayAgent).join('')}</ul>${r.A.length>V.length?`<a class="aym" href="#ai/${r.id}">All ${r.A.length} agents</a>`:''}`:k!=='jobb'&&r.A.length?`<div class="ayc">${ayAg(r,5).map(a=>`<span class="ayb">${ayFig(ayNr(a))}</span>`).join('')}<small>${r.A.length} ${r.A.length===1?'agent':'agents'} helped</small></div>`:''}${ayFot(r,k)}</article>`;
 }
-// Bare de fra i dag, eller de siste tre timene rett over midnatt. Resten kommer med ett trykk.
+// Et svar fra i går eller før er ikke din tur lenger (Mathias 29.12.). Rett over midnatt gjelder de siste tre timene.
 const ayNylig=r=>r.e>=Math.min(+dayAt(0),Date.now()-108e5);
 // Codex trenger ingenting. Er Claude Code for gammel til å si at den venter, står utgaven du har her.
 const ayVentT=()=>AINAA.st!=='ok'&&AINAA.cc&&AINAA.L.some(r=>r.id[0]==='c')?`Claude Code ${AINAA.cc==='?'?'on this PC':esc(AINAA.cc)} is too old to say when it needs you. Update it, and it shows here.`:'';
+// «Nothing for you to do» er én linje til du folder den ut, og det huskes på denne PC-en.
+let ayRoUt=false;try{ayRoUt=localStorage.getItem('altmulig-ayro')==='1'}catch{}
 function ayTavle(K){
   // Jobber ingen, får det som venter på deg, plassen i stedet.
-  const stille=!K.jobb.length,kol=(k,navn,L,tom)=>{const V=aiFlere.has(k)?L:k==='tur'?L.filter(ayNylig).slice(0,stille?K.vent.length?6:9:4):L.slice(0,k==='jobb'?8:3),kort=V.map(r=>ayKort(r,aiKol(r)));let inn;
+  const stille=!K.jobb.length,kol=(k,navn,L,tom)=>{const V=aiFlere.has(k)?L:k==='tur'?L.slice(0,stille?K.vent.length?6:9:4):L.slice(0,k==='jobb'?8:3),kort=V.map(r=>ayKort(r,aiKol(r)));let inn;
     // To rader kort i midten. Hvert nytt kort legges der det er kortest.
     if(k==='jobb'||k==='tur'&&stille){const alene=k==='tur'&&!K.vent.length,R=alene&&innerWidth>1250?[[],[],[]]:[[],[]],h=R.map(()=>0);V.forEach((r,i)=>{const j=h.indexOf(Math.min(...h));R[j].push(kort[i]);h[j]+=170+Math.min(4,r.A.length)*48});inn=V.length>1?`<div class="ay2${R.length>2?' ay3':''}">${R.map(x=>`<div>${x.join('')}</div>`).join('')}</div>`:kort.join('')}else inn=kort.join('');
-    return`<div class="ayo ay-${k}${k==='jobb'&&V.length<2?' en':''}"><h2>${k==='jobb'?V.length?aySpinn:ic('play'):ic(AIMERKE[k][1])}${navn}<span>${L.length}</span></h2>${inn||`<p>${tom}</p>`}${L.length>V.length||aiFlere.has(k)?`<button class="bt liten" data-do="aiflere" data-id="${k}">${aiFlere.has(k)?'Show fewer':k==='tur'?'Show older':`Show ${L.length-V.length} more`}</button>`:''}</div>`};
-  const T=[...K.tur,...K.stopp].sort((a,b)=>b.e-a.e),D=[['vent','Needs you',K.vent],['jobb','Working',K.jobb],['tur','Your turn',T]].filter(d=>d[2].length),gml=ayVentT(),ro=[...K.lagt,...K.selv,...K.lest].sort((a,b)=>b.e-a.e);
+    return`<div class="ayo ay-${k}${k==='jobb'&&V.length<2?' en':''}"><h2>${k==='jobb'?V.length?aySpinn:ic('play'):ic(AIMERKE[k][1])}${navn}<span>${L.length}</span></h2>${inn||`<p>${tom}</p>`}${L.length>V.length||aiFlere.has(k)?`<button class="bt liten" data-do="aiflere" data-id="${k}">${aiFlere.has(k)?'Show fewer':`Show ${L.length-V.length} more`}</button>`:''}</div>`};
+  // Your turn viser alt det teller, så den aldri er en tom boks. En økt som stanset i går eller før, er ikke noe du må gjøre nå.
+  const gammel=r=>!ayNylig(r),T=[...K.tur,...K.stopp.filter(r=>!gammel(r))].sort((a,b)=>b.e-a.e),D=[['vent','Needs you',K.vent],['jobb','Working',K.jobb],['tur','Your turn',T]].filter(d=>d[2].length),gml=ayVentT(),ro=[...K.lagt,...K.selv,...K.lest,...K.stopp.filter(gammel)].sort((a,b)=>b.e-a.e);
   // Bare kolonner med noe i. Er det én, får den hele bredden.
-  return`${gml?`<p class="m aygml">${gml}</p>`:''}<div class="ayt1 ayn${D.length}${stille?' ayst':''}">${D.map(d=>kol(...d,'')).join('')}</div>${ro.length?`<div class="ayo ay-ro"><h2>${ic('check')}Nothing for you to do<span>${ro.length}</span></h2><div class="ayrk">${(aiFlere.has('ro')?ro:ro.slice(0,3)).map(r=>ayKort(r,aiKol(r))).join('')}</div>${ro.length>3?`<button class="bt liten" data-do="aiflere" data-id="ro">${aiFlere.has('ro')?'Show fewer':`Show ${ro.length-3} more`}</button>`:''}</div>`:''}`;
+  return`${gml?`<p class="m aygml">${gml}</p>`:''}${K.vent.length||T.length?'':`<p class="ayin">${ic('check')}No session needs you</p>`}${D.length?`<div class="ayt1 ayn${D.length}${stille?' ayst':''}">${D.map(d=>kol(...d,'')).join('')}</div>`:''}${ro.length?`<div class="ayo ay-ro"><h2><button data-do="ayro" data-nk="ayro" aria-expanded="${ayRoUt}">${ic('chevron-right')}Nothing for you to do<span>${ro.length}</span></button></h2>${!ayRoUt?'':`<div class="ayrk">${(aiFlere.has('ro')?ro:ro.slice(0,9)).map(r=>ayKort(r,aiKol(r))).join('')}</div>${ro.length>9?`<button class="bt liten" data-do="aiflere" data-id="ro">${aiFlere.has('ro')?'Show fewer':`Show ${ro.length-9} more`}</button>`:''}`}</div>`:''}`;
 }
 /* ---------- Treet ---------- */
 // Linjene tegnes av ayLinjer når delene har fått plassen sin. data-til sier hvem som startet hvem.
@@ -106,4 +109,4 @@ function ayEtter(){acMerk();ideEtter();
   ayFor=N;ayForVis=vis;
 }
 addEventListener('resize',()=>{if(page==='ai')requestAnimationFrame(ayLinjer)});
-const AYDO={ayvis:k=>{store.aivis=k;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);draw()}};
+const AYDO={ayro:()=>{ayRoUt=!ayRoUt;try{localStorage.setItem('altmulig-ayro',ayRoUt?'1':'0')}catch{}draw()},ayvis:k=>{store.aivis=k;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);draw()}};
