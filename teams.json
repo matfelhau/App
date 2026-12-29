@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T17:01:33Z",
+ "updated": "2026-12-29T17:03:15Z",
  "teams": [
   {
    "id": "development",
@@ -723,10 +723,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Testing the small messages and the News button together with everything else",
-   "updated": "2026-12-29T16:51:33Z",
+   "status": "waiting",
+   "doing": "New message cards, search fields and News button ready for the next version",
+   "updated": "2026-12-29T17:03:14Z",
    "log": [
+    [
+     "working",
+     "Testing the small messages and the News button together with everything else",
+     "2026-12-29T16:51:33Z"
+    ],
     [
      "working",
      "Building small messages as cards with a picture",
@@ -771,11 +776,6 @@
      "waiting",
      "Number flicker fixed, waiting for testing",
      "2026-12-29T02:03:35Z"
-    ],
-    [
-     "working",
-     "Running every test on the calmer page for one AI session",
-     "2026-12-29T01:52:01Z"
     ]
    ]
   }
