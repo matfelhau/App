@@ -1,5 +1,5 @@
 // Library: This week, This month og året. Up next: adressen til et spill fra Steam, dratt inn på siden eller limt inn i Add a game. Kjør etter build.py: node side/bibtid-test.js [mappe for bilder]
-const fs=require('fs'),P=fs.readFileSync(__dirname+'/bibpanel-test.js','utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
+const P=require('./testhjelp.js').les('bibpanel-test.js'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
 const NY=`
 const velg=async(p,t)=>{await p.trykk('[data-do=btmeny]');await p.vent();await p.locator('#smeny button',{hasText:t}).click();await p.vent()},deler=p=>p.evaluate(()=>[...document.querySelectorAll('.bib .bgr')].map(e=>e.textContent)),plass=p=>p.evaluate(()=>['.hs','#bsok','[data-do=bfapne]','[data-do=btmeny]','[data-do=bgmeny]','.ikk'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left,r.top,r.width].map(Math.round).join()}).join(' '));
 {const p=await bib({},{},1400),s0=await plass(p);ok('Any time fra start',await p.textContent('[data-do=btmeny]')==='Any time');await ta(p,'t0');

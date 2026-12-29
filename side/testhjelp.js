@@ -30,7 +30,9 @@ const dra=async(p,fra,til)=>{await fra.hover();await p.mouse.down();await til.ho
 const gaa=async(p,lofte,steg=250)=>{let ferdig=false;lofte.catch(()=>{}).then(()=>ferdig=true);while(await new Promise(r=>setTimeout(r,5)),!ferdig)await p.clock.runFor(steg);return lofte};
 // Måler fart igjen til det er raskt nok, høyst åtte ganger med en pause imellom. Er koden for treg, er alle åtte for trege. Er maskinen opptatt et øyeblikk, er en av dem rask nok.
 const raskt=async(mal,godt,{ganger=8,pause=700}={})=>{let v;for(let i=0;i<ganger;i++){if(i)await new Promise(r=>setTimeout(r,pause));v=await mal();if(godt(v))break}return v};
-module.exports={ro,rolig,utenGlid,til,dra,gaa,raskt};
+// Chromium bremser lange kjeder av tidsstyrte kall. Del opp tiden og behold alle hendelsene.
+const bolker=async(p,ms)=>{while(ms>1000){await p.clock.runFor(1000);ms-=1000}await p.clock.runFor(ms)};
+module.exports={bolker,ro,rolig,utenGlid,til,dra,gaa,raskt};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');

@@ -37,23 +37,30 @@ function prøv(f){
     },180000);
     p.on('close',kode=>{
       clearTimeout(vakt);
-      const feil=stopp||kode!==0||!ut.trim()||/^\s*FAIL\b|^\s*(?:\d+\s+ok[,.: ]+)?[1-9]\d*\s+(?:feil|failed)\b|^\s*feil:\s*[1-9]/im.test(ut);
-      console.log(f,stopp?'TIDSGRENSE':feil?'FEIL':'OK',tid(t));
-      if(feil)console.log(ut.trim()||'(ingen utskrift)');
-      ferdig(!feil);
+      const feil=!ut.trim()||/^\s*FAIL\b|^\s*(?:\d+\s+ok[,.: ]+)?[1-9]\d*\s+(?:feil|failed)\b|^\s*feil:\s*[1-9]/im.test(ut);
+      const hopp=kode===77&&!feil&&/^HOPPET OVER: [^\r\n]*\S/m.test(ut);
+      const resultat=stopp?'TIDSGRENSE':hopp?'HOPPET OVER':feil||kode!==0?'FEIL':'OK';
+      console.log(f,resultat,tid(t));
+      if(resultat!=='OK')console.log(ut.trim()||'(ingen utskrift)');
+      ferdig(resultat);
     });
   });
 }
 async function alle(){
-  const {jobber,filer}=velg(),kø=[...filer],igjen=[],ustabile=[],feil=[];
+  const {jobber,filer}=velg(),kø=[...filer],igjen=[],over=[],hopp=[],ustabile=[];
   execFileSync(win?'python':'python3',['side/build.py'],{cwd:rot,stdio:'inherit'});
   await Promise.all(Array.from({length:Math.min(jobber,kø.length)},async()=>{
-    while(kø.length){const f=kø.shift();if(!await prøv(f))igjen.push(f)}
+    while(kø.length){
+      const f=kø.shift(),r=await prøv(f);
+      if(r==='FEIL')igjen.push(f);
+      if(r==='TIDSGRENSE')over.push(f);
+      if(r==='HOPPET OVER')hopp.push(f)
+    }
   }));
   if(igjen.length)console.log('Nytt forsøk, én om gangen');
-  for(const f of igjen)(await prøv(f)?ustabile:feil).push(f);
-  console.log(filer.length,'filer på',tid(start),'-',filer.length-igjen.length,'bestod,',ustabile.length,'ustabile,',feil.length,'feil');
-  if(ustabile.length)console.log('Ustabile:',ustabile.join(', '));
-  if(feil.length){console.log('Feil:',feil.join(', '));process.exitCode=1}
+  for(const f of igjen)if(await prøv(f)==='OK')ustabile.push(f);
+  console.log(filer.length,'filer på',tid(start),'- første runde:',filer.length-igjen.length-over.length-hopp.length,'grønne,',igjen.length,'røde,',over.length,'over tiden,',hopp.length,'hoppet over');
+  if(ustabile.length)console.log('Bestod alene:',ustabile.join(', '));
+  if(igjen.length||over.length)process.exitCode=1
 }
 alle().catch(e=>{console.error(e.message);process.exitCode=1});

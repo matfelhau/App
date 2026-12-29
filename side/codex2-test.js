@@ -1,5 +1,5 @@
 // Funn fra Codex: negativ saldo etter sletting, uken i Fantasy to ganger, siste dag i Battle pass, dager fram i tid, og pausene i Time of day. Kjør etter build.py: node side/codex2-test.js
-const fs=require('fs'),bors=fs.readFileSync(__dirname+'/bors-test.js','utf8'),i=bors.indexOf('await Promise.all([\nasync')+20,j=bors.lastIndexOf('\n].map(f=>f()');
+const bors=require('./testhjelp.js').les('bors-test.js'),i=bors.indexOf('await Promise.all([\nasync')+20,j=bors.lastIndexOf('\n].map(f=>f()');
 const prover=()=>[
 async()=>{ // Musen: dager fram i tid regnes ikke med
   const d=data({[dag(0)]:{Alfa:700}},{apps:sp('Alfa')});d.days[dag(0)].mus=1000;d.days[dag(-1)]={a:{},h:Array(24).fill(0),ai:[],mus:5000};const p=await børs(d);await p.gå('milepaeler');const t=await p.t('#view');ok('bare dagene fram til i dag',/across Norway100 km/.test(t)&&!/600 km/.test(t),t.slice(0,300));await p.context().close()},

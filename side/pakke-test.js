@@ -3,8 +3,9 @@
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const M=path.resolve(process.argv[2]||path.join(__dirname,'..')),T=fs.mkdtempSync(path.join(os.tmpdir(),'pakke-'));
 fs.cpSync(path.join(M,'side'),path.join(T,'side'),{recursive:true});fs.rmSync(path.join(T,'side/index.html'),{force:true});
-execFileSync('python3',[path.join(T,'side/build.py')]);
-const side=fs.readFileSync(path.join(T,'side/index.html'),'utf8').replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
+execFileSync(process.env.PYTHON||(process.platform==='win32'?'python':'python3'),[path.join(T,'side/build.py')]);
+const lf=s=>s.replace(/\r\n/g,'\n');
+const side=lf(fs.readFileSync(path.join(T,'side/index.html'),'utf8')).replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
 fs.rmSync(T,{recursive:true});
 const core=fs.readFileSync(path.join(M,'program/src/core.js'),'utf8'),b=JSON.parse(fs.readFileSync(path.join(M,'program/src/bundle.json'),'utf8')),o=JSON.parse(JSON.parse(fs.readFileSync(path.join(M,'oppdatering.json'),'utf8')).data);
 let feil=0;const ok=(n,v)=>{console.log(v?'ok  ':'FEIL',n);if(!v)feil++};
@@ -13,7 +14,7 @@ for(const n of['Lucide','Geist','GeoNames','Natural Earth'])ok('lisensen til '+n
 ok('og med installasjonen',fs.readFileSync(path.join(M,'side/THIRD-PARTY-NOTICES.txt'),'utf8')===fs.readFileSync(path.join(M,'program/src/THIRD-PARTY-NOTICES.txt'),'utf8'));
 // To filer med samme navn på noe gjør hele siden tom, og det synes ikke før den åpnes.
 {const kode=side.slice(side.indexOf('<script type="module">')+22,side.lastIndexOf('</script>')),t=path.join(require('os').tmpdir(),'maya-pakke-'+process.pid+'.mjs');fs.writeFileSync(t,kode);const r=require('child_process').spawnSync(process.execPath,['--check',t],{encoding:'utf8'});fs.unlinkSync(t);ok('siden kan leses som kode',r.status===0,r.stderr.slice(0,300))}
-for(const[n,p]of[['bundle.json',b],['oppdatering.json',o]]){ok(n+': siden er den koden bygger',p.files['index.html']===side);ok(n+': core.js er den i koden',p.files['core.js']===core)}
+for(const[n,p]of[['bundle.json',b],['oppdatering.json',o]]){ok(n+': siden er den koden bygger',lf(p.files['index.html'])===side);ok(n+': core.js er den i koden',lf(p.files['core.js'])===lf(core))}
 // Versjonsloggen: hver utgave har en egen del øverst, på engelsk, i rekkefølge, og ingen gammel utgave er tatt bort.
 const V=JSON.parse(fs.readFileSync(path.join(M,'side/nyheter/logg.json'),'utf8')),tall=v=>v.split('.').reduce((s,x)=>s*1000+ +x,0),tekst=[...V[0].n,...V[0].r];
 ok(`versjonsloggen begynner med ${o.v}`,V[0].v===o.v);ok('nyhetene i pakken er de samme som i loggen',JSON.stringify(tekst)===JSON.stringify(o.news)&&tekst.length>0);
