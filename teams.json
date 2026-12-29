@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T05:00:23Z",
+ "updated": "2026-12-29T05:00:57Z",
  "teams": [
   {
    "id": "development",
@@ -605,11 +605,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Collecting ideas and listing everything MAYA can measure",
-   "updated": "2026-12-29T04:11:57Z",
-   "next": "Reviewing the finished work",
+   "status": "waiting",
+   "doing": "Sixty ideas for MAYA are ready to look through",
+   "updated": "2026-12-29T05:00:56Z",
    "log": [
+    [
+     "working",
+     "Collecting ideas and listing everything MAYA can measure",
+     "2026-12-29T04:11:57Z"
+    ],
     [
      "idle",
      "Seventeen tasks checked and reported",
@@ -654,11 +658,6 @@
      "idle",
      "Five more fixes are out in 0.143.0",
      "2026-12-29T01:35:43Z"
-    ],
-    [
-     "waiting",
-     "Three more fixes are ready and waiting for a release",
-     "2026-12-29T00:55:13Z"
     ]
    ]
   },
