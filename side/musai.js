@@ -1,5 +1,5 @@
 /* Musikken mens Claude Code jobber, på fanen AI. Regnes ut av avspillingene i lytt.js og øktene i Claude Code. Settes inn foran start.js av build.py. */
-const MAVIS=5;let maMot=false,maAlle=false;
+const MAVIS=5;let maMot=false,maAlle=false;const maAap=new Set;
 // Sorterte, adskilte tidsrom. Finn første mulige treff, også når sangene kommer i en annen rekkefølge.
 const maKutt=(x,U,treff)=>{let i=0,j=U.length,m=0;while(i<j){const h=(i+j)>>1;if(U[h][1]<=x.s)i=h+1;else j=h}
   for(;i<U.length&&U[i][0]<x.e;i++){const[a,b,n]=U[i],s=Math.max(a,x.s),e=Math.min(b,x.e);if(e>s){m+=e-s;treff?.(s,e,n)}}return m};
@@ -45,11 +45,20 @@ function maFelt(a,b){
   const beg=R.T.filter(q=>G.I.has(q.i)).length,topp=rank(R.A).filter(x=>x[0])[0],mest=R.T.sort((x,y)=>y.n-x.n)[0];
   const velg=`<div class="ss" role="group" aria-label="Show">${[['','By session'],['1','Against gaming']].map(([k,n])=>`<button data-do="mavis" data-id="${k}" aria-pressed="${maMot===!!k}">${n}</button>`).join('')}</div>`;
   const under=[dur(R.sek/60),topp&&`mostly ${artLenke(topp[0])}`,mest?.n>2&&`${esc(mest.t)} played ${mest.n} times`,beg&&`${beg} of ${fl(R.T.length,'song')} also in your games`].filter(Boolean).join(', ');
-  return`<section class="maf">${hode(under,velg)}${maMot?maDuell(R,G):R.O.length?maOkter(R.O,S):''}</section>`;
+  return`<section class="maf">${hode(maMot?under:'',velg)}${maMot?maDuell(R,G):R.O.length?maOkter(R.O,S):''}</section>`;
 }
+// Sangene i en økt, de mest spilte først. Den samme sangen fra to album er én sang.
+function maSanger(o,S){const M=new Map;for(const x of o.L){const[t,a,,al]=S[x.i],k=sjNokkel(a)+'\n'+likN(t),s=M.get(k)||{t,a,al,c:0,m:0};s.al||=al;s.c++;s.m+=x.m;M.set(k,s)}return[...M.values()].sort((x,y)=>y.c-x.c||y.m-x.m)}
+const maNavn=(s,c='')=>s.a?`<a${c} href="${sangAdr(s.a,s.t)}" title="${esc(s.t)}"><b>${esc(s.t)}</b></a>`:`<b${c} title="${esc(s.t)}">${esc(s.t)}</b>`;
+// Resten av sangene lages først når du folder dem ut.
+const maResten=L=>L.slice(3).map(s=>`<li>${lstBi(s)}${maNavn(s,' class="el"')}<small>${s.c}</small></li>`).join('');
 function maOkter(O,S){
-  const V=maAlle?O:O.slice(0,MAVIS),M=Math.max(...V.map(o=>add(o.L.map(x=>x.m)))),når=t=>{const k=-until(key(t));return`${k>1&&k<7?fmt(dayAt(k),{weekday:'long'}):near(k)}, ${klok(t)}`};
-  return`<ol class="mao">${V.map(o=>`<li><div><b class="el">${aiNavn(o.w)}</b><span class="m el">${når(o.s)}</span></div><div${o.L.length>40?` style="gap:${o.L.length>90?0:1}px"`:''}>${o.L.map(x=>{const[t,a]=S[x.i];return`<span class="el" tabindex="0" style="width:${(x.m/M*100).toFixed(2)}%" data-tip="${esc(`${t}\n${a||'Unknown artist'}\n${klok(x.s*1e3)}`)}">${esc(t)}</span>`}).join('')}</div><span>${fl(o.L.length,'song')}</span></li>`).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
+  const når=t=>{const k=-until(key(t));return`${k>1&&k<7?fmt(dayAt(k),{weekday:'long'}):near(k)} ${klok(t)}`};
+  return`<ol class="mao">${(maAlle?O:O.slice(0,MAVIS)).map(o=>{const L=maSanger(o,S),u=maAap.has(o.id);return`<li><div class="maoh"><div><b class="el">${aiNavn(o.w)}</b><small>${når(o.s)}</small></div>${L.slice(0,3).map(s=>`<div class="maos">${lstBi(s)}<span>${maNavn(s)}<small>${fl(s.c,'time')}</small></span></div>`).join('')}${L.length>3?`<button class="bt" data-do="mamer" data-id="${esc(o.id)}" aria-expanded="${u}">+${L.length-3} more${ic('chevron-down')}</button>`:''}</div>${L.length>3?`<div class="maor${u?' ut':''}" data-maor="${esc(o.id)}"><ul>${u?maResten(L):''}</ul></div>`:''}</li>`}).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
+}
+function maFold(id){
+  const u=!maAap.has(id);u?maAap.add(id):maAap.delete(id);const f=document.querySelector(`[data-maor="${id}"]`),o=maHusk?.R?.O.find(o=>o.id===id);if(!f||!o)return draw();
+  document.querySelector(`[data-do=mamer][data-id="${id}"]`)?.setAttribute('aria-expanded',u);if(u){f.firstElementChild.innerHTML=maResten(maSanger(o,store.lytt));settAlbum();f.offsetHeight}f.classList.toggle('ut',u);
 }
 // Andelen hver artist har av musikken, mens Claude jobber og mens du spiller.
 function maDuell(R,G){
@@ -58,4 +67,4 @@ function maDuell(R,G){
   const stolpe=(v,f)=>`<span class="mas"><span>${pr(v)}</span><i style="width:${(v/M*78).toFixed(1)}%${f?';background:'+f:''}"></i></span>`;
   return`<div class="mad"><div class="mah"><span>${dur(R.sek/60)} while Claude works${ico('Claude')}</span><span></span><span>${ic('gamepad-2')}${dur(G.sek/60)} while you play</span></div>${L.map(([n,x,y])=>`<div>${stolpe(x,spillfarge('Claude'))}<b class="el" title="${esc(n)}">${esc(n||'Unknown artist')}</b>${stolpe(y)}</div>`).join('')}</div>`;
 }
-const MADO={mavis:k=>{maMot=!!k;draw()},maalle:()=>{maAlle=!maAlle;draw()}};
+const MADO={mavis:k=>{maMot=!!k;draw()},maalle:()=>{maAlle=!maAlle;draw()},mamer:maFold};
