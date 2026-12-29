@@ -31,7 +31,7 @@ function tegnAlt(rolig=false){roDag=key(Date.now());spn=0;const inn=document.act
   if(!lik){
     // Alt som flytter faner, setter inn bilder og veier, eller binder hendelser, kjøres én gang per nytt innhold.
     tegnSist=null;
-    $('head').innerHTML=topp;const iR=document.querySelector('.idd')?.scrollTop,sR=sipRull();$('view').innerHTML=h;sipRullTil(sR);veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();settInn();ufRull();cmSynlig();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();tvTegn();hodeNavn();menyPlass();
+    $('head').innerHTML=topp;const iR=document.querySelector('.idd')?.scrollTop,sR=sipRull();$('view').innerHTML=h;sipRullTil(sR);veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();settInn();ufRull();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();tvTegn();hodeNavn();menyPlass();
     tegnSist={page,hash:location.hash,dag:roDag,store,topp,h,ekstra,ikon:ico.t,spill:playing()?.n,hode:$('head').firstChild,inn:$('view').firstChild};
   }else{
     // Dataene bak lerretet kan ha endret seg selv om HTML-en er lik.

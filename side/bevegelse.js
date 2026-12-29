@@ -179,10 +179,10 @@ function glOkt(F,nye){
   for(const e of glAlle('.aior[data-ferdig="1"]',v))if(F.rad.get(e.dataset.okn)==='0')glSpill(e.querySelector('i>svg'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260});
 }
 const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.dataset.uke||'');
-// Menyen og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
+// Menyen, valgene på Compare og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
 // glNed settes når du går til en ny adresse. Er det den samme siden, ruller den til slutt, så radene ikke ser ut til å ha flyttet seg.
 let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;scrollTo(0,0);$('main').scrollTo(0,0)};
-function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if(glNed&&glHer()!==glVar.h)glOpp();undSyn()}}
+function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if(glNed&&glHer()!==glVar.h)glOpp();undSyn();cmSynlig()}}
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
   if(glRolig()){const r=glTegn(tegn);glVar={h:glHer(),b:bpan};return r}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=k.parentElement?.querySelector('[data-do]')?.dataset.do||''}catch{F=null}
