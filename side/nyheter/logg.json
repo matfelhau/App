@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.152.0",
+  "d": "2026-12-29T06:55Z",
+  "n": [
+   "League: press a game to open its page, or the cross on its row to take it out"
+  ],
+  "r": [
+   "Long names fit in League, and who goes out is written once at the top",
+   "Pictures on Coming up stay in place",
+   "Games you haven’t played yet get their own icon",
+   "Ideas keeps sending your answers after a download that was cut off"
+  ]
+ },
+ {
   "v": "0.151.0",
   "d": "2026-12-29T05:45Z",
   "n": [
