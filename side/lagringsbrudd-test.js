@@ -29,6 +29,38 @@ function rigg(){
   const les=f=>min(JSON.parse(F[f])),rydd=()=>{for(const f in F)if(f.startsWith(DIR+'/data-'))delete F[f]};
   window.sak=async function(n,d){
     Object.assign(fs,original);await saving;rydd();
+    if(n.startsWith?.('332 ')){
+      const nå=Date.now,vent=window.setTimeout,god=JSON.stringify({...d,market:[[nå(),'Test',3,20]]}),skade=n.includes('skadet');
+      let tid=nå(),klokke,låst=true,flyttet='',lest=0;
+      F[FILE]=JSON.stringify({...d,market:skade?7:[]});F[kopi]=god;
+      fs.readFile=async(f,...a)=>{if(f===kopi){lest++;if(låst)throw Error('EBUSY: kopi')}return original.readFile(f,...a)};
+      fs.rename=async(f,g)=>{if(f===kopi){if(n==='332 navnefeil')throw Error('EBUSY: rename');flyttet=g;låst=false}return original.rename(f,g)};
+      Date.now=()=>tid;
+      window.setTimeout=(f,t,...a)=>t===36e5?(klokke=f,-1):vent(f,t,...a);
+      const start=async()=>{loaded=false;lesFeil=6;kopiert='';klokke=null;await load();await saving};
+      const time=async()=>{tid+=36e5;const f=klokke;klokke=null;if(!f)throw Error('ingen ny kontroll');await f();await saving};
+      try{
+        await start();if(!loaded||F[kopi]!==god)return false;
+        if(n==='332 frisk'||n==='332 skadet'){
+          store.days['2027-01-01'].a.Test=42;
+          const før=lest;await time();if(lest===før||F[kopi]!==god)return false;
+          låst=false;await time();
+          return [store,JSON.parse(F[FILE]),JSON.parse(F[kopi])].every(x=>min(x)===42&&Array.isArray(x.market)&&x.market.length===+skade)
+        }
+        await start();if(F[kopi]!==god||flyttet)return false;
+        if(n==='332 skadet ved ny start'){
+          låst=false;await start();
+          return [store,JSON.parse(F[FILE]),JSON.parse(F[kopi])].every(x=>x.market?.length===1)
+        }
+        if(n==='332 brutt'){
+          låst=false;await start();const frisk=F[kopi];låst=true;await start();await start();
+          return !flyttet&&frisk!==god&&F[kopi]===frisk
+        }
+        store.days['2027-01-01'].a.Test=42;await save();await start();
+        if(n==='332 navnefeil'){await save();return F[kopi]===god&&kopier.venter}
+        return !!flyttet&&F[flyttet]===god&&les(kopi)===42
+      }finally{Date.now=nå;window.setTimeout=vent;Object.assign(fs,original)}
+    }
     if(n==='felt kort lås'||n==='felt lang lås'){
       loaded=false;lesFeil=0;kopiert='';
       const lang=n==='felt lang lås',market=[[Date.now()-864e5,'Test',3,20]],god=JSON.stringify({...d,market}),skadet=JSON.stringify({...d,market:7});
@@ -157,6 +189,7 @@ try{
   await p.goto('https://maya.invalid/');a.ok(await til(p,()=>p.evaluate(()=>window.klar?.())));await p.evaluate(()=>window.prove());
   for(const n of ['A','B','C','låst','ingen','angre','skadet fil','skadet dag','felt kort lås','felt lang lås'])await sjekk('#297 '+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),true));
   for(const [n,v] of [[269,true],['EPERM',true],['EACCES',true],[268,true],[270,10],[271,true],['avkortet kopi',true],[273,20],['eldre',2],['halv',true],['brudd',true]])await sjekk('#'+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),v))
+  for(const n of ['frisk','skadet','tre','brutt','navnefeil','skadet ved ny start'])await sjekk('#332 '+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),['332 '+n,data(20)]),true));
 }finally{await b.close()}
 if(feil.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1});
