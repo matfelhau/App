@@ -1,14 +1,26 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:44:28Z",
+ "updated": "2026-12-29T01:52:02Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Preparing pages in the side menu for the next version",
-   "updated": "2026-12-29T01:11:30Z",
+   "status": "waiting",
+   "doing": "0.144.0 is in final Windows testing",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Genshin dailies from recordings and pasting songs, in 0.145.0",
+   "version": "0.144.0",
    "log": [
+    [
+     "idle",
+     "0.143.0 is out",
+     "2026-12-29T01:52:01Z"
+    ],
+    [
+     "working",
+     "Preparing pages in the side menu for the next version",
+     "2026-12-29T01:11:30Z"
+    ],
     [
      "idle",
      "0.143.0 is out",
@@ -48,28 +60,23 @@
      "working",
      "Testing 0.141.0 on Windows, with song search and the missing games",
      "2026-12-28T22:51:22Z"
-    ],
-    [
-     "working",
-     "Adding missing games to Library in the next version",
-     "2026-12-28T22:38:24Z"
-    ],
-    [
-     "idle",
-     "0.140.0 is out",
-     "2026-12-28T22:38:20Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Fixing three small things in the side menu with subpages and arrows",
-   "updated": "2026-12-29T00:52:29Z",
-   "next": "Full tests on Windows",
+   "status": "waiting",
+   "doing": "Side menu with arrows is in final Windows testing",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Going through every setting to tidy up Settings",
    "version": "0.144.0",
    "log": [
+    [
+     "working",
+     "Fixing three small things in the side menu with subpages and arrows",
+     "2026-12-29T00:52:29Z"
+    ],
     [
      "working",
      "Undersider i sidemenyen, med piler: bygget, prøves nå",
@@ -114,11 +121,6 @@
      "working",
      "Fixing number boxes, Your graphs and Spending",
      "2026-12-28T19:52:04Z"
-    ],
-    [
-     "waiting",
-     "The big statistics page is ready and waits for the next release",
-     "2026-12-28T19:29:45Z"
     ]
    ]
   },
@@ -127,7 +129,8 @@
    "name": "Testing",
    "status": "working",
    "doing": "Testing 0.144.0 on Windows",
-   "updated": "2026-12-29T01:39:32Z",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Fixes for 0.145.0",
    "version": "0.144.0",
    "log": [
     [
@@ -185,10 +188,16 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Session page chosen and handed over to be built",
-   "updated": "2026-12-29T01:17:05Z",
+   "status": "waiting",
+   "doing": "Session page is chosen, waiting for a list of every setting",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Sketches of a tidier Settings page",
    "log": [
+    [
+     "idle",
+     "Session page chosen and handed over to be built",
+     "2026-12-29T01:17:05Z"
+    ],
     [
      "waiting",
      "New Ideas page is being tested, session page sketches await an answer",
@@ -233,11 +242,6 @@
      "idle",
      "Three new ideas are ready with pictures",
      "2026-12-28T18:44:49Z"
-    ],
-    [
-     "idle",
-     "Numbers at the top, tidier replies and the statistics page are approved",
-     "2026-12-28T18:27:09Z"
     ]
    ]
   },
@@ -364,9 +368,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "Game Market: pay, livelier prices and a check of every graph are with Test",
-   "updated": "2026-12-28T23:30:05Z",
+   "doing": "More numbers for Stats start later this morning",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Checking the Game Market graphs first",
    "log": [
+    [
+     "waiting",
+     "Game Market: pay, livelier prices and a check of every graph are with Test",
+     "2026-12-28T23:30:05Z"
+    ],
     [
      "working",
      "Testing pay in Game Market over a made-up year",
@@ -411,21 +421,22 @@
      "working",
      "Going through Game Market and the rest of Arcade for mistakes",
      "2026-12-28T19:52:04Z"
-    ],
-    [
-     "waiting",
-     "Issue replies and team check marks are waiting for testing",
-     "2026-12-28T18:54:50Z"
     ]
    ]
   },
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Torn and the artist library are in the next version",
-   "updated": "2026-12-29T00:55:20Z",
+   "status": "working",
+   "doing": "Fixing a wrong release date in Up next",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Handing it over to testing",
    "log": [
+    [
+     "idle",
+     "Torn and the artist library are in the next version",
+     "2026-12-29T00:55:20Z"
+    ],
     [
      "waiting",
      "Torn is the web game again, waiting for testing",
@@ -470,11 +481,6 @@
      "working",
      "Making the side panel in Library slide in smoothly",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "waiting",
-     "Tidied the game pages, waiting for testing",
-     "2026-12-28T20:25:44Z"
     ]
    ]
   },
@@ -482,10 +488,16 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "Reading Genshin dailies from recordings is ready for testing",
-   "updated": "2026-12-29T00:52:29Z",
+   "doing": "Genshin dailies from recordings are approved for the next version",
+   "updated": "2026-12-29T01:52:01Z",
    "next": "Reading more games from new recordings",
+   "version": "0.145.0",
    "log": [
+    [
+     "waiting",
+     "Reading Genshin dailies from recordings is ready for testing",
+     "2026-12-29T00:52:29Z"
+    ],
     [
      "working",
      "Waiting for tonight's other games to be recorded",
@@ -530,11 +542,6 @@
      "idle",
      "Safer saving of recordings passed on Windows",
      "2026-12-28T19:56:53Z"
-    ],
-    [
-     "working",
-     "Testing safer saving of recordings on Windows",
-     "2026-12-28T19:40:07Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -542,10 +549,16 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Tidier tables in AI answers and a calmer Now page, ready for testing",
-   "updated": "2026-12-29T01:38:52Z",
+   "status": "working",
+   "doing": "Adding a call button to the top bar",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Handing it over to testing",
    "log": [
+    [
+     "waiting",
+     "Tidier tables in AI answers and a calmer Now page, ready for testing",
+     "2026-12-29T01:38:52Z"
+    ],
     [
      "waiting",
      "Sessions that fold away in the AI menu, ready for testing",
@@ -590,11 +603,6 @@
      "waiting",
      "Your own numbers next to the logo are built and going to testing",
      "2026-12-28T19:35:38Z"
-    ],
-    [
-     "working",
-     "Building numbers you pick yourself at the top of MAYA",
-     "2026-12-28T18:52:13Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -662,10 +670,17 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Better song lookup and a new Add songs window are waiting for testing",
-   "updated": "2026-12-28T23:26:54Z",
+   "status": "working",
+   "doing": "Fixing three small things in pasting songs from Spotify",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Handing it over to testing again",
+   "version": "0.145.0",
    "log": [
+    [
+     "waiting",
+     "Better song lookup and a new Add songs window are waiting for testing",
+     "2026-12-28T23:26:54Z"
+    ],
     [
      "waiting",
      "Clearer rows for finished team tasks, waiting for a release",
@@ -710,11 +725,6 @@
      "working",
      "Fixing small mistakes on the AI page, PC time and Up next",
      "2026-12-28T18:52:13Z"
-    ],
-    [
-     "waiting",
-     "Music numbers for the All stats page are ready to merge",
-     "2026-12-28T18:40:42Z"
     ]
    ]
   },
@@ -722,9 +732,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Testing the calmer page for one AI session",
-   "updated": "2026-12-29T01:24:05Z",
+   "doing": "Running every test on the calmer page for one AI session",
+   "updated": "2026-12-29T01:52:01Z",
+   "next": "Handing it over to testing",
    "log": [
+    [
+     "working",
+     "Testing the calmer page for one AI session",
+     "2026-12-29T01:24:05Z"
+    ],
     [
      "waiting",
      "Animations and calmer AI header are ready for the next version",
