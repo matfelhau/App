@@ -70,10 +70,6 @@ function pvGang(){
   const S=pvGanger(),R=Object.entries(S).filter(([n,[g,m]])=>g>=2&&m>=5&&!pcUt.has(catOf(n))&&(!pcBare||catOf(n)===pcBare)).sort((a,b)=>b[1][1]-a[1][1]).slice(0,($('main').clientWidth||900)<620?6:10).map(([n,[g,m]])=>({n,g,m:m/g})).sort((a,b)=>a.m-b.m);if(!R.length)return empty('MAYA needs the exact times to tell. It fills in while you use the PC.');
   const M=Math.max(...R.map(r=>r.m));return`<div class="pvg" style="--n:${R.length}">${R.map(r=>`<a href="${progAdr(r.n)}" style="--q:${pkFarge(r.n)}" data-tip="${esc(`${vis(r.n)}\nEach time you open it\t${dur(r.m)}\nOpened\t${fl(r.g,'time')}`)}"><span>${dur(r.m)}</span><u style="height:${Math.max(4,r.m/M*190).toFixed(0)}px"></u>${ico(r.n)}</a>`).join('')}</div>`;
 }
-// Dager på rad fram til i dag. Er i dag tom så langt, gjelder rekken fram til i går.
-function pvRad(n){let k=(store.days[dagNk(0)]?.a?.[n]||0)>=1?0:1,r=0;while((store.days[dagNk(k)]?.a?.[n]||0)>=1){r++;k++}return r}
-// Bare de tre lengste i listen, ellers får nesten alle et merke. L er navnene i listen.
-const pvRader=L=>new Map(L.map(n=>[n,pvRad(n)]).filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).slice(0,3)),pvRadMerke=r=>r?`<span class="pvr">${ic('flame')}${r} days</span>`:'';
 // Én linje når noe i dag er mest på lenge. Samme regel som What stands out: ikke oftere enn hver fjerde dag, og minst en måned målt.
 function pvStorst(){
   if(pB()||age()+1<utMin||pvBort===key(dayAt(0)))return'';const før=utPer;utPer='';try{const x=utRader(0,false).find(x=>x.en>=4&&(x.siden<0||x.siden>=14)&&x.m>=30&&!pcUt.has(catOf(x.n))&&(!pcBare||catOf(x.n)===pcBare));return x?`<div class="pvs" style="--q:${pkFarge(x.n)}">${ico(x.n)}<p><b>${dur(x.m)} ${utMed(x.n)} ${tilProg(x.n)} today</b> <span class="m">${utSist(x)}</span></p><button class="bt ikon" data-do="pvbort" aria-label="Hide this">${ic('x')}</button></div>`:''}finally{utPer=før}

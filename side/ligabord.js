@@ -7,8 +7,8 @@ const lgErProg=n=>!['Spill','Annet',HIDE].includes(catOf(n)),lgIko=n=>has(store.
 // Året til en uke er året torsdagen ligger i, så uka over nyttår hører til ett år.
 const lgAar=u=>from(pluss(u,3)).getFullYear();
 // Den første uka som er målt fra mandag til søndag.
-function lgHelUke(){let f='';for(const k in store.days){const a=store.days[k]?.a;if(a&&(!f||k<f)&&Object.values(a).some(m=>m>0))f=k}if(!f)return'';const u=mandag(from(f));return u===f?u:pluss(u,7)}
-function lgUkeSum(u,ok){const M=new Map;for(let i=0,k=u;i<7;i++,k=pluss(k,1))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(ok(n))M.set(n,(M.get(n)||0)+m);return M}
+function lgHelUke(){let f='';for(const k of maalteDager()){const a=store.days[k]?.a;if(a&&(!f||k<f)&&Object.values(a).some(m=>m>0))f=k}if(!f)return'';const u=mandag(from(f));return u===f?u:pluss(u,7)}
+function lgUkeSum(u,ok){const M=new Map;for(let i=0,k=u,idag=key(Date.now());i<7&&k<=idag;i++,k=pluss(k,1))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(ok(n))M.set(n,(M.get(n)||0)+m);return M}
 // Programmene møtes som spillene gjør. Ingenting lagres: hver uke er de seks du brukte mest.
 function appLiga(){
   const SK=skjulteNavn(),ok=n=>lgErProg(n)&&!SK.has(likt(n)),uke=mandag(Date.now()),hist=[],mest=(M,min=1)=>rank(M).filter(x=>x[1]>=min).slice(0,LAG);
@@ -71,7 +71,7 @@ function ligaTabell(l,v,fare){
   return stripe+`<div class="scroll"><table class="lgta"><thead><tr>${K.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${T.map((x,j)=>{const p=avVanlig(x,uke),b=x.val>=1?Math.max(2,x.val/topp*100):0;return`<tr class="${!j&&S.length?'en':fare&&x===fare?'ut':''}" data-lhvem="${esc(x.n)}" tabindex="0" aria-label="${esc(vis(x.n))}, ${j+1} of ${T.length}"><td><div class="n"><em>${j+1}</em>${pil(x,j)}${lgIko(x.n)}<div>${lgNavn(l,x.n)}${ruter(x.n)}</div>${kanUt?`<button class="lgut" data-do="lgtaut" data-id="${esc(x.n)}" aria-label="Take ${esc(vis(x.n))} out" title="Take out of the league">${ic('x')}</button>`:''}</div></td><td><button class="lgt" data-do="lgokt" data-id="${esc(x.n)}" title="${l.app?'See the days':'See the sessions'}" style="--c:${farger[j]}"><span>${V[4](x.val)}${hva==='tid'&&x.min>=1?`<em>${nf(x.min/sum*100)}%</em>`:''}</span><i><u style="width:${b}%"></u>${spiller===x.n?`<s style="left:${Math.max(2,b)}%"></s>`:''}</i></button></td><td>${p===null?'<span class="m" title="Too early to say">Too early</span>':`<span class="${p>=125?'opp':p<=75?'ned':''}">${p>999?'Over 999':nf(p)}%</span>`}</td><td>${DV.get(x.n)}</td><td><b>${x.p}</b></td>${iFjor?'':`<td>${nf(M.get(x.n))}</td>`}</tr>`}).join('')}</tbody></table></div>${r?`<p class="lgrk">${ic('flame')}<span><b>${esc(vis(r.n))}</b> ${esc(r.t)}</span></p>`:''}`;
 }
 /* ---------- Venter, og mestrene ---------- */
-const lgFire=n=>minutter(n,key(dayAt(27)),28),lgSistSpilt=n=>Object.keys(store.days).filter(k=>store.days[k]?.a?.[n]>=1).sort().at(-1)||'';
+const lgFire=n=>minutter(n,key(dayAt(27)),28),lgSistSpilt=n=>maalteDager().filter(k=>store.days[k]?.a?.[n]>=1).sort().at(-1)||'';
 // Den som må ut når ligaen er full: færrest timer de fire siste ukene, og er to like, den som er lengst siden.
 const lgUt=l=>l.lag.length<LGMAKS?'':[...l.lag].sort((a,b)=>lgFire(a)-lgFire(b)||lgSistSpilt(a).localeCompare(lgSistSpilt(b)))[0];
 function lgVenter(l){

@@ -2,12 +2,12 @@
 const hsIder=()=>{const[h,a,b]=location.hash.slice(1).split('/');return h==='hylle'?[a,b]:[]},hsHer=()=>hyller().find(h=>h.id===hsIder()[0]),hsMot=()=>{const[a,b]=hsIder();return b&&b!==a?hyller().find(h=>h.id===b):null},hsAdr=(...L)=>'#hylle/'+L.map(h=>h.id).join('/');
 let hsAar='';
 // Minuttene per måned i ett år for spillene på hylla. Måneder som ikke har vært ennå, er null.
-function hsMnd(L,y){const N=new Set(L.map(x=>x.m).filter(Boolean)),D=Array(12).fill(0),nå=key(Date.now()).slice(0,7);for(const k in store.days)if(k.startsWith(y+'-'))for(const n in store.days[k].a)if(N.has(n))D[+k.slice(5,7)-1]+=store.days[k].a[n];return D.map((v,m)=>`${y}-${p2(m+1)}`>nå?null:v)}
+function hsMnd(L,y){const N=new Set(L.map(x=>x.m).filter(Boolean)),D=Array(12).fill(0),nå=key(Date.now()).slice(0,7);for(const k of maalteDager())if(k.startsWith(y+'-'))for(const n in store.days[k].a)if(N.has(n))D[+k.slice(5,7)-1]+=store.days[k].a[n];return D.map((v,m)=>`${y}-${p2(m+1)}`>nå?null:v)}
 const hsSpill=h=>synlige().filter(x=>hyPaa(h,x)).sort((a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en')),hsT=m=>m<600?dur(m):heleTimer(m);
 const hsBilde=(L,linjer,til='')=>`<${til?`a href="${til}"`:'div'} class="hsb"><span class="hsk">${L.slice(0,4).map(x=>spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`).join('')||'<span class="bi"></span>'}</span><span class="hst">${linjer}</span></${til?'a':'div'}>`;
 function hylleside(){
   const h=hsHer(),mot=hsMot();VIST=new Map;if(!h)return['Shelf','','',`<section>${empty('This shelf is gone.<br><a class="bt" href="#spill">Back to Games</a>')}</section>`];
-  const H=mot?[h,mot]:[h],G=H.map(hsSpill),Y=[...new Set([...Object.keys(store.days).map(k=>k.slice(0,4)),iAar()])].sort();for(const x of G.flat())VIST.set(x.id,x);if(!Y.includes(hsAar))hsAar=iAar();
+  const H=mot?[h,mot]:[h],G=H.map(hsSpill),Y=[...new Set([...maalteDager().map(k=>k.slice(0,4)),iAar()])].sort();for(const x of G.flat())VIST.set(x.id,x);if(!Y.includes(hsAar))hsAar=iAar();
   const y=hsAar,D=G.map(L=>hsMnd(L,y)),sum=D.map(d=>add(d.map(v=>v||0))),F=G.map(L=>L[0]?spillfarge(sideFor(L[0])):'#5d6470');if(mot&&F[0]===F[1])F[1]=['#c9731f','#3f7df6'].find(f=>f!==F[0]);
   const alt=G.map(L=>add(L.map(x=>x.min))),andre=hyller().filter(g=>g!==h),aar=Y.length>1?`<div class="ss" role="group" aria-label="Year">${Y.slice(-3).map(k=>`<button data-do="hsaar" data-id="${k}" aria-pressed="${k===y}">${k}</button>`).join('')}</div>`:'',felles=mot?G[0].filter(x=>G[1].some(z=>z.id===x.id)):[],
     foran=i=>D[i].filter((v,m)=>v!==null&&v>=1&&v>D[1-i][m]).length,mnd=D[0].filter((v,m)=>v!==null&&add(D.map(d=>d[m]))>=1).length,diff=Math.abs(sum[0]-sum[1]),leder=sum[0]>=sum[1]?0:1,

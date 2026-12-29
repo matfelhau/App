@@ -3,7 +3,7 @@ let fsMnd='';
 // Runden til et fullført-kort: fra dagen etter forrige gang du fullførte spillet, til dagen du fullførte det, og timene fram til neste gang.
 function fsRunde(f){
   const x=medNavn(f.n),N=navnene(x),S=(store.fullfort||[]).filter(q=>N.includes(likt(q.n))).sort((a,b)=>a.d<b.d?-1:1),i=S.findIndex(q=>q.id===f.id),fra=i>0?pluss(S[i-1].d,1):'',til=S[i+1]?.d||'',m=x.m||x.n,D=[];let foerD=0,etter=0;
-  for(const k of Object.keys(store.days).sort()){const v=store.days[k].a[m]||0;if(v<1||k<fra)continue;if(k<=f.d)D.push([k,v]);else if(!til||k<=til)etter+=v}
+  for(const k of maalteDager().slice().sort()){const v=store.days[k].a[m]||0;if(v<1||k<fra)continue;if(k<=f.d)D.push([k,v]);else if(!til||k<=til)etter+=v}
   if(!fra)foerD=foer(m);const okt=gameSess().filter(s=>s.n===m&&key(s.s)>=(fra||'0')&&key(s.s)<=f.d);return{x,m,D,foerD,etter,okt,sum:add(D.map(d=>d[1]))+foerD,nr:S.length>1?i+1:0};
 }
 const fsNaar=d=>fmt(from(d),{day:'numeric',month:'long',...(d.startsWith(iAar())?{}:{year:'numeric'})}),fsT=m=>m<600?dur(m):heleTimer(m);
