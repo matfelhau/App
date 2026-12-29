@@ -40,12 +40,12 @@ function ikForvarm(){
   if(!ikKø){
     const N=new Set(samling().slice(0,40).map(x=>x.n));for(let k=0;k<30&&N.size<80;k++)for(const n of Object.keys(store.days[key(dayAt(k))]?.a||{}))if(catOf(n)!==HIDE)N.add(n);
     ikKø=[...N].slice(0,80);
-    // Spill du følger, vises på Coming up og Up next. Bildene hentes nå, så de er der når du åpner sidene.
-    ikFølg=[...(store.slipp||[])];
+    // Spill du følger, vises på Coming up og Up next, og de i ligaen på League. Bildene hentes nå, så de er der når du åpner sidene.
+    ikFølg=[...(store.slipp||[]).map(x=>slippSpill(x)),...(store.league?.lag||[])];
   }
   function neste(){
     if(playing()){ikKlart=false;return}
-    for(const x of ikFølg.splice(0,4))spillBilde(slippSpill(x));
+    for(const x of ikFølg.splice(0,4))spillBilde(typeof x==='string'?medNavn(x):x);
     for(const n of ikKø.splice(0,4)){ico(n);if(catOf(n)==='Spill'){motiv(n);spillBilde(medNavn(n))}}
     if(ikKø.length||ikFølg.length)setTimeout(neste,250);
   }

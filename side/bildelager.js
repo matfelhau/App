@@ -1,6 +1,6 @@
 /* Bildene av spillene og de store ikonene ligger på PC-en fra gang til gang, så de er der fra første tegning, også etter at MAYA er startet på nytt. Settes inn foran samlekort.js av build.py. */
 // Lageret er i nettleserens egen database: [nøkkel, bilde, sist brukt]. Bare det som kan hentes på nytt, ligger her, så det kan slettes når som helst.
-const BILN='altmulig-bildelager',BILMAKS=260,BILSTOR=9e5,BILSUM=4e7,BILSLAG=/^(stor|steam|staa|vare|epic|hoyo|kilde):/;
+const BILN='altmulig-bildelager',BILMAKS=260,BILSTOR=9e5,BILSUM=4e7,BILSLAG=/^(stor|steam|staa|vare|epic|hoyo|kilde|app):/;
 let bilDb=null,bilNy=new Map,bilT=0,bilBrukt=new Set;
 const BILI=new Map; // bildene fra lageret, lest inn. De pakkes ut først når de tegnes, for et bilde på 1280 punkter tar 3 MB da
 const bilAapne=()=>bilDb||=new Promise((ja,nei)=>{const r=indexedDB.open(BILN,1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'k'});r.onsuccess=()=>ja(r.result);r.onerror=()=>nei(r.error)});

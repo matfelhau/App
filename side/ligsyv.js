@@ -22,8 +22,6 @@ function renskSyv(s){
 function syvNavn(s,g,n){if(!Array.isArray(s.syv))return;for(const x of s.syv){if(x.a===g)x.a=n;if(x.b===g)x.b=n}s.syv=s.syv.filter(x=>x.a!==x.b);if(!s.syv.length)delete s.syv}
 function syvSlett(s,S){if(!Array.isArray(s.syv))return;s.syv=s.syv.filter(x=>!S.has(x.a)&&!S.has(x.b));if(!s.syv.length)delete s.syv}
 const syvMotstandere=n=>{const ok=lgOk(false);return(liga()?.lag||[]).filter(g=>g!==n&&ok(g))};
-// Raden i boksen for et spill.
-const syvValg=n=>{const M=lgOk(false)(n)?syvMotstandere(n):[];return M.length?`<div class="lsv"><span>Best of seven against</span><span>${M.map(g=>`<button class="bt" data-do="syvny" data-id="${esc(JSON.stringify([n,g]))}" title="${esc(vis(g))}" aria-label="Best of seven against ${esc(vis(g))}">${ico(g)}</button>`).join('')}</span></div>`:''};
 function syvUker(x,i){
   const u=i===1?x.R[1].slice(2):[syvUke(x),syvUke(x)],N=[x.a,x.b],F=ulikeFarger(N),nå=mandag(Date.now()),S=N.map((n,j)=>{let s=0;return{n,f:F[j],D:Array.from({length:7},(_,q)=>{const k=u[j]&&pluss(u[j],q);return!k||u[j]===nå&&until(k)>0?null:s+=store.days[k]?.a?.[n]||0})}});
   return`<div class="lsu">${i===1&&u[0]&&u[1]?`<p class="m">${lgSpenn(u[0])} against ${lgSpenn(u[1])}</p>`:''}${linjer(S,WD.map((d,q)=>({l:d,full:fmt(new Date(2024,0,1+q),{weekday:'long'})})),{ende:true,vis:v=>v>=1?dur(v):'Not played',tom:'Not there yet'})}</div>`;
