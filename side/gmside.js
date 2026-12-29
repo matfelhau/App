@@ -1,0 +1,133 @@
+/* Game Market: siden med én stor graf (Mathias valgte A 29.12.2026). Listen til venstre, grafen til høyre, og kjøp og salg rett under. Settes inn etter automatic.js av build.py. */
+// gmsFire viser fire grafer på en gang, og gmsRute er spillene i dem. gmsQ er søket i listen, og gmsMeny menyen som er åpen: lom, mer eller med.
+let gmsFire=false,gmsRute=[],gmsQ='',gmsMeny='',gmsDra=null,gmsAkse=null;
+try{gmsFire=localStorage.getItem('altmulig-fire')==='1'}catch{}
+const gmsPaa=()=>page==='challenges'&&fane==='market'&&(mvis==='t'||mvis==='p');
+/* ---------- Tallene bak de små grafene ---------- */
+// Prisen utover perioden, eldst først. null er tid før spillet kom på børsen, og tid det var konkurs.
+const gmsAntall={x:21,d:49,w:43};
+function gmsRekke(K,g,tett=1){
+  const nå=Date.now(),P=K.get(g),n=P.length,fra=K.fra?.get(g)??0,p=naa(K,g);
+  if(bsV==='m'||bsV==='a'){const a=bsV==='m'?Math.min(30,n-1):n-1,steg=Math.max(1,Math.floor(a/(30*tett))),L=[];for(let d=a-a%steg;d>0;d-=steg)L.push(bsDa(K,g,d));return[...L,p]}
+  const S=store.sess.filter(x=>x.n===g),B=new Map,t0=bsV==='w'?nå-7*864e5:bsV==='d'?+dayAt(0):nå-6e4,N=Math.max(2,((gmsAntall[bsV]||49)-1)*tett+1),L=[];
+  for(let i=0;i<N-1;i++){const t=t0+(nå-t0)*i/(N-1),k=key(t),j=n-1-dgSiden(k);if(j<fra||j===fra&&førsteDag(K,g)&&S.length&&t<S[0].s||knLys(K,g,t,t+1)===null){L.push(null);continue}if(!B.has(k))B.set(k,prisBane(K,g,k,S,true));L.push(B.get(k)(t))}
+  return[...L,p];
+}
+// Endringen siden perioden begynte, eller siden spillet kom på børsen.
+const gmsEndring=L=>{const i=L.lastIndexOf(null)+1,f=L[i];return i<L.length-1&&f>0?L.at(-1)/f-1:0},gmsNed=e=>e<=(bsV==='x'?-.00005:-.0005),gmsPst=e=>`<span class="${gmsNed(e)?'ned':'opp'}">${gmsNed(e)?'−':'+'}${Math.abs(e*100).toFixed(bsV==='x'?2:1)}%</span>`;
+function gmsStrek(L,topp=6,flate=false){
+  const E=L.filter(v=>v!==null),lo=Math.min(...E),d=Math.max(...E)-lo||1,x=i=>nf2(i/Math.max(1,L.length-1)*100),y=v=>nf2(100-topp-(v-lo)/d*(100-2*topp));let D='',F='',start=0;
+  L.forEach((v,i)=>{if(v===null)return;const ny=i===0||L[i-1]===null;if(ny)start=i;const s=`${x(i)} ${y(v)}`;D+=(ny?'M':'L')+s;F+=(ny?`M${x(i)} 100L`:'L')+s;if(i===L.length-1||L[i+1]===null)F+=`L${x(i)} 100Z`});
+  return{svg:`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${flate?`<path class="f" d="${F}"/>`:''}<path class="c" d="${D}"/></svg>`,slutt:+y(L.at(-1))};
+}
+/* ---------- Listen ---------- */
+const gmsHører=(K,g,pr)=>(pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill')&&(!mkSkjult(g)||eier(g)>0)&&!knBorte(K,g);
+function gmsRad(K,g){
+  const L=gmsRekke(K,g),e=gmsEndring(L),n=eier(g),u=knFare(K,g)?'<small class="ned">At risk</small>':n?`<small>${gmsAnt(n)} ${n===1?'share':'shares'}</small>`:knTilbake(K,g)?'<small>New owners</small>':førsteDag(K,g)?'<small>New</small>':'';
+  return`<button class="gmsr" data-do="maksje" data-id="${esc(g)}" ${g===aksje?'aria-current="true"':''}>${mkIko(g)}<span><b>${esc(mkVis(g))}</b>${u}</span><i class="gmsk ${gmsNed(e)?'ned':'opp'}">${gmsStrek(L).svg}</i><em><b>${ettStor(naa(K,g))}</b>${gmsPst(e)}</em></button>`;
+}
+const gmsAnt=n=>n>=1e4?mtal(n):n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const GMSSORT={pris:['Price'],eier:['Shares you have'],dag:['Change']};
+function gmsSorter(K,G){
+  const k=has(GMSSORT,bsSort.k)?bsSort.k:'pris',v=new Map(G.map(g=>[g,k==='eier'?eier(g)*naa(K,g):k==='dag'?gmsEndring(gmsRekke(K,g)):naa(K,g)]));return[...G].sort((a,b)=>v.get(b)-v.get(a)||naa(K,b)-naa(K,a));
+}
+// Søket går gjennom hele markedet, og spill du har, men som ikke er på børsen ennå.
+function gmsListe(K,pr=mvis==='p'){
+  const q=likt(gmsQ),A=[...K.keys()];if(!q){const G=A.filter(g=>gmsHører(K,g,pr));return gmsSorter(K,G).map(g=>gmsRad(K,g)).join('')+knNylig(K,g=>pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill'&&!mkSkjult(g))}
+  const T=A.filter(g=>(gmsHører(K,g,false)||gmsHører(K,g,true))&&!mkSkjult(g)&&likt(mkVis(g)).includes(q)).sort((a,b)=>likt(mkVis(b)).startsWith(q)-likt(mkVis(a)).startsWith(q)||naa(K,b)-naa(K,a)),N=T.length>7?[]:ntTreff(ntAlle().filter(e=>!K.has(e.g)),gmsQ).slice(0,8);
+  return T.slice(0,40).map(g=>gmsRad(K,g)).join('')+N.map(e=>`<button class="gmsr gmsny" data-do="gmsinn" data-id="${esc(e.g)}">${ico(e.g)}<span><b>${esc(vis(e.g))}</b><small>Not on the market yet</small></span>${ic('plus')}</button>`).join('')||'<p class="m">Nothing with that name.</p>';
+}
+/* ---------- Delene over grafen ---------- */
+const GMSPER={x:'Live',d:'Today',w:'Week',m:'Month',a:'All'};
+const gmsKnapper=(navn,gjor,L,paa)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,mer=''])=>`<button data-do="${gjor}" data-id="${k}" aria-pressed="${k===paa}" ${mer}>${t}</button>`).join('')}</div>`;
+function gmsTopp(K,G){
+  const ny=førsteDag(K,aksje),A=G.filter(n=>n!==aksje&&!førsteDag(K,n)),v=ny&&'wma'.includes(bsV)?'d':bsV;
+  return`<div class="gmst">${gmsKnapper('Period','prvis',Object.entries(GMSPER).map(([k,t])=>[k,t,ny&&!gmsFire&&'wma'.includes(k)?sperret(t,'Ready tomorrow'):'']),gmsFire?bsV:v)}${gmsFire?'':blFormValg()}<span class="gmsl"></span>
+  ${A.length&&!ny?`<span class="kalw gmsw"><button class="bt" data-do="gmsmeny" data-id="med" aria-expanded="${gmsMeny==='med'}">${ic('versus')}Compare</button>${gmsMeny==='med'?`<span class="kal meny lgm" role="group" aria-label="Compare with">${A.map(n=>`<button data-do="gmsmed" data-id="${esc(n)}">${mkIko(n)}<span class="el">${esc(mkVis(n))}</span></button>`).join('')}</span>`:''}</span>`:''}
+  <div class="ss ikk" role="group" aria-label="Graphs at once">${[['','square','One graph'],['1','grid-2x2','Four graphs']].map(([k,i,t])=>`<button data-do="gmsfire" data-id="${k}" aria-pressed="${gmsFire===!!k}" aria-label="${t}" data-tip="${t}">${ic(i)}</button>`).join('')}</div></div>`;
+}
+const gmsMed=K=>bsMed&&bsMed!==aksje&&K.has(bsMed)&&!førsteDag(K,aksje)&&!knBorte(K,aksje)?bsMed:'';
+function gmsHode(K){
+  const g=aksje,med=gmsMed(K),p=naa(K,g);
+  if(med){const F=ulikeFarger([g,med]);return`<div class="gmsh gmsvs">${[g,med].map((n,i)=>`<div><i class="gmsp" style="background:${F[i]}"></i>${mkIko(n)}<h2 class="el">${esc(mkVis(n))}</h2><span class="gmse">${gmsPst(gmsEndring(gmsRekke(K,n)))}</span>${i?`<button class="kpl" data-do="gmsmed" data-id="" aria-label="Stop comparing">${ic('x')}</button>`:''}</div>`).join('')}</div>`}
+  const e=gmsEndring(gmsRekke(K,g));return`<div class="gmsh">${mkIko(g)}<h2 class="el">${esc(mkVis(g))}</h2><b class="pris"><span data-pris>${visPris(g,p)}</span></b>${knBorte(K,g)?'':`<span class="bsdd ${gmsNed(e)?'ned':'opp'}">${gmsPst(e)}</span>`}</div>`;
+}
+/* ---------- Fire grafer ---------- */
+function gmsRuter(K,G){
+  gmsRute=[...new Set(gmsRute.filter(g=>K.has(g)&&!knBorte(K,g)&&omsettes(g)&&(!mkSkjult(g)||eier(g)>0)))].slice(0,4);if(aksje&&!gmsRute.includes(aksje)){if(gmsRute.length<4)gmsRute.unshift(aksje);else gmsRute[0]=aksje}
+  for(const g of G)if(gmsRute.length<4&&!gmsRute.includes(g))gmsRute.push(g);
+  return`<div class="gmsf">${gmsRute.map(g=>{const L=gmsRekke(K,g,bsV==='m'||bsV==='a'?4:2),e=gmsEndring(L),s=gmsStrek(L,4,true);return`<button class="gmsg ${gmsNed(e)?'ned':'opp'}" data-do="gmsen" data-id="${esc(g)}" ${g===aksje?'aria-current="true"':''}><span>${mkIko(g)}<b class="el">${esc(mkVis(g))}</b><b>${ettStor(naa(K,g))}</b>${gmsPst(e)}</span><i>${s.svg}<u style="top:${s.slutt}%"></u></i></button>`}).join('')}</div>`;
+}
+/* ---------- Kjøp og salg ---------- */
+// Prosentene gjelder det du kan bruke når du kjøper, og det du eier når du selger.
+const gmsSalg=(g,p)=>hnDelv?hnDelv===1?eier(g):Math.floor(eier(g)*hnDelv*1e6)/1e6:hnSalg(g,p);
+function gmsKnapp(K,g){
+  const p=naa(K,g),U=ubrukt(),har=eier(g),b=hnCoins(),borte=knBorte(K,g),kj=!borte&&b>0&&b<=U+1e-6?hnAndeler(p,b):0,se=borte?0:gmsSalg(g,p),t=har?har*p-kostnad(g):0;
+  return`<div class="gmso" ${har?`data-tip="${esc(`Since you bought\t${t>=.05?'+':t<=-.05?'−':''}${ettStor(Math.abs(t))} coins`)}"`:''}><b>${har?`${gmsAnt(har)} ${har===1?'share':'shares'}`:'No shares'}</b>${har?`<span class="m">Worth ${ettStor(har*p)}</span>`:''}</div><div class="kjs"><button class="bt kjop" data-do="mkjop" ${kj?`aria-label="Buy ${gmsAnt(kj)} shares"`:sperret('Buy',borte?'It is bankrupt':b>0?'You don’t have that many coins':'Type how many coins')}>Buy${kj?`<small>${gmsAnt(kj)}</small>`:''}</button><button class="bt selg" data-do="mselg" ${se?`aria-label="Sell ${gmsAnt(se)} shares"`:sperret('Sell',borte?'It is bankrupt':'You don’t own any shares in this one yet')}>Sell${se?`<small>${gmsAnt(se)}</small>`:''}</button></div>`;
+}
+const gmsBelop=()=>nf(Math.floor(hnCoins()+1e-6));
+function gmsHandel(K,g){
+  hnG=g;hnVis='c';const U=ubrukt(),kan=U>=1||eier(g)>0,min=hnCoins()<=10;
+  return`<div class="gmsb"><div class="gmsm"><button data-do="mant" data-id="-1" aria-label="Fewer coins" ${min?sperret('Fewer coins','Ten coins is the least you can trade'):''}>${ic('minus')}</button><input id="gmsm" class="in" inputmode="numeric" maxlength="13" autocomplete="off" value="${gmsBelop()}" aria-label="Coins"><label for="gmsm">coins</label><button data-do="mant" data-id="1" aria-label="More coins">${ic('plus')}</button></div><div class="vk" role="group" aria-label="Part of what you have">${[[.25,'25%'],[.5,'50%'],[1,'Max']].map(([d,t])=>`<button class="bt" data-do="mdel" data-id="${d}" aria-pressed="${kan&&hnDelv===d}" ${kan?'':'disabled'}>${t}</button>`).join('')}</div><div id="gmsn">${gmsKnapp(K,g)}</div></div>`;
+}
+/* ---------- Lommeboken ---------- */
+function gmsLomme(K,G){
+  const o=cnHar(K),u=Math.floor(o.u+1e-6),E=[...new Set(handler().map(h=>h[1]))].filter(g=>eier(g)>0).sort((a,b)=>eier(b)*naa(K,b)-eier(a)*naa(K,a)),opp=G.filter(g=>naa(K,g)>knIgår(K.get(g))).length,rad=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+  return`<span class="kalw gmsw"><button class="bt gmsv" data-do="gmsmeny" data-id="lom" aria-expanded="${gmsMeny==='lom'}">${ic('coins')}<span>To spend</span><b>${mtal(u)}</b><i></i><span>In all</span><b>${mtal(o.alt)}</b>${ic('chevron-down')}</button>${gmsMeny==='lom'?`<div class="kal gmsx" role="group" aria-label="Your coins">${rad('To spend',mtFl(u))}${rad(o.f>0?'In shares and Company':'In shares',mtFl(Math.max(0,Math.round(o.alt+o.l)-u)))}${o.l?rad('You owe',`−${mtFl(o.l)}`):''}${rad('In all',mtFl(o.alt))}${G.length?rad('Going up',`${opp} of ${G.length}`):''}${E.length?`<section>${E.slice(0,14).map(g=>`<button data-do="${fnEr(g)||inEr(g)?'invelg':'maksje'}" data-id="${esc(inEr(g)?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}" data-tip="${esc(`${cnNavn(g)}\n${krAnt(eier(g))}\t${mtFl(eier(g)*naa(K,g))}`)}">${cnIko(g)}</button>`).join('')}</section>`:''}<button class="bt" data-do="mvis" data-id="c">Your coins</button></div>`:''}</span>`;
+}
+// Når sidene i Arcade står som faner øverst, ligger fanene i markedet på raden under, så de øverste aldri flytter seg.
+const gmsNav=()=>sideFaner('Game Market','mvis',mvis==='p'?'t':mvis,[['t','Market'],['x','Funds'],['f','Company'],['l','Leaderboard'],...(mvis==='c'?[['c','Your coins']]:[])]),gmsOppe=()=>undMeny()&&menyForm()!=='mob',gmsRest=(K,G)=>`<div class="ctl">${gmsLomme(K,G)}</div>`,gmsFaner=(K,G)=>gmsOppe()?gmsNav()+gmsRest(K,G):'',gmsUnder=()=>{if(gmsOppe())return'';const K=kurser();return`<div class="gmsu2">${gmsNav().replace(' data-sidefaner','')}${gmsRest(K,[...K.keys()].filter(g=>gmsHører(K,g,mvis==='p')))}</div>`};
+/* ---------- Siden ---------- */
+function gmsSide(K,G){
+  const pr=mvis==='p',mer=`<span class="kalw gmsw"><button data-do="gmsmeny" data-id="mer" aria-expanded="${gmsMeny==='mer'}" aria-label="Sort, and add a game">${ic('ellipsis')}</button>${gmsMeny==='mer'?`<span class="kal meny lgm" role="group" aria-label="Sort by">${Object.entries(GMSSORT).map(([k,[t]])=>`<button data-do="gmssort" data-id="${k}" aria-current="${(has(GMSSORT,bsSort.k)?bsSort.k:'pris')===k}">${t}</button>`).join('')}<button data-do="gmsny">${ic('plus')}<span class="el">Add a game</span></button></span>`:''}</span>`;
+  return`<div class="gms"><section class="gmsa"><div class="gmsq"><label class="sfl">${ic('search')}<input id="gmsq" class="in" autocomplete="off" spellcheck="false" placeholder="Search the market" aria-label="Search the market" value="${esc(gmsQ)}"></label><div class="ss" role="group" aria-label="Market">${[['t','Games'],['p','Programs']].map(([k,t])=>`<button data-do="mvis" data-id="${k}" aria-pressed="${k===mvis}">${t}</button>`).join('')}${mer}</div></div><div class="gmsi" id="gmsi">${gmsListe(K)}</div></section>
+  <section class="gmsd">${aksje?`${gmsTopp(K,G)}${gmsFire?gmsRuter(K,G):gmsHode(K)+knLinje(K,aksje)+`<div id="bsfelt">${bsFelt(K,aksje)}</div>`}${gmsHandel(K,aksje)}<div class="gmsu">${autoKnapp()}${bnkKnapp()}</div>`:tomSide('coins','No prices yet',pr?'Prices appear when you have used a program or a website.':'Prices appear when you have played.',pr?'':seSpill)}</section></div>`;
+}
+/* ---------- Kjøp og salg med et trykk i grafen ---------- */
+// Under prisen nå kjøper du når den faller dit. Over selger du når den stiger dit. Det er de samme reglene som i Automatic.
+function gmsLinjer(){
+  const E=document.querySelector('.gmsd :is(#bsg,#bll):not(.to)');if(!E)return void(gmsAkse=null);const[A,Y]=E.dataset.akse.split(',').slice(-2).map(Number);gmsAkse={E,A,Y,y:p=>100-(p-A)/(Y-A)*100};
+  for(const e of E.querySelectorAll('.hpk[data-p]')){const y=gmsAkse.y(+e.dataset.p);e.style.top=nf2(y)+'%';e.hidden=y<0||y>100}
+  if(bsV==='x'){const b=document.querySelector('.gmsh>.bsdd');if(b){const v=gmsEndring(gmsRekke(kurser(),aksje));b.innerHTML=gmsPst(v);b.className='bsdd '+(gmsNed(v)?'ned':'opp')}}
+  if(!knBorte(kurser(),aksje))for(const[s,o]of[['k',kjopved()[aksje]],['s',selgved()[aksje]]]){
+    let e=E.querySelector(`.gmsj[data-s="${s}"]`);if(!o||o.av||s==='s'&&!(eier(aksje)>0)){e?.remove();continue}
+    if(!e){E.insertAdjacentHTML('beforeend',`<div class="gmsj ${s}" data-s="${s}"><span><b></b><button data-do="gmsbort" data-id="${s}" aria-label="Remove">${ic('x')}</button></span></div>`);e=E.lastElementChild}
+    const p=gmsDra?.s===s?gmsDra.p:o.p,y=gmsAkse.y(p);e.style.top=nf2(y)+'%';e.hidden=y<-3||y>103;e.querySelector('b').textContent=gmsTekst(s,o,p);
+  }
+}
+const gmsTekst=(s,o,p)=>s==='k'?`Buy ${krMengde(o)} at ${gmsP(p)}`:`Sell ${o.n?krAnt(o.n):'all'} at ${gmsP(p)}`,gmsP=p=>nf(p,p<1e3?2:0);
+const gmsY=e=>{const r=gmsAkse.E.getBoundingClientRect(),d=1-(e.clientY-r.top)/r.height;return{r,d,x:(e.clientX-r.left)/r.width,p:gmsRund(gmsAkse.A+d*(gmsAkse.Y-gmsAkse.A))}},gmsRund=p=>Math.max(.01,p<100?nf2(p):Math.round(p*10)/10);
+// Hva et trykk ved denne prisen gjør: kjøp under, salg over når du eier noe.
+const gmsSlag=p=>{const K=kurser(),n=naa(K,aksje);return knBorte(K,aksje)?'':p<n?'k':p>n&&eier(aksje)>0?'s':''};
+function gmsVink(e){
+  const L=gmsAkse?.E.isConnected&&gmsAkse.E,f=L?.querySelector('.gmsc');if(!L)return;const inne=e&&e.pointerType!=='touch'&&!gmsDra&&!demo&&L.contains(e.target)&&!e.target.closest('.gmsj'),q=inne&&gmsY(e),s=q&&q.d>=0&&q.d<=1&&q.x<=1?gmsSlag(q.p):'';if(!s)return void f?.remove();
+  const h=f||L.appendChild(Object.assign(document.createElement('div'),{innerHTML:'<b></b>'}));h.className='gmsc '+s;h.style.top=nf2(100-q.d*100)+'%';h.firstChild.textContent=`${s==='k'?'Buy':'Sell'} at ${gmsP(q.p)}`;
+}
+function gmsSett(s,g,p,flytt){
+  const nå=Date.now(),felt=s==='k'?'kjopved':'selgved',før=store[felt]?.[g],sist=store.autosist?.[g],n=s==='k'?Math.max(1,Math.floor(hnCoins())):gmsSalg(g,naa(kurser(),g));
+  const o=flytt?{...før,p,t:nå}:s==='k'?{p,n,e:'c',t:nå}:{p,opp:true,t:nå,...(n<eier(g)-1e-9&&n>0?{n}:{})};delete o.av;store[felt]={...store[felt],[g]:o};if(store.autosist)delete store.autosist[g];if(loaded)save();
+  undone=()=>{if(før)store[felt]={...store[felt],[g]:før};else autoFjern(felt,g);if(sist)store.autosist={...store.autosist,[g]:sist};if(loaded)save()};draw();say(gmsTekst(s,o,p)+'.',true);
+}
+document.addEventListener('pointermove',e=>{
+  if(gmsDra){if(!(e.buttons&1)){gmsDra=null;return gmsLinjer()}const{s}=gmsDra,n=naa(kurser(),aksje),p=gmsY(e).p;gmsDra.p=s==='k'?Math.min(p,gmsRund(n*.999)):Math.max(p,gmsRund(n*1.001));gmsDra.flyttet=true;return gmsLinjer()}
+  if(gmsPaa())gmsVink(e);
+});
+document.addEventListener('pointerdown',e=>{const l=e.target.closest?.('.gmsj');if(!l||e.button||e.target.closest('button')||!gmsAkse)return;e.preventDefault();const s=l.dataset.s;gmsVink();gmsDra={s,p:(s==='k'?kjopved():selgved())[aksje].p}});
+addEventListener('pointerup',()=>{if(!gmsDra)return;const{s,p,flyttet}=gmsDra;gmsDra=null;if(flyttet)gmsSett(s,aksje,p,true);else gmsLinjer()});addEventListener('pointercancel',()=>{if(gmsDra){gmsDra=null;gmsLinjer()}});
+document.addEventListener('click',e=>{
+  if(gmsMeny&&e.target.isConnected&&!e.target.closest('.gmsw')){gmsMeny='';draw();return}
+  if(!gmsPaa()||!gmsAkse?.E.contains(e.target)||e.target.closest('.gmsj'))return;const q=gmsY(e),s=q.d>=0&&q.d<=1&&q.x>=0&&q.x<=1?gmsSlag(q.p):'';if(!s)return;
+  if(demo)return say('This is only sample data.');if(s==='k'&&!(hnCoins()>=1))return say('Type how many coins first.');gmsSett(s,aksje,q.p);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gmsMeny){e.stopImmediatePropagation();const m=gmsMeny;gmsMeny='';draw();document.querySelector(`[data-do=gmsmeny][data-id=${m}]`)?.focus()}else if(e.key==='Escape'&&e.target.id==='gmsq'&&gmsQ){e.stopImmediatePropagation();gmsQ=e.target.value='';$('gmsi').innerHTML=gmsListe(kurser())}});
+document.addEventListener('input',e=>{const i=e.target;
+  if(i.id==='gmsq'){gmsQ=i.value;$('gmsi').innerHTML=medBuf(()=>gmsListe(kurser()));$('gmsi').scrollTop=0}
+  if(i.id==='gmsm'){hnDelv=0;hnC=Math.min(1e12,+i.value.replace(/\D/g,'')||0);const t=hnC?nf(hnC):'';if(i.value!==t){const bak=i.value.length-i.selectionEnd;i.value=t;i.setSelectionRange(Math.max(0,t.length-bak),Math.max(0,t.length-bak))}for(const b of document.querySelectorAll('.gmsb [data-do=mdel]'))b.setAttribute('aria-pressed','false');$('gmsn').innerHTML=gmsKnapp(kurser(),hnG)}});
+addEventListener('hashchange',()=>{gmsMeny='';gmsDra=null});
+// Velges et spill mens fire grafer vises, tar det plassen til det som var valgt.
+function gmsValgt(g){if(gmsFire&&!gmsRute.includes(g)){const i=gmsRute.indexOf(aksje);if(i>=0)gmsRute[i]=g}}
+const GMSDO={gmsmeny:k=>{gmsMeny=gmsMeny===k?'':k;draw();if(gmsMeny&&gmsMeny!=='lom')document.querySelector('.gmsw .kal button')?.focus({preventScroll:true})},
+  gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=!!k;bsHusk('fire',k?'1':'0');draw()},gmsen:g=>{gmsFire=false;bsHusk('fire','0');MDO.maksje(g)},
+  gmssort:k=>{bsSort={k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));gmsMeny='';draw()},gmsny:()=>{gmsMeny='';draw();NTDO.ntapne()},
+  gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);say(`${vis(g)} is on the market.`)},
+  gmsbort:s=>{const felt=s==='k'?'kjopved':'selgved',g=aksje,o=store[felt]?.[g];if(!o)return;autoFjern(felt,g);if(loaded)save();draw();undone=()=>{store[felt]={...store[felt],[g]:o};if(loaded)save()};say('Removed.',true)}};

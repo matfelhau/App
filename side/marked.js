@@ -56,7 +56,7 @@ function prisTikk(){
   const K=kurser();if(!K.has(pSist.g))return;const nå=Date.now(),p=naa(K,pSist.g),d=p-pSist.v,sov=nå-pSist.t>4e3||nå<pSist.t;pSist.t=nå;pSist.v=sov||Math.abs(d)<.0015||matchMedia('(prefers-reduced-motion:reduce)').matches?p:kr3(pSist.v+d*(.2+Math.random()*.6));
   // De små hoppene er bare for øyet, og de står stille mens et spill er foran.
   const rolig=blStille(),ny=nyKurs(key(nå));if(ny){pSist.v=p;if(rolig&&nå-pRolig<1e4&&nå>=pRolig)return;pRolig=nå}
-  const v0=ny?p:rolig?pSist.v:Math.max(10,pSist.v+blDrag(pSist.g,Math.floor(nå/1e3),pSist.v));if(!rolig){blTikk(K,pSist.g,v0);bljTikk(v0)}
+  const v0=ny?p:rolig?pSist.v:Math.max(10,pSist.v+blDrag(pSist.g,Math.floor(nå/1e3),pSist.v));if(!rolig){blTikk(K,pSist.g,v0);bljTikk(v0);gmsLinjer()}
   for(const e of E){const t=tre(v0),før=+e.textContent.replaceAll(',','');if(e.textContent===t)continue;e.textContent=t;e.className=v0>før?'blo':'bln';setTimeout(()=>e.isConnected&&(e.className=''),420)}
   const T=document.querySelector('[data-tjent]'),v=T&&tjenerNaa(pSist.g);if(v)T.textContent=tjentTall(v.sum);
 }
