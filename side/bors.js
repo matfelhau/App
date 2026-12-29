@@ -17,7 +17,7 @@ function bsRom(K,g){
   const nå=Date.now(),n=K.get(g).length,L=[];let a,b=0,type=bsV,start=0;const ny=førsteDag(K,g);if(ny&&type!=='h')type='d';
   if(bsFri&&!ny){a=Math.min(n-1,bsFri.a);b=Math.min(a,bsFri.b);type=a-b<3?'t':a-b<10?'w':a-b<=100?'m':'a'}
   else if(type==='h'){for(let t=Math.floor(nå/6e4)*6e4-59*6e4;t<=nå;t+=6e4)L.push([t,t+6e4]);return{L,type}}
-  else{a={x:0,f:0,d:0,w:6,m:29,a:n-1}[type];a=Math.min(a,n-1);if(type==='a'&&a<=60)type='m'}
+  else{const alder=n-1-(K.fra?.get(g)??0);a={x:0,f:0,d:0,w:Math.min(6,alder),m:Math.min(29,Math.max(9,alder)),a:Math.max(9,alder)}[type];a=Math.min(a,n-1);if(type==='a'&&a<=60)type='m'}
   if(ny){const f=store.sess.find(x=>x.n===g&&x.e>+dayAt(0));start=f?Math.max(+dayAt(0),new Date(f.s).setMinutes(0,0,0)):0}
   if(type==='m')for(let k=a;k>=b;k--)L.push([+dayAt(k),+dayAt(k-1)]);
   else if(type==='a'){const v=Math.ceil((a-b+1)/60);for(let k=b;k<=a;k+=v)L.unshift([+dayAt(Math.min(a,k+v-1)),+dayAt(k-1)])}
@@ -25,7 +25,7 @@ function bsRom(K,g){
   return{L,type:type==='t'?'w':type};
 }
 function bsRegn(K,g,R){
-  const nå=Date.now(),f=bsLys(K,g),første=+dayAt(K.get(g).length-1);if(R.type!=='a')return R.L.map(([a,b])=>a>nå||b<=første?null:f(a,b));
+  const nå=Date.now(),f=bsLys(K,g),første=+dayAt(K.get(g).length-1-(K.fra?.get(g)??0));if(R.type!=='a')return R.L.map(([a,b])=>a>nå||b<=første?null:f(a,b));
   return R.L.map(([a,b])=>{const D=[];for(let k=key(a);+from(k)<b&&+from(k)<=nå;k=pluss(k,1))if(+from(k)>=første){const x=f(+from(k),+from(pluss(k,1)));if(x)D.push(x)}return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null});
 }
 // Tallet på aksen skjules når lappen med prisen nå ligger oppå det.

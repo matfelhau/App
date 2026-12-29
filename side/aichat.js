@@ -13,7 +13,7 @@ const acHvor=q=>`${q.agent?`<small>Asked by an agent: ${esc(q.agent)}</small>`:'
 const acKort=q=>{const hel=!q.lang&&q.L.reduce((a,f)=>a+f[1].length+f[1].split('\n').length*30,0)<420;return`<div class="aq"><b>${acTit(q)}</b>${acSpor(q.id).length>1?`<small>One of ${acSpor(q.id).length} questions</small>`:''}${hel?acFelt(q)+acHvor(q)+acKnapper(q):`<div class="aqk"><button class="bt" data-do="acapne" data-id="${q.id}">Read it and answer</button></div>`}</div>`};
 /* ---------- Hentingen ---------- */
 async function acHent(){
-  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&aiFane==='ainaa'||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId;
+  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||ideJobbSpor())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId;
   try{const o=await acLes('aispor');acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);
     const vis=JSON.stringify([acQ,[...acG]]);if(vis!==acVist&&page==='ai'){acVist=vis;soft()}
     if(id&&!playing()){const d=await acLes('aichat',id+(acAlle===id?'|alle':''));if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{acHenter=false}
@@ -82,7 +82,7 @@ function acTegn(){
   const ny=D('.acr',`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Session'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${S.map(([a,t,n,kuttet])=>`<div class="acb ac-${a}"><small>${a==='c'?aiProg(acId):'You'}${n?`<time>${aiNaarT(n)}</time>`:''}</small>${acTekst(skIChat(t,acId))}${kuttet?'<em>The rest is in the session.</em>':''}</div>`).join('')}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?`<div class="acb ac-m"><small>You</small>${acTekst(venter)}<em>${acD?.kan==='ko'&&acD.iGang?'Queued':'Sending…'}</em></div>`:''}
    ${Q.map(q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
    ${!Q.length&&k==='vent'?`<section class="aq"><b>${aiStatT(r,'vent')}</b><p class="aqm">${acHook==='av'?'It asks in its own window. MAYA can show the question here too, so you can say yes or no without going there.':'Read the question in the session, and answer there.'}</p>${acHook==='av'?`<div class="aqk"><button class="bt" data-do="achook">See what that changes</button></div>`:''}</section>`:''}`);
-  if(ny&&nede)R.scrollTop=R.scrollHeight;
+  if(ny&&nede)R.scrollTop=R.scrollHeight;aiSettLest(acId,S,nede);
   const F=e.querySelector(':scope>footer'),f=acFot(r,k);
   if(!F.querySelector('#acf')){F.innerHTML=`<p class="er" id="acer" role="alert"></p>${sfHtml('acf','acsend','Your message')}`;$('acf').placeholder=`Write to ${aiProg(acId)}`;$('acf').value=acUtk.get(acId)||'';acHoyde();$('acf').focus({preventScroll:true})}
   $('acf').readOnly=acSend;sfTegn('acf',{...f,av:acSend||f.av||!(acUtk.get(acId)||'').trim()});if(!f.kopi)sfLukk();

@@ -1,0 +1,113 @@
+/* Tallene fra opptakene, til undersidene for ett spill på All stats og til den lille delen i Library. Settes inn foran start.js av build.py. */
+// Filen regner bare ut tall. Rammen (allstat.js) tegner dem. Bare Honkai: Star Rail er med ennå. Alt kommer fra kampene MAYA har lest fra opptakene, og et tall som ikke er lest, vises aldri som 0.
+const SVSPILL=/star ?rail/i;let svK=[],svF={},svR=[],svB={},svLaster=0,svSist=0,svM=null;
+const svAdr=(n,...r)=>['stats/games/'+encodeURIComponent(n),...r.map(encodeURIComponent)].join('/');
+async function svLes(){
+  if(!own||!loaded)return;svSist=Date.now();const nr=++svLaster,st=store,les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},K=await les('lestkamper:',{}),R=await les('lestrunder:',[]);if(nr!==svLaster||st!==store)return;
+  const tall=Number.isFinite,k=erObj(K)&&Array.isArray(K.kamper)?K.kamper.filter(k=>erObj(k)&&tall(k.s)&&tall(k.e)&&tall(k.skade)&&Array.isArray(k.angrep)&&Array.isArray(k.lag)&&typeof k.n==='string'):[],f=erObj(K.folk)?K.folk:{},r=Array.isArray(R)?R.filter(x=>erObj(x)&&tall(x.kl)&&tall(x.v)&&tall(x.tak)&&typeof x.spill==='string'):[],foer=JSON.stringify([svK,svF,svR]);
+  svK=k;svF=f;svR=r;svM=null;if(JSON.stringify([svK,svF,svR])!==foer&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}
+}
+addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){svLes();svBHent()}});
+/* ---------- Bildene av karakterene ---------- */
+// Hvert bilde hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en. Det store hentes først når du åpner siden til karakteren. Mangler det, prøves det igjen neste gang MAYA starter.
+const svBProvd=new Set,svBFil=(id,s)=>`${DIR}/srbilde-${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
+const svBHer=()=>{const m=/^#stats\/games\/[^/]+\/characters\/(\d{4})$/.exec(location.hash);return m?m[1]:''};
+async function svBHent(){
+  if(svBGang||!own||demo||!loaded||!svM)return;svBGang=true;let nytt=0;
+  try{for(;;){const h=svBHer(),k=[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id)].find(k=>/^\d{4}S?$/.test(k)&&!svB[k]&&!svBProvd.has(k));if(!k)break;const id=k.slice(0,4),s=k.length>4;let u='';
+    try{u=await desk.fs.readFile(svBFil(id,s),'utf8')}catch{}
+    if(!svBOk(u)){if(playing())break;u='';try{const r=await desk.fs.readFile(`srbilde:${id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{})}}catch(e){console.warn(e)}}
+    svBProvd.add(k);if(svBOk(u)){svB[k]=u;nytt++}if(nytt&&(s||nytt%6===0))svBTegn()}}
+  finally{svBGang=false}if(nytt)svBTegn();
+}
+const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page==='spill')soft()};
+/* ---------- Kampene ---------- */
+const svFolk=id=>svF[id]?.[0]||'';
+// Runden får navnet på utfordringen fra en annen kamp i samme runde når den ikke sto på skjermen.
+function svData(n){
+  if(!SVSPILL.test(n)||skjultSpill(n))return null;if(own&&loaded&&Date.now()-svSist>6e4){svSist=Date.now();setTimeout(svLes)}if(svM)return svM;const K=svK.filter(k=>SVSPILL.test(k.n)).sort((a,b)=>b.s-a.s);if(!K.length&&!svR.length)return null;
+  const mod=new Map;for(const k of K){const r=k.runde||k.res?.runde,m=k.modus||k.res?.modus;if(r&&m)mod.set(r,m)}
+  const L=K.map(k=>{const runde=k.runde||k.res?.runde||'',modus=k.modus||k.res?.modus||mod.get(runde)||'',noder=k.res?.noder,node=noder?.length||k.node||0;return{...k,runde,modus,node,grad:k.grad||k.res?.grad||0,poeng:noder?noder.at(-1):null,sum:k.res?.poeng??null,sekunder:Math.round((k.e-k.s)/1e3),folk:[...new Set([...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)].filter(Boolean))],hva:k.sted||[modus||runde,node?`node ${node}`:''].filter(Boolean).join(', ')||'Fight'}});
+  const P=new Map,p=id=>P.get(id)||P.set(id,{id,skade:0,ant:0,topp:null,kamper:[],best:null,trekk:new Map}).get(id);
+  for(const k of L){for(const id of k.folk){const x=p(id);x.kamper.push(k);if(k.sum!==null&&(!x.best||k.sum>x.best.sum))x.best=k}
+    for(const a of k.angrep)if(a.hvem){const x=p(a.hvem),t=x.trekk.get(a.navn)||x.trekk.set(a.navn,{navn:a.navn,type:a.type||'',skade:0,ant:0,topp:0}).get(a.navn);x.skade+=a.v;x.ant++;t.skade+=a.v;t.ant++;t.topp=Math.max(t.topp,a.v);if(!x.topp||a.v>x.topp.v)x.topp={...a,k}}}
+  const A=L.flatMap(k=>k.angrep.map(a=>({...a,k}))).sort((a,b)=>b.v-a.v);
+  setTimeout(svBHent);return svM={n,K:L,A,P:[...P.values()].sort((a,b)=>b.skade-a.skade||b.kamper.length-a.kamper.length),skade:add(L.map(k=>k.skade)),siden:L.length?key(L.at(-1).s):''};
+}
+const svHel=t=>({html:`<span class="svh">${esc(t)}</span>`}),svKort=v=>v>=1e6?nf(v/1e6,1)+' M':v>=1e4?nf(v/1e3,0)+' K':nf(v),svVar=s=>s<60?s+' s':`${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`,svKl=t=>{const d=new Date(t);return`${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const svPers=(D,id)=>({navn:svFolk(id),bilde:svBilde(id),gaa:svAdr(D.n,'characters',id)});
+// Nye tall hentes når du går til siden, og ellers høyst én gang i minuttet mens den brukes.
+// Bildet av karakteren. Finnes det ikke, står forbokstavene, aldri et annet bilde.
+const svBilde=id=>`<span class="svb" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?`<img src="${esc(svB[id])}" alt="">`:`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
+const svLag=k=>k.lag.length?`<span class="svlag">${k.lag.map(x=>x.id?`<span data-tip="${esc(svFolk(x.id))}">${svBilde(x.id)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
+const svSe=k=>OQL&&!OQL.some(x=>x.id===k.id)?null:{html:`<a class="lnk" href="#klippvis/${esc(k.id)}">Watch</a>`};
+/* ---------- Gruppene ---------- */
+const svKamper=(D,L,id)=>{const m=id?k=>add(k.angrep.filter(a=>a.hvem===id).map(a=>a.v)):null;return{hode:['Time','Fight','Team','Damage',m?'Share':'Attacks','Length','Score',''],rader:L.map(k=>[svKl(k.s),k.hva,svLag(k)?{html:svLag(k)}:null,k.angrep.length&&(m?m(k):k.skade)?nf(m?m(k):k.skade):null,m?(m(k)?Math.round(m(k)/k.skade*100)+'%':null):k.angrep.length?String(k.angrep.length):null,svHel(svVar(k.sekunder)),k.poeng!==null?nf(k.poeng):k.sum!==null?nf(k.sum):k.runde||k.modus?null:'',svSe(k)])}};
+const svPerDag=L=>{const M=new Map;for(const k of L){const d=key(k.s);M.has(d)||M.set(d,[]);M.get(d).push(k)}return M};
+const svMnd=(D,f)=>()=>{const M=stsSamlet(D.K,k=>key(k.s));return stsMaaneder(D.siden,m=>M.has(m)?f(M.get(m)):null)};
+function svAlt(D,id=''){
+  const P=id?D.P.find(x=>x.id===id):null,K=P?P.kamper:D.K;if(!K.length)return[];const sum=L=>add(L.map(k=>P?add(k.angrep.filter(a=>a.hvem===id).map(a=>a.v)):k.skade)),ang=L=>L.flatMap(k=>k.angrep.filter(a=>!P||a.hvem===id).map(a=>({...a,k}))),topp=L=>stsStoerst(ang(L),a=>a.v),u=stsUke(),U=K.filter(k=>key(k.s)>=u),T=topp(K),best=stsStoerst(K.filter(k=>k.sum!==null),k=>k.sum),R=[],E={K,siden:key(K.at(-1).s)};
+  if(sum(K))R.push({id:'skade',navn:'Damage done',v:sum(K),f:'tall',uke:sum(U),pluss:true,siden:E.siden,mnd:svMnd(E,sum),sok:'total damage'});
+  if(T)R.push({id:'topp',navn:'Strongest attack',v:T.v,f:'tall',uke:topp(U)?.v,siden:E.siden,naar:{k:key(T.k.s),tekst:P?T.navn:[svFolk(T.hvem),T.navn].filter(Boolean).join(', ')},mnd:svMnd(E,L=>{const t=topp(L);return t?[t.v,{k:key(t.k.s),tekst:P?t.navn:svFolk(t.hvem)}]:null})});
+  R.push({id:'kamper',navn:'Fights',v:K.length,f:'tall',uke:U.length,pluss:true,siden:E.siden,mnd:svMnd(E,L=>L.length)});
+  if(ang(K).length)R.push({id:'angrep',navn:'Attacks',v:ang(K).length,f:'tall',uke:ang(U).length,pluss:true,siden:E.siden,mnd:svMnd(E,L=>ang(L).length)});
+  if(best)R.push({id:'poeng',navn:'Best score',v:best.sum,f:'tall',siden:E.siden,naar:{k:key(best.s),tekst:best.modus||best.runde}});
+  if(!P){const m=stsStoerst(K,k=>k.skade);if(m.skade)R.push({id:'mest',navn:'Most damage in one fight',v:m.skade,f:'tall',siden:E.siden,naar:{k:key(m.s),tekst:m.hva}});}
+  return R;
+}
+// Rundene byttes hver sjette uke. Når spillet har vist hvor lenge runden varer, brukes det.
+const SVMODI=[['skygge','Apocalyptic Shadow'],['fiksjon','Pure Fiction'],['hall','Memory of Chaos']];
+function svRunder(D){
+  const ut=[],D6=42*864e5;for(const[felt,navn]of SVMODI){const L=svR.filter(r=>r.felt===felt&&SVSPILL.test(r.spill)).sort((a,b)=>a.kl-b.kl),R=[];
+    for(const r of L){const c=R.at(-1),ny=!c||(c.slutt?r.kl>=c.slutt:r.v<c.v);if(ny)R.push({felt,navn,v:r.v,tak:r.tak,kl:r.kl,slutt:r.slutt||0});else{if(r.v>c.v)c.kl=r.kl;c.v=Math.max(c.v,r.v);c.tak=r.tak;if(r.slutt)c.slutt=r.slutt}}
+    if(R.length)ut.push({felt,navn,R:R.reverse()})}
+  return ut;
+}
+const svIgjen=t=>{const d=Math.floor((t-Date.now())/864e5);return d>0?`Resets in ${fl(d,'day')}`:'Resets today'},svDato=t=>fmt(new Date(t),{day:'numeric',month:'long'});
+const svStj=r=>`<span class="svst">${ic('star')}${r.v} of ${r.tak}</span>`;
+const svRute=(r,na)=>({html:`<span class="svru${r.v>=r.tak?' alt':''}${na?' na':''}">${svStj(r)}<span>${svDato(r.kl)}</span></span>`});
+function svEndgame(D,kort){
+  const Q=svRunder(D),nå=Q.map(q=>({...q,r:q.R[0]})).filter(q=>!q.r.slutt||q.r.slutt>Date.now()),G=[];
+  if(nå.length)G.push({id:'endgame-na',navn:'Endgame now',rader:[],tabell:{hode:[''],rader:[[{html:`<div class="sveg">${nå.map(({navn,r})=>`<div><b>${esc(navn)}</b>${svStj(r)}<u class="svm"><i style="width:${r.tak?r.v/r.tak*100:0}%"></i></u>${r.v>=r.tak?`<span class="svok">Done ${svDato(r.kl)}</span>`:`<span>Last read ${svDato(r.kl)}</span>`}${r.slutt?`<span>${svIgjen(r.slutt)}</span>`:''}</div>`).join('')}</div>`}]]}});if(kort)return G;
+  // Den beste gangen i hver runde og vanskegrad, med lagene og poengene for hver node.
+  const M=new Map;for(const k of D.K)if(k.runde&&k.res&&k.sum!==null){const id=k.runde+'|'+k.grad,x=M.get(id);if(!x||k.sum>x.sum)M.set(id,k)}
+  for(const b of M.values()){const N=(b.res.noder||[]).map((p,i)=>{const k=D.K.filter(k=>k.runde===b.runde&&k.grad===b.grad&&k.s<=b.s&&(k.node===i+1)&&(k.res?.noder?.[i]===p||k===b)).sort((x,y)=>y.s-x.s)[0],t=k&&stsStoerst(k.angrep,a=>a.v);return[`Node ${i+1}`,k&&svLag(k)?{html:svLag(k)}:null,nf(p),k?nf(k.skade):null,k?.mot||null,t?nf(t.v):null,Number.isFinite(k?.av)?nf(k.av):null,k?svSe(k):null,k]}),S=N.filter(n=>n.at(-1)?.angrep.length),SK=add(S.map(n=>n.at(-1).skade)),sn=S.map(n=>n[0].slice(5));for(const n of N)n.pop();
+    G.push({id:'runde-'+b.runde+b.grad,navn:[b.modus,b.runde].filter(Boolean).join(': ')+(b.grad?`, difficulty ${b.grad}`:''),stor:true,rader:[{id:'poeng',navn:'Score',v:b.sum,f:'tall',naar:{k:key(b.s),tekst:[b.res.starward?'Starward Mode':'',b.res.rekord?'New record':''].filter(Boolean).join(', ')}},...(S.length?[{id:'skade',navn:'Damage',v:SK,f:'tall',naar:{tekst:'Node '+(sn.length>1?sn.slice(0,-1).join(', ')+' and '+sn.at(-1):sn[0])}}]:[])],...(N.length?{tabell:{hode:['','Team','Score','Damage','Boss','Strongest','Action value',''],rader:N}}:{})})}
+  // De tre siste rundene opptakene har vist, side om side. Eldre runder står i listen under.
+  const kol=Q.map(q=>{const c=nå.some(x=>x.felt===q.felt)?q.R[0]:null,F=q.R.slice(c?1:0);return{...q,c,F}}),bred=Math.min(2,Math.max(0,...kol.map(q=>q.F.length)));
+  if(bred)G.push({id:'runder',navn:'All your rounds',rader:[],tabell:{hode:['',...Array(bred).fill('').map((_,i)=>i===0?'Earlier':''),'Now','Next reset'],rader:kol.map(q=>[q.navn,...[...q.F.slice(0,bred)].reverse().reduce((A,x)=>(A.push(x),A),Array(Math.max(0,bred-q.F.length)).fill(null)).map(x=>x?svRute(x):''),q.c?svRute(q.c,1):{html:'<span class="svru tom">Not recorded</span>'},q.c?.slutt?svHel(svIgjen(q.c.slutt).replace(/^Resets (in )?/,'').replace(/^t/,'T')):null])}});
+  const E=kol.flatMap(q=>q.F.slice(2));if(E.length)G.push({id:'eldre',navn:'Older rounds',rader:[],tabell:{hode:['Mode','Stars','Last read'],rader:E.sort((a,b)=>b.kl-a.kl).map(r=>[r.navn,`${r.v} of ${r.tak}`,svDato(r.kl)])}});
+  return G;
+}
+const svLagene=D=>{const M=new Map;for(const k of D.K){if(k.lag.length<3||k.lag.some(x=>!x.id))continue;const F=k.lag.map(x=>x.id),id=[...F].sort().join(),x=M.get(id)||M.set(id,{F,K:[]}).get(id);x.K.push(k)}return[...M.values()].map(x=>({...x,skade:add(x.K.map(k=>k.skade)),best:stsStoerst(x.K.filter(k=>k.poeng!==null),k=>k.poeng),topp:stsStoerst(x.K.flatMap(k=>k.angrep),a=>a.v)})).sort((a,b)=>b.skade-a.skade)};
+const svTrekk=x=>({hode:['Move','Type','','Damage','Times','Strongest'],rader:[...x.trekk.values()].sort((a,b)=>b.skade-a.skade).map((t,i,L)=>[t.navn,t.type,{andel:L[0].skade?t.skade/L[0].skade:0},nf(t.skade),String(t.ant),nf(t.topp)])});
+/* ---------- Én karakter ---------- */
+function svKarakter(D,x){
+  const f=svF[x.id]||[],G=[{id:'alt',navn:'In your fights',stor:true,kilde:'From your recordings',rader:svAlt(D,x.id).filter(r=>r.id!=='angrep').map(({uke,...r})=>r)}];if(x.trekk.size)G.push({id:'trekk',navn:'Damage by move',rader:[],tabell:svTrekk(x)});
+  G.push({id:'hver',navn:'Fights',rader:[],tabell:svKamper(D,x.kamper,x.id)});const M=new Map;for(const k of x.kamper)for(const id of k.folk)if(id!==x.id)M.set(id,(M.get(id)||0)+1);
+  if(M.size)G.push({id:'sammen',navn:'Most together with',rader:[],bilder:[...M].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,n])=>({...svPers(D,id),v:n,f:v=>fl(v,'fight')}))});
+  return{id:x.id,navn:f[0]||'',ikon:svBilde(x.id),bilde:svB[x.id+'S']?`<img class="svstor" data-id="${esc(x.id)}" data-el="${esc(f[1])}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',f[1]],['Path',f[2]],['Rarity',f[3]?f[3]+' stars':'']].filter(y=>y[1]).map(([navn,verdi])=>({navn,verdi})),grupper:G};
+}
+/* ---------- Til rammen ---------- */
+// Undersidene til ett spill: [{id, navn, antall, grupper, under}], eller null når det ikke er lest noe.
+function statVideo(n){
+  const D=svData(n);if(!D)return null;const K=D.K,ut=[],P=D.P,G=(id,navn,x)=>({id,navn,rader:[],...x}),med=P.filter(x=>x.skade),lag=svLagene(D);
+  const mest=L=>L.map(x=>({navn:svFolk(x.id),ikon:svBilde(x.id),v:x.skade,f:svKort})),sterk=L=>L.map(a=>({navn:a.navn||'Move not read',under:svFolk(a.hvem),ikon:a.hvem?svBilde(a.hvem):'',v:a.v,f:'tall',...(a.hvem?{gaa:svAdr(D.n,'characters',a.hvem)}:{})}));
+  const ukjent=add(D.A.filter(a=>!a.hvem).map(a=>a.v)),typer=new Map;for(const a of D.A)typer.set(a.type||'Move not read',(typer.get(a.type||'Move not read')||0)+a.v);
+  ut.push({id:'overview',navn:'Overview',grupper:[...svEndgame(D,true),G('alt','All time',{stor:true,kilde:'From your recordings',rader:svAlt(D).filter(r=>['skade','topp','poeng','kamper'].includes(r.id)).map(({uke,...r})=>r.id==='skade'?{...r,f:svKort,naar:{tekst:'Since '+fmt(new Date(`${r.siden}T12:00`),{day:'numeric',month:'long'})}}:r)}),G('mest','Most damage',{soyler:mest(med.slice(0,6))}),...(lag.length?[G('lagene','Teams',{soyler:[...lag].sort((a,b)=>(b.best?.poeng||0)-(a.best?.poeng||0)).slice(0,5).map(x=>({navn:'',ikon:svLag({lag:x.F.map(id=>({id}))}),v:x.best?x.best.poeng:x.skade,f:v=>x.best?nf(v)+' best score':svKort(v)+' damage'}))})]:[]),G('siste','Latest fights',{tabell:svKamper(D,K.slice(0,5))})]});
+  if(P.length)ut.push({id:'characters',navn:'Characters',antall:P.length,grupper:[G('alle','Characters',{kort:P.map(x=>({id:x.id,navn:svFolk(x.id),ikon:svBilde(x.id),under:x.skade?svKort(x.skade):fl(x.kamper.length,'fight'),gaa:svAdr(D.n,'characters',x.id),f:{element:svF[x.id]?.[1]||'',path:svF[x.id]?.[2]||'',rarity:svF[x.id]?.[3]?svF[x.id][3]+' stars':''},s:{skade:x.skade,topp:x.topp?.v||0,kamper:x.kamper.length,navn:svFolk(x.id)}})),
+    filtre:[['element','Element',1],['path','Path',2],['rarity','Rarity',3]].map(([id,navn,i])=>({id,navn,verdier:[...new Set(P.map(x=>svF[x.id]?.[i]).filter(Boolean))].sort().map(v=>i===3?v+' stars':v)})).filter(f=>f.verdier.length>1),sortering:[{id:'skade',navn:'Most damage'},{id:'topp',navn:'Strongest attack'},{id:'kamper',navn:'Most fights'},{id:'navn',navn:'Name'}]})],under:P.map(x=>svKarakter(D,x))});
+  const E=svEndgame(D);if(E.length)ut.push({id:'endgame',navn:'Endgame',grupper:E});
+  if(D.A.length)ut.push({id:'damage',navn:'Damage',grupper:[G('alle','In your fights',{rader:svAlt(D)}),G('sterkest','Strongest attacks',{liste:sterk(D.A.slice(0,100))}),G('hvem','By character',{soyler:[...mest(med),...(ukjent?[{navn:'Move not read',v:ukjent,f:svKort}]:[])]}),G('type','By type',{soyler:[...typer].sort((a,b)=>b[1]-a[1]).map(([navn,v])=>({navn,v,f:svKort}))})]});
+  if(lag.length)ut.push({id:'teams',navn:'Teams',antall:lag.length,grupper:lag.map((x,i)=>G('lag'+i,x.F.map(svFolk).join(', '),{rader:[{id:'skade',navn:'Damage done',v:x.skade,f:'tall'},{id:'kamper',navn:'Fights',v:x.K.length,f:'tall'},...(x.best?[{id:'poeng',navn:'Best score on one node',v:x.best.poeng,f:'tall',naar:{k:key(x.best.s),tekst:x.best.hva}}]:[]),...(x.topp?[{id:'topp',navn:'Strongest attack',v:x.topp.v,f:'tall',naar:{tekst:[svFolk(x.topp.hvem),x.topp.navn].filter(Boolean).join(', ')}}]:[])],bilder:x.F.map(id=>({...svPers(D,id),v:add(x.K.flatMap(k=>k.angrep).filter(a=>a.hvem===id).map(a=>a.v))||null,f:svKort}))}))});
+  if(K.length)ut.push({id:'fights',navn:'Fights',antall:K.length,grupper:[...svPerDag(K)].map(([d,L])=>G('dag'+d,alsDato(d),{tabell:svKamper(D,L)}))});
+  return ut.map(s=>({...s,grupper:s.grupper.filter(g=>['rader','soyler','bilder','liste','kort'].some(f=>g[f]?.length)||g.tabell?.rader.length)})).filter(s=>s.grupper.length);
+}
+// Den korte delen på siden til spillet i Library. null når det ikke er noe å vise.
+function statVideoKort(n){
+  const D=svData(n);if(!D)return null;const q=svRunder(D).map(q=>q.R[0]).filter(r=>!r.slutt||r.slutt>Date.now()),A=svAlt(D),K=[];
+  if(q.length)K.push({navn:'Endgame now',rader:q.map(r=>({navn:r.navn,verdi:`${r.v} of ${r.tak}`,stjerne:true,sub:r.slutt?svIgjen(r.slutt):'',til:svAdr(D.n,'endgame')}))});
+  const m=D.P.filter(x=>x.skade).slice(0,3);if(m.length)K.push({navn:'Most damage',kort:m.map(x=>({navn:svFolk(x.id),ikon:svB[x.id]||'',verdi:svKort(x.skade),til:svAdr(D.n,'characters',x.id)})),mer:{navn:fl(D.P.length,'character'),til:svAdr(D.n,'characters')}});
+  const r=A.filter(x=>['topp','poeng','mest'].includes(x.id));if(r.length)K.push({navn:'Records',rader:r.map(x=>({navn:x.navn,verdi:nf(x.v),til:svAdr(D.n,x.id==='topp'?'damage':x.id==='mest'?'fights':'endgame')}))});
+  return K.length?{navn:'Star Rail stats',til:svAdr(D.n),kolonner:K}:null;
+}

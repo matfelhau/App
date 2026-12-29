@@ -12,3 +12,5 @@
 .bsta td:first-child:has(.knm){white-space:nowrap}.vg1:has(.knm){display:inline-flex;align-items:center}.knm{margin-left:10px;padding:2px 8px;border-radius:var(--d-hjorne);font-size:12px;font-weight:500;color:color-mix(in srgb,var(--rd) 80%,var(--ink));background:color-mix(in srgb,var(--rd) 13%,var(--card))}
 .kna{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 14px;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--rd) 9%,var(--card))}.kna svg.i{width:20px;height:20px;flex:none;color:var(--rd)}.kna b,.kna .m{display:block}.kna b{font-weight:500}
 .knt{display:grid;place-items:center}section>.knb:first-child{margin-top:0}.knb{margin-top:26px}.knb .hl .app{filter:grayscale(1);opacity:.6}
+/* Lønnen: hva hver ting har gitt, og hva alle tjente. */
+.lonk{width:36px;height:36px;border-radius:var(--d-hjorne);display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--card));color:color-mix(in srgb,var(--c) 85%,var(--ink))}.lonr>b{min-width:58px;text-align:right}

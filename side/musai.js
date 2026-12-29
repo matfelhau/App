@@ -49,7 +49,7 @@ function maFelt(a,b){
 }
 function maOkter(O,S){
   const V=maAlle?O:O.slice(0,MAVIS),M=Math.max(...V.map(o=>add(o.L.map(x=>x.m)))),når=t=>{const k=-until(key(t));return`${k>1&&k<7?fmt(dayAt(k),{weekday:'long'}):near(k)}, ${klok(t)}`};
-  return`<ol class="mao">${V.map(o=>`<li><div><b class="el">${aiNavn(o.w)}</b><span class="m el">${når(o.s)}</span></div><div>${o.L.map(x=>{const[t,a]=S[x.i];return`<span class="el" tabindex="0" style="width:${(x.m/M*100).toFixed(2)}%" data-tip="${esc(`${t}\n${a||'Unknown artist'}\n${klok(x.s*1e3)}`)}">${esc(t)}</span>`}).join('')}</div><span>${fl(o.L.length,'song')}</span></li>`).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
+  return`<ol class="mao">${V.map(o=>`<li><div><b class="el">${aiNavn(o.w)}</b><span class="m el">${når(o.s)}</span></div><div${o.L.length>40?` style="gap:${o.L.length>90?0:1}px"`:''}>${o.L.map(x=>{const[t,a]=S[x.i];return`<span class="el" tabindex="0" style="width:${(x.m/M*100).toFixed(2)}%" data-tip="${esc(`${t}\n${a||'Unknown artist'}\n${klok(x.s*1e3)}`)}">${esc(t)}</span>`}).join('')}</div><span>${fl(o.L.length,'song')}</span></li>`).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
 }
 // Andelen hver artist har av musikken, mens Claude jobber og mens du spiller.
 function maDuell(R,G){

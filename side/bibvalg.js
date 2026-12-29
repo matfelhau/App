@@ -16,7 +16,7 @@ function huskSett(){
 const erNy=x=>x.s==='ok'&&x.min<1&&!!SETT&&x.k.some(e=>{const t=SETT[e.b+':'+e.id]?.[0];return t>0&&Date.now()-t<14*864e5});
 // Id-en i Steam for et spill som ikke ligger på PC-en nå. Er det avinstallert, huskes id-en fra den gangen det lå der.
 function steamId(x){
-  if(x.sa)return x.sa;const e=x.k.find(e=>e.b==='Steam');if(e)return e.s==='borte'?e.id:'';if(!SETT||x.s==='ok')return'';
+  if(x.sa)return x.sa;if(nettSp(x.n))return'';const e=x.k.find(e=>e.b==='Steam');if(e)return e.s==='borte'?e.id:'';if(!SETT||x.s==='ok')return'';
   const N=navnene(x),k=Object.keys(SETT).find(k=>k.startsWith('Steam:')&&N.includes(likt(SETT[k][1]))),id=k?k.slice(6):'';return BUTIKK.Steam.test(id)&&!BIB.some(e=>e.b==='Steam'&&e.id===id&&e.s!=='borte')?id:'';
 }
 const gbTekst=g=>g<1?'Under 1 GB':`${nf(g)} GB`;

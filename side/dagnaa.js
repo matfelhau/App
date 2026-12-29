@@ -49,22 +49,7 @@ function aiPros(a,b){
   for(const p of P.values()){p.R=loggSlaaI(p.R,3e5);p.m=0;for(let i=0;i+1<p.R.length;i+=2)p.m+=(p.R[i+1]-p.R[i])/6e4;p.sist=p.R.at(-1)}
   return[...P.values()].filter(p=>p.m>=1).sort((x,y)=>x.R[0]-y.R[0]);
 }
-// Rader med stykker på samme tidslinje. R: [ikon, navn, under, stykker, tall].
-function baner(R,a,b){
-  const S=[5,10,15,30,60,120,240,360].find(s=>(b-a)/6e4/s<=6)||720,X=t=>((t-a)/(b-a)*100).toFixed(2),T=[];for(let t=new Date(a).setMinutes(0,0,0);t<=b;t+=S*6e4)if(t>=a)T.push(t);
-  return`<div class="banr">${R.map(([i,n,u,L,v])=>`<div class="bnd">${i}<div><b class="el">${n}</b><span class="m">${u}</span></div><p>${T.map(t=>`<s style="left:${X(t)}%"></s>`).join('')}${L.map(([s,e,q,h,t])=>`<i style="left:${X(s)}%;width:${Math.max(.6,X(e)-X(s)).toFixed(2)}%;--q:${q}" data-tip="${esc(t)}">${h}</i>`).join('')}</p><b>${v}</b></div>`).join('')}<div class="bnt" aria-hidden="true"><p>${T.map(t=>`<span style="left:${X(t)}%">${klok(t)}</span>`).join('')}</p></div></div>`;
-}
-const aiBit=(p,q=farge(p.w||'No folder'))=>{const L=[];for(let i=0;i+1<p.R.length;i+=2)L.push([p.R[i],p.R[i+1],q,'',`${p.w||'No folder'}\n${klok(p.R[i])} to ${klok(p.R[i+1])}\t${dur((p.R[i+1]-p.R[i])/6e4)}`]);return L};
-/* ---------- Mens du var borte ---------- */
-// Den siste pausen fra PC-en, i to timer etter at du er tilbake. abSett er pausen du har lukket.
-let abSett=0;try{abSett=+localStorage.getItem('altmulig-aiborte')||0}catch{}
-function sistePause(){const P=store.pc||[],i=P.length-1;if(i<1)return null;const[a,b]=[P[i-1][1],P[i][0]];return b-a>=6e5&&Date.now()-b<72e5?[a,b]:null}
 const aiIkoner=A=>{const L=['c','x'].filter(a=>A.has(a)).map(a=>ico(a==='c'?'Claude':'ChatGPT'));return L.length>1?`<span class="abto">${L.join('')}</span>`:L.join('')};
-function borteFelt(){
-  const g=sistePause();if(!g||abSett===g[1])return'';const[a,b]=g,P=aiPros(a,b),ferdig=P.filter(p=>!ais.some(x=>x.a+x.id===p.id&&Date.now()-x.t<12e4)),sum=add(P.map(p=>p.m));if(!ferdig.length||sum<5)return'';
-  const s=Math.max(a,Math.min(...P.map(p=>p.R[0]))-3e5),alleA=new Set(P.flatMap(p=>[...p.A])),hv=alleA.size>1?'Claude Code and Codex':alleA.has('x')?'Codex':'Claude Code',ulik=key(a)!==key(b);
-  return`<section>${hdr(`${hv} worked for ${dur(sum)} while you were away`,`You left the PC at ${klok(a)}${ulik?' '+lav(near(-until(key(a)))):''} and came back at ${klok(b)}`,`<button class="bt" data-do="ablukk" data-id="${b}">Close</button>`)}${baner(P.slice(0,6).map(p=>[aiIkoner(p.A),aiNavn(p.w),ferdig.includes(p)?`Stopped ${klok(p.sist)}`:'<span class="ainaa">Working now</span>',aiBit(p),dur(p.m)]),s,b)}</section>`;
-}
 /* ---------- Runde dager ---------- */
 let rdSett='';try{rdSett=localStorage.getItem('altmulig-runddag')||''}catch{}
 function rundFelt(){
@@ -74,4 +59,4 @@ function rundFelt(){
 }
 // Dagen står lenger nede på siden, så den rulles fram. Ellers ser det ut som om knappen ikke gjør noe.
 const dagFram=()=>{const e=document.querySelector('.dgr'),m=$('main');if(e)m.scrollTo({top:m.scrollTop+e.getBoundingClientRect().top-m.getBoundingClientRect().top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},kveldvis:()=>{DO.dagv(key(dayAt(1)));dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},ablukk:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}draw()},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};
+const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},kveldvis:()=>{DO.dagv(key(dayAt(1)));dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};

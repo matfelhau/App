@@ -51,7 +51,9 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
     // Det teamet spør deg om, høyst tre. Bare to slag, og bare navnet på en side i MAYA. Aldri en adresse.
     sp:liste(x.asks).filter(s=>obj(s)&&['answer','try'].includes(s.k)&&typeof s.t==='string'&&s.t.trim()&&tid(s.at)).slice(0,3).map(s=>[s.k,tekst(s.t,120),tekst(s.s,120),tid(s.at),s.k==='try'&&/^[a-z-]{2,20}$/.test(s.p)?s.p:''])});
   let TM=null;const aiteam=async()=>{if(TM&&nå()-TM.lest<3e5||spiller()&&!foran())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
-    TM={lest:nå(),L:liste(o.teams).slice(0,30).filter(x=>obj(x)&&STAND.includes(x.status)&&tid(x.updated)).map(x=>[tekst(x.name,40),x.status,tekst(x.doing,160),tid(x.updated),mer(x)]),opp:tid(o.updated)};return JSON.stringify(TM)};
+    TM={lest:nå(),L:liste(o.teams).slice(0,30).filter(x=>obj(x)&&STAND.includes(x.status)&&tid(x.updated)).map(x=>[tekst(x.name,40),x.status,tekst(x.doing,160),tid(x.updated),mer(x)]),opp:tid(o.updated),
+      // Oppgavene i skyen som går av seg selv: navn, minutter mellom hver gang, sist, neste, og om den er på. Aldri mer enn det.
+      J:liste(o.jobs).slice(0,20).filter(x=>obj(x)&&typeof x.name==='string'&&x.name.trim()).map(x=>[tekst(x.name,60),x.every>=5&&x.every<=5e4?Math.round(x.every):0,tid(x.last),tid(x.next),x.off!==true]),jopp:tid(o.jobsAt)};return JSON.stringify(TM)};
   const glem=()=>{H=B=null;for(const f of[LISTE,TEKST])for(const n of[f,f+'.ny'])fs.rmSync(n,{force:true})};
   return{REP,glem,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
 };

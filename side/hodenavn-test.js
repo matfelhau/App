@@ -10,6 +10,6 @@ await til('spill/'+encodeURIComponent(N));for(const w of[820,900,1000,1100,1250]
 ok('i et bredt vindu er tittelen like stor som før',(await mål()).px==='32px');
 await p.setViewportSize({width:1000,height:700});await til('spill/'+encodeURIComponent(L));{const x=await mål();ok('et enda lengre navn vises helt',x.t===L&&!x.kutt&&!x.ut,x)}
 await til('spill/Hades');ok('et kort navn har full størrelse',(await mål()).px==='32px');
-await til('okter');await til('spill');const fane=()=>p.e('page+sideNavn+" "+spillFane()'),trykk=async f=>{await p.click(`#head .fnr button[data-id="${f}"]`);await p.waitForTimeout(300)},bak=async()=>{await p.goBack();await p.waitForTimeout(300);return fane()};
+await til('okter');await til('spill');const fane=()=>p.e('page+sideNavn+" "+spillFane()'),trykk=async f=>{await p.click(`#nav button[data-do=sfane][data-id="${f}"]`);await p.waitForTimeout(300)},bak=async()=>{await p.goBack();await p.waitForTimeout(300);return fane()};
 await trykk('bib');await trykk('ko');await til('spill/Hades');const V=[await bak(),await bak()];ok('Library, Up next, et spill: Tilbake går samme vei',V.join()==='spill ko,spill bib',V);
 ok('ingen feil på siden',!errs.length,errs);await b.close();fs.rmSync(H,{force:true});console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});

@@ -2,7 +2,7 @@
 // #stats er oversikten, #stats/games ett område, og #stats/games/Valheim ett av valgene i det.
 const STATOMR={},ALSNAVN={games:'Games',music:'Music',ai:'AI',coding:'Coding',pc:'The PC',maya:'MAYA'},ALSDAGER=84;
 let alsApen='',alsBak=0,alsQ='',alsI=0,alsVist=new Map,alsLys='',alsGr='',alsM={k:'',t:0,s:null,M:new Map};
-function alsHer(){const[h,o='',...r]=location.hash.slice(1).split('/');if(h!=='stats'||!has(ALSNAVN,o))return{o:'',v:''};let v='';try{v=decodeURIComponent(r.join('/'))}catch{}return{o,v}}
+function alsHer(){const[h,o='',...r]=location.hash.slice(1).split('/');if(h!=='stats'||!has(ALSNAVN,o))return{o:'',v:'',u:[]};const les=t=>{try{return decodeURIComponent(t)}catch{return''}},dyp=STATOMR[o]?.side;return{o,v:les(dyp?r[0]||'':r.join('/')),u:dyp?r.slice(1).map(les):[]}}
 const alsAdr=(o,v='')=>'#stats'+(o?'/'+o:'')+(v?'/'+encodeURIComponent(v):'');
 /* ---------- Regningen, som huskes ett minutt ---------- */
 // Det som er regnet ut, kastes når du går til siden, når det er en ny dag, og når økter eller skjulte spill er endret. Mens du søker, står tallene i ro, ellers ville radene for hvert spill falt ut av listen.
@@ -13,7 +13,7 @@ function alsMinne(){
 // Feiler ett område, skal de andre fortsatt vises.
 const alsHusk=(k,f)=>{const M=alsMinne();if(!M.has(k))M.set(k,medBuf(()=>{try{return f()}catch(e){console.error(e);return null}}));return M.get(k)};
 const alsVises=r=>r&&r.v!==null&&r.v!==undefined&&!(typeof r.v==='number'&&!Number.isFinite(r.v))&&!skjultSpill(r.naar?.n);
-const alsTom=g=>!(g.rader.length||g.soyler?.length||g.bilder?.length||g.liste?.length);
+const alsTom=g=>!(g.rader.length||g.soyler?.length||g.bilder?.length||g.liste?.length||g.punkter?.length||g.kort?.length||g.tabell?.rader.length);
 function alsRegn(o,v=''){
   return has(STATOMR,o)&&alsHusk('r'+o+'/'+v,()=>(STATOMR[o].regn(v)||[]).map(g=>({...g,rader:(g.rader||[]).filter(alsVises),...Object.fromEntries(['soyler','bilder','liste'].filter(f=>g[f]).map(f=>[f,g[f].filter(x=>!skjultSpill(x.n))]))})).filter(g=>!alsTom(g)))||[];
 }
@@ -21,6 +21,8 @@ const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STA
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
 // En fane uten innhold vises ikke.
 const alsHar=o=>!!alsForside(o)||alsRegn(o).length>0;
+// Menyen viser de samme områdene. Utenfor Stats regnes de ikke ut på nytt hvert minutt bare for den.
+let alsSidene=null;function alsSider(){if(page==='stats'||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
 /* ---------- Tallene i ord ---------- */
 const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
@@ -71,11 +73,11 @@ function alsGruppe(o,v,g){
 }
 /* ---------- Ett område ---------- */
 // Er ett spill valgt, står gruppene for alle fortsatt i menyen, så ett trykk går tilbake dit. En gruppe spillet ikke har tall i, står på siden og sier det.
-function alsOmrade(o,v){
+function alsOmrade(o,v,u){
   const H=alsHver(o),valgt=v&&H?.L.find(x=>x.id===v),A=alsRegn(o),G=valgt?alsRegn(o,v):A,her=valgt?'':A.some(g=>g.id===alsGr)?alsGr:A[0]?.id,tomme=STATOMR[o]?.tomme||{},uten=valgt?A.filter(g=>has(tomme,g.id)&&!G.some(x=>x.id===g.id)):[];
-  const venstre=`<nav class="alsv" aria-label="${ALSNAVN[o]}">${H?.L.length?`<h6>${esc(H.alle)}</h6>`:''}${A.map(g=>`<button data-do="alsgr" data-id="${esc(g.id)}" ${g.id===her?'aria-current="true"':''}>${esc(g.navn)}</button>`).join('')}${H?.L.length?`<h6>${esc(H.navn)}</h6>${H.L.map(x=>`<a class="alsj" ${x.n&&o==='games'?`data-spill="${esc(x.n)}"`:''} href="${alsAdr(o,x.id)}" ${x===valgt?'aria-current="page"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span></a>`).join('')}`:''}</nav>`;
+  const venstre=STATOMR[o].liste?STATOMR[o].liste(H,valgt?v:'',u):`<nav class="alsv" aria-label="${ALSNAVN[o]}">${H?.L.length?`<h6>${esc(H.alle)}</h6>`:''}${A.map(g=>`<button data-do="alsgr" data-id="${esc(g.id)}" ${g.id===her?'aria-current="true"':''}>${esc(g.navn)}</button>`).join('')}${H?.L.length?`<h6>${esc(H.navn)}</h6>${H.L.map(x=>`<a class="alsj" href="${alsAdr(o,x.id)}" ${x===valgt?'aria-current="page"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span></a>`).join('')}`:''}</nav>`;
   const vei=[['','Stats'],[o,ALSNAVN[o]]].map(([a,n])=>`<a href="${alsAdr(a)}">${n}</a><i aria-hidden="true">/</i>`).join('');
-  return`<div class="alsS">${venstre}<div class="alsR">${valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:''}${G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC')}</section>`}</div></div>`;
+  return`<div class="alsS">${venstre}<div class="alsR">${valgt&&STATOMR[o].side?STATOMR[o].side(v,u):(valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:'')+(G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC')}</section>`)}</div></div>`;
 }
 /* ---------- Oversikten ---------- */
 const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2>${ic('chevron-right')}</a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
@@ -111,15 +113,16 @@ function alsAlt1(){
 }
 /* ---------- Siden ---------- */
 function alsSide(){
-  const{o,v}=alsHer(),O=Object.keys(ALSNAVN).filter(alsHar),her=O.includes(o)?o:'';
+  const{o,v,u}=alsHer(),O=alsSider(),her=O.includes(o)?o:'';
   const felt=`<label class="sfl alsf">${ic('search')}<input class="in" id="alsok" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="alssk" placeholder="Find a number" aria-label="Find a number" value="${esc(alsQ)}"></label>`;
-  return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v):alsAlt1()];
+  return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1()];
 }
 // Gruppen du har rullet til, er den som er merket til venstre.
 // Listen til venstre står der du rullet den når siden tegnes på nytt. Kommer du til et nytt sted, er det valgte synlig.
 let alsRulle=['',0,0];
 function alsEtter(){
-  const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;if(alsRulle[0]===h){n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2]}else{const e=n.querySelector('[aria-current=page]');alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
+  const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;if(alsRulle[0]===h){n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2]}else{const e=n.querySelector('[aria-current=page],[aria-current=true]');alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
+  const rad=document.querySelector('.sttfa'),her=rad?.querySelector('[aria-current]');if(her)rad.scrollLeft=Math.max(0,her.offsetLeft-rad.offsetLeft-60);
   n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
 }
 // Helt nede er det den siste. Den du trykket på, er merket til du ruller selv, også når den ikke rekker opp til toppen.
@@ -144,11 +147,12 @@ function alsFyll(){
 function alsTreff(q){
   const O=q.toLowerCase().split(/\s+/).filter(Boolean),T=[],M=alsMinne();if(!O.length)return T;const har=t=>O.every(w=>t.includes(w)),rang=n=>n.startsWith(O[0])?0:har(n)?1:3;
   const ta=(o,v,vn)=>{for(const g of alsRegn(o,v)){
+    let sted;const til=()=>alsAdr(o,v)+(sted??=v&&STATOMR[o].sted?STATOMR[o].sted(v,g.id):'');
     for(const r of g.rader){
       const n=r.navn.toLowerCase(),a=r.naar,sp=a?.n?vis(a.n):'';if(!har([n,g.navn,ALSNAVN[o],r.sok||'',sp,a?.tekst||'',vn].join(' ').toLowerCase()))continue;
-      T.push({r:rang(n)+(v?.5:0),navn:r.navn,under:vn||(a?[sp||a.tekst||'',a.k?(a.slutt?'Ended ':'')+alsDato(a.k):''].filter(Boolean).join(', '):g.navn===r.navn?'':g.navn),o,v:alsT(r.v,r.f),id:[o,v,r.id].join('/'),til:alsAdr(o,v)});
+      T.push({r:rang(n)+(v?.5:0),navn:r.navn,under:vn||(a?[sp||a.tekst||'',a.k?(a.slutt?'Ended ':'')+alsDato(a.k):''].filter(Boolean).join(', '):g.navn===r.navn?'':g.navn),o,v:alsT(r.v,r.f),id:[o,v,r.id].join('/'),til:til()});
     }
-    for(const f of['soyler','bilder','liste'])for(const[i,x]of(g[f]||[]).entries()){const n=(x.n?vis(x.n):x.navn)||'',l=n.toLowerCase();if(har(l)||har([l,g.navn,vn].join(' ').toLowerCase()))T.push({r:rang(l)+(v?.7:.3),navn:n,under:[vn,g.navn].filter(Boolean).join(', '),o,v:alsT(x.v,x.f),til:x.gaa?'#'+x.gaa:alsAdr(o,v),gr:x.gaa?'':g.id,nr:i,rute:n})}
+    for(const f of['soyler','bilder','liste','kort'])for(const[i,x]of(g[f]||[]).entries()){const n=(x.n?vis(x.n):x.navn)||'',l=n.toLowerCase();if(har(l)||har([l,g.navn,vn].join(' ').toLowerCase()))T.push({r:rang(l)+(v?.7:.3),navn:n,under:[vn,g.navn].filter(Boolean).join(', '),o,v:x.v===undefined?'':alsT(x.v,x.f),til:x.gaa?'#'+x.gaa:til(),gr:x.gaa?'':g.id,nr:i,rute:n})}
   }};
   for(const o of Object.keys(ALSNAVN)){ta(o,'','');for(const x of alsHver(o)?.L||[]){const n=x.n?vis(x.n):x.navn;if(har(n.toLowerCase()))T.push({r:rang(n.toLowerCase())-.5,navn:n,under:'',o,v:'',til:alsAdr(o,x.id)});if(M.has('r'+o+'/'+x.id))ta(o,x.id,n)}}
   return T.map((t,i)=>[t,i]).sort((a,b)=>a[0].r-b[0].r||a[1]-b[1]).map(x=>x[0]).slice(0,10);

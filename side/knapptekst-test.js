@@ -9,7 +9,7 @@ const kuttet=p=>p.evaluate(()=>{const U=new Set,rot=document.querySelector('dial
   return[...U]});
 (async()=>{const b=await chromium.launch();await Promise.all([1400,1100,900].map(async w=>{
   const p=await(await b.newContext({viewport:{width:w,height:800},timezoneId:'Europe/Oslo',reducedMotion:'reduce'})).newPage();await p.goto('file://'+__dirname+'/index.html');await p.waitForTimeout(500);
-  for(const h of SIDER){await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(150);const F=await p.evaluate(()=>[...document.querySelectorAll('#head .fnr button,#view .pcfn button')].map(x=>[x.dataset.do,x.dataset.id])),U=new Set(await kuttet(p));
+  for(const h of SIDER){await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(150);const F=await p.evaluate(()=>[...document.querySelectorAll('#head .fnr button,#nav .undut button,#nav .unda button')].map(x=>[x.dataset.do,x.dataset.id])),U=new Set(await kuttet(p));
     for(const[d,i]of F){const k=p.locator(`#main [data-do="${d}"][data-id="${i}"]`).first();if(!await k.count())continue;await k.click();await p.waitForTimeout(80);for(const u of await kuttet(p))U.add(i+' '+u)}ok(`${h} ${w}`,!U.size,[...U])}
   await p.evaluate(()=>{location.hash='oversikt'});await p.keyboard.press('/');for(const q of['','a','league','music']){await p.fill('#q',q);await p.waitForTimeout(150);const U=await kuttet(p);ok(`søket «${q}» ${w}`,!U.length,U)}}));
   await b.close();console.log(antall,'ok',feil,'feil');process.exit(feil?1:0)})();

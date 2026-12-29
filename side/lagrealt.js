@@ -46,9 +46,16 @@ function laSlett(s,N){
 }
 // Sangene som er borte, sier bort(i).
 const laMusSlett=(s,bort,spotify=!bort)=>{for(const d of Object.values(s.days||{})){if(!d)continue;if(d.hs)for(const i in d.hs)if(!bort||bort(+i))delete d.hs[i];if(d.hs&&!Object.keys(d.hs).length)delete d.hs;if(spotify)delete d.tf}};
-function laRens(s){
+const laLestNavn=n=>typeof n==='string'&&n.length<=512&&!!n.trim();
+function laRensVenter(s){
   const V=s.lestVenter;
-  if(V!==undefined&&V!=='alt'&&!(Array.isArray(V)&&V.length&&V.every(n=>typeof n==='string'&&n.trim()&&n.length<=512)))delete s.lestVenter;
+  if(V===undefined||V==='alt')return;
+  const N=Array.isArray(V)?V.filter(laLestNavn):[];
+  if(!N.length)delete s.lestVenter;
+  else if(N.length!==V.length)s.lestVenter=N
+}
+function laRens(s){
+  laRensVenter(s);
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const k of['bt','lh','sv','hs'])if(d[k]!==undefined&&!loggObj(d[k]))delete d[k];
     const tall=(o,ok)=>{for(const k in o||{})if(!ok(o[k]))delete o[k]};tall(d.bt,laNr);tall(d.lh,laListe(5));tall(d.sv,laListe(3));tall(d.hs,laNr);laTimer(d.bt);laTimer(d.lh);for(const k in d.sv||{})if(!/^[cx]\|/.test(k))delete d.sv[k];for(const i in d.hs||{})if(!/^\d+$/.test(i))delete d.hs[i];if(d.tf!==undefined&&!laListe(2)(d.tf))delete d.tf}
   if(s.valg!==undefined){if(!loggObj(s.valg))delete s.valg;else for(const k in s.valg)if(!laValgOk(k,s.valg[k]))delete s.valg[k]}

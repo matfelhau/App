@@ -60,7 +60,7 @@ function prRader(x,g){
 // Siden åpnes på nytt. Kommer du fra et treff i søket, åpnes fanen med det treffet.
 const prNull=()=>{ptValgt='';ptAlle=false;prVis=prGaa?.igjen?'igjen':'klart';prSok=prGaa?.n||'';prAlle=false;if(prGaa)sgFane='prest';prGaa=null};
 // Et navn som bare er en kode, sier ingenting. Da vises ikke tallet.
-const prTallene=g=>{const N=new Map(g.n);return g.tall.map(([k,v])=>({k,v,n:(N.get(k)||'').trim()})).filter(o=>o.n&&o.n!==o.k&&/[a-z]/i.test(o.n)&&!/^\w*_\w*$/.test(o.n))};
+const prTallene=g=>{const N=new Map(g.n);return g.tall.map(([k,v])=>({k,v,n:has(STTNAVN,k)?STTNAVN[k]:(N.get(k)||'').trim()})).filter(o=>o.n&&o.n!==o.k&&/[a-z]/i.test(o.n)&&!/^\w*_\w*$/.test(o.n))};
 function prFane(x,g){
   const F=prFaatt(g),D=F.filter(o=>o.t).reverse(),n=Math.min(6,D.length),V=Array.from({length:n},(_,i)=>D[n<2?0:Math.round(i*(D.length-1)/(n-1))]),alt=F.length===g.s.length,m=x.min>=1?` in ${tt(x.min)}`:'',T=prTallene(g).length;
   // Avstanden mellom punktene følger timene, men aldri så tett at tekstene går i hverandre.

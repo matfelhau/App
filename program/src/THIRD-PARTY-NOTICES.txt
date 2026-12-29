@@ -212,3 +212,9 @@ THIS SOFTWARE.
 ==== Place names in Norway ====
 From GeoNames (https://www.geonames.org), licensed under Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
 Changed by MAYA: only places in Norway, with the distance along the route from Lindesnes instead of the position.
+
+==== StarRailRes (Honkai: Star Rail names and pictures) ====
+Names of characters and moves come from https://github.com/Mar-7th/StarRailRes.
+Pictures of characters are fetched from there to your PC when you open their
+stats. They are not part of MAYA. Honkai: Star Rail and its characters belong
+to HoYoverse (COGNOSPHERE).
