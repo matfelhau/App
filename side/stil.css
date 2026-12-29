@@ -1819,3 +1819,5 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 .mdtab.mdtab .acth{text-align:right;font-variant-numeric:tabular-nums}.mdtab.mdtab td:is(.acth,.actk){white-space:nowrap}.mdtab.mdtab tr:hover td:first-child{box-shadow:none}.mdtab.mdtab .actm{text-align:center}.mdtab.mdtab .actb{min-width:210px}@media(max-width:600px){.mdtab.mdtab :is(th,td){padding-inline:9px}.mdtab.mdtab .actb{min-width:180px}}
 :is(.acb,.skb) small+:is(p,h3,.mdl){margin-top:3px}:is(.acb,.skb)>:last-child{margin-bottom:0}:is(.acb,.skb) pre{margin:10px 0}:is(.acb,.skb) h3{margin:16px 0 6px}:is(.acb,.skb) :is(p,.mdl,pre,.mdtab)+h3{margin-top:18px}:is(.acb,.skb) :is(p,.mdl) code,.mdtab code{padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .mdl>s{padding-right:5px}.mdl:has(+:not(.mdl)){margin-bottom:10px}:is(.acb,.skb) blockquote{margin:10px 0}blockquote>:last-child{margin-bottom:0}
+.lstto{display:flex;gap:8px;flex-wrap:wrap}.lsutn b{font-weight:400;color:var(--mid)}
+.lstl>li:has(>.lsutn)>span:not(.m){--f:var(--mut)!important}
