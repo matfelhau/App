@@ -84,12 +84,11 @@ function tnValg(k,n,m){
   const v=tnS().naar?.[k],T=TNPST.map(p=>[p+'%',m?`From ${nf(Math.ceil(m*p/100))}`:`From ${p}%`]),x=m?tnGrens(k,m):v,p=!v||x===m?'':TNPST.find(p=>v===p+'%'||m&&x===Math.ceil(m*p/100));
   return sel('tnm-'+k,p===''?'':p?p+'%':'eget',[['','When full'],...(p===undefined?[['eget',`From ${nf(x)}`]]:[]),...T],n+', tell me');
 }
-// Delen «Torn» i Settings: hva du får beskjed om. Vises når Torn er koblet til, og det gjøres i Connections. Uten tall fra Torn står grensene i prosent.
-function tnDel(P,row,sw,btn){
-  const B=tnD?.b||{},V=vValg('torn');
-  return P('Torn','The browser game',[row('Notifications',V.m||V.w?'Energy, nerve, happy and life wait until you are home':'All notifications from Torn are off',btn('In MAYA or from Windows','tnbjelle')),
-    ...TNBAR.filter(([k])=>!tnD||B[k]).map(([k,n])=>row(n,'',tnValg(k,n,B[k]?.[1])+sw('tn-'+k,tnPaa(k)),'tn-'+k)),
-    ...TNSI.filter(([k])=>!tnD||(k==='land'?tnD.r:k==='oc'?tnD.o!==null:tnD.c)).map(([k,n,s])=>row(n,s,sw('tn-'+k,tnPaa(k)),'tn-'+k))]);
+// Siden «Torn notifications» i Settings, under Notifications: hva du får beskjed om. Vises når Torn er koblet til. Uten tall fra Torn står grensene i prosent.
+function tnRader(row,sw){
+  if(!own||!TNKLAR||!tnHar)return'';const B=tnD?.b||{};
+  return[...TNBAR.filter(([k])=>!tnD||B[k]).map(([k,n])=>row(n,'',tnValg(k,n,B[k]?.[1])+sw('tn-'+k,tnPaa(k)),'tn-'+k)),
+    ...TNSI.filter(([k])=>!tnD||(k==='land'?tnD.r:k==='oc'?tnD.o!==null:tnD.c)).map(([k,n,s])=>row(n,s,sw('tn-'+k,tnPaa(k)),'tn-'+k))].join('');
 }
 /* ---------- Siden ---------- */
 // Over et døgn fram sier klokkeslettet ingenting uten dagen, så da står bare hvor lenge det er til.
@@ -167,9 +166,9 @@ const tnFinn=t=>{const v=tnVare(t);if(!v)return;launch({n:'Torn Exchange',u:tnAd
 const tnHentVarer=async()=>{if(tnVarer||!tnInfo.i||playing())return;tnVarer=[];try{const L=JSON.parse(await desk.fs.readFile('tornvarer:','utf8'));tnVarer=L.filter(x=>typeof x==='string');const d=$('tnvl');if(d)d.innerHTML=tnVarer.map(n=>`<option value="${esc(n)}">`).join('')}catch{tnVarer=null}};
 document.addEventListener('focusin',e=>{if(e.target.id==='tnsok')tnHentVarer()});document.addEventListener('input',e=>{if(e.target.id==='tnsok')tnSok=e.target.value});document.addEventListener('submit',e=>{if(e.target.id==='tnsf'){e.preventDefault();tnFinn($('tnsok').value)}});
 function tnSide(){
-  const inn=`<a class="bt" href="#innstillinger" data-del="Torn">${ic('settings')}Settings</a><button class="bt" data-do="tnapne">${ic('arrow-up-right')}Open Torn</button>`;
+  const inn=`<a class="bt" href="#innstillinger" data-del="Torn notifications">${ic('settings')}Settings</a><button class="bt" data-do="tnapne">${ic('arrow-up-right')}Open Torn</button>`;
   if(tnHar===null&&!demo&&(own||!loaded)&&tnFeil!=='laast')return['Torn','',inn,`<section>${empty('Waiting for the first numbers.')}</section>`];
-  if(!tnHar)return['Torn','','',`<section>${tomSide('swords',tnFeil==='laast'?'MAYA can’t read your Torn key yet':'Connect Torn',tnFeil==='nokkel'||tnFeil==='laast'?TNFEIL[tnFeil]:'See your energy, nerve and travel here, and get told when something is ready. You connect in Settings.','<a class="bt bk" href="#innstillinger" data-del="Connections">Open Settings</a>')}</section>`];
+  if(!tnHar)return['Torn','','',`<section>${tomSide('swords',tnFeil==='laast'?'MAYA can’t read your Torn key yet':'Connect Torn',tnFeil==='nokkel'||tnFeil==='laast'?TNFEIL[tnFeil]:'See your energy, nerve and travel here, and get told when something is ready. You connect in Settings.','<a class="bt bk" href="#innstillinger" data-del="Games">Open Settings</a>')}</section>`];
   if(!tnD)return['Torn','',inn+(tnFeil?'<button class="bt bk" data-do="tnigjen">Try again</button>':''),`<section>${empty(tnFeil?`${TNFEIL[tnFeil]} Your numbers show up when Torn answers.`:'Waiting for the first numbers.')}</section>`];
   const nå=Date.now(),D=tnD,E=tnEst(D,nå),H=E.flyr?E.sted==='Torn'?'On your way home':`Flying to ${tnI(E.sted)}`:E.hjemme?'In Torn':`In ${tnI(E.sted)}`,gammel=tnFeil?`${TNFEIL[tnFeil]} These numbers are from ${klok(D.t)}.`:playing()?`Waiting while you play. Counted on from ${klok(D.t)}.`:'';
   const barer=TNBAR.filter(([k])=>E.B[k]).map(([k,n,i,h])=>{const b=E.B[k];return`<div class="${h}"><b class="tnh"><i>${ic(i)}</i>${n}</b><em>${nf(b.c)}<small> / ${nf(b.m)}</small></em><u><i style="width:${Math.min(100,b.c/b.m*100)}%"></i></u><span class="m">${b.c>=b.m?b.c>b.m?'Above full':'Full':b.full<Infinity?tnFull(b.full,nå):''}</span></div>`}).join('');
@@ -179,7 +178,7 @@ function tnSide(){
   return['Torn','',`<button class="bt" data-do="tnpaneler">${ic('layout-grid')}Panels</button>`+inn,`${gammel?`<p class="tngml" role="status">${ic(tnFeil?'triangle-alert':'clock')}<span>${gammel}</span></p>`:''}<div class="tnbr">${barer}</div>${S.length?`<div class="tnst">${S.map(([a,b,x])=>`<div${x?' class="paa"':''}><span class="m">${a}</span><b>${b}</b></div>`).join('')}</div>`:''}${tnKnapper()}${tnSelg()}${!E.hjemme&&tnPan('reise')?tnReise(E,nå):''}${tnPan('tid')?tnTid(E,nå):''}${valg}${nederst.length?`<div class="tnpg">${nederst.join('')}</div>`:''}`];
 }
 const tnSett=(k,v)=>{if(venterPåFil())return;store.torn={...tnS(),[k]:v};if(loaded)save();draw()};
-const TNDO={tnvelg:()=>{vLukk();velgDel(tnHar?'Torn':'Connections');if(page==='innstillinger')draw();else location.hash='innstillinger'},tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
+const TNDO={tnvelg:()=>{vLukk();velgDel(tnHar?'Torn notifications':'Games');if(page==='innstillinger')draw();else location.hash='innstillinger'},tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
   tnglem:async()=>{try{await tnGlem();save();draw();say('The key is removed from this PC. Delete it on Torn too if you don’t need it.')}catch(e){say('Couldn’t remove the key: '+grunn(e))}}};
 document.addEventListener('change',e=>{
   const i=e.target.id||'',q=/^tnp-(\w+)$/.exec(i);if(q)return tnSett('pan',{...tnS().pan,[q[1]]:e.target.checked});

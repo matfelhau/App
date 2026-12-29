@@ -1,7 +1,7 @@
 /* Små ting i utseendet: når det er lite plass på disken, bildene i Appearance, kortet om en ny utgave, og grå kort mens spillene hentes. Settes inn foran start.js av build.py. */
 // Nesten full: under en tidel ledig, men aldri når det er mer enn 100 GB igjen.
 const nestenFull=(f,s)=>f<Math.min(s*.1,100),diskLinje=(n,f,s)=>{const k=line('Disk '+n,`${nf(f)} GB ${nestenFull(f,s)?'left':'free'}`,(1-f/s)*100);return nestenFull(f,s)?k.replace('class="pr','class="pr full').replace('</b></div>','</b></div><p class="fll">Almost full</p>'):k};
-const temaValg=v=>`<div class="tmv3" role="group" aria-label="Appearance">${[['system','Same as Windows','w'],['light','Light',''],['dark','Dark','m']].map(([k,n,c])=>`<button data-do="theme" data-id="${k}" aria-pressed="${v===k}"><i class="${c}"></i>${n}</button>`).join('')}</div>`;
+const temaValg=v=>`<div class="tmv3" role="group" aria-label="Appearance">${[['system','Windows','w'],['light','Light',''],['dark','Dark','m'],['kveld','Evening','kv']].map(([k,n,c])=>`<button data-do="theme" data-id="${k}" aria-pressed="${v===k}"><i class="${c}"></i>${n}</button>`).join('')}</div>`;
 // Kortet nederst i menyen når en ny utgave er klar. Er menyen smal, vises knappen øverst i stedet.
 // Hva som er nytt, står i versjonsloggen i Settings, ikke her.
 function nyUtgave(){const e=$('uc');e.innerHTML='<b>An update is ready</b><button class="bt" data-do="update">Update</button>';e.hidden=false}
