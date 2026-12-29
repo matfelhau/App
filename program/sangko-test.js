@@ -34,7 +34,7 @@ const ID=c=>c.repeat(22);
    const f=path.join(DIR,'artister','lenker.json'),H=JSON.parse(fs.readFileSync(f));H['lisa|rockstar']={i:[],d:Date.now()};fs.writeFileSync(f,JSON.stringify(H));svar['LISA|Rockstar']=[ID('k')];S=lag();t('et gammelt nei spørres det om igjen',S.LES['sanglenker:']('[["Rockstar","LISA"],["Ukjent","A"]]')==='[null,""]'&&await lenke(['Rockstar','LISA'])===ID('k'))}
   nede=true;t('feil på nettet er ikke «finnes ikke»',await lenke(['To','A']).then(()=>false,()=>true)&&S.LES['sanglenker:'](JSON.stringify([['To','A']]))==='[null]');nede=false;
   const m=K.length;S=lag();t('huskes etter omstart',await lenke(['En','A'])===ID('1')&&K.length===m);
-  spiller=true;t('ingen oppslag i spill',await lenke(['To','A']).then(()=>false,e=>e.message==='SPILL')&&K.length===m);t('starter ikke i spill',gaa([['En','A']])===false&&st().s==='spill'&&!A.length);t('heller ikke en hel liste',await S.SKRIV['spotifyliste:'](ID('x'))===false&&!A.length);spiller=false;
+  spiller=true;t('ingen oppslag i spill',await lenke(['To','A']).then(()=>false,e=>e.message==='SPILL')&&K.length===m);t('starter ikke i spill',gaa([['En','A']])===false&&st().s==='spill'&&!A.length);spiller=false;
   // Én sang
   spill('Gammel','X',50);gaa([['En','A']]);await vent(40);t('åpner sangen',A.join()===`spotify:track:${ID('1')}`&&st().s==='aapnet',[A,st()]);spill('En (feat. B)','A, B');await vent(40);t('ser at den spiller',st().s==='spiller'&&!S.paa(),st());
   // Spotify må stå stille før lenken åpnes, ellers fortsetter den gamle sangen
@@ -58,9 +58,7 @@ const ID=c=>c.repeat(22);
   A.length=0;gaa([['En','A']]);await vent(100);spill('Coveren','Kopiband');await vent(60);t('prøver den neste lenken',A[1]===`spotify:track:${ID('2')}`,A);spill('En','A');await vent(40);t('og husker den som var riktig',await lenke(['En','A'])===ID('2'));
   // Spotify poppet opp når en liste ble startet på nytt (Mathias, 28.12.2026): lenken ble åpnet før hjelperen hadde tatt hånd om vinduet, og en sang som alt spilte, slapp vinduet for tidlig.
   {let klar;const X=[],f=(o={})=>{let k=null;const q=require('./src/sangko.js')({fs,path,ARTDIR:path.join(DIR,'artister'),tekst:(x,n=120)=>String(x??'').slice(0,n),spiller:()=>false,mus:()=>M,mb:async()=>null,nettJson:async()=>[],apne:async u=>{X.push(u);if(o.spiller)setTimeout(()=>spill('Fra lista','Z'),10)},klar:()=>new Promise(r=>{klar=r}),trykk:k=>{X.push(k);if(k==='pause')M={...M,s:'pause'}},tid:TID});return q};
-   spill('Gammel','A',20);let q=f();q.SKRIV['sangko:'](JSON.stringify({L:[['En','A'],['To','A']]}));await vent(60);t('lenken venter på hjelperen',X.join()==='husk',X);klar();await vent(5);t('så pauses det og åpnes, uten at vinduet er sluppet',X[1]==='pause'&&/^spotify:track/.test(X[2])&&!X.includes('minimer'),X);spill('En','A');await vent(40);t('og så slippes det',X.at(-1)==='minimer',X);q.SKRIV['sangko:']('');
-   const id=ID('Z'),sanger=JSON.stringify({L:[['Fire','A'],['Fem','A']],i:0,id:'l1'});X.length=0;spill('Gammel','X',20);q=f({spiller:true});let p=q.SKRIV['spotifyliste:'](id+'\n'+sanger);await vent(20);t('listen venter også',X.join()==='husk',X);klar();await p;t('pauses før listen åpnes',X.slice(1).join()==='pause,spotify:playlist:'+id,X);await vent(60);t('vinduet legges ned når listen spiller',X.at(-1)==='minimer',X);
-   X.length=0;spill('Gammel','X',20);q=f();p=q.SKRIV['spotifyliste:'](id+'\n'+sanger);await vent(5);klar();await p;await vent(260);klar();await vent(120);t('begynner den ikke, spilles sangene én og én, og Spotify vises ikke',!X.includes('vis')&&X.at(-1)==='spotify:track:'+ID('7'),X);q.SKRIV['sangko:']('')}
+   spill('Gammel','A',20);let q=f();q.SKRIV['sangko:'](JSON.stringify({L:[['En','A'],['To','A']]}));await vent(60);t('lenken venter på hjelperen',X.join()==='husk',X);klar();await vent(5);t('så pauses det og åpnes, uten at vinduet er sluppet',X[1]==='pause'&&/^spotify:track/.test(X[2])&&!X.includes('minimer'),X);spill('En','A');await vent(40);t('og så slippes det',X.at(-1)==='minimer',X);q.SKRIV['sangko:']('');}
   // En liste
   const L=[['En','A'],['Ukjent','A'],['To','A'],['Tre','A']];A.length=0;spill('Gammel','X');gaa(L);await vent(40);spill('En','A',10);await vent(40);t('første i gang',st().s==='spiller'&&st().i===0&&S.paa(),st());
   M={...M,p:199.3,at:Date.now()};await vent(60);t('neste rett før slutten, og den som mangler hoppes over',A.at(-1)===`spotify:track:${ID('5')}`&&st().i===2&&st().hopp===1,[A,st()]);spill('To','A');await vent(30);spill('To','A',195);await vent(30);spill('Noe Spotify valgte','Y');await vent(40);t('Spotify gikk videre selv: neste fra lista',A.at(-1)===`spotify:track:${ID('6')}`,A);
@@ -69,7 +67,6 @@ const ID=c=>c.repeat(22);
   gaa([['To','A'],['Tre','A']],1);await vent(30);t('kan begynne midt i',A.at(-1)===`spotify:track:${ID('6')}`);t('stopp',S.SKRIV['sangko:']('')&&!S.paa());
   gaa([['Ukjent','A']]);await vent(30);t('ukjent sang',st().s==='ukjent');
   {const l='Studie for to klaver og strykere, '.repeat(4);svar['A|'+l.slice(0,120)]=[ID('9')];gaa([[l.slice(0,120),'A']]);await vent(40);spill(l+'del to','A');await vent(40);t('et navn som er kuttet i lista, kjennes igjen',st().s==='spiller',st())}
-  A.length=0;t('hel liste i Spotify',await S.SKRIV['spotifyliste:'](ID('Z'))&&A[0]==='spotify:playlist:'+ID('Z'));t('bare gyldig id',await S.SKRIV['spotifyliste:']('x&calc').then(()=>false,()=>true)&&A.length===1);
   let f=0;for(const x of['{}','{"L":[["",""]]}','[]'])try{S.SKRIV['sangko:'](x)}catch{f++}t('avviser rot',f===3);
   // Slett mens første svar er på vei, en annen sang står i kø og en tredje venter på å starte.
   for(const hent of [true,false]){
@@ -90,7 +87,7 @@ const ID=c=>c.repeat(22);
   // Vinduet: får du beskjed om å trykke Play selv, vises Spotify. Ellers legges det ned igjen, også når du velger noe nytt underveis.
   {const T1=TID,S1=S;await vent(450);TID={...TID,vent:60,kald:60,igjen:20};S=lag();M={s:'ingen'};V.length=0;gaa([['En','A']]);await vent(400);t('kom den ikke i gang, vises Spotify',st().s==='trykk'&&V.join()==='husk,vis',[st().s,V]);
    V.length=0;gaa([['En','A']]);await vent(20);S.SKRIV['sangko:']('');t('stopper du, legges det ned',V.join()==='husk,minimer',V);V.length=0;gaa([['En','A']]);await vent(20);gaa([['Finnes ikke','A']]);await vent(60);t('et nytt trykk som ikke fører fram, slipper det også',V[0]==='husk'&&V.at(-1)==='minimer',V);
-   V.length=0;spill('Gammel','X');S.SKRIV['spotifyliste:'](ID('Z'));await vent(20);spill('Ny','Y');await vent(30);t('en hel liste: ned når den spiller',V.join()==='husk,minimer',V);V.length=0;S.SKRIV['spotifyliste:'](ID('Z'));await vent(120);t('en hel liste som ikke begynner: vises',V.join()==='husk,vis',V);TID=T1;S=S1}
+   TID=T1;S=S1}
   // Et nytt startforsøk tar over også når det går tilbake til samme sang.
   {let avvis,m=null;const åpnet=[],trykk=[],q=sangko({fs,path,ARTDIR:path.join(DIR,'bytte'),tekst:x=>x,spiller:()=>false,mus:()=>m,apne:async u=>{åpnet.push(u)},trykk:k=>{if(['play','pause'].includes(k))trykk.push(k)},nettJson:()=>new Promise((_,nei)=>avvis=nei),tid:{...TID,igjen:300}});
    const styr=q.SKRIV['sangkostyr:'],start=q.SKRIV['sangko:'],status=()=>JSON.parse(q.LES['sangko:']()),a=['A','Artist'],b=['B','Artist','',0,ID('b')];

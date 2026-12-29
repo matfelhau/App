@@ -16,7 +16,7 @@ function fsGraf(K,L){
 }
 function fsKort(K,g){
   const N=fsMed(K,g).sort((a,b)=>naa(K,b)-naa(K,a)),e=eier(g),uke=utbUke(),c=e&&uke?utbMine(K,g,uke).c:0;
-  return`<button class="ink" data-do="invelg" data-id="${esc(fsId(g))}"><span class="inh"><i style="background:${fsFarge(g)}"></i><b class="el">${esc(cnNavn(g))}</b><span class="m">${fsHva(N)}</span></span><span class="inp"><b>${ettStor(naa(K,g))}</b>${inPst(fsEndring(K,g,1))}<span class="m">today</span></span>${inStrek(K,g,Math.min(inDager(K),K.get(g).length-fsFra(K,g)),fsFarge(g))}<span class="ini">${N.slice(0,e?4:6).map(x=>mkIko(x)).join('')}${N.length>(e?4:6)?`<span class="m">+${N.length-(e?4:6)}</span>`:''}${e?`<em>You own ${inTall(e)}</em>`:''}</span>${c>=.05?`<span class="fsu">${ic('coins')}<b>${utbTall(c)} coins</b><span class="m">${utbNaar()==='Today'?'today':'on Monday'}</span></span>`:''}</button>`;
+  return`<button class="ink" data-do="invelg" data-id="${esc(fsId(g))}"><span class="inh"><i style="background:${fsFarge(g)}"></i><b class="el">${esc(cnNavn(g))}</b><span class="m">${fsHva(N)}</span></span><span class="inp"><b>${ettStor(naa(K,g))}</b>${inPst(fsEndring(K,g,1))}<span class="m">today</span></span>${inStrek(K,g,Math.min(inDager(K),K.get(g).length-fsFra(K,g)),fsFarge(g))}<span class="ini">${N.slice(0,4).map(x=>mkIko(x)).join('')}${N.length>4?`<span class="m">+${N.length-4}</span>`:''}${e?`<em>You own ${inTall(e)}</em>`:''}</span>${c>=.05?`<span class="fsu">${ic('coins')}<b>${utbTall(c)} coins</b><span class="m">${utbNaar()==='Today'?'today':'on Monday'}</span></span>`:''}</button>`;
 }
 const fsKnapp=()=>`<button class="bt" data-do="inny">${ic('plus')}New fund</button>`;
 function fsSide(K){

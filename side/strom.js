@@ -3,8 +3,7 @@
 // store.strom={L: [[navnet i adressen, det du skrev]], av: {navn: true} uten beskjed, ov: false når raden på Overview er av, m: {navn: [da sendingen startet, sist sett direkte]}}.
 // Twitch lar oss ta vare på svarene i høyst ett døgn. Titler, tall og bilder ligger bare i minnet, og m og varslene slettes etter et døgn.
 const STFRA=[['xqc','xQc'],['caedrel','Caedrel'],['thebausffs','Thebausffs']],STMAKS=20,STPAUSE=18e5,STDOGN=864e5;
-// Live er tatt bort fra Up next (gjennomgangen 28.12.2026). MAYA spør ikke Twitch om noe, og sier ikke fra. Listen og innloggingen ligger urørt.
-const STAV=true;
+// Tilbake 29.12.2026 («I want the streamer stuff»). Live i Up next vises først når Twitch er koblet til. Raden på Overview ble tatt bort i gjennomgangen 28.12.2026, og stOver() kalles ikke.
 let stInfo=null,stLive=null,stFolk={},stFolkT=0,stBilde=new Map,stFeil='',stHenter=false,stHenterFolk=false,stSist=0,stNeste=0,stTry=0,stRunde=0,stSkriver='';
 const STFEIL={form:'That doesn’t look like a Client ID. It is 30 letters and numbers.',id:'Twitch doesn’t know this Client ID. Check that you copied all of it, and that Client Type is Public.',avvist:'Twitch turned down the sign-in itself. Your Client ID may be fine, so this has to be fixed in MAYA.',kryptering:'This PC can’t store the sign-in safely, so nothing was saved.',nett:'Could not reach Twitch.',svar:'Twitch didn’t answer the way it should.',mange:'Twitch asks MAYA to wait a little.',igjen:'Twitch has signed MAYA out. Connect again in Settings.',utlopt:'The code has run out. Get a new one.',mangler:'Connect Twitch first.'};
 const stKode=e=>/TWITCH: (\w+)/.exec(e?.message||'')?.[1]||'svar',stS=()=>store.strom||{},stL=()=>stS().L||STFRA,stLes=p=>desk.fs.readFile(p,'utf8'),stPaa=()=>demo||!!stInfo?.paa,stNavn=l=>stFolk[l]?.n||stLive?.L.find(x=>x.l===l)?.n||stL().find(x=>x[0]===l)?.[1]||l;
@@ -46,12 +45,12 @@ async function stHentFolk(){
   try{const f=JSON.parse(await stLes('twitchfolk:'+stL().map(x=>x[0]).join()));if(g===stRunde)stFolk=f}catch(e){if(g===stRunde)stFolkT=Date.now()-3*36e5+3e5}finally{stHenterFolk=false}if(g===stRunde)soft();
 }
 function stTikk(){
-  if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa&&!STAV)stHent();soft()}).catch(()=>{});return}
-  if(STAV||!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if(nå>=stNeste&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
+  if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa)stHent();soft()}).catch(()=>{});return}
+  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if(nå>=stNeste&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
 setInterval(stTikk,1e4);
 // Nytt utvalg: det som er på vei, gjelder ikke lenger.
-const stNytt=()=>{stRunde++;stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(stInfo?.paa&&!STAV){stHent();if(stAapen())stHentFolk()}};
+const stNytt=()=>{stRunde++;stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(stInfo?.paa){stHent();if(stAapen())stHentFolk()}};
 /* ---------- Bildene ---------- */
 // slag er «rute» (bildet av sendingen) eller «hode». Ruten hentes på nytt hvert femte minutt.
 function stBildet(slag,l){
@@ -89,18 +88,18 @@ function stSide(){
   const kobling=paa?'':`<div class="stko"><div><b>Connect Twitch to see who is live</b><span class="m">You do it once, in Settings</span></div><a class="bt bk" href="#innstillinger" data-del="Connections">Open Settings</a></div>`;
   const rad=([l])=>{const s=S.find(x=>x.l===l),n=esc(stNavn(l)),av=!!stS().av?.[l];return`<div class="str ${s?'paa':''}">${stHode(l)}<div><b class="el">${n}${s?tag('Live','rd'):''}</b><span class="m el">${stLinje(l,s)}</span></div>${stStripe(l)}<button class="bt liten ikon" data-do="stvarsel" data-id="${l}" aria-pressed="${!av}" aria-label="Tell me when ${n} goes live" title="${av?'You don’t get told':'You get told'} when ${n} goes live">${ic(av?'bell-off':'bell')}</button><button class="bt liten ikon" data-do="stse" data-id="${l}" aria-label="Open ${n} on Twitch" title="Open on Twitch">${ic('arrow-up-right')}</button><button class="bt liten ikon" data-do="stbort" data-id="${l}" aria-label="Remove ${n}" title="Remove">${ic('x')}</button></div>`};
   const harTid=L.some(([l])=>stOm(l)?.for?.length);
-  return`<section>${topp}${kobling}${S.length?`<div class="stgr">${S.map(stKort).join('')}</div>`:''}</section><section>${hdr('When they stream',harTid?'The hours they were live in the last 14 days, in your time':'',V.m||V.w?'':`<button class="bt" data-do="stbjelle">${ic('bell-off')}Notifications are off</button>`)}${L.length?`<div class="stlst">${harTid?`<div class="str stak" aria-hidden="true"><span></span><span></span><div>${[0,6,12,18].map(h=>`<span style="left:${h/24*100}%">${p2(h)}</span>`).join('')}</div></div>`:''}${L.map(rad).join('')}</div>`:empty('Add someone to see when they are live.')}</section>`;
+  return`<section>${topp}${kobling}${S.length?`<div class="stgr">${S.map(stKort).join('')}</div>`:''}</section><section>${hdr('When they stream','',V.m||V.w?'':`<button class="bt" data-do="stbjelle">${ic('bell-off')}Notifications are off</button>`)}${L.length?`<div class="stlst">${harTid?`<div class="str stak" aria-hidden="true"><span></span><span></span><div>${[0,6,12,18].map(h=>`<span style="left:${h/24*100}%">${p2(h)}</span>`).join('')}</div></div>`:''}${L.map(rad).join('')}</div>`:empty('Add someone to see when they are live.')}</section>`;
 }
 /* ---------- Overview ---------- */
 // Raden finnes bare når noen sender.
 function stOver(){
-  if(STAV||stS().ov===false)return'';const S=stSender();if(!S.length)return'';
+  if(stS().ov===false)return'';const S=stSender();if(!S.length)return'';
   return`<section class="sto"><h2>${tag('Live now','rd')}</h2>${S.slice(0,3).map(s=>`<button data-do="stse" data-id="${s.l}" aria-label="Watch ${esc(s.n)} on Twitch" title="Watch on Twitch">${stHode(s.l)}<span><b class="el">${esc(s.n)}</b><span class="m el">${s.sp?esc(s.sp):`Live for ${dur(Math.max(1,(Date.now()-s.fra)/6e4))}`}</span></span></button>`).join('')}<button class="bt" data-do="stvis">${S.length>3?`${S.length-3} more`:'Show all'}</button></section>`;
 }
 /* ---------- Koble til ---------- */
 function stSkjema(){
   if(demo||!own)return say('Available in the app on your PC.');stSkriver='';const kjent=!!stInfo?.id;
-  $('dlg').innerHTML=`<form id="stf1" class="stf"><h2>Connect Twitch</h2><p class="m">MAYA only asks Twitch who is live. It gets no permissions, so it can’t see who you follow, your chat or your email, and it can’t do anything on your account.</p>${kjent?'<p class="m">The Client ID is saved from last time.</p>':`<ol><li><div><b>Register MAYA on Twitch</b><span class="m">Twitch needs two-factor sign-in first. Under Applications, choose Register Your Application, use http://localhost as the redirect URL, and set Client Type to Public.</span></div><button type="button" class="bt" data-do="stkonsoll">Open Twitch</button></li><li><div><b>Paste the Client ID from Twitch</b><input class="in" id="stid" autocomplete="off" spellcheck="false" maxlength="60" aria-label="Client ID" required></div></li></ol>`}<p class="fm" id="ste" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="stg">Get a code</button></div></form>`;
+  $('dlg').innerHTML=`<form id="stf1" class="stf"><h2>Connect Twitch</h2><p class="m">MAYA only asks Twitch who is live. It gets no permissions, so it can’t see who you follow, your chat or your email, and it can’t do anything on your account.</p>${kjent?'<p class="m">The Client ID is saved from last time.</p>':`<ol><li><div><b>Register MAYA on Twitch</b><span class="m">Twitch needs two-factor sign-in first. Type http://localhost:3000 as the redirect URL and don’t press Add, because an empty line stops Create. Set Client Type to Public.</span></div><button type="button" class="bt" data-do="stkonsoll">Open Twitch</button></li><li><div><b>Paste the Client ID from Twitch</b><input class="in" id="stid" autocomplete="off" spellcheck="false" maxlength="60" aria-label="Client ID" required></div></li></ol>`}<p class="fm" id="ste" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="stg">Get a code</button></div></form>`;
   $('stf1').onsubmit=async e=>{e.preventDefault();const F=$('stf1'),g=$('stg'),id=$('stid')?.value.trim().toLowerCase()||'';$('ste').hidden=true;g.disabled=true;
     try{const r=JSON.parse(await stLes('twitchstart:'+id));if($('stf1')===F)stVent(r)}catch(x){if($('stf1')!==F)return;$('ste').hidden=false;$('ste').textContent=STFEIL[stKode(x)];g.disabled=false}};
   if(!$('dlg').open)$('dlg').showModal();
@@ -113,11 +112,6 @@ async function stVent(r){
 }
 async function stGlem(){await desk.fs.writeFile('twitchglem:','','utf8');stRunde++;stInfo={paa:false};stLive=null;stFolk={};stBilde=new Map;stFeil='';stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(store.strom)store.strom={...store.strom,m:{}};varselBorte(i=>i.startsWith('live-'))}
 const stPersonvern=()=>box('How MAYA uses Twitch',`<div class="stpv">${[['What MAYA asks for','Who of the streamers you picked is live, their plan, their past streams and their pictures.'],['What it can’t see','Who you follow, your chat, your email and your password. The sign-in has no permissions.'],['What is stored','The sign-in, encrypted on this PC. When someone was last seen live is deleted after a day. The rest is only in memory.'],['Who gets it','Nobody. MAYA talks straight to Twitch, and there is no server in between.'],['How to delete it','Disconnect in Settings. MAYA then signs out and deletes all of it. The names you picked stay until you remove them.']].map(([a,b])=>`<div><b>${a}</b><span class="m">${b}</span></div>`).join('')}</div>`);
-// Delen «Streamers» i Settings.
-function stDel(P,row,sw,btn){
-  const paa=!!stInfo?.paa,V=vValg('live');
-  return P('Streamers','Who is live on Twitch',[...(paa?[]:[row('Twitch','Not connected yet',btn('Connect','stkoble','bk'))]),row('Your streamers',stL().length?ogListe(stL().slice(0,6).map(x=>esc(stNavn(x[0]))))+(stL().length>6?` and ${stL().length-6} more`:''):'Nobody yet',btn('Add','stny')+btn('Open the list','stvis')),row('Notifications',V.m||V.w?'Choose who with the bell in the list. Quiet while you play':'All notifications about streamers are off',btn('In MAYA or from Windows','stbjelle'))]);
-}
 /* ---------- Legge til ---------- */
 // Navnet, @navnet eller hele adressen på Twitch.
 const stFinnNavn=t=>{const l=t.trim().replace(/^(https?:\/\/)?((www|m)\.)?twitch\.tv\//i,'').replace(/^@/,'').replace(/[/?#].*$/,'').toLowerCase();return/^[a-z0-9_]{1,25}$/.test(l)?l:''};
@@ -128,7 +122,7 @@ function stNy(){
     if(venterPåFil()){$('stnk').disabled=false;return}$('dlg').close();const n=/^[\w@]+$/.test(t)?t.replace(/^@/,''):l;store.strom={...stS(),L:[...stL(),[l,n]]};if(loaded)save();stNytt();draw();say(`${stNavn(l)} is in your list.`)};
   if(!$('dlg').open)$('dlg').showModal();
 }
-const stVis=()=>{if(STAV){sfane='ko';if(page==='spill'&&!sideNavn)return draw();return location.hash='spill'}BDO.sfane('ko');koVis='live';if(page==='spill'&&!sideNavn)draw();else{location.hash='spill';addEventListener('hashchange',()=>{koVis='live';draw()},{once:true})}stTikk()};
+const stVis=()=>{BDO.sfane('ko');koVis='live';if(page==='spill'&&!sideNavn)draw();else{location.hash='spill';addEventListener('hashchange',()=>{koVis='live';draw()},{once:true})}stTikk()};
 VGJOR.strom=stVis;
 const STDO={stse:stSe,stvis:stVis,stny:stNy,stkoble:stSkjema,stlesmer:stPersonvern,stkonsoll:()=>launch({n:'Twitch',u:'https://dev.twitch.tv/console/apps'}),stbjelle:()=>{vApen='v';tegnVarsler()},
   stvarsel:l=>{if(venterPåFil())return;const av={...stS().av};if(av[l])delete av[l];else av[l]=true;stSett({av});say(av[l]?`You won’t get told about ${stNavn(l)}.`:`You get told when ${stNavn(l)} goes live.`)},

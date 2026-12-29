@@ -1,0 +1,42 @@
+// Den private listen din: et privat lager på GitHub med huskelisten (todo.json), idéene og svarene dine. Ligger i utgaven og lastes av core.js.
+// Lageret hentes og sendes med git på PC-en. Windows holder innloggingen, og MAYA ser den aldri. Lenken limer du inn selv, og den ligger bare i mappen til lageret.
+// MAYA skriver bare i answers/ (ideer.js) og own/ (her). Alt annet i lageret er skrevet av andre: det leses som tekst, renses og kortes ned.
+module.exports=d=>{
+  const{fs,path,spawn,DIR,win32}=d,P=fs.promises,ROT=path.join(DIR,'minliste'),M=path.join(ROT,'.maya'),NY=path.join(DIR,'minliste-ny'),FRA='0'.repeat(16),MINE=['answers','own'],MAKS=500,STEG=['new','question','sketch','planned','testing','later','done'];
+  const LENKE=/^https:\/\/github\.com\/([a-z\d](?:[a-z\d-]{0,38}))\/([\w.-]{1,100}?)(?:\.git)?\/?$/i,ID=/^[a-z\d][a-z\d_-]{0,63}$/i;
+  const ren=(x,n)=>typeof x==='string'?x.replace(/[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n).toWellFormed():'';
+  let feil='',sist=0,jobber=null,venter=false;
+  // Innstillinger på PC-en og i lageret kan ikke starte noe herfra: ingen kroker, ingen underlager, ingen snarveier. Uten «spør» åpnes aldri et innloggingsvindu.
+  const git=(cwd,a,{spor=false,uten=false,tid=6e4}={})=>new Promise(ja=>{const m=d.finnProgram('git');if(!m)return ja({k:-1,t:'',e:'GIT'});let t='',e='',q;
+    try{q=spawn(path.join(m,win32?'git.exe':'git'),['-c','core.fsmonitor=false','-c','core.hooksPath='+path.join(DIR,'ingen'),'-c','core.symlinks=false','-c','core.autocrlf=false','-c','commit.gpgsign=false','-c','gc.autoDetach=false','-c','submodule.recurse=false','-c','protocol.allow=never','-c',`protocol.${d.protokoll||'https'}.allow=always`,'-c','user.name=MAYA','-c','user.email=maya@localhost',...uten?['-c','credential.helper=']:[],'--no-pager',...a],{cwd,windowsHide:true,stdio:['ignore','pipe','pipe'],timeout:tid,env:{...process.env,LC_ALL:'C',GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:spor?'auto':'never',GIT_ASKPASS:'',SSH_ASKPASS:'',GIT_LFS_SKIP_SMUDGE:'1',NoDefaultCurrentDirectoryInExePath:'1'}})}catch{return ja({k:-1,t:'',e:'GIT'})}
+    for(const[s,f]of[[q.stdout,b=>{if(t.length<2e5)t+=b}],[q.stderr,b=>{if(e.length<2e4)e+=b}]]){s.setEncoding('utf8');s.on('data',f)}q.on('error',()=>ja({k:-1,t:'',e:'GIT'}));q.on('close',k=>ja({k,t,e}))});
+  // Hva som gikk galt, som ett ord. Selve teksten fra git vises aldri, for den kan ha lenken i seg.
+  const hvorfor=r=>r.e==='GIT'?'git':/could not resolve|unable to access|timed out|failed to connect|connection|network/i.test(r.e)&&!/40[13]/.test(r.e)?'nett':/authentication|could not read|terminal prompts|40[13]|denied|not found|invalid username/i.test(r.e)?'inn':'feil';
+  const mappe=async f=>{const s=await P.lstat(f).catch(()=>null);return!!s&&s.isDirectory()&&!s.isSymbolicLink()},koblet=()=>mappe(path.join(M,'.git'));
+  const les=async f=>{const s=await P.lstat(f).catch(()=>null);if(!s?.isFile()||s.size>1e6)return null;try{const o=JSON.parse((await P.readFile(f,'utf8')).replace(/^\ufeff/,''));return o&&typeof o==='object'?o:null}catch{return null}};
+  const klargjor=async m=>{for(const n of['ideas','images','status',...MINE])await P.mkdir(path.join(m,n),{recursive:true});const f=path.join(m,'.git','info','exclude');await P.mkdir(path.dirname(f),{recursive:true});await P.writeFile(f,'*.maya-ny\n')};
+  // Er lageret åpent for alle, sier vi nei: svarene dine skal ikke ut på nettet. Uten innlogging svarer GitHub bare på åpne lagre.
+  const koble=async t=>{if(d.spiller())return'spill';const m=LENKE.exec(String(t).trim());if(!m)return'lenke';if(await koblet())return'ok';const u=d.kilde?.(m[1],m[2])||`https://github.com/${m[1]}/${m[2]}.git`;
+    if(!d.finnProgram('git'))return'git';await P.mkdir(DIR,{recursive:true});if((await git(DIR,['ls-remote','--heads',u],{uten:true,tid:2e4})).k===0&&!d.kilde)return'aapent';
+    await P.rm(NY,{recursive:true,force:true});const r=await git(DIR,['clone','--no-recurse-submodules','--single-branch',u,NY],{spor:true,tid:3e5});if(r.k!==0){await P.rm(NY,{recursive:true,force:true}).catch(()=>{});return hvorfor(r)}
+    await klargjor(NY);await P.mkdir(ROT,{recursive:true});await P.rename(NY,M);feil='';sist=Date.now();return'ok'};
+  // Bare MINE legges til, og lagringen tar det som er lagt til. Mappene nevnes ikke der, for git feiler når en av dem er tom.
+  // Først lagres det du har svart, så hentes det nye, så sendes ditt. Ingenting av ditt blir borte om nettet er nede: det sendes neste gang.
+  const kjor=async spor=>{if(!await koblet())return'uten';await klargjor(M);const G=(a,o)=>git(M,a,o);await P.rm(path.join(M,'.git','index.lock'),{force:true}).catch(()=>{});
+    await G(['reset','-q']);let r=await G(['add','-A','--',...MINE]);if(r.k!==0)return hvorfor(r);if((await G(['diff','--cached','--quiet'])).k===1){r=await G(['commit','-q','-m','Answers from MAYA']);if(r.k!==0)return'feil'}
+    // Ble en henting avbrutt, kan filer som andre skriver, stå halvferdige og stoppe alt. De settes tilbake. Det du har skrevet, røres aldri.
+    const ANDRE=['--','.',...MINE.map(m=>':(exclude)'+m)];if((await G(['status','--porcelain',...ANDRE])).t.trim()){await G(['merge','--abort']);await G(['checkout','-q','HEAD',...ANDRE]);await G(['clean','-fq',...ANDRE])}
+    for(let n=0;n<3;n++){r=await G(['fetch','-q','--no-recurse-submodules','origin','HEAD'],{spor});if(r.k!==0)return hvorfor(r);if(d.spiller())return'spill';
+      r=await G(['merge','-q','--no-edit','-X','ours','FETCH_HEAD']);if(r.k!==0){await G(['merge','--abort']);return'feil'}
+      if(!+(await G(['rev-list','--count','FETCH_HEAD..HEAD'])).t)return'';r=await G(['push','-q','origin','HEAD'],{spor});if(r.k===0)return'';if(!/rejected|fetch first|non-fast-forward|cannot lock/i.test(r.e))return hvorfor(r)}return'feil'};
+  const hent=async t=>{if(d.spiller())return'spill';if(jobber){venter=true;return jobber}jobber=(async()=>{let s;do{venter=false;try{s=await kjor(t==='1')}catch{s='feil'}}while(venter&&s==='');if(s!=='spill'){feil=s;if(!s)sist=Date.now()}return s||'ok'})();try{return await jobber}finally{jobber=null}};
+  // Det som ikke er framme ennå: svar som ikke er lagret i git, eller som ikke er sendt.
+  const usendt=async()=>{const a=await git(M,['status','--porcelain','--',...MINE]);if(a.t.trim())return true;return+(await git(M,['rev-list','--count','@{upstream}..HEAD'])).t>0};
+  const egne=async()=>{const u=path.join(M,'own');if(!await mappe(u))return[];const ut=[];for(const f of(await P.readdir(u)).filter(f=>/\.json$/.test(f)).slice(0,MAKS)){const id=f.slice(0,-5),o=ID.test(id)&&await les(path.join(u,f)),n=ren(o?.title,200);if(n)ut.push({id,n,t:Date.parse(o.at)||0})}return ut.sort((a,b)=>b.t-a.t)};
+  const liste=async()=>{if(d.spiller())throw Error('EBUSY');if(!await koblet())return'{"st":"uten"}';const o=await les(path.join(M,'todo.json')),sett=new Set,T=[];
+    for(const x of(Array.isArray(o?.items)?o.items:[]).slice(0,2000)){const id=String(x?.id||''),n=ren(x?.n,200);if(!ID.test(id)||!n||sett.has(id))continue;sett.add(id);T.push({id,n,a:ren(x.area,40),st:STEG.includes(x.st)?x.st:'planned',q:ren(x.q,300),fra:ID.test(x.from||'')?x.from:''})}
+    return JSON.stringify({st:'ok',T,E:await egne(),usendt:await usendt(),sist,feil})};
+  // En idé du skriver selv. Tom tekst tar den bort igjen (Undo).
+  const egen=async t=>{const o=JSON.parse(t);if(!ID.test(o.id||''))throw Error('EINVAL: idea');if(!await koblet())return'uten';const u=path.join(M,'own');await klargjor(M);if(!await mappe(u))return'feil';const f=path.join(u,o.id+'.json'),n=ren(o.n,200);try{if(!n){await P.rm(f,{force:true});return'ok'}const ny=f+'.maya-ny';await P.rm(ny,{force:true});await P.writeFile(ny,JSON.stringify({title:n,at:new Date().toISOString()},null,1),{flag:'wx'});await P.rename(ny,f);return'ok'}catch{return'feil'}};
+  return{LES:{'minliste:':liste},SKRIV:{'minkoble:':koble,'minhent:':hent,'minegen:':egen},FRA,mappe:async()=>await koblet()?ROT:''};
+};

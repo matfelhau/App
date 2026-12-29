@@ -21,7 +21,7 @@ function faNavn(t){
 const faFinnes=(t,SK)=>{if(!t.h.startsWith('spill/'))return true;try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return!!(x.m||x.k.length||komSpill(x.n))&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}};
 // Der MAYA åpner: fanen du sto på sist. Er «Open MAYA where you left off» av, begynner du på nytt med Overview.
 function faStart(){
-  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(t.f==='pass'){t.h='gacha';delete t.f}else if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;faRull=t.r||0;return t.h;
+  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(t.f==='pass'){t.h='gacha';delete t.f}else if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;else if(has(PCFANER,t.f))pcFane=t.f;faRull=t.r||0;return t.h;
 }
 // Kjøres ved hver tegning: fanen du er på, følger siden.
 function tegnFaner(){

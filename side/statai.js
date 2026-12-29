@@ -67,6 +67,18 @@ function stAAgenter(B,v){
   const D=B.filter(x=>x.d.ax).map(({k,d})=>{const s=[0,0];for(const id in d.ax)if(!v||id[0]===v){s[0]+=d.ax[id][3];s[1]+=d.ax[id][4]/60}return[k,...s]}),med=O=>O.filter(o=>o.ag>0).map(o=>({...o,k:o.agk,v:o.ag})).sort((a,b)=>a.k<b.k?-1:1),O=med(stAOkter(B,v)),fra=D.find(q=>q[1]>0)?.[0]||'';
   const x={teller:true,sok:'subagents helpers'};return{id:'agents',navn:'Agents',rader:O.length?[spTall('agenter','Agents started','tall',D.map(q=>[q[0],q[1]]),x),spTall('agenttid','Hours they worked','tid',D.map(q=>[q[0],q[2]]),x),stAOkt('agentokt','Most in one session','tall',O,stAPer(B,v,fra,med),{siden:fra,sok:'subagents record'})]:[]};
 }
+// Det AI-en fikk gjort, og hva du gjorde for den. Fra aj (se ailogg.js), og filene fra ax. En rad kommer når det er noe å telle, og begynner den dagen.
+// Agenten sine kommandoer, linjer og commits er med. Meldingene, oppgavene og ventetiden er dine.
+function stAGjort(B,v){
+  const D=[];for(const{k,d}of B){const n=Array(8).fill(0),g=Array(7).fill(0),V={};let f=0;for(const id in d.ax||{})if(!v||id[0]===v)f+=d.ax[id][5];for(const id in d.aj||{}){if(v&&id[0]!==v)continue;const[a,w,,e]=d.aj[id];a.forEach((x,i)=>n[i]=i===4?Math.max(n[i],x):n[i]+x);e?.forEach((x,i)=>g[i]+=x);for(const q in w)V[q]=(V[q]||0)+w[q]}if(f||d.aj)D.push([k,{n,g,V,f}])}
+  const L=f=>{const Q=D.map(([k,o])=>[k,f(o)]),i=Q.findIndex(q=>q[1]>0);return i<0?[]:Q.slice(i)},tall=(id,navn,f,sok,form='tall')=>{const Q=L(f);return Q.length?[spTall(id,navn,form,Q,{teller:true,sok})]:[]},O=L(o=>o.g[0]),
+    // Snittet av alle, ikke av dagene: tiden delt på hvor mange ganger det skjedde.
+    del=(id,navn,t,n,sok)=>{const Q=D.filter(q=>q[1].g[n]>0),r=L=>{const s=add(L.map(q=>q[1].g[n]));return s?add(L.map(q=>q[1].g[t]))/s/60:null};return Q.length?[spAv(id,navn,'tid',Q,r,{sok})]:[]};
+  return[{id:'done',navn:'Work',rader:[...tall('besvart','Tasks finished',o=>o.g[0],'answered jobs done'),...(O.length?[spRekord('besvartdag','Most tasks in one day','tall',O.filter(q=>q[1]>0),{sok:'finished record'})]:[]),...tall('meldinger','Messages you sent',o=>o.n[0],'prompts'),
+      ...tall('kommandoer','Commands run',o=>o.V.kjor||0,'terminal bash powershell'),...tall('sok','Searches',o=>(o.V.sok||0)+(o.V.nett||0),'web files grep'),...tall('feil','Errors',o=>o.n[6],'failed'),...tall('avbrutt','Times you stopped it',o=>o.n[5],'interrupted cancelled'),...tall('avslag','Times you said no',o=>o.n[7],'denied permission')]},
+    {id:'code',navn:'Code',rader:[...tall('filer','Files changed',o=>o.f,'edited'),...tall('nyefiler','New files',o=>o.n[3],'created'),...tall('lagttil','Lines added',o=>o.n[1],'code written'),...tall('fjernet','Lines removed',o=>o.n[2],'code deleted'),...tall('commits','Commits',o=>o.g[1],'git github'),...tall('prer','Pull requests opened',o=>o.g[6],'git github pr'),...tall('issues','Issues closed',o=>o.g[5],'git github')]},
+    {id:'waiting',navn:'Waiting',rader:[...tall('ventet','You waited for AI',o=>o.g[2]/60,'time answer','tid'),...tall('ventetpaa','AI waited for you',o=>o.g[3]/60,'time reply','tid'),...del('svartid','Usual wait for an answer',2,0,'average time'),...del('dittsvar','Usual time before you reply',3,4,'average'),...(O.length?[spRekord('langtur','Longest turn','tid',L(o=>o.n[4]/60).filter(q=>q[1]>0),{sok:'record task'})]:[])]}];
+}
 function stANaar(B,v){
   const U=UKED.map(()=>0),T=Array(24).fill(0),uU=[...U],uT=[...T],man=spStart(),D=[];
   for(const{k,d}of B){const L=stABiter(d,v),t0=+from(k);if(aiMin(L)<1)continue;D.push([k]);const j=spUkedag(k);for(let i=0;i+1<L.length;i+=2)for(let t=L[i];t<L[i+1];){const c=new Date(t0+t*1e3),h=c.getHours(),n=Math.min(L[i+1],t+3600-c.getMinutes()*60-c.getSeconds());U[j]+=n-t;T[h]+=n-t;if(k>=man){uU[j]+=n-t;uT[h]+=n-t}t=n}}
@@ -75,7 +87,7 @@ function stANaar(B,v){
 }
 STATOMR.ai={
   tomme:{time:'None yet',sessions:'None yet',tokens:'None yet',agents:'None yet',habits:'None yet'},
-  regn(v){const B=stADager();return B.length?spHver(()=>stATid(B,v),()=>stAOktDel(B,v),()=>stATokens(B,v),()=>stAAgenter(B,v),()=>stANaar(B,v)):[]},
+  regn(v){const B=stADager();return B.length?spHver(()=>stATid(B,v),()=>stAOktDel(B,v),()=>stATokens(B,v),...[0,1,2].map(i=>()=>stAGjort(B,v)[i]),()=>stAAgenter(B,v),()=>stANaar(B,v)):[]},
   // Med bare én av dem er listen til venstre det samme en gang til.
   hver(){const S=new Set;for(const{d}of stADager())for(const id of[...(d.ai||[]),...Object.keys(d.ak||{})])S.add(id[0]);return S.size>1?{navn:'Each AI',alle:'All AI',L:Object.keys(STAI).filter(v=>S.has(v)).map(v=>({id:v,navn:STAI[v][0],ikon:ico(STAI[v][2])}))}:null},
   forside(){

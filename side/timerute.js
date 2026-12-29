@@ -27,7 +27,7 @@ function timeruter(){
   const uke=trRad==='uke',nå=key(Date.now()),først=key(dayAt(Math.max(0,age()))),fra=uke?key(dayAt(Math.min(84,Math.max(0,age())))):[mndFlytt(nå.slice(0,7),-11)+'-01',først].sort()[1],R=timeData(fra,nå).filter(x=>!uten.has(x[1]));
   const M=[];for(let m=fra.slice(0,7);m<=nå.slice(0,7);m=mndFlytt(m,1))M.push(m);const L=uke?SGDAG.map((n,i)=>[n.slice(0,3),n+'s',i]):M.map(m=>[fmt(from(m+'-01'),{month:'short'}).slice(0,3),fmt(from(m+'-01'),{month:'long',year:'numeric'}),m]),rad=uke?k=>(from(k).getDay()+6)%7:k=>M.indexOf(k.slice(0,7)),e=eierkart(R,L,rad,uke?'':'trmnd');
   let b=[0,0,0];e.S.forEach((r,i)=>r.forEach((m,h)=>{if(m>b[2])b=[i,h,m]}));const ctl=`<div class="ctl"><div class="ss" role="group" aria-label="Rows">${[['uke','Weekdays'],['mnd','Months']].map(([k,t])=>`<button data-do="trrad" data-id="${k}" aria-pressed="${trRad===k}">${t}</button>`).join('')}</div><button class="bt" data-do="trpaa" id="trk">Back to days</button></div>`;
-  return`<section class="trs">${hdr('Hour by hour',b[2]>=1?`Most ${uke?`on ${L[b[0]][1]}`:`in ${L[b[0]][1]}`} around ${p2(b[1])}. The colour is the game you play most then`:'Shows up after an hour of games',ctl)}${b[2]>=1?e.html+eierListe(e.eiere):empty('Every hour you play gets a colour here.')}</section>`;
+  return`<section class="trs">${hdr('Hour by hour',b[2]>=1?`Most ${uke?`on ${L[b[0]][1]}`:`in ${L[b[0]][1]}`} around ${p2(b[1])}:00`:'Shows up after an hour of games',ctl)}${b[2]>=1?e.html+eierListe(e.eiere):empty('Every hour you play gets a colour here.')}</section>`;
 }
 const trKnapp=()=>age()>=0&&gameSess().length?`<button class="bt" data-do="trpaa" id="trk">Hour by hour</button>`:'';
 /* ---------- Spillene som tabell ---------- */
