@@ -5,12 +5,12 @@ let abPan='',abRekke=[],abQ='',abSj='',abSort='mest',abForm='kort',abVis=ABMER,a
 try{const s=localStorage.getItem('altmulig-artistsort'),f=localStorage.getItem('altmulig-artistform');if(Object.hasOwn(ABSORT,s||''))abSort=s;if(f==='liste')abForm=f}catch{}
 // Fanen har sin egen periode, og den er All til du velger noe annet. Ellers ville biblioteket vært nesten tomt den første i hver måned.
 let abFor=false,abPerL=['alt',0];const abPeriode=()=>{const a=muFane==='muart';if(a!==abFor){abFor=a;[msPer,msBak,abPerL]=[...abPerL,[msPer,msBak]]}};
-// Første og siste dag for hver artist, av alt du har hørt.
-let abDagH=[];const abDager=()=>{const P=msAlle();if(abDagH[0]!==P){const M=new Map;for(const x of P){const r=M.get(x.ar);if(r)r[1]=x.k+'|'+p2(Math.floor(x.s/3600));else M.set(x.ar,[x.k,x.k+'|'+p2(Math.floor(x.s/3600))])}abDagH=[P,M]}return abDagH[1]};
+// Første og siste gang for hver artist, av alt du har hørt.
+let abDagH=[];const abDager=()=>{const P=msAlle();if(abDagH[0]!==P){const M=new Map;for(const x of P){const r=M.get(x.ar);if(r){r[0]=Math.min(r[0],x.s);r[1]=Math.max(r[1],x.s)}else M.set(x.ar,[x.s,x.s])}abDagH=[P,M]}return abDagH[1]};
 // Sjangrene til artistene, den vanligste først: [[sjangeren, antall artister]]. Alle sjangrene en artist har, teller.
 const abSjangre=A=>{const M=new Map;for(const x of A)for(const g of new Set(sjFor(x.k)))M.set(g,(M.get(g)||0)+1);return[...M].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en'))};
 const abUtvalg=A=>{
-  const q=abQ.trim().toLowerCase(),D=abDager(),L=A.filter(x=>(!abSj||sjFor(x.k).includes(abSj))&&(!q||x.n.toLowerCase().includes(q)||x.k.includes(q))),n=(a,b)=>a.n.localeCompare(b.n,'en'),t=(i)=>(a,b)=>{const x=D.get(a.k)?.[i]||'',y=D.get(b.k)?.[i]||'';return x<y?1:x>y?-1:n(a,b)};
+  const q=abQ.trim().toLowerCase(),D=abDager(),L=A.filter(x=>(!abSj||sjFor(x.k).includes(abSj))&&(!q||x.n.toLowerCase().includes(q)||x.k.includes(q))),n=(a,b)=>a.n.localeCompare(b.n,'en'),t=(i)=>(a,b)=>{return(D.get(b.k)?.[i]||0)-(D.get(a.k)?.[i]||0)||n(a,b)};
   return abSort==='navn'?L.sort(n):abSort==='sist'?L.sort(t(1)):abSort==='nye'?L.sort(t(0)):L;
 };
 const sjKnapp=(g,c='')=>`<button class="absj ${c}" data-do="absj" data-id="${esc(g)}" title="See the artists">${esc(sjNavn(g))}</button>`;

@@ -11,8 +11,19 @@ function aiMerkId(felt,id,t){const M=Object.fromEntries(Object.entries(store[fel
 // Kalles når samtalen er tegnet. Svaret er lest når det står på skjermen, nederst i samtalen, i et vindu du bruker.
 function aiSettLest(id,S,nede){const s=S.at(-1);if(!own||demo||!nede||s?.[0]!=='c'||!s[2]||document.hidden||!document.hasFocus()||(store.aisett?.[id]||0)>=s[2])return;aiMerkId('aisett',id,s[2]);if(page==='ai')soft()}
 function aiPause(id){
-  const r=AINAA?.L.find(r=>r.id===id);if(!r||venterPåFil())return;const før=store.aipause?.[id],rad=store.aistopp;aiMerkId('aipause',id,Math.max(r.e,r.svart||0,r.skrev||0));if(rad?.some(s=>s.id===id))aiRad(rad.filter(s=>s.id!==id));
-  undone=()=>aiMerkId('aipause',id,før);draw();say('Paused. It comes back when you write to it.',true);
+  const r=AINAA?.L.find(r=>r.id===id);if(!r||venterPåFil())return;
+  const før=store.aipause?.[id],stopp=store.aistopp?.find(s=>s.id===id),varsel=stopp&&store.varsler?.find(v=>v.id==='ai');
+  if(stopp)aiRad(store.aistopp.filter(s=>s.id!==id));
+  aiMerkId('aipause',id,Math.max(r.e,r.svart||0,r.skrev||0));
+  undone=()=>{
+    // Legg bare tilbake denne stoppen. Andre økter kan ha startet eller stoppet i mellomtiden.
+    if(stopp){
+      const nå=AINAA?.L.find(x=>x.id===id),L=store.aistopp||[];
+      if(nå&&nå.e<=r.e&&aiKol0(nå)!=='jobb'&&!ais.some(x=>x.a+x.id===id&&x.t>stopp.t)&&!L.some(s=>s.id===id))
+        aiRad([...L,stopp].sort((a,b)=>b.t-a.t).slice(0,20),false,varsel)
+    }
+    aiMerkId('aipause',id,før)
+  };draw();say('Paused. It comes back when you write to it.',true);
 }
 const aiPauseAv=id=>{if(venterPåFil())return;aiMerkId('aipause',id,0);draw()};
 const aiPauseKnapp=(r,k)=>aiKanPause(r,k)?`<button class="bt ikon aimr" data-do="aipause" data-id="${r.id}" aria-label="Pause this session" title="Pause">${ic('pause')}</button>`:'';
