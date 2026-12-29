@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:32:08Z",
+ "updated": "2026-12-29T03:37:43Z",
  "teams": [
   {
    "id": "development",
@@ -64,12 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Running every test on the easier side menu",
-   "updated": "2026-12-29T02:51:50Z",
-   "next": "Going through every setting",
-   "version": "0.146.0",
+   "status": "waiting",
+   "doing": "0.146.0 har ja fra Test og går ut fra Utvikling. Boksene på Stats er klare til 0.147.0, etter kl. 12",
+   "updated": "2026-12-29T03:37:42Z",
    "log": [
+    [
+     "working",
+     "Running every test on the easier side menu",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "waiting",
      "Side menu with arrows is in final Windows testing",
@@ -114,11 +117,6 @@
      "working",
      "Testing hover boxes, and building a side panel for Sessions",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "working",
-     "Testing hover boxes for games and artists",
-     "2026-12-28T20:47:00Z"
     ]
    ]
   },
