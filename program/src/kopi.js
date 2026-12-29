@@ -61,7 +61,13 @@ module.exports=d=>{
   async function bytt(f,t){
     const tmp=f+'.tmp';
     try{
-      const h=await P.open(tmp,'w');try{await h.writeFile(t);await h.sync().catch(()=>{})}finally{await h.close()}
+      const h=await P.open(tmp,'w');try{
+        await h.writeFile(t);
+        // Virtuelle disker kan avvise sync med ulike koder. Les alltid filen tilbake før byttet.
+        try{await h.sync()}catch(e){
+          if(['ENOSPC','EDQUOT','EIO','EROFS'].includes(e.code))throw e
+        }
+      }finally{await h.close()}
       if(await P.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');
       for(let i=0;;i++)try{await P.rename(tmp,f);return}catch(e){
         const kode=e.code||/\b(?:EBUSY|EPERM|EACCES)\b/.exec(e.message)?.[0];

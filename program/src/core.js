@@ -949,8 +949,15 @@ while($true){
     hent:(u,o)=>net.fetch(u,o),versjonNå:process.versions.electron,nyere:lib.newer,
     fri:()=>motorFri()&&!busy&&!opptak?.opptatt()&&!aichat?.opptatt()&&!utkast?.venter(),
     kanBytte:vis=>vis||!win.isVisible(),lagre:()=>flush(true),taKopi:v=>{
-      const f=path.join(DATA,'data.json');
-      fs.copyFileSync(f,path.join(DATA,'data-for-skall-'+v+'.json'));
+      // Ved avbrudd blir arbeidsfilen tatt med i «slett-kopier», men aldri i listen over utgaver.
+      const f=path.join(DATA,'data-for-skall-'+v+'.json'),tmp=path.join(DATA,'data-kopi-skall.json');
+      const t=fs.readFileSync(path.join(DATA,'data.json'),'utf8'),d=JSON.parse(t).days;
+      if(!d||typeof d!=='object'||Array.isArray(d))throw Error('EINVAL: data');
+      try{
+        fs.writeFileSync(tmp,t,{flush:true});
+        if(fs.readFileSync(tmp,'utf8')!==t)throw Error('EIO: copy');
+        fs.renameSync(tmp,f)
+      }catch(e){fs.rmSync(tmp,{force:true});throw e}
     },
     avslutt:()=>app.quit(),vis:t=>api.note(t)
   }):null;
