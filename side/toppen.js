@@ -1,8 +1,8 @@
 /* ---------- Toppen av siden, og hvor de korte beskjedene står ---------- */
 // Kan siden bare rulles litt, blir overskriften stående. Ellers ser den klemt ut mot kanten. Sider med noe annet fast øverst holdes utenfor.
 const toppFast=()=>{const m=$('main'),r=m.scrollHeight-m.clientHeight;m.classList.toggle('stt',document.body.classList.contains('own')&&r>1&&r<200&&!m.querySelector('.sk,.sbd,.tbk,.sgfl,.bpn,.hav,.fhr'))};
-const MSGFRI='.yub .bk,.evlk,.snfl>[data-do=newlink]';
 // Beskjedene står nederst til høyre inne i siden: aldri over sangen, sangteksten eller linjen nederst.
+const MSGFRI='.yub .bk,.evlk,.snfl>[data-do=newlink],.gmsb';
 function msgPlass(){
   const r=$('main').getBoundingClientRect(),l=$('slin'),bunn=Math.min(r.bottom,innerHeight-(l.hidden?0:l.offsetHeight)),v=document.querySelector('.sbb')?.offsetHeight||0,s=$('msg').style,y=$('lyrics'),L=y.hidden?null:y.getBoundingClientRect();
   // Er boksen med sangteksten åpen, står beskjeden til venstre for den når det er plass.

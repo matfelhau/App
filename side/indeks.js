@@ -15,17 +15,17 @@ const inFarge=r=>INDF[r?.id]?.[1]||INFARGE[Math.max(0,inAlle().filter(x=>!INDF[x
 const inSteam=n=>{const x=finnSpill(n);return x?.k?.find(e=>e.b==='Steam')?.id||''};
 // Hvilke ferdige indekser et navn hører til i. Steam teller når merket er minst en tredel av det sterkeste på spillet.
 function inTyper(n){
-  const c=catOf(n),T=new Set;if(c==='Video')T.add('ent');if(c==='AI')T.add('ki');if(c!=='Spill')return T;T.add('alle');
+  const c=catOf(n),T=new Set,p=c!=='Spill'&&ktType(n);if(p==='Video')T.add('ent');if(p==='AI')T.add('ki');if(c==='Video')T.add('ent');if(c==='AI')T.add('ki');if(c!=='Spill')return T;T.add('alle');
   const l=INLISTE[inKort(vis(n))]||INLISTE[inKort(n)];if(l){if(l.includes('g'))T.add('gacha');if(l.includes('a'))T.add('action');if(l.includes('s'))T.add('survival');return T}if(erGacha(n))T.add('gacha');
-  const s=store.steamtype?.[inSteam(n)];if(s){if(s[0]>=33)T.add('action');if(s[1]>=33)T.add('survival')}return T;
+  const s=store.steamtype?.[inSteam(n)];if(s){if(s[0]>=33)T.add('action');if(s[1]>=33)T.add('survival')}else{const k=ktFond(n);if(k.includes('g'))T.add('gacha');if(k.includes('a'))T.add('action');if(k.includes('s'))T.add('survival')}return T;
 }
 const inMed=r=>r.M.filter(m=>!m[2]).map(m=>m[0]);
 // De ferdige holdes oppdatert. Er en indeks aldri handlet, regnes nye medlemmer inn fra første dag, ellers fra i dag.
 function inSynk(K,L,i=key(Date.now())){
-  const N=[...K.keys()].filter(g=>!fnEr(g)&&!inEr(g)&&catOf(g)!==HIDE&&ntSpilt(K)(g)),T=new Map(N.map(g=>[g,inTyper(g)]));let ny=false;
+  const N=[...K.keys()].filter(g=>!fnEr(g)&&!inEr(g)&&catOf(g)!==HIDE&&(ntSpilt(K)(g)||ktHar(g))),T=new Map(N.map(g=>[g,inTyper(g)]));let ny=false;
   for(const id in INDF){
     let r=L.find(x=>x.id===id);const fins=!!r;if(!r){L.push(r={id,t:Date.now(),M:[]});ny=true}const handlet=fins&&handler().some(h=>h[1]==='ind:'+id),vil=new Set(N.filter(g=>r.eg&&has(r.eg,g)?r.eg[g]:T.get(g).has(id)));
-    for(const m of r.M)if(!m[2]&&!vil.has(m[0])){if(handlet)m[2]=i;else m[2]='-';ny=true}if(!handlet)r.M=r.M.filter(m=>m[2]!=='-');const nå=new Set(inMed(r));for(const g of vil)if(!nå.has(g)){r.M.push([g,handlet?i:'','']);ny=true}
+    for(const m of r.M)if(!m[2]&&!vil.has(m[0])){if(handlet)m[2]=i;else m[2]='-';ny=true}if(!handlet)r.M=r.M.filter(m=>m[2]!=='-');const nå=new Set(inMed(r));for(const g of vil)if(!nå.has(g)){r.M.push([g,handlet||fins&&ktHar(g)?i:'','']);ny=true}
   }
   for(const r of L)if(inUkjent(r))for(const m of r.M)if(!m[2]&&K.has(m[0])&&catOf(m[0])===HIDE){m[2]=i;ny=true}
   return ny;
@@ -96,4 +96,4 @@ document.addEventListener('submit',e=>{
 addEventListener('hashchange',()=>{inRed=null});
 const IXDO={invelg:id=>{inValgt=id;inRed=null;fnSlutt();hnNull();mvis='x';draw();$('main').scrollTo(0,0)},intid:k=>{inTid=k;draw()},
   inny:()=>{inRed={id:'',n:'',hv:false,V:new Set,q:''};mvis='x';draw();$('main').scrollTo(0,0);$('innavn')?.focus()},inendre:()=>{const r=inAlle().find(x=>x.id===inValgt);if(!r)return;inRed={id:r.id,n:r.n||'',hv:!!r.hv,V:new Set(inMed(r)),q:''};draw();$('main').scrollTo(0,0)},inavbryt:()=>{inRed=null;draw()},
-  inslett:()=>{const r=inAlle().find(x=>x.id===inValgt);if(!r||!inUkjent(r))return;const g='ind:'+r.id,n=eier(g),p=naa(kurser(),g),solgt=n&&handle(g,-n)?handler().at(-1):null;r.b=true;inValgt='';undone=()=>{delete r.b;store.market=handler().filter(h=>h!==solgt)};if(loaded)save();draw();say(n?`${inNavn(r)} is closed. Your ${krAnt(n)} sold for ${mtFl(n*p)}.`:`${inNavn(r)} is closed.`,true)}};
+  inslett:()=>{const r=inAlle().find(x=>x.id===inValgt);if(!r||!inUkjent(r)||klStopp())return;const g='ind:'+r.id,n=eier(g),p=naa(kurser(),g),solgt=n&&handle(g,-n)?handler().at(-1):null;r.b=true;inValgt='';undone=()=>{delete r.b;store.market=handler().filter(h=>h!==solgt)};if(loaded)save();draw();say(n?`${inNavn(r)} is closed. Your ${krAnt(n)} sold for ${mtFl(n*p)}.`:`${inNavn(r)} is closed.`,true)}};

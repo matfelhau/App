@@ -87,7 +87,7 @@ function bkBane(K,g,k,S,graf){
   const fro=bkFro(g,k),pause=bkPause(k),a=+from(k);return Object.assign(T=>bkPris(s,m(T)+bkTillegg(g,k,(T-a)/1e3),dagdel(T,k),fro,pause),{okter:m.okter,m});
 }
 // Var spillet på børsen da dagen for d dager siden var over?
-const paaBors=(K,g,d,min=10)=>{const P=K.get(g),i=P?P.length-1-d:-1;return i>=0&&i>=(K.fra?.get(g)??0)&&!knVed(K,g,i)&&(P[i]>min||nyKurs(key(dayAt(d))))};
+const paaBors=(K,g,d,min=10)=>{const P=K.get(g),i=P?P.length-1-d:-1;return i>=0&&i>=(K.spfra?.get(g)??K.fra?.get(g)??0)&&!knVed(K,g,i)&&(P[i]>min||nyKurs(key(dayAt(d))))};
 // Settes én gang, og så lenge dagen varer, gjelder den gamle regelen.
 function bkStart(nå=Date.now()){if(demo||!loaded||store.nykurs?.m)return;store.nykurs={d:key(nå),f:Math.floor(Math.random()*2**32).toString(36),...store.nykurs,m:key(nå)};dirty=true}
 function bkStartApen(nå=Date.now()){if(demo||!loaded||!store.nykurs?.m||store.nykurs.o)return;store.nykurs={...store.nykurs,o:key(nå)};dirty=true}
