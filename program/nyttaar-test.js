@@ -45,7 +45,9 @@ const hjemFor=(n,k)=>{const D=j=>{const[y,m,d]=k.split('-').map(Number),x=new Da
 const lengde=L=>(L||[]).reduce((q,v,j)=>q+(j%2?v:-v),0),oppaa=L=>{const P=[];for(let i=0;i<(L||[]).length;i+=2)P.push([L[i],L[i+1]]);P.sort((a,b)=>a[0]-b[0]);return P.some((x,i)=>i&&x[0]<P[i-1][1]-1)};
 const vis=(d,...K)=>{for(const k of K)console.log('DAG',k,JSON.stringify(d.days[k]))},min=(d,k,n)=>d.days[k]?.a?.[n]||0,CS='Counter-Strike 2';
 // Det samme i alle dagene som i data.json, felt for felt.
-const ulike=(a,b,K)=>{const U=[];for(const k of K)for(const f of new Set([...Object.keys(a.days[k]||{}),...Object.keys(b.days[k]||{})]))if(JSON.stringify(a.days[k]?.[f])!==JSON.stringify(b.days[k]?.[f]))U.push(k+'.'+f);for(const f of['sess','lytt','gacha','market','mynt','pc'])if(JSON.stringify(a[f])!==JSON.stringify(b[f]))U.push(f);return U};
+// Rekkefølgen på feltene betyr ingenting: appen kan skrive dem i en annen rekkefølge etter omstart. Alle verdiene må være like.
+const flat=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([p],[q])=>p<q?-1:p>q?1:0)):v);
+const ulike=(a,b,K)=>{const U=[];for(const k of K)for(const f of new Set([...Object.keys(a.days[k]||{}),...Object.keys(b.days[k]||{})]))if(flat(a.days[k]?.[f])!==flat(b.days[k]?.[f]))U.push(k+'.'+f);for(const f of['sess','lytt','gacha','market','mynt','pc'])if(flat(a[f])!==flat(b[f]))U.push(f);return U};
 const helt=(d,navn)=>{for(const k in d.days){const x=d.days[k],A=sum(Object.values(x.a)),h=sum(x.h);if(!nær(A,h,.02))ok(`${navn}: ${k} har like mye i timene som i programmene`,false,[A,h]);for(const n in x.f||{}){const L=x.f[n];if(L.some((v,i)=>v<0||v>9e4||i&&v<L[i-1]))ok(`${navn}: ${k} har stykker i rekkefølge for ${n}`,false,L)}const S=Object.values(x.f||{}).reduce((s,L)=>s+L.reduce((q,v,i)=>q+(i%2?v:-v),0),0)/60;if(x.f&&S>A+1.2*Object.keys(x.f).length)ok(`${navn}: ${k} har ikke mer foran enn målt`,false,[S,A])}};
 const spilt=(d,k)=>{const L=d.days[k]?.ly||[],R=[];for(let i=0;i<L.length;i+=3)R.push([d.lytt[L[i]][0],L[i+1],L[i+2]]);return R};
 // Kopien: den nyeste i OneDrive har alt, og en ny PC som får den, sitter igjen med det samme.

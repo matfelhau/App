@@ -62,7 +62,7 @@ function ideBeFelt(p,avbryt){
   const k=ideProg(p),g=agHoved(k),n=aiProg(k),fins=nyFinnes(k),S=ideStart?.inne&&ideStart.p.w===p.w?ideStart:null,gaar=!!S&&ideStarter;
   return`<form class="iqbe" id="iqbe"><h3>Ideas for ${esc(p.w)}</h3><textarea class="in" id="iqom" rows="3" maxlength="2000" placeholder="What should they be about? You can leave this empty" aria-label="What should they be about?" ${gaar?'readonly':''}>${esc(IDEOM.get(p.w)||'')}</textarea>
    <div><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([q,i])=>`<button type="button" data-do="iqmed" data-id="${q}" aria-pressed="${k===q}">${ic(i)}${aiProg(q)}</button>`).join('')}</div>${avbryt?'<button type="button" class="bt" data-do="iqavbryt">Cancel</button>':''}<button class="bt bk" ${gaar||ideStarter||!fins?'disabled':''}>${gaar?`${aySpinn}Starting…`:`${ic('lightbulb')}Give me five ideas`}</button></div>
-   <p class="m">${fins?g?`${agIgjen(g)}% left of your ${n} limit. `:'':`${n} was not found on this PC. `}<button type="button" class="under" data-do="iqhele">See the whole message</button></p><p class="er" role="alert">${esc(S?.feil||'')}</p></form>`;
+   <p class="m">${fins?g?`${agIgjen(g)}% left of your ${n} limit. `:'':`${n} was not found on this PC. `}<button type="button" class="under" data-do="iqhele">See the whole message</button></p><p class="er" role="alert">${esc(S?.spill&&!playing()&&Date.now()-S.spill>15e3?'':S?.feil||'')}</p></form>`;
 }
 /* ---------- Fanen ---------- */
 function ayIdeFane(){
@@ -146,7 +146,7 @@ async function ideKjor(S,tekst,tegn){
     if(ideStart===S){ideStart=null;if($('iqtx'))$('dlg').close()}
     if(!S.lager){if(page==='ai')acApne(r.id);else say(`${aiProg(r.id)} started in ${aiW(S.p.w)}.`);return}
     IDEJOBB.set(S.p.w,{id:r.id,k:S.k,t:Date.now(),for:før,slutt:0,tom:false});IDEOM.delete(S.p.w);if(ideFelt===S.p.w)ideFelt='';if(ideVises())draw();else say(`${aiProg(r.id)} is finding ideas for ${aiW(S.p.w)}.`);return}
-  S.feil=s==='ok'?r.st==='flyttet'?'The folder of this project has moved.':nyFeil(r.st,S.k):s==='spill'?nyFeil('spill',S.k):s==='flyttet'?'The folder of this project has moved.':s==='lenke'?'The folder .maya in this project points to another place, so MAYA leaves it alone.':'Couldn’t make the folder for the ideas and keep it out of Git, so nothing was started.';tegn();
+  S.spill=s==='spill'||r.st==='spill'?Date.now():0;S.feil=s==='ok'?r.st==='flyttet'?'The folder of this project has moved.':nyFeil(r.st,S.k):s==='spill'?nyFeil('spill',S.k):s==='flyttet'?'The folder of this project has moved.':s==='lenke'?'The folder .maya in this project points to another place, so MAYA leaves it alone.':'Couldn’t make the folder for the ideas and keep it out of Git, so nothing was started.';tegn();
 }
 document.addEventListener('submit',e=>{const id=e.target.id;if(id!=='iqd'&&id!=='iqbe')return;e.preventDefault();
   if(id==='iqd'){const S=ideStart;if(S)ideKjor(S,$('iqtx').value.trim(),()=>{if(ideStart===S&&$('iqtx'))ideDlg()});return}
