@@ -1,7 +1,7 @@
 [
  {
   "v": "0.157.0",
-  "d": "2026-12-29T13:10Z",
+  "d": "2026-12-29T13:42Z",
   "n": [
    "AI: send a message while the AI is working. It waits in line, and you can press Steer to send it right away, or Cancel",
    "AI: sessions get short titles, and you can remove a session from the board",
