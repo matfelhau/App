@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:40:58Z",
+ "updated": "2026-12-29T03:46:55Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.146.0",
-   "updated": "2026-12-29T03:32:07Z",
-   "version": "0.146.0",
+   "status": "waiting",
+   "doing": "Music history looks good, waiting for the finished 0.147.0",
+   "updated": "2026-12-29T03:46:54Z",
+   "version": "0.147.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.146.0",
+     "2026-12-29T03:32:07Z"
+    ],
     [
      "working",
      "Testing the finished 0.146.0 on Windows",
@@ -172,11 +177,6 @@
      "working",
      "Testing 0.144.0 on Windows",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "waiting",
-     "Sent back two fixes for 0.144.0",
-     "2026-12-29T01:06:57Z"
     ]
    ]
   },
