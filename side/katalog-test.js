@@ -41,4 +41,7 @@ const w=await p.e("JSON.stringify([who({n:'chrome',t:'Disney+'}),who({n:'chrome'
 t('ord som kan bety noe annet, telles ikke av seg selv',await p.e("!ktNett.some(n=>['Kick','Cursor','Suno','Kimi','Mistral','Plex'].includes(n))"));
 // Uten spill, og smalt
 const q=await apne({v:1,imported:true,hide:[],off:false,links:[],apps:{},days:{},sess:[]},nu,420);await q.e('ktSjekk();draw();1');await q.clock.runFor(300);t('en ny PC har også et marked',await q.locator('.gmsi .gmsr').count()>=5||await q.e('Object.keys(store.notert||{}).length')>70);t('ingenting stikker ut på 420',await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+// Halvbrede vinduer: ingen fane kuttes, og ingenting ligger bak kjøpsknappen
+const h=await apne(data('2027-01-15'),nu,1500),kutt=[];for(let w=1500;w>=620;w-=40){await h.setViewportSize({width:w,height:900});await h.clock.runFor(200);const m=await h.evaluate(()=>{const f=document.querySelector('.gmsu2 .fnr,#head .fnr'),o=document.querySelector('.gmso'),k=document.querySelector('.kjs').getBoundingClientRect(),r=document.createRange();r.selectNodeContents(o);const q=r.getBoundingClientRect();return[f.scrollWidth>f.clientWidth+1&&'faner',q.right>k.left+1&&q.bottom>k.top&&q.top<k.bottom&&'andeler'].filter(Boolean).join('+')});if(m)kutt.push(w+' '+m)}
+t('alle fanene og andelene vises i alle bredder',!kutt.length,kutt.join(', '));
 t('ingen feil på siden',!feilL.length,feilL[0]||'');console.log(`${ok} ok ${feil} feil`);await b.close();process.exit(feil?1:0)})()
