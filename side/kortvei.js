@@ -62,13 +62,13 @@ function kortAapent(K,V,B,y){
 // Kjøres etter hver tegning. krFra er det som var på skjermen før trykket, så det nye kan gli derfra.
 let krFra=null,krRull=0,krVar='';
 const krFor=()=>{krRull=document.querySelector('.kv')?.scrollTop||0};
-// Det som foldes ut, rulles fram til hele grafen synes, men aldri lenger enn at knappene står øverst.
+// Det som foldes ut, rulles fram til hele grafen og raden med rammene synes, men aldri lenger enn at knappene står øverst.
 function krRull2(e){
-  const p=e.querySelector('.kzp'),g=p?.querySelector('.kvp')||p;if(!p)return;const ned=g.getBoundingClientRect().bottom+(g===p?24:64)-e.clientHeight,opp=e.querySelector('.kzv').getBoundingClientRect().top-16,d=Math.min(ned,opp);
+  const p=e.querySelector('.kzp'),g=p?.querySelector('.kvp')||p;if(!p)return;const rad=p.querySelector('.kvn'),ned=Math.max(g.getBoundingClientRect().bottom+(g===p?24:64),rad?rad.getBoundingClientRect().bottom+24:0)-e.clientHeight,opp=e.querySelector('.kzv').getBoundingClientRect().top-16,d=Math.min(ned,opp);
   if(d>0)e.scrollTo({top:e.scrollTop+d,behavior:glRolig()?'auto':'smooth'})
 }
 function krEtter(){
-  const e=page==='samlekort'&&document.querySelector('.kv'),f=krFra,n=e?e.dataset.id:'';krFra=null;document.documentElement.classList.toggle('kvaapen',!!e);
+  const e=page==='samlekort'&&document.querySelector('.kv'),f=krFra,n=e?e.dataset.id:'';krFra=null;document.documentElement.classList.toggle('kvaapen',!!e);if(!$('msg').hidden)msgPlass();
   if(!e){if(krVar){const n=krVar;krVar='';for(const k of KORT.keys())if(k.startsWith('Skz:'))KORT.delete(k);if(page==='samlekort')document.querySelector(`.ks [data-id="${CSS.escape(n)}"]`)?.focus({preventScroll:true})}return}
   const ny=krVar!==n;if(ny){for(const k of KORT.keys())if(k.startsWith('Skz:')&&!k.endsWith(':'+n))KORT.delete(k);if(!krVar)(e.querySelector('.kzs [aria-pressed=true]')||e.querySelector('.kzs button')).focus({preventScroll:true})}else e.scrollTop=krRull;
   const forst=!krVar;krVar=n;if(forst){document.documentElement.classList.add('kvny');addEventListener('pointermove',()=>document.documentElement.classList.remove('kvny'),{once:true})}if(f?.fane&&kvFane)krRull2(e);if(glRolig()||!f)return;

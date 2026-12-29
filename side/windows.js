@@ -184,9 +184,16 @@ async function gaaTilbake(x){
   if(!await save()){say('Nothing was changed. The file is locked or the disk is full.');return false}
   await saving;loaded=false;let ok=true;
   // tilbakeM er minuttene som var målt da du gikk tilbake. Det som er kommet til siden, er det Undo tar bort.
-  const s={...x.d,tilbake:Date.now(),tilbakeM:x.f===FOER&&store.tilbakeT?undefined:tyngde(x.d),tilbakeT:x.f===FOER&&store.tilbakeT?undefined:Date.now()};for(const k of NY?PCEGET:STAAR)if(store[k]===undefined)delete s[k];else s[k]=store[k];
-  try{if(x.f!==FOER)await desk.fs.copyFile(FILE,DIR+FOER);else{await desk.fs.copyFile(FILE,DIR+'/data-kopi-bytt.json')}
-    await desk.fs.writeFile(FILE+'.tmp',JSON.stringify(s),'utf8');await desk.fs.rename(FILE+'.tmp',FILE);if(x.f===FOER)await desk.fs.rename(DIR+'/data-kopi-bytt.json',DIR+FOER)}catch(e){ok=false;say('Couldn’t go back: '+grunn(e))}
+  const s={...x.d,tilbake:Date.now(),tilbakeNr:tilbakeNr(store)+1,tilbakeM:x.f===FOER&&store.tilbakeT?undefined:tyngde(x.d),tilbakeT:x.f===FOER&&store.tilbakeT?undefined:Date.now()};for(const k of NY?PCEGET:STAAR)if(store[k]===undefined)delete s[k];else s[k]=store[k];
+  try{
+    const t=JSON.stringify(s),tmp=FILE+'.tmp',f=DIR+foerNy;
+    await desk.fs.writeFile(tmp,t,'utf8');
+    if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: restore');
+    await desk.fs.copyFile(FILE,f);
+    if(await desk.fs.readFile(f,'utf8')!==await desk.fs.readFile(FILE,'utf8'))throw Error('EIO: copy');
+    await desk.fs.rename(tmp,FILE);
+    // load fullfører Angre-bytte også etter et avbrudd her.
+  }catch(e){ok=false;say('Couldn’t go back: '+grunn(e))}
   const mangler=ok&&x.filer?await hentFiler(x.filer,s):0;if(ok&&NY)laValgInn(s.valg);
   try{await load()}catch(e){loaded=false;say('Couldn’t read the file: '+grunn(e));setTimeout(run,2e3);return false}draw();if(ok)say(x.f===FOER?'Everything is back to how it was.':`Back to ${fmt(from(x.dag),{weekday:'long',day:'numeric',month:'long'})}. You can undo it in Settings for 24 hours.${mangler?' Some of the extra files couldn’t be brought in.':''}`);return ok;
 }
@@ -202,8 +209,8 @@ const kanFjernes=()=>synlige().filter(x=>x.s==='ok'&&x.v?.b);
 const fjernRad=(x,k)=>`<div class="fjr">${spillIko(x)}<div><b class="el">${esc(visX(x))}</b><span class="m">${spillTimer(x)}</span></div><span class="m">${x.gb?gbTekst(x.gb):''}</span>${k}</div>`;
 /* Radene i Settings */
 let autoNy=true;const hentAuto=()=>desk.fs.readFile('auto:','utf8').then(v=>{autoNy=v!=='0';if(page==='innstillinger')soft()}).catch(()=>{});
-const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start it from here. You find MAYA again next to the clock',sw('gjem',store.gjem!==false),'gjem'):'';
-const autoRad=(row,sw)=>row('Update by itself','Only when no game is running and you aren’t using MAYA',sw('autony',autoNy),'autony');
+const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start it from here',sw('gjem',store.gjem!==false),'gjem'):'';
+const autoRad=(row,sw)=>row('Update by itself','When nobody is playing',sw('autony',autoNy),'autony');
 document.addEventListener('change',e=>{const t=e.target;if(!['gjem','diskkopi','autony'].includes(t.id))return;if(t.id==='autony'){autoNy=t.checked;return skall('auto',autoNy?'1':'0')}if(venterPåFil())return draw();
   if(t.id==='gjem'){store.gjem=t.checked;return save()}kopiBryter(t.checked)});
 const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)} are deleted.`)},dkvelg:d=>{if(venterPåFil())return;if(kopiSted().includes(d))kopiFra(d);else kopiTil(d)},dkmappe:velgMappe,dkavbryt:()=>visValg(false),kopifil:()=>kopiFil(),ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},rydd:()=>lager(),

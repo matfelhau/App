@@ -66,16 +66,16 @@ function data(n,k,m){
     return lagret(p)
   };
   // Dato og mengde knyttet til selve tilbakeføringen er nye. Resten skal være likt, også etter omstart.
-  const innhold=f=>{const {tilbake,tilbakeM,tilbakeT,...d}=inn(f);return d};
+  const innhold=f=>{const {tilbake,tilbakeM,tilbakeT,tilbakeNr,...d}=inn(f);return d};
   try{
     const A=await lag(data('Fjell','2026-12-30',20)),B=await lag(data('Havet','2027-01-05',45));
     for(const k of ['apps','days','sess','haand','foer','egne','ko','theme'])a.notDeepEqual(inn(A)[k],inn(B)[k],k);
     const {gammel,eldre,nyere}=await minnedisk()(inn(A),inn(B));
     const p=await åpne(B);a.equal(await p.evaluate(x=>window.vis(x),nyere),true);a.deepEqual(inn(await lagret(p)),inn(B));
     for(const x of [gammel,eldre]){
-      const g=await tilbake(B,x),h=await lagret(await åpne(g));
+      const g=await tilbake(B,x),h=await lagret(await åpne(g));a.equal(inn(h).tilbakeNr,(inn(B).tilbakeNr||0)+1);
       a.deepEqual(innhold(h),{...innhold(A),theme:inn(B).theme});
-      const angret=await tilbake(h);a.deepEqual(innhold(await lagret(await åpne(angret))),innhold(B));
+      const angret=await tilbake(h);a.equal(inn(angret).tilbakeNr,inn(h).tilbakeNr+1);a.deepEqual(innhold(await lagret(await åpne(angret))),innhold(B));
     }
     a.deepEqual(feil,[]);console.log('OK: to steder, avbrutt skriving, halv fil, eldre og nyere utgave, tilbakeføring og Angre')
   }finally{await b.close()}

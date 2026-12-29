@@ -75,7 +75,7 @@ async()=>{const p=await apne('spill');
  await sjekk('bildet reiser inn på spillsiden',p,"glTid=performance.now();glKilde=[...document.querySelectorAll('.bib .spk')][1].dataset.spill;location.hash='#'+sideAdr(document.querySelectorAll('.bib .spk')[1].querySelector('b.el').title).replace(/^#/,'')",[/glreise/,/#view/],{hopp:true});
  await sjekk('og tilbake til kortet',p,"location.hash='#spill'",[/glreise/,/#view/],{hopp:true});await p.context().close()},
 async()=>{const p=await apne('innstillinger');
- await sjekk('bryteren glir',p,klikk('#husk'),[/sw.*::after|::after/]);
+ await sjekk('bryteren glir',p,klikk('#tastpaa'),[/sw.*::after|::after/]);
  await p.e("velgTema('dark')");ok('lyst og mørkt går over i hverandre',await p.waitForFunction(()=>document.getAnimations().some(a=>/view-transition/.test(a.effect.pseudoElement)),null,{timeout:3000,polling:'raf'}).then(()=>true,()=>false));ok('og det er mørkt',await p.evaluate(()=>document.documentElement.dataset.theme)==='dark');await p.context().close()},
 async()=>{const p=await apne('pc-tid');const d=await sjekk('perioden glir',p,klikk('[data-do=perfast][data-id=forrige]'),[/glplate/]);ok('kurven går over i den nye',d.some(x=>x.k?.some(k=>k.d)),d.map(x=>x.e).join(' | '));await p.context().close()},
 async()=>{const p=await apne('gacha');const n=await p.evaluate(()=>document.querySelectorAll('.gqh[aria-pressed=false],.gqH[aria-pressed=false]').length);if(n)await sjekk('haken tegnes',p,klikk('.gqh[aria-pressed=false],.gqH[aria-pressed=false]'),[/./]);await p.context().close()},
