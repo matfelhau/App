@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T18:16:21Z",
+ "updated": "2026-12-29T18:16:31Z",
  "teams": [
   {
    "id": "development",
@@ -721,10 +721,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Message cards, search fields and the News button are out in 0.163.0",
-   "updated": "2026-12-29T17:52:58Z",
+   "status": "waiting",
+   "doing": "Checked the motion on every new page, small fixes ready for the next version",
+   "updated": "2026-12-29T18:16:30Z",
    "log": [
+    [
+     "idle",
+     "Message cards, search fields and the News button are out in 0.163.0",
+     "2026-12-29T17:52:58Z"
+    ],
     [
      "waiting",
      "New message cards, search fields and News button ready for the next version",
@@ -769,11 +774,6 @@
      "waiting",
      "Smoother menu highlight, waiting for testing",
      "2026-12-29T03:48:02Z"
-    ],
-    [
-     "waiting",
-     "The number flicker fix and the new AI session page are in 0.145.0",
-     "2026-12-29T02:51:50Z"
     ]
    ]
   }
