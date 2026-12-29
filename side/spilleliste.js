@@ -122,10 +122,12 @@ const lstId=()=>{const b=trykket?.closest?.('[data-l]')?.dataset.l;return b&&(st
 /* ---------- Sidene ---------- */
 const lstBilde=(l,c='')=>{const M=[],N=new Set;for(const x of l.s){if(!x[0])continue;const k=sjNokkel(x[1])+'\n'+likN(x[2]||x[0]);if(!N.has(k)&&N.add(k))M.push(x);if(M.length===4)break}const V=M.length<4?M.slice(0,1):M;return`<span class="lstb n${V.length} ${c}">${V.length?V.map(x=>omsl(x[1],x[2]||x[0],'stor')).join(''):ic('music')}</span>`};
 const lstUnder=l=>[fl(l.s.length,'song'),lstTid(l.s)].filter(Boolean).join(', ');
+// Play på coveret til en liste. Den snurrer mens første sang finnes, og blir pause mens listen spiller.
+const lstCov=l=>{if(!lstKan()||!l.s.length)return'';const g=LSTS.id===l.id&&lstGaar(),v=g&&['finner','aapnet'].includes(LSTS.s),p=g&&!v&&MUS?.s==='spiller',t=p?'Pause':'Play';return`<button class="lstp" data-do="${g&&!v&&LSTS.s==='spiller'?'lstpause':'lstspill'}" aria-label="${t} ${esc(l.n)}" title="${t}"${v?' aria-busy="true"':''}>${v?aySpinn:ic(p?'pause':'play')}</button>`};
 function lstFane(){
   const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0)),ny=`<span class="lstto">${lstKan()?`<button class="bt" data-do="lstvei">From Spotify</button>`:''}<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button></span>`;
   if(!L.length)return`<section>${tomSide('list','No playlists yet','Make one here, and play it from here.',ny)}</section>`;
-  return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstKan()&&l.s.length?`<button class="lstp" data-do="lstspill" aria-label="Play ${esc(l.n)}" title="Play">${ic('play')}</button>`:''}</div>`).join('')}</div></section>`;
+  return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstCov(l)}</div>`).join('')}</div></section>`;
 }
 function listeside(l){
   lstFyll();lstForhand(l.s.map(x=>({t:x[0],a:x[1],al:x[2]})));lstSjekkL(l);const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),før1=l.s.find(x=>x[1]),f=før1?artFarge(sjNokkel(før1[1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);
