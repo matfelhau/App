@@ -46,6 +46,18 @@ async()=>{ // Velge flere sanger
   await p.click('[data-do=lvgtil]');const m=await p.locator('#smeny').boundingBox(),b=await linje().boundingBox();ok('menyen åpnes over linjen',m.y+m.height<=b.y,[m,b]);await p.click('#smeny button:has-text("Mix")');await ro(p,200);ok('alle er lagt til, og valget er borte',/5 songs added to Mix/.test(await p.t('#msg'))&&await val()===0&&await linje().count()===0&&(await lagra(p)).lister[0].s.length===5,await p.t('#msg'));
   await rad(0).click({...pl,modifiers:['Control']});await p.keyboard.press('Escape');ok('Esc fjerner valget',await val()===0&&await linje().count()===0&&!await p.locator('.lvgh').count());await rad(0).click({...pl,modifiers:['Control']});await p.click('[data-do=lvgtom]');ok('Clear også',await val()===0);await rad(3).click(pl);await ro(p,300);ok('uten valg spiller raden som før',/sang|Starting/i.test(await p.t('#msg'))||!!await spilt(),await p.t('#msg'));
   await p.evaluate(()=>{location.hash='musikk//l1'});await ro(p);await rad(1).click({...pl,modifiers:['Control']});ok('virker i en spilleliste',await val()===1&&/^1 song/.test(await linje().innerText()));await p.evaluate(()=>{location.hash='spill'});await ro(p);ok('borte når du går ut av Music',await linje().count()===0);await p.context().close()},
+async()=>{ // #293. Begge lyttestundene slutter med den samme raden når de vises med nyeste sang først.
+  const d=full(30),k=Object.keys(d.days).filter(k=>d.days[k].ly?.length).sort().at(-1);
+  d.days[k].ly=[0,3600,175,1,3780,175,2,3960,175,0,36000,175,3,36180,175];
+  const p=await apne(d,'musikk',1280,1);await fane(p,'muhist');await ro(p);
+  const lukket=p.locator('.hih[aria-expanded=false]');
+  for(let i=await lukket.count();i>0;i--)await lukket.first().click();await ro(p);
+  const L=p.locator('.hia .mql'),val=()=>L.evaluateAll(l=>l.map(o=>o.querySelectorAll('.lvgv').length).join());
+  await L.last().locator('li').last().click({position:{x:500,y:26},modifiers:['Control']});
+  ok('samme sang er valgt i begge stundene',await val()==='1,1',await val());
+  await p.mouse.move(10,10);await p.keyboard.press('Control+a');
+  ok('Ctrl + A utenfor listene velger den sist brukte stunden',await val()==='1,3',await val());
+  await p.context().close()},
 async()=>{ // Velge sanger i History, og Ctrl + A
   const d=full(30),k=Object.keys(d.days).filter(k=>d.days[k].ly?.length).sort().at(-1),N=26;d.days[k].ly=Array.from({length:N},(_,i)=>[i%12,3600+i*180,175]).flat();d.lister=[{id:'l1',n:'Mix',at:1,s:[]},{id:'l2',n:'Two',at:1,s:[['Clear Fruit 3','Velvet Antenna','Album 2',215],['Signal Bloom','Velvet Antenna','Album 1',200]]}];
   const p=await apne(d,'musikk',1280,1);await fane(p,'muhist');await ro(p);if(await p.locator('.hih[aria-expanded=false]').count())await p.click('.hih');await ro(p);const rad=i=>p.locator('.hia .mql>li').nth(i),val=()=>p.locator('.mql>li.lvgv').count(),sum=async()=>parseInt(await p.locator('#lvgb').innerText()),pl={position:{x:500,y:26}};
