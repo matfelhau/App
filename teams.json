@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T07:39:04Z",
+ "updated": "2026-12-29T08:34:53Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Clearer boxes on Stats and faster cards are out in 0.150.0",
-   "updated": "2026-12-29T05:51:53Z",
-   "next": "A list of what is in Settings",
+   "doing": "Listen over alle innstillingene er sendt til skissene. Compare, Achievements og bunnlinjen tas etter kl. 12.",
+   "updated": "2026-12-29T08:34:52Z",
    "log": [
+    [
+     "waiting",
+     "Clearer boxes on Stats and faster cards are out in 0.150.0",
+     "2026-12-29T05:51:53Z"
+    ],
     [
      "waiting",
      "Clearer boxes on Stats and faster cards are in testing",
@@ -113,11 +117,6 @@
      "working",
      "Building the Star Rail pages into Stats",
      "2026-12-28T22:51:22Z"
-    ],
-    [
-     "working",
-     "Testing the side panels and the way back in All stats",
-     "2026-12-28T21:53:10Z"
     ]
    ]
   },
@@ -423,9 +422,15 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "League fixes and Coming up pictures are with Test",
-   "updated": "2026-12-29T04:56:25Z",
+   "doing": "League fixes and Coming up pictures are out in 0.152.0",
+   "updated": "2026-12-29T07:51:13Z",
+   "next": "A background for Torn",
    "log": [
+    [
+     "waiting",
+     "League fixes and Coming up pictures are with Test",
+     "2026-12-29T04:56:25Z"
+    ],
     [
      "working",
      "Making League easier to understand",
@@ -470,11 +475,6 @@
      "working",
      "Building the Artist Library in Music",
      "2026-12-28T23:51:40Z"
-    ],
-    [
-     "waiting",
-     "Artist pictures and selecting several songs are waiting for testing",
-     "2026-12-28T23:21:35Z"
     ]
    ]
   },
