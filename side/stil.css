@@ -1822,5 +1822,5 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 .mdl>s{padding-right:5px}.mdl:has(+:not(.mdl)){margin-bottom:10px}:is(.acb,.skb) blockquote{margin:10px 0}blockquote>:last-child{margin-bottom:0}
 .lstto{display:flex;gap:8px;flex-wrap:wrap}.lsutn b{font-weight:400;color:var(--mid)}
 .lstl>li:has(>.lsutn)>span:not(.m){--f:var(--mut)!important}
-/* Listen på Issues kan ha hundrevis av rader. De du ikke ser, legges ikke ut før du ruller til dem, så siden åpnes like fort som de andre. */
-.skl>li{content-visibility:auto;contain-intrinsic-size:auto 48px}
+/* Listen på Issues kan ha hundrevis av rader. De du ikke ser, legges ikke ut før du ruller til dem, så siden åpnes like fort som de andre. I smale vinduer er radene ulikt høye, og da ville listen hoppet. */
+@media(min-width:641px){.skl>li{content-visibility:auto;contain-intrinsic-size:auto 48px}}
