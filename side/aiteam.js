@@ -3,18 +3,20 @@
 const ATREP='matfelhau/app',ATGML=54e5,ATST={working:['ay-jobb','Working'],waiting:['ay-vent','Waiting'],idle:['ay-stopp','Finished']};let ATL=null,atHenter=false,atT=0,atFeil='',atValg='',atOpp=0,atJobb=[],atJobbT=0;
 const ATFRA='2026-12-28',atPaa=()=>typeof store.skyteam==='boolean'?store.skyteam:Object.keys(store.days).some(k=>k<ATFRA)||(SKR||[]).some(x=>x[1].toLowerCase()===ATREP),atMed=()=>own&&!demo&&atPaa();
 const atInnst=(row,sw)=>row('MAYA teams in the cloud','',sw('skyteam',atPaa()),'skyteam');
+// Når klokken stilles tilbake, er oppslag fra fremtiden ikke lenger ferske.
+const atFersk=(nå,t,grense)=>t>0&&t<=nå&&nå-t<grense;
 async function atHent(){
-  if(atHenter||page!=='ai'||aiFane!=='ainaa'||document.hidden||playing()&&!document.hasFocus()||Date.now()-atT<(atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
+  if(atHenter||page!=='ai'||aiFane!=='ainaa'||document.hidden||playing()&&!document.hasFocus()||atFersk(Date.now(),atT,atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
   try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0;atJobb=(Array.isArray(o.J)?o.J:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string');atJobbT=+o.jopp||0}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
 }
 // Oppgavene som går av seg selv i skyen, under Scheduled. Neste gang regnes ut herfra når listen er fersk nok til at det stemmer.
 const atJobber=()=>{if(!own||demo)return[];setTimeout(atHent);return atMed()?atJobb:[]},atOfte=m=>!m?'':m%10080===0?m===10080?'Every week':`Every ${m/10080} weeks`:m%1440===0?m===1440?'Every day':`Every ${m/1440} days`:m%60===0?m===60?'Every hour':`Every ${m/60} hours`:`Every ${m} min`;
 function atSkyliste(){
-  const nå=Date.now(),J=atJobber();if(!J.length)return'';const fersk=nå-atJobbT<108e5,neste=([,m,,n,paa])=>{if(!paa||!n||!fersk)return 0;while(m&&n<=nå)n+=m*6e4;return n>nå?n:0};
+  const nå=Date.now(),J=atJobber();if(!J.length)return'';const fersk=atFersk(nå,atJobbT,108e5),neste=([,m,,n,paa])=>{if(!paa||!n||!fersk)return 0;while(m&&n<=nå)n+=m*6e4;return n>nå?n:0};
   return`<h3 class="ayzs">${ic('cloud')}In the cloud</h3><ul>${[...J].sort((a,b)=>b[4]-a[4]||(neste(a)||1/0)-(neste(b)||1/0)).map(j=>{const n=neste(j);return`<li>${ayLogo('c')}<div><b class="el">${esc(j[0])}</b><small class="el">${[atOfte(j[1]),n?`next ${dag2(n)}${klok(n)}`:''].filter(Boolean).join(', ')}</small></div><time>${j[2]?aySiden(j[2]):'Not run yet'}</time>${j[4]?'':ayPil('lagt','Off')}</li>`}).join('')}</ul>`;
 }
 function atDel(){
-  if(!own||demo)return'';setTimeout(atHent);if(!atMed())return'';if(!ATL?.length)return`<section class="aitm">${hdr('MAYA teams in the cloud','')}<p class="m" role="status">${atFeil==='nett'?'MAYA couldn’t reach the list. It tries again in a minute.':atFeil?'The list comes when your game is in the background.':ATL?'No team has written anything yet.':'Finding the teams…'}</p></section>`;const nå=Date.now(),gml=x=>x[1]!=='idle'&&nå-x[3]>ATGML,du=x=>x[4]?.du>0&&nå-x[4].du<ATGML,R=x=>du(x)?0:gml(x)?2:x[1]==='working'?1:x[1]==='waiting'?3:4;
+  if(!own||demo)return'';setTimeout(atHent);if(!atMed())return'';if(!ATL?.length)return`<section class="aitm">${hdr('MAYA teams in the cloud','')}<p class="m" role="status">${atFeil==='nett'?'MAYA couldn’t reach the list. It tries again in a minute.':atFeil?'The list comes when your game is in the background.':ATL?'No team has written anything yet.':'Finding the teams…'}</p></section>`;const nå=Date.now(),gml=x=>x[1]!=='idle'&&(x[3]>nå||nå-x[3]>ATGML),du=x=>atFersk(nå,x[4]?.du,ATGML),R=x=>du(x)?0:gml(x)?2:x[1]==='working'?1:x[1]==='waiting'?3:4;
   const L=[...ATL].sort((a,b)=>R(a)-R(b)),n=ATL.filter(x=>x[1]==='working'&&!gml(x)).length,V=L.find(x=>x[0]===atValg)||L[0],kl=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),når=t=>(key(t)===key(nå)?'':new Date(t).toLocaleDateString('en-GB',{weekday:'short'})+' ')+kl(t);
   const tegn=x=>gml(x)?`<i style="--k:var(--mut)" role="img" aria-label="Last seen">${ic('clock')}</i>`:`<i class="${ATST[x[1]][0]}" role="img" aria-label="${ATST[x[1]][1]}">${x[1]==='working'?aySpinn:ic(x[1]==='waiting'?'clock':'check')}</i>`;
   const rad=x=>`<button data-do="atvelg" data-id="${esc(x[0])}" aria-pressed="${x===V}">${tegn(x)}<b>${esc(x[0])}</b><span class="el">${esc(x[2])}</span>${du(x)?'<span class="ztu">Waiting for you</span>':gml(x)?`<span class="m">Last seen ${aySiden(x[3])}</span>`:''}</button>`;
