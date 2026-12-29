@@ -69,16 +69,24 @@ function lstLimInn(l,i){
 const LSTSPOR=/(?:https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})(?![A-Za-z0-9])/g,lstLimt=t=>[...new Set([...String(t||'').matchAll(LSTSPOR)].map(m=>m[1]))].slice(0,LSTMAKS);
 let lstVindu=null;
 // Navnene hentes av sangko.js, og kommer etter hvert. En rad uten navn er ['', '', '', 0, lenken].
-let lstNvT=0,lstLeter=false;const lstSpurte=new Set;const lstUten=()=>[...new Set((store.lister||[]).flatMap(l=>l.s).filter(x=>!x[0]).map(x=>x[4]))].slice(0,5000);
-async function lstNavnHent(){
-  clearTimeout(lstNvT);const st=store,I=lstUten();if(!lstKan()||!I.length)return;let o;try{o=JSON.parse(await desk.fs.readFile('sangnavn:'+JSON.stringify(I),'utf8'))}catch{return}if(st!==store)return;
-  let ny=false;for(const l of store.lister||[])for(const x of [...l.s]){const v=!x[0]&&o.N?.[x[4]];if(!v?.[0]||!v[1])continue;[x[0],x[1]]=[lyHel(v[0]),lyHel(v[1])];x[2]=lyHel(v[2]||'');x[3]=v[3]>0?+v[3]:0;ny=true;
-    // Sto sangen i listen fra før uten lenke, får den raden lenken, så sangen ikke står to ganger.
-    const q=l.s.find(y=>y!==x&&!y[4]&&lstNk(y)===lstNk(x));if(q){q[4]=x[4];q[2]||=x[2];q[3]||=x[3];l.s=l.s.filter(y=>y!==x)}}
-  if(ny){lstFyll();dirty=true}const før=lstLeter;lstLeter=!!o.gaar;const U=lstUten().filter(i=>!lstSpurte.has(i));if(U.length&&!playing()){for(const i of U)lstSpurte.add(i);if(await desk.fs.writeFile('sangnavn:',JSON.stringify(U),'utf8').catch(()=>false)===true)lstLeter=true}
-  if((ny||før!==lstLeter)&&page==='musikk')soft();if(lstLeter)lstNvT=setTimeout(lstNavnHent,2500);
+// lstNvH er hvorfor det venter, og lstNvM er lenkene ingen kjente.
+let lstNvT=0,lstLeter=false,lstNvH='',lstNvM=new Set,lstNvA=0;const lstSpurte=new Set;const lstUten=()=>[...new Set((store.lister||[]).flatMap(l=>l.s).filter(x=>!x[0]).map(x=>x[4]))].slice(0,5000);
+const lstNvTekst=i=>lstNvM.has(i)?'Name not found. It comes when you play it':lstNvH==='spill'?'Paused while a game is open':lstNvH==='nett'?'No answer right now. Trying again soon':'Looking up the name…';
+// To lenker kan være den samme sangen, for eksempel fra singelen og fra albumet. Det vises først når navnene er kjent. Den øverste blir stående.
+function lstEn(){
+  if(lstDra)return 0;let bort=0;for(const l of store.lister||[]){const M=new Map,S=[];for(const x of l.s){const q=M.get(lstNk(x));if(!q){M.set(lstNk(x),x);S.push(x);continue}if(x[4]&&!q[4])q[4]=x[4];q[2]||=x[2];q[3]||=x[3];bort++}if(S.length<l.s.length)l.s=S}return bort;
 }
-setTimeout(()=>lstNavnHent(),25e3);
+// Sangene MAYA alt kjenner: spillelistene først, så én gang hver av dem du har hørt mest.
+const lstKjente=()=>{const M=new Map,ta=(t,a,al,d)=>{const k=t&&a&&lstNk([t,a]);if(k&&!M.has(k))M.set(k,[t,a,al||'',d||0])},N=new Map;for(const l of store.lister||[])for(const x of l.s)ta(x[0],x[1],x[2],x[3]);for(const x of msAlle())N.set(x.ar,(N.get(x.ar)||0)+1);const L=[...(store.lytt||[])].filter(s=>s?.[0]).sort((x,y)=>(N.get(sjNokkel(y[1]))||0)-(N.get(sjNokkel(x[1]))||0));for(const s of L)ta(s[0],s[1],s[3],s[2]);return[...M.values()].slice(0,8000)};
+async function lstNavnHent(){
+  clearTimeout(lstNvT);if(!lstKan())return;lstNvA=Date.now();if(lstEn()){dirty=true;if(page==='musikk')soft()}const st=store,I=lstUten(),h0=lstNvH,m0=lstNvM.size,før=lstLeter;if(!I.length){lstLeter=false;return}
+  if(playing()){lstNvH='spill';lstNvT=setTimeout(lstNavnHent,1e4);if(h0!==lstNvH&&page==='musikk')soft();return}
+  let o;try{o=JSON.parse(await desk.fs.readFile('sangnavn:'+JSON.stringify(I),'utf8'))}catch{lstNvT=setTimeout(lstNavnHent,3e4);return}if(st!==store)return;
+  let ny=false;for(const l of store.lister||[])for(const x of l.s){const v=!x[0]&&o.N?.[x[4]];if(!v?.[0]||!v[1])continue;[x[0],x[1]]=[lyHel(v[0]),lyHel(v[1])];x[2]=lyHel(v[2]||'');x[3]=v[3]>0?+v[3]:0;ny=true}
+  if(ny){lstEn();lstFyll();dirty=true}lstLeter=!!o.gaar;lstNvH=o.h||'';lstNvM=new Set(o.M||[]);const U=lstUten().filter(i=>!lstSpurte.has(i)&&!lstNvM.has(i));if(U.length&&!playing()){for(const i of U)lstSpurte.add(i);if(await desk.fs.writeFile('sangnavn:',JSON.stringify({I:U,K:lstKjente()}),'utf8').catch(()=>false)===true){lstLeter=true;lstNvH=''}else for(const i of U)lstSpurte.delete(i)}
+  if((ny||før!==lstLeter||h0!==lstNvH||m0!==lstNvM.size)&&page==='musikk')soft();clearTimeout(lstNvT);if(lstUten().some(i=>!lstNvM.has(i)))lstNvT=setTimeout(lstNavnHent,lstLeter&&!lstNvH?2500:1e4);
+}
+setTimeout(()=>lstNavnHent(),12e3);
 function lstLim(l,I,med=[]){
   const har=new Set(l?.s.map(x=>x[4]).filter(Boolean)),S=[...med,...I.filter(i=>!har.has(i)).map(i=>['','','',0,i])];if(!l)return lstNy(S,null,true);if(!S.length)return say(I.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);lstTil(l,S);
 }
@@ -133,10 +141,10 @@ function lstFane(){
   return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstCov(l)}</div>`).join('')}</div></section>`;
 }
 function listeside(l){
-  lstFyll();lstForhand(l.s.map(x=>({t:x[0],a:x[1],al:x[2]})));lstSjekkL(l);const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),før1=l.s.find(x=>x[1]),f=før1?artFarge(sjNokkel(før1[1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);
+  if(Date.now()-lstNvA>3e4&&l.s.some(x=>!x[0]&&!lstNvM.has(x[4]))){lstNvA=Date.now();setTimeout(lstNavnHent)}lstFyll();lstForhand(l.s.map(x=>({t:x[0],a:x[1],al:x[2]})));lstSjekkL(l);const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),før1=l.s.find(x=>x[1]),f=før1?artFarge(sjNokkel(før1[1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);
   const under=esc(lstUnder(l)),kn=`<div class="lstkn">${l.s.length&&kan?`<button class="bt bk lstsp" data-do="${gaar?'lstpause':'lstspill'}">${gaar&&(LSTS.s!=='spiller'||MUS?.s!=='pause')?ic('pause')+'Pause':ic('play')+'Play'}</button>`:''}<button class="bt" data-do="lstflere">${ic('plus')}Add songs</button><button class="bt ikon" data-do="lstmer" aria-label="More" title="More" aria-haspopup="menu">${ic('ellipsis')}</button></div>`;
   return[esc(l.n),'','',muTopp(f,lstBilde(l,'stor'),'Playlist',l.n,under,kn,'lsth')+
-    `<section>${l.s.length?`<ol class="mql lstl">${vis.map((x,i)=>{const s={t:x[0],a:x[1],al:x[2],id:x[4]},naa=x[0]&&MUS&&sangNaa(x[1],x[0]);return`<li data-lst="${i}" class="${naa?'lsnaa':''}"><button class="lstd" data-lstd="${i}" data-do="lstflytt" data-id="${i}" aria-label="Move ${esc(lstNavn(x,i))}" title="Drag to move">${ic('grip-vertical')}</button>${lstNr(s,naa&&MUS.s==='spiller'?'<span class="snnaa"><i></i><i></i><i></i></span>':i+1,i)}${omsl(x[1],x[2]||x[0])}<div${x[0]?'':' class="lsutn"'}>${x[0]?`${sangL(s,true)}<small>${artLenke(x[1])}</small>`:`<b class="el">${lstNavn(x,i)}</b><small>${lstLeter?'Looking up the name…':'Gets its name when you play it'}</small>`}</div>${kan&&x[0]&&(x[4]||lstMgl.has(lstNk(x)))?`<button class="bt lstmg ${x[4]?'har':''}" data-do="lstlenke" data-id="${i}" aria-label="${x[4]?'Change':'Add'} the Spotify link to ${esc(x[0])}" ${x[4]?'':'title="Not found on Spotify"'}>${x[4]?'Change':'Add'} link</button>`:''}<span class="m lstal el">${albL(x[1],x[2])}</span><span class="m sndt">${x[3]?musKlokke(x[3]):''}</span><button class="bt ikon lstx" data-do="lstbort" data-id="${i}" aria-label="Remove ${esc(lstNavn(x,i))}" title="Remove">${ic('x')}</button></li>`}).join('')}</ol>${msMer(vis.length,l.s.length)}`:empty('No songs in it yet. You can copy songs in Spotify and paste them here with Ctrl + V.')}</section>`];
+    `<section>${l.s.length?`<ol class="mql lstl">${vis.map((x,i)=>{const s={t:x[0],a:x[1],al:x[2],id:x[4]},naa=x[0]&&MUS&&sangNaa(x[1],x[0]);return`<li data-lst="${i}" class="${naa?'lsnaa':''}"><button class="lstd" data-lstd="${i}" data-do="lstflytt" data-id="${i}" aria-label="Move ${esc(lstNavn(x,i))}" title="Drag to move">${ic('grip-vertical')}</button>${lstNr(s,naa&&MUS.s==='spiller'?'<span class="snnaa"><i></i><i></i><i></i></span>':i+1,i)}${omsl(x[1],x[2]||x[0])}<div${x[0]?'':' class="lsutn"'}>${x[0]?`${sangL(s,true)}<small>${artLenke(x[1])}</small>`:`<b class="el">${lstNavn(x,i)}</b><small>${lstNvTekst(x[4])}</small>`}</div>${kan&&x[0]&&(x[4]||lstMgl.has(lstNk(x)))?`<button class="bt lstmg ${x[4]?'har':''}" data-do="lstlenke" data-id="${i}" aria-label="${x[4]?'Change':'Add'} the Spotify link to ${esc(x[0])}" ${x[4]?'':'title="Not found on Spotify"'}>${x[4]?'Change':'Add'} link</button>`:''}<span class="m lstal el">${albL(x[1],x[2])}</span><span class="m sndt">${x[3]?musKlokke(x[3]):''}</span><button class="bt ikon lstx" data-do="lstbort" data-id="${i}" aria-label="Remove ${esc(lstNavn(x,i))}" title="Remove">${ic('x')}</button></li>`}).join('')}</ol>${msMer(vis.length,l.s.length)}`:empty('No songs in it yet. You can copy songs in Spotify and paste them here with Ctrl + V.')}</section>`];
 }
 /* ---------- Hele lista i Spotify, så den går videre også mens du spiller ---------- */
 // Ligger foreløpig utenfor menyen: lenken til en spilleliste starter den ikke. Prøvd mot ekte Spotify 28.12.2026, og da dukket Spotify opp i stedet. Play spiller derfor alltid sangene én og én.
