@@ -44,6 +44,9 @@ K.push(async()=>{let p=await ny(1,{},{nytt:null});await p.evaluate(()=>{window._
   p=await ny(1,{evdato:'x'});ok('helt ødelagt felt',(await p.rad(G)).length===1);await p.close()});
 // Bare for bilder: de ekte nyhetene, når de ligger i mappen
 if(BM&&fs.existsSync(BM+'/ut-gi.json'))K.push(async()=>{const p=await ny(4,{__nte:1},{nytt:Object.fromEntries(['gi','sr','zz','nte'].map(k=>[k,JSON.parse(fs.readFileSync(BM+'/ut-'+k+'.json'))]))});await p.bilde('5-ekte');await p.close()});
+// Streken for i dag: hel mellom navn og boks, ingen stubb under siste rad, og rammen rundt valgt boks er hel. Uten bilde står navnet inntil ikonet.
+K.push(async()=>{const p=await ny(4,{__nte:1});const f=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect(),Q=[...document.querySelectorAll('.evlr')],h=Q[0].querySelector('h3'),n=h.firstElementChild,b=Q[0].querySelector('.evlb'),z=e=>+getComputedStyle(e).zIndex;return{under:Math.round(r(document.querySelector('.evln')).bottom-r(Q.at(-1)).bottom),navn:Math.round(r(h).height-r(n).height),over:z(b)>=z(h),luft:Math.round(r(document.querySelector('.evld h2')).left-r(document.querySelector('.evlp .bi')).right)}});
+  ok('ingen løse biter av streken',f.under<=0&&f.navn===0&&f.over,f);ok('navnet står ved ikonet når bildet mangler',f.luft>0&&f.luft<40,f);await p.close()});
 // Bredder og mørkt
 K.push(async()=>{for(const w of[1400,1000,760,420]){const p=await ny(4,{__nte:1},{w});const f=await p.evaluate(()=>{const v=document.querySelector('#main');return[v.scrollWidth-v.clientWidth,[...document.querySelectorAll('.evld *,#head *')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible'&&!e.closest('.bi')).map(e=>e.className)]});ok('ingenting utenfor ved '+w,f[0]<=0&&!f[1].length,f);if(w===420)await p.bilde('2-smal');if(w===1400){await p.emulateMedia({colorScheme:'dark'});await p.evaluate(()=>{document.documentElement.dataset.theme='dark'});await p.bilde('3-mork')}await p.close()}});
 `;
