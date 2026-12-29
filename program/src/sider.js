@@ -130,8 +130,10 @@ module.exports=()=>{
     return[...fire.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true})),...h.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true,hentet:1}))].sort((a,b)=>a.t-b.t)};
   // Bestemmer hvilke bilder det er verdt å lese teksten i. Får ti bilder i sekundet som ruter med lysstyrke, og svarer 0 (hopp over), 1 (les) eller 2 (les igjen i en annen størrelse). ulike(a,b,g) er hvor stor del av rutene som skiller mer enn g.
   // En side som åpnes, gir et sprang og så ro. Da leses den med en gang. Vanlig spill uten noen side sjekkes sjeldnere.
-  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false;return{
-    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35)sprang=t;if(u>.12&&!(likt&&u<.35))return 0;const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
+  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false,etter=0;return{
+    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35){sprang=t;etter=0}
+      // Noen sider åpnes med en lang bevegelse bak teksten, som karakterene i Neverness to Everness. Derfor sjekkes det tre ganger etter et sprang, også mens det rører seg.
+      if(u>.12&&!(likt&&u<.35)){if(u>.35||etter>2||t-sprang<[.4,1.2,2.2][etter]||t-lestT<.35)return 0;etter++;to=false;lest=r;lestT=t;return 1}const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
       if(v<.0015&&lest){if(to||!likt)return 0;to=true;lestT=t;return 2}
       if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
       to=false;lest=r;lestT=t;return 1},

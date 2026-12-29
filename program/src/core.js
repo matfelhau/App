@@ -383,7 +383,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Alle spillene du eier, også dem du aldri har startet. Har PC-en flere kontoer, brukes den du har valgt til prestasjonene. Gratisspill du har spilt, står sist, merket med 1.
   const steameide=async valg=>{const kjent=!valg&&harNokkel()&&await steamId()||'';const{velg,id}=/^\d{17}$/.test(kjent)?{id:kjent}:await finnKonto(valg);if(velg)return JSON.stringify({velg});const g=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:0})).games;if(!Array.isArray(g))throw Error('STEAM: privat');
     const E=new Set(g.map(x=>x?.appid)),alle=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:1}).catch(()=>({}))).games;return JSON.stringify({spill:[...g,...(Array.isArray(alle)?alle:[]).filter(x=>!E.has(x?.appid))].filter(x=>x&&Number.isSafeInteger(x.appid)&&typeof x.name==='string').map(x=>[String(x.appid),x.name.slice(0,120),Math.round(x.playtime_forever)||0,/^[0-9a-f]{40}$/.test(x.img_icon_url)?x.img_icon_url:'',...(E.has(x.appid)?[]:[1])])})};
-  // Skjermbildene leses bare fra disse mappene. Siden får en kort id, aldri stien, og ingenting slettes, flyttes eller endres.
+  // Skjermbildene leses bare fra disse mappene. Siden får en kort id, aldri stien. Ingenting flyttes eller endres, og et bilde slettes bare når du selv trykker Delete. Da legges det i papirkurven.
   const LITE=path.join(DIR,'smaabilder'),BI=new Map,KN=new Map,ER=/\.(jpe?g|png|webp)$/i,lesMappe=d=>fs.promises.readdir(d,{withFileTypes:true}).catch(()=>[]);
   const MAPPER=`$ErrorActionPreference='SilentlyContinue'; $r=Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders'; $o=@{s=[string]$r.'{B7BEDE81-DF94-4682-A7D8-57A52620B86F}';c=[string]$r.'{EDC0FE71-98D8-4F4A-B920-C8DC133CB165}';g=@(Get-ChildItem 'HKCU:\\Software\\Cognosphere\\HYP','HKCU:\\Software\\miHoYo\\HYP' -Recurse | Where-Object { $_.PSChildName -match '^(hk4e|hkrpg|nap)' } | ForEach-Object { ($_.PSChildName -replace '^(hk4e|hkrpg|nap).*$','$1')+'|'+[string]$_.GetValue('GameInstallPath') } | Where-Object { $_ -notmatch '\\|$' })}; [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -Compress -InputObject $o)))`;
   const mapper=()=>win32?new Promise(r=>{let t='';const c=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',MAPPER],{windowsHide:true});c.stdout.on('data',d=>t+=d);c.on('error',()=>r({}));c.on('close',()=>{try{r(JSON.parse(Buffer.from(t.trim(),'base64').toString('utf8')))}catch{r({})}})}):Promise.resolve({g:['hk4e|'+path.join(HOME,'Genshin'),'hkrpg|'+path.join(HOME,'Star Rail')]});
@@ -413,6 +413,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Favoritter, navn og skjulte bilder huskes på innholdet, så de følger bildet når filen flyttes eller får nytt navn. Et bilde i skyen lastes ikke ned for dette.
   const bildehash=async id=>{const x=BI.get(id);if(!x||x.sky||x.b>6e7)return'';return createHash('sha1').update(await fs.promises.readFile(x.p)).digest('hex').slice(0,20)};
   const bildeinfo=id=>{const x=BI.get(id);return x?JSON.stringify({n:path.basename(x.p),d:path.basename(path.dirname(x.p)),b:x.b}):''};
+  // Ett bilde om gangen til papirkurven. Er filen byttet ut eller endret siden listen ble lest, røres den ikke.
+  const slettbilde=async id=>{const x=BI.get(id);if(!x)throw Error('ENOENT: no such picture');const s=await fs.promises.stat(x.p);if(createHash('sha1').update(x.p+'|'+s.mtimeMs).digest('hex').slice(0,16)!==id)throw Error('ESTALE: the picture has changed');
+    await shell.trashItem(x.p);if(await fs.promises.stat(x.p).then(()=>true,()=>false))throw Error('EBUSY: the picture is still there');BI.delete(id);KN.delete(x.p);await fs.promises.rm(path.join(LITE,id+'.jpg'),{force:true}).catch(()=>{});return true};
   // Ett bilde kopieres som bilde, flere som filer. Stiene går inn til PowerShell som data, aldri som en del av kommandoen.
   const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
     if(L.length===1||!win32){const i=nativeImage.createFromPath(L[0].p);if(!i.isEmpty())return clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>ja(true),nei);if(!win32)throw Error('EINVAL: picture')}
@@ -885,6 +888,7 @@ while($true){
     if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');laas.slett(SKONTO);return true}
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
+    if(p==='slettbilde:')return slettbilde(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
     if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});
       // Listene som er hentet fra nettet, hentes igjen når de trengs. saker.js har sine i minnet også.
