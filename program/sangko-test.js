@@ -139,12 +139,12 @@ const ID=c=>c.repeat(22);
    const [feil,,rett]=sok['LISA Chill'];
    sok['Alex Duo']=[{...feil,recording_name:'Duo',artist_credit_name:'Alex feat. Lisa Hilton'},{...rett,recording_name:'Duo',artist_credit_name:'Alex feat. LISA'}];
    t('også gjesten må ha samme navn',await lenke(['Duo (feat. LISA)','Alex'])===ID('c'));
-   for(const [i,[a,c,ja]] of [['LISA','Lisa Hilton',false],['Ale','Alex',false],['Br','Brandy',false],['Earth, Wind & Fire','Earth, Wind & Fire',true],...[', ',' & ',' and ',' x ',' feat. ',' ft. '].map(d=>['Alex','Brandy'+d+'Alex',true])].entries()){
+   for(const [i,[a,c,ja]] of [['LISA','Lisa Hilton',false],['Ale','Alex',false],['Weeknd','The Weeknd',true],['The Beatles','Beatles',true],['Br','Brandy',false],['Earth, Wind & Fire','Earth, Wind & Fire',true],...[', ',' & ',' and ',' x ',' feat. ',' ft. '].map(d=>['Alex','Brandy'+d+'Alex',true])].entries()){
      const n='Test '+i;sok[a+' '+n]=[{...rett,recording_name:n,artist_credit_name:c}];
      t(a+' i '+c,await lenke([n,a])===(ja?ID('c'):''))
    }
    const lang='L'.repeat(120);
-   for(const [a,c,ja] of [['LISA','Lisa Hilton',false],['Lisa Hilton','LISA',false],['LISA','LISA ft. Alex',true],['LISA & Alex','LISA',true],['Alex, LISA feat. Brandy','Alex, LISA',true],['Alex, LISA','Alex, Ola',false],[lang,lang+' More',true]]){
+   for(const [a,c,ja] of [['LISA','Lisa Hilton',false],['Lisa Hilton','LISA',false],['LISA','LISA ft. Alex',true],['LISA & Alex','LISA',true],['The Weeknd','Weeknd',true],['Beatles','The Beatles',true],['Ola, The Weeknd','Weeknd feat. Ola',true],['The The','The',true],['The Air','Air Supply',false],['Alex, LISA feat. Brandy','Alex, LISA',true],['Alex, LISA','Alex, Ola',false],[lang,lang+' More',true]]){
      M={s:'ingen'};gaa([['Demo',a,'',0,ID('h')]]);await vent(40);spill('Demo',c);await vent(40);
      t('Windows: '+a.slice(0,12)+' og '+c.slice(0,12),(st().s==='spiller')===ja,st());S.SKRIV['sangko:']('')
    }}

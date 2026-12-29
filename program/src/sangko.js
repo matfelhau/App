@@ -13,7 +13,8 @@ module.exports=d=>{
   // Samme sang, også når bare den ene har med noe i parentes. To forskjellige parenteser er to sanger.
   const sammeNavn=(x,y)=>{const a=lik(kort(x)),b=lik(kort(y));return a===b||a===lik(naken(y))||lik(naken(x))===b};
   // Artistene på en sang: LISA er med på «LISA feat. Tyla», men ikke på «Lisa Hilton».
-  const medArtist=(alle,a)=>{const n=lik(a),G=String(alle||'').split(/\s*(?:,|;|\(|\bfeat\.?\s|\bft\.?\s|\bfeaturing\s|\bwith\s)\s*/i);return[alle,...G,...G.flatMap(x=>x.split(/\s+(?:&|and|x|\+|vs\.?)\s+|\s*\/\s*/i))].some(x=>x&&lik(String(x).replace(/\)$/,''))===n)};
+  // The foran navnet er ofte med bare det ene stedet.
+  const utenThe=a=>lik(String(a||'').trim().replace(/^the\s+(?=\S)/i,'')),medArtist=(alle,a)=>{const n=utenThe(a),G=String(alle||'').split(/\s*(?:,|;|\(|\bfeat\.?\s|\bft\.?\s|\bfeaturing\s|\bwith\s)\s*/i);return[alle,...G,...G.flatMap(x=>x.split(/\s+(?:&|and|x|\+|vs\.?)\s+|\s*\/\s*/i))].some(x=>x&&utenThe(String(x).replace(/\)$/,''))===n)};
   // Spotify og tjenesten nevner ofte ikke like mange artister. Da holder det at alle fra den korteste lista er med på den andre.
   const allMed=(alle,a)=>medArtist(alle,a)||(L=>L.length>1&&L.every(x=>medArtist(alle,x)))(String(a||'').split(/\s*(?:,|;|\s&\s|\bfeat\.?\s|\bft\.?\s|\bfeaturing\s|\bwith\s)\s*/i).map(x=>x.replace(/^\(|\)$/g,'')).filter(x=>lik(x)));
   const nokkel=s=>lik(s.a)+'|'+lik(s.t);
@@ -36,11 +37,11 @@ module.exports=d=>{
   // Bare samme sang av samme artist godtas, og er lengden kjent, må den stemme. Finnes den både med og uten gjest, går den som ligner mest, først.
   const MBID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,langt=(s,ms)=>s.d>0&&ms>0&&Math.abs(ms/1e3-s.d)>12;
   async function hosMusicBrainz(s,spor,mb){
-    const [gjest]=gjestI(s.t),a=lik(s.a),sett=new Set,poeng=x=>(gjest?medArtist(x.artist_credit_name,gjest):lik(x.artist_credit_name)===a)*2+(!!s.al&&lik(x.release_name)===lik(s.al));
+    const [gjest]=gjestI(s.t),a=utenThe(s.a),sett=new Set,poeng=x=>(gjest?medArtist(x.artist_credit_name,gjest):utenThe(x.artist_credit_name)===a)*2+(!!s.al&&lik(x.release_name)===lik(s.al));
     const velg=(R,n)=>(Array.isArray(R)?R:[]).filter(x=>MBID.test(x?.recording_mbid)&&!sett.has(x.recording_mbid)&&sammeNavn(String(x.recording_name),s.t)&&medArtist(x.artist_credit_name,s.a)).sort((x,y)=>poeng(y)-poeng(x)).slice(0,n);
     const prøv=async V=>{
       // Windows gir ofte bare den første artisten. MusicBrainz vet hvem de andre er, så ListenBrainz spørres én gang til med alle.
-      const alle=V.map(x=>[String(x.artist_credit_name).replace(/\s+(?:feat\.?|ft\.?|&|and|x)\s+/gi,', '),String(x.recording_name)]).find(x=>lik(x[0])!==a);if(alle){const x=await spor('/spotify-id-from-metadata/json?'+new URLSearchParams({artist_name:alle[0],release_name:'',track_name:alle[1]})),I=idene(x);if(I.length)return I}
+      const alle=V.map(x=>[String(x.artist_credit_name).replace(/\s+(?:feat\.?|ft\.?|&|and|x)\s+/gi,', '),String(x.recording_name)]).find(x=>lik(x[0])!==lik(s.a));if(alle){const x=await spor('/spotify-id-from-metadata/json?'+new URLSearchParams({artist_name:alle[0],release_name:'',track_name:alle[1]})),I=idene(x);if(I.length)return I}
       for(const x of V){sett.add(x.recording_mbid);const r=await mb(`recording/${x.recording_mbid}?inc=url-rels&fmt=json`).catch(e=>{if(e.kode===404)return null;throw e});if(langt(s,r?.length))continue;const I=(r?.relations||[]).map(q=>/^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{22})$/.exec(q?.url?.resource)?.[1]).filter(Boolean);if(I.length)return[...new Set(I)].slice(0,4)}return[]};
     const I=await prøv(velg(await spor('/recording-search/json?'+new URLSearchParams({query:s.a+' '+kort(s.t)})),3));if(I.length)return I;
     // Søket over gir bare noen få treff. MusicBrainz sitt eget søk gir flere utgaver av den samme sangen, med lengde, og en av dem har oftest lenken.
