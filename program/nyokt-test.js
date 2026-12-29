@@ -107,8 +107,9 @@ async function test(n,f){
     await a.be(1);await a.be(2);a.omstart();await a.be(1,false);(await a.be(3)).slutt();await a.ro()
   });
   await test('etter et døgn kan samme sak startes igjen',async a=>{
-    (await a.be(1)).slutt();await a.ro();await vent(40);
-    const f=path.join(a.DIR,'ny-okt.json'),s=JSON.parse(fs.readFileSync(f));s.L[0].t-=86400000;
+    (await a.be(1)).slutt();await a.ro();
+    // Lagringen kommer etter svaret, og er tregere på Windows.
+    const f=path.join(a.DIR,'ny-okt.json'),les=()=>JSON.parse(fs.readFileSync(f));for(let i=0;i<200&&les().L[0].aktiv;i++)await vent(20);await vent(40);const s=les();assert.equal(s.L[0].aktiv,false);s.L[0].t-=86400000;
     fs.writeFileSync(f,JSON.stringify(s));(await a.be(1)).slutt();await a.ro()
   });
   for(const k of ['primary','secondary'])await test('bare '+k,async a=>{
