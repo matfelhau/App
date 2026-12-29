@@ -13,7 +13,7 @@ function sgPlassMeny(){
 }
 // Dagene du har spilt, måned for måned.
 function sgDagTip(n){
-  const f=sgForst(n)+1,M=new Map;let s=0;for(const k in store.days)if(has(store.days[k].a,n)&&store.days[k].a[n]>=1){s++;const m=k.slice(0,7);M.set(m,(M.get(m)||0)+1)}
+  const f=sgForst(n)+1,M=new Map;let s=0;for(const k of maalteDager())if(has(store.days[k].a,n)&&store.days[k].a[n]>=1){s++;const m=k.slice(0,7);M.set(m,(M.get(m)||0)+1)}
   return s?[`Days you played\t${nf(s)} of ${nf(Math.max(s,f))}`,...[...M].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12).map(([m,d])=>`${fmt(from(m+'-01'),{month:'long',...(m.startsWith(iAar())?{}:{year:'numeric'})})}\t${fl(d,'day')}`)].join('\n'):'';
 }
 
@@ -24,7 +24,7 @@ function sgMaaltip(n,m){
 }
 // Det beste i spillet: rekka, dagen, uka og måneden.
 function sgBestTip(n,r){
-  const U=new Map,M=new Map;let d=['',0];for(const k in store.days){if(!k.startsWith(sgTid))continue;const a=store.days[k].a,m=has(a,n)?a[n]:0;if(m<1)continue;if(m>d[1])d=[k,m];const u=mandag(from(k)),q=k.slice(0,7);U.set(u,(U.get(u)||0)+m);M.set(q,(M.get(q)||0)+m)}
+  const U=new Map,M=new Map;let d=['',0];for(const k of maalteDager()){if(!k.startsWith(sgTid))continue;const a=store.days[k].a,m=has(a,n)?a[n]:0;if(m<1)continue;if(m>d[1])d=[k,m];const u=mandag(from(k)),q=k.slice(0,7);U.set(u,(U.get(u)||0)+m);M.set(q,(M.get(q)||0)+m)}
   if(!d[1])return'';const topp=X=>[...X].reduce((a,b)=>b[1]>a[1]?b:a),u=topp(U),m=topp(M),år=k=>k.startsWith(iAar())?{}:{year:'numeric'};
   return[`Your best in ${vis(n)}`,`Best streak\t${fl(r.b,'day')}`,`Best day, ${fmt(from(d[0]),{...SH,...år(d[0])})}\t${dur(d[1])}`,`Best week, ${pspenn(u[0],pluss(u[0],6))}\t${dur(u[1])}`,...(sgTid.length===7?[]:[`Best month, ${fmt(from(m[0]+'-01'),{month:'long',...år(m[0])})}\t${dur(m[1])}`])].join('\n');
 }
