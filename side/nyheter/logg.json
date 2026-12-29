@@ -1,17 +1,22 @@
 [
  {
   "v": "0.168.0",
-  "d": "2026-12-29T22:04Z",
+  "d": "2026-12-29T22:29Z",
   "n": [
    "Clips is its own page under PC, with clips, screenshots and sessions in one place",
    "Achievements opens on Newest, and plays your recording from 15 seconds before",
-   "Settings shows if everything in your recordings is read right"
+   "Settings shows if everything in your recordings is read right",
+   "Neverness to Everness opens its launcher, where you press Start"
   ],
   "r": [
+   "Playlists: song names come by themselves, and the same song is only there once",
+   "Shortcuts keeps web links that only differ in capital letters",
+   "Daily run keeps its minutes and its place when MAYA restarts",
    "Gacha games set their own reset time, so you don’t have to",
-   "Small messages no longer cover buttons on Events, Shortcuts and Cards",
+   "Milestones opens faster",
+   "Performance keeps days older than two weeks as an average per hour",
    "If your backup is locked when MAYA starts, MAYA tries again every hour",
-   "A monthly card you add yourself isn’t suggested again the same day"
+   "Small messages no longer cover buttons on Events, Shortcuts and Cards"
   ]
  },
  {
