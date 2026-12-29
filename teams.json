@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:59:04Z",
+ "updated": "2026-12-29T02:00:41Z",
  "teams": [
   {
    "id": "development",
@@ -549,11 +549,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Adding a call button to the top bar",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Handing it over to testing",
+   "status": "waiting",
+   "doing": "A Call Maya button and a calmer Now page, ready for testing",
+   "updated": "2026-12-29T02:00:40Z",
    "log": [
+    [
+     "working",
+     "Adding a call button to the top bar",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "waiting",
      "Tidier tables in AI answers and a calmer Now page, ready for testing",
@@ -598,11 +602,6 @@
      "working",
      "Two last fixes to the numbers next to the logo",
      "2026-12-28T19:52:04Z"
-    ],
-    [
-     "waiting",
-     "Your own numbers next to the logo are built and going to testing",
-     "2026-12-28T19:35:38Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
