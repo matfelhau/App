@@ -8,7 +8,8 @@ function fdSpor(nå=Date.now()){
     return x[4]?.du>0&&nå-x[4].du<ATGML?[{t:x[2],s:'',hvem:x[0],naar:x[4].du,prov:false,p:''}]:[]}).sort((a,b)=>b.naar-a.naar);
 }
 function fdFerdig(K,spor){
-  const idag=key(Date.now()),nå=Date.now(),i=t=>t<=nå+6e4&&key(t)===idag,L=[...K.tur,...K.lest,...K.lagt].filter(r=>!r.tom&&i(r.svart||r.e)).map(r=>({t:aiTit(r),id:r.id,hvem:aiNavn(aiW2(r.id)),naar:r.svart||r.e})),venter=new Set(spor.map(s=>s.hvem+'\n'+s.t));
+  const lagt=K.lagt.filter(r=>['tur','lest'].includes(aiKol(r,true)));
+  const idag=key(Date.now()),nå=Date.now(),i=t=>t<=nå+6e4&&key(t)===idag,L=[...K.tur,...K.lest,...lagt].filter(r=>!r.tom&&i(r.svart||r.e)).map(r=>({t:aiTit(r),id:r.id,hvem:aiNavn(aiW2(r.id)),naar:r.svart||r.e})),venter=new Set(spor.map(s=>s.hvem+'\n'+s.t));
   if(atMed())for(const x of ATL||[]){const sett=new Set;for(const[st,t,naar]of[[x[1],x[2],x[3]],...(x[4]?.L||[])]){const n=likt(t);if(st==='working'||!i(naar)||sett.has(n)||venter.has(x[0]+'\n'+t))continue;sett.add(n);L.push({t:esc(t),hvem:esc(x[0]),naar})}}
   return L.sort((a,b)=>b.naar-a.naar);
 }

@@ -16,7 +16,7 @@ function tkOkter(){
 let tkInne=new Set,tkUr=0;try{tkInne=new Set(JSON.parse(localStorage.getItem('altmulig-aifoldet'))||[])}catch{}
 const tkValgt=r=>sideNavn===r.id||location.hash==='#ai/'+r.id,tkRad=([r,s],inne)=>`<a class="tka" href="#ai/${r.id}" data-nk="ai-${r.id}" ${!inne&&tkValgt(r)?'aria-current="page"':''} aria-label="${aiTit(r)}. ${AIMERKE[s][0]}"><i class="tkp ${AIMERKE[s][2]}"></i><span class="el">${aiTit(r)}</span></a>`;
 const tkUnder=k=>k!=='ai'?'':tkOkter().map(([w,L])=>{const inne=tkInne.has(w),s=inne&&['vent','jobb','tur'].find(s=>L.some(o=>o[1]===s)),n=esc(aiVId(w)),her=inne&&L.some(o=>tkValgt(o[0]));
-  return`<div class="undp tkg" data-nk="aig-${n}"><h6><button class="tkna${s==='tur'?' tkul':''}" data-do="veiprosjekt" data-id="${n}" data-nk="ain-${n}" ${her?'aria-current="page"':''} ${s?`aria-label="${aiNavn(w)}. ${AIMERKE[s][0]}"`:''}><span class="el">${aiNavn(w)}</span>${s&&s!=='tur'?`<i class="tkp ${AIMERKE[s][2]}"></i>`:''}</button></h6><button class="undpil" data-do="tkfold" data-id="${n}" data-nk="aip-${n}" aria-expanded="${!inne}" aria-label="Sessions in ${aiNavn(w)}">${ic('chevron-right')}</button><div class="undl${inne?'':' undut'}"><div role="group" aria-label="${aiNavn(w)}">${L.map(x=>tkRad(x,inne)).join('')}</div></div></div>`}).join('');
+  return`<div class="undp tkg" data-nk="aig-${n}"><h6><button class="tkna${s==='tur'?' tkul':''}" data-do="tknavn" data-id="${n}" data-nk="ain-${n}" ${her?'aria-current="page"':''} ${s?`aria-label="${aiNavn(w)}. ${AIMERKE[s][0]}"`:''}><span class="el">${aiNavn(w)}</span>${s&&s!=='tur'?`<i class="tkp ${AIMERKE[s][2]}"></i>`:''}</button></h6><button class="undpil" data-do="tkfold" data-id="${n}" data-nk="aip-${n}" aria-expanded="${!inne}" aria-label="Sessions in ${aiNavn(w)}">${ic('chevron-right')}</button><div class="undl${inne?'':' undut'}"><div role="group" aria-label="${aiNavn(w)}">${L.map(x=>tkRad(x,inne)).join('')}</div></div></div>`}).join('');
 // Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
 function tkFold(id){
   const w=id==='?'?'':id,e=$('delmer');tkInne.has(w)?tkInne.delete(w):tkInne.add(w);try{localStorage.setItem('altmulig-aifoldet',JSON.stringify([...tkInne].slice(-60)))}catch{}
@@ -33,6 +33,7 @@ function tegnKolonner(){
   return k;
 }
 function tkRydd(){$('app').removeAttribute('data-smal');for(const e of['skinne','delnavn','delmer'])menySett($(e),'')}
-const TKDO={tkfold:tkFold,tkdel:k=>{const s=tkSider(k)[0][0];if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
+// Navnet åpner prosjektet. Er det alt åpent, folder navnet øktene inn og ut.
+const TKDO={tkfold:tkFold,tknavn:id=>page==='ai'&&!aiHer()&&aiFane==='aipro'&&aiValgt===id?tkFold(id):DO.veiprosjekt(id),tkdel:k=>{const s=tkSider(k)[0][0];if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
 // Menyen kunne lukkes før 0.98.0. Valget er borte, og det som var lagret, ryddes vekk.
 for(const k of['','-smal'])try{localStorage.removeItem('altmulig-skjulliste'+k)}catch{}

@@ -55,16 +55,20 @@ function alsBoks(r){
 }
 /* ---------- Listene under radene ---------- */
 // Først de øverste, så ALSOM om gangen, for noen tusen rader tar lang tid å tegne. Gir radene, knappen i overskriften og knappen under listen.
+// Er listen foldet ut, har den et søk øverst. Listen til venstre har også ett når den er lang (alsFelt).
+const alsOrd=q=>q.toLowerCase().split(/\s+/).filter(Boolean),alsNavnTreff=(t,q)=>{const l=t.toLowerCase();return alsOrd(q).every(w=>l.includes(w))},alsLQ=new Map;
+const alsFelt=(id,q,t,navn=t,data='')=>`<label class="sfl alsfs">${ic('search')}<input class="in" id="${esc(id)}" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t)}" aria-label="${esc(navn)}" value="${esc(q)}" ${data}></label>`;
 const ALSOM=200,alsKnapp=(k,n,t)=>`<button class="lnk" data-do="alsalle" data-id="${n} ${esc(k)}">${t}</button>`;
 function alsAlt(g,L,n){
-  const k=location.hash+'/'+g.id,N=L.length,v=alsVist.get(k)||0;if(N<=n+1)return[L,'',''];if(!v)return[L.slice(0,n),alsKnapp(k,ALSOM,`Show all ${nf(N)}`),''];
-  return[L.slice(0,v),alsKnapp(k,0,'Show fewer'),v<N?`<p class="alsfl">${alsKnapp(k,v+ALSOM,`Show ${nf(Math.min(ALSOM,N-v))} more`)}</p>`:''];
+  const k=location.hash+'/'+g.id,v=alsVist.get(k)||0,q=alsLQ.get(k)||'';let N=L.length;if(N<=n+1)return[L,'','',''];if(!v)return[L.slice(0,n),alsKnapp(k,ALSOM,`Show all ${nf(N)}`),'',''];
+  const felt=alsFelt('alsf-'+g.id,q,'Find in this list','Find in '+g.navn,`data-alsf="${esc(k)}"`);if(q.trim())L=L.filter(x=>alsNavnTreff([(x.n?vis(x.n):x.navn)||'',x.under||''].join(' '),q));N=L.length;
+  return[L.slice(0,v),alsKnapp(k,0,'Show fewer'),!N?'<p class="m alsfl">No matches</p>':v<N?`<p class="alsfl">${alsKnapp(k,v+ALSOM,`Show ${nf(Math.min(ALSOM,N-v))} more`)}</p>`:'',felt];
 }
 function alsLister(g){
   let H='',alle='',ned='';const rn=x=>`data-alsn="${esc(x.n?vis(x.n):x.navn||'')}"`,gaa=(x,i)=>x.gaa?`<a ${rn(x)} href="#${esc(x.gaa)}">${i}</a>`:`<div ${rn(x)}>${i}</div>`;
-  if(g.soyler?.length){const[L,a,n]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;ned=n;H+=`<div class="alsmu">${L.map(x=>`<div ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></div>`).join('')}</div>`}
-  if(g.bilder?.length){const[L,a,n]=alsAlt(g,g.bilder,5);alle=alle||a;ned=ned||n;H+=`<div class="alsar">${L.map(x=>gaa(x,`${x.bilde||''}<b class="el">${alsNavn(x)}</b><span class="m el">${[x.under?esc(x.under):'',esc(alsT(x.v,x.f))].filter(Boolean).join(', ')}</span>`)).join('')}</div>`}
-  if(g.liste?.length){const[L,a,n]=alsAlt(g,g.liste,10);alle=alle||a;ned=ned||n;H+=`<div class="alsli">${L.map((x,i)=>gaa(x,`<em class="m">${i+1}</em>${alsIko(x)}<span class="el"><b>${alsNavn(x)}</b>${x.under?`<span class="m">${esc(x.under)}</span>`:''}</span><b>${esc(alsT(x.v,x.f))}</b>`)).join('')}</div>`}
+  if(g.soyler?.length){const[L,a,n,f]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;ned=n;H+=f+`<div class="alsmu">${L.map(x=>`<div ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></div>`).join('')}</div>`}
+  if(g.bilder?.length){const[L,a,n,f]=alsAlt(g,g.bilder,5);alle=alle||a;ned=ned||n;H+=f+`<div class="alsar">${L.map(x=>gaa(x,`${x.bilde||''}<b class="el">${alsNavn(x)}</b><span class="m el">${[x.under?esc(x.under):'',esc(alsT(x.v,x.f))].filter(Boolean).join(', ')}</span>`)).join('')}</div>`}
+  if(g.liste?.length){const[L,a,n,f]=alsAlt(g,g.liste,10);alle=alle||a;ned=ned||n;H+=f+`<div class="alsli">${L.map(x=>gaa(x,`<em class="m">${g.liste.indexOf(x)+1}</em>${alsIko(x)}<span class="el"><b>${alsNavn(x)}</b>${x.under?`<span class="m">${esc(x.under)}</span>`:''}</span><b>${esc(alsT(x.v,x.f))}</b>`)).join('')}</div>`}
   return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
@@ -123,8 +127,17 @@ let alsRulle=['',0,0];
 function alsEtter(){
   const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;if(alsRulle[0]===h){n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2]}else{const e=n.querySelector('[aria-current=page],[aria-current=true]');alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
   const rad=document.querySelector('.sttfa'),her=rad?.querySelector('[aria-current]');if(her)rad.scrollLeft=Math.max(0,her.offsetLeft-rad.offsetLeft-60);
-  n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
+  alsFinn();n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
 }
+// Søket i listen til venstre skjuler radene som ikke passer. Det står til du går til et annet område.
+let alsFq='',alsFo='';
+function alsFinn(){
+  const n=document.querySelector('.alsv'),f=n&&$('alsfi');if(!f)return;const o=alsHer().o;if(alsFo!==o){alsFo=o;alsFq=f.value=''}
+  const q=alsFq.trim();let vis=true,treff=0;for(const e of n.children){if(e.matches('.alsfs,.alsing'))continue;if(!e.matches('.sttun'))vis=!q||e.matches('.alsj')&&alsNavnTreff(e.querySelector('.el').textContent,q);e.hidden=!vis;if(vis&&e.matches('.alsj'))treff++}
+  n.querySelector('.alsing').hidden=!q||treff>0;
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='alsfi'){alsFq=t.value;alsFinn();t.closest('.alsv').scrollTo(0,0)}else if(t.dataset?.alsf){alsLQ.set(t.dataset.alsf,t.value);draw()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.id!=='alsfi'&&!t.dataset?.alsf)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!t.value)return t.blur();t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))}else if(e.key==='Enter'&&t.id==='alsfi'&&alsFq.trim()){e.preventDefault();document.querySelector('.alsv .alsj:not([hidden])')?.click()}});
 // Helt nede er det den siste. Den du trykket på, er merket til du ruller selv, også når den ikke rekker opp til toppen.
 let alsFast=false;for(const t of['wheel','touchmove','pointerdown','keydown'])document.addEventListener(t,()=>{alsFast=false},{capture:true,passive:true});
 function alsRull(){
@@ -187,6 +200,6 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alst]');
 addEventListener('resize',()=>{if($('alssk'))alsTegnSok()});
 const ALSDO={
   alsfane:k=>{alsApen='';location.hash=alsAdr(k)},
-  alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;draw()},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):alsVist.delete(k);draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
+  alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;draw()},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):(alsVist.delete(k),alsLQ.delete(k));draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
   alsgr:g=>{const{o,v}=alsHer();if(v){location.hash=alsAdr(o);addEventListener('hashchange',()=>setTimeout(()=>ALSDO.alsgr(g)),{once:true});return}const s=document.querySelector(`[data-alsg="${CSS.escape(g)}"]`);if(!s)return;alsMerkGr(g);alsFast=true;s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 };

@@ -24,15 +24,15 @@ function tittVis(e,id,html,fast=false,side=false){
 // Den felles formen: ikonet til venstre, navnet og tallet på første linje, det lille under, så en tynn linje og merkene.
 const boksTopp=(ikon,navn,tall,under='')=>`<div class="bxh">${ikon}<b class="el">${navn}</b><strong>${tall}</strong>${under?`<span class="m">${under}</span>`:''}</div>`,boksMerker=L=>L.length?`<div class="bxm">${L.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'';
 // Teksten i data-tip får den samme formen i hele appen: overskriften og tallet øverst, en strek, og så radene med tallene rett under hverandre.
-// \t skiller navnet fra tallet, \n er ny linje, \u0001 foran et navn gir ikonet, og \u0002klasse| gir en fargeprikk. En linje uten tall er en merknad. Et spill eller program på en rad får alltid ikonet sitt.
+// \t skiller navnet fra tallet, \n er ny linje, \u0001 foran et navn gir ikonet, \u0002klasse| gir en fargeprikk, og \u0003type|farge| gir ikonet til typen, eller bare fargen. En linje uten tall er en merknad. Et spill eller program på en rad får alltid ikonet sitt.
 const TIPTALL=/^(under |over |about )?[−+]?[\d.,]+ ?(h|min|s|%|coins?|days?|sessions?|km|m|times?)?( \d+ (min|s))?$/i;
 function tipFyll(tip,tekst){
-  const L=tekst.replace(/(\d\d:\d\d)–(?=\d\d:\d\d)/g,'$1 to ').split('\n').map((r,nr)=>{const ik=r[0]==='\u0001',pr=r[0]==='\u0002',i=r.indexOf('|');const D=(ik?r.slice(1):pr?r.slice(i+1):r).split('\t');return{ik:ik||!pr&&nr>0&&D.length>1&&has(store.apps,D[0]),pr:pr?r.slice(1,i):'',D}});
+  const L=tekst.replace(/(\d\d:\d\d)–(?=\d\d:\d\d)/g,'$1 to ').split('\n').map((r,nr)=>{const ik=r[0]==='\u0001',pr=r[0]==='\u0002',ty=r[0]==='\u0003'?r.slice(1).split('|',2):null,i=ty?ty.join('|').length+1:r.indexOf('|');const D=(ik?r.slice(1):pr||ty?r.slice(i+1):r).split('\t');return{ty,ik:ik||!pr&&!ty&&nr>0&&D.length>1&&has(store.apps,D[0]),pr:pr?r.slice(1,i):'',D}});
   // Står tallet alene på linjen under overskriften, hører det til den.
   if(L[1]&&L[0].D.length===1&&L[1].D.length===1&&!L[1].ik&&!L[1].pr&&TIPTALL.test(L[1].D[0]))L[0].D.push(...L.splice(1,1)[0].D);
-  const rad=x=>x.ik||x.pr||x.D.length>1&&x.D[1]!=='';let foer='hode';tip.classList.toggle('en',L.length===1&&!rad(L[0]));
-  tip.replaceChildren(...L.map((x,i)=>{const d=document.createElement('div'),type=!i&&!x.ik&&!x.pr?'hode':rad(x)?'rad':'merk';d.className=(type==='hode'?'tph':type==='rad'?'ts':'tpn')+(x.pr?' tt':'')+(i&&type==='rad'&&foer!=='rad'||type==='merk'&&foer==='rad'?' tpd':'');foer=type;
-    if(x.ik)d.innerHTML=ico(x.D[0]);else if(x.pr)d.innerHTML=`<i class="${esc(x.pr)}"></i>`;d.append(...x.D.map(v=>{const e=document.createElement('span');e.textContent=v;return e}));return d}));
+  const rad=x=>x.ik||x.pr||x.ty||x.D.length>1&&x.D[1]!=='';let foer='hode';tip.classList.toggle('en',L.length===1&&!rad(L[0]));
+  tip.replaceChildren(...L.map((x,i)=>{const d=document.createElement('div'),type=!i&&!x.ik&&!x.pr?'hode':rad(x)?'rad':'merk';d.className=(type==='hode'?'tph':type==='rad'?'ts':'tpn')+(x.pr||x.ty&&!x.ty[0]?' tt':'')+(i&&type==='rad'&&foer!=='rad'||type==='merk'&&foer==='rad'?' tpd':'');foer=type;
+    if(x.ik)d.innerHTML=ico(x.D[0]);else if(x.ty)d.innerHTML=x.ty[0]?hvTypeIko(...x.ty):`<i style="--c:${esc(x.ty[1])}"></i>`;else if(x.pr)d.innerHTML=`<i class="${esc(x.pr)}"></i>`;d.append(...x.D.map(v=>{const e=document.createElement('span');e.textContent=v;return e}));return d}));
 }
 // Det det går an å peke på: [velgeren, ventetiden, innholdet]. Id er teksten som skiller dem fra hverandre.
 // En boks som bare sier hva et tydelig ikon gjør, vises ikke, verken vår egen eller den Windows lager av title. Navnet blir stående for skjermlesere.
