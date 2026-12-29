@@ -87,7 +87,7 @@ const kxLegg=s=>{if(s?.e.kx){kxVipp(s);s.tekst=null}};
 const kxLop=()=>{if(!kxAf&&!kxStopp()&&(kxN||kxO))kxAf=requestAnimationFrame(kxRunde)};
 // Obsidian går av seg selv når det er det store kortet, synes, og MAYA er vinduet du bruker.
 function kxLever(){
-  const e=[...document.querySelectorAll('.big .ksn:not(.snudd) canvas.kx')].find(e=>e.kx?.r==='Obsidian'&&(!$('kst').open||e.closest('#kst'))),r=e?.getBoundingClientRect(),ja=e&&!kxRolig.matches&&document.hasFocus()&&!kxStopp()&&r.bottom>0&&r.top<innerHeight;
+  const e=[...document.querySelectorAll('.big .ksn:not(.snudd) canvas.kx')].find(e=>e.kx?.r==='Obsidian'),r=e?.getBoundingClientRect(),ja=e&&!kxRolig.matches&&document.hasFocus()&&!kxStopp()&&r.bottom>0&&r.top<innerHeight;
   if(!ja){kxO=null;return}if(kxN?.e===e){kxN.o=true;return}if(kxO?.e!==e)kxO=kxNytt(e,true);kxLop();
 }
 function kxRunde(ms){
@@ -110,7 +110,7 @@ function kxPaa(e,m){
   kxN.hm=1;kxN.mal=m;kxN.ro=false;kxN.stille=0;if(!kxAf)kxN.sist=0;kxLop();
 }
 function kxAv(){if(!kxN||!kxN.hm)return;kxN.hm=0;kxN.mal=[...KXHVILE];kxN.ro=false;if(!kxAf)kxN.sist=0;kxLop()}
-document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const k=e.target.closest?.('.kort'),c=k?.querySelector(':scope>canvas.kx');if(!c||c.closest('.kfj')){if(kxN&&!kxN.fokus)kxAv();return}
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const k=e.target.closest?.('.kort'),c=k?.querySelector(':scope>canvas.kx');if(!c){if(kxN&&!kxN.fokus)kxAv();return}
   const r=(c.closest('.big')||c.closest('button')||k).getBoundingClientRect(),v=k.getBoundingClientRect(),b=c.closest('.big')?v:r,kl=q=>Math.max(-1,Math.min(1,q));kxPaa(c,[kl((e.clientX-b.left)/b.width*2-1),kl((e.clientY-b.top)/(b.width*1.42)*2-1)]);if(kxN)kxN.fokus=false},{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>kxAv());
 // Kortet med fokus får det samme lyset, midt på.

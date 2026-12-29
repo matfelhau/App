@@ -10,7 +10,8 @@ const prøv=new Function('store',`
  ${rad('steamtimer','const maaltTil=')}
  ${del('ko','function renskKo(')}
  ${rad('pass','const passer=')}
- ${rad('jakt','const jakten=')}
+ ${rad('jakt','const JMAKS=')}
+ ${rad('jakt','const jakter=')}
  ${rad('jakt','const jFri=')}
  ${rad('maaned','function renskMnd(')}
  ${rad('trenger','function renskNxt(')}

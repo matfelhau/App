@@ -23,13 +23,8 @@ function serieBytt(s,y,L,g,n){
 }
 const kv0=y=>y==='alle'?'':y+':';
 function serieValg(Y=serieAar()){const år=iAar(),v=valgtSerie(Y);if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
-// Et år: kortene med det som mangler til neste nivå, og kortets vei i det året. Et år som er over, åpnes i velgeren øverst, og sammenlignes med i år derfra.
-function serieside(y){
-  const nå=iAar(),A=kortSynlig(serieKort(y)),K=A.filter(x=>rang(x.m)!==TOM),B=A.find(x=>x.n===valgt)||K[0]||A[0],før=y===nå&&serieAar().find(a=>a<nå),låst=y<nå;
-  const under=låst?'Locked':'';
-  const nytt=før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:'';
-  return nytt+(A.length?kortvei(A,[],B,y,under):`<section>${hdr('Series '+y,under)}${tomSide('layers',`No ${y===nå?'':y+' '}cards yet`,låst?'No games were tracked that year.':'Play a game for 10 hours to get its card.')}${kortSkjulte(y)}</section>`);
-}
+// De første dagene i januar: fjorårets kort er låst.
+const serieNytt=y=>{const før=y===iAar()&&serieAar().find(a=>a<y);return før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:''};
 // Samme dato i begge årene, så januar ikke måles mot et helt år.
 function sammenlign(a){
   const b=iAar(),til=key(Date.now()).slice(5),sum=y=>{const T=new Map;for(const k in store.days)if(k.startsWith(y+'-')&&k.slice(5)<=til)for(const n in store.days[k].a)if(catOf(n)==='Spill')T.set(n,(T.get(n)||0)+store.days[k].a[n]);return T},A=sum(a),C=sum(b),N=[...new Set([...A.keys(),...C.keys()])].filter(n=>(A.get(n)||0)>=1||(C.get(n)||0)>=1).sort((x,y)=>(C.get(y)||0)-(C.get(x)||0)||(A.get(y)||0)-(A.get(x)||0)),d=m=>m>=1?dur(m):'–';

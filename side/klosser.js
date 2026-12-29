@@ -38,8 +38,8 @@ const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<1440?dur(m)+' ago'
 const near=k=>k<=0?'Today':k===1?'Yesterday':fmt(dayAt(k),dayAt(k).getFullYear()===new Date().getFullYear()?SH:{...SH,year:'numeric'}),nearT=t=>near(-until(key(t)));
 const playing=()=>cur&&catOf(cur.n)==='Spill'&&!nettSp(cur.n)?cur:null;
 const nowMin=()=>{const o=store.sess.findLast(x=>x.s<=Date.now()&&x.n===cur.n);return!demo&&o&&Date.now()-o.e<GAP?o.m:(Date.now()-cur.s)/6e4};
-const night=()=>[...new Set(store.links.map(l=>l.g))].find(g=>/spill|game/i.test(g));
-const nightBtn=()=>{const q=night();return q?`<span class="ikr">${store.links.filter(l=>l.g===q).slice(0,4).map(l=>`<button data-do="open" data-id="${l.id}" aria-label="Open ${esc(l.n)}" title="Open ${esc(l.n)}">${lenkeIko(l)}</button>`).join('')}</span><button class="bt bk" data-do="group" data-id="${esc(q)}">${ic('play')}Start ${esc(vis(q).toLowerCase())}</button>`:''};
+// Settet du spiller med: det som har et spill, eller heter noe med spill.
+const night=()=>grpNavn().find(g=>settSpill(g)||/spill|gam(e|ing)/i.test(g));
 const pcMaalere=()=>pcLinje('Processor',perf.c+'%',1,perf.c)+(perf.g===null?line('Graphics card','–',0):pcLinje('Graphics card',perf.g+'%',2,perf.g))+pcLinje('Memory',perf.r+'%',3,perf.r);
 const pcNow=()=>{const D=info?.disks?.[0];return hdr('Your PC now',perf&&pcTid()?pcTid():info?`On for ${info.up<48?fl(info.up,'hour'):fl(Math.round(info.up/24),'day')}`:'',perf?'<button class="bt" data-do="pcmore">See more</button>':'')+(perf?pcMaalere()+(D?diskLinje(...D):''):empty(child?'Waiting for the first numbers from Windows …':'Shown when tracking is on.'))};
 const NOSES='Games from Steam, Epic, Xbox and Riot show up here by themselves.';
