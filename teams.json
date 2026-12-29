@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T18:11:52Z",
+ "updated": "2026-12-29T18:16:21Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.165.0 on Windows",
-   "updated": "2026-12-29T17:49:55Z",
-   "next": "Game Market",
+   "status": "idle",
+   "doing": "Approved 0.165.0",
+   "updated": "2026-12-29T18:16:20Z",
    "version": "0.165.0",
    "log": [
+    [
+     "working",
+     "Testing 0.165.0 on Windows",
+     "2026-12-29T17:49:55Z"
+    ],
     [
      "idle",
      "Approved 0.164.0",
@@ -174,11 +178,6 @@
      "idle",
      "Approved 0.160.0",
      "2026-12-29T16:04:57Z"
-    ],
-    [
-     "working",
-     "Testing 0.160.0",
-     "2026-12-29T15:45:07Z"
     ]
    ]
   },
