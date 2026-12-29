@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:31:03Z",
+ "updated": "2026-12-29T15:33:32Z",
  "teams": [
   {
    "id": "development",
@@ -184,10 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Six pages of sketches are ready and wait for answers",
-   "updated": "2026-12-29T11:55:47Z",
+   "status": "working",
+   "doing": "Handing the chosen designs to the teams that build them",
+   "updated": "2026-12-29T15:33:31Z",
    "log": [
+    [
+     "waiting",
+     "Six pages of sketches are ready and wait for answers",
+     "2026-12-29T11:55:47Z"
+    ],
     [
      "working",
      "Drawing the best ideas from Codex, and Daily run",
@@ -232,11 +237,6 @@
      "waiting",
      "Menu with arrows was chosen, two other sketches await an answer",
      "2026-12-28T23:53:29Z"
-    ],
-    [
-     "waiting",
-     "Clickable menu sketches are ready for an answer",
-     "2026-12-28T23:25:58Z"
     ]
    ]
   },
