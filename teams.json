@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:15:35Z",
+ "updated": "2026-12-29T00:15:40Z",
  "teams": [
   {
    "id": "development",
@@ -721,11 +721,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Fixing where Scheduled opens on the AI page",
-   "updated": "2026-12-28T23:51:41Z",
-   "next": "Back to testing",
+   "status": "waiting",
+   "doing": "Animations and calmer AI header are ready for the next version",
+   "updated": "2026-12-29T00:15:34Z",
    "log": [
+    [
+     "working",
+     "Fixing where Scheduled opens on the AI page",
+     "2026-12-28T23:51:41Z"
+    ],
     [
      "working",
      "Last test round for the calmer AI page header",
