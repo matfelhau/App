@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T04:51:38Z",
+ "updated": "2026-12-29T04:56:26Z",
  "teams": [
   {
    "id": "development",
@@ -424,11 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making League easier to understand",
-   "updated": "2026-12-29T04:51:35Z",
-   "next": "A background for Torn",
+   "status": "waiting",
+   "doing": "League fixes and Coming up pictures are with Test",
+   "updated": "2026-12-29T04:56:25Z",
    "log": [
+    [
+     "working",
+     "Making League easier to understand",
+     "2026-12-29T04:51:35Z"
+    ],
     [
      "waiting",
      "Fable's date and a Stats button in Library are out in 0.145.0",
@@ -473,11 +477,6 @@
      "waiting",
      "Artist pictures and selecting several songs are waiting for testing",
      "2026-12-28T23:21:35Z"
-    ],
-    [
-     "waiting",
-     "Star Rail stats on the game page are drawn, waiting for the real numbers",
-     "2026-12-28T22:26:47Z"
     ]
    ]
   },
