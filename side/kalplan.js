@@ -3,7 +3,7 @@
 const DAGMAKS=6;let kalPlan=false,kalTatt='',kalSok=null,kalFlytt='';
 function renskSpilldag(s){
   if(s.kalvanlig!==undefined&&s.kalvanlig!==true)s.kalvanlig=undefined;if(s.spilldag===undefined)return;const o=s.spilldag,eldst=key(dayAt(400));
-  s.spilldag=o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,L])=>/^\d{4}-\d\d-\d\d$/.test(k)&&k>=eldst&&Array.isArray(L)).map(([k,L])=>[k,[...new Set(L.filter(n=>typeof n==='string'&&n&&n.length<=160))].slice(0,DAGMAKS)]).filter(([,L])=>L.length)):{};
+  s.spilldag=o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,L])=>/^\d{4}-\d\d-\d\d$/.test(k)&&k>=eldst&&Array.isArray(L)).map(([k,L])=>[k,[...new Set(L.filter(n=>typeof n==='string'&&n&&n.length<=200))].slice(0,DAGMAKS)]).filter(([,L])=>L.length)):{};
 }
 // Skjulte spill beholder dagen sin, men vises ikke.
 const kalSkjult=()=>{const S=skjulteNavn(),B=S.size&&bibliotek();return n=>!!B&&navnene(medNavn(n,B)).some(k=>S.has(k))},planSynlig=(k,skjult=kalSkjult())=>planPaa(k).filter(n=>!skjult(n)),planPaa=k=>store.spilldag?.[k]||[],planEr=(k,x)=>planPaa(k).find(n=>navnene(x).includes(likt(n)));
