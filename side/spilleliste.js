@@ -94,10 +94,12 @@ document.addEventListener('paste',e=>{
 /* ---------- Avspillingen ---------- */
 const lstDen=s=>s.t||'the song';
 const LSTORD={trykk:s=>`Spotify opened ${lstDen(s)}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t||'The song'} was not found on Spotify.`,nett:s=>`Couldn’t check ${lstDen(s)} right now. Try again in a moment.`,spill:()=>'Songs can’t be started while a game is in front.'};
+// Tar det tid før sangen er i gang, står det hva MAYA venter på til den spiller, så det aldri ser ut som om trykket ikke ble tatt imot.
+let lstVK='',lstVT=0;function lstVenter(s){const k=['finner','aapnet'].includes(s.s)?[s.id,s.i,s.t].join('\n'):'';if(k!==lstVK){lstVK=k;lstVT=Date.now()+4e3}if(!k||Date.now()<lstVT)return;lstVT=Date.now()+4500;say(s.s==='finner'?`Still looking for ${lstDen(s)} on Spotify…`:`Waiting for Spotify to start ${lstDen(s)}…`)}
 async function lstSjekk(){
   clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
   if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${lstDen(s)} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))say('');
-  if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);if(s.nett&&s.nett!==før.nett)say(`Couldn’t check ${fl(s.nett,'song')} right now. The rest plays on.`);
+  lstVenter(s);if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);if(s.nett&&s.nett!==før.nett)say(`Couldn’t check ${fl(s.nett,'song')} right now. The rest plays on.`);
   if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
 }
 const lstGaar=()=>['finner','aapnet'].includes(LSTS.s)||LSTS.s==='spiller'&&(LSTS.paa??LSTS.n>1);
