@@ -4,7 +4,7 @@ const les=f=>fs.readFileSync(__dirname+'/'+f+'.js','utf8');
 const rad=(f,k)=>les(f).split('\n').find(l=>l.startsWith('const '+k+'='));
 const f=les('reddlogg-test'),kode=f.slice(0,f.indexOf('const dag=')).replace('const helMus=',[
   "const key=t=>new Date(t).toISOString().slice(0,10),from=d=>new Date(d+'T12:00:00Z');",
-  rad('penger','pzNy'),rad('programlogg','plOk'),rad('skjermkort','stmOkNaa'),'const helMus='
+  rad('penger','pzNy'),rad('programlogg','plOk'),rad('skjermkort','stmOkNaa'),rad('ytlogg','YTBOLK'),rad('ytlogg','ytOk'),'const helMus='
 ].join('\n').replaceAll('\\','\\\\'));
 const lag=new Function('require','__dirname',kode+';return lag')(require,__dirname);
 const k='2026-12-28',ny=()=>({days:{[k]:{a:{},h:Array(24).fill(0),hs:{0:4,1:2}}},lytt:[['A','B'],['A','B',1,'','TIDAL']],installert:[['A','2026-12-21','2026-12-24'],['B','']],gpue:[[100,2,200,3,'D',575],[300,4,400,5,'D',575]]});
@@ -24,6 +24,9 @@ async function test(){
   const x=ny();delete x.installert;delete x.gpue;delete x.days[k].hs;const før=structuredClone(x);await rett(x,ny(),false);a.deepEqual(x,før);
   const y=ny();y.days[k].hs={0:null};y.installert=[['C',null]];y.gpue=[[900,null]];
   await rett(y);a.deepEqual(y.days[k].hs,{0:4});a.ok(!y.gpue&&!y.installert);
+  // Belastningen gjennom dagen: en skadd bolk hentes fra kopien, resten står
+  const K2=ny();K2.days[k].yt={120:[20,14,46,50],121:[20,15,-1,51]};const z=structuredClone(K2);z.days[k].yt={120:[20,140,46,50],121:[20,15,-1,51],122:[3,9,8,7],999:[1,1,1,1]};await rett(z,K2);
+  a.deepEqual(z.days[k].yt,{120:[20,14,46,50],121:[20,15,-1,51],122:[3,9,8,7]});const u=structuredClone(K2);delete u.days[k].yt;await rett(u,K2,false);a.equal(u.days[k].yt,undefined);
   console.log('OK: skadde felt, flytting, tvetydige treff, nyere rader og sletting');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

@@ -92,7 +92,7 @@ function loggRydd(nå=Date.now()){
 function loggMaal(m){
   if(!loaded||demo)return;if(pauset){loggSist=0;return}
   hverFor(()=>pxMaal(m),()=>{if(m.k==='w')stmMaal(m)},()=>{
-    if(m.k==='f')hverFor(()=>stmSkriv(),()=>laTungt(m),()=>laValg(),()=>laDaglig(),()=>loggApne(VINDU),()=>loggTungt(perf),()=>loggKoen(),()=>loggRydd(),()=>{if(!playing())loggPris()});
+    if(m.k==='f')hverFor(()=>stmSkriv(),()=>laTungt(m),()=>laValg(),()=>laDaglig(),()=>loggApne(VINDU),()=>loggTungt(perf),()=>ytLogg(perf),()=>loggKoen(),()=>loggRydd(),()=>{if(!playing())loggPris()});
     else if(m.k==='b'&&BIB.length)loggVekst(BIB);else if(m.k==='x')plMaal(m.i);else if(m.k==='a')hverFor(()=>loggAi(),()=>aiSjekk())});
 }
 const loggMus=(d,meter)=>loggPluss(d.mt||={},new Date().getHours(),meter);
@@ -110,7 +110,7 @@ function loggFlytt(s,g,n){
 }
 const loggSlett=(s,uten,N)=>{if(s.aistopp&&(N.includes('Claude')||N.includes('ChatGPT'))){s.aistopp=undefined;s.varsler=(s.varsler||[]).filter(v=>v.id!=='ai')}musSlett(s,N);tpSlett(s,N);adSlett(s,uten,N);laSlett(s,N);plSlett(s,N);stmSlett(s,N);const L=new Set(N.map(likt));for(const k in s.vekst||{})if(L.has(likt(s.vekst[k][0])))delete s.vekst[k];if(Array.isArray(s.koaar))s.koaar=s.koaar.filter(r=>!L.has(likt(r[0])));for(const d of Object.values(s.days||{}))if(d){for(const f of['o','v','l','f','aap','fs','mic','cam'])uten(d[f]);for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))for(const id in d.ak||{})if(d.ak[id][0]===a){delete d.ak[id];delete d.akt?.[id]}}for(const[n,a]of[['Claude','c'],['ChatGPT','x']])if(N.includes(n))aiForSlett(s,a);for(const x of s.sess||[])if(x?.ap)uten(x.ap);for(const P of Object.values(s.pris||{}))uten(P)};
 function renskLogg(s){
-  aiForRens(s);laRens(s);plRens(s);stmRens(s);pxRens(s);pbRens(s);adRens(s);
+  aiForRens(s);laRens(s);plRens(s);stmRens(s);pxRens(s);pbRens(s);adRens(s);ytRens(s);
   const tall=(o,ok=v=>Number.isFinite(v)&&v>=0)=>{for(const k in o)if(!ok(o[k]))delete o[k]},dato=dekDato;
   for(const d of Object.values(s.days)){if(!loggObj(d))continue;for(const f of['o','v','l','mt','f','aap','ak','akt'])if(d[f]!==undefined&&!loggObj(d[f]))delete d[f];if(d.o)for(const n in d.o)loggObj(d.o[n])?tall(d.o[n]):delete d.o[n];tall(d.v||{});tall(d.mt||{});tall(d.l||{},L=>Array.isArray(L)&&L.length===7&&L.every(Number.isFinite));tall(d.f||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.aap||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(v=>Number.isFinite(v)&&v>=0));tall(d.akt||{},L=>Array.isArray(L)&&L.length>1&&L.length%2===0&&L.every(Number.isFinite));tall(d.ak||{},L=>Array.isArray(L)&&L.length===4&&/^[cx]$/.test(L[0])&&typeof L[1]==='string'&&L[2]>0&&L[3]>0)}
   for(const x of s.sess||[])if(x?.ap!==undefined)loggObj(x.ap)?tall(x.ap):delete x.ap;

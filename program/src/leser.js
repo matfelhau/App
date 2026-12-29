@@ -17,13 +17,13 @@ module.exports=async({ort,kode,verk,si})=>{
     return{felt:o.felt,v:s.v,tak:s.tak,ok,...(s.res===undefined?{}:{res:s.res}),...(s.poeng===undefined?{}:{poeng:s.poeng,avPoeng:s.avPoeng}),...(s.igjenMin===undefined?{}:{igjenMin:s.igjenMin}),...(s.hentet?{hentet:1}:{}),...(s.ferdig?{ferdig:s.ferdig}:{})}}
   const maal=(ff,fil)=>new Promise((r,j)=>{let t='';const c=spawn(ff,['-hide_banner','-i',fil],{windowsHide:true,stdio:['ignore','ignore','pipe']});c.stderr.on('data',b=>t+=b);c.on('error',j);c.on('close',()=>{const m=/Video:.*?\b(\d{3,5})x(\d{3,5})\b/.exec(t);m?r([+m[1],+m[2]]):j(Error('BILDE'))})});
   async function opptak({ff,fil,spill,fra=0}){
-    const S=O.finnSpill(spill),[w,h]=await maal(ff,fil),H=Math.min(h,Math.ceil(Math.max(...S.les.map(o=>o.utsnitt[1]+o.utsnitt[3]))*Math.min(w/1920,h/1080)/2)*2),n=w*H*4,tider=[];let hale='',feil='';
+    const S=O.finnSpill(spill),les=S.les.filter(o=>!o.fra),[w,h]=await maal(ff,fil),H=Math.min(h,Math.ceil(Math.max(...les.map(o=>o.utsnitt[1]+o.utsnitt[3]))*Math.min(w/1920,h/1080)/2)*2),n=w*H*4,tider=[];let hale='',feil='';
     const c=spawn(ff,['-hide_banner','-v','info','-nostats','-threads','2','-discard:v','nokey',...(fra?['-ss',String(fra)]:[]),'-copyts','-i',fil,'-map','0:v:0','-an','-vf',`crop=${w}:${H}:0:0,showinfo=checksum=0,format=bgra`,'-fps_mode','passthrough','-f','rawvideo','-'],{windowsHide:true,stdio:['ignore','pipe','pipe']});
     try{require('os').setPriority(c.pid,19)}catch{}
     c.stderr.on('data',b=>{hale+=b;const L=hale.split(/[\r\n]+/);hale=L.pop();for(const l of L){const m=/pts_time:\s*(-?[\d.]+)/.exec(l);if(m)tider.push(+m[1]);else if(/error|invalid/i.test(l))feil=l.slice(0,200)}});
     const slutt=new Promise((r,j)=>{c.on('error',j);c.on('close',k=>r(k))}),M=new Map;let buf=Buffer.allocUnsafe(n),har=0,nr=0,sagt=Date.now(),R=[];slutt.catch(()=>{});
     const bilde=async(d,t)=>{const B={w,h:H,d},sett=new Map;
-      for(const o of S.les){if(o.ved&&!M.get(S.les.find(x=>x.felt===o.ved[0]))?.linjer?.some(l=>o.ved[1].test(l.t)))continue;const m=M.get(o)||{},nå=ruter(B,o.ro?O.ro(o,w,h):O.plass(o,w,h).map((x,i)=>i===3?Math.min(x,H):x)),fraSist=ulike(nå,m.forrige),likSist=ulike(nå,m.forrige,5)===0?m.sistT:undefined;m.forrige=nå;m.sistT=t;M.set(o,m);
+      for(const o of les){if(o.ved&&!M.get(S.les.find(x=>x.felt===o.ved[0]))?.linjer?.some(l=>o.ved[1].test(l.t)))continue;const m=M.get(o)||{},nå=ruter(B,o.ro?O.ro(o,w,h):O.plass(o,w,h).map((x,i)=>i===3?Math.min(x,H):x)),fraSist=ulike(nå,m.forrige),likSist=ulike(nå,m.forrige,5)===0?m.sistT:undefined;m.forrige=nå;m.sistT=t;M.set(o,m);
         if(m.lest&&ulike(nå,m.lest,5)===0){if(m.svar)R.push({...m.svar,t});continue}
         // Hele sider leses bare når de står stille. Da hoppes det over når du spiller. Er siden helt lik den i forrige bilde, sto svaret der også. Noen leses bare når teksten i utsnittet til et annet tall viser at det er riktig side (ved).
         if(o.stille&&fraSist>.03)continue;m.lest=nå;m.svar=await lesFelt(o,B,h,m,sett);if(m.svar){if(o.stille&&likSist!==undefined)R.push({...m.svar,t:likSist});R.push({...m.svar,t})}}};

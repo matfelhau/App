@@ -18,13 +18,18 @@ const BTOM=new Set;
 function steamBildet(k,id,slag=''){return bilde(k,async()=>{
   const senere=()=>{BTOM.add(k);setTimeout(()=>{BIL.delete(k);BTOM.delete(k)},18e5);return''};
   try{const u=await desk.fs.readFile(`steambilde:${id}${slag}`);if(u)return u;if(!/^\d{1,10}$/.test(id))return senere();if(playing()){setTimeout(()=>BIL.delete(k),6e4);return''}return await desk.fs.readFile(`varebilde:${id}${slag}`)||senere()}catch{return senere()}})}
+// Et spill i nettleseren har en tegning vi har laget selv (side/nettbilder), aldri noe fra spillet. Ditt eget bilde går foran, og mens det hentes, vises ikke tegningen.
+function nettBilde(x,eget=egetBilde(x),form='l'){
+  if(x.sa||!nettSp(x.n)||!has(NETTBILDER,nettNavn(x.n)))return;const u=NETTBILDER[nettNavn(x.n)][form];return eget&&BVENT.has('eget:'+eget)?null:bilde(`nett:${nettNavn(x.n)}/${form}`,async()=>u);
+}
 function spillBilde(x){
   if(!own||skjultX(x))return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
+  const nb=nettBilde(x,e);if(nb!==undefined)return nb;
   if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||epicBilde(x)||bhSkjerm(x)||appBilde(x);
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
-function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&bildeSteam(x);return s&&steamBildet(`steam:${s.id}/scene`,s.id,'/scene')||own&&!x.sa&&!egetBilde(x)&&!bildeSteam(x)&&!hoyoBilde(x)&&!epicBilde(x)&&bhSkjerm(x,true)||spillBilde(x)}
+function stortBilde(x){const s=own&&!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&!valgtFor(store.bildeform,x)?.l&&bildeSteam(x);return s&&steamBildet(`steam:${s.id}/scene`,s.id,'/scene')||own&&!x.sa&&!nettSp(x.n)&&!egetBilde(x)&&!bildeSteam(x)&&!hoyoBilde(x)&&!epicBilde(x)&&bhSkjerm(x,true)||spillBilde(x)}
 // Fargen hentes fra ikonet, og gjøres så mørk at hvit tekst alltid kan leses.
 const TON=new Map;
 function spillTone(x){
