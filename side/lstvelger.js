@@ -32,7 +32,7 @@ function lstVelger(l){
     else{m.s='';const sett=new Set;m.L=R.filter(x=>Array.isArray(x)&&x[0]&&x[1]).map(([t,a,al])=>{const s={t:String(t),a:String(a),al:String(al||''),c:0};s.k=nk(s);if(I.has(s.k))return I.get(s.k);I.set(s.k,s);return s}).filter(s=>!sett.has(s.k)&&sett.add(s.k))}tegnMer();
   }
   const tegnMer=()=>{const fok=!!document.activeElement?.closest?.('[data-lvm]');L.querySelector('.ljx,.ljm')?.remove();if(n>=T.length)L.insertAdjacentHTML('beforeend',merHtml());settAlbum();if(fok)(L.querySelector('.ljx .ljr:not(:disabled),[data-lvm]')||$('lstq')).focus()};
-  const hoyre=()=>{const N=[...V].map(k=>I.get(k)),ny={...l,s:[...l.s,...N.map(lstRad)]},x=(q,k='')=>`<div class="ljs">${omsl(q[1],q[2]||q[0])}<span><b class="el">${esc(q[0])}</b><small class="el">${esc(q[1])}</small></span>${k}</div>`;
+  const hoyre=()=>{const N=[...V].map(k=>I.get(k)),ny={...l,s:[...l.s,...N.map(lstRad)]},x=(q,k='')=>`<div class="ljs">${omsl(q[1],q[2]||q[0])}<span><b class="el">${esc(q[0]||'Song from Spotify')}</b><small class="el">${esc(q[1])}</small></span>${k}</div>`;
     $('lvh').innerHTML=`<header>${lstBilde(ny)}<div><b class="el">${esc(l.n)}</b><span>${lstUnder(ny)}</span></div></header><div>${N.length?`<h3>Adding ${N.length}</h3>${N.map(s=>x([s.t,s.a,s.al],`<button type="button" class="kn" data-lvx="${esc(s.k)}" aria-label="Don’t add ${esc(s.t)}">${ic('x')}</button>`)).join('')}`:''}${l.s.length?`<h3>Already there</h3><div class="ljg">${l.s.slice(0,100).map(q=>x(q)).join('')}</div>`:''}</div>`;
     const k=F.querySelector('.end .bk');k.disabled=!V.size;k.textContent=V.size?`Add ${fl(V.size,'song')}`:'Add songs';settAlbum()};
   const finnRad=k=>[...L.querySelectorAll('.ljr')].find(b=>b.dataset.i===k),velg=()=>{const t=q().toLowerCase();T=({mest:A,sist:SIST,alb:ALB,art:ART})[vis].filter(s=>!t||[s.t,s.a,s.al].some(x=>String(x||'').toLowerCase().includes(t)))};
@@ -50,6 +50,8 @@ function lstVelger(l){
     const r=GR.get(k);if(!r)return;const ta=()=>{for(const s of spor(r)){if(!I.has(s.k))I.set(s.k,s);V.add(s.k)}merk()};if(alle(r)){for(const s of spor(r))V.delete(s.k);return merk()}ta();
     const ak=r.a&&albKey(r.a,r.n);if(!ak||ALBUM.get(ak)?.T||!own||demo||playing()||!artId(sjNokkel(r.a)))return;try{const x=await albLes(r.a,r.n,true);if(!x?.T)await albLes(r.a,r.n)}catch{return}if(F.isConnected&&GR.get(k)&&r.L.some(s=>V.has(s.k)))ta();
   }
+  // Sanger limt inn fra Spotify legges rett i listen, sammen med det du alt har valgt.
+  lstVindu=I2=>{D.close();lstLim(l,I2,[...V].map(k=>lstRad(I.get(k))))};
   L.onclick=e=>{const m=e.target.closest('[data-lvm]'),g=e.target.closest('[data-lvg]'),b=e.target.closest('.ljr');if(m)finn();else if(g)gruppe(g.dataset.lvg);else if(b&&!b.disabled)bytt(b.dataset.i)};$('lvh').onclick=e=>{const b=e.target.closest('[data-lvx]');if(b){bytt(b.dataset.lvx);$('lstq').focus()}};
   L.onscroll=()=>{if(n<T.length&&L.scrollTop+L.clientHeight>L.scrollHeight-600){L.insertAdjacentHTML('beforeend',T.slice(n,n+80).map((s,i)=>rad(s,n+i)).join(''));n+=80;if(n>=T.length)L.insertAdjacentHTML('beforeend',merHtml());settAlbum()}};
   F.querySelector('.ljf').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){vis=b.dataset.lv;tegn()}};$('lstq').oninput=tegn;
