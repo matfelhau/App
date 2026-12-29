@@ -80,7 +80,7 @@ function snValgbare(q){
 }
 let snVR=[];
 function linkForm(q=''){
-  $('dlg').innerHTML=`<div class="f snvl"><h2>Add to Shortcuts</h2><input class="in" id="lu" type="search" autocomplete="off" spellcheck="false" placeholder="Search, or type a web address or folder" aria-label="Search, or type a web address or folder" value="${esc(q)}"><div class="snvr" id="lur"></div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;
+  $('dlg').innerHTML=`<div class="f snvl"><h2>Add to Shortcuts</h2><input class="in" id="lu" autocomplete="off" spellcheck="false" placeholder="Search, or type a web address or folder" aria-label="Search, or type a web address or folder" value="${esc(q)}"><div class="snvr" id="lur"></div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;
   const vis=()=>{const q=$('lu').value.trim();snVR=snValgbare(q);$('lur').innerHTML=snVR.map(([b,n,s,u],i)=>{const p=festetSom(u,n);return`<button data-do="snfest" data-id="${i}" aria-pressed="${!!p}">${b()}<b class="el">${esc(n)}</b><small>${s}</small><i>${ic(p?'check':'plus')}</i></button>`}).join('')||'<p class="m">No matches. You can also type a web address, or a folder like C:\\Games.</p>'};
   vis();$('lu').oninput=()=>{vis();$('lur').scrollTop=0};$('lu').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const b=$('lur').querySelector('button');if(b?.getAttribute('aria-pressed')==='false')b.click()};if(!$('dlg').open)$('dlg').showModal();$('lu').focus();
 }
