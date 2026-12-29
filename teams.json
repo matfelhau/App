@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:07:33Z",
+ "updated": "2026-12-29T22:17:03Z",
  "teams": [
   {
    "id": "development",
@@ -426,10 +426,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Going over the newest pages for common faults",
-   "updated": "2026-12-29T22:02:51Z",
+   "status": "waiting",
+   "doing": "Fixed small bugs on Events, Wishlist and Artists, waiting for testing",
+   "updated": "2026-12-29T22:17:02Z",
    "log": [
+    [
+     "working",
+     "Going over the newest pages for common faults",
+     "2026-12-29T22:02:51Z"
+    ],
     [
      "waiting",
      "Tested the new Settings and sent the findings on",
@@ -474,11 +479,6 @@
      "waiting",
      "Torn background waits for your choice, Best of seven is with Test",
      "2026-12-29T11:16:00Z"
-    ],
-    [
-     "waiting",
-     "League fixes and Coming up pictures are out in 0.152.0",
-     "2026-12-29T07:51:13Z"
     ]
    ]
   },
