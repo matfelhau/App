@@ -48,10 +48,10 @@ module.exports=d=>{
     const q=x=>`"${x.replace(/[\\"]/g,'\\$&')}"`,r=await mb('recording?query='+encodeURIComponent(`recording:${q(naken(s.t))} AND artist:${q(s.a)}`)+'&limit=50&fmt=json'),V=velg((r?.recordings||[]).filter(x=>!langt(s,x?.length)).map(x=>({recording_mbid:x.id,recording_name:x.title,artist_credit_name:(x['artist-credit']||[]).map(c=>(c.name||'')+(c.joinphrase||'')).join(''),release_name:x.releases?.[0]?.title||''})),4);
     for(const x of V){const J=idene(await spor('/spotify-id-from-mbid/json?'+new URLSearchParams({recording_mbid:x.recording_mbid})));if(J.length)return J}return prøv(V);
   }
-  async function slaaOpp(s,nr,trykk){
+  async function slaaOpp(s,nr,trykk){ // trykk er false, eller en funksjon som sier om det fortsatt er denne sangen du venter på
     if(nr!==runde)return [];
-    const før=kjent(s,trykk);if(før)return før;let I=[];
-    const BORTE=Error('BORTE'),her=()=>{if(nr!==runde)throw BORTE;if(d.spiller())throw Error('SPILL')},spor=async vei=>{her();const v=neste-Date.now();neste=Math.max(Date.now(),neste)+T.takt;if(v>0)await new Promise(r=>setTimeout(r,v));her();const x=await nettJson('labs.api.listenbrainz.org',vei,d.ADRESSE);if(nr!==runde)throw BORTE;return x};
+    const før=kjent(s,!!trykk);if(før)return før;let I=[];
+    const BORTE=Error('BORTE'),her=()=>{if(nr!==runde||trykk&&!trykk())throw BORTE;if(d.spiller())throw Error('SPILL')},spor=async vei=>{her();const v=neste-Date.now();neste=Math.max(Date.now(),neste)+T.takt;if(v>0)await new Promise(r=>setTimeout(r,v));her();const x=await nettJson('labs.api.listenbrainz.org',vei,d.ADRESSE);if(nr!==runde)throw BORTE;return x};
     try{for(const[a,r,t]of former(s)){
       const x=await spor('/spotify-id-from-metadata/json?'+new URLSearchParams({artist_name:a,release_name:r,track_name:t}));
       if(!Array.isArray(x))throw Error('NETT: svar');I=idene(x);if(I.length)break;
@@ -59,8 +59,8 @@ module.exports=d=>{
     if(!I.length){I=await hosMusicBrainz(s,spor,async v=>{her();const r=await mb(v);if(nr!==runde)throw BORTE;return r});if(nr!==runde)return []}}catch(e){if(e===BORTE)return [];if(d.spiller())throw Error('SPILL');throw e}
     const g=husk()[nokkel(s)];if(g?.eg)return g.i;Husk[nokkel(s)]={i:I,d:Date.now(),m:GRUNDIG,...(I.length?{}:{n:Math.min(9,(g?.m===GRUNDIG&&g.n||0)+1)})};lagre();return I;
   }
-  // Ett oppslag om gangen, også når mange sanger spørres om samtidig. Et trykk har sin egen kø, så det aldri venter på dem som slås opp på forhånd.
-  let køT=Promise.resolve();const finn=(s,trykk=false)=>{const nr=runde,p=(trykk?køT:kø).then(()=>slaaOpp(s,nr,trykk));if(trykk)køT=p.catch(()=>{});else kø=p.catch(()=>{});return p};
+  // Ett oppslag om gangen, også når mange sanger spørres om samtidig. Et trykk går utenom køen, så det aldri venter på dem som slås opp på forhånd, eller på en sang du trykket på før og har gått fra.
+  const finn=(s,trykk=false)=>{const nr=runde;if(trykk)return slaaOpp(s,nr,trykk);const p=kø.then(()=>slaaOpp(s,nr,false));kø=p.catch(()=>{});return p};
   // Sangene på siden slås opp på forhånd, rolig og én om gangen, så et trykk går rett til Spotify. Etter dem kommer sangene i spillelistene, enda roligere. Det som feilet, prøves igjen neste gang siden spør.
   let Vent=[],Lister=[],gaar=false,haster=0;const mangler=L=>L.filter(s=>!kjent(s)),pust=ms=>new Promise(r=>setTimeout(r,ms));
   const rolig=async()=>{if(gaar)return;gaar=true;let nei=0;try{while((Vent.length||Lister.length)&&!d.spiller()){if(haster){await pust(T.rolig);continue}const side=Vent.length>0,s=(side?Vent:Lister).shift();if(!kjent(s))try{await finn(s);nei=0}catch(e){if(e.message==='SPILL'||++nei>2)break}else continue;await pust(side?T.rolig:T.sakte)}}catch{}gaar=false};
@@ -111,7 +111,7 @@ module.exports=d=>{
     k.I=[];k.prøvd=0;k.sist=k.fra=Date.now();k.til=Date.now()+T.vent;k.før='';k.spolt=m.s==='spiller'||slutten?Date.now():0;k.rest=1/0;k.gang=3;k.trykt=0;k.midt=-1;return true;
   }
   // Svarer ikke nettet, prøves det igjen. Først etter det går lista videre, og sangen er aldri «ikke funnet» av den grunn.
-  async function lenkene(k,s){for(let n=0;;n++)try{return kjent(s,true)||await Promise.race([finn(s,true),new Promise((_,nei)=>setTimeout(nei,T.lenge,Error('SEIN')))])}catch(e){if(e.message==='SPILL'||e.message==='SEIN'||n>1||K!==k||k.L[k.i]!==s)throw e;await pust(T.nett*(n+1))}}
+  async function lenkene(k,s){for(let n=0;;n++)try{return kjent(s,true)||await Promise.race([finn(s,()=>K===k&&k.L[k.i]===s),new Promise((_,nei)=>setTimeout(nei,T.lenge,Error('SEIN')))])}catch(e){if(e.message==='SPILL'||e.message==='SEIN'||n>1||K!==k||k.L[k.i]!==s)throw e;await pust(T.nett*(n+1))}}
   async function start(k){
     const s=k.L[k.i],trykk=k.trykket;k.trykket=false;si('finner');if(trykk&&await lastet(k,s))return;if(K!==k||k.L[k.i]!==s)return;
     let I;haster++;try{I=await lenkene(k,s)}catch(e){if(K!==k||k.L[k.i]!==s)return;if(e.message==='SPILL')return slutt('spill');k.nett++;k.strek++;if(k.L.length<2||k.strek>2||k.nett+k.nei>=k.L.length||!frem(k))return slutt('nett');return start(k)}finally{haster--}
