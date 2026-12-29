@@ -48,7 +48,7 @@ function oqStatus(t){
 }
 const oqStart=async()=>{if(!own)return;oqSend();try{oqStatus(await desk.fs.readFile('opptak:','utf8'))}catch{}try{bjStatus(await desk.fs.readFile('jobber:','utf8'))}catch{}svLes()};
 // Bakgrunnsjobbene: {pause, hvorfor: ''|'pause'|'spill'|'opptak', na: {type, n, s, pst}, venter, feilet}. Køen ligger i program/src/jobber.js.
-let BJ=null;function bjStatus(t){let o;try{o=JSON.parse(t)}catch{return}const f=BJ;BJ=o;if(f?.na&&(!o.na||o.na.s!==f.na.s)){oqVent=0;svLes()}const v=x=>x&&JSON.stringify({...x,na:x.na&&{...x.na,pst:0}});if(page==='innstillinger'&&v(o)!==v(f))soft();else{const e=$('bjt');if(e)e.textContent=bjTekst()}}
+let BJ=null;function bjStatus(t){let o;try{o=JSON.parse(t)}catch{return}const f=BJ;BJ=o;if(f?.na&&(!o.na||o.na.s!==f.na.s)){oqVent=0;svLes();lsNytt()}const v=x=>x&&JSON.stringify({...x,na:x.na&&{...x.na,pst:0}});if((page==='innstillinger'||page==='lest')&&v(o)!==v(f))soft();else{const e=$('bjt'),p=$('lsp')?.firstChild;if(e)e.textContent=bjTekst();if(p&&o.na)p.style.width=(o.na.pst||0)+'%'}}
 const bjTekst=()=>{const b=BJ;if(!b)return'Nothing to do';const n=b.venter?`${fl(b.venter,'recording')} waiting`:'Nothing to do';
   if(b.na)return b.na.type==='les'||b.na.type==='kamp'?`Reading ${b.na.n} from ${oqTid(b.na)}, ${b.na.pst}%`:'Checking the numbers you corrected';if(b.pause)return'Paused. '+n;if(!b.venter)return n;if(b.feilet===b.venter)return`${fl(b.feilet,'recording')} couldn’t be read`;return n+(b.hvorfor==='spill'?' until the game is closed':b.hvorfor==='opptak'?' until the recording is saved':'')};
 const OBNAVN={energi:n=>/genshin/i.test(n)?'Resin':'Trailblaze Power',pass:()=>'Battle Pass level',ukesboss:()=>'Half price weekly bosses left:',eksp:()=>'Expeditions out:',daglig:()=>'Daily commissions:'},obLinje=(x,e)=>`<div><button class="bt liten" data-do="oqhopp" data-id="${e.t+20}">${oqLen(e.t)}</button><span>${OBNAVN[e.felt](x.n)} ${e.v} of ${e.tak}${e.hentet?', rewards claimed':''}</span><span class="m">${e.rettet?'Corrected by you':e.sikker?'':'Not sure'}</span><button class="bt ikon liten" data-do="obrett" data-id="${e.felt}|${e.t}" aria-label="Correct ${OBNAVN[e.felt](x.n)} at ${oqLen(e.t)}" title="Correct">${ic('pencil')}</button></div>`;
@@ -73,7 +73,7 @@ const oqUtvalg=(A=(OQL||[]).filter(oqSkjult()))=>A.filter(x=>(!oqSpill||clNavn(x
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='oqpsok')oqPSok(t.value)});
 // Bildene hentes to om gangen, og aldri mens et spill er foran.
-function settOpptak(){OQK.length=0;for(const e of document.querySelectorAll('[data-oq]'))OQB.has(e.dataset.oq)?oqSettBilde(e):OQK.push(e.dataset.oq);oqKjor();oqEtter();settKlippvis()}
+function settOpptak(){OQK.length=0;for(const e of document.querySelectorAll('[data-oq]'))OQB.has(e.dataset.oq)?oqSettBilde(e):OQK.push(e.dataset.oq);oqKjor();oqEtter();settKlippvis();pviSett()}
 function oqKjor(){if(playing())return;while(oqJobb<2&&OQK.length){const id=OQK.shift();if(OQB.has(id))continue;oqJobb++;desk.fs.readFile('opptakbilde:'+id).then(u=>{if(!/^data:image\/jpeg;base64,/.test(u))return;OQB.set(id,u);for(const e of document.querySelectorAll(`[data-oq="${id}"]`))oqSettBilde(e)}).catch(()=>{}).finally(()=>{oqJobb--;oqKjor()})}}
 /* ---------- Settings ---------- */
 const oqDisker=()=>(info?.disks||[]).filter(d=>/^[A-Z]:$/i.test(d[0])&&d[2]>0).map(d=>[d[0].toUpperCase(),d[1]]);

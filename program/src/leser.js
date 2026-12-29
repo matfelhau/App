@@ -71,7 +71,19 @@ module.exports=async({ort,kode,verk,si})=>{
       B.sort((p,q)=>Math.abs(p.t-t)-Math.abs(q.t-t));const sett=new Map;for(const[i,b]of B.slice(0,6).entries()){const e=await M.les(b.d,i%2?M.W:Math.min(M.W,1600));for(const x of e)sett.set(JSON.stringify([x.type,x.k,x.d]),(sett.get(JSON.stringify([x.type,x.k,x.d]))||0)+1);if(e.length)R.push({t:+b.t.toFixed(2),e});if(i>0&&e.length&&e.every(x=>sett.get(JSON.stringify([x.type,x.k,x.d]))>1))break}
       si({om:t,R})}
     si({ferdig:true})}
+  // Et lite utsnitt av bildet der et tall sto, til kontrollsiden. T er sekundene det letes i, S er måtene tallet kan være skrevet på. Finnes det ikke igjen, blir det ikke noe bilde.
+  async function utklipp({ff,fil,P}){
+    const[w,h]=await maal(ff,fil),W=Math.min(w,1920)&~1,s=Math.min(w/1920,h/1080)*W/w,H=Math.min(Math.round(O.HEL*s),Math.round(h*W/w))&~1,vf=`${w>W?`scale=${W}:-2,`:''}crop=${W}:${H}:0:0`,ren=t=>t.toLowerCase().replace(/[\s,.]/g,'').replace(/(?<=\d)of(?=\d)/,'/'),sett=new Map;
+    const bilde=async t=>{const k=t.toFixed(2);if(!sett.has(k)){let B=null;await strom(ff,['-ss',k,'-i',fil],['-frames:v','1','-vf',vf],W*H*4,async d=>{B={w:W,h:H,d:Buffer.from(d)}}).catch(()=>{});sett.set(k,B&&{B,L:await T.les(B,null,W)});if(sett.size>4)sett.delete(sett.keys().next().value)}return sett.get(k)};
+    // Hele teksten er best, så et tall som står alene i linjen. En del av et lengre tall er aldri riktig.
+    const finn=(L,S)=>{for(const q of S.map(ren)){const E=L.filter(x=>ren(x.t)===q);if(E.length)return E.sort((a,b)=>b.p-a.p||b.h-a.h)[0];const re=new RegExp('(^|[^\\d])'+q.replace('/','\\/')+'($|[^\\d])'),M=L.filter(x=>re.test(x.t.toLowerCase().replace(/(?<=\d)[,.](?=\d{3})/g,'').replace(/\s*(\/|of)\s*/g,'/')));if(M.length)return M.sort((a,b)=>a.t.length-b.t.length)[0]}return null};
+    for(const p of P){let b=null;for(const t of new Set(p.T.map(t=>+t.toFixed(2)))){const x=await bilde(t),l=x&&finn(x.L,p.S);if(!l)continue;
+        const hh=Math.min(H,Math.max(l.h*2.6,l.b*1.35/2.64,54*s)),bb=Math.min(W,hh*2.64),X=Math.max(0,Math.min(W-bb,l.x+l.b/2-bb/2)),Y=Math.max(0,Math.min(H-hh,l.y+l.h/2-hh/2));
+        const c=[bb,hh,X,Y].map(v=>Math.floor(v/2)*2),D=[];await new Promise((r,j)=>{const q=spawn(ff,['-v','error','-f','rawvideo','-pix_fmt','bgra','-s',`${W}x${H}`,'-i','-','-vf',`crop=${c.join(':')},scale=396:150`,'-q:v','3','-f','mjpeg','-'],{windowsHide:true,stdio:['pipe','pipe','ignore']});q.stdin.on('error',()=>{});q.stdout.on('data',d=>D.push(d));q.on('error',j);q.on('close',r);q.stdin.end(x.B.d)});
+        if(D.length)b={b:'data:image/jpeg;base64,'+Buffer.concat(D).toString('base64'),r:[(l.x-c[2])/c[0],(l.y-c[3])/c[1],l.b/c[0],l.h/c[1]].map(v=>+Math.max(0,Math.min(1,v)).toFixed(3))};break}
+      si({nr:p.nr,b})}
+    si({ferdig:true})}
   // Et prøvebilde er det øverste av et bilde, og svaret er kjent. h er høyden på hele spillbildet.
   const prov=async({ff,fil,spill,felt,h})=>{const[w,H]=await maal(ff,fil),d=await new Promise((r,j)=>{const D=[],c=spawn(ff,['-v','error','-i',fil,'-frames:v','1','-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});c.stdout.on('data',b=>D.push(b));c.on('error',j);c.on('close',()=>r(Buffer.concat(D)))});si({svar:await lesFelt(O.finnSpill(spill).les.find(o=>o.felt===felt),{w,h:H,d},h||H)})};
-  return{opptak,prov,kamper,sider,siderom,lesFelt,O,slutt:T.slutt};
+  return{opptak,prov,kamper,sider,siderom,utklipp,lesFelt,O,slutt:T.slutt};
 };

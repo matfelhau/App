@@ -1,7 +1,7 @@
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
 challenges:()=>fane==='boss'?['Arcade','','',utfFaner()+bossSide()]:fane==='krig'?['Arcade','','',utfFaner()+krigSide()]:utfordringer(),
-uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),
+uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),lest:()=>lestside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),veien:()=>veiside(),progkort:()=>kortprogside(),albumet:()=>kortAlbum(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),kveld:()=>kveldSide(),
 prest:()=>pqHele(),klippvis:()=>klippvisside(),to:()=>toSide(),stats:()=>alsSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),next:()=>nxtSide(),

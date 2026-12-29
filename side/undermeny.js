@@ -12,7 +12,7 @@ const UNDER={
   musikk:{gjor:'msfane',over:'muover',L:()=>msSider().map(k=>[k,MUFANER[k]]),naa:()=>lstHer()?'mulister':msArtist()?muSti(location.hash).findLast(x=>x[2])?.[2]||null:muFane},
   ai:{gjor:'aifane',L:()=>Object.entries(AIFANER).map(([k,[t]])=>[k,t]),forst:()=>'ainaa',naa:()=>{const id=aiHer();return!id?aiFane:menyForm()==='liste'&&tkOkter().some(g=>g[1].some(([r])=>r.id===id))?null:'ainaa'}},
   to:{gjor:'cmvis',L:()=>CMSIDER,forst:()=>'spill',naa:()=>cmVis},
-  prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'mnd',naa:()=>pqVis},
+  prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'siste',naa:()=>pqVis},
   stats:{gjor:'alsfane',navn:'Stats',over:'',L:()=>[['','All'],...alsSider().map(k=>[k,ALSNAVN[k]])],naa:()=>alsHer().o}
 };
 // Spillet ditt står under listen, og da er det den linjen som er merket.
