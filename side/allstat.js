@@ -84,7 +84,9 @@ function alsOmrade(o,v,u){
   return`<div class="alsS">${venstre}<div class="alsR">${valgt&&STATOMR[o].side?STATOMR[o].side(v,u):(valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:'')+(G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC')}</section>`)}</div></div>`;
 }
 /* ---------- Oversikten ---------- */
-const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2>${ic('chevron-right')}</a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
+// Linjen nederst i hver boks (Mathias, 29.12.2026): den sier hvor et trykk går, så boksen trenger ingen pil ved navnet.
+const ALSSE={games:'game',music:'music',ai:'AI',coding:'coding',pc:'PC',maya:'MAYA'},alsSe=o=>`<a class="alsse" href="${alsAdr(o)}">All ${ALSSE[o]} stats</a>`;
+const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2></a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
 function alsKurve(M){
   const L=M.slice(-12),T=Math.max(1,...L.map(x=>x[1]||0))*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y(m[1]||0)]),d=curve(P),br=100/(n-1);
   return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L100 60L0 60Z"/><path class="li" d="${d}"/></svg>${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
@@ -106,14 +108,14 @@ const ALSBILDE={
     return alsStor('coding',F,D.length?`<div class="alsq">${N.map((v,i)=>{const k=N.length-7+u-i;return`<i data-v="${n(v)}" ${k<0?'':`data-tip="${esc(fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}))}\t${v===null?'Not measured':dur(v)}"`}></i>`}).join('')}</div>`:'');
   },
   pc(F){const T=F.timer||[],m=Math.max(0,...T),t=T.indexOf(m);return alsStor('pc',F,m>0?`<div class="alsdg">${T.map((v,i)=>`<i class="${i===t?'topp':''}" style="height:${Math.max(2,v/m*100)}%" data-tip="${p2(i)}:00–${p2((i+1)%24)}:00\t${dur(v)}"></i>`).join('')}</div><div class="alsm alsto"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`:'')},
-  maya:F=>`<a class="alsh" href="${alsAdr('maya')}"><h2>MAYA</h2>${ic('chevron-right')}</a>${(F.tall||[]).slice(0,5).map(([a,t])=>`<div><b>${esc(typeof a==='number'?nf(a):a)}</b><span class="m">${esc(t)}</span></div>`).join('')}`
+  maya:F=>`<a class="alsh" href="${alsAdr('maya')}"><h2>MAYA</h2></a>${(F.tall||[]).slice(0,5).map(([a,t])=>`<div><b>${esc(typeof a==='number'?nf(a):a)}</b><span class="m">${esc(t)}</span></div>`).join('')}`
 };
 // Games er to ruter bred, de andre én. Den siste i hver rad fyller det som er igjen, så det aldri blir et hull når et område mangler.
 function alsAlt1(){
   const O=Object.keys(ALSNAVN).filter(o=>alsForside(o)),B=O.filter(o=>o!=='maya');if(!O.length)return tomSide('chart-column','No numbers yet','They show up here as you use your PC');
   const R=[];let r=[],n=0;for(const o of B){const b=o==='games'?2:1;if(n+b>3){R.push(r);r=[];n=0}r.push([o,b]);n+=b}if(r.length)R.push(r);
   for(const x of R)x.at(-1)[1]+=3-add(x.map(y=>y[1]));
-  return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section data-alsb="${o}" class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}</section>`).join('')).join('')}${O.includes('maya')?`<section data-alsb="maya" class="als-maya">${ALSBILDE.maya(alsForside('maya'))}</section>`:''}</div></div>`;
+  return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section data-alsb="${o}" class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}${alsSe(o)}</section>`).join('')).join('')}${O.includes('maya')?`<section data-alsb="maya" class="als-maya">${ALSBILDE.maya(alsForside('maya'))}${alsSe('maya')}</section>`:''}</div></div>`;
 }
 // Hele boksen åpner området. Spillene og sangene inni går til sitt eget.
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alsb]');if(b&&!e.target.closest('a,button')&&!String(getSelection()))location.hash=alsAdr(b.dataset.alsb)});
