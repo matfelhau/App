@@ -10,7 +10,7 @@ const aySpinn='<svg class="aysp" viewBox="0 0 20 20" aria-hidden="true"><circle 
 const ayHvem=r=>`<div class="ayh">${ayLogo(r.id)}<div><b class="el">${aiNavn(aiW2(r.id))}</b><small>${aiProg(r.id)}${r.fast?', scheduled':''}</small></div></div>`,ayNavnA=a=>esc(a.n||a.r||'Agent');
 const ayPil=(k,t)=>`<span class="ayp ay-${k}">${k==='jobb'?aySpinn:ic(AIMERKE[k][1])}${t||AIMERKE[k][0]}</span>`;
 const ayKnapp=(r,k)=>acKan(r)&&!r.fast?aiKnapp2(r,k):k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">Open</button>`:aiKnapp2(r,k).replace(/<svg.*?<\/svg>/,''),ayTidT=r=>{const m=aiJobbet(r.id);return m===null?'':`${ic('clock')}<time>${aiTid(m)}</time>`};
-const ayFot=(r,k)=>`<footer>${ayTidT(r)}<span>${aiPauseKnapp(r,k)}${aiKnapp({id:r.id})}${ayKnapp(r,k)}</span></footer>`,ayTitR=r=>`<a class="ayt" href="#ai/${r.id}">${aiTit(r)}</a>`;
+const ayFot=(r,k)=>`<footer>${ayTidT(r)}<span>${aiPauseKnapp(r,k)}${aiKnapp({id:r.id})}${ayKnapp(r,k)}</span></footer>`,ayTitR=r=>`<a class="ayt" href="#ai/${r.id}"${aiTitHel(r,28)}>${aiTit(r)}</a>`;
 const ayStatus=(r,k)=>k==='vent'&&acSpor(r.id)[0]?acKort(acSpor(r.id)[0]):k==='vent'?`<p class="ayq">${aiStatT(r,k)}</p>`:`<p class="ays ay-${k}">${ic(k==='jobb'?'corner-down-right':['tur','lest','lagt'].includes(k)?r.tom?'message-circle':'check':r.galt||r.state==='failed'?'circle-x':'clock')}${k==='jobb'?ayLys(aiStatT(r,k)):`<span class="el">${aiStatT(r,k)}</span>`}</p>`;
 // De som jobber først, så de nyeste. Rekkefølgen på linjen er etter når de begynte.
 const ayAg=(r,n)=>[...r.A].sort((a,b)=>(a.st!=='jobber')-(b.st!=='jobber')||b.s-a.s).slice(0,n).sort((a,b)=>a.s-b.s);
