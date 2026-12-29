@@ -85,7 +85,7 @@ async function test(n,f){
     ['uten merke',a=>a.d.nyIssue=async nr=>({...sak(nr),labels:[]})],
     ['ikke kontakt',a=>a.d.nyIssue=async()=>{throw Error('offline')}],
     ['tom kvote',a=>a.kvote=grense(99)],['ukjent kvote',a=>a.kvote={}],
-    ['spill foran',a=>a.d.spiller=()=>true]
+    ['spill foran',a=>a.d.spiller=()=>true],['spill åpent, eller nettopp lukket',a=>a.d.spillApent=()=>true],['spill bak et annet vindu',a=>a.d.spillBak=()=>true]
   ])await test(navn,async a=>{
     const g=await a.ny(linje(305));await valg(a);
     g.item(a.tekst||linje(305),{type:a.type||'agentMessage',phase:a.fase||'final_answer'},a.tur);if(a.mer)g.item('Et senere svar');g.slutt(a.status);
@@ -107,8 +107,9 @@ async function test(n,f){
     await a.be(1);await a.be(2);a.omstart();await a.be(1,false);(await a.be(3)).slutt();await a.ro()
   });
   await test('etter et døgn kan samme sak startes igjen',async a=>{
-    (await a.be(1)).slutt();await a.ro();await vent(40);
-    const f=path.join(a.DIR,'ny-okt.json'),s=JSON.parse(fs.readFileSync(f));s.L[0].t-=86400000;
+    (await a.be(1)).slutt();await a.ro();
+    // Lagringen kommer etter svaret, og er tregere på Windows.
+    const f=path.join(a.DIR,'ny-okt.json'),les=()=>JSON.parse(fs.readFileSync(f));for(let i=0;i<200&&les().L[0].aktiv;i++)await vent(20);await vent(40);const s=les();assert.equal(s.L[0].aktiv,false);s.L[0].t-=86400000;
     fs.writeFileSync(f,JSON.stringify(s));(await a.be(1)).slutt();await a.ro()
   });
   for(const k of ['primary','secondary'])await test('bare '+k,async a=>{
@@ -179,7 +180,7 @@ async function test(n,f){
   });
   await test('trykk: spill, først når det er lukket',async a=>{
     const g=await a.ny();a.d.spiller=()=>true;g.item(linje(305));g.slutt();await a.ro();assert.equal(a.spor(g.id).st,'spill');
-    assert.equal(await trykk(a,g),'spill');assert.equal(a.økter.length,1);a.d.spiller=()=>false;assert.equal(await trykk(a,g),'apnet');a.økter.at(-1).slutt();await a.ro()
+    assert.equal(await trykk(a,g),'spill');assert.equal(a.økter.length,1);a.d.spiller=()=>false;a.d.spillBak=()=>true;assert.equal(await trykk(a,g),'spill');assert.equal(a.økter.length,1);a.d.spillBak=()=>false;a.d.spillApent=()=>true;assert.equal(await trykk(a,g),'apnet');a.økter.at(-1).slutt();await a.ro()
   });
   await test('trykk: saken, mappen og tilgangen sjekkes alltid',async a=>{
     await a.på(false);let g=await avvist(a,305,'av');a.d.nyIssue=async nr=>({...sak(nr),state:'closed'});assert.equal(await trykk(a,g),'sak');assert.equal(await trykk(a,g),'borte');a.d.nyIssue=async nr=>sak(nr);

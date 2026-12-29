@@ -915,7 +915,7 @@ while($true){
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Skrive og svare på AI-siden. Også i sin egen fil, av samme grunn.
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
-  const aichat=last('aichat.js',{http:require('http'),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
+  const aichat=last('aichat.js',{http:require('http'),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,spillApent:()=>spillApent,spillBak:()=>spillBak,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   if(aichat?.fraLogg&&bundle.files['nylogg.js']){
     aiBestilling=last('nylogg.js',{svar:x=>aichat.fraLogg(x),avslag:x=>aichat.fraLogg(x)});
     for(const e of ['suspend','resume'])powerMonitor.on(e,()=>aiBestilling?.dvale())

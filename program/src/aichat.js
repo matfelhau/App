@@ -132,6 +132,9 @@ module.exports=d=>{
     const s=nyLes(),x=s?.L.find(x=>x.id===id);if(x?.aktiv){x.aktiv=false;await nyLagre(s)}
   }).catch(()=>{});
   const nySett=new Set;
+  // «Aldri mens du spiller» gjelder også når spillet er åpent bak et annet vindu, og de ti minuttene etterpå, for da kan det være åpent ennå (spillVakt i side/windows.js).
+  // Et trykk går så fort spillet er lukket.
+  const nySpill=trykk=>!!(d.spiller()||d.spillBak?.()||!trykk&&d.spillApent?.());
   // Det som trengs for å åpne etter et trykk i MAYA. Bare i minnet, og aldri når tilgangen er avvist.
   // Et trykk går forbi grensen som ble vist, og ikke de andre. Saken, mappen, tilgangen og et spill sjekkes alltid på nytt.
   const nyVent=new Map,NYFORBI=['av','kvote','opptatt','dogn'],NYIGJEN=[...NYFORBI,'spill','kvote_ukjent','feil','stopp'];
@@ -139,7 +142,7 @@ module.exports=d=>{
     const v=nyVent.get(id),st=nyVis.get(id)?.st;
     if(!ID.test(id)||!v||!NYIGJEN.includes(st))return 'borte';
     if(v.gaar)return 'opptatt';
-    if(d.spiller())return 'spill';
+    if(nySpill(true))return 'spill';
     v.gaar=true;
     if(NYFORBI.includes(st))v.forbi.add(st);
     try{await nyFraSvar({logg:true,trykk:v,gyldig:()=>nyVent.get(id)===v},id,v.mappe,v.linje,v.rett);return v.st||'feil'}finally{v.gaar=false}
@@ -168,7 +171,7 @@ module.exports=d=>{
     if(linje.st)return vis(linje.st);
     if(!nyPaa&&!forbi('av'))return vis('av');
     if(g.barn)return vis('barn');
-    if(d.spiller())return vis('spill');
+    if(nySpill(v))return vis('spill');
     if(g.avslag||!nyRett(rett))return vis(g.avslag==='tilgang_ukjent'?'tilgang_ukjent':'tilgang');
     if(!g.logg){const st=nyGrense(kvote);if(st)return vis(st)}
     nyVenter++;
@@ -182,8 +185,8 @@ module.exports=d=>{
       if(!forbi('dogn')&&s.L.filter(x=>naa-x.t<864e5).length>=6)return vis('dogn');
       if(!d.erMappe(mappe)||!nyRepo(await (d.nyRemote||nyRemote)(mappe)))return vis('mappe');
       if(!nySak(await (d.nyIssue||nyIssue)(nr),nr))return vis('sak');
-      const gyldig=()=>(nyPaa||forbi('av'))&&!g.stoppet&&!d.spiller()&&(g.logg?g.gyldig?.()!==false:G.get(id)===g);
-      if(!gyldig()||!g.logg&&!nyKvote(kvote))return vis(d.spiller()?'spill':'stopp');
+      const gyldig=()=>(nyPaa||forbi('av'))&&!g.stoppet&&!nySpill(v)&&(g.logg?g.gyldig?.()!==false:G.get(id)===g);
+      if(!gyldig()||!g.logg&&!nyKvote(kvote))return vis(nySpill(v)?'spill':'stopp');
       const tekst=nyTekst(nr),b=lagG(tekst),slutt=slutter(b);
       // Registrer før turn/start. Ingen tekst fra samtalen følger med.
       b.barn=true;b.rett=rett;b.kvote=kvote;b.gyldig=gyldig;b.lite=forbi('kvote');
@@ -195,7 +198,7 @@ module.exports=d=>{
       try{
         const st=await codex(b,'','',mappe,tekst,slutt,i=>{b.id=i;b.mappe=mappe;G.set(i,b)});
         if(st==='sender')return vis('apnet',b.id);
-        vis(b.avslag||(d.spiller()?'spill':'feil'));
+        vis(b.avslag||(nySpill(v)?'spill':'feil'));
         // Den kom aldri i gang, så et nytt trykk skal ikke stoppe på at saken er brukt.
         if(b.id&&nyVent.has(id))nyVent.get(id).feilet=b.id
       }finally{if(!b.startet){slutt();if(b.id&&G.get(b.id)===b)G.delete(b.id)}}
@@ -228,7 +231,7 @@ module.exports=d=>{
         const t=a.turn||{};if(ferdigTur||tur&&t.id&&t.id!==tur)return;ferdigTur=true;
         if(t.status!=='completed')return over(t.status==='interrupted'?'stoppet':'feil',t.error?.message||feil);
         if(!linje||!inne||!tur||t.id!==tur||a.threadId!==traad||g.stoppet||feil)return over('ferdig');
-        const sjekk=nyPaa&&!g.barn&&!d.spiller()&&!linje.st;
+        const sjekk=nyPaa&&!g.barn&&!nySpill()&&!linje.st;
         const kvote=sjekk?Promise.race([be('account/rateLimits/read',{}),new Promise(r=>setTimeout(r,4000).unref?.())]):Promise.resolve();
         kvote.catch(()=>null).then(r=>{
           if(g.stoppet||g.p!==p||G.get(id)!==g)return;
