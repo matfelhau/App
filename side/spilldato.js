@@ -31,7 +31,7 @@ function medDato(f){
 /* ---------- Streken ---------- */
 // Regnes av i dag, for kurven og fanene er de samme uansett hvor streken står.
 function sgDatoFast(){
-  const x=medNavn(sideNavn),n=sideFor(x),S=store.sess.filter(s=>s.n===n&&s.m>=1);sgBildene(x);const F=sgFanene(S),A=sgForst(n);if(A<SGDATOMIN){sgDato='';return}
+  const x=medNavn(sideNavn),n=sideFor(x),S=maalteOkter().filter(s=>s.n===n&&s.m>=1);sgBildene(x);const F=sgFanene(S),A=sgForst(n);if(A<SGDATOMIN){sgDato='';return}
   const fra=key(dayAt(A)),N=A-1,g=N>=63?7:1,B=[];for(let a=A;a>=1;a-=g){const b=Math.max(1,a-g+1);B.push([(A-(a+b)/2)/N*100,span(a,b,'a:'+n)/(a-b+1)])}
   const M=Math.max(1,...B.map(q=>q[1])),P=B.map(([p,m])=>[p,96-m/M*88]);P[0][0]=0;P.at(-1)[0]=100;const L=[];let sist=-9;for(let k=fra.slice(0,7);k<=key(dayAt(1)).slice(0,7);k=mndFlytt(k,1)){const p=Math.max(0,until(k+'-01')+A)/N*100;if(p-sist<8||p>95)continue;sist=p;L.push(`<span style="left:${p.toFixed(2)}%">${fmt(from(k+'-01'),{month:'short'})}${k.endsWith('-01')?' '+k.slice(0,4):''}</span>`)}
   sgDatoK={n,F,fra,N,foer:foer(n),kurve:`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="${curve(P)}L100 100L0 100Z"/><path class="c" d="${curve(P)}"/></svg>`,mnd:L.join('')};if(sgDato<fra)sgDato=fra;
@@ -50,7 +50,7 @@ const sgDatoDel=(x,S)=>!sgDato?'':`<section class="sgdg0"><div class="sgdk0" sty
 // Mens du drar, byttes bare datoen, tallene, kortet og øktene. Resten av siden følger med når du slipper.
 function sgDatoFlytt(i){
   sgDato=pluss(sgDatoK.fra,i);const d=$('sgdatod');d.parentElement.style.setProperty('--p',(i/sgDatoK.N*100).toFixed(3)+'%');d.setAttribute('aria-valuetext',sgDatoNavn());$('sgdtn').textContent=sgDatoNavn();
-  sgDatoTegn||=requestAnimationFrame(()=>{sgDatoTegn=0;const e=$('sgdt');if(!sgDato||!e)return;e.innerHTML=medDato(()=>{const x=medNavn(sideNavn),n=sideFor(x);return sgDatoTall(x,store.sess.filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e))});kortInn(e)});
+  sgDatoTegn||=requestAnimationFrame(()=>{sgDatoTegn=0;const e=$('sgdt');if(!sgDato||!e)return;e.innerHTML=medDato(()=>{const x=medNavn(sideNavn),n=sideFor(x);return sgDatoTall(x,maalteOkter().filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e))});kortInn(e)});
 }
 const sgDatoRen=()=>{sgListe=sgVindu=sgTrykt=null;sgHist=sgRekke=false;sgMnd=sgMndN='';sgRingM='';sgAlleOkter=0};
 document.addEventListener('input',e=>{if(e.target.id==='sgdatod'&&sgDatoK)sgDatoFlytt(+e.target.value)});
