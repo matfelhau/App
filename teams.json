@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:18:29Z",
+ "updated": "2026-12-29T22:18:33Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.166.0",
-   "updated": "2026-12-29T22:18:28Z",
-   "version": "0.166.0",
+   "status": "working",
+   "doing": "Testing 0.167.0, the new Settings, on Windows",
+   "updated": "2026-12-29T22:18:33Z",
+   "next": "Songs pasted from Spotify",
+   "version": "0.167.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.166.0",
+     "2026-12-29T22:18:28Z"
+    ],
     [
      "working",
      "Finishing the last test of 0.166.0 on Windows",
@@ -174,11 +180,6 @@
      "idle",
      "Approved 0.162.0",
      "2026-12-29T16:50:59Z"
-    ],
-    [
-     "working",
-     "Testing 0.162.0 on Windows",
-     "2026-12-29T16:36:48Z"
     ]
    ]
   },
