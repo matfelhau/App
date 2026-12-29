@@ -1,6 +1,6 @@
 // Teksten på knappene: aldri kuttet, på noen side eller fane, i vanlige bredder. Kjør etter build.py: node side/knapptekst-test.js
 const{chromium}=require('playwright');let antall=0,feil=0;const ok=(n,v,x)=>{v?antall++:feil++;console.log((v?'ok   ':'FAIL ')+n+(v?'':' '+JSON.stringify(x)))};
-const SIDER=['oversikt','next','uka','snart','spill','okter','samlekort','challenges','pc-tid','musikk','snarveier','ai','to','graf','innstillinger','versjoner','utenom','jakten','milepaeler','progkort','ferdig'];
+const SIDER=['oversikt','next','uka','snart','spill','okter','samlekort','challenges','pc-tid','ytelse','musikk','snarveier','ai','to','graf','innstillinger','versjoner','utenom','jakten','milepaeler','progkort','ferdig'];
 // Navn på spill, sanger og folk (.el) kan være hvor lange som helst og får tre prikker. Alt annet på en knapp skal vises helt.
 const kuttet=p=>p.evaluate(()=>{const U=new Set,rot=document.querySelector('dialog[open]')||document.body;
   for(const k of rot.querySelectorAll('button,.bt,[role=button],summary,label:has(input)')){if(!k.checkVisibility({visibilityProperty:true,opacityProperty:true})||k.closest('[inert]'))continue;const w=document.createTreeWalker(k,4);
