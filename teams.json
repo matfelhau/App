@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:47:13Z",
+ "updated": "2026-12-29T11:47:20Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.154.0",
-   "updated": "2026-12-29T11:47:12Z",
-   "version": "0.154.0",
+   "status": "working",
+   "doing": "Testing 0.155.0, with Compare in the menu",
+   "updated": "2026-12-29T11:47:20Z",
+   "version": "0.155.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.154.0",
+     "2026-12-29T11:47:12Z"
+    ],
     [
      "working",
      "Testing 0.154.0",
@@ -172,11 +177,6 @@
      "working",
      "Testing that answers on the new Ideas page are sent",
      "2026-12-29T05:45:49Z"
-    ],
-    [
-     "waiting",
-     "Answers on the new Ideas page are not sent yet, waiting for the fix",
-     "2026-12-29T05:44:56Z"
     ]
    ]
   },
