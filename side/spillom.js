@@ -56,5 +56,5 @@ function sgOm(x){
     +(like.length?`<section>${hdr('Others like it','')}<div class="lg3 osl" style="--n:5">${like.map(([y,,t])=>`<article class="spk os" data-spill="${esc(y.id)}"><div class="osb">${osBilde(y)}</div><div><div><b class="el" title="${esc(visX(y))}">${tilSpill(sideFor(y),esc(visX(y)))}</b><span class="m omkv">${t}</span><span class="m el">${y.min>=1?tt(y.min):'Not played'}</span></div></div></article>`).join('')}</div></section>`:'');
 }
 // Spillet på Steam heter det samme, men er et annet: bildene og teksten derfra tas bort, og navnet slås ikke opp igjen.
-function omNei(){const x=sideNavn&&medNavn(sideNavn),id=x&&bnGjett(x);if(!id)return;const f=BNAVN.get(x.n),sett=v=>{BNAVN.set(x.n,v);bnHusk();ikNok=''};sett(['',Date.now(),1]);undone=()=>sett(f);draw();say(`Pictures and text from Steam are removed from ${visX(x)}.`,true)}
+function omNei(){const x=sideNavn&&medNavn(sideNavn),id=x&&bnGjett(x);if(!id)return;const f=BNAVN.get(x.n),sett=v=>{BNAVN.set(x.n,v);bnHusk();ikNok=''};sett(['',Date.now(),1]);undone=()=>{sett(f);if(sideNavn===x.n||sideNavn===x.m)sgFane='om'};draw();say(`Pictures and text from Steam are removed from ${visX(x)}.`,true)}
 const SGOMDO={omnei:omNei,omtype:t=>omTilBib({type:t}),omutv:u=>omTilBib({utv:u}),omtilbake:omTilbake,ombilde:i=>{omBilde=+i||0;draw();document.querySelector('.omb button')?.focus({preventScroll:true})}};
