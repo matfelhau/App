@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T17:51:33Z",
+ "updated": "2026-12-29T17:51:40Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Testing the new Home menu, Shortcuts, bottom bar and Settings",
-   "updated": "2026-12-29T16:51:33Z",
+   "doing": "Running the last tests on the new Settings page",
+   "updated": "2026-12-29T17:51:31Z",
    "log": [
+    [
+     "working",
+     "Testing the new Home menu, Shortcuts, bottom bar and Settings",
+     "2026-12-29T16:51:33Z"
+    ],
     [
      "working",
      "Building the new menu on Home, Shortcuts, the bottom bar and nine milestones",
@@ -112,11 +117,6 @@
      "waiting",
      "Undersider for Compare og Achievements er hos Test. Bunnlinjen og flere milepæler venter på svar.",
      "2026-12-29T11:38:26Z"
-    ],
-    [
-     "waiting",
-     "The list of everything in Settings is ready for new sketches",
-     "2026-12-29T08:51:08Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -185,10 +185,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Looked over the finished pages, waiting for new pictures",
-   "updated": "2026-12-29T16:51:33Z",
+   "status": "working",
+   "doing": "Sketching how new Codex chats look in MAYA",
+   "updated": "2026-12-29T17:51:31Z",
    "log": [
+    [
+     "waiting",
+     "Looked over the finished pages, waiting for new pictures",
+     "2026-12-29T16:51:33Z"
+    ],
     [
      "waiting",
      "Ready to review the new pages when they are built",
@@ -233,11 +238,6 @@
      "waiting",
      "Session page is chosen, waiting for a list of every setting",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "idle",
-     "Session page chosen and handed over to be built",
-     "2026-12-29T01:17:05Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -365,9 +365,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Fixing small errors in the new Game Market, with loans and new shares",
-   "updated": "2026-12-29T16:51:33Z",
+   "doing": "Running the last tests on the new Game Market",
+   "updated": "2026-12-29T17:51:31Z",
    "log": [
+    [
+     "working",
+     "Fixing small errors in the new Game Market, with loans and new shares",
+     "2026-12-29T16:51:33Z"
+    ],
     [
      "working",
      "Testing the new Game Market page and loans",
@@ -412,11 +417,6 @@
      "working",
      "Comparing the Game Market graph with real stocks",
      "2026-12-28T21:53:10Z"
-    ],
-    [
-     "idle",
-     "For you on the AI page is ready for testing",
-     "2026-12-28T21:15:15Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -484,9 +484,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing the Clips page and the page that checks what was read",
-   "updated": "2026-12-29T16:51:33Z",
+   "doing": "Last test on Windows for the Clips page, which comes in 0.166.0",
+   "updated": "2026-12-29T17:51:31Z",
+   "version": "0.166.0",
    "log": [
+    [
+     "working",
+     "Testing the Clips page and the page that checks what was read",
+     "2026-12-29T16:51:33Z"
+    ],
     [
      "working",
      "Fixing monthly cards on Spending and icons that load late on Characters",
@@ -531,11 +537,6 @@
      "working",
      "Waiting for tonight's other games to be recorded",
      "2026-12-29T00:42:51Z"
-    ],
-    [
-     "working",
-     "Testing on Windows that recordings tick off Genshin dailies",
-     "2026-12-29T00:19:07Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -603,11 +604,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "One last fix to safer saving is with Codex",
-   "updated": "2026-12-29T16:46:57Z",
-   "next": "Let MAYA open new Codex chats",
+   "status": "working",
+   "doing": "Checking safer saving and new fixes from Codex",
+   "updated": "2026-12-29T17:51:31Z",
    "log": [
+    [
+     "waiting",
+     "One last fix to safer saving is with Codex",
+     "2026-12-29T16:46:57Z"
+    ],
     [
      "waiting",
      "Safer saving is waiting for two teams to approve it",
@@ -652,11 +657,6 @@
      "waiting",
      "Sixty ideas for MAYA are ready to look through",
      "2026-12-29T05:00:56Z"
-    ],
-    [
-     "working",
-     "Collecting ideas and listing everything MAYA can measure",
-     "2026-12-29T04:11:57Z"
     ]
    ]
   },
@@ -664,9 +664,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "New artist banner and the Performance page are being tested",
-   "updated": "2026-12-29T16:15:31Z",
+   "doing": "Music with the sound off needs one last test on the PC",
+   "updated": "2026-12-29T17:51:31Z",
    "log": [
+    [
+     "waiting",
+     "New artist banner and the Performance page are being tested",
+     "2026-12-29T16:15:31Z"
+    ],
     [
      "working",
      "Building the Performance page under PC",
@@ -711,11 +716,6 @@
      "waiting",
      "Clearer rows for finished team tasks, waiting for a release",
      "2026-12-28T22:51:23Z"
-    ],
-    [
-     "waiting",
-     "Steadier tests and a fix for search in All stats wait for a release",
-     "2026-12-28T22:17:46Z"
     ]
    ]
   },
