@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T23:19:22Z",
+ "updated": "2026-12-29T23:24:13Z",
  "teams": [
   {
    "id": "development",
@@ -125,10 +125,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "waiting",
-   "doing": "Everything handed in is tested, waiting for 0.169.0",
-   "updated": "2026-12-29T23:01:51Z",
-   "next": "0.169.0 on Windows",
+   "doing": "New Year fixes and Game Market are tested, waiting for 0.170.0",
+   "updated": "2026-12-29T23:24:13Z",
+   "next": "0.170.0 on Windows",
    "log": [
+    [
+     "waiting",
+     "Everything handed in is tested, waiting for 0.169.0",
+     "2026-12-29T23:01:51Z"
+    ],
     [
      "idle",
      "Approved 0.168.0",
@@ -173,11 +178,6 @@
      "working",
      "Testing 0.165.0 on Windows",
      "2026-12-29T17:49:55Z"
-    ],
-    [
-     "idle",
-     "Approved 0.164.0",
-     "2026-12-29T17:45:16Z"
     ]
    ]
   },
