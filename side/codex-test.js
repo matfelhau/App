@@ -8,8 +8,8 @@ const add=L=>L.reduce((a,b)=>a+b,0),has=Object.hasOwn,p2=n=>String(n).padStart(2
   ok('#14 en dag som ikke er en dag',lik(R({d:null,e:5},{d:frisk}),{d:frisk}));ok('#14 et tall som ikke er et tall',lik(R({d:{a:{Example:null,B:2},h:h(9)}},{d:frisk}).d.a,{Example:30,B:2}));const g={d:JSON.parse(JSON.stringify(frisk))};ok('#14 en frisk dag røres ikke',lik(R(g,{d:{a:{X:1},h:h(1)}}),{d:frisk}));
 }
 { // #47 og #49: døgnet klokken stilles
-  const dS=new Function('dayAt',(/const dagSek=.*/.exec(les('daggraf.js')))[0]+';return dagSek')(()=>from('2026-10-25')),dV=new Function('dayAt',(/const dagSek=.*/.exec(les('daggraf.js')))[0]+';return dagSek')(()=>from('2026-03-29'));
-  ok('#47 fra 01 til 04 er fire timer når klokken stilles tilbake, og to når den stilles fram',dS(0,4)-dS(0,1)===4*3600&&dV(0,4)-dV(0,1)===2*3600&&/dagSek\(k,dagStykke\[1\]\)-dagSek\(k,dagStykke\[0\]\)/.test(les('daggraf.js')),[dS(0,4)-dS(0,1)]);
+  const dS=new Function('dayAt',/function dagSek[\s\S]*?\n}/.exec(les('daggraf.js'))[0]+';return dagSek')(()=>from('2026-10-25')),dV=new Function('dayAt',/function dagSek[\s\S]*?\n}/.exec(les('daggraf.js'))[0]+';return dagSek')(()=>from('2026-03-29'));
+  ok('#47 fra 01 til 04 er fire timer når klokken stilles tilbake, og to når den stilles fram',dS(0,4)-dS(0,1)===4*3600&&dV(0,4)-dV(0,1)===2*3600&&/s=dagSek\(k,b\)-dagSek\(k,a\)/.test(les('daggraf.js')),[dS(0,4)-dS(0,1)]);
   const p=new Function('a','dayAt','return '+/p=(t=>\{const d=new Date\(t\).*?\/14\.4\})/.exec(les('doegnhver.js'))[1])(+from('2026-10-25'),()=>from('2026-10-26'));ok('#49 klokka 12 står midt på linjen også da',p(+new Date(2026,9,25,12))===50&&p(+from('2026-10-26'))===100&&p(+from('2026-10-25'))===0,p(+new Date(2026,9,25,12)));
 }
 { // #40
