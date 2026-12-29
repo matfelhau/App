@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-29T18:51:57Z",
+ "updated": "2026-12-29T22:03:15Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Testing 0.166.0 with safer storage",
-   "updated": "2026-12-29T18:20:17Z",
+   "doing": "Putting 0.167.0 together with the new Settings page",
+   "updated": "2026-12-29T22:03:14Z",
+   "version": "0.167.0",
    "log": [
+    [
+     "working",
+     "Testing 0.166.0 with safer storage",
+     "2026-12-29T18:20:17Z"
+    ],
     [
      "idle",
      "0.165.0 is out",
@@ -53,11 +59,6 @@
      "idle",
      "0.161.0 is out",
      "2026-12-29T16:33:50Z"
-    ],
-    [
-     "working",
-     "Testing 0.161.0 before it goes out",
-     "2026-12-29T16:12:07Z"
     ]
    ]
   },
@@ -65,11 +66,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Fixing one button on the new Settings page",
-   "updated": "2026-12-29T18:51:24Z",
+   "doing": "Finding out why the music line goes empty while a game is open",
+   "updated": "2026-12-29T22:02:50Z",
    "next": "Settings goes out in 0.167.0",
-   "version": "0.167.0",
    "log": [
+    [
+     "working",
+     "Fixing one button on the new Settings page",
+     "2026-12-29T18:51:24Z"
+    ],
     [
      "working",
      "Nye Settings er sendt til Test. Kjører de siste prøvene",
@@ -114,11 +119,6 @@
      "working",
      "Fixing slower page changes, MAYA is nearly as fast as before again",
      "2026-12-29T13:51:13Z"
-    ],
-    [
-     "working",
-     "Measuring whether MAYA has become slower with everything added today",
-     "2026-12-29T12:52:31Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -127,11 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.166.0",
-   "updated": "2026-12-29T18:24:57Z",
-   "next": "Game Market",
+   "doing": "Finishing the last test of 0.166.0 on Windows",
+   "updated": "2026-12-29T22:03:14Z",
    "version": "0.166.0",
    "log": [
+    [
+     "working",
+     "Testing 0.166.0",
+     "2026-12-29T18:24:57Z"
+    ],
     [
      "idle",
      "Approved 0.165.0",
@@ -176,11 +180,6 @@
      "idle",
      "Approved 0.161.0",
      "2026-12-29T16:33:06Z"
-    ],
-    [
-     "working",
-     "Testing 0.161.0",
-     "2026-12-29T16:14:28Z"
     ]
    ]
   },
@@ -367,11 +366,16 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Fixing the last tests on the new Game Market",
-   "updated": "2026-12-29T18:51:24Z",
+   "status": "waiting",
+   "doing": "The new Game Market is with Test",
+   "updated": "2026-12-29T22:02:51Z",
    "version": "0.169.0",
    "log": [
+    [
+     "working",
+     "Fixing the last tests on the new Game Market",
+     "2026-12-29T18:51:24Z"
+    ],
     [
      "working",
      "Running the last tests on the new Game Market",
@@ -416,11 +420,6 @@
      "working",
      "Testing pay in Game Market over a made-up year",
      "2026-12-28T22:51:22Z"
-    ],
-    [
-     "working",
-     "Pay in Game Market, waiting for an answer; watching prices after midnight",
-     "2026-12-28T22:10:21Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -428,10 +427,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Tested the new Settings and sent the findings on",
-   "updated": "2026-12-29T18:31:24Z",
+   "status": "working",
+   "doing": "Going over the newest pages for common faults",
+   "updated": "2026-12-29T22:02:51Z",
    "log": [
+    [
+     "waiting",
+     "Tested the new Settings and sent the findings on",
+     "2026-12-29T18:31:24Z"
+    ],
     [
      "waiting",
      "Tested Game Market and loans, waiting for the new Settings",
@@ -476,11 +480,6 @@
      "waiting",
      "League fixes and Coming up pictures are out in 0.152.0",
      "2026-12-29T07:51:13Z"
-    ],
-    [
-     "waiting",
-     "League fixes and Coming up pictures are with Test",
-     "2026-12-29T04:56:25Z"
     ]
    ]
   },
@@ -488,10 +487,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Last recording test on Windows for the Clips page",
-   "updated": "2026-12-29T18:51:24Z",
-   "version": "0.168.0",
+   "doing": "Fixing how recordings are shown, and reading new characters",
+   "updated": "2026-12-29T22:02:50Z",
    "log": [
+    [
+     "working",
+     "Last recording test on Windows for the Clips page",
+     "2026-12-29T18:51:24Z"
+    ],
     [
      "working",
      "Last test on Windows for the Clips page, which comes in 0.166.0",
@@ -536,11 +539,6 @@
      "waiting",
      "Genshin dailies from recordings are approved for the next version",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "waiting",
-     "Reading Genshin dailies from recordings is ready for testing",
-     "2026-12-29T00:52:29Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -548,10 +546,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Search in AI chats is approved and comes in 0.166.0",
-   "updated": "2026-12-29T18:51:24Z",
+   "status": "working",
+   "doing": "Fixing small faults on the AI, Torn and Cards pages",
+   "updated": "2026-12-29T22:02:51Z",
    "log": [
+    [
+     "waiting",
+     "Search in AI chats is approved and comes in 0.166.0",
+     "2026-12-29T18:51:24Z"
+    ],
     [
      "waiting",
      "Search in AI chats is with Test",
@@ -596,11 +599,6 @@
      "working",
      "Fixing old sessions on the AI board, panels, queued messages and the Torn travel timer",
      "2026-12-29T11:06:30Z"
-    ],
-    [
-     "waiting",
-     "Call Maya is out in 0.145.0",
-     "2026-12-29T04:51:35Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -608,11 +606,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Three more fixes are ready for the next version",
-   "updated": "2026-12-29T18:26:32Z",
-   "next": "Fixes for Events and Wishlist",
+   "status": "working",
+   "doing": "Fixing Shortcuts so web links are kept when MAYA updates",
+   "updated": "2026-12-29T22:02:51Z",
    "log": [
+    [
+     "idle",
+     "Three more fixes are ready for the next version",
+     "2026-12-29T18:26:32Z"
+    ],
     [
      "idle",
      "Safer saving is ready for the next version",
@@ -657,11 +659,6 @@
      "waiting",
      "Codex has two large jobs: safer saving and eleven fixes",
      "2026-12-29T11:51:24Z"
-    ],
-    [
-     "waiting",
-     "Two large jobs are ready for Codex: safer saving and eleven fixes",
-     "2026-12-29T11:49:44Z"
     ]
    ]
   },
@@ -669,9 +666,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Measuring on Windows if the new pages make MAYA slower",
-   "updated": "2026-12-29T18:51:24Z",
+   "doing": "Fixing songs without names and songs added twice to playlists",
+   "updated": "2026-12-29T22:02:51Z",
    "log": [
+    [
+     "working",
+     "Measuring on Windows if the new pages make MAYA slower",
+     "2026-12-29T18:51:24Z"
+    ],
     [
      "waiting",
      "Music with the sound off needs one last test on the PC",
@@ -716,21 +718,21 @@
      "working",
      "Fixing three small things in pasting songs from Spotify",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "waiting",
-     "Better song lookup and a new Add songs window are waiting for testing",
-     "2026-12-28T23:26:54Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Smoother message cards are approved for the next version",
-   "updated": "2026-12-29T18:51:24Z",
+   "status": "working",
+   "doing": "Making a game start through its own launcher",
+   "updated": "2026-12-29T22:02:51Z",
    "log": [
+    [
+     "idle",
+     "Smoother message cards are approved for the next version",
+     "2026-12-29T18:51:24Z"
+    ],
     [
      "waiting",
      "Checked the motion on every new page, small fixes ready for the next version",
@@ -775,11 +777,6 @@
      "waiting",
      "The page no longer jumps when a menu closes. Testing on Windows",
      "2026-12-29T04:51:35Z"
-    ],
-    [
-     "waiting",
-     "Closing a menu no longer moves the page. Waiting for testing",
-     "2026-12-29T04:15:01Z"
     ]
    ]
   }
