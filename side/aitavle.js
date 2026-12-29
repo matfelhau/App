@@ -10,7 +10,7 @@ const aySpinn='<svg class="aysp" viewBox="0 0 20 20" aria-hidden="true"><circle 
 const ayHvem=r=>`<div class="ayh">${ayLogo(r.id)}<div><b class="el">${aiNavn(aiW2(r.id))}</b><small>${aiProg(r.id)}${r.fast?', scheduled':''}</small></div></div>`,ayNavnA=a=>esc(a.n||a.r||'Agent');
 const ayPil=(k,t)=>`<span class="ayp ay-${k}">${k==='jobb'?aySpinn:ic(AIMERKE[k][1])}${t||AIMERKE[k][0]}</span>`;
 const ayKnapp=(r,k)=>acKan(r)&&!r.fast?aiKnapp2(r,k):k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">Open</button>`:aiKnapp2(r,k).replace(/<svg.*?<\/svg>/,''),ayTidT=r=>{const m=aiJobbet(r.id);return m===null?'':`${ic('clock')}<time>${aiTid(m)}</time>`};
-const ayFot=(r,k)=>`<footer>${ayTidT(r)}<span>${aiPauseKnapp(r,k)}${aiKnapp({id:r.id})}${ayKnapp(r,k)}</span></footer>`,ayTitR=r=>`<a class="ayt" href="#ai/${r.id}">${aiTit(r)}</a>`;
+const ayFot=(r,k)=>`<footer>${ayTidT(r)}<span>${aiPauseKnapp(r,k)}${aiKnapp({id:r.id})}${ayKnapp(r,k)}</span></footer>`,ayTitR=r=>`<a class="ayt" href="#ai/${r.id}"${aiTitHel(r,28)}>${aiTit(r)}</a>`;
 const ayStatus=(r,k)=>k==='vent'&&acSpor(r.id)[0]?acKort(acSpor(r.id)[0]):k==='vent'?`<p class="ayq">${aiStatT(r,k)}</p>`:`<p class="ays ay-${k}">${ic(k==='jobb'?'corner-down-right':['tur','lest','lagt'].includes(k)?r.tom?'message-circle':'check':r.galt||r.state==='failed'?'circle-x':'clock')}${k==='jobb'?ayLys(aiStatT(r,k)):`<span class="el">${aiStatT(r,k)}</span>`}</p>`;
 // De som jobber først, så de nyeste. Rekkefølgen på linjen er etter når de begynte.
 const ayAg=(r,n)=>[...r.A].sort((a,b)=>(a.st!=='jobber')-(b.st!=='jobber')||b.s-a.s).slice(0,n).sort((a,b)=>a.s-b.s);
@@ -95,7 +95,7 @@ const ayFastPanel=G=>`<aside class="ayz" aria-label="Scheduled jobs"><header><h2
 const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{weekday:'long'})+' '};
 /* ---------- Fanen ---------- */
 function ayNaa(){
-  ayHentJobber();const G=ayFaste(AINAA.L),nG=G.filter(g=>g.j?.paa!==false).length+atJobber().filter(j=>j[4]).length,L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg',bryter=!rolig||deg||atMed()&&!!ATL?.length;
+  ayHentJobber();const G=ayFaste(AINAA.L),nG=G.filter(g=>g.j?.paa!==false).length+atJobber().filter(j=>j[4]).length,L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg',bryter=!rolig||deg||atMed()&&!!ATL?.length;
   const VIS=!bryter?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`,alle=[...K.vent,...K.jobb,...K.tur,...K.stopp,...K.selv,...K.lest,...K.lagt],topp=`<div class="ayn"><div>${VIS}</div><button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled${nG?`<span class="ovl">${nG}</span>`:''}</button>${aiKn()}${ayPanel?ayFastPanel(G):''}</div>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
   return`<section class="ay">${topp}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):ayTavle(K)}</section>${rolig&&!deg?aiRolig(K):''}`;

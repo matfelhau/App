@@ -1,5 +1,48 @@
 [
  {
+  "v": "0.157.0",
+  "d": "2026-12-29T13:42Z",
+  "n": [
+   "AI: send a message while the AI is working. It waits in line, and you can press Steer to send it right away, or Cancel",
+   "AI: sessions get short titles, and you can remove a session from the board",
+   "AI: going back from a conversation or an issue takes you one step, to the same place",
+   "Call Maya is always next to the bell. You can turn it off in Settings, AI",
+   "Torn: the countdown to landing comes first at the top while you fly"
+  ],
+  "r": [
+   "Old sessions no longer come back to the board as new"
+  ]
+ },
+ {
+  "v": "0.156.0",
+  "d": "2026-12-29T12:21Z",
+  "n": [
+   "Clips: leave out a game by typing its name, and choose length and quality for each game",
+   "Gacha: the monthly card in Genshin, and a Characters page like the one for Star Rail",
+   "Spending suggests cards and battle passes seen in your recordings, and counts them only when you say yes"
+  ],
+  "r": [
+   "Recording starts again right away when a disk that dropped out is back",
+   "You stay on the same tab when MAYA updates",
+   "Settings no longer jumps while the first copy is made"
+  ]
+ },
+ {
+  "v": "0.155.0",
+  "d": "2026-12-29T12:01Z",
+  "n": [
+   "Compare: Games, Months and Any dates are in the menu now",
+   "Achievements has its own page under Stats when Steam is connected",
+   "Best of seven is back: pick two games at the bottom of Cup"
+  ],
+  "r": [
+   "Compare shows the right difference in hours when there are 100 hours or more",
+   "A game on both Steam lists stays when you turn one of the lists off",
+   "Choosing a search result on Stats always shows the row, also when the list had a filter",
+   "Music under Stats appears with your first song"
+  ]
+ },
+ {
   "v": "0.154.0",
   "d": "2026-12-29T11:23Z",
   "n": [

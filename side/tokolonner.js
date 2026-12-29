@@ -1,8 +1,8 @@
 /* Sidemenyen i to kolonner (valget «List»): fem faste deler ytterst, og sidene i den valgte delen ved siden av. Under listen står noe fra delen. Settes inn foran start.js av build.py. */
 // [nøkkel, navn, tegn, sidene i delen]. En side hører bare til én del, og rekkefølgen i delen følger store.menyrekke.
-const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka']],['spille','Play','gamepad-2',['spill','okter','gacha','samlekort','spending','challenges','torn']],['pc','PC','monitor',['pc-tid','musikk','snarveier']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf']]];
+const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka']],['spille','Play','gamepad-2',['spill','okter','gacha','samlekort','spending','challenges','torn']],['pc','PC','monitor',['pc-tid','musikk','snarveier']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf','prest']]];
 // Sidene som ikke står i PAGES, med siden de kommer etter i den første rekkefølgen.
-const TKEKSTRA=[['next','Next','circle-check','oversikt'],['uka','Your week','calendar','next'],['stats','All stats','chart-column','challenges'],['to','Compare','versus','stats'],['graf','Your graphs','chart-line','to']];
+const TKEKSTRA=[['next','Next','circle-check','oversikt'],['uka','Your week','calendar','next'],['stats','All stats','chart-column','challenges'],['to','Compare','versus','stats'],['graf','Your graphs','chart-line','to'],['prest','Achievements','trophy','graf']];
 let tkSist='hjem';
 const tkHer=()=>TKDELER.some(d=>d[3].includes(page))?page:menySide(),tkDel=()=>TKDELER.find(d=>d[3].includes(tkHer()))?.[0]||'';
 // Er vinduet smalere enn TKMINST, er det ikke plass til begge kolonnene. Da står sidene i den valgte delen rett under den, i den samme kolonnen.
@@ -14,7 +14,7 @@ function tkOkter(){
 }
 // Hvert prosjekt kan foldes inn med pilen, og det huskes til neste gang. Er det foldet inn, bærer navnet merket til den økta som haster mest, så ingenting blir borte. Pilen og listen under er de samme som i undermeny.js.
 let tkInne=new Set,tkUr=0;try{tkInne=new Set(JSON.parse(localStorage.getItem('altmulig-aifoldet'))||[])}catch{}
-const tkValgt=r=>sideNavn===r.id||location.hash==='#ai/'+r.id,tkRad=([r,s],inne)=>`<a class="tka" href="#ai/${r.id}" data-nk="ai-${r.id}" ${!inne&&tkValgt(r)?'aria-current="page"':''} aria-label="${aiTit(r)}. ${AIMERKE[s][0]}"><i class="tkp ${AIMERKE[s][2]}"></i><span class="el">${aiTit(r)}</span></a>`;
+const tkValgt=r=>sideNavn===r.id||location.hash==='#ai/'+r.id,tkRad=([r,s],inne)=>`<a class="tka" href="#ai/${r.id}" data-nk="ai-${r.id}"${aiTitHel(r,22)} ${!inne&&tkValgt(r)?'aria-current="page"':''} aria-label="${aiTit(r)}. ${AIMERKE[s][0]}"><i class="tkp ${AIMERKE[s][2]}"></i><span class="el">${aiTit(r)}</span></a>`;
 const tkUnder=k=>k!=='ai'?'':tkOkter().map(([w,L])=>{const inne=tkInne.has(w),s=inne&&['vent','jobb','tur'].find(s=>L.some(o=>o[1]===s)),n=esc(aiVId(w)),her=inne&&L.some(o=>tkValgt(o[0]));
   return`<div class="undp tkg" data-nk="aig-${n}"><h6><button class="tkna${s==='tur'?' tkul':''}" data-do="tknavn" data-id="${n}" data-nk="ain-${n}" ${her?'aria-current="page"':''} ${s?`aria-label="${aiNavn(w)}. ${AIMERKE[s][0]}"`:''}><span class="el">${aiNavn(w)}</span>${s&&s!=='tur'?`<i class="tkp ${AIMERKE[s][2]}"></i>`:''}</button></h6><button class="undpil" data-do="tkfold" data-id="${n}" data-nk="aip-${n}" aria-expanded="${!inne}" aria-label="Sessions in ${aiNavn(w)}">${ic('chevron-right')}</button><div class="undl${inne?'':' undut'}"><div role="group" aria-label="${aiNavn(w)}">${L.map(x=>tkRad(x,inne)).join('')}</div></div></div>`}).join('');
 // Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
@@ -26,7 +26,7 @@ function tegnKolonner(){
   const app=$('app'),her=tkHer(),del=tkDel();if(del)tkSist=del;const k=tkSist,smal=innerWidth<TKMINST,S=tkSider(k),v=(AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).length;
   const spilt=page==='spill'&&sideNavn&&undSpill();
   app.toggleAttribute('data-smal',smal);
-  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${n}</a>`).join('')}</div>`:''}`).join(''));
+  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${n==='Achievements'?'Achieve&shy;ments':n}</a>`).join('')}</div>`:''}`).join(''));
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
   menySett($('nav'),smal?'':k==='ai'?undAlene('ai'):S.map(p=>undRad(p,{merk:!(p[0]==='spill'&&spilt)})).join(''));
   menySett($('delmer'),loaded||demo?tkUnder(k):'');

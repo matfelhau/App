@@ -3,7 +3,7 @@
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),mock=fs.readFileSync(__dirname+'/test.js','utf8').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,''),FIL='~/AppData/Local/AltMulig/app/data.json';
 process.env.TZ='Europe/Oslo';let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;if(!c||process.env.ALT)console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).replace(/\s+/g,' ').slice(0,600))};
 // Fanene fra sist åpnes bare i programmet (startSide i innst.js). Med «somapp» i localStorage gjør prøven det samme.
-const HTML=os.tmpdir()+'/veiene-'+process.pid+'.html';{const r=fs.readFileSync(__dirname+'/index.html','utf8'),h=r.replace("if(location.protocol!=='app:'||location.hash)return;const h=faStart()","if(!localStorage.getItem('somapp')||location.hash)return;const h=faStart()"),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+';globalThis.INNE=s=>eval(s);'+h.slice(i));if(h===r)throw Error('startSide er flyttet')}
+const HTML=os.tmpdir()+'/veiene-'+process.pid+'.html';{const r=fs.readFileSync(__dirname+'/index.html','utf8'),h=r.replace("if(location.protocol!=='app:')return;if(location.hash){","if(!localStorage.getItem('somapp'))return;if(location.hash){"),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+';globalThis.INNE=s=>eval(s);'+h.slice(i));if(h===r)throw Error('startSide er flyttet')}
 const NÅ=+new Date('2026-12-28T21:00:00+01:00'),dag=k=>new Date(NÅ-k*864e5).toISOString().slice(0,10),kl=(k,t)=>+new Date(dag(k)+'T'+t+':00+01:00');
 /* ---------- Oppdiktede data: litt av alt, så ingen side er tom fordi noe mangler ---------- */
 const SPILL=['Valheim','Hades II','Genshin Impact','Stardew Valley'],PROG=[['Discord','Prat'],['Google Chrome','Nettleser'],['Code','Lage']];
@@ -119,7 +119,7 @@ async gamlevalg(){
 async skjulte(){
   // [knappen, alle som har stått der, siden, den som åpner seg i stedet, og hvordan du kommer dit]
   const naa=Math.round(NÅ/1e3),PR=JSON.stringify({p:[1,2,3,4].map(i=>['A'+i,naa-i*9e5]),s:[1,2,3,4,5].map(i=>['A'+i,'Trophy '+i,'x',0,'']),n:[],t:[]});
-  const G=[['lgside','durcys'.split(''),'challenges',"DO.fane('league')"],['pqfane',['mnd','vegg','dag','to'],'spill',"(DO.undertil('tid'),DO.pqaar('2026'))"],['dpvis',['to','dag','flyt','en'],'to',"DO.cmvis('dato')"]];
+  const G=[['lgside','durcys'.split(''),'challenges',"DO.fane('league')"],['pqfane',['mnd','vegg','dag','to'],'prest',"DO.pqaar('2026')"],['dpvis',['to','dag','flyt','en'],'to',"DO.cmvis('dato')"]];
   const D=data({foer:{'Hades II':6000},steam:['Hades II'],ligpar:{[dag(1)]:[['Valheim','Hades II']]}}),LIB={k:'b',l:['Valheim','Hades II'].map((n,i)=>({b:'Steam',n,d:'D:\\'+i,id:['892970','1145350'][i],gb:1,s:'ok'}))};
   // Visningene kom med den samme pakken som Best of seven. Uten den er det ingenting å åpne.
   {const p=await apne(D),med=await p.e('!!DO.syvapne');await p.context().close();if(!med)return}
@@ -129,7 +129,7 @@ async skjulte(){
   await Promise.all(G.map(async([d,V,s,vei])=>{for(const v of V){
     const p=await apne(D,{hash:s,F:{'steamnokkel:':'1','steamauto:':'1','steampr:892970|s':PR,'steampr:1145350|s':PR},ls:{'altmulig-compare':JSON.stringify({peri:'x',seier:'x',skala:'x',enhet:'x',mer:'x',hvem:'Borte',lengst:'x',time:99,mnd:'x'})}});
     if(d==='pqfane'){await p.evaluate(l=>window.__send?.(l),LIB)}
-    await p.e(`(${vei},1)`);await p.vent(400);const K=()=>p.evaluate(d=>[...document.querySelectorAll(`#view [data-do=${d}],#head [data-do=${d}]`)].map(b=>[b.dataset.id,b.getAttribute('aria-pressed')]),d);
+    await p.e(`(${vei},1)`);await p.vent(400);const K=()=>p.evaluate(d=>[...document.querySelectorAll(`#view [data-do=${d}],#head [data-do=${d}],#nav [data-do=${d}]`)].map(b=>[b.dataset.id,b.getAttribute('aria-pressed')||(b.closest('#nav')?String(b.getAttribute('aria-current')==='page'):null)]),d);
     const L=await K();ok(`${d}: raden er der`,L.length>1,L);await p.e(`(DO.${d}('${v}'),1)`);await p.vent(400);await se(p,`${d}=${v}`,s);const N=await K(),valgt=N.filter(x=>x[1]==='true').map(x=>x[0]).join(),skjult=!L.some(x=>x[0]===v);
     ok(`${d}=${v}: ${skjult?'er skjult og åpner den første':'åpner den fanen'}`,valgt===(skjult?d==='lgside'?'u':L[0][0]:v),[N,v]);if(d==='lgside')ok('kampene fra før er tatt vare på',(await p.e('store')).ligpar?.[dag(1)]?.length===1);await p.context().close()}}))},
 /* ---------- En data.json fra en eldre utgave ---------- */
