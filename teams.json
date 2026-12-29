@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T16:42:23Z",
+ "updated": "2026-12-29T16:42:27Z",
  "teams": [
   {
    "id": "development",
@@ -605,10 +605,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "21 fixes from Codex are ready for the next version",
-   "updated": "2026-12-29T16:42:22Z",
+   "status": "waiting",
+   "doing": "Safer saving is waiting for two teams to approve it",
+   "updated": "2026-12-29T16:42:26Z",
+   "next": "Let MAYA open new Codex chats",
    "log": [
+    [
+     "idle",
+     "21 fixes from Codex are ready for the next version",
+     "2026-12-29T16:42:22Z"
+    ],
     [
      "working",
      "Testing eleven fixes and a cleanup from Codex together",
@@ -653,11 +659,6 @@
      "idle",
      "Seventeen tasks checked and reported",
      "2026-12-29T04:11:52Z"
-    ],
-    [
-     "working",
-     "Listing everything MAYA can measure and testing the new year",
-     "2026-12-29T03:40:58Z"
     ]
    ]
   },
