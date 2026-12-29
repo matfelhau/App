@@ -29,10 +29,10 @@ function likGjor(a,b){
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
 function huskFane(){
-  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='ai'&&!aiHer()?aiFane:'';if(!f||history.state?.sf===f)return;
+  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='ai'&&!aiHer()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
-addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f.split('~')[0])){const[m,...g]=f.split('~');if(abFaneNk()===f)return;muFane=m;if(m==='muart')abSj=g.join('~')}else if(has(AIFANER,f)){if(aiFane===f)return;aiFane=f;aiValgt=''}else if(f.startsWith('okt-')){if(oktV===f.slice(4))return;oktV=f.slice(4)}else return;if(samme)draw()});
+addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f.split('~')[0])){const[m,...g]=f.split('~');if(abFaneNk()===f)return;muFane=m;if(m==='muart')abSj=g.join('~')}else if(has(AIFANER,f.split('~')[0])){const[m,...g]=f.split('~'),v=g.join('~');if(aiFane===m&&aiValgt===v)return;aiFane=m;aiValgt=v}else if(f.startsWith('okt-')){if(oktV===f.slice(4))return;oktV=f.slice(4)}else return;if(samme)draw()});
 function tegnSti(){
   huskFane();
   const S=sti();

@@ -18,6 +18,8 @@ const undSpill=()=>{const n=likt(medNavn(sideNavn).m||sideNavn);return menySpill
 const undListe=p=>{const U=UNDER[p];return U?U.L().filter(x=>U.over===undefined||x[0]!==U.over):[]};
 // Undersiden du er på, blant dem som har en linje i menyen. null betyr siden selv.
 function undNaa(p){const U=UNDER[p];if(!U||tkHer()!==p)return null;const k=U.naa();return k===null||k===U.over||!undListe(p).some(x=>x[0]===k)?null:k}
+// Undersidene i søket. De på Games, Cards og Arcade står i SOKSIDER fra før, med egne ikoner.
+const undSok=()=>['okter','pc-tid','musikk','ai','stats'].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||'';return undListe(p).map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
 /* ---------- Hva som er foldet ut ---------- */
 // Huskes til neste gang MAYA starter. Siden du starter på, er alltid åpen.
 let undApne=null,undSist='',undVent=0,undHold=false;try{const L=JSON.parse(localStorage.getItem('altmulig-undermeny'));if(Array.isArray(L))undApne=new Set(L.filter(k=>k in UNDER))}catch{}
