@@ -21,6 +21,8 @@ const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STA
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
 // En fane uten innhold vises ikke.
 const alsHar=o=>!!alsForside(o)||alsRegn(o).length>0;
+// Menyen viser de samme områdene. Utenfor Stats regnes de ikke ut på nytt hvert minutt bare for den.
+let alsSidene=null;function alsSider(){if(page==='stats'||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
 /* ---------- Tallene i ord ---------- */
 const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
@@ -111,7 +113,7 @@ function alsAlt1(){
 }
 /* ---------- Siden ---------- */
 function alsSide(){
-  const{o,v,u}=alsHer(),O=Object.keys(ALSNAVN).filter(alsHar),her=O.includes(o)?o:'';
+  const{o,v,u}=alsHer(),O=alsSider(),her=O.includes(o)?o:'';
   const felt=`<label class="sfl alsf">${ic('search')}<input class="in" id="alsok" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="alssk" placeholder="Find a number" aria-label="Find a number" value="${esc(alsQ)}"></label>`;
   return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1()];
 }

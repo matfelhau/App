@@ -11,7 +11,7 @@ const faHer=()=>page==='spill'&&sideNavn?'spill/'+encodeURIComponent(sideNavn):[
 const faValg=()=>({peri,per,serie,valgt,dagV,filt}),faSett=v=>{if(v){peri=v.peri;per=v.per;serie=v.serie;valgt=v.valgt;dagV=v.dagV;filt=v.filt}};
 // [navn, ikon] for en fane.
 function faNavn(t){
-  const[p,...R]=t.h.split('/');if(p==='hylle'){const N=R.map(i=>hyller().find(h=>h.id===i)?.n).filter(Boolean);return[esc(N.join(' and ')||'Shelf'),ic('layers')]}if(p==='spill'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}const x=medNavn(n);return[vis(x.n),spillIko(x)]}
+  const[p,...R]=t.h.split('/');if(p==='hylle'){const N=R.map(i=>hyller().find(h=>h.id===i)?.n).filter(Boolean);return[esc(N.join(' and ')||'Shelf'),ic('layers')]}if(p==='spill'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}const x=medNavn(n);return[visX(x),spillIko(x)]}
   if(p==='spill'&&has(FANENAVN,t.f))return[FANENAVN[t.f],ic({bib:'gamepad-2',ko:'list',tid:'chart-line',bilder:'image',klipp:'video'}[t.f])];if(p==='challenges'&&t.f!=='alt'&&has(UTFNAVN,t.f))return[UTFNAVN[t.f],ic(UFIKON[t.f])];
   if(p==='pc-tid'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return[esc(vis(n)),ico(n)]}
   if(p==='ai')return['AI',ic('sparkles')];if(p==='musikk'&&R.length){let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return[esc(artNavnet(n)),ic('music')]}
