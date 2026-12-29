@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.146.0",
+  "d": "2026-12-29T02:30Z",
+  "n": [
+   "Press Sessions or Games in the menu to fold them in and out. You stay on the page you are on",
+   "Press Music, Cards, Arcade, PC time or All stats to open their page, and press again to fold them",
+   "Find a game: a search at the top of the list of games in Stats. Long lists there have one too when you show all"
+  ],
+  "r": [
+   "The box in How the day went, and in the other graphs with lines, has the same icons and colours as the lines, and no longer covers where they end",
+   "Tonight is gone from Overview"
+  ]
+ },
+ {
   "v": "0.145.0",
   "d": "2026-12-29T02:11Z",
   "n": [
