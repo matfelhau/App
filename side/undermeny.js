@@ -27,8 +27,12 @@ const undSok=()=>['okter','pc-tid','musikk','ai','stats','to',...(pqKan()?['pres
 let undApne=null,undSist='',undVent=0,undHold=false;try{const L=JSON.parse(localStorage.getItem('altmulig-undermeny'));if(Array.isArray(L))undApne=new Set(L.filter(k=>k in UNDER))}catch{}
 const undLagre=()=>{try{localStorage.setItem('altmulig-undermeny',JSON.stringify([...undApne]))}catch{}};
 function undSett(p,paa){if(undApne.has(p)===paa)return;paa?undApne.add(p):undApne.delete(p);undLagre()}
-// Kommer du til en side fra et annet sted, foldes den ut (også når undersidene først kommer sammen med tallene), og linjen din rulles fram etter at menyen er tegnet.
-function undKom(her){undApne??=new Set;{const k=has(UNDER,her)?undPaa(her):null;if(k!==null)undHusk.set(her,k)}const ny=her!==undSist;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)}
+// Husk siste underside også når fanene står øverst. Bare sidemenyen skal foldes ut.
+function undKom(her){
+  const k=undPaa(her);if(k!==null)undHusk.set(her,k);
+  if(!undMeny())return;
+  undApne??=new Set;const ny=her!==undSist;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)
+}
 // Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
 function undGli(){const n=$('nav');n.dataset.gli='';clearTimeout(undVent);undVent=setTimeout(()=>{delete n.dataset.gli;undSyn()},300)}
 let undSted='';
