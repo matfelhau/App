@@ -2,6 +2,7 @@
    Claude Code og Codex sletter loggene sine etter omtrent en måned, så tallene lagres med en gang. core.js teller (ailogg:), og sender bare tall og navnet på mappen. */
 // days[dato].ax[økt] = [tokens skrevet, lest første gang, lest på nytt, agenter, sekundene de jobbet, filer endret]. Bare for økter MAYA alt har på den dagen.
 // days[dato].aj[økt] = [[meldinger, linjer lagt til, linjer fjernet, nye filer, lengste tur i sekunder, avbrutt, feil, avslag], {verktøy: antall}, {modell: [skrevet, lest første gang, lest på nytt]}]. Tallene kom i 0.89.0, og loggene leses én gang til for dem (store.ailogg2).
+// aj kan ha en fjerde liste, det AI-en fikk gjort: [oppgaver besvart, commits, sekunder du ventet, sekunder den ventet på deg, hvor mange ganger det, issues lukket, pull requests åpnet]. Mangler den, var alt null, eller loggen var borte før tallene kom (store.ailogg7).
 // store.aifor = {til: dato, d: {dato: {ak, akt, ax}}} er øktene fra før MAYA målte dem. De ligger for seg, så ingen andre tall endres, ingen dag telles to ganger, og de kan tas bort igjen.
 // store.ailest er hvor langt i loggene vi har lest. store.aiforav = 1 når de gamle øktene er slått av.
 const aiForDag=n=>{const F=store.aifor;return F&&!store.aiforav&&n<F.til&&F.d&&has(F.d,n)?F.d[n]:null},aiDag=k=>{const n=key(dayAt(k)),d=store.days[n],f=aiForDag(n);return aiSamDag(store.aiunder&&(f||d)?auDag(f?{...(d||{}),...f}:d):f?{...(d||{}),...f}:d)};
@@ -12,7 +13,7 @@ const AIVERKT=['les','endre','kjor','sok','nett','agent','spor','annet'];
 function aiMerRen(a){
   const nr=v=>Number.isFinite(v)&&v>=0;if(!Array.isArray(a)||!Array.isArray(a[0])||a[0].length!==8||!a[0].every(nr)||!loggObj(a[1])||!loggObj(a[2]))return null;
   const V={},M={};for(const k of AIVERKT)if(has(a[1],k)&&a[1][k]>0&&nr(a[1][k]))V[k]=a[1][k];for(const k of Object.keys(a[2]).slice(0,40)){const v=a[2][k];if(/^[a-z0-9][\w.:-]{0,59}$/i.test(k)&&Array.isArray(v)&&v.length===3&&v.every(nr)&&v.some(n=>n>0))M[k]=v}
-  return a[0].some(n=>n>0)||Object.keys(V).length||Object.keys(M).length?[a[0],V,M]:null;
+  const G=Array.isArray(a[3])&&a[3].length===7&&a[3].every(nr)&&a[3].some(n=>n>0)?[a[3]]:[];return a[0].some(n=>n>0)||Object.keys(V).length||Object.keys(M).length||G.length?[a[0],V,M,...G]:null;
 }
 let aiTeller=false,aiTeltT=0,aiVentet=0,aiForValg=0;
 // MAYA ser etter nye linjer hvert halve minutt, så korte runder ble nesten borte. Loggen har de riktige tidene, og de slås sammen med det MAYA alt har målt.
@@ -81,7 +82,9 @@ async function aiTell(){
   // Meldinger med bilder, logger over 120 MB og økter med flere enn 500 agenter ble telt for lavt. De leses én gang til (store.ailogg5).
   if(!store.ailogg5){store.ailogg5=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
   // Dager der økta bare hadde én melding, manglet. De hentes én gang fra loggene som finnes (store.ailogg6).
-  if(!store.ailogg6){store.ailogg6=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
+  if(!store.ailogg6){store.ailogg6=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
+  // Oppgavene AI-en ble ferdig med, commits og ventetiden kom senere. De hentes én gang fra loggene som finnes (store.ailogg7).
+  if(!store.ailogg7){store.ailogg7=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
   if(store.ailest>Date.now()){store.ailest=undefined;dirty=true}
   try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')+soneListe()));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=Math.min(o.til,Date.now());dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
   // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.
