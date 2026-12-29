@@ -38,8 +38,15 @@ async()=>{ // Tilbake og fram
   ok('uten oversikt er navnet foran streken bare tekst',!await p.locator('#head .tvei button').count()&&(await p.stil()).vei==='Sessions');await p.trykk('[data-nk="challenges/market"]');await p.trykk('#head .tvei button');ok('ellers går det til oversikten',lik((await p.stil()).merket,['challenges']));await p.context().close()},
 async()=>{ // AI: undersidene står rett i kolonnen
   const p=await apne(1440);await p.til('ai');for(const k of['aisak','aipro','aiide','aitid','ainaa']){await p.trykk(`#nav [data-nk="ai/${k}"]`);const q=await p.stil();ok('AI '+k,lik(q.merket,['ai/'+k])&&q.vei==='AI'&&!q.faner,q)}ok('AI har ingen pil i kolonnen',!await p.locator('.undpil').count());await p.context().close()},
+async()=>{ // Et valg i toppfanene skal også huskes av sidemenyen.
+  const p=await apne(1400);await p.til('okter');await p.trykk('[data-nk="okter/mnd"]');
+  await p.setViewportSize({width:900,height:900});const f='#head [data-do=oktvis2][data-id=vaner]';await p.trykk(f);
+  ok('900: Habits er valgt',await p.getAttribute(f,'aria-pressed')==='true');
+  await p.trykk('[data-nk=gacha]');await p.setViewportSize({width:1400,height:900});
+  await p.locator('[data-nk=pil-okter]').waitFor();await p.trykk('#nav a[data-nk=okter]');
+  const q=await p.stil();ok('1400: Sessions husker Habits fra toppfanene',q.h1==='Habits'&&lik(q.merket,['okter/vaner']),q);await p.context().close()},
 async()=>{ // Vinduer på 600 til 1000 har faner, og smalere har menyen øverst
-  const p=await apne(900);await p.til('okter');ok('900: fanene står øverst, uten vei foran',await p.locator('#head .fnr button').count()===6&&!await p.locator('#head .tvei').count());await p.setViewportSize({width:1000,height:900});await p.vent(300);ok('1000: undersidene er i menyen',(await p.stil()).faner===0&&await p.isVisible('[data-nk="okter/vaner"]'));
+  const p=await apne(900);await p.til('okter');ok('900: fanene står øverst, uten vei foran',await p.locator('#head .fnr button').count()===6&&!await p.locator('#head .tvei').count());await p.setViewportSize({width:1000,height:900});await p.locator('[data-nk="okter/vaner"]').waitFor();ok('1000: undersidene er i menyen',(await p.stil()).faner===0&&await p.isVisible('[data-nk="okter/vaner"]'));
   await p.setViewportSize({width:420,height:900});await p.vent(300);ok('420: ingen faner',(await p.stil()).faner===0);await p.trykk('#mobk');await p.trykk('#nav a[data-nk=spill]');const ut=()=>p.isVisible('#nav a[data-nk=spill]');ok('420: menyen står til du velger en underside',await ut()&&await p.isVisible('[data-nk="spill/tid"]'));const r=await p.locator('[data-nk=pil-spill]').boundingBox();ok('420: pilen er 38 × 36',r.width===38&&r.height===36,r);
   await p.trykk('[data-nk="spill/ko"]');ok('420: så lukkes den',!await ut()&&(await p.stil()).h1==='Up next',await p.stil());await p.trykk('#mobk');await p.trykk('[data-nk="spill/tid"]');ok('420: også når du alt er på siden',!await ut());await p.trykk('#mobk');await p.trykk('#nav a[data-nk=gacha]');ok('420: en side uten undersider lukker med en gang',!await ut());await p.context().close()}
 ].map(f=>f().catch(e=>{feil++;console.log('FAIL krasj '+e.stack.slice(0,900))})));await b.close();ok('ingen feil på siden',!errs.length,errs);console.log(pass+' ok, '+feil+' feil');process.exit(feil?1:0)})();

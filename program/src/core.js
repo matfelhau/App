@@ -80,7 +80,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
+  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next)return byttMotor(vis);
@@ -907,6 +907,7 @@ while($true){
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
   const ideMappe=async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
+  const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
   const minide=last('minide.js',{spiller:()=>spiller});
   const ideer=last('ideer.js',{spiller:()=>spiller,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
@@ -934,7 +935,7 @@ while($true){
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
   const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
-  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,minide,endringer,utkast])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,minide,endringer,utkast,aisok])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
     twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
@@ -948,8 +949,15 @@ while($true){
     hent:(u,o)=>net.fetch(u,o),versjonNå:process.versions.electron,nyere:lib.newer,
     fri:()=>motorFri()&&!busy&&!opptak?.opptatt()&&!aichat?.opptatt()&&!utkast?.venter(),
     kanBytte:vis=>vis||!win.isVisible(),lagre:()=>flush(true),taKopi:v=>{
-      const f=path.join(DATA,'data.json');
-      fs.copyFileSync(f,path.join(DATA,'data-for-skall-'+v+'.json'));
+      // Ved avbrudd blir arbeidsfilen tatt med i «slett-kopier», men aldri i listen over utgaver.
+      const f=path.join(DATA,'data-for-skall-'+v+'.json'),tmp=path.join(DATA,'data-kopi-skall.json');
+      const t=fs.readFileSync(path.join(DATA,'data.json'),'utf8'),d=JSON.parse(t).days;
+      if(!d||typeof d!=='object'||Array.isArray(d))throw Error('EINVAL: data');
+      try{
+        fs.writeFileSync(tmp,t,{flush:true});
+        if(fs.readFileSync(tmp,'utf8')!==t)throw Error('EIO: copy');
+        fs.renameSync(tmp,f)
+      }catch(e){fs.rmSync(tmp,{force:true});throw e}
     },
     avslutt:()=>app.quit(),vis:t=>api.note(t)
   }):null;

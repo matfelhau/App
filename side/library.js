@@ -71,7 +71,7 @@ const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today
 const spillTid=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):x.min>0?'Under 1 min':'No time yet',spillTimer=x=>[spillTid(x),x.v?.b].filter(Boolean).join(', ');
 // Ikonet står bare én gang: på flaten når spillet ikke har bilde, ellers ved navnet. Et spill du ikke har prøvd, er dempet.
 const spillKort=(x,under,knapp=kortKnapp(x))=>`<article class="spk${x.min<1&&!x.sist&&!kjorer(x)?' usp':''}" data-spill="${esc(x.id)}">${spillPynt(x)}<div>${spillBilde(x)?spillIko(x):''}<div><b class="el" title="${esc(visX(x))}">${tilSpill(sideFor(x),esc(visX(x)))}</b><span class="m el">${kortStand(x)||under}</span></div>${knapp}</div></article>`;
-const bibValg=(P,row,sw,btn)=>{const B=Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)),S=store.skjulte||[];return own?P('Library','Where your games come from',[...B.map(b=>row(b,`Show games from ${b}`,sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)),...S.map(n=>row(esc(n),'Hidden from Games. Time is still counted',`<button class="bt" data-do="bvis" data-id="${esc(n)}">Show again</button>`)),...foerValg(row,btn,sw),sbValg(row,sw)]):''};
+const bibButikker=(row,sw)=>own?Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===b)).map(b=>row(b,'',sw('bu-'+b,!(store.butikkerAv||[]).includes(b)).replace('<input',`<input data-butikk="${b}"`),'bu-'+b)).join(''):'';
 const butikkAv=(b,av)=>{if(venterPåFil())return draw();const S=new Set(store.butikkerAv||[]);av?S.add(b):S.delete(b);store.butikkerAv=[...S];save();draw()};
 const utenNavn=(o,x)=>{const N=navnene(x);return Object.fromEntries(Object.entries(o||{}).filter(([k])=>!N.includes(k)))};
 const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')?medNavn(id.slice(2)):undefined);
@@ -151,4 +151,4 @@ const BDO={
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id);if(!x||!utenEget(x))return;store.bildeform=utenNavn(store.bildeform,x);save();draw()},
   bskjul:n=>{store.skjulte=[...new Set([...(store.skjulte||[]),n])];undone=()=>store.skjulte=store.skjulte.filter(x=>x!==n);save();draw();say(`${n} is hidden from Games. Find it again in Settings.`,true)},
-  bvis:n=>{store.skjulte=(store.skjulte||[]).filter(x=>x!==n);save();draw()}};
+  bvis:n=>{store.skjulte=(store.skjulte||[]).filter(x=>x!==n);save();draw();if($('dlg').open&&document.querySelector('.tre'))typene()}};

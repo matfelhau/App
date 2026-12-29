@@ -43,4 +43,4 @@ document.addEventListener('drop',e=>{if(!ltKan(e))return;e.preventDefault();cons
 document.addEventListener('dragend',()=>{if(ltDrar)ltRydd()});
 document.addEventListener('contextmenu',e=>{const b=e.target.closest?.('#slin .slv, #slin .lts');if(!b||e.target.closest('.mzz'))return;e.preventDefault();e.stopImmediatePropagation();ltMeny(e.clientX||b.getBoundingClientRect().left,e.clientY||b.getBoundingClientRect().top)},true);
 const renskLinjetall=s=>{if(s.linjetall===undefined)return;s.linjetall=Array.isArray(s.linjetall)?[...new Set(s.linjetall.filter(ltGyldig))].slice(0,LTMAKS):[];if(!s.linjetall.length)delete s.linjetall};
-const LTDO={ltgaa:id=>{const x=ltLes(id);if(!x)return;if(x.til==='#challenges/norge')return RAMDO.stitil('challenges/norge');location.hash=x.til},ltvelg:()=>{const b=document.querySelector('[data-do=ltvelg]').getBoundingClientRect();ltMeny(b.left,b.bottom+4)}};
+const LTDO={ltgaa:id=>{const x=ltLes(id);if(!x)return;if(x.til==='#challenges/norge')return RAMDO.stitil('challenges/norge');location.hash=x.til}};

@@ -1,0 +1,9 @@
+/* Søk i samtalene på AI-siden (aichatsok.js) */
+:root{--csg:light-dark(#ffe9a8,#6b561a);--csn:light-dark(#ffcf4d,#a07a12)}
+.csf{flex:0 1 220px;min-width:170px}.csf .in{width:100%}
+.csu{list-style:none;margin:0;padding:0;display:grid;gap:8px}.csu button{display:flex;gap:13px;align-items:center;width:100%;padding:13px 16px;text-align:left;background:var(--card);border-radius:11px;box-shadow:var(--ays);transition:background .15s}.csu button:hover{background:var(--d-peker)}
+.csu button>span{min-width:0;display:grid;gap:3px}.csu b{font-weight:400;font-size:14.5px;line-height:22px;color:var(--mid);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.csu mark{background:var(--csg);color:var(--ink);border-radius:4px;padding:1px 4px;font-weight:500;box-decoration-break:clone;-webkit-box-decoration-break:clone}.csu small{font-size:13px;color:var(--mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csu+.bt{margin-top:12px}.csl{display:flex;align-items:center;gap:9px;margin:16px 2px 0}
+.csb{position:sticky;top:-24px;z-index:2;display:flex;align-items:center;gap:6px;margin:-24px 0 0;padding:12px 0;background:var(--card);border-bottom:1px solid var(--line)}.csb>span{flex:1;min-width:0;font-size:13.5px;color:var(--mid)}.csb b{font-weight:500;color:var(--ink)}.csb>.bt{flex:none}.csb>[data-id="-1"] svg{rotate:180deg}
+::highlight(csord){background:var(--csg)}::highlight(csnaa){background:var(--csn)}
+@media(max-width:760px){.csf{flex:1 0 100%;order:-1}}
