@@ -16,7 +16,7 @@ function forrigeSpill(n){
   const N=r===2?[m[1],m[1]+' 1',m[1]+' I']:[`${m[1]} ${r-1}`,`${m[1]} ${ROMER[r-1]||r-1}`],S=skjulteNavn();return synlige().find(x=>!navnene(x).some(k=>S.has(k))&&N.some(k=>navnene(x).includes(likt(k))))||null;
 }
 const komAapne=(n,u)=>demo?say('In the app on your PC, the store page would open now.'):launch({n,u});
-const komSier=x=>x.e&&x.sd&&x.sd!==x.d?`${x.q?'Wikidata':'Steam'} says ${slippTekst(x.sd,true)}`:'';
+const komSier=x=>x.e&&x.sd&&x.sd!==x.d?`${(x.sk?x.sk==='w':x.q)?'Wikidata':'Steam'} says ${slippTekst(x.sd,true)}`:'';
 function kommerSide(x){
   hentKom(x.s);const y={...medNavn(x.n),...(x.s?{sa:x.s}:{})},v=KOMV.get(x.s)||{},ute=erUte(x),b=x.s?', on Steam':'',R=[],ledig=ledigPaa(steamDisk()),f=forrigeSpill(x.n);VIST=new Map([[y.id,y]]);
   const dato=!x.d?'No date yet':x.d.length===10?fmt(from(x.d),{weekday:ute?'long':undefined,day:'numeric',month:'long',year:'numeric'}):slippTekst(x.d,true),om=x.d.length===10&&!ute?slippUnder(x):'';

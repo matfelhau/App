@@ -107,34 +107,38 @@ module.exports=d=>{
   // Er sangen du trykket på, alt lastet i Spotify, trengs ingen lenke. Står den på pause, fortsetter den der den var. Spiller den, begynner den på nytt.
   async function lastet(k,s){
     const m=d.mus();if(!økt(m)||!samme(m,s))return false;const p=(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0),slutten=m.d>0&&m.d-p<3;k.I=null;if(m.s==='spiller'||slutten)d.trykk?.('seek 0');
-    if(m.s==='pause'){d.trykk?.('play');await til(T.vekk,()=>K!==k||d.spiller()||d.mus()?.s==='spiller')}if(K!==k||k.L[k.i]!==s)return true;if(d.mus()?.s!=='spiller'||!samme(d.mus(),s))return false;
+    const nr=k.nr;if(m.s==='pause'){d.trykk?.('play');await til(T.vekk,()=>K!==k||nr!==k.nr||d.spiller()||d.mus()?.s==='spiller')}if(K!==k||nr!==k.nr)return true;if(d.mus()?.s!=='spiller'||!samme(d.mus(),s))return false;
     k.I=[];k.prøvd=0;k.sist=k.fra=Date.now();k.til=Date.now()+T.vent;k.før='';k.spolt=m.s==='spiller'||slutten?Date.now():0;k.rest=1/0;k.gang=3;k.trykt=0;k.midt=-1;return true;
   }
   // Svarer ikke nettet, prøves det igjen. Først etter det går lista videre, og sangen er aldri «ikke funnet» av den grunn.
-  async function lenkene(k,s){for(let n=0;;n++)try{return kjent(s,true)||await Promise.race([finn(s,()=>K===k&&k.L[k.i]===s),new Promise((_,nei)=>setTimeout(nei,T.lenge,Error('SEIN')))])}catch(e){if(e.message==='SPILL'||e.message==='SEIN'||n>1||K!==k||k.L[k.i]!==s)throw e;await pust(T.nett*(n+1))}}
+  async function lenkene(s,ute){for(let n=0;!ute();n++)try{return kjent(s,true)||await Promise.race([finn(s,()=>!ute()),new Promise((_,nei)=>setTimeout(nei,T.lenge,Error('SEIN')))])}catch(e){if(e.message==='SPILL'||e.message==='SEIN'||n>1||ute())throw e;await pust(T.nett*(n+1))}}
   async function start(k){
-    const s=k.L[k.i],trykk=k.trykket;k.trykket=false;si('finner');if(trykk&&await lastet(k,s))return;if(K!==k||k.L[k.i]!==s)return;
-    let I;haster++;try{I=await lenkene(k,s)}catch(e){if(K!==k||k.L[k.i]!==s)return;if(e.message==='SPILL')return slutt('spill');k.nett++;k.strek++;if(k.L.length<2||k.strek>2||k.nett+k.nei>=k.L.length||!frem(k))return slutt('nett');return start(k)}finally{haster--}
-    if(K!==k||k.L[k.i]!==s)return;if(d.spiller())return slutt('spill');k.strek=0;
+    // Neste og forrige kan ende på samme sang før det første oppslaget svarer.
+    const nr=k.nr=(k.nr||0)+1,ute=()=>K!==k||nr!==k.nr;
+    const s=k.L[k.i],trykk=k.trykket;k.trykket=false;si('finner');if(trykk&&await lastet(k,s))return;if(ute())return;
+    let I;haster++;try{I=await lenkene(s,ute)}catch(e){if(ute())return;if(e.message==='SPILL')return slutt('spill');k.nett++;k.strek++;if(k.L.length<2||k.strek>2||k.nett+k.nei>=k.L.length||!frem(k))return slutt('nett');return start(k)}finally{haster--}
+    if(ute())return;if(d.spiller())return slutt('spill');k.strek=0;
     // Finnes ingen av sangene, stopper det, også når lista gjentas. Trykket du på én sang som ikke finnes, kommer det ikke en annen i stedet.
     if(!I.length){k.hopp++;k.nei++;if(k.egne===1&&k.i===0&&!k.spilt||k.nei>=k.L.length||!frem(k))return slutt(k.egne===1||k.nei>=k.L.length?'ukjent':'ferdig');return start(k)}
-    k.gjemt=true;await gjem();if(K!==k||k.L[k.i]!==s)return;k.I=I;k.prøvd=0;await aapne(k);
+    k.gjemt=true;await gjem();if(ute())return;k.I=I;k.prøvd=0;await aapne(k);
   }
-  async function aapne(k){const m=d.mus();k.før=m?.t?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.trykt=0;k.gang=0;k.varI=false;k.vekket=!økt(m);k.midt=0;k.kald=!økt(m);k.til=Date.now()+(k.kald?T.kald:T.vent);k.fra=Date.now();si('aapnet',{kald:k.kald});await lenken(k);if(K===k)k.til=Math.max(k.til,Date.now()+(k.kald?T.kald:T.vent)/2)}
+  async function aapne(k,pauset=false){if(k.åpner)return;const nr=k.nr,m=d.mus();k.før=m?.t?`${m.t}\n${m.a}`:'';k.hørt=false;k.rest=1/0;k.trykt=0;k.gang=0;k.varI=pauset;k.vekket=!økt(m);k.midt=0;k.kald=!økt(m);k.til=Date.now()+(k.kald?T.kald:T.vent);k.fra=Date.now();si('aapnet',{kald:k.kald});await lenken(k);if(K===k&&nr===k.nr)k.til=Math.max(k.til,Date.now()+(k.kald?T.kald:T.vent)/2)}
   // Var Spotify lukket, åpner den ofte bare forsiden første gang. Da åpnes lenken en gang til når den er klar, høyst to ganger, og aldri etter at sangen er hørt.
   const økt=m=>!!m&&['spiller','pause'].includes(m.s);const til=async(ms,sant)=>{const s=Date.now()+ms;while(!sant()&&Date.now()<s)await new Promise(r=>setTimeout(r,T.titt))};
   // Spiller Spotify noe fra før, viser lenken bare siden til sangen, og den gamle sangen fortsetter. Derfor pauses den først. Prøvd mot ekte Spotify 28.12.2026: 0 av 4 uten pause, 7 av 7 med.
   // Lot den gamle sangen seg ikke pause, vet vi når den er ferdig. Det som begynner da, er bare den neste i Spotify.
   const gammel=(k,m)=>{if(m?.s==='spiller'&&[k.før,k.gml].includes(`${m.t}\n${m.a}`))k.ende=m.d>0?m.at+(m.d-(m.p||0))*1e3:1};
   async function lenken(k){
-    if(k.åpner)return;k.åpner=true;k.gang++;const s=k.L[k.i],ute=()=>K!==k||d.spiller();
-    try{await til(T.venter,()=>ute()||d.mus()?.s!=='venter');if(!ute()&&d.mus()?.s==='spiller'){k.varI=true;d.trykk?.('pause');await til(T.stille,()=>ute()||d.mus()?.s!=='spiller')}
+    if(k.åpner)return;k.åpner=true;k.gang++;const nr=k.nr,s=k.L[k.i],stopp=()=>K!==k||d.spiller(),ute=()=>stopp()||nr!==k.nr;
+    const pause=()=>{k.varI=true;d.trykk?.('pause');return til(T.stille,()=>stopp()||d.mus()?.s!=='spiller')};
+    try{await til(T.venter,()=>ute()||d.mus()?.s!=='venter');if(!ute()&&d.mus()?.s==='spiller')await pause();
       
       // Har Spotify stått på pause en stund, kan lenken gjøre ingenting. Et kort Play og Pause først vekker den. Prøvd mot ekte Spotify 28.12.2026: 0 av 10 uten, 3 av 3 med. Var Spotify lukket, trengs det ikke.
-      if(!ute()&&!k.vekket&&!k.varI&&økt(d.mus())&&!samme(d.mus(),s)){k.vekket=true;d.trykk?.('play');await til(T.vekk,()=>ute()||d.mus()?.s==='spiller');if(!ute()&&d.mus()?.s==='spiller'){d.trykk?.('pause');await til(T.stille,()=>ute()||d.mus()?.s!=='spiller')}}
-      if(ute()||k.L[k.i]!==s)return;k.kald=!økt(d.mus());{const g=d.mus();k.gml=g?.t?`${g.t}\n${g.a}`:'';k.ende=0;gammel(k,g)}k.nytt='';await d.apne('spotify:track:'+k.I[k.prøvd],k.kald).catch(()=>{})}finally{k.sist=Date.now();k.åpner=false}
-    // Gikk du videre mens den gamle sangen ble pauset, åpnes den nye med en gang.
-    if(!ute()&&k.L[k.i]!==s&&k.I)return aapne(k);
+      if(!ute()&&!k.vekket&&!k.varI&&økt(d.mus())&&!samme(d.mus(),s)){k.vekket=true;d.trykk?.('play');await til(T.vekk,()=>ute()||d.mus()?.s==='spiller');if(!ute()&&d.mus()?.s==='spiller')await pause()}
+      if(!ute()){k.kald=!økt(d.mus());{const g=d.mus();k.gml=g?.t?`${g.t}\n${g.a}`:'';k.ende=0;gammel(k,g)}k.nytt='';await d.apne('spotify:track:'+k.I[k.prøvd],k.kald).catch(()=>{})}
+    }finally{k.åpner=false}
+    // Når Pause er bekreftet, trenger ikke den nye sangen å vekke Spotify igjen.
+    if(stopp())return;if(nr===k.nr)k.sist=Date.now();else if(k.I)return aapne(k,k.varI);
   }
   const bland=L=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},sett=(k,j)=>{k.j=j;k.i=k.O[j];return true};
   // Den neste i rekkefølgen. false når det ikke er flere.

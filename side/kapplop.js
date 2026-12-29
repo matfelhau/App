@@ -67,10 +67,12 @@ function lopDagData(k){
   const L=dagLopProg(k);if(lopHva)return dagLopData(k,L.filter(([n])=>lopHvem[lopHva][1](n)),'l'+lopHva);
   const M=new Map;for(const[n,h]of L){const c='c:'+catOf(n),o=M.get(c)||M.set(c,Array(24).fill(0)).get(c);for(let i=0;i<24;i++)o[i]+=h[i]||0}return dagLopData(k,[...M],'l');
 }
+// Hva «Other» er mest av, de to som er brukt lengst.
+const lopAnnet=k=>{const L=dagLopProg(k).filter(([n])=>catOf(n)==='Annet').map(([n,h])=>[vis(n),add(h)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,2);return L.length?`Other is mostly ${L.map(x=>x[0]).join(' and ')}`:''};
 function lopDagen([,,k],hode,valg){
   const D=lopDagData(k),S=LOP.pctid;if(!D)return[...hode,pcFaner()+`<section><div class="t"><div></div>${valg}</div><div class="lopf"><i>${ic('flag')}</i><div><b>No race here yet</b><span class="m">It takes at least two ${lopHva==='spill'?'games':lopHva?'programs':'types'}.</span></div></div></section>`];
   if(S&&!S.kj&&S.D.nr===D.nr&&S.p>=S.D.n-1)S.p=D.n-1;const F=ulikeFarger(D.N),V=D.N.map((_,i)=>i).sort((a,b)=>D.V[b].at(-1)-D.V[a].at(-1)).slice(0,6);
-  return[...hode,pcFaner()+`<section>${lopFelt('pctid',D,{valg,fart:false})}</section><section>${hdr('How the day went')}${linjer(V.map(i=>({n:lopNavn(D.N[i]),f:F[i],D:D.V[i],ico:hvIko(D.N[i])})),Array.from({length:D.n},(_,p)=>({l:D.tittel(p),full:D.tittel(p)})),{ende:true,rett:true,tom:'None',kl:'lopg'})}</section>`];
+  return[...hode,pcFaner()+`<section>${lopFelt('pctid',D,{valg,fart:false})}</section><section>${hdr('How the day went')}${linjer(V.map(i=>({n:lopNavn(D.N[i]),f:F[i],D:D.V[i],ico:hvIko(D.N[i],hvType(D.N[i])?F[i]:''),t:hvType(D.N[i])?D.N[i].slice(2):undefined})),Array.from({length:D.n},(_,p)=>({l:D.tittel(p),full:D.tittel(p),etter:p===D.n-1&&V.some(i=>D.N[i]==='c:Annet')?lopAnnet(k):''})),{ende:true,rett:true,tom:'None',kl:'lopg'})}</section>`];
 }
 // Summene for hvert steg: ett steg per dag under to måneder, ellers ett per uke. Timer fra Steam ligger ikke i dagene, så de er aldri med.
 function lopData([id,,f,t]){
@@ -88,7 +90,7 @@ function lopTyper([,,f,t]){
   const M=[];for(let m=f.slice(0,7);m<=t.slice(0,7);m=mndFlytt(m,1)){const s=m+'-01',e=pluss(mndFlytt(m,1)+'-01',-1),a=s<f?f:s,b=e>t?t:e,n=until(b)-until(a)+1;M.push({m,a,b,n,hel:a===s&&b===e})}
   if(M.filter(x=>x.hel).length<2)return'';const L=M.filter(x=>x.n>=7),G=L.map(x=>group(-until(x.a),-until(x.b),'','c')),alle=new Map;for(const g of G)for(const[c,m]of g)alle.set(c,(alle.get(c)||0)+m);
   const T=rank(alle).filter(x=>x[1]>=60&&x[0]!==HIDE).slice(0,6).map(x=>x[0]);if(!T.length)return'';if(!T.includes(lopType))lopType='';const år=f.slice(0,4)!==t.slice(0,4),P=L.map(x=>({l:fmt(from(x.a),{month:'short'}).slice(0,3),full:fmt(from(x.a),{month:'long',...(år?{year:'numeric'}:{})})+(x.hel?'':`, ${fl(x.n,'day')}`)}));
-  const S=T.filter(c=>!lopType||c===lopType).map(c=>({n:visT(c),f:`var(--${hueC(c)})`,D:G.map((g,i)=>(g.get(c)||0)/L[i].n*7)})),uke=(until(t)-until(f)+1)/7,R=lopType?rank(group(-until(f),-until(t),'c:'+lopType,'a')).filter(x=>x[1]>=1).slice(0,6):[];
+  const S=T.filter(c=>!lopType||c===lopType).map(c=>({n:visT(c),t:c,f:`var(--${hueC(c)})`,D:G.map((g,i)=>(g.get(c)||0)/L[i].n*7)})),uke=(until(t)-until(f)+1)/7,R=lopType?rank(group(-until(f),-until(t),'c:'+lopType,'a')).filter(x=>x[1]>=1).slice(0,6):[];
   return`<section>${hdr('Each type, month by month','Hours a week')}${linjer(S,P,{kl:'lopg'})}<div class="lopy" role="group" aria-label="Show one type">${T.map(c=>`<button data-do="loptype" data-id="${esc(c)}" aria-pressed="${lopType===c}"><i class="pcr ${ringF(c)}"></i>${esc(visT(c))}</button>`).join('')}${lopType?`<button class="bt" data-do="loptype" data-id="${esc(lopType)}">${ic('x')}Show all</button>`:''}</div>${R.length?`<div class="lopp">${R.map(([n,m])=>`<div style="--q:${spillfarge(n)}">${ico(n)}<b class="el">${catOf(n)==='Spill'?tilSpill(n):esc(vis(n))}</b>${bar(m/R[0][1]*100)}<span>${dur(m/uke)} a week</span></div>`).join('')}</div>`:''}</section>`;
 }
 function kapplopside(){
