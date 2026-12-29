@@ -50,17 +50,23 @@ function glFor(){
 const glHer=()=>[page,sideNavn,page==='okter'?'':faHer(),faSubNaa(),document.querySelector('#head .fnr '+GLPAA)?.dataset.id||''].join('|');
 const glBildeFra=id=>{if(!id)return null;const e=glAlle(`#view [data-spill="${CSS.escape(id)}"]`).map(e=>e.querySelector('.bi img')).find(i=>i&&glSynlig(i.getBoundingClientRect()));return e?{id,i:e,r:e.parentElement.getBoundingClientRect()}:null};
 /* ---------- Det som spilles av etterpå ---------- */
+// Alt leses før noe endres. Hver veksling mellom de to får nettleseren til å regne ut hele siden på nytt.
 function glPlater(G){
+  const P=[],L=[];
   for(const g of glAlle(GLGR)){
     if('gli'in g.dataset)continue; // Undersidene folder seg ut, så plassen er ikke klar ennå.
     const f=G.get(glGrId(g)),a=g.querySelector(GLPAA);if(!f||!a||!f.gaar&&f.b===(a.dataset.nk||a.dataset.id||a.textContent))continue;
     // I sidemenyen flyttes plata bare med translate. Da går den i egen tråd hos nettleseren, og hakker ikke selv om siden er tung å tegne. Tegnes siden på nytt imens, får den gå ferdig.
     const meny=g.matches('#nav,#skinne'),p0=g.querySelector(':scope>.glplate');if(meny&&p0&&p0.glTil===(a.dataset.nk||'')&&a.matches('.glvalgt'))continue;
-    p0?.remove();for(const e of glAlle('.glvalgt',g))e.classList.remove('glvalgt');const o=g.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-o.left+g.scrollLeft,y=r.top-o.top+g.scrollTop;if(!r.width||Math.abs(x-f.x)<1&&Math.abs(y-f.y)<1&&Math.abs(r.width-f.w)<1)continue;
+    p0?.remove();for(const e of glAlle('.glvalgt',g))e.classList.remove('glvalgt');P.push([g,f,a,meny]);
+  }
+  for(const[g,f,a,meny]of P){
+    const o=g.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-o.left+g.scrollLeft,y=r.top-o.top+g.scrollTop;if(!r.width||Math.abs(x-f.x)<1&&Math.abs(y-f.y)<1&&Math.abs(r.width-f.w)<1)continue;
     const c=getComputedStyle(a),p=document.createElement('i'),strek=g.matches('.fnr');p.className='glplate';p.setAttribute('aria-hidden','true');
     p.style.cssText=`left:${x-g.clientLeft}px;top:${y-g.clientTop}px;width:${r.width}px;height:${r.height}px;border-radius:${c.borderRadius};`+(strek?`border-bottom:2px solid ${c.borderBottomColor}`:`background:${c.backgroundColor};box-shadow:${c.boxShadow}`);
-    p.glTil=a.dataset.nk||'';g.append(p);a.classList.add('glvalgt');glSpill(p,meny?[{translate:`0 ${f.y-y}px`},{translate:'0 0'}]:[{translate:`${f.x-x}px ${f.y-y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:r.width+'px',height:r.height+'px'}],{duration:meny?140:GLID}).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{});
+    p.glTil=a.dataset.nk||'';L.push([g,a,p,meny?[{translate:`0 ${f.y-y}px`},{translate:'0 0'}]:[{translate:`${f.x-x}px ${f.y-y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:r.width+'px',height:r.height+'px'}],meny?140:GLID]);
   }
+  for(const[g,a,p,K,duration]of L){g.append(p);a.classList.add('glvalgt');glSpill(p,K,{duration}).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{})}
 }
 function glFlytt(F){
   const nye=[];for(const[s,d]of GLRAD)for(const e of glAlle('#view '+s)){
@@ -173,10 +179,14 @@ function glOkt(F,nye){
   for(const e of glAlle('.aior[data-ferdig="1"]',v))if(F.rad.get(e.dataset.okn)==='0')glSpill(e.querySelector('i>svg'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260});
 }
 const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.dataset.uke||'');
+// Menyen, valgene på Compare og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
+// glNed settes når du går til en ny adresse. Er det den samme siden, ruller den til slutt, så radene ikke ser ut til å ha flyttet seg.
+let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;scrollTo(0,0);$('main').scrollTo(0,0)};
+function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if(glNed&&glHer()!==glVar.h)glOpp();undSyn();cmSynlig()}}
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
-  if(glRolig()){const r=tegn();glVar={h:glHer(),b:bpan};return r}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=k.parentElement?.querySelector('[data-do]')?.dataset.do||''}catch{F=null}
-  const r=tegn();if(F)try{glEtter(F)}catch{}glVar={h:glHer(),b:bpan};return r;
+  if(glRolig()){const r=glTegn(tegn);glVar={h:glHer(),b:bpan};return r}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=k.parentElement?.querySelector('[data-do]')?.dataset.do||''}catch{F=null}
+  const r=glTegn(tegn);if(F)try{glEtter(F)}catch{}glVar={h:glHer(),b:bpan};return r;
 }
 /* ---------- Det som kommer og går uten at siden tegnes ---------- */
 const GLBOKS='#smeny,#mpop,#bfil';
