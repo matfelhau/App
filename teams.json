@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:35:44Z",
+ "updated": "2026-12-29T01:35:48Z",
  "teams": [
   {
    "id": "development",
@@ -603,11 +603,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Five more fixes are out in 0.143.0",
-   "updated": "2026-12-29T01:35:43Z",
-   "version": "0.143.0",
+   "status": "waiting",
+   "doing": "Three more fixes are ready and waiting for a release",
+   "updated": "2026-12-29T01:35:47Z",
+   "next": "Five new findings are ready to be fixed",
    "log": [
+    [
+     "idle",
+     "Five more fixes are out in 0.143.0",
+     "2026-12-29T01:35:43Z"
+    ],
     [
      "waiting",
      "Three more fixes are ready and waiting for a release",
@@ -652,11 +657,6 @@
      "waiting",
      "Renaming a game keeps your recording choice, being checked",
      "2026-12-28T21:00:31Z"
-    ],
-    [
-     "waiting",
-     "Newer AI sessions are kept when a date is damaged, being checked",
-     "2026-12-28T21:00:29Z"
     ]
    ]
   },
