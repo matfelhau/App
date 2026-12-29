@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T05:25:53Z",
+ "updated": "2026-12-29T05:31:21Z",
  "teams": [
   {
    "id": "development",
@@ -126,9 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the new Ideas page and its first connection",
-   "updated": "2026-12-29T05:25:47Z",
+   "doing": "Testing the new Ideas page and its first connection on Windows",
+   "updated": "2026-12-29T05:31:20Z",
+   "version": "0.151.0",
    "log": [
+    [
+     "working",
+     "Testing the new Ideas page and its first connection",
+     "2026-12-29T05:25:47Z"
+    ],
     [
      "idle",
      "Approved 0.150.0",
@@ -173,11 +179,6 @@
      "working",
      "Testing the finished 0.147.0 on Windows",
      "2026-12-29T03:52:51Z"
-    ],
-    [
-     "waiting",
-     "Found one small jump in the new Issues list, waiting for the fix",
-     "2026-12-29T03:52:35Z"
     ]
    ]
   },
