@@ -50,7 +50,11 @@ const helt=(d,navn)=>{for(const k in d.days){const x=d.days[k],A=sum(Object.valu
 const spilt=(d,k)=>{const L=d.days[k]?.ly||[],R=[];for(let i=0;i<L.length;i+=3)R.push([d.lytt[L[i]][0],L[i+1],L[i+2]]);return R};
 // Kopien: den nyeste i OneDrive har alt, og en ny PC som får den, sitter igjen med det samme.
 const kopien=async(D,senere=[])=>{if(a)await lukk();const B=path.join(H,'OneDrive','MAYA backup'),L=fs.readdirSync(B).sort(),K=J(path.join(B,L.at(-1))),d=data(),siste=D.at(-1);ok('en kopi for hver dag MAYA var åpen',D.every(k=>L.some(f=>f.includes(k))),L);const før=Object.keys(K.days).filter(k=>k<siste),U=ulike(K,d,før).filter(u=>/^20/.test(u)&&!senere.includes(u));ok('kopien har hver dag felt for felt',!U.length,U);
-  H=path.join(M0,'ny-pc-'+siste);fs.mkdirSync(DATA(),{recursive:true});fs.mkdirSync(path.join(H,'OneDrive'));fs.copyFileSync(path.join(B,L.at(-1)),path.join(DATA(),'data.json'));for(const n in P)lukkP(n);await apne();const ny=await les(),V=ulike(K,ny,før);ok('en ny PC med kopien har hver dag felt for felt',!V.length,V);await lukk()};
+  H=path.join(M0,'ny-pc-'+siste);fs.mkdirSync(DATA(),{recursive:true});fs.mkdirSync(path.join(H,'OneDrive'));fs.copyFileSync(path.join(B,L.at(-1)),path.join(DATA(),'data.json'));for(const n in P)lukkP(n);await apne();const ny=await les();
+  // Lønnen for i dag kan vokse mens MAYA står åpen. Alt annet i mynt skal være likt, og dagens tall skal aldri bli mindre.
+  const iDag=o=>{const mon=ukedag(siste),u=o.mynt?.u?.[mon.m];if(!u)return 0;const v=u.d[mon.j];u.d[mon.j]=0;return v},a0=JSON.stringify([K.mynt,ny.mynt]),v0=iDag(K),v1=iDag(ny),V=ulike(K,ny,før);
+  ok('en ny PC med kopien har hver dag felt for felt',!V.length,[V,a0]);ok('lønnen for i dag er ikke mindre på den nye PC-en',v1>=v0&&v1-v0<5,[v0,v1]);await lukk()};
+const ukedag=k=>{const D=new Date(k+'T12:00:00Z'),j=(D.getUTCDay()+6)%7;return{j,m:new Date(+D-j*864e5).toISOString().slice(0,10)}};
 const slutt=async k=>{try{if(a)drep()}catch{}try{mus.kill();stopp();for(const n in P)lukkP(n)}catch{}const nå=new Date(start0+Number((process.hrtime.bigint()-opp0)/1000000n));try{execFileSync('tzutil',['/s','W. Europe Standard Time'])}catch{}ps(`Set-Date -Date ([DateTimeOffset]::FromUnixTimeMilliseconds(${+nå}).LocalDateTime) | Out-Null`);console.log('klokken er tilbake',kl());process.exit(k)};
 process.on('unhandledRejection',e=>{ok('prøven gikk til ende',false,e?.stack||e);slutt(1)});
 const E='2026-12-31',N='2027-01-01',mn=+new Date(2027,0,1);
