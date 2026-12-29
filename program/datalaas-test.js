@@ -2,6 +2,7 @@
 // Bruk: node datalaas-test.js (Windows) eller xvfb-run -a node datalaas-test.js. MAYA kjøres fra kilden med sin egen hjemmemappe.
 let pw;try{pw=require('playwright-core')}catch{pw=require('playwright')}
 const{_electron}=pw,fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),win32=process.platform==='win32',vent=ms=>new Promise(r=>setTimeout(r,ms));
+process.on('unhandledRejection',e=>{console.log('FEIL utenfor: '+(e?.stack||e));process.exit(1)});
 let feil=0,ant=0;const ok=(n,c,x='')=>{ant++;if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n+(c?'':' '+(typeof x==='string'?x:JSON.stringify(x)).slice(0,700)))};
 const key=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},NAA=Date.now(),days={},sess=[];
 for(let i=60;i>0;i--){const t=NAA-i*864e5,h=Array(24).fill(0);h[20]=50;h[10]=30;days[key(t)]={a:{Valheim:50+i,'Hades II':20,Discord:30},t:{Valheim:{20:50+i},'Hades II':{20:20},Discord:{10:30}},h,ai:[]};const s=new Date(t).setHours(20,0,0,0);sess.push({n:'Valheim',s,e:s+(50+i)*6e4,m:50+i,b:[]})}
