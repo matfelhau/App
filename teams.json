@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T05:00:16Z",
+ "updated": "2026-12-29T05:00:19Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.149.0",
-   "updated": "2026-12-29T04:59:06Z",
-   "version": "0.149.0",
+   "status": "working",
+   "doing": "Testing the finished 0.150.0 on Windows",
+   "updated": "2026-12-29T05:00:19Z",
+   "version": "0.150.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.149.0",
+     "2026-12-29T04:59:06Z"
+    ],
     [
      "working",
      "Testing the finished 0.149.0 on Windows",
@@ -174,11 +179,6 @@
      "idle",
      "Approved 0.146.0",
      "2026-12-29T03:32:07Z"
-    ],
-    [
-     "working",
-     "Testing the finished 0.146.0 on Windows",
-     "2026-12-29T03:14:22Z"
     ]
    ]
   },
