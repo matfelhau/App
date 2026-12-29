@@ -25,7 +25,7 @@ const alsHar=o=>!!alsForside(o)||alsRegn(o).length>0;
 const alsSpor=()=>{const d=store.days[key(Date.now())];return[key(Date.now()),store.lytt?.length>0,store.sanger?.length>0,store.sess.length>0,!!d,!!d?.ak].join()};
 let alsSidene=null;function alsSider(){const f=alsSpor(),ny=alsSidene&&alsSidene.f!==f;if(ny)alsM.t=0;if(page==='stats'||ny||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,f,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
 /* ---------- Tallene i ord ---------- */
-const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
+const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',pst2:v=>nf(v,2)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
 const alsDato=k=>fmt(from(k),{day:'numeric',month:'long',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})});
 const alsNavn=x=>esc(x.n?vis(x.n):x.navn||''),alsIko=x=>x.ikon||(x.n?ico(x.n):'');

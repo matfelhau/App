@@ -13,12 +13,12 @@ addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){s
 const svBProvd=new Set,svBFil=(id,s)=>`${DIR}/${gkBildeId.test(id)?'':'srbilde-'}${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
 const svBHer=()=>{const m=/^#stats\/games\/[^/]+\/characters\/(\d{4}|gi[A-Za-z0-9]+)$/.exec(location.hash);return m?m[1]:''};
 // Bildene som ligger på PC-en, leses alle på én gang, og siden tegnes én gang når de er klare. Bare de som mangler, hentes fra nettet, fire om gangen.
-const svBIder=()=>{const h=svBHer();return[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id),...(gkM?.P||[]).map(x=>x.id)].filter((k,i,A)=>(/^\d{4}S?$/.test(k)||gkBildeId.test(k))&&!svB[k]&&!svBProvd.has(k)&&A.indexOf(k)===i)};
+const svBIder=()=>{const h=svBHer();return[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id),...gkAlle().map(x=>x.id)].filter((k,i,A)=>(/^\d{4}S?$/.test(k)||gkBildeId.test(k))&&!svB[k]&&!svBProvd.has(k)&&A.indexOf(k)===i)};
 async function svBHent(){
-  if(svBGang||!own||demo||!loaded||!svM&&!gkM)return;svBGang=true;const del=k=>{const s=k===svBHer()+'S';return[s?k.slice(0,-1):k,s]};
+  if(svBGang||!own||demo||!loaded||!svM&&!gkM.size)return;svBGang=true;const del=k=>{const s=k===svBHer()+'S';return[s?k.slice(0,-1):k,s]};
   try{for(let L;(L=svBIder()).length;){
     const naa=L.map(k=>[k,...del(k)]),lest=await Promise.all(naa.map(async([k,id,s])=>{try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u))return svB[k]=u}catch{}})),M=naa.filter((_,i)=>!lest[i]);if(M.length<naa.length)svBTegn();if(!M.length)continue;if(playing())break;
-    let nytt=0;const en=async()=>{for(let x;x=M.shift();){if(playing())return;const[k,id,s]=x,gi=gkBildeId.test(id)?gkM?.P.find(x=>x.id===id)?.navn:'';
+    let nytt=0;const en=async()=>{for(let x;x=M.shift();){if(playing())return;const[k,id,s]=x,gi=gkBildeId.test(id)?gkAlle().find(x=>x.id===id)?.navn:'';
       try{const r=await desk.fs.readFile(`${gi?'gibilde:'+gi:'srbilde:'+id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{});if(svBOk(u)){svB[k]=u;nytt++;if(s)svBTegn()}}}catch(e){console.warn(e)}
       svBProvd.add(k)}};
     await Promise.all([en(),en(),en(),en()]);if(nytt)svBTegn();if(playing())break}}
