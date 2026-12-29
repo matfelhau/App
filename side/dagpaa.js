@@ -1,17 +1,12 @@
 /* Overview: knappen News, når Claude var i arbeid mens du spilte, uka som bilder, typen rett ved navnet, og økta som går. Settes inn foran start.js av build.py. */
 /* ---------- News: det som er på vei, bak én knapp ---------- */
 let nyhAapen=false;
-// Klokka du pleier å slutte denne ukedagen: midten av de siste åtte, i hele timer. Trenger fire dager. En kveld som går over midnatt, teller som 24.
-function vanligSlutt(k=0){
-  const T=like(k).map(d=>{const o=hver(d);for(let i=23;i>=0;i--)if((o[i]||0)>=5)return i+1;return 0}).filter(Boolean).sort((a,b)=>a-b);return T.length>=4?T[Math.floor((T.length-1)/2)]:0;
-}
 // En nyhet er {i: bildet, T, s, h: siden den åpner}. Hver kilde gir en liste av dem. En ny kilde legges til her, og bruker bare det MAYA alt vet.
 // Aldri en klokke som teller ned, og ingen nyheter om et spill du har skjult.
 const nyhDag=k=>{const d=until(k);return d<1?'today':d<2?'tomorrow':`${jDag(k)}, in ${d} days`};
 const NYHKILDER=[
   ()=>(milepaeler()||[]).filter(x=>x.slipp&&x.dager<=30&&!skjultSpill(x.n)).map(x=>({i:milIko(x),T:x.n,s:`Comes out ${nyhDag(x.dato)}`,h:sideAdr(x.n)})),
-  ()=>(milepaeler()||[]).filter(x=>!x.slipp&&x.dager!==null&&x.dager<=7&&!(x.n&&skjultSpill(x.n))).slice(0,3).map(x=>({i:milIko(x),T:x.T,s:milNår(x),h:'#snart'})),
-  ()=>{const s=vanligSlutt(),nå=new Date().getHours();return s>nå&&s-nå<=6&&mins(0)>=1?[{i:`<i class="vik bl">${ic('clock')}</i>`,T:`You usually stop around ${p2(s%24)}:00`,s:`On a ${ukedag(0)}`}]:[]}];
+  ()=>(milepaeler()||[]).filter(x=>!x.slipp&&x.dager!==null&&x.dager<=7&&!(x.n&&skjultSpill(x.n))).slice(0,3).map(x=>({i:milIko(x),T:x.T,s:milNår(x),h:'#snart'}))];
 const nyheterNaa=()=>NYHKILDER.flatMap(f=>f());
 // Knappen er borte når det ikke er noe. Boksen bruker .kalw og .kal, så den åpnes og lukkes som de andre.
 function nyhKnapp(){
