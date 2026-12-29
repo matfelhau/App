@@ -22,10 +22,10 @@ function renskMusokt(s){
   if(ny.length)s.sanger=ny;else delete s.sanger;
 }
 /* ---------- På siden for økta ---------- */
-const moGanger=()=>{const G=new Map;for(const x of store.sess)for(const[i]of moPar(x))G.set(i,(G.get(i)||0)+1);return G};
+const moGanger=()=>{const G=new Map,nå=Date.now();for(const x of store.sess)if(x.s<=nå)for(const[i,t]of moPar(x))if(t<=nå/1e3)G.set(i,(G.get(i)||0)+1);return G};
 const moApnet=x=>has(x.ap||{},'Spotify')&&x.ap.Spotify>=1;
 function moOktFelt(x){
-  const P=moPar(x).filter(([i])=>store.sanger?.[i]).reverse();
+  const nå=Date.now()/1e3,P=moPar(x).filter(([i,t])=>t<=nå&&store.sanger?.[i]).reverse();
   if(!P.length)return moPaa()?pagar(x)&&moApnet(x)?`<section>${hdr('Music this session','')}</section>`:'':own&&!store.moslutt&&moApnet(x)&&catOf('Spotify')!==HIDE?`<section class="mom">${hdr('Music this session','Spotify was open while you played. MAYA can remember the songs from now on, on this PC only',`<div class="ctl"><button class="bt" data-do="monei">No thanks</button><button class="bt bk" data-do="lypaa">Turn on</button></div>`)}</section>`:'';
   const G=moGanger(),alle=moAlle===JSON.stringify([x.s,x.n]),V=alle?P:P.slice(0,MOVIS),r=P.length-V.length;
   return`<section>${hdr('Music this session',`${fl(P.length,'song')} since ${klok(P.at(-1)[1]*1e3)}`,own?`<button class="bt" data-do="musapne">${ico('Spotify')}Open Spotify</button>`:'')}<div class="moh" aria-hidden="true"><span>Started</span><span>Song</span><span>Heard while you play</span></div><ol class="mol">${V.map(([i,s])=>{const[t,a]=store.sanger[i];return`<li><time>${klok(s*1e3)}</time><div><b class="el" title="${esc(t)}">${esc(t)}</b><span class="m el">${esc(a)}</span></div><span>${fl(G.get(i),'time')}</span></li>`}).join('')}</ol>${r>0||alle&&P.length>MOVIS?`<button class="bt" data-do="moalle" data-id="${mid(x)}">${alle?'Show less':`Show ${r} more`}</button>`:''}</section>`;

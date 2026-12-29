@@ -102,7 +102,7 @@ function bossUke(u,X,skj,naa){
     const blokk=[];
     for(const[a,b,n]of spill){legg('spill',n,a,b,1);blokk.push(a,b)}
     const U=maBiter(blokk),musikk=[];
-    for(const dag of[pluss(k,-1),k])for(const x of lyDag(dag))if(x.s<slutt&&x.e>start)musikk.push(Math.max(start,x.s),Math.min(slutt,x.e));
+    for(const dag of[pluss(k,-1),k])for(const x of lyDag(dag,slutt))if(x.s<slutt&&x.e>start)musikk.push(Math.max(start,x.s),Math.min(slutt,x.e));
     for(const[a,e]of maBiter(musikk)){
       let s=a;
       maKutt({s,e},U,(a,b)=>{legg('musikk','Music',s,a,.25);s=b});legg('musikk','Music',s,e,.25);
