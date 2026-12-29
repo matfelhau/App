@@ -31,8 +31,6 @@ function friSkriv(tøm){if(tøm){FRI.clear();friKlar=false}const t='|'+[...FRI].
 let nSpol='',nProg='',nSide=0,nStopp='',nMaal=false,nInne=false,nFra=0;
 const NBORT=/^(Kristiansand|Arendal|Hamar|Lillehammer|Oppdal|Steinkjer|Grong|Mo i Rana|Arctic Circle)$/,TUR=REISE*10;
 const nLang=k=>until(k)===0?'Today':fmt(from(k),{weekday:'long',day:'numeric',month:'long'}),nMus=k=>store.days[k]?.mus>0?store.days[k].mus:0;
-// Dagene med måling og hvor langt musa var kommet da de var over: V=[{k, m}], eldst først.
-function nVei(){let m=0;const V=Object.keys(store.days).filter(k=>nMus(k)&&until(k)<=0).sort().map(k=>({k,m:m+=nMus(k)}));return{V,m}}
 // Dagen musa hadde gått x meter, og hvor langt den var kommet da dagen k var over.
 const nNaar=(V,x)=>V.find(v=>v.m+1e-6>=x&&v.m>0)?.k,nPaa=(V,k)=>V.findLast(v=>v.k<=k)?.m||0;
 // Målet ditt gjelder turen det ble valgt på, til du er framme.

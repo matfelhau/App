@@ -50,11 +50,6 @@ function perMeny(){
 }
 // vist er false når navnet alt står på en knapp ved siden av.
 const period=(vist=true)=>`<span class="kalw pew ${vist?'':'uten'}"><button class="bt" id="per" data-do="perapne" data-per="${peri?'egen':per}" aria-label="Period, ${esc(plab())}" aria-expanded="${!!perApen}">${ic('calendar')}<span>${esc(plab())}</span>${ic('chevron-down')}</button>${perApen?perMeny():''}</span>`;
-/* De fire siste ukene på rad. Bare når du ser på sju dager som er en av dem. */
-function ukeRekka(f){
-  const N=len(),b0=pB();if(N!==7||b0%7||b0>21||age()<7)return'';
-  const U=[3,2,1,0].filter(u=>age()>=u*7+6);return U.length<2?'':`<div class="urk" role="group" aria-label="Weeks" style="--n:${U.length}">${U.map(u=>`<button data-do="peruke" data-id="${u}" aria-pressed="${b0===u*7}"><span class="m">${pspenn(key(dayAt(u*7+6)),key(dayAt(u*7)))}</span><b>${dur(span(u*7+6,u*7,f))}</b></button>`).join('')}</div>`;
-}
 const PERDO={
   perapne:()=>{perApen=perApen?'':peri?.m?'m':'d';perV=peri&&!peri.m&&!peri.v?[peri.fra,peri.til]:[];perM=(valgtPeri()?.til||key(Date.now())).slice(0,7);draw()},per:n=>velgPeri(null,+n),perfast:v=>{const p=fastPeri(v);if(p)velgPeri(p)},permodus:k=>{perApen=k;draw()},
   perbla:d=>{const nå=key(Date.now()).slice(0,7),f=key(dayAt(Math.max(0,age()))).slice(0,7);perM=[[mndFlytt(perM,+d),f].sort()[1],nå].sort()[0];draw();if(document.activeElement===document.body)document.querySelector('.pem .kpl:enabled')?.focus({preventScroll:true})},
