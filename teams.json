@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:51:27Z",
+ "updated": "2026-12-29T11:55:48Z",
  "teams": [
   {
    "id": "development",
@@ -183,10 +183,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Drawing the best ideas from Codex, and Daily run",
-   "updated": "2026-12-29T11:51:24Z",
+   "status": "waiting",
+   "doing": "Six pages of sketches are ready and wait for answers",
+   "updated": "2026-12-29T11:55:47Z",
    "log": [
+    [
+     "working",
+     "Drawing the best ideas from Codex, and Daily run",
+     "2026-12-29T11:51:24Z"
+    ],
     [
      "idle",
      "The new Ideas page is out in 0.151.0",
@@ -231,11 +236,6 @@
      "waiting",
      "Clickable menu sketches are ready for an answer",
      "2026-12-28T23:25:58Z"
-    ],
-    [
-     "waiting",
-     "The Ideas page has a new sketch to look at",
-     "2026-12-28T22:47:42Z"
     ]
    ]
   },
