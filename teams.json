@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T05:18:06Z",
+ "updated": "2026-12-29T05:25:47Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.150.0",
-   "updated": "2026-12-29T05:17:38Z",
-   "version": "0.150.0",
+   "status": "working",
+   "doing": "Testing the new Ideas page and its first connection",
+   "updated": "2026-12-29T05:25:47Z",
    "log": [
+    [
+     "idle",
+     "Approved 0.150.0",
+     "2026-12-29T05:17:38Z"
+    ],
     [
      "working",
      "Testing the finished 0.150.0 on Windows",
@@ -174,11 +178,6 @@
      "waiting",
      "Found one small jump in the new Issues list, waiting for the fix",
      "2026-12-29T03:52:35Z"
-    ],
-    [
-     "waiting",
-     "Music history looks good, waiting for the finished 0.147.0",
-     "2026-12-29T03:46:54Z"
     ]
    ]
   },
