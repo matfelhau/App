@@ -3,20 +3,20 @@
 const SVSPILL=/star ?rail/i;let svK=[],svF={},svR=[],svB={},svLaster=0,svSist=0,svM=null;
 const svAdr=(n,...r)=>['stats/games/'+encodeURIComponent(n),...r.map(encodeURIComponent)].join('/');
 async function svLes(){
-  if(!own||!loaded)return;svSist=Date.now();const nr=++svLaster,st=store,les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},K=await les('lestkamper:',{}),R=await les('lestrunder:',[]);if(nr!==svLaster||st!==store)return;
-  const tall=Number.isFinite,k=erObj(K)&&Array.isArray(K.kamper)?K.kamper.filter(k=>erObj(k)&&tall(k.s)&&tall(k.e)&&tall(k.skade)&&Array.isArray(k.angrep)&&Array.isArray(k.lag)&&typeof k.n==='string'):[],f=erObj(K.folk)?K.folk:{},r=Array.isArray(R)?R.filter(x=>erObj(x)&&tall(x.kl)&&tall(x.v)&&tall(x.tak)&&typeof x.spill==='string'):[],foer=JSON.stringify([svK,svF,svR]);
-  svK=k;svF=f;svR=r;svM=null;if(JSON.stringify([svK,svF,svR])!==foer&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}
+  if(!own||!loaded)return;svSist=Date.now();const nr=++svLaster,st=store,les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},K=await les('lestkamper:',{}),R=await les('lestrunder:',[]),GL=await les('lestsider:',[]),GF=await les('lestfolk:',{});if(nr!==svLaster||st!==store)return;
+  const tall=Number.isFinite,k=erObj(K)&&Array.isArray(K.kamper)?K.kamper.filter(k=>erObj(k)&&tall(k.s)&&tall(k.e)&&tall(k.skade)&&Array.isArray(k.angrep)&&Array.isArray(k.lag)&&typeof k.n==='string'):[],f=erObj(K.folk)?K.folk:{},r=Array.isArray(R)?R.filter(x=>erObj(x)&&tall(x.kl)&&tall(x.v)&&tall(x.tak)&&typeof x.spill==='string'):[],foer=JSON.stringify([svK,svF,svR]),gkNy=gkTaImot(GL,GF);
+  svK=k;svF=f;svR=r;svM=null;if((gkNy||JSON.stringify([svK,svF,svR])!==foer)&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}
 }
 addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){svLes();svBHent()}});
 /* ---------- Bildene av karakterene ---------- */
 // Hvert bilde hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en. Det store hentes først når du åpner siden til karakteren. Mangler det, prøves det igjen neste gang MAYA starter.
-const svBProvd=new Set,svBFil=(id,s)=>`${DIR}/srbilde-${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
-const svBHer=()=>{const m=/^#stats\/games\/[^/]+\/characters\/(\d{4})$/.exec(location.hash);return m?m[1]:''};
+const svBProvd=new Set,svBFil=(id,s)=>`${DIR}/${gkBildeId.test(id)?'':'srbilde-'}${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
+const svBHer=()=>{const m=/^#stats\/games\/[^/]+\/characters\/(\d{4}|gi[A-Za-z0-9]+)$/.exec(location.hash);return m?m[1]:''};
 async function svBHent(){
-  if(svBGang||!own||demo||!loaded||!svM)return;svBGang=true;let nytt=0;
-  try{for(;;){const h=svBHer(),k=[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id)].find(k=>/^\d{4}S?$/.test(k)&&!svB[k]&&!svBProvd.has(k));if(!k)break;const id=k.slice(0,4),s=k.length>4;let u='';
+  if(svBGang||!own||demo||!loaded||!svM&&!gkM)return;svBGang=true;let nytt=0;
+  try{for(;;){const h=svBHer(),k=[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id),...(gkM?.P||[]).map(x=>x.id)].find(k=>(/^\d{4}S?$/.test(k)||gkBildeId.test(k))&&!svB[k]&&!svBProvd.has(k));if(!k)break;const s=k===h+'S',id=s?h:k,gi=gkBildeId.test(id)?gkM?.P.find(x=>x.id===id)?.navn:'';let u='';
     try{u=await desk.fs.readFile(svBFil(id,s),'utf8')}catch{}
-    if(!svBOk(u)){if(playing())break;u='';try{const r=await desk.fs.readFile(`srbilde:${id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{})}}catch(e){console.warn(e)}}
+    if(!svBOk(u)){if(playing())break;u='';try{const r=await desk.fs.readFile(`${gi?'gibilde:'+gi:'srbilde:'+id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{})}}catch(e){console.warn(e)}}
     svBProvd.add(k);if(svBOk(u)){svB[k]=u;nytt++}if(nytt&&(s||nytt%6===0))svBTegn()}}
   finally{svBGang=false}if(nytt)svBTegn();
 }
@@ -91,7 +91,7 @@ function svKarakter(D,x){
 /* ---------- Til rammen ---------- */
 // Undersidene til ett spill: [{id, navn, antall, grupper, under}], eller null når det ikke er lest noe.
 function statVideo(n){
-  const D=svData(n);if(!D)return null;const K=D.K,ut=[],P=D.P,G=(id,navn,x)=>({id,navn,rader:[],...x}),med=P.filter(x=>x.skade),lag=svLagene(D);
+  if(gkSpill(n))return gkSider(n);const D=svData(n);if(!D)return null;const K=D.K,ut=[],P=D.P,G=(id,navn,x)=>({id,navn,rader:[],...x}),med=P.filter(x=>x.skade),lag=svLagene(D);
   const mest=L=>L.map(x=>({navn:svFolk(x.id),ikon:svBilde(x.id),v:x.skade,f:svKort})),sterk=L=>L.map(a=>({navn:a.navn||'Move not read',under:svFolk(a.hvem),ikon:a.hvem?svBilde(a.hvem):'',v:a.v,f:'tall',...(a.hvem?{gaa:svAdr(D.n,'characters',a.hvem)}:{})}));
   const ukjent=add(D.A.filter(a=>!a.hvem).map(a=>a.v)),typer=new Map;for(const a of D.A)typer.set(a.type||'Move not read',(typer.get(a.type||'Move not read')||0)+a.v);
   ut.push({id:'overview',navn:'Overview',grupper:[...svEndgame(D,true),G('alt','All time',{stor:true,kilde:'From your recordings',rader:svAlt(D).filter(r=>['skade','topp','poeng','kamper'].includes(r.id)).map(({uke,...r})=>r.id==='skade'?{...r,f:svKort,naar:{tekst:'Since '+fmt(new Date(`${r.siden}T12:00`),{day:'numeric',month:'long'})}}:r)}),G('mest','Most damage',{soyler:mest(med.slice(0,6))}),...(lag.length?[G('lagene','Teams',{soyler:[...lag].sort((a,b)=>(b.best?.poeng||0)-(a.best?.poeng||0)).slice(0,5).map(x=>({navn:'',ikon:svLag({lag:x.F.map(id=>({id}))}),v:x.best?x.best.poeng:x.skade,f:v=>x.best?nf(v)+' best score':svKort(v)+' damage'}))})]:[]),G('siste','Latest fights',{tabell:svKamper(D,K.slice(0,5))})]});
@@ -105,7 +105,7 @@ function statVideo(n){
 }
 // Den korte delen på siden til spillet i Library. null når det ikke er noe å vise.
 function statVideoKort(n){
-  const D=svData(n);if(!D)return null;const q=svRunder(D).map(q=>q.R[0]).filter(r=>!r.slutt||r.slutt>Date.now()),A=svAlt(D),K=[];
+  if(gkSpill(n))return gkKort(n);const D=svData(n);if(!D)return null;const q=svRunder(D).map(q=>q.R[0]).filter(r=>!r.slutt||r.slutt>Date.now()),A=svAlt(D),K=[];
   if(q.length)K.push({navn:'Endgame now',rader:q.map(r=>({navn:r.navn,verdi:`${r.v} of ${r.tak}`,stjerne:true,sub:r.slutt?svIgjen(r.slutt):'',til:svAdr(D.n,'endgame')}))});
   const m=D.P.filter(x=>x.skade).slice(0,3);if(m.length)K.push({navn:'Most damage',kort:m.map(x=>({navn:svFolk(x.id),ikon:svB[x.id]||'',verdi:svKort(x.skade),til:svAdr(D.n,'characters',x.id)})),mer:{navn:fl(D.P.length,'character'),til:svAdr(D.n,'characters')}});
   const r=A.filter(x=>['topp','poeng','mest'].includes(x.id));if(r.length)K.push({navn:'Records',rader:r.map(x=>({navn:x.navn,verdi:nf(x.v),til:svAdr(D.n,x.id==='topp'?'damage':x.id==='mest'?'fights':'endgame')}))});

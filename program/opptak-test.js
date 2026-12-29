@@ -151,5 +151,5 @@ const ny=()=>{o=require('./src/opptak.js')(dep);if(!wgc)o._.sett({kilde})};
   await W('opptakslett',filer().map(x=>x.id).join());await o.slutt();P?.kill();await vent(500);if(win32)bort();delete dep.disk;delete dep.ledig;delete dep.letHver;ny();await valg({paa:false});
   }
   const F=(await liste()).filter(x=>x.b<1e9);if(F.length)await W('opptakslett',F.map(x=>x.id).join());ok('sletting tar fil og bilde',(await liste()).every(x=>x.b>1e9)&&!(fs.existsSync(path.join(DIR,'opptak/bilder'))&&fs.readdirSync(path.join(DIR,'opptak/bilder')).length));ok('loggen har ingen stier til hjemmemappen',!(await L('opptaklogg')).includes(H));
-  if(win32||process.env.LOGG)console.log((await L('opptaklogg')).split('\n').map(l=>'     '+l).join('\n'));P?.kill();fs.rmSync(H,{recursive:true,force:true,maxRetries:5});console.log(feil+' feil');process.exit(feil?1:0);
+  if(win32||process.env.LOGG)console.log((await L('opptaklogg')).split('\n').map(l=>'     '+l).join('\n'));P?.kill();try{fs.rmSync(H,{recursive:true,force:true,maxRetries:20,retryDelay:250})}catch(e){console.log("mappen ble ikke ryddet",e.code)};console.log(feil+' feil');process.exit(feil?1:0);
 })().catch(async e=>{console.log('FEIL prøven stoppet',e);console.log(await L('opptaklogg'));P?.kill();process.exit(1)});
