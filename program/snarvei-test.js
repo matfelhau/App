@@ -22,6 +22,10 @@ const SKR=ps("[Environment]::GetFolderPath('Desktop')"),lnk=f=>JSON.parse(ps(`$s
   s=await lag('Genshin Impact','In the Start menu');ok('snarvei i Start-menyen',fs.existsSync(path.join(START,'Genshin Impact.lnk')),s);
   s=await lag('Rart','On the desktop');const U=fs.readdirSync(SKR).find(f=>/^Rart/.test(f));ok('navn med tegn Windows ikke tillater',/^Rart navn 原神\.url$/.test(U||''),s+' '+U);if(U){const t=fs.readFileSync(path.join(SKR,U)),x=t[0]===0xff?t.toString('utf16le'):t.toString();ok('den har adressen til Steam',/URL=steam:\/\/rungameid\/111\r?\n/.test(x),x);const i=/IconFile=(.+)/.exec(x)?.[1].trim();ok('og et ikon som finnes',!!i&&fs.existsSync(i),i)}
   ok('MAYA har ikke startet noe selv',!gaar('charmap.exe')&&!gaar('steam.exe'));
+  // Telefonen ved bjella: lenken legges inn i Settings, og ett trykk åpner den i nettleseren. Lenken er oppdiktet.
+  {const LNK='https://claude.ai/code/project/chan_0000proveprove0000',kom=()=>ps("Get-CimInstance Win32_Process | Where-Object { $_.Name -notmatch 'powershell' -and $_.CommandLine -match 'proveprove' } | ForEach-Object { $_.Name + ' ' + $_.CommandLine }");
+  await p.keyboard.press('Escape');ok('uten lenke er det ingen telefon',!await p.isVisible('#ring'));await p.evaluate(()=>ringDlg());await p.fill('#ringl',LNK);await p.press('#ringl','Enter');ok('telefonen kommer ved bjella',await until(()=>p.isVisible('#ring')));await p.screenshot({path:path.join(BIL,'telefon.png')});ok('ingenting åpnes før trykket',!kom());
+  await p.click('#ring');let k='';ok('ett trykk åpner prosjektet i nettleseren',await until(()=>(k=kom()).includes(LNK),40000),k||sh('tasklist').match(/msedge|chrome|rundll32/gi)?.join());console.log('::notice::telefonen åpnet: '+k.split('\n')[0].slice(0,300));sh('taskkill /F /IM msedge.exe')}
   // MAYA er lukket: snarveien starter MAYA, og MAYA starter spillet (her HoYoPlay, som er Tegnkart).
   await stopp();ok('alt er lukket',!gaar('Alt mulig.exe')&&!gaar('charmap.exe'));ps(`Start-Process '${F}'`);ok('MAYA lukket: snarveien starter MAYA',await until(()=>gaar('Alt mulig.exe')));ok('og så spillet',await until(()=>gaar('charmap.exe'),60000));
   // MAYA er åpen fra før.
