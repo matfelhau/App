@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:23:37Z",
+ "updated": "2026-12-29T00:27:38Z",
  "teams": [
   {
    "id": "development",
@@ -422,9 +422,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Artist library is built and waiting for testing",
-   "updated": "2026-12-29T00:01:54Z",
+   "doing": "Torn is the web game again, waiting for testing",
+   "updated": "2026-12-29T00:27:37Z",
    "log": [
+    [
+     "waiting",
+     "Artist library is built and waiting for testing",
+     "2026-12-29T00:01:54Z"
+    ],
     [
      "working",
      "Building the Artist Library in Music",
@@ -469,11 +474,6 @@
      "working",
      "Fixing cut names and hidden buttons on the game pages",
      "2026-12-28T20:16:30Z"
-    ],
-    [
-     "waiting",
-     "Checked every way into the big stats page",
-     "2026-12-28T19:08:13Z"
     ]
    ]
   },
