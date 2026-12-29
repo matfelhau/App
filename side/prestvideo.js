@@ -19,12 +19,14 @@ function pviSide({L}){
 function pviSett(){
   const P=$('pvap');if(!P){if(pviEl&&!$('pvav'))pviSlutt();return}const N=pviNaa;if(!N)return;
   if(pviEl&&pviEl.dataset.id!==N.id+'|'+N.r.id)pviSlutt();const ny=!pviEl;
-  if(ny){const t=document.createElement('template');t.innerHTML=`<div class="oqw pvaw"><video id="pvav" preload="auto" playsinline disablepictureinpicture src="app://alt/opptak/${N.r.id}.mp4" aria-label="${esc(N.q.o.n)}"></video><div class="pvapop" id="pvapop">${prIkon(N.q.o)}<span><b class="el">${esc(N.q.o.n)}</b><span class="m">Achievement unlocked</span></span></div></div>`;pviEl=t.content.firstElementChild;pviEl.dataset.id=N.id+'|'+N.r.id}
+  if(ny){const t=document.createElement('template');t.innerHTML=`<div class="oqw pvaw"><i class="pvabg skp" aria-hidden="true">${spillPynt(medNavn(N.q.x.n))}</i><video id="pvav" preload="auto" playsinline disablepictureinpicture src="app://alt/opptak/${N.r.id}.mp4" aria-label="${esc(N.q.o.n)}"></video><div class="pvapop" id="pvapop">${prIkon(N.q.o)}<span><b class="el">${esc(N.q.o.n)}</b><span class="m">Achievement unlocked</span></span></div></div>`;pviEl=t.content.firstElementChild;pviEl.dataset.id=N.id+'|'+N.r.id}
   const v=pviEl.querySelector('#pvav'),spilte=!ny&&v&&!v.paused;P.replaceWith(pviEl);if(spilte)v.play().catch(()=>{});
   if(ny){prIkoner();v.volume=kvLyd.v;v.muted=kvLyd.m;v.currentTime=N.a;const W=pviEl;
     v.addEventListener('error',()=>{if(pviEl!==W)return;pviBorte=N.r.id;W.closest('.pvavis')?.classList.add('borte');W.innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});v.addEventListener('loadeddata',()=>{if(pviBorte===N.r.id){pviBorte='';W.closest('.pvavis')?.classList.remove('borte')}});
     v.addEventListener('loadedmetadata',()=>{if(v.videoWidth)W.style.setProperty('--f',v.videoWidth/v.videoHeight);if(Math.abs(v.currentTime-N.a)>.5&&v.currentTime<N.a)v.currentTime=N.a});
-    for(const h of['play','pause','timeupdate','seeked'])v.addEventListener(h,pviTegn);v.addEventListener('play',pviGang);v.addEventListener('click',()=>PVIDO.pvipause());
+    for(const h of['play','pause','timeupdate','seeked'])v.addEventListener(h,pviTegn);v.addEventListener('play',pviGang);
+    // Bildet til spillet står til den første ruten i videoen er klar, så feltet aldri er svart.
+    {const g=medNavn(N.q.x.n);VIST.set(g.id,g);settBilder()}for(const h of['loadeddata','seeked','playing'])v.addEventListener(h,()=>{if(v.readyState>1&&!v.seeking)W.querySelector('.pvabg')?.remove()});v.addEventListener('click',()=>PVIDO.pvipause());
     if(pviStart){adSpilt(N.r.id);v.play().catch(()=>{})}}
   pviStart=false;pviTegn();
 }
