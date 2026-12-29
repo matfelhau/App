@@ -13,7 +13,7 @@ const NETTSPILL={Torn:'https://www.torn.com/'},NETTFORM=new RegExp(`^\\s*(?:${Ob
 const butNavn=(n,b='Steam')=>nettSp(n)?`${nettNavn(n)} (${b})`:n;
 const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
-  if(SKIP.test((m.n||'').toLowerCase()))return null;if(m.t&&(has(TAGS,m.t)||nsHar(m.t)))return[m.t,TAGS[m.t]||'Nett'];
+  if(SKIP.test((m.n||'').toLowerCase()))return null;if(m.t&&(has(TAGS,m.t)||nsHar(m.t)||ktNett.includes(m.t)))return[m.t,TAGS[m.t]||ktType(m.t)||'Nett'];
   // Bare nettleseren kan gi tid til et spill i nettleseren. Et program med samme navn er det andre spillet, og heter det samme som i Library.
   const w=whoProg(m);if(nettSp(w[0])){const e=BIB.find(e=>iMappen(m.p,e.d));w[0]=e?e.n:butNavn(w[0],/\\steamapps\\/i.test(m.p||'')?'Steam':'PC')}return w;
 }
@@ -26,7 +26,7 @@ function whoProg(m){
   const c=kj||(m.u&&!NOT.test(k)&&!HJELP.test(k)&&!VERKTOY.has(likt(m.d||m.n))||KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
 }
 // En type som er borte, teller som «Annet».
-const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:ntHar(n)?'Spill':'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
+const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:ntHar(n)?ktType(n)||'Spill':'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
 const day=(t=Date.now())=>{const k=key(t);litenDag(k);return store.days[k]||={a:{},h:Array(24).fill(0),ai:[]}};
 const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
 const AWAY=(n,k)=>borteEtter(n,k); // så mange sekunder uten mus og tastatur før vi regner deg som borte

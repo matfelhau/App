@@ -54,8 +54,10 @@ function olnBjelle(x){
   if(olnPris(x)===null)return x.k?`<button class="bt olnbj${x.u===0?'':' paa'}" data-do="olnute" data-id="${x.s}" aria-pressed="${x.u!==0}" aria-label="Tell me when ${n} is out">${ic('bell')}When it is out</button>`:'<span></span>';
   return`<button class="bt olnbj${x.u>0?' paa':''}" data-do="olnunder" data-id="${x.s}" aria-label="${x.u>0?`MAYA tells you when ${n} is under ${nf(x.u)} kr`:`Tell me when ${n} is cheaper`}">${ic('bell')}${x.u>0?`Under ${nf(x.u)} kr`:'Tell me'}</button>`;
 }
+// Steam svarer ikke med en gang et spill er ute. Datoen sier det selv, med de samme ordene som Up next.
+const olnNaar=d=>!d||until(spenn(d)[1])<0&&d.length!==10?'No date yet':erUte({d})?until(d)?`Came out ${slippTekst(d,true)}`:'Out today':`Comes out ${slippTekst(d,true)}`;
 function olnRad(x,har){
-  const p=olnPris(x),r=olnRab(x),n=esc(visX(x)),under=har(x)?'In your library':r?x.til?`Until ${olnDag(x.til)}`:'On sale':x.k?x.d?`Comes out ${slippTekst(x.d,true)}`:'No date yet':p===null?x.g?'Free to play':'':'Not on sale';
+  const p=olnPris(x),r=olnRab(x),n=esc(visX(x)),under=har(x)?'In your library':r?x.til?`Until ${olnDag(x.til)}`:'On sale':x.k?olnNaar(x.d):p===null?x.g?'Free to play':'':'Not on sale';
   return`<li class="oln" data-s="${x.s}"><button class="olnb" data-do="olnapne" data-id="${x.s}" aria-label="Open ${n} on Steam"><i data-olnb="${x.s}"></i><span><b>${n}</b><span class="m">${esc(under)}</span></span></button>${olnGraf(x)}${har(x)?'<span></span>':olnBjelle(x)}<div class="olnp">${r?`<em>-${r}%</em>`:''}${r?`<s>${nf(Math.round(x.f/100))}</s>`:''}${x.g||p!==null?`<strong>${x.g?'Free':olnKr(p)}</strong>`:`<span class="m">${x.k||x.h.length||x.f!==null?'No price yet':olnGang||!store.onsker?.t?'':'No price'}</span>`}</div><button class="bt ikon olnx" data-do="olnbort" data-id="${x.s}" aria-label="Remove ${n}">${ic('x')}</button></li>`;
 }
 // Høyst tre gratis spill øverst, de som slutter først, og bare dem du ikke har.
@@ -95,5 +97,5 @@ function olnUnder(s){
 }
 const OLNDO={olnsort:k=>{olnSort=k;try{localStorage.setItem('altmulig-onskesort',k)}catch{}draw()},olnalle:()=>{olnAlle=true;draw()},olnlegg:i=>olnLegg(Array.isArray(olnTreff)&&olnTreff[i]),olnunder:s=>demo?say('Works in the app on your PC.'):olnUnder(s),
   olnute:s=>{const x=olnX(s);if(!x)return;if(x.u===0)delete x.u;else x.u=0;save();draw()},olnapne:s=>{const x=(demo?OLNPROVE():olnL()).find(x=>x.s===s);if(x)launch({n:visX(x),u:'https://store.steampowered.com/app/'+s})},
-  olnbort:s=>{const x=olnX(s);if(!x)return;const e=x.e;x.x=1;delete x.e;varselBorte(i=>i==='onske'+s||i==='onskeute'+s);undone=()=>{delete x.x;if(e)x.e=1};save();draw();say(`Removed ${visX(x)}.`,true)},
-  olnsteam:()=>{if(!own||demo)return say('Works in the app on your PC.');if(!sjekkNokkel()){velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.')}slBytt('o',true)}};
+  olnbort:s=>{const x=olnX(s);if(!x)return;const e=x.e;x.x=1;delete x.e;varselBorte(i=>i==='onske'+s||i==='onskeute'+s);undone=()=>{delete x.x;if(e)x.e=1};const K=()=>[...document.querySelectorAll('.olnx')],i=K().indexOf(document.activeElement);save();draw();if(i>=0)(K()[Math.min(i,K().length-1)]||$('olnsok'))?.focus();say(`Removed ${visX(x)}.`,true)},
+  olnsteam:()=>{if(!own||demo)return say('Works in the app on your PC.');if(!sjekkNokkel()){velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.',null,'',{slag:'info'})}slBytt('o',true)}};

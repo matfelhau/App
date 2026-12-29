@@ -27,13 +27,13 @@ const blFlate=o=>o.lys||`<path class="blf" d="${o.linje}V100H${nf2(-100/o.n)}Z"/
 const blTekst=o=>{const d=o.T.at(-1)-o.T[1],L=o.T.slice(1);return`<span class="${d>=0?'opp':'ned'}">${d>=0?'+':'−'}${tre(Math.abs(d))}</span><span>Low ${tre(Math.min(...L))}</span><span>High ${tre(Math.max(...L))}</span>`};
 function blGraf(K,g){
   const nå=Math.floor(Date.now()/1e3),o=blTegn(K,g,nå),N=BLNAVN[bsV],H=utbHandler().filter(h=>h[1]===g&&h[0]/1e3>nå-o.n);blKlar=nå;
-  return`<div class="bsg bll ${o.lys?'blc':''} ${o.opp?'':'n'}" id="bll" data-akse="${o.id}" role="img" aria-label="Price the last ${bsV==='x'?'minute':'5 minutes'}, ${tre(o.slutt)} now"><div id="bla">${o.akse}</div><div class="blk"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="bls">${blFlate(o)}</svg></div><div class="bsl" id="ble" style="top:${nf2(o.y(o.slutt))}%"><i></i><b>${tre(o.slutt)}</b></div>${H.map(([t,,a])=>`<i class="hpk ${a<0?'s':'b'}" style="left:${nf2((o.n-(nå-t/1e3))/blBredde(o)*100)}%;bottom:0" title="${a<0?'You sold':'You bought'} at ${klok(t)}"></i>`).join('')}${N.map((t,i)=>`<s style="left:${nf2(i/(N.length-1)*100)}%">${t}</s>`).join('')}</div><p class="m blt" id="blt">${blTekst(o)}</p>`;
+  return`<div class="bsg bll ${o.lys?'blc':''} ${o.opp?'':'n'}" id="bll" data-akse="${o.id}" role="img" aria-label="Price the last ${bsV==='x'?'minute':'5 minutes'}, ${tre(o.slutt)} now"><div id="bla">${o.akse}</div><div class="blk"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="bls">${blFlate(o)}</svg></div><div class="bsl" id="ble" style="top:${nf2(o.y(o.slutt))}%"><i></i><b>${tre(o.slutt)}</b></div>${H.map(([t,,a,q])=>`<i class="hpk ${a<0?'s':'b'}" data-p="${q}" style="left:${nf2((o.n-(nå-t/1e3))/blBredde(o)*100)}%;top:${nf2(o.y(q))}%" title="${a<0?'You sold':'You bought'} at ${klok(t)}"></i>`).join('')}${N.map((t,i)=>`<s style="left:${nf2(i/(N.length-1)*100)}%">${t}</s>`).join('')}</div>`;
 }
 // Hvert sekund, fra prisTikk. Ingenting tegnes når siden er skjult, eller mens et spill er foran.
 function blTikk(K,g,v0){
   const E=$('bll');if(!E||!blPaa())return;const nå=Math.floor(Date.now()/1e3);if(nå===blKlar)return;const gikk=nå-blKlar,ett1=gikk===1;blKlar=nå;blFyll(K,g,nå-1);blP.set(nå,v0);
   const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;else for(const l of $('bla').children)l.classList.toggle('bak',!!bsBak(100-parseFloat(l.style.bottom),o.y(o.slutt)));s.innerHTML=blFlate(o);E.classList.toggle('n',!o.opp);
-  const e=$('ble');e.style.transition=lik&&ett1?'':'none';e.style.top=nf2(o.y(o.slutt))+'%';e.lastChild.textContent=tre(o.slutt);$('blt').innerHTML=blTekst(o);
+  const e=$('ble');e.style.transition=lik&&ett1?'':'none';e.style.top=nf2(o.y(o.slutt))+'%';e.lastChild.textContent=tre(o.slutt);
   if(lik&&ett1)s.animate([{transform:`translateX(${100/blBredde(o)}%)`},{transform:'none'}],{duration:1000});
   for(const h of E.querySelectorAll('.hpk')){const x=parseFloat(h.style.left)-gikk*100/blBredde(o);x<0?h.remove():h.style.left=x+'%'}
 }

@@ -3,7 +3,7 @@
 const MERKER={Minecraft:['Building','Mining','With friends'],'Counter-Strike 2':['Ranked','Casual','With friends'],'Genshin Impact':['Exploring','Bosses','Events'],'Rocket League':['Ranked','Casual','With friends'],Valheim:['Building','Exploring','Bosses']},MSTD=['Story','Exploring','With friends'],MLANG=20;
 let mspill='';
 const merkerFor=n=>has(store.merker||{},n)&&Array.isArray(store.merker[n])?store.merker[n]:has(MERKER,n)?MERKER[n]:MSTD;
-const merkOkt=id=>{const[s,n]=JSON.parse(id);return store.sess.findLast(x=>x.s===s&&x.n===n)},mid=(x,...r)=>esc(JSON.stringify([x.s,x.n,...r]));
+const merkOkt=id=>{const[s,n]=JSON.parse(id);return store.sess.findLast(x=>x.s===s&&x.n===n)},mid=(x,...r)=>esc(JSON.stringify([(x.hele||x).s,x.n,...r]));
 const merkKnapper=x=>`<div class="mrk vk" role="group" aria-label="Tag">${[...new Set([...merkerFor(x.n).slice(0,3),...(x.k?[x.k]:[])])].map(t=>`<button data-do="merk" data-id="${mid(x,t)}" aria-pressed="${x.k===t}">${esc(t)}</button>`).join('')}<button data-do="nymerk" data-id="${mid(x)}">+ New</button></div>`;
 // store.ikkespor er spillene MAYA ikke spør om. Merkelapper kan fortsatt settes i Sessions.
 const spor=n=>!(Array.isArray(store.ikkespor)&&store.ikkespor.includes(n));
