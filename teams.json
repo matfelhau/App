@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:09:44Z",
+ "updated": "2026-12-29T03:09:56Z",
  "teams": [
   {
    "id": "development",
@@ -611,10 +611,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Eight more fixes are ready and waiting for a release",
-   "updated": "2026-12-29T02:54:10Z",
-   "next": "A year-long test of Game Market",
+   "doing": "Eight more fixes are ready, and nine new tasks are handed out",
+   "updated": "2026-12-29T03:09:55Z",
+   "next": "Testing the change to the new year",
    "log": [
+    [
+     "waiting",
+     "Eight more fixes are ready and waiting for a release",
+     "2026-12-29T02:54:10Z"
+    ],
     [
      "working",
      "Checking three new fixes and three new findings",
@@ -659,11 +664,6 @@
      "waiting",
      "A damaged list can never delete more than you asked for, being tested",
      "2026-12-28T23:49:54Z"
-    ],
-    [
-     "working",
-     "Fixing a damaged delete list",
-     "2026-12-28T22:51:22Z"
     ]
    ]
   },
