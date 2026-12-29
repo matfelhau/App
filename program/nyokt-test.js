@@ -28,6 +28,8 @@ async function test(n,f){
         result={thread:{id:g.tråd},approvalPolicy:'on-request',sandbox:{type:'workspaceWrite',writableRoots:[],networkAccess:false},...a.tilgang}
       }else if(method==='turn/start'){g.tekst=params.input[0].text;result={turn:{id:g.tur}}}
       else if(method==='account/rateLimits/read')result=a.kvote;
+      else if(method==='turn/steer'){g.svar=()=>skriv({id,result:{}});return}
+      else if(method==='turn/interrupt'){g.slutt('interrupted');if(a.sentJa)g.svar();return}
       else assert.equal(method,'initialize');
       setImmediate(()=>skriv({id,result}))
     });
@@ -53,6 +55,18 @@ async function test(n,f){
   await f(a);console.log('ok',n);ant++
 }
 (async()=>{
+  for(const sentJa of [false,true])await test('Stop før svar på Steer, sent ja='+sentJa,async a=>{
+    a.sentJa=sentJa;
+    const g=await a.ny(),id=g.id,w=a.app.SKRIV,f=path.join(a.DIR,'sesjon.jsonl');
+    fs.writeFileSync(f,'');a.logg.set(id.slice(1),{id:g.tråd,f,mappe:a.mappe,t:0});
+    assert.equal(await w['aisend:'](JSON.stringify({id,tekst:'venter'})),'koe');
+    const svar=w['aikoe:'](JSON.stringify({id,nr:1,gjor:'styr'}));
+    assert.equal(w['aistoppsend:'](id),'ok');await svar;
+    await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
+    assert.deepEqual(a.app.uferdig(),[[id,'venter']]);assert.equal(a.økter.length,1);
+    const chat=JSON.parse(await a.app.LES['aichat:'](id));
+    assert.equal(chat.koe[0].st,'tilbake');assert.equal(chat.koe[0].feil,'stoppet')
+  });
   for(const [navn,valg] of [
     ['av som standard',()=>{}],['slått av',a=>a.på(false)],
     ['midt i svar',a=>a.tekst=linje(305)+'\nMer'],['annen tur',a=>a.tur=crypto.randomUUID()],

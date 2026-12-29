@@ -271,9 +271,11 @@ module.exports=d=>{
   const koeGjor=async t=>{const o=JSON.parse(t),id=String(o.id);if(!ID.test(id)||!Number.isInteger(o.nr)||!['styr','angre','tatt'].includes(o.gjor))throw Error('EINVAL: queue');const x=koe(id).find(x=>x.nr===o.nr);if(!x)return'borte';
     if(o.gjor==='tatt'){if(x.st==='tilbake')koeBort(id,x);return'ok'}if(x.st!=='venter')return'borte';if(o.gjor==='angre'){koeBort(id,x);return'ok'}
     const g=G.get(id);if(d.spiller())return'spill';if(!g?.styr||!g.p||g.stoppet)return'nei';x.st='prover';const tatt=()=>koeBort(id,x);let ja=false;try{ja=await g.styr(x.tekst,tatt)}catch{}
+    // Et sent svar på Steer må ikke starte en ny tur etter Stop.
+    if(x.st==='tilbake')return'nei';
     if(x.st==='prover')x.st=ja?'styres':'venter';if(ja&&!g.p)koeSlutt(id,g);else if(!ja)koeNeste(id);return ja?'ok':'nei'};
   // Svaret er ferdig. En melding som ble tatt imot, men aldri lest, sendes på vanlig måte.
-  const koeSlutt=(id,g)=>{if(g.st==='ferdig'||g.st==='angret'){for(const x of koe(id))if(x.st==='styres')x.st='venter';koeNeste(id)}else koeTilbake(id,g.st==='stoppet'?'stoppet':'feil',x=>x.st==='venter'||x.st==='styres')};
+  const koeSlutt=(id,g)=>{if(g.st==='ferdig'||g.st==='angret'){for(const x of koe(id))if(x.st==='styres')x.st='venter';koeNeste(id)}else koeTilbake(id,g.st==='stoppet'?'stoppet':'feil',x=>x.st==='venter'||x.st==='styres'||x.st==='prover')};
   const send=async t=>{const o=JSON.parse(t),id=String(o.id),tekst=rensk(o.tekst);if(!ID.test(id))throw Error('EINVAL: session');gyldig(tekst);if(d.spiller())return'spill';if(o.kopi===true)return travel(id)?'opptatt':kopier(id,tekst,o.trass);
     if(travel(id)||koe(id).some(koeIgjen)){const s=koeLegg(id,tekst);koeNeste(id);return s}return sendNaa(id,tekst)};
   const sendNaa=async(id,tekst)=>{if(travel(id))return'opptatt';
