@@ -9,6 +9,8 @@ const HJELP=/easyanticheat|battleye|beservice|crash(report|pad|handler|sender|du
 const FORAN=/launcher(64|_x64)?$|^dowser$/; // spillets eget startvindu: tiden der er ikke spilletid
 // Spill i nettleseren. De har tid, økter og kort som andre spill, men er aldri «et spill er åpent»: kall, varsler og kopier går som før. Tiden gir ingen varsler og er ikke med i Game Market (samordning/torn-regler.md).
 const NETTSPILL={Torn:'https://www.torn.com/'},nettSp=n=>has(NETTSPILL,n);
+// Et spill i en butikk kan hete det samme som et spill i nettleseren, men er et annet spill (Torn fra 2018 på Steam). Det får butikken bak navnet, så de aldri blandes.
+const butNavn=(n,b='Steam')=>Object.keys(NETTSPILL).some(k=>likt(k)===likt(n))?`${n} (${b})`:n;
 const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
   const k=(m.n||'').toLowerCase();if(SKIP.test(k))return null;

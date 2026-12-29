@@ -2,7 +2,9 @@
 // Hentes først når fanen åpnes, og aldri mens et spill er åpent (omspill.js i programmet). Der ligger også det som er hentet før, så fanen virker uten nett.
 // OMV={Steam-id: svaret, eller {feil}}, OMB={bilde: det ferdige bildet, eller null når det ikke finnes}, OML={Steam-id: [utvikler, [typene], [kategoriene]]}.
 const OMV=new Map,OMB=new Map,OML=new Map,OMIGJEN=6e5;let omBilde=0,omLikT=0;
-const omSteam=x=>{const i=sgErSpill(x)?String(bildeSteam(x)?.id||prId(x)||''):'';return/^\d{1,10}$/.test(i)?i:''};const omEgne=()=>SBV.filter(b=>!b.sky&&b.k!=='Windows'&&b.k!=='Game Bar'),omHar=x=>!!omSteam(x)||sgErSpill(x)&&omEgne().length>0;
+// Spill i nettleseren finnes ikke på Steam. Det som står om dem, er skrevet her. Torn: en.wikipedia.org/wiki/Torn_(2004_video_game), sjekket 29.12.2026.
+const OMNETT={Torn:{k:'A text-based crime game you play in the browser. You train, commit crimes, trade and fight other players in Torn City.',u:['Torn Ltd'],p:[],d:'15 Nov, 2004',j:['RPG','Massively Multiplayer'],s:[]}},omNett=x=>has(OMNETT,x.n)&&!x.sa?OMNETT[x.n]:null;
+const omSteam=x=>{const i=sgErSpill(x)?String(bildeSteam(x)?.id||prId(x)||''):'';return/^\d{1,10}$/.test(i)?i:''};const omEgne=()=>SBV.filter(b=>!b.sky&&b.k!=='Windows'&&b.k!=='Game Bar'),omHar=x=>!!omNett(x)||!!omSteam(x)||sgErSpill(x)&&omEgne().length>0;
 const omAapen=()=>page==='spill'&&!!sideNavn&&sgFane==='om';
 async function omHent(id){
   const h=OMV.get(id);if(!own||demo||h&&!(h.feil&&Date.now()-h.t>OMIGJEN))return;OMV.set(id,{venter:1});
@@ -16,13 +18,13 @@ async function omHentLik(I){
 // Samme utvikler først, så den smaleste typen de har felles. Alt annet Steam vet, er merker fra brukere, og brukes ikke.
 const OMTYPE=['RPG','Strategy','Simulation','Racing','Sports','Adventure','Action'];
 function omLike(x,v){
-  const id=omSteam(x),A=synlige().filter(y=>y.id!==x.id&&sgErSpill(y)).map(y=>[y,omSteam(y)]).filter(([,i])=>i&&i!==id);if(!v||!(v.u?.length||v.j?.length))return[];omHentLik(A.map(a=>a[1]));
-  return A.map(([y,i])=>{const[u,T]=OML.get(i)||['',[]],s=u&&v.u?.some(q=>likt(q)===likt(u)),t=OMTYPE.findIndex(n=>v.j?.includes(n)&&T.includes(n));return[y,s?-1:t<0?99:t,s?omKnapp('utv',u):t<0?'':omKnapp('type',OMTYPE[t]),s?likt(u):'']}).filter(a=>a[1]<99).sort((a,b)=>a[1]-b[1]||b[0].min-a[0].min||a[0].n.localeCompare(b[0].n,'en')).slice(0,5);
+  const id=omSteam(x),A=synlige().filter(y=>y.id!==x.id&&sgErSpill(y)).map(y=>[y,omSteam(y),omNett(y)]).filter(([,i,o])=>o||i&&i!==id);if(!v||!(v.u?.length||v.j?.length))return[];omHentLik(A.map(a=>a[1]).filter(Boolean));
+  return A.map(([y,i,o])=>{const[u,T]=o?[o.u[0],o.j]:OML.get(i)||['',[]],s=u&&v.u?.some(q=>likt(q)===likt(u)),t=OMTYPE.findIndex(n=>v.j?.includes(n)&&T.includes(n));return[y,s?-1:t<0?99:t,s?omKnapp('utv',u):t<0?'':omKnapp('type',OMTYPE[t]),s?likt(u):'']}).filter(a=>a[1]<99).sort((a,b)=>a[1]-b[1]||b[0].min-a[0].min||a[0].n.localeCompare(b[0].n,'en')).slice(0,5);
 }
 /* ---------- Kategoriene i Library ---------- */
 // Et trykk på «Action» eller på utvikleren åpner Library med bare de spillene. bfFra er spillet du kom fra. Filteret ligger i bibfilter.js.
 const omKnapp=(slag,t)=>`<button class="omkn" data-do="om${slag}" data-id="${esc(t)}">${esc(t)}</button>`;
-const omTyper=x=>{const i=omSteam(x);return i?OMV.get(i)?.j||OML.get(i)?.[2]||OML.get(i)?.[1]||[]:[]},omLaget=x=>{const i=omSteam(x);return i?[...OMV.get(i)?.u||[],OML.get(i)?.[0]].filter(Boolean):[]};
+const omTyper=x=>{const o=omNett(x),i=omSteam(x);return o?o.j: i?OMV.get(i)?.j||OML.get(i)?.[2]||OML.get(i)?.[1]||[]:[]},omLaget=x=>{const o=omNett(x),i=omSteam(x);return o?o.u: i?[...OMV.get(i)?.u||[],OML.get(i)?.[0]].filter(Boolean):[]};
 const omAlle=()=>omHentLik(synlige().map(omSteam).filter(Boolean));
 function omTilBib(o){const n=sideNavn;bfV={...BFTOM(),...o};bsok='';bfNr=0;bpan='';if(bvalg==='skjult')bibHusk('bvalg','inst');bfFra=n;omEtterBytte(()=>document.querySelector('.bib')?.scrollIntoView({block:'start',behavior:'instant'}));DO.undertil('bib')}
 // Tilbake til About på spillet, og Library er som før.
@@ -44,13 +46,15 @@ function omEtter(){
 /* ---------- Fanen ---------- */
 const omDato=d=>{const m=/^\d{1,2} [A-Z][a-z]{2},? \d{4}$/.test(d)&&Date.parse(d.replace(',','')+' 12:00');return m?fmt(m,{day:'numeric',month:'long',year:'numeric'}):d};
 function sgOm(x){
-  const id=omSteam(x),v0=id?OMV.get(id):null;if(id)omHent(id);const v=v0&&!v0.venter&&!v0.feil&&!v0.tom?v0:null,venter=id&&!demo&&(!v0||v0.venter),n=sideFor(x),f=sgForst(n),B=venter?[]:omBildene(x,v),i=omBilde<B.length?omBilde:0,disk=/^[a-z]:/i.exec(x.v?.d||'')?.[0].toUpperCase(),like=v?omLike(x,v):[];
+  const id=omSteam(x),v0=id?OMV.get(id):null;if(id)omHent(id);const v=omNett(x)||(v0&&!v0.venter&&!v0.feil&&!v0.tom?v0:null),venter=id&&!demo&&(!v0||v0.venter),n=sideFor(x),f=sgForst(n),B=venter?[]:omBildene(x,v),i=omBilde<B.length?omBilde:0,disk=/^[a-z]:/i.exec(x.v?.d||'')?.[0].toUpperCase(),like=v?omLike(x,v):[];
   const R=[v?.u?.length&&['Made by',v.u.map(u=>like.some(l=>l[3]===likt(u))?omKnapp('utv',u):esc(u)).join(', ')],v?.p?.length&&v.p.join()!==v.u?.join()&&['Published by',v.p.map(esc).join(', ')],v?.d&&[v.snart?'Comes out':'Came out',esc(omDato(v.d))],f&&['Started',fmt(dayAt(f),{day:'numeric',month:'long',year:'numeric'})],x.s==='ok'&&x.gb>0&&['On your PC',gbTekst(x.gb)+(disk?` on ${disk}`:'')],x.min>=1&&['Played',tt(x.min)]].filter(Boolean);
   const bilder=venter?`<section><div class="omb omn3 v" aria-hidden="true">${'<span class="omf"></span>'.repeat(3)}</div></section>`:B.length?`<section><div class="omb omn${B.length}">${[B[i],...B.filter((_,j)=>j!==i)].map(([k,t],j)=>j?`<button class="omf" data-do="ombilde" data-id="${B.findIndex(b=>b[0]===k)}" data-omb="${esc(k)}" aria-label="Show this picture large, ${t}"></button>`:`<span class="omf" role="img" aria-label="Picture ${t}" data-omb="${esc(k)}"></span>`).join('')}</div></section>`:'';
   const hvorfor=v0?.feil==='spill'?'The text and pictures from Steam come when you close the game you have open.':v0?.feil?'Steam didn’t answer. MAYA tries again when you come back here in a while.':v0?.tom?'Steam has no page for this game any more.':'';
-  const tekst=v?.k?`<h2>${esc(visX(x))}</h2><p class="omk">${esc(v.k)}</p>${v.j?.length?`<p class="omj">${v.j.map(j=>omKnapp('type',j)).join('')}</p>`:''}${v.gml?`<p class="m">Steam, ${fmt(v.t,{day:'numeric',month:'long',year:'numeric'})}</p>`:''}`:hvorfor?`<h2>${esc(visX(x))}</h2><p class="omk m">${hvorfor}</p>`:'';
+  const tekst=v?.k?`<h2>${esc(visX(x))}</h2><p class="omk">${esc(v.k)}</p>${v.j?.length?`<p class="omj">${v.j.map(j=>omKnapp('type',j)).join('')}</p>`:''}${id&&bnGjett(x)===id?`<p class="omnp"><button class="bt liten" data-do="omnei">Not this game</button></p>`:''}${v.gml?`<p class="m">Steam, ${fmt(v.t,{day:'numeric',month:'long',year:'numeric'})}</p>`:''}`:hvorfor?`<h2>${esc(visX(x))}</h2><p class="omk m">${hvorfor}</p>`:'';
   for(const[y]of like)VIST.set(y.id,y);
   return bilder+`<div class="r omr${tekst?'':' en'}">${tekst?`<section>${tekst}</section>`:''}<section><dl class="oml">${R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section></div>`
     +(like.length?`<section>${hdr('Others like it','')}<div class="lg3 osl" style="--n:5">${like.map(([y,,t])=>`<article class="spk os" data-spill="${esc(y.id)}"><div class="osb">${osBilde(y)}</div><div><div><b class="el" title="${esc(visX(y))}">${tilSpill(sideFor(y),esc(visX(y)))}</b><span class="m omkv">${t}</span><span class="m el">${y.min>=1?tt(y.min):'Not played'}</span></div></div></article>`).join('')}</div></section>`:'');
 }
-const SGOMDO={omtype:t=>omTilBib({type:t}),omutv:u=>omTilBib({utv:u}),omtilbake:omTilbake,ombilde:i=>{omBilde=+i||0;draw();document.querySelector('.omb button')?.focus({preventScroll:true})}};
+// Spillet på Steam heter det samme, men er et annet: bildene og teksten derfra tas bort, og navnet slås ikke opp igjen.
+function omNei(){const x=sideNavn&&medNavn(sideNavn),id=x&&bnGjett(x);if(!id)return;const f=BNAVN.get(x.n),sett=v=>{BNAVN.set(x.n,v);bnHusk();ikNok=''};sett(['',Date.now(),1]);undone=()=>sett(f);draw();say(`Pictures and text from Steam are removed from ${visX(x)}.`,true)}
+const SGOMDO={omnei:omNei,omtype:t=>omTilBib({type:t}),omutv:u=>omTilBib({utv:u}),omtilbake:omTilbake,ombilde:i=>{omBilde=+i||0;draw();document.querySelector('.omb button')?.focus({preventScroll:true})}};
