@@ -34,13 +34,18 @@ module.exports=({battlepass})=>{
     return v&&v.x<390&&R.filter(n=>n).join()==='100,200,300,400,500'?{v:v.v,tak:500,p:v.p,kjent:true}:null};
   // «BP Level» uten tallet ved siden av: se nærmere på feltet, fra teksten og litt til høyre for den.
   const bpNaer=L=>{const x=L.filter(x=>/^BP\s*Level\s*[:.]?$/i.test(x.t));return x.length===1?[x[0].x-x[0].h*.3,x[0].y-x[0].h*.8,x[0].b+x[0].h*2.6,x[0].h*2.8]:null};
+  // Neverness to Everness: City Stamina står til venstre for energien og har andre tak, så bare det som er av 360, teller. Resten leses i sider.js (fra), i flere bilder enn her.
+  const pixels=L=>energi(360)(L.filter(x=>/\/\s*360\D*$/.test(x.t)));
   const BOK=[384,176,1216,720];
   const passet={felt:'pass',utsnitt:[0,0,1920,BAND],lang:1920,stille:true};
   const lister={utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:[290,280,1380,500]};
   // min er hvor mange minutter spillet bruker på ett poeng.
   const SPILL=[
     {re:/genshin/i,navn:'Genshin Impact',les:[{felt:'energi',min:8,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(200)},{...passet,ro:[180,218,1340,44],naer:bpNaer,finn:pass('Genshin Impact')},{felt:'ukesboss',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:ukesboss},{felt:'daglig',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:daglig},{felt:'eksp',ved:['energi',/expedition\s*limit/i],utsnitt:[0,0,1920,HEL],lang:1920,finn:ekspedisjon}]},
-    {re:/star ?rail/i,navn:'Honkai: Star Rail',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(300,true)},{...passet,finn:pass('Honkai: Star Rail')},{felt:'daglig',fullt:true,...lister,finn:trening},{felt:'kort',utsnitt:[0,0,1920,BAND],lang:1920,stille:true,ro:[700,40,520,130],finn:maanedskort},{felt:'hall',...lister,finn:runde('Forgotten Hall',36)},{felt:'fiksjon',...lister,finn:runde('Pure Fiction',12)},{felt:'skygge',...lister,finn:runde('Apocalyptic Shadow',12)}]}];
+    {re:/star ?rail/i,navn:'Honkai: Star Rail',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(300,true)},{...passet,finn:pass('Honkai: Star Rail')},{felt:'daglig',fullt:true,...lister,finn:trening},{felt:'kort',utsnitt:[0,0,1920,BAND],lang:1920,stille:true,ro:[700,40,520,130],finn:maanedskort},{felt:'hall',...lister,finn:runde('Forgotten Hall',36)},{felt:'fiksjon',...lister,finn:runde('Pure Fiction',12)},{felt:'skygge',...lister,finn:runde('Apocalyptic Shadow',12)}]},
+    {re:/neverness\s*to\s*everness/i,navn:'Neverness to Everness',tysk:true,les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:pixels},{felt:'daglig',fullt:true,tysk:true,fra:'sider'},{felt:'pass',fra:'sider'}]}];
+  // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness følger klokken i Europa: 05 lokal tid, så 04 UTC om vinteren og 03 UTC om sommeren.
+  const sisteSon=(aar,m)=>{const d=new Date(Date.UTC(aar,m+1,0,1));return+d-d.getUTCDay()*864e5},nyDag=(o,t)=>{if(!o.tysk)return 108e5;const y=new Date(t).getUTCFullYear();return t>=sisteSon(y,2)&&t<sisteSon(y,9)?108e5:144e5};
   const finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Utsnittet i bildets egne piksler. h er høyden på hele spillbildet, også når bare det øverste er hentet.
   const plass=(o,w,h)=>{const s=Math.min(w/1920,h/1080),[x,y,b,hh]=o.utsnitt,full=b>=1920;return full?[0,0,w,Math.round(hh*s)]:[Math.round(o.hoyre?w-(1920-x)*s:x*s),Math.round(y*s),Math.round(b*s),Math.round(hh*s)]};
@@ -66,7 +71,7 @@ module.exports=({battlepass})=>{
     return b.v>=a.v&&b.v-a.v<=20+10*Math.floor(Math.max(0,b.kl0-a.kl)/(7*D))&&!(b.v===a.v&&b.poeng<a.poeng)}
   // Kan b stemme når a er lest før, også i et annet opptak? kl er når tallet sist sto der, og kl0 når det først gjorde det.
   function stemmer(o,a,b){
-    const D=864e5,dag=t=>Math.floor((t-108e5)/D),d=dag(b.kl0)-dag(a.kl);
+    const D=864e5,dag=t=>Math.floor((t-nyDag(o,t))/D),d=dag(b.kl0)-dag(a.kl);
     if(b.rettet&&a.rettet)return true;if(o.felt==='pass')return passMulig(a,b);
     // Dagens oppdrag går bare opp til dagen skifter. Ukens bosser teller ned til mandag klokken 04 på serveren. 1. januar 1970 var en torsdag.
     if(o.felt==='daglig')return d>0||b.v>=a.v&&!(a.hentet&&!b.hentet);
@@ -94,7 +99,7 @@ module.exports=({battlepass})=>{
   function hendelser(o,L){
     // I Star Rail (fullt) er dagens oppdrag gjort når aktiviteten er 500. Om belønningen er hentet, står ikke der.
     // Dagen i Genshin og Star Rail skifter klokken 04 på serveren i Europa, som er 03 UTC. Belønningen hentes høyst én gang om dagen, så dagen er nøkkelen.
-    if(o.felt==='daglig'){const D=new Map;for(const b of L)if(b.hentet||o.fullt&&b.v===b.tak){const s=Math.floor((b.kl0-108e5)/864e5),dag=new Date(s*864e5).toISOString().slice(0,10);if(!D.has(dag))D.set(dag,{type:'dailies',fast:dag,kl:b.kl,fraKl:Math.max(s*864e5+108e5,...L.filter(a=>a.kl<b.kl0&&!a.hentet&&!(o.fullt&&a.v===a.tak)).map(a=>a.kl)),id:b.id,t:b.t,utenfor:false,n:b.v,bevis:true})}return[...D.values()]}
+    if(o.felt==='daglig'){const D=new Map;for(const b of L)if(b.hentet||o.fullt&&b.v===b.tak){const s=Math.floor((b.kl0-nyDag(o,b.kl0))/864e5),dag=new Date(s*864e5).toISOString().slice(0,10);if(!D.has(dag))D.set(dag,{type:'dailies',fast:dag,kl:b.kl,fraKl:Math.max(s*864e5+nyDag(o,b.kl0),...L.filter(a=>a.kl<b.kl0&&!a.hentet&&!(o.fullt&&a.v===a.tak)).map(a=>a.kl)),id:b.id,t:b.t,utenfor:false,n:b.v,bevis:true})}return[...D.values()]}
     const ut=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],h=(type,x)=>ut.push({type,kl:b.kl,fraKl:a.kl,id:b.id,t:b.t,utenfor:a.id!==b.id,...x});
       if(o.felt==='energi'){const min=(b.kl0-a.kl)/6e4,ventet=a.v>=a.tak?a.v:Math.min(a.tak,a.v+min/o.min),n=Math.round((ventet-b.v)/10)*10;if(n>=10)h('energi',{n,bevis:false,usikkert:a.v<a.tak&&a.v+min/o.min>=a.tak});else if(n<=-10)h('fylt',{n:-n,bevis:false})}
       else if(o.felt==='ukesboss'&&b.v<a.v)h('ukesboss',{n:a.v-b.v,igjen:b.v,bevis:true});

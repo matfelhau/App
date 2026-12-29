@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.162.0",
+  "d": "2026-12-29T16:13Z",
+  "n": [
+   "Neverness to Everness on Gacha: dailies, energy, banner and pulls are read from your recordings",
+   "Spending: MAYA asks once about monthly cards you bought ahead, and says how many"
+  ],
+  "r": [
+   "Character pictures are ready when you open the page",
+   "The date a character joined is never cut off",
+   "Rows in the tables on Stats have space beside the text when you point at them",
+   "MAYA looks for double shortcuts one more time after it starts"
+  ]
+ },
+ {
   "v": "0.161.0",
   "d": "2026-12-29T16:03Z",
   "n": [
