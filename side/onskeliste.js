@@ -95,5 +95,5 @@ function olnUnder(s){
 }
 const OLNDO={olnsort:k=>{olnSort=k;try{localStorage.setItem('altmulig-onskesort',k)}catch{}draw()},olnalle:()=>{olnAlle=true;draw()},olnlegg:i=>olnLegg(Array.isArray(olnTreff)&&olnTreff[i]),olnunder:s=>demo?say('Works in the app on your PC.'):olnUnder(s),
   olnute:s=>{const x=olnX(s);if(!x)return;if(x.u===0)delete x.u;else x.u=0;save();draw()},olnapne:s=>{const x=(demo?OLNPROVE():olnL()).find(x=>x.s===s);if(x)launch({n:visX(x),u:'https://store.steampowered.com/app/'+s})},
-  olnbort:s=>{const x=olnX(s);if(!x)return;const e=x.e;x.x=1;delete x.e;varselBorte(i=>i==='onske'+s||i==='onskeute'+s);undone=()=>{delete x.x;if(e)x.e=1};save();draw();say(`Removed ${visX(x)}.`,true)},
-  olnsteam:()=>{if(!own||demo)return say('Works in the app on your PC.');if(!sjekkNokkel()){velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.')}slBytt('o',true)}};
+  olnbort:s=>{const x=olnX(s);if(!x)return;const e=x.e;x.x=1;delete x.e;varselBorte(i=>i==='onske'+s||i==='onskeute'+s);undone=()=>{delete x.x;if(e)x.e=1};const K=()=>[...document.querySelectorAll('.olnx')],i=K().indexOf(document.activeElement);save();draw();if(i>=0)(K()[Math.min(i,K().length-1)]||$('olnsok'))?.focus();say(`Removed ${visX(x)}.`,true)},
+  olnsteam:()=>{if(!own||demo)return say('Works in the app on your PC.');if(!sjekkNokkel()){velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.',null,'',{slag:'info'})}slBytt('o',true)}};
