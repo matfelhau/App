@@ -13,7 +13,7 @@ async function csKjor(){
     if(ny.length||!r.mer||r.st!=='ok'){csL=ny.slice();csFor=q}fra=r.til;csSt=r.st!=='ok'?r.st:r.mer?'leser':'ferdig';if(page==='ai')soft();
     if(r.st==='spill')csVent=setTimeout(()=>nr===csNr&&csKjor(),5e3);if(csSt!=='leser')return}
 }
-const csRad=x=>`<li><button data-do="csapne" data-id="${x.id}">${ayLogo(x.id)}<span><b>${esc(x.u[0])}<mark>${esc(x.u[1])}</mark>${esc(x.u[2])}</b><small>${csW(x)}, ${lav(nearT(x.t))}${x.n>1?`, ${nf(x.n)} messages`:''}</small></span></button></li>`;
+const csRad=x=>`<li><button data-do="csapne" data-id="${x.id}">${ayLogo(x.id)}<span><b>${esc(x.u[0])}<mark>${esc(x.u[1])}</mark>${esc(x.u[2])}</b><small>${csW(x)}, ${lav(nearT(x.t))}${x.n>1?`, ${nf(x.n)} matches`:''}</small></span></button></li>`;
 function csVis(){
   const L=csFor?csL:[],q=esc(csQ.trim()),linje=csSt==='leser'&&L.length?`<p class="m csl" role="status">${aySpinn}Searching older chats…</p>`:csSt==='spill'?`<p class="m csl" role="status">MAYA searches again when your game is in the background.</p>`:'';
   if(!L.length)return csSt==='spill'?tomSide('search','MAYA waits until your game is in the background','Then it searches by itself.'):csSt==='feil'?tomSide('search','The search stopped','MAYA couldn’t read the chats.','<button class="bt" data-do="csigjen">Try again</button>'):csSt==='ferdig'&&csFor===csQ.trim()?tomSide('search',`No chats with “${q}”`,'Try a shorter word.'):`<p class="m csl" role="status">${aySpinn}Searching your chats…</p>`;
