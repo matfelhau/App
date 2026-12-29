@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.147.0",
+  "d": "2026-12-29T03:47Z",
+  "n": [
+   "Pick songs in Music history like files: Ctrl for one more, Shift for a row of them, and Ctrl + A for the whole session. Then add them to a playlist",
+   "Press the artist name in a session in Music history to open the artist"
+  ],
+  "r": [
+   "Add all to playlist is gone from Music history, and Show all is easier to see"
+  ]
+ },
+ {
   "v": "0.146.0",
   "d": "2026-12-29T03:00Z",
   "n": [
