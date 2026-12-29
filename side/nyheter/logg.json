@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.149.0",
+  "d": "2026-12-29T04:30Z",
+  "n": [],
+  "r": [
+   "The page no longer jumps to the left when you close a menu"
+  ]
+ },
+ {
   "v": "0.148.0",
   "d": "2026-12-29T04:02Z",
   "n": [],
