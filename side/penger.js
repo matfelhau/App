@@ -152,6 +152,16 @@ function pzAboEndre(id){
 function pzSvar(id,ja){
   if(venterPåFil())return;const P=pzSkriv(),x=P.f?.find(x=>x.id===id);if(!x)return;const før=structuredClone(P);P.f=P.f.filter(y=>y!==x);if(!P.f.length)delete P.f;P.nei=[...(P.nei||[]),id].slice(-200);if(ja)P.kj.push({id,d:x.d,n:x.n,t:x.t,p:x.p||'Purchase',b:x.b??0,k:'opptak'});undone=()=>{store.penger=før};pzLagre();say(ja?`${x.p||'The purchase'} is added.`:'It won’t be asked again.',true);if(ja&&(x.b==null||!x.p))pzEndre(id);
 }
+// Et månedskort som er aktivt, og en betalt rekke som er åpen, i et opptak. Ett forslag for hver periode: kortet varer i 30 dager, og passet til datoen spillet viser. L er det som er lest for hvert spill.
+function pzForslag(L){
+  if(!loaded||demo)return;const P=pzP(),nye=[],dag=(d,n)=>key(+from(d)+n*864e5+432e5),naer=(a,b,n)=>a>=dag(b,-n)&&a<=dag(b,n);
+  const foer=(n,t,ok)=>P.kj.some(x=>x.n===n&&x.t===t&&ok(x.d))||(P.f||[]).some(x=>x.n===n&&x.t===t&&ok(x.d)),nei=(n,t,d)=>(P.nei||[]).some(i=>{const[a,b,c]=i.split('|');return a===n&&b===t&&pzErDag(c)&&naer(c,d,5)});
+  const legg=(n,t,d,nokkel)=>{const s=P.kj.filter(x=>x.n===n&&x.t===t).sort((a,b)=>a.d<b.d?-1:1).at(-1),K=PZPK[n][t==='kort'?2:3][0];nye.push({id:`${n}|${t}|${nokkel}`,d,n,t,p:s?.p||K[0],b:s?s.b:K[1],kl:Date.now()})};
+  for(const n in L){if(!PZPK[n])continue;const{kort:k,passkjop:p}=L[n];
+    if(k?.v>0&&Date.now()-k.kl<5184e6){const lest=key(k.kl),start=dag(lest,k.v-30),d=start<lest?start:lest;if(!foer(n,'kort',x=>x>dag(d,-25)&&x<=dag(d,5))&&!nei(n,'kort',d))legg(n,'kort',d,d)}
+    if(p?.v===1&&p.igjenMin>0&&Date.now()-p.kl<5184e6){const slutt=key(p.kl+p.igjenMin*6e4);if(!foer(n,'pass',x=>x>dag(slutt,-42)&&x<=slutt)&&!nei(n,'pass',slutt))legg(n,'pass',key(p.kl),slutt)}}
+  if(nye.length){const Q=pzSkriv();Q.f=[...(Q.f||[]),...nye].slice(-50);save()}
+}
 document.addEventListener('change',e=>{if(e.target.id==='pzaarv'){pzAar=e.target.value;draw()}});
 const PZDO={pzny:()=>pzSkjema(),pzabo:()=>pzAbo(),pzaar:y=>{pzAar=y;draw()},pzhvor:()=>{pzHvorAlle=!pzHvorAlle;draw()},pzalle:()=>{pzAlle=!pzAlle;draw()},pzendre:id=>pzEndre(id),pzslett:id=>pzSlett(id),pzja:id=>pzSvar(id,true),pznei:id=>pzSvar(id,false),pzigjen:id=>{const x=pzP().kj.find(x=>x.id===id);if(x)pzInn({d:key(Date.now()),n:x.n,t:x.t,p:x.p,b:x.b,k:'selv'})}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
