@@ -144,7 +144,7 @@ const ID=c=>c.repeat(22);
      t(a+' i '+c,await lenke([n,a])===(ja?ID('c'):''))
    }
    const lang='L'.repeat(120);
-   for(const [a,c,ja] of [['LISA','Lisa Hilton',false],['Lisa Hilton','LISA',false],['LISA','LISA ft. Alex',true],['LISA & Alex','LISA',true],[lang,lang+' More',true]]){
+   for(const [a,c,ja] of [['LISA','Lisa Hilton',false],['Lisa Hilton','LISA',false],['LISA','LISA ft. Alex',true],['LISA & Alex','LISA',true],['Alex, LISA feat. Brandy','Alex, LISA',true],['Alex, LISA','Alex, Ola',false],[lang,lang+' More',true]]){
      M={s:'ingen'};gaa([['Demo',a,'',0,ID('h')]]);await vent(40);spill('Demo',c);await vent(40);
      t('Windows: '+a.slice(0,12)+' og '+c.slice(0,12),(st().s==='spiller')===ja,st());S.SKRIV['sangko:']('')
    }}

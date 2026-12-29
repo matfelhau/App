@@ -14,6 +14,8 @@ module.exports=d=>{
   const sammeNavn=(x,y)=>{const a=lik(kort(x)),b=lik(kort(y));return a===b||a===lik(naken(y))||lik(naken(x))===b};
   // Artistene på en sang: LISA er med på «LISA feat. Tyla», men ikke på «Lisa Hilton».
   const medArtist=(alle,a)=>{const n=lik(a),G=String(alle||'').split(/\s*(?:,|;|\(|\bfeat\.?\s|\bft\.?\s|\bfeaturing\s|\bwith\s)\s*/i);return[alle,...G,...G.flatMap(x=>x.split(/\s+(?:&|and|x|\+|vs\.?)\s+|\s*\/\s*/i))].some(x=>x&&lik(String(x).replace(/\)$/,''))===n)};
+  // Spotify og tjenesten nevner ofte ikke like mange artister. Da holder det at alle fra den korteste lista er med på den andre.
+  const allMed=(alle,a)=>medArtist(alle,a)||(L=>L.length>1&&L.every(x=>medArtist(alle,x)))(String(a||'').split(/\s*(?:,|;|\s&\s|\bfeat\.?\s|\bft\.?\s|\bfeaturing\s|\bwith\s)\s*/i).map(x=>x.replace(/^\(|\)$/g,'')).filter(x=>lik(x)));
   const nokkel=s=>lik(s.a)+'|'+lik(s.t);
 
   /* ---------- Fra navn til lenke ---------- */
@@ -73,7 +75,7 @@ module.exports=d=>{
   // Vinduet til Spotify slippes når sangen er i gang. Må du trykke Play selv, får du se det.
   const slipp=(k,s)=>{if(k?.gjemt){k.gjemt=false;d.trykk?.(s==='trykk'?'vis':'minimer')}},slutt=s=>{slipp(K,s);si(s,{paa:false});K=null;clearInterval(klokke);klokke=null};
   // Lange navn kan være kuttet i lista, så da holder begynnelsen.
-  const samme=(m,s)=>{const a=lik(m.a),b=lik(s.a),t=String(m.t||'');return(sammeNavn(t,s.t)||s.t.length>=115&&lik(kort(t)).startsWith(lik(kort(s.t))))&&(!a||!b||medArtist(m.a,s.a)||medArtist(s.a,m.a)||s.a.length>=115&&a.startsWith(b)||m.a.length>=115&&b.startsWith(a))};
+  const samme=(m,s)=>{const a=lik(m.a),b=lik(s.a),t=String(m.t||'');return(sammeNavn(t,s.t)||s.t.length>=115&&lik(kort(t)).startsWith(lik(kort(s.t))))&&(!a||!b||allMed(m.a,s.a)||allMed(s.a,m.a)||s.a.length>=115&&a.startsWith(b)||m.a.length>=115&&b.startsWith(a))};
   // Er sangen du trykket på, alt lastet i Spotify, trengs ingen lenke. Står den på pause, fortsetter den der den var. Spiller den, begynner den på nytt.
   async function lastet(k,s){
     const m=d.mus();if(!økt(m)||!samme(m,s))return false;const p=(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0),slutten=m.d>0&&m.d-p<3;k.I=null;if(m.s==='spiller'||slutten)d.trykk?.('seek 0');
