@@ -23,11 +23,11 @@ function renskBibliotek(s){
 // Id-ene et målt spill har hatt i butikkene, lagres i store.apps[spill].bid. Da er det samme spillet også når butikken gir det nytt navn, eller det flyttes, avinstalleres og legges inn igjen.
 const bibId=e=>e.b+':'+e.id,bidAv=n=>Array.isArray(store.apps[n]?.bid)?store.apps[n].bid:[],bidKart=()=>{const M=new Map;for(const n in store.apps)for(const i of bidAv(n))if(!M.has(i))M.set(i,n);return M};
 function bibHuskId(){
-  if(!loaded||demo)return;for(const n in NETTSPILL)if(store.apps[n]?.bid){delete store.apps[n].bid;dirty=true}const M=bidKart();for(const x of bibLag())if(x.m&&has(store.apps,x.m)&&catOf(x.m)==='Spill')for(const e of x.k)if(e.b&&!M.has(bibId(e))){M.set(bibId(e),x.m);store.apps[x.m].bid=[...bidAv(x.m),bibId(e)];dirty=true}
+  if(!loaded||demo)return;for(const n in NETTSPILL)for(const f of['bid','p'])if(store.apps[n]?.[f]){delete store.apps[n][f];dirty=true}const M=bidKart();for(const x of bibLag())if(x.m&&has(store.apps,x.m)&&catOf(x.m)==='Spill')for(const e of x.k)if(e.b&&!M.has(bibId(e))){M.set(bibId(e),x.m);store.apps[x.m].bid=[...bidAv(x.m),bibId(e)];dirty=true}
 }
 // Det målte navnet til spillet i en butikk: id-en først, så mappen, så navnet.
 const iMappen=(p,d)=>{d=d.toLowerCase().replace(/\\+$/,'')+'\\';return d.length>4&&String(p||'').toLowerCase().startsWith(d)};
-function bibMaalt(e,S,M){const al=sammeSom(e.n),l=likt(al);return al!==e.n&&S.includes(al)?al:M.get(bibId(e))||S.find(n=>iMappen(store.apps[n].p,e.d))||S.find(n=>likt(n)===l)||''}
+function bibMaalt(e,S,M){const al=sammeSom(e.n),l=likt(al);return al!==e.n&&S.includes(al)?al:M.get(bibId(e))||S.find(n=>!nettSp(n)&&iMappen(store.apps[n].p,e.d))||S.find(n=>likt(n)===l)||''}
 // Alle spillene i butikkene med det målte navnet. Et spill som ligger i to butikker, er ett spill, også når bare den ene er spilt.
 function bibMaalte(S){
   const M=bidKart(),L=BIB.filter(e=>!(store.butikkerAv||[]).includes(e.b)).map(e=>[e,bibMaalt(e,S,M)]),N=new Map;for(const[e,m]of L)if(m&&!N.has(likt(e.n)))N.set(likt(e.n),m);
