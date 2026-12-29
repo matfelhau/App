@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:48:20Z",
+ "updated": "2026-12-29T15:51:22Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Bygger den nye menyen på Home, Shortcuts, bunnlinjen og ni milepæler",
-   "updated": "2026-12-29T15:48:19Z",
+   "doing": "Building the new menu on Home, Shortcuts, the bottom bar and nine milestones",
+   "updated": "2026-12-29T15:51:17Z",
+   "next": "Settings with a list on the left",
    "log": [
+    [
+     "working",
+     "Bygger den nye menyen på Home, Shortcuts, bunnlinjen og ni milepæler",
+     "2026-12-29T15:48:19Z"
+    ],
     [
      "working",
      "Building the faster version on Windows",
@@ -112,13 +118,9 @@
      "waiting",
      "Listen over alle innstillingene er sendt til skissene. Compare, Achievements og bunnlinjen tas etter kl. 12.",
      "2026-12-29T08:34:52Z"
-    ],
-    [
-     "waiting",
-     "Clearer boxes on Stats and faster cards are out in 0.150.0",
-     "2026-12-29T05:51:53Z"
     ]
-   ]
+   ],
+   "asked": "2026-12-29T15:51:17Z"
   },
   {
    "id": "testing",
@@ -238,7 +240,8 @@
      "New Ideas page is being tested, session page sketches await an answer",
      "2026-12-29T00:19:01Z"
     ]
-   ]
+   ],
+   "asked": "2026-12-29T15:51:17Z"
   },
   {
    "id": "research",
@@ -362,10 +365,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Casino is dropped, waiting to hear about loans and the Twitch sign-up",
-   "updated": "2026-12-29T15:31:02Z",
+   "status": "working",
+   "doing": "Testing the new Game Market page and loans",
+   "updated": "2026-12-29T15:51:17Z",
    "log": [
+    [
+     "waiting",
+     "Casino is dropped, waiting to hear about loans and the Twitch sign-up",
+     "2026-12-29T15:31:02Z"
+    ],
     [
      "waiting",
      "Streamers and more stats are out in 0.153.0. The casino sketch waits for an answer",
@@ -410,13 +418,9 @@
      "working",
      "Building the For you view on the AI page",
      "2026-12-28T20:56:30Z"
-    ],
-    [
-     "waiting",
-     "Program graphs in Game Market and pictures on Boss are ready for Test",
-     "2026-12-28T20:54:30Z"
     ]
-   ]
+   ],
+   "asked": "2026-12-29T15:51:17Z"
   },
   {
    "id": "game-pages",
@@ -480,11 +484,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Genshin characters and recording per game are out in 0.156.0",
-   "updated": "2026-12-29T12:52:34Z",
-   "next": "Read the next recording when the PC is on",
+   "status": "working",
+   "doing": "Fixing monthly cards on Spending and icons that load late on Characters",
+   "updated": "2026-12-29T15:51:17Z",
+   "next": "Clips page under PC",
    "log": [
+    [
+     "waiting",
+     "Genshin characters and recording per game are out in 0.156.0",
+     "2026-12-29T12:52:34Z"
+    ],
     [
      "waiting",
      "Waiting for the PC to be on to read the next recording",
@@ -529,11 +538,6 @@
      "working",
      "Testing on Windows that dailies in Genshin are read from recordings",
      "2026-12-28T23:51:40Z"
-    ],
-    [
-     "working",
-     "Testing the Star Rail statistics pages on Windows",
-     "2026-12-28T22:45:33Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -661,10 +665,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Music with the sound off is ready, waiting for a test on the PC",
-   "updated": "2026-12-29T13:51:13Z",
+   "status": "working",
+   "doing": "Building the Performance page under PC",
+   "updated": "2026-12-29T15:51:17Z",
    "log": [
+    [
+     "waiting",
+     "Music with the sound off is ready, waiting for a test on the PC",
+     "2026-12-29T13:51:13Z"
+    ],
     [
      "waiting",
      "Waiting for review and a sound test on Windows",
@@ -709,21 +718,22 @@
      "waiting",
      "Song search and playlists that keep playing are built and wait for testing",
      "2026-12-28T21:36:29Z"
-    ],
-    [
-     "waiting",
-     "The song row in playlists is fixed and waits for a release",
-     "2026-12-28T21:25:43Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Settings no longer jumps, out in 0.156.0",
-   "updated": "2026-12-29T12:52:16Z",
+   "status": "working",
+   "doing": "Building small messages as cards with a picture",
+   "updated": "2026-12-29T15:51:17Z",
+   "next": "News as one button on Overview",
    "log": [
+    [
+     "idle",
+     "Settings no longer jumps, out in 0.156.0",
+     "2026-12-29T12:52:16Z"
+    ],
     [
      "waiting",
      "Checked movement on the new pages. One small fix is waiting for testing",
@@ -768,11 +778,6 @@
      "working",
      "Testing the calmer page for one AI session",
      "2026-12-29T01:24:05Z"
-    ],
-    [
-     "waiting",
-     "Animations and calmer AI header are ready for the next version",
-     "2026-12-29T00:15:34Z"
     ]
    ]
   }
