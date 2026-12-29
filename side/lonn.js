@@ -8,6 +8,8 @@ const LO={UKE:2.5,   // en uke som du pleier, gir det to og en halv andel av spi
 // Snittet av prisene, der spillene veier like mye som du har spilt dem de siste 28 dagene. Medianen hopper mellom spill fra uke til uke.
 function loPris(K,GG,i){let s=0,t=0;for(const[g,G]of GG){if(catOf(g)!=='Spill')continue;let m=0;for(let j=Math.max(0,i-28);j<i;j++)m+=G.M[j]||0;s+=m*(i&&K.get(g)[i-1]||BK.NY);t+=m}return Math.max(GM.BUNN,t>=1?s/t:0)}
 const loPaa=k=>typeof store.mynt?.l==='string'&&k>store.mynt.l;
+// Musikken telles fra sangene fra dagen etter store.mynt.ms. Dagene før regnes som da de ble tjent, så ingen coins flytter seg.
+const loNyMus=k=>typeof store.mynt?.ms==='string'&&k>store.mynt.ms;
 // Uken lønnen begynner, er noe av det fra den gamle regelen.
 const loOrd=()=>{const m=mandag(Date.now());return!(store.mynt?.u?.[m]?.b>0)?'from playing':store.mynt.l>=m?'earned':'in pay'};
 // f er det jobben gir, målt mot det du pleier å tjene. dg er dagene (0 er mandag), og kl er når de jobber.
@@ -15,7 +17,7 @@ const LOJOBB={maya:{n:'Developer',f:1.1,dg:[0,1,2,3,4],kl:[9,17]},viktor:{n:'Sal
 function loDeler(k){
   const d=store.days[k],o={spill:0,kode:0,ai:0,prog:0,apent:0,mus:0};if(!d)return o;
   for(const g in d.a||{}){const c=catOf(g),m=d.a[g];if(c===HIDE)continue;o[c==='Spill'?'spill':STAKODE.test(g)?'kode':c==='AI'?'ai':'prog']+=m}
-  o.ai=Math.max(o.ai,loAi(d));for(const g in d.aap||{})if(catOf(g)==='Spill')o.apent+=bkApenMin(g,k);o.mus=bnkMusikk(k);return o;
+  o.ai=Math.max(o.ai,loAi(d));for(const g in d.aap||{})if(catOf(g)==='Spill')o.apent+=bkApenMin(g,k);o.mus=loNyMus(k)?bnkMusikk(k):Math.max(0,d.mus||0);return o;
 }
 const loAi=d=>stABiter(d).reduce((s,x,i)=>s+(i%2?x:-x),0)/60;
 // Det som gir lønn, i den rekkefølgen det vises: [felt, sats, ikon, farge, navn].
