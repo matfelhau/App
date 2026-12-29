@@ -54,20 +54,24 @@ module.exports=async({ort,kode,verk,si})=>{
         if(Date.now()-sagt>4e3){sagt=Date.now();si({pst:20+(gjort+i/FPS)/sum*80})}});
       gjort+=b-a;si({nr,K:R.length?{...KM.pakk(R,FPS),lag:flest(lag),...(sted?{sted}:{}),res:res.filter(x=>x.n>1).map(({x,t})=>({t,...x}))}:null})}
     si({ferdig:true})}
-  // Sidene i spillet: karakterer, oppdrag, belønninger og valuta. Mange av dem står fremme i under et sekund, så det ses på tre bilder i sekundet, men teksten leses bare når noe nytt står noenlunde stille.
-  async function sider({ff,fil,spill,l,fra=0}){
-    const S=SD.finnSpill(spill),[w,h]=await maal(ff,fil);if(!S||Math.abs(w/h-16/9)>.01)return si({til:l,R:[],ferdig:true});
+  // Sidene i spillet: karakterer, oppdrag, belønninger og valuta. Mange av dem står fremme i under et halvt sekund, så det ses på ti bilder i sekundet. Å se er billig, å lese teksten er dyrt, så teksten leses bare når skjermen nettopp har skiftet og står noenlunde stille.
+  const sidemaal=async(ff,fil,spill)=>{const S=SD.finnSpill(spill),[w,h]=await maal(ff,fil);if(!S||Math.abs(w/h-16/9)>.01)return null;
     // Større bilder krympes, for teksten på sidene er stor nok i 1920.
-    const W=Math.min(w,1920)&~1,s=W/1920,H=Math.round(O.HEL*s)&~1,F=3,hele=[0,0,W,H];let antall=0;let sist,lest,lestT=-9,svar='',likt=0,tomt=0,igjen=false,R=[],sagt=Date.now();
-    const lysE=(d,x,y,b,hh)=>{let n=0,k=0;for(let j=Math.max(0,y);j<Math.min(H,y+hh);j+=3)for(let i=Math.max(0,x);i<Math.min(W,x+b);i+=3){n+=d[(j*W+i)*4+1];k++}return k?n/k:0};
-    await strom(ff,[...(fra?['-ss',String(fra)]:[]),'-i',fil],['-vf',`fps=${F}${w>W?`,scale=${W}:-2`:''},crop=${W}:${H}:0:0`],W*H*4,async(d,i)=>{const t=+(fra+i/F).toFixed(2),B={w:W,h:H,d},nå=ruter(B,hele),u=ulike(nå,sist,6),v=ulike(nå,lest,4);sist=nå;if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}
-      // Vanlig spill uten noen side sjekkes sjeldnere, men en belønning som vises i et øyeblikk, skal fortsatt bli med.
-      if(u>.45)return;const helt=v<.004;if(helt&&(igjen||!likt&&tomt)||!helt&&(likt>1&&v<.05&&t-lestT<3.9||tomt>2&&t-lestT<(tomt>60&&u>.1?1.6:.6)))return;
-      // Står bildet helt stille, leses det én gang til i en annen størrelse. Da er de to svarene uavhengige av hverandre.
-      igjen=helt;antall++;lest=nå;lestT=t;const L=(await T.les(B,null,helt?Math.min(W,1600):W)).map(x=>({...x,x:x.x/s,y:x.y/s,b:x.b/s,h:x.h/s,lys:lysE(d,Math.round(x.x),Math.round(x.y),Math.round(x.b),Math.round(x.h))})),e=SD.bilde(S,L),q=JSON.stringify(e);
-      if(e.length){likt=q===svar?likt+1:1;tomt=0;R.push({t,e})}else{likt=0;tomt++}svar=q});
+    const W=Math.min(w,1920)&~1,s=W/1920,H=Math.round(O.HEL*s)&~1;
+    const lys=(d,x,y,b,hh)=>{let n=0,k=0;for(let j=Math.max(0,y);j<Math.min(H,y+hh);j+=3)for(let i=Math.max(0,x);i<Math.min(W,x+b);i+=3){n+=d[(j*W+i)*4+1];k++}return k?n/k:0};
+    return{W,H,vf:F=>['-vf',`fps=${F}${w>W?`,scale=${W}:-2`:''},crop=${W}:${H}:0:0`],les:async(d,lang)=>SD.bilde(S,(await T.les({w:W,h:H,d},null,lang||W)).map(x=>({...x,x:x.x/s,y:x.y/s,b:x.b/s,h:x.h/s,lys:lys(d,Math.round(x.x),Math.round(x.y),Math.round(x.b),Math.round(x.h))})))}};
+  async function sider({ff,fil,spill,l,fra=0}){
+    const M=await sidemaal(ff,fil,spill);if(!M)return si({til:l,R:[],ferdig:true});const F=10,G=SD.vakt(ulike);let antall=0,R=[],sagt=Date.now();
+    await strom(ff,[...(fra?['-ss',String(fra)]:[]),'-i',fil],M.vf(F),M.W*M.H*4,async(d,i)=>{const t=+(fra+i/F).toFixed(2);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}
+      const lang=G.se(ruter({w:M.W,h:M.H,d},[0,0,M.W,M.H]),t);if(!lang)return;antall++;const e=await M.les(d,lang>1?Math.min(M.W,1600):M.W);G.svar(e);if(e.length)R.push({t,e})});
     si({til:l,R,antall,ferdig:true})}
+  // Det som bare sto i ett bilde, ses på om igjen: bildene rett rundt, nærmest først, i en annen størrelse, til to lesinger sier det samme.
+  async function siderom({ff,fil,spill,T:tider}){
+    const M=await sidemaal(ff,fil,spill);if(!M)return si({ferdig:true});for(const t of tider){const a=Math.max(0,t-.4),B=[],R=[];await strom(ff,['-ss',a.toFixed(3),'-t','0.8','-i',fil],M.vf(15),M.W*M.H*4,async(d,i)=>{B.push({t:a+i/15,d:Buffer.from(d)})});
+      B.sort((p,q)=>Math.abs(p.t-t)-Math.abs(q.t-t));const sett=new Map;for(const[i,b]of B.slice(0,6).entries()){const e=await M.les(b.d,i%2?M.W:Math.min(M.W,1600));for(const x of e)sett.set(JSON.stringify([x.type,x.k,x.d]),(sett.get(JSON.stringify([x.type,x.k,x.d]))||0)+1);if(e.length)R.push({t:+b.t.toFixed(2),e});if(i>0&&e.length&&e.every(x=>sett.get(JSON.stringify([x.type,x.k,x.d]))>1))break}
+      si({om:t,R})}
+    si({ferdig:true})}
   // Et prøvebilde er det øverste av et bilde, og svaret er kjent. h er høyden på hele spillbildet.
   const prov=async({ff,fil,spill,felt,h})=>{const[w,H]=await maal(ff,fil),d=await new Promise((r,j)=>{const D=[],c=spawn(ff,['-v','error','-i',fil,'-frames:v','1','-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});c.stdout.on('data',b=>D.push(b));c.on('error',j);c.on('close',()=>r(Buffer.concat(D)))});si({svar:await lesFelt(O.finnSpill(spill).les.find(o=>o.felt===felt),{w,h:H,d},h||H)})};
-  return{opptak,prov,kamper,sider,lesFelt,O,slutt:T.slutt};
+  return{opptak,prov,kamper,sider,siderom,lesFelt,O,slutt:T.slutt};
 };

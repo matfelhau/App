@@ -66,5 +66,13 @@ module.exports=()=>{
   // Er dagens oppdrag gjort? 4 av 4 er gjort, og er belønningen hentet hos Katheryne også, er dagen ferdig.
   const daglig=o=>{if(finnSpill(o.n)?.navn!=='Genshin Impact')return[];const S=o.e.filter(e=>e.sikker),fire=S.filter(e=>e.d.v===4&&e.d.tak===4&&(e.type==='dag'&&e.k==='Commissions'||e.type==='oppdrag'&&/^claim daily commission rewards/i.test(e.k))),h=S.filter(e=>e.type==='dagferdig');
     return[...fire.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true})),...h.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true,hentet:1}))].sort((a,b)=>a.t-b.t)};
-  return{VERSJON,SPILL,finnSpill,bilde,samle,daglig};
+  // Bestemmer hvilke bilder det er verdt å lese teksten i. Får ti bilder i sekundet som ruter med lysstyrke, og svarer 0 (hopp over), 1 (les) eller 2 (les igjen i en annen størrelse). ulike(a,b,g) er hvor stor del av rutene som skiller mer enn g.
+  // En side som åpnes, gir et sprang og så ro. Da leses den med en gang. Vanlig spill uten noen side sjekkes sjeldnere.
+  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false;return{
+    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35)sprang=t;if(u>.12&&!(likt&&u<.35))return 0;const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
+      if(v<.0015&&lest){if(to||!likt)return 0;to=true;lestT=t;return 2}
+      if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
+      to=false;lest=r;lestT=t;return 1},
+    svar(e){const s=JSON.stringify(e);if(e.length){likt=s===svar?likt+1:1;tomt=0}else{likt=0;tomt++}svar=s}}};
+  return{VERSJON,SPILL,finnSpill,bilde,samle,daglig,vakt};
 };

@@ -10,10 +10,12 @@ module.exports=({fs,path,ROT,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,pa
   const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}return L.filter(x=>SD.finnSpill(x.n)&&fs.existsSync(x.f)&&!borte(x.id)&&!((alle().get(x.id)?.v||0)>=V)&&!dekket(x,L)).sort((a,b)=>b.s-a.s)};
   const jobb={navn:'side',etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:V,vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
-      await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for);if(!x)return;let A=les(fil(x.id,1));if(A?.v!==V||!Array.isArray(A.R))A={v:V,til:0,R:[]};
-      await kjor({gjor:'sider',ff:opptak.exe,fil:x.f,spill:x.n,l:x.l,fra:A.til},stopp,m=>{A.R.push(...m.R);A.til=Math.max(A.til,m.til);if(m.antall)A.n=m.antall;pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
+      await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for),T0=Date.now();if(!x)return;let A=les(fil(x.id,1));if(A?.v!==V||!Array.isArray(A.R))A={v:V,til:0,R:[]};
+      if(A.til<x.l)await kjor({gjor:'sider',ff:opptak.exe,fil:x.f,spill:x.n,l:x.l,fra:A.til},stopp,m=>{A.R.push(...m.R);A.til=Math.max(A.til,m.til);if(m.antall)A.n=m.antall;pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
+      // Det som bare sto i ett bilde, leses om igjen til to lesinger er enige.
+      const T=[...new Set(SD.samle(A.R).filter(e=>!e.sikker).map(e=>e.t))].filter(t=>!(A.om||=[]).includes(t));if(T.length)await kjor({gjor:'siderom',ff:opptak.exe,fil:x.f,spill:x.n,T},stopp,m=>{if(m.ferdig)return;A.R=A.R.filter(r=>Math.abs(r.t-m.om)>.01||!m.R.length).concat(m.R);A.om.push(m.om);skriv(fil(x.id,1),A)});
       if(!opptak.liste().some(y=>y.id===x.id)||borte(x.id))return void fs.rmSync(fil(x.id,1),{force:true});
-      const e=SD.samle(A.R),o={v:V,n:x.n,type:x.type,s:x.s,l:x.l,e};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`pages in ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain, ${A.n||0} pictures read`);si?.()}};
+      const e=SD.samle(A.R),o={v:V,n:x.n,type:x.type,s:x.s,l:x.l,e};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`pages in ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain, ${A.n||0} pictures read in ${Math.round((Date.now()-T0)/1e3)} s`);si?.()}};
   // Dagens oppdrag i den samme formen som de andre tallene, så dagen hukes av på samme måte.
   const daglig=id=>{const o=alle().get(id);return o&&!o.slettet?SD.daglig(o):[]};
   // Alt som er sikkert, eldste først, med spillet, når det sto der, og hvilket opptak det er fra.
