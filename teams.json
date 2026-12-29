@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T02:34:16Z",
+ "updated": "2026-12-29T02:44:29Z",
  "teams": [
   {
    "id": "development",
@@ -605,11 +605,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Three more fixes are ready and waiting for a release",
-   "updated": "2026-12-29T01:44:27Z",
-   "next": "Six new findings are ready to be fixed",
+   "status": "working",
+   "doing": "Checking three new fixes and three new findings",
+   "updated": "2026-12-29T02:44:28Z",
    "log": [
+    [
+     "waiting",
+     "Three more fixes are ready and waiting for a release",
+     "2026-12-29T01:44:27Z"
+    ],
     [
      "idle",
      "Five more fixes are out in 0.143.0",
@@ -654,11 +658,6 @@
      "idle",
      "Pages stay still while MAYA counts, and three more fixes are out",
      "2026-12-28T22:46:11Z"
-    ],
-    [
-     "waiting",
-     "Renaming a game keeps your recording choice, being checked",
-     "2026-12-28T21:00:31Z"
     ]
    ]
   },
