@@ -3,7 +3,7 @@
 // Alt må stå på den siden oppskriften kjenner. Passer det ikke, blir det ingenting. Hele teksten lagres aldri, bare disse feltene. UID-en står under det som leses.
 // Øk VERSJON når en oppskrift endres, så opptakene leses på nytt.
 module.exports=()=>{
-  const VERSJON=2,tall=t=>{const s=String(t).replace(/[\s,]/g,'');return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
+  const VERSJON=3,tall=t=>{const s=String(t).replace(/[\s,]/g,'');return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
   const midt=x=>x.y+x.h/2,mx=x=>x.x+x.b/2,god=L=>L.filter(x=>x.p>=.8),har=(L,re,f)=>L.find(x=>re.test(x.t)&&(!f||f(x)));
   // Navn skrives av spillet. Tegn som bare er støy fra lesingen, gjør at linjen ikke brukes.
   const navn=t=>{const s=t.replace(/^[^\p{L}\d]+|[^\p{L}\d.!?)]+$/gu,'').replace(/\s+/g,' ');return/^[\p{Script=Latin}\d][\p{Script=Latin}\d '’.,:&()!?/-]{1,60}$/u.test(s)?s:''};
@@ -65,6 +65,14 @@ module.exports=()=>{
   // Gangetegnet leses som *, × eller x, med og uten mellomrom foran.
   const ganger=t=>navn(t.replace(/\s*[*×]\s*(\d)/g,' x$1')),en1=L=>L.length===1?L[0]:null,ved=(L,a,b)=>en1(L.filter(x=>x.x>a.x+a.b*.8&&x.x<a.x+a.b+b&&Math.abs(midt(x)-midt(a))<16));
   const nte=[
+    // Siden Info for én karakter. Sidene glir inn og ut, så alt må stå der samtidig: navnet, elementet, typen, rollen, nivået og de seks tallene. Prosenten må ha komma, ellers kan 5.00 bli lest som 500.
+    function figur(L){if(!har(L,/^\W*info\W*$/i,x=>x.x<200&&x.y<90)||!har(L,/^\W*attributes\W*$/i,x=>x.x>1250&&x.y>370&&x.y<450))return[];const H=L.filter(x=>x.x>1270&&x.x<1740),en=(re,a,b)=>en1(H.filter(x=>x.y>a&&x.y<b).map(x=>re.exec(x.t)).filter(Boolean));
+      const n=en1(H.filter(x=>x.x<1330&&x.y>175&&x.y<235&&x.h>24&&navn(x.t).length>2)),e=en(/^\W*(incantation|chaos|anima|lakshana|psyche|cosmos)\W*$/i,175,235),a=en(/^\W*(gas|liquid|plasma|solid|condensate)\W*$/i,240,295),r=en(/^\W*(damage|buff|survival)\W*$/i,240,295),l=en(/^\W*l[vy]l\W{0,3}(\d{1,3})\s*\/\s*(\d{2,3})\W*$/i,300,350);if(!n||!e||!a||!r||!l||+l[1]<1||+l[1]>+l[2]||+l[2]>100||+l[2]%10)return[];
+      // De seks radene står alltid i samme rekkefølge, 48 fra hverandre. Tegnet foran navnet gjør at et navn av og til ikke leses. Da holder det at minst fire av navnene står på sin plass, og at ingen står feil.
+      const d={element:stor(e[1]),art:stor(a[1]),rolle:stor(r[1]),niva:+l[1],maks:+l[2]},y0=midt(har(H,/^\W*attributes\W*$/i))+50;let treff=0;for(const[i,[k,re,pst]]of[['hp',/^.{0,2}\bhp\W*$/i],['atk',/^.{0,2}\W?atk\W*$/i],['def',/^.{0,2}\W?def\W*$/i],['krit',/^\W*crit\s*r/i,1],['kritskade',/^\W*crit\s*d/i,1],['dmg',/^\W*universal\s*dmg/i,1]].entries()){
+        const rad=H.filter(x=>Math.abs(midt(x)-y0-i*48)<14),N=rad.filter(x=>x.x<1480&&/[a-z]{2}/i.test(x.t)),v=en1(rad.filter(x=>x.x>1590&&x.x+x.b>1690)),m=v&&(pst?/^(\d{1,3}\.\d{2})\s*%$/.exec(v.t.trim())?.[1]:tall(v.t));if(!m&&m!==0||N.some(x=>!re.test(x.t)))return[];treff+=N.length?1:0;d[k]=+m}
+      if(treff<4)return[];
+      return[{type:'karakter',k:navn(n.t),d}]},
     // Kortet viser seg første gang du er i spillet den dagen. Dagene er alle du har igjen, også når flere er kjøpt på forhånd.
     function kort(L){const h=har(L,/^\W*riftcrystal\s*mining\s*permit\W*$/i,x=>x.y<220),t=h&&en1(L.map(x=>/^\W*remaining\W*(\d{1,3})\s*d\W*$/i.exec(x.t)).filter(Boolean));return t&&+t[1]<=400?[{type:'kort',k:'Riftcrystal Mining Permit',d:{igjen:+t[1]}}]:[]},
     // Energien står øverst til høyre på kartet og ved inngangen til en kamp, og under belønningen etterpå. City Stamina står til venstre for den på kartet, og fylles bare én gang i uken.
@@ -132,8 +140,10 @@ module.exports=()=>{
     return[...fire.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true})),...h.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true,hentet:1}))].sort((a,b)=>a.t-b.t)};
   // Bestemmer hvilke bilder det er verdt å lese teksten i. Får ti bilder i sekundet som ruter med lysstyrke, og svarer 0 (hopp over), 1 (les) eller 2 (les igjen i en annen størrelse). ulike(a,b,g) er hvor stor del av rutene som skiller mer enn g.
   // En side som åpnes, gir et sprang og så ro. Da leses den med en gang. Vanlig spill uten noen side sjekkes sjeldnere.
-  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false;return{
-    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35)sprang=t;if(u>.12&&!(likt&&u<.35))return 0;const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
+  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false,etter=0;return{
+    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35){sprang=t;etter=0}
+      // Noen sider åpnes med en lang bevegelse bak teksten, som karakterene i Neverness to Everness. Derfor sjekkes det tre ganger etter et sprang, også mens det rører seg.
+      if(u>.12&&!(likt&&u<.35)){if(u>.35||etter>2||t-sprang<[.4,1.2,2.2][etter]||t-lestT<.35)return 0;etter++;to=false;lest=r;lestT=t;return 1}const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
       if(v<.0015&&lest){if(to||!likt)return 0;to=true;lestT=t;return 2}
       if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
       to=false;lest=r;lestT=t;return 1},

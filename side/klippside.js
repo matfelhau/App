@@ -105,6 +105,8 @@ function oqMeny(id){
 const oqFiltrer=()=>{oqMer=0;oqValgt.clear();draw()};
 const KSDO={oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFiltrer()},oqtype:k=>{oqValgt.clear();clGaa(oqType===k?'':k,oqSpill,oqSok)},oqalle:()=>clGaa('',''),clbmeny:id=>{const x=sbFinn(id),r=document.querySelector(`.oqme[data-id="${id}"]`)?.getBoundingClientRect();if(x&&r)meny(sbPunkter(x),r.left,r.bottom+4)},oqkryss:oqKryss,oqingen:oqTom,oqmeny:oqMeny,
   // Er noe valgt, fortsetter et trykk på bildet valget.
+  // Rett til et sted i opptaket, som «id|sekund». Tre sekunder før, så du ser hvordan det begynte.
+  oqfra:k=>{const[id,t]=k.split('|');kvFra=Math.max(0,+t-3)||0;oqVis(id)},
   oqvis:id=>oqValgt.size&&oqPaaSiden()?oqKryss(id):oqVis(id),
   oqhold:id=>{const x=oqFinn(id);if(x)oqHold([x],!x.hold)},oqholdv:()=>{const V=oqValgte();oqHold(V,!oqAlleHold(V))},
   oqmappev:()=>oqGjor('opptakvis:',oqValgte()[0].id,'Couldn’t find it').catch(()=>{}),
