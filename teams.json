@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T14:57:30Z",
+ "updated": "2026-12-29T14:58:18Z",
  "teams": [
   {
    "id": "development",
@@ -125,9 +125,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing faster switching between pages",
-   "updated": "2026-12-29T14:51:19Z",
+   "doing": "Testing 0.159.0",
+   "updated": "2026-12-29T14:58:18Z",
+   "version": "0.159.0",
    "log": [
+    [
+     "working",
+     "Testing faster switching between pages",
+     "2026-12-29T14:51:19Z"
+    ],
     [
      "waiting",
      "Waiting for the next version to be put together",
@@ -172,11 +178,6 @@
      "waiting",
      "Waiting for 0.157.0 to be put together",
      "2026-12-29T13:45:02Z"
-    ],
-    [
-     "working",
-     "Testing the fixes to the message queue",
-     "2026-12-29T13:41:29Z"
     ]
    ]
   },
