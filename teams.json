@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:23:39Z",
+ "updated": "2026-12-29T15:26:30Z",
  "teams": [
   {
    "id": "development",
@@ -542,10 +542,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "idle",
-   "doing": "Unsent text on the AI page survives a restart, out in 0.158.0",
-   "updated": "2026-12-29T14:51:29Z",
+   "status": "waiting",
+   "doing": "The tidier Torn bell is built and waiting for Test",
+   "updated": "2026-12-29T15:26:29Z",
    "log": [
+    [
+     "idle",
+     "Unsent text on the AI page survives a restart, out in 0.158.0",
+     "2026-12-29T14:51:29Z"
+    ],
     [
      "waiting",
      "Unsent text on the AI page now survives a restart, waiting for Test",
@@ -590,11 +595,6 @@
      "waiting",
      "Sessions that fold away in the AI menu, ready for testing",
      "2026-12-29T00:23:36Z"
-    ],
-    [
-     "waiting",
-     "AI sessions tidied up and approved, waiting for a release",
-     "2026-12-28T23:51:40Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
