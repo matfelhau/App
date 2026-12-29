@@ -87,4 +87,4 @@ function nykommer(K,G){
 }
 // Snittprisen på andelene du har nå. Selger du alt og kjøper igjen, begynner den på nytt.
 function kostnad(g){let n=0,k=0;for(const[,s,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(s===g){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k}
-const MARKDO={mkjopny:g=>{if(handle(g,1))say(`Bought 1 share of ${mkVis(g)} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()}};
+const MARKDO={mkjopny:g=>{if(klStopp())return;if(handle(g,1))say(`Bought 1 share of ${mkVis(g)} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()}};

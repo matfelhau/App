@@ -22,7 +22,7 @@ const bnkUke=()=>{const u=store.mynt?.u?.[mandag(Date.now())];return u?.b>0?u.b*
 const bnkFall=(K,g,k)=>{const W=verdi(K);return(W+k-BNK.GULV*k-bnkFast())/(k+eier(g)*naa(K,g))},bnkFast=()=>GM.FI.SALG*fiKost(fiL('h'));
 /* ---------- Ta opp og betale ---------- */
 function bnkTa(g,k,K=kurser()){
-  const p=naa(K,g);if(bnkNaa()||bnkBlakk()||!(k>=BNK.MIN)||k>bnkMaks(K)||!(p>0)||catOf(g)!=='Spill'||knBorte(K,g))return false;
+  const p=naa(K,g);if(klBak()||bnkNaa()||bnkBlakk()||!(k>=BNK.MIN)||k>bnkMaks(K)||!(p>0)||catOf(g)!=='Spill'||knBorte(K,g))return false;
   let t=Date.now();while(handler().some(h=>h[0]===t))t++;store.laan={...store.laan,L:[...bnkL(),{t,k,f:0,s:key(t),R:[]}]};store.market=[...handler(),[t,g,Math.floor(k/p*1e9)/1e9,p]];undone=null;save();return true;
 }
 function bnkBetal(l,c,hva='b'){
@@ -53,8 +53,13 @@ function bnkTom(K,l){
 }
 /* ---------- Dag for dag ---------- */
 let bnkSist=0;
+// Tatt opp mens klokka på PC-en sto fram i tid: da begynner det nå. Kjøpet følger med, så lånet finner det igjen.
+function bnkKlokke(l,B,nå){
+  const i=key(nå);if(l&&l.t>nå+36e5){const h=bnkKjop(l);let t=nå;while(handler().some(x=>x[0]===t))t++;if(h)h[0]=t;l.t=t;l.s=i;l.R=l.R.map(([a,...r])=>[Math.min(a,t+1),...r]);delete l.v;dirty=true}
+  if(B&&B.t>nå+36e5){B.t=nå;B.s=i;B.m=bnkGjort(i);B.R=B.R.map(([a,...r])=>[Math.min(a,nå+1),...r]);dirty=true}
+}
 function bnkSjekk(nå=Date.now()){
-  if(demo||!loaded||!store.laan||nå-bnkSist<2e4&&nå>=bnkSist)return;const l=bnkNaa(),B=bnkBlakk();if(!l&&!B)return;bnkSist=nå;const K=kurser(),i=key(nå);let ny=false;
+  if(demo||!loaded||!store.laan||nå-bnkSist<2e4&&nå>=bnkSist)return;const l=bnkNaa(),B=bnkBlakk();if(!l&&!B||klBak(nå))return;bnkSist=nå;bnkKlokke(l,B,nå);const K=kurser(),i=key(nå);let ny=false;
   const lonn=(o,rest,legg)=>{const c=myRund(Math.min(myDagen(pluss(o.s,-1))*BNK.LONN,rest(),Math.max(0,ubrukt())));if(c>0)legg(c)};
   if(l){
     // Lånet følger dagene på kalenderen. Lønnen for en dag trekkes når dagen er over, og dagen lånet ble tatt opp er fri.
@@ -92,16 +97,21 @@ let bnkV=null;
 const bnkRad=(a,b)=>`<div class="tr"><span>${a}</span><b>${b}</b></div>`,bnkDato=k=>fmt(from(k),{day:'numeric',month:'long'});
 const bnkKnapp=()=>{const g=bnkGjeld();return`<button class="auk" data-do="bnkapne">${ic('coins')}Loan<em>${g?`${mtal(g)} to pay`:'None'}</em></button>`};
 const bnkSpill=K=>{const G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&!mkSkjult(g)&&!knBorte(K,g)&&naa(K,g)>0).sort((a,b)=>naa(K,b)-naa(K,a));return[...new Set([...(G.includes(aksje)?[aksje]:[]),...G.filter(g=>eier(g)>0),...G])]};
+// Dine egne spill, og resten når du søker. Det du har valgt, står alltid der.
+function bnkListe(K,G=bnkSpill(K)){
+  const q=likt(bnkV.q||''),L=G.filter(g=>q?likt(mkVis(g)).includes(q):ktEgen(K,g)||g===bnkV.g||g===aksje),V=(L.length||q?L:G).slice(0,60);
+  return V.map(g=>`<button type="button" data-do="bnkspill" data-id="${esc(g)}" aria-pressed="${g===bnkV.g}">${mkIko(g)}<span>${esc(mkVis(g))}</span></button>`).join('')||'<p class="tomt">No game with that name</p>';
+}
 function bnkTall(K){const{g,k}=bnkV,p=naa(K,g),f=Math.ceil(bnkFall(K,g,k)*100);return bnkRad('You get',`${gmsAnt(k/p)} ${esc(mkVis(g))} shares`)+bnkRad('Interest',`${BNK.RENTE*100}% a week`)+bnkRad(`To pay back by ${bnkDato(pluss(key(Date.now()),BNK.UKER*7))}`,mtFl(k*(1+BNK.RENTE)**BNK.UKER))+(f<100?bnkRad(`If ${esc(mkVis(g))} falls ${Math.max(1,f)}%`,'<span class="ned">The bank takes everything</span>'):'')}
 function bnkVindu(){
   const K=kurser(),l=bnkNaa(),topp=(a,b)=>`<div class="oytopp oys"><div class="oyt"><span>${a}</span><b id="bnkt">${b}</b></div><button type="button" class="bt ikon bnkx" data-do="close" aria-label="Close">${ic('x')}</button></div>`;let h;
   if(l){const d=bnkRest(l),n=bnkKjop(l)?.[1],dager=until(bnkFrist(l)),i=7-(dgSiden(key(l.t))%7),kan=Math.max(0,ubrukt())+bnkBundet(l)*(n?naa(K,n):0)>=d-.01;
     h=topp('You owe',mtal(d))+`<div class="bnki">${n?bnkRad('Borrowed for',`${mkIko(n)}${esc(mkVis(n))}`):''}${bnkRad('Due',`${bnkDato(bnkFrist(l))}, ${dager<1?'today':`${fl(dager,'day')} left`}`)}${bnkRad('Next interest',`+${mtal(d*BNK.RENTE)} on ${fmt(from(pluss(key(Date.now()),i)),{weekday:'long'})}`)}${bnkRad('From your pay','Half of it, every day')}<button type="button" class="bt bk stor" data-do="bnkbetal" ${kan?'':'disabled'}>Pay it all back</button></div>`}
   else{const M=bnkMaks(K),G=bnkSpill(K);if(!(M>=BNK.MIN)||!G.length)h=topp('Borrow','0')+`<div class="bnki"><p>You need ${Math.ceil(BNK.MIN/BNK.GANGER)} coins of your own to borrow.</p></div>`;else{if(!G.includes(bnkV.g))bnkV.g=G[0];bnkV.k=Math.max(BNK.MIN,Math.min(M,bnkV.k||Math.floor(M/2/BNK.STEG)*BNK.STEG));
-    h=topp('Borrow',nf(bnkV.k))+`<div class="bnki"><input type="range" id="bnkr" min="${BNK.MIN}" max="${M}" step="${BNK.STEG}" value="${bnkV.k}" aria-label="How much to borrow"><div class="bnkg" role="group" aria-label="Game">${G.map(g=>`<button type="button" data-do="bnkspill" data-id="${esc(g)}" aria-pressed="${g===bnkV.g}">${mkIko(g)}<span>${esc(mkVis(g))}</span></button>`).join('')}</div><div id="bnkn">${bnkTall(K)}</div><button type="button" class="bt bk stor" data-do="bnkta">Borrow and buy</button></div>`}}
+    h=topp('Borrow',nf(bnkV.k))+`<div class="bnki"><input type="range" id="bnkr" min="${BNK.MIN}" max="${M}" step="${BNK.STEG}" value="${bnkV.k}" aria-label="How much to borrow"><label class="sfl bnkq">${ic('search')}<input id="bnkq" class="in" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search games" value="${esc(bnkV.q||'')}"></label><div class="bnkg" id="bnkg" role="group" aria-label="Game">${bnkListe(K,G)}</div><div id="bnkn">${bnkTall(K)}</div><button type="button" class="bt bk stor" data-do="bnkta">Borrow and buy</button></div>`}}
   $('dlg').innerHTML=`<div class="bnkd">${h}</div>`;
 }
-document.addEventListener('input',e=>{if(e.target.id!=='bnkr'||!bnkV)return;bnkV.k=+e.target.value;$('bnkt').textContent=nf(bnkV.k);$('bnkn').innerHTML=bnkTall(kurser())});
+document.addEventListener('input',e=>{if(e.target.id==='bnkq'&&bnkV){bnkV.q=e.target.value;$('bnkg').innerHTML=bnkListe(kurser());$('bnkg').scrollTop=0;return}if(e.target.id!=='bnkr'||!bnkV)return;bnkV.k=+e.target.value;$('bnkt').textContent=nf(bnkV.k);$('bnkn').innerHTML=bnkTall(kurser())});
 /* ---------- Siden når du er blakk ---------- */
 const BNKTOK={a:'Shares',c:'Coins',f:'Company'},BNKHVELV='<svg class="bnkh" viewBox="0 0 420 400" aria-hidden="true"><defs><linearGradient id="bnka" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9deea"/><stop offset=".5" stop-color="#8b92a8"/><stop offset="1" stop-color="#4a4f63"/></linearGradient><radialGradient id="bnkb"><stop stop-color="#0b0c12"/><stop offset="1" stop-color="#262938"/></radialGradient></defs><ellipse cx="210" cy="386" rx="200" ry="16" fill="#0006"/><rect x="20" y="30" width="330" height="350" rx="16" fill="url(#bnka)"/><circle cx="185" cy="205" r="142" fill="#3a3e50"/><circle cx="185" cy="205" r="126" fill="url(#bnkb)"/><path d="M78 268h214M92 292h186" stroke="#5b6078" stroke-width="5" stroke-linecap="round"/><g transform="translate(290 60)"><path d="M0 30Q60-6 118 26V270Q60 304 0 262Z" fill="url(#bnka)" stroke="#5a5f74" stroke-width="3"/><ellipse cx="62" cy="146" rx="33" ry="50" fill="none" stroke="#454a5e" stroke-width="10"/><path d="M62 96v100M33 146h58" stroke="#454a5e" stroke-width="8"/></g><ellipse cx="238" cy="271" rx="19" ry="7" fill="#e0a92c"/><ellipse cx="238" cy="267" rx="19" ry="7" fill="#ffd978"/></svg>';
 function bnkSide(){
@@ -111,10 +121,10 @@ function bnkSide(){
 }
 const bnkFinn=g=>{const x=medNavn(g);return x&&!mkSkjult(g)?x:null};
 const BNKDO={
-  bnkapne:()=>{if(demo||!loaded)return say('This is only sample data.');bnkV={g:aksje,k:0};bnkVindu();$('dlg').showModal();($('bnkr')||$('dlg').querySelector('.bk:not(:disabled)')||$('dlg').querySelector('.bnkx'))?.focus({preventScroll:true})},
+  bnkapne:()=>{if(demo||!loaded)return say('This is only sample data.');if(klStopp())return;bnkV={g:aksje,k:0,q:''};bnkVindu();$('dlg').showModal();($('bnkr')||$('dlg').querySelector('.bk:not(:disabled)')||$('dlg').querySelector('.bnkx'))?.focus({preventScroll:true})},
   bnkspill:g=>{bnkV.g=g;for(const b of $('dlg').querySelectorAll('[data-do=bnkspill]'))b.setAttribute('aria-pressed',b.dataset.id===g);$('bnkn').innerHTML=bnkTall(kurser())},
-  bnkta:()=>{if(venterPåFil())return;const{g,k}=bnkV;if(!bnkTa(g,k)){bnkVindu();return say('The price moved. Try again.')}$('dlg').close();gmsFire=false;MDO.maksje(g);say(`You borrowed ${mtFl(k)} for ${mkVis(g)}.`)},
-  bnkbetal:()=>{const l=bnkNaa();if(!l||venterPåFil())return;const K=kurser(),d=bnkRest(l);if(ubrukt()>=d-.005)bnkBetal(l,d);else{const h=bnkKjop(l),p=h&&naa(K,h[1]),n=h?Math.min(bnkBundet(l),Math.ceil((d-Math.max(0,ubrukt()))/p*1e6)/1e6):0;if(n)bnkSelg(K,h[1],n),l.f=Math.min(1,l.f+n/h[2]);bnkBetal(l,Math.max(0,ubrukt()))}save();$('dlg').close();draw();say(l.x?'Your loan is paid back.':`You owe ${mtFl(bnkRest(l))}.`)},
+  bnkta:()=>{if(venterPåFil()||klStopp())return;const{g,k}=bnkV;if(!bnkTa(g,k)){bnkVindu();return say('The price moved. Try again.')}$('dlg').close();gmsFire=false;MDO.maksje(g);say(`You borrowed ${mtFl(k)} for ${mkVis(g)}.`)},
+  bnkbetal:()=>{const l=bnkNaa();if(!l||venterPåFil()||klStopp())return;const K=kurser(),d=bnkRest(l);if(ubrukt()>=d-.005)bnkBetal(l,d);else{const h=bnkKjop(l),p=h&&naa(K,h[1]),n=h?Math.min(bnkBundet(l),Math.ceil((d-Math.max(0,ubrukt()))/p*1e6)/1e6):0;if(n)bnkSelg(K,h[1],n),l.f=Math.min(1,l.f+n/h[2]);bnkBetal(l,Math.max(0,ubrukt()))}save();$('dlg').close();draw();say(l.x?'Your loan is paid back.':`You owe ${mtFl(bnkRest(l))}.`)},
   bnkvidere:()=>{if(store.laan?.B){store.laan.B.sett=true;save()}draw()},
   bnkspillna:g=>{const x=medNavn(g);if(x.v)startSpill(x);else location.hash=sideAdr(x)}};
 /* ---------- Filen ---------- */
