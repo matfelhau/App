@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T04:37:44Z",
+ "updated": "2026-12-29T04:41:34Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "waiting",
-   "doing": "Artist pictures in search look good, waiting for the finished 0.149.0",
-   "updated": "2026-12-29T04:37:44Z",
+   "status": "working",
+   "doing": "Testing the finished 0.149.0 on Windows",
+   "updated": "2026-12-29T04:41:33Z",
    "version": "0.149.0",
    "log": [
+    [
+     "waiting",
+     "Artist pictures in search look good, waiting for the finished 0.149.0",
+     "2026-12-29T04:37:44Z"
+    ],
     [
      "waiting",
      "The page no longer jumps when a menu closes, waiting for the finished 0.149.0",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.146.0 with the new menu",
      "2026-12-29T03:09:43Z"
-    ],
-    [
-     "idle",
-     "Approved 0.145.0",
-     "2026-12-29T03:09:41Z"
     ]
    ]
   },
