@@ -2,12 +2,16 @@
 const felles=require('fs').readFileSync(__dirname+'/utbytte-test.js','utf8'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=felles.slice(0,kutt).replace('(async()=>{const b','const b')+String.raw`
 // Lønnen gjelder fra mandag 4. januar 2027.
-const L0='2027-01-03',MY=(o={})=>({d:'2026-12-01',l:L0,u:{},...o}),tid=(k,a,b)=>[(T(k,a)-T(k,'00:00'))/1e3,(T(k,b)-T(k,'00:00'))/1e3];
+const L0='2027-01-03',MY=(o={})=>({d:'2026-12-01',l:L0,ms:L0,u:{},...o}),tid=(k,a,b)=>[(T(k,a)-T(k,'00:00'))/1e3,(T(k,b)-T(k,'00:00'))/1e3];
 const sum=d=>d.reduce((a,b)=>a+b,0),uke=(p,k='2027-01-04')=>p.e("kurser(),store.mynt.u['"+k+"']"),lukk=p=>p.context().close();
 const spillere=p=>p.e("(()=>{const K=kurser(),D=ldrTavle(K);return D.L.slice(1).map(o=>({id:o.id,V:o.V.map(v=>Math.round(v*100)/100),N:o.N.map(n=>n.slice(0,4))}))})()");
 // Bytter ut tiden på én dag, og beholder resten.
 const medDag=(d,k,f)=>{const x=structuredClone(d);f(x.days[k]??={a:{},h:Array(24).fill(0),ai:[]},x);return x};
 await Promise.all([
+async()=>{ // Musikken telles fra sangene fra dagen etter oppdateringen, og det du alt har tjent, står
+  const f=(x,s)=>{s.lytt=[['Sang','Artist',0,'']];x.mus=30;x.ly=Array.from({length:20},(_,i)=>[0,600+i*200,180]).flat()},d=k=>['2027-01-08','2027-01-10','2027-01-11'].filter(q=>q<=k).reduce((D,q)=>medDag(D,q,f),data(k,{mynt:MY({ms:undefined})}));
+  const p=await apne(d('2027-01-10'),T('2027-01-10','20:00')),m=p=>p.e("['2027-01-08','2027-01-10','2027-01-11'].map(k=>Math.round(loDeler(k).mus))");await p.tikk();ok('dagen merkes ved oppdateringen',await p.e('store.mynt.ms')==='2027-01-10');ok('dagene før regnes som før',(await m(p)).slice(0,2).join()==='30,30',await m(p));const før=await uke(p),st=await p.e('store.mynt');await lukk(p);
+  const q=await apne({...d('2027-01-11'),mynt:st},T('2027-01-11','20:00'));await q.tikk();ok('fra dagen etter telles sangene',(await m(q)).join()==='30,30,60',await m(q));ok('uken før har ikke flyttet seg',JSON.stringify((await uke(q)).d)===JSON.stringify(før.d),[før,await uke(q)]);await lukk(q)},
 async()=>{ // Satsene
   const nu=T('2027-01-10','20:00'),d=data('2027-01-10',{mynt:MY()}),p=await apne(d,nu),u=await uke(p);ok('to tall låses for uken',u.b>0&&u.h>0,u);const time=u.b;
   const gir=async f=>{const q=await apne(medDag(d,'2027-01-10',f),nu),x=await uke(q);await lukk(q);ok('timelønnen er den samme samme hva du gjør i uken',x.b===time,[x.b,time]);return(x.d[6]-u.d[6])/time};

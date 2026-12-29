@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 // Fra 31. desember 2026 kl. 23.00 til 4. januar 2027, med alt i gang over midnatt, og med MAYA lukket ved midnatt: spill, musikk, AI-økt, Performance, opptak, Daily run og alle sidene i det nye året. Kjør etter build.py: node side/nyttaarnatt-test.js [natt, lukket eller laan for bare den delen] [mappe for bilder]
+=======
+// Fra 31. desember 2026 kl. 23.00 til 4. januar 2027, med alt i gang over midnatt, og med MAYA lukket ved midnatt: spill, musikk, AI-økt, Performance, opptak, Daily run og alle sidene i det nye året. Kjør etter build.py: node side/nyttaarnatt-test.js [natt, lukket, runde eller laan for bare den delen] [mappe for bilder]
+>>>>>>> 52524bac7ef2536d4e6d726e9db496428bbb29fd
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os');
 const mock=fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1],DIR='~/AppData/Local/AltMulig/app/',FIL=DIR+'data.json',HTML=os.tmpdir()+'/nyttaarnatt-'+process.pid+'.html';
 {const h=fs.readFileSync(__dirname+'/index.html','utf8'),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+';globalThis.INNE=s=>eval(s);'+h.slice(i))}
@@ -52,9 +56,13 @@ async natt(){
   ok('siste time i 2026',nær(a.v,59,1)&&nær(a.h,59,1)&&nær(a.t,59,1)&&nær(a.f,59,1)&&nær(a.akt,60,1.2)&&nær(a.ly,60,4.5),a);ok('halvannen time i 2027',['v','h','t','f'].every(k=>nær(c[k],90,.2))&&nær(c.akt,90,1)&&nær(c.ly,90,5),c);
   const alt=tell(d,[A,B]);ok('ingenting er telt dobbelt eller borte',nær(alt.v,149,1)&&nær(alt.f,149,1)&&nær(alt.akt,150,1.2)&&nær(alt.ly,150,5),alt);ok('én økt over midnatt',d.sess.filter(s=>s.e>START).length===1&&nær(d.sess.at(-1).m,149,1),d.sess.slice(-2));
   const y=d.days[B].yt||{},yA=d.days[A].yt||{};ok('Performance: bolkene følger døgnet',Object.keys(y).length===19&&'0'in y&&Object.keys(yA).every(k=>+k>=275)&&Object.values(y).concat(Object.values(yA)).every(v=>v[1]===40&&v[2]===70&&v[3]===55)&&sum(Object.values(y).map(v=>v[0]))+sum(Object.values(yA).map(v=>v[0]))===150,[Object.keys(yA),y]);
+<<<<<<< HEAD
   // Performance slår sammen bolkene til hele timer når dagen er to uker gammel. Minuttene og snittet skal være de samme.
   const ytS=(d,k)=>{const L=Object.values(d.days[k].yt||{}),n=sum(L.map(v=>v[0]));return n+'|'+[1,2,3].map(i=>Math.round(sum(L.map(v=>v[0]*v[i]))/n))};
   ok('gamle dager er ikke rørt',Object.keys(før.days).filter(k=>k<A).every(k=>['a','h','t','f','akt','ly','yt'].every(g=>g==='yt'?ytS(før,k)===ytS(d,k):JSON.stringify(før.days[k][g])===JSON.stringify(d.days[k][g]))));
+=======
+  ok('gamle dager er ikke rørt',Object.keys(før.days).filter(k=>k<A).every(k=>['a','h','t','f','akt','ly','yt'].every(g=>JSON.stringify(før.days[k][g])===JSON.stringify(d.days[k][g]))));
+>>>>>>> 52524bac7ef2536d4e6d726e9db496428bbb29fd
   ok('ingen feil på siden om natten',!p.feil.length,p.feil);
   // Åpnet på nytt fra det som er lagret
   await p.e('save()');await p.vent(1500);const fil=await p.fil(),e=JSON.parse(fil);ok('det lagrede er det samme',JSON.stringify(e.days[B].a)===JSON.stringify(d.days[B].a)&&JSON.stringify(e.days[A].f)===JSON.stringify(d.days[A].f)&&e.sess.length===d.sess.length);await p.ferdig();
@@ -67,6 +75,16 @@ async lukket(){
   const q=await apne(fil,T('2027-01-01T09:00'),{F:filer});await q.vent(5000);let d=await q.les();ok('ingenting er talt mens MAYA var lukket',!sum(Object.values(d.days['2027-01-01']?.a||{})),d.days['2027-01-01']);for(const g of['a','h','t','f','akt','yt'])ok('31. desember står som før: '+g,JSON.stringify(d.days['2026-12-31'][g])===JSON.stringify(d0.days['2026-12-31'][g]),[d.days['2026-12-31'][g],d0.days['2026-12-31'][g]]);
   await sidene(q,'lukket',1440);await q.setViewportSize({width:420,height:900});await sidene(q,'lukket',420);await q.setViewportSize({width:1440,height:940});const s0=await q.nå();await q.spill(V,T('2027-01-01T10:00'));d=await q.les();ok('første time i 2027',nær(d.days['2027-01-01'].a[V],(T('2027-01-01T10:00')-s0)/MIN-1,1.2)&&d.sess.at(-1).s>=T('2027-01-01T08:59'),[d.days['2027-01-01'].a,d.sess.at(-1)]);
   const K=await q.evaluate(()=>Object.keys(__F).filter(k=>/kopi/.test(k)));ok('sikkerhetskopien er tatt i det nye året',K.length>2,K);ok('og har begge årene',await q.evaluate(()=>{const L=Object.keys(__F).filter(k=>/app\/.*kopi.*json$/.test(k)&&__F[k]?.[0]==='{');return L.some(k=>{const d=JSON.parse(__F[k]).days;return d['2026-12-31']&&d['2026-01-06']})}),K);await q.ferdig()},
+<<<<<<< HEAD
+=======
+// Daily run som går over midnatt, og dailies som nullstilles kl. 04.00 den 1. januar, ikke ved midnatt.
+async runde(){
+  const p=await apne(data(),T('2026-12-31T23:50'));await p.spill(GI,T('2026-12-31T23:52'));await p.e(`(store.dagrunde.n={t:Date.now(),o:DRNO,i:0,st:'play',s:Date.now(),h:'',m:0,L:[['${GI}',null],['${HS}',null]]},gqHak('${GI}','d'),1)`);const f=await p.e(`gqFerdig('${GI}').d`);
+  await p.spill(GI,T('2027-01-01T00:10'));let n=await p.e('store.dagrunde.n'),d=await p.les();ok('Daily run går videre over midnatt',n?.i===0&&n.st==='play'&&n.L.length===2,n);ok('dailies er gjort også etter midnatt',f&&await p.e(`gqFerdig('${GI}').d`),f);ok('og tiden er delt ved midnatt',nær(d.days['2027-01-01'].a[GI],10,.2),d.days['2027-01-01'].a);
+  await p.spill(GI,T('2027-01-01T03:59'));ok('fortsatt gjort 03.59',await p.e(`gqFerdig('${GI}').d`));await p.spill(GI,T('2027-01-01T04:02'));ok('nullstilt etter 04.00',!await p.e(`gqFerdig('${GI}').d`));
+  // Rabatten slutter kl. 02.00 og hendelsen er over mens siden står åpen
+  for(const h of['wishlist','events','gacha']){await p.evaluate(h=>location.hash=h,h);await p.vent(400);const t=await p.evaluate(()=>document.getElementById('view').innerText);ok('ingen feil på '+h+' etter 04.00',!p.feil.length&&!/NaN|undefined|Invalid/.test(t),[p.feil,t]);if(h==='events')ok('Events viser januar',/January/i.test(t),t);if(MAPPE)await p.screenshot({path:MAPPE+'/runde-'+h+'.png'})}await p.ferdig()},
+>>>>>>> 52524bac7ef2536d4e6d726e9db496428bbb29fd
 // Lån tatt opp fredag 25. desember: den første renten kommer 1. januar, og mandag 4. januar er det utbytte og ny uke.
 async laan(){
   if(!fs.existsSync(__dirname+'/bank.js'))return;const L0=T('2026-12-25T20:00'),A=(l,h)=>l.R.filter(r=>r[2]===h).map(r=>r[1]),laan={laan:{L:[{t:L0,k:300,f:0,s:'2026-12-25',R:[]}]}},m=d=>({...d,market:[...d.market,[L0,V,10,30]]}),se=p=>p.e('(()=>{const K=kurser(),l=bnkL()[0];return{v:verdi(K),g:bnkGjeld(),l:JSON.parse(JSON.stringify(l)),u:(store.market||[]).filter(h=>String(h[4]).startsWith("u")).map(h=>h[4])}})()');
