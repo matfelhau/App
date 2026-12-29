@@ -83,6 +83,8 @@ function sttUnder(n,s,k){
   return(k.bilde?`<div class="stthe sttka" style="--t:${spillTone(medNavn(n))}"><span class="bi">${k.bilde}</span><a class="stttb1" ${til}<div><h2>${esc(k.navn)}</h2></div></div>`:`<div class="sttov"><a class="m" ${til}<h2>${esc(k.navn)}</h2></div>`)
     +(F.length?`<div class="sttop" style="--n:${F.length}">${F.map(f=>`<div><b>${esc(String(f.verdi))}</b><span>${esc(f.navn)}</span></div>`).join('')}</div>`:'')+sttInnhold(n,k.grupper||[]);
 }
+// Veien rett til tallene, fra panelet i Library og fra siden for spillet. Bare spill som har en side i Stats.
+const sttKnapp=(x,c='')=>stsSpill().some(y=>y.n===x.m)?`<a class="bt ${c}" href="${sttAdr(x.m)}">Stats</a>`:'';
 const sttHer=(S,u)=>S.find(s=>s.id===u[0])||S[0];
 function sttSide(n,u=[]){
   const G=alsRegn('games',n),S=sttSider(n,G),her=sttHer(S,u),x=medNavn(n);VIST.set(x.id,x);

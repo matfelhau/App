@@ -1,10 +1,17 @@
 /* Coming soon og Free this week, nederst på Up next. Settes inn foran start.js av build.py. */
-// store.slipp=[{id, n:navn, q:Wikidata-id, s:Steam-id, d:dato, e:1 når datoen er din egen, f:datoen før den ble flyttet, fd:dagen MAYA så det}]. Datoen er '2027-03-12', '2027-03', '2027-Q1', '2027' eller ''.
+// store.slipp=[{id, n:navn, q:Wikidata-id, s:Steam-id, d:dato, e:1 når datoen er din egen, f:datoen før den ble flyttet, fd:dagen MAYA så det, v:en ny dato som venter på å bli bekreftet, vt:da den ble sett}]. Datoen er '2027-03-12', '2027-03', '2027-Q1', '2027' eller ''.
 const DATO=/^(\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?|-Q[1-4])?)?$/,DOGN=864e5,rekke=(a,b)=>(a||'9999')<(b||'9999')?-1:(a||'9999')>(b||'9999')?1:0; // uten dato kommer sist
 function renskSlipp(s){
-  if(s.slipp!==undefined)s.slipp=(Array.isArray(s.slipp)?s.slipp:[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.n==='string'&&x.n&&typeof x.d==='string'&&DATO.test(x.d)).map(x=>({...x,q:/^Q\d+$/.test(x.q)?x.q:'',s:/^\d+$/.test(x.s)?x.s:'',f:typeof x.f==='string'&&DATO.test(x.f)?x.f:'',sd:typeof x.sd==='string'&&DATO.test(x.sd)?x.sd:'',w:['o','f'].includes(x.w)?x.w:undefined}));renskSteamliste(s);
+  if(s.slipp!==undefined)s.slipp=(Array.isArray(s.slipp)?s.slipp:[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.n==='string'&&x.n&&typeof x.d==='string'&&DATO.test(x.d)).map(x=>({...x,q:/^Q\d+$/.test(x.q)?x.q:'',s:/^\d+$/.test(x.s)?x.s:'',f:typeof x.f==='string'&&DATO.test(x.f)?x.f:'',fd:typeof x.fd==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.fd)?x.fd:'',sd:typeof x.sd==='string'&&DATO.test(x.sd)?x.sd:'',w:['o','f'].includes(x.w)?x.w:undefined,v:typeof x.v==='string'&&x.v&&DATO.test(x.v)&&x.vt>0?x.v:undefined,vt:x.vt>0?x.vt:undefined}));slippRett(s);renskSteamliste(s);
   if(s.gratisnei!==undefined)s.gratisnei=(Array.isArray(s.gratisnei)?s.gratisnei:[]).filter(x=>typeof x==='string').slice(-100);
   if(s.hentet!==undefined)s.hentet=(Array.isArray(s.hentet)?s.hentet:[]).filter(x=>typeof x==='string');
+}
+// Til og med 0.143.0 kunne et spill bli flyttet til en dag som alt var over, når Wikidata mente et eldre spill med samme navn. Da gjelder datoen fra før, og varselet er feil.
+function slippRett(s){
+  for(const x of s.slipp||[]){
+    if(x.e||!x.f||x.d.length!==10||typeof x.fd!=='string'||!(x.d<x.fd))continue;const id='slipp'+x.id+x.d;if(Array.isArray(s.varsler))s.varsler=s.varsler.filter(v=>v?.id!==id);
+    if(s.kosett?.d&&Object.hasOwn(s.kosett.d,x.id)&&s.kosett.d[x.id]===x.d)s.kosett.d[x.id]=x.f;x.d=x.f;x.f='';x.fd='';s.slippT=0;
+  }
 }
 // Første og siste dag datoen kan bety.
 function spenn(d){
@@ -12,24 +19,37 @@ function spenn(d){
   return d.length===4?[d+'-01-01',d+'-12-31']:[key(new Date(y,m,1)),key(new Date(y,m+(q?3:1),0))];
 }
 const slippTekst=(d,lang)=>{const a=lang?'long':'short';if(!d)return'No date yet';if(/Q/.test(d))return`${d.slice(5)} ${d.slice(0,4)}`;if(d.length===4)return d;if(d.length===7)return fmt(from(d+'-01'),{month:a,year:'numeric'});return fmt(from(d),{day:'numeric',month:a,...(d.slice(0,4)===iAar()?{}:{year:'numeric'})})};
-// Er spillet ute, godtas bare en ny dato som ligger fram i tid: da var den gamle feil.
 // Kommer det en ny dato, er spillet bare flyttet når den ikke passer med den gamle. Fra «Q1» til 12. mars er ikke en flytting.
-function nyDato(x,d){
-  const a=spenn(x.d),b=spenn(d);if(d===x.d||erUte(x)&&!(b&&until(b[0])>0))return false;if(a&&!(b&&b[0]<=a[1]&&b[1]>=a[0])){x.f=x.d;x.fd=key(Date.now())}x.d=d;return true;
-}
+const slippLikt=(a,b)=>{a=spenn(a);b=spenn(b);return!a||!!b&&b[0]<=a[1]&&b[1]>=a[0]},slippFortid=d=>d.length===10&&until(d)<=0;
 const erUte=x=>x.d.length===10&&until(x.d)<=0,slippVises=()=>(store.slipp||[]).filter(x=>!(erUte(x)&&until(x.d)<=-14)).sort((a,b)=>rekke(spenn(a.d)?.[1],spenn(b.d)?.[1])||a.n.localeCompare(b.n,'en'));
 function slippUnder(x){
   if(erUte(x))return until(x.d)?`Came out on ${slippTekst(x.d,true)}`:'Came out today';if(x.f&&x.fd&&until(x.fd)>-30)return`Moved from ${slippTekst(x.f,true)}`;if(!x.d)return x.q||x.s?'MAYA checks once a day':'Add a date when you know it';
   const e=x.e?', your date':'';if(x.d.length===10){const k=until(x.d);return(k===1?'Tomorrow':`In ${nf(k)} days`)+e}return until(spenn(x.d)[1])<0?'Still no exact date':`Only the ${/Q/.test(x.d)?'quarter':x.d.length===4?'year':'month'} is known`;
 }
-// Datoen kilden sier nå. Har du skrevet din egen, blir den stående. Flyttes spillet, får du én beskjed.
-function slippFlytt(x,d){
-  if(x.e){x.sd=d;return}const f=x.d;if(nyDato(x,d)&&x.f===f&&x.d){varselBorte(i=>i==='slipp'+x.id+f);varsle('slipp',{id:'slipp'+x.id+x.d,n:x.n,T:`${x.n} moved to ${slippTekst(x.d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']})}
+// Datoen kilden sier nå (k er 's' for Steam og 'w' for Wikidata). Har du skrevet din egen, blir den stående.
+// Flyttes spillet, må to lesinger med minst en time mellom si det samme før datoen byttes og du får én beskjed. Til da står den gamle.
+// En dag som er over, er aldri en flytting. Sier Steam det, er spillet ute. Sier Wikidata det, er det helst et eldre spill med samme navn.
+function slippFlytt(x,d,k='s'){
+  const over=slippFortid(d);if(over&&k==='w'&&until(d)<-SLNYLIG)return;if(x.e){x.sd=d;x.sk=k;return}
+  if(d===x.d||erUte(x)&&!(d&&until(spenn(d)[0])>0)){delete x.v;delete x.vt;return}
+  if(slippLikt(x.d,d)){delete x.v;delete x.vt;x.d=d;return}
+  if(x.v!==d){x.v=d;x.vt=Date.now();return}if(Date.now()-x.vt<36e5)return;
+  const f=x.d;delete x.v;delete x.vt;x.d=d;varselBorte(i=>i==='slipp'+x.id+f);if(over){x.f='';x.fd='';return}x.f=f;x.fd=key(Date.now());
+  if(d)varsle('slipp',{id:'slipp'+x.id+d,n:x.n,T:`${x.n} moved to ${slippTekst(d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']});
 }
+const SLNYLIG=60; // så mange dager siden kan et spill du følger, ha kommet ut uten at MAYA har sett det
 let slippProvd=0;
 async function hentSlipp(){
   hentSteamliste();const st=store,L=(store.slipp||[]).filter(x=>(x.q||x.s)&&!(x.w&&slPaa(x.w))&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
-  try{const R=[];for(let i=0;i<L.length;i+=50){R.push(...JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(L.slice(i,i+50).map(x=>({q:x.q,s:x.s}))),'utf8')));if(st!==store||!loaded){slippProvd=0;return}}for(const r of R)if(DATO.test(r.d)){const x=(store.slipp||[]).find(x=>r.q&&x.q===r.q||!r.q&&r.s&&x.s===r.s);if(!x)continue;if(!x.s&&/^\d+$/.test(r.s))x.s=r.s;slippFlytt(x,r.d)}store.slippT=Date.now();save();soft()}catch(e){console.warn(e)}
+  // Er spillet på Steam, er det Steam som vet datoen, og nummeret er alltid riktig spill. Wikidata spørres om resten, og om dem Steam ikke har dagen til.
+  const les=async S=>{const R=[];for(let i=0;i<S.length;i+=50){R.push(...JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(S.slice(i,i+50)),'utf8')));if(st!==store||!loaded)return null}return R.filter(r=>r&&DATO.test(r.d))},finn=f=>(store.slipp||[]).find(f);
+  try{
+    const R=await les(L.map(x=>x.s?{q:'',s:x.s}:{q:x.q,s:''}));if(!R){slippProvd=0;return}const D=new Map(R.filter(r=>!r.q).map(r=>[r.s,r.d])),V=L.filter(x=>x.s&&x.q&&D.has(x.s)&&D.get(x.s).length<10);let W=[];
+    if(V.length)try{W=await les(V.map(x=>({q:x.q,s:''})));if(!W){slippProvd=0;return}}catch(e){console.warn(e);for(const x of V)D.delete(x.s)} // svarte ikke Wikidata, kan datoen være dårligere enn den du har
+    for(const[s,d]of D){const x=finn(x=>x.s===s);if(!x)continue;const w=x.q&&W.find(r=>r.q===x.q&&(!r.s||r.s===s)&&r.d.length===10&&!slippFortid(r.d)&&slippLikt(d,r.d));slippFlytt(x,w?w.d:d,w?'w':'s')}
+    for(const r of R)if(r.q){const x=finn(x=>x.q===r.q&&!x.s);if(!x||slippFortid(r.d)&&until(r.d)<-SLNYLIG)continue;if(/^\d+$/.test(r.s))x.s=r.s;slippFlytt(x,r.d,'w')}
+    store.slippT=Date.now();save();soft();
+  }catch(e){console.warn(e)}
 }
 // Et spill som er ute, eller som du har hentet gratis, kan rett i køen.
 const koKnapp=(x,g)=>{const y=medNavn(x.n);return iKo(y)>=0?`<b class="m">${iLater(y)?'In Later':'In your queue'}</b>`:iAlltid(y)>=0?'':`<button class="bt" data-do="${g}" data-id="${esc(x.id)}" aria-label="Add ${esc(x.n)} to Later">Add to Later</button>`};
