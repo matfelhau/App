@@ -1,0 +1,11 @@
+// Siden for et spill i den aller første økten: tiden som går, ikke en beskjed om å starte det. Kjør etter build.py: node side/forsteokt-test.js
+const fs=require('fs'),P=fs.readFileSync(__dirname+'/spillgraf-test.js','utf8'),a=P.indexOf("\n{const p=await side('Valheim'"),b=P.lastIndexOf('`');
+const AsyncF=Object.getPrototypeOf(async()=>{}).constructor,NY=`
+const T=(p,n)=>p.evaluate(m=>window.__send(m),{k:'t',n,p:'C:\\\\s\\\\'+n+'.exe',d:n==='valheim'?'Valheim':n,t:'',i:0}),skjerm=async(p,n)=>{if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/fo-'+n+'.png'})},v=p=>p.textContent('#view'),X={days:{},sess:[],apps:{Valheim:{c:'Spill',p:'C:\\\\s\\\\valheim.exe'}}};
+{const p=await side('Valheim',X);ok('ikke startet: som før',!await p.locator('.sgfo').count()&&/No time tracked yet|Start it once/.test(await v(p)),await v(p));
+ await p.evaluate(()=>window.__send({k:'f',c:5,g:5,r:40,top:[],w:['valheim']}));for(let i=0;i<3;i++){await T(p,'valheim');await p.clock.runFor(5000)}await p.evaluate(()=>draw?.()).catch(()=>{});await p.clock.runFor(500);
+ let t=await v(p);ok('første økt: tiden som går',await p.locator('.sgfo .ntid').count()===1&&/Your first session/.test(t)&&/Started at \\d\\d:\\d\\d/.test(t)&&!/Start it once|No time tracked/.test(t),t);await skjerm(p,'spiller');
+ await T(p,'maya');await p.clock.runFor(5000);t=await v(p);ok('med MAYA foran står den fortsatt der',/Your first session/.test(t)&&!/Start it once|No time tracked/.test(t),t);await p.setViewportSize({width:420,height:900});await p.clock.runFor(300);await skjerm(p,'420');
+ for(let i=0;i<16;i++){await T(p,'valheim');await p.clock.runFor(5000)}ok('etter ett minutt kommer den vanlige siden',!await p.locator('.sgfo').count()&&await p.locator('.kp').count()===1,await v(p));await p.close()}
+`;
+const slutt=P.slice(P.lastIndexOf("\nok('ingen feil"));new AsyncF('require','__dirname','process',(()=>{const hel=new Function('require','__dirname','process',P.slice(0,a).replace(/^\/\/.*\n/,'')+'`;return kode')(require,__dirname,process);return hel+NY+"\nok('ingen feil på siden',!errs.length,errs);console.log(pass+' ok '+fail+' feil');await b.close();process.exit(fail?1:0)"})())(require,__dirname,process).catch(e=>{console.log('FAIL',e.stack.slice(0,900));process.exit(1)});

@@ -1824,3 +1824,5 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 .lstl>li:has(>.lsutn)>span:not(.m){--f:var(--mut)!important}
 /* Listen på Issues kan ha hundrevis av rader. De du ikke ser, legges ikke ut før du ruller til dem, så siden åpnes like fort som de andre. I smale vinduer er radene ulikt høye, og da ville listen hoppet. */
 @media(min-width:641px){.skl>li{content-visibility:auto;contain-intrinsic-size:auto 48px}}
+/* Den første økten i et spill, mens den er i gang (spillside.js). */
+.sgfo{display:grid;gap:4px}.sgfo h2{display:flex;align-items:center;gap:10px;margin:0 0 6px}.sgfo>b{font-size:40px;line-height:46px;font-weight:500;letter-spacing:-.02em}.sgfo p{margin:0}
