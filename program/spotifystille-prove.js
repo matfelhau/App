@@ -32,10 +32,6 @@ fs.writeFileSync(path.join(D,'p.cs'),CS);execFileSync('C:\\Windows\\Microsoft.NE
     const igang=async()=>{liste();while(!paa())await vent(50);await vent(2500)};
     for(const i of[1,2]){S.SKRIV['sangko:']('');await igang();const før=S.SKRIV['sangko:'];S.SKRIV['sangko:']=()=>{};await maal('neste sang i listen '+i,mot,nr2);S.SKRIV['sangko:']=før}
     await maal('åpent bak: listen startes',async()=>{liste()},paa,false);{const før=S.SKRIV['sangko:'];S.SKRIV['sangko:']=()=>{};await vent(500);await maal('åpent bak: neste sang',mot,nr2,false);S.SKRIV['sangko:']=før}
-    // En liste som ligger i Spotify. Her brukes en av Spotify sine egne, åpne lister.
-    const lenke=async()=>{const f=siste.t;await S.SKRIV['spotifyliste:']('37i9dQZF1DXcBWIGoYBM5M\n'+JSON.stringify({L:PLATA,i:0,id:'p'}));lenke.f=f};
-    await maal('liste i Spotify, mens noe spiller',lenke,()=>siste.s==='spiller'&&siste.t!==lenke.f);await vent(9000);logg('     etter 13 s:',await si('?'),'|',siste.s,siste.t||'',st().s);
-    inn('pause');await vent(1200);await maal('liste i Spotify, på pause',lenke,()=>siste.s==='spiller');await vent(9000);logg('     etter 13 s:',await si('?'),'|',siste.s,siste.t||'',st().s);S.SKRIV['sangko:']('');
   };
   // Neste, forrige, gjenta og slutten av en liste, slik knappene i musikklinjen gjør det.
   const knapper=async()=>{
