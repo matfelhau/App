@@ -55,7 +55,7 @@ function varselSjekk(){
   const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,ÅR=iAar(),F=M.y===ÅR?obj2(M.r):{},R={...F},N=[];
   for(const x of aarets()){const r=rang(x.m),navn=r===TOM?'':r[0],f=F[x.n];R[x.n]=[navn,Math.round(x.m)];if(!først&&navn&&Array.isArray(f)&&f[0]!==navn&&rang(f[1])[0]!==navn&&x.m>f[1]&&x.m-f[1]<=gått&&!vsAv(x.n))N.push([x.n,navn])}
   M.r=R;M.t=nå;M.y=ÅR;if(N.length>2)varsle('kort',{id:'ramme'+Date.now(),T:`${N.length} cards have a new frame`,s:'',k:['Show','#samlekort']});
-  else for(const[n,r]of N){const j=jakten();varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.n===n&&j.r===r?'You made it, the hunt is over':'',k:['Show','#samlekort']})}
+  else for(const[n,r]of N){const j=jFolger(n);varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.r===r?'You made it':'',k:['Show','#samlekort']})}
   aarVarsel(M);
   const S=gameSess(),o=S.at(-1);// En liten pause før økten er den lengste, avgjør ingenting.
   if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);const ny=!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m));if(ny)varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','rekord']});if(ny||først||nå-o.e>GAP)M.o=o.s}
