@@ -16,9 +16,9 @@ const rgRad=r=>{const p=rgPaa(r.id),o=rgOpen===r.id,i=esc(r.id),n=esc(r.n.trim()
 const rgSagt=()=>rgSier[0]?`${rgSier[1]?ic('triangle-alert'):rgSier[0]==='Saved'?ic('check'):''}${esc(rgSier[0])}`:'';
 const rgSi=(t,feil='')=>{rgSier=[t,feil];const e=$('rgsi');if(e){e.innerHTML=rgSagt();e.classList.toggle('feil',!!feil)}};
 // En egen del, så søket i Settings finner den på «rules», «instructions» og «everywhere».
-function rgDel(){
+function rgDel(tilbake=''){
   setTimeout(rgHent);
-  return`<section class="set rgx"><div class="rgk"><div><h2>Rules for Claude and Codex</h2><p class="m">They follow these every time, so you don’t have to write them again.</p></div><p class="rgs${rgSier[1]?' feil':''}" id="rgsi" role="status">${rgSagt()}</p></div><div class="bx"><div><span class="skjul">Rules, instructions, everywhere</span><div class="rgto" id="rgto">${rgKortene()}</div><ul class="rgn" id="rgn">${rgListe().map(rgRad).join('')}</ul><button class="bt" data-do="rgny">${ic('plus')}Add your own</button><div class="rgc">${ico('Claude')}<span><b>Claude app</b><small>Paste them there yourself, under Settings</small></span><button class="bt" data-do="rgkopi" data-tip="Settings, Your Claude, Instructions for Claude">${ic('copy')}Copy rules</button></div></div></div></section>`;
+  return`<section class="set rgx"><div class="rgk"><div>${tilbake}<h2>Rules for Claude and Codex</h2><p class="m">They follow these every time, so you don’t have to write them again.</p></div><p class="rgs${rgSier[1]?' feil':''}" id="rgsi" role="status">${rgSagt()}</p></div><div class="bx"><div><span class="skjul">Rules, instructions, everywhere</span><div class="rgto" id="rgto">${rgKortene()}</div><ul class="rgn" id="rgn">${rgListe().map(rgRad).join('')}</ul><button class="bt" data-do="rgny">${ic('plus')}Add your own</button><div class="rgc">${ico('Claude')}<span><b>Claude app</b><small>Paste them there yourself, under Settings</small></span><button class="bt" data-do="rgkopi" data-tip="Settings, Your Claude, Instructions for Claude">${ic('copy')}Copy rules</button></div></div></div></section>`;
 }
 // Bare kortene og listen tegnes på nytt, så feltet du skriver i, får stå i fred.
 function rgVis(liste){
