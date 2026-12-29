@@ -43,4 +43,5 @@ const c=(t,v)=>({t,e:[{type:'dag',k:'Commissions',d:{v,tak:4}}]});
   J.hent(kopi,()=>true);sjekk('angre gir tallene tilbake',J.funn().length===3);liste=[];J.slett(o=>o.n===G);sjekk('finnes ikke opptaket, går fila også',!fs.existsSync(F('aaaaaa')));
   J.hent({...kopi,'../../x':kopi.aaaaaa,cccccc:{...kopi.aaaaaa,n:'Hades II'},dddddd:{...kopi.aaaaaa,e:[{t:1}]},eeeeee:null});sjekk('ugyldig i en kopi hoppes over',Object.keys(J.alt()).join()==='aaaaaa',Object.keys(J.alt()).join());
   fs.writeFileSync(F('aaaaaa'),'{"v":1,');liste=[{id:'aaaaaa',n:G,type:'okt',s:T0,l:600,f:V}];J=lag();sjekk('en skadet fil leses på nytt',finn()==='aaaaaa');
+  fs.writeFileSync(F('jjjjjj'),'{');J=lag();J.slett(()=>false);const enda=fs.existsSync(F('jjjjjj'));J.slett(()=>true,true);sjekk('en skadet fil uten opptak går når alt slettes',enda&&!fs.existsSync(F('jjjjjj')));
   fs.rmSync(ROT,{recursive:true,force:true});console.log(ok,'ok',feil,'feil');process.exit(feil?1:0)})();
