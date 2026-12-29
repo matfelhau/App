@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.143.0",
+  "d": "2026-12-29T00:11Z",
+  "n": [
+   "Artists in Music show big pictures, with search, genres and play on each card",
+   "Add songs to a playlist: find songs you haven’t heard, add whole albums, and see what’s playing now",
+   "Time on your PC now pays coins, and the other players have jobs too",
+   "Smooth animations all over MAYA, for example when numbers change and menus open"
+  ],
+  "r": [
+   "The top of the AI page looks the same on every tab",
+   "Hidden games stay hidden everywhere, also after a new name",
+   "Your day is right on the days the clocks change",
+   "The search box in Music history fits in a narrow window"
+  ]
+ },
+ {
   "v": "0.142.0",
   "d": "2026-12-28T23:23Z",
   "n": [
