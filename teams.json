@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T06:10:56Z",
+ "updated": "2026-12-29T06:11:00Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.151.0 is out",
-   "updated": "2026-12-29T06:10:55Z",
+   "status": "waiting",
+   "doing": "0.152.0 waits for a sound test on the PC",
+   "updated": "2026-12-29T06:11:00Z",
    "log": [
+    [
+     "idle",
+     "0.151.0 is out",
+     "2026-12-29T06:10:55Z"
+    ],
     [
      "waiting",
      "0.151.0 with the new Ideas page is with Testing",
@@ -53,11 +58,6 @@
      "idle",
      "0.146.0 is out",
      "2026-12-29T03:38:39Z"
-    ],
-    [
-     "working",
-     "Testing 0.146.0",
-     "2026-12-29T03:10:19Z"
     ]
    ]
   },
