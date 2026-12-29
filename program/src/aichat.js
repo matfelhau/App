@@ -123,8 +123,8 @@ module.exports=d=>{
   // st: venter, sendes, prover (vi spør om den kan tas nå), styres (tatt imot, leses ved neste steg), tilbake (kom ikke fram, og siden legger teksten i feltet igjen).
   const KOE=new Map,KOEMAKS=10;let koeNr=0;const travel=id=>!!(G.get(id)?.p||G.get(id)?.venter),koe=id=>KOE.get(id)||[],koeIgjen=x=>x.st!=='tilbake',koeBort=(id,x)=>{const L=koe(id).filter(y=>y!==x);L.length?KOE.set(id,L):KOE.delete(id)};
   const koeLegg=(id,tekst)=>{if(koe(id).filter(koeIgjen).length>=KOEMAKS)return'full';KOE.set(id,[...koe(id),{nr:++koeNr,tekst,st:'venter',feil:''}]);return'koe'};
-  // Alt som ikke er sendt, går tilbake til feltet. Der blir det liggende til siden sier at den har tatt det, eller i ti minutter.
-  const koeTilbake=(id,feil,hvilke=koeIgjen)=>{const L=koe(id).filter(hvilke);for(const x of L){x.st='tilbake';x.feil=feil;setTimeout(()=>koeBort(id,x),6e5).unref?.()}};
+  // Alt som ikke er sendt, går tilbake til feltet. Der blir det liggende til siden sier at den har tatt det, uansett hvor lenge det går. Samtalen kan være lukket eller vinduet minimert.
+  const koeTilbake=(id,feil,hvilke=koeIgjen)=>{const L=koe(id).filter(hvilke);for(const x of L){x.st='tilbake';x.feil=feil}};
   const koeNeste=async id=>{if(koe(id).some(x=>x.st==='prover'||x.st==='sendes'))return;const x=koe(id).find(x=>x.st==='venter');if(!x||travel(id))return;x.st='sendes';
     // Programmet må være helt ute først, ellers holder det fortsatt på økta.
     await Promise.race([G.get(id)?.ute,new Promise(r=>setTimeout(r,6e3))]);if(!koe(id).includes(x))return koeNeste(id);if(d.spiller()){x.st='venter';return void setTimeout(()=>koeNeste(id),d.koVent||15e3).unref?.()}
