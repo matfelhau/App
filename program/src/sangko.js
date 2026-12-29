@@ -125,7 +125,7 @@ module.exports=d=>{
   async function start(k){
     // Neste og forrige kan ende på samme sang før det første oppslaget svarer.
     const nr=k.nr=(k.nr||0)+1,ute=()=>K!==k||nr!==k.nr;
-    const s=k.L[k.i],trykk=k.trykket;k.trykket=false;si('finner');if(trykk&&await lastet(k,s))return;if(ute())return;
+    k.aapnet=false;const s=k.L[k.i],trykk=k.trykket;k.trykket=false;si('finner');if(trykk&&await lastet(k,s))return;if(ute())return;
     let I;haster++;try{I=await lenkene(s,ute)}catch(e){if(ute())return;if(e.message==='SPILL')return slutt('spill');k.nett++;k.strek++;if(k.L.length<2||k.strek>2||k.nett+k.nei>=k.L.length||!frem(k))return slutt('nett');return start(k)}finally{haster--}
     if(ute())return;if(d.spiller())return slutt('spill');k.strek=0;
     // Finnes ingen av sangene, stopper det, også når lista gjentas. Trykket du på én sang som ikke finnes, kommer det ikke en annen i stedet.
@@ -145,10 +145,10 @@ module.exports=d=>{
       
       // Har Spotify stått på pause en stund, kan lenken gjøre ingenting. Et kort Play og Pause først vekker den. Prøvd mot ekte Spotify 28.12.2026: 0 av 10 uten, 3 av 3 med. Var Spotify lukket, trengs det ikke.
       if(!ute()&&!k.vekket&&!k.varI&&økt(d.mus())&&!samme(d.mus(),s)){k.vekket=true;d.trykk?.('play');await til(T.vekk,()=>ute()||d.mus()?.s==='spiller');if(!ute()&&d.mus()?.s==='spiller')await pause()}
-      if(!ute()){k.kald=!økt(d.mus());{const g=d.mus();k.gml=g?.t?`${g.t}\n${g.a}`:'';k.ende=0;gammel(k,g)}k.nytt='';await d.apne('spotify:track:'+k.I[k.prøvd],k.kald).catch(()=>{})}
+      if(!ute()){k.kald=!økt(d.mus());{const g=d.mus();k.gml=g?.t?`${g.t}\n${g.a}`:'';k.ende=0;gammel(k,g)}k.nytt='';k.aapnet=true;await d.apne('spotify:track:'+k.I[k.prøvd],k.kald).catch(()=>{})}
     }finally{k.åpner=false}
     // Når Pause er bekreftet, trenger ikke den nye sangen å vekke Spotify igjen.
-    if(stopp())return;if(nr===k.nr)k.sist=Date.now();else if(k.I)return aapne(k,k.varI);
+    if(K!==k)return;if(nr===k.nr)k.sist=Date.now();else if(k.I)return aapne(k,k.varI);
   }
   const bland=L=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},sett=(k,j)=>{k.j=j;k.i=k.O[j];return true};
   // Den neste i rekkefølgen. false når det ikke er flere.
@@ -174,7 +174,9 @@ module.exports=d=>{
   // Den neste slås opp mens denne spiller, så det ikke blir stille mellom dem.
   const neste1=k=>{const s=k.re==='Track'?null:k.L[k.O[k.j+1]]||(k.re==='None'?k.etter[0]:k.L[k.O[0]]);if(s&&!kjent(s))finn(s).catch(()=>{})};
   function tikk(){
-    const k=K;if(!k)return;if(d.spiller())return slutt('spill');if(!k.I||k.åpner)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
+    const k=K;if(!k)return;
+    // Går du til spillet etter at lenken er åpnet, ser vi bare til at sangen kommer i gang, og åpner ikke noe mer. Var den alt i gang, spiller den videre i Spotify.
+    const foran=d.spiller();if(foran&&(k.hørt||!k.aapnet||Date.now()>k.til))return slutt(k.hørt?'stoppet':'spill');if(!k.I||k.åpner)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
     // En sang uten navn: det som begynner etter at lenken er åpnet, er den. Er det den samme som sto der fra før, må den ha stått stille og begynt på nytt. Er vi i tvil, får sangen ikke noe navn. Windows kan bytte navn og artist hver for seg, så det må stå slik en liten stund.
     if(!s.t&&her&&m.s==='spiller'&&m.a&&m.t!=='Advertisement'){
       const n=`${m.t}\n${m.a}`,p=(m.p||0)+(Date.now()-m.at)/1e3;if(n!==k.før&&n!==k.gml?!k.ende||Date.now()<k.ende-8e3&&k.ende>1:!k.ende&&p<(Date.now()-k.sist)/1e3+1){if(k.nytt!==n){k.nytt=n;k.nyttT=Date.now()}if(Date.now()-k.nyttT<T.midt)return;laer(s,m)}else gammel(k,m)
@@ -195,9 +197,9 @@ module.exports=d=>{
     // Riktig sang ligger klar, men står stille: trykk Play gjennom Windows. Bare når det er den, så den forrige sangen aldri starter i stedet.
     if(her&&samme(m,s)&&m.s==='pause'){if(Date.now()-k.sist>T.igjen/3&&k.trykt<3&&Date.now()-(k.trykk||0)>T.igjen/2){k.trykt++;k.trykk=Date.now();d.trykk?.('play')}}
     else if(k.kald&&økt(m)){k.kald=false;k.sist=Date.now()-T.igjen/2}
-    else if(k.gang<3&&(!her||m.s!=='spiller'||`${m.t}\n${m.a}`===k.før)&&Date.now()-k.sist>(k.kald?T.igjen*3:T.igjen))return void lenken(k);
+    else if(!foran&&k.gang<3&&(!her||m.s!=='spiller'||`${m.t}\n${m.a}`===k.før)&&Date.now()-k.sist>(k.kald?T.igjen*3:T.igjen))return void lenken(k);
     // Feil sang ble åpnet: prøv den neste lenken. Er det fortsatt den gamle, venter vi til fristen.
-    if(her&&m.s==='spiller'&&`${m.t}\n${m.a}`!==k.før&&Date.now()>k.fra+T.vent/6){if(k.prøvd+1<Math.min(3,k.I.length)){k.prøvd++;return void aapne(k)}return slutt('trykk')}
+    if(her&&m.s==='spiller'&&`${m.t}\n${m.a}`!==k.før&&Date.now()>k.fra+T.vent/6&&!foran){if(k.prøvd+1<Math.min(3,k.I.length)){k.prøvd++;return void aapne(k)}return slutt('trykk')}
     if(Date.now()>k.til)slutt('trykk');
   }
   // {L:[[sang, artist, album], …], i: hvor den begynner, id: lista, sh, re, fritt: begynn hvor som helst når det er shuffle, etter: sanger du liker}. Et nytt trykk avløser det gamle.
