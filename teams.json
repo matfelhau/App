@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:11:31Z",
+ "updated": "2026-12-29T01:17:06Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "New Ideas page is being tested, session page sketches await an answer",
-   "updated": "2026-12-29T00:19:01Z",
+   "status": "idle",
+   "doing": "Session page chosen and handed over to be built",
+   "updated": "2026-12-29T01:17:05Z",
    "log": [
+    [
+     "waiting",
+     "New Ideas page is being tested, session page sketches await an answer",
+     "2026-12-29T00:19:01Z"
+    ],
     [
      "waiting",
      "Menu with arrows was chosen, two other sketches await an answer",
@@ -234,11 +239,6 @@
      "idle",
      "Numbers at the top, tidier replies and the statistics page are approved",
      "2026-12-28T18:27:09Z"
-    ],
-    [
-     "waiting",
-     "Pictures of numbers at the top, tidier replies and statistics are ready for answers",
-     "2026-12-28T17:51:33Z"
     ]
    ]
   },
