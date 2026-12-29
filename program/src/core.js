@@ -414,7 +414,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const bildehash=async id=>{const x=BI.get(id);if(!x||x.sky||x.b>6e7)return'';return createHash('sha1').update(await fs.promises.readFile(x.p)).digest('hex').slice(0,20)};
   const bildeinfo=id=>{const x=BI.get(id);return x?JSON.stringify({n:path.basename(x.p),d:path.basename(path.dirname(x.p)),b:x.b}):''};
   // Ett bilde om gangen til papirkurven. Er filen byttet ut eller endret siden listen ble lest, røres den ikke.
-  const slettbilde=async id=>{const x=BI.get(id);if(!x)throw Error('ENOENT: no such picture');const s=await fs.promises.stat(x.p);if(createHash('sha1').update(x.p+'|'+s.mtimeMs).digest('hex').slice(0,16)!==id)throw Error('ESTALE: the picture has changed');
+  const slettbilde=async id=>{const x=BI.get(id);if(!x)throw Error('ENOENT: no such picture');const s=await fs.promises.stat(x.p);if(createHash('sha1').update(x.p+'|'+s.mtimeMs).digest('hex').slice(0,16)!==id){KN.delete(x.p);throw Error('ESTALE: the picture has changed')}
     await shell.trashItem(x.p);if(await fs.promises.stat(x.p).then(()=>true,()=>false))throw Error('EBUSY: the picture is still there');BI.delete(id);KN.delete(x.p);await fs.promises.rm(path.join(LITE,id+'.jpg'),{force:true}).catch(()=>{});return true};
   // Ett bilde kopieres som bilde, flere som filer. Stiene går inn til PowerShell som data, aldri som en del av kommandoen.
   const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
