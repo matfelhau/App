@@ -50,7 +50,11 @@ function angreNavn(s,G,n,gjør){
     if(store!==s)return;
     // Målet kan ha vært et installert spill uten egen rad før sammenslåingen.
     const ny=utenApp&&målt()>start&&s.apps[n];
-    for(const [k,a,b] of endret)sett(s,k,trefletting(a,b,s[k]));
+    for(const [k,a,b] of endret){
+      // Mestringen regnes ut av spilletiden. Det fellesspillet nådde, gjelder ikke hvert av de to.
+      if(k==='mester'&&s.mester){const m={...s.mester};for(const g of[...G,n])sett(m,g,has(a||{},g)?structuredClone(a[g]):undefined);sett(s,k,a||Object.keys(m).length?m:undefined);continue}
+      sett(s,k,trefletting(a,b,s[k]))
+    }
     if(ny&&!has(s.apps,n))s.apps[n]={c:ny.c};
     for(const {k,f,fra,til} of dager){
       const o=s.days[k]?.[f];if(!o)continue;
