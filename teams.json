@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:53:11Z",
+ "updated": "2026-12-29T04:10:28Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the finished 0.147.0 on Windows",
-   "updated": "2026-12-29T03:52:51Z",
-   "version": "0.147.0",
+   "doing": "Testing 0.148.0, with the smoother menu, on Windows",
+   "updated": "2026-12-29T04:10:28Z",
+   "version": "0.148.0",
    "log": [
+    [
+     "working",
+     "Testing the finished 0.147.0 on Windows",
+     "2026-12-29T03:52:51Z"
+    ],
     [
      "waiting",
      "Found one small jump in the new Issues list, waiting for the fix",
@@ -174,11 +179,6 @@
      "waiting",
      "Checked all the parts for 0.145.0",
      "2026-12-29T02:15:38Z"
-    ],
-    [
-     "waiting",
-     "Checked the parts for 0.145.0",
-     "2026-12-29T01:59:03Z"
     ]
    ]
   },
