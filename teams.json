@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T04:47:22Z",
+ "updated": "2026-12-29T04:51:38Z",
  "teams": [
   {
    "id": "development",
@@ -65,11 +65,16 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "0.146.0 is out. Clickable boxes on Stats are being redrawn",
-   "updated": "2026-12-29T03:53:10Z",
+   "doing": "Clearer boxes on Stats and faster cards are in testing",
+   "updated": "2026-12-29T04:51:34Z",
    "next": "Settings overview, then submenus for Compare",
-   "version": "0.147.0",
+   "version": "0.150.0",
    "log": [
+    [
+     "waiting",
+     "0.146.0 is out. Clickable boxes on Stats are being redrawn",
+     "2026-12-29T03:53:10Z"
+    ],
     [
      "waiting",
      "0.146.0 har ja fra Test og går ut fra Utvikling. Boksene på Stats er klare til 0.147.0, etter kl. 12",
@@ -114,11 +119,6 @@
      "working",
      "Building the new top of Overview and the page for one game on Stats",
      "2026-12-28T21:52:48Z"
-    ],
-    [
-     "working",
-     "Testing the side panel in Music and Sessions",
-     "2026-12-28T21:19:01Z"
     ]
    ]
   },
@@ -186,10 +186,15 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "New sketches start around noon",
-   "updated": "2026-12-29T02:51:50Z",
-   "next": "Settings, Shortcuts, Wishlist, Events and Goals",
+   "doing": "The new Ideas page is first in line, starting around noon",
+   "updated": "2026-12-29T04:51:35Z",
+   "next": "New colours and a tidier Game Market",
    "log": [
+    [
+     "waiting",
+     "New sketches start around noon",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "waiting",
      "Session page is chosen, waiting for a list of every setting",
@@ -234,11 +239,6 @@
      "waiting",
      "New sketch of For you on the AI page, ready for an answer",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "waiting",
-     "Three new ideas with pictures are ready for answers",
-     "2026-12-28T19:52:04Z"
     ]
    ]
   },
@@ -424,11 +424,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Fable's date and a Stats button in Library are out in 0.145.0",
-   "updated": "2026-12-29T03:53:10Z",
+   "status": "working",
+   "doing": "Making League easier to understand",
+   "updated": "2026-12-29T04:51:35Z",
    "next": "A background for Torn",
    "log": [
+    [
+     "waiting",
+     "Fable's date and a Stats button in Library are out in 0.145.0",
+     "2026-12-29T03:53:10Z"
+    ],
     [
      "waiting",
      "Fable's date and a Stats button in Library are in 0.145.0",
@@ -473,11 +478,6 @@
      "waiting",
      "Star Rail stats on the game page are drawn, waiting for the real numbers",
      "2026-12-28T22:26:47Z"
-    ],
-    [
-     "waiting",
-     "Games with their own launcher now show up in Library, waiting for testing",
-     "2026-12-28T22:21:57Z"
     ]
    ]
   },
@@ -485,10 +485,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "Genshin dailies from recordings are out in 0.145.0",
-   "updated": "2026-12-29T03:53:10Z",
+   "doing": "Reading a new recording starts around noon",
+   "updated": "2026-12-29T04:51:35Z",
    "next": "Monthly cards and battle passes on Spending",
    "log": [
+    [
+     "waiting",
+     "Genshin dailies from recordings are out in 0.145.0",
+     "2026-12-29T03:53:10Z"
+    ],
     [
      "waiting",
      "Genshin dailies from recordings are approved for the next version",
@@ -533,11 +538,6 @@
      "waiting",
      "Sketch of battle stats from recordings, ready for an answer",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "working",
-     "Sketch of game stats read from recordings",
-     "2026-12-28T20:51:17Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -547,8 +547,8 @@
    "name": "PC time",
    "status": "waiting",
    "doing": "Call Maya is out in 0.145.0",
-   "updated": "2026-12-29T03:53:10Z",
-   "next": "Always show the phone, and a back button in side panels",
+   "updated": "2026-12-29T04:51:35Z",
+   "next": "Always show the phone, and a countdown to landing in Torn",
    "log": [
     [
      "waiting",
@@ -726,9 +726,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "waiting",
-   "doing": "Closing a menu no longer moves the page. Waiting for testing",
-   "updated": "2026-12-29T04:15:01Z",
+   "doing": "The page no longer jumps when a menu closes. Testing on Windows",
+   "updated": "2026-12-29T04:51:35Z",
+   "version": "0.149.0",
    "log": [
+    [
+     "waiting",
+     "Closing a menu no longer moves the page. Waiting for testing",
+     "2026-12-29T04:15:01Z"
+    ],
     [
      "waiting",
      "Smoother menu highlight, waiting for testing",
@@ -773,11 +779,6 @@
      "working",
      "Testing all animations again after a fix to menus",
      "2026-12-28T22:51:23Z"
-    ],
-    [
-     "waiting",
-     "All 24 animations are built, waiting for testing",
-     "2026-12-28T22:17:29Z"
     ]
    ]
   }
