@@ -26,7 +26,7 @@ function aiMangler(L){
 const aiKnapp=o=>own?`<button class="bt ikon aimr" data-do="aimer" data-id="${o.id}" aria-haspopup="menu" aria-label="More for this session" title="More for this session">${ic('ellipsis')}</button>`:'';
 function aiMeny(id){
   const o=aiAlleOkter().find(o=>o.id===id);if(!o)return;const W=aiW(o.w),st=(store.aistille||[]).includes(o.w||''),opp=aiNaa(o),r=document.querySelector(`[data-do=aimer][data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
-  meny([['message-circle',opp?'Open this session':'Continue this session',()=>acApne(id)],['plus',o.w?`New session in ${W}`:'New session here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],...aiPauseValg(id),
+  meny([['message-circle',opp?'Open this session':'Continue this session',()=>acApne(id)],['plus',o.w?`New session in ${W}`:'New session here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],...aiPauseValg(id),...aiVekkValg(id),
     ...(o.w!==null&&vValg('ai').m?[null,[st?'bell':'bell-off',st?`Notifications from ${W}`:`No notifications from ${W}`,()=>AIFDO.aistille(o.w||'')]]:[])],(r?.right??innerWidth)-250,(r?.bottom??80)+6);
 }
 /* ---------- Beskjeden når en økt har stoppet ---------- */
