@@ -14,7 +14,7 @@ function ncTa(o){
 // Har du skrevet i samtalen etterpå, hører linjen til noe som er forbi.
 const ncHer=(id,r=AINAA?.L.find(x=>x.id===id))=>{const x=ncO.get(id);return x&&!((r?.skrev||0)>x.t)?x:null};
 function ncLinje(id,x,k){
-  const[t,kn,gjor,i]=NCU[x.st],gaar=ncGaar.has(id),vis=gjor==='se'?NCID.test(x.id||''):gjor==='sak'||gjor==='apne'&&(x.kan||gaar),spill=gjor==='apne'&&!!playing(),D={se:['acapne',x.id],sak:['acsak','matfelhau/app#'+x.nr],apne:['ncapne',id]}[gjor];
+  const[t,kn,gjor,i]=NCU[x.st],gaar=ncGaar.has(id),vis=gjor==='se'?NCID.test(x.id||''):gjor==='sak'||gjor==='apne'&&(x.kan||gaar),spill=gjor==='apne'&&ncSpill(),D={se:['acapne',x.id],sak:['acsak','matfelhau/app#'+x.nr],apne:['ncapne',id]}[gjor];
   return`<div class="ncl nc-${x.st}${k}">${ic(i)}<span>${t.replace('#','#'+x.nr)}</span>${kn&&vis?`<button data-do="${D[0]}" data-id="${esc(D[1])}"${gaar||spill?' disabled':''}${spill&&!gaar?' title="Close the game first"':''}>${gaar?`${aySpinn}Opening`:kn}</button>`:''}</div>`;
 }
 const ncKort=r=>{const x=ncHer(r.id,r);return x&&x.st!=='av'?ncLinje(r.id,x,''):''};
@@ -28,12 +28,13 @@ const ncMor=id=>[...ncO].find(([,x])=>x.st==='apnet'&&x.id===id);
 const ncFra=id=>{const m=ncMor(id),r=m&&AINAA?.L.find(x=>x.id===m[0]);return m?`<div class="ncl ncs">${ic('corner-down-right')}<span>From</span><button data-do="acapne" data-id="${m[0]}">${r?aiTit(r):'the chat that asked'}</button></div>`:''};
 // Den nye chatten heter det Codex kalte jobben. Etter en omstart er det bare nummeret på saken som er kjent.
 const ncTit=r=>{if(r.id[0]!=='x')return'';const m=ncMor(r.id);if(m?.[1].tittel)return String(m[1].tittel);const n=/^Read issue #1 and AGENTS\.md, then take issue #(\d+)\./.exec(r.hel||r.tit||'');return n?`Issue #${n[1]}`:''};
-const ncTegn=()=>{acTegn();if(page==='ai')soft()};
+// Et spill bak et annet vindu teller også.
+const ncSpill=()=>!!playing()||synlige().some(spillApent),ncTegn=()=>{acTegn();if(page==='ai')soft()};
 async function ncApne(id){
-  const x=ncO.get(id);if(!x||ncGaar.has(id)||playing())return;ncGaar.add(id);ncTegn();let s='feil';try{s=await desk.fs.writeFile('ainyapne:',id)}catch{}
+  const x=ncO.get(id);if(!x||ncGaar.has(id)||ncSpill())return;ncGaar.add(id);ncTegn();let s='feil';try{s=await desk.fs.writeFile('ainyapne:',id)}catch{}
   // Et svar som ble hentet før trykket, skal ikke legge seg over det nye.
   acSporK=++acKall;acHenter=false;acSist=0;await acHent();ncGaar.delete(id);ncTegn();
-  if(s==='brukt')say(`#${x.nr} already has a chat.`);else if(s==='spill')say('MAYA doesn’t open anything while a game is in front.');else if(!has(NCU,s)&&s!=='opptatt')say('This can’t be opened from here any more.');
+  if(s==='brukt')say(`#${x.nr} already has a chat.`);else if(s==='spill')say('MAYA doesn’t open anything while a game is open.');else if(!has(NCU,s)&&s!=='opptatt')say('This can’t be opened from here any more.');
 }
 /* ---------- Settings ---------- */
 let ncT=0;
