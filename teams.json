@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T13:51:17Z",
+ "updated": "2026-12-29T14:06:12Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.157.0",
-   "updated": "2026-12-29T13:48:39Z",
+   "status": "idle",
+   "doing": "Approved 0.157.0",
+   "updated": "2026-12-29T14:06:11Z",
    "version": "0.157.0",
    "log": [
+    [
+     "working",
+     "Testing 0.157.0",
+     "2026-12-29T13:48:39Z"
+    ],
     [
      "waiting",
      "Waiting for 0.157.0 to be put together",
@@ -173,11 +178,6 @@
      "idle",
      "Approved 0.155.0",
      "2026-12-29T12:26:14Z"
-    ],
-    [
-     "working",
-     "Testing 0.155.0 again, with the menu fix",
-     "2026-12-29T12:07:05Z"
     ]
    ]
   },
