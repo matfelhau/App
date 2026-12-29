@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T16:14:29Z",
+ "updated": "2026-12-29T16:15:32Z",
  "teams": [
   {
    "id": "development",
@@ -665,10 +665,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Building the Performance page under PC",
-   "updated": "2026-12-29T15:51:17Z",
+   "status": "waiting",
+   "doing": "New artist banner and the Performance page are being tested",
+   "updated": "2026-12-29T16:15:31Z",
    "log": [
+    [
+     "working",
+     "Building the Performance page under PC",
+     "2026-12-29T15:51:17Z"
+    ],
     [
      "waiting",
      "Music with the sound off is ready, waiting for a test on the PC",
@@ -713,11 +718,6 @@
      "waiting",
      "Steadier tests and a fix for search in All stats wait for a release",
      "2026-12-28T22:17:46Z"
-    ],
-    [
-     "waiting",
-     "Song search and playlists that keep playing are built and wait for testing",
-     "2026-12-28T21:36:29Z"
     ]
    ]
   },
