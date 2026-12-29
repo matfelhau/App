@@ -14,6 +14,7 @@ function gkData(n){
   setTimeout(svBHent);return gkM={n,P};
 }
 const gkBilde=x=>`<span class="svb" data-el="${esc(x.element)}">${svB[x.id]?`<img src="${esc(svB[x.id])}" alt="" decoding="sync">`:`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
+const gkFikk=(d,month)=>fmt(from(d),{day:'numeric',month,year:'numeric'});
 const gkTal=['Normal Attack','Elemental Skill','Elemental Burst'];
 function gkKarakter(x){
   const k=x.karakter,t=x.talenter,v=x.vaapen,G=[],rad=(id,navn,v,tekst)=>Number.isFinite(v)?[{id,navn,v,f:'tall',naar:{tekst}}]:[],lest=y=>'Read '+svDato(y.kl);
@@ -21,7 +22,7 @@ function gkKarakter(x){
   if(v)G.push({id:'vaapen',navn:'Weapon',rader:[],tabell:{hode:['Weapon','Level','Refinement','Read'],rader:[[v.navn,`${v.niva} of ${v.maks}`,String(v.rang),svDato(v.kl)]]}});
   if(t)G.push({id:'talenter',navn:'Talents',rader:[],tabell:{hode:['Talent','Level','Read'],rader:t.nivaer.map((n,i)=>[gkTal[i]||'Talent',String(n),svDato(t.kl)])}});
   if(!G.length)G.push({id:'naa',navn:'Stats',rader:[],tabell:{hode:['Last seen in your recordings'],rader:[[svDato(x.sist)]]}});
-  return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor svkort" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Weapon',x.vtype],['Rarity',x.stj?x.stj+' stars':''],['Joined',x.fikk?.dag&&pzErDag(x.fikk.dag)?fmt(from(x.fikk.dag),{day:'numeric',month:'long',year:'numeric'}):'']].filter(y=>y[1]).map(([navn,verdi])=>({navn,verdi})),grupper:G};
+  return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor svkort" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Weapon',x.vtype],['Rarity',x.stj?x.stj+' stars':''],['Joined',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'long'):'',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'short'):'']].filter(y=>y[1]).map(([navn,verdi,kort])=>({navn,verdi,kort})),grupper:G};
 }
 function gkSider(n){
   const D=gkData(n);if(!D)return null;const P=D.P,V=f=>[...new Set(P.map(f).filter(Boolean))].sort();
