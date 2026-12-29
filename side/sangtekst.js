@@ -10,7 +10,7 @@ function lesLrc(s){
 // Linjen som synges nå, eller -1 før den første.
 const linjeNaa=(L,s)=>{let a=0,b=L.length;while(a<b){const m=(a+b)>>1;if(L[m][0]<=s)a=m+1;else b=m}return a-1};
 async function tekstHent(){
-  if(!MUS||!own||playing())return;const k=MUS.t+'\n'+MUS.a;if(k===tekstFor&&teksth!=='feil')return;tekstFor=k;SANGT=null;if(!MUS.a){teksth='ingen';return}teksth='henter';
+  if(!MUS||!own)return;const k=MUS.t+'\n'+MUS.a;if(k===tekstFor&&teksth!=='feil')return;tekstFor=k;SANGT=null;if(!MUS.a){teksth='ingen';return}teksth='henter';
   try{const v=await desk.fs.readFile('sangtekst:','utf8'),o=v?JSON.parse(v):null;if(tekstFor!==k)return;if(!o||o.t+'\n'+o.a!==k){tekstFor='';teksth='';return}
     const L=lesLrc(o.synk),R=L.length?[]:String(o.tekst||'').split(/\r?\n/).map(x=>x.trim());SANGT={t:o.t,a:o.a,L,R:R.some(Boolean)?R:[],instr:!!o.instr};teksth=L.length||SANGT.R.length||SANGT.instr?'klar':'ingen'}
   catch{if(tekstFor===k)teksth='feil'}
