@@ -58,7 +58,7 @@ const UFRAD={
     const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(veMeter(key(Date.now()))/10+1e-6);
     return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:'',...(n[1]-r.km<=1e-6?{neste:'Journey complete',pst:100}:{neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100})}},
   market(){
-    const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill');if(!G.length)return{tt:'No prices yet',tom:'Prices start when you have played a game.'};
+    const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ktEgen(K,g));if(!G.length)return{tt:'No prices yet',tom:'Prices start when you have played a game.'};
     const H=handler();if(!H.length){const i=g=>knIgår(K.get(g)),L=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a)).slice(0,3);return{stort:`${nf(COINS)} coins`,under:'Not used yet',graf:L.map(g=>`<div class="ufb ufpr">${ico(g)}<span class="el">${esc(vis(g))}</span><b>${ett(naa(K,g))}</b><span>${pst(naa(K,g),i(g))}</span></div>`).join(''),neste:'Buy your first game'}}
     const n=Math.min(30,-until(key(H[0][0]))+1),P=verdiRekke(K,Math.max(2,n)),v=P.at(-1),d=Math.round(v)-Math.round(P.at(-2)),hel=Math.round(v),til=TRINN.find(t=>t>hel)||Math.ceil((v+1)/1e9)*1e9,fra=TRINN.findLast(t=>t<=hel)||(hel<COINS?0:til-1e9);
     return{stort:`${mtal(v)} coins`,under:d?`<span class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${mtal(Math.abs(d))} today</span>`:'Same as yesterday',graf:ufStreng(P,hel>=Math.round(P[0])?'':'ne'),neste:`${mtal(til-v)} coins to ${mtal(til)}`,pst:(v-fra)/(til-fra)*100}},

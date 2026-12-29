@@ -42,7 +42,7 @@ function marked(){
   const under=pr?'Your programs and websites, as shares':ix?'Many games or programs, one price':'Your games, as shares',side=mvis==='c',led=mvis==='l',topp=gmsFaner(K,G);
   if(mvis==='f')return[under,fiSide(K),topp];if(led&&ldrApen){const D=ldrTavle(K),o=ldrDen(D);if(o)return[under,ldrEn(K,D,o),topp]}
   if(!ix&&!side&&!led){
-    if(!G.includes(aksje)&&!(K.has(aksje)&&knBorte(K,aksje)&&(catOf(aksje)==='Spill')===!pr&&catOf(aksje)!==HIDE&&!mkSkjult(aksje)))aksje=G[0]||'';if(bsMed&&!K.has(bsMed))bsMed='';
+    if(!G.includes(aksje)&&!(K.has(aksje)&&knBorte(K,aksje)&&(catOf(aksje)==='Spill')===!pr&&catOf(aksje)!==HIDE&&!mkSkjult(aksje)))aksje=pr&&G.find(g=>ktType(g)&&ktEgen(K,g))||G[0]||'';if(bsMed&&!K.has(bsMed))bsMed='';
     if(aksje){if(loaded&&!demo&&!document.hidden)bsHusk('prissett',key(Date.now()));prisStart()}return[under,bnkSide()||gmsSide(K,G),topp];
   }
   // Hva coins har gjort siden midnatt.

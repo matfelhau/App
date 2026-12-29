@@ -33,7 +33,7 @@ function gmsSorter(K,G){
 }
 // Søket går gjennom hele markedet, og spill du har, men som ikke er på børsen ennå.
 function gmsListe(K,pr=mvis==='p'){
-  const q=likt(gmsQ),A=[...K.keys()];if(!q){const G=A.filter(g=>gmsHører(K,g,pr));return gmsSorter(K,G).map(g=>gmsRad(K,g)).join('')+knNylig(K,g=>pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill'&&!mkSkjult(g))}
+  const q=likt(gmsQ),A=[...K.keys()];if(!q){const G=A.filter(g=>gmsHører(K,g,pr));return ktRader(K,gmsSorter(K,G),pr,g=>gmsRad(K,g))+knNylig(K,g=>pr?!fnEr(g)&&!inEr(g)&&!['Spill',HIDE].includes(catOf(g)):catOf(g)==='Spill'&&!mkSkjult(g))}
   const T=A.filter(g=>(gmsHører(K,g,false)||gmsHører(K,g,true))&&!mkSkjult(g)&&likt(mkVis(g)).includes(q)).sort((a,b)=>likt(mkVis(b)).startsWith(q)-likt(mkVis(a)).startsWith(q)||naa(K,b)-naa(K,a)),N=T.length>7?[]:ntTreff(ntAlle().filter(e=>!K.has(e.g)),gmsQ).slice(0,8);
   return T.slice(0,40).map(g=>gmsRad(K,g)).join('')+N.map(e=>`<button class="gmsr gmsny" data-do="gmsinn" data-id="${esc(e.g)}">${ico(e.g)}<span><b>${esc(vis(e.g))}</b><small>Not on the market yet</small></span>${ic('plus')}</button>`).join('')||'<p class="m">Nothing with that name.</p>';
 }
@@ -55,7 +55,7 @@ function gmsHode(K){
 /* ---------- Fire grafer ---------- */
 function gmsRuter(K,G){
   gmsRute=[...new Set(gmsRute.filter(g=>K.has(g)&&!knBorte(K,g)&&omsettes(g)&&(!mkSkjult(g)||eier(g)>0)))].slice(0,4);if(aksje&&!gmsRute.includes(aksje)){if(gmsRute.length<4)gmsRute.unshift(aksje);else gmsRute[0]=aksje}
-  for(const g of G)if(gmsRute.length<4&&!gmsRute.includes(g))gmsRute.push(g);
+  for(const g of[...G.filter(g=>ktEgen(K,g)),...G])if(gmsRute.length<4&&!gmsRute.includes(g))gmsRute.push(g);
   return`<div class="gmsf">${gmsRute.map(g=>{const L=gmsRekke(K,g,bsV==='m'||bsV==='a'?4:2),e=gmsEndring(L),s=gmsStrek(L,4,true);return`<button class="gmsg ${gmsNed(e)?'ned':'opp'}" data-do="gmsen" data-id="${esc(g)}" ${g===aksje?'aria-current="true"':''}><span>${mkIko(g)}<b class="el">${esc(mkVis(g))}</b><b>${ettStor(naa(K,g))}</b>${gmsPst(e)}</span><i>${s.svg}<u style="top:${s.slutt}%"></u></i></button>`}).join('')}</div>`;
 }
 /* ---------- Kjøp og salg ---------- */
@@ -73,7 +73,7 @@ function gmsHandel(K,g){
 /* ---------- Lommeboken ---------- */
 function gmsLomme(K,G){
   const o=cnHar(K),u=Math.floor(o.u+1e-6),E=[...new Set(handler().map(h=>h[1]))].filter(g=>eier(g)>0).sort((a,b)=>eier(b)*naa(K,b)-eier(a)*naa(K,a)),opp=G.filter(g=>naa(K,g)>knIgår(K.get(g))).length,rad=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-  return`<span class="kalw gmsw"><button class="bt gmsv" data-do="gmsmeny" data-id="lom" aria-expanded="${gmsMeny==='lom'}">${ic('coins')}<span>To spend</span><b>${mtal(u)}</b><i></i><span>In all</span><b>${mtal(o.alt)}</b>${ic('chevron-down')}</button>${gmsMeny==='lom'?`<div class="kal gmsx" role="group" aria-label="Your coins">${rad('To spend',mtFl(u))}${rad(o.f>0?'In shares and Company':'In shares',mtFl(Math.max(0,Math.round(o.alt+o.l)-u)))}${o.l?rad('You owe',`−${mtFl(o.l)}`):''}${rad('In all',mtFl(o.alt))}${G.length?rad('Going up',`${opp} of ${G.length}`):''}${E.length?`<section>${E.slice(0,14).map(g=>`<button data-do="${fnEr(g)||inEr(g)?'invelg':'maksje'}" data-id="${esc(inEr(g)?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}" data-tip="${esc(`${cnNavn(g)}\n${krAnt(eier(g))}\t${mtFl(eier(g)*naa(K,g))}`)}">${cnIko(g)}</button>`).join('')}</section>`:''}<button class="bt" data-do="mvis" data-id="c">Your coins</button></div>`:''}</span>`;
+  return`<span class="kalw gmsw"><button class="bt gmsv" data-do="gmsmeny" data-id="lom" aria-expanded="${gmsMeny==='lom'}">${ic('coins')}<span>To spend</span><b>${mtal(u||0)}</b><i></i><span>In all</span><b>${mtal(Math.round(o.alt)||0)}</b>${ic('chevron-down')}</button>${gmsMeny==='lom'?`<div class="kal gmsx" role="group" aria-label="Your coins">${rad('To spend',mtFl(u))}${rad(o.f>0?'In shares and Company':'In shares',mtFl(Math.max(0,Math.round(o.alt+o.l)-u)))}${o.l?rad('You owe',`−${mtFl(o.l)}`):''}${rad('In all',mtFl(Math.round(o.alt)||0))}${G.length?rad('Going up',`${opp} of ${G.length}`):''}${E.length?`<section>${E.slice(0,14).map(g=>`<button data-do="${fnEr(g)||inEr(g)?'invelg':'maksje'}" data-id="${esc(inEr(g)?g.slice(4):g)}" aria-label="${esc(cnNavn(g))}" data-tip="${esc(`${cnNavn(g)}\n${krAnt(eier(g))}\t${mtFl(eier(g)*naa(K,g))}`)}">${cnIko(g)}</button>`).join('')}</section>`:''}<button class="bt" data-do="mvis" data-id="c">Your coins</button></div>`:''}</span>`;
 }
 // Når sidene i Arcade står som faner øverst, ligger fanene i markedet på raden under, så de øverste aldri flytter seg.
 const gmsNav=()=>sideFaner('Game Market','mvis',mvis==='p'?'t':mvis,[['t','Market'],['x','Funds'],['f','Company'],['l','Leaderboard'],...(mvis==='c'?[['c','Your coins']]:[])]),gmsOppe=()=>undMeny()&&menyForm()!=='mob',gmsRest=(K,G)=>`<div class="ctl">${gmsLomme(K,G)}</div>`,gmsFaner=(K,G)=>gmsOppe()?gmsNav()+gmsRest(K,G):'',gmsUnder=()=>{if(gmsOppe())return'';const K=kurser();return`<div class="gmsu2">${gmsNav().replace(' data-sidefaner','')}${gmsRest(K,[...K.keys()].filter(g=>gmsHører(K,g,mvis==='p')))}</div>`};
@@ -126,7 +126,7 @@ document.addEventListener('input',e=>{const i=e.target;
 addEventListener('hashchange',()=>{gmsMeny='';gmsDra=null});
 // Velges et spill mens fire grafer vises, tar det plassen til det som var valgt.
 function gmsValgt(g){if(gmsFire&&!gmsRute.includes(g)){const i=gmsRute.indexOf(aksje);if(i>=0)gmsRute[i]=g}}
-const GMSDO={gmsmeny:k=>{gmsMeny=gmsMeny===k?'':k;draw();if(gmsMeny&&gmsMeny!=='lom')document.querySelector('.gmsw .kal button')?.focus({preventScroll:true})},
+const GMSDO={ktalle:()=>{ktAlle=!ktAlle;draw()},gmsmeny:k=>{gmsMeny=gmsMeny===k?'':k;draw();if(gmsMeny&&gmsMeny!=='lom')document.querySelector('.gmsw .kal button')?.focus({preventScroll:true})},
   gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=!!k;bsHusk('fire',k?'1':'0');draw()},gmsen:g=>{gmsFire=false;bsHusk('fire','0');MDO.maksje(g)},
   gmssort:k=>{bsSort={k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));gmsMeny='';draw()},gmsny:()=>{gmsMeny='';draw();NTDO.ntapne()},
   gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);say(`${vis(g)} is on the market.`)},
