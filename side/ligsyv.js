@@ -34,7 +34,7 @@ function syvDel(){
   return`<section>${hdr('Best of seven','Two games meet in seven rounds, from longest session to this week’s hours',`<button class="bt" data-do="syvvelg">${ic('plus')}Pick two games</button>`)}${K.length?`<div class="lsn">${syvKnapper(K)}</div>`:''}</section>`;
 }
 function syvVelg(){
-  const N=syvValg();if(N.length<2)return;const felt=(id,t,i)=>`<label class="syvf">${t}<select class="in" id="${id}" aria-label="${t}">${N.map((n,j)=>`<option value="${esc(n)}" ${i===j?'selected':''}>${esc(vis(n))}</option>`).join('')}</select></label>`;
+  const N=syvValg();if(N.length<2)return;const felt=(id,t,i)=>`<label class="syvf">${t}<select class="in" id="${id}" aria-label="${t}"><button><selectedcontent></selectedcontent></button>${N.map((n,j)=>`<option value="${esc(n)}" ${i===j?'selected':''}>${esc(vis(n))}</option>`).join('')}</select></label>`;
   skjema('Best of seven',felt('syva','First game',0)+felt('syvb','Second game',1),'Start',()=>SYVDO.syvny(JSON.stringify([$('syva').value,$('syvb').value])));
   // Velger du det samme spillet to ganger, bytter de plass.
   const E=[$('syva'),$('syvb')],sist=E.map(e=>e.value);E.forEach((e,i)=>e.onchange=()=>{if(e.value===E[1-i].value)E[1-i].value=sist[i];sist.splice(0,2,...E.map(x=>x.value))});E[0].focus();
