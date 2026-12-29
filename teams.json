@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T12:15:39Z",
+ "updated": "2026-12-29T12:20:18Z",
  "teams": [
   {
    "id": "development",
@@ -660,9 +660,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Waiting for a sound test on Windows",
-   "updated": "2026-12-29T04:47:21Z",
+   "doing": "Waiting for review and a sound test on Windows",
+   "updated": "2026-12-29T12:20:17Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for a sound test on Windows",
+     "2026-12-29T04:47:21Z"
+    ],
     [
      "waiting",
      "Music History changes are being tested",
@@ -707,11 +712,6 @@
      "working",
      "Building a side panel for songs in Music",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "waiting",
-     "New spot for Add to playlist and a smoother play button are waiting for testing",
-     "2026-12-28T20:40:35Z"
     ]
    ]
   },
