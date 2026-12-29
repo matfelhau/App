@@ -19,6 +19,11 @@ async()=>{
   ok('et skjult spill nevnes aldri',!/Hemmelig/.test(JSON.stringify([P,V])));ok('ingen id to ganger',await p.e("medBuf(()=>[['pc',''],['games','Valheim']].every(([o,v])=>{const I=STATOMR[o].regn(v).flatMap(g=>(g.rader||[]).map(r=>r.id));return new Set(I).size===I.length}))"));
   for(const[h,re]of[['stats/pc',/Usual time before a game/],['stats/games/Valheim',/With music on/]])for(const w of[1300,420]){await p.setViewportSize({width:w,height:1800});await p.evaluate(h=>location.hash=h,h);await p.vent(600);const s=await naa(p),x=await p.textContent('#view');ok(h+' ved '+w,re.test(x)&&!s.rart&&!/NaN|undefined/.test(x)&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),[s.rart,x.slice(0,200)]);if(${JSON.stringify(BILDER)})await p.screenshot({path:${JSON.stringify(BILDER)}+'/kryss-'+h.split('/')[1]+'-'+w+'.png'})}
   ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
+async()=>{ // Korte spor teller i artistens tid, også uten én hel avspilling.
+  for(const s of [30,20]){
+    const a=t(20),p=await apne(X({lytt:[['One','Alfa',200,''],['Two','Beta',200,''],['Three','Beta',200,''],['Four','Beta',200,'']],days:{[dag(1)]:D({Valheim:2},{ly:[0,a,s,1,a+30,20,2,a+60,20,3,a+90,20]})},sess:[S('Valheim',1,'20:00',2)]}),{hash:'spill'}),V=await rader(p,'games','Valheim');
+    lik('artist og lyttetid med første spor på '+s+' sekunder',[V.hoert?.v,Math.round(V.musikk?.v*60),V.artisten?.v,V.artisten?.naar?.tekst,'sangen'in V],[s===30?1:0,s+60,'Beta','1 min',false]);await p.context().close()
+  }},
 async()=>{ // Uten musikk, uten spill, og med rare tall
   const p=await apne(X({lytt:undefined,sess:[],days:{[dag(2)]:D({Notepad:60})}}),{hash:'spill'}),V=await rader(p,'games','Valheim'),P=await rader(p,'pc');ok('uten musikk og økter: ingen rader',!('hoert'in V)&&!('foerspill'in P)&&P.timer.v>0,[V.hoert,P.foerspill,P.timer]);await p.context().close();
   const q=await apne(X({pc:[[kl(1,'20:00')],null,['x','y']]}),{hash:'spill'}),Q=await rader(q,'pc');ok('ødelagte tider velter ingenting',Q.timer.v>0&&!q.feil.length,q.feil);await q.context().close()},
