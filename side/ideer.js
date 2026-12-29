@@ -16,7 +16,7 @@ const ideRolig=()=>['iqk','iqom'].includes(document.activeElement?.id);
 /* ---------- Hentingen ---------- */
 const ideVises=()=>page==='ai'&&aiFane==='aiide'&&!aiHer()||pjsI()&&pjsF()==='ideer';
 async function ideHent(){
-  if(ideHenter||ideSkriver||!own||demo||!ideVises()||document.hidden||playing())return;const p=ideP();if(!p)return;ideJobbSe();const start=Date.now();ideHenter=true;let nytt=false;
+  if(ideHenter||ideSkriver||!own||demo||!ideVises()||document.hidden||playing())return;const p=ideP();if(!p)return;ideJobbSe();ideJobbAndre(p.w);const start=Date.now();ideHenter=true;let nytt=false;
   try{const o=JSON.parse(await desk.fs.readFile('ideer:'+p.id));if(!ideSkriver){const n={st:String(o.st),feil:+o.feil||0,L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.id&&x.n)};nytt=JSON.stringify(n)!==JSON.stringify(IDX.get(p.w));if(nytt)ideBilderBort();IDX.set(p.w,n);IDEANT.set(p.w,n.L.filter(x=>!x.s).length);if(ideJobbSlutt(p.w,n.L,start))nytt=true}if(ideFeil)nytt=true;ideFeil=false}
   catch(e){if(!/EBUSY/.test(e?.message)){nytt=!ideFeil;ideFeil=true}}finally{ideHenter=false;if(nytt&&ideVises())soft();if(ideP()?.w!==p.w)setTimeout(ideHent)}
 }
@@ -29,6 +29,12 @@ function ideJobbKol(j){if(acSpor(j.id).length)return'vent';if(acG.has(j.id))retu
 function ideJobbSe(){for(const j of IDEJOBB.values()){const k=ideJobbKol(j);if(k!=='ferdig')j.slutt=0,j.tom=false;else if(!j.slutt)j.slutt=Date.now()}}
 // Linjen blir borte først når listen er lest etter at økten ble ferdig. Kom det ingenting nytt, sier den det.
 function ideJobbSlutt(w,L,start){const j=IDEJOBB.get(w);if(!j?.slutt||start<j.slutt||j.tom)return false;if(L.some(x=>!j.for.has(ideJobbNokkel(x))))IDEJOBB.delete(w);else j.tom=true;return true}
+// Økter for andre prosjekter enn det som vises: listen leses én gang når økten er ferdig, så hjulet stopper og tallet i menyen er riktig.
+async function ideJobbAndre(vist){
+  let nytt=false;for(const[w,j]of[...IDEJOBB]){if(w===vist||!j.slutt||j.tom||j.leser)continue;const p=nyProsjekter().find(p=>p.w===w);if(!p){IDEJOBB.delete(w);nytt=true;continue}const start=Date.now();j.leser=true;
+    try{const o=JSON.parse(await desk.fs.readFile('ideer:'+p.id)),L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&x.id&&x.n);if(!ideSkriver&&IDEJOBB.get(w)===j&&ideJobbSlutt(w,L,start)){IDEANT.set(w,L.filter(x=>!x.s).length);nytt=true}}catch{}finally{j.leser=false}}
+  if(nytt&&ideVises())soft();
+}
 function ideJobbLinje(w){
   const j=IDEJOBB.get(w);if(!j)return'';const k=j.tom?'tom':ideJobbKol(j)==='vent'?'vent':'jobb',n=aiProg(j.id),m=Math.floor((Date.now()-j.t)/6e4);
   return`<div class="iqj" role="status">${k==='jobb'?aySpinn:ic(j.k==='c'?'logo-claude':'logo-codex')}<span>${k==='tom'?`${n} stopped without any new ideas`:k==='vent'?`${n} needs an answer from you`:`${n} is finding ideas for ${esc(w)}`}</span>${k==='jobb'&&m?`<span class="m">${m} min</span>`:''}<button class="bt" data-do="acapne" data-id="${j.id}">Open the session</button>${k==='tom'?`<button class="bt ikon" data-do="iqlukk" aria-label="Close" title="Close">${ic('x')}</button>`:''}</div>`;
