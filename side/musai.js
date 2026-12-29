@@ -52,13 +52,14 @@ function maSanger(o,S){const M=new Map;for(const x of o.L){const[t,a,,al]=S[x.i]
 const maNavn=(s,c='')=>s.a?`<a${c} href="${sangAdr(s.a,s.t)}" title="${esc(s.t)}"><b>${esc(s.t)}</b></a>`:`<b${c} title="${esc(s.t)}">${esc(s.t)}</b>`;
 // Resten av sangene lages først når du folder dem ut.
 const maResten=L=>L.slice(3).map(s=>`<li>${lstBi(s)}${maNavn(s,' class="el"')}<small>${s.c}</small></li>`).join('');
+const maMer=(n,u)=>`<span>${u?'Show less':`+${n-3} more`}</span>`;
 function maOkter(O,S){
   const når=t=>{const k=-until(key(t));return`${k>1&&k<7?fmt(dayAt(k),{weekday:'long'}):near(k)} ${klok(t)}`};
-  return`<ol class="mao">${(maAlle?O:O.slice(0,MAVIS)).map(o=>{const L=maSanger(o,S),u=maAap.has(o.id);return`<li><div class="maoh"><div><b class="el">${aiNavn(o.w)}</b><small>${når(o.s)}</small></div>${L.slice(0,3).map(s=>`<div class="maos">${lstBi(s)}<span>${maNavn(s)}<small>${fl(s.c,'time')}</small></span></div>`).join('')}${L.length>3?`<button class="bt" data-do="mamer" data-id="${esc(o.id)}" aria-expanded="${u}">+${L.length-3} more${ic('chevron-down')}</button>`:''}</div>${L.length>3?`<div class="maor${u?' ut':''}" data-maor="${esc(o.id)}"><ul>${u?maResten(L):''}</ul></div>`:''}</li>`}).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
+  return`<ol class="mao">${(maAlle?O:O.slice(0,MAVIS)).map(o=>{const L=maSanger(o,S),u=maAap.has(o.id);return`<li><div class="maoh"><div><b class="el">${aiNavn(o.w)}</b><small>${når(o.s)}</small></div>${L.slice(0,3).map(s=>`<div class="maos">${lstBi(s)}<span>${maNavn(s)}<small>${fl(s.c,'time')}</small></span></div>`).join('')}${L.length>3?`<button class="bt" data-do="mamer" data-id="${esc(o.id)}" aria-expanded="${u}">${maMer(L.length,u)}${ic('chevron-down')}</button>`:''}</div>${L.length>3?`<div class="maor${u?' ut':''}" data-maor="${esc(o.id)}"><ul>${u?maResten(L):''}</ul></div>`:''}</li>`}).join('')}</ol>${O.length>MAVIS?`<button class="bt" data-do="maalle">${maAlle?'Show less':`Show ${O.length-MAVIS} more`}</button>`:''}`;
 }
 function maFold(id){
   const u=!maAap.has(id);u?maAap.add(id):maAap.delete(id);const f=document.querySelector(`[data-maor="${id}"]`),o=maHusk?.R?.O.find(o=>o.id===id);if(!f||!o)return draw();
-  document.querySelector(`[data-do=mamer][data-id="${id}"]`)?.setAttribute('aria-expanded',u);if(u){f.firstElementChild.innerHTML=maResten(maSanger(o,store.lytt));settAlbum();f.offsetHeight}f.classList.toggle('ut',u);
+  const b=document.querySelector(`[data-do=mamer][data-id="${id}"]`),L=maSanger(o,store.lytt);b.setAttribute('aria-expanded',u);b.firstElementChild.outerHTML=maMer(L.length,u);if(u){f.firstElementChild.innerHTML=maResten(L);settAlbum();f.offsetHeight}f.classList.toggle('ut',u);
 }
 // Andelen hver artist har av musikken, mens Claude jobber og mens du spiller.
 function maDuell(R,G){
