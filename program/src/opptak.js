@@ -17,8 +17,8 @@ module.exports=d=>{
   let V={paa:false},S=null,forrigeStatus='',verktoy='',pst=0,koder='',bruddet='',tastFeil=false,bygger=0,slutter=0,bygd=Promise.resolve(),liste=null,skrevet='[]',nr=0,ryddet=0,tatt=0,sistBilde=0,sisteSpill=null,sperr=null;
   // Mapper med biter som er i bruk eller i kø, og de som ikke lot seg lagre. De siste slettes bare når noen velger det.
   const iBruk=new Set,rester=new Map;
-  // Loggen er til å finne feil: tider, koder og tall. Den forteller ikke hvor filene ligger.
-  const skjul=t=>String(t).replaceAll(d.HOME,'~').replaceAll(d.HOME.replaceAll('\\','/'),'~'),logg=t=>{try{fs.mkdirSync(ROT,{recursive:true});if(fs.existsSync(LOGG)&&fs.statSync(LOGG).size>1e6)fs.renameSync(LOGG,LOGG+'.gammel');fs.appendFileSync(LOGG,`${new Date().toISOString().slice(0,19)} ${skjul(t)}\n`)}catch{}};
+  // Loggen er til å finne feil: tider, koder og tall. Den sier ikke hvor filene ligger, og ikke hvilket spill eller program det gjelder (#280).
+  const skjul=t=>String(t).replaceAll(d.HOME,'~').replaceAll(d.HOME.replaceAll('\\','/'),'~'),utenSti=t=>skjul(t).replace(/(?:\b[A-Za-z]:|~)[\\/][^|"'\r\n:]*/g,'<file>'),logg=t=>{try{fs.mkdirSync(ROT,{recursive:true});if(fs.existsSync(LOGG)&&fs.statSync(LOGG).size>1e6)fs.renameSync(LOGG,LOGG+'.gammel');fs.appendFileSync(LOGG,`${new Date().toISOString().slice(0,19)} ${utenSti(t)}\n`)}catch{}};
   const utmappe=()=>V.disk?path.join(d.disk?d.disk(V.disk):V.disk+'\\','MAYA Clips'):path.join(d.videoer(),'MAYA Clips'),arbeid=()=>path.join(utmappe(),'Recording now'),
   // Opptaket blir på disken det begynte på. En ny disk gjelder fra neste spill. Alle steder som er brukt, huskes, så ingenting blir glemt når disken byttes.
     hjem=s=>path.dirname(path.dirname(s.m)),lesMapper=()=>{try{return JSON.parse(fs.readFileSync(MAPPER,'utf8')).filter(x=>typeof x==='string')}catch{return[]}},huskMappe=m=>{const L=lesMapper();if(!L.includes(m)){fs.mkdirSync(ROT,{recursive:true});fs.writeFileSync(MAPPER+'.tmp',JSON.stringify([...L,m]));fs.renameSync(MAPPER+'.tmp',MAPPER)}},
@@ -55,9 +55,9 @@ module.exports=d=>{
   const status=()=>{const s={paa:!!V.paa,verktoy,pst,koder,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam,sek:sekFor(S),...(S.igjen?{igjen:S.igjen}:{})}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet,tatt,rester:{n:rester.size,b:[...rester.values()].reduce((a,b)=>a+b,0)}},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
   const brudd=(kode,t)=>{bruddet=kode;logg(`ERROR ${kode} ${t||''}`);status()},
   // Etter en feil prøves ikke det samme spillet igjen med en gang.
-    hvil=s=>{sperr={exe:s.exe,til:RIOT.test(s.exe)?Infinity:Date.now()+6e5}},
+    hvil=s=>{sperr={exe:s.exe,m:s.m,til:RIOT.test(s.exe)?Infinity:Date.now()+6e5}},
   // I spillene til Riot sies det ikke fra om feil mens du spiller. Det står i loggen.
-    spillfeil=(s,kode)=>RIOT.test(s.exe)?logg(`${kode} in ${s.exe}, stopping without trying anything else`):brudd(kode,s.n);
+    spillfeil=(s,kode)=>RIOT.test(s.exe)?logg(`${kode} in a game from Riot, stopping without trying anything else`):brudd(kode,s.n);
 
   /* Verktøyet hentes én gang, fra en fast adresse, og brukes bare når innholdet er akkurat det som er prøvd. */
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
@@ -85,10 +85,10 @@ module.exports=d=>{
   const ffstart=(s,p,i,args,ferdig)=>{const D={p,i,t0:0,seg:[]},c=spawn(exe,['-hide_banner','-y','-v','info','-stats_period','5',...args,...biter(p,i)],{cwd:s.m,windowsHide:true,stdio:['pipe','ignore','pipe']});let hale='',fart='';D.c=c;D.start=Date.now();s.deler.push(D);c.stdin.on('error',()=>{});
     if(c.pid)s.hj?.si('vakt',c.pid);
     c.stderr.on('data',b=>{hale=(hale+b).slice(-6000);if(!D.t0){const m=/(?:^|[\r\n]|\])\s*(\d{16}\.\d{6})\s/.exec(hale);if(m){D.t0=Math.round(+m[1]/1e3);if(p==='bilde'&&!s.t0){s.t0=D.t0;s.klar()}skrivOkt(s);status()}}const f=[...hale.matchAll(/frame=\s*(\d+) fps=\s*([\d.]+)/g)].at(-1);if(f)fart=`${f[1]} bilder, ${f[2]}/s`});
-    D.slutt=new Promise(r=>{let en=false;const f=k=>{if(en)return;en=true;D.c=null;lesBiter(s,D);logg(`${p} ${i} ferdig etter ${Math.round((Date.now()-D.start)/1e3)} s, ${fart||'ingen bilder'}, kode ${typeof k==='number'?(k>>>0>9e8?'0x'+(k>>>0).toString(16):k):k}${s.stopper?'':' (unexpected) '+hale.trim().split(/[\r\n]+/).filter(l=>!/^frame=/.test(l)).slice(-8).join(' | ')}`);r();ferdig(k,D)};c.on('error',e=>f(e.message));c.on('close',f)});return D};
+    D.slutt=new Promise(r=>{let en=false;const f=k=>{if(en)return;en=true;D.c=null;lesBiter(s,D);logg(`${p} ${i} ferdig etter ${Math.round((Date.now()-D.start)/1e3)} s, ${fart||'ingen bilder'}, kode ${typeof k==='number'?(k>>>0>9e8?'0x'+(k>>>0).toString(16):k):k}${s.stopper?'':' (unexpected) '+hale.trim().split(/[\r\n]+/).filter(l=>!/^frame=/.test(l)).slice(-3).join(' | ').slice(-400)}`);r();ferdig(k,D)};c.on('error',e=>f(e.message));c.on('close',f)});return D};
   const hjelper=s=>{const c=d.hjelper?d.hjelper():spawn('powershell.exe',['-NoProfile','-NonInteractive','-InputFormat','None','-Command',"$ErrorActionPreference='Stop'; $r=New-Object IO.StreamReader ([Console]::OpenStandardInput()),([Text.Encoding]::UTF8); $k=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($r.ReadLine())); Add-Type -TypeDefinition $k; [Hjelper]::Kjor($r)"],{windowsHide:true});let buf='',feil='';
     const si=(...a)=>{try{c.stdin.write(a.join('\t')+'\n')}catch{}};c.stdin.on('error',()=>{});c.stdout.setEncoding('utf8');c.stdout.on('data',t=>{buf+=t;const L=buf.split('\n');buf=L.pop();for(const l of L)try{svar(s,l.trim().split('\t'))}catch(e){logg('reply: '+e.message)}});c.stderr.on('data',b=>feil=(feil+b).slice(-1500));
-    c.on('error',e=>logg('helper: '+e.message));c.on('close',k=>{s.hjDod=true;s.lydFerdig?.();if(!s.stopper){logg(`the helper stopped, code ${k} ${feil.replace(/\s+/g,' ')}`);spillfeil(s,'HJELPER');hvil(s);stopp('the helper stopped')}});if(!d.hjelper)si(Buffer.from(d.kode,'utf8').toString('base64'));return{si,c}};
+    c.on('error',e=>logg('helper: '+e.message));c.on('close',k=>{s.hjDod=true;s.lydFerdig?.();if(!s.stopper){logg(`the helper stopped, code ${k} ${feil.replace(/\s+/g,' ').slice(-400)}`);spillfeil(s,'HJELPER');hvil(s);stopp('the helper stopped')}});if(!d.hjelper)si(Buffer.from(d.kode,'utf8').toString('base64'));return{si,c}};
   function svar(s,a){
     if(a[0]==='vindu'){if(!s.stopper)startBilde(s,{hwnd:/^\d+$/.test(a[1])?a[1]:'0',pid:+a[2],b:+a[3],h:+a[4]})}
     else if(a[0]==='storrelse')nyStorr(s,+a[1],+a[2]);
@@ -101,7 +101,7 @@ module.exports=d=>{
   // Størrelsen på vinduet, og når den endret seg: [[tid, bredde, høyde]].
   const nyStorr=(s,b,h)=>{const L=s.storr||=[];if(b>0&&h>0&&L.length<200&&(L.at(-1)?.[1]!==b||L.at(-1)[2]!==h)){L.push([Date.now(),b,h]);skrivOkt(s)}};
   function startBilde(s,w){
-    s.hwnd=w.hwnd;nyStorr(s,w.b,w.h);    const i=s.deler.filter(x=>x.p==='bilde').length;logg(`recording ${s.exe}, window ${w.b}x${w.h}, part ${i}`);
+    s.hwnd=w.hwnd;nyStorr(s,w.b,w.h);    const i=s.deler.filter(x=>x.p==='bilde').length;logg(`recording, window ${w.b}x${w.h}, part ${i}`);
     ffstart(s,'bilde',i,[...kilde(w,s),...kodevalg(koder,kvalFor(s)[2])],(k,D)=>{
       if(s.stopper)return;s.brudd.push(Date.now()-D.start);skrivOkt(s);if(RIOT.test(s.exe)&&s.brudd.at(-1)<15e3){spillfeil(s,'OPPTAK');hvil(s);return stopp('the recording failed',s)}
       // Vinduet kan være byttet ut, som når et spill går fra oppstart til meny. Da begynner en ny del når spillet er foran igjen.
@@ -156,7 +156,7 @@ module.exports=d=>{
   const lydfil=(k,i)=>`lyd-${k}-${String(i).padStart(5,'0')}.wav`;
   const stopper=new Set;
   function stopp(hvorfor,s=S){
-    if(!s)return Promise.resolve();if(s.stopper)return s.stopper;logg(`stopping ${s.exe}: ${hvorfor}`);
+    if(!s)return Promise.resolve();if(s.stopper)return s.stopper;logg(`stopping: ${hvorfor}`);
     s.stopper=(async()=>{slutter++;clearInterval(s.klokke);if(S===s)S=null;d.taster();status();
       for(const D of s.deler)if(D.c){try{D.c.stdin.write('q\n')}catch{}}await Promise.race([Promise.all(s.deler.map(D=>D.slutt)),vent(8e3)]);for(const D of s.deler)D.c?.kill();
       if(!s.hjDod){const f=new Promise(r=>s.lydFerdig=r);s.hj.si('lydstopp');await Promise.race([f,vent(6e3)]);s.hj.si('ferdig');setTimeout(()=>s.hjDod||s.hj.c.kill(),3e3)}
@@ -209,7 +209,7 @@ module.exports=d=>{
     if(avslutter)return;if(feil&&await utenDisk(s.m))return savn(s.m);if(feil){await rest(s.m);brudd('LAGRE',feil)}else{s.borte=true;await borte(s.m);iBruk.delete(s.m);rester.delete(s.m);if(bruddet==='LAGRE'&&!rester.size)bruddet=''}await rydd()});
   /* Disken kan bli koblet fra mens noe tas opp. Bitene ligger der, så økten lages ferdig når disken er tilbake, uten at noen gjør noe. Ingenting slettes imens. */
   const savnet=new Set,utenDisk=async m=>!await finnes(m)&&!await finnes(path.dirname(path.dirname(m)));let leter=null;
-  const savn=m=>{savnet.add(m);brudd('BORTE','');leter||=setInterval(async()=>{for(const m of savnet)if(!avslutter&&await finnes(path.join(m,'okt.json'))&&savnet.delete(m)){iBruk.delete(m);if(bruddet==='BORTE'&&!savnet.size)bruddet='';logg('the disk is back');await gjenopprett().catch(e=>logg('disk: '+e.message));status()}if(!savnet.size){clearInterval(leter);leter=null}},d.letHver||15e3);leter.unref?.()};
+  const savn=m=>{savnet.add(m);brudd('BORTE','');leter||=setInterval(async()=>{for(const m of savnet)if(!avslutter&&await finnes(path.join(m,'okt.json'))&&savnet.delete(m)){iBruk.delete(m);if(bruddet==='BORTE'&&!savnet.size)bruddet='';if(sperr?.m===m&&sperr.til<Infinity)sperr=null;logg('the disk is back');await gjenopprett().catch(e=>logg('disk: '+e.message));status()}if(!savnet.size){clearInterval(leter);leter=null}},d.letHver||15e3);leter.unref?.()};
   const rest=async m=>{let b=0;try{for(const f of await P.readdir(m))b+=(await P.stat(path.join(m,f))).size}catch{}rester.set(m,b);iBruk.add(m)};
   // si: den som ba om jobben, får feilen selv og viser den. Køen går videre uansett.
   const ibygg=(f,si)=>{bygger++;status();const r=bygd.then(f),p=r.catch(e=>{si?logg('ERROR copy '+e.message):brudd('LAGRE',e.message)}).finally(()=>{bygger--;status()});bygd=p;return si?p.then(()=>r):p};
