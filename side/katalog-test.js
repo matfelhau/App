@@ -39,6 +39,12 @@ await p.e("handle('Fortnite',3);store.apps.fortnite={c:'Spill'};store.days[key(D
 // Nettstedene telles for seg selv
 const w=await p.e("JSON.stringify([who({n:'chrome',t:'Disney+'}),who({n:'chrome',t:'Grok'}),who({n:'chrome',t:'',d:'Google Chrome'})])");t('Disney+ og Grok i nettleseren får sin egen tid',w.startsWith('[["Disney+","Video"],["Grok","AI"],["Google Chrome"'),w);
 t('ord som kan bety noe annet, telles ikke av seg selv',await p.e("!ktNett.some(n=>['Kick','Cursor','Suno','Kimi','Mistral','Plex'].includes(n))"));
+// Spill som har vært på børsen en stund før du spiller dem første gang: handlene til de andre står
+const f=await apne(data('2027-01-15',{notert:Object.fromEntries(['Fortnite','VALORANT','Minecraft','Roblox','Dota 2','Terraria'].map(g=>[g,'2027-01-04'])),ldr:{t:'2026-12-20',p:1,m:'2027-01',r:T('2027-01-02')}}),nu);await f.clock.pauseAt(nu+5000);
+const hl=()=>f.e("JSON.stringify(ldrAlleSp(kurser()).map(o=>[o.id,o.N]))"),l0=await hl();
+await f.e("(()=>{const nå=Date.now(),d=store.days[key(nå)];for(const g of ['Fortnite','VALORANT','Minecraft','Roblox','Dota 2','Terraria']){store.apps[g]={c:'Spill'};d.a[g]=10;store.sess.push({n:g,s:nå-6e5,e:nå-1e3,m:10})}cur=null;return 1})()");
+const l1=await hl();t('spilles et nytt spill første gang, står alle handlene på Leaderboard',JSON.parse(l0).some(o=>o[1].length>5)&&l0===l1,JSON.parse(l0).map(o=>o[1].length).join());
+await f.clock.pauseAt(T('2027-01-18','20:00'));const l2=JSON.parse(await hl());t('dagen etter kan de kjøpe det',l2.some(o=>o[1].some(x=>['Fortnite','VALORANT','Minecraft','Roblox','Dota 2','Terraria'].includes(x[1]))));
 // Uten spill, og smalt
 const q=await apne({v:1,imported:true,hide:[],off:false,links:[],apps:{},days:{},sess:[]},nu,420);await q.e('ktSjekk();draw();1');await q.clock.runFor(300);t('en ny PC har også et marked',await q.locator('.gmsi .gmsr').count()>=5||await q.e('Object.keys(store.notert||{}).length')>70);t('ingenting stikker ut på 420',await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 // Halvbrede vinduer: ingen fane kuttes, og ingenting ligger bak kjøpsknappen
