@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:38:27Z",
+ "updated": "2026-12-29T11:47:13Z",
  "teams": [
   {
    "id": "development",
@@ -123,11 +123,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.154.0",
-   "updated": "2026-12-29T11:29:11Z",
+   "status": "idle",
+   "doing": "Approved 0.154.0",
+   "updated": "2026-12-29T11:47:12Z",
    "version": "0.154.0",
    "log": [
+    [
+     "working",
+     "Testing 0.154.0",
+     "2026-12-29T11:29:11Z"
+    ],
     [
      "idle",
      "Approved 0.153.0",
@@ -172,11 +177,6 @@
      "waiting",
      "Answers on the new Ideas page are not sent yet, waiting for the fix",
      "2026-12-29T05:44:56Z"
-    ],
-    [
-     "working",
-     "Testing the new Ideas page and its first connection on Windows",
-     "2026-12-29T05:31:20Z"
     ]
    ]
   },
