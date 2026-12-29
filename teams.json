@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T16:50:59Z",
+ "updated": "2026-12-29T16:51:37Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Building the new menu on Home, Shortcuts, the bottom bar and nine milestones",
-   "updated": "2026-12-29T15:51:17Z",
-   "next": "Settings with a list on the left",
+   "doing": "Testing the new Home menu, Shortcuts, bottom bar and Settings",
+   "updated": "2026-12-29T16:51:33Z",
    "log": [
+    [
+     "working",
+     "Building the new menu on Home, Shortcuts, the bottom bar and nine milestones",
+     "2026-12-29T15:51:17Z"
+    ],
     [
      "working",
      "Bygger den nye menyen på Home, Shortcuts, bunnlinjen og ni milepæler",
@@ -113,11 +117,6 @@
      "waiting",
      "The list of everything in Settings is ready for new sketches",
      "2026-12-29T08:51:08Z"
-    ],
-    [
-     "waiting",
-     "Listen over alle innstillingene er sendt til skissene. Compare, Achievements og bunnlinjen tas etter kl. 12.",
-     "2026-12-29T08:34:52Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -125,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.162.0",
-   "updated": "2026-12-29T16:50:59Z",
-   "version": "0.162.0",
+   "status": "working",
+   "doing": "Testing 0.163.0",
+   "updated": "2026-12-29T16:51:33Z",
+   "version": "0.163.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.162.0",
+     "2026-12-29T16:50:59Z"
+    ],
     [
      "working",
      "Testing 0.162.0 on Windows",
@@ -174,11 +178,6 @@
      "working",
      "Testing faster switching between pages",
      "2026-12-29T14:51:19Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next version to be put together",
-     "2026-12-29T14:43:28Z"
     ]
    ]
   },
@@ -186,9 +185,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Ready to review the new pages when they are built",
-   "updated": "2026-12-29T15:34:10Z",
+   "doing": "Looked over the finished pages, waiting for new pictures",
+   "updated": "2026-12-29T16:51:33Z",
    "log": [
+    [
+     "waiting",
+     "Ready to review the new pages when they are built",
+     "2026-12-29T15:34:10Z"
+    ],
     [
      "working",
      "Handing the chosen designs to the teams that build them",
@@ -233,11 +237,6 @@
      "idle",
      "Session page chosen and handed over to be built",
      "2026-12-29T01:17:05Z"
-    ],
-    [
-     "waiting",
-     "New Ideas page is being tested, session page sketches await an answer",
-     "2026-12-29T00:19:01Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -365,9 +364,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Testing the new Game Market page and loans",
-   "updated": "2026-12-29T15:51:17Z",
+   "doing": "Fixing small errors in the new Game Market, with loans and new shares",
+   "updated": "2026-12-29T16:51:33Z",
    "log": [
+    [
+     "working",
+     "Testing the new Game Market page and loans",
+     "2026-12-29T15:51:17Z"
+    ],
     [
      "waiting",
      "Casino is dropped, waiting to hear about loans and the Twitch sign-up",
@@ -412,11 +416,6 @@
      "idle",
      "For you on the AI page is ready for testing",
      "2026-12-28T21:15:15Z"
-    ],
-    [
-     "working",
-     "Building the For you view on the AI page",
-     "2026-12-28T20:56:30Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -484,10 +483,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Fixing monthly cards on Spending and icons that load late on Characters",
-   "updated": "2026-12-29T15:51:17Z",
-   "next": "Clips page under PC",
+   "doing": "Testing the Clips page and the page that checks what was read",
+   "updated": "2026-12-29T16:51:33Z",
    "log": [
+    [
+     "working",
+     "Fixing monthly cards on Spending and icons that load late on Characters",
+     "2026-12-29T15:51:17Z"
+    ],
     [
      "waiting",
      "Genshin characters and recording per game are out in 0.156.0",
@@ -532,11 +535,6 @@
      "working",
      "Testing on Windows that recordings tick off Genshin dailies",
      "2026-12-29T00:19:07Z"
-    ],
-    [
-     "working",
-     "Testing on Windows that dailies in Genshin are read from recordings",
-     "2026-12-28T23:51:40Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -545,9 +543,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Building the new Cards and Frames pages",
-   "updated": "2026-12-29T15:44:51Z",
+   "doing": "Running the last tests on the new Cards and Frames pages",
+   "updated": "2026-12-29T16:51:33Z",
+   "next": "Search in all AI chats",
    "log": [
+    [
+     "working",
+     "Building the new Cards and Frames pages",
+     "2026-12-29T15:44:51Z"
+    ],
     [
      "waiting",
      "The tidier Torn bell is built and waiting for Test",
@@ -592,11 +596,6 @@
      "working",
      "Adding a call button to the top bar",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "waiting",
-     "Tidier tables in AI answers and a calmer Now page, ready for testing",
-     "2026-12-29T01:38:52Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -724,10 +723,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Building small messages as cards with a picture",
-   "updated": "2026-12-29T15:51:17Z",
-   "next": "News as one button on Overview",
+   "doing": "Testing the small messages and the News button together with everything else",
+   "updated": "2026-12-29T16:51:33Z",
    "log": [
+    [
+     "working",
+     "Building small messages as cards with a picture",
+     "2026-12-29T15:51:17Z"
+    ],
     [
      "idle",
      "Settings no longer jumps, out in 0.156.0",
@@ -772,11 +775,6 @@
      "working",
      "Running every test on the calmer page for one AI session",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "working",
-     "Testing the calmer page for one AI session",
-     "2026-12-29T01:24:05Z"
     ]
    ]
   }
