@@ -2,7 +2,6 @@
 // Prosjektet er navnet på mappen, som MAYA alt leser.
 const PCFANER={pcover:'Overview',pckal:'Calendar',pcdogn:'Through the day',kapplop:'Long term'};
 let pcFane='pcover',aiValgt='',aiAlle=false;
-const aiPer=()=>{const t=plabI();return/^(This|Last) /.test(t)?t[0].toLowerCase()+t.slice(1):t};
 const pcFaner=()=>`<div class="fnr pcfn" role="group" aria-label="PC time">${[['pcover','layout-grid'],['pckal','calendar'],['pcdogn','clock'],['kapplop','trending-up']].map(([k,i])=>`<button data-do="pcfane" data-id="${k}" aria-pressed="${pcFane===k}">${ic(i)}${PCFANER[k]}</button>`).join('')}</div>`;
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')pcFane='pcover';if(!/^#ai(\/|$)/.test(location.hash)){aiValgt='';aiAlle=false;aiFane='ainaa'}});
 // De to du bruker mest. Claude og ChatGPT er med til andre har mer tid.

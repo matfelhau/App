@@ -22,7 +22,7 @@ function glGrupper(){
   return M;
 }
 // Radene og kortene som kan bytte plass: [hvor, nøkkelen].
-const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .ur[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn']];
+const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .ur[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger']];
 function glRader(){
   return glKart(GLRAD.flatMap(([s,d])=>glAlle('#view '+s).map(e=>{const r=e.getBoundingClientRect();return[s+e.dataset[d],{x:r.left,y:r.top,syn:glSynlig(r)}]})));
 }
@@ -182,7 +182,7 @@ const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.d
 // Menyen, valgene på Compare og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
 // glNed settes når du går til en ny adresse. Er det den samme siden, ruller den til slutt, så radene ikke ser ut til å ha flyttet seg.
 let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;scrollTo(0,0);$('main').scrollTo(0,0)};
-function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if(glNed&&glHer()!==glVar.h)glOpp();undSyn();cmSynlig()}}
+function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if(glNed&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
   if(glRolig()){const r=glTegn(tegn);glVar={h:glHer(),b:bpan};return r}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=k.parentElement?.querySelector('[data-do]')?.dataset.do||''}catch{F=null}
@@ -199,8 +199,8 @@ let glVp=false;new MutationObserver(M=>{
   const v=$('vp'),sto=glVp;glVp=!v.hidden;if(glVp===sto||glRolig())return;if(glVp)return void glInn(v);
   const k=v.cloneNode();k.hidden=false;for(const m of M)for(const e of m.removedNodes)k.append(e.cloneNode(true));glUt(k,v.parentElement);
 }).observe($('vp'),{childList:true,attributes:true,attributeFilter:['hidden']});
-// Beskjeden nederst glir opp, og en kopi av den glir ned igjen.
-let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}];if(glMsg)return void glSpill(m,K,{duration:200});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:180})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
+// Beskjeden nederst glir inn fra høyre, og en kopi av den glir ut igjen.
+let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],easing='cubic-bezier(.32,.72,0,1)';if(glMsg)return void glSpill(m,K,{duration:340,easing});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:240})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
 // Bjella nikker én gang når det kommer noe nytt.
 new MutationObserver(()=>{const n=$('bja').hidden?0:parseInt($('bja').textContent)||0,f=glBja;glBja=n;if(n<=f||glRolig())return;glSpill($('bj').querySelector('svg'),[0,13,-10,6,-3,0].map(v=>({rotate:v+'deg'})),{duration:480,easing:'ease-out'});if(!f)glSpill($('bja'),[{scale:0},{scale:1}])}).observe($('bja'),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 // Coveret nederst når sangen bytter: det gamle toner ut oppå det nye.

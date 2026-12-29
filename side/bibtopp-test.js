@@ -1,5 +1,5 @@
 // Library: ingen uke øverst, spillet som er i gang dobbelt så bredt, og hyllene med ett stort bilde. Kjør etter build.py: node side/bibtopp-test.js [mappe for bilder]
-const fs=require('fs'),P=fs.readFileSync(__dirname+'/bibpanel-test.js','utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
+const fs=require('fs'),P=fs.readFileSync(__dirname+'/bibpanel-test.js','utf8').replace(/\r\n/g,'\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
 const NY=`
 const rute=(p,s)=>p.evaluate(s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r&&{x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}},s),vent2=async p=>{await p.vent();await p.vent()};
 // Uka i bilder er tatt bort (Mathias 28.12.2026). Library begynner med spillene, men et eget valg for toppen står.

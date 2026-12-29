@@ -103,7 +103,7 @@ const MCVEI={walk:'On foot',sprint:'On foot',crouch:'On foot',aviate:'Elytra',sw
 const MCTALL={b:['Blocks mined','pickaxe','bl',v=>nf(v),['block','blocks']],m:['Mobs beaten','swords','gr',v=>nf(v),['mob beaten','mobs beaten']],r:['Travelled','footprints','or',mcKm,['travelled','travelled']],d:['Deaths','skull','li',v=>nf(v),['death','deaths']]};
 const mcSlaa=(W,k,navn=mcNavn)=>{const M=new Map;for(const w of W)for(const[n,v]of w.g[k]){const s=navn(n);M.set(s,(M.get(s)||0)+v)}return[...M].sort((a,b)=>b[1]-a[1])};
 const mcDag=t=>{const d=sbDag(t);return d[0].toUpperCase()+d.slice(1)};
-function mcSiste(){const R=mcRaderne(),s=store.sess.findLast(x=>x.n==='Minecraft'&&R.some(r=>r[0]>=x.s&&r[0]<=x.e+GAP));return s?R.filter(r=>r[0]>=s.s&&r[0]<=s.e+GAP):[]}
+function mcSiste(){const R=mcRaderne(),s=store.sess.findLast(x=>x.s<=Date.now()&&x.n==='Minecraft'&&R.some(r=>r[0]>=x.s&&r[0]<=x.e+GAP));return s?R.filter(r=>r[0]>=s.s&&r[0]<=s.e+GAP):[]}
 const mcListe=(R,n,f=nf,farge='')=>`<div class="mcl"${farge?` style="--pf:var(--${farge})"`:''}>${R.slice(0,n).map(([navn,v])=>`<div><div><span class="el">${esc(navn)}</span><b>${f(v)}</b></div>${bar(v/Math.max(1,...R.map(r=>r[1]))*100)}</div>`).join('')}</div>`;
 const mcAlt=(id,n,A)=>A.length>n?`<button class="bt" data-do="mcalle" data-id="${id}">See all</button>`:'';
 // De samme advancements kan være tatt i flere verdener. Hver telles én gang, med dagen du fikk den først.
@@ -111,7 +111,7 @@ function mcAdv(W){const M=new Map;for(const w of W)for(const[id,t]of w.adv){cons
 function mcDoed(W){const A=mcSlaa(W,'d'),alt=add(W.map(w=>w.tall.d)),rest=alt-add(A.map(a=>a[1]));return{A,rest:rest>0?rest:0,alt}}
 const mcAdvRad=o=>`<div><i class="pri">${ic('trophy')}</i><div><b class="el">${esc(mcNavn(o.id))}</b><span class="m el">${esc(o.w)}</span></div><span class="m">${o.t?mcDag(o.t):'Date unknown'}</span></div>`;
 // Økter som ble lest, uten at noen verden hadde endret seg. Har du også Minecraft fra Xbox, vet vi ikke hvilke det er, og da vises ingenting.
-function mcServere(){if(!MC?.t0||mcVerden||!/^javaw?$/.test(exe(mcMitt()))||mcMitt().k?.some(k=>k.b==='Xbox')||mcVerdenene().some(w=>w.feil==='apen'))return[];const R=store.mcokt||[];return store.sess.filter(s=>s.n==='Minecraft'&&s.m>=1&&s.s>=MC.t0&&(MC.les||[]).includes(s.s)&&!R.some(r=>r[0]>=s.s&&r[0]<=s.e+GAP))}
+function mcServere(){if(!MC?.t0||mcVerden||!/^javaw?$/.test(exe(mcMitt()))||mcMitt().k?.some(k=>k.b==='Xbox')||mcVerdenene().some(w=>w.feil==='apen'))return[];const R=store.mcokt||[];return store.sess.filter(s=>s.n==='Minecraft'&&s.m>=1&&s.s<=Date.now()&&s.s>=MC.t0&&(MC.les||[]).includes(s.s)&&!R.some(r=>r[0]>=s.s&&r[0]<=s.e+GAP))}
 function mcKurve(x){
   const R=mcRaderne(),[navn,,,,ord]=MCTALL[mcGraf],vis=mcGraf==='r'?v=>mcKm(v*1e5):v=>nf(v),start=mandag(MC.t0),U=[];for(let u=start;u<=mandag(Date.now());u=pluss(u,7))U.push(u);const D=U.map(u=>add(R.filter(r=>mandag(r[0])===u).map(r=>r[3][mcGraf]||0))/(mcGraf==='r'?1e5:1)).slice(-26),V=U.slice(-26);
   const topp=`<div class="ss" role="group" aria-label="What the graph shows">${[['b','Blocks'],['m','Mobs'],['r','Distance'],['d','Deaths']].map(([k,n])=>`<button data-do="mcgraf" data-id="${k}" aria-pressed="${mcGraf===k}">${n}</button>`).join('')}</div>`;

@@ -18,10 +18,10 @@ const aiFarge=w=>AIPAL[(aiFarger().get(w)??0)%AIPAL.length],aiMerke=w=>`<i class
 // Med 'stille' leses bare det som er nytt i loggene, så siden er klar når du åpner den.
 // Svarer ikke core.js innen AIVENT, sier siden det og prøver igjen, i stedet for å vente for alltid. Med «mer» er ikke alle loggene lest ennå, og resten hentes med en gang.
 const AIVENT=3e4;
-// Bare et ferdig oppslag på akkurat den økta (aiSlaatt) kan si at den er borte. Velger du en annen imens, slås den opp med en gang.
+// Bare et ferdig oppslag på akkurat den økta (aiSlaatt) kan si at den er borte, og bare så lenge listen er fra det oppslaget. Velger du en annen imens, slås den opp med en gang.
 async function aiHent(meny){
   const stille=meny==='stille';if(aiHenter&&!(aiHenter.stille&&!stille)&&!(!stille&&aiHer()&&aiHenter.id!==aiHer())||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!(aiFane==='aiide'&&ideJobbSpor())&&!aiHer())||!stille&&document.hidden||playing())return;const id=stille?'stille':aiHer(),merke=aiHenter={stille,id};aiSpurt=Date.now();
-  try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(aiHenter!==merke||o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;const ny=!stille&&id&&!o.mer&&aiSlaatt!==id;if(ny)aiSlaatt=id;if(ny||JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
+  try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(aiHenter!==merke||o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;const ny=!stille&&id&&!o.mer&&aiSlaatt!==id;aiSlaatt=!stille&&id&&!o.mer?id:'';if(ny||JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
   catch{if(aiHenter!==merke)return;if((!stille||page==='ai')&&!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{if(aiHenter===merke)aiHenter=false}
 }
 setInterval(aiHent,6e3);
@@ -31,7 +31,7 @@ setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. Uten sikker status sier vi aldri at den venter.
 // lagt = satt på pause, selv = en fast jobb i økta var det siste som skjedde, lest = du har sett svaret, og det spør ikke om noe (aipause.js).
 function aiKol(r,utenPause=false){
-  const k=aiKol0(r);if(utenPause!==true&&k!=='jobb'&&aiVekk(r))return'lest';if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
+  const k=aiKol0(r);if(r.pro&&(k==='tur'||k==='stopp'))return'lest';if(utenPause!==true&&k!=='jobb'&&aiVekk(r))return'lest';if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
   if(r.selv)return r.svart&&ayNylig({e:r.svart})&&!aiLest(r)?'tur':ayJobbTil(r)||ayJobber.feil.includes(r.id[0])?'selv':'lest';return k==='tur'&&(aiLest(r)||!ayNylig({e:r.svart||(r.ferdig&&r.svart===0?0:r.e)}))?'lest':k;
 }
 function aiKol0(r){

@@ -37,12 +37,12 @@ function sgDagTitt(id){
 const prMnd=new Map;
 function prMaaneder(x,A,rad){
   const M=new Map,n=sideFor(x);for(const o of A){const k=o.t?key(o.t).slice(0,7):'';M.has(k)||M.set(k,[]);M.get(k).push(o)}
-  return[...M].map(([k,L],i)=>{const op=prMnd.get(k)??i<2;let m=0;if(k)for(const d in store.days)if(d.startsWith(k)&&has(store.days[d].a,n))m+=store.days[d].a[n];
+  return[...M].map(([k,L],i)=>{const op=prMnd.get(k)??i<2;let m=0;if(k)for(const d of maalteDager())if(d.startsWith(k)&&has(store.days[d].a,n))m+=store.days[d].a[n];
     return`<div class="prmd"><button data-do="prmnd" data-id="${k}" aria-expanded="${op}"><b>${k?sgMndTittel(k):'Date unknown'}</b><span>${fl(L.length,'achievement')}${m>=1?`, ${tt(m)} played`:''}</span>${ic('chevron-down')}</button>${op?`<div class="prl">${L.map(rad).join('')}</div>`:''}</div>`}).join('');
 }
 // Kvelden den kom, med øyeblikket merket. Fra før MAYA er det ingen økt, og da kommer det ingen boks.
 function prTitt(id){
-  const x=medNavn(sideNavn),g=PR?.[prId(x)],o=prHar(g)&&prFaatt(g).find(q=>q.id===id);if(!o?.t)return'';const s=store.sess.findLast(s=>s.n===sideFor(x)&&o.t>=s.s-6e4&&o.t<=s.e+6e4);if(!s)return'';
+  const x=medNavn(sideNavn),g=PR?.[prId(x)],o=prHar(g)&&prFaatt(g).find(q=>q.id===id);if(!o?.t)return'';const s=store.sess.findLast(s=>s.s<=Date.now()&&s.n===sideFor(x)&&o.t>=s.s-6e4&&o.t<=s.e+6e4);if(!s)return'';
   const t=Math.max(s.s,Math.min(s.e,o.t)),p=(t-s.s)/Math.max(1,s.e-s.s)*100;
   return boksTopp(prIkon(o),esc(o.n),klok(o.t),`${dur((t-s.s)/6e4)} into a session of ${dur((s.e-s.s)/6e4)}`)+`<div class="spstr prds" style="--q:${spillfarge(s.n)}"><i class="na" style="left:0;width:100%"></i><u style="left:${p.toFixed(1)}%">${prIkon(o)}</u></div><div class="sgdk"><span>${klok(s.s)}</span><span>${pagar(s)?'now':klokE(s)}</span></div>`;
 }
@@ -54,6 +54,6 @@ let sgRull=0,sgHopp=false;for(const t of['wheel','touchmove','pointerdown','keyd
 document.addEventListener('scroll',e=>{if(sgRull||sgHopp||!document.querySelector('.sgomr'))return;sgRull=requestAnimationFrame(()=>{sgRull=0;const D=[...document.querySelectorAll('[data-sgmnd]')],topp=document.body.classList.contains('own')?$('main').getBoundingClientRect().top:0,d=D.findLast(d=>d.getBoundingClientRect().top<=topp+90)||D[0];if(!d||d.dataset.sgmnd===sgMndN)return;sgMndN=d.dataset.sgmnd;for(const b of document.querySelectorAll('[data-do=sgmndhopp]'))b.dataset.id===sgMndN?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')})},true);
 const SGODO={sgmndv:v=>{sgMndV=v;osHusk('sgmnd',v||'soyler');draw()},prmnd:k=>{const b=document.querySelector(`[data-do=prmnd][data-id="${k}"]`);prMnd.set(k,b?.getAttribute('aria-expanded')!=='true');draw();document.querySelector(`[data-do=prmnd][data-id="${k}"]`)?.focus({preventScroll:true})},
   // Er måneden ikke tegnet ennå, tegnes nok økter til at den er med.
-  sgmndhopp:k=>{sgMndN=k;sgHopp=true;const n=sideFor(medNavn(sideNavn)),S=sgUtvalgt(store.sess.filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e));while(!sgSynlige(S).some(o=>key(o.s).startsWith(k))&&SGOKT*(sgAlleOkter+1)<S.length)sgAlleOkter++;draw();document.querySelector(`[data-sgmnd="${k}"]`)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+  sgmndhopp:k=>{sgMndN=k;sgHopp=true;const n=sideFor(medNavn(sideNavn)),S=sgUtvalgt(maalteOkter().filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e));while(!sgSynlige(S).some(o=>key(o.s).startsWith(k))&&SGOKT*(sgAlleOkter+1)<S.length)sgAlleOkter++;draw();document.querySelector(`[data-sgmnd="${k}"]`)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
 // Går du med Tab til en fane som ligger bak knappen til høyre, rulles raden så hele fanen vises.
 document.addEventListener('focusin',e=>{const r=e.target.closest?.('.sgfa'),k=r?.querySelector('.sgmk,.sgmv');if(!k||k.contains(e.target))return;const d=e.target.getBoundingClientRect().right+12-k.getBoundingClientRect().left;if(d>0)r.scrollLeft+=d});

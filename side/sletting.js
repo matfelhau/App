@@ -2,11 +2,11 @@
    side/kveldsvakt-test.js feiler når et felt i koden verken står her eller i listen over det som skal slettes, så ingen glemmer å velge. */
 const SLETTIKKE=[
   // Utseendet, sidene og menyene
-  /^(theme|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|topptall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aivis|brikke)$/,
+  /^(theme|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|topptall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|kortsort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aivis|brikke)$/,
   // Hvordan MAYA måler, varsler og lagrer
   /^(off|avT|avSagt|away|borte|typer|tfarge|grp|nettsted|varsel|varselav|strom|tast|tastspill|gjem|opptak|musikk|spklar|lyttav|lstetter|moslutt|npregler|sakrep|idepanel|ringmaya|ringav|skyteam|aistille|steamnei|prnei|naaNei|diskkopi|diskkopiT|diskforr|diskmer|kopidisk|slettdisk|valg|vanlige)$/,
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
-  /^(links|hyller|egne|festet|skjulte|butikk|butikkerAv|medspill|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
+  /^(links|hyller|egne|festet|skjulte|butikk|butikkerAv|medspill|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|onsker|evdato|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
   // Hvor langt MAYA er kommet med noe som ellers ville hentet det gamle på nytt, og regelen for prisene i Game Market
   /^(aiforav|ailogg2|ailogg3|ailogg4|ailogg5|ailogg6|ailogg7|ailoggT|hvile|nykurs|mynt|imported|oktfra)$/];
 // Ligger i vinduet og ikke i filen, men forteller hva du har spilt og når: spillene som er sett her, og det du har lukket.
@@ -21,7 +21,7 @@ function tomStore(s,nå=Date.now()){
   const ny={};for(const k in s)if(beholdes(k)&&s[k]!==undefined)ny[k]=s[k];
   if(Array.isArray(ny.topptall))ny.topptall=ny.topptall.filter(x=>!String(x).startsWith('g:'));if(ny.valg)ny.valg=Object.fromEntries(Object.entries(ny.valg).filter(([k])=>!SLETTVALG.has(k)));if(ny.mynt)ny.mynt={...ny.mynt,u:{},ug:undefined};if(ny.nykurs){ny.nykurs={...ny.nykurs};delete ny.nykurs.n}if(ny.avT)ny.avT=nå;
   const bild=bareSkjult(s.bild);if(bild)ny.bild=bild;
-  return{...ny,days:{},sess:[],apps:{},market:[],league:null,fantasy:null,pass:[],jakt:null,merker:{},ikkespor:[],serier:{},mnd:{},mester:{},mesterSett:[],foer:{},fullfort:[],imported:true,tilbake:nå,fra:nå};
+  return{...ny,days:{},sess:[],apps:{},market:[],league:null,fantasy:null,pass:[],jakt:null,jaktmer:undefined,merker:{},ikkespor:[],serier:{},mnd:{},mester:{},mesterSett:[],foer:{},fullfort:[],imported:true,tilbake:nå,fra:nå};
 }
 // Siste spørsmål før alt går. Den røde knappen virker først når du har haket av, og kopier utenfor PC-en slettes bare når du slår det på.
 function slettAltSkjema(){

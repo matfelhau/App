@@ -74,7 +74,7 @@ function renskLytt(s){
 let LYKAN=new WeakMap;
 function lyKan(S,i){let K=LYKAN.get(S);if(!K||K.n>S.length)LYKAN.set(S,K={n:0,M:new Map,I:[]});for(;K.n<S.length;K.n++){const v=likN(S[K.n]?.[0])+'\n'+sjNokkel(S[K.n]?.[1]);if(!K.M.has(v))K.M.set(v,K.n);K.I.push(K.M.get(v))}return K.I[i]??i}
 // Avspillingene en dag: {i: nummeret på sangen, s: start og e: slutt i sekunder siden 1970, m: sekunder hørt}.
-const lyDag=k=>{const L=store.days[k]?.ly,t0=+from(k)/1e3,R=[];for(let i=0;L&&i+2<L.length;i+=3)if(store.lytt?.[L[i]])R.push({i:lyKan(store.lytt,L[i]),opprinnelig:L[i],s:t0+L[i+1],e:t0+L[i+1]+L[i+2],m:L[i+2]});return R};
+const lyDag=(k,til=Date.now()/1e3)=>{const L=store.days[k]?.ly,t0=+from(k)/1e3,R=[];for(let i=0;L&&i+2<L.length;i+=3)if(t0+L[i+1]<=til&&store.lytt?.[L[i]])R.push({i:lyKan(store.lytt,L[i]),opprinnelig:L[i],s:t0+L[i+1],e:t0+L[i+1]+L[i+2],m:L[i+2]});return R};
 /* ---------- Av og på ---------- */
 function lyBryter(paa){
   if(venterPåFil())return draw();if(paa)delete store.lyttav;else store.lyttav=true;dekValg();lySist=null;save();moSkriv();draw();

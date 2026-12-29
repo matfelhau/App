@@ -45,7 +45,7 @@ async()=>{ // AI teller også mens spillet er åpent. Bare treff på minst 20 se
   const k=dag(1),x=S('Alfa',k,'18:00',2),d=lag([x],{apps:sp('Alfa','Spotify','Claude'),lytt:[['First','A'],['Second','A'],['Short','A']]}),s=18*3600;
   Object.assign(d.days[k],{ai:['c1'],ak:{c1:['c','Test',x.s,x.e]},akt:{c1:[s,s+120]},ly:[0,s-1,20,1,s+19,20,2,s+39,19]});
   const p=await apne(d,'oversikt',1280,1);await p.gå('ai');await trykk(p,'[data-do=aifane][data-id=aitid]');await vent(p);
-  const t=await p.t('.maf');ok('bare én av to sanger har minst 20 sekunder både med spill og med kode',/1 of 2 songs also in your games/.test(t)&&/FirstSecond/.test(t)&&!t.includes('Short'),t);await p.context().close()
+  const o=await p.t('.maf');await trykk(p,'[data-do=mavis][data-id="1"]');const t=await p.t('.maf');ok('bare én av to sanger har minst 20 sekunder både med spill og med kode',/1 of 2 songs also in your games/.test(t)&&/First1 timeSecond1 time/.test(o)&&!o.includes('Short'),o+t);await p.context().close()
 },
 async()=>{ // Et år med musikk
   const p=await apne(full(400),'musikk',1280,1);let t=await hv(p);ok('de fire tallene',/Listened(?:[+−]\\d+%)?\\d+ h.*Songs played(?:[+−]?\\d+%)?[\\d,]+.*different songs.*Artists\\d.*Top genre/.test(t),t.slice(0,400));ok('prosenten mot like mange dager i november',await p.locator('.kp .d').count()===2);

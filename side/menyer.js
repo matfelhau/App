@@ -1,6 +1,6 @@
 /* De fire menyene (List, Tiles, Icons og On top), boksen som kommer når du peker på et ikon, og menyen i et smalt vindu. Settes inn foran start.js av build.py. */
 const MFORMER={liste:['Two columns','Five parts, and their pages next to them'],fliser:['Tiles','Bigger, with colours'],ikoner:['Icons','More room, point to look in'],topp:['On top','No menu on the left']};
-const FFARGE={oversikt:'#3478f6',spill:'light-dark(#2fae66,#63d394)','pc-tid':'#e8912d',ytelse:'light-dark(#3478f6,#6b9dff)',musikk:'light-dark(#00a888,#33c7ab)',ai:'light-dark(#6a4ce2,#a996f5)',okter:'light-dark(#8059e0,#a98bf5)',spending:'light-dark(#3478f6,#6b9dff)',gacha:'light-dark(#d6a017,#e6b93a)',samlekort:'#d9549b',snarveier:'light-dark(#d6a017,#e6b93a)',challenges:'#e8722d'};
+const FFARGE={oversikt:'#3478f6',spill:'light-dark(#2fae66,#63d394)','pc-tid':'#e8912d',ytelse:'light-dark(#3478f6,#6b9dff)',musikk:'light-dark(#00a888,#33c7ab)',ai:'light-dark(#6a4ce2,#a996f5)',okter:'light-dark(#8059e0,#a98bf5)',spending:'light-dark(#3478f6,#6b9dff)',wishlist:'#d9549b',events:'#3478f6',gacha:'light-dark(#d6a017,#e6b93a)',samlekort:'#d9549b',snarveier:'light-dark(#d6a017,#e6b93a)',challenges:'#e8722d'};
 // Blir vinduet smalt, byttes formen av seg selv. Valget ditt blir stående, og kommer tilbake når det er plass.
 const mittValg=()=>typeof store.meny==='string'&&has(MFORMER,store.meny)?store.meny:'liste',menyForm=()=>innerWidth<600?'mob':innerWidth<1000&&mittValg()!=='liste'?'ikoner':mittValg();
 let mobApen=false;
@@ -18,10 +18,9 @@ function mpopInn(p,n){
   if(p==='challenges')return topp+`<div class="mpl">${utfRekke().map(k=>rad(k,UTFNAVN[k],UFIKON[k],'slgaa')).join('')}</div>`;
   if(p==='oversikt')return topp+`<div class="mpl">${rad('next','Next','circle-check','slgaa')}${rad('uka','Your week','calendar','slgaa')}${rad('utenom','What stands out','sparkles','slgaa')}</div>`;
   if(p==='samlekort')return topp+`<div class="mpl">${rad('progkort','Programs','monitor','slgaa')}${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}${rad('veien','Road','route','slgaa')}${rad('albumet','Album','book-open','slgaa')}${rad('snart','Coming up','calendar-days','slgaa')}</div>`;
-  if(p==='snarveier'){const N=[...new Set(store.links.map(l=>l.g).filter(Boolean))];return topp+N.slice(0,5).map(g=>`<h6>${esc(vis(g))}</h6>${menyGruppe(g)}`).join('')}
+  if(p==='snarveier'){const F=festede().slice(0,8);return topp+(F.length?`<div class="hjpn">${F.map(l=>`<button data-do="open" data-id="${l.id}" title="${esc(l.n)}" aria-label="${esc(l.n)}">${lenkeIko(l)}</button>`).join('')}</div>`:'')}
   return topp;
 }
-const menyGruppe=g=>`<div class="qik">${store.links.filter(l=>l.g===g).slice(0,12).map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}" title="${esc(l.n)}">${lenkeIko(l)}<span class="skjul">${esc(l.n)}</span></button>`).join('')}</div>`;
 function mpopVis(a){
   const p=a.dataset.nk,P=PAGES.find(x=>x[0]===p);if(!P||!a.isConnected)return;mpopBort();const m=document.createElement('div'),h=mpopInn(p,P[1]);m.id='mpop';m.setAttribute('role','group');m.setAttribute('aria-label',P[1]);m.innerHTML=h;m.classList.toggle('enkel',!/<(button|a) /.test(h));document.body.append(m);mpFor=p;settBilder();
   const r=a.getBoundingClientRect(),t=menyForm()==='topp';m.style.left=Math.max(8,Math.min(t?r.left:r.right+8,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(t?r.bottom+4:r.top,innerHeight-m.offsetHeight-8))+'px';
@@ -47,7 +46,7 @@ const MTEGN={liste:'<g fill="var(--a)">'+[0,1,2,3,4].map(i=>`<rect x="8" y="${10
   ikoner:'<g fill="var(--a)">'+[0,1,2,3,4,5].map(i=>`<rect x="9" y="${12+i*15}" width="13" height="8" rx="2"/>`).join('')+'</g><rect x="30" y="8" width="162" height="100" rx="2" fill="var(--b)"/>',
   topp:'<g fill="var(--a)">'+[0,1,2,3,4,5].map(i=>`<rect x="${9+i*31}" y="9" width="24" height="6" rx="2"/>`).join('')+'</g><rect x="8" y="23" width="184" height="85" rx="2" fill="var(--b)"/>'};
 const menyVelger=()=>`<div class="mfv" role="group" aria-label="Menu">${Object.entries(MFORMER).map(([k,[n,d]])=>`<button data-do="menyform" data-id="${k}" aria-pressed="${mittValg()===k}"><svg class="mft" viewBox="0 0 200 108" style="--a:color-mix(in srgb,var(--acc) 34%,var(--frame));--b:var(--card)" aria-hidden="true">${MTEGN[k]}</svg><b>${n}</b><span class="m">${d}</span></button>`).join('')}</div>${innerWidth<1000?`<p class="m">The window is narrow now, so the menu ${innerWidth<600?'is behind the page name at the top':mittValg()==='liste'?'opens on top of the page':'shows icons'}. Your choice comes back when it is wider.</p>`:''}`;
-const MFDO={menyform:k=>{if(k==='liste')delete store.meny;else store.meny=k;if(loaded)save();draw()},mobmeny:()=>{mobApen=!mobApen;$('side').classList.toggle('aapen',mobApen);$('mobk').setAttribute('aria-expanded',mobApen);if(mobApen)$('nav').querySelector('a')?.focus({preventScroll:true})},mobsok:()=>{$('sf').classList.add('stor');$('q').focus()}};
+const MFDO={menyform:k=>{if(k==='liste')delete store.meny;else store.meny=k;if(loaded)save();draw()},mobmeny:()=>{mobApen=!mobApen;$('side').classList.toggle('aapen',mobApen);$('mobk').setAttribute('aria-expanded',mobApen);if(mobApen)$('nav').querySelector('a')?.focus()},mobsok:()=>{$('sf').classList.add('stor');$('q').focus()}};
 // En meny som er lengre enn plassen under knappen, ruller inni seg selv i stedet for å gå ut av vinduet.
 function menyPlass(){for(const m of document.querySelectorAll('.kalw>.kal.meny')){m.style.maxHeight='';const r=m.getBoundingClientRect(),over=r.bottom-(($('slin')?.getBoundingClientRect().top||innerHeight)-8);if(over>0&&r.top<innerHeight-200){m.style.maxHeight=Math.max(160,r.height-over)+'px';m.style.overflowY='auto'}}}
 addEventListener('resize',menyPlass);

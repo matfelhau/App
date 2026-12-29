@@ -1,5 +1,78 @@
 [
  {
+  "v": "0.165.0",
+  "d": "2026-12-29T17:37Z",
+  "n": [
+   "Home: Continue and your shortcuts are in the menu",
+   "Shortcuts is one grid, and Open together opens several at once",
+   "The music line at the bottom always stays, with your last song ready to play",
+   "Nine new milestones",
+   "Cards and Frames have a new look. Press a card to see its path, numbers and months"
+  ],
+  "r": [
+   "The list on Stats stays in place when you switch pages"
+  ]
+ },
+ {
+  "v": "0.164.0",
+  "d": "2026-12-29T16:51Z",
+  "n": [
+   "Wishlist, a new page under Play with prices from Steam",
+   "Events, a new page under Play with banners and new versions for your gacha games"
+  ],
+  "r": [
+   "Sessions a project uses on this PC no longer show as Your turn",
+   "Many small fixes in the numbers and the pages"
+  ]
+ },
+ {
+  "v": "0.163.0",
+  "d": "2026-12-29T16:49Z",
+  "n": [
+   "Daily run on Gacha: press Start, and MAYA opens your gacha games one after the other as you close them",
+   "Performance, a new page under PC that shows how hard your PC worked through the day",
+   "Artist pages: the picture fills the whole banner",
+   "Small messages are a card with a picture at the bottom right",
+   "News on Overview is one button"
+  ],
+  "r": [
+   "“Add all to playlist” is gone from Songs on an artist. Use Ctrl or Shift to pick songs"
+  ]
+ },
+ {
+  "v": "0.162.0",
+  "d": "2026-12-29T16:13Z",
+  "n": [
+   "Neverness to Everness on Gacha: dailies, energy, banner and pulls are read from your recordings",
+   "Spending: MAYA asks once about monthly cards you bought ahead, and says how many"
+  ],
+  "r": [
+   "Character pictures are ready when you open the page",
+   "The date a character joined is never cut off",
+   "Rows in the tables on Stats have space beside the text when you point at them",
+   "MAYA looks for double shortcuts one more time after it starts"
+  ]
+ },
+ {
+  "v": "0.161.0",
+  "d": "2026-12-29T16:03Z",
+  "n": [
+   "Music: a white play button on the covers",
+   "Search and text fields have one thin blue edge when you type in them",
+   "AI: Music while Claude works shows the songs you played the most in each session, with covers",
+   "Torn has its own background, a night city by the water, in Library, on its page and on the card"
+  ],
+  "r": []
+ },
+ {
+  "v": "0.160.0",
+  "d": "2026-12-29T15:26Z",
+  "n": [
+   "Torn: a calmer look for the bells and the box in Notifications"
+  ],
+  "r": []
+ },
+ {
   "v": "0.159.0",
   "d": "2026-12-29T14:51Z",
   "n": [

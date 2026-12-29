@@ -1,4 +1,4 @@
-/* Frames: jakten, rammene fra i år og kappløpet til en ramme. Ligger ved siden av Cards og Milestones. Settes inn foran start.js av build.py. */
+/* Frames: kortene du følger, rammene fra i år og kappløpet til en ramme. Ligger ved siden av Cards og Milestones. Settes inn foran start.js av build.py. */
 let kfVis='hunt',kfAar='',kfMerk='',kfRamme='';
 // Velgeren øverst på alle sidene i Cards.
 const kortVelger=v=>sideFaner('Cards','kortside',v,UNDER.samlekort.L());
@@ -26,11 +26,11 @@ function kfLop(){
   return`<section>${hdr('Race to '+navn,'Which game got there first in '+y,velger)}<b class="kfsv">${svar}</b><div class="kfk"><div class="kfh"><span></span><span></span>${kfAkse(y)}<span></span></div>${V.map((q,i)=>{const w=kfDag(q.k||idag,y).toFixed(2),n=q.x.n;return`<div><b class="${q.k?'':'m'}">${q.k?i+1:'–'}</b><button data-do="kfkort" data-id="${esc(n)}" aria-label="Show the ${esc(vis(n))} card">${kort(q.x,false,y+':')}</button><div class="kfb${q.k?'':' vent'}"><u style="width:${w}%;background:${spillfarge(n)}"></u><span style="left:${w}%">${q.k?kfIkon(r):ico(n)}</span></div><div><b>${q.k?jDag(q.k):`${dur(r[1]*60-Math.round(q.x.m))} left`}</b><span class="m"><i class="el">${esc(vis(n))}</i>${q.k?`${fl(dager(n,q.k),'day')} of playing`:`${q.x.m<600?dur(q.x.m):heleTimer(q.x.m)} so far`}</span></div></div>`}).join('')}</div></section>`;
 }
 function rammeside(){
-  const velg=`<section class="kfv"><div class="ss" role="group" aria-label="Show">${[['hunt','Hunt'],['aar','This year'],['race','Race']].map(([k,n])=>`<button data-do="kfvis" data-id="${k}" aria-pressed="${kfVis===k}">${n}</button>`).join('')}</div></section>`;
-  const[,,,hunt]=kfVis==='hunt'?jaktside():[];return['Cards',{hunt:'Pick one card and one date, and see what it takes.',aar:'Every frame your cards have earned.',race:'The same frame, all your games.'}[kfVis],kortVelger('jakten'),velg+(kfVis==='hunt'?hunt:kfVis==='aar'?kfAaret():kfLop())];
+  const velg=`<div class="ss" role="group" aria-label="Show">${[['hunt','Hunt'],['aar','This year'],['race','Race']].map(([k,n])=>`<button data-do="kfvis" data-id="${k}" aria-pressed="${kfVis===k}">${n}</button>`).join('')}</div>`;
+  return['Cards',{hunt:'Press a card to follow it to the next frame.',aar:'Every frame your cards have earned.',race:'The same frame, all your games.'}[kfVis],velg+kortVelger('jakten'),kfVis==='hunt'?jaktside():kfVis==='aar'?kfAaret():kfLop()];
 }
 const tilRamme=(v,r='')=>{kfVis=v;kfRamme=r;kfMerk='';if(page==='jakten')draw();else location.hash='jakten'};
 // Høyreklikk på en ramme på streken.
 const rammeMeny=(n,r)=>{const q=kvLop(n,valgtSerie()==='alle'?'':valgtSerie()).nar[r];return[...(q&&!q[2]&&rammeOkt(n,q[0])?[['calendar','Open the day',()=>KORTDO.rammedag(JSON.stringify([n,q[0]]))]]:[]),['flag','Race to '+r.toLowerCase(),()=>tilRamme('race',r)],['layers','All frames',()=>tilRamme('aar')]]};
-const KRAMDO={kortside:k=>{if(k==='jakten')kfVis=jakten()?'hunt':'aar';if(page!==k)location.hash=k;else draw()},kfvis:k=>{kfVis=k;kfMerk='';draw()},kfaar:k=>{kfAar=k;kfMerk='';draw()},kframme:k=>{kfRamme=k;draw()},
+const KRAMDO={kortside:k=>{if(k==='jakten')kfVis='hunt';if(page!==k)location.hash=k;else draw()},kfvis:k=>{kfVis=k;kfMerk='';draw()},kfaar:k=>{kfAar=k;kfMerk='';draw()},kframme:k=>{kfRamme=k;draw()},
   kfmerk:k=>{kfMerk=kfMerk===k?'':k;draw();document.querySelector('.kfr [aria-current]')?.scrollIntoView({block:'nearest',behavior:skRolig()?'auto':'smooth'})},kfkort:n=>{serie=iAar();valgt=n;kvFane='';location.hash='samlekort'}};

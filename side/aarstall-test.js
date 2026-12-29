@@ -1,5 +1,5 @@
 // Time and stats: Hour by hour, tabellen, Compare sizes, Year og Records. Kjør etter build.py: node side/aarstall-test.js
-const fs=require('fs'),hele=fs.readFileSync(__dirname+'/norge-test.js','utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const fs=require('fs'),hele=fs.readFileSync(__dirname+'/norge-test.js','utf8').replace(/\r\n/g,'\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 let kode;new Function('require','__dirname','ut',hele.slice(hele.indexOf('const fs='),hele.indexOf('await Promise.all([\nasync()=>'))+'`;ut(kode)')(require,__dirname,k=>kode=k);
 kode=kode.replace(/localStorage\.getItem\("altmulig-fane"\)\|\|localStorage\.setItem\("altmulig-fane","norge"\)/,'localStorage.setItem("altmulig-spillfane","tid")')+`
 const til=async d=>{const p=await apne(d,'spill');const f=p.locator('[data-do=sfane]',{hasText:'Time and stats'});if(await f.count())await f.first().click();await p.clock.runFor(200);return p};
