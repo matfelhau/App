@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:14:22Z",
+ "updated": "2026-12-29T03:20:36Z",
  "teams": [
   {
    "id": "development",
@@ -608,11 +608,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Eight more fixes are ready, and nine new tasks are handed out",
-   "updated": "2026-12-29T03:09:55Z",
-   "next": "Testing the change to the new year",
+   "status": "working",
+   "doing": "Listing everything MAYA can measure and testing the new year",
+   "updated": "2026-12-29T03:20:36Z",
+   "next": "Reviewing the next update and the backups",
    "log": [
+    [
+     "waiting",
+     "Eight more fixes are ready, and nine new tasks are handed out",
+     "2026-12-29T03:09:55Z"
+    ],
     [
      "waiting",
      "Eight more fixes are ready and waiting for a release",
@@ -657,11 +662,6 @@
      "waiting",
      "Your day is right on the days the clocks change, being tested",
      "2026-12-28T23:49:57Z"
-    ],
-    [
-     "waiting",
-     "A damaged list can never delete more than you asked for, being tested",
-     "2026-12-28T23:49:54Z"
     ]
    ]
   },
