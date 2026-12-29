@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:49:20Z",
+ "updated": "2026-12-29T22:50:44Z",
  "teams": [
   {
    "id": "development",
@@ -426,9 +426,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Fixed small bugs on Events, Wishlist and Artists, waiting for testing",
-   "updated": "2026-12-29T22:17:02Z",
+   "doing": "Checked the next version, 0.168.0, and found nothing that should stop it",
+   "updated": "2026-12-29T22:50:43Z",
    "log": [
+    [
+     "waiting",
+     "Fixed small bugs on Events, Wishlist and Artists, waiting for testing",
+     "2026-12-29T22:17:02Z"
+    ],
     [
      "working",
      "Going over the newest pages for common faults",
@@ -473,11 +478,6 @@
      "idle",
      "Best of seven is out in 0.155.0",
      "2026-12-29T12:52:16Z"
-    ],
-    [
-     "waiting",
-     "Torn background waits for your choice, Best of seven is with Test",
-     "2026-12-29T11:16:00Z"
     ]
    ]
   },
