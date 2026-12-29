@@ -34,8 +34,8 @@ function ytSpillTall(){
   return[...M].filter(([n,l])=>l[0]>=20&&catOf(n)==='Spill'&&!SK.has(likt(n))&&!SK.has(likt(navnEkte(n)))).sort((a,b)=>b[1][0]-a[1][0]).map(([n,l])=>({n,V:[[l[1]/l[0],l[5]],l[2]?[l[3]/l[2],l[6]]:null,[l[4]/l[0]]]}));
 }
 function ytSpillene(){
-  const R=ytSpillTall(),V=ytAlle?R:R.slice(0,YTSPILL);if(!R.length)return`<section>${hdr('In your games','')}${empty('It fills in when you play.')}</section>`;
-  return`<section class="ytsp">${hdr('In your games','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li>${ico(r.n)}<b class="el">${tilSpill(r.n)}</b>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:''}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
+  const R=ytSpillTall(),V=ytAlle?R:R.slice(0,YTSPILL);if(!R.length)return`<section>${hdr('In your games, all time','')}${empty('It fills in when you play.')}</section>`;
+  return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li>${ico(r.n)}<b class="el">${tilSpill(r.n)}</b>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:''}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
 }
 function ytside(){
   const igaar=ytTall(1).length>1;if(!igaar)ytDag=0;queueMicrotask(ytVis);
