@@ -29,6 +29,14 @@ async()=>{ // Med ekte tall for Games
   await p.e("location.hash='stats';0");await p.vent(200);ok('heller ikke i oversikten',!/Valheim/.test(await p.locator('#main').innerHTML()));
   ok('beløp står ikke her',!(await p.e("JSON.stringify(alsHver('games').L.map(x=>alsRegn('games',x.id)))")).includes('Money'));ok('ingen feil',!p.feil.length,p.feil);
 },
+async()=>{ // Hele boksen på oversikten er en knapp, det inni beholder sine egne trykk
+  const p=await apne(data(),{hash:'stats'});await p.vent(200);
+  const b=await p.locator('[data-alsb]').evaluateAll(l=>l.map(x=>({o:x.dataset.alsb,c:getComputedStyle(x).cursor})));ok('boksene viser at de kan trykkes',b.some(x=>x.o==='games')&&b.every(x=>x.c==='pointer'),b);
+  for(const {o} of b){await p.e("location.hash='stats';0");await p.vent(150);const h=p.locator('[data-alsb="'+o+'"]');await h.scrollIntoViewIfNeeded();await h.click({position:{x:4,y:4}});await p.vent(150);ok('trykk i kanten åpner '+o,await p.e('location.hash')==='#stats/'+o,await p.e('location.hash'));}
+  await p.e("location.hash='stats';0");await p.vent(150);const g=p.locator('[data-alsb="games"] a[href*="games/"]').first();
+  if(await g.count()){const m=await g.getAttribute('href');await g.click();await p.vent(150);ok('et spill i boksen åpner spillet',decodeURI(await p.e('location.hash'))===decodeURI(m),[m,await p.e('location.hash')]);}else ok('fant et spill i boksen',false,await p.locator('[data-alsb="games"]').innerHTML());
+  ok('ingen feil',!p.feil.length,p.feil);
+},
 async()=>{ // Rader, lister og måneder
   const p=await apne(data(),{hash:'stats/music'});await p.e(FYLL);await p.e("store.skjulte=['Hades II'];alsM.t=0;draw();0");await p.vent(100);const t=await rent(p);
   ok('fanene er de med innhold',(await p.locator('#nav [data-do=alsfane]').allInnerTexts()).join()==='Music',await p.locator('#nav [data-do=alsfane]').allInnerTexts());ok('ikke målt vises ikke',!t.includes('Not there'));ok('en tom gruppe vises ikke',!t.includes('Nothing here'));ok('et skjult spill tar raden med seg',!t.includes('Secret'));
