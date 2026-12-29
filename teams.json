@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T17:53:02Z",
+ "updated": "2026-12-29T17:54:54Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Wishlist and Events are out, waiting to test the new Settings page",
-   "updated": "2026-12-29T17:53:01Z",
+   "doing": "Tested Game Market and loans, waiting for the new Settings",
+   "updated": "2026-12-29T17:54:53Z",
    "log": [
+    [
+     "waiting",
+     "Wishlist and Events are out, waiting to test the new Settings page",
+     "2026-12-29T17:53:01Z"
+    ],
     [
      "waiting",
      "Tested the new Home menu, waiting for the new Settings",
@@ -472,11 +477,6 @@
      "working",
      "Making League easier to understand",
      "2026-12-29T04:51:35Z"
-    ],
-    [
-     "waiting",
-     "Fable's date and a Stats button in Library are out in 0.145.0",
-     "2026-12-29T03:53:10Z"
     ]
    ]
   },
