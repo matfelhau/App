@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:52:02Z",
+ "updated": "2026-12-29T01:59:01Z",
  "teams": [
   {
    "id": "development",
@@ -127,12 +127,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.144.0 on Windows",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Fixes for 0.145.0",
+   "status": "idle",
+   "doing": "Approved 0.144.0",
+   "updated": "2026-12-29T01:59:00Z",
    "version": "0.144.0",
    "log": [
+    [
+     "working",
+     "Testing 0.144.0 on Windows",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "waiting",
      "Sent back two fixes for 0.144.0",
@@ -177,11 +181,6 @@
      "idle",
      "Approved seven parts for the next version",
      "2026-12-29T00:11:05Z"
-    ],
-    [
-     "working",
-     "Testing pay in Game Market and five new fixes",
-     "2026-12-28T23:51:40Z"
     ]
    ]
   },
