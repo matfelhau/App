@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T05:25:47Z",
+ "updated": "2026-12-29T05:25:53Z",
  "teams": [
   {
    "id": "development",
@@ -185,10 +185,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "The new Ideas page is first in line, starting around noon",
-   "updated": "2026-12-29T04:51:35Z",
-   "next": "New colours and a tidier Game Market",
+   "doing": "The new Ideas page is waiting for Windows tests",
+   "updated": "2026-12-29T05:25:48Z",
    "log": [
+    [
+     "waiting",
+     "The new Ideas page is first in line, starting around noon",
+     "2026-12-29T04:51:35Z"
+    ],
     [
      "waiting",
      "New sketches start around noon",
@@ -233,11 +237,6 @@
      "waiting",
      "Waiting for pictures of For you, to compare with the sketch",
      "2026-12-28T20:56:30Z"
-    ],
-    [
-     "waiting",
-     "New sketch of For you on the AI page, ready for an answer",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   },
