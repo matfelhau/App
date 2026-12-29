@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T16:15:32Z",
+ "updated": "2026-12-29T16:17:54Z",
  "teams": [
   {
    "id": "development",
@@ -426,9 +426,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Torn background is with Test, building Daily run on Gacha",
-   "updated": "2026-12-29T15:45:17Z",
+   "doing": "Building the Events timeline",
+   "updated": "2026-12-29T16:17:53Z",
    "log": [
+    [
+     "working",
+     "Torn background is with Test, building Daily run on Gacha",
+     "2026-12-29T15:45:17Z"
+    ],
     [
      "idle",
      "Best of seven is out in 0.155.0",
@@ -473,11 +478,6 @@
      "working",
      "Fixing a wrong release date in Up next",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "idle",
-     "Torn and the artist library are in the next version",
-     "2026-12-29T00:55:20Z"
     ]
    ]
   },
