@@ -2,7 +2,7 @@
 // ukdag er dagen som er åpen, og uvApen sier om listen over uker er åpen.
 let uke='',ukdag='',uvApen=false;
 const dagerSiden=k=>-until(k);
-const forsteUke=()=>{const f=Object.keys(store.days).filter(k=>{for(const n in store.days[k].a)if(store.days[k].a[n]>0)return true}).sort()[0];return f?mandag(+from(f)):''};
+const forsteUke=()=>{const f=maalteDager().filter(k=>{for(const n in store.days[k].a)if(store.days[k].a[n]>0)return true}).sort()[0];return f?mandag(+from(f)):''};
 // Verdien av alt i Game Market på slutten av dagen k dager siden.
 const verdiDag=(K,k)=>{const til=+dayAt(k-1);return ubrukt(til)+fiVerdi(K,k)+[...new Set(handler().map(h=>h[1]))].reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0)};
 function ukeTall(u,k0,k1,nå,S){
@@ -34,7 +34,7 @@ function ukeDag(k){
 }
 // Alle ukene som er målt, med timene.
 function ukeVelger(første,denne){
-  const M=new Map;if(uvApen)for(const k in store.days){let s=0;for(const n in store.days[k].a)if(catOf(n)==='Spill')s+=store.days[k].a[n];const u=mandag(+from(k));M.set(u,(M.get(u)||0)+s)}
+  const M=new Map;if(uvApen)for(const k of maalteDager()){let s=0;for(const n in store.days[k].a)if(catOf(n)==='Spill')s+=store.days[k].a[n];const u=mandag(+from(k));M.set(u,(M.get(u)||0)+s)}
   const U=[];if(uvApen)for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);const år=u=>from(pluss(u,3)).getFullYear(),navn=u=>`Week ${week(from(u))}${år(u)===år(denne)?'':', '+år(u)}`;
   return`<span class="kalw ukvw"><button class="bt" id="uvelg" data-do="uvelg" aria-expanded="${uvApen}">${ic('calendar-days')}${navn(uke)}${ic('chevron-down')}</button>${uvApen?`<div class="kal meny gvl uvl" role="group" aria-label="Choose a week">${U.map(u=>`<button data-do="uke" data-id="${u}" aria-pressed="${u===uke}"><b>${navn(u)}</b><span class="m el">${ukeSpenn(u).replace(/ \d{4}$/,'')}</span><b>${M.get(u)>=1?dur(M.get(u)):'–'}</b></button>`).join('')}</div>`:''}</span>`;
 }
@@ -49,7 +49,7 @@ function ukeListe(u,k0,k1,nå){
 function ukeNytt(u,k1,nå,S){
   const R=[],slutt=pluss(u,7);
   // Rammene gjelder kortet for året. En uke over nyttår ser på begge årene hver for seg.
-  for(const å of new Set([u.slice(0,4),pluss(u,6).slice(0,4)])){const A=new Map,B=new Map;for(const k in store.days)if(k<slutt&&k.startsWith(å))for(const n in store.days[k].a)if(catOf(n)==='Spill'){const m=store.days[k].a[n];B.set(n,(B.get(n)||0)+m);if(k<u)A.set(n,(A.get(n)||0)+m)}
+  for(const å of new Set([u.slice(0,4),pluss(u,6).slice(0,4)])){const A=new Map,B=new Map;for(const k of maalteDager())if(k<slutt&&k.startsWith(å))for(const n in store.days[k].a)if(catOf(n)==='Spill'){const m=store.days[k].a[n];B.set(n,(B.get(n)||0)+m);if(k<u)A.set(n,(A.get(n)||0)+m)}
     for(const[n,m]of rank(B)){const r=rang(m);if(r!==TOM&&r!==rang(A.get(n)||0))R.push(['layers',spillfarge(n),'New frame',`${vis(n)} is now ${r[0].toLowerCase()}`])}}
   const T=+from(u),før=new Map;for(const x of gameSess())if(x.s<T){const f=før.get(x.n)||[0,0];f[0]++;f[1]=Math.max(f[1],x.m);før.set(x.n,f)}
   const rek=S.filter(x=>{const f=før.get(x.n);return f?.[0]>=3&&Math.round(x.m)>Math.round(f[1])}).sort((a,b)=>b.m-a.m)[0];if(rek)R.push(['timer','var(--li)','New record',`Longest ${rek.n} session, ${dur(rek.m)}`]);

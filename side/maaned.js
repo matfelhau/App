@@ -13,7 +13,7 @@ function mMaal(ym){
     let q=-1;for(const s of G)if(s.s>=t0&&s.s<t1){const k=i===3?MIN3:krav(s.n);if(!k)continue;if(s.m/k>q){q=s.m/k;n=s.m;maal=k;spill=R.size?s.n:''}if(!d&&s.m>=k-.005)d=key(s.e)}
   }else{
     const T=new Map,legg=(x,m,k)=>{const f=T.get(x)||0;T.set(x,f+m);if(f<MIN15&&f+m>=MIN15){H.push(x);if(H.length===maal)d=k}};
-    for(const k of Object.keys(store.days).sort()){const u=from(k).getDay(),hel=i===2&&u%6===0?u?k:pluss(k,-1):'';if(!(i===2?hel:k).startsWith(ym)||i===2&&!hel)continue;
+    for(const k of maalteDager().slice().sort()){const u=from(k).getDay(),hel=i===2&&u%6===0?u?k:pluss(k,-1):'';if(!(i===2?hel:k).startsWith(ym)||i===2&&!hel)continue;
       for(const g in store.days[k].a)if(catOf(g)==='Spill')legg(i===0?k:i===2?hel:g,store.days[k].a[g],k)}n=H.length}
   return{i,maal,n,d,H,spill};
 }
