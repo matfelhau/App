@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.161.0",
+  "d": "2026-12-29T16:03Z",
+  "n": [
+   "Music: a white play button on the covers",
+   "Search and text fields have one thin blue edge when you type in them",
+   "AI: Music while Claude works shows the songs you played the most in each session, with covers",
+   "Torn has its own background, a night city by the water, in Library, on its page and on the card"
+  ],
+  "r": []
+ },
+ {
   "v": "0.160.0",
   "d": "2026-12-29T15:26Z",
   "n": [
