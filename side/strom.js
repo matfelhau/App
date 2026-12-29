@@ -37,12 +37,12 @@ async function stHent(){
   if(stHenter||!stInfo?.paa||!stL().length)return;stHenter=true;const g=stRunde,L=stL().map(x=>x[0]);
   try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først)}
   catch(e){if(g!==stRunde)return;const k=stKode(e);if(k!=='spill'){stFeil=k;stTry++;stNeste=Date.now()+Math.min(18e5,6e4*2**stTry);if(k==='igjen'||k==='mangler'){stInfo={paa:false};stLive=null}}}
-  finally{stHenter=false}soft();
+  finally{if(g===stRunde)stHenter=false}soft();
 }
 // Navn, sendeplan og tidligere sendinger. Bare når listen er åpen, og høyst hver tredje time.
 async function stHentFolk(){
   if(stHenterFolk||!stInfo?.paa||!stL().length||playing())return;stHenterFolk=true;const g=stRunde;stFolkT=Date.now();
-  try{const f=JSON.parse(await stLes('twitchfolk:'+stL().map(x=>x[0]).join()));if(g===stRunde)stFolk=f}catch(e){if(g===stRunde)stFolkT=Date.now()-3*36e5+3e5}finally{stHenterFolk=false}if(g===stRunde)soft();
+  try{const f=JSON.parse(await stLes('twitchfolk:'+stL().map(x=>x[0]).join()));if(g===stRunde)stFolk=f}catch(e){if(g===stRunde)stFolkT=Date.now()-3*36e5+3e5}finally{if(g===stRunde)stHenterFolk=false}if(g===stRunde)soft();
 }
 function stTikk(){
   if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa)stHent();soft()}).catch(()=>{});return}
@@ -118,7 +118,8 @@ const stFinnNavn=t=>{const l=t.trim().replace(/^(https?:\/\/)?((www|m)\.)?twitch
 function stNy(){
   $('dlg').innerHTML=`<form id="stnf"><h2>Add a streamer</h2><label>Name on Twitch<input class="in" id="stnn" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Name or twitch.tv address" required autofocus></label><p class="fm" id="stne" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="stnk">Add</button></div></form>`;
   $('stnf').onsubmit=async e=>{e.preventDefault();const F=$('stnf'),t=$('stnn').value.trim(),l=stFinnNavn(t),si=x=>{$('stne').hidden=false;$('stne').textContent=x;$('stnk').disabled=false;$('stnn').focus()};if(!l)return si('Names on Twitch have only letters, numbers and _.');if(stL().some(x=>x[0]===l))return si(`${stNavn(l)} is already in your list.`);
-    $('stnk').disabled=true;if(!demo&&stInfo?.paa)try{const f=JSON.parse(await stLes('twitchfolk:'+l))[l];if($('stnf')!==F)return;if(!f)return si(`There is nobody called ${l} on Twitch.`);stFolk={...stFolk,[l]:f}}catch{if($('stnf')!==F)return}
+    const her=()=>$('dlg').open&&$('stnf')===F;
+    $('stnk').disabled=true;if(!demo&&stInfo?.paa)try{const f=JSON.parse(await stLes('twitchfolk:'+l))[l];if(!her())return;if(!f)return si(`There is nobody called ${l} on Twitch.`);stFolk={...stFolk,[l]:f}}catch{if(!her())return}
     if(venterPåFil()){$('stnk').disabled=false;return}$('dlg').close();const n=/^[\w@]+$/.test(t)?t.replace(/^@/,''):l;store.strom={...stS(),L:[...stL(),[l,n]]};if(loaded)save();stNytt();draw();say(`${stNavn(l)} is in your list.`)};
   if(!$('dlg').open)$('dlg').showModal();
 }
