@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T02:51:51Z",
+ "updated": "2026-12-29T02:54:11Z",
  "teams": [
   {
    "id": "development",
@@ -611,10 +611,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Checking three new fixes and three new findings",
-   "updated": "2026-12-29T02:44:28Z",
+   "status": "waiting",
+   "doing": "Eight more fixes are ready and waiting for a release",
+   "updated": "2026-12-29T02:54:10Z",
+   "next": "A year-long test of Game Market",
    "log": [
+    [
+     "working",
+     "Checking three new fixes and three new findings",
+     "2026-12-29T02:44:28Z"
+    ],
     [
      "waiting",
      "Three more fixes are ready and waiting for a release",
@@ -659,11 +665,6 @@
      "working",
      "Fixing a damaged delete list",
      "2026-12-28T22:51:22Z"
-    ],
-    [
-     "idle",
-     "Pages stay still while MAYA counts, and three more fixes are out",
-     "2026-12-28T22:46:11Z"
     ]
    ]
   },
