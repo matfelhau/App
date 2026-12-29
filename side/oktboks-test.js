@@ -1,5 +1,5 @@
 // Sessions ved peking: boksen for en økt, streken, ikonene som står, summen én gang, spillene over året, og ikonet uten stripe. Kjør etter build.py: node side/oktboks-test.js
-const fs=require('fs'),hele=fs.readFileSync(__dirname+'/norge-test.js','utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hele=require('./testhjelp.js').les('norge-test.js'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 let kode;new Function('require','__dirname','ut',hele.slice(hele.indexOf('const fs='),hele.indexOf('await Promise.all([\nasync()=>'))+'`;ut(kode)')(require,__dirname,k=>kode=k);
 kode=kode.replace(/localStorage\.getItem\("altmulig-fane"\)\|\|localStorage\.setItem\("altmulig-fane","norge"\)/,'localStorage.setItem("altmulig-spillfane","tid")')+`
 const til=async d=>{const p=await apne(d,'okter');await p.clock.runFor(200);return p},vis=(p,k)=>trykk(p,'[data-do=oktvis2][data-id='+k+']'),spill=async(p,n)=>{await trykk(p,'#gvelg');await trykk(p,'[data-do=gta][data-id="'+n+'"]');await trykk(p,'#gvelg')};

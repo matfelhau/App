@@ -32,7 +32,9 @@ const gaa=async(p,lofte,steg=250)=>{let ferdig=false;lofte.catch(()=>{}).then(()
 const raskt=async(mal,godt,{ganger=8,pause=700}={})=>{let v;for(let i=0;i<ganger;i++){if(i)await new Promise(r=>setTimeout(r,pause));v=await mal();if(godt(v))break}return v};
 // Your coins i Game Market ligger bak lommeboken øverst.
 const mynter=async p=>{if(!await p.locator('.gmsx').count())await p.click('.gmsv');await p.clock.runFor(100);await p.click('.gmsx [data-do=mvis][data-id=c]');await p.clock.runFor(100)};
-module.exports={ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
+// Chromium bremser lange kjeder av tidsstyrte kall. Del opp tiden og behold alle hendelsene.
+const bolker=async(p,ms)=>{while(ms>1000){await p.clock.runFor(1000);ms-=1000}await p.clock.runFor(ms)};
+module.exports={bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');

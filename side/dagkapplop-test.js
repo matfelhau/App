@@ -1,6 +1,6 @@
 // Your day som kappløp. Kjør etter build.py: node side/dagkapplop-test.js
 // Bruker oppsettet i bildedag-test.js, med egne prøver.
-const fs=require('fs'),bd=fs.readFileSync(__dirname+'/bildedag-test.js','utf8'),i=bd.indexOf('await Promise.all([\nasync')+20,j=bd.lastIndexOf('\nok(\'ingen feil på siden\'');
+const bd=require('./testhjelp.js').les('bildedag-test.js'),i=bd.indexOf('await Promise.all([\nasync')+20,j=bd.lastIndexOf('\nok(\'ingen feil på siden\'');
 const prover=()=>[
 async()=>{ // Klokka på siden er 20:00. Løpet går av seg selv én gang om dagen
   const lop=async p=>{await p.evaluate(()=>{const s=document.getElementById('dagform');s.value='lop';s.dispatchEvent(new Event('change',{bubbles:true}))});await p.vent()},rad=p=>p.evaluate(()=>[...document.querySelectorAll('.lopl:not([data-ute])')].sort((a,b)=>a.style.getPropertyValue('--y')-b.style.getPropertyValue('--y')).map(e=>e.querySelector('b').textContent.trim()+' '+e.querySelector('.lopv').textContent.replace(/\u00a0/g,' '))),t=async(p,s)=>(await p.textContent(s)).replace(/\u00a0/g,' ');

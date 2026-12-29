@@ -1,5 +1,5 @@
 // Library står stille: toppen og knappene er på samme sted uansett filter, søk, sortering og visning. Og bildene kommer ett og ett. Kjør etter build.py: node side/bibstille-test.js
-const fs=require('fs'),P=fs.readFileSync(__dirname+'/bibpanel-test.js','utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
+const P=require('./testhjelp.js').les('bibpanel-test.js'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
 const NY=`
 const steder=p=>p.evaluate(()=>{const r=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return s+' borte';const q=e.getBoundingClientRect();return[Math.round(q.left),Math.round(q.top),s==='.bib h2'?'':Math.round(q.width)].join(' ')};return Object.fromEntries(['.hs','.bib h2','#bsok','[data-do=bfapne]','[data-do=bgmeny]','.ikk'].map(s=>[s,r(s)]))}),likt=(a,b)=>Object.keys(a).filter(k=>a[k]!==b[k]).map(k=>k+': '+a[k]+' ble '+b[k]);
 for(const[w,rull]of[[1400,0],[1400,240],[1100,0]]){const p=await bib({ko:['Valheim']},{},w);await p.evaluate(y=>document.getElementById('main').scrollTo(0,y),rull);await p.vent();const s0=await steder(p),se=async n=>{await p.vent();const L=likt(s0,await steder(p));ok(w+' '+rull+': '+n,!L.length,L)};

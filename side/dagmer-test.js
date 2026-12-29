@@ -1,5 +1,5 @@
 // Overview: stopp på kartet, og dagene rundt plassen i måneden. Settings: at alt er lagret. Kjør etter build.py: node side/dagmer-test.js
-const fs=require('fs'),hele=fs.readFileSync(__dirname+'/norge-test.js','utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hele=require('./testhjelp.js').les('norge-test.js'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 let kode;new Function('require','__dirname','ut',hele.slice(hele.indexOf('const fs='),hele.indexOf('await Promise.all([\nasync()=>'))+'`;ut(kode)')(require,__dirname,k=>kode=k);
 kode=kode.replace(/localStorage\.getItem\("altmulig-fane"\)\|\|localStorage\.setItem\("altmulig-fane","norge"\)/,'localStorage.setItem("altmulig-spillfane","tid")')+`
 const T0=(k,h,m=0)=>+new Date(k+'T'+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':00+01:00');

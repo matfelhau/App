@@ -4,7 +4,8 @@ let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'
 const dag=k=>{const d=new Date(Date.now()-k*864e5);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},sti='C:\\Games\\Rust\\Rust.exe',N='Rust',days={};
 for(let k=0;k<30;k++)days[dag(k)]={a:{[N]:90,Annet:20},h:Array(24).fill(0),ai:[]};
 const D={v:1,imported:true,hide:[],off:false,links:[],sess:[],apps:{[N]:{c:'Spill',p:sti},Annet:{c:'Spill'}},days};
-(async()=>{const mappe=fs.mkdtempSync(path.join(os.tmpdir(),'bildelager-')),b=await chromium.launchPersistentContext(mappe,{viewport:{width:1300,height:900}});
+(async()=>{const mappe=fs.mkdtempSync(path.join(os.tmpdir(),'bildelager-')),b=await require('./proveprofil.js')(chromium,mappe);
+ if(!b){fs.rmSync(mappe,{recursive:true,force:true});return}
  // Et rødt bilde på 256 punkter, som det store ikonet i en programfil. Det kommer sent, slik det gjør på en ekte PC.
  const f=await b.newPage(),rod=await f.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#e01010';g.fillRect(0,0,256,256);return c.toDataURL('image/png')});await f.close();
  const start=async(treg,hash)=>{const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,'~/AppData/Local/AltMulig/app/data.json':JSON.stringify(D)})});{const u=claude.use;claude.use=async(...a)=>{const d=await u(...a);if(!d?.fs||d.__treg)return d;const les=d.fs.readFile;return{...d,__treg:1,fs:{...d.fs,readFile:async(p,...r)=>{if(/^(stor)?ikon:/.test(p)){(window.__spurt||=[]).push(p);await new Promise(r=>setTimeout(r,${treg}));if(p.endsWith(${JSON.stringify(sti)}))return ${JSON.stringify(rod)};throw Error('ENOENT')}return les(p,...r)}}}}}`);

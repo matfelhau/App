@@ -1,5 +1,5 @@
 // Et spill som får nytt navn, flyttes, avinstalleres og legges inn igjen, eller finnes i to butikker: timer, økter, farge og bilde følger med. Kjør etter build.py: node side/spillflytt-test.js
-const fs=require('fs'),P=fs.readFileSync(__dirname+'/bibpanel-test.js','utf8'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
+const P=require('./testhjelp.js').les('bibpanel-test.js'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
 const NY=String.raw`
 const stm=(n,d,id,s='ok')=>({b:'Steam',n,d,id,gb:9,s}),ep=(n,d,id='a:b:Foo')=>({b:'Epic',n,d,id,gb:9,s:'ok'}),BG='D:\\Steam\\steamapps\\common\\BG3',EG='E:\\Epic Games\\BaldursGate',X=[stm('Baldur’s Gate 3',BG,'1086940')];
 const D0={days:{[nk(1)]:dg({BG3:300}),[nk(4)]:dg({Valheim:60})},apps:{BG3:{c:'Spill',p:BG+'\\bin\\bg3.exe',sf:5},Valheim:{c:'Spill',sf:1}},sess:[{n:'BG3',s:NAA-864e5,e:NAA-864e5+18e6,m:300}],foer:{}};
