@@ -178,7 +178,7 @@ function gqVelg(){
   if($('gqf'))$('gqf').oninput=()=>{const q=likt($('gqf').value);for(const l of $('dlg').querySelectorAll('.gqV label'))l.hidden=!likt(l.textContent).includes(q)};
 }
 // Det som kan være feil i listen vår: når dagen og uken begynner, og hvor fort energien fylles.
-const gqLokal=nt=>{const d=new Date;d.setUTCHours(0,nt,0,0);return klok(+d)},gqUtc=t=>{const[h,m]=t.split(':').map(Number),d=new Date;d.setHours(h,m,0,0);return d.getUTCHours()*60+d.getUTCMinutes()};
+const gqLokal=nt=>klok(gqNyDag(nt)),gqUtc=t=>{const[h,m]=t.split(':').map(Number),d=new Date;d.setHours(h,m,0,0);return d.getUTCHours()*60+d.getUTCMinutes()};
 function gqTider(n){
   const x=gqX(n),I=gqValg(n,x),fire=GSFIRE.some(g=>g===gachaInfo(n)?.[0]),e=I.e,g=gachaInfo(n);
   skjema(esc(vis(n)),`${fire?`<label>Server<select class="in" id="gqs">${GSERVER.map(([v,t])=>`<option value="${v}" ${v===I.nt?'selected':''}>${t}</option>`).join('')}${GSERVER.some(s=>s[0]===I.nt)?'':'<option value="" selected>Another time</option>'}</select></label>`:''}<div class="to2"><label>New day, your time<input class="in" id="gqk" type="time" required value="${gqLokal(I.nt)}"></label><label>New week<select class="in" id="gqu"><option value="">Don’t show weeklies</option>${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((t,i)=>`<option value="${i}" ${I.uk===i?'selected':''}>${t}</option>`).join('')}</select></label></div>
