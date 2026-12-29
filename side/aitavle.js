@@ -93,9 +93,9 @@ const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{w
 /* ---------- Fanen ---------- */
 function ayNaa(){
   ayHentJobber();const G=ayFaste(AINAA.L),nG=G.filter(g=>g.j?.paa!==false).length,L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg',bryter=!rolig||deg||atMed()&&!!ATL?.length;
-  const VIS=!bryter?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`,alle=[...K.vent,...K.jobb,...K.tur,...K.stopp,...K.selv,...K.lest,...K.lagt],topp=`<div class="ayn"><div>${VIS}</div><button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled${nG?`<span class="ovl">${nG}</span>`:''}</button>${aiKn()}</div>`;
+  const VIS=!bryter?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`,alle=[...K.vent,...K.jobb,...K.tur,...K.stopp,...K.selv,...K.lest,...K.lagt],topp=`<div class="ayn"><div>${VIS}</div><button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled${nG?`<span class="ovl">${nG}</span>`:''}</button>${aiKn()}${ayPanel?ayFastPanel(G):''}</div>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
-  return`<section class="ay">${topp}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):ayTavle(K)}${ayPanel?ayFastPanel(G):''}</section>${rolig&&!deg?aiRolig(K):''}`;
+  return`<section class="ay">${topp}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):ayTavle(K)}</section>${rolig&&!deg?aiRolig(K):''}`;
 }
 let ayFor=new Map,ayForVis='';
 // Kjøres etter hver tegning: linjene i treet, og kort som har fått ny plass, glir dit.
