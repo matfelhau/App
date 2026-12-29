@@ -4,7 +4,7 @@ const les=f=>fs.readFileSync(__dirname+'/'+f+'.js','utf8');
 const rad=(f,k)=>les(f).split('\n').find(l=>l.startsWith('const '+k+'='));
 const f=les('reddlogg-test'),kode=f.slice(0,f.indexOf('const dag=')).replace('const helMus=',[
   "const key=t=>new Date(t).toISOString().slice(0,10),from=d=>new Date(d+'T12:00:00Z');",
-  rad('penger','pzNy'),rad('programlogg','plOk'),rad('skjermkort','stmOkNaa'),'const helMus='
+  rad('penger','pzNy'),rad('programlogg','plOk'),rad('skjermkort','stmOkNaa'),rad('ytlogg','YTBOLK'),rad('ytlogg','ytOk'),'const helMus='
 ].join('\n').replaceAll('\\','\\\\'));
 const lag=new Function('require','__dirname',kode+';return lag')(require,__dirname);
 const k='2026-12-28',ny=()=>({days:{[k]:{a:{},h:Array(24).fill(0),hs:{0:4,1:2}}},lytt:[['A','B'],['A','B',1,'','TIDAL']],installert:[['A','2026-12-21','2026-12-24'],['B','']],gpue:[[100,2,200,3,'D',575],[300,4,400,5,'D',575]]});
@@ -24,6 +24,9 @@ async function test(){
   const x=ny();delete x.installert;delete x.gpue;delete x.days[k].hs;const før=structuredClone(x);await rett(x,ny(),false);a.deepEqual(x,før);
   const y=ny();y.days[k].hs={0:null};y.installert=[['C',null]];y.gpue=[[900,null]];
   await rett(y);a.deepEqual(y.days[k].hs,{0:4});a.ok(!y.gpue&&!y.installert);
+  // Belastningen gjennom dagen: en skadd bolk hentes fra kopien, resten står
+  const K2=ny();K2.days[k].yt={120:[20,14,46,50],121:[20,15,-1,51]};const z=structuredClone(K2);z.days[k].yt={120:[20,140,46,50],121:[20,15,-1,51],122:[3,9,8,7],999:[1,1,1,1]};await rett(z,K2);
+  a.deepEqual(z.days[k].yt,{120:[20,14,46,50],121:[20,15,-1,51],122:[3,9,8,7]});const u=structuredClone(K2);delete u.days[k].yt;await rett(u,K2,false);a.equal(u.days[k].yt,undefined);
   console.log('OK: skadde felt, flytting, tvetydige treff, nyere rader og sletting');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});
@@ -40,7 +43,7 @@ const typer={
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp diskforr diskmer egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
-  kart:'aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks kjopregel kjopved ldr mandag market maya mayahist mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',

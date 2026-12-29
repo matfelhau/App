@@ -199,8 +199,8 @@ let glVp=false;new MutationObserver(M=>{
   const v=$('vp'),sto=glVp;glVp=!v.hidden;if(glVp===sto||glRolig())return;if(glVp)return void glInn(v);
   const k=v.cloneNode();k.hidden=false;for(const m of M)for(const e of m.removedNodes)k.append(e.cloneNode(true));glUt(k,v.parentElement);
 }).observe($('vp'),{childList:true,attributes:true,attributeFilter:['hidden']});
-// Beskjeden nederst glir opp, og en kopi av den glir ned igjen.
-let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}];if(glMsg)return void glSpill(m,K,{duration:200});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:180})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
+// Beskjeden nederst glir inn fra høyre, og en kopi av den glir ut igjen.
+let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],easing='cubic-bezier(.32,.72,0,1)';if(glMsg)return void glSpill(m,K,{duration:340,easing});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:240})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
 // Bjella nikker én gang når det kommer noe nytt.
 new MutationObserver(()=>{const n=$('bja').hidden?0:parseInt($('bja').textContent)||0,f=glBja;glBja=n;if(n<=f||glRolig())return;glSpill($('bj').querySelector('svg'),[0,13,-10,6,-3,0].map(v=>({rotate:v+'deg'})),{duration:480,easing:'ease-out'});if(!f)glSpill($('bja'),[{scale:0},{scale:1}])}).observe($('bja'),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 // Coveret nederst når sangen bytter: det gamle toner ut oppå det nye.
