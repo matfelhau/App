@@ -99,7 +99,7 @@ module.exports=()=>{
     // Kartet: hvor mye av området som er utforsket. Navnet på området står rett over.
     function kart(L){const x=en1(L.map(x=>({x,m:/^\W*footprint\s*points\s*(\d{1,3})\s*%\W*$/i.exec(x.t)})).filter(o=>o.m&&o.x.y<140&&+o.m[1]<=100)),n=x&&en1(L.filter(y=>y!==x.x&&y.x<400&&y.y<x.x.y&&x.x.y-y.y<45&&navn(y.t).length>3));return n?[{type:'utforsk',k:navn(n.t),d:{pst:+x.m[1]}}]:[]}
   ];
-  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness/i,navn:'Neverness to Everness',les:nte}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
+  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Alt ett bilde sier. En oppskrift som feiler, skal ikke ta med seg de andre.
   const bilde=(S,L)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G))}catch{}return ut};
   // Bildene samles til funn. Det samme på rad er ett funn. Det er sikkert når det sto likt i minst to bilder, eller når det er en setning spillet bare viser et øyeblikk (ett).
