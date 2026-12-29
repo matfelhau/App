@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:51:39Z",
+ "updated": "2026-12-29T22:52:53Z",
  "teams": [
   {
    "id": "development",
@@ -723,10 +723,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Sending small fixes on the Settings page to testing",
-   "updated": "2026-12-29T22:51:35Z",
+   "status": "waiting",
+   "doing": "The launcher fix passed on Windows, and Settings is tidier in narrow windows",
+   "updated": "2026-12-29T22:52:52Z",
    "log": [
+    [
+     "working",
+     "Sending small fixes on the Settings page to testing",
+     "2026-12-29T22:51:35Z"
+    ],
     [
      "waiting",
      "A game launcher fix and calmer Game Market are with the test team",
@@ -771,11 +776,6 @@
      "idle",
      "Settings no longer jumps, out in 0.156.0",
      "2026-12-29T12:52:16Z"
-    ],
-    [
-     "waiting",
-     "Checked movement on the new pages. One small fix is waiting for testing",
-     "2026-12-29T12:15:38Z"
     ]
    ]
   }
