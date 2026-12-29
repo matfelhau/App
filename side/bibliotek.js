@@ -44,18 +44,19 @@ const bibliotek=()=>bibBuf?bibBuf.B||=bibLag():bibLag();
 let bibTidMinne=null;
 function bibGlemTid(){bibTidMinne=null}
 function bibTider(){
-  const {days,sess}=store,idag=key(dayAt(0)),igar=key(dayAt(1));
+  const {days,sess}=store,idag=key(dayAt(0)),igar=key(dayAt(1)),nå=Date.now();
   function legg(k,tid,sist){
     const a=days[k].a,t=+from(k);
     for(const n in a){const v=a[n];tid.set(n,(tid.get(n)||0)+v);if(v>=1&&!(sist.get(n)>=t))sist.set(n,t)}
   }
   let b=bibTidMinne;
-  if(!b||b.days!==days||b.sess!==sess||b.ant!==sess.length||b.idag!==idag){
+  if(!b||b.days!==days||b.sess!==sess||b.ant!==sess.length||b.idag!==idag||nå<b.nå||nå>=b.neste){
     const tid=new Map,sist=new Map,okt=new Map;
-    for(const k in days)if(k!==idag&&k!==igar)legg(k,tid,sist);
+    for(const k in days)if(k<igar)legg(k,tid,sist);
     // En pågående økt kan få ny slutt uten at lista vokser.
-    for(const x of sess)if(!(okt.get(x.n)?.e>x.e))okt.set(x.n,x);
-    b=bibTidMinne={days,sess,ant:sess.length,idag,tid,sist,okt};
+    let neste=Infinity;
+    for(const x of sess)if(x.s>nå)neste=Math.min(neste,x.s);else if(!(okt.get(x.n)?.e>x.e))okt.set(x.n,x);
+    b=bibTidMinne={days,sess,ant:sess.length,idag,nå,neste,tid,sist,okt};
   }
   const tid=new Map(b.tid),sist=new Map(b.sist);
   for(const k of [igar,idag])if(days[k])legg(k,tid,sist);
