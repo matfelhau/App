@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:03:17Z",
+ "updated": "2026-12-29T22:07:33Z",
  "teams": [
   {
    "id": "development",
@@ -605,10 +605,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Fixing Shortcuts so web links are kept when MAYA updates",
-   "updated": "2026-12-29T22:02:51Z",
+   "status": "idle",
+   "doing": "Fixes for Events, Wishlist, Performance and Shortcuts are ready for the next version",
+   "updated": "2026-12-29T22:07:32Z",
+   "next": "Fixes for Daily run and Cards",
    "log": [
+    [
+     "working",
+     "Fixing Shortcuts so web links are kept when MAYA updates",
+     "2026-12-29T22:02:51Z"
+    ],
     [
      "idle",
      "Three more fixes are ready for the next version",
@@ -653,11 +659,6 @@
      "waiting",
      "Codex has two large jobs ready and starts again when the PC is on",
      "2026-12-29T13:51:13Z"
-    ],
-    [
-     "waiting",
-     "Codex has two large jobs: safer saving and eleven fixes",
-     "2026-12-29T11:51:24Z"
     ]
    ]
   },
