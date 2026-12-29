@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-28T23:55:24Z",
+ "updated": "2026-12-29T00:01:54Z",
  "teams": [
   {
    "id": "development",
@@ -421,10 +421,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Building the Artist Library in Music",
-   "updated": "2026-12-28T23:51:40Z",
+   "status": "waiting",
+   "doing": "Artist library is built and waiting for testing",
+   "updated": "2026-12-29T00:01:54Z",
    "log": [
+    [
+     "working",
+     "Building the Artist Library in Music",
+     "2026-12-28T23:51:40Z"
+    ],
     [
      "waiting",
      "Artist pictures and selecting several songs are waiting for testing",
@@ -469,11 +474,6 @@
      "waiting",
      "Checked every way into the big stats page",
      "2026-12-28T19:08:13Z"
-    ],
-    [
-     "waiting",
-     "Fixes from the page check are ready for review",
-     "2026-12-28T18:58:47Z"
     ]
    ]
   },
