@@ -13,6 +13,8 @@ const fs=require('fs'),path=require('path'),os=require('os'),{spawn,execFileSync
   t('feil lager',await lag({kilde:()=>path.join(R,'borte')}).SKRIV['minkoble:'](u)!=='ok'&&!fs.existsSync(path.join(DIR,'minliste-ny')));
   t('kobler til',await K(u)==='ok'&&await K(u)==='ok');let o=await L();t('huskelisten, renset',o.T.length===3&&o.T[0].n==='Fix the <b>menu</b>'&&o.T[1].st==='planned'&&o.T[1].q==='Which?'&&o.T[2].fra==='e1'&&!o.usendt&&!o.E.length,o);
   t('idéene',JSON.parse(await I.LES['ideer:'](X.FRA)).L.map(x=>x.id).join()==='pin');
+  await svar('pin','no');t('et svar alene, uten egne idéer',await H('')==='ok'&&!(await L()).usendt);sky();t('kom fram',JSON.parse(fs.readFileSync(path.join(S,'answers/pin.json'))).answer==='no');await svar('pin','');await H('');sky();t('og bort igjen',!fs.existsSync(path.join(S,'answers')));
+  await E({id:'e0',n:'Alone'});t('en egen idé alene',await H('')==='ok');sky();t('kom fram også',fs.existsSync(path.join(S,'own/e0.json')));await E({id:'e0',n:''});await H('');
   t('svar på PC-en',await svar('pin','later')==='ok'&&await E({id:'e1',n:'My own\nidea'})==='ok'&&(await L()).usendt);
   sky('todo.json',{v:1,items:[{id:'z',n:'New one',area:'AI',st:'done'}]});t('sendt og hentet samtidig',await H('')==='ok');sky();t('framme',JSON.parse(fs.readFileSync(path.join(S,'answers/pin.json'))).answer==='later'&&JSON.parse(fs.readFileSync(path.join(S,'own/e1.json'))).title==='My own idea');
   o=await L();t('nytt på PC-en',o.T[0].id==='z'&&!o.usendt&&o.feil===''&&o.sist>0&&o.E[0].n==='My own idea',o);t('uten navn og adresse',g(S,'log','--format=%an %ae','-3').includes('MAYA maya@localhost'));
