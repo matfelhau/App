@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T02:03:36Z",
+ "updated": "2026-12-29T02:11:07Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.144.0 is in final Windows testing",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Genshin dailies from recordings and pasting songs, in 0.145.0",
-   "version": "0.144.0",
+   "status": "idle",
+   "doing": "0.144.0 is out",
+   "updated": "2026-12-29T02:11:06Z",
    "log": [
+    [
+     "waiting",
+     "0.144.0 is in final Windows testing",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "idle",
      "0.143.0 is out",
@@ -55,11 +58,6 @@
      "idle",
      "0.141.0 is out",
      "2026-12-28T23:11:31Z"
-    ],
-    [
-     "working",
-     "Testing 0.141.0 on Windows, with song search and the missing games",
-     "2026-12-28T22:51:22Z"
     ]
    ]
   },
