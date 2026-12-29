@@ -65,7 +65,10 @@ module.exports=d=>{
   const siste=()=>{const S={};for(const[id,o]of funn()){const G=O.finnSpill(o.n);if(!G)continue;for(const e of ut(id,o))((S[G.navn]||={})[e.felt]||=[]).push({...e,kl0:o.s+e.t*1e3,video:opptak.liste().some(x=>x.id===id)?1:0})}
     for(const[n,F]of Object.entries(S))for(const[f,L]of Object.entries(F)){const o=O.SPILL.find(s=>s.navn===n).les.find(o=>o.felt===f);if(!o){delete F[f];continue}
       const god=new Set(O.kjede(o,L.filter(e=>e.sikker).sort((a,b)=>a.kl0-b.kl0)));for(const e of L)if(e.sikker&&!god.has(e))e.sikker=false;
-      L.sort((a,b)=>b.kl-a.kl||b.sikker-a.sikker);const x=L[0],g=x.sikker?null:L.find(y=>y.sikker);for(const e of L)delete e.kl0;F[f]={...x,...(o.min?{min:o.min}:{}),...(g?{forrige:g}:{})}}return S};
+      L.sort((a,b)=>b.kl-a.kl||b.sikker-a.sikker);const x=L[0],g=x.sikker?null:L.find(y=>y.sikker);for(const e of L)delete e.kl0;F[f]={...x,...(o.min?{min:o.min}:{}),...(g?{forrige:g}:{})}}
+    // Månedskortet og den betalte rekken i Battle Pass står på sidene i spillet. Det nyeste gjelder.
+    for(const e of KS?.funn()||[]){const x=e.type==='kort'?['kort',{v:e.d.igjen}]:e.type==='passkjop'?['passkjop',{v:e.d.kjopt,igjenMin:e.d.igjenMin}]:null;if(x&&!((S[e.spill]||={})[x[0]]?.kl>e.kl))S[e.spill][x[0]]={...x[1],kl:e.kl,sikker:true,id:e.id}}
+    return S};
   // Det som ble gjort, regnet ut av alle sikre lesinger, det nyeste først. nokkel er den samme hver gang, så siden kan huske svaret og aldri spørre to ganger.
   // To klipp kan overlappe, og det eldste kan bli lest sist. Da får hendelsen et nytt opptak og sekund, men det er den samme. Derfor huskes nøkkelen med tiden den gjelder for.
   const NOKLER=path.join(ROT,'nokler.json');let nokler=null;
