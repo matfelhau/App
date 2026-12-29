@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:30:34Z",
+ "updated": "2026-12-29T22:34:19Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "The music line now works while you play, testing it on Windows",
-   "updated": "2026-12-29T22:28:37Z",
+   "status": "waiting",
+   "doing": "Musikklinjen virker mens du spiller. Venter på ja fra Test",
+   "updated": "2026-12-29T22:34:18Z",
    "log": [
+    [
+     "working",
+     "The music line now works while you play, testing it on Windows",
+     "2026-12-29T22:28:37Z"
+    ],
     [
      "working",
      "Finding out why the music line goes empty while a game is open",
@@ -112,11 +117,6 @@
      "working",
      "Building the faster version on Windows",
      "2026-12-29T14:51:29Z"
-    ],
-    [
-     "waiting",
-     "Raskere bytte av side er sendt til Test",
-     "2026-12-29T14:51:05Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
