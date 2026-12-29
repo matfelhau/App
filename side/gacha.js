@@ -139,7 +139,7 @@ function gachaside(){
   if(!N.length)return['Gacha','',`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button>`,`<section class="pasm">${ic('star')}<b>No gacha games yet</b><p class="m">Genshin Impact, Honkai: Star Rail and the others MAYA knows show up when you play them. You can also choose your own.</p><button class="bt bk" data-do="gqvelg">Choose games</button></section>${passDel1()}`];
   const nå=Date.now(),få=N.length<4,A=få?N:N.filter(n=>nå-gqSist(n)<14*GQDAG||gqPass(n).length),S=få?[]:N.filter(n=>!A.includes(n)),K=få?N:A.slice(0,3),R=A.filter(n=>!K.includes(n)),M=gqSum(key(nå).slice(0,7));
   const liste=L=>`<ul class="gqL">${L.map(n=>gqRadH(n,M)).join('')}</ul>`;
-  return['Gacha','',inn+kj,(K.length?`<section class="gqs3"><div class="gq" style="--k:${K.length}">${K.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+(R.length?`<section>${hdr('Other games','')}${liste(R)}</section>`:'')+
+  return['Gacha','',inn+kj,drnDel()+(K.length?`<section class="gqs3"><div class="gq" style="--k:${K.length}">${K.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+(R.length?`<section>${hdr('Other games','')}${liste(R)}</section>`:'')+
     (S.length?`<section class="gqS"><button data-do="gqliten" aria-expanded="${gqLiten}"><b>Not played lately</b><span class="m">${fl(S.length,'game')}</span>${ic('chevron-down')}</button>${gqLiten?liste(S):''}</section>`:'')+
     passDel1(N)];
 }

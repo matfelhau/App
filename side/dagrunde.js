@@ -1,0 +1,88 @@
+/* Daily run øverst på Gacha: ett trykk åpner det første spillet, og når du lukker det, åpnes det neste. Settes inn foran start.js av build.py. */
+// Eneste unntak fra regelen om at MAYA aldri starter spill selv, og bare i en runde du har startet (Mathias 29.12.2026, codex-daily-1 A). MAYA trykker aldri i et spill eller en launcher.
+// store.dagrunde={n: runden som går, h: de siste rundene [[start, slutt, [[spill, minutter eller -1 for hoppet over]]]]}.
+// n={t: start, o: hvilken åpning av MAYA, i: hvilket spill, st: tilstand, s: når den begynte, h: hvorfor den spør, L: [[spill, minutter, -1 hoppet over, -2 dailies var gjort, eller null]]}.
+// Tilstandene: open (åpnes), launch (launcheren er åpen, du trykker Start der), play (spillet går), ask (venter på deg), next (teller ned; s er 0 mens et annet spill er åpent), done.
+const DRNMAKS=400,DRNTELL=1e4,DRNKORT=3,DRNGAMMEL=12*36e5,DRNO=Date.now().toString(36)+Math.random().toString(36).slice(2,6),DRNST=['open','launch','play','ask','next','done'];
+let drnSist=0;
+const drnNaa=()=>store.dagrunde?.n||null,drnGaar=()=>{const n=drnNaa();return!!n&&n.st!=='done'};
+const drnKlar=x=>x.s==='ok'&&!!(x.v?.u||startKommando(x.v)),drnHoyo=x=>x.v?.b==='HoYoPlay';
+// Spillene i en runde: de du har åpnet de siste to ukene, som MAYA kan starte, eller som venter på en oppdatering.
+const drnSpill=()=>gqOrden().filter(n=>{const x=medNavn(n);return Date.now()-gqSist(n)<14*GQDAG&&(drnKlar(x)||x.s==='venter')}).slice(0,12);
+const drnGjort=n=>gqFerdig(n).d;
+function renskDagrunde(s){
+  if(s.dagrunde===undefined)return;const d=erObj(s.dagrunde)?s.dagrunde:{},rad=r=>Array.isArray(r)&&typeof r[0]==='string'&&r[0]&&(r[1]===null||Number.isFinite(r[1])&&r[1]>=-2),n=d.n,ut={};
+  if(erObj(n)&&[n.t,n.s].every(Number.isFinite)&&DRNST.includes(n.st)&&Array.isArray(n.L)&&n.L.length&&n.L.every(rad)&&Number.isInteger(n.i)&&n.i>=0&&n.i<n.L.length)ut.n=n;
+  const H=(Array.isArray(d.h)?d.h:[]).filter(r=>Array.isArray(r)&&Number.isFinite(r[0])&&Number.isFinite(r[1])&&Array.isArray(r[2])&&r[2].every(rad)).slice(-DRNMAKS);if(H.length)ut.h=H;
+  if(ut.n||ut.h)s.dagrunde=ut;else delete s.dagrunde;
+}
+const drnListe=s=>erObj(s.dagrunde)?[s.dagrunde.n?.L,...(Array.isArray(s.dagrunde.h)?s.dagrunde.h.map(r=>r?.[2]):[])].filter(Array.isArray):[];
+function drnNavn(s,g,n){for(const L of drnListe(s))for(const r of L)if(r?.[0]===g)r[0]=n}
+// Er spillet med i runden som går, avbrytes den.
+function drnSlett(s,S){
+  const d=s.dagrunde;if(!erObj(d))return;if(Array.isArray(d.n?.L)&&d.n.L.some(r=>S.has(r?.[0])))delete d.n;
+  if(Array.isArray(d.h))d.h=d.h.map(r=>[r[0],r[1],(r[2]||[]).filter(x=>!S.has(x?.[0]))]).filter(r=>r[2].length);if(!d.n&&!d.h?.length)delete s.dagrunde;
+}
+/* ---------- Runden ---------- */
+function drnSett(st,o={}){const n=drnNaa();if(!n)return;Object.assign(n,{st,s:Date.now(),h:''},o);save();soft();drnSi()}
+// Er et annet spill åpent, venter runden til det er lukket.
+const drnOpptatt=x=>{const p=playing();if(p&&p.n!==x.m)return p.n;return synlige().find(y=>y.id!==x.id&&spillApent(y))?.n||''};
+function drnStart(){
+  if(demo)return say('In the app on your PC, the first game would open now.');if(drnGaar())return;if(!child||store.off)return say('Turn on tracking first, so MAYA can see when you close a game.');
+  const L=drnSpill().map(n=>[n,drnGjort(n)?-2:null]),i=L.findIndex(r=>r[1]===null);if(i<0)return;
+  store.dagrunde={...store.dagrunde,n:{t:Date.now(),o:DRNO,i,st:'next',s:0,h:'',L}};drnAapne();
+}
+function drnAapne(){
+  const n=drnNaa();if(!n)return;const g=n.L[n.i][0],x=medNavn(g);if(spillApent(x))return drnSett('play');if(drnOpptatt(x))return drnSett('next',{s:0});if(!drnKlar(x))return drnSett('ask',{h:'oppdatering'});
+  drnSett(drnHoyo(x)?'launch':'open');START.delete(x.id);startSpill(x);
+}
+function drnNeste(){
+  const n=drnNaa();if(!n)return;for(const r of n.L)if(r[1]===null&&drnGjort(r[0]))r[1]=-2;
+  const i=n.L.findIndex(r=>r[1]===null);if(i<0)return drnFerdig();n.i=i;drnSett('next',{s:drnOpptatt(medNavn(n.L[i][0]))?0:Date.now()});
+}
+// Runden legges bakerst i historikken. Bare det du faktisk var innom, er med.
+function drnArkiv(){const n=drnNaa(),L=n?.L.filter(r=>r[1]!==null&&r[1]!==-2)||[];if(n&&n.st!=='done'&&L.length)store.dagrunde.h=[...(store.dagrunde.h||[]),[n.t,Date.now(),L.map(r=>[...r])]].slice(-DRNMAKS)}
+function drnFerdig(){drnArkiv();drnSett('done')}
+function drnBort(){drnArkiv();delete store.dagrunde.n;if(!store.dagrunde.h)delete store.dagrunde;save();soft()}
+const drnSpilt=n=>(Date.now()-n.s)/6e4;
+function drnHopp(){
+  const n=drnNaa();if(!n||n.st==='done')return;const m=(n.p||0)+(n.st==='play'?drnSpilt(n):0);n.L[n.i][1]=n.st==='ask'&&m>=1?Math.round(m):-1;delete n.p;delete n.f;drnNeste();
+}
+// En målelinje fra PC-en, eller ett sekund. Kjører bare mens en runde går, og ser bare på det som alt er målt.
+const DRNKRASJ=/^werfault$|crash/i;
+function drnTikk(vinduer=false){
+  const n=drnNaa(),nå=Date.now(),gap=drnSist&&nå-drnSist>12e4;drnSist=nå;if(!n||!loaded||demo)return;
+  if(nå-Math.max(n.t,n.s)>DRNGAMMEL&&n.st!=='play')return drnBort();if(n.st==='done'||n.st==='ask'&&n.o===DRNO)return;
+  // Startet MAYA eller PC-en på nytt, eller sov den, åpnes ingenting før du har sagt fra.
+  if(n.o!==DRNO||gap&&n.st!=='play'){n.o=DRNO;return drnSett('ask',{h:'pause'})}
+  const x=medNavn(n.L[n.i][0]);if(!child||store.off)return;const åpent=spillApent(x);
+  if(n.st==='play'){if(!vinduer||åpent)return;const krasj=[...VINDU].some(v=>DRNKRASJ.test(v)),m=drnSpilt(n);n.p=(n.p||0)+m;if(krasj||m<DRNKORT)return drnSett('ask',{h:krasj?'krasj':'kort'});n.L[n.i][1]=Math.max(1,Math.round(n.p));n.f=n.i;const p=n.p;drnNeste();const q=drnNaa();if(q)q.p=0,q.fp=p;return}
+  // Kom spillet du nettopp lukket tilbake, går runden videre der.
+  if(n.st==='next'&&Number.isInteger(n.f)&&n.s&&spillApent(medNavn(n.L[n.f][0]))){n.i=n.f;n.L[n.i][1]=null;n.p=n.fp||0;delete n.f;delete n.fp;return drnSett('play')}
+  if(åpent)return drnSett('play');if(n.st!=='next')return;
+  const opptatt=drnOpptatt(x);if(opptatt){if(n.s)drnSett('next',{s:0})}else if(!n.s)drnSett('next');else if(nå-n.s>=DRNTELL)drnAapne();
+}
+const drnMaal=m=>{if(drnNaa()&&(m.k==='t'||m.k==='f'))drnTikk(m.k==='f')};
+setInterval(()=>{if(drnGaar())drnTikk()},1e3);
+// Er du et annet sted i MAYA, kommer det en liten beskjed med Stop.
+function drnSi(){
+  const n=drnNaa();if(!n||page==='gacha')return;const g=vis(n.L[n.i][0]);if(n.st==='next'&&n.s){undone=drnBort;say(`Next is ${g}. It opens in ${DRNTELL/1e3} seconds.`,true,'Stop')}else if(n.st==='ask'){undone=()=>{location.hash='gacha'};say(`${drnTekst(n)[0]}.`,true,'Open Gacha')}
+}
+/* ---------- Raden ---------- */
+const drnMin=n=>add(n.L.map(r=>Math.max(0,r[1]||0)));
+function drnTekst(n){
+  const g=n.L[n.i][0],x=medNavn(g),t=vis(g),ant=n.L.filter(r=>r[1]!==null).length,lenge=Date.now()-n.s>18e4;
+  return{open:[lenge?`${t} hasn’t opened yet`:`Opening ${t}`,lenge?'It may be updating. MAYA waits until it is open':`Game ${n.i+1} of ${n.L.length}`],launch:['Press Start in HoYoPlay',lenge?`If ${t} is updating, MAYA waits until it is done`:`${t} opens from its own launcher`],play:[`${t} is running`,n.L.some((r,i)=>i!==n.i&&r[1]===null)?'The next game opens when you close it':'The last one'],
+    ask:n.h==='pause'?['Daily run is paused',`Go on with ${t}?`]:n.h==='oppdatering'?[`${t} isn’t ready`,'It may be updating. Try again when it is done, or go on?']:[n.h==='krasj'?`${t} may have crashed`:`${t} closed after ${n.p>=1?`${Math.round(n.p)} min`:'less than a minute'}`,'Open it again, or go on?'],
+    next:[`Next is ${t}`,n.s?`${ant} of ${n.L.length} finished`:`Opens when you close ${vis(drnOpptatt(x))||'the other game'}`],done:['All done',drnMin(n)?`${dur(drnMin(n))} in ${fl(n.L.filter(r=>r[1]>0).length,'game')}`:'Nothing left in this run']}[n.st];
+}
+function drnDel(){
+  const n=drnNaa(),L=n?n.L:drnSpill().map(g=>[g,drnGjort(g)?-2:null]);if(!n&&L.length<2)return'';
+  const igjen=L.filter(r=>r[1]===null).length,[a,b]=n?drnTekst(n):['Daily run',igjen?igjen<L.length?`${igjen} of ${L.length} games left`:fl(L.length,'game'):'Dailies are done in all of them'],k=(gj,t,bl='')=>`<button class="bt ${bl}" data-do="${gj}">${t}</button>`,hopp=k('drnhopp','Skip'),stopp=k('drnstopp','Stop');
+  const kn=!n?igjen?k('drnstart',ic('play')+'Start','bk'):'':n.st==='ask'?k('drnaapne',n.h==='pause'?'Go on':n.h==='oppdatering'?'Try again':'Open again','bk')+(n.h==='pause'?hopp:k('drnhopp','Go on'))+stopp:n.st==='done'?k('drnstopp','Close'):n.st==='next'?(n.s?k('drnaapne','Open now','bk'):'')+hopp+stopp:(n.st==='open'&&Date.now()-n.s>6e4?k('drnaapne','Open again'):'')+hopp+stopp;
+  const rad=([g,m],i)=>{const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),st=na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?'Not ready':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':''}`:drnHoyo(x)?'Opens HoYoPlay':n?'Not started':x.s==='venter'?'Not ready':'Not started';
+    return`<li class="${na?'na':''}${na&&n.st==='next'&&n.s?' fyl':''}" ${na&&n.s?`style="--fra:${n.s-Date.now()}ms"`:''} ${na?'aria-current="step"':''}>${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">${st}</span></div>${m===-2||m>0?`<i class="drnok">${ic('check')}</i>`:''}</li>`};
+  return`<section class="drnrad" aria-label="Daily run"><header><div role="status"><h2>${esc(a)}</h2><p class="m">${esc(b)}</p></div><div class="drnkn">${kn}</div></header><ul>${L.map(rad).join('')}</ul></section>`;
+}
+const drnFokus=()=>{if(!$('dlg').open)document.querySelector('.drnkn button')?.focus({preventScroll:true})};
+const DRNDO={drnstart:()=>{drnStart();draw();drnFokus()},drnaapne:()=>{drnAapne();draw();drnFokus()},drnhopp:()=>{drnHopp();draw();drnFokus()},drnstopp:()=>{if(drnNaa())drnBort();draw();drnFokus()}};
