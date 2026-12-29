@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:52:51Z",
+ "updated": "2026-12-29T03:53:11Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,16 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "0.146.0 har ja fra Test og går ut fra Utvikling. Boksene på Stats er klare til 0.147.0, etter kl. 12",
-   "updated": "2026-12-29T03:37:42Z",
+   "doing": "0.146.0 is out. Clickable boxes on Stats are being redrawn",
+   "updated": "2026-12-29T03:53:10Z",
+   "next": "Settings overview, then submenus for Compare",
+   "version": "0.147.0",
    "log": [
+    [
+     "waiting",
+     "0.146.0 har ja fra Test og går ut fra Utvikling. Boksene på Stats er klare til 0.147.0, etter kl. 12",
+     "2026-12-29T03:37:42Z"
+    ],
     [
      "working",
      "Running every test on the easier side menu",
@@ -112,11 +119,6 @@
      "working",
      "Testing the side panel in Music and Sessions",
      "2026-12-28T21:19:01Z"
-    ],
-    [
-     "working",
-     "Testing hover boxes, and building a side panel for Sessions",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   },
@@ -423,11 +425,15 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Fable's date and a Stats button in Library are in 0.145.0",
-   "updated": "2026-12-29T02:51:50Z",
-   "next": "Drawing a background for Torn",
-   "version": "0.145.0",
+   "doing": "Fable's date and a Stats button in Library are out in 0.145.0",
+   "updated": "2026-12-29T03:53:10Z",
+   "next": "A background for Torn",
    "log": [
+    [
+     "waiting",
+     "Fable's date and a Stats button in Library are in 0.145.0",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "waiting",
      "Fable's date and a Stats button in Library are with Test",
@@ -472,11 +478,6 @@
      "waiting",
      "Games with their own launcher now show up in Library, waiting for testing",
      "2026-12-28T22:21:57Z"
-    ],
-    [
-     "working",
-     "Adding missing games to Library, with real icons",
-     "2026-12-28T21:53:10Z"
     ]
    ]
   },
@@ -484,11 +485,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "Genshin dailies from recordings are approved for the next version",
-   "updated": "2026-12-29T01:52:01Z",
-   "next": "Reading more games from new recordings",
-   "version": "0.145.0",
+   "doing": "Genshin dailies from recordings are out in 0.145.0",
+   "updated": "2026-12-29T03:53:10Z",
+   "next": "Monthly cards and battle passes on Spending",
    "log": [
+    [
+     "waiting",
+     "Genshin dailies from recordings are approved for the next version",
+     "2026-12-29T01:52:01Z"
+    ],
     [
      "waiting",
      "Reading Genshin dailies from recordings is ready for testing",
@@ -533,11 +538,6 @@
      "working",
      "Sketch of game stats read from recordings",
      "2026-12-28T20:51:17Z"
-    ],
-    [
-     "idle",
-     "Safer saving of recordings passed on Windows",
-     "2026-12-28T19:56:53Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -546,10 +546,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "The Call Maya button is in 0.145.0",
-   "updated": "2026-12-29T02:51:50Z",
-   "version": "0.145.0",
+   "doing": "Call Maya is out in 0.145.0",
+   "updated": "2026-12-29T03:53:10Z",
+   "next": "Always show the phone, and a back button in side panels",
    "log": [
+    [
+     "waiting",
+     "The Call Maya button is in 0.145.0",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "waiting",
      "A Call Maya button and a calmer Now page, ready for testing",
@@ -594,11 +599,6 @@
      "waiting",
      "Drag the bell to choose when Torn tells you, ready for testing",
      "2026-12-28T21:23:52Z"
-    ],
-    [
-     "working",
-     "Building a message when a Torn number reaches what you pick",
-     "2026-12-28T20:51:59Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
