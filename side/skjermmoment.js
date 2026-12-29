@@ -40,7 +40,7 @@ function sbUtenRute(b){
 
 /* ---------- Søket ---------- */
 let sbSok='';const sbPasser=x=>{const o=sbSok.toLowerCase().split(/\s+/).filter(Boolean),t=`${x.n} ${x.navn} ${MO.get(x.id)?.n||''} ${fmt(x.t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`.toLowerCase();return o.every(w=>t.includes(w))};
-document.addEventListener('input',e=>{const t=e.target;if(t.id!=='sbsok'||e.isComposing)return;sbSok=t.value.trim();const m=document.createElement('template');m.innerHTML=skjermside()[3];const ny=m.content.querySelector('.sbw'),g=document.querySelector('.sbw');if(ny&&g){g.replaceWith(ny);settInn();sbMerk()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id!=='oqsok'||e.isComposing||!clBilder())return;oqSok=t.value;const m=document.createElement('template');m.innerHTML=skjermside();const ny=m.content.querySelector('.sbw'),g=document.querySelector('.sbw');if(ny&&g){g.replaceWith(ny);settInn();sbMerk()}});
 document.addEventListener('change',e=>{if(e.target.id!=='sbuten')return;if(venterPåFil())return draw();if(e.target.checked)delete store.sbuten;else store.sbuten=false;save();draw()});
-const MOMDO={sbsokalt:()=>{sbSok='';draw()},
+const MOMDO={sbsokalt:()=>{sbSok=oqSok=oqSpill='';draw()},
   sbutenapne:(id,e)=>{const b=SBG.flatMap(g=>g.B).find(b=>b.id===id);if(!b)return;if(b.U.length<2)return eoGaa(b.U[0]);const r=document.querySelector(`[data-do=sbutenapne][data-id="${id}"]`).getBoundingClientRect();meny(b.U.map(s=>[spillIko(medNavn(s.n)),vis(s.n),()=>eoGaa(s),{h:`${stor1(sbDag(s.s))}, ${dur(s.m)}`}]),r.left,r.top+40)}};

@@ -6,7 +6,8 @@ function mrAlle(valgt=store.menyrekke){
   P.forEach(([k],i)=>{if(!V.includes(k))V.splice(i?V.indexOf(P[i-1][0])+1:0,0,k)});return V.map(k=>P.find(p=>p[0]===k));
 }
 // Sidene som egne punkter i de andre menyene. De fire ekstra finnes bare i to kolonner, og der flyttes en side innenfor sin egen del.
-const menySider=()=>mrAlle().filter(p=>!TKEKSTRA.some(e=>e[0]===p[0])),mrSynlig=k=>menyForm()==='liste'?tkSider(TKDELER.find(d=>d[3].includes(k))[0]):menySider();
+// Øverst på siden er det ikke plass til flere, så der ligger Clips under More.
+const menySider=()=>mrAlle().filter(p=>!TKEKSTRA.some(e=>e[0]===p[0])&&!(p[0]==='clips'&&menyForm()==='topp')),mrSynlig=k=>menyForm()==='liste'?tkSider(TKDELER.find(d=>d[3].includes(k))[0]):menySider();
 // til er siden den slippes ved, og etter sier hvilken side av den.
 function menyFlytt(k,til,etter){
   const N=mrAlle().map(p=>p[0]),V=N.filter(x=>x!==k),i=V.indexOf(til);if(k===til||i<0||!N.includes(k))return;V.splice(i+(etter?1:0),0,k);if(V.join()===N.join())return;

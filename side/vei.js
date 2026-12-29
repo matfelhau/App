@@ -4,7 +4,7 @@ function tvOver(){
   const u=undTittel();if(u)return[u[1],UNDER[u[2]].over===undefined?'':'undopp',u[2]]; // har siden ingen oversikt, er navnet foran bare tekst
   const til=(n,sted)=>[n,'stitil',sted];
   if(page==='spill')return sideNavn?komHer()?til(FANENAVN.ko,'spill/ko'):til(FANENAVN.bib,'spill/bib'):null;
-  if(page==='klippvis')return til(FANENAVN.klipp,'spill/klipp');
+  if(page==='klippvis')return ['Clips','klvtilbake',''];
   if(page==='hylle')return til(FANENAVN.bib,'spill/bib');
   if(page==='graf')return gfHer()||(store.grafer||[]).some(g=>g.id===eg?.id)?['Your graphs','veigraf','']:null;
   if(page==='okt'||page==='kveld')return til('Sessions','okter/');

@@ -4,7 +4,7 @@ const undMeny=()=>{const F=menyForm();return F==='mob'||F==='liste'&&innerWidth>
 // L er [[id, navn, antall nye, teller nå]], og et trykk kaller DO[gjor] med id-en, akkurat som en fane. forst er det navnet på siden åpner. Er forst en ren oversikt (over), er siden selv oversikten, og den har ingen egen linje.
 // naa er undersiden du er på, eller null når det er siden selv.
 const UNDER={
-  spill:{gjor:'sfane',L:()=>[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']],forst:()=>BIB.length?'bib':'tid',naa:()=>page==='klippvis'?'klipp':page==='hylle'?'bib':page!=='spill'?null:!sideNavn?spillFane():undSpill()?null:komHer()?'ko':'bib'},
+  spill:{gjor:'sfane',L:()=>[['bib','Library'],['ko','Up next'],['tid','Time and stats']],forst:()=>BIB.length?'bib':'tid',naa:()=>page==='hylle'?'bib':page!=='spill'?null:!sideNavn?spillFane():undSpill()?null:komHer()?'ko':'bib'},
   okter:{gjor:'oktvis2',L:()=>[['','Weeks'],['mnd','Month'],['aar','Year'],['lengst','Longest'],['vaner','Habits'],['alle','All']],forst:()=>'',naa:()=>page==='okter'?oktV:null},
   samlekort:{gjor:'kortside',over:'samlekort',L:()=>[['samlekort','Cards'],['progkort','Programs'],['jakten','Frames'],['milepaeler','Milestones'],['veien','Road'],['albumet','Album'],['snart','Coming up']],naa:()=>page==='ferdig'?null:page},
   challenges:{gjor:'fane',over:'alt',L:()=>{const T=utfTeller(),R=utfRekke();return['alt',...R,...(page==='challenges'&&fane!=='alt'&&!R.includes(fane)?[fane]:[])].map(k=>[k,UTFNAVN[k],0,T.has(k)])},naa:()=>fane},
