@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T17:56:52Z",
+ "updated": "2026-12-29T18:11:52Z",
  "teams": [
   {
    "id": "development",
@@ -604,11 +604,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Five more fixes from Codex are ready for the next version",
-   "updated": "2026-12-29T17:56:51Z",
-   "next": "Eight new fixes with Codex",
+   "status": "idle",
+   "doing": "Safer saving is ready for the next version",
+   "updated": "2026-12-29T18:11:51Z",
    "log": [
+    [
+     "waiting",
+     "Five more fixes from Codex are ready for the next version",
+     "2026-12-29T17:56:51Z"
+    ],
     [
      "working",
      "Checking safer saving and new fixes from Codex",
@@ -653,11 +657,6 @@
      "idle",
      "Reviewed everything from the night: tests for 2027 pass and 30 reports are closed",
      "2026-12-29T11:49:41Z"
-    ],
-    [
-     "working",
-     "Reviewing ideas and test results from Codex",
-     "2026-12-29T11:15:08Z"
     ]
    ]
   },
