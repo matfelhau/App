@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T12:47:22Z",
+ "updated": "2026-12-29T12:52:19Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Fixing two things on Stats: a picked number that stays hidden, and Music that shows up late",
-   "updated": "2026-12-29T11:51:24Z",
+   "status": "idle",
+   "doing": "Achievements page and stats fixes are out in 0.155.0",
+   "updated": "2026-12-29T12:52:15Z",
    "log": [
+    [
+     "working",
+     "Fixing two things on Stats: a picked number that stays hidden, and Music that shows up late",
+     "2026-12-29T11:51:24Z"
+    ],
     [
      "waiting",
      "Undersider for Compare og Achievements er hos Test. Bunnlinjen og flere milepæler venter på svar.",
@@ -112,11 +117,6 @@
      "waiting",
      "Side menu with arrows is in final Windows testing",
      "2026-12-29T01:52:01Z"
-    ],
-    [
-     "working",
-     "Fixing three small things in the side menu with subpages and arrows",
-     "2026-12-29T00:52:29Z"
     ]
    ]
   },
@@ -420,10 +420,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Torn background waits for your choice, Best of seven is with Test",
-   "updated": "2026-12-29T11:16:00Z",
+   "status": "idle",
+   "doing": "Best of seven is out in 0.155.0",
+   "updated": "2026-12-29T12:52:16Z",
    "log": [
+    [
+     "waiting",
+     "Torn background waits for your choice, Best of seven is with Test",
+     "2026-12-29T11:16:00Z"
+    ],
     [
      "waiting",
      "League fixes and Coming up pictures are out in 0.152.0",
@@ -468,21 +473,21 @@
      "waiting",
      "Torn is the web game again, waiting for testing",
      "2026-12-29T00:27:37Z"
-    ],
-    [
-     "waiting",
-     "Artist library is built and waiting for testing",
-     "2026-12-29T00:01:54Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Trying recording choices per game and a characters page for Genshin on Windows",
-   "updated": "2026-12-29T11:51:24Z",
+   "status": "waiting",
+   "doing": "Waiting for the PC to be on to read the next recording",
+   "updated": "2026-12-29T12:52:15Z",
    "log": [
+    [
+     "working",
+     "Trying recording choices per game and a characters page for Genshin on Windows",
+     "2026-12-29T11:51:24Z"
+    ],
     [
      "waiting",
      "Reading a new recording starts around noon",
@@ -527,11 +532,6 @@
      "working",
      "Kampene i Star Rail-opptak lagres i bakgrunnen, prøves på Windows",
      "2026-12-28T22:14:38Z"
-    ],
-    [
-     "working",
-     "Reading Star Rail battles from recordings",
-     "2026-12-28T21:53:10Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -659,9 +659,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Waiting for review and a sound test on Windows",
-   "updated": "2026-12-29T12:20:17Z",
+   "doing": "Music with the sound off is ready, waiting for a test on the PC",
+   "updated": "2026-12-29T12:52:16Z",
+   "version": "0.157.0",
    "log": [
+    [
+     "waiting",
+     "Waiting for review and a sound test on Windows",
+     "2026-12-29T12:20:17Z"
+    ],
     [
      "waiting",
      "Waiting for a sound test on Windows",
@@ -706,21 +712,21 @@
      "waiting",
      "The song row in playlists is fixed and waits for a release",
      "2026-12-28T21:25:43Z"
-    ],
-    [
-     "working",
-     "Building a side panel for songs in Music",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Checked movement on the new pages. One small fix is waiting for testing",
-   "updated": "2026-12-29T12:15:38Z",
+   "status": "idle",
+   "doing": "Settings no longer jumps, out in 0.156.0",
+   "updated": "2026-12-29T12:52:16Z",
    "log": [
+    [
+     "waiting",
+     "Checked movement on the new pages. One small fix is waiting for testing",
+     "2026-12-29T12:15:38Z"
+    ],
     [
      "waiting",
      "The page no longer jumps when a menu closes. Out in 0.149.0",
@@ -765,11 +771,6 @@
      "waiting",
      "Animations and calmer AI header are ready for the next version",
      "2026-12-29T00:15:34Z"
-    ],
-    [
-     "working",
-     "Fixing where Scheduled opens on the AI page",
-     "2026-12-28T23:51:41Z"
     ]
    ]
   }
