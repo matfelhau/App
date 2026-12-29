@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T13:21:58Z",
+ "updated": "2026-12-29T13:22:41Z",
  "teams": [
   {
    "id": "development",
@@ -123,10 +123,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the message queue on the AI page",
-   "updated": "2026-12-29T13:10:31Z",
+   "status": "waiting",
+   "doing": "Waiting for two small fixes to the message queue",
+   "updated": "2026-12-29T13:22:40Z",
    "log": [
+    [
+     "working",
+     "Testing the message queue on the AI page",
+     "2026-12-29T13:10:31Z"
+    ],
     [
      "waiting",
      "Waiting for the next version to be put together",
@@ -171,11 +176,6 @@
      "working",
      "Testing 0.154.0",
      "2026-12-29T11:29:11Z"
-    ],
-    [
-     "idle",
-     "Approved 0.153.0",
-     "2026-12-29T10:25:43Z"
     ]
    ]
   },
