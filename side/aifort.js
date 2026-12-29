@@ -49,8 +49,8 @@ function aiSjekk(nå=Date.now()){
   // En rad du har lest, begynner på nytt. Ellers samles øktene i den samme raden.
   const ulest=(store.varsler||[]).some(v=>v.id==='ai'&&!v.l);aiRad([...N,...(ulest?igjen:[])].sort((a,b)=>b.t-a.t).slice(0,20),1);
 }
-function aiRad(L,ny){
-  const før=(store.varsler||[]).find(v=>v.id==='ai');store.aistopp=L.length?L:undefined;dirty=true;varselBorte(id=>id==='ai');if(!L.length||!ny&&!før)return;
+function aiRad(L,ny,angret){
+  const før=(store.varsler||[]).find(v=>v.id==='ai')||angret;store.aistopp=L.length?L:undefined;dirty=true;varselBorte(id=>id==='ai');if(!L.length||!ny&&!før)return;
   const P=[...new Set(L.map(s=>aiW(aiS(s.w))))],K=[...new Set(L.map(s=>aiProg(s.id)))],n=K.length>1?'AI':K[0],sp=L.every(s=>s.sp),ko=S=>S.length>3?[...S.slice(0,2),`${S.length-2} more`]:S;
   const T=sp?`${n==='AI'?'Your AI sessions':n} stopped while you played`:L.length>1?`${L.length} ${n} sessions have stopped`:`${n} has stopped`;
   varsle('ai',{id:'ai',T,s:sp?ramse(ko(L.map(s=>`${aiW(aiS(s.w))} at ${klok(s.t)}`))):L.length>1?ramse(ko(P)):`${aiW(aiS(L[0].w))}, worked for ${dur(L[0].m)}`,n:n==='Codex'?'ChatGPT':'Claude',k:L.length>1?['Show them','aivis']:['Continue','aifort'],stille:!ny});
