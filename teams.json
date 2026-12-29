@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T04:11:57Z",
+ "updated": "2026-12-29T04:15:02Z",
  "teams": [
   {
    "id": "development",
@@ -726,9 +726,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "waiting",
-   "doing": "Smoother menu highlight, waiting for testing",
-   "updated": "2026-12-29T03:48:02Z",
+   "doing": "Closing a menu no longer moves the page. Waiting for testing",
+   "updated": "2026-12-29T04:15:01Z",
    "log": [
+    [
+     "waiting",
+     "Smoother menu highlight, waiting for testing",
+     "2026-12-29T03:48:02Z"
+    ],
     [
      "waiting",
      "The number flicker fix and the new AI session page are in 0.145.0",
@@ -773,11 +778,6 @@
      "waiting",
      "All 24 animations are built, waiting for testing",
      "2026-12-28T22:17:29Z"
-    ],
-    [
-     "working",
-     "Building the 24 approved animations",
-     "2026-12-28T20:54:28Z"
     ]
    ]
   }
