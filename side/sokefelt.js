@@ -10,7 +10,7 @@ function sokDeler(q){
   return{G:nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
-  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Add to a group">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
+  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
 }
 function find(){
   const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}sokI=Math.min(sokI,hits.length-1);let i=0;
@@ -36,7 +36,7 @@ function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();
 const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search games, songs and pages',sokStort=p=>{$('sf').classList.toggle('stor',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find()}else{sqbHusk();sokVed=null;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
 const pick=i=>{const h=hits[i];if(!h)return;if(h[4]?.bli)return h[3]();sokLukk();h[3]()};
 $('q').oninput=find;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(q0()||sokVed||sokI>=0)pick(sokI)};
-$('hits').onclick=e=>{if(sqbTrykk(e))return;const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)gruppeValg(hits[+p.dataset.pluss][4].pluss);else if(b&&e.target.closest('[data-apne]')){const f=hits[+b.dataset.hit]?.[4]?.apne;if(f){sokLukk();f()}}else if(b)pick(+b.dataset.hit)};
+$('hits').onclick=e=>{if(sqbTrykk(e))return;const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)festFra(hits[+p.dataset.pluss][4].pluss);else if(b&&e.target.closest('[data-apne]')){const f=hits[+b.dataset.hit]?.[4]?.apne;if(f){sokLukk();f()}}else if(b)pick(+b.dataset.hit)};
 addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.activeElement?.matches('input,textarea,select')&&!$('dlg').open){e.preventDefault();return $('q').focus()}
   if(!$('sf').contains(document.activeElement)||!$('sf').classList.contains('stor'))return;const iFelt=document.activeElement===$('q');
