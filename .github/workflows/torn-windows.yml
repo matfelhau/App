@@ -1,0 +1,23 @@
+name: Nye Codex-chatter og utkast på Windows
+# Codex er falsk i alle prøvene, og GitHub-svaret er lagt inn. Ingen kvote brukes.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml', 'program/nychat*-app-test.js', 'program/nyokt-test.js']
+permissions: { contents: read }
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright@1.56.1
+      - run: for i in 1 2 3; do node nyokt-test.js || exit 1; done
