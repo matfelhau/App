@@ -37,7 +37,7 @@ function oaFarger(D){
 function oaSiden(L){const M=new Map;let m=0,n=0;for(const[k,Q]of perDag(L)){M.set(k,[m,n]);m+=delSum(Q);n+=Q.length}return M}
 // Halvårene, når begge har dager som er målt.
 function oaHalvaar(V,y,nå){
-  const g=y+'-07-01',del=[V.filter(x=>key(x.s)<g),V.filter(x=>key(x.s)>=g)],målt=f=>Object.keys(store.days).some(k=>k.startsWith(y)&&(f?k<g:k>=g));if(!målt(1)||!målt(0)||!V.length)return'';
+  const g=y+'-07-01',del=[V.filter(x=>key(x.s)<g),V.filter(x=>key(x.s)>=g)],målt=f=>maalteDager().some(k=>k.startsWith(y)&&(f?k<g:k>=g));if(!målt(1)||!målt(0)||!V.length)return'';
   const[A,B]=del.map(Q=>new Map(perSpill(Q))),T=perSpill(V).slice(0,6),top=Math.max(1,...T.flatMap(([n])=>[A.get(n)||0,B.get(n)||0])),d=Math.round(delSum(del[1])-delSum(del[0])),over=nå>=y+'-12-31',igjen=over?0:until(y+'-12-31')-until(nå);
   return`<section>${hdr('First and second half',`${d?`${dur(Math.abs(d))} ${d>0?'more':'less'}`:'The same'} since 1 July${igjen?`, with ${fl(igjen,'day')} left`:''}`)}<div class="odh">${T.map(([n])=>{const a=A.get(n)||0,b=B.get(n)||0,f=Math.round(b)-Math.round(a);return`<div style="--q:${spillfarge(n)}">${ico(n)}<b class="el">${tilSpill(n)}</b><span>${[[a,'January to June'],[b,'July to December']].map(([m,t],i)=>`<u data-tip="${t}\t${m>=.5?dur(m):'–'}"><i class="${i?'':'lys'}" style="width:${(m/top*100).toFixed(1)}%"></i></u>`).join('')}</span><span class="m">${[a,b].map(m=>`<s>${m>=.5?dur(m):'–'}</s>`).join('')}</span><b class="${f>0?'mdopp':''}">${f?(f>0?'+':'−')+dur(Math.abs(f)):'0'}</b></div>`}).join('')}</div></section>`;
 }
