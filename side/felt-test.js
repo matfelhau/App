@@ -27,6 +27,10 @@ async function test(){
   // Belastningen gjennom dagen: en skadd bolk hentes fra kopien, resten står
   const K2=ny();K2.days[k].yt={120:[20,14,46,50],121:[20,15,-1,51]};const z=structuredClone(K2);z.days[k].yt={120:[20,140,46,50],121:[20,15,-1,51],122:[3,9,8,7],999:[1,1,1,1]};await rett(z,K2);
   a.deepEqual(z.days[k].yt,{120:[20,14,46,50],121:[20,15,-1,51],122:[3,9,8,7]});const u=structuredClone(K2);delete u.days[k].yt;await rett(u,K2,false);a.equal(u.days[k].yt,undefined);
+  const K3=structuredClone(K2);K3.days[k].yt[120].push(6);await rett(structuredClone(K3),K3,false);
+  for(const v of [[20,14,46,50,21],[20,14,46,50,0],[20,14,-1,50,2],[20,14,46,50,2.5]]){
+    const d=structuredClone(K3);d.days[k].yt[120]=v;await rett(d,K3);a.deepEqual(d.days[k].yt,K3.days[k].yt)
+  }
   console.log('OK: skadde felt, flytting, tvetydige treff, nyere rader og sletting');
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

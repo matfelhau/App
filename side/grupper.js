@@ -3,10 +3,12 @@
 const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],festede=()=>store.links.filter(l=>!l.g),
   // Settet som alt heter det du skrev, også med andre store bokstaver. Et navn av bare tegn har ingen bokstaver å ligne på.
   grpLik=g=>grpNavn().find(x=>navnEkte(x)===g)??(likt(g)?grpNavn().find(x=>likt(navnEkte(x))===likt(g)):undefined),erSide=l=>/^side:/.test(l.u),erSpill=l=>/^spill:/.test(l.u);
+// To adresser er like når de åpner det samme. På nettet skiller stien og resten mellom store og små bokstaver, og det gjør også id-er i lenker som spotify:.
+function snLik(u){const m=/^(https?:\/\/[^/?#]*)(.*)$/is.exec(u);return m?m[1].toLowerCase()+m[2]:/^(app|side|spill):|^[a-z]:\\|^[^:]*$/i.test(u)?u.toLowerCase():u}
 // Før 0.160.0 lå snarveiene i grupper. Alt festes i den rekkefølgen menyen hadde, og en gruppe som åpnet flere programmer, blir et sett.
 function renskSnar(s){
   if(s.snarny===true)return;s.snarny=true;const erS=l=>/^side:/.test(l.u),erP=l=>/^spill:/.test(l.u),L=s.links,q=L.find(l=>/spill|game/i.test(l.g))?.g,G=[...new Set(L.map(l=>l.g).filter(Boolean))].sort((a,b)=>(b===q)-(a===q)),sett=new Set,fest=[],inni=[];
-  for(const g of[...G,''])for(const l of L.filter(l=>l.g===g)){const k=l.u.toLowerCase();if(!sett.has(k)){sett.add(k);fest.push({...l,g:''})}}
+  for(const g of[...G,''])for(const l of L.filter(l=>l.g===g)){const k=snLik(l.u);if(!sett.has(k)){sett.add(k);fest.push({...l,g:''})}}
   const grp=s.grp&&typeof s.grp==='object'?{...s.grp}:{},med=s.medspill&&typeof s.medspill==='object'?{...s.medspill}:{};
   for(const g of G){const M=L.filter(l=>l.g===g),P=M.filter(l=>!erS(l)&&!erP(l)),x=M.find(erP);if(P.length>1||P.length&&(med[g]?.length||grp[g]?.ord))inni.push(...P.map(l=>({...l,id:uid()})),...(x?[{...x,id:uid()}]:[]));else{delete grp[g];delete med[g]}}
   s.links=[...fest,...inni];if(s.grp)s.grp=grp;if(s.medspill)s.medspill=med;
@@ -68,7 +70,7 @@ function hjFelt(){
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
 const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};
 /* ---------- Fest noe nytt ---------- */
-const festetSom=(u,n)=>festede().find(l=>l.u.toLowerCase()===u.toLowerCase()||/^app:/.test(u)&&/^app:/.test(l.u)&&likt(snProg(l))===likt(n));
+const festetSom=(u,n)=>festede().find(l=>snLik(l.u)===snLik(u)||/^app:/.test(u)&&/^app:/.test(l.u)&&likt(snProg(l))===likt(n));
 function festNy(l,plass=-1){const før=store.links,F=festede(),ny={id:uid(),g:'',...l};if(plass>=0&&plass<F.length)F.splice(plass,0,ny);else F.push(ny);store.links=[...F,...før.filter(x=>x.g)];undone=()=>store.links=før;save();draw()}
 // Radene å velge fra: [tegn, navn, slag, adresse]. Uten søk står det du bruker mest øverst.
 function snValgbare(q){
@@ -97,7 +99,7 @@ function grEndre(g=''){
 }
 const grHint=()=>{const o=$('geo').value.trim();$('geh').textContent=o?`Type ${o} in search and press Enter to open the set.`:'A word of your own that opens this set from search.'};
 function grSkjema(){
-  const chip=(gjor,id,b,n,t)=>`<button type="button" class="bt" data-do="${gjor}" data-id="${esc(id)}" aria-label="${t} ${esc(n)}">${b}<span class="el">${esc(n)}</span>✕</button>`,har=u=>gred.L.some(l=>l.u.toLowerCase()===u.toLowerCase()),B=synlige().filter(x=>x.s==='ok').sort(BIBSORT.sist),SN=new Set(B.flatMap(navnene)),S=nSkjult(),
+  const chip=(gjor,id,b,n,t)=>`<button type="button" class="bt" data-do="${gjor}" data-id="${esc(id)}" aria-label="${t} ${esc(n)}">${b}<span class="el">${esc(n)}</span>✕</button>`,har=u=>gred.L.some(l=>snLik(l.u)===snLik(u)),B=synlige().filter(x=>x.s==='ok').sort(BIBSORT.sist),SN=new Set(B.flatMap(navnene)),S=nSkjult(),
     P=[...festede().filter(l=>!erSide(l)&&!erSpill(l)).map(l=>({n:l.n,u:l.u})),...start.filter(a=>!avinst(a)&&!SN.has(likt(a.n))&&!S(a.n)).map(a=>({n:a.n,u:'app:'+a.id}))].filter((l,i,A)=>!har(l.u)&&A.findIndex(y=>y.u===l.u)===i),naa=naaApne().filter(l=>!har(l.u));gred.P=P;gred.naa=naa;
   $('gepr').innerHTML=gred.L.map((l,i)=>chip('geprut',i,lenkeIko(l),l.n,'Remove')).join('')+(P.length?sel('gepny','',[['','Add a program',1],...P.map((l,i)=>[i+1,l.n])],'Add a program','plus'):'')+(naa.length>1?`<button type="button" class="bt" data-do="genaa">${ic('plus')}Add the ${naa.length} that are open</button>`:'');
   const x=gred.s&&medNavn(gred.s);$('gesp').innerHTML=x?chip('gesput','',spillIko(x),visX(x),'Remove'):B.length?sel('gespny','',[['','Choose a game',1],...B.map(x=>[x.id,visX(x)])],'Choose a game','plus'):`<span class="m">${synlige().length?'MAYA can’t start any of your games yet':'No games found yet'}</span>`;
