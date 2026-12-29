@@ -16,7 +16,7 @@ jobs:
   styr:
     if: "!contains(github.event.head_commit.message, 'bare:') || contains(github.event.head_commit.message, 'bare:styr')"
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -32,6 +32,17 @@ jobs:
         if: always()
       - run: node program/ainaa-test.js
         if: always()
+      # Halvskrevet tekst når MAYA lukkes og åpnes. Pakkes med en nøkkel som bare finnes i denne kjøringen.
+      - name: Halvskrevet tekst over en omstart
+        if: always()
+        shell: bash
+        working-directory: program
+        run: |
+          [ -f utkast-app-test.js ] || exit 0
+          mkdir -p nokkel; node -e "const{publicKey:o,privateKey:p}=require('crypto').generateKeyPairSync('ed25519'),f=require('fs');f.writeFileSync('nokkel/privat.pem',p.export({type:'pkcs8',format:'pem'}));f.writeFileSync('nokkel/offentlig.pem',o.export({type:'spki',format:'pem'}))"
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright-core
+          PLAYWRIGHT=playwright-core node utkast-app-test.js
   windows:
     if: "!contains(github.event.head_commit.message, 'bare:mappe') && !contains(github.event.head_commit.message, 'bare:styr')"
     strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:varsel') && '[\"varsel\"]' || contains(github.event.head_commit.message, 'bare:ideas') && '[\"ideas\"]' || contains(github.event.head_commit.message, 'bare:tre') && '[\"ui\",\"skala\",\"navn\"]' || contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || contains(github.event.head_commit.message, 'bare:snarvei') && '[\"snarvei\"]' || contains(github.event.head_commit.message, 'bare:minecraft') && '[\"minecraft\"]' || contains(github.event.head_commit.message, 'bare:hopp') && '[\"hopp\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\",\"snarvei\",\"minecraft\",\"varsel\",\"ideas\"]') }}" } }
