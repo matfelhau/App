@@ -9,13 +9,88 @@ function flyttSpill(s,g,n){bibGlemTid();
 // Timene før MAYA som ikke kom fra Steam. Er de skrevet inn på et Steam-spill før timene er hentet, er det Steam sine timer, og de byttes ut når de hentes.
 const egneTimer=x=>{const n=foer(x.m)?x.m:x.n;return store.steam?.includes(n)?haand(n):!store.steam&&x.k.some(e=>e.b==='Steam')?0:foer(n)};
 const kanSlaas=(a,b)=>!!a&&!!b&&a.id!==b.id;
+// Angre et navnebytte uten å spole målingen tilbake. Historikken kan ha vokst
+// mens Undo sto på skjermen. Husk bare de navnene som faktisk blir flyttet.
+function angreNavn(s,G,n,gjør){
+  const samme=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sett=(o,k,v)=>{if(v===undefined)delete o[k];else o[k]=v};
+  const felt=({days,sess,lytt,sanger,...valg})=>valg,før=structuredClone(felt(s)),endret=[],dager=[],økter=[];
+  const flyttes=o=>o&&G.some(g=>has(o,g)),plukk=o=>structuredClone(Object.fromEntries([...G,n].filter(k=>has(o,k)).map(k=>[k,o[k]])));
+  for(const [k,d] of Object.entries(s.days)){
+    for(const f of ['a','t','mp','o','v','mic','cam','f','aap','fs','l','kl'])if(flyttes(d[f]))dager.push({k,f,fra:plukk(d[f])});
+    if(G.includes(d.px?.r?.[0]))dager.push({k,f:'px',fra:structuredClone(d.px.r)})
+  }
+  for(const x of s.sess)if(G.includes(x.n)||flyttes(x.ap))økter.push({x,fra:structuredClone(x)});
+  gjør();
+  const etter=felt(s),utenApp=!has(før.apps,n),målt=()=>Object.values(s.days).reduce((t,d)=>t+(d.a?.[n]||0),0),start=utenApp?målt():0;
+  for(const k of new Set([...Object.keys(før),...Object.keys(etter)])){
+    if(!samme(før[k],etter[k]))endret.push([k,før[k],structuredClone(etter[k])])
+  }
+  for(const d of dager)d.til=structuredClone(d.f==='px'?s.days[d.k].px.r:s.days[d.k][d.f][n]);
+  for(const o of økter)o.til=structuredClone(o.x.ap);
+  // Det som er målt på det felles navnet etterpå, tilhører fortsatt det navnet.
+  function tillegg(f,a,b,c){
+    if(samme(b,c))return a;
+    if(c===undefined)return c;
+    if(f==='f'||f==='aap'){
+      const nye=c.slice(b.length);
+      if(c[b.length-1]>b.at(-1))nye.unshift(b.at(-1),c[b.length-1]);
+      return loggSlaaI([...(a||[]),...nye],f==='f'?60:1)
+    }
+    if(f==='t'||f==='o')return tilMed(a||{},b,c);
+    if(f==='v')return c;
+    if(f==='fs'||f==='l'||f==='kl'){
+      const ant=f==='fs'?2:f==='l'?5:4,r=c.slice();
+      for(let i=0;i<ant;i++)r[i]=(a?.[i]||0)+(c[i]-b[i]);
+      if(f==='kl')r[4]=[...(a?.[4]||[]),...c[4].slice(b[4].length)];
+      return r
+    }
+    return (a||0)+(c-b)
+  }
+  return ()=>{
+    if(store!==s)return;
+    // Målet kan ha vært et installert spill uten egen rad før sammenslåingen.
+    const ny=utenApp&&målt()>start&&s.apps[n];
+    for(const [k,a,b] of endret)sett(s,k,trefletting(a,b,s[k]));
+    if(ny&&!has(s.apps,n))s.apps[n]={c:ny.c};
+    for(const {k,f,fra,til} of dager){
+      const o=s.days[k]?.[f];if(!o)continue;
+      if(f==='px'){if(samme(o.r,til))o.r=fra;continue}
+      sett(o,n,tillegg(f,fra[n],til,o[n]));
+      for(const g of G)if(has(fra,g)){
+        // En siste måling under det gamle nettstedsnavnet kan komme fra vinduet som fortsatt er åpent.
+        if(!has(o,g))o[g]=fra[g];
+        else if(f==='f'||f==='aap')o[g]=loggSlaaI([...fra[g],...o[g]],f==='f'?60:1);
+        else if(f==='t'||f==='o')o[g]=tilMed(fra[g],{},o[g]);
+        else if(typeof o[g]==='number')o[g]=f==='v'?Math.max(fra[g],o[g]):fra[g]+o[g]
+      }
+    }
+    // seen kan ha forlenget en omdøpt økt i stedet for å lage en ny.
+    // Del av bare forlengelsen, ellers får den gamle økten også de nye minuttene.
+    let delt=false;
+    for(const {x,fra,til} of økter){
+      if(fra.n!==x.n&&x.m>fra.m){
+        const b=(x.b||[]).slice(fra.b?.length||0),mu=(x.mu||[]).slice(fra.mu?.length||0);
+        const y={n:x.n,s:b[0]?.[0]===fra.e?b.shift()[1]:fra.e,e:x.e,m:x.m-fra.m,b};
+        if(mu.length)y.mu=mu;
+        if(x.ap)y.ap=tilMed({},til,x.ap);
+        s.sess.push(y);delt=true;
+        for(const k of ['m','e','b','mu','ap'])sett(x,k,fra[k])
+      }else if(til)x.ap=tilMed(fra.ap||{},til,x.ap||{});
+      x.n=fra.n
+    }
+    if(delt)s.sess.sort((a,b)=>a.s-b.s);
+    bibGlemTid();cur=null
+  }
+}
 function slaaSammen(a,b){
-  const før=structuredClone(store),n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store,h=egneTimer(a)+egneTimer(b),stoppet=vsAv(n);
+  const n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store,h=egneTimer(a)+egneTimer(b),stoppet=vsAv(n);
+  const tilbake=angreNavn(s,G,n,()=>{
   s.samme={...s.samme};delete s.samme[n];for(const k in s.samme)if(G.includes(s.samme[k]))s.samme[k]=n;for(const x of G)s.samme[x]=n;
   mkSplitt(()=>{for(const x of G)flyttSpill(s,x,n)});if(!stoppet)vsPaa(n);if(b.n!==n&&has(s.foer||{},b.n))delete s.foer[b.n];if(f+g>0)s.foer={...s.foer,[n]:f+g};if(s.haand||h){s.haand={...s.haand};for(const x of[...G,n,b.n])delete s.haand[x];if(h)s.haand[n]=h}
   koSammen(s,[...G,b.n,n],n);for(const x of s.fullfort||[])if(G.some(q=>likt(q)===likt(x.n)))x.n=navnEkte(n);
   if(has(s.apps,n)&&s.apps[n].c==='Annet')s.apps[n]={...s.apps[n],c:'Spill',u:1};
-  cur=null;undone=()=>{store=før;cur=null;oqSend()};save();draw();say(`${visX(a)} is now part of ${visX(b)}.`,true);
+  });
+  cur=null;undone=()=>{tilbake();oqSend()};save();draw();say(`${visX(a)} is now part of ${visX(b)}.`,true);
 }
 function slaaSkjema(a,b){
   $('dlg').innerHTML=`<form id="slf"><h2>Merge two games?</h2><div class="slp"><span>${spillIko(a)}<b class="el">${esc(visX(a))}</b><span class="m">${spillTimer(a)}</span></span>${ic('chevron-right')}<span>${spillIko(b)}<b class="el">${esc(visX(b))}</b><span class="m">${spillTimer(b)}</span></span></div><p class="m">They become one game called ${esc(visX(b))}, with ${timerTekst(a.min+b.min)} in total. Time you play in either one is counted there from now on. They can’t be split again later.</p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Merge</button></div></form>`;
