@@ -12,11 +12,13 @@ const acKnapper=q=>`<div class="aqk"><button class="bt" data-do="acnei" data-id=
 const acHvor=q=>`${q.agent?`<small>Asked by an agent: ${esc(q.agent)}</small>`:''}${q.mappe?`<small>In ${esc(q.mappe)}</small>`:''}`;
 const acKort=q=>{const hel=!q.lang&&q.L.reduce((a,f)=>a+f[1].length+f[1].split('\n').length*30,0)<420;return`<div class="aq"><b>${acTit(q)}</b>${acSpor(q.id).length>1?`<small>One of ${acSpor(q.id).length} questions</small>`:''}${hel?acFelt(q)+acHvor(q)+acKnapper(q):`<div class="aqk"><button class="bt" data-do="acapne" data-id="${q.id}">Read it and answer</button></div>`}</div>`};
 /* ---------- Hentingen ---------- */
+// Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
+let acKall=0,acSporK=0;const acSvarK=new Map;
 async function acHent(){
-  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||ideJobbSpor())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId;
-  try{const o=await acLes('aispor');acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);
+  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||ideJobbSpor())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall;
+  try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);
     const vis=JSON.stringify([acQ,[...acG]]);if(vis!==acVist&&page==='ai'){acVist=vis;soft()}
-    if(id&&!playing()){const d=await acLes('aichat',id+(acAlle===id?'|alle':''));if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{acHenter=false}
+    if(id&&!playing()){const d=await acLes('aichat',id+(acAlle===id?'|alle':''));if(kall<(acSvarK.get(id)||0))return;acSvarK.set(id,kall);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&kall===acKall&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{if(kall===acKall)acHenter=false}
 }
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);
 // Teksten går ut av feltet med en gang du sender, og står bare i samtalen. Kom den ikke fram, legges den tilbake i feltet, foran det du har begynt på siden.
@@ -114,8 +116,8 @@ function acTegn(){
 const acHoyde=()=>sfHoyde('acf',200),acSporr=()=>sfSporr('acf',`${aiProg(acId)} is still working`,'A copy can change the same files at the same time.','Send to a copy','ackopi');
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.
 function acPlass(){for(const e of document.querySelectorAll('#aich,#npp,#nyo,#skp'))acPlassen(e)}
-function acPlassen(e){const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min({aich:1100,skp:720}[e.id]||480,m.width<760?m.width:m.width-96)+'px'})}
-function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();if(acId!==id){acD=acHusk.has(id)?{kan:'ser',S:acHusk.get(id),spor:[]}:null;acFeil='';$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();($('acf')||$('aich')).focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
+function acPlassen(e){const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min({aich:1100,skp:skBred()?1100:720}[e.id]||480,m.width<760?m.width:m.width-96)+'px'})}
+function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();skLukkAlt();if(acId!==id){acD=acHusk.has(id)?{kan:'ser',S:acHusk.get(id),spor:[]}:null;acFeil='';$('aich')?.remove()}acId=id;ayPanel=false;acTegn();if(page==='ai')draw();($('acf')||$('aich')).focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
 function acLukk(){const id=acId;if(!id)return;acId='';acD=null;acFeil='';acTegn();[...document.querySelectorAll('[data-do=acapne]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})}
 /* ---------- Å slå det på i Claude Code ---------- */
 // Du ser nøyaktig hva som legges til, og hvor, før noe skrives.

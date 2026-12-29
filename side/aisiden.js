@@ -1,7 +1,7 @@
 /* AI som egen side: hvem som jobber nå, prosjektene, tiden og året. Settes inn foran start.js av build.py. Tiden og prosjektene regnes ut i pcai.js. */
 // AINAA er svaret fra core.js (ainaa:): {st:'ok'|'logg', L:[{id, tit, s, e, status, hvorfor, state, lever, naa:[verktøy, fil], ferdig, ny, A: agentene, tok, filer, siste}]}. Det ligger bare i minnet, og titlene vises bare her.
 const AIFANER={ainaa:['Now','radio'],aisak:['Issues','git-branch'],aipro:['Projects','folder'],aiide:['Ideas','lightbulb'],aitid:['Time','trending-up'],aiaar:['Your year','sparkles']};
-let aiFane='ainaa',AINAA=null,aiFeil=false,aiHenter=false,aiSpurt=0,aiFlere=new Set,aiSok='',aiSort='sist',aiGraf='pro';
+let aiFane='ainaa',AINAA=null,aiFeil=false,aiHenter=false,aiSlaatt='',aiSpurt=0,aiFlere=new Set,aiSok='',aiSort='sist',aiGraf='pro';
 const aiHer=()=>{const m=/^#ai\/([cx][0-9a-f]{12})$/.exec(location.hash);return m?.[1]||''};
 const aiW2=id=>aiS(aiW2r(id)),aiW2r=id=>{if(nyW.has(id))return nyW.get(id);const x=ais.find(x=>x.a+x.id===id);if(x?.w!=null)return x.w;
   // Den nyeste dagen økta er på. Spørres det om mange økter, er det for tregt å samle alle øktene i historikken hver gang.
@@ -18,9 +18,10 @@ const aiFarge=w=>AIPAL[(aiFarger().get(w)??0)%AIPAL.length],aiMerke=w=>`<i class
 // Med 'stille' leses bare det som er nytt i loggene, så siden er klar når du åpner den.
 // Svarer ikke core.js innen AIVENT, sier siden det og prøver igjen, i stedet for å vente for alltid. Med «mer» er ikke alle loggene lest ennå, og resten hentes med en gang.
 const AIVENT=3e4;
+// Bare et ferdig oppslag på akkurat den økta (aiSlaatt) kan si at den er borte. Velger du en annen imens, slås den opp med en gang.
 async function aiHent(meny){
-  const stille=meny==='stille';if(aiHenter&&!(aiHenter.stille&&!stille)||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!(aiFane==='aiide'&&ideJobbSpor())&&!aiHer())||!stille&&document.hidden||playing())return;const merke=aiHenter={stille};const id=stille?'stille':aiHer();aiSpurt=Date.now();
-  try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(aiHenter!==merke||o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;if(JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
+  const stille=meny==='stille';if(aiHenter&&!(aiHenter.stille&&!stille)&&!(!stille&&aiHer()&&aiHenter.id!==aiHer())||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!(aiFane==='aiide'&&ideJobbSpor())&&!aiHer())||!stille&&document.hidden||playing())return;const id=stille?'stille':aiHer(),merke=aiHenter={stille,id};aiSpurt=Date.now();
+  try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(aiHenter!==merke||o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;const ny=!stille&&id&&!o.mer&&aiSlaatt!==id;if(ny)aiSlaatt=id;if(ny||JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
   catch{if(aiHenter!==merke)return;if((!stille||page==='ai')&&!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{if(aiHenter===merke)aiHenter=false}
 }
 setInterval(aiHent,6e3);
@@ -80,7 +81,7 @@ function aiOkDag(id,d,L){
   return`<div class="aiogr"><button class="aiog" data-do="aiflere" data-id="${k}" data-okn="${d}" aria-expanded="${ut}"><i class="${s===L.length?'stoppet':'ferdig'}">${ic(s===L.length?'circle-x':'check')}</i><b>${nearT(L[0].e)}</b><span class="el"><s>${fl(L.length,'agent')}</s>${s?`, ${s} stopped`:''}</span><u>${aiTid(t)}</u>${ic('chevron-down')}</button>${ut?`<div class="aiof" data-fold="${k}">${(aiFlere.has(m)?L:L.slice(0,8)).map(aiOkFerdig).join('')}${aiVisFlere(m,L,8)}</div>`:''}</div>`;
 }
 function aiOktSide(id){
-  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);if(!r)return[w||'No folder',AINAA&&!aiHenter?'The log of this session is gone':'','',`<section>${AINAA&&!aiHenter?tomSide('terminal','Can’t show this session','The logs are deleted after about a month.'):'<div class="empty" aria-busy="true" aria-label="The session"></div>'}</section>`];
+  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);const borte=AINAA&&aiSlaatt===id;if(!r)return[w||'No folder',borte?'The log of this session is gone':'','',`<section>${borte?tomSide('terminal','Can’t show this session','The logs are deleted after about a month.'):'<div class="empty" aria-busy="true" aria-label="The session"></div>'}</section>`];
   const k=aiKol(r),m=aiJobbet(id),J=r.A.filter(a=>a.st==='jobber').sort((a,b)=>a.s-b.s),D=r.A.filter(a=>a.st!=='jobber').sort((a,b)=>b.e-a.e),still=m===null?null:Math.max(0,(r.e-r.s)/6e4-m),f=D.filter(a=>a.st==='ferdig').length;
   const dager=new Map;for(const a of D){const d=key(a.e);dager.get(d)?.push(a)||dager.set(d,[a])}
   const jobb=k==='jobb',status=jobb&&J.length&&(!r.naa||r.naa[0]==='agent')?`Waits for ${fl(J.length,'agent')}`:aiStatT(r,k),F=r.F||[],kf=`okf-${id}`;
@@ -131,6 +132,6 @@ function aiHoved(){
   const id=aiHer();if(id)return aiOktSide(id);const tid=aiFane==='aitid',N=len(),e=pB(),a=e+N-1,O=tid?aiOkter(a,e):null;
   return['AI','',(aiKnOppe()?aiKnRad(aiKnapper()):'')+agDel(),`<nav class="fnr pcfn" aria-label="Pages in AI">${Object.entries(AIFANER).map(([k,[t,i]])=>`<button data-do="aifane" data-id="${k}" aria-pressed="${aiFane===k}">${ic(i)}${t}</button>`).join('')}</nav>`+aiMedKn(tid?aiTidFane(a,e,O)+aiTidDel(a,e):aiFane==='aipro'?aiProFane():aiFane==='aiaar'?aiAarFane():aiFane==='aisak'?aySakFane():aiFane==='aiide'?ayIdeFane():aiNaaFane()+atDel())];
 }
-const AISDO={aiprosak:r=>{store.sakrep={...skS(),r};save();aiValgt='';aiFane='aisak';draw();skHent()},aifane:k=>{aiFane=k;aiValgt='';skLukk();aiFlere.clear();if(location.hash==='#ai')draw();else location.hash='ai';aiHent();skHent()},aiflere:k=>{aiFlere.has(k)?aiFlere.delete(k):aiFlere.add(k);draw()},aisort:k=>{aiSort=k;draw()},aigraf:k=>{aiGraf=k;draw()},aifort:id=>acApne(id),aiapne:id=>aiGjor(id,'mappe'),
+const AISDO={aiprosak:r=>{store.sakrep={...skS(),r};save();aiValgt='';aiFane='aisak';draw();skHent()},aifane:k=>{aiFane=k;aiValgt='';skLukkAlt();aiFlere.clear();if(location.hash==='#ai')draw();else location.hash='ai';aiHent();skHent()},aiflere:k=>{aiFlere.has(k)?aiFlere.delete(k):aiFlere.add(k);draw()},aisort:k=>{aiSort=k;draw()},aigraf:k=>{aiGraf=k;draw()},aifort:id=>acApne(id),aiapne:id=>aiGjor(id,'mappe'),
   aivindu:async id=>{try{if(await desk.fs.readFile('aivindu:'+id)==='bak')say('Windows kept the window behind this one. It is marked in the taskbar.')}catch{say(`Couldn’t find the window. ${aiProg(id)} is open in one of your terminals or editors.`)}}};
 document.addEventListener('input',e=>{if(e.target.id!=='aisok')return;aiSok=e.target.value;const p=e.target.selectionStart;draw();const i=$('aisok');i?.focus();i?.setSelectionRange(p,p)});
