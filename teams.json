@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:23:12Z",
+ "updated": "2026-12-29T00:23:37Z",
  "teams": [
   {
    "id": "development",
@@ -542,9 +542,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "AI sessions tidied up and approved, waiting for a release",
-   "updated": "2026-12-28T23:51:40Z",
+   "doing": "Sessions that fold away in the AI menu, ready for testing",
+   "updated": "2026-12-29T00:23:36Z",
    "log": [
+    [
+     "waiting",
+     "AI sessions tidied up and approved, waiting for a release",
+     "2026-12-28T23:51:40Z"
+    ],
     [
      "waiting",
      "AI sessions tidied up, ready for testing",
@@ -589,11 +594,6 @@
      "waiting",
      "Open time next to played time is ready, waiting for a yes on the sketch",
      "2026-12-28T18:11:10Z"
-    ],
-    [
-     "working",
-     "Showing both played time and open time for games",
-     "2026-12-28T17:46:30Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
