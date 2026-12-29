@@ -92,12 +92,6 @@ const forsteDag=n=>{const D=store.days,ett=n!==ALLE&&!hvType(n)&&!hvLag(n);retur
 const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b>${vis(a)}</b><b>${vis(b)}</b></div><u>${a+b>0?`<i style="flex:${a||.0001};background:${F[0]}"></i><i style="flex:${b||.0001};background:${F[1]}"></i>`:''}</u></div>`;
 // Spill eller måneder. Står sist øverst til høyre, som fanene på de andre sidene, så de ikke flytter seg.
 const CMSIDER=[['spill','Games'],['mnd','Months'],['dato','Any dates']],cmFane=()=>sideFaner('Compare','cmvis',cmVis,CMSIDER);
-// Raden under tittelen: parene du har lagret.
-function cmRad(V){
-  const P=parSynlige(),her=V&&parHer(V);
-  if(!P.length&&(cmVis!=='spill'||!V))return'';
-  return`<div class="cmf">${P.map(p=>`<button class="bt" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}" ${cmVis==='spill'&&her===p?'aria-current="true"':''}><span class="cmi">${p.n.map(hvIko).join('')}</span><span class="el">${esc(parNavn(p.n))}</span></button>`).join('')}${cmVis!=='spill'||!V?'':her?`<button class="bt" data-do="parmeny" data-id="${esc(her.id)}" aria-haspopup="menu">${ic('check')}Saved${ic('chevron-down')}</button>`:`<button class="bt" data-do="parlagre">${ic('plus')}Save</button>`}${cmVis==='spill'&&V?cmEnhValg():''}</div>`;
-}
 function toSide(){
   if(cmVis==='dato')return dpSide();
   const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}

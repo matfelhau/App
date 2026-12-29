@@ -17,11 +17,6 @@ function toVelg(i,N,v,mot,lag=false,U=[]){
 const toVelgere=(A,B)=>{const N=toNavn();return toVelg(0,N,A,B)+'<span class="m">vs</span>'+toVelg(1,N,B,A)};
 // Rader der den som har mest, får fargen sin.
 const toRader=(R,F)=>`<div class="tor">${R.map(([t,a,b,vis])=>`<div><span class="m">${t}</span><b class="${a>b?'mest':''}" style="--c:${F[0]}">${vis(a)}</b><b class="${b>a?'mest':''}" style="--c:${F[1]}">${vis(b)}</b></div>`).join('')}</div>`;
-/* ---------- Den lille, i Time and stats ---------- */
-function toLiten(){
-  let V=toValgt();if(!V)return'';V=V.slice(0,2);const[A,B]=V,F=ulikeFarger(V),e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),TA=toTall(A,a,e),TB=toTall(B,a,e),P=punkter(a,e,N14),okt=V.every(hvOkt),D=P.map(p=>(span(p.a,p.b,toFilter(A))-span(p.a,p.b,toFilter(B)))/(p.a-p.b+1)),t=v=>v?nf(v):'–',d=v=>v>=1?dur(v):'–';
-  return`<section class="tos">${hdr('Compare',esc(plab()),`<div class="ctl">${toVelgere(A,B)}<button class="bt" data-do="cmvis" data-id="mnd">Two months</button><button class="bt" data-do="cmvis" data-id="spill">See more</button></div>`)}<div class="tod">${D.length>1?forskjell(D,P,V,F):empty('Shows up after two days.')}${toRader(okt?[['Played',TA.m,TB.m,d],['Sessions',TA.o,TB.o,t],['Average',TA.s,TB.s,d],['Longest',TA.l,TB.l,d],['Days played',TA.d,TB.d,t]]:[['Time',TA.m,TB.m,d],['Biggest day',TA.st,TB.st,d],['Days used',TA.d,TB.d,t]],F)}</div>${hvDagensRad()}</section>`;
-}
 const N14=14;
 // Linjen er hvor mye mer du spilte det første enn det andre, i snitt per dag.
 function forskjell(D,P,[A,B],F){
