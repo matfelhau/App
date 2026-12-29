@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:45:18Z",
+ "updated": "2026-12-29T15:48:20Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Building the faster version on Windows",
-   "updated": "2026-12-29T14:51:29Z",
-   "next": "Send the fixes to testing",
+   "doing": "Bygger den nye menyen på Home, Shortcuts, bunnlinjen og ni milepæler",
+   "updated": "2026-12-29T15:48:19Z",
    "log": [
+    [
+     "working",
+     "Building the faster version on Windows",
+     "2026-12-29T14:51:29Z"
+    ],
     [
      "waiting",
      "Raskere bytte av side er sendt til Test",
@@ -113,11 +117,6 @@
      "waiting",
      "Clearer boxes on Stats and faster cards are out in 0.150.0",
      "2026-12-29T05:51:53Z"
-    ],
-    [
-     "waiting",
-     "Clearer boxes on Stats and faster cards are in testing",
-     "2026-12-29T04:51:34Z"
     ]
    ]
   },
