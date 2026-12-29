@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:46:55Z",
+ "updated": "2026-12-29T03:48:02Z",
  "teams": [
   {
    "id": "development",
@@ -726,10 +726,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "waiting",
-   "doing": "The number flicker fix and the new AI session page are in 0.145.0",
-   "updated": "2026-12-29T02:51:50Z",
-   "version": "0.145.0",
+   "doing": "Smoother menu highlight, waiting for testing",
+   "updated": "2026-12-29T03:48:02Z",
    "log": [
+    [
+     "waiting",
+     "The number flicker fix and the new AI session page are in 0.145.0",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "waiting",
      "Number flicker fixed, waiting for testing",
@@ -774,11 +778,6 @@
      "working",
      "Building the 24 approved animations",
      "2026-12-28T20:54:28Z"
-    ],
-    [
-     "waiting",
-     "24 small animations to try, ready for a yes or no",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   }
