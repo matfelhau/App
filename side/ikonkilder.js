@@ -1,8 +1,9 @@
 /* Ikoner når det ikke finnes en programfil å spørre: det Steam alt har på PC-en, snarveien i startmenyen, og til slutt bildeserveren til Steam. Settes inn foran start.js av build.py. */
 const IKDAG='altmulig-steamikoner';let ikNok='',ikBib=null,ikM=new Map,ikEier=null,ikHentet=false;
 // Fra listen over spill du eier: navn til app-id og ikon. Ligger på PC-en og fornyes én gang om dagen.
-function ikEide(){if(ikEier)return ikEier;ikEier=new Map;try{const o=JSON.parse(localStorage.getItem(IKDAG)||'null');for(const r of o?.L||[])if(/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&/^[0-9a-f]{40}$/.test(r[2]))ikEier.set(likt(r[1]),r)}catch{}return ikEier}
+function ikEide(){if(ikEier)return ikEier;ikEier=new Map;try{const o=JSON.parse(localStorage.getItem(IKDAG)||'null');for(const r of o?.L||[])if(/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&/^[0-9a-f]{40}$/.test(r[2]))ikEier.set(likt(butNavn(r[1])),r)}catch{}return ikEier}
 function ikKilder(n,spill){
+  if(nettSp(n))return[];
   const nok=BIB.length+'|'+start.length+'|'+STIER.length+'|'+ikEide().size+'|'+BNAVN.size;if(nok!==ikNok||ikBib!==BIB){ikNok=nok;ikBib=BIB;ikM=new Map}if(ikM.has(n))return ikM.get(n);
   const K=[],x=spill&&medNavn(n);if(x){const S=ikonStier(n,spillSti(x));for(const p of S)K.push('ikon:'+p);if(S[0]&&n!=='Minecraft')K.push('naboikon:'+n+'|'+S[0]);const e=ikEide().get(likt(n))||ikEide().get(likt(x.n)),id=x.k.find(k=>k.b==='Steam')?.id||x.sa||e?.[0];if(/^\d{1,10}$/.test(id||''))K.push('steamikon:'+id);if(e)K.push(`prikon:https://media.steampowered.com/steamcommunity/public/images/apps/${e[0]}/${e[2]}.jpg`)}
   if(/^[^\\/:*?"<>|]{1,80}$/.test(n))K.push('startikon:'+n);if(x){

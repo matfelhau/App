@@ -4,7 +4,7 @@ let BIB=[],bibKlar=false;
 // Verktøy som selges i spillbutikkene. De er ikke spill, om du ikke selv har valgt det.
 const VERKTOY=new Set(['crosshairx','crosshairv2','wallpaperengine','losslessscaling','3dmark','soundpad','aseprite','blender','obsstudio','fpsmonitor','steamvr','vtubestudio','sharemouse','displayfusion','borderlessgaming','steamworkscommonredistributables','vroidstudio','warudo','animaze','unityhub']),erVerktoy=e=>VERKTOY.has(likt(e.n))||e.b==='Epic'&&/^(UE_\d|Unreal Engine)/i.test(e.n);
 const BUTIKK={Steam:/^\d{1,20}$/,Epic:/^[\w.-]+:[\w.-]+:[\w.-]+$/,HoYoPlay:/^\w+$/,Xbox:/^[\w.-]+![\w.-]+$/};
-function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:String(x.n),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;bibHuskId();huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
+function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:butNavn(String(x.n),x.b),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;bibHuskId();huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
 const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
 const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
@@ -23,7 +23,7 @@ function renskBibliotek(s){
 // Id-ene et målt spill har hatt i butikkene, lagres i store.apps[spill].bid. Da er det samme spillet også når butikken gir det nytt navn, eller det flyttes, avinstalleres og legges inn igjen.
 const bibId=e=>e.b+':'+e.id,bidAv=n=>Array.isArray(store.apps[n]?.bid)?store.apps[n].bid:[],bidKart=()=>{const M=new Map;for(const n in store.apps)for(const i of bidAv(n))if(!M.has(i))M.set(i,n);return M};
 function bibHuskId(){
-  if(!loaded||demo)return;const M=bidKart();for(const x of bibLag())if(x.m&&has(store.apps,x.m)&&catOf(x.m)==='Spill')for(const e of x.k)if(e.b&&!M.has(bibId(e))){M.set(bibId(e),x.m);store.apps[x.m].bid=[...bidAv(x.m),bibId(e)];dirty=true}
+  if(!loaded||demo)return;for(const n in NETTSPILL)if(store.apps[n]?.bid){delete store.apps[n].bid;dirty=true}const M=bidKart();for(const x of bibLag())if(x.m&&has(store.apps,x.m)&&catOf(x.m)==='Spill')for(const e of x.k)if(e.b&&!M.has(bibId(e))){M.set(bibId(e),x.m);store.apps[x.m].bid=[...bidAv(x.m),bibId(e)];dirty=true}
 }
 // Det målte navnet til spillet i en butikk: id-en først, så mappen, så navnet.
 const iMappen=(p,d)=>{d=d.toLowerCase().replace(/\\+$/,'')+'\\';return d.length>4&&String(p||'').toLowerCase().startsWith(d)};
