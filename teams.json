@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T07:01:49Z",
+ "updated": "2026-12-29T07:02:19Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.151.0",
-   "updated": "2026-12-29T06:10:20Z",
-   "version": "0.151.0",
+   "status": "working",
+   "doing": "Testing 0.152.0, with a tidier League",
+   "updated": "2026-12-29T07:02:18Z",
+   "version": "0.152.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.151.0",
+     "2026-12-29T06:10:20Z"
+    ],
     [
      "working",
      "Testing that answers on the new Ideas page are sent",
@@ -173,11 +178,6 @@
      "waiting",
      "Artist pictures in search look good, waiting for the finished 0.149.0",
      "2026-12-29T04:37:44Z"
-    ],
-    [
-     "waiting",
-     "The page no longer jumps when a menu closes, waiting for the finished 0.149.0",
-     "2026-12-29T04:29:37Z"
     ]
    ]
   },
