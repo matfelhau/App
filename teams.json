@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:35:48Z",
+ "updated": "2026-12-29T01:38:53Z",
  "teams": [
   {
    "id": "development",
@@ -544,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "Sessions that fold away in the AI menu, ready for testing",
-   "updated": "2026-12-29T00:23:36Z",
+   "doing": "Tidier tables in AI answers and a calmer Now page, ready for testing",
+   "updated": "2026-12-29T01:38:52Z",
    "log": [
+    [
+     "waiting",
+     "Sessions that fold away in the AI menu, ready for testing",
+     "2026-12-29T00:23:36Z"
+    ],
     [
      "waiting",
      "AI sessions tidied up and approved, waiting for a release",
@@ -591,11 +596,6 @@
      "working",
      "Building numbers you pick yourself at the top of MAYA",
      "2026-12-28T18:52:13Z"
-    ],
-    [
-     "waiting",
-     "Open time next to played time is ready, waiting for a yes on the sketch",
-     "2026-12-28T18:11:10Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
