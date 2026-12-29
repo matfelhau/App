@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:06:57Z",
+ "updated": "2026-12-29T01:11:27Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Animations and livelier Game Market are in final Windows testing",
-   "updated": "2026-12-29T00:52:29Z",
-   "next": "Sending it out when Testing says yes",
-   "version": "0.143.0",
+   "status": "idle",
+   "doing": "0.143.0 is out",
+   "updated": "2026-12-29T01:11:26Z",
    "log": [
+    [
+     "waiting",
+     "Animations and livelier Game Market are in final Windows testing",
+     "2026-12-29T00:52:29Z"
+    ],
     [
      "working",
      "Adding the new animations to the next version",
@@ -55,11 +58,6 @@
      "working",
      "Keeping Spotify in the background when a playlist starts",
      "2026-12-28T22:17:06Z"
-    ],
-    [
-     "idle",
-     "0.139.0 is out",
-     "2026-12-28T22:17:02Z"
     ]
    ]
   },
