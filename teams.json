@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T14:51:20Z",
+ "updated": "2026-12-29T14:51:33Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,16 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Raskere bytte av side er sendt til Test",
-   "updated": "2026-12-29T14:51:05Z",
+   "status": "working",
+   "doing": "Building the faster version on Windows",
+   "updated": "2026-12-29T14:51:29Z",
+   "next": "Send the fixes to testing",
    "log": [
+    [
+     "waiting",
+     "Raskere bytte av side er sendt til Test",
+     "2026-12-29T14:51:05Z"
+    ],
     [
      "working",
      "Fixing slower page changes, MAYA is nearly as fast as before again",
@@ -112,11 +118,6 @@
      "waiting",
      "Clearer boxes on Stats and faster cards are in testing",
      "2026-12-29T04:51:34Z"
-    ],
-    [
-     "waiting",
-     "0.146.0 is out. Clickable boxes on Stats are being redrawn",
-     "2026-12-29T03:53:10Z"
     ]
    ]
   },
@@ -540,10 +541,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Unsent text on the AI page now survives a restart, waiting for Test",
-   "updated": "2026-12-29T14:13:14Z",
+   "status": "idle",
+   "doing": "Unsent text on the AI page survives a restart, out in 0.158.0",
+   "updated": "2026-12-29T14:51:29Z",
    "log": [
+    [
+     "waiting",
+     "Unsent text on the AI page now survives a restart, waiting for Test",
+     "2026-12-29T14:13:14Z"
+    ],
     [
      "waiting",
      "AI chat queue, short titles and the Torn travel timer are with Test",
@@ -588,11 +594,6 @@
      "waiting",
      "AI sessions tidied up and approved, waiting for a release",
      "2026-12-28T23:51:40Z"
-    ],
-    [
-     "waiting",
-     "AI sessions tidied up, ready for testing",
-     "2026-12-28T23:20:20Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
