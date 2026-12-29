@@ -753,5 +753,32 @@
     ]
    ]
   }
- ]
+ ],
+ "jobs": [
+  {
+   "name": "Check bug reports",
+   "every": 60,
+   "last": "2026-12-28T23:44:06Z",
+   "next": "2026-12-29T00:43:45Z"
+  },
+  {
+   "name": "Keep the teams going",
+   "every": 60,
+   "last": "2026-12-28T23:50:55Z",
+   "next": "2026-12-29T00:50:30Z"
+  },
+  {
+   "name": "Check team status",
+   "every": 60,
+   "last": "2026-12-28T23:50:52Z",
+   "next": "2026-12-29T00:50:25Z"
+  },
+  {
+   "name": "Improve MAYA",
+   "every": 180,
+   "last": "2026-12-28T21:27:37Z",
+   "next": "2026-12-29T00:27:00Z"
+  }
+ ],
+ "jobsAt": "2026-12-29T00:11:59Z"
 }
