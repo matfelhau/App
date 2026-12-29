@@ -24,7 +24,7 @@ function drnSlett(s,S){
   if(Array.isArray(d.h))d.h=d.h.map(r=>[r[0],r[1],(r[2]||[]).filter(x=>!S.has(x?.[0]))]).filter(r=>r[2].length);if(!d.n&&!d.h?.length)delete s.dagrunde;
 }
 /* ---------- Runden ---------- */
-function drnSett(st,o={}){const n=drnNaa();if(!n)return;Object.assign(n,{st,s:Date.now(),h:''},o);save();soft();drnSi()}
+function drnSett(st,o={}){const n=drnNaa();if(!n)return;Object.assign(n,{st,s:Date.now(),h:''},st==='play'?{m:0}:{},o);save();soft();drnSi()}
 // Er et annet spill åpent, venter runden til det er lukket.
 const drnOpptatt=x=>{const p=playing();if(p&&p.n!==x.m)return p.n;return synlige().find(y=>y.id!==x.id&&spillApent(y))?.n||''};
 function drnStart(){
@@ -44,14 +44,15 @@ function drnNeste(){
 function drnArkiv(){const n=drnNaa(),L=n?.L.filter(r=>r[1]!==null&&r[1]!==-2)||[];if(n&&n.st!=='done'&&L.length)store.dagrunde.h=[...(store.dagrunde.h||[]),[n.t,Date.now(),L.map(r=>[...r])]].slice(-DRNMAKS)}
 function drnFerdig(){drnArkiv();drnSett('done')}
 function drnBort(){drnArkiv();delete store.dagrunde.n;if(!store.dagrunde.h)delete store.dagrunde;save();soft()}
-const drnSpilt=n=>(Date.now()-n.s)/6e4;
+// Minuttene spillet har gått, talt mens MAYA ser det. Tiden PC-en sover, er ikke med.
+const drnSpilt=n=>n.m||0;
 function drnHopp(){
   const n=drnNaa();if(!n||n.st==='done')return;const m=(n.p||0)+(n.st==='play'?drnSpilt(n):0);n.L[n.i][1]=n.st==='ask'&&m>=1?Math.round(m):-1;delete n.p;delete n.f;drnNeste();
 }
 // En målelinje fra PC-en, eller ett sekund. Kjører bare mens en runde går, og ser bare på det som alt er målt.
 const DRNKRASJ=/^werfault$|crash/i;
 function drnTikk(vinduer=false){
-  const n=drnNaa(),nå=Date.now(),gap=drnSist&&nå-drnSist>12e4;drnSist=nå;if(!n||!loaded||demo)return;
+  const n=drnNaa(),nå=Date.now(),gått=drnSist?nå-drnSist:0,gap=gått>12e4;drnSist=nå;if(!n||!loaded||demo)return;if(n.st==='play'&&n.o===DRNO&&!gap&&gått>0)n.m=(n.m||0)+gått/6e4;
   if(nå-Math.max(n.t,n.s)>DRNGAMMEL&&n.st!=='play')return drnBort();if(n.st==='done')return;
   // Startet spillet seg selv på nytt, for eksempel etter en oppdatering, går runden videre i det. Ellers venter den på deg.
   if(n.st==='ask'&&n.o===DRNO){if(n.h!=='pause'&&vinduer&&child&&!store.off&&spillApent(medNavn(n.L[n.i][0])))drnSett('play');return}
