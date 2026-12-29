@@ -26,7 +26,7 @@
 /* Halvveis: på for noen av varslene i raden. */
 .sw.swn{background:color-mix(in srgb,var(--d-valgt) 45%,light-dark(#d3d3d9,#4a4a52))}.sw.swn::after{translate:8px}
 .idl button:focus-visible{outline-offset:-2px}
-/* En bryter alene står alltid til høyre, og teksten brytes ved siden av. */
-@media(max-width:600px){.ids .row:has(>.ctl>.sw:only-child){flex-wrap:nowrap}}
+/* En bryter eller knapp alene står alltid til høyre, og teksten brytes ved siden av. */
+@media(max-width:600px){.ids .row:has(>.ctl>:is(.sw,.bt):only-child){flex-wrap:nowrap}.ids .row>.ctl:has(>.bt:only-child){flex:none}}
 /* Har raden både valg og en bryter, står bryteren ved navnet og valgene under. */
 @media(max-width:600px){.ids .row:has(>.ctl>.sw:last-child:not(:only-child)){display:grid;grid-template-columns:minmax(0,1fr) auto}.ids .row>.ctl:has(>.sw:last-child:not(:only-child)){display:contents}.ids .row>.ctl>.sw:last-child:not(:only-child){grid-area:1/2}.ids .row>.ctl:has(>.sw:last-child)>:is(.bt,.pst,select,button,a,span){grid-column:1/-1;justify-self:start;max-width:100%}}
