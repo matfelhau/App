@@ -20,9 +20,10 @@ module.exports=d=>{
     if(!d.finnProgram('git'))return'git';await P.mkdir(DIR,{recursive:true});if((await git(DIR,['ls-remote','--heads',u],{uten:true,tid:2e4})).k===0&&!d.kilde)return'aapent';
     await P.rm(NY,{recursive:true,force:true});const r=await git(DIR,['clone','--no-recurse-submodules','--single-branch',u,NY],{spor:true,tid:3e5});if(r.k!==0){await P.rm(NY,{recursive:true,force:true}).catch(()=>{});return hvorfor(r)}
     await klargjor(NY);await P.mkdir(ROT,{recursive:true});await P.rename(NY,M);feil='';sist=Date.now();return'ok'};
+  // Bare MINE legges til, og lagringen tar det som er lagt til. Mappene nevnes ikke der, for git feiler når en av dem er tom.
   // Først lagres det du har svart, så hentes det nye, så sendes ditt. Ingenting av ditt blir borte om nettet er nede: det sendes neste gang.
   const kjor=async spor=>{if(!await koblet())return'uten';await klargjor(M);const G=(a,o)=>git(M,a,o);await P.rm(path.join(M,'.git','index.lock'),{force:true}).catch(()=>{});
-    let r=await G(['add','-A','--',...MINE]);if(r.k!==0)return hvorfor(r);if((await G(['diff','--cached','--quiet','--',...MINE])).k===1){r=await G(['commit','-q','-m','Answers from MAYA','--',...MINE]);if(r.k!==0)return'feil'}
+    await G(['reset','-q']);let r=await G(['add','-A','--',...MINE]);if(r.k!==0)return hvorfor(r);if((await G(['diff','--cached','--quiet'])).k===1){r=await G(['commit','-q','-m','Answers from MAYA']);if(r.k!==0)return'feil'}
     for(let n=0;n<3;n++){r=await G(['fetch','-q','--no-recurse-submodules','origin','HEAD'],{spor});if(r.k!==0)return hvorfor(r);if(d.spiller())return'spill';
       r=await G(['merge','-q','--no-edit','-X','ours','FETCH_HEAD']);if(r.k!==0){await G(['merge','--abort']);return'feil'}
       if(!+(await G(['rev-list','--count','FETCH_HEAD..HEAD'])).t)return'';r=await G(['push','-q','origin','HEAD'],{spor});if(r.k===0)return'';if(!/rejected|fetch first|non-fast-forward|cannot lock/i.test(r.e))return hvorfor(r)}return'feil'};
