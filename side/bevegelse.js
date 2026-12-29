@@ -54,10 +54,12 @@ function glPlater(G){
   for(const g of glAlle(GLGR)){
     if('gli'in g.dataset)continue; // Undersidene folder seg ut, så plassen er ikke klar ennå.
     const f=G.get(glGrId(g)),a=g.querySelector(GLPAA);if(!f||!a||!f.gaar&&f.b===(a.dataset.nk||a.dataset.id||a.textContent))continue;
-    g.querySelector(':scope>.glplate')?.remove();const o=g.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-o.left+g.scrollLeft,y=r.top-o.top+g.scrollTop;if(!r.width||Math.abs(x-f.x)<1&&Math.abs(y-f.y)<1&&Math.abs(r.width-f.w)<1)continue;
+    // I sidemenyen flyttes plata bare med translate. Da går den i egen tråd hos nettleseren, og hakker ikke selv om siden er tung å tegne. Tegnes siden på nytt imens, får den gå ferdig.
+    const meny=g.matches('#nav,#skinne'),p0=g.querySelector(':scope>.glplate');if(meny&&p0&&p0.glTil===(a.dataset.nk||'')&&a.matches('.glvalgt'))continue;
+    p0?.remove();for(const e of glAlle('.glvalgt',g))e.classList.remove('glvalgt');const o=g.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-o.left+g.scrollLeft,y=r.top-o.top+g.scrollTop;if(!r.width||Math.abs(x-f.x)<1&&Math.abs(y-f.y)<1&&Math.abs(r.width-f.w)<1)continue;
     const c=getComputedStyle(a),p=document.createElement('i'),strek=g.matches('.fnr');p.className='glplate';p.setAttribute('aria-hidden','true');
     p.style.cssText=`left:${x-g.clientLeft}px;top:${y-g.clientTop}px;width:${r.width}px;height:${r.height}px;border-radius:${c.borderRadius};`+(strek?`border-bottom:2px solid ${c.borderBottomColor}`:`background:${c.backgroundColor};box-shadow:${c.boxShadow}`);
-    g.append(p);a.classList.add('glvalgt');glSpill(p,[{translate:`${f.x-x}px ${f.y-y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:r.width+'px',height:r.height+'px'}]).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{});
+    p.glTil=a.dataset.nk||'';g.append(p);a.classList.add('glvalgt');glSpill(p,meny?[{translate:`0 ${f.y-y}px`},{translate:'0 0'}]:[{translate:`${f.x-x}px ${f.y-y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:r.width+'px',height:r.height+'px'}],{duration:meny?140:GLID}).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{});
   }
 }
 function glFlytt(F){
