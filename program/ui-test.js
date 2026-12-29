@@ -28,6 +28,10 @@ const SIDER=['oversikt','spill','pc-tid','okter','samlekort','snarveier','challe
     ok(`alle sider åpnes, ${slag} data`,true);
     if(slag==='lite'){
       await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1400,940));await p.evaluate(()=>location.hash='samlekort');await wait(1200);
+      // Datoene til Events og prisene til Wishlist, mot de ekte tjenerne, når utgaven har dem.
+      const kjerne=fs.readFileSync(require('path').join(__dirname,'src/core.js'),'utf8'),hent=v=>p.evaluate(v=>claude.use('desktop').then(d=>d.fs.readFile(v,'utf8')).then(t=>JSON.parse(t)).catch(e=>e.message),v);
+      if(kjerne.includes("'spillnytt:'"))for(const k of['gi','sr','zz','nte']){const R=await hent('spillnytt:'+k);ok('ekte nyheter fra '+k,Array.isArray(R)&&R.length>0&&R.every(x=>x.n&&x.t>0&&!/<[a-z]/i.test(x.x)),Array.isArray(R)?R.length+' stykker, den nyeste '+new Date(Math.max(...R.map(x=>x.t))).toISOString().slice(0,10):R)}
+      if(kjerne.includes("'steampris:'")){const R=await hent('steampris:1145350,570,1091500');ok('ekte priser fra Steam',Array.isArray(R)&&R.length===3&&R.some(x=>x.p>0)&&R.some(x=>x.g===1),JSON.stringify(R));const Q=await hent('steamsok:hades');ok('ekte søk hos Steam',Array.isArray(Q)&&Q.length>0,JSON.stringify(Q).slice(0,200))}
       const ik=async f=>p.evaluate(f=>claude.use('desktop').then(d=>d.fs.readFile('storikon:'+f)).then(async u=>{if(!u)return 0;const i=new Image;i.src=u;await i.decode();return i.naturalWidth}).catch(e=>e.message),f);
       const b=await ik(CHROME);ok('stort ikon fra Chrome',b>=128,b);const b2=await ik(EXE);ok('stort ikon fra appen selv',b2>=128,b2);ok('tomt ikon når filen er borte',await ik('C:\\Finnes\\ikke\\spill.exe')===0);const lite=f=>p.evaluate(f=>claude.use('desktop').then(d=>d.fs.readFile('ikon:'+f)),f);ok('ikke blankt Windows-ikon på avinstallert spill',await lite('C:\\Finnes\\ikke\\spill.exe')==='');{const l=await lite(CHROME);ok('lite ikon fra Chrome er ikke det blanke',l.length>2e3,l.length)};
       // Kortet skal lagres med spillnavnet, også når navnet har tegn Windows ikke godtar.
