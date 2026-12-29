@@ -49,7 +49,7 @@ module.exports=d=>{
     const t=f.tur;if(!t)return;
     if(o.type==='turn_context'){
       if(p.turn_id!==t.id)return nullstill(S);
-      t.k=tilgang(p);t.svar='';return
+      t.k=tilgang(p)||{avslag:p.sandbox_policy?.type==='danger-full-access'?'tilgang':'tilgang_ukjent'};t.svar='';return
     }
     if(ev&&['turn_aborted','task_aborted','error','turn_failed'].includes(p.type))return nullstill(S);
     if(p.turn_id!=null&&p.turn_id!==t.id)return nullstill(S);
@@ -59,7 +59,8 @@ module.exports=d=>{
       if(p.last_agent_message!=null&&siste(p.last_agent_message)!==t.svar)return;
       f.sett.add(t.id);
       const g=grense.get(S),gyldig=()=>g===grense.get(S)&&g.generasjon===generasjon;
-      return d.svar({id:'x'+f.id.slice(-12),turnId:t.id,...t.k,tekst:t.svar,...(g?{gyldig}:{})})
+      const send=t.k.avslag?d.avslag:d.svar;
+      return send?.({id:'x'+f.id.slice(-12),turnId:t.id,...t.k,tekst:t.svar,...(g?{gyldig}:{})})
     }
     if(!t.k)return;
     let tekst;

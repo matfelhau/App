@@ -114,6 +114,14 @@ async function test(n,f){
   for(const k of ['primary','secondary'])await test('bare '+k,async a=>{
     a.kvote={rateLimits:{primary:null,[k]:{usedPercent:40}}};(await a.be(14)).slutt();await a.ro()
   });
+  for(const [r,st] of [[{},'kvote_ukjent'],[grense(100),'kvote_tom'],[grense(99),'kvote']])await test(st,async a=>{
+    a.kvote=r;const g=await a.ny();g.item(linje(305));g.slutt();await a.ro();
+    assert.equal(a.spor(g.id).st,st);assert.equal(a.økter.length,1)
+  });
+  for(const avslag of ['tilgang','tilgang_ukjent'])await test(avslag,async a=>{
+    const g=await a.ny();await a.app.fraLogg({id:g.id,turnId:'avvist',tekst:linje(305),avslag});
+    assert.equal(a.spor(g.id).st,avslag);assert.equal(a.økter.length,1);g.slutt();await a.ro()
+  });
   await test('svar fra logg, fersk kvote og ingen duplikat fra samme tur',async a=>{
     const g=await a.ny(),o={id:g.id,turnId:g.tur,mappe:a.mappe,tekst:linje(61),rett:{approvalPolicy:'on-request',sandbox:{type:'workspaceWrite',writableRoots:[],networkAccess:false}}};
     g.item(linje(61));g.slutt();await vent(100);

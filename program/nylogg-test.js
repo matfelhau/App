@@ -65,4 +65,12 @@ prøv('ny tur etter dvale',[m,start,kontekst(),svar,'dvale',...tur],1);
 const k=prøv('alle begrensninger med',[m,start,kontekst({cwd:'/App/b',sandbox_policy:{type:'workspace-write',
   writable_roots:['/App/b'],network_access:false,exclude_tmpdir_env_var:true,exclude_slash_tmp:true}}),svar,slutt],1);
 a.equal(k.mappe,'/App/b');a.deepEqual(k.rett.sandbox,{type:'workspaceWrite',networkAccess:false,writableRoots:['/App/b'],excludeTmpdirEnvVar:true,excludeSlashTmp:true});
+
+
+for(const [type,st] of [['danger-full-access','tilgang'],['ukjent','tilgang_ukjent']]){
+  const K=[],p=lag({svar:()=>a.fail('ingen start'),avslag:x=>K.push(x)}),S={};
+  p.linje(S,meta(),false);
+  for(const o of [start,kontekst({sandbox_policy:{type}}),svar,slutt])p.linje(S,o,true);
+  a.deepEqual(K,[{id:'x111111111111',turnId:'t',tekst,avslag:st}]);n++
+}
 console.log(n,'ok');
