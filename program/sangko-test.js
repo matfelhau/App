@@ -87,6 +87,16 @@ const ID=c=>c.repeat(22);
   {const T1=TID,S1=S;await vent(450);TID={...TID,vent:60,kald:60,igjen:20};S=lag();M={s:'ingen'};V.length=0;gaa([['En','A']]);await vent(400);t('kom den ikke i gang, vises Spotify',st().s==='trykk'&&V.join()==='husk,vis',[st().s,V]);
    V.length=0;gaa([['En','A']]);await vent(20);S.SKRIV['sangko:']('');t('stopper du, legges det ned',V.join()==='husk,minimer',V);V.length=0;gaa([['En','A']]);await vent(20);gaa([['Finnes ikke','A']]);await vent(60);t('et nytt trykk som ikke fører fram, slipper det også',V[0]==='husk'&&V.at(-1)==='minimer',V);
    V.length=0;spill('Gammel','X');S.SKRIV['spotifyliste:'](ID('Z'));await vent(20);spill('Ny','Y');await vent(30);t('en hel liste: ned når den spiller',V.join()==='husk,minimer',V);V.length=0;S.SKRIV['spotifyliste:'](ID('Z'));await vent(120);t('en hel liste som ikke begynner: vises',V.join()==='husk,vis',V);TID=T1;S=S1}
+  // Et nytt startforsøk tar over også når det går tilbake til samme sang.
+  {let avvis,m=null;const åpnet=[],trykk=[],q=sangko({fs,path,ARTDIR:path.join(DIR,'bytte'),tekst:x=>x,spiller:()=>false,mus:()=>m,apne:async u=>{åpnet.push(u)},trykk:k=>{if(['play','pause'].includes(k))trykk.push(k)},nettJson:()=>new Promise((_,nei)=>avvis=nei),tid:{...TID,igjen:300}});
+   const styr=q.SKRIV['sangkostyr:'],start=q.SKRIV['sangko:'],status=()=>JSON.parse(q.LES['sangko:']()),a=['A','Artist'],b=['B','Artist','',0,ID('b')];
+   start(JSON.stringify({L:[a,b]}));await vent(5);styr('neste');await vent(5);
+   q.SKRIV['sanglenke:'](JSON.stringify([...a,ID('a')]));styr('forrige');await vent(5);avvis(Error('NETT'));await vent(50);
+   t('A → B → A: et sent avslag åpner ikke A på nytt',åpnet.join()===`spotify:track:${ID('b')},spotify:track:${ID('a')}`&&status().i===0&&status().paa&&!status().nett,[åpnet,status()]);start('');
+   åpnet.length=trykk.length=0;m={s:'spiller',t:'Før',a:'Artist'};start(JSON.stringify({L:[a,b]}));await vent(5);styr('neste');await vent(3);m.s='pause';await vent(50);
+   t('neste under Pause åpner bare B straks pausen er bekreftet',åpnet.join()==='spotify:track:'+ID('b')&&trykk.join()==='pause',[åpnet,trykk]);start('');
+   åpnet.length=trykk.length=0;m={s:'venter'};start(JSON.stringify({L:[a,['Ukjent','Artist']]}));await vent(5);styr('neste');m={s:'spiller',t:'Før',a:'Artist'};await vent(20);
+   t('den forrige sangen sender ingen trykk mens den neste slås opp',!trykk.length&&!åpnet.length&&status().s==='finner',[trykk,åpnet]);start('');avvis(Error('NETT'));await vent(5)}
   // Shuffle, repeat, neste og forrige, og sanger du liker når lista er slutt
   {const sp=(o,m)=>S.SKRIV['sangko:'](JSON.stringify({id:'l1',...o})),sty=c=>S.SKRIV['sangkostyr:'](c),L=[['En','A'],['To','A'],['Tre','A']],u=i=>`spotify:track:${i}`,lid=async x=>(await lenke([x,'A'])),E=await lid('En'),T2=await lid('To'),T3=await lid('Tre'),F=await lid('Fire'),slutten=async t=>{spill(t,'A',50);await vent(30);M={...M,p:199.4,at:Date.now()};await vent(50)};let K0=[];const S2=S;S=lag();
    spill('Gammel','X');sp({L,i:0});await vent(30);spill('En','A',10);await vent(30);t('status sier at MAYA har lista',st().paa===true&&st().sh===false&&st().re==='None',st());
