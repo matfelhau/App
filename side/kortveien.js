@@ -41,4 +41,4 @@ function veiTegn(drar){const k=$('veik');if(!k)return;$('veidr')?.style.setPrope
 document.addEventListener('input',e=>{if(e.target.id!=='veidr')return;veiDag=+e.target.value;cancelAnimationFrame(veiAf);veiAf=requestAnimationFrame(()=>veiTegn(true))});
 document.addEventListener('change',e=>{if(e.target.id!=='veidr')return;veiDag=+e.target.value;cancelAnimationFrame(veiAf);veiTegn()});
 addEventListener('hashchange',()=>{if(page!=='veien')veiDag=0});
-const VEIDO={veikort:n=>{serie='alle';valgt=n;kvFane='';motN='';location.hash='samlekort'}};
+const VEIDO={veikort:n=>{serie='alle';valgt=n;kvFane='sti';motN='';location.hash='samlekort'}};

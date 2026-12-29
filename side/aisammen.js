@@ -40,5 +40,3 @@ function snAiMeny(X,Y){
   const I=new Map(aiProsjekter(0,0,aiOkter(0,0)).map(p=>[p.w,p.m]));
   aiProMeny('Open Claude Code in',nyProsjekter().filter(p=>!aiBorte(p.w)).map(p=>({...p,h:I.get(p.w)>=1?dur(I.get(p.w)):''})),p=>aiGjor(p.id,'nyc'),X,Y);
 }
-const snAiKnapp=l=>`<button class="snab" data-do="snai" data-id="${l.id}" aria-haspopup="menu" aria-label="Open Claude Code in a project" title="Open Claude Code in a project">${ic('chevron-down')}</button>`;
-const SAMDO={snai:id=>{const r=document.querySelector(`.snab[data-id="${CSS.escape(id)}"]`)?.parentElement.getBoundingClientRect();snAiMeny(r?.left??200,(r?.bottom??200)+6)}};
