@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.157.0",
+  "d": "2026-12-29T13:42Z",
+  "n": [
+   "AI: send a message while the AI is working. It waits in line, and you can press Steer to send it right away, or Cancel",
+   "AI: sessions get short titles, and you can remove a session from the board",
+   "AI: going back from a conversation or an issue takes you one step, to the same place",
+   "Call Maya is always next to the bell. You can turn it off in Settings, AI",
+   "Torn: the countdown to landing comes first at the top while you fly"
+  ],
+  "r": [
+   "Old sessions no longer come back to the board as new"
+  ]
+ },
+ {
   "v": "0.156.0",
   "d": "2026-12-29T12:21Z",
   "n": [

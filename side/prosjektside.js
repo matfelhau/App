@@ -44,4 +44,4 @@ function aiProSide(v){
    (f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?(k=>k?`<div class="aikr">${k}</div>`:'')(aiKn())+pjsTid(v):v.w&&own&&!demo?`<div class="r pjsr">${pjsOkter(v)}${pjsEndringer(v)}</div>`:pjsOkter(v));
 }
 const pjsCtl=()=>({tid:pcPeriode,ideer:ideKnapp})[pjsF()]?.()||'';
-const PJSDO={pjsfane:k=>{if(!has(PJSFANER,k))return;pjsF();pjsFane=k;skLukk();ideApen='';draw();if(k==='saker')skHent();if(k==='naa')pjsHent()},pjsmer:()=>{pjsMer=!pjsMer;draw()}};
+const PJSDO={pjsfane:k=>{if(!has(PJSFANER,k))return;pjsF();pjsFane=k;skLukkAlt();ideApen='';draw();if(k==='saker')skHent();if(k==='naa')pjsHent()},pjsmer:()=>{pjsMer=!pjsMer;draw()}};

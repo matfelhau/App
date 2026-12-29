@@ -3,6 +3,13 @@
 // Pausen slutter når du skriver i økta igjen, når den svarer deg på nytt, eller når du trykker Continue. Det en fast jobb gjør, og linjene Claude Code skriver når du lukker vinduet, er ikke noe nytt til deg.
 const aiNyT=(r,k)=>k==='vent'||r.galt?r.e:Math.max(r.svart||0,r.skrev||0)||(r.selv?0:r.e);
 const aiPaaPause=(r,k)=>{const t=store.aipause?.[r.id];return!!t&&!acSpor(r.id).length&&(k!=='jobb'||!!r.selv)&&aiNyT(r,k)<=t};
+// store.aivekk={økt: tiden til det siste som var skjedd da du tok den bort fra tavla}. Den kommer tilbake når du skriver til den, eller den svarer på nytt. Et spørsmål med Allow og Deny vises alltid.
+const aiVekk=r=>{const t=store.aivekk?.[r.id];return!!t&&!acSpor(r.id).length&&aiNyT(r,aiKol0(r))<=t};
+function aiTaVekk(id){
+  const r=AINAA?.L.find(r=>r.id===id);if(!r||venterPåFil())return;const før=store.aivekk?.[id];aiMerkId('aivekk',id,Math.max(r.e,r.svart||0,r.skrev||0));
+  undone=()=>{aiMerkId('aivekk',id,før);draw()};draw();say('Removed from the board. It comes back when there is something new.',true);
+}
+const aiVekkValg=id=>{const r=AINAA?.L.find(r=>r.id===id);return!r||!own||demo||ayFast(r)||acSpor(id).length?[]:aiVekk(r)?[['rotate-ccw','Put it back on the board',()=>{if(venterPåFil())return;aiMerkId('aivekk',id,0);draw()}]]:[['eye-off','Remove from the board',()=>aiTaVekk(id)]]};
 // spm er false bare når det siste svaret helt klart ikke spør om noe. Linjen som avslutter runden, kommer rett etter svaret, derfor litt slingringsmonn.
 const aiLest=r=>r.spm===false&&r.svart<=(store.aisett?.[r.id]||0)+15e3;
 // Et spørsmål med Allow og Deny må du svare på, for økta står og venter på det.
