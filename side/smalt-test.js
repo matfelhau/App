@@ -1,0 +1,14 @@
+// Cards og PC time i smale vinduer: titler, datoer og valg som før ble kuttet. Alt er oppdiktet. Kjør etter build.py: node side/smalt-test.js
+const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),k=fs.readFileSync(__dirname+'/veiene-test.js','utf8');
+// Oppsettet (apne, data, dag og klokka) er det samme som i veiene-test.js.
+const kode=k.slice(k.indexOf('const{chromium}'),k.indexOf('\n',k.indexOf('const lukk='))+1).replace(/^const\{chromium\}=require\([^)]*\),/,'const ').replace(/fs=require\('fs'\),/,'')+String.raw`
+const G=['Valheim','Hades II','Genshin Impact','Stardew Valley','Honkai: Star Rail','The Legend of Heroes: Trails through Daybreak II'];
+function rik(N=200){const days={},sess=[];for(let k=N;k>=0;k--){const a={},h=Array(24).fill(0);G.forEach((n,i)=>{if((k*7+i*3)%(i+2)>1)return;const m=35+((k*13+i*29)%95),s=kl(k,(12+i)+':00');if(s+m*6e4>NÅ)return;a[n]=m;sess.push({n,s,e:s+m*6e4,m});for(let q=0;q<m;q+=60)h[12+i+q/60]+=Math.min(60,m-q)});a.Discord=60+k*11%70;days[dag(k)]={a,h,ai:[]}}return data({days,sess:sess.sort((a,b)=>a.s-b.s),apps:Object.fromEntries([...G.map(n=>[n,{c:'Spill'}]),['Discord',{c:'Prat'}]])})}
+b=await chromium.launch();
+for(const w of[1000,760,420]){const p=await apne(rik(),{hash:'oversikt',w}),til=async h=>{await p.e("location.hash='"+h+"'");await p.vent(700)},hel=s=>p.evaluate(s=>{const L=[...document.querySelectorAll(s)].filter(e=>e.offsetWidth);return{n:L.length,kutt:L.filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+3).map(e=>e.textContent)}},s);
+ await til('snart');let r=await hel('.mlr b.el');ok('Coming up ved '+w+': titlene får plass, bortsett fra svært lange navn',r.n>=4&&r.kutt.every(t=>w===420&&t.length>40),r);
+ await til('samlekort');r=await hel('.kvd>span');ok('Path ved '+w+': dagene mellom rammene er hele, eller borte',!r.kutt.length&&(w===420||r.n>0),r);ok('Path ved '+w+': en dato brekker høyst én gang',await p.evaluate(()=>[...document.querySelectorAll('.kvn .m')].every(e=>e.offsetHeight<=36)));
+ await til('pc-tid');const d=(await p.locator('.rl .rdf').allTextContents()).filter(t=>/ h /.test(t));ok('Where the time goes ved '+w+': minuttene har enhet',d.every(t=>/ min$/.test(t)),d);r=await hel('.rl b.el');ok('og navnene er hele ved '+w,r.n>0&&!r.kutt.length,r);
+ await p.e("AISDO&&(pcFane='pcdogn');draw()");await p.vent(700);ok('Through the day ved '+w+': alle dagene får plass',await p.evaluate(()=>{const s=document.querySelector('.pdv .ss');return s.children.length===8&&s.scrollWidth<=s.clientWidth+1}));ok('ingen feil ved '+w,!p.feil.length,p.feil);await p.context().close()}
+await b.close();fs.unlinkSync(HTML);console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)`;
+new(Object.getPrototypeOf(async()=>{}).constructor)('require','__dirname','process','chromium','fs',kode)(require,__dirname,process,chromium,fs).catch(e=>{console.error(e);process.exit(1)});

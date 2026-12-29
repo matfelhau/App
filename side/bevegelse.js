@@ -52,6 +52,7 @@ const glBildeFra=id=>{if(!id)return null;const e=glAlle(`#view [data-spill="${CS
 /* ---------- Det som spilles av etterpå ---------- */
 function glPlater(G){
   for(const g of glAlle(GLGR)){
+    if('gli'in g.dataset)continue; // Undersidene folder seg ut, så plassen er ikke klar ennå.
     const f=G.get(glGrId(g)),a=g.querySelector(GLPAA);if(!f||!a||!f.gaar&&f.b===(a.dataset.nk||a.dataset.id||a.textContent))continue;
     g.querySelector(':scope>.glplate')?.remove();const o=g.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-o.left+g.scrollLeft,y=r.top-o.top+g.scrollTop;if(!r.width||Math.abs(x-f.x)<1&&Math.abs(y-f.y)<1&&Math.abs(r.width-f.w)<1)continue;
     const c=getComputedStyle(a),p=document.createElement('i'),strek=g.matches('.fnr');p.className='glplate';p.setAttribute('aria-hidden','true');

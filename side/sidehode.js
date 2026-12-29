@@ -12,7 +12,7 @@ addEventListener('resize',()=>{hodePlass();hodeNavn()});
 // Åpnes et panel ved siden av, blir hodet smalere uten at vinduet endrer seg.
 let shB=0;new ResizeObserver(()=>{const b=$('head').clientWidth;if(b===shB)return;shB=b;hodePlass();hodeNavn()}).observe(document.getElementById('head'));
 function sideHode(){
-  const h=$('head'),c=h.lastElementChild;let f=c.querySelector(':scope>[data-sidefaner]');if(!f){const v=$('view').firstElementChild;if(v?.matches('.fnr,.ufr')&&!v.matches('.snf'))f=v}
+  const h=$('head'),c=h.lastElementChild;if(undMeny())undHode(h,c);let f=c.querySelector(':scope>[data-sidefaner]');if(!f){const v=$('view').firstElementChild;if(v?.matches('.fnr,.ufr')&&!v.matches('.snf'))f=v}
   h.classList.toggle('medf',!!f);if(!f)return;
   // Kommer du fra Overview, ligger klassene for bildet i toppen der ennå. Da måles bredden feil.
   h.classList.remove('hbi','hbk','hbs');h.insertBefore(f,c);

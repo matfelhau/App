@@ -16,7 +16,7 @@ const taster=async(p,s,t)=>{await p.fill('#alsok',t);await p.vent(s||50)};
 await Promise.all([
 async()=>{ // Med ekte tall for Games
   const p=await apne(data(),{hash:'stats'});await p.e('VIST.clear();draw();0');const F=await p.e("({t:dur(alsForside('games').v),n:document.querySelectorAll('.alst a').length})");ok('oversikten viser Games',await p.locator('.als-games .alsn').count()===1&&F.n>0,F);ok('bildene av spillene kan fylles inn',await p.e("alsForside('games').topp.every(x=>VIST.has(medNavn(x.n).id))"));await bilde(p,'alle');
-  await p.locator('.als-games .alsh').click();await p.vent(200);ok('overskriften går til området',await p.e('location.hash')==='#stats/games'&&await p.locator('.fnr [aria-pressed=true]').innerText()==='Games');
+  await p.locator('.als-games .alsh').click();await p.vent(200);ok('overskriften går til området',await p.e('location.hash')==='#stats/games'&&await p.locator('#nav button[aria-current=page]').innerText()==='Games');
   await p.locator('.alsj',{hasText:'Valheim'}).click();await p.vent(200);ok('ett spill har egne tall',await p.e('location.hash')==='#stats/games/Valheim'&&await p.locator('.stthe h2').innerText()==='Valheim');await bilde(p,'spill');
   // Resten av denne delen prøver den vanlige rammen (som AI bruker), så siden for ett spill er tatt bort her. Den har sin egen prøve, statside-test.
   await p.e("(()=>{const g=STATOMR.games;g.liste=g.side=g.sted=null;const h=g.hver;g.hver=()=>({...h(),alle:'All games'});g.tomme={tid:'None yet',okter:'None yet',vaner:'None yet',prest:'None found'}})();alsM.t=0;draw();0");await p.vent(200);
@@ -31,7 +31,7 @@ async()=>{ // Med ekte tall for Games
 },
 async()=>{ // Rader, lister og måneder
   const p=await apne(data(),{hash:'stats/music'});await p.e(FYLL);await p.e("store.skjulte=['Hades II'];alsM.t=0;draw();0");await p.vent(100);const t=await rent(p);
-  ok('fanene er de med innhold',(await p.locator('.fnr button').allInnerTexts()).join()==='All,Music',await p.locator('.fnr button').allInnerTexts());ok('ikke målt vises ikke',!t.includes('Not there'));ok('en tom gruppe vises ikke',!t.includes('Nothing here'));ok('et skjult spill tar raden med seg',!t.includes('Secret'));
+  ok('fanene er de med innhold',(await p.locator('#nav [data-do=alsfane]').allInnerTexts()).join()==='Music',await p.locator('#nav [data-do=alsfane]').allInnerTexts());ok('ikke målt vises ikke',!t.includes('Not there'));ok('en tom gruppe vises ikke',!t.includes('Nothing here'));ok('et skjult spill tar raden med seg',!t.includes('Secret'));
   ok('datoen står i overskriften, og avviket på raden',/Listening Since 5 January 2025 This week/.test(t)&&/Longest song Since 4 October/.test(t),t.slice(0,400));ok('uka får pluss bare når det kom noe',/8,214 \\+203/.test(t)&&/midnight 0 0/.test(t),t.slice(0,400));ok('rekorden har dagen sin',/Ended 14 August 61 days/.test(t),t);
   const kan=await p.locator('button.alsd').allInnerTexts();ok('bare en rad med flere måneder kan åpnes',kan.length===1&&/Songs played/.test(kan[0]),kan);
   await p.locator('button.alsd').click();await p.vent(100);const M=await p.locator('.alss>div').evaluateAll(E=>E.map(e=>[e.className.trim(),e.dataset.tip,e.querySelector('u').offsetHeight]));

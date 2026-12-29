@@ -1,0 +1,13 @@
+/* Undersidene i sidemenyen, se undermeny.js. */
+.undp>a{padding-right:34px!important}
+#side .undpil{position:absolute;right:3px;top:4px;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--d-hjorne);color:var(--mut)}#side .undpil:hover{background:var(--fill);color:var(--ink)}.undpil svg.i{width:14px;height:14px}.undp>.undpil[aria-expanded=true] svg.i{rotate:90deg!important}
+#side nav a.undher{color:var(--ink);font-weight:500}#side nav a.undher svg.i{color:var(--d-valgt)}
+.undl{display:grid;grid-template-rows:0fr}.undl.undut{grid-template-rows:1fr}.undl>div{min-height:0;margin-left:18px;padding-left:8px;overflow:hidden;visibility:hidden;opacity:0;border-left:1px solid var(--edge)}.undl.undut>div{visibility:visible;opacity:1}.undl.undut{margin-bottom:7px}
+.undl button,.unda button{display:flex;align-items:center;gap:8px;width:100%;height:32px;margin-bottom:1px;padding:0 10px;border:1px solid #0000;border-radius:var(--d-hjorne);color:var(--mid);text-align:left;white-space:nowrap}.unda button{height:36px;margin-bottom:3px;gap:10px}
+.undl button:hover,.unda button:hover{background:var(--fill)}:is(.undl,.unda) button>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}:is(.undl,.unda) :is(.sbant,.ufp){flex:none;margin:0}
+#side :is(.undl,.unda) button[aria-current]{background:var(--card);border-color:var(--edge);color:var(--ink);font-weight:500;box-shadow:0 1px 3px #0000000f}.unda [aria-current] svg.i{color:var(--d-valgt)}
+:is(#nav,#delmer)[data-gli] .undpil svg.i{transition:rotate .24s cubic-bezier(.22,.8,.24,1)}:is(#nav,#delmer)[data-gli] .undl{transition:grid-template-rows .26s cubic-bezier(.32,.72,0,1),margin .26s}:is(#nav,#delmer)[data-gli] .undl>div{transition:opacity .2s,visibility .26s}
+[data-meny=mob] #side .undpil{width:38px;height:36px;top:3px}[data-meny=mob] .undp>a{padding-right:46px!important}[data-meny=mob] .undl button{height:40px;font-size:15px}[data-meny=mob] .undl>div{margin-left:19px;padding-left:12px}[data-meny=mob] #side .undl button[aria-current]{background:var(--fill);box-shadow:none}
+/* Øverst i et smalt vindu er det ikke plass til begge leddene. */
+.mobover{font-style:normal}@media(max-width:520px){.mobover{display:none}}
+@media(prefers-reduced-motion:reduce){:is(#nav,#delmer)[data-gli] :is(.undl,.undl>div,.undpil svg.i){transition:none}}

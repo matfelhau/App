@@ -8,7 +8,7 @@ const nettMed=()=>Object.keys(NETTSPILL).filter(n=>n!=='Torn'||store.torn);
 function egneLag(G,S){
   const inn=(n,u)=>{const l=likt(n),m=S.find(k=>likt(k)===l)||'',o=store.samme?.[n]||m;if(o&&catOf(o)!=='Spill'&&has(store.apps,o))return;const X=[...G].find(([,x])=>x.m&&x.m===o||likt(x.n)===l||x.k.some(e=>likt(e.n)===l))?.[1],k={b:'',n,d:'',id:'',p:'',gb:0,s:'ok',...(u?{u}:{})};
     if(X){if(!X.k.length)X.k.push(k);else if(u)X.k[0]={...X.k[0],u};return}G.set(o?'m:'+o:'l:'+l,{n:o?navnEkte(o):n,m:o,k:[k]})};
-  for(const n of nettMed())inn(n,NETTSPILL[n]);for(const n of egneAlle()){const a=fraStart(n);inn(n);if(a){const x=[...G.values()].find(x=>x.k.some(e=>e.n===n&&!e.b&&!e.id&&!e.p&&!e.u));if(x)x.k[0]={...x.k[0],id:a.id}}}
+  for(const n of nettMed())inn(n,NETTSPILL[n]);for(const n of egneAlle()){if(nettSp(n)){inn(nettNavn(n),NETTSPILL[nettNavn(n)]);continue}const a=fraStart(n);inn(n);if(a){const x=[...G.values()].find(x=>x.k.some(e=>e.n===n&&!e.b&&!e.id&&!e.p&&!e.u));if(x)x.k[0]={...x.k[0],id:a.id}}}
 }
 function egneBort(x){
   if(venterPåFil())return;const før=egneAlle(),N=egneFinn(x);store.egne=før.filter(n=>!N.includes(n));if(!store.egne.length)delete store.egne;undone=()=>{store.egne=før};save();draw();say(`${visX(x)} is removed from Library.`,true)}
