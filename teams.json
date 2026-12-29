@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T00:55:21Z",
+ "updated": "2026-12-29T01:06:39Z",
  "teams": [
   {
    "id": "development",
@@ -127,12 +127,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Last Windows test of 0.143.0, and looking over the new side menu",
-   "updated": "2026-12-29T00:52:29Z",
-   "next": "Side menu on Windows",
+   "status": "idle",
+   "doing": "Approved 0.143.0",
+   "updated": "2026-12-29T01:06:38Z",
    "version": "0.143.0",
    "log": [
+    [
+     "working",
+     "Last Windows test of 0.143.0, and looking over the new side menu",
+     "2026-12-29T00:52:29Z"
+    ],
     [
      "working",
      "Testing 0.143.0 on Windows and comparing every page",
@@ -177,11 +181,6 @@
      "working",
      "Testing the new playlist window, animations and AI sessions",
      "2026-12-28T23:26:58Z"
-    ],
-    [
-     "waiting",
-     "Everything handed in is checked, waiting for the next release",
-     "2026-12-28T23:12:47Z"
     ]
    ]
   },
