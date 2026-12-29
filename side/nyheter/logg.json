@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.169.0",
+  "d": "2026-12-29T22:46Z",
+  "n": [
+   "Game Market has a new page: one big graph, with buying and selling right beside it",
+   "Borrow coins in Game Market, and pay them back when you like",
+   "96 new shares: games, streaming and AI, also in the funds"
+  ],
+  "r": [
+   "Game Market fits half-wide windows, and prices show two decimals",
+   "Buy and Sell stay in place while prices change",
+   "Sessions, Clips and the page for a game open faster"
+  ]
+ },
+ {
   "v": "0.168.0",
   "d": "2026-12-29T22:29Z",
   "n": [
