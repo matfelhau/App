@@ -148,6 +148,50 @@ async function test(n,f){
     for(let i=1;i<=6;i++){(await a.be(i)).slutt();await a.ro();if(i===1){a.omstart();await a.på(true);await a.be(1,false)}}
     a.omstart();await a.på(true);await a.be(7,false)
   });
+  // Et trykk i MAYA. Det går bare forbi grensen som ble vist.
+  const trykk=(a,g)=>a.app.SKRIV['ainyapne:'](g.id),avvist=async(a,nr,st)=>{const g=await a.ny();g.item(linje(nr));g.slutt();for(let i=0;i<200&&!a.spor(g.id);i++)await vent(10);assert.equal(a.spor(g.id).st,st);await vent(20);return g};
+  await test('trykk: av, og bryteren forblir av',async a=>{
+    await a.på(false);const g=await avvist(a,305,'av');assert.equal(a.spor(g.id).kan,true);assert.equal(a.økter.length,1);
+    assert.equal(await trykk(a,g),'apnet');assert.equal(a.økter.length,2);const b=a.økter[1];assert.equal(b.tekst,oppdrag(305));assert.equal(b.start.cwd,a.mappe);
+    assert.equal(a.spor(g.id).id,b.id);assert.equal(a.spor(g.id).kan,undefined);assert.equal(await trykk(a,g),'borte');
+    assert.equal(JSON.parse(a.app.LES['aispor:']()).nyPaa,false);b.slutt();await a.ro()
+  });
+  await test('trykk: lite kvote går, tom kvote går ikke',async a=>{
+    a.kvote=grense(95);const g=await avvist(a,305,'kvote');a.kvote=grense(100);assert.equal(await trykk(a,g),'kvote_tom');assert.equal(a.økter.at(-1).tekst,undefined);assert.equal(await trykk(a,g),'borte');
+    a.kvote=grense(95);const h=await avvist(a,306,'kvote');assert.equal(await trykk(a,h),'apnet');a.økter.at(-1).slutt();await a.ro()
+  });
+  await test('trykk: ukjent kvote går ikke forbi, bare på nytt',async a=>{
+    a.kvote={};const g=await avvist(a,305,'kvote_ukjent');assert.equal(await trykk(a,g),'kvote_ukjent');a.kvote=grense(95);assert.equal(await trykk(a,g),'kvote');assert.equal(await trykk(a,g),'apnet');a.økter.at(-1).slutt();await a.ro()
+  });
+  await test('trykk: av går ikke forbi lite kvote uten et trykk til',async a=>{
+    await a.på(false);const g=await avvist(a,305,'av');a.kvote=grense(95);assert.equal(await trykk(a,g),'kvote');assert.equal(await trykk(a,g),'apnet');a.økter.at(-1).slutt();await a.ro()
+  });
+  await test('trykk: spill, først når det er lukket',async a=>{
+    const g=await a.ny();a.d.spiller=()=>true;g.item(linje(305));g.slutt();await a.ro();assert.equal(a.spor(g.id).st,'spill');
+    assert.equal(await trykk(a,g),'spill');assert.equal(a.økter.length,1);a.d.spiller=()=>false;assert.equal(await trykk(a,g),'apnet');a.økter.at(-1).slutt();await a.ro()
+  });
+  await test('trykk: saken, mappen og tilgangen sjekkes alltid',async a=>{
+    await a.på(false);let g=await avvist(a,305,'av');a.d.nyIssue=async nr=>({...sak(nr),state:'closed'});assert.equal(await trykk(a,g),'sak');assert.equal(await trykk(a,g),'borte');a.d.nyIssue=async nr=>sak(nr);
+    g=await avvist(a,306,'av');a.d.nyRemote=async()=>'https://github.com/annen/App.git';assert.equal(await trykk(a,g),'mappe');a.d.nyRemote=async()=>'https://github.com/matfelhau/App.git';
+    g=await avvist(a,307,'av');a.tilgang={sandbox:{type:'dangerFullAccess'}};assert.equal(await trykk(a,g),'tilgang');assert.equal(a.økter.at(-1).tekst,undefined);
+    g=await avvist(a,308,'av');assert.equal(a.spor(g.id).kan,undefined);assert.equal(await trykk(a,g),'borte');await a.ro()
+  });
+  await test('trykk: to kjører alt, og to raske trykk gir én økt',async a=>{
+    const b=await a.be(1),c=await a.be(2),g=await avvist(a,3,'opptatt'),n=a.økter.length;
+    assert.deepEqual((await Promise.all([trykk(a,g),trykk(a,g)])).sort(),['apnet','opptatt']);assert.equal(a.økter.length,n+1);b.slutt();c.slutt();a.økter.at(-1).slutt();await a.ro()
+  });
+  await test('trykk: sjuende i døgnet, og saken som alt er åpnet',async a=>{
+    for(let i=1;i<=6;i++){(await a.be(i)).slutt();await a.ro()}const g=await avvist(a,7,'dogn');assert.equal(await trykk(a,g),'apnet');a.økter.at(-1).slutt();await a.ro();
+    await a.på(false);const h=await avvist(a,7,'av');assert.equal(await trykk(a,h),'brukt')
+  });
+  await test('trykk: gikk det galt, kan samme sak prøves igjen',async a=>{
+    await a.på(false);const g=await avvist(a,305,'av');let n=0;a.d.nyIssue=async nr=>{if(!n++)throw Error('offline');return sak(nr)};
+    assert.equal(await trykk(a,g),'feil');assert.equal(a.spor(g.id).kan,true);assert.equal(await trykk(a,g),'apnet');a.økter.at(-1).slutt();await a.ro()
+  });
+  await test('trykk: ukjente id-er og avvist tilgang fra loggen gjør ingenting',async a=>{
+    for(const id of ['','../x','x000000000000'])assert.equal(await a.app.SKRIV['ainyapne:'](id),'borte');
+    const g=await a.ny();await a.app.fraLogg({id:g.id,turnId:'t',tekst:linje(305),avslag:'tilgang'});assert.equal(await trykk(a,g),'borte');assert.equal(a.økter.length,1);g.slutt();await a.ro()
+  });
   await test('et gammelt svar som leses fra fil, starter ingenting',async a=>{
     const id=crypto.randomUUID(),f=path.join(a.DIR,'gammel.jsonl');
     fs.writeFileSync(f,JSON.stringify({type:'event_msg',payload:{type:'agent_message',message:linje(305)}})+'\n');
