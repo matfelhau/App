@@ -15,12 +15,16 @@ module.exports=({fs,path,ROT,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,pa
       // Det som bare sto i ett bilde, leses om igjen til to lesinger er enige.
       const T=[...new Set(SD.samle(A.R).filter(e=>!e.sikker).map(e=>e.t))].filter(t=>!(A.om||=[]).includes(t));if(T.length)await kjor({gjor:'siderom',ff:opptak.exe,fil:x.f,spill:x.n,T},stopp,m=>{if(m.ferdig)return;A.R=A.R.filter(r=>Math.abs(r.t-m.om)>.01||!m.R.length).concat(m.R);A.om.push(m.om);skriv(fil(x.id,1),A)});
       if(!opptak.liste().some(y=>y.id===x.id)||borte(x.id))return void fs.rmSync(fil(x.id,1),{force:true});
-      const e=SD.samle(A.R),o={v:V,n:x.n,type:x.type,s:x.s,l:x.l,e};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`pages in ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain, ${A.n||0} pictures read in ${Math.round((Date.now()-T0)/1e3)} s`);si?.()}};
+      // Det Mathias har rettet, står, også når opptaket leses på nytt.
+      const gamle=(alle().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...SD.samle(A.R).filter(n=>!gamle.some(g=>g.type===n.type&&g.k===n.k&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:V,n:x.n,type:x.type,s:x.s,l:x.l,e};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`pages in ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain, ${A.n||0} pictures read in ${Math.round((Date.now()-T0)/1e3)} s`);si?.()}};
   // Dagens oppdrag i den samme formen som de andre tallene, så dagen hukes av på samme måte.
   const daglig=id=>{const o=alle().get(id);return o&&!o.slettet?SD.daglig(o):[]};
   // Alt som er sikkert, eldste først, med spillet, når det sto der, og hvilket opptak det er fra.
   const funn=()=>[...alle()].flatMap(([id,o])=>o.slettet?[]:o.e.filter(e=>e.sikker).map(e=>({id,spill:SD.finnSpill(o.n)?.navn||o.n,type:e.type,k:e.k,d:e.d,t:e.t,kl:Math.round(o.s+e.til*1e3)}))).sort((a,b)=>a.kl-b.kl);
-  return{jobb,VERSJON:V,funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=V,ugjort:id=>ugjort().some(x=>x.id===id),
+  // Et tall som er rettet, er sikkert. Nivåer kan ikke gå over taket.
+  const rett=(id,type,k,t,v)=>{const o=alle().get(id),e=o?.e.find(e=>e.type===type&&e.k===k&&e.t===t);if(!e)throw Error('ENOENT: no such reading');const f={karakter:'niva',vaapen:'niva',talenter:'nivaer',kort:'igjen',utforsk:'pst'}[type]||'v',maks=e.d.maks||(type==='utforsk'?100:type==='pass'||type==='oppdrag'||type==='dag'?e.d.tak:0)||1e10,god=v=>Number.isInteger(v)&&v>=0&&v<=maks;
+    if(Array.isArray(e.d[f])?!(Array.isArray(v)&&v.length===e.d[f].length&&v.every(god)):!god(v))throw Error('EINVAL: number');e.d={...e.d,[f]:v};e.sikker=true;e.rettet=1;skriv(fil(id),o);si?.()};
+  return{jobb,VERSJON:V,rett,ett:id=>{const o=alle().get(id);return o&&!o.slettet?o.e:[]},funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=V,ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries([...alle()].filter(([,o])=>!o.slettet)),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går disse også. Et opptak som fortsatt finnes, får et tomt funn, så det ikke leses på nytt.
