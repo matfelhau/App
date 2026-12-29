@@ -31,7 +31,7 @@ async()=>{ // Med ekte tall for Games
 },
 async()=>{ // Rader, lister og måneder
   const p=await apne(data(),{hash:'stats/music'});await p.e(FYLL);await p.e("store.skjulte=['Hades II'];alsM.t=0;draw();0");await p.vent(100);const t=await rent(p);
-  ok('fanene er de med innhold',(await p.locator('#nav [data-do=alsfane]').allInnerTexts()).join()==='Music',await p.locator('#nav [data-do=alsfane]').allInnerTexts());ok('ikke målt vises ikke',!t.includes('Not there'));ok('en tom gruppe vises ikke',!t.includes('Nothing here'));ok('et skjult spill tar raden med seg',!t.includes('Secret'));
+  ok('fanene er de med innhold',(await p.locator('#nav [data-do=alsfane]').allInnerTexts()).join()==='Overview,Music',await p.locator('#nav [data-do=alsfane]').allInnerTexts());ok('ikke målt vises ikke',!t.includes('Not there'));ok('en tom gruppe vises ikke',!t.includes('Nothing here'));ok('et skjult spill tar raden med seg',!t.includes('Secret'));
   ok('datoen står i overskriften, og avviket på raden',/Listening Since 5 January 2025 This week/.test(t)&&/Longest song Since 4 October/.test(t),t.slice(0,400));ok('uka får pluss bare når det kom noe',/8,214 \\+203/.test(t)&&/midnight 0 0/.test(t),t.slice(0,400));ok('rekorden har dagen sin',/Ended 14 August 61 days/.test(t),t);
   const kan=await p.locator('button.alsd').allInnerTexts();ok('bare en rad med flere måneder kan åpnes',kan.length===1&&/Songs played/.test(kan[0]),kan);
   await p.locator('button.alsd').click();await p.vent(100);const M=await p.locator('.alss>div').evaluateAll(E=>E.map(e=>[e.className.trim(),e.dataset.tip,e.querySelector('u').offsetHeight]));
