@@ -34,7 +34,7 @@ dialog:has(.bnkd){width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 24
 @media(max-width:900px){.bnkh{right:0;opacity:.4}#view>.bnko{grid-template-columns:1fr}.bnko>div{border-left:0;border-top:1px solid var(--line)}}@media(max-width:600px){#view>.bnkb{height:360px}#view .bnkb h2{font-size:42px;left:20px}.bnkp,.bnkb>.bt{left:20px}.bnkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Fanene og lommeboken på en egen rad når Arcade har sine faner øverst */
-.gmsu2{display:flex;align-items:center;gap:14px;padding-right:22px;border-bottom:1px solid var(--line)}.gmsu2>.fnr{flex:1;min-width:0;border:0;overflow-x:auto;scrollbar-width:none}
+.gmsu2{display:flex;align-items:center;gap:24px;padding-right:22px;border-bottom:1px solid var(--line)}.gmsu2>.fnr{flex:1;min-width:0;border:0;overflow-x:auto;scrollbar-width:none}
 @media(max-width:600px){.gmsu2{flex-wrap:wrap;gap:0;padding:0 14px 12px}.gmsu2>.fnr{flex:1 0 100%;padding-inline:0;margin-bottom:12px;border-bottom:1px solid var(--line)}}
 /* Gruppene i listen */
 .gmsi .kth{margin:14px 9px 6px;font-size:13px;font-weight:400;line-height:20px;color:var(--mid)}.gmsi .kth:first-child{margin-top:4px}.gmsi .ktb{width:calc(100% - 18px);height:34px;margin:8px 9px 4px;justify-content:center}
