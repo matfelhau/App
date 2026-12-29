@@ -9,6 +9,8 @@ const tpTorn=()=>TNKLAR&&(!!tnHar||tnVent()),tpAlle=()=>Array.isArray(store.topp
 const tpBytt=(s,g,n)=>{if(Array.isArray(s.topptall))s.topptall=[...new Set(s.topptall.map(x=>x==='g:'+g?'g:'+n:x))]},tpSlett=(s,N)=>{if(!Array.isArray(s.topptall))return;const L=new Set(N.map(likt));s.topptall=s.topptall.filter(x=>!String(x).startsWith('g:')||!L.has(likt(x.slice(2))))};
 let tpApen=false,tpDrag=null,tpSlapp=false,tpMus=null,tpMinne=new Map;
 /* ---------- Tallene ---------- */
+// Tiden igjen til du lander, i timer, minutter og sekunder.
+const tpNed=ms=>{const s=Math.max(0,Math.ceil(ms/1e3)),t=Math.floor(s/3600),p=n=>String(n).padStart(2,'0');return`${t?t+':':''}${t?p(Math.floor(s/60)%60):Math.floor(s/60)}:${p(s%60)}`};
 // Tallene fra Torn regnes fram fra det siste svaret, så ingenting spørres herfra. Får MAYA ikke svar, står tallene fra det siste svaret i grått, og før det første svaret står det en strek i stedet for 0.
 function tpTornTall(k){
   const B=TNBAR.find(b=>b[0]===k),n=B?B[1]:{reise:'Travel',ro:'Cooldowns',penger:'Money'}[k],i=ic(B?B[2]:{reise:'map-pin',ro:'timer',penger:'coins'}[k]),f=B?B[3]:'',nå=Date.now(),x={n,i,f,til:'#torn'};
@@ -16,7 +18,9 @@ function tpTornTall(k){
   const graa=!!tnFeil||nå-tnSist>9e5,E=tnEst(tnD,graa?tnSist:nå),sist=graa?`Last from Torn ${nå-tnSist<864e5?'at ':''}${nå-tnSist<864e5?klok(tnSist):nearT(tnSist)}`:'';
   if(B){const b=E.B[k];return b?{...x,graa,v:nf(b.c),m:nf(b.m),p:b.m?Math.min(100,b.c/b.m*100):0,bj:tpBjelle(k,E,graa),s:sist||(b.c>=b.m?b.c>b.m?'Above full':'Full':b.full<Infinity?tnFull(b.full,nå):'')}:null}
   if(k==='penger')return tnD.p?{...x,graa,v:'$'+nf(tnD.p.w),s:sist}:null;
-  if(k==='reise')return tnD.r?{...x,graa,v:E.flyr?E.sted==='Torn'?'Flying home':`To ${tnI(E.sted)}`:E.sted==='Torn'?'In Torn':`In ${tnI(E.sted)}`,s:sist||(E.flyr?`Lands at ${tnOm(E.an,nå)}`:'')}:null;
+  // Ankomsttiden er kjent fra det siste svaret, så nedtellingen går her på PC-en, også uten nett.
+  if(k==='reise'&&tnD.r&&E.an>nå)return{...x,i:ic('plane'),v:tpNed(E.an-nå),an:E.an,hvor:E.sted==='Torn'?'Home':E.sted,les:`Travel: ${E.sted==='Torn'?'flying home':`to ${tnI(E.sted)}`}, lands at ${tnOm(E.an,nå).split(', in ')[0]}`,s:`${E.sted==='Torn'?'Flying home':`To ${tnI(E.sted)}`}, lands at ${tnOm(E.an,nå).split(', in ')[0]}`};
+  if(k==='reise')return tnD.r?{...x,graa,v:E.sted==='Torn'?'In Torn':`In ${tnI(E.sted)}`,s:sist}:null;
   if(!E.harC)return null;const C=[['d','Drug'],['b','Booster'],['m','Medical']].filter(([c])=>E.C[c]>0);
   return{...x,graa,v:C.length?fl(C.length,'cooldown'):'No cooldowns',s:sist||C.map(([c,t])=>`${t} ${dur(Math.max(1,E.C[c]/60))}`).join(', ')};
 }
@@ -41,16 +45,19 @@ function tpLes(id){
 // Tallene om spill og penger regnes ut høyst hvert tiende sekund, og sjeldnere mens et spill er foran, som i linjen nederst.
 function tpTall(id){if(/^(tn:|cpu|gpu|jobb|vent)/.test(id))return tpLes(id);const nå=Date.now(),g=tpMinne.get(id);if(g&&g.s===store&&nå>=g.t&&nå-g.t<(playing()?6e4:1e4))return g.x;const x=tpLes(id);tpMinne.set(id,{t:nå,s:store,x});return x}
 /* ---------- Ved siden av logoen ---------- */
-const tpNavn=x=>`${x.n}: ${x.v==='–'?'no number yet':x.v}${x.m?` of ${x.m}`:''}${x.graa&&x.s?`. ${x.s}`:''}`,tpStrek=x=>x.p===undefined?'':`<u><i style="width:${x.p.toFixed(1)}%"></i></u>`;
-const tpKnapp=(id,x)=>`<button class="tpk ${x.f||''} ${x.graa?'graa':''}" data-do="tpvis" data-id="${esc(id)}" data-nk="tp${esc(id)}" aria-haspopup="dialog" aria-expanded="${tpApen===id}" aria-label="${tpNavn(x)}">${x.i}<b>${x.v}</b>${tpStrek(x)}</button>`;
+const tpNavn=x=>x.les||`${x.n}: ${x.v==='–'?'no number yet':x.v}${x.m?` of ${x.m}`:''}${x.graa&&x.s?`. ${x.s}`:''}`,tpStrek=x=>x.p===undefined?'':`<u><i style="width:${x.p.toFixed(1)}%"></i></u>`;
+const tpV=(x,t='b')=>`<${t}${x.an?` data-tpan="${x.an}"`:''}>${x.v}</${t}>`;
+const tpKnapp=(id,x)=>`<button class="tpk ${x.f||''} ${x.graa?'graa':''}" data-do="tpvis" data-id="${esc(id)}" data-nk="tp${esc(id)}" aria-haspopup="dialog" aria-expanded="${tpApen===id}" aria-label="${tpNavn(x)}">${x.i}${x.hvor?`<em>${x.hvor}</em>`:''}${tpV(x)}${tpStrek(x)}</button>`;
 const tpRing=(id,x)=>`<button class="tpr ${x.f||''} ${x.graa?'graa':''}" data-do="tpvis" data-id="${esc(id)}" data-nk="tpring" aria-haspopup="dialog" aria-expanded="${!!tpApen}" aria-label="${tpNavn(x)}. Show all" style="--p:${(x.p??0).toFixed(1)}%"><span>${x.i}</span></button>`;
 function tpPanel(L){
   const torn=L.some(([id])=>id.startsWith('tn:'));
   const linje=x=>{const b=x.bj;return b?`<div class="tpu">${tpStrek(x)}<button class="tpj ${b.svak?'svak':''} ${b.full?'fullt':''} ${tpDrag?.k===b.k?'drar':''}" role="slider" data-tpj="${b.k}" data-nk="bj${b.k}" aria-label="Tell me about ${x.n}" aria-valuemin="${Math.min(b.steg,b.m)}" aria-valuemax="${b.m}" aria-valuenow="${b.x}" aria-valuetext="${b.paa?b.x<b.m?nf(b.x):'Full':'Off'}" style="left:${(b.x/b.m*100).toFixed(1)}%">${ic('bell')}</button></div>`:tpStrek(x)};
-  return`<div class="tpl">${L.map(([id,x])=>`<div class="tprd ${x.f||''} ${x.graa?'graa':''}">${x.i}<a href="${x.til}" data-do="tpgaa" data-id="${esc(id)}" data-nk="tl${esc(id)}">${x.n}</a><strong>${x.v}${x.m?` <span>/ ${x.m}</span>`:''}</strong>${linje(x)}${x.bj?.t?`<small class="tpt">${x.bj.t}</small>`:x.s?`<small>${x.s}</small>`:''}</div>`).join('')}</div><div class="tpf"><button class="bt" data-do="tpvelg" data-nk="tpvelg">${ic('sliders')}Change numbers</button>${torn?'<a class="bt" href="#torn" data-do="tpgaa" data-nk="tptorn">Open Torn</a>':''}</div>`;
+  return`<div class="tpl">${L.map(([id,x])=>`<div class="tprd ${x.f||''} ${x.graa?'graa':''}">${x.i}<a href="${x.til}" data-do="tpgaa" data-id="${esc(id)}" data-nk="tl${esc(id)}">${x.n}</a>${x.an?tpV(x,'strong'):`<strong>${x.v}${x.m?` <span>/ ${x.m}</span>`:''}</strong>`}${linje(x)}${x.bj?.t?`<small class="tpt">${x.bj.t}</small>`:x.s?`<small>${x.s}</small>`:''}</div>`).join('')}</div><div class="tpf"><button class="bt" data-do="tpvelg" data-nk="tpvelg">${ic('sliders')}Change numbers</button>${torn?'<a class="bt" href="#torn" data-do="tpgaa" data-nk="tptorn">Open Torn</a>':''}</div>`;
 }
 function tegnTopptall(){
-  const e=$('tpt'),A=loaded||demo?tpAlle():[],L=A.map(id=>[id,tpTall(id)]).filter(x=>x[1]),mob=menyForm()==='mob';
+  const e=$('tpt'),A=loaded||demo?tpAlle():[],mob=menyForm()==='mob',B=A.includes('tn:reise')||!A.some(id=>id.startsWith('tn:'))?A:mob?[...A,'tn:reise']:['tn:reise',...A],T=B.map(id=>[id,tpTall(id)]).filter(x=>x[1]),F=T.filter(([id,x])=>id!=='tn:reise'||x.an),L=F.length?F:T;
+  // Reisen står her bare mens du flyr, og kommer av seg selv når du har tall fra Torn øverst.
+  if(mob&&L.length>1&&L[0][1].an)L.push(L.shift());
   // Er Torn valgt, men ikke koblet til, står veien dit i stedet for tallene.
   const uten=Array.isArray(store.topptall)&&TNKLAR&&!tpTorn()&&own&&tnHar===false&&A.some(id=>id.startsWith('tn:'))&&!mob;
   if(!L.length)tpApen=false;
@@ -59,13 +66,15 @@ function tegnTopptall(){
 }
 // De som ikke får plass før søkefeltet, brytes ned på en linje som ikke synes, og er da ikke til å nå med tastaturet heller. På smal skjerm går navnet på siden foran ringen.
 function tpPlass(){
-  const e=$('tpt'),P=e.querySelector('.tpp');if(!P||e.hidden)return;const s=$('sf'),mob=menyForm()==='mob';e.classList.remove('uplass');P.classList.remove('bareikon');
+  const e=$('tpt'),P=e.querySelector('.tpp');if(!P||e.hidden)return;const s=$('sf'),mob=menyForm()==='mob';e.classList.remove('uplass');P.classList.remove('bareikon','utenhvor');
   if(mob){P.style.maxWidth='';const n=document.querySelector('#mobk .el');if(n&&n.scrollWidth>n.clientWidth&&!tpApen)e.classList.add('uplass');return}
   P.style.maxWidth='';if(!s.classList.contains('stor')&&!sokVed)$('q').placeholder=sokTom();if(!s.classList.contains('stor'))P.style.maxWidth=Math.max(0,s.getBoundingClientRect().left-P.getBoundingClientRect().left-14)+'px';
-  const K=[...P.children],bredde=P.clientWidth;
+  const K=[...P.children],bredde=P.clientWidth;if(K.some(b=>b.offsetTop>K[0].offsetTop))P.classList.add('utenhvor');
   // Er det ikke plass til det første tallet, står bare ikonet, så veien til panelet er der.
   if(K[0].offsetWidth>bredde+1)P.classList.add('bareikon');for(const b of K)b.inert=b.offsetTop>K[0].offsetTop;if(K[0].offsetWidth>bredde+1){e.classList.add('uplass');K[0].inert=true}
 }
+// Hvert sekund skrives bare tallet på nytt. Blir det kortere eller er du framme, tegnes linjen en gang.
+setInterval(()=>{const L=document.hidden||playing()?[]:document.querySelectorAll('#tpt [data-tpan]');let ny=false;for(const b of L){const t=+b.dataset.tpan-Date.now(),v=tpNed(t);if(t<=0||v.length!==b.textContent.length)ny=true;b.textContent=v}if(ny)tegnTopptall()},1e3);
 addEventListener('resize',()=>{if(loaded||demo){tegnTopptall()}});document.fonts?.ready.then(()=>tpPlass());
 function tpLukk(fokus){if(!tpApen)return;const id=tpApen;tpApen=false;tpDrag=null;tegnTopptall();if(fokus)($('tpt').querySelector(`[data-nk="tp${CSS.escape(id)}"]`)||$('tpt').querySelector('button'))?.focus()}
 document.addEventListener('click',e=>{if(tpApen&&!tpSlapp&&e.target.isConnected&&!e.target.closest('#tpt'))tpLukk()});
@@ -89,7 +98,7 @@ document.addEventListener('keyup',e=>{if(e.target.dataset?.tpj&&tpDrag&&tpDrag.m
 // Et skjult spill nevnes ikke i velgeren, men beholder plassen sin til det vises igjen.
 let tpValg=[],tpGjemt=[],tpDrar='';
 const tpGrupper=()=>[['Torn',tpTorn()?TPTORN.filter(id=>!['tn:penger','tn:reise','tn:ro'].includes(id)||!tnD||tpLes(id)):[]],['Games',['t|c:Spill|d0','rekke','lengst',...gqSpill().map(n=>'g:'+n),'kort','coins']],['Everything else',['jobb','vent','sanger','t||d0','cpu','gpu']]];
-const TPNAVN={kort:'Next card',coins:'Game Market coins','tn:reise':'Travel','tn:ro':'Cooldowns','tn:penger':'Money'},tpHva=(id,x)=>TPNAVN[id]||x.n;
+const TPNAVN={kort:'Next card',coins:'Game Market coins','tn:reise':'Travel, while you fly','tn:ro':'Cooldowns','tn:penger':'Money'},tpHva=(id,x)=>TPNAVN[id]||x.n;
 function tpVelger(){
   if(demo&&own)return;tpLukk();vLukk();const SK=skjulteNavn(),G=id=>id.startsWith('g:')&&SK.has(likt(id.slice(2)));tpValg=tpAlle().filter(id=>!G(id));tpGjemt=tpAlle().filter(G);$('dlg').innerHTML='<div class="f tpb"><h2>Numbers at the top</h2><div id="tpb"></div><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="tpferdig">Done</button></div></div>';tpTegn();if(!$('dlg').open)$('dlg').showModal();
 }
