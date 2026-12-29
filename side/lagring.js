@@ -505,19 +505,77 @@ async function fullførAngre(d){
   if(før&&tilbakeNr(d)===tilbakeNr(før)+1)await desk.fs.rename(f,DIR+FOER);
   else await desk.fs.writeFile(f,'','utf8')
 }
+// Egen teller, slik at innlasting av en eldre datafil aldri teller som en ny oppstart.
+const kopiLaas=()=>DIR+'/data-kopi-vent.json';
+const kopiSammen=(d,k)=>(k?.tilbake||0)===(d?.tilbake||0)&&(!Number.isFinite(d?.tilbakeNr)||d.tilbakeNr===(k?.tilbakeNr||0))?k:null;
+async function kopiLeggBort(lesbar=false){
+  const f=DIR+'/data-ulest-'+Date.now()+'-'+uid()+'.json';
+  // Ingen erstatning, heller ikke ved tilbakeskrudd klokke eller låst mål.
+  try{await desk.fs.readFile(f,'utf8');throw Error('EEXIST: backup')}catch(e){if(!gone(e))throw e}
+  const fra=DIR+KOPIER[0];
+  if(!lesbar)return desk.fs.rename(fra,f);
+  // En lesbar kopi må fortsatt være tilgjengelig for finnKopi ved avbrudd.
+  await desk.fs.copyFile(fra,f);
+  if(await desk.fs.readFile(f,'utf8')!==await desk.fs.readFile(fra,'utf8'))throw Error('EIO: backup')
+}
+// Husk hvilke skadde felter rensingen kan ha tømt mens kopien var låst.
+// Et nytt valg eller nye målinger skal ikke erstattes med eldre tall.
+function kopiTomt(d,k,F){
+  if(!k)return;
+  let rettet=false;
+  for(const f of F){
+    const v=d[f],b=k[f];
+    if((v===undefined||feltForm(v)&&!Object.keys(v).length)&&feltForm(b)===feltTyper.get(f)&&feltHel(f,b)){d[f]=structuredClone(b);rettet=true}
+  }
+  return rettet
+}
+async function kopiLesIgjen(s,F,tvil){
+  if(!kopier.venter||!loaded||store!==s)return;
+  try{
+    if(playing())return;
+    const første=await lesFil(DIR+KOPIER[0],true);
+    if(store!==s||!loaded||!kopier.venter||playing()||!helFil(s))return;
+    const k=kopiSammen(s,første);
+    kopiTomt(s,k,F);
+    const skade=feltRedd(s,k||{tilbake:første?.tilbake});
+    for(const f of feltSkadet(s,k))if(!feltSlag.has(f))s[f]=structuredClone(k[f]);
+    // Behold også selve originalen når en rensing kan ha tatt bort rader.
+    if(første&&(F.length||skade.tvil||tvil))await kopiLeggBort(true);
+    await desk.fs.writeFile(kopiLaas(),'0','utf8');
+    if(store!==s||!loaded)return;
+    kopier.venter=false;kopiFeil='';kopiert='';kopiT=0;
+    await save()
+  }catch(e){kopiFeil=grunn(e)}
+  finally{if(kopier.venter&&store===s)kopier.timer=setTimeout(()=>kopiLesIgjen(s,F,tvil),36e5)}
+}
 async function load(){
   await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=await litenLes(t,t===null?null:tolk(t)),k=null;
   if(d)await prøvAngre(d);
+  clearTimeout(kopier.timer);kopier.laas=null;
+  try{kopier.laas=JSON.parse(await desk.fs.readFile(kopiLaas(),'utf8'))}catch(e){if(!gone(e))console.warn(e)}
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
   if(d)delete d._med;let friskStart=false;
-  let første=null;
+  let første=null,hentet=false;
+  const vent=kopier.laas,F=Array.isArray(vent?.felt)?vent.felt.filter(f=>feltTyper.has(f)):[];
   try{if(d)første=await lesFil(DIR+KOPIER[0],true);kopier.venter=false}
-  catch(e){if(lesFeil<6)throw e;kopier.venter=true}
-  const K0=(første?.tilbake||0)===(d?.tilbake||0)&&(!Number.isFinite(d?.tilbakeNr)||d.tilbakeNr===(første?.tilbakeNr||0))?første:null;
+  catch(e){
+    if(lesFeil<6)throw e;kopier.venter=true;
+    for(const [f,form] of feltTyper)if(d[f]!==undefined&&feltForm(d[f])!==form&&!F.includes(f))F.push(f);
+    if(vent?.ant===2&&helFil(d))try{await kopiLeggBort();kopier.venter=false}catch(e){kopiFeil=grunn(e)}
+  }
+  const K0=kopiSammen(d,første);
+  if(!kopier.venter&&vent){
+    if(d&&K0&&(F.length||vent.tvil)){
+      hentet=kopiTomt(d,K0,F);
+      try{await kopiLeggBort(true)}catch(e){kopiFeil=grunn(e);kopier.venter=true}
+    }
+    if(!kopier.venter)try{await desk.fs.writeFile(kopiLaas(),'0','utf8')}catch(e){console.warn(e)}
+  }
   // Er selve merket skadet, kan vi redde merket, men ikke avgjøre om resten tilhører samme sletting.
   const skade=d&&feltRedd(d,K0||{tilbake:første?.tilbake}),F0=d?feltSkadet(d,K0).filter(k=>!feltSlag.has(k)):[];
+  if(hentet)skade.rettet=true;
   if(d&&(skade.rettet||!helFil(d)||F0.length)){const K=(await finnKopi())?.d;await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddDekning(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
   else if(d){if(!skade.tvil){friskStart=!!d.imported;if(!kopier.venter)await kopier(d,true,t)}}
   else{
@@ -538,6 +596,11 @@ async function load(){
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
     for(const x of o.sessions||[]){if(!x.n||!(x.m>0)||!x.s)continue;c++;store.sess.push({n:x.n,s:x.s,e:x.s+x.m*6e4,m:x.m});if(!has(store.apps,x.n))store.apps[x.n]={c:'Spill'};for(let t=x.s,slutt=x.s+x.m*6e4;t<slutt;){const neste=Math.min(slutt,new Date(t).setMinutes(60,0,0)),d=day(t),m=(neste-t)/6e4;d.a[x.n]=(has(d.a,x.n)?d.a[x.n]:0)+m;d.h[new Date(t).getHours()]+=m;t=neste}}
     store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Imported ${fl(c,'session')} from Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
+  if(kopier.venter){
+    const ant=vent?.ant===1||vent?.ant===2?2:1,tvil=!!(vent?.tvil||skade?.tvil);
+    try{await desk.fs.writeFile(kopiLaas(),JSON.stringify({ant,felt:F,tvil}),'utf8')}catch(e){kopiFeil=grunn(e)}
+    kopier.timer=setTimeout(()=>kopiLesIgjen(s,F,tvil),36e5)
+  }
   // En import, redning eller gjenoppretting skal fortsatt skrives med en gang.
   save(friskStart&&starting&&!dirty&&!litenLest&&!litenFinnes&&!kopiFeil?'start':undefined);
 }
