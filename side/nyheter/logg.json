@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.163.0",
+  "d": "2026-12-29T16:49Z",
+  "n": [
+   "Daily run on Gacha: press Start, and MAYA opens your gacha games one after the other as you close them",
+   "Performance, a new page under PC that shows how hard your PC worked through the day",
+   "Artist pages: the picture fills the whole banner",
+   "Small messages are a card with a picture at the bottom right",
+   "News on Overview is one button"
+  ],
+  "r": [
+   "“Add all to playlist” is gone from Songs on an artist. Use Ctrl or Shift to pick songs"
+  ]
+ },
+ {
   "v": "0.162.0",
   "d": "2026-12-29T16:13Z",
   "n": [

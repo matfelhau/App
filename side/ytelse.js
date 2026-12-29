@@ -46,7 +46,7 @@ function ytside(){
 function ytVis(){
   const e=$('ytpk'),G=ytG;if(!e)return;if(!G||ytPek===null){e.hidden=true;return}
   const i=G.a+ytPek*(G.b-G.a),p=G.P.reduce((b,q)=>Math.abs(q.i+.5-i)<Math.abs(b.i+.5-i)?q:b),maalt=Math.abs(p.i+.5-i)<=1.5,s=G.S.find(r=>i>=r[1]&&i<=r[2]);
-  e.hidden=false;e.style.left=(maalt?(p.i+.5-G.a)/(G.b-G.a):ytPek)*100+'%';e.classList.toggle('hb',ytPek>.68);
+  e.hidden=false;e.style.left=(maalt?(p.i+.5-G.a)/(G.b-G.a):ytPek)*100+'%';e.classList.toggle('ytbak',ytPek>.68);
   e.firstChild.innerHTML=`<b>${klok(G.m+(maalt?p.i:Math.floor(i))*YTBOLK)}${s?`, ${esc(vis(s[0]))}`:''}</b>${maalt?[['c',0],['g',1]].filter(([f])=>p[f]!==null).map(([f,j])=>`<span><i style="--q:${YTF[j][1]}"></i>${YTF[j][0]}<em>${p[f]}%</em></span>`).join(''):'<span>Not tracked</span>'}`;
   for(const u of e.querySelectorAll('u'))u.remove();if(maalt)for(const[f,j]of[['g',1],['c',0]])if(p[f]!==null)e.insertAdjacentHTML('beforeend',`<u style="--q:${YTF[j][1]};top:${250-p[f]*2.4}px"></u>`);
 }
