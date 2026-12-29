@@ -71,7 +71,7 @@ function nSpillKart(){
   return{F,L,G:[...M.values()].filter(o=>o.m>=1).sort((a,b)=>b.m-a.m),ledig:F.length-nr};
 }
 // Økta som gikk da feltet ble tatt.
-function nFeltOkt(f){let q=f.nr*NTIM;const år=+new Date(new Date().getFullYear(),0,1);for(const x of store.sess){if(x.n!==f.g||x.s<år)continue;if((q-=x.m)<=1e-6)return key(x.s)===f.k||key(x.e)===f.k?x:null}return null}
+function nFeltOkt(f){let q=f.nr*NTIM;const år=+new Date(new Date().getFullYear(),0,1);for(const x of store.sess){if(x.n!==f.g||x.s<år||x.s>Date.now())continue;if((q-=x.m)<=1e-6)return key(x.s)===f.k||key(x.e)===f.k?x:null}return null}
 const nHex=(x,y,r)=>Array.from({length:6},(_,i)=>`${nf2(x+r*Math.cos(Math.PI/6+i*Math.PI/3))},${nf2(y+r*Math.sin(Math.PI/6+i*Math.PI/3))}`).join(' ');
 function nSpillside(t){
   const{F,L,G,ledig}=nSpillKart(),C=new Map(ulikeFarger(G.map(o=>o.g)).map((c,i)=>[G[i].g,c])),år=new Date().getFullYear(),knapp=`<div class="ss" role="group" aria-label="Show">${[['f','Fields'],['v','Road']].map(([k,n])=>`<button data-do="nlag" data-id="${k}" aria-pressed="${k===nLag}">${n}</button>`).join('')}</div>`;

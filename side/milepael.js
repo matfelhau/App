@@ -5,9 +5,9 @@ const MILDAGER=[7,14,30,50,100,150,200,250,300,365,500,730,1000],MILTIMER=[25,35
 const milDato=(n,m)=>{const f=jFart(n);return f>=1&&milNylig(n)?jFramme(Math.ceil(m/f*7),[]):''};
 // Er det ikke spilt på to uker, finnes det ingen dato.
 const milNylig=n=>{for(let k=0;k<14;k++)if(mins(k,n?'a:'+n:'c:Spill')>=1)return true;return false};
-// Neste ramme på årets kort, eller på den jakten går etter. Rekkes den ikke i år med farten nå, begynner kortet for neste år på null, og det er bronse der som kommer først.
+// Neste ramme på årets kort, eller på den du følger. Rekkes den ikke i år med farten nå, begynner kortet for neste år på null, og det er bronse der som kommer først.
 function nesteRamme(x){
-  const j=jakten();if(j&&j.n===x.n){const t=jTall(j);if(!t.nådd&&!t.over)return{r:t.r,m:t.x.m,dato:milNylig(x.n)?t.framme:'',ny:t.start?t.x.serie:'',jakt:true}}
+  const j=jFolger(x.n);if(j){const t=jTall(j);if(!t.nådd&&!t.over)return{r:t.r,m:t.x.m,dato:milNylig(x.n)?t.framme:'',ny:t.start?t.x.serie:'',jakt:true}}
   const r=over(x.m),f=jFart(x.n),går=f>=1&&milNylig(x.n),d=r&&går?jFramme(Math.ceil((r[1]*60-Math.round(x.m))/f*7),[]):'';if(r&&(!går||d.startsWith(iAar())))return{r,m:x.m,dato:d,ny:''};
   if(!går)return null;const b=RANG.at(-1),y=String(+iAar()+1);return{r:b,m:0,dato:jFramme(Math.ceil(b[1]*60/f*7),[],until(y+'-01-01')-1),ny:y};
 }

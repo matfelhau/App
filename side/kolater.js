@@ -52,7 +52,10 @@ function koSett(n,{q=koQ(n),l=false,foer:f}={}){
 }
 // Gjør noe med køen, lagrer, og sier hva som skjedde. Ble et spill skjøvet ut i Later, sies det også.
 function koGjor(f,tekst=''){
-  const u=koHusk(),F=new Set((store.ko||[]).filter(n=>!koErL(n))),flyttet=f();undone=u;koLagre();u.etter();const ut=(store.ko||[]).find(n=>n!==flyttet&&F.has(n)&&koErL(n)),t=[tekst,ut?`${medNavn(ut).n} moved to Later.`:''].filter(Boolean).join(' ');if(t)say(t,true);
+  const u=koHusk(),F=new Set((store.ko||[]).filter(n=>!koErL(n))),flyttet=f();koLagre();u.etter();const ut=(store.ko||[]).find(n=>n!==flyttet&&F.has(n)&&koErL(n)),t=[tekst,ut?`${medNavn(ut).n} moved to Later.`:''].filter(Boolean).join(' ');
+  // Sortering uten egen beskjed må ikke gi den forrige Angre-knappen en ny handling.
+  if(t){undone=u;say(t,true)}
+  else if(!$('msg').hidden&&!$('undo').hidden){undone=null;say('')}
 }
 const koOpp=(n,q=koQ(n))=>koGjor(()=>{koSett(n,{q});return n},`${medNavn(n).n} is in ${koer().length>1?koer().find(k=>k.id===q)?.n:'your queue'} now.`),koNed=n=>koGjor(()=>{koSett(n,{l:true,foer:store.ko.find(koErL)});return n},`${medNavn(n).n} is in Later.`);
 

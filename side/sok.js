@@ -37,15 +37,15 @@ function sokInnst(){if(sokInnL&&Math.abs(Date.now()-sokInnT)<2e4)return sokInnL;
 const tilInnst=(n,del)=>()=>{ylV=null;velgDel(del);gaaTil('innstillinger')();let i=0;const finnRad=()=>{const r=[...document.querySelectorAll('.set :is(.row,.vav)')].find(r=>r.querySelector('label,b')?.textContent.trim()===n);if(!r)return ++i<20?setTimeout(finnRad,50):0;r.scrollIntoView({block:'center'});r.classList.add('lys');setTimeout(()=>r.classList.remove('lys'),2500)};setTimeout(finnRad,30)};
 /* ---------- Programmer og grupper ---------- */
 const apentNaa=a=>erApen({n:a.n,u:a.u||'app:'+a.id})?'Open now':'';
-const progRad=(n,u,b,h,f)=>[b,n,h,f,{pluss:{n,u},valg:()=>[[sokSy('play'),'Open','',f],...(own&&erApen({n,u})?[[sokSy('maximize'),'Go to its window','',()=>hopp(n)]]:[]),[sokSy('plus'),'Add to a group','',()=>gruppeValg({n,u}),{bli:true}],...(has(store.apps,n)?progValg(n).map(([i,t,g])=>[sokSy(i),t,'',g]):[])]}];
+const progRad=(n,u,b,h,f)=>[b,n,h,f,{pluss:{n,u},valg:()=>[[sokSy('play'),'Open','',f],...(own&&erApen({n,u})?[[sokSy('maximize'),'Go to its window','',()=>hopp(n)]]:[]),festetSom(u,n)?[sokSy('x'),'Unpin from Shortcuts','',()=>DO.dellink(festetSom(u,n).id)]:[sokSy('plus'),'Pin to Shortcuts','',()=>festFra({n,u})],...(has(store.apps,n)?progValg(n).map(([i,t,g])=>[sokSy(i),t,'',g]):[])]}];
 // «Uninstall Valheim» ligger også i startmenyen, men skal ikke stå foran programmene.
 const avinst=a=>/^uninstall\b/i.test(a.n);
 function finnTreff(m,q){
-  const S=nSkjult(),L=store.links.filter(l=>m(l.n)&&!S(l.n)&&!S(snProg(l))),B=bibliotek().filter(x=>m(x.n)&&!S(x.n)&&!S(x.m||x.n)&&(x.min>=1||x.k.length)).sort((a,b)=>begynner(q,b.n)-begynner(q,a.n)||b.min-a.min||b.sist-a.sist),X=B.slice(0,4),sett=new Set([...L.map(l=>likt(snProg(l))),...B.flatMap(navnene)]),
+  const S=nSkjult(),L=store.links.filter((l,i,A)=>m(l.n)&&A.findIndex(x=>x.u===l.u)===i&&!S(l.n)&&!S(snProg(l))),B=bibliotek().filter(x=>m(x.n)&&!S(x.n)&&!S(x.m||x.n)&&(x.min>=1||x.k.length)).sort((a,b)=>begynner(q,b.n)-begynner(q,a.n)||b.min-a.min||b.sist-a.sist),X=B.slice(0,4),sett=new Set([...L.map(l=>likt(snProg(l))),...B.flatMap(navnene)]),
     G=X.map(x=>[spillIko(x),x.n,x.min>=1?timerTekst(x.min):'Not played yet',tilSide(sideFor(x)),{valg:()=>sokValg(x),sp:x}]);if(B.length===1&&!sokPlass())G.push(...spillUnder(B[0]));
   // Gruppens eget ord, skrevet helt likt, står aller først. Ellers står gruppene sist blant det som kan åpnes.
-  const gRad=g=>[sokSy('play'),vis(g),`Open all ${aapnes(g).length}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
-  return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':vis(l.g||''),()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))&&!S(a.n)).sort((a,b)=>avinst(a)-avinst(b)).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
+  const gRad=g=>[sokSy('play'),vis(g),`Opens ${fl(aapnes(g).length,'program')}`,()=>openAll(g)],ord=grpNavn().filter(g=>grp(g).ord&&likt(grp(g).ord)===likt(q)&&aapnes(g).length),grupper=grpNavn().filter(g=>!ord.includes(g)&&m(vis(g))&&aapnes(g).length).slice(0,2).map(gRad);
+  return[['Your word',ord.map(gRad)],['Games',G],['Open',[...L.filter(l=>!erSide(l)&&!B.some(x=>navnene(x).includes(likt(snProg(l))))).map(l=>progRad(l.n,l.u,lenkeIko(l),erApen(l)?'Open now':'',()=>launch(l))),...start.filter(a=>m(a.n)&&!sett.has(likt(a.n))&&!S(a.n)).sort((a,b)=>avinst(a)-avinst(b)).map(a=>progRad(a.n,'app:'+a.id,ico(a.n),apentNaa(a),()=>launch({n:a.n,u:'app:'+a.id})))].slice(0,5-grupper.length).concat(grupper)],
     ['Artists',artTreff(n=>m(n)||!!sosNorm(q)&&sosNorm(n).includes(sosNorm(q)))],['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().filter(p=>m(p[0])||p[0]==='Arcade'&&m('Challenges')||p[0]==='World'&&m('Across Norway')).map(([n,i,h,f])=>[sokSy(i),n,h,f]),...sokInnst().filter(x=>m(x[0])&&!skjultSpill(x[0])).map(([n,d])=>[sokSy('settings'),n,'Settings, '+d,tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
@@ -62,10 +62,7 @@ const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.include
 function tomtSok(){
   const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
   return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(sqbSiste()||(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[])),
-    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'New shortcut','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4']];
+    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'Add to Shortcuts','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4']];
 }
-/* ---------- Legg et program i en gruppe ---------- */
-function gruppeValg({n,u}){
-  const G=[...new Set(store.links.map(l=>l.g).filter(Boolean))],i=g=>store.links.some(l=>l.g===g&&(l.u===u||likt(snProg(l))===likt(n)));if(!G.length)G.push('Games');
-  sokInn({ikon:ico(n),navn:n,sp:'Which group?',H:G.map(g=>[sokSy(i(g)?'check':'folder'),vis(g),i(g)?'Already there':fl(store.links.filter(l=>l.g===g).length,'shortcut'),()=>{if(i(g))return say(`${vis(n)} is already in ${vis(g)}.`);if(venterPåFil())return;const før=store.links;store.links=[...før,{id:uid(),n,u,g}];undone=()=>store.links=før;save();draw();say(`Added ${vis(n)} to ${vis(g)}.`,true)}])});
-}
+/* ---------- Fest et program fra søket ---------- */
+function festFra({n,u}){if(festetSom(u,n))return say(`${vis(n)} is already pinned.`);if(venterPåFil())return;festNy({n,u});say(`Pinned ${vis(n)}.`,true)}

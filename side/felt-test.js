@@ -39,11 +39,11 @@ const dag='2026-12-01',sang=['Example','Artist','Album',120],rad={id:'test1',n:'
 const typer={
   tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei ringav sbuten skyteam spklar steamnei tastspill vanlige',
-  tekst:'aivis dagfest diskkopi farge idepanel kmnd kosort meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
+  tekst:'aivis dagfest diskkopi farge idepanel kmnd kortsort kosort meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
-  liste:'aistopp diskforr diskmer egettall fullfort grafer hyller koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
+  liste:'aistopp diskforr diskmer egettall fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
-  kart:'aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grp haand jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks kjopregel kjopved ldr mandag market maya mayahist mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',
@@ -132,6 +132,17 @@ globalThis.feltStart=async(d,K)=>{
       if(!lik(b,frisk)||!lik(s,{days:{},[k]:ventet,prøve:7}))F.push([k,'rad',s[k],b[k]])
     };
     // Én skadet verdi skal ikke sette resten av et endret kort eller en lenke tilbake.
+    // Rader inne i et kart. Prisene og rundene finnes bare her og i kopien.
+    const spill={s:'777',n:'Example',e:1,p:19900,f:29900,til:0,u:150,h:[['2026-12-01',29900],['2026-12-20',19900]]},annet={s:'778',n:'Other',w:1,p:900,f:900,til:0,h:[['2026-12-01',900]]},O=(...l)=>({t:5,l});
+    for(const x of [null,'?',{...spill,s:null},{...spill,n:7},{...spill,h:null},{...spill,h:[spill.h[0],['2026-12-20','?']]},{...spill,p:'?'},{...spill,u:-4}])await radprøve('onsker',O(spill,annet),O(x,annet),O(spill,annet));
+    const nyPris=['2026-12-24',9900],inni=async(k,v,d,ventet)=>{const [s]=await feltStart({days:{},[k]:d},{days:{},[k]:v});if(!lik(s[k],ventet))F.push([k,'inni',s[k]])};
+    await inni('onsker',O(spill),O({...spill,u:99,h:[...spill.h,nyPris,null]}),O({...spill,u:99,h:[...spill.h,nyPris]}));
+    await inni('onsker',O(spill),{t:5,l:'?'},O(spill));await inni('onsker',O(spill,annet),O(null,null),O(null,null));
+    const runde=[1766000000000,1766000900000,[['A',12],['B',-1]]],R2=[1766100000000,1766100900000,[['B',8]]],H=(...h)=>({h});
+    for(const x of [null,[...runde.slice(0,2),null],[runde[0],'?',runde[2]],[runde[0],runde[1],[['A','?']]]])await inni('dagrunde',H(runde,R2),H(x,R2),H(runde,R2));
+    const ev={i:'gi:b:test:1',k:'gi',y:'b',n:'Test',a:'2027-01-05T06:008',b:'',u:'1'},E=(...l)=>({t:{gi:1},l,f:{'gi:b:test:1':'a'}});await inni('evdato',E(ev),E({...ev,a:null}),E(ev));
+    // Noe du har tatt bort selv, kommer ikke tilbake, og en hel liste melder ingenting.
+    {const [s,b,f,m]=await feltStart({days:{},onsker:O(annet)},{days:{},onsker:O(spill,annet)});if(!lik(s.onsker,O(annet))||!lik(b.onsker,O(annet))||f||m)F.push(['onsker','tatt bort',f,m])}
     const kort={id:'k1',n:'A',d:'2026-11-02',k:6,m:40},endret={...kort,k:9,m:80};
     for(const f of ['d','n','k','m']){
       const ny={...endret,[f]:kort[f]};
@@ -200,7 +211,7 @@ globalThis.feltStart=async(d,K)=>{
     const t=Date.parse('2026-10-25T23:15:00+01:00');
     const høst={til:'2026-11-01',d:{'2026-10-25':{ak:{[id]:['x','Test',t,t+900000]},akt:{[id]:[87300,88200]},ax:{[id]:[1,2,3,4,5,6]}}}};
     await helHistorikk(høst);
-    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
+    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},yt:{120:[20,14,46,50]},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
     for(const f of Object.keys(måling)){
       const hel={days:{[dag]:måling}};
       for(const feil of ['type','rad','mangler']){

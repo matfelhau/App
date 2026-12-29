@@ -6,7 +6,7 @@ let ksApen=false,ktoAlt='';
 function kortMnd(n,y=''){
   const nå=mNaa(),L=[];let d=y?new Date(+y,0,1):from(nå+'-01');if(!y)d=new Date(d.getFullYear(),d.getMonth()-11,1);
   for(let i=0;i<12;i++)L.push(key(new Date(d.getFullYear(),d.getMonth()+i,1)).slice(0,7));
-  const T=new Map(L.map(k=>[k,{m:0,d:0}]));for(const k in store.days){const t=T.get(k.slice(0,7)),m=t&&has(store.days[k].a,n)?store.days[k].a[n]:0;if(m>=1){t.m+=m;t.d++}}
+  const T=new Map(L.map(k=>[k,{m:0,d:0}]));for(const k of maalteDager()){const t=T.get(k.slice(0,7)),m=t&&has(store.days[k].a,n)?store.days[k].a[n]:0;if(m>=1){t.m+=m;t.d++}}
   return L.map(k=>({k,...T.get(k),...(k>nå?{m:null}:{})}));
 }
 const mKort3=k=>fmt(mDato(k),{month:'short'}),kmNavn=(k,y)=>mKort3(k)+(!y&&k.endsWith('-01')?' ’'+k.slice(2,4):''),kmT=m=>m===null?'':m>=600?nf(Math.round(m/60))+' h':m>=1?kdur(m).replace(/ 00$/,''):'–';
@@ -20,7 +20,7 @@ const kmVelger=()=>`<div class="ss kmv" role="group" aria-label="Show months as"
 // Navnet på raden i listen, og tallet bak den. Bare rader som kan sammenlignes, er med.
 const KPLASS={'Hours played':x=>x.m,'Days played':x=>kpTall(x).d,'Sessions':x=>kpTall(x).s,'Usual session':x=>kpTall(x).v,'Longest session':x=>x.long,'Days in a row':x=>x.best,'Best week':x=>kpTall(x).u,'Best day':x=>kpTall(x).b},KPDUR=['Hours played','Usual session','Longest session','Best week','Best day'];
 function kpTall(x){
-  const y=x.serie||'',W=new Map;let d=0,b=0;for(const k in store.days)if(k.startsWith(y)&&store.days[k].a[x.n]>=1){const m=store.days[k].a[x.n],u=mandag(+from(k));d++;b=Math.max(b,m);W.set(u,(W.get(u)||0)+m)}
+  const y=x.serie||'',W=new Map;let d=0,b=0;for(const k of maalteDager())if(k.startsWith(y)&&store.days[k].a[x.n]>=1){const m=store.days[k].a[x.n],u=mandag(+from(k));d++;b=Math.max(b,m);W.set(u,(W.get(u)||0)+m)}
   const S=gameSess().filter(s=>s.n===x.n&&key(s.s).startsWith(y));return{d,b,u:Math.max(0,...W.values()),s:S.length,v:S.length?add(S.map(s=>s.m))/S.length:0};
 }
 function kortPlass(t,valgt){
@@ -30,7 +30,7 @@ function kortPlass(t,valgt){
 /* ---------- De beste ukene og merkedagene på kurven ---------- */
 // De tre ukene med flest timer, når det er minst fem uker å velge mellom. Uka er mandagen den starter.
 function besteUker(n,y=''){
-  const W=new Map;for(const k in store.days)if(k.startsWith(y)&&store.days[k].a[n]>=1){const u=mandag(+from(k));W.set(u,(W.get(u)||0)+store.days[k].a[n])}
+  const W=new Map;for(const k of maalteDager())if(k.startsWith(y)&&store.days[k].a[n]>=1){const u=mandag(+from(k));W.set(u,(W.get(u)||0)+store.days[k].a[n])}
   return W.size<5?[]:[...W].filter(w=>w[1]>=60).sort((a,b)=>b[1]-a[1]).slice(0,3).map(w=>w[0]);
 }
 const UKEPLASS=['Your best week','Your second best week','Your third best week'];
@@ -52,7 +52,7 @@ function mBytteRegn(n){
 const mByttet=n=>has(store.mbytt||{},n)?store.mbytt[n]:null,mOpp=(n,i)=>{const b=mByttet(n);return b?.[0]===i?MBYTTE[b[1]][0]:MOPP[i]};
 const mStrek=a=>`<span class="mfr"><i style="width:${Math.max(0,Math.min(100,a*100)).toFixed(1)}%"></i></span>`;
 // De tolv siste månedene som ruter, med hake på dem som teller.
-const mRuter=n=>{const T=new Set;for(const k in store.days)if(store.days[k].a[n]>=MIN15)T.add(k.slice(0,7));return`<div class="mrt">${kortMnd(n).map(q=>`<i class="${T.has(q.k)?'ja':''}" style="--q:${spillfarge(n)}">${mKort3(q.k)}</i>`).join('')}</div>`};
+const mRuter=n=>{const T=new Set;for(const k of maalteDager())if(store.days[k].a[n]>=MIN15)T.add(k.slice(0,7));return`<div class="mrt">${kortMnd(n).map(q=>`<i class="${T.has(q.k)?'ja':''}" style="--q:${spillfarge(n)}">${mKort3(q.k)}</i>`).join('')}</div>`};
 function mBoks(n){const L=mesterDatoer(n),{fram:F,andel:A}=mesterRegn(n);return`<h6>${esc(vis(n))} <span class="m">${L.filter(Boolean).length} of 5</span></h6>${L.map((x,i)=>`<div class="mopb"><span>${mOpp(n,i)}</span><b class="${x?'opp':''}">${x?'Done':F[i]}</b>${x?'':mStrek(A[i])}</div>`).join('')}`}
 const mMndBoks=n=>{const d=mesterDatoer(n)[3];return`<div class="mopb"><span>Played in ${d?6:mesterRegn(n).mnd} months</span><b class="${d?'opp':'m'}">${d?'Done':'6 to finish'}</b></div>${mRuter(n)}`};
 function mByttMeny(id){const b=trykket;
@@ -92,6 +92,6 @@ function kortMerNavn(s,g,n){
 }
 addEventListener('hashchange',()=>{ksApen=false;ktoAlt=''});
 const KMRDO={kmndvis:k=>{if(k)store.kmnd=k;else delete store.kmnd;if(loaded)save();draw()},kplass:id=>{const[t,n]=JSON.parse(id),v='plass'+id;if(tittVed===v&&tittFast)return tittBort();tittVis(trykket,v,kortPlass(t,n),true)},
-  mbytt:mByttMeny,kvmnd:()=>{kvFane='mnd';motN='';draw();document.querySelector('.kv')?.scrollIntoView({block:'nearest'})},kgjemte:()=>{ksApen=!ksApen;draw()},
+  mbytt:mByttMeny,kvmnd:()=>krFane('mnd'),kgjemte:()=>{ksApen=!ksApen;draw()},
   kvisigjen:n=>{const før=store.kskjul;store.kskjul=før.filter(x=>x!==n);undone=()=>store.kskjul=før;save();draw();say(`The ${vis(n)} card is back.`,true)},ktoalt:k=>{ktoAlt=ktoAlt===k?'':k;draw()},
   mndspill:mndSett,mndmer:()=>{const b=trykket,ym=mNaa(),x=mKort(ym),r=b.getBoundingClientRect();meny(samling(ym).filter(q=>q.m>=1).slice(0,20).map(q=>[ico(q.n),vis(q.n),()=>mndSett(q.n),{h:dur(q.m),valgt:q.n===x.n}]),r.left,r.bottom+4)}};

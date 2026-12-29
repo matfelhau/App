@@ -2,8 +2,11 @@
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
 const del=(n,f,t)=>{const s=les(n);return s.slice(s.indexOf(f),s.indexOf(t,s.indexOf(f)))};
 const lag=new Function('store',`
-let undone;const E={},$=id=>E[id]||={close(){},showModal(){},focus(){},select(){}};
-const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,visX=x=>x.n,uid=()=>'ny',say=()=>{},save=()=>{},draw=()=>{};
+let undone;const E={msg:{hidden:true,firstElementChild:{}}},$=id=>E[id]||={close(){},showModal(){},focus(){},select(){}};
+const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,visX=x=>x.n,uid=()=>'ny',save=()=>{},draw=()=>{};
+const liteFeil=()=>{},msgPlass=()=>{},setTimeout=()=>0;
+${del('tegning','let roDag=', 'let feilet=')}
+${del('ko','const koBakerst=',"\n")}
 ${del('kodel','const koInfoFor=','const skjulteNavn=')}
 const koLagre=()=>koTid();
 ${del('kolater','const KOPLASS=',"const koOpp=")}
@@ -14,7 +17,8 @@ const nf=String,fastNavn=x=>likt(x.n),navnene=x=>[fastNavn(x)],iKo=x=>store.ko.i
 ${del('library','const utenNavn=',"\n")}
 ${del('kodel','function lengdeSkjema(', '\n}')} }
 ${del('kodel','const iAlltid=','function alltidFelt(')}
-return {lengde:n=>{lengdeSkjema(n);$('lt').value='30';$('lf').onsubmit({preventDefault(){}});return undone},ut:n=>{alltidUt({n});return undone},ned:n=>{koNed(n);return undone},navn:(id,n)=>{koNavn(id);$('nkn').value=n;$('nk').onsubmit({preventDefault(){}})},slett:id=>{koNavn(id);$('nkx').onclick();return undone},ny:n=>{nyKo(n);$('nkn').value='Monday';$('nkg').value='Work';$('nk').onsubmit({preventDefault(){}});return undone}}
+return {koBakerst,say,msg:E.msg,angre:()=>undone,
+lengde:n=>{lengdeSkjema(n);$('lt').value='30';$('lf').onsubmit({preventDefault(){}});return undone},ut:n=>{alltidUt({n});return undone},ned:n=>{koNed(n);return undone},navn:(id,n)=>{koNavn(id);$('nkn').value=n;$('nk').onsubmit({preventDefault(){}})},slett:id=>{koNavn(id);$('nkx').onclick();return undone},ny:n=>{nyKo(n);$('nkn').value='Monday';$('nkg').value='Work';$('nk').onsubmit({preventDefault(){}});return undone}}
 `);
 function ny(){
  const s={ko:['A','B'],koi:{a:{q:''},b:{q:'h'}},koer:[{id:'',n:'Weekdays'},{id:'h',n:'Weekend'}]};
@@ -48,5 +52,12 @@ function ny(){
  const x=ny();x.s.lengde={a:2,b:3};const angre=x.lengde('A');x.s.lengde.b=8;angre();
  a.deepEqual(x.s.lengde,{a:2,b:8});
  x.s.alltid=['C','D'];const tilbake=x.ut('C');x.s.alltid.push('E');tilbake();a.deepEqual(x.s.alltid,['C','D','E'])
+}
+{
+ const s={ko:['A','B','C'],koi:{a:{},b:{},c:{}}},x=lag(s);
+ x.ned('C');a.equal(x.msg.firstElementChild.textContent,'C is in Later.');a.equal(x.msg.hidden,false);
+ x.koBakerst(0,'');a.deepEqual(s.ko,['B','A','C']);a.ok(s.koi.c.l);
+ a.equal(x.msg.hidden,true,'Angre for Later skal bort etter sortering');a.equal(x.angre(),null);
+ x.say('Other message');x.koBakerst(0,'');a.equal(x.msg.hidden,false);a.equal(x.msg.firstElementChild.textContent,'Other message')
 }
 console.log('OK: navn, flytting, slettet kø, ny kø og Angre');
