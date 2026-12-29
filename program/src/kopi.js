@@ -63,13 +63,9 @@ module.exports=d=>{
     try{
       const h=await P.open(tmp,'w');try{
         await h.writeFile(t);
-        // Noen nettstasjoner støtter ikke sync. Andre feil, særlig full disk, skal stoppe byttet.
+        // Virtuelle disker kan avvise sync med ulike koder. Les alltid filen tilbake før byttet.
         try{await h.sync()}catch(e){
-          if(e.code!=='EINVAL'&&e.code!=='ENOTSUP'){
-            // EPERM kan også være en lokal feil. Godta bare en kjent nettsti.
-            const nett=s=>/^[\\/]{2}[^\\/?]/.test(s);
-            if(!win32||e.code!=='EPERM'||!nett(tmp)&&!nett(await P.realpath(tmp).catch(()=>'')))throw e
-          }
+          if(['ENOSPC','EDQUOT','EIO','EROFS'].includes(e.code))throw e
         }
       }finally{await h.close()}
       if(await P.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');

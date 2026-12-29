@@ -8,13 +8,13 @@ async function synk(kode,nett=false){
     readFile:async f=>F.get(f),rename:async(f,g)=>{F.set(g,F.get(f));F.delete(f)},rm:async f=>F.delete(f)
   };
   const s=les('../program/src/kopi.js'),bytt=new Function('P','win32',s.slice(s.indexOf('const vent='),s.indexOf('// To bestillinger'))+';return bytt')(P,true);
-  if(['EIO','ENOSPC'].includes(kode)||kode==='EPERM'&&!nett){
+  if(['ENOSPC','EDQUOT','EIO','EROFS'].includes(kode)){
     await a.rejects(bytt('kopi','etter'),new RegExp(kode));a.equal(F.get('kopi'),'før')
   }else{await bytt('kopi','etter');a.equal(F.get('kopi'),'etter')}
   a.ok(!F.has('kopi.tmp'))
 }
 (async()=>{
-for(const k of ['EIO','ENOSPC','EINVAL','ENOTSUP','EPERM'])await sjekk('#272 '+k,()=>synk(k));
+for(const k of ['ENOSPC','EDQUOT','EIO','EROFS','EISDIR','EINVAL','ENOTSUP','EPERM','EUKJENT'])await sjekk('#272 '+k,()=>synk(k));
 await sjekk('#272 nettstasjon',()=>synk('EPERM',true));
 const html=les('index.html'),sl=html.lastIndexOf('</script>'),mock=les('test.js').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,'');
 const T=Date.parse('2027-01-08T12:00:00+01:00'),fil='~/AppData/Local/AltMulig/app/data.json';
@@ -29,6 +29,21 @@ function rigg(){
   const les=f=>min(JSON.parse(F[f])),rydd=()=>{for(const f in F)if(f.startsWith(DIR+'/data-'))delete F[f]};
   window.sak=async function(n,d){
     Object.assign(fs,original);await saving;rydd();
+    if(n==='skadet fil'||n==='skadet dag'){
+      loaded=false;lesFeil=0;
+      const skadet=n==='skadet fil'?'{"days":':JSON.stringify({...d,days:{'2027-01-01':null}});
+      F[FILE]=skadet;F[kopi]='!EBUSY';
+      let antall=0;
+      fs.copyFile=async(f,g)=>{if(g.startsWith(DIR+'/data-skadet-'))antall++;return original.copyFile(f,g)};
+      for(;lesFeil<3;lesFeil++){
+        try{await load();return false}catch(e){if(!/EBUSY/.test(e.message))throw e}
+        if(loaded||F[FILE]!==skadet)return false
+      }
+      F[kopi]=JSON.stringify(d);await load();await saving;
+      const filer=Object.keys(F).filter(f=>f.startsWith(DIR+'/data-skadet-'));
+      if(antall!==1)throw Error(antall+' skadekopier, ventet én');
+      return loaded&&min(store)===20&&filer.length===1&&F[filer[0]]===skadet
+    }
     if(['A','B','C','låst','ingen','angre'].includes(n)){
       loaded=false;lesFeil=0;
       const frisk=JSON.stringify(d),skadet='{"days":',feil='!EIO: i/o error, read';
@@ -119,7 +134,7 @@ function rigg(){
 }
 try{
   await p.goto('https://maya.invalid/');a.ok(await til(p,()=>p.evaluate(()=>window.klar?.())));await p.evaluate(()=>window.prove());
-  for(const n of ['A','B','C','låst','ingen','angre'])await sjekk('#297 '+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),true));
+  for(const n of ['A','B','C','låst','ingen','angre','skadet fil','skadet dag'])await sjekk('#297 '+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),true));
   for(const [n,v] of [[269,true],['EPERM',true],['EACCES',true],[268,true],[270,10],[271,true],['avkortet kopi',true],[273,20],['eldre',2],['halv',true],['brudd',true]])await sjekk('#'+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),v))
 }finally{await b.close()}
 if(feil.length)process.exitCode=1;
