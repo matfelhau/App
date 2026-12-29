@@ -12,7 +12,17 @@ function tkOkter(){
   const P=new Map;for(const r of[...(AINAA?.L||[])].filter(r=>!ayFast(r)&&!aiSkjult(r)).sort((a,b)=>b.e-a.e)){const w=aiW2(r.id)||'';if(!P.has(w))P.set(w,[]);P.get(w).push([r,aiKol(r)])}
   const vekt=s=>({vent:3,jobb:2,tur:1})[s]||0,mest=L=>Math.max(...L.map(o=>vekt(o[1])));return[...P].sort((a,b)=>mest(b[1])-mest(a[1])).slice(0,6).map(([w,L])=>[w,[...L].sort((a,b)=>vekt(b[1])-vekt(a[1])).slice(0,4)]);
 }
-const tkUnder=k=>k!=='ai'?'':tkOkter().map(([w,L])=>`<h6 class="el">${aiNavn(w)}</h6>${L.map(([r,s])=>`<a class="tka" href="#ai/${r.id}" data-nk="ai-${r.id}" ${sideNavn===r.id||location.hash==='#ai/'+r.id?'aria-current="page"':''} aria-label="${aiTit(r)}. ${AIMERKE[s][0]}"><i class="tkp ${AIMERKE[s][2]}"></i><span class="el">${aiTit(r)}</span></a>`).join('')}`).join('');
+// Hvert prosjekt kan foldes inn med pilen, og det huskes til neste gang. Er det foldet inn, bærer navnet merket til den økta som haster mest, så ingenting blir borte.
+let tkInne=new Set;try{tkInne=new Set(JSON.parse(localStorage.getItem('altmulig-aifoldet'))||[])}catch{}
+const tkValgt=r=>sideNavn===r.id||location.hash==='#ai/'+r.id,tkRad=([r,s])=>`<a class="tka" href="#ai/${r.id}" data-nk="ai-${r.id}" ${tkValgt(r)?'aria-current="page"':''} aria-label="${aiTit(r)}. ${AIMERKE[s][0]}"><i class="tkp ${AIMERKE[s][2]}"></i><span class="el">${aiTit(r)}</span></a>`;
+const tkUnder=k=>k!=='ai'?'':tkOkter().map(([w,L])=>{const inne=tkInne.has(w),s=['vent','jobb','tur'].find(s=>L.some(o=>o[1]===s)),n=esc(aiVId(w)),her=inne&&L.some(o=>tkValgt(o[0]));
+  return`<div class="tkg ${inne?'':'ut'}" data-nk="aig-${n}"><h6><button class="tkna" data-do="veiprosjekt" data-id="${n}" ${her?'aria-current="true"':''} ${inne&&s?`aria-label="${aiNavn(w)}. ${AIMERKE[s][0]}"`:''}>${inne&&s?`<i class="tkp ${AIMERKE[s][2]}"></i>`:''}<span class="el">${aiNavn(w)}</span></button><button class="tkpil" data-do="tkfold" data-id="${n}" data-nk="aip-${n}" aria-expanded="${!inne}" aria-label="Sessions in ${aiNavn(w)}">${ic('chevron-right')}</button></h6><div class="tkl"><div>${L.map(tkRad).join('')}</div></div></div>`}).join('');
+// Bevegelsen kommer bare av et trykk, aldri når menyen tegnes på nytt.
+let tkUr=0;
+function tkFold(id){
+  const w=id==='?'?'':id,e=$('delmer');tkInne.has(w)?tkInne.delete(w):tkInne.add(w);try{localStorage.setItem('altmulig-aifoldet',JSON.stringify([...tkInne].slice(-60)))}catch{}
+  e.classList.add('tkbev');clearTimeout(tkUr);tkUr=setTimeout(()=>e.classList.remove('tkbev'),320);menySett(e,tkUnder('ai'));
+}
 // Har delen ingenting å vise, vises ikke kolonnen. Før øktene er lest, gjelder det som var sist, så siden ikke hopper.
 let tkAi=false;try{tkAi=localStorage.getItem('altmulig-aikolonne')==='1'}catch{}
 function tkTom(k){if(k!=='ai')return false;if(!AINAA)return!(own&&tkAi);const har=tkOkter().length>0;if(har!==tkAi){tkAi=har;try{localStorage.setItem('altmulig-aikolonne',har?'1':'0')}catch{}}return!har}
@@ -27,6 +37,6 @@ function tegnKolonner(){
   return k;
 }
 function tkRydd(){$('app').removeAttribute('data-smal');for(const e of['skinne','delnavn','delmer'])menySett($(e),'')}
-const TKDO={tkdel:k=>{const s=tkSider(k)[0][0];if(location.hash==='#'+s)draw();else location.hash=s}};
+const TKDO={tkfold:tkFold,tkdel:k=>{const s=tkSider(k)[0][0];if(location.hash==='#'+s)draw();else location.hash=s}};
 // Menyen kunne lukkes før 0.98.0. Valget er borte, og det som var lagret, ryddes vekk.
 for(const k of['','-smal'])try{localStorage.removeItem('altmulig-skjulliste'+k)}catch{}
