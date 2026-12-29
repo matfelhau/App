@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T11:16:01Z",
+ "updated": "2026-12-29T11:27:50Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Next: music with the sound off won't count, to be tried on the PC",
-   "updated": "2026-12-29T10:26:19Z",
+   "status": "working",
+   "doing": "Testing 0.154.0",
+   "updated": "2026-12-29T11:27:49Z",
    "log": [
+    [
+     "waiting",
+     "Next: music with the sound off won't count, to be tried on the PC",
+     "2026-12-29T10:26:19Z"
+    ],
     [
      "idle",
      "0.153.0 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "0.151.0 with the new Ideas page is with Testing",
      "2026-12-29T05:51:50Z"
-    ],
-    [
-     "working",
-     "Getting ready for 0.151.0",
-     "2026-12-29T05:18:05Z"
     ]
    ]
   },
