@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T12:52:32Z",
+ "updated": "2026-12-29T12:52:34Z",
  "teams": [
   {
    "id": "development",
@@ -480,9 +480,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "Waiting for the PC to be on to read the next recording",
-   "updated": "2026-12-29T12:52:15Z",
+   "doing": "Genshin characters and recording per game are out in 0.156.0",
+   "updated": "2026-12-29T12:52:34Z",
+   "next": "Read the next recording when the PC is on",
    "log": [
+    [
+     "waiting",
+     "Waiting for the PC to be on to read the next recording",
+     "2026-12-29T12:52:15Z"
+    ],
     [
      "working",
      "Trying recording choices per game and a characters page for Genshin on Windows",
@@ -527,11 +533,6 @@
      "working",
      "Testing the Star Rail statistics pages on Windows",
      "2026-12-28T22:45:33Z"
-    ],
-    [
-     "working",
-     "Kampene i Star Rail-opptak lagres i bakgrunnen, prøves på Windows",
-     "2026-12-28T22:14:38Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
