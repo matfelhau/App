@@ -378,6 +378,32 @@ function feltHel(k,v){
     default:return Array.isArray(v)&&v.every(x=>feltRad(k,x))
   }
 }
+// Rader inne i et kart. Prisene i ønskelisten og rundene i Daily run kan ikke hentes på nytt, så en skadet rad hentes fra kopien før oppryddingen tar den bort.
+// [delen, det som kjenner igjen raden, er raden hel]
+const feltDag=r=>Array.isArray(r)&&feltDato(r[0])&&Number.isFinite(r[1])&&r[1]>=0;
+const feltInni={
+  onsker:['l',x=>typeof x?.s==='string'&&/^\d{1,10}$/.test(x.s)?x.s:null,x=>erObj(x)&&typeof x.s==='string'&&/^\d{1,10}$/.test(x.s)&&feltNavn(x.n)&&!!x.n&&Array.isArray(x.h)&&x.h.every(feltDag)&&['p','f','u','sa'].every(k=>x[k]==null||Number.isFinite(x[k])&&x[k]>=0)],
+  dagrunde:['h',r=>Number.isFinite(r?.[0])?r[0]:null,r=>Array.isArray(r)&&Number.isFinite(r[0])&&Number.isFinite(r[1])&&Array.isArray(r[2])&&r[2].every(q=>Array.isArray(q)&&feltNavn(q[0])&&!!q[0]&&(q[1]===null||Number.isFinite(q[1])&&q[1]>=-2))],
+  evdato:['l',x=>feltNavn(x?.i)?x.i:null,x=>erObj(x)&&['i','n','a','b','u'].every(k=>feltNavn(x[k]))]
+};
+function feltReddInni(k,v,b){
+  const [del,id,hel]=feltInni[k],K=erObj(b)&&Array.isArray(b[del])?b[del].filter(hel):[];let tvil=false,rettet=false;
+  if(v[del]===undefined)return{tvil,rettet};
+  if(!Array.isArray(v[del])){tvil=true;if(erObj(b)&&Array.isArray(b[del])){v[del]=structuredClone(b[del]);rettet=true}return{tvil,rettet}}
+  // Står det samme i kopien, er det ikke noe å hente, og den skal ikke meldes ved hver oppstart.
+  const like=new Set((erObj(b)&&Array.isArray(b[del])?b[del]:[]).map(x=>JSON.stringify(x))),L=v[del],har=new Set(L.map(id).filter(x=>x!==null)),mangler=K.filter(x=>!har.has(id(x))),uten=L.filter(x=>!hel(x)&&id(x)===null).length;
+  for(const [i,x] of L.entries()){
+    if(hel(x)||like.has(JSON.stringify(x)))continue;tvil=true;const n=id(x);
+    // Uten kjennetegn er treffet bare sikkert når det er én skadet rad, og én som mangler.
+    const T=n===null?uten===1&&mangler.length===1?mangler:[]:L.filter(y=>id(y)===n).length===1?K.filter(y=>id(y)===n):[];if(T.length!==1)continue;
+    const y=T[0];if(k==='onsker'&&erObj(x)&&n!==null){
+      // Det du har endret siden kopien, blir stående. Bare det som er skadet, hentes.
+      if(!feltNavn(x.n)||!x.n)x.n=y.n;for(const f of ['p','f','u','sa'])if(x[f]!=null&&!(Number.isFinite(x[f])&&x[f]>=0))if(y[f]===undefined)delete x[f];else x[f]=y[f];
+      const H=new Map(y.h.map(r=>[r[0],r]));for(const r of Array.isArray(x.h)?x.h:[])if(feltDag(r))H.set(r[0],r);if(!Array.isArray(x.h)||!x.h.every(feltDag))x.h=[...H.values()].map(r=>[...r]).sort((p,q)=>p[0]<q[0]?-1:1)
+    }else L[i]=structuredClone(y);rettet=true
+  }
+  return{tvil,rettet}
+}
 // Bare entydige treff. Verken en ny rekkefølge eller en slettet rad skal kunne hente tilbake en annen sang.
 // Når vi ikke vet nok, lar vi både verdien og den gamle kopien stå.
 // Bare en faktisk retting skal gi beskjed og legge den gamle filen til side.
@@ -385,7 +411,8 @@ function feltRedd(d,K){
   let tvil=false,rettet=false;
   const samme=JSON.stringify(d.aislett)===JSON.stringify(K?.aislett);
   for(const k of Object.keys(d)){
-    const v=d[k];if(v===undefined||feltHel(k,v))continue;
+    const v=d[k];if(v===undefined)continue;
+    if(feltHel(k,v)){if(Object.hasOwn(feltInni,k)){const inni=feltReddInni(k,v,K?.[k]);tvil||=inni.tvil;rettet||=inni.rettet}continue}
     // En gammel sletteordre kan gjelde flere spill, eller allerede være utført.
     if(k==='lestVenter'){laRensVenter(d);tvil=rettet=true;continue}
     const b=K?.[k];
