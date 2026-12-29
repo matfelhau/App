@@ -1,7 +1,7 @@
 [
  {
   "v": "0.170.0",
-  "d": "2026-12-29T23:28Z",
+  "d": "2026-12-29T23:35Z",
   "n": [
    "Game Market has a new page: one big graph, with buying and selling right beside it",
    "Borrow coins in Game Market, and pay them back when you like",
@@ -14,7 +14,7 @@
    "Buy and Sell stay in place while prices change",
    "Sessions, Clips and the page for a game open faster",
    "Wishlist says “Out today” on the day a game comes out, and “Came out” after that",
-   "Songs on Artists show their full name",
+   "Artists show their full name",
    "Events and Streamers are tidier in narrow windows",
    "Switches in Settings stay beside their name in narrow windows",
    "Eight small layout fixes on AI, Torn, Performance and Cards"
