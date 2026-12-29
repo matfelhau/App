@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T22:28:38Z",
+ "updated": "2026-12-29T22:30:34Z",
  "teams": [
   {
    "id": "development",
@@ -544,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Testing the line that shows when Codex opens a new chat",
-   "updated": "2026-12-29T22:28:37Z",
+   "status": "waiting",
+   "doing": "New Codex chats are with Test",
+   "updated": "2026-12-29T22:30:33Z",
    "log": [
+    [
+     "working",
+     "Testing the line that shows when Codex opens a new chat",
+     "2026-12-29T22:28:37Z"
+    ],
     [
      "working",
      "Fixing small faults on the AI, Torn and Cards pages",
@@ -592,11 +597,6 @@
      "waiting",
      "Unsent text on the AI page now survives a restart, waiting for Test",
      "2026-12-29T14:13:14Z"
-    ],
-    [
-     "waiting",
-     "AI chat queue, short titles and the Torn travel timer are with Test",
-     "2026-12-29T13:10:16Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
