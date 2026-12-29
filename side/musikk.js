@@ -2,7 +2,7 @@
 // Den hentes bare mens et felt med data-musikk står på siden, MAYA er synlig og ingen spill er foran. Ingenting lagres.
 // Feltet er hele bunnlinjen mens musikken spiller (tegnStatus i ramme.js). MUS er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re: 'None'|'List'|'Track', bilde: Image eller null}, eller null når ingenting spilles.
 let MUS=null,musGang=false,musN='',musVil={},musByttT=0,musSett=false;try{musSett=localStorage.getItem('altmulig-mussett')==='1'}catch{}
-const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstHer()&&lstKo())soft()};
+const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstHer()&&lstKo())soft();omsStraks()};
 const musTid=()=>MUS?Math.min(MUS.d||1/0,MUS.p+(MUS.s==='spiller'?(Date.now()-MUS.at)/1e3:0)):0,musKlokke=s=>`${Math.floor(s/60)}:${p2(Math.floor(s%60))}`;
 const musNk=m=>[m.t,m.a,m.s,m.nr,m.k.join(),m.sh,m.re,m.n!=='',m.v===null].join('\n');
 async function musHent(){

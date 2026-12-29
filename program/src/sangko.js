@@ -216,8 +216,15 @@ module.exports=d=>{
     vakt();if(feil&&!A.length&&!M.length)throw feil;let R=[...A,...L,...M];
     if(A.length||M.length){const P=await kjente('recording',R.filter(x=>x.n===undefined).map(x=>x.id)).catch(()=>new Map),hel=lik(q),n=x=>(x.n??P.get(x.id)??0)*(lik(kort(String(x.t||'')))===hel?20:1);R=R.map((x,i)=>[x,n(x),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0])}
     const S=new Set;return JSON.stringify(R.map(x=>[x.t,x.a,x.al].map(n=>tekst(vask(n),200))).filter(([t,a])=>{const k=lik(a)+'|'+lik(kort(t));return t&&a&&!S.has(k)&&S.add(k)}).slice(0,40))};
+  // Platene en sang er på, den som ligner mest på albumet først, så MAYA kan vise omslaget til en sang som aldri er spilt. Uten kjent album går album foran EP og singel, og samleplater sist.
+  async function plater(s){
+    const q=x=>`"${x.replace(/[\\"]/g,'\\$&')}"`,først=s.a.split(/\s*(?:,|;)\s*/)[0]||s.a,r=await mb('recording?query='+encodeURIComponent(`recording:${q(naken(s.t))} AND artist:${q(først)}`)+'&limit=50&fmt=json'),U=new Map,al=x=>lik(kort(String(x||'').replace(/\s*[([][^)\]]*(?:deluxe|edition|expanded)[^)\]]*[)\]]|\s[-–]\s(?:single|ep)$/gi,'')));
+    const rang=g=>(s.al&&al(g.title)===al(s.al)?0:10)+(g['secondary-types']?.length?5:0)+({Album:0,EP:1,Single:2}[g['primary-type']]??3);
+    for(const x of r?.recordings||[]){const hvem=(x['artist-credit']||[]).map(c=>(c.name||'')+(c.joinphrase||'')).join('');if(!sammeNavn(String(x.title),s.t)||!allMed(hvem,s.a))continue;for(const p of x.releases||[]){const g=p['release-group'];if(!MBID.test(g?.id))continue;const v=U.get(g.id)||{id:g.id,r:rang(g),n:0};v.n++;U.set(g.id,v)}}
+    return[...U.values()].sort((x,y)=>x.r-y.r||y.n-x.n).slice(0,4).map(x=>x.id);
+  }
   return{
-    paa:()=>!!K,
+    paa:()=>!!K,plater,
     LES:{'sangsok:':sangsok,
       // Navnene på sanger limt inn fra Spotify: {N: {lenke: [sang, artist, album, sekunder]}, gaar: om det letes ennå}.
       'sangnavn:':t=>{const N={};for(const i of JSON.parse(t).slice(0,5000)){const v=SPID.test(i)&&navnet(i);if(v)N[i]=v}return JSON.stringify({N,gaar:navner})},
