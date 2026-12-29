@@ -13,7 +13,7 @@ const two=(a,b)=>`<div class="r"><section>${a}</section><section>${b}</section><
 // Linjen under sidetittelen vises bare når den sier noe du ikke ser ellers, som dagen økta var på. Slike sider pakker teksten i maa().
 const maa=s=>({maa:s}),underTittel=(s,p)=>p||(s?.maa?esc(enSetning(s.maa)):'');
 const enSetning=s=>typeof s==='string'&&s.endsWith('.')&&!/[.!?] /.test(s)?s.slice(0,-1):s;
-const hdr=(t,s,x='')=>`<div class="t"><div><h2>${t}</h2>${s?`<p class="m">${enSetning(s)}</p>`:''}</div>${x}</div>`;
+const hdr=(t,s,x='',k='')=>`<div class="t"><div${k?` class="${k}"`:''}><h2>${t}</h2>${s?`<p class="m">${enSetning(s)}</p>`:''}</div>${x}</div>`;
 const table=(H,R,none)=>`<div class="scroll"><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${H.length}" class="m">${none}</td></tr>`}</tbody></table></div>`;
 const name=(n,side)=>`<div class="n">${ico(n)}<b class="el">${side?tilSpill(n):esc(vis(n))}</b></div>`;
 // B er [{l,full,m,no}], der m er minutter og no betyr at målingen ikke hadde startet. Timen som går, har px og py, plassen og takten akkurat nå, og stip. kort er en time som så vidt har begynt, og den er ikke med i kurven. was er navnet på punktet foran.

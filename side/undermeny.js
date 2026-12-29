@@ -34,7 +34,7 @@ function undGli(){const n=$('nav');n.dataset.gli='';clearTimeout(undVent);undVen
 let undSted='';
 // Ruller bare når du har kommet til en ny linje, så menyen aldri flytter seg mens du leser i den.
 function undSyn(){
-  if('gli'in $('nav').dataset)return;const s=$('srull'),a=s.querySelector('[aria-current=page]'),n=a?a.dataset.nk||'':'';if(n===undSted)return;undSted=n;if(!a||!s.clientHeight||s.scrollHeight<=s.clientHeight)return;
+  if(glTegner||'gli'in $('nav').dataset)return;const s=$('srull'),a=s.querySelector('[aria-current=page]'),n=a?a.dataset.nk||'':'';if(n===undSted)return;undSted=n;if(!a||!s.clientHeight||s.scrollHeight<=s.clientHeight)return;
   const r=a.getBoundingClientRect(),o=s.getBoundingClientRect();if(r.top<o.top+8)s.scrollTop+=r.top-o.top-8;else if(r.bottom>o.bottom-8)s.scrollTop+=r.bottom-o.bottom+8;
 }
 /* ---------- Linjene ---------- */
