@@ -4,7 +4,7 @@ function koDel(){const K=koRad(),n=(store.ko||[]).filter(koErL).length;for(const
 const delLenke=(k,t)=>`<button class="bt" data-do="seutf" data-id="${k}">${t}</button>`,delRad=(ikon,n,u,v,kl='')=>`<div class="hl">${ikon}<div><b class="el">${n}</b>${u?`<span class="m">${u}</span>`:''}</div><b class="${kl}">${v}</b></div>`;
 // Spillene du eier først, så de som steg eller falt mest i dag.
 function markedDel(){
-  const K=kurser(),SK=skjulteNavn(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&!SK.has(likt(g))).map(g=>{const P=K.get(g),nå=P.at(-1),f=P.at(-2)??10;return{g,nå:naa(K,g),d:(nå/f-1)*100,e:eier(g)}}).sort((a,b)=>(b.e>0)-(a.e>0)||Math.abs(b.d)-Math.abs(a.d)).slice(0,3),k=delLenke('market','Open');
+  const K=kurser(),SK=skjulteNavn(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&!SK.has(likt(g))).map(g=>{const P=K.get(g),nå=P.at(-1),f=knIgår(P);return{g,nå:naa(K,g),d:(nå/f-1)*100,e:eier(g)}}).sort((a,b)=>(b.e>0)-(a.e>0)||Math.abs(b.d)-Math.abs(a.d)).slice(0,3),k=delLenke('market','Open');
   if(!G.length)return hdr('Game Market','',k)+empty('Prices start when you have played a game.');
   return hdr('Game Market',handler().length?(o=>`${nf(o.u)} to spend, ${nf(o.a)} in shares`)(cnHar(K)):'Price today',k)+G.map(x=>delRad(ico(x.g),esc(vis(x.g)),`${ett(x.nå)} per share${x.e?`, you own ${nf(x.e)}`:''}`,Math.abs(x.d)<.05?'0%':`${x.d>0?'+':'−'}${Math.abs(x.d).toFixed(1)}%`,x.d>=.05?'opp':x.d<=-.05?'ned':'')).join('');
 }

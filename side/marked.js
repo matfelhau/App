@@ -37,7 +37,7 @@ function selgNaar(o,g,K,nå=Date.now()){
 }
 let selgSist=0;
 function selgSjekk(nå=Date.now()){
-  bkStart(nå);bkStartApen(nå);knStart(nå);knSjekk(nå);
+  bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);knSjekk(nå);
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
   for(const g of Object.keys(selgved())){
