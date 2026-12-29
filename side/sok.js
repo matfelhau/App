@@ -26,8 +26,8 @@ function spillUnder(x){
 }
 /* ---------- Sidene og innstillingene ---------- */
 const SOKSIDER=()=>[...PAGES.map(p=>[p[1],p[2],'',gaaTil(p[0])]),['Next','circle-check','Overview',gaaTil('next')],['Your week','calendar','Overview',gaaTil('uka')],['Coming up','calendar-days','Cards',gaaTil('snart')],['What stands out','sparkles','Overview',gaaTil('utenom')],['Version history','history','Settings',gaaTil('versjoner')],['Your hunt','layers','Cards',()=>tilRamme('hunt')],['Frames','layers','Cards',()=>tilRamme('aar')],['Race to a frame','flag','Cards',()=>tilRamme('race')],['Milestones','flag','Cards',gaaTil('milepaeler')],['Road','route','Cards',gaaTil('veien')],['Program cards','monitor','Cards',gaaTil('progkort')],['Album','book-open','Cards',gaaTil('albumet')],...yKlare().map(y=>[yNavn(y),'sparkles','Games',()=>aarApne(y)]),...(own&&!demo?[['New project','plus','AI',npApne]]:[]),['All stats','chart-column','Stats',gaaTil('stats')],...(pqKan()?[['Achievements','trophy','Stats',gaaTil('prest')]]:[]),['Compare','versus','Stats',gaaTil('to')],['Two months','calendar','Compare',()=>CMPDO.cmvis('mnd')],
-  ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line'],['bilder','Screenshots','image'],['klipp','Clips','video']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
-  ['Battle passes','ticket','Gacha',gaaTil('gacha')],['Dailies','star','Gacha',gaaTil('gacha')],['Events','calendar','Gacha',gaaTil('gacha')],
+  ...[['bib','Library','layout-grid'],['ko','Up next','list'],['tid','Time and stats','chart-line']].map(([k,n,i])=>[n,i,'Games',()=>{sfane=k;gaaTil('spill')()}]),
+  ['Screenshots','image','Clips',()=>clGaa('bilde')],['Battle passes','ticket','Gacha',gaaTil('gacha')],['Dailies','star','Gacha',gaaTil('gacha')],['Events','calendar','Gacha',gaaTil('gacha')],
   ...UFALLE.filter(k=>k!=='fantasy'||!utfSkjult(k)).map(k=>[k,UTFNAVN[k],UFIKON[k]]).map(([k,n,i])=>[n,i,'Arcade',()=>{DO.fane(k);gaaTil('challenges')()}]),...undSok()];
 // Navnene på innstillingene leses fra siden selv, så de alltid er de samme.
 // Hver rad i Settings med delen den står i, også delene som ikke er framme.
@@ -62,7 +62,7 @@ const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.include
 function tomtSok(){
   const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
   return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(sqbSiste()||(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[])),
-    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'Add to Shortcuts','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>DO.theme(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4']];
+    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'Add to Shortcuts','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>temaNaa(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4']];
 }
 /* ---------- Fest et program fra søket ---------- */
 function festFra({n,u}){if(festetSom(u,n))return say(`${vis(n)} is already pinned.`);if(venterPåFil())return;festNy({n,u});say(`Pinned ${vis(n)}.`,true)}

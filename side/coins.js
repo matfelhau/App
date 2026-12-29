@@ -81,12 +81,12 @@ const cnNavn=g=>inEr(g)?inNavn(inFinn(g)):fnEr(g)?fnFinn(g)?.n||'Fund':mkVis(g),
 // Coins du kan bruke nå, det andelene er verdt, og summen. g er det du ville tjent på å selge alt nå. Andeler fra utbytte har ikke kostet noe. f er det Company teller med.
 function cnHar(K){
   const S=new Map;for(const h of handler()){const[,g,n,p]=h;if(!n)continue;const o=S.get(g)||{n:0,k:0};if(n>0){o.n+=n;if(!utbRad(h))o.k+=n*p}else{o.k*=Math.max(0,1+n/o.n);o.n+=n}if(o.n<1e-6)S.delete(g);else S.set(g,o)}
-  const L=[...S.keys()].map(g=>[eier(g)*naa(K,g),S.get(g).k]),f=fiVerdi(K),a=add(L.map(x=>x[0]));return{u:Math.max(0,ubrukt()),a,g:a-add(L.map(x=>x[1])),n:L.length,f,alt:verdi(K)};
+  const L=[...S.keys()].map(g=>[eier(g)*naa(K,g),S.get(g).k]),f=fiVerdi(K),a=add(L.map(x=>x[0]));return{u:Math.max(0,ubrukt()),a,g:a-add(L.map(x=>x[1])),n:L.length,f,l:bnkGjeld(),alt:verdi(K)};
 }
 // Boksen i midten er resten av summen, så de to første alltid blir den tredje.
 // De samme tre boksene for deg og for de andre: To spend, In shares og In all.
 const cnUsolgt=o=>o.n?Math.abs(o.g)<.5?'Worth what they cost':`<span class="${fkl(o.g)}">${fmynt(o.g)}</span> if sold now`:o.tom,
-  cnBokser=(o,bruk,merke,dag)=>[['coins','bl','To spend',mtal(Math.floor(o.u+1e-6)),'',bruk],['layers','li',o.f>0?'In shares and Company':'In shares',mtal(Math.max(0,Math.round(o.alt)-Math.floor(o.u+1e-6))),'',cnUsolgt(o)],['trending-up','gr','In all',mtal(o.alt),o.alt<1e4&&Math.round((o.alt/COINS-1)*100)?delta(o.alt,COINS).replace('<span',`<span data-tip="Since the start with ${nf(COINS)} coins"`):'',`${merke}<span class="${fkl(dag)}">${Math.abs(dag)<.5?'0':fmynt(dag)}</span> today`]];
+  cnBokser=(o,bruk,merke,dag)=>[['coins','bl','To spend',mtal(Math.floor(o.u+1e-6)),'',bruk],['layers','li',o.f>0?'In shares and Company':'In shares',mtal(Math.max(0,Math.round(o.alt+(o.l||0))-Math.floor(o.u+1e-6))),'',cnUsolgt(o)],['trending-up','gr','In all',mtal(o.alt),o.alt<1e4&&Math.round((o.alt/COINS-1)*100)?delta(o.alt,COINS).replace('<span',`<span data-tip="Since the start with ${nf(COINS)} coins"`):'',`${merke}<span class="${fkl(dag)}">${Math.abs(dag)<.5?'0':fmynt(dag)}</span> today${o.l?`, and you owe ${mtal(o.l)}`:''}`]];
 // «2 games, 1 program and 1 fund»
 function cnHva(L){const D=[['game',g=>catOf(g)==='Spill'],['program',g=>!fnEr(g)&&!inEr(g)&&catOf(g)!=='Spill'],['fund',g=>fnEr(g)||inEr(g)]].map(([t,f])=>{const n=L.filter(f).length;return n?fl(n,t):''}).filter(Boolean);return D.length>1?`${D.slice(0,-1).join(', ')} and ${D.at(-1)}`:D[0]||''}
 // Andelene i ett spill som kort i vifte. Mer er en linje til under det de er verdt.

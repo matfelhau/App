@@ -6,6 +6,7 @@ const TAGS={YouTube:'Video',Twitch:'Video',Netflix:'Video',ChatGPT:'AI',Claude:'
 const NOT=/^((?:minecraft )?launcher|directxredist|epic online services|riot client|steamworks shared|steamvr|wallpaper_engine|aseprite|soundpad|blender|obs studio|krita|voicemod|lossless scaling|3dmark.*|rpg maker.*|godot engine|unrealengine|ue_[\d.]+)$/i,FOLD=/\\(?:steamapps\\common|epic games|xboxgames|riot games|gog galaxy\\games|gog games|ubisoft game launcher\\games|ea games|origin games|hoyoplay\\games|amazon games\\library|battlestategames|wegame\\apps)\\([^\\]+)\\/i;
 const SKIP=/^(|idle|lockapp|logonui|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|screenclippinghost)$/;
 const HJELP=/easyanticheat|battleye|beservice|crash(report|pad|handler|sender|dump)|unins|setup|redist|^vc_|dxsetup/; // hjelpeprogrammer som ligger i spillmappene
+const NTEVINDU=/^nte(?:global)?launcher$|^nteglobal/; // launcheren til Neverness to Everness. Selve spillet er htgame
 const FORAN=/launcher(64|_x64)?$|^dowser$/; // spillets eget startvindu: tiden der er ikke spilletid
 // Spill i nettleseren. De har tid, økter og kort som andre spill, men er aldri «et spill er åpent»: kall, varsler og kopier går som før. Tiden gir ingen varsler og er ikke med i Game Market (samordning/torn-regler.md).
 const NETTSPILL={Torn:'https://www.torn.com/'},NETTFORM=new RegExp(`^\\s*(?:${Object.keys(NETTSPILL).join('|')})[\\s™®©]*$`,'i'),nettSp=n=>NETTFORM.test(n),nettNavn=n=>nettSp(n)?Object.keys(NETTSPILL).find(k=>likt(k)===likt(n)):n;
@@ -13,12 +14,12 @@ const NETTSPILL={Torn:'https://www.torn.com/'},NETTFORM=new RegExp(`^\\s*(?:${Ob
 const butNavn=(n,b='Steam')=>nettSp(n)?`${nettNavn(n)} (${b})`:n;
 const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
-  if(SKIP.test((m.n||'').toLowerCase()))return null;if(m.t&&(has(TAGS,m.t)||nsHar(m.t)))return[m.t,TAGS[m.t]||'Nett'];
+  if(SKIP.test((m.n||'').toLowerCase()))return null;if(m.t&&(has(TAGS,m.t)||nsHar(m.t)||ktNett.includes(m.t)))return[m.t,TAGS[m.t]||ktType(m.t)||'Nett'];
   // Bare nettleseren kan gi tid til et spill i nettleseren. Et program med samme navn er det andre spillet, og heter det samme som i Library.
   const w=whoProg(m);if(nettSp(w[0])){const e=BIB.find(e=>iMappen(m.p,e.d));w[0]=e?e.n:butNavn(w[0],/\\steamapps\\/i.test(m.p||'')?'Steam':'PC')}return w;
 }
 function whoProg(m){
-  const k=(m.n||'').toLowerCase();if(has(GAMES,k))return[GAMES[k],'Spill'];
+  const k=(m.n||'').toLowerCase();if(NTEVINDU.test(k))return['NTE launcher','Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
   const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&FORAN.test(k))return[m.n,'Annet'];if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[has(NAVN,f[1])?NAVN[f[1]]:f[1],'Spill'];
   const i=/\\itch\\apps\\([^\\]+)\\/i.exec(p);if(i&&!HJELP.test(k))return[i[1].replace(/-/g,' ').replace(/(^| )\S/g,x=>x.toUpperCase()),'Spill'];
   const u=/\\([^\\]+?)(?: games?)?\\[^\\]+\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj)return[has(NAVN,u[1])?NAVN[u[1]]:u[1],'Spill']; // spill laget med Unreal
@@ -26,7 +27,7 @@ function whoProg(m){
   const c=kj||(m.u&&!NOT.test(k)&&!HJELP.test(k)&&!VERKTOY.has(likt(m.d||m.n))||KJENT.has((m.p||'').toLowerCase())?'Spill':'Annet'),d=(m.d||'').trim();return[(d&&d.length<50?d:m.n),c];
 }
 // En type som er borte, teller som «Annet».
-const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:ntHar(n)?'Spill':'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
+const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:ntHar(n)?ktType(n)||'Spill':'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
 const day=(t=Date.now())=>{const k=key(t);litenDag(k);return store.days[k]||={a:{},h:Array(24).fill(0),ai:[]}};
 const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
 const AWAY=(n,k)=>borteEtter(n,k); // så mange sekunder uten mus og tastatur før vi regner deg som borte

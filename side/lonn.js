@@ -15,7 +15,7 @@ const LOJOBB={maya:{n:'Developer',f:1.1,dg:[0,1,2,3,4],kl:[9,17]},viktor:{n:'Sal
 function loDeler(k){
   const d=store.days[k],o={spill:0,kode:0,ai:0,prog:0,apent:0,mus:0};if(!d)return o;
   for(const g in d.a||{}){const c=catOf(g),m=d.a[g];if(c===HIDE)continue;o[c==='Spill'?'spill':STAKODE.test(g)?'kode':c==='AI'?'ai':'prog']+=m}
-  o.ai=Math.max(o.ai,loAi(d));for(const g in d.aap||{})if(catOf(g)==='Spill')o.apent+=bkApenMin(g,k);o.mus=Math.max(0,d.mus||0);return o;
+  o.ai=Math.max(o.ai,loAi(d));for(const g in d.aap||{})if(catOf(g)==='Spill')o.apent+=bkApenMin(g,k);o.mus=bnkMusikk(k);return o;
 }
 const loAi=d=>stABiter(d).reduce((s,x,i)=>s+(i%2?x:-x),0)/60;
 // Det som gir lønn, i den rekkefølgen det vises: [felt, sats, ikon, farge, navn].

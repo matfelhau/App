@@ -30,7 +30,9 @@ const dra=async(p,fra,til)=>{await fra.hover();await p.mouse.down();await til.ho
 const gaa=async(p,lofte,steg=250)=>{let ferdig=false;lofte.catch(()=>{}).then(()=>ferdig=true);while(await new Promise(r=>setTimeout(r,5)),!ferdig)await p.clock.runFor(steg);return lofte};
 // Måler fart igjen til det er raskt nok, høyst åtte ganger med en pause imellom. Er koden for treg, er alle åtte for trege. Er maskinen opptatt et øyeblikk, er en av dem rask nok.
 const raskt=async(mal,godt,{ganger=8,pause=700}={})=>{let v;for(let i=0;i<ganger;i++){if(i)await new Promise(r=>setTimeout(r,pause));v=await mal();if(godt(v))break}return v};
-module.exports={ro,rolig,utenGlid,til,dra,gaa,raskt};
+// Your coins i Game Market ligger bak lommeboken øverst.
+const mynter=async p=>{if(!await p.locator('.gmsx').count())await p.click('.gmsv');await p.clock.runFor(100);await p.click('.gmsx [data-do=mvis][data-id=c]');await p.clock.runFor(100)};
+module.exports={ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');
@@ -46,6 +48,9 @@ Object.assign(module.exports,{les,hode,start});
 const HJEMME={alt:'challenges',pcover:'pc-tid',muover:'musikk',samlekort:'samlekort'};
 const fane=(p,gjor,id)=>p.evaluate(([d,k,h])=>{const q=`[data-do=${d}][data-id="${k}"]`,e=document.querySelector('#head .fnr '+q)||document.querySelector('#nav '+q)||h&&document.querySelector(`#nav a[data-nk="${h}"]`);if(!e)throw Error('finner ikke undersiden '+d+' '+k);e.click()},[gjor,id,HJEMME[id]||'']);
 Object.assign(module.exports,{fane});
+// Et valg som er tatt bort fra Settings, vises bare for den som har brukt det før. Prøven gjør det samme som bryteren, knappen eller listen gjorde, så valget er satt når siden åpnes.
+const gammeltValg=(p,m)=>p.evaluate(m=>{const v=m.verdi!==undefined,e=document.createElement(m.gjor?'button':v?'select':'input');if(m.id)e.id=m.id;for(const[k,x]of Object.entries(m.data||{}))e.dataset[k]=x;if(m.gjor){e.dataset.do=m.gjor;document.body.append(e);e.click()}else{if(v){e.append(new Option(m.verdi,m.verdi));e.value=m.verdi}else{e.type='checkbox';e.checked=!!m.paa}document.body.append(e);e.dispatchEvent(new Event('change',{bubbles:true}))}e.remove()},m);
+Object.assign(module.exports,{gammeltValg});
 // Åpner et kort på Cards, og en av knappene under det (sti, tall, mnd eller mot). Er et annet kort åpent, lukkes det først. Uten navn åpnes det første.
 const kortet=async(p,n='',fane='')=>{
   for(const[k,x]of[['.kv [data-do=kstlukk]',1],[n?'.ks [data-do=kort][data-id="'+n+'"]':'.ks [data-do=kort]',0],...(fane?[['.kv [data-do=kvfane][data-id='+fane+']',0]]:[])]){

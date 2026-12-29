@@ -7,6 +7,8 @@ function ntHar(n){return ntProv.has(n)||!!store?.notert&&has(store.notert,n)}
 const ntDager=()=>{const i=key(Date.now());return new Map([...Object.entries(store.notert||{}),...[...ntProv].filter(g=>!has(store.notert||{},g)).map(g=>[g,i])])};
 // Har spillet pris bare fordi du la det til, er det ikke med i det som gjelder spill du spiller.
 const ntSpilt=K=>g=>!K.uspilt?.has(g);
+// Et spill som var på børsen før du spilte det, finnes ikke for de andre spillerne før dagen etter at du spilte det første gang. Ellers byttes handlene deres bakover i tid. Det som ble notert før denne datoen, er regnet uten, og står.
+const NTSP='2026-12-29';
 const ntNoter=N=>{const i=key(Date.now());for(const g of N)if(ntProv.has(g)&&!has(store.notert||{},g))(store.notert||={})[g]=i;ntProv=new Set};
 // Alt i biblioteket, også uten spilletid: [{g: navnet på børsen, x: spillet}]. Skjulte spill er ikke med.
 function ntAlle(){
