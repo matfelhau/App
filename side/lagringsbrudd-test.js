@@ -29,6 +29,27 @@ function rigg(){
   const les=f=>min(JSON.parse(F[f])),rydd=()=>{for(const f in F)if(f.startsWith(DIR+'/data-'))delete F[f]};
   window.sak=async function(n,d){
     Object.assign(fs,original);await saving;rydd();
+    if(n==='felt kort lås'||n==='felt lang lås'){
+      loaded=false;lesFeil=0;kopiert='';
+      const lang=n==='felt lang lås',market=[[Date.now()-864e5,'Test',3,20]],god=JSON.stringify({...d,market}),skadet=JSON.stringify({...d,market:7});
+      F[FILE]=skadet;F[kopi]=god;
+      let låst=true,antall=0;
+      fs.readFile=async(f,...a)=>{
+        if(f===kopi&&låst){antall++;låst=lang;throw Error('EBUSY: kopi')}
+        return original.readFile(f,...a)
+      };
+      for(;lesFeil<(lang?6:1);lesFeil++){
+        try{await load();throw Error('startet før kopien var kontrollert, market='+JSON.stringify(JSON.parse(F[kopi]).market))}
+        catch(e){if(!/EBUSY/.test(e.message))throw e}
+        if(loaded||F[FILE]!==skadet||F[kopi]!==god)return false
+      }
+      await load();await saving;
+      if(!loaded||min(store)!==20||les(kopi)!==20)return false;
+      if(!lang)return antall===1&&[store,JSON.parse(F[kopi])].every(x=>JSON.stringify(x.market)===JSON.stringify(market));
+      if(F[kopi]!==god)return false;
+      låst=false;await save();await kopier(store,true);
+      return F[kopi]===god||JSON.stringify(JSON.parse(F[kopi]).market)===JSON.stringify(market)
+    }
     if(n==='skadet fil'||n==='skadet dag'){
       loaded=false;lesFeil=0;
       const skadet=n==='skadet fil'?'{"days":':JSON.stringify({...d,days:{'2027-01-01':null}});
@@ -52,10 +73,10 @@ function rigg(){
       if(n==='B'||n==='C')F[DIR+KOPIER[4]]=feil;
       if(n==='B'){await lesHjelp();const ok=$('dlg').open&&!!$('lsk');$('dlg').close();return ok}
       if(n==='angre'){F[DIR+foerNy]='!EBUSY';F[FILE]=JSON.stringify({...d,tilbakeNr:1})}
-      if(n==='C'||n==='låst'||n==='ingen'){
+      if(n==='A'||n==='C'||n==='låst'||n==='ingen'){
         for(;lesFeil<(n==='låst'?2:6);lesFeil++){
           try{await load();return false}catch(e){if(!/EIO|EBUSY/.test(e.message))throw e}
-          if(loaded||F[FILE]!==skadet)return false
+          if(loaded||F[FILE]!==(n==='A'?frisk:skadet))return false
         }
         if(n==='låst')F[kopi]=frisk;
         if(n==='ingen')try{await load();return false}catch(e){return !loaded&&F[FILE]===skadet&&F[kopi]===feil}
@@ -134,7 +155,7 @@ function rigg(){
 }
 try{
   await p.goto('https://maya.invalid/');a.ok(await til(p,()=>p.evaluate(()=>window.klar?.())));await p.evaluate(()=>window.prove());
-  for(const n of ['A','B','C','låst','ingen','angre','skadet fil','skadet dag'])await sjekk('#297 '+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),true));
+  for(const n of ['A','B','C','låst','ingen','angre','skadet fil','skadet dag','felt kort lås','felt lang lås'])await sjekk('#297 '+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),true));
   for(const [n,v] of [[269,true],['EPERM',true],['EACCES',true],[268,true],[270,10],[271,true],['avkortet kopi',true],[273,20],['eldre',2],['halv',true],['brudd',true]])await sjekk('#'+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),v))
 }finally{await b.close()}
 if(feil.length)process.exitCode=1;
