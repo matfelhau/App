@@ -18,12 +18,12 @@ const albNy=()=>{if(page==='musikk'&&['album','song'].includes(muAdr().hva)||pag
 // Omslagene Windows viste mens sangen spilte. KOPI={artisten og albumet: ferdig Image}, og null når det ikke finnes.
 const KOPI=new Map,omsSett=(e,b)=>{const i=new Image;i.src=b.src;i.alt='';i.draggable=false;e.classList.add('mqf2','omsl');e.replaceChildren(i);delete e.dataset.omsl};
 async function kopiLes(a,al){const k=albKey(a,al);KOPI.set(k,null);const b=await desk.fs.readFile('omslagkopi:'+a+'\n'+al);if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();KOPI.set(k,i);settAlbum()}
-// Kalles når bildet av sangen som spiller, er her. Albumet er kjent fra målingen, og kommer ofte litt etter.
+// Kalles når bildet av sangen som spiller, er her. Albumet er kjent fra målingen, og kommer ofte litt etter. Oppgir ikke appen noe album, ligger omslaget under navnet på sangen.
 async function kopiTa(){
-  if(!own||demo||!lyPaa()||!MUS?.nr||!MUS.bilde?.naturalWidth)return;const t=lyRen(MUS.t),a=lyRen(MUS.a),nr=MUS.nr,x=store.lytt?.findLast(s=>s[0]===t&&s[1]===a);if(!x?.[3]||KOPI.get(albKey(a,x[3])))return;
-  try{if(await desk.fs.writeFile('omslagkopi:',[a,x[3],nr].join('\n'),'utf8')==='ok')await kopiLes(a,x[3])}catch{}
+  if(!own||demo||!lyPaa()||!MUS?.nr||!MUS.bilde?.naturalWidth)return;const t=lyRen(MUS.t),a=lyRen(MUS.a),nr=MUS.nr,al=store.lytt?.findLast(s=>s[0]===t&&s[1]===a)?.[3]||lyRen(MUS.al)||t;if(!t||!a||KOPI.get(albKey(a,al)))return;
+  try{if(await desk.fs.writeFile('omslagkopi:',[a,al,nr].join('\n'),'utf8')==='ok')await kopiLes(a,al)}catch{}
 }
-setInterval(()=>{if(!document.hidden&&!playing())kopiTa()},15e3);
+setInterval(()=>{if(lstFyll()&&lstHer())soft();if(!document.hidden&&!playing())kopiTa()},15e3);
 function settAlbum(){
   for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.omsl}continue}if(!own||demo)continue;const b=KOPI.get(k);if(b){omsSett(e,b);continue}if(b===undefined)kopiLes(a,al).catch(()=>{});if(!artId(sjNokkel(a)))continue;
     if(!ALBUM.has(k)){ALBUM.set(k,null);albLes(a,al,true).then(x=>{if(x)albNy();if(x&&!x.u)return;albVekk();ALBKO.some(q=>albKey(...q)===k)||ALBKO.push([a,al])}).catch(()=>{});continue}

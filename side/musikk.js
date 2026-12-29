@@ -10,7 +10,7 @@ async function musHent(){
   // Kjernen svarer når noe er nytt (n er nummeret på svaret), så da spør vi igjen med en gang. En eldre kjerne har ikke nummer, og spørres hvert andre sekund.
   try{const o=JSON.parse(await desk.fs.readFile('musikk:'+musN,'utf8'));musN=Number.isSafeInteger(o.n)?o.n:'';straks=musN!=='';if(o.s==='venter')return;const før=MUS&&musNk(MUS);
     if(!['spiller','pause'].includes(o.s)||!o.t){if(MUS){MUS=null;musVed()}return}
-    const ny={s:o.s,t:String(o.t),a:String(o.a||''),p:+o.p||0,d:+o.d||0,k:Array.isArray(o.k)?o.k.map(Boolean):[],sh:o.sh===true,re:['List','Track'].includes(o.re)?o.re:'None',at:+o.at||Date.now(),nr:+o.nr||0,v:Number.isFinite(o.v)?Math.max(0,Math.min(100,o.v)):null,vm:o.vm===true,n:musN,bilde:MUS&&MUS.nr===o.nr?MUS.bilde:null};if(!lstSpurt){lstSpurt=true;lstSjekk()}else if(lstKo())Object.assign(ny,lstOver(ny));
+    const ny={s:o.s,t:String(o.t),a:String(o.a||''),al:String(o.al||''),p:+o.p||0,d:+o.d||0,k:Array.isArray(o.k)?o.k.map(Boolean):[],sh:o.sh===true,re:['List','Track'].includes(o.re)?o.re:'None',at:+o.at||Date.now(),nr:+o.nr||0,v:Number.isFinite(o.v)?Math.max(0,Math.min(100,o.v)):null,vm:o.vm===true,n:musN,bilde:MUS&&MUS.nr===o.nr?MUS.bilde:null};if(!lstSpurt){lstSpurt=true;lstSjekk()}else if(lstKo())Object.assign(ny,lstOver(ny));
     // Det du nettopp trykket på, står til Spotify har svart, i høyst 2,5 sekunder. Sier Spotify noe annet da, gjelder det.
     for(const k in musVil){const[v,til]=musVil[k];if(Date.now()>til)delete musVil[k];else if(ny[k]!==v){ny[k]=v;if(k==='s'&&MUS){ny.p=musTid();ny.at=Date.now()}}else if(k!=='v')delete musVil[k]}
     if(musByttT&&MUS&&(ny.t!==MUS.t||ny.a!==MUS.a))musByttT=0;
