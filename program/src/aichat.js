@@ -90,11 +90,12 @@ module.exports=d=>{
   // Egne innstillinger og bruksgrenser utenfor tallfilen. Bare nummer og utfall logges.
   const nyFil=path.join(DIR,'ny-okt.json'),nyVis=new Map;
   let nyPaa=false,nyKo=Promise.resolve(),nyVenter=0;
+  // På til du slår den av (Mathias 29.12.2026). Er filen skadet, åpnes ingenting.
   const nyLes=()=>{
     try{
       const s=JSON.parse(fs.readFileSync(nyFil,'utf8'));
       if(typeof s.paa==='boolean'&&Array.isArray(s.L)&&s.L.every(x=>Number.isSafeInteger(x.nr)&&x.nr>0&&Number.isFinite(x.t)&&ID.test(x.id)&&typeof x.aktiv==='boolean'))return s
-    }catch(e){if(e.code==='ENOENT')return{paa:false,L:[]}}
+    }catch(e){if(e.code==='ENOENT')return{paa:true,L:[]}}
     return null
   };
   nyPaa=nyLes()?.paa===true;

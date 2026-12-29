@@ -51,7 +51,7 @@ async function test(n,f){
     const s=a.spor(g.id);assert.equal(s?.nr,nr);assert.ok(s.st);assert.equal(s.st==='apnet',ja);
     if(ja){const barn=økter.at(-1);assert.equal(s.tittel,'Kort tittel');assert.equal(s.id,barn.id);assert.equal(barn.tekst,oppdrag(nr));return barn}
   };
-  if(n!=='av som standard')await a.på(true);
+  if(!/^standard/.test(n))await a.på(true);
   await f(a);console.log('ok',n);ant++
 }
 (async()=>{
@@ -68,7 +68,7 @@ async function test(n,f){
     assert.equal(chat.koe[0].st,'tilbake');assert.equal(chat.koe[0].feil,'stoppet')
   });
   for(const [navn,valg] of [
-    ['av som standard',()=>{}],['slått av',a=>a.på(false)],
+    ['slått av',a=>a.på(false)],
     ['midt i svar',a=>a.tekst=linje(305)+'\nMer'],['annen tur',a=>a.tur=crypto.randomUUID()],
     ['ikke siste melding',a=>a.mer=true],
     ['brukertekst',a=>a.type='userMessage'],['verktøy',a=>a.type='commandExecution'],['fil',a=>a.type='fileChange'],
@@ -147,6 +147,17 @@ async function test(n,f){
   await test('samme sak og sjuende i døgnet avvises også etter omstart',async a=>{
     for(let i=1;i<=6;i++){(await a.be(i)).slutt();await a.ro();if(i===1){a.omstart();await a.på(true);await a.be(1,false)}}
     a.omstart();await a.på(true);await a.be(7,false)
+  });
+  await test('standard: på uten et valg',async a=>{
+    assert.equal(JSON.parse(a.app.LES['aispor:']()).nyPaa,true);assert.ok(!fs.existsSync(path.join(a.DIR,'ny-okt.json')));(await a.be(305)).slutt();await a.ro()
+  });
+  await test('standard: slått av forblir av etter omstart',async a=>{
+    assert.equal(await a.på(false),'ok');a.omstart();assert.equal(JSON.parse(a.app.LES['aispor:']()).nyPaa,false);
+    const g=await a.ny();g.item(linje(305));g.slutt();await a.ro();assert.equal(a.spor(g.id).st,'av');assert.equal(a.økter.length,1)
+  });
+  await test('standard: skadet fil åpner ingenting',async a=>{
+    fs.writeFileSync(path.join(a.DIR,'ny-okt.json'),'{');a.omstart();assert.equal(JSON.parse(a.app.LES['aispor:']()).nyPaa,false);
+    const g=await a.ny();g.item(linje(305));g.slutt();await a.ro();assert.equal(a.økter.length,1)
   });
   // Et trykk i MAYA. Det går bare forbi grensen som ble vist.
   const trykk=(a,g)=>a.app.SKRIV['ainyapne:'](g.id),avvist=async(a,nr,st)=>{const g=await a.ny();g.item(linje(nr));g.slutt();for(let i=0;i<200&&!a.spor(g.id);i++)await vent(10);assert.equal(a.spor(g.id).st,st);await vent(20);return g};
