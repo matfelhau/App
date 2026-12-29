@@ -1,6 +1,6 @@
 // Your day som bilder. Kjør etter build.py: node side/bildedag-test.js
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1],FIL='~/AppData/Local/AltMulig/data.json';
-const NU=new Date(2026,9,14,18,0).getTime(),k=n=>{const d=new Date(2026,9,14-n,12);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const NU=Date.parse('2026-10-14T20:00:00+02:00'),k=n=>{const d=new Date(2026,9,14-n,12);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':(typeof x==='string'?x:JSON.stringify(x)||'').slice(0,500))},errs=[];
 const D9=(spilt,o={})=>({v:1,imported:true,hide:[],off:false,sess:[],links:[],apps:{Valheim:{c:'Spill'}},days:Object.fromEntries(spilt.map(n=>[k(n),{a:{Valheim:75},h:Array(24).fill(0),ai:[]}])),...o});
 (async()=>{const b=await chromium.launch();
