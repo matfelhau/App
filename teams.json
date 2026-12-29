@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:26:30Z",
+ "updated": "2026-12-29T15:31:03Z",
  "teams": [
   {
    "id": "development",
@@ -363,10 +363,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "Streamers and more stats are out in 0.153.0. The casino sketch waits for an answer",
-   "updated": "2026-12-29T11:51:24Z",
-   "you": "2026-12-29T11:51:24Z",
+   "doing": "Casino is dropped, waiting to hear about loans and the Twitch sign-up",
+   "updated": "2026-12-29T15:31:02Z",
    "log": [
+    [
+     "waiting",
+     "Streamers and more stats are out in 0.153.0. The casino sketch waits for an answer",
+     "2026-12-29T11:51:24Z"
+    ],
     [
      "waiting",
      "Casino and loans sketch waits for an answer, stats and streamers are with Test",
@@ -411,11 +415,6 @@
      "waiting",
      "Program graphs in Game Market and pictures on Boss are ready for Test",
      "2026-12-28T20:54:30Z"
-    ],
-    [
-     "working",
-     "Testing the corrected price graph and Boss pictures",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   },
