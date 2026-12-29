@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T10:02:45Z",
+ "updated": "2026-12-29T10:25:43Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.153.0, with Streamers back",
-   "updated": "2026-12-29T10:02:45Z",
+   "status": "idle",
+   "doing": "Approved 0.153.0",
+   "updated": "2026-12-29T10:25:43Z",
    "version": "0.153.0",
    "log": [
+    [
+     "working",
+     "Testing 0.153.0, with Streamers back",
+     "2026-12-29T10:02:45Z"
+    ],
     [
      "idle",
      "Approved 0.152.0",
@@ -173,11 +178,6 @@
      "working",
      "Testing the new Ideas page and its first connection",
      "2026-12-29T05:25:47Z"
-    ],
-    [
-     "idle",
-     "Approved 0.150.0",
-     "2026-12-29T05:17:38Z"
     ]
    ]
   },
