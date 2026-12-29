@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T03:38:43Z",
+ "updated": "2026-12-29T03:40:27Z",
  "teams": [
   {
    "id": "development",
@@ -667,10 +667,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Pasting songs, lyrics in the song panel and quicker covers are in 0.145.0",
-   "updated": "2026-12-29T02:51:50Z",
-   "version": "0.145.0",
+   "doing": "Music History changes are being tested",
+   "updated": "2026-12-29T03:40:26Z",
    "log": [
+    [
+     "waiting",
+     "Pasting songs, lyrics in the song panel and quicker covers are in 0.145.0",
+     "2026-12-29T02:51:50Z"
+    ],
     [
      "working",
      "Fixing three small things in pasting songs from Spotify",
@@ -715,11 +719,6 @@
      "waiting",
      "Fixes for Music, AI and PC time are ready and waiting for testing",
      "2026-12-28T20:13:58Z"
-    ],
-    [
-     "waiting",
-     "Seven small fixes on AI, Music and Up next are ready to merge",
-     "2026-12-28T19:08:25Z"
     ]
    ]
   },
