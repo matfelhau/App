@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T12:07:06Z",
+ "updated": "2026-12-29T12:15:39Z",
  "teams": [
   {
    "id": "development",
@@ -719,9 +719,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "waiting",
-   "doing": "The page no longer jumps when a menu closes. Out in 0.149.0",
-   "updated": "2026-12-29T05:51:53Z",
+   "doing": "Checked movement on the new pages. One small fix is waiting for testing",
+   "updated": "2026-12-29T12:15:38Z",
    "log": [
+    [
+     "waiting",
+     "The page no longer jumps when a menu closes. Out in 0.149.0",
+     "2026-12-29T05:51:53Z"
+    ],
     [
      "waiting",
      "The page no longer jumps when a menu closes. Testing on Windows",
@@ -766,11 +771,6 @@
      "working",
      "Fixing where Scheduled opens on the AI page",
      "2026-12-28T23:51:41Z"
-    ],
-    [
-     "working",
-     "Last test round for the calmer AI page header",
-     "2026-12-28T23:36:53Z"
     ]
    ]
   }
