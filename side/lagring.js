@@ -36,14 +36,17 @@ async function kopier(d,alle=true,t,kan=()=>true){
   if(alle)kopiert=key(nå)
 }
 const kopiTid=()=>Math.abs(Date.now()-kopiT)>=36e5;
-async function finnKopi(){ // den kopien som går lengst fram i tid, og så den med mest målt. En kopi uten målt tid kan ha snarveier og valg, og teller også
+async function finnKopi(hjelp=false){ // den kopien som går lengst fram i tid, og så den med mest målt. En kopi uten målt tid kan ha snarveier og valg, og teller også
   // Skallversjonen i navnet er ikke appens versjon. Sjekk utg i selve kopien.
-  let U=[];
+  let U=[],feil;
+  // Vent på låste filer før automatisk valg. Etter ett minutt kan en lesbar kopi brukes.
+  function svikt(e){if(!hjelp&&lesFeil<6)throw e;feil=e;return null}
   if(own)try{
     const L=JSON.parse(await desk.fs.readFile('kopiutgaver:','utf8'));
     U=L.filter(n=>/^data-for-(?:skall-)?\d+(?:\.\d+){0,2}\.json$/.test(n)).map(n=>'/'+n)
-  }catch(e){if(!gone(e))throw e;U=utgaveKopier()}
-  const L=(await Promise.all([...KOPIER,...U].map(f=>lesFil(DIR+f,true)))).filter(d=>d&&(!own||!d.utg||!nyereUtg(d.utg))).map(d=>({d,dag:Object.keys(d.days).sort().at(-1)||'',m:tyngde(d)}));
+  }catch(e){if(!gone(e))svikt(e);U=utgaveKopier()}
+  const L=(await Promise.all([...KOPIER,...U].map(f=>lesFil(DIR+f,!hjelp).catch(svikt)))).filter(d=>d&&(!own||!d.utg||!nyereUtg(d.utg))).map(d=>({d,dag:Object.keys(d.days).sort().at(-1)||'',m:tyngde(d)}));
+  if(!hjelp&&feil&&!L.length)throw feil;
   return L.sort((a,b)=>tilbakeNr(b.d)-tilbakeNr(a.d)||(b.d.tilbake||0)-(a.d.tilbake||0)||b.dag.localeCompare(a.dag)||b.m-a.m)[0];
 }
 // Filen finnes, men lar seg ikke lese. Etter et minutt får du valget om å bruke den nyeste kopien. Filen blir liggende under et annet navn.
@@ -51,7 +54,7 @@ async function finnKopi(){ // den kopien som går lengst fram i tid, og så den 
 let lesFeil=0,lesNeste=6;
 function lesSvikt(){if(++lesFeil===6)desk.notification?.show?.({title:'MAYA',body:'MAYA can’t open your numbers. Nothing is tracked until it can'});if(lesFeil>=lesNeste&&!$('dlg').open){lesNeste=lesFeil+30;lesHjelp()}}
 async function lesHjelp(feil=''){
-  if(loaded)return;let k;try{k=await finnKopi()}catch{return}if(loaded)return;
+  if(loaded)return;const k=await finnKopi(true);if(loaded)return;
   box('MAYA can’t open your numbers',`<div class="lsh"><p>The file is there, but Windows doesn’t let MAYA read it. Another program may be using it, or the disk may be damaged. MAYA keeps trying, and nothing is tracked until it works.</p>${feil?`<p class="fm" role="alert">${esc(feil)}</p>`:''}${k?`<p class="m">The newest copy ${k.dag?`goes up to ${esc(fmt(from(k.dag),{weekday:'long',day:'numeric',month:'long'}))}`:'has no days yet'}. If you use it, the file stays in the same folder under another name.</p><div class="end"><button type="button" class="bt bk" id="lsk">Use the copy</button></div>`:'<p class="m">There is no copy to use instead.</p>'}</div>`);
   if(k)$('lsk').focus();if(k)$('lsk').onclick=async()=>{$('dlg').close();if(loaded)return;try{await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))try{await desk.fs.rename(FILE,DIR+`/data-ulest-${Date.now()}.json`)}catch(e){return lesHjelp('The file couldn’t be moved: '+grunn(e).replace(/\.$/,'')+'. Try again in a moment.')}}run()};
 }
@@ -461,6 +464,10 @@ function feltRedd(d,K){
 // Filen blir stående ved strømbrudd mellom de to navnebyttene i gaaTilbake.
 // Bare det første byttet øker nummeret. Før det skal forrige Angre-kopi beholdes.
 const foerNy='/data-kopi-foer-ny.json';
+let angreVenter=false;
+async function prøvAngre(d){
+  try{await fullførAngre(d);angreVenter=false}catch{angreVenter=true}
+}
 async function fullførAngre(d){
   const f=DIR+foerNy;
   let t;try{t=await desk.fs.readFile(f,'utf8')}catch(e){if(!gone(e))throw e;return}
@@ -473,10 +480,10 @@ async function load(){
   await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
   let d=await litenLes(t,t===null?null:tolk(t)),k=null;
-  if(d)await fullførAngre(d);
+  if(d)await prøvAngre(d);
   // Er en dag eller en økt skadet, legges filen til side som den er, og kopiene får stå til dagen er rettet.
   if(d)delete d._med;let friskStart=false;
-  const første=d&&await lesFil(DIR+KOPIER[0],true),K0=(første?.tilbake||0)===(d?.tilbake||0)&&(!Number.isFinite(d?.tilbakeNr)||d.tilbakeNr===(første?.tilbakeNr||0))?første:null;
+  const første=d&&await lesFil(DIR+KOPIER[0]),K0=(første?.tilbake||0)===(d?.tilbake||0)&&(!Number.isFinite(d?.tilbakeNr)||d.tilbakeNr===(første?.tilbakeNr||0))?første:null;
   // Er selve merket skadet, kan vi redde merket, men ikke avgjøre om resten tilhører samme sletting.
   const skade=d&&feltRedd(d,K0||{tilbake:første?.tilbake}),F0=d?feltSkadet(d,K0).filter(k=>!feltSlag.has(k)):[];
   if(d&&(skade.rettet||!helFil(d)||F0.length)){await desk.fs.copyFile(FILE,DIR+`/data-skadet-${Date.now()}.json`);const K=(await finnKopi())?.d;for(const k of F0)d[k]=structuredClone(K0[k]);reddDager(d.days,K?.days);reddLogg(d,K);reddOkter(d,K);reddApps(d,K);reddMus(d,K);reddSpor(d,K);reddDekning(d,K);reddPenger(d,K);reddGacha(d,K);kopiT=0;say('Some of your data was damaged. It has been repaired, and the damaged file is kept.')}
@@ -526,5 +533,6 @@ function save(slag){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return savin
     if(kø)await kø.vent;
     try{await desk.fs.mkdir(DIR,{recursive:true})}finally{if(kø&&startKø===kø)startKø=null}
     if(kø&&kø.s!==store)return false;
+    if(angreVenter)await prøvAngre(store);
     await litenSkriv(slag==='minutt');lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying',k:['Try again','lagre']});return false})}
 

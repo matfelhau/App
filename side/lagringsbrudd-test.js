@@ -29,6 +29,26 @@ function rigg(){
   const les=f=>min(JSON.parse(F[f])),rydd=()=>{for(const f in F)if(f.startsWith(DIR+'/data-'))delete F[f]};
   window.sak=async function(n,d){
     Object.assign(fs,original);await saving;rydd();
+    if(['A','B','C','låst','ingen','angre'].includes(n)){
+      loaded=false;lesFeil=0;
+      const frisk=JSON.stringify(d),skadet='{"days":',feil='!EIO: i/o error, read';
+      F[FILE]=n==='A'||n==='angre'?frisk:n==='B'?feil:skadet;
+      F[kopi]=n==='A'||n==='ingen'?feil:n==='låst'?'!EBUSY':frisk;
+      if(n==='B'||n==='C')F[DIR+KOPIER[4]]=feil;
+      if(n==='B'){await lesHjelp();const ok=$('dlg').open&&!!$('lsk');$('dlg').close();return ok}
+      if(n==='angre'){F[DIR+foerNy]='!EBUSY';F[FILE]=JSON.stringify({...d,tilbakeNr:1})}
+      if(n==='C'||n==='låst'||n==='ingen'){
+        for(;lesFeil<(n==='låst'?2:6);lesFeil++){
+          try{await load();return false}catch(e){if(!/EIO|EBUSY/.test(e.message))throw e}
+          if(loaded||F[FILE]!==skadet)return false
+        }
+        if(n==='låst')F[kopi]=frisk;
+        if(n==='ingen')try{await load();return false}catch(e){return !loaded&&F[FILE]===skadet&&F[kopi]===feil}
+      }
+      await load();await saving;
+      if(n==='angre'){F[DIR+foerNy]=frisk;await save();return loaded&&F[undo]===frisk}
+      return loaded&&min(store)===20&&(n!=='A'||F[kopi]===feil)
+    }
     if([269,'EPERM','EACCES',273].includes(n)){
       const f='data-for-skall-1.0.0.json';
       fs.readFile=async(navn,...a)=>navn==='kopiutgaver:'?JSON.stringify([f]):original.readFile(navn,...a);
@@ -99,6 +119,7 @@ function rigg(){
 }
 try{
   await p.goto('https://maya.invalid/');a.ok(await til(p,()=>p.evaluate(()=>window.klar?.())));await p.evaluate(()=>window.prove());
+  for(const n of ['A','B','C','låst','ingen','angre'])await sjekk('#297 '+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),true));
   for(const [n,v] of [[269,true],['EPERM',true],['EACCES',true],[268,true],[270,10],[271,true],['avkortet kopi',true],[273,20],['eldre',2],['halv',true],['brudd',true]])await sjekk('#'+n,async()=>a.equal(await p.evaluate(x=>window.sak(...x),[n,data(20)]),v))
 }finally{await b.close()}
 if(feil.length)process.exitCode=1;
