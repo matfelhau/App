@@ -2,7 +2,7 @@
 // store.skyteam er bryteren i Settings. Uten valg er den på hos den som hadde MAYA før den kom, eller har lageret til MAYA på PC-en, og av for alle andre. Et team som ikke har skrevet på halvannen time, vises aldri som i arbeid.
 const ATREP='matfelhau/app',ATGML=54e5,ATST={working:['ay-jobb','Working'],waiting:['ay-vent','Waiting'],idle:['ay-stopp','Finished']};let ATL=null,atHenter=false,atT=0,atFeil='',atValg='',atOpp=0,atJobb=[],atJobbT=0;
 const ATFRA='2026-12-28',atPaa=()=>typeof store.skyteam==='boolean'?store.skyteam:Object.keys(store.days).some(k=>k<ATFRA)||(SKR||[]).some(x=>x[1].toLowerCase()===ATREP),atMed=()=>own&&!demo&&atPaa();
-const atInnst=(row,sw)=>row('MAYA teams in the cloud','',sw('skyteam',atPaa()),'skyteam');
+const atInnst=(row,sw)=>row('Cloud teams','Show them on the AI page',sw('skyteam',atPaa()),'skyteam');
 async function atHent(){
   if(atHenter||page!=='ai'||aiFane!=='ainaa'||document.hidden||playing()&&!document.hasFocus()||Date.now()-atT<(atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
   try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0;atJobb=(Array.isArray(o.J)?o.J:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string');atJobbT=+o.jopp||0}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}

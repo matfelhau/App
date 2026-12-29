@@ -202,8 +202,8 @@ const kanFjernes=()=>synlige().filter(x=>x.s==='ok'&&x.v?.b);
 const fjernRad=(x,k)=>`<div class="fjr">${spillIko(x)}<div><b class="el">${esc(visX(x))}</b><span class="m">${spillTimer(x)}</span></div><span class="m">${x.gb?gbTekst(x.gb):''}</span>${k}</div>`;
 /* Radene i Settings */
 let autoNy=true;const hentAuto=()=>desk.fs.readFile('auto:','utf8').then(v=>{autoNy=v!=='0';if(page==='innstillinger')soft()}).catch(()=>{});
-const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start it from here. You find MAYA again next to the clock',sw('gjem',store.gjem!==false),'gjem'):'';
-const autoRad=(row,sw)=>row('Update by itself','Only when no game is running and you aren’t using MAYA',sw('autony',autoNy),'autony');
+const gjemRad=(row,sw)=>own?row('Hide MAYA when a game starts','When you start it from here',sw('gjem',store.gjem!==false),'gjem'):'';
+const autoRad=(row,sw)=>row('Update by itself','When nobody is playing',sw('autony',autoNy),'autony');
 document.addEventListener('change',e=>{const t=e.target;if(!['gjem','diskkopi','autony'].includes(t.id))return;if(t.id==='autony'){autoNy=t.checked;return skall('auto',autoNy?'1':'0')}if(venterPåFil())return draw();
   if(t.id==='gjem'){store.gjem=t.checked;return save()}kopiBryter(t.checked)});
 const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:async d=>{$('dlg').close();if(await slettDisk([d]))say(`The copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)} are deleted.`)},dkvelg:d=>{if(venterPåFil())return;if(kopiSted().includes(d))kopiFra(d);else kopiTil(d)},dkmappe:velgMappe,dkavbryt:()=>visValg(false),kopifil:()=>kopiFil(),ibutikk:id=>{const x=finnSpill(id);if(x)iButikk(x)},rydd:()=>lager(),
