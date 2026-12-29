@@ -7,6 +7,8 @@ const kveldSlutt=()=>{const d=new Date(),m=klMin(morktSlutt());d.setHours(Math.f
 const tema=()=>erKveld()?store.morktTil>Date.now()&&store.morktV?store.morktV:'dark':store.theme||'system';
 let temaVist='',temaSendt='';
 // «Evening» er et av de fire valgene: som Windows om dagen, og mørkt mellom de to klokkeslettene.
+// Fra søket: er det kveld, gjelder byttet til kvelden er over.
+function temaNaa(id){if(!erKveld())return velgTema(id);store.morktV=id;store.morktTil=kveldSlutt();if(loaded)save();glTema(()=>{look();draw()})}
 function velgTema(id){const kveld=id==='kveld';if(kveld){if(store.theme==='dark')store.theme='system'}else store.theme=id;if(kveld||store.morkt)store.morkt={fra:morktFra(),til:morktSlutt(),paa:kveld};delete store.morktV;delete store.morktTil;if(loaded)save();glTema(()=>{look();draw()})}
 // Vinduet rundt siden følger med, og husker det til neste gang MAYA starter.
 function look(){

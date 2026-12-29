@@ -8,7 +8,7 @@ const apne=async(d,side='innstillinger',{w=1400,nu=NU,own=1,ekstra={},ls={}}={})
 const U={apps:{...sp('Alfa','Beta'),Koder:{c:'Lage'},Claude:{c:'AI'},Chrome:{c:'Nett'},YouTube:{c:'Video'}}},H=o=>Array.from({length:24},(_,i)=>o[i]||0);
 await Promise.all([
 async()=>{ // Settings i et vanlig, lite vindu
-  const p=await apne(data({[dag(1)]:{Alfa:60}},U)),bilde=n=>process.env.BILDER?p.screenshot({path:process.env.BILDER+'/'+n+'.png'}):0,topp=()=>p.evaluate(()=>['#head h1','.dmg','.idl button'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top))+''),del=async n=>{await p.click(`.idl [data-id="${n}"]`);await p.clock.runFor(100)};
+  const p=await apne(data({[dag(1)]:{Alfa:60}},U)),bilde=n=>process.env.BILDER?p.screenshot({path:process.env.BILDER+'/'+n+'.png'}):0,topp=()=>p.evaluate(()=>['.idh','#idq','.idl button'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top))+''),del=async n=>{await p.click(`.idl [data-id="${n}"]`);await p.clock.runFor(100)};
   await p.evaluate(()=>sessionStorage.removeItem('altmulig-idel'));await p.setViewportSize({width:965,height:640});await p.gå('oversikt');await p.gå('innstillinger');await del('Menu and bars');
   const t0=await topp(),rom=()=>p.evaluate(()=>{const m=document.querySelector('#main'),d=document.querySelector('.idd');return[m.scrollHeight-m.clientHeight,d.scrollHeight-d.clientHeight,d.scrollTop]});let r=await rom();ok('siden selv rulles ikke, bare delen',r[0]===0&&r[1]>40,r);
   await p.hover('.idd');await p.mouse.wheel(0,2000);await new Promise(r=>setTimeout(r,300));r=await rom();ok('toppen og listen står stille når du ruller',r[2]>40&&await topp()===t0,[r,await topp(),t0]);await bilde('rullet');

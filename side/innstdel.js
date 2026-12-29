@@ -2,6 +2,8 @@
 const IDOM='About MAYA',idTilbake=u=>u?`<button class="bt uten idt" data-do="idel" data-id="${u}">${ic('chevron-left')}${u}</button>`:'';
 // Navnene fra før 0.162.0, så gamle veier hit fortsatt finner fram.
 const IDGAMLE={Next:'Notifications',Pages:'Look',Connections:'Games',Recording:'Recording settings',Library:'Games',Gacha:'Gacha games',Torn:'Torn notifications','About the app':IDOM};
+// Noen sider finnes bare når de har noe å vise. Ellers åpnes delen de hører til.
+const IDOVER={'Recording settings':'Games','Where games come from':'Games','Hours from before MAYA':'Games',Steam:'Games','Torn notifications':'Notifications'};
 // Valget huskes til MAYA lukkes, i sessionStorage. «alle» viser alt på én gang, og brukes bare av prøvene som ser på mange deler.
 let idApen=false,idSok='';
 const velgDel=n=>{idApen=false;idSok='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{let v=velgDel.n||'';try{v=sessionStorage.getItem('altmulig-idel')||v}catch{}return IDGAMLE[v]||v};
@@ -20,7 +22,7 @@ const idSokt=()=>!!idSok.trim();
 function idVis(){const D=innstDeler(),d=document.querySelector('.idd');if(!d)return;if(!idSokt())return draw();d.innerHTML=idTreff(D);d.scrollTop=0;document.querySelector('.idl [aria-current]')?.removeAttribute('aria-current')}
 function innstSide(){
   if(ylV)return ylSide();
-  const D=innstDeler(),v=valgtDel(),x=D.find(d=>d.n===v)||D[0],over=D.find(d=>d.n===x.u)||x,L=D.filter(d=>!d.u),prikk=n=>delFeil(n)?'<i class="idf" role="img" aria-label="Something is wrong here"></i>':'',knapp=(d,tab)=>`<button data-do="idel" data-id="${d.n}" ${d===over&&!idSokt()?'aria-current="true"':tab}>${ic(d.i)}<span>${d.n}</span>${prikk(d.n)}</button>`,annen=L.find(d=>d!==over&&delFeil(d.n));
+  const D=innstDeler(),v=valgtDel(),x=D.find(d=>d.n===v)||D.find(d=>d.n===IDOVER[v])||D[0],over=D.find(d=>d.n===x.u)||x,L=D.filter(d=>!d.u),prikk=n=>delFeil(n)?'<i class="idf" role="img" aria-label="Something is wrong here"></i>':'',knapp=(d,tab)=>`<button data-do="idel" data-id="${d.n}" ${d===over&&!idSokt()?'aria-current="true"':tab}>${ic(d.i)}<span>${d.n}</span>${prikk(d.n)}</button>`,annen=L.find(d=>d!==over&&delFeil(d.n));
   const bunn=own?`<div class="idn"><button data-do="idel" data-id="${IDOM}" ${x.n===IDOM?'aria-current="true"':''}>Version ${esc(own.version)}</button>${newV?'<button class="lnk" data-do="update">Update now</button>':'<button class="lnk" data-do="check">Check now</button>'}</div>`:'';
   return['Settings','','',v==='alle'?D.map(d=>d.html).join(''):`<div class="ids"><div class="idv"><h2 class="idh" aria-hidden="true">Settings</h2><label class="sfl sflb">${ic('search')}<input class="in" id="idq" maxlength="60" autocomplete="off" placeholder="Find a setting" aria-label="Find a setting" value="${esc(idSok)}"></label><nav class="idl" aria-label="Parts of Settings">${L.map(d=>knapp(d,idSokt()?'':'tabindex="-1"')).join('')}</nav>${bunn}</div><span class="kalw idw"><button class="bt" data-do="idapne" id="idb" aria-expanded="${idApen}" aria-label="Part of Settings: ${over.n}">${over.n}${annen?prikk(annen.n):''}${ic('chevron-down')}</button>${idApen?`<span class="kal meny idm" role="group" aria-label="Parts of Settings">${L.map(d=>knapp(d,'')).join('')}</span>`:''}</span><div class="idd">${idSokt()?idTreff(D):x.html}${idSokt()?'':`<div class="idsm">${bunn}</div>`}</div></div>`];
 }
