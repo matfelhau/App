@@ -22,7 +22,7 @@ function sokMaal(){
   if(sokHoyde)return;if(q0()||sokVed){sokHoyde=560;return}const maal=e=>{if(e.hidden)return 0;e.style.height='auto';const h=e.getBoundingClientRect().height;e.style.height='';return h};
   sokHoyde=Math.max(380,Math.min(560,Math.ceil(Math.max(maal($('hits')),maal($('sokt'))))));$('sf').style.setProperty('--sokh',sokHoyde+'px');
 }
-function soktVis(){soktVis2();sokMaal()}
+function soktVis(){soktVis2();sokMaal();sosBilder()}
 function soktVis2(){
   const e=$('sokt'),stort=$('sf').classList.contains('stor'),bred=stort&&sokPlass();$('sf').classList.toggle('medt',bred);if(!bred||$('hits').hidden){e.hidden=true;soktId='';return}e.hidden=false;if(sokVed&&!sokVed.alt)return;
   const i=sokI<0?hits.findIndex(h=>h[4]?.sp):sokI,h=hits[i],s=sokI<0&&!h&&!q0()?gameSess().at(-1)?.n:'',x=h?.[4]?.sp||s&&medNavn(s),id=x?x.id+'|'+kjorer(x):h?'r|'+h[1]+'|'+(h[2]||'')+'|'+(h[4]?.to||''):'';if(id===soktId)return;soktId=id;

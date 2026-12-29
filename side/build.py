@@ -8,9 +8,12 @@ FILER='feil skjultspill deler sidehode vei dager forslag kart norge ligabord lig
 import json,base64,re
 bosser=':root{'+''.join('--boss-'+f[:-5]+':url(data:image/webp;base64,'+base64.b64encode(open(D+'bosser/'+f,'rb').read()).decode()+');' for f in sorted(os.listdir(D+'bosser')) if f.endswith('.webp'))+'}'
 NY={x['t']:[b64(x['b']+m) for m in('','-m')] for x in json.loads(r('nyheter/liste.json')) if os.path.exists(D+'nyheter/'+x['b']+'.webp')}
+# Menyen som toner ut, er en kopi uten id (glUt i bevegelse.js). Den må se ut og ligge som den gjorde, ellers havner den nederst på siden og gir vinduet et rullefelt.
+# Regler som spør om boksen er åpen (:has), gjelder ikke kopien.
+kopi=lambda c:re.sub(r'(?<!:has\()(?<!>)#(smeny|mpop|bfil|vp|msg)(?![\w-])',r':is(#\1,.gl-\1)',c)
 # Noe som er slått av, skal aldri reagere på musa. :where gjør at regelen ellers gjelder akkurat som før.
 # (hover:hover) i en @media er ikke musa over noe, og må stå som det er. Ellers gjelder ikke reglene i den.
-hover=lambda c:re.sub(r'(?<!\(hover):hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c)
+hover=lambda c:kopi(re.sub(r'(?<!\(hover):hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c))
 js='const NYBILDER='+json.dumps(NY)+',VLOGG='+json.dumps(json.loads(r('nyheter/logg.json')),ensure_ascii=False,separators=(',',':'))+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 # Samme kontroller i bakgrunnen som ved innlasting. Bygget skal feile hvis en grense flyttes.
 def delkode(f,a,b=None):
