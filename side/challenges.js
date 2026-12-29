@@ -22,7 +22,8 @@ function kursLag(){ // pris per dag for hvert spill, fra første dag med måling
 const eier=(g,til=Infinity)=>{const s=handler().reduce((s,[t,n,a])=>n===g&&t<til?s+a:s,0);return Number.isInteger(s)?s:Math.abs(s)<1e-6?0:Math.round(s*1e9)/1e9};const ubrukt=(til=Infinity)=>COINS+kvittet(store)+myInn(til)+fiSum(til)+bnkSum(til)+handler().reduce((s,h)=>h[0]<til?s+mkBelop(h):s,0);
 const naa=(K,g)=>Math.round((K.get(g)?.at(-1)??10)*1000)/1000,verdi=K=>ubrukt()+fiVerdi(K)-bnkGjeld()+[...new Set(handler().map(h=>h[1]))].reduce((s,g)=>s+eier(g)*naa(K,g),0);
 // Klokka på PC-en står bak dagene som alt er målt. Da er prisene fra en annen tid, og ingenting kan kjøpes, selges eller lånes. Én dag foran kan være en reise eller en klokke som var feil, så det må være minst tre.
-const klBak=(nå=Date.now())=>{const i=key(nå);let n=0;for(const k in store.days)if(k>i&&++n>2)return true;return false},klStopp=()=>klBak()&&(say('The clock on this PC is behind. Set it right first.'),true);
+// En handel litt fram i tid sier det samme, ellers kunne klokka stilles fram og tilbake om igjen. Er den over fire dager fram, var det klokka som sto feil da, og markedet låses ikke for det.
+const klBak=(nå=Date.now())=>{if(handler().some(h=>h[0]>nå+36e5&&h[0]<nå+3456e5))return true;const i=key(nå);let n=0;for(const k in store.days)if(k>i&&++n>2)return true;return false},klStopp=()=>klBak()&&(say('The clock on this PC is behind. Set it right first.',false,'Undo',{slag:'feil'}),true);
 function handle(g,a,K=kurser()){const p=bsPris(K,g);if(klBak()||!a||a>0&&!(p>0)||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);if(a<0)bnkSolgt(g,p);save();return true}
 // Slås to spill sammen, eller slettes timene til ett, regnes prisene på nytt fra første dag. Da deles andelene om, som en aksjesplitt: det du har er verdt det samme, og det hver handel kostet står.
 function mkSplitt(gjor){
