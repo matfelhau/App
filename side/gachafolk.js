@@ -13,7 +13,7 @@ function gkData(n){
   if(!M.size)return null;const P=[...M.values()].map(x=>{const f=gkF[x.navn]||[];return{...x,id:f[0]?gkId(x.navn):x.navn,element:f[1]||x.karakter?.element||x.talenter?.element||'',vtype:f[2]||'',stj:f[3]||0,niva:x.karakter?.niva||0}}).sort((a,b)=>b.niva-a.niva||b.stj-a.stj||a.navn.localeCompare(b.navn));
   setTimeout(svBHent);return gkM={n,P};
 }
-const gkBilde=x=>`<span class="svb" data-el="${esc(x.element)}">${svB[x.id]?`<img src="${esc(svB[x.id])}" alt="">`:`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
+const gkBilde=x=>`<span class="svb" data-el="${esc(x.element)}">${svB[x.id]?`<img src="${esc(svB[x.id])}" alt="" decoding="sync">`:`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
 const gkTal=['Normal Attack','Elemental Skill','Elemental Burst'];
 function gkKarakter(x){
   const k=x.karakter,t=x.talenter,v=x.vaapen,G=[],rad=(id,navn,v,tekst)=>Number.isFinite(v)?[{id,navn,v,f:'tall',naar:{tekst}}]:[],lest=y=>'Read '+svDato(y.kl);
