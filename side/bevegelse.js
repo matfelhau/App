@@ -90,8 +90,9 @@ function glKurver(K){
 function glRull(e,fra,til){
   if(fra===til||!/\d/.test(fra)||!/\d/.test(til)||til.length>16)return false;const F=[...fra],T=[...til],n=F.length-T.length; // Sammenlignes bakfra, så enere står mot enere.
   e.replaceChildren(...T.map((c,i)=>{const g=F[i+n]||'';if(c===g||!/\d/.test(c))return document.createTextNode(c);const s=document.createElement('span');s.className='glrull';s.dataset.fra=/\d/.test(g)?g:'';s.dataset.til=c;s.textContent=c;return s}));
+  // Begge sifrene blir stående der de endte til teksten settes tilbake. Ellers ligger det gamle oppå det nye et øyeblikk, og det blinker.
   // Først når sifrene står på siden, for en bevegelse på ::before ser ikke ut til å gjelde før det.
-  for(const s of e.children)for(const[p,a,b]of[['::before','0','-100%'],['::after','100%','0']])glSpill(s,[{translate:'0 '+a},{translate:'0 '+b}],{duration:420,pseudoElement:p});
+  for(const s of e.children)for(const[p,a,b]of[['::before','0','-100%'],['::after','100%','0']])glSpill(s,[{translate:'0 '+a},{translate:'0 '+b}],{duration:420,fill:'forwards',pseudoElement:p});
   setTimeout(()=>{if(e.isConnected&&e.querySelector('.glrull'))e.textContent=til},440);return true;
 }
 // Tallene som teller sekunder, bytter minutt av seg selv mellom tegningene. De ruller når minuttet er fullt.
