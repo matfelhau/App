@@ -90,7 +90,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next){if(motor?.klar()&&!win.isVisible())await byttMotor(false);return}
-    if(quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false)return;if(!win.isVisible())return apply(false);
+    if(quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false)return;
+    // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
+    if(spillBak&&annenKode())return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
   app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});

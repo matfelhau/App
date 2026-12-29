@@ -1,5 +1,22 @@
 [
  {
+  "v": "0.171.0",
+  "d": "2026-12-29T23:37Z",
+  "n": [
+   "The music line works while a game is open, and Play in MAYA starts the song",
+   "Codex can open a new chat by itself when a task needs one. Turn it off in Settings, AI",
+   "Your Neverness to Everness characters are on Gacha, read from your recordings",
+   "Watch on a fight starts at the fight",
+   "Delete screenshots, one or several at a time. They go to the Recycle Bin"
+  ],
+  "r": [
+   "MAYA doesn’t restart to update while a game is open behind other windows",
+   "Each game uses its own name for energy, like Stamina in Neverness to Everness",
+   "Long clip names are shown in full",
+   "Most used shows full game names, and Milestones is plainer"
+  ]
+ },
+ {
   "v": "0.170.0",
   "d": "2026-12-29T23:35Z",
   "n": [
