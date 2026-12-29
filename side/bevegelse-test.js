@@ -30,6 +30,19 @@ async()=>{const p=await apne('uka');const L=await sjekk('forrige uke kommer fra 
 async()=>{const p=await apne('oversikt');await spill(p,'Valheim');await p.waitForFunction(()=>document.querySelector('#head>.bi img'));await p.waitForTimeout(700);
  await p.evaluate(()=>{window.sett=0;new MutationObserver(()=>{sett||=document.querySelectorAll('#head>.glbak').length}).observe(document.querySelector('#head'),{childList:true})});await spill(p,'Hades II');await p.waitForTimeout(1200);ok('bildet øverst går over i det neste',await p.evaluate(()=>sett)===1);ok('ett bilde igjen',await p.locator('#head>.bi').count()===1);
 await p.context().close()},
+// Siden for én AI-økt. Agentene kommer utenfra, så her er det svaret fra PC-en som endrer seg, ikke et trykk.
+...[1400,420].map(w=>async()=>{const id='caaaaaaaaaa02',p=await apne('ai',{w}),a=(n,st,s,l)=>({n,r:'Explore',s:NAA-s*6e4,e:NAA-(s-l)*6e4,st,naa:null}),ferdige=Array.from({length:12},(_,i)=>a('Old '+i,'ferdig',3e3+i*20,9)),nye=[a('One','jobber',9,9),a('Two','jobber',6,6),a('Three','jobber',3,3)];
+ const sett=A=>p.evaluate(([id,A,t])=>{const L=[{id,tit:'Find a way',s:t-9e7,e:t,status:'busy',lever:true,ny:true,naa:null,tok:[1,2,3],filer:2,siste:'a.js',hend:[],F:[['a.js',2]],A}];for(const k of['ainaa:','ainaa:'+id])window.__F[k]=JSON.stringify({st:'ok',L})},[id,A,NAA]),hent='glTid=-1e4;aiHenter=false;aiHent()',stille=()=>p.waitForTimeout(900),n=x=>x+' ved '+w;
+ await sett([...ferdige,...nye]);await p.e(hent);await p.waitForTimeout(400);
+ {const L=await p.etter(`location.hash='ai/${id}'`,{hopp:true});alleKorte.push(...L.filter(x=>x.ms>510).map(x=>x.e));const R=L.filter(x=>/aio[rg]/.test(x.e));ok(n('radene kommer etter hverandre, og sifrene ruller fram'),R.length>=3&&new Set(R.map(x=>x.ms)).size>=3&&har(L,/glrull/),L.map(x=>x.e+' '+x.ms))}
+ await stille();ok(n('hentes det samme på nytt, står alt stille'),!(await p.etter(hent+';soft()')).length);
+ await sett([...ferdige,{...nye[0],st:'ferdig'},...nye.slice(1)]);{const L=await p.etter(hent);ok(n('ferdig, og dagen er foldet inn: de andre rykker opp, og raden er bare borte'),har(L,/aior/)&&!har(L,/glut/)&&await p.evaluate(()=>document.querySelectorAll('.aior').length)===3,L.map(x=>x.e+' '+x.ms))}
+ await stille();{const L=await sjekk(n('en dag folder seg ut'),p,klikk('.aiog'),[/aiof/,/chevron|\.i/]);ok(n('og gruppen under gjør plass'),har(L,/aiog/),L.map(x=>x.e))}
+ await stille();await sett([...ferdige,...nye.slice(0,2).map(x=>({...x,st:'ferdig'})),nye[2]]);{const L=await p.etter(hent);const r=L.filter(x=>/aior/.test(x.e)&&x.ms===300);ok(n('ferdig med dagen åpen: raden glir ned, og haken tegnes'),r.length>=1&&L.some(x=>x.ms===260&&x.k.some(k=>k.clipPath))&&!L.some(x=>/aior/.test(x.e)&&x.ms===240),L.map(x=>x.e+' '+x.ms))}
+ await stille();ok(n('teksten er hel etterpå'),/^2 agents$/.test(await p.evaluate(()=>document.querySelector('.aiog s').textContent)));
+ await sett([...ferdige,...nye.slice(0,2).map(x=>({...x,st:'ferdig'})),nye[2],a('Four','jobber',1,1)]);{const L=await p.etter(hent);ok(n('en ny agent toner inn uten et trykk'),L.some(x=>/aior/.test(x.e)&&x.ms===240)&&L.some(x=>/aiog|ait2/.test(x.e)&&x.ms===300),L.map(x=>x.e+' '+x.ms))}
+ await stille();{const L=await sjekk(n('og folder seg inn'),p,klikk('.aiog'),[/glut/,/aiog/]);ok(n('foldingen tar 240 ms'),L.some(x=>/glut/.test(x.e)&&x.ms===240),L.map(x=>x.e+' '+x.ms));ok(n('ingenting blir igjen'),await p.evaluate(()=>!document.querySelector('.aiof')))}
+ await p.context().close()}),
 async()=>{const p=await apne('oversikt');await spill(p,'Valheim');await p.waitForSelector('#view .kp .lvt');await p.waitForTimeout(500);
  // Minuttet blir fullt mellom to tegninger.
  await p.e("for(const e of document.querySelectorAll('#view .kp .lvt')){e.style.animation='none';e.style.setProperty('--ls',59)}glMinutt()");await p.evaluate(()=>setTimeout(()=>{for(const e of document.querySelectorAll('#view .kp .lvt'))e.style.setProperty('--ls',60)},990));
