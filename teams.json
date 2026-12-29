@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T18:29:01Z",
+ "updated": "2026-12-29T18:31:25Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Tested Game Market and loans, waiting for the new Settings",
-   "updated": "2026-12-29T17:54:53Z",
+   "doing": "Tested the new Settings and sent the findings on",
+   "updated": "2026-12-29T18:31:24Z",
    "log": [
+    [
+     "waiting",
+     "Tested Game Market and loans, waiting for the new Settings",
+     "2026-12-29T17:54:53Z"
+    ],
     [
      "waiting",
      "Wishlist and Events are out, waiting to test the new Settings page",
@@ -472,11 +477,6 @@
      "waiting",
      "League fixes and Coming up pictures are with Test",
      "2026-12-29T04:56:25Z"
-    ],
-    [
-     "working",
-     "Making League easier to understand",
-     "2026-12-29T04:51:35Z"
     ]
    ]
   },
