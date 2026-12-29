@@ -70,7 +70,7 @@ const FOTO=new Map;
 function artFoto(ar){
   const eg=mbBilde('a|'+ar);if(eg)return{b:eg.src,id:'eget',m:[eg.naturalWidth,eg.naturalHeight]};
   const x=artInfo(ar),id=artId(ar);if(!x?.i)return null;
-  if(!FOTO.has(id)&&own&&!demo&&!playing()){FOTO.set(id,'');if(FOTO.size>4)FOTO.delete(FOTO.keys().next().value);desk.fs.readFile('artistfoto:'+id,'utf8').then(async b=>{if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();if(!FOTO.has(id))return;b=FOTO.set(id,{b,m:[i.naturalWidth,i.naturalHeight]}).get(id);for(const e of document.querySelectorAll(`.arbn img[data-foto="${id}"]`)){e.src=b.b;e.closest('.arbn').dataset.m=b.m.join()}arbPass()}).catch(()=>setTimeout(()=>{if(FOTO.get(id)==='')FOTO.delete(id);if(page==='musikk'&&artId(sjNokkel(msArtist()))===id)soft()},6e4))}
+  if(!FOTO.has(id)&&own&&!demo&&!playing()){FOTO.set(id,'');if(FOTO.size>4)FOTO.delete(FOTO.keys().next().value);desk.fs.readFile('artistfoto:'+id,'utf8').then(async b=>{if(!/^data:image\/jpeg;base64,/.test(b))return;const i=new Image;i.src=b;await i.decode();if(!FOTO.has(id))return;b=FOTO.set(id,{b,m:[i.naturalWidth,i.naturalHeight]}).get(id);for(const e of document.querySelectorAll(`.arbn img[data-foto="${id}"]`)){e.src=b.b;Object.assign(e.closest('.arbn').dataset,{m:b.m.join(),n:arbN(ar,{...b,id})})}arbPass()}).catch(()=>setTimeout(()=>{if(FOTO.get(id)==='')FOTO.delete(id);if(page==='musikk'&&artId(sjNokkel(msArtist()))===id)soft()},6e4))}
   return{...FOTO.get(id)||{b:x.i.src,m:[x.i.naturalWidth,x.i.naturalHeight]},id};
 }
 /* ---------- Teksten til sangen siden handler om ---------- */
