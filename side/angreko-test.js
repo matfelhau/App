@@ -4,7 +4,7 @@ const del=(n,f,t)=>{const s=les(n);return s.slice(s.indexOf(f),s.indexOf(t,s.ind
 const lag=new Function('store',`
 let undone;const E={msg:{hidden:true,firstElementChild:{}}},$=id=>E[id]||={close(){},showModal(){},focus(){},select(){}};
 const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,visX=x=>x.n,uid=()=>'ny',save=()=>{},draw=()=>{};
-const liteFeil=()=>{},msgPlass=()=>{},setTimeout=()=>0;
+const liteFeil=()=>{},beskInn=(m,t)=>{m.firstElementChild.textContent=t},msgPlass=()=>{},setTimeout=()=>0;
 ${del('tegning','let roDag=', 'let feilet=')}
 ${del('ko','const koBakerst=',"\n")}
 ${del('kodel','const koInfoFor=','const skjulteNavn=')}

@@ -19,16 +19,16 @@ function faNavn(t){
 }
 // Fanen for et spill som er skjult eller borte, tas bort. Den du er på, blir stående til du går videre.
 const faFinnes=(t,SK)=>{if(!t.h.startsWith('spill/'))return true;try{const x=medNavn(decodeURIComponent(t.h.slice(6)));return!!(x.m||x.k.length||komSpill(x.n))&&!SK.has(likt(x.n))&&!SK.has(likt(x.m||x.n))}catch{return false}};
-// Der MAYA åpner: fanen du sto på sist. Er «Open MAYA where you left off» av, begynner du på nytt med Overview.
+// Der MAYA åpner: fanen du sto på sist, like langt nede på siden. Settings er ikke et sted å begynne.
 function faStart(){
-  if(!husk()){faL=[];faNaa='';return''}const t=faAktiv();if(!t||faL.length<2)return'';if(t.f==='pass'){t.h='gacha';delete t.f}else if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;else if(has(PCFANER,t.f))pcFane=t.f;faRull=t.r||0;return t.h;
+  const t=faAktiv();if(!t||t.h==='innstillinger'&&faL.length<2)return'';if(t.f==='pass'){t.h='gacha';delete t.f}else if(has(FANENAVN,t.f))sfane=t.f;else if(has(UTFNAVN,t.f))fane=t.f;else if(has(PCFANER,t.f))pcFane=t.f;faRull=t.r||0;return t.h;
 }
 // Kjøres ved hver tegning: fanen du er på, følger siden.
 function tegnFaner(){
   if(loaded){const SK=skjulteNavn(),L=faL.filter(t=>t.id===faNaa||faFinnes(t,SK));if(L.length<faL.length){faL=L;faHusk()}
     if(!faLest){faLest=true;const t=faAktiv();if(t&&!faFinnes(t,SK)&&location.hash==='#'+t.h)setTimeout(()=>{location.hash='spill'});setTimeout(faTilbake)}}
   let t=faAktiv();if(!t){t={id:'f'+faNr++,h:'',f:'',r:0};faL.push(t);faNaa=t.id}
-  const h=faHer(),f=faSubNaa();if(!faVei&&(t.h!==h||t.f!==f)){t.h=h;t.f=f;faHusk()}if(!faVei&&history.state?.fa!==faNaa)try{history.replaceState({...history.state,fa:faNaa},'')}catch{}
+  const h=faHer(),f=faSubNaa();if(!faVei&&(t.h!==h||t.f!==f)){if(t.h&&t.h!==h)t.r=0;t.h=h;t.f=f;faHusk()}if(!faVei&&history.state?.fa!==faNaa)try{history.replaceState({...history.state,fa:faNaa},'')}catch{}
   const paa=faPaa(),mob=menyForm()==='mob',rad=$('frad'),v=paa&&!mob&&faL.length>1;$('app').classList.toggle('medfaner',v);rad.hidden=!v;$('nyfa').hidden=true;
   if(v){
     const plass=Math.max(1,Math.floor((rad.clientWidth-52)/112)),N=faL.length<=plass?faL:(()=>{const n=Math.max(1,Math.floor((rad.clientWidth-52-96)/112)),L=faL.slice(0,n);if(!L.includes(t))L[n-1]=t;return L})(),igjen=faL.length-N.length;
@@ -42,7 +42,12 @@ function faGaa(id){
   const t=faL.find(q=>q.id===id);if(!t||id===faNaa)return;faTaVare();faNaa=id;faSett(t.v);if(t.f&&has(FANENAVN,t.f))sfane=t.f;else if(t.f&&has(UTFNAVN,t.f))fane=t.f;pcFane=has(PCFANER,t.f)?t.f:'pcover';faRull=t.r||0;faHusk();mobLukk();
   if(location.hash==='#'+t.h||!location.hash&&t.h===page){history.pushState({fa:id,...(t.f?{sf:t.f}:{})},'');draw();faTilbake()}else{faVei=true;location.hash=t.h} // siden bytter først når adressen har byttet
 }
-const faTilbake=()=>{if(faRull===null)return;const r=faRull;faRull=null;faRuller().scrollTop=r};
+// Siden kan bli lengre mens bildene og tallene kommer. Da prøves det igjen, til du ruller selv.
+let faRort=0;for(const n of['wheel','pointerdown','keydown','hashchange'])addEventListener(n,()=>{faRort++},{capture:true,passive:true});
+const faTilbake=()=>{if(faRull===null)return;const r=faRull,n=faRort;faRull=null;const sett=()=>{const e=faRuller();if(n===faRort&&Math.abs(e.scrollTop-r)>1)e.scrollTop=r};sett();if(r)for(const ms of[150,500,1200])setTimeout(sett,ms)};
+// Hvor langt du har rullet, lagres når du har stått stille et øyeblikk, så MAYA åpner samme sted neste gang.
+let faRullT=0;const faRullet=()=>{faRullT=0;const t=faAktiv();if(!t||faRull!==null||!faLest)return;const r=Math.round(faRuller().scrollTop);if(t.r!==r){t.r=r;faHusk()}};
+document.addEventListener('scroll',e=>{const m=e.target;if(m!==document&&m.id!=='main'&&!m.classList?.contains('idd'))return;clearTimeout(faRullT);faRullT=setTimeout(faRullet,300)},{capture:true,passive:true});addEventListener('pagehide',faRullet);
 addEventListener('hashchange',()=>{faVei=false},true);addEventListener('hashchange',()=>setTimeout(faTilbake));
 // Piltastene tilbake og fram går til fanen siden lå i.
 addEventListener('popstate',e=>{const id=e.state?.fa;if(!id||id===faNaa||!faL.some(t=>t.id===id))return;faTaVare();faNaa=id;faSett(faAktiv().v);faRull=faAktiv().r||0;faHusk();if(location.hash==='#'+page){draw();faTilbake()}});

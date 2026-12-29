@@ -7,7 +7,7 @@ const lag=new Function('K','spor',`
   const t='',FILE='data',DIR='',KOPIER=['kopi'],lesFil=async()=>K,finnKopi=async()=>({d:K}),say=()=>{};
   const desk={fs:{copyFile:async()=>spor.push('skadet')}},kopier=async()=>spor.push('kopiert');let kopiT=1;
   ${del('const erObj=','async function load()')}
-  return {helFil,les:async d=>{${del('if(d)delete d._med','else{\n    if(t!==null)')}return d}};
+  return {helFil,les:async d=>{${del('if(d)delete d._med','else{\n    k=await finnKopi()')}return d}};
 `);
 const dag=()=>({a:{A:90},h:Array(24).fill(0)}),dato='2026-12-31',ny='2027-01-01';
 const frisk=()=>({pc:[[10,20],[30,40]],days:{[dato]:{...dag(),f:{A:[10,20,30,40]},akt:{c:[10,20,30,40]},

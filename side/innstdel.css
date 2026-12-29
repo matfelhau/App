@@ -1,0 +1,32 @@
+/* Settings: listen til venstre med navnet på siden øverst og utgaven nederst (skisse A, valgt av Mathias 29.12.2026). */
+#main:has(>#view>.ids)>#head{display:none}
+.ids{grid-template-columns:214px minmax(0,1fr)}
+.idh{margin:2px 8px 14px;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.02em}
+.idl button,.idm button{justify-content:flex-start;gap:12px}
+.idl button svg.i,.idm button svg.i{width:17px;height:17px;flex:none}
+.idl button>span,.idm button>span{flex:1;min-width:0}
+.idn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 0;padding:12px 4px 0;border-top:1px solid var(--line);font-size:13px}
+.idn button{min-height:32px;padding:0 6px;white-space:nowrap;border-radius:var(--d-hjorne);color:var(--mut)}.idn button:hover{color:var(--ink);background:var(--d-peker)}.idn [aria-current]{color:var(--ink);font-weight:500}
+.idn .lnk{color:var(--d-valgt);text-decoration:none}
+.idsm{display:none}
+.idt.bt{margin:0 0 6px -10px;color:var(--mut)}
+.ids .set{padding:22px 26px 30px}.ids .set>div:first-child{padding:0 0 12px}.ids .set h2{font-size:20px;line-height:28px}
+.ids .bx{max-width:820px}.ids .bx>.row:first-child,.ids #nyst+.row{border-top:1px solid var(--line)}
+.vab span{width:74px}.vav{gap:12px;min-height:50px}.vav>span{flex:none;width:62px;display:grid;place-items:center}.vav>span .sw{margin:0}.ids .vav b{font-weight:500}
+.vav>div{align-items:center}
+.ids .dmg{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 0;border-top:1px solid var(--line)}.ids .dmg+.row{border-top:1px solid var(--line)}
+.tmv3 .kv{background:linear-gradient(#e9f0fd 50%,#141416 50%)}.tmv3 .kv::after{background:linear-gradient(#3f7df6,#3f7df6) 8px 26px/44px 4px no-repeat,linear-gradient(#fff 45%,#26262b 45%)}
+@media(min-width:761px) and (min-height:521px){.own .idv{grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch;overflow:hidden!important}.own .idl{overflow-y:auto;align-content:start;min-height:0}}
+@media(max-width:900px){.ids{grid-template-columns:196px minmax(0,1fr)}.ids .set{padding-inline:20px}}
+@media(max-width:760px){#main:has(>#view>.ids)>#head{display:flex}.idh,.idv>.idn{display:none}.idsm{display:block;padding:0 22px 18px}.ids .set{padding:18px 22px 22px}}
+@media(max-width:600px){.ids .set{padding-inline:14px}.idsm{padding-inline:14px}.vab span{width:58px}.vav{gap:6px}.vav>span{width:52px}.ids .dmg{grid-template-columns:minmax(0,1fr)}}
+.ids .brt,.ids .brt>div{border-left:0;margin-left:0;padding-left:0}@media(max-width:600px){.ids .tmv3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.ids .tmv3 i{width:100%;height:52px}}
+/* Med tre knapper må den siste få gå ned på neste linje. */
+@media(min-width:601px){.ids .row>.ctl:not(:has(>.bt:nth-child(3))){flex-wrap:nowrap}}
+/* Halvveis: på for noen av varslene i raden. */
+.sw.swn{background:color-mix(in srgb,var(--d-valgt) 45%,light-dark(#d3d3d9,#4a4a52))}.sw.swn::after{translate:8px}
+.idl button:focus-visible{outline-offset:-2px}
+/* En bryter alene står alltid til høyre, og teksten brytes ved siden av. */
+@media(max-width:600px){.ids .row:has(>.ctl>.sw:only-child){flex-wrap:nowrap}}
+/* Har raden både valg og en bryter, står bryteren ved navnet og valgene under. */
+@media(max-width:600px){.ids .row:has(>.ctl>.sw:last-child:not(:only-child)){display:grid;grid-template-columns:minmax(0,1fr) auto}.ids .row>.ctl:has(>.sw:last-child:not(:only-child)){display:contents}.ids .row>.ctl>.sw:last-child:not(:only-child){grid-area:1/2}.ids .row>.ctl:has(>.sw:last-child)>:is(.bt,.pst,select,button,a,span){grid-column:1/-1;justify-self:start;max-width:100%}}
