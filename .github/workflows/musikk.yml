@@ -16,8 +16,6 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
       - run: npm ci
       - run: npx electron musikk-test.js
-      - if: always()
-        run: npx electron ramme-test.js
   ramme:
     runs-on: windows-latest
     timeout-minutes: 10
