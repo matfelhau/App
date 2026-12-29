@@ -21,8 +21,9 @@ const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STA
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
 // En fane uten innhold vises ikke.
 const alsHar=o=>!!alsForside(o)||alsRegn(o).length>0;
-// Menyen viser de samme områdene. Utenfor Stats regnes de ikke ut på nytt hvert minutt bare for den.
-let alsSidene=null;function alsSider(){if(page==='stats'||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
+// Menyen viser de samme områdene. Utenfor Stats regnes de bare ut på nytt når noe har fått eller mistet de første tallene sine, som når musikken slettes.
+const alsSpor=()=>{const d=store.days[key(Date.now())];return[key(Date.now()),store.lytt?.length>0,store.sanger?.length>0,store.sess.length>0,!!d,!!d?.ak].join()};
+let alsSidene=null;function alsSider(){const f=alsSpor(),ny=alsSidene&&alsSidene.f!==f;if(ny)alsM.t=0;if(page==='stats'||ny||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,f,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
 /* ---------- Tallene i ord ---------- */
 const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
@@ -186,7 +187,7 @@ function alsTegnSok(){
 }
 // Til raden: området åpnes, raden står åpen midt på siden og lyser et øyeblikk. Et treff i en liste går til listen, som da viser alt.
 function alsGaa(t){
-  if(!t)return;alsQ='';alsLukkSok();const f=$('alsok');if(f){f.value='';f.blur()}if(t.id){alsLys=t.id;alsApen=t.id;alsBak=0}if(t.gr)alsVist.set(t.til+'/'+t.gr,Math.max(ALSOM,alsVist.get(t.til+'/'+t.gr)||0,t.nr+20));
+  if(!t)return;alsQ='';alsLukkSok();const f=$('alsok');if(f){f.value='';f.blur()}if(t.id){alsLys=t.id;alsApen=t.id;alsBak=0}if(t.gr){const k=t.til+'/'+t.gr;alsLQ.delete(k);alsVist.set(k,Math.max(ALSOM,alsVist.get(k)||0,t.nr+20))}
   if(location.hash===t.til)draw();else location.hash=t.til;if(!t.id&&!t.gr)return;
   let i=0;const finn=()=>{const g=page==='stats'&&t.gr&&document.querySelector(`[data-alsg="${CSS.escape(t.gr)}"]`),e=t.id?page==='stats'&&document.querySelector(`[data-alsr="${CSS.escape(t.id)}"]`):g&&([...g.querySelectorAll('[data-alsn]')].find(e=>e.dataset.alsn===t.rute)||g);
     if(!e)return++i<20?setTimeout(finn,50):alsLys='';e.scrollIntoView({block:'center'});e.classList.add('lys');alsFast=false;alsRull();setTimeout(()=>{alsLys='';document.querySelectorAll('.alsR .lys').forEach(e=>e.classList.remove('lys'))},2500)};setTimeout(finn,60);

@@ -26,7 +26,7 @@ function tegnKolonner(){
   const app=$('app'),her=tkHer(),del=tkDel();if(del)tkSist=del;const k=tkSist,smal=innerWidth<TKMINST,S=tkSider(k),v=(AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).length;
   const spilt=page==='spill'&&sideNavn&&undSpill();
   app.toggleAttribute('data-smal',smal);
-  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${n}</a>`).join('')}</div>`:''}`).join(''));
+  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${n==='Achievements'?'Achieve&shy;ments':n}</a>`).join('')}</div>`:''}`).join(''));
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
   menySett($('nav'),smal?'':k==='ai'?undAlene('ai'):S.map(p=>undRad(p,{merk:!(p[0]==='spill'&&spilt)})).join(''));
   menySett($('delmer'),loaded||demo?tkUnder(k):'');

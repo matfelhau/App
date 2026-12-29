@@ -1,7 +1,7 @@
 [
  {
   "v": "0.155.0",
-  "d": "2026-12-29T11:44Z",
+  "d": "2026-12-29T12:01Z",
   "n": [
    "Compare: Games, Months and Any dates are in the menu now",
    "Achievements has its own page under Stats when Steam is connected",
@@ -9,7 +9,9 @@
   ],
   "r": [
    "Compare shows the right difference in hours when there are 100 hours or more",
-   "A game on both Steam lists stays when you turn one of the lists off"
+   "A game on both Steam lists stays when you turn one of the lists off",
+   "Choosing a search result on Stats always shows the row, also when the list had a filter",
+   "Music under Stats appears with your first song"
   ]
  },
  {
