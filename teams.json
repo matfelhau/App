@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T12:26:17Z",
+ "updated": "2026-12-29T12:28:56Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.155.0",
-   "updated": "2026-12-29T11:47:50Z",
+   "status": "idle",
+   "doing": "0.155.0 is out",
+   "updated": "2026-12-29T12:28:55Z",
    "log": [
+    [
+     "working",
+     "Testing 0.155.0",
+     "2026-12-29T11:47:50Z"
+    ],
     [
      "idle",
      "0.154.0 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "0.151.0 is out. Music that is muted waits for a sound test on the PC",
      "2026-12-29T06:51:27Z"
-    ],
-    [
-     "waiting",
-     "0.152.0 waits for a sound test on the PC",
-     "2026-12-29T06:11:00Z"
     ]
    ]
   },
