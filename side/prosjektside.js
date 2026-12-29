@@ -2,16 +2,23 @@
    Ideas og Issues er de samme fanene som på AI-siden, men låst til dette prosjektet (ideP i ideer.js og skVelg i saker.js spør pjsI). */
 const PJSFANER={naa:['Now','radio'],ideer:['Ideas','lightbulb'],saker:['Issues','git-branch'],tid:['Time','trending-up']};
 // PJSE={prosjekt: {st, L: [[nummer, når, teksten]]}} fra core.js. Teksten er skrevet av andre og vises som ren tekst.
-let pjsFane='naa',pjsW='',pjsHenter=false,pjsMer=false;const PJSE=new Map;
+let pjsFane='naa',pjsW='',pjsMer=false;const PJSE=new Map,pjsHenter=new Set;
 const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer(),pjsF=()=>{if(pjsW!==aiValgt){pjsW=aiValgt;pjsFane='naa';pjsMer=false}return pjsFane};
 const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const O=aiAlleOkter().filter(o=>o.w===pjsNavn());return O.length?aiEgne(O).reduce((a,b)=>b.e>a.e?b:a).id:''};
 // Prosjektet slik ideer.js bruker det. Økter uten mappe har ingen idéer.
 const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
 async function pjsHent(){
-  if(pjsHenter||!own||demo||!pjsI()||!pjsNavn()||document.hidden||playing())return;const w=pjsNavn(),id=pjsId();if(!id)return;pjsHenter=true;const før=JSON.stringify([PJSE.get(w),IDEANT.get(w)]);
-  try{const o=JSON.parse(await desk.fs.readFile('aiendringer:'+id));PJSE.set(w,{st:String(o.st),L:(Array.isArray(o.L)?o.L:[]).filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])})}catch(e){if(!/EBUSY/.test(e?.message)&&!PJSE.has(w))PJSE.set(w,{st:'feil',L:[]})}
-  try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+id));if(o[id]>=0)IDEANT.set(w,+o[id])}catch{}
-  pjsHenter=false;if(!pjsI())return;if(pjsNavn()!==w)return pjsHent();if(JSON.stringify([PJSE.get(w),IDEANT.get(w)])!==før)soft();
+  if(!own||demo||!pjsI()||!pjsNavn()||document.hidden||playing())return;
+  const w=pjsNavn();if(pjsHenter.has(w))return;const id=pjsId();if(!id)return;
+  const vis=()=>{if(pjsI()&&pjsNavn()===w)soft()};
+  pjsHenter.add(w);
+  try{
+    const før=JSON.stringify(PJSE.get(w));
+    try{const o=JSON.parse(await desk.fs.readFile('aiendringer:'+id));PJSE.set(w,{st:String(o.st),L:(Array.isArray(o.L)?o.L:[]).filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])})}catch(e){if(!/EBUSY/.test(e?.message)&&!PJSE.has(w))PJSE.set(w,{st:'feil',L:[]})}
+    if(JSON.stringify(PJSE.get(w))!==før)vis();
+    if(document.hidden||playing())return;
+    try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+id));if(o[id]>=0&&+o[id]!==IDEANT.get(w)){IDEANT.set(w,+o[id]);vis()}}catch{}
+  }finally{pjsHenter.delete(w)}
 }
 setInterval(pjsHent,3e4);
 /* ---------- Now ---------- */
