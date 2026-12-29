@@ -3,7 +3,8 @@
 const LVG=new Map;let lvgAnker=null,lvgPaaVei=null;
 const lvgRad=li=>{const k=li?.querySelector('.lspk');if(!k)return null;if(k.dataset.do==='lstfra')return lstHer()?.s[+k.dataset.id]||null;return lstLes(k.dataset.id)},lvgTom=()=>{LVG.clear();lvgAnker=null;lvgTegn()};
 // Den samme sangen kan stå flere ganger i History, så raden som ble trykket går foran den første med samme navn.
-const lvgFra=R=>{if(!lvgAnker)return-1;const er=r=>{const q=lvgRad(r);return!!q&&lstNk(q)===lvgAnker.k};return er(R[lvgAnker.i])?lvgAnker.i:R.findIndex(er)};
+const lvgStund=li=>li?.closest('.his')?.querySelector('[data-do=hiapne]')?.dataset.id;
+const lvgFra=R=>{if(!lvgAnker||lvgStund(R[0])!==lvgAnker.stund)return-1;const er=r=>{const q=lvgRad(r);return!!q&&lstNk(q)===lvgAnker.k};return er(R[lvgAnker.i])?lvgAnker.i:R.findIndex(er)};
 // Hele listen: den under pekeren, ellers den du sist valgte i. En lyttestund i History folder seg helt ut først, så du ser alt som blir valgt.
 function lvgHele(){
   const har=o=>o?.querySelector('.lspk')&&o,L=[...document.querySelectorAll('#view .mql')].filter(har);let o=har(document.querySelector('#view .mql:hover')||document.querySelector('#view .hia:hover .mql'))||LVG.size&&L.find(o=>lvgFra([...o.children])>=0)||L.length===1&&L[0];if(!o)return false;
@@ -12,7 +13,7 @@ function lvgHele(){
 }
 function lvgVelg(li,omraade){
   const x=lvgRad(li);if(!x)return;const R=[...li.parentNode.children],k=lstNk(x),i=R.indexOf(li),a=omraade?lvgFra(R):-1;
-  if(a>=0)for(const r of R.slice(Math.min(a,i),Math.max(a,i)+1)){const q=lvgRad(r);if(q)LVG.set(lstNk(q),q)}else{if(LVG.has(k)&&!omraade)LVG.delete(k);else LVG.set(k,x);lvgAnker={k,i}}
+  if(a>=0)for(const r of R.slice(Math.min(a,i),Math.max(a,i)+1)){const q=lvgRad(r);if(q)LVG.set(lstNk(q),q)}else{if(LVG.has(k)&&!omraade)LVG.delete(k);else LVG.set(k,x);lvgAnker={k,i,stund:lvgStund(li)}}
   if(!LVG.size)lvgAnker=null;lvgTegn();
 }
 // Etter hver tegning: radene som er valgt, og linjen nederst.

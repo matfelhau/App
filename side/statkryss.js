@@ -3,10 +3,13 @@
 // Samme regler som «While you play» på Music: en sang er hørt når minst MSFULL sekunder av den gikk mens spillet var i gang, og pausene i økta er ikke med.
 function kryMusikk(n){
   if(!store.lytt?.length||!store.sess.some(s=>s.n===n))return[];const X=maAktive(store.sess),P=X.length?msAlle():[],H=[],S=new Map,A=new Map,u=mandag(Date.now());
-  for(const x of P){let m=0;maKutt(x,X,(a,b,g)=>{if(g===n)m+=b-a});if(m<=0)continue;const full=m>=MSFULL;H.push([x.k,m/60,full?1:0]);if(!full)continue;const q=S.get(x.i);if(q)q[1]++;else S.set(x.i,[x,1]);if(x.ar){const a=A.get(x.ar)||{x,m:0};a.m+=m;A.set(x.ar,a)}}
-  const ant=H.map(h=>[h[0],h[2]]),sang=stsStoerst([...S.values()],q=>q[1]),art=stsStoerst([...A.values()],a=>a.m);if(!sang)return[];const x=sang[0],uke=H.some(h=>h[0]>=u);
+  for(const x of P){let m=0;maKutt(x,X,(a,b,g)=>{if(g===n)m+=b-a});if(m<=0)continue;const full=m>=MSFULL;H.push([x.k,m/60,full?1:0]);
+    if(x.ar){const a=A.get(x.ar)||{x,m:0};a.m+=m;A.set(x.ar,a)}
+    if(full){const q=S.get(x.i);if(q)q[1]++;else S.set(x.i,[x,1])}}
+  if(!H.length)return[];
+  const ant=H.map(h=>[h[0],h[2]]),sang=stsStoerst([...S.values()],q=>q[1]),art=stsStoerst([...A.values()],a=>a.m),x=sang?.[0],uke=H.some(h=>h[0]>=u);
   return[spTall('hoert','Songs heard','tall',ant,{teller:uke,sok:'music'}),spTall('musikk','With music on','tid',H,{teller:uke,sok:'listened time'}),
-    ...(sang[1]>1?[spRad('sangen','Song you play the most here','tall',x.t,H,{naar:{tekst:fl(sang[1],'play')},gaa:x.a?stmAdr(sangAdr(x.a,x.t)):undefined,sok:'favourite music'})]:[]),...(art?[spRad('artisten','Artist you play the most here','tall',art.x.a,H,{naar:{tekst:dur(art.m/60)},gaa:stmAdr(artAdr(art.x.a)),sok:'favourite music'})]:[])];
+    ...(sang?.[1]>1?[spRad('sangen','Song you play the most here','tall',x.t,H,{naar:{tekst:fl(sang[1],'play')},gaa:x.a?stmAdr(sangAdr(x.a,x.t)):undefined,sok:'favourite music'})]:[]),...(art?[spRad('artisten','Artist you play the most here','tall',art.x.a,H,{naar:{tekst:dur(art.m/60)},gaa:stmAdr(artAdr(art.x.a)),sok:'favourite music'})]:[])];
 }
 /* ---------- Når du setter deg ---------- */
 // Fra du begynte å bruke PC-en til det første spillet, samme kveld. Dager uten spill er ikke med, og natten til kl. 04 hører til dagen før, som i pcSpenn.

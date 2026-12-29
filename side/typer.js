@@ -1,6 +1,6 @@
 /* Games and programs i tre kolonner: spill, programmer og skjult, mest brukt øverst. Settes inn foran app.js av build.py. */
 function typene(){
-  const T={};for(const d of Object.values(store.days))for(const n in d.a)T[n]=(T[n]||0)+d.a[n];
+  const T={};for(const k of maalteDager())for(const n in store.days[k].a)T[n]=(T[n]||0)+store.days[k].a[n];
   const L=Object.keys(store.apps).sort((a,b)=>(T[b]||0)-(T[a]||0)||vis(a).localeCompare(vis(b),'en'));
   const kol=(t,i,h,f,tom)=>{const A=L.filter(n=>f(catOf(n))),g=h==='ga';return`<div class="${h} ${g?'gjemt':''}"><header><i>${ic(i)}</i><b>${t}</b><span class="m">${A.length}</span></header>${A.length?`<ul>${A.map(n=>`<li>${ico(n)}<div><b class="el">${esc(vis(n))}</b><span class="m el">${g?'Not counted':dur(T[n]||0)}</span></div>${typ(n)}</li>`).join('')}</ul>`:empty(tom)}</div>`};
   box('Games and programs',`<p class="m">Change the type to move a program. “${visT(HIDE)}” stops counting it.</p><div class="tre">${kol('Games','gamepad-2','gr',c=>c==='Spill','No games yet.')}${kol('Programs','monitor','bl',c=>c!=='Spill'&&c!==HIDE,'No programs yet.')}${kol('Hidden','lock','ga',c=>c===HIDE,'Nothing is hidden.')}</div>`);

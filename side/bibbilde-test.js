@@ -3,6 +3,10 @@ const fs=require('fs'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),AsyncF=Obj
 const panel=les('bibpanel-test.js'),kode=require('./testhjelp.js').start()+'\n'+mal(require('./testhjelp.js').hode())+'\n'+mal(panel.slice(panel.indexOf('const DAG='),panel.indexOf('\n// Panelet')))+`
 const meny=async(p,n)=>{await p.locator('.bib [data-spill="m:'+n+'"]').first().click({button:'right'});await p.vent()},valg=async(p,t)=>{await p.locator('#smeny button:has-text("'+t+'"),#sunder button:has-text("'+t+'")').last().click();await p.vent()},rad=(p,n)=>p.textContent('.bli [data-spill="m:'+n+'"]');
 // Bildet og fargen
+{const p=await bib({ko:['Stardew Valley']});await meny(p,'Hades II');await valg(p,'finished');await p.check('#ffp');await p.trykk('#ff .bk');
+ await p.evaluate(()=>dispatchEvent(new Event('focus')));await p.trykk('#undo');await p.vent();
+ await p.clock.runFor(3000);await p.evaluate(()=>dispatchEvent(new Event('focus')));await p.vent();
+ ok('etter Angre kommer ikke forslaget ved neste vindusbytte',!(await p.data()).fullfort.length&&!await p.locator('#dlg').isVisible());await p.close()}
 {const F2={};N.slice(0,4).forEach(([n,id],i)=>{F2['steambilde:'+id+'/scene']=svg(1280,420,['#5b3a86','#1f6f78','#7a4c2c','#334155'][i],n+' scene')});const p=await bib({},F2);await meny(p,'Valheim');await valg(p,'Picture and colour');let t=await p.textContent('#dlg');
  ok('bildene som finnes, vises, og bare de',await p.locator('#bvb [data-bvt] img').count()===3&&/Scene/.test(t)&&/Cover/.test(t)&&!/Banner/.test(t),t);await ta(p,'b1');
  await p.trykk('#bvb button:has-text("Scene")');await p.vent();let d=await dt(p);ok('scenen er valgt',d.bildetype.valheim==='scene');

@@ -3,14 +3,14 @@ const RANG=[['Obsidian',1000,'#1b1b22',['#5a5a68','#17171d','#4b4b5a','#0b0b10']
 const TOM=['In progress',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],rang=m=>RANG.find(r=>Math.round(m)>=r[1]*60)||TOM,over=m=>RANG.findLast(r=>Math.round(m)<r[1]*60);
 const samling=(y='')=>{if(!bibBuf)return samlingLag(y);const T=bibBuf.K||=new Map;if(!T.has(y))T.set(y,samlingLag(y));return T.get(y).map(x=>({...x}))};
 // Datoene i rekkefølge, sortert én gang per tegning. Med y bare de som begynner på y.
-const datoRekke=(y='')=>{const F=()=>Object.keys(store.days).sort(),D=bibBuf?bibBuf.KN||=F():F();if(!y)return D;const plass=v=>{let a=0,b=D.length;while(a<b){const m=a+b>>1;if(D[m]<v)a=m+1;else b=m}return a};return D.slice(plass(y),plass(y+'\uffff'))};
+const datoRekke=(y='')=>{const F=()=>maalteDager().slice().sort(),D=bibBuf?bibBuf.KN||=F():F();if(!y)return D;const plass=v=>{let a=0,b=D.length;while(a<b){const m=a+b>>1;if(D[m]<v)a=m+1;else b=m}return a};return D.slice(plass(y),plass(y+'\uffff'))};
 function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
   // Typen slås opp én gang per navn, og bare dagene i perioden leses.
   const T={},C=new Map,nytt=n=>({n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0}),spill=n=>{let c=C.get(n);if(c===undefined)C.set(n,c=catOf(n)==='Spill');return c};
   for(const k of datoRekke(y)){const a=store.days[k].a;let d;for(const n in a){const m=a[n];if(!(m>0)||!spill(n))continue;const x=T[n]||=nytt(n);x.m+=m;if(m>=1){d??=until(k);x.dg++;x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}}
   if(!y)for(const n in store.foer||{})if(spill(n))(T[n]||=nytt(n)).m+=store.foer[n] // timer fra før MAYA har ingen dato, og teller bare her
   const[Å,M]=y.split('-'),fra=y?+new Date(+Å,M?M-1:0,1):0,til=y?+new Date(M?+Å:+Å+1,M?+M:0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
-  for(const s of store.sess)if(s.e>=fra&&s.s<=til&&has(T,s.n)){const x=T[s.n],m=del(s);x.long=Math.max(x.long,m);if(m>=1){x.ok++;x.os+=m}}
+  for(const s of maalteOkter())if(s.e>=fra&&s.s<=til&&has(T,s.n)){const x=T[s.n],m=del(s);x.long=Math.max(x.long,m);if(m>=1){x.ok++;x.os+=m}}
   if(!y)for(const n in T)T[n].st=mestret(n);
   return Object.values(T).sort((a,b)=>b.m-a.m);
 }
@@ -50,7 +50,7 @@ function kortTekst(e,x){const r=(x.ramme||rang(x.m))[0];e.setAttribute('role','i
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
 const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,[i]=motiv(x.n),s=[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),skjultSpill(x.n),x.nr||'',skrift,x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join();const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp()))KORT.set(id,{s,e:kortLag(x,stor?966:480,fx)});return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
-const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();pqSynlig();yTegn();kortInn(document);kxSnart()};
+const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settOnsker();settEvents();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();pqSynlig();yTegn();kortInn(document);kxSnart()};
 // Et lite kort tegnes først når det er på vei inn i bildet, og slippes når det er langt unna. Et ferdig kort er over 1 MB, så med noen hundre spill ble det mye minne.
 const KORTNAER=1500;let kortSer=null,kortRot;
 // Klassen kx settes før kortet er på siden. Stilen til hele siden regnes på nytt når den endres, så det må ikke skje mens du ruller.

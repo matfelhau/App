@@ -15,7 +15,7 @@ function pkDag(k){
 // En blokk er {n, a, b, s, e, L: byttene i rekkefølge, M: Map(program → minutter)}. Summene og det som er lagret, røres ikke.
 const PKBLOKK=1200,PKPAUSE=900,PKOKT=600,pkMest=M=>rank(M)[0][0],pkSum=L=>{const M=new Map;for(const x of L)M.set(x.n,(M.get(x.n)||0)+(x.b-x.a)*(x.vekt??1)/60);return M},pkHusk=new Map;
 function pkBlokker(k){
-  const d=store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+[...pkC].sort()+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+':'+d.a[n]+':'+(F[n]?.length||0)+':'+F[n]?.at(-1)).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
+  const d=k<=key(Date.now())&&store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+[...pkC].sort()+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+':'+d.a[n]+':'+(F[n]?.length||0)+':'+F[n]?.at(-1)).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
   const g=pkDag(k).g,B=g?pkGrove(d,N):pkFine(k,F,N),R={B,g};if(pkHusk.size>60)pkHusk.clear();pkHusk.set(k,{id,R});return R;
 }
 // Vet vi bare minuttene per time, blir alt i timen utenom spill én blokk.
@@ -63,7 +63,7 @@ function pkHel(k,b){
   const S={fra:k,a:b.a,til:k,b:b.b,s:b.s,e:b.e};if(b.g)return S;if(b.a<PKHULL){const q=pkBlokker(pluss(k,-1)).B.findLast(x=>x.n===b.n&&!x.g&&x.b>86400-PKHULL);if(q){S.fra=pluss(k,-1);S.a=q.a;S.s=q.s}}
   if(b.b>86400-PKHULL){const q=pkBlokker(pluss(k,1)).B.find(x=>x.n===b.n&&!x.g&&x.a<PKHULL);if(q){S.til=pluss(k,1);S.b=q.b;S.e=q.e}}return S;
 }
-function pkOkt(k,b){if(b.g||catOf(b.n)!=='Spill')return null;const{s:a,e}=pkHel(k,b);return store.sess.filter(x=>x.n===b.n&&x.s<e&&x.e>a).sort((x,y)=>Math.min(y.e,e)-Math.max(y.s,a)-Math.min(x.e,e)+Math.max(x.s,a))[0]||null}
+function pkOkt(k,b){if(b.g||catOf(b.n)!=='Spill')return null;const{s:a,e}=pkHel(k,b),nå=Date.now();return store.sess.filter(x=>x.s<=nå&&x.n===b.n&&x.s<e&&x.e>a).sort((x,y)=>Math.min(y.e,e)-Math.max(y.s,a)-Math.min(x.e,e)+Math.max(x.s,a))[0]||null}
 // Alle byttene i blokka, på sekundet. For dagene med bare timer: hvor mye hvert program tok.
 const pkBytter=b=>`<ol class="pkby" tabindex="0" aria-label="What you switched between">${b.g||b.anslag?rank(b.M).map(([n,m])=>`<li><time></time>${ico(n)}<span class="el">${esc(vis(n))}</span><em>${dur(m)}</em></li>`).join(''):b.L.map(x=>`<li><time>${pkT(x.s)}</time>${ico(x.n)}<span class="el">${esc(vis(x.n))}</span><em>${pkLengde((x.e-x.s)/1e3)}</em></li>`).join('')}</ol>`;
 function pkBoks(k,b,B,kol,topp,ant){
