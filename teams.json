@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T14:13:14Z",
+ "updated": "2026-12-29T14:13:20Z",
  "teams": [
   {
    "id": "development",
@@ -542,9 +542,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "AI chat queue, short titles and the Torn travel timer are with Test",
-   "updated": "2026-12-29T13:10:16Z",
+   "doing": "Unsent text on the AI page now survives a restart, waiting for Test",
+   "updated": "2026-12-29T14:13:14Z",
    "log": [
+    [
+     "waiting",
+     "AI chat queue, short titles and the Torn travel timer are with Test",
+     "2026-12-29T13:10:16Z"
+    ],
     [
      "working",
      "Fixing old sessions on the AI board, panels, queued messages and the Torn travel timer",
@@ -589,11 +594,6 @@
      "waiting",
      "AI sessions tidied up, ready for testing",
      "2026-12-28T23:20:20Z"
-    ],
-    [
-     "working",
-     "Tidying up AI sessions, with a way to pause them",
-     "2026-12-28T22:51:22Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
