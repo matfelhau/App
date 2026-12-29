@@ -11,6 +11,8 @@ const UNDER={
   'pc-tid':{gjor:'pcfane',over:'pcover',L:()=>Object.entries(PCFANER),naa:()=>pcProg()?null:pcFane},
   musikk:{gjor:'msfane',over:'muover',L:()=>msSider().map(k=>[k,MUFANER[k]]),naa:()=>lstHer()?'mulister':msArtist()?muSti(location.hash).findLast(x=>x[2])?.[2]||null:muFane},
   ai:{gjor:'aifane',L:()=>Object.entries(AIFANER).map(([k,[t]])=>[k,t]),forst:()=>'ainaa',naa:()=>{const id=aiHer();return!id?aiFane:menyForm()==='liste'&&tkOkter().some(g=>g[1].some(([r])=>r.id===id))?null:'ainaa'}},
+  to:{gjor:'cmvis',L:()=>CMSIDER,forst:()=>'spill',naa:()=>cmVis},
+  prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'mnd',naa:()=>pqVis},
   stats:{gjor:'alsfane',navn:'Stats',over:'',L:()=>[['','All'],...alsSider().map(k=>[k,ALSNAVN[k]])],naa:()=>alsHer().o}
 };
 // Spillet ditt står under listen, og da er det den linjen som er merket.
@@ -19,7 +21,7 @@ const undListe=p=>{const U=UNDER[p];return U?U.L().filter(x=>U.over===undefined|
 // Undersiden du er på, blant dem som har en linje i menyen. null betyr siden selv.
 function undNaa(p){const U=UNDER[p];if(!U||tkHer()!==p)return null;const k=U.naa();return k===null||!undListe(p).some(x=>x[0]===k)?null:k}
 // Undersidene i søket. De på Games, Cards og Arcade står i SOKSIDER fra før, med egne ikoner.
-const undSok=()=>['okter','pc-tid','musikk','ai','stats'].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||'';return undListe(p).map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
+const undSok=()=>['okter','pc-tid','musikk','ai','stats','to',...(pqKan()?['prest']:[])].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||TKEKSTRA.find(x=>x[0]===p)?.[1]||'';return undListe(p).filter(x=>p!=='to'||x[0]!=='spill').map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
 /* ---------- Hva som er foldet ut ---------- */
 // Huskes til neste gang MAYA starter. Siden du starter på, er alltid åpen.
 let undApne=null,undSist='',undVent=0,undHold=false;try{const L=JSON.parse(localStorage.getItem('altmulig-undermeny'));if(Array.isArray(L))undApne=new Set(L.filter(k=>k in UNDER))}catch{}
@@ -32,7 +34,7 @@ function undGli(){const n=$('nav');n.dataset.gli='';clearTimeout(undVent);undVen
 let undSted='';
 // Ruller bare når du har kommet til en ny linje, så menyen aldri flytter seg mens du leser i den.
 function undSyn(){
-  if('gli'in $('nav').dataset)return;const s=$('srull'),a=s.querySelector('[aria-current=page]'),n=a?a.dataset.nk||'':'';if(n===undSted)return;undSted=n;if(!a||!s.clientHeight||s.scrollHeight<=s.clientHeight)return;
+  if(glTegner||'gli'in $('nav').dataset)return;const s=$('srull'),a=s.querySelector('[aria-current=page]'),n=a?a.dataset.nk||'':'';if(n===undSted)return;undSted=n;if(!a||!s.clientHeight||s.scrollHeight<=s.clientHeight)return;
   const r=a.getBoundingClientRect(),o=s.getBoundingClientRect();if(r.top<o.top+8)s.scrollTop+=r.top-o.top-8;else if(r.bottom>o.bottom-8)s.scrollTop+=r.bottom-o.bottom+8;
 }
 /* ---------- Linjene ---------- */

@@ -8,7 +8,7 @@ function oppdateringer(d){
  const motor=core.slice(core.indexOf('let motorBytter='),core.indexOf('const motor=win32'));
  return new Function('d',`
    let spiller=false,spillApent=false,neste=0,next=1,avbrutt=false;
-   const p='spiller:',jobber=null,opptak=null,aichat=null,quitting=false,state={},asked=0,win={isVisible:()=>false},
+   const p='spiller:',jobber=null,opptak=null,aichat=null,utkast=null,quitting=false,state={},asked=0,win={isVisible:()=>false},
      apply=()=>neste++,motor={avbryt(){avbrutt=true}},tastReg=()=>{},musSlutt=()=>{},varselBort=()=>{};
    ${kode}
    ${motor}

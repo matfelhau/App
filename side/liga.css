@@ -25,3 +25,5 @@
 @media(max-width:700px){.lgta.lgta .n{gap:8px}.lgta .lpl:empty{display:none}}
 /* Krysset kommer der nummeret står, så det aldri dekker eller tar plass fra navnet. */
 .lgta.lgta .n{position:relative}.lgta .lgut{position:absolute;left:-8px;margin:0;width:24px;height:24px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+/* Vinduet til Best of seven: pilen ytterst til høyre, og feltet vokser når navnet går over to linjer. */
+.syvf select{height:auto;min-height:34px;padding-block:6px}.syvf select>button{text-align:left}.syvf selectedcontent{white-space:normal;overflow-wrap:anywhere;line-height:20px}

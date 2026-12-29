@@ -1,7 +1,7 @@
 // Et synlig oppslag kan gå forbi et stille oppslag. Bare det nyeste får tegne siden.
 const a=require('node:assert/strict'),s=require('node:fs').readFileSync(__dirname+'/aisiden.js','utf8');
 const lag=new Function('desk','setTimeout',`
-  let aiHenter=false,aiFeil=false,AINAA=null,aiSpurt=0;
+  let aiHenter=false,aiSlaatt='',aiFeil=false,AINAA=null,aiSpurt=0;
   const demo=false,own=true,page='ai',aiFane='ainaa',playing=()=>false,document={},aiHer=()=>'',soft=()=>{};
   ${s.slice(s.indexOf('const AIVENT='),s.indexOf('setInterval(aiHent'))}
   return {aiHent,les:()=>[AINAA?.L[0]?.status,aiFeil,!!aiHenter]}
