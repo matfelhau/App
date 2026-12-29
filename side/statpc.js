@@ -61,7 +61,7 @@ function spProgrammer(B){
     if(!d.o)continue;let s=0;const M=mndO.get(spMnd(k))||mndO.set(spMnd(k),new Map).get(spMnd(k));for(const n in d.o)if(ok(n)){const v=add(Object.values(d.o[n]));s+=v;if(skj(n))continue;P.set(n,(P.get(n)||0)+v);M.set(n,(M.get(n)||0)+v);if(k>=man)pU.set(n,(pU.get(n)||0)+v)}O.push([k,s])}
   const flest=rank(P)[0],flestU=rank(pU)[0],ulike=()=>spMaaneder(BR,L=>{const S=new Set;for(const[k]of L){const a=store.days[k].a;for(const n in a)if(a[n]>=1&&ok(n))S.add(n)}return S.size});
   return{id:'programs',navn:'Programs',rader:[spRad('ulike','Programs used','tall',sett.size||null,BR,{uke:uke.size,mnd:ulike,sok:'apps different'}),spTall('nye','New programs','tall',NY.slice(1),{siden:BR[0]?.[0],sok:'apps first'}),spTall('aapnet','Programs opened','tall',O,{sok:'times opened apps'}),
-    ...spInstallert(),spRad('oftest','Most opened program','tall',flest?.[1]>0?vis(flest[0]):null,O,{uke:flestU?.[1]>0?vis(flestU[0]):undefined,mnd:()=>spMaaneder(O,L=>{const q=rank(mndO.get(spMnd(L[0][0])))[0];return q?[q[1],{n:q[0]}]:null}),sok:'times opened apps'})]};
+    ...kryLengst(B),...spInstallert(),spRad('oftest','Most opened program','tall',flest?.[1]>0?vis(flest[0]):null,O,{uke:flestU?.[1]>0?vis(flestU[0]):undefined,mnd:()=>spMaaneder(O,L=>{const q=rank(mndO.get(spMnd(L[0][0])))[0];return q?[q[1],{n:q[0]}]:null}),sok:'times opened apps'})]};
 }
 /* ---------- Windows, nettet, mikrofonen og kameraet ---------- */
 // Dagene Windows fortalte om seg selv (days[dato].px). En slik dag uten omstart eller nedlasting er målt til 0. Programbyttene (px.b) sees hvert femte sekund, blir for få og er ikke med.
@@ -153,7 +153,7 @@ function spBruk(){
 // Feiler én gruppe på grunn av et rart tall i filen, vises de andre.
 const spHver=(...F)=>F.map(f=>{try{const g=f();g.rader=g.rader.filter(r=>r.v!==null&&!(typeof r.v==='number'&&!Number.isFinite(r.v)));return g}catch(e){console.warn(e);return null}}).filter(g=>g?.rader.length);
 STATOMR.pc={
-  regn(){const B=spDager();return B.some(x=>x.m>=1)?spHver(()=>spTid(B),()=>spVaner(B),spPauser,()=>spProgrammer(B),()=>spTrykk(B),()=>spWindows(B),()=>spNett(B),()=>spMus(B),()=>spLytter(B,'mic','microphone','Microphone'),()=>spLytter(B,'cam','camera','Camera'),spLager,spBilder):[]},
+  regn(){const B=spDager();return B.some(x=>x.m>=1)?spHver(()=>spTid(B),()=>spVaner(B),()=>kryStart(B),spPauser,()=>spProgrammer(B),()=>spTrykk(B),()=>spWindows(B),()=>spNett(B),()=>spMus(B),()=>spLytter(B,'mic','microphone','Microphone'),()=>spLytter(B,'cam','camera','Camera'),spLager,spBilder):[]},
   forside(){const B=spDager().filter(x=>x.m>=1),m=add(B.map(x=>x.m)),T=Array(24).fill(0);for(const{k}of B)hver(-until(k)).forEach((v,i)=>T[i]+=v);const t=Math.max(...T);return m<60||t<1?null:{v:m,f:'tid',under:`Busiest at ${p2(T.indexOf(t))}:00`,timer:T}},
 };
 STATOMR.maya={
