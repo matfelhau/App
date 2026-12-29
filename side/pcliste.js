@@ -11,9 +11,9 @@ const pcKolSett=L=>{pcKol=L;if(!['navn','tid','type',...L].includes(pcSort.k))pc
 /* ---------- Tallene ---------- */
 // Alt en rad kan vise, regnet én gang per tegning. Åpnet og «var åpent» finnes bare fra dagen MAYA begynte å telle dem.
 function pcTall(){
-  const e=pB(),a=e+len()-1,sk=skift(),K=new Set([...pcKol,pcSort.k]),A=group(a,e,'','a'),W=sk?group(a+sk,e+sk,'','a'):new Map,tot=add([...A.values()]),T=new Map([...A].map(([n,m])=>[n,{n,m,w:W.get(n)||0,d:0,o:0,t:{},v:0,alt:0,sist:''}])),f=dayAt(a),t=dayAt(e),fra=key(f),til=key(t);let harO=false;
+  const e=pB(),a=e+len()-1,sk=skift(),K=new Set([...pcKol,pcSort.k]),A=group(a,e,'','a'),W=sk?group(a+sk,e+sk,'','a'):new Map,tot=add([...A.values()]),T=new Map([...A].map(([n,m])=>[n,{n,m,w:W.get(n)||0,d:0,o:0,t:{},v:0,alt:0,sist:''}])),f=dayAt(a),t=dayAt(e),fra=key(f),til=key(t),idag=key(Date.now());let harO=false;
   if(K.has('gang')){const G=pvGanger();for(const[n,x]of T)if(G[n])[x.g,x.gm]=G[n]}
-  if(['brukt','andel','apnet','sist','alt'].some(k=>K.has(k)))for(const k in store.days){const d=store.days[k],inn=k>=fra&&k<=til;for(const n in d.a){const x=T.get(n);if(!x||!(d.a[n]>=1))continue;x.alt+=d.a[n];if(k>x.sist)x.sist=k;if(inn)x.d++}
+  if(['brukt','andel','apnet','sist','alt'].some(k=>K.has(k)))for(const k in store.days){if(k>idag)continue;const d=store.days[k],inn=k>=fra&&k<=til;for(const n in d.a){const x=T.get(n);if(!x||!(d.a[n]>=1))continue;x.alt+=d.a[n];if(k>x.sist)x.sist=k;if(inn)x.d++}
     if(!inn)continue;if(d.o)harO=true;for(const n in d.o||{}){const x=T.get(n);if(x)for(const h in d.o[n]){x.o+=d.o[n][h];if(h!=='s')x.t[h]=(x.t[h]||0)+d.o[n][h]}}for(const n in d.v||{}){const x=T.get(n);if(x)x.v+=d.v[n]}}
   const plass=M=>new Map(rank(M).map(([n],i)=>[n,i]));return{T,tot,sk,harO,NA:plass(A),FØ:plass(W),e,a,gtopp:Math.max(1,...[...T.values()].map(x=>x.g?x.gm/x.g:0)),topp:Math.max(1,...[...T.values()].map(x=>Math.max(x.m,x.v)))};
 }
@@ -48,7 +48,7 @@ const PCTYPER={Lage:/^(obsidian|notion|krita|inkscape|aseprite|clipstudiopaint|p
 const pcForslag=n=>{const a=store.apps[n];if(!a||a.u||a.c!=='Annet')return'';const f=String(a.p||n).split('\\').pop().replace(/\.exe$/i,'').toLowerCase();return Object.keys(PCTYPER).find(c=>PCTYPER[c].test(f))||''};
 // Bare programmer du brukte første gang de siste to ukene.
 function pcNye(){
-  const N=Object.keys(store.apps).map(n=>({n,c:pcForslag(n)})).filter(x=>x.c);if(!N.length)return[];const g=key(dayAt(13)),G=new Set,I=new Set;for(const k in store.days)for(const x of N)if(store.days[k].a[x.n]>=1)(k<g?G:I).add(x.n);return N.filter(x=>I.has(x.n)&&!G.has(x.n));
+  const N=Object.keys(store.apps).map(n=>({n,c:pcForslag(n)})).filter(x=>x.c);if(!N.length)return[];const g=key(dayAt(13)),idag=key(Date.now()),G=new Set,I=new Set;for(const k in store.days)if(k<=idag)for(const x of N)if(store.days[k].a[x.n]>=1)(k<g?G:I).add(x.n);return N.filter(x=>I.has(x.n)&&!G.has(x.n));
 }
 let pcNyLukket=false;
 function pcNyLinje(){

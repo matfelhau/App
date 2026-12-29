@@ -27,7 +27,7 @@ function utfSlett(s,alle){
   // Poengene for ukene som er ferdige, står. Var spillet kaptein, er plassen tom, så ingen andre får doblet.
   if(f&&typeof f==='object'){f.lag=uten(f.lag);if(f.lag.length<FEM-1)f.lag=[];f.neste=uten(f.neste);for(const h of L(f.hist))if(Array.isArray(h?.L))h.L=h.L.flatMap((n,i)=>bort(n)?i?[]:['']:[n])}
   // Dagens kamper og Best of seven gjelder to spill. Er det ene borte, er kampen borte.
-  for(const k in s.ligpar||{})if(Array.isArray(s.ligpar[k]))s.ligpar[k]=s.ligpar[k].filter(p=>!L(p).some(bort));syvSlett(s,{has:bort});
+  for(const k in s.ligpar||{})if(Array.isArray(s.ligpar[k]))s.ligpar[k]=s.ligpar[k].filter(p=>!L(p).some(bort));syvSlett(s,{has:bort});drnSlett(s,{has:bort});
   for(const x of L(s.fullfort))if(bort(x?.n))x.m=null;
 }
 /* ---------- Fanene ---------- */

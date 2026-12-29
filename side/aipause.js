@@ -36,7 +36,7 @@ const aiPauseAv=id=>{if(venterPåFil())return;aiMerkId('aipause',id,0);draw()};
 const aiPauseKnapp=(r,k)=>aiKanPause(r,k)?`<button class="bt ikon aimr" data-do="aipause" data-id="${r.id}" aria-label="Pause this session" title="Pause">${ic('pause')}</button>`:'';
 const aiPauseValg=id=>{const r=AINAA?.L.find(r=>r.id===id),k=r&&aiKol(r);return!r?[]:k==='lagt'?[['rotate-ccw','Remove the pause',()=>aiPauseAv(id)]]:aiKanPause(r,k)?[['pause','Pause',()=>aiPause(id)]]:[]};
 // Varselet om at en økt har stoppet, gjelder ikke det som er på pause, eller det en fast jobb gjør.
-const aiStille=(id,t)=>{const r=AINAA?.L.find(r=>r.id===id);return t<=(store.aipause?.[id]||0)+6e4||!!r?.selv&&r.e>=t-6e4};
+const aiStille=(id,t)=>{const r=AINAA?.L.find(r=>r.id===id);return t<=(store.aipause?.[id]||0)+6e4||!!r?.pro||!!r?.selv&&r.e>=t-6e4};
 // Hva en økt er, sagt på ett sted: navnet, tegnet på merket og prikken i menyen. Blå jobber, oransje står fast til du svarer, og resten har ingen prikk. Et svar du ikke har lest, har mørk tittel, som ulest post.
 const AIMERKE={vent:['Needs you','hand','tkpv'],jobb:['Working','','tkpj'],tur:['Your turn','message-circle','tkpu'],stopp:['No answer','circle-x',''],selv:['Checks by itself','clock',''],lest:['Done','check',''],lagt:['Paused','pause',''],ok:['Done','check','']};
 // Venter økta på deg? Tallet i menyen, For you, Next og prosjektene spør her, så de alltid er like mange som de oransje prikkene.

@@ -1,0 +1,119 @@
+/* Siden Events under Play: tidslinje for gacha-spillene, med bannere, nye versjoner og hendelser (Mathias 29.12.2026, nye-sider-1 A). Settes inn foran start.js av build.py. */
+// store.evdato={t: {gi: sist hentet}, l: [{i: id, k: kilden, y: 'b' banner, 'e' hendelse eller 'v' versjon, n: navnet, a, b: fra og til, b er '' når slutten ikke er kjent, u: nyheten det står i}], f: {id: 'a' eller 'b'}, det du vil ha beskjed om dagen før}.
+// Datoene leses bare fra spillets egne nyheter, og bare når de står der. Et klokkeslett er '2027-01-12T14:59' og så '8' for UTC+8 eller 's' for tiden på serveren din. Ingenting gjettes.
+const EVLK={'Genshin Impact':'gi','Honkai: Star Rail':'sr','Zenless Zone Zero':'zz','Neverness to Everness':'nte'},EVLNYTT={gi:'https://genshin.hoyoverse.com/en/news/detail/',sr:'https://hsr.hoyoverse.com/en-us/news/',zz:'https://zenless.hoyoverse.com/en-us/news/',nte:'https://store.steampowered.com/news/app/4508340/view/'};
+const EVLDAG=30,EVLFOR=10,EVLTID=/^20\d\d-\d\d-\d\dT\d\d:\d\d[8s]$/,EVLHENT=12*36e5;let evlRull=null,evlValgt='',evlAlt=new Set,evlGang=false,evlProvd={},evlDrar=null,evlDro=false;
+const evlKilde=n=>EVLK[gachaInfo(n)?.[0]]||'',evlL=()=>store.evdato?.l||[];
+function renskEvdato(s){
+  if(s.evdato===undefined)return;const o=erObj(s.evdato)?s.evdato:{},I=new Set,K=Object.values(EVLK),L=(Array.isArray(o.l)?o.l:[]).filter(x=>erObj(x)&&typeof x.i==='string'&&K.includes(x.k)&&['b','e','v'].includes(x.y)&&pzTekst(x.n,160)&&EVLTID.test(x.a)&&(x.b===''||EVLTID.test(x.b))&&/^\d{1,20}$/.test(x.u)&&!I.has(x.i)&&I.add(x.i)).map(({i,k,y,n,a,b,u})=>({i,k,y,n,a,b,u}));
+  const t=Object.fromEntries(Object.entries(erObj(o.t)?o.t:{}).filter(([k,v])=>K.includes(k)&&Number.isFinite(v)&&v>0)),f=Object.fromEntries(Object.entries(erObj(o.f)?o.f:{}).filter(([,v])=>v==='a'||v==='b'));
+  if(L.length||Object.keys(t).length||Object.keys(f).length)s.evdato={t,l:L,f};else delete s.evdato;
+}
+/* ---------- Nyhetene ---------- */
+const EVLMND='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),evlUtc=t=>Date.parse(t.slice(0,16)+'Z');
+// «Dec 23» uten år hører til det året som er nærmest dagen nyheten kom. Alt blir til 2026/12/23 06:00.
+const evlDatoer=(x,ute)=>x.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:, (20\d\d))?(?:,? (?:from )?(\d\d:\d\d))?/g,(_,m,d,å,k)=>{
+  const M=EVLMND.indexOf(m),Å=å?+å:[-1,0,1].map(j=>new Date(ute).getUTCFullYear()+j).sort((a,b)=>Math.abs(Date.UTC(a,M,+d)-ute)-Math.abs(Date.UTC(b,M,+d)-ute))[0];return`${Å}/${p2(M+1)}/${p2(+d)}${k?' '+k:''}`});
+const EVLD=/(20\d\d)[/-](\d\d?)[/-](\d\d?)(?:\s+(\d\d):(\d\d))?/;
+function evlEn(t,sone,slutt){const m=EVLD.exec(t);if(!m)return'';const s=/UTC ?\+ ?8/.test(t)?'8':/server time/i.test(t)?'s':sone,r=`${m[1]}-${p2(+m[2])}-${p2(+m[3])}T${m[4]?m[4]+':'+m[5]:slutt?'23:59':'00:00'}`;return Number.isFinite(evlUtc(r))&&pzErDag(r.slice(0,10))?r+s:''}
+// «After the Version 7.3 update—2027/01/05 17:59» eller «2026/12/23 10:00 (server time) – 2027/01/12 03:59 (server time)».
+function evlFraTil(linje,V){
+  const D=/^(.*?)\s*[–—]\s*(.*)$/.exec(linje)||/^(.*?\d)\s*-\s*(20\d\d[/-].*)$/.exec(linje);if(!D)return null;const b=evlEn(D[2],'s',true);if(!b)return null;
+  const v=/after (?:the )?(?:Version (\d+\.\d) )?update/i.exec(D[1]);let a=evlEn(D[1],b.at(-1));if(v){const dag=a.slice(0,10);a=v[1]?V[v[1]]||'':a&&(Object.values(V).find(x=>x.slice(0,10)===dag)||dag+'T06:00'+b.at(-1))}
+  return a&&evlUtc(b)>evlUtc(a)&&evlUtc(b)-evlUtc(a)<130*864e5?{a,b}:null;
+}
+const evlOg=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L.at(-1),evlRent=t=>t.replace(/\s+/g,' ').trim().replace(/^[“"](.*)[”"]$/,'$1');
+// Alle hendelsene i nyhetene til et spill. V er når hver versjon begynte, og VS når den er over.
+function evlLes(k,N){
+  const V={},VS={},U=[],inn=(y,n,p,u)=>{n=evlRent(n).slice(0,160);if(!n||!p)return;const i=`${k}:${y}:${likt(n)}:${p.a.slice(0,10)}`;if(!U.some(x=>x.i===i))U.push({i,k,y,n,a:p.a,b:p.b,u})};
+  const A=N.map(x=>({u:x.i,T:evlDatoer(x.n,x.t),L:evlDatoer(x.x,x.t).split('\n').map(l=>l.trim()).filter(Boolean),v:/(?:Version |\bV)(\d+\.\d)\b/.exec(x.n)?.[1]})),kilde={};
+  for(const x of A)if(x.v)for(const[i,l]of x.L.entries()){
+    if(!V[x.v]&&/^(?:Begins at|.*Update maintenance begins|.*begin update maintenance on|.*undergo maintenance on|\[(?:Version )?Update (?:Start )?Time\])/i.test(l)){const t=evlEn(l,'8')||l[0]==='['&&evlEn(x.L[i+1]||'','8');if(t){V[x.v]=t;kilde[x.v]=x.u}}
+    const s=/^(?:※ )?.*?Version (\d+\.\d) will run (?:for \d+ days, ending on|from .*? until) (20.*)$/.exec(l),t=s&&evlEn(s[2],'8');if(t){VS[s[1]]=t;kilde['s'+s[1]]=x.u}
+  }
+  const bann=(M,u)=>{for(const[p,L]of M){const[a,b]=p.split('|');inn('b',evlOg([...new Set(L)]),{a,b},u)}},til=(M,p,n)=>{if(p&&n){const k=p.a+'|'+p.b;M.set(k,[...(M.get(k)||[]),evlRent(n)])}};
+  for(const{T,L,u}of A){
+    const M=new Map,neste=(i,f,n=3)=>L.slice(i,i+n).map(f).find(Boolean);
+    if(k==='gi'&&/Event Wishes Notice/i.test(T))L.forEach((l,i)=>{const m=/^Event Wish .*?Boosted Drop Rate for (.+)!$/i.exec(l);if(m&&!/Epitome/.test(l)){const p=L.slice(i+1,i+6).map(q=>evlFraTil(q,V)).find(Boolean);for(const n of m[1].matchAll(/["”]\s*([^"“”(]+?)\s*\(/g))til(M,p,n[1])}});
+    if(k==='zz'&&/Limited-Time Channels/i.test(T)){let p=null;for(const l of L){p=/period is as follows/i.test(l)?evlFraTil(l.replace(/^.*?as follows:?\s*/i,'').replace(/(\((?:server time|UTC\+8)\)).*$/i,'$1'),V)||p:p;for(const n of l.matchAll(/reception rate for the limited S-Rank Agents? ([^(]+?) \(/g))til(M,p,n[1])}}
+    if(k==='nte')L.forEach((l,i)=>{const m=/Limited S-Class Character(?: Rerun)?s?: (.+)$/i.exec(l);if(m)til(M,neste(i+1,q=>evlFraTil(q.replace(/^\w+:\s*/,''),V),2),m[1])});
+    bann(M,u);
+    if(k==='sr'&&/Update Details/i.test(T)){let h='';for(const[i,l]of L.entries()){
+      if(/^■/.test(l))h=l.replace(/^■\s*/,'');const m=/^Event Period:\s*(.+)$/i.exec(l);if(m)inn('e',h,evlFraTil(m[1],V),u);
+      const r=/^((?:Apocalyptic Shadow|Pure Fiction|Memory of Chaos)): /.exec(l);if(r&&L[i+1])inn('e',r[1],evlFraTil(L[i+1],V),u)}}
+    if(k==='zz'&&/Event Details$/i.test(T)){const i=L.findIndex(l=>/^Event Duration/i.test(l));if(i>=0)inn('e',T.replace(/\s*Event Details$/i,''),evlFraTil(L[i].replace(/^Event Duration:?\s*/i,'')||L[i+1]||'',V),u)}
+    if(k==='nte'&&/Limited-Time Event$/i.test(T)){const i=L.findIndex(l=>/Duration$/i.test(l));if(i>=0&&L[i+1])inn('e',T.replace(/\s*Limited-Time Event$/i,''),evlFraTil(L[i+1],V),u)}
+    if(k==='gi'&&!/Event Wishes/i.test(T)&&/event/i.test(T)){const i=L.findIndex(l=>/^〓Event Duration〓$/i.test(l)),m=/"([^"]+)"/.exec(T);if(i>=0&&m&&L[i+1])inn('e',m[1],evlFraTil(L[i+1],V),u)}
+  }
+  // Slutter en versjon, begynner den neste da. Den får navnet sitt først når spillet har skrevet det.
+  for(const v in V)inn('v','Version '+v,{a:V[v],b:VS[v]||''},kilde[v]);for(const v in VS)if(!Object.keys(V).some(w=>evlUtc(V[w])>=evlUtc(VS[v])-2*864e5))inn('v','Next version',{a:VS[v],b:''},kilde['s'+v]);
+  return U;
+}
+// To ganger i døgnet, aldri mens du spiller, og bare for spillene på siden Gacha. Det som ikke lenger står i nyhetene, blir stående til det er over.
+async function evlHent(){
+  const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>nå-(store.evdato?.t?.[k]||0)>=EVLHENT&&nå-(evlProvd[k]||0)>=18e5);if(!K.length)return;evlGang=true;
+  try{for(const k of K){
+    evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message))break;console.warn(e);continue}
+    if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length)continue;N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
+    const o=store.evdato||={t:{},l:[],f:{}},I=new Set(N.map(x=>x.i)),ny=evlLes(k,N),har=new Set(ny.map(x=>x.i));o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n==='Next version'&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-15*864e5);o.t[k]=nå;save();soft()}}
+  finally{evlGang=false}
+}
+/* ---------- Det som vises ---------- */
+const evlServer=n=>{const m=240-gqValg(n).nt;return m<-720?m+1440:m},evlMs=(t,n)=>t?evlUtc(t)-(t[16]==='8'?480:evlServer(n))*6e4:null,evlMidt=t=>+from(key(t));
+// Alt for ett spill, i millisekunder. Egne events har bare en siste dag, og vises fra i dag.
+function evlFor(n){
+  const nå=Date.now(),k=evlKilde(n),L=demo?EVLPROVE(n):evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),i0=evlMidt(nå);
+  return[...L.filter(x=>x.y==='v'?x.a>=i0:x.b>(x.y==='b'?i0-EVLFOR*864e5:nå)),...gqEvs(gqX(n)).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:i0,b:+from(e[2])+864e5-6e4,id:e[0]}))].map(x=>({...x,g:n}));
+}
+const evlAlle=()=>gqOrden().flatMap(evlFor),evlD=t=>fmt(t,{day:'numeric',month:'long'});
+const evlNaar=x=>!x.b||x.a>Date.now()&&x.y==='v'?`from ${evlD(x.a)}`:x.a>Date.now()?`${evlD(x.a)} to ${evlD(x.b)}`:x.b<Date.now()?`ended ${evlD(x.b)}`:`until ${evlD(x.b)}`;
+const evlOm=t=>{const d=until(key(t)),h=(t-Date.now())/36e5;return d<=0?h<1?'in less than an hour':`in ${fl(Math.round(h),'hour')}`:d===1?'tomorrow':`in ${d} days`};
+const evlIgjen=x=>x.a>Date.now()?`Starts ${evlOm(x.a)}`:x.b&&x.b<=Date.now()?'Over':x.b?`Ends ${evlOm(x.b)}`:'Out now';
+// Det som slutter innen tre dager først, så bannere, nye versjoner, dine egne og resten. Hver boks får den første linjen med plass.
+function evlLinjer(L){
+  const R={b:0,v:1,o:2,e:3},nå=Date.now(),haster=x=>x.b>nå&&until(key(x.b))<=3?0:1,dag=x=>x.b?until(key(x.b)):1e6,S=[...L].sort((p,q)=>(p.b&&p.b<nå)-(q.b&&q.b<nå)||haster(p)-haster(q)||(haster(p)?0:dag(p)-dag(q))||R[p.y]-R[q.y]||(p.b||1e15)-(q.b||1e15)),B=[];
+  for(const x of S){const a=evlX(x.a),b=Math.max(a+EVLDAG,evlX(x.b||x.a+14*864e5));let l=B.findIndex(r=>r.every(q=>q.v>=b||q.h<=a));if(l<0){l=B.length;B.push([])}B[l].push({x,v:a,h:b})}return B;
+}
+const evlX=t=>Math.max(0,((t-evlMidt(Date.now()))/864e5+EVLFOR)*EVLDAG);
+function evlRad(n){
+  const L=evlFor(n),B=evlLinjer(L),å=evlAlt.has(n),V=å||B.length<=3?B:B.slice(0,3),rest=add(B.slice(V.length).map(r=>r.length)),y=medNavn(n),en=V.length<2,q=`color-mix(in srgb,${spillTone(y)} 62%,#0b0d15)`;VIST.set(y.id,y);
+  return`<div class="evlr${L.length?'':' evltm'}" style="--q:${q};height:${en?126:44+V.length*38+14}px"><h3><span>${ico(n)}${esc(vis(n))}</span>${rest||å&&B.length>3?`<button class="bt liten" data-do="evlalt" data-id="${esc(n)}" aria-expanded="${å}">${å?'Show fewer':`${rest} more`}</button>`:''}</h3>${L.length?V.map((r,l)=>r.sort((a,b)=>a.v-b.v).map(({x,v,h})=>
+    `<button class="evlb${en?' evlst':''}${x.b&&x.b<Date.now()?' evlov':''}${x.b?'':' evlop'}" data-do="evlvelg" data-id="${esc(x.i)}" aria-pressed="${evlValgt===x.i}" style="left:${Math.round(v)+2}px;width:${Math.round(h-v)-4}px;top:${44+l*38}px" data-tip="${esc(x.n)}\t${evlNaar(x)}">${spillPynt(y)}<span><b>${esc(x.n)}</b><small>${evlNaar(x)}</small></span></button>`).join('')).join(''):`<p class="m">${evlKilde(n)?evlGang||!demo&&!store.evdato?.t?.[evlKilde(n)]?'Looking for dates…':'No dates right now':'This game has no dates MAYA can read'}</p>`}</div>`;
+}
+function evlDel(x){
+  if(!x)return'';const nå=Date.now(),t=x.a>nå?x.a:x.b,kan=t&&t-nå>864e5,på=!!store.evdato?.f?.[x.i],y=medNavn(x.g),kl=x.y==='o'?'':x.a>nå?`Starts ${gqNaar(x.a)}`:x.b>nå?`Ends ${gqNaar(x.b)}`:'';
+  return`<div class="evld"><span class="evlp">${spillPynt(y)}</span><div><h2>${esc(x.n)}</h2><p class="m">${esc(vis(x.g))}, ${evlNaar(x)}</p><p${kl?` tabindex="0" data-tip="${esc(kl)}"`:''}>${evlIgjen(x)}</p></div><div class="evlk">${kan?`<button class="bt evls${på?' paa':''}" data-do="evlsi" data-id="${esc(x.i)}" aria-pressed="${på}">${ic('bell')}Tell me the day before</button>`:''}${x.y==='o'?`<button class="bt" data-do="gqev" data-id="${x.id}|${esc(x.g)}">Edit</button>`:x.u?`<button class="bt" data-do="evlles" data-id="${esc(x.i)}">${ic('arrow-up-right')}Read the news</button>`:''}</div></div>`;
+}
+function eventside(){
+  const N=gqOrden(),nå=Date.now();if(!N.length)return['Events','','',`<section class="pasm">${ic('calendar-days')}<b>No gacha games yet</b><p class="m">Genshin Impact, Honkai: Star Rail and the others MAYA knows show up when you play them.</p></section>`];
+  setTimeout(evlHent,50);const A=evlAlle(),x=A.find(x=>x.i===evlValgt)||[...A].filter(x=>x.y!=='o'&&x.b>nå&&x.a<=nå).sort((p,q)=>(p.y!=='b')-(q.y!=='b')||p.b-q.b)[0]||A.find(x=>x.a>nå)||A[0];evlValgt=x?.i||'';
+  const slutt=Math.min(75,Math.max(49,...A.map(x=>Math.ceil(((x.b||x.a+14*864e5)-nå)/864e5)+2))),U=Array.from({length:Math.floor((slutt+EVLFOR)/7)+1},(_,i)=>i*7-7).filter(d=>d<slutt-1);
+  return['Events','',`<button class="bt" data-do="gqev" data-id="|">${ic('plus')}Add event</button><button class="bt" data-do="evlidag">Today</button>`,`<section class="evls0"><div class="evlt" id="evlt"><div class="evli" style="width:${(slutt+EVLFOR)*EVLDAG}px">${U.map(d=>`<span class="evlu" style="left:${(d+EVLFOR)*EVLDAG}px">${d?fmt(dayAt(-d),SH):''}</span>`).join('')}<i class="evln" style="left:${EVLFOR*EVLDAG}px"></i>${N.map(evlRad).join('')}</div></div>${evlDel(x)}</section>`];
+}
+// Tidslinjen står der du dro den, også når siden tegnes på nytt.
+const evlStart=()=>EVLFOR*EVLDAG-($('evlt').clientWidth<600?60:120);
+function settEvents(){const e=$('evlt');if(!e)return;const r=evlRull??evlStart();if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r;evlPlass()}
+// Navnet står ved kanten så lenge boksen synes. Er det for trangt til datoen, vises bare navnet, og datoen står ved peking.
+const evlMaal=new WeakMap;
+function evlPlass(){
+  const e=$('evlt');if(!e)return;const s=e.scrollLeft,A=[...e.querySelectorAll('.evlb')].map(b=>{const t=b.lastElementChild,l=parseFloat(b.style.left),igjen=l+parseFloat(b.style.width)-Math.max(s,l),n=t.textContent;let m=evlMaal.get(b);if(m?.n!==n){const[x,y]=t.children;b.classList.remove('evlsm');t.style.maxWidth='none';const p=x.scrollWidth,q=y.scrollWidth;evlMaal.set(b,m={n,w:(b.classList.contains('evlst')?Math.max(p,q):p+q+9)+26})}return[b,t,igjen,m.w]});
+  for(const[b,t,i,w]of A){b.classList.toggle('evlsm',i<w);t.style.maxWidth=Math.max(0,i)+'px'}
+}
+document.addEventListener('scroll',e=>{if(e.target.id==='evlt'){evlRull=e.target.scrollLeft;evlPlass()}},true);
+document.addEventListener('pointerdown',e=>{evlDro=false;const t=e.target.closest?.('#evlt');if(t&&e.pointerType==='mouse'&&e.button===0)evlDrar={x:e.clientX,s:t.scrollLeft,m:false}});
+document.addEventListener('pointermove',e=>{const t=evlDrar&&$('evlt');if(!t)return;const d=e.clientX-evlDrar.x;if(Math.abs(d)>4)evlDrar.m=true;if(evlDrar.m){t.classList.add('evldr');t.scrollLeft=evlDrar.s-d}});
+for(const h of['pointerup','pointercancel'])document.addEventListener(h,()=>{if(!evlDrar)return;evlDro=evlDrar.m;evlDrar=null;$('evlt')?.classList.remove('evldr');setTimeout(()=>{evlDro=false})});
+/* ---------- Beskjed dagen før ---------- */
+function evlVarsle(){
+  const f=store.evdato?.f;if(!own||demo||!loaded||!f||!Object.keys(f).length)return;const nå=Date.now(),A=new Map(evlAlle().map(x=>[x.i,x]));let endret=false;
+  for(const i in f){const x=A.get(i),t=x&&x[f[i]];if(!x){if(!i.startsWith('o:')&&evlL().some(y=>y.i===i))continue;delete f[i];endret=true;continue}if(!t||t-nå>864e5)continue;delete f[i];endret=true;
+    if(t>nå)varsle('event',{id:'event'+i,T:`${x.n} ${evlVerb(x,t)} ${key(t)===key(nå)?'today':'tomorrow'}`,s:vis(x.g),n:x.g,k:['Show','#events']})}
+  if(endret){save();soft()}
+}
+const evlVerb=(x,t)=>(t===x.a?'start':'end')+(x.y==='b'&&/ and /.test(x.n)?'':'s');
+setInterval(()=>{evlHent();evlVarsle()},6e4);
+const evlFinn=i=>evlAlle().find(x=>x.i===i);
+const EVLDO={evlvelg:i=>{if(evlDro){evlDro=false;return}evlValgt=i;draw()},evlalt:n=>{evlAlt.has(n)?evlAlt.delete(n):evlAlt.add(n);draw()},evlidag:()=>{const e=$('evlt');if(e)e.scrollTo({left:evlStart(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
+  evlles:i=>{const x=evlFinn(i);if(x?.u)launch({n:vis(x.g),u:EVLNYTT[x.k]+x.u})},evlsi:i=>{if(demo)return say('Works in the app on your PC.');const x=evlFinn(i);if(!x)return;const o=store.evdato||={t:{},l:[],f:{}};if(o.f[i])delete o.f[i];else o.f[i]=x.a>Date.now()?'a':'b';save();draw()}};
+/* ---------- Eksempler, til siden vises uten appen ---------- */
+const EVLPROVE=n=>{const d=k=>+dayAt(-k)+6e4*600,k=evlKilde(n);return(({gi:[['b','First half banners',-6,7],['v','Next version',15,0]],sr:[['e','Containment Starts With a Roll',2,20],['e','Memory of Chaos',-3,12],['v','Next version',20,0]],zz:[['b','New banner',-8,14],['e','Operation Maximum Decibels',-6,9],['e','Starbound Rendezvous',-2,14],['v','Next version',15,0]]})[k]||[]).map(([y,t,a,b],i)=>({i:k+i,k,y,n:t,a:d(a),b:b?d(b):null,u:''}))};

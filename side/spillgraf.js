@@ -42,7 +42,7 @@ function sgGraf(n,B){
   return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}${g===7?prMerker(B,y,x):''}</div>`,alt,vanlig,over:synlig.filter(([,o])=>o.m>vanlig).length,uker:synlig.length};
 }
 // Hele tiden du har hatt spillet, med en ramme rundt det grafen viser. Rammen flyttes og strekkes med musen eller piltastene.
-const sgForst=n=>{const f=Object.keys(store.days).filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>=1).sort()[0];return f?-until(f):0};
+const sgForst=n=>{const f=maalteDager().filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>=1).sort()[0];return f?-until(f):0};
 const sgLengde=n=>Math.max(1,Math.ceil((sgForst(n)+1)/7)),sgKanBla=n=>sgEnhet()===7&&sgLengde(n)>12;
 function sgStripe(n){
   const N=sgLengde(n),L=Array.from({length:N},(_,i)=>span((N-i)*7-1,(N-1-i)*7,'a:'+n)),M=Math.max(1,...L),P=L.map((m,i)=>[i/(N-1)*100,94-m/M*84]),{a,b}=sgSpenn(),v=(N-(a+1)/7)/N*100,h=(N-b/7)/N*100;

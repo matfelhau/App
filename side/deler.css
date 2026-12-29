@@ -121,9 +121,17 @@ button.blokk:hover{background:color-mix(in srgb,var(--ink) 14%,var(--card))!impo
 dialog{position:fixed;inset:0;height:fit-content;margin:auto;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:inherit;padding:22px;width:min(500px,92vw);box-shadow:0 20px 70px #0005}
 dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur(9px)}
 
-/* MELDINGEN nederst på midten: say() i tegning.js. Undo når det går an. */
-#msg{position:fixed;right:var(--msgh,20px);bottom:var(--msgb,20px);width:max-content;z-index:14;display:flex;gap:16px;align-items:center;min-height:38px;max-width:min(520px,calc(100vw - 28px - var(--msgh,14px)));padding:10px 18px;border-radius:var(--d-hjorne);background:light-dark(#232327,#36363c);color:#fff;font-size:13.5px;box-shadow:0 12px 36px #0000003d}
-
+/* BESKJEDEN nederst til høyre: say() i tegning.js, og bildet og delingen av teksten i beskjed.js. Undo når det går an. */
+#msg{position:fixed;right:var(--msgh,20px);bottom:var(--msgb,20px);z-index:14;display:flex;flex-wrap:wrap;gap:10px 13px;align-items:center;width:min(348px,calc(100vw - var(--msgh,14px) - 14px));min-height:64px;padding:12px 14px 12px 12px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);font-size:14px;line-height:19px;box-shadow:0 14px 40px light-dark(#0f172a30,#0009);overflow:hidden}
+#msg>span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}#msg b{display:block;font-weight:500}#msg small{display:block;margin-top:1px;font-size:13px;line-height:18px;color:var(--mid)}#msg>span>i{position:absolute;opacity:0;pointer-events:none}
+#msg>button{flex:none;padding:5px 8px;border-radius:var(--d-hjorne);color:var(--d-valgt);font-weight:500}#msg>button:hover{background:var(--d-peker)}#msg>.msgu{margin-left:-4px}
+#msg:has(>.msgk:not([hidden]))>span{flex-basis:calc(100% - 53px)}#msg:has(>.msgk:not([hidden]))>.msgu{margin-left:auto}
+.msgb{order:-1;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c);overflow:hidden}.msgb>svg{width:18px;height:18px}.msgb.bilde{background:var(--fill)}.msgb.bilde>:not(svg){width:40px;height:40px;border-radius:0}
+@media(prefers-reduced-motion:no-preference){.msgb>svg.i :is(path,use){animation:msgt .4s .1s cubic-bezier(.22,.8,.24,1) backwards}@keyframes msgt{from{stroke-dasharray:60;stroke-dashoffset:60}to{stroke-dasharray:60;stroke-dashoffset:0}}}
+@media(max-width:480px){#msg{width:calc(100vw - 2*var(--msgh,14px))}}
+/* En sang som startes: linjen nederst i kortet går mot full bredde til den spiller. */
+#msg::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--gr);transform:scaleX(0);transform-origin:0 0;opacity:0}
+#msg.sang::after{opacity:1;transform:scaleX(.9);animation:msgl 1.5s cubic-bezier(.22,.8,.24,1)}#msg.sangok::after{transform:none;transition:transform .2s,opacity .4s .15s}@keyframes msgl{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:no-preference){::picker(select){opacity:0;translate:0 -5px;transition:opacity .13s,translate .13s,display .13s allow-discrete,overlay .13s allow-discrete}::picker(select):popover-open{opacity:1;translate:0 0}@starting-style{::picker(select):popover-open{opacity:0;translate:0 -5px}}}
 
 /* SØK I LANGE NEDTREKKSLISTER. velgsok.js åpner den for alle <select> med flere enn åtte valg. Samme høyde hele tiden, så ingenting hopper. */

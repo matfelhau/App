@@ -1,11 +1,14 @@
 /* Når siden skal tegnes på nytt av seg selv: aldri når vinduet er borte, og sjelden mens et spill er i gang. Settes inn foran start.js av build.py. */
 // document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt: 0 er borte, 1 er synlig bak noe annet eller på en annen skjerm, 2 er framme.
-const ROSPILL=6e4;let roFramme=true,roGammel=false,roT=0,roSpor=false;
+const ROSPILL=6e4;let roFramme=true,roGammel=false,roT=0,roSpor=false,roSynlig='1';
 const roTegn=()=>{roGammel=false;roT=Date.now();soft()};
 // Beskjedene fra målingen kommer hvert femte sekund. Varsler, kurser og regler går som før, bare selve siden venter.
 async function roMaling(){
   if(document.hidden)return;if(!own||roFramme&&document.hasFocus())return roTegn();
-  roGammel=true;medBuf(roligSjekk);if(roSpor)return;roSpor=true;const v=await desk.fs.readFile('synlig:','utf8').catch(()=>'1');roSpor=false;
+  roGammel=true;medBuf(roligSjekk);if(roSpor)return;roSpor=true;
+  // Et kort avbrudd skal ikke vekke et skjult vindu. Fokus tar igjen det som mangler.
+  try{roSynlig=await desk.fs.readFile('synlig:','utf8')}catch{}finally{roSpor=false}
+  const v=roSynlig;
   if(roGammel&&v!=='0'&&(v==='2'||!playing()||Date.now()-roT>=ROSPILL))roTegn();
 }
 // Også når målingen er av. Etter venting kan noen ha tegnet eller begynt å skrive.

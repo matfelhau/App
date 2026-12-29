@@ -7,7 +7,7 @@ function brkSpill(){
   if(G)legg(G.n,G.m);if(demo)return L;
   if(playing())brkForan={n:cur.n,t:Date.now()};
   // Også et spill som bare så vidt har vært foran, er åpent så lenge vinduet finnes. Listen over vinduer kommer hvert femtende sekund, så det du nettopp gikk fra, regnes som åpent.
-  for(let i=store.sess.length-1;i>=0&&Date.now()-store.sess[i].e<432e5;i--){const o=store.sess[i];if(catOf(o.n)==='Spill'&&(Date.now()-o.e<2e4||spillApent(medNavn(o.n))))legg(o.n,o.m)}
+  for(let i=store.sess.length-1;i>=0&&Date.now()-store.sess[i].e<432e5;i--){const o=store.sess[i];if(o.s<=Date.now()&&catOf(o.n)==='Spill'&&(Date.now()-o.e<2e4||spillApent(medNavn(o.n))))legg(o.n,o.m)}
   if(brkForan&&(Date.now()-brkForan.t<2e4||Date.now()-brkForan.t<432e5&&spillApent(medNavn(brkForan.n))))legg(brkForan.n,0);
   if(OQ?.tar)legg(OQ.tar.n,Math.max(0,(Date.now()-OQ.tar.fra)/6e4));
   return L;

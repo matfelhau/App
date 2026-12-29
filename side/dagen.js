@@ -38,7 +38,7 @@ function tallTitt(c){
 const prikkTitt=b=>{const R=rank(group(b,b,'c:Spill','a')).filter(x=>x[1]>=1);return`<h6>${b?fmt(dayAt(b),{weekday:'long',day:'numeric',month:'long'}):'Today'}</h6>`+(R.slice(0,4).map(x=>ttP(...x)).join('')||`<p class="m">${pausedag(b)?'Paused':b>age()?'Not tracked':'No games'}</p>`)};
 // Når det ble brukt: spill har økter med klokkeslett, andre programmer bare minuttene per time.
 function bruktNaar(k,n){
-  const kl=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),S=store.sess.filter(s=>s.n===n&&s.m>=1&&s.e>+dayAt(k)&&s.s<+dayAt(k-1)),åpen=!k&&cur?.n===n;let fra='',til='',slutt=0;
+  const kl=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),S=maalteOkter().filter(s=>s.n===n&&s.m>=1&&s.e>+dayAt(k)&&s.s<+dayAt(k-1)),åpen=!k&&cur?.n===n;let fra='',til='',slutt=0;
   if(S.length){const a=Math.min(...S.map(s=>s.s)),b=Math.max(...S.map(s=>s.e));fra=a<+dayAt(k)?'00:00':kl(a);til=kl(Math.min(b,+dayAt(k-1)-1));slutt=b}
   else{const o=Object.fromEntries(progTimer(k))[n];if(!o)return'';const T=Object.keys(o).map(Number).filter(i=>(o[i]||0)>=1).sort((a,b)=>a-b);if(!T.length)return'';fra=p2(T[0])+':00';const i=T.at(-1),nå=new Date();slutt=!k&&i===nå.getHours()?0:dagPunkt(k,i+1);til=slutt?p2((i+1)%24)+':00':''}
   if(åpen)return`Since ${fra}, open now`;if(!til)return`Since ${fra}`;const g=Math.round((Date.now()-slutt)/6e4);return`${fra} to ${til}${k||g<1?'':`, ${g<60?`${g} min`:fl(Math.floor(g/60),'hour')} ago`}`;

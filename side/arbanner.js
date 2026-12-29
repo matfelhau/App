@@ -1,31 +1,50 @@
-/* Artistbildet som banner øverst på siden til artisten: strekkes aldri, og kan flyttes rett i toppen. Settes inn foran start.js av build.py. */
-// store.musbild['t|<artist>'] er bare for toppen: {u} er utsnittet av artistbildet, og {f, u} et eget bilde som bare vises der. Uten det: midten, 30 % ned.
+/* Artistbildet som banner øverst på siden til artisten: fyller hele bredden, og kan flyttes rett i toppen. Settes inn foran start.js av build.py. */
+// store.musbild['t|<artist>'] er bare for toppen: {u} er utsnittet av artistbildet, og {f, u} et eget bilde som bare vises der. Uten det: midten, 30 % ned, og høyere opp på et høyt bilde, for der er ansiktet nær toppen.
 // arbF er bildet du flytter på nå: {ar, k, U: [x, y, zoom]}.
-let arbF=null;const ARBSTREKK=1.2,arbU=ar=>arbF?.ar===ar?arbF.U:mbU('t|'+ar);
+let arbF=null;// Så mye kan et lite bilde forstørres (arbSkarp gjør det skarpt). Et enda mindre står til høyre, og resten av toppen får fargen fra venstre kant av bildet.
+const ARBSTREKK=3.4,arbU=(ar,m)=>arbF?.ar===ar?arbF.U:(mbRad('t|'+ar)?.u||[50,30,1]).join()==='50,30,1'?[50,m.y,1]:mbU('t|'+ar);
 // {b: bildet, id, m: [bredde, høyde]}, eller null når artisten ikke har noe bilde.
 function arbFoto(ar){
   const t=mbRad('t|'+ar)?.f&&mbBilde('t|'+ar);if(t)return{b:t.src,id:'topp',m:[t.naturalWidth,t.naturalHeight]};
   const f=artFoto(ar);return f&&{b:f.b,id:f.id,m:f.m};
 }
 function arbTopp(f,foto,ar,navn,under,plass){
-  const F=arbF?.ar===ar,bilde=c=>`<img class="${c}" src="${foto.b}" data-foto="${foto.id}" alt="" aria-hidden="true" draggable="false">`;
-  return`<section class="arbn ${F?'flytt':''}" data-m="${foto.m.join()}" data-ar="${esc(ar)}" style="--f:${f}">${bilde('arbu')}<div class="arbh">${bilde('arbi')}</div><div class="arbs"></div>${F?'<div class="arbd" tabindex="0" role="img" aria-label="Drag the picture, or use the arrow keys"></div>':''}<div class="arbr">${bilde('arbl')}<div class="snhn"><span>Artist</span><h1${navn.length>26?' class="lang"':''}>${esc(navn)}</h1><p>${under}</p></div>${plass}</div>${F?`<div class="arbk"><label class="arbz">Zoom<input type="range" id="arbz" class="skyv" min="100" step="1" aria-label="Zoom"></label><button class="bt" data-do="arbut">Cancel</button><button class="bt arbo" data-do="arblagre">Save</button></div>`:own&&!demo?`<div class="arbk"><button class="bt mbk" data-do="arbmeny" data-id="${esc(ar)}" aria-haspopup="menu">${ic('image')}Change picture</button></div>`:''}</section>`;
+  const F=arbF?.ar===ar,n=arbN(ar,foto),bilde=c=>`<img class="${c}" src="${ARBS.get(n)?.b||foto.b}" data-foto="${foto.id}" alt="" aria-hidden="true" draggable="false">`;
+  return`<section class="arbn ${F?'flytt':''}" data-m="${foto.m.join()}" data-n="${esc(n)}" data-ar="${esc(ar)}" style="--f:${f}"><div class="arbh">${bilde('arbi')}</div><div class="arbs"></div>${F?'<div class="arbd" tabindex="0" role="img" aria-label="Drag the picture, or use the arrow keys"></div>':''}<div class="arbr">${bilde('arbl')}<div class="snhn"><span>Artist</span><h1${navn.length>26?' class="lang"':''}>${esc(navn)}</h1>${plass}<p>${under}</p></div></div>${F?`<div class="arbk"><label class="arbz">Zoom<input type="range" id="arbz" class="skyv" min="100" step="1" aria-label="Zoom"></label><button class="bt" data-do="arbut">Cancel</button><button class="bt arbo" data-do="arblagre">Save</button></div>`:own&&!demo?`<div class="arbk"><button class="bt mbk" data-do="arbmeny" data-id="${esc(ar)}" aria-haspopup="menu">${ic('image')}Change picture</button></div>`:''}</section>`;
 }
-// Regnes i ekte skjermpunkter, rett etter tegningen og når vinduet endres. full: bildet tåler hele bredden. side: høyt nok, men for smalt, så det står til høyre. liten: vises i sin egen størrelse.
+// Regnes i ekte skjermpunkter, rett etter tegningen og når vinduet endres. full: bildet fyller hele bredden. side: det er for lite, eller så høyt at hele bredden bare ville vist en stripe av ansiktet (hoy). Da vises halve høyden, til høyre. liten: vises i sin egen størrelse.
 function arbMaal(e){
-  const[w,h]=e.dataset.m.split(',').map(Number),z=devicePixelRatio||1,b=w/z,t=h/z,W=e.clientWidth,H=e.clientHeight,hel=Math.max(W/b,H/t)<=ARBSTREKK,form=hel?'full':H/t<=ARBSTREKK?'side':'liten',B=hel?W:Math.min(W,b*ARBSTREKK),s=Math.max(B/b,H/t);
-  return{form,W:B,H,b:b*s,t:t*s,zoom:Math.max(1,Math.min(3,ARBSTREKK/s)),liten:Math.min(200,b,t)};
+  const[w,h]=e.dataset.m.split(',').map(Number),z=devicePixelRatio||1,b=w/z,t=h/z,W=e.clientWidth,H=e.clientHeight,hoy=H/(t*W/b)<.34,hel=!hoy&&Math.max(W/b,H/t)<=ARBSTREKK,form=hel?'full':H/t<=ARBSTREKK?'side':'liten',B=hel?W:Math.min(W,b*ARBSTREKK,hoy?Math.max(H/.5*b/t,H*1.15):W),s=Math.max(B/b,H/t);
+  return{form,y:t/b>1.15?12:30,W:B,H,b:b*s,t:t*s,zoom:Math.max(1,Math.min(3,ARBSTREKK*1.2/s)),liten:Math.min(200,b,t)};
 }
 const arbZ=(U,m)=>[U[0],U[1],Math.min(U[2],m.zoom)];
 function arbPass(){
-  const e=document.querySelector('.arbn');if(!e?.clientWidth)return;const m=arbMaal(e),U=arbZ(arbU(e.dataset.ar),m);
+  const e=document.querySelector('.arbn');if(!e?.clientWidth)return;const m=arbMaal(e),U=arbZ(arbU(e.dataset.ar,m),m);
+  arbSkarp(e,m);
   for(const f of['full','side','liten'])e.classList.toggle(f,m.form===f);e.style.setProperty('--w',Math.round(m.W)+'px');e.style.setProperty('--s',Math.round(m.liten)+'px');e.querySelector('.arbi').style.cssText=utsnitt(U);
   const Z=$('arbz');if(Z){Z.max=Math.floor(m.zoom*100);Z.value=U[2]*100;Z.closest('label').hidden=m.zoom<1.05;Z.style.setProperty('--p',(U[2]-1)/Math.max(.01,m.zoom-1)*100+'%')}
 }
 addEventListener('resize',arbPass);
+// ARBS={arbN: {b: det forstørrede bildet, k: fargen i venstre kant}}. De fire siste beholdes. Et lite bilde forstørres mykt og skarpes etterpå, så det ikke blir kantete, og litt korn gjør at flatene ikke ser strukket ut. Gjøres én gang for hvert bilde, og aldri mens du spiller.
+const ARBS=new Map,ARBSKARP=1600,arbN=(ar,f)=>[ar,f.id,f.m.join('x'),f.b.length].join('|');
+function arbSkarp(e,m){
+  const n=e.dataset.n,im=e.querySelector('.arbi');if(ARBS.has(n)){const x=ARBS.get(n);if(x?.k)e.style.setProperty('--k',x.k);return}
+  if(!im.complete||!im.naturalWidth){im.addEventListener('load',()=>{if(im.isConnected)arbPass()},{once:true});return}
+  ARBS.set(n,null);if(ARBS.size>4)ARBS.delete(ARBS.keys().next().value);
+  const w=im.naturalWidth,h=im.naturalHeight,lag=(b,t)=>{const c=document.createElement('canvas');c.width=b;c.height=t;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';return[c,g]},x={};
+  const[,k]=lag(1,1);k.drawImage(im,0,0,Math.max(1,w*.1),h,0,0,1,1);x.k=`rgb(${[...k.getImageData(0,0,1,1).data].slice(0,3).join()})`;ARBS.set(n,x);e.style.setProperty('--k',x.k);
+  if(m.form==='liten'||m.b*(devicePixelRatio||1)<w*1.15||playing())return;
+  // Etter at siden har glidd inn.
+  setTimeout(()=>{if(playing()){ARBS.delete(n);return}
+    const s=Math.min(3,ARBSKARP/w,2400/h);if(s<1.15)return;const B=Math.round(w*s),H=Math.round(h*s),[c,g]=lag(B,H),[,u]=lag(B,H);g.drawImage(im,0,0,B,H);u.filter=`blur(${(s*.75).toFixed(2)}px)`;u.drawImage(c,0,0);
+    const D=g.getImageData(0,0,B,H),d=D.data,q=u.getImageData(0,0,B,H).data;let r=7;
+    for(let i=0;i<d.length;i+=4){r=r*16807%2147483647;const l=(d[i]-q[i])*.3+(d[i+1]-q[i+1])*.59+(d[i+2]-q[i+2])*.11,v=Math.max(-26,Math.min(26,l*1.5))+(r/2147483647-.5)*9;d[i]+=v;d[i+1]+=v;d[i+2]+=v}
+    g.putImageData(D,0,0);c.toBlob(async b=>{x.b=await filTekst(b);for(const y of document.querySelectorAll(`.arbn[data-n="${CSS.escape(n)}"] :is(.arbi,.arbl)`))y.src=x.b},'image/jpeg',.9);
+  },450);
+}
 /* ---------- Flytte ---------- */
 function arbStart(ar){
-  const e=document.querySelector('.arbn');if(!e||arbMaal(e).form==='liten')return;arbF={ar,U:arbZ([...mbU('t|'+ar)],arbMaal(e))};draw();document.querySelector('.arbd')?.focus({preventScroll:true});
+  const e=document.querySelector('.arbn');if(!e||arbMaal(e).form==='liten')return;const m=arbMaal(e);arbF={ar,U:arbZ([...arbU(ar,m)],m)};draw();document.querySelector('.arbd')?.focus({preventScroll:true});
 }
 function arbFlytt(dx,dy){
   const e=document.querySelector('.arbn');if(!arbF||!e)return;const m=arbMaal(e),U=arbF.U=arbZ(arbF.U,m),ny=(p,d,plass)=>plass>1?Math.max(0,Math.min(100,p-d/plass*100)):p;U[0]=ny(U[0],dx,m.b*U[2]-m.W);U[1]=ny(U[1],dy,m.t*U[2]-m.H);arbPass();

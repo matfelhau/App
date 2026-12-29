@@ -42,13 +42,23 @@ function lstVelger(l){
     velg();if(behold!==true)n=80;for(const b of F.querySelectorAll('[data-lv]'))b.setAttribute('aria-pressed',b.dataset.lv===vis);
     L.innerHTML=(T.length?T.slice(0,n).map(rad).join(''):empty(q()?'Not among the songs you’ve heard.':A.length?'Nothing here yet.':'You haven’t heard any songs yet.'))+(n>=T.length?merHtml():'');
     L.scrollTop=behold===true?topp:0;const b=ak&&finnRad(ak[0]);if(b)L.scrollTop+=b.getBoundingClientRect().top-ak[1];if(fok)finnRad(fok)?.focus({preventScroll:true});settAlbum()};
-  const merk=()=>{for(const b of L.querySelectorAll('.ljr:not(:disabled)')){const v=V.has(b.dataset.i);if((b.getAttribute('aria-pressed')==='true')!==v){b.setAttribute('aria-pressed',v);b.querySelector('u').innerHTML=ic(v?'check':'plus')}}
+  // Når siste valgte spor fjernes, skal et nytt enkeltvalg ikke vekke det gamle albumvalget.
+  const oppslag=new Map;let nesteNr=0;
+  const merk=()=>{
+    for(const[k,x]of oppslag)if(!x.L.some(s=>V.has(s.k)))oppslag.delete(k);
+    for(const b of L.querySelectorAll('.ljr:not(:disabled)')){const v=V.has(b.dataset.i);if((b.getAttribute('aria-pressed')==='true')!==v){b.setAttribute('aria-pressed',v);b.querySelector('u').innerHTML=ic(v?'check':'plus')}}
     for(const b of L.querySelectorAll('[data-lvg]')){const r=GR.get(b.dataset.lvg),v=r&&alle(r);if(r&&(b.getAttribute('aria-pressed')==='true')!==v){const f=document.activeElement===b;b.outerHTML=grKnapp(r);if(f)[...L.querySelectorAll('[data-lvg]')].find(x=>x.dataset.lvg===r.k)?.focus()}}hoyre()};
   const bytt=k=>{if(V.has(k))V.delete(k);else V.add(k);merk()},ferdig=()=>{if(!V.size)return;D.close();lstTil(l,[...V].map(k=>lstRad(I.get(k))))};
   // Er sporlisten ikke hentet, legges sangene du har hørt inn med en gang, og resten når den kommer, hvis du ikke har ombestemt deg.
   async function gruppe(k){
     const r=GR.get(k);if(!r)return;let før=new Set;const ta=()=>{for(const s of spor(r)){if(før.has(s.k)&&!V.has(s.k))continue;if(!I.has(s.k))I.set(s.k,s);V.add(s.k)}merk()};if(alle(r)){for(const s of spor(r))V.delete(s.k);return merk()}ta();før=new Set(V);
-    const ak=r.a&&albKey(r.a,r.n);if(!ak||ALBUM.get(ak)?.T||!own||demo||playing()||!artId(sjNokkel(r.a)))return;try{const x=await albLes(r.a,r.n,true);if(!x?.T)await albLes(r.a,r.n)}catch{return}if(F.isConnected&&GR.get(k)&&r.L.some(s=>V.has(s.k)))ta(); // Det du tok bort mens listen ble hentet, blir borte.
+    const ak=r.a&&albKey(r.a,r.n);if(!ak||ALBUM.get(ak)?.T||!own||demo||playing()||!artId(sjNokkel(r.a)))return;
+    const nr=++nesteNr,aktiv=()=>oppslag.get(k)?.nr===nr;oppslag.set(k,{nr,L:r.L});
+    try{
+      const x=await albLes(r.a,r.n,true);if(!x?.T&&aktiv())await albLes(r.a,r.n)
+    }catch{if(aktiv())oppslag.delete(k);return}
+    if(!aktiv())return;oppslag.delete(k);
+    if(F.isConnected&&D.open&&GR.has(k))ta();
   }
   // Sanger limt inn fra Spotify legges rett i listen, sammen med det du alt har valgt.
   lstVindu=I2=>{D.close();lstLim(l,I2,[...V].map(k=>lstRad(I.get(k))))};

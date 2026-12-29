@@ -27,7 +27,8 @@ spill(){
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
-torn:()=>tnSide(),spending:()=>pengeside(),gacha:()=>gachaside(),
+ytelse:()=>ytside(),
+torn:()=>tnSide(),spending:()=>pengeside(),wishlist:()=>onskeside(),events:()=>eventside(),gacha:()=>gachaside(),
 okter:()=>oktside(),
 samlekort(){
   const y=valgtSerie(),neste1=`The ${+iAar()+1} series starts on 1 January.`;if(y!=='alle')return['Cards',new Date().getMonth()===11&&y===iAar()?neste1:'Every game gets its own, every year.',serieValg()+aarKnapp(y)+kortVelger('samlekort'),serieside(y)+kortBunn(y)]

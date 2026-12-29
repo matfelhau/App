@@ -85,7 +85,7 @@ function ferdigSkjema(n='',id=''){
   $('ff').onsubmit=e=>{e.preventDefault();const d=$('fd').value,navn=F?F.n:n;if(!navn||!/^\d{4}-\d\d-\d\d$/.test(d)||d>idag)return;const x=medNavn(navn),e2=alt(navn,d);if(e2&&!F){$('dlg').close();return ferdigSkjema('',e2.id)}if(e2){$('ffe').hidden=false;$('ffe').textContent=`${visX(x)} already has a finished card for that day.`;return}
     if(F){const f={...F,d,k,m:d===F.d?F.m:timerTil(x,d)};if(bilde)f.p=bilde;else delete f.p;store.fullfort=store.fullfort.map(y=>y===F?f:y);if(ko&&iKo(x)>=0){const i=iKo(x);store.ko=store.ko.filter((_,j)=>j!==i);koTid()}save();$('dlg').close();draw();return say('Saved.')}
     const f={id:uid(),n:x.n,d,k,m:timerTil(x,d),...(bilde?{p:bilde}:{})},i=iKo(x),gml=i>=0?store.ko[i]:'',tom=gml&&!koErL(gml)?koQ(gml):null,u=koHusk();store.fullfort=[...(store.fullfort||[]),f];if(gml)store.ko=store.ko.filter((_,j)=>j!==i);
-    undone=()=>{store.fullfort=store.fullfort.filter(y=>y.id!==f.id);u()};const angre=undone,meld=()=>{undone=angre;say(`${visX(x)} is finished. The card is on the Cards page.`,true)};const ut=$('ffp')?.checked;koTid();save();$('dlg').close();draw();if(ut){iButikk(x,true);meld();return ffVent(x,meld)}d===idag?nesteSpill(x,meld,tom):meld()};
+    undone=()=>{store.fullfort=store.fullfort.filter(y=>y.id!==f.id);u()};const angre=undone,meld=()=>{undone=angre;say(`${visX(x)} is finished. The card is on the Cards page.`,true)};const ut=$('ffp')?.checked;koTid();save();$('dlg').close();draw();if(ut){iButikk(x,true);meld();return ffVent(x,f.id)}d===idag?nesteSpill(x,meld,tom):meld()};
   $('dlg').showModal();
 }
 // Skjules spillet, skjules kortet også, men det slettes ikke.

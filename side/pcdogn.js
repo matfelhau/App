@@ -39,7 +39,7 @@ function pdKlokke(k,t){
   return (t-start)/36e5+(start.getTimezoneOffset()-d.getTimezoneOffset())/60;
 }
 // Den første økta med et spill mens du satt der, som [navn, når].
-function pdForstSpill(k,[a,b]){const SK=skjulteNavn();let f=null;for(const x of store.sess)if(x.s>=a-6e4&&x.s<=b&&catOf(x.n)==='Spill'&&!SK.has(likt(x.n))&&(!f||x.s<f.s))f=x;return f&&{n:f.n,t:pdKlokke(k,Math.max(a,f.s)),vent:Math.max(0,f.s-a)/36e5}}
+function pdForstSpill(k,[a,b]){const SK=skjulteNavn(),nå=Date.now();let f=null;for(const x of store.sess)if(x.s<=nå&&x.s>=a-6e4&&x.s<=b&&catOf(x.n)==='Spill'&&!SK.has(likt(x.n))&&(!f||x.s<f.s))f=x;return f&&{n:f.n,t:pdKlokke(k,Math.max(a,f.s)),vent:Math.max(0,f.s-a)/36e5}}
 function pdStart(bare){
   const uke=pdU>=0,KK=uke?pdDager(pdU).slice().reverse():[7,6,5,4,3,2,1,0];
   const h=pdKlokke,R=[];for(const k of KK){const s=pcSpenn(k);R.push({k,s:s&&{a:h(k,s[0]),b:h(k,s[1]),n:pdForst(s[0]),sp:pdForstSpill(k,s),naa:pcNaa(k,s[1])}})}const M=R.filter(r=>r.s);if(!M.length)return!uke&&age()>0?'':`${hdr('Start and end')}${empty(uke?`Nothing here yet. It comes after your next ${UKED[pdU]}.`:'It shows up here after your first day.')}`;
@@ -65,12 +65,6 @@ function pdRundt(){
     if(x.s<+from(F)||catOf(x.n)!=='Spill')continue;const g=G.get(x.n)||G.set(x.n,{n:x.n,a:0,F:new Map,E:new Map}).get(x.n);g.a++;
     for(const[M,a,b]of[[g.F,x.s-PDRUNDT*1e3,x.s],[g.E,x.e,Math.min(Date.now(),x.e+PDRUNDT*1e3)]])for(const k of new Set([key(a),key(b)])){const T=+from(k),D=store.days[k]?.f||{};for(const n in D){if(n===x.n||catOf(n)===HIDE)continue;let s=0;const L=D[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(b,T+L[i+1]*1e3)-Math.max(a,T+L[i]*1e3));if(s>0)M.set(n,(M.get(n)||0)+s/6e4)}}}
   const SK=skjulteNavn(),R=[...G.values()].filter(g=>!SK.has(likt(g.n))).sort((x,y)=>y.a-x.a);pdMinne=[id,R];return R;
-}
-function pdSpill(){
-  const R=pdRundt(),K=R.filter(g=>g.a>=PDOKTER);if(!R.length)return'';const pynt=n=>{const g=medNavn(n);VIST.set(g.id,g);return spillPynt(g)};
-  if(!K.length)return`<section>${hdr('Around your games',`What you use in the half hour before and after. It comes when a game has ${PDOKTER} sessions`)}${R.slice(0,2).map(g=>`<div class="pdf">${pynt(g.n)}<div><b class="el">${esc(vis(g.n))}</b><span class="m">${g.a} of ${PDOKTER} sessions</span></div>${bar(g.a/PDOKTER*100)}</div>`).join('')}</section>`;
-  const V=pdAlleSpill?K:K.slice(0,2),side=(t,M)=>{const L=rank(M).filter(x=>x[1]>=1).slice(0,3),m=L[0]?.[1]||1;return`<div class="pdm"><span class="m">${t}</span>${L.map(([n,v])=>`<div style="--q:${pkFarge(n)}">${ico(n)}<b class="el">${esc(vis(n))}</b>${bar(v/m*100)}<span>${dur(v)}</span></div>`).join('')||'<p class="m">Nothing else</p>'}</div>`};
-  return`<section>${hdr('Around your games','Half an hour before and after',K.length>2?`<button class="bt" data-do="pdalle">${pdAlleSpill?'Show less':`All ${K.length} games`}</button>`:'')}${V.map(g=>`<div class="pds">${side('Before',g.F)}<a class="pdp" href="${sideAdr(g.n)}">${pynt(g.n)}<span><b class="el">${esc(vis(g.n))}</b>${fl(g.a,'session')}</span></a>${side('After',g.E)}</div>`).join('')}</section>`;
 }
 function pcdognside(){
   const N=len(),e=pB(),a=Math.min(e+N-1,Math.max(e,age())),S=pdU<0?'':(s=>s&&`<section>${s}</section>`)(pdStart()),H=pdU<0?`<section>${pdHelg(a,e)}</section>`:'';
