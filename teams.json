@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-29T16:04:58Z",
+ "updated": "2026-12-29T16:12:04Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.160.0",
-   "updated": "2026-12-29T15:33:52Z",
+   "status": "idle",
+   "doing": "0.160.0 is out",
+   "updated": "2026-12-29T16:12:03Z",
    "log": [
+    [
+     "working",
+     "Testing 0.160.0",
+     "2026-12-29T15:33:52Z"
+    ],
     [
      "waiting",
      "Next: music with the sound off won't count, one more try on the PC",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.157.0",
      "2026-12-29T13:21:57Z"
-    ],
-    [
-     "waiting",
-     "Next: music with the sound off won't count, to be tried on the PC",
-     "2026-12-29T12:47:21Z"
     ]
    ]
   },
