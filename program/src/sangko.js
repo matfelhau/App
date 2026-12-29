@@ -124,13 +124,15 @@ module.exports=d=>{
   // Var Spotify lukket, åpner den ofte bare forsiden første gang. Da åpnes lenken en gang til når den er klar, høyst to ganger, og aldri etter at sangen er hørt.
   const økt=m=>!!m&&['spiller','pause'].includes(m.s);const til=async(ms,sant)=>{const s=Date.now()+ms;while(!sant()&&Date.now()<s)await new Promise(r=>setTimeout(r,T.titt))};
   // Spiller Spotify noe fra før, viser lenken bare siden til sangen, og den gamle sangen fortsetter. Derfor pauses den først. Prøvd mot ekte Spotify 28.12.2026: 0 av 4 uten pause, 7 av 7 med.
+  // Lot den gamle sangen seg ikke pause, vet vi når den er ferdig. Det som begynner da, er bare den neste i Spotify.
+  const gammel=(k,m)=>{if(m?.s==='spiller'&&[k.før,k.gml].includes(`${m.t}\n${m.a}`))k.ende=m.d>0?m.at+(m.d-(m.p||0))*1e3:1};
   async function lenken(k){
     if(k.åpner)return;k.åpner=true;k.gang++;const s=k.L[k.i],ute=()=>K!==k||d.spiller();
     try{await til(T.venter,()=>ute()||d.mus()?.s!=='venter');if(!ute()&&d.mus()?.s==='spiller'){k.varI=true;d.trykk?.('pause');await til(T.stille,()=>ute()||d.mus()?.s!=='spiller')}
       
       // Har Spotify stått på pause en stund, kan lenken gjøre ingenting. Et kort Play og Pause først vekker den. Prøvd mot ekte Spotify 28.12.2026: 0 av 10 uten, 3 av 3 med. Var Spotify lukket, trengs det ikke.
       if(!ute()&&!k.vekket&&!k.varI&&økt(d.mus())&&!samme(d.mus(),s)){k.vekket=true;d.trykk?.('play');await til(T.vekk,()=>ute()||d.mus()?.s==='spiller');if(!ute()&&d.mus()?.s==='spiller'){d.trykk?.('pause');await til(T.stille,()=>ute()||d.mus()?.s!=='spiller')}}
-      if(ute()||k.L[k.i]!==s)return;k.kald=!økt(d.mus());{const g=d.mus();k.gml=g?.t?`${g.t}\n${g.a}`:''}k.nytt='';await d.apne('spotify:track:'+k.I[k.prøvd],k.kald).catch(()=>{})}finally{k.sist=Date.now();k.åpner=false}
+      if(ute()||k.L[k.i]!==s)return;k.kald=!økt(d.mus());{const g=d.mus();k.gml=g?.t?`${g.t}\n${g.a}`:'';k.ende=0;gammel(k,g)}k.nytt='';await d.apne('spotify:track:'+k.I[k.prøvd],k.kald).catch(()=>{})}finally{k.sist=Date.now();k.åpner=false}
     // Gikk du videre mens den gamle sangen ble pauset, åpnes den nye med en gang.
     if(!ute()&&k.L[k.i]!==s&&k.I)return aapne(k);
   }
@@ -159,9 +161,9 @@ module.exports=d=>{
   const neste1=k=>{const s=k.re==='Track'?null:k.L[k.O[k.j+1]]||(k.re==='None'?k.etter[0]:k.L[k.O[0]]);if(s&&!kjent(s))finn(s).catch(()=>{})};
   function tikk(){
     const k=K;if(!k)return;if(d.spiller())return slutt('spill');if(!k.I||k.åpner)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
-    // En sang uten navn: det som begynner etter at lenken er åpnet, er den. Er det den samme som sto der fra før, må den ha begynt på nytt. Windows kan bytte navn og artist hver for seg, så det må stå slik en liten stund.
+    // En sang uten navn: det som begynner etter at lenken er åpnet, er den. Er det den samme som sto der fra før, må den ha stått stille og begynt på nytt. Er vi i tvil, får sangen ikke noe navn. Windows kan bytte navn og artist hver for seg, så det må stå slik en liten stund.
     if(!s.t&&her&&m.s==='spiller'&&m.a&&m.t!=='Advertisement'){
-      const n=`${m.t}\n${m.a}`,p=(m.p||0)+(Date.now()-m.at)/1e3;if(n!==k.før&&n!==k.gml||p<(Date.now()-k.sist)/1e3+1){if(k.nytt!==n){k.nytt=n;k.nyttT=Date.now()}if(Date.now()-k.nyttT<T.midt)return;laer(s,m)}
+      const n=`${m.t}\n${m.a}`,p=(m.p||0)+(Date.now()-m.at)/1e3;if(n!==k.før&&n!==k.gml?!k.ende||Date.now()<k.ende-8e3&&k.ende>1:!k.ende&&p<(Date.now()-k.sist)/1e3+1){if(k.nytt!==n){k.nytt=n;k.nyttT=Date.now()}if(Date.now()-k.nyttT<T.midt)return;laer(s,m)}else gammel(k,m)
     }
     if(her&&samme(m,s)&&(m.s==='spiller'||k.hørt)){
       const p=(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0),rest=m.d>0?m.d-p:1/0;
