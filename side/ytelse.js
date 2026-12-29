@@ -25,7 +25,7 @@ function ytGraf(){
   const strek=(f,q,flate)=>ytStrek(G,f).map(([d,p,s])=>(flate?`<path class="ytfl" style="fill:${q}" d="${d}L${s} 250L${p} 250Z"/>`:'')+`<path class="ytst" style="stroke:${q}" d="${d}"/>`).join('');
   const T=[];for(let i=a;i<=b;i+=steg*12)T.push(`<s style="left:${x(i).toFixed(2)}%"${i===a?' class="f"':i===b?' class="s"':''}>${klok(m+i*YTBOLK)}</s>`);
   const c=ytSnitt(P,'c'),g=ytSnitt(P,'g');
-  return`<section class="ytg">${hdr(t,'',`<div class="ytlg"><span><i style="--q:${YTF[0][1]}"></i>Processor ${ytPst(c)}</span>${g===null?'':`<span><i style="--q:${YTF[1][1]}"></i>Graphics ${ytPst(g)}</span>`}</div>`)}
+  return`<section class="ytg">${hdr(t,'',`<div class="ytlg"><span><i style="--q:${YTF[0][1]}"></i>Processor<em>, ${ytPst(c)} on average</em></span>${g===null?'':`<span><i style="--q:${YTF[1][1]}"></i>Graphics<em>, ${ytPst(g)} on average</em></span>`}</div>`)}
   <div class="ytb" id="ytb" tabindex="0" role="img" aria-label="${t}, on average: processor ${ytPst(c)}${g===null?'':`, graphics ${ytPst(g)}`}"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">${[10,130,249.5].map(y=>`<path class="yth" d="M0 ${y}H1000"/>`).join('')}${strek('g',YTF[1][1],true)}${strek('c',YTF[0][1])}</svg><div class="ytt" aria-hidden="true">${T.join('')}</div>${S.length?`<div class="ytsl">${S.map(([n,s,e])=>`<span style="left:${x(s).toFixed(2)}%;width:${(x(e)-x(s)).toFixed(2)}%"><i>${ico(n)}<b class="el">${esc(vis(n))}</b></i></span>`).join('')}</div>`:''}<div class="ytpk" id="ytpk" hidden><span></span></div></div></section>`;
 }
 // Snittet mens hvert spill var foran, alle dagene lagt sammen. Under fem minutter sier ingenting.
@@ -46,8 +46,9 @@ function ytside(){
 function ytVis(){
   const e=$('ytpk'),G=ytG;if(!e)return;if(!G||ytPek===null){e.hidden=true;return}
   const i=G.a+ytPek*(G.b-G.a),p=G.P.reduce((b,q)=>Math.abs(q.i+.5-i)<Math.abs(b.i+.5-i)?q:b),maalt=Math.abs(p.i+.5-i)<=1.5,s=G.S.find(r=>i>=r[1]&&i<=r[2]);
-  e.hidden=false;e.style.left=ytPek*100+'%';e.classList.toggle('hb',ytPek>.68);
+  e.hidden=false;e.style.left=(maalt?(p.i+.5-G.a)/(G.b-G.a):ytPek)*100+'%';e.classList.toggle('hb',ytPek>.68);
   e.firstChild.innerHTML=`<b>${klok(G.m+(maalt?p.i:Math.floor(i))*YTBOLK)}${s?`, ${esc(vis(s[0]))}`:''}</b>${maalt?[['c',0],['g',1]].filter(([f])=>p[f]!==null).map(([f,j])=>`<span><i style="--q:${YTF[j][1]}"></i>${YTF[j][0]}<em>${p[f]}%</em></span>`).join(''):'<span>Not tracked</span>'}`;
+  for(const u of e.querySelectorAll('u'))u.remove();if(maalt)for(const[f,j]of[['g',1],['c',0]])if(p[f]!==null)e.insertAdjacentHTML('beforeend',`<u style="--q:${YTF[j][1]};top:${250-p[f]*2.4}px"></u>`);
 }
 document.addEventListener('pointermove',e=>{
   const b=page==='ytelse'&&e.target.closest?.('#ytb');if(!b){if(ytPek!==null&&document.activeElement?.id!=='ytb'){ytPek=null;ytVis()}return}
