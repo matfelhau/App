@@ -66,6 +66,10 @@ input:is([type=checkbox],[type=radio]):not(.sw){accent-color:var(--d-valgt)}
 .in{height:var(--d-vanlig);width:100%;padding:0 12px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--soft);font-size:13.5px}
 .in::placeholder{color:var(--mut)}
 .in:focus{border-color:var(--d-valgt)}
+/* Et felt du skriver i, har én tynn kant i fargen til MAYA og ingen ramme utenpå, også når du kom dit med Tab. Ligger feltet i en boks med kanten på, får boksen den (.sfe, .auf, .gdf, #sf og .vsq). Ikonet foran får samme farge. Prøve: feltkant-test.js. */
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),textarea):focus{outline:0}
+:is(.sfl,.bsk,.sbnv,.vsq,#sf label):focus-within>svg.i{color:var(--d-valgt)}
+.in,:is(.sfl,.bsk,.sbnv,.vsq,#sf label)>svg.i,:is(.sfe,.vsq,#sf label){transition:border-color .16s,color .16s}
 .in[aria-invalid=true]{border-color:var(--d-fare)}
 .fm{color:var(--d-fare);font-size:13px;line-height:18px}.fm:empty{display:none}
 
@@ -124,7 +128,7 @@ dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur
 
 /* SØK I LANGE NEDTREKKSLISTER. velgsok.js åpner den for alle <select> med flere enn åtte valg. Samme høyde hele tiden, så ingenting hopper. */
 #vsok{position:fixed;inset:auto;margin:0;padding:0;box-sizing:border-box;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);box-shadow:var(--d-skygge);overflow:hidden}#vsok:popover-open{display:flex;flex-direction:column}
-.vsq{display:flex;align-items:center;gap:9px;height:42px;flex:none;padding:0 13px;border-bottom:1px solid var(--line);color:var(--mut)}.vsq svg.i{width:15px;height:15px;flex:none}.vsq input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;color:var(--ink);font:inherit;font-size:14px}
+.vsq{display:flex;align-items:center;gap:9px;height:42px;flex:none;padding:0 13px;border-bottom:1px solid var(--line);color:var(--mut)}.vsq:focus-within{border-bottom-color:var(--d-valgt)}.vsq svg.i{width:15px;height:15px;flex:none}.vsq input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;color:var(--ink);font:inherit;font-size:14px}
 #vsl{flex:1;overflow-y:auto;padding:6px;}#vsl [role=option]{display:flex;align-items:center;gap:10px;height:var(--d-rad);padding:0 10px;border-radius:var(--d-hjorne);color:var(--mid);font-size:13.5px;cursor:pointer}#vsl [aria-selected=true]{background:var(--d-peker);color:var(--ink)}#vsl [aria-current]{color:var(--ink);font-weight:500}#vsl [aria-disabled]{opacity:.45;cursor:default}
 #vsl .el{flex:1;min-width:0}#vsl small{flex:none;font-size:12.5px;font-weight:400;color:var(--mut)}#vsl .app{width:20px;height:20px;flex:none}#vsl .app svg.i{width:12px;height:12px}#vsl [aria-current]::after{content:"";flex:none;width:9px;height:5px;border:solid var(--d-valgt);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -2px}
 .vsg{display:block;padding:10px 10px 5px;font-size:12px;font-weight:500;color:var(--mut)}#vsl>.m{padding:14px 10px;font-size:13.5px}
