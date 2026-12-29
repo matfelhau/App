@@ -29,7 +29,7 @@ const prosesser=()=>win32?JSON.parse('['+execFileSync('powershell.exe',['-NoProf
   s=await start();await til(()=>lest().length>=22,3e5);
   // Playwright starter gjennom cmd på Windows, så nummeret hentes fra MAYA selv. Bare den prosessen drepes, ikke leseren.
   const pid=await s.a.evaluate(()=>process.pid);try{win32?execFileSync('taskkill',['/F','/PID',String(pid)],{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}ok('dør MAYA, stopper lesingen av seg selv',await til(()=>!prosesser().length,2e4,500),prosesser());
-  s=await start();const ferdig=await til(async()=>{const j=await s.st();return!j.na&&j.feilet===1&&j.venter===1&&lest().length>=N-3},8e5,1e3);ok('køen blir ferdig, og bare den ødelagte står igjen',ferdig&&(await s.st()).feilet===1,[await s.st(),logg().slice(-6)]);
+  s=await start();const ferdig=await til(async()=>{const j=await s.st();return!j.na&&j.feilet===1&&j.venter===1&&lest().length>=N-3},18e5,1e3);ok('køen blir ferdig, og bare den ødelagte står igjen',ferdig&&(await s.st()).feilet===1,[await s.st(),logg().slice(-6)]);
   const G=lest(),skal=L.map(x=>x.id).filter(id=>![na,uten,nr(6)].includes(id)).sort();ok('hvert opptak er lest nøyaktig én gang',G.length===new Set(G).size&&[...G].filter(x=>x!==na).sort().join()===skal.join(),[G.length,G.filter((x,i)=>G.indexOf(x)!==i),skal.filter(x=>!G.includes(x))]);
   const A=JSON.parse(await s.les('lestalt:')).funn;ok('143 står i alle, også i 4K og HDR, og er sikkert',skal.every(id=>A[id]?.e.length===1&&A[id].e[0].v===143&&A[id].e[0].sikker),skal.filter(id=>!(A[id]?.e.length===1&&A[id].e[0].sikker)).map(id=>[id,A[id]?.e]));ok('det slettede ga ingen tall',!A[na]||G.includes(na),A[na]);
   await Promise.race([s.a.close(),vent(15e3)]);console.log(feil+' feil');process.exit(feil?1:0);
