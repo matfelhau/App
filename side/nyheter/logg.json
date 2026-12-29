@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.144.0",
+  "d": "2026-12-29T00:42Z",
+  "n": [
+   "Pages now sit in the menu on the left. Press the arrow to fold them out, and keep open as many as you like",
+   "Fold the AI sessions under each project with the same arrow",
+   "Ideas shows all your projects in a list, and you ask for new ideas right on the page",
+   "Scheduled on the AI page shows what the MAYA teams in the cloud run on a timer"
+  ],
+  "r": [
+   "Torn is the online game everywhere, with its own icon and text",
+   "AI sessions get a name that says what they are about",
+   "Cards and PC time fit better in small windows"
+  ]
+ },
+ {
   "v": "0.143.0",
   "d": "2026-12-29T00:11Z",
   "n": [
