@@ -509,8 +509,11 @@ while($true){
     const slutt=()=>{if(mus===m){clearInterval(m.vakt);m.dod=Date.now();m.siste={s:'nei'};musVekk(m)}};m.p.on('error',slutt);m.p.on('exit',slutt);m.vakt=setInterval(()=>{if((Date.now()-m.sett>7e3||!win?.isVisible())&&!sangko?.paa())musSlutt()},2e3);return mus=m};
   // Svaret er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re:'None'|'List'|'Track', nr: bildet, at: når}, v: volumet til Spotify i prosent, vm: dempet, n: nummeret på svaret, ellers {s:'venter'}, {s:'ingen'} eller {s:'nei'}.
   // Spør siden med nummeret på svaret den har, venter vi til noe er nytt, i høyst fire sekunder. Da vises en ny sang med en gang, uten å spørre ofte.
-  // Linjen virker også mens du spiller, men bare når MAYA er synlig. Ligger MAYA bak spillet eller i systemstatusfeltet, spør vi ikke Windows om noe.
-  const musikk=async t=>{if(!win32||!win?.isVisible()||win.isMinimized()){if(!sangko?.paa())musSlutt();return'{"s":"ingen"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
+  // Linjen virker også mens du spiller, når du kan se MAYA. Dekker spillet hele MAYA, spør vi ikke Windows om noe, og siden beholder det den har.
+  // isVisible() er sann også da, så vi sammenligner med rammen til vinduet foran, som måleskriptet leser hvert femte sekund.
+  let ramme=null;const settRamme=t=>{const r=t.split(',').map(Number);ramme=r.length===4&&r.every(Number.isFinite)?r:null;return true};
+  const dekket=()=>{if(!spiller||!ramme||win.isFocused())return false;const b=win.getBounds(),s=screen.getDisplayMatching(b).bounds,x=Math.max(b.x,s.x),y=Math.max(b.y,s.y),u=screen.dipToScreenRect(win,{x,y,width:Math.min(b.x+b.width,s.x+s.width)-x,height:Math.min(b.y+b.height,s.y+s.height)-y});return ramme[0]<=u.x+2&&ramme[1]<=u.y+2&&ramme[2]>=u.x+u.width-2&&ramme[3]>=u.y+u.height-2};
+  const musikk=async t=>{if(!win32||!win?.isVisible()||win.isMinimized()){if(!sangko?.paa())musSlutt();return'{"s":"ingen"}'}if(dekket()){musSlutt();return'{"s":"venter"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
   const musikkTrykk=k=>{if(k==='artist'){const a=mus?.siste?.a;if(!a||spiller)return false;return shell.openExternal('spotify:search:'+encodeURIComponent(String(a).slice(0,200))).then(()=>true)}if(!['toggle','next','previous','shuffle','repeat'].includes(k)&&!/^(seek \d{1,5}|volum (\d\d?|100)|demp [01])$/.test(k))throw Error('EINVAL: music');if(!mus||mus.dod)return false;mus.p.stdin.write(k+'\n');return true};
   // Sangteksten fra LRCLIB, til sangen som spilles, eller til «sang, artist, lengde» på hver sin linje når siden til en sang er åpen. Hentes bare når du åpner teksten, ligger i minnet for de siste tjue sangene, og lagres aldri. Bare navnet på sangen og artisten sendes.
   const TEKST=new Map,forenkle=t=>t.replace(/\s[-–]\s.*(remaster|version|edit|mix|live|mono|stereo).*$/i,'').replace(/\s*[([](feat|ft|with)\b[^)\]]*[)\]]/ig,'').trim(),sangtekst=async(q='')=>{
@@ -869,6 +872,7 @@ while($true){
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
+    if(p==='ramme:')return settRamme(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
     if(p==='spiller:'){spillBak=d==='3';spillMålt=spillBak||d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent||spillBak)motor?.avbryt();jobber?.spill();if(spiller)varselBort();tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
     if(p==='lagret:'){lagret=d==='1';return true}
