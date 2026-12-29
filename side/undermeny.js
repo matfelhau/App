@@ -19,12 +19,12 @@ const undListe=p=>{const U=UNDER[p];return U?U.L().filter(x=>U.over===undefined|
 // Undersiden du er på, blant dem som har en linje i menyen. null betyr siden selv.
 function undNaa(p){const U=UNDER[p];if(!U||tkHer()!==p)return null;const k=U.naa();return k===null||k===U.over||!undListe(p).some(x=>x[0]===k)?null:k}
 /* ---------- Hva som er foldet ut ---------- */
-// Huskes til neste gang MAYA starter. Første gang er bare siden du er på, åpen.
-let undApne=null,undSist='',undVent=0,undHold=false;try{const L=JSON.parse(localStorage.getItem('altmulig-undermeny'));if(Array.isArray(L))undApne=new Set(L.filter(k=>has(UNDER,k)))}catch{}
+// Huskes til neste gang MAYA starter. Siden du starter på, er alltid åpen.
+let undApne=null,undSist='',undVent=0,undHold=false;try{const L=JSON.parse(localStorage.getItem('altmulig-undermeny'));if(Array.isArray(L))undApne=new Set(L.filter(k=>k in UNDER))}catch{}
 const undLagre=()=>{try{localStorage.setItem('altmulig-undermeny',JSON.stringify([...undApne]))}catch{}};
 function undSett(p,paa){if(undApne.has(p)===paa)return;paa?undApne.add(p):undApne.delete(p);undLagre()}
-// Kommer du til en side fra et annet sted, foldes den ut, og linjen din rulles fram etter at menyen er tegnet.
-function undKom(her){const forst=undApne===null;undApne??=new Set;const ny=her!==undSist&&(undSist!==''||forst);undSist=her;if(ny&&has(UNDER,her)&&undListe(her).length)undSett(her,true)}
+// Kommer du til en side fra et annet sted, foldes den ut (også når undersidene først kommer sammen med tallene), og linjen din rulles fram etter at menyen er tegnet.
+function undKom(her){undApne??=new Set;const ny=her!==undSist;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)}
 // Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
 function undGli(){const n=$('nav');n.dataset.gli='';clearTimeout(undVent);undVent=setTimeout(()=>{delete n.dataset.gli;undSyn()},300)}
 let undSted='';
@@ -50,7 +50,7 @@ function undHode(h,c){
   for(const f of[...c.querySelectorAll(':scope>.fnr'),...$('view').querySelectorAll(':scope>:is(.fnr,.ufr)')]){if(!UNDGJOR.has(f.querySelector('button')?.dataset.do))continue;const q=f.querySelector('button.ufq');if(q)c.append(q);f.remove()}
 }
 // «Sessions / Habits»: siden foran, og undersiden som navn. Er du på siden selv, eller lenger inne, er navnet som før.
-function undTittel(){const p=tkHer();if(!undMeny()||!has(UNDER,p)||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||aiFane==='aipro'&&aiValgt)||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v)return null;const k=undNaa(p);return k===null?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
+function undTittel(){const p=tkHer();if(!undMeny()||!has(UNDER,p)||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||aiFane==='aipro'&&aiValgt)||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/'))return null;const k=undNaa(p);return k===null?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
 /* ---------- Trykk ---------- */
 // Åpner siden på den første undersiden, eller på oversikten.
 const undGaa=p=>{const U=UNDER[p];DO[U.gjor](U.over??U.forst())};

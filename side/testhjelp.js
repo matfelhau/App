@@ -39,3 +39,7 @@ function mellom(s,f,fra,til){
 const hode=()=>mellom(les('windows-test.js'),'windows-test.js','+`\n','\n{const p=await apne();');
 const start=()=>mellom(les('test.js'),'test.js','','\n // utseende, alle sider').replace('(async()=>{const b','const b');
 Object.assign(module.exports,{les,hode,start});
+// Bytter underside slik du gjør det: fanen øverst når siden har faner, ellers linjen i menyen. I et smalt vindu ligger menyen bak knappen øverst, så trykket går rett til linjen.
+const HJEMME={alt:'challenges',pcover:'pc-tid',muover:'musikk',samlekort:'samlekort'};
+const fane=(p,gjor,id)=>p.evaluate(([d,k,h])=>{const q=`[data-do=${d}][data-id="${k}"]`,e=document.querySelector('#head .fnr '+q)||document.querySelector('#nav '+q)||h&&document.querySelector(`#nav a[data-nk="${h}"]`);if(!e)throw Error('finner ikke undersiden '+d+' '+k);e.click()},[gjor,id,HJEMME[id]||'']);
+Object.assign(module.exports,{fane});
