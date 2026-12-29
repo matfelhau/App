@@ -2,10 +2,10 @@
 // Funnene ligger i opptak/sider/<id>.json. Bare feltene i sider.js lagres, aldri bilder eller annen tekst fra skjermen.
 const tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x),ID=/^[0-9a-z]{6,24}$/;
 module.exports=({fs,path,ROT,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg,si})=>{
-  const V=SD.VERSJON,MAPPE=path.join(ROT,'sider'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null;
+  const V=SD.VERSJON,MAPPE=path.join(ROT,'sider'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null,skadet=new Set;
   const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.e)&&o.e.every(e=>erO(e)&&tall(e.t)&&tall(e.til)&&typeof e.type==='string'&&typeof e.k==='string'&&e.k.length<=80&&erO(e.d));
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
-    for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(gyldig(o))M.set(m[1],o)}catch{logg(`${n} is damaged`)}}return cache=M};
+    for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;M.set(m[1],o)}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}return cache=M};
   const borte=id=>slettet(id)||alle().get(id)?.slettet;
   const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}return L.filter(x=>SD.finnSpill(x.n)&&fs.existsSync(x.f)&&!borte(x.id)&&!((alle().get(x.id)?.v||0)>=V)&&!dekket(x,L)).sort((a,b)=>b.s-a.s)};
   const jobb={navn:'side',etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:V,vis:{n:x.n,s:x.s}})),
@@ -24,7 +24,8 @@ module.exports=({fs,path,ROT,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,pa
     alt:()=>Object.fromEntries([...alle()].filter(([,o])=>!o.slettet)),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går disse også. Et opptak som fortsatt finnes, får et tomt funn, så det ikke leses på nytt.
-    slett:med=>{const L=opptak.liste();for(const x of L)if(SD.finnSpill(x.n)&&med(x)&&!alle().has(x.id))alle().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
+    slett:(med,helt)=>{const L=opptak.liste();alle();for(const id of[...skadet]){const x=L.find(x=>x.id===id);if(helt||x&&med(x)){fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)}}
+      for(const x of L)if(SD.finnSpill(x.n)&&med(x)&&!alle().has(x.id))alle().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
       for(const[id,o]of[...alle()])if(med(o)){fs.rmSync(fil(id,1),{force:true});if(L.some(x=>x.id===id)){const t={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),t);alle().set(id,t)}else{fs.rmSync(fil(id),{force:true});alle().delete(id)}}},
     // Fra en sikkerhetskopi, eller når du angrer. Det som er her, står. Angrer du, leses også de opptakene som ikke var lest da du slettet.
     hent:(K,angre)=>{for(const[id,o]of Object.entries(erO(K)?K:{}))if(ID.test(id)&&SD.finnSpill(o?.n||'')&&gyldig(o)&&!o.slettet&&(!alle().has(id)||alle().get(id).slettet)){const x={v:o.v,n:o.n,type:o.type==='klipp'?'klipp':'okt',s:o.s,l:o.l,e:o.e};skriv(fil(id),x);alle().set(id,x)}
