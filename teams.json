@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:06:41Z",
+ "updated": "2026-12-29T01:06:57Z",
  "teams": [
   {
    "id": "development",
@@ -127,11 +127,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.144.0 with pages in the side menu",
-   "updated": "2026-12-29T01:06:41Z",
+   "status": "waiting",
+   "doing": "Sent back two fixes for 0.144.0",
+   "updated": "2026-12-29T01:06:57Z",
+   "next": "0.144.0 on Windows",
    "version": "0.144.0",
    "log": [
+    [
+     "working",
+     "Testing 0.144.0 with pages in the side menu",
+     "2026-12-29T01:06:41Z"
+    ],
     [
      "idle",
      "Approved 0.143.0",
@@ -176,11 +182,6 @@
      "working",
      "Testing the new top of the AI page and pay in Game Market",
      "2026-12-28T23:47:45Z"
-    ],
-    [
-     "idle",
-     "Approved 0.142.0",
-     "2026-12-28T23:47:42Z"
     ]
    ]
   },
