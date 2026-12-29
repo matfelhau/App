@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T12:52:19Z",
+ "updated": "2026-12-29T12:52:32Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "idle",
-   "doing": "Achievements page and stats fixes are out in 0.155.0",
-   "updated": "2026-12-29T12:52:15Z",
+   "status": "working",
+   "doing": "Measuring whether MAYA has become slower with everything added today",
+   "updated": "2026-12-29T12:52:31Z",
    "log": [
+    [
+     "idle",
+     "Achievements page and stats fixes are out in 0.155.0",
+     "2026-12-29T12:52:15Z"
+    ],
     [
      "working",
      "Fixing two things on Stats: a picked number that stays hidden, and Music that shows up late",
@@ -112,11 +117,6 @@
      "working",
      "Running every test on the easier side menu",
      "2026-12-29T02:51:50Z"
-    ],
-    [
-     "waiting",
-     "Side menu with arrows is in final Windows testing",
-     "2026-12-29T01:52:01Z"
     ]
    ]
   },
