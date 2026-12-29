@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T23:01:51Z",
+ "updated": "2026-12-29T23:02:21Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Checked the next version, 0.168.0, and found nothing that should stop it",
-   "updated": "2026-12-29T22:50:43Z",
+   "doing": "Wishlist says Out today on release day, waiting for testing",
+   "updated": "2026-12-29T23:02:20Z",
    "log": [
+    [
+     "waiting",
+     "Checked the next version, 0.168.0, and found nothing that should stop it",
+     "2026-12-29T22:50:43Z"
+    ],
     [
      "waiting",
      "Fixed small bugs on Events, Wishlist and Artists, waiting for testing",
@@ -472,11 +477,6 @@
      "working",
      "Torn background is with Test, building Daily run on Gacha",
      "2026-12-29T15:45:17Z"
-    ],
-    [
-     "idle",
-     "Best of seven is out in 0.155.0",
-     "2026-12-29T12:52:16Z"
     ]
    ]
   },
