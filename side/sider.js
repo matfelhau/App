@@ -27,6 +27,7 @@ spill(){
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
+ytelse:()=>ytside(),
 torn:()=>tnSide(),spending:()=>pengeside(),gacha:()=>gachaside(),
 okter:()=>oktside(),
 samlekort(){
