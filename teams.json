@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T01:39:32Z",
+ "updated": "2026-12-29T01:44:28Z",
  "teams": [
   {
    "id": "development",
@@ -604,8 +604,8 @@
    "name": "Codex",
    "status": "waiting",
    "doing": "Three more fixes are ready and waiting for a release",
-   "updated": "2026-12-29T01:35:47Z",
-   "next": "Five new findings are ready to be fixed",
+   "updated": "2026-12-29T01:44:27Z",
+   "next": "Six new findings are ready to be fixed",
    "log": [
     [
      "idle",
