@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T02:15:38Z",
+ "updated": "2026-12-29T02:34:16Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "waiting",
-   "doing": "Checked all the parts for 0.145.0",
-   "updated": "2026-12-29T02:15:38Z",
-   "next": "0.145.0 on Windows",
+   "status": "working",
+   "doing": "Testing 0.145.0 on Windows",
+   "updated": "2026-12-29T02:34:15Z",
    "version": "0.145.0",
    "log": [
+    [
+     "waiting",
+     "Checked all the parts for 0.145.0",
+     "2026-12-29T02:15:38Z"
+    ],
     [
      "waiting",
      "Checked the parts for 0.145.0",
@@ -175,11 +179,6 @@
      "waiting",
      "Tested the new Ideas page and sent back two small fixes",
      "2026-12-29T00:21:25Z"
-    ],
-    [
-     "working",
-     "Testing the new Ideas page",
-     "2026-12-29T00:15:34Z"
     ]
    ]
   },
