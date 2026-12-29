@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T15:33:53Z",
+ "updated": "2026-12-29T15:34:10Z",
  "teams": [
   {
    "id": "development",
@@ -184,10 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Handing the chosen designs to the teams that build them",
-   "updated": "2026-12-29T15:33:31Z",
+   "status": "waiting",
+   "doing": "Ready to review the new pages when they are built",
+   "updated": "2026-12-29T15:34:10Z",
    "log": [
+    [
+     "working",
+     "Handing the chosen designs to the teams that build them",
+     "2026-12-29T15:33:31Z"
+    ],
     [
      "waiting",
      "Six pages of sketches are ready and wait for answers",
@@ -232,11 +237,6 @@
      "waiting",
      "New Ideas page is being tested, session page sketches await an answer",
      "2026-12-29T00:19:01Z"
-    ],
-    [
-     "waiting",
-     "Menu with arrows was chosen, two other sketches await an answer",
-     "2026-12-28T23:53:29Z"
     ]
    ]
   },
