@@ -1,0 +1,22 @@
+name: pwlik
+# Midlertidig: de samme prøvene med gammel og ny Playwright på samme slags maskin.
+on: { push: { branches: ['claude/project-thread-fva5jk'], paths: ['.github/workflows/pwlik.yml'] } }
+permissions: { contents: read }
+jobs:
+  p:
+    strategy: { fail-fast: false, matrix: { pw: ['1.56.1', '1.66.1'], node: [22, 26], exclude: [{ pw: '1.56.1', node: 26 }] } }
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ matrix.node }}' }
+      - shell: bash
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@${{ matrix.pw }}
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - shell: bash
+        env: { PYTHONUTF8: '1' }
+        run: |
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"; python side/build.py >/dev/null || python3 side/build.py >/dev/null
+          for t in events sangpanel events sangpanel; do node side/$t-test.js > u.txt 2>&1; echo "$t $?"; grep "FAIL\|FEIL" u.txt || true; done
