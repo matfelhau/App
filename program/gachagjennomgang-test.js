@@ -43,3 +43,10 @@ test('Rettes et tall i økten, gjelder det også klippet fra det samme øyeblikk
   p.put('funn','klipp01',{v:O.VERSJON,n:G,type:'klipp',s,l:60,e:[funn('energi',30,34,48,200,{sikker:false})]});p.put('funn','klipp02',{v:O.VERSJON,n:G,type:'klipp',s:s+20e3,l:60,e:[funn('energi',12,16,48,200,{sikker:false})]});
   const q=start(t,{DIR:p.DIR});await q.L.SKRIV['lestrett:'](JSON.stringify({id:'klipp01',felt:'energi',t:30,v:148}));const e=q.les('lestsiste:')[G].energi;a.equal(e.v,148);a.equal(e.sikker,true);
 });
+test('Når karakteren senere virkelig når tallet som var feil, gjelder det',async t=>{
+  const s=Date.UTC(2027,0,5,18),p=start(t),tal=(t,L)=>({t,til:t+4,type:'talenter',k:'Testina',d:{element:'Pyro',nivaer:L},n:3,sikker:true}),put=(i,...e)=>p.put('sider','okt000'+i,{v:SD.VERSJON,n:G,type:'okt',s:s+i*D,l:600,e}),vises=type=>start(t,{DIR:p.DIR}).les('lestsider:').filter(e=>e.type===type).map(e=>type==='karakter'?e.d.niva:e.d.nivaer.join('/')).join(' ');
+  put(1,kar(10,90),tal(20,[1,9,9]));await p.L.SKRIV['lestkontrollrett:'](JSON.stringify({id:'okt0001',nr:'s|karakter|Testina|10',v:80}));await p.L.SKRIV['lestkontrollrett:'](JSON.stringify({id:'okt0001',nr:'s|talenter|Testina|20',v:[1,6,9]}));
+  // Den samme feilen, det rette tallet og feilen igjen: rettelsen står. Så et nytt tall, og da er 90 ikke en feil lenger.
+  put(2,kar(10,90),tal(20,[1,9,9]));put(3,kar(10,80));put(4,kar(10,90));a.equal(vises('karakter'),'80 80 80 80');put(5,kar(10,85),tal(20,[1,7,9]));put(6,kar(10,90),tal(20,[1,9,9]));
+  a.equal(vises('karakter'),'80 80 80 80 85 90');a.equal(vises('talenter'),'1/6/9 1/6/9 1/7/9 1/9/9');
+});
