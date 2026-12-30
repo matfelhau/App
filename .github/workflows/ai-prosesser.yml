@@ -2,7 +2,7 @@ name: Prøv samtalene og loggene på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/src/aichat.js', 'program/aiproses-test.js', 'program/ailes-test.js', '.github/workflows/ai-prosesser.yml']
+    paths: ['program/src/aichat.js', 'program/aiproses-test.js', 'program/ailes-test.js', 'program/nyokt-test.js', '.github/workflows/ai-prosesser.yml']
 permissions: { contents: read }
 jobs:
   ai:
