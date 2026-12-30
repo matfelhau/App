@@ -37,14 +37,14 @@ function itGli(glid){
   for(const[e,p]of N){const f=F.get(e);if(!f)glSpill(e,K,{duration:340,easing});else if(Math.abs(f.t-p.t)+Math.abs(f.l-p.l)>1)glSpill(e,[{transform:`translate(${f.l-p.l}px,${f.t-p.t}px)`},{transform:'none'}],{duration:endret?340:200,easing})}
   for(const[e,f]of F)if(!N.has(e)){const k=e.cloneNode(true);Object.assign(k.style,{position:'fixed',zIndex:14,left:f.l+'px',top:f.t+'px',width:f.w+'px'});glUt(k,document.body,{k:[...K].reverse(),tid:240,easing})}
 }
-// Peker du på et kort eller står på det med tastaturet, blir det stående. Er MAYA ikke framme, venter det på deg.
+// Peker du på et kort eller står på det med tastaturet, blir det stående. Mens søket er åpent, er kortene skjult og venter, så de ikke dekker svarene. Er MAYA ikke framme, venter det på deg.
 function itTikk(){
   if(!own||demo||!loaded)return;const nå=Date.now();if(!playing()&&!itSpilte&&!itVenter.length&&!itKort.length&&nå-itT<6e4&&nå>=itT)return;if(itSpill()){if(!itSpilte){itSpilte=true;itApenT=0}itSlutt=0;if(itKort.length){itSamlet.push(...itKort.filter(k=>k.id).map(k=>[k.id,true]));itKort=[];itTegn()}return}
   if(itSpilte){itSlutt||=nå;if(nå-itSlutt<5e3||drnGaar())return;itSjekk();itSpilte=false;itVenter=itVenter.filter(id=>!itSamlet.push([id,true]));if(itSamleRader().length)itVenter.unshift('');else itSamlet=[]}
   if(nå-itT>=6e4||nå<itT){itT=nå;itSjekk()}
-  const R=$('itk'),holdt=document.hidden||R.matches(':hover')||R.contains(document.activeElement);if(holdt)for(const k of itKort)k.slutt=Math.max(k.slutt,nå+4e3);
+  const R=$('itk'),sok=$('sf').classList.contains('stor'),holdt=document.hidden||sok||R.matches(':hover')||R.contains(document.activeElement);if(holdt)for(const k of itKort)k.slutt=Math.max(k.slutt,nå+4e3);
   let endret=itKort.length;if(itKort.some(k=>!k.id&&k.slutt<=nå))itSamlet=[];itKort=itKort.filter(k=>k.slutt>nå);endret=endret!==itKort.length;
-  if(itVenter.length&&!document.hidden&&!$('dlg').open){itVenter=itVenter.filter(id=>!id||itRad(id)&&!itRad(id).l);while(itVenter.length&&itKort.length<($('msg').hidden?ITMAKS:1)){const id=itVenter.shift();itKort=[...itKort.filter(k=>k.id!==id),{id,slutt:nå+(id?ITTID:ITTID*2)}];endret=true}}
+  if(itVenter.length&&!document.hidden&&!sok&&!$('dlg').open){itVenter=itVenter.filter(id=>!id||itRad(id)&&!itRad(id).l);while(itVenter.length&&itKort.length<($('msg').hidden?ITMAKS:1)){const id=itVenter.shift();itKort=[...itKort.filter(k=>k.id!==id),{id,slutt:nå+(id?ITTID:ITTID*2)}];endret=true}}
   if(endret||itKort.length)itTegn();
 }
 setInterval(itTikk,1e3);
