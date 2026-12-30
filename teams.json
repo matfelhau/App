@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:52:21Z",
+ "updated": "2026-12-30T01:52:47Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "One way of writing all over, approved for 0.172.0",
-   "updated": "2026-12-30T01:20:42Z",
+   "status": "working",
+   "doing": "Finding out why Longest shows too little on some games",
+   "updated": "2026-12-30T01:52:46Z",
    "log": [
+    [
+     "waiting",
+     "One way of writing all over, approved for 0.172.0",
+     "2026-12-30T01:20:42Z"
+    ],
     [
      "waiting",
      "Speed check done, nothing slower. The Settings changes are approved for 0.172.0",
@@ -112,11 +117,6 @@
      "working",
      "Finding out why the music line goes empty while a game is open",
      "2026-12-29T22:02:50Z"
-    ],
-    [
-     "working",
-     "Fixing one button on the new Settings page",
-     "2026-12-29T18:51:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -365,10 +365,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "Cards and Frames count sessions past New Year correctly",
-   "updated": "2026-12-30T01:52:18Z",
+   "status": "working",
+   "doing": "Checking every number in MAYA against the data",
+   "updated": "2026-12-30T01:52:46Z",
    "log": [
+    [
+     "idle",
+     "Cards and Frames count sessions past New Year correctly",
+     "2026-12-30T01:52:18Z"
+    ],
     [
      "idle",
      "Made a version of the new Game Market that needs no restart",
@@ -413,11 +418,6 @@
      "working",
      "Testing the new Game Market page and loans",
      "2026-12-29T15:51:17Z"
-    ],
-    [
-     "waiting",
-     "Casino is dropped, waiting to hear about loans and the Twitch sign-up",
-     "2026-12-29T15:31:02Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -484,10 +484,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Fights from Neverness to Everness are ready for 0.172.0",
-   "updated": "2026-12-30T01:52:18Z",
+   "status": "working",
+   "doing": "Checking fights from Neverness to Everness on Windows",
+   "updated": "2026-12-30T01:52:46Z",
+   "next": "Selecting several clips with Ctrl",
    "log": [
+    [
+     "waiting",
+     "Fights from Neverness to Everness are ready for 0.172.0",
+     "2026-12-30T01:52:18Z"
+    ],
     [
      "idle",
      "Characters and Clips are tidier in narrow windows",
@@ -532,11 +538,6 @@
      "working",
      "Fixing monthly cards on Spending and icons that load late on Characters",
      "2026-12-29T15:51:17Z"
-    ],
-    [
-     "waiting",
-     "Genshin characters and recording per game are out in 0.156.0",
-     "2026-12-29T12:52:34Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -544,10 +545,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "idle",
-   "doing": "The restart in 0.171.0 waits for games to close, and Testing said yes",
-   "updated": "2026-12-30T01:52:18Z",
+   "status": "working",
+   "doing": "Giving the time tracker more room to grow",
+   "updated": "2026-12-30T01:52:46Z",
    "log": [
+    [
+     "idle",
+     "The restart in 0.171.0 waits for games to close, and Testing said yes",
+     "2026-12-30T01:52:18Z"
+    ],
     [
      "waiting",
      "Restart fix for 0.171.0 passed on Windows, waiting for Test",
@@ -592,11 +598,6 @@
      "working",
      "Cards and Frames are with Test, starting search in AI chats",
      "2026-12-29T17:14:43Z"
-    ],
-    [
-     "working",
-     "Running the last tests on the new Cards and Frames pages",
-     "2026-12-29T16:51:33Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -722,10 +723,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Smoother Clips, Screenshots and chat cards are ready for testing",
-   "updated": "2026-12-30T00:46:31Z",
+   "status": "working",
+   "doing": "Making the weeks in League and Sessions work with a keyboard",
+   "updated": "2026-12-30T01:52:46Z",
    "log": [
+    [
+     "waiting",
+     "Smoother Clips, Screenshots and chat cards are ready for testing",
+     "2026-12-30T00:46:31Z"
+    ],
     [
      "waiting",
      "The launcher fix passed on Windows, and Settings is tidier in narrow windows",
@@ -770,11 +776,6 @@
      "working",
      "Testing the small messages and the News button together with everything else",
      "2026-12-29T16:51:33Z"
-    ],
-    [
-     "working",
-     "Building small messages as cards with a picture",
-     "2026-12-29T15:51:17Z"
     ]
    ]
   }
