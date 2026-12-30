@@ -52,7 +52,7 @@ const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
 const HJEM={Steam:/^steam$/i,Epic:/^epic games launcher$/i,Xbox:/^xbox$/i};
 // Hvorfor et spill ikke kan startes nå.
-const diskBorte=x=>x.s==='borte'&&!!info?.disks?.length&&!info.disks.some(d=>String(x.v?.d||'').toLowerCase().startsWith(String(d[0]).toLowerCase())),ikkeT=x=>x.s==='venter'?'Not ready':diskBorte(x)?'Drive not connected':'Not installed',ikkeSi=x=>x.s==='venter'?`${visX(x)} isn’t ready. It may be updating.`:diskBorte(x)?`The drive with ${visX(x)} isn’t connected.`:`${visX(x)} isn’t installed.`;
+const diskBorte=x=>x.s==='borte'&&diskMangler(x.v?.d),ikkeT=x=>x.s==='venter'?'Not ready':diskBorte(x)?'Drive not connected':'Not installed',ikkeSi=x=>x.s==='venter'?`${visX(x)} isn’t ready. It may be updating.`:diskBorte(x)?`The drive with ${visX(x)} isn’t connected.`:`${visX(x)} isn’t installed.`;
 function spillKnapp(x,stor=false){
   const b=(k,t,o='')=>`<button class="bt spb ${stor?'ba':''}" data-do="${k}" data-id="${esc(x.id)}" ${o}>${t}</button>`,ro=t=>`<span class="m nst">${t}</span>`,H=launcherFor(x);
   if(steamId(x)&&(!x.v?.d||info?.disks?.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))))return b('installer',ic('download')+'Install',`aria-label="Install ${esc(visX(x))} from Steam"`);if(x.s!=='ok')return ro(ikkeT(x));
