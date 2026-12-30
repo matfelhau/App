@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T02:17:17Z",
+ "updated": "2026-12-30T02:26:10Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.172.0 on Windows",
-   "updated": "2026-12-30T02:17:17Z",
+   "status": "idle",
+   "doing": "Approved 0.172.0",
+   "updated": "2026-12-30T02:26:10Z",
+   "next": "The next release",
    "version": "0.172.0",
    "log": [
+    [
+     "working",
+     "Testing 0.172.0 on Windows",
+     "2026-12-30T02:17:17Z"
+    ],
     [
      "idle",
      "Approved 0.171.0",
@@ -173,11 +179,6 @@
      "working",
      "Testing 0.171.0 on Windows, with the real Recycle Bin",
      "2026-12-30T00:15:23Z"
-    ],
-    [
-     "idle",
-     "Approved 0.170.0",
-     "2026-12-30T00:15:21Z"
     ]
    ]
   },
