@@ -7,7 +7,7 @@ function osLiFinn(){
 const osLive=x=>!!osLiN&&x.m===osLiN;
 function osLiTekst(x){
   if(!spillVises(x))return'';const m=nowMin(),i=mins(0,'a:'+x.m);
-  return`<span class="osli" role="status"><b>${dur(m)}<i></i></b><small>since ${fmt(Date.now()-m*6e4,{hour:"2-digit",minute:"2-digit"})}${i-m>=1?`, ${dur(i)} today`:''}</small></span>`;
+  return`<span class="osli"><b>${dur(m)}<i></i></b><small>since ${fmt(Date.now()-m*6e4,{hour:"2-digit",minute:"2-digit"})}${i-m>=1?`, ${dur(i)} today`:''}</small></span>`;
 }
 /* Hyllene som bilder. h.b er spillet du har valgt bildet fra, ellers brukes det du har spilt mest. */
 const hfBilde=(h,L)=>L.find(x=>h.b&&navnene(x).includes(h.b))||[...L].sort((a,b)=>!!spillBilde(b)-!!spillBilde(a)||b.min-a.min)[0];

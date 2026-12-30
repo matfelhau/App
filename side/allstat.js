@@ -123,7 +123,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alsb]');
 /* ---------- Siden ---------- */
 function alsSide(){
   const{o,v,u}=alsHer(),O=alsSider(),her=O.includes(o)?o:'';
-  const felt=`<label class="sfl alsf">${ic('search')}<input class="in" id="alsok" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="alssk" placeholder="Find a number" aria-label="Find a number" value="${esc(alsQ)}"></label>`;
+  const felt=`<label class="sfl alsf">${ic('search')}<input class="in" id="alsok" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" placeholder="Find a number" aria-label="Find a number" value="${esc(alsQ)}"></label>`;
   return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1()];
 }
 // Gruppen du har rullet til, er den som er merket til venstre.
@@ -190,13 +190,13 @@ function alsTreff(q){
 }
 const alsMerk=(t,q)=>{const O=q.toLowerCase().split(/\s+/).filter(Boolean),l=t.toLowerCase(),w=O.find(w=>l.includes(w));if(!w||l.length!==t.length)return esc(t);const i=l.indexOf(w);return`${esc(t.slice(0,i))}<mark>${esc(t.slice(i,i+w.length))}</mark>${esc(t.slice(i+w.length))}`};
 let alsL=[];
-function alsLukkSok(){$('alssk')?.remove();$('alsok')?.setAttribute('aria-expanded','false')}
+function alsLukkSok(){$('alssk')?.remove();$('alsok')?.removeAttribute('aria-controls');$('alsok')?.setAttribute('aria-expanded','false')}
 function alsTegnSok(){
   const f=$('alsok');if(!f||!alsQ.trim())return alsLukkSok();alsL=alsTreff(alsQ);alsI=Math.max(0,Math.min(alsI,alsL.length-1));
   let e=$('alssk');if(!e){e=document.createElement('div');e.id='alssk';e.popover='manual';e.setAttribute('role','listbox');e.setAttribute('aria-label','Numbers');document.body.append(e);e.showPopover()}
   e.innerHTML=alsL.map((t,i)=>`<button type="button" role="option" id="alst${i}" tabindex="-1" data-alst="${i}" aria-selected="${i===alsI}"><span><b class="el">${alsMerk(t.navn,alsQ)}</b>${t.under?`<span class="m el">${esc(t.under)}</span>`:''}</span><span class="m">${ALSNAVN[t.o]}</span><strong>${esc(t.v)}</strong></button>`).join('')||'<p class="m empty">No matches</p>';
   const r=f.getBoundingClientRect(),b=Math.min(520,innerWidth-24);e.style.cssText=`width:${b}px;left:${Math.max(12,Math.min(r.right-b,innerWidth-b-12))}px;top:${r.bottom+8}px;max-height:${Math.max(160,innerHeight-r.bottom-24)}px`;
-  f.setAttribute('aria-expanded','true');alsL.length?f.setAttribute('aria-activedescendant','alst'+alsI):f.removeAttribute('aria-activedescendant');
+  f.setAttribute('aria-expanded','true');f.setAttribute('aria-controls','alssk');alsL.length?f.setAttribute('aria-activedescendant','alst'+alsI):f.removeAttribute('aria-activedescendant');
 }
 // Til raden: området åpnes, raden står åpen midt på siden og lyser et øyeblikk. Et treff i en liste går til listen, som da viser alt.
 function alsGaa(t){
