@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:43:06Z",
+ "updated": "2026-12-30T11:43:11Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.181.0",
-   "updated": "2026-12-30T11:33:26Z",
-   "next": "Testing safer storage for 0.182.0",
-   "version": "0.181.0",
+   "status": "working",
+   "doing": "Testing 0.182.0 on Windows",
+   "updated": "2026-12-30T11:43:10Z",
+   "next": "Approving 0.182.0",
+   "version": "0.182.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.181.0",
+     "2026-12-30T11:33:26Z"
+    ],
     [
      "idle",
      "Approved 0.180.0",
@@ -174,11 +179,6 @@
      "idle",
      "Approved 0.177.0",
      "2026-12-30T08:16:40Z"
-    ],
-    [
-     "waiting",
-     "The content of 0.177.0 is approved, waiting for the finished package",
-     "2026-12-30T07:45:12Z"
     ]
    ]
   },
