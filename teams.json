@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T06:59:09Z",
+ "updated": "2026-12-30T07:09:22Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Calmer Events page is ready for testing",
-   "updated": "2026-12-30T06:15:06Z",
+   "doing": "Checked the next version, small fixes are ready for testing",
+   "updated": "2026-12-30T07:09:21Z",
    "log": [
+    [
+     "waiting",
+     "Calmer Events page is ready for testing",
+     "2026-12-30T06:15:06Z"
+    ],
     [
      "working",
      "Building the calmer Events page with one color per game",
@@ -472,11 +477,6 @@
      "waiting",
      "Events is tidier in narrow windows, waiting for testing",
      "2026-12-30T00:13:28Z"
-    ],
-    [
-     "waiting",
-     "Wishlist says Out today on release day, waiting for testing",
-     "2026-12-29T23:02:20Z"
     ]
    ]
   },
