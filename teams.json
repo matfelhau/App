@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T16:55:33Z",
+ "updated": "2026-12-30T17:24:00Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.189.0 on every page and on Windows",
-   "updated": "2026-12-30T16:55:32Z",
-   "next": "Give a yes or a no",
+   "status": "idle",
+   "doing": "Approved 0.189.0",
+   "updated": "2026-12-30T17:23:59Z",
    "version": "0.189.0",
    "log": [
+    [
+     "working",
+     "Testing 0.189.0 on every page and on Windows",
+     "2026-12-30T16:55:32Z"
+    ],
     [
      "working",
      "Checking the numbers in Game Market with 2,000 random trades",
@@ -174,11 +178,6 @@
      "idle",
      "Approved 0.185.0",
      "2026-12-30T14:00:12Z"
-    ],
-    [
-     "working",
-     "Testing 0.185.0 on Windows",
-     "2026-12-30T13:39:29Z"
     ]
    ]
   },
