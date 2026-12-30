@@ -13,10 +13,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - name: Hver del av måleskriptet, main og grenen etter hverandre på samme maskin
         shell: bash
         run: |
@@ -31,10 +31,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - shell: bash
         run: git show "$MAIN:side/maling.js" > ../gammel.js && node program/maaleblind-test.js ../gammel.js
   # Prøvene som kjører skriptet på ekte Windows: strømtelleren, nettstedene, programmene som er installert, og listene som venter mens et spill er åpent.
@@ -43,9 +43,9 @@ jobs:
     timeout-minutes: 15
     defaults: { run: { working-directory: program, shell: bash } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - run: mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
       - run: ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
       - run: node ../side/titler-test.js

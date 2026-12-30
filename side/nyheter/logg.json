@@ -1,7 +1,28 @@
 [
  {
+  "v": "0.186.0",
+  "d": "2026-12-30T14:32Z",
+  "n": [],
+  "r": [
+   "“See the page as it was” on the page for a game no longer gets stuck"
+  ]
+ },
+ {
+  "v": "0.185.0",
+  "d": "2026-12-30T13:37Z",
+  "n": [],
+  "r": [
+   "AI: a chat no longer hangs on Working when Claude Code or Codex closes halfway",
+   "AI: Stop right after Send now works",
+   "AI: chats made with /branch are no longer counted twice",
+   "Prices, release dates and events are fetched again after the clock on your PC has been wrong",
+   "One game without an answer from Steam no longer holds back the others",
+   "MAYA stops fetching things from the internet as soon as a game is in front"
+  ]
+ },
+ {
   "v": "0.184.0",
-  "d": "2026-12-30T12:15Z",
+  "d": "2026-12-30T13:03Z",
   "n": [],
   "r": [
    "A game you open through its own launcher is no longer in Library twice",
@@ -13,7 +34,7 @@
  },
  {
   "v": "0.183.0",
-  "d": "2026-12-30T12:08Z",
+  "d": "2026-12-30T12:54Z",
   "n": [],
   "r": [
    "Updates: a full disk, a locked file or a PC that goes to sleep no longer gets in the way of an update",

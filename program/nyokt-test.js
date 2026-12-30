@@ -94,6 +94,8 @@ async function test(n,f){
   await test('samme mappe og tilgang, bare fast tekst, ingen videre kjede',async a=>{
     const b=await a.be(305);assert.equal(b.start.cwd,a.mappe);assert.equal(b.start.approvalPolicy,'on-request');assert.equal(b.start.sandbox,'workspace-write');
     b.item(linje(306));b.slutt();await a.ro();assert.equal(a.økter.length,2);
+    // At økta er slutt, skrives etterpå, gjennom en .tmp som så får det riktige navnet.
+    for(let i=0;i<100&&(fs.existsSync(path.join(a.DIR,'ny-okt.json.tmp'))||/"aktiv":true/.test(fs.readFileSync(path.join(a.DIR,'ny-okt.json'),'utf8')));i++)await vent(10);
     for(const f of fs.readdirSync(a.DIR,{withFileTypes:true}))if(f.isFile())assert.doesNotMatch(fs.readFileSync(path.join(a.DIR,f.name),'utf8'),/privat prøve|Kort tittel|MAYA new chat|Read issue/)
   });
   await test('ingen oppgave hvis serveren gir mer tilgang',async a=>{
