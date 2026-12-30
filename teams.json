@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:16:50Z",
+ "updated": "2026-12-30T01:16:53Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.169.0 is out",
-   "updated": "2026-12-30T01:16:49Z",
+   "status": "working",
+   "doing": "Putting 0.171.0 together",
+   "updated": "2026-12-30T01:16:53Z",
    "log": [
+    [
+     "idle",
+     "0.169.0 is out",
+     "2026-12-30T01:16:49Z"
+    ],
     [
      "working",
      "Putting everything that needs a restart into 0.171.0",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.166.0 with safer storage",
      "2026-12-29T18:20:17Z"
-    ],
-    [
-     "idle",
-     "0.165.0 is out",
-     "2026-12-29T18:20:13Z"
     ]
    ]
   },
