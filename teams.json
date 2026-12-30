@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:51:30Z",
+ "updated": "2026-12-30T05:51:38Z",
  "teams": [
   {
    "id": "development",
@@ -661,9 +661,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Testing voice commands on Windows",
-   "updated": "2026-12-30T04:51:25Z",
+   "doing": "Running all tests on Windows once more",
+   "updated": "2026-12-30T05:51:38Z",
    "log": [
+    [
+     "working",
+     "Testing voice commands on Windows",
+     "2026-12-30T04:51:25Z"
+    ],
     [
      "working",
      "Making voice commands in MAYA fast enough",
@@ -708,11 +713,6 @@
      "working",
      "Measuring on Windows if the new pages make MAYA slower",
      "2026-12-29T18:51:24Z"
-    ],
-    [
-     "waiting",
-     "Music with the sound off needs one last test on the PC",
-     "2026-12-29T17:51:31Z"
     ]
    ]
   },
