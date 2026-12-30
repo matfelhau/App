@@ -914,10 +914,11 @@ while($true){
     if(p==='kopierbilder:')return kopierbilder(String(d));
     if(p==='slettbilde:')return slettbilde(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
-    if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});
+    if(p==='slett-kopier:'){// Er én fil låst, slettes alle de andre likevel, og siden får vite om den som står igjen.
+      let sfeil=null;const bort=(f,o)=>{try{fs.rmSync(f,{force:true,maxRetries:3,...o})}catch(e){sfeil||=e}};
+      for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))bort(path.join(DATA,n));for(const m of[LITE,VB,PRIKON,VAREB])bort(m,{recursive:true});
       // Listene som er hentet fra nettet, hentes igjen når de trengs. saker.js har sine i minnet også.
-      saker?.glem();for(const n of['typer.json','typer.json.tmp'])fs.rmSync(path.join(DIR,'omspill',n),{force:true});
-      for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))fs.rmSync(path.join(DATA,n));return true}
+      try{saker?.glem()}catch(e){sfeil||=e}for(const n of['typer.json','typer.json.tmp'])bort(path.join(DIR,'omspill',n));if(sfeil)throw sfeil;return true}
     return null};
   const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     // En kopi du har fra før, skrives aldri over.

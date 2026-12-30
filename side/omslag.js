@@ -36,7 +36,7 @@ function osTopp(T){
 }
 // Toppen går videre av seg selv, sju sekunder på hvert spill. Den står når du peker på den, bruker tastaturet i den, har en meny åpen, spiller, eller nettopp har bladd selv.
 let osRull=true,osSelv=0;try{osRull=localStorage.getItem('altmulig-bibrull')!=='0'}catch{}
-const osGaar=()=>{if(document.hidden)return false;const h=document.querySelector('.hvi');return osRull&&!!h?.querySelector('.hbn')&&!h.matches(':hover')&&!h.querySelector(':focus-visible')&&!$('smeny')&&!$('dlg').open&&!playing()&&Date.now()-osSelv>2e4&&!matchMedia('(prefers-reduced-motion:reduce)').matches};
+const osGaar=()=>{if(roBorte())return false;const h=document.querySelector('.hvi');return osRull&&!!h?.querySelector('.hbn')&&!h.matches(':hover')&&!h.querySelector(':focus-visible')&&!$('smeny')&&!$('dlg').open&&!playing()&&Date.now()-osSelv>2e4&&!matchMedia('(prefers-reduced-motion:reduce)').matches};
 setInterval(()=>{if(osGaar())osBla(1)},7e3);
 function osBla(d){
   const T=osToppen(synlige().filter(x=>x.s==='ok')),n=T.length,b=document.querySelector('.hbn');if(n<2)return;const i=(Math.max(0,T.findIndex(x=>x.id===btopp))+ +d+n)%n,fok=document.activeElement?.closest?.('.hbl');btopp=T[i].id;if(!b||b.children.length!==n)return draw();

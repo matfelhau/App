@@ -23,7 +23,7 @@ function midtTom(){
   const T='.tms,.sbtom,.pasm,.empty:not([aria-busy])',S=[...$('view').children].filter(e=>e.childElementCount&&!e.matches('.skjul,[hidden]')),s=S.length===1&&S[0].tagName==='SECTION'?S[0]:null,K=s?s.matches(T)?[s]:[...s.children].filter(e=>!e.matches('.t,.skjul,[hidden]')):[];
   $('main').classList.toggle('midt',K.length===1&&K[0].matches(T)&&(K[0]===s||[...s.childNodes].every(n=>n.nodeType!==3||!n.data.trim())));
 }
-const tomSide=(i,t,s,k='')=>`<div class="tms"><i>${ic(i)}</i><b>${t}</b><p>${s}</p>${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
+const tomSide=(i,t,s,k='')=>`<div class="tms"><i>${ic(i)}</i><b>${t}</b>${s?`<p>${s}</p>`:''}${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
 // Har snarveien et vindu åpent nå? Windows gir navnet på programfilen, og Steam sitt vindu eies av steamwebhelper.
 // vinduTil gir navnet på programfilen som har vinduet, eller ''.
 // Snarveien kan ha fått et eget navn. snProg gir navnet på programmet bak den.

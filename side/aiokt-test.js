@@ -11,7 +11,7 @@ const okt=(o={},x={})=>apne({hash:'ai/'+id('c',2),svar:{st:'ok',L:L.map(r=>r.id=
 const rader=(p,s='')=>p.$$eval('.aiov '+s+'.aior b',E=>E.map(e=>e.textContent)),grupper=p=>p.$$eval('.aiog',E=>E.map(e=>e.innerText.replace(/\\s+/g,' ').trim()));
 await Promise.all([
 async()=>{const p=await okt(),t=()=>p.t('#view');
- ok('bare hovedøkten og de som jobber vises',(await rader(p)).join('|')==='Main session|Test the new path finding|Look for slow code|'+A.at(-1).n,await rader(p));ok('hovedøkten venter på agentene',/Main sessionWaits for 3 agents/.test(await t()),await t());
+ ok('bare hovedøkten og de som jobber vises',(await rader(p)).join('|')==='Main chat|Test the new path finding|Look for slow code|'+A.at(-1).n,await rader(p));ok('hovedøkten venter på agentene',/Main chatWaits for 3 agents/.test(await t()),await t());
  ok('hva agentene gjør nå, og ringen',/Running a command.*Reading world\\.js.*Editing news\\.md/.test(await t())&&await p.locator('.aior .aysp').count()===3);
  const g=await grupper(p);ok('én rad per dag, den siste øverst',g.length===2&&/^Today 5 agents, 1 stopped 42 min$/.test(g[0])&&/^Yesterday 12 agents 5 h 6 min$/.test(g[1]),g);
  ok('fem steg, tre filer, tokens til høyre',await p.locator('.aihd li').count()===5&&(await p.t('.r>section:last-child')).match(/file\\d+\\.js\\d+ change/g).length===3&&/Tokens/.test(await p.t('.r>section:last-child')));
@@ -22,9 +22,9 @@ async()=>{const p=await okt(),t=()=>p.t('#view');
 ...[[1440,0,'bredt'],[1440,1,'morkt'],[420,0,'smalt'],[1000,0,'middels'],[360,1,'smalest']].map(([w,mork,n])=>async()=>{const p=await okt({},{w,h:w<500?900:900,mork:!!mork});await utenGlid(p);await bilde(p,n,w<500);await p.trykk('.aiog');await utenGlid(p);
  const r=await p.evaluate(()=>{const o=[...document.querySelectorAll('.aiov .aior,.aiov .aiog')].map(e=>{const K=[...e.children].filter(x=>x.offsetWidth||x.getBoundingClientRect().width).map(x=>x.getBoundingClientRect());return K.some((k,i)=>i&&k.left<K[i-1].right-.5)}),t=[...document.querySelectorAll('.aior>span,.aiog>u')].filter(e=>e.scrollWidth>e.clientWidth+1).length,b=[...document.querySelectorAll('.aior b')].map(e=>e.offsetWidth);return{over:o.filter(Boolean).length,t,min:Math.min(...b)}});ok('ingenting ligger oppå hverandre ved '+w,await rett(p)&&!r.over&&!r.t&&r.min>=100,r);await bilde(p,n+'-apen',w<500);await p.context().close()}),
 async()=>{ // Uten agenter, uten filer, ferdig, og Codex med bare kallenavn
- let p=await okt({A:[],F:[],hend:[],filer:0,siste:''});ok('uten agenter: ingen tom overskrift',!/Done|Files$/.test((await p.$$eval('#view h2',E=>E.map(e=>e.textContent))).join())&&(await rader(p)).join()==='Main session',await p.t('#view'));await p.context().close();
+ let p=await okt({A:[],F:[],hend:[],filer:0,siste:''});ok('uten agenter: ingen tom overskrift',!/Done|Files$/.test((await p.$$eval('#view h2',E=>E.map(e=>e.textContent))).join())&&(await rader(p)).join()==='Main chat',await p.t('#view'));await p.context().close();
  p=await okt({A:A.filter(a=>a.st!=='jobber'),status:'idle',ferdig:true,ny:false});ok('ferdig økt: ikke «Working now»',/Who did what/.test(await p.t('.aiov'))&&!/Working now|Waits for/.test(await p.t('.aiov')),await p.t('.aiov'));await utenGlid(p);await bilde(p,'ferdig');await p.context().close();
- const X=N.map((n,i)=>ag(n,i>9?'jobber':'ferdig',T(18,i*3),3,null,'worker'));p=await okt({A:X});ok('Codex: kallenavnet, aldri en gjettet oppgave',(await rader(p)).join()==='Main session,Hubble,Ampere',await rader(p));await p.context().close();
+ const X=N.map((n,i)=>ag(n,i>9?'jobber':'ferdig',T(18,i*3),3,null,'worker'));p=await okt({A:X});ok('Codex: kallenavnet, aldri en gjettet oppgave',(await rader(p)).join()==='Main chat,Hubble,Ampere',await rader(p));await p.context().close();
  p=await okt({F:F.slice(0,3),filer:3});ok('tre filer trenger ingen knapp',!await p.locator('.aitk+.bt').count());await p.context().close()},
 ].map(f=>f().catch(e=>ok('prøven gikk',false,e.stack))));
 ok('ingen feil på siden',!errs.length,errs);await b.close();console.log(pass+' ok, '+feil+' feil');process.exit(feil?1:0)})();`;

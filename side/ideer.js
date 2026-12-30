@@ -14,17 +14,22 @@ const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l)
 const ideRolig=()=>['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
 /* ---------- Mappene ---------- */
 // IDEMAPPE={prosjekt: en økt der mappen finnes, eller '' når mappen er borte}. Bare i minnet, og bare visningen: idéer, svar, timer og filer røres aldri. Uten svar vises prosjektet som før.
-const IDEMAPPE=new Map,IDEFLYTTET=new Map;let ideMapT=0,ideMapG=false;
+// IDEDOBLE={prosjekt: mappen som brukes} når det er flere mapper med samme navn. Bare i minnet, til hintet.
+const IDEMAPPE=new Map,IDEFLYTTET=new Map,IDEDOBLE=new Map;let ideMapT=0,ideMapG=false;
+// Den ene økten som sier hvilken mappe et prosjekt bruker: New chat, Open folder, Delete folder, Ideas og endringene. Det er den siste der mappen finnes, ellers den siste.
+const aiMapOkter=p=>{const E=aiEgne(p.O),s=aiSisteOkt(E);return[s,...E.filter(o=>o!==s).sort((a,b)=>b.e-a.e)].slice(0,400).map(o=>o.id)},aiProOkt=p=>{const id=IDEMAPPE.get(p.w);return id&&aiEgne(p.O).some(o=>o.id===id)?id:aiHjemOkt(p).id};
+const aiProSti=w=>own&&!demo&&IDEDOBLE.get(w)||'',aiStiHint=w=>aiProSti(w)?` title="${esc(aiProSti(w))}"`:'';
 async function ideMapper(){
   if(!own||demo||!loaded||ideMapG||document.hidden||playing())return;
   const P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).slice(0,400);if(!P.length)return;ideMapG=true;ideMapT=Date.now();
   try{
-    const R=JSON.parse(await desk.fs.readFile('idemapper:'+P.map(p=>aiEgne(p.O).sort((a,b)=>b.e-a.e).slice(0,40).map(o=>o.id).join()).join(';')));
+    const Q=P.map(p=>aiMapOkter(p).join()).join(';'),R=JSON.parse(await desk.fs.readFile('idemapper:'+Q));
     // Mens du skriver, eller en dialog er åpen, står prosjektet. Ellers kunne et svar havnet i et annet.
     if(!Array.isArray(R)||R.length!==P.length||ideRolig()||ideStarter||$('dlg').open){ideMapT=0;return}
     let nytt=false;P.forEach((p,i)=>{const id=R[i],før=IDEMAPPE.get(p.w);if(typeof id!=='string'||id===før)return;IDEMAPPE.set(p.w,id);if(id==='')ideMapT=Date.now()-59e4;if(id===''||før!==undefined||IDX.get(p.w)?.st==='flyttet'){nytt=true;IDX.delete(p.w);IDEANT.delete(p.w)}});
     // Prosjektene der programmet bruker en annen mappe enn den i loggen. De kan få en annen under «…» på prosjektet.
     try{const F=new Set(JSON.parse(await desk.fs.readFile('aiflyttede:'+R.filter(x=>typeof x==='string'&&x).join())));IDEFLYTTET.clear();P.forEach((p,i)=>{if(F.has(R[i]))IDEFLYTTET.set(p.w,R[i])})}catch{}
+    try{const D=JSON.parse(await desk.fs.readFile('aidoble:'+Q));if(Array.isArray(D)&&D.length===P.length)P.forEach((p,i)=>{if(typeof D[i]==='string'&&D[i]!==(IDEDOBLE.get(p.w)||'')){D[i]?IDEDOBLE.set(p.w,D[i]):IDEDOBLE.delete(p.w);nytt=true}})}catch{}
     if(nytt){if(ideVises())draw();else soft();if(NY)nyTegn()}
   }catch{}finally{ideMapG=false}
 }
@@ -67,7 +72,7 @@ async function ideJobbAndre(vist){
 }
 function ideJobbLinje(w){
   const j=IDEJOBB.get(w);if(!j)return'';const k=j.tom?'tom':ideJobbKol(j)==='vent'?'vent':'jobb',n=aiProg(j.id),m=Math.floor((Date.now()-j.t)/6e4);
-  return`<div class="iqj" role="status">${k==='jobb'?aySpinn:ic(j.k==='c'?'logo-claude':'logo-codex')}<span>${k==='tom'?`${n} stopped without any new ideas`:k==='vent'?`${n} needs an answer from you`:`${n} is finding ideas for ${esc(w)}`}</span>${k==='jobb'&&m?`<span class="m">${m} min</span>`:''}<button class="bt" data-do="acapne" data-id="${j.id}">Open the session</button>${k==='tom'?`<button class="bt ikon" data-do="iqlukk" aria-label="Close" title="Close">${ic('x')}</button>`:''}</div>`;
+  return`<div class="iqj" role="status">${k==='jobb'?aySpinn:ic(j.k==='c'?'logo-claude':'logo-codex')}<span>${k==='tom'?`${n} stopped without any new ideas`:k==='vent'?`${n} needs an answer from you`:`${n} is finding ideas for ${esc(aprNavn(w))}`}</span>${k==='jobb'&&m?`<span class="m">${m} min</span>`:''}<button class="bt" data-do="acapne" data-id="${j.id}">Open the chat</button>${k==='tom'?`<button class="bt ikon" data-do="iqlukk" aria-label="Close" title="Close">${ic('x')}</button>`:''}</div>`;
 }
 // Bildene hentes ett om gangen når de vises, og de siste 30 beholdes. Appen slipper bare bilder som data:, aldri blob:.
 const ideBilderBort=()=>IDEBI.clear();
@@ -90,7 +95,7 @@ function ideKort(x,p,topp){
 const ideProg=p=>{const k=ideK||p.id[0];return!nyFinnes(k)&&nyFinnes(k==='c'?'x':'c')?k==='c'?'x':'c':k};
 function ideBeFelt(p,avbryt){
   const k=ideProg(p),g=agHoved(k),n=aiProg(k),fins=nyFinnes(k),S=ideStart?.inne&&ideStart.p.w===p.w?ideStart:null,gaar=!!S&&ideStarter;
-  return`<form class="iqbe" id="iqbe"><h3>Ideas for ${esc(p.w)}</h3><textarea class="in" id="iqom" rows="3" maxlength="2000" placeholder="What should they be about? You can leave this empty" aria-label="What should they be about?" ${gaar?'readonly':''}>${esc(IDEOM.get(p.w)||'')}</textarea>
+  return`<form class="iqbe" id="iqbe"><h3>Ideas for ${esc(aprNavn(p.w))}</h3><textarea class="in" id="iqom" rows="3" maxlength="2000" placeholder="What should they be about? You can leave this empty" aria-label="What should they be about?" ${gaar?'readonly':''}>${esc(IDEOM.get(p.w)||'')}</textarea>
    <div><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([q,i])=>`<button type="button" data-do="iqmed" data-id="${q}" aria-pressed="${k===q}">${ic(i)}${aiProg(q)}</button>`).join('')}</div>${avbryt?'<button type="button" class="bt" data-do="iqavbryt">Cancel</button>':''}<button class="bt bk" ${gaar||ideStarter||!fins?'disabled':''}>${gaar?`${aySpinn}Starting…`:`${ic('lightbulb')}Give me five ideas`}</button></div>
    <p class="m">${fins?g?`${agIgjen(g)}% left of your ${n} limit. `:'':`${n} wasn’t found on this PC. `}<button type="button" class="under" data-do="iqhele">See the whole message</button></p><p class="er" role="alert">${esc(S?.spill&&!playing()&&Date.now()-S.spill>15e3?'':S?.feil||'')}</p></form>`;
 }

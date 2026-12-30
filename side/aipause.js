@@ -33,7 +33,7 @@ function aiPause(id){
   };draw();say('Paused. It comes back when you write to it.',true);
 }
 const aiPauseAv=id=>{if(venterPåFil())return;aiMerkId('aipause',id,0);draw()};
-const aiPauseKnapp=(r,k)=>aiKanPause(r,k)?`<button class="bt ikon aimr" data-do="aipause" data-id="${r.id}" aria-label="Pause this session" title="Pause">${ic('pause')}</button>`:'';
+const aiPauseKnapp=(r,k)=>aiKanPause(r,k)?`<button class="bt ikon aimr" data-do="aipause" data-id="${r.id}" aria-label="Pause this chat" title="Pause">${ic('pause')}</button>`:'';
 const aiPauseValg=id=>{const r=AINAA?.L.find(r=>r.id===id),k=r&&aiKol(r);return!r?[]:k==='lagt'?[['rotate-ccw','Remove the pause',()=>aiPauseAv(id)]]:aiKanPause(r,k)?[['pause','Pause',()=>aiPause(id)]]:[]};
 // Varselet om at en økt har stoppet, gjelder ikke det som er på pause, eller det en fast jobb gjør.
 const aiStille=(id,t)=>{const r=AINAA?.L.find(r=>r.id===id);return t<=(store.aipause?.[id]||0)+6e4||!!r?.pro||!!r?.selv&&r.e>=t-6e4};

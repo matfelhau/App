@@ -75,7 +75,7 @@ public class Hjelper{
  [DllImport("kernel32.dll")]static extern IntPtr CreateToolhelp32Snapshot(uint f,uint p);[DllImport("kernel32.dll")]static extern bool CloseHandle(IntPtr h);
  [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]struct PE{public uint cb,bruk,pid;public IntPtr heap;public uint modul,traader,forelder;public int pri;public uint flagg;[MarshalAs(UnmanagedType.ByValTStr,SizeConst=260)]public string fil;}
  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,EntryPoint="Process32FirstW")]static extern bool Process32First(IntPtr s,ref PE p);[DllImport("kernel32.dll",CharSet=CharSet.Unicode,EntryPoint="Process32NextW")]static extern bool Process32Next(IntPtr s,ref PE p);
- static readonly object laas=new object();static volatile string exe="";static volatile int spill=0;static volatile string discord="";static readonly List<Lyd> L=new List<Lyd>();static readonly List<int> vakt=new List<int>();static StreamWriter ut;
+ static readonly object laas=new object();static volatile string exe="";static volatile int spill=0;static volatile string discord="";static bool discordAv=false;static readonly List<Lyd> L=new List<Lyd>();static readonly List<int> vakt=new List<int>();static StreamWriter ut;
  public static void Si(string s){lock(laas){try{ut.WriteLine(s);ut.Flush();}catch{}}}
  static string Navn(int pid){try{using(Process p=Process.GetProcessById(pid))return p.ProcessName;}catch{return "";}}
  // Det øverste Discord-programmet eier alle de andre, og lyden kommer fra ett av dem.
@@ -89,14 +89,16 @@ public class Hjelper{
    // Endrer vinduet størrelse, noteres det, så steder i bildet kan finnes igjen senere.
    if(vindu!=IntPtr.Zero&&!IsIconic(vindu)){RC q;if(GetClientRect(vindu,out q)&&q.r>0&&q.b>0&&(q.r!=vb||q.b!=vh)){vb=q.r;vh=q.b;Si("storrelse\t"+vb+"\t"+vh);}}
    if(spill!=0&&Navn(spill)==""){int q=spill;spill=0;Si("ute\t"+q);}
-   if(discord!=""&&i%10==0){int d=Discord();if(d!=0){string m=discord;discord="";lock(L)L.Add(new Lyd("discord",d,m));}}
+   if(discord!=""&&i%10==0){int d=Discord();if(d!=0){string m=discord;discord="";lock(L)if(!discordAv)L.Add(new Lyd("discord",d,m));}}
    if(i%20==19)lock(L)foreach(Lyd l in L)Si("topp\t"+l.Navn+"\t"+l.Topp);
   }catch(Exception e){Si("feil\t"+e.Message.Replace('\t',' ').Replace('\n',' ').Replace('\r',' '));}i++;Thread.Sleep(500);}}
+ // Slått av i Settings mens noe tas opp. Bare den ene lyden stopper, og det som alt er tatt opp, blir stående.
+ static void Av(string navn){List<Lyd> A=new List<Lyd>();lock(L){if(navn=="discord"){discordAv=true;discord="";}for(int i=L.Count-1;i>=0;i--)if(L[i].Navn==navn){A.Add(L[i]);L.RemoveAt(i);}}foreach(Lyd l in A)l.Slutt();}
  static void Stopp(){discord="";Lyd[] A;lock(L){A=L.ToArray();L.Clear();}foreach(Lyd l in A)l.Slutt();}
  public static void Kjor(StreamReader inn){
   ut=new StreamWriter(Console.OpenStandardOutput(),new UTF8Encoding(false));Thread t=new Thread(Se);t.IsBackground=true;t.Start();Si("klar");string s;
   while((s=inn.ReadLine())!=null){string[] a=s.Split('\t');try{
-    if(a[0]=="vindu")exe=a[1];else if(a[0]=="lyd"){Lyd l=new Lyd(a[1],int.Parse(a[2]),a[3]);lock(L)L.Add(l);}else if(a[0]=="discord")discord=a[1];else if(a[0]=="lydstopp"){Stopp();Si("stoppet");}else if(a[0]=="vakt")vakt.Add(int.Parse(a[1]));else if(a[0]=="ferdig"){Stopp();return;}
+    if(a[0]=="vindu")exe=a[1];else if(a[0]=="lyd"){Lyd l=new Lyd(a[1],int.Parse(a[2]),a[3]);lock(L)L.Add(l);}else if(a[0]=="discord")discord=a[1];else if(a[0]=="lydav")Av(a[1]);else if(a[0]=="lydstopp"){Stopp();Si("stoppet");}else if(a[0]=="vakt")vakt.Add(int.Parse(a[1]));else if(a[0]=="ferdig"){Stopp();return;}
    }catch(Exception e){Si("feil\t"+e.Message.Replace('\t',' ').Replace('\n',' ').Replace('\r',' '));}}
   // MAYA er borte uten å si fra. Da stoppes opptaket, så ingenting blir stående og ta opp.
   Stopp();foreach(int p in vakt)if(Navn(p)=="ffmpeg")try{using(Process q=Process.GetProcessById(p))q.Kill();}catch{}
