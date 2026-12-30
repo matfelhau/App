@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.190.0",
+  "d": "2026-12-30T17:25Z",
+  "n": [],
+  "r": [
+   "Spending: subscriptions from the 29th, 30th or 31st no longer look like a new cost on the last day of a shorter month",
+   "Spending: MAYA doesn’t ask about a purchase you’ve already added yourself",
+   "Spending and League: a double press, or holding Enter, only counts for one row",
+   "League: Year shows it when two games are level",
+   "League: Best of seven no longer gets two matches that are the same when you merge games",
+   "Game Market: holding Enter on Buy, Sell or Upgrade counts once"
+  ]
+ },
+ {
   "v": "0.189.0",
   "d": "2026-12-30T16:54Z",
   "n": [],
