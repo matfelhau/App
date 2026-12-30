@@ -35,7 +35,7 @@ function krTidSjekk(g,o,nå,før,K){
 }
 // Tiden telles når PC-en er i bruk. Er MAYA lukket, telles ingenting, og det tas ikke igjen etterpå.
 function krSjekk(nå=Date.now()){
-  if(demo||!loaded||nå-krSist<2e4&&nå>=krSist)return;const før=krSist;krSist=nå;const R=krListe().filter(([,o])=>!o.av);if(!R.length)return;const i=key(nå);let _K=null;const K=()=>_K||=kurser(),gjelder=(o,k)=>o.dg.includes(krUkedag(k));krNy=false;
+  if(demo||!loaded||nå-krSist<2e4&&nå>=krSist||klBak(nå))return;const før=krSist;krSist=nå;const R=krListe().filter(([,o])=>!o.av);if(!R.length)return;const i=key(nå);let _K=null;const K=()=>_K||=kurser(),gjelder=(o,k)=>o.dg.includes(krUkedag(k));krNy=false;
   for(const[g,o]of R){
     if(o.naar==='tid'){krTidSjekk(g,o,nå,før,K);continue}
     if(o.naar==='ferdig'){
