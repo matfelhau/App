@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T08:51:22Z",
+ "updated": "2026-12-30T09:04:40Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Checked the packed next version, no problems found",
-   "updated": "2026-12-30T07:57:41Z",
+   "status": "waiting",
+   "doing": "League gives no points before a game is played, ready for testing",
+   "updated": "2026-12-30T09:04:39Z",
    "log": [
+    [
+     "idle",
+     "Checked the packed next version, no problems found",
+     "2026-12-30T07:57:41Z"
+    ],
     [
      "idle",
      "Smoother Events panel is in 0.177.0",
@@ -472,11 +477,6 @@
      "waiting",
      "Keyboard fixes on the AI page are done and tested on Windows, waiting for testing",
      "2026-12-30T03:13:18Z"
-    ],
-    [
-     "waiting",
-     "Keyboard and screen reader pass is done, waiting for testing",
-     "2026-12-30T02:42:06Z"
     ]
    ]
   },
