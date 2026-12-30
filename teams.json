@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T12:35:07Z",
+ "updated": "2026-12-30T12:51:30Z",
  "teams": [
   {
    "id": "development",
@@ -603,11 +603,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "The review of how MAYA updates itself is done",
-   "updated": "2026-12-30T12:23:41Z",
-   "next": "The next review when it is ready",
+   "status": "working",
+   "doing": "Reviewing what the MAYA page is allowed to do",
+   "updated": "2026-12-30T12:51:29Z",
    "log": [
+    [
+     "idle",
+     "The review of how MAYA updates itself is done",
+     "2026-12-30T12:23:41Z"
+    ],
     [
      "working",
      "Reviewing how MAYA updates itself",
@@ -652,11 +656,6 @@
      "idle",
      "Review of the new AI page is done",
      "2026-12-30T07:46:59Z"
-    ],
-    [
-     "idle",
-     "Review of moved project folders is done",
-     "2026-12-30T06:53:45Z"
     ]
    ]
   },
