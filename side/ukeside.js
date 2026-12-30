@@ -6,7 +6,7 @@ const forsteUke=()=>{const f=maalteDager().filter(k=>{for(const n in store.days[
 // Verdien av alt i Game Market på slutten av dagen k dager siden.
 const verdiDag=(K,k)=>{const til=+dayAt(k-1);return ubrukt(til)+fiVerdi(K,k)-bnkGjeld(til)+[...new Set(handler().map(h=>h[1]))].reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0)};
 function ukeTall(u,k0,k1,nå,S){
-  const n=k0-k1+1,tot=span(k0,k1,'c:Spill'),fu=forsteUke(),før=u>fu&&(pluss(u,-7)>fu||!!store.days[fu]),was=før?span(k0+7,k1+7,'c:Spill'):0,R=[['clock','bl','Played',dur(tot),delta(tot,was),was>=1?nå&&n<7?`${dur(was)} by ${WD[n-1]} last week`:`${dur(was)} the week before`:`${fl(S.length,'session')}`]];
+  const n=k0-k1+1,tot=span(k0,k1,'c:Spill'),fu=forsteUke(),før=u>fu&&(pluss(u,-7)>fu||!!store.days[fu]),was=før?span(k0+7,k1+7,'c:Spill'):0,R=[['clock','bl','Played',dur(tot),tot<1?'':delta(tot,was),was>=1?nå&&n<7?`${dur(was)} by ${WD[n-1]} last week`:`${dur(was)} the week before`:`${fl(S.length,'session')}`]];
   if(handler().some(h=>h[0]<+dayAt(k1-1))){const K=kurser(),a=verdiDag(K,k0+1),b=verdiDag(K,k1),d=Math.round(b-a);R.push(['trending-up','gr','Game Market',(d>0?'+':d<0?'−':'')+nf(Math.abs(d)),'',`${nf(b)} coins in total`])}
   const Vtur=veVei().V,mus=k=>Vtur.findLast(q=>q.k<k)?.m||0,m0=mus(u),m1=mus(pluss(u,7));
   if(m1>m0){const a=reise(m0),b=reise(m1),ny=b.tur>a.tur||b.i>a.i;R.push(['map-pin','li','World',ned0((m1-m0)/10)+' km','',ny&&(b.i||b.tur>a.tur)?`You passed ${b.P[b.i][0]}`:nå?`${opp0(b.igjen)} km to ${b.neste}`:`On the way to ${b.neste}`])}
