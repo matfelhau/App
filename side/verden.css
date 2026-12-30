@@ -24,7 +24,7 @@
 /* Spillbildet bak teksten på kortene i Boss og på vinneren i War. */
 .ukbossk article,.twv{isolation:isolate}.ukbossk article>.bi,.twv>.bi{position:absolute;inset:0;margin:0;z-index:-1}
 /* War: hele spillnavnet får plass. Kolonnene under Eaten er felles for radene, så bildene bare tar plassen de trenger. */
-.twt{padding:0 14px}.twt>div{padding:18px 8px;gap:11px}.twt small:is(small){white-space:normal;line-height:17px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.twt>div{padding:18px 8px;gap:11px}.twt small:is(small){white-space:normal;line-height:17px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .twk{grid-template-columns:30px minmax(0,1fr) auto auto;column-gap:14px}.twk>div{grid-column:1/-1;grid-template-columns:subgrid}.twk .twmat:is(div,span){width:auto;padding-left:6px}
 @container(max-width:600px){.twk{column-gap:10px}.twk .twmat:is(div,span){padding-left:0}}
 .twk .el:is(span),.twf .el:is(span){white-space:normal;overflow-wrap:anywhere;line-height:19px}
