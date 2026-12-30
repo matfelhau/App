@@ -1,14 +1,25 @@
 {
  "v": 1,
- "updated": "2026-12-30T10:40:05Z",
+ "updated": "2026-12-30T10:51:34Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Collecting changes for the next version",
-   "updated": "2026-12-30T10:13:23Z",
+   "doing": "Running the last tests of 0.180.0",
+   "updated": "2026-12-30T10:51:31Z",
+   "version": "0.180.0",
    "log": [
+    [
+     "idle",
+     "0.179.0 is out",
+     "2026-12-30T10:51:31Z"
+    ],
+    [
+     "working",
+     "Collecting changes for the next version",
+     "2026-12-30T10:13:23Z"
+    ],
     [
      "idle",
      "0.179.0 is out",
@@ -48,26 +59,21 @@
      "waiting",
      "Waiting for the last fixes to the new AI page",
      "2026-12-30T08:17:14Z"
-    ],
-    [
-     "idle",
-     "0.177.0 is out",
-     "2026-12-30T08:17:09Z"
-    ],
-    [
-     "working",
-     "Putting 0.177.0 through its last tests",
-     "2026-12-30T07:51:41Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "idle",
-   "doing": "Put together the New Year fixes for 0.179.0",
-   "updated": "2026-12-30T09:51:24Z",
+   "status": "working",
+   "doing": "Moving the tests on GitHub to newer tools",
+   "updated": "2026-12-30T10:51:31Z",
    "log": [
+    [
+     "idle",
+     "Put together the New Year fixes for 0.179.0",
+     "2026-12-30T09:51:24Z"
+    ],
     [
      "working",
      "0.179.0 er satt sammen og hos Test, venter på Windows",
@@ -112,11 +118,6 @@
      "working",
      "Making Ask Maya say so when it does not know an answer",
      "2026-12-30T04:51:25Z"
-    ],
-    [
-     "working",
-     "Ask Maya i søket er hos Test",
-     "2026-12-30T04:43:53Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -184,10 +185,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Checked four new pages in 0.179.0, waiting for new wishes",
-   "updated": "2026-12-30T09:56:50Z",
+   "status": "idle",
+   "doing": "Checked four new pages in 0.179.0 against the sketches",
+   "updated": "2026-12-30T10:51:31Z",
    "log": [
+    [
+     "waiting",
+     "Checked four new pages in 0.179.0, waiting for new wishes",
+     "2026-12-30T09:56:50Z"
+    ],
     [
      "working",
      "Comparing the new pages with the sketches",
@@ -232,11 +238,6 @@
      "waiting",
      "The answers on Ask Maya are handed to the teams building it",
      "2026-12-30T03:51:50Z"
-    ],
-    [
-     "working",
-     "Removing folders that no longer exist from Ideas",
-     "2026-12-30T02:51:28Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -423,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Every game on Events has a real color, ready for testing",
-   "updated": "2026-12-30T10:02:17Z",
+   "status": "idle",
+   "doing": "Every game on Events has a real color, comes in 0.180.0",
+   "updated": "2026-12-30T10:51:31Z",
    "log": [
+    [
+     "waiting",
+     "Every game on Events has a real color, ready for testing",
+     "2026-12-30T10:02:17Z"
+    ],
     [
      "idle",
      "League gives no points before a game is played, comes in 0.179.0",
@@ -471,11 +477,6 @@
      "waiting",
      "Timely messages are approved, the new League banner is with Testing",
      "2026-12-30T04:51:25Z"
-    ],
-    [
-     "waiting",
-     "New timely notifications are being tested, a game banner waits for an answer",
-     "2026-12-30T04:29:07Z"
     ]
    ]
   },
@@ -483,9 +484,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "idle",
-   "doing": "Recording waits longer between tries when a download fails",
-   "updated": "2026-12-30T09:51:24Z",
+   "doing": "Turning off the microphone now stops it right away, comes in 0.180.0",
+   "updated": "2026-12-30T10:51:31Z",
    "log": [
+    [
+     "idle",
+     "Recording waits longer between tries when a download fails",
+     "2026-12-30T09:51:24Z"
+    ],
     [
      "working",
      "Running the last tests that never ran on Windows",
@@ -530,11 +536,6 @@
      "waiting",
      "Fights from Neverness to Everness are ready for 0.172.0",
      "2026-12-30T01:52:18Z"
-    ],
-    [
-     "idle",
-     "Characters and Clips are tidier in narrow windows",
-     "2026-12-30T00:51:28Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -542,10 +543,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Tidying the last loose ends on the new AI page",
-   "updated": "2026-12-30T09:51:58Z",
+   "status": "idle",
+   "doing": "The last fixes to the new AI page come in 0.180.0",
+   "updated": "2026-12-30T10:51:31Z",
    "log": [
+    [
+     "working",
+     "Tidying the last loose ends on the new AI page",
+     "2026-12-30T09:51:58Z"
+    ],
     [
      "idle",
      "The new AI page is out in 0.178.0",
@@ -590,11 +596,6 @@
      "working",
      "Building a message about the Torn bank",
      "2026-12-30T03:52:24Z"
-    ],
-    [
-     "waiting",
-     "Time and stats: totals match and hidden games are counted, waiting for Test",
-     "2026-12-30T03:03:27Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
