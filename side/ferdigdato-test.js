@@ -11,7 +11,7 @@ const prøv=new Function('store',`
  ${del('ko','function renskKo(')}
  ${rad('pass','const passer=')}
  ${rad('jakt','const JMAKS=')}
- ${rad('jakt','const jakter=')}
+ ${rad('jakt','const jValg=')}
  ${rad('jakt','const jFri=')}
  ${rad('maaned','function renskMnd(')}
  ${rad('trenger','function renskNxt(')}
