@@ -43,7 +43,7 @@ async function prøve(n,f){
   const måling=fs.readFileSync(__dirname+'/../side/maling.js','utf8');
   const vindu=fs.readFileSync(__dirname+'/../side/windows.js','utf8');
   const første=new Function('pauset','store',`
-    const sendt=[],skall=(k,v)=>sendt.push(v),own=true,loaded=true,demo=false,synlige=()=>[bak],spillApent=x=>x,playing=()=>foran,linje=()=>{};
+    const sendt=[],skall=(k,v)=>sendt.push(v),own=true,loaded=true,demo=false,synlige=()=>[bak],bibliotek=synlige,spillApent=x=>x,playing=()=>foran,linje=()=>{};
     let foran=null,bak=false,spillerSendt='',sistSpill=null,sistStartet=null,venterKopi=null,kopiT=0;
     ${vindu.slice(vindu.indexOf('function spillVakt('),vindu.indexOf('// Programmene i en gruppe'))}
     ${måling.slice(måling.indexOf('let spillSjekket='),måling.indexOf('// Hvert steg for seg'))}

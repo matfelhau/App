@@ -70,7 +70,7 @@ const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');retu
     const side=fs.readFileSync(path.join(__dirname,'../side/klippside.js'),'utf8');
     const velg=new Function('skriv','V',`
       let OQL=V,oqValgt=new Set(V.map(x=>x.id)),oqVent,svar;
-      const desk={fs:{writeFile:skriv}},oqValgte=()=>V,$=()=>({close(){}}),draw=()=>{},say=t=>svar=t,grunn=e=>e.message,fl=n=>n+' recording';
+      const desk={fs:{writeFile:skriv}},oqValgte=()=>V,$=()=>({close(){}}),draw=()=>{},glBort=()=>{},say=t=>svar=t,grunn=e=>e.message,fl=n=>n+' recording';
       ${side.slice(side.indexOf('async function oqSlettFlere'),side.indexOf('async function oqGlemFlere'))}
       return oqSlettFlere().then(()=>[svar,OQL.map(x=>x.id),[...oqValgt]])
     `);
