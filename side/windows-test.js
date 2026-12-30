@@ -4,7 +4,7 @@ const fs=require('fs'),felles=fs.readFileSync(__dirname+'/test.js','utf8'),i=fel
 function oppdateringer(d,omstart=false,oppe=999){
  const core=fs.readFileSync(__dirname+'/../program/src/core.js','utf8');
  const meld=core.split('\n').find(l=>l.includes("if(p==='spiller:')"));
- const kode=core.slice(core.indexOf('const quiet=async'),core.indexOf("app.on('before-quit'"));
+ const kode=core.split('\n').find(l=>l.includes('const ikkeNå='))+'\n'+core.slice(core.indexOf('const quiet=async'),core.indexOf("app.on('before-quit'"));
  const motor=core.slice(core.indexOf('let motorBytter='),core.indexOf('const motor=win32'));
  return new Function('d','omstart','process',`
    let spiller=false,spillApent=false,neste=0,next=1,avbrutt=false;
