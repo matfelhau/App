@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T04:42:12Z",
+ "updated": "2026-12-30T04:43:54Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Ask Maya i søket er bygget. Idé ser bildene, så går den til Test",
-   "updated": "2026-12-30T04:36:52Z",
+   "doing": "Ask Maya i søket er hos Test",
+   "updated": "2026-12-30T04:43:53Z",
    "log": [
+    [
+     "working",
+     "Ask Maya i søket er bygget. Idé ser bildene, så går den til Test",
+     "2026-12-30T04:36:52Z"
+    ],
     [
      "working",
      "Building Ask Maya in the search field",
@@ -112,11 +117,6 @@
      "waiting",
      "New year, the music line and numbers on Overview are ready and tested",
      "2026-12-29T23:51:36Z"
-    ],
-    [
-     "waiting",
-     "Nyttår, musikklinjen og tallene på Overview er klare, venter på Test",
-     "2026-12-29T23:19:21Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
