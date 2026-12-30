@@ -1,5 +1,5 @@
 /* Siden Wishlist under Play: gratis spill nå, og ønskelisten med pris, graf og beskjed (Mathias 29.12.2026, nye-sider-1 A). Settes inn foran start.js av build.py. */
-// store.onsker={t: sist hentet, l: [{s: Steam-id, n, d: slippdato, e:1 lagt til her, w:1 på ønskelisten på Steam, x:1 tatt bort, p: prisen i øre eller null, f: prisen uten rabatt, til: når rabatten slutter, k:1 ikke ute, g:1 gratis, u: si fra under så mange kroner, 0 er aldri, sa: prisen det sist ble sagt fra om, h: [[dag, pris]], bare når prisen er ny}]}.
+// store.onsker={t: sist hentet, l: [{s: Steam-id, n, d: slippdato, e:1 lagt til her, w:1 på ønskelisten på Steam, x:1 tatt bort, p: prisen i øre eller null, f: prisen uten rabatt, til: når rabatten slutter, k:1 ikke ute, g:1 gratis, u: si fra ved så mange kroner eller mindre, 0 er aldri, sa: prisen det sist ble sagt fra om, h: [[dag, pris]], bare når prisen er ny}]}.
 // Prisene leses fra Steam med id-en til spillet, også når siden er lukket, så grafen begynner med en gang. MAYA endrer aldri noe på Steam. Et spill som tas bort, beholder prisene sine til det kommer tilbake.
 const OLNMAKS=1000,OLNVIS=40,OLNSJEKK=6*36e5,OLNORD=[['rab','Biggest discount'],['pris','Cheapest'],['navn','Name']];
 let olnSort='rab',olnAlle=false,olnQ='',olnTreff=null,olnNr=0,olnTid=0,olnGang=false,olnProvd=0;try{const k=localStorage.getItem('altmulig-onskesort');if(OLNORD.some(o=>o[0]===k))olnSort=k}catch{}
@@ -19,17 +19,29 @@ function olnSvar(x,r){
   if(ute&&x.u!==0&&olnMed(x)&&!skjultNavnX(x))varsle('onske',{id:'onskeute'+x.s,T:`${x.n} is out`,s:p===null?'On Steam':p?`${olnKr(p)} on Steam`:'Free on Steam',k:['Show','#wishlist']});
   olnSi(x);
 }
-// Under grensen din: én beskjed for hver pris. Går den opp igjen, er saken over.
+// På eller under grensen din: én beskjed for hver pris. Går den opp igjen, er saken over.
 function olnSi(x){
   const p=olnPris(x),id='onske'+x.s;if(!(x.u>0)||p===null||p>x.u*100||!olnMed(x)){delete x.sa;varselBorte(i=>i===id);return}
-  if(x.sa===p||skjultNavnX(x))return;x.sa=p;varsle('onske',{id,T:p?`${x.n} is ${olnKr(p)}`:`${x.n} is free`,s:`Under ${nf(x.u)} kr${x.til>Date.now()?`, until ${olnDag(x.til)}`:''}`,k:['Show','#wishlist']});
+  if(x.sa===p||skjultNavnX(x))return;x.sa=p;varsle('onske',{id,T:p?`${x.n} is ${olnKr(p)}`:`${x.n} is free`,s:`${nf(x.u)} kr or less${x.til>Date.now()?`, until ${olnDag(x.til)}`:''}`,k:['Show','#wishlist']});
 }
 const olnDag=t=>fmt(new Date(t),{day:'numeric',month:'long'});
 // Noen timer mellom hver gang, og med en gang en rabatt er over. bare er id-ene til spill som nettopp kom.
 async function olnHent(bare){
-  const st=store,o=store.onsker,nå=Date.now();if(!own||demo||!loaded||!o||olnGang||playing())return;const L=olnL().filter(x=>olnMed(x)&&(!bare||bare.has(x.s))).map(x=>x.s).slice(0,OLNMAKS);
+  const st=store,o=store.onsker,nå=Date.now();if(!own||demo||!loaded||!o||olnGang||playing())return;const L=olnL().filter(x=>olnMed(x)&&(!bare||bare.has(x.s))).map(x=>x.s);
   if(!L.length||!bare&&(nå-o.t<OLNSJEKK&&!olnL().some(x=>olnMed(x)&&x.til>o.t&&x.til<=nå)||nå-olnProvd<18e5))return;olnGang=true;if(!bare)olnProvd=nå;
-  try{const R=JSON.parse(await desk.fs.readFile('steampris:'+L.join(','),'utf8'));if(st!==store||!loaded||!store.onsker)return;const M=new Map(R.map(r=>[r.s,r]));for(const x of olnL())if(M.has(x.s))olnSvar(x,M.get(x.s));if(!bare)store.onsker.t=nå;save();soft()}
+  // Hent én bolk om gangen. Ved brudd beholdes svarene, men tidspunktet gjelder bare en hel runde.
+  const M=new Map;
+  try{
+    let i=0;
+    for(;i<L.length&&!playing();i+=OLNMAKS){
+      try{const R=JSON.parse(await desk.fs.readFile('steampris:'+L.slice(i,i+OLNMAKS).join(','),'utf8'));for(const r of R)M.set(r.s,r)}
+      catch(e){console.warn(e);break}
+      if(st!==store||!loaded||store.onsker!==o)return
+    }
+    if(!i)return;
+    for(const x of olnL())if(M.has(x.s))olnSvar(x,M.get(x.s));
+    if(!bare&&i>=L.length)o.t=nå;save();soft()
+  }
   catch(e){console.warn(e)}finally{olnGang=false;if(bare)olnProvd=0}
 }
 // Ønskelisten fra Steam, fra det samme svaret som fyller Coming soon (onske.js). Kjenner Steam bare igjen noen få, blir de som mangler, stående.
@@ -52,7 +64,7 @@ function olnGraf(x){
 function olnBjelle(x){
   const n=esc(visX(x));if(x.g||olnPris(x)===0)return'<span></span>';
   if(olnPris(x)===null)return x.k?`<button class="bt olnbj${x.u===0?'':' paa'}" data-do="olnute" data-id="${x.s}" aria-pressed="${x.u!==0}" aria-label="Tell me when ${n} is out">${ic('bell')}When it is out</button>`:'<span></span>';
-  return`<button class="bt olnbj${x.u>0?' paa':''}" data-do="olnunder" data-id="${x.s}" aria-label="${x.u>0?`MAYA tells you when ${n} is under ${nf(x.u)} kr`:`Tell me when ${n} is cheaper`}">${ic('bell')}${x.u>0?`Under ${nf(x.u)} kr`:'Tell me'}</button>`;
+  return`<button class="bt olnbj${x.u>0?' paa':''}" data-do="olnunder" data-id="${x.s}" aria-label="${x.u>0?`MAYA tells you when ${n} is ${nf(x.u)} kr or less`:`Tell me when ${n} is cheaper`}">${ic('bell')}${x.u>0?`${nf(x.u)} kr or less`:'Tell me'}</button>`;
 }
 // Steam svarer ikke med en gang et spill er ute. Datoen sier det selv, med de samme ordene som Up next.
 const olnNaar=d=>!d||until(spenn(d)[1])<0&&d.length!==10?'No date yet':erUte({d})?until(d)?`Came out ${slippTekst(d,true)}`:'Out today':`Comes out ${slippTekst(d,true)}`;
@@ -80,10 +92,10 @@ async function olnFinn(){
   const t=olnQ.trim(),nr=++olnNr;if(t.length<2){olnTreff=null;return olnTegn()}if(!own){olnTreff=[];return olnTegn()}if(!Array.isArray(olnTreff)){olnTreff='sok';olnTegn()}
   let R;try{R=JSON.parse(await desk.fs.readFile('steamsok:'+t,'utf8')).filter(r=>/^\d{1,10}$/.test(r?.s)&&r.n).slice(0,6)}catch{R='feil'}if(nr!==olnNr)return;olnTreff=R;olnTegn();
 }
-const olnTom=()=>{clearTimeout(olnTid);olnNr++;olnQ='';olnTreff=null};
-document.addEventListener('input',e=>{if(e.target.id!=='olnsok')return;olnQ=e.target.value;clearTimeout(olnTid);if(olnQ.trim().length<2){olnNr++;olnTreff=null;return olnTegn()}olnTid=setTimeout(olnFinn,300)});
+const olnStopp=()=>{clearTimeout(olnTid);olnTid=0;olnNr++;olnTreff=null},olnTom=()=>{olnStopp();olnQ=''};
+document.addEventListener('input',e=>{if(e.target.id!=='olnsok')return;olnStopp();olnQ=e.target.value;olnTegn();if(olnQ.trim().length>=2)olnTid=setTimeout(olnFinn,300)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!e.target.closest?.('.olnsok')||!olnQ)return;e.preventDefault();e.stopPropagation();olnTom();$('olnsok').value='';olnTegn();$('olnsok').focus()},true);
-document.addEventListener('pointerdown',e=>{if(olnTreff!==null&&!e.target.closest?.('.olnsok')){olnTreff=null;olnNr++;olnTegn()}});
+document.addEventListener('pointerdown',e=>{if((olnTid||olnTreff!==null)&&!e.target.closest?.('.olnsok')){olnStopp();olnTegn()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='olnsok'&&olnTreff===null&&olnQ.trim().length>1)olnFinn()});
 const olnX=s=>olnL().find(x=>x.s===s);
 function olnLegg(r){
@@ -92,7 +104,7 @@ function olnLegg(r){
 }
 function olnUnder(s){
   const x=olnX(s);if(!x)return;const p=olnPris(x),maks=Math.floor((x.f||p)/100),V=[...new Set([.7,.5,.3].map(k=>Math.max(1,Math.round((x.f||p)*k/1000)*10)))].filter(v=>v<maks&&v*100<p),n=esc(visX(x));
-  skjema(`Tell me when ${n} is cheaper`,`<label>Under this many kr<input class="in" id="olnu" type="number" inputmode="numeric" min="1" max="${Math.max(1,maks)}" step="1" required value="${x.u||V[0]||Math.max(1,Math.floor(p/100)-1)}"></label>${V.length>1?`<div class="olnv">${V.map(v=>`<button type="button" class="bt" data-olnv="${v}">${nf(v)} kr</button>`).join('')}</div>`:''}<p class="m">The price is ${olnKr(p)} now.</p>${x.u>0?'<button type="button" class="bt red" id="olnav">Turn off</button>':''}`,x.u>0?'Save':'Tell me',()=>{const v=Math.round(+$('olnu').value);if(!(v>0))return;$('dlg').close();x.u=v;if(p<=v*100)x.sa=p;else delete x.sa;varselBorte(i=>i==='onske'+s);save();draw();say(p<=v*100?`${visX(x)} is under ${nf(v)} kr already.`:`MAYA tells you when ${visX(x)} is under ${nf(v)} kr.`)});
+  skjema(`Tell me when ${n} is cheaper`,`<label>This many kr or less<input class="in" id="olnu" type="number" inputmode="numeric" min="1" max="${Math.max(1,maks)}" step="1" required value="${x.u||V[0]||Math.max(1,Math.floor(p/100)-1)}"></label>${V.length>1?`<div class="olnv">${V.map(v=>`<button type="button" class="bt" data-olnv="${v}">${nf(v)} kr</button>`).join('')}</div>`:''}<p class="m">The price is ${olnKr(p)} now.</p>${x.u>0?'<button type="button" class="bt red" id="olnav">Turn off</button>':''}`,x.u>0?'Save':'Tell me',()=>{const v=Math.round(+$('olnu').value);if(!(v>0))return;$('dlg').close();x.u=v;if(p<=v*100)x.sa=p;else delete x.sa;varselBorte(i=>i==='onske'+s);save();draw();say(p<=v*100?`${visX(x)} is already ${nf(v)} kr or less.`:`MAYA tells you when ${visX(x)} is ${nf(v)} kr or less.`)});
   for(const b of $('dlg').querySelectorAll('[data-olnv]'))b.onclick=()=>{$('olnu').value=b.dataset.olnv;$('olnu').focus()};if($('olnav'))$('olnav').onclick=()=>{$('dlg').close();delete x.u;delete x.sa;varselBorte(i=>i==='onske'+s);save();draw()};
 }
 const OLNDO={olnsort:k=>{olnSort=k;try{localStorage.setItem('altmulig-onskesort',k)}catch{}draw()},olnalle:()=>{olnAlle=true;draw()},olnlegg:i=>olnLegg(Array.isArray(olnTreff)&&olnTreff[i]),olnunder:s=>demo?say('Works in the app on your PC.'):olnUnder(s),

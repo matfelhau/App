@@ -4,12 +4,12 @@ function tvOver(){
   const u=undTittel();if(u)return[u[1],UNDER[u[2]].over===undefined?'':'undopp',u[2]]; // har siden ingen oversikt, er navnet foran bare tekst
   const til=(n,sted)=>[n,'stitil',sted];
   if(page==='spill')return sideNavn?komHer()?til(FANENAVN.ko,'spill/ko'):til(FANENAVN.bib,'spill/bib'):null;
-  if(page==='klippvis')return til(FANENAVN.klipp,'spill/klipp');
+  if(page==='klippvis')return ['Clips','klvtilbake',''];
   if(page==='hylle')return til(FANENAVN.bib,'spill/bib');
   if(page==='graf')return gfHer()||(store.grafer||[]).some(g=>g.id===eg?.id)?['Your graphs','veigraf','']:null;
   if(page==='okt'||page==='kveld')return til('Sessions','okter/');
   if(page==='ferdig')return til('Cards','samlekort/');
-  if(page==='versjoner')return til('Settings','innstillinger/');
+  if(page==='versjoner'||page==='lest')return til('Settings','innstillinger/');
   if(page==='utenom')return utNavn?['What stands out','utnavn','']:til('Overview','oversikt/');
   if(page==='pc-tid')return pcProg()?til('PC time','pc-tid/pcover'):null;
   if(page==='ai'){const id=aiHer(),w=id&&aiW2(id);return id?w?[w,'veiprosjekt',aiVId(w),['AI','stitil','ai/ainaa']]:til('AI','ai/ainaa'):aiFane==='aipro'&&aiValgt?til(AIFANER.aipro[0],'ai/aipro'):null}
