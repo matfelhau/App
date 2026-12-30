@@ -13,7 +13,7 @@ async()=>{ // Hver underside: nettopp én linje er merket, navnet står øverst,
     const over=!['spill','okter','to'].includes(s),rad=`#nav a[data-nk="${s}"]`;let q=await p.stil(),før=q;const siste=L.at(-1)[0];
     if(over){await p.trykk(rad);før=await p.stil();ok(s+': navnet åpner siden selv, også fra en underside',!før.vei&&før.h1!==q.h1&&før.apne.includes(s)&&lik(før.merket,[s]),før)}
     await p.trykk(rad);q=await p.stil();ok(s+': så folder navnet gruppen inn, og siden blir stående',!q.apne.includes(s)&&q.h1===før.h1&&q.hash===før.hash&&lik(q.merket,[s]),[før,q]);await p.trykk(rad);q=await p.stil();ok(s+': og ut igjen, på samme side',q.apne.includes(s)&&q.h1===før.h1&&lik(q.merket,før.merket),q);
-    await p.til({'pc-tid':'musikk',stats:'to',to:'stats'}[s]||'gacha');await p.trykk(rad);q=await p.stil();ok(s+': fra en annen side åpner navnet siden, eller undersiden du sist var på',q.h1===før.h1&&lik(q.merket,[over?s:siste])&&q.apne.includes(s),q)}
+    await p.til({'pc-tid':'ytelse',stats:'to',to:'stats'}[s]||'gacha');await p.trykk(rad);q=await p.stil();ok(s+': fra en annen side åpner navnet siden, eller undersiden du sist var på',q.h1===før.h1&&lik(q.merket,[over?s:siste])&&q.apne.includes(s),q)}
   for(const[q,t,h]of[['habits','Habits','Sessions'],['through','Through the day','PC time'],['issues','Issues','AI']]){await p.fill('#q',q);await p.vent();const r=p.locator('#hits :is(a,button,[role=option])',{hasText:t}).filter({hasText:h}).first();ok('søket finner '+t,await r.count()===1,await p.textContent('#hits'));await r.click();await p.vent(300);ok('og går dit',(await p.stil()).h1===t,await p.stil())}
   await p.til('to');ok('Compare har ingen faner øverst',(await p.stil()).faner===0);await p.context().close()},
 async()=>{ // Pilene
@@ -26,8 +26,11 @@ async()=>{ // Pilene
   // Skjult innhold skal ikke kunne nås med tastaturet.
   await p.focus('[data-nk=pil-okter]');await p.keyboard.press('Tab');ok('Tab hopper over det som er foldet inn',await p.evaluate(()=>document.activeElement.dataset.nk)==='gacha',await p.evaluate(()=>document.activeElement.outerHTML.slice(0,80)));
   await p.focus('[data-nk=pil-okter]');await p.keyboard.press('Enter');await p.vent(400);ok('Enter på pilen folder ut, og den har fortsatt fokus',await p.evaluate(()=>document.activeElement.dataset.nk==='pil-okter'&&document.activeElement.getAttribute('aria-expanded')==='true'));
-  // Det som er åpent, huskes til neste gang.
-  await p.til('samlekort');await p.trykk('[data-nk=pil-spill]');await p.reload();await p.vent(600);q=await p.stil();ok('åpne sider huskes etter omstart',lik(q.apne,['okter','samlekort']),q);await p.context().close()},
+  // Kommer du til en del, er bare siden du er på foldet ut (Mathias, 30.12.2026).
+  await p.til('oversikt');await p.trykk('#skinne [data-id=spille]');q=await p.stil();ok('Play åpnes med bare siden du er på foldet ut',lik(q.apne,['spill']),q);
+  await p.trykk('[data-nk=pil-okter]');q=await p.stil();ok('flere kan stå åpne mens du er der',lik(q.apne,['spill','okter']),q);await p.vent(1500);ok('og de blir stående når menyen tegnes på nytt',lik((await p.stil()).apne,['spill','okter']));
+  await p.trykk('#skinne [data-id=spille]');ok('et nytt trykk på Play rydder',lik((await p.stil()).apne,['spill']),await p.stil());await p.trykk('[data-nk=pil-okter]');await p.trykk('#skinne [data-id=pc]');ok('PC: bare PC time',lik((await p.stil()).apne,['pc-tid']),await p.stil());await p.goBack();await p.vent();ok('tilbake til Play: bare siden du er på',lik((await p.stil()).apne,['spill']),await p.stil());
+  await p.til('gacha');await p.evaluate(()=>localStorage.setItem('altmulig-undermeny','["okter","samlekort"]'));await p.reload();await p.vent(600);q=await p.stil();ok('det gamle som var husket, åpnes ikke',lik(q.apne,[]),q);await p.context().close()},
 async()=>{ // Rullingen
   const p=await apne(1300,620);await p.evaluate(()=>document.documentElement.classList.add('own'));for(const k of['spill','okter','samlekort','challenges']){await p.til(k)}const S='#srull';ok('listen er høyere enn vinduet',await p.$eval(S,e=>e.scrollHeight>e.clientHeight+200));
   const synlig=()=>p.evaluate(()=>{const s=document.querySelector('#srull').getBoundingClientRect(),a=document.querySelector('#srull [aria-current=page]').getBoundingClientRect();return a.top>=s.top-1&&a.bottom<=s.bottom+1});await p.til('spill');ok('linjen din synes øverst i listen',await synlig());await p.til('snart');ok('og langt nede, når du kommer fra et annet sted',await synlig());
