@@ -26,7 +26,7 @@ const etSum=(a,b,f)=>b>0?span(a,b,f):(a>0?span(a,1,f):0)+iDag(f);
 // Tallet, og linjen under. Har ikke målingen vart så lenge, står det når den begynte, og aldri en null for dager som ikke er målt.
 function etRegn({hva:f,naar,mot}){
   const s=etSpenn(naar),først=Math.max(0,age()),m=Math.floor(etSum(Math.min(s.a,først),0,f)+1e-6),fra=`Since ${fmt(dayAt(først),{day:'numeric',month:'long'})}`;
-  const mer=(v,t)=>{const d=m-Math.round(v);return d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than ${t}`:`The same as ${t}`};let u='';
+  const mer=(v,t)=>{const d=m-visMin(v);return d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than ${t}`:`The same as ${t}`};let u='';
   if(s.a>først)u=fra;else if(mot==='f')u=s.A>først?'Nothing to compare with yet':mer(span(s.A,s.B,f),s.før);
   else if(mot==='v'){
     // En vanlig dag er snittet for ukedagen, og en vanlig uke er snittet av ukene før, opp til åtte.

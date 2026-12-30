@@ -23,7 +23,7 @@ function utflogg(nå=Date.now()){
   if(!ny){
     if(l&&m.uke===l.uke)R.forEach((n,p)=>{const f=m.R.indexOf(n);if(f>p||f<0&&R.length>1&&p<R.length-1)ulLegg(nå,'l',n,p+1,f+1)});
     const forbi=r.tur===m.r.tur?r.P.filter(([,k])=>k>m.r.km+1e-9&&k<=r.km+1e-9):[...m.r.P.filter(([,k])=>k>m.r.km+1e-9),...r.P.filter(([,k])=>k>0&&k<=r.km+1e-9)];for(const[n,k]of forbi.slice(-6))ulLegg(nå,'n',n,Math.round(k*10)/10,0);
-    for(const x of F){const id=x.n+'|'+x.s;if(m.F.has(id))continue;m.F.add(id);const N=nyttIOkta(x);if(N.rekord)ulLegg(x.e,'r',x.n,Math.round(x.m),Math.round(N.best));
+    for(const x of F){const id=x.n+'|'+x.s;if(m.F.has(id))continue;m.F.add(id);const N=nyttIOkta(x);if(N.rekord)ulLegg(x.e,'r',x.n,visMin(x.m),visMin(N.best));
       if(m.pris?.n===x.n){const p=m.pris.etter,f=m.pris.p;if(p!==undefined&&Math.abs(p-f)>2)ulLegg(x.e,'p',x.n,p,f)}}
   }
   // Prisen regnes bare ut når du begynner og når du slutter, aldri mens du spiller. En ny økt i samme spill innen ti minutter er den samme økta.

@@ -11,7 +11,7 @@ function tipListe(L,type=false){
   return topp.map(([n,m])=>type?`\n\u0002${ringF(n)}|${visT(n)}\t${dur(m)}`:`\n\u0001${n}\t${dur(m)}`).join('')+(rest.length?`\n\u0002an|Other\t${dur(rest.reduce((s,x)=>s+x[1],0))}`:'');
 }
 // En dag som ikke er ferdig, måles ikke mot en hel.
-const tipMot=(m,w,navn,naa)=>{const d=Math.round(m)-Math.round(w);return`\n${naa?`${navn} was ${dur(w)}`:d?`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${navn}`:`The same as ${navn}`}`};
+const tipMot=(m,w,navn,naa)=>{const d=visMin(m)-visMin(w);return`\n${naa?`${navn} was ${dur(w)}`:d?`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${navn}`:`The same as ${navn}`}`};
 /* ---------- Rad med spill å velge mellom ---------- */
 // G er [[spill, minutter]], mest spilt først. De tre første er knapper, resten ligger under More, som har søk når den er lang. Et spill valgt derfra tar den siste plassen, så raden er like lang uansett.
 function spillKnapper(G,valgt,gjor,hva='Show one game'){

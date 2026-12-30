@@ -10,7 +10,7 @@ const sgTimen=o=>{const d=new Date(o.s),m=d.getHours()*60+d.getMinutes();return 
 function sgMerkede(L,S){
   if(L.length<5)return[];const E=[...L].sort((a,b)=>a.s-b.s),ut=new Set,ta=(f,t)=>{const o=E.filter(x=>!ut.has(x)&&f(x)!==null).reduce((a,x)=>!a||f(x)>f(a)?x:a,null);if(o){ut.add(o);R.push([o,...t(o)])}},R=[],P=new Map(S.map((o,i)=>[o,i?until(key(o.s))-until(key(S[i-1].s))-1:0]));
   const mnd=sgMndTittel(key(E[0].s).slice(0,7)).replace(/ \d+$/,'');
-  ta(o=>Math.round(o.m),o=>['timer','Longest in '+mnd,dur(o.m)]);ta(o=>-sgTimen(o),o=>['sun','Earliest start',klok(o.s)]);ta(o=>P.get(o)>=2?P.get(o):null,o=>['rotate-ccw',`First after ${fl(P.get(o),'day')} off`,dur(o.m)]);return R;
+  ta(o=>visMin(o.m),o=>['timer','Longest in '+mnd,dur(o.m)]);ta(o=>-sgTimen(o),o=>['sun','Earliest start',klok(o.s)]);ta(o=>P.get(o)>=2?P.get(o):null,o=>['rotate-ccw',`First after ${fl(P.get(o),'day')} off`,dur(o.m)]);return R;
 }
 /* ---------- Fanen ---------- */
 const sgMndKnapp=S=>sgMnder(S).size>1?`<span class="sgmv">${ssg('sgmndv',sgMndV,[['','Bars'],['liste','List']],'Where the months are')}</span>`:'';

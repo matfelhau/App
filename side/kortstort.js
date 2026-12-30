@@ -39,17 +39,18 @@ function kortSju(x){
   if(x.serie&&x.serie<iAar())return'';const n=Array.from({length:7},(_,i)=>key(dayAt(6-i))).filter(k=>(store.days[k]?.a?.[x.n]||0)>=1&&(!x.serie||k.startsWith(x.serie))).length;
   return` data-tip="${n?`Played ${n} of the last 7 days`:'Not played in the last 7 days'}\n${kvSist(x)}${kortTempo(x)}${kortUka(x)}"`;
 }
-/* Et nytt kort lyser til du har sett det: to sekunder på skjermen mens MAYA er foran. store.ksett={serie:spill: rammen du har sett} */
+/* Et nytt kort lyser til du har sett det: to sekunder på skjermen mens MAYA er foran. store.ksett={serie:spill: den høyeste rammen du har sett} */
 const ksNr=x=>(x.serie||'alle')+':'+x.n,ksSlett=(s,S)=>{for(const k in s.ksett||{})if(S.has(k.slice(k.indexOf(':')+1)))delete s.ksett[k]};
 // Første gang settes alt som sett, så rammene du alt har, ikke lyser.
 function kSettStart(){if(!loaded||demo||store.ksett)return;const S={};for(const y of[iAar(),'alle'])for(const x of serieKort(y))if(rang(x.m)!==TOM)S[ksNr(x)]=rang(x.m)[0];store.ksett=S;dirty=true}
-const nyRamme=x=>{const r=rang(x.m);if(r===TOM||!store.ksett||demo||x.serie&&x.serie<iAar())return false;return store.ksett[ksNr(x)]!==r[0]||ksNaa.has(ksNr(x))};
+// Slettes tid, kan kortet gå ned en ramme. Den har du alt sett, og den du mister og får igjen, er heller ikke ny.
+const ksHar=k=>RANG.find(r=>r[0]===store.ksett?.[k])?.[1]||0,nyRamme=x=>{const r=rang(x.m);if(r===TOM||!store.ksett||demo||x.serie&&x.serie<iAar())return false;return ksHar(ksNr(x))<r[1]||ksNaa.has(ksNr(x))};
 // Klokken går bare mens et kort lyser på Cards. Startes av draw().
 let ksKl=0;const ksVakt=()=>{if(!ksKl&&page==='samlekort'&&document.querySelector('.ks .lys'))ksKl=setInterval(ksSe,500)};
 function ksSe(){
   if(page!=='samlekort'||!document.querySelector('.ks .lys')){clearInterval(ksKl);ksKl=ksSett=0;return}
   if(document.hidden||!document.hasFocus()||$('dlg').open||valgt){ksSett=0;return}const M=$('main').getBoundingClientRect(),L=[...document.querySelectorAll('.ks .lys')].filter(e=>{const r=e.getBoundingClientRect();return r.top>=Math.max(0,M.top)-4&&r.top+r.height*.7<=Math.min(innerHeight,M.bottom)});if(!L.length){ksSett=0;return}
-  if(++ksSett<4)return;ksSett=0;const y=valgtSerie(),K=serieKort(y);for(const e of L){const x=K.find(x=>x.n===e.dataset.id);if(!x||store.ksett[ksNr(x)]===rang(x.m)[0])continue;ksNaa.add(ksNr(x));store.ksett[ksNr(x)]=rang(x.m)[0];dirty=true}
+  if(++ksSett<4)return;ksSett=0;const y=valgtSerie(),K=serieKort(y);for(const e of L){const x=K.find(x=>x.n===e.dataset.id);if(!x||ksHar(ksNr(x))>=rang(x.m)[1])continue;ksNaa.add(ksNr(x));store.ksett[ksNr(x)]=rang(x.m)[0];dirty=true}
 }
 function renskKort(s){const k=s.ksett;if(k===undefined)return;if(!k||typeof k!=='object'||Array.isArray(k)){delete s.ksett;return}for(const i in k)if(!RANG.some(r=>r[0]===k[i])||/^\d{4}:/.test(i)&&i<iAar())delete k[i]}
 /* Høyreklikk på et kort: den samme menyen overalt. y er året for et låst kort. */

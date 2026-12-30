@@ -106,7 +106,7 @@ function dgLike(k){
 }
 const dgLenVelg=()=>`<div class="ss dglv" role="group" aria-label="How to sort them">${[['','By the clock'],['l','Longest first']].map(([i,t])=>`<button data-do="dglen" data-id="${i}" aria-pressed="${dgLen===i}">${t}</button>`).join('')}</div>`;
 // De to visningene som ikke er en kurve.
-const DGEGNE={minutt:[k=>{const m=Math.round(mins(k,filt?'c:'+filt:'')),a=zbKlokke(k)[0];return`${fl(m,'minute')}${filt?' of '+FT[filt].toLowerCase().replace('ai','AI'):''}${a?` since ${zbKl(a.a)}`:''}${k?'':', and counting'}`},dgMinutt],like:[k=>`${k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}, and the ${ukedag(k)}s before it`,k=>dgLenVelg()+dgLike(k)]};
+const DGEGNE={minutt:[k=>{const m=visMin(mins(k,filt?'c:'+filt:'')),a=zbKlokke(k)[0];return`${fl(m,'minute')}${filt?' of '+FT[filt].toLowerCase().replace('ai','AI'):''}${a?` since ${zbKl(a.a)}`:''}${k?'':', and counting'}`},dgMinutt],like:[k=>`${k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today'}, and the ${ukedag(k)}s before it`,k=>dgLenVelg()+dgLike(k)]};
 const dagFormer=k=>[['','Hours'],['dogn','Whole day'],['sum','Added up'],['minutt','Minutes'],['like',ukedag(k)+'s'],['lop','Race'],['bilde','Pictures']];
 /* ---------- Hopp i dagene ---------- */
 // Alle dagene som en stripe over kalenderen, fra to uker etter den første. Den kan også styres med piltastene.

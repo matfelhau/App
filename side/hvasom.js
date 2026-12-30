@@ -49,8 +49,8 @@ function hvDagens(){
   if(P.length<2)return null;P.sort((a,b)=>a[0]-b[0]||(a[1][0]+a[2][0]<b[1][0]+b[2][0]?-1:1));const V=P.slice(0,14),nr=Math.round(+from(key(Date.now()))/864e5);return V[nr*5%V.length].slice(1).map(x=>({n:x[0],m:x[1]}));
 }
 function hvDagensRad(){
-  const P=hvDagens();if(!P)return'';const[a,b]=P,F=ulikeFarger([a.n,b.n]),d=a.m-b.m;
-  return`<div class="hvd"><b>Today’s match-up</b><span class="hvp" data-tip="${esc(`After ${fl(Math.max(0,age())+1,'day')}\n${hvTip(a.n)}\t${dur(a.m)}\n${hvTip(b.n)}\t${dur(b.m)}`)}">${ico(a.n)}<span class="el">${hvE(a.n)}</span><u><i style="flex:${a.m};background:${F[0]}"></i><i style="flex:${b.m};background:${F[1]}"></i></u><span class="el">${hvE(b.n)}</span>${ico(b.n)}</span><span class="m">${d<1?'Level':`${hvE(a.n)} is ${dur(d)} ahead`}</span><button class="bt" data-do="hvapne">Open</button></div>`;
+  const P=hvDagens();if(!P)return'';const[a,b]=P,F=ulikeFarger([a.n,b.n]),d=visDiff(a.m,b.m);
+  return`<div class="hvd"><b>Today’s match-up</b><span class="hvp" data-tip="${esc(`After ${fl(Math.max(0,age())+1,'day')}\n${hvTip(a.n)}\t${dur(a.m)}\n${hvTip(b.n)}\t${dur(b.m)}`)}">${ico(a.n)}<span class="el">${hvE(a.n)}</span><u><i style="flex:${a.m};background:${F[0]}"></i><i style="flex:${b.m};background:${F[1]}"></i></u><span class="el">${hvE(b.n)}</span>${ico(b.n)}</span><span class="m">${d<1?'Level':`${hvE(a.n)} is ${dur(cmSkiller(a.m,b.m))} ahead`}</span><button class="bt" data-do="hvapne">Open</button></div>`;
 }
 /* ---------- To på samme lag ---------- */
 // Plusset inne i valget. Den som er på laget, kan tas av i den samme listen.

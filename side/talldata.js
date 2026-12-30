@@ -33,6 +33,8 @@ module.exports=function lag(naa,fro=1){
   // Gacha: energien du skrev, og dager og uker haket av.
   const gn=(n,v,t0)=>{const hd={},hu={};for(let i=1;i<400;i++){const d=pluss(iDag,-i);if(t()<.7)hd[d]=t()<.8?1:2;const u=pluss(d,-((new Date(d+'T12:00Z').getUTCDay()+6)%7));if(t()<.1)hu[u]=1}return{n,e:{v,t:naa-t0},hd,hu,lagt:naa-4e10}};D.gacha=[gn(spill[8],64,9*36e5),gn(spill[9],262,3*36e5+12e4),gn('Brown Dust 2',0,50*36e5)];
   D.jakt={n:'Rust',r:'Silver',til:pluss(iDag,40),fri:[]};D.jaktmer=[{n:'Balatro',r:'Gold',til:pluss(iDag,75),fri:[]}];
+  // Tiden et spill bare sto åpent: like lenge før og etter som det ble spilt, så den er alltid mye mer enn spilt tid. Ingen av tallene på sidene skal ta den med.
+  for(const k of dager){const d=D.days[k];if(k>='2025-06-01')for(const n in d.f)if(apps[n].c==='Spill'){const L=[];for(let i=0;i<d.f[n].length;i+=2){const a=Math.max(L.at(-1)??0,d.f[n][i]-hel(600,5e3)),b=Math.min(86399,d.f[n][i+1]+hel(600,5e3));if(b>a)L.push(Math.round(a),Math.round(b))}if(L.length)(d.aap||={})[n]=L}}
   return D};
 
 /* Sendingene til streamerne, slik twitchfolk svarer: [start, sekunder], nyeste først. Noen går over midnatt og over natten klokka stilles. */

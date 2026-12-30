@@ -4,7 +4,7 @@ const nalRad=(i,t,k,u='')=>`<section class="nalin">${i}<div><b>${t}</b>${u?`<spa
 // Ligaen de to siste dagene i uka.
 function nalLiga(){
   const l=liga();if(!l||l.lag.length<3)return'';const d=until(pluss(l.uke,6));if(d>1||d<0)return'';const[a,b]=stilling(l,l.uke),SK=nSkjult();if(!a||!(a.min>=1)||SK(a.n))return'';
-  const diff=lHva(l)==='tid'?Math.round(a.min)-Math.round(b?.min||0):0;
+  const diff=lHva(l)==='tid'?visMin(a.min)-visMin(b?.min||0):0;
   {const o=sisteOkt();if(o&&oktKortet(o)&&oktTre(o).R.some(r=>r[0]==='liga'))return''} // kortet for den siste økta sier det samme
   return nalRad(ic('trophy')+ico(a.n),`The league is decided ${d?'tomorrow':'tonight'}, and ${esc(vis(a.n))} leads${diff>=1?` by ${dur(diff)}`:''}`,'<button class="bt" data-do="seligaen">See the table</button>');
 }

@@ -17,30 +17,30 @@ function pqTimer(x){
 }
 /* ---------- Veggen ---------- */
 // Det du har klart står først, eldst først, og så er det plass til resten. Et spill med flere hundre får en lenke til siden sin på slutten.
-function pqRuter({x,g}){
-  const id=prId(x),A=prFaatt(g).reverse(),B=prIgjen(g),V=A.slice(-PQTAK),W=B.slice(0,PQTAK-V.length),rest=A.length+B.length-V.length-W.length;
+function pqRuter({x,g,id}){
+  const A=prFaatt(g).reverse(),B=prIgjen(g),V=A.slice(-PQTAK),W=B.slice(0,PQTAK-V.length),rest=A.length+B.length-V.length-W.length;
   return V.map((o,i)=>`<button data-do="pqboks" data-id="${esc(id+'|'+o.id)}" tabindex="${i?-1:0}" aria-label="${esc(o.n)}, ${prNaar(o.t)}" data-tip="${esc(o.n)}\n${prNaar(o.t)}">${prIkon(o)}</button>`).join('')+W.map(o=>`<i class="pqtom" data-tip="${esc(o.n)}${o.d?'\n'+esc(o.d):''}"></i>`).join('')+(rest?`<a class="til pqrest" href="${sideAdr(sideFor(x))}">+${nf(rest)}</a>`:'');
 }
 function pqVegg({G,L}){
   if(!G.length)return pqTom('No achievements yet',pqVenter());
   const siste=new Map;for(const q of L)if(!siste.has(q.x))siste.set(q.x,q.k);const s=q=>siste.get(q.x)||'',ord={ny:(a,b)=>s(a)<s(b)?1:s(a)>s(b)?-1:0,naer:(a,b)=>b.n/b.av-a.n/a.av||b.n-a.n,flest:(a,b)=>b.n-a.n,navn:(a,b)=>a.x.n.localeCompare(b.x.n)}[pqSort],R=[...G].sort(ord),eldst=L.at(-1)?.k.slice(0,4);
   // De første spillene er på skjermen med en gang. Resten fylles når du ruller til dem.
-  for(const q of R.slice(0,4))pqFylt.add(prId(q.x));
-  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,sel('pqsort',pqSort,PQSORT,'Order'))}<div class="pqvegg">${R.map(q=>{const id=prId(q.x),full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div><div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${Math.min(PQTAK+1,q.av)}"`}>${pqFylt.has(id)?pqRuter(q):''}</div></div>`}).join('')}</div></section>`;
+  for(const q of R.slice(0,4))pqFylt.add(q.id);
+  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,sel('pqsort',pqSort,PQSORT,'Order'))}<div class="pqvegg">${R.map(q=>{const id=q.id,full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div><div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${Math.min(PQTAK+1,q.av)}"`}>${pqFylt.has(id)?pqRuter(q):''}</div></div>`}).join('')}</div></section>`;
 }
 // Rader som ikke er tegnet, holder av plassen sin, så siden ikke hopper.
 function pqSynlig(){
   pqSer?.disconnect();pqSer=null;const E=[...document.querySelectorAll('.pqfelt:not([data-full])')];if(!E.length)return;const w=E[0].clientWidth,k=Math.max(1,Math.floor((w+4)/34));for(const e of E)e.style.minHeight=Math.ceil(+e.style.getPropertyValue('--n')/k)*34-4+'px';
   pqSer=new IntersectionObserver(L=>{
-    const V=L.filter(o=>o.isIntersecting).map(o=>o.target);if(!V.length)return;const B=bibliotek();
-    for(const e of V){const id=e.dataset.pqid,x=B.find(x=>prId(x)===id);pqSer?.unobserve(e);if(!x||!PR?.[id])continue;pqFylt.add(id);e.innerHTML=pqRuter({x,g:PR[id]});e.dataset.full='';e.style.minHeight=''}prIkoner();
+    const V=L.filter(o=>o.isIntersecting).map(o=>o.target);if(!V.length)return;const B=prSpill(bibliotek());
+    for(const e of V){const id=e.dataset.pqid,x=B.get(id);pqSer?.unobserve(e);if(!x||!PR?.[id])continue;pqFylt.add(id);e.innerHTML=pqRuter({x,g:PR[id],id});e.dataset.full='';e.style.minHeight=''}prIkoner();
   },{root:document.body.classList.contains('own')?$('main'):null,rootMargin:'400px 0px'});for(const e of E)pqSer.observe(e);
 }
 addEventListener('resize',()=>{if(pqAar&&pqVis==='vegg')pqSynlig()});
 // Én prestasjon: når, hvor langt inn i spillet, økta den kom i, og den før og etter.
 function pqBoks(id){
   const[gid,...r]=id.split('|'),aid=r.join('|');medBuf(()=>{
-    const x=bibliotek().find(x=>prId(x)===gid),g=x&&PR?.[gid];if(!g)return;const F=prFaatt(g).reverse(),i=F.findIndex(o=>o.id===aid),o=F[i];if(!o)return;VIST.set(x.id,x);
+    const x=prSpill(bibliotek()).get(gid),g=x&&PR?.[gid];if(!g)return;const F=prFaatt(g).reverse(),i=F.findIndex(o=>o.id===aid),o=F[i];if(!o)return;VIST.set(x.id,x);
     const T=o.t?pqTimer(x):null,m=T?.da(o.t)??null,O=o.t?gameSess().find(s=>s.n===x.m&&o.t>=s.s-12e4&&o.t<=s.e+12e4):null,p=O?Math.max(0,Math.min(100,(o.t-O.s)/Math.max(1,O.e-O.s)*100)):0;
     const nabo=(q,t,senere)=>{if(!q)return'<span></span>';const a=T&&q.t?T.da(q.t):null,d=a!==null&&m!==null?Math.abs(a-m):0;return`<button data-do="pqboks" data-id="${esc(gid+'|'+q.id)}" data-pqn="${senere?1:-1}">${prIkon(q)}<span><span class="m">${t}</span><b class="el">${esc(q.n)}</b><span class="m el">${d>=1?`${dur(d)} ${senere?'later':'earlier'}`:prNaar(q.t)}</span></span></button>`};
     $('dlg').innerHTML=`<div class="f pqbo">${spillPynt(x)}<div class="pqbh">${prIkon(o)}<div><h2>${esc(o.n)}</h2><p class="m">${o.t?fmt(o.t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date unknown'}, ${m>=1?`${m>=60?nf(Math.floor(m/60))+' h':dur(m)} into `:''}${esc(x.n)}</p></div></div>${o.d?`<p>${esc(o.d)}</p>`:''}${O?`<div class="pqlin"><em style="left:clamp(18px,${p}%,calc(100% - 18px))">${klok(o.t)}</em><u style="--q:${spillfarge(x.m)}"><i style="left:${p}%">${prIkon(o)}</i></u><span class="m"><span>${klok(O.s)}</span><span>${klok(O.e)}</span></span></div>`:''}${F.length>1?`<div class="pqna">${nabo(F[i-1],'Before',false)}${nabo(F[i+1],'After',true)}</div>`:''}${kryss}<div class="end">${pviKnapp(x,o)}${O?`<button class="bt" data-do="pqokt" data-id="${esc(eoAdr(O))}">${ic('history')}Open the session</button>`:''}</div></div>`;
@@ -81,9 +81,9 @@ function pqMaaneder(A,B,L,F){
   return{poeng:[va,vb],under:`months won in ${y}`,led:'',aar:Å.length>1?sel('pqmaar',y,Å.map(q=>[q,q]),'Year'):'',h:Å.length?`<div class="pqmot">${K}</div>`:`<p class="m">Steam has no dates for these two.</p>`};
 }
 function pqDuell({G,L}){
-  const K=G.filter(g=>g.av>0);if(K.length<2)return pqTom('It takes two games',K.length?'Only one of your games has achievements so far.':pqVenter());const finn=id=>K.find(g=>prId(g.x)===id)||null;let a=finn(pqDu[0])||K[0],b=finn(pqDu[1]);if(!b||b===a)b=K.find(g=>g!==a);
-  const T=pqLike(a,b),v=T&&pqMotV!=='mnd'?'timer':'mnd',F=ulikeFarger([a.x.m||a.x.n,b.x.m||b.x.n]),M=v==='timer'?pqTimegraf(a,b,T,F):pqMaaneder(a,b,L,F),O=g=>K.filter(q=>q!==g).map(q=>[prId(q.x),q.x.n]),tid=m=>m>=60?nf(Math.round(m/60))+' h':dur(m);
-  const rad=(g,id,annen,t)=>`<div class="pqr">${pqBilde(g.x)}<div>${sel(id,prId(g.x),O(annen),t)}<p class="m">${nf(g.n)} of ${nf(g.av)}${g.x.min>=1?` in ${tid(g.x.min)}${g.n?`, ${tid(g.x.min/g.n)} for each`:''}`:''}</p></div></div>`;
+  const K=G.filter(g=>g.av>0);if(K.length<2)return pqTom('It takes two games',K.length?'Only one of your games has achievements so far.':pqVenter());const finn=id=>K.find(g=>g.id===id)||null;let a=finn(pqDu[0])||K[0],b=finn(pqDu[1]);if(!b||b===a)b=K.find(g=>g!==a);
+  const T=pqLike(a,b),v=T&&pqMotV!=='mnd'?'timer':'mnd',F=ulikeFarger([a.x.m||a.x.n,b.x.m||b.x.n]),M=v==='timer'?pqTimegraf(a,b,T,F):pqMaaneder(a,b,L,F),O=g=>K.filter(q=>q!==g).map(q=>[q.id,q.x.n]),tid=m=>m>=60?nf(Math.round(m/60))+' h':dur(m);
+  const rad=(g,id,annen,t)=>`<div class="pqr">${pqBilde(g.x)}<div>${sel(id,g.id,O(annen),t)}<p class="m">${nf(g.n)} of ${nf(g.av)}${g.x.min>=1?` in ${tid(g.x.min)}${g.n?`, ${tid(g.x.min/g.n)} for each`:''}`:''}</p></div></div>`;
   const uten=!T&&[a,b].filter(g=>!pqTimer(g.x)).map(g=>esc(g.x.n));
   return`<section><div class="pqhode">${rad(a,'pqa',b,'First game')}<div class="pqpo"><strong>${nf(M.poeng[0])}<i>–</i>${nf(M.poeng[1])}</strong><span class="m">${M.under}</span></div>${rad(b,'pqb',a,'Second game')}</div></section><section>${hdr(v==='timer'?'The same number of hours':'Month by month',M.led,`<div class="ctl">${M.aar||''}<div class="ss" role="group" aria-label="Compare by">${[['timer','By hours'],['mnd','By month']].map(([k,t])=>`<button data-do="pqmotv" data-id="${k}" aria-pressed="${v===k}" ${k==='timer'&&!T?`disabled title="${uten?.length?`MAYA has not measured every hour in ${uten.join(' and ')}`:'Some of them have no date'}"`:''}>${t}</button>`).join('')}</div></div>`)}${M.h}</section>`;
 }

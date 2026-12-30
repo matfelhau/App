@@ -7,7 +7,7 @@ function vanligMest(k,til=-1){
   const nå=new Date(),t=til>=0?til:k?24:nå.getHours()+nå.getMinutes()/60,D=like(k).filter(d=>mins(d)>=1&&(k&&til<0||kjentTime(d)));if(D.length<4)return null;const M=new Map;
   for(const d of D)for(const[n,m]of k&&til<0?group(d,d,'','a'):progTimer(d).map(([n,o])=>[n,add(Array.from({length:Math.floor(t)},(_,i)=>o[i]||0))+(o[Math.floor(t)]||0)*(t%1)]))M.set(n,(M.get(n)||0)+m/D.length);return M;
 }
-const mestMot=(m,v)=>{if(v===undefined)return'<b class="mu7 m">–</b>';const d=Math.round(m)-Math.round(v);return`<b class="mu7 ${d>0?'up9':'m'}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</b>`};
+const mestMot=(m,v)=>{if(v===undefined)return'<b class="mu7 m">–</b>';const d=visMin(m)-visMin(v);return`<b class="mu7 ${d>0?'up9':'m'}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</b>`};
 /* ---------- De sju siste dagene ---------- */
 // Knappen fylles etter hvor mye du spilte, mot den største av de sju.
 const dagRad=k=>{return`<div class="ss dku" role="group" aria-label="Choose a day">${[6,5,4,3,2,1,0].map(b=>{const m=mins(b);return`<button data-do="dagv" data-id="${key(dayAt(b))}" aria-pressed="${b===k}" ${b&&m<1?'aria-disabled="true"':''} data-tip="${esc(fmt(dayAt(b),{weekday:'long',day:'numeric',month:'long'})+(b&&m<1?'\nNot tracked':`\nOn the PC\t${dur(m)}\nGames\t${dur(mins(b,'c:Spill'))}`))}">${b?WD[(dayAt(b).getDay()+6)%7]:'Today'}</button>`}).join('')}</div>`};
