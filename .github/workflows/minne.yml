@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 140
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - name: Bygg begge
         shell: bash
         run: |

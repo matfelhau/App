@@ -13,17 +13,17 @@ jobs:
     strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde, data, kopihent, oppdater, avslag, drept, smaa, utkast, rulltilbake] } }
     steps:
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { path: p }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - shell: bash
         run: |
           mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
           export ALTMULIG_NOKKEL="$PWD/nokkel"
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY" ny && git -C ny checkout -q $NY
           cd ny/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js
-          cd ../../p/program && npm i --no-save playwright@1.56.1
+          cd ../../p/program && npm i --no-save playwright@1.66.1
       - if: matrix.del == 'slettlaas'
         shell: bash
         run: ny/program/node_modules/electron/dist/electron.exe p/program/slettlaas-app-test.js "$PWD/ny/program/src/opptak.js" | cat; exit ${PIPESTATUS[0]}
@@ -38,14 +38,14 @@ jobs:
       # Skadet, tom, låst eller manglende fil, full disk og strømbrudd, og å hente inn en kopi.
       - if: matrix.del == 'data'
         shell: bash
-        run: cd ny/program && npm i --no-save playwright@1.56.1; cp ../../p/program/data-test.js . && node data-test.js
+        run: cd ny/program && npm i --no-save playwright@1.66.1; cp ../../p/program/data-test.js . && node data-test.js
       - if: matrix.del == 'kopihent'
         shell: powershell
         run: |
           tzutil /s 'W. Europe Standard Time'
           foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
       - if: matrix.del == 'kopihent'
-        run: cd ny/program; npm i --no-save playwright@1.56.1; node kopihent-test.js; exit $LASTEXITCODE
+        run: cd ny/program; npm i --no-save playwright@1.66.1; node kopihent-test.js; exit $LASTEXITCODE
       # Korte prøver av lagring, kopier, sletting og lister, uten appen. Alle kjøres, og én rød gjør delen rød.
       - if: matrix.del == 'smaa'
         shell: bash
@@ -55,7 +55,7 @@ jobs:
       # Halvskrevet tekst når MAYA lukkes og åpnes igjen.
       - if: matrix.del == 'utkast'
         shell: bash
-        run: cd ny/program && npm i --no-save playwright@1.56.1 && node utkast-app-test.js
+        run: cd ny/program && npm i --no-save playwright@1.66.1 && node utkast-app-test.js
       # Kopien i hele appen mens et antivirus holder på filene.
       - if: matrix.del == 'kopi'
         run: node p/program/kopisjekk-app-test.js ny/program laast
@@ -65,6 +65,6 @@ jobs:
           Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue
           Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition 'using System;using System.Drawing;using System.Windows.Forms; public class P:Form { int i; P(){ Text="Liksom-spill"; ClientSize=new Size(1000,600); TopMost=true; DoubleBuffered=true; Timer t=new Timer(); t.Interval=30; t.Tick+=delegate{ i++; Invalidate(); if(i%20==0) Activate(); }; t.Start(); } protected override void OnPaint(PaintEventArgs e){ e.Graphics.Clear(Color.FromArgb(i%255,80,160)); e.Graphics.FillEllipse(Brushes.Gold,(i*7)%900,200,120,120); } [STAThread] public static void Main(){ Application.Run(new P()); } }'
           # De tre siste: MAYA starter på nytt eller dør mens spillet går videre.
-          if('${{ matrix.del }}' -eq 'rulltilbake'){ Copy-Item p\program\liksomspill.exe,p\program\krasj-test.js ny\program; $env:ALTMULIG_NOKKEL="$PWD\nokkel"; cd ny\program; npm i --no-save playwright@1.56.1; node krasj-test.js; exit $LASTEXITCODE }
+          if('${{ matrix.del }}' -eq 'rulltilbake'){ Copy-Item p\program\liksomspill.exe,p\program\krasj-test.js ny\program; $env:ALTMULIG_NOKKEL="$PWD\nokkel"; cd ny\program; npm i --no-save playwright@1.66.1; node krasj-test.js; exit $LASTEXITCODE }
           if('oppdater','avslag','drept' -contains '${{ matrix.del }}'){ node p/program/opptak-omstart-app-test.js ny/program ${{ matrix.del }} nokkel }else{ node p/program/opptak-brudd-app-test.js ny/program ${{ matrix.del }} }
           exit $LASTEXITCODE
