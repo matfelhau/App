@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:52:47Z",
+ "updated": "2026-12-30T02:12:31Z",
  "teams": [
   {
    "id": "development",
@@ -723,10 +723,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Making the weeks in League and Sessions work with a keyboard",
-   "updated": "2026-12-30T01:52:46Z",
+   "status": "waiting",
+   "doing": "Weeks in League and Sessions with the keyboard, ready for testing",
+   "updated": "2026-12-30T02:12:30Z",
    "log": [
+    [
+     "working",
+     "Making the weeks in League and Sessions work with a keyboard",
+     "2026-12-30T01:52:46Z"
+    ],
     [
      "waiting",
      "Smoother Clips, Screenshots and chat cards are ready for testing",
@@ -771,11 +776,6 @@
      "waiting",
      "New message cards, search fields and News button ready for the next version",
      "2026-12-29T17:03:14Z"
-    ],
-    [
-     "working",
-     "Testing the small messages and the News button together with everything else",
-     "2026-12-29T16:51:33Z"
     ]
    ]
   }
