@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T09:33:11Z",
+ "updated": "2026-12-30T09:51:22Z",
  "teams": [
   {
    "id": "development",
@@ -602,11 +602,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Review of the new AI page is done",
-   "updated": "2026-12-30T07:46:59Z",
-   "next": "The next review when it is ready",
+   "status": "working",
+   "doing": "Reviewing how recordings start, stop and save",
+   "updated": "2026-12-30T09:51:21Z",
    "log": [
+    [
+     "idle",
+     "Review of the new AI page is done",
+     "2026-12-30T07:46:59Z"
+    ],
     [
      "idle",
      "Review of moved project folders is done",
@@ -651,11 +655,6 @@
      "idle",
      "Three more fixes are ready for the next version",
      "2026-12-29T18:26:32Z"
-    ],
-    [
-     "idle",
-     "Safer saving is ready for the next version",
-     "2026-12-29T18:11:51Z"
     ]
    ]
   },
