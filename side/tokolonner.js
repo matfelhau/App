@@ -13,11 +13,20 @@ function tegnKolonner(){
   const app=$('app'),her=tkHer(),del=tkDel();if(del)tkSist=del;const k=tkSist,smal=innerWidth<TKMINST,S=tkSider(k),v=(AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).length;
   const spilt=page==='spill'&&sideNavn&&undSpill();
   app.toggleAttribute('data-smal',smal);
+  const foer=$('skinne').querySelector('[aria-current]'),fraId=foer?.dataset.id,fraY=foer?tkY(foer):0;
   menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${({Achievements:'Achieve&shy;ments',Performance:'Perfor&shy;mance'})[n]||n}</a>`).join('')}</div>`:''}`).join(''));
+  tkGli(fraId,fraY);
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
   menySett($('nav'),smal?'':S.length===1&&undAlene(S[0][0])||S.map(p=>undRad(p,{tall:p[0]==='clips'&&(loaded||demo)?menyTall.clips():'',merk:!(p[0]==='spill'&&spilt)})).join(''));
   menySett($('delmer'),loaded||demo?tkUnder(k):'');
   return k;
+}
+// Knappen bak den valgte delen glir dit du trykket. Teksten på de andre knappene ligger alltid over den.
+// Der den hvite knappen er nå, også midt i en bevegelse, så et raskt bytte fortsetter derfra.
+const tkY=n=>n.offsetTop+(n.getAnimations({subtree:true}).length?new DOMMatrix(getComputedStyle(n,'::before').transform).m42:0);
+function tkGli(id,y){
+  const n=$('skinne').querySelector('[aria-current]');if(!id||!n||n.dataset.id===id||glRolig()||!n.offsetParent)return;
+  n.animate([{transform:`translateY(${y-n.offsetTop}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)',pseudoElement:'::before'});
 }
 function tkRydd(){$('app').removeAttribute('data-smal');for(const e of['skinne','delnavn','delmer'])menySett($(e),'')}
 const TKDO={tkdel:k=>{const s=tkSider(k)[0][0];undApne.clear();if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};

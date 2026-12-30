@@ -92,8 +92,10 @@ function aprUke(){
 /* ---------- Radene med samtaler ---------- */
 // Hele raden åpner samtalen. En fast jobb som venter, svares i sitt eget vindu. o er økta i historikken, r er den levende fra loggen.
 function aprRad(o,r,pro){
+  // En ny Codex-chat som ikke ble åpnet, sier hvorfor her også. Gikk det bra, står den som sin egen samtale.
+  const nc=r&&ncO.get(r.id)?.st!=='apnet'?ncKort(r):'';
   const k=r?aiKol(r):'',sier=r?aiStatT(r,k):aiNaa(o)?'Working now':`Last used ${lav0(aiNaarT(o.e))}`,vindu=k==='vent'&&r.fast;
-  return`<li class="aprc${k==='vent'?' vent':''}" data-ay="${o.id}"><button data-do="${vindu?'aivindu':k==='lagt'?'aividere':'acapne'}" data-id="${o.id}">${ayLogo(o.id)}<span><b${r?aiTitHel(r,60):''}>${pjsTit(o,r)}</b><small>${k==='jobb'?aySpinn:''}<span>${pro?`${aiNavn(aiW2(o.id))}, ${lav0(sier)}`:sier}</span></small></span>${k==='vent'?'<em>Answer</em>':k==='lagt'?'<em class="ro">Continue</em>':''}</button>${aiKnapp({id:o.id})}</li>`;
+  return`<li class="aprc${k==='vent'?' vent':''}" data-ay="${o.id}"><button data-do="${vindu?'aivindu':k==='lagt'?'aividere':'acapne'}" data-id="${o.id}">${ayLogo(o.id)}<span><b${r?aiTitHel(r,60):''}>${pjsTit(o,r)}</b><small>${k==='jobb'?aySpinn:''}<span>${pro?`${aiNavn(aiW2(o.id))}, ${lav0(sier)}`:sier}</span></small></span>${k==='vent'?'<em>Answer</em>':k==='lagt'?'<em class="ro">Continue</em>':''}</button>${aiKnapp({id:o.id})}${nc}</li>`;
 }
 const APRGR=[['vent','Needs you'],['jobb','Working'],['tur','Your turn']];
 const aprGruppe=(k,n,L,pro,maks,id)=>{const V=aiFlere.has(id)?L:L.slice(0,maks);return L.length?`<section class="aprgr apr-${k}"><h2>${n}<span>${L.length}</span></h2><ul>${V.map(([o,r])=>aprRad(o,r,pro)).join('')}</ul>${L.length>maks?`<button class="bt" data-do="aiflere" data-id="${id}">${aiFlere.has(id)?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`:''};

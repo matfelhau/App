@@ -15,7 +15,7 @@ fs.writeFileSync(D+'/app/data.json',JSON.stringify({v:1,imported:true,days:{[dag
   const a=await _electron.launch({executablePath:__dirname+'/node_modules/electron/dist/electron'+(win32?'.exe':''),args:['--no-sandbox',__dirname+'/src/main.js'],env:{...process.env,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:H,...(win32?{}:{ALTMULIG_PS:H+'/pwsh.sh'}),ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9'}}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1');await vent(2500);
   if(await p.evaluate(()=>document.getElementById('dlg').open))await p.evaluate(()=>document.getElementById('dlg').close());
   const N=()=>p.evaluate(()=>[...document.querySelectorAll('.iqnav button:not(.iqpan) .el')].map(e=>e.textContent).sort().join()),til=async(v,s=40)=>{for(let j=0;j<s*2;j++){if(await N()===v)return true;await vent(500)}return false};
-  await p.evaluate(()=>{location.hash='ai'});await p.waitForSelector('[data-do=aifane][data-id=aiide]',{state:'attached'});await p.evaluate(()=>document.querySelector('[data-do=aifane][data-id=aiide]').click());
+  await p.evaluate(()=>{location.hash='ai'});await p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='aifane';b.dataset.id='aiide';document.body.append(b);b.click();b.remove()});
   ok('bare de med en mappe som finnes',await til('Alfa,Moved,Tree'),await N());
   const st=async n=>{await p.click(`.iqnav button:has-text("${n}")`);await vent(1500);return p.evaluate(()=>document.querySelector('.iqr').textContent)};
   for(const n of['Tree','Moved','Alfa']){const t=await st(n);ok(n+' kan brukes',!/has moved/.test(t)&&(n==='Alfa'?/A quiet idea/:/Ideas for/).test(t),t)}

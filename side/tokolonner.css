@@ -9,7 +9,7 @@
 #skinne{grid-area:1/1/2/2;display:flex;flex-direction:column;gap:4px;min-height:0;padding-bottom:8px;overflow:hidden auto;scrollbar-width:none}
 #skinne button{position:relative;flex:none;height:58px;width:100%;display:grid;justify-items:center;align-content:center;gap:4px;border:1px solid #0000;border-radius:var(--d-hjorne);color:var(--mid);font-size:12.5px;line-height:17px}
 #skinne button:hover{background:var(--fill);color:var(--ink)}#skinne svg.i{width:20px;height:20px}
-#skinne [aria-current]{background:var(--card);border-color:var(--edge);color:var(--ink);font-weight:500;box-shadow:0 1px 3px #0000000f}#skinne [aria-current] svg.i{color:var(--d-valgt)}
+#skinne button{z-index:1;transition:color .2s}#skinne>[aria-current]{z-index:0;color:var(--ink);font-weight:500}#skinne>[aria-current]:hover{background:none;color:var(--ink)}#skinne>[aria-current]::before{content:"";position:absolute;inset:-1px;z-index:-1;border:1px solid var(--edge);border-radius:inherit;background:var(--card);box-shadow:0 1px 3px #0000000f}#skinne [aria-current] svg.i{color:var(--d-valgt)}
 #skinne em{position:absolute;right:7px;top:4px;min-width:18px;padding:0 5px;border-radius:9px;font-size:12px;line-height:18px;font-style:normal;font-weight:500;text-align:center;background:light-dark(#c2410c,#ff9a5c);color:light-dark(#fff,#17171b)}
 /* Navnet på delen står alt på knappen til venstre, så her er det bare for skjermlesere. */
 [data-meny=liste] #delnavn:not(:empty){display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -19,7 +19,25 @@
 /* Bare delene, når vinduet er smalt. */
 #app[data-meny=liste][data-smal]{grid-template-columns:84px minmax(0,1fr)}[data-smal] #side{grid-template-columns:64px 0;column-gap:0}[data-smal] #side>:is(#srull,#track){display:none}
 [data-smal] #uc{width:64px;padding:8px 6px;text-align:center}[data-smal] #uc b{font-size:12px;line-height:16px;font-weight:500}[data-smal] #uc .bt{height:30px;margin-top:7px;padding:0;font-size:12.5px}
-.tkn{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:-2px 0 6px}.tkn a{display:grid;place-items:center;min-height:30px;padding:4px 2px;border-radius:var(--d-hjorne);font-size:12px;line-height:15px;text-align:center;color:var(--mid)}.tkn a:hover{background:var(--fill)}#side .tkn a[aria-current]{background:none;border:0;box-shadow:none;color:var(--d-valgt);font-weight:500}
+.tkn{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:-2px 0 6px}#side .tkn a{display:grid;place-items:center;height:auto;min-height:30px;margin:0;padding:4px 0;border:0;border-radius:var(--d-hjorne);font-size:12px;line-height:15px;text-align:center}.tkn a:hover{background:var(--fill)}#side .tkn a[aria-current]{background:none;border:0;box-shadow:none;color:var(--d-valgt);font-weight:500}
 @media(min-width:600px) and (max-width:999.9px){#app[data-meny=liste]{grid-template:52px auto minmax(0,1fr) auto/84px minmax(0,1fr)!important}#app[data-meny=liste] #side{visibility:visible;width:auto;padding:0 10px}#app[data-meny=liste] #uc:not([hidden]){display:block}}
 [data-meny=liste] #nav a>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tkp.tkpu+span{color:var(--ink);font-weight:500}
+/* Lilla til rosa (standard, Mathias valgte C 30.12.2026). --rv følger med inn i forhåndsvisningen i Your look, så reglene står bare her. */
+@container style(--rv:1){
+#side{--d-valgt:light-dark(#6a3ee0,#b79bff);--fill:light-dark(#6a3ee014,#b79bff1f)}
+#app:is([data-meny=liste],[data-meny=ikoner]){background:linear-gradient(var(--rl)) 0 0/81px 100% no-repeat}#app[data-meny=ikoner]{background-size:76px 100%}#app[data-smal]{background-size:84px 100%}
+[data-meny=liste] #srull{border-left-color:#0000}[data-meny=liste]:not([data-smal]) #uc{grid-column:2}#app[data-meny=liste] .brand{gap:34px}#app[data-meny=ikoner] .brand{gap:36px}#app[data-smal] .brand{width:auto;gap:36px}@media(max-width:760px){#app[data-smal] .brand{width:84px;padding-right:0;gap:0;font-size:0}}#app:is([data-meny=liste],[data-meny=ikoner]) .brand i{flex:none;border-radius:7px;box-shadow:0 0 0 1.5px #ffffff66}
+:is(#skinne button,.tkn a,[data-meny=ikoner] #nav .ml>:is(a,button)):not([aria-current]){color:#ffffffeb}:is(#skinne button,.tkn a,[data-meny=ikoner] #nav .ml>:is(a,button)):not([aria-current]):hover{background:#ffffff26;color:#fff}
+#skinne [aria-current=true],#skinne [aria-current=true]:hover,#skinne [aria-current=true] svg.i{color:#5b35e0}#skinne [aria-current=true]::before{background:#fff;border-color:#0000;box-shadow:0 2px 8px #1b0a4a33}
+#side .tkn a[aria-current]{background:#ffffff2e;color:#fff}
+[data-meny=ikoner] #nav a[aria-current],[data-meny=ikoner] #nav a[aria-current] svg.i{color:#5b35e0}[data-meny=ikoner] #nav a[aria-current]{background:#fff;border-color:#0000}[data-meny=ikoner] #minespill{border-top-color:#ffffff40}
+:is(#skinne,[data-meny=ikoner] #nav) :focus-visible{outline-color:#fff}
+[data-meny=mob] #top{background:linear-gradient(90deg,var(--rl))}#app[data-meny=mob] #top :is(#mobk,#sokk,#bj,#ring){color:#fff;background:none;border-color:#0000;box-shadow:none}#app[data-meny=mob] #top :is(#mobk,#sokk,#bj,#ring):hover{background:#ffffff26}
+}
+/* Med et spill i gang er det ikke plass til logoen i et smalt vindu. Da står navnet på siden like langt fra kanten som ellers. */
+@media(max-width:480px){#app[data-meny=mob] #top:has(#brk:not([hidden])) #mobk{padding-left:14px}}
+/* Kolonnen med farge skyver tallene øverst litt til høyre, så søkefeltet er litt smalere der det er trangest. */
+@container style(--rv:1){@media(min-width:1280px) and (max-width:1360px){#app #top:has(#tpt:not([hidden]))>#sf:not(.stor){width:400px}}}
+/* I et smalt vindu går navnet på siden foran luften mellom knappene, så det ikke kuttes. */
+@media(max-width:480px){#app[data-meny=mob] #top{gap:1px}#app[data-meny=mob] #top::after{width:0}#app[data-meny=mob] #top>#where{flex:0 1 auto;min-width:0;max-width:none}#app[data-meny=mob] #mobk{max-width:100%}#app[data-meny=mob] #mobk .el{max-width:none}}

@@ -24,7 +24,10 @@ const ASKTID=[
   ['(?:so far )?today|(?:så langt |hittil )?i ?dag',()=>svTid('today')],['yesterday|i ?går',()=>svTid('yesterday')],
   ['(?:in |i )?(?:the |de )?(?:past|last|siste) (?:7|seven|sju|syv) (?:days|dagene|dager)|(?:in |over )?the past week',()=>svTid('last 7 days')],
   ['(?:so far )?this week|(?:så langt |hittil )?(?:denne uk(?:a|en|e)|i uk(?:a|en)$)',()=>askUke(0)],['last week|(?:the )?previous week|(?:i )?(?:forrige|sist|siste) uk(?:a|en|e)',()=>askUke(-1)],
-  ['(?:so far )?this month|(?:så langt |hittil )?denne (?:måneden|måned|mnd)',()=>svTid('this month')],['last month|(?:the )?previous month|(?:i )?(?:forrige|sist|siste) (?:måned|måneden|mnd)',()=>svTid('last month')],
+  ['(?:so far )?this month|(?:så langt |hittil )?denne (?:måneden|måned|mnd)',()=>svTid('this month')],['last month|(?:the )?previous month|(?:i )?(?:forrige|sist) (?:måned|måneden|mnd)',()=>svTid('last month')],
+  ['(?:in |i )?(?:the |de )?(?:past|last|siste) (?:30|thirty|tretti) (?:days|dagene|dager)|(?:in |over )?the past month',()=>({slag:'dager',a:key(dayAt(29)),b:key(Date.now())})],
+  // «Siste måneden» kan være måneden før denne, eller de siste 30 dagene. Da viser MAYA begge.
+  ['(?:i |den )?siste (?:måned|måneden|mnd)',()=>({...svTid('last month'),velg:true})],
   ['(?:so far )?this year|(?:så langt |hittil )?i år|dette året',()=>svTid('this year')],['last year|i fjor|(?:forrige|sist|siste) år',()=>svTid('last year')],
   ['in total|in all|(?:of )?all time|altogether|ever|totalt|i alt|noen ?gang|noensinne|til ?sammen|gjennom tidene',()=>({slag:'alt'})],
   [`(?:on |på )?(?:last |sist |forrige )?(${[...ASKUD,...ASKUE].join('|')})`,m=>{const i=ASKUD.indexOf(m[1]);return svTid('last '+(i<0?m[1]:ASKUE[i]))}],
@@ -33,7 +36,7 @@ const ASKTID=[
 function askNaar(t){
   const idag=key(Date.now()),år=t.a?.slice(0,4)===idag.slice(0,4)?{}:{year:'numeric'};if(t.slag==='alt')return'in all';
   if(t.slag==='dag'){const k=dagerSiden(t.a);return k===0?'today':k===1?'yesterday':`on ${fmt(from(t.a),{weekday:'long',day:'numeric',month:'long',...år})}`}
-  if(t.slag==='kuke')return t.b>=idag?'this week':'last week';if(t.slag==='uke')return'in the last 7 days';
+  if(t.slag==='kuke')return t.b>=idag?'this week':'last week';if(t.slag==='uke')return'in the last 7 days';if(t.slag==='dager')return'in the last 30 days';
   if(t.slag==='mnd')return t.m===idag.slice(0,7)?'this month':`in ${fmt(from(t.a),{month:'long',...år})}`;return t.a.slice(0,4)===idag.slice(0,4)?'this year':`in ${t.a.slice(0,4)}`;
 }
 const ASKPER=[['Today','today'],['This week','this week'],['This month','this month'],['This year','this year']];
@@ -60,15 +63,15 @@ const askEtter=t=>{const først=key(dayAt(Math.max(0,age())));return age()<0?{st
 // Minuttene i en periode. I dag er det samme tallet som øverst på Overview.
 const askMin=(t,f)=>{const nå=key(Date.now()),x=Math.min(Math.max(0,age()),dagerSiden(t.a||nå)),y=t.slag==='alt'?0:Math.max(0,dagerSiden(t.b));return t.slag==='dag'&&!y&&!x?iDag(f):span(t.slag==='alt'?Math.max(0,age()):x,y,f)};
 // Uka før, like mange dager inn i den. Samme sammenligning som på Your week.
-function askMot(t,f){
-  const u=t.a,fu=forsteUke(),k0=dagerSiden(u),k1=Math.max(0,k0-6),n=k0-k1+1;if(!(u>fu&&(pluss(u,-7)>fu||!!store.days[fu])))return'';const m=span(k0+7,k1+7,f);
+function askMot(t,f,sum=span){
+  const u=t.a,fu=forsteUke(),k0=dagerSiden(u),k1=Math.max(0,k0-6),n=k0-k1+1;if(!(u>fu&&(pluss(u,-7)>fu||!!store.days[fu])))return'';const m=sum(k0+7,k1+7,f);
   return m<1?'':n<7?` It was ${dur(m)} by ${fmt(dayAt(k1),{weekday:'long'})} last week.`:` The week before was ${dur(m)}.`;
 }
 function askSpilt(t,n){
   if(t.slag==='alt'){if(!n){const m=add(samling().map(x=>x.m));return{stor:timerTekst(m),h:'Played in all',p:`Played since ${askDato(key(dayAt(Math.max(0,age()))))}.`,fig:svSoyler(samling().filter(x=>askMed(x.n)).map(x=>[x.n,x.m]).sort((a,b)=>b[1]-a[1])),knapp:['Open Games',gaaTil('spill')]}}
     const x=medNavn(n),m=x.min,u=span(6,0,'a:'+n);return m<1?{stor:'Not played yet',bilde:n,p:`MAYA hasn’t seen you play ${vis(n)}.`,knapp:askSiden(n)}:{stor:timerTekst(m),h:`${vis(n)}, in all`,bilde:n,p:`${vis(n)} in all.${u>=1?` ${dur(u)} of it in the last 7 days.`:''}`,knapp:askSiden(n)}}
   const naar=askNaar(t),f=n?'a:'+n:'c:Spill',hva=n?vis(n):'Played',h=`${hva} ${naar}`;
-  if(t.slag==='kuke'||t.slag==='uke'){const m=askMin(t,f),knapp=n?askSiden(n):t.slag==='kuke'?['Open Your week',()=>UDO.uke(t.a)]:['Open Games',gaaTil('spill')];return{stor:dur(m),h,bilde:n,p:(m>=1?`${h}.`:n?`You didn’t play ${vis(n)} ${naar}.`:`No games ${naar}.`)+(t.slag==='kuke'&&m>=1?askMot(t,f):''),side:m>=1?svDager(t.a,t.b,n):'',knapp}}
+  if(['kuke','uke','dager'].includes(t.slag)){const m=askMin(t,f),knapp=n?askSiden(n):t.slag==='kuke'?['Open Your week',()=>UDO.uke(t.a)]:['Open Games',gaaTil('spill')];return{stor:dur(m),h,bilde:n,p:(m>=1?`${h}.`:n?`You didn’t play ${vis(n)} ${naar}.`:`No games ${naar}.`)+(t.slag==='kuke'&&m>=1?askMot(t,f):''),side:m>=1?svDager(t.a,t.b,n):'',knapp}}
   const P=svPeriode({t,n}),ved=askTekst(P.ved),m=askMin(t,f),kn=P.H[0],knapp=n?askSiden(n):kn?[t.slag==='dag'?'Open Sessions':'Open Time and stats',kn[3]]:['Open Overview',gaaTil('oversikt')];
   if(/^Not /.test(P.stor)&&!(t.slag==='dag'&&!dagerSiden(t.a)))return{stor:P.stor,h,bilde:n,p:ved+'.',knapp:n?askSiden(n):null};
   if(m<1)return{stor:dur(0),h,bilde:n,p:n?`You didn’t play ${vis(n)} ${naar}.`:`No games ${naar}.`,knapp};
@@ -99,9 +102,11 @@ function askMusikk(t,hva){
   if(hva==='artist'){const a=T.A[0];return a?{stor:a.n||'Unknown artist',p:`You listened for ${msTid(a.m)} ${naar}.`,fig:askListe(T.A.slice(0,5).map(x=>[x.n||'Unknown artist',x.m,msTid(x.m)])),knapp}:tom}
   return T.m>=60?{stor:msTid(T.m),h:`Music ${naar}`,p:`You listened to music ${naar}.`,knapp}:tom;
 }
+// AI er tiden øktene jobbet, det samme tallet som på AI, Time. Uten økter i perioden er det tiden AI-programmene var framme.
+const askAi=(a,b)=>add(aiSamtidig(a,b).T)/60;
 function askPc(t,f){
-  const naar=askNaar(t),ai=f==='c:AI',m=askMin(t,f),h=`${ai?'AI':'On the PC'} ${naar}`;
-  return{stor:t.slag==='alt'?timerTekst(m):dur(m),h,p:`${ai?'With AI':'On the PC'} ${naar}.${t.slag==='kuke'?askMot(t,f):''}`,side:(t.slag==='kuke'||t.slag==='uke')&&m>=1?svDager(t.a,t.b,'',f):'',knapp:ai?['Open AI',gaaTil('ai')]:['Open PC time',gaaTil('pc-tid')]};
+  const naar=askNaar(t),ai=f==='c:AI',w=ai?t.slag==='alt'?askAi(Math.max(0,aiAlder()),0):askAi(Math.min(Math.max(0,aiAlder()),dagerSiden(t.a)),Math.max(0,dagerSiden(t.b))):0,jobb=w>=1,m=jobb?w:askMin(t,f),h=`${ai?'AI':'On the PC'} ${naar}`;
+  return{stor:t.slag==='alt'?timerTekst(m):dur(m),h,p:`${jobb?'Your AI sessions worked for this long':ai?'With AI':'On the PC'} ${naar}.${t.slag==='kuke'?askMot(t,f,jobb?askAi:span):''}`,side:(t.slag==='kuke'||t.slag==='uke')&&m>=1?svDager(t.a,t.b,'',f,jobb?iDagAi:undefined):'',knapp:ai?['Open AI',gaaTil('ai')]:['Open PC time',gaaTil('pc-tid')]};
 }
 function askReset(n,uke){
   const I=gqValg(n),t=uke?I.uk===null?null:gqNyUke(I.nt,I.uk):gqNyDag(I.nt),knapp=['Open Gacha',gaaTil('gacha')];if(!I.vet||t===null)return{stor:'Not known',bilde:n,p:`MAYA doesn’t know when ${uke?'the week in ':''}${vis(n)} resets.`,knapp};
@@ -216,8 +221,11 @@ function askSlag(L){
     return{k:k==='hva'?'spilt':k,navn:navn==='§'?'':navn,uke:k==='reset'&&/(?:^| )(?:weekly|week|ukentlige|uka|uken)(?: |$)/.test(s.replace(navn||'§',''))}}
   return null;
 }
-const askValg=(stor,p,V)=>({stor,p,valg:V}),askSpm=(k,n,t)=>{const g=n?' '+vis(n):'';return{reset:`When does${g} reset?`,lengst:`What is my longest session of${g}?`,sist:`When did I last play${g}?`,spilt:n&&!t?`How much have I played${g}?`:`How much did I play${g} ${t||''}?`,pc:`How much did I use the PC ${t}?`,ai:`How much did I use AI ${t}?`,musikk:`How much music did I listen to ${t}?`}[k].replace(/\s+\?/,'?')};
+const askValg=(stor,p,V)=>({stor,p,valg:V}),askSpm=(k,n,t)=>{const g=n?' '+vis(n):'';return{reset:`When does${g} reset?`,lengst:`What is my longest session of${g}?`,sist:`When did I last play${g}?`,spilt:n&&!t?`How much have I played${g}?`:`How much did I play${g} ${t||''}?`,pc:`How much did I use the PC ${t}?`,ai:`How much did I use AI ${t}?`,musikk:`How much music did I listen to ${t}?`,sang:`What is my most played song ${t}?`,artist:`Who is my most played artist ${t}?`,mest:`What is my most played game ${t}?`}[k].replace(/\s+\?/,'?')};
+// Penger står bare på Spending, så MAYA viser vei dit uten å si beløpet.
+const ASKPENGER=/^(?:how much (?:(?:real )?money|cash) (?:did i|have i) (?:spend|spent|use|used)|(?:hvor mye|hvor mange) (?:penger|kroner|kr) (?:brukte jeg|har jeg brukt)|hva har jeg brukt av penger)(?: |$)/u;
 function mayaSvar(tekst){
+  if(ASKPENGER.test(askRen(tekst).replace(ASKFORAN,'')))return{stor:'That’s on Spending',p:'The page shows what you’ve spent on your games.',vet:true,knapp:['Open Spending',gaaTil('spending')]};
   const L=askLes(tekst),S=L&&askSlag(L);if(!S)return null;const perTekst=L.t?askNaar(L.t).replace(/^on \w+ /,'on '):'';let n=L.n;
   if(S.navn){
     const A=askLikt(S.navn,S.k==='reset'?askGacha():L.N);if(!A.L.length)return null;if(A.sikker)n=A.L[0];
@@ -225,6 +233,7 @@ function mayaSvar(tekst){
   }
   if(S.k==='reset'){const G=askGacha(),uke=S.uke;if(!n&&!G.length||n&&!erGacha(n))return null;if(!n&&G.length>1)return askValg('Which game?','',G.slice(0,6).map(x=>{const a=askReset(x);return[x,vis(x),askSpm('reset',x),/\d/.test(a.stor)?a.stor:'']}));return askReset(n||G[0],uke)}
   if(S.k==='sist')return askSist(n);if(S.k==='lengst'){if(L.t&&L.t.slag!=='alt')return null;const x=gameSess().filter(x=>askMed(x.n)&&(!n||x.n===n)).sort((a,b)=>b.m-a.m||a.s-b.s)[0];return x?{stor:dur(x.m),h:'Longest session',bilde:x.n,p:`${vis(x.n)}, ${askDato(key(x.s))}, ${klok(x.s)} to ${klokE(x)}.`,side:askLinje(x),knapp:['Open Sessions',()=>svDagen(key(x.s))]}:{stor:'No sessions yet',p:'MAYA hasn’t seen you play a game.',knapp:null}}
+  if(L.t?.velg)return askValg('Which one?','',[[fmt(from(L.t.a),{month:'long'}),'last month'],['Last 30 days','in the last 30 days']].map(([v,q])=>['',v,askSpm(S.k,n,q),'']));
   const hele={slag:'alt'},t=L.t||(['sang','artist','mest'].includes(S.k)||n?hele:null);if(!t)return askValg('When?','',ASKPER.map(([v,q])=>['',v,askSpm(S.k,'',q),'']));
   return askEtter(t)||(S.k==='mest'?askMest(t):S.k==='pc'?askPc(t,''):S.k==='ai'?askPc(t,'c:AI'):S.k==='spilt'?askSpilt(t,n):askMusikk(t,S.k));
 }
