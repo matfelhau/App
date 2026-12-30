@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:33:45Z",
+ "updated": "2026-12-30T07:35:04Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.176.0 on Windows",
-   "updated": "2026-12-30T06:48:30Z",
-   "next": "The new menu colours",
+   "status": "idle",
+   "doing": "Approved 0.176.0",
+   "updated": "2026-12-30T07:35:03Z",
    "version": "0.176.0",
    "log": [
+    [
+     "working",
+     "Testing 0.176.0 on Windows",
+     "2026-12-30T06:48:30Z"
+    ],
     [
      "waiting",
      "Approved the new Events page, waiting for the next release",
@@ -174,11 +178,6 @@
      "working",
      "Checking that time counts right after the update to 0.173.0",
      "2026-12-30T04:15:40Z"
-    ],
-    [
-     "working",
-     "Testing 0.173.0, which needs one restart",
-     "2026-12-30T03:52:39Z"
     ]
    ]
   },
