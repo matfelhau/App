@@ -1,0 +1,8 @@
+// Call Maya på Windows: adressen gitt til det programmet som eier claude://. En liksom-app tar imot, aldri den ekte. Bare på en maskin uten Claude-appen. Kjør: node claudeapp-test.js
+const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');if(process.platform!=='win32'){console.log('bare Windows');process.exit(0)}
+const N='HKCU\\Software\\Classes\\claude',reg=(...a)=>execFileSync('reg.exe',a,{stdio:'pipe'});try{reg('query',N);console.log('Claude-appen finnes her, så prøven kjøres ikke');process.exit(0)}catch{}
+(async()=>{const R=fs.mkdtempSync(path.join(os.tmpdir(),'claude-')),ut=path.join(R,'ut.txt'),js=path.join(R,'app.js');fs.writeFileSync(js,`require('fs').writeFileSync(${JSON.stringify(ut)},JSON.stringify(process.argv.slice(2)))`);let feil=0;
+  try{reg('add',N,'/ve','/d','URL:claude','/f');reg('add',N,'/v','URL Protocol','/d','','/f');reg('add',N+'\\shell\\open\\command','/ve','/d',`"${process.execPath}" "${js}" "%1"`,'/f');
+    const P=require('./src/prosjekt.js')({fs,path,spawn:require('child_process').spawn,crypto:require('crypto'),DIR:R,HOME:R,win32:true,navn:()=>'Claude',skriv:()=>{},velg:()=>'',finnProgram:()=>'',erMappe:()=>false});
+    for(const u of['code/project/chan_0000test0000','project/00000000-0000-4000-8000-000000000000']){fs.rmSync(ut,{force:true});const s=await P.SKRIV['aiapp:']('https://claude.ai/'+u);let t='';for(let i=0;i<60&&!t;i++){await new Promise(r=>setTimeout(r,250));try{t=fs.readFileSync(ut,'utf8')}catch{}}const ok=s==='ok'&&t===JSON.stringify(['claude://claude.ai/'+u]);if(!ok)feil++;console.log((ok?'ok   ':'FAIL ')+u,ok?'':[s,t])}
+  }finally{reg('delete',N,'/f')}console.log(feil+' feil');process.exit(feil?1:0)})();
