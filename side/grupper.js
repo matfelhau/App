@@ -51,21 +51,24 @@ function snarSide(){
 // Et grønt merke der du trykket, til programmet er på vei.
 function snHake(l){
   const x=erSpill(l)&&medNavn(l.u.slice(6));if(erSide(l)||erBorte(l)||x&&!(x.v&&x.s==='ok'))return;
-  for(const e of document.querySelectorAll(`:is(.snfi,.hjpn button)[data-id="${CSS.escape(l.id)}"]`)){const p=e.querySelector('span')||e,m=document.createElement('i');p.querySelector('.snhk')?.remove();m.className='snhk';m.innerHTML=ic('check');p.append(m);setTimeout(()=>m.remove(),1600)}
+  for(const e of document.querySelectorAll(`:is(.snfi,.hjpn button,.hjls button)[data-id="${CSS.escape(l.id)}"]`)){const p=e.matches('.snfi')&&e.querySelector('span')||e,m=document.createElement('i');p.querySelector('.snhk')?.remove();m.className='snhk';m.innerHTML=ic('check');p.append(m);setTimeout(()=>m.remove(),1600)}
 }
-/* ---------- Feltet på Home: det du holdt på med sist, og de åtte første festede ---------- */
+/* ---------- Feltet på Home: det du holdt på med sist, og de seks første festede (Mathias valgte B 30.12.2026) ---------- */
 // Den siste økta huskes, så feltet ikke flytter seg når listen over øktene kommer noen sekunder etter starten.
 let hjAi=null;try{const o=JSON.parse(localStorage.getItem('altmulig-fortsett'));if(o&&/^[cx][0-9a-f]{12}$/.test(o.id)&&typeof o.t==='string'&&typeof o.p==='string')hjAi=o}catch{}
+// Venter en samtale på deg, er det den. Ellers den siste.
 function hjSist(){
-  if(!AINAA)return own&&!demo?hjAi:null;const r=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)).sort((a,b)=>b.e-a.e)[0],ny=r?{id:r.id,t:aiTitR(r),p:aiW2(r.id)||''}:null;
+  if(!AINAA)return own&&!demo?hjAi:null;const L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)).sort((a,b)=>b.e-a.e),r=L.find(aiVenter)||L[0],ny=r?{id:r.id,t:aiTitR(r),p:aiW2(r.id)||''}:null;
   if(JSON.stringify(ny)!==JSON.stringify(hjAi)){hjAi=ny;if(own&&!demo)try{ny?localStorage.setItem('altmulig-fortsett',JSON.stringify(ny)):localStorage.removeItem('altmulig-fortsett')}catch{}}return ny;
 }
-const hjRad=(gjor,id,b,n,s,i)=>`<button class="hjkn" data-do="${gjor}" data-id="${esc(id)}" data-nk="hj-${gjor}">${b}<span><b>${n}</b><small>${s}</small></span>${ic(i)}</button>`;
+const hjRad=(gjor,id,b,n,s,slutt)=>`<button class="hjkn" data-do="${gjor}" data-id="${esc(id)}" data-nk="hj-${gjor}">${b}<span><b>${n}</b><small>${s}</small></span>${slutt}</button>`,
+  // Fra du trykker Play til spillet er i gang, men høyst så lenge MAYA venter på det.
+  hjAapner=x=>START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,x.v)?5e3:child?3e4:1e4);
 function hjFelt(){
   if(!loaded&&!demo)return'';const n=menySpill()[0],x=n&&medNavn(n),G=aapentSpill(),a=hjSist();let h='';
-  if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;h+=hjRad('hjspill',n,spillIko(x),esc(vis(n)),`${paa?'Now':near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?'play':'arrow-right')}
-  if(a)h+=hjRad('hjai',a.id,`<i class="aim" style="--f:${a.id[0]==='c'?'#d97757':'#111114'}">${ic(a.id[0]==='c'?'sparkles':'terminal')}</i>`,esc(a.t),aiNavn(a.p),'arrow-right');
-  const F=festede().slice(0,8);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Pinned</h6><div class="hjpn">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}" data-tip="${esc(l.n)}" aria-label="${esc(l.n)}">${lenkeIko(l)}</button>`).join('')}</div></div>`:'');
+  if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;h+=hjRad('hjspill',n,spillIko(x),esc(vis(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'')}
+  if(a){const v=AINAA?.L.some(r=>r.id===a.id&&aiVenter(r));h+=hjRad('hjai',a.id,`<i class="aim" style="--f:${a.id[0]==='c'?'#d97757':'#111114'}">${ic(a.id[0]==='c'?'sparkles':'terminal')}</i>`,esc(a.t),v?'Waiting for you':aiNavn(a.p),v?'<i class="tkp tkpv"></i>':'')}
+  const F=festede().slice(0,6);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}">${lenkeIko(l)}<span>${esc(l.n)}</span></button>`).join('')}</div></div>`:'');
 }
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
 const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};

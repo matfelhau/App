@@ -1090,6 +1090,9 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 .hao{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.haob{display:block;aspect-ratio:460/215;overflow:hidden;border-radius:var(--d-hjorne)}.haob .bi{width:100%;height:100%;aspect-ratio:auto;border-radius:0}.haob .bi.uten{display:grid;place-items:center;background:color-mix(in srgb,var(--t) 78%,#000)}.haor{display:grid;grid-template-columns:22px minmax(80px,150px) minmax(0,1fr) auto;gap:12px;align-items:center;height:32px;font-size:14px}.haor .app{width:22px;height:22px}.hao p{margin:2px 0 8px}.haor b{font-weight:500}
 @media(max-width:600px){.hao{grid-template-columns:minmax(0,1fr)}.haob{max-width:270px}}
 /* Your look */
+/* Lilla til rosa, som ikonet til MAYA: den ytterste kolonnen har fargen, og resten av rammen er svakt lilla. Teksten har minst 4,5 i kontrast også nederst. Knappene på sidene beholder hovedfargen. */
+:is(:root,.yuu,.yum,.yur button)[data-ramme=maya]{--rv:1;--frame:light-dark(#f6f3fe,#17141f);--sel:light-dark(#e4dbfa,#2f2940);--edge:light-dark(#e4dbfa,#2f2940);--rl:light-dark(#5b35e0,#3f22a6),light-dark(#a92fb0,#8a2a8f)}
+.yur button[data-ramme=maya]{background:linear-gradient(var(--rl));color:#fff}
 :is(:root,.yuu,.yum,.yur button)[data-ramme=graa]{--frame:light-dark(#efeff1,#141415);--sel:light-dark(#dedee2,#2b2b2e);--edge:light-dark(#e1e1e5,#37373a)}
 :is(:root,.yuu,.yum,.yur button)[data-ramme=lilla]{--frame:light-dark(#f0ebfd,#1c1828);--sel:light-dark(#e0d5fb,#332d44);--edge:light-dark(#e5ddf6,#3d374f)}
 :is(:root,.yuu,.yum,.yur button)[data-ramme=gronn]{--frame:light-dark(#e6f4ec,#10201a);--sel:light-dark(#cbe8d8,#223a30);--edge:light-dark(#d5e9dd,#2f463c)}
