@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:18:02Z",
+ "updated": "2026-12-30T05:43:03Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Music er egen knapp under Stats, og Ask Maya er klar. Begge er hos Test",
-   "updated": "2026-12-30T05:15:19Z",
+   "doing": "Menyen folder bare ut siden du er på. Hos Test, sammen med Ask Maya og Music",
+   "updated": "2026-12-30T05:43:02Z",
    "log": [
+    [
+     "working",
+     "Music er egen knapp under Stats, og Ask Maya er klar. Begge er hos Test",
+     "2026-12-30T05:15:19Z"
+    ],
     [
      "working",
      "Making Ask Maya say so when it does not know an answer",
@@ -112,11 +117,6 @@
      "waiting",
      "One way of writing all over, approved for 0.172.0",
      "2026-12-30T01:20:42Z"
-    ],
-    [
-     "waiting",
-     "Speed check done, nothing slower. The Settings changes are approved for 0.172.0",
-     "2026-12-30T00:34:18Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
