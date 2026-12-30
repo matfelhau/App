@@ -1,15 +1,17 @@
-// node side/alle.js [--changed] [--jobs N] [navn ...]
+// node side/alle.js [--changed] [--jobs N] [--del 2/6] [navn ...]
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync,spawn}=require('node:child_process');
 const rot=path.dirname(__dirname),win=process.platform==='win32',start=Date.now();
 const tid=t=>((Date.now()-t)/1000).toFixed(1)+' s';
 function velg(){
-  const ord=[];let endret=false,jobber=Math.max(1,Math.min(4,os.availableParallelism()-1));
+  const ord=[];let endret=false,del=null,jobber=Math.max(1,Math.min(4,os.availableParallelism()-1));
   for(let i=2;i<process.argv.length;i++){
     const s=process.argv[i];
     if(s==='--changed')endret=true;
     else if(s==='--jobs'){
       jobber=Number(process.argv[++i]);if(!Number.isSafeInteger(jobber)||jobber<1)throw Error('--jobs trenger et positivt heltall');
+    }else if(s==='--del'){
+      del=/^(\d+)\/(\d+)$/.exec(process.argv[++i])?.slice(1).map(Number);if(!del||!del[0]||del[0]>del[1])throw Error('--del trenger for eksempel 2/6');
     }else if(s.startsWith('-'))throw Error('Ukjent valg '+s);
     else ord.push(s.toLowerCase());
   }
@@ -21,7 +23,7 @@ function velg(){
     if(!endret)return true;
     const tekst=fs.readFileSync(path.join(__dirname,f),'utf8');
     return navn.some(n=>f===n||f===path.parse(n).name+'-test.js'||tekst.includes(n));
-  });
+  }).filter((_,i)=>!del||i%del[1]===del[0]-1);
   if(!filer.length)throw Error('Ingen prøver traff');
   return {jobber,filer};
 }
