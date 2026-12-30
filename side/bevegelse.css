@@ -1,4 +1,6 @@
 /* Bevegelse, se bevegelse.js. */
+/* Når MAYA er lukket, minimert eller bak et spill, se rotegn.js. */
+[data-stille] *,[data-stille] ::before,[data-stille] ::after{animation-play-state:paused!important}
 #nav,#skinne,.ss,.fnr{position:relative}
 :is(#nav,#skinne,.ss,.fnr):has(>.glplate){isolation:isolate}
 .glplate{position:absolute;z-index:-1;pointer-events:none;box-sizing:border-box}
