@@ -1,6 +1,15 @@
 /* Når siden skal tegnes på nytt av seg selv: aldri når vinduet er borte, og sjelden mens et spill er i gang. Settes inn foran start.js av build.py. */
 // document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt: 0 er borte, 1 er synlig bak noe annet eller på en annen skjerm, 2 er framme.
 const ROSPILL=6e4;let roFramme=true,roGammel=false,roT=0,roSpor=false,roSynlig='1';
+// Borte er lukket til skuffen eller minimert. Da står alt. Bak et spill står bare det som går i ring. Uten dette tegner nettleseren et lukket vindu like ofte som et åpent.
+// var og function, fordi bevegelse.js spør før denne filen er kjørt.
+var roErBorte=false;function roBorte(){return document.hidden||!!roErBorte}
+const roHer=()=>roFramme&&document.hasFocus();
+function roStille(){const e=document.documentElement,v=roErBorte?'borte':!roHer()&&playing()?'spill':'';if(v!==(e.dataset.stille||'')){if(v)e.dataset.stille=v;else delete e.dataset.stille}}
+function roSett(v){const f=roErBorte;roErBorte=v==='0';if(roErBorte&&!f)oqStopp();roStille()}
+// Uten fokus blir skallet spurt hvert femte sekund, også når målingen er av, og når MAYA startet rett i skuffen og aldri har hatt fokus.
+async function roSeEtter(){if(!own||roHer())return;try{const v=await desk.fs.readFile('synlig:','utf8');if(!roHer())roSett(v)}catch{}}
+setInterval(roSeEtter,5e3);
 const roTegn=()=>{roGammel=false;roT=Date.now();soft()};
 // Beskjedene fra målingen kommer hvert femte sekund. Varsler, kurser og regler går som før, bare selve siden venter.
 async function roMaling(){
@@ -22,7 +31,7 @@ async function roDato(){
   }
   const r=faRuller(),y=r.scrollTop;roTegn();r.scrollTop=y
 }
-addEventListener('blur',()=>{roFramme=false;roT=Date.now()});addEventListener('focus',()=>{roFramme=true;if(roNyDag())roDato();else if(roGammel)roTegn()});
+addEventListener('blur',()=>{roFramme=false;roT=Date.now();setTimeout(roSeEtter,400)});addEventListener('focus',()=>{roFramme=true;roSett('2');if(roNyDag())roDato();else if(roGammel)roTegn()});
 // Game Market regnes først når siden har vært framme i to sekunder, så oppstarten slipper å vente på det.
 let roStart=0;
 function roKlar(){if(!own||demo||!loaded)return true;if(!roStart){roStart=performance.now();setTimeout(()=>medBuf(roligSjekk),2100)}return performance.now()-roStart>=2e3}

@@ -3,7 +3,7 @@ try{if(localStorage.getItem('altmulig-fane')==='krig')fane='krig'}catch{}
 const krigKrone='<svg class="two" aria-label="Leader" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5l6 5 4-8 4 8 6-5-3 12H5zm3 14h14v2H5z"/></svg>';
 const krigPalett=['#f3b703','#2974dc','#8953d7','#12af96','#f16636','#df5392','#49b9dc','#b1be27','#bb4a46','#8b6f5a','#459e63','#4d76a4'];
 let krigUtsnitt={k:1,x:0,y:0},krigVis,krigFilm,krigBredde,krigDato='',krigAapen=false;
-const krigStopp=()=>{clearInterval(krigFilm);krigFilm=null},krigFri=()=>!document.hidden&&(demo||!playing());
+const krigStopp=()=>{clearInterval(krigFilm);krigFilm=null},krigFri=()=>!roBorte()&&(demo||!playing());
 function krigVakt(m){
   if(!loaded||demo||m.k!=='t')return;
   if(playing()){krigAapen=true;krigStopp();return}
