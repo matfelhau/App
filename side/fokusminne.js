@@ -28,5 +28,7 @@ new MutationObserver(fmTilbake).observe(document.body,{childList:true,subtree:tr
 // Det som blir skjult uten å bli fjernet, mister fokus først når siden er tegnet ferdig.
 document.addEventListener('focusout',e=>{if(!e.relatedTarget)queueMicrotask(fmTilbake)});
 // Går du med Tab ut av noe som ligger over siden, lukkes det, så det aldri dekker det du står på. Det samme gjør et klikk utenfor.
-document.addEventListener('focusin',e=>{const t=e.target;if(!fmTast||!t.closest||t.closest('dialog,#smeny'))return;
+// Bare den flyttingen Tab selv gjør, teller. Skriver du i et felt eller tegnes siden på nytt, blir det stående.
+let fmTab=false;addEventListener('keydown',e=>{fmTab=e.key==='Tab'},true);for(const t of['pointerdown','click','input'])addEventListener(t,()=>{fmTab=false},true);
+document.addEventListener('focusin',e=>{const t=e.target,tab=fmTab;fmTab=false;if(!tab||!t.closest||t.closest('dialog,#smeny'))return;
   if(mobApen&&t.closest('#main'))mobLukk();if(vApen&&!t.closest('#vk'))vLukk();if(bfAapen()&&!t.closest('#bfil,[data-do=bfapne]'))bfLukk()});
