@@ -76,7 +76,7 @@ module.exports=({fs,path,spawn,crypto,DIR,PROG,state,saveState,put,adresse,hent,
       }
       if(fri()&&state.skallFeil?.length){
         const v=state.skallFeil.at(-1);
-        if(state.skallVarslet!==v){vis('MAYA could not start after an update. Your previous version is back.');state.skallVarslet=v;saveState()}
+        if(state.skallVarslet!==v){vis('MAYA couldn’t start after an update. Your previous version is back.');state.skallVarslet=v;saveState()}
       }
       if(!gyldig(x)||!versjon(versjonNå)||!nyere(x.electron,versjonNå)||!tillatt(x)||klar)return;
       const {bavail,bsize}=await P.statfs(PROG);
