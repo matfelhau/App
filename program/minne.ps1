@@ -1,4 +1,4 @@
-# Minnet i to utgaver paa den samme maskinen, om hverandre, med vinduet aapent, tre aar med data og sanger. -Foer og -Naa er mappene med programmet.
+# Oppstarten og minnet i to utgaver paa den samme maskinen, om hverandre, med vinduet aapent, tre aar med data og sanger. -Foer og -Naa er mappene med programmet.
 param([string]$Foer,[string]$Naa,[string]$Rekke='FNNF',[int]$Minutter=20)
 $ErrorActionPreference='Stop'
 $D="$env:LOCALAPPDATA\AltMulig"
@@ -11,7 +11,11 @@ Add-Type -IgnoreWarnings -OutputAssembly "$PWD\Spotify.exe" -OutputType WindowsA
 $sp=Start-Process "$PWD\Spotify.exe" -PassThru
 foreach($u in $Rekke.ToCharArray()){
   Stopp; New-Item -ItemType Directory -Force "$D\app" | Out-Null; node ytelse-data.js "$D\app\data.json" ja
-  $null=Start-Process "$(if($u -eq 'F'){$Foer}else{$Naa})\Alt mulig.exe"; Start-Sleep 60; $rad=@(Minne)
+  $exe="$(if($u -eq 'F'){$Foer}else{$Naa})\Alt mulig.exe"; $tider=@()
+  foreach($r in 1..7){ Stopp; $k=[Diagnostics.Stopwatch]::StartNew(); $null=Start-Process $exe
+    do{ Start-Sleep -Milliseconds 20; $h=Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } }until($h -or $k.Elapsed.TotalSeconds -gt 60)
+    $tider+=[int]$k.ElapsedMilliseconds; Start-Sleep 5 }
+  Write-Host "::notice title=Oppstart ms $u::$($tider -join ',')"; Start-Sleep 60; $rad=@(Minne)
   for($i=5;$i -le $Minutter;$i+=5){ Start-Sleep 300; $rad+=(Minne) }
   Write-Host "::notice title=Minne $u::$($rad | ConvertTo-Json -Compress -Depth 5)" }
 Stopp; Stop-Process $sp

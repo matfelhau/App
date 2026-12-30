@@ -1,5 +1,5 @@
 name: minne
-# Minnet i 0.167.0 og 0.171.0 på den samme maskinen, om hverandre.
+# Oppstarten og minnet i 0.167.0 og 0.171.0 på den samme maskinen, om hverandre.
 on:
   workflow_dispatch:
   push:
