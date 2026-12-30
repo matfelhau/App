@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:15:20Z",
+ "updated": "2026-12-30T05:18:02Z",
  "teams": [
   {
    "id": "development",
@@ -721,10 +721,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Checked the motion in Ask Maya, voice and the small cards",
-   "updated": "2026-12-30T04:58:00Z",
+   "status": "idle",
+   "doing": "Ask Maya now shows its answer once, without blinking",
+   "updated": "2026-12-30T05:18:01Z",
    "log": [
+    [
+     "waiting",
+     "Checked the motion in Ask Maya, voice and the small cards",
+     "2026-12-30T04:58:00Z"
+    ],
     [
      "working",
      "Checking the motion of the new message cards and Ask Maya",
@@ -769,11 +774,6 @@
      "working",
      "Sending small fixes on the Settings page to testing",
      "2026-12-29T22:51:35Z"
-    ],
-    [
-     "waiting",
-     "A game launcher fix and calmer Game Market are with the test team",
-     "2026-12-29T22:25:45Z"
     ]
    ]
   }
