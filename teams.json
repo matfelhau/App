@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T20:04:10Z",
+ "updated": "2026-12-30T20:04:29Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "waiting",
-   "doing": "0.191.0 and 0.192.0 are tested and waiting to go out",
-   "updated": "2026-12-30T19:51:29Z",
-   "next": "0.193.0",
+   "doing": "0.193.0 is tested and waiting to go out",
+   "updated": "2026-12-30T20:04:28Z",
    "log": [
+    [
+     "waiting",
+     "0.191.0 and 0.192.0 are tested and waiting to go out",
+     "2026-12-30T19:51:29Z"
+    ],
     [
      "waiting",
      "0.191.0 is tested and waiting to go out",
@@ -54,11 +58,6 @@
      "waiting",
      "Waiting for the next finished pieces for 0.189.0",
      "2026-12-30T16:14:35Z"
-    ],
-    [
-     "idle",
-     "0.188.0 is out",
-     "2026-12-30T16:14:30Z"
     ]
    ]
   },
