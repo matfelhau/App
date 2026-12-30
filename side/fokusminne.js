@@ -8,17 +8,22 @@ const fmLagAv=e=>e.closest(FMLAG)?.matches('.bpn')?'.bpn':e.closest(FMLAG)?.id?'
 const fmVises=e=>(e.tabIndex>=0||e.matches('[data-hp],[data-ekt],[role=img]'))&&!e.disabled&&!e.closest('[inert],[hidden]')&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 // Det som skiller én knapp fra en annen, uten det som endrer seg når den trykkes på.
 const fmMerke=e=>e.tagName+[...e.attributes].filter(a=>/^(id|href|name|role|data-(?!tip|hp|v$))/.test(a.name)).map(a=>a.name+a.value).join();
-const fmLike=(lag,m)=>[...document.querySelectorAll(lag)].filter(r=>r.tagName!=='DIALOG'||r.open).flatMap(r=>[...r.querySelectorAll(FMKAN)]).filter(e=>(m===undefined||fmMerke(e)===m)&&fmVises(e));
+const fmAlle=lag=>[...document.querySelectorAll(lag)].filter(r=>r.tagName!=='DIALOG'||r.open).flatMap(r=>[...r.querySelectorAll(FMKAN)]),fmLike=(lag,m)=>fmAlle(lag).filter(e=>(m===undefined||fmMerke(e)===m)&&fmVises(e));
 document.addEventListener('focusin',e=>{const t=e.target;if(t===document.body||!t.matches?.(FMKAN)&&t.tabIndex<0)return;const lag=fmLagAv(t);fmHist=fmHist.filter(h=>h.lag!==lag);fmHist.push({e:t,lag,sted:location.hash})});
+// Hva som synes, sjekkes først når fokus skal tilbake. Å spørre om det for hver knapp ved hvert tastetrykk er tregt i lange lister.
+// h.n er de neste knappene: står en av dem der fortsatt, er den nærmere enn det samme nummeret i en liste som er blitt kortere.
+// h.o er merkene på det som sto rundt. Er ingenting av det igjen, er det en annen side, og da er overskriften et bedre sted enn det samme nummeret.
 // Plassene regnes ut rett før noe tegnes på nytt, for da står alt der det sto.
-function fmHusk(){const h=fmHist.at(-1);if(!h||!fmTast||h.e!==document.activeElement)return;h.m=fmMerke(h.e);h.i=fmLike(h.lag,h.m).indexOf(h.e);h.j=fmLike(h.lag).indexOf(h.e)}
+function fmHusk(){const h=fmHist.at(-1);if(!h||!fmTast||h.e!==document.activeElement)return;h.m=fmMerke(h.e);const A=fmAlle(h.lag);h.j=A.indexOf(h.e);h.n=A.slice(h.j+1,h.j+9);h.o=h.lag==='#main'?[...A.slice(Math.max(0,h.j-8),h.j),...h.n].filter(e=>e.closest('#view')).map(fmMerke).filter(m=>/data-|id|href/.test(m)):[];h.i=0;for(let i=0;i<h.j;i++)if(A[i].tagName===h.e.tagName&&fmMerke(A[i])===h.m)h.i++}
 for(const t of['keydown','focusin'])addEventListener(t,()=>queueMicrotask(fmHusk));
+// Er fokus alt på vei til en annen knapp, bestemmer nettleseren. Ellers hoppet Tab over bjella når forslagene i søket lukket seg underveis.
+let fmVei=false;document.addEventListener('focusout',e=>{if(fmTast&&e.relatedTarget){fmVei=true;setTimeout(()=>{fmVei=false;fmTilbake()})}},true);document.addEventListener('focusin',()=>{fmVei=false},true);
 function fmTilbake(){
-  if(!fmTast||document.activeElement!==document.body||!document.hasFocus())return;const D=document.querySelector('dialog[open]');
+  if(!fmTast||fmVei||document.activeElement!==document.body||!document.hasFocus())return;const D=document.querySelector('dialog[open]');
   for(const h of fmHist.toReversed()){
     if(D&&h.lag!=='#'+D.id&&h.lag!=='#smeny')continue;
     if(h.e.isConnected&&fmVises(h.e)){if(h===fmHist.at(-1)&&!D)return;return h.e.focus({preventScroll:true})}
-    if(h.m===undefined)continue;const L=fmLike(h.lag,h.m),ny=L[h.i]||L[0]||(h.sted===location.hash||h.lag!=='#main'?(A=>A[Math.min(Math.max(0,h.j),A.length-1)])(fmLike(h.lag)):null);
+    if(h.m===undefined)continue;const A=fmAlle(h.lag),L=A.filter(e=>fmMerke(e)===h.m),annen=h.o?.length&&!A.some(e=>h.o.includes(fmMerke(e))),j=Math.max(0,h.j),ny=[L[h.i],...L].find(e=>e&&fmVises(e))||((h.sted===location.hash&&!annen)||h.lag!=='#main'?h.n?.find(e=>A.includes(e)&&fmVises(e))||A.slice(j).find(fmVises)||A.slice(0,j).findLast(fmVises):null);
     if(ny)return ny.focus({preventScroll:true});
     if(h.lag==='#main'){const o=document.querySelector('#head h1');if(o){o.tabIndex=-1;o.focus({preventScroll:true})}return}
   }
