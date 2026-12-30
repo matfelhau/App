@@ -1,14 +1,14 @@
 // Pause, oppgavelinjen, gjem vinduet, kopier, avinstallering og programmer som åpnes med spillet. Kjør etter build.py: node side/windows-test.js
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/test.js','utf8'),i=felles.indexOf('\n // utseende, alle sider'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 // Bruk både meldingen, vanlig oppdatering og motorens port fra skallet.
-function oppdateringer(d){
+function oppdateringer(d,omstart=false){
  const core=fs.readFileSync(__dirname+'/../program/src/core.js','utf8');
  const meld=core.split('\n').find(l=>l.includes("if(p==='spiller:')"));
  const kode=core.slice(core.indexOf('const quiet=async'),core.indexOf("app.on('before-quit'"));
  const motor=core.slice(core.indexOf('let motorBytter='),core.indexOf('const motor=win32'));
- return new Function('d',`
+ return new Function('d','omstart',`
    let spiller=false,spillApent=false,neste=0,next=1,avbrutt=false;
-   const p='spiller:',jobber=null,opptak=null,aichat=null,utkast=null,quitting=false,state={},asked=0,win={isVisible:()=>false},
+   const p='spiller:',jobber=null,opptak=null,aichat=null,utkast=null,quitting=false,annenKode=()=>omstart,state={},asked=0,win={isVisible:()=>false},
      apply=()=>neste++,motor={avbryt(){avbrutt=true}},tastReg=()=>{},musSlutt=()=>{},varselBort=()=>{};
    ${kode}
    ${motor}
@@ -16,11 +16,14 @@ function oppdateringer(d){
    (()=>{${meld}})();
    next=null;
    return [neste,motorFri(),spillApent,avbrutt]
- `)(d)
+ `)(d,omstart)
 }
 const a=require('node:assert/strict');
 a.deepEqual(oppdateringer('2'),[0,false,true,true]);
 a.deepEqual(oppdateringer('3'),[1,false,false,true]);
+// Trengs en omstart, venter den så lenge et spill er åpent bak et annet vindu, og går når spillet er lukket.
+a.deepEqual(oppdateringer('3',true),[0,false,false,true]);
+a.deepEqual(oppdateringer('',true),[1,true,false,false]);
 a.deepEqual(oppdateringer(''),[1,true,false,false]);
 const kode=felles.slice(0,i).replace('(async()=>{const b','const b')+`
 const dg=(a)=>({a,h:Array(24).fill(0),ai:[]}),FIL='~/AppData/Local/AltMulig/app/data.json',MAPPE='~/AppData/Local/AltMulig/app',st=(n,id,gb,d='D:\\\\steamapps\\\\common\\\\'+n)=>({b:'Steam',n,d,id,gb,s:'ok'}),SPILL=[st('Valheim','892970',2),st('Hades II','1145350',12),{b:'Epic',n:'Rocket League',d:'E:\\\\rl',id:'ns:it:Sugar',gb:24,s:'ok'},{b:'Xbox',n:'Minecraft',d:'',id:'Microsoft.MinecraftUWP_8wekyb3d8bbwe!App',gb:0,s:'ok'}];

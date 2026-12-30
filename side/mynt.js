@@ -54,11 +54,11 @@ function myInn(til=Infinity,s=store){
 }
 const myUka=()=>{const u=store.mynt?.u?.[mandag(Date.now())];return u?add(u.d):0};
 // Lønnen (lonn.js) begynner midnatt etter l. Den settes én gang og flyttes aldri.
-function myStart(nå=Date.now()){if(demo||!loaded)return;if(!store.mynt){store.mynt={d:key(nå),u:{}};dirty=true}if(!store.mynt.l){store.mynt.l=key(nå);dirty=true}}
+function myStart(nå=Date.now()){if(demo||!loaded)return;if(!store.mynt){store.mynt={d:key(nå),u:{}};dirty=true}if(!store.mynt.l){store.mynt.l=key(nå);dirty=true}if(!store.mynt.ms){store.mynt.ms=key(nå);dirty=true}}
 function renskMynt(s){
   const m=s.mynt,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),dag=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),tall=Number.isFinite;if(m===undefined)return;if(!obj(m)||!dag(m.d)){delete s.mynt;return}
   const U=Object.entries(obj(m.u)?m.u:{}).filter(([k,u])=>dag(k)&&mandag(+from(k))===k&&obj(u)&&tall(u.s)&&u.s>0&&tall(u.v)&&u.v>=0&&Array.isArray(u.d)&&u.d.length===7&&u.d.every(c=>tall(c)&&c>=0)).map(([k,u])=>[k,{s:u.s,v:u.v,d:[...u.d],...(tall(u.b)&&u.b>0&&tall(u.h)&&u.h>=0?{b:u.b,h:u.h}:{})}]);
-  s.mynt={d:m.d,...(dag(m.l)?{l:m.l}:{}),u:Object.fromEntries(U),...(dag(m.ut)?{ut:m.ut}:{}),...(m.uc===true?{uc:true}:{}),...(obj(m.sett)&&tall(m.sett.n)?{sett:{u:dag(m.sett.u)?m.sett.u:'',n:Math.max(0,Math.min(7,Math.floor(m.sett.n)))}}:{}),...(obj(m.ug)&&Object.values(m.ug).some(v=>v==='c'||v==='m')?{ug:Object.fromEntries(Object.entries(m.ug).filter(([,v])=>v==='c'||v==='m'))}:{})};
+  s.mynt={d:m.d,...(dag(m.l)?{l:m.l}:{}),...(dag(m.ms)?{ms:m.ms}:{}),u:Object.fromEntries(U),...(dag(m.ut)?{ut:m.ut}:{}),...(m.uc===true?{uc:true}:{}),...(obj(m.sett)&&tall(m.sett.n)?{sett:{u:dag(m.sett.u)?m.sett.u:'',n:Math.max(0,Math.min(7,Math.floor(m.sett.n)))}}:{}),...(obj(m.ug)&&Object.values(m.ug).some(v=>v==='c'||v==='m')?{ug:Object.fromEntries(Object.entries(m.ug).filter(([,v])=>v==='c'||v==='m'))}:{})};
 }
 /* ---------- Store tall ---------- */
 // 9,950, så 12.4K, 1.3M og 2.1B.

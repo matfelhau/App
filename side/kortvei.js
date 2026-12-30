@@ -1,7 +1,7 @@
 /* Cards: rutenettet med rammene øverst, kortet du har åpnet, og veien det har gått som kurve gjennom nivåene. Settes inn foran app.js av build.py. */
 const kvDag=k=>fmt(from(k),from(k).getFullYear()===new Date().getFullYear()?SH:{...SH,year:'numeric'});
 const kvLop=(n,y='')=>{let s=0,start=y?y+'-01-01':'';const P=y?[[start,0]]:[],nar={},f=y?0:foer(n);for(const k of maalteDager().slice().sort()){if(!k.startsWith(y))continue;const m=has(store.days[k].a,n)?store.days[k].a[n]:0;if(!start&&!(m>0))continue;if(!start){start=k;s=f;P.push([k,f]);if(f)for(const r of RANG)if(Math.round(f)>=r[1]*60)nar[r[0]]=[k,f,1]}s+=m;P.push([k,s]);for(const r of RANG)if(!nar[r[0]]&&Math.round(s)>=r[1]*60)nar[r[0]]=[k,s]}if(!P.length){const k=key(Date.now());P.push([k,f]);for(const r of RANG)if(Math.round(f)>=r[1]*60)nar[r[0]]=[k,f,1]}return{P,nar}};
-const kvIgjen=x=>dur(over(x.m)[1]*60-Math.round(x.m)),kvSist=x=>over(x.m)?`${kvIgjen(x)} to ${over(x.m)[0].toLowerCase()}`:(d=>d&&!d[2]?`${RANG[0][0]} since ${kvDag(d[0])}`:RANG[0][0])(kvLop(x.n,x.serie).nar[RANG[0][0]]);
+const kvIgjen=x=>dur(over(x.m)[1]*60-Math.round(x.m)),kvSist=x=>over(x.m)?`${kvIgjen(x)} to ${over(x.m)[0]}`:(d=>d&&!d[2]?`${RANG[0][0]} since ${kvDag(d[0])}`:RANG[0][0])(kvLop(x.n,x.serie).nar[RANG[0][0]]);
 // K er kortene i serien, B er kortet det gjelder, og C et kort det sammenlignes med. y er et år eller «alle».
 function kortSti(K,B,y='alle',C=null){
   const {P:L,nar}=kvLop(B.n,B.serie),L2=C?kvLop(C.n,C.serie).P:[],slutt=y<iAar()?y+'-12-31':'',nx=over(B.m),mest=Math.max(B.m,C?C.m:0),Y=(nx&&!C?nx[1]>=500&&nx[1]*60>B.m*1.35?B.m*1.1:Math.max(nx[1]*60,B.m*1.05):mest)*1.04,t1=slutt?-until(slutt):0,først=C&&L2[0][0]<L[0][0]?L2[0][0]:L[0][0],t0=Math.max(1,-until(først)+1-t1),X=k=>(1-(-until(k)-t1)/t0)*100,py=m=>100-m/Y*100;
@@ -68,7 +68,7 @@ function krRull2(e){
   if(d>0)e.scrollTo({top:e.scrollTop+d,behavior:glRolig()?'auto':'smooth'})
 }
 function krEtter(){
-  const e=page==='samlekort'&&document.querySelector('.kv'),f=krFra,n=e?e.dataset.id:'';krFra=null;document.documentElement.classList.toggle('kvaapen',!!e);
+  const e=page==='samlekort'&&document.querySelector('.kv'),f=krFra,n=e?e.dataset.id:'';krFra=null;document.documentElement.classList.toggle('kvaapen',!!e);if(!$('msg').hidden)msgPlass();
   if(!e){if(krVar){const n=krVar;krVar='';for(const k of KORT.keys())if(k.startsWith('Skz:'))KORT.delete(k);if(page==='samlekort')document.querySelector(`.ks [data-id="${CSS.escape(n)}"]`)?.focus({preventScroll:true})}return}
   const ny=krVar!==n;if(ny){for(const k of KORT.keys())if(k.startsWith('Skz:')&&!k.endsWith(':'+n))KORT.delete(k);if(!krVar)(e.querySelector('.kzs [aria-pressed=true]')||e.querySelector('.kzs button')).focus({preventScroll:true})}else e.scrollTop=krRull;
   const forst=!krVar;krVar=n;if(forst){document.documentElement.classList.add('kvny');addEventListener('pointermove',()=>document.documentElement.classList.remove('kvny'),{once:true})}if(f?.fane&&kvFane)krRull2(e);if(glRolig()||!f)return;

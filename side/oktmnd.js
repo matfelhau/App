@@ -7,6 +7,15 @@ const delVelger=()=>`<div class="vk gvd" role="group" aria-label="Time of day">$
 const verktoy=()=>{const v=oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?oaVelger():'';return v&&`<section class="okv2">${v}</section>`};
 // Timene i hver måned, for linjen som viser måneden du ser på når du har rullet ned.
 const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=mkey(x.s);MSUM.set(k,(MSUM.get(k)||0)+delMin(x))}};
+// En økt over et månedsskifte blir ett stykke i hver måned, så timene havner i måneden de ble spilt. x.hele er hele økta.
+const mndDelt=L=>L.flatMap(x=>{
+  const g=mkey(x.s);if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
+  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:(e-s)/(x.e-x.s)*x.m,hele:x};if(delMin(b)>=.5)B.unshift(b)}
+  return B.length?B:[x];
+});
+const heleOkt=x=>x.hele||x,antOkter=V=>new Set(V.map(heleOkt)).size,erRest=x=>!!x.hele&&x.s>x.hele.s;
+// Den lengste blant dem som vises. En økt teller hel der den begynte, og bare resten i måneden etter.
+const lengstI=V=>{const m=x=>erRest(x)?x.m:heleOkt(x).m,l=V.reduce((a,x)=>!a||m(x)>m(a)?x:a,null);return l&&{...l,m:m(l),hele:heleOkt(l)}};
 // Ingen økter passer til valgene. De blir stående, så du ser hvorfor.
 function ingenOkter(S){
   const alle=S.filter(x=>!valgteS.length||valgteS.includes(x.n)),l=alle.reduce((a,x)=>!a||x.m>a.m?x:a,null);
@@ -14,8 +23,8 @@ function ingenOkter(S){
 }
 // S er alle øktene, eldst først. L er øktene for de valgte spillene, nyest først.
 function maneder(S,L){
-  if(!S.length)return'';mndSummer(L);const topp=verktoy();if(oktV==='aar')return topp+oaSide(S,L);
-  return topp+opnMed(oktV==='mnd'?mndSide(S,L):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='vaner'?vaneSide(S,L):oktV==='lengst'?langVis?dagerSide(S,L):lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div><div class="okuw"><div class="okul">${ukedagV===null?uker(L):ukedagSide(L)}</div>${opnSynes()?'':mndKant(S,L)}</div></div>`,L);
+  if(!S.length)return'';const M=mndDelt(L);mndSummer(M);const topp=verktoy();if(oktV==='aar')return topp+oaSide(S,M);
+  return topp+opnMed(oktV==='mnd'?mndSide(S,M):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='vaner'?vaneSide(S,L):oktV==='lengst'?langVis?dagerSide(S,L):lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div><div class="okuw"><div class="okul">${ukedagV===null?uker(L):ukedagSide(L)}</div>${opnSynes()?'':mndKant(S,M)}</div></div>`,L);
 }
 const mndForst=S=>mkey(S[0].s);
 // Veien til neste runde tall for all spillingen. Samme sum som kortene under All time.
@@ -27,7 +36,7 @@ function rundtTall(){
 function mndSide(S,L){
   const nå=key(Date.now()),først=mndForst(S);if(!mnd||mnd<først||mnd>nå.slice(0,7))mnd=nå.slice(0,7);
   const V=L.filter(x=>mkey(x.s)===mnd),D=new Map;for(const x of V){const k=key(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet?.k.startsWith(mnd)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
-  const a=mandag(+from(mnd+'-01')),siste=pluss(mndFlytt(mnd,1)+'-01',-1),N=Math.ceil((until(siste)-until(a)+1)/7)*7,top=Math.max(1,...[...D.values()].map(delSum)),sum=delSum(V),G=perSpill(V),l=V.reduce((m,x)=>!m||x.m>m.m?x:m,null);
+  const a=mandag(+from(mnd+'-01')),siste=pluss(mndFlytt(mnd,1)+'-01',-1),N=Math.ceil((until(siste)-until(a)+1)/7)*7,top=Math.max(1,...[...D.values()].map(delSum)),sum=delSum(V),G=perSpill(V),l=lengstI(V);
   // Øktene på klokka i hver dag, også den som begynte dagen før. Alle dagene har samme klokke.
   const mF=mnd+'-01',mB=dklStykker(L.filter(x=>x.e>+from(mF)&&x.s<+from(mndFlytt(mnd,1)+'-01')),mF,+siste.slice(8)),[t0,t1]=dklTimer(mB,delTid()),mK=new Map;for(const s of mB){const k=pluss(mF,s.i);mK.has(k)||mK.set(k,[]);mK.get(k).push(s)}
   const klokke=k=>`<i class="okmk">${(mK.get(k)||[]).filter(s=>s.e>t0&&s.a<t1).map(s=>{const a=Math.max(s.a,t0),b=Math.min(s.e,t1);return`<u style="left:${((a-t0)/(t1-t0)*100).toFixed(1)}%;width:${((b-a)/(t1-t0)*100).toFixed(1)}%;background:${spillfarge(s.x.n)}"></u>`}).join('')}</i>`;

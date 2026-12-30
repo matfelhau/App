@@ -5,7 +5,7 @@ const NSFORSLAG=['Wikipedia','GitHub','Gmail','Stack Overflow'],NSMAKS=10;
 const nsAlle=()=>store.nettsted||[],nsFinn=n=>nsAlle().find(x=>x.n.toLowerCase()===String(n).toLowerCase()),nsHar=n=>!!nsFinn(n);
 const nsRent=v=>String(v).replace(/\s+/g,' ').trim().replace(/^\?+/,'').slice(0,40);
 let nsProv='',nsSettI='',nsSendt=null;
-function nsSkriv(alt){const t=[...nsAlle().map(x=>x.n),...(nsProv?['?'+nsProv]:[])].join('\n');if(t===nsSendt&&!alt)return;nsSendt=t;return desk.fs.writeFile(DIR+'/nettsteder.txt',t).catch(()=>{nsSendt=null})}
+function nsSkriv(alt){const t=[...new Set([...nsAlle().map(x=>x.n),...ktNett]),...(nsProv?['?'+nsProv]:[])].join('\n');if(t===nsSendt&&!alt)return;nsSendt=t;return desk.fs.writeFile(DIR+'/nettsteder.txt',t).catch(()=>{nsSendt=null})}
 function renskNettsted(s){
   if(s.nettsted===undefined)return;const S=new Set(Object.keys(TAGS).map(x=>x.toLowerCase()));
   s.nettsted=(Array.isArray(s.nettsted)?s.nettsted:[]).filter(x=>x&&typeof x.n==='string').map(x=>({n:nsRent(x.n),fra:Number.isFinite(x.fra)?x.fra:0,...(typeof x.b==='string'&&x.b?{b:x.b.slice(0,80)}:{})})).filter(x=>x.n&&!S.has(x.n.toLowerCase())&&S.add(x.n.toLowerCase())).slice(0,NSMAKS);
@@ -27,7 +27,7 @@ function nsMer(n){
 /* ---------- Vinduet ---------- */
 // Hva som er galt med navnet. Er det sett i vinduet nå, er korte navn og navn med punktum i orden, som VG og FINN.no.
 function nsFeil(v){
-  const l=v.toLowerCase(),fast=Object.keys(TAGS).find(x=>x.toLowerCase()===l&&TAGS[x]!=='Spill'),q=likt(v);if(!v)return null;
+  const l=v.toLowerCase(),fast=[...Object.keys(TAGS),...ktNett].find(x=>x.toLowerCase()===l&&TAGS[x]!=='Spill'),q=likt(v);if(!v)return null;
   if(nsAlle().length>=NSMAKS)return{t:`You have ${NSMAKS} websites already. Stop counting one of them first.`};if(fast||nsHar(v))return{t:`${fast||nsFinn(v).n} already has its own row.`};
   if(Object.keys(store.apps).some(n=>catOf(n)==='Spill'&&(likt(n)===q||likt(navnEkte(n))===q))||bibliotek().some(x=>navnene(x).includes(q)))return{t:'That is one of your games. Pages about it would count as the site.'};
   const p=Object.keys(store.apps).find(n=>n.toLowerCase()===l);if(p)return{t:`${vis(p)} already has its own row.`};if(nsSettI)return null;
