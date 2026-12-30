@@ -1,7 +1,7 @@
 [
  {
   "v": "0.185.0",
-  "d": "2026-12-30T13:22Z",
+  "d": "2026-12-30T13:37Z",
   "n": [],
   "r": [
    "AI: a chat no longer hangs on Working when Claude Code or Codex closes halfway",
