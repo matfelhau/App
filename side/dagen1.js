@@ -8,7 +8,8 @@ function d1Data(){
   for(const g of L){g.dager=-until(g.k)+1;g.T=[];let s=0,i=0;for(let q=0;q<Math.min(365,g.dager);q++){const k=pluss(g.k,q);while(g.D[i]&&g.D[i][0]<=k)s+=g.D[i++][1];g.T.push(s)}}
   return{L:L.sort((a,b)=>b.sum-a.sum),U:U.sort((a,b)=>b.sum-a.sum)};
 }
-const d1Naadd=(g,t)=>{const i=g.T.findIndex(m=>m>=t*60);return i<0?0:i+1},d1T=m=>m>=60?nf(Math.round(m/60))+' h':dur(m),d1Tim=m=>m>=60?fl(Math.round(m/60),'hour'):dur(m);
+// Kurven stopper etter et år, men dagen spillet nådde timene, kan være senere.
+const d1Naadd=(g,t)=>{let s=0;for(const[k,m]of g.D)if(visMin(s+=m)>=t*60)return Math.round((new Date(k)-new Date(g.k))/864e5)+1;return 0},d1T=m=>m>=60?nf(Math.floor(visMin(m)/60))+' h':dur(m),d1Tim=m=>m>=60?fl(Math.floor(visMin(m)/60),'hour'):dur(m);
 function d1Linje(v,A,M){
   if(!A.length)return'Only one game so far. The next new one gets a line beside it';const m=d1Mot&&A.find(g=>g.n===d1Mot);
   if(m){const i=Math.min(v.T.length,m.T.length)-1,d=v.T[i]-m.T[i];return Math.abs(d)<1?'The same on the same day':`${d1Tim(Math.abs(d))} ${d>0?'ahead':'behind'} on the same day`}
