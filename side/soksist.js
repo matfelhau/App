@@ -12,7 +12,7 @@ function sqbAar(m,n){
   if(M.filter(x=>x.v!==null).length<2)return'';
   return`<div class="sqm" style="--c:${n?spillfarge(n):'var(--acc)'}">${M.map(x=>{const d=from(x.m+'-01'),k=fmt(d,{month:'short'}),inn=`<i style="height:${x.v?Math.max(3,x.v/top*44):2}px"></i><span>${k}</span>`;return x.v===null?`<div>${inn}</div>`:`<button type="button" data-sok="${esc(sqbNavn(x.m,n))}" ${x.m===m?'aria-current="true"':''} aria-label="${fmt(d,{month:'long'})}, ${x.v>=1?dur(x.v):'no games'}" data-tip="${esc(`${fmt(d,{month:'long'})}\t${x.v>=1?dur(x.v):'No games'}`)}">${inn}</button>`}).join('')}</div>`;
 }
-const sqbSok=t=>{$('q').value=t;find();$('q').focus()};
+const sqbSok=t=>{$('q').value=t;askStopp();find();$('q').focus()};
 /* ---------- De siste spørsmålene ---------- */
 // store.spurt er teksten du skrev, nyeste først, høyst tre. Svaret regnes ut på nytt hver gang, så tallet er alltid ferskt.
 const sqbTekst=h=>{const e=document.createElement('textarea');e.innerHTML=h;return e.value},sqbSvar=q=>/^(play\b|close\b|sessions$)|\s(pictures?|screenshots?|photos?)$/.test(q)?null:(a=>a?.stor&&/^\D{0,2}\d/.test(a.stor)?a:null)(sokSvar(q)||askHusk(q));

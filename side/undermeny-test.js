@@ -14,7 +14,7 @@ async()=>{ // Hver underside: nettopp én linje er merket, navnet står øverst,
     const over=!['spill','okter','to'].includes(s),rad=`#nav a[data-nk="${s}"]`;let q=await p.stil(),før=q;const siste=L.at(-1)[0];
     if(over){await p.trykk(rad);før=await p.stil();ok(s+': navnet åpner siden selv, også fra en underside',!før.vei&&før.h1!==q.h1&&før.apne.includes(s)&&lik(før.merket,[s]),før)}
     await p.trykk(rad);q=await p.stil();ok(s+': så folder navnet gruppen inn, og siden blir stående',!q.apne.includes(s)&&q.h1===før.h1&&q.hash===før.hash&&lik(q.merket,[s]),[før,q]);await p.trykk(rad);q=await p.stil();ok(s+': og ut igjen, på samme side',q.apne.includes(s)&&q.h1===før.h1&&lik(q.merket,før.merket),q);
-    await p.til({'pc-tid':'musikk',stats:'to',to:'stats'}[s]||'gacha');await p.trykk(rad);q=await p.stil();ok(s+': fra en annen side åpner navnet siden, eller undersiden du sist var på',q.h1===før.h1&&lik(q.merket,[over?s:siste])&&q.apne.includes(s),q)}
+    await p.til({'pc-tid':'ytelse',stats:'to',to:'stats'}[s]||'gacha');await p.trykk(rad);q=await p.stil();ok(s+': fra en annen side åpner navnet siden, eller undersiden du sist var på',q.h1===før.h1&&lik(q.merket,[over?s:siste])&&q.apne.includes(s),q)}
   for(const[q,t,h]of[['habits','Habits','Sessions'],['through','Through the day','PC time'],['issues','Issues','AI']]){await p.fill('#q',q);await p.vent();const r=p.locator('#hits :is(a,button,[role=option])',{hasText:t}).filter({hasText:h}).first();ok('søket finner '+t,await r.count()===1,await p.textContent('#hits'));await r.click();await p.vent(300);ok('og går dit',(await p.stil()).h1===t,await p.stil())}
   await p.til('to');ok('Compare har ingen faner øverst',(await p.stil()).faner===0);await p.context().close()},
 async()=>{ // Pilene

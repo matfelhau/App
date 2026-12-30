@@ -228,11 +228,20 @@ const askHusk=q=>{const a=erAsk(q)&&mayaSvar(q);return a?.h?{h:esc(a.h),stor:esc
 const ASKCUE=askOrd('how what when which who hvor hva når hvilken hvilket hvilke hvem did har show vis tell i jeg my min mitt mine'),erAsk=q=>/\?\s*$/.test(q)||askRen(q).split(' ').some(o=>ASKCUE.has(o));
 // Et spørsmål som ikke er skrevet ferdig: bare det siste ordet er ukjent.
 const askHalv=q=>!/\?\s*$/.test(q)&&askRen(q).split(' ').slice(0,-1).every(o=>ASKALLE.has(o));
+// Svaret venter til du har latt være å skrive en liten stund, så det ikke blinker mellom to bokstaver. Med spørsmålstegn eller Enter kommer det med en gang.
+// Står det alt et svar der, blir det stående til pausen er over.
+let askUr=0;const askStopp=()=>{clearTimeout(askUr);askUr=0},askStaar=()=>!!askUr&&!!q0()&&!sokVed&&$('sf').classList.contains('spm');
+function askSkriv(e){
+  askStopp();if(q0()&&!sokVed&&!/\?\s*$/.test($('q').value)&&e?.inputType!=='insertFromPaste')askUr=setTimeout(()=>{askUr=0;if($('sf').classList.contains('stor'))find()},300);find();
+}
+// Viser svaret nå. Sann når det kom et nytt svar, så Enter viser det først og åpner siden neste gang.
+function askNaa(){if(!askUr)return false;askStopp();const før=askVist;find();return!!askVist&&askVist!==før}
 // Det søket viser for et spørsmål, eller null når det er et vanlig søk. T er de vanlige treffene.
 function askSok(q,T){
   // «Time played today» er også et spørsmål, men uten spørreord må MAYA kjenne hele svaret.
   const spm=erAsk(q);if(!spm&&askRen(q).split(' ').length<3)return null;const a=mayaSvar(q);if(!spm&&!a?.h)return null;
   const navn=T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1])));if(navn)return null;
+  if(askUr&&(a||erSporsmaal(q)))return{G:[...askRader(q),...nettOgSpor(q,T).filter(g=>g[0]!=='Ask')]};
   if(a?.valg)return{A:{ask:a,stor:a.stor},G:[['',[]],['',a.valg.map(([n,v,s,x])=>[n?ico(n):sokSy('calendar-days'),v,x,()=>sqbSok(s),{bli:true}])]]};
   if(a)return{A:{ask:a,stor:a.stor},G:[['',a.knapp?[[ic('arrow-right'),a.knapp[0],'',a.knapp[1]]]:[],'amk'],...askRader(q)]};if(!erSporsmaal(q))return null;
   const D=nettOgSpor(q,T).filter(g=>g[0]!=='Ask');if(askHalv(q))return{G:[...askRader(),...D]};
