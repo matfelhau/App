@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:54:40Z",
+ "updated": "2026-12-30T18:15:52Z",
  "teams": [
   {
    "id": "development",
@@ -423,10 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Reviewing Overview, Sessions and PC time",
-   "updated": "2026-12-30T17:51:30Z",
+   "status": "waiting",
+   "doing": "Session fixes are ready for testing",
+   "updated": "2026-12-30T18:15:51Z",
    "log": [
+    [
+     "working",
+     "Reviewing Overview, Sessions and PC time",
+     "2026-12-30T17:51:30Z"
+    ],
     [
      "working",
      "Checking Overview, Sessions and PC time",
@@ -471,11 +476,6 @@
      "working",
      "Reviewing how MAYA updates itself",
      "2026-12-30T10:52:08Z"
-    ],
-    [
-     "idle",
-     "Every game on Events has a real color, comes in 0.180.0",
-     "2026-12-30T10:51:31Z"
     ]
    ]
   },
