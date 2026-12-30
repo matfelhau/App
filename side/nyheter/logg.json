@@ -1,7 +1,7 @@
 [
  {
   "v": "0.182.0",
-  "d": "2026-12-30T11:25Z",
+  "d": "2026-12-30T11:43Z",
   "n": [],
   "r": [
    "Delete everything deletes the rest even if one file is locked, and tells you to do it once more",
@@ -9,7 +9,8 @@
    "What you deleted can’t come back from an old copy",
    "Music doesn’t count ads or the time your PC was asleep",
    "The next song in a playlist no longer starts by itself when your PC wakes up",
-   "One missing cover no longer holds back the others"
+   "One missing cover no longer holds back the others",
+   "MAYA uses less power when it’s closed to the tray or minimized"
   ]
  },
  {
