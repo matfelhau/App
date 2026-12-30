@@ -1,8 +1,9 @@
-// Den ekte appen med data for flere år går fra en eldre utgave til en ny, med de ekte signerte filene. Bruk: node sprang-test.js APP rett|via
+// Den ekte appen med data for flere år går fra en eldre utgave til en ny, med de ekte signerte filene. Bruk: node sprang-test.js APP rett|via FRA UTGAVE [UTGAVE …], for eksempel rett 0.173.0 0.176.0
 // APP er programfilen (pakket app på Windows), eller src/main.js for Electron i utvikling. Filene ligger i sprang/<utgave>.json. GitHub er sperret, så de tas fra levert.json.
 // Målingen er av, så alt som endrer seg, er det oppdateringen som gjør. Bare oppdiktede data.
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),path=require('path'),os=require('os'),{spawn,execFileSync}=require('child_process');
-const win32=process.platform==='win32',APP=path.resolve(process.argv[2]),VEI=process.argv[3]==='via'?['0.168.0','0.170.0','0.171.0']:['0.171.0'],PORT=9333+(process.argv[3]==='via'?1:0),pakket=/\.exe$/i.test(APP);
+const win32=process.platform==='win32',APP=path.resolve(process.argv[2]),FRA=process.argv[4],VEI=process.argv.slice(5),PORT=9333+(process.argv[3]==='via'?1:0),pakket=/\.exe$/i.test(APP);
+if(!FRA||!VEI.length){console.log('Si hvilken utgave APP er, og hvilke den skal til');process.exit(1)}
 let feil=0,ant=0;const ok=(n,c,x='')=>{ant++;if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n,c?'':(typeof x==='string'?x:JSON.stringify(x)).slice(0,1500))},vent=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=3e4)=>{for(let t=Date.now();Date.now()-t<ms;){try{const v=await f();if(v)return v}catch{}await vent(300)}return false};
 const H=pakket?os.homedir():fs.mkdtempSync(path.join(os.tmpdir(),'sprang æ-')),D=path.join(H,'AppData','Local','AltMulig'),DATA=path.join(D,'app','data.json'),J=f=>JSON.parse(fs.readFileSync(f,'utf8')),state=()=>J(path.join(D,'program','state.json'));
 if(pakket&&fs.existsSync(D)&&!process.env.GITHUB_ACTIONS){console.log('MAYA er alt i bruk her');process.exit(1)}
@@ -10,7 +11,7 @@ fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(path.join(D,'app'),{recurs
 // ---------- Tre år med tall, og litt av alt annet som kan velges ----------
 const s=require('./ytelse-data.js')(3).data,to=n=>String(n).padStart(2,'0'),dag=(i,h=12)=>{const d=new Date();d.setDate(d.getDate()-i);d.setHours(h,0,0,0);return d},k=i=>{const d=dag(i);return`${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())}`};
 const man=i=>{const d=dag(i*7);d.setDate(d.getDate()-(d.getDay()+6)%7);return`${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())}`};
-Object.assign(s,{off:true,oktfra:1,utg:'0.167.0',gacha:[{n:'Genshin Impact',hd:{[k(1)]:1,[k(2)]:2},hu:{[man(1)]:1},e:{v:90,t:+dag(1)},he:[[+dag(2),40],[+dag(1),90]]}],ko:['Hades II'],jakt:'Valheim',ksett:{'alle:Valheim':'Gold'},pausedag:[k(40)],
+Object.assign(s,{off:true,oktfra:1,utg:FRA,gacha:[{n:'Genshin Impact',hd:{[k(1)]:1,[k(2)]:2},hu:{[man(1)]:1},e:{v:90,t:+dag(1)},he:[[+dag(2),40],[+dag(1),90]]}],ko:['Hades II'],jakt:'Valheim',ksett:{'alle:Valheim':'Gold'},pausedag:[k(40)],
   mynt:{d:man(1),u:{}},hvile:k(200),spillelister:[{id:'l1',n:'Kveld',s:[['Track 1','Artist 1'],['Track 2','Artist 2']]}],links:[{id:'a1',n:'Nettside',u:'https://example.com/',g:'Kveld'}],topptall:['pc','spill'],torn:{naar:{energy:80,v:2}},varselAv:{musikk:1},tema:'dark',
   opptak:{paa:false,min:45}});s.apps['Genshin Impact']={c:'Spill'};
 s.market=s.market.filter((x,i)=>i<40).map(([t,n,a,p],i)=>[t,n,i%4===3?-1:2,10+i%5]);
@@ -35,7 +36,7 @@ const ulik=(a,b)=>{const A=a.split('\n').filter(x=>x.trim()),B=b.split('\n').fil
 const flat=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([p],[q])=>p<q?-1:1)):v);
 const lagret=async()=>{const t=fs.statSync(DATA).mtimeMs;await til(()=>fs.statSync(DATA).mtimeMs>t,9e4);return J(DATA)};
 (async()=>{
-  start();await kobl();ok('starter som 0.167.0',await D_('v')==='0.167.0',await D_('v'));await vent(2e4);
+  start();await kobl();ok('starter som '+FRA,await D_('v')===FRA,await D_('v'));await vent(2e4);
   const F0=await tekster(),d0=await til(()=>{const d=J(DATA);return Object.keys(d).length>Object.keys(s).length&&d},9e4)||J(DATA);console.log('     felt etter første start:',Object.keys(d0).filter(x=>!(x in s)).join(' '));
   await apneChat();ok('samtalen står der før',/Svar nummer 1 er helt/.test(await p.evaluate(()=>document.body.innerText)));await p.fill('#acf','Halvskrevet i samtalen æøå');await vent(1500);await lukkChat();
   if(process.argv[3]==='likt'){ // Bare en omstart av den samme utgaven, for å se hva som endrer seg av seg selv.
@@ -45,7 +46,7 @@ const lagret=async()=>{const t=fs.statSync(DATA).mtimeMs;await til(()=>fs.statSy
     const før=J(DATA);fs.copyFileSync(path.join(__dirname,'sprang',v+'.json'),path.join(D,'program','levert.json'));const m0=await p.evaluate(()=>window.__merke=Math.random());
     const svar=await D_('check').catch(e=>e.message);ok(v+': MAYA finner utgaven',svar===v,svar);
     await skjul();await D_('check').catch(()=>{});await vent(8e3);// Etter en omstart holder ikke teksten den neste utgaven igjen, for da er den trygt lagret og ikke rørt siden.
-    if(v===VEI[0]){ok(v+': vinduet er skjult',await les('synlig:')!=='2',await les('synlig:'));ok(v+': starter ikke på nytt mens noe er halvskrevet',await D_('v').catch(()=>'')==='0.167.0')}
+    if(v===VEI[0]){ok(v+': vinduet er skjult',await les('synlig:')!=='2',await les('synlig:'));ok(v+': starter ikke på nytt mens noe er halvskrevet',await D_('v').catch(()=>'')===FRA)}
     // Slik du selv gjør det: knappen Update.
     D_('apply').catch(()=>{});await vent(3e3);await b.close().catch(()=>{});
     ok(v+': er i gang',await til(async()=>{await kobl();return await D_('v')===v},12e4),state());await vent(2e4);ok(v+': godkjent av MAYA selv',await til(()=>state().ok===v,6e4),state());
