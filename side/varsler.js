@@ -8,7 +8,7 @@ const obj2=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let vApen='',vHtml=
 const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:v?.w??!!d?.[6]}};
 // Et spill du har skjult, nevnes ikke her heller. Vises det igjen, er varslene tilbake.
 // Det samme gjelder League og Game Market når de er skjult.
-const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),synVarsler=()=>(store.varsler||[]).filter(v=>(!v.n||catOf(v.n)!==HIDE&&!skjultSpill(v.n))&&!nevnerSkjult(v.T)&&!nevnerSkjult(v.s)&&!vSkjult(v.t,v.k?.[1])),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
+const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),vNevnes=v=>(!v.n||catOf(v.n)!==HIDE&&!skjultSpill(v.n))&&!nevnerSkjult(v.T)&&!nevnerSkjult(v.s),synVarsler=()=>(store.varsler||[]).filter(v=>vNevnes(v)&&!vSkjult(v.t,v.k?.[1])),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
 function renskVarsler(s){
   if(s.aigrense!==undefined)s.aigrense=agRen(s.aigrense);
   if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{})})).slice(0,VMAKS);
@@ -25,14 +25,14 @@ function vTilWindows(t,{id,T,s='',k}){
 }
 // Ett om gangen, så det aldri står to varsler samtidig.
 let vRekke=false;
-function vEtterSpill(){if(vRekke||!vVent.size||playing()||etter&&!etter.lukket)return;const[id,o]=vVent.entries().next().value;vVent.delete(id);const vis=vValg(o.t).w&&!vsAv(o.n);if(vis)vTilWindows(o.t,o);if(vVent.size){vRekke=true;setTimeout(()=>{vRekke=false;vEtterSpill()},vis?8e3:0)}}
+function vEtterSpill(){if(vRekke||!vVent.size||playing()||etter&&!etter.lukket)return;const[id,o]=vVent.entries().next().value;vVent.delete(id);const vis=vValg(o.t).w&&!vsAv(o.n)&&vNevnes(o);if(vis)vTilWindows(o.t,o);if(vVent.size){vRekke=true;setTimeout(()=>{vRekke=false;vEtterSpill()},vis?8e3:0)}}
 // Sier fra om noe. Den samme id-en er den samme raden, også når det skjer mange ganger. Ingenting vises i Windows mens et spill er foran.
 // kort: vis den også på kortet nede til høyre (itide.js). Ser du på MAYA da, trengs ikke Windows i tillegg.
 function varsle(t,{id,T,s='',n,k,stille,kort}){
   if(demo||!loaded||vSkjult(t,k?.[1])||t!=='feil'&&vsAv(n))return;const v=vValg(t),L=store.varsler||[],g=L.find(x=>x.id===id),nå=Date.now();if(!v.m&&!v.w)return;
   // Kort og rekorder står i varselet om økten, så Windows aldri viser to på rad.
   const iOkt=t==='kort'&&vValg('okt').w&&(n?etter?.n===n&&!etter.sagt:etter);if(iOkt&&v.w&&!g&&n)oktNytt.set(n,{T,at:nå});
-  if(v.w&&!stille&&!g&&!iOkt&&!(kort&&v.m&&(itSpilte||document.hasFocus()&&!document.hidden))){if(!playing())vTilWindows(t,{id,T,s,k});else if(!v.m)vVent.set(id,{t,id,T,s,k,n})}
+  if(v.w&&!stille&&!g&&!iOkt&&vNevnes({n,T,s})&&!(kort&&v.m&&(itSpilte||document.hasFocus()&&!document.hidden))){if(!playing())vTilWindows(t,{id,T,s,k});else if(!v.m)vVent.set(id,{t,id,T,s,k,n})}
   if(!v.m)return;
   if(g){if(g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
   else{const N=[{id,t,T,s,at:nå,l:false,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N;itNy(id,!!kort)}
@@ -46,11 +46,25 @@ function varselBorte(f){
   const L=store.varsler;if(!L?.length)return;const N=L.filter(v=>!f(v.id));if(N.length===L.length)return;store.varsler=N;dirty=true;tegnVarsler()}
 // Teksten i en rad som alt står der. Den blir ikke ulest av det, og flytter seg ikke.
 function varselTekst(id,s){const v=store.varsler?.find(v=>v.id===id);if(v&&v.s!==s){v.s=s;dirty=true}}
+// Rader som ikke stemmer lenger: «tomorrow» dagen etter, noe som er over, og noe som er gjort eller borte. Et spill som skjules, tas også bort fra Windows.
+function vRydd(nå=Date.now()){
+  const har=f=>(store.varsler||[]).filter(v=>v.id.startsWith(f)),bort=new Set,E=har('event');
+  if(E.length){const A=new Map(evlAlle().map(x=>[x.i,x]));for(const v of E){
+    const m=/^(.* (starts?|ends?)) (?:today|tomorrow)$/.exec(v.T),x=A.get(v.id.slice(5)),t=m&&x&&x[m[2].startsWith('s')?'a':'b'];
+    // Beskjeden kommer høyst et døgn før. Er hendelsen ute av listen, er den over når det døgnet er gått.
+    if(!t?nå-v.at>864e5:m[2].startsWith('s')?key(t)<key(nå):t<=nå)bort.add(v.id);else if(t&&key(t)>=key(nå)&&until(key(t))<2)itTekst(v.id,`${m[1]} ${key(t)===key(nå)?'today':'tomorrow'}`,v.s)}}
+  const F=har('fare');if(F.length){const K=kurser();for(const v of F){const f=v.n&&K.has(v.n)&&eier(v.n)>0&&knFare(K,v.n);if(!f||!/^fare[\d-]{10}u/.test(v.id)&&F.some(x=>x.n===v.n&&/^fare[\d-]{10}u/.test(x.id)))bort.add(v.id)}}
+  for(const v of har('frist')){const l=bnkNaa();if(!l||'frist'+l.t!==v.id)bort.add(v.id)}
+  for(const v of har('slipp'))if(!(store.slipp||[]).some(x=>v.id.startsWith('slipp'+x.id)))bort.add(v.id);
+  if(bort.size)varselBorte(id=>bort.has(id));
+  for(const v of store.varsler||[])if(vUte.has(v.id)&&v.id!=='maaling'&&!vNevnes(v)){vUte.delete(v.id);skall('varselbort','m|'+v.id)}
+}
 /* ---------- Det MAYA sier fra om ---------- */
 function varselSjekk(){
-  if(demo||!own||!loaded||Math.abs(Date.now()-vSjekket)<3e4)return;vSjekket=Date.now();vEtterSpill();for(const k in AGN)if(!agUke(k))varselBorte(id=>id.startsWith('aigrense'+k));const M={...store.varselMinne},først=!store.varselMinne?.t;
+  if(demo||!own||!loaded||Math.abs(Date.now()-vSjekket)<3e4)return;vSjekket=Date.now();vEtterSpill();for(const k in AGN){const v=agUke(k);if(v)itTekst('aigrense'+k,...agTekst(k,v));else varselBorte(id=>id.startsWith('aigrense'+k))}vRydd();const M={...store.varselMinne},først=!store.varselMinne?.t;
   if(newV&&M.v!==newV){M.v=newV;varsle('utgave',{id:'utgave'+newV,T:'An update is ready',s:'',k:['Update','update']})}
-  varselBorte(id=>id.startsWith('utgave')&&id!=='utgave'+newV);
+  // Rett etter en omstart vet vi ikke ennå om den ligger klar. Da står raden til vi vet det, eller til utgaven er i bruk.
+  varselBorte(id=>id.startsWith('utgave')&&(newV?id!=='utgave'+newV:!nyereUtg(id.slice(6))));
   // Kortene som har fått ny ramme. Kommer mange på én gang, som når timene hentes fra Steam, blir det én rad.
   // Bare timer som er spilt siden sist, gir et varsel. Et spill som vises igjen, slås sammen eller får timer fra Steam, har ikke nådd noe nå.
   const nå=Date.now(),gått=M.t?Math.max(0,(nå-M.t)/6e4)+5:0,ÅR=iAar(),F=M.y===ÅR?obj2(M.r):{},R={...F},N=[];

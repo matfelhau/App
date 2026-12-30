@@ -20,12 +20,16 @@ const stNaa=()=>demo?stProve().live:stLive,stOm=l=>(demo?stProve().folk:stFolk)[
 const stSender=()=>{const x=stNaa();if(!x||!stPaa()||!demo&&Date.now()-x.t>12e5)return[];const o=stL().map(y=>y[0]);return x.L.filter(y=>o.includes(y.l)).sort((a,b)=>o.indexOf(a.l)-o.indexOf(b.l))};
 /* ---------- Beskjeden ---------- */
 // Hver sending meldes én gang. Faller den ut og kommer igjen innen en halv time, er det den samme. Første gang MAYA ser etter, sies det bare fra om det som nettopp har begynt.
+// Spiller de noe du har skjult, nevnes bare at de er i gang.
+const stTekst=L=>{const sp=s=>s.sp&&!nevnerSkjult(s.sp)?s.sp:'';return[`${ogListe(L.map(s=>s.n))} ${L.length>1?'are':'is'} live`,L.length>1?L.filter(sp).map(s=>`${s.n}: ${sp(s)}`).join(', '):sp(L[0])]};
 function stSjekk(x,først){
   const F=obj2(stS().m),M={},nå=x.t,nye=[];for(const[k,v]of Object.entries(F))if(nå-v[1]<STDOGN)M[k]=v;
   for(const s of x.L){const f=F[s.l],samme=f&&(f[0]===s.fra||nå-f[1]<STPAUSE);if(!samme&&!stS().av?.[s.l]&&(!først||nå-s.fra<12e5))nye.push(s);M[s.l]=[s.fra,nå]}
   const inne=new Set(x.L.map(s=>s.l));varselBorte(i=>i.startsWith('live-')&&!i.split('-')[1].split('+').some(l=>inne.has(l)));
+  // Er én av flere ferdig, står bare de andre igjen.
+  for(const v of store.varsler||[])if(/^live-[^-]*\+/.test(v.id)){const I=v.id.split('-')[1].split('+'),L=x.L.filter(s=>I.includes(s.l));if(L.length)itTekst(v.id,...stTekst(L))}
   if(JSON.stringify(M)!==JSON.stringify(F)){store.strom={...stS(),m:M};dirty=true}
-  if(nye.length)varsle('live',{id:`live-${nye.map(s=>s.l).join('+')}-${nå}`,T:`${ogListe(nye.map(s=>s.n))} ${nye.length>1?'are':'is'} live`,s:nye.length>1?nye.filter(s=>s.sp).map(s=>`${s.n}: ${s.sp}`).join(', '):nye[0].sp,k:['Show','strom']});
+  if(nye.length)varsle('live',{id:`live-${nye.map(s=>s.l).join('+')}-${nå}`,T:stTekst(nye)[0],s:stTekst(nye)[1],k:['Show','strom']});
 }
 const stGamle=()=>{const G=(store.varsler||[]).filter(v=>v.id.startsWith('live-')&&Date.now()-v.at>STDOGN).map(v=>v.id);if(G.length)varselBorte(i=>G.includes(i))};
 /* ---------- Henting ---------- */
