@@ -63,8 +63,8 @@ const askEtter=t=>{const først=key(dayAt(Math.max(0,age())));return age()<0?{st
 // Minuttene i en periode. I dag er det samme tallet som øverst på Overview.
 const askMin=(t,f)=>{const nå=key(Date.now()),x=Math.min(Math.max(0,age()),dagerSiden(t.a||nå)),y=t.slag==='alt'?0:Math.max(0,dagerSiden(t.b));return t.slag==='dag'&&!y&&!x?iDag(f):span(t.slag==='alt'?Math.max(0,age()):x,y,f)};
 // Uka før, like mange dager inn i den. Samme sammenligning som på Your week.
-function askMot(t,f){
-  const u=t.a,fu=forsteUke(),k0=dagerSiden(u),k1=Math.max(0,k0-6),n=k0-k1+1;if(!(u>fu&&(pluss(u,-7)>fu||!!store.days[fu])))return'';const m=span(k0+7,k1+7,f);
+function askMot(t,f,sum=span){
+  const u=t.a,fu=forsteUke(),k0=dagerSiden(u),k1=Math.max(0,k0-6),n=k0-k1+1;if(!(u>fu&&(pluss(u,-7)>fu||!!store.days[fu])))return'';const m=sum(k0+7,k1+7,f);
   return m<1?'':n<7?` It was ${dur(m)} by ${fmt(dayAt(k1),{weekday:'long'})} last week.`:` The week before was ${dur(m)}.`;
 }
 function askSpilt(t,n){
@@ -102,9 +102,11 @@ function askMusikk(t,hva){
   if(hva==='artist'){const a=T.A[0];return a?{stor:a.n||'Unknown artist',p:`You listened for ${msTid(a.m)} ${naar}.`,fig:askListe(T.A.slice(0,5).map(x=>[x.n||'Unknown artist',x.m,msTid(x.m)])),knapp}:tom}
   return T.m>=60?{stor:msTid(T.m),h:`Music ${naar}`,p:`You listened to music ${naar}.`,knapp}:tom;
 }
+// AI er tiden øktene jobbet, det samme tallet som på AI, Time. Uten økter i perioden er det tiden AI-programmene var framme.
+const askAi=(a,b)=>add(aiSamtidig(a,b).T)/60;
 function askPc(t,f){
-  const naar=askNaar(t),ai=f==='c:AI',m=askMin(t,f),h=`${ai?'AI':'On the PC'} ${naar}`;
-  return{stor:t.slag==='alt'?timerTekst(m):dur(m),h,p:`${ai?'With AI':'On the PC'} ${naar}.${t.slag==='kuke'?askMot(t,f):''}`,side:(t.slag==='kuke'||t.slag==='uke')&&m>=1?svDager(t.a,t.b,'',f):'',knapp:ai?['Open AI',gaaTil('ai')]:['Open PC time',gaaTil('pc-tid')]};
+  const naar=askNaar(t),ai=f==='c:AI',w=ai?t.slag==='alt'?askAi(Math.max(0,aiAlder()),0):askAi(Math.min(Math.max(0,aiAlder()),dagerSiden(t.a)),Math.max(0,dagerSiden(t.b))):0,jobb=w>=1,m=jobb?w:askMin(t,f),h=`${ai?'AI':'On the PC'} ${naar}`;
+  return{stor:t.slag==='alt'?timerTekst(m):dur(m),h,p:`${jobb?'Your AI sessions worked for this long':ai?'With AI':'On the PC'} ${naar}.${t.slag==='kuke'?askMot(t,f,jobb?askAi:span):''}`,side:(t.slag==='kuke'||t.slag==='uke')&&m>=1?svDager(t.a,t.b,'',f,jobb?iDagAi:undefined):'',knapp:ai?['Open AI',gaaTil('ai')]:['Open PC time',gaaTil('pc-tid')]};
 }
 function askReset(n,uke){
   const I=gqValg(n),t=uke?I.uk===null?null:gqNyUke(I.nt,I.uk):gqNyDag(I.nt),knapp=['Open Gacha',gaaTil('gacha')];if(!I.vet||t===null)return{stor:'Not known',bilde:n,p:`MAYA doesn’t know when ${uke?'the week in ':''}${vis(n)} resets.`,knapp};
