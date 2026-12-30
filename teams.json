@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T13:39:29Z",
+ "updated": "2026-12-30T13:51:19Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Nyere verktøy i prøvene på GitHub er sendt til Test",
-   "updated": "2026-12-30T12:56:45Z",
+   "doing": "Newer tools for the tests on GitHub are with the test team",
+   "updated": "2026-12-30T13:51:16Z",
    "log": [
+    [
+     "waiting",
+     "Nyere verktøy i prøvene på GitHub er sendt til Test",
+     "2026-12-30T12:56:45Z"
+    ],
     [
      "waiting",
      "Newer tools for the tests on GitHub are with the test team",
@@ -112,11 +117,6 @@
      "idle",
      "The menu only unfolds the page you are on, and it is approved",
      "2026-12-30T05:51:22Z"
-    ],
-    [
-     "working",
-     "Menyen folder bare ut siden du er på. Hos Test, sammen med Ask Maya og Music",
-     "2026-12-30T05:43:02Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -365,9 +365,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Checking that Undo brings back exactly what was removed",
-   "updated": "2026-12-30T12:52:36Z",
+   "doing": "Running the other tests after fixing Undo",
+   "updated": "2026-12-30T13:51:16Z",
+   "next": "Sends the fixes to the test team",
    "log": [
+    [
+     "working",
+     "Checking that Undo brings back exactly what was removed",
+     "2026-12-30T12:52:36Z"
+    ],
     [
      "working",
      "Running the last tests of how time is counted",
@@ -412,11 +418,6 @@
      "idle",
      "Checked 10,597 numbers and fixed four small errors",
      "2026-12-30T03:51:51Z"
-    ],
-    [
-     "idle",
-     "Checked about 4,500 numbers, nearly all were right",
-     "2026-12-30T02:51:28Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +425,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Update fixes delivered, waiting for testing",
-   "updated": "2026-12-30T12:54:30Z",
+   "status": "idle",
+   "doing": "Safer updates are out in 0.183.0",
+   "updated": "2026-12-30T13:51:16Z",
    "log": [
+    [
+     "waiting",
+     "Update fixes delivered, waiting for testing",
+     "2026-12-30T12:54:30Z"
+    ],
     [
      "working",
      "Running the last Windows tests of safer updates",
@@ -472,11 +478,6 @@
      "idle",
      "Smoother Events panel is in 0.177.0",
      "2026-12-30T07:51:41Z"
-    ],
-    [
-     "waiting",
-     "Checked the next version, small fixes are ready for testing",
-     "2026-12-30T07:09:21Z"
     ]
    ]
   },
