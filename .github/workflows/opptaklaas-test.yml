@@ -3,9 +3,9 @@ name: Prøv låste filer og avbrutte opptak på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', '.github/workflows/opptaklaas-test.yml']
+    paths: ['program/laas-app-test.js', 'program/data-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: a1a4bf95490b91de0381b116a344d9f556bb9f53 }
+env: { NY: 4083bb75857e7ed176fb5704ce57ccd79b9c620d }
 jobs:
   prove:
     runs-on: windows-latest
@@ -38,7 +38,7 @@ jobs:
       # Skadet, tom, låst eller manglende fil, full disk og strømbrudd, og å hente inn en kopi.
       - if: matrix.del == 'data'
         shell: bash
-        run: cd ny/program && npm i --no-save playwright@1.56.1; node data-test.js
+        run: cd ny/program && npm i --no-save playwright@1.56.1; cp ../../p/program/data-test.js . && node data-test.js
       - if: matrix.del == 'kopihent'
         shell: powershell
         run: |
