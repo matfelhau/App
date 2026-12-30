@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T04:18:52Z",
+ "updated": "2026-12-30T04:19:27Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Putting 0.173.0 together",
-   "updated": "2026-12-30T03:44:58Z",
+   "status": "idle",
+   "doing": "0.173.0 is out",
+   "updated": "2026-12-30T04:19:26Z",
    "log": [
+    [
+     "working",
+     "Putting 0.173.0 together",
+     "2026-12-30T03:44:58Z"
+    ],
     [
      "idle",
      "0.172.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.168.0 and putting the new Game Market together",
      "2026-12-29T22:42:26Z"
-    ],
-    [
-     "idle",
-     "0.167.0 is out",
-     "2026-12-29T22:42:22Z"
     ]
    ]
   },
