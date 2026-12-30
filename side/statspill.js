@@ -32,7 +32,7 @@ function stsTid(n,D){
     else R.push({id:'snitt',navn:'Average day',v:snitt(H),f:'tid',uke:snitt(U.filter(d=>d.k<idag))??undefined,siden,mnd:()=>{const M=stsSamlet(H,dag);return stsMaaneder(siden,m=>M.has(m)?snitt(M.get(m)):null)}});
     R.push({id:'mest-dag',navn:'Most in one day',v:topp.m,f:'tid',uke:Math.max(0,...U.map(d=>d.m)),siden,naar:{k:topp.k},mnd:mnd(L=>stsRekord(stsStoerst(L,d=>d.m),d=>d.m,dag)),sok:'biggest day record'});
     R.push({id:'mest-uke',navn:'Most in one week',v:W[1],f:'tid',uke:sum(U),siden,naar:{tekst:pspenn(W[0],pluss(W[0],6))},sok:'best week record'});
-    R.push({id:'helg',navn:'On weekends',v:helg(D),f:'pst',uke:helg(U)??undefined,siden,mnd:mnd(helg),sok:'saturday sunday'});
+    R.push({id:'helg',navn:'On weekends',v:helg(D),f:'pst',uke:[0,6].includes(from(idag).getDay())?helg(U)??undefined:undefined,siden,mnd:mnd(helg),sok:'saturday sunday'});
     if(n){
       R.push({id:'dager',navn:'Days played',v:P.length,f:'tall',uke:P.filter(d=>d.k>=u).length,pluss:true,siden,mnd:mnd(L=>L.filter(d=>d.m>=1).length)});
       if(P.length)R.push({id:'snitt-spilt',navn:'Average day you play it',v:snitt(P),f:'tid',uke:snitt(P.filter(d=>d.k>=u))??undefined,siden,mnd:mnd(L=>snitt(L.filter(d=>d.m>=1)))});

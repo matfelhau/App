@@ -63,3 +63,13 @@ const kortet=async(p,n='',fane='')=>{
     if(!await p.evaluate(k=>{const e=document.querySelector(k);e?.click();return!!e},k)&&!x)throw Error('finner ikke '+k);await p.clock.runFor(150)}
 };
 Object.assign(module.exports,{kortet});
+// Ideas, Issues og Your year på AI-siden har ingen egen linje i menyen. Lenker, varsler og søket dit bruker fortsatt aifane, så prøven gjør det samme.
+const aiTil=async(p,k)=>{await p.evaluate(k=>{const e=document.querySelector(`[data-do=aifane][data-id=${k}]`)||Object.assign(document.createElement('button'),{hidden:true});if(!e.isConnected){e.dataset.do='aifane';e.dataset.id=k;document.body.append(e);e.click();e.remove()}else e.click()},k);await p.clock.runFor(500);await ro(p)};
+// Visningen på Now velges i menyen bak de tre prikkene. k er teksten i menyen: Simple, For you, Board, Tree eller Timeline.
+const aiVis=async(p,k)=>{for(const t of['','Change view',k]){if(!await p.evaluate(t=>{const e=t?[...document.querySelectorAll('#smeny button')].filter(b=>b.offsetWidth&&b.textContent.trim().startsWith(t)).at(-1):document.getElementById('aprmer');e?.click();return!!e},t))throw Error('finner ikke '+(t||'de tre prikkene'));await p.clock.runFor(200)}await ro(p)};
+Object.assign(module.exports,{aiTil,aiVis});
+// Et prosjekt på AI-siden, fra kortet eller Other folders, og en av fanene i det (naa, ideer, saker eller tid). MAYA uten egen mappe heter *maya.
+const aiPro=async(p,w,f='')=>{await aiTil(p,'aipro');for(const s of[`:is(.aprk,.apro [data-do=aipros])[data-id="${w}"]`,...(f?[`.aprfn [data-id=${f}]`]:[])]){if(!await p.evaluate(s=>{const e=document.querySelector(s);e?.click();return!!e},s))throw Error('finner ikke '+s);await p.clock.runFor(400);await ro(p)}};
+// Et valg i menyen bak de tre prikkene på AI-siden.
+const aiMeny=async(p,k)=>{for(const t of['',k]){if(!await p.evaluate(t=>{const e=t?[...document.querySelectorAll('#smeny button')].find(b=>b.textContent.trim().startsWith(t)):document.getElementById('aprmer');e?.click();return!!e},t))throw Error('finner ikke '+(t||'de tre prikkene'));await p.clock.runFor(300)}await ro(p)};
+Object.assign(module.exports,{aiPro,aiMeny});

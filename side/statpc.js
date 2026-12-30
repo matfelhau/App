@@ -15,7 +15,8 @@ const spRad=(id,navn,f,v,D,x={})=>({id,navn,f,v:v??null,siden:D[0]?.[0],...x});
 function spTall(id,navn,f,D,x={}){const{teller,...r}=x,U=spUka(D);return spRad(id,navn,f,D.length?spSum(D):null,D,{uke:U.length||teller?spSum(U):undefined,pluss:true,mnd:()=>spMaaneder(D,spSum,teller?0:null),...r})}
 // En rekord, med dagen den ble satt. Er to dager like, gjelder den siste, som ellers i MAYA.
 function spRekord(id,navn,f,D,x={}){const min=x.best==='min',b=spBest(D,min),u=spBest(spUka(D),min),n=q=>({k:q[0],...(q[2]?{n:q[2]}:{})});return spRad(id,navn,f,b?.[1],D,{uke:u?.[1],naar:b&&n(b),mnd:()=>spMaaneder(D,L=>{const q=spBest(L,min);return[q[1],n(q)]}),...x})}
-const spAv=(id,navn,f,D,regn,x={})=>{const U=spUka(D);return spRad(id,navn,f,D.length?regn(D):null,D,{uke:U.length?regn(U)??undefined:undefined,mnd:()=>spMaaneder(D,regn),...x})};
+// Andelen i helgen står tom til det er lørdag, ellers sier uka 0% før helgen har vært.
+const spAv=(id,navn,f,D,regn,x={})=>{const U=spUka(D);return spRad(id,navn,f,D.length?regn(D):null,D,{uke:U.length&&(regn!==spHelg||spUkedag(key(Date.now()))>4)?regn(U)??undefined:undefined,mnd:()=>spMaaneder(D,regn),...x})};
 /* ---------- Dagene ---------- */
 // Alle dagene til og med i dag, i rekkefølge, med minuttene ved PC-en. I dag er det samme tallet som på PC time, så det teller videre.
 function spDager(){

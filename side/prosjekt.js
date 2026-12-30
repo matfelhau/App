@@ -38,18 +38,21 @@ function npTegn(){
   M.scrollTop=y;if(f)e.querySelector(f)?.focus({preventScroll:true});
 }
 async function npApne(){
-  if(!own||demo)return;if(location.hash!=='#ai'||aiFane!=='aipro'){aiFane='aipro';if(location.hash==='#ai')draw();else location.hash='ai';await new Promise(r=>setTimeout(r,60))}acLukk();ayPanel=false;npApen=true;npSvar='';npTegn();$('npn').focus({preventScroll:true});rgHent();
+  if(!own||demo)return;if(location.hash!=='#ai'||aiFane!=='aipro'||aiValgt){aiFane='aipro';aiValgt='';if(location.hash==='#ai')draw();else location.hash='ai';await new Promise(r=>setTimeout(r,60))}acLukk();ayPanel=false;npApen=true;npSvar='';npTegn();$('npn').focus({preventScroll:true});rgHent();
   try{npHar=JSON.parse(await desk.fs.readFile('prosjektmulig:'))}catch{npHar={}}npTegn();
 }
 function npLukk(){if(!npApen)return;npApen=false;npTegn();document.querySelector('[data-do=npny]')?.focus({preventScroll:true})}
+// Mappen du startet i, er et prosjekt fra nå av. Ga du det et annet navn enn mappen, er det navnet som vises.
+// Hadde du skjult eller slettet et prosjekt med samme navn før, vises det igjen når du starter det på nytt.
+function npMerk(sti,navn){const w=sti.split(/[\\/]+/).filter(Boolean).pop();if(w&&aiBorte(aiS(w)))aiTaBort(aiS(w),false);if(w)aprSett(aiS(w),{p:1,...(navn&&navn!==w&&!aprS(aiS(w)).n?{n:navn.slice(0,60)}:{})})}
 const npSi=t=>{npSvar=t;const e=$('npsv');if(e)e.textContent=t};
 const npMaaNavn=()=>{if(npNavn.trim())return true;npSi('Give it a name first.');$('npn')?.focus();return false};
 async function npKopier(t){try{if(await desk.fs.writeFile('kopier:',t)==='ok')return true}catch{}return false}
 const NPSVAR={vent:'It is opening. Wait a moment before you try again.',mappe:'Choose the folder again. MAYA can’t find it.',uten:'It isn’t installed any more. The message is copied, so you can paste it where you want.',lim:'Claude Code is open in the folder. The message is copied, so paste it in.',feil:'Windows couldn’t open it. The message is copied, so you can paste it in yourself.',lang:'The message is too long for the link. It is copied, so paste it in.'};
 async function npStart(){
   const s=npStedNaa();if(npTravel||!s||!npMaaNavn())return;if(s!=='claude'&&!npMappe){npSi('Choose a folder first.');return document.querySelector('[data-do=npmappe]').focus()}npTravel=true;npTegn();npSi(npHer(s)?`Starting ${NPSTED[s][0]}…`:'Opening…');let r='';
-  if(npHer(s)){const t=npMelding(),m=npMappe;r=t.length>2e4?{st:'lang'}:await nyStart(s==='kode'?'c':'x',m.id,t,npNavn.trim()||m.sti.split(/[\\/]+/).filter(Boolean).pop());npTravel=false;if(r.st==='sender'){npLukk();return acApne(r.id)}if(r.st==='flyttet')npMappe=null;npTegn();return npSi(r.st==='flyttet'?NPSVAR.mappe:r.st==='lang'?'The message is too long to start with. Turn off some rules, or make it shorter.':nyFeil(r.st,s==='kode'?'c':'x'))}
-  try{r=await desk.fs.writeFile('prosjekt:',JSON.stringify({sted:s,tekst:npMelding(),mappe:npMappe?.id||''}))}catch{}npTravel=false;if(r==='mappe')npMappe=null;npTegn();
+  if(npHer(s)){const t=npMelding(),m=npMappe;r=t.length>2e4?{st:'lang'}:await nyStart(s==='kode'?'c':'x',m.id,t,npNavn.trim()||m.sti.split(/[\\/]+/).filter(Boolean).pop());npTravel=false;if(r.st==='sender'){npMerk(m.sti,npNavn.trim());npLukk();return acApne(r.id)}if(r.st==='flyttet')npMappe=null;npTegn();return npSi(r.st==='flyttet'?NPSVAR.mappe:r.st==='lang'?'The message is too long to start with. Turn off some rules, or make it shorter.':nyFeil(r.st,s==='kode'?'c':'x'))}
+  try{r=await desk.fs.writeFile('prosjekt:',JSON.stringify({sted:s,tekst:npMelding(),mappe:npMappe?.id||''}))}catch{}npTravel=false;if(r==='ok'&&npMappe)npMerk(npMappe.sti,npNavn.trim());if(r==='mappe')npMappe=null;npTegn();
   npSi(r==='ok'?s==='codex'?'The message is ready in Codex. Copied too, in case Codex opens empty.':`The message is ready in ${NPSTED[s][0]}. Press send there. It is copied too.`:NPSVAR[r]||'MAYA couldn’t open it. Use Copy, and paste the message yourself.');
 }
 // Forslagene endres aldri i koden, bare i det som er lagret. Er teksten lik forslaget igjen, lagres ingenting.

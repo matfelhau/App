@@ -1,0 +1,19 @@
+// Prosjekter med HTML i navnet på alle sidene, et skjult prosjekt som startes på nytt, og navnene som ligger i vinduet etter Delete everything.
+// Kjør etter build.py: node side/aiprosjektnavn-test.js. Siden får INNE i en egen kopi, som i mappetall-test.js.
+const fs=require('fs'),HTML=require('os').tmpdir()+'/aiprnavn-'+process.pid+'.html';{const h=fs.readFileSync(__dirname+'/index.html','utf8'),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+';globalThis.INNE=s=>eval(s);'+h.slice(i))}process.on('exit',()=>fs.rmSync(HTML,{force:true}));
+const H=require('./testhjelp.js'),src=require('fs').readFileSync(__dirname+'/aiprosjekt-test.js','utf8').split('\n'),felles=eval('('+(()=>{const l=src[1];return l.slice(l.indexOf('felles=')+7).replace(/;\s*$/,'')})()+')').replace("'file://'+__dirname+'/index.html'",()=>JSON.stringify(require('url').pathToFileURL(HTML).href));
+new(Object.getPrototypeOf(async()=>{}).constructor)('require','__dirname',felles+`;return{b,apne,ok,errs,id,dag,days,L,FIL,slutt:()=>[pass,feil]}`)(require,__dirname).then(async({b,apne,ok,errs,days,slutt})=>{
+ const N=[...new Set(Object.values(days).flatMap(d=>Object.values(d.ak||{}).map(x=>x[1])))].filter(Boolean),aipro=Object.fromEntries(N.map((w,i)=>[w,{n:'<u class="xx">Z'+i+'</u> & "q" \'s',p:1}]));
+ const p=await apne({data:{aipro}}),feil=[],dobbelt=[];
+ const e=k=>p.evaluate(k=>{const r=INNE(k);return r===undefined?null:JSON.parse(JSON.stringify(r)??'null')},k),J=JSON.stringify;const se=async s=>{await p.vent(500);const r=await p.evaluate(()=>[document.querySelectorAll('.xx').length,/&lt;u|&amp;|&quot;|&#39;/.test(document.body.innerText),[...document.querySelectorAll('[title],[aria-label],[data-tip]')].filter(e=>/&lt;|&amp;|&quot;/.test((e.title||'')+(e.getAttribute('aria-label')||'')+(e.dataset.tip||''))).length]);if(r[0])feil.push(s);if(r[1]||r[2])dobbelt.push([s,r])};
+ for(const h of['oversikt','ai','ai/ainaa','ai/aipro','ai/aitid','ai/aiaar','ai/aisak','ai/aiide','pc-tid','stats','to','milepaeler','kort','innstillinger','uke'])try{await p.evaluate(h=>location.hash=h,h);await se(h)}catch(e){dobbelt.push([h,e.message.slice(0,90)])}
+ for(const v of['deg','tavle','tre','linje','']){await p.evaluate(()=>location.hash='ai');await e(`DO.aifane('ainaa');DO.ayvis('${v}');null`).catch(e=>dobbelt.push([v,e.message.slice(0,90)]));await se('now '+v)}
+ for(const w of N){await e(`DO.aifane('aipro');aiValgt=pjsW=aiVId(${J(w)});draw();null`).catch(x=>dobbelt.push([w,x.message.slice(0,90)]));await se('prosjekt '+w);for(const f of['ideer','saker','tid']){await e(`DO.pjsfane('${f}');null`);await se(w+' '+f)}await e(`DO.pjsfane('naa');null`);await e(`$('aprmer')?.click();null`);await se(w+' meny');await p.keyboard.press('Escape')}
+ await e(`DO.aifane('aipro');null`);await p.fill('#q','Z0').catch(()=>{});await se('søk');
+ ok('ingen navn blir til HTML',!feil.length,feil);ok('ingen navn vises med koder',!dobbelt.length,dobbelt);
+ // Skjult før, og startet på nytt med New project
+ const w=N[0];const r=await e(`(()=>{const w=${J(w)};aiTaBort(w);const a=aprListe(new Map).some(x=>x.w===w);npMerk('C:\\\\kode\\\\'+w,'');const b=aprListe(new Map).some(x=>x.w===w);return[a,b]})()`);ok('et prosjekt du skjulte, vises når du starter det med New project',!r[0]&&r[1],r);
+ // Delete everything
+ const s=await e(`(()=>{localStorage.setItem('altmulig-prosjektfarge','{"Hemmelig":2}');localStorage.setItem('altmulig-mayamappe','Hemmelig');const ny=tomStore(store);tomVinduet();return[Object.keys(ny.aipro||{}),['prosjektfarge','mayamappe'].filter(k=>localStorage.getItem('altmulig-'+k))]})()`);
+ ok('Delete everything: ingen mappenavn eller titler i vinduet',!s[1].length,s[1]);
+ console.log(JSON.stringify(errs).slice(0,400));const[a,f]=slutt();console.log(a,'ok',f,'feil');await b.close();process.exit(f?1:0)});
