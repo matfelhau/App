@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:36:24Z",
+ "updated": "2026-12-30T11:41:32Z",
  "teams": [
   {
    "id": "development",
@@ -722,10 +722,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Looking for what piles up when MAYA runs for days",
-   "updated": "2026-12-30T10:52:08Z",
+   "status": "idle",
+   "doing": "Waiting for a Windows check of a small fix",
+   "updated": "2026-12-30T11:41:30Z",
    "log": [
+    [
+     "working",
+     "Looking for what piles up when MAYA runs for days",
+     "2026-12-30T10:52:08Z"
+    ],
     [
      "idle",
      "Checked the new AI page",
@@ -770,11 +775,6 @@
      "idle",
      "Checked that the new keyboard help keeps every page still",
      "2026-12-30T03:34:38Z"
-    ],
-    [
-     "idle",
-     "Weeks in League and Sessions with the keyboard are approved",
-     "2026-12-30T02:51:29Z"
     ]
    ]
   }
