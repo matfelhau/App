@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:09:15Z",
+ "updated": "2026-12-30T01:09:18Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.169.0",
-   "updated": "2026-12-30T01:09:14Z",
-   "next": "0.171.0, with one restart",
-   "version": "0.169.0",
+   "status": "working",
+   "doing": "Checking the clearer texts for 0.172.0",
+   "updated": "2026-12-30T01:09:18Z",
+   "next": "0.171.0 on Windows",
+   "version": "0.172.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.169.0",
+     "2026-12-30T01:09:14Z"
+    ],
     [
      "working",
      "Testing 0.169.0, which needs no restart",
@@ -175,11 +180,6 @@
      "idle",
      "Approved 0.168.0",
      "2026-12-29T22:58:53Z"
-    ],
-    [
-     "working",
-     "Testing 0.168.0, with Clips on its own page, on Windows",
-     "2026-12-29T22:38:17Z"
     ]
    ]
   },
