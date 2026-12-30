@@ -1,0 +1,96 @@
+name: Måleskriptet på stdin
+# Gir måleskriptet det samme når det sendes på stdin? Bare oppdiktede data og liksom-spill.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  lik:
+    strategy: { fail-fast: false, matrix: { lang: ['', '1'] } }
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node program/kommandolinje-test.js
+      - if: always()
+        env: { LANG_PROVE: '${{ matrix.lang }}' }
+        run: git show c649f0f2:side/maling.js > ../gammel.js && node program/liksomlogger.js && node program/maalelik-test.js ../gammel.js
+  ramme:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund && node node_modules/electron/install.js && npx electron ramme-test.js
+  installasjon:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
+      - shell: bash
+        run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - name: Lag installasjonsfilen
+        shell: powershell
+        # Hard pakking tar over to minutter. På prøvegrener pakkes de samme filene lettere, på main akkurat som før.
+        env: { LETT: "${{ github.ref != 'refs/heads/main' }}" }
+        run: |
+          Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
+          if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
+          $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
+          $valg=@('-INPUTCHARSET','UTF8','-V2'); if($env:LETT -eq 'true'){ $valg+='-XSetCompressor /FINAL zlib' }
+          & $m @valg installer.nsi
+          if($LASTEXITCODE){ exit 1 }
+      - name: Test på Windows
+        shell: powershell
+        run: ./win-test.ps1
+  maaling:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
+      - shell: bash
+        run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - run: npm ci
+      - run: npx electron-builder --win dir --publish never
+      - name: Legg appen på plass og lag et liksom-spill
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs","$env:LOCALAPPDATA\AltMulig\app" | Out-Null
+          Copy-Item -Recurse ut\win-unpacked "$env:LOCALAPPDATA\Programs\alt-mulig"
+          Add-Type -OutputAssembly "$PWD\cs2.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+      - name: Musa måles, og fordeles på programmene
+        shell: powershell
+        run: ./mus-test.ps1
+      - name: Teller riktig når prosessoren er opptatt
+        shell: powershell
+        run: ./last-test.ps1
+      - name: Ingen måling blir igjen når MAYA dør brått
+        shell: powershell
+        run: |
+          function S { @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'AltMulig\.Win' -and $_.ProcessId -ne $PID }) }
+          Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 20
+          "Igjen fra forrige prøve: $((S).Count)"
+          Start-Process "$env:LOCALAPPDATA\Programs\alt-mulig\Alt mulig.exe"; Start-Sleep 60
+          $n=S; "Kjører: $($n.Count)"; $n | ForEach-Object { "$($_.CommandLine.Length) tegn: $($_.CommandLine)" }; if($n.Count -ne 1){ exit 1 }
+          Get-Process 'Alt mulig' | Stop-Process -Force
+          $s=0; while((S).Count -and $s -lt 60){ Start-Sleep 1; $s++ }; "Borte etter $s s"; if((S).Count){ exit 1 }
