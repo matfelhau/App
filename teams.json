@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:09:22Z",
+ "updated": "2026-12-30T07:13:02Z",
  "teams": [
   {
    "id": "development",
@@ -723,9 +723,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "Checked voice, cards and Ask Maya together",
-   "updated": "2026-12-30T06:07:05Z",
+   "doing": "Checked the new menu and the Events panel",
+   "updated": "2026-12-30T07:13:01Z",
    "log": [
+    [
+     "idle",
+     "Checked voice, cards and Ask Maya together",
+     "2026-12-30T06:07:05Z"
+    ],
     [
      "waiting",
      "Checked that the side menu stays still, ready for 0.176.0",
@@ -770,11 +775,6 @@
      "working",
      "Making the weeks in League and Sessions work with a keyboard",
      "2026-12-30T01:52:46Z"
-    ],
-    [
-     "waiting",
-     "Smoother Clips, Screenshots and chat cards are ready for testing",
-     "2026-12-30T00:46:31Z"
     ]
    ]
   }
