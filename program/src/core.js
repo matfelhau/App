@@ -24,7 +24,9 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const IKONFIL=(()=>{const b=bundle.files['maya.ico'];if(!b||!win32)return'';const f=path.join(DIR,`maya-${createHash('sha256').update(b).digest('hex').slice(0,8)}.ico`),d=Buffer.from(b,'base64');try{if(!fs.existsSync(f)||fs.statSync(f).size!==d.length)fs.writeFileSync(f,d);return f}catch(e){console.error(e);return''}})(),
     icon=(()=>{const n=bundle.files['icon.png'],i=IKONFIL?nativeImage.createFromPath(IKONFIL):null;return i&&!i.isEmpty()?i:n?nativeImage.createFromBuffer(Buffer.from(n,'base64')):nativeImage.createFromPath(path.join(base,'icon.png'))})(),trayIkon=()=>IKONFIL||icon.resize({width:32,height:32});
   protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,stream:true}}]);
-  const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
+  // Filtypene siden lagrer. En ny type må legges til her.
+  const EGNE=/^[^\\/:*?"<>|\x00-\x1f]{1,200}\.(?:json|txt|tmp|skadet)$/i;
+  const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));if(write&&!EGNE.test(path.basename(f)))throw Error('EPERM: not one of MAYA’s own files');const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: outside the app folder')};
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};

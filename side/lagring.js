@@ -548,6 +548,8 @@ async function kopiLesIgjen(s,F,tvil){
   }catch(e){kopiFeil=grunn(e)}
   finally{if(kopier.venter&&store===s)kopier.timer=setTimeout(()=>kopiLesIgjen(s,F,tvil),36e5)}
 }
+// Id-ene i tallene holdes til vanlige tegn når de leses.
+function tryggId(o,dyp=0){if(!o||typeof o!=='object'||dyp>8)return;for(const k in o){const v=o[k];if(k==='id'&&typeof v==='string'){if(/[<>"]/.test(v))o[k]=v.replace(/[<>"]/g,'')}else if(v&&typeof v==='object')tryggId(v,dyp+1)}}
 async function load(){
   await bilKlar;
   let t=null;try{t=await desk.fs.readFile(FILE,'utf8')}catch(e){if(!gone(e))throw e} // låst eller uten tilgang: run() prøver igjen
@@ -585,7 +587,7 @@ async function load(){
     else if(t!==null)say('The saved file was damaged. It has been kept, and MAYA started fresh.');
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
-  const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];s.links=s.links.filter(l=>l&&typeof l.u==='string'&&typeof l.n==='string').map(l=>typeof l.g==='string'&&l.id?l:{...l,id:l.id||uid(),g:typeof l.g==='string'?l.g:''});if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
+  const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];for(const x in s)if(!['days','sess','lytt'].includes(x))tryggId(s[x]);s.links=s.links.filter(l=>l&&typeof l.u==='string'&&typeof l.n==='string').map(l=>typeof l.g==='string'&&/^[\w-]{1,40}$/.test(l.id)?l:{...l,id:/^[\w-]{1,40}$/.test(l.id)?l.id:uid(),g:typeof l.g==='string'?l.g:''});if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
   reddDekning(s);renskAibort(s);renskAipro(s);renskAisam(s);if(s.skyteam!==undefined&&typeof s.skyteam!=='boolean')delete s.skyteam;if(s.dagfest!==undefined&&(typeof s.dagfest!=='string'||!s.dagfest))delete s.dagfest;renskNavn(s);renskTorn(s);renskStrom(s);renskPenger(s);renskGacha(s);renskDagrunde(s);renskEvdato(s);renskItide(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskMynt(s);renskUtf(s);renskBoss(s);renskKrig(s);renskNxt(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskOnsker(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskLister(s);renskMusbild(s);renskSjanger(s);renskOpptak(s);renskKort(s);renskKortMer(s);renskSnar(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   // Et kjent spill som ble målt under navnet på programfilen før MAYA kjente det igjen, får tiden sin på det riktige navnet.
