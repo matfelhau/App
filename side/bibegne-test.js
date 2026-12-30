@@ -1,5 +1,5 @@
 // Library: spill med egen installasjon (uten Steam, Epic, HoYoPlay og Xbox), og toppen som går videre av seg selv. Kjør etter build.py: node side/bibegne-test.js [mappe for bilder]
-const fs=require('fs'),P=fs.readFileSync(__dirname+'/bibpanel-test.js','utf8').replace("reducedMotion:'reduce',",'')/* toppen står stille når Windows er satt til mindre bevegelse */,AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
+const P=require('./testhjelp.js').les('bibpanel-test.js').replace("reducedMotion:'reduce',",'')/* toppen står stille når Windows er satt til mindre bevegelse */,AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
 const NY=String.raw`
 const B='D:\\Neowiz\\Browndust2\\Browndust2_10000001\\BrownDust II.exe',X={k:'x',l:[{p:B,n:'BrownDust II'},{p:'D:\\s\\Valheim\\valheim.exe',n:'Valheim'},{p:'D:\\a\\VTube Studio\\VTube Studio.exe',n:'VTube Studio'},{p:'D:\\a\\Spill\\UnityCrashHandler64.exe',n:'x'},{p:'D:\\nte\\Client\\WindowsNoEditor\\HT\\Binaries\\Win64\\HTGame.exe',n:'HT'}],r:[{p:'C:\\Riot Games\\VALORANT\\live',n:'VALORANT'},{p:'C:\\Program Files (x86)\\Diablo IV',n:'Diablo IV'},{p:'C:\\Program Files\\7-Zip',n:'7-Zip 24.08'},{p:'C:\\Riot Games\\Riot Client',n:'Riot Client'}]};
 const har=async(p,n)=>(await navn(p)).includes(n);

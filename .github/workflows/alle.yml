@@ -1,0 +1,28 @@
+name: alle
+# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. To runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Talekommandoene er med fra 30.12., og verbet må stemme.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-wuuan0']
+    paths: ['.github/workflows/alle.yml']
+permissions:
+  contents: read
+jobs:
+  side:
+    strategy: { fail-fast: false, matrix: { runde: [1, 2], del: [1, 2, 3, 4, 5, 6, 7, 8] } }
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.56.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - shell: bash
+        env: { PYTHONUTF8: '1', DEL: '${{ matrix.del }}' }
+        run: |
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          node side/alle.js --del "$DEL/8"

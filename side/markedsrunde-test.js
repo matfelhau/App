@@ -75,6 +75,7 @@ async function kjør(b){
   for(let i=0;i<365;i++){
     const dag=new Date(start+i*864e5);dato=dag.toISOString().slice(0,10);const sommer=dato>='2028-03-26'&&dato<'2028-10-29',t=+dag-(sommer?36e5:0);
     if(i)await p.clock.setSystemTime(t);
+    if(i%30===0)console.log('dag',i,dato);
     if(dato==='2028-02-29')skudd=true;
     const fri=i>0&&trekk(6)===0,A=fri?0:20+trekk(65),B=fri?0:10+trekk(45);
     if(fri)tom++;
