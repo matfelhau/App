@@ -3,8 +3,10 @@
 const toppFast=()=>{const m=$('main'),r=m.scrollHeight-m.clientHeight;m.classList.toggle('stt',document.body.classList.contains('own')&&r>1&&r<200&&!m.querySelector('.sk,.sbd,.tbk,.sgfl,.bpn,.hav,.fhr'))};
 // Beskjedene står nederst til høyre inne i siden: aldri over sangen, sangteksten eller linjen nederst.
 const MSGFRI='.yub .bk,.evlk,.snfl>[data-do=newlink],.gmsb,#tlk';
-function msgPlass(){
-  const m=$('msg'),R=$('itk'),s=R.style;if(m.hidden)m.classList.toggle('itbred',!R.hidden&&!R.classList.contains('itsmal'));msgSted();for(const k of['--msgh','--msgb'])s.setProperty(k,m.style.getPropertyValue(k));s.setProperty('--itkb',parseFloat(m.style.getPropertyValue('--msgb')||20)+(m.hidden?0:m.offsetHeight+10)+'px');itGli();
+// glid er true når pillen for talen gjør plass til seg eller gir den tilbake. Ellers følger beskjedene vinduet uten bevegelse.
+function msgPlass(glid){
+  glid=glid===true;const m=$('msg'),m0=glid&&!m.hidden&&!glRolig()?m.offsetTop:null,R=$('itk'),s=R.style;if(m.hidden)m.classList.toggle('itbred',!R.hidden&&!R.classList.contains('itsmal'));msgSted();for(const k of['--msgh','--msgb'])s.setProperty(k,m.style.getPropertyValue(k));s.setProperty('--itkb',parseFloat(m.style.getPropertyValue('--msgb')||20)+(m.hidden?0:m.offsetHeight+10)+'px');itGli(glid);
+  if(m0!==null&&m0!==m.offsetTop)glSpill(m,[{transform:`translateY(${m0-m.offsetTop}px)`},{transform:'none'}],{duration:200,easing:GLSTOR});
 }
 function msgSted(){
   const r=$('main').getBoundingClientRect(),l=$('slin'),bunn=Math.min(r.bottom,innerHeight-(l.hidden?0:l.offsetHeight)),v=document.querySelector('.sbb')?.offsetHeight||0,s=$('msg').style,y=$('lyrics'),L=y.hidden?null:y.getBoundingClientRect();

@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.176.0",
+  "d": "2026-12-30T05:52Z",
+  "n": [
+   "Voice commands: press the microphone in search or Ctrl+M and say what you want, like Play my playlist or Show Clips",
+   "Game Market: choose what the list is sorted by, such as Biggest rise. Add a game has its own button"
+  ],
+  "r": [
+   "Opening Play, PC or Stats unfolds only the page you’re on",
+   "Search in all conversations and Clips answer the same way on a slow PC"
+  ]
+ },
+ {
   "v": "0.175.0",
   "d": "2026-12-30T05:27Z",
   "n": [
