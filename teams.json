@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T12:23:42Z",
+ "updated": "2026-12-30T12:34:14Z",
  "teams": [
   {
    "id": "development",
@@ -663,10 +663,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Reviewing everything MAYA gets from the internet",
-   "updated": "2026-12-30T11:52:05Z",
+   "status": "waiting",
+   "doing": "Fixes for lookups from the web are with the test team",
+   "updated": "2026-12-30T12:34:13Z",
    "log": [
+    [
+     "working",
+     "Reviewing everything MAYA gets from the internet",
+     "2026-12-30T11:52:05Z"
+    ],
     [
      "waiting",
      "Music fixes are with the test team",
@@ -711,11 +716,6 @@
      "working",
      "Fixing the last three unstable tests and measuring 0.171.0",
      "2026-12-30T02:51:29Z"
-    ],
-    [
-     "working",
-     "Running every test twice on Windows and measuring 0.171.0",
-     "2026-12-30T01:52:18Z"
     ]
    ]
   },
