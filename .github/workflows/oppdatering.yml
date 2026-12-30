@@ -1,0 +1,40 @@
+name: Oppdateringen når noe går galt, på Windows
+# Full disk, låst fil, nett som ryker, to MAYA, en side som aldri kommer i gang, og ventingen til spillet er lukket. Bare oppdiktede data. Går bare på grenen til Spillbilder.
+on:
+  push:
+    branches: ['claude/project-thread-9cgcj6']
+    paths: ['.github/workflows/oppdatering.yml', 'program/oppdateringfeil-test.js']
+permissions: { contents: read }
+concurrency: { group: oppdatering, cancel-in-progress: true }
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { del: [feil, krasj, vent-bak, vent-start, vent-heng, vent-feil, vent-skjult] } }
+    defaults: { run: { shell: bash, working-directory: program } }
+    steps:
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      # Nøkkelen lages her og brukes bare i prøven.
+      - name: Gjør klar
+        run: |
+          npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - if: matrix.del == 'feil'
+        run: ALTMULIG_NOKKEL=nokkel node oppdateringfeil-test.js
+      - if: matrix.del == 'krasj'
+        shell: powershell
+        run: |
+          Add-Type -OutputAssembly "$PWD\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Liksom-spill"; f.TopMost=true; Application.Run(f); } }'
+          $env:ALTMULIG_NOKKEL="$PWD\nokkel"; node krasj-test.js; exit $LASTEXITCODE
+      # Uten nett til GitHub, ellers kunne MAYA hentet den nyeste utgaven selv midt i prøven.
+      - if: startsWith(matrix.del, 'vent-')
+        run: |
+          npx electron-builder --win dir --publish never
+          for h in github.com api.github.com raw.githubusercontent.com objects.githubusercontent.com release-assets.githubusercontent.com; do echo "0.0.0.0 $h"; done >> /c/Windows/System32/drivers/etc/hosts
+          ipconfig //flushdns > /dev/null; if curl -sf -m 10 -o /dev/null https://raw.githubusercontent.com/matfelhau/App/main/README.md; then echo "GitHub er ikke sperret"; exit 1; fi
+          del=${{ matrix.del }}; node vent-app-test.js "ut/win-unpacked/Alt mulig.exe" ${del#vent-}
