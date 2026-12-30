@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T15:52:09Z",
+ "updated": "2026-12-30T16:05:20Z",
  "teams": [
   {
    "id": "development",
@@ -664,11 +664,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Eleven fixes for voice input and Performance are being tested",
-   "updated": "2026-12-30T15:51:35Z",
-   "version": "0.188.0",
+   "status": "idle",
+   "doing": "Voice input review done, waiting for release",
+   "updated": "2026-12-30T16:05:19Z",
    "log": [
+    [
+     "waiting",
+     "Eleven fixes for voice input and Performance are being tested",
+     "2026-12-30T15:51:35Z"
+    ],
     [
      "waiting",
      "Voice input fixes are being tested",
@@ -713,11 +717,6 @@
      "idle",
      "Music waits a week before it compares a new month, comes in 0.179.0",
      "2026-12-30T09:51:24Z"
-    ],
-    [
-     "idle",
-     "Maya asks which game you meant, comes in 0.177.0",
-     "2026-12-30T07:51:41Z"
     ]
    ]
   },
