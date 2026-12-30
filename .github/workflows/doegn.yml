@@ -1,7 +1,7 @@
 name: Hva MAYA koster over tid
 on:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-lwhulc']
+    branches: ['claude/project-thread-lwhulc']
     paths: ['program/doegn.ps1']
 permissions:
   contents: read

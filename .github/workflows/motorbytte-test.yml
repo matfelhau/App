@@ -2,7 +2,7 @@ name: Prøv byttet av motor på Windows
 # Hele veien fra gammel til ny Electron med ekte MAYA. Ingenting herfra gis ut: nøkkelen lages i kjøringen, og filene slettes etter en dag.
 on:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-h4btm9']
+    branches: ['claude/project-thread-h4btm9']
     paths: ['program/motorbytte/**', '.github/workflows/motorbytte-test.yml']
 permissions: { contents: read }
 env:

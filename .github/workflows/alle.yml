@@ -3,7 +3,7 @@ name: alle
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-wuuan0']
+    branches: ['claude/project-thread-wuuan0']
     paths: ['.github/workflows/alle.yml']
 permissions:
   contents: read

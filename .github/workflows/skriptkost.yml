@@ -1,7 +1,7 @@
 name: Hva hver del av måleskriptet koster
 on:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-lwhulc']
+    branches: ['claude/project-thread-lwhulc']
     paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', 'program/skjermkort-test.js', 'program/maaleutsett-test.js', 'program/maaleblind-test.js', '.github/workflows/skriptkost.yml']
 permissions:
   contents: read

@@ -1,7 +1,7 @@
 name: Prøv tale til tekst på Windows
 on:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-wuuan0']
+    branches: ['claude/project-thread-wuuan0']
     paths: ['program/src/tale.js', 'program/tale-*test.js', 'side/tale.js', 'side/talekom.js', 'side/skrivefelt.js', 'program/src/aichat.js', 'program/ko-ekte-test.js', '.github/workflows/tale-test.yml']
 jobs:
   # Meldinger inn i en økt som er åpen i Codex, med det ekte programmet og en liksom-modell på samme maskin. Ingen konto.
