@@ -1,11 +1,11 @@
 /* Når siden skal tegnes på nytt av seg selv: aldri når vinduet er borte, og sjelden mens et spill er i gang. Settes inn foran start.js av build.py. */
 // document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt: 0 er borte, 1 er synlig bak noe annet eller på en annen skjerm, 2 er framme.
 const ROSPILL=6e4;let roFramme=true,roGammel=false,roT=0,roSpor=false,roSynlig='1';
-// Borte er lukket til skuffen eller minimert. Stille er borte, eller bak et spill. Da står alt som ellers går i ring, for nettleseren tegner et lukket vindu like ofte som et åpent.
+// Borte er lukket til skuffen eller minimert. Da står alt. Bak et spill står bare det som går i ring. Uten dette tegner nettleseren et lukket vindu like ofte som et åpent.
 // var og function, fordi bevegelse.js spør før denne filen er kjørt.
 var roErBorte=false;function roBorte(){return document.hidden||!!roErBorte}
 const roHer=()=>roFramme&&document.hasFocus();
-function roStille(){const p=roErBorte||!roHer()&&!!playing();if(p!==document.documentElement.hasAttribute('data-stille'))document.documentElement.toggleAttribute('data-stille',p)}
+function roStille(){const e=document.documentElement,v=roErBorte?'borte':!roHer()&&playing()?'spill':'';if(v!==(e.dataset.stille||'')){if(v)e.dataset.stille=v;else delete e.dataset.stille}}
 function roSett(v){const f=roErBorte;roErBorte=v==='0';if(roErBorte&&!f)oqStopp();roStille()}
 // Uten fokus blir skallet spurt hvert femte sekund, også når målingen er av, og når MAYA startet rett i skuffen og aldri har hatt fokus.
 async function roSeEtter(){if(!own||roHer())return;try{const v=await desk.fs.readFile('synlig:','utf8');if(!roHer())roSett(v)}catch{}}

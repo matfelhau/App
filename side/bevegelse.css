@@ -1,6 +1,7 @@
 /* Bevegelse, se bevegelse.js. */
-/* Når MAYA er lukket, minimert eller bak et spill, se rotegn.js. */
-[data-stille] *,[data-stille] ::before,[data-stille] ::after{animation-play-state:paused!important}
+/* Lukket eller minimert står alt. Bak et spill står bare det som går i ring, for MAYA kan synes på en annen skjerm: klokka og det som toner inn, må gå. Se rotegn.js. Ny bevegelse med infinite: legg den til her, borte-test.js sier fra. */
+[data-stille=borte] *,[data-stille=borte] ::before,[data-stille=borte] ::after,
+[data-stille=spill] :is(.aprk .tkpj,.oyn u,.graa,.lvp,.lgt s,.stg .stn i,.snnaa i,.aysp,.ayl,.ayf.paa g,.ayf.paa .e,.ayr .gaar){animation-play-state:paused!important}
 #nav,#skinne,.ss,.fnr{position:relative}
 :is(#nav,#skinne,.ss,.fnr):has(>.glplate){isolation:isolate}
 .glplate{position:absolute;z-index:-1;pointer-events:none;box-sizing:border-box}
