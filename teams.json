@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:25:08Z",
+ "updated": "2026-12-30T17:25:12Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.189.0 is out",
-   "updated": "2026-12-30T17:25:07Z",
+   "status": "working",
+   "doing": "Putting together 0.190.0 with fixes for Spending and League",
+   "updated": "2026-12-30T17:25:12Z",
    "log": [
+    [
+     "idle",
+     "0.189.0 is out",
+     "2026-12-30T17:25:07Z"
+    ],
     [
      "working",
      "Putting together 0.189.0: Library, Events and Game Market",
@@ -53,11 +58,6 @@
      "waiting",
      "Version 0.186.0 is with the test team",
      "2026-12-30T14:51:52Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next changes to be ready",
-     "2026-12-30T14:00:43Z"
     ]
    ]
   },
