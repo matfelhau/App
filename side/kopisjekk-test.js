@@ -1,6 +1,6 @@
 // Etter python3 side/build.py. Bare oppdiktede dager, kjører den pakkede lesekommandoen.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),a=require('node:assert/strict'),historikk=require('../program/ytelse-data');
-const les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),J=JSON.stringify;
+const les=n=>fs.readFileSync(require('node:path').resolve(__dirname,n),'utf8'),J=JSON.stringify;
 const html=les('index.html').replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
 const bundle=JSON.parse(J({files:{'index.html':html,'kopi.js':les('../program/src/kopi.js'),'core.js':les('../program/src/core.js')}}));
 const m={exports:{}},k=bundle.files['core.js'].split("last('kopi.js',{DATA,kontroll:")[1].split(',dev,state')[0];

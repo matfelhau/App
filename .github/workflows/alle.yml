@@ -1,5 +1,5 @@
 name: alle
-# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. To runder ved siden av hverandre viser hvilke prøver som svarer ulikt.
+# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. To runder ved siden av hverandre viser hvilke prøver som svarer ulikt.
 on:
   workflow_dispatch:
   push:
@@ -11,7 +11,7 @@ jobs:
   side:
     strategy: { fail-fast: false, matrix: { runde: [1, 2], del: [1, 2, 3, 4, 5, 6, 7, 8] } }
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0, persist-credentials: false }
