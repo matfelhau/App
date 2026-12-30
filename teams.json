@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T06:02:12Z",
+ "updated": "2026-12-30T06:07:06Z",
  "teams": [
   {
    "id": "development",
@@ -719,10 +719,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Checked that the side menu stays still, ready for 0.176.0",
-   "updated": "2026-12-30T06:00:33Z",
+   "status": "idle",
+   "doing": "Checked voice, cards and Ask Maya together",
+   "updated": "2026-12-30T06:07:05Z",
    "log": [
+    [
+     "waiting",
+     "Checked that the side menu stays still, ready for 0.176.0",
+     "2026-12-30T06:00:33Z"
+    ],
     [
      "idle",
      "Ask Maya now shows its answer once, without blinking",
@@ -767,11 +772,6 @@
      "waiting",
      "Smoother Clips, Screenshots and chat cards are ready for testing",
      "2026-12-30T00:46:31Z"
-    ],
-    [
-     "waiting",
-     "The launcher fix passed on Windows, and Settings is tidier in narrow windows",
-     "2026-12-29T22:52:52Z"
     ]
    ]
   }
