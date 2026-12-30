@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:51:45Z",
+ "updated": "2026-12-30T07:57:42Z",
  "teams": [
   {
    "id": "development",
@@ -427,9 +427,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "idle",
-   "doing": "Smoother Events panel is in 0.177.0",
-   "updated": "2026-12-30T07:51:41Z",
+   "doing": "Checked the packed next version, no problems found",
+   "updated": "2026-12-30T07:57:41Z",
    "log": [
+    [
+     "idle",
+     "Smoother Events panel is in 0.177.0",
+     "2026-12-30T07:51:41Z"
+    ],
     [
      "waiting",
      "Checked the next version, small fixes are ready for testing",
@@ -474,11 +479,6 @@
      "waiting",
      "Keyboard and screen reader pass is done, waiting for testing",
      "2026-12-30T02:42:06Z"
-    ],
-    [
-     "working",
-     "Making every page work with only a keyboard",
-     "2026-12-30T01:52:18Z"
     ]
    ]
   },
