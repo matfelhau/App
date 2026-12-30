@@ -1,14 +1,25 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:51:24Z",
+ "updated": "2026-12-30T11:52:09Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Testing 0.182.0 with safer backups and music fixes",
-   "updated": "2026-12-30T11:36:23Z",
+   "doing": "Putting 0.182.0 through its last tests",
+   "updated": "2026-12-30T11:52:05Z",
+   "version": "0.182.0",
    "log": [
+    [
+     "idle",
+     "0.181.0 is out",
+     "2026-12-30T11:52:05Z"
+    ],
+    [
+     "working",
+     "Testing 0.182.0 with safer backups and music fixes",
+     "2026-12-30T11:36:23Z"
+    ],
     [
      "idle",
      "0.181.0 is out",
@@ -48,16 +59,6 @@
      "waiting",
      "0.179.0 is packed and with Testing",
      "2026-12-30T09:51:23Z"
-    ],
-    [
-     "idle",
-     "0.178.0 is out",
-     "2026-12-30T09:51:23Z"
-    ],
-    [
-     "working",
-     "Testing 0.179.0, which keeps the numbers right after New Year",
-     "2026-12-30T09:24:44Z"
     ]
    ]
   },
@@ -66,7 +67,7 @@
    "name": "Improvement",
    "status": "working",
    "doing": "Moving the tests on GitHub to newer tools",
-   "updated": "2026-12-30T10:51:31Z",
+   "updated": "2026-12-30T11:52:05Z",
    "log": [
     [
      "idle",
@@ -365,9 +366,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Reviewing how MAYA counts time",
-   "updated": "2026-12-30T10:52:08Z",
+   "doing": "Running the last tests of how time is counted",
+   "updated": "2026-12-30T11:52:05Z",
    "log": [
+    [
+     "working",
+     "Reviewing how MAYA counts time",
+     "2026-12-30T10:52:08Z"
+    ],
     [
      "idle",
      "Checked January again in 0.179.0, no new problems",
@@ -412,11 +418,6 @@
      "working",
      "Checking every number in MAYA against the data",
      "2026-12-30T01:52:46Z"
-    ],
-    [
-     "idle",
-     "Cards and Frames count sessions past New Year correctly",
-     "2026-12-30T01:52:18Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -483,10 +484,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Turning off the microphone now stops it right away, comes in 0.180.0",
-   "updated": "2026-12-30T10:51:31Z",
+   "status": "working",
+   "doing": "Reviewing the AI part of the app",
+   "updated": "2026-12-30T11:52:05Z",
    "log": [
+    [
+     "idle",
+     "Turning off the microphone now stops it right away, comes in 0.180.0",
+     "2026-12-30T10:51:31Z"
+    ],
     [
      "idle",
      "Recording waits longer between tries when a download fails",
@@ -531,11 +537,6 @@
      "working",
      "Checking fights from Neverness to Everness on Windows",
      "2026-12-30T01:52:46Z"
-    ],
-    [
-     "waiting",
-     "Fights from Neverness to Everness are ready for 0.172.0",
-     "2026-12-30T01:52:18Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -543,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "idle",
-   "doing": "The last fixes to the new AI page come in 0.180.0",
-   "updated": "2026-12-30T10:51:31Z",
+   "status": "working",
+   "doing": "Checking the safer backups on Windows",
+   "updated": "2026-12-30T11:52:05Z",
    "log": [
+    [
+     "idle",
+     "The last fixes to the new AI page come in 0.180.0",
+     "2026-12-30T10:51:31Z"
+    ],
     [
      "working",
      "Tidying the last loose ends on the new AI page",
@@ -591,11 +597,6 @@
      "waiting",
      "AI session titles and the Torn bank notification are fixed and built, waiting for Test",
      "2026-12-30T04:27:44Z"
-    ],
-    [
-     "working",
-     "Building a message about the Torn bank",
-     "2026-12-30T03:52:24Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -604,9 +605,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Reviewing how MAYA updates itself",
-   "updated": "2026-12-30T11:51:23Z",
+   "doing": "Reviewing the new way MAYA updates itself",
+   "updated": "2026-12-30T11:52:05Z",
    "log": [
+    [
+     "working",
+     "Reviewing how MAYA updates itself",
+     "2026-12-30T11:51:23Z"
+    ],
     [
      "idle",
      "Review of saving and backups is done",
@@ -651,21 +657,21 @@
      "working",
      "Checking fixes from bug reports in 0.173.0",
      "2026-12-30T04:51:25Z"
-    ],
-    [
-     "idle",
-     "Five fixes for Cards and Frames are out and checked",
-     "2026-12-30T01:47:35Z"
     ]
    ]
   },
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Music fixes are with the test team",
-   "updated": "2026-12-30T11:06:46Z",
+   "status": "working",
+   "doing": "Reviewing everything MAYA gets from the internet",
+   "updated": "2026-12-30T11:52:05Z",
    "log": [
+    [
+     "waiting",
+     "Music fixes are with the test team",
+     "2026-12-30T11:06:46Z"
+    ],
     [
      "working",
      "Reviewing the music part of the app",
@@ -710,21 +716,22 @@
      "working",
      "Running every test twice on Windows and measuring 0.171.0",
      "2026-12-30T01:52:18Z"
-    ],
-    [
-     "working",
-     "Measuring the speed of 0.171.0 on Windows",
-     "2026-12-30T00:51:28Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Waiting for a Windows check of a small fix",
-   "updated": "2026-12-30T11:41:30Z",
+   "status": "waiting",
+   "doing": "Less power use when MAYA is closed, with Testing",
+   "updated": "2026-12-30T11:52:05Z",
+   "version": "0.182.0",
    "log": [
+    [
+     "idle",
+     "Waiting for a Windows check of a small fix",
+     "2026-12-30T11:41:30Z"
+    ],
     [
      "working",
      "Looking for what piles up when MAYA runs for days",
@@ -769,11 +776,6 @@
      "waiting",
      "Ready to check the motion in Ask Maya when it is built",
      "2026-12-30T03:57:28Z"
-    ],
-    [
-     "idle",
-     "Checked that the new keyboard help keeps every page still",
-     "2026-12-30T03:34:38Z"
     ]
    ]
   }
