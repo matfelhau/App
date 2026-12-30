@@ -40,10 +40,10 @@ function tlkSteder(){
   const H=SOKSIDER();for(const[n,,,f]of H)if(n!=='New project')inn(n,[...(TLKSIDE[n]||[]),...(n==='Game Market'||/market/i.test(n)?TLKSIDE['Game Market']:[])],()=>tlkSide(n,f));return L;
 }
 function tlkMusikk(){
-  const{S}=sosAlle(),A=new Map,L=[];for(const l of store.lister||[])if(l.s.length)L.push({id:'l'+l.id,slag:'liste',b:'Play the playlist '+l.n,n:[l.n],gjor:()=>tlkSpill(l.s,l.id,l.n,!!MUS?.sh)});
+  const{S}=sosAlle(),A=new Map,L=[];for(const l of store.lister||[])if(l.s.length)L.push({id:'l'+l.id,slag:'liste',ik:lstBilde(l),b:'Play the playlist '+l.n,n:[l.n],gjor:()=>tlkSpill(l.s,l.id,l.n,!!MUS?.sh)});
   for(const r of S){const k=sjNokkel(r.a);if(!A.has(k))A.set(k,{a:r.a,L:[]});const x=A.get(k).L;if(x.length<50)x.push(lstRad(r))}
-  for(const[k,x]of A)L.push({id:'a'+k,slag:'artist',b:'Play '+x.a,n:[x.a],gjor:()=>tlkSpill(x.L,'',x.a)});
-  for(const r of S.slice(0,4000))L.push({id:'t'+r.a+'\n'+r.t,slag:'sang',b:'Play '+r.t,n:[lyRen(r.t)||r.t],med:r.a,gjor:()=>tlkSpill([lstRad(r)],'',r.t)});return L;
+  for(const[k,x]of A)L.push({id:'a'+k,slag:'artist',ik:artBolge(k),b:'Play '+x.a,n:[x.a],gjor:()=>tlkSpill(x.L,'',x.a)});
+  for(const r of S.slice(0,4000))L.push({id:'t'+r.a+'\n'+r.t,slag:'sang',alb:r.al,b:'Play '+r.t,n:[lyRen(r.t)||r.t],med:r.a,gjor:()=>tlkSpill([lstRad(r)],'',r.t)});return L;
 }
 // De to som ligner mest. L er navnene, og Q er det som ble hørt, på begge språk.
 function tlkFinn(L,Q){
@@ -53,17 +53,37 @@ function tlkFinn(L,Q){
 // Svaret er {gjor} når MAYA er sikker, {velg: to valg} når den ikke er det, og null når det ikke var en kommando.
 function tlkTolk(no,en){
   const T=[no,en].map(tlkOrd).filter(Boolean);if(!T.length)return null;const nei=T.some(t=>TLKNEI.test(t)),fast=nei?'':tlkFast(T);
-  const rest=(re)=>T.filter(t=>re.test(t+' ')).map(t=>(t+' ').replace(re,'').trim()),S=rest(TLKSPILL),A=rest(TLKAAPNE).map(t=>t.replace(TLKFYLL,'').trim()).filter(Boolean);let U=[];
+  const rest=(re)=>T.filter(t=>re.test(t+' ')).map(t=>(t+' ').replace(re,'').trim()),S=rest(TLKSPILL),A=rest(TLKAAPNE).map(t=>t.replace(TLKFYLL,'').trim()).filter(Boolean);let U=[],hva=null;
   if(fast)return{gjor:TLKGJOR[fast]};const kl=nei?null:tlkKlippOrd(T);if(kl)return kl;
   if(S.length){const liste=S.map(t=>/^(?:the |min |my )?(?:spillelisten?|spille listen?|playlist|play list|play ?liss|playalist)[ ,]+/.exec(t)?.[0]),art=S.map(t=>/^(?:noe|noen|some|something|litt|sanger|songs|musikk|music)(?: av| by| of| fra| from| med| with)? (?:artisten )?|^(?:artisten|the artist) /.exec(t)?.[0]);
-    const q=S.map((t,i)=>t.slice((liste[i]||art[i]||/^(?:sangen|the song) /.exec(t)?.[0]||'').length)),slag=liste.some(Boolean)?'liste':art.some(Boolean)?'artist':'',alle=tlkMusikk(),L=slag?alle.filter(x=>x.slag===slag):alle;U=tlkFinn(L,q);if(slag==='artist')U=U.map(([v,x])=>[Math.min(1,v+.04),x])}
+    const q=S.map((t,i)=>t.slice((liste[i]||art[i]||/^(?:sangen|the song) /.exec(t)?.[0]||'').length)),slag=liste.some(Boolean)?'liste':art.some(Boolean)?'artist':'',alle=tlkMusikk(),L=slag?alle.filter(x=>x.slag===slag):alle;U=tlkFinn(L,q);hva=[slag,q,L,U];if(slag==='artist')U=U.map(([v,x])=>[Math.min(1,v+.04),x])}
   // Noen ganger skrives alt i ett ord, som «Åpnestats». Da sammenlignes hele setningen også.
   if(!U.length||A.length){const s=tlkSteder(),B=tlkFinn(s,A),H=new Map(B.map(([v,x])=>[x.id,[v,x]]));if(!S.length)for(const[v,x]of tlkFinn(s.map(x=>({...x,n:x.n.flatMap(n=>['apne '+n,'open '+n])})),T.filter(t=>!TLKAAPNE.test(t+' '))))if(v>=.78&&v>(H.get(x.id)?.[0]||0))H.set(x.id,[v,x]);U=[...U,...H.values()].sort((a,b)=>b[0]-a[0])}
   if(nei)return null;const best=U[0]?.[0]||0;
   if(best>=.72){const nær=U.filter(x=>best-x[0]<.06&&x[0]<1||x[0]===best);return nær.length>1?{velg:nær.slice(0,2).map(x=>x[1])}:{gjor:U[0][1].gjor,b0:U[0][1].b}}
   if(best>=.56)return{velg:U.slice(0,2).map(x=>x[1]),svak:true};
   // Bare et navn, uten «spill» eller «åpne»: MAYA spør i stedet for å gjette.
-  if(!S.length&&!A.length){const N=[...tlkFinn(tlkSteder(),T),...tlkFinn(tlkMusikk(),T)].filter(x=>x[0]>=.82).sort((a,b)=>b[0]-a[0]).slice(0,2);if(N.length)return{velg:N.map(x=>x[1]),svak:true}}return null;
+  if(!S.length&&!A.length){const N=[...tlkFinn(tlkSteder(),T),...tlkFinn(tlkMusikk(),T)].filter(x=>x[0]>=.82).sort((a,b)=>b[0]-a[0]).slice(0,2);if(N.length)return{velg:N.map(x=>x[1]),svak:true}}return hva&&tlkHvaSpilles(...hva,[no,en]);
+}
+// Setningen er forstått, men ikke navnet. Da viser MAYA det som ligner, og ellers sier den at det ikke finnes. Ingenting startes og ingen tall vises før du velger.
+const TLKIKKESANG=/\b(?:spill(?:et|ene)?|games?|kl[iy]pp?\w*|clips?|video\w*|film\w*|movies?)\b/;
+// «Spill den neste» og «spill noe rolig» er ikke navn.
+const TLKLOSE=new Set('neste next forrige previous siste last sang sangen sanger song songs låt lat mer more den det it this that denne på pa nytt igjen again om over hoyt hoyere loud louder lavere lavt quieter rolig rolige calm noe noen something some anything annet else hva som helst whatever litt a an the en et musikk music fra from start starten begynnelsen beginning første forste first alle all alt videre av up opp my min mine meg me for to og and god bra good beste best favoritter favorites'.split(' '));
+function tlkHvaSpilles(slag,q,L,U,sagt){
+  if(!q.some(t=>t.length>1)||q.some(t=>TLKIKKESANG.test(t)||t.split(' ').every(o=>TLKLOSE.has(o))||t.split(' ').length>8)||q.some(t=>{const a=askLikt(t,askSpill());return a.sikker||tlkFinn(tlkSteder(),[t])[0]?.[0]>=.82}))return null;
+  // Begynnelsen av et navn er nok: «Lamp» er Lamplighter.
+  const K=slag||'sang',Q=q.map(tlkLyd).filter(b=>b.length>2),S=new Set(U.map(x=>x[1])),V=L.map(x=>{const a=tlkLyd(x.n[0]);return[Math.max(0,...Q.map(b=>a.length>b.length?tlkLik(a.slice(0,b.length),b):0)),x]}).filter(x=>x[0]>=.75).sort((a,b)=>b[0]-a[0]).slice(0,3);for(const x of V)S.add(x[1]);
+  if(S.size)return{velg:[...S].slice(0,3).map(x=>({...x,b:x.n[0]})),h:S.size>1?{sang:'Which song?',artist:'Which artist?',liste:'Which playlist?'}[K]:'',svak:true};
+  const O=sagt.flatMap(t=>String(t||'').replace(/[.!?…]+$/,'').split(/\s+/).map((_,i,A)=>A.slice(i).join(' '))),n=O.find(o=>q.includes(tlkOrd(o)))||q[0];
+  return{velg:[{b:'Search',ik:ic('search'),gjor:()=>{tlkLukk();sqbSok(n)}}],h:`No ${{sang:'song',artist:'artist',liste:'playlist'}[K]} called “${n}”`,svak:true};
+}
+// Det samme for et spørsmål om et spill: «How long did I play genser i». Svaret kommer i søket når du har valgt. Skjulte spill er aldri med.
+function tlkHvilket(T){
+  for(const t of T){const L=t&&askLes(t),S=L&&askSlag(L);if(!S?.navn||/(?:^| )å |^(?:to|en|et) |^\d+$/.test(S.navn+' ')||S.navn.split(' ').length>5||S.navn.split(' ').every(o=>ASKVANLIG.has(o)||ASKALLE.has(o)))continue;
+    const N=S.k==='reset'?askGacha():L.N,med=new Set(N),q=tlkLyd(S.navn),lik=n=>Math.max(...[vis(n),vis(n).split(' ')[0]].map(x=>tlkLik(tlkLyd(x),q))),naar=L.t?askNaar(L.t).replace(/^on \w+ /,'on '):'';
+    const G=[...N.map(n=>[lik(n),n]).filter(x=>x[0]>=.5).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]),...gameSess().map(x=>x.n).reverse().filter(n=>med.has(n)),...N];
+    const V=[...new Set(G)].slice(0,3);/* Navn på spill høres ofte helt galt. Ligner ingen, er de tre siste det beste MAYA kan foreslå. */return V.length?{h:V.length>1?'Which game?':'',svak:true,velg:V.map(n=>({b:vis(n),ik:ico(n),gjor:()=>{tlkLukk();sqbSok(S.uke?`When does the week in ${vis(n)} reset?`:askSpm(S.k,n,naar))}}))}:null}
+  return null;
 }
 /* ---------- Det kommandoene gjør ---------- */
 const tlkTil=(t,o={})=>{const h=tlkHjelp;/* Det som eventuelt lytter, slippes alltid først. */tlkAv();tlkHjelp=h;TLK={...o,t};tlkTegn()},tlkFerdig=(b,o={})=>{tlkTil('ferdig',{b,...o});tlkLukkOm(o.ang?9e3:5e3)},tlkFeil=(b,u='')=>{tlkTil('feil',{b,u});tlkLukkOm(9e3)};
@@ -100,7 +120,8 @@ async function tlkSlett(){
 function tlkUtfor(r,tekst){
   const v=tlkTolk(r.no,r.en),S=typeof mayaSvar==='function'&&(!v||v.svak)?[r.no,r.en].find(t=>{try{return t&&mayaSvar(t.replace(/[.!?…]+$/,''))}catch{return false}}):'';
   if(S){tlkLukk();return sqbSok(S.replace(/[.!?…]+$/,''))}
-  if(!v)return tlkFeil('MAYA doesn’t know that one',`“${tekst}”`);if(v.velg)return tlkTil('uklar',{velg:v.velg,u:`“${tekst}”`});v.gjor();
+  const x=(!v||v.svak)&&tlkHvilket([r.no,r.en].filter(Boolean).map(t=>t.replace(/[.!?…]+$/,'')))||v;
+  if(!x)return tlkFeil('MAYA doesn’t know that one',`“${tekst}”`);if(x.velg)return tlkTil('uklar',{velg:x.velg,h:x.h,u:`“${tekst}”`});x.gjor();
 }
 /* ---------- Mikrofonen ---------- */
 // De vanligste navnene følger med, så «Daily run» og sangene dine blir skrevet riktig. Setningene er uten æ, ø og å, som Windows ikke gir videre.
@@ -142,7 +163,7 @@ function tlkInni(){
   const T=TLK,lk=`<button class="bt ikon" data-do="tlkut" aria-label="Close" title="Close">${ic('x')}</button>`,rad=(i,k,b,u='',x='')=>`<div class="tlkr"><span class="tlki ${k}">${i}</span><div class="tlkt"><b>${esc(b)}</b>${u?`<small class="m">${esc(u)}</small>`:''}</div>${x}</div>`,sp=`<button class="bt ikon" data-do="tlkhjelp" aria-expanded="${tlkHjelp}" aria-label="What you can say" title="What you can say">${ic('help')}</button>`,hj=tlkHjelp?`<div class="tlkh">${TLKLISTE.map(([h,L])=>`<div><h6>${h}</h6>${L.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')}</div>`:'',bol='<span class="tlkb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',under=x=>`<div class="tlku">${x}</div>`;
   if(T.t==='aapner'||T.t==='lytt'||T.t==='tenk')return rad(bol,T.t==='tenk'?'tenk':'',T.o||(T.t==='tenk'?'One moment…':T.t==='aapner'?'Getting ready…':'Listening…'),'',(T.t==='lytt'?sp:'')+lk)+(T.t==='lytt'?hj:'');
   if(T.t==='hort')return rad(bol,'tenk',T.o,'',lk);if(T.t==='spill')return rad(ic('gamepad-2'),'graa','Maya listens when the game is closed','',lk);
-  if(T.t==='feil')return rad(ic('mic'),'graa',T.b,T.u,sp+lk)+hj;if(T.t==='uklar')return rad(ic('mic'),'',T.velg.length>1?'Which one?':'Did you mean this?',T.u,lk)+under(T.velg.map((x,i)=>`<button class="bt" data-do="tlkvelg" data-id="${i}">${esc(x.b)}</button>`).join(''));
+  if(T.t==='feil')return rad(ic('mic'),'graa',T.b,T.u,sp+lk)+hj;if(T.t==='uklar')return rad(ic('mic'),'',T.h||(T.velg.length>1?'Which one?':'Did you mean this?'),T.u,lk)+under(T.velg.map((x,i)=>`<button class="bt" data-do="tlkvelg" data-id="${i}">${x.ik||''}${esc(x.b)}</button>`).join(''));
   if(T.t==='spor')return rad(ic('trash-2'),'',T.b,T.u)+under('<button class="bt red" data-do="tlkslett">Delete</button><button class="bt" data-do="tlkut">Cancel</button>');
   if(T.t==='hent'){const h=taSt?.hv==='kommando'&&taSt.M.kommando?.st==='henter',f=taSt?.hv==='kommando'&&TAF[taSt.feil]||'',mb=taSt?.M.kommando?.mb||0;return rad(ic('mic'),'',h?`Downloading, ${taSt.pst}%`:T.igjen?'Download it again':'Speak to Maya',h?'You can close this. It goes on by itself':f||`Needs a download of ${mb} MB, once. Your voice never leaves this PC`,lk)+(h?`<div class="tlkp"><i style="width:${taSt.pst}%"></i></div>`:under(`<button class="bt bk" data-do="tlkhent">Download</button><button class="bt" data-do="tlkut">Not now</button>`))}
   return rad(T.venter?aySpinn:ic('check'),T.venter?'':'ok',T.b,T.u,(T.ang?`<button class="bt" data-do="tlkangre">${T.angT||'Undo'}</button>`:'')+lk);
@@ -151,7 +172,7 @@ function tlkPlass(){const e=$('tlk');if(!e||e.hidden)return;const l=$('slin');e.
 let tlkVekst=null;
 function tlkTegn(){
   let e=$('tlk');if(!e){if(!TLK)return;e=document.createElement('div');e.id='tlk';e.setAttribute('role','status');e.hidden=true;document.body.append(e)}const b=$('tlkm'),p=TLK?.t==='lytt';if(b){b.setAttribute('aria-pressed',p);b.title=p?'Stop listening (Ctrl + M)':'Speak to Maya (Ctrl + M)'}
-  if(!TLK){if(e.contains(document.activeElement))b?.focus({preventScroll:true});if(!e.hidden&&!glRolig()){e.classList.remove('inn');glUt(e,document.body)}e.hidden=true;e.innerHTML='';msgPlass(true);return}const ny=e.hidden,h0=ny?0:e.offsetHeight,før=document.activeElement?.closest?.('#tlk [data-do]')?.dataset.do;e.innerHTML=tlkInni();e.hidden=false;tlkVekst?.cancel();tlkVekst=null;tlkPlass();msgPlass(true);
+  if(!TLK){if(e.contains(document.activeElement))b?.focus({preventScroll:true});if(!e.hidden&&!glRolig()){e.classList.remove('inn');glUt(e,document.body)}e.hidden=true;e.innerHTML='';msgPlass(true);return}const ny=e.hidden,h0=ny?0:e.offsetHeight,før=document.activeElement?.closest?.('#tlk [data-do]')?.dataset.do;for(const x of TLK.velg||[])if(x.slag==='sang')x.ik??=omsl(x.med,x.alb||x.n[0]);e.innerHTML=tlkInni();e.hidden=false;tlkVekst?.cancel();tlkVekst=null;tlkPlass();msgPlass(true);
   // Pillen vokser og krymper rolig når den får mer eller mindre å si.
   const h1=e.offsetHeight;if(h0&&h0!==h1&&!glRolig())tlkVekst=glSpill(e,[{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:200,easing:GLSTOR});if(ny){e.classList.remove('inn');void e.offsetWidth;e.classList.add('inn')}
   // Valgene kan nås med tastaturet med en gang. Ved sletting står fokus på Cancel, så Enter aldri sletter.
