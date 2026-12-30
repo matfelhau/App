@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T00:51:32Z",
+ "updated": "2026-12-30T01:09:15Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.169.0, which needs no restart",
-   "updated": "2026-12-30T00:47:21Z",
-   "next": "0.171.0 on Windows",
+   "status": "idle",
+   "doing": "Approved 0.169.0",
+   "updated": "2026-12-30T01:09:14Z",
+   "next": "0.171.0, with one restart",
    "version": "0.169.0",
    "log": [
+    [
+     "working",
+     "Testing 0.169.0, which needs no restart",
+     "2026-12-30T00:47:21Z"
+    ],
     [
      "waiting",
      "Waiting for the final build of 0.171.0",
@@ -175,11 +180,6 @@
      "working",
      "Testing 0.168.0, with Clips on its own page, on Windows",
      "2026-12-29T22:38:17Z"
-    ],
-    [
-     "idle",
-     "Approved 0.167.0",
-     "2026-12-29T22:38:14Z"
     ]
    ]
   },
