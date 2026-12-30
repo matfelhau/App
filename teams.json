@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:40:30Z",
+ "updated": "2026-12-30T01:40:33Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.170.0",
-   "updated": "2026-12-30T01:40:29Z",
-   "next": "0.171.0, with one restart",
-   "version": "0.170.0",
+   "status": "working",
+   "doing": "Testing 0.171.0, which needs one restart",
+   "updated": "2026-12-30T01:40:32Z",
+   "next": "0.172.0",
+   "version": "0.171.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.170.0",
+     "2026-12-30T01:40:29Z"
+    ],
     [
      "working",
      "Testing 0.170.0: Cards and Frames over New Year",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.170.0, with the new Game Market, on Windows",
      "2026-12-29T23:32:01Z"
-    ],
-    [
-     "waiting",
-     "New Year fixes and Game Market are tested, waiting for 0.170.0",
-     "2026-12-29T23:24:13Z"
     ]
    ]
   },
