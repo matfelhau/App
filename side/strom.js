@@ -60,9 +60,9 @@ function stBildet(slag,l){
 }
 const stHode=l=>{const u=stOm(l)?stBildet('hode',l):'';return`<i class="sth">${u?`<img src="${u}" alt="">`:ic('radio')}</i>`};
 /* ---------- Når de pleier å sende ---------- */
-// Hvor mange av de siste 14 dagene de var direkte i hver time på døgnet, i din tid.
+// Hvor mange av de siste 14 dagene de var direkte i hver time på døgnet, i din tid. Begynner med den neste hele timen for to uker siden, ellers telles timen som er nå, 15 ganger.
 function stTimer(F,nå=Date.now()){
-  const T=Array.from({length:24},()=>new Set),fra=nå-14*STDOGN;for(const[a,s]of F){const b=Math.min(nå,a+s*1e3);for(let t=Math.max(a,fra);t<b;){const d=new Date(t);T[d.getHours()].add(key(t));d.setMinutes(60,0,0);t=+d}}return T.map(x=>x.size);
+  const T=Array.from({length:24},()=>new Set),D=new Date(nå),fra=+new Date(D.getFullYear(),D.getMonth(),D.getDate()-14,D.getHours()+1);for(const[a,s]of F){const b=Math.min(nå,a+s*1e3);for(let t=Math.max(a,fra);t<b;){const d=new Date(t);T[d.getHours()].add(key(t));d.setMinutes(60,0,0);t=+d}}return T.map(x=>x.size);
 }
 // Det vanlige klokkeslettet, som et snitt rundt døgnet. Uten minst fire sendinger, eller når de sprer seg mer enn to timer, finnes det ikke noe vanlig.
 function stVanlig(F){

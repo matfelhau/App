@@ -20,6 +20,8 @@
 .alsR section:is([data-alsg=endgame-na],[data-alsg=runder]) table{min-width:0}
 .alsR section[data-alsg^=runde-] .sttst{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.alsR section[data-alsg^=runde-] .sttst b{font-size:32px;line-height:40px}.alsR section[data-alsg^=runde-] .sttst :is(small,small *){white-space:normal}
 .stttb:has(.svlag) :is(th,td):last-child{position:sticky;right:0;background:var(--card);padding-left:12px}.stttb:has(.svlag) th:last-child{background:var(--soft)}.stttb tbody tr:hover td:last-child{background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+/* Rundene med åtte kolonner: mindre luft mellom dem når det er smalt, så ingen overskrift havner under Watch */
+@container alsr (max-width:820px){.stttb table:has(td:nth-child(2) .svlag) :is(th,td){padding-right:11px}.stttb table:has(td:nth-child(2) .svlag) :is(th,td):first-child{white-space:nowrap}.stttb table:has(td:nth-child(2) .svlag) :is(th,td):last-child{padding-left:4px}}
 /* Endgame og rundene er kort og ruter, ikke rader */
 .alsR section:is([data-alsg=endgame-na],[data-alsg=runder]) .stttb{margin-inline:0}.alsR section:is([data-alsg=endgame-na],[data-alsg=runder]) :is(th,td):first-child{padding-left:0}.alsR section:is([data-alsg=endgame-na],[data-alsg=runder]) tbody tr:hover td{background:none;box-shadow:none}
 @container alsr (max-width:820px){.stttb table:has(td:nth-child(3) .svlag) :is(th:nth-child(5),th:nth-child(6),td:nth-child(5),td:nth-child(6)){display:none}.stttb table:has(td:nth-child(3) .svlag){min-width:0}}
