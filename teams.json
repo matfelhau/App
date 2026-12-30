@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:41:05Z",
+ "updated": "2026-12-30T07:45:12Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.176.0",
-   "updated": "2026-12-30T07:35:03Z",
-   "version": "0.176.0",
+   "status": "waiting",
+   "doing": "The content of 0.177.0 is approved, waiting for the finished package",
+   "updated": "2026-12-30T07:45:12Z",
+   "next": "Test the update and Windows for 0.177.0",
+   "version": "0.177.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.176.0",
+     "2026-12-30T07:35:03Z"
+    ],
     [
      "working",
      "Testing 0.176.0 on Windows",
@@ -173,11 +179,6 @@
      "idle",
      "Approved 0.173.0",
      "2026-12-30T04:18:51Z"
-    ],
-    [
-     "working",
-     "Checking that time counts right after the update to 0.173.0",
-     "2026-12-30T04:15:40Z"
     ]
    ]
   },
