@@ -103,12 +103,12 @@ async function oqHold(L,v){
 }
 async function oqSlettFlere(){
   $('dlg').close();const V=oqValgte(),bort=[],borte=[];let feil=null;for(const x of V)try{await desk.fs.writeFile('opptakslett:',x.id);bort.push(x.id)}catch(e){/FRAKOBLET/.test(e.message)?borte.push(x):feil=e}
-  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();draw();if(feil)say(`Couldn’t delete ${fl(V.length-bort.length-borte.length,'recording')}: ${grunn(feil)}`);else if(bort.length)say(`${fl(bort.length,'recording')} deleted.`);
+  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();glBort();draw();if(feil)say(`Couldn’t delete ${fl(V.length-bort.length-borte.length,'recording')}: ${grunn(feil)}`);else if(bort.length)say(`${fl(bort.length,'recording')} deleted.`);
   if(borte.length){oqValgt=new Set(borte.map(x=>x.id));draw();bekreft('The disk or folder isn’t there',`MAYA can’t delete ${borte.length===1?'one of the files':`${nf(borte.length)} of the files`} now. You can still remove ${borte.length===1?'it':'them'} from Clips. If the disk comes back, the files are still on it.`,'Remove from Clips','oqglemv')}
 }
 async function oqGlemFlere(){
   $('dlg').close();const V=oqValgte(),bort=[];let feil=null;for(const x of V)try{await desk.fs.writeFile('opptakglem:',x.id);bort.push(x.id)}catch(e){feil=e}
-  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();draw();say(feil?'Couldn’t remove all of them: '+(/TILKOBLET/.test(feil.message)?'the disk is back. Use Delete instead.':grunn(feil)):`${fl(bort.length,'recording')} removed from Clips.`);
+  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();glBort();draw();say(feil?'Couldn’t remove all of them: '+(/TILKOBLET/.test(feil.message)?'the disk is back. Use Delete instead.':grunn(feil)):`${fl(bort.length,'recording')} removed from Clips.`);
 }
 function oqMeny(id){
   const x=oqFinn(id),b=document.querySelector(`.oqme[data-id="${id}"]`);if(!x||!b)return;const r=b.getBoundingClientRect();oqStopp();

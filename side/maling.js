@@ -12,7 +12,7 @@ function maalSpill(m){
   }
   if(m.k==='t'&&m.n)spillForan=true;
   if(m.k==='f')spillVinduer=true;
-  if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=synlige().some(spillApent);
+  if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=bibliotek().some(spillApent); // også spill som er skjult i Library
   if(!spillSjekket&&!playing()&&(!spillForan||!spillVinduer))return;
   spillVakt(spillBak,!spillSjekket);spillSjekket=true
 }
@@ -167,7 +167,7 @@ setInterval(mvTikk,3e4);
 async function run(){
   if(child||starting)return;starting=true;
   try{
-    if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
+    if(await desk.os.platform()!=='win32')throw Error('MAYA only works on Windows for now.');
     if(!loaded){await load();hentAuto();hentDisk();settTast();oqStart()}pauseSkall();if(store.off){maalSpill({});setTimeout(hentStart,2e3)}
     if(!store.off){
       await friSkriv(true);await nsSkriv(true);await moSkriv(true);
@@ -177,7 +177,7 @@ async function run(){
       const end=t=>{if(child!==c)return;child=null;cur=null;dekMaal('e');save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};mvSlutt=()=>{c.kill()?.catch?.(()=>{});end('')};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:trayHva(),click:()=>desk.window.show()}).catch(()=>{});
-  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}
+  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'MAYA needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}
   starting=false;draw();
 }
 function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;dekValg();pauseSkall();maalSpill({});save();draw()}
