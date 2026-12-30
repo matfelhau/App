@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T02:42:07Z",
+ "updated": "2026-12-30T02:51:32Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Old sessions for games that were first counted as programs, with Test. 0.172.0 checked with a year of data",
-   "updated": "2026-12-30T02:35:07Z",
+   "status": "idle",
+   "doing": "The fix for the longest session is approved",
+   "updated": "2026-12-30T02:51:29Z",
    "log": [
+    [
+     "waiting",
+     "Old sessions for games that were first counted as programs, with Test. 0.172.0 checked with a year of data",
+     "2026-12-30T02:35:07Z"
+    ],
     [
      "working",
      "Finding out why Longest shows too little on some games",
@@ -112,11 +117,6 @@
      "waiting",
      "Musikklinjen virker mens du spiller. Venter på ja fra Test",
      "2026-12-29T22:34:18Z"
-    ],
-    [
-     "working",
-     "The music line now works while you play, testing it on Windows",
-     "2026-12-29T22:28:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -125,9 +125,14 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing a fix for the longest session",
-   "updated": "2026-12-30T02:27:18Z",
+   "doing": "Testing MAYA with only a keyboard",
+   "updated": "2026-12-30T02:51:28Z",
    "log": [
+    [
+     "working",
+     "Testing a fix for the longest session",
+     "2026-12-30T02:27:18Z"
+    ],
     [
      "idle",
      "Approved 0.172.0",
@@ -172,22 +177,21 @@
      "working",
      "Testing 0.169.0, which needs no restart",
      "2026-12-30T00:47:21Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the final build of 0.171.0",
-     "2026-12-30T00:36:36Z"
     ]
    ]
   },
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Sketches of Ask Maya, voice commands and timely messages are ready",
-   "updated": "2026-12-30T01:52:18Z",
-   "you": "2026-12-30T01:52:18Z",
+   "status": "working",
+   "doing": "Removing folders that no longer exist from Ideas",
+   "updated": "2026-12-30T02:51:28Z",
    "log": [
+    [
+     "waiting",
+     "Sketches of Ask Maya, voice commands and timely messages are ready",
+     "2026-12-30T01:52:18Z"
+    ],
     [
      "idle",
      "Read all the new text in MAYA and sent a list to the teams",
@@ -232,11 +236,6 @@
      "working",
      "Handing the chosen designs to the teams that build them",
      "2026-12-29T15:33:31Z"
-    ],
-    [
-     "waiting",
-     "Six pages of sketches are ready and wait for answers",
-     "2026-12-29T11:55:47Z"
     ]
    ],
    "asked": "2026-12-29T22:51:35Z"
@@ -363,10 +362,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Checking every number in MAYA against the data",
-   "updated": "2026-12-30T01:52:46Z",
+   "status": "idle",
+   "doing": "Checked about 4,500 numbers, nearly all were right",
+   "updated": "2026-12-30T02:51:28Z",
    "log": [
+    [
+     "working",
+     "Checking every number in MAYA against the data",
+     "2026-12-30T01:52:46Z"
+    ],
     [
      "idle",
      "Cards and Frames count sessions past New Year correctly",
@@ -411,11 +415,6 @@
      "working",
      "Fixing small errors in the new Game Market, with loans and new shares",
      "2026-12-29T16:51:33Z"
-    ],
-    [
-     "working",
-     "Testing the new Game Market page and loans",
-     "2026-12-29T15:51:17Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -482,11 +481,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Checking fights from Neverness to Everness on Windows",
-   "updated": "2026-12-30T01:52:46Z",
-   "next": "Selecting several clips with Ctrl",
+   "status": "idle",
+   "doing": "Selecting several clips and screenshots is approved",
+   "updated": "2026-12-30T02:51:28Z",
    "log": [
+    [
+     "working",
+     "Checking fights from Neverness to Everness on Windows",
+     "2026-12-30T01:52:46Z"
+    ],
     [
      "waiting",
      "Fights from Neverness to Everness are ready for 0.172.0",
@@ -531,11 +534,6 @@
      "working",
      "Testing the Clips page and the page that checks what was read",
      "2026-12-29T16:51:33Z"
-    ],
-    [
-     "working",
-     "Fixing monthly cards on Spending and icons that load late on Characters",
-     "2026-12-29T15:51:17Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -543,10 +541,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "The time measuring has room to grow, passed on Windows, waiting for Test",
-   "updated": "2026-12-30T02:26:36Z",
+   "status": "idle",
+   "doing": "Safer time measuring is approved",
+   "updated": "2026-12-30T02:51:29Z",
    "log": [
+    [
+     "waiting",
+     "The time measuring has room to grow, passed on Windows, waiting for Test",
+     "2026-12-30T02:26:36Z"
+    ],
     [
      "working",
      "Giving the time tracker more room to grow",
@@ -591,11 +594,6 @@
      "waiting",
      "Search in AI chats is approved and comes in 0.166.0",
      "2026-12-29T18:51:24Z"
-    ],
-    [
-     "waiting",
-     "Search in AI chats is with Test",
-     "2026-12-29T17:46:48Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -663,9 +661,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Running every test twice on Windows and measuring 0.171.0",
-   "updated": "2026-12-30T01:52:18Z",
+   "doing": "Fixing the last three unstable tests and measuring 0.171.0",
+   "updated": "2026-12-30T02:51:29Z",
    "log": [
+    [
+     "working",
+     "Running every test twice on Windows and measuring 0.171.0",
+     "2026-12-30T01:52:18Z"
+    ],
     [
      "working",
      "Measuring the speed of 0.171.0 on Windows",
@@ -710,21 +713,21 @@
      "working",
      "Building the Performance page under PC",
      "2026-12-29T15:51:17Z"
-    ],
-    [
-     "waiting",
-     "Music with the sound off is ready, waiting for a test on the PC",
-     "2026-12-29T13:51:13Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Weeks in League and Sessions with the keyboard, ready for testing",
-   "updated": "2026-12-30T02:12:30Z",
+   "status": "idle",
+   "doing": "Weeks in League and Sessions with the keyboard are approved",
+   "updated": "2026-12-30T02:51:29Z",
    "log": [
+    [
+     "waiting",
+     "Weeks in League and Sessions with the keyboard, ready for testing",
+     "2026-12-30T02:12:30Z"
+    ],
     [
      "working",
      "Making the weeks in League and Sessions work with a keyboard",
@@ -769,11 +772,6 @@
      "idle",
      "Message cards, search fields and the News button are out in 0.163.0",
      "2026-12-29T17:52:58Z"
-    ],
-    [
-     "waiting",
-     "New message cards, search fields and News button ready for the next version",
-     "2026-12-29T17:03:14Z"
     ]
    ]
   }
