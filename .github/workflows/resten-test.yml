@@ -16,14 +16,14 @@ jobs:
     strategy: { fail-fast: false, matrix: { del: [vent-bak, vent-start, vent-skjult, vent-heng, vent-feil, vent-opptak, sprang-rett, sprang-via, smaa] } }
     steps:
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - name: Gjør klar
         shell: bash
         run: |
-          cd program && npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright@1.56.1
+          cd program && npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1
           mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
       # Alle kjøres, og én rød gjør delen rød.
       - if: matrix.del == 'smaa'
