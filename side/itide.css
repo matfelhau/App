@@ -1,0 +1,12 @@
+/* Kortene for beskjeder i tide. Samme utseende som #msg, og de står over den når den er framme. */
+#itk{position:fixed;right:var(--msgh,20px);bottom:var(--itkb,20px);z-index:14;display:grid;gap:10px;width:min(400px,calc(100vw - var(--msgh,14px) - 14px))}#itk[hidden]{display:none}
+.itkort{display:flex;align-items:center;gap:13px;min-width:0;padding:12px 8px 12px 12px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);font-size:14px;line-height:19px;box-shadow:0 14px 40px light-dark(#0f172a30,#0009)}
+.itb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--d-hjorne);background:var(--fill);overflow:hidden}.itb>*{width:44px!important;height:44px!important;margin:0;border-radius:0}.itb .vart{display:grid;place-items:center}.itb .vart img{width:100%;height:100%;object-fit:cover}.itb .vik{display:grid;place-items:center}
+.itx{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.itx b{display:block;font-weight:500}.itx small{display:block;margin-top:1px;font-size:13px;line-height:18px;color:var(--mid)}
+.its{flex:none;padding:6px 9px;border-radius:var(--d-hjorne);color:var(--d-valgt);font-weight:500}.its:hover{background:var(--d-peker)}
+.itl{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:var(--d-hjorne);color:var(--mid)}.itl:hover{background:var(--d-peker)}.itl svg{width:16px;height:16px}
+.itsam{display:block;padding:0;overflow:hidden}.ith{display:flex;align-items:center;padding:8px 8px 6px 14px;font-weight:500}.ith>span{flex:1}
+.itr{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:8px 14px;border-top:1px solid var(--line)}button.itr:hover{background:var(--d-peker)}.itr:focus-visible{outline-offset:-2px}.itm{min-height:42px;color:var(--d-valgt);font-weight:500}
+#msg:not([hidden])~#itk>:nth-last-child(n+2){display:none}.itn{margin-top:7px}
+@media(prefers-reduced-motion:no-preference){.itkort{animation:itinn .2s cubic-bezier(.22,.8,.24,1)}@keyframes itinn{from{opacity:0;transform:translateX(14px)}}}
+@media(max-width:480px){#itk{width:calc(100vw - 2*var(--msgh,14px))}}

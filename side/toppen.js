@@ -4,6 +4,9 @@ const toppFast=()=>{const m=$('main'),r=m.scrollHeight-m.clientHeight;m.classLis
 // Beskjedene står nederst til høyre inne i siden: aldri over sangen, sangteksten eller linjen nederst.
 const MSGFRI='.yub .bk,.evlk,.snfl>[data-do=newlink],.gmsb';
 function msgPlass(){
+  msgSted();const m=$('msg'),s=$('itk').style;for(const k of['--msgh','--msgb'])s.setProperty(k,m.style.getPropertyValue(k));s.setProperty('--itkb',parseFloat(m.style.getPropertyValue('--msgb')||20)+(m.hidden?0:m.offsetHeight+10)+'px');
+}
+function msgSted(){
   const r=$('main').getBoundingClientRect(),l=$('slin'),bunn=Math.min(r.bottom,innerHeight-(l.hidden?0:l.offsetHeight)),v=document.querySelector('.sbb')?.offsetHeight||0,s=$('msg').style,y=$('lyrics'),L=y.hidden?null:y.getBoundingClientRect();
   // Er boksen med sangteksten åpen, står beskjeden til venstre for den når det er plass.
   const h=Math.max(14,innerWidth-r.right+18,L&&L.left-r.left>300?innerWidth-L.left+12:0);
@@ -15,4 +18,4 @@ function msgPlass(){
   if(document.querySelector('.kv')){s.setProperty('--msgh','14px');s.setProperty('--msgb','14px');return}
   s.setProperty('--msgh',(ved?Math.max(h,innerWidth-p.left+12):h)+'px');s.setProperty('--msgb',Math.max(14,innerHeight-bunn+18+(v?v+18:0),over,under)+'px');
 }
-const toppSe=new ResizeObserver(()=>{toppFast();msgPlass()});for(const n of['main','view','slin','lyrics'])toppSe.observe($(n));addEventListener('resize',msgPlass);$('main').addEventListener('scroll',()=>{if(!$('msg').hidden&&document.querySelector(MSGFRI))msgPlass()},{passive:true});
+const toppSe=new ResizeObserver(()=>{toppFast();msgPlass()});for(const n of['main','view','slin','lyrics','msg'])toppSe.observe($(n));addEventListener('resize',msgPlass);$('main').addEventListener('scroll',()=>{if(!$('msg').hidden&&document.querySelector(MSGFRI))msgPlass()},{passive:true});
