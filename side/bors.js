@@ -102,19 +102,19 @@ function bsNytt(K,G){
   return hdr('What moves the market','Since midnight')+(L.map(({g,d})=>`<div class="hl">${mkIko(g)}<div><b class="el">${esc(mkVis(g))}</b><span class="m">${tekst(g)}</span></div><b class="${d>0?'opp':'ned'}">${d>0?'+':'−'}${ett(Math.abs(d))}</b></div>`).join('')||empty('Quiet so far today.'));
 }
 /* ---------- Automatic: kjøp når prisen faller ---------- */
-// store.kjopved={spill:{p, n: hvor mye, e: 'c' når det er coins, t: sjekket fram til, av: slått av}} og store.autosist={spill: da det sist ble handlet på pris}.
+// store.kjopved={spill:{p, n: hvor mye, e: 'c' når det er coins, t og h: som i selgved, av: slått av}} og store.autosist={spill: da det sist ble handlet på pris}.
 const kjopved=()=>store.kjopved&&typeof store.kjopved==='object'?store.kjopved:{},autosist=g=>(store.autosist||{})[g]||0;
 function autoFjern(k,g){if(!has(store[k]||{},g))return;delete store[k][g];if(!Object.keys(store[k]).length)delete store[k]}
 function renskAuto(s){
   const tall=Number.isFinite,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),bare=(k,ok,f)=>{if(s[k]===undefined)return;const E=obj(s[k])?Object.entries(s[k]).filter(([,o])=>ok(o)).map(([g,o])=>[g,f(o)]):[];if(E.length)s[k]=Object.fromEntries(E);else delete s[k]};
-  bare('kjopved',o=>obj(o)&&tall(o.p)&&o.n>=1&&tall(o.n)&&tall(o.t),o=>({p:o.p,n:Math.floor(o.n),t:o.t,...(o.e==='c'?{e:'c'}:{}),...(o.av===true?{av:true}:{})}));bare('autosist',tall,t=>t);
+  bare('kjopved',o=>obj(o)&&tall(o.p)&&o.n>=1&&tall(o.n)&&tall(o.t),o=>({p:o.p,n:Math.floor(o.n),t:o.t,...(tall(o.h)?{h:o.h}:{}),...(o.e==='c'?{e:'c'}:{}),...(o.av===true?{av:true}:{})}));bare('autosist',tall,t=>t);
 }
 const autoHandlet=(g,t)=>{store.autosist={...store.autosist,[g]:t}};
 const autoNaar=(t,nå)=>key(t)===key(nå)?`at ${klok(t)}`:`on ${fmt(t,{weekday:'long',day:'numeric',month:'long'})} at ${klok(t)}`;
 // Salget er gjort først. Regelen slår seg av når den har kjøpt.
 function kjopSjekk(K,nå){
   for(const g of Object.keys(kjopved())){
-    const o=store.kjopved[g];if(o.av)continue;/* Et skjult spill har pause. Det prisen gjør imens, tas ikke igjen. */if(!omsettes(g)){o.t=nå;continue}if(!K.has(g)||knBorte(K,g)){autoFjern('kjopved',g);dirty=true;continue}if(o.t>nå){o.t=nå;continue}const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;
+    const o=store.kjopved[g];if(o.av)continue;/* Et skjult spill har pause. Det prisen gjør imens, tas ikke igjen. */if(!omsettes(g)){o.t=nå;continue}if(!K.has(g)||knBorte(K,g)){autoFjern('kjopved',g);dirty=true;continue}if(sgKlokke(o,nå))continue;const fra=Math.max(sgFram(o,nå),autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;
     const x=selgNaar({p:o.p,opp:false,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}o.av=true;const p=kr3(x.p),a=krAndeler(o,p),kost=a*p,U=ubrukt();
     if(!autoHandle(g,a,'k'+nf2(o.p),x.t,p)){autoMangler(g,'k'+nf2(o.p),x.t,kost);autoVarsel('kjop'+x.t+g,g,`Not enough coins for ${mkVis(g)}`,`The price fell to ${nf(p,2)}. ${krMengde(o)} cost ${nf(kost)}, and you have ${nf(U)}`)}
     else{autoHandlet(g,x.t);autoVarsel('kjop'+x.t+g,g,`Bought ${krAnt(a)} of ${mkVis(g)}`,`For ${nf(p,2)} coins each, ${autoNaar(x.t,nå)}`)}save();autoNytt();

@@ -1,6 +1,6 @@
 /* Challenges: den levende prisen i Game Market, salg av seg selv, og punktene på kurven. Settes inn foran start.js av build.py. */
 // Det finnes én ekte pris. Fallet på 7 % er fordelt jevnt over døgnet, så prisen ved midnatt er den samme som før. Tallet på skjermen beveger seg bare mellom to ekte priser.
-// store.selgved={spill: {p: tallet, opp: om prisen skal stige til det, t: sjekket fram til, n: andeler, ellers alle, av: slått av}}
+// store.selgved={spill: {p: tallet, opp: om prisen skal stige til det, t: sjekket fram til, h: hvor langt det var sjekket da klokka ble stilt tilbake, n: andeler, ellers alle, av: slått av}}
 // Døgnet huskes til neste dag spørres det etter, for den samme dagen regnes mange ganger på rad.
 let ddK='',ddA=0,ddB=1;const dagdel=(T,k=key(T))=>{if(k!==ddK){ddK=k;ddA=+from(k);ddB=+from(pluss(k,1))}return Math.max(0,Math.min(1,(T-ddA)/(ddB-ddA)))},tre=x=>x.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3}),kr3=x=>Math.round(x*1000)/1000;
 let pSist={g:'',v:0,t:0};
@@ -36,13 +36,15 @@ function selgNaar(o,g,K,nå=Date.now()){
   return!nyKurs(key(nå))&&forbi(siste)?{t:nå,p:siste}:null;
 }
 let selgSist=0;
+// Er klokka stilt tilbake, sjekkes det videre fra nå. h er hvor langt det alt var sjekket, så de dagene aldri sjekkes en gang til når klokka er riktig igjen.
+const sgKlokke=(o,nå)=>{if(o.t<=nå)return false;o.h=Math.max(o.h||0,o.t);o.t=nå;dirty=true;return true},sgFram=(o,nå)=>{if(o.h<=nå){o.t=Math.max(o.t,o.h);delete o.h}return o.t};
 function selgSjekk(nå=Date.now()){
   bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);knSjekk(nå);
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
-  if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;const K=kurser();
+  if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;if(klBak(nå))return;const K=kurser();
   for(const g of Object.keys(selgved())){
-    const o=store.selgved[g],har=eier(g);if(o.av)continue;if(!omsettes(g)){o.t=nå;continue}if(!K.has(g)||knBorte(K,g)){selgFjern(g);dirty=true;continue}if(!har){o.av=true;dirty=true;continue}if(o.t>nå){o.t=nå;continue}
-    const fra=Math.max(o.t,autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;const x=selgNaar({...o,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}
+    const o=store.selgved[g],har=eier(g);if(o.av)continue;if(!omsettes(g)){o.t=nå;continue}if(!K.has(g)||knBorte(K,g)){selgFjern(g);dirty=true;continue}if(!har){o.av=true;dirty=true;continue}if(sgKlokke(o,nå))continue;
+    const fra=Math.max(sgFram(o,nå),autosist(g)+864e5);if(fra>nå&&autosist(g)<=nå)continue;const x=selgNaar({...o,t:Math.min(nå,fra)},g,K,nå);if(!x){o.t=sgSjekket(nå);continue}
     const a=Math.min(har,o.n||har),p=kr3(x.p);o.av=true;autoHandle(g,-a,(o.opp?'o':'n')+nf2(o.p),x.t,p);autoHandlet(g,x.t);autoVarsel('salg'+x.t+g,g,`Sold ${krAnt(a)} of ${mkVis(g)}`,`For ${nf(p,2)} coins each, ${autoNaar(x.t,nå)}`);save();autoNytt();
   }
   kjopSjekk(K,nå);

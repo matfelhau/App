@@ -13,7 +13,7 @@ const GM={
 const myPaa=k=>typeof store.mynt?.d==='string'&&k>store.mynt.d;
 // Full verdi til en vanlig uke, en fjerdedel til det dobbelte. Den samme regelen gjelder for coins og kurs.
 const myTell=(x,U)=>Math.min(x,U)+GM.EKSTRA*Math.max(0,Math.min(x-U,U));
-const myMin=k=>mins(dgSiden(k),'c:Spill')-add(Object.keys(NETTSPILL).map(n=>catOf(n)==='Spill'?store.days[k]?.a?.[n]||0:0)),myRund=x=>Math.round(x*100)/100;
+const myMin=k=>mins(dgSiden(k),'c:Spill')-add(Object.keys(NETTSPILL).map(n=>catOf(n)==='Spill'?store.days[k]?.a?.[n]||0:0)),myRund=x=>Math.round(x*100)/100,myNed=x=>Math.floor(x*100+1e-4)/100; // myNed når tallet er det du har, så saldoen aldri havner under null
 let myEndret=0; // går opp når en inntekt endres, så summene under regnes på nytt
 /* ---------- Uken ---------- */
 // Medianen av prisene, der spillene veier like mye som du har spilt dem de siste 28 dagene.
