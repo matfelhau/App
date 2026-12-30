@@ -13,18 +13,18 @@ const oktLukket=()=>sisteOkt()?.s===lukketOkt;
 const oktKortet=o=>{const x=visteOkt();return!!x&&x.s===o?.s&&!oktLukket()&&!heleDagen()&&!sgInfo(x.n).ikkeover};
 const plass=p=>p+(p%100>10&&p%100<14?'th':['th','st','nd','rd'][p%10]||'th');
 // Plassen blant øktene i det samme spillet denne måneden. Like lange deler plass.
-function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>Math.round(y.m)>Math.round(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} longest of ${L.length} this month`}
+function oktPlass(x){const d=new Date(x.s),L=gameSess().filter(y=>y.n===x.n&&y.s>=+new Date(d.getFullYear(),d.getMonth(),1)&&y.s<=x.s),p=1+L.filter(y=>visMin(y.m)>visMin(x.m)).length;return L.length<2?'':p===1?'Longest this month':p<=3?`${plass(p)} longest this month`:`${plass(p)} longest of ${L.length} this month`}
 // Det økta førte til: ny ramme på årets kort, eller den lengste økta i spillet når det finnes minst tre fra før.
 function nyttIOkta(x){
   const n=x.n,år=key(x.s).slice(0,4),slutt=+from(+år+1+'-01-01'),iÅr=y=>delAv(y,0,slutt),k0=samling(år).find(y=>y.n===n),k=k0&&{...k0,m:k0.m-add(gameSess().filter(y=>y.n===n&&y.s>x.s&&key(y.s).startsWith(år)).map(iÅr))},før=k?rang(k.m-iÅr(x)):TOM,nå=k?rang(k.m):TOM,E=gameSess().filter(y=>y.n===n&&y.s<x.s),best=Math.max(0,...E.map(y=>y.m));
-  return{k,før,nå,E,best,ramme:nå!==før&&nå!==TOM?nå:null,rekord:E.length>=3&&Math.round(x.m)>Math.round(best)};
+  return{k,før,nå,E,best,ramme:nå!==før&&nå!==TOM?nå:null,rekord:E.length>=3&&visMin(x.m)>visMin(best)};
 }
 function oktRuter(x){
   const R=[],n=x.n,siste=x===gameSess().at(-1),N=nyttIOkta(x),{k,før,nå,E,best}=N;
   if(N.ramme)R.push(['ramme','layers','or','New frame',nå[0],`${esc(n)} has passed ${nå[1]} hours`]);
   if(N.rekord)R.push(['rekord','timer','li','New record',dur(x.m),`The longest was ${dur(best)}`]);
   // De fem siste øktene i spillet, med denne til høyre.
-  if(E.length){const F=[...E.slice(-4),x],M=Math.max(...F.map(y=>y.m)),d=Math.round(x.m)-Math.round(E.at(-1).m);R.unshift(['forrige','history','gr',F.length>2?`Last ${F.length} sessions`:'Last time and now',`<span class="sfm">${F.map(y=>`<i class="${y===x?'na':''}" style="height:${Math.max(3,y.m/M*34)}px" data-tip="${esc(y===x?'This one':fmt(y.s,{weekday:'long',day:'numeric',month:'long'}))}\t${dur(y.m)}"></i>`).join('')}</span>`,d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than last time`:'As long as last time'])}
+  if(E.length){const F=[...E.slice(-4),x],M=Math.max(...F.map(y=>y.m)),d=visMin(x.m)-visMin(E.at(-1).m);R.unshift(['forrige','history','gr',F.length>2?`Last ${F.length} sessions`:'Last time and now',`<span class="sfm">${F.map(y=>`<i class="${y===x?'na':''}" style="height:${Math.max(3,y.m/M*34)}px" data-tip="${esc(y===x?'This one':fmt(y.s,{weekday:'long',day:'numeric',month:'long'}))}\t${dur(y.m)}"></i>`).join('')}</span>`,d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than last time`:'As long as last time'])}
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null;
   if(siste&&l&&lHva(l)==='tid'&&l.lag.length>=3&&l.lag.includes(n)&&x.s>=+from(l.uke)){
     const T=stilling(l,l.uke,'tid'),U=tabell(T.map(t=>({n:t.n,forrige:t.forrige,min:t.n===n?Math.max(0,t.min-x.m):t.min}))),p=T.findIndex(t=>t.n===n),q=U.findIndex(t=>t.n===n),ord=['1st','2nd','3rd'][p]||p+1+'th',a=T[p],o=T[p?p-1:1],d=Math.abs(a.min-o.min);
