@@ -1,15 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-30T20:51:50Z",
+ "updated": "2026-12-30T21:51:15Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "idle",
-   "doing": "0.193.0 is out",
-   "updated": "2026-12-30T20:51:46Z",
-   "version": "0.193.0",
+   "doing": "Task names for Codex helpers are in 0.194.0, collecting more before it goes out",
+   "updated": "2026-12-30T21:51:11Z",
+   "version": "0.194.0",
    "log": [
+    [
+     "idle",
+     "0.193.0 is out",
+     "2026-12-30T20:51:46Z"
+    ],
     [
      "waiting",
      "Waiting for the next finished pieces",
@@ -54,11 +59,6 @@
      "working",
      "Putting together 0.190.0 with fixes for Spending and League",
      "2026-12-30T17:25:12Z"
-    ],
-    [
-     "idle",
-     "0.189.0 is out",
-     "2026-12-30T17:25:07Z"
     ]
    ]
   },
@@ -125,10 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing task names for Codex helpers on Windows",
-   "updated": "2026-12-30T20:51:46Z",
+   "status": "idle",
+   "doing": "Checked the task names for Codex helpers",
+   "updated": "2026-12-30T21:51:12Z",
+   "next": "The new year badge on January 1",
    "log": [
+    [
+     "working",
+     "Testing task names for Codex helpers on Windows",
+     "2026-12-30T20:51:46Z"
+    ],
     [
      "idle",
      "Approved 0.193.0",
@@ -173,11 +179,6 @@
      "working",
      "Running the last Windows tests of 0.190.0",
      "2026-12-30T17:51:30Z"
-    ],
-    [
-     "working",
-     "Testing 0.190.0 on every page and on Windows",
-     "2026-12-30T17:31:18Z"
     ]
    ]
   },
@@ -724,9 +725,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "Codex helpers now show their task name, with the test team",
-   "updated": "2026-12-30T20:51:46Z",
+   "doing": "Codex helpers show their task name, checked by the test team",
+   "updated": "2026-12-30T21:51:12Z",
+   "version": "0.194.0",
    "log": [
+    [
+     "idle",
+     "Codex helpers now show their task name, with the test team",
+     "2026-12-30T20:51:46Z"
+    ],
     [
      "idle",
      "Measured what the latest fixes cost: nothing got slower",
@@ -771,11 +778,6 @@
      "idle",
      "Waiting for a Windows check of a small fix",
      "2026-12-30T11:41:30Z"
-    ],
-    [
-     "working",
-     "Looking for what piles up when MAYA runs for days",
-     "2026-12-30T10:52:08Z"
     ]
    ]
   }
