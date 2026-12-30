@@ -109,4 +109,4 @@ function spillLenke(x){
   const u='spill:'+(x.m||x.n);if(festede().some(l=>erSpill(l)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${visX(x)} is already pinned.`);
   festNy({n:navnEkte(x.m||x.n),u},7);say(`${visX(x)} is pinned to the menu.`,true);
 }
-const startLenke=l=>{const x=medNavn(l.u.slice(6));x.v&&x.s==='ok'?startSpill(x):say(`${l.n} isn’t installed.`)};
+const startLenke=l=>{const x=medNavn(l.u.slice(6));x.v&&x.s==='ok'?startSpill(x):(say(x.v?ikkeSi(x):`${l.n} isn’t installed.`),false)};
