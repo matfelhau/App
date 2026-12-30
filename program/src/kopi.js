@@ -25,9 +25,10 @@ module.exports=d=>{
     if(!await finnes(path.dirname(s)))throw Error('ENOENT: folder');return s};
   const velg=async()=>{let m=await d.velgMappe();if(!m)return'';m=path.resolve(m);if(under(m,DIR))throw Error('EINVAL: own folder');const S=(await steder()).find(x=>x.rot===m);if(S)m=S.sti;else if(path.dirname(m)===m)m=path.join(m,'MAYA backup');husk(m);return JSON.stringify({sti:m,sky:await sky(m)})};
   const mine=async(M,tmp)=>(await P.readdir(M).catch(e=>{if(e.code==='ENOENT'&&!dev)return[];throw e})).filter(x=>new RegExp(`^MAYA \\d{4}-\\d\\d-\\d\\d ${inst()}\\.json${tmp?'\\.tmp':''}$`).test(x)).sort();
-  const slett=async s=>{const M=await mappe(s);for(const n of[...await mine(M),...await mine(M,true)])await P.rm(path.join(M,n),{force:true});return true};
+  // Venter på en kopi som er på vei til samme sted. Ellers la den seg der igjen etter slettingen, med de gamle tallene.
+  const slett=async s=>{const M=await mappe(s);return iKo(M,async()=>{let feil;for(const n of[...await mine(M),...await mine(M,true)])try{await P.rm(path.join(M,n),{force:true})}catch(e){feil||=e}if(feil)throw feil;return true})};
   /* Innholdet. Nøklene til Steam og Torn ligger i egne filer som aldri tas med. Adresser som virker som en nøkkel, tas ut av teksten. */
-  const SMAA=[['prestasjoner.json',DATA],['verdener.json',DATA],['liste.json',path.join(DIR,'opptak')],['aimapper.json',DIR]],HEMMELIG=/https:\/\/[^\s"]*(?:\/api\/webhooks\/|hooks\.slack\.com\/)[^\s"]*/gi,rent=t=>t.replace(HEMMELIG,''),summen=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
+  const SMAA=[['prestasjoner.json',DATA],['verdener.json',DATA],['liste.json',path.join(DIR,'opptak')],['aimapper.json',DIR]],HEMMELIG=/https:\/\/[^\s"\\]*(?:\/api\/webhooks\/|hooks\.slack\.com\/)[^\s"\\]*/gi,rent=t=>t.replace(HEMMELIG,''),summen=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
   const objekt=o=>o!==null&&typeof o==='object'&&!Array.isArray(o),gyldig=D=>objekt(D)&&objekt(D.days);
   const innhold=async M=>{const D=JSON.parse(rent(await P.readFile(path.join(DATA,'data.json'),'utf8')));if(!gyldig(D))throw Error('EINVAL: data');delete D._med;const filer={},skadet=new Set;
     const hel=(n,v)=>n.endsWith('.txt')?typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v):n==='liste.json'?Array.isArray(v):objekt(v);
@@ -79,9 +80,9 @@ module.exports=d=>{
   }
   // To bestillinger for samme sted må ikke rydde hverandres arbeidsfil.
   const kø=new Map;
-  const lag=async linje=>{
-    const M=await mappe(String(linje).split('\n')[0]),forrige=kø.get(M)||Promise.resolve();
-    const jobb=forrige.catch(()=>{}).then(()=>lagHer(M,linje));kø.set(M,jobb);
+  const lag=async linje=>{const M=await mappe(String(linje).split('\n')[0]);return iKo(M,()=>lagHer(M,linje))};
+  const iKo=async(M,f)=>{
+    const jobb=(kø.get(M)||Promise.resolve()).catch(()=>{}).then(f);kø.set(M,jobb);
     try{return await jobb}finally{if(kø.get(M)===jobb)kø.delete(M)}
   };
   const lagHer=async(M,linje)=>{const[,...X]=String(linje).split('\n'),n=new Date,naa=dagen(n),dag=X.length?X.join('\n'):naa;if(!Array.from({length:8},(_,i)=>dagen(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i))).includes(dag))throw Error('EINVAL: day');

@@ -139,7 +139,7 @@ function kopiBryter(paa){
   if(kopiSted().length)return draw();const alle=store.diskforr||[],F=alle.filter(x=>stedHer(x.d)),ute=alle.filter(x=>!F.includes(x));if(!F.length)return visValg(true);
   kopiValg=false;delete store.diskforr;store.diskkopi=F[0].d;store.diskkopiT=F[0].T;if(F.length>1)store.diskmer=F.slice(1);else delete store.diskmer;save();draw();if(ute.length)say(`MAYA can’t find ${ogListe(ute.map(x=>stedNavn(x.d)))}, so no copies go there.`);return diskKopi();
 }
-const STAAR=['npregler','skyteam','aibort','aipro','sakrep','idepanel','ringmaya','ringav','theme','pauser','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','diskmer','diskforr','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbuten','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','brikke','meny','menyrekke','egettall','linjetall','topptall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','lstetter','moslutt','aistille'];
+const STAAR=['npregler','skyteam','aibort','aipro','sakrep','idepanel','ringmaya','ringav','theme','pauser','opptak','tast','tastspill','tekst','away','off','gjem','diskkopi','diskkopiT','diskmer','diskforr','kopidisk','slettdisk','steamnei','steamliste','prnei','butikkerAv','varsel','varsler','vanlige','bild','sbkol','sbuten','sbsett','morkt','morktV','morktTil','farge','ramme','hjorne','storetall','looks','tidsform','tidstor','borte','grp','mestkol','mestbort','oktrute','fold','linje','spillinje','brikke','meny','menyrekke','egettall','linjetall','topptall','faner','musikk','lyrside','bibdeler','bibmeny','nettsted','lyttav','lstetter','moslutt','aistille','aisyn','aivis','oktpc','dagfest','kmnd','kortsort','kosort','graf','oppsett','topp','rad','utf','hide','skjulte','ikkespor','avT','avSagt','spklar','strom','varselav','naaNei','torn','itide','kskjul'];
 const nyereUtg=v=>{const[a,b]=[v,own.version].map(v=>String(v).split('.').map(Number));for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
 // Navnene på det du har laget selv, som er i a og ikke i b.
 const bareI=(a,b)=>{const L=s=>[...(s.links||[]).map(l=>['l'+l.id,vis(l.n)]),...(s.fullfort||[]).map(f=>['f'+f.id,vis(f.n)+' as finished']),...(s.ko||[]).map(n=>['k'+n,n+' in Up next']),...(s.typer||[]).map(t=>['t'+t.n,t.n])],B=new Set(L(b).map(x=>x[0]));return L(a).filter(x=>!B.has(x[0])).map(x=>x[1])};
@@ -184,7 +184,8 @@ async function gaaTilbake(x){
   if(!await save()){say('Nothing was changed. The file is locked or the disk is full.');return false}
   await saving;loaded=false;let ok=true;
   // tilbakeM er minuttene som var målt da du gikk tilbake. Det som er kommet til siden, er det Undo tar bort.
-  const s={...x.d,tilbake:Date.now(),tilbakeNr:tilbakeNr(store)+1,tilbakeM:x.f===FOER&&store.tilbakeT?undefined:tyngde(x.d),tilbakeT:x.f===FOER&&store.tilbakeT?undefined:Date.now()};for(const k of NY?PCEGET:STAAR)if(store[k]===undefined)delete s[k];else s[k]=store[k];
+  // En sletteordre som ventet da kopien ble tatt, gjelder ikke tallene som hentes nå.
+  const s={...x.d,tilbake:Date.now(),tilbakeNr:tilbakeNr(store)+1,tilbakeM:x.f===FOER&&store.tilbakeT?undefined:tyngde(x.d),tilbakeT:x.f===FOER&&store.tilbakeT?undefined:Date.now()};for(const k of['lestVenter',...(NY?PCEGET:STAAR)])if(store[k]===undefined)delete s[k];else s[k]=store[k];
   try{
     const t=JSON.stringify(s),tmp=FILE+'.tmp',f=DIR+foerNy;
     await desk.fs.writeFile(tmp,t,'utf8');
