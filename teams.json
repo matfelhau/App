@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T02:35:08Z",
+ "updated": "2026-12-30T02:42:07Z",
  "teams": [
   {
    "id": "development",
@@ -423,10 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making every page work with only a keyboard",
-   "updated": "2026-12-30T01:52:18Z",
+   "status": "waiting",
+   "doing": "Keyboard and screen reader pass is done, waiting for testing",
+   "updated": "2026-12-30T02:42:06Z",
    "log": [
+    [
+     "working",
+     "Making every page work with only a keyboard",
+     "2026-12-30T01:52:18Z"
+    ],
     [
      "waiting",
      "Events is tidier in narrow windows, waiting for testing",
@@ -471,11 +476,6 @@
      "waiting",
      "Tested the new Home menu, waiting for the new Settings",
      "2026-12-29T17:03:55Z"
-    ],
-    [
-     "waiting",
-     "Wishlist and Events are built and waiting for testing",
-     "2026-12-29T16:38:58Z"
     ]
    ]
   },
