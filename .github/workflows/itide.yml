@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-9cgcj6']
-    paths: ['.github/workflows/itide.yml', 'program/itide-app-test.js', 'program/src/appbilde.js', 'side/itide.js']
+    paths: ['.github/workflows/itide.yml', 'program/itide-app-test.js', 'program/src/appbilde.js', 'side/itide.js', 'side/events.js']
 permissions:
   contents: read
 concurrency: { group: itide, cancel-in-progress: true }
@@ -12,7 +12,7 @@ jobs:
   prov:
     runs-on: windows-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { del: [energi, bilde] } }
+    strategy: { fail-fast: false, matrix: { del: [energi, bilde, events] } }
     defaults: { run: { working-directory: program } }
     steps:
       - uses: actions/checkout@v5
