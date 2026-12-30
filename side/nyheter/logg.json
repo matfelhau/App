@@ -1,5 +1,26 @@
 [
  {
+  "v": "0.169.0",
+  "d": "2026-12-30T00:38Z",
+  "n": [
+   "Game Market has a new page: one big graph, with buying and selling right beside it",
+   "Borrow coins in Game Market, and pay them back when you like",
+   "96 new shares: games, streaming and AI, also in the funds",
+   "Playing past midnight counts in the new month and year on Sessions",
+   "Album opens on the latest year with cards"
+  ],
+  "r": [
+   "Game Market fits half-wide windows, and prices show two decimals",
+   "Buy and Sell stay in place while prices change",
+   "Sessions, Clips and the page for a game open faster",
+   "Wishlist says “Out today” on the day a game comes out, and “Came out” after that",
+   "Artists show their full name",
+   "Events and Streamers are tidier in narrow windows",
+   "Switches in Settings stay beside their name in narrow windows",
+   "Eight small layout fixes on AI, Torn, Performance and Cards"
+  ]
+ },
+ {
   "v": "0.167.0",
   "d": "2026-12-29T18:57Z",
   "n": [
