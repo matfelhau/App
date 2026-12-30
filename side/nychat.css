@@ -5,3 +5,4 @@
 .ncs{margin-top:0;align-self:flex-start;max-width:92%;box-sizing:border-box}.ncs>span{flex:0 1 auto}.ncs>button{margin-left:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* På kortet er linjen like høy og knappen like bred før, mens og etter at en chat åpnes. Ellers bytter teksten linje og kortene under flytter seg. */
 .ayk .ncl:has(>button){min-height:56px}.ayk .ncl>button{min-width:112px;justify-content:flex-end}
+.ayk .ncl>span{box-sizing:border-box;align-content:center}

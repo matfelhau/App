@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.173.0",
+  "d": "2026-12-30T03:45Z",
+  "n": [
+   "Choose several clips or screenshots with Ctrl and a click, or all of them with Ctrl+A"
+  ],
+  "r": [
+   "“You played for” on Overview counts only what you played after midnight",
+   "Ideas no longer lists projects whose folder is gone from your PC",
+   "Longest shows the whole session for games MAYA first measured as a program",
+   "The longest sessions of a month are in the right order",
+   "Time and stats, Music History, Sessions and Streamers count the same way, so the numbers match across pages",
+   "Weeks in League can be read with Tab and the arrow keys",
+   "Action value on Endgame fits in a narrow window"
+  ]
+ },
+ {
   "v": "0.172.0",
   "d": "2026-12-30T01:41Z",
   "n": [
