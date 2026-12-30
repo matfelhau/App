@@ -1,11 +1,13 @@
 /* Siden Performance under PC: hvor hardt PC-en jobber nå, gjennom dagen og i spillene. Tegnet av Team Idé (skisser/nye-sider-1), ja fra Mathias 29.12.2026. Settes inn foran start.js av build.py.
    Tallene kommer fra ytlogg.js (dagen) og logg.js (.l, hvert spill). Temperaturen er ikke med. */
 const YTSPILL=8,YTF=[['Processor','var(--bl)'],['Graphics','var(--li)'],['Memory','var(--gr)']];let ytDag=0,ytAlle=false,ytG=null,ytPek=null,ytNett=null;
-const ytMidnatt=k=>{const D=dayAt(k);return+new Date(D.getFullYear(),D.getMonth(),D.getDate())},ytTall=k=>Object.entries(store.days[key(dayAt(k))]?.yt||{}).filter(([i,v])=>ytOk(v,i)).map(([i,v])=>({i:+i,n:v[0],c:v[1],g:v[2]<0?null:v[2],m:v[4]??v[0]})).sort((a,b)=>a.i-b.i);
+// Sto klokka på PC-en for langt fram en stund, ligger det tall senere i dag. De vises ikke.
+const ytMidnatt=k=>{const D=dayAt(k);return+new Date(D.getFullYear(),D.getMonth(),D.getDate())},ytTall=k=>Object.entries(store.days[key(dayAt(k))]?.yt||{}).filter(([i,v])=>ytOk(v,i)&&(k||+i<=(Date.now()-ytMidnatt(0))/YTBOLK)).map(([i,v])=>({i:+i,n:v[0],c:v[1],g:v[2]<0?null:v[2],m:v[4]??v[0]})).sort((a,b)=>a.i-b.i);
 const ytSnitt=(P,f)=>{const L=P.filter(p=>p[f]!==null),vekt=p=>f==='g'?p.m:p.n,n=add(L.map(vekt));return n?Math.round(add(L.map(p=>p[f]*vekt(p)))/n):null},ytPst=v=>v===null||!Number.isFinite(v)?'–':Math.round(v)+'%';
 // Farten er snittet mellom de to siste lesingene, som kommer hvert andre minutt (pxNettet i pctall.js).
 const ytFart=()=>{if(!ytNett||Math.abs(Date.now()-ytNett[1])>3e5)return'–';const v=ytNett[0];return`${v>=9.95?nf(Math.round(v)):v>=.05?nf(v,1):0} Mb/s`};
-const ytNaaTall=()=>`<div class="yt4">${[['Processor now',ytPst(perf?perf.c:null)],['Graphics now',ytPst(perf?perf.g:null)],['Memory now',perf&&info?.ram?`${Math.round(info.ram*perf.r/100)} of ${info.ram} GB`:ytPst(perf?perf.r:null)],['Network now',ytFart()]].map(([n,v])=>`<div><span>${n}</span><strong>${v}</strong></div>`).join('')}</div>`;
+// Har målingen stoppet, er det siste tallet ikke lenger «now».
+const ytNaaTall=()=>{const P=child||demo?perf:null;return`<div class="yt4">${[['Processor now',ytPst(P?P.c:null)],['Graphics now',ytPst(P?P.g:null)],['Memory now',P&&info?.ram?`${Math.round(info.ram*P.r/100)} of ${info.ram} GB`:ytPst(P?P.r:null)],['Network now',ytFart()]].map(([n,v])=>`<div><span>${n}</span><strong>${v}</strong></div>`).join('')}</div>`};
 // Når spillene var åpne den dagen, som [navn, start, slutt] i bolker. To økter tett etter hverandre er ett stykke.
 function ytSpill(k){
   const m=ytMidnatt(k),slutt=ytMidnatt(k-1),SK=skjulteNavn(),R=[];

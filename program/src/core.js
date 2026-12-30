@@ -85,7 +85,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     kjor('reg.exe',['query',N],k=>{if(k===0)kjor('reg.exe',['add',N,'/v','DisplayIcon','/d',IKONFIL,'/f'])});kjor('ie4uinit.exe',['-show']);
     // Den forrige ikonfilen er ikke i bruk lenger.
     try{for(const f of fs.readdirSync(DIR))if(/^maya-[0-9a-f]{8}\.ico$/.test(f)&&path.join(DIR,f)!==IKONFIL)fs.rmSync(path.join(DIR,f))}catch{}};
-  const killAll=()=>{musSlutt();for(const c of kids.values())c.kill();kids.clear()};
+  const killAll=()=>{tale?.slipp?.();musSlutt();for(const c of kids.values())c.kill();kids.clear()};
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
@@ -93,7 +93,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
   // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
-  const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
+  const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||tale?.opptatt?.()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
   let busy=false;const apply=async(vis,selv)=>{
     if(!next)return byttMotor(vis);
     if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;
@@ -993,7 +993,7 @@ while($true){
   const aiIBruk=async(p,under,samme)=>{const i=m=>typeof m==='string'&&!!m&&path.isAbsolute(m)&&(samme(m,p)||under(m,p)),stat=await aiStatus(true)||[];if(stat.some(x=>x.status&&(i(x.cwd)||i(aiHuskM('c'+String(x.sessionId||'').slice(-12))))))return true;
     const nå=Date.now();for(const k of['c','x'])for(const o of await aiFiler(k)){if(!i(aiHuskM(k+o.hale)))continue;try{if(nå-(await fs.promises.stat(o.f)).mtimeMs<6e5)return true}catch{}if(k==='x'&&await aiLaas(o.id)==='apen')return true}return false};
   const slettmappe=last('slettmappe.js',{finnProgram,mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id),mapper:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),iBruk:aiIBruk,egne:()=>[DATA,path.dirname(process.execPath)],dine:()=>dev?[]:['desktop','documents','downloads','pictures','videos','music'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),papirkurv:f=>dev&&global.__papirkurv?global.__papirkurv(f):shell.trashItem(f)});
-  const tale=last('tale.js',{spiller:()=>spillApent,spillBak:()=>spillBak,fetch:(u,signal,fra)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal,...(fra?{headers:{range:`bytes=${fra}-`}}:{})}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
+  const tale=last('tale.js',{spiller:()=>spillApent,spillBak:()=>spillBak,foran:()=>spillForan(),fetch:(u,signal,fra)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal,...(fra?{headers:{range:`bytes=${fra}-`}}:{})}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
   const bildekilde=last('bildekilde.js',{nettJson,likn,tekst,...(dev&&process.env.ALTMULIG_NETT?{takt:5}:{})});
   const appbilde=last('appbilde.js',{fs,path,likn,nativeImage,nett,nettJson,VAREB});
   const spillfiler=last('spillfiler.js',{fs,path,likn,nativeImage,nett,VAREB,ikonFra:async p=>{const e=ekteSti(p),i=storikon(e)||iFilen(e);return i||(win32?ikon(p):'')},ekte:p=>ekteSti(p),EPIC:dev&&process.env.ALTMULIG_EPIC||path.join(process.env.ProgramData||'C:\\ProgramData','Epic','EpicGamesLauncher','Data','Catalog','catcache.bin')});
@@ -1085,7 +1085,7 @@ while($true){
     win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:440,show:false,icon,title:'MAYA',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:knapper(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
     win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
-    win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find MAYA next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('query-session-end',()=>flush()); // Windows slås av: siden lagrer, og ingenting stoppes hvis du ombestemmer deg
+    win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(tale?.opptatt?.())side('tale','lukket');if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find MAYA next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('query-session-end',()=>flush()); // Windows slås av: siden lagrer, og ingenting stoppes hvis du ombestemmer deg
     win.on('focus',sjekk);
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
     win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);setTimeout(nyttNavn,35e3);
