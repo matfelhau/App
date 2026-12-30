@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:47:36Z",
+ "updated": "2026-12-30T01:52:21Z",
  "teams": [
   {
    "id": "development",
@@ -185,10 +185,16 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Read all the new text in MAYA and sent a list to the teams",
-   "updated": "2026-12-30T00:51:28Z",
+   "status": "waiting",
+   "doing": "Sketches of Ask Maya, voice commands and timely messages are ready",
+   "updated": "2026-12-30T01:52:18Z",
+   "you": "2026-12-30T01:52:18Z",
    "log": [
+    [
+     "idle",
+     "Read all the new text in MAYA and sent a list to the teams",
+     "2026-12-30T00:51:28Z"
+    ],
     [
      "idle",
      "Compared all the new pages with the sketches",
@@ -233,11 +239,6 @@
      "waiting",
      "Six pages of sketches are ready and wait for answers",
      "2026-12-29T11:55:47Z"
-    ],
-    [
-     "working",
-     "Drawing the best ideas from Codex, and Daily run",
-     "2026-12-29T11:51:24Z"
     ]
    ],
    "asked": "2026-12-29T22:51:35Z"
@@ -365,9 +366,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "idle",
-   "doing": "Made a version of the new Game Market that needs no restart",
-   "updated": "2026-12-30T00:51:28Z",
+   "doing": "Cards and Frames count sessions past New Year correctly",
+   "updated": "2026-12-30T01:52:18Z",
    "log": [
+    [
+     "idle",
+     "Made a version of the new Game Market that needs no restart",
+     "2026-12-30T00:51:28Z"
+    ],
     [
      "idle",
      "The last fixes in Game Market are approved",
@@ -412,11 +418,6 @@
      "waiting",
      "Casino is dropped, waiting to hear about loans and the Twitch sign-up",
      "2026-12-29T15:31:02Z"
-    ],
-    [
-     "waiting",
-     "Streamers and more stats are out in 0.153.0. The casino sketch waits for an answer",
-     "2026-12-29T11:51:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +425,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Events is tidier in narrow windows, waiting for testing",
-   "updated": "2026-12-30T00:13:28Z",
+   "status": "working",
+   "doing": "Making every page work with only a keyboard",
+   "updated": "2026-12-30T01:52:18Z",
    "log": [
+    [
+     "waiting",
+     "Events is tidier in narrow windows, waiting for testing",
+     "2026-12-30T00:13:28Z"
+    ],
     [
      "waiting",
      "Wishlist says Out today on release day, waiting for testing",
@@ -472,21 +478,21 @@
      "waiting",
      "Wishlist and Events are built and waiting for testing",
      "2026-12-29T16:38:58Z"
-    ],
-    [
-     "working",
-     "Building the Events timeline",
-     "2026-12-29T16:17:53Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Characters and Clips are tidier in narrow windows",
-   "updated": "2026-12-30T00:51:28Z",
+   "status": "waiting",
+   "doing": "Fights from Neverness to Everness are ready for 0.172.0",
+   "updated": "2026-12-30T01:52:18Z",
    "log": [
+    [
+     "idle",
+     "Characters and Clips are tidier in narrow windows",
+     "2026-12-30T00:51:28Z"
+    ],
     [
      "idle",
      "Deleting screenshots is built and passed on Windows",
@@ -531,11 +537,6 @@
      "waiting",
      "Genshin characters and recording per game are out in 0.156.0",
      "2026-12-29T12:52:34Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the PC to be on to read the next recording",
-     "2026-12-29T12:52:15Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -543,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Restart fix for 0.171.0 passed on Windows, waiting for Test",
-   "updated": "2026-12-30T01:16:37Z",
+   "status": "idle",
+   "doing": "The restart in 0.171.0 waits for games to close, and Testing said yes",
+   "updated": "2026-12-30T01:52:18Z",
    "log": [
+    [
+     "waiting",
+     "Restart fix for 0.171.0 passed on Windows, waiting for Test",
+     "2026-12-30T01:16:37Z"
+    ],
     [
      "working",
      "Testing that MAYA never restarts while a game is open",
@@ -591,11 +597,6 @@
      "working",
      "Running the last tests on the new Cards and Frames pages",
      "2026-12-29T16:51:33Z"
-    ],
-    [
-     "working",
-     "Building the new Cards and Frames pages",
-     "2026-12-29T15:44:51Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -663,9 +664,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Measuring the speed of 0.171.0 on Windows",
-   "updated": "2026-12-30T00:51:28Z",
+   "doing": "Running every test twice on Windows and measuring 0.171.0",
+   "updated": "2026-12-30T01:52:18Z",
    "log": [
+    [
+     "working",
+     "Measuring the speed of 0.171.0 on Windows",
+     "2026-12-30T00:51:28Z"
+    ],
     [
      "idle",
      "Songs can start from MAYA while a game is open, passed on Windows",
@@ -710,11 +716,6 @@
      "waiting",
      "Music with the sound off is ready, waiting for a test on the PC",
      "2026-12-29T13:51:13Z"
-    ],
-    [
-     "waiting",
-     "Waiting for review and a sound test on Windows",
-     "2026-12-29T12:20:17Z"
     ]
    ]
   },
