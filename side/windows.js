@@ -14,7 +14,8 @@ function linje(){
   if(!own||!loaded||!bibKlar)return;const L=synlige().filter(x=>x.s==='ok'&&x.sist).sort(BIBSORT.sist).slice(0,8).map(x=>({id:x.id,n:x.n,p:spillSti(x)})),t=JSON.stringify(L);if(t!==linjeSendt){linjeSendt=t;skall('spilliste',t)}
 }
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
-const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok')startSpill(x);else{desk.window.show();say(bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
+// Går det ikke, må vinduet fram, ellers står beskjeden der ingen ser den. Går spillet alt, blir MAYA der den er.
+const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok'){if(!startSpill(x,x.v,()=>desk.window.show())&&!kjorer(x))desk.window.show()}else{desk.window.show();say(x?.v&&bibKlar?ikkeSi(x):bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
 globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber'){bjStatus(v);gqLes()}else if(n==='tale')taMeldt(v);else if(n==='torn')location.hash='torn';else if(n==='melding')vTrykk(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */

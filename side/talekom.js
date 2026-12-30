@@ -89,7 +89,7 @@ function tlkHvilket(T){
 const tlkTil=(t,o={})=>{const h=tlkHjelp;/* Det som eventuelt lytter, slippes alltid først. */tlkAv();tlkHjelp=h;TLK={...o,t};tlkTegn()},tlkFerdig=(b,o={})=>{tlkTil('ferdig',{b,...o});tlkLukkOm(o.ang?9e3:5e3)},tlkFeil=(b,u='')=>{tlkTil('feil',{b,u});tlkLukkOm(9e3)};
 function tlkLukkOm(ms){clearTimeout(tlkT);const T=TLK;tlkT=setTimeout(()=>{if(TLK!==T)return;$('tlk')?.matches(':hover,:focus-within')||tlkHjelp?tlkLukkOm(3e3):tlkLukk()},ms)}
 function tlkSide(n,f){const før=location.hash||'#oversikt';f();tlkFerdig('Opened '+n,location.hash===før?{}:{ang:()=>location.hash=før,angT:'Go back'})}
-function tlkProgram(l){launch(l);tlkFerdig('Opening '+l.n)}
+function tlkProgram(l){launch(l)?tlkFerdig('Opening '+l.n):tlkLukk()}
 // Sangen som spilte, kommer tilbake med Undo. Var det stille, blir det stille igjen.
 function tlkSpill(S,id,navn,fritt=false){
   if(!lstKan())return tlkFeil('Songs start from the app on your PC');const M=MUS?.t&&MUS.a&&MUS.s==='spiller'?[lyRen(MUS.t),lyRen(MUS.a),lyRen(MUS.al)||'',0]:null;

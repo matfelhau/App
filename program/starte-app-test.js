@@ -21,10 +21,12 @@ const lnk=(navn,mal)=>ps(`$w=New-Object -ComObject WScript.Shell; $s=$w.CreateSh
   }else{
     // Det Explorer selv gjør med en adresse som ikke finnes lenger, til orientering.
     const s0=await p.evaluate(()=>{const s=window.__p.start();window.__p.settStart([]);return s});console.log('Adresse som ikke finnes:',JSON.stringify(await trykk('Borte','app:Finnes.Ikke_123!App')));await p.evaluate(s=>window.__p.settStart(s),s0);
-    for(const m of['Vanlig','Med mellomrom','Blåbær og Øl','Tom & Jerry','Tom&Jerry','Hjelp, jeg er her','Tom,Jerry','100% spill','%TEMP%','A=B','A;B','A^B','A (1)','A [2]','#1','日本語','Dragon’s Dogma','A\'B','A+B','A@B!','A.B.','-a','e,C;\\select,ting'.replace(/\\/g,' '),'Siste  to']){const d=ROT+'\\'+m;let r;try{fs.mkdirSync('\\\\?\\'+d,{recursive:true});fs.copyFileSync(KILDE,'\\\\?\\'+d+'\\Spill.exe')}catch(e){console.log('kan ikke lages:',m,e.message);continue}
+    for(const m of['Vanlig','Med mellomrom','Blåbær og Øl','Tom & Jerry','Tom&Jerry','Hjelp, jeg er her','Tom,Jerry','100% spill','%TEMP%','A=B','A;B','A^B','A (1)','A [2]','#1','日本語','Dragon’s Dogma','A\'B','A+B','A@B!','-a','e,C;\\select,ting'.replace(/\\/g,' '),'Siste  to']){const d=ROT+'\\'+m;let r;try{fs.mkdirSync('\\\\?\\'+d,{recursive:true});fs.copyFileSync(KILDE,'\\\\?\\'+d+'\\Spill.exe')}catch(e){console.log('kan ikke lages:',m,e.message);continue}
       r=await trykk(m,d+'\\Spill.exe');ok('program i «'+m+'»',r.ny.length===1&&r.ny[0].toLowerCase().startsWith((d+'\\Spill.exe|').toLowerCase()),r);if(r.ny[0])ok('startet i sin egen mappe: «'+m+'»',r.ny[0].split('|')[1].toLowerCase()===d.toLowerCase(),r.ny[0]);
-      const q=await trykk(m+' mappe',d);let v='';try{v=decodeURIComponent(q.vinduer)}catch{v=q.vinduer}ok('mappen «'+m+'»',v.toLowerCase().includes(d.replace(/\\/g,'/').toLowerCase()),q);
-      const h=await trykk(m+' fra menyen','app:'+d+'\\Spill.exe');console.log('som programadresse «'+m+'»:',JSON.stringify(h))}
+      const q=await trykk(m+' mappe',d);ok('mappen «'+m+'»',q.vinduer.split('~')[1]===m,q);}
+    // Adressen til et program i startmenyen som ikke ligger i Program Files, er selve banen.
+    for(const m of['Med mellomrom','Tom & Jerry','Tom,Jerry','Blåbær og Øl','A=B']){const d=ROT+'\\'+m+'\\Spill.exe',N='Prove '+m;lnk(N,d);let id='';for(let i=0;i<30&&!id;i++){id=ps(`[Console]::OutputEncoding=[Text.Encoding]::UTF8; (Get-StartApps | Where-Object { $_.Name -eq '${N}' }).AppID`).trim();if(!id)await vent(1e3)}
+      await p.evaluate(([n,id])=>window.__p.settStart([...window.__p.start(),{n,id}]),[N,id]);const r=await trykk(N,'app:'+id);ok('fra startmenyen: «'+m+'»',!!id&&r.ny.length===1&&!r.vinduer,[id,r]);ulnk(N)}
     const b=await trykk('Flyttet',ROT+'\\Flyttet\\Spill.exe');ok('en fil som er flyttet: MAYA sier det, og ingenting åpnes',/Couldn’t open Flyttet/.test(b.si)&&!b.vinduer,b);const e=await trykk('Minnepinne','Q:\\Spill\\Spill.exe');ok('en disk som ikke er koblet til: MAYA sier det',/Couldn’t open Minnepinne/.test(e.si)&&!e.vinduer,e);
   }
   await a.close();

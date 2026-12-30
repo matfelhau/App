@@ -1064,9 +1064,11 @@ while($true){
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
       if(c==='rundll32.exe'&&/^(steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
-      if(c==='explorer.exe'&&/^(shell:AppsFolder\\[^"]+|[a-z]:\\[^"<>|?*]*)$/i.test(u)){const apne=()=>new Promise((ja,nei)=>{const p=spawn('explorer.exe',[u],{detached:true,stdio:'ignore'});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})});
-        // Explorer åpner Documents uten å si fra når filen er borte, så det sjekkes her.
-        return/^[a-z]:/i.test(u)?fs.promises.access(u).catch(e=>{if(e.code==='ENOENT')throw e}).then(apne):apne()}
+      // Et program i Programmer åpnes av Explorer. Adressen står alltid i anførselstegn: et komma eller = uten mellomrom deler den ellers i to, og da åpnes Documents.
+      const forsk=(k,A,o)=>new Promise((ja,nei)=>{const p=spawn(k,A,{detached:true,stdio:'ignore',...o});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})});
+      if(c==='explorer.exe'&&/^shell:AppsFolder\\[^"]+$/i.test(u))return forsk('explorer.exe',[win32?`"${u}"`:u],{windowsVerbatimArguments:true});
+      // Filer og mapper åpnes slik et dobbelttrykk gjør det, så et spill starter i sin egen mappe og ikke i system32. Er filen borte, sier vi det selv.
+      if(c==='explorer.exe'&&/^[a-z]:\\[^"<>|?*]*$/i.test(u))return fs.promises.access(u).catch(e=>{if(e.code==='ENOENT')throw e}).then(()=>win32?shell.openPath(u).then(f=>{if(f)throw Error('OPEN: '+f)}):forsk('explorer.exe',[u]));
       throw Error('EPERM: not allowed');
     },
     kill(id){kids.get(id)?.kill();kids.delete(id)}};
