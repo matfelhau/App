@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-29T23:51:39Z",
+ "updated": "2026-12-30T00:05:33Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.170.0, with the new Game Market, on Windows",
-   "updated": "2026-12-29T23:32:01Z",
-   "version": "0.170.0",
+   "doing": "Testing 0.171.0 on Windows, with songs that start during a game",
+   "updated": "2026-12-30T00:05:32Z",
+   "version": "0.171.0",
    "log": [
+    [
+     "working",
+     "Testing 0.170.0, with the new Game Market, on Windows",
+     "2026-12-29T23:32:01Z"
+    ],
     [
      "waiting",
      "New Year fixes and Game Market are tested, waiting for 0.170.0",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.166.0",
      "2026-12-29T18:24:57Z"
-    ],
-    [
-     "idle",
-     "Approved 0.165.0",
-     "2026-12-29T18:16:20Z"
     ]
    ]
   },
