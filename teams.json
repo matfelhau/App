@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:16:38Z",
+ "updated": "2026-12-30T01:16:50Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Putting everything that needs a restart into 0.171.0",
-   "updated": "2026-12-30T00:51:28Z",
-   "version": "0.171.0",
+   "status": "idle",
+   "doing": "0.169.0 is out",
+   "updated": "2026-12-30T01:16:49Z",
    "log": [
+    [
+     "working",
+     "Putting everything that needs a restart into 0.171.0",
+     "2026-12-30T00:51:28Z"
+    ],
     [
      "working",
      "Testing 0.170.0 and 0.171.0 on Windows",
@@ -54,11 +58,6 @@
      "idle",
      "0.165.0 is out",
      "2026-12-29T18:20:13Z"
-    ],
-    [
-     "working",
-     "Testing 0.165.0 and putting 0.166.0 together",
-     "2026-12-29T17:51:32Z"
     ]
    ]
   },
