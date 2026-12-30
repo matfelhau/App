@@ -4,11 +4,11 @@ const ved={},svar=['0',null,null,'1',null,'0',null],desk={fs:{async readFile(f){
   a.equal(f,'synlig:');const v=svar.shift();if(v===null)throw Error('EBUSY');return v
 }}};
 let tegnet=0;
-const maal=new Function('desk','soft','addEventListener',`
-  const own=true,document={hidden:false,hasFocus:()=>false},medBuf=f=>f(),roligSjekk=()=>{},playing=()=>false,roDag='';
+const maal=new Function('desk','soft','addEventListener','setInterval','setTimeout','oqStopp',`
+  const own=true,document={hidden:false,hasFocus:()=>false,documentElement:{dataset:{}}},medBuf=f=>f(),roligSjekk=()=>{},playing=()=>false,roDag='';
   ${kode}
   return roMaling
-`)(desk,()=>tegnet++,(k,f)=>ved[k]=f);
+`)(desk,()=>tegnet++,(k,f)=>ved[k]=f,()=>0,()=>0,()=>{});
 (async()=>{
   ved.blur();
   for(let i=0;i<3;i++){await maal();a.equal(tegnet,0,'Et skjult vindu skal fortsatt vente')}
