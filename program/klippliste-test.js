@@ -52,7 +52,7 @@ const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');retu
   // #181: Kontroller begge filer først. Ved feil på andre flytting kan vi prøve igjen etter omstart.
   {
     const P=fs.promises,A=x('hoved1',{type:'klipp',k:path.join(MP,'kamera.mp4'),ka:2}),B=x('hoved2'),C=x('hoved3');
-    fs.writeFileSync(A.k,'kamera');fs.writeFileSync(LISTE,JSON.stringify([A,B,C]));
+    fs.writeFileSync(A.k,'kamera');fs.writeFileSync(LISTE,JSON.stringify([A,B,C]));fs.rmSync(path.join(path.dirname(LISTE),'borte.json'),{force:true}); // Filene over har de samme navnene.
     let låst=A.k,nekt='',flyttet=[];
     FS.promises={...P,access:async f=>{if(f===låst)throw Object.assign(Error('EBUSY'),{code:'EBUSY'});return P.access(f)}};
     const åpne=()=>ny(async f=>{if(f===nekt)throw Error('EPERM');fs.rmSync(f);flyttet.push(f)});
@@ -70,7 +70,7 @@ const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');retu
     const side=fs.readFileSync(path.join(__dirname,'../side/klippside.js'),'utf8');
     const velg=new Function('skriv','V',`
       let OQL=V,oqValgt=new Set(V.map(x=>x.id)),oqVent,svar;
-      const desk={fs:{writeFile:skriv}},oqValgte=()=>V,$=()=>({close(){}}),draw=()=>{},glBort=()=>{},say=t=>svar=t,grunn=e=>e.message,fl=n=>n+' recording';
+      const desk={fs:{writeFile:skriv}},oqValgte=()=>V,$=()=>({close(){}}),draw=()=>{},glBort=()=>{},say=t=>svar=t,grunn=e=>e.message,fl=n=>n+' recording',nf=String,oqTom=()=>oqValgt.clear();
       ${side.slice(side.indexOf('async function oqSlettFlere'),side.indexOf('async function oqGlemFlere'))}
       return oqSlettFlere().then(()=>[svar,OQL.map(x=>x.id),[...oqValgt]])
     `);
