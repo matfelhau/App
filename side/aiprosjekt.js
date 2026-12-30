@@ -76,7 +76,7 @@ function aprAndre(S){
   return L.length?`<section class="apro"><button class="aproh" data-do="aprut" aria-expanded="${aprUt}">Other folders<span>${L.length}</span>${ic('chevron-down')}</button><div class="aprf${aprUt?' ut':''}"><ul>${L.join('')}</ul></div></section>`:'';
 }
 // Mapper som er flyttet eller borte, også de små, så ingen timer mangler et sted å høre til. De er ikke på siden, men kan pekes på nytt under de tre prikkene.
-const aprBorte=()=>aprAlle().filter(p=>ideUten(p.w)&&!aiBorte(p.w)&&!aprStatus().has(p.w)),aprProValg=()=>[['folder-x','Moved folders',null,{under:['Choose the folder for',...aprBorte().slice(0,12).map(p=>['folder',aprNavn(p.w),()=>DO.aihusk(aiHjemOkt(p).id)])]}]];
+const aprBorte=()=>aprAlle().filter(p=>ideUten(p.w)&&!aiBorte(p.w)&&!aprStatus().has(p.w)),aprProValg=()=>{const V=aprBorte().map(p=>['folder',aprNavn(p.w),()=>DO.aihusk(aiHjemOkt(p).id)]);return[V.length>12?['folder-x','Moved folders',()=>{const r=$('aprmer')?.getBoundingClientRect();menySok(V,[],r?.x||0,r?.bottom+4||0,'folders')}]:['folder-x','Moved folders',null,{under:['Choose the folder for',...V]}]]};
 // Lagre du har lagt til selv, som ikke hører til en mappe her. Sakene deres har fortsatt sin egen side.
 const aprProAv=r=>{const q=(r||'').toLowerCase();if(q===ATREP&&aprMed())return aprMayaW();const w=(SKR||[]).find(x=>x[1].toLowerCase()===q)?.[0];return w&&aprAlle().some(p=>p.w===aiS(w))?aiS(w):null},aprLagre=()=>skAlle().filter(x=>(skS().egne||[]).includes(x.r)&&aprProAv(x.r)===null);
 function aprSide(){

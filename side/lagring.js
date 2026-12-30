@@ -350,7 +350,7 @@ for(const [test,navn] of [
   [Number.isFinite,'aibort aipause aivekk aisett aislett foer haand klspilt lengde planlengde vgb'],
   [feltNavn,'aisam aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg'],
   [Array.isArray,'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag'],
-  [erObj,'aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall']
+  [erObj,'aipro aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall']
 ])for(const k of navn.split(' '))feltVerdi.set(k,test);
 // Opprinnelig tidssone er ikke lagret. Et døgn på 25 timer må også kunne leses i UTC.
 const feltDato=n=>typeof n==='string'&&/^\d{4}-\d\d-\d\d$/.test(n)&&Number.isFinite(Date.parse(n))&&new Date(n).toISOString().startsWith(n);
