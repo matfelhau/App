@@ -52,7 +52,7 @@ function sipHold(velger,gjor,hjem=null){
 }
 function sipLag(o){
   let hjem=null;const P={o,
-    apne(id){if(id===o.valgt())return;const nytt=!o.valgt();if(nytt)hjem=faRuller().scrollTop;sipFlytt(nytt?'apne':'bytt',P,id,()=>sipHold(o.rad(id),()=>{o.sett(id);draw()}))},
+    apne(id){if(id===o.valgt())return;const nytt=!o.valgt();if(nytt)hjem=faRuller().scrollTop;sipFlytt(nytt?'apne':'bytt',P,id,()=>sipHold(o.rad(id),()=>{o.sett(id);draw()}));if(fmTast)sipFokus()},
     lukk(){const id=o.valgt();if(!id)return;sipFlytt('lukk',P,id,()=>sipHold(o.rad(id),()=>{o.sett('');draw()},hjem));document.querySelector(o.fokus(id))?.focus({preventScroll:true})},
     veksle(id){o.valgt()===id?P.lukk():P.apne(id)},
     bla(d){const R=o.rekke(),n=R.length;if(n<2)return;const id=R[(Math.max(0,R.indexOf(o.valgt()))+ +d+n)%n];sipFlytt('bytt',P,id,()=>{o.sett(id);draw()},+d)},
@@ -61,6 +61,8 @@ function sipLag(o){
       return`<div class="bpv"><div class="bpi">${liste}</div><aside class="bpn" aria-label="${esc(x.navn)}" data-span="${esc(x.id)}"${x.attr?' '+x.attr:''}><button class="bt bptb" data-do="bplukk">${ic('arrow-left')}${x.tilbake}</button><div class="bpb">${x.bilde}</div><div class="bpc"><div class="bph"><h2 class="el" title="${esc(x.navn)}">${x.adr?`<a href="${x.adr}">${esc(x.navn)}</a>`:esc(x.navn)}</h2>${pil(-1,'chevron-left','Previous '+x.hva)}${pil(1,'chevron-right','Next '+x.hva)}<button class="bt ikon" data-do="bplukk" id="bpx" aria-label="Close" title="Close">${ic('x')}</button></div>${x.under?`<p class="m">${x.under}</p>`:''}${x.innhold}</div></aside></div>`}};
   SIPAN.push(P);return P;
 }
+// Er lista borte bak panelet, som på smale skjermer, går fokus til den første knappen i panelet i stedet for noe du ikke ser.
+function sipFokus(){const a=document.activeElement,n=document.querySelector('.bpn');if(n&&!n.contains(a)&&!document.querySelector('.bpi')?.getClientRects().length)[...n.querySelectorAll('button:not(:disabled)')].find(e=>e.getClientRects().length)?.focus({preventScroll:true})}
 const sipNaa=()=>SIPAN.find(P=>P.o.valgt()&&P.o.aapen());
 // Siden flytter seg når panelet åpnes. Det andre trykket i et dobbelttrykk gjelder derfor det du traff først, og kan aldri starte noe annet.
 document.addEventListener('click',e=>{

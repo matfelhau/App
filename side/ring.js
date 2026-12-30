@@ -9,7 +9,7 @@ function halvRing(D,tot,pr,under,F=null){
   let s=0;const G=D.length>1?1.2:0,arc=D.map((d,i)=>{const p=d.m/tot*100,a=s;s+=p;return`<path class="${d.k||''}" ${d.f?`style="--c:${d.f}"`:''} d="M7 50A43 43 0 0 1 93 50" pathLength="100" stroke-dasharray="${Math.max(.6,p-G)} 200" stroke-dashoffset="${-a-(p>G?G/2:0)}" ${d.t?`data-rt="${esc(d.t)}"`:''} data-tip="${esc(d.n)}\n${dur(d.m)}\t${pr[i]}%"/>`}).join('');
   return`<div class="rgw hlv"><svg viewBox="0 0 100 54" aria-hidden="true">${arc}${indre}</svg><div><b>${dur(tot)}</b><span class="m">${under}</span></div></div>`;
 }
-const ringDiff=(m,w)=>{const d=visDiff(m,w),x=Math.abs(d),h=Math.floor(x/60);return`<span class="rdf ${d>0?'up':''}">${d?(d>0?'+':'−')+(h?`${h} h${x%60?` ${x%60} min`:''}`:x+' min'):'Same'}</span>`};
+const ringDiff=(m,w)=>{const d=visDiff(m,w),x=Math.abs(d);return`<span class="rdf ${d>0?'up':''}">${d?(d>0?'+':'−')+dur(x):'Same'}</span>`};
 // Har du trykket på en dag i grafen, viser ringen bare den dagen.
 function ringen(){
   const mk=pvMerket(),dag=mk?mk[1]:pcDagK(),e=dag<0?pB():dag,a=mk?mk[0]:dag<0?e+len()-1:dag,sk=dag<0?skift():0,C=pcSlaa(rank(group(a,e,'','c')).filter(x=>x[1]>0)),tot=add(C.map(x=>x[1])),inne=typeInne&&C.find(x=>pcMedl(typeInne).includes(x[0])),når=mk?pvDager(a,e).replace(/^t/,'T'):dag<0?plab():fmt(dayAt(dag),{weekday:'long',day:'numeric',month:'long'}),lukk=dag<0?'':`<button class="bt ikon" data-do="${mk?'pvmerkbort':'pcdagbort'}" aria-label="Show the whole period" title="Show the whole period">${ic('x')}</button>`;

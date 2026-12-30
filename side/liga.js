@@ -44,9 +44,9 @@ function ukeForUke(l,T){
   }
   const N=[...new Set(H.flatMap(h=>h.L))],R=Math.max(...H.map(h=>h.L.length)),x=i=>i/(n-1)*100,y=p=>p/(R-1)*100,inn=H[0].L,M=new Map(N.map(g=>[g,H.map(h=>minutter(g,h.u,7))])),mest=Math.max(1,...[...M.values()].flat()),b=(g,i)=>.5+M.get(g)[i]/mest*4;
   const band=d=>{const o=d.length>1?d:[[d[0][0]-1,d[0][1],d[0][2]],[d[0][0]+1,d[0][1],d[0][2]]];return curve(o.map(([x,y,t])=>[x,y-t]))+curve([...o].reverse().map(([x,y,t])=>[x,y+t])).replace('M','L')+'Z'};
-  return`<section class="uu">${topp('')}<div class="plass" role="img" aria-label="${esc(T.map((x,i)=>`${i+1}. ${x.n}`).join(', '))}">${Array.from({length:R},(_,i)=>`<div class="gl" style="top:${y(i)}%"><em>${i+1}</em></div>`).join('')}
+  return`<section class="uu">${topp('')}<div class="plass" role="group" aria-label="${esc(T.map((x,i)=>`${i+1}. ${x.n}`).join(', '))}">${Array.from({length:R},(_,i)=>`<div class="gl" style="top:${y(i)}%"><em>${i+1}</em></div>`).join('')}
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${N.map(g=>{const D=[];let d=[];H.forEach((h,i)=>{const p=h.L.indexOf(g);if(p<0){if(d.length)D.push(d);d=[]}else d.push([x(i),y(p),b(g,i)])});if(d.length)D.push(d);return D.map(d=>`<path style="fill:${spillfarge(g)}" d="${band(d)}"/>`).join('')}).join('')}</svg>
-  ${H.map((h,i)=>`<div class="plk" style="left:${x(i)+(i?i<n-1?0:-25/(n-1):25/(n-1))}%;width:${(i&&i<n-1?100:50)/(n-1)}%" data-tip="${esc((h.u===l.uke?'This week':ukeNavn(h.u))+h.L.map(g=>`\n\u0001${g}\t${M.get(g)[i]>=1?dur(M.get(g)[i]):'Not played'}`).join(''))}"></div>`).join('')}${inn.map((g,i)=>`<span class="inn" style="top:${y(i)}%">${ico(g)}</span>`).join('')}${T.map((t,i)=>`<span style="top:${y(i)}%">${ico(t.n)}</span>`).join('')}${H.map((h,i)=>`<s style="left:${x(i)}%">wk ${week(from(h.u))}</s>`).join('')}</div></section>`;
+  ${H.map((h,i)=>`<div class="plk" id="plk${i}" role="img" tabindex="${i<n-1?-1:0}" style="left:${x(i)+(i?i<n-1?0:-25/(n-1):25/(n-1))}%;width:${(i&&i<n-1?100:50)/(n-1)}%" data-tip="${esc((h.u===l.uke?'This week':ukeNavn(h.u))+h.L.map(g=>`\n\u0001${g}\t${M.get(g)[i]>=1?dur(M.get(g)[i]):'Not played'}`).join(''))}"></div>`).join('')}${inn.map((g,i)=>`<span class="inn" style="top:${y(i)}%">${ico(g)}</span>`).join('')}${T.map((t,i)=>`<span style="top:${y(i)}%">${ico(t.n)}</span>`).join('')}${H.map((h,i)=>`<s style="left:${x(i)}%">wk ${week(from(h.u))}</s>`).join('')}</div></section>`;
 }
 // Uka som vises i tabellen. Tom er uka som spilles nå.
 let lgUke='',lgApen=false;
@@ -78,3 +78,8 @@ const LIGDO={...LGBDO,lgvis:k=>{lgVis=k;draw()},lgokt:g=>{const e=[...document.q
 document.addEventListener('click',e=>{if(lgApen&&e.target.isConnected&&!e.target.closest('.lgw')){lgApen=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lgApen){e.stopImmediatePropagation();lgApen=false;draw();$('lgb')?.focus()}});
 addEventListener('hashchange',()=>{lgApen=false;lgDag=0});
+// Ukene i Places er ett stopp med Tab. Pilene går fra uke til uke, og boksen følger med, som når du peker.
+document.addEventListener('keydown',e=>{
+  const p=e.target.closest?.('.plk');if(!p||e.ctrlKey||e.altKey||e.metaKey)return;const A=[...p.parentElement.querySelectorAll('.plk')],i=A.indexOf(p),n=A[{ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:A.length-1}[e.key]];
+  if(e.key.startsWith('Arrow')&&/Left|Right/.test(e.key)||n)e.preventDefault();if(!n)return;for(const q of A)q.tabIndex=q===n?0:-1;n.focus({preventScroll:true});
+});

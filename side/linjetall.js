@@ -7,7 +7,7 @@ let ltMinne=new Map,ltTok=0;
 // Navnet, tallet, ikonet og siden det åpner. null når det ikke finnes noe å vise.
 function ltLes(id){
   const d=ltDel(id);
-  if(d){if(!etFinnes(d.hva))return null;const alt=d.naar==='alt',m=alt?span(Math.max(0,age()),1,d.hva)*(age()>0)+iDag(d.hva):Math.floor(etSum(Math.min(etSpenn(d.naar).a,Math.max(0,age())),0,d.hva)+1e-6),n=d.hva==='c:Spill'?'Played':d.hva===''?'On the PC':etNavn(d.hva);
+  if(d){if(!etFinnes(d.hva))return null;const alt=d.naar==='alt',m=alt?span(Math.max(0,age()),1,d.hva)*(age()>0)+iDagSum(d.hva):Math.floor(etSum(Math.min(etSpenn(d.naar).a,Math.max(0,age())),0,d.hva)+1e-6),n=d.hva==='c:Spill'?'Played':d.hva===''?'On the PC':etNavn(d.hva);
     return{n:`${n} ${alt?'in total':d.naar==='d7'?'in 7 days':etTid(d.naar)}`,v:alt?yTimer(m):dur(m),i:d.hva[0]==='a'?ico(d.hva.slice(2)):ic(d.hva===''?'monitor':TIKON[d.hva.slice(2)]||'layout-grid'),til:d.hva[0]==='a'&&svSpill(d.hva.slice(2))?sideAdr(d.hva.slice(2)):d.hva==='c:Spill'?'#oversikt':d.hva==='c:AI'?'#ai':'#pc-tid'}}
   if(id==='rekke')return{n:'Days in a row',v:nf(streak()[0]),i:ic('flame'),til:'#oversikt'};
   if(id==='lengst'){const s=otStd(6);return{n:'Longest today',v:s.v,i:ic('timer'),til:'#okter'}}

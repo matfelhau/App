@@ -1,8 +1,8 @@
 /* Når Codex ber om en ny chat: linjen på kortet og i samtalen, og bryteren i Settings. Tegnet av Team Idé, valgt av Mathias 29.12. (versjon A). Settes inn foran start.js av build.py.
    Kontrollen og åpningen ligger i program/src/aichat.js. Siden sender bare id-en til samtalen som ba, aldri saken eller mappen. */
-let ncO=new Map,ncPaa=null;const ncGaar=new Set;
+let ncO=new Map,ncPaa=null;const ncGaar=new Set,ncHoy=new Map; // ncHoy: høyden på teksten da du trykket, så kortet ikke krymper når svaret er kortere
 // Utfallene som vises: [tekst, knapp, hva den gjør, ikon]. Resten (barn, brukt, format, mappe) vises ikke.
-const NCU={apnet:['Opened a new chat for #','See it','se','circle-check'],spill:['Not opened while you play','Open now','apne','gamepad-2'],kvote:['Not opened, little Codex left','Open anyway','apne','gauge'],kvote_ukjent:['Not opened, couldn’t check the Codex limit','Try again','apne','gauge'],kvote_tom:['Not opened, no Codex left','','','gauge'],
+const NCU={apnet:['Opened a new chat for #','See it','se','circle-check'],spill:['Not opened while you play','Open now','apne','gamepad-2'],kvote:['Not opened, your Codex limit is almost used','Open anyway','apne','gauge'],kvote_ukjent:['Not opened, couldn’t check the Codex limit','Try again','apne','gauge'],kvote_tom:['Not opened, your Codex limit is used up','','','gauge'],
  opptatt:['Not opened, two are already running','Open anyway','apne','hourglass'],dogn:['Not opened, six opened in a day','Open anyway','apne','clock'],tilgang:['Not opened, this chat has full access','','','lock'],tilgang_ukjent:['Not opened, couldn’t check its access','','','lock'],
  sak:['Not opened, # isn’t ready for Codex','See the issue','sak','git-branch'],feil:['Couldn’t open a new chat','Try again','apne','circle-x'],stopp:['Couldn’t open a new chat','Try again','apne','circle-x'],av:['Asked for a new chat for #','Open','apne','plus']};
 const NCID=/^x[0-9a-f]{12}$/;
@@ -17,7 +17,7 @@ function ncLinje(id,x,k){
   const[t,kn,gjor,i]=NCU[x.st],gaar=ncGaar.has(id),vis=gjor==='se'?NCID.test(x.id||''):gjor==='sak'||gjor==='apne'&&(x.kan||gaar),spill=gjor==='apne'&&ncSpill(),D={se:['acapne',x.id],sak:['acsak','matfelhau/app#'+x.nr],apne:['ncapne',id]}[gjor];
   return`<div class="ncl nc-${x.st}${k}">${ic(i)}<span>${t.replace('#','#'+x.nr)}</span>${kn&&vis?`<button data-do="${D[0]}" data-id="${esc(D[1])}"${gaar||spill?' disabled':''}${spill&&!gaar?' title="Close the game first"':''}>${gaar?`${aySpinn}Opening`:kn}</button>`:''}</div>`;
 }
-const ncKort=r=>{const x=ncHer(r.id,r);return x&&x.st!=='av'?ncLinje(r.id,x,''):''};
+const ncKort=r=>{const x=ncHer(r.id,r),h=ncHoy.get(r.id);return x&&x.st!=='av'?ncLinje(r.id,x,'').replace('<span>',h?`<span style="min-height:${h}px">`:'<span>'):''};
 // I samtalen står linjen rett under svaret som ba om det, i stedet for den tekniske linjen.
 function ncBobler(S){
   const x=ncHer(acId);if(!x)return acBobler(S);
@@ -31,9 +31,9 @@ const ncTit=r=>{if(r.id[0]!=='x')return'';const m=ncMor(r.id);if(m?.[1].tittel)r
 // Et spill bak et annet vindu teller også.
 const ncSpill=()=>!!playing()||synlige().some(spillApent),ncTegn=()=>{acTegn();if(page==='ai')soft()};
 async function ncApne(id){
-  const x=ncO.get(id);if(!x||ncGaar.has(id)||ncSpill())return;ncGaar.add(id);ncTegn();let s='feil';try{s=await desk.fs.writeFile('ainyapne:',id)}catch{}
+  const x=ncO.get(id);if(!x||ncGaar.has(id)||ncSpill())return;{const e=[...document.querySelectorAll('.ayk .ncl [data-do=ncapne]')].find(b=>b.dataset.id===id)?.closest('.ncl').querySelector('span');if(e)ncHoy.set(id,e.offsetHeight)}const videre=fmNeste(),sted=document.activeElement?.closest('#aich')?'#aich .ncl button':`.ayk[data-ay="${id}"] .ncl button`;ncGaar.add(id);ncTegn();let s='feil';try{s=await desk.fs.writeFile('ainyapne:',id)}catch{}
   // Et svar som ble hentet før trykket, skal ikke legge seg over det nye.
-  acSporK=++acKall;acHenter=false;acSist=0;await acHent();ncGaar.delete(id);ncTegn();
+  acSporK=++acKall;acHenter=false;acSist=0;await acHent();ncGaar.delete(id);ncTegn();videre(document.querySelector(sted));
   if(s==='brukt')say(`#${x.nr} already has a chat.`);else if(s==='spill')say('MAYA doesn’t open anything while a game is open.');else if(!has(NCU,s)&&s!=='opptatt')say('This can’t be opened from here any more.');
 }
 /* ---------- Settings ---------- */

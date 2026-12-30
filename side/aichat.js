@@ -38,7 +38,7 @@ function acEtterSvar(){
   else if(!s&&acD.kan!=='sender'){if(acD.S.some(x=>x[0]==='m'&&acLik(x[1],t)))ut();else tilb('MAYA can’t tell if this got through. Look in the session before you send it again.')}
 }
 const acLik=(a,b)=>{const r=x=>x.replace(/\s+/g,' ').trim().slice(0,7900);return r(a)===r(b)};
-const ACNEI={full:'Ten messages are waiting already. Take one back, or wait for the answer.',opptatt:'It is still working on your last message.',jobber:'It started working again, so nothing was sent.',vindu:'It was opened somewhere else just now, so nothing was sent.',skriv:'It is free again, so you can send it straight to the session.',spill:'MAYA doesn’t send anything while a game is in front.',ukjent:'MAYA can’t tell if the session is open somewhere else. Update Claude Code, and try again.',uten:'Claude Code was not found on this PC.',flyttet:'The folder of this session has been moved.',borte:'The log of this session is gone.',annet:'This session belongs to another app. Write there instead.'};
+const ACNEI={full:'Ten messages are waiting already. Take one back, or wait for the answer.',opptatt:'It is still working on your last message.',jobber:'It started working again, so nothing was sent.',vindu:'It was opened somewhere else just now, so nothing was sent.',skriv:'It is free again, so you can send it straight to the session.',spill:'MAYA doesn’t send anything while a game is in front.',ukjent:'MAYA can’t tell if the session is open somewhere else. Update Claude Code, and try again.',uten:'Claude Code wasn’t found on this PC.',flyttet:'The folder of this session has been moved.',borte:'The log of this session is gone.',annet:'This session belongs to another app. Write there instead.'};
 async function acSendt(trass){
   const id=acId,t=(acUtk.get(id)||'').trim();if(!id||!t||acSend||!acD)return;const F=acFot(null,acSpor(id).length?'vent':acG.has(id)?'jobb':aiKolId(id));if(F.av||document.querySelector('#aich .tak[aria-pressed=true]'))return;if(F.spor&&trass!==true)return acSporr();sfLukk(trass===true);acSend=true;acFeil='';if(acFunn)csSiste();acTegn();let s='feil';
   try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:t,...(F.kopi?{kopi:true}:{}),...(F.kopi&&trass===true?{trass:true}:{})}))}catch{}acSend=false;if(s==='sender'||s.startsWith('kopi:'))localStorage.setItem('maya-acsendt',1);
@@ -48,12 +48,12 @@ async function acSendt(trass){
   if(kopi){const n=s.slice(5);acSvarK.set(n,acKall);nyW.set(n,aiW2(id));acHusk.set(n,(acHusk.get(id)||[]).slice());acFor.set(n,t);acG.add(n);acTom(id,t);if(acId===id)acApne(n);return}
   // Tilstanden har skiftet siden knappen ble tegnet. Da er ingenting sendt, og knappen sier med en gang hva den gjør nå.
   if(id===acId&&acD&&['vindu','annet','jobber','skriv','bak','felles'].includes(s)){if(s==='jobber'&&F.kopi){acD.iGang=true;acTegn();return acSporr()}acD.kan=s}
-  if(s==='koe'){acTom(id,t);if(id===acId&&acD)acD.koe=[...(acD.koe||[]),{nr:0,tekst:t,st:'venter'}]}else if(s==='sender'){acFor.set(id,t);acTom(id,t);if(id===acId&&acD){acD.kan='sender';acD.send=null}acG.add(id)}else if(id===acId)acFeil=s==='uten'&&id[0]==='x'?'Codex was not found on this PC.':ACNEI[{bak:'skriv',felles:'skriv',annet:'vindu'}[s]||s]||'It didn’t get through. Try again in a moment.';acTegn();setTimeout(acHent,300);
+  if(s==='koe'){acTom(id,t);if(id===acId&&acD)acD.koe=[...(acD.koe||[]),{nr:0,tekst:t,st:'venter'}]}else if(s==='sender'){acFor.set(id,t);acTom(id,t);if(id===acId&&acD){acD.kan='sender';acD.send=null}acG.add(id)}else if(id===acId)acFeil=s==='uten'&&id[0]==='x'?'Codex wasn’t found on this PC.':ACNEI[{bak:'skriv',felles:'skriv',annet:'vindu'}[s]||s]||'It didn’t get through. Try again in a moment.';acTegn();setTimeout(acHent,300);
 }
 async function acSvar(v,ja){
   // Et svar gjelder bare en knapp som har stått stille på samme sted en stund. Dobbeltklikk, og et trykk rett etter forrige svar, kunne ellers ha svart på et spørsmål du ikke har sett.
-  const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;acSvarT=nå;let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja}))}catch{}
-  if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the session.');else if(s!=='ok')say('The answer didn’t get through. Answer in the session itself.');if(page==='ai')draw();acTegn();acHent();
+  const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;acSvarT=nå;const videre=document.activeElement?.closest('#aich')&&fmNeste();let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja}))}catch{}
+  if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the session.');else if(s!=='ok')say('The answer didn’t get through. Answer in the session itself.');if(page==='ai')draw();acTegn();videre&&videre($('acf'));acHent();
 }
 // Husker når hver svarknapp kom på skjermen. Flytter den seg, eller viser den et nytt spørsmål, begynner tiden på nytt.
 function acMerk(){const nå=Date.now(),L=[...document.querySelectorAll('[data-do=acja],[data-do=acnei]')],med=new Set;for(const b of L){const r=b.getBoundingClientRect(),k=(b.closest('#aich')?'p':'k')+b.dataset.do+b.dataset.id,f=acPlassT.get(k),t=f&&Math.abs(f.x-r.x)<6&&Math.abs(f.y-r.y)<6?f.t:nå;acPlassT.set(k,{x:r.x,y:r.y,t});acSett.set(b,t);med.add(k)}for(const k of acPlassT.keys())if(!med.has(k))acPlassT.delete(k)}
@@ -91,7 +91,7 @@ function acFot(r,k){
   if(K==='vindu'||K==='annet'||K==='jobber'){if(k==='vent'&&K!=='jobber')return venter;
     if(K==='jobber'||acD.iGang||k==='jobb'&&(r?.stille??0)<10)return{...S,t:'Send to a copy',i:'copy',lik:true,kopi:true,spor:true,v:jobber};
     return{...S,t:'Send to a copy',i:'copy',kopi:true,v:K==='annet'?sfV(ic('logo-claude'),'In the Claude app',{kort:'In the app'}):x?sfV(ic('logo-codex'),'Already open in Codex',{kort:'In Codex'}):sfV(ic('logo-claude'),'Open in its window',{kort:'In a window'})}}
-  return{...S,grunn:(K==='uten'&&x?'Codex was not found on this PC.':ACNEI[K])||'MAYA couldn’t read this session. Try again in a moment.',av:true,v:K==='borte'?sfV('','',{k:`<button class="sfu" data-do="ainy" data-id="${acId}">New session here</button>`}):null};
+  return{...S,grunn:(K==='uten'&&x?'Codex wasn’t found on this PC.':ACNEI[K])||'MAYA couldn’t read this session. Try again in a moment.',av:true,v:K==='borte'?sfV('','',{k:`<button class="sfu" data-do="ainy" data-id="${acId}">New session here</button>`}):null};
 }
 const acUt=(r)=>acId[0]==='x'?acD?.kan==='uten'||acD?.kan==='borte'?'':`<button class="bt" data-do="accodex">${ic('arrow-up-right')}Open in Codex</button>`:acD?.kan==='vindu'?`<button class="bt" data-do="aivindu" data-id="${acId}">Go to the window</button>`:acD?.kan==='annet'?`<button class="bt" data-do="aisky" data-id="app">${ic('arrow-up-right')}Open the Claude app</button>`:'';
 // En økt uten navn har begynnelsen av den første meldingen som tittel. Står den meldingen rett under, vises ikke tittelen også.
@@ -99,11 +99,11 @@ const acTitBoble=(r,S,venter)=>{const n=t=>String(t||'').replace(/\s+/g,' ').tri
 // Meldingene som ikke er lest ennå, står nederst i samtalen og bare der. Steer finnes når MAYA selv kjører økta. Er den åpen i Codex-appen, er det bare den som kan styre.
 const acBoble=(t,em,k='')=>`<div class="acb ac-m acko"><small>You</small>${acTekst(t)}<em>${em}${k}</em></div>`,acVent=()=>`Queued until ${aiProg(acId)} is done`;
 const acKoen=()=>(acD?.koe||[]).filter(x=>x.st!=='tilbake'&&!(x.st==='styres'&&acD.S.slice(-6).some(m=>m[0]==='m'&&acLik(m[1],x.tekst)))).map(x=>x.st==='styres'?acBoble(x.tekst,`${aiProg(acId)} reads it at its next step`):x.st!=='venter'?acBoble(x.tekst,'Sending…'):acBoble(x.tekst,acVent(),x.nr?`${x.styr?`<button class="bt liten" data-do="acstyr" data-id="${x.nr}">${ic('corner-down-right')}Steer</button>`:''}<button class="bt liten" data-do="acangre" data-id="${x.nr}">Cancel</button>`:'')).join('');
-async function acKoGjor(nr,gjor){const id=acId,x=acD?.koe?.find(x=>x.nr===+nr);if(!x)return;let s='feil';try{s=await desk.fs.writeFile('aikoe:',JSON.stringify({id,nr:+nr,gjor}))}catch{}
-  if(gjor==='angre'&&s==='ok'){acTilbake(id,x.tekst);if(id===acId&&acD)acD.koe=acD.koe.filter(y=>y.nr!==x.nr)}else if(gjor==='styr'&&s==='ok')x.st='styres';else say(s==='borte'?'It was already sent.':s==='spill'?ACNEI.spill:gjor==='styr'?`${aiProg(id)} can’t take it right now, so it stays in the queue.`:'That didn’t work. Try again in a moment.');acTegn();acHent()}
+async function acKoGjor(nr,gjor){const id=acId,x=acD?.koe?.find(x=>x.nr===+nr),videre=fmNeste();if(!x)return;let s='feil';try{s=await desk.fs.writeFile('aikoe:',JSON.stringify({id,nr:+nr,gjor}))}catch{}
+  if(gjor==='angre'&&s==='ok'){acTilbake(id,x.tekst);if(id===acId&&acD)acD.koe=acD.koe.filter(y=>y.nr!==x.nr)}else if(gjor==='styr'&&s==='ok')x.st='styres';else say(s==='borte'?'It was already sent.':s==='spill'?ACNEI.spill:gjor==='styr'?`${aiProg(id)} can’t take it right now, so it stays in the queue.`:'That didn’t work. Try again in a moment.');acTegn();if(s==='ok')videre($('acf'));acHent()}
 const acBobler=(S,fra)=>S.map(([a,t,n,kuttet],i)=>`<div class="acb ac-${a}"${fra===undefined?'':` data-i="${fra+i}"`}><small>${a==='c'?aiProg(acId):'You'}${n?`<time>${aiNaarT(n)}</time>`:''}</small>${acTekst(skIChat(t,acId))}${kuttet?'<em>The rest is in the session.</em>':''}</div>`).join('');
 function acTegn(){
-  let e=$('aich');if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a session');e.innerHTML='<header></header><div class="acr"></div><footer></footer>';document.body.append(e);acPlass()}
+  let e=$('aich');if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a session');e.innerHTML='<header></header><div class="acr"></div><footer></footer><p class="skjul" role="status"></p>';document.body.append(e);acPlass()}
   const Q=acSpor(acId),k=Q.length?'vent':acG.has(acId)||acD?.kan==='sender'||acId[0]==='x'&&acD?.iGang?'jobb':r?aiKol(r):'tur',D=(q,h)=>{const n=e.querySelector(q);if(n.acH===h)return false;const f=n.contains(document.activeElement)&&document.activeElement.dataset;n.acH=h;n.innerHTML=h;if(f?.do)[...n.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true});return true};
   D(':scope>header',`${ayHvem({id:acId})}${r||k!=='tur'?ayPil(k):''}${acUt(r)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
   const R=e.querySelector('.acr'),nede=!R.acH||R.scrollHeight-R.scrollTop-R.clientHeight<60,steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
@@ -115,7 +115,12 @@ function acTegn(){
   if(!F.querySelector('#acf')){F.innerHTML=`<p class="er" id="acer" role="alert"></p>${sfHtml('acf','acsend','Your message')}`;$('acf').placeholder=`Write to ${aiProg(acId)}`;$('acf').value=acUtk.get(acId)||'';acHoyde();$('acf').focus({preventScroll:true})}
   $('acf').readOnly=acSend;sfTegn('acf',{...f,av:acSend||f.av||!(acUtk.get(acId)||'').trim()});if(!f.kopi)sfLukk();
   {const t=acFeil||f.grunn||'';if($('acer').textContent!==t)$('acer').textContent=t}
-  acMerk();
+  acMerk();acSiSvar(e,S,k,Q);
+}
+// En skjermleser får vite at svaret er kommet, eller at noe venter på deg, mens du står i feltet. Bare det nye, aldri det som sto der da du åpnet samtalen.
+function acSiSvar(e,S,k,Q){
+  if(!acD||acD.kan==='ser'||acFunn)return;const c=S.findLast(x=>x[0]==='c'),v=[c?`${c[2]}|${c[1].length}`:'',Q.map(q=>q.nr).join()],f=e.acSagt;if(k==='jobb'&&f&&v[1]===f[1])return;e.acSagt=v;if(!f)return;
+  const t=v[1]&&v[1]!==f[1]?`${aiProg(acId)} needs your answer`:v[0]!==f[0]&&c?`${aiProg(acId)} answered. ${c[1].replace(/[*`#]/g,'').replace(/\s+/g,' ').slice(0,300)}`:'';if(t)e.lastChild.textContent=t;
 }
 const acHoyde=()=>sfHoyde('acf',200),acSporr=()=>sfSporr('acf',`${aiProg(acId)} is still working`,'A copy can change the same files at the same time.','Send to a copy','ackopi');
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.

@@ -2,7 +2,8 @@
    Panelet er det samme som samtalen (aichat.js). Når den første meldingen er sendt, går det over i samtalen med den nye økta. Mappen velges av programmet, siden får aldri se den. */
 // NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c' eller 'x', sender, feil}
 let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
-const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).slice(0,30).map(p=>{const o=aiEgne(p.O).reduce((a,b)=>b.e>a.e?b:a);return{w:p.w,id:o.id}});
+// Et prosjekt der mappen er borte fra PC-en, er ikke med (IDEMAPPE i ideer.js). Det kommer tilbake av seg selv når mappen gjør det.
+const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).filter(p=>IDEMAPPE.get(p.w)!=='').slice(0,30).map(p=>({w:p.w,id:IDEMAPPE.get(p.w)||aiEgne(p.O).reduce((a,b)=>b.e>a.e?b:a).id}));
 const nyFinnes=k=>!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
 // fra er en økt i prosjektet. Uten den tas det siste prosjektet du jobbet i.
 async function nyApne(fra){
