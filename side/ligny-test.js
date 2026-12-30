@@ -1,5 +1,5 @@
 // League: Both, medaljene, forspranget, helgene, Best of seven og ny trekning i cupen. Kjør etter build.py: node side/ligny-test.js
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/utfalle-test.js','utf8'),i=felles.indexOf("\nawait Promise.all(["),nyere=fs.readFileSync(__dirname+'/nyere-test.js','utf8'),j=nyere.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const felles=require('./testhjelp.js').les('utfalle-test.js'),i=felles.indexOf("\nawait Promise.all(["),nyere=require('./testhjelp.js').les('nyere-test.js'),j=nyere.indexOf('await Promise.all(['),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const hjelp=felles.slice(felles.indexOf('+`\n')+3,i).replace(/\\\\/g,'\\');
 const kode=nyere.slice(0,j).replace('(async()=>{const b','const b').replace('w=1400,egen=0)','w=1400,egen=0,nu=NU,fane="")').replace('{time:NU}','{time:nu}').replace('await p.addInitScript(','await p.addInitScript(f=>{if(f&&!localStorage.getItem("altmulig-fane"))localStorage.setItem("altmulig-fane",f);Element.prototype.requestFullscreen=()=>Promise.reject(new Error)},fane);await p.addInitScript(')+hjelp+`
 const F5=['Alfa','Beta','Gamma','Delta','Eta'],side=(p,k)=>trykk(p,'[data-do=lgside][data-id='+k+']'),D0=(n,f)=>Object.fromEntries(Array.from({length:n},(_,k)=>[dag(k),f(k)]));

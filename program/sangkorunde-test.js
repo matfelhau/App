@@ -29,12 +29,12 @@ function klokke(){
 const id=t=>t.padStart(22,'0'),navn=id=>id.replace(/^0+/,'');
 async function runde(n,logg){
   const trekk=tilfeldig(frø+n),velg=m=>Math.floor(trekk()*m),tid=klokke(),låst=new Set;
-  let spill=false,m=null,valgt='',serie=0,L=[],feil=[],sist=0;
+  let spill=false,blind=false,m=null,valgt='',serie=0,L=[],feil=[],sist=0;
   const noter=x=>logg.push([tid.nå()-1800000000000,x]);
   const sangko=lag({}, {now:tid.nå},Object.assign(Object.create(Math),{random:tilfeldig(frø^n)}),tid.hver,tid.av,tid.etter,låst);
   const q=sangko({
     fs:{readFileSync:()=>'{}',mkdirSync(){},writeFileSync(){},renameSync(){}},path,ARTDIR:'test',tekst:String,
-    spiller:()=>spill,mus:()=>spill?null:m,klar:()=>tid.vent(1+velg(130)),tid:{takt:5,lenge:2000},
+    spiller:()=>spill,mus:()=>spill&&blind?null:m,klar:()=>tid.vent(1+velg(130)),tid:{takt:5,lenge:2000},
     async nettJson(_,u){
       const t=new URLSearchParams(u.split('?')[1]).get('track_name');
       await tid.vent(1+velg(500));return[{spotify_track_ids:[id(t)]}]
@@ -77,9 +77,11 @@ async function runde(n,logg){
     valgt=s.paa?L[s.i][0]:'';if(valgt)assert.equal(s.t,valgt)
   }
   if(!velg(5)){
-    spill=true;noter('spill');valgt='';assert.equal(styr('neste'),false);assert.equal(start(JSON.stringify({L})),false)
+    spill=true;blind=!(n%2);noter('spill'+(blind?', musikken leses ikke':''));valgt='';assert.equal(styr('neste'),false);assert.equal(start(JSON.stringify({L})),false)
   }
   await tid.gå(6500);
+  // Var lenken åpnet før spillet kom foran, venter køen på at sangen kommer i gang, til fristen er ute. Ingenting mer åpnes eller trykkes imens.
+  if(spill)await tid.gå(60000);
   assert.deepEqual(feil,[]);assert.equal(låst.size,0);assert.equal(q.paa(),!!valgt);
   if(valgt){assert.equal(status().s,'spiller');assert.equal(m?.s,'spiller');assert.equal(m.t,valgt)}
   start('');assert.equal(tid.antall(),0)

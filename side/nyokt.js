@@ -3,7 +3,7 @@
 // NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c' eller 'x', sender, feil}
 let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
 // Et prosjekt der mappen er borte fra PC-en, er ikke med (IDEMAPPE i ideer.js). Det kommer tilbake av seg selv når mappen gjør det.
-const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).filter(p=>IDEMAPPE.get(p.w)!=='').slice(0,30).map(p=>({w:p.w,id:IDEMAPPE.get(p.w)||aiEgne(p.O).reduce((a,b)=>b.e>a.e?b:a).id}));
+const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).filter(p=>!ideUten(p.w)).slice(0,30).map(p=>({w:p.w,id:IDEMAPPE.get(p.w)||aiEgne(p.O).reduce((a,b)=>b.e>a.e?b:a).id}));
 const nyFinnes=k=>!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
 // fra er en økt i prosjektet. Uten den tas det siste prosjektet du jobbet i.
 async function nyApne(fra){

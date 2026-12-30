@@ -14,6 +14,7 @@ const FYLL="(()=>{const sv='<svg viewBox=\\"0 0 9 9\\"><rect width=\\"9\\" heigh
 b=await chromium.launch();const rent=p=>p.locator('#view').innerText().then(t=>t.replace(/\\s+/g,' ')),bilde=async(p,n)=>{if(process.argv[2])await p.screenshot({path:process.argv[2]+'/allstat-'+n+'.png'})};
 const taster=async(p,s,t)=>{await p.fill('#alsok',t);await p.vent(s||50)};
 await Promise.all([
+require('./testhjelp.js').itur([
 async()=>{ // Et filter i listen skal ikke skjule det du velger i søket øverst
   const p=await apne(data(),{hash:'stats/music'});await p.e(FYLL);await p.vent(200);await p.locator('[data-alsg=song] button',{hasText:'Show all'}).click();await p.vent(200);await p.fill('#alsf-song','Tune <1>');await p.vent(200);const n=await p.locator('[data-alsg=song] [data-alsn]').count();
   await p.fill('#alsok','Tune <25>');await p.vent(300);await p.keyboard.press('Enter');await p.vent(500);ok('raden du valgte i søket, vises selv om listen var filtrert',n===1&&await p.locator('[data-alsn="Tune <25>"]').count()===1&&!await p.inputValue('#alsf-song'),[n,await p.inputValue('#alsf-song').catch(()=>'')]);await p.context().close()},
@@ -46,7 +47,7 @@ async()=>{ // Hele boksen på oversikten er en knapp, det inni beholder sine egn
 async()=>{ // Rader, lister og måneder
   const p=await apne(data(),{hash:'stats/music'});await p.e(FYLL);await p.e("store.skjulte=['Hades II'];alsM.t=0;draw();0");await p.vent(100);const t=await rent(p);
   ok('fanene er de med innhold',(await p.locator('#nav [data-do=alsfane]').allInnerTexts()).join()==='Music',await p.locator('#nav [data-do=alsfane]').allInnerTexts());ok('ikke målt vises ikke',!t.includes('Not there'));ok('en tom gruppe vises ikke',!t.includes('Nothing here'));ok('et skjult spill tar raden med seg',!t.includes('Secret'));
-  ok('datoen står i overskriften, og avviket på raden',/Listening Since 5 January 2025 This week/.test(t)&&/Longest song Since 4 October/.test(t),t.slice(0,400));ok('uka får pluss bare når det kom noe',/8,214 \\+203/.test(t)&&/midnight 0 0/.test(t),t.slice(0,400));ok('rekorden har dagen sin',/Ended 14 August 61 days/.test(t),t);
+  ok('overskriften sier In all, og ingen rad sier når MAYA begynte å telle',/Listening In all This week/.test(t)&&/Longest song/.test(t)&&!/Since \\d/.test(t),t.slice(0,400));ok('uka får pluss bare når det kom noe',/8,214 \\+203/.test(t)&&/midnight 0 0/.test(t),t.slice(0,400));ok('rekorden har dagen sin',/Ended 14 August 61 days/.test(t),t);
   const kan=await p.locator('button.alsd').allInnerTexts();ok('bare en rad med flere måneder kan åpnes',kan.length===1&&/Songs played/.test(kan[0]),kan);
   await p.locator('button.alsd').click();await p.vent(100);const M=await p.locator('.alss>div').evaluateAll(E=>E.map(e=>[e.className.trim(),e.dataset.tip,e.querySelector('u').offsetHeight]));
   ok('tolv måneder, og toppen er merket',M.length===12&&M.filter(m=>m[0]==='topp').length===1&&/September 2026\\t999/.test(M[8][1])&&M[8][0]==='topp',M);ok('en måned uten måling er ikke null',/Not measured/.test(M[7][1])&&M[7][2]===0&&M[7][0]==='uten',M[7]);await bilde(p,'maaned');
@@ -76,5 +77,5 @@ async()=>{ // Fem år med data
   const days={},sess=[];for(let k=0;k<1825;k++){const a={Code:30};for(let i=0;i<3;i++){const n='Spill '+((k*7+i*13)%40),m=30+(k*i)%90,s=kl(k,(12+i*3)+':00');a[n]=m;sess.push({n,s,e:s+m*6e4,m})}days[dag(k)]={a,h:Array(24).fill(5),ai:[]}}sess.sort((a,b)=>a.s-b.s);const apps={Code:{c:'Koding'}};for(let i=0;i<40;i++)apps['Spill '+i]={c:'Spill'};
   const p=await apne(data({days,sess,apps}),{hash:'oversikt'});const ms=await p.evaluate(()=>0).then(()=>p.e("(()=>{const f=window.__ekteTid||performance.now.bind(performance),t=f();alsM.t=0;location.hash='stats/games';page='stats';draw();return f()-t})()"));ok('siden åpnes fort med fem år ('+Math.round(ms)+' ms)',ms<1500,ms);ok('ingen feil',!p.feil.length,p.feil);
 },
-].map(f=>f().catch(e=>ok('prøven kjørte ferdig',false,e.stack))));await b.close();fs.unlinkSync(HTML);`;
+].map(f=>()=>f().catch(e=>ok('prøven kjørte ferdig',false,e.stack))))]);await b.close();fs.unlinkSync(HTML);`;
 new AsyncF('require','__dirname','process',kode+"\nconsole.log(pass+' ok '+feil+' feil');process.exit(feil?1:0)")(require,__dirname,process);
