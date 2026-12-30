@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T15:39:43Z",
+ "updated": "2026-12-30T15:39:47Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.187.0 is out",
-   "updated": "2026-12-30T15:39:42Z",
+   "status": "working",
+   "doing": "Testing 0.188.0 with fixes for starting games and voice",
+   "updated": "2026-12-30T15:39:46Z",
    "log": [
+    [
+     "idle",
+     "0.187.0 is out",
+     "2026-12-30T15:39:42Z"
+    ],
     [
      "working",
      "Collecting fixes for 0.187.0",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.183.0 with safer updates",
      "2026-12-30T12:08:19Z"
-    ],
-    [
-     "idle",
-     "0.182.0 is out",
-     "2026-12-30T12:08:15Z"
     ]
    ]
   },
