@@ -4,9 +4,10 @@ const toNavn=()=>{if(bibBuf?.TN)return[...bibBuf.TN];const S=nSkjult(),R=samling
 // De to til fire som er valgt. Er et av de to første borte, tas det mest spilte som ikke er valgt fra før, og så det mest brukte programmet. Resten faller bort.
 function toValgt(){const N=[...toNavn(),...hvProg().map(x=>x[0])];if(N.length<2||!toNavn().length)return null;const fins=hvFinnes(),ok=(n,i)=>n&&fins(n)&&toS.indexOf(n)===i,L=toS.map((n,i)=>ok(n,i)?n:'').filter((n,i)=>n||i<2);for(let i=0;i<2;i++)L[i]||=N.find(n=>!L.includes(n));return toS=L.filter(Boolean).slice(0,4)}
 // Tallene for ett spill, eller alle, fra dag a til dag b, der b er nærmest i dag.
-function toTall(n,a,b){
-  const fra=+dayAt(a),til=+dayAt(b-1),f=toFilter(n),S=gameSess().filter(x=>x.s>=fra&&x.s<til&&hvMed(n,x.n));let d=0,st=0;for(let k=a;k>=b;k--){const v=mins(k,f);if(v>=1)d++;st=Math.max(st,v)}
-  return{n,m:span(a,b,f),st,o:S.length,s:S.length?add(S.map(x=>x.m))/S.length:0,l:Math.max(0,...S.map(x=>x.m)),d};
+// mnd: en økt over månedsskiftet teller hel der den begynte, og resten teller i måneden etter, som under Sessions.
+function toTall(n,a,b,mnd=false){
+  const fra=+dayAt(a),til=+dayAt(b-1),f=toFilter(n),S=(mnd?mndDelt(gameSess()):gameSess()).filter(x=>x.s>=fra&&x.s<til&&hvMed(n,x.n)&&(!erRest(x)||x.m>=1)).map(x=>erRest(x)?x.m:heleOkt(x).m);let d=0,st=0;for(let k=a;k>=b;k--){const v=mins(k,f);if(v>=1)d++;st=Math.max(st,v)}
+  return{n,m:span(a,b,f),st,o:S.length,s:S.length?add(S)/S.length:0,l:Math.max(0,...S),d};
 }
 // {n, m, o øktene, s snittet av dem, l den lengste, d dagene, st den største dagen}.
 // Lista er sortert etter hvem som er nærmest det andre spillet de siste sju dagene, med avstanden bak navnet.
