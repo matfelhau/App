@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:52:09Z",
+ "updated": "2026-12-30T11:57:54Z",
  "teams": [
   {
    "id": "development",
@@ -544,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Checking the safer backups on Windows",
-   "updated": "2026-12-30T11:52:05Z",
+   "status": "idle",
+   "doing": "Saving and backup fixes tested on Windows, ready for 0.182.0",
+   "updated": "2026-12-30T11:57:53Z",
    "log": [
+    [
+     "working",
+     "Checking the safer backups on Windows",
+     "2026-12-30T11:52:05Z"
+    ],
     [
      "idle",
      "The last fixes to the new AI page come in 0.180.0",
@@ -592,11 +597,6 @@
      "working",
      "Fixing a slow spot in the titles of AI sessions",
      "2026-12-30T04:51:25Z"
-    ],
-    [
-     "waiting",
-     "AI session titles and the Torn bank notification are fixed and built, waiting for Test",
-     "2026-12-30T04:27:44Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
