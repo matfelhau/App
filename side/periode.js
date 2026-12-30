@@ -22,11 +22,11 @@ function pspenn(a,b){
   const A=from(a),B=from(b),å=B.getFullYear()===new Date().getFullYear()&&A.getFullYear()===B.getFullYear()?{}:{year:'numeric'};
   return a===b?fmt(B,{...SH,...å}):`${fmt(A,A.getFullYear()!==B.getFullYear()?{...SH,year:'numeric'}:A.getMonth()===B.getMonth()?{day:'numeric'}:SH)}–${fmt(B,{...SH,...å})}`;
 }
-const plab=()=>{if(haAar&&page==='spill'&&!sideNavn)return haAar;const p=valgtPeri();return!p?per||page!=='spill'?PER.find(q=>q[0]===per)?.[1]||`Last ${per} days`:'Since you started':p.v?p.v==='aar'&&page==='spill'?'Since 1 January':FASTPER[p.v]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>valgtPeri()?plab():plab().toLowerCase();
+const plab=()=>{if(haAar&&page==='spill'&&!sideNavn)return haAar;const p=valgtPeri();return!p?per||page!=='spill'?PER.find(q=>q[0]===per)?.[1]||`Last ${per} days`:'Since you started':p.v?p.v==='aar'&&page==='spill'?'Since 1 January':FASTPER[p.v]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>{const p=valgtPeri();return!p?plab().toLowerCase():p.v?lav0(plab()):plab()};
 // Forrige periode vises bare når det finnes målinger for hele den perioden.
 const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n-1;
 // De samme dagene i fjor: 52 uker før, så ukedagene er like.
-const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,ukeSkift=()=>/^(uke|forrige)$/.test(peri?.v||'')&&age()>=pB()+len()-1+7,skift=()=>motV==='a'&&kanFjor()?364:ukeSkift()?7:prev()?len():kanFjor()?364:0;
+const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,ukeSkift=()=>/^(uke|forrige)$/.test(peri?.v||'')&&age()>=pB()+len()-1+7,motVent=()=>{const p=valgtPeri();return!!p&&(!!p.m||/^(aar|mnd|kort)$/.test(p.v||''))&&p.til>=key(Date.now())&&!mNok(1-until(p.fra))},skift=()=>motVent()?0:motV==='a'&&kanFjor()?364:ukeSkift()?7:prev()?len():kanFjor()?364:0;
 const kanMot=()=>(!!peri||per>0&&per<=30)&&skift()>0;
 // Det du valgte sist, er der neste gang. Egne datoer huskes ikke, for de hører til det du så på da.
 function huskPeri(){try{if(!peri)localStorage.setItem('altmulig-periode',per);else if(peri.v)localStorage.setItem('altmulig-periode',peri.v)}catch{}}

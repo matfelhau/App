@@ -21,6 +21,8 @@ function regn(D,naa){
   const y=idag.slice(0,4),m=idag.slice(0,7),n1=(a,b)=>{const N=mellom(a,b)+1;return[pluss(a,-N),pluss(a,-1)]},P=(navn,sett,a,b,mot)=>({navn,sett,a:a<forste?forste:a,b,mot:mot||n1(a,b)});
   F.per7=[7,30,365].map(n=>P(`${n} dager`,`peri=null;per=${n}`,pluss(idag,1-n),idag));F.alt=P('alt',`peri=null;per=0`,forste,idag,[]);
   F.faste=[P('i dag',`peri={v:'idag'}`,idag,idag),P('uken',`peri={v:'uke'}`,F.man,idag,[pluss(F.man,-7),pluss(idag,-7)]),P('forrige uke',`peri={v:'forrige'}`,pluss(F.man,-7),pluss(F.man,-1)),P('måneden',`peri={v:'mnd'}`,m+'-01',idag),P('året',`peri={v:'aar'}`,y+'-01-01',idag)];
+  // Måneden og året sammenlignes ikke før de har vart i sju hele dager (mNok i mot.js).
+  for(const p of F.faste.slice(-2))if(mellom(p.a,p.b)<7)p.mot=[''];
   const e=(a,b,mm)=>P(mm||a+' til '+b,`peri={fra:'${a}',til:'${b}'${mm?`,m:'${mm}'`:''}}`,a,b);F.egne=[e('2026-02-01','2026-02-28','2026-02'),e('2025-12-20','2026-01-10'),e('2025-03-24','2025-04-06'),e('2024-10-20','2024-11-02'),e('2024-02-20','2024-03-05')];F.perioder=[...F.per7,F.alt,...F.faste,...F.egne];return F}
 /* ---------- Sidene ---------- */
 const SIDER=[];const side=(navn,f)=>SIDER.push([navn,f]);
