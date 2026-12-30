@@ -1,0 +1,37 @@
+name: Lagring og sletting
+# Bare oppdiktede data og en liksom-API.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  proever:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        del: ['kopihent-test.js 1', 'kopihent-test.js 2']
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Norsk tid og liksom-spill
+        shell: powershell
+        run: |
+          tzutil /s 'W. Europe Standard Time'
+          Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue
+          foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
+      - run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          npm ci && node node_modules/electron/install.js
+          npm i --no-save playwright
+          if [[ "${{ matrix.del }}" == *slettvalg* ]]; then true; python ../side/build.py; fi
+          echo "PLAYWRIGHT=$(cygpath -m "$PWD")/node_modules/playwright" >> $GITHUB_ENV
+      - shell: pwsh
+        run: |
+          Write-Output "== ${{ matrix.del }}"
+          node ${{ matrix.del }}
