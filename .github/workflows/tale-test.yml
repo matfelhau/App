@@ -2,7 +2,7 @@ name: Prøv tale til tekst på Windows
 on:
   push:
     branches: ['claude/project-thread-wuuan0']
-    paths: ['program/src/tale.js', 'program/tale-*test.js', 'side/tale.js', 'side/skrivefelt.js', 'program/src/aichat.js', 'program/ko-ekte-test.js', '.github/workflows/tale-test.yml']
+    paths: ['program/src/tale.js', 'program/tale-*test.js', 'side/tale.js', 'side/talekom.js', 'side/skrivefelt.js', 'program/src/aichat.js', 'program/ko-ekte-test.js', '.github/workflows/tale-test.yml']
 jobs:
   # Meldinger inn i en økt som er åpen i Codex, med det ekte programmet og en liksom-modell på samme maskin. Ingen konto.
   codex:
@@ -19,6 +19,27 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/codex" && npm i --prefix "$RUNNER_TEMP/codex" @openai/codex@0.180.0
           CODEXBIN="$RUNNER_TEMP/codex/node_modules/.bin" node ko-ekte-test.js
+  # Talekommandoene, med den lille modellen (183 MB).
+  kommando:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Hele appen, med den ekte modellen
+        shell: bash
+        run: |
+          mkdir nokkel bilder && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          npm ci && node node_modules/electron/install.js
+          npm i --no-save playwright@1.56.1
+          node tale-test.js
+          BILDER=bilder node tale-kom-app-test.js
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: bilder-kommando, path: program/bilder, if-no-files-found: ignore }
   tale:
     runs-on: windows-latest
     timeout-minutes: 45

@@ -1,6 +1,6 @@
 // Game Market: 1 min og 5 min, live. Kjør etter build.py: node side/borslive-test.js
 // Bruker oppsettet i bors-test.js, med egne prøver.
-const fs=require('fs'),bors=fs.readFileSync(__dirname+'/bors-test.js','utf8'),i=bors.indexOf('await Promise.all([\nasync')+20,j=bors.lastIndexOf('\n].map(f=>f()');
+const bors=require('./testhjelp.js').les('bors-test.js'),i=bors.indexOf('await Promise.all([\nasync')+20,j=bors.lastIndexOf('\n].map(f=>f()');
 const prover=()=>[
 async()=>{ // Linjen flytter seg, og enden er tallet i toppen
   const p=await børs(data(D0(30,k=>({Alfa:60,Beta:20})),{apps:sp('Alfa','Beta'),sess:[okt('Alfa',1,'20:00',60)]})),d=()=>p.getAttribute('#bls .c','d'),lik=async()=>(await p.t('#ble b'))===(await p.t('[data-pris]'));

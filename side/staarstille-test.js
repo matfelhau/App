@@ -1,6 +1,6 @@
 // Knappene står stille når et valg bytter innhold. Kjør etter build.py: node side/staarstille-test.js
 // Bruker oppsettet i compare-test.js, med egne prøver.
-const fs=require('fs'),cmp=fs.readFileSync(__dirname+'/compare-test.js','utf8'),i=cmp.indexOf('await Promise.all([\nasync')+20,j=cmp.lastIndexOf('\n].map(f=>f()');
+const cmp=require('./testhjelp.js').les('compare-test.js'),i=cmp.indexOf('await Promise.all([\nasync')+20,j=cmp.lastIndexOf('\n].map(f=>f()');
 const prover=()=>[
 async()=>{ // Cards og Table under Your graphs, også når siden blir kortere
   const N=Array.from({length:14},(_,i)=>'Spill'+i),p=await Q(data(fyll(20,k=>Object.fromEntries(N.map((n,i)=>[n,60-i+k%3]))),{apps:sp(...N)}));await p.gå('graf');

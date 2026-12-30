@@ -32,8 +32,8 @@ function taNivaa(T){
 const taSlipp=T=>{T.strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.kt?.close().catch(()=>{});T.strom=T.kt=null};
 function taAvbryt(){const T=TA;if(!T)return;TA=null;if(T.rec?.state==='recording')T.rec.stop();taSlipp(T);desk.fs.writeFile('taleavbryt:','').catch(()=>{});taTegn()}
 // Gjenkjenningen vil ha 16 000 målinger i sekundet i én kanal, som en vanlig lydfil.
-async function taWav(blob){
-  const k=new OfflineAudioContext(1,16000,16000),l=(await k.decodeAudioData(await blob.arrayBuffer())).getChannelData(0),u=new Uint8Array(44+l.length*2),v=new DataView(u.buffer),t=(i,s)=>[...s].forEach((c,j)=>u[i+j]=c.charCodeAt(0));
+async function taWav(blob,fra=0,til=Infinity){
+  const k=new OfflineAudioContext(1,16000,16000),l=(await k.decodeAudioData(await blob.arrayBuffer())).getChannelData(0).subarray(Math.floor(fra*16000),til*16000),u=new Uint8Array(44+l.length*2),v=new DataView(u.buffer),t=(i,s)=>[...s].forEach((c,j)=>u[i+j]=c.charCodeAt(0));
   t(0,'RIFF');v.setUint32(4,36+l.length*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,l.length*2,true);
   for(let i=0;i<l.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,l[i]))*32767,true);return u.toBase64();
 }
@@ -62,7 +62,7 @@ async function taHentVindu(v){await taStatus();taV=taHenter()||(TAM.some(x=>x[0]
 function taVindu(){
   const st=taSt.M[taV].st,h=st==='henter',k=st==='klar',nord=taV==='nordlyd';$('dlg').innerHTML=`<div class="f" id="tav"><h2>${k?'Ready to listen':nord?'Nordlyd speech model':'Speak instead of typing'}</h2><p class="m">${k?'Press the microphone, say your message, and press it again. You can change the text before you send it.':nord?`Gets more names of games and programs right, and keeps English as English. It’s an early version from the National Library of Norway, so it can make mistakes Standard doesn’t. It runs on this PC, and your voice is never saved. It has to be downloaded once: ${taStr(taV)}.`:`MAYA writes down what you say, in Norwegian, with speech recognition from the National Library of Norway. It runs on this PC. Your voice never leaves it and is never saved. It has to be downloaded once: ${taStr(taV)}.`}</p>${h?`<div class="tap"><i style="width:${taSt.pst}%"></i></div><p class="m" role="status">${taSt.pst}%. You can close this. It goes on by itself.</p>`:''}<p class="er" role="alert">${taSt.hv===taV&&TAF[taSt.feil]||''}</p><div class="end">${k?`<button class="bt bk" data-do="close" autofocus>OK</button>`:h?'<button class="bt" data-do="talestopp">Stop the download</button><button class="bt bk" data-do="close" autofocus>Close</button>':`<button class="bt" data-do="close">Not now</button><button class="bt bk" data-do="talehent" autofocus>Download</button>`}</div></div>`;
 }
-function taMeldt(v){let s;try{s=JSON.parse(v)}catch{return}const før=taHenter(),var1=taSt?.v;taSt=s;if($('tav')&&$('dlg').open)taVindu();else if(før&&s.M[før].st==='klar')say('Ready. Press the microphone and speak.');else if(før&&!taHenter()&&TAF[s.feil])say(TAF[s.feil]);const e=$('tast');if(e)e.textContent=taLinje();if(e&&(før!==taHenter()||var1!==s.v))soft()}
+function taMeldt(v){let s;try{s=JSON.parse(v)}catch{return}const før=taHenter(),var1=taSt?.v,kom=taSt?.M.kommando?.st==='henter';taSt=s;tlkMeldt(kom);if($('tav')&&$('dlg').open)taVindu();else if(før&&s.M[før].st==='klar')say('Ready. Press the microphone and speak.');else if(før&&!taHenter()&&TAF[s.feil])say(TAF[s.feil]);const e=$('tast');if(e)e.textContent=taLinje();if(e&&(før!==taHenter()||var1!==s.v))soft()}
 /* ---------- Settings ---------- */
 const taLinje=()=>!taSt?'':taHenter()?`Downloading ${taNavn(taHenter())}, ${taSt.pst}%`:taSt.st==='klar'?'On this PC. Your voice never leaves it':'Not downloaded';
 let taSpurt=0;
@@ -73,7 +73,7 @@ function taInnst(row){
 }
 // Er modellen hentet, byttes det med en gang. Ellers kommer vinduet med størrelsen først.
 async function taVelg(v){await taStatus();if(taSt.M[v].st!=='klar')return taHentVindu(v);try{taSt=JSON.parse(await desk.fs.writeFile('talevelg:',v))}catch{}draw()}
-const TADO={tale:taKnappen,talevindu:()=>taHentVindu(taSt?.v),talevelg:taVelg,talehent:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('talehent:',taV))}catch{}if($('tav'))taVindu()},talestopp:()=>{desk.fs.writeFile('talestopp:','').catch(()=>{});$('dlg').close()},taleslett:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('taleslett:',taSt?.v||''))}catch{}draw()}};
+const TADO={tale:taKnappen,talevindu:()=>taHentVindu(taSt?.v),talevelg:taVelg,talehent:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('talehent:',taV))}catch{}if(taSt?.M.kommando?.st==='henter'&&!taHenter())say('Voice commands are still downloading. Try again in a moment.');if($('tav'))taVindu()},talestopp:()=>{desk.fs.writeFile('talestopp:','').catch(()=>{});$('dlg').close()},taleslett:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('taleslett:',taSt?.v||''))}catch{}draw()}};
 // Mens du snakker, avbryter Escape bare opptaket, og Enter skriver det ned. Ctrl + M er det samme som knappen.
 addEventListener('keydown',e=>{
   if($('dlg').open||$('smeny'))return;const b=e.target.closest?.('#aich,#nyo')?.querySelector('.tak');if(!b)return;

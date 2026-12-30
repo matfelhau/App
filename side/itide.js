@@ -31,10 +31,10 @@ function itTegn(){
 }
 // Kortene kommer, går og flytter seg i ett strøk, likt som #msg. Kalles sist i msgPlass. Er det bare vinduet som er endret, følger de med uten bevegelse.
 let itPl=new Map,itPlN='';
-function itGli(){
+function itGli(glid){
   const R=$('itk'),r=R.getBoundingClientRect(),N=new Map;for(const e of R.children)if(e.offsetWidth)N.set(e,{l:r.left+e.offsetLeft,t:r.top+e.offsetTop,w:e.offsetWidth});
-  const nr=$('msg').hidden+[...N.keys()].map(e=>'|'+e.dataset.itk).join(''),F=itPl,endret=nr!==itPlN;itPl=N;itPlN=nr;if(!endret||glRolig())return;const easing='cubic-bezier(.32,.72,0,1)',K=[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}];
-  for(const[e,p]of N){const f=F.get(e);if(!f)glSpill(e,K,{duration:340,easing});else if(Math.abs(f.t-p.t)+Math.abs(f.l-p.l)>1)glSpill(e,[{transform:`translate(${f.l-p.l}px,${f.t-p.t}px)`},{transform:'none'}],{duration:340,easing})}
+  const nr=$('msg').hidden+[...N.keys()].map(e=>'|'+e.dataset.itk).join(''),F=itPl,endret=nr!==itPlN;itPl=N;itPlN=nr;if(!endret&&!glid||glRolig())return;const easing='cubic-bezier(.32,.72,0,1)',K=[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}];
+  for(const[e,p]of N){const f=F.get(e);if(!f)glSpill(e,K,{duration:340,easing});else if(Math.abs(f.t-p.t)+Math.abs(f.l-p.l)>1)glSpill(e,[{transform:`translate(${f.l-p.l}px,${f.t-p.t}px)`},{transform:'none'}],{duration:endret?340:200,easing})}
   for(const[e,f]of F)if(!N.has(e)){const k=e.cloneNode(true);Object.assign(k.style,{position:'fixed',zIndex:14,left:f.l+'px',top:f.t+'px',width:f.w+'px'});glUt(k,document.body,{k:[...K].reverse(),tid:240,easing})}
 }
 // Peker du på et kort eller står på det med tastaturet, blir det stående. Er MAYA ikke framme, venter det på deg.
