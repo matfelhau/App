@@ -1,0 +1,56 @@
+name: Måleskriptet på stdin
+# Gir måleskriptet det samme når det sendes på stdin? Bare oppdiktede data og liksom-spill.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  # Tiden til første linje på en helt kald maskin, sendt på stdin eller på kommandolinjen som før.
+  kald:
+    strategy: { fail-fast: false, matrix: { vei: [stdin, linje], nr: [1, 2, 3, 4] } }
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: |
+          cat > ../k.js <<'X'
+          const fs=require('fs'),{maal}=require(process.cwd()+'/program/kommandolinje.js'),s=fs.readFileSync('side/maling.js','utf8').replace(/\r\n/g,'\n'),i=s.indexOf('const PS='),PS=eval(s.slice(i+9,s.indexOf(';\nfunction take',i)));
+          const en=v=>new Promise(r=>{const t=Date.now(),p=v==='stdin'?maal(PS):require('child_process').spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS],{windowsHide:true});p.stdout.once('data',()=>{r(Date.now()-t);p.kill()})});
+          (async()=>{const v=process.argv[2],a=v==='stdin'?'linje':'stdin',R=[await en(v)];for(let n=0;n<5;n++){R.push(v+' '+await en(v),a+' '+await en(a))}console.log('KALD',v,R.join(', '));process.exit()})();
+          X
+          node ../k.js ${{ matrix.vei }}
+  maaling:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
+      - shell: bash
+        run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - run: npm ci
+      - run: npx electron-builder --win dir --publish never
+      - name: Legg appen på plass og lag et liksom-spill
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs","$env:LOCALAPPDATA\AltMulig\app" | Out-Null
+          Copy-Item -Recurse ut\win-unpacked "$env:LOCALAPPDATA\Programs\alt-mulig"
+          Add-Type -OutputAssembly "$PWD\cs2.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Spill"; f.TopMost=true; f.Shown+=delegate{ f.Activate(); }; Application.Run(f); } }'
+      - name: Ingen måling blir igjen når MAYA dør brått
+        shell: powershell
+        run: |
+          function S { @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'AltMulig\.Win' -and $_.ProcessId -ne $PID }) }
+          Get-Process 'Alt mulig' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 20
+          "Igjen fra forrige prøve: $(@(S).Count)"
+          Start-Process "$env:LOCALAPPDATA\Programs\alt-mulig\Alt mulig.exe"; Start-Sleep 60
+          $n=@(S); "Kjører: $($n.Count)"; $n | ForEach-Object { "$($_.CommandLine.Length) tegn: $($_.CommandLine)" }; if($n.Count -ne 1){ exit 1 }
+          Get-Process 'Alt mulig' | Stop-Process -Force
+          $s=0; while(@(S).Count -and $s -lt 60){ Start-Sleep 1; $s++ }; "Borte etter $s s"; if(@(S).Count){ exit 1 }
