@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:36:21Z",
+ "updated": "2026-12-30T11:36:24Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.181.0 is out",
-   "updated": "2026-12-30T11:36:20Z",
+   "status": "working",
+   "doing": "Testing 0.182.0 with safer backups and music fixes",
+   "updated": "2026-12-30T11:36:23Z",
    "log": [
+    [
+     "idle",
+     "0.181.0 is out",
+     "2026-12-30T11:36:20Z"
+    ],
     [
      "working",
      "Putting together 0.181.0 with small fixes",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.179.0, which keeps the numbers right after New Year",
      "2026-12-30T09:24:44Z"
-    ],
-    [
-     "idle",
-     "0.178.0 is out",
-     "2026-12-30T09:24:40Z"
     ]
    ]
   },
