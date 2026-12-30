@@ -40,7 +40,7 @@ jobs:
           set -e; L=$(printf '%s' "$MELDING" | head -1); S=$(sed -E 's/.*sha ([0-9a-f]+).*/\1/' <<<"$L"); F=$(sed -E 's/.* filer //' <<<"$L"); echo "$S: $F"
           git fetch -q origin "$S"; git checkout -q "$S" -- side program; npm i --no-save playwright >/dev/null; npx playwright install chromium >/dev/null; python side/build.py >/dev/null
           (cd program && npm ci --no-audit --no-fund >/dev/null)
-          feil=0; for f in $F; do [[ "$f" =~ ^(side|program)/[A-Za-z0-9-]+\.js$ ]] || { echo "hopper over $f"; feil=1; continue; }; if (cd "$(dirname "$f")" && timeout 420 node "$(basename "$f")" > ut.txt 2>&1); then echo "::notice::$f: $(tail -n1 "$(dirname "$f")/ut.txt")"; else feil=1; echo "::error::$f feilet: $(grep -a FEIL "$(dirname "$f")/ut.txt" | head -5 | tr '\n' ' ')"; tail -n 15 "$(dirname "$f")/ut.txt"; fi; done; exit $feil
+          feil=0; for f in $F; do [[ "$f" =~ ^(side|program)/[A-Za-z0-9-]+\.js$ ]] || { echo "hopper over $f"; feil=1; continue; }; if (cd "$(dirname "$f")" && timeout 420 node "$(basename "$f")" > ut.txt 2>&1); then echo "::notice::$f: $(tail -n1 "$(dirname "$f")/ut.txt")"; else feil=1; echo "::error::$f feilet: $(grep -aE "^(FEIL|FAIL)" "$(dirname "$f")/ut.txt" | head -5 | tr '\n' ' ')"; tail -n 15 "$(dirname "$f")/ut.txt"; fi; done; exit $feil
   # Telles tid rett etter oppdateringen? Den gamle utgaven i Electron, og den nye signerte filen. Meldingen har bare:telle og «fra <sha> <utgave> til <sha> <utgave>».
   telle:
     if: contains(github.event.head_commit.message, 'bare:telle')
