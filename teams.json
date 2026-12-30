@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-30T12:51:30Z",
+ "updated": "2026-12-30T12:52:39Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.183.0 with safer updates",
-   "updated": "2026-12-30T12:08:19Z",
+   "status": "waiting",
+   "doing": "Waiting for the last Windows test before packing 0.183.0 again",
+   "updated": "2026-12-30T12:52:35Z",
+   "next": "0.184.0 with game time counted more correctly",
    "log": [
+    [
+     "working",
+     "Testing 0.183.0 with safer updates",
+     "2026-12-30T12:08:19Z"
+    ],
     [
      "idle",
      "0.182.0 is out",
@@ -53,21 +59,21 @@
      "idle",
      "0.179.0 is out",
      "2026-12-30T10:51:31Z"
-    ],
-    [
-     "working",
-     "Collecting changes for the next version",
-     "2026-12-30T10:13:23Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Moving the tests on GitHub to newer tools",
-   "updated": "2026-12-30T11:52:05Z",
+   "status": "waiting",
+   "doing": "Newer tools for the tests on GitHub are with the test team",
+   "updated": "2026-12-30T12:52:35Z",
    "log": [
+    [
+     "working",
+     "Moving the tests on GitHub to newer tools",
+     "2026-12-30T11:52:05Z"
+    ],
     [
      "idle",
      "Put together the New Year fixes for 0.179.0",
@@ -112,11 +118,6 @@
      "working",
      "Music er egen knapp under Stats, og Ask Maya er klar. Begge er hos Test",
      "2026-12-30T05:15:19Z"
-    ],
-    [
-     "working",
-     "Making Ask Maya say so when it does not know an answer",
-     "2026-12-30T04:51:25Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -124,12 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.182.0",
-   "updated": "2026-12-30T12:07:49Z",
-   "next": "Testing safer updates for 0.183.0",
-   "version": "0.182.0",
+   "status": "waiting",
+   "doing": "Sent 0.183.0 back and waits for the new one",
+   "updated": "2026-12-30T12:52:35Z",
+   "next": "0.184.0 on Windows",
    "log": [
+    [
+     "idle",
+     "Approved 0.182.0",
+     "2026-12-30T12:07:49Z"
+    ],
     [
      "working",
      "Testing 0.182.0 on Windows",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.178.0 on Windows",
      "2026-12-30T08:51:18Z"
-    ],
-    [
-     "waiting",
-     "The new AI page is approved, waiting for the next package",
-     "2026-12-30T08:24:35Z"
     ]
    ]
   },
@@ -365,9 +365,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Running the last tests of how time is counted",
-   "updated": "2026-12-30T11:52:05Z",
+   "doing": "Checking that Undo brings back exactly what was removed",
+   "updated": "2026-12-30T12:52:36Z",
    "log": [
+    [
+     "working",
+     "Running the last tests of how time is counted",
+     "2026-12-30T11:52:05Z"
+    ],
     [
      "working",
      "Reviewing how MAYA counts time",
@@ -412,11 +417,6 @@
      "idle",
      "Checked about 4,500 numbers, nearly all were right",
      "2026-12-30T02:51:28Z"
-    ],
-    [
-     "working",
-     "Checking every number in MAYA against the data",
-     "2026-12-30T01:52:46Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +424,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Safer updates are ready for testing",
-   "updated": "2026-12-30T11:43:05Z",
+   "status": "working",
+   "doing": "Running the last Windows tests of safer updates",
+   "updated": "2026-12-30T12:52:36Z",
+   "version": "0.183.0",
    "log": [
+    [
+     "waiting",
+     "Safer updates are ready for testing",
+     "2026-12-30T11:43:05Z"
+    ],
     [
      "working",
      "Reviewing how MAYA updates itself",
@@ -472,21 +478,21 @@
      "waiting",
      "Calmer Events page is ready for testing",
      "2026-12-30T06:15:06Z"
-    ],
-    [
-     "working",
-     "Building the calmer Events page with one color per game",
-     "2026-12-30T05:55:03Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Reviewing the AI part of the app",
-   "updated": "2026-12-30T11:52:05Z",
+   "status": "idle",
+   "doing": "Found and fixed eight errors in AI chats",
+   "updated": "2026-12-30T12:52:36Z",
    "log": [
+    [
+     "working",
+     "Reviewing the AI part of the app",
+     "2026-12-30T11:52:05Z"
+    ],
     [
      "idle",
      "Turning off the microphone now stops it right away, comes in 0.180.0",
@@ -531,11 +537,6 @@
      "idle",
      "Selecting several clips and screenshots is approved",
      "2026-12-30T02:51:28Z"
-    ],
-    [
-     "working",
-     "Checking fights from Neverness to Everness on Windows",
-     "2026-12-30T01:52:46Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -604,9 +605,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Reviewing what the MAYA page is allowed to do",
-   "updated": "2026-12-30T12:51:29Z",
+   "doing": "Reviewing how the page and the program talk to each other",
+   "updated": "2026-12-30T12:52:36Z",
    "log": [
+    [
+     "working",
+     "Reviewing what the MAYA page is allowed to do",
+     "2026-12-30T12:51:29Z"
+    ],
     [
      "idle",
      "The review of how MAYA updates itself is done",
@@ -651,21 +657,21 @@
      "working",
      "Reviewing how recordings start, stop and save",
      "2026-12-30T09:51:21Z"
-    ],
-    [
-     "idle",
-     "Review of the new AI page is done",
-     "2026-12-30T07:46:59Z"
     ]
    ]
   },
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Fixes for lookups from the web are with the test team",
-   "updated": "2026-12-30T12:34:13Z",
+   "status": "idle",
+   "doing": "Fixes for lookups from the web are approved",
+   "updated": "2026-12-30T12:52:36Z",
    "log": [
+    [
+     "waiting",
+     "Fixes for lookups from the web are with the test team",
+     "2026-12-30T12:34:13Z"
+    ],
     [
      "working",
      "Reviewing everything MAYA gets from the internet",
@@ -710,22 +716,21 @@
      "working",
      "Making voice commands in MAYA fast enough",
      "2026-12-30T03:51:50Z"
-    ],
-    [
-     "working",
-     "Fixing the last three unstable tests and measuring 0.171.0",
-     "2026-12-30T02:51:29Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Less power use when MAYA is closed, with Testing",
-   "updated": "2026-12-30T11:52:05Z",
-   "version": "0.182.0",
+   "status": "idle",
+   "doing": "Less power use when MAYA is closed is out in 0.182.0",
+   "updated": "2026-12-30T12:52:36Z",
    "log": [
+    [
+     "waiting",
+     "Less power use when MAYA is closed, with Testing",
+     "2026-12-30T11:52:05Z"
+    ],
     [
      "idle",
      "Waiting for a Windows check of a small fix",
@@ -770,11 +775,6 @@
      "working",
      "Checking the motion of the new message cards and Ask Maya",
      "2026-12-30T04:51:25Z"
-    ],
-    [
-     "waiting",
-     "Ready to check the motion in Ask Maya when it is built",
-     "2026-12-30T03:57:28Z"
     ]
    ]
   }
