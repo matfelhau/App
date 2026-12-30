@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T16:19:44Z",
+ "updated": "2026-12-30T16:29:08Z",
  "teams": [
   {
    "id": "development",
@@ -423,10 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Checking how games are found and shown in Library",
-   "updated": "2026-12-30T15:52:08Z",
+   "status": "waiting",
+   "doing": "Ten Library and Events fixes delivered, waiting for testing",
+   "updated": "2026-12-30T16:29:07Z",
    "log": [
+    [
+     "working",
+     "Checking how games are found and shown in Library",
+     "2026-12-30T15:52:08Z"
+    ],
     [
      "idle",
      "Safer updates are out in 0.183.0",
@@ -471,11 +476,6 @@
      "waiting",
      "League gives no points before a game is played, ready for testing",
      "2026-12-30T09:04:39Z"
-    ],
-    [
-     "idle",
-     "Checked the packed next version, no problems found",
-     "2026-12-30T07:57:41Z"
     ]
    ]
   },
