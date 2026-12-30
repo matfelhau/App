@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T12:56:46Z",
+ "updated": "2026-12-30T13:22:08Z",
  "teams": [
   {
    "id": "development",
@@ -604,10 +604,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reviewing how the page and the program talk to each other",
-   "updated": "2026-12-30T12:52:36Z",
+   "status": "idle",
+   "doing": "The review of what the MAYA page may do is done",
+   "updated": "2026-12-30T13:22:07Z",
+   "next": "The next review when it is ready",
    "log": [
+    [
+     "working",
+     "Reviewing how the page and the program talk to each other",
+     "2026-12-30T12:52:36Z"
+    ],
     [
      "working",
      "Reviewing what the MAYA page is allowed to do",
@@ -652,11 +658,6 @@
      "idle",
      "Review of recording is done",
      "2026-12-30T09:57:49Z"
-    ],
-    [
-     "working",
-     "Reviewing how recordings start, stop and save",
-     "2026-12-30T09:51:21Z"
     ]
    ]
   },
