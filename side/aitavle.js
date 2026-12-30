@@ -20,7 +20,7 @@ const ayAgent=a=>{const j=a.st==='jobber',i=ayNr(a);return`<li class="aya-${a.st
 const AYRO=['lest','selv','lagt'];
 function ayKort(r,k){
   const V=k==='jobb'?ayAg(r,4):[];
-  return`<article class="ayk ay-${k}" data-ay="${r.id}"><header>${ayHvem(r)}${AYRO.includes(k)?ayPil(k):''}</header>${ayTitR(r)}${ayStatus(r,k)}${ncKort(r)}${V.length?`<ul class="aya">${V.map(ayAgent).join('')}</ul>${r.A.length>V.length?`<a class="aym" href="#ai/${r.id}">All ${r.A.length} agents</a>`:''}`:k!=='jobb'&&r.A.length?`<div class="ayc">${ayAg(r,5).map(a=>`<span class="ayb">${ayFig(ayNr(a))}</span>`).join('')}<small>${r.A.length} ${r.A.length===1?'agent':'agents'} helped</small></div>`:''}${ayFot(r,k)}</article>`;
+  return`<article class="ayk ay-${k}" data-ay="${r.id}"><header>${ayHvem(r)}${AYRO.includes(k)?ayPil(k):''}</header>${ayTitR(r)}${ayStatus(r,k)}${V.length?`<ul class="aya">${V.map(ayAgent).join('')}</ul>${r.A.length>V.length?`<a class="aym" href="#ai/${r.id}">All ${r.A.length} agents</a>`:''}`:k!=='jobb'&&r.A.length?`<div class="ayc">${ayAg(r,5).map(a=>`<span class="ayb">${ayFig(ayNr(a))}</span>`).join('')}<small>${r.A.length} ${r.A.length===1?'agent':'agents'} helped</small></div>`:''}${ayFot(r,k)}</article>`;
 }
 // Et svar fra i går eller før er ikke din tur lenger (Mathias 29.12.). Rett over midnatt gjelder de siste tre timene.
 const ayNylig=r=>r.e>=Math.min(+dayAt(0),Date.now()-108e5);

@@ -4,7 +4,7 @@ const undMeny=()=>{const F=menyForm();return F==='mob'||F==='liste'&&innerWidth>
 // L er [[id, navn, antall nye, teller nå]], og et trykk kaller DO[gjor] med id-en, akkurat som en fane. forst er det navnet på siden åpner. Er forst en ren oversikt (over), er siden selv oversikten, og den har ingen egen linje.
 // naa er undersiden du er på, eller null når det er siden selv.
 const UNDER={
-  spill:{gjor:'sfane',L:()=>[['bib','Library'],['ko','Up next'],['tid','Time and stats']],forst:()=>BIB.length?'bib':'tid',naa:()=>page==='hylle'?'bib':page!=='spill'?null:!sideNavn?spillFane():undSpill()?null:komHer()?'ko':'bib'},
+  spill:{gjor:'sfane',L:()=>[['bib','Library'],['ko','Up next'],['tid','Time and stats'],['bilder','Screenshots',sbNye()],['klipp','Clips']],forst:()=>BIB.length?'bib':'tid',naa:()=>page==='klippvis'?'klipp':page==='hylle'?'bib':page!=='spill'?null:!sideNavn?spillFane():undSpill()?null:komHer()?'ko':'bib'},
   okter:{gjor:'oktvis2',L:()=>[['','Weeks'],['mnd','Month'],['aar','Year'],['lengst','Longest'],['vaner','Habits'],['alle','All']],forst:()=>'',naa:()=>page==='okter'?oktV:null},
   samlekort:{gjor:'kortside',over:'samlekort',L:()=>[['samlekort','Cards'],['progkort','Programs'],['jakten','Frames'],['milepaeler','Milestones'],['veien','Road'],['albumet','Album'],['snart','Coming up']],naa:()=>page==='ferdig'?null:page},
   challenges:{gjor:'fane',over:'alt',L:()=>{const T=utfTeller(),R=utfRekke();return['alt',...R,...(page==='challenges'&&fane!=='alt'&&!R.includes(fane)?[fane]:[])].map(k=>[k,UTFNAVN[k],0,T.has(k)])},naa:()=>fane},
@@ -12,7 +12,7 @@ const UNDER={
   musikk:{gjor:'msfane',over:'muover',L:()=>msSider().map(k=>[k,MUFANER[k]]),naa:()=>lstHer()?'mulister':msArtist()?muSti(location.hash).findLast(x=>x[2])?.[2]||null:muFane},
   ai:{gjor:'aifane',L:()=>Object.entries(AIFANER).map(([k,[t]])=>[k,t]),forst:()=>'ainaa',naa:()=>{const id=aiHer();return!id?aiFane:menyForm()==='liste'&&tkOkter().some(g=>g[1].some(([r])=>r.id===id))?null:'ainaa'}},
   to:{gjor:'cmvis',L:()=>CMSIDER,forst:()=>'spill',naa:()=>cmVis},
-  prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'siste',naa:()=>pqVis},
+  prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'mnd',naa:()=>pqVis},
   stats:{gjor:'alsfane',navn:'Stats',over:'',L:()=>[['','All'],...alsSider().map(k=>[k,ALSNAVN[k]])],naa:()=>alsHer().o}
 };
 // Spillet ditt står under listen, og da er det den linjen som er merket.

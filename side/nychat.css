@@ -1,7 +1,0 @@
-/* Linjen når Codex ber om en ny chat (nychat.js) */
-.ncl{margin-top:10px;display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 5px 4px 12px;border-radius:var(--d-hjorne);background:var(--fill);font-size:14px;line-height:19px}
-.ncl>svg{width:16px;height:16px;flex:none;color:var(--mid)}.nc-apnet>svg{color:light-dark(#22a35a,#5fcf8d)}.nc-feil>svg,.nc-stopp>svg{color:light-dark(#d64545,#f08a8a)}
-.ayk .ncl{flex-wrap:wrap;row-gap:0}.ncl>span{flex:1 1 0;min-width:0}.ayk .ncl>span{flex-basis:100px;padding-block:5px}.ncl>button{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:var(--d-hjorne);color:var(--d-valgt);font-weight:500;white-space:nowrap}.ncl>button:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 11%,transparent)}.ncl>button:disabled{color:var(--mut)}.ncl .aysp{width:14px;height:14px}
-.ncs{margin-top:0;align-self:flex-start;max-width:92%;box-sizing:border-box}.ncs>span{flex:0 1 auto}.ncs>button{margin-left:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-/* På kortet er linjen like høy og knappen like bred før, mens og etter at en chat åpnes. Ellers bytter teksten linje og kortene under flytter seg. */
-.ayk .ncl:has(>button){min-height:56px}.ayk .ncl>button{min-width:112px;justify-content:flex-end}

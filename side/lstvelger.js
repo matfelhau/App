@@ -27,7 +27,7 @@ function lstVelger(l){
   let mer={q:'',s:'',L:[]};const merRad=s=>rad(s,-1),merHtml=()=>{const t=q();if(t.length<2||!lstKan())return'';if(mer.q!==t)return`<button type="button" class="ljm" data-lvm>${ic('search')}<b>Find more songs</b></button>`;
     const nye=mer.L.filter(s=>!T.includes(s));return`<div class="ljx" aria-live="polite">${mer.s==='leter'?`<p class="m empty">${aySpinn}Looking…</p>`:mer.s==='feil'?`<p class="m empty">Couldn’t look up songs.</p><button type="button" class="ljm" data-lvm>${ic('search')}<b>Try again</b></button>`:nye.length?`<h3><span>More songs</span></h3>${nye.map(merRad).join('')}`:'<p class="m empty">No more songs found.</p>'}</div>`};
   async function finn(){
-    const t=q();if(t.length<2||!lstKan()||mer.s==='leter'&&mer.q===t)return;if(lstForan())return say('Songs can’t be looked up while a game is in front.');const m=mer={q:t,s:'leter',L:[]};tegnMer();
+    const t=q();if(t.length<2||!lstKan()||mer.s==='leter'&&mer.q===t)return;if(playing())return say('Songs can’t be looked up while a game is in front.');const m=mer={q:t,s:'leter',L:[]};tegnMer();
     let R=null;try{R=JSON.parse(await desk.fs.readFile('sangsok:'+t+sosArtist(t),'utf8'))}catch{}if(mer!==m||!F.isConnected)return;if(!Array.isArray(R))m.s='feil';
     else{m.s='';const sett=new Set;m.L=R.filter(x=>Array.isArray(x)&&x[0]&&x[1]).map(([t,a,al])=>{const s={t:String(t),a:String(a),al:String(al||''),c:0};s.k=nk(s);if(I.has(s.k))return I.get(s.k);I.set(s.k,s);return s}).filter(s=>!sett.has(s.k)&&sett.add(s.k))}tegnMer();
   }

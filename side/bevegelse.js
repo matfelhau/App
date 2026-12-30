@@ -23,13 +23,8 @@ function glGrupper(){
 }
 // Radene og kortene som kan bytte plass: [hvor, nøkkelen].
 const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .ur[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger']];
-// Clips og Screenshots: rutene gjør bare plass når du sletter eller skjuler noe, ikke når du velger noe annet å se på.
-const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke']];
-let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()=>glNaa()<glBortTil?[...GLRAD,...GLBORT]:GLRAD;
-// Hvor langt ned en rute er skjøvet akkurat nå, mens den glir på plass.
-const glSkyv=e=>{const t=e.closest('[data-rute]')||e;return parseFloat(getComputedStyle(t).translate.split(' ')[1])||0};
 function glRader(){
-  return glKart(glRadene().flatMap(([s,d])=>glAlle('#view '+s).map(e=>{const r=e.getBoundingClientRect();return[s+e.dataset[d],{x:r.left,y:r.top,syn:glSynlig(r)}]})));
+  return glKart(GLRAD.flatMap(([s,d])=>glAlle('#view '+s).map(e=>{const r=e.getBoundingClientRect();return[s+e.dataset[d],{x:r.left,y:r.top,syn:glSynlig(r)}]})));
 }
 // Et tall som bare går et hårstrå mens tiden løper, er ingen endring.
 const glUlik=(a,b)=>{const A=a.match(/-?[\d.]+/g)||[],B=b.match(/-?[\d.]+/g)||[];return A.length!==B.length||A.some((v,i)=>Math.abs(v-B[i])>.15)};
@@ -74,7 +69,7 @@ function glPlater(G){
   for(const[g,a,p,K,duration]of L){g.append(p);a.classList.add('glvalgt');glSpill(p,K,{duration}).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{})}
 }
 function glFlytt(F){
-  const nye=[];for(const[s,d]of glRadene())for(const e of glAlle('#view '+s)){
+  const nye=[];for(const[s,d]of GLRAD)for(const e of glAlle('#view '+s)){
     const f=F.rad.get(s+e.dataset[d]),r=e.getBoundingClientRect();if(!f){if(f===undefined&&glSynlig(r))nye.push(e);continue}
     const x=f.x-r.left,y=f.y-r.top;if(Math.abs(x)+Math.abs(y)<1||!f.syn&&!glSynlig(r))continue;
     // Langt unna: gli inn fra kanten av det du ser, ikke gjennom hele siden.

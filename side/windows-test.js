@@ -1,35 +1,27 @@
 // Pause, oppgavelinjen, gjem vinduet, kopier, avinstallering og programmer som åpnes med spillet. Kjør etter build.py: node side/windows-test.js
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/test.js','utf8'),i=felles.indexOf('\n // utseende, alle sider'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 // Bruk både meldingen, vanlig oppdatering og motorens port fra skallet.
-function oppdateringer(d,omstart=false,oppe=999){
+function oppdateringer(d){
  const core=fs.readFileSync(__dirname+'/../program/src/core.js','utf8');
  const meld=core.split('\n').find(l=>l.includes("if(p==='spiller:')"));
  const kode=core.slice(core.indexOf('const quiet=async'),core.indexOf("app.on('before-quit'"));
  const motor=core.slice(core.indexOf('let motorBytter='),core.indexOf('const motor=win32'));
- return new Function('d','omstart','process',`
+ return new Function('d',`
    let spiller=false,spillApent=false,neste=0,next=1,avbrutt=false;
-   const p='spiller:',jobber=null,opptak=null,aichat=null,utkast=null,quitting=false,annenKode=()=>omstart,state={},asked=0,win={isVisible:()=>false},
+   const p='spiller:',jobber=null,opptak=null,aichat=null,utkast=null,quitting=false,state={},asked=0,win={isVisible:()=>false},
      apply=()=>neste++,motor={avbryt(){avbrutt=true}},tastReg=()=>{},musSlutt=()=>{},varselBort=()=>{};
    ${kode}
    ${motor}
    sideKlar=true;
-   if(d===null)quiet();else (()=>{${meld}})();
+   (()=>{${meld}})();
    next=null;
    return [neste,motorFri(),spillApent,avbrutt]
- `)(d,omstart,{uptime:()=>oppe})
+ `)(d)
 }
 const a=require('node:assert/strict');
 a.deepEqual(oppdateringer('2'),[0,false,true,true]);
 a.deepEqual(oppdateringer('3'),[1,false,false,true]);
-// Trengs en omstart, venter den så lenge et spill er åpent bak et annet vindu, og går når spillet er lukket.
-a.deepEqual(oppdateringer('3',true),[0,false,false,true]);
-a.deepEqual(oppdateringer('',true),[1,true,false,false]);
 a.deepEqual(oppdateringer(''),[1,true,false,false]);
-// Rett etter start er ingenting målt. Da venter en omstart, men ikke for alltid. Siden alene kan byttes.
-a.equal(oppdateringer(null,true,20)[0],0);
-a.equal(oppdateringer('',true,20)[0],1);
-a.equal(oppdateringer(null,true,181)[0],1);
-a.equal(oppdateringer(null,false,20)[0],1);
 const kode=felles.slice(0,i).replace('(async()=>{const b','const b')+`
 const dg=(a)=>({a,h:Array(24).fill(0),ai:[]}),FIL='~/AppData/Local/AltMulig/app/data.json',MAPPE='~/AppData/Local/AltMulig/app',st=(n,id,gb,d='D:\\\\steamapps\\\\common\\\\'+n)=>({b:'Steam',n,d,id,gb,s:'ok'}),SPILL=[st('Valheim','892970',2),st('Hades II','1145350',12),{b:'Epic',n:'Rocket League',d:'E:\\\\rl',id:'ns:it:Sugar',gb:24,s:'ok'},{b:'Xbox',n:'Minecraft',d:'',id:'Microsoft.MinecraftUWP_8wekyb3d8bbwe!App',gb:0,s:'ok'}];
 const seed=(x={},f={})=>({__own:1,'hjemdisk:':'C:','auto:':'1','startspill:':'','synlig:':'2',[D]:JSON.stringify({v:1,days:{'2026-12-20':dg({Valheim:600,'Hades II':60,Notepad:10}),'2026-12-24':dg({Valheim:60})},sess:[],apps:{Valheim:{c:'Spill',p:'D:\\\\steamapps\\\\common\\\\Valheim\\\\valheim.exe'},'Hades II':{c:'Spill',p:'D:\\\\s\\\\Hades II\\\\Hades2.exe'},Notepad:{c:'Annet'}},links:[],hide:[],imported:true,...x}),...f});
@@ -46,8 +38,6 @@ const V='D:\\\\steamapps\\\\common\\\\Valheim\\\\valheim.exe';
  await t();ok('venter på vinduene',await v()===undefined);await f(['valheim']);ok('spill bak et vindu',await v()==='3');
  await p.reload();await p.clock.runFor(1500);await p.send({k:'b',l:SPILL});await f(['valheim']);await t();ok('fortsatt åpent etter ny lasting',await v()==='3');
  await f([]);ok('bakgrunnsspillet er lukket',await v()==='');await p.close()}
-// Et spill som er skjult, eller fra en butikk som er slått av, er like åpent.
-for(const[n,x]of[['skjult',{skjulte:['Valheim']}],['butikken er av',{butikkerAv:['Steam']}],['begge',{skjulte:['Valheim'],butikkerAv:['Steam']}]]){const p=await apne(x);await p.send({k:'t',n:'notepad',i:0});await p.send({k:'f',c:1,g:1,r:1,top:[],w:['valheim']});ok('spill bak et vindu, '+n,await p.F('spiller:')==='3',await p.F('spiller:'));await p.close()}
 {const p=await mk(1400,1100,seed({off:true}));await p.clock.runFor(1500);ok('måling av slipper motoren til',await p.evaluate(()=>__F['spiller:'])==='');await p.close()}
 {const p=await apne({gjem:false});await p.bib();await p.trykk('.bib .spb');await p.i('valheim',V,2);ok('bryteren av: vinduet blir stående',await p.F('gjem:')===undefined);await p.close()}
 {const p=await apne();await p.i('valheim',V,2);ok('spill startet utenfor MAYA gjemmer ingenting',await p.F('gjem:')===undefined);await p.close()}

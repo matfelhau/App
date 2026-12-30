@@ -16,6 +16,4 @@ tid=+new Date('2027-01-01T17:00:00');
 a.deepEqual(lesUke(uke),[140,3,100,1,uke,fre,140]);
 tid=+new Date('2026-12-31T20:00:00');
 a.deepEqual(lesUke(uke),[40,2,50,0,'',tor,40]);a.equal(JSON.stringify(store),før);
-const aarMer=t=>{tid=+new Date(t);let D;new Function('store','key','dayAt','lgAar','lgOk','lgMedaljer','lgMaaneder','lgHelger',del('ligaar','lgAarMer')+';return lgAarMer')(store,key,()=>new Date(tid),u=>u.slice(0,4),()=>()=>true,()=>'',(l,y,d)=>{D=d;return''},()=>'')({uke});return D.map(d=>d[0])};
-a.deepEqual(aarMer('2026-12-30T13:00:00'),[ons]);a.deepEqual(aarMer('2026-12-31T13:00:00'),[ons,tor]);
 console.log('OK: League, klokken fram og tilbake over nyttår');

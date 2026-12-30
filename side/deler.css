@@ -131,7 +131,7 @@ dialog::backdrop{background:light-dark(#ffffff66,#14141680);backdrop-filter:blur
 @media(max-width:480px){#msg{width:calc(100vw - 2*var(--msgh,14px))}}
 /* En sang som startes: linjen nederst i kortet går mot full bredde til den spiller. */
 #msg::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--gr);transform:scaleX(0);transform-origin:0 0;opacity:0}
-#msg.sang::after{opacity:1;transform:scaleX(.9)}@media(prefers-reduced-motion:no-preference){#msg.sang::after{animation:msgl 1.5s cubic-bezier(.22,.8,.24,1)}}#msg.sangok::after{transform:none;transition:transform .2s,opacity .4s .15s}@keyframes msgl{from{transform:scaleX(0)}}
+#msg.sang::after{opacity:1;transform:scaleX(.9);animation:msgl 1.5s cubic-bezier(.22,.8,.24,1)}#msg.sangok::after{transform:none;transition:transform .2s,opacity .4s .15s}@keyframes msgl{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:no-preference){::picker(select){opacity:0;translate:0 -5px;transition:opacity .13s,translate .13s,display .13s allow-discrete,overlay .13s allow-discrete}::picker(select):popover-open{opacity:1;translate:0 0}@starting-style{::picker(select):popover-open{opacity:0;translate:0 -5px}}}
 
 /* SØK I LANGE NEDTREKKSLISTER. velgsok.js åpner den for alle <select> med flere enn åtte valg. Samme høyde hele tiden, så ingenting hopper. */

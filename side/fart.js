@@ -14,8 +14,8 @@ function maalere(){
   obs.observe({type:'longtask',buffered:true});
   const sider=()=>Object.keys(V).map(n=>n==='okt'?eoAdr(store.sess.at(-1)):n);
   const gaa=n=>{
-    sfane='tid';
-    history.replaceState(null,'','#'+n);route();
+    sfane=n==='klipp'?'klipp':'tid';
+    history.replaceState(null,'','#'+(n==='klipp'?'spill':n));route();
   };
   const maal=async(navn,jobb,start=performance.now())=>{
     await jobb();void document.body.offsetHeight;
@@ -31,7 +31,7 @@ function maalere(){
       .sort((a,b)=>(b.scrollHeight-b.clientHeight)-(a.scrollHeight-a.clientHeight))[0];
     if(!e||e.scrollHeight<=e.clientHeight)return null;
     const maks=e.scrollHeight-e.clientHeight;
-    return maal('Rull '+page,async()=>{
+    return maal('Rull '+(page==='spill'?'klipp':page),async()=>{
       for(const f of [.25,.5,.75,1,0]){e.scrollTop=maks*f;await new Promise(requestAnimationFrame)}
     });
   };
@@ -78,12 +78,12 @@ async function runde(b,kilde,frø,modus){
     const antall=await p.evaluate(()=>fart.antall());
     if(antall.join()!==frø.__antall.join())throw Error('Feil datasett: '+antall+' forventet '+frø.__antall);
     const sider=await p.evaluate(()=>fart.sider());
-    for(const n of [...sider,'spill/Minecraft']){
+    for(const n of [...sider,'spill/Minecraft','klipp']){
       const navn=n.split('/')[0]==='okt'?'okt':n;
       const rad=await p.evaluate(n=>fart.maal('åpne',()=>fart.gaa(n)),n);
       const ny=await p.evaluate(()=>fart.maal('tegn',fart.draw));
       await legg({navn,tid:rad.tid,ny:ny.tid,blokk:Math.max(rad.blokk,ny.blokk)});
-      if(['okter','musikk','clips','ai','pc-tid'].includes(n))await legg(await p.evaluate(()=>fart.rull()));
+      if(['okter','musikk','klipp','ai','pc-tid'].includes(n))await legg(await p.evaluate(()=>fart.rull()));
     }
     await p.evaluate(()=>fart.gaa('oversikt'));
     await legg(await p.evaluate(()=>fart.maal('Søk',fart.sokEtter)));
@@ -93,7 +93,7 @@ async function runde(b,kilde,frø,modus){
     await p.evaluate(()=>{window.__F['synlig:']='0';window.dispatchEvent(new Event('blur'));fart.spill()});
     if(await p.evaluate(()=>fart.spiller())!=='Valheim')throw Error('Spillet er ikke foran');
     await legg(await p.evaluate(()=>fart.maal('Skjult, spill foran × 5',()=>{for(let i=0;i<5;i++)fart.spill()})));
-    for(const n of [...sider,'spill/Minecraft']){
+    for(const n of [...sider,'spill/Minecraft','klipp']){
       await p.evaluate(n=>fart.gaa(n),n);
       await p.evaluate(()=>vent());
       const navn=n.startsWith('okt/')?'okt':n;

@@ -12,9 +12,9 @@ module.exports=async({ort,kode,verk,si})=>{
     // Noen tall er så store ved siden av teksten at de blir oversett på en hel side. Da sier oppskriften hvor det skal ses nærmere etter (naer).
     const les=async u=>{const L=await T.les(B,u,o.lang),n=o.naer?.(L);if(!n)return L;const[x,y,b,hh]=[Math.max(0,n[0]),Math.max(0,n[1]),n[2],n[3]].map(Math.round);return[...L.filter(l=>!(l.x+l.b/2>=x&&l.x+l.b/2<=x+b&&l.y+l.h/2>=y&&l.y+l.h/2<=y+hh)),...await T.les(B,[x,y,Math.min(b,B.w-x),Math.min(hh,B.h-y)],b*2)]};
     const hent=async u=>{const k=u.join()+'|'+o.lang+(o.naer?o.felt:''),L=sett?.get(k)||await les(u);sett?.set(k,L);return L},u=O.plass(o,B.w,h),L=await hent(u);if(m)m.linjer=L;const s=o.finn(L);if(!s)return null;let ok=s.kjent&&s.p>=.9;
-    if(ok&&s.b){const[x,y,b,hh]=s.b,X=Math.max(0,x-hh*7),Y=Math.max(0,y-hh),bb=Math.min(B.w-X,b+hh*12),s2=o.finn(await T.les(B,[X,Y,bb,Math.min(B.h-Y,hh*3)],bb*1.6));ok=!!s2&&s2.v===s.v&&s2.tak===s.tak&&s2.p>=.9;if(s2&&s2.v!==s.v)s.alt=s2.v}
-    else if(ok)ok=(x=>{if(x&&x.v!==s.v)s.alt=x.v;return x?.v===s.v&&x.tak===s.tak&&x.poeng===s.poeng&&x.hentet===s.hentet})(o.finn(await hent([u[0],u[1],u[2],u[3]-Math.round(u[3]/24)])));
-    return{felt:o.felt,v:s.v,tak:s.tak,ok,...(s.res===undefined?{}:{res:s.res}),...(s.poeng===undefined?{}:{poeng:s.poeng,avPoeng:s.avPoeng}),...(s.igjenMin===undefined?{}:{igjenMin:s.igjenMin}),...(s.alt!==undefined?{alt:s.alt}:{}),...(s.hentet?{hentet:1}:{}),...(s.ferdig?{ferdig:s.ferdig}:{})}}
+    if(ok&&s.b){const[x,y,b,hh]=s.b,X=Math.max(0,x-hh*7),Y=Math.max(0,y-hh),bb=Math.min(B.w-X,b+hh*12),s2=o.finn(await T.les(B,[X,Y,bb,Math.min(B.h-Y,hh*3)],bb*1.6));ok=!!s2&&s2.v===s.v&&s2.tak===s.tak&&s2.p>=.9}
+    else if(ok)ok=(x=>x?.v===s.v&&x.tak===s.tak&&x.poeng===s.poeng&&x.hentet===s.hentet)(o.finn(await hent([u[0],u[1],u[2],u[3]-Math.round(u[3]/24)])));
+    return{felt:o.felt,v:s.v,tak:s.tak,ok,...(s.res===undefined?{}:{res:s.res}),...(s.poeng===undefined?{}:{poeng:s.poeng,avPoeng:s.avPoeng}),...(s.igjenMin===undefined?{}:{igjenMin:s.igjenMin}),...(s.hentet?{hentet:1}:{}),...(s.ferdig?{ferdig:s.ferdig}:{})}}
   const maal=(ff,fil)=>new Promise((r,j)=>{let t='';const c=spawn(ff,['-hide_banner','-i',fil],{windowsHide:true,stdio:['ignore','ignore','pipe']});c.stderr.on('data',b=>t+=b);c.on('error',j);c.on('close',()=>{const m=/Video:.*?\b(\d{3,5})x(\d{3,5})\b/.exec(t);m?r([+m[1],+m[2]]):j(Error('BILDE'))})});
   async function opptak({ff,fil,spill,fra=0}){
     const S=O.finnSpill(spill),les=S.les.filter(o=>!o.fra),[w,h]=await maal(ff,fil),H=Math.min(h,Math.ceil(Math.max(...les.map(o=>o.utsnitt[1]+o.utsnitt[3]))*Math.min(w/1920,h/1080)/2)*2),n=w*H*4,tider=[];let hale='',feil='';
@@ -28,7 +28,7 @@ module.exports=async({ort,kode,verk,si})=>{
         // Hele sider leses bare når de står stille. Da hoppes det over når du spiller. Er siden helt lik den i forrige bilde, sto svaret der også. Noen leses bare når teksten i utsnittet til et annet tall viser at det er riktig side (ved).
         if(o.stille&&fraSist>.03)continue;m.lest=nå;m.svar=await lesFelt(o,B,h,m,sett);if(m.svar){if(o.stille&&likSist!==undefined)R.push({...m.svar,t:likSist});R.push({...m.svar,t})}}};
     let t=fra;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har<n)continue;har=0;for(let v=0;tider.length<=nr&&v<200;v++)await new Promise(r=>setTimeout(r,5));t=tider[nr++]??t+2;await bilde(buf,t);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}}}
-    const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'code '+k));si({til:t,R,ferdig:true})}
+    const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'kode '+k));si({til:t,R,ferdig:true})}
   // Kampene i Star Rail. Først letes det i de hele bildene etter TOTAL DAMAGE og Remaining Action Value, og så leses bare de delene, med fem bilder i sekundet. Plassene er prøvd i 16:9, så andre formater leses ikke.
   const KF={tot:[1400,190,518,80],av:[1740,308,160,56],sp:[1352,948,82,44],hp:[905,64,75,26],navn:[660,96,552,48]},erTot=x=>x.p>=.85&&/\d{3}$/.test(x.t.replace(/[\s,.]/g,'')),erAv=x=>x.p>=.95&&/^\d{1,4}$/.test(x.t),FPS=5,HVER={tot:1,navn:1,av:3,sp:5,hp:5};
   // Går gjennom bildene fra FFmpeg ett for ett. tid er sekundet til bilde nummer i.
@@ -59,11 +59,10 @@ module.exports=async({ort,kode,verk,si})=>{
     // Større bilder krympes, for teksten på sidene er stor nok i 1920.
     const W=Math.min(w,1920)&~1,s=W/1920,H=Math.round(O.HEL*s)&~1;
     const lys=(d,x,y,b,hh)=>{let n=0,k=0;for(let j=Math.max(0,y);j<Math.min(H,y+hh);j+=3)for(let i=Math.max(0,x);i<Math.min(W,x+b);i+=3){n+=d[(j*W+i)*4+1];k++}return k?n/k:0};
-    return{W,H,kamp:S.kamp&&(async(d,felt)=>{const B={w:W,h:H,d},ut={},px=u=>[u[0]*s,u[1]*s,u[2]*s,Math.min(u[3]*s,H-u[1]*s)].map(Math.round);for(const f of felt){if(f==='midt')ut.midt=(await T.les(B,px(S.kamp.midt),Math.round(640*s))).filter(l=>l.p>=.8).map(l=>l.t).join(' ');else{const x=await T.linje(B,px(S.kamp.felt[f]));ut[f]=x.p>=.85?x.t:''}}return ut}),kampen:S.kamp,vf:F=>['-vf',`fps=${F}${w>W?`,scale=${W}:-2`:''},crop=${W}:${H}:0:0`],les:async(d,lang)=>SD.bilde(S,(await T.les({w:W,h:H,d},null,lang||W)).map(x=>({...x,x:x.x/s,y:x.y/s,b:x.b/s,h:x.h/s,lys:lys(d,Math.round(x.x),Math.round(x.y),Math.round(x.b),Math.round(x.h))})))}};
+    return{W,H,vf:F=>['-vf',`fps=${F}${w>W?`,scale=${W}:-2`:''},crop=${W}:${H}:0:0`],les:async(d,lang)=>SD.bilde(S,(await T.les({w:W,h:H,d},null,lang||W)).map(x=>({...x,x:x.x/s,y:x.y/s,b:x.b/s,h:x.h/s,lys:lys(d,Math.round(x.x),Math.round(x.y),Math.round(x.b),Math.round(x.h))})))}};
   async function sider({ff,fil,spill,l,fra=0}){
-    const M=await sidemaal(ff,fil,spill);if(!M)return si({til:l,R:[],ferdig:true});const F=10,G=SD.vakt(ulike),KV=M.kamp&&SD.kampvakt(M.kampen,fra);let antall=0,R=[],sagt=Date.now();
-    await strom(ff,[...(fra?['-ss',String(fra)]:[]),'-i',fil],M.vf(F),M.W*M.H*4,async(d,i)=>{const t=+(fra+i/F).toFixed(2);if(Date.now()-sagt>4e3){sagt=Date.now();const til=KV?KV.til(t):t;if(til>=fra){si({til,R:R.filter(r=>r.t<=til)});R=R.filter(r=>r.t>til)}}
-      const felt=KV?KV.vil(t):[];if(felt.length){const k=KV.se(t,await M.kamp(d,felt));if(k)R.push({t,e:[k]})}
+    const M=await sidemaal(ff,fil,spill);if(!M)return si({til:l,R:[],ferdig:true});const F=10,G=SD.vakt(ulike);let antall=0,R=[],sagt=Date.now();
+    await strom(ff,[...(fra?['-ss',String(fra)]:[]),'-i',fil],M.vf(F),M.W*M.H*4,async(d,i)=>{const t=+(fra+i/F).toFixed(2);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}
       const lang=G.se(ruter({w:M.W,h:M.H,d},[0,0,M.W,M.H]),t);if(!lang)return;antall++;const e=await M.les(d,lang>1?Math.min(M.W,1600):M.W);G.svar(e);if(e.length)R.push({t,e})});
     si({til:l,R,antall,ferdig:true})}
   // Det som bare sto i ett bilde, ses på om igjen: bildene rett rundt, nærmest først, i en annen størrelse, til to lesinger sier det samme.
@@ -72,19 +71,7 @@ module.exports=async({ort,kode,verk,si})=>{
       B.sort((p,q)=>Math.abs(p.t-t)-Math.abs(q.t-t));const sett=new Map;for(const[i,b]of B.slice(0,6).entries()){const e=await M.les(b.d,i%2?M.W:Math.min(M.W,1600));for(const x of e)sett.set(JSON.stringify([x.type,x.k,x.d]),(sett.get(JSON.stringify([x.type,x.k,x.d]))||0)+1);if(e.length)R.push({t:+b.t.toFixed(2),e});if(i>0&&e.length&&e.every(x=>sett.get(JSON.stringify([x.type,x.k,x.d]))>1))break}
       si({om:t,R})}
     si({ferdig:true})}
-  // Et lite utsnitt av bildet der et tall sto, til kontrollsiden. T er sekundene det letes i, S er måtene tallet kan være skrevet på. Finnes det ikke igjen, blir det ikke noe bilde.
-  async function utklipp({ff,fil,P}){
-    const[w,h]=await maal(ff,fil),W=Math.min(w,1920)&~1,s=Math.min(w/1920,h/1080)*W/w,H=Math.min(Math.round(O.HEL*s),Math.round(h*W/w))&~1,vf=`${w>W?`scale=${W}:-2,`:''}crop=${W}:${H}:0:0`,ren=t=>t.toLowerCase().replace(/[\s,.]/g,'').replace(/(?<=\d)of(?=\d)/,'/'),sett=new Map;
-    const bilde=async t=>{const k=t.toFixed(2);if(!sett.has(k)){let B=null;await strom(ff,['-ss',k,'-i',fil],['-frames:v','1','-vf',vf],W*H*4,async d=>{B={w:W,h:H,d:Buffer.from(d)}}).catch(()=>{});sett.set(k,B&&{B,L:await T.les(B,null,W)});if(sett.size>4)sett.delete(sett.keys().next().value)}return sett.get(k)};
-    // Hele teksten er best, så et tall som står alene i linjen. En del av et lengre tall er aldri riktig.
-    const finn=(L,S)=>{for(const q of S.map(ren)){const E=L.filter(x=>ren(x.t)===q);if(E.length)return E.sort((a,b)=>b.p-a.p||b.h-a.h)[0];const re=new RegExp('(^|[^\\d])'+q.replace('/','\\/')+'($|[^\\d])'),M=L.filter(x=>re.test(x.t.toLowerCase().replace(/(?<=\d)[,.](?=\d{3})/g,'').replace(/\s*(\/|of)\s*/g,'/')));if(M.length)return M.sort((a,b)=>a.t.length-b.t.length)[0]}return null};
-    for(const p of P){let b=null;for(const t of new Set(p.T.map(t=>+t.toFixed(2)))){const x=await bilde(t),l=x&&finn(x.L,p.S);if(!l)continue;
-        const hh=Math.min(H,Math.max(l.h*2.6,l.b*1.35/2.64,54*s)),bb=Math.min(W,hh*2.64),X=Math.max(0,Math.min(W-bb,l.x+l.b/2-bb/2)),Y=Math.max(0,Math.min(H-hh,l.y+l.h/2-hh/2));
-        const c=[bb,hh,X,Y].map(v=>Math.floor(v/2)*2),D=[];await new Promise((r,j)=>{const q=spawn(ff,['-v','error','-f','rawvideo','-pix_fmt','bgra','-s',`${W}x${H}`,'-i','-','-vf',`crop=${c.join(':')},scale=396:150`,'-q:v','3','-f','mjpeg','-'],{windowsHide:true,stdio:['pipe','pipe','ignore']});q.stdin.on('error',()=>{});q.stdout.on('data',d=>D.push(d));q.on('error',j);q.on('close',r);q.stdin.end(x.B.d)});
-        if(D.length)b={b:'data:image/jpeg;base64,'+Buffer.concat(D).toString('base64'),r:[(l.x-c[2])/c[0],(l.y-c[3])/c[1],l.b/c[0],l.h/c[1]].map(v=>+Math.max(0,Math.min(1,v)).toFixed(3))};break}
-      si({nr:p.nr,b})}
-    si({ferdig:true})}
   // Et prøvebilde er det øverste av et bilde, og svaret er kjent. h er høyden på hele spillbildet.
   const prov=async({ff,fil,spill,felt,h})=>{const[w,H]=await maal(ff,fil),d=await new Promise((r,j)=>{const D=[],c=spawn(ff,['-v','error','-i',fil,'-frames:v','1','-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});c.stdout.on('data',b=>D.push(b));c.on('error',j);c.on('close',()=>r(Buffer.concat(D)))});si({svar:await lesFelt(O.finnSpill(spill).les.find(o=>o.felt===felt),{w,h:H,d},h||H)})};
-  return{opptak,prov,kamper,sider,siderom,utklipp,lesFelt,O,slutt:T.slutt};
+  return{opptak,prov,kamper,sider,siderom,lesFelt,O,slutt:T.slutt};
 };

@@ -4,10 +4,10 @@ const sdHer=()=>page==='spill'&&!sideNavn&&spillFane()==='ko',sdFelt=()=>$('dlg'
 // Id-en i adressen, '' når det er en annen side på Steam, og null når det ikke er Steam.
 function sdId(t){let u;try{u=new URL(t)}catch{return null}return/^https?:$/.test(u.protocol)&&u.hostname==='store.steampowered.com'?/^\/(?:agecheck\/)?app\/(\d{1,10})(?:\/|$)/.exec(u.pathname)?.[1]||'':null}
 async function sdHent(t,maal={}){
-  const st=store,id=sdId(t);if(id===null)return say('Only addresses from store.steampowered.com work here.');if(!id)return say('That isn’t the page of a game.');if(venterPåFil())return;
+  const st=store,id=sdId(t);if(id===null)return say('Only addresses from store.steampowered.com work here.');if(!id)return say('That is not the page of a game.');if(venterPåFil())return;
   const har=bibliotek().find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id));if(har)return leggIKo(har.n,maal);if(!own)return say('Available in the app on your PC.');
   say('Getting the game from Steam…');let r;try{r=JSON.parse(await desk.fs.readFile('slippsok:https://store.steampowered.com/app/'+id,'utf8'))[0]}catch{if(st!==store||!loaded)return;return say('Steam didn’t answer. Try again in a moment.')}
-  if(st!==store||!loaded)return;if(!r?.n||!DATO.test(r.d))return say('That isn’t the page of a game.');if(venterPåFil())return;if(r.d.length===10&&until(r.d)<=0)leggIKo(r.n,{...maal,s:id});else leggSlipp({n:r.n,q:r.q||'',s:id,d:r.d});
+  if(st!==store||!loaded)return;if(!r?.n||!DATO.test(r.d))return say('That is not the page of a game.');if(venterPåFil())return;if(r.d.length===10&&until(r.d)<=0)leggIKo(r.n,{...maal,s:id});else leggSlipp({n:r.n,q:r.q||'',s:id,d:r.d});
 }
 const sdBort=()=>$('sdslipp')?.remove(),sdLenke=e=>!sdEgen&&!!e.dataTransfer?.types.includes('text/uri-list')&&!e.dataTransfer.types.includes('Files')&&sdHer();
 document.addEventListener('dragstart',()=>sdEgen=true,true);document.addEventListener('dragend',()=>sdEgen=false,true);

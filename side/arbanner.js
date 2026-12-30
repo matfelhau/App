@@ -26,7 +26,7 @@ function arbPass(){
 }
 addEventListener('resize',arbPass);
 // ARBS={arbN: {b: det forstørrede bildet, k: fargen i venstre kant}}. De fire siste beholdes. Et lite bilde forstørres mykt og skarpes etterpå, så det ikke blir kantete, og litt korn gjør at flatene ikke ser strukket ut. Gjøres én gang for hvert bilde, og aldri mens du spiller.
-const ARBS=new Map,ARBSKARP=1600,arbN=(ar,f)=>[ar,f.id,mbRad((f.id==='topp'?'t|':'a|')+ar)?.f||'',f.m.join('x'),f.b.length].join('|');
+const ARBS=new Map,ARBSKARP=1600,arbN=(ar,f)=>[ar,f.id,f.m.join('x'),f.b.length].join('|');
 function arbSkarp(e,m){
   const n=e.dataset.n,im=e.querySelector('.arbi');if(ARBS.has(n)){const x=ARBS.get(n);if(x?.k)e.style.setProperty('--k',x.k);return}
   if(!im.complete||!im.naturalWidth){im.addEventListener('load',()=>{if(im.isConnected)arbPass()},{once:true});return}
@@ -51,8 +51,7 @@ function arbFlytt(dx,dy){
 }
 const arbUt=()=>{arbF=null;draw();document.querySelector('[data-do=arbmeny]')?.focus({preventScroll:true})};
 function arbLagre(){
-  if(!arbF||venterPåFil())return;const k='t|'+arbF.ar,u=arbF.U.map(v=>Math.round(v*100)/100);if(u.join()==='50,30,1')u[1]=30.01; // 50,30,1 betyr at ingenting er valgt
-  store.musbild={...store.musbild,[k]:{...mbRad(k),u}};save();arbUt();
+  if(!arbF||venterPåFil())return;const k='t|'+arbF.ar,u=arbF.U.map(v=>Math.round(v*100)/100);store.musbild={...store.musbild,[k]:{...mbRad(k),u}};save();arbUt();
 }
 let arbDra=null;
 document.addEventListener('pointerdown',e=>{if(e.button===0&&e.target.matches?.('.arbd')){arbDra=[e.clientX,e.clientY];e.target.setPointerCapture(e.pointerId)}});

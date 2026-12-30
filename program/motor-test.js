@@ -64,7 +64,7 @@ async function prøve(n,f){
   console.log('ok spill bak vindu, begge rekkefølger, ny side, pause og måling av');ant++;
   const lagVakt=new Function(`
     let spiller=false,spillApent=false,pause='0',quitting=false,asked=0,side,ant=0,bytter=0;
-    const win32=true,dev=false,bundle={files:{'skall.js':1}},PROG='',state={},saveState=null,put=null,lib={},next=null,busy=false,opptak=null,aichat=null,utkast=null,jobber=null,MIN=60000;
+    const win32=true,dev=false,bundle={files:{'skall.js':1}},PROG='',state={},saveState=null,put=null,lib={},next=null,busy=false,opptak=null,aichat=null,jobber=null,MIN=60000;
     const tom=()=>{},quiet=tom,sjekk=tom,varselBort=tom,musSlutt=tom,tastReg=tom,menu=tom,win={isVisible:()=>true};
     const last=(n,o)=>{side=o;return{prøv:async()=>ant++,klar:()=>true,bytt:async()=>bytter++,avbryt:tom}};
     ${feltSjekk}

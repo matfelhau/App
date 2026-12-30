@@ -12,10 +12,10 @@ function msAlle(){
   const D=store.days,S=store.lytt||[],t=Date.now(),nå=key(t),L=D[nå]?.ly,id=[Object.keys(D).length,nå,S.length,L?.length,L?.at(-1),store.lyttav,lyNr].join('|');
   // Regn på nytt hvis klokken gikk bakover eller har tatt igjen neste avspilling.
   if(msHusk[0]===D&&msHusk[3]===store.lytt&&msHusk[1]===id&&msHusk[4]<=t&&t<msHusk[5])return msHusk[2];
-  const P=[],AR=[];let neste=Infinity;
+  const P=[];let neste=Infinity;
   for(const k of Object.keys(D).sort())if(k<=nå&&D[k].ly)for(const x of lyDag(k,Infinity)){
     if(x.s*1000>t){neste=Math.min(neste,x.s*1000);continue}
-    const s=S[x.i];if(s[0])P.push({...x,k,t:s[0],a:s[1],ar:AR[x.i]??=sjNokkel(s[1]),al:S[x.opprinnelig]?.[3]||s[3]})
+    const s=S[x.i];if(s[0])P.push({...x,k,t:s[0],a:s[1],ar:sjNokkel(s[1]),al:S[x.opprinnelig]?.[3]||s[3]})
   }
   msHusk=[D,id,P,store.lytt,t,neste];return P;
 }

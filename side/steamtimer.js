@@ -45,7 +45,7 @@ function steamVakt(){
   return ()=>nr===steamTur&&st===store&&loaded&&$('dlg').open&&f&&f===$('sfe')
 }
 async function steamHent(v=''){
-  const aktiv=steamVakt(),f=$('sfe'),b=$('sg');if(f)f.hidden=true;if(b){b.disabled=true;b.textContent='Asking Steam…'}
+  const aktiv=steamVakt(),f=$('sfe'),b=$('sg');if(f)f.hidden=true;if(b){b.disabled=true;b.textContent='Asking Steam …'}
   try{const S=await steamLes(v);if(!aktiv())return;if(S.velg){$('dlg').innerHTML=`<div class="f"><h2>Which account is yours?</h2><p class="m">Found on this PC.</p>${S.velg.map((n,i)=>`<button class="bt" data-do="steamkonto" data-id="${i}">${esc(n)}</button>`).join('')}<p class="fm" id="sfe" role="alert" hidden></p><div class="end"><button class="bt" data-do="close">Cancel</button></div></div>`;return}steamVis(S.spill)}
   catch(e){if(!aktiv())return;if(/STEAM: konto/.test(e.message)&&$('sl'))$('sl').hidden=false;const t=/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC. Paste the link to your profile.':steamFeil(e);if($('sfe')){$('sfe').hidden=false;$('sfe').textContent=t}else say(t);if(b){b.disabled=false;b.textContent='Show my hours'}}
 }

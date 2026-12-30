@@ -25,7 +25,7 @@ const minneNy=()=>{sqvNy();const k=$('pcmaal');if(k&&$('dlg').open)k.outerHTML=p
 // Et spill lukkes bare fra siden sin, etter et trykk. Det blir bedt pent først. Står det igjen etter ti sekunder, spør MAYA før det tvinges.
 let spillLukkes='';
 async function spillukk(x,tving=0){
-  if(spillLukkes)return;spillLukkes=x.n;say(tving?`Forcing ${visX(x)} to close…`:`Asked ${visX(x)} to close…`);let s;try{s=await desk.fs.readFile('spillukk:'+JSON.stringify({sti:spillSti(x),tving}),'utf8')}catch(e){say(`Couldn’t close ${visX(x)}: ${grunn(e)}`);return}finally{spillLukkes=''}
+  if(spillLukkes)return;spillLukkes=x.n;say(tving?`Forcing ${visX(x)} to close …`:`Asked ${visX(x)} to close …`);let s;try{s=await desk.fs.readFile('spillukk:'+JSON.stringify({sti:spillSti(x),tving}),'utf8')}catch(e){say(`Couldn’t close ${visX(x)}: ${grunn(e)}`);return}finally{spillLukkes=''}
   if(s==='borte')return say(`${visX(x)} is closed.`);if(s==='nekt'||tving)return say(`Windows didn’t let MAYA close ${visX(x)}. You can close it in Task Manager with Ctrl + Shift + Esc.`);
   const spør=()=>bekreft(`Force ${visX(x)} to close?`,'It hasn’t closed yet. It may be asking if you want to save. Anything you have not saved is lost if you force it.','Force it to close','sgtving',x.n);$('dlg').open||$('smeny')||playing()?sayFast(`${visX(x)} is still open.`,'Force it to close',spør):spør();
 }

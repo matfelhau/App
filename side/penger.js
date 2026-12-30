@@ -2,8 +2,7 @@
 // store.penger = {val: 'kr',
 //   kj: [{id, d: dag, n: spill, t: type, p: hva, b: beløp, k: 'selv' eller 'opptak'}],
 //   ab: [{id, n: tjeneste, p: plan, pr: [[fra, beløp, ny h når den ble byttet], …], h: 'mnd' eller 'aar' fra første dag, til: siste dag det ble betalt}],
-//   f: [{id, d, n, t, p, b, kl}] forslag fra opptak som ikke er besvart, nei: [besvarte id-er],
-//   kortlest: [[id på forslag, kjøps-id-er som alt var ført samme dag]]}.
+//   f: [{id, d, n, t, p, b, kl}] forslag fra opptak som ikke er besvart, nei: [id-er du har sagt nei til]}.
 // Typene er kort, pass, topp og annet, og abo for det som føres av seg selv. Beløpene ligger bare i datafilen på denne PC-en: aldri i varsler, bilder eller søk, og aldri kort, e-post eller kvitteringer.
 const PZT={kort:['Monthly card','calendar-days','monthly cards'],pass:['Battle pass','ticket','battle passes'],topp:['Top-up','coins','top-ups'],annet:['Other','gift','other purchases'],abo:['Subscription','repeat','payments']},PZAI=['ChatGPT','Claude','Codex','Gemini'],PZMAKS=1e6;
 // Pakkene i spillene med pris fra App Store i Norge, lest i november 2026. Prisen på PC kan være en annen, så den kan rettes, og MAYA husker det du skrev. null: prisen er ukjent.
@@ -31,11 +30,6 @@ function reddPenger(s,K){
 function renskPenger(s){
   if(s.penger===undefined)return;reddPenger(s);const P=s.penger;P.val=pzTekst(P.val,6)?P.val:'kr';
   if(P.f!==undefined){P.f=Array.isArray(P.f)?P.f.filter(x=>pzKjOk({...x,b:x?.b??0,p:x?.p||'?'})).slice(-50):[];if(!P.f.length)delete P.f}if(P.nei!==undefined)P.nei=Array.isArray(P.nei)?P.nei.filter(x=>typeof x==='string').slice(-200):[];
-  if(P.kortlest!==undefined){
-    const kjent=new Set([...(P.nei||[]),...(P.f||[]).map(x=>x.id)]);
-    P.kortlest=Array.isArray(P.kortlest)?P.kortlest.filter(r=>Array.isArray(r)&&r.length===2&&kjent.has(r[0])&&Array.isArray(r[1])&&r[1].every(i=>typeof i==='string')).slice(-250):[];
-    if(!P.kortlest.length)delete P.kortlest
-  }
 }
 // Slås to spill sammen, eller får et spill et annet navn, følger kjøpene med.
 const pzFlytt=(s,g,n)=>{for(const f of['kj','f'])for(const x of s.penger?.[f]||[])if(x.n===g)x.n=n};
@@ -73,7 +67,7 @@ function pzGraf(L){
 const pzHva=g=>[...g.T].sort((a,b)=>b[1][1]-a[1][1]).map(([t,[c]])=>c===1?t==='abo'?'1 payment':PZT[t][0]:`${c} ${PZT[t][2]}`).join(', ');
 const pzTom=t=>`<p class="m pztom">${t}</p>`;
 function pengeside(){
-  const i=key(Date.now()),P=pzP(),ny=`<button class="bt" data-do="pzny">${ic('plus')}Add purchase</button>`;
+  const i=key(Date.now()),P=pzP(),ny=`<button class="bt bk" data-do="pzny">${ic('plus')}Add purchase</button>`;
   if(!P.kj.length&&!P.ab.length&&!P.f?.length)return['Spending','',ny,`<section>${tomSide('coins','Nothing here yet','Add a subscription once, and MAYA fills it in every month. For a game, pick what you bought. Everything stays on this PC.',`<span class="pzt"><button class="bt" data-do="pzabo">Add subscription</button></span>`)}</section>`];
   const A=pzAlt(),Y=[...new Set([i.slice(0,4),...A.map(x=>x.d.slice(0,4))])].sort();if(!Y.includes(pzAar))pzAar=A[0]?.d.slice(0,4)||i.slice(0,4);
   const L=A.filter(x=>x.d.startsWith(pzAar)),m=i.slice(0,7),M=A.filter(x=>x.d.startsWith(m)),f=mndFlytt(m,-1),F=A.filter(x=>x.d.startsWith(f)&&x.d.slice(8)<=i.slice(8)),dm=pzSum(M)-pzSum(F),G=pzGrupper(L),TG=G.filter(g=>g.t>=1&&g.m>0),kt=add(TG.map(g=>g.m))/Math.max(1,add(TG.map(g=>g.t))),K=pzKommer(),n30=pzFornyes(30),kort=k=>fmt(from(k.slice(0,7)+'-01'),{month:'short'}),dt=Math.abs(dm)<10?pzKr(Math.abs(dm)):pzKr(Math.round(Math.abs(dm)));
@@ -164,27 +158,19 @@ function pzForslag(L){
   if(!loaded||demo)return;const P=pzP(),nye=[],dag=(d,n)=>key(+from(d)+n*864e5+432e5),naer=(a,b,n)=>a>=dag(b,-n)&&a<=dag(b,n);
   const foer=(n,t,ok)=>P.kj.some(x=>x.n===n&&x.t===t&&ok(x.d))||(P.f||[]).some(x=>x.n===n&&x.t===t&&ok(x.d)),nei=(n,t,d)=>(P.nei||[]).some(i=>{const[a,b,c,e]=i.split('|');return!e&&a===n&&b===t&&pzErDag(c)&&naer(c,d,5)});
   // Flere kort kjøpt på forhånd: spillet viser når det siste går ut, men ikke når de ble kjøpt. Da spør MAYA én gang om alle som er nye, og datoen kan rettes.
-  // Id-en er spill|kort|dagen det siste går ut|til|dagen det ble lest. Eldre lesinger avklarer hele dagen.
-  // Nye lesinger husker hvilke kort som alt var ført, slik at også nye kjøp samme dag flytter utløpet 30 dager fram.
+  // Id-en til et slikt spørsmål er spill|kort|dagen det siste går ut|til|dagen det ble lest. Alt til og med den dagen er avklart. Hvert kort som er ført eller avvist etterpå, flytter dagen 30 dager fram.
   const lager=(n,E,v)=>{
     const T=[...(P.nei||[]),...(P.f||[]).map(x=>x.id)].map(i=>i.split('|')).filter(i=>i[0]===n&&i[1]==='kort'&&i[3]==='til'&&pzErDag(i[2])).sort((a,b)=>a[2]<b[2]?-1:1).at(-1);
     if(!T)return{ant:Math.ceil(v/30)-P.kj.filter(x=>x.n===n&&x.t==='kort'&&x.d>dag(E,-v-30)).length};
     const lest=pzErDag(T[4])?T[4]:'',nye=new Map;for(const x of P.kj)if(x.n===n&&x.t==='kort'&&!x.id.includes('|til'))nye.set(x.id,x.d);for(const i of P.nei||[]){const[a,b,c,e]=i.split('|');if(!e&&a===n&&b==='kort'&&pzErDag(c)&&!nye.has(i))nye.set(i,c)}
-    const id=T.join('|'),før=P.kortlest?.findLast(r=>r[0]===id)?.[1],dager=[...nye.values()].filter(d=>d>lest);
-    if(før)for(const x of P.kj)if(x.n===n&&x.t==='kort'&&x.k==='selv'&&x.d===lest&&!før.includes(x.id))dager.push(x.d);
-    const kjent=dager.sort().reduce((s,d)=>dag(d>s?d:s,30),T[2]);return{kjent,ant:Math.min(Math.ceil(v/30),Math.round((from(E)-from(kjent))/2592e6))}};
+    const kjent=[...nye.values()].filter(d=>d>lest).sort().reduce((s,d)=>dag(d>s?d:s,30),T[2]);return{kjent,ant:Math.min(Math.ceil(v/30),Math.round((from(E)-from(kjent))/2592e6))}};
   // Sa du nei til det ene kortet MAYA spurte om før, spør den ikke om flere. Et ubesvart spørsmål om ett byttes ut med det om alle.
   const sagtNei=(n,fra)=>(P.nei||[]).some(i=>{const[a,b,c,e]=i.split('|');return!e&&a===n&&b==='kort'&&pzErDag(c)&&c>fra&&!P.kj.some(x=>x.id===i)});
   const legg=(n,t,d,nokkel,ant=1)=>{const s=P.kj.filter(x=>x.n===n&&x.t===t).sort((a,b)=>a.d<b.d?-1:1).at(-1),K=PZPK[n][t==='kort'?2:3][0];nye.push({id:`${n}|${t}|${nokkel}`,d,n,t,p:s?.p||K[0],b:s?s.b:K[1],kl:Date.now(),...(ant>1?{ant}:{})})};
   for(const n in L){if(!PZPK[n])continue;const{kort:k,passkjop:p}=L[n];
     if(k?.v>0&&Date.now()-k.kl<5184e6){const lest=key(k.kl),start=dag(lest,k.v-30),d=start<lest?start:lest,E=dag(lest,k.v),{kjent,ant}=lager(n,E,k.v);if(k.v>30||kjent&&E<=dag(kjent,5)){if(k.v>30&&ant>0&&ant<13&&(kjent||!sagtNei(n,dag(lest,-31)))){P.f=(P.f||[]).filter(x=>!(x.n===n&&x.t==='kort'&&!x.id.includes('|til')));legg(n,'kort',lest,`${E}|til|${lest}`,ant)}}else if(!foer(n,'kort',x=>x>dag(d,-25)&&x<=dag(d,5))&&!nei(n,'kort',d))legg(n,'kort',d,d)}
     if(p?.v===1&&p.igjenMin>0&&Date.now()-p.kl<5184e6){const slutt=key(p.kl+p.igjenMin*6e4);if(!foer(n,'pass',x=>x>dag(slutt,-42)&&x<=slutt)&&!nei(n,'pass',slutt))legg(n,'pass',key(p.kl),slutt)}}
-  if(nye.length){const Q=pzSkriv();Q.f=[...(Q.f||[]),...nye].slice(-50);
-    for(const x of nye)if(x.id.includes('|til|')){
-      const id=Q.kj.filter(y=>y.n===x.n&&y.t==='kort'&&y.k==='selv'&&y.d===x.d).map(y=>y.id);
-      Q.kortlest=[...(Q.kortlest||[]),[x.id,id]].slice(-250)
-    }
-    save()}
+  if(nye.length){const Q=pzSkriv();Q.f=[...(Q.f||[]),...nye].slice(-50);save()}
 }
 document.addEventListener('change',e=>{if(e.target.id==='pzaarv'){pzAar=e.target.value;draw()}});
 const PZDO={pzny:()=>pzSkjema(),pzabo:()=>pzAbo(),pzaar:y=>{pzAar=y;draw()},pzhvor:()=>{pzHvorAlle=!pzHvorAlle;draw()},pzalle:()=>{pzAlle=!pzAlle;draw()},pzendre:id=>pzEndre(id),pzslett:id=>pzSlett(id),pzja:id=>pzSvar(id,true),pznei:id=>pzSvar(id,false),pzigjen:id=>{const x=pzP().kj.find(x=>x.id===id);if(x)pzInn({d:key(Date.now()),n:x.n,t:x.t,p:x.p,b:x.b,k:'selv'})}};

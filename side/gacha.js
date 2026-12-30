@@ -32,7 +32,7 @@ function gqSpill(){
   const L=gqL(),M=new Map(L.map(x=>[likt(x.n),x.n])),skjult=nSkjult();for(const n in store.apps)if(catOf(n)==='Spill'&&erGacha(n)&&!M.has(likt(n)))M.set(likt(n),n);
   return[...M.values()].filter(n=>!gqX(n).av&&!skjult(n));
 }
-function gqValg(n,x=gqX(n)){const g=gachaInfo(n),c=x.c||{},e=c.e===undefined?g?.[1]:c.e;const nt=c.nt??gsNyDag(g?.[2]);return{nt:nt??180,vet:nt!==null,uk:c.uk===undefined?g?.[3]??null:c.uk,e:e?{navn:e[0],tak:e[1],min:e[2]}:null}}
+function gqValg(n,x=gqX(n)){const g=gachaInfo(n),c=x.c||{},e=c.e===undefined?g?.[1]:c.e;return{nt:c.nt??g?.[2]??180,vet:(c.nt??g?.[2]??null)!==null,uk:c.uk===undefined?g?.[3]??null:c.uk,e:e?{navn:e[0],tak:e[1],min:e[2]}:null}}
 // Det nyeste sikre tallet gjelder, enten du skrev det eller det ble lest fra et opptak. Er det nyeste usikkert, vises det ved siden av.
 function gqEnergi(n,x=gqX(n),I=gqValg(n,x)){
   const l=gqLest[n]?.energi,E=I.e;if(!E)return null;const sikker=l&&(l.sikker?l:l.forrige)||null;let v=null;
@@ -50,7 +50,7 @@ const gqSist=(n,x=gqX(n))=>Math.max(medNavn(n).sist||0,x.e?.t||0,x.lagt||0,x.d?D
 /* Alt som gjenstår, for den som viser det andre steder (Next): én rad per spill du har åpnet de siste 14 dagene.
    {n, dag: {ferdig, slutt}, uke: {ferdig, slutt} eller null, energi: {navn, naa, tak, full, sikker} eller null, spilt: minutter siden ny dag}. Hak av med gqHak(n,'d') eller gqHak(n,'u'). */
 const gqOppgaver=()=>gqSpill().filter(n=>Date.now()-gqSist(n)<14*GQDAG).map(n=>{const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),e=gqEnergi(n,x,I),ny=gqNyDag(I.nt),fra=ny-GQDAG;
-  return{n,dag:{ferdig:F.d,slutt:ny,vet:I.vet},uke:I.uk===null?null:{ferdig:F.u,slutt:gqNyUke(I.nt,I.uk)},energi:e&&e.v!==null?{navn:e.navn,naa:e.naa,tak:e.tak,full:e.full,sikker:!e.tvil&&!e.spilt&&!e.gammel}:null,spilt:add(gameSess().filter(s=>s.n===n&&s.e>fra).map(s=>Math.min(s.m,(s.e-Math.max(s.s,fra))/6e4)))}});
+  return{n,dag:{ferdig:F.d,slutt:ny},uke:I.uk===null?null:{ferdig:F.u,slutt:gqNyUke(I.nt,I.uk)},energi:e&&e.v!==null?{navn:e.navn,naa:e.naa,tak:e.tak,full:e.full,sikker:!e.tvil&&!e.spilt&&!e.gammel}:null,spilt:add(gameSess().filter(s=>s.n===n&&s.e>fra).map(s=>Math.min(s.m,(s.e-Math.max(s.s,fra))/6e4)))}});
 // Haster, i denne rekkefølgen: energien er full innen fire timer, passet rekkes ikke, noe slutter innen tre dager. Dailies alene haster ikke, ellers hastet alle hver morgen.
 function gqHast(n){
   const x=gqX(n),e=gqEnergi(n,x);if(e&&e.v!==null&&e.full-Date.now()<144e5)return 3;if(gqPass(n).some(p=>!passTall(p).klarer))return 2;const k=gqKortet(n);return k&&until(k.slutt)<=3||gqEvs(x).some(v=>until(v[2])<=3)?1:0;
@@ -184,13 +184,13 @@ function gqTider(n){
   skjema(esc(vis(n)),`${fire?`<label>Server<select class="in" id="gqs">${GSERVER.map(([v,t])=>`<option value="${v}" ${v===I.nt?'selected':''}>${t}</option>`).join('')}${GSERVER.some(s=>s[0]===I.nt)?'':'<option value="" selected>Another time</option>'}</select></label>`:''}<div class="to2"><label>New day, your time<input class="in" id="gqk" type="time" required value="${gqLokal(I.nt)}"></label><label>New week<select class="in" id="gqu"><option value="">Don’t show weeklies</option>${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((t,i)=>`<option value="${i}" ${I.uk===i?'selected':''}>${t}</option>`).join('')}</select></label></div>
     <label>What fills up over time, optional<input class="in" id="gqi" maxlength="40" placeholder="For example Stamina" value="${esc(e?.navn||'')}"></label><div class="to2"><label>Full at<input class="in" id="gqt" type="number" min="1" max="9999" step="1" value="${e?.tak||''}"></label><label>Minutes for one<input class="in" id="gqm" type="number" min="0.1" max="1440" step="any" value="${e?.min||''}"></label></div><p class="fm" id="gqf1" role="alert" hidden></p>`,'Save',()=>{
     const navn=$('gqi').value.trim(),tak=+$('gqt').value,min=+$('gqm').value,E=navn?[navn,tak,min]:false;if(E&&!gqErE(E)){$('gqf1').hidden=false;$('gqf1').textContent='Fill in when it is full, and how many minutes one takes.';return}
-    const nt=$('gqk').value===gqLokal(I.nt)?I.nt:gqUtc($('gqk').value),uk=$('gqu').value===''?null:+$('gqu').value,c={};const gn=gsNyDag(g?.[2]);if(gn!==nt)if(gn!==null||I.vet||nt!==I.nt)c.nt=nt;if((g?.[3]??null)!==uk)c.uk=uk;if(JSON.stringify(E||null)!==JSON.stringify(g?.[1]||null))c.e=E;
+    const nt=$('gqk').value===gqLokal(I.nt)?I.nt:gqUtc($('gqk').value),uk=$('gqu').value===''?null:+$('gqu').value,c={};if(!g||g[2]!==nt)if(g?.[2]!=null||I.vet||nt!==I.nt)c.nt=nt;if((g?.[3]??null)!==uk)c.uk=uk;if(JSON.stringify(E||null)!==JSON.stringify(g?.[1]||null))c.e=E;
     gqEndre(n,x=>{if(Object.keys(c).length)x.c=c;else delete x.c},`${vis(n)} is changed.`)});
   if($('gqs'))$('gqs').onchange=()=>{if($('gqs').value)$('gqk').value=gqLokal(+$('gqs').value)};
 }
 // Siden «Gacha games» i Settings, under Games.
 function gqRader(row){
-  return[row('Games on the page','Games MAYA knows show up when you play them','<button class="bt" data-do="gqvelg">Choose games</button>'),...gqSpill().sort((a,b)=>vis(a).localeCompare(vis(b))).map(n=>{const I=gqValg(n),s=GSFIRE.includes(gachaInfo(n)?.[0])&&GSERVER.find(s=>s[0]===I.nt)?.[1];return row(esc(vis(n)),[s,I.vet?`New day at ${gqLokal(I.nt)}`:'',I.e?`${esc(I.e.navn)} is full at ${nf(I.e.tak)}`:''].filter(Boolean).join('. '),`<button class="bt" data-do="gqtider" data-id="${esc(n)}" aria-label="Edit ${esc(vis(n))}">Edit</button>`)})];
+  return[row('Games on the page','Games MAYA knows show up when you play them','<button class="bt" data-do="gqvelg">Choose games</button>'),...gqSpill().sort((a,b)=>vis(a).localeCompare(vis(b))).map(n=>{const I=gqValg(n),s=GSFIRE.includes(gachaInfo(n)?.[0])&&GSERVER.find(s=>s[0]===I.nt)?.[1];return row(esc(vis(n)),[s,I.vet?`New day at ${gqLokal(I.nt)}`:'Not set up yet',I.e?`${esc(I.e.navn)} is full at ${nf(I.e.tak)}`:''].filter(Boolean).join('. '),`<button class="bt" data-do="gqtider" data-id="${esc(n)}" aria-label="Edit ${esc(vis(n))}">Edit</button>`)})];
 }
 const GQDO={gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>{gqLiten=!gqLiten;draw()},gqapne:n=>{gqApen=gqApen===n?'':n;draw()},
   gqkjop:n=>pzKjopI(n),gqnypass:n=>{const l=gqLest[n]?.pass;passSkjema(l?.sikker&&l.max>0&&gqLestSlutt(l)>=Date.now()?{n,max:l.max,nivaa:l.v,slutt:l.igjenMin>0?gqPassDag(l):''}:{n})},gqmeny:gqMeny,

@@ -1,8 +1,7 @@
 name: Vinduet til Spotify
 on:
   push:
-    branches: ['prove/spotifyvindu', 'claude/project-thread-wuuan0']
-    paths: ['program/spotifyvindu-test.js', '.github/workflows/spotifyvindu.yml']
+    branches: ['prove/spotifyvindu']
 permissions:
   contents: read
 jobs:
