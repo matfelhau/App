@@ -157,7 +157,7 @@ function pzAboEndre(id){
 }
 /* ---------- Forslag fra opptak: ingenting føres før du trykker Yes ---------- */
 function pzSvar(id,ja){
-  if(venterPåFil())return;const P=pzSkriv(),x=P.f?.find(x=>x.id===id);if(!x)return;const før=structuredClone(P);P.f=P.f.filter(y=>y!==x);if(!P.f.length)delete P.f;P.nei=[...(P.nei||[]),id].slice(-200);if(ja)for(let i=0,a=x.ant>1&&x.ant<13?x.ant:1;i<a;i++)P.kj.push({id:i?id+'|'+(i+1):id,d:x.d,n:x.n,t:x.t,p:x.p||'Purchase',b:x.b??0,k:'opptak'});undone=()=>{store.penger=før};pzLagre();say(ja?`${x.p||'The purchase'} is added.`:'It won’t be asked again.',true);if(ja&&(x.b==null||!x.p))pzEndre(id);
+  if(venterPåFil())return;const P=pzSkriv(),x=P.f?.find(x=>x.id===id);if(!x)return;const før=structuredClone(P);P.f=P.f.filter(y=>y!==x);if(!P.f.length)delete P.f;P.nei=[...(P.nei||[]),id].slice(-200);if(ja)for(let i=0,a=x.ant>1&&x.ant<13?x.ant:1;i<a;i++)P.kj.push({id:i?id+'|'+(i+1):id,d:x.d,n:x.n,t:x.t,p:x.p||'Purchase',b:x.b??0,k:'opptak'});undone=tilFør({penger:før});pzLagre();say(ja?`${x.p||'The purchase'} is added.`:'It won’t be asked again.',true);if(ja&&(x.b==null||!x.p))pzEndre(id);
 }
 // Et månedskort som er aktivt, og en betalt rekke som er åpen, i et opptak. Ett forslag for hver periode: kortet varer i 30 dager, og passet til datoen spillet viser. L er det som er lest for hvert spill.
 function pzForslag(L){

@@ -41,7 +41,7 @@ function nxtFelt(){
   return`<section class="nxtl" aria-label="Next">${L.slice(0,3).map(nxtRad).join('')}${L.length>3?`<a class="bt flere" href="#next">Show all ${L.length}</a>`:''}</section>`;
 }
 const nxtLagre=o=>{store.nxt={...nxtS(),...o};if(loaded)save();draw()};
-const nxtSkjul=id=>{const før=store.nxt,S=Object.fromEntries(Object.entries(obj2(nxtS().skjul)).filter(([,d])=>d>=key(Date.now())));undone=()=>{store.nxt=før};nxtLagre({skjul:{...S,[id]:key(Date.now())}});say('Hidden until tomorrow.',true)};
+const nxtSkjul=id=>{const før=store.nxt,S=Object.fromEntries(Object.entries(obj2(nxtS().skjul)).filter(([,d])=>d>=key(Date.now())));undone=tilFør({nxt:før});nxtLagre({skjul:{...S,[id]:key(Date.now())}});say('Hidden until tomorrow.',true)};
 document.addEventListener('contextmenu',e=>{const r=e.target.closest?.('[data-nxt]');if(!r)return;e.preventDefault();e.stopImmediatePropagation();const b=r.getBoundingClientRect(),id=r.dataset.nxt;meny([['clock','Hide until tomorrow',()=>{if(!venterPåFil())nxtSkjul(id)}],['settings','Choose what shows here',()=>{velgDel('Notifications');gaaTil('innstillinger')()}]],e.clientX||b.x+20,e.clientY||b.y+20)},true);
 document.addEventListener('change',e=>{const t=e.target,K=t.id==='nxt-over'?['over']:t.dataset?.nxtk?.split('+');if(!K)return;if(venterPåFil())return draw();const paa=t.checked;if(K[0]==='over')return nxtLagre({over:paa});nxtLagre({av:paa?nxtAv().filter(x=>!K.includes(x)):[...new Set([...nxtAv(),...K])]})});
 function renskNxt(s){if(s.nxt===undefined)return;const o=obj2(s.nxt);s.nxt={...(Array.isArray(o.av)?{av:o.av.filter(k=>NXKILDER.some(x=>x[0]===k))}:{}),...(o.over===false?{over:false}:{}),skjul:Object.fromEntries(Object.entries(obj2(o.skjul)).filter(([,d])=>dekDato(d)))}}

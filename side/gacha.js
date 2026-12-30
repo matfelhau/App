@@ -146,7 +146,7 @@ function gachaside(){
 /* ---------- Endringer ---------- */
 // Alle endringer går her, så alt kan angres på samme måte.
 function gqEndre(n,f,t){
-  if(venterPåFil())return false;const før=store.gacha&&structuredClone(store.gacha);store.gacha=structuredClone(gqL());let x=store.gacha.find(x=>likt(x.n)===likt(n));if(!x)store.gacha.push(x={n});f(x);undone=()=>{store.gacha=før};if($('dlg').open)$('dlg').close();if(loaded)save();draw();if(t)say(t,true);return true;
+  if(venterPåFil())return false;const før=store.gacha&&structuredClone(store.gacha);store.gacha=structuredClone(gqL());let x=store.gacha.find(x=>likt(x.n)===likt(n));if(!x)store.gacha.push(x={n});f(x);undone=tilFør({gacha:før});if($('dlg').open)$('dlg').close();if(loaded)save();draw();if(t)say(t,true);return true;
 }
 function gqHak(n,k){
   const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),på=!F[k],a=gqAuto(n,x,I,k);if(F[k]===null)return;
@@ -174,7 +174,7 @@ function gqVelg(){
   const N=[...M.values()].sort((a,b)=>(har.has(likt(b))-har.has(likt(a)))||erGacha(b)-erGacha(a)||vis(a).localeCompare(vis(b)));
   skjema('Choose games',`${N.length>10?'<label class="sfl sflb">'+ic('search')+'<input class="in" id="gqf" type="search" placeholder="Find a game" aria-label="Find a game"></label>':''}<div class="gqV">${N.map((n,i)=>`<label>${ico(n)}<span class="el">${esc(vis(n))}</span><input type="checkbox" class="sw" data-gq="${i}" ${har.has(likt(n))?'checked':''}></label>`).join('')||empty('Play a game first, and it shows up here.')}</div>`,'Save',()=>{
     const V=[...$('dlg').querySelectorAll('[data-gq]')].map(e=>[N[+e.dataset.gq],e.checked]).filter(([n,på])=>på!==har.has(likt(n)));if(!V.length)return $('dlg').close();if(venterPåFil())return;
-    const før=store.gacha&&structuredClone(store.gacha);store.gacha=structuredClone(gqL());for(const[n,på]of V){let x=store.gacha.find(x=>likt(x.n)===likt(n));if(!x)store.gacha.push(x={n});if(på){delete x.av;x.lagt=Date.now()}else x.av=true}undone=()=>{store.gacha=før};gqRad=[];$('dlg').close();if(loaded)save();draw();say('Your games on Gacha are changed.',true)});
+    const før=store.gacha&&structuredClone(store.gacha);store.gacha=structuredClone(gqL());for(const[n,på]of V){let x=store.gacha.find(x=>likt(x.n)===likt(n));if(!x)store.gacha.push(x={n});if(på){delete x.av;x.lagt=Date.now()}else x.av=true}undone=tilFør({gacha:før});gqRad=[];$('dlg').close();if(loaded)save();draw();say('Your games on Gacha are changed.',true)});
   if($('gqf'))$('gqf').oninput=()=>{const q=likt($('gqf').value);for(const l of $('dlg').querySelectorAll('.gqV label'))l.hidden=!likt(l.textContent).includes(q)};
 }
 // Det som kan være feil i listen vår: når dagen og uken begynner, og hvor fort energien fylles.

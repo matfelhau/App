@@ -127,6 +127,6 @@ const stVis=()=>{BDO.sfane('ko');koVis='live';if(page==='spill'&&!sideNavn)draw(
 VGJOR.strom=stVis;
 const STDO={stse:stSe,stvis:stVis,stny:stNy,stkoble:stSkjema,stlesmer:stPersonvern,stkonsoll:()=>launch({n:'Twitch',u:'https://dev.twitch.tv/console/apps'}),stbjelle:()=>{vApen='v';tegnVarsler()},
   stvarsel:l=>{if(venterPåFil())return;const av={...stS().av};if(av[l])delete av[l];else av[l]=true;stSett({av});say(av[l]?`You won’t get told about ${stNavn(l)}.`:`You get told when ${stNavn(l)} goes live.`)},
-  stbort:l=>{if(venterPåFil())return;const f=store.strom,n=stNavn(l);undone=()=>{store.strom=f;stNytt()};store.strom={...stS(),L:stL().filter(x=>x[0]!==l)};if(loaded)save();stNytt();draw();say(`${n} is out of your list.`,true)},
+  stbort:l=>{if(venterPåFil())return;const f=store.strom,n=stNavn(l);undone=tilFør({strom:f},stNytt);store.strom={...stS(),L:stL().filter(x=>x[0]!==l)};if(loaded)save();stNytt();draw();say(`${n} is out of your list.`,true)},
   stfra:async()=>{try{await stGlem();if(loaded)save();draw();say('Twitch is disconnected, and the sign-in is deleted.')}catch(e){say('Couldn’t disconnect: '+grunn(e))}}};
 document.addEventListener('change',e=>{if(e.target.id!=='stov')return;if(venterPåFil())return draw();stSett({ov:e.target.checked?undefined:false})});

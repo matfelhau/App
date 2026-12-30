@@ -113,5 +113,5 @@ const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';if(!$('dlg')
   krfor:g=>{if(!kr?.o||kr.g===g)return;if(kr.v==='k'&&!kr.var)kr={...kr,g,o:{...kr.o,p:kr.o.p&&g!=='*'?krRundt(naa(kurser(),g)):0}};else if(kr.v==='k'){kr={v:'k',g,var:null,o:{...auKopi(kr.o),p:kr.o.p&&g!=='*'?krRundt(naa(kurser(),g)):0}}}else kr=auSkjemaFor(kr.v,g);auFast();krTegn()},
   krbort:()=>{
     if(!kr?.var||venterPåFil())return;const{v,g}=kr,k=v==='k'?'kjopregel':v==='f'?'kjopved':'selgved',før=store[k];store[k]={...før};if(v==='k')store[k][g]=før[g].filter(o=>o!==kr.var);if(v!=='k'||!store[k][g].length)delete store[k][g];if(!Object.keys(store[k]).length)delete store[k];
-    kr=null;$('dlg').close();undone=()=>{store[k]=før};if(loaded)save();draw();say('The rule is removed.',true);
+    kr=null;$('dlg').close();undone=tilFør({[k]:før});if(loaded)save();draw();say('The rule is removed.',true);
   }};

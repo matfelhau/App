@@ -30,7 +30,7 @@ function rpVindu(){
   // Tastaturet: Enter velger den første dagen, og så den siste.
   e.onkeydown=x=>{const k=x.target.dataset?.rp;if(!k)return;const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[x.key];if(d){x.preventDefault();e.querySelector(`[data-rp="${key(dayAt(-until(k)-d))}"]:enabled`)?.focus()}else if(x.key==='Enter'||x.key===' '){x.preventDefault();if(rpA&&rpA===rpB&&k!==rpA)rpB=k;else rpA=rpB=k;rpTegn()}};
 }
-const rpSett=(L,t)=>{const før=store.rekkepause;store.rekkepause=L.length?[...new Set(L)].sort().slice(-9999):undefined;undone=()=>store.rekkepause=før;$('dlg').close();save();draw();say(t,true)};
+const rpSett=(L,t)=>{const før=store.rekkepause;store.rekkepause=L.length?[...new Set(L)].sort().slice(-9999):undefined;undone=tilFør({rekkepause:før});$('dlg').close();save();draw();say(t,true)};
 // Linjen under tallet mens rekka står på pause i dag.
 const rpLinje=()=>{const N=rpNeste();return N&&N[0]<=key(Date.now())&&mins(0,'c:Spill')<1?`${ic('pause')}On pause until ${rpDag(N[1])}`:''};
 function renskPause(s){if(s.rekkepause===undefined)return;s.rekkepause=Array.isArray(s.rekkepause)?[...new Set(s.rekkepause.filter(k=>typeof k==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(k)))].sort().slice(-9999):undefined;if(!s.rekkepause?.length)delete s.rekkepause}

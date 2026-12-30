@@ -121,7 +121,7 @@ function fiTegn(){
 const fiAapne=v=>{if(demo||!loaded)return say('This is only sample data.');fiV=v;fiTegn();if(v.v==='navn')$('finv').select();else($('dlg').querySelector('.fzy:not(:disabled)')||$('dlg').querySelector('[aria-pressed=true]')||$('dlg').querySelector('.fzx0'))?.focus({preventScroll:true})};
 const fiFirma=()=>store.firma||={},fiVis=()=>{fane='market';mvis='f';if(page==='challenges')draw();else location.hash='challenges'};
 // Kopien brukes når du angrer. Kom det en mandag imens, tas den på nytt. Rader som alt er der, kommer aldri to ganger.
-const fiGjor=(f,t)=>{const før=structuredClone(store.firma),ut=store.mynt?.ut;f(fiFirma());undone=()=>{if(før)store.firma=før;else delete store.firma;if(store.mynt&&store.mynt.ut!==ut){if(ut)store.mynt.ut=ut;else delete store.mynt.ut}};save();draw();say(t,true)};
+const fiGjor=(f,t)=>{const før=structuredClone(store.firma),ut=store.mynt?.ut;f(fiFirma());const F0=tilFør({firma:før});undone=()=>{F0();if(store.mynt&&store.mynt.ut!==ut){if(ut)store.mynt.ut=ut;else delete store.mynt.ut}};save();draw();say(t,true)};
 document.getElementById('dlg').addEventListener('close',()=>{if(fiV&&!$('dlg').open)fiV=null});
 document.getElementById('dlg').addEventListener('input',e=>{if(e.target.id!=='finv'||!fiV)return;const n=e.target.value.trim().slice(0,28);if(fiV.v==='by'){fiV.eget=!!n;if(n)fiV.n=n}else if(fiV.v==='b'){const b=fiLev().find(b=>b.id===fiV.id);if(b&&n&&!venterPåFil()){b.n=n;save();draw()}}});
 document.getElementById('dlg').addEventListener('submit',e=>{if(e.target.id!=='finf')return;e.preventDefault();if(venterPåFil())return;const n=$('finv').value.trim().slice(0,28),F=fiFirma();if(n)F.n=n;else delete F.n;save();$('dlg').close();draw()});
