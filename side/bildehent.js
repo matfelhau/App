@@ -17,7 +17,7 @@ const bnNei=n=>{bnLes();return BNAVN.get(n)?.[2]===1};
 function bnGlem(){bnLes();for(const[n,v]of BNAVN)if(v[2]!==1)BNAVN.delete(n);if(BNAVN.size)bnHusk()}
 // Funnet bare på navnet, ikke i en butikk på PC-en eller i listen over kjente spill.
 const bnGjett=x=>{if(!own||x.sa||steamPaa(x)||bidAv(x.m).some(i=>i.startsWith('Steam:')))return'';const id=bildeSteam(x)?.id;return id&&id===BNAVN.get(x.n)?.[0]&&!navnene(x).some(n=>has(BNFAST,n))?id:''};
-function bildeSteam(x){if(nettSp(x.n)&&!x.sa)return;const s=steamPaa(x);if(s||!own||x.sa)return s;const h=bidAv(x.m).find(i=>/^Steam:\d{1,10}$/.test(i));if(h)return{id:h.slice(6)};bnLes();const id=navnene(x).map(n=>has(BNFAST,n)?BNFAST[n]:'').find(Boolean)||BNAVN.get(x.n)?.[0]||ktSteam(x.n);return id?{id}:undefined}
+function bildeSteam(x){if(nettSp(x.n)&&!x.sa)return;const s=steamPaa(x);if(s||!own||x.sa)return s;const h=[...bidAv(x.m),...x.k.filter(e=>e.b==='Steam').map(bibId)].find(i=>/^Steam:\d{1,10}$/.test(i));if(h)return{id:h.slice(6)};bnLes();const id=navnene(x).map(n=>has(BNFAST,n)?BNFAST[n]:'').find(Boolean)||BNAVN.get(x.n)?.[0]||ktSteam(x.n);return id?{id}:undefined}
 // Svarer nettet ikke, prøves det spillet igjen om en halvtime. Tre feil på rad betyr at nettet er borte, og da venter alle. Bildene av spill MAYA kjenner, hentes likevel.
 const BNFEIL=new Map;let bnTell=0,bnVent=0,bnRad=0;
 async function bnFinn(x){

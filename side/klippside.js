@@ -102,7 +102,10 @@ async function oqHold(L,v){
   for(const x of L){const b=document.querySelector(`.oqst[data-id="${x.id}"]`);if(b){b.setAttribute('aria-pressed',!!x.hold);if(x.type==='okt')b.title=oqStjerne(x)}}if(oqValgt.size)oqValgNytt();
 }
 async function oqSlettFlere(){
-  $('dlg').close();const V=oqValgte(),bort=[],borte=[];let feil=null;for(const x of V)try{await desk.fs.writeFile('opptakslett:',x.id);bort.push(x.id)}catch(e){/FRAKOBLET/.test(e.message)?borte.push(x):feil=e}
+  $('dlg').close();const V=oqValgte(),bort=[],borte=[];let feil=null;
+  // Mange tar tid. De er ikke valgt lenger mens de slettes, så et nytt trykk ikke sletter dem en gang til. Det som ikke gikk, blir valgt igjen.
+  oqTom();if(V.length>9)say(`Deleting ${nf(V.length)} recordings…`);for(const x of V)try{await desk.fs.writeFile('opptakslett:',x.id);bort.push(x.id)}catch(e){/no such recording/.test(e.message)?bort.push(x.id):/FRAKOBLET/.test(e.message)?borte.push(x):feil=e}
+  if(feil&&!borte.length)for(const x of V)if(!bort.includes(x.id))oqValgt.add(x.id);
   OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();glBort();draw();if(feil)say(`Couldn’t delete ${fl(V.length-bort.length-borte.length,'recording')}: ${grunn(feil)}`);else if(bort.length)say(`${fl(bort.length,'recording')} deleted.`);
   if(borte.length){oqValgt=new Set(borte.map(x=>x.id));draw();bekreft('The disk or folder isn’t there',`MAYA can’t delete ${borte.length===1?'one of the files':`${nf(borte.length)} of the files`} now. You can still remove ${borte.length===1?'it':'them'} from Clips. If the disk comes back, the files are still on it.`,'Remove from Clips','oqglemv')}
 }

@@ -47,7 +47,7 @@ function okta(){
   const x=visteOkt();if(!x||sgInfo(x.n).ikkeover&&!heleDagen())return'';
   if(oktLukket())return'';if(heleDagen())return dagenFelt();
   const pl=oktPlass(x);
-  const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.s>=T).map(y=>key(y.s))).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),{A:alle,R}=oktTre(x);
+  const T=+from(mandag(Date.now())),D=new Set(gameSess().filter(y=>y.n===x.n&&y.e>T).flatMap(y=>[y.s>=T&&key(y.s),y.e-Math.max(T,+from(key(y.e)))>=6e4&&key(y.e)]).filter(Boolean)).size,k=samling(key(x.s).slice(0,4)).find(y=>y.n===x.n),{A:alle,R}=oktTre(x);
   return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(vis(x.n))}, ${dur(x.m)}${pl?` <span class="d ${/longest this month$/i.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${oktVelg(false,x)}<button class="bt" data-do="oktlukk">Close</button></div></div>
   <div class="okr" style="--n:${R.length}">${k?`<a class="okc" href="#samlekort" aria-label="Cards">${kort(k,false,'okt:')}</a>`:''}${R.map((r,i)=>oktRute(r,i,alle.length>R.length)).join('')}</div>${merkRad(x)}</div></section>`;
 }

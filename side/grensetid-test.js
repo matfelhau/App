@@ -11,6 +11,7 @@ a.deepEqual(ren({x:{t,w:[[300,95,1e20]]}}),{});
 const varsle=new Function('store',`
 const AGN={c:'Claude',x:'Codex'},agUke=k=>store.aigrense[k]?.w[0],agIgjen=v=>100-v[1],AGLITE=20,varselBorte=()=>{},varsle=()=>antall++,agLengde=()=>'';
 let dirty=false,antall=0;
+${s.split('\n').find(x=>x.startsWith('const agTekst='))}
 ${s.split('\n').find(x=>x.startsWith('function agVarsle('))}
 agVarsle();const første=antall;agVarsle();return [første,antall,store.varselMinne]`);
 a.deepEqual(varsle({aigrense:{c:{t,w:[[10080,95]]}}}),[1,1,{aigc:0}]);

@@ -5,7 +5,10 @@ let aksje='',mvis='t';
 // Slettes et spill, forsvinner handlene med det. Var gevinsten alt brukt på andre spill, kvitteres den, så saldoen aldri blir under null.
 const kvittet=s=>s.mkvitt>0&&Number.isFinite(s.mkvitt)?s.mkvitt:0;
 const mkBelop=h=>utbRad(h)&&!h[2]?h[3]:-h[2]*h[3]; // det en rad gjør med det du har å bruke
-function mkKvitt(s){let v=COINS+kvittet(s),lav=0;const inn=Object.entries(s.mynt?.u||{}).flatMap(([w,u])=>u.d.map((c,j)=>[+from(pluss(w,j)),c]));for(const[,b]of[...s.market.map(h=>[h[0],mkBelop(h)]),...inn,...fiRader(s),...bnkRader(s)].sort((x,y)=>x[0]-y[0])){v+=b;lav=Math.min(lav,v)}if(lav<-1e-6)s.mkvitt=kvittet(s)-lav}
+// Saldoen slik den gikk: slutt er det du har nå, og lav er det laveste under null. Alt som skjer i samme øyeblikk, regnes som ett, for et lån og kjøpet det går til, har samme tid.
+function mkSaldo(s){const inn=Object.entries(s.mynt?.u||{}).flatMap(([w,u])=>u.d.map((c,j)=>[+from(pluss(w,j)),c])),R=[...(Array.isArray(s.market)?s.market:[]).map(h=>[h[0],mkBelop(h)]),...inn,...fiRader(s),...bnkRader(s)].sort((x,y)=>x[0]-y[0]);let v=COINS+kvittet(s),lav=0;R.forEach(([t,b],i)=>{v+=b;if(R[i+1]?.[0]!==t)lav=Math.min(lav,v)});return{slutt:v,lav}}
+// før er saldoen før slettingen. Bare det slettingen selv gjorde, kvitteres, og du får aldri mer enn du hadde.
+function mkKvitt(s,før){const{slutt,lav}=mkSaldo(s),m=Math.max(-slutt,Math.min(før.lav-lav,før.slutt-slutt));if(m>1e-6)s.mkvitt=kvittet(s)+m}
 const handler=()=>Array.isArray(store.market)?store.market:[];
 // Prisene hviler på dager PC-en aldri var på. store.hvile er dagen regelen kom, og dagene før den står som de er. Har MAYA vært satt på pause, var PC-en på. Dager du har satt Days in a row på pause, hviler prisene også, om du ikke spilte.
 const hviler=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&(!has(store.days,k)&&!store.pausedag?.includes(k)||rpPaa(k)&&mins(-until(k),'c:Spill')<1);
@@ -25,10 +28,10 @@ const naa=(K,g)=>Math.round((K.get(g)?.at(-1)??10)*1000)/1000,verdi=K=>ubrukt()+
 // En handel litt fram i tid sier det samme, ellers kunne klokka stilles fram og tilbake om igjen. Er den over fire dager fram, var det klokka som sto feil da, og markedet låses ikke for det.
 const klBak=(nå=Date.now())=>{if(handler().some(h=>h[0]>nå+36e5&&h[0]<nå+3456e5))return true;const i=key(nå);let n=0;for(const k in store.days)if(k>i&&++n>2)return true;return false},klStopp=()=>klBak()&&(say('The clock on this PC is behind. Set it right first.',false,'Undo',{slag:'feil'}),true);
 function handle(g,a,K=kurser()){const p=bsPris(K,g);if(klBak()||!a||a>0&&!(p>0)||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);if(a<0)bnkSolgt(g,p);save();return true}
-// Slås to spill sammen, eller slettes timene til ett, regnes prisene på nytt fra første dag. Da deles andelene om, som en aksjesplitt: det du har er verdt det samme, og det hver handel kostet står.
+// Slås to spill sammen, eller slettes timene til ett, regnes prisene på nytt fra første dag. Da deles andelene om, som en aksjesplitt: det du har er verdt det samme, og det hver handel kostet står. Utbytte som ble coins, har ingen andeler og røres ikke.
 function mkSplitt(gjor){
   const H=handler().map(h=>[h,h[1]]);if(demo||!H.length)return gjor();const K=kurser();gjor();const N=kurser(),M=new Set(handler());
-  for(const[h,g]of H){if(!M.has(h)||!K.has(g)||!N.has(h[1])||!naa(K,g)||!naa(N,h[1])||knTapt(K,g,h[0]))continue;const f=naa(K,g)/naa(N,h[1]);if(Math.abs(f-1)>1e-6){h[2]*=f;h[3]/=f}}
+  for(const[h,g]of H){if(!M.has(h)||!K.has(g)||!N.has(h[1])||!naa(K,g)||!naa(N,h[1])||knTapt(K,g,h[0]))continue;const f=naa(K,g)/naa(N,h[1]);if(h[2]&&Math.abs(f-1)>1e-6){h[2]*=f;h[3]/=f}}
 }
 // Et spill som skjules eller får en annen type, forlater markedet. Andelene selges til siste pris.
 function ryddMarked(K){if(undone?.spill)return;ntRydd();fnRydd(K);for(const g of new Set(handler().map(h=>h[1])))if(eier(g)>0&&!omsettes(g)){const n=eier(g);bsLaas=null;if(handle(g,-n,K))say(`${mkVis(g)} left the market. Your ${fl(n,'share')} sold for ${nf(n*naa(K,g))} coins.`)}for(const g of Object.keys(selgved()))if(!eier(g)&&!selgved()[g].av){selgved()[g].av=true;dirty=true}}
@@ -63,7 +66,7 @@ function renskUtfordringer(s){
   if(s.market!==undefined)s.market=(Array.isArray(s.market)?s.market:[]).filter(x=>Array.isArray(x)&&tall(x[0])&&typeof x[1]==='string'&&x[1]&&tall(x[2])&&tall(x[3])&&x[3]>=0);
   if(s.serier!==undefined)s.serier=obj(s.serier)?Object.fromEntries(Object.entries(s.serier).filter(([y,L])=>/^\d{4}$/.test(y)&&Array.isArray(L)).map(([y,L])=>[y,L.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0]&&tall(x[1])).map(x=>[x[0],x[1],+x[2]||0,+x[3]||0])])):{};
   if(s.hvile!==undefined&&!dag(s.hvile))delete s.hvile;bkRensk(s);ntRensk(s);renskIndeks(s);renskRegel(s);renskUtlogg(s);renskLinjetall(s);renskTopptall(s);renskFirma(s);renskLaan(s);
-  if(s.selgved!==undefined)s.selgved=obj(s.selgved)?Object.fromEntries(Object.entries(s.selgved).filter(([,o])=>obj(o)&&tall(o.p)&&tall(o.t)&&typeof o.opp==='boolean').map(([g,o])=>[g,{p:o.p,opp:o.opp,t:o.t,...(o.n>0&&tall(o.n)?{n:o.n}:{}),...(o.av===true?{av:true}:{})}])):{};
+  if(s.selgved!==undefined)s.selgved=obj(s.selgved)?Object.fromEntries(Object.entries(s.selgved).filter(([,o])=>obj(o)&&tall(o.p)&&tall(o.t)&&typeof o.opp==='boolean').map(([g,o])=>[g,{p:o.p,opp:o.opp,t:o.t,...(tall(o.h)?{h:o.h}:{}),...(o.n>0&&tall(o.n)?{n:o.n}:{}),...(o.av===true?{av:true}:{})}])):{};
   const l=s.league;if(l===undefined||l===null)return;if(!obj(l)||!dag(l.uke)||!navn(l.lag)||!Array.isArray(l.hist)){s.league=null;return}
   l.lag=navn(l.lag);l.ut=obj(l.ut)?Object.fromEntries(Object.entries(l.ut).filter(([,u])=>dag(u))):{};l.hist=l.hist.filter(h=>obj(h)&&dag(h.u)&&navn(h.L)?.length).map(h=>({...h,L:navn(h.L),m:typeof h.m==='string'?h.m:''})).map(h=>{if(!Array.isArray(h.R)||h.R.length!==h.L.length||!h.R.every(r=>Array.isArray(r)&&r.length===5&&r.every(tall)))delete h.R;if(!has(LHVA,h.h))delete h.h;return h});if(!has(LHVA,l.hva))delete l.hva;
 }
