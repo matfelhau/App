@@ -3,7 +3,7 @@ name: Hente inn en kopi
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-kezdl3']
+    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-kezdl3']
     paths: ['.github/workflows/kopihent.yml', 'program/kopihent-test.js', 'program/winhjelp.js', 'program/src/bundle.json']
 permissions:
   contents: read
@@ -14,12 +14,12 @@ jobs:
     timeout-minutes: 15
     defaults: { run: { working-directory: program } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - run: npm ci && node node_modules/electron/install.js
         shell: bash
-      - run: npm i --no-save playwright
+      - run: npm i --no-save playwright@1.66.1
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - name: Norsk tid, og ingen som stiller klokken tilbake
         shell: powershell

@@ -2,7 +2,7 @@
 name: Spill uten butikk
 on:
   push:
-    branches: ['claude/project-thread-9cgcj6']
+    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-9cgcj6']
     paths: ['side/maling.js', 'side/titler-test.js', 'program/spill-test.ps1', 'program/src/appbilde.js', 'program/appbilde-test.js', '.github/workflows/spillfinn.yml']
 permissions:
   contents: read
@@ -12,9 +12,9 @@ jobs:
     timeout-minutes: 15
     defaults: { run: { working-directory: program, shell: bash } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - run: mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
       - run: ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
       - run: node ../side/titler-test.js
