@@ -21,7 +21,7 @@ function bildeSteam(x){if(nettSp(x.n)&&!x.sa)return;const s=steamPaa(x);if(s||!o
 // Svarer nettet ikke, prøves det spillet igjen om en halvtime. Tre feil på rad betyr at nettet er borte, og da venter alle. Bildene av spill MAYA kjenner, hentes likevel.
 const BNFEIL=new Map;let bnTell=0,bnVent=0,bnRad=0;
 async function bnFinn(x){
-  if(nettSp(x.n)||bnNei(x.n)||bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||Date.now()<bnVent||playing())return;const f=BNAVN.get(x.n);if(f&&Date.now()-f[1]<(f[0]?30:3)*864e5||Date.now()-BNFEIL.get(x.n)<18e5)return;bnTell++;
+  if(nettSp(x.n)||has(BUTIKKB,x.n)||bnNei(x.n)||bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||Date.now()<bnVent||playing())return;const f=BNAVN.get(x.n);if(f&&Date.now()-f[1]<(f[0]?30:3)*864e5||Date.now()-BNFEIL.get(x.n)<18e5)return;bnTell++;
   const id=await bnSpor(x);if(id===null){if(++bnRad>=3){bnRad=0;bnVent=Date.now()+18e5}}else{bnRad=0;if(id)soft()}
 }
 // Svaret er id-en, tomt når spillet ikke finnes på Steam, eller null når nettet ikke svarte.
@@ -44,8 +44,10 @@ function epicBilde(x,slag=''){
   const e=own&&!demo&&x.k.find(e=>e.b==='Epic');if(!e)return null;bnLes();const f=BNAVN.get(x.n);return f&&!f[0]?bilde('epic:'+e.id+slag,()=>desk.fs.readFile('epicbilde:'+e.id+slag),1):null;
 }
 // Mange spill med egen launcher er mobilspill, og finnes i App Store når de verken er på Steam eller Epic. Spørres sist, og bare med navnet (program/src/appbilde.js).
-const appMed=x=>{if(!own||demo||x.sa||!x.k.some(e=>!e.b)||nettSp(x.n)||hoyoId(x)||bildeSteam(x))return false;bnLes();const f=BNAVN.get(x.n);return!!f&&!f[0]&&f[2]!==1};
+const appMed=x=>{if(!own||demo||x.sa||!x.k.some(e=>!e.b)||nettSp(x.n)||hoyoId(x)||has(BUTIKKB,x.n)||bildeSteam(x))return false;bnLes();const f=BNAVN.get(x.n);return!!f&&!f[0]&&f[2]!==1};
 const appBilde=(x,slag='')=>appMed(x)?bilde('app:'+likt(x.n)+slag,()=>desk.fs.readFile('appbilde:'+x.n+slag),1):null;
+// League of Legends er ikke på Steam, men har reklamebildet sitt i butikken til Epic. Mathias valgte det foran bilder av én figur (30.12.2026). Adressen, og hvor midten er i det stående bildet, i prosent.
+const BUTIKKB={'League of Legends':['offer/24b9b5e323bc40eea252a10cdd3b2f10/EGS_LeagueofLegends_RiotGames_S1_2560x1440-80471666c140f790f28dff68d72c384b',23]},butikkBilde=(x,staa)=>{if(!own||demo||x.sa||!has(BUTIKKB,x.n))return null;const[a,m]=BUTIKKB[x.n],k='epic:'+a+(staa?'|staa'+m:'');return bilde('app:'+k,()=>desk.fs.readFile('appbilde:'+k),1)};
 // Er nettet tilbake, prøves alt som manglet med en gang, i stedet for om en halvtime.
 addEventListener('online',()=>{
   if(!own||demo)return;BNFEIL.clear();BHFEIL.clear();bnVent=bnRad=bhVent=hoyoVent=0;for(const[k,i]of BIL)if(!i&&!BVENT.has(k)&&/^(steam|staa|vare|epic|app):/.test(k)){BIL.delete(k);BTOM.delete(k)}ikIgjen();soft();forhent();

@@ -22,7 +22,7 @@ function olnSvar(x,r){
 // På eller under grensen din: én beskjed for hver pris. Går den opp igjen, er saken over.
 function olnSi(x){
   const p=olnPris(x),id='onske'+x.s;if(!(x.u>0)||p===null||p>x.u*100||!olnMed(x)){delete x.sa;varselBorte(i=>i===id);return}
-  if(x.sa===p||skjultNavnX(x))return;x.sa=p;varsle('onske',{id,T:p?`${x.n} is ${olnKr(p)}`:`${x.n} is free`,s:`${nf(x.u)} kr or less${x.til>Date.now()?`, until ${olnDag(x.til)}`:''}`,k:['Show','#wishlist']});
+  if(x.sa===p||skjultNavnX(x))return;x.sa=p;varsle('onske',{id,T:p?`${x.n} is ${olnKr(p)}`:`${x.n} is free`,s:`${olnRab(x)?`${olnRab(x)}% off`:`${nf(x.u)} kr or less`}${x.til>Date.now()?` until ${olnDag(x.til)}`:''}`,k:['Show','#wishlist'],kort:true});
 }
 const olnDag=t=>fmt(new Date(t),{day:'numeric',month:'long'});
 // Noen timer mellom hver gang, og med en gang en rabatt er over. bare er id-ene til spill som nettopp kom.
