@@ -4,9 +4,9 @@ const PJSFANER={naa:['Chats','message-circle'],ideer:['Ideas','lightbulb'],saker
 // PJSE={prosjekt: {st, L: [[nummer, når, teksten]]}} fra core.js. Teksten er skrevet av andre og vises som ren tekst.
 let pjsFane='naa',pjsW='',pjsMer=false;const PJSE=new Map,pjsHenter=new Set;
 const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer(),pjsF=()=>{if(pjsW!==aiValgt){pjsW=aiValgt;pjsFane='naa';pjsMer=false;ideListe='vent';ideId=ideApen=ideFelt='';ideMangler=false;ideBilderBort()}return pjsFane};
-const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const O=aiAlleOkter().filter(o=>o.w===pjsNavn());return O.length?aiEgne(O).reduce((a,b)=>b.e>a.e?b:a).id:''};
+const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const p=aprAlle().find(p=>p.w===pjsNavn());return p?.O.length?aiProOkt(p):''};
 // Prosjektet slik ideer.js bruker det. Økter uten mappe har ingen idéer.
-const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&(IDEMAPPE.get(w)||pjsId());return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;if(aprErMaya(pjsNavn()))return{w:'MAYA',r:SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP};const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
+const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;if(aprErMaya(pjsNavn()))return{w:'MAYA',r:SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP};const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
 async function pjsHent(){
   if(!own||demo||!pjsI()||!pjsNavn()||aiValgt===APRMAYA||document.hidden||playing())return;
   const w=pjsNavn();if(pjsHenter.has(w))return;const id=pjsId();if(!id)return;
@@ -22,7 +22,7 @@ async function pjsHent(){
 }
 setInterval(pjsHent,3e4);
 /* ---------- Chats ---------- */
-const pjsTit=(o,r)=>r?aiTit(r):esc(AUN.get(o.id)||`Session from ${lav0(`${nearT(o.s)}, ${klok(o.s)}`)}`);
+const pjsTit=(o,r)=>r?aiTit(r):esc(AUN.get(o.id)||`Chat from ${lav0(`${nearT(o.s)}, ${klok(o.s)}`)}`);
 function pjsEndringer(v){
   const D=PJSE.get(v.w),V=D?(pjsMer?D.L:D.L.slice(0,10)):[];
   return`<section>${hdr('Latest changes','')}${!D?'<div class="empty" aria-busy="true" aria-label="Latest changes"></div>':V.length?`<ul class="pjse">${V.map(([n,t,x])=>`<li><b>${esc(x||'No message')}</b><time data-tip="${esc(`${nearT(t)}, ${klok(t)}\n${n}`)}">${aySiden(t)}</time></li>`).join('')}</ul>${D.L.length>10?`<button class="bt" data-do="pjsmer" aria-expanded="${pjsMer}">${pjsMer?'Show fewer':'Show more'}</button>`:''}`:empty({ok:'Nothing is saved in Git here yet.',uten:'This project isn’t in Git.',flyttet:'MAYA can’t find the folder any more.'}[D.st]||'MAYA couldn’t read the changes.')}</section>`;
@@ -33,15 +33,15 @@ const pjsDag=(w,k,a='')=>{const d=aiDag(k);return aiMin(loggSlaaI(Object.entries
 function pjsTid(v){
   const e=pB(),a=e+len()-1,til=Math.min(a,Math.max(e,aiAlder())),D=[];for(let k=til;k>=e;k--)D.push([k,pjsDag(v.w,k)]);const tot=add(D.map(x=>x[1]));if(tot<1)return`<section>${empty('No time on this project in this period.')}</section>`;
   const O=aiOkter(til,e).filter(o=>o.w===v.w).sort((x,y)=>(y.m||0)-(x.m||0)),dager=D.filter(x=>x[1]>=1).length,topp=D.reduce((x,y)=>y[1]>x[1]?y:x),AI=[['Claude Code','c'],['Codex','x']].map(([n,p])=>[n,add(D.map(([k])=>pjsDag(v.w,k,p)))]).filter(x=>x[1]>=1),Q=punkter(til,e),snitt=p=>{let s=0;for(let k=p.a;k>=p.b;k--)s+=pjsDag(v.w,k);return s/(p.a-p.b+1)},R=o=>AINAA?.L.find(r=>r.id===o.id);
-  return kpi([['clock','bl','Worked',dur(tot),'',AI.length>1?AI.map(([n,m])=>`${n} ${dur(m)}`).join(', '):AI.length?`All with ${AI[0][0]}`:''],['calendar','li','Days',nf(dager),'',`of ${til-e+1}`],['flame','or','Longest day',dur(topp[1]),'',near(topp[0])],['terminal','gr','Sessions',nf(O.length),'',O[0]?.m>=1?`The longest ${dur(O[0].m)}`:'']])+
+  return kpi([['clock','bl','Worked',dur(tot),'',AI.length>1?AI.map(([n,m])=>`${n} ${dur(m)}`).join(', '):AI.length?`All with ${AI[0][0]}`:''],['calendar','li','Days',nf(dager),'',`of ${til-e+1}`],['flame','or','Longest day',dur(topp[1]),'',near(topp[0])],['terminal','gr','Chats',nf(O.length),'',O[0]?.m>=1?`The longest ${dur(O[0].m)}`:'']])+
   (Q.length>1?`<section class="aig">${hdr('Hours a day',Q.some(p=>p.a>p.b)?'On average':'')}${linjer([{n:v.w||'No folder',f:aiFarge(v.w),D:Q.map(snitt)}],Q,{flate:true,rett:true,ord:'Worked'})}</section>`:'')+
-  (O.some(o=>o.m>=1)?`<section>${hdr('Longest sessions','')}<ul class="aisu pjsl">${O.filter(o=>o.m>=1).slice(0,5).map(o=>`<li><button class="el" data-do="acapne" data-id="${o.id}">${pjsTit(o,R(o))}</button><span class="bar" style="--f:${aiFarge(v.w)}"><i style="width:${o.m/O[0].m*100}%"></i></span><span>${dur(o.m)}</span></li>`).join('')}</ul></section>`:'');
+  (O.some(o=>o.m>=1)?`<section>${hdr('Longest chats','')}<ul class="aisu pjsl">${O.filter(o=>o.m>=1).slice(0,5).map(o=>`<li><button class="el" data-do="acapne" data-id="${o.id}">${pjsTit(o,R(o))}</button><span class="bar" style="--f:${aiFarge(v.w)}"><i style="width:${o.m/O[0].m*100}%"></i></span><span>${dur(o.m)}</span></li>`).join('')}</ul></section>`:'');
 }
 /* ---------- Siden ---------- */
 function aiProSide(v){
   const f=pjsF();if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&v.w!==APRMAYA&&!PJSE.has(v.w))setTimeout(pjsHent);
   const maya=aprErMaya(v.w),lager=pjsLager(),ant={ideer:(IDEANT.get(v.w)||0)+(maya?miVent():0),saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket&&!x.pr).length:0},F=Object.entries(PJSFANER).filter(([k])=>v.w===APRMAYA?k!=='tid':v.w||k==='naa'||k==='tid');
-  return`<section class="aprfn"><nav class="fnr snf" aria-label="Pages in this project">${F.map(([k,[t]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}">${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}</button>`).join('')}</nav></section>`+
+  return`<section class="aprfn"><nav class="fnr snf" aria-label="Pages in this project">${F.map(([k,[t]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}"${k==='ideer'?aiStiHint(v.w):''}>${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}</button>`).join('')}</nav></section>`+
    (f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?(k=>k?`<div class="aikr">${k}</div>`:'')(aiKn())+pjsTid(v):aprChats(v));
 }
 const pjsCtl=()=>({tid:pcPeriode,ideer:ideKnapp})[pjsF()]?.()||'';

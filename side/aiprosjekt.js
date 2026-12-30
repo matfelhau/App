@@ -76,7 +76,9 @@ function aprAndre(S){
   return L.length?`<section class="apro"><button class="aproh" data-do="aprut" aria-expanded="${aprUt}">Other folders<span>${L.length}</span>${ic('chevron-down')}</button><div class="aprf${aprUt?' ut':''}"><ul>${L.join('')}</ul></div></section>`:'';
 }
 // Mapper som er flyttet eller borte, også de små, så ingen timer mangler et sted å høre til. De er ikke på siden, men kan pekes på nytt under de tre prikkene.
-const aprBorte=()=>aprAlle().filter(p=>ideUten(p.w)&&!aiBorte(p.w)&&!aprStatus().has(p.w)),aprProValg=()=>{const V=aprBorte().map(p=>['folder',aprNavn(p.w),()=>DO.aihusk(aiHjemOkt(p).id)]);return[V.length>12?['folder-x','Moved folders',()=>{const r=$('aprmer')?.getBoundingClientRect();menySok(V,[],r?.x||0,r?.bottom+4||0,'folders')}]:['folder-x','Moved folders',null,{under:['Choose the folder for',...V]}]]};
+// Uten et kort for MAYA er dette veien til skjemaet som kobler til den private listen.
+const aprListen=()=>own&&!demo&&!aprMed()?[['sparkles','Ideas for MAYA',()=>{miVis=true;if(aiBorte(APRMAYA))aiTaBort(APRMAYA,false);aiValgt=APRMAYA;pjsF();DO.pjsfane('ideer')}]]:[];
+const aprBorte=()=>aprAlle().filter(p=>ideUten(p.w)&&!aiBorte(p.w)&&!aprStatus().has(p.w)),aprProValg=()=>{const V=aprBorte().map(p=>['folder',aprNavn(p.w),()=>DO.aihusk(aiProOkt(p))]);return[...(V.length?[V.length>12?['folder-x','Moved folders',()=>{const r=$('aprmer')?.getBoundingClientRect();menySok(V,[],r?.x||0,r?.bottom+4||0,'folders')}]:['folder-x','Moved folders',null,{under:['Choose the folder for',...V]}]]:[]),...aprListen()]};
 // Lagre du har lagt til selv, som ikke hører til en mappe her. Sakene deres har fortsatt sin egen side.
 const aprProAv=r=>{const q=(r||'').toLowerCase();if(q===ATREP&&aprMed())return aprMayaW();const w=(SKR||[]).find(x=>x[1].toLowerCase()===q)?.[0];return w&&aprAlle().some(p=>p.w===aiS(w))?aiS(w):null},aprLagre=()=>skAlle().filter(x=>(skS().egne||[]).includes(x.r)&&aprProAv(x.r)===null);
 function aprSide(){
@@ -107,7 +109,7 @@ function aprNaa(K){
 const aprMer=t=>`<button class="bt ikon" id="aprmer" data-do="aprmer" aria-haspopup="menu" aria-label="${t}" title="More">${ic('ellipsis')}</button>`;
 function aprNaaValg(){
   const v=ayVis(),n=AINAA?ayFaste(AINAA.L).filter(g=>g.j?.paa!==false).length+atJobber().filter(j=>j[4]).length:0;
-  return[['layout-grid','Change view',null,{under:AYVIS.map(([k,i,t])=>[i,t,()=>AYDO.ayvis(k),v===k?{valgt:true}:{}])}],['clock','Scheduled',()=>{ayPanel=false;AYDO.ayfast()},n?{h:String(n)}:{}],['cloud','Cloud sessions',()=>DO.aisky()],['logo-codex','Open ChatGPT',()=>DO.aigpt()]];
+  return[['layout-grid','Change view',null,{under:AYVIS.map(([k,i,t])=>[i,t,()=>AYDO.ayvis(k),v===k?{valgt:true}:{}])}],['clock','Scheduled',()=>{ayPanel=false;AYDO.ayfast()},n?{h:String(n)}:{}],['cloud','Cloud chats',()=>DO.aisky()],['logo-codex','Open ChatGPT',()=>DO.aigpt()]];
 }
 /* ---------- Ett prosjekt ---------- */
 function aprChats(v){
@@ -118,11 +120,11 @@ function aprChats(v){
   const sky=maya?atDel():'';
   return`${inn||!sky?`<div class="aprch">${aiMangler(v.O)}${inn||empty('No chats here yet.')}</div>`:''}${sky}${v.w&&v.w!==APRMAYA&&own&&!demo?pjsEndringer(v):''}`;
 }
-const aprKnapper=()=>{const v=aprFinn(aiValgt);if(!v||!own||demo)return'';const h=v.O.length&&aiHjemOkt(v);return(v.w?aprMer(`More for ${esc(aprNavn(v.w))}`):'')+(v.w===APRMAYA?'':!v.w?aiNyKnapp():ideUten(v.w)?`<button class="bt bk" data-do="aihusk" data-id="${h.id}">${ic('folder-open')}Choose the folder</button>`:`<button class="bt bk" data-do="ainy" data-id="${h.id}">${ic('plus')}New chat</button>`)};
+const aprKnapper=()=>{const v=aprFinn(aiValgt);if(!v||!own||demo)return'';const h=v.O.length?aiProOkt(v):'';return(v.w?aprMer(`More for ${esc(aprNavn(v.w))}`):'')+(v.w===APRMAYA?'':!v.w?aiNyKnapp():ideUten(v.w)?`<button class="bt bk" data-do="aihusk" data-id="${h}">${ic('folder-open')}Choose the folder</button>`:`<button class="bt bk" data-do="ainy" data-id="${h}"${aiStiHint(v.w)}>${ic('plus')}New chat</button>`)};
 // Menyen til et prosjekt: fra de tre prikkene på siden, og med høyreklikk på et kort eller en rad.
 function aprValg(v){
   const p=aprFinn(v);if(!p||!own||demo)return null;const w=p.w,uten=ideUten(w),skjul=['eye-off',aprEr(p)||w===APRMAYA?'Hide project':'Hide',()=>aprSkjul(w)];if(w===APRMAYA||!w)return[...(w?[['pencil','Change name, icon and colour',()=>aprEndre(w)]]:[]),skjul];
-  return[['folder-open',uten?'Choose the folder':'Open folder',()=>uten?DO.aihusk(aiHjemOkt(p).id):DO.aiapne(aiHjemOkt(p).id)],...(!uten&&IDEFLYTTET.has(w)?[['folder','Choose another folder',()=>DO.aihusk(IDEFLYTTET.get(w))]]:[]),['pencil','Change name, icon and colour',()=>aprEndre(w)],...(aprEr(p)?[]:[['folder-plus','Make it a project',()=>aprLag(w)]]),...aiSamValg(w),null,skjul,...(uten||aiDeler(w).length?[]:[['trash-2','Delete folder',()=>apbSlett(p),{fare:true}]])];
+  return[['folder-open',uten?'Choose the folder':'Open folder',()=>uten?DO.aihusk(aiProOkt(p)):DO.aiapne(aiProOkt(p)),{tip:aiProSti(w)}],...(!uten&&IDEFLYTTET.has(w)?[['folder','Choose another folder',()=>DO.aihusk(IDEFLYTTET.get(w))]]:[]),['pencil','Change name, icon and colour',()=>aprEndre(w)],...(aprEr(p)?[]:[['folder-plus','Make it a project',()=>aprLag(w)]]),...aiSamValg(w),null,skjul,...(uten||aiDeler(w).length?[]:[['trash-2','Delete folder',()=>apbSlett(p),{fare:true}]])];
 }
 function aprSkjul(w){if(venterPåFil())return;aiTaBort(w);if(aiValgt===aiVId(w))aiValgt='';undone=()=>aiTaBort(w,false);draw();say(`${aprNavn(w)} is hidden. ${w===APRMAYA?'Your ideas are':'The folder and your hours are'} still there.`,true)}
 function aprLag(w){if(venterPåFil())return;aprSett(w,{p:1});undone=()=>aprSett(w,{p:undefined});draw();say(`${aprNavn(w)} is a project now.`,true)}

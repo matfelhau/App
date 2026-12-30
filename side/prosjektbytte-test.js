@@ -2,7 +2,7 @@
 const a=require('node:assert/strict'),s=require('node:fs').readFileSync(__dirname+'/prosjektside.js','utf8');
 const lag=new Function('desk',`
   const APRMAYA="*maya",page='ai',aiFane='aipro',own=true,demo=false,document={},playing=()=>false,aiHer=()=>'',
-    aiAlleOkter=()=>['A','B'].map(w=>({w,id:w,e:1})),aiEgne=L=>L,IDEANT=new Map;
+    aiAlleOkter=()=>['A','B'].map(w=>({w,id:w,e:1})),aiEgne=L=>L,aprAlle=()=>['A','B'].map(w=>({w,O:[{id:w}]})),aiProOkt=p=>p.w,IDEANT=new Map;
   let aiValgt='A';const tegnet=[],soft=()=>tegnet.push(aiValgt);
   ${s.slice(s.indexOf('let pjsFane='),s.indexOf('setInterval(pjsHent'))}
   return {velg:w=>{aiValgt=w;return pjsHent()},tegnet,PJSE,IDEANT};

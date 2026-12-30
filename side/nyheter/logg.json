@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.180.0",
+  "d": "2026-12-30T10:32Z",
+  "n": [],
+  "r": [
+   "Recording: turning off Microphone, Sound from Discord or Camera now stops it at once, also in the middle of a recording",
+   "Recording: if the download MAYA needs fails, it waits longer between tries",
+   "Two folders with the same name no longer get mixed up on the AI page",
+   "Undo after Choose another folder brings back the folder you had before",
+   "Games that were gray on Events have a color of their own"
+  ]
+ },
+ {
   "v": "0.179.0",
   "d": "2026-12-30T09:36Z",
   "n": [],
