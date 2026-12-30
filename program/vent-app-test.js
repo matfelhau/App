@@ -15,8 +15,8 @@ const apne=(n,f)=>{P[n]=spawn(f,[],{stdio:'ignore'});return vent(2500)},foran=n=
 const vis=(n,k)=>ps(`Add-Type -Namespace W -Name V -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);'; $h=(Get-Process -Id ${P[n].pid}).MainWindowHandle; [void][W.V]::ShowWindowAsync($h,${k}); Start-Sleep -Milliseconds 700; [W.V]::IsIconic($h)`).trim();
 const lukk=async n=>{ps(`[void](Get-Process -Id ${P[n].pid}).CloseMainWindow()`);await vent(1500);const ute=P[n].exitCode!==null;delete P[n];return ute};
 // ---------- MAYA ----------
-const dg=x=>({a:{Valheim:60,...x},h:Array(24).fill(0),ai:[]});
-fs.writeFileSync(path.join(D,'app','data.json'),JSON.stringify({v:1,imported:true,days:{'2026-12-20':dg(DEL==='feil'?{mittverktoy:60}:{})},sess:[],apps:{Valheim:{c:'Spill',p:SPILL,f:'valheim'},...(DEL==='feil'?{mittverktoy:{c:'Spill',p:VERKT,f:'mittverktoy',u:1}}:{})},...(DEL==='skjult'?{skjulte:['Valheim']}:{}),...(TA?{opptak:{paa:true}}:{})}));
+const dg=x=>({a:{valheim:60,...x},h:Array(24).fill(0),ai:[]});
+fs.writeFileSync(path.join(D,'app','data.json'),JSON.stringify({v:1,imported:true,days:{'2026-12-20':dg(DEL==='feil'?{mittverktoy:60}:{})},sess:[],apps:{valheim:{c:'Spill',u:1,p:SPILL,f:'valheim'},...(DEL==='feil'?{mittverktoy:{c:'Spill',p:VERKT,f:'mittverktoy',u:1}}:{})},...(DEL==='skjult'?{skjulte:['valheim']}:{}),...(TA?{opptak:{paa:true}}:{})}));
 let b,p;if(TA)fs.writeFileSync(path.join(M,'for.js'),`global.__opptak={kilde:(w,k)=>['-f','gdigrab','-framerate','30','-i','title=valheim','-vf','scale=1280:720,format=nv12,'+k]}`);
 const start=()=>TA?spawn(path.join(__dirname,'node_modules/electron/dist/electron.exe'),['--remote-debugging-port='+PORT,'--no-sandbox','-r',path.join(M,'for.js'),APP,'--skjult'],{stdio:'ignore',detached:true,env:{...process.env,ALTMULIG_HOME:M,ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9'}}).unref():spawn(APP,['--remote-debugging-port='+PORT,'--skjult'],{stdio:'ignore',detached:true}).unref();
 const kobl=()=>til(async()=>{await b?.close().catch(()=>{});b=await chromium.connectOverCDP('http://127.0.0.1:'+PORT,{timeout:8e3});p=b.contexts()[0].pages().find(x=>x.url().startsWith('app://alt/'));return p&&await p.evaluate(()=>!!document.querySelector('h1')&&!!window.claude)},6e4);
@@ -25,7 +25,7 @@ const kall=(f)=>p.evaluate(f=>claude.use('desktop').then(d=>f==='v'?d.own.versio
 const staar=async(n,sek)=>{const q=pid(),v=await kall('v').catch(()=>'borte');for(const t=Date.now();Date.now()-t<sek*1e3;){await kall('check').catch(()=>{});await vent(5e3);if(pid()!==q||!q)break}const w=await kall('v').catch(()=>'borte');ok(n,!!q&&pid()===q&&w===v,[q,pid(),v,w,stat()]);return pid()===q};
 const bytter=async(n,v,sek)=>{const t=Date.now(),r=await til(()=>stat()===v,sek*1e3);ok(`${n} (${Math.round((Date.now()-t)/1e3)} s)`,r,[stat(),v]);await kobl();ok('og er på '+v,await kall('v').catch(()=>'')===v,await kall('v').catch(e=>e.message))};
 // Målingen kan bruke noen sekunder på å se at spillet er kommet foran. Prøven sier fra hvis det aldri skjer.
-const iSpill=async()=>ok('MAYA ser spillet foran',await til(()=>p.evaluate(()=>/Valheim/i.test(document.getElementById('stat')?.textContent||'')),6e4),[await p.evaluate(()=>document.getElementById('stat')?.textContent),(()=>{try{return fs.readFileSync(path.join(M,'vindu.txt'),'utf8')}catch{return'uten vindu.txt'}})()]);
+const iSpill=async()=>ok('MAYA ser spillet foran',await til(()=>p.evaluate(()=>/valheim/i.test(document.getElementById('stat')?.textContent||'')),6e4),[await p.evaluate(()=>document.getElementById('stat')?.textContent),(()=>{try{return fs.readFileSync(path.join(M,'vindu.txt'),'utf8')}catch{return'uten vindu.txt'}})()]);
 const synlig=()=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('synlig:')));
 (async()=>{
   const mus=musOgForan(M);await apne('code',ANNET);foran('code');
@@ -36,7 +36,7 @@ const synlig=()=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('syn
     await staar('minimert: venter, også når det er over ti minutter siden det var foran',12.5*60);vis('valheim',4);await staar('bak igjen: venter',40);
     ok('spillet lukkes som vanlig',await lukk('valheim'));await bytter('lukket: MAYA starter på nytt av seg selv',v,90);ok('uten å vise vinduet',await synlig()!=='2',await synlig());
     // Krasj mens spillet er bak, og krasj mens det er foran.
-    await vent(4e4);await apne('valheim',SPILL);foran('valheim');await iSpill();const w=lever(2);await staar('spill foran igjen: venter',30);drep('valheim');foran('code');await bytter('krasjet: starter på nytt innen et kvarter',w,15*60);
+    await vent(4e4);await apne('valheim',SPILL);foran('valheim');await iSpill();const w=lever(2);await staar('spill foran igjen: venter',30);drep('valheim');foran('code');await staar('krasjet nå nettopp: venter litt, som etter et vanlig spill',60);await bytter('krasjet: starter på nytt innen et kvarter',w,15*60);
   }
   if(DEL==='start'){ // Spillet er minimert før MAYA starter, og utgaven ligger klar.
     await apne('valheim',SPILL);ok('spillet er minimert',vis('valheim',6)==='True');const v=lever(1);start();ok('MAYA er i gang',await kobl());ok('starter som den gamle',await kall('v')===V0,await kall('v').catch(()=>''));await staar('første tre minutter, spill minimert hele tiden: venter',180);
