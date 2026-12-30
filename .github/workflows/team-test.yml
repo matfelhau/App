@@ -35,6 +35,23 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
+      # Spillet klikker på sitt eget vindu, ellers regner Windows maskinen som forlatt, og MAYA teller ingen minutter.
+      - shell: powershell
+        run: |
+          $k = @"
+          using System; using System.Drawing; using System.Runtime.InteropServices; using System.Windows.Forms;
+          public class P {
+            [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+            [STAThread] public static void Main() {
+              Form f = new Form(); f.Text = "Liksom-spill"; f.TopMost = true; f.StartPosition = FormStartPosition.Manual; f.Location = new Point(20, 20);
+              Timer t = new Timer(); t.Interval = 5000;
+              t.Tick += delegate { Point p = f.PointToScreen(new Point(100, 100)); SetCursorPos(p.X, p.Y); mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); };
+              f.Shown += delegate { f.Activate(); t.Start(); }; Application.Run(f);
+            }
+          }
+          "@
+          Add-Type -OutputAssembly "$env:RUNNER_TEMP\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition $k
       - env: { MELDING: "${{ github.event.head_commit.message }}", PYTHONUTF8: '1' }
         run: |
           set -e; L=$(printf '%s' "$MELDING" | head -1); S=$(sed -E 's/.*sha ([0-9a-f]+).*/\1/' <<<"$L"); F=$(sed -E 's/.* filer //' <<<"$L"); echo "$S: $F"
@@ -42,6 +59,7 @@ jobs:
           (cd program && npm ci --no-audit --no-fund >/dev/null && node node_modules/electron/install.js)
           # Et argument skrives etter kolon (trygglagring-test.js:laas). «eldre=<sha>» først i listen henter en eldre utgave til ../eldre, og litenfil-app-test.js får begge mappene.
           O=$(sed -nE 's/.* eldre ([0-9a-f]{40}).*/\1/p' <<<"$L"); F=$(sed -E 's/ eldre [0-9a-f]{40}//' <<<"$F"); if [ -n "$O" ]; then git fetch -q origin "$O"; git worktree add -q ../eldre "$O"; (cd ../eldre/program && npm ci --no-audit --no-fund >/dev/null && node node_modules/electron/install.js); fi
+          cp "$(cygpath "$RUNNER_TEMP")/liksomspill.exe" program/
           feil=0; for q in $F; do f=${q%%:*}; a=${q#"$f"}; a=${a#:}; [[ "$f" =~ ^(side|program)/[A-Za-z0-9-]+\.js$ && "$a" =~ ^[a-z0-9]*$ ]] || { echo "hopper over $q"; feil=1; continue; }; if [ "$f" = program/litenfil-app-test.js ]; then a=". ../../eldre/program $a"; fi; if (cd "$(dirname "$f")" && timeout 1500 node "$(basename "$f")" $a > ut.txt 2>&1); then echo "::notice::$q: $(tail -n1 "$(dirname "$f")/ut.txt")"; else feil=1; echo "::error::$q feilet: $(grep -aE "^(FEIL|FAIL)" "$(dirname "$f")/ut.txt" | head -5 | tr '\n' ' ')"; fi; tail -n 40 "$(dirname "$f")/ut.txt" | cut -c1-300; done; exit $feil
   # Telles tid rett etter oppdateringen? Den gamle utgaven i Electron, og den nye signerte filen. Meldingen har bare:telle og «fra <sha> <utgave> til <sha> <utgave>».
   telle:
