@@ -1,14 +1,24 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:51:22Z",
+ "updated": "2026-12-30T05:51:30Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Putting 0.176.0 together while 0.175.0 is tested",
-   "updated": "2026-12-30T05:51:17Z",
+   "doing": "Preparing 0.175.0 and putting 0.176.0 together",
+   "updated": "2026-12-30T05:51:22Z",
    "log": [
+    [
+     "idle",
+     "0.174.0 is out",
+     "2026-12-30T05:51:22Z"
+    ],
+    [
+     "working",
+     "Putting 0.176.0 together while 0.175.0 is tested",
+     "2026-12-30T05:51:17Z"
+    ],
     [
      "idle",
      "0.174.0 is out",
@@ -48,26 +58,21 @@
      "working",
      "Testing 0.171.0 and putting 0.172.0 together",
      "2026-12-30T01:41:12Z"
-    ],
-    [
-     "idle",
-     "0.170.0 is out",
-     "2026-12-30T01:41:07Z"
-    ],
-    [
-     "working",
-     "Putting 0.171.0 together",
-     "2026-12-30T01:16:53Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Menyen folder bare ut siden du er på. Hos Test, sammen med Ask Maya og Music",
-   "updated": "2026-12-30T05:43:02Z",
+   "status": "idle",
+   "doing": "The menu only unfolds the page you are on, and it is approved",
+   "updated": "2026-12-30T05:51:22Z",
    "log": [
+    [
+     "working",
+     "Menyen folder bare ut siden du er på. Hos Test, sammen med Ask Maya og Music",
+     "2026-12-30T05:43:02Z"
+    ],
     [
      "working",
      "Music er egen knapp under Stats, og Ask Maya er klar. Begge er hos Test",
@@ -112,11 +117,6 @@
      "working",
      "Finding out why Longest shows too little on some games",
      "2026-12-30T01:52:46Z"
-    ],
-    [
-     "waiting",
-     "One way of writing all over, approved for 0.172.0",
-     "2026-12-30T01:20:42Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,8 +126,7 @@
    "name": "Testing",
    "status": "working",
    "doing": "Testing 0.175.0 on Windows",
-   "updated": "2026-12-30T05:51:18Z",
-   "version": "0.175.0",
+   "updated": "2026-12-30T05:51:22Z",
    "log": [
     [
      "idle",
@@ -364,9 +363,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "Asked Ask Maya 150 new questions, waiting for the fixes",
-   "updated": "2026-12-30T04:51:25Z",
+   "doing": "Sorting in Game Market is clearer, with Testing",
+   "updated": "2026-12-30T05:51:22Z",
    "log": [
+    [
+     "waiting",
+     "Asked Ask Maya 150 new questions, waiting for the fixes",
+     "2026-12-30T04:51:25Z"
+    ],
     [
      "idle",
      "Checked 10,597 numbers and fixed four small errors",
@@ -411,11 +415,6 @@
      "waiting",
      "The new Game Market is with Test",
      "2026-12-29T22:02:51Z"
-    ],
-    [
-     "working",
-     "Fixing the last tests on the new Game Market",
-     "2026-12-29T18:51:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -483,9 +482,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "idle",
-   "doing": "Recordings survive MAYA closing in the middle of a game",
-   "updated": "2026-12-30T04:51:25Z",
+   "doing": "Voice commands for clips were checked, six faults were fixed",
+   "updated": "2026-12-30T05:51:22Z",
    "log": [
+    [
+     "idle",
+     "Recordings survive MAYA closing in the middle of a game",
+     "2026-12-30T04:51:25Z"
+    ],
     [
      "working",
      "Testing on Windows that recordings survive MAYA closing",
@@ -530,11 +534,6 @@
      "working",
      "Fixing how recordings are shown, and reading new characters",
      "2026-12-29T22:02:50Z"
-    ],
-    [
-     "working",
-     "Last recording test on Windows for the Clips page",
-     "2026-12-29T18:51:24Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -543,9 +542,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Fixing a slow spot in the titles of AI sessions",
-   "updated": "2026-12-30T04:51:25Z",
+   "doing": "Testing projects that follow a moved folder, and Call Maya",
+   "updated": "2026-12-30T05:51:22Z",
    "log": [
+    [
+     "working",
+     "Fixing a slow spot in the titles of AI sessions",
+     "2026-12-30T04:51:25Z"
+    ],
     [
      "waiting",
      "AI session titles and the Torn bank notification are fixed and built, waiting for Test",
@@ -590,11 +594,6 @@
      "working",
      "Testing that MAYA never restarts while a game is open",
      "2026-12-30T00:51:28Z"
-    ],
-    [
-     "waiting",
-     "New Codex chats passed on Windows, waiting for Test",
-     "2026-12-29T23:05:37Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
