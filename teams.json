@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T15:39:51Z",
+ "updated": "2026-12-30T15:51:31Z",
  "teams": [
   {
    "id": "development",
@@ -546,11 +546,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Ten fixes for notifications are with the test team",
-   "updated": "2026-12-30T14:51:52Z",
-   "version": "0.187.0",
+   "status": "working",
+   "doing": "Trying New Year's Eve on the newest version",
+   "updated": "2026-12-30T15:51:30Z",
    "log": [
+    [
+     "waiting",
+     "Ten fixes for notifications are with the test team",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "idle",
      "Ten fixes for notifications are with testing",
@@ -595,11 +599,6 @@
      "idle",
      "The new AI page comes in 0.178.0",
      "2026-12-30T08:51:18Z"
-    ],
-    [
-     "working",
-     "Fixing the new AI page and testing it on Windows",
-     "2026-12-30T07:51:42Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
