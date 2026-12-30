@@ -2,10 +2,10 @@
 // mayaSvar(tekst) er den eneste inngangen, også for talen. Den gir null når teksten ikke er et spørsmål MAYA forstår helt. Ellers gir den ett av to:
 //   {stor, p, h, bilde, side, fig, knapp:[navn, det som skjer]}: svaret. stor og p er ren tekst. side er grafen til høyre, fig er den under.
 //   {valg:[[ikon, navn, spørsmålet, tekst til høyre]], stor, p}: MAYA er usikker på spillet eller tiden, og viser valgene.
-// MAYA gjetter aldri: ett ord den ikke kjenner, og svaret er null. Tallene kommer fra de samme funksjonene som sidene bruker.
+// MAYA gjetter aldri: hele setningen må være en av dem i ASKMAL, ellers er svaret null. Tallene kommer fra de samme funksjonene som sidene bruker.
 const askOrd=s=>new Set(s.split(' ')),askRe=(s,f='')=>new RegExp(`(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`,'u'+f);
 const askRen=t=>String(t).toLowerCase().replace(/[™®©]/g,'').replace(/['’`´]s(?![\p{L}])/gu,' is').replace(/['’`´]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\bpc (?=en\b|n\b)/g,'pc').replace(/\bmaa?ned/g,'måned').replace(/\bi gar\b/g,'i går').trim();
-// Ordene et spørsmål kan ha. Fyll sier ingenting om hva det spørres om.
+// Ordene et spørsmål kan ha. De brukes bare til å se at et spørsmål ikke er skrevet ferdig, og at et ord ikke er navnet på et spill.
 const ASKFYLL=askOrd('a an the my mine min mitt mi did do does have has had i ive jeg meg me you du is was are been er var blir ble vært har hadde for of on in at to på av og and so far så langt hittil can kan could kunne tell si show vis please maya hei hey hi then da nå now egentlig actually time times tid tiden spent spend brukt bruke how hvor what hva which hvilken hvilket hvilke who hvem when når that det den with med til from fra this get gets går'),
   ASKORD={mye:askOrd('much many long mye mange lenge hours hour minutes timer time minutter spilletid playtime'),spill:askOrd('play played playing plays spill spille spilt spilte spiller spilling game games spillet spillene gaming gamet gama game spilletid playtime'),sist:askOrd('last sist siste latest lastly'),mest:askOrd('most mest top favourite favorite favoritt favorittspill favorittspillet favorittsang favorittsangen favorittartist favorittartisten'),
     sang:askOrd('song songs track sang sangen sanger sangene låt låta låten låter favorittsang favorittsangen'),artist:askOrd('artist artists artisten artister band bandet favorittartist favorittartisten'),musikk:askOrd('music musikk musikken'),hort:askOrd('listen listened listening heard hear hørt hørte hører høre lytte lyttet lytta'),
@@ -18,7 +18,7 @@ const ASKTID=[
   [`(?:on |the |den |på )*(\\d{1,2})(?:st|nd|rd|th)? (?:of )?(${ASKMA})(?: (20\\d\\d))?`,m=>svTid(`${m[1]} ${askMnd(m[2])}${m[3]?' '+m[3]:''}`)],[`(?:on )?(${ASKMA}) (\\d{1,2})(?:st|nd|rd|th)?(?: (20\\d\\d))?`,m=>svTid(`${m[2]} ${askMnd(m[1])}${m[3]?' '+m[3]:''}`)],
   ['(?:so far )?today|(?:så langt |hittil )?i ?dag',()=>svTid('today')],['yesterday|i ?går',()=>svTid('yesterday')],
   ['(?:in |i )?(?:the |de )?(?:past|last|siste) (?:7|seven|sju|syv) (?:days|dagene|dager)|(?:in |over )?the past week',()=>svTid('last 7 days')],
-  ['(?:so far )?this week|(?:så langt |hittil )?(?:denne uk(?:a|en|e)|i uk(?:a|en))',()=>askUke(0)],['last week|(?:the )?previous week|(?:i )?(?:forrige|sist|siste) uk(?:a|en|e)',()=>askUke(-1)],
+  ['(?:so far )?this week|(?:så langt |hittil )?(?:denne uk(?:a|en|e)|i uk(?:a|en)$)',()=>askUke(0)],['last week|(?:the )?previous week|(?:i )?(?:forrige|sist|siste) uk(?:a|en|e)',()=>askUke(-1)],
   ['(?:so far )?this month|(?:så langt |hittil )?denne (?:måneden|måned|mnd)',()=>svTid('this month')],['last month|(?:the )?previous month|(?:i )?(?:forrige|sist|siste) (?:måned|måneden|mnd)',()=>svTid('last month')],
   ['(?:so far )?this year|(?:så langt |hittil )?i år|dette året',()=>svTid('this year')],['last year|i fjor|(?:forrige|sist|siste) år',()=>svTid('last year')],
   ['in total|in all|(?:of )?all time|altogether|ever|totalt|i alt|noen ?gang|noensinne|til ?sammen|gjennom tidene',()=>({slag:'alt'})],
@@ -99,38 +99,122 @@ function askReset(n,uke){
   const k=key(t),d=-dagerSiden(k),kveld=new Date(t).getHours()<6&&(d===0||d===1);return uke?{stor:`${d===0?'Today':d===1?'Tomorrow':fmt(t,{weekday:'long'})} ${klok(t)}`,bilde:n,p:`The week in ${vis(n)} resets then.`,knapp}:{stor:klok(t),bilde:n,p:`${vis(n)} resets ${kveld?'tonight':d===0?'today':'tomorrow'}.`,knapp};
 }
 /* ---------- Forstå spørsmålet ---------- */
-// Leser teksten: spillet, tiden, og ordene som er igjen. svar er null når et ord er ukjent.
+// Leser teksten: spillet, tiden og setningen, der § er spillet og ¤ er tiden.
 const askGacha=()=>gqSpill().filter(n=>!skjultSpill(n));
 function askLes(tekst){
-  let t=askRen(tekst);if(!t||t.length>160)return null;const N=askSpill(),h=askHelt(t,N);let n='',T=null;if(h){n=h.n;t=(' '+t+' ').replace(' '+h.r+' ',' | ').trim()}
-  for(const[re,f]of ASKTID){const m=re.exec(t);if(!m)continue;const v=f(m);if(!v)continue;T=v;t=t.slice(0,m.index)+' | '+t.slice(m.index+m[0].length);break}
-  return{n,t:T,O:t.split(' ').filter(o=>o&&o!=='|'),N};
+  let t=askRen(tekst);if(!t||t.length>160)return null;const N=askSpill(),h=askHelt(t,N);let n='',T=null;if(h){n=h.n;t=(' '+t+' ').replace(' '+h.r+' ',' § ').trim()}
+  for(const[re,f]of ASKTID){const m=re.exec(t);if(!m)continue;const v=f(m);if(!v)continue;T=v;t=(t.slice(0,m.index)+' ¤ '+t.slice(m.index+m[0].length)).replace(/ +/g,' ').trim();break}
+  return{n,t:T,s:t,N};
 }
-// Hvert slag spørsmål: [ordene som må være med, ordene som ellers kan være med, om det kan ha et spill, hvordan det spørres, svaret].
+// Setningene MAYA kjenner. Hele setningen må passe, for et lite ord kan snu den: «Når spilte jeg i dag?» og «Hvem spilte jeg med?» er ikke spørsmål om hvor lenge.
+// § er et spill MAYA kjenner, og tiden er tatt ut på forhånd. Navn er et spill, eller ord som kan være et stykke av et navn.
+const askMal=(k,R)=>R.trim().split('\n').map(r=>[k,new RegExp(`^${r.trim()}$`,'u')]);
+const ASKMAL=(()=>{
+  const N=`(?<navn>.+?)`,PC=`(?:the |my )?(?:pc|computer)`,PN=`(?:pc|pcen|pcn|datamaskin|datamaskinen|maskinen)(?: min)?`,
+    HM=`how (?:much|long|much time|many hours|many minutes)`,JEG=`(?:did i|have i|ive|i have|i)`,SP=`(?:been )?(?:play|played|playing|spend playing|spent playing|game|gamed|gaming)`,MP=`(?:most played|top|favou?rite)`,MH=`(?:most played|most listened to|top|favou?rite)`,WS=`(?:is|was|s)`,M=`(?:the )?most`,
+    HN=`hvor (?:mye|lenge|mye tid|lang tid|mange timer|mange minutter)`,SN=`(?:spilte jeg|gamet jeg|gama jeg|har jeg spilt|har jeg gamet|har jeg gama|jeg har spilt|jeg spilte)`,H1=`(?:hørte jeg|har jeg hørt|lyttet jeg|lytta jeg|har jeg lyttet)`,MN=`(?:mest spilte|mest hørte)`,SO=`(?:song|track)`,SA=`(?:sang|sangen|låt|låta|låten)`,AR=`(?:artist|band)`,ØK=`(?:økt|økta|økten|spilløkt|spilløkta|spilløkten)`,UR=`(?:the |my )?(?:next )?(?:daily |weekly |server )?(?:reset|dailies)`;
+  return[...askMal('sist',`
+    when (?:did|have) i (?:last )?(?:play|played)(?: ${N})?(?: last)?
+    (?:when ${WS} )?(?:the )?last time i played(?: ${N})?
+    (?:what|which)(?: game)? did i (?:play last|last play)
+    what ${WS} (?:the|my) last (?:game i played|game|played game)
+    når spilte jeg (?:sist|siste gang)(?: ${N})?
+    når spilte jeg ${N}(?: sist| siste gang)?
+    når har jeg sist spilt(?: ${N})?
+    (?:når var (?:det )?)?(?:sist|siste gang)(?: jeg)? spilte(?: jeg)?(?: ${N})?
+    når var det jeg (?:sist )?spilte ${N}(?: sist)?
+    (?:hva|hvilket spill) spilte jeg sist
+    hva var det siste (?:spillet )?jeg spilte`),
+  ...askMal('lengst',`
+    (?:what ${WS} )?(?:my )?longest (?:gaming |play )?session(?: (?:of|in|with|playing|for) ${N})?
+    (?:(?:hva|hvor lang) (?:er|var) )?(?:den )?(?:min )?lengste ${ØK}(?: mi| min)?(?: (?:i|med|av|på) ${N})?`),
+  ...askMal('sang',`
+    (?:what ${WS} )?(?:my )?${MH} ${SO}
+    (?:what|which) ${SO} (?:did|have) i (?:play|played|listen to|listened to|hear|heard) ${M}
+    (?:what|which) ${SO} (?:did|have) i (?:listen|listened) ${M} to
+    (?:hva er )?(?:den )?(?:min )?${MN} ${SA}(?: min| mi)?
+    hva er (?:favorittsangen|favorittlåta|favorittlåten)(?: min| mi)?
+    hvilken ${SA} (?:spilte jeg|har jeg spilt|hørte jeg|har jeg hørt) mest(?: på)?`),
+  ...askMal('artist',`
+    (?:(?:who|what) ${WS} )?(?:my )?${MH} ${AR}
+    (?:who|(?:what|which) ${AR}) (?:did|have) i (?:listen|listened) (?:to ${M}|${M} to)
+    (?:what|which) ${AR} (?:did|have) i (?:play|played) ${M}
+    (?:(?:hvem|hva) er )?(?:den )?(?:min )?${MN} (?:artist|artisten|band|bandet)(?: min| mitt)?
+    hvem er favorittartisten(?: min)?
+    (?:hvem|hvilken artist|hvilket band) (?:hørte jeg|har jeg hørt) mest på
+    (?:hvilken artist|hvilket band) (?:spilte jeg|har jeg spilt) mest`),
+  ...askMal('mest',`
+    (?:(?:what|which) ${WS} )?(?:my )?${MP} game
+    (?:what|which)(?: game)? (?:did|have) i (?:play|played) ${M}
+    (?:hva er )?(?:det )?(?:mitt )?mest spilte (?:spill|spillet)(?: mitt)?
+    hva er favorittspillet(?: mitt)?
+    (?:hva|hvilket spill) (?:spilte jeg|har jeg spilt) mest`),
+  ...askMal('musikk',`
+    ${HM} music ${JEG} (?:been )?(?:listen|listened|listening)(?: to)?
+    ${HM} music ${JEG} (?:play|played|hear|heard)
+    ${HM} ${JEG} (?:been )?(?:listen|listened|listening)(?: to music)?
+    ${HM} ${JEG} (?:play|played) music
+    ${HN} musikk ${H1}(?: på| til)?
+    ${HN} musikk ${SN}
+    ${HN} ${H1}(?: på musikk| til musikk| musikk)?`),
+  ...askMal('pc',`
+    ${HM} ${JEG} (?:been )?(?:use|used|using) ${PC}
+    ${HM} (?:was i|i was|have i been|ive been|i have been|did i sit|have i sat|did i spend|have i spent) (?:on|at|in front of) ${PC}
+    (?:what ${WS} )?(?:my )?(?:pc|computer) time
+    ${HN} (?:brukte jeg|har jeg brukt|jeg har brukt|jeg brukte) ${PN}
+    ${HN} (?:var jeg|har jeg vært|jeg har vært|jeg var|satt jeg|har jeg sittet) (?:på|ved|foran) ${PN}
+    hvor (?:mye|lang) tid (?:brukte jeg|har jeg brukt) (?:på|ved|foran) ${PN}
+    ${HN} (?:pc tid|tid på ${PN}) (?:hadde jeg|har jeg|har jeg hatt)`),
+  ...askMal('ai',`
+    ${HM} ${JEG} (?:been )?(?:use|used|using) ai
+    ${HM} (?:did i spend|have i spent|was i|have i been) (?:on|with) ai
+    ${HN} (?:brukte jeg|har jeg brukt|jeg har brukt|jeg brukte)(?: på| med)? (?:ai|kien|ki)`),
+  ...askMal('reset',`
+    (?:when|what time|at what time) (?:does|do|is|will)(?: ${N})? (?:reset|resets)
+    (?:when|what time|at what time) (?:is|are|does|do) ${UR}(?: happen| reset)?(?: (?:in|for|of) ${N})?
+    (?:when|what time) (?:does|do) (?:the )?(?:week|server|dailies)(?: in ${N})? reset(?: in ${N.replace('navn','navn2')})?
+    når (?:er|blir|skjer|kommer|går) (?:det |den )?(?:neste )?(?:daglige |ukentlige )?(?:reset|resetten|nullstilling|nullstillingen|dailies)(?: (?:i|for|på) ${N})?
+    når (?:resetter|resettes|nullstilles|nullstiller) (?:dailies|uka|uken|serveren|det)(?: (?:i|for|på) ${N})?
+    når (?:resetter|resettes|nullstilles|nullstiller) ${N}`),
+  ...askMal('spilt',`
+    ${HM} ${JEG} ${SP}(?: games| video games)?
+    ${HM} ${JEG} ${SP} (?:in )?${N}
+    ${HM}(?: of)? ${N} ${JEG} (?:been )?(?:play|played|playing)
+    how (?:much time|many hours|many minutes) (?:do i have|have i got|have i|did i spend|have i spent|did i put|have i put) (?:in|on|into) ${N}
+    how much gaming (?:did i do|have i done)
+    (?:what(?: is|s) )?(?:my )?(?:time played|playtime|play time|gaming time|time gaming)(?: (?:in|of|on|for) ${N})?
+    ${HN} ${SN}(?: spill)?
+    ${HN} ${SN} (?:i )?${N}
+    ${HN} ${N} ${SN}
+    hvor (?:mye tid|mange timer|mange minutter) (?:har jeg|hadde jeg|brukte jeg|har jeg brukt) (?:i|på|med) ${N}
+    (?:hva er )?(?:min )?(?:spilletid|spilletiden)(?: min)?(?: (?:i|på|med) ${N})?
+    hvor mye spilletid (?:har|hadde) jeg(?: hatt)?(?: (?:i|på|med) ${N})?`),
+  // «Hva spilte jeg i dag?» trenger tiden, ellers er det et annet spørsmål.
+  ...askMal('hva',`
+    (?:what|which games) (?:did i play|have i played)
+    (?:hva|hvilke spill) (?:spilte jeg|har jeg spilt)`)];
+})();
+// Høflige ord foran og bak sier ingenting om hva det spørres om.
+const ASKFORAN=/^(?:(?:hey|hi|hello|hei|hallo|ok|okay) )?(?:maya )?(?:please )?(?:(?:can|could) you |(?:kan|kunne) du )?(?:please )?(?:(?:tell|show) me |(?:si|vis|vise|fortell|fortelle) (?:til )?meg )?/u,ASKBAK=/ (?:please|maya|thanks|thank you|takk|er du snill)$/u;
+// Ord som aldri er et stykke av navnet på et spill. Står ett av dem der navnet skulle stått, spør du om noe annet.
+const ASKIKKENAVN=/(?:^| )(?:and|og|or|eller|except|uten|without|than|enn|with|med|from|fra|since|siden|until|til|before|før|after|etter|between|mellom|per|average|snitt|days?|dag|dager|weeks?|uke|uka|uken|uker|months?|måned|måneden|måneder|years?|år|weekends?|helg|helga|helgen|helgene|night|natt|natta|morning|evening|kveld|kvelden|midnight|midnatt|noon|today|yesterday|tomorrow|tonight|morgen|morges|ago|not|ikke|more|mer|less|mindre|least|minst|most|mest|first|første)(?= |$)/u;
+// Finner setningen. Gir slaget og ordene der navnet på et spill skulle stått, eller null.
 function askSlag(L){
-  // «How many games» og «how much did I spend» spør om antall og penger, ikke om tid.
-  const W=new Set(L.O),s0=L.O.join(' ');if(askRe('(?:many|mange)(?! (?:hours|minutes|timer|minutter))').test(s0)||askRe('spent|spend|brukte?|bruke').test(s0)&&!askRe('time|tid|tiden|hours|timer|minutes|minutter|pc|pcen|pcn|computer|datamaskinen?|maskinen|ai|ki').test(s0))return null;
-  const har=k=>[...ASKORD[k]].some(o=>W.has(o)),naar=W.has('when')||W.has('når'),i=k=>k.split(' ').flatMap(x=>[...ASKORD[x]]);
-  if(har('reset')&&(naar||W.has('time')||W.has('reset'))&&!har('spill'))return{k:'reset',ord:i('reset ukes mye'),spill:'gacha'};
-  if(har('lengst')&&har('okt'))return{k:'lengst',ord:i('lengst okt spill'),spill:1};
-  if(har('sang')&&har('mest'))return{k:'sang',ord:i('sang mest spill hort')};if(har('mest')&&(har('artist')||har('hort')&&(W.has('hvem')||W.has('who'))))return{k:'artist',ord:i('artist mest spill hort')};
-  if((har('musikk')||har('hort'))&&!har('mest')&&har('mye'))return{k:'musikk',ord:i('musikk hort mye spill')};
-  if(har('mest')&&har('spill')&&!naar)return{k:'mest',ord:i('mest spill mye')};
-  if(har('spill')&&!L.t&&(har('sist')||naar))return{k:'sist',ord:i('sist spill'),spill:1};
-  // «How many hours do I have in Rust»: timene og et spill, uten ordet spilt.
-  if(L.n&&!har('spill')&&(W.has('hours')||W.has('timer'))&&(W.has('have')||W.has('har')))return{k:'spilt',ord:i('mye'),spill:1};
-  if(har('pc')&&(har('mye')||L.t))return{k:'pc',ord:i('pc bruk mye')};if(har('ai')&&(har('mye')||L.t))return{k:'ai',ord:i('ai bruk mye')};
-  if(har('spill')&&(har('mye')||L.t&&!naar))return{k:'spilt',ord:i('spill mye'),spill:1};return null;
+  const s=L.s.replace('¤',' ').replace(/ +/g,' ').trim().replace(ASKFORAN,'').replace(ASKBAK,'');
+  for(const[k,re]of ASKMAL){const m=re.exec(s);if(!m)continue;const g=m.groups||{},navn=(g.navn||g.navn2||'').trim();
+    if(navn!=='§'&&(s.includes('§')||navn&&(ASKIKKENAVN.test(navn)||navn.split(' ').every(o=>ASKALLE.has(o)))))continue;
+    if(k==='hva'&&!L.t||(k==='sist'||k==='lengst')&&L.t&&L.t.slag!=='alt'||k==='reset'&&L.t&&!(L.t.slag==='dag'&&!dagerSiden(L.t.a)))continue;
+    return{k:k==='hva'?'spilt':k,navn:navn==='§'?'':navn,uke:k==='reset'&&/(?:^| )(?:weekly|week|ukentlige|uka|uken)(?: |$)/.test(s.replace(navn||'§',''))}}
+  return null;
 }
 const askValg=(stor,p,V)=>({stor,p,valg:V}),askSpm=(k,n,t)=>{const g=n?' '+vis(n):'';return{reset:`When does${g} reset?`,lengst:`What is my longest session of${g}?`,sist:`When did I last play${g}?`,spilt:n&&!t?`How much have I played${g}?`:`How much did I play${g} ${t||''}?`,pc:`How much did I use the PC ${t}?`,ai:`How much did I use AI ${t}?`,musikk:`How much music did I listen to ${t}?`}[k].replace(/\s+\?/,'?')};
 function mayaSvar(tekst){
-  const L=askLes(tekst),S=L&&askSlag(L);if(!S)return null;const rest=L.O.filter(o=>!ASKFYLL.has(o)&&!S.ord.includes(o)),perTekst=L.t?askNaar(L.t).replace(/^on \w+ /,'on '):'';let n=L.n;
-  if(rest.length){
-    if(!S.spill||n)return null;const s=rest.join(' ');if(!askRen(tekst).includes(s))return null;const A=askLikt(s,S.spill==='gacha'?askGacha():L.N);if(!A.L.length)return null;if(A.sikker)n=A.L[0];
+  const L=askLes(tekst),S=L&&askSlag(L);if(!S)return null;const perTekst=L.t?askNaar(L.t).replace(/^on \w+ /,'on '):'';let n=L.n;
+  if(S.navn){
+    const A=askLikt(S.navn,S.k==='reset'?askGacha():L.N);if(!A.L.length)return null;if(A.sikker)n=A.L[0];
     else return askValg(A.L.length>1?'Which game?':'Is it this one?','',A.L.slice(0,5).map(x=>[x,vis(x),askSpm(S.k,x,perTekst),'']));
   }
-  if(n&&!S.spill)return null;
-  if(S.k==='reset'){const G=askGacha(),uke=L.O.some(o=>ASKORD.ukes.has(o));if(!n&&!G.length||n&&!erGacha(n))return null;if(!n&&G.length>1)return askValg('Which game?','',G.slice(0,6).map(x=>{const a=askReset(x);return[x,vis(x),askSpm('reset',x),/\d/.test(a.stor)?a.stor:'']}));return askReset(n||G[0],uke)}
+  if(S.k==='reset'){const G=askGacha(),uke=S.uke;if(!n&&!G.length||n&&!erGacha(n))return null;if(!n&&G.length>1)return askValg('Which game?','',G.slice(0,6).map(x=>{const a=askReset(x);return[x,vis(x),askSpm('reset',x),/\d/.test(a.stor)?a.stor:'']}));return askReset(n||G[0],uke)}
   if(S.k==='sist')return askSist(n);if(S.k==='lengst'){if(L.t&&L.t.slag!=='alt')return null;const x=gameSess().filter(x=>askMed(x.n)&&(!n||x.n===n)).sort((a,b)=>b.m-a.m||a.s-b.s)[0];return x?{stor:dur(x.m),h:'Longest session',bilde:x.n,p:`${vis(x.n)}, ${askDato(key(x.s))}, ${klok(x.s)} to ${klokE(x)}.`,side:askLinje(x),knapp:['Open Sessions',()=>svDagen(key(x.s))]}:{stor:'No sessions yet',p:'MAYA hasn’t seen you play a game.',knapp:null}}
   const hele={slag:'alt'},t=L.t||(['sang','artist','mest'].includes(S.k)||n?hele:null);if(!t)return askValg('When?','',ASKPER.map(([v,q])=>['',v,askSpm(S.k,'',q),'']));
   return askEtter(t)||(S.k==='mest'?askMest(t):S.k==='pc'?askPc(t,''):S.k==='ai'?askPc(t,'c:AI'):S.k==='spilt'?askSpilt(t,n):askMusikk(t,S.k));
