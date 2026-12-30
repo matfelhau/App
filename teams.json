@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T03:43:48Z",
+ "updated": "2026-12-30T03:43:51Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.171.0",
-   "updated": "2026-12-30T03:43:47Z",
+   "status": "waiting",
+   "doing": "Waiting for 0.173.0 to test",
+   "updated": "2026-12-30T03:43:50Z",
    "next": "0.173.0",
-   "version": "0.171.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.171.0",
+     "2026-12-30T03:43:47Z"
+    ],
     [
      "working",
      "Testing 0.171.0, which needs no restart",
@@ -174,11 +178,6 @@
      "idle",
      "Approved 0.171.0",
      "2026-12-30T02:17:13Z"
-    ],
-    [
-     "working",
-     "Testing 0.171.0, which needs one restart",
-     "2026-12-30T01:40:32Z"
     ]
    ]
   },
