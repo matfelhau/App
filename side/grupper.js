@@ -68,7 +68,7 @@ function hjFelt(){
   if(!loaded&&!demo)return'';const n=menySpill()[0],x=n&&medNavn(n),G=aapentSpill(),a=hjSist();let h='';
   if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;if(paa)START.delete(x.id);h+=hjRad('hjspill',n,spillIko(x),esc(vis(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'')}
   if(a){const v=AINAA?.L.some(r=>r.id===a.id&&aiVenter(r));h+=hjRad('hjai',a.id,`<i class="aim" style="--f:${a.id[0]==='c'?'#d97757':'#111114'}">${ic(a.id[0]==='c'?'sparkles':'terminal')}</i>`,esc(a.t),v?'Waiting for you':aiNavn(a.p),v?'<i class="tkp tkpv"></i>':'')}
-  const F=festede().slice(0,6);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}">${lenkeIko(l)}<span>${esc(l.n)}</span></button>`).join('')}</div></div>`:'');
+  const F=festede().slice(0,6);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}"${l.n.length>22?` data-tip="${esc(l.n)}"`:''}>${lenkeIko(l)}<span>${esc(l.n)}</span></button>`).join('')}</div></div>`:'');
 }
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
 const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};
