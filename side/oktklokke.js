@@ -5,7 +5,7 @@ const DKLNAER=14,DKLUKE=7,DKLSYN=new Map;let dklN=null,dklDrar=null,dklRull=0,dk
 const dklNr=(fra,k)=>Math.round((from(k)-from(fra))/864e5),dklDag=i=>pluss(dklN.fra,i),dklKl=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600};
 // Stykkene som tegnes: en økt over midnatt blir ett på hver dag. Tiden telles bare på dagen økta begynte, som ellers på Sessions.
 function dklStykker(S,fra,N){
-  const B=[];for(const x of S){let i=dklNr(fra,key(x.s)),a=dklKl(x.s);const j=dklNr(fra,key(x.e)),z=dklKl(x.e);for(;i<=j;i++,a=0){const e=i===j?z:24;if(i>=0&&i<N&&e>a)B.push({x,i,a,e})}}return B.sort((p,q)=>p.i-q.i||p.a-q.a);
+  const B=[];for(const x of S){let i=dklNr(fra,key(x.s)),a=dklKl(x.s);const j=dklNr(fra,key(x.e)),z=dklKl(x.e);for(;i<=j;i++,a=0){const e=i===j?z:24;if(i>=0&&i<N&&e>a)B.push({x:heleOkt(x),i,a,e})}}return B.sort((p,q)=>p.i-q.i||p.a-q.a);
 }
 // Klokka langs siden: fra den tidligste til den seneste timen, på hele partall, og minst åtte timer.
 function dklTimer(B,del){
@@ -23,7 +23,7 @@ function dklTittel(){
   if(a.endsWith('-01')&&a.slice(0,7)===b.slice(0,7)&&pluss(b,1).slice(0,7)!==b.slice(0,7))return mnavn(a.slice(0,7),{month:'long',...år});
   return a===b?fmt(from(a),{day:'numeric',month:'long',...år}):`${fmt(from(a),a.slice(0,7)===b.slice(0,7)?{day:'numeric'}:{...SH,...(a.slice(0,4)===b.slice(0,4)?{}:{year:'numeric'})})} to ${fmt(from(b),{day:'numeric',month:a.slice(0,7)===b.slice(0,7)?'long':'short',...år})}`;
 }
-const dklSum=()=>{const V=dklN.S.filter(x=>{const i=dklNr(dklN.fra,key(x.s));return i+1>dklN.a+1e-6&&i<dklN.b-1e-6});return V.length?`${dur(add(V.map(x=>dklN.min(x))))} in ${fl(V.length,'session')}`:'No sessions here'};
+const dklSum=()=>{const V=dklN.S.filter(x=>{const i=dklNr(dklN.fra,key(x.s));return i+1>dklN.a+1e-6&&i<dklN.b-1e-6});return V.length?`${dur(add(V.map(x=>dklN.min(x))))} in ${fl(antOkter(V),'session')}`:'No sessions here'};
 function dklDel({id,S,fra,til,del=null,min=x=>x.m,visFra=false}){
   const N=Math.max(1,dklNr(fra,til)+1),B=dklStykker(S,fra,N),h=DKLSYN.get(id),[t0,t1]=dklTimer(B,del),T=perSpill(S);dklN={visFra,id,S,fra,til,N,B,t0,t1,min,a:0,b:N};
   if(h&&h.fra===fra){const helt=h.a<=0&&h.b>=dklNr(fra,h.til)+1;if(!helt)dklSett(h.a,h.b)}else DKLSYN.delete(id);

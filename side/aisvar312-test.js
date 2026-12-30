@@ -14,7 +14,7 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT|
           nyW:new Map,aiW2:tom,nyLukk:tom,npLukk:tom,skLukkAlt:tom,ayPanel:false,AINAA:null,
           setInterval:tom,setTimeout:tom,vent:()=>new Promise(r=>window.slipp=r)});
       });
-      await p.evaluate(()=>{window.acFunn=null});await p.addScriptTag({path:__dirname+'/aichat.js'});
+      await p.evaluate(()=>{window.acFunn=null;window.has=(o,k)=>Object.hasOwn(o,k);window.aiW2r=()=>''});await p.addScriptTag({path:__dirname+'/aichat.js'});await p.addScriptTag({path:__dirname+'/nychat.js'});
       await p.evaluate(()=>{
         acTegn=window.sfHoyde=()=>{};acFot=()=>({kopi:window.kopi});
         acId='x000000000001';acD={kan:'skriv',S:[]};acHook='av';

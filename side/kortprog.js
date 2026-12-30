@@ -10,7 +10,7 @@ function progSamling(y='',år){
 function kortprogside(){
   const år={},alle=progSamling('',år),Y=Object.keys(år).filter(y=>y<=iAar()&&[...år[y].values()].some(m=>rang(m)!==TOM)).sort().reverse();
   const y=valgtSerie(Y),K=y==='alle'?alle:progSamling(y),låst=y!=='alle'&&y<iAar();
-  return['Cards','',serieValg(Y)+kortVelger('progkort'),`<section class="kpg">${hdr(y==='alle'?'Your programs':'Programs '+y,låst?'Locked':'')}${K.length?`<div class="kg">${K.map(x=>{const o=over(x.m);return`<a href="${progAdr(x.n)}">${kort(x,false,'prog:'+kv0(y))}${låst?'':`${bar(o?x.m/o[1]/.6:100).replace('<i style="',`<i style="background:linear-gradient(90deg,${(o||RANG[0])[3].slice(0,o?2:6)});`)}<p>${o?kvIgjen(x)+' to '+o[0].toLowerCase():RANG[0][0]}</p>`}</a>`}).join('')}</div>`:tomSide('layers','No program cards yet',låst?`No program was used for 10 hours in ${y}.`:'Use a program for 10 hours to get its card.')}</section>`];
+  return['Cards','',serieValg(Y)+kortVelger('progkort'),`<section class="kpg">${hdr(y==='alle'?'Your programs':'Programs '+y,låst?'Locked':'')}${K.length?`<div class="kg">${K.map(x=>{const o=over(x.m);return`<a href="${progAdr(x.n)}">${kort(x,false,'prog:'+kv0(y))}${låst?'':`${bar(o?x.m/o[1]/.6:100).replace('<i style="',`<i style="background:linear-gradient(90deg,${(o||RANG[0])[3].slice(0,o?2:6)});`)}<p>${o?kvIgjen(x)+' to '+o[0]:RANG[0][0]}</p>`}</a>`}).join('')}</div>`:tomSide('layers','No program cards yet',låst?`No program was used for 10 hours in ${y}.`:'Use a program for 10 hours to get its card.')}</section>`];
 }
 /* ---------- Baksiden: uka mot timene ---------- */
 // Timer uten klokkeslett er fra før MAYA, eller fra dager der bare summen finnes. De står som ett tall.

@@ -8,7 +8,7 @@ const nxtSlutt=d=>+from(pluss(d,1)),nxtIkon=(i,h)=>`<i class="vik ${h}">${ic(i)}
 const nxtNavn=N=>ramse(N.length>3?[...N.slice(0,3),`${N.length-3} more`]:N);
 const nxtSamle=(L,en)=>L.length>NXPER?[en(L)]:L;
 // Dailies og weeklies: én rad per spill, og et trykk haker av. En dag som ikke ble haket av, forsvinner stille når den nye begynner.
-const nxtGacha=h=>nxtSamle(gqOppgaver().map(o=>[o,h==='d'?o.dag:o.uke]).filter(([,x])=>x&&!x.ferdig&&(h==='d'||x.slutt-Date.now()<1728e5)).sort((a,b)=>a[1].slutt-b[1].slutt).map(([o,x])=>({id:`${h==='d'?'daglig':'ukentlig'}-${o.n}`,n:o.n,i:ico(o.n),T:`${vis(o.n)} ${h==='d'?'dailies':'weeklies'}`,s:h==='d'&&o.spilt>=1?`Played ${dur(o.spilt)}. Done?`:`Resets in ${gqOm(x.slutt-Date.now())}`,v:x.slutt,k:['Done','gqhak',`${h}|${o.n}`]})),
+const nxtGacha=h=>nxtSamle(gqOppgaver().map(o=>[o,h==='d'?o.dag:o.uke]).filter(([,x])=>x&&!x.ferdig&&(h==='d'||x.slutt-Date.now()<1728e5)).sort((a,b)=>a[1].slutt-b[1].slutt).map(([o,x])=>({id:`${h==='d'?'daglig':'ukentlig'}-${o.n}`,n:o.n,i:ico(o.n),T:`${vis(o.n)} ${h==='d'?'dailies':'weeklies'}`,s:h==='d'&&o.spilt>=1?`Played ${dur(o.spilt)}. Done?`:x.vet===false?'':`Resets in ${gqOm(x.slutt-Date.now())}`,v:x.slutt,k:['Done','gqhak',`${h}|${o.n}`]})),
   L=>({id:h==='d'?'daglig':'ukentlig',i:nxtIkon('star','or'),T:`${h==='d'?'Dailies':'Weeklies'} left in ${L.length} games`,s:nxtNavn(L.map(x=>vis(x.n))),v:L[0].v,k:['See them','nxtaapne','gacha']}));
 const NXKILDER=[
   ['feil','Problems','When MAYA can’t track or save',()=>(store.varsler||[]).filter(v=>v.t==='feil'&&['maaling','lagre','kopi','opptak'].includes(v.id)).map(v=>({id:'feil-'+v.id,i:nxtIkon('triangle-alert','ro'),T:v.T,s:v.s,v:0,k:['Fix','vgjor',v.id]}))],

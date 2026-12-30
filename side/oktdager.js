@@ -24,7 +24,7 @@ function dagerSide(S,L){
 /* ---------- Year ---------- */
 const oaFargeVelger=()=>`<div class="ss" role="group" aria-label="What the colours show">${[['timer','Hours'],['start','Start time'],['spill','Game']].map(([k,t])=>`<button data-do="oafarge" data-id="${k}" aria-pressed="${oaFarge===k}">${t}</button>`).join('')}</div>`;
 // Når du begynte den dagen, i minutter etter kl. 05.
-const oaStart=Q=>Math.min(...Q.map(x=>{const d=new Date(x.s);return(d.getHours()*60+d.getMinutes()+1140)%1440}));
+const oaStart=Q=>Math.min(...(Q.some(x=>!erRest(x))?Q.filter(x=>!erRest(x)):Q).map(x=>{const d=new Date(x.s);return(d.getHours()*60+d.getMinutes()+1140)%1440}));
 const OASTART=['#f7cf4d','#f0ab3c','#e67f35','#b4544a','#7a4a6d','#2f4b9e'];
 // Fargen til hver dag, og forklaringen under. Noen få dager langt utenfor de andre får ytterste farge, så de ikke gjør resten lik. D er dagene som vises.
 function oaFarger(D){
