@@ -1,14 +1,15 @@
 [
  {
   "v": "0.176.0",
-  "d": "2026-12-30T05:52Z",
+  "d": "2026-12-30T06:02Z",
   "n": [
-   "Voice commands: press the microphone in search or Ctrl+M and say what you want, like Play my playlist or Show Clips",
+   "Speak to Maya: press the microphone in the search field, or Ctrl + M. Play a song, open a page or delete the last clip",
    "Game Market: choose what the list is sorted by, such as Biggest rise. Add a game has its own button"
   ],
   "r": [
    "Opening Play, PC or Stats unfolds only the page you’re on",
-   "Search in all conversations and Clips answer the same way on a slow PC"
+   "The search field keeps its width in the narrowest window",
+   "A very long AI message no longer makes MAYA wait"
   ]
  },
  {
