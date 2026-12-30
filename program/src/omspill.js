@@ -27,7 +27,7 @@ module.exports=d=>{
   // Kategoriene er sjangrene slik de står på About når den er åpnet før, ellers alle merkene som svarer til en sjanger.
   const TYPE={9:'Strategy',19:'Action',21:'Adventure',122:'RPG',599:'Simulation',699:'Racing',701:'Sports'},FLERE={...TYPE,128:'Massively Multiplayer',492:'Indie',597:'Casual'};
   const lik=async t=>{
-    const I=[...new Set(t.split(','))];if(I.length>1000||!I.every(x=>/^\d{1,10}$/.test(x)))throw Error('EINVAL: games');const K=await les('typer.json')||{},nå=Date.now(),M=I.filter(i=>!Array.isArray(K[i])||!Array.isArray(K[i][3])||nå-K[i][2]>UKE*12);
+    const I=[...new Set(t.split(','))];if(I.length>1000||!I.every(x=>/^\d{1,10}$/.test(x)))throw Error('EINVAL: games');const K=await les('typer.json')||{},nå=Date.now(),M=I.filter(i=>!Array.isArray(K[i])||!Array.isArray(K[i][3])||Math.abs(nå-K[i][2])>UKE*12);
     if(M.length&&!spiller())try{for(let i=0;i<M.length;i+=50){const D=M.slice(i,i+50),S=new Map((await steamvarer(D,{include_basic_info:true,include_tag_count:20})).map(x=>[String(x.appid),x]));
       for(const q of D){const x=S.get(q),A=L(x?.tags).filter(y=>y?.weight>0).sort((a,b)=>b.weight-a.weight),T=A.slice(0,8);K[q]=[tekst(ren(x?.basic_info?.developers?.[0]?.name),80),T.map(y=>TYPE[y.tagid]).filter(Boolean),nå,[...A.map(y=>FLERE[y.tagid]).filter(Boolean),...(x?.is_free?['Free To Play']:[]),...(x?.is_early_access?['Early Access']:[])]]}}await lagre('typer.json',JSON.stringify(K))}catch(e){if(!I.some(i=>Array.isArray(K[i])))throw e}
     const har=new Set(await fs.promises.readdir(mappe).catch(()=>[])),ut={};

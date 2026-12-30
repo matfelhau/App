@@ -51,7 +51,7 @@ module.exports=d=>{
   async function slaaOpp(s,nr,trykk){ // trykk er false, eller en funksjon som sier om det fortsatt er denne sangen du venter på
     if(nr!==runde)return [];
     const før=kjent(s,!!trykk);if(før)return før;let I=[];
-    const BORTE=Error('BORTE'),her=()=>{if(nr!==runde||trykk&&!trykk())throw BORTE;if(d.spiller())throw Error('SPILL')},spor=async vei=>{her();const v=neste-Date.now();neste=Math.max(Date.now(),neste)+T.takt;if(v>0)await new Promise(r=>setTimeout(r,v));her();const x=await nettJson('labs.api.listenbrainz.org',vei,d.ADRESSE);if(nr!==runde)throw BORTE;return x};
+    const BORTE=Error('BORTE'),her=()=>{if(nr!==runde||trykk&&!trykk())throw BORTE;if(d.spiller())throw Error('SPILL')},spor=async vei=>{her();if(neste-Date.now()>6e4)neste=0;const v=neste-Date.now();neste=Math.max(Date.now(),neste)+T.takt;if(v>0)await new Promise(r=>setTimeout(r,v));her();const x=await nettJson('labs.api.listenbrainz.org',vei,d.ADRESSE);if(nr!==runde)throw BORTE;return x};
     try{for(const[a,r,t]of former(s)){
       const x=await spor('/spotify-id-from-metadata/json?'+new URLSearchParams({artist_name:a,release_name:r,track_name:t}));
       if(!Array.isArray(x))throw Error('NETT: svar');I=idene(x);if(I.length)break;

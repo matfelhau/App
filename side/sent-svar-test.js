@@ -8,6 +8,7 @@ const lag=new Function('bytt',`
  const desk={fs:{readFile:async k=>{if(bytt)store=ny();return JSON.stringify(k==='aigrense:'?{c:{st:'ut'}}:k.startsWith('steamvare:')?{gb:4}:[spill])}}};
  const tom=()=>{},save=tom,soft=tom,say=tom,venterPåFil=()=>false,bibliotek=()=>[],playing=venterPåFil,hentSteamliste=tom,erUte=venterPåFil,setTimeout=tom,has=Object.hasOwn,steamId=x=>x.id,agTegn=tom,agVarsle=tom,mcApent=venterPåFil;
  const leggSlipp=x=>{store.slipp.push(x);store.slippnei=[]},slippFlytt=(x,d)=>x.d=d,mcInn=()=>store.mcokt.push(2);
+ ${/^const alderNaa=.*$/m.exec(les('feil'))[0]}
  ${les('slippdra').split('const sdBort')[0]}
  ${fn('slipp','hentSlipp')}
  ${fn('kolater','hentVare')}
