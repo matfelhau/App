@@ -120,4 +120,4 @@ let hpTast=0;document.addEventListener('keydown',e=>{if(e.target.id==='dghr')hpT
 const hoppTil=k=>{if(mins(k)>=1||!k)DO.dagv(key(dayAt(k)))};
 document.addEventListener('change',e=>{if(e.target.id==='dghr'&&Date.now()-hpTast>300)hoppTil(-e.target.value)});
 const DGDO={dsvekk:()=>{dagStykke=null;draw()},dglen:i=>{dgLen=i;draw()},
-  dagfest:n=>{const før=store.dagfest,av=dgFest()===n;if(av)delete store.dagfest;else store.dagfest=n;undone=()=>{if(før)store.dagfest=før;else delete store.dagfest};save();draw();say(`${vis(n)} ${av?'is out of':'stays in'} the graph.`,true)}};
+  dagfest:n=>{const før=store.dagfest,av=dgFest()===n;if(av)delete store.dagfest;else store.dagfest=n;undone=tilFør({dagfest:før});save();draw();say(`${vis(n)} ${av?'is out of':'stays in'} the graph.`,true)}};

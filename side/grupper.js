@@ -74,7 +74,7 @@ function hjFelt(){
 const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};
 /* ---------- Fest noe nytt ---------- */
 const festetSom=(u,n)=>festede().find(l=>snLik(l.u)===snLik(u)||/^app:/.test(u)&&/^app:/.test(l.u)&&likt(snProg(l))===likt(n));
-function festNy(l,plass=-1){const før=store.links,F=festede(),ny={id:uid(),g:'',...l};if(plass>=0&&plass<F.length)F.splice(plass,0,ny);else F.push(ny);store.links=[...F,...før.filter(x=>x.g)];undone=()=>store.links=før;save();draw()}
+function festNy(l,plass=-1){const før=store.links,F=festede(),ny={id:uid(),g:'',...l};if(plass>=0&&plass<F.length)F.splice(plass,0,ny);else F.push(ny);store.links=[...F,...før.filter(x=>x.g)];undone=tilFør({links:før});save();draw()}
 // Radene å velge fra: [tegn, navn, slag, adresse]. Uten søk står det du bruker mest øverst.
 function snValgbare(q){
   const S=nSkjult(),B=synlige().filter(x=>x.s==='ok'&&!S(x.n)&&!S(x.m||x.n)),N=new Set(B.flatMap(navnene)),
@@ -113,22 +113,22 @@ function grLagre(e){
   if(!n)return feil('The set needs a name.');if(A.some(x=>navnEkte(x)===n||likt(n)&&likt(navnEkte(x))===likt(n)))return feil('You already have a set with that name.');if(!gred.L.length)return feil('Add at least one program.');if(o&&!likt(o))return feil('Use letters or numbers in the word.');if(opptatt)return feil(`${navnEkte(opptatt)} already uses that word.`);
   const til=n===navnEkte(g)?g:n,gml={l:store.links,p:store.grp,m:store.medspill},ny=[...gred.L.map(l=>({...l,id:l.id||uid(),g:til})),...(gred.s?[{id:uid(),n:navnEkte(gred.s),u:'spill:'+gred.s,g:til}]:[])],i=store.links.findIndex(l=>g&&l.g===g),R=store.links.filter(l=>!g||l.g!==g);R.splice(i<0?R.length:i,0,...ny);store.links=R;
   const P={...store.grp},M={...store.medspill};if(g){delete P[g];delete M[g]}if(o)P[til]={ord:o};if(gred.M.length)M[til]=gred.M;store.grp=P;store.medspill=M;snAapnet.delete(g);
-  $('dlg').close();undone=()=>{store.links=gml.l;store.grp=gml.p;store.medspill=gml.m};save();draw();say(`Saved ${navnEkte(til)}.`,true);
+  $('dlg').close();undone=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});save();draw();say(`Saved ${navnEkte(til)}.`,true);
 }
 function grSlett(g){
-  if(venterPåFil())return;const gml={l:store.links,p:store.grp,m:store.medspill},P={...store.grp},M={...store.medspill};delete P[g];delete M[g];store.links=gml.l.filter(l=>l.g!==g);store.grp=P;store.medspill=M;if($('dlg').open)$('dlg').close();undone=()=>{store.links=gml.l;store.grp=gml.p;store.medspill=gml.m};save();draw();say(`Deleted ${navnEkte(g)}.`,true);
+  if(venterPåFil())return;const gml={l:store.links,p:store.grp,m:store.medspill},P={...store.grp},M={...store.medspill};delete P[g];delete M[g];store.links=gml.l.filter(l=>l.g!==g);store.grp=P;store.medspill=M;if($('dlg').open)$('dlg').close();undone=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});save();draw();say(`Deleted ${navnEkte(g)}.`,true);
 }
 /* ---------- Høyreklikk på en snarvei ---------- */
 // Fokus blir på flisen, eller på naboen når flisen er borte.
 const snFok=id=>document.querySelector(`.snfi[data-sn="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
 function snLos(id){
-  const l=store.links.find(l=>l.id===id);if(!l||venterPåFil())return;const før=store.links,F=festede(),i=F.indexOf(l),nabo=F[i+1]||F[i-1];store.links=før.filter(x=>x!==l);undone=()=>store.links=før;save();draw();if(nabo)snFok(nabo.id);say(`Unpinned ${vis(l.n)}.`,true);
+  const l=store.links.find(l=>l.id===id);if(!l||venterPåFil())return;const før=store.links,F=festede(),i=F.indexOf(l),nabo=F[i+1]||F[i-1];store.links=før.filter(x=>x!==l);undone=tilFør({links:før});save();draw();if(nabo)snFok(nabo.id);say(`Unpinned ${vis(l.n)}.`,true);
 }
 function snValg(id){
   const l=store.links.find(l=>l.id===id);if(!l)return null;const F=festede(),slutt=[...(F[0]!==l?[['arrow-left','Move to the front',()=>{store.links=[l,...store.links.filter(x=>x!==l)];save();draw();snFok(id)}]]:[]),['x','Unpin',()=>snLos(id)]];if(erSpill(l)){const x=medNavn(l.u.slice(6));return[...menyDelt(menyValg(x),x),null,...slutt]}
   return[...(snAi(l)?[['terminal','Open Claude Code in…',()=>snAiMeny(smSist.left,smSist.top)],null]:[]),['pencil','Rename',()=>snFelt(l,'n')],...(erSide(l)?[]:[['link','Change address',()=>snFelt(l,'u')]]),...slutt];
 }
-const snEndre=(l,ny,t)=>{const før=store.links;store.links=før.map(x=>x.id===l.id?{...x,...ny}:x);undone=()=>store.links=før;save();draw();say(t,true)};
+const snEndre=(l,ny,t)=>{const før=store.links;store.links=før.map(x=>x.id===l.id?{...x,...ny}:x);undone=tilFør({links:før});save();draw();say(t,true)};
 function snFelt(l,k){
   const app=/^app:/.test(l.u);$('dlg').innerHTML=`<form id="lf"><h2>${k==='n'?'Rename':'Change address'}</h2><label>${k==='n'?'Name':'Program, web address or folder'}<input class="in" id="lu" ${k==='n'?'maxlength="40"':'list="sa"'} required value="${esc(k==='n'?l.n:app?start.find(a=>a.id===l.u.slice(4))?.n||'':l.u)}">${k==='u'?`<datalist id="sa">${start.map(a=>`<option value="${esc(a.n)}">`).join('')}</datalist>`:''}</label><p id="le" class="fm" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;$('dlg').showModal();$('lu').select();
   $('lf').onsubmit=e=>{e.preventDefault();const v=$('lu').value.trim();if(!v)return;if(k==='n'){$('dlg').close();return snEndre(l,{n:v,p:snProg(l)},`Renamed to ${v}.`)}const a=adresse(v);if(!a){$('le').hidden=false;$('le').textContent=UGYLDIG;return}$('dlg').close();snEndre(l,{u:a.u,p:undefined},`${l.n} has a new address.`)};
@@ -143,7 +143,7 @@ document.addEventListener('dragover',e=>{
 });
 document.addEventListener('drop',e=>{
   if(!snDrar||!e.target.closest?.('.snfl'))return;e.preventDefault();const før=store.links,I=[...document.querySelectorAll('.snfl .snfi[data-sn]')].map(x=>x.dataset.sn);snDrar='';drar='';const F=I.map(id=>før.find(l=>l.id===id)).filter(Boolean),ny=[...F,...før.filter(l=>!F.includes(l))];if(ny.every((l,i)=>l===[...festede(),...før.filter(x=>x.g)][i]))return draw();
-  store.links=ny;undone=()=>store.links=før;save();draw();
+  store.links=ny;undone=tilFør({links:før});save();draw();
 });
 document.addEventListener('dragend',()=>{if(!snDrar)return;snDrar='';drar='';draw()});
 // Utklippstavlen leses bare når du trykker Ctrl + V på siden.

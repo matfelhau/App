@@ -9,6 +9,7 @@ const lag=new Function('store',`
   const dokument={},document={addEventListener:(k,f)=>{endre=f}},$=()=>({open:true,close(){}}),sel=(id,v,L)=>{dokument[id]={v,L};return ''};
   const esc=String,ic=()=>'',ico=ic,empty=ic,kryss='',maaltPaa=()=>1;
   ${les('start').split('\n').find(l=>l.startsWith('const EN='))}
+  ${del(les('programmer'),'function angreType','// Bytter type')}
   ${del(les('programmer'),'function settType','function nyType')}
   ${del(les('pcliste'),'function pcNavnSett','// Blyanten')}
   ${del(klipp,'const OQSEK=','const oqIgjen=')}

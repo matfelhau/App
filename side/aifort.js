@@ -61,5 +61,7 @@ const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiFane='aipro';aiVa
 const aiFort=()=>{const s=store.aistopp?.[0];if(s)acApne(s.id)};
 const AIFDO={aimer:aiMeny,aihusk:id=>aiGjor(id,'husk',1),aivelg:()=>{const f=aiMelding;if(f)aiGjor(f.id,f.hva,1)},ailukk:()=>{aiMelding=null;draw()},
   aimappe:()=>{const s=store.aistopp?.[0];vLukk();if(s)aiGjor(s.id,'mappe')},
-  aistille:w=>{const L=store.aistille||[],på=!L.includes(w),før=store.aistille;store.aistille=på?[...L,w].slice(-60):L.filter(x=>x!==w);if(!store.aistille.length)store.aistille=undefined;undone=()=>store.aistille=før;if(på&&store.aistopp?.some(s=>aiS(s.w)===w))aiRad(store.aistopp.filter(s=>aiS(s.w)!==w));save();say(på?`No more notifications from ${aiW(w)}.`:`You get notifications from ${aiW(w)} again.`,true)}};
+  aistille:w=>{const L=store.aistille||[],på=!L.includes(w),før=store.aistille,stoppet=på?(store.aistopp||[]).filter(s=>aiS(s.w)===w):[],varsel=store.varsler?.find(v=>v.id==='ai');store.aistille=på?[...L,w].slice(-60):L.filter(x=>x!==w);if(!store.aistille.length)store.aistille=undefined;undone=tilFør({aistille:før},()=>{
+    // Stoppene som gikk med da mappen ble stille, kommer tilbake, med mindre økta har begynt igjen.
+    const L=store.aistopp||[],T=stoppet.filter(s=>!L.some(x=>x.id===s.id)&&!ais.some(x=>x.a+x.id===s.id&&x.t>s.t));if(T.length)aiRad([...L,...T].sort((a,b)=>b.t-a.t).slice(0,20),false,varsel)});if(på&&store.aistopp?.some(s=>aiS(s.w)===w))aiRad(store.aistopp.filter(s=>aiS(s.w)!==w));save();say(på?`No more notifications from ${aiW(w)}.`:`You get notifications from ${aiW(w)} again.`,true)}};
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')aiMelding=null});

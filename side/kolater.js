@@ -7,7 +7,7 @@ const koSkjult=()=>{const S=skjulteNavn(),B=S.size&&store.ko?.length?bibliotek()
 const koForan=(q,skjult=koSkjult())=>(store.ko||[]).filter(n=>!koErL(n)&&koQ(n)===q&&!skjult(n)),koRom=(q,skjult)=>koForan(q,skjult).length<KOPLASS;
 // Bare oppretting og sletting endrer selve kølisten. Et nyere navn skal stå.
 function koHusk(id){
-  const st=store,a=st.ko,b=structuredClone(st.koi),c=st.alltid,d=st.koer,i=d?.findIndex(k=>k.id===id)??-1;
+  const st=store,a=st.ko,b=structuredClone(st.koi),c=st.alltid,d=st.koer,U=tilFør({ko:a,koi:b,alltid:c}),i=d?.findIndex(k=>k.id===id)??-1;
   let etter;
   const angre=()=>{
     if(st!==store)return;
@@ -28,7 +28,7 @@ function koHusk(id){
           if(Object.hasOwn(fra,felt))o[felt]=fra[felt];else delete o[felt]
         }
       }
-    }else{st.ko=a;st.koi=b;st.alltid=c}
+    }else U();
     const køer=new Set(koer().map(k=>k.id));
     for(const o of Object.values(st.koi||{}))if(o.q&&!køer.has(o.q))o.q='';
     koTid()

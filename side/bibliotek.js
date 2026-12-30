@@ -48,7 +48,7 @@ const bibliotek=()=>bibBuf?bibBuf.B||=bibLag():bibLag();
 // Behold bare rå tall for avsluttede dager. En måling over midnatt kan
 // fremdeles endre gårsdagen. Navn, kategorier og skjuling avgjøres etterpå.
 let bibTidMinne=null;
-function bibGlemTid(){bibTidMinne=null}
+function bibGlemTid(){bibTidMinne=null;tdMin=haRMin=null}
 function bibTider(){
   const {days,sess}=store,idag=key(dayAt(0)),igar=key(dayAt(1)),nå=Date.now();
   function legg(k,tid,sist){

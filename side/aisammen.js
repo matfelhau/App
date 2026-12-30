@@ -21,13 +21,13 @@ function renskAisam(s){
 }
 function aiSamLagre(S,t,til){
   const før=store.aisam,bort=store.aibort,valgt=aiValgt;if(Object.keys(S).length)store.aisam=S;else delete store.aisam;if(aiValgt&&til)aiValgt=til;
-  undone=()=>{if(før)store.aisam=før;else delete store.aisam;if(bort)store.aibort=bort;else delete store.aibort;aiValgt=valgt};save();draw();say(t,true);
+  const u=tilFør({aisam:før,aibort:bort});undone=()=>{u();aiValgt=valgt};save();draw();say(t,true);
 }
 // w legges under til. Det som alt lå under w, følger med, så ingen mappe peker på en mappe som peker videre.
 function aiSamle(w,til){
   if(venterPåFil()||!w||!til||w===til||aiS(til)!==til)return;const S={...store.aisam};for(const k in S)if(S[k]===w)S[k]=til;S[w]=til;
   const B={...store.aibort},nyB=has(B,w);delete B[w];const bort=store.aibort;if(nyB){if(Object.keys(B).length)store.aibort=B;else delete store.aibort}
-  aiSamLagre(S,`${w} is part of ${til} now.`,til);if(nyB){const u=undone;undone=()=>{u();store.aibort=bort}}
+  aiSamLagre(S,`${w} is part of ${til} now.`,til);if(nyB){const u=undone,B0=tilFør({aibort:bort});undone=()=>{u();B0()}}
 }
 function aiTaUt(w){if(venterPåFil())return;const S={...store.aisam},til=S[w];delete S[w];aiSamLagre(S,`${w} is its own project again.`,til)}
 // Menyen med prosjektene. t er overskriften, og f får prosjektet du valgte.

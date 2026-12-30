@@ -5,7 +5,7 @@ function renskPlanlengde(s){if(s.planlengde!==undefined)s.planlengde=s.planlengd
 const planLengde=(y,m)=>store.planlengde?.[y+'-'+m]||1,planNeste=(y,m,d)=>{const i=y*12+m-1+d;return[Math.floor(i/12),i%12+1]};
 // Lengden kan bare dekke måneder som er ledige. Gir hvor mange det er plass til, også over nyttår.
 function planRom(y,m){let n=1;while(n<3){const[a,b]=planNeste(y,m,n);if(store.plan?.[a]?.[b])break;n++}return n}
-function planSettLengde(y,m,n){const g=store.planlengde,P={...g};if(n>1)P[y+'-'+m]=n;else delete P[y+'-'+m];store.planlengde=P;return()=>store.planlengde=g}
+function planSettLengde(y,m,n){const g=store.planlengde,P={...g};if(n>1)P[y+'-'+m]=n;else delete P[y+'-'+m];store.planlengde=P;return tilFør({planlengde:g})}
 // De valgte spillene i et år, med månedene de varer. Et spill som begynte i fjor, kan rekke inn i januar.
 function planValgte(y){
   const ut=[];for(const a of[y-1,y])for(const[m,n]of Object.entries(store.plan?.[a]||{})){const l=Math.min(planLengde(a,+m),planRom(a,+m));for(let i=0;i<l;i++){const[b,q]=planNeste(a,+m,i);if(b===y)ut.push({m:q,n,i,l,fra:[a,+m]})}}return ut;

@@ -15,7 +15,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   // Kopien får navnet sitt først når den er hel. Går det ikke, for eksempel når disken er full, prøves det igjen neste gang MAYA starter.
   const backup=()=>{if(state.data===bundle.v)return;const til=path.join(DATA,`data-for-${bundle.v}.json`),tmp=til+'.tmp';try{const f=path.join(DATA,'data.json');if(fs.existsSync(f)){fs.copyFileSync(f,tmp);fs.renameSync(tmp,til)}}catch(e){console.error(e);try{fs.rmSync(tmp,{force:true})}catch{}return}
     try{fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
-  let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
+  let win,tray,plassen=null,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
   // Kommer siden aldri i gang, gjøres noe annet. Sekundene telles ett og ett, så tiden PC-en har vært i dvale ikke er med.
   const vakt=(sek,f)=>{clearInterval(watch);let n=0;watch=setInterval(()=>{if(++n<sek)return;clearInterval(watch);f()},1e3)},VAKT=dev&&+process.env.ALTMULIG_VAKT;
   // Er state.json låst akkurat nå, skal ikke det stoppe det som egentlig skulle skje.
@@ -29,7 +29,7 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));if(write&&!EGNE.test(path.basename(f)))throw Error('EPERM: not one of MAYA’s own files');const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: outside the app folder')};
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
-  const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
+  const show=()=>{if(!win)return;if(win.isMinimized())win.restore();plassen?.vis();win.show();win.focus()};
   // Den eneste veien inn til siden utenfra: et fast navn og en tekst.
   const side=(n,v='')=>{if(win&&!win.isDestroyed())win.webContents.executeJavaScript(`globalThis.MAYAKALL?.(${JSON.stringify(n)},${JSON.stringify(String(v))})`).catch(()=>{})};
   // Et spill valgt på oppgavelinjen kommer som --spill=<id>. Siden starter det bare hvis det står i Library.
@@ -89,7 +89,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js','mappeflytt.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
+  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','vindusplass.js','ideer.js','minide.js','endringer.js','utkast.js','mappeflytt.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
   // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
@@ -107,7 +107,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const quiet=async()=>{if(!next){if(motor?.klar()&&!win.isVisible())await byttMotor(false);return}
     if(ikkeNå())return;if(!win.isVisible())return apply(false,true);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true,true)};
-  app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();aichat?.slutt?.();killAll();app.quit()})});
+  app.on('before-quit',e=>{quitting=true;plassen?.lagre();motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();aichat?.slutt?.();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent. Er det over et døgn siden sist, spørres det likevel når spillet ligger bak et annet vindu, for den som alltid har et spill åpent, skal også få nye utgaver. Den hentes bare, og tas i bruk neste gang MAYA starter. Det spørres også sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
   let svikt=0,sviktet;const lest=[],lengeSiden=()=>Math.abs(Date.now()-state.spurt)>1440*MIN,sjekk=()=>{if((!spillApent||!spiller&&lengeSiden())&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
@@ -1082,10 +1082,10 @@ while($true){
       if(n==='geist.woff2')return new Response(Buffer.from(bundle.files[n],'base64'),{headers:{'content-type':'font/woff2'}});return new Response('',{status:404})});
     // Uten dette henter den innebygde stavekontrollen en ordliste fra Google. Appen skal bare snakke med GitHub.
     session.defaultSession.setSpellCheckerLanguages([]);session.defaultSession.setSpellCheckerEnabled(false);
-    win=new BrowserWindow({width:1400,height:940,minWidth:420,minHeight:440,show:false,icon,title:'MAYA',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:knapper(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
-    win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
+    plassen=last('vindusplass.js',{screen,state,saveState:lagreState});win=new BrowserWindow({...(plassen?.start()||{width:1400,height:940}),minWidth:420,minHeight:440,show:false,icon,title:'MAYA',autoHideMenuBar:true,backgroundColor:strip().color,titleBarStyle:'hidden',titleBarOverlay:knapper(),webPreferences:{preload:path.join(base,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false}});
+    plassen?.folg(win);win.removeMenu();win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))shell.openExternal(url);return{action:'deny'}});win.webContents.on('will-navigate',(e,u)=>{if(!u.startsWith('app://alt/'))e.preventDefault()});
     win.webContents.on('render-process-gone',()=>{if(!quitting){killAll();setTimeout(()=>win.reload(),1500)}});win.webContents.on('did-start-navigation',e=>{if(e.isMainFrame&&!e.isSameDocument)killAll()});
-    win.on('close',e=>{if(quitting)return;e.preventDefault();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find MAYA next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('query-session-end',()=>flush()); // Windows slås av: siden lagrer, og ingenting stoppes hvis du ombestemmer deg
+    win.on('close',e=>{if(quitting)return;e.preventDefault();plassen?.lagre();win.hide();if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find MAYA next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('query-session-end',()=>flush()); // Windows slås av: siden lagrer, og ingenting stoppes hvis du ombestemmer deg
     win.on('focus',sjekk);
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
     win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);setTimeout(nyttNavn,35e3);

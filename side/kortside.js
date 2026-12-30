@@ -5,7 +5,7 @@ let kvFane='',motN='',ktApen=-1,kFra='';
 const kortRekke=K=>{const O=Array.isArray(store.korden)?store.korden:[];return O.length?[...K].sort((a,b)=>{const i=O.indexOf(a.n),j=O.indexOf(b.n);return(i<0?1e6:i)-(j<0?1e6:j)||b.m-a.m}):K};
 function flyttKort(n,til){
   const L=[...document.querySelectorAll('.ks [data-do=kort]')].map(b=>b.dataset.id),i=L.indexOf(n);if(i<0||til<0||til>=L.length||til===i)return;const før=store.korden;L.splice(til,0,...L.splice(i,1));
-  const rest=(før||[]).filter(x=>!L.includes(x));store.korden=[...L,...rest];const s0=store.kortsort;store.kortsort='min';undone=()=>{store.korden=før;store.kortsort=s0};save();draw();say(`${n} is number ${til+1} in the row.`,true);document.querySelector(`.ks [data-id="${CSS.escape(n)}"]`)?.focus({preventScroll:true});
+  const rest=(før||[]).filter(x=>!L.includes(x));store.korden=[...L,...rest];const s0=store.kortsort;store.kortsort='min';undone=tilFør({korden:før,kortsort:s0});save();draw();say(`${n} is number ${til+1} in the row.`,true);document.querySelector(`.ks [data-id="${CSS.escape(n)}"]`)?.focus({preventScroll:true});
 }
 // Nummeret følger rekkefølgen du fikk kortene, og endres aldri. Et kort som forsvinner, beholder plassen sin.
 function kortNr(y,K){
@@ -43,7 +43,7 @@ const rammeOkt=(n,k)=>gameSess().findLast(s=>s.n===n&&(key(s.e)===k||key(s.s)===
 const FARGE2='#e08a1e';
 const KORTDO={motvelg:n=>{motN=n;draw()},motstopp:()=>{motN='';draw()},
   kortspill:n=>{const x=medNavn(n);if(x.v?.s==='ok')startSpill(x)},ktall:i=>{ktBytt=false;ktApen=ktApen===+i?-1:+i;draw()},
-  ktvelg:k=>{ktBytt=false;const L=[...kValg()],i=ktApen,j=L.indexOf(k),før=store.ktall;if(i<0)return;if(j>=0)[L[i],L[j]]=[L[j],L[i]];else L[i]=k;store.ktall=L;ktApen=-1;undone=()=>store.ktall=før;save();draw();say(`${KTALL[k][0]} is on all your cards.`,true)},
+  ktvelg:k=>{ktBytt=false;const L=[...kValg()],i=ktApen,j=L.indexOf(k),før=store.ktall;if(i<0)return;if(j>=0)[L[i],L[j]]=[L[j],L[i]];else L[i]=k;store.ktall=L;ktApen=-1;undone=tilFør({ktall:før});save();draw();say(`${KTALL[k][0]} is on all your cards.`,true)},
   rammedag:k=>{const[n,d]=JSON.parse(k),s=rammeOkt(n,d);if(s)UDO.ukokt(key(s.s))}};
 document.addEventListener('click',e=>{const t=e.target;if(ktApen>=0&&!t.closest?.('.ktk,.ktm')){ktApen=-1;ktBytt=false;if(page==='samlekort')draw()}});
 document.addEventListener('keydown',e=>{

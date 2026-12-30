@@ -31,7 +31,7 @@ function mkSplitt(gjor){
   for(const[h,g]of H){if(!M.has(h)||!K.has(g)||!N.has(h[1])||!naa(K,g)||!naa(N,h[1])||knTapt(K,g,h[0]))continue;const f=naa(K,g)/naa(N,h[1]);if(Math.abs(f-1)>1e-6){h[2]*=f;h[3]/=f}}
 }
 // Et spill som skjules eller får en annen type, forlater markedet. Andelene selges til siste pris.
-function ryddMarked(K){ntRydd();fnRydd(K);for(const g of new Set(handler().map(h=>h[1])))if(eier(g)>0&&!omsettes(g)){const n=eier(g);bsLaas=null;if(handle(g,-n,K))say(`${mkVis(g)} left the market. Your ${fl(n,'share')} sold for ${nf(n*naa(K,g))} coins.`)}for(const g of Object.keys(selgved()))if(!eier(g)&&!selgved()[g].av){selgved()[g].av=true;dirty=true}}
+function ryddMarked(K){if(undone?.spill)return;ntRydd();fnRydd(K);for(const g of new Set(handler().map(h=>h[1])))if(eier(g)>0&&!omsettes(g)){const n=eier(g);bsLaas=null;if(handle(g,-n,K))say(`${mkVis(g)} left the market. Your ${fl(n,'share')} sold for ${nf(n*naa(K,g))} coins.`)}for(const g of Object.keys(selgved()))if(!eier(g)&&!selgved()[g].av){selgved()[g].av=true;dirty=true}}
 const pst=(a,b)=>{const p=(a/b-1)*100;return`<span class="${p>=.05?'opp':p<=-.05?'ned':''}">${p>=.05?'+':p<=-.05?'−':''}${Math.abs(p).toFixed(1)}%</span>`},ett=x=>x.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
 // P er verdier, én per dag, der den siste er i dag.
 function kurve(P,hva,des){

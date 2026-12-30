@@ -39,3 +39,7 @@
 @media(max-width:860px){.kzi{grid-template-columns:44px minmax(0,270px) 44px;padding-top:60px;gap:0 14px}.kzt{grid-column:1/-1;grid-row:2;width:min(330px,100%);justify-self:center;margin-top:26px}.kzi>.ksp:nth-child(4){grid-column:3;grid-row:1}.kzv{grid-column:1/-1;margin-top:24px;justify-content:center}.kzv{gap:6px}.kv .kzv .bt:not(.ikon){padding-inline:10px}.kzv .ikon{margin-left:0}.kzp>div>div{padding:16px}}
 @media(max-width:600px){.kg.ks{gap:22px 16px}.kzo{grid-template-columns:minmax(0,1fr);gap:10px}.kzr{width:100%}}
 @media(prefers-reduced-motion:reduce){.kzn1,.kzs button{transition:none}}
+/* Veldig brede vinduer (ultrabred og 4K uten skalering): flere på hver rad, så kort og omslag holder seg like store som på en vanlig skjerm. */
+@media(min-width:2700px){:root{--bredt:1.6}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(8,minmax(0,1fr))}.mfv{max-width:1800px}}
+@media(min-width:3600px){:root{--bredt:2}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(min-width:4600px){:root{--bredt:2.6}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(13,minmax(0,1fr))}}

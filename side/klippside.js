@@ -20,8 +20,8 @@ const oqRute=x=>{if(x.type==='bilde')return clBilde(x);const okt=x.type==='okt',
 const oqDagNavn=t=>{const d=sbDag(t,true);return/^(today|yesterday)$/.test(d)?stor1(d):`${fmt(t,{weekday:'long'})} ${d}`};
 // L er de nyeste først. Overskriften teller hele dagen, også det som ikke er tegnet ennå.
 function oqDager(L){
-  const D=new Map,T=new Map;for(const x of L){const k=key(x.s);T.set(k,(T.get(k)||0)+1)}for(const x of L.slice(0,OQBIT*(oqMer+1))){const k=key(x.s);D.has(k)?D.get(k).push(x):D.set(k,[x])}
-  return[...D].map(([k,X])=>`<section class="oqdag" data-dag="${k}"><h2>${oqDagNavn(X[0].s)}${T.get(k)>1?`<small>${nf(T.get(k))}</small>`:''}</h2><div class="oqgr">${X.map(oqRute).join('')}</div></section>`).join('')+(L.length>OQBIT*(oqMer+1)?'<i id="oqmere"></i>':'');
+  const D=new Map,T=new Map,B=new Map;for(const x of L){const k=key(x.s);T.set(k,(T.get(k)||0)+1);B.set(k,(B.get(k)||0)+(x.type==='okt'?2:1))}for(const x of L.slice(0,OQBIT*(oqMer+1))){const k=key(x.s);D.has(k)?D.get(k).push(x):D.set(k,[x])}
+  return[...D].map(([k,X])=>`<section class="oqdag" data-dag="${k}" style="--k:${B.get(k)}"><h2>${oqDagNavn(X[0].s)}${T.get(k)>1?`<small>${nf(T.get(k))}</small>`:''}</h2><div class="oqgr">${X.map(oqRute).join('')}</div></section>`).join('')+(L.length>OQBIT*(oqMer+1)?'<i id="oqmere"></i>':'');
 }
 const oqPlass=()=>{const b=oqGB(add((OQL||[]).map(x=>x.b))),m=(oq().plass||100)*1e9,M=oqGB(m),lik=b.split(' ')[1]===M.split(' ')[1];return`<span class="oqp" data-tip="Clips and everything with a star are never deleted by MAYA\nWhen it is full, the oldest whole sessions go first" tabindex="0">${ic('hard-drive')}<span>${lik?`${b.split(' ')[0]}<span class="oqpm"> of ${M.split(' ')[0]}</span> ${M.split(' ')[1]}`:`${b}<span class="oqpm"> of ${M}</span>`}</span>${bar(Math.min(100,add((OQL||[]).map(x=>x.b))/m*100))}</span>`};
 const oqTar=()=>OQ?.tar?`<div class="oqtar"><i></i><b class="el">Recording ${esc(OQ.tar.n)}</b><button class="bt" data-do="oqklipp" title="Saves the last ${oqSekN()}">${ic('scissors')}Save a clip</button><button class="bt uten" data-do="oqokt" data-id="${OQ.tar.okt?0:1}">${OQ.tar.okt?'Stop the session':'Record the session'}</button>${OQ.tar.igjen?`<span class="m">${oqIgjen(OQ.tar.igjen)}</span>`:''}</div>`:'';
@@ -127,7 +127,7 @@ const KSDO={oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFil
 document.addEventListener('input',e=>{if(e.target.id!=='oqsok'||e.isComposing||clBilder())return;oqSok=e.target.value;oqMer=0;if(!$('oqres'))return;const A=clAlt(),L=oqUtvalg(A);oqTegnet=oqTegn();SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);$('oqres').innerHTML=oqTreffene(A,L);settOpptak();settSkjerm()});
 /* ---------- Stripen på siden for et spill ---------- */
 // De nyeste klippene, øktene og bildene fra spillet på én rad. See all åpner Clips med bare dette spillet.
-const CLSTRIPE=5;
+const CLSTRIPE=12; // Hvor mange som synes, står i klipp.css: én rad.
 function clStripe(x){
   if(!own&&!demo)return'';oqLes();const N=clNavn(x.n),L=clAlt().filter(y=>clNavn(y.n)===N);if(!L.length)return'';
   return`<section class="cls">${hdr(`Clips and screenshots<small>${nf(L.length)}</small>`,'',`<button class="bt" data-do="clalle">See all</button>`)}<div class="oqgr">${L.slice(0,CLSTRIPE).map(y=>oqRute(y).replace('oqt to"','oqt"')).join('')}</div></section>`;

@@ -33,7 +33,7 @@ function kommerSide(x){
 }
 const slippMed=id=>(store.slipp||[]).find(x=>x.id===id);
 function slippSlutt(id){
-  const x=slippMed(id);if(!x)return;const i=store.slipp.indexOf(x),nei=store.slippnei;store.slipp=store.slipp.filter(y=>y!==x);if(x.s)store.slippnei=[...(nei||[]).filter(s=>s!==x.s),x.s].slice(-500);undone=()=>{store.slipp.splice(i,0,x);store.slippnei=nei};save();if(page==='spill'&&sideNavn&&likt(sideNavn)===likt(x.n))KMDO.tilko();else draw();say(`You no longer follow ${visX(x)}.`,true);
+  const x=slippMed(id);if(!x)return;const i=store.slipp.indexOf(x),nei=store.slippnei;store.slipp=store.slipp.filter(y=>y!==x);if(x.s)store.slippnei=[...(nei||[]).filter(s=>s!==x.s),x.s].slice(-500);undone=tilFør({slippnei:nei},()=>{(store.slipp||=[]).splice(i,0,x)});save();if(page==='spill'&&sideNavn&&likt(sideNavn)===likt(x.n))KMDO.tilko();else draw();say(`You no longer follow ${visX(x)}.`,true);
 }
 // Menyen på et spill du følger. Et spill som er ute og ligger på PC-en, har den vanlige menyen på siden sin.
 function slippMeny(e){
@@ -43,4 +43,4 @@ function slippMeny(e){
 const KMDO={slippvelgb:id=>{const x=slippMed(id);if(x&&!venterPåFil())velgBilde(slippSpill(x),soft)},slippside:id=>{const x=slippMed(id);if(!x)return;location.hash=sideAdr(x.n)},slippslutt:slippSlutt,tilko:()=>{sfane='ko';try{localStorage.setItem('altmulig-spillfane','ko')}catch{}location.hash='spill'},
   slippbruk:id=>{const x=slippMed(id);if(!x?.sd)return;const g={...x};Object.assign(x,{d:x.sd,e:undefined,sd:'',f:'',fd:''});undone=()=>{const y=slippMed(id);if(y)Object.assign(y,{d:g.d,e:g.e,sd:g.sd,f:g.f,fd:g.fd});else store.slipp=[...(store.slipp||[]),g]};save();draw();say(`The date is ${slippTekst(x.d,true)} now.`,true)},
   komdemo:()=>{const x=komSpill(sideNavn),d=KOMV.get(x?.s)?.demo;if(d)komAapne(x.n,'https://store.steampowered.com/app/'+d)},kombutikk:()=>{const x=komSpill(sideNavn);if(x?.s)komAapne(x.n,'https://store.steampowered.com/app/'+x.s)},komfor:n=>leggIKo(n),
-  gratisbort:id=>{const g=store.gratisnei;store.gratisnei=[...(g||[]).slice(-99),id];undone=()=>store.gratisnei=g;save();draw();say('Hidden. You find it at the bottom of the list.',true)},gratisvis:id=>{const g=store.gratisnei;store.gratisnei=g.filter(x=>x!==id);undone=()=>store.gratisnei=g;save();draw();say('It is back in the list.',true)},gratisskjult:()=>{gratisApen=!gratisApen;draw()}};
+  gratisbort:id=>{const g=store.gratisnei;store.gratisnei=[...(g||[]).slice(-99),id];undone=tilFør({gratisnei:g});save();draw();say('Hidden. You find it at the bottom of the list.',true)},gratisvis:id=>{const g=store.gratisnei;store.gratisnei=g.filter(x=>x!==id);undone=tilFør({gratisnei:g});save();draw();say('It is back in the list.',true)},gratisskjult:()=>{gratisApen=!gratisApen;draw()}};

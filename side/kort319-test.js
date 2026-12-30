@@ -1,6 +1,6 @@
 // Månedskort samme dag som en lesing fra et opptak. Bare oppdiktede kjøp. Kjør med node side/kort319-test.js.
 process.env.TZ='Europe/Oslo';
-const a=require('node:assert/strict'),kode=require('node:fs').readFileSync(__dirname+'/penger.js','utf8');
+const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8'),i=les('innst'),kode=les('penger')+i.slice(i.indexOf('function tilFør('),i.indexOf('// Sletting beholder tomme'));
 const lag=new Function('Date','document',kode+`
   const store={},loaded=true,demo=false,venterPåFil=()=>false,save=()=>{},say=()=>{},draw=()=>{},$=()=>({close(){}}),
     has=Object.hasOwn,erObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),uid=()=>'manuell'+ ++nr;
