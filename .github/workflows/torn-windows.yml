@@ -1,0 +1,35 @@
+name: Den nye AI-siden
+# Bare oppdiktede data og en liksom-API.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  proever:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        del:
+          - side/januar side/periode side/tidsgraf
+          - side/tallene side/tallbokser side/pcdag
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: program/package-lock.json }
+      - run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - run: npm ci && node node_modules/electron/install.js
+      
+      - run: npm i -g playwright@1.56 && npx playwright@1.56 install chromium
+      - run: echo "PLAYWRIGHT=$(cygpath -m "$(npm root -g)")/playwright" >> $GITHUB_ENV
+      - name: Prøvene
+        run: |
+          cd ..; [[ "${{ matrix.del }}" == side/* ]] && python side/build.py
+          feil=0
+          for t in ${{ matrix.del }}; do echo "== $t"; (cd "$(dirname $t)" && timeout 400 node "$(basename $t)-test.js" > ut.txt 2>&1) || { feil=1; echo "RØD $t"; }; grep -av "^ok" "$(dirname $t)/ut.txt" | tail -12 | cut -c1-600; done
+          exit $feil
