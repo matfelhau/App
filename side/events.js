@@ -60,14 +60,15 @@ function evlFlyttVarsel(o,k,ny,har){
 }
 // To ganger i døgnet, aldri mens du spiller, og bare for spillene på siden Gacha. Det som ikke lenger står i nyhetene, blir stående til det er over.
 async function evlHent(){
-  const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>alderNaa(store.evdato?.t?.[k]||0,nå)>=EVLHENT&&alderNaa(evlProvd[k]||0,nå)>=18e5);if(!K.length)return;evlGang=true;
+  const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>alderNaa(store.evdato?.t?.[k]||0,nå)>=EVLHENT&&alderNaa(evlProvd[k]||0,nå)>=18e5);if(!K.length)return;evlGang=true;let opptatt=false;
   try{for(const k of K){
-    evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message)){delete evlProvd[k];break}console.warn(e);continue}
+    evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message)){delete evlProvd[k];opptatt=true;break}console.warn(e);continue}
     if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length)continue;N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
     const o=store.evdato||={t:{},l:[],f:{}},I=new Set(N.map(x=>x.i)),ny=evlLes(k,N),har=new Set(ny.map(x=>x.i));
     evlFlyttVarsel(o,k,ny,har);
     o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n==='Next version'&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-15*864e5);o.t[k]=nå;save();soft()}}
-  finally{evlGang=false;if(page==='events'&&K.some(k=>!store.evdato?.t?.[k]))soft()}
+  // Er et spill foran, spørres det igjen om et minutt. Tegnes siden på nytt her, spør den seg selv uten stans.
+  finally{evlGang=false;if(!opptatt&&page==='events'&&K.some(k=>!store.evdato?.t?.[k]))soft()}
 }
 addEventListener('online',()=>{evlProvd={};if(page==='events')evlHent()});
 /* ---------- Det som vises ---------- */

@@ -28,6 +28,10 @@ const har=async(p,n)=>(await navn(p)).includes(n),disk=(...D)=>({k:'i',cpu:'c',g
  await inne(p,()=>{store.apps['Crosshair X']={c:'Spill',u:1}});await t(115);await p.clock.runFor(5e3);ok('har du selv sagt at det er et spill, gjelder det',await inne(p,()=>catOf('Crosshair X'))==='Spill');await p.close()}
 // Events uten nett
 {const p=await bib({foer:{},apps:{...apps,'Genshin Impact':{c:'Spill'}},days:{...days,[nk(1)]:dg({'Genshin Impact':95})}});await p.til('events');await p.vent();await p.clock.runFor(2e3);await p.vent();const t=await p.textContent('.evlr');ok('uten nett: siden sier det, og leter ikke for alltid',/Couldn’t get the dates/.test(t)&&!/Looking/.test(t),t);await p.close()}
+// Et spill er foran, og Windows merker det før siden: da spørres det ikke om og om igjen
+{const p=await bib({foer:{},apps:{...apps,'Genshin Impact':{c:'Spill'}},days:{...days,[nk(1)]:dg({'Genshin Impact':95})}});await inne(p,()=>{globalThis.__spurt=0;const les=desk.fs.readFile;desk.fs={...desk.fs,readFile:async(f,...a)=>{if(String(f).startsWith('spillnytt:')){__spurt++;throw Error('BUSY: game')}return les(f,...a)}}});await p.til('events');await p.vent();for(let k=0;k<40;k++){await p.clock.runFor(100);await p.vent()}const n=await p.evaluate(()=>__spurt);ok('Events mens et spill er foran: spør høyst to ganger på fire sekunder',n>0&&n<=2,n);await p.close()}
+// Windows svarer ikke en gang iblant når listen leses på nytt
+{const p=await bib({foer:{}});await p.send(disk('C:','D:'));await p.send({k:'x',l:[],r:[{p:'D:\\Riot Games\\VALORANT\\live',n:'VALORANT'}],i:[]});await p.vent();await p.send({k:'x',l:[],r:[],f:'Access denied'});await p.vent();ok('listen kunne ikke leses: spillene blir stående',await har(p,'VALORANT'));await p.close()}
 `;
 new AsyncF('require','__dirname','process',KODE())(require,__dirname,process).catch(e=>{console.log('FAIL',e.stack.slice(0,900));process.exit(1)});
 function KODE(){return new Function('require','__dirname','process',P.slice(0,i)+'`;return kode')(require,__dirname,process)+NY+"\nok('ingen feil på siden',!errs.length,errs);console.log(pass+' ok '+fail+' feil');await b.close();process.exit(fail?1:0)"}
