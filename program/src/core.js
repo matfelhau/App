@@ -945,7 +945,7 @@ while($true){
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
   const minide=last('minide.js',{spiller:()=>spiller});
   const ideLogg=async I=>{const M={};for(const k of['c','x']){const N=I.filter(i=>i[0]===k),L=N.length?await aiFiler(k,true):[];for(const i of N)M[i]=(await aiLogg(k,i.slice(1),L))?.mappe||''}return M};
-  const ideer=last('ideer.js',{spiller:()=>spiller,husket:()=>{const M={};for(const[i,x]of Object.entries(aiHusket()))if(Array.isArray(x)&&typeof x[0]==='string')M[i]=naaMappe(x[0]);return M},flyttet:id=>{const x=aiHusket()[id];return Array.isArray(x)&&typeof x[0]==='string'&&naaMappe(x[0])!==x[0]},borte:L=>flytt?.let(L),fraLogg:ideLogg,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
+  const ideer=last('ideer.js',{spiller:()=>spiller,husket:()=>{const M={};for(const[i,x]of Object.entries(aiHusket()))if(Array.isArray(x)&&typeof x[0]==='string')M[i]=naaMappe(x[0]);return M},flyttet:L=>{const H=aiHusket();return L.filter(id=>{const x=H[id];return Array.isArray(x)&&typeof x[0]==='string'&&naaMappe(x[0])!==x[0]})},borte:L=>flytt?.let(L),fraLogg:ideLogg,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
   // De siste endringene i et prosjekt, lest med git på PC-en.
   const endringer=last('endringer.js',{tekst,spiller:()=>spiller,mappeTil:ideMappe});
   // Det du sier i mikrofonen, blir tekst på PC-en. Siden får bare teksten.

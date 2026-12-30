@@ -14,7 +14,7 @@ const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l)
 const ideRolig=()=>['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
 /* ---------- Mappene ---------- */
 // IDEMAPPE={prosjekt: en økt der mappen finnes, eller '' når mappen er borte}. Bare i minnet, og bare visningen: idéer, svar, timer og filer røres aldri. Uten svar vises prosjektet som før.
-const IDEMAPPE=new Map,IDEFLYTTET=new Set;let ideMapT=0,ideMapG=false;
+const IDEMAPPE=new Map,IDEFLYTTET=new Map;let ideMapT=0,ideMapG=false;
 async function ideMapper(){
   if(!own||demo||!loaded||ideMapG||document.hidden||playing())return;
   const P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).slice(0,400);if(!P.length)return;ideMapG=true;ideMapT=Date.now();
@@ -24,7 +24,7 @@ async function ideMapper(){
     if(!Array.isArray(R)||R.length!==P.length||ideRolig()||ideStarter||$('dlg').open){ideMapT=0;return}
     let nytt=false;P.forEach((p,i)=>{const id=R[i],før=IDEMAPPE.get(p.w);if(typeof id!=='string'||id===før)return;IDEMAPPE.set(p.w,id);if(id==='')ideMapT=Date.now()-59e4;if(id===''||før!==undefined||IDX.get(p.w)?.st==='flyttet'){nytt=true;IDX.delete(p.w);IDEANT.delete(p.w)}});
     // Prosjektene der programmet bruker en annen mappe enn den i loggen. De kan få en annen under «…» på prosjektet.
-    try{const F=new Set(JSON.parse(await desk.fs.readFile('aiflyttede:'+R.filter(x=>typeof x==='string'&&x).join())));IDEFLYTTET.clear();P.forEach((p,i)=>{if(F.has(R[i]))IDEFLYTTET.add(p.w)})}catch{}
+    try{const F=new Set(JSON.parse(await desk.fs.readFile('aiflyttede:'+R.filter(x=>typeof x==='string'&&x).join())));IDEFLYTTET.clear();P.forEach((p,i)=>{if(F.has(R[i]))IDEFLYTTET.set(p.w,R[i])})}catch{}
     if(nytt){if(ideVises())draw();else soft();if(NY)nyTegn()}
   }catch{}finally{ideMapG=false}
 }

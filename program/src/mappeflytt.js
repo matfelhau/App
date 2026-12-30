@@ -18,7 +18,7 @@ module.exports=d=>{
   const HOPP=/^(?:[.$].*|node_modules|appdata|windows|program files.*|programdata|__pycache__|venv|site-packages|system volume information|recovery|steam|steamapps|steamlibrary|epic games|xboxgames|riot games|gog galaxy|my games|hoyoplay|onedrive.*|dropbox|google drive|iclouddrive)$/i;
   // Nærmeste mappe som fortsatt finnes over der den lå.
   const over=p=>{let q=path.dirname(p);while(!rotenAv(q)&&!d.erMappe(q))q=path.dirname(q);return d.erMappe(q)?q:''};
-  const steder=p=>{const L=[over(p),...d.kjente().filter(x=>d.erMappe(x)).map(x=>path.dirname(x)),...d.dine()],ut=[];for(const x of L)if(x&&!rotenAv(x)&&!ut.some(y=>lik(y)===lik(x)))ut.push(x);return ut.slice(0,30)};
+  const steder=p=>{const L=[over(p),...d.kjente().filter(x=>d.erMappe(x)).map(x=>path.dirname(x)),...d.dine()],ut=[];for(const x of L)if(x&&!(win32&&/^[\\/]{2}/.test(x))&&!rotenAv(x)&&!ut.some(y=>lik(y)===lik(x)))ut.push(x);return ut.slice(0,30)};
   const kandidater=async p=>{const navn=path.basename(p),samme=n=>win32?n.toLowerCase()===navn.toLowerCase():n===navn,ut=[],sett=new Set,frist=Date.now()+TID;let ko=steder(p).map(x=>[x,0]),n=0;
     while(ko.length){const[m,dyp]=ko.shift();if(sett.has(lik(m)))continue;sett.add(lik(m));if(d.spiller())return null;if(++n>MAKS||Date.now()>frist)break;let L;try{L=await P.readdir(m,{withFileTypes:true})}catch{continue}
       // Snarveier følges ikke.

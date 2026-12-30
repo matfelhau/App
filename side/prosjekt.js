@@ -43,7 +43,8 @@ async function npApne(){
 }
 function npLukk(){if(!npApen)return;npApen=false;npTegn();document.querySelector('[data-do=npny]')?.focus({preventScroll:true})}
 // Mappen du startet i, er et prosjekt fra nå av. Ga du det et annet navn enn mappen, er det navnet som vises.
-function npMerk(sti,navn){const w=sti.split(/[\\/]+/).filter(Boolean).pop();if(w)aprSett(aiS(w),{p:1,...(navn&&navn!==w&&!aprS(aiS(w)).n?{n:navn.slice(0,60)}:{})})}
+// Hadde du skjult eller slettet et prosjekt med samme navn før, vises det igjen når du starter det på nytt.
+function npMerk(sti,navn){const w=sti.split(/[\\/]+/).filter(Boolean).pop();if(w&&aiBorte(aiS(w)))aiTaBort(aiS(w),false);if(w)aprSett(aiS(w),{p:1,...(navn&&navn!==w&&!aprS(aiS(w)).n?{n:navn.slice(0,60)}:{})})}
 const npSi=t=>{npSvar=t;const e=$('npsv');if(e)e.textContent=t};
 const npMaaNavn=()=>{if(npNavn.trim())return true;npSi('Give it a name first.');$('npn')?.focus();return false};
 async function npKopier(t){try{if(await desk.fs.writeFile('kopier:',t)==='ok')return true}catch{}return false}
