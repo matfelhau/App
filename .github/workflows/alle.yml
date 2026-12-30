@@ -1,5 +1,5 @@
 name: alle
-# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. To runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Talekommandoene er med fra 30.12., og klippdelen er strammet inn.
+# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. To runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Talekommandoene er med fra 30.12., og verbet må stemme.
 on:
   workflow_dispatch:
   push:

@@ -151,7 +151,7 @@ function tlkPlass(){const e=$('tlk');if(!e||e.hidden)return;const l=$('slin');e.
 let tlkVekst=null;
 function tlkTegn(){
   let e=$('tlk');if(!e){if(!TLK)return;e=document.createElement('div');e.id='tlk';e.setAttribute('role','status');e.hidden=true;document.body.append(e)}const b=$('tlkm'),p=TLK?.t==='lytt';if(b){b.setAttribute('aria-pressed',p);b.title=p?'Stop listening (Ctrl + M)':'Speak to Maya (Ctrl + M)'}
-  if(!TLK){if(e.contains(document.activeElement))b?.focus({preventScroll:true});if(!e.hidden&&!glRolig()){e.classList.remove('inn');glUt(e,document.body)}e.hidden=true;e.innerHTML='';msgPlass();return}const ny=e.hidden,h0=ny?0:e.offsetHeight,før=document.activeElement?.closest?.('#tlk [data-do]')?.dataset.do;e.innerHTML=tlkInni();e.hidden=false;tlkVekst?.cancel();tlkVekst=null;tlkPlass();msgPlass();
+  if(!TLK){if(e.contains(document.activeElement))b?.focus({preventScroll:true});if(!e.hidden&&!glRolig()){e.classList.remove('inn');glUt(e,document.body)}e.hidden=true;e.innerHTML='';msgPlass(true);return}const ny=e.hidden,h0=ny?0:e.offsetHeight,før=document.activeElement?.closest?.('#tlk [data-do]')?.dataset.do;e.innerHTML=tlkInni();e.hidden=false;tlkVekst?.cancel();tlkVekst=null;tlkPlass();msgPlass(true);
   // Pillen vokser og krymper rolig når den får mer eller mindre å si.
   const h1=e.offsetHeight;if(h0&&h0!==h1&&!glRolig())tlkVekst=glSpill(e,[{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:200,easing:GLSTOR});if(ny){e.classList.remove('inn');void e.offsetWidth;e.classList.add('inn')}
   // Valgene kan nås med tastaturet med en gang. Ved sletting står fokus på Cancel, så Enter aldri sletter.
