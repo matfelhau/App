@@ -7,7 +7,9 @@ const LHVA={tid:['Time','Ten minutes more wins, closer is even.','Time',UAVGJORT
 const lHva=l=>has(LHVA,l?.hva)?l.hva:'tid',ligaTall=(n,uke,hva,min,N=7)=>{if(hva==='tid')return min;if(hva==='dager'){let d=0;for(let i=0,k=uke,idag=key(Date.now());i<N&&k<=idag;i++,k=pluss(k,1))if(store.days[k]?.a?.[n]>=1)d++;return d}const a=+from(uke),b=+from(pluss(uke,N));return Math.max(0,...maalteOkter().filter(x=>x.n===n&&x.s>=a&&x.s<b).map(x=>x.m))};
 function tabell(L,lik=UAVGJORT){return L.map(a=>{let v=0,u=0,t=0;for(const b of L)if(b!==a){const d=(a.val??a.min)-(b.val??b.min);if(Math.abs(d)<lik)u++;else d>0?v++:t++}return{...a,v,u,t,p:v*3+u}}).sort((a,b)=>b.p-a.p||(b.val??b.min)-(a.val??a.min)||b.min-a.min||a.forrige-b.forrige||a.n.localeCompare(b.n,'en'))}
 // N er hvor mange av dagene i uka som er med, så tabellen kan vises slik den sto da en dag var slutt.
-const stillingAv=(L,f,uke,hva,N=7)=>tabell(L.map(n=>{const min=minutter(n,uke,N);return{n,min,val:ligaTall(n,uke,hva,min,N),forrige:f.includes(n)?f.indexOf(n):99}}),LHVA[hva][3]),stilling=(l,uke,hva=lHva(l))=>stillingAv(l.lag,l.hist.at(-1)?.L||[],uke,hva);
+const stillingAv=(L,f,uke,hva,N=7)=>tabell(L.map(n=>{const min=minutter(n,uke,N);return{n,min,val:ligaTall(n,uke,hva,min,N),forrige:f.includes(n)?f.indexOf(n):99}}),LHVA[hva][3]);
+// Uka som spilles nå: ingen får poeng før noen har spilt.
+const førSpill=T=>T.some(x=>x.min>=1)?T:T.map(x=>({...x,u:0,p:0})),stilling=(l,uke,hva=lHva(l))=>førSpill(stillingAv(l.lag,l.hist.at(-1)?.L||[],uke,hva));
 // Tabellen for en ferdig uke, slik den endte. Uker fra før tallene ble lagret, regnes ut av tiden, i samme rekkefølge.
 function ferdigUke(h,etterTid=false){const eget=has(LHVA,h.h)?h.h:'tid',hva=etterTid?'tid':eget,R0=h.R&&hva===eget,T=h.L.map((n,i)=>R0?{n,v:h.R[i][0],u:h.R[i][1],t:h.R[i][2],p:h.R[i][3],val:h.R[i][4],min:minutter(n,h.u,7)}:null);if(R0)return T;const R=tabell(h.L.map((n,i)=>{const min=minutter(n,h.u,7);return{n,min,val:ligaTall(n,h.u,hva,min),forrige:i}}),LHVA[hva][3]);return h.L.map(n=>R.find(x=>x.n===n))}
 // Spillene utenfor ligaen: mest tid siste 28 dager før «til», så lengst siden det var med, så navn.
@@ -24,7 +26,7 @@ function liga(){ // gjør opp ukene som er ferdige, én etter én, og gir null f
   for(const g of l.lag.filter(g=>!has(store.apps,g))){const m=medNavn(g).m;if(m&&m!==g){if(l.lag.includes(m))l.lag.splice(l.lag.indexOf(g),1);else l.lag[l.lag.indexOf(g)]=m;endret=true}}
   for(const g of l.lag.filter(g=>has(store.apps,g)&&catOf(g)!=='Spill')){const i=l.lag.indexOf(g),W=venter(l,imorgen);if(W.length)l.lag[i]=W[0].n;else l.lag.splice(i,1);endret=true}
   while(l.uke<naaU){
-    const T=stilling(l,l.uke),spilt=T.some(x=>x.min>=1),slutt=pluss(l.uke,7),W=venter(l,slutt).map(x=>({...x,uke:minutter(x.n,l.uke,7)})),sist=T.at(-1)?.n;
+    const T=stillingAv(l.lag,l.hist.at(-1)?.L||[],l.uke,lHva(l)),spilt=T.some(x=>x.min>=1),slutt=pluss(l.uke,7),W=venter(l,slutt).map(x=>({...x,uke:minutter(x.n,l.uke,7)})),sist=T.at(-1)?.n;
     l.hist.push({u:l.uke,L:T.map(x=>x.n),m:spilt&&l.uke>=lgHelUke()?T[0].n:'',h:lHva(l),R:T.map(x=>[x.v,x.u,x.t,x.p,x.val])});l.lag=T.map(x=>x.n);
     if(l.lag.length<LAG)l.lag.push(...W.slice(0,LAG-l.lag.length).map(x=>x.n));
     else{const inn=spilt?W[0]:[...W].sort((a,b)=>b.uke-a.uke).find(x=>x.uke>=1);if(inn){l.ut[sist]=l.uke;l.lag[l.lag.indexOf(sist)]=inn.n}}
