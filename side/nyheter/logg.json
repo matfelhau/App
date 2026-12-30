@@ -44,6 +44,15 @@
   ]
  },
  {
+  "v": "0.171.0",
+  "d": "2026-12-30T03:08Z",
+  "n": [],
+  "r": [
+   "“You played for” on Overview counts only what you played after midnight",
+   "The longest sessions of a month are in the right order"
+  ]
+ },
+ {
   "v": "0.170.0",
   "d": "2026-12-30T01:09Z",
   "n": [],
