@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T09:57:50Z",
+ "updated": "2026-12-30T10:02:17Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "League gives no points before a game is played, comes in 0.179.0",
-   "updated": "2026-12-30T09:51:24Z",
+   "status": "waiting",
+   "doing": "Every game on Events has a real color, ready for testing",
+   "updated": "2026-12-30T10:02:17Z",
    "log": [
+    [
+     "idle",
+     "League gives no points before a game is played, comes in 0.179.0",
+     "2026-12-30T09:51:24Z"
+    ],
     [
      "waiting",
      "League gives no points before a game is played, ready for testing",
@@ -472,11 +477,6 @@
      "waiting",
      "New timely notifications are being tested, a game banner waits for an answer",
      "2026-12-30T04:29:07Z"
-    ],
-    [
-     "working",
-     "Building timely messages: energy, dailies, banners, deals and game updates",
-     "2026-12-30T03:51:50Z"
     ]
    ]
   },
