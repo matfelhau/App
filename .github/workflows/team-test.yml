@@ -24,6 +24,23 @@ jobs:
           ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
           npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright-core
           PLAYWRIGHT=playwright-core node banner-test.js
+  # Prøver fra en annen gren på Windows. Meldingen har bare:prover, «sha <sha>» og «filer <side/x-test.js program/y-test.js>».
+  prover:
+    if: contains(github.event.head_commit.message, 'bare:prover')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - env: { MELDING: "${{ github.event.head_commit.message }}", PYTHONUTF8: '1' }
+        run: |
+          set -e; L=$(printf '%s' "$MELDING" | head -1); S=$(sed -E 's/.*sha ([0-9a-f]+).*/\1/' <<<"$L"); F=$(sed -E 's/.* filer //' <<<"$L"); echo "$S: $F"
+          git fetch -q origin "$S"; git checkout -q "$S" -- side program; npm i --no-save playwright >/dev/null; npx playwright install chromium >/dev/null; python side/build.py >/dev/null
+          (cd program && npm ci --no-audit --no-fund >/dev/null)
+          feil=0; for f in $F; do [[ "$f" =~ ^(side|program)/[A-Za-z0-9-]+\.js$ ]] || { echo "hopper over $f"; feil=1; continue; }; if (cd "$(dirname "$f")" && timeout 420 node "$(basename "$f")" > ut.txt 2>&1); then echo "::notice::$f: $(tail -n1 "$(dirname "$f")/ut.txt")"; else feil=1; echo "::error::$f feilet: $(grep -a FEIL "$(dirname "$f")/ut.txt" | head -5 | tr '\n' ' ')"; tail -n 15 "$(dirname "$f")/ut.txt"; fi; done; exit $feil
   # Telles tid rett etter oppdateringen? Den gamle utgaven i Electron, og den nye signerte filen. Meldingen har bare:telle og «fra <sha> <utgave> til <sha> <utgave>».
   telle:
     if: contains(github.event.head_commit.message, 'bare:telle')
@@ -74,7 +91,7 @@ jobs:
           npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright-core
           PLAYWRIGHT=playwright-core node utkast-app-test.js
   windows:
-    if: "!contains(github.event.head_commit.message, 'bare:telle') && !contains(github.event.head_commit.message, 'bare:banner') && !contains(github.event.head_commit.message, 'bare:styr')"
+    if: "!contains(github.event.head_commit.message, 'bare:telle') && !contains(github.event.head_commit.message, 'bare:banner') && !contains(github.event.head_commit.message, 'bare:prover') && !contains(github.event.head_commit.message, 'bare:styr')"
     strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:varsel') && '[\"varsel\"]' || contains(github.event.head_commit.message, 'bare:ideas') && '[\"ideas\"]' || contains(github.event.head_commit.message, 'bare:tre') && '[\"ui\",\"skala\",\"navn\"]' || contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || contains(github.event.head_commit.message, 'bare:snarvei') && '[\"snarvei\"]' || contains(github.event.head_commit.message, 'bare:minecraft') && '[\"minecraft\"]' || contains(github.event.head_commit.message, 'bare:hopp') && '[\"hopp\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\",\"snarvei\",\"minecraft\",\"varsel\",\"ideas\"]') }}" } }
     runs-on: windows-latest
     timeout-minutes: 25
