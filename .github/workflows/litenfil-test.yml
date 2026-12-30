@@ -2,7 +2,7 @@ name: Prøv minuttlagringen og kopiene på Windows
 # #138: kontrollen av sikkerhetskopiene, også i en pakket MAYA. #68: MAYA drept på hvert steg av lagringen, låste filer, og en eldre utgave som åpner etterpå. Koden hentes fra grenen til Codex.
 on:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-h4btm9']
+    branches: ['claude/project-thread-h4btm9']
     paths: ['program/litenfil-app-test.js', 'program/kopisjekk-app-test.js', 'program/rik.json', 'program/slettlaas-app-test.js', '.github/workflows/litenfil-test.yml']
 permissions: { contents: read }
 env:
@@ -15,10 +15,10 @@ jobs:
     env: { NY: "${{ matrix.del == 'kopihent' && '78f9e010f7ebafb577fa49966c2aac2b3051e1c9' || '4083bb75857e7ed176fb5704ce57ccd79b9c620d' }}" }
     steps:
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v5
         with: { path: p }
-      - uses: actions/setup-node@v7
-        with: { node-version: 26 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
       - shell: bash
         run: |
           mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
@@ -28,7 +28,7 @@ jobs:
           # Midlertidig: prøven av natten leser mappen for kopien fire minutter før den første kopien tas.
           if [[ "${{ matrix.del }}" = nyttaar* ]]; then sed -i "s/,fs.readdirSync(path.join(H,'OneDrive','MAYA backup')))/)/" ny/program/nyttaar-test.js; if grep -q "KOPIER.*MAYA backup" ny/program/nyttaar-test.js; then exit 1; fi; fi
           for d in ny gml; do (cd $d/program && node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")" && npm ci --no-audit --no-fund && node node_modules/electron/install.js); done
-          cd p/program && npm i --no-save playwright@1.66.1
+          cd p/program && npm i --no-save playwright@1.56.1
       # Spillet klikker på sitt eget vindu, ellers regner Windows maskinen som forlatt, og MAYA teller ingen minutter.
       - shell: powershell
         run: |
@@ -65,7 +65,7 @@ jobs:
           tzutil /s 'W. Europe Standard Time'
           foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
       - if: matrix.del == 'kopihent'
-        run: cd ny/program; npm i --no-save playwright@1.66.1; node kopihent-test.js; exit $LASTEXITCODE
+        run: cd ny/program; npm i --no-save playwright@1.56.1; node kopihent-test.js; exit $LASTEXITCODE
       # Å slette et klipp mens en av filene er låst (#181).
       - if: matrix.del == 'slettlaas'
         shell: bash
@@ -75,5 +75,5 @@ jobs:
         run: |
           tzutil /s 'W. Europe Standard Time'
           foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
-          cd ny/program; npm i --no-save playwright@1.66.1; node nyttaar-test.js "${{ matrix.del }}".Substring(8)
+          cd ny/program; npm i --no-save playwright@1.56.1; node nyttaar-test.js "${{ matrix.del }}".Substring(8)
           exit $LASTEXITCODE

@@ -3,11 +3,11 @@ name: Nyttår
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-kezdl3']
+    branches: ['claude/project-thread-kezdl3']
     paths: ['.github/workflows/nyttaar.yml', 'program/nyttaar-test.js', 'program/src/bundle.json']
 permissions:
   contents: read
-concurrency: { group: "nyttaar-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: nyttaar, cancel-in-progress: true }
 jobs:
   windows:
     strategy: { fail-fast: false, matrix: { del: [natt, mandag, lukket] } }
@@ -15,12 +15,12 @@ jobs:
     timeout-minutes: 45
     defaults: { run: { working-directory: program } }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 26 }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
       - run: npm ci && node node_modules/electron/install.js
         shell: bash
-      - run: npm i --no-save playwright@1.66.1
+      - run: npm i --no-save playwright
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - name: Norsk tid, og ingen som stiller klokken tilbake
         shell: powershell
