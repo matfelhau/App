@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T13:33:16Z",
+ "updated": "2026-12-30T13:33:20Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.183.0 is out",
-   "updated": "2026-12-30T13:33:14Z",
+   "status": "working",
+   "doing": "Testing 0.185.0 with better time tracking and AI chat fixes",
+   "updated": "2026-12-30T13:33:19Z",
    "log": [
+    [
+     "idle",
+     "0.183.0 is out",
+     "2026-12-30T13:33:14Z"
+    ],
     [
      "waiting",
      "Waiting for the last Windows test before packing 0.183.0 again",
@@ -53,11 +58,6 @@
      "idle",
      "0.180.0 is out",
      "2026-12-30T11:02:05Z"
-    ],
-    [
-     "working",
-     "Running the last tests of 0.180.0",
-     "2026-12-30T10:51:31Z"
     ]
    ]
   },
