@@ -1,0 +1,61 @@
+name: Prøvene som ikke går noe annet sted, på Windows
+# MAYA venter med omstart til spillet er lukket (vent), går fra en utgave til en nyere med de ekte signerte filene (sprang), og de korte prøvene av programdelen (smaa).
+# Avtalt med Forbedring 30.12.2026. Går bare på grenen til Klipp.
+on:
+  push:
+    branches: ['claude/project-thread-h4btm9']
+    paths: ['program/vent-app-test.js', 'program/sprang-test.js', 'program/ideer-test.js', 'program/saker*-test.js', 'program/sangko*-test.js', 'program/spillfiler-test.js', 'program/omspill-test.js', 'program/nylogg-test.js', 'program/nyokt-test.js', 'program/twitch-test.js', 'program/verktoy-test.js', '.github/workflows/resten-test.yml']
+permissions: { contents: read }
+# Utgavene som er sendt ut, med commiten hver ligger på.
+env:
+  UTGAVER: 0.173.0=3f0862c6 0.174.0=4083bb75 0.175.0=e1ea9765 0.176.0=5ee1cd73 0.177.0=fa3403bf 0.178.0=9ab533c9
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { del: [vent-bak, vent-start, vent-skjult, vent-heng, vent-feil, vent-opptak, sprang-rett, sprang-via, smaa] } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - name: Gjør klar
+        shell: bash
+        run: |
+          cd program && npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+      # Alle kjøres, og én rød gjør delen rød.
+      - if: matrix.del == 'smaa'
+        shell: bash
+        run: |
+          cd program; ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"; r=0
+          for t in ideer saker sakerrunde sangko sangkorunde spillfiler omspill nylogg nyokt twitch verktoy; do echo "--- $t"; node $t-test.js || { r=1; echo "::error::$t er rød"; }; done; exit $r
+      - if: startsWith(matrix.del, 'vent-')
+        shell: bash
+        run: |
+          cd program; ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          if [ ${{ matrix.del }} != vent-opptak ]; then npx electron-builder --win dir --publish never; fi
+      # Den eldste utgaven bygges slik den ble sendt ut, med den ekte offentlige nøkkelen. De nyere er de ekte signerte filene.
+      - if: startsWith(matrix.del, 'sprang-')
+        shell: bash
+        run: |
+          mkdir program/sprang; read -r forste _ <<< "$UTGAVER"
+          for x in $UTGAVER; do git show "${x#*=}:oppdatering.json" > "program/sprang/${x%%=*}.json"; done
+          git worktree add -q --detach ../fra "${forste#*=}"; cd ../fra/program && npm ci --no-audit --no-fund && npx electron-builder --win dir --publish never
+      # Uten nett til GitHub, ellers kunne MAYA hentet den nyeste utgaven selv midt i prøven. Prøven med opptak har sin egen sperre, og må få hente FFmpeg.
+      - if: matrix.del != 'smaa' && matrix.del != 'vent-opptak'
+        shell: bash
+        run: |
+          for h in github.com api.github.com raw.githubusercontent.com objects.githubusercontent.com release-assets.githubusercontent.com; do echo "0.0.0.0 $h"; done >> /c/Windows/System32/drivers/etc/hosts
+          ipconfig //flushdns > /dev/null; if curl -sf -m 10 -o /dev/null https://raw.githubusercontent.com/matfelhau/App/main/README.md; then echo "GitHub er ikke sperret"; exit 1; fi
+      - if: startsWith(matrix.del, 'vent-')
+        shell: bash
+        run: |
+          cd program; del=${{ matrix.del }}; del=${del#vent-}
+          if [ $del = opptak ]; then node vent-app-test.js src/main.js opptak; else node vent-app-test.js "ut/win-unpacked/Alt mulig.exe" $del; fi
+      - if: startsWith(matrix.del, 'sprang-')
+        shell: bash
+        run: |
+          cd program; V=(); for x in $UTGAVER; do V+=("${x%%=*}"); done
+          if [ ${{ matrix.del }} = sprang-rett ]; then node sprang-test.js "../../fra/program/ut/win-unpacked/Alt mulig.exe" rett "${V[0]}" "${V[-1]}"; else node sprang-test.js "../../fra/program/ut/win-unpacked/Alt mulig.exe" via "${V[@]}"; fi
