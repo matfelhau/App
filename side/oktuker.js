@@ -45,5 +45,3 @@ const UKVDO={ukevis:k=>{ukeVis=k;ukedagV=null;apen='';draw()},dagmer:()=>{dagN+=
   ukedag:i=>{const f=ukedagV;ukedagV=i===''||+i===ukedagV?null:+i;ukeVis='';dagN=12;apen='';oktMrk='';draw();if(f===null){const s=document.querySelector('.okud');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});document.querySelector('.okud [data-do=ukedag]')?.focus({preventScroll:true})}},
   mndtil:k=>{if(k===mnd)return;oktV='mnd';mnd=k;apen='';oktMrk='';draw()},
   kantmnd:m=>{const slutt=m>=mkey(Date.now())?key(Date.now()):pluss(mndFlytt(m,1)+'-01',-1),n=Math.ceil((dagerSiden(mandag(+from(slutt)))+7)/7)+1;if(NUKER()<n){shown=Math.ceil(n/6)*30;draw()}const e=[...document.querySelectorAll('.okul [data-k]')].find(x=>x.dataset.k.slice(0,7)<=m);e?.scrollIntoView({block:'start',behavior:'smooth'})}};
-// Navnet på dagen ligger inne i raden, så Enter og mellomrom må tas her.
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('span[data-do=ukedag]')){e.preventDefault();e.stopPropagation();UKVDO.ukedag(e.target.dataset.id)}});
