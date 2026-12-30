@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T04:43:54Z",
+ "updated": "2026-12-30T04:46:09Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved the next set of notifications for MAYA",
-   "updated": "2026-12-30T04:42:12Z",
-   "next": "Try the next release on Windows",
+   "status": "working",
+   "doing": "Testing 0.174.0, one fix is needed before it can go out",
+   "updated": "2026-12-30T04:46:09Z",
+   "next": "Approve 0.174.0 on Windows",
    "version": "0.174.0",
    "log": [
+    [
+     "idle",
+     "Approved the next set of notifications for MAYA",
+     "2026-12-30T04:42:12Z"
+    ],
     [
      "idle",
      "Approved 0.173.0",
@@ -174,11 +179,6 @@
      "working",
      "Testing the whole app with the keyboard",
      "2026-12-30T02:51:53Z"
-    ],
-    [
-     "working",
-     "Testing MAYA with only a keyboard",
-     "2026-12-30T02:51:28Z"
     ]
    ]
   },
