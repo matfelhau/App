@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T03:44:55Z",
+ "updated": "2026-12-30T03:44:59Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.172.0 is out",
-   "updated": "2026-12-30T03:44:54Z",
+   "status": "working",
+   "doing": "Putting 0.173.0 together",
+   "updated": "2026-12-30T03:44:58Z",
    "log": [
+    [
+     "idle",
+     "0.172.0 is out",
+     "2026-12-30T03:44:54Z"
+    ],
     [
      "waiting",
      "0.172.0 is ready, waiting for a moment with no game open",
@@ -53,11 +58,6 @@
      "idle",
      "0.167.0 is out",
      "2026-12-29T22:42:22Z"
-    ],
-    [
-     "working",
-     "Testing 0.167.0 and putting 0.168.0 together",
-     "2026-12-29T22:20:39Z"
     ]
    ]
   },
