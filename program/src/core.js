@@ -1068,7 +1068,7 @@ while($true){
       const forsk=(k,A,o)=>new Promise((ja,nei)=>{const p=spawn(k,A,{detached:true,stdio:'ignore',...o});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})});
       if(c==='explorer.exe'&&/^shell:AppsFolder\\[^"]+$/i.test(u))return forsk('explorer.exe',[win32?`"${u}"`:u],{windowsVerbatimArguments:true});
       // Et program åpnes av Explorer med en snarvei som sier hvilken mappe det skal starte i. Ellers starter det i system32, og da finner noen spill ikke filene sine. MAYA er aldri det som starter selve spillet. Andre filer og mapper åpnes som ved et dobbelttrykk. Er filen borte, sier vi det selv.
-      const egenMappe=async()=>{const d=path.join(DIR,'snarveier'),l=path.join(d,'start-'+require('crypto').createHash('sha1').update(u.toLowerCase()).digest('hex').slice(0,16)+'.lnk');fs.mkdirSync(d,{recursive:true});if(!shell.writeShortcutLink(l,'create',{target:u,cwd:path.dirname(u)}))throw Error('EIO: shortcut');return forsk('explorer.exe',[`"${l}"`],{windowsVerbatimArguments:true})};
+      const egenMappe=async()=>{const d=path.join(DIR,'snarveier'),l=path.join(d,'start-'+require('crypto').createHash('sha1').update(u.toLowerCase()).digest('hex').slice(0,16)+'.lnk');let v=u;try{fs.mkdirSync(d,{recursive:true});if(shell.writeShortcutLink(l,'create',{target:u,cwd:path.dirname(u)}))v=l}catch{}return forsk('explorer.exe',[`"${v}"`],{windowsVerbatimArguments:true})};
       if(c==='explorer.exe'&&/^[a-z]:\\[^"<>|?*]*$/i.test(u))return fs.promises.access(u).catch(e=>{if(e.code==='ENOENT')throw e}).then(()=>win32&&/\.exe$/i.test(u)?egenMappe():win32?shell.openPath(u).then(f=>{if(f)throw Error('OPEN: '+f)}):forsk('explorer.exe',[u]));
       throw Error('EPERM: not allowed');
     },

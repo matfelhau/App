@@ -8,11 +8,11 @@ jobs:
   starte:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [stier, meny] } }
+    strategy: { fail-fast: false, matrix: { del: [stier, meny, nte] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 26 }
       - shell: bash
-        run: cd program && npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1 && node starte-app-test.js ${{ matrix.del }}
+        run: cd program && npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1 && node ${{ matrix.del == 'nte' && 'nte-app-test.js' || 'starte-app-test.js' }} ${{ matrix.del }}
