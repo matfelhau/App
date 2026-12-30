@@ -22,12 +22,13 @@ const G='Genshin Impact',S='Honkai: Star Rail',LOL='League of Legends';
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));let mus=null;if(win32&&GH){mus=musOgForan(M);start('code',byggExe(M,'code'));foran('code')}const SPILL=win32&&GH?byggExe(M,'valheim'):'';
   const iSpill=async()=>ok('MAYA ser spillet foran',await til(async()=>/valheim/i.test(await p.evaluate(()=>window.__p.foran())),9e4),await p.evaluate(()=>window.__p.foran()));
   if(DEL==='energi'){
-    // Genshin er over 90 % fra start. Star Rail passerer 90 % etter sju minutter, og da er et spill åpent.
-    const t=Date.now();hjem('e',[G,S,'valheim'],{gacha:[{n:G,e:{v:181,t}},{n:S,e:{v:269,t:t+6e4}}],apps:{[G]:{c:'Spill'},[S]:{c:'Spill'},valheim:{c:'Spill',p:SPILL,f:'valheim',u:1}},itide:{}});await apne();
+    // Genshin passerer 90 % etter halvannet minutt, når et annet vindu er foran. Star Rail passerer etter fem, og da er et spill åpent.
+    const t=Date.now();hjem('e',[G,S,'valheim'],{gacha:[{n:G,e:{v:179,t:t-39e4}},{n:S,e:{v:269,t:t-6e4}}],apps:{[G]:{c:'Spill'},[S]:{c:'Spill'},valheim:{c:'Spill',p:SPILL,f:'valheim',u:1}},itide:{}});await apne();
     const en=async()=>(await vist()).filter(x=>/Resin|Trailblaze/.test(x.T+x.s));
-    ok('MAYA er ikke framme',!await p.evaluate(()=>document.hasFocus()));ok('energien kommer som varsel i Windows',await til(async()=>(await en()).length,12e4),[await vist(),await rader()]);await vent(3e3);let v=await en();ok('med navnet på energien og tallet',/Original Resin is almost full\. 18\d of 200/.test(v[0]?.s),v);ok('Windows viste det',v[0]?.ute===true,v);
+    ok('MAYA ligger bak et annet vindu',await til(async()=>{if(!await p.evaluate(()=>document.hasFocus()))return true;await a.evaluate(({BrowserWindow:W})=>W.getAllWindows()[0].blur());foran('code');await vent(700)},6e4));ok('energien er ikke sagt ennå',!(await en()).length&&!(await rader()).length,[await vist(),await rader()]);
+    ok('energien kommer som varsel i Windows',await til(async()=>(await en()).length,2e5),[await vist(),await rader()]);await vent(3e3);let v=await en();ok('med navnet på energien og tallet',/Original Resin is almost full\. 18\d of 200/.test(v[0]?.s),v);ok('Windows viste det',v[0]?.ute===true,v);
     await vent(75e3);v=await en();ok('og bare én gang',v.length===1,v);
-    start('valheim',SPILL);foran('valheim');await iSpill();const n0=(await vist()).length;while(Date.now()-t<7.6*6e4)await vent(1e3);
+    start('valheim',SPILL);foran('valheim');await iSpill();const n0=(await vist()).length;while(Date.now()-t<6.5*6e4)await vent(1e3);
     ok('spillet foran: ingenting i Windows',(await vist()).length===n0,(await vist()).slice(n0));ok('og ingen kort',!(await kort()).length,await kort());
     foran('code');await vent(75e3);ok('spillet bak et annet vindu: ingenting i Windows',(await vist()).length===n0,(await vist()).slice(n0));ok('og ingen kort der heller',!(await kort()).length,await kort());
     stopp('valheim');ok('lukket: Star Rail står i bjella',await til(async()=>(await rader()).includes('energi-'+S),6e4),await rader());ok('og på kortet «While you played»',await til(async()=>(await kort()).some(x=>/While you played.*Trailblaze Power is almost full/.test(x)),4e4),await kort());
