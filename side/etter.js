@@ -3,7 +3,7 @@
 let vSvar=null; // {id, f:(knapp fra 0, valg i listen eller '')}
 const winVarsel=(o,f)=>{if(!own||playing())return;vSvar={id:o.id,f};skall('varsel',JSON.stringify(o))},winBort=id=>{if(vSvar?.id!==id)return;vSvar=null;skall('varselbort',id)};
 // Svaret kan komme lenge etterpå. Vet vi ikke lenger hva det gjaldt, åpnes MAYA.
-function varselSvar(t){let o;try{o=JSON.parse(t)}catch{return}if(vSvar?.id!==o.id)return desk.window.show();const f=vSvar.f;vSvar=null;if(!venterPåFil())f(+o.a,typeof o.v==='string'?o.v:'')}
+function varselSvar(t){let o;try{o=JSON.parse(t)}catch{return}if(vSvar?.id!==o.id)return o.id==='okt'&&oktSvarSent(+o.a,typeof o.v==='string'?o.v:'')||desk.window.show();const f=vSvar.f;vSvar=null;if(!venterPåFil())f(+o.a,typeof o.v==='string'?o.v:'')}
 
 /* Økta er ferdig */
 const oktNytt=new Map;let etter=null,spillkveld=null; // etter={n, lukket: når spillet ble borte, sagt}. spillkveld={L: snarveiene MAYA åpnet, t}.
@@ -26,11 +26,14 @@ async function storBilde(x,steam){
 }
 async function oktVarsel(n){
   const o=gameSess().findLast(x=>x.n===n);if(!o||o.m<5||Date.now()-o.e>GAP||!vValg('okt').w||vsAv(n)||await desk.fs.readFile('synlig:','utf8').catch(()=>'')==='2'||playing())return; // ser du på MAYA, står det alt der
-  const x=medNavn(n),L=spor(n)?merkValg(o):[],s=x.k.find(e=>e.b==='Steam')?.id||'',id=JSON.stringify([o.s,o.n]);
+  const x=medNavn(n),L=spor(n)?merkValg(o):[],s=x.k.find(e=>e.b==='Steam')?.id||'';
   const skj=skjultSpill(n),ny=oktNytt.get(n),nytt=ny&&ny.at>=o.s?ny.T.replace(vis(n)+' r','R')+'. ':'';oktNytt.delete(n);
-  winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:skj?'':store.apps[n]?.p||'',b:skj?'':s,h:skj?'':await storBilde(x,s)},(a,v)=>{
-    if(L.length&&!a){const t=L[+v],y=merkOkt(id);if(v!==''&&t&&y)settMerk(y,t);return}eoGaa(o);desk.window.show()});
+  winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:skj?'':store.apps[n]?.p||'',b:skj?'':s,h:skj?'':await storBilde(x,s)},(a,v)=>oktSvar(o,L,a,v));
+  store.varselMinne={...store.varselMinne,okt:{s:o.s,L}};dirty=true;
 }
+const oktSvar=(o,L,a,v)=>{if(L.length&&!a){const t=L[+v],y=merkOkt(JSON.stringify([o.s,o.n]));if(v!==''&&t&&y)settMerk(y,t);return}eoGaa(o);desk.window.show()};
+// Varselet kan stå i Windows etter at MAYA er startet på nytt, for eksempel for en ny utgave. Merkelappen du velger da, skal også lagres.
+function oktSvarSent(a,v){const m=obj2(store.varselMinne?.okt),o=loaded&&!venterPåFil()&&store.sess.find(x=>x.s===m.s);if(!o||!Array.isArray(m.L))return false;oktSvar(o,m.L,a,v);return true}
 
 /* Lukk alt etter spillkvelden */
 const kveldStart=L=>{if(own)spillkveld={L:[...new Map([...(spillkveld&&Date.now()-spillkveld.t<12*36e5?spillkveld.L:[]),...L].map(l=>[l.id,l])).values()],t:Date.now()}};

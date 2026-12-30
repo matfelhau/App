@@ -96,16 +96,17 @@ async function hentGratis(){
 }
 // De du verken har, har hentet eller har sagt nei til.
 const gratisLedige=L=>{const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene));return L.filter(x=>!H.has(x.id)&&!gratisNei(x)&&!E.has(likt(x.n)))};
+const gratisTekst=V=>V.length>1?[`${V.length} new free games`,ramse(V.length>3?[...V.slice(0,2).map(x=>x.n),`${V.length-2} more`]:V.map(x=>x.n))]:[`${V[0].n} is free`,`${gratisTil(V[0])}, yours to keep`];
 // En beskjed går bort når ingen av spillene i den er til å hente lenger. «until tomorrow» blir til «until today» dagen etter.
 function gratisRydd(){
   if(!GRATIS||!loaded||demo)return;const L=gratisLedige(GRATIS.filter(gratisGjelder)),finn=id=>L.filter(x=>id.slice(6).split('+').includes(x.id));varselBorte(id=>/^gratis(epic|steam):/.test(id)&&!finn(id).length);
-  for(const v of store.varsler||[])if(/^gratis(epic|steam):[^+]+$/.test(v.id)&&v.T.endsWith(' is free'))varselTekst(v.id,`${gratisTil(finn(v.id)[0])}, yours to keep`);
+  for(const v of store.varsler||[])if(/^gratis(epic|steam):/.test(v.id))itTekst(v.id,...gratisTekst(finn(v.id)));
 }
 // Nye gratisspill gir én beskjed. store.gratissett er det det alt er sagt fra om. Bare tall er fra kilden før 0.87.0, og da huskes lista på nytt. Første gang huskes lista bare, og et spill du har, nevnes ikke.
 function gratisVarsel(){
   gratisRydd();if(!GRATIS||!loaded||demo)return;const S=Array.isArray(store.gratissett)&&!store.gratissett.some(i=>/^\d+$/.test(i))?store.gratissett:null,N=GRATIS.filter(x=>!S?.includes(String(x.id)));if(S&&!N.length)return;
   store.gratissett=[...(S||[]),...N.map(x=>String(x.id))].slice(-200);const V=S&&!(page==='spill'&&!sideNavn&&spillFane()==='ko')?gratisLedige(N):[];if(!V.length)return save();
-  varsle('gratis',{id:'gratis'+V.map(x=>x.id).join('+'),T:V.length>1?`${V.length} new free games`:`${V[0].n} is free`,s:V.length>1?ramse(V.length>3?[...V.slice(0,2).map(x=>x.n),`${V.length-2} more`]:V.map(x=>x.n)):`${gratisTil(V[0])}, yours to keep`,k:['Show','gratis']});save()
+  varsle('gratis',{id:'gratis'+V.map(x=>x.id).join('+'),T:gratisTekst(V)[0],s:gratisTekst(V)[1],k:['Show','gratis']});save()
 }
 // Lista hentes også når Up next er lukket, så sant du vil ha beskjeden.
 const gratisSjekk=()=>{const v=vValg('gratis');gratisRydd();if((v.m||v.w)&&loaded&&!demo)hentGratis()};
