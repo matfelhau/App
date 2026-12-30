@@ -221,9 +221,9 @@ function sbSlettSpor(I,fra=-1){
   bekreft(n===1?'Delete this picture?':`Delete ${nf(n)} pictures?`,`${n===1?`${sbNavn(V[0])}. `:''}${f?n===1?'It has a star. ':`${f===n?'All of them have':f===1?'1 has':`${nf(f)} have`} a star. `:''}${n===1?'The file goes':'The files go'} to the Recycle Bin.`,n===1?'Delete':`Delete ${nf(n)}`,'sbslettja');
 }
 async function sbSlettNaa(){
-  const I=sbSlettes,fra=sbSlettFra;sbSlettes=[];sbSlettFra=-1;$('dlg').close();if(!I.length)return;const bort=new Set;let borte=0,feil=0;
+  const I=sbSlettes,fra=sbSlettFra;sbSlettes=[];sbSlettFra=-1;$('dlg').close();if(!I.length)return;const bort=new Set,valgt=I.filter(i=>sbValgt.has(i));let borte=0,feil=0;for(const i of valgt)sbValgt.delete(i);sbMerk();if(I.length>9)say(`Deleting ${nf(I.length)} pictures…`);
   for(const i of I)try{await desk.fs.writeFile('slettbilde:',i);bort.add(i)}catch(e){/ENOENT|ESTALE/.test(e.message)?borte++:feil++;console.warn(e)}
-  if(bort.size){SB=SB.filter(x=>!bort.has(x[0]));sbNr++;for(const i of bort){sbValgt.delete(i);SBI.delete(i);SBR.delete(i);SBN.delete(i)}SBV=SBV.filter(x=>!bort.has(x.id));SBB=sbBunker(SBV)}
+  if(bort.size){SB=SB.filter(x=>!bort.has(x[0]));sbNr++;for(const i of bort){sbValgt.delete(i);SBI.delete(i);SBR.delete(i);SBN.delete(i)}SBV=SBV.filter(x=>!bort.has(x.id));SBB=sbBunker(SBV)}for(const i of valgt)if(!bort.has(i))sbValgt.add(i);
   // Listen leses på nytt med en gang, så et bilde som ble flyttet eller hentet tilbake, stemmer.
   sbRaa='';sbSist=0;glBort();draw();hentSkjerm(0);
   say(feil||borte?`${bort.size?`${fl(bort.size,'picture')} deleted. `:''}Couldn’t delete ${fl(feil+borte,'picture')}: ${feil?'the file is in use, or Windows said no':'the file has been moved or changed'}.`:`${bort.size===1?'Picture':nf(bort.size)+' pictures'} deleted. You can get ${bort.size===1?'it':'them'} back from the Recycle Bin.`);

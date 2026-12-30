@@ -51,6 +51,9 @@ module.exports=d=>{
   const lesFil=f=>{let t;for(let i=0;;i++)try{t=fs.readFileSync(f,'utf8');break}catch(e){if(e.code==='ENOENT')return null;if(i>4||!['EBUSY','EPERM','EACCES'].includes(e.code))throw Object.assign(Error('LISTE: '+e.message),{code:e.code});Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}
     try{return ulike(JSON.parse(t).filter(x=>x&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
   const lesListe=()=>{if(!liste){const L=lesFil(LISTE)||lesFil(LISTE+'.kopi')||[];liste=L;skrevet=JSON.stringify(L)}return liste},skrivListe=(ny=liste)=>{if(!ny)return;const t=JSON.stringify(ny);try{fs.mkdirSync(ROT,{recursive:true});skrivTrygt(LISTE,t)}catch(e){liste=JSON.parse(skrevet);throw e}liste=ny;skrevet=t;try{skrivTrygt(LISTE+'.kopi',t)}catch(e){logg('copy of the list: '+e.message)}nr++};
+  // Det som er slettet, i MAYA eller utenfor, huskes i 90 dager. Hentes filen tilbake fra papirkurven, eller flyttes mappen tilbake, står opptaket i Clips igjen med navnet og stjernen.
+  const BORTE=path.join(ROT,'borte.json');let vekk=null;const lesVekk=()=>vekk||=(lesFil(BORTE)||[]).filter(x=>Date.now()-x.vekk<7776e6),skrivVekk=L=>{L=L.slice(-1000);skrivTrygt(BORTE,JSON.stringify(L));vekk=L},
+    husk=X=>{if(X.length)try{const I=new Set(X.map(x=>x.id));skrivVekk([...lesVekk().filter(x=>!I.has(x.id)),...X.map(x=>({...x,vekk:Date.now()}))])}catch(e){logg('deleted list: '+e.message)}};
   const ledig=async m=>{while(!await finnes(m)){const o=path.dirname(m);if(o===m)break;m=o}const s=await P.statfs(m);return s.bavail*s.bsize},ledigNaa=d.ledig||ledig;
   const status=()=>{const s={paa:!!V.paa,verktoy,pst,koder,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam&&!S.kamAv,sek:sekFor(S),...(S.igjen?{igjen:S.igjen}:{})}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet,tatt,rester:{n:rester.size,b:[...rester.values()].reduce((a,b)=>a+b,0)}},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
   const brudd=(kode,t)=>{bruddet=kode;logg(`ERROR ${kode} ${t||''}`);status()},
@@ -292,7 +295,11 @@ module.exports=d=>{
   // Bare når Windows sier at filen ikke finnes. Andre feil kan gå over, som når en annen app holder på den.
   const borteNaa=f=>P.access(f).then(()=>false,e=>e.code==='ENOENT');
   // Mappene leses én gang hver. Med tusen klipp er det mye raskere enn å spørre etter hver fil, og bare de som mangler der, spørres det etter.
-  const sjekkListe=async()=>{const U=[],M=new Map;for(const x of lesListe()){const m=path.dirname(x.f);if(!M.has(m))M.set(m,new Set(await P.readdir(m).catch(()=>[])));if(!M.get(m).has(path.basename(x.f))&&await borteNaa(x.f)&&await paaDisk(x))U.push(x)}if(U.length){liste=liste.filter(x=>!U.includes(x));skrivListe()}};
+  // Størrelsen må stemme, for et nytt utsnitt kan få navnet til et som er slettet. Er bare kameraet borte, kommer opptaket tilbake uten det.
+  const hentTilbake=async()=>{if(!lesVekk().length||bygger+slutter)return;const M=new Map,T=[];for(const x of lesVekk()){const m=path.dirname(x.f);if(!M.has(m))M.set(m,new Set(await P.readdir(m).catch(()=>[])));if(!M.get(m).has(path.basename(x.f)))continue;
+      const b=await P.stat(x.f).then(s=>s.size,()=>0),kb=x.k?await P.stat(x.k).then(s=>s.size,()=>0):0;if(!b||(x.k&&!kb?b>=x.b:b+kb!==x.b))continue;const{vekk,...y}=x;if(x.k&&!kb){for(const q of['k','ka','ks','kb','kp'])delete y[q];y.b=b}T.push(y)}
+    if(!T.length||bygger+slutter)return;const L=lesListe(),I=new Set(L.map(x=>x.id)),F=new Set(L.map(x=>filnavn(x.f))),ny=T.filter(x=>!I.has(x.id)&&!F.has(filnavn(x.f)));if(ny.length){skrivListe([...L,...ny].sort((a,b)=>a.s-b.s));logg(`${ny.length} deleted recordings are back`)}const B=new Set(T.map(x=>x.id));skrivVekk(lesVekk().filter(x=>!B.has(x.id)))};
+  const sjekkListe=async()=>{const U=[],M=new Map;for(const x of lesListe()){const m=path.dirname(x.f);if(!M.has(m))M.set(m,new Set(await P.readdir(m).catch(()=>[])));if(!M.get(m).has(path.basename(x.f))&&await borteNaa(x.f)&&await paaDisk(x))U.push(x)}if(U.length){liste=liste.filter(x=>!U.includes(x));skrivListe();husk(U)}await hentTilbake().catch(e=>logg('deleted list: '+e.message))};
   const klipp=()=>{
     const s=S,D=s?.deler.findLast(x=>x.p==='bilde'&&x.t0);if(!D||sov(s))return false;const til=Date.now();if(til-(s.sistKlipp||0)<1500)return true;s.sistKlipp=til;s.laas++;s.merker.push(til);const K={til,sek:sekFor(s),sang:s.sang};s.klipp.push(K);skrivOkt(s);d.pip();
     ibygg(async()=>{try{for(let i=0;i<40;i++){lesBiter(s,D);const g=D.seg.at(-1);if(g&&D.t0+g[2]*1e3>=til||!D.c)break;await vent(400)}await vent(600);await bygg(s,D,til-K.sek*1e3,til,'klipp',K.sang);await rydd()}catch(e){if(!avslutter)brudd(e.message==='KORT'?'KORT':'LAGRE',e.message)}finally{s.laas--;if(!avslutter){s.klipp=s.klipp.filter(x=>x!==K);if(!s.borte)skrivOkt(s)}}});return true};
@@ -302,7 +309,7 @@ module.exports=d=>{
     try{o=JSON.parse(await P.readFile(path.join(m,'okt.json'),'utf8'))}catch{if((await P.readdir(m).catch(()=>['.mkv'])).some(f=>f.endsWith('.mkv'))){logg('a session is missing its index');await rest(m)}else{await borte(m);iBruk.delete(m)}status();continue}
     const s={...o,m,redning:true,laas:0,okt:0,deler:(o.deler||[]).map(D=>({...D,seg:[]})),vent:o.vent||[],lyd:o.lyd||{},merker:o.merker||[],klipp:o.klipp||[],ferdig:o.ferdig||[]};if(o.okt)s.vent.push([o.okt,Date.now()]);if(!s.vent.length&&!s.klipp.length){if((await P.readdir(m).catch(()=>['.mkv'])).some(f=>f.endsWith('.mkv'))){await rest(m);status();continue}await borte(m);iBruk.delete(m);continue}logg('restoring a session');lagOkter(s)}}}
   // Det som ikke lot seg lagre: prøv igjen, eller legg det i papirkurven.
-  const resterGjor=async t=>{if(t!=='igjen'&&t!=='slett')throw Error('EINVAL: action');const L=[...rester.keys()];if(t==='slett')for(const m of L)if(await finnes(m))await d.papirkurv(m);for(const m of L){rester.delete(m);iBruk.delete(m)}if(bruddet==='LAGRE')bruddet='';status();if(t==='igjen')await gjenopprett();return true};
+  const resterGjor=async t=>{if(t!=='igjen'&&t!=='slett')throw Error('EINVAL: action');const alle=[...rester.keys()],uten=[];for(const m of alle)if(await utenDisk(m))uten.push(m);const L=alle.filter(m=>!uten.includes(m));if(t==='slett')for(const m of L)if(await finnes(m))await d.papirkurv(m);for(const m of L){rester.delete(m);iBruk.delete(m)}if(bruddet==='LAGRE'&&!uten.length)bruddet='';status();if(t==='igjen')await gjenopprett();if(uten.length)throw Error('FRAKOBLET');return true};
   // Startes MAYA på nytt mens et spill tas opp, fortsetter opptaket av det samme spillet med en gang. Ellers begynte det først neste gang spillet lå foran, og en kamp på en annen skjerm ble borte.
   const FORTSETT=path.join(ROT,'fortsett.json');let sett=false;
   const fortsett=async()=>{if(sett)return;sett=true;let x;try{x=JSON.parse(await P.readFile(FORTSETT,'utf8'))}catch{}await borte(FORTSETT).catch(()=>{});if(x&&!sisteSpill&&V.paa&&typeof x.n==='string'&&typeof x.exe==='string'&&Math.abs(Date.now()-x.t)<18e4)spill({n:x.n,valg:x.valg,exe:x.exe})};
@@ -315,7 +322,7 @@ module.exports=d=>{
       // Også når opptak er av, lages det som lå igjen etter et krasj, ferdig. Da lastes det aldri ned noe.
       if(!hentet)godkjent().then(j=>{if(j&&!V.paa&&!hentet){hentet=arbeid();return gjenopprett()}}).catch(()=>{})}else{klar().then(hentIgjen).catch(()=>{});if(sisteSpill)spill(sisteSpill);else fortsett()}if(['tast','okttast','bilde','bildetast'].some(k=>før[k]!==V[k]))d.taster();status();return true};
   // Sangen som gikk da klippet ble lagret, [sang, artist, app]. Siden sender den bare når Music history er på. Uten innhold slettes den fra alle klipp, {id: null} sletter fra ett, og {id: sang} setter den tilbake.
-  const erSang=x=>Array.isArray(x)&&(x.length===2||x.length===3)&&x.every(t=>typeof t==='string'&&t.length<121)&&!!x[0],sanger=t=>{const o=t?JSON.parse(t):{};let ny=false;if(S){S.sang=undefined;for(const K of S.klipp)K.sang=undefined}for(const x of lesListe())if(!t||o[x.id]===null){if(x.sang){delete x.sang;ny=true}}else if(erSang(o[x.id])){x.sang=o[x.id];ny=true}if(ny){skrivListe();status()}return true};
+  const erSang=x=>Array.isArray(x)&&(x.length===2||x.length===3)&&x.every(t=>typeof t==='string'&&t.length<121)&&!!x[0],sanger=t=>{const o=t?JSON.parse(t):{};let ny=false;if(S){S.sang=undefined;for(const K of S.klipp)K.sang=undefined}for(const x of lesListe())if(!t||o[x.id]===null){if(x.sang){delete x.sang;ny=true}}else if(erSang(o[x.id])){x.sang=o[x.id];ny=true}if(ny){skrivListe();status()}if(lesVekk().some(x=>x.sang&&(!t||o[x.id]===null)))skrivVekk(lesVekk().map(({sang,...x})=>sang&&t&&o[x.id]!==null?{...x,sang}:x));return true};
   const finn=id=>{const x=lesListe().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
   // Er disken eller mappen borte for godt, kan raden tas ut av listen. Selve filen røres aldri, så den er der fortsatt hvis disken kommer tilbake.
   const glem=async id=>{const fri=await d.slipp?.([id]);try{const x=finn(id);if(await paaDisk(x))throw Error('TILKOBLET');await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)}finally{fri?.();skrivListe();status()}return true};
@@ -323,10 +330,10 @@ module.exports=d=>{
   // Windows kan tillate lesing og samtidig nekte flytting.
   const finnesVedSletting=(f,flytt=false)=>P.access(f).then(()=>flytt?P.rename(f,f):undefined).then(()=>true,e=>{if(e.code==='ENOENT'||e.code==='ENOTDIR')return false;throw e});
   const slett=async I=>{
-    const ids=I.split(','),fri=await d.slipp?.(ids);let feil;
+    const ids=I.split(','),fri=await d.slipp?.(ids),slettet=[];let feil;
     try{
       for(const id of ids)try{
-        const x=finn(id);
+        const x=finn(id),gml={...x};
         if(!await finnesVedSletting(path.parse(x.f).root||'/')||!await finnesVedSletting(path.dirname(path.dirname(x.f))))throw Error('FRAKOBLET');
         // Sjekk begge før vi flytter noen. Behold hovedfilen til slutt, så raden også tåler en ny lasting.
         const hoved=!delt(x,x.f)&&await finnesVedSletting(x.f,true),kamera=x.k&&!delt(x,x.k)&&await finnesVedSletting(x.k,true);
@@ -338,9 +345,9 @@ module.exports=d=>{
           }
           throw e
         }
-        await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);d.glem?.(id)
+        await borte(path.join(BILDER,id+'.jpg'));liste=liste.filter(y=>y!==x);if(hoved)slettet.push(gml);d.glem?.(id)
       }catch(e){feil??=e}
-    }finally{fri?.();skrivListe();status()}
+    }finally{fri?.();skrivListe();husk(slettet);status()}
     if(feil)throw feil;return true
   };
   // Et utsnitt av noe som er tatt opp. Bildet kopieres, så det begynner på nærmeste hele bilde, høyst to sekunder før.
@@ -381,7 +388,7 @@ module.exports=d=>{
       skrivListe(L.sort((a,b)=>a.s-b.s));status()
     }return klar.length};
   const endreRad=(id,endre)=>{if(ryddes===id)throw Error('This recording is being deleted.');const x=finn(id),y={...x};endre(y);skrivListe(liste.map(r=>r===x?y:r));status();return true};
-  const SKRIV={'opptakhent:':hentInn,'opptakvalg:':valg,'opptakspill:':t=>{const x=t?JSON.parse(t):null;if(x&&!(typeof x.n==='string'&&x.n.length<200&&(x.valg===undefined||typeof x.valg==='string'&&x.valg.length>0&&x.valg.length<200)&&/^[^\\/\t\r\n]{1,100}$/.test(x.exe)))throw Error('EINVAL: game');if(x)x.sang=erSang(x.sang)?x.sang:undefined;spill(x);return true},'opptaksang:':sanger,'opptakklipp:':()=>{if(!klipp())throw Error('INGENTING');return true},'opptakokt:':t=>{if(!okt(t==='1'))throw Error('INGENTING');return true},'opptakslett:':slett,'opptakglem:':glem,'opptakrester:':resterGjor,'opptakskjermbilde:':()=>{if(!bilde())throw Error('INGENTING');return true},'opptakhold:':t=>{const[id,v]=t.split('|');return endreRad(id,x=>{if(v==='1')x.hold=1;else delete x.hold})},'opptaknavn:':t=>{const i=t.indexOf('|');return endreRad(t.slice(0,i),x=>{x.navn=t.slice(i+1).replace(/\s+/g,' ').trim().slice(0,80)})},'opptaksnitt:':utsnitt,'opptakdel:':dele,'opptakvis:':t=>{if(t)d.vis(finn(t).f);else{fs.mkdirSync(utmappe(),{recursive:true});d.apne(utmappe())}return true}};
+  const SKRIV={'opptakhent:':hentInn,'opptakvalg:':valg,'opptakspill:':t=>{const x=t?JSON.parse(t):null;if(x&&!(typeof x.n==='string'&&x.n.length<200&&(x.valg===undefined||typeof x.valg==='string'&&x.valg.length>0&&x.valg.length<200)&&/^[^\\/\t\r\n]{1,100}$/.test(x.exe)))throw Error('EINVAL: game');if(x)x.sang=erSang(x.sang)?x.sang:undefined;spill(x);return true},'opptaksang:':sanger,'opptakklipp:':()=>{if(!klipp())throw Error('INGENTING');return true},'opptakokt:':t=>{if(!okt(t==='1'))throw Error('INGENTING');return true},'opptakslett:':slett,'opptakglem:':glem,'opptakrester:':resterGjor,'opptakskjermbilde:':()=>{if(!bilde())throw Error('INGENTING');return true},'opptakhold:':t=>{const[id,v]=t.split('|');return endreRad(id,x=>{if(v==='1')x.hold=1;else delete x.hold})},'opptaknavn:':t=>{const i=t.indexOf('|');return endreRad(t.slice(0,i),x=>{x.navn=t.slice(i+1).replace(/\s+/g,' ').trim().slice(0,80)})},'opptaksnitt:':utsnitt,'opptakdel:':dele,'opptakvis:':async t=>{if(t){const f=finn(t).f;await P.access(f);d.vis(f)}else{fs.mkdirSync(utmappe(),{recursive:true});d.apne(utmappe())}return true}};
   // sovner sier fra akkurat når PC-en sovner, så økten slutter på sekundet.
   return{LES,SKRIV,fil,status,liste:lesListe,kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn;d.slipp=l.slipp},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=Date.now()},opptatt:()=>!!S||bygger+slutter>0,
     // Tastene gjelder bare mens noe tas opp. Tasten for skjermbilder gjelder når et spill er foran. Windows sier bare fra om akkurat disse.
