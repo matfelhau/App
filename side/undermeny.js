@@ -10,7 +10,7 @@ const UNDER={
   challenges:{gjor:'fane',over:'alt',L:()=>{const T=utfTeller(),R=utfRekke();return['alt',...R,...(page==='challenges'&&fane!=='alt'&&!R.includes(fane)?[fane]:[])].map(k=>[k,UTFNAVN[k],0,T.has(k)])},naa:()=>fane},
   'pc-tid':{gjor:'pcfane',over:'pcover',L:()=>Object.entries(PCFANER),naa:()=>pcProg()?null:pcFane},
   musikk:{gjor:'msfane',over:'muover',L:()=>msSider().map(k=>[k,MUFANER[k]]),naa:()=>lstHer()?'mulister':msArtist()?muSti(location.hash).findLast(x=>x[2])?.[2]||null:muFane},
-  ai:{gjor:'aifane',L:()=>Object.entries(AIFANER).map(([k,[t]])=>[k,t]),forst:()=>'ainaa',naa:()=>{const id=aiHer();return!id?aiFane:menyForm()==='liste'&&tkOkter().some(g=>g[1].some(([r])=>r.id===id))?null:'ainaa'}},
+  ai:{gjor:'aifane',L:()=>AIMENY.map(k=>[k,AIFANER[k][0]]),forst:()=>'ainaa',naa:()=>{const w=aprPaaW();return w!==null&&menyForm()==='liste'&&aprIMeny(w)?null:aiHer()?'ainaa':aiFane==='aiaar'?'aitid':AIMENY.includes(aiFane)?aiFane:'aipro'}},
   to:{gjor:'cmvis',L:()=>CMSIDER,forst:()=>'spill',naa:()=>cmVis},
   prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'siste',naa:()=>pqVis},
   stats:{gjor:'alsfane',navn:'Stats',over:'',L:()=>[['','All'],...alsSider().map(k=>[k,ALSNAVN[k]])],naa:()=>alsHer().o}
@@ -21,7 +21,7 @@ const undListe=p=>{const U=UNDER[p];return U?U.L().filter(x=>U.over===undefined|
 // Undersiden du er på, blant dem som har en linje i menyen. null betyr siden selv.
 function undNaa(p){const U=UNDER[p];if(!U||tkHer()!==p)return null;const k=U.naa();return k===null||!undListe(p).some(x=>x[0]===k)?null:k}
 // Undersidene i søket. De på Games, Cards og Arcade står i SOKSIDER fra før, med egne ikoner.
-const undSok=()=>['okter','pc-tid','musikk','ai','stats','to',...(pqKan()?['prest']:[])].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||TKEKSTRA.find(x=>x[0]===p)?.[1]||'';return undListe(p).filter(x=>p!=='to'||x[0]!=='spill').map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
+const undSok=()=>['okter','pc-tid','musikk','ai','stats','to',...(pqKan()?['prest']:[])].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||TKEKSTRA.find(x=>x[0]===p)?.[1]||'';return(p==='ai'?Object.entries(AIFANER).map(([k,[t]])=>[k,t]):undListe(p)).filter(x=>p!=='to'||x[0]!=='spill').map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
 /* ---------- Hva som er foldet ut ---------- */
 // Kommer du til en del, som Play, er bare siden du er på foldet ut. Det du folder ut selv, står åpent så lenge du er i delen.
 let undApne=new Set,undSist='',undDel='',undVent=0,undHold=false;try{localStorage.removeItem('altmulig-undermeny')}catch{} // før 0.175.0 ble det husket, og da sto Sessions åpen når du åpnet Play
@@ -59,7 +59,7 @@ function undHode(h,c){
 }
 // Undersiden som er åpen, eller null når du er lenger inne, som i et spill eller et prosjekt.
 // «Sessions / Habits»: siden foran, og undersiden som navn. Er du på siden selv, eller lenger inne, er navnet som før.
-function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||aiFane==='aipro'&&aiValgt)||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/')?null:undNaa(p)??(UNDER[p].over!==undefined&&UNDER[p].naa()===UNDER[p].over?UNDER[p].over:null)}
+function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||aiFane==='aipro'&&aiValgt||!AIMENY.includes(aiFane))||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/')?null:undNaa(p)??(UNDER[p].over!==undefined&&UNDER[p].naa()===UNDER[p].over?UNDER[p].over:null)}
 function undTittel(){const p=tkHer(),k=undMeny()?undPaa(p):null;return k===null||k===UNDER[p].over?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
 /* ---------- Trykk ---------- */
 // Har siden en egen oversikt, åpner navnet den. Ellers åpner det undersiden du sist var på.

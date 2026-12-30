@@ -1,6 +1,7 @@
 /* AI-siden, fanen Now: de samme øktene som tavle, tre eller tidslinje. Tegnet av Team Idé (skisser/ai-siden-2). Settes inn foran start.js av build.py.
    Alt regnes ut av AINAA. Klassene begynner med ay. */
-const AYVIS=[['deg','user','For you'],['tavle','columns-3','Board'],['tre','network','Tree'],['linje','chart-gantt','Timeline']],ayVis=()=>AYVIS.some(v=>v[0]===store.aivis)?store.aivis:'tavle';
+// '' er de tre kolonnene (aprNaa i aiprosjekt.js). Valget lå i aivis før 30.12.2026. Det leses ikke lenger, så alle får den nye siden først.
+const AYVIS=[['','list','Simple'],['deg','user','For you'],['tavle','columns-3','Board'],['tre','network','Tree'],['linje','chart-gantt','Timeline']],ayVis=()=>AYVIS.some(v=>v[0]===store.aisyn)?store.aisyn:'';
 // Figurene er våre egne: fem ruter brede, speilet. e er øyne.
 const AYFIG=['00100/00011/00111/01e11/11111/10111/10100/00010','00011/00111/01111/01e11/01111/01111/01111/01010','01000/01100/01111/01e11/01111/00110/01111/01001','00001/00001/01111/01e11/11111/01100/01111/00100','10000/10011/11111/01e11/01111/00111/01010/10000','00011/00111/01111/11111/00e01/00111/00111/00010'],
   AYCO=['light-dark(#7a4fd0,#ab8bf0)','light-dark(#16877c,#4fc4b6)','light-dark(#b8691d,#f0a95d)','light-dark(#c2417c,#ee86b3)','light-dark(#2f6fd6,#7fb0f7)','light-dark(#4d8f2f,#93d073)'];
@@ -37,7 +38,7 @@ function ayTavle(K){
   // Your turn viser alt det teller, så den aldri er en tom boks. En økt som stanset i går eller før, er ikke noe du må gjøre nå.
   const gammel=r=>!ayNylig(r),T=[...K.tur,...K.stopp.filter(r=>!gammel(r))].sort((a,b)=>b.e-a.e),D=[['vent','Needs you',K.vent],['jobb','Working',K.jobb],['tur','Your turn',T]].filter(d=>d[2].length),gml=ayVentT(),ro=[...K.lagt,...K.selv,...K.lest,...K.stopp.filter(gammel)].sort((a,b)=>b.e-a.e);
   // Bare kolonner med noe i. Er det én, får den hele bredden.
-  return`${gml?`<p class="m aygml">${gml}</p>`:''}${K.vent.length||T.length?'':`<p class="ayin">${ic('check')}No session needs you</p>`}${D.length?`<div class="ayt1 ayn${D.length}${stille?' ayst':''}">${D.map(d=>kol(...d,'')).join('')}</div>`:''}${ro.length?`<div class="ayo ay-ro"><h2><button data-do="ayro" data-nk="ayro" aria-expanded="${ayRoUt}">${ic('chevron-right')}Nothing for you to do<span>${ro.length}</span></button></h2>${!ayRoUt?'':`<div class="ayrk">${(aiFlere.has('ro')?ro:ro.slice(0,9)).map(r=>ayKort(r,aiKol(r))).join('')}</div>${ro.length>9?`<button class="bt liten" data-do="aiflere" data-id="ro">${aiFlere.has('ro')?'Show fewer':`Show ${ro.length-9} more`}</button>`:''}`}</div>`:''}`;
+  return`${gml?`<p class="m aygml">${gml}</p>`:''}${K.vent.length||T.length?'':`<p class="ayin">${ic('check')}No chat needs you</p>`}${D.length?`<div class="ayt1 ayn${D.length}${stille?' ayst':''}">${D.map(d=>kol(...d,'')).join('')}</div>`:''}${ro.length?`<div class="ayo ay-ro"><h2><button data-do="ayro" data-nk="ayro" aria-expanded="${ayRoUt}">${ic('chevron-right')}Nothing for you to do<span>${ro.length}</span></button></h2>${!ayRoUt?'':`<div class="ayrk">${(aiFlere.has('ro')?ro:ro.slice(0,9)).map(r=>ayKort(r,aiKol(r))).join('')}</div>${ro.length>9?`<button class="bt liten" data-do="aiflere" data-id="ro">${aiFlere.has('ro')?'Show fewer':`Show ${ro.length-9} more`}</button>`:''}`}</div>`:''}`;
 }
 /* ---------- Treet ---------- */
 // Linjene tegnes av ayLinjer når delene har fått plassen sin. data-til sier hvem som startet hvem.
@@ -95,18 +96,22 @@ const ayFastPanel=G=>`<aside class="ayz" aria-label="Scheduled jobs"><header><h2
 const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{weekday:'long'})+' '};
 /* ---------- Fanen ---------- */
 function ayNaa(){
-  ayHentJobber();const G=ayFaste(AINAA.L),nG=G.filter(g=>g.j?.paa!==false).length+atJobber().filter(j=>j[4]).length,L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg',bryter=!rolig||deg||atMed()&&!!ATL?.length;
-  const VIS=!bryter?'':`<div class="ss" role="group" aria-label="Show as">${AYVIS.map(([k,i,t])=>`<button data-do="ayvis" data-id="${k}" aria-pressed="${v===k}">${ic(i)}${t}</button>`).join('')}</div>`,alle=[...K.vent,...K.jobb,...K.tur,...K.stopp,...K.selv,...K.lest,...K.lagt],sok=csPaa(),topp=`<div class="ayn"><div>${VIS}</div>${csFelt()}<button class="bt" data-do="ayfast" aria-expanded="${ayPanel}">${ic('clock')}Scheduled${nG?`<span class="ovl">${nG}</span>`:''}</button>${aiKn()}${ayPanel?ayFastPanel(G):''}</div>`;if(sok)return`<section class="ay">${topp}${csVis()}</section>`;
+  ayLes();ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg';
+  const alle=[...K.vent,...K.jobb,...K.tur,...K.stopp,...K.selv,...K.lest,...K.lagt],sok=csPaa(),topp=`<div class="ayn">${csFelt()}${aiKn()}${ayPanel?ayFastPanel(G):''}</div>`;if(sok)return`<section class="ay">${topp}${csVis()}</section>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
-  return`<section class="ay">${topp}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):ayTavle(K)}</section>${rolig&&!deg?aiRolig(K):''}`;
+  return`<section class="ay">${topp}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):v==='tavle'?ayTavle(K):aprNaa(K)}</section>${rolig&&!deg?aiRolig(K):''}`;
 }
 let ayFor=new Map,ayForVis='';
+// Radene på Now og i et prosjekt, og overskriftene over dem.
+const ayRot=()=>document.querySelector('.ay,.aprch'),ayRader=R=>[...R.querySelectorAll('[data-ay],.aprgr>h2')].map(e=>[e.dataset.ay||'h2 '+e.firstChild.data,e]),ayPaa=()=>pjsI()?'pro '+aiValgt:ayVis();
+// Rett før en ny tegning: er noe på vei et sted, begynner den neste bevegelsen der det er nå.
+function ayLes(){const R=ayRot();if(!R||!ayFor.size)return;const o=R.getBoundingClientRect();for(const[k,e]of ayRader(R))if(ayFor.has(k)&&e.getAnimations().some(a=>a.id==='ayflytt'&&a.playState==='running')){const r=e.getBoundingClientRect();ayFor.set(k,[r.left-o.left,r.top-o.top])}}
 // Kjøres etter hver tegning: linjene i treet, og kort som har fått ny plass, glir dit.
 function ayEtter(){acMerk();ideEtter();
-  const R=document.querySelector('.ay');if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayVis(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden;
-  for(const e of R.querySelectorAll('[data-ay]')){const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],g=ayFor.get(e.dataset.ay);N.set(e.dataset.ay,n);if(rolig||ayForVis!==vis||!ayFor.size)continue;
-    if(!g)e.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});else if(vis!=='linje'&&Math.hypot(n[0]-g[0],n[1]-g[1])>3){e.style.zIndex=5;e.animate([{translate:`${g[0]-n[0]}px ${g[1]-n[1]}px`},{translate:'0 0'}],{duration:640,easing:'cubic-bezier(.5,0,.2,1)'}).finished.then(()=>e.style.zIndex='',()=>{})}}
+  const R=ayRot();if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayPaa(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden;
+  for(const[k,e]of ayRader(R)){const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],g=ayFor.get(k);N.set(k,n);if(rolig||ayForVis!==vis||!ayFor.size)continue;
+    if(!g)e.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});else if(vis!=='linje'&&Math.hypot(n[0]-g[0],n[1]-g[1])>3){e.style.zIndex=5;e.animate([{translate:`${g[0]-n[0]}px ${g[1]-n[1]}px`},{translate:'0 0'}],{id:'ayflytt',duration:640,easing:'cubic-bezier(.5,0,.2,1)'}).finished.then(()=>e.style.zIndex='',()=>{})}}
   ayFor=N;ayForVis=vis;
 }
 addEventListener('resize',()=>{if(page==='ai')requestAnimationFrame(ayLinjer)});
-const AYDO={ayro:()=>{ayRoUt=!ayRoUt;try{localStorage.setItem('altmulig-ayro',ayRoUt?'1':'0')}catch{}draw()},ayvis:k=>{store.aivis=k;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);draw()}};
+const AYDO={ayro:()=>{ayRoUt=!ayRoUt;try{localStorage.setItem('altmulig-ayro',ayRoUt?'1':'0')}catch{}draw()},ayvis:k=>{if(k)store.aisyn=k;else delete store.aisyn;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);draw()}};

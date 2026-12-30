@@ -6,7 +6,7 @@ const atInnst=(row,sw)=>row('Cloud teams','Show them on the AI page',sw('skyteam
 // Når klokken stilles tilbake, er oppslag fra fremtiden ikke lenger ferske.
 const atFersk=(nå,t,grense)=>t>0&&t<=nå&&nå-t<grense;
 async function atHent(){
-  if(atHenter||page!=='ai'||aiFane!=='ainaa'||document.hidden||playing()&&!document.hasFocus()||atFersk(Date.now(),atT,atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
+  if(atHenter||page!=='ai'||document.hidden||playing()&&!document.hasFocus()||atFersk(Date.now(),atT,atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
   try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0;atJobb=(Array.isArray(o.J)?o.J:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string');atJobbT=+o.jopp||0}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
 }
 // Oppgavene som går av seg selv i skyen, under Scheduled. Neste gang regnes ut herfra når listen er fersk nok til at det stemmer.

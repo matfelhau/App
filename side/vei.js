@@ -12,13 +12,13 @@ function tvOver(){
   if(page==='versjoner'||page==='lest')return til('Settings','innstillinger/');
   if(page==='utenom')return utNavn?['What stands out','utnavn','']:til('Overview','oversikt/');
   if(page==='pc-tid')return pcProg()?til('PC time','pc-tid/pcover'):null;
-  if(page==='ai'){const id=aiHer(),w=id&&aiW2(id);return id?w?[w,'veiprosjekt',aiVId(w),['AI','stitil','ai/ainaa']]:til('AI','ai/ainaa'):aiFane==='aipro'&&aiValgt?til(AIFANER.aipro[0],'ai/aipro'):null}
+  if(page==='ai'){const id=aiHer(),w=id&&aiW2(id);return id?w?[aprNavn(w),'veiprosjekt',aiVId(w),['AI','stitil','ai/ainaa']]:til('AI','ai/ainaa'):aiFane==='aipro'&&aiValgt?til('Projects','ai/aipro'):aiFane==='aiaar'?til('Time','ai/aitid'):aiFane==='aisak'?til('Projects','ai/aipro'):null}
   return null;
 }
 // Settes inn etter at siden er tegnet, foran navnet: i sidehodet, eller der navnet står når det er lenger nede.
 function tvTegn(){
   const v=tvOver();if(page==='musikk'&&!v)return muVei();
-  const paaBilde=document.querySelector('#view .snhn'),h=paaBilde?.querySelector('h1')||document.querySelector('#view .aiph h2')||document.querySelector('#head h1');if(!v||!h)return;
+  const paaBilde=document.querySelector('#view .snhn'),h=paaBilde?.querySelector('h1')||document.querySelector('#head h1');if(!v||!h)return;
   if(paaBilde){const s=paaBilde.querySelector(':scope>span');if(s&&!s.querySelector('em'))s.remove()}
   h.insertAdjacentHTML('beforebegin',`<div class="tvei">${[v[3]&&[...v[3],'tvforst'],v].filter(Boolean).map(([n,g,id,c])=>g?`<button class="el ${c==='tvforst'?c:''}" data-do="${g}" data-id="${esc(id)}" title="${esc(n)}">${esc(n)}</button><i aria-hidden="true">/</i>`:`<span>${esc(n)}</span><i aria-hidden="true">/</i>`).join('')}</div>`);
   // Der valgene under navnet deler linjen sin (flex), får ordet og navnet en egen boks, så de fortsatt står som løpende tekst.
@@ -28,7 +28,7 @@ function tvTegn(){
 // Får ordet og navnet ikke plass på samme linje, går ordet på sin egen linje over, som i smale vinduer. Undersidene i menyen gjør det alltid under 1120 px, så tittelen står likt også når periodene ved siden av tar mer plass.
 function tvPlass(){
   const e=document.querySelector('#head .medvei');if(!e)return;e.classList.remove('over');const h=e.querySelector('h1'),c=$('head').querySelector('.ctl'),q=document.createRange();q.selectNodeContents(h);
-  const bred=()=>$('main').scrollWidth>$('main').clientWidth+1||c&&[c,...c.children].some(k=>k.scrollWidth>k.clientWidth+1&&k.clientWidth);
+  const bred=()=>$('head').scrollWidth>$('head').clientWidth+1||c&&[c,...c.children].some(k=>k.scrollWidth>k.clientWidth+1&&k.clientWidth);
   const R=[...q.getClientRects()].filter(r=>r.width>1);if(R[0]?.top>=e.querySelector('.tvei :is(button,span):not(.tvforst)').getBoundingClientRect().bottom-3||R.some(r=>r.top>R[0].bottom-6)||innerWidth<1120&&undTittel()||bred())e.classList.add('over');
 }
 addEventListener('resize',tvPlass);

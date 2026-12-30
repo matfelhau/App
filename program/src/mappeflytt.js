@@ -18,11 +18,13 @@ module.exports=d=>{
   const HOPP=/^(?:[.$].*|node_modules|appdata|windows|program files.*|programdata|__pycache__|venv|site-packages|system volume information|recovery|steam|steamapps|steamlibrary|epic games|xboxgames|riot games|gog galaxy|my games|hoyoplay|onedrive.*|dropbox|google drive|iclouddrive)$/i;
   // Nærmeste mappe som fortsatt finnes over der den lå.
   const over=p=>{let q=path.dirname(p);while(!rotenAv(q)&&!d.erMappe(q))q=path.dirname(q);return d.erMappe(q)?q:''};
-  const steder=p=>{const L=[over(p),...d.kjente().filter(x=>d.erMappe(x)).map(x=>path.dirname(x)),...d.dine()],ut=[];for(const x of L)if(x&&!rotenAv(x)&&!ut.some(y=>lik(y)===lik(x)))ut.push(x);return ut.slice(0,30)};
-  const kandidater=async p=>{const navn=path.basename(p),samme=n=>win32?n.toLowerCase()===navn.toLowerCase():n===navn,ut=[],sett=new Set,frist=Date.now()+TID;let ko=steder(p).map(x=>[x,0]),n=0;
-    while(ko.length){const[m,dyp]=ko.shift();if(sett.has(lik(m)))continue;sett.add(lik(m));if(d.spiller())return null;if(++n>MAKS||Date.now()>frist)break;let L;try{L=await P.readdir(m,{withFileTypes:true})}catch{continue}
-      // Snarveier følges ikke.
-      for(const x of L){if(!x.isDirectory()||HOPP.test(x.name))continue;const f=path.join(m,x.name);if(samme(x.name)&&lik(f)!==lik(p)){if(!ut.some(y=>lik(y)===lik(f)))ut.push(f)}else if(dyp+1<DYBDE)ko.push([f,dyp+1])}}
+  const steder=p=>{const L=[over(p),...d.kjente().filter(x=>d.erMappe(x)).map(x=>path.dirname(x)),...d.dine()],ut=[];for(const x of L)if(x&&!(win32&&/^[\\/]{2}/.test(x))&&!rotenAv(x)&&!ut.some(y=>lik(y)===lik(x)))ut.push(x);return ut.slice(0,30)};
+  // Leter etter alle på en gang, så disken bare gås gjennom én gang uansett hvor mange prosjekter som mangler mappe. Svaret er {sti: [mapper med samme navn]}.
+  const kandidater=async L=>{const nk=n=>win32?n.toLowerCase():n,ut=new Map(L.map(p=>[p,[]])),navn=new Map,sett=new Set,deler=Math.min(3,L.length),frist=Date.now()+TID*deler,ko=[];let n=0;
+    for(const p of L){const k=nk(path.basename(p));navn.has(k)?navn.get(k).push(p):navn.set(k,[p])}const S=L.map(steder);for(let i=0;i<30;i++)for(const x of S)if(x[i]&&!sett.has(lik(x[i]))){sett.add(lik(x[i]));ko.push([x[i],0])}
+    for(let i=0;i<ko.length;i++){const[m,dyp]=ko[i];if(d.spiller())return null;if(++n>MAKS*deler||Date.now()>frist)break;let D;try{D=await P.readdir(m,{withFileTypes:true})}catch{continue}
+      // Snarveier følges ikke. En mappe inne i en med samme navn er ikke en egen kandidat.
+      for(const x of D){if(!x.isDirectory()||HOPP.test(x.name))continue;const f=path.join(m,x.name);for(const p of navn.get(nk(x.name))||[])if(lik(f)!==lik(p)&&!ut.get(p).some(y=>lik(y)===lik(f)||under(f,y)))ut.get(p).push(f);if(dyp+1<DYBDE&&!sett.has(lik(f))){sett.add(lik(f));ko.push([f,dyp+1])}}}
     return ut};
   // Filene AI-en endret i prosjektet, slik de står i loggene. Bare stiene brukes, og de blir i dette programmet.
   const filer=async p=>{const S=new Set,ta=f=>{f=f.replace(/\\/g,path.sep==='\\'?'\\':'/');if(path.isAbsolute(f)){if(!under(f,p))return;f=path.relative(p,f)}f=path.normalize(f);if(f&&!f.startsWith('..')&&S.size<80)S.add(f)};
@@ -32,11 +34,12 @@ module.exports=d=>{
     return[...S]};
   // Filer nesten alle prosjekter har øverst. Er bare de like, sier det ikke hvilket prosjekt det er.
   const VANLIG=/^(?:readme(?:\.\w+)?|license(?:\.\w+)?|package(?:-lock)?\.json|claude\.md|agents\.md|\.[^\\/]+|index\.html|main\.\w+|requirements\.txt|tsconfig\.json|vite\.config\.\w+)$/i;
-  const finn=async p=>{const K=await kandidater(p);if(!K?.length)return'';const F=await filer(p);if(!F?.length)return'';
+  const finn=async(p,K)=>{if(!K?.length)return'';const F=await filer(p);if(!F?.length)return'';
     const R=[];for(const k of K){let n=0,egne=0;for(const f of F)try{await P.lstat(path.join(k,f));n++;if(!VANLIG.test(f))egne++}catch{}if(egne&&n>=2&&n*2>=F.length)R.push([n,k])}
     R.sort((a,b)=>b[0]-a[0]);return R.length&&(R.length===1||R[0][0]>R[1][0])?R[0][1]:''};
-  // Kalles med stiene til prosjekter uten mappe. Går i bakgrunnen, én om gangen, og høyst hvert tiende minutt for hver.
-  const T=new Map;let gaar=null;const let_=L=>{const N=[...new Set(L)].filter(p=>typeof p==='string'&&path.isAbsolute(p)&&!rotenAv(p)&&!(Math.abs(Date.now()-(T.get(lik(p))||0))<IGJEN)).slice(0,40);if(!N.length||gaar||d.spiller())return gaar;
-    return gaar=(async()=>{for(const p of N){if(d.spiller())break;T.set(lik(p),Date.now());if(d.erMappe(naa(p))||!disk(p))continue;try{const til=await finn(p);if(til)sett(p,til)}catch{}}})().finally(()=>{gaar=null})};
+  // Kalles med stiene til prosjekter uten mappe. Går i bakgrunnen, én om gangen. En mappe som ikke finnes igjen, letes det etter sjeldnere og sjeldnere: etter ti minutter, tjue, førti, og så videre opp til seks timer.
+  const T=new Map;let gaar=null;const let_=L=>{const N=[...new Set(L)].filter(p=>{if(typeof p!=='string'||!path.isAbsolute(p)||rotenAv(p))return false;const x=T.get(lik(p));return!x||Math.abs(Date.now()-x[0])>=x[1]}).slice(0,40);if(!N.length||gaar||d.spiller())return gaar;
+    return gaar=(async()=>{const V=N.filter(p=>{const x=T.get(lik(p));T.set(lik(p),[Date.now(),Math.min(x?x[1]*2:IGJEN,216e5)]);return!d.erMappe(naa(p))&&disk(p)});if(!V.length)return;const K=await kandidater(V);if(!K){for(const p of V)T.delete(lik(p));return}
+      for(const p of V){if(d.spiller())break;if(d.erMappe(naa(p)))continue;try{const til=await finn(p,K.get(p));if(til){sett(p,til);T.delete(lik(p))}}catch{}}})().catch(()=>{}).finally(()=>{gaar=null})};
   return{naa,sett,bort,glem,over,let:let_};
 };

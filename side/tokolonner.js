@@ -7,21 +7,8 @@ let tkSist='hjem';
 const tkHer=()=>TKDELER.some(d=>d[3].includes(page))?page:menySide(),tkDel=()=>TKDELER.find(d=>d[3].includes(tkHer()))?.[0]||'';
 // Er vinduet smalere enn TKMINST, er det ikke plass til begge kolonnene. Da står sidene i den valgte delen rett under den, i den samme kolonnen.
 const TKMINST=1000,tkSider=k=>{const S=TKDELER.find(d=>d[0]===k)[3];return mrAlle().filter(p=>S.includes(p[0]))};
-// Øktene dine under AI, gruppert på prosjekt: de som venter eller jobber først, så de du brukte sist. Listen gjentar aldri tittelen, fanene eller tallene fra siden.
-function tkOkter(){
-  const P=new Map;for(const r of[...(AINAA?.L||[])].filter(r=>!ayFast(r)&&!aiSkjult(r)).sort((a,b)=>b.e-a.e)){const w=aiW2(r.id)||'';if(!P.has(w))P.set(w,[]);P.get(w).push([r,aiKol(r)])}
-  const vekt=s=>({vent:3,jobb:2,tur:1})[s]||0,mest=L=>Math.max(...L.map(o=>vekt(o[1])));return[...P].sort((a,b)=>mest(b[1])-mest(a[1])).slice(0,6).map(([w,L])=>[w,[...L].sort((a,b)=>vekt(b[1])-vekt(a[1])).slice(0,4)]);
-}
-// Hvert prosjekt kan foldes inn med pilen, og det huskes til neste gang. Er det foldet inn, bærer navnet merket til den økta som haster mest, så ingenting blir borte. Pilen og listen under er de samme som i undermeny.js.
-let tkInne=new Set,tkUr=0;try{tkInne=new Set(JSON.parse(localStorage.getItem('altmulig-aifoldet'))||[])}catch{}
-const tkValgt=r=>sideNavn===r.id||location.hash==='#ai/'+r.id,tkRad=([r,s],inne)=>`<a class="tka" href="#ai/${r.id}" data-nk="ai-${r.id}"${aiTitHel(r,22)} ${!inne&&tkValgt(r)?'aria-current="page"':''} aria-label="${aiTit(r)}. ${AIMERKE[s][0]}"><i class="tkp ${AIMERKE[s][2]}"></i><span class="el">${aiTit(r)}</span></a>`;
-const tkUnder=k=>k!=='ai'?'':tkOkter().map(([w,L])=>{const inne=tkInne.has(w),s=inne&&['vent','jobb','tur'].find(s=>L.some(o=>o[1]===s)),n=esc(aiVId(w)),her=inne&&L.some(o=>tkValgt(o[0]));
-  return`<div class="undp tkg" data-nk="aig-${n}"><h6><button class="tkna${s==='tur'?' tkul':''}" data-do="tknavn" data-id="${n}" data-nk="ain-${n}" ${her?'aria-current="page"':''} ${s?`aria-label="${aiNavn(w)}. ${AIMERKE[s][0]}"`:''}><span class="el">${aiNavn(w)}</span>${s&&s!=='tur'?`<i class="tkp ${AIMERKE[s][2]}"></i>`:''}</button></h6><button class="undpil" data-do="tkfold" data-id="${n}" data-nk="aip-${n}" aria-expanded="${!inne}" aria-label="Sessions in ${aiNavn(w)}">${ic('chevron-right')}</button><div class="undl${inne?'':' undut'}"><div role="group" aria-label="${aiNavn(w)}">${L.map(x=>tkRad(x,inne)).join('')}</div></div></div>`}).join('');
-// Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
-function tkFold(id){
-  const w=id==='?'?'':id,e=$('delmer');tkInne.has(w)?tkInne.delete(w):tkInne.add(w);try{localStorage.setItem('altmulig-aifoldet',JSON.stringify([...tkInne].slice(-60)))}catch{}
-  e.dataset.gli='';clearTimeout(tkUr);tkUr=setTimeout(()=>delete e.dataset.gli,300);menySett(e,tkUnder('ai'));
-}
+// Under AI står prosjektene dine (aprMeny i aiprosjekt.js).
+const tkUnder=k=>k==='ai'?aprMeny():'';
 function tegnKolonner(){
   const app=$('app'),her=tkHer(),del=tkDel();if(del)tkSist=del;const k=tkSist,smal=innerWidth<TKMINST,S=tkSider(k),v=(AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).length;
   const spilt=page==='spill'&&sideNavn&&undSpill();
@@ -42,7 +29,6 @@ function tkGli(id,y){
   n.animate([{transform:`translateY(${y-n.offsetTop}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)',pseudoElement:'::before'});
 }
 function tkRydd(){$('app').removeAttribute('data-smal');for(const e of['skinne','delnavn','delmer'])menySett($(e),'')}
-// Navnet åpner prosjektet. Er det alt åpent, folder navnet øktene inn og ut.
-const TKDO={tkfold:tkFold,tknavn:id=>page==='ai'&&!aiHer()&&aiFane==='aipro'&&aiValgt===id?tkFold(id):DO.veiprosjekt(id),tkdel:k=>{const s=tkSider(k)[0][0];undApne.clear();if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
+const TKDO={tkdel:k=>{const s=tkSider(k)[0][0];undApne.clear();if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
 // Menyen kunne lukkes før 0.98.0. Valget er borte, og det som var lagret, ryddes vekk.
 for(const k of['','-smal'])try{localStorage.removeItem('altmulig-skjulliste'+k)}catch{}
