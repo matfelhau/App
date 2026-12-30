@@ -12,7 +12,7 @@ function dmStopp(k){
 // Teksten på plassen er en knapp, og viser dagene i måneden etter tid. Trykk på en dag for å se den.
 const dmPlass=(f,k,p)=>`<button class="dmp" data-do="dmplass" data-id="${f}|${k}" aria-haspopup="dialog">${plassTekst(p)}</button>`;
 function dmVindu(id){
-  const[f,q]=id.split('|'),k=+q,P=dagPlass(f,k);if(!P)return;const hva={'':'On the PC','c:Spill':'Games','c:AI':'AI'}[f]||'On the PC',mx=P.L[0][1],r=m=>1+P.L.filter(x=>Math.round(x[1])>Math.round(m)).length;
+  const[f,q]=id.split('|'),k=+q,P=dagPlass(f,k);if(!P)return;const hva={'':'On the PC','c:Spill':'Games','c:AI':'AI'}[f]||'On the PC',mx=P.L[0][1],r=m=>1+P.L.filter(x=>visMin(x[1])>visMin(m)).length;
   box(plassTekst(P.p),`<p class="m">${hva}, ${fmt(dayAt(k),{month:'long',year:'numeric'})}${k?'':'. Today counts with what it has so far'}</p><div class="dml">${P.L.map(([b,m])=>`<button data-do="dmdag" data-id="${key(dayAt(b))}" ${b===k?'aria-current="true"':''}><em>${r(m)}</em><span>${b?fmt(dayAt(b),{weekday:'long',day:'numeric'}):'Today'}</span>${bar(m/mx*100)}<b>${dur(m)}</b></button>`).join('')}</div>`);
   $('dlg').querySelector('[aria-current]')?.scrollIntoView({block:'center'});
 }

@@ -5,7 +5,7 @@ const oktId=x=>JSON.stringify([x.s,x.n]);
 /* ---------- Raden til en økt i den åpne dagen ---------- */
 // Raden åpner økta. Ikonet starter spillet, navnet går til spillet, og klokkeslettet og merkelappen endres der de står. Mellomrom på raden er en titt.
 function oktRad(x,na,rek){
-  const id=oktId(x),p=startValg(medNavn(x.n)).find(v=>v[0]==='play'),lengde=delV&&Math.round(delMin(x))<Math.round(x.m)?`${dur(delMin(x))} of ${dur(x.m)}`:dur(x.m);
+  const id=oktId(x),p=startValg(medNavn(x.n)).find(v=>v[0]==='play'),lengde=delV&&visMin(delMin(x))<visMin(x.m)?`${dur(delMin(x))} of ${dur(x.m)}`:dur(x.m);
   return`<div class="ok okx${oktMrk===id?' ovm':''}${opnApen(id)?' opnv':''}" data-do="oktut" data-id="${mid(x)}" data-okt="${mid(x)}" tabindex="0" role="group" aria-label="${esc(vis(x.n))}, ${dur(x.m)}, ${klok(x.s)} to ${na(x)?'now':klokE(x)}. Enter opens it, Space shows it here"><div class="n">${p&&!na(x)?`<button class="osp" data-do="kortspill" data-id="${esc(x.n)}" aria-label="${esc(p[1]==='Play'?'Play '+vis(x.n):p[1])}" title="${p[1]}">${ico(x.n)}${ic('play')}</button>`:ico(x.n)}<b class="el">${tilSpill(x.n)}</b></div>${tidFelt(x)}${merkKnapp(x)}<span>${na(x)?tag('Playing now','gr'):rek.has(x)?tag('New record','or'):''}${oktLapper(x)}<b class="okl2">${na(x)&&!delV?dur(x.m):lengde}</b></span>${slettKnapp(x)}</div>`;
 }
 // Alle merkene står i den åpne dagen. På streken er det høyst ett.

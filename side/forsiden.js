@@ -20,7 +20,7 @@ const mestHver=k=>{const T=progTimer(k).filter(([n])=>!filt||catOf(n)===filt);re
 function dagTall(){
   let rek;
   const ny=age()<1;
-  const F=(i,h,n,c)=>{const f=c?'c:'+c:'',d=iDag(f)-Math.round(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),j=['','Spill','AI'].indexOf(c),s=sidenTekst(j),r=til||s?null:(rek??=rekordDager())[j];
+  const F=(i,h,n,c)=>{const f=c?'c:'+c:'',d=iDag(f)-visMin(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),j=['','Spill','AI'].indexOf(c),s=sidenTekst(j),r=til||s?null:(rek??=rekordDager())[j];
     return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':(c==='Spill'&&igarStrek())||(c==='AI'&&borteLinje())||(s?s:P&&P.p===1&&!rekordTekst(f,r).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f,r)||(ny?c?'&nbsp;':'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'))}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
   return`<div class="kp">${etFelt([F('monitor','bl','On the PC today',''),F('gamepad-2','gr','Played today','Spill'),F('sparkles','li','AI today','AI'),etSpesFlis('s:rekke')])}</div>`;
 }
@@ -73,7 +73,7 @@ function apneProgram(n){
 // Uka til ett program, under raden.
 function folden(k,n){
   const D=[6,5,4,3,2,1,0].map(b=>({b:k+b,m:mins(k+b,'a:'+n)})),M=Math.max(1,...D.map(d=>d.m));
-  return`<div class="fld"><div>${D.map(d=>`<span role="img" aria-label="${esc(near(d.b))}, ${dur(d.m)}"><b>${d.m>=1?nf(Math.round(d.m)):'–'}</b><u style="height:${Math.max(3,d.m/M*62)}px"></u><span>${d.b?WD[(dayAt(d.b).getDay()+6)%7]:'Today'}</span></span>`).join('')}</div><p class="m">Minutes per day, ${dur(add(D.map(d=>d.m)))} in all</p></div>`;
+  return`<div class="fld"><div>${D.map(d=>`<span role="img" aria-label="${esc(near(d.b))}, ${dur(d.m)}"><b>${d.m>=1?nf(visMin(d.m)):'–'}</b><u style="height:${Math.max(3,d.m/M*62)}px"></u><span>${d.b?WD[(dayAt(d.b).getDay()+6)%7]:'Today'}</span></span>`).join('')}</div><p class="m">Minutes per day, ${dur(add(D.map(d=>d.m)))} in all</p></div>`;
 }
 const DAGDO={filt:c=>{filt=filt===c?'':c;draw()},time:i=>{timeV=timeV===+i?-1:+i;draw()},fold:n=>{foldP=foldP===n?'':n;draw()},aapne:apneProgram,
   kalapne:()=>{kalMot=false;kal=kal?'':(dagV||key(Date.now())).slice(0,7);draw()},kalm:d=>{kal=mndFlytt(kal,+d);draw()},dagv:d=>{heVis='';dagNull();if(kalMot){kalMot=false;kal='';dagMot=d;draw();document.querySelector('[data-do=dagmot]')?.focus({preventScroll:true});return}dagV=d===key(Date.now())?'':d;kal='';timeV=-1;draw();document.querySelector('[data-do=kalapne]')?.focus({preventScroll:true})}};

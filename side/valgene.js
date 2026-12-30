@@ -7,7 +7,7 @@ const oktLinje=(n,m)=>{const p=pleier(n);return p?`<div class="usu">${bar(m/p*10
 // Veien til neste kort, som en stripe med det neste kortet i enden.
 const nesteKort=m=>{const o=over(m),r=o||RANG[0];return`<div class="nk">${bar(o?m/o[1]/.6:100)}<span>${o?`${nf(Math.floor(Math.round(m)/60))} of ${o[1]} h`:r[0]}</span><i style="background:linear-gradient(135deg,${r[3]})" title="${o?`Next: ${o[0].toLowerCase()} card`:r[0]+' card'}"></i></div>`};
 // Øktene som var de lengste i spillet da de ble spilt, etter minst tre økter.
-function rekorder(){const T=new Map,R=new Set;for(const x of gameSess()){const t=T.get(x.n)||[0,0];if(t[0]>=3&&Math.round(x.m)>Math.round(t[1]))R.add(x);T.set(x.n,[t[0]+1,Math.max(t[1],x.m)])}return R}
+function rekorder(){const T=new Map,R=new Set;for(const x of gameSess()){const t=T.get(x.n)||[0,0];if(t[0]>=3&&visMin(x.m)>visMin(t[1]))R.add(x);T.set(x.n,[t[0]+1,Math.max(t[1],x.m)])}return R}
 // Pausene på en dag: hull på minst fem minutter mellom to økter. L er øktene, P gjør et tidspunkt om til prosent av dagen.
 function pauser(L,P){let slutt=0;const H=[];for(const x of[...L].sort((a,b)=>a.s-b.s)){if(slutt&&x.s-slutt>=3e5)H.push([slutt,x.s]);slutt=Math.max(slutt,x.e)}return H.map(([a,b])=>`<em data-tip="${dur((b-a)/6e4)} break" style="left:${P(a)}%;width:${P(b)-P(a)}%"></em>`).join('')}
 // Øktene under fem minutter samles på én linje når det er minst to av dem på samme dag.

@@ -79,7 +79,7 @@ const OADO={oalinje:k=>{oaLinje=!!k;bsHusk('oalinje',k);draw()},oabla:d=>{const 
 // Måneden mot den før, fram til like mange dager og timer når den ikke er over.
 function motMnd(L,m,sum){
   const f=mndFlytt(m,-1),F=Object.keys(store.days).sort()[0],nå=mkey(Date.now())===m,a=+from(f+'-01');if(!F||F>f+'-01')return'';
-  const b=Math.min(+from(m+'-01'),nå?a+Date.now()-+from(m+'-01'):Infinity),v=add(L.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b))),d=Math.round(sum)-Math.round(v),n=mnavn(f,{month:'long'})+(nå?' by now':'');
+  const b=Math.min(+from(m+'-01'),nå?a+Date.now()-+from(m+'-01'):Infinity),v=add(L.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b))),d=visMin(sum)-visMin(v),n=mnavn(f,{month:'long'})+(nå?' by now':'');
   return`<span class="mdmot ${d>=10?'mdopp':''}" data-tip="${n}\t${dur(v)}">${Math.abs(d)<10?`About the same as ${n}`:`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${n}`}</span>`;
 }
 /* ---------- På dagslinjene i Weeks: når PC-en var på, og når du pleier å begynne ---------- */
