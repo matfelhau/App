@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T06:00:34Z",
+ "updated": "2026-12-30T06:02:12Z",
  "teams": [
   {
    "id": "development",
@@ -542,9 +542,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Testing projects that follow a moved folder, and Call Maya",
-   "updated": "2026-12-30T05:51:22Z",
+   "doing": "Building the new AI page",
+   "updated": "2026-12-30T06:02:11Z",
    "log": [
+    [
+     "working",
+     "Testing projects that follow a moved folder, and Call Maya",
+     "2026-12-30T05:51:22Z"
+    ],
     [
      "working",
      "Fixing a slow spot in the titles of AI sessions",
@@ -589,11 +594,6 @@
      "waiting",
      "Restart fix for 0.171.0 passed on Windows, waiting for Test",
      "2026-12-30T01:16:37Z"
-    ],
-    [
-     "working",
-     "Testing that MAYA never restarts while a game is open",
-     "2026-12-30T00:51:28Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
