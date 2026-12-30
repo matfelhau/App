@@ -1090,6 +1090,9 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 .hao{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.haob{display:block;aspect-ratio:460/215;overflow:hidden;border-radius:var(--d-hjorne)}.haob .bi{width:100%;height:100%;aspect-ratio:auto;border-radius:0}.haob .bi.uten{display:grid;place-items:center;background:color-mix(in srgb,var(--t) 78%,#000)}.haor{display:grid;grid-template-columns:22px minmax(80px,150px) minmax(0,1fr) auto;gap:12px;align-items:center;height:32px;font-size:14px}.haor .app{width:22px;height:22px}.hao p{margin:2px 0 8px}.haor b{font-weight:500}
 @media(max-width:600px){.hao{grid-template-columns:minmax(0,1fr)}.haob{max-width:270px}}
 /* Your look */
+/* Lilla til rosa, som ikonet til MAYA: den ytterste kolonnen har fargen, og resten av rammen er svakt lilla. Teksten har minst 4,5 i kontrast også nederst. Knappene på sidene beholder hovedfargen. */
+:is(:root,.yuu,.yum,.yur button)[data-ramme=maya]{--rv:1;--frame:light-dark(#f6f3fe,#17141f);--sel:light-dark(#e4dbfa,#2f2940);--edge:light-dark(#e4dbfa,#2f2940);--rl:light-dark(#5b35e0,#3f22a6),light-dark(#a92fb0,#8a2a8f)}
+.yur button[data-ramme=maya]{background:linear-gradient(var(--rl));color:#fff}
 :is(:root,.yuu,.yum,.yur button)[data-ramme=graa]{--frame:light-dark(#efeff1,#141415);--sel:light-dark(#dedee2,#2b2b2e);--edge:light-dark(#e1e1e5,#37373a)}
 :is(:root,.yuu,.yum,.yur button)[data-ramme=lilla]{--frame:light-dark(#f0ebfd,#1c1828);--sel:light-dark(#e0d5fb,#332d44);--edge:light-dark(#e5ddf6,#3d374f)}
 :is(:root,.yuu,.yum,.yur button)[data-ramme=gronn]{--frame:light-dark(#e6f4ec,#10201a);--sel:light-dark(#cbe8d8,#223a30);--edge:light-dark(#d5e9dd,#2f463c)}
@@ -1192,7 +1195,7 @@ dialog:has(.etg){width:min(780px,94vw)}.etg{display:grid;grid-template-columns:m
 /* Settings: overskriften, linjen under og listen til venstre står fast. Bare innholdet i delen rulles. */
 @media(min-width:761px) and (min-height:521px){.own #main:has(>#view>.ids){display:flex;flex-direction:column;overflow:hidden;scrollbar-gutter:auto}.own #main:has(>#view>.ids)>#head{flex:none}.own #view:has(>.ids){flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:0!important}.own #view>.dmg{flex:none}.own #view>.ids{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}.own .ids>:is(.idv,.idd){min-height:0;overflow-y:auto;}.own .idv{align-content:start}.own .idd{scrollbar-gutter:stable}.own .idd>.set{padding-right:12px}}
 /* En side som bare så vidt må rulles, beholder overskriften øverst (toppen.js). */
-.own #main.stt>#head{position:sticky;top:0;z-index:8;background:var(--card)}
+.own #main.stt>#head:not(.hbi){position:sticky;top:0;z-index:8;background:var(--card)}
 /* Overview: rekorden, uka i boksen, fire tall til, det du pleier, og året i romjula (overtall.js) */
 .kp .otp{font-size:inherit;font-weight:500;color:var(--ink);letter-spacing:0;line-height:inherit}.otu{display:grid;gap:5px;margin-top:6px}.otu>div{display:grid;grid-template-columns:74px 1fr 34px;gap:10px;align-items:center;font-size:12.5px;color:var(--mut)}.otu i{height:4px;border-radius:3px;background:var(--fill);overflow:hidden}.otu u{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--gr) 38%,var(--card))}.otu b{text-align:right;font-weight:400}.otu .na,.otu .na b{color:var(--ink);font-weight:500}.otu .na u{background:var(--gr)}
 #view .kp .dmp:has(.otp,.up9){color:var(--mut)}#view .kp .dmp .up9{color:light-dark(#0f7350,#79d9ab)}.he.otaa>.stor{right:190px}
