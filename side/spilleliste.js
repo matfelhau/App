@@ -62,7 +62,7 @@ let lstMgl=new Set,lstMglT=0,lstMglL='';async function lstSjekkL(l){
 // Limte du inn feil, kan lenken byttes, eller tømmes så MAYA leter selv igjen.
 function lstLimInn(l,i){
   const x=l.s[i],før=x?.[4]||'';if(!x||venterPåFil())return;skjema(`Spotify link to ${esc(x[0])}`,`<label><input class="in" id="lsti" autocomplete="off" spellcheck="false" placeholder="Paste the song link from Spotify" aria-label="Song link from Spotify" ${før?`value="https://open.spotify.com/track/${før}"`:'required'}></label>`,'Save',()=>{
-    const f=$('lsti'),v=f.value.trim(),m=/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})(?:[?#].*)?$/.exec(v);if(v&&!m){f.setCustomValidity('This is not a link to a song on Spotify.');f.reportValidity();return}
+    const f=$('lsti'),v=f.value.trim(),m=/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})(?:[?#].*)?$/.exec(v);if(v&&!m){f.setCustomValidity('This isn’t a link to a song on Spotify.');f.reportValidity();return}
     const sett=id=>{if(id)x[4]=id;else x.length=4;lstMgl.delete(lstNk(x));lstMglL='';desk.fs.writeFile('sanglenke:',JSON.stringify([x[0],x[1],id]),'utf8').catch(()=>{})};$('dlg').close();sett(m?.[1]||'');undone=()=>sett(før);save();draw();say(m?`The link to ${x[0]} is saved.`:`The link to ${x[0]} is removed.`,true)});
   $('lsti').oninput=()=>$('lsti').setCustomValidity('');$('lsti').select();
 }
@@ -94,7 +94,7 @@ function lstLim(l,I,med=[]){
 }
 // Lenken til selve listen gir ikke sangene uten innlogging, så da vises de to trinnene. Innlimingen virker også her.
 let lstVeiL=null;function lstVei(l){
-  if(venterPåFil())return;lstVeiL=l;$('dlg').innerHTML=`<div class="f" id="lstvei"><h2>Songs from Spotify</h2><ol class="lsts"><li><span>Open the playlist in Spotify on this PC and click one of the songs</span></li><li><span>Press Ctrl + A, then Ctrl + C</span></li><li><span>Come back here and press Ctrl + V</span></li></ol><p class="er" role="alert" id="lstve"></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button></div></div>`;if(!$('dlg').open)$('dlg').showModal();
+  if(venterPåFil())return;lstVeiL=l;$('dlg').innerHTML=`<div class="f" id="lstvei"><h2>Songs from Spotify</h2><ol class="lsts"><li><span>Open the playlist in Spotify on this PC and press one of the songs</span></li><li><span>Press Ctrl + A, then Ctrl + C</span></li><li><span>Come back here and press Ctrl + V</span></li></ol><p class="er" role="alert" id="lstve"></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button></div></div>`;if(!$('dlg').open)$('dlg').showModal();
 }
 document.addEventListener('paste',e=>{
   if(!lstKan()||page!=='musikk'||e.defaultPrevented)return;const t=e.clipboardData?.getData('text/plain')||'',I=lstLimt(t),liste=/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?playlist\/|spotify:playlist:)[A-Za-z0-9]{22}/.test(t),D=$('dlg'),vei=D.open&&!!$('lstvei'),vindu=D.open&&!!$('lstq')&&lstVindu;
@@ -106,7 +106,7 @@ document.addEventListener('paste',e=>{
 const lstDen=s=>s.t||'the song';
 // Beskjeden når en sang startes: coveret, og en grønn linje til den spiller. Så står det Playing et øyeblikk.
 const lstBesk=(t,x,l)=>say(t,false,'Undo',{s:x.t||'the song',b:x.a?omsl(x.a,x.al||x.t,'stor'):ic('music'),laster:l,...(l===2?{tid:2100}:{})});
-const LSTORD={trykk:s=>`Spotify opened ${lstDen(s)}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t||'The song'} was not found on Spotify.`,nett:s=>`Couldn’t check ${lstDen(s)} right now. Try again in a moment.`,spill:()=>'Songs can’t be started while a game is in front.'};
+const LSTORD={trykk:s=>`Spotify opened ${lstDen(s)}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t||'The song'} wasn’t found on Spotify.`,nett:s=>`Couldn’t check ${lstDen(s)} right now. Try again in a moment.`,spill:()=>'Songs can’t be started while a game is in front.'};
 // Tar det tid før sangen er i gang, står det hva MAYA venter på til den spiller, så det aldri ser ut som om trykket ikke ble tatt imot.
 let lstVK='',lstVT=0;function lstVenter(s){const k=['finner','aapnet'].includes(s.s)?[s.id,s.i,s.t].join('\n'):'';if(k!==lstVK){lstVK=k;lstVT=Date.now()+4e3}if(!k||Date.now()<lstVT)return;lstVT=Date.now()+4500;say(s.s==='finner'?`Still looking for ${lstDen(s)} on Spotify…`:`Waiting for Spotify to start ${lstDen(s)}…`)}
 async function lstSjekk(){
@@ -152,7 +152,7 @@ function listeside(l){
 // Ligger foreløpig utenfor menyen: lenken til en spilleliste starter den ikke. Prøvd mot ekte Spotify 28.12.2026, og da dukket Spotify opp i stedet. Play spiller derfor alltid sangene én og én.
 function lstKoble(l){
   if(venterPåFil())return;skjema('Keep it playing in games',`<ol class="lsts"><li><span>Copy the songs</span><button type="button" class="bt" id="lstc">${ic('copy')}Copy ${fl(l.s.length,'song')}</button></li><li><span>Open ${l.sp?'the playlist in Spotify, empty it,':'a new, empty playlist in Spotify'} and press Ctrl + V in it</span></li><li><span>In Spotify, choose Share, then Copy link to playlist, and paste it here</span><input class="in" id="lsto" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/playlist/…" aria-label="Link to the playlist" value="${l.sp?'https://open.spotify.com/playlist/'+l.sp:''}"></li></ol>`,'Save',()=>{
-    const v=$('lsto').value.trim(),m=/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)([A-Za-z0-9]{22})(?:\?.*)?$/.exec(v);if(v&&!m){$('lsto').setCustomValidity('This is not a link to a Spotify playlist.');$('lsto').reportValidity();return}
+    const v=$('lsto').value.trim(),m=/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)([A-Za-z0-9]{22})(?:\?.*)?$/.exec(v);if(v&&!m){$('lsto').setCustomValidity('This isn’t a link to a Spotify playlist.');$('lsto').reportValidity();return}
     if(m){l.sp=m[1];l.spn=kopiert||l.spn||lstMerke(l.s)}else{delete l.sp;delete l.spn}$('dlg').close();save();draw();say(m?`Play now starts ${l.n} in Spotify.`:'The link is removed.')});
   let kopiert='',bestilling=0;$('lsto').oninput=()=>$('lsto').setCustomValidity('');
   $('lstc').onclick=async e=>{

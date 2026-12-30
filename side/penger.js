@@ -73,7 +73,7 @@ function pzGraf(L){
 const pzHva=g=>[...g.T].sort((a,b)=>b[1][1]-a[1][1]).map(([t,[c]])=>c===1?t==='abo'?'1 payment':PZT[t][0]:`${c} ${PZT[t][2]}`).join(', ');
 const pzTom=t=>`<p class="m pztom">${t}</p>`;
 function pengeside(){
-  const i=key(Date.now()),P=pzP(),ny=`<button class="bt bk" data-do="pzny">${ic('plus')}Add purchase</button>`;
+  const i=key(Date.now()),P=pzP(),ny=`<button class="bt" data-do="pzny">${ic('plus')}Add purchase</button>`;
   if(!P.kj.length&&!P.ab.length&&!P.f?.length)return['Spending','',ny,`<section>${tomSide('coins','Nothing here yet','Add a subscription once, and MAYA fills it in every month. For a game, pick what you bought. Everything stays on this PC.',`<span class="pzt"><button class="bt" data-do="pzabo">Add subscription</button></span>`)}</section>`];
   const A=pzAlt(),Y=[...new Set([i.slice(0,4),...A.map(x=>x.d.slice(0,4))])].sort();if(!Y.includes(pzAar))pzAar=A[0]?.d.slice(0,4)||i.slice(0,4);
   const L=A.filter(x=>x.d.startsWith(pzAar)),m=i.slice(0,7),M=A.filter(x=>x.d.startsWith(m)),f=mndFlytt(m,-1),F=A.filter(x=>x.d.startsWith(f)&&x.d.slice(8)<=i.slice(8)),dm=pzSum(M)-pzSum(F),G=pzGrupper(L),TG=G.filter(g=>g.t>=1&&g.m>0),kt=add(TG.map(g=>g.m))/Math.max(1,add(TG.map(g=>g.t))),K=pzKommer(),n30=pzFornyes(30),kort=k=>fmt(from(k.slice(0,7)+'-01'),{month:'short'}),dt=Math.abs(dm)<10?pzKr(Math.abs(dm)):pzKr(Math.round(Math.abs(dm)));
