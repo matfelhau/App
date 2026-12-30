@@ -37,6 +37,28 @@ K.push(async()=>{let p=await ny(1,{gacha:[{n:G,ev:[['v1','Lantern Rite',dag(-6)]
   await p.sett({gi:NYTT.gi});await p.clock.fastForward(36e5);await p.clock.runFor(61e3);await p.vent(500);ok('nettet er tilbake',(await p.rad(G)).some(x=>x.n==='Alma and Dana'));
   await p.sett({gi:[{...NYTT.gi[0],x:NYTT.gi[0].x.replaceAll('01/05','01/07')},NYTT.gi[1]]});await p.clock.fastForward(13*36e5);await p.clock.runFor(61e3);await p.vent(500);ok('spillet flytter datoen: bare den nye står',(await p.rad(G)).filter(x=>x.n==='Alma and Dana').map(x=>x.s).join()==='until 7 January',await p.rad(G));await p.sett({gi:[n(13,'2026-12-29T12:00','Something else','2026/12/30 (UTC+8)')]});await p.clock.fastForward(13*36e5);await p.clock.runFor(61e3);await p.vent(500);ok('nyheten er rullet ut av listen: datoen står',(await p.rad(G)).some(x=>x.n==='Alma and Dana'));await p.close();
   p=await ny(3,{},{nytt:{zz:[...NYTT.zz,n(39,'2026-12-28T12:00','Version 3.5 "Times" Pre-Download & Update Notice','[Version Update Time]','2027/01/13 06:00 (UTC+8) : five hours')]}});const R=await p.rad(Z);ok('neste versjon får navnet sitt',R.some(x=>x.n==='Version 3.5'&&x.s==='from 12 January')&&!R.some(x=>x.n==='Next version'),R);await p.close()});
+// #333. Ny start i samme nyhet. To like navn må aldri føre til at varselet gjettes.
+K.push(async()=>{
+  const nytt=(D,u=21)=>({sr:[n(u,'2026-12-23T07:00','Version 4.8 Update Details',...D.flatMap(d=>['■ Dice Night','Event Period: '+d+' 12:00 (server time) – 2027/01/26 13:59 (UTC+8)']))]});
+  for(const [hva,fra,til,u,valg] of [
+    ['start',['2027/01/13'],['2027/01/14'],21,'a'],
+    ['slutt',['2026/12/23'],['2026/12/24'],21,'b'],
+    ['to nye',['2027/01/13'],['2027/01/14','2027/01/15'],21,''],
+    ['to gamle',['2027/01/13','2027/01/15'],['2027/01/14'],21,''],
+    ['annen nyhet',['2027/01/13'],['2027/01/14'],22,'']
+  ]){
+    const p=await ny(2,{},{nytt:nytt(fra)});await p.kl('[data-do=evlsi]');
+    const før=(await p.data()).evdato;await p.sett(nytt(til,u));await p.clock.fastForward(13*36e5);await p.clock.runFor(61e3);
+    const {l,f}=(await p.data()).evdato,etter=l.filter(x=>x.u===String(u)&&til.includes(x.a.slice(0,10).replaceAll('-','/')));
+    const rett=valg?f[etter[0]?.i]===valg&&Object.keys(f).length===1:etter.every(x=>!f[x.i]);
+    ok('#333 '+hva,før.l.length===fra.length&&Object.keys(før.f).length===1&&etter.length===til.length&&rett,{l,f});await p.close()
+  }
+});
+// #334. Også en søndag med 23 eller 25 timer slutter 23.59 lokalt.
+K.push(async()=>{for(const [dato,tid,dag] of [['2027-03-28','2027-03-27T14:00:00+01:00','28 March'],['2027-10-31','2027-10-31T23:15:00+01:00','31 October']]){
+  const p=await ny(1,{gacha:[{n:G,ev:[['v1','Lantern Rite',dato]]}]},{nu:Date.parse(tid),nytt:{}});
+  const t=await p.del();ok('#334 '+dato,t.includes('until '+dag)&&t.includes(dato.includes('-03-')?'Ends tomorrow':'Ends in less than an hour'),t);await p.close()
+}});
 // Mens du spiller, ingen spill, skadde data og kopien
 K.push(async()=>{let p=await ny(1,{},{nytt:null});await p.evaluate(()=>{window.__K.length=0;window.__send({k:'t',n:'Valheim',p:'C:\\G\\Valheim.exe',d:'',t:'',i:0})});await p.vent();for(let k=0;k<3;k++){await p.clock.fastForward(36e5);await p.evaluate(()=>window.__send({k:'t',n:'Valheim',p:'C:\\G\\Valheim.exe',d:'',t:'',i:0}));await p.clock.runFor(61e3)}ok('ingenting hentes mens et spill er foran',(await p.kall()).length<=1,await p.kall());await p.close();
   p=await ny(0);ok('uten spill',/No gacha games yet/.test(await p.v())&&!(await p.kall()).length);await p.bilde('4-tom');await p.close();
@@ -47,6 +69,14 @@ if(BM&&fs.existsSync(BM+'/ut-gi.json'))K.push(async()=>{const p=await ny(4,{__nt
 // Streken for i dag: hel mellom navn og boks, ingen stubb under siste rad, og rammen rundt valgt boks er hel. Uten bilde står navnet inntil ikonet.
 K.push(async()=>{const p=await ny(4,{__nte:1});const f=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect(),Q=[...document.querySelectorAll('.evlr')],h=Q[0].querySelector('h3'),n=h.firstElementChild,b=Q[0].querySelector('.evlb'),z=e=>+getComputedStyle(e).zIndex;return{under:Math.round(r(document.querySelector('.evln')).bottom-r(Q.at(-1)).bottom),navn:Math.round(r(h).height-r(n).height),over:z(b)>=z(h),luft:Math.round(r(document.querySelector('.evld h2')).left-r(document.querySelector('.evlp .bi')).right)}});
   ok('ingen løse biter av streken',f.under<=0&&f.navn===0&&f.over,f);ok('navnet står ved ikonet når bildet mangler',f.luft>0&&f.luft<40,f);await p.close()});
+// Datoene øverst er hele eller borte, og en linje uten noe i vinduet sier hva som kommer
+K.push(async()=>{for(const w of[1300,420]){const p=await ny(3,{},{w}),kutt=()=>p.evaluate(()=>{const e=document.getElementById('evlt'),R=e.getBoundingClientRect();return[...e.querySelectorAll('.evlu')].filter(u=>{if(!u.textContent||getComputedStyle(u).color==='rgba(0, 0, 0, 0)')return false;const r=document.createRange();r.selectNodeContents(u);const q=r.getBoundingClientRect();return q.right>R.left&&q.left<R.right&&(q.left<R.left-1||q.right>R.right+1)}).map(u=>u.textContent)}),H=()=>p.$$eval('.evlh button:not([hidden])',E=>E.map(e=>e.innerText.replace(/\s+/g,' ').trim()));
+  for(const s of[0,-30,-47,-80,40]){await p.evaluate(s=>{const e=document.getElementById('evlt');e.scrollLeft+=s},s);await p.vent();const k=await kutt();ok('ingen dato er kuttet ved '+w+' '+s,!k.length,k)}
+  await p.evaluate(()=>document.querySelector('[data-do=evlidag]').click());await p.vent();const h=await H();
+  if(w===1300)ok('i et bredt vindu trengs ingen hjelp',!h.length,h);else{ok('tomme linjer sier hva som kommer',h.some(x=>/^Dice Night 13 January to 31 January$/.test(x))&&h.some(x=>/^Pure Fiction 11 January/.test(x)),h);await p.bilde('6-kommer');
+   const før=await p.evaluate(()=>document.getElementById('evlt').scrollLeft);await p.locator('.evlh button:not([hidden])',{hasText:'Dice Night'}).focus();await p.keyboard.press('Enter');for(let i=0,s=-1;i<30;i++){await p.vent(300);const n=await p.evaluate(()=>document.getElementById('evlt').scrollLeft);if(n>før&&n===s)break;s=n}/* til rullingen står stille */const f=await p.evaluate(()=>{const e=document.getElementById('evlt'),b=document.activeElement,r=b.getBoundingClientRect(),R=e.getBoundingClientRect();return{rull:e.scrollLeft,navn:b.textContent,inne:r.left>=R.left&&r.left<R.right-60}});
+   ok('Enter går dit, og hendelsen er valgt',f.rull>før&&/^Dice Night/.test(f.navn)&&f.inne&&/Dice Night/.test(await p.del()),f);ok('og hjelpen på den linjen er borte',!(await H()).some(x=>/^Dice/.test(x)),await H())}
+  await p.close()}});
 // Bredder og mørkt
 K.push(async()=>{for(const w of[1400,1000,760,420]){const p=await ny(4,{__nte:1},{w});const f=await p.evaluate(()=>{const v=document.querySelector('#main');return[v.scrollWidth-v.clientWidth,[...document.querySelectorAll('.evld *,#head *')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible'&&!e.closest('.bi')).map(e=>e.className)]});ok('ingenting utenfor ved '+w,f[0]<=0&&!f[1].length,f);if(w===420)await p.bilde('2-smal');if(w===1400){await p.emulateMedia({colorScheme:'dark'});await p.evaluate(()=>{document.documentElement.dataset.theme='dark'});await p.bilde('3-mork')}await p.close()}});
 `;

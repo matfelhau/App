@@ -15,12 +15,16 @@ module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket
       await kjor({gjor:'kamper',ff:opptak.exe,fil:x.f,l:x.l,V:A.V,fra:A.nr},stopp,m=>{if(m.V)A.V=m.V;if(m.nr!==undefined){A.nr=m.nr+1;if(m.K)A.k.push(m.K)}if(m.pst!==undefined)pst(m.pst);if(m.V||m.nr!==undefined)skriv(fil(x.id,1),A)});
       // Slettes opptaket eller tallene mens det leses, blir ingenting liggende.
       if(!opptak.liste().some(y=>y.id===x.id)||slettet(x.id))return void fs.rmSync(fil(x.id,1),{force:true});
-      const o={v:VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,k:A.k};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`fights in ${x.id}: ${KM_antall(o)}`)}};
+      const gml=alle().get(x.id)?.rett,o={v:VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,k:A.k,...(gml?{rett:gml}:{})};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`fights in ${x.id}: ${KM_antall(o)}`)}};
   const KM_antall=o=>o.k.reduce((a,k)=>a+KM.kamper(KM.utvid(k)).length,0);
   // Hver kamp for seg, eldste først, med når den var. Er den med i to opptak, telles den én gang.
   const NV=SR?KM.navneverk(SR):null;
-  const kamper=()=>KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k),NV?.angrep).map(({t,til,...x},i,A)=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:(k.lag||[]).map(n=>({n,id:NV?.karakter(n)||null})),...(k.sted||{}),res:(k.res||[]).filter(r=>r.t>=t&&r.t<(A[i+1]?.t??1/0)).at(-1)||null,...x})))));
-  return{jobb,VERSJON,kamper,ferdig:x=>!SPILL.test(x.n)||(alle().get(x.id)?.v||0)>=VERSJON,ugjort:id=>ugjort().some(x=>x.id===id),
+  // Det Mathias har rettet: skaden i ett angrep, eller poengene etter kampen. Lesingen selv blir stående.
+  const finnRett=(o,felt,t)=>(Array.isArray(o.rett)?o.rett:[]).filter(r=>r?.felt===felt&&Number.isInteger(r.v)&&Math.abs(r.t-t)<.05).at(-1),rettPoeng=(o,r)=>{const q=finnRett(o,'poeng',r.t);if(!q)return r;const{noder,...x}=r;return{...x,poeng:q.v,rettet:1}};
+  const rettet=(o,x)=>{if(!o.rett?.length)return x;const angrep=x.angrep.map(a=>{const q=finnRett(o,'skade',a.t);return q?{...a,v:q.v,rettet:1}:a});return{...x,angrep,skade:angrep.reduce((s,a)=>s+a.v,0)}};
+  const rett=(id,felt,t,v)=>{const o=alle().get(id);if(!o||!['skade','poeng'].includes(felt)||!tall(t))throw Error('ENOENT: no such reading');if(!Number.isInteger(v)||v<0||v>1e10)throw Error('EINVAL: number');o.rett=[...(o.rett||[]).filter(r=>!(r.felt===felt&&Math.abs(r.t-t)<.05)),{felt,t,v}];skriv(fil(id),o)};
+  const kamper=()=>KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k),NV?.angrep).map(x=>rettet(o,x)).map(({t,til,...x},i,A)=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:(k.lag||[]).map(n=>({n,id:NV?.karakter(n)||null})),...(k.sted||{}),res:(k.res||[]).filter(r=>r.t>=t&&r.t<(A[i+1]?.t??1/0)).map(r=>rettPoeng(o,r)).at(-1)||null,...x})))));
+  return{jobb,VERSJON,kamper,rett,ferdig:x=>!SPILL.test(x.n)||(alle().get(x.id)?.v||0)>=VERSJON,ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries(alle()),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går kampene også.
@@ -29,5 +33,5 @@ module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket
       alle();const V=opptak.liste();for(const id of[...skadet]){const x=V.find(x=>x.id===id);if(helt||x&&med(x)){fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)}}
       for(const[id,o]of[...alle()])if(med(o)){fs.rmSync(fil(id),{force:true});alle().delete(id)}let N;try{N=fs.readdirSync(MAPPE)}catch{N=[]}for(const n of N)if(n.endsWith('.del.json')){const x=opptak.liste().find(x=>x.id===n.slice(0,-9));if(!x||med(x))fs.rmSync(path.join(MAPPE,n),{force:true})}},
     // Fra en sikkerhetskopi, eller når du angrer. Det som er her, står.
-    hent:K=>{for(const[id,o]of Object.entries(erO(K)?K:{}))if(/^[0-9a-z]{6,24}$/.test(id)&&SPILL.test(o?.n)&&gyldig(o)&&!alle().has(id)){const x={v:o.v,n:o.n,type:o.type==='klipp'?'klipp':'okt',s:o.s,l:o.l,k:vask(o).k};skadet.delete(id);skriv(fil(id),x);alle().set(id,x)}}};
+    hent:K=>{for(const[id,o]of Object.entries(erO(K)?K:{}))if(/^[0-9a-z]{6,24}$/.test(id)&&SPILL.test(o?.n)&&gyldig(o)&&!alle().has(id)){const x={v:o.v,n:o.n,type:o.type==='klipp'?'klipp':'okt',s:o.s,l:o.l,k:vask(o).k,...(Array.isArray(o.rett)?{rett:o.rett.filter(r=>erO(r)&&['skade','poeng'].includes(r.felt)&&tall(r.t)&&Number.isInteger(r.v)&&r.v>=0).map(({felt,t,v})=>({felt,t,v}))}:{})};skadet.delete(id);skriv(fil(id),x);alle().set(id,x)}}};
 };

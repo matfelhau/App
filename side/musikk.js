@@ -1,12 +1,12 @@
 /* Musikken som spilles nå. Settes inn foran start.js av build.py. */
-// Den hentes bare mens et felt med data-musikk står på siden, MAYA er synlig og ingen spill er foran. Ingenting lagres.
+// Den hentes bare mens et felt med data-musikk står på siden, MAYA er synlig, også mens du spiller. Ingenting lagres.
 // Feltet er hele bunnlinjen (tegnStatus i ramme.js). Spiller ingenting, står den siste sangen der. MUS er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re: 'None'|'List'|'Track', bilde: Image eller null}, eller null når ingenting spilles.
 let MUS=null,musGang=false,musN='',musVil={},musByttT=0,musSett=false;try{musSett=localStorage.getItem('altmulig-mussett')==='1'}catch{}
 const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstHer()&&lstKo())soft();omsStraks()};
 const musTid=()=>MUS?Math.min(MUS.d||1/0,MUS.p+(MUS.s==='spiller'?(Date.now()-MUS.at)/1e3:0)):0,musKlokke=s=>`${Math.floor(s/60)}:${p2(Math.floor(s%60))}`;
 const musNk=m=>[m.t,m.a,m.s,m.nr,m.k.join(),m.sh,m.re,m.n!=='',m.v===null].join('\n');
 async function musHent(){
-  if(musGang||!own||!document.querySelector('[data-musikk]')||document.hidden||playing())return;musGang=true;let straks=false;
+  if(musGang||!own||!document.querySelector('[data-musikk]')||document.hidden)return;musGang=true;let straks=false;
   // Kjernen svarer når noe er nytt (n er nummeret på svaret), så da spør vi igjen med en gang. En eldre kjerne har ikke nummer, og spørres hvert andre sekund.
   try{const o=JSON.parse(await desk.fs.readFile('musikk:'+musN,'utf8'));musN=Number.isSafeInteger(o.n)?o.n:'';straks=musN!=='';if(o.s==='venter')return;const før=MUS&&musNk(MUS);
     if(!['spiller','pause'].includes(o.s)||!o.t){if(MUS){MUS=null;musVed()}return}
@@ -34,14 +34,14 @@ function musSiste(){
 }
 const musNaar=x=>`Last played ${x.b?x.b===1?'yesterday':jDag(key(x.naar)):klok(x.naar)}`;
 function musStille(maalere,sier){
-  const x=musSiste(),spill=playing(),hint=musHint(),h=`<div class="mzh mzst">${sier}${maalere}</div>`;
+  const x=musSiste(),hint=musHint(),h=`<div class="mzh mzst">${sier}${maalere}</div>`;
   if(!loaded)return'<div class="mzz"></div><div class="mzm"></div>'+h;
   if(!x)return`<div class="mzz" role="group" aria-label="Music"><span class="mzb mztom">${ic('music')}</span><div class="mzt"><a class="mzap" href="#musikk">Open Music</a></div></div><div class="mzm">${hint}</div>${h}`;
-  const egen=x.ap==='Spotify',hva=spill?'Songs can’t start while a game is open':egen?`Play ${x.t}`:`Open ${x.ap}`;
-  return`<div class="mzz" role="group" aria-label="Last played"><span class="mzb">${x.a?omsl(x.a,x.al||x.t):ico(x.ap)}</span><div class="mzt"><b class="el" title="${esc(x.t)}">${esc(x.t)}</b>${x.a?`<a class="el mza" href="${artAdr(x.a)}" title="Open ${esc(x.a)}">${esc(x.a)}</a>`:''}</div></div><div class="mzm" role="group" aria-label="${esc(x.ap)}"><div class="mzn"><button class="mzk stor" data-do="${egen?'mussiste':'aapne'}" data-id="${egen?'':esc(x.ap)}" aria-label="${esc(hva)}" title="${esc(hva)}" ${spill?'disabled':''}>${ic('play')}</button></div>${spill?'':`<span class="mzsi">${musNaar(x)}</span>`}</div>${h}`;
+  const egen=x.ap==='Spotify',hva=egen?`Play ${x.t}`:`Open ${x.ap}`;
+  return`<div class="mzz" role="group" aria-label="Last played"><span class="mzb">${x.a?omsl(x.a,x.al||x.t):ico(x.ap)}</span><div class="mzt"><b class="el" title="${esc(x.t)}">${esc(x.t)}</b>${x.a?`<a class="el mza" href="${artAdr(x.a)}" title="Open ${esc(x.a)}">${esc(x.a)}</a>`:''}</div></div><div class="mzm" role="group" aria-label="${esc(x.ap)}"><div class="mzn"><button class="mzk stor" data-do="${egen?'mussiste':'aapne'}" data-id="${egen?'':esc(x.ap)}" aria-label="${esc(hva)}" title="${esc(hva)}">${ic('play')}</button></div><span class="mzsi">${musNaar(x)}</span></div>${h}`;
 }
 function musFelt(e,maalere='',sier=''){
-  const paa=!!own&&!demo&&store.musikk!==false;const spor=paa&&(!!MUS||musApen()||musIdag()),M=paa&&!playing()?MUS:null;e.toggleAttribute('data-musikk',spor);musKlokker(spor,!!M);const staar=paa&&store.linje!==false;e.classList.toggle('medmus',!!M||staar);if(!M)return staar?musStille(maalere,sier):'';
+  const paa=!!own&&!demo&&store.musikk!==false;const spor=paa&&(!!MUS||musApen()||musIdag()),M=paa?MUS:null;e.toggleAttribute('data-musikk',spor);musKlokker(spor,!!M);const staar=paa&&store.linje!==false;e.classList.toggle('medmus',!!M||staar);if(!M)return staar?musStille(maalere,sier):'';
   const b=(i,k,t,kan,c='',paa)=>`<button class="mzk ${c}" data-do="${k}" aria-label="${t}" title="${t}" ${paa===undefined?'':`aria-pressed="${paa}"`} ${kan?'':'disabled'}>${ic(i)}</button>`,sp=M.s==='spiller';
   // Tre deler: sangen til venstre, knappene over tiden i midten, og teksten, lyden og PC-en til høyre.
   return`<div class="mzz" role="group" aria-label="Playing now"><span class="mzb" data-nk="mzb${M.nr}">${M.bilde?.naturalWidth?'':ico('Spotify')}</span><div class="mzt"><b class="el" title="${esc(M.t)}">${esc(M.t)}</b>${M.a?`<button class="el mza" data-do="musartist" title="Open ${esc(M.a)}">${esc(M.a)}</button>`:''}</div>${M.bilde?.naturalWidth?`<button class="mzo" data-do="musapne" aria-label="Open Spotify" title="Open Spotify">${ico('Spotify')}</button>`:''}${M.a?`<button class="mzk lstn" data-do="lstnaa" aria-label="Add to playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button>`:''}</div><div class="mzm" role="group" aria-label="Spotify"><div class="mzn">${M.k[4]?b('shuffle','mustilf','Shuffle',true,'valg',M.sh):''}${b('skip-back','musforrige','Previous song',M.k[0])}${b(sp?'pause':'play','muspause',sp?'Pause':'Play',M.k[1],'stor')}${b('skip-forward','musneste','Next song',M.k[2])}${M.k[5]?b(M.re==='Track'?'repeat-1':'repeat','musgjenta',{None:'Repeat',List:'Repeat: all',Track:'Repeat: this song'}[M.re],true,'valg',M.re!=='None'):''}</div>${M.d>0?`<div class="mzl"><span></span><u ${M.k[3]?`class="spol" id="musspol" role="slider" tabindex="0" aria-label="Where you are in the song" aria-valuemin="0" aria-valuemax="${Math.round(M.d)}"`:''}><i></i>${M.k[3]?'<s aria-hidden="true"></s>':''}</u><span></span></div>`:''}</div><div class="mzh"><button class="mzy" id="lyrk" data-do="lyr" aria-pressed="${lyrApen}" aria-label="Lyrics" title="Lyrics">${ic('mic-vocal')}<span>Lyrics</span></button>${musVolum(M)}${sier}${maalere}</div>`;
@@ -77,4 +77,4 @@ document.addEventListener('wheel',e=>{if(!MUS||MUS.v===null||!e.deltaY||e.ctrlKe
 // Klokkene går bare mens det er noe å spørre om, og bare mens sangen vises.
 let musT1=0,musT2=0;
 const musKlokker=(spor,vis)=>{if(spor&&!musT1)musT1=setInterval(musHent,2e3);else if(!spor&&musT1)musT1=clearInterval(musT1)||0;if(vis&&!musT2)musT2=setInterval(musFyll,1e3);else if(!vis&&musT2)musT2=clearInterval(musT2)||0};
-const musHint=()=>!musSett&&own&&!demo&&store.musikk!==false&&musApen()&&!MUS&&!playing()?`<button data-do="mushjelp">${ic('music')}<span>No music from Spotify</span></button>`:'';
+const musHint=()=>!musSett&&own&&!demo&&store.musikk!==false&&musApen()&&!MUS?`<button data-do="mushjelp">${ic('music')}<span>No music from Spotify</span></button>`:'';

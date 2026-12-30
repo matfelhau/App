@@ -3,7 +3,7 @@ let STIER=[],VINDU=new Set,bvalg='inst',bsort='sist',alleBib=false,sfane='';try{
 const START=new Map; // spillet du trykket Play på, og når
 const bibHusk=(k,v)=>{if(k==='bsort')bsort=has(BIBSORT,v)?v:'sist';else bvalg=v;try{localStorage.setItem('altmulig-bibvalg',bvalg+' '+bsort)}catch{}};
 const synlige=()=>{const S=new Set((store.skjulte||[]).map(likt));return bibliotek().filter(x=>!navnene(x).some(n=>S.has(n)))};
-const spillFane=()=>['bib','ko','tid','bilder','klipp'].includes(sfane)?sfane:BIB.length?'bib':'tid';
+const spillFane=()=>['bib','ko','tid'].includes(sfane)?sfane:BIB.length?'bib':'tid';
 const spillFaner=()=>sideFaner('Games','sfane',spillFane(),UNDER.spill.L());
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
 // Spill med juksevern lar ikke Windows si hvor programfilen ligger. Da brukes navnet på prosessen, og mappen HoYoPlay oppgir.
@@ -52,11 +52,11 @@ const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
 const HJEM={Steam:/^steam$/i,Epic:/^epic games launcher$/i,Xbox:/^xbox$/i};
 function spillKnapp(x,stor=false){
-  const b=(k,t,o='')=>`<button class="bt spb ${stor?'ba':''}" data-do="${k}" data-id="${esc(x.id)}" ${o}>${t}</button>`,ro=t=>`<span class="m nst">${t}</span>`,H=x.v?.b==='HoYoPlay';
+  const b=(k,t,o='')=>`<button class="bt spb ${stor?'ba':''}" data-do="${k}" data-id="${esc(x.id)}" ${o}>${t}</button>`,ro=t=>`<span class="m nst">${t}</span>`,H=launcherFor(x);
   if(steamId(x)&&(!x.v?.d||info?.disks?.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))))return b('installer',ic('download')+'Install',`aria-label="Install ${esc(visX(x))} from Steam"`);if(x.s!=='ok')return ro(x.s==='venter'?'Not ready':x.s==='borte'&&info?.disks?.length&&!info.disks.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))?'Drive not connected':'Not installed');
   const t=START.get(x.id),s=t?(Date.now()-t)/1e3:1e9;if(kjorer(x)){if(START.delete(x.id))stFerdig.set(x.id,Date.now());return ro('Running')}
-  if(H){if(s<5)return b('spillstart','Opening','disabled');return b('spillstart',stor?'Open HoYoPlay':ic('play')+'Play',`aria-label="Open HoYoPlay for ${esc(visX(x))}" title="Opens HoYoPlay, where you start the game"`)}
   if(x.v&&!x.v.b&&!x.v.u&&!startKommando(x.v))return''; // lagt til for hånd eller funnet på navnet, uten noe å starte
+  if(H){if(s<5)return b('spillstart','Opening','disabled');return b('spillstart',stor?H==='HoYoPlay'?'Open HoYoPlay':'Open launcher':ic('play')+'Play',`aria-label="Open ${H} for ${esc(visX(x))}" title="Opens ${H}, where you start the game"`)}
   if(s<(child?30:10))return b('spillstart','Starting','disabled');
   if(child&&s<120&&has(HJEM,x.v.b)&&start.some(a=>HJEM[x.v.b].test(a.n)))return b('butikk',`Check ${x.v.b}`,`title="Still starting. ${x.v.b} may be updating the game, or Windows may be asking for permission."`);
   return b('spillstart',ic('play')+'Play',`aria-label="Play ${esc(visX(x))}"`);
@@ -65,7 +65,7 @@ function spillKnapp(x,stor=false){
 const kortStand=x=>{const h=spillKnapp(x);return h.startsWith('<button')?'':h.replace(/<[^>]+>/g,'')};
 function kortKnapp(x){
   const h=spillKnapp(x);if(!h.startsWith('<button'))return'';const t=h.replace(/<[^>]+>/g,''),k=/data-do="(\w+)"/.exec(h)[1],av=/^<button[^>]* disabled/.test(h),hva=k==='butikk'?t:av?`${t} ${visX(x)}`:/aria-label="([^"]*)"/.exec(h)?.[1]||esc(t);
-  return`<button class="bt spb rund" data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${x.v?.b==='HoYoPlay'&&!av?'Opens HoYoPlay':k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
+  return`<button class="bt spb rund" data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${launcherFor(x)&&!av?`Opens ${launcherFor(x)}`:k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTid=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):x.min>0?'Under 1 min':'No time yet',spillTimer=x=>[spillTid(x),x.v?.b].filter(Boolean).join(', ');
@@ -77,10 +77,10 @@ const utenNavn=(o,x)=>{const N=navnene(x);return Object.fromEntries(Object.entri
 const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')?medNavn(id.slice(2)):undefined);
 function startSpill(x,e=x.v){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${visX(x)} would start now.`);
-  if(START.has(x.id)&&Date.now()-START.get(x.id)<(e.b==='HoYoPlay'?5e3:child?3e4:1e4))return;
+  if(START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,e)?5e3:child?3e4:1e4))return;
   if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);launch({n:x.n,u:e.u});return draw()}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`);
-  startetHer(x);START.set(x.id,Date.now());setTimeout(soft,e.b==='HoYoPlay'?5100:child?30100:10100);
-  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);soft()});draw();
+  startetHer(x);START.set(x.id,Date.now());setTimeout(soft,launcherFor(x,e)?5100:child?30100:10100);
+  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);soft()});if(!e.u&&erNte(x.n)&&!drnGaar())say('Press Start in the NTE launcher.');draw();
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
@@ -115,7 +115,7 @@ function menyValg(x,rad=[]){
     ...(x.min>=1?[['trending-up','See its stats',()=>{location.hash=sideAdr(sideFor(x))},{g:'aapne',k:'Its page'}]]:[]),...(målt?[['layers','Open its card',()=>VDO.tilkort(x.m),{g:'aapne',k:'Its card'}]]:[]),...(målt&&store.sess.some(s=>s.n===x.m)?[['history','See its sessions',()=>BDO.spillokt(x.id),{g:'aapne',k:'Its sessions'}]]:[]),
     ...((x.k.length||x.m)&&!rad.length?[festPlass(x)>=0?['pin','Unpin',()=>losne(x)]:['pin','Pin it first in Library',()=>{fest(x);say(`${visX(x)} is pinned in Library.`)}]]:[]),
     ...(x.k.length||x.m?[['layers','Shelf',()=>{hyMeny(x,smSist.left,smSist.top)},{g:'plan',h:hyFor(x).map(h=>h.n).join(', ')}]]:[]),iKo(x)>=0?['list','Remove from your queue',()=>utAvKo(x),{g:'plan'}]:['list','Add to your queue',()=>leggIKo(x.n),{g:'plan'}],iAlltid(x)>=0?['infinity','Take out of Always playing',()=>alltidUt(x),{g:'plan'}]:['infinity','Always playing',()=>alltidInn(x),{g:'plan'}],['trophy','Mark as finished',()=>ferdigSkjema(x.n)],
-    ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x),{g:'aapne',k:'Game folder'}]]:[]),['image','Picture and colour',()=>bvVindu(x.id)],...(x.s==='ok'?[['plus','Create shortcut',()=>lsMeny(x),{g:'aapne'}]]:[]),...(vsAv(x.m||x.n)?[['bell','Turn its messages back on',()=>vsSlaaPaa(x.m||x.n)]]:[]),...(egneHar(x)&&x.min<1?[['trash-2','Remove from Library',()=>egneBort(x)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(navnEkte(x.m||x.n))]];
+    ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x),{g:'aapne',k:'Game folder'}]]:[]),['image','Picture and colour',()=>bvVindu(x.id)],...(x.s==='ok'?[['plus','Create shortcut',()=>lsMeny(x),{g:'aapne'}]]:[]),...(vsAv(x.m||x.n)?[['bell','Turn its notifications back on',()=>vsSlaaPaa(x.m||x.n)]]:[]),...(egneHar(x)&&x.min<1?[['trash-2','Remove from Library',()=>egneBort(x)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(navnEkte(x.m||x.n))]];
 }
 const progValg=n=>[...(pcProg()===n?[]:[['timer','See its page',()=>PPDO.progapne(n)]]),...(catOf(n)==='Spill'?[]:[['pencil','Name and icon',()=>pcNavn(n)]]),['layers','Change its type',typene],...nsValg(n),['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};undone=()=>store.apps[n]=a;save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 // Escape gir fokus tilbake til knappen som åpnet menyen.
@@ -146,7 +146,7 @@ addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const u=document.activeElement?.closest?.('.smu')||m,K=[...u.querySelectorAll(':scope>button')],i=K.indexOf(document.activeElement),rad=m.querySelector(':scope>[aria-expanded=true]');if(e.key==='ArrowRight'&&u===m&&K[i]?.getAttribute('aria-haspopup')){e.preventDefault();K[i].click()}else if(u!==m&&(e.key==='ArrowLeft'||e.key==='Escape')){e.preventDefault();e.stopImmediatePropagation();smLukkUnder(m);rad?.focus()}else if(e.key==='Escape'||e.key==='Tab'){m.remove();if(e.key==='Escape'&&m.fra?.isConnected)m.fra.focus({preventScroll:true})}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
 const BDO={
-  sfane:k=>{sfane=k;koInne=false;stedAapen='';if(koVis!==uvFast){koVis=uvFast;kalNullstill()}try{localStorage.setItem('altmulig-spillfane',k)}catch{}if(page==='spill'&&!sideNavn)draw();else location.hash='spill'},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
+  sfane:k=>{if(!clFane(k))return;sfane=k;koInne=false;stedAapen='';if(koVis!==uvFast){koVis=uvFast;kalNullstill()}try{localStorage.setItem('altmulig-spillfane',k)}catch{}if(page==='spill'&&!sideNavn)draw();else location.hash='spill'},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id);if(!x||!utenEget(x))return;store.bildeform=utenNavn(store.bildeform,x);save();draw()},

@@ -34,5 +34,5 @@ module.exports=d=>{
     // Et opptak skal slettes. Leses det nå, stoppes det først, for Windows sletter ikke en fil som er åpen. Svaret slipper det fri igjen, om slettingen ikke gikk.
     slipp:async I=>{for(const i of I)holdt.add(i);const mitt=()=>nå&&I.includes(nå.for);if(mitt())stopp('it is being deleted');for(let i=0;mitt()&&i<250;i++)await new Promise(r=>setTimeout(r,20));return()=>{for(const i of I)holdt.delete(i);setTimeout(runde,1e3)}},
     // Er jobben gitt opp etter tre forsøk?
-    gittOpp:id=>D.feil[id]?.n>=3,gjor:()=>nå,slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA is closing')}};
+    gittOpp:id=>D.feil[id]?.n>=3,gjor:()=>nå,ledig:async()=>!(d.spiller()||d.opptatt()||await apent()),prøvIgjen:id=>{let n=0;for(const k in D.feil)if(k.split('|')[1]===id){delete D.feil[k];n++}if(n){lagre();tidligst=0;runde()}return true},slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA is closing')}};
 };

@@ -1,11 +1,22 @@
-/* Clips: oversikten over alle opptak, dag for dag. Settes inn foran start.js av build.py. Data, status og Settings ligger i klipp.js, og siden for ett klipp i klippvis.js. */
+/* Clips under PC: alle klipp, skjermbilder og hele økter fra alle spill, dag for dag. Settes inn foran start.js av build.py. Data, status og Settings ligger i klipp.js, og siden for ett klipp i klippvis.js. */
 // Stjernen er x.hold i listen til hovedprogrammet. På en økt betyr den at MAYA aldri sletter den, på et klipp er den bare en favoritt. Klipp slettes aldri av MAYA uansett (rydd1 i opptak.js).
-const OQFAA=13,OQBIT=40,OQIKON=6;let oqValgt=new Set,oqAnker='',oqShift=false,oqPek=null,oqPekT=0,oqSe=null;const OQE=new Map;
+const OQBIT=40,OQIKON=6;let oqValgt=new Set,oqAnker='',oqShift=false,oqPek=null,oqPekT=0,oqSe=null;const OQE=new Map;
+// Adressen er #clips, og #clips/screenshots og så videre når bare én type vises. oqType er '', 'klipp', 'bilde', 'okt' eller 'beholdt' (det du har satt stjerne på).
+const CLADR={klipp:'clips',bilde:'screenshots',okt:'sessions',beholdt:'starred'},clTypeHer=()=>{const h=location.hash.split('/')[1];return Object.keys(CLADR).find(k=>CLADR[k]===h)||''},clBilder=()=>page==='clips'&&clTypeHer()==='bilde';
+// Åpner siden med en type, og med ett spill eller et søk når det er bedt om.
+const clGaa=(k='',spill=oqSpill,sok='')=>{oqSpill=spill;oqSok=sok;oqMer=0;const h='clips'+(k?'/'+CLADR[k]:'');if(location.hash==='#'+h)draw();else location.hash=h};
+// Screenshots og Clips var undersider av Games. Alt som fortsatt peker dit, kommer hit.
+const clFane=k=>k==='bilder'||k==='klipp'?(clGaa(k==='bilder'?'bilde':'',''),false):true;
+// Navnet på spillet, likt for opptak og skjermbilder.
+const clN=new Map,clNavn=n=>{if(!clN.has(n))clN.set(n,medNavn(n).n);return clN.get(n)};
+// Alt på siden, det nyeste først. Et skjermbilde har de samme feltene som et opptak, og bildet selv i q.
+const clAlt=()=>{clN.clear();return[...(OQL||[]).filter(oqSkjult()),...sbListe().L.map(q=>({type:'bilde',id:q.id,n:q.n,s:q.t,navn:q.navn,hold:q.f,l:0,b:0,q}))].sort((a,b)=>b.s-a.s)};
 const oqFinn=id=>OQL?.find(x=>x.id===id),oqValgte=()=>(OQL||[]).filter(x=>oqValgt.has(x.id)),oqAlleHold=L=>L.length>0&&L.every(x=>x.hold),oqNavn=x=>x.navn||x.n;
 // Et spill som er åpent, også når det ikke er foran.
 const oqISpill=()=>!!playing()||!!OQ?.tar||synlige().some(spillApent);
 const oqStjerne=x=>x.type==='okt'?x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it':x.hold?'Remove the star':'Add a star';
-const oqRute=x=>{const okt=x.type==='okt',v=oqValgt.has(x.id);return`<div class="oqt${okt?' to':''}${v?' valgt':''}" data-oqt="${x.id}"><div class="oqtb"><button class="oqb" data-do="oqvis" data-id="${x.id}" data-oq="${x.id}" aria-label="Watch ${esc(oqNavn(x))}, ${okt?'whole session, ':''}${oqTid(x)}"><i>${ic('video')}</i><span>${okt?ic('video'):''}${okt&&x.l>59?dur(x.l/60):oqLen(x.l)}</span>${okt?`<em>${x.m.map(t=>`<u style="left:${Math.max(1,Math.min(99,t/x.l*100)).toFixed(1)}%"></u>`).join('')}</em>`:''}</button><button class="oqkr" role="checkbox" aria-checked="${v}" data-do="oqkryss" data-id="${x.id}" aria-label="Select ${esc(oqNavn(x))}, ${oqTid(x)}">${ic('check')}</button><button class="oqst" data-do="oqhold" data-id="${x.id}" aria-pressed="${!!x.hold}" aria-label="${okt?'Keep':'Star'}"${okt?` title="${oqStjerne(x)}"`:''}>${ic('star')}</button><button class="oqme" data-do="oqmeny" data-id="${x.id}" aria-haspopup="menu" aria-label="More">${ic('ellipsis')}</button></div><div class="oqtn">${spillIko(medNavn(x.n))}<b class="el">${esc(oqNavn(x))}</b><span class="m">${sbKlokke(x.s)}</span></div></div>`};
+const clBilde=x=>`<div class="oqt" data-clb="${x.id}"><div class="oqtb"><button class="oqb" data-do="sbapne" data-id="${x.id}" data-sb="${x.id}" aria-label="${esc(sbNavn(x.q))}"><i>${ic(x.q.sky?'globe':'image')}</i>${sbNyFra!==null&&x.s>sbNyFra?'<span class="sbny">New</span>':''}</button><button class="oqst" data-do="sbhjerte" data-id="${x.id}" aria-pressed="${!!x.hold}" aria-label="Star">${ic('star')}</button><button class="oqme" data-do="clbmeny" data-id="${x.id}" aria-haspopup="menu" aria-label="More">${ic('ellipsis')}</button></div><div class="oqtn">${spillIko(medNavn(x.n))}<b class="el">${esc(x.navn||visX(x.q))}</b><span class="m">${sbKlokke(x.s)}</span></div></div>`;
+const oqRute=x=>{if(x.type==='bilde')return clBilde(x);const okt=x.type==='okt',v=oqValgt.has(x.id);return`<div class="oqt${okt?' to':''}${v?' valgt':''}" data-oqt="${x.id}"><div class="oqtb"><button class="oqb" data-do="oqvis" data-id="${x.id}" data-oq="${x.id}" aria-label="Watch ${esc(oqNavn(x))}, ${okt?'whole session, ':''}${oqTid(x)}"><i>${ic('video')}</i><span>${okt?ic('video'):''}${okt&&x.l>59?dur(x.l/60):oqLen(x.l)}</span>${okt?`<em>${x.m.map(t=>`<u style="left:${Math.max(1,Math.min(99,t/x.l*100)).toFixed(1)}%"></u>`).join('')}</em>`:''}</button><button class="oqkr" role="checkbox" aria-checked="${v}" data-do="oqkryss" data-id="${x.id}" aria-label="Select ${esc(oqNavn(x))}, ${oqTid(x)}">${ic('check')}</button><button class="oqst" data-do="oqhold" data-id="${x.id}" aria-pressed="${!!x.hold}" aria-label="${okt?'Keep':'Star'}"${okt?` title="${oqStjerne(x)}"`:''}>${ic('star')}</button><button class="oqme" data-do="oqmeny" data-id="${x.id}" aria-haspopup="menu" aria-label="More">${ic('ellipsis')}</button></div><div class="oqtn">${spillIko(medNavn(x.n))}<b class="el">${esc(oqNavn(x))}</b><span class="m">${sbKlokke(x.s)}</span></div></div>`};
 const oqDagNavn=t=>{const d=sbDag(t,true);return/^(today|yesterday)$/.test(d)?stor1(d):`${fmt(t,{weekday:'long'})} ${d}`};
 // L er de nyeste først. Overskriften teller hele dagen, også det som ikke er tegnet ennå.
 function oqDager(L){
@@ -15,37 +26,39 @@ function oqDager(L){
 const oqPlass=()=>{const b=oqGB(add((OQL||[]).map(x=>x.b))),m=(oq().plass||100)*1e9,M=oqGB(m),lik=b.split(' ')[1]===M.split(' ')[1];return`<span class="oqp" data-tip="Clips and everything with a star are never deleted by MAYA\nWhen it is full, the oldest whole sessions go first" tabindex="0">${ic('hard-drive')}<span>${lik?`${b.split(' ')[0]}<span class="oqpm"> of ${M.split(' ')[0]}</span> ${M.split(' ')[1]}`:`${b}<span class="oqpm"> of ${M}</span>`}</span>${bar(Math.min(100,add((OQL||[]).map(x=>x.b))/m*100))}</span>`};
 const oqTar=()=>OQ?.tar?`<div class="oqtar"><i></i><b class="el">Recording ${esc(OQ.tar.n)}</b><button class="bt" data-do="oqklipp" title="Saves the last ${oqSekN()}">${ic('scissors')}Save a clip</button><button class="bt uten" data-do="oqokt" data-id="${OQ.tar.okt?0:1}">${OQ.tar.okt?'Stop the session':'Record the session'}</button>${OQ.tar.igjen?`<span class="m">${oqIgjen(OQ.tar.igjen)}</span>`:''}</div>`:'';
 function oqFilter(A){
-  const T=new Map;for(const x of A)T.set(x.n,(T.get(x.n)||0)+1);if(!T.has(oqSpill))oqSpill='';const S=[...T].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en')).map(x=>x[0]),alle=S.length<=OQIKON+1,V=S.slice(0,alle?OQIKON+1:OQIKON);if(oqSpill&&!V.includes(oqSpill))V[V.length-1]=oqSpill;const R=S.filter(n=>!V.includes(n));
-  return`<label class="sfl">${ic('search')}<input class="in" id="oqsok" type="search" value="${esc(oqSok)}" placeholder="Search ${nf(A.length)} recordings" aria-label="Search recordings" autocomplete="off" maxlength="60"></label>${S.length>1?`<div class="oqsp" role="group" aria-label="Game"><button data-do="oqspill" data-id="" aria-pressed="${!oqSpill}">All</button>${V.map(n=>`<button data-do="oqspill" data-id="${esc(n)}" aria-pressed="${oqSpill===n}" data-tip="${esc(n)}">${spillIko(medNavn(n))}</button>`).join('')}${R.length?sel('oqflere','',[['',`+${R.length}`,true],...R.map(n=>[n,n])],'More games'):''}</div>`:''}<span class="oqf1"></span><div class="ss" role="group" aria-label="Show">${[['','All'],['klipp','Clips'],['okt','Sessions'],['beholdt','Kept']].map(([k,n])=>`<button data-do="oqtype" data-id="${k}" aria-pressed="${oqType===k}">${n}</button>`).join('')}</div>`;
+  const T=new Map;for(const x of A)T.set(clNavn(x.n),(T.get(clNavn(x.n))||0)+1);if(!T.has(oqSpill))oqSpill='';const S=[...T].sort((a,b)=>(a[0]==='Other')-(b[0]==='Other')||b[1]-a[1]||a[0].localeCompare(b[0],'en')).map(x=>x[0]),alle=S.length<=OQIKON+1,V=S.slice(0,alle?OQIKON+1:OQIKON);if(oqSpill&&!V.includes(oqSpill))V[V.length-1]=oqSpill;const R=S.filter(n=>!V.includes(n)),sok=oqType==='bilde'?'Find a screenshot':'Find a clip';
+  return`<label class="sfl">${ic('search')}<input class="in" id="oqsok" type="search" value="${esc(oqSok)}" placeholder="${sok}" aria-label="${sok}" autocomplete="off" maxlength="60"></label><div class="ss" role="group" aria-label="Show">${[['','All'],['klipp','Clips'],['bilde','Screenshots'],['okt','Sessions']].map(([k,n])=>`<button data-do="oqtype" data-id="${k}" aria-pressed="${oqType===k}">${n}</button>`).join('')}</div><button class="bt ikon oqsb" data-do="oqtype" data-id="beholdt" aria-pressed="${oqType==='beholdt'}" aria-label="Starred" title="Starred">${ic('star')}</button>${S.length>1?`<div class="oqsp" role="group" aria-label="Game">${V.map(n=>`<button data-do="oqspill" data-id="${esc(n)}" aria-pressed="${oqSpill===n}" data-tip="${esc(n)}">${spillIko(medNavn(n))}</button>`).join('')}${R.length?sel('oqflere','',[['',`+${R.length}`,true],...R.map(n=>[n,n])],'More games'):''}</div>`:''}<span class="oqf1"></span>`;
 }
 function oqLinje(A){
   const V=oqValgte();if(V.length){const spill=new Set(V.map(x=>x.n)).size,h=oqAlleHold(V);return`<div class="oqlin valg" id="oqlin" role="toolbar" aria-label="Selected recordings"><button class="bt ikon" data-do="oqingen" aria-label="Clear the selection">${ic('x')}</button><b>${nf(V.length)} selected</b><span class="m">${oqGB(add(V.map(x=>x.b)))}</span><span class="oqf1"></span><button class="bt" data-do="oqholdv" aria-pressed="${h}">${ic('star')}Keep</button><button class="bt" data-do="oqmappev" ${spill>1?sperret('Show in folder','Each game has its own folder. Select recordings from one game'):''}>${ic('folder-open')}<span>Show in folder</span></button><button class="bt oqfare" data-do="oqslettv">${ic('trash-2')}Delete</button></div>`}
-  // Med få opptak er det ikke noe å lete i, og da står det som tas opp nå på samme linje.
-  const f=A.length>=OQFAA||oqSpill||oqSok||oqType;return(f&&OQ?.tar?`<div class="oqlin">${oqTar()}</div>`:'')+(f||OQ?.tar||A.length?`<div class="oqlin" id="oqlin">${f?oqFilter(A):oqTar()+'<span class="oqf1"></span>'}${A.length?oqPlass():''}</div>`:'');
+  return(OQ?.tar?`<div class="oqlin">${oqTar()}</div>`:'')+(A.length||oqSpill||oqSok||oqType?`<div class="oqlin" id="oqlin">${oqFilter(A)}${OQL?.length?oqPlass():''}</div>`:'');
 }
 const oqTreffene=(A,L)=>oqDager(L)+(A.length&&!L.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="oqalle">Show everything</button></p>`:'');
+// Uten opptak i det hele tatt sier siden hvordan du får det første. Er opptak av, står det, og skjermbildene er der likevel.
+const clTom=A=>!oqPaa()?A.some(x=>x.type!=='bilde')||oqType==='bilde'?'':`<p class="oqav">You have disabled recording. Turn it on in <button class="lnk" data-do="oqinn">Settings</button>.</p>`:A.length||oqType==='bilde'?'':OQL?tomSide('video','Nothing here yet',`Press ${oqTast(OQTAST,oq().tast)} while you play`):oqFeil?`<p class="oqav">Your clips can’t be read right now. ${esc(oqFeil)}</p>`:empty('Looking for your clips…');
 function klippside(){
-  oqLes();oqTegnet=oqTegn();const A=(OQL||[]).filter(oqSkjult());if(!A.some(x=>x.n===oqSpill))oqSpill='';const L=oqUtvalg(A);
+  oqLes();hentSkjerm();oqType=clTypeHer();const A=clAlt(),bilde=oqType==='bilde';sbSett(A.filter(x=>x.q).map(x=>x.q));if(bilde)oqValgt.clear();const kn=own&&!demo?`<button class="bt" data-do="oqapne">${ic('folder-open')}Open folder</button>`:'';
+  const L=bilde?[]:oqUtvalg(A);
   // Det som ikke er i listen som vises, er aldri valgt. Ellers kunne Delete ta noe du ikke ser.
   {const I=new Set(L.map(x=>x.id));for(const id of oqValgt)if(!I.has(id))oqValgt.delete(id)}
-  const lin=oqLinje(A),K=A.filter(x=>x.type==='klipp').length,O=A.length-K,under=[K?fl(K,'clip'):'',O?fl(O,'whole session'):''].filter(Boolean).join(' and '),naa=OQ?oqNaa():'';
-  if(!A.length&&oqPaa()&&!naa&&!lin)return['Games','',spillFaner(),`<section class="oqs">${OQL?tomSide('video','No clips yet',`Press ${oqTast(OQTAST,oq().tast)} while you play`):empty('Looking for your clips…')}</section>`];
-  const av=!oqPaa()?`<p class="oqav">You have disabled recording. Turn it on in <button class="lnk" data-do="oqinn">Settings</button>.</p>`:!A.length?OQL?tomSide('video','No clips yet',`Press ${oqTast(OQTAST,oq().tast)} while you play`):empty('Looking for your clips…'):'';
-  return['Games',under,spillFaner(),`<div class="oqs${oqValgt.size?' velger':''}">${naa}${lin}${av}<div id="oqres">${oqTreffene(A,L)}</div></div>`];
+  oqTegnet=oqTegn();const lin=oqLinje(A),naa=OQ?oqNaa():'';
+  if(bilde)return['Clips','',kn,`<div class="oqs">${naa}${lin}</div>${skjermside()}`];
+  SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);
+  return['Clips','',kn,`<div class="oqs${oqValgt.size?' velger':''}">${naa}${lin}${clTom(A)}<div id="oqres">${oqTreffene(A,L)}</div></div>`];
 }
 /* ---------- Uten å tegne hele siden på nytt ---------- */
-const oqPaaSiden=()=>page==='spill'&&!sideNavn&&spillFane()==='klipp'&&!!$('oqres');
+const oqPaaSiden=()=>page==='clips'&&!clBilder()&&!!$('oqres');
 function oqValgNytt(){
   if(!oqPaaSiden())return;const S=document.querySelector('.oqs'),f=document.activeElement?.closest?.('#oqlin');S.classList.toggle('velger',oqValgt.size>0);
   for(const e of S.querySelectorAll('[data-oqt]')){const v=oqValgt.has(e.dataset.oqt);if(v!==e.classList.contains('valgt')){e.classList.toggle('valgt',v);e.querySelector('.oqkr').setAttribute('aria-checked',v)}}
-  for(const e of S.querySelectorAll(':scope>.oqlin'))if(e.id!=='oqlin')e.remove();const m=document.createElement('template');m.innerHTML=oqLinje(OQL.filter(oqSkjult()));$('oqlin').replaceWith(m.content);oqTips();if(f)S.querySelector('.oqkr')?.focus({preventScroll:true});
+  for(const e of S.querySelectorAll(':scope>.oqlin'))if(e.id!=='oqlin')e.remove();const m=document.createElement('template');m.innerHTML=oqLinje(clAlt());$('oqlin').replaceWith(m.content);oqTips();if(f)S.querySelector('.oqkr')?.focus({preventScroll:true});
 }
 // Samme som tegningen gjør for skjermlesere: teksten i boksen er også navnet.
 const oqTips=()=>document.querySelectorAll('.oqlin [data-tip]').forEach(e=>e.setAttribute('aria-label',e.dataset.tip));
 const oqTom=()=>{if(!oqValgt.size)return;oqValgt.clear();oqAnker='';oqValgNytt()};
 function oqLeggTil(){
-  if(!oqPaaSiden()||!$('oqmere'))return;oqMer++;const m=document.createElement('template');m.innerHTML=oqDager(oqUtvalg());$('oqmere').remove();
-  for(const s of[...m.content.children]){const g=s.dataset.dag&&$('oqres').querySelector(`[data-dag="${s.dataset.dag}"] .oqgr`);if(!g)$('oqres').append(s);else{const n=g.children.length;for(const r of[...s.querySelector('.oqgr').children].slice(n))g.append(r)}}oqTegnet=oqTegn();settOpptak();
+  if(!oqPaaSiden()||!$('oqmere'))return;oqMer++;const m=document.createElement('template');m.innerHTML=oqDager(oqUtvalg(clAlt()));$('oqmere').remove();
+  for(const s of[...m.content.children]){const g=s.dataset.dag&&$('oqres').querySelector(`[data-dag="${s.dataset.dag}"] .oqgr`);if(!g)$('oqres').append(s);else{const n=g.children.length;for(const r of[...s.querySelector('.oqgr').children].slice(n))g.append(r)}}oqTegnet=oqTegn();settOpptak();settSkjerm();
 }
 // Bildene beholdes som elementer, så de ikke lastes på nytt når siden tegnes.
 function oqSettBilde(e){const id=e.dataset.oq,u=OQB.get(id);if(!u||e.querySelector(':scope>img'))return;let b=OQE.get(id);if(!b||b.isConnected){b=new Image;b.alt='';b.decoding='async';b.src=u;OQE.set(id,b)}e.querySelector(':scope>i')?.replaceWith(b)}
@@ -56,18 +69,30 @@ function oqEtter(){
 /* ---------- Videoen når du peker ---------- */
 function oqStopp(){clearTimeout(oqPekT);oqPekT=0;const p=oqPek;oqPek=null;if(!p)return;p.v.pause();p.v.removeAttribute('src');p.v.load();p.v.remove();p.s.remove()}
 function oqSpillAv(e){
-  if(!e.isConnected||oqISpill()||document.hidden||$('dlg').open||$('smeny')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const v=document.createElement('video'),s=document.createElement('s');v.muted=true;v.playsInline=true;v.loop=true;v.disablePictureInPicture=true;v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.src=`app://alt/opptak/${e.dataset.oq}.mp4`;oqPek={v,s};
+  if(!e.dataset.oq||!e.isConnected||oqISpill()||document.hidden||$('dlg').open||$('smeny')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const v=document.createElement('video'),s=document.createElement('s');v.muted=true;v.playsInline=true;v.loop=true;v.disablePictureInPicture=true;v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.src=`app://alt/opptak/${e.dataset.oq}.mp4`;oqPek={v,s};
   v.addEventListener('playing',()=>{if(oqPek?.v===v)e.classList.add('gaar')},{once:true});v.addEventListener('error',()=>{if(oqPek?.v===v)oqStopp()});v.addEventListener('timeupdate',()=>{if(oqISpill())return oqStopp();s.style.width=(v.currentTime/v.duration*100||0)+'%'});e.classList.remove('gaar');e.append(v,s);v.play().catch(()=>{});
 }
 document.addEventListener('pointerover',e=>{const t=e.target.closest?.('.oqtb');if(t?.contains(e.relatedTarget))return;oqStopp();if(t&&e.pointerType==='mouse')oqPekT=setTimeout(()=>oqSpillAv(t.querySelector('.oqb')),400)});
 document.addEventListener('pointerdown',()=>oqStopp());document.addEventListener('visibilitychange',()=>document.hidden&&oqStopp());document.documentElement.addEventListener('pointerleave',()=>oqStopp());
-addEventListener('hashchange',()=>{oqStopp();oqValgt.clear();oqAnker=''});
+addEventListener('hashchange',()=>{oqStopp();oqValgt.clear();oqAnker='';if(!/^#(clips|klippvis)\b/.test(location.hash))oqSpill=oqSok=''});
 /* ---------- Å velge flere ---------- */
 document.addEventListener('click',e=>{oqShift=e.shiftKey},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oqValgt.size&&oqPaaSiden()&&!$('dlg').open&&!$('smeny')){e.preventDefault();e.stopImmediatePropagation();oqTom()}},true);
+// Som i Music: Ctrl og trykk tar med ett til, Shift og trykk alle imellom blant klippene, og Ctrl og A alt i listen som vises.
+const clRuten=e=>{if(e.target.closest?.('.oqst,.oqme,.oqkr,.sbring,.sbhj,.sbmer,input,textarea'))return null;if(oqPaaSiden())return e.target.closest?.('.oqt[data-oqt]');const o=clBilder()&&!e.shiftKey&&(e.target.closest?.('.sbo')||e.target.closest?.('.sbt')?.querySelector('.sbo'));return o&&SBM.has(o.dataset.bunke)?o:null};
+document.addEventListener('mousedown',e=>{if(e.shiftKey&&clRuten(e))e.preventDefault()});
+document.addEventListener('click',e=>{const r=(e.ctrlKey||e.metaKey||e.shiftKey)&&clRuten(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();if(r.dataset.oqt)oqKryss(r.dataset.oqt);else GDO.sbring(r.dataset.bunke)},true);
+function clAlle(){
+  if(clBilder()){
+    if(!document.querySelector('.sbg .sbring')||!SBV.length)return false;
+    // Månedene som er foldet sammen, åpnes først, så du ser alt som blir valgt.
+    const F=[...document.querySelectorAll('[data-do=sballe].sbmer')].map(b=>b.dataset.id);if(F.length){for(const id of F)sbAlle.add(id);draw()}for(const x of SBV)sbValgt.add(x.id);sbMerk();return true}
+  const L=oqPaaSiden()?oqUtvalg(clAlt()).filter(x=>!x.q):[];if(!L.length)return false;for(const x of L)oqValgt.add(x.id);oqAnker=L[0].id;oqValgNytt();return true;
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='a'&&page==='clips'&&!$('smeny')&&!$('dlg').open&&!e.target.closest?.('input,textarea,select,[contenteditable]')&&clAlle())e.preventDefault()});
 document.addEventListener('change',e=>{if(e.target.id==='oqflere'&&e.target.value)KSDO.oqspill(e.target.value)});
 function oqKryss(id){
-  const L=oqUtvalg(),i=L.findIndex(x=>x.id===id),a=oqShift?L.findIndex(x=>x.id===oqAnker):-1;if(i<0)return;
+  const L=oqUtvalg(clAlt()).filter(x=>!x.q),i=L.findIndex(x=>x.id===id),a=oqShift?L.findIndex(x=>x.id===oqAnker):-1;if(i<0)return;
   if(a>=0)for(const x of L.slice(Math.min(a,i),Math.max(a,i)+1))oqValgt.add(x.id);else oqValgt.has(id)?oqValgt.delete(id):oqValgt.add(id);oqAnker=id;oqValgNytt();
 }
 // Stjernen på ett eller flere. Bare de som ble lagret, endres.
@@ -78,23 +103,33 @@ async function oqHold(L,v){
 }
 async function oqSlettFlere(){
   $('dlg').close();const V=oqValgte(),bort=[],borte=[];let feil=null;for(const x of V)try{await desk.fs.writeFile('opptakslett:',x.id);bort.push(x.id)}catch(e){/FRAKOBLET/.test(e.message)?borte.push(x):feil=e}
-  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();draw();if(feil)say(`Couldn’t delete ${fl(V.length-bort.length-borte.length,'recording')}: ${grunn(feil)}`);else if(bort.length)say(`${fl(bort.length,'recording')} deleted.`);
+  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();glBort();draw();if(feil)say(`Couldn’t delete ${fl(V.length-bort.length-borte.length,'recording')}: ${grunn(feil)}`);else if(bort.length)say(`${fl(bort.length,'recording')} deleted.`);
   if(borte.length){oqValgt=new Set(borte.map(x=>x.id));draw();bekreft('The disk or folder isn’t there',`MAYA can’t delete ${borte.length===1?'one of the files':`${nf(borte.length)} of the files`} now. You can still remove ${borte.length===1?'it':'them'} from Clips. If the disk comes back, the files are still on it.`,'Remove from Clips','oqglemv')}
 }
 async function oqGlemFlere(){
   $('dlg').close();const V=oqValgte(),bort=[];let feil=null;for(const x of V)try{await desk.fs.writeFile('opptakglem:',x.id);bort.push(x.id)}catch(e){feil=e}
-  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();draw();say(feil?'Couldn’t remove all of them: '+(/TILKOBLET/.test(feil.message)?'the disk is back. Use Delete instead.':grunn(feil)):`${fl(bort.length,'recording')} removed from Clips.`);
+  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();glBort();draw();say(feil?'Couldn’t remove all of them: '+(/TILKOBLET/.test(feil.message)?'the disk is back. Use Delete instead.':grunn(feil)):`${fl(bort.length,'recording')} removed from Clips.`);
 }
 function oqMeny(id){
   const x=oqFinn(id),b=document.querySelector(`.oqme[data-id="${id}"]`);if(!x||!b)return;const r=b.getBoundingClientRect();oqStopp();
   meny([`${oqVar(x.l)}, ${oqGB(x.b)}`,['folder-open','Show in folder',()=>OQDO.oqmappe(id)],['download','Copy to share',()=>OQDO.oqdel(id)],null,['trash-2','Delete',()=>OQDO.oqslett(id),{fare:true}]],r.left,r.bottom+4);
 }
 const oqFiltrer=()=>{oqMer=0;oqValgt.clear();draw()};
-const KSDO={oqspill:n=>{oqSpill=n;oqFiltrer()},oqtype:k=>{oqType=k;oqFiltrer()},oqalle:()=>{oqSpill=oqSok=oqType='';oqFiltrer()},oqkryss:oqKryss,oqingen:oqTom,oqmeny:oqMeny,
+const KSDO={oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFiltrer()},oqtype:k=>{oqValgt.clear();clGaa(oqType===k?'':k,oqSpill,oqSok)},oqalle:()=>clGaa('',''),clbmeny:id=>{const x=sbFinn(id),r=document.querySelector(`.oqme[data-id="${id}"]`)?.getBoundingClientRect();if(x&&r)meny(sbPunkter(x),r.left,r.bottom+4)},oqkryss:oqKryss,oqingen:oqTom,oqmeny:oqMeny,
   // Er noe valgt, fortsetter et trykk på bildet valget.
+  // Rett til et sted i opptaket, som «id|sekund». Tre sekunder før, så du ser hvordan det begynte.
+  oqfra:k=>{const[id,t]=k.split('|');kvFra=Math.max(0,+t-3)||0;oqVis(id)},
   oqvis:id=>oqValgt.size&&oqPaaSiden()?oqKryss(id):oqVis(id),
   oqhold:id=>{const x=oqFinn(id);if(x)oqHold([x],!x.hold)},oqholdv:()=>{const V=oqValgte();oqHold(V,!oqAlleHold(V))},
   oqmappev:()=>oqGjor('opptakvis:',oqValgte()[0].id,'Couldn’t find it').catch(()=>{}),
   oqslettv:()=>{const V=oqValgte(),o=V.filter(x=>x.type==='okt').length,n=V.length;bekreft(n===1?o?'Delete this session?':'Delete this clip?':`Delete ${nf(n)} recordings?`,`${n===1?`${oqNavn(V[0])}, ${oqTid(V[0])}. `:o?`${o===n?'All of them are whole sessions':`${fl(o,'whole session')} ${o===1?'is':'are'} included`}. `:''}${oqGB(add(V.map(x=>x.b)))} goes to the Recycle Bin.`,n===1?'Delete':`Delete ${nf(n)}`,'oqslettvja')},
   oqslettvja:oqSlettFlere,oqglemv:oqGlemFlere};
-document.addEventListener('input',e=>{if(e.target.id!=='oqsok'||e.isComposing)return;oqSok=e.target.value;oqMer=0;if(!$('oqres'))return;oqTegnet=oqTegn();const A=OQL.filter(oqSkjult());$('oqres').innerHTML=oqTreffene(A,oqUtvalg(A));settOpptak()});
+document.addEventListener('input',e=>{if(e.target.id!=='oqsok'||e.isComposing||clBilder())return;oqSok=e.target.value;oqMer=0;if(!$('oqres'))return;const A=clAlt(),L=oqUtvalg(A);oqTegnet=oqTegn();SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);$('oqres').innerHTML=oqTreffene(A,L);settOpptak();settSkjerm()});
+/* ---------- Stripen på siden for et spill ---------- */
+// De nyeste klippene, øktene og bildene fra spillet på én rad. See all åpner Clips med bare dette spillet.
+const CLSTRIPE=5;
+function clStripe(x){
+  if(!own&&!demo)return'';oqLes();const N=clNavn(x.n),L=clAlt().filter(y=>clNavn(y.n)===N);if(!L.length)return'';
+  return`<section class="cls">${hdr(`Clips and screenshots<small>${nf(L.length)}</small>`,'',`<button class="bt" data-do="clalle">See all</button>`)}<div class="oqgr">${L.slice(0,CLSTRIPE).map(y=>oqRute(y).replace('oqt to"','oqt"')).join('')}</div></section>`;
+}
+KSDO.clalle=()=>clGaa('',clNavn(medNavn(sideNavn).n));

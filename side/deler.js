@@ -16,7 +16,7 @@ const tipMot=(m,w,navn,naa)=>{const d=Math.round(m)-Math.round(w);return`\n${naa
 // G er [[spill, minutter]], mest spilt først. De tre første er knapper, resten ligger under More, som har søk når den er lang. Et spill valgt derfra tar den siste plassen, så raden er like lang uansett.
 function spillKnapper(G,valgt,gjor,hva='Show one game'){
   const alle=G.length<=4,V=G.slice(0,alle?4:3);if(valgt&&!V.some(g=>g[0]===valgt)){const x=G.find(g=>g[0]===valgt);if(x)V[V.length-1]=x}
-  return`<div class="oag" role="group" aria-label="${hva}">${V.map(([n,m])=>`<button class="bt" data-do="${gjor}" data-id="${esc(n)}" aria-pressed="${n===valgt}">${ico(n)}<span class="el">${esc(vis(n))}</span><span class="m">${m<60?dur(m):nf(Math.round(m/60))+' h'}</span></button>`).join('')}${alle?'':`<span data-spillrad="${gjor}">${sel(gjor+'mer','',[['','More'],...G.filter(g=>!V.includes(g)).map(([n])=>[n,vis(n)])],'More games')}</span>`}</div>`;
+  return`<div class="oag" role="group" aria-label="${hva}">${V.map(([n,m])=>`<button class="bt" data-do="${gjor}" data-id="${esc(n)}" aria-pressed="${n===valgt}">${ico(n)}<span class="el">${esc(vis(n))}</span><span class="m">${m<60?dur(m):nf(Math.floor(m/60))+' h'}</span></button>`).join('')}${alle?'':`<span data-spillrad="${gjor}">${sel(gjor+'mer','',[['','More'],...G.filter(g=>!V.includes(g)).map(([n])=>[n,vis(n)])],'More games')}</span>`}</div>`;
 }
 document.addEventListener('change',e=>{const s=e.target.closest?.('[data-spillrad]');if(s&&e.target.value)DO[s.dataset.spillrad](e.target.value)});
 // Skyveknappen viser hvor langt den er dratt. Startverdien settes med skyvP der den tegnes.

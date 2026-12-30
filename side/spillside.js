@@ -17,7 +17,7 @@ function spillside(){const kom=komHer();if(kom)return kommerSide(kom);if(sgDato)
 // Et spill uten ett helt minutt ennå. Er det åpent, vises økten som er i gang.
 function sgForste(x,n){
   const G=sgDato?null:aapentSpill(),her=G?.n===n,o=store.sess.findLast(s=>s.s<=Date.now()&&s.n===n),om=omHar(x)?sgOm(x):'';if(!her&&(sgDato||!kjorer(x)))return`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`+om;
-  return`<section class="sgfo"><h2><i class="gaar"></i>Your first session</h2><b>${her?naaTid(G):dur(0)}</b>${o&&Date.now()-o.e<432e5?`<p>Started at ${klok(o.s)}</p>`:''}<p class="m">Counts while the game is in front</p></section>`+om;
+  return`<section class="sgfo"><h2><i class="gaar"></i>Your first session</h2><b>${her?naaTid(G):dur(0)}</b>${o&&Date.now()-o.e<432e5?`<p>Started at ${klok(o.s)}</p>`:''}</section>`+om;
 }
 function spillsideLag(){
   sgNyTid(sideFor(medNavn(sideNavn)));
@@ -34,7 +34,7 @@ function spillsideLag(){
     if(K.length<4&&spiller){const D=k=>{let s=0;for(const t of maalteDager())if(t.startsWith(sgTid)&&has(store.days[t].a,k)&&store.days[t].a[k]>=1)s++;return s},s=D(n),q=d?s-D(d):0;K.push(['calendar-days','bl','Days played',nf(s),sgFelt(sgDagTip(n)),d?sgForskjell(q,`${fl(q,'day')} more`,`${fl(-q,'day')} fewer`):sgTid?'With at least a minute':`Of ${fl(s?Math.max(s,sgForst(n)+1):age()+1,'day')}`])}
   }
   const valg=`<button class="bt ikon" data-do="sgvalg" id="sgvalg" aria-haspopup="menu" aria-label="Settings for this game" title="Settings for this game">${ic('settings')}</button>`;
-  return[visX(x),under,`${valg}`,rad+sgDatoLinje()+topp+(sgFane==='okter'?sgUtvalgRad(S)+sgOktfane(x,sgUtvalgt(S),S):sgFane==='hist'?sgHistorie(x,S):sgFane==='bilder'?sgBildefane():sgFane==='prest'?prInnhold(x,sgPrest()):sgFane==='verden'?mcFane(x):sgFane==='om'?sgOm(x):(K.length?kpi(ptRuter(x,K)):'')+(sgDato?'':svdDel(x))+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):sgForste(x,n)))];
+  return[visX(x),under,`${valg}`,rad+sgDatoLinje()+topp+(sgFane==='okter'?sgUtvalgRad(S)+sgOktfane(x,sgUtvalgt(S),S):sgFane==='hist'?sgHistorie(x,S):sgFane==='bilder'?sgBildefane():sgFane==='prest'?prInnhold(x,sgPrest()):sgFane==='verden'?mcFane(x):sgFane==='om'?sgOm(x):(K.length?kpi(ptRuter(x,K)):'')+(sgDato?'':clStripe(x)+svdDel(x))+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):sgForste(x,n)))];
 }
 // Tegnes kortet på nytt mens du trykker, havner trykket på kortet i stedet for knappen. Derfor sees det etter hvor knappene ligger.
 const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});

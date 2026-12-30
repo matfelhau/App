@@ -41,4 +41,4 @@ function sgVelgBilde(){
   m.insertAdjacentHTML('afterbegin',`<div class="sgvh"><b>Your screenshots</b><span class="m">${fl(SBV.length,'picture')}</span></div><div class="sgv6">${L.map(q=>`<button class="sbk" data-sb="${q.id}" aria-label="${esc(sbNavn(q))}"><i>${ic('image')}</i></button>`).join('')}</div><hr>`);
   for(const e of m.querySelectorAll('[data-sb]')){e.synes=true;sbHent(e);e.onclick=()=>{const q=sbFinn(e.dataset.sb);m.remove();if(q)sbSomBilde(q)}}sbKjor();m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-m.offsetHeight-8))+'px';m.querySelector('button').focus();
 }
-const SKDO={sgalle:()=>{sbSpill=medNavn(sideNavn).n;sfane='bilder';location.hash='spill'}};
+const SKDO={sgalle:()=>{clGaa('bilde',medNavn(sideNavn).n)}};

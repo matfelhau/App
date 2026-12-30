@@ -1,0 +1,25 @@
+# NTE åpnes med launcheren på ekte Windows. Bare på grenen til Animasjon.
+name: NTE med launcheren
+on:
+  push:
+    branches: ['claude/project-thread-7v6krx']
+    paths: ['program/nte-app-test.js', '.github/workflows/nte-test.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: { path: p }
+      - uses: actions/checkout@v5
+        with: { path: ny, ref: a2dd470ff1e0b7c5d53bab404f49cef1b918838d }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: cd ny/program && npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.56.1 && cp ../../p/program/nte-app-test.js . && node nte-app-test.js
+      - if: always()
+        shell: bash
+        run: cd ny/side && npm i --no-save playwright@1.56.1 && npx playwright install chromium && PYTHONUTF8=1 python build.py && node bibegne-test.js && node dagrunde-test.js

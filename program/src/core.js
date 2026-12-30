@@ -80,7 +80,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
+  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   let busy=false;const apply=async vis=>{
     if(!next)return byttMotor(vis);
@@ -90,7 +90,10 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next){if(motor?.klar()&&!win.isVisible())await byttMotor(false);return}
-    if(quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false)return;if(!win.isVisible())return apply(false);
+    if(quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false)return;
+    // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
+    // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
+    if((spillBak||!spillMålt&&process.uptime()<180)&&annenKode())return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
   app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
@@ -383,7 +386,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Alle spillene du eier, også dem du aldri har startet. Har PC-en flere kontoer, brukes den du har valgt til prestasjonene. Gratisspill du har spilt, står sist, merket med 1.
   const steameide=async valg=>{const kjent=!valg&&harNokkel()&&await steamId()||'';const{velg,id}=/^\d{17}$/.test(kjent)?{id:kjent}:await finnKonto(valg);if(velg)return JSON.stringify({velg});const g=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:0})).games;if(!Array.isArray(g))throw Error('STEAM: privat');
     const E=new Set(g.map(x=>x?.appid)),alle=(await steamkall('IPlayerService/GetOwnedGames/v1',{steamid:id,include_appinfo:1,include_played_free_games:1}).catch(()=>({}))).games;return JSON.stringify({spill:[...g,...(Array.isArray(alle)?alle:[]).filter(x=>!E.has(x?.appid))].filter(x=>x&&Number.isSafeInteger(x.appid)&&typeof x.name==='string').map(x=>[String(x.appid),x.name.slice(0,120),Math.round(x.playtime_forever)||0,/^[0-9a-f]{40}$/.test(x.img_icon_url)?x.img_icon_url:'',...(E.has(x.appid)?[]:[1])])})};
-  // Skjermbildene leses bare fra disse mappene. Siden får en kort id, aldri stien, og ingenting slettes, flyttes eller endres.
+  // Skjermbildene leses bare fra disse mappene. Siden får en kort id, aldri stien. Ingenting flyttes eller endres, og et bilde slettes bare når du selv trykker Delete. Da legges det i papirkurven.
   const LITE=path.join(DIR,'smaabilder'),BI=new Map,KN=new Map,ER=/\.(jpe?g|png|webp)$/i,lesMappe=d=>fs.promises.readdir(d,{withFileTypes:true}).catch(()=>[]);
   const MAPPER=`$ErrorActionPreference='SilentlyContinue'; $r=Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders'; $o=@{s=[string]$r.'{B7BEDE81-DF94-4682-A7D8-57A52620B86F}';c=[string]$r.'{EDC0FE71-98D8-4F4A-B920-C8DC133CB165}';g=@(Get-ChildItem 'HKCU:\\Software\\Cognosphere\\HYP','HKCU:\\Software\\miHoYo\\HYP' -Recurse | Where-Object { $_.PSChildName -match '^(hk4e|hkrpg|nap)' } | ForEach-Object { ($_.PSChildName -replace '^(hk4e|hkrpg|nap).*$','$1')+'|'+[string]$_.GetValue('GameInstallPath') } | Where-Object { $_ -notmatch '\\|$' })}; [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -Compress -InputObject $o)))`;
   const mapper=()=>win32?new Promise(r=>{let t='';const c=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',MAPPER],{windowsHide:true});c.stdout.on('data',d=>t+=d);c.on('error',()=>r({}));c.on('close',()=>{try{r(JSON.parse(Buffer.from(t.trim(),'base64').toString('utf8')))}catch{r({})}})}):Promise.resolve({g:['hk4e|'+path.join(HOME,'Genshin'),'hkrpg|'+path.join(HOME,'Star Rail')]});
@@ -413,6 +416,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Favoritter, navn og skjulte bilder huskes på innholdet, så de følger bildet når filen flyttes eller får nytt navn. Et bilde i skyen lastes ikke ned for dette.
   const bildehash=async id=>{const x=BI.get(id);if(!x||x.sky||x.b>6e7)return'';return createHash('sha1').update(await fs.promises.readFile(x.p)).digest('hex').slice(0,20)};
   const bildeinfo=id=>{const x=BI.get(id);return x?JSON.stringify({n:path.basename(x.p),d:path.basename(path.dirname(x.p)),b:x.b}):''};
+  // Ett bilde om gangen til papirkurven. Er filen byttet ut eller endret siden listen ble lest, røres den ikke.
+  const slettbilde=async id=>{const x=BI.get(id);if(!x)throw Error('ENOENT: no such picture');const s=await fs.promises.stat(x.p);if(createHash('sha1').update(x.p+'|'+s.mtimeMs).digest('hex').slice(0,16)!==id){KN.delete(x.p);throw Error('ESTALE: the picture has changed')}
+    await shell.trashItem(x.p);if(await fs.promises.stat(x.p).then(()=>true,()=>false))throw Error('EBUSY: the picture is still there');BI.delete(id);KN.delete(x.p);await fs.promises.rm(path.join(LITE,id+'.jpg'),{force:true}).catch(()=>{});return true};
   // Ett bilde kopieres som bilde, flere som filer. Stiene går inn til PowerShell som data, aldri som en del av kommandoen.
   const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
     if(L.length===1||!win32){const i=nativeImage.createFromPath(L[0].p);if(!i.isEmpty())return clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>ja(true),nei);if(!win32)throw Error('EINVAL: picture')}
@@ -423,6 +429,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // PowerShell skiller ikke mellom store og små bokstaver: $M er listen fra Windows, så ingen annen variabel kan hete $m.
   // Spotify kan ikke startes skjult, og legger seg alltid foran når en lenke åpnes. Mens en sang startes, passer denne på vinduet til Spotify:
   // Var det minimert eller lukket, er det helt gjennomsiktig til sangen spiller, og legges så ned igjen. Er det åpent, men helt dekket av et annet vindu, er det også gjennomsiktig så lenge. Ellers ligger MAYA øverst så lenge, og Spotify legges tilbake der det lå, også når det er bak noe på en annen skjerm. Fokus går tilbake dit det var.
+  // Går du til et annet vindu imens, som et spill, er det dit fokus går tilbake, og MAYA slutter å ligge øverst.
   // Vinduet blir aldri flyttet. Det vises igjen etter høyst tjue sekunder, når skriptet stopper, også når MAYA krasjer, og neste gang en sang startes om skriptet skulle bli drept.
   const vinduKode=String.raw`
 namespace MayaLyd{ public static class Vindu{
@@ -430,25 +437,27 @@ namespace MayaLyd{ public static class Vindu{
 [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint c);[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);
 [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a,uint b,bool c);[DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();[DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr e,int x,int y,int b,int d,uint f);
 [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h,int i);[DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h,int i,int v);[DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h,uint k,byte a,uint f);[DllImport("user32.dll")] static extern bool GetLayeredWindowAttributes(IntPtr h,out uint k,out byte a,out uint f);[DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr h,IntPtr r,IntPtr g,uint f);
-const int EX=-20,LAG=0x80000,OVERST=8;const uint STILLE=0x13;static readonly object laas=new object();static string navn;static IntPtr v,maya,foran;static bool aktiv,apent,skjult,loftet;static DateTime til,sist;static int fokus;[DllImport("user32.dll")] static extern void SwitchToThisWindow(IntPtr h,bool a);
+const int EX=-20,LAG=0x80000,OVERST=8;const uint STILLE=0x13;static readonly object laas=new object();static string navn;static IntPtr v,maya,foran,tilb,egen;static bool aktiv,apent,skjult,loftet;static DateTime til,sist;static int fokus;[DllImport("user32.dll")] static extern void SwitchToThisWindow(IntPtr h,bool a);
 static IntPtr Finn(){ foreach(System.Diagnostics.Process p in System.Diagnostics.Process.GetProcessesByName(navn)) using(p){ try{ if(p.MainWindowHandle!=IntPtr.Zero) return p.MainWindowHandle; }catch{} } return IntPtr.Zero; }
 static void Gjem(){ int e=GetWindowLong(v,EX); if((e&LAG)!=0) return; SetWindowLong(v,EX,e|LAG); if(SetLayeredWindowAttributes(v,0,0,2)) skjult=true; else SetWindowLong(v,EX,e); }
 static void Fram(IntPtr h){ int e=GetWindowLong(h,EX); uint k,f; byte a; if((e&LAG)==0||!GetLayeredWindowAttributes(h,out k,out a,out f)||(f&2)==0||a!=0) return; SetLayeredWindowAttributes(h,0,255,2); SetWindowLong(h,EX,e&~LAG); RedrawWindow(h,IntPtr.Zero,IntPtr.Zero,0x485); }
-static bool Har(){ return v!=IntPtr.Zero&&maya!=IntPtr.Zero&&maya!=v&&GetForegroundWindow()==v; }
+static bool Har(){ return v!=IntPtr.Zero&&tilb!=IntPtr.Zero&&tilb!=v&&GetForegroundWindow()==v; }
+static bool Spotify(IntPtr h){ if(h==v||h==egen) return true; uint p; GetWindowThreadProcessId(h,out p); try{ using(System.Diagnostics.Process x=System.Diagnostics.Process.GetProcessById((int)p)) if(!string.Equals(x.ProcessName,navn,StringComparison.OrdinalIgnoreCase)) return false; }catch{ return true; } egen=h; return true; }
+static void Folg(){ IntPtr f=GetForegroundWindow(); if(f==IntPtr.Zero||f==tilb||Spotify(f)) return; tilb=f; fokus=0; if(f==maya) return; if(loftet){ loftet=false; SetWindowPos(maya,(GetWindowLong(f,EX)&OVERST)!=0?new IntPtr(-2):f,0,0,0,0,STILLE); } if(apent&&!skjult&&v!=IntPtr.Zero&&Dekket()) Gjem(); }
 static void Fokus(){ if(!Har()||fokus>=25||(DateTime.Now-sist).TotalMilliseconds<30) return; sist=DateTime.Now; Prov(); }
-static void Prov(){ fokus++; uint q,s=GetWindowThreadProcessId(v,out q),n=GetWindowThreadProcessId(maya,out q),m=GetCurrentThreadId(); bool b=AttachThreadInput(m,s,true),c=n!=s&&AttachThreadInput(m,n,true); try{ SetForegroundWindow(maya); if(Har()&&fokus%2==0) SwitchToThisWindow(maya,false); }finally{ if(c) AttachThreadInput(m,n,false); if(b) AttachThreadInput(m,s,false); } }
+static void Prov(){ fokus++; uint q,s=GetWindowThreadProcessId(v,out q),n=GetWindowThreadProcessId(tilb,out q),m=GetCurrentThreadId(); bool b=AttachThreadInput(m,s,true),c=n!=s&&AttachThreadInput(m,n,true); try{ if(tilb!=maya&&IsIconic(tilb)) ShowWindow(tilb,9); SetForegroundWindow(tilb); if(Har()&&fokus%2==0) SwitchToThisWindow(tilb,false); }finally{ if(c) AttachThreadInput(m,n,false); if(b) AttachThreadInput(m,s,false); } }
 static void Bak(){ if(foran==IntPtr.Zero||loftet&&foran==maya) return; IntPtr h=v; for(int i=0;i<300&&(h=GetWindow(h,3))!=IntPtr.Zero;i++) if(h==foran) return; if(IsWindow(foran)&&!IsIconic(foran)) SetWindowPos(v,foran,0,0,0,0,STILLE); }
 struct Boks{ public int a,b,c,d; } [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Boks r);[DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h,int a,out int x,int n);
 static bool Dekket(){ Boks r,q; int s; if(!GetWindowRect(v,out r)) return false; IntPtr h=v; for(int i=0;i<300&&(h=GetWindow(h,3))!=IntPtr.Zero;i++) if(IsWindowVisible(h)&&!IsIconic(h)&&(GetWindowLong(h,EX)&(LAG|0x20))==0&&(DwmGetWindowAttribute(h,14,out s,4)!=0||s==0)&&GetWindowRect(h,out q)&&q.a<=r.a&&q.b<=r.b&&q.c>=r.c&&q.d>=r.d) return true; return false; }
 static void Hent(int n){ while(n-->0&&Har()){ Prov(); if(Har()) System.Threading.Thread.Sleep(30); } }
-public static void Husk(string n,int pid){ lock(laas){ navn=n; til=DateTime.Now.AddSeconds(20); if(aktiv) return; v=Finn(); if(v!=IntPtr.Zero) Fram(v); maya=GetForegroundWindow(); if(v!=IntPtr.Zero&&maya==v) return;
+public static void Husk(string n,int pid){ lock(laas){ navn=n; til=DateTime.Now.AddSeconds(20); if(aktiv) return; v=Finn(); if(v!=IntPtr.Zero) Fram(v); maya=tilb=GetForegroundWindow(); egen=IntPtr.Zero; if(v!=IntPtr.Zero&&maya==v) return;
  apent=v!=IntPtr.Zero&&IsWindowVisible(v)&&!IsIconic(v); foran=IntPtr.Zero; loftet=false; skjult=false; fokus=0; uint p; GetWindowThreadProcessId(maya,out p);
  if(apent){ foran=v; do{ foran=GetWindow(foran,3); }while(foran!=IntPtr.Zero&&!IsWindowVisible(foran)); if(foran!=IntPtr.Zero&&(GetWindowLong(foran,EX)&OVERST)!=0) foran=IntPtr.Zero; if(p==pid&&(GetWindowLong(maya,EX)&OVERST)==0) loftet=SetWindowPos(maya,new IntPtr(-1),0,0,0,0,STILLE); if(Dekket()) Gjem(); } else if(v!=IntPtr.Zero) Gjem();
  aktiv=true; System.Threading.Thread t=new System.Threading.Thread(Pass); t.IsBackground=true; t.Start(); } }
-static void Pass(){ int i=0; while(true){ lock(laas){ if(!aktiv) return; try{ if(v==IntPtr.Zero||!IsWindow(v)){ if(i++%2==0){ v=Finn(); skjult=false; } } if(v!=IntPtr.Zero){ if(!apent&&!skjult) Gjem(); if(apent) Bak(); Fokus(); } if(DateTime.Now>til) Ferdig(false); }catch{} } System.Threading.Thread.Sleep(15); } }
-static void Ferdig(bool ned){ if(!aktiv) return; aktiv=false; if(v!=IntPtr.Zero&&IsWindow(v)){ if(ned) Hent(8); if(!apent&&ned&&!IsIconic(v)){ ShowWindow(v,Har()?6:7); System.Threading.Thread.Sleep(350); } if(ned) Hent(8); }
+static void Pass(){ int i=0; while(true){ lock(laas){ if(!aktiv) return; try{ Folg(); if(v==IntPtr.Zero||!IsWindow(v)){ if(i++%2==0){ v=Finn(); skjult=false; } } if(v!=IntPtr.Zero){ if(!apent&&!skjult) Gjem(); if(apent) Bak(); Fokus(); } if(DateTime.Now>til) Ferdig(false); }catch{} } System.Threading.Thread.Sleep(15); } }
+static void Ferdig(bool ned){ if(!aktiv) return; try{ Folg(); }catch{} aktiv=false; if(v!=IntPtr.Zero&&IsWindow(v)){ if(ned) Hent(8); if(!apent&&ned&&!IsIconic(v)){ ShowWindow(v,Har()?6:7); System.Threading.Thread.Sleep(350); } if(ned) Hent(8); }
  if(loftet) SetWindowPos(maya,new IntPtr(-2),0,0,0,0,STILLE); if(apent&&ned&&foran!=IntPtr.Zero&&IsWindow(foran)&&IsWindow(v)) SetWindowPos(v,foran,0,0,0,0,STILLE); if(skjult&&IsWindow(v)) Fram(v); skjult=false; loftet=false; }
-public static bool Minimer(){ lock(laas){ bool a=aktiv; Ferdig(true); return a&&Har(); } }
+public static bool Minimer(){ lock(laas){ bool a=aktiv; Ferdig(true); return a&&tilb==maya&&Har(); } }
 public static void Vis(){ lock(laas) Ferdig(false); } } }
 `;
   const musikkKode=`$ErrorActionPreference="SilentlyContinue"; Add-Type -AssemblyName System.Runtime.WindowsRuntime; $ut=New-Object IO.StreamWriter([Console]::OpenStandardOutput(),(New-Object Text.UTF8Encoding $false)); $ut.AutoFlush=$true; $inn=New-Object IO.StreamReader([Console]::OpenStandardInput())
@@ -504,18 +513,22 @@ while($true){
       // Vinduet til Spotify er tatt hånd om, så lenken kan åpnes.
       if(o.klar){for(const f of m.klar?.splice(0)||[])f();continue}
       // Beholdt Spotify tastaturet, tar MAYA det tilbake selv. Trykket ditt var i MAYA, så Windows slipper det til.
-      if(o.fokus){if(mus===m&&!spiller&&win?.isVisible()&&!win.isMinimized())win.focus();continue}
+      if(o.fokus){if(mus===m&&(!spiller||Date.now()-sangApnet<15e3)&&win?.isVisible()&&!win.isMinimized())win.focus();continue}
       if(o.t!==m.siste.t||o.a!==m.siste.a){m.bilde='';m.nr++}if(o.b){try{const b=nativeImage.createFromBuffer(Buffer.from(o.b,'base64')),{width:w,height:h}=b.getSize();if(w){m.bilde=(Math.max(w,h)>300?b.resize(w>=h?{width:300,quality:'good'}:{height:300,quality:'good'}):b).toDataURL();m.nr++}}catch{}delete o.b}const ny={...o,nr:m.bilde?m.nr:0,at:Date.now()};ny.n=musLik(m.siste,ny)?m.siste.n:++musN;m.siste=ny;if(ny.n===musN)musVekk(m)}});
     const slutt=()=>{if(mus===m){clearInterval(m.vakt);m.dod=Date.now();m.siste={s:'nei'};musVekk(m)}};m.p.on('error',slutt);m.p.on('exit',slutt);m.vakt=setInterval(()=>{if((Date.now()-m.sett>7e3||!win?.isVisible())&&!sangko?.paa())musSlutt()},2e3);return mus=m};
   // Svaret er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re:'None'|'List'|'Track', nr: bildet, at: når}, v: volumet til Spotify i prosent, vm: dempet, n: nummeret på svaret, ellers {s:'venter'}, {s:'ingen'} eller {s:'nei'}.
   // Spør siden med nummeret på svaret den har, venter vi til noe er nytt, i høyst fire sekunder. Da vises en ny sang med en gang, uten å spørre ofte.
-  const musikk=async t=>{if(!win32||spiller||!win?.isVisible()||win.isMinimized()){if(spiller||!sangko?.paa())musSlutt();return'{"s":"ingen"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(spiller||mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
-  const musikkTrykk=k=>{if(k==='artist'){const a=mus?.siste?.a;if(!a||spiller)return false;return shell.openExternal('spotify:search:'+encodeURIComponent(String(a).slice(0,200))).then(()=>true)}if(!['toggle','next','previous','shuffle','repeat'].includes(k)&&!/^(seek \d{1,5}|volum (\d\d?|100)|demp [01])$/.test(k))throw Error('EINVAL: music');if(!mus||mus.dod||spiller)return false;mus.p.stdin.write(k+'\n');return true};
+  // Linjen virker også mens du spiller, når du kan se MAYA. Dekker spillet hele MAYA, spør vi ikke Windows om noe, og siden beholder det den har.
+  // isVisible() er sann også da, så vi sammenligner med rammen til vinduet foran, som måleskriptet leser hvert femte sekund.
+  let ramme=null;const settRamme=t=>{const r=t.split(',').map(Number);ramme=r.length===4&&r.every(Number.isFinite)?r:null;return true};
+  const dekket=()=>{if(!spiller||!ramme||win.isFocused())return false;const b=win.getBounds(),s=screen.getDisplayMatching(b).bounds,x=Math.max(b.x,s.x),y=Math.max(b.y,s.y),u=screen.dipToScreenRect(win,{x,y,width:Math.min(b.x+b.width,s.x+s.width)-x,height:Math.min(b.y+b.height,s.y+s.height)-y});return ramme[0]<=u.x+2&&ramme[1]<=u.y+2&&ramme[2]>=u.x+u.width-2&&ramme[3]>=u.y+u.height-2};
+  const musikk=async t=>{if(!win32||!win?.isVisible()||win.isMinimized()){if(!sangko?.paa())musSlutt();return'{"s":"ingen"}'}if(dekket()){if(!sangko?.paa())musSlutt();return'{"s":"venter"}'}if(mus?.dod&&Date.now()-mus.dod>6e4)musSlutt();const m=mus||musStart();m.sett=Date.now();if(t&&+t===m.siste.n){let v;await new Promise(r=>{m.vent.push(r);v=setTimeout(r,4e3)});clearTimeout(v);if(mus!==m)return'{"s":"ingen"}'}return JSON.stringify(m.siste)};
+  const musikkTrykk=k=>{if(k==='artist'){const a=mus?.siste?.a;if(!a||spiller)return false;return shell.openExternal('spotify:search:'+encodeURIComponent(String(a).slice(0,200))).then(()=>true)}if(!['toggle','next','previous','shuffle','repeat'].includes(k)&&!/^(seek \d{1,5}|volum (\d\d?|100)|demp [01])$/.test(k))throw Error('EINVAL: music');if(!mus||mus.dod)return false;mus.p.stdin.write(k+'\n');return true};
   // Sangteksten fra LRCLIB, til sangen som spilles, eller til «sang, artist, lengde» på hver sin linje når siden til en sang er åpen. Hentes bare når du åpner teksten, ligger i minnet for de siste tjue sangene, og lagres aldri. Bare navnet på sangen og artisten sendes.
   const TEKST=new Map,forenkle=t=>t.replace(/\s[-–]\s.*(remaster|version|edit|mix|live|mono|stereo).*$/i,'').replace(/\s*[([](feat|ft|with)\b[^)\]]*[)\]]/ig,'').trim(),sangtekst=async(q='')=>{
-    const[qt,qa,qd]=q.split('\n').map(x=>tekst(x,300)),o=q?{t:qt,a:qa,d:+qd||0}:mus?.siste;if(spiller||!q&&!['spiller','pause'].includes(o?.s)||!o.t||!o.a)return'';const k=o.t+'\n'+o.a;if(TEKST.has(k))return TEKST.get(k);
+    const[qt,qa,qd]=q.split('\n').map(x=>tekst(x,300)),o=q?{t:qt,a:qa,d:+qd||0}:mus?.siste;if(!q&&!['spiller','pause'].includes(o?.s)||!o.t||!o.a)return'';const k=o.t+'\n'+o.a;if(TEKST.has(k))return TEKST.get(k);
     const sok=async(t,a)=>{const L=await nettJson('lrclib.net','/api/search?'+new URLSearchParams({track_name:t.slice(0,200),artist_name:a.slice(0,200)}));return(Array.isArray(L)?L:[]).filter(x=>x&&(!(o.d>0)||Math.abs(x.duration-o.d)<=3)&&(x.instrumental||x.syncedLyrics||x.plainLyrics)).sort((a,b)=>!!b.syncedLyrics-!!a.syncedLyrics||Math.abs(a.duration-o.d)-Math.abs(b.duration-o.d))[0]};
-    let x=await sok(o.t,o.a);if(spiller)return'';const t=forenkle(o.t),a=o.a.split(/, |; /)[0];if(!x&&(t!==o.t||a!==o.a)&&t)x=await sok(t,a);
+    let x=await sok(o.t,o.a);const t=forenkle(o.t),a=o.a.split(/, |; /)[0];if(!x&&(t!==o.t||a!==o.a)&&t)x=await sok(t,a);
     const kort=v=>typeof v==='string'?v.slice(0,3e4):'',svar=JSON.stringify({t:o.t,a:o.a,synk:kort(x?.syncedLyrics),tekst:kort(x?.plainLyrics),instr:!!x?.instrumental});TEKST.set(k,svar);if(TEKST.size>20)TEKST.delete(TEKST.keys().next().value);return svar};
   // Lesingene siden kan be om, utenom vanlige filer.
   // Lukker ett spill, bare etter et trykk. Først pent, slik krysset gjør. Tvinges bare når tving er 1, som siden først spør om. Svarer 'borte', 'staar' eller 'nekt' etter høyst ti sekunder.
@@ -612,12 +625,14 @@ while($true){
     aiTekst=c=>typeof c==='string'?c:(Array.isArray(c)?c:[]).map(x=>x?.type==='text'?x.text:'').join(' '),
     // Er den første meldingen tom, bare et bilde, bare en lenke eller et par bokstaver, er det den neste som sier hva økta handler om.
     aiSvak=t=>!t||t==='A picture'||t.trim().length<6,aiForste=(S,t)=>{if(!aiSvak(S.forste))return;const n=aiForst(t)||(t.trim()?' ':'');if(!S.forste||n&&(!aiSvak(n)||!S.forste.trim())){S.forste=n||S.forste;S.hel0=aiForst(t,400).trim()}};
-  const aiLinje=(S,l,k)=>{
+  let aiBestilling=null;
+  const aiLinje=(S,l,k,offset)=>{
     // En lang linje er nesten alltid svaret fra et verktøy. Da holder det å vite hvilket. Meldinger med bilder og lange svar fra AI-en leses som alle andre.
     if(l.length>3e5&&/"type":\s*"(?:tool_result|function_call_output|custom_tool_call_output)"/.test(l.slice(0,2e3))){const t=/"timestamp":\s*"([^"]{10,40})"/.exec(l),n=t&&Date.parse(t[1]);if(n&&(S.kopi||S.t0&&n<S.t0))return;if(n){S.e=Math.max(S.e,n);aiMerkT(S,n)}for(const m of l.slice(0,2e3).matchAll(/"(?:tool_use_id|call_id)":\s*"([\w-]{1,80})"/g))S.open.delete(m[1]);return}
     let o;try{o=JSON.parse(l)}catch{return}if(!o||typeof o!=='object')return;const t=Date.parse(o.timestamp)||0;
     // En kopi av en økt har hele den gamle samtalen først. Den er alt talt i økta den kom fra, så her tas bare navnet og modellen.
     if(k==='c'&&t){if(!S.t0)S.t0=o.type==='queue-operation'?t:1;if(t<S.t0){if(o.type==='user'&&!S.forste&&aiSkrev(o)==='melding')S.forste=aiForst(aiTekst(o.message.content));return}}
+    if(k==='x'&&typeof aiBestilling!=='undefined'&&aiBestilling)aiBestilling.motta(S,o,offset);
     if(k==='x'){const p=o.payload;if(o.type==='session_meta'&&p?.forked_from_id&&!S.meta)S.kopi={id:p.id,t};else if(S.kopi){if(p?.type==='thread_settings_applied'&&p.thread_id===S.kopi.id||t>S.kopi.t+5e3)S.kopi=null;else{const u=p?.type==='token_count'&&p.info?.total_token_usage;if(u)S.sum0=S.sum=[aiTall(u.output_tokens),Math.max(0,aiTall(u.input_tokens)-aiTall(u.cached_input_tokens)),aiTall(u.cached_input_tokens)];else if(o.type==='turn_context'&&typeof p?.model==='string')S.modell=p.model;else if(p?.type==='user_message'||p?.type==='item_completed'&&p.item?.type==='UserMessage')S.forste||=aiForst(aiMeldt(p));return}}}
     if(t){S.s=S.s?Math.min(S.s,t):t;S.e=Math.max(S.e,t);aiMerkT(S,t);if(k==='c'?o.type==='user'||o.type==='assistant':/^(?:user_message|agent_message|item_completed|function_call|custom_tool_call|local_shell_call|web_search_call)$/.test(o.payload?.type))S.ekte=t}{const c=k==='c'?o.cwd:o.type==='session_meta'?o.payload?.cwd:'';if(S.w===null&&typeof c==='string'&&c)S.w=aiKort(c.split(/[\\/]+/).filter(Boolean).pop(),200)}
     if(k==='c'){
@@ -650,13 +665,15 @@ while($true){
   // Med en frist gir den seg når tiden er ute, og fortsetter der den slapp neste gang. «hel» sier at loggen er lest til enden minst én gang. Bare én leser av gangen, så ingen linje telles to ganger.
   const aiLesLogg=async(f,k,st,glem,frist)=>{let S=AIS.get(f);while(S?.les&&!frist){await S.les;S=AIS.get(f)}if(S?.les)return S;
     // En annen kan ha lest lenger enn størrelsen vi fikk. Da er loggen ikke kortere, og skal ikke leses på nytt.
-    if(S&&st.size<S.o){st=await fs.promises.stat(f);return st.size<S.o?(AIS.delete(f),aiLesLogg(f,k,st,glem,frist)):aiLesLogg(f,k,st,glem,frist)}if(!S||st.size<S.o)S=aiNy();S.brukt=Date.now();if(S.o===st.size){S.hel=true;AIS.set(f,S);return S}
+    if(S&&st.size<S.o){st=await fs.promises.stat(f);return st.size<S.o?(AIS.delete(f),aiLesLogg(f,k,st,glem,frist)):aiLesLogg(f,k,st,glem,frist)}if(!S||st.size<S.o)S=aiNy();
+    if(k==='x'&&typeof aiBestilling!=='undefined'&&aiBestilling)aiBestilling.følg(S,f,st);
+    S.brukt=Date.now();if(S.o===st.size){S.hel=true;AIS.set(f,S);return S}
     if(frist&&Date.now()>=frist)return S;let klar;S.les=new Promise(r=>klar=r);try{return await aiLesInn(S,f,k,st,glem,frist)}finally{S.les=null;klar()}};
   const aiLesInn=async(S,f,k,st,glem,frist)=>{
     // Hele loggen leses, også når den er stor. Hoppet vi over begynnelsen, ble tokens borte eller havnet på feil dag. Grensen er bare et vern.
     if(!S.o&&st.size>4e9){S.o=st.size-4e9;S.kuttet=true}
     const h=await fs.promises.open(f,'r');try{const b=Buffer.alloc(4194304);while(S.o<st.size&&!spiller&&!(frist&&Date.now()>=frist)){const{bytesRead:n}=await h.read(b,0,b.length,S.o);if(!n)break;S.o+=n;
-      let a=0;for(let i;(i=b.subarray(0,n).indexOf(10,a))>=0;a=i+1){const d=b.toString('latin1',a,i);const l=Buffer.from((S.rest||'')+d,'latin1').toString('utf8');S.rest='';if(l.trim())aiLinje(S,l,k)}S.rest+=b.toString('latin1',a,n);if(S.rest.length>3e7)S.rest='';await new Promise(r=>setImmediate(r))}}finally{await h.close()}
+      let a=0;for(let i;(i=b.subarray(0,n).indexOf(10,a))>=0;a=i+1){const d=b.toString('latin1',a,i);const offset=S.o-n+a-S.rest.length,l=Buffer.from((S.rest||'')+d,'latin1').toString('utf8');S.rest='';if(l.trim())aiLinje(S,l,k,offset)}S.rest+=b.toString('latin1',a,n);if(S.rest.length>3e7)S.rest='';await new Promise(r=>setImmediate(r))}}finally{await h.close()}
     if(S.o>=st.size)S.hel=true;if(!glem||frist)AIS.set(f,S);return S};
   // Loggene til agentene en økt har startet. De kan ligge i egne mapper under subagents.
   const aiAgenter=async f=>{const m=path.join(f.slice(0,-6),'subagents');try{return(await fs.promises.readdir(m,{recursive:true})).filter(n=>/^agent-[\w-]{1,80}\.jsonl$/.test(path.basename(n))).map(n=>path.join(m,n))}catch{return[]}};
@@ -868,8 +885,9 @@ while($true){
     if(p==='panel:'){const[k,h,g]=JSON.parse(d);if(lite&&!lite.isDestroyed())lite.webContents.executeJavaScript(`vis(${JSON.stringify(String(k))},${JSON.stringify(String(h))},${+g||0})`).catch(()=>{});return true}
     if(p==='tast:'){const[t,s]=String(d).split('|');if(t&&!TASTER.includes(t))throw Error('EINVAL: tast');tast=t;tastSpill=s==='1';if(!tastReg())throw Error('TAST: opptatt');return true}
     if(p==='musikk:')return musikkTrykk(String(d));
+    if(p==='ramme:')return settRamme(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
-    if(p==='spiller:'){spillBak=d==='3';spillMålt=spillBak||d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent||spillBak)motor?.avbryt();jobber?.spill();if(spiller){varselBort();musSlutt()}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='spiller:'){spillBak=d==='3';spillMålt=spillBak||d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent||spillBak)motor?.avbryt();jobber?.spill();if(spiller)varselBort();tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();else motor?.avbryt();return true}
     if(p==='spilliste:')return spilliste(String(d));
@@ -885,6 +903,7 @@ while($true){
     if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');laas.slett(SKONTO);return true}
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
+    if(p==='slettbilde:')return slettbilde(String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
     if(p==='slett-kopier:'){fs.rmSync(LITE,{recursive:true,force:true});fs.rmSync(VB,{recursive:true,force:true});fs.rmSync(PRIKON,{recursive:true,force:true});fs.rmSync(VAREB,{recursive:true,force:true});
       // Listene som er hentet fra nettet, hentes igjen når de trengs. saker.js har sine i minnet også.
@@ -903,14 +922,19 @@ while($true){
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Skrive og svare på AI-siden. Også i sin egen fil, av samme grunn.
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
-  const aichat=last('aichat.js',{http:require('http'),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
+  const aichat=last('aichat.js',{http:require('http'),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,spillApent:()=>spillApent,spillBak:()=>spillBak,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
+  if(aichat?.fraLogg&&bundle.files['nylogg.js']){
+    aiBestilling=last('nylogg.js',{svar:x=>aichat.fraLogg(x),avslag:x=>aichat.fraLogg(x)});
+    for(const e of ['suspend','resume'])powerMonitor.on(e,()=>aiBestilling?.dvale())
+  }
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
   const ideMappe=async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
   const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
   const minide=last('minide.js',{spiller:()=>spiller});
-  const ideer=last('ideer.js',{spiller:()=>spiller,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
+  const ideLogg=async I=>{const M={};for(const k of['c','x']){const N=I.filter(i=>i[0]===k),L=N.length?await aiFiler(k,true):[];for(const i of N)M[i]=(await aiLogg(k,i.slice(1),L))?.mappe||''}return M};
+  const ideer=last('ideer.js',{spiller:()=>spiller,husket:()=>{const M={};for(const[i,x]of Object.entries(aiHusket()))if(Array.isArray(x)&&typeof x[0]==='string')M[i]=x[0];return M},fraLogg:ideLogg,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
   // De siste endringene i et prosjekt, lest med git på PC-en.
   const endringer=last('endringer.js',{tekst,spiller:()=>spiller,mappeTil:ideMappe});
   // Det du sier i mikrofonen, blir tekst på PC-en. Siden får bare teksten.
@@ -926,12 +950,14 @@ while($true){
   const prosjekt=last('prosjekt.js',{nyesteProgram,spiller:()=>spiller,versjon:String(bundle.v||''),navn:p=>dev?global.__navn?.(p)||'':app.getApplicationNameForProtocol(p),skriv:t=>clipboard.writeText(t),vindu:m=>aiVindu(['claude'],m),velg:async()=>{if(dev&&global.__velg)return global.__velg;const r=await dialog.showOpenDialog(win,{title:'Choose a folder, or make a new one',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']});return r.canceled?'':r.filePaths[0]||''}});
   // Køen for tungt arbeid i bakgrunnen, og jobben som leser tall fra opptakene. Går bare når ingen spill er åpne.
   // Spotify legger seg gjerne foran når den åpner en lenke. Var MAYA foran, hentes den tilbake én gang, så du blir der du trykket.
-  const apneSpotify=async(u,kald)=>{const her=win?.isFocused();if(her){const tilbake=()=>setTimeout(()=>{if(!spiller&&win&&!win.isDestroyed()&&win.isVisible())win.focus()},150);win.once('blur',tilbake);setTimeout(()=>win?.removeListener('blur',tilbake),kald?5e3:2500)}await shell.openExternal(u,{activate:false})};
-  const sangko=last('sangko.js',{ARTDIR,nettJson,mb,mbPlass,tekst,ADRESSE,spiller:()=>spiller,mus:()=>win32&&!spiller?(mus&&!mus.dod?mus:musStart()).siste:null,apne:apneSpotify,trykk:k=>{if(win32&&!spiller)(mus&&!mus.dod?mus:musStart()).p.stdin.write(k+'\n')},klar:()=>new Promise(r=>{if(!win32||spiller)return r();const m=mus&&!mus.dod?mus:musStart();(m.klar||=[]).push(r);setTimeout(r,4e3)}),...(dev&&process.env.ALTMULIG_NETT?{tid:{takt:5}}:{})});
+  // Måleskriptet ser bare etter spillet hvert femte sekund. Har MAYA tastaturet, er ikke spillet foran, uansett hva det sist sa. Spotify tar tastaturet et øyeblikk når lenken åpnes, og det teller heller ikke.
+  let sangApnet=0;const spillForan=()=>spiller&&!win?.isFocused()&&Date.now()-sangApnet>2500,sangMus=()=>win32&&(!spillForan()||sangko?.paa())?(mus&&!mus.dod?mus:musStart()):null;
+  const apneSpotify=async(u,kald)=>{sangApnet=Date.now();const her=win?.isFocused();/* Hjelperen gir tastaturet tilbake, og vet hvilket vindu som skal ha det. */if(her&&!(mus&&!mus.dod)){const tilbake=()=>setTimeout(()=>{if(!spiller&&win&&!win.isDestroyed()&&win.isVisible())win.focus()},150);win.once('blur',tilbake);setTimeout(()=>win?.removeListener('blur',tilbake),kald?5e3:2500)}await shell.openExternal(u,{activate:false})};
+  const sangko=last('sangko.js',{ARTDIR,nettJson,mb,mbPlass,tekst,ADRESSE,spiller:spillForan,mus:()=>sangMus()?.siste??null,apne:apneSpotify,trykk:k=>{sangMus()?.p.stdin.write(k+'\n')},klar:()=>new Promise(r=>{const m=sangMus();if(!m)return r();(m.klar||=[]).push(r);setTimeout(r,4e3)}),...(dev&&process.env.ALTMULIG_NETT?{tid:{takt:5}}:{})});
   const jobber=opptak&&last('jobber.js',{apent:global.__opptak&&dev?global.__opptak.apent:undefined,vakt:dev&&global.__opptak?.vakt,venter:dev&&global.__opptak?.jobbvent,logg:opptak.logg,spiller:()=>spillApent,opptatt:()=>opptak.opptatt(),si:t=>side('jobber',t)});
   const hentJs=fil=>{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports};
   let tallfra=null;if(jobber)try{const kode={};for(const n of['leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','sider.js'])kode[n]=bundle.files[n];const m={exports:{}};new Function('module','require','process',kode['battlepass.js'])(m,require,process);
-    tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),kampjobb:hentJs('kampjobb.js'),kamper:hentJs('kamper.js'),sidejobb:hentJs('sidejobb.js'),sider:hentJs('sider.js')(),srnavn:hentJs('srnavn.js'),ginavn:hentJs('ginavn.js'),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl({...tallfra,slipp:jobber.slipp});tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
+    tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),kampjobb:hentJs('kampjobb.js'),kamper:hentJs('kamper.js'),sidejobb:hentJs('sidejobb.js'),sider:hentJs('sider.js')(),kontroll:hentJs('kontroll.js'),ledig:jobber.ledig,prøvIgjen:jobber.prøvIgjen,srnavn:hentJs('srnavn.js'),ginavn:hentJs('ginavn.js'),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl({...tallfra,slipp:jobber.slipp});tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
   const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
@@ -971,6 +997,8 @@ while($true){
     await motor.prøv(bundle.skall);
     if(motor.klar()&&motorFri()){menu();if(!win.isVisible())await byttMotor(false)}
   }
+  // Måleskriptet går på stdin. På kommandolinjen stopper Windows på 32 767 tegn, og da ville målingen sluttet. Navnet står her så skriptet er lett å kjenne igjen blant programmene.
+  const MAALSTART="$maya='AltMulig.Win'; . ([ScriptBlock]::Create((New-Object IO.StreamReader ([Console]::OpenStandardInput()),([Text.Encoding]::UTF8)).ReadToEnd()))";
   const api={
     ready(){sideKlar=true;motor?.startet(bundle.skall);if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
     // Trykker du selv, skal du få vite at det ikke gikk an å spørre.
@@ -979,7 +1007,7 @@ while($true){
     read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():lesTwitch(String(p))?lesTwitch(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
-        const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
+        const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-InputFormat','None','-Command',MAALSTART],{windowsHide:true});kids.set(id,p);p.stdin.on('error',()=>{});p.stdin.end(bundle.files['maling.txt']);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
         p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('close',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.

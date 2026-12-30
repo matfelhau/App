@@ -3,7 +3,7 @@
 // Alt må stå på den siden oppskriften kjenner. Passer det ikke, blir det ingenting. Hele teksten lagres aldri, bare disse feltene. UID-en står under det som leses.
 // Øk VERSJON når en oppskrift endres, så opptakene leses på nytt.
 module.exports=()=>{
-  const VERSJON=2,tall=t=>{const s=String(t).replace(/[\s,]/g,'');return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
+  const VERSJON=4,tall=t=>{const s=String(t).replace(/[\s,]/g,'');return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
   const midt=x=>x.y+x.h/2,mx=x=>x.x+x.b/2,god=L=>L.filter(x=>x.p>=.8),har=(L,re,f)=>L.find(x=>re.test(x.t)&&(!f||f(x)));
   // Navn skrives av spillet. Tegn som bare er støy fra lesingen, gjør at linjen ikke brukes.
   const navn=t=>{const s=t.replace(/^[^\p{L}\d]+|[^\p{L}\d.!?)]+$/gu,'').replace(/\s+/g,' ');return/^[\p{Script=Latin}\d][\p{Script=Latin}\d '’.,:&()!?/-]{1,60}$/u.test(s)?s:''};
@@ -65,6 +65,14 @@ module.exports=()=>{
   // Gangetegnet leses som *, × eller x, med og uten mellomrom foran.
   const ganger=t=>navn(t.replace(/\s*[*×]\s*(\d)/g,' x$1')),en1=L=>L.length===1?L[0]:null,ved=(L,a,b)=>en1(L.filter(x=>x.x>a.x+a.b*.8&&x.x<a.x+a.b+b&&Math.abs(midt(x)-midt(a))<16));
   const nte=[
+    // Siden Info for én karakter. Sidene glir inn og ut, så alt må stå der samtidig: navnet, elementet, typen, rollen, nivået og de seks tallene. Prosenten må ha komma, ellers kan 5.00 bli lest som 500.
+    function figur(L){if(!har(L,/^\W*info\W*$/i,x=>x.x<200&&x.y<90)||!har(L,/^\W*attributes\W*$/i,x=>x.x>1250&&x.y>370&&x.y<450))return[];const H=L.filter(x=>x.x>1270&&x.x<1740),en=(re,a,b)=>en1(H.filter(x=>x.y>a&&x.y<b).map(x=>re.exec(x.t)).filter(Boolean));
+      const n=en1(H.filter(x=>x.x<1330&&x.y>175&&x.y<235&&x.h>24&&navn(x.t).length>2)),e=en(/^\W*(incantation|chaos|anima|lakshana|psyche|cosmos)\W*$/i,175,235),a=en(/^\W*(gas|liquid|plasma|solid|condensate)\W*$/i,240,295),r=en(/^\W*(damage|buff|survival)\W*$/i,240,295),l=en(/^\W*l[vy]l\W{0,3}(\d{1,3})\s*\/\s*(\d{2,3})\W*$/i,300,350);if(!n||!e||!a||!r||!l||+l[1]<1||+l[1]>+l[2]||+l[2]>100||+l[2]%10)return[];
+      // De seks radene står alltid i samme rekkefølge, 48 fra hverandre. Tegnet foran navnet gjør at et navn av og til ikke leses. Da holder det at minst fire av navnene står på sin plass, og at ingen står feil.
+      const d={element:stor(e[1]),art:stor(a[1]),rolle:stor(r[1]),niva:+l[1],maks:+l[2]},y0=midt(har(H,/^\W*attributes\W*$/i))+50;let treff=0;for(const[i,[k,re,pst]]of[['hp',/^.{0,2}\bhp\W*$/i],['atk',/^.{0,2}\W?atk\W*$/i],['def',/^.{0,2}\W?def\W*$/i],['krit',/^\W*crit\s*r/i,1],['kritskade',/^\W*crit\s*d/i,1],['dmg',/^\W*universal\s*dmg/i,1]].entries()){
+        const rad=H.filter(x=>Math.abs(midt(x)-y0-i*48)<14),N=rad.filter(x=>x.x<1480&&/[a-z]{2}/i.test(x.t)),v=en1(rad.filter(x=>x.x>1590&&x.x+x.b>1690)),m=v&&(pst?/^(\d{1,3}\.\d{2})\s*%$/.exec(v.t.trim())?.[1]:tall(v.t));if(!m&&m!==0||N.some(x=>!re.test(x.t)))return[];treff+=N.length?1:0;d[k]=+m}
+      if(treff<4)return[];
+      return[{type:'karakter',k:navn(n.t),d}]},
     // Kortet viser seg første gang du er i spillet den dagen. Dagene er alle du har igjen, også når flere er kjøpt på forhånd.
     function kort(L){const h=har(L,/^\W*riftcrystal\s*mining\s*permit\W*$/i,x=>x.y<220),t=h&&en1(L.map(x=>/^\W*remaining\W*(\d{1,3})\s*d\W*$/i.exec(x.t)).filter(Boolean));return t&&+t[1]<=400?[{type:'kort',k:'Riftcrystal Mining Permit',d:{igjen:+t[1]}}]:[]},
     // Energien står øverst til høyre på kartet og ved inngangen til en kamp, og under belønningen etterpå. City Stamina står til venstre for den på kartet, og fylles bare én gang i uken.
@@ -93,13 +101,36 @@ module.exports=()=>{
       if(h&&t&&f&&navn(f[1]))ut.push({type:'banner',k:navn(h.t),d:{hvem:navn(f[1]),igjenMin:t}});if(v&&v[0]<=90)ut.push({type:'garanti',k:'Limited Board',d:{v:v[0],tak:90}});
       const N=L.filter(x=>x.y<70&&x.x>1100&&x.x<1780&&/^\d[\d,]*$/.test(x.t)).map(x=>({v:tall(x.t),h:x.x+x.b})),a=en1(N.filter(x=>x.h>1525&&x.h<1560)),d=en1(N.filter(x=>x.h>1360&&x.h<1395));if(a&&a.v!==null)ut.push({type:'valuta',k:'Annulith',d:{v:a.v}});if(d&&d.v!==null)ut.push({type:'valuta',k:'Solid Dice',d:{v:d.v}});return ut},
     // Listen over kast: hva du fikk, og når. En rad er med bare når både navnet og tiden er lest.
-    function kast(L){if(!har(L,/^\W*dice\s*roll\s*records\W*$/i)||!har(L,/^\W*acquisition\s*time\W*$/i))return[];const M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],ut=[];
-      for(const x of L){const m=/^\W*([a-z]{3})\w*\.?\s*(\d{1,2}),\s*(\d{4})\s*(\d\d:\d\d:\d\d)\W*$/i.exec(x.t),i=m?M.indexOf(m[1].toLowerCase()):-1;if(i<0||+m[2]>31)continue;const n=en1(L.filter(y=>y.x<1000&&y.x+y.b/2>650&&Math.abs(midt(y)-midt(x))<14).map(y=>/^\W*(character|arc)\s*[-–—]\s*(.+)$/i.exec(y.t)).filter(Boolean)),k=n&&navn(n[2]);if(!k)continue;const dag=`${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`;ut.push({type:'kast',k,d:{slag:n[1].toLowerCase()==='arc'?'arc':'karakter',dag,kl:m[4]}});if(/^c/i.test(n[1]))ut.push({type:'eier',k,d:{}})}return ut},
+    function kast(L){if(!har(L,/^\W*dice\s*roll\s*records\W*$/i)||!har(L,/^\W*acquisition\s*time\W*$/i))return[];const M=['january','february','march','april','may','june','july','august','september','october','november','december'],ut=[];
+      for(const x of L){
+        const m=/^\W*([a-z]{3,})\.?\s*(\d{1,2}),\s*(\d{4})\s*((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)\W*$/i.exec(x.t);if(!m)continue;
+        const måned=m[1].toLowerCase(),i=M.findIndex(n=>måned===n||måned===n.slice(0,3)||måned==='sept'&&n==='september');
+        if(i<0||!+m[3]||+m[2]<1||+m[2]>new Date(Date.UTC(+m[3],i+1,0)).getUTCDate())continue;
+        const n=en1(L.filter(y=>y.x<1000&&y.x+y.b/2>650&&Math.abs(midt(y)-midt(x))<14).map(y=>/^\W*(character|arc)\s*[-–—]\s*(.+)$/i.exec(y.t)).filter(Boolean)),k=n&&navn(n[2]);if(!k)continue;const dag=`${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`;ut.push({type:'kast',k,d:{slag:n[1].toLowerCase()==='arc'?'arc':'karakter',dag,kl:m[4]}});if(/^c/i.test(n[1]))ut.push({type:'eier',k,d:{}})}return ut},
     function rang(L){const ut=[];for(const[re,k,tak]of[[/^\W*hunter\s*level\W*(\d{1,3})?\W*$/i,'Hunter Level',100],[/^\W*appraisal\s*level\W*(\d{1,2})\W*$/i,'Appraisal Level',20]]){const T=L.map(x=>({x,m:re.exec(x.t)})).filter(o=>o.m);if(T.length!==1)continue;const o=T[0],v=o.m[1]?+o.m[1]:(x=>x&&tall(x.t))(ved(L,o.x,60));if(v>0&&v<=tak)ut.push({type:'rang',k,d:{v}})}return ut},
     // Kartet: hvor mye av området som er utforsket. Navnet på området står rett over.
     function kart(L){const x=en1(L.map(x=>({x,m:/^\W*footprint\s*points\s*(\d{1,3})\s*%\W*$/i.exec(x.t)})).filter(o=>o.m&&o.x.y<140&&+o.m[1]<=100)),n=x&&en1(L.filter(y=>y!==x.x&&y.x<400&&y.y<x.x.y&&x.x.y-y.y<45&&navn(y.t).length>3));return n?[{type:'utforsk',k:navn(n.t),d:{pst:+x.m[1]}}]:[]}
   ];
-  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness/i,navn:'Neverness to Everness',les:nte}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
+  // Kampene. «Enemies Left» står til venstre så lenge kampen varer, og «Challenge Successful» midt på når den er vunnet. Helsen nederst sier hvem som er på banen, for den høyeste helsen er den samme som på siden til karakteren.
+  // Skaden leses aldri: tallene ligger oppå hverandre og flytter seg.
+  const NTEKAMP={felt:{merke:[80,298,186,38],teller:[80,336,64,40],hp:[896,996,130,34],niva:[762,998,48,32]},midt:[560,150,800,300]};
+  // Skilletegnet mellom de to tallene leses ikke alltid. Da må begge halvdelene være like lange, og det første tallet kan aldri være størst.
+  const helse=t=>{const s=t.replace(/[\s,.:]/g,''),m=/^(\d{3,6})\D+(\d{3,6})$/.exec(s),h=/^\d{6,12}$/.test(s)&&s.length%2===0?[0,s.slice(0,s.length/2),s.slice(s.length/2)]:null,[,a,b]=m||h||[];return b&&!/^0/.test(a+'')&&!/^0/.test(b)&&+a<=+b?+b:null};
+  // Får det som sto i hvert bilde, og svarer med en kamp når den er vunnet. Tiden er med bare når kampen er sett fra begynnelsen til slutten uten opphold.
+  const kampvakt=(K,fra=0)=>{let k=null,neste=0,tapt=-1e9;const tell=(M,x)=>M.set(x,(M.get(x)||0)+1);return{
+    // Hva som skal leses nå. Utenfor en kamp holder det å se etter ordene to ganger i sekundet.
+    vil(t){if(t<neste)return k?['hp','niva']:[];neste=t+(k?.18:.45);return k?t-k.sist>.3?['merke','midt','hp','niva']:['merke','teller','hp','niva']:['merke']},
+    // Tiden det er trygt å begynne på igjen fra, om lesingen blir avbrutt.
+    til:t=>k?Math.min(t,Math.max(0,k.fra-1.5)):t,
+    // En som bare var på banen et øyeblikk, står der i noen få bilder. Derfor leses helsen i alle bildene, også i de siste før kampen er vunnet.
+    se(t,x){
+      const inn=()=>{const hp=helse(x.hp||''),n=/^\W*(\d{1,3})\W*$/.exec(x.niva||'');if(hp&&n&&+n[1]>0&&+n[1]<=100)tell(k.H,n[1]+'|'+hp)};if(k)inn();if(x.merke===undefined)return null;
+      if(/enem(y|ies)\s*left/i.test(x.merke||'')){if(!k)k={fra:t,sist:t,hel:t-fra>1&&t-tapt>600,F:new Map,H:new Map};else if(t-k.sist>2)k.hel=false;k.sist=t;
+        const f=/^\D*(\d{1,2})\s*\/\s*(\d{1,2})\D*$/.exec(x.teller||'');if(f&&+f[1]<=+f[2]&&+f[2]>0)tell(k.F,+f[2]);return null}
+      if(!k)return null;
+      if(/challenge\s*successful/i.test(x.midt||'')){const F=[...k.F].filter(f=>f[1]>1).sort((a,b)=>b[1]-a[1]),hvem=[...k.H].filter(h=>h[1]>1).map(h=>h[0].split('|').map(Number)),d={...(k.hel?{sek:Math.round(k.sist-k.fra)}:{}),...(F.length?{fiender:F[0][0]}:{}),hvem},ut={type:'kamp',k:'Fight',d,ett:true,fra:k.fra};k=null;return hvem.length?ut:null}
+      if(t-k.sist>6){k=null;tapt=t}return null}}};
+  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte,kamp:NTEKAMP}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Alt ett bilde sier. En oppskrift som feiler, skal ikke ta med seg de andre.
   const bilde=(S,L)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G))}catch{}return ut};
   // Bildene samles til funn. Det samme på rad er ett funn. Det er sikkert når det sto likt i minst to bilder, eller når det er en setning spillet bare viser et øyeblikk (ett).
@@ -113,7 +144,15 @@ module.exports=()=>{
     const N=(g,n)=>{let ut=n,c=M[g].get(n)*3;for(const[m,k]of M[g])if(m!==n&&k>=c&&en(m,n)){ut=m;c=k+1}return ut};
     return R.map(r=>({t:r.t,e:r.e.map(x=>x.type==='lag'?{...x,d:{navn:x.d.navn.map(n=>N('folk',n))}}:FOLK.test(x.type)?{...x,k:N('folk',x.k)}:x.type==='utforsk'?{...x,k:N('utforsk',x.k)}:x)}))};
   function samle(R0){
-    R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;for(const{t,e}of R)for(const x of e){const n=x.type+'|'+x.k,s=JSON.stringify(x.d),f=siste.get(n);if(f&&f.s===s&&t-f.til<=(x.ett?20:120)){f.n++;f.til=t}else{const y={t,til:t,type:x.type,k:x.k,d:x.d,n:1,s,ett:x.ett};F.push(y);siste.set(n,y)}}
+    R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;
+    // Samme figur kan stå på flere rader i bildet. Hvert kast har sin egen tid.
+    for(const{t,e}of R)for(const x of e){
+      const s=JSON.stringify(x.d),n=x.type+'|'+x.k+(x.type==='kast'?'|'+s:x.type==='kamp'?'|'+x.fra:''),f=siste.get(n);
+      if(f&&f.s===s&&t-f.til<=(x.ett?20:120)){if(t!==f.til)f.n++;f.til=t}
+      else{const y={t:x.fra??t,til:t,type:x.type,k:x.k,d:x.d,n:1,s,ett:x.ett};F.push(y);siste.set(n,y)}
+    }
+    // Kampen får navnet på stedet du gikk inn, også når du tar den om igjen med en gang.
+    let sted=null;for(const f of F.filter(f=>f.type==='domene'||f.type==='kamp').sort((a,b)=>a.t-b.t))if(f.type==='domene')sted=f;else if(sted&&f.t-sted.til<120){f.k=sted.k;sted={k:f.k,til:f.til}}
     return[...F.map(({s,ett,...f})=>({...f,sikker:f.n>1||!!ett})),...ting(R0)].sort((a,b)=>a.t-b.t)}
   // Er dagens oppdrag gjort? 4 av 4 er gjort, og er belønningen hentet hos Katheryne også, er dagen ferdig.
   const daglig=o=>{const spill=finnSpill(o.n)?.navn,S=o.e.filter(e=>e.sikker);
@@ -122,11 +161,13 @@ module.exports=()=>{
     return[...fire.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true})),...h.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true,hentet:1}))].sort((a,b)=>a.t-b.t)};
   // Bestemmer hvilke bilder det er verdt å lese teksten i. Får ti bilder i sekundet som ruter med lysstyrke, og svarer 0 (hopp over), 1 (les) eller 2 (les igjen i en annen størrelse). ulike(a,b,g) er hvor stor del av rutene som skiller mer enn g.
   // En side som åpnes, gir et sprang og så ro. Da leses den med en gang. Vanlig spill uten noen side sjekkes sjeldnere.
-  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false;return{
-    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35)sprang=t;if(u>.12&&!(likt&&u<.35))return 0;const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
+  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false,etter=0;return{
+    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35){sprang=t;etter=0}
+      // Noen sider åpnes med en lang bevegelse bak teksten, som karakterene i Neverness to Everness. Derfor sjekkes det tre ganger etter et sprang, også mens det rører seg.
+      if(u>.12&&!(likt&&u<.35)){if(u>.35||etter>2||t-sprang<[.4,1.2,2.2][etter]||t-lestT<.35)return 0;etter++;to=false;lest=r;lestT=t;return 1}const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
       if(v<.0015&&lest){if(to||!likt)return 0;to=true;lestT=t;return 2}
       if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
       to=false;lest=r;lestT=t;return 1},
     svar(e){const s=JSON.stringify(e);if(e.length){likt=s===svar?likt+1:1;tomt=0}else{likt=0;tomt++}svar=s}}};
-  return{VERSJON,SPILL,finnSpill,bilde,samle,daglig,vakt};
+  return{VERSJON,SPILL,finnSpill,bilde,samle,daglig,vakt,kampvakt};
 };

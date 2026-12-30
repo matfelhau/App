@@ -2,7 +2,7 @@ name: Prøv opptaket på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/src/opptak.*', 'program/opptak-test.js', 'program/klippliste-test.js', 'program/mangeklipp-test.js', 'program/opptak-app-test.js', 'program/src/jobber.js', 'program/src/les*.js', 'program/src/oppskrifter.js', 'program/les-*test.js', 'program/src/kamp*.js', 'program/src/side*.js', 'program/side*-test.js', 'program/kamp*-test.js', 'side/klipp*', 'side/maling.js', 'program/skjermkort-test.js', 'program/pakk.js', 'program/test/*.mp4', 'program/trygglagring-test.js', '.github/workflows/opptak-test.yml']
+    paths: ['program/src/opptak.*', 'program/opptak-test.js', 'program/klippliste-test.js', 'program/mangeklipp-test.js', 'program/opptak-app-test.js', 'program/src/jobber.js', 'program/src/kontroll.js', 'program/kontroll-test.js', 'program/src/les*.js', 'program/src/oppskrifter.js', 'program/les-*test.js', 'program/src/kamp*.js', 'program/src/side*.js', 'program/side*-test.js', 'program/kamp*-test.js', 'side/klipp*', 'side/maling.js', 'program/skjermkort-test.js', 'program/pakk.js', 'program/test/*.mp4', 'program/trygglagring-test.js', '.github/workflows/opptak-test.yml']
 jobs:
   opptak:
     strategy: { fail-fast: false, matrix: { del: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'app', 'les', 'strom', 'drap', 'laas', 'full', 'to', 'av', 'ko'] } }
@@ -19,7 +19,7 @@ jobs:
           Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue
           Add-Type -OutputAssembly "$PWD\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition 'using System;using System.Drawing;using System.Windows.Forms; public class P:Form { int i; bool bytt=System.IO.File.Exists("liksomspill.txt"); P(){ Text="Liksom-spill"; ClientSize=new Size(1000,600); TopMost=true; DoubleBuffered=true; Timer t=new Timer(); t.Interval=30; t.Tick+=delegate{ i++; Invalidate(); if(i%20==0) Activate(); if(bytt&&i==400) ClientSize=new Size(1200,700); if(bytt&&i==800) RecreateHandle(); }; t.Start(); } protected override void OnPaint(PaintEventArgs e){ e.Graphics.Clear(Color.FromArgb(i%255,80,160)); e.Graphics.FillEllipse(Brushes.Gold,(i*7)%900,200,120,120); } [STAThread] public static void Main(){ Application.Run(new P()); } }'
       - if: ${{ !contains(fromJSON('["app", "les", "strom", "drap", "laas", "full", "to", "av", "ko"]'), matrix.del) }}
-        run: node opptak-test.js ${{ matrix.del }} && node klippliste-test.js && node opptakliste-test.js && node utsnitt-test.js && node mangeklipp-test.js && node kamper-test.js && node kampjobb-test.js && node sider-test.js
+        run: node opptak-test.js ${{ matrix.del }} && node klippliste-test.js && node opptakliste-test.js && node utsnitt-test.js && node mangeklipp-test.js && node kamper-test.js && node kampjobb-test.js && node sider-test.js && node kontroll-test.js
       # Appen pakkes med en nøkkel som bare finnes i denne kjøringen, så koden på grenen er den som prøves.
       - name: Hele appen
         if: ${{ contains(fromJSON('["app", "les", "strom", "drap", "laas", "full", "to", "av", "ko"]'), matrix.del) }}

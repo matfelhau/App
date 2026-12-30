@@ -13,6 +13,21 @@ const idePr=()=>nyProsjekter().filter(p=>p.w===ideW||!aiBorte(p.w)),ideP=()=>{if
 const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l);return l==='vent'?L:L.sort((a,b)=>(a.st?.v==='done')-(b.st?.v==='done')||b.s.t-a.s.t)},ideNaa=()=>{const L=ideI('vent');return L.find(x=>x.id===ideId)||L[0]||null};
 // Tegnes ikke på nytt mens du skriver en kommentar.
 const ideRolig=()=>['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
+/* ---------- Mappene ---------- */
+// IDEMAPPE={prosjekt: en økt der mappen finnes, eller '' når mappen er borte}. Bare i minnet, og bare visningen: idéer, svar, timer og filer røres aldri. Uten svar vises prosjektet som før.
+const IDEMAPPE=new Map;let ideMapT=0,ideMapG=false;
+async function ideMapper(){
+  if(!own||demo||!loaded||ideMapG||document.hidden||playing())return;
+  const P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).slice(0,400);if(!P.length)return;ideMapG=true;ideMapT=Date.now();
+  try{
+    const R=JSON.parse(await desk.fs.readFile('idemapper:'+P.map(p=>aiEgne(p.O).sort((a,b)=>b.e-a.e).slice(0,40).map(o=>o.id).join()).join(';')));
+    // Mens du skriver, eller en dialog er åpen, står prosjektet. Ellers kunne et svar havnet i et annet.
+    if(!Array.isArray(R)||R.length!==P.length||ideRolig()||ideStarter||$('dlg').open){ideMapT=0;return}
+    let nytt=false;P.forEach((p,i)=>{const id=R[i],før=IDEMAPPE.get(p.w);if(typeof id!=='string'||id===før)return;IDEMAPPE.set(p.w,id);if(id===''||før!==undefined||IDX.get(p.w)?.st==='flyttet'){nytt=true;IDX.delete(p.w);IDEANT.delete(p.w)}});
+    if(nytt){if(ideVises())draw();else soft();if(NY)nyTegn()}
+  }catch{}finally{ideMapG=false}
+}
+const ideMapSe=()=>{if(Date.now()-ideMapT>(ideVises()?2e4:6e5))ideMapper()};
 /* ---------- Hentingen ---------- */
 const ideVises=()=>page==='ai'&&aiFane==='aiide'&&!aiHer()||pjsI()&&pjsF()==='ideer';
 // Ett oppslag per prosjekt. Bare lesingen av det valgte prosjektet kan tegne siden på nytt.
@@ -45,7 +60,7 @@ async function ideForhand(){
   }}finally{ideLeser=false}
 }
 async function ideTell(){if(!own||demo||playing())return;const P=idePr();if(!P.length)return;ideTellT=Date.now();const før=JSON.stringify([...IDEANT]);try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+P.map(p=>p.id).join()));for(const p of P)if(o[p.id]>=0&&p.w!==ideP()?.w)IDEANT.set(p.w,+o[p.id])}catch{}if(ideVises()&&JSON.stringify([...IDEANT])!==før)soft()}
-setInterval(()=>{ideHent();if(ideVises()&&!pjsI()&&!document.hidden&&Date.now()-ideTellT>6e4)ideTell()},8e3);
+setInterval(()=>{ideMapSe();ideHent();if(ideVises()&&!pjsI()&&!document.hidden&&Date.now()-ideTellT>6e4)ideTell()},8e3);
 /* ---------- Økten som lager idéer ---------- */
 const ideJobbNokkel=x=>x.id+'|'+x.nr,ideJobbSpor=()=>[...IDEJOBB.values()].some(j=>!j.slutt);
 // vent = økten spør deg om noe, jobb = den jobber, ferdig = den har svart eller stoppet.
@@ -86,7 +101,7 @@ function ideBeFelt(p,avbryt){
   const k=ideProg(p),g=agHoved(k),n=aiProg(k),fins=nyFinnes(k),S=ideStart?.inne&&ideStart.p.w===p.w?ideStart:null,gaar=!!S&&ideStarter;
   return`<form class="iqbe" id="iqbe"><h3>Ideas for ${esc(p.w)}</h3><textarea class="in" id="iqom" rows="3" maxlength="2000" placeholder="What should they be about? You can leave this empty" aria-label="What should they be about?" ${gaar?'readonly':''}>${esc(IDEOM.get(p.w)||'')}</textarea>
    <div><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([q,i])=>`<button type="button" data-do="iqmed" data-id="${q}" aria-pressed="${k===q}">${ic(i)}${aiProg(q)}</button>`).join('')}</div>${avbryt?'<button type="button" class="bt" data-do="iqavbryt">Cancel</button>':''}<button class="bt bk" ${gaar||ideStarter||!fins?'disabled':''}>${gaar?`${aySpinn}Starting…`:`${ic('lightbulb')}Give me five ideas`}</button></div>
-   <p class="m">${fins?g?`${agIgjen(g)}% left of your ${n} limit. `:'':`${n} was not found on this PC. `}<button type="button" class="under" data-do="iqhele">See the whole message</button></p><p class="er" role="alert">${esc(S?.spill&&!playing()&&Date.now()-S.spill>15e3?'':S?.feil||'')}</p></form>`;
+   <p class="m">${fins?g?`${agIgjen(g)}% left of your ${n} limit. `:'':`${n} wasn’t found on this PC. `}<button type="button" class="under" data-do="iqhele">See the whole message</button></p><p class="er" role="alert">${esc(S?.spill&&!playing()&&Date.now()-S.spill>15e3?'':S?.feil||'')}</p></form>`;
 }
 /* ---------- Fanen ---------- */
 const ideNav=p=>`<nav class="iqnav" aria-label="Projects">${idePr().map(q=>{const n=IDEANT.get(q.w)||0;return`<button data-do="iqpro" data-id="${esc(q.w)}" ${q.w===p?.w?'aria-current="page"':''}>${ic('folder')}<span class="el">${esc(q.w)}</span>${IDEJOBB.has(q.w)&&!IDEJOBB.get(q.w).tom?aySpinn:n?`<em aria-label="${n} waiting">${n}</em>`:''}</button>`}).join('')}<button class="iqpan" data-do="iqmaya" ${p?'':'aria-current="page"'}>${ic('sparkles')}<span class="el">MAYA</span>${miVent()?`<em aria-label="${miVent()} waiting">${miVent()}</em>`:''}</button></nav>`;
@@ -122,7 +137,8 @@ function ayIdeFane(){
 }
 // Knappen øverst på siden for ett prosjekt. På fanen Ideas står den ved navnet på prosjektet.
 const ideKnapp=()=>{const p=pjsI()&&own&&!demo&&ideP();return p&&!IDEJOBB.has(p.w)&&ideFelt!==p.w&&!(IDX.get(p.w)?.st==='ok'&&!IDX.get(p.w).L.length)?`<button class="bt bk" data-do="iqflere" id="iqflere">${ic('lightbulb')}Give me ideas</button>`:''};
-function ideEtter(){if(!ideVises())return;document.querySelectorAll('.iqr:not([inert]) [data-iqb]').forEach(ideFyll);const w=ideP()?.w;if(miPaa()){if(!MI)setTimeout(miLes);ideForhand()}else if(!IDX.has(w)&&!ideFeil.has(w)&&!ideHenter.has(w))setTimeout(ideHent);else ideForhand();if(!ideTellT&&!pjsI())setTimeout(ideTell);
+setTimeout(ideMapSe,1500);
+function ideEtter(){if(!ideVises())return;setTimeout(ideMapSe);document.querySelectorAll('.iqr:not([inert]) [data-iqb]').forEach(ideFyll);const w=ideP()?.w;if(miPaa()){if(!MI)setTimeout(miLes);ideForhand()}else if(!IDX.has(w)&&!ideFeil.has(w)&&!ideHenter.has(w))setTimeout(ideHent);else ideForhand();if(!ideTellT&&!pjsI())setTimeout(ideTell);
   if(desk&&!nyKan&&!ideKanT){ideKanT=1;desk.fs.readFile('prosjektmulig:').then(s=>{nyKan=JSON.parse(s);if(ideVises())soft()}).catch(()=>{})}
   const n=document.querySelector('.iqnav');if(n){n.scrollLeft=ideNavX;n.onscroll=()=>ideNavX=n.scrollLeft}}
 /* ---------- Svaret ---------- */
@@ -174,7 +190,7 @@ function ideDialog(tit,tekst,knapp,lager){const p=ideP();if(!p||ideStarter)retur
 function ideDlg(){
   const S=ideStart,f=$('iqtx'),v=f?[f.value,f.selectionStart,f.selectionEnd,f.scrollTop,document.activeElement===f]:null,n=aiProg(S.k),g=agHoved(S.k),fins=nyFinnes(S.k);if(v)S.tekst=v[0];
   $('dlg').innerHTML=`<form class="f iqd" id="iqd"><h2>${esc(S.tit)}</h2><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([k,i])=>`<button type="button" data-do="iqprog" data-id="${k}" aria-pressed="${S.k===k}">${ic(i)}${aiProg(k)}</button>`).join('')}</div><textarea class="in" id="iqtx" maxlength="20000" aria-label="The message" ${ideStarter?'readonly':''}></textarea>
-   <p class="m">${fins?`This counts on your ${n} limit${g?`. ${agIgjen(g)}% left ${agLengde(g[0])}`:''}.`:`${n} was not found on this PC.`}</p><p class="er" role="alert">${esc(S.feil)}</p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" ${ideStarter||!fins?'disabled':''}>${ideStarter?`${aySpinn}Starting…`:`${S.knapp} with ${n}`}</button></div></form>`;
+   <p class="m">${fins?`This counts on your ${n} limit${g?`. ${agIgjen(g)}% left ${agLengde(g[0])}`:''}.`:`${n} wasn’t found on this PC.`}</p><p class="er" role="alert">${esc(S.feil)}</p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" ${ideStarter||!fins?'disabled':''}>${ideStarter?`${aySpinn}Starting…`:`${S.knapp} with ${n}`}</button></div></form>`;
   const t=$('iqtx');t.value=S.tekst;if(v){t.setSelectionRange(v[1],v[2]);t.scrollTop=v[3];if(v[4])t.focus()}
 }
 // Samme vei for begge: feltet på siden og dialogen med hele meldingen. En økt som lager idéer, følges på linjen over kortet. En som bygger, åpnes ved siden av.

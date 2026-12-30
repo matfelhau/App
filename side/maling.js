@@ -12,14 +12,17 @@ function maalSpill(m){
   }
   if(m.k==='t'&&m.n)spillForan=true;
   if(m.k==='f')spillVinduer=true;
-  if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=synlige().some(spillApent);
+  if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=bibliotek().some(spillApent); // også spill som er skjult i Library
   if(!spillSjekket&&!playing()&&(!spillForan||!spillVinduer))return;
   spillVakt(spillBak,!spillSjekket);spillSjekket=true
 }
+// Hvor vinduet foran ligger, så MAYA vet når et spill dekker hele MAYA. Da hentes ikke musikken. MAYA selv teller ikke.
+let rammeSendt='';
+const rammeSett=m=>{if(!Array.isArray(m.rm)||/^(maya|alt mulig|electron)$/i.test(m.n))return;const t=m.rm.join();if(t!==rammeSendt){rammeSendt=t;skall('ramme',t)}};
 const PS=String.raw`$ErrorActionPreference='SilentlyContinue'; $PSDefaultParameterValues=@{'Get-CimInstance:OperationTimeoutSec'=20}; $u=New-Object Text.UTF8Encoding $false;
 function Send($o){ [Console]::Out.WriteLine([Convert]::ToBase64String($u.GetBytes((ConvertTo-Json -Compress -Depth 5 -InputObject $o)))); [Console]::Out.Flush() }
 function Kode([string]$k){ $k.Replace('#U','[DllImport(~user32.dll~)] static extern').Replace('#K','[DllImport(~kernel32.dll~)] static extern').Replace('#S','[StructLayout(LayoutKind.Sequential)] struct').Replace('~',[string][char]34) };
-$def='#U IntPtr GetForegroundWindow(); #U uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport(~user32.dll~, CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); #S LII { public uint cb; public uint t; } #U bool GetLastInputInfo(ref LII i); public static int Front(){ uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return (int)p; } public static string Title(){ StringBuilder s=new StringBuilder(512); GetWindowText(GetForegroundWindow(), s, 512); return s.ToString(); } [DllImport(~kernel32.dll~, CharSet=CharSet.Unicode)] static extern uint QueryDosDevice(string d, StringBuilder t, int n); #S PII { public IntPtr id; public ushort len; public ushort max; public IntPtr buf; } [DllImport(~ntdll.dll~)] static extern int NtQuerySystemInformation(int c, ref PII i, int n, IntPtr r); public static string PathOf(int id){ PII p=new PII(); p.id=(IntPtr)id; p.max=2080; p.buf=Marshal.AllocHGlobal(2080); try{ if(NtQuerySystemInformation(88, ref p, Marshal.SizeOf(p), IntPtr.Zero)!=0) return ~~; string s=Marshal.PtrToStringUni(p.buf, p.len/2); foreach(string d in Environment.GetLogicalDrives()){ string k=d.Substring(0,2); StringBuilder t=new StringBuilder(512); if(QueryDosDevice(k, t, 512)>0 && s.StartsWith(t.ToString()+~\\~, StringComparison.OrdinalIgnoreCase)) return k+s.Substring(t.Length); } return ~~; } finally { Marshal.FreeHGlobal(p.buf); } } #K bool QueryUnbiasedInterruptTime(out ulong t); public static double Awake(){ ulong t; return QueryUnbiasedInterruptTime(out t)?t/1e7:0; } public static int Idle(){ LII i=new LII(); i.cb=8; if(!GetLastInputInfo(ref i)) return 0; return (int)(unchecked((uint)Environment.TickCount-i.t)/1000); }
+$def='#U IntPtr GetForegroundWindow(); #U uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport(~user32.dll~, CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); #S LII { public uint cb; public uint t; } #U bool GetLastInputInfo(ref LII i); public static int Front(){ uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return (int)p; } public static string Title(){ StringBuilder s=new StringBuilder(512); GetWindowText(GetForegroundWindow(), s, 512); return s.ToString(); } [DllImport(~kernel32.dll~, CharSet=CharSet.Unicode)] static extern uint QueryDosDevice(string d, StringBuilder t, int n); #S PII { public IntPtr id; public ushort len; public ushort max; public IntPtr buf; } [DllImport(~ntdll.dll~)] static extern int NtQuerySystemInformation(int c, ref PII i, int n, IntPtr r); public static string PathOf(int id){ PII p=new PII(); p.id=(IntPtr)id; p.max=2080; p.buf=Marshal.AllocHGlobal(2080); try{ if(NtQuerySystemInformation(88, ref p, Marshal.SizeOf(p), IntPtr.Zero)!=0) return ~~; string s=Marshal.PtrToStringUni(p.buf, p.len/2); foreach(string d in Environment.GetLogicalDrives()){ string k=d.Substring(0,2); StringBuilder t=new StringBuilder(512); if(QueryDosDevice(k, t, 512)>0 && s.StartsWith(t.ToString()+~\\~, StringComparison.OrdinalIgnoreCase)) return k+s.Substring(t.Length); } return ~~; } finally { Marshal.FreeHGlobal(p.buf); } } #K bool QueryUnbiasedInterruptTime(out ulong t); #S RC { public int l; public int t; public int r; public int b; } #U bool GetWindowRect(IntPtr h, out RC r); #U IntPtr SetThreadDpiAwarenessContext(IntPtr c); public static int[] Ramme(){ IntPtr c=IntPtr.Zero; try{ c=SetThreadDpiAwarenessContext((IntPtr)(-4)); }catch{} RC r; bool ok=GetWindowRect(GetForegroundWindow(), out r); if(c!=IntPtr.Zero) SetThreadDpiAwarenessContext(c); return ok?new int[]{ r.l, r.t, r.r, r.b }:null; } public static double Awake(){ ulong t; return QueryUnbiasedInterruptTime(out t)?t/1e7:0; } public static int Idle(){ LII i=new LII(); i.cb=8; if(!GetLastInputInfo(ref i)) return 0; return (int)(unchecked((uint)Environment.TickCount-i.t)/1000); }
  #K bool GlobalMemoryStatusEx(ulong[] m); public static ulong[] Minne(){ ulong[] m=new ulong[8]; m[0]=64; return GlobalMemoryStatusEx(m) && m[1]>0?m:null; }
  #K bool GetSystemTimes(out long i, out long k, out long u); static long fI, fT; static int fP; public static int Prosessor(){ long i, k, u; if(GetSystemTimes(out i, out k, out u) && k+u>fT){ fP=(int)Math.Round(Math.Max(0, 100.0-100.0*(i-fI)/(k+u-fT))); fI=i; fT=k+u; } return fP; }
  static List<object[]> A=new List<object[]>(); static StringComparer S=StringComparer.OrdinalIgnoreCase; public static void Les(){ A.Clear(); foreach(Process p in Process.GetProcesses()) using(p) try{ A.Add(new object[]{ p.ProcessName, p.WorkingSet64/1048576.0, p.Id, p.SessionId }); }catch{} } public static string[] Navn(){ string[] u=new string[A.Count]; for(int i=0;i<u.Length;i++) u[i]=(string)A[i][0]; return u; }
@@ -105,13 +108,13 @@ $start='$ErrorActionPreference=''SilentlyContinue''; $PSDefaultParameterValues=@
 function NySide{ $global:jh=$null; $global:ps=[PowerShell]::Create(); $rs=[RunspaceFactory]::CreateRunspace(); $rs.ApartmentState='STA'; $rs.ThreadOptions='ReuseThread'; $rs.Open(); $rs.SessionStateProxy.SetVariable('del',$del); $global:ps.Runspace=$rs; [void]$global:ps.AddScript($start).Invoke() }; NySide;
 $null=[AltMulig.Win]::Prosessor(); $names=@{}; $dirs=@{}; $web=@{}; $vei=@{}; $xn=0; $in=0; $jh=$null; $js=0; $bb=$false; $xx=$false; $i=-1;
 while($true){ $i++;
- $id=0; $idle=0; $b=0; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1) }catch{}; $n=''; $x=$null; $tag=''; $kn='';
+ $id=0; $idle=0; $b=0; $rm=$null; try{ $id=[AltMulig.Win]::Front(); $idle=[AltMulig.Win]::Idle(); $b=[Math]::Round([AltMulig.Win]::Awake(),1); $rm=[AltMulig.Win]::Ramme() }catch{}; $n=''; $x=$null; $tag=''; $kn='';
  if($id -gt 0){ $n=[string](Get-Process -Id $id).ProcessName; $key=[string]$id+$n; $x=$names[$key];
   if(-not $x){ $path=''; try{ $path=[string][AltMulig.Win]::PathOf($id) }catch{}; if(-not $path){ $path=[string](Get-CimInstance Win32_Process -Filter ('ProcessId='+$id) -Property ProcessId,ExecutablePath).ExecutablePath }; $d=''; if($path){ $d=[string][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileDescription }; $un=0; try{ if($path -and [IO.File]::Exists((Join-Path (Split-Path $path) 'UnityPlayer.dll'))){ $un=1 } }catch{}; $x=@{p=$path;d=$d;u=$un}; $names[$key]=$x };
   if($n -match '^javaw?$'){ if([AltMulig.Win]::Title() -match 'Minecraft'){$tag='Minecraft'} }
   elseif($n -match '^(chrome|msedge|firefox|brave|opera|vivaldi|arc|zen)$'){ $tit=[string][AltMulig.Win]::Title(); $ns=$nsfast; $kand=''; try{ foreach($r in [IO.File]::ReadAllLines($nsfil)){ if($r.StartsWith('?')){ $kand=$r.Substring(1) }elseif($r){ $ns+=$r } } }catch{}; $tag=[string](Nettsted $tit $ns); if($kand -and (Nettsted $tit @($kand))){ $kn=$kand } } };
  $m=0; $mq=''; if($musok){ try{ [AltMulig.Mus]::Fri([IO.File]::ReadAllText($musfil)) }catch{}; $m=[int][AltMulig.Mus]::Take(); $mq=[string][AltMulig.Mus]::Del };
- Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq;kn=$kn;u=[int]$x.u};
+ Send @{k='t';n=$n;p=[string]$x.p;d=[string]$x.d;t=$tag;i=$idle;b=$b;m=$m;q=$mq;kn=$kn;u=[int]$x.u;rm=$rm};
  if($i % 3 -eq 0){ try{ $sf=[IO.File]::ReadAllText($sangfil); if($sf -eq '2' -or ($sf -eq '1' -and $i % 6 -eq 3)){ Sang $i } }catch{} };
  if($i % 3 -eq 0){ $o=[AltMulig.Win]::Minne(); $c=[AltMulig.Win]::Prosessor(); $g=$null; $gs=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -Filter 'Name like ''%engtype_3D'''); if($gs.Count){ $g=[int][Math]::Min(100,($gs | Measure-Object UtilizationPercentage -Sum).Sum) };
   [AltMulig.Win]::Les();
@@ -135,7 +138,7 @@ while($true){ $i++;
  Start-Sleep -Seconds 5 }`.replace(/\n/g,' ');
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
-  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
+  if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>rammeSett(m),()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
     ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>maalSpill(m),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
     ()=>{if((dirty||litenFinnes&&litenFrist(Date.now()))&&Math.abs(Date.now()-lastSave)>55e3)save('minutt')},()=>drnMaal(m),()=>roMaling());
 }
@@ -164,7 +167,7 @@ setInterval(mvTikk,3e4);
 async function run(){
   if(child||starting)return;starting=true;
   try{
-    if(await desk.os.platform()!=='win32')throw Error('The app only works on Windows for now.');
+    if(await desk.os.platform()!=='win32')throw Error('MAYA only works on Windows for now.');
     if(!loaded){await load();hentAuto();hentDisk();settTast();oqStart()}pauseSkall();if(store.off){maalSpill({});setTimeout(hentStart,2e3)}
     if(!store.off){
       await friSkriv(true);await nsSkriv(true);await moSkriv(true);
@@ -174,7 +177,7 @@ async function run(){
       const end=t=>{if(child!==c)return;child=null;cur=null;dekMaal('e');save();soft();if(own&&!store.off){setTimeout(run,1e4);setTimeout(()=>{if(!child&&!store.off)varsle('feil',{id:'maaling',T:'Tracking has stopped',s:'MAYA couldn’t start it again by itself',k:['Try again','maal']})},45e3)}else say('Tracking stopped: '+grunn(t))};mvSlutt=()=>{c.kill()?.catch?.(()=>{});end('')};c.on('error',e=>end(e.message));c.on('exit',()=>end(err));
     }
     desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:trayHva(),click:()=>desk.window.show()}).catch(()=>{});
-  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'The app needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}
+  }catch(e){child=null;feilet=!loaded;say(e.message.startsWith('EPERM')?'MAYA needs access to track time and save on this PC.':'Couldn’t start tracking, trying again: '+grunn(e));if(!loaded&&own){lesSvikt();setTimeout(run,1e4)}}
   starting=false;draw();
 }
 function halt(){const c=child;child=null;cur=null;perf=null;c?.kill().catch(()=>{});store.off=true;store.avT=Date.now();delete store.avSagt;dekValg();pauseSkall();maalSpill({});save();draw()}

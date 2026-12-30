@@ -8,6 +8,10 @@ const lag=async(x,f)=>{const p=await ko(x,f);await vent(p);p.f=async n=>(await p
 // Slik lå det hos den som fikk varselet
 {const p=await lag({slipp:[{...FABLE,d:'2007-12-04',f:'2027-02-23',fd:'2026-12-26'}],slippT:NAA-36e5,kosett:{t:NAA-3*DAG,g:[],d:{f:'2007-12-04'}},varsler:[{id:'slippf2007-12-04',t:'slipp',T:'Fable moved to 4 December 2007',s:'The date was 23 February 2027',n:F,at:NAA-36e5,l:false,a:1},{id:'annet',t:'slipp',T:'Annet moved to 2028',s:'',n:'Annet',at:NAA-36e5,l:false,a:1}]},{[SK]:svar('2769570','2027-02-23')});
  const x=await p.f(),v=await p.v();ok('den gale datoen er rettet tilbake',x.d==='2027-02-23'&&!x.f&&!x.fd,x);ok('varselet er borte, de andre står',(await p.vars()).join()==='Annet moved to 2028',await p.vars());ok('Up next viser den riktige, og sier ikke at noe er flyttet',/Fable\s*In \d+ days\s*23 Feb 2027/.test(v)&&!/2007|moved to|Moved from/.test(v),v);await p.close()}
+// #354: forsvinner raden fra listen på Steam etter «Use it», setter Undo den tilbake med din egen dato
+{const linje=fs.readFileSync(__dirname+'/kommer.js','utf8').split('\n').find(l=>/^\s*slippbruk:/.test(l)),f=new Function('store','let undone;const slippMed=id=>store.slipp.find(x=>x.id===id),save=()=>{},draw=save,say=save,slippTekst=String;const D={'+linje+'};D.slippbruk("f");return()=>undone()'),lagS=()=>({slipp:[{...FABLE,w:'o',e:1,d:'2027-08-01',sd:'2027-08-12',f:'',fd:''}]});
+ let S=lagS(),u=f(S);const byttet=S.slipp[0].d;S.slipp=[{id:'ny'}];u();const x=S.slipp.find(x=>x.id==='f');ok('Undo gir raden og din dato tilbake (#354)',byttet==='2027-08-12'&&S.slipp.length===2&&x?.d==='2027-08-01'&&x.e===1,S);
+ S=lagS();u=f(S);S.slipp[0]={...S.slipp[0],w2:'f'};u();ok('og det som er kommet til, blir stående',S.slipp.length===1&&S.slipp[0].w2==='f'&&S.slipp[0].d==='2027-08-01',S)}
 // En ekte flytting blir stående
 {const p=await lag({slipp:[{...FABLE,f:'2026-12-10',fd:'2026-12-05'}],slippT:NAA},{});const x=await p.f();ok('en ekte flytting er urørt',x.d==='2027-02-23'&&x.f==='2026-12-10',x);await p.close()}
 // Steam og Wikidata er uenige
