@@ -58,7 +58,7 @@ K.push(async()=>{for(const w of[1400,760,420]){const p=await ny({...G1(185),...E
   if(w===420){await p.evaluate(()=>{document.documentElement.dataset.theme='dark'});await p.emulateMedia({colorScheme:'dark'});await p.bilde('7-morkt')}await p.close()}});
 `;
 const j=P.indexOf(' await Promise.all([0,1,2,3]'),hode=P.slice(0,i).replace(/^\/\/.*\n/,'').replace('les,hend}={}','les,hend,pris}={}').replace("require('./testhjelp.js').rolig(p);",()=>SVAR);
-const H=require('os').tmpdir()+'/itide-'+process.pid+'.html',h=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll('../program/','file://'+__dirname+'/../program/'),q=h.lastIndexOf('</script>');fs.writeFileSync(H,h.slice(0,q)+';globalThis.INNE=s=>eval(s);'+h.slice(q));process.on('exit',()=>fs.rmSync(H,{force:true}));
+const H=require('os').tmpdir()+'/itide-'+process.pid+'.html',h=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll('../program/',require('url').pathToFileURL(__dirname+'/../program').href+'/'),q=h.lastIndexOf('</script>');fs.writeFileSync(H,h.slice(0,q)+';globalThis.INNE=s=>eval(s);'+h.slice(q));process.on('exit',()=>fs.rmSync(H,{force:true}));
 if(!hode.includes("'file://'+__dirname+'/index.html'"))throw Error('fant ikke siden i gacha-test.js');
 if(!hode.includes('__o=1')||!hode.includes('hend,pris'))throw Error('fant ikke stedet i gacha-test.js');
 new AsyncF('require','__dirname','process',hode.replace("'file://'+__dirname+'/index.html'",JSON.stringify('file://'+H))+NY+NY2+P.slice(j))(require,__dirname,process).catch(e=>{console.log('FAIL',e.stack.slice(0,900));process.exit(1)});
