@@ -1,9 +1,10 @@
 /* Snakk inn en melding: mikrofonen i skrivefeltene på AI-siden. Settes inn foran start.js av build.py.
    Teksten havner i feltet, så du kan se over den før du sender. Den sendes aldri av seg selv. Mikrofonen er bare på fra du trykker til du trykker igjen, og lyden blir på PC-en (program/src/tale.js). */
 // TA={f: id-en til feltet, id: økta feltet hører til, st: 'aapner' | 'hor' | 'skriver', t0, rec, strom, kt, nivaa}
+// Tiden måles med performance.now(), for klokka på PC-en kan bli stilt mens du snakker.
 let TA=null,taSt=null,taVil='';const TAMAKS=6e5;
 const taKnapp=f=>`<span class="tan" hidden></span><button class="tak" data-do="tale" data-id="${f}" aria-pressed="false" aria-label="Speak your message" title="Speak your message">${ic('mic')}</button>`;
-const taMinst=()=>{const s=Math.floor((Date.now()-TA.t0)/1e3);return`${Math.floor(s/60)}:${p2(s%60)}`};
+const taMinst=()=>{const s=Math.max(0,Math.floor((performance.now()-TA.t0)/1e3));return`${Math.floor(s/60)}:${p2(s%60)}`};
 function taTegn(){
   for(const b of document.querySelectorAll('.tak')){const T=TA?.f===b.dataset.id&&taHer()?TA:null,n=b.previousElementSibling,t=!T?'Speak your message':T.st==='skriver'?'Writing it down':'Stop and write it down';b.setAttribute('aria-pressed',!!T&&T.st!=='skriver');if(b.title!==t){b.title=t;b.setAttribute('aria-label',t)}
     n.hidden=T?.st!=='hor';if(n.hidden)n.textContent='';else{if(!n.querySelector('b'))n.innerHTML='<i></i><i></i><i></i><i></i><b role="timer"></b>';n.querySelector('b').textContent=taMinst()}sfTegn(b.dataset.id)}
@@ -15,19 +16,23 @@ async function taStatus(){try{taSt=JSON.parse(await desk.fs.readFile('tale:'))}c
 const taOrd=()=>[...new Set(['MAYA','Claude Code','Claude','Codex','ChatGPT','GitHub','Spotify',...nyProsjekter().slice(0,8).map(p=>p.w),...samling().filter(x=>!skjultSpill(x.n)).slice(0,12).map(x=>vis(x.n))])];
 const taFeil=(f,e)=>sfFeil(f,...(e?.name==='NotAllowedError'?['Windows blocks the microphone','Windows doesn’t let MAYA use the microphone. Turn it on in Windows Settings, Privacy, Microphone, for desktop apps.']:e?.name==='NotFoundError'?['No microphone found','MAYA didn’t find a microphone. Connect one, and try again.']:['Try again','The microphone didn’t start. Another program may be using it.']));
 async function taKnappen(f){
-  if(!own||demo)return;if(TA){if(TA.st==='hor'&&TA.f===f&&taHer())return taFerdig();return TA.st==='hor'?taFerdig():sfFeil(f,'One moment','MAYA is still writing down what you said.')}
-  const T=TA={f,id:f==='acf'?acId:'',st:'aapner',t0:Date.now()};taTegn();let s='feil';try{s=await desk.fs.writeFile('talestart:',taOrd().join('\n'))}catch{}if(TA!==T)return;
+  if(!own||demo)return;
+  // Et trykk til før mikrofonen er i gang, angrer. Et dobbelttrykk er bare ett trykk.
+  if(TA?.st==='aapner')return performance.now()-TA.t0<600?0:taAvbryt();if(TA){if(TA.st==='hor'&&TA.f===f&&taHer())return taFerdig();return TA.st==='hor'?taFerdig():sfFeil(f,'One moment','MAYA is still writing down what you said.')}
+  // Bare én lytter om gangen. Ellers ble det du dikterte, også tatt som en kommando.
+  if(['aapner','lytt','tenk','hort'].includes(TLK?.t))tlkLukk();
+  const T=TA={f,id:f==='acf'?acId:'',st:'aapner',t0:performance.now()};taTegn();let s='feil';try{s=await desk.fs.writeFile('talestart:',taOrd().join('\n'))}catch{}if(TA!==T)return;
   if(s!=='ok'){TA=null;taTegn();if(s==='mangler'){taVil=f;return taHentVindu(taSt?.v)}return sfFeil(f,...(s==='spill'?['Close the game to speak','MAYA doesn’t listen while a game is open.']:['Try again','Speech didn’t start. Try again in a moment.']))}
   try{const strom=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(TA!==T){strom.getTracks().forEach(t=>t.stop());return}
     T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TA===T&&T.st==='hor'){T.slutt='mik';taFerdig()}};
-    T.kt=new AudioContext;const a=T.an=T.kt.createAnalyser();a.fftSize=512;T.kt.createMediaStreamSource(strom).connect(a);T.rec.start(1000);T.st='hor';T.t0=Date.now();T.topp=0;taTegn();$(f)?.focus({preventScroll:true});taNivaa(T)}
+    T.kt=new AudioContext;const a=T.an=T.kt.createAnalyser();a.fftSize=512;T.kt.createMediaStreamSource(strom).connect(a);T.rec.start(1000);T.st='hor';T.t0=performance.now();T.topp=0;taTegn();$(f)?.focus({preventScroll:true});taNivaa(T)}
   catch(e){if(TA===T){taAvbryt();taFeil(f,e)}else taSlipp(T)}
 }
 // Strekene følger stemmen, så det synes at mikrofonen hører deg.
 function taNivaa(T){
   if(TA!==T||T.st!=='hor')return;if(playing()){T.slutt='spill';return taFerdig()}/* Går du et annet sted, skrives det du har sagt, ned i utkastet. */if(!taHer())return taFerdig();const D=new Float32Array(T.an.fftSize);T.an.getFloatTimeDomainData(D);let s=0;for(const v of D)s+=v*v;const n=Math.sqrt(s/D.length);T.topp=Math.max(T.topp,n);T.jevn=Math.max(n,(T.jevn||0)*.8);
-  const L=document.querySelector(`.tak[data-id="${T.f}"]`)?.previousElementSibling.querySelectorAll('i');L?.forEach((e,i)=>e.style.height=Math.round(4+Math.min(1,T.jevn*9*[.6,1,.8,.5][i])*14)+'px');if(Date.now()-(T.sist||0)>250){T.sist=Date.now();taTegn()}
-  if(Date.now()-T.t0>TAMAKS){T.slutt='tid';return taFerdig()}setTimeout(()=>taNivaa(T),60);
+  const L=document.querySelector(`.tak[data-id="${T.f}"]`)?.previousElementSibling.querySelectorAll('i');L?.forEach((e,i)=>e.style.height=Math.round(4+Math.min(1,T.jevn*9*[.6,1,.8,.5][i])*14)+'px');if(performance.now()-(T.sist||0)>250){T.sist=performance.now();taTegn()}
+  if(performance.now()-T.t0>TAMAKS){T.slutt='tid';return taFerdig()}setTimeout(()=>taNivaa(T),60);
 }
 const taSlipp=T=>{T.strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.kt?.close().catch(()=>{});T.strom=T.kt=null};
 function taAvbryt(){const T=TA;if(!T)return;TA=null;if(T.rec?.state==='recording')T.rec.stop();taSlipp(T);desk.fs.writeFile('taleavbryt:','').catch(()=>{});taTegn()}
@@ -38,7 +43,7 @@ async function taWav(blob,fra=0,til=Infinity){
   for(let i=0;i<l.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,l[i]))*32767,true);return u.toBase64();
 }
 async function taFerdig(){
-  const T=TA;if(!T||T.st!=='hor')return;T.st='skriver';const stille=T.topp<.002,kort=Date.now()-T.t0<400;if(T.rec.state!=='inactive')T.rec.stop();const b=await T.lyd;taSlipp(T);if(TA!==T)return;if(kort||stille){const her=taHer();taAvbryt();if(T.slutt==='mik')return taGalt(T,her,'Microphone disconnected','The microphone was disconnected. Connect it, and try again.');return stille&&!kort&&her&&T.slutt!=='spill'?sfFeil(T.f,'No words heard','MAYA didn’t hear anything. Check which microphone Windows uses.'):0}
+  const T=TA;if(!T||T.st!=='hor')return;T.st='skriver';const stille=T.topp<.002,kort=performance.now()-T.t0<400;if(T.rec.state!=='inactive')T.rec.stop();const b=await T.lyd;taSlipp(T);if(TA!==T)return;if(kort||stille){const her=taHer();taAvbryt();if(T.slutt==='mik')return taGalt(T,her,'Microphone disconnected','The microphone was disconnected. Connect it, and try again.');return stille&&!kort&&her&&T.slutt!=='spill'?sfFeil(T.f,'No words heard','MAYA didn’t hear anything. Check which microphone Windows uses.'):0}
   taTegn();let r={st:'feil'};
   // Går det galt, prøves den samme lyden én gang til, så du slipper å si alt på nytt.
   try{const w=await taWav(b);for(let i=0;i<2&&r.st==='feil'&&TA===T;i++){if(i&&await desk.fs.writeFile('talestart:',taOrd().join('\n'))!=='ok')break;r=JSON.parse(await desk.fs.writeFile('talelyd:',w))}}catch{desk.fs.writeFile('taleavbryt:','').catch(()=>{})}if(TA!==T)return;const her=taHer();TA=null;taTegn();
@@ -62,9 +67,10 @@ async function taHentVindu(v){await taStatus();taV=taHenter()||(TAM.some(x=>x[0]
 function taVindu(){
   const st=taSt.M[taV].st,h=st==='henter',k=st==='klar',nord=taV==='nordlyd';$('dlg').innerHTML=`<div class="f" id="tav"><h2>${k?'Ready to listen':nord?'Nordlyd speech model':'Speak instead of typing'}</h2><p class="m">${k?'Press the microphone, say your message, and press it again. You can change the text before you send it.':nord?`Gets more names of games and programs right, and keeps English as English. It’s an early version from the National Library of Norway, so it can make mistakes Standard doesn’t. It runs on this PC, and your voice is never saved. It has to be downloaded once: ${taStr(taV)}.`:`MAYA writes down what you say, in Norwegian, with speech recognition from the National Library of Norway. It runs on this PC. Your voice never leaves it and is never saved. It has to be downloaded once: ${taStr(taV)}.`}</p>${h?`<div class="tap"><i style="width:${taSt.pst}%"></i></div><p class="m" role="status">${taSt.pst}%. You can close this. It goes on by itself.</p>`:''}<p class="er" role="alert">${taSt.hv===taV&&TAF[taSt.feil]||''}</p><div class="end">${k?`<button class="bt bk" data-do="close" autofocus>OK</button>`:h?'<button class="bt" data-do="talestopp">Stop the download</button><button class="bt bk" data-do="close" autofocus>Close</button>':`<button class="bt" data-do="close">Not now</button><button class="bt bk" data-do="talehent" autofocus>Download</button>`}</div></div>`;
 }
-function taMeldt(v){let s;try{s=JSON.parse(v)}catch{return}const før=taHenter(),var1=taSt?.v,kom=taSt?.M.kommando?.st==='henter';taSt=s;tlkMeldt(kom);if($('tav')&&$('dlg').open)taVindu();else if(før&&s.M[før].st==='klar')say('Ready. Press the microphone and speak.');else if(før&&!taHenter()&&TAF[s.feil])say(TAF[s.feil]);const e=$('tast');if(e)e.textContent=taLinje();if(e&&(før!==taHenter()||var1!==s.v))soft()}
+// Lukkes vinduet mens du snakker, slås mikrofonen av, og det du har sagt, skrives ned.
+function taMeldt(v){if(v==='lukket'){tlkLukk();return TA?.st==='aapner'?taAvbryt():taFerdig()}let s;try{s=JSON.parse(v)}catch{return}const før=taHenter(),var1=taSt?.v,kom=taSt?.M.kommando?.st==='henter';taSt=s;tlkMeldt(kom);if($('tav')&&$('dlg').open)taVindu();else if(før&&s.M[før].st==='klar')say('Ready. Press the microphone and speak.');else if(før&&!taHenter()&&TAF[s.feil])say(TAF[s.feil]);const e=$('tast');if(e)e.textContent=taLinje();if(e&&(før!==taHenter()||var1!==s.v))soft()}
 /* ---------- Settings ---------- */
-const taLinje=()=>!taSt?'':taHenter()?`Downloading ${taNavn(taHenter())}, ${taSt.pst}%`:taSt.st==='klar'?'On this PC. Your voice never leaves it':'Not downloaded';
+const taLinje=()=>!taSt?'':taHenter()?`${taSt.vent?'Paused while you play':'Downloading '+taNavn(taHenter())}, ${taSt.pst}%`:taSt.st==='klar'?'On this PC. Your voice never leaves it':'Not downloaded';
 let taSpurt=0;
 function taInnst(row){
   if(Date.now()-taSpurt>5e3){taSpurt=Date.now();const før=JSON.stringify(taSt);taStatus().then(()=>{if(før!==JSON.stringify(taSt)&&page==='innstillinger')soft()})}

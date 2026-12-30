@@ -1,6 +1,6 @@
 // Oppdateringen når noe går galt: full disk, låst fil, nett som ryker, et nett som svarer med sin egen side, to sjekker samtidig, dvale, en side som aldri kommer i gang, og et spill som åpnes midt i.
 // Kjør fra program/ etter pakk.js med samme nøkkel, på Linux: ALTMULIG_NOKKEL=<mappe> xvfb-run -a node oppdateringfeil-test.js [navnet på én del]. Delene går side om side, og alt tar rundt ett minutt.
-// På Windows går alt unntatt dvale, spill og alltid, for der kan ikke prøven stoppe prosessene eller bytte ut målingen.
+// På Windows går alt unntatt dvale, spill, alltid og tale, for der kan ikke prøven stoppe prosessene eller bytte ut målingen.
 const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),crypto=require('crypto'),{execFileSync,spawn}=require('child_process'),win32=process.platform==='win32',EXE=path.resolve('node_modules/electron/dist/electron'+(win32?'.exe':'')),lib=require('./src/lib.js');
 const V0=JSON.parse(fs.readFileSync('src/bundle.json','utf8')).v,opp=n=>V0.replace(/\d+$/,x=>+x+n),J=f=>JSON.parse(fs.readFileSync(f,'utf8')),wait=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=15e3)=>{for(const t=Date.now();Date.now()-t<ms;await wait(150))try{const v=await f();if(v)return v}catch{}return false};
 let feil=0,ant=0;const ok=(n,c,x='')=>{ant++;if(!c)feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':(typeof x==='string'?x:JSON.stringify(x)).slice(0,500))};
@@ -63,6 +63,18 @@ const DELER={
   {const f=M.D+'app/data.json',d=J(f);d.off=true;fs.writeFileSync(f,JSON.stringify(d))}
   const{a,p}=await M.start(['--skjult']);await til(()=>M.ver(p));await M.fri(p);await a.evaluate(({ipcMain})=>{const e=ipcMain.emit;ipcMain.emit=function(n,...x){if(n!=='avsluttet')return e.call(this,n,...x);setTimeout(()=>e.call(this,n,...x),1200);return true}});M.svar=sign(opp(1));await M.sjekk(p);
   await wait(300);await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:','1')));await wait(4e3);ok('spillet åpnes mens MAYA lagrer: byttet venter',await M.ver(p)===V0,await M.ver(p));await M.fri(p);ok('og skjer når spillet er lukket',await til(async()=>await M.ver(p)===opp(1),12e3),await M.ver(p));
+ },
+ async tale(M){
+  // Snakker du inn en melding, bytter ikke MAYA utgave av seg selv, for da ble det du sa borte. Lukkes vinduet, slås mikrofonen av. Modellen og programmet er liksom.
+  const T=M.D+'tale/',sha=b=>crypto.createHash('sha256').update(b).digest('hex'),F={'stille.bin':'stille','norsk.bin':'norsk','whisper-cli.exe':'motor'},deler=Object.entries(F).slice(0,2).map(([f,b])=>({f,b:b.length,sha:sha(b),url:'http://127.0.0.1:9/'+f}));fs.mkdirSync(T,{recursive:true});for(const n in F)fs.writeFileSync(T+n,F[n]);fs.writeFileSync(T+'klar.json',JSON.stringify({u:deler.map(x=>x.sha.slice(0,12)).join('-')}));
+  fs.writeFileSync(M.H+'/tale.sh','#!/bin/sh\ncat >/dev/null\necho Hei fra proven\n',{mode:0o755});fs.appendFileSync(M.H+'/krok.js',`\nglobal.__tale=${JSON.stringify({deler,exe:M.H+'/tale.sh'})};for(const x of['use-fake-device-for-media-stream','use-fake-ui-for-media-stream'])require('electron').app.commandLine.appendSwitch(x);`);
+  {const f=M.D+'app/data.json',d=J(f);d.off=true;fs.writeFileSync(f,JSON.stringify(d))}
+  const{a,p}=await M.start(),skriv=(f,t='')=>p.evaluate(([f,t])=>claude.use('desktop').then(d=>d.fs.writeFile(f,t)),[f,t]),paa=()=>p.evaluate(()=>document.querySelector('#nyo .tak')?.getAttribute('aria-pressed')==='true');await til(()=>M.ver(p));await M.fri(p);
+  await p.evaluate(()=>location.hash='ai');await til(()=>p.evaluate(()=>{document.querySelector('#aiveny,[data-do=aiveny]').click();return!!document.getElementById('nyf')}));if(await p.evaluate(()=>document.getElementById('dlg').open))await p.click('#dlg [data-do=close]');await p.evaluate(()=>{const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);window.__s=[];navigator.mediaDevices.getUserMedia=async o=>{const s=await g(o);__s.push(s);return s}});
+  await p.click('#nyo .tak');ok('mikrofonen er på',await til(paa),await p.textContent('#msg'));await wait(2500);await a.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());ok('vinduet lukkes: mikrofonen slås av',await til(()=>p.evaluate(()=>__s.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),5e3));ok('og det du sa, står i feltet',await til(()=>p.evaluate(()=>/Hei fra proven/.test(document.getElementById('nyf').value)),8e3),await p.evaluate(()=>document.getElementById('nyf').value));
+  // Et utkast holder også utgaven tilbake, så feltet tømmes først.
+  await p.evaluate(()=>{const f=document.getElementById('nyf');f.value='';f.dispatchEvent(new Event('input',{bubbles:true}))});await wait(1500);
+  ok('klar til å snakke igjen',await skriv('talestart:')==='ok');M.svar=sign(opp(1));await M.sjekk(p);await M.fri(p);await wait(3e3);ok('ny utgave mens du snakker: den venter',await M.ver(p)===V0,await M.ver(p));await p.reload();await til(()=>M.ver(p));await M.fri(p);ok('og kommer når ingen snakker lenger',await til(async()=>await M.ver(p)===opp(1),15e3),await M.ver(p));
  },
  async kopi(M){
   // Ny utgave, og kopien av tallene får ikke plass.
@@ -131,4 +143,4 @@ async function kjor(navn){
   M.ver=p=>p.evaluate(()=>claude.use('desktop').then(d=>d.own.version)).catch(()=>'');M.sjekk=p=>p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()).then(v=>v||'nyeste',e=>'FEIL '+e.message)).catch(()=>'siden ble byttet');M.fri=p=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:','')));M.lukk=async a=>{a.evaluate(({app})=>app.quit()).catch(()=>{});if(!await til(()=>!M.hoved().length,12e3))throw Error('MAYA ble ikke lukket')};
   try{await DELER[navn](M)}catch(e){ok(navn+' krasjet',false,e.stack)}for(const q of M.pids())try{process.kill(q,'SIGKILL')}catch{}srv.closeAllConnections();srv.close();await wait(500);try{fs.rmSync(H,{recursive:true,force:true,maxRetries:5})}catch{}
 }
-(async()=>{const N=process.argv[2]?[process.argv[2]]:Object.keys(DELER).filter(n=>!win32||!['dvale','spill','alltid'].includes(n)),K=[...N];await Promise.all([1,2,3,4].map(async()=>{while(K.length)await kjor(K.shift())}));console.log(ant-feil,'ok',feil,'feil');process.exit(feil?1:0)})();
+(async()=>{const N=process.argv[2]?[process.argv[2]]:Object.keys(DELER).filter(n=>!win32||!['dvale','spill','alltid','tale'].includes(n)),K=[...N];await Promise.all([1,2,3,4].map(async()=>{while(K.length)await kjor(K.shift())}));console.log(ant-feil,'ok',feil,'feil');process.exit(feil?1:0)})();

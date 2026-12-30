@@ -51,9 +51,11 @@ function settBilder(rot=document){
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()||prosess(x);
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
 const HJEM={Steam:/^steam$/i,Epic:/^epic games launcher$/i,Xbox:/^xbox$/i};
+// Hvorfor et spill ikke kan startes nå.
+const diskBorte=x=>x.s==='borte'&&!!info?.disks?.length&&!info.disks.some(d=>String(x.v?.d||'').toLowerCase().startsWith(String(d[0]).toLowerCase())),ikkeT=x=>x.s==='venter'?'Not ready':diskBorte(x)?'Drive not connected':'Not installed',ikkeSi=x=>x.s==='venter'?`${visX(x)} isn’t ready. It may be updating.`:diskBorte(x)?`The drive with ${visX(x)} isn’t connected.`:`${visX(x)} isn’t installed.`;
 function spillKnapp(x,stor=false){
   const b=(k,t,o='')=>`<button class="bt spb ${stor?'ba':''}" data-do="${k}" data-id="${esc(x.id)}" ${o}>${t}</button>`,ro=t=>`<span class="m nst">${t}</span>`,H=launcherFor(x);
-  if(steamId(x)&&(!x.v?.d||info?.disks?.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))))return b('installer',ic('download')+'Install',`aria-label="Install ${esc(visX(x))} from Steam"`);if(x.s!=='ok')return ro(x.s==='venter'?'Not ready':x.s==='borte'&&info?.disks?.length&&!info.disks.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))?'Drive not connected':'Not installed');
+  if(steamId(x)&&(!x.v?.d||info?.disks?.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))))return b('installer',ic('download')+'Install',`aria-label="Install ${esc(visX(x))} from Steam"`);if(x.s!=='ok')return ro(ikkeT(x));
   const t=START.get(x.id),s=t?(Date.now()-t)/1e3:1e9;if(kjorer(x)){if(START.delete(x.id))stFerdig.set(x.id,Date.now());return ro('Running')}
   if(x.v&&!x.v.b&&!x.v.u&&!startKommando(x.v))return''; // lagt til for hånd eller funnet på navnet, uten noe å starte
   if(H){if(s<5)return b('spillstart','Opening','disabled');return b('spillstart',stor?H==='HoYoPlay'?'Open HoYoPlay':'Open launcher':ic('play')+'Play',`aria-label="Open ${H} for ${esc(visX(x))}" title="Opens ${H}, where you start the game"`)}
@@ -75,12 +77,13 @@ const bibButikker=(row,sw)=>own?Object.keys(BUTIKK).filter(b=>BIB.some(e=>e.b===
 const butikkAv=(b,av)=>{if(venterPåFil())return draw();const S=new Set(store.butikkerAv||[]);av?S.add(b):S.delete(b);store.butikkerAv=[...S];save();draw()};
 const utenNavn=(o,x)=>{const N=navnene(x);return Object.fromEntries(Object.entries(o||{}).filter(([k])=>!N.includes(k)))};
 const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')?medNavn(id.slice(2)):undefined);
-function startSpill(x,e=x.v){
-  if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${visX(x)} would start now.`);
-  if(START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,e)?5e3:child?3e4:1e4))return;
-  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);launch({n:x.n,u:e.u});return draw()}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`);
+// Svaret er false når spillet ikke startes, og nei kalles når Windows ikke fikk åpnet det.
+function startSpill(x,e=x.v,nei){
+  if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${visX(x)} would start now.`),true;
+  if(!e.u&&kjorer(x))return say(`${visX(x)} is already running.`),false;if(START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,e)?5e3:child?3e4:1e4))return true;
+  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},false,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
   startetHer(x);START.set(x.id,Date.now());setTimeout(soft,launcherFor(x,e)?5100:child?30100:10100);
-  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);soft()});if(!e.u&&erNte(x.n)&&!drnGaar())say('Press Start in the NTE launcher.');draw();
+  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);nei?.();soft()});if(!e.u&&erNte(x.n)&&!drnGaar())say('Press Start in the NTE launcher.');draw();return true;
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){

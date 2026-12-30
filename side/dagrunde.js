@@ -34,11 +34,13 @@ function drnStart(){
 }
 function drnAapne(){
   const n=drnNaa();if(!n)return;const g=n.L[n.i][0],x=medNavn(g);if(spillApent(x))return drnSett('play');if(drnOpptatt(x))return drnSett('next',{s:0});if(!drnKlar(x))return drnSett('ask',{h:'oppdatering'});
-  drnSett(launcherFor(x)?'launch':'open');START.delete(x.id);startSpill(x);
+  // Fikk ikke Windows åpnet det, spør runden med en gang.
+  const nei=()=>{const n=drnNaa();if(n&&['open','launch'].includes(n.st)&&n.L[n.i][0]===g)drnSett('ask',{h:'feil'})};
+  drnSett(launcherFor(x)?'launch':'open');START.delete(x.id);if(!startSpill(x,x.v,nei))nei();
 }
-function drnNeste(){
+function drnNeste(pause=false){
   const n=drnNaa();if(!n)return;for(const r of n.L)if(r[1]===null&&drnGjort(r[0]))r[1]=-2;
-  const i=n.L.findIndex(r=>r[1]===null);if(i<0)return drnFerdig();n.i=i;drnSett('next',{s:drnOpptatt(medNavn(n.L[i][0]))?0:Date.now()});
+  const i=n.L.findIndex(r=>r[1]===null);if(i<0)return drnFerdig();n.i=i;if(pause)return drnSett('ask',{h:'pause',m:0});drnSett('next',{s:drnOpptatt(medNavn(n.L[i][0]))?0:Date.now()});
 }
 // Runden legges bakerst i historikken. Bare det du faktisk var innom, er med.
 function drnArkiv(){const n=drnNaa(),L=n?.L.filter(r=>r[1]!==null&&r[1]!==-2)||[];if(n&&n.st!=='done'&&L.length)store.dagrunde.h=[...(store.dagrunde.h||[]),[n.t,Date.now(),L.map(r=>[...r])]].slice(-DRNMAKS)}
@@ -58,8 +60,9 @@ function drnTikk(vinduer=false){
   if(n.st==='ask'&&n.o===DRNO){if(n.h!=='pause'&&vinduer&&child&&!store.off&&spillApent(medNavn(n.L[n.i][0])))drnSett('play');return}
   // Startet MAYA eller PC-en på nytt, eller sov den, åpnes ingenting før du har sagt fra.
   if(n.o!==DRNO||gap&&n.st!=='play'){n.o=DRNO;if(n.st==='play')n.p=(n.p||0)+drnSpilt(n);return drnSett('ask',{h:'pause',m:0})}
-  const x=medNavn(n.L[n.i][0]);if(!child||store.off)return;const åpent=spillApent(x);
-  if(n.st==='play'){if(!vinduer||åpent)return;const krasj=[...VINDU].some(v=>DRNKRASJ.test(v)),m=drnSpilt(n);n.p=(n.p||0)+m;if(krasj||m<DRNKORT)return drnSett('ask',{h:krasj?'krasj':'kort'});n.L[n.i][1]=Math.max(1,Math.round(n.p));n.f=n.i;const p=n.p;drnNeste();const q=drnNaa();if(q)q.p=0,q.fp=p;return}
+  const x=medNavn(n.L[n.i][0]);if(gap)n.z=1;if(!child||store.off)return;const åpent=spillApent(x);
+  // z: PC-en har sovet siden spillet sist ble sett. Er det borte når den våkner, åpnes ikke det neste av seg selv.
+  if(n.st==='play'){if(!vinduer)return;const sov=n.z;if(åpent){delete n.z;return}delete n.z;const krasj=[...VINDU].some(v=>DRNKRASJ.test(v)),m=drnSpilt(n);n.p=(n.p||0)+m;if(krasj||m<DRNKORT)return drnSett('ask',{h:krasj?'krasj':'kort'});n.L[n.i][1]=Math.max(1,Math.round(n.p));n.f=n.i;const p=n.p;if(nå-n.t>DRNGAMMEL)return drnBort();drnNeste(sov);const q=drnNaa();if(q&&q.st==='next')q.p=0,q.fp=p;else if(q){delete q.p;delete q.f}return}
   // Kom spillet du nettopp lukket tilbake, går runden videre der.
   if(n.st==='next'&&Number.isInteger(n.f)&&n.s&&spillApent(medNavn(n.L[n.f][0]))){n.i=n.f;n.L[n.i][1]=null;n.p=n.fp||0;delete n.f;delete n.fp;return drnSett('play')}
   if(åpent)return drnSett('play');if(n.st!=='next')return;
@@ -76,16 +79,19 @@ const drnMin=n=>add(n.L.map(r=>Math.max(0,r[1]||0)));
 function drnTekst(n){
   const g=n.L[n.i][0],x=medNavn(g),t=vis(g),igjen=n.L.filter(r=>r[1]===null).length,lenge=Date.now()-n.s>18e4;
   return{open:[lenge?`${t} hasn’t opened yet`:`Opening ${t}`,lenge?'It may be updating. MAYA waits until it is open':`Game ${n.i+1} of ${n.L.length}`],launch:[`Press Start in ${launcherFor(x)||'the launcher'}`,lenge?`If ${t} is updating, MAYA waits until it is done`:`${t} opens from its own launcher`],play:[`${t} is running`,n.L.some((r,i)=>i!==n.i&&r[1]===null)?'The next game opens when you close it':'The last one'],
-    ask:n.h==='pause'?['Daily run is paused',`Go on with ${t}?`]:n.h==='oppdatering'?[`${t} isn’t ready`,'It may be updating. Try again when it is done, or go on?']:[n.h==='krasj'?`${t} may have crashed`:`${t} closed after ${n.p>=1?`${Math.round(n.p)} min`:'less than a minute'}`,'Open it again, or go on?'],
+    ask:n.h==='pause'?['Daily run is paused',`Go on with ${t}?`]:n.h==='oppdatering'?x.v&&x.s==='borte'?[ikkeSi(x).slice(0,-1),'Try again, or go on?']:[`${t} isn’t ready`,'It may be updating. Try again when it is done, or go on?']:n.h==='feil'?[`${t} didn’t open`,'Try again, or go on?']:[n.h==='krasj'?`${t} may have crashed`:`${t} closed after ${n.p>=1?`${Math.round(n.p)} min`:'less than a minute'}`,'Open it again, or go on?'],
     next:[`Next is ${t}`,n.s?`${igjen} of ${n.L.length} games left`:`Opens when you close ${vis(drnOpptatt(x))||'the other game'}`],done:[n.L.every(r=>drnGjort(r[0]))?'All done':'Daily run finished',drnMin(n)?`${dur(drnMin(n))} in ${fl(n.L.filter(r=>r[1]>0).length,'game')}`:'Nothing left in this run']}[n.st];
 }
 function drnDel(){
   const n=drnNaa(),L=n?n.L:drnSpill().map(g=>[g,drnGjort(g)?-2:null]);if(!n&&L.length<2)return'';
   const igjen=L.filter(r=>r[1]===null).length,[a,b]=n?drnTekst(n):['Daily run',igjen?igjen<L.length?`${igjen} of ${L.length} games left`:fl(L.length,'game'):'Dailies are done in all of them'],k=(gj,t,bl='')=>`<button class="bt ${bl}" data-do="${gj}">${t}</button>`,hopp=k('drnhopp','Skip'),stopp=k('drnstopp','Stop');
-  const kn=!n?igjen?k('drnstart',ic('play')+'Start','bk'):'':n.st==='ask'?k('drnaapne',n.h==='pause'?'Go on':n.h==='oppdatering'?'Try again':'Open again','bk')+(n.h==='pause'?hopp:k('drnhopp','Go on'))+stopp:n.st==='done'?k('drnstopp','Close'):n.st==='next'?(n.s?k('drnaapne','Open now','bk'):'')+hopp+stopp:(n.st==='open'&&Date.now()-n.s>6e4?k('drnaapne','Open again'):'')+hopp+stopp;
-  const rad=([g,m],i)=>{const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),st=na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?'Not ready':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':''}`:launcherFor(x)?`Opens ${launcherFor(x)}`:n?'Not started':x.s==='venter'?'Not ready':'Not started';
+  const kn=!n?igjen?k('drnstart',ic('play')+'Start','bk'):'':n.st==='ask'?k('drnaapne',n.h==='pause'?'Go on':['oppdatering','feil'].includes(n.h)?'Try again':'Open again','bk')+(n.h==='pause'?hopp:k('drnhopp','Go on'))+stopp:n.st==='done'?k('drnstopp','Close'):n.st==='next'?(n.s?k('drnaapne','Open now','bk'):'')+hopp+stopp:(['open','launch'].includes(n.st)&&Date.now()-n.s>6e4?k('drnaapne','Open again'):'')+hopp+stopp;
+  const rad=([g,m],i)=>{const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),st=na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?x.s==='borte'?ikkeT(x):'Not ready':n.h==='feil'?'Didn’t open':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':''}`:launcherFor(x)?`Opens ${launcherFor(x)}`:n?'Not started':x.s==='venter'?'Not ready':'Not started';
     return`<li class="${na?'na':''}${na&&n.st==='next'&&n.s?' fyl':''}" ${na&&n.s?`style="--fra:${n.s-Date.now()}ms"`:''} ${na?'aria-current="step"':''}>${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">${st}</span></div>${m===-2||m>0&&drnGjort(g)?`<i class="drnok">${ic('check')}</i>`:''}</li>`};
   return`<section class="drnrad" aria-label="Daily run"><header><div role="status"><h2>${esc(a)}</h2><p class="m">${esc(b)}</p></div><div class="drnkn">${kn}</div></header><ul>${L.map(rad).join('')}</ul></section>`;
 }
 const drnFokus=()=>{if(!$('dlg').open)document.querySelector('.drnkn button')?.focus({preventScroll:true})};
-const DRNDO={drnstart:()=>{drnStart();draw();drnFokus()},drnaapne:()=>{drnAapne();draw();drnFokus()},drnhopp:()=>{drnHopp();draw();drnFokus()},drnstopp:()=>{if(drnNaa())drnBort();draw();drnFokus()}};
+// Knappene bytter plass når runden går videre. Det andre trykket i et dobbelttrykk skal ikke treffe Stop.
+// Holdes Enter nede, følger fokus med til den neste knappen. Bare det første trykket teller.
+document.addEventListener('keydown',e=>{if(e.repeat&&e.target.closest?.('.drnkn'))e.preventDefault()},true);
+const drnEn=f=>()=>{if(globalThis.event?.detail>1)return;f();draw();drnFokus()},DRNDO={drnstart:drnEn(drnStart),drnaapne:drnEn(drnAapne),drnhopp:drnEn(drnHopp),drnstopp:drnEn(()=>{if(drnNaa())drnBort()})};

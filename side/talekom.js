@@ -89,7 +89,7 @@ function tlkHvilket(T){
 const tlkTil=(t,o={})=>{const h=tlkHjelp;/* Det som eventuelt lytter, slippes alltid først. */tlkAv();tlkHjelp=h;TLK={...o,t};tlkTegn()},tlkFerdig=(b,o={})=>{tlkTil('ferdig',{b,...o});tlkLukkOm(o.ang?9e3:5e3)},tlkFeil=(b,u='')=>{tlkTil('feil',{b,u});tlkLukkOm(9e3)};
 function tlkLukkOm(ms){clearTimeout(tlkT);const T=TLK;tlkT=setTimeout(()=>{if(TLK!==T)return;$('tlk')?.matches(':hover,:focus-within')||tlkHjelp?tlkLukkOm(3e3):tlkLukk()},ms)}
 function tlkSide(n,f){const før=location.hash||'#oversikt';f();tlkFerdig('Opened '+n,location.hash===før?{}:{ang:()=>location.hash=før,angT:'Go back'})}
-function tlkProgram(l){launch(l);tlkFerdig('Opening '+l.n)}
+function tlkProgram(l){launch(l)?tlkFerdig('Opening '+l.n):tlkLukk()}
 // Sangen som spilte, kommer tilbake med Undo. Var det stille, blir det stille igjen.
 function tlkSpill(S,id,navn,fritt=false){
   if(!lstKan())return tlkFeil('Songs start from the app on your PC');const M=MUS?.t&&MUS.a&&MUS.s==='spiller'?[lyRen(MUS.t),lyRen(MUS.a),lyRen(MUS.al)||'',0]:null;
@@ -136,7 +136,7 @@ function tlkAv(){const T=TLK;clearTimeout(tlkT);if(!T)return false;TLK=null;tlkH
 function tlkLukk(){if(tlkAv())tlkTegn()}
 async function tlkMik(){
   if(!tlkKan()||!loaded)return;if(TLK?.t==='lytt')return tlkHor();if(['aapner','tenk','hort'].includes(TLK?.t))return;tlkAv();if($('sf').classList.contains('stor'))sokLukk();
-  if(TA)return tlkFeil('One moment','MAYA is still writing down what you said');if(playing())return tlkSpillNaa();tlkTil('aapner');const T=TLK;let s='feil';try{s=await desk.fs.writeFile('komstart:',tlkHint())}catch{}if(TLK!==T)return;
+  if(TA)return TA.st==='skriver'?tlkFeil('One moment','MAYA is still writing down what you said'):tlkFeil('MAYA is already listening','You’re speaking a message on the AI page');if(playing())return tlkSpillNaa();tlkTil('aapner');const T=TLK;let s='feil';try{s=await desk.fs.writeFile('komstart:',tlkHint())}catch{}if(TLK!==T)return;
   if(s==='spill')return tlkSpillNaa();if(s==='mangler'){TLK=null;await taStatus();return tlkTil('hent')}if(s!=='ok')return tlkFeil('Listening didn’t start','Try again in a moment');
   try{const strom=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(TLK!==T){strom.getTracks().forEach(t=>t.stop());return}
     T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TLK===T){tlkAv();tlkFeil('The microphone was disconnected')}};
@@ -183,7 +183,7 @@ function tlkMeldt(var1){if(TLK?.t==='hent'){if(taSt.M.kommando?.st==='klar')retu
 const TLKDO={tkmik:tlkMik,tlkut:tlkLukk,tlkhjelp:()=>{tlkHjelp=!tlkHjelp;tlkTegn()},tlkangre:()=>{const f=TLK?.ang;tlkLukk();f?.()},tlkvelg:i=>{const x=TLK?.velg?.[+i];if(x)x.gjor()},tlkslett:tlkSlett,
   tlkhent:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('talehent:','kommando'))}catch{}if(taSt?.M.kommando?.st!=='henter'&&taHenter())return tlkFeil('One download at a time',`${taNavn(taHenter())} is still downloading`);TLK?.t==='hent'?tlkTegn():page==='innstillinger'&&draw()},
   tlkfjern:async()=>{tlkLukk();try{taSt=JSON.parse(await desk.fs.writeFile('taleslett:','kommando'))}catch{}draw()}};
-const tlkInnst=row=>{const x=taSt?.M.kommando;return row('Voice commands',x?.st==='henter'?`Downloading, ${taSt.pst}%`:x?.st==='klar'?'Ctrl + M':'Not downloaded',x?.st==='klar'?'<button class="bt" data-do="tlkfjern" aria-label="Remove voice commands">Remove</button>':x?.st==='mangler'?'<button class="bt" data-do="tlkhent" aria-label="Download voice commands">Download</button>':'')};
+const tlkInnst=row=>{const x=taSt?.M.kommando;return row('Voice commands',x?.st==='henter'?`${taSt.vent?'Paused while you play':'Downloading'}, ${taSt.pst}%`:x?.st==='klar'?'Ctrl + M':'Not downloaded',x?.st==='klar'?'<button class="bt" data-do="tlkfjern" aria-label="Remove voice commands">Remove</button>':x?.st==='mangler'?'<button class="bt" data-do="tlkhent" aria-label="Download voice commands">Download</button>':'')};
 /* ---------- Knappen og tastene ---------- */
 // Knappen settes inn når MAYA er åpen som program. I nettleseren finnes det ingen gjenkjenning.
 function tlkKnapp(){if(!own||$('tlkm'))return;const b=document.createElement('button');Object.assign(b,{type:'button',id:'tlkm',title:'Speak to Maya (Ctrl + M)',innerHTML:ic('mic')});b.dataset.do='tkmik';b.setAttribute('aria-label','Speak to Maya');b.setAttribute('aria-pressed','false');document.querySelector('#sf label').append(b)}
