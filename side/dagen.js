@@ -69,7 +69,7 @@ function typeListe(k){
   return T.map(([c,m],i)=>{const a=typeApen===c;return`<div class="tyr ${hueC(c)}"><button data-do="typeapne" data-id="${esc(c)}" aria-expanded="${a}"><b class="el">${esc(visT(c))}</b><span>${dur(m)}</span><span class="m">${H[i]}%</span>${ic('chevron-down')}${bar(m/M*100)}</button>${a?`<div>${rank(dagTil<0?group(k,k,'c:'+c,'a'):new Map([...dagTilProg(k)].filter(([n])=>catOf(n)===c))).filter(x=>x[1]>=1).map(x=>`<p>${ico(x[0])}<span class="el">${catOf(x[0])==='Spill'?tilSpill(x[0]):esc(vis(x[0]))}</span><span>${dur(x[1])}</span></p>`).join('')}</div>`:''}</div>`}).join('');
 }
 // Før noe er brukt i dag, står det samme her som i Your day, ikke en liste med streker.
-const mestTomt=(k,f='')=>dagTil>=0?empty(`Nothing by ${p2(dagTil)}:00.`):k||!Object.keys(store.days).length?empty(k?'No programs that day.':'The programs you use show up here.'):`<div class="zbn"><i>${ic('monitor')}</i><div><b>${f==='Spill'?'No games yet today':f==='AI'?'No AI yet today':'Nothing yet today'}</b><p class="m">The programs you use show up here.</p></div></div>`;
+const mestTomt=(k,f='')=>dagTil>=0?empty(`Nothing by ${p2(dagTil)}:00.`):k?empty('No programs that day.'):`<div class="zbn"><i>${ic('monitor')}</i><div><b>${f==='Spill'?'No games yet today':f==='AI'?'No AI yet today':'Nothing yet today'}</b><p class="m">The programs you use show up here.</p></div></div>`;
 function mestListe(k){
   if(dagStykke&&dagSek(k,dagStykke[0])===dagSek(k,dagStykke[1]))return{L:[],h:dsTopp(k,new Map)};
   const f=filt?'c:'+filt:'',st=dagStykke,time=!!st||timeV>=0,typer=mestV&&!time&&!filt,valg=store.mestkol||'',N=valg==='30'?29:6;
