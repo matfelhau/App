@@ -2,7 +2,7 @@ name: Prøv opptaket på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/src/opptak.*', 'program/opptak-test.js', 'program/opptak-valg-test.js', 'program/verktoy-test.js', 'program/klippliste-test.js', 'program/mangeklipp-test.js', 'program/opptak-app-test.js', 'program/src/jobber.js', 'program/src/kontroll.js', 'program/kontroll-test.js', 'program/src/les*.js', 'program/src/oppskrifter.js', 'program/les-*test.js', 'program/src/kamp*.js', 'program/src/side*.js', 'program/side*-test.js', 'program/kamp*-test.js', 'side/klipp*', 'side/maling.js', 'program/skjermkort-test.js', 'program/pakk.js', 'program/test/*.mp4', 'program/trygglagring-test.js', '.github/workflows/opptak-test.yml']
+    paths: ['program/src/opptak.*', 'program/opptak-test.js', 'program/opptak-valg-test.js', 'program/utsnitt-test.js', 'program/verktoy-test.js', 'program/klippliste-test.js', 'program/mangeklipp-test.js', 'program/opptak-app-test.js', 'program/src/jobber.js', 'program/src/kontroll.js', 'program/kontroll-test.js', 'program/src/les*.js', 'program/src/oppskrifter.js', 'program/les-*test.js', 'program/src/kamp*.js', 'program/src/side*.js', 'program/side*-test.js', 'program/kamp*-test.js', 'side/klipp*', 'side/maling.js', 'program/skjermkort-test.js', 'program/pakk.js', 'program/test/*.mp4', 'program/trygglagring-test.js', '.github/workflows/opptak-test.yml']
 jobs:
   opptak:
     strategy: { fail-fast: false, matrix: { del: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'app', 'les', 'strom', 'drap', 'laas', 'full', 'to', 'av', 'ko'] } }
