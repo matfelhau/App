@@ -61,13 +61,15 @@ module.exports=d=>{
 
   /* Verktøyet hentes én gang, fra en fast adresse, og brukes bare når innholdet er akkurat det som er prøvd. */
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
-  let klarer=null;const klar=()=>klarer||=(async()=>{
+  // Siden melder spillet hvert femte sekund. Gikk det ikke å gjøre verktøyet klart, venter MAYA derfor før neste forsøk av seg selv: ett minutt, så to, fire og opptil en halv time.
+  // Var filen feil, hentes over 100 MB for hvert forsøk, så da er det en halv time med en gang. Et trykk i Settings prøver alltid med én gang.
+  let klarer=null,uheldig=0,ventTil=0;const klar=()=>klarer||=(async()=>{
     if(!d.ffmpeg){let god=false;try{god=await sum(exe)===FF.exe}catch{}
       if(!god){verktoy='henter';pst=0;status();await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.zip');if(await ledigNaa(VERK)<GB)throw Error('DISK');logg('getting FFmpeg');
         const r=await d.fetch(FF.url);if(!r.ok||!r.body)throw Error('NETT '+r.status);const n=+r.headers.get('content-length')||109e6,w=await P.open(z,'w');let har=0;try{for await(const b of r.body){await w.write(b);har+=b.length;const p=Math.floor(har/n*100);if(p!==pst){pst=Math.min(99,p);status()}}}finally{await w.close()}
         if(await sum(z)!==FF.zip){await borte(z);throw Error('SUM')}await kjor(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',z,'-C',VERK,'--strip-components','2','*/bin/ffmpeg.exe'],6e4);await borte(z);if(await sum(exe)!==FF.exe)throw Error('SUM')}}
     if(!koder){for(const k of d.kodere||['av1_nvenc','av1_amf','av1_qsv','h264_nvenc','h264_amf','h264_qsv','h264_mf'])try{await kjor(exe,['-hide_banner','-v','error','-f','lavfi','-i','testsrc2=s=1280x720:r=30','-frames:v','20','-vf','format=nv12','-c:v',k,'-b:v','4M','-f','null',NULLUT],2e4);koder=k;break}catch{}if(!koder)throw Error('KODER');logg('encoder '+koder)}
-    verktoy='klar';if(/^(NETT|DISK|SUM|KODER|VERKTOY)$/.test(bruddet))bruddet='';status()})().catch(e=>{klarer=null;verktoy='feil';brudd(/^DISK/.test(e.message)?'DISK':/^(SUM|KODER)/.test(e.message)?e.message:/^NETT|fetch|net::|network/i.test(e.message)?'NETT':'VERKTOY',e.message);throw e});
+    verktoy='klar';uheldig=0;if(/^(NETT|DISK|SUM|KODER|VERKTOY)$/.test(bruddet))bruddet='';status()})().catch(e=>{klarer=null;verktoy='feil';ventTil=Date.now()+(/^SUM/.test(e.message)?30:Math.min(30,2**uheldig++))*6e4;brudd(/^DISK/.test(e.message)?'DISK':/^(SUM|KODER)/.test(e.message)?e.message:/^NETT|fetch|net::|network/i.test(e.message)?'NETT':'VERKTOY',e.message);throw e});
   // Kjører et program til det er ferdig, og gir det siste det skrev.
   // Det som lages i mappen til en økt, stoppes når MAYA avslutter, for det lages på nytt fra bitene neste gang.
   const barn=new Set;let avslutter=false;
@@ -127,7 +129,7 @@ module.exports=d=>{
   const spill=x=>{sisteSpill=x;if(S&&x&&S.exe===x.exe)S.sang=x.sang;if(x&&S?.exe===x.exe)S.foran=Date.now();if(V.bilde&&x?.exe!==bildeSpill){bildeSpill=x?.exe;d.taster()}if(avslutter)return;if(!x||!V.paa||NEI.test(x.exe)||modus(x)==='nei'){if(S&&(!V.paa||x))stopp('not to be recorded',S);return}if(S?.exe===x.exe||sperr?.exe===x.exe&&Date.now()<sperr.til)return;return etter(()=>start(x))};
   async function start(x){
     // Spillet går ofte videre mens MAYA lukkes, for eksempel ved en oppdatering. Da begynner ikke et nytt opptak som straks blir brutt.
-    if(avslutter||!V.paa||S?.exe===x.exe||sisteSpill?.exe!==x.exe)return;if(S)await stopp('another game',S);try{await klar()}catch{return}if(avslutter||!V.paa||sisteSpill?.exe!==x.exe)return;
+    if(avslutter||!V.paa||S?.exe===x.exe||sisteSpill?.exe!==x.exe)return;if(S)await stopp('another game',S);if(verktoy==='feil'&&!klarer&&Date.now()<ventTil)return;try{await klar()}catch{return}if(avslutter||!V.paa||sisteSpill?.exe!==x.exe)return;
     let l=await ledigNaa(utmappe()).catch(()=>-1);
     // Økter som ventet på å bli lest, kan være klare til å slettes nå. Ellers kunne en full disk stoppe opptakene for godt.
     if(l>=0&&l<LUFT){await rydd().catch(e=>logg('cleanup: '+e.message));l=await ledigNaa(utmappe()).catch(()=>-1);if(!V.paa||S||sisteSpill?.exe!==x.exe)return}if(l<0){const k=savnet.size?'BORTE':'MAPPE';return bruddet===k?undefined:brudd(k,'')}if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB ledig')};

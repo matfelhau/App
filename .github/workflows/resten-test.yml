@@ -4,7 +4,7 @@ name: Prøvene som ikke går noe annet sted, på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/vent-app-test.js', 'program/sprang-test.js', 'program/ideer-test.js', 'program/saker*-test.js', 'program/sangko*-test.js', 'program/spillfiler-test.js', 'program/omspill-test.js', 'program/nylogg-test.js', 'program/nyokt-test.js', 'program/twitch-test.js', '.github/workflows/resten-test.yml']
+    paths: ['program/vent-app-test.js', 'program/sprang-test.js', 'program/ideer-test.js', 'program/saker*-test.js', 'program/sangko*-test.js', 'program/spillfiler-test.js', 'program/omspill-test.js', 'program/nylogg-test.js', 'program/nyokt-test.js', 'program/twitch-test.js', 'program/verktoy-test.js', '.github/workflows/resten-test.yml']
 permissions: { contents: read }
 # Utgavene som er sendt ut, med commiten hver ligger på.
 env:
@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           cd program; ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"; r=0
-          for t in ideer saker sakerrunde sangko sangkorunde spillfiler omspill nylogg nyokt twitch; do echo "--- $t"; node $t-test.js || { r=1; echo "::error::$t er rød"; }; done; exit $r
+          for t in ideer saker sakerrunde sangko sangkorunde spillfiler omspill nylogg nyokt twitch verktoy; do echo "--- $t"; node $t-test.js || { r=1; echo "::error::$t er rød"; }; done; exit $r
       - if: startsWith(matrix.del, 'vent-')
         shell: bash
         run: |
@@ -43,8 +43,8 @@ jobs:
           mkdir program/sprang; read -r forste _ <<< "$UTGAVER"
           for x in $UTGAVER; do git show "${x#*=}:oppdatering.json" > "program/sprang/${x%%=*}.json"; done
           git worktree add -q --detach ../fra "${forste#*=}"; cd ../fra/program && npm ci --no-audit --no-fund && npx electron-builder --win dir --publish never
-      # Uten nett til GitHub, ellers kunne MAYA hentet den nyeste utgaven selv midt i prøven.
-      - if: matrix.del != 'smaa'
+      # Uten nett til GitHub, ellers kunne MAYA hentet den nyeste utgaven selv midt i prøven. Prøven med opptak har sin egen sperre, og må få hente FFmpeg.
+      - if: matrix.del != 'smaa' && matrix.del != 'vent-opptak'
         shell: bash
         run: |
           for h in github.com api.github.com raw.githubusercontent.com objects.githubusercontent.com release-assets.githubusercontent.com; do echo "0.0.0.0 $h"; done >> /c/Windows/System32/drivers/etc/hosts
