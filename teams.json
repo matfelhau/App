@@ -1,14 +1,25 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:47:00Z",
+ "updated": "2026-12-30T07:51:45Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Testing 0.177.0",
-   "updated": "2026-12-30T07:41:04Z",
+   "doing": "Putting 0.177.0 through its last tests",
+   "updated": "2026-12-30T07:51:41Z",
+   "version": "0.177.0",
    "log": [
+    [
+     "idle",
+     "0.176.0 is out",
+     "2026-12-30T07:51:41Z"
+    ],
+    [
+     "working",
+     "Testing 0.177.0",
+     "2026-12-30T07:41:04Z"
+    ],
     [
      "idle",
      "0.176.0 is out",
@@ -48,26 +59,22 @@
      "idle",
      "0.174.0 is out",
      "2026-12-30T05:51:13Z"
-    ],
-    [
-     "waiting",
-     "0.174.0 needs one fix before it can go out",
-     "2026-12-30T04:51:25Z"
-    ],
-    [
-     "working",
-     "Putting 0.174.0 together",
-     "2026-12-30T04:19:31Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "0.177.0 er satt sammen og hos Test",
-   "updated": "2026-12-30T07:35:12Z",
+   "status": "waiting",
+   "doing": "0.177.0 is put together and with Testing",
+   "updated": "2026-12-30T07:51:41Z",
+   "version": "0.177.0",
    "log": [
+    [
+     "working",
+     "0.177.0 er satt sammen og hos Test",
+     "2026-12-30T07:35:12Z"
+    ],
     [
      "waiting",
      "New menu colours and Home menu are with Test",
@@ -112,11 +119,6 @@
      "waiting",
      "Time played today is right after midnight, with Test",
      "2026-12-30T03:07:45Z"
-    ],
-    [
-     "idle",
-     "The fix for the longest session is approved",
-     "2026-12-30T02:51:29Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -185,9 +187,9 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
+   "status": "idle",
    "doing": "Checked every page in 0.176.0 against the design rules",
-   "updated": "2026-12-30T06:59:08Z",
+   "updated": "2026-12-30T07:51:41Z",
    "log": [
     [
      "idle",
@@ -365,9 +367,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "idle",
-   "doing": "Checked every number across New Year, no faults found",
-   "updated": "2026-12-30T06:51:37Z",
+   "doing": "Fixed three small things for 0.177.0",
+   "updated": "2026-12-30T07:51:41Z",
    "log": [
+    [
+     "idle",
+     "Checked every number across New Year, no faults found",
+     "2026-12-30T06:51:37Z"
+    ],
     [
      "waiting",
      "Sorting in Game Market is clearer, with Testing",
@@ -412,11 +419,6 @@
      "working",
      "Checked that the new year works, sending three small findings on",
      "2026-12-29T22:51:35Z"
-    ],
-    [
-     "working",
-     "Testing that everything works when the new year starts",
-     "2026-12-29T22:28:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +426,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Checked the next version, small fixes are ready for testing",
-   "updated": "2026-12-30T07:09:21Z",
+   "status": "idle",
+   "doing": "Smoother Events panel is in 0.177.0",
+   "updated": "2026-12-30T07:51:41Z",
    "log": [
+    [
+     "waiting",
+     "Checked the next version, small fixes are ready for testing",
+     "2026-12-30T07:09:21Z"
+    ],
     [
      "waiting",
      "Calmer Events page is ready for testing",
@@ -472,21 +479,21 @@
      "working",
      "Making every page work with only a keyboard",
      "2026-12-30T01:52:18Z"
-    ],
-    [
-     "waiting",
-     "Events is tidier in narrow windows, waiting for testing",
-     "2026-12-30T00:13:28Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Making the tests on Windows catch real faults",
-   "updated": "2026-12-30T06:51:37Z",
+   "status": "idle",
+   "doing": "All 44 test parts on Windows pass",
+   "updated": "2026-12-30T07:51:41Z",
    "log": [
+    [
+     "working",
+     "Making the tests on Windows catch real faults",
+     "2026-12-30T06:51:37Z"
+    ],
     [
      "idle",
      "Voice commands for clips were checked, six faults were fixed",
@@ -531,11 +538,6 @@
      "working",
      "Adding a way to delete screenshots",
      "2026-12-29T22:51:35Z"
-    ],
-    [
-     "working",
-     "Reading characters from a recording and checking each one",
-     "2026-12-29T22:28:37Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -543,10 +545,16 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "The new AI page is with Test",
-   "updated": "2026-12-30T07:33:44Z",
+   "status": "working",
+   "doing": "Fixing the new AI page and testing it on Windows",
+   "updated": "2026-12-30T07:51:42Z",
+   "version": "0.178.0",
    "log": [
+    [
+     "waiting",
+     "The new AI page is with Test",
+     "2026-12-30T07:33:44Z"
+    ],
     [
      "working",
      "Building the new AI page",
@@ -591,11 +599,6 @@
      "working",
      "Giving the time tracker more room to grow",
      "2026-12-30T01:52:46Z"
-    ],
-    [
-     "idle",
-     "The restart in 0.171.0 waits for games to close, and Testing said yes",
-     "2026-12-30T01:52:18Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -663,10 +666,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Running the corrected tests on Windows",
-   "updated": "2026-12-30T06:51:37Z",
+   "status": "idle",
+   "doing": "Maya asks which game you meant, comes in 0.177.0",
+   "updated": "2026-12-30T07:51:41Z",
    "log": [
+    [
+     "working",
+     "Running the corrected tests on Windows",
+     "2026-12-30T06:51:37Z"
+    ],
     [
      "working",
      "Running all tests on Windows once more",
@@ -711,11 +719,6 @@
      "working",
      "Finding out why two pages open a little slower",
      "2026-12-29T22:28:37Z"
-    ],
-    [
-     "working",
-     "Fixing songs without names and songs added twice to playlists",
-     "2026-12-29T22:02:51Z"
     ]
    ]
   },
