@@ -7,7 +7,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
     for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;M.set(m[1],o)}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}return cache=M};
   const borte=id=>slettet(id)||alle().get(id)?.slettet;
-  const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}return L.filter(x=>SD.finnSpill(x.n)&&fs.existsSync(x.f)&&!borte(x.id)&&!((alle().get(x.id)?.v||0)>=V)&&!dekket(x,L)).sort((a,b)=>b.s-a.s)};
+  const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}/* En økt som er lest og så slettet, dekker fortsatt klippene fra den. */const A=[...L,...alle().values()];return L.filter(x=>SD.finnSpill(x.n)&&fs.existsSync(x.f)&&!borte(x.id)&&!((alle().get(x.id)?.v||0)>=V)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
   const jobb={navn:'side',etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:V,vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for),T0=Date.now();if(!x)return;let A=les(fil(x.id,1));if(A?.v!==V||!Array.isArray(A.R))A={v:V,til:0,R:[]};
@@ -20,7 +20,10 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
   // Dagens oppdrag i den samme formen som de andre tallene, så dagen hukes av på samme måte.
   const daglig=id=>{const o=alle().get(id);return o&&!o.slettet?SD.daglig(o):[]};
   // Alt som er sikkert, eldste først, med spillet, når det sto der, og hvilket opptak det er fra.
-  const funn=()=>[...alle()].flatMap(([id,o])=>o.slettet?[]:o.e.filter(e=>e.sikker).map(e=>({id,spill:SD.finnSpill(o.n)?.navn||o.n,type:e.type,k:e.k,d:e.d,t:e.t,kl:Math.round(o.s+e.til*1e3)}))).sort((a,b)=>a.kl-b.kl);
+  // To klipp kan vise den samme kampen. Den telles én gang, med det som ble lest best, og med et opptak som fortsatt finnes.
+  const enKamp=L=>{const ut=[];let siste=new Map,har;for(const e of L){const f=e.type==='kamp'&&siste.get(e.spill);if(e.type!=='kamp'||!f||f.id===e.id||e.kl-f.kl>5e3){if(e.type==='kamp')siste.set(e.spill,e);ut.push(e);continue}
+      har||=new Set(opptak.liste().map(x=>x.id));const god=x=>(Number.isFinite(x.d.sek)?100:0)+(x.d.hvem?.length||0),b=god(e)>god(f)?e:f,a=b===e?f:e,y=!har.has(b.id)&&har.has(a.id)?{...b,id:a.id,t:a.t}:b;ut[ut.lastIndexOf(f)]=y;siste.set(e.spill,y)}return ut};
+  const funn=()=>enKamp([...alle()].flatMap(([id,o])=>o.slettet?[]:o.e.filter(e=>e.sikker).map(e=>({id,spill:SD.finnSpill(o.n)?.navn||o.n,type:e.type,k:e.k,d:e.d,t:e.t,kl:Math.round(o.s+e.til*1e3)}))).sort((a,b)=>a.kl-b.kl));
   // Et tall som er rettet, er sikkert. Nivåer kan ikke gå over taket.
   const rett=(id,type,k,t,v)=>{const o=alle().get(id),e=o?.e.find(e=>e.type===type&&e.k===k&&e.t===t);if(!e)throw Error('ENOENT: no such reading');const f={karakter:'niva',vaapen:'niva',talenter:'nivaer',kort:'igjen',utforsk:'pst'}[type]||'v',maks=e.d.maks||(type==='utforsk'?100:type==='pass'||type==='oppdrag'||type==='dag'?e.d.tak:0)||1e10,god=v=>Number.isInteger(v)&&v>=0&&v<=maks;
     if(Array.isArray(e.d[f])?!(Array.isArray(v)&&v.length===e.d[f].length&&v.every(god)):!god(v))throw Error('EINVAL: number');e.d={...e.d,[f]:v};e.sikker=true;e.rettet=1;skriv(fil(id),o);si?.()};
