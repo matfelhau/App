@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T03:44:59Z",
+ "updated": "2026-12-30T03:51:54Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Time played today is right after midnight, with Test",
-   "updated": "2026-12-30T03:07:45Z",
+   "status": "working",
+   "doing": "Building Ask Maya in the search field",
+   "updated": "2026-12-30T03:51:50Z",
    "log": [
+    [
+     "waiting",
+     "Time played today is right after midnight, with Test",
+     "2026-12-30T03:07:45Z"
+    ],
     [
      "idle",
      "The fix for the longest session is approved",
@@ -112,11 +117,6 @@
      "working",
      "Nyttår er klart hos Test. Sjekker tallene for AI og PC-en i dag",
      "2026-12-29T23:08:45Z"
-    ],
-    [
-     "waiting",
-     "The music line now works while you play, waiting for the next version",
-     "2026-12-29T22:51:35Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -184,10 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Removing folders that no longer exist from Ideas",
-   "updated": "2026-12-30T02:51:28Z",
+   "status": "waiting",
+   "doing": "The answers on Ask Maya are handed to the teams building it",
+   "updated": "2026-12-30T03:51:50Z",
    "log": [
+    [
+     "working",
+     "Removing folders that no longer exist from Ideas",
+     "2026-12-30T02:51:28Z"
+    ],
     [
      "waiting",
      "Sketches of Ask Maya, voice commands and timely messages are ready",
@@ -232,14 +237,9 @@
      "waiting",
      "Ready to review the new pages when they are built",
      "2026-12-29T15:34:10Z"
-    ],
-    [
-     "working",
-     "Handing the chosen designs to the teams that build them",
-     "2026-12-29T15:33:31Z"
     ]
    ],
-   "asked": "2026-12-29T22:51:35Z"
+   "asked": "2026-12-30T03:51:51Z"
   },
   {
    "id": "research",
@@ -364,9 +364,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "idle",
-   "doing": "Checked about 4,500 numbers, nearly all were right",
-   "updated": "2026-12-30T02:51:28Z",
+   "doing": "Checked 10,597 numbers and fixed four small errors",
+   "updated": "2026-12-30T03:51:51Z",
    "log": [
+    [
+     "idle",
+     "Checked about 4,500 numbers, nearly all were right",
+     "2026-12-30T02:51:28Z"
+    ],
     [
      "working",
      "Checking every number in MAYA against the data",
@@ -411,11 +416,6 @@
      "working",
      "Running the last tests on the new Game Market",
      "2026-12-29T17:51:31Z"
-    ],
-    [
-     "working",
-     "Fixing small errors in the new Game Market, with loans and new shares",
-     "2026-12-29T16:51:33Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -423,10 +423,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Keyboard fixes on the AI page are done and tested on Windows, waiting for testing",
-   "updated": "2026-12-30T03:13:18Z",
+   "status": "working",
+   "doing": "Building timely messages: energy, dailies, banners, deals and game updates",
+   "updated": "2026-12-30T03:51:50Z",
    "log": [
+    [
+     "waiting",
+     "Keyboard fixes on the AI page are done and tested on Windows, waiting for testing",
+     "2026-12-30T03:13:18Z"
+    ],
     [
      "waiting",
      "Keyboard and screen reader pass is done, waiting for testing",
@@ -471,21 +476,21 @@
      "waiting",
      "Tested Game Market and loans, waiting for the new Settings",
      "2026-12-29T17:54:53Z"
-    ],
-    [
-     "waiting",
-     "Wishlist and Events are out, waiting to test the new Settings page",
-     "2026-12-29T17:53:01Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Selecting several clips and screenshots is approved",
-   "updated": "2026-12-30T02:51:28Z",
+   "status": "working",
+   "doing": "Testing on Windows that recordings survive MAYA closing",
+   "updated": "2026-12-30T03:51:51Z",
    "log": [
+    [
+     "idle",
+     "Selecting several clips and screenshots is approved",
+     "2026-12-30T02:51:28Z"
+    ],
     [
      "working",
      "Checking fights from Neverness to Everness on Windows",
@@ -530,11 +535,6 @@
      "working",
      "Last test on Windows for the Clips page, which comes in 0.166.0",
      "2026-12-29T17:51:31Z"
-    ],
-    [
-     "working",
-     "Testing the Clips page and the page that checks what was read",
-     "2026-12-29T16:51:33Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -662,9 +662,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Fixing the last three unstable tests and measuring 0.171.0",
-   "updated": "2026-12-30T02:51:29Z",
+   "doing": "Making voice commands in MAYA fast enough",
+   "updated": "2026-12-30T03:51:50Z",
    "log": [
+    [
+     "working",
+     "Fixing the last three unstable tests and measuring 0.171.0",
+     "2026-12-30T02:51:29Z"
+    ],
     [
      "working",
      "Running every test twice on Windows and measuring 0.171.0",
@@ -709,11 +714,6 @@
      "waiting",
      "New artist banner and the Performance page are being tested",
      "2026-12-29T16:15:31Z"
-    ],
-    [
-     "working",
-     "Building the Performance page under PC",
-     "2026-12-29T15:51:17Z"
     ]
    ]
   },
