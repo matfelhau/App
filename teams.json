@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T02:51:53Z",
+ "updated": "2026-12-30T02:52:05Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the whole app with the keyboard",
-   "updated": "2026-12-30T02:51:53Z",
+   "status": "waiting",
+   "doing": "Waiting for the next release to test",
+   "updated": "2026-12-30T02:52:04Z",
    "next": "The next release",
    "log": [
+    [
+     "working",
+     "Testing the whole app with the keyboard",
+     "2026-12-30T02:51:53Z"
+    ],
     [
      "working",
      "Testing MAYA with only a keyboard",
@@ -173,11 +178,6 @@
      "working",
      "Checking the clearer texts for 0.172.0",
      "2026-12-30T01:09:18Z"
-    ],
-    [
-     "idle",
-     "Approved 0.169.0",
-     "2026-12-30T01:09:14Z"
     ]
    ]
   },
