@@ -15,7 +15,7 @@ function sqbAar(m,n){
 const sqbSok=t=>{$('q').value=t;find();$('q').focus()};
 /* ---------- De siste spørsmålene ---------- */
 // store.spurt er teksten du skrev, nyeste først, høyst tre. Svaret regnes ut på nytt hver gang, så tallet er alltid ferskt.
-const sqbTekst=h=>{const e=document.createElement('textarea');e.innerHTML=h;return e.value},sqbSvar=q=>/^(play\b|close\b|sessions$)|\s(pictures?|screenshots?|photos?)$/.test(q)?null:(a=>a?.stor&&/^\D{0,2}\d/.test(a.stor)?a:null)(sokSvar(q));
+const sqbTekst=h=>{const e=document.createElement('textarea');e.innerHTML=h;return e.value},sqbSvar=q=>/^(play\b|close\b|sessions$)|\s(pictures?|screenshots?|photos?)$/.test(q)?null:(a=>a?.stor&&/^\D{0,2}\d/.test(a.stor)?a:null)(sokSvar(q)||askHusk(q));
 function sqbHusk(){
   const q=q0();if(!q||sokVed||toSok(q))return;const a=sqbSvar(q);if(!a)return;
   const før=store.spurt||[],L=[q,...før.filter(x=>x!==q&&sqbSvar(x)?.h!==a.h)].slice(0,3);if(L.join('\n')===før.join('\n'))return;store.spurt=L;if(loaded)save();

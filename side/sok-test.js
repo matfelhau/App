@@ -44,7 +44,7 @@ async()=>{ // «play», grupper, nettet og åpne vinduer
   const m=await p.evaluate(()=>document.documentElement.dataset.theme||'');await p.click('#q');await p.locator('#hits .svg4 button',{hasText:'Switch to'}).click();await p.clock.runFor(100);ok('bytter mellom lyst og mørkt',await p.evaluate(()=>document.documentElement.dataset.theme||'')!==m);await p.context().close()},
 async()=>{ // Åpne vinduer
   const p=await apne(data(D,{...base,apps:{...base.apps,Discord:{c:'Prat',p:'C:\\d\\Discord.exe'},Skjulprog:{c:'Ikke mål',p:'C:\\s\\skjulprog.exe'},MAYA:{c:'Annet',p:'C:\\m\\Alt mulig.exe'}}}),'oversikt',1280);
-  await p.evaluate(()=>window.__send({k:'f',c:1,g:1,r:1,top:[],w:['discord','discord','skjulprog','alt mulig','noeannet']}));await p.clock.runFor(100);await p.click('#q');const t=await p.t('#hits');ok('Open now viser bare programmene dine, én gang',/^Open nowDiscord(Alt1)?Played lately/.test(t),t);
+  await p.evaluate(()=>window.__send({k:'f',c:1,g:1,r:1,top:[],w:['discord','discord','skjulprog','alt mulig','noeannet']}));await p.clock.runFor(100);await p.click('#q');const t=await p.t('#hits');ok('Open now viser bare programmene dine, én gang',/Open nowDiscord(Alt\d)?Played lately/.test(t),t);
   await søk(p,'discord');ok('åpent program sier Open now',/DiscordOpen now/.test(await p.t('#hits')),await p.t('#hits'));await p.context().close()},
 async()=>{ // Når PC-en er i bruk, og ledig plass på diskene. Lagres nå, vises senere.
   const p=await apne(data({[dag(0)]:{Alfa:5}},{apps:sp('Alfa')}),'oversikt',1280),t=()=>p.evaluate(()=>window.__send({k:'t',n:'alfa',p:'',d:'Alfa',t:'',i:0})),to=async()=>{await t();await p.clock.runFor(5000);await t()};

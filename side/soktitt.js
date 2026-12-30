@@ -24,7 +24,7 @@ function sokMaal(){
 }
 function soktVis(){soktVis2();sokMaal();sosBilder()}
 function soktVis2(){
-  const e=$('sokt'),stort=$('sf').classList.contains('stor'),bred=stort&&sokPlass();$('sf').classList.toggle('medt',bred);if(!bred||$('hits').hidden){e.hidden=true;soktId='';return}e.hidden=false;if(sokVed&&!sokVed.alt)return;
+  const e=$('sokt'),stort=$('sf').classList.contains('stor'),bred=stort&&sokPlass();$('sf').classList.toggle('medt',bred);if(!bred||$('sf').classList.contains('spm')||$('hits').hidden){e.hidden=true;soktId='';return}e.hidden=false;if(sokVed&&!sokVed.alt)return;
   const i=sokI<0?hits.findIndex(h=>h[4]?.sp):sokI,h=hits[i],s=sokI<0&&!h&&!q0()?gameSess().at(-1)?.n:'',x=h?.[4]?.sp||s&&medNavn(s),id=x?x.id+'|'+kjorer(x):h?'r|'+h[1]+'|'+(h[2]||'')+'|'+(h[4]?.to||''):'';if(id===soktId)return;soktId=id;
   if(x)VIST.set(x.id,x);e.setAttribute('aria-label',x?visX(x):h?h[1]:'');e.innerHTML=x?`<div class="sokn">${soktHtml(x)}</div>`:h?`<div class="sokn">${soktRad(h,i)}</div>`:'';settBilder(e);
 }
