@@ -87,7 +87,7 @@ const TLKGJOR={
   videre:()=>{if(tlkSpiller())return tlkFerdig('Already playing',{u:MUS.t});if(MUS){MUSDO.muspause();return tlkFerdig('Playing '+MUS.t,{u:MUS.a,ang:()=>{if(tlkSpiller())MUSDO.muspause()}})}const x=musSiste();x?tlkSpill([[x.t,x.a,x.al,0]],'',x.t):tlkFeil('Nothing to play yet')},
   neste:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musneste();tlkFerdig('Next song',{ang:MUSDO.musforrige})},forrige:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musforrige();tlkFerdig('Previous song',{ang:MUSDO.musneste})},
   daily:()=>{if(drnGaar())return tlkSide('Gacha',()=>location.hash='gacha');if(!drnSpill().some(n=>!drnGjort(n)))return tlkFeil('No dailies are left');drnStart();if(!drnGaar())return tlkLukk();location.hash='gacha';const n=drnNaa(),l=launcherFor(medNavn(n.L[n.i][0]));tlkFerdig('Daily run started',{u:l?`${stor1(l)} opens. Press Start there`:'',ang:()=>DRNDO.drnstopp(),angT:'Stop'})},
-  behold:async her=>{const x=await tlkKlipp(her);if(!x)return;if(x.hold)return tlkFerdig('Already kept',{u:tlkKlippT(x)});await oqHold([x],true);x.hold?tlkFerdig(x===oqX&&her?'Kept this clip':'Kept the last clip',{u:tlkKlippT(x),ang:()=>oqHold([x],false)}):tlkLukk()},
+  behold:async her=>{const x=await tlkKlipp(her);if(!x)return;const b=x===oqX&&her?'Kept this clip':'Kept the last clip';if(x.hold)return tlkFerdig('Already kept',{u:tlkKlippT(x)});await oqHold([x],true);x.hold?tlkFerdig(b,{u:tlkKlippT(x),ang:()=>oqHold([x],false)}):tlkLukk()},
   vis:async()=>{const x=await tlkKlipp();if(x)tlkSide('the last clip',()=>oqVis(x.id))},
   slett:async her=>{const x=await tlkKlipp(her);if(!x)return;tlkTil('spor',{x,b:`Delete ${x.navn?`“${x.navn}”`:x===oqX&&her?'this clip':'the last clip'}?`,u:`${tlkKlippT(x,true)}. It goes to the Recycle Bin`})}};
 const tlkKlippT=(x,uten)=>[!uten&&x.navn,vis(x.n),oqTid(x).replace(/^[TY]/,c=>c.toLowerCase())].filter(Boolean).join(', ');
@@ -108,25 +108,27 @@ function tlkHint(){
   return f(['Pause musikken','Neste sang','Forrige sang'],'Spill','av','spillelisten','Vis',['Start Daily run','Slett siste klipp'])+'\n'+f(['Pause the music','Next song','Previous song'],'Play','by','the playlist','Open',['Start Daily run','Delete the last clip']);
 }
 const tlkSlipp=T=>{T.strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.kt?.close().catch(()=>{});T.strom=T.kt=null};
-function tlkLukk(){const T=TLK;clearTimeout(tlkT);if(!T)return;TLK=null;tlkHjelp=false;if(T.rec?.state==='recording')T.rec.stop();tlkSlipp(T);if(['aapner','lytt','tenk'].includes(T.t))desk.fs.writeFile('komavbryt:','').catch(()=>{});tlkTegn()}
+// tlkAv slipper mikrofonen og lar pillen stå, når det neste den skal si, kommer med en gang.
+function tlkAv(){const T=TLK;clearTimeout(tlkT);if(!T)return false;TLK=null;tlkHjelp=false;if(T.rec?.state==='recording')T.rec.stop();tlkSlipp(T);if(['aapner','lytt','tenk'].includes(T.t))desk.fs.writeFile('komavbryt:','').catch(()=>{});return true}
+function tlkLukk(){if(tlkAv())tlkTegn()}
 async function tlkMik(){
-  if(!tlkKan()||!loaded)return;if(TLK?.t==='lytt')return tlkHor();if(['aapner','tenk','hort'].includes(TLK?.t))return;tlkLukk();if($('sf').classList.contains('stor'))sokLukk();
+  if(!tlkKan()||!loaded)return;if(TLK?.t==='lytt')return tlkHor();if(['aapner','tenk','hort'].includes(TLK?.t))return;tlkAv();if($('sf').classList.contains('stor'))sokLukk();
   if(TA)return tlkFeil('One moment','MAYA is still writing down what you said');if(playing())return tlkSpillNaa();tlkTil('aapner');const T=TLK;let s='feil';try{s=await desk.fs.writeFile('komstart:',tlkHint())}catch{}if(TLK!==T)return;
   if(s==='spill')return tlkSpillNaa();if(s==='mangler'){TLK=null;await taStatus();return tlkTil('hent')}if(s!=='ok')return tlkFeil('Listening didn’t start','Try again in a moment');
   try{const strom=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(TLK!==T){strom.getTracks().forEach(t=>t.stop());return}
-    T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TLK===T){tlkLukk();tlkFeil('The microphone was disconnected')}};
+    T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TLK===T){tlkAv();tlkFeil('The microphone was disconnected')}};
     T.kt=new AudioContext;T.an=T.kt.createAnalyser();T.an.fftSize=1024;T.kt.createMediaStreamSource(strom).connect(T.an);T.rec.start(250);T.t='lytt';T.t0=T.sist=performance.now();T.gulv=.004;T.snakk=0;tlkTegn();tlkNivaa(T)}
-  catch(e){if(TLK!==T)return tlkSlipp(T);tlkLukk();e?.name==='NotAllowedError'?tlkFeil('Windows blocks the microphone','Turn it on in Windows Settings, Privacy, Microphone'):e?.name==='NotFoundError'?tlkFeil('No microphone found','Connect one, and try again'):tlkFeil('The microphone didn’t start','Another program may be using it')}
+  catch(e){if(TLK!==T)return tlkSlipp(T);tlkAv();e?.name==='NotAllowedError'?tlkFeil('Windows blocks the microphone','Turn it on in Windows Settings, Privacy, Microphone'):e?.name==='NotFoundError'?tlkFeil('No microphone found','Connect one, and try again'):tlkFeil('The microphone didn’t start','Another program may be using it')}
 }
 const tlkSpillNaa=()=>{tlkTil('spill');tlkLukkOm(6e3)};
 // MAYA hører selv når du er ferdig: trekvart sekund stille etter at du har sagt noe. Gulvet følger støyen i rommet.
 function tlkNivaa(T){
-  if(TLK!==T||T.t!=='lytt')return;if(playing()){tlkLukk();return tlkSpillNaa()}const D=new Float32Array(T.an.fftSize);T.an.getFloatTimeDomainData(D);let s=0;for(const v of D)s+=v*v;const n=Math.sqrt(s/D.length),nå=performance.now();
+  if(TLK!==T||T.t!=='lytt')return;if(playing()){tlkAv();return tlkSpillNaa()}const D=new Float32Array(T.an.fftSize);T.an.getFloatTimeDomainData(D);let s=0;for(const v of D)s+=v*v;const n=Math.sqrt(s/D.length),nå=performance.now();
   const hoy=n>Math.max(.008,T.gulv*3);if(hoy){T.snakk++;T.sist=nå;T.forst??=nå}else T.gulv=T.gulv*.9+n*.1;T.jevn=Math.max(n,(T.jevn||0)*.78);if(!glRolig())document.querySelectorAll('#tlk .tlkb i').forEach((e,i)=>e.style.transform=`scaleY(${(.18+Math.min(.82,T.jevn*7*[.5,.8,1,.7,.45][i])).toFixed(2)})`);
-  if(T.snakk>=4&&nå-T.sist>TLKSTILLE||nå-T.t0>TLKMAKS)return tlkHor();if(T.snakk<4&&nå-T.t0>7e3){tlkLukk();return tlkFeil('MAYA didn’t hear anything','Check which microphone Windows uses')}setTimeout(()=>tlkNivaa(T),50);
+  if(T.snakk>=4&&nå-T.sist>TLKSTILLE||nå-T.t0>TLKMAKS)return tlkHor();if(T.snakk<4&&nå-T.t0>7e3){tlkAv();return tlkFeil('MAYA didn’t hear anything','Check which microphone Windows uses')}setTimeout(()=>tlkNivaa(T),50);
 }
 async function tlkHor(){
-  const T=TLK;if(T?.t!=='lytt')return;T.t='tenk';tlkTegn();if(T.rec.state!=='inactive')T.rec.stop();const b=await T.lyd;tlkSlipp(T);if(TLK!==T)return;if(!T.snakk){tlkLukk();return tlkFeil('MAYA didn’t hear anything')}
+  const T=TLK;if(T?.t!=='lytt')return;T.t='tenk';tlkTegn();if(T.rec.state!=='inactive')T.rec.stop();const b=await T.lyd;tlkSlipp(T);if(TLK!==T)return;if(!T.snakk){tlkAv();return tlkFeil('MAYA didn’t hear anything')}
   // Bare det du sa, med et halvt sekund på hver side.
   let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('komlyd:',await taWav(b,Math.max(0,(T.forst-T.t0)/1e3-.5),(T.sist-T.t0)/1e3+.5)))}catch{}if(TLK!==T)return;if(r.st==='spill')return tlkSpillNaa();if(r.st==='tomt')return tlkFeil('MAYA didn’t hear any words','Try again, a little closer to the microphone');if(r.st==='skadet')return tlkTil('hent',{igjen:true});if(r.st!=='ok')return tlkFeil('That didn’t work','Try again');
   // Det som ble hørt, vises et øyeblikk før det gjøres. Teksten er på det språket som traff.
@@ -144,9 +146,12 @@ function tlkInni(){
   return rad(T.venter?aySpinn:ic('check'),T.venter?'':'ok',T.b,T.u,(T.ang?`<button class="bt" data-do="tlkangre">${T.angT||'Undo'}</button>`:'')+lk);
 }
 function tlkPlass(){const e=$('tlk');if(!e||e.hidden)return;const l=$('slin');e.style.bottom=(l.hidden?0:l.offsetHeight)+16+'px'}
+let tlkVekst=null;
 function tlkTegn(){
   let e=$('tlk');if(!e){if(!TLK)return;e=document.createElement('div');e.id='tlk';e.setAttribute('role','status');e.hidden=true;document.body.append(e)}const b=$('tlkm'),p=TLK?.t==='lytt';if(b){b.setAttribute('aria-pressed',p);b.title=p?'Stop listening (Ctrl + M)':'Speak to Maya (Ctrl + M)'}
-  if(!TLK){if(e.contains(document.activeElement))b?.focus({preventScroll:true});e.hidden=true;e.innerHTML='';return}const ny=e.hidden,før=document.activeElement?.closest?.('#tlk [data-do]')?.dataset.do;e.innerHTML=tlkInni();e.hidden=false;tlkPlass();if(ny){e.classList.remove('inn');void e.offsetWidth;e.classList.add('inn')}
+  if(!TLK){if(e.contains(document.activeElement))b?.focus({preventScroll:true});if(!e.hidden&&!glRolig()){e.classList.remove('inn');glUt(e,document.body)}e.hidden=true;e.innerHTML='';msgPlass();return}const ny=e.hidden,h0=ny?0:e.offsetHeight,før=document.activeElement?.closest?.('#tlk [data-do]')?.dataset.do;e.innerHTML=tlkInni();e.hidden=false;tlkVekst?.cancel();tlkVekst=null;tlkPlass();msgPlass();
+  // Pillen vokser og krymper rolig når den får mer eller mindre å si.
+  const h1=e.offsetHeight;if(h0&&h0!==h1&&!glRolig())tlkVekst=glSpill(e,[{height:h0+'px',overflow:'hidden'},{height:h1+'px',overflow:'hidden'}],{duration:200,easing:GLSTOR});if(ny){e.classList.remove('inn');void e.offsetWidth;e.classList.add('inn')}
   // Valgene kan nås med tastaturet med en gang. Ved sletting står fokus på Cancel, så Enter aldri sletter.
   if(TLK.t==='spor')e.querySelector('.tlku [data-do=tlkut]').focus();else if(TLK.t==='uklar'||TLK.t==='hent'&&!e.querySelector('.tlkp'))e.querySelector('.tlku button').focus();else if(før)(e.querySelector(`[data-do="${før}"]`)||e.querySelector('[data-do=tlkut]'))?.focus();
 }
