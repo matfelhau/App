@@ -7,7 +7,7 @@ const sm=fs.readFileSync(path.join(__dirname,'..','side','maling.js'),'utf8').re
 app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
   const maya=new BrowserWindow({width:900,height:600,x:40,y:40,title:'maya'}),D=screen.getPrimaryDisplay();let siste=null,n=0,u='';
-  const F=new Function('win','screen',`let spiller=true;${kode};return{settRamme,dekket,spill:v=>{spiller=v}}`)(maya,screen),q=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',PS],{env:{...process.env,ALTMULIG_MUS:path.join(app.getPath('temp'),'mus.txt')}});
+  const F=new Function('win','screen',`let spiller=true;${kode};return{settRamme,dekket,spill:v=>{spiller=v}}`)(maya,screen),q=require('./kommandolinje.js').maal(PS,{env:{...process.env,ALTMULIG_MUS:path.join(app.getPath('temp'),'mus.txt')}});
   q.stdout.setEncoding('utf8');q.stdout.on('data',d=>{u+=d;for(let i;(i=u.indexOf('\n'))>=0;u=u.slice(i+1))try{const o=JSON.parse(Buffer.from(u.slice(0,i),'base64'));if(o.k==='e')console.log('::error::skriptet '+o.m);if(o.k==='t'){siste=o;n++}}catch{}});
   const les=async()=>{const m=n;for(let i=0;i<120&&n<m+2;i++)await vent(250);if(siste?.rm)F.settRamme(siste.rm.join());return JSON.stringify({rm:siste?.rm,n:siste?.n,maya:maya.getBounds(),d:D.bounds,s:D.scaleFactor})};
   for(let i=0;i<240&&!n;i++)await vent(250);ok('måleskriptet sender rammen',Array.isArray(siste?.rm)&&siste.rm.length===4,JSON.stringify(siste));

@@ -996,6 +996,8 @@ while($true){
     await motor.prøv(bundle.skall);
     if(motor.klar()&&motorFri()){menu();if(!win.isVisible())await byttMotor(false)}
   }
+  // Måleskriptet går på stdin. På kommandolinjen stopper Windows på 32 767 tegn, og da ville målingen sluttet. Navnet står her så skriptet er lett å kjenne igjen blant programmene.
+  const MAALSTART="$maya='AltMulig.Win'; . ([ScriptBlock]::Create((New-Object IO.StreamReader ([Console]::OpenStandardInput()),([Text.Encoding]::UTF8)).ReadToEnd()))";
   const api={
     ready(){sideKlar=true;motor?.startet(bundle.skall);if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
     // Trykker du selv, skal du få vite at det ikke gikk an å spørre.
@@ -1004,7 +1006,7 @@ while($true){
     read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():lesTwitch(String(p))?lesTwitch(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
-        const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-Command',bundle.files['maling.txt']],{windowsHide:true});kids.set(id,p);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
+        const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-InputFormat','None','-Command',MAALSTART],{windowsHide:true});kids.set(id,p);p.stdin.on('error',()=>{});p.stdin.end(bundle.files['maling.txt']);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
         p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('close',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.

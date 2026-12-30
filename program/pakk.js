@@ -9,6 +9,8 @@ require('child_process').execFileSync(process.platform==='win32'?'python':'pytho
 let h=fs.readFileSync(A+'index.html','utf8');h=h.replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
 // På Windows kan git gi filene andre linjeskift. Da ville hele filen blitt kjørt her, ikke bare skriptet.
 const s=fs.readFileSync(A+'maling.js','utf8').replace(/\r\n/g,'\n'),i=s.indexOf('const PS='),e=s.indexOf(';\nfunction take',i),ps=e>i&&i>=0?eval(s.slice(i+9,e)):'';if(typeof ps!=='string'||!ps){console.error('Fant ikke måleskriptet i side/maling.js');process.exit(1)}
+// Alt MAYA gir til PowerShell må ha god plass på kommandolinjen i Windows.
+{const S=__dirname+'/src/',G=require('./kommandolinje.js').feil(Object.fromEntries(fs.readdirSync(S).filter(f=>/\.js$/.test(f)).map(f=>[f,fs.readFileSync(S+f,'utf8')])),ps);if(G.length){console.error(G.join('\n'));process.exit(1)}}
 // Valgfri beskrivelse av en utgitt installasjonsfil. Feltet ligger inne i signaturen.
 const motor=__dirname+'/skall.json',skall=fs.existsSync(motor)?JSON.parse(fs.readFileSync(motor,'utf8')):undefined;
 if(skall!==undefined&&!require('./src/skall.js').gyldig(skall))throw Error('Ugyldig skall.json');

@@ -6,16 +6,17 @@ const T=fs.mkdtempSync(path.join(os.tmpdir(),'lik-')),vent=ms=>new Promise(r=>se
 // Et program med vindu, som starter en WebView2-prosess under seg, slik Teams og andre gjør.
 fs.writeFileSync(T+'/lag.ps1',`$k='using System.Windows.Forms; public class P { [System.STAThread] public static void Main(string[] a){ if(a.Length>0) System.Diagnostics.Process.Start(a[0]); Form f=new Form(); f.Text="Vert"; if(a.Length==0 && System.Diagnostics.Process.GetCurrentProcess().ProcessName.StartsWith("msedge")) f.ShowInTaskbar=false; Application.Run(f); } }'
 Add-Type -OutputAssembly '${T}\\Vertsprogram.exe' -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition $k; Copy-Item '${T}\\Vertsprogram.exe' '${T}\\msedgewebview2.exe'`);
-function kjor(ps,navn){ // Sender ferdige linjer, og stoppes utenfra
-  const f=path.join(T,navn+'.ps1');fs.writeFileSync(f,'\ufeff'+ps);const p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',f]),L=[];let b='',e='';p.stderr.on('data',d=>e+=d);
+const{maal,lengde}=require('./kommandolinje.js');
+function kjor(ps,navn){ // Sender ferdige linjer, og stoppes utenfra. Det nye går på stdin som i appen, det gamle på kommandolinjen som før 0.173.0 når det får plass.
+  const f=path.join(T,navn+'.ps1');fs.writeFileSync(f,'\ufeff'+ps);const p=navn==='ny'?maal(ps):spawn('powershell.exe',['-NoProfile','-NonInteractive',...lengde(ps)<32600?['-Command',ps]:['-ExecutionPolicy','Bypass','-File',f]],{windowsHide:true}),L=[];let b='',e='';p.stderr.on('data',d=>e+=d);
   p.stdout.on('data',d=>{b+=d;const R=b.split(/\r?\n/);b=R.pop();for(const l of R)if(l.trim())L.push(JSON.parse(Buffer.from(l,'base64').toString('utf8')))});return{L,stopp:()=>p.kill(),feil:()=>e};
 }
 (async()=>{
   const nyPS=les(path.join(__dirname,'..','side','maling.js')),gmlPS=les(process.argv[2]);
-  // Appen gir skriptet på kommandolinjen, og Windows tar høyst 32767 tegn der.
-  const lengde=nyPS.replace(/(\\*)"/g,'$1$1\\"').length;console.log('Skriptet er',nyPS.length,'tegn,',lengde,'med anførselstegn på kommandolinjen');prov('får plass på kommandolinjen',lengde<32000,lengde);
+  // Appen gir skriptet på stdin, så lengden har ingen grense. Med LANG_PROVE=1 er det nye gjort 40 000 tegn lengre enn før, og skal måle det samme.
+  const nyKjor=process.env.LANG_PROVE?`$fyll='${'x'.repeat(4e4)}'; `+nyPS:nyPS;console.log('Skriptet er',nyPS.length,'tegn, og det gamle er',lengde(gmlPS),'på kommandolinjen');prov('ren ASCII på én linje',/^[\x20-\x7e]+$/.test(nyPS));
   execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',T+'/lag.ps1'],{stdio:'inherit'});const vert=spawn(T+'\\Vertsprogram.exe',[T+'\\msedgewebview2.exe']);await vent(4000);
-  const A=kjor(gmlPS,'gammel'),B=kjor(nyPS,'ny');await vent(75e3);const siste=(X,k)=>X.L.findLast(m=>m.k===k);
+  const A=kjor(gmlPS,'gammel'),B=kjor(nyKjor,'ny');await vent(75e3);const siste=(X,k)=>X.L.findLast(m=>m.k===k);
   // Belastning på alle kjernene, så prosessoren har noe å vise.
   const last=Array.from({length:os.cpus().length},()=>spawn(process.execPath,['-e','for(;;);']));await vent(45e3);const cA=siste(A,'f').c,cB=siste(B,'f').c;for(const p of last)p.kill();
   const f=[siste(A,'f'),siste(B,'f')],a=[siste(A,'a'),siste(B,'a')],i=[siste(A,'i'),siste(B,'i')],t=[siste(A,'t'),siste(B,'t')];A.stopp();B.stopp();vert.kill();try{execFileSync('taskkill',['/f','/im','msedgewebview2.exe'],{stdio:'ignore'})}catch{}

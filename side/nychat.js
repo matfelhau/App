@@ -2,7 +2,7 @@
    Kontrollen og åpningen ligger i program/src/aichat.js. Siden sender bare id-en til samtalen som ba, aldri saken eller mappen. */
 let ncO=new Map,ncPaa=null;const ncGaar=new Set;
 // Utfallene som vises: [tekst, knapp, hva den gjør, ikon]. Resten (barn, brukt, format, mappe) vises ikke.
-const NCU={apnet:['Opened a new chat for #','See it','se','circle-check'],spill:['Not opened while you play','Open now','apne','gamepad-2'],kvote:['Not opened, little Codex left','Open anyway','apne','gauge'],kvote_ukjent:['Not opened, couldn’t check the Codex limit','Try again','apne','gauge'],kvote_tom:['Not opened, no Codex left','','','gauge'],
+const NCU={apnet:['Opened a new chat for #','See it','se','circle-check'],spill:['Not opened while you play','Open now','apne','gamepad-2'],kvote:['Not opened, your Codex limit is almost used','Open anyway','apne','gauge'],kvote_ukjent:['Not opened, couldn’t check the Codex limit','Try again','apne','gauge'],kvote_tom:['Not opened, your Codex limit is used up','','','gauge'],
  opptatt:['Not opened, two are already running','Open anyway','apne','hourglass'],dogn:['Not opened, six opened in a day','Open anyway','apne','clock'],tilgang:['Not opened, this chat has full access','','','lock'],tilgang_ukjent:['Not opened, couldn’t check its access','','','lock'],
  sak:['Not opened, # isn’t ready for Codex','See the issue','sak','git-branch'],feil:['Couldn’t open a new chat','Try again','apne','circle-x'],stopp:['Couldn’t open a new chat','Try again','apne','circle-x'],av:['Asked for a new chat for #','Open','apne','plus']};
 const NCID=/^x[0-9a-f]{12}$/;

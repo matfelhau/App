@@ -3,7 +3,8 @@
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),vent=ms=>new Promise(r=>setTimeout(r,ms));let feil=0;const ok=(n,c,x)=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n,c?'':JSON.stringify(x)?.slice(0,1500))};
 const les=f=>{const s=fs.readFileSync(f,'utf8').replaceAll('\r\n','\n'),i=s.indexOf('const PS=');return eval(s.slice(i+9,s.indexOf(".replace(/\\n/g,' ')",i))).replace(/\n/g,' ')},T=fs.mkdtempSync(path.join(os.tmpdir(),'blind-'));
 // Kjører skriptet og skriver ned når hver linje kom, i sekunder fra start.
-async function kjor(ps,navn,ferdig,ms){const f=path.join(T,navn+'.ps1');fs.writeFileSync(f,'\ufeff'+ps);const t0=Date.now(),L=[],sek=()=>(Date.now()-t0)/1e3;let b='',err='';const p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',f],{env:{...process.env,ALTMULIG_MUS:path.join(T,'mus.txt')}});
+async function kjor(ps,navn,ferdig,ms){const f=path.join(T,navn+'.ps1');fs.writeFileSync(f,'\ufeff'+ps);const t0=Date.now(),L=[],sek=()=>(Date.now()-t0)/1e3;let b='',err='';const V={windowsHide:true,env:{...process.env,ALTMULIG_MUS:path.join(T,'mus.txt')}},p=navn==='gammel'?spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',f],V):require('./kommandolinje.js').maal(ps,V); // som i appen
+ 
   p.stderr.on('data',d=>err+=d);p.stdout.on('data',d=>{b+=d;const R=b.split(/\r?\n/);b=R.pop();for(const l of R)if(l.trim())L.push({at:sek(),...JSON.parse(Buffer.from(l,'base64').toString('utf8'))})});
   while(sek()*1e3<ms&&!ferdig(L))await vent(200);const slutt=sek();p.kill();const t=L.filter(m=>m.k==='t').map(m=>m.at);t.push(slutt);let hull=0,naar=0;for(let i=1;i<t.length;i++)if(t[i]-t[i-1]>hull){hull=t[i]-t[i-1];naar=t[i-1]}
   console.log(navn+': første linje etter',t[0].toFixed(1)+' s, lengste hull',hull.toFixed(1)+' s, fra',naar.toFixed(1)+' s.',L.map(m=>m.k+'@'+m.at.toFixed(1)).join(' ').slice(0,900));return{L,hull,forst:t[0],err}}
