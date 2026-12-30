@@ -6,7 +6,7 @@ const VERKTOY=new Set(['crosshairx','crosshairv2','wallpaperengine','losslesssca
 const BUTIKK={Steam:/^\d{1,20}$/,Epic:/^[\w.-]+:[\w.-]+:[\w.-]+$/,HoYoPlay:/^\w+$/,Xbox:/^[\w.-]+![\w.-]+$/};
 // Er disken til et spill koblet fra, sier ikke Windows noe om spillet, for filene ligger på disken. Da beholdes det fra sist til disken er tilbake. Før diskene er kjent, beholdes alt som ligger på en disk ingen av de andre er på.
 const diskFor=d=>/^[a-z]:/i.exec(d||'')?.[0].toLowerCase()||'',diskMangler=d=>!!diskFor(d)&&!!info?.disks?.length&&!info.disks.some(x=>String(x[0]).toLowerCase().startsWith(diskFor(d)));
-const diskBehold=(gml,ny,nk)=>{const N=new Set(ny.map(nk)),P=new Set(ny.filter(e=>e.s==='ok').map(e=>diskFor(e.d)));return gml.filter(e=>diskFor(e.d)&&!N.has(nk(e))&&!P.has(diskFor(e.d))&&(!info?.disks?.length||diskMangler(e.d)))};
+const diskBehold=(gml,ny,nk)=>{const N=new Set(ny.map(nk)),P=new Set(ny.filter(e=>e.s!=='borte').map(e=>diskFor(e.d)));return gml.filter(e=>diskFor(e.d)&&!N.has(nk(e))&&!P.has(diskFor(e.d))&&(!info?.disks?.length||diskMangler(e.d)))};
 let bibRaa=null,egRaa=null;const bibDisker=()=>{if(bibRaa)bibSett(bibRaa);if(egRaa)egneSett(...egRaa)}; // når diskene blir kjent
 // Et spill som er flyttet, kan stå igjen på den gamle disken også. Da gjelder det som er klart.
 function bibSett(L){const gml=BIB;BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:butNavn(String(x.n),x.b),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);BIB.push(...diskBehold(gml,BIB,e=>e.b+':'+e.id).map(e=>({...e,s:'borte'})));{const M=new Map,nr=e=>['ok','venter','borte'].indexOf(e.s);for(const e of BIB){const f=M.get(bibId(e));if(!f||nr(e)<nr(f))M.set(bibId(e),e)}BIB=[...M.values()]}bibKlar=true;bibBlittSpill();bibHuskId();huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
@@ -114,7 +114,7 @@ function egneSett(L,R=[],I=[]){
   for(const x of R){const d=String(x?.p||''),n=String(x?.n||'').trim(),f=FOLD.exec(d+'\\x\\');if(!sti.test(d)||!n)continue;const k=kjente.get(likt(n));if(x.u&&!diskMangler(d))continue;if(k||f&&!/launcher|client|connect|redist/i.test(n))legg(k||n,d,'',x.u)} // u: mappen finnes ikke
   // Spill der Windows bare vet navnet, for eksempel når det er launcheren som er installert. De står i Library med snarveien fra startmenyen.
   for(const n of I){const k=EGNEKJENT.get(likt(plNavn(n)));if(k)legg(k,'','')}
-  const nye=[...ut.values()];EGNE=[...nye,...diskBehold(EGNE,nye.map(e=>({...e,s:e.v?'':'ok'})),e=>egetNavn(e.n)).map(e=>({...e,v:1}))];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';oktFraFoer(n);dirty=true}}
+  const nye=[...ut.values()];EGNE=[...nye,...diskBehold(EGNE,nye.map(e=>({...e,s:e.v?'borte':'ok'})),e=>egetNavn(e.n)).map(e=>({...e,v:1}))];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';oktFraFoer(n);dirty=true}}
   try{localStorage.setItem('altmulig-egne',JSON.stringify(EGNE))}catch{}
 }
 // Siste kjente liste, så spillene er der med en gang appen åpnes og også når målingen er av.

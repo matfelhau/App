@@ -153,7 +153,7 @@ function taImot(m,L){
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
   else if(m.k==='b'){bibSett(bibRaa=L(m.l));linje()}
-  else if(m.k==='x'&&!(m.f&&egRaa))egneSett(...(egRaa=[L(m.l),L(m.r),L(m.i)]));
+  else if(m.k==='x'&&!(m.f&&(egRaa||EGNE.length)))egneSett(...(egRaa=[L(m.l),L(m.r),L(m.i)]));
   else if(m.k==='e'){mvFeil=true;say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
 }
 /* Vakten: skriptet melder seg hvert femte sekund. Er det stille i fem minutter, henger det, og da startes det på nytt. Det samme gjelder når det ikke kom i gang.
