@@ -1,5 +1,22 @@
 [
  {
+  "v": "0.176.0",
+  "d": "2026-12-30T06:30Z",
+  "n": [
+   "Speak to Maya: press the microphone in the search field, or Ctrl + M. Play a song, open a page or delete the last clip",
+   "Events has one color per game, and opens details in a side panel",
+   "Call Maya opens the project in the Claude app, and in the browser only when you don’t have the app",
+   "Moved a project’s folder? MAYA finds it again, or you choose it once",
+   "Game Market: choose what the list is sorted by, such as Biggest rise. Add a game has its own button"
+  ],
+  "r": [
+   "Projects without a folder are kept together at the bottom of Projects",
+   "Opening Play, PC or Stats unfolds only the page you’re on",
+   "The search field keeps its width in the narrowest window",
+   "A very long AI message no longer makes MAYA wait"
+  ]
+ },
+ {
   "v": "0.175.0",
   "d": "2026-12-30T05:27Z",
   "n": [

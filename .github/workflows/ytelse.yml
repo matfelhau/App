@@ -6,8 +6,8 @@ on:
     paths: ['.github/workflows/ytelse.yml', 'program/ytelse.ps1']
 permissions:
   contents: read
-# foer og naa er 0.139.0 og 0.156.0. Måleskriptet er det samme for begge. Tre maskiner hver, for de er ulikt raske.
-env: { FOER: a50ba90d, NAA: 87ae1b3d }
+# foer og naa er 0.167.0 og 0.171.0. Måleskriptet er det samme for begge. Tre maskiner hver, for de er ulikt raske.
+env: { FOER: c7b2e65c5, NAA: 7cd461f94 }
 jobs:
   windows:
     strategy: { fail-fast: false, matrix: { utgave: [foer, naa], maskin: [1, 2, 3] } }

@@ -5,7 +5,8 @@ const dag=k=>{const d=new Date(Date.now()-k*864e5);return`${d.getFullYear()}-${S
 for(let k=0;k<30;k++)days[dag(k)]={a:{Rust:90},h:Array(24).fill(0),ai:[]};
 const følg=n=>Array.from({length:n},(_,i)=>({id:'s'+(9000+i),q:'',s:String(9000+i),f:'',n:'Later game '+'ABCDEF'[i],d:dag(-20-i*9),sd:dag(-20-i*9)}));
 const D=n=>JSON.stringify({v:1,imported:true,hide:[],off:false,links:[],sess:[],apps:{Rust:{c:'Spill',p:'C:\\Games\\Rust\\Rust.exe'}},days,slipp:følg(n)});
-(async()=>{const mappe=fs.mkdtempSync(path.join(os.tmpdir(),'snartbilde-')),b=await chromium.launchPersistentContext(mappe,{viewport:{width:1300,height:900}});
+(async()=>{const mappe=fs.mkdtempSync(path.join(os.tmpdir(),'snartbilde-')),b=await require('./proveprofil.js')(chromium,mappe);
+ if(!b){fs.rmSync(mappe,{recursive:true,force:true});return}
  const f=await b.newPage(),B=await f.evaluate(()=>['#1080e0','#e01010'].map(f=>{const c=document.createElement('canvas');c.width=460;c.height=215;const g=c.getContext('2d');g.fillStyle=f;g.fillRect(0,0,460,215);return c.toDataURL('image/jpeg')}));await f.close();
  const start=async(treg,hash,n=5,spiller=false)=>{const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,'~/AppData/Local/AltMulig/app/data.json':D(n)})});{const u=claude.use;claude.use=async(...a)=>{const d=await u(...a);if(!d?.fs||d.__treg)return d;const les=d.fs.readFile;return{...d,__treg:1,fs:{...d.fs,readFile:async(p,...r)=>{if(/^varebilde:/.test(p)){(window.__spurt||=[]).push(p);await new Promise(r=>setTimeout(r,${treg}));return ${JSON.stringify(B[0])}}if(/^(stor)?ikon:/.test(p))return ${JSON.stringify(B[1])};return les(p,...r)}}}}}`);

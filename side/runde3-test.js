@@ -1,6 +1,6 @@
 // Små feil fra gjennomgangen 29.12.2026 (samordning/sidesjekk-2812.md): AI, Torn, Performance og Cards. Alt er oppdiktet. Kjør etter build.py: node side/runde3-test.js
 const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;let feil=0,ant=0;const ok=(n,c,x='')=>{ant++;if(!c)feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.stringify(x).slice(0,600))};
-const les=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),kjor=(kode,x={})=>new AsyncF('require','process','__dirname','console','meld',kode)(require,{...process,argv:[],env:{...process.env,BILDER:''}},__dirname,{log(){},error:console.error},ok);
+const les=require('./testhjelp.js').les,kjor=(kode,x={})=>new AsyncF('require','process','__dirname','console','meld',kode)(require,{...process,argv:[],env:{...process.env,BILDER:''}},__dirname,{log(){},error:console.error},ok);
 // Hver del låner oppsettet fra prøven til siden sin.
 const ai=()=>{const S=les('aisiden-test.js');return S.slice(S.indexOf('const{chromium}'),S.indexOf('await Promise.all([')).replace('(async()=>{const b','const b')+`
  for(const w of[1440,1000]){const p=await apne({w});await require('./testhjelp.js').aiVis(p,'Tree');await p.vent();const N=await p.$$eval('.ayg b',E=>E.map(e=>e.clientWidth));meld('Tree: navnet på en agent får plass til mer enn noen få bokstaver ved '+w,N.length>4&&N.every(x=>x>55),N);

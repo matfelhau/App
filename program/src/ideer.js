@@ -48,5 +48,7 @@ module.exports=d=>{
   // Bare et trykk av Mathias kommer hit. Uten svar tas svaret bort igjen, så idéen venter på nytt.
   let ko=Promise.resolve();const settSvar=t=>ko=ko.catch(()=>{}).then(async()=>{const o=JSON.parse(t);if(!ID.test(o.id||'')||o.v!==''&&!SVAR.includes(o.v))throw Error('EINVAL: answer');const m=await rot(o.fra);if(!m)return'flyttet';try{const u=await under(m,'ideas');if(!u||!await lesFil(path.join(u,o.id+'.json'),FILMAKS))return'borte';await lag(m);const f=path.join(m,'.maya','answers',o.id+'.json'),s=await lstat(f);if(s&&!s.isFile())return'lenke';if(!o.v){await P.rm(f,{force:true});return'ok'}
       const ny=f+'.maya-ny';await P.rm(ny,{force:true});await P.writeFile(ny,JSON.stringify({id:o.id,answer:o.v,comment:ren(o.k,4000),version:Number.isInteger(o.nr)&&o.nr>0?o.nr:1,at:new Date().toISOString()},null,1),{flag:'wx'});await P.rename(ny,f);return'ok'}catch(e){return/^EPERM: link/.test(e.message)?'lenke':'feil'}});
-  return{LES:{'ideer:':liste,'ideeantall:':antall,'ideebilde:':bilde,'idemapper:':mapper},SKRIV:{'ideeklar:':klar,'ideesvar:':settSvar}};
+  // Hvilke av øktene ligger i et prosjekt der mappen er flyttet? Bare id-er ut, aldri mapper.
+  const flyttede=async t=>JSON.stringify(t.split(',').filter(x=>FRA.test(x)).slice(0,400).filter(x=>d.flyttet?.(x)));
+  return{LES:{'aiflyttede:':flyttede,'ideer:':liste,'ideeantall:':antall,'ideebilde:':bilde,'idemapper:':mapper},SKRIV:{'ideeklar:':klar,'ideesvar:':settSvar}};
 };
