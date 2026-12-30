@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T18:52:41Z",
+ "updated": "2026-12-30T19:20:49Z",
  "teams": [
   {
    "id": "development",
@@ -663,11 +663,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Fixed five mistakes in Stats, Compare and All stats, running the last tests",
-   "updated": "2026-12-30T18:52:37Z",
-   "next": "Hand the fixes to testing",
+   "status": "waiting",
+   "doing": "Number fixes on Stats are with the test team",
+   "updated": "2026-12-30T19:20:48Z",
    "log": [
+    [
+     "working",
+     "Fixed five mistakes in Stats, Compare and All stats, running the last tests",
+     "2026-12-30T18:52:37Z"
+    ],
     [
      "working",
      "Checking that numbers match across Stats, Compare and All stats",
@@ -712,11 +716,6 @@
      "idle",
      "Fixes for lookups from the web are approved",
      "2026-12-30T12:52:36Z"
-    ],
-    [
-     "waiting",
-     "Fixes for lookups from the web are with the test team",
-     "2026-12-30T12:34:13Z"
     ]
    ]
   },
