@@ -1,7 +1,7 @@
 /* How long you play at a time på Sessions, Habits, og foreløpig på Time and stats: øktene de siste tolv ukene, delt etter hvor lange de er. Settes inn foran start.js av build.py. */
 // lnSpill er spillet som vises ('' er alle), lnValgt søylen du har trykket på (-1 er ingen), og lnAlle om hele listen vises.
 let lnSpill='',lnValgt=-1,lnAlle=false;
-const LNG=[[15,'Under 15 min'],[30,'15–30 min'],[60,'30–60 min'],[90,'1 h–1 h 30'],[120,'1 h 30–2 h'],[Infinity,'Over 2 h']],LNTITTEL=['Under 15 minutes','15 to 30 minutes','30 to 60 minutes','1 hour to 1 h 30 min','1 h 30 min to 2 hours','Over 2 hours'];
+const LNG=[[15,'Under 15 min'],[30,'15 to 30 min'],[60,'30 min to 1 h'],[90,'1 h to 1 h 30'],[120,'1 h 30 to 2 h'],[Infinity,'Over 2 h']],LNTITTEL=['Under 15 minutes','15 to 30 minutes','30 to 60 minutes','1 hour to 1 h 30 min','1 h 30 min to 2 hours','Over 2 hours'];
 // Det hele minuttet du ser i listen, avgjør hvilken søyle økta ligger i.
 const lnNr=x=>LNG.findIndex(g=>Math.round(x.m)<g[0]);
 // Tallet der en så stor del av øktene er kortere. S er sortert etter lengde.

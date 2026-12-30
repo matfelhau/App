@@ -12,7 +12,7 @@ function funn(F,N){
 function last(rot){
   const S=path.join(rot,'side'),linje=(k,a,b)=>{if(!k.includes(a))throw Error('fart.js er endret: '+a);return k.replace(a,()=>b)};let k=fs.readFileSync(path.join(S,'fart.js'),'utf8').replaceAll('\r\n','\n').replace(/hoved\(\)\.catch[\s\S]*$/,'return{bygg,runde,lag}');
   // Hver side åpnes en gang til, og til slutt går to og en halv time med målinger, for å se hvor mye datafilen vokser.
-  k=linje(k,"await p.evaluate(()=>fart.gaa('oversikt'));","for(const n of [...sider,'spill/Minecraft','klipp'])await legg({...await p.evaluate(n=>fart.maal('x',()=>fart.gaa(n)),n),navn:'Tilbake '+(n.startsWith('okt/')?'okt':n)});await p.evaluate(()=>fart.gaa('oversikt'));");
+  k=linje(k,"await p.evaluate(()=>fart.gaa('oversikt'));","for(const n of [...sider,'spill/Minecraft'])await legg({...await p.evaluate(n=>fart.maal('x',()=>fart.gaa(n)),n),navn:'Tilbake '+(n.startsWith('okt/')?'okt':n)});await p.evaluate(()=>fart.gaa('oversikt'));");
   k=linje(k,"await p.goto(adr);","if(modus==='vekst')await p.clock.install({time:new Date(new Date().setHours(9,0,0,0))});await p.goto(adr);if(modus==='vekst')await p.clock.runFor(3000);");
   k=linje(k,"if(modus){","if(modus&&modus!=='vekst'){");k=linje(k,"const rader=[];","if(modus==='vekst')return await VEKST(p);const rader=[];");
   const VEKST=async p=>{
@@ -34,7 +34,7 @@ async function hoved(eldre,ut){
   const sha=execFileSync('git',['rev-parse','--verify',eldre+'^{commit}'],{cwd:ROT,encoding:'utf8'}).trim(),D=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fartvakt-')),'eldre');
   execFileSync('git',['worktree','add','-q','--detach',D,sha],{cwd:ROT});const b=await chromium.launch();
   try{
-    const U=[last(D),last(ROT)].map(u=>({...u,kilde:u.bygg()}));const data=U[1].lag(3),ett=U[1].lag(1);for(const u of U){u.data=data;u.ett=ett}
+    const U=[last(D),last(ROT)].map(u=>({...u,kilde:u.bygg()}));const data=U[1].lag(3),ett=U[1].lag(1);/* Regelen for prisene i Game Market har gjeldt en stund, som hos dem som bruker MAYA. Ellers lagres prisene hele den første dagen. */for(const F of[data,ett])for(const f in F)if(f.endsWith('/data.json')){const D=JSON.parse(F[f]);D.nykurs??={d:'2026-01-01',f:'maya',m:'2026-01-01',o:'2026-01-01'};F[f]=JSON.stringify(D)}for(const u of U){u.data=data;u.ett=ett}
     const en=await maal(b,U,RUNDER),A=funn(...en);console.log('Første måling:',A.length,'mulige funn',A.map(x=>x.navn).join(', '));let L=[];
     if(A.length){const to=await maal(b,U,RUNDER),B=funn(...to);L=B.filter(x=>A.some(y=>y.navn===x.navn&&y.k===x.k))}
     const t=x=>x<10?x.toFixed(1):Math.round(x),tab=L.map(x=>`| ${x.navn} | ${x.k} | ${t(x.f)} | ${t(x.n)} | +${Math.round((x.n/x.f-1)*100)} % |`).join('\n');
