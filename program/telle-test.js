@@ -24,3 +24,4 @@ const start=()=>{spawn(path.join(__dirname,'node_modules/electron/dist/electron.
   ok('utgaven er godkjent av MAYA selv',await til(()=>JSON.parse(fs.readFileSync(path.join(D,'program','state.json'),'utf8')).ok===NY,6e4),fs.readFileSync(path.join(D,'program','state.json'),'utf8'));
   if(feil){await b.close().catch(()=>{});execFileSync('taskkill',['/F','/T','/IM','electron.exe']);await vent(4e3);start();await kobl();await vent(8e3);await spill('etter en vanlig start',90)}
   const S=JSON.parse(fs.readFileSync(DATA,'utf8')).sess.filter(x=>x.n==='proven');ok('øktene er lagret',S.length>=1,S);console.log(feil+' feil');process.exit(feil?1:0)})().catch(e=>{ok('testen kjørte ferdig',false,e.stack);process.exit(1)});
+// kontroll
