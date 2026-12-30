@@ -2,8 +2,8 @@
 // store.sjanger={nøkkelen til artisten: [når det ble spurt, [sjangrene, flest stemmer først], land, id-en hos MusicBrainz]}. Fant de ingen artist med det navnet, er listen tom.
 // Bare navnet på artisten sendes. Hver artist slås opp én gang, én om gangen, og aldri mens du spiller.
 const SJIGJEN=90*864e5,SJMAKS=6e3,sjNokkel=a=>String(a||'').normalize('NFC').trim().toLowerCase();let sjGang=false,sjVent=0,sjPause=0,sjLedig=-1;
-// Artister der oppslaget feilet: {nøkkel: [prøves igjen, antall feil]}. De venter for seg, så de ikke stopper alle bak seg i køen.
-const SJFEIL=new Map,koFeil=(M,k)=>{const n=M.get(k)?.[1]||0;M.set(k,[Date.now()+nettPause(n+1),n+1])},koVenter=(M,k,nå=Date.now())=>(M.get(k)?.[0]||0)>nå;
+// Artister der oppslaget feilet: {nøkkel: [prøves igjen, antall feil]}. De venter for seg, så de ikke stopper alle bak seg i køen. Etter åtte forsøk prøves de bare fire ganger i døgnet.
+const SJFEIL=new Map,koFeil=(M,k)=>{const n=M.get(k)?.[1]||0;M.set(k,[Date.now()+(n<8?nettPause(n+1):216e5),n+1])},koVenter=(M,k,nå=Date.now())=>(M.get(k)?.[0]||0)>nå;
 // Tjenestene er ofte travle en kort stund. Første gang venter vi ett minutt, så lenger og lenger, høyst en halv time.
 const nettPause=n=>Math.min(18e5,6e4*2**n);
 const sjTrengs=(k,nå)=>{const x=has(store.sjanger||{},k)&&store.sjanger[k];return!x||!x[1].length&&nå-x[0]>SJIGJEN};
