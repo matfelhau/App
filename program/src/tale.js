@@ -12,23 +12,26 @@ const NORDLYD=[
   {f:'maya-tale.exe',b:4430848,sha:'2828e0ff5674fa015f42944473ffdfc2c43c20fe8021c28d7c897af630149d22',url:MOTOR+'maya-tale.exe'},
   {f:'LICENSES.txt',b:5847,sha:'716a30f3575463df7ed93222b221d7c8b4453cb04d63bdf9493214497bcd00c9',url:MOTOR+'LICENSES.txt'},
   {f:'nordlyd.bin',b:2185030880,sha:'0df54b4b0b27108316e71a55c28b5f594997dbccfb72698e5d8d5228ffffcdb4',url:'https://huggingface.co/icebit-app/nordlyd-asr-qwen17b-dec26preview-gguf/resolve/b8f155b7722c212677903207dfa5d0f035a7f769/nordlyd-asr-qwen17b-dec26preview-Q8_0.gguf'}];
+// Kommandoene i søkefeltet bruker en liten modell, som er rundt seks ganger raskere enn den vanlige. Den ligger for seg selv med sin egen motor, så den ikke er avhengig av hva du har valgt til diktering.
+const KOMMANDO=[...DELER.filter(x=>x.f==='motor.zip'),
+  {f:'liten.bin',b:175209680,sha:'2a9025afb6e825fc4ae6a46671e0cb2f43e62f1dec87270deea6fe61b5285a20',url:'https://huggingface.co/NbAiLab/nb-whisper-small/resolve/e9bb5cb83cb74c96239fd506163aa97cff2fce4c/ggml-model-q5_0.bin'}];
 const utgave=D=>D.map(x=>x.sha.slice(0,12)).join('-');
 const MAKSLYD=2e7; // litt over ti minutter i 16 kHz mono
 module.exports=d=>{
   const{fs,path,spawn,DIR}=d,P=fs.promises,ROT=path.join(DIR,'tale'),VALG=path.join(ROT,'valgt'),modell=(rot,deler)=>({rot,deler,merke:path.join(rot,'klar.json'),u:utgave(deler),alt:deler.reduce((a,x)=>a+x.b,0)});
   // Den vanlige ligger rett i mappen, som den alltid har gjort, så den ikke må hentes på nytt.
-  const M={norsk:modell(ROT,d.deler||DELER),nordlyd:modell(path.join(ROT,'nordlyd'),d.nordlyd||NORDLYD)};
+  const M={norsk:modell(ROT,d.deler||DELER),nordlyd:modell(path.join(ROT,'nordlyd'),d.nordlyd||NORDLYD),kommando:modell(path.join(ROT,'kommando'),d.kommando||KOMMANDO)};
   // droppet er en henting du har valgt bort mens den går. Den blir ferdig, men tas ikke i bruk.
   let henter=null,hv='',droppet='',pst=0,feil='',S=null,avbrutt=null,slutter=false;
   // En fil som er borte eller har feil størrelse, for eksempel fordi et antivirus har tatt den, betyr at modellen må hentes igjen. Pakken motoren kom i, trengs ikke for å skrive.
-  const klar=v=>{const{rot,deler,merke,u}=M[v];try{return JSON.parse(fs.readFileSync(merke,'utf8')).u===u&&deler.every(x=>x.f==='motor.zip'||fs.statSync(path.join(rot,x.f)).size===x.b)&&(v!=='norsk'||!!d.exe||fs.existsSync(path.join(rot,'whisper-cli.exe')))}catch{return false}};
+  const klar=v=>{const{rot,deler,merke,u}=M[v];try{return JSON.parse(fs.readFileSync(merke,'utf8')).u===u&&deler.every(x=>x.f==='motor.zip'||fs.statSync(path.join(rot,x.f)).size===x.b)&&(v==='nordlyd'||!!d.exe||fs.existsSync(path.join(rot,'whisper-cli.exe')))}catch{return false}};
   // Den vanlige brukes til du har valgt Nordlyd og den er hentet ferdig. Mangler den du har valgt, brukes den andre.
   const valgt=()=>{const n=klar('nordlyd');return n&&(fs.existsSync(VALG)||!klar('norsk'))?'nordlyd':'norsk'};
   // v er den som brukes, og hv er den som hentes nå, eller den hentingen med feil gjaldt.
   const status=()=>{const v=valgt(),st=x=>henter&&hv===x?'henter':klar(x)?'klar':'mangler',mb=x=>Math.round(M[x].alt/1e6);return JSON.stringify({st:st(v),pst,feil,mb:mb(v),v,hv,M:Object.fromEntries(Object.keys(M).map(x=>[x,{st:st(x),mb:mb(x)}]))})},si=()=>d.si(status());
   const velg=async v=>{if(v==='nordlyd'){await P.mkdir(ROT,{recursive:true});await P.writeFile(VALG,'nordlyd')}else await P.rm(VALG,{force:true})};
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
-  const pakkUt=f=>new Promise((r,j)=>{const c=d.pakkUt?d.pakkUt(f,ROT):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',f,'-C',ROT,'--strip-components','1','Release/whisper-cli.exe','Release/whisper.dll','Release/ggml*.dll'],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('PAKKE')):r())});
+  const pakkUt=(f,rot)=>new Promise((r,j)=>{const c=d.pakkUt?d.pakkUt(f,rot):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',f,'-C',rot,'--strip-components','1','Release/whisper-cli.exe','Release/whisper.dll','Release/ggml*.dll'],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('PAKKE')):r())});
   function hent(v){
     if(!Object.hasOwn(M,v))v='norsk';if(henter||klar(v)){if(hv===v)droppet='';return status()}const{rot,deler,merke,u,alt}=M[v];hv=v;droppet='';feil='';pst=0;const A=avbrutt=new AbortController,stopp=A.signal;let stille=false,vakt;
     // Et nett som blir borte uten å si fra, gir ellers en henting som aldri blir ferdig.
@@ -40,17 +43,17 @@ module.exports=d=>{
         if(fra<x.b){const r=await d.fetch(x.url,stopp,fra);if(!r.ok||!r.body){if(r.status===416)await P.rm(ny,{force:true});throw Error('NETT '+r.status)}if(r.status!==206||!String(r.headers.get('content-range')).startsWith(`bytes ${fra}-`)){if(r.status===206&&fra)throw Error('NETT del');fra=0}const w=await P.open(ny,fra?'a':'w');har+=fra;
         try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');puls();await w.writeFile(b);har+=b.length;const p=Math.min(99,Math.floor(har/alt*100));if(p!==pst){pst=p;si()}}}finally{await w.close()}}else har+=fra;clearTimeout(vakt);
         if(await sum(ny)!==x.sha){await P.rm(ny,{force:true});throw Error('SUM')}await P.rename(ny,m)}
-      if(stopp.aborted)throw Error('AVBRUTT');if(v==='norsk')await pakkUt(path.join(rot,'motor.zip'));await P.writeFile(merke,JSON.stringify({u}));if(hv!==droppet)await velg(v)})()
+      if(stopp.aborted)throw Error('AVBRUTT');if(v!=='nordlyd')await pakkUt(path.join(rot,'motor.zip'),rot);await P.writeFile(merke,JSON.stringify({u}));if(hv!==droppet&&v!=='kommando')await velg(v)})()
       .catch(async e=>{feil=stopp.aborted&&!stille?'':/^(DISK|SUM|PAKKE)/.test(e.message)?e.message:/ENOSPC/.test(e.code||'')?'DISK':/^(EPERM|EACCES|EBUSY)$/.test(e.code||'')?'FIL':'NETT';if(feil)console.error('tale',e);
         // Stopper du selv, eller er disken full, blir ikke en halv modell liggende.
         if(!slutter&&(!feil||feil==='DISK'))for(const x of deler)await P.rm(path.join(rot,x.f+'.ny'),{force:true}).catch(()=>{})}).finally(()=>{clearTimeout(vakt);henter=null;si()});
     si();return status();
   }
-  const bruk=async v=>{if(Object.hasOwn(M,v)&&klar(v)){if(henter)droppet=hv;await velg(v);si()}return status()};
+  const bruk=async v=>{if(v!=='kommando'&&Object.hasOwn(M,v)&&klar(v)){if(henter)droppet=hv;await velg(v);si()}return status()};
   // Fjerner bare den modellen det gjelder. Den andre blir liggende.
   const slett=async v=>{
-    if(!Object.hasOwn(M,v))v=valgt();if(henter&&hv===v){avbrutt.abort();await henter}if(!S||S.v===v)avbryt();
-    for(let i=0;i<10;i++)try{for(const f of await P.readdir(M[v].rot).catch(()=>[]))if(v==='nordlyd'||!['nordlyd','valgt'].includes(f))await P.rm(path.join(M[v].rot,f),{recursive:true,force:true});if(v==='nordlyd'){await P.rm(M[v].rot,{recursive:true,force:true});await velg('norsk')}break}catch{await new Promise(r=>setTimeout(r,200))}
+    if(!Object.hasOwn(M,v))v=valgt();if(henter&&hv===v){avbrutt.abort();await henter}if(v==='kommando')komAvbryt();else if(!S||S.v===v)avbryt();
+    for(let i=0;i<10;i++)try{for(const f of await P.readdir(M[v].rot).catch(()=>[]))if(v!=='norsk'||!['nordlyd','kommando','valgt'].includes(f))await P.rm(path.join(M[v].rot,f),{recursive:true,force:true});if(v!=='norsk')await P.rm(M[v].rot,{recursive:true,force:true});if(v==='nordlyd')await velg('norsk');break}catch{await new Promise(r=>setTimeout(r,200))}
     await P.rmdir(ROT).catch(()=>{});feil='';si();return status()};
   const avbryt=()=>{const s=S;S=null;s?.p?.kill();return'ok'};
   // Navnene du bruker mye, gis med, så de blir skrevet riktig. Til den vanlige går de som et argument, og Windows gir dem ikke videre med æ, ø og å, så der blir bare rene navn med.
@@ -59,7 +62,7 @@ module.exports=d=>{
     if(d.spiller())return'spill';const v=valgt(),nord=v==='nordlyd';if(!klar(v))return'mangler';avbryt();const L=rene(t,nord?/^[\p{L}\p{N}_ .:'’&+!-]{2,40}$/u:/^[\w .:'&+-]{2,40}$/);S={v,navn:kort(L,nord?1500:400),L,p:null};return'ok';
   }
   // Er filene ødelagt på disken, må modellen hentes igjen. Er de hele, legges motoren ut på nytt, i tilfelle det er den det er noe galt med.
-  async function hel(v){const{rot,deler,merke}=M[v];for(const x of deler)if(x.f!=='motor.zip'&&await sum(path.join(rot,x.f)).catch(()=>'')!==x.sha){await P.rm(merke,{force:true}).catch(()=>{});si();return false}if(v==='norsk')await pakkUt(path.join(rot,'motor.zip')).catch(()=>{});return true}
+  async function hel(v){const{rot,deler,merke}=M[v];for(const x of deler)if(x.f!=='motor.zip'&&await sum(path.join(rot,x.f)).catch(()=>'')!==x.sha){await P.rm(merke,{force:true}).catch(()=>{});si();return false}if(v!=='nordlyd')await pakkUt(path.join(rot,'motor.zip'),rot).catch(()=>{});return true}
   async function skriv(t){
     const s=S,b=Buffer.from(String(t),'base64');if(!s||s.p)return'{"st":"feil"}';if(b.length>MAKSLYD||b.toString('latin1',0,4)!=='RIFF'){avbryt();return'{"st":"feil"}'}
     const nord=s.v==='nordlyd',{rot}=M[s.v],sek=b.length/32000,tr=String(Math.max(2,Math.min(16,require('os').cpus().length>>1))),
@@ -75,7 +78,26 @@ module.exports=d=>{
     // Et program som ble stoppet, har ingen kode (null).
     if(k!==0){console.error('tale',k,feil);if(!treg)await hel(s.v).then(x=>treg=!x&&'skadet');if(S!==s)return'{"st":"avbrutt"}';S=null;return JSON.stringify({st:treg==='skadet'?'skadet':treg?'treg':'feil'})}S=null;const tekst=likne(rens(Buffer.concat(ut).toString('utf8')),s.L);return JSON.stringify(tekst?{st:'ok',tekst}:{st:'tomt'});
   }
-  return{LES:{'tale:':status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt},slutt:()=>{slutter=true;avbrutt?.abort();avbryt()}};
+  /* ---------- Kommandoene ---------- */
+  // Modellen hører enten norsk eller engelsk, så begge lytter til den samme lyden, og siden velger det som ligner mest på en kommando.
+  // Programmene startes når du trykker på mikrofonen. Da er modellen lastet når du er ferdig å snakke, og svaret kommer med en gang. Kommer det ingen lyd, stopper de av seg selv.
+  let K=null;const KOMVENT=45e3,KOMTREG=6e4;
+  const komAvbryt=()=>{const k=K;K=null;if(k){clearTimeout(k.vakt);for(const x of k.L)x.p.kill()}return'ok'};
+  // Uten --vad: den delen starter fire tråder til i hvert program, og på en travel maskin sto de i veien for hverandre i over 20 sekunder. Siden klipper bort stillheten selv (tlkHor i talekom.js).
+  function komStart(t){
+    if(d.spiller())return'spill';if(!klar('kommando'))return'mangler';komAvbryt();
+    // Første linje er setningene på norsk, den andre på engelsk. Windows gir ikke æ, ø og å videre i argumenter, så navn med dem er tatt ut på forhånd.
+    const{rot}=M.kommando,[no='',en='']=String(t).split('\n').map(x=>x.replace(/[^\x20-\x7e]|["\\%]/g,'').slice(0,600)),tr=String(Math.max(2,Math.min(8,require('os').cpus().length>>2)));
+    const en1=(l,ord)=>{const p=spawn(d.exe||path.join(rot,'whisper-cli.exe'),['-m','liten.bin','-l',l,'-t',tr,'-ac','768','-bs','1','-bo','1','-nf','-np','-nt','-sns','-of','ut',...(ord?['--prompt',ord]:[]),'-f','-'],{cwd:rot,windowsHide:true,env:{...process.env,OMP_WAIT_POLICY:'passive',KMP_BLOCKTIME:'0'},stdio:['pipe','pipe','pipe']}),ut=[];p.stdin.on('error',()=>{});p.stdout.on('data',b=>ut.push(b));p.stderr.resume();return{p,slutt:new Promise(r=>{p.on('error',()=>r(null));p.on('close',k=>r(k===0?rens(Buffer.concat(ut).toString('utf8')):null))})}};
+    const k=K={L:[en1('no',no),en1('en',en)]};k.vakt=setTimeout(()=>{if(K===k)komAvbryt()},d.komvent||KOMVENT);return'ok';
+  }
+  async function komSkriv(t){
+    const k=K,b=Buffer.from(String(t),'base64');if(!k||k.sendt)return'{"st":"feil"}';if(b.length>5e5||b.toString('latin1',0,4)!=='RIFF'){komAvbryt();return'{"st":"feil"}'}if(d.spiller()){komAvbryt();return'{"st":"spill"}'}
+    k.sendt=true;clearTimeout(k.vakt);k.vakt=setTimeout(()=>{for(const x of k.L)x.p.kill()},d.komtreg||KOMTREG);for(const x of k.L)x.p.stdin.end(b);
+    const[no,en]=await Promise.all(k.L.map(x=>x.slutt));clearTimeout(k.vakt);if(K!==k)return'{"st":"avbrutt"}';K=null;
+    if(no===null&&en===null)return JSON.stringify({st:await hel('kommando')?'feil':'skadet'});return JSON.stringify(no||en?{st:'ok',no:no||'',en:en||''}:{st:'tomt'});
+  }
+  return{LES:{'tale:':status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt,'komstart:':komStart,'komlyd:':komSkriv,'komavbryt:':komAvbryt},slutt:()=>{slutter=true;avbrutt?.abort();avbryt();komAvbryt()}};
 };
 // Lyder som er beskrevet i klammer eller stjerner, er ikke noe du sa.
 // Noen navn høres ut som vanlige ord. Her er det alltid programmene det er snakk om.
@@ -92,4 +114,4 @@ function likne(t,L){
   for(const[lik,i,n,x]of K.sort((a,b)=>b[0]-a[0]||a[2]-b[2])){if(tatt.slice(i,i+n).some(Boolean))continue;for(let k=i;k<i+n;k++)tatt[k]=true;if(lik===1&&n===x.split(' ').length)continue;const f=/^[^\p{L}\d]*/u.exec(O[i])[0],e=/[^\p{L}\d]*$/u.exec(O[i+n-1])[0];O[i]=f+x+e;for(let k=i+1;k<i+n;k++)O[k]=''}
   return O.filter(Boolean).join(' ');
 }
-Object.assign(module.exports,{rens,likne,DELER,NORDLYD,FAG,utgave});
+Object.assign(module.exports,{rens,likne,DELER,NORDLYD,KOMMANDO,FAG,utgave});

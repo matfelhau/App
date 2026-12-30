@@ -1,0 +1,152 @@
+/* Talekommandoer: mikrofonen i søkefeltet og Ctrl + M (Mathias valgte A 30.12.2026). Pillen nederst viser det MAYA hørte og det den gjorde. Settes inn etter tale.js av build.py.
+   Listen med kommandoer er fast. Sletting spør alltid, ingenting sendes til noen, og MAYA lytter aldri mens et spill er åpent. Lyden går til program/src/tale.js og ingen andre steder. */
+// TLK={t: tilstanden, …}. t er aapner, lytt, tenk, hort (det som ble sagt), ferdig, uklar, spor, feil, spill eller hent.
+let TLK=null,tlkT=0,tlkHjelp=false;const TLKMAKS=12e3,TLKSTILLE=750,tlkKan=()=>!!own&&!demo;
+/* ---------- Å kjenne igjen det som blir sagt ---------- */
+// Lydlikt: store bokstaver, aksenter, tegn og doble bokstaver teller ikke, og det som høres likt ut, skrives likt.
+const tlkOrd=s=>String(s||'').toLowerCase().replace(/ø/g,'o').replace(/æ/g,'e').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),
+  tlkLyd=s=>tlkOrd(s).replace(/ /g,'').replace(/tsch|tch|skj|sch|sj|sh|ch/g,'s').replace(/ph/g,'f').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k').replace(/w/g,'v').replace(/z/g,'s').replace(/(.)\1+/g,'$1');
+function tlkLik(a,b){
+  if(a===b)return a?1:0;const n=Math.max(a.length,b.length);if(!a||!b||Math.abs(a.length-b.length)>n*.45)return 0;let F=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const N=[i];for(let j=1;j<=b.length;j++)N[j]=Math.min(N[j-1]+1,F[j]+1,F[j-1]+(a[i-1]===b[j-1]?0:1));F=N}return 1-F[b.length]/n;
+}
+const TLKAAPNE=/^(?:apnes?|apen|apna|apner|open|opens|opened|opening|hopen|vis|viser|show|show me|ga til|go to|start|starta|starte|launch)(?: opp| up)? /,TLKSPILL=/^(?:spill|spille|spiller|spiler|spillet|spilt|play|plays|sett pa|put on)(?: av)? (?!av\b)/,TLKNEI=/\b(?:ikke|aldri|not|dont|don t|never)\b/,
+  TLKFYLL=/^(?:the |siden |side |page |min |mine |my |snarveien |snarvei |shortcuts? |programmet )+|(?: siden| page| please| takk)+$/g;
+// Navnene Mathias kan si om sidene, i tillegg til det som står på dem.
+const TLKSIDE={Overview:['oversikt','hjem','home'],Games:['spillene','biblioteket'],'PC time':['pc tid','pc tiden'],Clips:['klipp','klippene','clips'],Performance:['ytelse'],Music:['musikk'],Sessions:['okter','oktene'],Gacha:['gasja','gatsja','gatcha','gatcher','getcha','gotcha'],Cards:['kort','kortene'],Spending:['pengebruk','penger brukt'],Wishlist:['onskeliste','onskelisten'],Events:['hendelser'],Shortcuts:['snarveier','snarveiene'],Arcade:['arkade'],Settings:['innstillinger','setting','innstillingene'],'All stats':['stats','statistikk','statistikken','statistics','statistikksiden'],Compare:['sammenlign','sammenligning'],Achievements:['prestasjoner'],Screenshots:['skjermbilder','skjermbildene'],Library:['bibliotek','biblioteket'],Next:['neste side'],'Your week':['uka','uken','uka mi'],'Game Market':['game marked','spillmarkedet','markedet']};
+// Hele setninger. Den som ligner mest, vinner.
+const TLKFAST=[['pause',['pause','pause musikken','pause the music','pause music','sett pa pause','stopp musikken','stans musikken','stop the music','paus','pass the music']],['videre',['spill av musikken','spill av','spill musikken','spill musikk','spill videre','fortsett','fortsett musikken','play the music','play music','play','resume','resume the music']],
+  ['neste',['neste','neste sang','neste sangen','hopp over','next','next song','next track','skip','skip song','skip this song']],['forrige',['forrige','forrige sang','previous','previous song','previous track','last song','tidligere sang']],['daily',['start daily run','daily run','start daglig run','start dailies','start daglig runde','start dagens runde']],
+  ['behold',['ta vare pa siste klipp','ta vare pa det siste klippet','behold siste klipp','behold det siste klippet','lagre siste klipp','lagre det siste klippet','lagre klippet','ta vare pa klippet','save the last clip','save last clip','keep the last clip','keep last clip','redd det siste klippet']],['slett',['slett siste klipp','slett det siste klippet','slett klippet','delete the last clip','delete last clip','delete the clip','delete det siste klippet']]];
+/* ---------- Det som kan velges ---------- */
+// Hver av dem er {b: det pillen spør om, n: navnene, gjor}. Skjulte spill er aldri med.
+const tlkPrg=()=>{const S=nSkjult();return store.links.filter((l,i,A)=>!l.g&&!erSide(l)&&!S(l.n)&&!S(snProg(l))&&A.findIndex(x=>x.u===l.u)===i)};
+function tlkSteder(){
+  const L=[],sett=new Set,inn=(n,navn,gjor)=>{const k=tlkLyd(n);if(!sett.has(k)){sett.add(k);L.push({id:'s'+n,b:'Open '+n,n:[n,...navn],gjor})}};
+  for(const l of tlkPrg())inn(l.n,[],()=>tlkProgram(l));for(const g of grpNavn())if(aapnes(g).length)inn(vis(g),[grp(g).ord].filter(Boolean),()=>{openAll(g);tlkFerdig('Opening '+vis(g))});
+  const H=SOKSIDER();for(const[n,,,f]of H)if(n!=='New project')inn(n,[...(TLKSIDE[n]||[]),...(n==='Game Market'||/market/i.test(n)?TLKSIDE['Game Market']:[])],()=>tlkSide(n,f));return L;
+}
+function tlkMusikk(){
+  const{S}=sosAlle(),A=new Map,L=[];for(const l of store.lister||[])if(l.s.length)L.push({id:'l'+l.id,slag:'liste',b:'Play the playlist '+l.n,n:[l.n],gjor:()=>tlkSpill(l.s,l.id,l.n,!!MUS?.sh)});
+  for(const r of S){const k=sjNokkel(r.a);if(!A.has(k))A.set(k,{a:r.a,L:[]});const x=A.get(k).L;if(x.length<50)x.push(lstRad(r))}
+  for(const[k,x]of A)L.push({id:'a'+k,slag:'artist',b:'Play '+x.a,n:[x.a],gjor:()=>tlkSpill(x.L,'',x.a)});
+  for(const r of S.slice(0,4000))L.push({id:'t'+r.a+'\n'+r.t,slag:'sang',b:'Play '+r.t,n:[lyRen(r.t)||r.t],med:r.a,gjor:()=>tlkSpill([lstRad(r)],'',r.t)});return L;
+}
+// De to som ligner mest. L er navnene, og Q er det som ble hørt, på begge språk.
+function tlkFinn(L,Q){
+  const q=Q.filter(Boolean).map(tlkLyd),U=[];for(const x of L){let v=0;for(const n of x.n){const a=tlkLyd(n);for(const b of q)v=Math.max(v,tlkLik(a,b));if(x.med){const m=a+tlkLyd(x.med);for(const b of q)v=Math.max(v,tlkLik(m,b),tlkLik(a+'av'+tlkLyd(x.med),b),tlkLik(a+'by'+tlkLyd(x.med),b))}}if(v>=.5)U.push([v,x])}
+  return U.sort((a,b)=>b[0]-a[0]).slice(0,6);
+}
+// Svaret er {gjor} når MAYA er sikker, {velg: to valg} når den ikke er det, og null når det ikke var en kommando.
+function tlkTolk(no,en){
+  const T=[no,en].map(tlkOrd).filter(Boolean);if(!T.length)return null;const nei=T.some(t=>TLKNEI.test(t));let fast=[0,''],to=0;
+  for(const[k,F]of TLKFAST){let v=0;for(const f of F)for(const t of T)v=Math.max(v,tlkLik(tlkLyd(f),tlkLyd(t)));if(v>fast[0]){to=fast[0];fast=[v,k]}else to=Math.max(to,v)}
+  const rest=(re)=>T.filter(t=>re.test(t+' ')).map(t=>(t+' ').replace(re,'').trim()),S=rest(TLKSPILL),A=rest(TLKAAPNE).map(t=>t.replace(TLKFYLL,'').trim()).filter(Boolean);let U=[];
+  if(!nei&&fast[0]===1)return{gjor:TLKGJOR[fast[1]]};
+  if(S.length){const liste=S.map(t=>/^(?:the |min |my )?(?:spillelisten?|spille listen?|playlist|play list|play ?liss|playalist)[ ,]+/.exec(t)?.[0]),art=S.map(t=>/^(?:noe|noen|some|something|litt|sanger|songs|musikk|music)(?: av| by| of| fra| from| med| with)? (?:artisten )?|^(?:artisten|the artist) /.exec(t)?.[0]);
+    const q=S.map((t,i)=>t.slice((liste[i]||art[i]||/^(?:sangen|the song) /.exec(t)?.[0]||'').length)),slag=liste.some(Boolean)?'liste':art.some(Boolean)?'artist':'',alle=tlkMusikk(),L=slag?alle.filter(x=>x.slag===slag):alle;U=tlkFinn(L,q);if(slag==='artist')U=U.map(([v,x])=>[Math.min(1,v+.04),x])}
+  // Noen ganger skrives alt i ett ord, som «Åpnestats». Da sammenlignes hele setningen også.
+  if(!U.length||A.length){const s=tlkSteder(),B=tlkFinn(s,A),H=new Map(B.map(([v,x])=>[x.id,[v,x]]));if(!S.length)for(const[v,x]of tlkFinn(s.map(x=>({...x,n:x.n.flatMap(n=>['apne '+n,'open '+n])})),T))if(v>=.78&&v>(H.get(x.id)?.[0]||0))H.set(x.id,[v,x]);U=[...U,...H.values()].sort((a,b)=>b[0]-a[0])}
+  if(nei)return null;const best=U[0]?.[0]||0;if(fast[0]>=.74&&fast[0]>=best&&fast[0]-to>.05)return{gjor:TLKGJOR[fast[1]]};
+  if(best>=.72){const nær=U.filter(x=>best-x[0]<.06&&x[0]<1||x[0]===best);return nær.length>1?{velg:nær.slice(0,2).map(x=>x[1])}:{gjor:U[0][1].gjor,b0:U[0][1].b}}
+  if(best>=.56)return{velg:U.slice(0,2).map(x=>x[1]),svak:true};
+  // Bare et navn, uten «spill» eller «åpne»: MAYA spør i stedet for å gjette.
+  if(!S.length&&!A.length){const N=[...tlkFinn(tlkSteder(),T),...tlkFinn(tlkMusikk(),T)].filter(x=>x[0]>=.82).sort((a,b)=>b[0]-a[0]).slice(0,2);if(N.length)return{velg:N.map(x=>x[1]),svak:true}}return null;
+}
+/* ---------- Det kommandoene gjør ---------- */
+const tlkTil=(t,o={})=>{clearTimeout(tlkT);TLK={...o,t};tlkTegn()},tlkFerdig=(b,o={})=>{tlkTil('ferdig',{b,...o});tlkLukkOm(o.ang?9e3:5e3)},tlkFeil=(b,u='')=>{tlkTil('feil',{b,u});tlkLukkOm(9e3)};
+function tlkLukkOm(ms){clearTimeout(tlkT);const T=TLK;tlkT=setTimeout(()=>{if(TLK!==T)return;$('tlk')?.matches(':hover,:focus-within')||tlkHjelp?tlkLukkOm(3e3):tlkLukk()},ms)}
+function tlkSide(n,f){const før=location.hash||'#oversikt';f();tlkFerdig('Opened '+n,location.hash===før?{}:{ang:()=>location.hash=før,angT:'Go back'})}
+function tlkProgram(l){launch(l);tlkFerdig('Opening '+l.n)}
+// Sangen som spilte, kommer tilbake med Undo. Var det stille, blir det stille igjen.
+function tlkSpill(S,id,navn,fritt=false){
+  if(!lstKan())return tlkFeil('Songs start from the app on your PC');const M=MUS?.t&&MUS.a&&MUS.s==='spiller'?[lyRen(MUS.t),lyRen(MUS.a),lyRen(MUS.al)||'',0]:null;
+  tlkTil('ferdig',{b:'Starting '+navn,u:S.length>1?fl(S.length,'song'):S[0][1],venter:true,ang:()=>M?lstSpill([M]):MUS?.s==='spiller'&&MUSDO.muspause()});const T=TLK;lstSpill(S,0,id,fritt);let n=0;
+  // Fant ikke Spotify sangen, sier den vanlige beskjeden hvorfor, og pillen går bort.
+  const se=()=>{if(TLK!==T)return;if(has(LSTORD,LSTS.s))return tlkLukk();if(LSTS.s==='spiller'||++n>60){T.venter=false;T.b='Playing '+navn;tlkTegn();return tlkLukkOm(7e3)}tlkT=setTimeout(se,250)};tlkT=setTimeout(se,250);
+}
+const tlkSpiller=()=>MUS?.s==='spiller',tlkKlipp=async()=>{oqVent=0;await oqLes();return(OQL||[]).filter(oqSkjult()).find(x=>x.type==='klipp'&&!x.q)};
+const TLKGJOR={
+  pause:()=>{if(!tlkSpiller())return tlkFeil('Nothing is playing');MUSDO.muspause();tlkFerdig('Paused',{u:MUS.t,ang:()=>{if(!tlkSpiller())MUSDO.muspause()}})},
+  videre:()=>{if(tlkSpiller())return tlkFerdig('Already playing',{u:MUS.t});if(MUS){MUSDO.muspause();return tlkFerdig('Playing '+MUS.t,{u:MUS.a,ang:()=>{if(tlkSpiller())MUSDO.muspause()}})}const x=musSiste();x?tlkSpill([[x.t,x.a,x.al,0]],'',x.t):tlkFeil('Nothing to play yet')},
+  neste:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musneste();tlkFerdig('Next song',{ang:MUSDO.musforrige})},forrige:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musforrige();tlkFerdig('Previous song',{ang:MUSDO.musneste})},
+  daily:()=>{if(drnGaar())return tlkSide('Gacha',()=>location.hash='gacha');if(!drnSpill().some(n=>!drnGjort(n)))return tlkFeil('No dailies are left');drnStart();if(!drnGaar())return tlkLukk();location.hash='gacha';const n=drnNaa(),l=launcherFor(medNavn(n.L[n.i][0]));tlkFerdig('Daily run started',{u:l?`${stor1(l)} opens. Press Start there`:'',ang:()=>DRNDO.drnstopp(),angT:'Stop'})},
+  behold:async()=>{const x=await tlkKlipp();if(!x)return tlkFeil('No clips yet');if(x.hold)return tlkFerdig('Already kept',{u:tlkKlippT(x)});await oqHold([x],true);x.hold?tlkFerdig('Kept the last clip',{u:tlkKlippT(x),ang:()=>oqHold([x],false)}):tlkLukk()},
+  slett:async()=>{const x=await tlkKlipp();if(!x)return tlkFeil('No clips yet');tlkTil('spor',{x,b:`Delete ${x.navn?`“${x.navn}”`:'the last clip'}?`,u:`${tlkKlippT(x,true)}. It goes to the Recycle Bin`})}};
+const tlkKlippT=(x,uten)=>[!uten&&x.navn,vis(x.n),oqTid(x).replace(/^[TY]/,c=>c.toLowerCase())].filter(Boolean).join(', ');
+async function tlkSlett(){
+  const x=TLK?.x;if(TLK?.t!=='spor'||!x)return;tlkTil('tenk',{o:'Deleting…'});const T=TLK;
+  try{await desk.fs.writeFile('opptakslett:',x.id);oqBorte(x.id,'');if(TLK===T)tlkFerdig('Deleted '+(x.navn?`“${x.navn}”`:'the clip'),{u:'It is in the Recycle Bin'})}catch(e){if(TLK===T)tlkFeil('Couldn’t delete it',/FRAKOBLET/.test(e.message)?'The disk it is on is not connected':grunn(e))}
+}
+function tlkUtfor(r,tekst){
+  const v=tlkTolk(r.no,r.en),S=typeof mayaSvar==='function'&&(!v||v.svak)?[r.no,r.en].find(t=>{try{return t&&mayaSvar(t.replace(/[.!?…]+$/,''))}catch{return false}}):'';
+  if(S){tlkLukk();$('q').focus();$('q').value=S.replace(/[.!…]+$/,'');return find()}
+  if(!v)return tlkFeil('MAYA doesn’t know that one',`“${tekst}”`);if(v.velg)return tlkTil('uklar',{velg:v.velg,u:`“${tekst}”`});v.gjor();
+}
+/* ---------- Mikrofonen ---------- */
+// De vanligste navnene følger med, så «Daily run» og sangene dine blir skrevet riktig. Setningene er uten æ, ø og å, som Windows ikke gir videre.
+function tlkHint(){
+  const R=s=>String(s).replace(/[.,]/g,''),{S}=sosAlle(),s=S.slice(0,3),l=(store.lister||[]).slice(0,2).map(x=>R(x.n)),p=tlkPrg().slice(0,3).map(x=>R(x.n));
+  const f=(a,b,c,d,e,g)=>[...a,...s.map(x=>`${b} ${R(lyRen(x.t)||x.t)} ${c} ${R(x.a)}`),...l.map(x=>`${b} ${d} ${x}`),...['Stats','Gacha',...p].map(x=>`${e} ${x}`),...g].join('. ')+'.';
+  return f(['Pause musikken','Neste sang','Forrige sang'],'Spill','av','spillelisten','Vis',['Start Daily run','Slett siste klipp'])+'\n'+f(['Pause the music','Next song','Previous song'],'Play','by','the playlist','Open',['Start Daily run','Delete the last clip']);
+}
+const tlkSlipp=T=>{T.strom?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.kt?.close().catch(()=>{});T.strom=T.kt=null};
+function tlkLukk(){const T=TLK;clearTimeout(tlkT);if(!T)return;TLK=null;tlkHjelp=false;if(T.rec?.state==='recording')T.rec.stop();tlkSlipp(T);if(['aapner','lytt','tenk'].includes(T.t))desk.fs.writeFile('komavbryt:','').catch(()=>{});tlkTegn()}
+async function tlkMik(){
+  if(!tlkKan()||!loaded)return;if(TLK?.t==='lytt')return tlkHor();if(['aapner','tenk','hort'].includes(TLK?.t))return;tlkLukk();if($('sf').classList.contains('stor'))sokLukk();
+  if(TA)return tlkFeil('One moment','MAYA is still writing down what you said');if(playing())return tlkSpillNaa();tlkTil('aapner');const T=TLK;let s='feil';try{s=await desk.fs.writeFile('komstart:',tlkHint())}catch{}if(TLK!==T)return;
+  if(s==='spill')return tlkSpillNaa();if(s==='mangler'){TLK=null;await taStatus();return tlkTil('hent')}if(s!=='ok')return tlkFeil('Listening didn’t start','Try again in a moment');
+  try{const strom=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(TLK!==T){strom.getTracks().forEach(t=>t.stop());return}
+    T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TLK===T){tlkLukk();tlkFeil('The microphone was disconnected')}};
+    T.kt=new AudioContext;T.an=T.kt.createAnalyser();T.an.fftSize=1024;T.kt.createMediaStreamSource(strom).connect(T.an);T.rec.start(250);T.t='lytt';T.t0=T.sist=performance.now();T.gulv=.004;T.snakk=0;tlkTegn();tlkNivaa(T)}
+  catch(e){if(TLK!==T)return tlkSlipp(T);tlkLukk();e?.name==='NotAllowedError'?tlkFeil('Windows blocks the microphone','Turn it on in Windows Settings, Privacy, Microphone'):e?.name==='NotFoundError'?tlkFeil('No microphone found','Connect one, and try again'):tlkFeil('The microphone didn’t start','Another program may be using it')}
+}
+const tlkSpillNaa=()=>{tlkTil('spill');tlkLukkOm(6e3)};
+// MAYA hører selv når du er ferdig: trekvart sekund stille etter at du har sagt noe. Gulvet følger støyen i rommet.
+function tlkNivaa(T){
+  if(TLK!==T||T.t!=='lytt')return;if(playing()){tlkLukk();return tlkSpillNaa()}const D=new Float32Array(T.an.fftSize);T.an.getFloatTimeDomainData(D);let s=0;for(const v of D)s+=v*v;const n=Math.sqrt(s/D.length),nå=performance.now();
+  const hoy=n>Math.max(.008,T.gulv*3);if(hoy){T.snakk++;T.sist=nå;T.forst??=nå}else T.gulv=T.gulv*.9+n*.1;T.jevn=Math.max(n,(T.jevn||0)*.78);if(!glRolig())document.querySelectorAll('#tlk .tlkb i').forEach((e,i)=>e.style.transform=`scaleY(${(.18+Math.min(.82,T.jevn*7*[.5,.8,1,.7,.45][i])).toFixed(2)})`);
+  if(T.snakk>=4&&nå-T.sist>TLKSTILLE||nå-T.t0>TLKMAKS)return tlkHor();if(T.snakk<4&&nå-T.t0>7e3){tlkLukk();return tlkFeil('MAYA didn’t hear anything','Check which microphone Windows uses')}setTimeout(()=>tlkNivaa(T),50);
+}
+async function tlkHor(){
+  const T=TLK;if(T?.t!=='lytt')return;T.t='tenk';tlkTegn();if(T.rec.state!=='inactive')T.rec.stop();const b=await T.lyd;tlkSlipp(T);if(TLK!==T)return;if(!T.snakk){tlkLukk();return tlkFeil('MAYA didn’t hear anything')}
+  // Bare det du sa, med et halvt sekund på hver side.
+  let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('komlyd:',await taWav(b,Math.max(0,(T.forst-T.t0)/1e3-.5),(T.sist-T.t0)/1e3+.5)))}catch{}if(TLK!==T)return;if(r.st==='spill')return tlkSpillNaa();if(r.st==='tomt')return tlkFeil('MAYA didn’t hear any words','Try again, a little closer to the microphone');if(r.st==='skadet')return tlkTil('hent',{igjen:true});if(r.st!=='ok')return tlkFeil('That didn’t work','Try again');
+  // Det som ble hørt, vises et øyeblikk før det gjøres. Teksten er på det språket som traff.
+  const V=[r.no,r.en].filter(Boolean),tekst=V.map(t=>t.replace(/[.!…]+$/,'')).map(t=>[tlkTolk(t,'')?1:0,t]).sort((a,b)=>b[0]-a[0])[0][1];tlkTil('hort',{o:tekst});const H=TLK;setTimeout(()=>{if(TLK===H)tlkUtfor(r,tekst)},350);
+}
+/* ---------- Pillen ---------- */
+const TLKLISTE=[['Music',['Spill, og navnet på sangen','Neste sang','Pause']],['Pages',['Åpne Performance','Vis klippene mine']],['Games',['Start Daily run','Åpne, og navnet på en snarvei']],['Clips',['Ta vare på det siste klippet','Slett det siste klippet']]];
+function tlkInni(){
+  const T=TLK,lk=`<button class="bt ikon" data-do="tlkut" aria-label="Close" title="Close">${ic('x')}</button>`,rad=(i,k,b,u='',x='')=>`<div class="tlkr"><span class="tlki ${k}">${i}</span><div class="tlkt"><b>${esc(b)}</b>${u?`<small class="m">${esc(u)}</small>`:''}</div>${x}</div>`,sp=`<button class="bt ikon" data-do="tlkhjelp" aria-expanded="${tlkHjelp}" aria-label="What you can say" title="What you can say">${ic('help')}</button>`,hj=tlkHjelp?`<div class="tlkh">${TLKLISTE.map(([h,L])=>`<div><h6>${h}</h6>${L.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')}</div>`:'',bol='<span class="tlkb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',under=x=>`<div class="tlku">${x}</div>`;
+  if(T.t==='aapner'||T.t==='lytt'||T.t==='tenk')return rad(bol,T.t==='tenk'?'tenk':'',T.o||(T.t==='tenk'?'One moment…':T.t==='aapner'?'Getting ready…':'Listening…'),'',(T.t==='lytt'?sp:'')+lk)+(T.t==='lytt'?hj:'');
+  if(T.t==='hort')return rad(bol,'tenk',T.o,'',lk);if(T.t==='spill')return rad(ic('gamepad-2'),'graa','Maya listens when the game is closed','',lk);
+  if(T.t==='feil')return rad(ic('mic'),'graa',T.b,T.u,sp+lk)+hj;if(T.t==='uklar')return rad(ic('mic'),'',T.velg.length>1?'Which one?':'Did you mean this?',T.u,lk)+under(T.velg.map((x,i)=>`<button class="bt" data-do="tlkvelg" data-id="${i}">${esc(x.b)}</button>`).join(''));
+  if(T.t==='spor')return rad(ic('trash-2'),'',T.b,T.u)+under('<button class="bt red" data-do="tlkslett">Delete</button><button class="bt" data-do="tlkut">Cancel</button>');
+  if(T.t==='hent'){const h=taSt?.hv==='kommando'&&taSt.M.kommando?.st==='henter',f=taSt?.hv==='kommando'&&TAF[taSt.feil]||'',mb=taSt?.M.kommando?.mb||0;return rad(ic('mic'),'',h?`Downloading, ${taSt.pst}%`:T.igjen?'Download it again':'Speak to Maya',h?'You can close this. It goes on by itself':f||`Needs a download of ${mb} MB, once. Your voice never leaves this PC`,lk)+(h?`<div class="tlkp"><i style="width:${taSt.pst}%"></i></div>`:under(`<button class="bt bk" data-do="tlkhent">Download</button><button class="bt" data-do="tlkut">Not now</button>`))}
+  return rad(T.venter?aySpinn:ic('check'),T.venter?'':'ok',T.b,T.u,(T.ang?`<button class="bt" data-do="tlkangre">${T.angT||'Undo'}</button>`:'')+lk);
+}
+function tlkPlass(){const e=$('tlk');if(!e||e.hidden)return;const l=$('slin');e.style.bottom=(l.hidden?0:l.offsetHeight)+16+'px'}
+function tlkTegn(){
+  let e=$('tlk');if(!e){if(!TLK)return;e=document.createElement('div');e.id='tlk';e.setAttribute('role','status');e.hidden=true;document.body.append(e)}const b=$('tlkm'),p=TLK?.t==='lytt';if(b){b.setAttribute('aria-pressed',p);b.title=p?'Stop listening (Ctrl + M)':'Speak to Maya (Ctrl + M)'}
+  if(!TLK){if(e.contains(document.activeElement))b?.focus({preventScroll:true});e.hidden=true;e.innerHTML='';return}const ny=e.hidden,før=document.activeElement?.closest?.('#tlk [data-do]')?.dataset.do;e.innerHTML=tlkInni();e.hidden=false;tlkPlass();if(ny){e.classList.remove('inn');void e.offsetWidth;e.classList.add('inn')}
+  // Valgene kan nås med tastaturet med en gang. Ved sletting står fokus på Cancel, så Enter aldri sletter.
+  if(TLK.t==='spor')e.querySelector('.tlku [data-do=tlkut]').focus();else if(TLK.t==='uklar'||TLK.t==='hent'&&!e.querySelector('.tlkp'))e.querySelector('.tlku button').focus();else if(før)(e.querySelector(`[data-do="${før}"]`)||e.querySelector('[data-do=tlkut]'))?.focus();
+}
+// Meldingene om hentingen kommer hit også. Er den ferdig mens pillen står åpen, begynner MAYA ikke å lytte av seg selv.
+function tlkMeldt(var1){if(TLK?.t==='hent'){if(taSt.M.kommando?.st==='klar')return tlkFerdig('Ready',{u:'Press the microphone, or Ctrl + M'});tlkTegn()}else if(var1&&taSt.M.kommando?.st==='klar')say('Ready. Press the microphone at the top and speak.');else if(var1&&taSt.M.kommando?.st!=='henter'&&TAF[taSt.feil])say(TAF[taSt.feil])}
+const TLKDO={tlkmik:tlkMik,tlkut:tlkLukk,tlkhjelp:()=>{tlkHjelp=!tlkHjelp;tlkTegn()},tlkangre:()=>{const f=TLK?.ang;tlkLukk();f?.()},tlkvelg:i=>{const x=TLK?.velg?.[+i];if(x)x.gjor()},tlkslett:tlkSlett,
+  tlkhent:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('talehent:','kommando'))}catch{}if(taSt?.M.kommando?.st!=='henter'&&taHenter())return tlkFeil('One download at a time',`${taNavn(taHenter())} is still downloading`);TLK?.t==='hent'?tlkTegn():page==='innstillinger'&&draw()},
+  tlkfjern:async()=>{tlkLukk();try{taSt=JSON.parse(await desk.fs.writeFile('taleslett:','kommando'))}catch{}draw()}};
+const tlkInnst=row=>{const x=taSt?.M.kommando;return row('Voice commands',x?.st==='henter'?`Downloading, ${taSt.pst}%`:x?.st==='klar'?'Ctrl + M':'Not downloaded',x?.st==='klar'?'<button class="bt" data-do="tlkfjern" aria-label="Remove voice commands">Remove</button>':x?.st==='mangler'?'<button class="bt" data-do="tlkhent" aria-label="Download voice commands">Download</button>':'')};
+/* ---------- Knappen og tastene ---------- */
+// Knappen settes inn når MAYA er åpen som program. I nettleseren finnes det ingen gjenkjenning.
+function tlkKnapp(){if(!own||$('tlkm'))return;const b=document.createElement('button');Object.assign(b,{type:'button',id:'tlkm',title:'Speak to Maya (Ctrl + M)',innerHTML:ic('mic')});b.dataset.do='tlkmik';b.setAttribute('aria-label','Speak to Maya');b.setAttribute('aria-pressed','false');document.querySelector('#sf label').append(b)}
+// Kommer etter lytteren i tale.js, som tar Ctrl + M i skrivefeltene på AI-siden. I andre skrivefelt skjer det ingenting.
+addEventListener('keydown',e=>{
+  if($('dlg').open||$('smeny'))return;const f=e.target.closest?.('input,textarea,select,[contenteditable]');
+  if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='m'){if(f&&f!==$('q')||!tlkKan())return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)tlkMik()}
+  else if(e.key==='Escape'&&TLK){e.preventDefault();e.stopImmediatePropagation();tlkLukk()}
+  else if(e.key==='Enter'&&TLK?.t==='lytt'&&!f&&!e.target.closest?.('button,a')){e.preventDefault();e.stopImmediatePropagation();tlkHor()}
+},true);
+addEventListener('resize',tlkPlass);
