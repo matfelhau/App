@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T04:58:01Z",
+ "updated": "2026-12-30T05:15:20Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Making Ask Maya say so when it does not know an answer",
-   "updated": "2026-12-30T04:51:25Z",
+   "doing": "Music er egen knapp under Stats, og Ask Maya er klar. Begge er hos Test",
+   "updated": "2026-12-30T05:15:19Z",
    "log": [
+    [
+     "working",
+     "Making Ask Maya say so when it does not know an answer",
+     "2026-12-30T04:51:25Z"
+    ],
     [
      "working",
      "Ask Maya i søket er hos Test",
@@ -112,11 +117,6 @@
      "waiting",
      "Speed check done, nothing slower. The Settings changes are approved for 0.172.0",
      "2026-12-30T00:34:18Z"
-    ],
-    [
-     "waiting",
-     "Småting i Settings er klare for 0.172.0, venter på Test",
-     "2026-12-30T00:09:56Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
