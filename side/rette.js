@@ -49,7 +49,7 @@ function angreSlett(){
 }
 const tidFelt=x=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(visX(x))} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}–${klokE(x)}</button>`;
 const slettKnapp=x=>`<button class="slb" data-do="slett" data-id="${mid(x)}" aria-label="Delete ${esc(visX(x))}, ${dur(x.m)}" title="Delete">${ic('trash-2')}</button>`;
-const slettRad=k=>slettet?.k===k?`<div class="ok sld" role="status"><span class="el">${esc(slettet.x.n)}, ${dur(slettet.x.m)}, deleted</span><button class="bt" data-do="slettangre">${ic('undo-2')}Undo</button></div>`:'';
+const slettRad=k=>slettet?.k===k?`<div class="ok sld" role="status"><span class="el">${esc(visX(slettet.x))}, ${dur(slettet.x.m)}, deleted</span><button class="bt" data-do="slettangre">${ic('undo-2')}Undo</button></div>`:'';
 const rettAv=()=>{const id=rettV;rettV='';draw();[...document.querySelectorAll('[data-do=rett]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})};
 const RETTDO={
   rett:id=>{rettV=id;draw();$('rett')?.select()},

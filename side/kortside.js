@@ -5,7 +5,7 @@ let kvFane='',motN='',ktApen=-1,kFra='';
 const kortRekke=K=>{const O=Array.isArray(store.korden)?store.korden:[];return O.length?[...K].sort((a,b)=>{const i=O.indexOf(a.n),j=O.indexOf(b.n);return(i<0?1e6:i)-(j<0?1e6:j)||b.m-a.m}):K};
 function flyttKort(n,til){
   const L=[...document.querySelectorAll('.ks [data-do=kort]')].map(b=>b.dataset.id),i=L.indexOf(n);if(i<0||til<0||til>=L.length||til===i)return;const før=store.korden;L.splice(til,0,...L.splice(i,1));
-  const rest=(før||[]).filter(x=>!L.includes(x));store.korden=[...L,...rest];const s0=store.kortsort;store.kortsort='min';undone=tilFør({korden:før,kortsort:s0});save();draw();say(`${n} is number ${til+1} in the row.`,true);document.querySelector(`.ks [data-id="${CSS.escape(n)}"]`)?.focus({preventScroll:true});
+  const rest=(før||[]).filter(x=>!L.includes(x));store.korden=[...L,...rest];const s0=store.kortsort;store.kortsort='min';undone=tilFør({korden:før,kortsort:s0});save();draw();say(`${vis(n)} is number ${til+1} in the row.`,true);document.querySelector(`.ks [data-id="${CSS.escape(n)}"]`)?.focus({preventScroll:true});
 }
 // Nummeret følger rekkefølgen du fikk kortene, og endres aldri. Et kort som forsvinner, beholder plassen sin.
 function kortNr(y,K){

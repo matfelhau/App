@@ -4,20 +4,20 @@ let pqAar='',pqM='',pqSp='',pqDu=['',''],pqGang=null,pqUte=[],pqStopp='';
 const pqKan=()=>prPaa&&!!PR,pqKnapp=()=>{if(own&&!demo&&!PR)prLes();return pqKan()&&bibliotek().some(x=>x.min>=1&&prId(x))?`<button class="bt" data-do="pqaar" data-id="${iAar()}">${ic('trophy')}Achievements</button>`:''};
 // Alle spillene med prestasjoner, og alle prestasjonene som har en dato, de nyeste først. Skjulte spill er ikke med.
 function pqData(){
-  const S=nSkjult(),B=bibliotek(),G=[],L=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id));if(!x||S(x.n)||S(x.m||x.n))continue;const F=prFaatt(g);G.push({x,g,n:F.length,av:g.s.length});for(const o of F)if(o.t)L.push({x,o,k:key(o.t)})}
+  const S=nSkjult(),B=prSpill(bibliotek()),G=[],L=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;const F=prFaatt(g);G.push({x,g,id,n:F.length,av:g.s.length});for(const o of F)if(o.t)L.push({x,o,id,k:key(o.t)})}
   return{G:G.sort((a,b)=>b.n-a.n),L:L.sort((a,b)=>b.o.t-a.o.t)};
 }
 /* ---------- Hentingen ---------- */
 // Hvert spill én gang i døgnet, ett i sekundet, og aldri mens du spiller. Den går videre når du forlater siden.
 const pqGammel=id=>{const g=PR[id];return!g||alderNaa(g.t||0)>(g.ingen?30:g.nekt?7:1)*864e5};
 async function pqHent(alt=false){
-  if(pqGang||!own||demo||!pqKan())return;const L=bibliotek().filter(x=>x.min>=1&&/^\d{1,10}$/.test(prId(x))&&(alt?pqUte.includes(prId(x)):pqGammel(prId(x))&&!pqUte.includes(prId(x)))).sort((a,b)=>b.min-a.min);if(!L.length)return;
+  if(pqGang||!own||demo||!pqKan())return;const L=bibliotek().filter(x=>x.min>=1).flatMap(x=>prIder(x).map(id=>({n:x.n,min:x.min,id}))).filter(({id})=>/^\d{1,10}$/.test(id)&&(alt?pqUte.includes(id):pqGammel(id)&&!pqUte.includes(id))).sort((a,b)=>b.min-a.min);if(!L.length)return;
   const runde=prRunde,g=pqGang={i:0,av:L.length,n:''};pqStopp='';if(alt)pqUte=[];
   for(const x of L){
     while(playing())await new Promise(r=>setTimeout(r,3e4));if(runde!==prRunde||!prPaa)break;
-    g.n=x.n;if(pqAar)soft();const id=prId(x);await prHent(id);g.i++;const f=prFeil.id===id&&prFeil.hva;if(f){if(prNokkel(f)||f==='konto'){pqStopp='nokkel';break}pqUte.push(id)}
+    g.n=x.n;if(pqAar)soft();const{id}=x;await prHent(id);g.i++;const f=prFeil.id===id&&prFeil.hva;if(f){if(prNokkel(f)||f==='konto'){pqStopp='nokkel';break}pqUte.push(id)}
     // Er profilen privat, sier Steam nei til alt. Da er det nok med tre.
-    if(PR[id]?.nekt&&g.i>=3&&L.slice(0,3).every(q=>PR[prId(q)]?.nekt)){pqStopp='nekt';break}
+    if(PR[id]?.nekt&&g.i>=3&&L.slice(0,3).every(q=>PR[q.id]?.nekt)){pqStopp='nekt';break}
     await new Promise(r=>setTimeout(r,1e3));
   }
   pqGang=null;if(pqAar)soft();
@@ -31,12 +31,12 @@ function pqStatus(){
 }
 // Timene i spillet da du fikk den. Bare når alt er målt av MAYA, og ingen timer kom fra Steam eller er skrevet inn.
 function pqEtter(x,o){const m=pqTimer(x)?.da(o.t);return m>=60?`, after ${nf(Math.floor(m/60))} h`:m>=1?`, after ${dur(m)}`:''}
-function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqvis" data-id="${esc(prId(q.x)+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
+function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqvis" data-id="${esc(q.id+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
 function pqSide(){
   const Q=pqData(),topp=pqStatus();if(pqVis==='siste')return topp+pviSide(Q);if(pqVis==='vegg')return topp+pqVegg(Q);if(pqVis==='dag')return topp+pqBeste(Q);if(pqVis==='to')return topp+pqDuell(Q);
-  const{G,L:alle}=Q,L0=pqSp&&G.some(g=>prId(g.x)===pqSp)?alle.filter(q=>prId(q.x)===pqSp):(pqSp='',alle),Å=[...new Set([iAar(),...alle.map(q=>q.k.slice(0,4))])].sort().reverse(),y=Å.includes(pqAar)?pqAar:pqAar=iAar(),L=L0.filter(q=>q.k.startsWith(y)),nå=key(Date.now()),x=pqSp&&G.find(g=>prId(g.x)===pqSp).x;
+  const{G,L:alle}=Q,L0=pqSp&&G.some(g=>g.id===pqSp)?alle.filter(q=>q.id===pqSp):(pqSp='',alle),Å=[...new Set([iAar(),...alle.map(q=>q.k.slice(0,4))])].sort().reverse(),y=Å.includes(pqAar)?pqAar:pqAar=iAar(),L=L0.filter(q=>q.k.startsWith(y)),nå=key(Date.now()),x=pqSp&&G.find(g=>g.id===pqSp).x;
   const tell=f=>{const M=new Map;for(const q of L)M.set(f(q),(M.get(f(q))||0)+1);return[...M].sort((a,b)=>b[1]-a[1])},S=tell(q=>q.x.n),M=tell(q=>q.k.slice(0,7)),D=tell(q=>q.k),mn=m=>fmt(from(m+'-01'),{month:'long'});
-  const velg=`<div class="ctl">${G.length>1?sel('pqspill',pqSp,[['','All games'],...G.map(g=>[prId(g.x),g.x.n])],'Game'):''}${Å.length>4?sel('pqaarv',y,Å.map(q=>[q,q]),'Year'):Å.length>1?`<div class="ss" role="group" aria-label="Year">${Å.map(q=>`<button data-do="pqaar" data-id="${q}" aria-pressed="${q===y}">${q}</button>`).join('')}</div>`:''}</div>`;
+  const velg=`<div class="ctl">${G.length>1?sel('pqspill',pqSp,[['','All games'],...G.map(g=>[g.id,g.x.n])],'Game'):''}${Å.length>4?sel('pqaarv',y,Å.map(q=>[q,q]),'Year'):Å.length>1?`<div class="ss" role="group" aria-label="Year">${Å.map(q=>`<button data-do="pqaar" data-id="${q}" aria-pressed="${q===y}">${q}</button>`).join('')}</div>`:''}</div>`;
   const tall=kpi([['trophy','or',`Unlocked in ${y}`,nf(L.length),'',S.length?`In ${ramse(S.length>3?[...S.slice(0,2).map(s=>esc(s[0])),`${S.length-2} more`]:S.map(s=>esc(s[0])))}`:pqGang?'Asking Steam now':'None yet'],['calendar','li','Best month',pqGang||!M.length?'–':mn(M[0][0]),'',pqGang?'Waiting for all the games':M.length?fl(M[0][1],'achievement'):'&nbsp;'],['zap','bl','Most in one day',D.length?nf(D[0][1]):'–','',D.length?fmt(from(D[0][0]),{day:'numeric',month:'long'}):'&nbsp;'],['clock','gr','Newest',L.length?near(-until(L[0].k)):'–','',L.length?esc(L[0].o.n):'&nbsp;']]);
   // En måned uten måling har ingen timer, og en som ikke er kommet, er en stiplet ramme.
   const først=key(dayAt(Math.max(0,age()))).slice(0,7),felt=YMND(y).map(m=>{const A=L.filter(q=>q.k.startsWith(m)).reverse(),kom=m>nå.slice(0,7),d=new Date(+y,+m.slice(5),0).getDate(),t=!kom&&m>=først?span(-until(m+'-01'),Math.max(0,-until(m+'-'+p2(d))),x?'a:'+(x.m||x.n):'c:Spill'):0,H=`<span class="pqt"><b>${mn(m)}</b>${t>=30?`<span class="m">${t>=60?nf(Math.floor(visMin(t)/60))+' h':dur(t)}</span>`:''}</span>`;
@@ -54,4 +54,4 @@ function pqHele(){
 }
 addEventListener('hashchange',()=>{if(location.hash==='#prest')return;pqAar='';pqM='';pqInne=false;pqNullV()});
 const PQDO={pqaar:y=>{pqAar=y;pqM='';pqVis='mnd';if(page!=='prest')return void(location.hash='prest');draw();pqHent()},pqmnd:m=>{pqM=pqM===m?'':m;draw();document.querySelector(`[data-do=pqmnd][data-id="${m}"]`)?.focus({preventScroll:true})},pqigjen:()=>{pqHent(true);draw()},
-  pqvis:id=>{const q=pqData().L.find(q=>prId(q.x)+'|'+q.o.id===id);if(!q)return;prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};
+  pqvis:id=>{const q=pqData().L.find(q=>q.id+'|'+q.o.id===id);if(!q)return;prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};
