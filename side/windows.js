@@ -186,6 +186,8 @@ async function gaaTilbake(x){
   // tilbakeM er minuttene som var målt da du gikk tilbake. Det som er kommet til siden, er det Undo tar bort.
   // En sletteordre som ventet da kopien ble tatt, gjelder ikke tallene som hentes nå.
   const s={...x.d,tilbake:Date.now(),tilbakeNr:tilbakeNr(store)+1,tilbakeM:x.f===FOER&&store.tilbakeT?undefined:tyngde(x.d),tilbakeT:x.f===FOER&&store.tilbakeT?undefined:Date.now()};for(const k of['lestVenter',...(NY?PCEGET:STAAR)])if(store[k]===undefined)delete s[k];else s[k]=store[k];
+  // Undo tar også bort sletteordren som kom med det som angres. Ellers ville tallene fra opptakene gå likevel. En ordre fra før det står.
+  if(x.f===FOER&&Array.isArray(s.lestVenter)){s.lestVenter=x.d.lestVenter==='alt'?s.lestVenter:s.lestVenter.filter(n=>x.d.lestVenter?.includes(n));if(!s.lestVenter.length)delete s.lestVenter}
   try{
     const t=JSON.stringify(s),tmp=FILE+'.tmp',f=DIR+foerNy;
     await desk.fs.writeFile(tmp,t,'utf8');

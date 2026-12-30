@@ -8,10 +8,10 @@ function renskSpilltid(s){
   if(Object.keys(ut).length)s.spilltid=ut;else delete s.spilltid;
 }
 const planTid=(k,n)=>{const T=store.spilltid?.[k];if(!T)return 0;const N=navnene(medNavn(n)),q=Object.keys(T).find(q=>N.includes(q));return q?T[q]:0};
-function planSettTid(k,n,m){const gml=store.spilltid,x=medNavn(n),N=navnene(x),T=Object.fromEntries(Object.entries(gml?.[k]||{}).filter(([q])=>!N.includes(q)));if(m)T[likt(navnEkte(x.m||x.n))]=m;const A={...gml,[k]:T};if(!Object.keys(T).length)delete A[k];store.spilltid=Object.keys(A).length?A:undefined;return()=>store.spilltid=gml}
+function planSettTid(k,n,m){const gml=store.spilltid,x=medNavn(n),N=navnene(x),T=Object.fromEntries(Object.entries(gml?.[k]||{}).filter(([q])=>!N.includes(q)));if(m)T[likt(navnEkte(x.m||x.n))]=m;const A={...gml,[k]:T};if(!Object.keys(T).length)delete A[k];store.spilltid=Object.keys(A).length?A:undefined;return tilFør({spilltid:gml})}
 // Flyttes et spill til en annen dag, følger tida med. Brukes av planPutt i kalplan.js.
 // En tid som lå igjen på dagen fra før, blir ikke med på en ny plan.
-function planTidFlytt(k,n,fra,ny){const gml=store.spilltid,m=fra?planTid(fra,n):0;if(m)planSettTid(fra,n,0);if(m||ny)planSettTid(k,n,m);return()=>store.spilltid=gml}
+function planTidFlytt(k,n,fra,ny){const gml=store.spilltid,m=fra?planTid(fra,n):0;if(m)planSettTid(fra,n,0);if(m||ny)planSettTid(k,n,m);return tilFør({spilltid:gml})}
 // En vanlig økt av spillet, rundet til en halvtime.
 function upVanlig(x){const A=gameSess().filter(s=>s.n===x.m&&s.m>=10).slice(-20).map(s=>s.m).sort((a,b)=>a-b);return A.length>=3?Math.max(30,Math.min(UPMAKS,Math.round(A[A.length>>1]/30)*30)):0}
 const upDager=u=>Array.from({length:7},(_,i)=>pluss(u,i)),upHar=u=>{const s=kalSkjult();return upDager(u).some(k=>planSynlig(k,s).length)};
@@ -19,13 +19,13 @@ const upDager=u=>Array.from({length:7},(_,i)=>pluss(u,i)),upHar=u=>{const s=kalS
 function upGjor(f,tekst){if(venterPåFil())return;const u=f();if(!u)return;undone=u;save();draw();say(tekst,true)}
 function upPutt(k,n,fra=''){
   if(k===fra||!fra&&upFputt(k,n))return;const x=medNavn(n);if(k<key(Date.now()))return say('That day has passed. Choose today or later.');if(planEr(k,x))return say(`${visX(x)} is there already.`);if(planPaa(k).length>=DAGMAKS)return say(`That day has ${DAGMAKS} games already.`);
-  upGjor(()=>{const t=store.spilltid,u=planPutt(k,n,fra);if(!u)return null;if(!fra){const m=upVanlig(x);if(m)planSettTid(k,n,m)}return()=>{u();store.spilltid=t}},`${visX(x)} is planned for ${dagNavn(k)}.`);
+  upGjor(()=>{const t=store.spilltid,u=planPutt(k,n,fra);if(!u)return null;if(!fra){const m=upVanlig(x);if(m)planSettTid(k,n,m)}return tilFør({spilltid:t},u)},`${visX(x)} is planned for ${dagNavn(k)}.`);
 }
 function upTa(k,n){const x=medNavn(n);upGjor(()=>planBort(k,n),`${visX(x)} is off ${dagNavn(k)}.`)}
 const upTidVelg=(k,n,m)=>upGjor(()=>planSettTid(k,n,m),`${medNavn(n).n}, ${m?dur(m):'no limit'} ${/^to/.test(dagNavn(k))?dagNavn(k):'on '+dagNavn(k)}.`);
 // Den samme ukedagen de neste åtte ukene, der det er plass.
-function upHver(k,n){const x=medNavn(n),m=planTid(k,n);upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(let i=1;i<8;i++){const q=pluss(k,7*i);if(!planEr(q,x)&&planPutt(q,n)&&m)planSettTid(q,n,m)}return()=>{store.spilldag=g;store.spilltid=t}},`${visX(x)} is planned every ${fmt(from(k),{weekday:'long'})} for eight weeks.`)}
-function upSom(u){upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(const k of upDager(u))for(const n of planSynlig(pluss(k,-7)))if(k>=key(Date.now())&&planPutt(k,n)){const m=planTid(pluss(k,-7),n);if(m)planSettTid(k,n,m)}return()=>{store.spilldag=g;store.spilltid=t}},'The plan from the week before is here too.')}
+function upHver(k,n){const x=medNavn(n),m=planTid(k,n);upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(let i=1;i<8;i++){const q=pluss(k,7*i);if(!planEr(q,x)&&planPutt(q,n)&&m)planSettTid(q,n,m)}return tilFør({spilldag:g,spilltid:t})},`${visX(x)} is planned every ${fmt(from(k),{weekday:'long'})} for eight weeks.`)}
+function upSom(u){upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(const k of upDager(u))for(const n of planSynlig(pluss(k,-7)))if(k>=key(Date.now())&&planPutt(k,n)){const m=planTid(pluss(k,-7),n);if(m)planSettTid(k,n,m)}return tilFør({spilldag:g,spilltid:t})},'The plan from the week before is here too.')}
 /* ---------- Menyene ---------- */
 const upSted=(k,n)=>{const e=[...document.querySelectorAll('.upd [data-do=upmeny]')].find(b=>b.dataset.id===k+'|'+n)?.getBoundingClientRect();return e?[e.left,e.bottom+4]:[200,200]};
 function upMeny(id){

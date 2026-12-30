@@ -1,7 +1,8 @@
 // Kjør den samme handlingen som Got it og Angre, uten å åpne en butikk.
-const a=require('node:assert/strict'),s=require('node:fs').readFileSync(__dirname+'/slipp.js','utf8');
+const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8'),s=les('slipp'),i=les('innst'),tilFør=i.slice(i.indexOf('function tilFør('),i.indexOf('// Sletting beholder tomme'));
 const lag=new Function('store',`
- let undone;const save=()=>{},draw=save,say=save;
+ let undone;${tilFør}
+ const save=()=>{},draw=save,say=save;
  const knapp={${s.slice(s.indexOf('gratishar:id=>'),s.indexOf('}};',s.indexOf('gratishar:id=>'))+1)}};
  return {ta:knapp.gratishar,angre:()=>undone(),bytt:s=>store=s}
 `);

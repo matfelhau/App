@@ -10,7 +10,7 @@ function jAarSjekk(){
   if(a!==store.jakt){store.jakt=a;dirty=true}if(Array.isArray(M)&&b.some((j,i)=>j!==M[i])){store.jaktmer=b;dirty=true}
 }
 // Et kort som er skjult under Cards, vises ikke her heller. Valget blir liggende bakerst til kortet vises igjen.
-function jLagre(L){L=[...L,...jValg().filter(j=>!jSynlig(j))];const a=store.jakt,b=store.jaktmer;store.jakt=L[0]||null;store.jaktmer=L.length>1?L.slice(1):undefined;undone=()=>{store.jakt=a;store.jaktmer=b};if(loaded)save()}
+function jLagre(L){L=[...L,...jValg().filter(j=>!jSynlig(j))];const a=store.jakt,b=store.jaktmer;store.jakt=L[0]||null;store.jaktmer=L.length>1?L.slice(1):undefined;undone=tilFør({jakt:a,jaktmer:b});if(loaded)save()}
 // Kortet jakten gjelder, er det for året datoen er i. Er det neste år, begynner det på null, og dagene telles fra 1. januar.
 const jSerie=(n,k)=>{const x=jHvor(n),y=k.slice(0,4);if(!x||y===iAar())return x;const s=y<iAar()&&samling(y).find(q=>q.n===n);return{...x,...(s||{m:0,run:0,best:0,long:0,dg:0,ok:0,os:0}),serie:y}},jStart=k=>k.slice(0,4)>iAar()?until(k.slice(0,4)+'-01-01')-1:0;
 // Snittet per uke de siste fire ukene, eller null når MAYA har målt i mindre enn to uker.

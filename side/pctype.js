@@ -41,7 +41,7 @@ function pcFargeValg(c){
 // Er fargen i bruk, får den andre typen fargen denne hadde.
 function pcFarge(id){
   const f=id.slice(0,2),c=id.slice(3),gammel=hueC(c),før=store.tfarge&&{...store.tfarge},x=pcFargeEier(f,c);$('dlg').close();if(f===gammel||venterPåFil())return;
-  store.tfarge={...store.tfarge,[c]:f,...(x?{[x]:gammel}:{})};save();draw();undone=()=>{if(før)store.tfarge=før;else delete store.tfarge};say(x?`${visT(c)} is ${pcFargeN(f).toLowerCase()} now, and ${visT(x)} is ${pcFargeN(gammel).toLowerCase()}.`:`${visT(c)} is ${pcFargeN(f).toLowerCase()} now.`,true);
+  store.tfarge={...store.tfarge,[c]:f,...(x?{[x]:gammel}:{})};save();draw();undone=tilFør({tfarge:før});say(x?`${visT(c)} is ${pcFargeN(f).toLowerCase()} now, and ${visT(x)} is ${pcFargeN(gammel).toLowerCase()}.`:`${visT(c)} is ${pcFargeN(f).toLowerCase()} now.`,true);
 }
 /* ---------- To typer mot hverandre ---------- */
 // Feltet mellom kurvene har fargen til den som er øverst.

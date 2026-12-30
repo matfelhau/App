@@ -1,5 +1,22 @@
 [
  {
+  "v": "0.187.0",
+  "d": "2026-12-30T15:01Z",
+  "n": [
+   "MAYA opens where the window was last time, also on your second screen",
+   "On very wide screens, days on Clips stand side by side"
+  ],
+  "r": [
+   "Undo brings back only what you changed, and keeps what came in the meantime",
+   "Undo after hiding a game gives back your shares and its place in League",
+   "Songs you play right after deleting the music history aren’t lost when you press Undo",
+   "Notifications like “ends tomorrow” and “Your loan is due soon” go away when they no longer apply",
+   "A hidden game is never named in a Windows notification",
+   "MAYA is sharp and the right size on screens with different scaling",
+   "Cards on Road stay inside the page in a narrow window"
+  ]
+ },
+ {
   "v": "0.186.0",
   "d": "2026-12-30T14:32Z",
   "n": [],

@@ -73,4 +73,4 @@ const YLDO={ylapne:()=>{ylV={...ylNaa(),...ylPc()};draw();$('main').scrollTo(0,0
   ylbruk:()=>{const f={...ylNaa(),...ylPc()};ylBruk(ylV);draw();undone=()=>{ylBruk(f);ylV=ylV&&f;draw()};say('Your new look is on',true)},
   yltaibruk:i=>{const{tekst,bilder}=ylV;ylV={...(i===''?ylVanlig():ylRens(store.looks[+i])),tekst,bilder};draw()},yllagre:()=>ylSkjema(-1),ylendre:i=>ylSkjema(+i),
   ylover:i=>{const l=store.looks[+i];$('dlg').close();ylNavnBoks(+i,l.navn,!!l.kveld);$('ylform').dataset.ny=''},
-  ylslett:i=>{const f=store.looks;store.looks=f.filter((_,j)=>j!==+i);if(!store.looks.length)delete store.looks;$('dlg').close();look();if(loaded)save();draw();undone=()=>{store.looks=f;look();if(loaded)save();draw()};say(`${f[+i].navn} is deleted`,true)}};
+  ylslett:i=>{const f=store.looks;store.looks=f.filter((_,j)=>j!==+i);if(!store.looks.length)delete store.looks;$('dlg').close();look();if(loaded)save();draw();undone=tilFør({looks:f},()=>{look();if(loaded)save();draw()});say(`${f[+i].navn} is deleted`,true)}};

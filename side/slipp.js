@@ -74,7 +74,7 @@ async function folgSok(t){
 }
 function leggSlipp(x){
   const l=likt(x.n);if((store.slipp||[]).some(y=>likt(y.n)===l||x.q&&y.q===x.q||x.s&&y.s===x.s))return say(`You already follow ${visX(x)}.`);
-  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id);store.slippnei=nei};save();draw();say(`You follow ${visX(x)} now.`,true);bhVent=0;forhent();
+  const y={id:uid(),q:'',s:'',f:'',...x},nei=store.slippnei;store.slipp=[...(store.slipp||[]),y];if(y.s&&nei)store.slippnei=nei.filter(s=>s!==y.s);undone=tilFør({slippnei:nei},()=>{store.slipp=store.slipp.filter(z=>z.id!==y.id)});save();draw();say(`You follow ${visX(x)} now.`,true);bhVent=0;forhent();
 }
 // Din egen dato: ny, eller en rettelse på et spill du alt følger.
 function slippHand(id=''){
@@ -96,16 +96,17 @@ async function hentGratis(){
 }
 // De du verken har, har hentet eller har sagt nei til.
 const gratisLedige=L=>{const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene));return L.filter(x=>!H.has(x.id)&&!gratisNei(x)&&!E.has(likt(x.n)))};
+const gratisTekst=V=>V.length>1?[`${V.length} new free games`,ramse(V.length>3?[...V.slice(0,2).map(x=>x.n),`${V.length-2} more`]:V.map(x=>x.n))]:[`${V[0].n} is free`,`${gratisTil(V[0])}, yours to keep`];
 // En beskjed går bort når ingen av spillene i den er til å hente lenger. «until tomorrow» blir til «until today» dagen etter.
 function gratisRydd(){
   if(!GRATIS||!loaded||demo)return;const L=gratisLedige(GRATIS.filter(gratisGjelder)),finn=id=>L.filter(x=>id.slice(6).split('+').includes(x.id));varselBorte(id=>/^gratis(epic|steam):/.test(id)&&!finn(id).length);
-  for(const v of store.varsler||[])if(/^gratis(epic|steam):[^+]+$/.test(v.id)&&v.T.endsWith(' is free'))varselTekst(v.id,`${gratisTil(finn(v.id)[0])}, yours to keep`);
+  for(const v of store.varsler||[])if(/^gratis(epic|steam):/.test(v.id))itTekst(v.id,...gratisTekst(finn(v.id)));
 }
 // Nye gratisspill gir én beskjed. store.gratissett er det det alt er sagt fra om. Bare tall er fra kilden før 0.87.0, og da huskes lista på nytt. Første gang huskes lista bare, og et spill du har, nevnes ikke.
 function gratisVarsel(){
   gratisRydd();if(!GRATIS||!loaded||demo)return;const S=Array.isArray(store.gratissett)&&!store.gratissett.some(i=>/^\d+$/.test(i))?store.gratissett:null,N=GRATIS.filter(x=>!S?.includes(String(x.id)));if(S&&!N.length)return;
   store.gratissett=[...(S||[]),...N.map(x=>String(x.id))].slice(-200);const V=S&&!(page==='spill'&&!sideNavn&&spillFane()==='ko')?gratisLedige(N):[];if(!V.length)return save();
-  varsle('gratis',{id:'gratis'+V.map(x=>x.id).join('+'),T:V.length>1?`${V.length} new free games`:`${V[0].n} is free`,s:V.length>1?ramse(V.length>3?[...V.slice(0,2).map(x=>x.n),`${V.length-2} more`]:V.map(x=>x.n)):`${gratisTil(V[0])}, yours to keep`,k:['Show','gratis']});save()
+  varsle('gratis',{id:'gratis'+V.map(x=>x.id).join('+'),T:gratisTekst(V)[0],s:gratisTekst(V)[1],k:['Show','gratis']});save()
 }
 // Lista hentes også når Up next er lukket, så sant du vil ha beskjeden.
 const gratisSjekk=()=>{const v=vValg('gratis');gratisRydd();if((v.m||v.w)&&loaded&&!demo)hentGratis()};
@@ -120,4 +121,4 @@ function nesteFelt(){hentGratis();hentSlipp();const g=gratisFelt();return g?`<di
 setInterval(hentSlipp,6e5);setInterval(gratisSjekk,6e5);
 const PDO={folg:folgSkjema,slippvelg:i=>{const{n,q,s,d}=slippTreff[i]||{};if(!n)return;$('dlg').close();leggSlipp({n,q:q||'',s:s||'',d})},slippalle:()=>{slippAlle=!slippAlle;draw()},slipphand:()=>slippHand(),slippendre:slippHand,allegratis:()=>{alleGratis=!alleGratis;draw()},
   gratishent:id=>{if(demo)return say('In the app on your PC, the store page would open now.');const x=(GRATIS||[]).find(x=>x.id===id);if(!x)return;launch({n:x.n,u:x.u});gratisKlikk.add(id);draw()},
-  gratishar:id=>{const st=store,før=st.hentet;st.hentet=[...(før||[]).slice(-99),id];undone=()=>{if(st===store)st.hentet=før};save();draw();say('Marked as yours.',true)}};
+  gratishar:id=>{const st=store,før=st.hentet;st.hentet=[...(før||[]).slice(-99),id];const u=tilFør({hentet:før});undone=()=>{if(st===store)u()};save();draw();say('Marked as yours.',true)}};
