@@ -1,5 +1,5 @@
 // Library: spill Windows bare vet navnet på, spill lagt til for hånd, og Torn i nettleseren. Kjør etter build.py: node side/egnespill-test.js [mappe for bilder]
-const fs=require('fs'),P=fs.readFileSync(__dirname+'/bibpanel-test.js','utf8').replace("reducedMotion:'reduce',",'')/* toppen står stille når Windows er satt til mindre bevegelse */,AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
+const P=require('./testhjelp.js').les('bibpanel-test.js').replace("reducedMotion:'reduce',",'')/* toppen står stille når Windows er satt til mindre bevegelse */,AsyncF=Object.getPrototypeOf(async()=>{}).constructor,i=P.indexOf('\n// Panelet\n');
 const NY=String.raw`
 const har=async(p,n)=>(await navn(p)).includes(n);
 // Bare navnet er kjent: launcheren er installert, men mappen til spillet ble ikke funnet

@@ -1,5 +1,5 @@
 // Game Market: tiden et spill bare er åpent, flytter prisen litt. Kjør etter build.py: node side/borsapen-test.js
-const fs=require('fs'),K0=fs.readFileSync(__dirname+'/borskurs-test.js','utf8'),i=K0.indexOf('\nawait Promise.all([\n')+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const K0=require('./testhjelp.js').les('borskurs-test.js'),i=K0.indexOf('\nawait Promise.all([\n')+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 // Hjelpen og slutten er de samme som i borskurs-test.js, med en egen kopi av siden.
 const tekst=K0.slice(0,i).replaceAll('borskurs-side.html','borsapen-side.html').replace('window.__b={','window.__b={ut:f=>eval(f),')+String.raw`
 const T=3600,ap=(D,k,g,L)=>{((D[k]||={}).aap||={})[g]=L;return D},priser=p=>p.evaluate(()=>Object.fromEntries([...__b.kurser()].map(([g,P])=>[g,[...P]]))),ut=(p,f)=>p.evaluate(f=>__b.ut(f),f);

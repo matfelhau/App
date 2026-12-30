@@ -1,0 +1,33 @@
+name: minne
+# Oppstarten og minnet i 0.167.0 og 0.171.0 på den samme maskinen, om hverandre.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-wuuan0']
+    paths: ['.github/workflows/minne.yml']
+permissions:
+  contents: read
+env: { FOER: c7b2e65c5, NAA: 7cd461f94 }
+jobs:
+  windows:
+    strategy: { fail-fast: false, matrix: { rekke: [FNNF, NFFN] } }
+    runs-on: windows-latest
+    timeout-minutes: 140
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Bygg begge
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/maal"; cp program/minne.ps1 program/ytelse-data.js "$RUNNER_TEMP/maal/"
+          for u in "foer $FOER" "naa $NAA"; do set -- $u
+            git checkout -q -f "$2"; (cd program && npm ci && npx electron-builder --win dir --publish never)
+            exe=$(find program -name 'Alt mulig.exe' -path '*unpacked*' | head -1); mv "$(dirname "$exe")" "$RUNNER_TEMP/$1"
+          done
+      - name: Mål
+        shell: powershell
+        working-directory: ${{ runner.temp }}/maal
+        env: { REKKE: '${{ matrix.rekke }}' }
+        run: ./minne.ps1 -Foer "$env:RUNNER_TEMP\foer" -Naa "$env:RUNNER_TEMP\naa" -Rekke $env:REKKE

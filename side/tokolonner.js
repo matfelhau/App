@@ -34,6 +34,6 @@ function tegnKolonner(){
 }
 function tkRydd(){$('app').removeAttribute('data-smal');for(const e of['skinne','delnavn','delmer'])menySett($(e),'')}
 // Navnet åpner prosjektet. Er det alt åpent, folder navnet øktene inn og ut.
-const TKDO={tkfold:tkFold,tknavn:id=>page==='ai'&&!aiHer()&&aiFane==='aipro'&&aiValgt===id?tkFold(id):DO.veiprosjekt(id),tkdel:k=>{const s=tkSider(k)[0][0];if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
+const TKDO={tkfold:tkFold,tknavn:id=>page==='ai'&&!aiHer()&&aiFane==='aipro'&&aiValgt===id?tkFold(id):DO.veiprosjekt(id),tkdel:k=>{const s=tkSider(k)[0][0];undApne.clear();if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
 // Menyen kunne lukkes før 0.98.0. Valget er borte, og det som var lagret, ryddes vekk.
 for(const k of['','-smal'])try{localStorage.removeItem('altmulig-skjulliste'+k)}catch{}

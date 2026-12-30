@@ -1,5 +1,5 @@
 // Across Norway: egne stopp, farten nå, ukedagene, zoom, uker, globusen, Album og Games. Kjør etter build.py: node side/norgekart-test.js [mappe for bilder]
-const fs=require('fs'),hele=fs.readFileSync(__dirname+'/norge-test.js','utf8'),i=hele.indexOf('const kode='),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const hele=require('./testhjelp.js').les('norge-test.js'),i=hele.indexOf('const kode='),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 let kode;new Function('require','__dirname','ut',hele.slice(hele.indexOf('const fs='),hele.indexOf('await Promise.all([\nasync()=>'))+'`;ut(kode)')(require,__dirname,k=>kode=k);
 kode+=`
 const mappe=process.argv[2],ta=async(p,n)=>{if(mappe)await p.screenshot({path:mappe+'/'+n+'.png'})},vb=async p=>(await p.getAttribute('.map svg','viewBox')).split(' ').map(Number),ro=async(p,n=4)=>{for(let i=0;i<n;i++){await p.clock.runFor(100);await new Promise(r=>setTimeout(r,25))}},boks=async(p,s)=>p.locator(s).boundingBox();

@@ -16,11 +16,13 @@ function last(rot){
   k=linje(k,"await p.goto(adr);","if(modus==='vekst')await p.clock.install({time:new Date(new Date().setHours(9,0,0,0))});await p.goto(adr);if(modus==='vekst')await p.clock.runFor(3000);");
   k=linje(k,"if(modus){","if(modus&&modus!=='vekst'){");k=linje(k,"const rader=[];","if(modus==='vekst')return await VEKST(p);const rader=[];");
   const VEKST=async p=>{
+    // Første gang en ny utgave åpnes, lagrer den dagen nye regler gjelder fra, og regner alt på nytt. Det skjer én gang, og skal ikke telle som en treg side.
+    if(vekst.varm){const V=()=>p.evaluate(()=>vent());for(const n of await p.evaluate(()=>fart.sider())){await p.evaluate(n=>fart.gaa(n),n);await V()}await p.clock.runFor(120000);if(!await p.evaluate(()=>fart.save()))throw Error('Lagring feilet');return p.evaluate(f=>window.__F[f],FIL)}
     const les=async()=>{if(!await p.evaluate(()=>fart.save()))throw Error('Lagring feilet');return p.evaluate(f=>new Blob([window.__F[f]]).size,FIL)};
     const steg=async(n,i0)=>{for(let i=i0;i<i0+n;i++){await p.evaluate(i=>{const v=i%240;__send(v<120?{k:'t',n:'valheim',d:'Valheim',t:'',p:'',u:1,i:0}:{k:'t',n:'code',d:'Code',t:'main '+v%5,p:'',u:1,i:0});__send({k:'f',c:10+i*7%60,g:i*13%90,r:40+i%30})},i);await p.clock.fastForward(15000)}};
     // Den første halvtimen lager feltene for dagen. Veksten regnes av timene etter, så den er per time.
     await p.evaluate(()=>fart.gaa('next'));await steg(120,0);const a=await les();await steg(480,120);return(await les()-a)/2/1024};
-  return{rot,...new Function('require','__dirname','process','VEKST',k)(m=>m==='../program/ytelse-data'?require('../program/ytelse-data'):require(m),S,process,VEKST)}}
+  const vekst={};return{rot,vekst,...new Function('require','__dirname','process','VEKST',k)(m=>m==='../program/ytelse-data'?require('../program/ytelse-data'):require(m),S,process,VEKST)}}
 async function maal(b,U,runder){
   const R=U.map(()=>({'data.json':{'KB i timen':[],enhet:{'KB i timen':'kb'}}}));
   for(let r=0;r<runder;r++)for(let j=0;j<U.length;j++){
@@ -34,7 +36,7 @@ async function hoved(eldre,ut){
   const sha=execFileSync('git',['rev-parse','--verify',eldre+'^{commit}'],{cwd:ROT,encoding:'utf8'}).trim(),D=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fartvakt-')),'eldre');
   execFileSync('git',['worktree','add','-q','--detach',D,sha],{cwd:ROT});const b=await chromium.launch();
   try{
-    const U=[last(D),last(ROT)].map(u=>({...u,kilde:u.bygg()}));const data=U[1].lag(3),ett=U[1].lag(1);/* Regelen for prisene i Game Market har gjeldt en stund, som hos dem som bruker MAYA. Ellers lagres prisene hele den første dagen. */for(const F of[data,ett])for(const f in F)if(f.endsWith('/data.json')){const D=JSON.parse(F[f]);D.nykurs??={d:'2026-01-01',f:'maya',m:'2026-01-01',o:'2026-01-01'};F[f]=JSON.stringify(D)}for(const u of U){u.data=data;u.ett=ett}
+    const U=[last(D),last(ROT)].map(u=>({...u,kilde:u.bygg()}));const data=U[1].lag(3),ett=U[1].lag(1);/* Regelen for prisene i Game Market har gjeldt en stund, som hos dem som bruker MAYA. Ellers lagres prisene hele den første dagen. */for(const F of[data,ett])for(const f in F)if(f.endsWith('/data.json')){const D=JSON.parse(F[f]);D.nykurs??={d:'2026-01-01',f:'maya',m:'2026-01-01',o:'2026-01-01'};F[f]=JSON.stringify(D)}U[1].vekst.varm=true;for(const F of[data,ett])for(const f in F)if(f.endsWith('/data.json'))F[f]=await U[1].runde(b,U[1].kilde,F,'vekst');U[1].vekst.varm=false;for(const u of U){u.data=data;u.ett=ett}
     const en=await maal(b,U,RUNDER),A=funn(...en);console.log('Første måling:',A.length,'mulige funn',A.map(x=>x.navn).join(', '));let L=[];
     if(A.length){const to=await maal(b,U,RUNDER),B=funn(...to);L=B.filter(x=>A.some(y=>y.navn===x.navn&&y.k===x.k))}
     const t=x=>x<10?x.toFixed(1):Math.round(x),tab=L.map(x=>`| ${x.navn} | ${x.k} | ${t(x.f)} | ${t(x.n)} | +${Math.round((x.n/x.f-1)*100)} % |`).join('\n');

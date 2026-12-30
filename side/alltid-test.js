@@ -1,5 +1,5 @@
 // Game Market: hver eneste graf, og at den er den samme enten MAYA var åpen eller lukket. Kjøres før hver utgave. Kjør etter build.py: node side/alltid-test.js
-const felles=require('fs').readFileSync(__dirname+'/utbytte-test.js','utf8'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const felles=require('./testhjelp.js').les('utbytte-test.js'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=felles.slice(0,kutt).replace('(async()=>{const b','const b')+String.raw`
 const NU='2027-03-18',nu0=T(NU,'21:47'),dg=n=>pl(NU,-n),sek=(k,t)=>(T(k,t)-T(k,'00:00'))/1e3;
 // Alle ytterpunktene på en gang. Hvert spill er dager siden til minutter, og klokka det begynner.
