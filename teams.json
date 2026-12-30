@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:35:04Z",
+ "updated": "2026-12-30T07:35:13Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "New menu colours and Home menu are with Test",
-   "updated": "2026-12-30T06:36:26Z",
+   "status": "working",
+   "doing": "0.177.0 er satt sammen og hos Test",
+   "updated": "2026-12-30T07:35:12Z",
    "log": [
+    [
+     "waiting",
+     "New menu colours and Home menu are with Test",
+     "2026-12-30T06:36:26Z"
+    ],
     [
      "idle",
      "The menu only unfolds the page you are on, and it is approved",
@@ -112,11 +117,6 @@
      "idle",
      "The fix for the longest session is approved",
      "2026-12-30T02:51:29Z"
-    ],
-    [
-     "waiting",
-     "Old sessions for games that were first counted as programs, with Test. 0.172.0 checked with a year of data",
-     "2026-12-30T02:35:07Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
