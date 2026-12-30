@@ -20,7 +20,7 @@ module.exports=d=>{
       const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;
       const t=iro(()=>fs.readFileSync(path.join(FUNN,n),'utf8'));
       let o;try{o=JSON.parse(t)}catch{}
-      if(Array.isArray(o?.e)&&typeof o.n==='string')M.set(m[1],o);else U.add(m[1])
+      if(Array.isArray(o?.e)&&typeof o.n==='string'){O.enige(o.e,O.finnSpill(o.n)?.les||[]);M.set(m[1],o)}else U.add(m[1])
     }
     skadet=U;cache=M;return M
   };
@@ -53,7 +53,7 @@ module.exports=d=>{
       const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
       skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
-  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
+  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
@@ -128,6 +128,6 @@ module.exports=d=>{
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
     glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);KS?.glem(id);KO?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
-    alt,LES:{...(KO?{...KO.LES,'lestkontroll:':()=>{KAMP=KJ?.kamper()||[];try{return KO.LES['lestkontroll:']()}finally{KAMP=null}}}:{}),'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),...(KS?{'lestsider:':()=>JSON.stringify(KS.funn()),'lestfolk:':()=>{const F={};for(const e of KS.funn())if(e.spill==='Genshin Impact'&&!F[e.k]&&d.ginavn&&Object.hasOwn(d.ginavn,e.k))F[e.k]=d.ginavn[e.k].slice(0,4);return JSON.stringify(F)}}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
+    alt,LES:{...(KO?{...KO.LES,'lestkontroll:':()=>{KAMP=KJ?.kamper()||[];try{return KO.LES['lestkontroll:']()}finally{KAMP=null}}}:{}),'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),...(KS?{'lestbilde:':t=>KS.bilde(t)}:{}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),...(KS?{'lestsider:':()=>JSON.stringify(KS.funn()),'lestfolk:':()=>{const F={};for(const e of KS.funn())if(e.spill==='Genshin Impact'&&!F[e.k]&&d.ginavn&&Object.hasOwn(d.ginavn,e.k))F[e.k]=d.ginavn[e.k].slice(0,4);return JSON.stringify(F)}}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
     SKRIV:{'lestvalg:':t=>{paa=t==='1';d.endret?.();return true},'lestrett:':rett,...(KO?{'lestkontrollrett:':kontrollrett,'lestigjen:':id=>d.prøvIgjen?.(id)??true}:{}),'lestslett:':slettTall,'lesthent:':hent}};
 };

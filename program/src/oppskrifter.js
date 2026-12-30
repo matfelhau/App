@@ -58,7 +58,12 @@ module.exports=({battlepass})=>{
     const ut=[];
     for(const o of les){let F=null,sist=null;const lukk=()=>{if(!F)return;F.sikker=F.n>1&&F.ok&&mulig(o,sist,F);if(F.sikker)sist=F;ut.push(F);F=null};
       for(const r of R.filter(r=>r.felt===o.felt).sort((a,b)=>a.t-b.t)){if(F&&(F.v!==r.v||F.tak!==r.tak||F.hentet!==r.hentet||F.poeng!==r.poeng||r.t-F.til>30))lukk();if(!F)F={...r,til:r.t,n:0,ok:true};F.til=r.t;F.n+=r.n||1;F.ok&&=!!r.ok;if(r.alt!==undefined)F.alt=r.alt;if(r.res!==undefined)F.res=r.res;if(r.igjenMin!==undefined&&(o.felt==='eksp'||o.felt in RUNDER))F.igjenMin=Math.min(F.igjenMin??1e9,r.igjenMin);if(r.ferdig)F.ferdig=Math.max(F.ferdig||0,r.ferdig)}lukk()}
-    return ut.sort((a,b)=>a.t-b.t).map(({t,til,felt,v,tak,n,sikker,res,poeng,avPoeng,igjenMin,hentet,ferdig})=>({t:Math.round(t),til:Math.round(til),felt,v,tak,n,sikker,...(res===undefined?{}:{res}),...(poeng===undefined?{}:{poeng,avPoeng}),...(igjenMin===undefined?{}:{igjenMin}),...(hentet?{hentet}:{}),...(ferdig?{ferdig}:{})}))}
+    return enige(ut,les).map(({t,til,felt,v,tak,n,sikker,res,poeng,avPoeng,igjenMin,hentet,ferdig})=>({t:Math.round(t),til:Math.round(til),felt,v,tak,n,sikker,...(res===undefined?{}:{res}),...(poeng===undefined?{}:{poeng,avPoeng}),...(igjenMin===undefined?{}:{igjenMin}),...(hentet?{hentet}:{}),...(ferdig?{ferdig}:{})}))}
+  // Sto det samme tallet sikkert et annet sted i det samme opptaket, og ingenting kan ha endret det imens, er også den andre lesingen sikker. Det gjelder også det som ble lest før denne regelen kom.
+  function enige(E,les){
+    E.sort((a,b)=>a.t-b.t);for(const o of les){const L=E.filter(e=>e.felt===o.felt);
+      for(const e of L)if(!e.sikker&&!e.rettet&&L.some(s=>s.sikker&&s.v===e.v&&s.tak===e.tak&&s.poeng===e.poeng&&!!s.hentet===!!e.hentet&&(s.t<e.t?mulig(o,s,e):mulig(o,e,s))&&!L.some(m=>m.sikker&&m.v!==e.v&&(m.t-s.t)*(m.t-e.t)<0)))e.sikker=true}
+    return E}
   // Mellom to lesinger øker energien med tiden. Alt den brukes på, og alt som fyller den, går opp i ti. Reserven i Star Rail kan hentes ut i alle mengder, så der må det holde at tallet ikke er for høyt uten grunn.
   function mulig(o,f,F){
     if(!f||o.felt==='eksp'||o.felt==='daglig'||o.felt==='kort'||o.felt in RUNDER)return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return passMulig({...f,kl:f.til*1e3},{...F,kl:F.til*1e3,kl0:F.t*1e3});const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
@@ -108,5 +113,5 @@ module.exports=({battlepass})=>{
       // En ekspedisjon kan også kalles tilbake, og kartet viser bare ett land, så dette er et tegn og ikke et bevis.
       else if(o.felt==='eksp'){if(b.v<a.v)h('eksp',{n:a.v-b.v,bevis:false});else if(a.igjenMin!==undefined&&b.igjenMin!==undefined&&a.kl+a.igjenMin*6e4<b.kl0)h('eksp',{bevis:false})}}
     return ut}
-  return{VERSJON,BAND,HEL,RUNDER,hendelser,SPILL,finnSpill,plass,ro,samle,mulig,kjede};
+  return{VERSJON,BAND,HEL,RUNDER,hendelser,SPILL,finnSpill,plass,ro,samle,enige,mulig,kjede};
 };
