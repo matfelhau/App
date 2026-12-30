@@ -1,23 +1,28 @@
 // Prøver en ny side som krasjer etter bytte uten omstart. Den skal legges bort, og appen skal gå tilbake til forrige gode utgave.
-// Kjør fra program/: ALTMULIG_NOKKEL=<mappe> xvfb-run -a node krasj-test.js (tar rundt 45 sekunder)
-const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),http=require('http'),crypto=require('crypto'),{execSync}=require('child_process');
-const GOD='8.0.0',DARLIG='8.0.5',PORT=8124;let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(x).slice(0,600))},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(fn,ms=15000)=>{for(let t=0;t<ms;t+=200){try{if(await fn())return true}catch{}await wait(200)}return false};
-const H=fs.mkdtempSync('/tmp/krasj-'),D=H+'/AppData/Local/AltMulig/',J=p=>JSON.parse(fs.readFileSync(p,'utf8')),state=()=>J(D+'program/state.json');fs.mkdirSync(D,{recursive:true});
-fs.writeFileSync(D+'data.json',JSON.stringify({v:1,days:{'2026-12-25':{a:{Valheim:90},h:Array(24).fill(0),ai:[]}},sess:[],apps:{Valheim:{c:'Spill'}},imported:true}));
+// Kjør fra program/ etter pakk.js med samme nøkkel: ALTMULIG_NOKKEL=<mappe> node krasj-test.js, på Linux med xvfb-run -a foran. Tar rundt 45 sekunder på Linux og to til fire minutter på Windows.
+// På Windows måles et ekte vindu (liksomspill.exe) med det ekte måleskriptet. Det er lukket mens utgavene byttes, for MAYA venter ellers til spillet er over.
+const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),crypto=require('crypto'),{execSync,execFileSync,spawn}=require('child_process'),win32=process.platform==='win32';
+const V0=JSON.parse(fs.readFileSync('src/bundle.json','utf8')).v,opp=n=>V0.replace(/\d+$/,x=>+x+n),GOD=opp(1),DARLIG=opp(2),SPILL=win32?'liksomspill':'Counter-Strike 2',PORT=8124;let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(x).slice(0,600))},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(fn,ms=15000)=>{for(let t=0;t<ms;t+=200){try{if(await fn())return true}catch{}await wait(200)}return false};
+const H=fs.mkdtempSync(path.join(os.tmpdir(),'krasj-')),D=H+'/AppData/Local/AltMulig/',J=p=>JSON.parse(fs.readFileSync(p,'utf8')),state=()=>J(D+'program/state.json');fs.mkdirSync(D,{recursive:true});
+fs.writeFileSync(D+'data.json',JSON.stringify({v:1,days:{'2026-12-25':{a:{Valheim:90},h:Array(24).fill(0),ai:[]}},sess:[],apps:{Valheim:{c:'Spill'},liksomspill:{c:'Spill',u:1}},imported:true}));
 fs.writeFileSync(H+'/pwsh.sh','#!/bin/sh\nwhile true; do node -e \'console.log(Buffer.from(JSON.stringify({k:"t",n:"cs2",p:"",d:"",t:"",i:0})).toString("base64"))\'; sleep 1; done\n',{mode:0o755});
 const sign=(v,mut=x=>x)=>{const d=J('src/bundle.json');d.v=v;mut(d);const data=JSON.stringify(d);return JSON.stringify({sig:crypto.sign(null,Buffer.from(data),fs.readFileSync(process.env.ALTMULIG_NOKKEL+'/privat.pem')).toString('base64'),data})};
 let serve='';http.createServer((q,r)=>{r.statusCode=serve?200:404;r.end(serve)}).listen(PORT);
 // Bare hovedprosesser som er startet etter prøven. Miljøet kan ikke leses, for Chromium skriver over det.
-const alle=()=>execSync('ps -eo pid,args').toString().split('\n').filter(l=>l.includes('electron/dist/electron')&&!l.includes('--type')&&!l.includes('ps -eo')).map(l=>l.trim().split(' ')[0]),fremmede=alle(),pids=()=>alle().filter(p=>!fremmede.includes(p));
+const alle=()=>win32?execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',"Get-CimInstance Win32_Process -Filter \"Name='electron.exe'\" | Where-Object { $_.CommandLine -notmatch '--type' -and $_.CommandLine -match 'main\\.js' } | ForEach-Object { $_.ProcessId }"]).toString().split(/\s+/).filter(Boolean):execSync('ps -eo pid,args').toString().split('\n').filter(l=>l.includes('electron/dist/electron')&&!l.includes('--type')&&!l.includes('ps -eo')).map(l=>l.trim().split(' ')[0]),fremmede=alle(),pids=()=>alle().filter(p=>!fremmede.includes(p));
+let spill=null;const apne=()=>{if(win32)spill=spawn(path.resolve('liksomspill.exe'),[],{stdio:'ignore'})},lukk=async()=>{if(!spill)return;const u=new Promise(r=>spill.once('exit',r));spill.kill();await u;spill=null};
+// De nyeste minuttene ligger i den lille filen til alt er lagret i data.json.
+const f=D+'app/data.json',sum=()=>{let S;try{S=J(D+'app/data-kopi-naa.json')[1].sess}catch{}try{return(S||J(f).sess).filter(x=>x.n===SPILL).reduce((s,x)=>s+x.m,0)}catch{return 0}};
 (async()=>{
- const a=await _electron.launch({executablePath:'node_modules/electron/dist/electron',args:['--no-sandbox','src/main.js'],env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_PS:H+'/pwsh.sh',ALTMULIG_URL:`http://127.0.0.1:${PORT}/x`}}),p=await a.firstWindow();
- ok('måler',await until(async()=>(await p.textContent('#stat'))==='Counter-Strike 2'));
+ apne();const a=await _electron.launch({executablePath:path.resolve('node_modules/electron/dist/electron'+(win32?'.exe':'')),args:['--no-sandbox','src/main.js'],env:{...process.env,ALTMULIG_HOME:H,...(win32?{}:{ALTMULIG_PS:H+'/pwsh.sh'}),ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9',ALTMULIG_URL:`http://127.0.0.1:${PORT}/x`}}),p=await a.firstWindow();
+ ok('måler',await until(async()=>(await p.textContent('#stat')).toLowerCase().includes(SPILL.toLowerCase()),win32?9e4:15e3),await p.textContent('#stat'));await until(()=>sum()>.2,12e4);await lukk();await wait(win32?4e3:0);
  const bytt=async s=>{serve=s;await wait(1500);await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:',''))).catch(()=>{}); // spillet er over, ellers venter oppdateringen
   await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check())).catch(()=>{});await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];w.isFocused=()=>false;w.show();w.emit('blur')})};
- await bytt(sign(GOD));ok('god side byttes inn',await until(()=>state().ok===GOD));await wait(3000);
- const gammel=String(a.process().pid);await bytt(sign(DARLIG,d=>d.files['index.html']='<!DOCTYPE html><h1>x</h1><script>throw Error("ødelagt")</script>'));
- ok('ødelagt side legges bort',await until(()=>state().bad.includes(DARLIG),45000));ok('starter på nytt',await until(()=>{const q=pids();return q.length&&!q.includes(gammel)}),pids());await wait(4000);
- const f=D+'app/data.json',sum=()=>Object.values(J(f).days).reduce((s,x)=>s+(x.a['Counter-Strike 2']||0),0),før=sum();
+ await bytt(sign(GOD));ok('god side byttes inn',await until(()=>state().ok===GOD,win32?6e4:15e3),JSON.stringify(state()));await wait(3000);
+ const gammel=await a.evaluate(()=>String(process.pid)).catch(()=>'');ok('kjenner prosessen som kjører',pids().includes(gammel),[gammel,pids()].join(' | '));await bytt(sign(DARLIG,d=>d.files['index.html']='<!DOCTYPE html><h1>x</h1><script>throw Error("ødelagt")</script>'));
+ ok('ødelagt side legges bort',await until(()=>state().bad.includes(DARLIG),45000));ok('starter på nytt',await until(()=>{const q=pids();return q.length&&!q.includes(gammel)},win32?6e4:15e3),pids());await wait(4000);
+ const før=sum();
  ok('tilbake på forrige gode utgave',state().ok===GOD&&state().data===GOD,JSON.stringify(state()));ok('gamle data er med',J(f).days['2026-12-25'].a.Valheim===90);
- for(const q of pids())process.kill(+q);await until(()=>!pids().length);ok('måler videre etterpå',sum()>før,`${før} ${sum()}`);
- fs.rmSync(H,{recursive:true,force:true});console.log(feil,'feil');process.exit(feil?1:0)})().catch(e=>{console.error(e);process.exit(1)});
+ ok('minuttene fra før krasjet er der',før>.2,før);apne();ok('måler videre etterpå',await until(()=>sum()>før+.2,win32?18e4:9e4),`${før} ${sum()}`);await lukk();
+ for(const q of pids())try{win32?execFileSync('taskkill',['/F','/T','/PID',q],{stdio:'ignore'}):process.kill(+q)}catch{}ok('MAYA er lukket',await until(()=>!pids().length),pids());ok('dataene er hele til slutt',J(f).days['2026-12-25'].a.Valheim===90);
+ try{fs.rmSync(H,{recursive:true,force:true,maxRetries:5})}catch{}console.log(feil,'feil');process.exit(feil?1:0)})().catch(e=>{console.error(e);process.exit(1)});

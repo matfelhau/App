@@ -30,7 +30,7 @@ function undSett(p,paa){paa?undApne.add(p):undApne.delete(p)}
 function undKom(her){
   const k=undPaa(her);if(k!==null)undHusk.set(her,k);
   if(!undMeny())return;
-  const del=tkDel()||undDel,ny=her!==undSist||del!==undDel;if(del!==undDel)undApne.clear();undDel=del;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)
+  const del=tkDel()||undDel,ny=her!==undSist||del!==undDel;const samme=del===undDel&&undSist;if(del!==undDel)undApne.clear();undDel=del;undSist=her;if(ny&&has(UNDER,her)){if(samme&&!undApne.has(her))undGli();undSett(her,true)}
 }
 // Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
 function undGli(){const n=$('nav');n.dataset.gli='';clearTimeout(undVent);undVent=setTimeout(()=>{delete n.dataset.gli;undSyn()},300)}

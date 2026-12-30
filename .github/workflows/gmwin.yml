@@ -12,7 +12,7 @@ jobs:
   side:
     runs-on: windows-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { test: [dagen1-test, allstat-test, utfalle-test, krigside-test, statrydd-test, smalt-test]  } }
+    strategy: { fail-fast: false, matrix: { test: [utfalle-test, statspill-test, statpc-test, statai-test, kontroll-test]  } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5

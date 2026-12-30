@@ -15,7 +15,7 @@ addEventListener('popstate',()=>{glTid=glNaa();glPil=null});
 const glRetning=b=>{const m=/\b(before|previous|earlier)\b|\b(after|next|later)\b/i.exec(b.getAttribute('aria-label')||b.title||'');return m&&!b.textContent.trim()?{d:m[1]?-1:1,s:b.closest('section')?0:1,gj:b.dataset.do}:null};
 /* ---------- Det som leses før tegningen ---------- */
 // Den valgte i en gruppe: plata i menyen og valgknappene, og streken under fanene.
-const GLGR='#nav,#skinne,.ss,.fnr',GLPAA='[aria-pressed=true],[aria-current=page],[aria-current=true],[aria-selected=true]';
+const GLGR='#nav,.ss,.fnr',GLPAA='[aria-pressed=true],[aria-current=page],[aria-current=true],[aria-selected=true]';
 const glGrId=g=>g.id||g.className.replace(/ ?(trang\d?)/g,'')+'|'+glAlle('button,a',g).slice(0,8).map(b=>(b.dataset.do||'')+(b.dataset.nk||b.dataset.id||b.textContent)).join();
 function glGrupper(){
   const M=new Map;for(const g of glAlle(GLGR)){const p=g.querySelector(':scope>.glplate'),a=g.querySelector(GLPAA);if(!a)continue;const o=g.getBoundingClientRect(),r=(p||a).getBoundingClientRect();if(r.width)M.set(glGrId(g),{x:r.left-o.left+g.scrollLeft,y:r.top-o.top+g.scrollTop,w:r.width,h:r.height,b:a.dataset.nk||a.dataset.id||a.textContent,gaar:!!p})}
@@ -62,14 +62,14 @@ function glPlater(G){
     if('gli'in g.dataset)continue; // Undersidene folder seg ut, så plassen er ikke klar ennå.
     const f=G.get(glGrId(g)),a=g.querySelector(GLPAA);if(!f||!a||!f.gaar&&f.b===(a.dataset.nk||a.dataset.id||a.textContent))continue;
     // I sidemenyen flyttes plata bare med translate. Da går den i egen tråd hos nettleseren, og hakker ikke selv om siden er tung å tegne. Tegnes siden på nytt imens, får den gå ferdig.
-    const meny=g.matches('#nav,#skinne'),p0=g.querySelector(':scope>.glplate');if(meny&&p0&&p0.glTil===(a.dataset.nk||'')&&a.matches('.glvalgt'))continue;
+    const meny=g.matches('#nav')&&menyForm()!=='topp',p0=g.querySelector(':scope>.glplate');if(meny&&p0&&p0.glTil===(a.dataset.nk||'')&&a.matches('.glvalgt'))continue;
     p0?.remove();for(const e of glAlle('.glvalgt',g))e.classList.remove('glvalgt');P.push([g,f,a,meny]);
   }
   for(const[g,f,a,meny]of P){
     const o=g.getBoundingClientRect(),r=a.getBoundingClientRect(),x=r.left-o.left+g.scrollLeft,y=r.top-o.top+g.scrollTop;if(!r.width||Math.abs(x-f.x)<1&&Math.abs(y-f.y)<1&&Math.abs(r.width-f.w)<1)continue;
     const c=getComputedStyle(a),p=document.createElement('i'),strek=g.matches('.fnr');p.className='glplate';p.setAttribute('aria-hidden','true');
     p.style.cssText=`left:${x-g.clientLeft}px;top:${y-g.clientTop}px;width:${r.width}px;height:${r.height}px;border-radius:${c.borderRadius};`+(strek?`border-bottom:2px solid ${c.borderBottomColor}`:`background:${c.backgroundColor};box-shadow:${c.boxShadow}`);
-    p.glTil=a.dataset.nk||'';L.push([g,a,p,meny?[{translate:`0 ${f.y-y}px`},{translate:'0 0'}]:[{translate:`${f.x-x}px ${f.y-y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:r.width+'px',height:r.height+'px'}],meny?140:GLID]);
+    p.glTil=a.dataset.nk||'';L.push([g,a,p,meny?[{translate:`${f.x-x}px ${f.y-y}px`},{translate:'0 0'}]:[{translate:`${f.x-x}px ${f.y-y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:r.width+'px',height:r.height+'px'}],meny?140:GLID]);
   }
   for(const[g,a,p,K,duration]of L){g.append(p);a.classList.add('glvalgt');glSpill(p,K,{duration}).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{})}
 }
