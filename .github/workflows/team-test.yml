@@ -24,6 +24,24 @@ jobs:
           ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
           npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright-core
           PLAYWRIGHT=playwright-core node banner-test.js
+  # Alle sideprøvene på utgaven, fordelt på ti maskiner. Går av seg selv på hver utgave, eller alene med bare:sider og «sha <sha>».
+  sider:
+    if: "contains(github.event.head_commit.message, 'bare:sider') || !contains(github.event.head_commit.message, 'bare:')"
+    strategy: { fail-fast: false, matrix: { del: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - env: { MELDING: "${{ github.event.head_commit.message }}" }
+        run: |
+          set -e; L=$(printf '%s' "$MELDING" | head -1); case "$L" in *bare:sider*) S=$(printf '%s' "$L" | sed -E 's/.*sha ([0-9a-f]+).*/\1/'); git fetch -q origin "$S"; git checkout -q "$S";; esac; git log --oneline -1 | cat
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1; "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          python3 side/build.py
+      - env: { DEL: "${{ matrix.del }}" }
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node side/alle.js --del "$DEL/10"
   # Prøver fra en annen gren på Windows. Meldingen har bare:prover, «sha <sha>» og «filer <side/x-test.js program/y-test.js>».
   prover:
     if: contains(github.event.head_commit.message, 'bare:prover')
@@ -113,7 +131,7 @@ jobs:
           npm ci --no-audit --no-fund && node node_modules/electron/install.js && npm i --no-save playwright-core
           PLAYWRIGHT=playwright-core node utkast-app-test.js
   windows:
-    if: "!contains(github.event.head_commit.message, 'bare:telle') && !contains(github.event.head_commit.message, 'bare:banner') && !contains(github.event.head_commit.message, 'bare:prover') && !contains(github.event.head_commit.message, 'bare:styr')"
+    if: "!contains(github.event.head_commit.message, 'bare:telle') && !contains(github.event.head_commit.message, 'bare:banner') && !contains(github.event.head_commit.message, 'bare:prover') && !contains(github.event.head_commit.message, 'bare:styr') && !contains(github.event.head_commit.message, 'bare:sider')"
     strategy: { fail-fast: false, matrix: { del: "${{ fromJSON(contains(github.event.head_commit.message, 'bare:varsel') && '[\"varsel\"]' || contains(github.event.head_commit.message, 'bare:ideas') && '[\"ideas\"]' || contains(github.event.head_commit.message, 'bare:tre') && '[\"ui\",\"skala\",\"navn\"]' || contains(github.event.head_commit.message, 'bare:ui') && '[\"ui\"]' || contains(github.event.head_commit.message, 'bare:skala') && '[\"skala\"]' || contains(github.event.head_commit.message, 'bare:forste') && '[\"forste\"]' || contains(github.event.head_commit.message, 'bare:navn') && '[\"navn\"]' || contains(github.event.head_commit.message, 'bare:snarvei') && '[\"snarvei\"]' || contains(github.event.head_commit.message, 'bare:minecraft') && '[\"minecraft\"]' || contains(github.event.head_commit.message, 'bare:hopp') && '[\"hopp\"]' || '[\"ui\",\"hopp\",\"skala\",\"forste\",\"navn\",\"snarvei\",\"minecraft\",\"varsel\",\"ideas\"]') }}" } }
     runs-on: windows-latest
     timeout-minutes: 25
