@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T10:51:40Z",
+ "updated": "2026-12-30T10:52:12Z",
  "teams": [
   {
    "id": "development",
@@ -364,10 +364,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "Checked January again in 0.179.0, no new problems",
-   "updated": "2026-12-30T09:51:24Z",
+   "status": "working",
+   "doing": "Reviewing how MAYA counts time",
+   "updated": "2026-12-30T10:52:08Z",
    "log": [
+    [
+     "idle",
+     "Checked January again in 0.179.0, no new problems",
+     "2026-12-30T09:51:24Z"
+    ],
     [
      "idle",
      "Checked every page as if it were January",
@@ -412,11 +417,6 @@
      "idle",
      "Cards and Frames count sessions past New Year correctly",
      "2026-12-30T01:52:18Z"
-    ],
-    [
-     "idle",
-     "Made a version of the new Game Market that needs no restart",
-     "2026-12-30T00:51:28Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Every game on Events has a real color, comes in 0.180.0",
-   "updated": "2026-12-30T10:51:31Z",
+   "status": "working",
+   "doing": "Reviewing how MAYA updates itself",
+   "updated": "2026-12-30T10:52:08Z",
    "log": [
+    [
+     "idle",
+     "Every game on Events has a real color, comes in 0.180.0",
+     "2026-12-30T10:51:31Z"
+    ],
     [
      "waiting",
      "Every game on Events has a real color, ready for testing",
@@ -472,11 +477,6 @@
      "waiting",
      "The new notifications work on Windows and are part of the next version",
      "2026-12-30T05:47:31Z"
-    ],
-    [
-     "waiting",
-     "Timely messages are approved, the new League banner is with Testing",
-     "2026-12-30T04:51:25Z"
     ]
    ]
   },
@@ -604,9 +604,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Reviewing how MAYA saves and restores data",
-   "updated": "2026-12-30T10:51:31Z",
+   "doing": "Reviewing saving and backups",
+   "updated": "2026-12-30T10:52:08Z",
    "log": [
+    [
+     "working",
+     "Reviewing how MAYA saves and restores data",
+     "2026-12-30T10:51:31Z"
+    ],
     [
      "idle",
      "Review of recording is done",
@@ -651,21 +656,21 @@
      "idle",
      "Nine small fixes on Home, Performance and Up next are ready",
      "2026-12-29T22:17:40Z"
-    ],
-    [
-     "idle",
-     "Fixes for Events, Wishlist, Performance and Shortcuts are ready for the next version",
-     "2026-12-29T22:07:32Z"
     ]
    ]
   },
   {
    "id": "voice",
    "name": "Voice",
-   "status": "idle",
-   "doing": "Music waits a week before it compares a new month, comes in 0.179.0",
-   "updated": "2026-12-30T09:51:24Z",
+   "status": "working",
+   "doing": "Reviewing the music part of the app",
+   "updated": "2026-12-30T10:52:08Z",
    "log": [
+    [
+     "idle",
+     "Music waits a week before it compares a new month, comes in 0.179.0",
+     "2026-12-30T09:51:24Z"
+    ],
     [
      "idle",
      "Maya asks which game you meant, comes in 0.177.0",
@@ -710,21 +715,21 @@
      "idle",
      "Songs can start from MAYA while a game is open, passed on Windows",
      "2026-12-29T23:51:36Z"
-    ],
-    [
-     "working",
-     "Making songs start from MAYA while a game is open",
-     "2026-12-29T22:51:35Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Checked the new AI page",
-   "updated": "2026-12-30T08:02:46Z",
+   "status": "working",
+   "doing": "Looking for what piles up when MAYA runs for days",
+   "updated": "2026-12-30T10:52:08Z",
    "log": [
+    [
+     "idle",
+     "Checked the new AI page",
+     "2026-12-30T08:02:46Z"
+    ],
     [
      "idle",
      "Checked the new menu and the Events panel",
@@ -769,11 +774,6 @@
      "idle",
      "Weeks in League and Sessions with the keyboard are approved",
      "2026-12-30T02:51:29Z"
-    ],
-    [
-     "waiting",
-     "Weeks in League and Sessions with the keyboard, ready for testing",
-     "2026-12-30T02:12:30Z"
     ]
    ]
   }
