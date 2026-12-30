@@ -66,7 +66,7 @@ function tlkTolk(no,en){
   if(!S.length&&!A.length){const N=[...tlkFinn(tlkSteder(),T),...tlkFinn(tlkMusikk(),T)].filter(x=>x[0]>=.82).sort((a,b)=>b[0]-a[0]).slice(0,2);if(N.length)return{velg:N.map(x=>x[1]),svak:true}}return null;
 }
 /* ---------- Det kommandoene gjør ---------- */
-const tlkTil=(t,o={})=>{clearTimeout(tlkT);TLK={...o,t};tlkTegn()},tlkFerdig=(b,o={})=>{tlkTil('ferdig',{b,...o});tlkLukkOm(o.ang?9e3:5e3)},tlkFeil=(b,u='')=>{tlkTil('feil',{b,u});tlkLukkOm(9e3)};
+const tlkTil=(t,o={})=>{const h=tlkHjelp;/* Det som eventuelt lytter, slippes alltid først. */tlkAv();tlkHjelp=h;TLK={...o,t};tlkTegn()},tlkFerdig=(b,o={})=>{tlkTil('ferdig',{b,...o});tlkLukkOm(o.ang?9e3:5e3)},tlkFeil=(b,u='')=>{tlkTil('feil',{b,u});tlkLukkOm(9e3)};
 function tlkLukkOm(ms){clearTimeout(tlkT);const T=TLK;tlkT=setTimeout(()=>{if(TLK!==T)return;$('tlk')?.matches(':hover,:focus-within')||tlkHjelp?tlkLukkOm(3e3):tlkLukk()},ms)}
 function tlkSide(n,f){const før=location.hash||'#oversikt';f();tlkFerdig('Opened '+n,location.hash===før?{}:{ang:()=>location.hash=før,angT:'Go back'})}
 function tlkProgram(l){launch(l);tlkFerdig('Opening '+l.n)}
@@ -89,7 +89,7 @@ const TLKGJOR={
   videre:()=>{if(tlkSpiller())return tlkFerdig('Already playing',{u:MUS.t});if(MUS){MUSDO.muspause();return tlkFerdig('Playing '+MUS.t,{u:MUS.a,ang:()=>{if(tlkSpiller())MUSDO.muspause()}})}const x=musSiste();x?tlkSpill([[x.t,x.a,x.al,0]],'',x.t):tlkFeil('Nothing to play yet')},
   neste:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musneste();tlkFerdig('Next song',{ang:MUSDO.musforrige})},forrige:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musforrige();tlkFerdig('Previous song',{ang:MUSDO.musneste})},
   daily:()=>{if(drnGaar())return tlkSide('Gacha',()=>location.hash='gacha');if(!drnSpill().some(n=>!drnGjort(n)))return tlkFeil('No dailies are left');drnStart();if(!drnGaar())return tlkLukk();location.hash='gacha';const n=drnNaa(),l=launcherFor(medNavn(n.L[n.i][0]));tlkFerdig('Daily run started',{u:l?`${stor1(l)} opens. Press Start there`:'',ang:()=>DRNDO.drnstopp(),angT:'Stop'})},
-  behold:async her=>{const x=await tlkKlipp(her);if(!x)return;const b=x===oqX&&her?'Kept this clip':'Kept the last clip';if(x.hold)return tlkFerdig('Already kept',{u:tlkKlippT(x)});await oqHold([x],true);x.hold?tlkFerdig(b,{u:tlkKlippT(x),ang:()=>oqHold([x],false)}):tlkLukk()},
+  behold:async her=>{const x=await tlkKlipp(her);if(!x)return;const b=x===oqX&&her?'Kept this clip':'Kept the last clip';if(x.hold)return tlkFerdig('Already kept',{u:tlkKlippT(x)});const T=TLK;await oqHold([x],true);if(TLK!==T)return;x.hold?tlkFerdig(b,{u:tlkKlippT(x),ang:()=>oqHold([x],false)}):tlkLukk()},
   vis:async()=>{const x=await tlkKlipp();if(x)tlkSide('the last clip',()=>oqVis(x.id))},
   slett:async her=>{const x=await tlkKlipp(her);if(!x)return;tlkTil('spor',{x,b:`Delete ${x.navn?`“${x.navn}”`:x===oqX&&her?'this clip':'the last clip'}?`,u:`${tlkKlippT(x,true)}. It goes to the Recycle Bin`})}};
 const tlkKlippT=(x,uten)=>[!uten&&x.navn,vis(x.n),oqTid(x).replace(/^[TY]/,c=>c.toLowerCase())].filter(Boolean).join(', ');
