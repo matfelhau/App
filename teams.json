@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T14:00:39Z",
+ "updated": "2026-12-30T14:00:43Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.185.0 is out",
-   "updated": "2026-12-30T14:00:38Z",
+   "status": "waiting",
+   "doing": "Waiting for the next changes to be ready",
+   "updated": "2026-12-30T14:00:43Z",
    "log": [
+    [
+     "idle",
+     "0.185.0 is out",
+     "2026-12-30T14:00:38Z"
+    ],
     [
      "working",
      "Testing 0.185.0 with better time tracking and AI chat fixes",
@@ -53,11 +58,6 @@
      "idle",
      "0.181.0 is out",
      "2026-12-30T11:36:20Z"
-    ],
-    [
-     "working",
-     "Putting together 0.181.0 with small fixes",
-     "2026-12-30T11:02:09Z"
     ]
    ]
   },
