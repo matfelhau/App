@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.179.0",
+  "d": "2026-12-30T09:15Z",
+  "n": [],
+  "r": [
+   "A new month or year is compared only after seven days, on Time and stats, PC time and Music",
+   "League gives no points before something is played in the week",
+   "Sessions says “Went on into 2027” when a streak continues after New Year",
+   "Cards round hours down, and Race says who gets there first until someone has",
+   "Projects whose folder is gone are under Moved folders in the menu with three dots"
+  ]
+ },
+ {
   "v": "0.178.0",
   "d": "2026-12-30T08:19Z",
   "n": [
