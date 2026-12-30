@@ -33,14 +33,14 @@ function slippFlytt(x,d,k='s'){
   const over=slippFortid(d);if(over&&k==='w'&&until(d)<-SLNYLIG)return;if(x.e){x.sd=d;x.sk=k;return}
   if(d===x.d||erUte(x)&&!(d&&until(spenn(d)[0])>0)){delete x.v;delete x.vt;return}
   if(slippLikt(x.d,d)){delete x.v;delete x.vt;x.d=d;return}
-  if(x.v!==d){x.v=d;x.vt=Date.now();return}if(Date.now()-x.vt<36e5)return;
+  if(x.v!==d){x.v=d;x.vt=Date.now();return}if(alderNaa(x.vt)<36e5)return;
   const f=x.d;delete x.v;delete x.vt;x.d=d;varselBorte(i=>i==='slipp'+x.id+f);if(over){x.f='';x.fd='';return}x.f=f;x.fd=key(Date.now());
   if(d)varsle('slipp',{id:'slipp'+x.id+d,n:x.n,T:`${x.n} moved to ${slippTekst(d,true)}`,s:`The date was ${slippTekst(f,true)}`,k:['Show','upnext']});
 }
 const SLNYLIG=60; // så mange dager siden kan et spill du følger, ha kommet ut uten at MAYA har sett det
 let slippProvd=0;
 async function hentSlipp(){
-  hentSteamliste();const st=store,L=(store.slipp||[]).filter(x=>(x.q||x.s)&&!(x.w&&slPaa(x.w))&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||Date.now()-(store.slippT||0)<DOGN||Date.now()-slippProvd<36e5)return;slippProvd=Date.now();
+  hentSteamliste();const st=store,L=(store.slipp||[]).filter(x=>(x.q||x.s)&&!(x.w&&slPaa(x.w))&&!(erUte(x)&&until(x.d)<=-14));if(!own||!loaded||playing()||!L.length||alderNaa(store.slippT||0)<DOGN||alderNaa(slippProvd)<36e5)return;slippProvd=Date.now();
   // Er spillet på Steam, er det Steam som vet datoen, og nummeret er alltid riktig spill. Wikidata spørres om resten, og om dem Steam ikke har dagen til.
   const les=async S=>{const R=[];for(let i=0;i<S.length;i+=50){R.push(...JSON.parse(await desk.fs.readFile('slipp:'+JSON.stringify(S.slice(i,i+50)),'utf8')));if(st!==store||!loaded)return null}return R.filter(r=>r&&DATO.test(r.d))},finn=f=>(store.slipp||[]).find(f);
   try{
@@ -91,7 +91,7 @@ const gratisNei=x=>(store.gratisnei||[]).includes(String(x.id)),gratisGjelder=x=
 const gratisRens=L=>(Array.isArray(L)?L:[]).filter(x=>x&&typeof x.n==='string'&&x.n&&/^(epic:\w{8,64}|steam:\d{1,10})$/.test(x.id)&&/^https:\/\/store\.(epicgames|steampowered)\.com\//.test(x.u)).map(x=>({id:x.id,n:x.n,u:x.u,b:x.b==='Steam'?'Steam':'Epic',t:x.d>0?x.d:0,d:x.d>0?key(x.d):''})).filter(gratisGjelder);
 // Svarer ikke en butikk, blir det den hadde sist, stående, og MAYA prøver igjen etter ti minutter.
 async function hentGratis(){
-  if(!own||playing()||Date.now()<gratisT)return;gratisT=Date.now()+6e5;const st=store,F=(GRATIS||[]).filter(gratisGjelder);let L,feil;try{const r=JSON.parse(await desk.fs.readFile('gratis:','utf8'));feil=Array.isArray(r.feil)?r.feil:[];L=gratisRens(r.l)}catch{if(GRATIS)GRATIS=F;return}
+  if(!own||playing()||iVente(gratisT,216e5))return;gratisT=Date.now()+6e5;const st=store,F=(GRATIS||[]).filter(gratisGjelder);let L,feil;try{const r=JSON.parse(await desk.fs.readFile('gratis:','utf8'));feil=Array.isArray(r.feil)?r.feil:[];L=gratisRens(r.l)}catch{if(GRATIS)GRATIS=F;return}
   if(st!==store||!loaded){gratisT=0;return}L.push(...F.filter(x=>feil.includes(x.b)));const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;if(!feil.length)gratisT=Date.now()+216e5;gratisVarsel();if(ny)soft();
 }
 // De du verken har, har hentet eller har sagt nei til.

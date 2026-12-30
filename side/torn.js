@@ -21,7 +21,7 @@ function renskTorn(s){
 function tnNaar(b,x,t){const[c,,inn,hver,tikk]=b;if(c>=x)return t;if(!(inn>0&&hver>0))return Infinity;return t+((tikk||hver)+(Math.ceil((x-c)/inn)-1)*hver)*1e3}
 function tnEst(d,nå=Date.now()){
   const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:tnGrens(k,m),full:tnNaar(b,m,d.t)}}
-  const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':r.til,C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
+  const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':String(r.til).replace(/[<>&"]/g,''),C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
   const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
 }
 /* ---------- Beskjedene ---------- */
@@ -121,7 +121,7 @@ function tnTid(E,nå){
 // tnG[dager]={t, d: [[dagen, {networth, strength …}]], feil}. Hentes bare når siden er åpen, og ligger i minnet. Programmet husker punktene i sin egen fil, så hvert punkt hentes én gang.
 let tnG={},tnGH=false;const tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
 async function tnGraf(){
-  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Date.now()-g.t<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
+  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Math.abs(Date.now()-g.t)<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
   try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:g?.d||[],feil:f,nr:tnNr(e)};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
 }
 function tnGrafPanel(tittel,S,naa,penger){

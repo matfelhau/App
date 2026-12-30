@@ -5,19 +5,28 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
   // Bare våre uferdige kopier fra forrige oppstart.
   const kopiRest=n=>/^data-kopi(?:-(?:vern|foer|naa|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n);
-  try{for(const n of fs.readdirSync(DATA))if(kopiRest(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
+  try{for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-for-.*\.tmp$/.test(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
+  // En oppdatering som ble avbrutt mens den ble skrevet.
+  try{fs.rmSync(path.join(PROG,'ny.json.tmp'),{force:true})}catch(e){console.warn(e)}
   let bundle=first;
   // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.
   app.commandLine.appendSwitch('lang','en-GB');
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
-  const backup=()=>{if(state.data===bundle.v)return;try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
-    fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
+  // Kopien får navnet sitt først når den er hel. Går det ikke, for eksempel når disken er full, prøves det igjen neste gang MAYA starter.
+  const backup=()=>{if(state.data===bundle.v)return;const til=path.join(DATA,`data-for-${bundle.v}.json`),tmp=til+'.tmp';try{const f=path.join(DATA,'data.json');if(fs.existsSync(f)){fs.copyFileSync(f,tmp);fs.renameSync(tmp,til)}}catch(e){console.error(e);try{fs.rmSync(tmp,{force:true})}catch{}return}
+    try{fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
   let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
+  // Kommer siden aldri i gang, gjøres noe annet. Sekundene telles ett og ett, så tiden PC-en har vært i dvale ikke er med.
+  const vakt=(sek,f)=>{clearInterval(watch);let n=0;watch=setInterval(()=>{if(++n<sek)return;clearInterval(watch);f()},1e3)},VAKT=dev&&+process.env.ALTMULIG_VAKT;
+  // Er state.json låst akkurat nå, skal ikke det stoppe det som egentlig skulle skje.
+  const lagreState=()=>{try{saveState()}catch(e){console.error(e)}};
   // Ikonet følger utgaven, ikke installasjonen, og ligger som en fil i datamappen, for det er den snarveiene viser. Et nytt ikon får et nytt filnavn, så Windows ikke viser det gamle fra minnet.
   const IKONFIL=(()=>{const b=bundle.files['maya.ico'];if(!b||!win32)return'';const f=path.join(DIR,`maya-${createHash('sha256').update(b).digest('hex').slice(0,8)}.ico`),d=Buffer.from(b,'base64');try{if(!fs.existsSync(f)||fs.statSync(f).size!==d.length)fs.writeFileSync(f,d);return f}catch(e){console.error(e);return''}})(),
     icon=(()=>{const n=bundle.files['icon.png'],i=IKONFIL?nativeImage.createFromPath(IKONFIL):null;return i&&!i.isEmpty()?i:n?nativeImage.createFromBuffer(Buffer.from(n,'base64')):nativeImage.createFromPath(path.join(base,'icon.png'))})(),trayIkon=()=>IKONFIL||icon.resize({width:32,height:32});
   protocol.registerSchemesAsPrivileged([{scheme:'app',privileges:{standard:true,secure:true,stream:true}}]);
-  const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
+  // Filtypene siden lagrer. En ny type må legges til her.
+  const EGNE=/^[^\\/:*?"<>|\x00-\x1f]{1,200}\.(?:json|txt|tmp|skadet)$/i;
+  const safe=(p,write)=>{const f=path.resolve(HOME,String(p).replace(/^~[\\/]/,''));if(write&&!EGNE.test(path.basename(f)))throw Error('EPERM: not one of MAYA’s own files');const old=[path.join(DIR,'data.json'),path.join(HOME,'AppData','Local','Spilldagbok','okter.json')];
     if(f.startsWith(DATA+path.sep)||!write&&old.includes(f))return f;throw Error('EPERM: outside the app folder')};
   const send=(...a)=>{if(win&&!win.isDestroyed())win.webContents.send(...a)};
   const show=()=>{if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus()};
@@ -82,29 +91,50 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
   const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js','mappeflytt.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
-  let busy=false;const apply=async vis=>{
+  // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
+  // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
+  const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
+  let busy=false;const apply=async(vis,selv)=>{
     if(!next)return byttMotor(vis);
-    if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
-    killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
-    watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
+    if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;
+    // Et spill kan ha blitt åpnet mens det ble lagret.
+    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode())return restart(vis);
+    killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();
+    // En opptatt PC kan bruke lang tid én gang. Derfor prøves utgaven en gang til etter en omstart før main.js legger den bort.
+    vakt(VAKT||30,()=>{state.trying=bundle.v;state.tries=1;lagreState();restart(win.isVisible())});
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next){if(motor?.klar()&&!win.isVisible())await byttMotor(false);return}
-    if(quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false)return;
-    // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
-    // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
-    if((spillBak||!spillMålt&&process.uptime()<180)&&annenKode())return;if(!win.isVisible())return apply(false);
-    if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
+    if(ikkeNå())return;if(!win.isVisible())return apply(false,true);
+    if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true,true)};
   app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();aichat?.slutt?.();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
-  // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
-  let svikt=0,sviktet;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
-  async function check(){
+  // Av seg selv spørres det ikke mens et spill er åpent. Er det over et døgn siden sist, spørres det likevel når spillet ligger bak et annet vindu, for den som alltid har et spill åpent, skal også få nye utgaver. Den hentes bare, og tas i bruk neste gang MAYA starter. Det spørres også sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
+  let svikt=0,sviktet;const lest=[],lengeSiden=()=>Math.abs(Date.now()-state.spurt)>1440*MIN,sjekk=()=>{if((!spillApent||!spiller&&lengeSiden())&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
+  if(!Number.isFinite(state.spurt)){state.spurt=Date.now();lagreState()}
+  // Bare én sjekk om gangen. Spør du mens en går, får du svaret fra den.
+  let sjekker=null;const check=()=>sjekker||=sjekkNy().finally(()=>{sjekker=null});
+  // Filen skrives ferdig ved siden av før noe byttes. Utgaven som kjører, flyttes så til forrige.json uten å ta mer plass.
+  const lagreNy=async t=>{
+    const ny=path.join(PROG,'ny.json');
+    try{
+      await skriv(ny+'.tmp',t);
+      let v;try{v=lib.open(fs.readFileSync(ny,'utf8'))?.v}catch{}
+      if(state.ok===bundle.v&&v===bundle.v)fs.renameSync(ny,path.join(PROG,'forrige.json'));
+      fs.renameSync(ny+'.tmp',ny)
+    }catch(e){try{fs.rmSync(ny+'.tmp',{force:true})}catch{}throw e}
+  };
+  async function sjekkNy(){
     asked=Date.now();
-    const src=[];try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
-    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw Error('HTTP '+r.status);src.push(await r.text());svikt=0}catch(e){svikt++;sviktet=e}
-    for(const t of src){if(lest.includes(t))continue;lest.push(t);if(lest.length>2)lest.shift();const b=lib.open(t);if(!b||b.shell>SHELL||!lib.newer(b.v,ready||bundle.v)||state.bad.includes(b.v))continue;
-      const ny=path.join(PROG,'ny.json');try{if(state.ok===bundle.v&&lib.open(fs.readFileSync(ny,'utf8'))?.v===bundle.v)fs.copyFileSync(ny,path.join(PROG,'forrige.json'))}catch{}try{await skriv(ny+'.tmp',t);fs.renameSync(ny+'.tmp',ny)}catch{put(ny,t)}next=b;ready=b.v}
+    const src=[];let feil=null,fraNett;try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
+    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw Error('HTTP '+r.status);src.push(fraNett=await r.text())}catch(e){feil=e}
+    // En fil huskes først når den er ferdig behandlet. Var disken full, prøves den samme igjen neste gang.
+    for(const t of src){if(lest.includes(t))continue;const b=lib.open(t);
+      // Noen nett svarer med sin egen side til du har logget inn. Det er ikke det samme som at MAYA er ny nok.
+      if(!b&&t===fraNett){feil=Error('net::ERR_NOT_AN_UPDATE');continue}
+      if(b&&b.shell<=SHELL&&lib.newer(b.v,ready||bundle.v)&&!state.bad.includes(b.v))try{await lagreNy(t);next=b;ready=b.v}catch(e){console.error(e);feil=e;continue}
+      lest.push(t);if(lest.length>2)lest.shift()}
+    svikt=feil?svikt+1:0;sviktet=feil;if(!feil&&Math.abs(Date.now()-state.spurt)>60*MIN){state.spurt=Date.now();lagreState()}
     const v=ready;if(v){menu();send('oppdatering',v);quiet()}
     else motorSjekk()
     return v;
@@ -167,8 +197,11 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     slett:f=>{laasNy(f);fs.rmSync(f,{force:true});fs.rmSync(f+'.tmp',{force:true})}};
   const kryptert=async(f,t)=>{if(!await laas.kan())throw Error('STEAM: kryptering');return laas.lagre(f,t)},steamId=()=>laas.les(SKONTO,t=>/^\d{17}$/.test(t));
   const settNokkel=k=>{if(k===''){laas.slett(NOKKEL);laas.slett(SKONTO);return true}if(!/^[0-9a-f]{32}$/i.test(k))throw Error('STEAM: form');return kryptert(NOKKEL,k)};
-  const steamspor=async(vei,q)=>{const k=await laas.les(NOKKEL,t=>/^[0-9a-f]{32}$/i.test(t));if(!k)throw Error('STEAM: mangler');
-    try{return await net.fetch(`${API}/${vei}/?${new URLSearchParams(q)}`,{headers:{'x-webapi-key':k},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)})}catch{throw Error('STEAM: nett')}};
+  // Alle svar fra nettet leses her. Er svaret større enn noe MAYA trenger, brytes det av, så det aldri fyller minnet. Teller det som kommer, for lengden tjeneren oppgir, kan mangle.
+  const SVARMAKS=4e7,tak=r=>{const les=async()=>{if(+r.headers.get('content-length')>SVARMAKS){r.body?.cancel().catch(()=>{});throw Error('NETT: svar')}const D=[];let n=0;try{for await(const d of r.body||[]){if((n+=d.length)>SVARMAKS)break;D.push(d)}}catch{throw Error('NETT: nett')}if(n>SVARMAKS)throw Error('NETT: svar');return Buffer.concat(D)};
+    return{ok:r.ok,status:r.status,headers:r.headers,arrayBuffer:les,json:async()=>JSON.parse(new TextDecoder().decode(await les()))}};
+  const steamspor=async(vei,q)=>{const k=await laas.les(NOKKEL,t=>/^[0-9a-f]{32}$/i.test(t));if(!k)throw Error('STEAM: mangler');if(spillForan())throw Error('BUSY: game');
+    try{return tak(await net.fetch(`${API}/${vei}/?${new URLSearchParams(q)}`,{headers:{'x-webapi-key':k},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}))}catch{throw Error('STEAM: nett')}};
   const steamkall=async(vei,q)=>{const r=await steamspor(vei,q);
     if(r.status===401||r.status===403)throw Error('STEAM: nokkel');if(!r.ok)throw Error('STEAM: svar');try{return(await r.json()).response||{}}catch{throw Error('STEAM: svar')}};
   // Svaret er {velg:[navn]} når PC-en har flere kontoer, ellers {spill:[[id, navn, minutter]]}. Konto-id-en sendes bare til Steam, og lagres bare når du slår på prestasjoner.
@@ -185,7 +218,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Torn (nettspillet): bare det offisielle API-et, bare lesing, og bare med nøkkelen du selv har laget. Ingen andre adresser hos Torn kalles. Reglene deres: ingen sider som ikke er åpne, ingen handlinger i spillet.
   // Nøkkelen ligger kryptert utenfor datamappen, sammen med hvilke tall den gir. Siden kan sette og slette den, men aldri lese den. Høyst ett kall hvert 25. sekund, og ingen mens et spill er foran.
   const TORN=path.join(DIR,'torn.bin'),TORNAPI=dev&&process.env.ALTMULIG_TORNAPI||'https://api.torn.com/v2',TORNVALG=['bars','cooldowns','travel','organizedcrime','refills','basic','merits','money','battlestats','workstats'],TORNGRAF=path.join(DIR,'torn-graf.json'),TORNVARER=path.join(DIR,'torn-varer.json'),TORNFEIL={1:'nokkel',2:'nokkel',5:'mange',8:'mange',14:'mange',9:'stengt',24:'stengt',10:'fengsel',13:'borte',16:'nivaa',18:'pause'};let tornSist=0,tornSvar='',tornGang=0;
-  const tornkall=async(k,vei)=>{let r,j;try{r=await net.fetch(TORNAPI+vei,{headers:{authorization:'ApiKey '+k,'user-agent':'MAYA/'+bundle.v},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)})}catch{throw Error('TORN: nett')}try{j=await r.json()}catch{throw Error('TORN: svar')}
+  const tornkall=async(k,vei)=>{let r,j;try{r=tak(await net.fetch(TORNAPI+vei,{headers:{authorization:'ApiKey '+k,'user-agent':'MAYA/'+bundle.v},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}))}catch{throw Error('TORN: nett')}try{j=await r.json()}catch{throw Error('TORN: svar')}
     if(j?.error)throw Error('TORN: '+(TORNFEIL[j.error.code]||'svar'+(Number.isInteger(j.error.code)?' '+j.error.code:'')));if(!r.ok||!j||typeof j!=='object')throw Error('TORN: svar'+(r.ok?'':' '+r.status));return j};
   const tornNull=()=>{tornGang++;tornSist=0;tornSvar=''},tornBort=()=>{tornNull();laas.slett(TORN);fs.rmSync(TORNGRAF,{force:true});return true};
   // Hva nøkkelen gir. Bare de tallene MAYA bruker, er med, og nøkkelen lagres sammen med dem.
@@ -213,7 +246,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     const hent=async d=>{const vei=s=>'/user/personalstats?stat='+s.join()+(d===i?'':'&timestamp='+d*86400);let j;try{j=await tornkall(o.k,vei(stats))}catch(e){if(stats.length<2||!/TORN: (nivaa|svar)/.test(e.message))throw e;j=await tornkall(o.k,vei(['networth']));stats=['networth']}
       if(!Array.isArray(j.personalstats))throw Error('TORN: svar');return Object.fromEntries(j.personalstats.filter(x=>stats.includes(x?.name)&&Number.isFinite(x.value)).map(x=>[x.name,x.value]))};
     // Nyeste først. Er en dag fra før kontoen ble laget, svarer Torn med en feil. To slike på rad betyr at det ikke finnes noe eldre, og de dagene som finnes, vises.
-    let tomme=0,avbrutt=false;for(const d of[...new Set([i,...D.toReversed()])]){if(L[d]&&(d<i||Date.now()-L[d].t<216e5)){tomme=0;continue}if(spiller){feil='TORN: spill';avbrutt=true;break}try{const v=await hent(d);if(g!==tornGang)throw Error('TORN: mangler');if(!Object.keys(v).length)throw Error('TORN: svar tom');L[d]={t:Date.now(),v};tomme=0}catch(e){if(e.message==='TORN: nokkel'&&g===tornGang)tornBort();feil=e.message;if(!/TORN: svar/.test(feil)||++tomme>1){avbrutt=!/TORN: svar/.test(feil);break}}}
+    let tomme=0,avbrutt=false;for(const d of[...new Set([i,...D.toReversed()])]){if(L[d]&&(d<i||Math.abs(Date.now()-L[d].t)<216e5)){tomme=0;continue}if(spiller){feil='TORN: spill';avbrutt=true;break}try{const v=await hent(d);if(g!==tornGang)throw Error('TORN: mangler');if(!Object.keys(v).length)throw Error('TORN: svar tom');L[d]={t:Date.now(),v};tomme=0}catch(e){if(e.message==='TORN: nokkel'&&g===tornGang)tornBort();feil=e.message;if(!/TORN: svar/.test(feil)||++tomme>1){avbrutt=!/TORN: svar/.test(feil);break}}}
     if(g!==tornGang||!fs.existsSync(TORN))throw Error(feil||'TORN: mangler');for(const d of Object.keys(L))if(+d<i&&L[d]?.t<(+d+1)*864e5)delete L[d];fs.writeFileSync(TORNGRAF,JSON.stringify(L));
     const ut=[...new Set([...D,i])].filter(d=>L[d]).map(d=>[d*864e5,L[d].v]);if(feil&&ut.length<(avbrutt?2:1))throw Error(feil);return JSON.stringify(ut)};
   // Navnene på varene som kan selges, til forslagene mens du skriver. Hentes høyst én gang i uken.
@@ -234,14 +267,15 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Ikonene ligger på bildeserverne til Steam. De hentes én gang og ligger så i datamappen.
   const IKONVEI=/^https:\/\/(?:steamcdn-a\.akamaihd\.net|media\.steampowered\.com|(?:cdn|shared)\.[a-z]{3,12}\.steamstatic\.com)\/(?:steamcommunity\/public|community_assets)\/images\/apps\/\d{1,10}\/([0-9a-f]{40})\.jpg$/,PRIKON=path.join(DIR,'prikoner');
   const prikon=async u=>{const h=IKONVEI.exec(u)?.[1];if(!h)return'';const f=path.join(PRIKON,h+'.jpg'),svar=b=>nativeImage.createFromBuffer(b).isEmpty()?'':'data:image/jpeg;base64,'+b.toString('base64');try{const u=svar(await fs.promises.readFile(f));if(u)return u}catch{} // et ødelagt ikon hentes på nytt
-    const r=await net.fetch(u,{headers:{'user-agent':'MAYA/'+bundle.v},redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)});if(!r.ok)return'';const b=Buffer.from(await r.arrayBuffer());if(b.length>2e5||!svar(b))return'';await fs.promises.mkdir(PRIKON,{recursive:true});await fs.promises.writeFile(f,b);return svar(b)};
+    const a=new URL(u);let b;try{b=await(await nett(a.host,a.pathname)).arrayBuffer()}catch(e){if(e.message==='NETT: 404')return'';throw e}if(b.length>2e5||!svar(b))return'';await fs.promises.mkdir(PRIKON,{recursive:true});await fs.promises.writeFile(f,b);return svar(b)};
   // Et spill som ikke er kjøpt på Steam, kan likevel finnes i butikken der. Da er ikonet Steam bruker, åpent for alle. Adressen huskes, så det spørres én gang.
   const nettikon=async id=>{if(!/^\d{1,10}$/.test(id))return'';const f=path.join(PRIKON,'app-'+id+'.txt'),hent=h=>prikon(`https://shared.fastly.steamstatic.com/community_assets/images/apps/${id}/${h}.jpg`);let før='';try{før=await fs.promises.readFile(f,'utf8');const u=await hent(før);if(u)return u}catch(e){if(e.code!=='ENOENT')throw e}
     // Første gang, eller ikonet er byttet i butikken siden sist.
     const h=(await steamvarer([id],{include_assets:true}))[0]?.assets?.community_icon||'';if(!/^[0-9a-f]{40}$/.test(h)||h===før)return'';await fs.promises.mkdir(PRIKON,{recursive:true});await fs.promises.writeFile(f,h);return hent(h)};
   // Det som hentes fra nettet når siden ber om det: gratis spill fra Epic og Steam, og slippdatoer fra Wikidata og Steam. Uten informasjonskapsler, og bare til disse adressene.
-  let wikiNeste=0;const nett=async(vert,vei,ua='',kropp=null)=>{const N=dev&&process.env.ALTMULIG_NETT;let r;if(ua&&/\.wiki(media|data|pedia)\.org$/.test(vert)){const v=wikiNeste-Date.now();wikiNeste=Math.max(Date.now(),wikiNeste)+1e3;if(v>0)await new Promise(r=>setTimeout(r,v))}try{r=await net.fetch(N?`${N}/${vert}${vei}`:`https://${vert}${vei}`,{...(kropp?{method:'POST',body:JSON.stringify(kropp)}:{}),headers:{'user-agent':'MAYA/'+bundle.v+ua,...(kropp?{'content-type':'application/json'}:{})},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(ua?25e3:15e3)})}catch{throw Error('NETT: nett')}if(!r.ok)throw Object.assign(Error(r.status===404?'NETT: 404':'NETT: svar'),{kode:r.status});return r};
-  const nettJson=async(vert,vei,ua,kropp)=>{const r=await nett(vert,vei,ua,kropp);if(r.status===201)return[];try{return await r.json()}catch{throw Error('NETT: svar')}},tekst=(x,n=120)=>String(x??'').slice(0,n);
+  // Et spill foran stopper alt her, også mellom to kall i samme oppslag. Bare sangteksten du selv har åpnet, følger sangen på en annen skjerm. Køen teller på en klokke som ikke hopper når klokka på PC-en stilles.
+  let wikiNeste=0;const nett=async(vert,vei,ua='',kropp=null)=>{const N=dev&&process.env.ALTMULIG_NETT;let r;if(ua&&/\.wiki(media|data|pedia)\.org$/.test(vert)){const n=performance.now(),v=wikiNeste-n;wikiNeste=Math.max(n,wikiNeste)+1e3;if(v>0)await new Promise(r=>setTimeout(r,v))}if(spillForan()&&vert!=='lrclib.net')throw Error('BUSY: game');try{r=tak(await net.fetch(N?`${N}/${vert}${vei}`:`https://${vert}${vei}`,{...(kropp?{method:'POST',body:JSON.stringify(kropp)}:{}),headers:{'user-agent':'MAYA/'+bundle.v+ua,...(kropp?{'content-type':'application/json'}:{})},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(ua?25e3:15e3)}))}catch{throw Error('NETT: nett')}if(!r.ok)throw Object.assign(Error(r.status===404?'NETT: 404':'NETT: svar'),{kode:r.status});return r};
+  const nettJson=async(vert,vei,ua,kropp)=>{const r=await nett(vert,vei,ua,kropp);if(r.status===201)return[];let j;try{j=await r.json()}catch(e){throw e.message==='NETT: nett'?e:Error('NETT: svar')}if(!j||typeof j!=='object')throw Error('NETT: svar');return j},tekst=(x,n=120)=>String(x??'').slice(0,n);
   // Gratis spill rett fra butikkene. Svarer ikke den ene, vises den andre, og feil sier hvilken som manglet.
   const GB=new Map,gratisEpic=async()=>{const E=(await nettJson('store-site-backend-static.ak.epicgames.com','/freeGamesPromotions?locale=en-US&country=NO&allowCountries=NO'))?.data?.Catalog?.searchStore?.elements;if(!Array.isArray(E))throw Error('NETT: svar');const naa=Date.now(),ut=[];
     for(const x of E){const t=(x?.promotions?.promotionalOffers||[]).flatMap(p=>p?.promotionalOffers||[]).find(o=>o?.discountSetting?.discountPercentage===0&&Date.parse(o.startDate)<=naa&&Date.parse(o.endDate)>naa);if(!t||x.price?.totalPrice?.discountPrice!==0||!/^\w{8,64}$/.test(x.id)||!x.title)continue;
@@ -254,7 +288,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const gratisbilde=async id=>{const s=/^steam:(\d{1,10})$/.exec(id);if(s)return varebilde(s[1]);if(!GB.has(id))return'';const b=Buffer.from(await(await nett(...GB.get(id))).arrayBuffer()),i=b.length<4e6&&nativeImage.createFromBuffer(b);return!i||i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>480?i.resize({width:480,quality:'good'}):i).toJPEG(84).toString('base64')};
   // Bakgrunnen HoYoPlay selv viser for spillet. Hentes rett fra HoYoverse, og bare fra de to bildeserverne deres. Bildet er webp, som bare siden kan lese, så den gjør det om og lagrer det. Er adressen den samme som sist, sendes ikke bildet på nytt.
   const HOYOVERT=['fastcdn.hoyoverse.com','launcher-webstatic.hoyoverse.com'];let hoyoSvar=null;
-  const hoyobilde=async t=>{const ikon=t.startsWith('ikon|'),[biz,sist='']=(ikon?t.slice(5):t).split('|');if(!/^[a-z0-9]{2,12}_global$/.test(biz))throw Error('EINVAL: game');if(!hoyoSvar||Date.now()-hoyoSvar[0]>6e5)hoyoSvar=[Date.now(),(await nettJson('sg-hyp-api.hoyoverse.com','/hyp/hyp-connect/api/getGames?launcher_id=VYTpXlbWo8&language=en-us'))?.data?.games];
+  const hoyobilde=async t=>{const ikon=t.startsWith('ikon|'),[biz,sist='']=(ikon?t.slice(5):t).split('|');if(!/^[a-z0-9]{2,12}_global$/.test(biz))throw Error('EINVAL: game');if(!hoyoSvar||Math.abs(Date.now()-hoyoSvar[0])>6e5){const G=(await nettJson('sg-hyp-api.hoyoverse.com','/hyp/hyp-connect/api/getGames?launcher_id=VYTpXlbWo8&language=en-us')).data?.games;if(!Array.isArray(G))throw Error('NETT: svar');hoyoSvar=[Date.now(),G]}
     const a=(Array.isArray(hoyoSvar[1])?hoyoSvar[1]:[]).find(g=>g?.biz===biz)?.display?.[ikon?'icon':'background']?.url;let u;try{u=new URL(a)}catch{return'{}'}const type=/\.(webp|png|jpg)$/.exec(u.pathname)?.[1];if(u.protocol!=='https:'||!HOYOVERT.includes(u.host)||!type)return'{}';if(u.href===sist)return JSON.stringify({u:sist});
     const b=Buffer.from(await(await nett(u.host,u.pathname)).arrayBuffer());return!b.length||b.length>12e6?'{}':JSON.stringify({u:u.href,b:`data:image/${type==='jpg'?'jpeg':type};base64,${b.toString('base64')}`})};
   // Bildet av en karakter i Star Rail, fra den åpne samlingen StarRailRes på GitHub (Mathias sa ja 28.12.2026). Det skal aldri i lageret, bare på PC-en. «stor» er det store bildet.
@@ -268,7 +302,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const steamdato=x=>{const r=x.release||{},t=r.steam_release_date>0?new Date(r.steam_release_date*1e3):0,p=n=>String(n).padStart(2,'0'),u=t&&t.toISOString(),k=r.is_coming_soon?r.coming_soon_display:'date_full';
     return!t?'':k==='date_full'?`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`:k==='date_month'?u.slice(0,7):k==='date_quarter'?`${u.slice(0,4)}-Q${Math.floor(t.getUTCMonth()/3)+1}`:k==='date_year'?u.slice(0,4):''};
   // Merkene spillerne på Steam har satt, til indeksene i Game Market. Svaret er {id: [action, survival]}, i prosent av det sterkeste merket på spillet. Bare id-ene sendes.
-  const steamtype=async t=>{const I=t.split(',');if(!I.every(x=>/^\d{1,10}$/.test(x))||I.length>200)throw Error('EINVAL: games');if(spiller)return'{}';const ut={};for(let i=0;i<I.length;i+=50)for(const x of await steamvarer(I.slice(i,i+50),{include_tag_count:20})){const T=(Array.isArray(x.tags)?x.tags:[]).filter(y=>y?.weight>0),m=Math.max(1,...T.map(y=>y.weight)),v=(...id)=>Math.round(Math.max(0,...T.filter(y=>id.includes(y.tagid)).map(y=>y.weight))/m*100);if(T.length)ut[x.appid]=[v(19),v(1662,1100689)]}return JSON.stringify(ut)};
+  const steamtype=async t=>{const I=t.split(',');if(!I.every(x=>/^\d{1,10}$/.test(x))||I.length>200)throw Error('EINVAL: games');ikkeSpill();const ut={};for(let i=0;i<I.length;i+=50)for(const x of await steamvarer(I.slice(i,i+50),{include_tag_count:20})){const T=(Array.isArray(x.tags)?x.tags:[]).filter(y=>y?.weight>0),m=Math.max(1,...T.map(y=>y.weight)),v=(...id)=>Math.round(Math.max(0,...T.filter(y=>id.includes(y.tagid)).map(y=>y.weight))/m*100);if(T.length)ut[x.appid]=[v(19),v(1662,1100689)]}return JSON.stringify(ut)};
   const steamslipp=async ids=>new Map((await steamvarer(ids,{include_release:true})).map(x=>[String(x.appid),{n:tekst(x.name),d:steamdato(x)}]));
   const wiki=async(q,ua)=>nettJson('www.wikidata.org','/w/api.php?'+new URLSearchParams({format:'json',...q}),ua),wikihent=async(ids,props)=>(await wiki({action:'wbgetentities',ids:ids.join('|'),props,languages:'en'})).entities||{},steamid=e=>e?.claims?.P1733?.map(x=>String(x.mainsnak?.datavalue?.value||'')).find(x=>/^\d{1,10}$/.test(x))||'';
   const likn=n=>String(n).toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
@@ -305,8 +339,8 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const ikkeSpill=()=>{if(spiller)throw Error('BUSY: game')};
   // MusicBrainz svarer ofte 503 når den er travel. Da prøver vi det samme igjen, stadig sjeldnere, i høyst et minutt. Alle andre kall venter imens.
   // Neste ledige plass hos MusicBrainz, som tillater ett kall i sekundet. Rekker ikke plassen fram før fristen, tas den ikke.
-  const mbPlass=async til=>{const nå=Date.now(),t=Math.max(nå,mbNeste);if(t>til)return false;mbNeste=t+1100;if(t>nå)await new Promise(r=>setTimeout(r,t-nå));return true};
-  const mb=async(vei,n=0)=>{const v=mbNeste-Date.now();mbNeste=Math.max(Date.now(),mbNeste)+2e3;if(v>0)await new Promise(r=>setTimeout(r,v));ikkeSpill();try{return await nettJson('musicbrainz.org','/ws/2/'+vei,ADRESSE)}catch(e){if(e.kode?e.kode!==503||n>4:n>1||e.message!=='NETT: nett')throw e;if(spiller)throw e;mbNeste=Math.max(mbNeste,Date.now()+2**(n+1)*mbTakt);return mb(vei,n+1)}};
+  const mbPlass=async til=>{const nå=performance.now(),t=Math.max(nå,mbNeste);if(t-nå>til-Date.now())return false;mbNeste=t+1100;if(t>nå)await new Promise(r=>setTimeout(r,t-nå));return true};
+  const mb=async(vei,n=0)=>{const nå=performance.now(),v=mbNeste-nå;mbNeste=Math.max(nå,mbNeste)+2e3;if(v>0)await new Promise(r=>setTimeout(r,v));ikkeSpill();try{return await nettJson('musicbrainz.org','/ws/2/'+vei,ADRESSE)}catch(e){if(e.kode?e.kode!==503||n>4:n>1||e.message!=='NETT: nett')throw e;if(spiller)throw e;mbNeste=Math.max(mbNeste,performance.now()+2**(n+1)*mbTakt);return mb(vei,n+1)}};
   const sjanger=async t=>{const[navn,...album]=t.split('\n').map(x=>tekst(x,120).trim()),lik=n=>String(n||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');if(!lik(navn))return'{}';
     const sok=async f=>((await mb('artist?'+new URLSearchParams({query:`${f}:"${navn.replace(/[\\"]/g,'\\$&')}"`,fmt:'json',limit:'8'}))).artists||[]).filter(a=>/^[0-9a-f-]{36}$/.test(a?.id)),o=n=>lik(String(n||'').replace(/ø/gi,'o'));let A=(await sok('artist')).filter(a=>lik(a.name)===lik(navn)).slice(0,3);
     // Noen står med et annet navn der, som Kenshi Yonezu. Da må et av de andre navnene være helt likt.
@@ -318,7 +352,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const wikibilde=async i=>{ikkeSpill();let u;try{u=new URL(i.thumburl)}catch{}if(u?.protocol!=='https:'||!/^(upload|thumb)\.wikimedia\.org$/.test(u.host))return null;const hent=async v=>nativeImage.createFromBuffer(Buffer.from(await(await nett(v,u.pathname,ADRESSE)).arrayBuffer()));let b;try{b=await hent(u.host)}catch(e){if(e.kode===429)throw e;b=await hent(u.host[0]==='u'?'thumb.wikimedia.org':'upload.wikimedia.org')}return b.isEmpty()?null:b};
   const ARTDIR=path.join(DIR,'artister'),ren=(t,n)=>tekst(String(t||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/\s+/g,' ').trim(),n);
   const artistbilde=async t=>{const m=/^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(\|lager)?$/.exec(t);if(!m)throw Error('EINVAL: artist');const f=path.join(ARTDIR,m[1]+'.json');
-    try{const s=await fs.promises.readFile(f,'utf8'),x=JSON.parse(s);if(m[2]&&x.b||x.b&&x.v>=3||x.v===4&&Date.now()-(await fs.promises.stat(f)).mtimeMs<7*864e5)return s}catch{}if(m[2])return'';
+    try{const s=await fs.promises.readFile(f,'utf8'),x=JSON.parse(s);if(m[2]&&x.b||x.b&&x.v>=3||x.v===4&&Math.abs(Date.now()-(await fs.promises.stat(f)).mtimeMs)<7*864e5)return s}catch{}if(m[2])return'';
     const lagre=async x=>{const s=JSON.stringify(x);await fs.promises.mkdir(ARTDIR,{recursive:true});await fs.promises.writeFile(f+'.tmp',s);await fs.promises.rename(f+'.tmp',f);return s};
     // Wikidata kjenner nummeret hos MusicBrainz. MusicBrainz svarer ofte 503, så de spørres bare når Wikidata ikke har det.
     const sokt=(await wiki({action:'query',list:'search',srnamespace:'0',srlimit:'1',srsearch:'haswbstatement:P434='+m[1]},ADRESSE)).query?.search?.[0]?.title;ikkeSpill();
@@ -347,7 +381,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Spotify kaller den «… - Live» eller «… [Mixed]», og MusicBrainz ofte bare navnet. Derfor uten tillegg på begge sider når sanger sammenlignes, aldri når album gjør det.
   const albsang=s=>albnavn(String(s||'').replace(/\s*[([][^)\]]*[)\]]\s*/g,' ').replace(/\s[-–]\s.*$/,''))||albnavn(s);
   const album=async t=>{const[id,navn,...hort]=t.split('\n').map(x=>tekst(x,300).trim()),m=/^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(\|lager)?$/.exec(id),lik=albnavn(navn);if(!m)throw Error('EINVAL: album');if(!lik)return'{}';const f=path.join(ALBDIR,createHash('sha1').update(m[1]+'\n'+lik).digest('hex').slice(0,24)+'.json');
-    try{const s=await fs.promises.readFile(f,'utf8'),x=JSON.parse(s);if(x.T&&(!x.u||m[2])||x.v===2&&Date.now()-(await fs.promises.stat(f)).mtimeMs<(x.u?1:30)*864e5)return s}catch{}if(m[2]||spiller)return'';
+    try{const s=await fs.promises.readFile(f,'utf8'),x=JSON.parse(s);if(x.T&&(!x.u||m[2])||x.v===2&&Math.abs(Date.now()-(await fs.promises.stat(f)).mtimeMs)<(x.u?1:30)*864e5)return s}catch{}if(m[2]||spiller)return'';
     const lagre=async x=>{const s=JSON.stringify({v:2,...x});await fs.promises.mkdir(ALBDIR,{recursive:true});await fs.promises.writeFile(f+'.tmp',s);await fs.promises.rename(f+'.tmp',f);return s},H=hort.map(albsang).filter(Boolean),rang=g=>({Album:0,EP:1,Single:2})[g['primary-type']]??3,sokt=navn.replace(/\s*[([][^)\]]*[)\]]\s*$|(\s[-–]|:)\s(deluxe|[^-–:]*\b(remaster|edition)|single|ep$).*$/i,'')||navn,q=s=>`"${s.replace(/[\\"]/g,'\\$&')}"`,ekte=g=>/^[0-9a-f-]{36}$/.test(g?.id),spes=/remix|live|mix\b/i.test(navn);
     const bilde=async id=>{ikkeSpill();const o=await omslag(id),i=o&&nativeImage.createFromBuffer(o),w=i&&!i.isEmpty()?i.getSize():null;return w?{b:'data:image/jpeg;base64,'+(Math.max(w.width,w.height)>300?i.resize(w.width>=w.height?{width:300,quality:'best'}:{height:300,quality:'best'}):i).toJPEG(86).toString('base64')}:{}};
     // Uten treff på hele navnet godtas navnet uten parentes, når en sang du har hørt kan bekrefte det. For live og remiks bare når MusicBrainz også merker det slik.
@@ -367,7 +401,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const OMSDIR=path.join(DIR,'omslag'),omsFil=(a,al)=>{const x=tekst(a,120).trim().toLowerCase(),y=albnavn(tekst(al,300));if(!x||!y)throw Error('EINVAL: album');return path.join(OMSDIR,createHash('sha1').update(x+'\n'+y).digest('hex').slice(0,24)+'.jpg')};
   const omslagkopi=async t=>{const[a,al]=t.split('\n');try{return'data:image/jpeg;base64,'+(await fs.promises.readFile(omsFil(a,al))).toString('base64')}catch(e){if(e.code==='ENOENT')return'';throw e}};
   // Omslaget til en sang i en spilleliste som aldri er spilt her, fra MusicBrainz og Cover Art Archive. Linjene er artisten, albumet eller navnet på sangen, og sangen. Et nei huskes i en måned. Svarer de ikke, lagres ingenting.
-  const sangomslag=async t=>{const[a,al,s]=t.split('\n').map(x=>tekst(x,300).trim()),f=omsFil(a,al),nei=f.replace(/jpg$/,'nei');if(!s)throw Error('EINVAL: song');if(fs.existsSync(f))return omslagkopi(a+'\n'+al);try{if(Date.now()-(await fs.promises.stat(nei)).mtimeMs<30*864e5)return''}catch{}ikkeSpill();
+  const sangomslag=async t=>{const[a,al,s]=t.split('\n').map(x=>tekst(x,300).trim()),f=omsFil(a,al),nei=f.replace(/jpg$/,'nei');if(!s)throw Error('EINVAL: song');if(fs.existsSync(f))return omslagkopi(a+'\n'+al);try{if(Math.abs(Date.now()-(await fs.promises.stat(nei)).mtimeMs)<30*864e5)return''}catch{}ikkeSpill();
     let b=null;for(const id of await sangko.plater({t:s,a,al:albnavn(al)===albnavn(s)?'':al})){ikkeSpill();const o=await omslag(id),i=o&&nativeImage.createFromBuffer(o);if(i&&!i.isEmpty()){b=i.resize({width:300,quality:'best'});break}}
     await fs.promises.mkdir(OMSDIR,{recursive:true});if(fs.existsSync(f))return omslagkopi(a+'\n'+al);await fs.promises.writeFile(b?f+'.tmp':nei,b?b.toJPEG(86):'');if(!b)return'';await fs.promises.rename(f+'.tmp',f);return omslagkopi(a+'\n'+al)};
   const lagreOmslag=async t=>{const[a,al,nr]=t.split('\n'),f=omsFil(a,al),m=mus;if(!m?.bilde||m.nr!==+nr)return'gammel';if(fs.existsSync(f))return'ok';const b=nativeImage.createFromDataURL(m.bilde);if(b.isEmpty())return'gammel';await fs.promises.mkdir(OMSDIR,{recursive:true});await fs.promises.writeFile(f+'.tmp',b.toJPEG(86));await fs.promises.rename(f+'.tmp',f);return'ok'};
@@ -542,7 +576,7 @@ while($true){
   const AIMAPPE=k=>k==='c'?path.join(process.env.CLAUDE_CONFIG_DIR||path.join(HOME,'.claude'),'projects'):path.join(process.env.CODEX_HOME||path.join(HOME,'.codex'),'sessions'),erMappe=m=>{try{return(!win32||/^[a-z]:\\/i.test(m))&&fs.statSync(m).isDirectory()}catch{return false}};
   const aiFiler=async(k,streng=false)=>{const rot=AIMAPPE(k),re=/(?:^|-)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-([0-9a-f]{12}))(?:_[0-9a-f-]{36})?\.jsonl$/,L=[],ulest=[];
     // Én mappe som er låst, eller som slettes akkurat nå, skal ikke skjule de andre. Claude Code har én per prosjekt, og Codex har år, måned og dag. ulest er de som ikke lot seg lese.
-    const gaa=async(m,dypt)=>{let E;try{E=await fs.promises.readdir(m,{withFileTypes:true})}catch(e){if(e.code!=='ENOENT'){if(streng)throw e;if(m!==rot)ulest.push(m)}return}for(const x of E){const f=path.join(m,x.name);if(!x.isDirectory())L.push(f);else if(dypt)await gaa(f,dypt-1)}};await gaa(rot,k==='c'?1:8);
+    const gaa=async(m,dypt)=>{let E;try{E=await fs.promises.readdir(m,{withFileTypes:true})}catch(e){if(e.code!=='ENOENT'){if(streng)throw e;ulest.push(m)}return}for(const x of E){const f=path.join(m,x.name);if(!x.isDirectory())L.push(f);else if(dypt)await gaa(f,dypt-1)}};await gaa(rot,k==='c'?1:8);
     // Går du tilbake i en Codex-økt, får den en ny fil med samme id. Da gjelder den nyeste.
     const N=new Map,mt=async f=>{try{return(await fs.promises.stat(f)).mtimeMs}catch{return 0}};for(const f of L){const m=re.exec(path.basename(f)),g=m&&N.get(m[1]);if(!m)continue;const a=path.basename(f),b=g&&path.basename(g.f);
       // Er prosjektet flyttet, kan samme økt ligge i to mapper. Da gjelder den det sist ble skrevet i.
@@ -756,7 +790,7 @@ while($true){
   // Mapper som ikke lot seg lese. Når de går igjen, tas alle øktene i dem med, for tidspunktet kan ha gått forbi dem.
   const aiStengt=new Set;
   const ailogg=async v=>{const[,t,soner]=/^(\d{0,16})(?:\|(.*))?$/.exec(v)||[];if(t===undefined)throw Error('EINVAL: time');await aiSettSoner(soner);const naa=Date.now(),siden=+t>naa?0:+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
-    for(const k of['c','x']){const F=await aiFiler(k);for(const m of F.ulest)aiStengt.add(m);const igjen=[...aiStengt].filter(m=>m.startsWith(AIMAPPE(k)+path.sep)&&!F.ulest.includes(m));for(const m of igjen)aiStengt.delete(m);for(const o of F)try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}const id=k+o.hale,g=aiFramtid.get(id);
+    for(const k of['c','x']){const F=await aiFiler(k);for(const m of F.ulest)aiStengt.add(m);const igjen=[...aiStengt].filter(m=>(m+path.sep).startsWith(AIMAPPE(k)+path.sep)&&!F.ulest.includes(m));for(const m of igjen)aiStengt.delete(m);for(const o of F)try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}const id=k+o.hale,g=aiFramtid.get(id);
       const merke=mt>naa||g?JSON.stringify([st.mtimeMs,st.size,...A.map(([,s])=>[s.mtimeMs,s.size])]):'';
       if(mt<=naa)aiFramtid.delete(id);
       if(!siden||feilet.has(id)||igjen.some(m=>o.f.startsWith(m+path.sep))||mt>siden&&merke!==g||g&&merke!==g)O.push({id,k,f:o.f,st,A,mt:Math.min(naa,Math.ceil(mt)),merke:mt>naa?merke:''})
@@ -981,7 +1015,7 @@ while($true){
   const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,minide,endringer,utkast,aisok])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
-    twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:(u,o)=>net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)}),
+    twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:async(u,o)=>tak(await net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)})),
       liten:(b,w)=>{const i=nativeImage.createFromBuffer(b);return i.isEmpty()?'':'data:image/jpeg;base64,'+(i.getSize().width>w?i.resize({width:w,quality:'good'}):i).toJPEG(84).toString('base64')},...(dev&&process.env.ALTMULIG_TWITCH?{api:process.env.ALTMULIG_TWITCH+'/helix/',inn:process.env.ALTMULIG_TWITCH+'/oauth2/',bilde:process.env.ALTMULIG_TWITCH+'/bilde/'}:{})})}catch(e){console.error('twitch',e)}
   const lesTwitch=p=>{const i=p.indexOf(':')+1,f=p.startsWith('twitch')&&twitch?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Bare feltet i den aktive utgaven. En ny vanlig oppdatering går alltid først.
@@ -1017,7 +1051,7 @@ while($true){
   // Måleskriptet går på stdin. På kommandolinjen stopper Windows på 32 767 tegn, og da ville målingen sluttet. Navnet står her så skriptet er lett å kjenne igjen blant programmene.
   const MAALSTART="$maya='AltMulig.Win'; . ([ScriptBlock]::Create((New-Object IO.StreamReader ([Console]::OpenStandardInput()),([Text.Encoding]::UTF8)).ReadToEnd()))";
   const api={
-    ready(){sideKlar=true;motor?.startet(bundle.skall);if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
+    ready(){sideKlar=true;clearInterval(watch);motor?.startet(bundle.skall);if(bundle===first)confirm();else{state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
     // Trykker du selv, skal du få vite at det ikke gikk an å spørre.
     check:async()=>{const v=await check();if(!v&&svikt)throw sviktet;return v},apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
@@ -1039,6 +1073,8 @@ while($true){
   const own=e=>e.sender===win?.webContents&&e.senderFrame?.url.startsWith('app://alt/');
   ipcMain.on('info',e=>{e.returnValue=own(e)?{v:bundle.v,news:bundle.news||[],platform:dev?'win32':process.platform,packaged:!dev}:{}});
   ipcMain.handle('kall',async(e,n,...a)=>{try{if(!own(e)||!Object.hasOwn(api,n))throw Error('EPERM: unknown call');const r=await api[n](...a);return{ok:r&&typeof r==='object'?true:r}}catch(x){return{err:x.message}}});
+  // Startet MAYA på nytt i en ny utgave, må siden komme i gang. Ellers prøves det én gang til, og så hentes den forrige. Vakten går før vinduet lages, så den også virker når det er det som svikter.
+  if(state.trying===bundle.v)vakt(VAKT||60,()=>restart(win?win.isVisible():!process.argv.includes('--skjult')));
   app.whenReady().then(()=>{
     const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; media-src app:; connect-src 'none'";
     protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='lite.html')return new Response(liteSide(),{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
@@ -1053,6 +1089,12 @@ while($true){
     win.on('focus',sjekk);
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
     win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);setTimeout(nyttNavn,35e3);
-    setTimeout(check,dev?1500:2e4);setInterval(sjekk,5*MIN);
+    // Første gang ventes det til MAYA vet om et spill er åpent, men høyst tre minutter.
+    const første=()=>spillMålt||process.uptime()>180?sjekk():setTimeout(første,2e3);setTimeout(første,dev?1500:2e4);
+    setInterval(sjekk,5*MIN);
+  }).catch(e=>{
+    // Uten vindu kan ingen trykke på noe. Det eneste som hjelper da, er en ny utgave, så den hentes og startes herfra.
+    console.error(e);if(state.trying===bundle.v)return;
+    const igjen=()=>check().catch(console.error).then(()=>{if(next)restart(true);else setTimeout(igjen,5*MIN)});igjen()
   });
 };

@@ -7,19 +7,19 @@ on:
     paths: ['.github/workflows/tastatur.yml', 'program/tastatur-app-test.js', 'side/tastatur-test.js', 'side/aitastatur-test.js', 'side/fokusminne.js', 'side/hintpil.js']
 permissions:
   contents: read
-concurrency: { group: tastatur, cancel-in-progress: true }
+concurrency: { group: "tastatur-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   program:
     runs-on: windows-latest
     timeout-minutes: 15
     defaults: { run: { working-directory: program } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - run: npm ci && node node_modules/electron/install.js
         shell: bash
-      - run: npm i --no-save playwright
+      - run: npm i --no-save playwright@1.66.1
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - run: node tastatur-app-test.js
   side:
@@ -27,10 +27,10 @@ jobs:
     timeout-minutes: 25
     strategy: { fail-fast: false, matrix: { test: [tastatur-test, aitastatur-test, menyfokus-test] } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - run: npm i --no-save playwright && npx playwright install chromium
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install chromium
         shell: bash
       - run: python side/build.py
         env: { PYTHONUTF8: '1' }
