@@ -17,7 +17,9 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
     try{fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
   let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
   // Kommer siden aldri i gang, gjøres noe annet. Sekundene telles ett og ett, så tiden PC-en har vært i dvale ikke er med.
-  const vakt=(sek,f)=>{clearInterval(watch);let n=0;watch=setInterval(()=>{if(++n<sek)return;clearInterval(watch);f()},1e3)};
+  const vakt=(sek,f)=>{clearInterval(watch);let n=0;watch=setInterval(()=>{if(++n<sek)return;clearInterval(watch);f()},1e3)},VAKT=dev&&+process.env.ALTMULIG_VAKT;
+  // Er state.json låst akkurat nå, skal ikke det stoppe det som egentlig skulle skje.
+  const lagreState=()=>{try{saveState()}catch(e){console.error(e)}};
   // Ikonet følger utgaven, ikke installasjonen, og ligger som en fil i datamappen, for det er den snarveiene viser. Et nytt ikon får et nytt filnavn, så Windows ikke viser det gamle fra minnet.
   const IKONFIL=(()=>{const b=bundle.files['maya.ico'];if(!b||!win32)return'';const f=path.join(DIR,`maya-${createHash('sha256').update(b).digest('hex').slice(0,8)}.ico`),d=Buffer.from(b,'base64');try{if(!fs.existsSync(f)||fs.statSync(f).size!==d.length)fs.writeFileSync(f,d);return f}catch(e){console.error(e);return''}})(),
     icon=(()=>{const n=bundle.files['icon.png'],i=IKONFIL?nativeImage.createFromPath(IKONFIL):null;return i&&!i.isEmpty()?i:n?nativeImage.createFromBuffer(Buffer.from(n,'base64')):nativeImage.createFromPath(path.join(base,'icon.png'))})(),trayIkon=()=>IKONFIL||icon.resize({width:32,height:32});
@@ -96,7 +98,8 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     // Et spill kan ha blitt åpnet mens det ble lagret.
     if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode())return restart(vis);
     killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();
-    vakt(30,()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())});
+    // En opptatt PC kan bruke lang tid én gang. Derfor prøves utgaven en gang til etter en omstart før main.js legger den bort.
+    vakt(VAKT||30,()=>{state.trying=bundle.v;state.tries=1;lagreState();restart(win.isVisible())});
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next){if(motor?.klar()&&!win.isVisible())await byttMotor(false);return}
@@ -104,8 +107,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true,true)};
   app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
-  // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
-  let svikt=0,sviktet;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
+  // Av seg selv spørres det ikke mens et spill er åpent. Er det over et døgn siden sist, spørres det likevel når spillet ligger bak et annet vindu, for den som alltid har et spill åpent, skal også få nye utgaver. Den hentes bare, og tas i bruk neste gang MAYA starter. Det spørres også sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
+  let svikt=0,sviktet;const lest=[],lengeSiden=()=>Math.abs(Date.now()-state.spurt)>1440*MIN,sjekk=()=>{if((!spillApent||!spiller&&lengeSiden())&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
+  if(!Number.isFinite(state.spurt)){state.spurt=Date.now();lagreState()}
   // Bare én sjekk om gangen. Spør du mens en går, får du svaret fra den.
   let sjekker=null;const check=()=>sjekker||=sjekkNy().finally(()=>{sjekker=null});
   // Filen skrives ferdig ved siden av før noe byttes. Utgaven som kjører, flyttes så til forrige.json uten å ta mer plass.
@@ -128,7 +132,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
       if(!b&&t===fraNett){feil=Error('net::ERR_NOT_AN_UPDATE');continue}
       if(b&&b.shell<=SHELL&&lib.newer(b.v,ready||bundle.v)&&!state.bad.includes(b.v))try{await lagreNy(t);next=b;ready=b.v}catch(e){console.error(e);feil=e;continue}
       lest.push(t);if(lest.length>2)lest.shift()}
-    svikt=feil?svikt+1:0;sviktet=feil;
+    svikt=feil?svikt+1:0;sviktet=feil;if(!feil&&Math.abs(Date.now()-state.spurt)>60*MIN){state.spurt=Date.now();lagreState()}
     const v=ready;if(v){menu();send('oppdatering',v);quiet()}
     else motorSjekk()
     return v;
@@ -1057,6 +1061,8 @@ while($true){
   const own=e=>e.sender===win?.webContents&&e.senderFrame?.url.startsWith('app://alt/');
   ipcMain.on('info',e=>{e.returnValue=own(e)?{v:bundle.v,news:bundle.news||[],platform:dev?'win32':process.platform,packaged:!dev}:{}});
   ipcMain.handle('kall',async(e,n,...a)=>{try{if(!own(e)||!Object.hasOwn(api,n))throw Error('EPERM: unknown call');const r=await api[n](...a);return{ok:r&&typeof r==='object'?true:r}}catch(x){return{err:x.message}}});
+  // Startet MAYA på nytt i en ny utgave, må siden komme i gang. Ellers prøves det én gang til, og så hentes den forrige. Vakten går før vinduet lages, så den også virker når det er det som svikter.
+  if(state.trying===bundle.v)vakt(VAKT||60,()=>restart(win?win.isVisible():!process.argv.includes('--skjult')));
   app.whenReady().then(()=>{
     const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src app:; img-src data:; media-src app:; connect-src 'none'";
     protocol.handle('app',r=>{const n=new URL(r.url).pathname.slice(1)||'index.html';if(n==='lite.html')return new Response(liteSide(),{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});if(n==='index.html')return new Response(bundle.files[n],{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP}});
@@ -1073,7 +1079,10 @@ while($true){
     win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);setTimeout(nyttNavn,35e3);
     // Første gang ventes det til MAYA vet om et spill er åpent, men høyst tre minutter.
     const første=()=>spillMålt||process.uptime()>180?sjekk():setTimeout(første,2e3);setTimeout(første,dev?1500:2e4);
-    // Startet MAYA på nytt i en ny utgave, må siden komme i gang. Ellers prøves det én gang til, og så hentes den forrige.
-    if(state.trying===bundle.v)vakt(dev&&+process.env.ALTMULIG_VAKT||60,()=>restart(win.isVisible()));setInterval(sjekk,5*MIN);
+    setInterval(sjekk,5*MIN);
+  }).catch(e=>{
+    // Uten vindu kan ingen trykke på noe. Det eneste som hjelper da, er en ny utgave, så den hentes og startes herfra.
+    console.error(e);if(state.trying===bundle.v)return;
+    const igjen=()=>check().catch(console.error).then(()=>{if(next)restart(true);else setTimeout(igjen,5*MIN)});igjen()
   });
 };

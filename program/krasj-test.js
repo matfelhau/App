@@ -1,5 +1,5 @@
 // Prøver en ny side som krasjer etter bytte uten omstart. Den skal legges bort, og appen skal gå tilbake til forrige gode utgave.
-// Kjør fra program/ etter pakk.js med samme nøkkel: ALTMULIG_NOKKEL=<mappe> node krasj-test.js, på Linux med xvfb-run -a foran. Tar rundt 45 sekunder på Linux og to til fire minutter på Windows.
+// Kjør fra program/ etter pakk.js med samme nøkkel: ALTMULIG_NOKKEL=<mappe> node krasj-test.js, på Linux med xvfb-run -a foran. Tar rundt to og et halvt minutt på Linux og tre til seks minutter på Windows, for en side som ikke kommer i gang, får ett forsøk til før den legges bort.
 // På Windows måles et ekte vindu (liksomspill.exe) med det ekte måleskriptet. Det er lukket mens utgavene byttes, for MAYA venter ellers til spillet er over.
 const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),crypto=require('crypto'),{execSync,execFileSync,spawn}=require('child_process'),win32=process.platform==='win32';
 const V0=JSON.parse(fs.readFileSync('src/bundle.json','utf8')).v,opp=n=>V0.replace(/\d+$/,x=>+x+n),GOD=opp(1),DARLIG=opp(2),SPILL=win32?'liksomspill':'Counter-Strike 2',PORT=8124;let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(x).slice(0,600))},wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(fn,ms=15000)=>{for(let t=0;t<ms;t+=200){try{if(await fn())return true}catch{}await wait(200)}return false};
@@ -20,7 +20,7 @@ const f=D+'app/data.json',sum=()=>{let S;try{S=J(D+'app/data-kopi-naa.json')[1].
   await p.evaluate(()=>claude.use('desktop').then(d=>d.own.check())).catch(()=>{});await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];w.isFocused=()=>false;w.show();w.emit('blur')})};
  await bytt(sign(GOD));ok('god side byttes inn',await until(()=>state().ok===GOD,win32?6e4:15e3),JSON.stringify(state()));await wait(3000);
  const gammel=await a.evaluate(()=>String(process.pid)).catch(()=>'');ok('kjenner prosessen som kjører',pids().includes(gammel),[gammel,pids()].join(' | '));await bytt(sign(DARLIG,d=>d.files['index.html']='<!DOCTYPE html><h1>x</h1><script>throw Error("ødelagt")</script>'));
- ok('ødelagt side legges bort',await until(()=>state().bad.includes(DARLIG),45000));ok('starter på nytt',await until(()=>{const q=pids();return q.length&&!q.includes(gammel)},win32?6e4:15e3),pids());await wait(4000);
+ ok('ødelagt side legges bort',await until(()=>state().bad.includes(DARLIG),18e4));ok('starter på nytt',await until(()=>{const q=pids();return q.length&&!q.includes(gammel)},win32?6e4:15e3),pids());await wait(4000);
  const før=sum();
  ok('tilbake på forrige gode utgave',state().ok===GOD&&state().data===GOD,JSON.stringify(state()));ok('gamle data er med',J(f).days['2026-12-25'].a.Valheim===90);
  ok('minuttene fra før krasjet er der',før>.2,før);apne();ok('måler videre etterpå',await until(()=>sum()>før+.2,win32?18e4:9e4),`${før} ${sum()}`);await lukk();
