@@ -6,7 +6,7 @@ let pjsFane='naa',pjsW='',pjsMer=false;const PJSE=new Map,pjsHenter=new Set;
 const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer(),pjsF=()=>{if(pjsW!==aiValgt){pjsW=aiValgt;pjsFane='naa';pjsMer=false}return pjsFane};
 const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const O=aiAlleOkter().filter(o=>o.w===pjsNavn());return O.length?aiEgne(O).reduce((a,b)=>b.e>a.e?b:a).id:''};
 // Prosjektet slik ideer.js bruker det. Økter uten mappe har ingen idéer.
-const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
+const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&(IDEMAPPE.get(w)||pjsId());return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
 async function pjsHent(){
   if(!own||demo||!pjsI()||!pjsNavn()||document.hidden||playing())return;
   const w=pjsNavn();if(pjsHenter.has(w))return;const id=pjsId();if(!id)return;
