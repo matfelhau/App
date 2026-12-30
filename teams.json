@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:19:20Z",
+ "updated": "2026-12-30T01:20:44Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Speed check done, nothing slower. The Settings changes are approved for 0.172.0",
-   "updated": "2026-12-30T00:34:18Z",
+   "doing": "One way of writing all over, approved for 0.172.0",
+   "updated": "2026-12-30T01:20:42Z",
    "log": [
+    [
+     "waiting",
+     "Speed check done, nothing slower. The Settings changes are approved for 0.172.0",
+     "2026-12-30T00:34:18Z"
+    ],
     [
      "waiting",
      "Småting i Settings er klare for 0.172.0, venter på Test",
@@ -112,11 +117,6 @@
      "working",
      "Fixing one button on the new Settings page",
      "2026-12-29T18:51:24Z"
-    ],
-    [
-     "working",
-     "Nye Settings er sendt til Test. Kjører de siste prøvene",
-     "2026-12-29T18:38:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
