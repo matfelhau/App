@@ -60,8 +60,8 @@ const REGLER=[
   ['Per hour played uten tall',(s,L)=>s==='spending'?par(L,(x,i)=>L[i-1]==='Per hour played'&&x==='–'):[]],
   ['spill som aldri rører seg på Arcade',(s,L)=>s==='arcade'?par(L,(x,i)=>x==='0.0%'&&L[i-1]==='10.0'):[]],
 ];
-// Det på siden for en ferdig periode som med vilje handler om nå: rekka du er på, de siste to timene, ukedagene og klokka de siste ukene, boksen for denne måneden, det som kommer, og året bak en dato.
-const FAST=L=>{const ut=[];for(let i=0;i<L.length;i++){const x=L[i];if(x==='Your days'||/^When you use /.test(x))break;if(x==='Last two hours'){while(i<L.length&&L[i]!=='On the PC')i++;i--;continue}if(x==='Coming up'){while(i<L.length&&L[i]!=='Where it went')i++;i--;continue}
+// Det på siden for en ferdig periode som med vilje handler om nå: rekka du er på, de siste to timene, ukedagene og klokka de siste ukene, det som er bygget denne uka, boksen for denne måneden, det som kommer, og året bak en dato.
+const FAST=L=>{const ut=[];for(let i=0;i<L.length;i++){const x=L[i];if(x==='Your days'||x==='Built this week'||/^When you use /.test(x))break;if(x==='Last two hours'){while(i<L.length&&L[i]!=='On the PC')i++;i--;continue}if(x==='Coming up'){while(i<L.length&&L[i]!=='Where it went')i++;i--;continue}
   if(x==='Days in a row'){i++;while(/^(Record|Start a session today|Play today to start)$/.test(L[i+1]))i++;continue}if(x==='January'&&/kr$/.test(L[i+1])){i+=2;continue}if(/games? did not answer/.test(x)){i++;continue}if(/^(Still going|Ended 31 December|Went on into 2027)$/.test(x))continue;ut.push(x.replace(/, yesterday$/,', 31 Dec').replace(/(\d+ \w+) 2026$/,'$1'))}return ut};
 (async()=>{const b=await chromium.launch(),F={};
 const kjor=async([tid,slutt])=>{const naa=+new Date(tid),D=lag(slutt?+new Date(slutt):naa),t=tid+(slutt?', ingenting brukt':'');for(const k in D.days)if(k<'2025-01-01')delete D.days[k];D.sess=D.sess.filter(x=>x.s>=+new Date(2025,0,1));
