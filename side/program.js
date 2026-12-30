@@ -20,12 +20,13 @@ function who(m){
 }
 function whoProg(m){
   const k=(m.n||'').toLowerCase();if(NTEVINDU.test(k))return['NTE launcher','Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
-  const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&FORAN.test(k))return[m.n,'Annet'];if(f&&!kj&&VERKTOY.has(likt(f[1])))return[f[1],'Annet'];if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[has(NAVN,f[1])?NAVN[f[1]]:f[1],'Spill'];
+  const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&FORAN.test(k))return[m.n,'Annet'];if(f&&!kj&&(VERKTOY.has(likt(f[1]))||/ dedicated server$/i.test(f[1])||erVerktoyMappe(p)))return[f[1],'Annet'];if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[has(NAVN,f[1])?NAVN[f[1]]:f[1],'Spill'];
   const i=/\\itch\\apps\\([^\\]+)\\/i.exec(p);if(i&&!HJELP.test(k)&&!FORAN.test(k))return[i[1].replace(/-/g,' ').replace(/(^| )\S/g,x=>x.toUpperCase()),'Spill'];
   const u=/\\([^\\]+?)(?: games?)?\\[^\\]+\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj)return[has(NAVN,u[1])?NAVN[u[1]]:u[1],'Spill']; // spill laget med Unreal
   if(k==='explorer')return['Filutforsker','Annet'];if(k==='applicationframehost')return['Windows-app','Annet'];
   const d=(m.d||'').trim(),n=d&&d.length<50?d:m.n;if(kj)return[n,kj];if(FORAN.test(k))return[n,'Annet'];
   // Butikken vet hvilken mappe spillet ligger i, også når det er lagt i en egen mappe. Er det målt før, beholder det navnet sitt.
+  if(!f&&erVerktoyMappe(p))return[n,'Annet'];
   const e=!f&&!HJELP.test(k)&&p&&BIB.find(e=>iMappen(p,e.d));if(e)return[has(store.apps,n)?n:e.n,'Spill'];
   return[n,m.u&&!NOT.test(k)&&!HJELP.test(k)&&!VERKTOY.has(likt(m.d||m.n))||KJENT.has(p.toLowerCase())?'Spill':'Annet'];
 }

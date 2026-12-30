@@ -33,7 +33,7 @@ function omsRad(t,a,al){
 // Cover til sanger i spillelistene som aldri er spilt her. Bare for det du ser på, og én sang om gangen. Først det som ligger på PC-en, så MusicBrainz og Cover Art Archive.
 const omsLett=new Set,OMSFEIL=new Map;let omsGang=false,omsVent=0,omsPause=0;
 async function omsLet(){
-  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||document.hidden||Date.now()<omsVent||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):(store.lister||[]).flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
+  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||document.hidden||iVente(omsVent,3e5)||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):(store.lister||[]).flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
   try{for(const x of S){
     if(!x[0]||!x[1])continue;const a=x[1],al=x[2]||x[0],k=albKey(a,al);if(omsLett.has(k)||omsHar(a,al)||koVenter(OMSFEIL,k))continue;nå=k;if(KOPI.get(k)===undefined)await kopiLes(a,al);if(omsHar(a,al))continue;
     const h=store.lytt?.find(s=>s?.[3]&&likN(s[3])!==likN(al)&&lstNk(s)===lstNk(x));if(h){if(KOPI.get(albKey(h[1],h[3]))===undefined)await kopiLes(h[1],h[3]);omsRad(h[0],h[1],h[3]);if(x[2]===h[3])continue}
@@ -55,7 +55,7 @@ function albNeste(){
   for(const[k,r]of[...M].sort((a,b)=>b[1].m-a[1].m).slice(0,300))if(!ALBUM.has(k)&&artId(sjNokkel(r.q[0]))&&!koVenter(ALBFEIL,k))return r.q;
 }
 async function hentAlbum(q){
-  if(albGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||Date.now()<albVent)return;q||=albNeste();if(!q){albVent=Date.now()+6e4;albLedig=true;return}albLedig=false;const k=albKey(...q);albGang=true;if(!ALBUM.has(k))ALBUM.set(k,null);
+  if(albGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||iVente(albVent,3e5))return;q||=albNeste();if(!q){albVent=Date.now()+6e4;albLedig=true;return}albLedig=false;const k=albKey(...q);albGang=true;if(!ALBUM.has(k))ALBUM.set(k,null);
   try{const f=await albLes(...q,true);if(!f||f.u){await albLes(...q);albVent=Date.now()+3e3}ALBFEIL.delete(k);albPause=0;albNy()}catch{if(!ALBUM.get(k)?.T)ALBUM.delete(k);if(!playing())koFeil(ALBFEIL,k);albVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(albPause++)));albNy()}finally{albGang=false}
 }
 // Linjen under overskriften når sanglisten mangler. Siden som er åpen, går foran i køen.

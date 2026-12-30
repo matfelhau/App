@@ -6,6 +6,8 @@ module.exports=d=>{
   let D={pause:false,feil:{},spill:[]};try{const x=JSON.parse(fs.readFileSync(FIL,'utf8'));D={pause:x.pause===true,feil:x.feil&&typeof x.feil==='object'?x.feil:{},spill:Array.isArray(x.spill)?x.spill.filter(t=>typeof t==='string').slice(-200):[]}}catch{}
   const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('jobber.json: '+e.message)}};
   let nå=null,venter=[],opptatt=false,tidligst=Date.now()+VENT.start,sagt='',slutt=false,hvorfor='',igjen=false;const holdt=new Set;
+  // Ble klokka på PC-en stilt tilbake, ligger tidspunktet lenger fram enn det noen gang settes. Da ventes det ikke.
+  const iVente=(t,maks)=>{const igjen=t-Date.now();return igjen>0&&igjen<=maks};
   const status=()=>{const t=JSON.stringify({pause:D.pause,hvorfor,na:nå?{type:nå.type,...nå.vis,pst:nå.pst}:null,venter:venter.length,feilet:venter.filter(j=>D.feil[j.id]?.n>=3).length});if(t!==sagt){sagt=t;d.si?.(t)}return t};
   // Et spill kan være åpent uten å ha vært foran på lenge. Derfor sjekkes også programmene som er tatt opp før, mot listen i Windows.
   const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,'')));r(D.spill.some(s=>N.has(s)))})});
@@ -16,7 +18,7 @@ module.exports=d=>{
   async function runde(){
     if(opptatt||slutt)return void(igjen=true);opptatt=true;
     try{for(;;){igjen=false;venter=await finn();for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';status();
-      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!(D.feil[j.id]?.neste>Date.now()));if(!j||hvorfor||slutt||Date.now()<tidligst)break;
+      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil)));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
       nå={...j,pst:0,stopp:new AbortController};status();const vakt=setInterval(()=>kan().then(h=>{if(h){hvorfor=h;stopp(h)}}),d.vakt||15e3);
       try{logg('starting '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});logg('done '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
       catch(e){if(!nå.stopp.signal.aborted){const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`ERROR ${j.id}, attempt ${n}: ${e.message}`)}}

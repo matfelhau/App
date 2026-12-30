@@ -959,7 +959,9 @@ while($true){
       let sfeil=null;const bort=(f,o)=>{try{fs.rmSync(f,{force:true,maxRetries:3,...o})}catch(e){sfeil||=e}};
       for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-(for-|kopi|skadet-|ulest-).*\.json$|\.skadet$/.test(n))bort(path.join(DATA,n));for(const m of[LITE,VB,PRIKON,VAREB])bort(m,{recursive:true});
       // Listene som er hentet fra nettet, hentes igjen når de trengs. saker.js har sine i minnet også.
-      try{saker?.glem()}catch(e){sfeil||=e}for(const n of['typer.json','typer.json.tmp'])bort(path.join(DIR,'omspill',n));if(sfeil)throw sfeil;return true}
+      try{saker?.glem()}catch(e){sfeil||=e}try{opptak?.glemVekk()}catch(e){sfeil||=e}// Snarveiene Explorer startet spillene med, og navnene på opptak som alt er slettet.
+      try{for(const n of fs.readdirSync(path.join(DIR,'snarveier')))if(/^start-[0-9a-f]{16}\.lnk$/.test(n))bort(path.join(DIR,'snarveier',n))}catch(e){if(e.code!=='ENOENT')sfeil||=e}
+      for(const n of['typer.json','typer.json.tmp'])bort(path.join(DIR,'omspill',n));if(sfeil)throw sfeil;return true}
     return null};
   const eksport=a=>{const d=new Date,n=`MAYA ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     // En kopi du har fra før, skrives aldri over.
