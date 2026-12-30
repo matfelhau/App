@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:43:03Z",
+ "updated": "2026-12-30T05:44:47Z",
  "teams": [
   {
    "id": "development",
@@ -186,9 +186,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Checked the new pages against the chosen sketches",
-   "updated": "2026-12-30T04:56:30Z",
+   "doing": "New sketches are ready to choose from",
+   "updated": "2026-12-30T05:44:46Z",
    "log": [
+    [
+     "waiting",
+     "Checked the new pages against the chosen sketches",
+     "2026-12-30T04:56:30Z"
+    ],
     [
      "idle",
      "Looked over the pictures of Ask Maya and approved them",
@@ -233,11 +238,6 @@
      "waiting",
      "The sketch of new Codex chats is ready to choose from",
      "2026-12-29T18:51:57Z"
-    ],
-    [
-     "working",
-     "Sketching how new Codex chats look in MAYA",
-     "2026-12-29T17:51:31Z"
     ]
    ],
    "asked": "2026-12-30T03:51:51Z"
