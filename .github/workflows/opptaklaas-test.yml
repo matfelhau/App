@@ -3,14 +3,14 @@ name: Prøv låste filer og avbrutte opptak på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', '.github/workflows/opptaklaas-test.yml']
+    paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: 9b598b82c7961815a172af452be1c56771e4a6ef }
+env: { NY: 16da569865d7d8e5b0e92c2856423f1cbce9a1d1 }
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde, data, kopihent] } }
+    strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde, data, kopihent, oppdater, avslag, drept] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -49,10 +49,11 @@ jobs:
       # Kopien i hele appen mens et antivirus holder på filene.
       - if: matrix.del == 'kopi'
         run: node p/program/kopisjekk-app-test.js ny/program laast
-      - if: ${{ contains(fromJSON('["lukk", "krasj", "drap"]'), matrix.del) }}
+      - if: ${{ contains(fromJSON('["lukk", "krasj", "drap", "oppdater", "avslag", "drept"]'), matrix.del) }}
         shell: powershell
         run: |
           Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue
           Add-Type -OutputAssembly "$PWD\p\program\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition 'using System;using System.Drawing;using System.Windows.Forms; public class P:Form { int i; P(){ Text="Liksom-spill"; ClientSize=new Size(1000,600); TopMost=true; DoubleBuffered=true; Timer t=new Timer(); t.Interval=30; t.Tick+=delegate{ i++; Invalidate(); if(i%20==0) Activate(); }; t.Start(); } protected override void OnPaint(PaintEventArgs e){ e.Graphics.Clear(Color.FromArgb(i%255,80,160)); e.Graphics.FillEllipse(Brushes.Gold,(i*7)%900,200,120,120); } [STAThread] public static void Main(){ Application.Run(new P()); } }'
-          node p/program/opptak-brudd-app-test.js ny/program ${{ matrix.del }}
+          # De tre siste: MAYA starter på nytt eller dør mens spillet går videre.
+          if('oppdater','avslag','drept' -contains '${{ matrix.del }}'){ node p/program/opptak-omstart-app-test.js ny/program ${{ matrix.del }} nokkel }else{ node p/program/opptak-brudd-app-test.js ny/program ${{ matrix.del }} }
           exit $LASTEXITCODE
