@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T18:46:46Z",
+ "updated": "2026-12-30T18:52:41Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.192.0 on every page and on Windows",
-   "updated": "2026-12-30T18:43:55Z",
-   "next": "Give a yes or a no",
-   "version": "0.192.0",
+   "doing": "Testing 0.192.0 on Windows",
+   "updated": "2026-12-30T18:52:37Z",
+   "next": "0.193.0",
    "log": [
+    [
+     "working",
+     "Testing 0.192.0 on every page and on Windows",
+     "2026-12-30T18:43:55Z"
+    ],
     [
      "idle",
      "Approved 0.191.0",
@@ -174,11 +178,6 @@
      "working",
      "Testing 0.188.0 on Windows",
      "2026-12-30T15:39:47Z"
-    ],
-    [
-     "idle",
-     "Approved 0.187.0",
-     "2026-12-30T15:34:54Z"
     ]
    ]
   },
@@ -305,10 +304,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "waiting",
-   "doing": "Keeping the order of the next versions",
-   "updated": "2026-12-29T00:52:29Z",
-   "next": "0.143.0, then the new side menu",
+   "doing": "0.190.0 is out, 0.191.0 is tested and waiting to go out",
+   "updated": "2026-12-30T18:52:38Z",
    "log": [
+    [
+     "waiting",
+     "Keeping the order of the next versions",
+     "2026-12-29T00:52:29Z"
+    ],
     [
      "working",
      "Handing out side panels for Music and Sessions",
@@ -353,11 +356,6 @@
      "working",
      "0.116.0 and 0.117.0 are out. Everyone works on fixes",
      "2026-12-28T13:51:44Z"
-    ],
-    [
-     "working",
-     "World and Territory War are out. Everyone has tasks: only fixes and speed",
-     "2026-12-28T12:51:45Z"
     ]
    ]
   },
@@ -424,10 +422,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Session fixes are ready for testing",
-   "updated": "2026-12-30T18:15:51Z",
+   "status": "idle",
+   "doing": "Went through Overview, Sessions and PC time, 11 mistakes fixed",
+   "updated": "2026-12-30T18:52:37Z",
+   "version": "0.192.0",
    "log": [
+    [
+     "waiting",
+     "Session fixes are ready for testing",
+     "2026-12-30T18:15:51Z"
+    ],
     [
      "working",
      "Reviewing Overview, Sessions and PC time",
@@ -472,11 +476,6 @@
      "waiting",
      "Safer updates are ready for testing",
      "2026-12-30T11:43:05Z"
-    ],
-    [
-     "working",
-     "Reviewing how MAYA updates itself",
-     "2026-12-30T10:52:08Z"
     ]
    ]
   },
@@ -484,9 +483,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "idle",
-   "doing": "Six fixes for recordings and Clips are out in 0.189.0",
-   "updated": "2026-12-30T17:51:30Z",
+   "doing": "Went through Gacha and Characters, 13 mistakes fixed",
+   "updated": "2026-12-30T18:52:37Z",
+   "version": "0.192.0",
    "log": [
+    [
+     "idle",
+     "Six fixes for recordings and Clips are out in 0.189.0",
+     "2026-12-30T17:51:30Z"
+    ],
     [
      "waiting",
      "Six fixes for recordings and Clips are with the test team",
@@ -531,11 +536,6 @@
      "idle",
      "All 44 test parts on Windows pass",
      "2026-12-30T07:51:41Z"
-    ],
-    [
-     "working",
-     "Making the tests on Windows catch real faults",
-     "2026-12-30T06:51:37Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -664,9 +664,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Checking that numbers match across Stats, Compare and All stats",
-   "updated": "2026-12-30T17:51:30Z",
+   "doing": "Fixed five mistakes in Stats, Compare and All stats, running the last tests",
+   "updated": "2026-12-30T18:52:37Z",
+   "next": "Hand the fixes to testing",
    "log": [
+    [
+     "working",
+     "Checking that numbers match across Stats, Compare and All stats",
+     "2026-12-30T17:51:30Z"
+    ],
     [
      "working",
      "Checking the numbers on Stats",
@@ -711,11 +717,6 @@
      "waiting",
      "Fixes for lookups from the web are with the test team",
      "2026-12-30T12:34:13Z"
-    ],
-    [
-     "working",
-     "Reviewing everything MAYA gets from the internet",
-     "2026-12-30T11:52:05Z"
     ]
    ]
   },
@@ -724,7 +725,7 @@
    "name": "Animation",
    "status": "working",
    "doing": "Measuring what MAYA uses in the background on Windows",
-   "updated": "2026-12-30T17:51:30Z",
+   "updated": "2026-12-30T18:52:37Z",
    "log": [
     [
      "working",
