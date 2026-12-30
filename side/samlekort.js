@@ -34,7 +34,7 @@ const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
   // Hentes det ekte bildet fortsatt, er flaten tom. Tegnet er for spill som ikke har noe bilde.
   if(own&&(S.some(p=>BVENT.has('stor:'+p)||BVENT.has('liten:'+p))||ikVenter(n,true)||fra))return[null,0,1];const g=has(GLYPH,n)?GLYPH[n][0]:erProgKort(n)?TIKON[catOf(n)]||'monitor':'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
-const kdur=m=>{m=Math.round(m);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+const kdur=m=>{m=visMin(m);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60);return h?`${h} h ${p2(m%60)}`:`${m} min`},rund=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 // naa: effekten på kortet med en gang, til bildefilen. Ellers kommer den når kortet synes (korteffekt.js).
 function tegn(x,W,naa,e=document.createElement('canvas')){
   const H=Math.round(W*1.42),[r,,rc,F]=x.ramme||rang(x.m),c=e.getContext('2d'),k=W/250,p=W*.04,iw=W-2*p,top=38*k,ay=p+top,skj=skjultSpill(x.n),B=skj?null:kortMotiv(x.n),[img,ekte]=B||skj||kortVenter(x.n)?[null,0]:motiv(x.n),vei=r==='In progress',fullt=!!B&&RANG.findIndex(q=>q[0]===r)>-1&&rang(x.m)[1]>=100&&!x.ramme,tone=(has(GLYPH,x.n)&&GLYPH[x.n][1])||farge(x.n);
