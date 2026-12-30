@@ -1,0 +1,24 @@
+name: Game Market og tallene på Windows
+# Sideprøvene av Game Market og tallene på Windows. Kjøres bare fra grenen til Game Market, så den aldri står foran en utgave.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-kezdl3']
+    paths: ['.github/workflows/gmwin.yml', 'side/gmside.js', 'side/tallene-test.js']
+permissions:
+  contents: read
+concurrency: { group: gmwin, cancel-in-progress: true }
+jobs:
+  side:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { test: [bors-test, coins-test, katalog-test, smalt-test, tallene-test] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright && npx playwright install chromium
+        shell: bash
+      - run: python side/build.py
+        env: { PYTHONUTF8: '1' }
+      - run: node side/${{ matrix.test }}.js
