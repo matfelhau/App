@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:01:42Z",
+ "updated": "2026-12-30T11:02:06Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Running the last tests of 0.180.0",
-   "updated": "2026-12-30T10:51:31Z",
-   "version": "0.180.0",
+   "status": "idle",
+   "doing": "0.180.0 is out",
+   "updated": "2026-12-30T11:02:05Z",
    "log": [
+    [
+     "working",
+     "Running the last tests of 0.180.0",
+     "2026-12-30T10:51:31Z"
+    ],
     [
      "idle",
      "0.179.0 is out",
@@ -54,11 +58,6 @@
      "idle",
      "0.177.0 is out",
      "2026-12-30T08:51:18Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the last fixes to the new AI page",
-     "2026-12-30T08:17:14Z"
     ]
    ]
   },
