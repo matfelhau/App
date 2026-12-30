@@ -92,4 +92,6 @@ function drnDel(){
 }
 const drnFokus=()=>{if(!$('dlg').open)document.querySelector('.drnkn button')?.focus({preventScroll:true})};
 // Knappene bytter plass når runden går videre. Det andre trykket i et dobbelttrykk skal ikke treffe Stop.
+// Holdes Enter nede, følger fokus med til den neste knappen. Bare det første trykket teller.
+document.addEventListener('keydown',e=>{if(e.repeat&&e.target.closest?.('.drnkn'))e.preventDefault()},true);
 const drnEn=f=>()=>{if(globalThis.event?.detail>1)return;f();draw();drnFokus()},DRNDO={drnstart:drnEn(drnStart),drnaapne:drnEn(drnAapne),drnhopp:drnEn(drnHopp),drnstopp:drnEn(()=>{if(drnNaa())drnBort()})};
