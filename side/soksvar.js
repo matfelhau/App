@@ -23,8 +23,8 @@ function svDel(q){
 function svNavn(s){const k=s.replace(/\s+/g,''),L=toNavn().filter(svSpill);return L.find(n=>n.toLowerCase()===s)||L.find(n=>n.toLowerCase().startsWith(s))||L.find(n=>s.length>2&&n.toLowerCase().includes(s))||L.find(n=>k.length>1&&forbokst(n).startsWith(k))||''}
 const svSoyler=(G,n=5)=>`<div class="svs">${G.slice(0,n).map(([n,m])=>`<div>${ico(n)}<b class="el">${esc(vis(n))}</b><u><i style="width:${m/G[0][1]*100}%;background:${spillfarge(n)}"></i></u><span>${dur(m)}</span></div>`).join('')}</div>`;
 // Hver dag som en søyle. Dagene som ikke er kommet, og de før målingen startet, er tomme.
-function svDager(a,b,n,f=n?'a:'+n:'c:Spill'){
-  const D=[],idag=key(Date.now()),først=key(dayAt(Math.max(0,age())));for(let k=a;k<=b;k=pluss(k,1))D.push([k,k>idag||k<først?null:mins(dagerSiden(k),f)]);const top=Math.max(1,...D.map(d=>d[1]||0)),uke=D.length===7,kort=m=>m>=60?`${Math.floor(m/60)} h${uke&&Math.floor(m%60)?' '+Math.floor(m%60):''}`:Math.floor(m)+' min';
+function svDager(a,b,n,f=n?'a:'+n:'c:Spill',tid=mins){
+  const D=[],idag=key(Date.now()),først=key(dayAt(Math.max(0,age())));for(let k=a;k<=b;k=pluss(k,1))D.push([k,k>idag||k<først?null:tid(dagerSiden(k),f)]);const top=Math.max(1,...D.map(d=>d[1]||0)),uke=D.length===7,kort=m=>m>=60?`${Math.floor(m/60)} h${uke&&Math.floor(m%60)?' '+Math.floor(m%60):''}`:Math.floor(m)+' min';
   return`<div class="svd ${uke?'uke':''}" style="--c:${n?spillfarge(n):'var(--acc)'}">${D.map(([k,m])=>`<div class="${k===idag?'na':m===null?'svik':''}" data-tip="${esc(`${svLang(k)}\t${m===null?k>idag?'Not yet':'Not tracked':m>=1?dur(m):f===''||f==='c:AI'?dur(0):'No games'}`)}">${uke?`<span>${m===null?'':kort(m)}</span>`:''}<i style="height:${m?Math.max(3,m/top*(uke?56:72)):2}px"></i>${uke?`<span class="m">${k===idag?'Today':WD[(from(k).getDay()+6)%7]}</span>`:''}</div>`).join('')}</div>${uke?'':`<p class="svf m"><span>${fmt(from(a),SH)}</span><span>${b>=idag&&a<=idag?`<em style="left:${(D.findIndex(d=>d[0]===idag)+.5)/D.length*100}%">Today</em>`:fmt(from(b),SH)}</span></p>`}`;
 }
 function svPeriode({t,n}){
