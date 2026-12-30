@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T10:51:34Z",
+ "updated": "2026-12-30T10:51:40Z",
  "teams": [
   {
    "id": "development",
@@ -603,11 +603,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Review of recording is done",
-   "updated": "2026-12-30T09:57:49Z",
-   "next": "The next review when it is ready",
+   "status": "working",
+   "doing": "Reviewing how MAYA saves and restores data",
+   "updated": "2026-12-30T10:51:31Z",
    "log": [
+    [
+     "idle",
+     "Review of recording is done",
+     "2026-12-30T09:57:49Z"
+    ],
     [
      "working",
      "Reviewing how recordings start, stop and save",
@@ -652,11 +656,6 @@
      "idle",
      "Fixes for Events, Wishlist, Performance and Shortcuts are ready for the next version",
      "2026-12-29T22:07:32Z"
-    ],
-    [
-     "working",
-     "Fixing Shortcuts so web links are kept when MAYA updates",
-     "2026-12-29T22:02:51Z"
     ]
    ]
   },
