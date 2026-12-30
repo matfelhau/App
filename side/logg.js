@@ -8,16 +8,17 @@
 // Økta til et spill får .ap={program: minutter det sto åpent ved siden av}.
 // store.pris={dato: {spill: {halvtime: pris}}}, eldre dager {spill: [første, høyeste, laveste, siste]}. store.vekst={'butikk:id': [navn, [dato, GB], ...]}, bare når størrelsen endrer seg.
 // store.koaar=[[spill, inn i køen, ut av køen]]. Datoen er tom for det som lå der da lagringen begynte.
-const LOGGDAGER=400,PRISDAGER=30,LOGGHULL=6e4,LOGGSETT=new Map,LOGGIKKE=/^(explorer|javaw?|applicationframehost|textinputhost|systemsettings)$/;let loggSist=0,loggSlot='',loggKo=null,loggDag='';
+const LOGGDAGER=400,PRISDAGER=30,LOGGHULL=6e4,LOGGSETT=new Map,LOGGIKKE=/^(explorer|javaw?|applicationframehost|textinputhost|systemsettings)$/;let loggSist=0,loggVaken=0,loggSlot='',loggKo=null,loggDag='';
 const loggObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),loggPluss=(o,k,v)=>{o[k]=(has(o,k)?o[k]:0)+v};
 // Programfilen Windows melder, og navnet MAYA bruker.
 function loggNavn(){const M=new Map;for(const n in store.apps){const f=(String(store.apps[n]?.p||'').split('\\').pop().replace(/\.exe$/i,'')||String(store.apps[n]?.f||'')).toLowerCase();if(f&&!LOGGIKKE.test(f)&&!M.has(f))M.set(f,n)}return M}
-function loggApne(W,nå=Date.now()){
-  const hull=!loggSist||nå<loggSist||nå-loggSist>LOGGHULL,dt=hull?0:(nå-loggSist)/6e4;loggSist=nå;if(hull)LOGGSETT.clear();const M=loggNavn(),d=day(nå),t=new Date(nå).getHours();const g=cur&&catOf(cur.n)==='Spill'&&store.sess.findLast(x=>x.n===cur.n),økt=g&&nå-g.e<6e4?g:null;
+// Kommer listen sent fordi PC-en har det travelt, var programmene åpne hele tiden. b er sekundene PC-en har vært våken, så dvale regnes aldri med.
+function loggApne(W,nå=Date.now(),b=forrige?.b||0){
+  const før=loggSist,travel=b>loggVaken&&loggVaken>0&&b-loggVaken<=HULL&&Math.abs(nå-før-(b-loggVaken)*1e3)<6e4,hull=!før||nå<før||nå-før>LOGGHULL&&!travel;loggVaken=b;const dt=hull?0:(nå-loggSist)/6e4;loggSist=nå;if(hull)LOGGSETT.clear();const M=loggNavn(),d=day(nå),t=new Date(nå).getHours();const g=cur&&catOf(cur.n)==='Spill'&&store.sess.findLast(x=>x.n===cur.n),økt=g&&nå-g.e<6e4?g:null;
   for(const f of W){
     const n=M.get(f),sist=LOGGSETT.get(f);LOGGSETT.set(f,nå);if(!n||hull||catOf(n)===HIDE)continue;
     // Et program som mister vinduet et øyeblikk mens det starter, er ikke åpnet to ganger.
-    if(sist===undefined||nå-sist>LOGGHULL){loggPluss((d.o||={})[n]||={},t,1);dirty=true}loggPluss(d.v||={},n,dt);if(catOf(n)==='Spill'&&sist!==undefined)loggAapent(n,sist,nå);if(økt&&n!==økt.n&&catOf(n)!=='Spill')(økt.ap||={})[n]=Math.round(((økt.ap[n]||0)+dt)*100)/100;
+    if(sist===undefined||nå-sist>LOGGHULL&&sist!==før){loggPluss((d.o||={})[n]||={},t,1);dirty=true}loggPluss(d.v||={},n,dt);if(catOf(n)==='Spill'&&sist!==undefined)loggAapent(n,sist,nå);if(økt&&n!==økt.n&&catOf(n)!=='Spill')(økt.ap||={})[n]=Math.round(((økt.ap[n]||0)+dt)*100)/100;
     // Minuttene alene er ikke verdt en skriving i minuttet når ingen er ved PC-en. De blir med neste gang noe annet lagres, ellers hvert kvarter.
     if(nå-lastSave>9e5||nå<lastSave)dirty=true;
   }
