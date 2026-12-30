@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T15:51:39Z",
+ "updated": "2026-12-30T15:52:09Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Safer updates are out in 0.183.0",
-   "updated": "2026-12-30T13:51:16Z",
+   "status": "working",
+   "doing": "Checking how games are found and shown in Library",
+   "updated": "2026-12-30T15:52:08Z",
    "log": [
+    [
+     "idle",
+     "Safer updates are out in 0.183.0",
+     "2026-12-30T13:51:16Z"
+    ],
     [
      "waiting",
      "Update fixes delivered, waiting for testing",
@@ -472,11 +477,6 @@
      "idle",
      "Checked the packed next version, no problems found",
      "2026-12-30T07:57:41Z"
-    ],
-    [
-     "idle",
-     "Smoother Events panel is in 0.177.0",
-     "2026-12-30T07:51:41Z"
     ]
    ]
   },
