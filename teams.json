@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:51:23Z",
+ "updated": "2026-12-30T17:51:28Z",
  "teams": [
   {
    "id": "development",
@@ -425,10 +425,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Ten fixes for Library and Events are in 0.189.0",
-   "updated": "2026-12-30T16:51:32Z",
+   "status": "working",
+   "doing": "Checking Overview, Sessions and PC time",
+   "updated": "2026-12-30T17:51:27Z",
    "log": [
+    [
+     "idle",
+     "Ten fixes for Library and Events are in 0.189.0",
+     "2026-12-30T16:51:32Z"
+    ],
     [
      "waiting",
      "Ten Library and Events fixes delivered, waiting for testing",
@@ -473,11 +478,6 @@
      "waiting",
      "Every game on Events has a real color, ready for testing",
      "2026-12-30T10:02:17Z"
-    ],
-    [
-     "idle",
-     "League gives no points before a game is played, comes in 0.179.0",
-     "2026-12-30T09:51:24Z"
     ]
    ]
   },
@@ -664,10 +664,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "idle",
-   "doing": "Eleven fixes for voice input and Performance are out in 0.188.0",
-   "updated": "2026-12-30T16:51:32Z",
+   "status": "working",
+   "doing": "Checking the numbers on Stats",
+   "updated": "2026-12-30T17:51:25Z",
    "log": [
+    [
+     "idle",
+     "Eleven fixes for voice input and Performance are out in 0.188.0",
+     "2026-12-30T16:51:32Z"
+    ],
     [
      "idle",
      "Voice input review done, waiting for release",
@@ -712,11 +717,6 @@
      "waiting",
      "Music fixes are with the test team",
      "2026-12-30T11:06:46Z"
-    ],
-    [
-     "working",
-     "Reviewing the music part of the app",
-     "2026-12-30T10:52:08Z"
     ]
    ]
   },
