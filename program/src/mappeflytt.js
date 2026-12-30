@@ -4,11 +4,13 @@
 module.exports=d=>{
   const{fs,path,DIR,HOME,win32}=d,P=fs.promises,FIL=path.join(DIR,'aiflytt.json'),DYBDE=4,MAKS=d.maks||6000,TID=d.tid||4000,IGJEN=6e5;
   const lik=p=>{const r=path.resolve(p);return win32?r.toLowerCase():r},under=(a,b)=>{const r=path.relative(lik(b),lik(a));return!!r&&r!=='..'&&!r.startsWith('..'+path.sep)&&!path.isAbsolute(r)},rotenAv=p=>path.dirname(p)===p;
-  // [[hvor den lå, hvor den ligger]], den nyeste først.
-  let M=null;const alle=()=>{if(!M)try{const o=JSON.parse(fs.readFileSync(FIL,'utf8'));M=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&x.length===2&&x.every(s=>typeof s==='string'&&s.length<=1000&&path.isAbsolute(s))).slice(0,300)}catch{M=[]}return M};
+  // En disk som bare er koblet fra, er ikke en mappe som er flyttet. Da letes det ikke, og bare en mappe du har valgt selv, brukes i stedet.
+  const disk=d.disk||(p=>d.erMappe(path.parse(path.resolve(p)).root));
+  // [[hvor den lå, hvor den ligger, 1 når du valgte den selv]], den nyeste først.
+  let M=null;const alle=()=>{if(!M)try{const o=JSON.parse(fs.readFileSync(FIL,'utf8'));M=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&(x.length===2||x.length===3&&x[2]===1)&&x.slice(0,2).every(s=>typeof s==='string'&&s.length<=1000&&path.isAbsolute(s))).slice(0,300)}catch{M=[]}return M};
   // Mappen slik den er nå. Et prosjekt inne i en mappe som er flyttet, følger med den. Finnes ingen av dem, er svaret det samme som før.
-  const naa=p=>{if(typeof p!=='string'||!p||!path.isAbsolute(p)||!alle().length||d.erMappe(p))return p;let q=p;for(let n=0;n<6;n++){const x=alle().filter(([a])=>lik(a)===lik(q)||under(q,a)).sort((a,b)=>b[0].length-a[0].length)[0];if(!x)return p;q=path.join(x[1],path.relative(x[0],q));if(d.erMappe(q))return q}return p};
-  const sett=(fra,til)=>{if(!fra||!path.isAbsolute(fra)||!path.isAbsolute(til)||rotenAv(fra)||d.erMappe(fra)||!d.erMappe(til)||lik(fra)===lik(til))return false;M=[[fra,til],...alle().filter(([a])=>lik(a)!==lik(fra))].slice(0,300);d.put(FIL,JSON.stringify(M));return true};
+  const naa=p=>{if(typeof p!=='string'||!p||!path.isAbsolute(p)||!alle().length||d.erMappe(p))return p;let q=p;for(let n=0;n<6;n++){const er=disk(q),x=alle().filter(([a,,selv])=>(selv||er)&&(lik(a)===lik(q)||under(q,a))).sort((a,b)=>b[0].length-a[0].length)[0];if(!x)return p;q=path.join(x[1],path.relative(x[0],q));if(d.erMappe(q))return q}return p};
+  const sett=(fra,til,selv)=>{if(!fra||!path.isAbsolute(fra)||!path.isAbsolute(til)||rotenAv(fra)||d.erMappe(fra)||!d.erMappe(til)||lik(fra)===lik(til))return false;M=[selv?[fra,til,1]:[fra,til],...alle().filter(([a])=>lik(a)!==lik(fra))].slice(0,300);d.put(FIL,JSON.stringify(M));return true};
   // Angrer: mappen som ligger her nå, er ikke den prosjektet lå i.
   const bort=til=>{const n=alle().length;M=alle().filter(([,b])=>lik(b)!==lik(til||'.'));if(M.length===n)return false;d.put(FIL,JSON.stringify(M));return true};
   const glem=()=>{M=[];fs.rmSync(FIL,{force:true})};
@@ -33,6 +35,6 @@ module.exports=d=>{
     R.sort((a,b)=>b[0]-a[0]);return R.length&&(R.length===1||R[0][0]>R[1][0])?R[0][1]:''};
   // Kalles med stiene til prosjekter uten mappe. Går i bakgrunnen, én om gangen, og høyst hvert tiende minutt for hver.
   const T=new Map;let gaar=null;const let_=L=>{const N=[...new Set(L)].filter(p=>typeof p==='string'&&path.isAbsolute(p)&&!rotenAv(p)&&!(Math.abs(Date.now()-(T.get(lik(p))||0))<IGJEN)).slice(0,40);if(!N.length||gaar||d.spiller())return gaar;
-    return gaar=(async()=>{for(const p of N){if(d.spiller())break;T.set(lik(p),Date.now());if(d.erMappe(naa(p)))continue;try{const til=await finn(p);if(til)sett(p,til)}catch{}}})().finally(()=>{gaar=null})};
+    return gaar=(async()=>{for(const p of N){if(d.spiller())break;T.set(lik(p),Date.now());if(d.erMappe(naa(p))||!disk(p))continue;try{const til=await finn(p);if(til)sett(p,til)}catch{}}})().finally(()=>{gaar=null})};
   return{naa,sett,bort,glem,over,let:let_};
 };
