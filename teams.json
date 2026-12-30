@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T02:51:32Z",
+ "updated": "2026-12-30T02:51:53Z",
  "teams": [
   {
    "id": "development",
@@ -125,9 +125,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing MAYA with only a keyboard",
-   "updated": "2026-12-30T02:51:28Z",
+   "doing": "Testing the whole app with the keyboard",
+   "updated": "2026-12-30T02:51:53Z",
+   "next": "The next release",
    "log": [
+    [
+     "working",
+     "Testing MAYA with only a keyboard",
+     "2026-12-30T02:51:28Z"
+    ],
     [
      "working",
      "Testing a fix for the longest session",
@@ -172,11 +178,6 @@
      "idle",
      "Approved 0.169.0",
      "2026-12-30T01:09:14Z"
-    ],
-    [
-     "working",
-     "Testing 0.169.0, which needs no restart",
-     "2026-12-30T00:47:21Z"
     ]
    ]
   },
