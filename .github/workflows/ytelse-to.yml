@@ -1,0 +1,46 @@
+name: Ytelse, to utgaver
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-7v6krx']
+    paths: ['.github/workflows/ytelse-to.yml']
+permissions:
+  contents: read
+# foer og naa er 0.178.0 og 0.189.0. raw.githubusercontent.com er sperret mens det måles, ellers henter den gamle utgaven den nye.
+env: { FOER: 9ab533c9, NAA: 8e8722ff }
+jobs:
+  windows:
+    strategy: { fail-fast: false, matrix: { utgave: [foer, naa], maskin: [2, 3, 4, 5] } }
+    runs-on: windows-latest
+    timeout-minutes: 140
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - name: Velg utgave
+        shell: bash
+        working-directory: .
+        env: { UTGAVE: '${{ matrix.utgave }}' }
+        run: |
+          mkdir -p "$RUNNER_TEMP/maal"; cp program/ytelse.ps1 program/ytelse-data.js "$RUNNER_TEMP/maal/"
+          git fetch -q origin main:refs/remotes/origin/main
+          [ "$UTGAVE" = foer ] && git checkout -q -f "$FOER" || git checkout -q -f "$NAA"
+          cp "$RUNNER_TEMP/maal/"* program/; git log --oneline -1
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - name: Lag installasjonsfilen
+        shell: powershell
+        run: |
+          Copy-Item ut\.icon-ico\icon.ico ut\ikon.ico -ErrorAction SilentlyContinue
+          if(-not (Test-Path ut\ikon.ico)){ Copy-Item (Get-ChildItem ut -Recurse -Force -Filter *.ico | Select-Object -First 1).FullName ut\ikon.ico }
+          $m=(Get-ChildItem "$env:LOCALAPPDATA\electron-builder\Cache" -Recurse -Filter makensis.exe | Where-Object FullName -match 'Bin' | Select-Object -First 1).FullName
+          & $m -INPUTCHARSET UTF8 -V2 '-XSetCompressor /FINAL zlib' installer.nsi
+          if($LASTEXITCODE){ exit 1 }
+      - name: Mål
+        shell: powershell
+        run: |
+          $c=Get-CimInstance Win32_Processor | Select-Object -First 1; Write-Host "::notice title=Prosessor::$($c.Name) L3 $($c.L3CacheSize)"
+          Add-Content "$env:windir\System32\drivers\etc\hosts" "`r`n127.0.0.1 raw.githubusercontent.com"; ipconfig /flushdns | Out-Null
+          ./ytelse.ps1 -Minutter $(if('${{ matrix.maskin }}' -eq '1'){60}else{0})
