@@ -65,8 +65,8 @@ function veVelkomst(c,pass){
   const brev=topp.lastElementChild;
   for(const el of topp.children)if(el!==brev)el.inert=true;
   brev.onclick=e=>{if(e.target===brev)veFarvel()};
-  // Etter at siden er ferdig tegnet, ellers tar fanen du trykket på, fokus tilbake.
-  queueMicrotask(()=>brev.isConnected&&brev.querySelector('.bt').focus({preventScroll:true}));
+  // Etter at siden er ferdig tegnet, ellers tar fanen du trykket på, fokus tilbake. Er du alt et annet sted på siden, blir du der.
+  const h=veHilsen;queueMicrotask(()=>{const a=document.activeElement;if(brev.isConnected&&!brev.contains(a)&&(!h.sett||a===document.body||topp.contains(a))){h.sett=true;brev.querySelector('.bt').focus({preventScroll:true})}});
 }
 const veFarvel=()=>{veHilsen=null;draw();$('vekart')?.focus({preventScroll:true})};
 document.addEventListener('keydown',e=>{

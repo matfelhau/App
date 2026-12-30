@@ -1,0 +1,49 @@
+// Beskjeder i tide og bildet til League of Legends i hele MAYA på ekte Windows. Alt er oppdiktet, bortsett fra bildet, som hentes fra butikken til Epic.
+// Bruk: node itide-app-test.js energi|bilde. «energi» kjøres bare på Windows hos GitHub (rundt ni minutter). «bilde» går også på Linux med xvfb-run -a, uten delen med et spill foran.
+const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),path=require('path'),os=require('os'),http=require('http'),{spawn,execFileSync}=require('child_process'),{byggSrc,byggExe,musOgForan,win32}=require('./winhjelp.js');
+const DEL=process.argv[2],GH=!!process.env.GITHUB_ACTIONS;if(DEL==='energi'&&!(win32&&GH)){console.log('Bare på Windows hos GitHub');process.exit(1)}
+let feil=0,ant=0;const T0=Date.now(),kl=()=>Math.round((Date.now()-T0)/1e3)+' s',ok=(n,c,x='')=>{ant++;if(!c)feil++;console.log(`${GH?`::${c?'notice':'error'}::`:''}${c?'ok  ':'FEIL'} ${kl()} ${n} ${c?'':(typeof x==='string'?x:JSON.stringify(x)??'').slice(0,900)}`)};
+const vent=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=3e4)=>{for(const t=Date.now();Date.now()-t<ms;){try{const v=await f();if(v)return v}catch{}await vent(300)}return null};
+const M=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'itide-')),SRC=byggSrc('src-itide','loaded:()=>loaded,foran:()=>cur?.n||""');fs.writeFileSync(M+'/ps.sh','#!/bin/sh\nsleep 999\n',{mode:0o755});
+// Alt på nettet går hit. Bare bildet fra Epic og søket i App Store slippes ut, og bare når nettet er «på».
+let nett=false;const SPURT=[];const srv=http.createServer(async(q,r)=>{if(!/^\/(cdn1\.epicgames\.com\/|itunes\.apple\.com\/search|is\d-ssl\.mzstatic\.com\/)/.test(q.url)){r.statusCode=404;return r.end()}SPURT.push(q.url);if(!nett)return q.socket.destroy();try{const s=await fetch('https:/'+q.url);r.statusCode=s.status;r.setHeader('content-type',s.headers.get('content-type')||'');r.end(Buffer.from(await s.arrayBuffer()))}catch(e){console.log('nett',e.message);r.statusCode=502;r.end()}});
+const dag=n=>{const d=new Date(Date.now()-n*864e5),p=x=>String(x).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+let a,p,H;const E=[],D=()=>path.join(H,'AppData','Local','AltMulig','app');
+const hjem=(navn,N,x={})=>{H=path.join(M,navn);fs.mkdirSync(D(),{recursive:true});const days={};for(let i=1;i<9;i++)days[dag(i)]={a:Object.fromEntries(N.map(n=>[n,60])),h:Array(24).fill(0),ai:[]};fs.writeFileSync(path.join(D(),'data.json'),JSON.stringify({v:1,imported:true,hide:[],links:[],days,sess:[],apps:Object.fromEntries(N.map(n=>[n,{c:'Spill'}])),...x}))};
+const apne=async()=>{a=await _electron.launch({executablePath:path.join(__dirname,'node_modules','electron','dist',win32?'electron.exe':'electron'),args:['--no-sandbox',SRC+'/main.js'],cwd:__dirname,env:{...process.env,ALTMULIG_HOME:H,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',...(win32?{}:{ALTMULIG_PS:M+'/ps.sh'}),ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:'+srv.address().port,ALTMULIG_STEAMAPI:'http://127.0.0.1:9',ALTMULIG_TORNAPI:'http://127.0.0.1:9'}});
+  // Det MAYA ber Windows vise, og det Windows sier at den viste.
+  await a.evaluate(({Notification:N})=>{const L=global.__vist=[],vis=N.prototype.show;N.prototype.show=function(){const x={t:Date.now(),T:this.title,s:this.body,ute:false};L.push(x);this.once('show',()=>x.ute=true);this.once('failed',(e,f)=>x.feil=String(f));return vis.call(this)}});
+  p=await a.firstWindow();p.on('pageerror',e=>E.push(e.message));await p.waitForSelector('h1');await til(()=>p.evaluate(()=>window.__p.loaded()),4e4)};
+const lukk=async()=>{const pr=a.process(),f=new Promise(r=>pr.once('exit',r));a.evaluate(({app})=>app.quit()).catch(()=>{});await Promise.race([f,vent(15e3).then(()=>pr.kill())]);await vent(1500)};
+const vist=()=>a.evaluate(()=>global.__vist),kort=()=>p.evaluate(()=>[...document.querySelectorAll('#itk>.itkort')].map(e=>e.innerText.replace(/\s+/g,' '))),rader=()=>p.evaluate(()=>(window.__p.store().varsler||[]).map(v=>v.id));
+const P={},start=(n,f)=>{P[n]=spawn(f,[],{stdio:'ignore'})},foran=n=>fs.writeFileSync(path.join(M,'foran.txt'),n?String(P[n].pid):''),stopp=n=>{execFileSync('taskkill',['/F','/PID',String(P[n].pid)],{stdio:'ignore'});delete P[n]};
+const G='Genshin Impact',S='Honkai: Star Rail',LOL='League of Legends';
+(async()=>{
+  await new Promise(r=>srv.listen(0,'127.0.0.1',r));let mus=null;if(win32&&GH){mus=musOgForan(M);start('code',byggExe(M,'code'));foran('code')}const SPILL=win32&&GH?byggExe(M,'valheim'):'';
+  const iSpill=async()=>ok('MAYA ser spillet foran',await til(async()=>/valheim/i.test(await p.evaluate(()=>window.__p.foran())),9e4),await p.evaluate(()=>window.__p.foran()));
+  if(DEL==='energi'){
+    // Genshin er over 90 % fra start. Star Rail passerer 90 % etter sju minutter, og da er et spill åpent.
+    const t=Date.now();hjem('e',[G,S,'valheim'],{gacha:[{n:G,e:{v:181,t}},{n:S,e:{v:269,t:t+6e4}}],apps:{[G]:{c:'Spill'},[S]:{c:'Spill'},valheim:{c:'Spill',p:SPILL,f:'valheim',u:1}},itide:{}});await apne();
+    const en=async()=>(await vist()).filter(x=>/Resin|Trailblaze/.test(x.T+x.s));
+    ok('MAYA er ikke framme',!await p.evaluate(()=>document.hasFocus()));ok('energien kommer som varsel i Windows',await til(async()=>(await en()).length,12e4),[await vist(),await rader()]);await vent(3e3);let v=await en();ok('med navnet på energien og tallet',/Original Resin is almost full\. 18\d of 200/.test(v[0]?.s),v);ok('Windows viste det',v[0]?.ute===true,v);
+    await vent(75e3);v=await en();ok('og bare én gang',v.length===1,v);
+    start('valheim',SPILL);foran('valheim');await iSpill();const n0=(await vist()).length;while(Date.now()-t<7.6*6e4)await vent(1e3);
+    ok('spillet foran: ingenting i Windows',(await vist()).length===n0,(await vist()).slice(n0));ok('og ingen kort',!(await kort()).length,await kort());
+    foran('code');await vent(75e3);ok('spillet bak et annet vindu: ingenting i Windows',(await vist()).length===n0,(await vist()).slice(n0));ok('og ingen kort der heller',!(await kort()).length,await kort());
+    stopp('valheim');ok('lukket: Star Rail står i bjella',await til(async()=>(await rader()).includes('energi-'+S),6e4),await rader());ok('og på kortet «While you played»',await til(async()=>(await kort()).some(x=>/While you played.*Trailblaze Power is almost full/.test(x)),4e4),await kort());
+    await vent(2e4);ok('men ikke i Windows etterpå',(await en()).length===1,await en());await lukk();await apne();await vent(8e4);ok('etter en omstart sies ingenting på nytt',!(await en()).length,await en());
+  }else{
+    const bi=sel=>p.evaluate(sel=>{const i=document.querySelector(sel);return i?.complete&&i.naturalWidth?[i.naturalWidth,i.naturalHeight]:null},sel),SIDE='.he.hxtopp>.bi img',gaa=async h=>{await p.evaluate(h=>location.hash=h,h);await vent(1200)};
+    const filer=()=>{const f=(d,L=[])=>{for(const x of fs.readdirSync(d,{withFileTypes:true}))x.isDirectory()?f(path.join(d,x.name),L):/^epic-.*\.jpg$/.test(x.name)&&L.push(path.join(d,x.name));return L};return f(H)};
+    const APPS={[LOL]:{c:'Spill'},valheim:{c:'Spill',p:SPILL,f:'valheim',u:1}};
+    hjem('b',[LOL],{apps:APPS});await apne();await gaa('spill/'+encodeURIComponent(LOL));await vent(5e3);ok('uten nett: siden vises, uten bilde',await p.locator('.he').count()===1&&!await bi(SIDE)&&!filer().length,[await p.locator('.he').count(),filer()]);ok('og det prøves ikke om og om igjen',SPURT.length>0&&SPURT.length<=4,SPURT);await lukk();
+    nett=true;SPURT.length=0;await apne();await gaa('spill/'+encodeURIComponent(LOL));let b=await til(()=>bi(SIDE),4e4);ok('med nett: banneret øverst på siden',b&&b[0]>=1200&&b[0]/b[1]>1.6,[b,SPURT]);
+    await gaa('samlekort');ok('og det stående på kortet',await til(()=>filer().length===2,4e4),[filer(),SPURT]);b=await a.evaluate(({nativeImage:N},F)=>F.map(f=>Object.values(N.createFromPath(f).getSize())),filer());ok('det brede er 16 til 9, og det stående 2 til 3',[16/9,2/3].every(f=>b.some(([w,h])=>Math.abs(w/h-f)<.02&&Math.max(w,h)>=1200)),b);
+    ok('hentet høyst to ganger',SPURT.length<=2,SPURT);
+    // Et spill som bare finnes i App Store. Der er nettet stengt på noen maskiner, så dette telles bare hos GitHub.
+    const app=n=>p.evaluate(n=>claude.use('desktop').then(d=>d.fs.readFile('appbilde:'+n)).then(v=>String(v).slice(0,40),e=>'feil: '+e.message),n);b=await app('AFK Journey');if(GH)ok('et spill fra App Store får også bilde',/^data:image\/jpeg/.test(b),b);else console.log('     App Store:',b);await lukk();
+    nett=false;SPURT.length=0;await apne();await gaa('spill/'+encodeURIComponent(LOL));b=await til(()=>bi(SIDE),2e4);ok('uten nett etterpå: banneret blir stående',b&&b[0]>=1200,b);await gaa('spill');await vent(3e3);ok('og ingenting hentes på nytt',!SPURT.length,SPURT);b=await app('Ukjent spill');ok('et oppslag uten nett svarer med en feil, og siden lever',/^feil/.test(b)&&await p.locator('h1').count()>0,b);await lukk();
+    if(SPILL){nett=true;hjem('s',[LOL,'valheim'],{apps:APPS});start('valheim',SPILL);foran('valheim');SPURT.length=0;await apne();await iSpill();const n=SPURT.length;await gaa('spill/'+encodeURIComponent(LOL));await vent(3e4);ok('et spill foran: ingenting hentes',SPURT.length===n,[n,SPURT]);stopp('valheim');foran('code');ok('lukket: banneret kommer',await til(async()=>{await p.evaluate(()=>location.hash='spill');await vent(1500);await gaa('spill/'+encodeURIComponent('League of Legends'));return bi(SIDE)},12e4),[SPURT,await p.evaluate(()=>window.__p.foran())]);await lukk()}
+  }
+  ok('ingen feil på siden',!E.length,E);mus?.kill();for(const n in P)stopp(n);srv.close();try{fs.rmSync(M,{recursive:true,force:true})}catch{}fs.rmSync(path.join(__dirname,SRC),{recursive:true,force:true});console.log(ant+' prøvd, '+feil+' feil');process.exit(feil?1:0);
+})().catch(e=>{console.log((GH?'::error::':'')+'FEIL '+String(e.stack).replace(/\n/g,' '));process.exit(1)});
