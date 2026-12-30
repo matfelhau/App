@@ -8,7 +8,8 @@ let aiVent=false;
 async function aiGjor(id,hva,velg){
   if(aiVent||!own)return;aiVent=true;let s='feil';try{s=await desk.fs.readFile(`aiokt:${id}|${hva}${velg?'|velg':''}`)}catch{}aiVent=false;aiMelding=null;
   const w=aiAlleOkter().find(o=>o.id===id)?.w||'';
-  if(s==='ok'){if(hva!=='mappe')say(hva.startsWith('ny')?`Opening a new session in ${velg?'the folder':aiW(w)}.`:`Opening the session in ${velg?'the folder':aiW(w)}.`)}
+  if(s==='ok'&&(hva==='husk'||hva==='glem')){ideMapT=0;await ideMapper();if(hva==='husk'){undone=()=>{aiGjor(id,'glem')};say(`MAYA uses that folder for ${aiW(w)} from now on.`,true)}}
+  else if(s==='ok'){if(hva!=='mappe')say(hva.startsWith('ny')?`Opening a new session in ${velg?'the folder':aiW(w)}.`:`Opening the session in ${velg?'the folder':aiW(w)}.`)}
   else if(s==='opptatt')say('This session is still working, or it stopped less than two minutes ago.');
   else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='ai')AIDO.ais()}
   if(page==='ai')draw();
@@ -58,7 +59,7 @@ function aiRad(L,ny,angret){
 }
 const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiFane='aipro';aiValgt=aiVId(aiS(s.w));draw()}};
 const aiFort=()=>{const s=store.aistopp?.[0];if(s)acApne(s.id)};
-const AIFDO={aimer:aiMeny,aivelg:()=>{const f=aiMelding;if(f)aiGjor(f.id,f.hva,1)},ailukk:()=>{aiMelding=null;draw()},
+const AIFDO={aimer:aiMeny,aihusk:id=>aiGjor(id,'husk',1),aivelg:()=>{const f=aiMelding;if(f)aiGjor(f.id,f.hva,1)},ailukk:()=>{aiMelding=null;draw()},
   aimappe:()=>{const s=store.aistopp?.[0];vLukk();if(s)aiGjor(s.id,'mappe')},
   aistille:w=>{const L=store.aistille||[],på=!L.includes(w),før=store.aistille;store.aistille=på?[...L,w].slice(-60):L.filter(x=>x!==w);if(!store.aistille.length)store.aistille=undefined;undone=()=>store.aistille=før;if(på&&store.aistopp?.some(s=>aiS(s.w)===w))aiRad(store.aistopp.filter(s=>aiS(s.w)!==w));save();say(på?`No more notifications from ${aiW(w)}.`:`You get notifications from ${aiW(w)} again.`,true)}};
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')aiMelding=null});

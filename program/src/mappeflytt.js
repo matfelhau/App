@@ -9,6 +9,8 @@ module.exports=d=>{
   // Mappen slik den er nå. Et prosjekt inne i en mappe som er flyttet, følger med den. Finnes ingen av dem, er svaret det samme som før.
   const naa=p=>{if(typeof p!=='string'||!p||!path.isAbsolute(p)||!alle().length||d.erMappe(p))return p;let q=p;for(let n=0;n<6;n++){const x=alle().filter(([a])=>lik(a)===lik(q)||under(q,a)).sort((a,b)=>b[0].length-a[0].length)[0];if(!x)return p;q=path.join(x[1],path.relative(x[0],q));if(d.erMappe(q))return q}return p};
   const sett=(fra,til)=>{if(!fra||!path.isAbsolute(fra)||!path.isAbsolute(til)||rotenAv(fra)||d.erMappe(fra)||!d.erMappe(til)||lik(fra)===lik(til))return false;M=[[fra,til],...alle().filter(([a])=>lik(a)!==lik(fra))].slice(0,300);d.put(FIL,JSON.stringify(M));return true};
+  // Angrer: mappen som ligger her nå, er ikke den prosjektet lå i.
+  const bort=til=>{const n=alle().length;M=alle().filter(([,b])=>lik(b)!==lik(til||'.'));if(M.length===n)return false;d.put(FIL,JSON.stringify(M));return true};
   const glem=()=>{M=[];fs.rmSync(FIL,{force:true})};
   /* ---------- Letingen ---------- */
   const HOPP=/^(?:[.$].*|node_modules|appdata|windows|program files.*|programdata|__pycache__|venv|site-packages|system volume information|recovery)$/i;
@@ -32,5 +34,5 @@ module.exports=d=>{
   // Kalles med stiene til prosjekter uten mappe. Går i bakgrunnen, én om gangen, og høyst hvert tiende minutt for hver.
   const T=new Map;let gaar=null;const let_=L=>{const N=[...new Set(L)].filter(p=>typeof p==='string'&&path.isAbsolute(p)&&!rotenAv(p)&&!(Math.abs(Date.now()-(T.get(lik(p))||0))<IGJEN)).slice(0,40);if(!N.length||gaar||d.spiller())return gaar;
     return gaar=(async()=>{for(const p of N){if(d.spiller())break;T.set(lik(p),Date.now());if(d.erMappe(naa(p)))continue;try{const til=await finn(p);if(til)sett(p,til)}catch{}}})().finally(()=>{gaar=null})};
-  return{naa,sett,glem,over,let:let_};
+  return{naa,sett,bort,glem,over,let:let_};
 };
