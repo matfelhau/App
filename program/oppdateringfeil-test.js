@@ -1,0 +1,85 @@
+// Oppdateringen når noe går galt: full disk, låst fil, nett som ryker, et nett som svarer med sin egen side, to sjekker samtidig, dvale, en side som aldri kommer i gang, og et spill som åpnes midt i.
+// Kjør fra program/ etter pakk.js med samme nøkkel, på Linux: ALTMULIG_NOKKEL=<mappe> xvfb-run -a node oppdateringfeil-test.js [navnet på én del]. Delene går side om side, og alt tar rundt ett minutt.
+// På Windows går alt unntatt dvale og spill, for der kan ikke prøven stoppe prosessene eller bytte ut målingen.
+const{_electron}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),crypto=require('crypto'),{execFileSync,spawn}=require('child_process'),win32=process.platform==='win32',EXE=path.resolve('node_modules/electron/dist/electron'+(win32?'.exe':'')),lib=require('./src/lib.js');
+const V0=JSON.parse(fs.readFileSync('src/bundle.json','utf8')).v,opp=n=>V0.replace(/\d+$/,x=>+x+n),J=f=>JSON.parse(fs.readFileSync(f,'utf8')),wait=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=15e3)=>{for(const t=Date.now();Date.now()-t<ms;await wait(150))try{const v=await f();if(v)return v}catch{}return false};
+let feil=0,ant=0;const ok=(n,c,x='')=>{ant++;if(!c)feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':(typeof x==='string'?x:JSON.stringify(x)).slice(0,500))};
+const NK=fs.readFileSync(process.env.ALTMULIG_NOKKEL+'/privat.pem'),sign=(v,mut=()=>{})=>{const d=J('src/bundle.json');d.v=v;mut(d.files);const data=JSON.stringify(d);return JSON.stringify({sig:crypto.sign(null,Buffer.from(data),NK).toString('base64'),data})},utg=f=>{try{return lib.open(fs.readFileSync(f,'utf8'))?.v||'ødelagt'}catch{return'borte'}};
+const nyKode=F=>{F['core.js']+='\n//ny'};
+// Feilene legges i fs i den ekte prosessen. full: filer over 1 MB får ikke plass, og det som rakk å bli skrevet, ligger igjen. laast: bytte av navn på ny.json nektes, som når et antivirus leser filen.
+const KROK=`const fs=require('fs');global.__f={full:process.env.PROVE_FULL==='1',laast:0};process.on('unhandledRejection',e=>{(global.__uh=global.__uh||[]).push(String(e))});
+const E=(k,m)=>Object.assign(Error(k+': '+m),{code:k}),full=()=>E('ENOSPC','no space left on device'),w=fs.writeFileSync,c=fs.copyFileSync,r=fs.renameSync,o=fs.promises.open;
+fs.writeFileSync=(f,d,...a)=>{if(global.__f.full&&d.length>1e6){w(f,String(d).slice(0,1e5));throw full()}return w(f,d,...a)};
+fs.copyFileSync=(a,b,...x)=>{if(global.__f.full&&fs.statSync(a).size>1e6){w(b,fs.readFileSync(a).subarray(0,1e5));throw full()}return c(a,b,...x)};
+fs.renameSync=(a,b)=>{if(global.__f.laast&&/ny\\.json$/.test(b)){global.__f.laast--;throw E('EPERM','operation not permitted')}return r(a,b)};
+fs.promises.open=async(f,m,...a)=>{const h=await o(f,m,...a),s=h.writeFile.bind(h);if(m==='w')h.writeFile=async d=>{if(global.__f.full&&d.length>1e6){await s(String(d).slice(0,1e5));throw full()}return s(d)};return h};`;
+const DELER={
+ async disk(M){
+  M.legg('ny.json',sign(opp(1)));M.legg('forrige.json',sign(V0.replace(/\d+$/,x=>+x+0)));M.tilstand({ok:opp(1),data:opp(1),auto:false});const{a,p}=await M.start();await til(()=>M.ver(p));M.svar=sign(opp(2));
+  await a.evaluate(()=>{global.__f.full=true});const s=await M.sjekk(p);ok('full disk: du får vite det når du spør',/ENOSPC/.test(s),s);
+  ok('full disk: utgaven som kjører, og den forrige, er hele',utg(M.P+'ny.json')===opp(1)&&utg(M.P+'forrige.json')===V0,[utg(M.P+'ny.json'),utg(M.P+'forrige.json')]);ok('full disk: ingen halv fil ligger igjen',!fs.readdirSync(M.P).some(n=>/\.tmp$/.test(n)),fs.readdirSync(M.P));
+  await a.evaluate(()=>{global.__f.full=false});const t=await M.sjekk(p);ok('når det er plass igjen, hentes den samme utgaven uten omstart',t===opp(2)&&utg(M.P+'ny.json')===opp(2)&&utg(M.P+'forrige.json')===opp(1),[t,utg(M.P+'ny.json'),utg(M.P+'forrige.json')]);
+  ok('full disk: ingen feil uten svar',!(await a.evaluate(()=>global.__uh)),await a.evaluate(()=>global.__uh));
+ },
+ async laast(M){
+  M.legg('ny.json',sign(opp(1)));M.tilstand({ok:opp(1),data:opp(1),auto:false});const{a,p}=await M.start();await til(()=>M.ver(p));M.svar=sign(opp(2));await a.evaluate(()=>{global.__f.laast=2});await M.sjekk(p);
+  ok('låst fil: MAYA har fortsatt en hel utgave å starte fra',[utg(M.P+'ny.json'),utg(M.P+'forrige.json')].includes(opp(1)),[utg(M.P+'ny.json'),utg(M.P+'forrige.json')]);await a.evaluate(()=>{global.__f.laast=0});const t=await M.sjekk(p);ok('låst fil: neste sjekk tar den i bruk',t===opp(2)&&utg(M.P+'ny.json')===opp(2)&&utg(M.P+'forrige.json')===opp(1),[t,utg(M.P+'ny.json'),utg(M.P+'forrige.json')]);
+ },
+ async nett(M){
+  M.tilstand({ok:V0,data:V0,auto:false});const{p}=await M.start();await til(()=>M.ver(p));M.svar=sign(opp(1));M.kutt=true;let s=await M.sjekk(p);ok('nettet ryker midt i: ingenting er lagret',/^FEIL/.test(s)&&!fs.existsSync(M.P+'ny.json'),s);M.kutt=false;
+  const ekte=M.svar;M.svar='<!DOCTYPE html><title>Hotel wifi</title>Please log in';s=await M.sjekk(p);ok('et nett som svarer med sin egen side, er ikke «du har den nyeste»',/^FEIL/.test(s),s);s=await M.sjekk(p);ok('heller ikke når du spør en gang til',/^FEIL/.test(s),s);
+  M.svar=ekte;s=await M.sjekk(p);ok('og når nettet er tilbake, hentes utgaven',s===opp(1)&&utg(M.P+'ny.json')===opp(1),s);
+ },
+ async samtidig(M){
+  M.tilstand({ok:V0,data:V0,auto:false});const{p}=await M.start();await til(()=>M.ver(p));M.svar=[sign(opp(1)),sign(opp(2))];M.sinke=600;const n=M.spurt,S=await Promise.all([M.sjekk(p),M.sjekk(p)]);
+  ok('to sjekker samtidig: begge får det samme svaret',S[0]===S[1]&&S[0]===opp(1),S);ok('og bare én fil hentes',M.spurt-n===1,M.spurt-n);ok('filen på disken er den som er klar',utg(M.P+'ny.json')===S[0],[utg(M.P+'ny.json'),S]);
+  ok('legges en ny ut rett etter, hentes den også',await M.sjekk(p)===opp(2)&&utg(M.P+'ny.json')===opp(2),utg(M.P+'ny.json'));
+ },
+ async likt(M){
+  M.tilstand({ok:V0,data:V0,auto:false});const{p}=await M.start();await til(()=>M.ver(p));M.svar=sign(opp(1));M.sinke=600;const S=await Promise.all([M.sjekk(p),M.sjekk(p)]);ok('spør du mens den samme hentes, sier MAYA ikke at du har den nyeste',S.every(x=>x===opp(1)),S);
+ },
+ async to(M){
+  // To MAYA på de samme tallene. Den andre skal bare vise den første. Og er utgaven den samme som sist, sendes ikke hele filen en gang til.
+  M.tilstand({ok:V0,data:V0,auto:false});M.svar=sign(opp(1));const{p}=await M.start();await til(()=>M.ver(p));const h=M.hoved();spawn(EXE,['--no-sandbox','-r',M.H+'/krok.js','src/main.js'],{stdio:'ignore',env:{...process.env,ALTMULIG_HOME:M.H,ALTMULIG_PS:M.H+'/tom.sh'}});await wait(4e3);
+  ok('to MAYA samtidig: bare den første blir igjen',M.hoved().join()===h.join()&&h.length===1,[h,M.hoved()]);await M.sjekk(p);const n=M.sendt;await M.sjekk(p);ok('den samme filen sendes ikke på nytt',n>0&&M.sendt===n,[n,M.sendt]);
+ },
+ async dvale(M){
+  // Siden bruker tre sekunder på å starte, og PC-en sover fra like etter byttet.
+  const{p}=await M.start(['--skjult']);await til(()=>M.ver(p));await M.fri(p);M.svar=sign(opp(1),F=>{F['index.html']=F['index.html'].replace('<script>','<script>{const t=Date.now();while(Date.now()-t<3e3);}</script><script>')});
+  M.sjekk(p);ok('dvale: byttet er i gang',await til(()=>M.state().data===opp(1)),M.state());const P=M.pids();for(const q of P)process.kill(q,'SIGSTOP');await wait(33e3);for(const q of P)process.kill(q,'SIGCONT');
+  await wait(7e3);ok('dvale midt i byttet: utgaven er i bruk, og ikke lagt bort',M.state().ok===opp(1)&&!M.state().bad.includes(opp(1)),M.state());
+ },
+ async dod(M){
+  // Ny kode krever omstart, og siden i den kommer aldri i gang.
+  M.env.ALTMULIG_VAKT='5';M.legg('ny.json',sign(opp(1),F=>{nyKode(F);F['index.html']='<!DOCTYPE html><h1>x</h1><script>throw Error("ødelagt")</script>'}));M.tilstand({ok:V0,data:V0});await M.start();
+  ok('en side som aldri kommer i gang etter omstart: utgaven legges bort',await til(()=>M.state().bad.includes(opp(1)),4e4),M.state());ok('og MAYA går igjen på den forrige',await til(()=>M.state().data===V0&&M.hoved().length===1,1e4),[M.state(),M.hoved()]);
+ },
+ async spill(M){
+  // Spillet er åpent før MAYA starter, og målingen kommer først etter noen sekunder.
+  M.env.ALTMULIG_PS=M.H+'/spill.sh';M.svar=sign(opp(1));const{p}=await M.start(['--skjult']);await wait(9e3);ok('spillet er sett',/counter-strike/i.test(await p.textContent('#stat')),await p.textContent('#stat'));ok('spill åpent når MAYA starter: ingenting hentes',M.spurt===0,M.spurt);
+ },
+ async mens(M){
+  // Lagringen før byttet tar litt over et sekund, og spillet åpnes imens. Målingen er av, ellers sier den ekte på Windows at ingen spill er åpne.
+  {const f=M.D+'app/data.json',d=J(f);d.off=true;fs.writeFileSync(f,JSON.stringify(d))}
+  const{a,p}=await M.start(['--skjult']);await til(()=>M.ver(p));await M.fri(p);await a.evaluate(({ipcMain})=>{const e=ipcMain.emit;ipcMain.emit=function(n,...x){if(n!=='avsluttet')return e.call(this,n,...x);setTimeout(()=>e.call(this,n,...x),1200);return true}});M.svar=sign(opp(1));await M.sjekk(p);
+  await wait(300);await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:','1')));await wait(4e3);ok('spillet åpnes mens MAYA lagrer: byttet venter',await M.ver(p)===V0,await M.ver(p));await M.fri(p);ok('og skjer når spillet er lukket',await til(async()=>await M.ver(p)===opp(1),12e3),await M.ver(p));
+ },
+ async kopi(M){
+  // Ny utgave, og kopien av tallene får ikke plass.
+  M.legg('ny.json',sign(opp(1),nyKode));M.tilstand({ok:V0,data:V0});const d=J(M.D+'app/data.json');d.fyll='x'.repeat(2e6);fs.writeFileSync(M.D+'app/data.json',JSON.stringify(d));M.env.PROVE_FULL='1';let{a}=await M.start();const f=M.D+'app/data-for-'+opp(1)+'.json',halve=()=>fs.readdirSync(M.D+'app').filter(n=>/^data-for-/.test(n)&&(()=>{try{J(M.D+'app/'+n);return false}catch{return true}})());
+  await til(()=>M.state().ok===opp(1));ok('full disk ved start: ingen halv kopi av tallene',!halve().length,halve());await M.lukk(a);M.env.PROVE_FULL='';fs.writeFileSync(f+'.tmp','halv');fs.writeFileSync(M.P+'ny.json.tmp','halv');({a}=await M.start());ok('neste gang er det plass, og kopien er hel',await til(()=>J(f).days['2026-12-25'].a.Valheim===90),fs.readdirSync(M.D+'app'));ok('halve filer fra et strømbrudd er ryddet',!fs.existsSync(f+'.tmp')&&!fs.existsSync(M.P+'ny.json.tmp'));
+ }};
+async function kjor(navn){
+  const H=fs.mkdtempSync(path.join(os.tmpdir(),'oppfeil-'+navn+'-')),D=H+'/AppData/Local/AltMulig/',M={H,D,P:D+'program/',svar:'',kutt:false,sinke:0,spurt:0,sendt:0,env:{}};fs.mkdirSync(D+'app',{recursive:true});fs.mkdirSync(M.P);
+  fs.writeFileSync(D+'app/data.json',JSON.stringify({v:1,days:{'2026-12-25':{a:{Valheim:90},h:Array(24).fill(0),ai:[]}},sess:[],apps:{Valheim:{c:'Spill'}},imported:true}));fs.writeFileSync(H+'/krok.js',KROK);fs.writeFileSync(H+'/tom.sh','#!/bin/sh\nexec sleep 999\n',{mode:0o755});
+  fs.writeFileSync(H+'/spill.sh','#!/bin/sh\nsleep 1\nwhile true; do node -e \'console.log(Buffer.from(JSON.stringify({k:"t",n:"cs2",p:"",d:"",t:"",i:0})).toString("base64"))\'; sleep 1; done\n',{mode:0o755});
+  const srv=http.createServer(async(q,r)=>{M.spurt++;let s=M.svar;if(Array.isArray(s)){s=M.svar[0];if(M.svar.length>1)M.svar=M.svar.slice(1)}if(M.sinke)await wait(M.sinke);if(!s){r.statusCode=404;return r.end()}const b=Buffer.from(s),e='"'+crypto.createHash('md5').update(b).digest('hex')+'"';r.setHeader('etag',e);if(q.headers['if-none-match']===e){r.statusCode=304;return r.end()}M.sendt++;r.setHeader('content-length',b.length);if(M.kutt){r.write(b.subarray(0,b.length>>1));await wait(200);return r.destroy()}r.end(b)});await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+  M.legg=(n,s)=>fs.writeFileSync(M.P+n,s);M.tilstand=o=>M.legg('state.json',JSON.stringify({bad:[],...o}));M.state=()=>J(M.P+'state.json');
+  // Alle prosessene til denne delen, og bare hovedprosessen.
+  const liste=()=>(win32?execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',"Get-CimInstance Win32_Process -Filter \"Name='electron.exe'\" | ForEach-Object { \"$($_.ProcessId) $($_.CommandLine)\" }"]):execFileSync('ps',['-eo','pid,args'])).toString().split('\n').map(l=>l.trim()).filter(l=>l.includes(path.basename(H))&&l.includes('electron')&&!/^\d+ ps /.test(l)),id=l=>+l.split(' ')[0];
+  M.pids=()=>liste().map(id);M.hoved=()=>liste().filter(l=>l.includes('krok.js')&&!l.includes('--type')).map(id);
+  M.start=async(A=[])=>{const a=await _electron.launch({executablePath:EXE,args:['--no-sandbox','-r',H+'/krok.js','src/main.js',...A],env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_PS:H+'/tom.sh',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9',ALTMULIG_URL:`http://127.0.0.1:${srv.address().port}/x`,...M.env}});return{a,p:await a.firstWindow()}};
+  M.ver=p=>p.evaluate(()=>claude.use('desktop').then(d=>d.own.version)).catch(()=>'');M.sjekk=p=>p.evaluate(()=>claude.use('desktop').then(d=>d.own.check()).then(v=>v||'nyeste',e=>'FEIL '+e.message)).catch(()=>'siden ble byttet');M.fri=p=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:','')));M.lukk=async a=>{a.evaluate(({app})=>app.quit()).catch(()=>{});if(!await til(()=>!M.hoved().length,12e3))throw Error('MAYA ble ikke lukket')};
+  try{await DELER[navn](M)}catch(e){ok(navn+' krasjet',false,e.stack)}for(const q of M.pids())try{process.kill(q,'SIGKILL')}catch{}srv.closeAllConnections();srv.close();await wait(500);try{fs.rmSync(H,{recursive:true,force:true,maxRetries:5})}catch{}
+}
+(async()=>{const N=process.argv[2]?[process.argv[2]]:Object.keys(DELER).filter(n=>!win32||!['dvale','spill'].includes(n)),K=[...N];await Promise.all([1,2,3,4].map(async()=>{while(K.length)await kjor(K.shift())}));console.log(ant-feil,'ok',feil,'feil');process.exit(feil?1:0)})();
