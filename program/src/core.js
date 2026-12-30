@@ -5,14 +5,19 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
   // Bare våre uferdige kopier fra forrige oppstart.
   const kopiRest=n=>/^data-kopi(?:-(?:vern|foer|naa|[0-6]|u(?:\d|1[012])|m(?:\d|1[01])))?\.json\.tmp$/.test(n);
-  try{for(const n of fs.readdirSync(DATA))if(kopiRest(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
+  try{for(const n of fs.readdirSync(DATA))if(kopiRest(n)||/^data-for-.*\.tmp$/.test(n))fs.rmSync(path.join(DATA,n),{force:true})}catch(e){console.warn(e)}
+  // En oppdatering som ble avbrutt mens den ble skrevet.
+  try{fs.rmSync(path.join(PROG,'ny.json.tmp'),{force:true})}catch(e){console.warn(e)}
   let bundle=first;
   // Datofelt og beskjeder i skjemaer følger ellers språket i Windows. Resten av appen er på engelsk.
   app.commandLine.appendSwitch('lang','en-GB');
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
-  const backup=()=>{if(state.data===bundle.v)return;try{const f=path.join(DATA,'data.json');if(fs.existsSync(f))fs.copyFileSync(f,path.join(DATA,`data-for-${bundle.v}.json`));
-    fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
+  // Kopien får navnet sitt først når den er hel. Går det ikke, for eksempel når disken er full, prøves det igjen neste gang MAYA starter.
+  const backup=()=>{if(state.data===bundle.v)return;const til=path.join(DATA,`data-for-${bundle.v}.json`),tmp=til+'.tmp';try{const f=path.join(DATA,'data.json');if(fs.existsSync(f)){fs.copyFileSync(f,tmp);fs.renameSync(tmp,til)}}catch(e){console.error(e);try{fs.rmSync(tmp,{force:true})}catch{}return}
+    try{fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
   let win,tray,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
+  // Kommer siden aldri i gang, gjøres noe annet. Sekundene telles ett og ett, så tiden PC-en har vært i dvale ikke er med.
+  const vakt=(sek,f)=>{clearInterval(watch);let n=0;watch=setInterval(()=>{if(++n<sek)return;clearInterval(watch);f()},1e3)};
   // Ikonet følger utgaven, ikke installasjonen, og ligger som en fil i datamappen, for det er den snarveiene viser. Et nytt ikon får et nytt filnavn, så Windows ikke viser det gamle fra minnet.
   const IKONFIL=(()=>{const b=bundle.files['maya.ico'];if(!b||!win32)return'';const f=path.join(DIR,`maya-${createHash('sha256').update(b).digest('hex').slice(0,8)}.ico`),d=Buffer.from(b,'base64');try{if(!fs.existsSync(f)||fs.statSync(f).size!==d.length)fs.writeFileSync(f,d);return f}catch(e){console.error(e);return''}})(),
     icon=(()=>{const n=bundle.files['icon.png'],i=IKONFIL?nativeImage.createFromPath(IKONFIL):null;return i&&!i.isEmpty()?i:n?nativeImage.createFromBuffer(Buffer.from(n,'base64')):nativeImage.createFromPath(path.join(base,'icon.png'))})(),trayIkon=()=>IKONFIL||icon.resize({width:32,height:32});
@@ -82,29 +87,48 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
   const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','ideer.js','minide.js','endringer.js','utkast.js','mappeflytt.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
-  let busy=false;const apply=async vis=>{
+  // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
+  // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
+  const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
+  let busy=false;const apply=async(vis,selv)=>{
     if(!next)return byttMotor(vis);
-    if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;if(!ok||quitting||!next)return;if(annenKode())return restart(vis);
-    killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();clearTimeout(watch);
-    watch=setTimeout(()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())},3e4);
+    if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;
+    // Et spill kan ha blitt åpnet mens det ble lagret.
+    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode())return restart(vis);
+    killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();
+    vakt(30,()=>{state.bad.push(bundle.v);saveState();restart(win.isVisible())});
   };
   // Legger inn oppdateringen av seg selv når det ikke forstyrrer: aldri mens vinduet er i bruk eller en boks er åpen.
   const quiet=async()=>{if(!next){if(motor?.klar()&&!win.isVisible())await byttMotor(false);return}
-    if(quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||utkast?.venter()||state.auto===false)return;
-    // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
-    // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
-    if((spillBak||!spillMålt&&process.uptime()<180)&&annenKode())return;if(!win.isVisible())return apply(false);
-    if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
+    if(ikkeNå())return;if(!win.isVisible())return apply(false,true);
+    if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true,true)};
   app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
   let svikt=0,sviktet;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
-  async function check(){
+  // Bare én sjekk om gangen. Spør du mens en går, får du svaret fra den.
+  let sjekker=null;const check=()=>sjekker||=sjekkNy().finally(()=>{sjekker=null});
+  // Filen skrives ferdig ved siden av før noe byttes. Utgaven som kjører, flyttes så til forrige.json uten å ta mer plass.
+  const lagreNy=async t=>{
+    const ny=path.join(PROG,'ny.json');
+    try{
+      await skriv(ny+'.tmp',t);
+      let v;try{v=lib.open(fs.readFileSync(ny,'utf8'))?.v}catch{}
+      if(state.ok===bundle.v&&v===bundle.v)fs.renameSync(ny,path.join(PROG,'forrige.json'));
+      fs.renameSync(ny+'.tmp',ny)
+    }catch(e){try{fs.rmSync(ny+'.tmp',{force:true})}catch{}throw e}
+  };
+  async function sjekkNy(){
     asked=Date.now();
-    const src=[];try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
-    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw Error('HTTP '+r.status);src.push(await r.text());svikt=0}catch(e){svikt++;sviktet=e}
-    for(const t of src){if(lest.includes(t))continue;lest.push(t);if(lest.length>2)lest.shift();const b=lib.open(t);if(!b||b.shell>SHELL||!lib.newer(b.v,ready||bundle.v)||state.bad.includes(b.v))continue;
-      const ny=path.join(PROG,'ny.json');try{if(state.ok===bundle.v&&lib.open(fs.readFileSync(ny,'utf8'))?.v===bundle.v)fs.copyFileSync(ny,path.join(PROG,'forrige.json'))}catch{}try{await skriv(ny+'.tmp',t);fs.renameSync(ny+'.tmp',ny)}catch{put(ny,t)}next=b;ready=b.v}
+    const src=[];let feil=null,fraNett;try{src.push(fs.readFileSync(path.join(PROG,'levert.json'),'utf8'))}catch{}
+    try{const r=await net.fetch(dev&&process.env.ALTMULIG_URL||URL_NY,{cache:'no-cache',signal:AbortSignal.timeout(MIN)});if(!r.ok)throw Error('HTTP '+r.status);src.push(fraNett=await r.text())}catch(e){feil=e}
+    // En fil huskes først når den er ferdig behandlet. Var disken full, prøves den samme igjen neste gang.
+    for(const t of src){if(lest.includes(t))continue;const b=lib.open(t);
+      // Noen nett svarer med sin egen side til du har logget inn. Det er ikke det samme som at MAYA er ny nok.
+      if(!b&&t===fraNett){feil=Error('net::ERR_NOT_AN_UPDATE');continue}
+      if(b&&b.shell<=SHELL&&lib.newer(b.v,ready||bundle.v)&&!state.bad.includes(b.v))try{await lagreNy(t);next=b;ready=b.v}catch(e){console.error(e);feil=e;continue}
+      lest.push(t);if(lest.length>2)lest.shift()}
+    svikt=feil?svikt+1:0;sviktet=feil;
     const v=ready;if(v){menu();send('oppdatering',v);quiet()}
     else motorSjekk()
     return v;
@@ -1012,7 +1036,7 @@ while($true){
   // Måleskriptet går på stdin. På kommandolinjen stopper Windows på 32 767 tegn, og da ville målingen sluttet. Navnet står her så skriptet er lett å kjenne igjen blant programmene.
   const MAALSTART="$maya='AltMulig.Win'; . ([ScriptBlock]::Create((New-Object IO.StreamReader ([Console]::OpenStandardInput()),([Text.Encoding]::UTF8)).ReadToEnd()))";
   const api={
-    ready(){sideKlar=true;motor?.startet(bundle.skall);if(bundle===first)confirm();else{clearTimeout(watch);state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
+    ready(){sideKlar=true;clearInterval(watch);motor?.startet(bundle.skall);if(bundle===first)confirm();else{state.ok=bundle.v;state.trying=null;state.tries=0;saveState()}return true},login:v=>v===undefined||v===null?login():setLogin(v),
     // Trykker du selv, skal du få vite at det ikke gikk an å spørre.
     check:async()=>{const v=await check();if(!v&&svikt)throw sviktet;return v},apply:()=>apply(true),show,
     tray:t=>{tips=String(t).slice(0,60);tipset()},note:b=>{const n=new Notification({title:'MAYA',body:String(b).slice(0,300),icon});n.on('click',show);n.show()},dir:()=>shell.openPath(DATA),
@@ -1048,6 +1072,9 @@ while($true){
     win.on('focus',sjekk);
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
     win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);setTimeout(nyttNavn,35e3);
-    setTimeout(check,dev?1500:2e4);setInterval(sjekk,5*MIN);
+    // Første gang ventes det til MAYA vet om et spill er åpent, men høyst tre minutter.
+    const første=()=>spillMålt||process.uptime()>180?sjekk():setTimeout(første,2e3);setTimeout(første,dev?1500:2e4);
+    // Startet MAYA på nytt i en ny utgave, må siden komme i gang. Ellers prøves det én gang til, og så hentes den forrige.
+    if(state.trying===bundle.v)vakt(dev&&+process.env.ALTMULIG_VAKT||60,()=>restart(win.isVisible()));setInterval(sjekk,5*MIN);
   });
 };
