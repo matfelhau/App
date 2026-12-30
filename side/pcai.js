@@ -1,9 +1,9 @@
 /* Fanene på PC time, og tallene til AI-siden (aisiden.js): tiden i Claude og ChatGPT, ukene de vant, øktene og prosjektene. Settes inn foran start.js av build.py. */
 // Prosjektet er navnet på mappen, som MAYA alt leser.
 const PCFANER={pcover:'Overview',pckal:'Calendar',pcdogn:'Through the day',kapplop:'Long term'};
-let pcFane='pcover',aiValgt='',aiAlle=false;
+let pcFane='pcover',aiValgt='';
 const pcFaner=()=>`<div class="fnr pcfn" role="group" aria-label="PC time">${[['pcover','layout-grid'],['pckal','calendar'],['pcdogn','clock'],['kapplop','trending-up']].map(([k,i])=>`<button data-do="pcfane" data-id="${k}" aria-pressed="${pcFane===k}">${ic(i)}${PCFANER[k]}</button>`).join('')}</div>`;
-addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')pcFane='pcover';if(!/^#ai(\/|$)/.test(location.hash)){aiValgt='';aiAlle=false;aiFane='ainaa'}});
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid')pcFane='pcover';if(!/^#ai(\/|$)/.test(location.hash)){aiValgt='';aiFane='ainaa'}});
 // De to du bruker mest. Claude og ChatGPT er med til andre har mer tid.
 function aiPar(){const T=group(Math.max(0,age()),0,'c:AI','a');for(const n of['Claude','ChatGPT'])if(!T.has(n)&&catOf(n)!==HIDE&&(!has(store.apps,n)||catOf(n)==='AI'))T.set(n,0);const R=n=>n==='Claude'?0:n==='ChatGPT'?1:2;return rank(T).slice(0,2).map(x=>x[0]).sort((a,b)=>R(a)-R(b))}
 // Alle øktene i perioden: {id, a: 'c' eller 'x', w: prosjektet, s: start, e: slutt, m: minutter i arbeid eller null når de ikke er lagret}. En økt over midnatt er én økt.
@@ -20,7 +20,7 @@ function aiProsjekter(a,b,O){
   for(let k=a;k>=b;k--){const d=aiDag(k),S=new Map;for(const id in d?.akt||{})if(d.ak?.[id])S.set(d.ak[id][1],[...(S.get(d.ak[id][1])||[]),...d.akt[id]]);for(const[w,L]of S){const p=P.get(w);if(p)p.m=(p.m||0)+aiMin(loggSlaaI(L,1))}}
   return[...P.values()].sort((x,y)=>(y.m||0)-(x.m||0)||y.e-x.e);
 }
-const aiNavn=w=>esc(w||'No folder'),aiTid=m=>m===null?'':m<1?'< 1 min':dur(m),aiNaa=o=>ais.some(x=>x.a+x.id===o.id&&Date.now()-x.t<12e4);
+const aiNavn=w=>esc(aprNavn(w)),aiTid=m=>m===null?'':m<1?'< 1 min':dur(m),aiNaa=o=>ais.some(x=>x.a+x.id===o.id&&Date.now()-x.t<12e4);
 // Tiden i Claude og ChatGPT, også i nettleseren og appene. Står på fanen Time på AI-siden, når du velger dem.
 function aiGrafDel(a,e,velg=''){
   const til=Math.min(a,Math.max(e,age())),par=aiPar(),P=punkter(til,e),S=par.map(n=>({n:vis(n),f:spillfarge(n),D:P.map(p=>span(p.a,p.b,'a:'+n)/(p.a-p.b+1))})),noe=S.some(s=>s.D.some(m=>m>=1)),sum=par.map(n=>[n,span(a,e,'a:'+n)]).filter(x=>x[1]>=1).map(([n,m])=>`${esc(vis(n))} ${dur(m)}`).join(', ');
@@ -41,4 +41,4 @@ function aiUker(par){
   if(par.length<2||!U.some(u=>u.w&&u.v>=0))return'';const M=Math.max(...U.map(u=>u.d)),V=[0,1].map(i=>U.filter(u=>u.w&&u.v===i).length);
   return`<div class="aiu"><div><b>Weeks won</b><span class="m">${par.map((n,i)=>`${esc(vis(n))} ${V[i]}`).join(', ')}</span></div><div>${U.map(u=>{const t=(u.w?'Week '+week(dayAt(u.b)):'This week so far')+par.map((n,i)=>`\n\u0001${vis(n)}\t${dur(u[i?'y':'x'])}`).join('');return`<div tabindex="0" role="img" class="${u.w?'':'aiua'}" data-tip="${esc(t)}">${u.v<0?'<u></u><i></i>':`<u style="height:${Math.max(6,u.d/M*100)}%;background:${spillfarge(par[u.v])}"></u>${ico(par[u.v])}`}</div>`}).join('')}</div></div>`;
 }
-const AIDO={pcfane:k=>{pcFane=k;pcDag='';if(page==='pc-tid'&&!pcProg()){draw();const b=document.querySelector('.pcfn [aria-pressed=true]'),f=b?.parentElement;if(f&&f.scrollWidth>f.clientWidth)f.scrollLeft=b.offsetLeft-f.offsetLeft-20}else location.hash='pc-tid'},ais:()=>AISDO.aifane('aipro'),aipros:w=>{aiValgt=aiValgt===w?'':w;aiAlle=false;draw()},aialle:()=>{aiAlle=!aiAlle;draw()}};
+const AIDO={pcfane:k=>{pcFane=k;pcDag='';if(page==='pc-tid'&&!pcProg()){draw();const b=document.querySelector('.pcfn [aria-pressed=true]'),f=b?.parentElement;if(f&&f.scrollWidth>f.clientWidth)f.scrollLeft=b.offsetLeft-f.offsetLeft-20}else location.hash='pc-tid'},ais:()=>AISDO.aifane('aipro'),aipros:w=>{aiValgt=w;draw();$('main').scrollTop=0}};

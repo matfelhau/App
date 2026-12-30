@@ -1,7 +1,7 @@
 /* Fortsett en økt i Claude Code eller Codex, og beskjeden når en økt har stoppet. Settes inn foran start.js av build.py. */
 // Siden kjenner bare id-en økta har i listen (c eller x, og de tolv siste tegnene). Hele id-en og mappen leser core.js selv, og de kommer aldri hit.
 // store.aistille=[prosjekter det ikke skal sies fra om]. store.aistopp=[{id, w: prosjektet, t: når, m: minutter, sp: under et spill}] er øktene i raden under bjella, nyeste først.
-const AISTOPPET=3e5,AIFERSK=18e5,AIMINST=3,aiProg=id=>id[0]==='x'?'Codex':'Claude Code',aiW=w=>w||'No folder';
+const AISTOPPET=3e5,AIFERSK=18e5,AIMINST=3,aiProg=id=>id[0]==='x'?'Codex':'Claude Code',aiW=w=>aprNavn(w);
 let aiMelding=null;const aiSagt=new Map;let aiSpurt0=0,aiVaaken=0; // når økta sist skrev. De som er for gamle til å meldes, glemmes.
 // Det kan bare ta en stund å åpne vinduet første gang, så et nytt trykk imens gjør ingenting.
 let aiVent=false;
