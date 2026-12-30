@@ -28,7 +28,7 @@ module.exports=async({ort,kode,verk,si})=>{
         // Hele sider leses bare når de står stille. Da hoppes det over når du spiller. Er siden helt lik den i forrige bilde, sto svaret der også. Noen leses bare når teksten i utsnittet til et annet tall viser at det er riktig side (ved).
         if(o.stille&&fraSist>.03)continue;m.lest=nå;m.svar=await lesFelt(o,B,h,m,sett);if(m.svar){if(o.stille&&likSist!==undefined)R.push({...m.svar,t:likSist});R.push({...m.svar,t})}}};
     let t=fra;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har<n)continue;har=0;for(let v=0;tider.length<=nr&&v<200;v++)await new Promise(r=>setTimeout(r,5));t=tider[nr++]??t+2;await bilde(buf,t);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}}}
-    const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'kode '+k));si({til:t,R,ferdig:true})}
+    const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'code '+k));si({til:t,R,ferdig:true})}
   // Kampene i Star Rail. Først letes det i de hele bildene etter TOTAL DAMAGE og Remaining Action Value, og så leses bare de delene, med fem bilder i sekundet. Plassene er prøvd i 16:9, så andre formater leses ikke.
   const KF={tot:[1400,190,518,80],av:[1740,308,160,56],sp:[1352,948,82,44],hp:[905,64,75,26],navn:[660,96,552,48]},erTot=x=>x.p>=.85&&/\d{3}$/.test(x.t.replace(/[\s,.]/g,'')),erAv=x=>x.p>=.95&&/^\d{1,4}$/.test(x.t),FPS=5,HVER={tot:1,navn:1,av:3,sp:5,hp:5};
   // Går gjennom bildene fra FFmpeg ett for ett. tid er sekundet til bilde nummer i.
