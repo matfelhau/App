@@ -10,14 +10,24 @@ function tlkLik(a,b){
   if(a===b)return a?1:0;const n=Math.max(a.length,b.length);if(!a||!b||Math.abs(a.length-b.length)>n*.45)return 0;let F=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){const N=[i];for(let j=1;j<=b.length;j++)N[j]=Math.min(N[j-1]+1,F[j]+1,F[j-1]+(a[i-1]===b[j-1]?0:1));F=N}return 1-F[b.length]/n;
 }
-const TLKAAPNE=/^(?:apnes?|apen|apna|apner|open|opens|opened|opening|hopen|vis|viser|show|show me|ga til|go to|start|starta|starte|launch)(?: opp| up)? /,TLKSPILL=/^(?:spill|spille|spiller|spiler|spillet|spilt|play|plays|sett pa|put on)(?: av)? (?!av\b)/,TLKNEI=/\b(?:ikke|aldri|not|dont|don t|never)\b/,
+const TLKAAPNE=/^(?:apnes?|apen|apna|apner|open|opens|opened|opening|hopen|vis|viser|show|show me|ga til|go to|start|starta|starte|launch)(?: opp| up)? /,TLKSPILL=/^(?:spill|spille|spiller|spiler|spillet|spilt|play|plays|sett pa|put on)(?: av)? (?!av\b)/,TLKNEI=/\b(?:ikke|ikkje|aldri|not|dont|don t|never)\b/,
   TLKFYLL=/^(?:the |siden |side |page |min |mine |my |snarveien |snarvei |shortcuts? |programmet )+|(?: siden| page| please| takk)+$/g;
 // Navnene Mathias kan si om sidene, i tillegg til det som står på dem.
 const TLKSIDE={Overview:['oversikt','hjem','home'],Games:['spillene','biblioteket'],'PC time':['pc tid','pc tiden'],Clips:['klipp','klippene','clips'],Performance:['ytelse'],Music:['musikk'],Sessions:['okter','oktene'],Gacha:['gasja','gatsja','gatcha','gatcher','getcha','gotcha'],Cards:['kort','kortene'],Spending:['pengebruk','penger brukt'],Wishlist:['onskeliste','onskelisten'],Events:['hendelser'],Shortcuts:['snarveier','snarveiene'],Arcade:['arkade'],Settings:['innstillinger','setting','innstillingene'],'All stats':['stats','statistikk','statistikken','statistics','statistikksiden'],Compare:['sammenlign','sammenligning'],Achievements:['prestasjoner'],Screenshots:['skjermbilder','skjermbildene'],Library:['bibliotek','biblioteket'],Next:['neste side'],'Your week':['uka','uken','uka mi'],'Game Market':['game marked','spillmarkedet','markedet']};
 // Hele setninger. Den som ligner mest, vinner.
 const TLKFAST=[['pause',['pause','pause musikken','pause the music','pause music','sett pa pause','stopp musikken','stans musikken','stop the music','paus','pass the music']],['videre',['spill av musikken','spill av','spill musikken','spill musikk','spill videre','fortsett','fortsett musikken','play the music','play music','play','resume','resume the music']],
-  ['neste',['neste','neste sang','neste sangen','hopp over','next','next song','next track','skip','skip song','skip this song']],['forrige',['forrige','forrige sang','previous','previous song','previous track','last song','tidligere sang']],['daily',['start daily run','daily run','start daglig run','start dailies','start daglig runde','start dagens runde']],
-  ['behold',['ta vare pa siste klipp','ta vare pa det siste klippet','behold siste klipp','behold det siste klippet','lagre siste klipp','lagre det siste klippet','lagre klippet','ta vare pa klippet','save the last clip','save last clip','keep the last clip','keep last clip','redd det siste klippet']],['slett',['slett siste klipp','slett det siste klippet','slett klippet','delete the last clip','delete last clip','delete the clip','delete det siste klippet']]];
+  ['neste',['neste','neste sang','neste sangen','hopp over','next','next song','next track','skip','skip song','skip this song']],['forrige',['forrige','forrige sang','previous','previous song','previous track','last song','tidligere sang']],['daily',['start daily run','daily run','start daglig run','start dailies','start daglig runde','start dagens runde']]];
+// Klipp leses ord for ord, for her skal noe slettes eller beholdes: et ord for hva som skal gjøres, kanskje «siste», og «klipp» til slutt. Er det et ord til, som «første» eller «alle», er det ikke en kommando.
+const TLKKLIPP={slett:['slett','slette','sletter','delete','deleted','fjern','fjerne','ta vekk','ta bort','remove'],behold:['ta vare pa','ta vare','behold','beholde','lagre','lagret','keep','save','saved','redd','spar','take care of'],vis:['vis','vise','viser','apne','apnes','show','open','spill','spill av','play']};
+function tlkKlippOrd(T){
+  let V=[0,'',false],to=[0,''];for(const t of T){
+    const W=t.replace(/(?: takk| please)+$/,'').replace(/^(?:please|kan du|can you) /,'').split(' '),k=W.pop()||'';if(!/^[kc]l[iy]/.test(k)||Math.max(...['klipp','klippet','clip'].map(x=>tlkLik(tlkLyd(x),tlkLyd(k))))<.75)continue;
+    if(/^(?:klippene|klippa|klipps|klips|clips)$/.test(k)||W.some(w=>/^(?:nest|neste|next|beste|best|forste|first|second|alle?|hver|every)$/.test(w)))return null;
+    const siste=W.findLastIndex(w=>['siste','sist','last','latest','nyeste','newest'].some(x=>tlkLik(x,w)>=.75)),best=k==='klippet'||W.some(w=>/^(?:det|den|the|this|dette)$/.test(w)),R=W.filter((w,i)=>i!==siste&&!/^(?:det|den|the|this|dette|mitt|min|my|me|meg)$/.test(w));if(siste<0&&!best)continue;
+    for(const[n,L]of Object.entries(TLKKLIPP))for(const f of L){const F=f.split(' ');if(F.length!==R.length||n==='vis'&&siste<0)continue;const v=Math.min(...F.map((x,i)=>tlkLik(tlkLyd(x),tlkLyd(R[i]))));if(v<.7)continue;if(v>V[0]){if(V[1]!==n)to=V;V=[v,n,siste>=0]}else if(n!==V[1]&&v>to[0])to=[v,n,siste>=0]}
+  }
+  if(!V[0])return null;const lag=([,n,siste])=>({b:{slett:'Delete',behold:'Keep',vis:'Open'}[n]+(siste?' the last clip':' the clip'),gjor:()=>TLKGJOR[n](!siste)}),a=lag(V);return to[0]>V[0]-.05?{velg:[a,lag(to)]}:{gjor:a.gjor,b0:a.b};
+}
 /* ---------- Det som kan velges ---------- */
 // Hver av dem er {b: det pillen spør om, n: navnene, gjor}. Skjulte spill er aldri med.
 const tlkPrg=()=>{const S=nSkjult();return store.links.filter((l,i,A)=>!l.g&&!erSide(l)&&!S(l.n)&&!S(snProg(l))&&A.findIndex(x=>x.u===l.u)===i)};
@@ -42,7 +52,7 @@ function tlkTolk(no,en){
   const T=[no,en].map(tlkOrd).filter(Boolean);if(!T.length)return null;const nei=T.some(t=>TLKNEI.test(t));let fast=[0,''],to=0;
   for(const[k,F]of TLKFAST){let v=0;for(const f of F)for(const t of T)v=Math.max(v,tlkLik(tlkLyd(f),tlkLyd(t)));if(v>fast[0]){to=fast[0];fast=[v,k]}else to=Math.max(to,v)}
   const rest=(re)=>T.filter(t=>re.test(t+' ')).map(t=>(t+' ').replace(re,'').trim()),S=rest(TLKSPILL),A=rest(TLKAAPNE).map(t=>t.replace(TLKFYLL,'').trim()).filter(Boolean);let U=[];
-  if(!nei&&fast[0]===1)return{gjor:TLKGJOR[fast[1]]};
+  if(!nei&&fast[0]===1)return{gjor:TLKGJOR[fast[1]]};const kl=nei?null:tlkKlippOrd(T);if(kl)return kl;
   if(S.length){const liste=S.map(t=>/^(?:the |min |my )?(?:spillelisten?|spille listen?|playlist|play list|play ?liss|playalist)[ ,]+/.exec(t)?.[0]),art=S.map(t=>/^(?:noe|noen|some|something|litt|sanger|songs|musikk|music)(?: av| by| of| fra| from| med| with)? (?:artisten )?|^(?:artisten|the artist) /.exec(t)?.[0]);
     const q=S.map((t,i)=>t.slice((liste[i]||art[i]||/^(?:sangen|the song) /.exec(t)?.[0]||'').length)),slag=liste.some(Boolean)?'liste':art.some(Boolean)?'artist':'',alle=tlkMusikk(),L=slag?alle.filter(x=>x.slag===slag):alle;U=tlkFinn(L,q);if(slag==='artist')U=U.map(([v,x])=>[Math.min(1,v+.04),x])}
   // Noen ganger skrives alt i ett ord, som «Åpnestats». Da sammenlignes hele setningen også.
@@ -65,14 +75,21 @@ function tlkSpill(S,id,navn,fritt=false){
   // Fant ikke Spotify sangen, sier den vanlige beskjeden hvorfor, og pillen går bort.
   const se=()=>{if(TLK!==T)return;if(has(LSTORD,LSTS.s))return tlkLukk();if(LSTS.s==='spiller'||++n>60){T.venter=false;T.b='Playing '+navn;tlkTegn();return tlkLukkOm(7e3)}tlkT=setTimeout(se,250)};tlkT=setTimeout(se,250);
 }
-const tlkSpiller=()=>MUS?.s==='spiller',tlkKlipp=async()=>{oqVent=0;await oqLes();return(OQL||[]).filter(oqSkjult()).find(x=>x.type==='klipp'&&!x.q)};
+const tlkSpiller=()=>MUS?.s==='spiller';
+// Det siste klippet, fra en liste som er lest nå. Med her er det klippet du ser på. Svaret er null når pillen alt sier hvorfor, eller du lukket den imens.
+async function tlkKlipp(her){
+  if(her&&page==='klippvis'&&oqX?.type==='klipp')return oqX;if(OQ?.lagrer>0)return tlkFeil('A clip is still being saved','Try again in a moment'),null;
+  const T=TLK;for(let i=0;i<50&&oqHent;i++)await new Promise(r=>setTimeout(r,100));oqVent=oqSvikt=0;await oqLes();if(TLK!==T)return null;
+  if(oqFeil||!OQL||oqHent)return tlkFeil('Couldn’t read your clips','Try again in a moment'),null;return OQL.filter(oqSkjult()).find(x=>x.type==='klipp'&&!x.q)||(tlkFeil('No clips yet'),null);
+}
 const TLKGJOR={
   pause:()=>{if(!tlkSpiller())return tlkFeil('Nothing is playing');MUSDO.muspause();tlkFerdig('Paused',{u:MUS.t,ang:()=>{if(!tlkSpiller())MUSDO.muspause()}})},
   videre:()=>{if(tlkSpiller())return tlkFerdig('Already playing',{u:MUS.t});if(MUS){MUSDO.muspause();return tlkFerdig('Playing '+MUS.t,{u:MUS.a,ang:()=>{if(tlkSpiller())MUSDO.muspause()}})}const x=musSiste();x?tlkSpill([[x.t,x.a,x.al,0]],'',x.t):tlkFeil('Nothing to play yet')},
   neste:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musneste();tlkFerdig('Next song',{ang:MUSDO.musforrige})},forrige:()=>{if(!MUS)return tlkFeil('Nothing is playing');MUSDO.musforrige();tlkFerdig('Previous song',{ang:MUSDO.musneste})},
   daily:()=>{if(drnGaar())return tlkSide('Gacha',()=>location.hash='gacha');if(!drnSpill().some(n=>!drnGjort(n)))return tlkFeil('No dailies are left');drnStart();if(!drnGaar())return tlkLukk();location.hash='gacha';const n=drnNaa(),l=launcherFor(medNavn(n.L[n.i][0]));tlkFerdig('Daily run started',{u:l?`${stor1(l)} opens. Press Start there`:'',ang:()=>DRNDO.drnstopp(),angT:'Stop'})},
-  behold:async()=>{const x=await tlkKlipp();if(!x)return tlkFeil('No clips yet');if(x.hold)return tlkFerdig('Already kept',{u:tlkKlippT(x)});await oqHold([x],true);x.hold?tlkFerdig('Kept the last clip',{u:tlkKlippT(x),ang:()=>oqHold([x],false)}):tlkLukk()},
-  slett:async()=>{const x=await tlkKlipp();if(!x)return tlkFeil('No clips yet');tlkTil('spor',{x,b:`Delete ${x.navn?`“${x.navn}”`:'the last clip'}?`,u:`${tlkKlippT(x,true)}. It goes to the Recycle Bin`})}};
+  behold:async her=>{const x=await tlkKlipp(her);if(!x)return;if(x.hold)return tlkFerdig('Already kept',{u:tlkKlippT(x)});await oqHold([x],true);x.hold?tlkFerdig(x===oqX&&her?'Kept this clip':'Kept the last clip',{u:tlkKlippT(x),ang:()=>oqHold([x],false)}):tlkLukk()},
+  vis:async()=>{const x=await tlkKlipp();if(x)tlkSide('the last clip',()=>oqVis(x.id))},
+  slett:async her=>{const x=await tlkKlipp(her);if(!x)return;tlkTil('spor',{x,b:`Delete ${x.navn?`“${x.navn}”`:x===oqX&&her?'this clip':'the last clip'}?`,u:`${tlkKlippT(x,true)}. It goes to the Recycle Bin`})}};
 const tlkKlippT=(x,uten)=>[!uten&&x.navn,vis(x.n),oqTid(x).replace(/^[TY]/,c=>c.toLowerCase())].filter(Boolean).join(', ');
 async function tlkSlett(){
   const x=TLK?.x;if(TLK?.t!=='spor'||!x)return;tlkTil('tenk',{o:'Deleting…'});const T=TLK;

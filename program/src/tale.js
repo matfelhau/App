@@ -82,17 +82,19 @@ module.exports=d=>{
   // Modellen hører enten norsk eller engelsk, så begge lytter til den samme lyden, og siden velger det som ligner mest på en kommando.
   // Programmene startes når du trykker på mikrofonen. Da er modellen lastet når du er ferdig å snakke, og svaret kommer med en gang. Kommer det ingen lyd, stopper de av seg selv.
   let K=null;const KOMVENT=45e3,KOMTREG=6e4;
+  // Et spill som er minimert eller ligger bak, er også åpent.
+  const apent=()=>d.spiller()||!!d.spillBak?.();
   const komAvbryt=()=>{const k=K;K=null;if(k){clearTimeout(k.vakt);for(const x of k.L)x.p.kill()}return'ok'};
   // Uten --vad: den delen starter fire tråder til i hvert program, og på en travel maskin sto de i veien for hverandre i over 20 sekunder. Siden klipper bort stillheten selv (tlkHor i talekom.js).
   function komStart(t){
-    if(d.spiller())return'spill';if(!klar('kommando'))return'mangler';komAvbryt();
+    if(apent())return'spill';if(!klar('kommando'))return'mangler';komAvbryt();
     // Første linje er setningene på norsk, den andre på engelsk. Windows gir ikke æ, ø og å videre i argumenter, så navn med dem er tatt ut på forhånd.
     const{rot}=M.kommando,[no='',en='']=String(t).split('\n').map(x=>x.replace(/[^\x20-\x7e]|["\\%]/g,'').slice(0,600)),tr=String(Math.max(2,Math.min(8,require('os').cpus().length>>2)));
     const en1=(l,ord)=>{const p=spawn(d.exe||path.join(rot,'whisper-cli.exe'),['-m','liten.bin','-l',l,'-t',tr,'-ac','768','-bs','1','-bo','1','-nf','-np','-nt','-sns','-of','ut',...(ord?['--prompt',ord]:[]),'-f','-'],{cwd:rot,windowsHide:true,env:{...process.env,OMP_WAIT_POLICY:'passive',KMP_BLOCKTIME:'0'},stdio:['pipe','pipe','pipe']}),ut=[];p.stdin.on('error',()=>{});p.stdout.on('data',b=>ut.push(b));p.stderr.resume();return{p,slutt:new Promise(r=>{p.on('error',()=>r(null));p.on('close',k=>r(k===0?rens(Buffer.concat(ut).toString('utf8')):null))})}};
     const k=K={L:[en1('no',no),en1('en',en)]};k.vakt=setTimeout(()=>{if(K===k)komAvbryt()},d.komvent||KOMVENT);return'ok';
   }
   async function komSkriv(t){
-    const k=K,b=Buffer.from(String(t),'base64');if(!k||k.sendt)return'{"st":"feil"}';if(b.length>5e5||b.toString('latin1',0,4)!=='RIFF'){komAvbryt();return'{"st":"feil"}'}if(d.spiller()){komAvbryt();return'{"st":"spill"}'}
+    const k=K,b=Buffer.from(String(t),'base64');if(!k||k.sendt)return'{"st":"feil"}';if(b.length>5e5||b.toString('latin1',0,4)!=='RIFF'){komAvbryt();return'{"st":"feil"}'}if(apent()){komAvbryt();return'{"st":"spill"}'}
     k.sendt=true;clearTimeout(k.vakt);k.vakt=setTimeout(()=>{for(const x of k.L)x.p.kill()},d.komtreg||KOMTREG);for(const x of k.L)x.p.stdin.end(b);
     const[no,en]=await Promise.all(k.L.map(x=>x.slutt));clearTimeout(k.vakt);if(K!==k)return'{"st":"avbrutt"}';K=null;
     if(no===null&&en===null)return JSON.stringify({st:await hel('kommando')?'feil':'skadet'});return JSON.stringify(no||en?{st:'ok',no:no||'',en:en||''}:{st:'tomt'});
