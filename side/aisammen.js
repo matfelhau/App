@@ -3,7 +3,14 @@
 const aiS=w=>w&&store.aisam&&has(store.aisam,w)?store.aisam[w]:w;
 // Dagen slik AI-siden leser den. Navnet på mappen blir med som det femte feltet, så vi vet hvilke økter som er fra selve prosjektet. Dager uten slike mapper er urørt.
 function aiSamDag(d){
-  if(!store.aisam||!d?.ak)return d;let ak=null;for(const id in d.ak){const o=d.ak[id],w=aiS(o[1]);if(w!==o[1]){ak||={...d.ak};ak[id]=[o[0],w,o[2],o[3],o[1]]}}return ak?{...d,ak}:d;
+  const N=d?.ak?aiNyttNavn():null;if(!d?.ak||!store.aisam&&!N.size)return d;let ak=null;for(const id in d.ak){const o=d.ak[id],n=N.get(id)??o[1],w=aiS(n);if(w!==o[1]){ak||={...d.ak};ak[id]=w===n?[o[0],w,o[2],o[3]]:[o[0],w,o[2],o[3],n]}}return ak?{...d,ak}:d;
+}
+// Fikk mappen nytt navn midt i en økt, har dagene hvert sitt navn på den. Da gjelder det nyeste for hele økta, ellers telles den i ett prosjekt og tiden i et annet. Dagene endres ikke. Svaret gjelder i høyst et halvt minutt.
+let aiNN=new Map,aiNNT=0,aiNNF=[];
+function aiNyttNavn(){
+  const nå=Date.now(),F=[store.days,store.aifor,store.aiforav];if(nå-aiNNT>=0&&nå-aiNNT<3e4&&F.every((x,i)=>x===aiNNF[i]))return aiNN;aiNNT=nå;aiNNF=F;
+  const S=new Map,flere=new Set,G=store.aiforav?{}:store.aifor?.d||{};for(const n of[...new Set([...Object.keys(G),...Object.keys(store.days)])].sort()){const ak=aiForDag(n)?.ak||store.days[n]?.ak||{};for(const id in ak){const w=ak[id][1],f=S.get(id);if(f!==undefined&&f!==w)flere.add(id);S.set(id,w)}}
+  return aiNN=new Map([...flere].map(id=>[id,S.get(id)]));
 }
 const aiDeler=w=>Object.keys(store.aisam||{}).filter(k=>store.aisam[k]===w).sort((a,b)=>a.localeCompare(b));
 // Øktene fra selve mappen til prosjektet. Nye økter, Open folder, idéer og endringer hører til der, ikke i den gamle mappen.
