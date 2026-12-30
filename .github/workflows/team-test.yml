@@ -28,7 +28,7 @@ jobs:
   prover:
     if: contains(github.event.head_commit.message, 'bare:prover')
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v5
@@ -40,7 +40,9 @@ jobs:
           set -e; L=$(printf '%s' "$MELDING" | head -1); S=$(sed -E 's/.*sha ([0-9a-f]+).*/\1/' <<<"$L"); F=$(sed -E 's/.* filer //' <<<"$L"); echo "$S: $F"
           git fetch -q origin "$S"; git checkout -q "$S" -- side program; [ -f program/borte-app-test.js ] && sed -i "s,electron/dist/electron',electron/dist/electron.exe'," program/borte-app-test.js; npm i --no-save playwright >/dev/null; npx playwright install chromium >/dev/null; python side/build.py >/dev/null
           (cd program && npm ci --no-audit --no-fund >/dev/null && node node_modules/electron/install.js)
-          feil=0; for f in $F; do [[ "$f" =~ ^(side|program)/[A-Za-z0-9-]+\.js$ ]] || { echo "hopper over $f"; feil=1; continue; }; if (cd "$(dirname "$f")" && timeout 420 node "$(basename "$f")" > ut.txt 2>&1); then echo "::notice::$f: $(tail -n1 "$(dirname "$f")/ut.txt")"; else feil=1; echo "::error::$f feilet: $(grep -aE "^(FEIL|FAIL)" "$(dirname "$f")/ut.txt" | head -5 | tr '\n' ' ')"; tail -n 15 "$(dirname "$f")/ut.txt"; fi; done; exit $feil
+          # Et argument skrives etter kolon (trygglagring-test.js:laas). «eldre=<sha>» først i listen henter en eldre utgave til ../eldre, og litenfil-app-test.js får begge mappene.
+          O=$(sed -nE 's/.* eldre ([0-9a-f]{40}).*/\1/p' <<<"$L"); F=$(sed -E 's/ eldre [0-9a-f]{40}//' <<<"$F"); if [ -n "$O" ]; then git fetch -q origin "$O"; git worktree add -q ../eldre "$O"; (cd ../eldre/program && npm ci --no-audit --no-fund >/dev/null && node node_modules/electron/install.js); fi
+          feil=0; for q in $F; do f=${q%%:*}; a=${q#"$f"}; a=${a#:}; [[ "$f" =~ ^(side|program)/[A-Za-z0-9-]+\.js$ && "$a" =~ ^[a-z0-9]*$ ]] || { echo "hopper over $q"; feil=1; continue; }; if [ "$f" = program/litenfil-app-test.js ]; then a=". ../../eldre/program $a"; fi; if (cd "$(dirname "$f")" && timeout 1500 node "$(basename "$f")" $a > ut.txt 2>&1); then echo "::notice::$q: $(tail -n1 "$(dirname "$f")/ut.txt")"; else feil=1; echo "::error::$q feilet: $(grep -aE "^(FEIL|FAIL)" "$(dirname "$f")/ut.txt" | head -5 | tr '\n' ' ')"; fi; tail -n 40 "$(dirname "$f")/ut.txt" | cut -c1-300; done; exit $feil
   # Telles tid rett etter oppdateringen? Den gamle utgaven i Electron, og den nye signerte filen. Meldingen har bare:telle og «fra <sha> <utgave> til <sha> <utgave>».
   telle:
     if: contains(github.event.head_commit.message, 'bare:telle')
