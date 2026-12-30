@@ -30,7 +30,7 @@ function msPeriode(per=msPer,bak=msBak){
 const msInni=(p,P=msAlle())=>P.filter(x=>x.k>=p.a&&x.k<=p.b);
 // Perioden før, like mange dager inn i den som nå. Finnes bare når hele den perioden er sporet.
 function msForrige(p,per=msPer,bak=msBak){
-  if(per==='alt')return null;const q=msPeriode(per,bak+1);if(q.f>q.a)return null;const nå=key(Date.now());return p.b<=nå?q:{...q,hel:q.b,b:[q.b,pluss(q.a,until(nå)-until(p.a))].sort()[0]};
+  if(per==='alt')return null;const q=msPeriode(per,bak+1);if(q.f>q.a)return null;const nå=key(Date.now());if(per!=='uke'&&p.b>nå&&!mNok(until(nå)-until(p.a)+1))return null;return p.b<=nå?q:{...q,hel:q.b,b:[q.b,pluss(q.a,until(nå)-until(p.a))].sort()[0]};
 }
 function msSum(P){
   const A=new Map,S=new Map;let m=0,n=0;
