@@ -95,7 +95,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
     if((spillBak||!spillMålt&&process.uptime()<180)&&annenKode())return;if(!win.isVisible())return apply(false);
     if(win.isFocused()||annenKode())return;if(!await win.webContents.executeJavaScript('!!document.querySelector("dialog[open]")').catch(()=>true))await apply(true)};
-  app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();killAll();app.quit()})});
+  app.on('before-quit',e=>{quitting=true;motor?.avbryt();if(flushed)return;e.preventDefault();Promise.all([flush().then(ok=>ok||new Promise(r=>setTimeout(r,700)).then(flush)).then(()=>utkast?.slutt()),opptak?.slutt(),jobber?.slutt()]).catch(()=>{}).then(()=>{flushed=true;tale?.slutt();aichat?.slutt?.();killAll();app.quit()})});
   app.on('second-instance',(e,A)=>{if(A?.includes('--avslutt-for-installasjon'))return app.quit();const s=spillArg(A||[]);s?side('spill',s):(A||[]).includes('--lite')?liteApne():show()});app.on('window-all-closed',()=>{});
   // Av seg selv spørres det ikke mens et spill er åpent, og sjeldnere når det har sviktet flere ganger på rad. En fil som er lik sist, kontrolleres ikke på nytt.
   let svikt=0,sviktet;const lest=[],sjekk=()=>{if(!spillApent&&Math.abs(Date.now()-asked)>=(svikt?Math.min(2**(svikt-1),12)*5-1:1)*MIN)check()};
@@ -540,11 +540,13 @@ while($true){
   /* Åpner en økt i Claude Code eller Codex igjen, bare etter et trykk. Siden sender de tolv siste tegnene av id-en. Hele id-en og mappen leses her, fra loggen, og verken de eller tittelen går til siden. Mappen er arbeidsmappe for vinduet og aldri en del av kommandoen.
      Svarer 'ok', 'borte' (loggen er slettet), 'flyttet' (mappen finnes ikke), 'opptatt' (økta skrives til nå), 'uten' (programmet er ikke på PC-en) eller 'avbrutt'. */
   const AIMAPPE=k=>k==='c'?path.join(process.env.CLAUDE_CONFIG_DIR||path.join(HOME,'.claude'),'projects'):path.join(process.env.CODEX_HOME||path.join(HOME,'.codex'),'sessions'),erMappe=m=>{try{return(!win32||/^[a-z]:\\/i.test(m))&&fs.statSync(m).isDirectory()}catch{return false}};
-  const aiFiler=async(k,streng=false)=>{const rot=AIMAPPE(k),re=/(?:^|-)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-([0-9a-f]{12}))(?:_[0-9a-f-]{36})?\.jsonl$/,L=[];try{if(k==='c')for(const m of await fs.promises.readdir(rot,{withFileTypes:true})){if(m.isDirectory())L.push(...(await fs.promises.readdir(path.join(rot,m.name))).map(n=>path.join(rot,m.name,n)))}else L.push(...(await fs.promises.readdir(rot,{recursive:true})).map(n=>path.join(rot,n)))}catch(e){if(streng&&e.code!=='ENOENT')throw e}
+  const aiFiler=async(k,streng=false)=>{const rot=AIMAPPE(k),re=/(?:^|-)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-([0-9a-f]{12}))(?:_[0-9a-f-]{36})?\.jsonl$/,L=[],ulest=[];
+    // Én mappe som er låst, eller som slettes akkurat nå, skal ikke skjule de andre. Claude Code har én per prosjekt, og Codex har år, måned og dag. ulest er de som ikke lot seg lese.
+    const gaa=async(m,dypt)=>{let E;try{E=await fs.promises.readdir(m,{withFileTypes:true})}catch(e){if(e.code!=='ENOENT'){if(streng)throw e;ulest.push(m)}return}for(const x of E){const f=path.join(m,x.name);if(!x.isDirectory())L.push(f);else if(dypt)await gaa(f,dypt-1)}};await gaa(rot,k==='c'?1:8);
     // Går du tilbake i en Codex-økt, får den en ny fil med samme id. Da gjelder den nyeste.
     const N=new Map,mt=async f=>{try{return(await fs.promises.stat(f)).mtimeMs}catch{return 0}};for(const f of L){const m=re.exec(path.basename(f)),g=m&&N.get(m[1]);if(!m)continue;const a=path.basename(f),b=g&&path.basename(g.f);
       // Er prosjektet flyttet, kan samme økt ligge i to mapper. Da gjelder den det sist ble skrevet i.
-      if(!g||a>b||a===b&&await mt(f)>await mt(g.f))N.set(m[1],{f,id:m[1],hale:m[2]})}return[...N.values()]};
+      if(!g||a>b||a===b&&await mt(f)>await mt(g.f))N.set(m[1],{f,id:m[1],hale:m[2]})}return Object.assign([...N.values()],{ulest})};
   // Der mappen til en økt ligger nå, også når den er flyttet (mappeflytt.js). Lastes lenger ned.
   let flytt=null;const naaMappe=m=>flytt?.naa(m)??m;
   const aiLogg=async(k,hale,L)=>{const F=[];for(const o of L||await aiFiler(k))if(o.hale===hale)try{F.push({f:o.f,id:o.id,t:(await fs.promises.stat(o.f)).mtimeMs})}catch{}const x=F.sort((a,b)=>b.t-a.t)[0];if(!x)return null;
@@ -637,10 +639,11 @@ while($true){
   let aiBestilling=null;
   const aiLinje=(S,l,k,offset)=>{
     // En lang linje er nesten alltid svaret fra et verktøy. Da holder det å vite hvilket. Meldinger med bilder og lange svar fra AI-en leses som alle andre.
-    if(l.length>3e5&&/"type":\s*"(?:tool_result|function_call_output|custom_tool_call_output)"/.test(l.slice(0,2e3))){const t=/"timestamp":\s*"([^"]{10,40})"/.exec(l),n=t&&Date.parse(t[1]);if(n&&(S.kopi||S.t0&&n<S.t0))return;if(n){S.e=Math.max(S.e,n);aiMerkT(S,n)}for(const m of l.slice(0,2e3).matchAll(/"(?:tool_use_id|call_id)":\s*"([\w-]{1,80})"/g))S.open.delete(m[1]);return}
+    if(l.length>3e5&&/"type":\s*"(?:tool_result|function_call_output|custom_tool_call_output)"/.test(l.slice(0,2e3))){const t=/"timestamp":\s*"([^"]{10,40})"/.exec(l),n=t&&Date.parse(t[1]);if(n&&(S.kopi||S.t0&&n<S.t0||k==='c'&&l.includes('"forkedFrom":{')))return;if(n){S.e=Math.max(S.e,n);aiMerkT(S,n)}for(const m of l.slice(0,2e3).matchAll(/"(?:tool_use_id|call_id)":\s*"([\w-]{1,80})"/g))S.open.delete(m[1]);return}
     let o;try{o=JSON.parse(l)}catch{return}if(!o||typeof o!=='object')return;const t=Date.parse(o.timestamp)||0;
     // En kopi av en økt har hele den gamle samtalen først. Den er alt talt i økta den kom fra, så her tas bare navnet og modellen.
-    if(k==='c'&&t){if(!S.t0)S.t0=o.type==='queue-operation'?t:1;if(t<S.t0){if(o.type==='user'&&!S.forste&&aiSkrev(o)==='melding')S.forste=aiForst(aiTekst(o.message.content));return}}
+    // Er den grenet med /branch, står forkedFrom på hver av de gamle linjene (Claude Code 2.1.358).
+    if(k==='c'&&t){const gml=!!o.forkedFrom;if(!S.t0&&!gml)S.t0=o.type==='queue-operation'?t:1;if(gml||t<S.t0){if(o.type==='user'&&!S.forste&&aiSkrev(o)==='melding')S.forste=aiForst(aiTekst(o.message.content));return}}
     if(k==='x'&&typeof aiBestilling!=='undefined'&&aiBestilling)aiBestilling.motta(S,o,offset);
     if(k==='x'){const p=o.payload;if(o.type==='session_meta'&&p?.forked_from_id&&!S.meta)S.kopi={id:p.id,t};else if(S.kopi){if(p?.type==='thread_settings_applied'&&p.thread_id===S.kopi.id||t>S.kopi.t+5e3)S.kopi=null;else{const u=p?.type==='token_count'&&p.info?.total_token_usage;if(u)S.sum0=S.sum=[aiTall(u.output_tokens),Math.max(0,aiTall(u.input_tokens)-aiTall(u.cached_input_tokens)),aiTall(u.cached_input_tokens)];else if(o.type==='turn_context'&&typeof p?.model==='string')S.modell=p.model;else if(p?.type==='user_message'||p?.type==='item_completed'&&p.item?.type==='UserMessage')S.forste||=aiForst(aiMeldt(p));return}}}
     if(t){S.s=S.s?Math.min(S.s,t):t;S.e=Math.max(S.e,t);aiMerkT(S,t);if(k==='c'?o.type==='user'||o.type==='assistant':/^(?:user_message|agent_message|item_completed|function_call|custom_tool_call|local_shell_call|web_search_call)$/.test(o.payload?.type))S.ekte=t}{const c=k==='c'?o.cwd:o.type==='session_meta'?o.payload?.cwd:'';if(S.w===null&&typeof c==='string'&&c)S.w=aiKort(c.split(/[\\/]+/).filter(Boolean).pop(),200)}
@@ -750,12 +753,14 @@ while($true){
   // Ikke la ett filstempel i framtiden sperre for andre økter. Husk også
   // hjelpernes størrelse og tid, siden hovedfilen kan stå stille.
   const aiFramtid=new Map;
+  // Mapper som ikke lot seg lese. Når de går igjen, tas alle øktene i dem med, for tidspunktet kan ha gått forbi dem.
+  const aiStengt=new Set;
   const ailogg=async v=>{const[,t,soner]=/^(\d{0,16})(?:\|(.*))?$/.exec(v)||[];if(t===undefined)throw Error('EINVAL: time');await aiSettSoner(soner);const naa=Date.now(),siden=+t>naa?0:+t||0,O=[],ut=[],feilet=aiFeilet(),før=[...feilet].join();let til=siden,mer=false;if(spiller)return JSON.stringify({st:'spill',til,mer:true,L:[]});
-    for(const k of['c','x'])for(const o of await aiFiler(k))try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}const id=k+o.hale,g=aiFramtid.get(id);
+    for(const k of['c','x']){const F=await aiFiler(k);for(const m of F.ulest)aiStengt.add(m);const igjen=[...aiStengt].filter(m=>(m+path.sep).startsWith(AIMAPPE(k)+path.sep)&&!F.ulest.includes(m));for(const m of igjen)aiStengt.delete(m);for(const o of F)try{const st=await fs.promises.stat(o.f),A=[];let mt=st.mtimeMs;if(k==='c')for(const f of(await aiAgenter(o.f)).slice(0,5e3))try{const s=await fs.promises.stat(f);A.push([f,s]);mt=Math.max(mt,s.mtimeMs)}catch{}const id=k+o.hale,g=aiFramtid.get(id);
       const merke=mt>naa||g?JSON.stringify([st.mtimeMs,st.size,...A.map(([,s])=>[s.mtimeMs,s.size])]):'';
       if(mt<=naa)aiFramtid.delete(id);
-      if(!siden||feilet.has(id)||mt>siden&&merke!==g||g&&merke!==g)O.push({id,k,f:o.f,st,A,mt:Math.min(naa,Math.ceil(mt)),merke:mt>naa?merke:''})
-    }catch(e){if(e.code!=='ENOENT'&&feilet.size<500)feilet.add(k+o.hale)}
+      if(!siden||feilet.has(id)||igjen.some(m=>o.f.startsWith(m+path.sep))||mt>siden&&merke!==g||g&&merke!==g)O.push({id,k,f:o.f,st,A,mt:Math.min(naa,Math.ceil(mt)),merke:mt>naa?merke:''})
+    }catch(e){if(e.code!=='ENOENT'&&feilet.size<500)feilet.add(k+o.hale)}}
     O.sort((a,b)=>a.mt-b.mt);const start=Date.now(),glem=st=>Date.now()-st.mtimeMs>864e5;
     // Neste kall hopper over alt til og med til. Legg også uferdige økter med
     // samme avrundede tid i køen som overlever omstart, selv ved store grupper.
