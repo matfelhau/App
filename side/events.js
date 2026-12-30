@@ -49,24 +49,13 @@ function evlLes(k,N){
   for(const v in V)inn('v','Version '+v,{a:V[v],b:VS[v]||''},kilde[v]);for(const v in VS)if(!Object.keys(V).some(w=>evlUtc(V[w])>=evlUtc(VS[v])-2*864e5))inn('v','Next version',{a:VS[v],b:''},kilde['s'+v]);
   return U;
 }
-// Startdagen er del av id-en. Ved en rettelse må samme hendelse være entydig både før og etter.
-function evlFlyttVarsel(o,k,ny,har){
-  for(const x of o.l){
-    if(x.k!==k||!o.f[x.i]||har.has(x.i))continue;
-    const lik=y=>y.k===k&&y.y===x.y&&y.n===x.n&&y.u===x.u,L=ny.filter(lik);
-    if(L.length!==1||o.l.some(y=>y!==x&&lik(y))||o.f[L[0].i])continue;
-    o.f[L[0].i]=o.f[x.i];delete o.f[x.i]
-  }
-}
 // To ganger i døgnet, aldri mens du spiller, og bare for spillene på siden Gacha. Det som ikke lenger står i nyhetene, blir stående til det er over.
 async function evlHent(){
   const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>nå-(store.evdato?.t?.[k]||0)>=EVLHENT&&nå-(evlProvd[k]||0)>=18e5);if(!K.length)return;evlGang=true;
   try{for(const k of K){
     evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message))break;console.warn(e);continue}
     if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length)continue;N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
-    const o=store.evdato||={t:{},l:[],f:{}},I=new Set(N.map(x=>x.i)),ny=evlLes(k,N),har=new Set(ny.map(x=>x.i));
-    evlFlyttVarsel(o,k,ny,har);
-    o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n==='Next version'&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-15*864e5);o.t[k]=nå;save();soft()}}
+    const o=store.evdato||={t:{},l:[],f:{}},I=new Set(N.map(x=>x.i)),ny=evlLes(k,N),har=new Set(ny.map(x=>x.i));o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n==='Next version'&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-15*864e5);o.t[k]=nå;save();soft()}}
   finally{evlGang=false}
 }
 /* ---------- Det som vises ---------- */
@@ -74,7 +63,7 @@ const evlServer=n=>{const m=240-gqValg(n).nt;return m<-720?m+1440:m},evlMs=(t,n)
 // Alt for ett spill, i millisekunder. Egne events har bare en siste dag, og vises fra i dag.
 function evlFor(n){
   const nå=Date.now(),k=evlKilde(n),L=demo?EVLPROVE(n):evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),i0=evlMidt(nå);
-  return[...L.filter(x=>x.y==='v'?x.a>=i0:x.b>(x.y==='b'?i0-EVLFOR*864e5:nå)),...gqEvs(gqX(n)).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:i0,b:+from(pluss(e[2],1))-6e4,id:e[0]}))].map(x=>({...x,g:n}));
+  return[...L.filter(x=>x.y==='v'?x.a>=i0:x.b>(x.y==='b'?i0-EVLFOR*864e5:nå)),...gqEvs(gqX(n)).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:i0,b:+from(e[2])+864e5-6e4,id:e[0]}))].map(x=>({...x,g:n}));
 }
 const evlAlle=()=>gqOrden().flatMap(evlFor),evlD=t=>fmt(t,{day:'numeric',month:'long'});
 const evlNaar=x=>!x.b||x.a>Date.now()&&x.y==='v'?`from ${evlD(x.a)}`:x.a>Date.now()?`${evlD(x.a)} to ${evlD(x.b)}`:x.b<Date.now()?`ended ${evlD(x.b)}`:`until ${evlD(x.b)}`;

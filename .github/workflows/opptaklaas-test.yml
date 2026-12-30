@@ -5,12 +5,12 @@ on:
     branches: ['claude/project-thread-h4btm9']
     paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: 9b598b82c7961815a172af452be1c56771e4a6ef }
+env: { NY: 1c5c789c53e29fab3eacb073855a65afde49d8c1 }
 jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde, data, kopihent] } }
+    strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
@@ -35,17 +35,6 @@ jobs:
           node ny/program/reddeopptak-test.js "$(cygpath -m "$PWD"/ffmpeg-*/bin/ffmpeg.exe)" && node ny/program/motor-test.js
       - if: matrix.del == 'laas'
         run: node p/program/laas-app-test.js ny/program
-      # Skadet, tom, låst eller manglende fil, full disk og strømbrudd, og å hente inn en kopi.
-      - if: matrix.del == 'data'
-        shell: bash
-        run: cd ny/program && npm i --no-save playwright@1.56.1; node data-test.js
-      - if: matrix.del == 'kopihent'
-        shell: powershell
-        run: |
-          tzutil /s 'W. Europe Standard Time'
-          foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
-      - if: matrix.del == 'kopihent'
-        run: cd ny/program; npm i --no-save playwright@1.56.1; node kopihent-test.js; exit $LASTEXITCODE
       # Kopien i hele appen mens et antivirus holder på filene.
       - if: matrix.del == 'kopi'
         run: node p/program/kopisjekk-app-test.js ny/program laast

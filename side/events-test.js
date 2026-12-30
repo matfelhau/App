@@ -37,28 +37,6 @@ K.push(async()=>{let p=await ny(1,{gacha:[{n:G,ev:[['v1','Lantern Rite',dag(-6)]
   await p.sett({gi:NYTT.gi});await p.clock.fastForward(36e5);await p.clock.runFor(61e3);await p.vent(500);ok('nettet er tilbake',(await p.rad(G)).some(x=>x.n==='Alma and Dana'));
   await p.sett({gi:[{...NYTT.gi[0],x:NYTT.gi[0].x.replaceAll('01/05','01/07')},NYTT.gi[1]]});await p.clock.fastForward(13*36e5);await p.clock.runFor(61e3);await p.vent(500);ok('spillet flytter datoen: bare den nye står',(await p.rad(G)).filter(x=>x.n==='Alma and Dana').map(x=>x.s).join()==='until 7 January',await p.rad(G));await p.sett({gi:[n(13,'2026-12-29T12:00','Something else','2026/12/30 (UTC+8)')]});await p.clock.fastForward(13*36e5);await p.clock.runFor(61e3);await p.vent(500);ok('nyheten er rullet ut av listen: datoen står',(await p.rad(G)).some(x=>x.n==='Alma and Dana'));await p.close();
   p=await ny(3,{},{nytt:{zz:[...NYTT.zz,n(39,'2026-12-28T12:00','Version 3.5 "Times" Pre-Download & Update Notice','[Version Update Time]','2027/01/13 06:00 (UTC+8) : five hours')]}});const R=await p.rad(Z);ok('neste versjon får navnet sitt',R.some(x=>x.n==='Version 3.5'&&x.s==='from 12 January')&&!R.some(x=>x.n==='Next version'),R);await p.close()});
-// #333. Ny start i samme nyhet. To like navn må aldri føre til at varselet gjettes.
-K.push(async()=>{
-  const nytt=(D,u=21)=>({sr:[n(u,'2026-12-23T07:00','Version 4.8 Update Details',...D.flatMap(d=>['■ Dice Night','Event Period: '+d+' 12:00 (server time) – 2027/01/26 13:59 (UTC+8)']))]});
-  for(const [hva,fra,til,u,valg] of [
-    ['start',['2027/01/13'],['2027/01/14'],21,'a'],
-    ['slutt',['2026/12/23'],['2026/12/24'],21,'b'],
-    ['to nye',['2027/01/13'],['2027/01/14','2027/01/15'],21,''],
-    ['to gamle',['2027/01/13','2027/01/15'],['2027/01/14'],21,''],
-    ['annen nyhet',['2027/01/13'],['2027/01/14'],22,'']
-  ]){
-    const p=await ny(2,{},{nytt:nytt(fra)});await p.kl('[data-do=evlsi]');
-    const før=(await p.data()).evdato;await p.sett(nytt(til,u));await p.clock.fastForward(13*36e5);await p.clock.runFor(61e3);
-    const {l,f}=(await p.data()).evdato,etter=l.filter(x=>x.u===String(u)&&til.includes(x.a.slice(0,10).replaceAll('-','/')));
-    const rett=valg?f[etter[0]?.i]===valg&&Object.keys(f).length===1:etter.every(x=>!f[x.i]);
-    ok('#333 '+hva,før.l.length===fra.length&&Object.keys(før.f).length===1&&etter.length===til.length&&rett,{l,f});await p.close()
-  }
-});
-// #334. Også en søndag med 23 eller 25 timer slutter 23.59 lokalt.
-K.push(async()=>{for(const [dato,tid,dag] of [['2027-03-28','2027-03-27T14:00:00+01:00','28 March'],['2027-10-31','2027-10-31T23:15:00+01:00','31 October']]){
-  const p=await ny(1,{gacha:[{n:G,ev:[['v1','Lantern Rite',dato]]}]},{nu:Date.parse(tid),nytt:{}});
-  const t=await p.del();ok('#334 '+dato,t.includes('until '+dag)&&t.includes(dato.includes('-03-')?'Ends tomorrow':'Ends in less than an hour'),t);await p.close()
-}});
 // Mens du spiller, ingen spill, skadde data og kopien
 K.push(async()=>{let p=await ny(1,{},{nytt:null});await p.evaluate(()=>{window.__K.length=0;window.__send({k:'t',n:'Valheim',p:'C:\\G\\Valheim.exe',d:'',t:'',i:0})});await p.vent();for(let k=0;k<3;k++){await p.clock.fastForward(36e5);await p.evaluate(()=>window.__send({k:'t',n:'Valheim',p:'C:\\G\\Valheim.exe',d:'',t:'',i:0}));await p.clock.runFor(61e3)}ok('ingenting hentes mens et spill er foran',(await p.kall()).length<=1,await p.kall());await p.close();
   p=await ny(0);ok('uten spill',/No gacha games yet/.test(await p.v())&&!(await p.kall()).length);await p.bilde('4-tom');await p.close();

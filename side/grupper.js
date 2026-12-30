@@ -3,12 +3,10 @@
 const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],festede=()=>store.links.filter(l=>!l.g),
   // Settet som alt heter det du skrev, også med andre store bokstaver. Et navn av bare tegn har ingen bokstaver å ligne på.
   grpLik=g=>grpNavn().find(x=>navnEkte(x)===g)??(likt(g)?grpNavn().find(x=>likt(navnEkte(x))===likt(g)):undefined),erSide=l=>/^side:/.test(l.u),erSpill=l=>/^spill:/.test(l.u);
-// To adresser er like når de åpner det samme. På nettet skiller stien og resten mellom store og små bokstaver, og det gjør også id-er i lenker som spotify:.
-function snLik(u){const m=/^(https?:\/\/[^/?#]*)(.*)$/is.exec(u);return m?m[1].toLowerCase()+m[2]:/^(app|side|spill):|^[a-z]:\\|^[^:]*$/i.test(u)?u.toLowerCase():u}
 // Før 0.160.0 lå snarveiene i grupper. Alt festes i den rekkefølgen menyen hadde, og en gruppe som åpnet flere programmer, blir et sett.
 function renskSnar(s){
   if(s.snarny===true)return;s.snarny=true;const erS=l=>/^side:/.test(l.u),erP=l=>/^spill:/.test(l.u),L=s.links,q=L.find(l=>/spill|game/i.test(l.g))?.g,G=[...new Set(L.map(l=>l.g).filter(Boolean))].sort((a,b)=>(b===q)-(a===q)),sett=new Set,fest=[],inni=[];
-  for(const g of[...G,''])for(const l of L.filter(l=>l.g===g)){const k=snLik(l.u);if(!sett.has(k)){sett.add(k);fest.push({...l,g:''})}}
+  for(const g of[...G,''])for(const l of L.filter(l=>l.g===g)){const k=l.u.toLowerCase();if(!sett.has(k)){sett.add(k);fest.push({...l,g:''})}}
   const grp=s.grp&&typeof s.grp==='object'?{...s.grp}:{},med=s.medspill&&typeof s.medspill==='object'?{...s.medspill}:{};
   for(const g of G){const M=L.filter(l=>l.g===g),P=M.filter(l=>!erS(l)&&!erP(l)),x=M.find(erP);if(P.length>1||P.length&&(med[g]?.length||grp[g]?.ord))inni.push(...P.map(l=>({...l,id:uid()})),...(x?[{...x,id:uid()}]:[]));else{delete grp[g];delete med[g]}}
   s.links=[...fest,...inni];if(s.grp)s.grp=grp;if(s.medspill)s.medspill=med;
@@ -18,7 +16,7 @@ const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[
 // Det Open åpner. Et spill startes bare med Play.
 const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!erSpill(l)),settSpill=g=>store.links.find(l=>l.g===g&&erSpill(l));
 /* ---------- Å åpne et sett ---------- */
-// aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. snAapnet er settene du har åpnet siden du kom til siden. Lukkes et program i settet, er det ikke åpent lenger.
+// aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. snAapnet er settene du har åpnet siden du kom til siden.
 let aapner=null,aapT=0;const snAapnet=new Set;
 const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!snStart(l),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
 function openAll(g,L=aapnes(g)){
@@ -36,7 +34,7 @@ function aapSteg(){
 // Bare kortet tegnes om, så siden ikke hopper mens programmene åpner.
 function aapVis(g=aapner?.g){for(const e of document.querySelectorAll('.snst'))if(e.dataset.g===g){const ny=document.createElement('template');ny.innerHTML=settKort(g);const f=e.contains(document.activeElement);e.replaceWith(ny.content);if(f)[...document.querySelectorAll('.snst')].find(x=>x.dataset.g===g)?.querySelector('button')?.focus({preventScroll:true})}}
 // Er alt åpent fra før, står spillet klart med en gang.
-const settKlar=g=>{const L=aapnes(g);return L.length>0&&(snAapnet.has(g)&&(demo||L.every(l=>!kanSes(l)||erApen(l)))||!demo&&L.every(l=>kanSes(l)&&erApen(l)))};
+const settKlar=g=>{const L=aapnes(g);return L.length>0&&(snAapnet.has(g)||!demo&&L.every(l=>kanSes(l)&&erApen(l)))};
 function settKort(g){
   const L=aapnes(g),s=settSpill(g),a=aapner?.g===g&&aapner,klar=!a&&settKlar(g),plass=s?4:5,V=L.length>plass?L.slice(0,plass-1):L,x=s&&medNavn(s.u.slice(6)),inne=l=>!a.L.includes(l)||aapInne(l),n=esc(navnEkte(g)),sn=s&&esc(visX(x)),venter=a&&(a.L.find(l=>!inne(l))||a.L.at(-1));
   return`<article class="snst${a||klar?' paa':''}" data-g="${esc(g)}"><header><b class="el">${n}</b>${a||klar?'':`<button class="bt" data-do="group" data-id="${esc(g)}" aria-label="Open ${n}">Open</button>`}<button class="bt ikon" data-do="grendre" data-id="${esc(g)}" aria-label="Edit ${n}" ${a?'disabled':''}>${ic('pencil')}</button></header><div class="snsi">${V.map(l=>`<span class="${a&&!inne(l)?'':'er'}">${lenkeIko(l)}${klar||a&&inne(l)?`<i class="snhk">${ic('check')}</i>`:''}</span>`).join('')}${L.length>V.length?`<span class="er snmer">+${L.length-V.length}</span>`:''}${s?`<span class="er snsp">${spillIko(x)}</span>`:''}</div><footer>${a?`<span class="el" role="status">Opening ${esc(venter.n)}</span>`:klar?s?kjorer(x)?`<span class="el">${sn} is running</span>`:`<span class="el">${sn} is ready</span><button class="bt bk" data-do="open" data-id="${s.id}">${ic('play')}Play</button>`:'<span>All open</span>':`<span class="el">${[...L.map(l=>esc(l.n)),...(s?[sn]:[])].join(', ')}</span>`}</footer></article>`;
@@ -63,14 +61,14 @@ function hjSist(){
 const hjRad=(gjor,id,b,n,s,i)=>`<button class="hjkn" data-do="${gjor}" data-id="${esc(id)}" data-nk="hj-${gjor}">${b}<span><b>${n}</b><small>${s}</small></span>${ic(i)}</button>`;
 function hjFelt(){
   if(!loaded&&!demo)return'';const n=menySpill()[0],x=n&&medNavn(n),G=aapentSpill(),a=hjSist();let h='';
-  if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;h+=hjRad('hjspill',n,spillIko(x),esc(vis(n)),`${paa?'Now':near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?'play':'arrow-right')}
+  if(x){const o=gameSess().findLast(s=>s.n===n),k=o?dagerSiden(key(o.s)):0,m=mins(k,'a:'+n),paa=G?.n===n;h+=hjRad('hjspill',n,spillIko(x),esc(vis(n)),`${paa?'Now':near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?'play':'arrow-right')}
   if(a)h+=hjRad('hjai',a.id,`<i class="aim" style="--f:${a.id[0]==='c'?'#d97757':'#111114'}">${ic(a.id[0]==='c'?'sparkles':'terminal')}</i>`,esc(a.t),aiNavn(a.p),'arrow-right');
   const F=festede().slice(0,8);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Pinned</h6><div class="hjpn">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}" data-tip="${esc(l.n)}" aria-label="${esc(l.n)}">${lenkeIko(l)}</button>`).join('')}</div></div>`:'');
 }
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
 const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};
 /* ---------- Fest noe nytt ---------- */
-const festetSom=(u,n)=>festede().find(l=>snLik(l.u)===snLik(u)||/^app:/.test(u)&&/^app:/.test(l.u)&&likt(snProg(l))===likt(n));
+const festetSom=(u,n)=>festede().find(l=>l.u.toLowerCase()===u.toLowerCase()||/^app:/.test(u)&&/^app:/.test(l.u)&&likt(snProg(l))===likt(n));
 function festNy(l,plass=-1){const før=store.links,F=festede(),ny={id:uid(),g:'',...l};if(plass>=0&&plass<F.length)F.splice(plass,0,ny);else F.push(ny);store.links=[...F,...før.filter(x=>x.g)];undone=()=>store.links=før;save();draw()}
 // Radene å velge fra: [tegn, navn, slag, adresse]. Uten søk står det du bruker mest øverst.
 function snValgbare(q){
@@ -99,7 +97,7 @@ function grEndre(g=''){
 }
 const grHint=()=>{const o=$('geo').value.trim();$('geh').textContent=o?`Type ${o} in search and press Enter to open the set.`:'A word of your own that opens this set from search.'};
 function grSkjema(){
-  const chip=(gjor,id,b,n,t)=>`<button type="button" class="bt" data-do="${gjor}" data-id="${esc(id)}" aria-label="${t} ${esc(n)}">${b}<span class="el">${esc(n)}</span>✕</button>`,har=u=>gred.L.some(l=>snLik(l.u)===snLik(u)),B=synlige().filter(x=>x.s==='ok').sort(BIBSORT.sist),SN=new Set(B.flatMap(navnene)),S=nSkjult(),
+  const chip=(gjor,id,b,n,t)=>`<button type="button" class="bt" data-do="${gjor}" data-id="${esc(id)}" aria-label="${t} ${esc(n)}">${b}<span class="el">${esc(n)}</span>✕</button>`,har=u=>gred.L.some(l=>l.u.toLowerCase()===u.toLowerCase()),B=synlige().filter(x=>x.s==='ok').sort(BIBSORT.sist),SN=new Set(B.flatMap(navnene)),S=nSkjult(),
     P=[...festede().filter(l=>!erSide(l)&&!erSpill(l)).map(l=>({n:l.n,u:l.u})),...start.filter(a=>!avinst(a)&&!SN.has(likt(a.n))&&!S(a.n)).map(a=>({n:a.n,u:'app:'+a.id}))].filter((l,i,A)=>!har(l.u)&&A.findIndex(y=>y.u===l.u)===i),naa=naaApne().filter(l=>!har(l.u));gred.P=P;gred.naa=naa;
   $('gepr').innerHTML=gred.L.map((l,i)=>chip('geprut',i,lenkeIko(l),l.n,'Remove')).join('')+(P.length?sel('gepny','',[['','Add a program',1],...P.map((l,i)=>[i+1,l.n])],'Add a program','plus'):'')+(naa.length>1?`<button type="button" class="bt" data-do="genaa">${ic('plus')}Add the ${naa.length} that are open</button>`:'');
   const x=gred.s&&medNavn(gred.s);$('gesp').innerHTML=x?chip('gesput','',spillIko(x),visX(x),'Remove'):B.length?sel('gespny','',[['','Choose a game',1],...B.map(x=>[x.id,visX(x)])],'Choose a game','plus'):`<span class="m">${synlige().length?'MAYA can’t start any of your games yet':'No games found yet'}</span>`;

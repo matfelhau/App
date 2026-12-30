@@ -107,6 +107,6 @@ function aarApne(y){
 }
 function yBla(k){const i=ySer.findIndex(p=>p.id===yVis),j=Math.max(0,Math.min(ySer.length-1,i+k));if(i===j)return;yVis=ySer[j].id;yTegn(Math.sign(k))}
 const AARDO={aaret:aarApne,aarlukk:()=>$('yr').close(),aarbla:k=>yBla(+k),aarside:id=>yBla(ySer.findIndex(p=>p.id===id)-ySer.findIndex(p=>p.id===yVis)),
-  aarkort:()=>{serie=yAar;valgt='';$('yr').close();if(page==='samlekort')draw();else location.hash='samlekort'},aarbilder:()=>{$('yr').close();clGaa('bilde')}};
+  aarkort:()=>{serie=yAar;valgt='';$('yr').close();if(page==='samlekort')draw();else location.hash='samlekort'},aarbilder:()=>{sfane='bilder';$('yr').close();if(page==='spill'&&!sideNavn)draw();else location.hash='spill'}};
 // Første gang i januar: én linje under bjella, og aldri noe vindu som åpner seg selv.
 function aarVarsel(M){const f=String(+iAar()-1);if(new Date().getMonth()||M.aar===f||!yKlare().includes(f))return;M.aar=f;varsle('kort',{id:'aar'+f,T:`Your ${f} is ready`,s:'Your year in games',k:['Show','aaret'],stille:true})}

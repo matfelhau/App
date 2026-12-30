@@ -16,7 +16,7 @@ function sqvBilder(q){
   if(!n)return kjent?{h:`Pictures from ${esc(vis(kjent))}`,stor:'None yet',ved:'They show up here when you take one in the game',fig:'',H:[]}:null;
   const P=L.filter(x=>x.n===n);sqvFra=Math.max(0,Math.min(sqvFra,Math.floor((P.length-1)/SQVN)*SQVN));const V=P.slice(sqvFra,sqvFra+SQVN),bla=d=>()=>{sqvFra+=d*SQVN;sokI=0;find();$('q').focus()};
   const B=V.map(x=>[`<span class="sbk" data-sb="${x.id}"><i>${ic(x.sky?'globe':'image')}</i></span>`,x.navn||fmt(x.t,{day:'numeric',month:'short',year:'numeric'}),'',()=>sbAapne(x.id)]);
-  const R=[...(sqvFra+SQVN<P.length?[[`<span class="sy">${ic('chevron-right')}</span>`,'Older pictures','',bla(1),{bli:true}]]:[]),...(sqvFra?[[`<span class="sy">${ic('chevron-left')}</span>`,'Newer pictures','',bla(-1),{bli:true}]]:[]),svRad('image','See all in Screenshots',()=>{sbBare='';clGaa('bilde',n)})];
+  const R=[...(sqvFra+SQVN<P.length?[[`<span class="sy">${ic('chevron-right')}</span>`,'Older pictures','',bla(1),{bli:true}]]:[]),...(sqvFra?[[`<span class="sy">${ic('chevron-left')}</span>`,'Newer pictures','',bla(-1),{bli:true}]]:[]),svRad('image','See all in Screenshots',()=>{sfane='bilder';sbBare='';sbSpill=n;location.hash==='#spill'?draw():location.hash='spill'})];
   return{h:`Pictures from ${esc(n)}`,stor:fl(P.length,'picture'),ved:P.length>SQVN?`${sqvFra+1} to ${sqvFra+V.length}`:'',fig:'',H:[...B,...R],G:[['',B,'sqvb'],['',R]]};
 }
 // Småbildene hentes slik som på Screenshots, og aldri mens et spill er foran.

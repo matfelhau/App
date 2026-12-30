@@ -28,7 +28,7 @@ const hjem=async(p,h='versjoner')=>{await lukk(p);await p.evaluate(h=>location.h
 const DELER={
 /* ---------- Søket ---------- */
 async soket(){
-  const p=await apne(data()),N=await p.e('SOKSIDER().map(x=>x[0])'),VIL={Settings:'innstillinger','Version history':'versjoner'},FANE=['Library','Up next','Time and stats','Frames','Milestones','Road','Album','Coming up'];
+  const p=await apne(data()),N=await p.e('SOKSIDER().map(x=>x[0])'),VIL={Settings:'innstillinger','Version history':'versjoner'},FANE=['Library','Up next','Time and stats','Screenshots','Clips','Frames','Milestones','Road','Album','Coming up'];
   for(let i=0;i<N.length;i++){await hjem(p,N[i]==='Version history'?'oversikt':'versjoner');await p.e(`(SOKSIDER()[${i}][3](),1)`);await p.vent(300);const d=(await naa(p)).dlg;if(d)ok('søket: '+N[i]+' åpner et vindu',!p.feil.length,p.feil);else{const s=await se(p,'søket: '+N[i],VIL[N[i]]);if(N[i]!=='Version history')ok('søket: '+N[i]+' går et sted',s.page!=='versjoner',s);const f=N[i]==='Program cards'?'Programs':FANE.includes(N[i])?N[i]:'';if(f)ok('søket: '+N[i]+' åpner den fanen',s.valgt===f,s.valgt)}}
   const H=await p.e('sokInnst()');ok('søket kjenner innstillingene',H.length>30,H.length);
   for(const[n,d]of H){await hjem(p);await p.e(`(tilInnst(${JSON.stringify(n)},${JSON.stringify(d)})(),1)`);await p.vent(150);const s=await naa(p);ok(`søket: innstillingen «${n}» i ${d} finnes der`,s.page==='innstillinger'&&!p.feil.length&&await p.evaluate(n=>[...document.querySelectorAll('.set :is(.row,.vav)')].some(r=>r.querySelector('label,b')?.textContent.trim()===n&&r.getClientRects().length),n),[s,p.feil.splice(0)])}
@@ -46,7 +46,7 @@ async menyene(){
   await p.context().close()},
 /* ---------- Varslene som er lagret, også fra eldre utgaver ---------- */
 async varslene(){
-  const K=['utbvis','fivis','aivis','maal','lagre','spillene','kopi','rekord','liga','aaret','upnext','marked','ldrvis','cnmaya','cnniva','knvis','gratis','opptak','strom','#ai','#torn','#samlekort','#okter','#spill','#innstillinger'],MAAL={spillene:'spill',kopi:'innstillinger',rekord:'okter',liga:'challenges',upnext:'spill',marked:'challenges',knvis:'challenges',gratis:'spill',opptak:'clips',strom:'spill'};
+  const K=['utbvis','fivis','aivis','maal','lagre','spillene','kopi','rekord','liga','aaret','upnext','marked','ldrvis','cnmaya','cnniva','knvis','gratis','opptak','strom','#ai','#torn','#samlekort','#okter','#spill','#innstillinger'],MAAL={spillene:'spill',kopi:'innstillinger',rekord:'okter',liga:'challenges',upnext:'spill',marked:'challenges',knvis:'challenges',gratis:'spill',opptak:'spill',strom:'spill'};
   const p=await apne(data({varsler:K.map((k,i)=>({id:'v'+i,t:'kort',T:'Prøve',s:'',k:['Show',k],tid:NÅ-i*1000}))}));const U=await p.e('Object.keys(VGJOR)');ok('alle varslene er med i prøven',U.every(k=>K.includes(k)||['aifort','update'].includes(k)),U.filter(k=>!K.includes(k)));
   for(const[i,k]of K.entries()){await hjem(p);await p.e(`(store.varsler=[{id:'v${i}',t:'kort',T:'x',s:'',k:['Show',${JSON.stringify(k)}],tid:Date.now()}],DO.vgjor('v${i}'),1)`);await p.vent(350);const s=await naa(p);if(s.dlg)ok('varsel: '+k,!p.feil.length,p.feil);else await se(p,'varsel: '+k,k[0]==='#'?k.slice(1):MAAL[k])}
   await p.context().close()},
@@ -135,10 +135,10 @@ async skjulte(){
 /* ---------- En data.json fra en eldre utgave ---------- */
 async gammeldata(){
   const X={utf:{r:['fantasy','market','league'],av:[]},fantasy:{uke:'2026-12-21',lag:['Valheim','Hades II','Stardew Valley']},league:{uke:'2026-12-21',lag:['Valheim','Hades II','Stardew Valley'],hist:[]},strom:{L:[['noen','Noen']]},plan:{2027:{1:'Hades II'}},plannei:['Valheim'],kosort:'linje',oppsett:{r:['pc','spill','dag','live'],av:[]},pcord:1,ktall:['timer'],kvis:'x',nxt:{av:['strom','borte'],skjul:{}},par:[['Valheim','Hades II']],linje:false,koer:'x',bibtopp:'uke'},S=['oversikt','spill','okter','pc-tid','gacha','samlekort','progkort','snart','challenges','next','to','innstillinger','uka','utenom','jakten','milepaeler','veien','albumet','spending','snarveier','stats','graf'];
-  const p=await apne(data(X));for(const s of S){await p.evaluate(s=>location.hash=s,s);await p.vent(300);await se(p,'gammel data.json: '+s,s)}for(const f of['bib','ko','tid','bilder','klipp']){await p.e(`(DO.undertil('${f}'),1)`);await p.vent(300);await se(p,'gammel data.json: Games, '+f,/bilder|klipp/.test(f)?'clips':'spill')}
+  const p=await apne(data(X));for(const s of S){await p.evaluate(s=>location.hash=s,s);await p.vent(300);await se(p,'gammel data.json: '+s,s)}for(const f of['bib','ko','tid','bilder','klipp']){await p.e(`(DO.undertil('${f}'),1)`);await p.vent(300);await se(p,'gammel data.json: Games, '+f,'spill')}
   const D=await p.e('store');ok('planen, streamerne og fantasy er tatt vare på',D.plan?.['2027']?.['1']==='Hades II'&&D.strom?.L?.length===1&&!!D.fantasy,[D.plan,D.strom,!!D.fantasy]);await p.context().close();
   // En helt tom og ny MAYA: hver side sier hva du kan gjøre
-  const q=await apne({v:1,imported:true,hide:[],off:false,links:[],steam:[],sess:[],days:{},apps:{}});for(const s of S){await q.evaluate(s=>location.hash=s,s);await q.vent(300);await se(q,'uten data: '+s,s)}for(const f of['bib','ko','tid','bilder','klipp']){await q.e(`(DO.undertil('${f}'),1)`);await q.vent(300);await se(q,'uten data: Games, '+f,/bilder|klipp/.test(f)?'clips':'spill')}await q.context().close()}
+  const q=await apne({v:1,imported:true,hide:[],off:false,links:[],steam:[],sess:[],days:{},apps:{}});for(const s of S){await q.evaluate(s=>location.hash=s,s);await q.vent(300);await se(q,'uten data: '+s,s)}for(const f of['bib','ko','tid','bilder','klipp']){await q.e(`(DO.undertil('${f}'),1)`);await q.vent(300);await se(q,'uten data: Games, '+f,'spill')}await q.context().close()}
 };
 (async()=>{b=await chromium.launch();const bare=process.argv[2],N=Object.keys(DELER).filter(k=>!bare||k===bare);let i=0;
   await Promise.all([0,1,2].map(async()=>{while(i<N.length){const k=N[i++],t=Date.now();try{await DELER[k]()}catch(e){ok(k+' stoppet',false,e.message)}if(process.env.ALT)console.log('   ',k,Date.now()-t,'ms')}}));

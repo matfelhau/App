@@ -33,7 +33,7 @@ function pqStatus(){
 function pqEtter(x,o){const m=pqTimer(x)?.da(o.t);return m>=60?`, after ${nf(Math.floor(m/60))} h`:m>=1?`, after ${dur(m)}`:''}
 function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqvis" data-id="${esc(prId(q.x)+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
 function pqSide(){
-  const Q=pqData(),topp=pqStatus();if(pqVis==='siste')return topp+pviSide(Q);if(pqVis==='vegg')return topp+pqVegg(Q);if(pqVis==='dag')return topp+pqBeste(Q);if(pqVis==='to')return topp+pqDuell(Q);
+  const Q=pqData(),topp=pqStatus();if(pqVis==='vegg')return topp+pqVegg(Q);if(pqVis==='dag')return topp+pqBeste(Q);if(pqVis==='to')return topp+pqDuell(Q);
   const{G,L:alle}=Q,L0=pqSp&&G.some(g=>prId(g.x)===pqSp)?alle.filter(q=>prId(q.x)===pqSp):(pqSp='',alle),Å=[...new Set([iAar(),...alle.map(q=>q.k.slice(0,4))])].sort().reverse(),y=Å.includes(pqAar)?pqAar:pqAar=iAar(),L=L0.filter(q=>q.k.startsWith(y)),nå=key(Date.now()),x=pqSp&&G.find(g=>prId(g.x)===pqSp).x;
   const tell=f=>{const M=new Map;for(const q of L)M.set(f(q),(M.get(f(q))||0)+1);return[...M].sort((a,b)=>b[1]-a[1])},S=tell(q=>q.x.n),M=tell(q=>q.k.slice(0,7)),D=tell(q=>q.k),mn=m=>fmt(from(m+'-01'),{month:'long'});
   const velg=`<div class="ctl">${G.length>1?sel('pqspill',pqSp,[['','All games'],...G.map(g=>[prId(g.x),g.x.n])],'Game'):''}${Å.length>4?sel('pqaarv',y,Å.map(q=>[q,q]),'Year'):Å.length>1?`<div class="ss" role="group" aria-label="Year">${Å.map(q=>`<button data-do="pqaar" data-id="${q}" aria-pressed="${q===y}">${q}</button>`).join('')}</div>`:''}</div>`;
@@ -53,5 +53,5 @@ function pqHele(){
   pqAar||=iAar();if(!pqInne){pqInne=true;setTimeout(()=>{if(page==='prest')pqHent()})}return['Achievements','',n,pqSide()];
 }
 addEventListener('hashchange',()=>{if(location.hash==='#prest')return;pqAar='';pqM='';pqInne=false;pqNullV()});
-const PQDO={pqaar:y=>{pqAar=y;pqM='';pqVis='mnd';if(page!=='prest')return void(location.hash='prest');draw();pqHent()},pqmnd:m=>{pqM=pqM===m?'':m;draw();document.querySelector(`[data-do=pqmnd][data-id="${m}"]`)?.focus({preventScroll:true})},pqigjen:()=>{pqHent(true);draw()},
+const PQDO={pqaar:y=>{pqAar=y;pqM='';if(page!=='prest')return void(location.hash='prest');draw();pqHent()},pqmnd:m=>{pqM=pqM===m?'':m;draw();document.querySelector(`[data-do=pqmnd][data-id="${m}"]`)?.focus({preventScroll:true})},pqigjen:()=>{pqHent(true);draw()},
   pqvis:id=>{const q=pqData().L.find(q=>prId(q.x)+'|'+q.o.id===id);if(!q)return;prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};

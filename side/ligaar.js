@@ -24,7 +24,7 @@ function lgHelger(l,aar,D){
   return`<section>${hdr(`Weekdays and weekends in ${aar}`,'')}<div class="lbg">${L.map((R,i)=>`<div><p class="lbt"><b>${i?'Saturday and Sunday':'Monday to Friday'}</b></p>${R.map(([n,m],j)=>`<div class="hl"><em>${j+1}</em>${ico(n)}<b class="el">${l.app?esc(vis(n)):tilSpill(n)}</b><b>${dur(m)}</b></div>`).join('')}</div>`).join('')}</div></section>`;
 }
 function lgAarMer(l){
-  const aar=lgAar(l.uke),ok=lgOk(!!l.app),D=[],idag=key(dayAt(0));for(const k in store.days)if(k<=idag&&k.startsWith(aar+'-'))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(m>0&&ok(n))D.push([k,n,m]);
+  const aar=lgAar(l.uke),ok=lgOk(!!l.app),D=[];for(const k in store.days)if(k.startsWith(aar+'-'))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(m>0&&ok(n))D.push([k,n,m]);
   return lgMedaljer(l,aar)+lgMaaneder(l,aar,D)+lgHelger(l,aar,D);
 }
 const LGADO={lgmedalle:()=>{lgMedAlle=!lgMedAlle;draw()}};

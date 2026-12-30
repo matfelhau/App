@@ -60,10 +60,10 @@ function lyrTikk(){
 const LYRTOPP=.3;function lyrRull(){const l=$('lyrics').querySelector('.lyl');if(l)lyrGli(l,l.children[Math.max(0,lyrNaa)],LYRTOPP)}
 const lyrSlipp=()=>{if(lyrFri||!SANGT?.L.length)return;lyrFri=true;const l=$('lyrics').querySelector('.lyl');l?.toggleAttribute('data-fri',true);const b=$('lyrics').querySelector('.lyb2');if(b)b.hidden=false};
 function lyrFolg(){lyrFri=false;$('lyrics').querySelector('.lyl')?.removeAttribute('data-fri');const b=$('lyrics').querySelector('.lyb2');if(b)b.hidden=true;lyrRull()}
-// Kalles hver gang bunnlinjen tegnes. Ny sang henter ny tekst.
+// Kalles hver gang bunnlinjen tegnes. Kommer et spill foran, lukkes teksten. Ny sang henter ny tekst.
 let lyrKo=false;
 function lyrSjekk(vis){
-  if(!lyrApen){if(!$('lyrics').hidden)lyrTegn();return}if(!own||store.musikk===false){lyrApen=false;return lyrUtsatt()}
+  if(!lyrApen){if(!$('lyrics').hidden)lyrTegn();return}if(playing()||!own||store.musikk===false){lyrApen=false;return lyrUtsatt()}
   if(vis&&tekstFor!==MUS.t+'\n'+MUS.a)tekstHent().then(lyrTegn);lyrUtsatt();
 }
 // draw() kaller bunnlinjen, så visningen tegnes rett etterpå og ikke midt i.

@@ -1,12 +1,12 @@
 /* ---------- Sidene: [tittel, undertittel, knapper, innhold] ---------- */
 const V={
 challenges:()=>fane==='boss'?['Arcade','','',utfFaner()+bossSide()]:fane==='krig'?['Arcade','','',utfFaner()+krigSide()]:utfordringer(),
-uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),lest:()=>lestside(),
+uka:()=>ukeside(),utenom:()=>utside(),versjoner:()=>versjonside(),
 jakten:()=>rammeside(),milepaeler:()=>mileside(),veien:()=>veiside(),progkort:()=>kortprogside(),albumet:()=>kortAlbum(),ferdig:()=>fullfortSide(),okt:()=>enOktSide(),kveld:()=>kveldSide(),
 prest:()=>pqHele(),klippvis:()=>klippvisside(),to:()=>toSide(),stats:()=>alsSide(),graf:()=>egenSide(),hylle:()=>hylleside(),snart:()=>snartSide(),
 oversikt:()=>forsiden(),next:()=>nxtSide(),
 spill(){
-  if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();
+  if(sideNavn)return spillside();if(spillFane()==='bib')return bibside();if(spillFane()==='ko')return koside();if(spillFane()==='bilder')return skjermside();if(spillFane()==='klipp')return klippside();
   if(haAar&&haAarene().includes(haAar)){const G=playing();return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:`Everything you played in ${haAar}${haAar===iAar()?' so far':''}.`,period()+aarKnapp(haAar)+spillFaner(),haaret()]}
   const N=len(),e=pB(),sk=skift(),f=uten.size?'v:Spill':'c:Spill',g=group(e+N-1,e,f,'a'),tot=span(e+N-1,e,f),was=sk?span(e+N-1+sk,e+sk,f):0,today=iDag('c:Spill'),G=playing(),S=gameSess().filter(x=>!uten.has(x.n));
   const inn=(a,b)=>S.filter(x=>x.s>=+dayAt(a)&&(b<0||x.s<+dayAt(b))),I=gameSess().filter(x=>x.s>=+dayAt(e+N-1)&&(!e||x.s<+dayAt(e-1))),L=velgOkt(inn(e+N-1,e-1)),LP=sk?velgOkt(inn(e+N-1+sk,e+sk-1)):null;let bk=e,bm=0;for(let k=e+N-1;k>=e;k--){const m=mins(k,f);if(m>=bm){bm=m;bk=k}}
@@ -27,7 +27,7 @@ spill(){
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
-clips:()=>klippside(),ytelse:()=>ytside(),
+ytelse:()=>ytside(),
 torn:()=>tnSide(),spending:()=>pengeside(),wishlist:()=>onskeside(),events:()=>eventside(),gacha:()=>gachaside(),
 okter:()=>oktside(),
 samlekort(){

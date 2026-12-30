@@ -3,7 +3,7 @@ const a=require('node:assert/strict'),s=require('node:fs').readFileSync(__dirnam
 const del=(fra,til)=>s.slice(s.indexOf(fra),s.indexOf(til,s.indexOf(fra)));
 const lag=new Function('store','desk',`
   const own=true,demo=false,page='',lvgPaaVei=null,sjNokkel=x=>x,likN=x=>x,lyHel=x=>x;
-  const save=()=>{},lstLenker=()=>{},say=()=>{},fl=()=>'',MUS=null,lstForan=()=>null,msAlle=()=>[],soft=()=>{},setTimeout=()=>0;
+  const save=()=>{},lstLenker=()=>{},say=()=>{},fl=()=>'',MUS=null;
   let undone,dirty=false;
   ${del('const LSTMAKS=', 'function renskLister')}
   ${del('function lstFyll()', '\n}')} }
