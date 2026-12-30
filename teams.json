@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T06:53:46Z",
+ "updated": "2026-12-30T06:59:09Z",
  "teams": [
   {
    "id": "development",
@@ -185,10 +185,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Looked over the new AI page, Events and Home",
-   "updated": "2026-12-30T06:51:37Z",
+   "status": "waiting",
+   "doing": "Checked every page in 0.176.0 against the design rules",
+   "updated": "2026-12-30T06:59:08Z",
    "log": [
+    [
+     "idle",
+     "Looked over the new AI page, Events and Home",
+     "2026-12-30T06:51:37Z"
+    ],
     [
      "waiting",
      "Torn bank steps are sent",
@@ -233,11 +238,6 @@
      "idle",
      "Read all the new text in MAYA and sent a list to the teams",
      "2026-12-30T00:51:28Z"
-    ],
-    [
-     "idle",
-     "Compared all the new pages with the sketches",
-     "2026-12-29T23:51:36Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
