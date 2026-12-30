@@ -38,12 +38,12 @@ function maSpill(a,b,X=maAktive(store.sess)){
 let maHusk=null;
 function maFelt(a,b){
   const hode=(u,x='')=>hdr('Music while Claude works',u,x);
-  if(!lyPaa())return'';if(!store.lytt?.length)return own?`<section class="maf">${hode('The songs show up here when you play music while Claude Code is working')}</section>`:'';
+  if(!lyPaa())return'';if(!store.lytt?.length)return'';
   const H=msGrunnlag(maHusk);
   if(H.a!==a||H.bak!==b||!H.R){H.a=a;H.bak=b;H.R=maRegn(a,b);H.G=maSpill(a,b);maHusk=H}
   const {R,G}=H,S=store.lytt;if(!R.sek)return`<section class="maf">${hode('No songs while Claude worked in this period')}</section>`;
   const beg=R.T.filter(q=>G.I.has(q.i)).length,topp=rank(R.A).filter(x=>x[0])[0],mest=R.T.sort((x,y)=>y.n-x.n)[0];
-  const velg=`<div class="ss" role="group" aria-label="Show">${[['','By session'],['1','Against gaming']].map(([k,n])=>`<button data-do="mavis" data-id="${k}" aria-pressed="${maMot===!!k}">${n}</button>`).join('')}</div>`;
+  const velg=`<div class="ss" role="group" aria-label="Show">${[['','By chat'],['1','Against gaming']].map(([k,n])=>`<button data-do="mavis" data-id="${k}" aria-pressed="${maMot===!!k}">${n}</button>`).join('')}</div>`;
   const under=[dur(R.sek/60),topp&&`mostly ${artLenke(topp[0])}`,mest?.n>2&&`${esc(mest.t)} played ${mest.n} times`,beg&&`${beg} of ${fl(R.T.length,'song')} also in your games`].filter(Boolean).join(', ');
   return`<section class="maf">${hode(maMot?under:'',velg)}${maMot?maDuell(R,G):R.O.length?maOkter(R.O,S):''}</section>`;
 }

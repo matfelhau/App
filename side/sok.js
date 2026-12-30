@@ -62,7 +62,7 @@ const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.include
 function tomtSok(){
   const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
   return[...askRader(),
-    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'Add to Shortcuts','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>temaNaa(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4'],
+    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI chat','',()=>nyApne()]]:[]),[ic('plus'),'Add to Shortcuts','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>temaNaa(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4'],
     ...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(sqbSiste()||(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[]))];
 }
 /* ---------- Fest et program fra søket ---------- */

@@ -31,3 +31,4 @@
 /* I en smal kolonne står Answer under teksten, så tittelen får plassen. */
 .aprc{container-type:inline-size}@container (max-width:340px){.aprc>button:first-child:has(em){flex-wrap:wrap}.aprc>button:has(em)>span:nth-child(2){flex:1 1 calc(100% - 50px)}.aprc>button>em{margin:0 0 3px 45px}}
 .aprc:has(>.ncl){flex-wrap:wrap}.aprc>.ncl{flex:1 0 100%;margin:0;border-radius:0 0 calc(var(--d-hjorne) - 1px) calc(var(--d-hjorne) - 1px)}
+@media(max-width:700px){.aprch .aprc b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
