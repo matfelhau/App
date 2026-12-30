@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:55:04Z",
+ "updated": "2026-12-30T06:00:34Z",
  "teams": [
   {
    "id": "development",
@@ -719,10 +719,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Ask Maya now shows its answer once, without blinking",
-   "updated": "2026-12-30T05:18:01Z",
+   "status": "waiting",
+   "doing": "Checked that the side menu stays still, ready for 0.176.0",
+   "updated": "2026-12-30T06:00:33Z",
    "log": [
+    [
+     "idle",
+     "Ask Maya now shows its answer once, without blinking",
+     "2026-12-30T05:18:01Z"
+    ],
     [
      "waiting",
      "Checked the motion in Ask Maya, voice and the small cards",
@@ -767,11 +772,6 @@
      "waiting",
      "The launcher fix passed on Windows, and Settings is tidier in narrow windows",
      "2026-12-29T22:52:52Z"
-    ],
-    [
-     "working",
-     "Sending small fixes on the Settings page to testing",
-     "2026-12-29T22:51:35Z"
     ]
    ]
   }
