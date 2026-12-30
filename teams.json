@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T06:07:06Z",
+ "updated": "2026-12-30T06:15:07Z",
  "teams": [
   {
    "id": "development",
@@ -422,10 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Building the calmer Events page with one color per game",
-   "updated": "2026-12-30T05:55:03Z",
+   "status": "waiting",
+   "doing": "Calmer Events page is ready for testing",
+   "updated": "2026-12-30T06:15:06Z",
    "log": [
+    [
+     "working",
+     "Building the calmer Events page with one color per game",
+     "2026-12-30T05:55:03Z"
+    ],
     [
      "waiting",
      "The new notifications work on Windows and are part of the next version",
@@ -470,11 +475,6 @@
      "waiting",
      "Wishlist says Out today on release day, waiting for testing",
      "2026-12-29T23:02:20Z"
-    ],
-    [
-     "waiting",
-     "Checked the next version, 0.168.0, and found nothing that should stop it",
-     "2026-12-29T22:50:43Z"
     ]
    ]
   },
