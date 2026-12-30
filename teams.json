@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T19:34:01Z",
+ "updated": "2026-12-30T19:43:17Z",
  "teams": [
   {
    "id": "development",
@@ -723,10 +723,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Measuring what MAYA uses in the background on Windows",
-   "updated": "2026-12-30T18:52:37Z",
+   "status": "idle",
+   "doing": "Measured what the latest fixes cost: nothing got slower",
+   "updated": "2026-12-30T19:43:16Z",
    "log": [
+    [
+     "working",
+     "Measuring what MAYA uses in the background on Windows",
+     "2026-12-30T18:52:37Z"
+    ],
     [
      "working",
      "Measuring if today's changes made MAYA slower",
@@ -771,11 +776,6 @@
      "idle",
      "Checked the new AI page",
      "2026-12-30T08:02:46Z"
-    ],
-    [
-     "idle",
-     "Checked the new menu and the Events panel",
-     "2026-12-30T07:13:01Z"
     ]
    ]
   }
