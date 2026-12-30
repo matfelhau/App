@@ -5,7 +5,6 @@ on:
     branches: ['claude/project-thread-9cgcj6']
     paths: ['.github/workflows/oppdatering.yml', 'program/oppdateringfeil-test.js']
 permissions: { contents: read }
-concurrency: { group: oppdatering, cancel-in-progress: true }
 jobs:
   prove:
     runs-on: windows-latest
@@ -29,7 +28,7 @@ jobs:
       - if: matrix.del == 'krasj'
         shell: powershell
         run: |
-          Add-Type -OutputAssembly "$PWD\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System.Windows.Forms; public class P { [System.STAThread] public static void Main(){ Form f=new Form(); f.Text="Liksom-spill"; f.TopMost=true; Application.Run(f); } }'
+          Add-Type -OutputAssembly "$PWD\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition 'using System;using System.Drawing;using System.Windows.Forms; public class P:Form { int i; P(){ Text="Liksom-spill"; ClientSize=new Size(1000,600); TopMost=true; DoubleBuffered=true; Timer t=new Timer(); t.Interval=30; t.Tick+=delegate{ i++; Invalidate(); if(i%20==0) Activate(); }; t.Start(); } protected override void OnPaint(PaintEventArgs e){ e.Graphics.Clear(Color.FromArgb(i%255,80,160)); e.Graphics.FillEllipse(Brushes.Gold,(i*7)%900,200,120,120); } [STAThread] public static void Main(){ Application.Run(new P()); } }'
           $env:ALTMULIG_NOKKEL="$PWD\nokkel"; node krasj-test.js; exit $LASTEXITCODE
       # Uten nett til GitHub, ellers kunne MAYA hentet den nyeste utgaven selv midt i prøven.
       - if: startsWith(matrix.del, 'vent-')
