@@ -26,8 +26,11 @@ async()=>{ // Pilene
   // Skjult innhold skal ikke kunne nås med tastaturet.
   await p.focus('[data-nk=pil-okter]');await p.keyboard.press('Tab');ok('Tab hopper over det som er foldet inn',await p.evaluate(()=>document.activeElement.dataset.nk)==='gacha',await p.evaluate(()=>document.activeElement.outerHTML.slice(0,80)));
   await p.focus('[data-nk=pil-okter]');await p.keyboard.press('Enter');await p.vent(400);ok('Enter på pilen folder ut, og den har fortsatt fokus',await p.evaluate(()=>document.activeElement.dataset.nk==='pil-okter'&&document.activeElement.getAttribute('aria-expanded')==='true'));
-  // Det som er åpent, huskes til neste gang.
-  await p.til('samlekort');await p.trykk('[data-nk=pil-spill]');await p.reload();await p.vent(600);q=await p.stil();ok('åpne sider huskes etter omstart',lik(q.apne,['okter','samlekort']),q);await p.context().close()},
+  // Kommer du til en del, er bare siden du er på foldet ut (Mathias, 30.12.2026).
+  await p.til('oversikt');await p.trykk('#skinne [data-id=spille]');q=await p.stil();ok('Play åpnes med bare siden du er på foldet ut',lik(q.apne,['spill']),q);
+  await p.trykk('[data-nk=pil-okter]');q=await p.stil();ok('flere kan stå åpne mens du er der',lik(q.apne,['spill','okter']),q);await p.vent(1500);ok('og de blir stående når menyen tegnes på nytt',lik((await p.stil()).apne,['spill','okter']));
+  await p.trykk('#skinne [data-id=spille]');ok('et nytt trykk på Play rydder',lik((await p.stil()).apne,['spill']),await p.stil());await p.trykk('[data-nk=pil-okter]');await p.trykk('#skinne [data-id=pc]');ok('PC: bare PC time',lik((await p.stil()).apne,['pc-tid']),await p.stil());await p.goBack();await p.vent();ok('tilbake til Play: bare siden du er på',lik((await p.stil()).apne,['spill']),await p.stil());
+  await p.til('gacha');await p.evaluate(()=>localStorage.setItem('altmulig-undermeny','["okter","samlekort"]'));await p.reload();await p.vent(600);q=await p.stil();ok('det gamle som var husket, åpnes ikke',lik(q.apne,[]),q);await p.context().close()},
 async()=>{ // Rullingen
   const p=await apne(1300,620);await p.evaluate(()=>document.documentElement.classList.add('own'));for(const k of['spill','okter','samlekort','challenges']){await p.til(k)}const S='#srull';ok('listen er høyere enn vinduet',await p.$eval(S,e=>e.scrollHeight>e.clientHeight+200));
   const synlig=()=>p.evaluate(()=>{const s=document.querySelector('#srull').getBoundingClientRect(),a=document.querySelector('#srull [aria-current=page]').getBoundingClientRect();return a.top>=s.top-1&&a.bottom<=s.bottom+1});await p.til('spill');ok('linjen din synes øverst i listen',await synlig());await p.til('snart');ok('og langt nede, når du kommer fra et annet sted',await synlig());
