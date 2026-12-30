@@ -28,7 +28,7 @@ module.exports=async({ort,kode,verk,si})=>{
         // Hele sider leses bare når de står stille. Da hoppes det over når du spiller. Er siden helt lik den i forrige bilde, sto svaret der også. Noen leses bare når teksten i utsnittet til et annet tall viser at det er riktig side (ved).
         if(o.stille&&fraSist>.03)continue;m.lest=nå;m.svar=await lesFelt(o,B,h,m,sett);if(m.svar){if(o.stille&&likSist!==undefined)R.push({...m.svar,t:likSist});R.push({...m.svar,t})}}};
     let t=fra;for await(const b of c.stdout){let i=0;while(i<b.length){const k=Math.min(n-har,b.length-i);b.copy(buf,har,i,i+k);har+=k;i+=k;if(har<n)continue;har=0;for(let v=0;tider.length<=nr&&v<200;v++)await new Promise(r=>setTimeout(r,5));t=tider[nr++]??t+2;await bilde(buf,t);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}}}
-    const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'kode '+k));si({til:t,R,ferdig:true})}
+    const k=await slutt;if(k!==0||!nr&&!fra)throw Error('VIDEO '+(feil||'code '+k));si({til:t,R,ferdig:true})}
   // Kampene i Star Rail. Først letes det i de hele bildene etter TOTAL DAMAGE og Remaining Action Value, og så leses bare de delene, med fem bilder i sekundet. Plassene er prøvd i 16:9, så andre formater leses ikke.
   const KF={tot:[1400,190,518,80],av:[1740,308,160,56],sp:[1352,948,82,44],hp:[905,64,75,26],navn:[660,96,552,48]},erTot=x=>x.p>=.85&&/\d{3}$/.test(x.t.replace(/[\s,.]/g,'')),erAv=x=>x.p>=.95&&/^\d{1,4}$/.test(x.t),FPS=5,HVER={tot:1,navn:1,av:3,sp:5,hp:5};
   // Går gjennom bildene fra FFmpeg ett for ett. tid er sekundet til bilde nummer i.
@@ -59,10 +59,11 @@ module.exports=async({ort,kode,verk,si})=>{
     // Større bilder krympes, for teksten på sidene er stor nok i 1920.
     const W=Math.min(w,1920)&~1,s=W/1920,H=Math.round(O.HEL*s)&~1;
     const lys=(d,x,y,b,hh)=>{let n=0,k=0;for(let j=Math.max(0,y);j<Math.min(H,y+hh);j+=3)for(let i=Math.max(0,x);i<Math.min(W,x+b);i+=3){n+=d[(j*W+i)*4+1];k++}return k?n/k:0};
-    return{W,H,vf:F=>['-vf',`fps=${F}${w>W?`,scale=${W}:-2`:''},crop=${W}:${H}:0:0`],les:async(d,lang)=>SD.bilde(S,(await T.les({w:W,h:H,d},null,lang||W)).map(x=>({...x,x:x.x/s,y:x.y/s,b:x.b/s,h:x.h/s,lys:lys(d,Math.round(x.x),Math.round(x.y),Math.round(x.b),Math.round(x.h))})))}};
+    return{W,H,kamp:S.kamp&&(async(d,felt)=>{const B={w:W,h:H,d},ut={},px=u=>[u[0]*s,u[1]*s,u[2]*s,Math.min(u[3]*s,H-u[1]*s)].map(Math.round);for(const f of felt){if(f==='midt')ut.midt=(await T.les(B,px(S.kamp.midt),Math.round(640*s))).filter(l=>l.p>=.8).map(l=>l.t).join(' ');else{const x=await T.linje(B,px(S.kamp.felt[f]));ut[f]=x.p>=.85?x.t:''}}return ut}),kampen:S.kamp,vf:F=>['-vf',`fps=${F}${w>W?`,scale=${W}:-2`:''},crop=${W}:${H}:0:0`],les:async(d,lang)=>SD.bilde(S,(await T.les({w:W,h:H,d},null,lang||W)).map(x=>({...x,x:x.x/s,y:x.y/s,b:x.b/s,h:x.h/s,lys:lys(d,Math.round(x.x),Math.round(x.y),Math.round(x.b),Math.round(x.h))})))}};
   async function sider({ff,fil,spill,l,fra=0}){
-    const M=await sidemaal(ff,fil,spill);if(!M)return si({til:l,R:[],ferdig:true});const F=10,G=SD.vakt(ulike);let antall=0,R=[],sagt=Date.now();
-    await strom(ff,[...(fra?['-ss',String(fra)]:[]),'-i',fil],M.vf(F),M.W*M.H*4,async(d,i)=>{const t=+(fra+i/F).toFixed(2);if(Date.now()-sagt>4e3){sagt=Date.now();si({til:t,R});R=[]}
+    const M=await sidemaal(ff,fil,spill);if(!M)return si({til:l,R:[],ferdig:true});const F=10,G=SD.vakt(ulike),KV=M.kamp&&SD.kampvakt(M.kampen,fra);let antall=0,R=[],sagt=Date.now();
+    await strom(ff,[...(fra?['-ss',String(fra)]:[]),'-i',fil],M.vf(F),M.W*M.H*4,async(d,i)=>{const t=+(fra+i/F).toFixed(2);if(Date.now()-sagt>4e3){sagt=Date.now();const til=KV?KV.til(t):t;if(til>=fra){si({til,R:R.filter(r=>r.t<=til)});R=R.filter(r=>r.t>til)}}
+      const felt=KV?KV.vil(t):[];if(felt.length){const k=KV.se(t,await M.kamp(d,felt));if(k)R.push({t,e:[k]})}
       const lang=G.se(ruter({w:M.W,h:M.H,d},[0,0,M.W,M.H]),t);if(!lang)return;antall++;const e=await M.les(d,lang>1?Math.min(M.W,1600):M.W);G.svar(e);if(e.length)R.push({t,e})});
     si({til:l,R,antall,ferdig:true})}
   // Det som bare sto i ett bilde, ses på om igjen: bildene rett rundt, nærmest først, i en annen størrelse, til to lesinger sier det samme.
