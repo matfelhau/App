@@ -59,7 +59,8 @@ document.addEventListener('drop',e=>{const x=oppFra&&oppMål(e);if(!x)return;e.p
 document.addEventListener('dragend',()=>{if(!oppFra)return;oppFra='';drar='';oppRydd();document.querySelectorAll('.opd.drar,.opr.drar').forEach(x=>x.classList.remove('drar'))});
 document.addEventListener('keydown',e=>{
   const id=e.target.dataset?.opg;if(id&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const r=oppsett().r.filter(delFinnes),i=r.indexOf(id),j=i+(e.key==='ArrowUp'?-1:1);if(r[j]&&!venterPåFil()){delFlytt(id,r[j],j>i);$('opg-'+id)?.focus()}}
-  if(e.key==='Escape'&&oppRed&&!drar&&!$('dlg').open&&!$('sf').contains(e.target)){oppFerdig();draw();$('opb')?.focus()}
+  // Escape i en meny lukker bare menyen, ikke redigeringen.
+  if(e.key==='Escape'&&oppRed&&!drar&&!$('dlg').open&&!$('sf').contains(e.target)&&!e.target.closest?.('#smeny')){oppFerdig();draw();$('opb')?.focus()}
 });
 // Listen kan flyttes unna, så den ikke dekker det du drar.
 document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.opt');if(!t||e.target.closest('button'))return;e.preventDefault();const l=t.parentElement,r=l.getBoundingClientRect(),[x,y]=oppPos,f=m=>{oppPos=[x+Math.max(8-r.x,Math.min(innerWidth-r.right-8,m.clientX-e.clientX)),y+Math.max(8-r.y,Math.min(innerHeight-60-r.y,m.clientY-e.clientY))];l.style.translate=`${oppPos[0]}px ${oppPos[1]}px`},s=()=>{removeEventListener('pointermove',f);removeEventListener('pointerup',s);removeEventListener('pointercancel',s)};addEventListener('pointermove',f);addEventListener('pointerup',s);addEventListener('pointercancel',s)});

@@ -103,7 +103,7 @@ const EVLSLAG={b:'Banner',v:'New version',e:'Event',o:'Your own'};let evlRekke=[
 const EVPAN=sipLag({valgt:()=>evlValgt,sett:i=>{evlValgt=i},rekke:()=>evlRekke,aapen:()=>page==='events',deler:'.evlt',rad:i=>`.evlb[data-id="${CSS.escape(i)}"]`,fokus:i=>`.evlb[data-id="${CSS.escape(i)}"]`});
 function evlPanel(x,A,q,liste){
   const nå=Date.now(),t=x.a>nå?x.a:x.b,kan=t&&t-nå>864e5,på=!!store.evdato?.f?.[x.i],y=medNavn(x.g),kl=x.y==='o'?'':x.a>nå?`Starts ${gqNaar(x.a)}`:x.b>nå?`Ends ${gqNaar(x.b)}`:'',mer=A.filter(y=>y.g===x.g&&y.i!==x.i);VIST.set(y.id,y);
-  return EVPAN.skall(liste,{id:x.i,navn:x.n,tilbake:'Events',hva:'event',bilde:spillPynt(y),under:`<span class="evlg">${ico(x.g)}${esc(vis(x.g))}</span>`,innhold:`<div class="evld" style="--q:${q}"><p class="evln2"${kl?` tabindex="0" data-tip="${esc(kl)}"`:''}><b>${evlIgjen(x)}</b><span class="m">${EVLSLAG[x.y]}</span></p>${x.y!=='o'&&x.b?`<u class="evll"><i style="width:${Math.max(0,Math.min(100,(nå-x.a)/(x.b-x.a)*100)).toFixed(1)}%"></i></u><p class="evlft m"><span>${evlD(x.a)}</span><span>${evlD(x.b)}</span></p>`:`<p class="m">${evlNaar(x)}</p>`}<div class="evlk">${kan?`<button class="bt evls${på?' paa':''}" data-do="evlsi" data-id="${esc(x.i)}" aria-pressed="${på}">${ic(på?'check':'bell')}${på?`You get a message ${evlD(+from(pluss(key(t),-1)))}`:'Tell me the day before'}</button>`:''}${x.y==='o'?`<button class="bt" data-do="gqev" data-id="${x.id}|${esc(x.g)}">Edit</button>`:x.u?`<button class="bt" data-do="evlles" data-id="${esc(x.i)}">${ic('arrow-up-right')}Read the news</button>`:''}</div>${mer.length?`<h3>More in ${esc(vis(x.g))}</h3><div class="evlme">${mer.map(y=>`<button data-do="evlmer" data-id="${esc(y.i)}"><i></i><span><b>${esc(y.n)}</b><small>${evlIgjen(y)}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`:''}</div>`});
+  return EVPAN.skall(liste,{id:x.i,navn:x.n,tilbake:'Events',hva:'event',attr:'data-evp',bilde:spillPynt(y),under:`<span class="evlg">${ico(x.g)}${esc(vis(x.g))}</span>`,innhold:`<div class="evld" style="--q:${q}"><p class="evln2"${kl?` tabindex="0" data-tip="${esc(kl)}"`:''}><b>${evlIgjen(x)}</b><span class="m">${EVLSLAG[x.y]}</span></p>${x.y!=='o'&&x.b?`<u class="evll"><i style="width:${Math.max(0,Math.min(100,(nå-x.a)/(x.b-x.a)*100)).toFixed(1)}%"></i></u><p class="evlft m"><span>${evlD(x.a)}</span><span>${evlD(x.b)}</span></p>`:`<p class="m">${evlNaar(x)}</p>`}<div class="evlk">${kan?`<button class="bt evls${på?' paa':''}" data-do="evlsi" data-id="${esc(x.i)}" aria-pressed="${på}">${ic(på?'check':'bell')}${på?`You get a message ${evlD(+from(pluss(key(t),-1)))}`:'Tell me the day before'}</button>`:''}${x.y==='o'?`<button class="bt" data-do="gqev" data-id="${x.id}|${esc(x.g)}">Edit</button>`:x.u?`<button class="bt" data-do="evlles" data-id="${esc(x.i)}">${ic('arrow-up-right')}Read the news</button>`:''}</div>${mer.length?`<h3>More in ${esc(vis(x.g))}</h3><div class="evlme">${mer.map(y=>`<button data-do="evlmer" data-id="${esc(y.i)}"><i></i><span><b>${esc(y.n)}</b><small>${evlIgjen(y)}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`:''}</div>`});
 }
 function eventside(){
   const N=gqOrden(),nå=Date.now();if(!N.length)return['Events','','',`<section class="pasm">${ic('calendar-days')}<b>No gacha games yet</b><p class="m">Genshin Impact, Honkai: Star Rail and the others MAYA knows show up when you play them.</p></section>`];
@@ -115,12 +115,20 @@ function eventside(){
 // Tidslinjen står der du dro den, også når siden tegnes på nytt.
 const evlStart=()=>EVLFOR*EVLDAG-($('evlt').clientWidth<600?60:120);
 // Boksen du valgte, kommer fram når panelet dekker den, eller når pilene går til en som ligger utenfor.
+let evlBredde=0;
 function settEvents(){
-  const e=$('evlt');if(!e)return;const ny=evlValgt!==evlSett&&evlValgt;evlSett=evlValgt;const b=ny&&e.querySelector(EVPAN.o.rad(evlValgt)),r=evlRull??evlStart();
+  const e=$('evlt');if(!e)return;const ny=evlValgt!==evlSett&&evlValgt,apnet=ny&&!evlSett,lukket=evlSett&&!evlValgt,før=evlBredde;evlSett=evlValgt;evlBredde=e.clientWidth;const b=ny&&e.querySelector(EVPAN.o.rad(evlValgt)),r=evlRull??evlStart();
   // På smale skjermer er tidslinjen borte bak panelet, og får plassen sin når det lukkes.
   const til=s=>{if(!b)return null;const v=parseFloat(b.style.left),h=v+parseFloat(b.style.width);return h<s+60||v>s+(e.clientWidth||innerWidth)-160?Math.max(0,v-60):null};
   if(!e.clientWidth){evlRull=til(r)??evlRull;return}
-  if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r;evlPlass();const x=til(e.scrollLeft);if(x!==null)e.scrollTo({left:x,behavior:evlMyk()});
+  if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r;const mangler=r-e.scrollLeft;evlPlass();const x=til(e.scrollLeft);
+  // Når panelet kommer, gir tidslinjen plass i samme takt, så det ikke blir et tomt felt der panelet ennå ikke er framme.
+  // Så lenge den er bred, er det mindre å rulle. Derfor er den like mye lengre til den er på plass, så en boks langt til høyre også kommer fram.
+  const maks=e.scrollWidth-evlBredde;if(apnet&&før-evlBredde>60&&!sipRolig()){const i=e.firstElementChild,br=i.style.width;i.style.width=parseFloat(br)+før-evlBredde+'px';
+    e.parentElement.animate({marginRight:[evlBredde-før+'px','0px']},{duration:SIPINN,easing:SIPGLID}).finished.then(()=>{i.style.width=br;if(!e.isConnected)return;evlPlass();const x=til(e.scrollLeft);if(x!==null)e.scrollTo({left:Math.min(x,maks),behavior:'smooth'})},()=>{})}
+  // Sto du helt til høyre, er det for lite å rulle når tidslinjen blir bred igjen. Da får den være litt lengre mens den ruller på plass.
+  if(lukket&&mangler>1&&!sipRolig()){const i=e.firstElementChild,b=i.style.width,mål=e.scrollLeft;i.style.width=r+e.clientWidth+'px';e.scrollLeft=r;e.scrollTo({left:mål,behavior:'smooth'});e.addEventListener('scrollend',()=>{if(e.scrollLeft<=mål+1)i.style.width=b})}
+  if(x!==null)e.scrollTo({left:Math.min(x,maks),behavior:evlMyk()});
 }
 const evlMyk=()=>sipRolig()?'auto':'smooth';
 // Navnet står ved kanten så lenge boksen synes. Er det for trangt til datoen, vises bare navnet, og datoen står ved peking.

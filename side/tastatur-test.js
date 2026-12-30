@@ -43,6 +43,8 @@ await Promise.all([[1300,true],[420,true],[1300,false],[420,false]].map(async([w
   for(const h of p.sider){await p.til(h);for(const[t,x]of await p.evaluate(NAVN))S.legg(t,h,x);if(demo===(w===1300)){await p.keyboard.press('Tab');await p.keyboard.press('Escape');await p.vent(100);for(const[t,x]of await p.evaluate(TEGN))S.legg(t,h,x)}}
   S.ut('alt har et navn, '+hvor,'navn');S.ut('alt du kan med musa, kan du med tastaturet, '+hvor,'mus');S.ut('rekkefølgen og pekerne stemmer, '+hvor,'rekke');if(demo===(w===1300)){S.ut('fokus blir stående når siden tegnes på nytt, '+hvor,'tegnet');S.ut('du ser hvor du er, '+hvor,'synlig')}ok('ingen feil, '+hvor,!p.feil.length,p.feil);await p.context().close()}));
 
+// En meny kan være åpen mens Overview redigeres. Escape lukker bare menyen.
+{const p=await start(1300,true);await p.til('oversikt');await p.evaluate(()=>INNE('DO.oppred()'));await p.vent(400);await p.evaluate(()=>TA.knapper().find(e=>TA.id(e)==='merkalle').focus());await p.keyboard.press('Enter');await p.vent(700);const m=(await p.evaluate(()=>TA.naa())).meny;await p.keyboard.press('Escape');await p.vent(400);const e=await p.evaluate(()=>[TA.naa().k,INNE('oppRed')]);ok('Escape i en meny avslutter ikke redigeringen',m&&e[0]==='merkalle'&&e[1]===true,e);await p.context().close()}
 /* ---------- 3: Enter på hver slags knapp, så Escape ---------- */
 {const S=samle(),gjort=new Set;let n=0,ko;
 await Promise.all([0,1,2,3].map(async()=>{let p=await start(1300,true);ko??=p.sider.slice();
