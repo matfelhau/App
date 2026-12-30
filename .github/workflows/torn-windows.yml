@@ -1,0 +1,51 @@
+name: Oppdatering over flere utgaver, og omstart mens et spill er åpent
+# Den pakkede appen på Windows. Bare oppdiktede data og liksom-spill.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml', 'program/sprang-test.js', 'program/vent-app-test.js']
+permissions: { contents: read }
+jobs:
+  sprang:
+    if: false
+    strategy: { fail-fast: false, matrix: { vei: [rett, via] } }
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          # Skallet og siden fra 0.167.0, og de ekte signerte filene for de neste.
+          for x in 0.168.0=59389085 0.170.0=4f340c24 0.171.0=7cd461f9; do mkdir -p sprang; git show ${x#*=}:oppdatering.json > sprang/${x%=*}.json; done
+          git worktree add --detach ../gammel c7b2e65c
+          cd ../gammel/program && npm ci --no-audit --no-fund && npx electron-builder --win dir --publish never
+          cd ../../program && npm i --no-save --no-audit playwright@1.56.1
+          printf '\n0.0.0.0 raw.githubusercontent.com\n' >> "$WINDIR/System32/drivers/etc/hosts"
+      - run: node sprang-test.js "../gammel/program/ut/win-unpacked/Alt mulig.exe" ${{ matrix.vei }}
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: 'sprang-${{ matrix.vei }}', path: 'program/sprang-*.json', if-no-files-found: ignore }
+  vent:
+    strategy: { fail-fast: false, matrix: { del: [bak, start, skjult, heng, feil, opptak] } }
+    runs-on: windows-latest
+    timeout-minutes: 50
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          npm ci --no-audit --no-fund && npx electron-builder --win dir --publish never && npm i --no-save --no-audit playwright@1.56.1
+      - if: matrix.del != 'opptak'
+        run: node vent-app-test.js "ut/win-unpacked/Alt mulig.exe" ${{ matrix.del }}
+      - if: matrix.del == 'opptak'
+        run: |
+          powershell -Command "Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue"
+          node node_modules/electron/install.js; node vent-app-test.js src/main.js opptak
