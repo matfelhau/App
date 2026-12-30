@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.178.0",
+  "d": "2026-12-30T08:19Z",
+  "n": [
+   "A new AI page: Now shows what needs you, what is working and what is your turn",
+   "Projects are colored cards. Open one for its Chats, Ideas, Issues and Time, or give it your own name, icon and color",
+   "Small folders are kept together under Other folders, and you can hide a project without deleting anything"
+  ],
+  "r": [
+   "Your projects are in the menu, without the long list of sessions",
+   "Board, Tree and Timeline are under Change view",
+   "Game Market on Arcade shows the games that are moving",
+   "On weekends in All stats is empty until Saturday"
+  ]
+ },
+ {
   "v": "0.177.0",
   "d": "2026-12-30T07:50Z",
   "n": [
