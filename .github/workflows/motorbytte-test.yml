@@ -2,7 +2,7 @@ name: Prøv byttet av motor på Windows
 # Hele veien fra gammel til ny Electron med ekte MAYA. Ingenting herfra gis ut: nøkkelen lages i kjøringen, og filene slettes etter en dag.
 on:
   push:
-    branches: ['claude/project-thread-h4btm9']
+    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-h4btm9']
     paths: ['program/motorbytte/**', '.github/workflows/motorbytte-test.yml']
 permissions: { contents: read }
 env:
@@ -16,12 +16,12 @@ jobs:
     timeout-minutes: 40
     steps:
       - run: git config --global core.autocrlf false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { path: p }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       # Bygget tar fem minutter, og brukes om igjen når bare prøven er endret.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: lager
         with: { path: ut, key: "motorbytte-${{ hashFiles('p/program/motorbytte/bygg.js') }}-${{ env.GAMMEL }}-${{ env.NY }}-${{ env.FRA }}-${{ env.TIL }}" }
       - name: Hent den gamle og den nye koden
@@ -34,7 +34,7 @@ jobs:
           git -C ny checkout -q $NY
       - if: steps.lager.outputs.cache-hit != 'true'
         run: node p/program/motorbytte/bygg.js gml ny ut
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: motorbytte, path: ut, retention-days: 1, compression-level: 0, if-no-files-found: error }
   prove:
     needs: bygg
@@ -42,10 +42,10 @@ jobs:
     timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { del: [bak] } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - uses: actions/download-artifact@v8
         with: { name: motorbytte, path: ut }
       - name: La maskinen svare selv i stedet for GitHub, Steam og Torn, og lag et liksom-spill
         shell: powershell

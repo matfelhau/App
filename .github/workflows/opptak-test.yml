@@ -1,7 +1,7 @@
 name: Prøv opptaket på Windows
 on:
   push:
-    branches: ['claude/project-thread-h4btm9']
+    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-h4btm9']
     paths: ['program/src/opptak.*', 'program/opptak-test.js', 'program/klippliste-test.js', 'program/mangeklipp-test.js', 'program/opptak-app-test.js', 'program/src/jobber.js', 'program/src/kontroll.js', 'program/kontroll-test.js', 'program/src/les*.js', 'program/src/oppskrifter.js', 'program/les-*test.js', 'program/src/kamp*.js', 'program/src/side*.js', 'program/side*-test.js', 'program/kamp*-test.js', 'side/klipp*', 'side/maling.js', 'program/skjermkort-test.js', 'program/pakk.js', 'program/test/*.mp4', 'program/trygglagring-test.js', '.github/workflows/opptak-test.yml']
 jobs:
   opptak:
@@ -10,9 +10,9 @@ jobs:
     timeout-minutes: 40
     defaults: { run: { working-directory: program } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - name: Lag et liksom-spill 
         shell: powershell
         run: |
@@ -29,9 +29,9 @@ jobs:
           ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
           if [ ${{ matrix.del }} = strom ]; then node skjermkort-test.js; exit; fi
           npm ci && node node_modules/electron/install.js
-          npm i --no-save playwright@1.56.1
+          npm i --no-save playwright@1.66.1
           case ${{ matrix.del }} in drap|laas|full|av) node trygglagring-test.js ${{ matrix.del }}; exit;; ko) node les-ko-app-test.js; exit;; to) node trygglagring-test.js to; r=$?; for t in tom nuller halv 'bare null' 'uten dager' 'halv lagring' mangler 'skadet state' 'rare felt'; do node data-test.js "$t" || r=1; done; exit $r;; esac
           if [ ${{ matrix.del }} = app ]; then node opptak-app-test.js bilder; else node les-test.js && node les-app-test.js && node installert-test.js; fi
       - if: always() && matrix.del == 'app'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with: { name: bilder, path: program/bilder, if-no-files-found: ignore }
