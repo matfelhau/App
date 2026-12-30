@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:06:47Z",
+ "updated": "2026-12-30T11:09:19Z",
  "teams": [
   {
    "id": "development",
@@ -602,10 +602,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reviewing saving and backups",
-   "updated": "2026-12-30T10:52:08Z",
+   "status": "idle",
+   "doing": "Review of saving and backups is done",
+   "updated": "2026-12-30T11:09:18Z",
+   "next": "The next review when it is ready",
    "log": [
+    [
+     "working",
+     "Reviewing saving and backups",
+     "2026-12-30T10:52:08Z"
+    ],
     [
      "working",
      "Reviewing how MAYA saves and restores data",
@@ -650,11 +656,6 @@
      "idle",
      "Safer saving and fourteen fixes are out and checked",
      "2026-12-29T22:49:19Z"
-    ],
-    [
-     "idle",
-     "Nine small fixes on Home, Performance and Up next are ready",
-     "2026-12-29T22:17:40Z"
     ]
    ]
   },
