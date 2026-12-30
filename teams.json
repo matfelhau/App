@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T01:16:53Z",
+ "updated": "2026-12-30T01:19:20Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Checking the clearer texts for 0.172.0",
-   "updated": "2026-12-30T01:09:18Z",
-   "next": "0.171.0 on Windows",
-   "version": "0.172.0",
+   "doing": "Testing 0.170.0: Cards and Frames over New Year",
+   "updated": "2026-12-30T01:19:20Z",
+   "next": "0.171.0, with one restart",
+   "version": "0.170.0",
    "log": [
+    [
+     "working",
+     "Checking the clearer texts for 0.172.0",
+     "2026-12-30T01:09:18Z"
+    ],
     [
      "idle",
      "Approved 0.169.0",
@@ -174,11 +179,6 @@
      "waiting",
      "Everything handed in is tested, waiting for 0.169.0",
      "2026-12-29T23:01:51Z"
-    ],
-    [
-     "idle",
-     "Approved 0.168.0",
-     "2026-12-29T22:58:53Z"
     ]
    ]
   },
