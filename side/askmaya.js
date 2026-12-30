@@ -4,7 +4,12 @@
 //   {valg:[[ikon, navn, spørsmålet, tekst til høyre]], stor, p}: MAYA er usikker på spillet eller tiden, og viser valgene.
 // MAYA gjetter aldri: hele setningen må være en av dem i ASKMAL, ellers er svaret null. Tallene kommer fra de samme funksjonene som sidene bruker.
 const askOrd=s=>new Set(s.split(' ')),askRe=(s,f='')=>new RegExp(`(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`,'u'+f);
-const askRen=t=>String(t).toLowerCase().replace(/[™®©]/g,'').replace(/['’`´]s(?![\p{L}])/gu,' is').replace(/['’`´]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\bpc (?=en\b|n\b)/g,'pc').replace(/\bmaa?ned/g,'måned').replace(/\bi gar\b/g,'i går').trim();
+// Tallord slik talen skriver dem: «twenty twenty five» er 2025, og «Hades two» er Hades II.
+const ASKTALL=[['one','en','i'],['two','to','ii'],['three','tre','iii'],['four','fire','iv'],['five','fem','v'],['six','seks','vi'],['seven','sju','vii'],['eight','åtte','viii'],['nine','ni','ix']],ASKNR=new Map(ASKTALL.flatMap(([e,n],i)=>[[e,i+1],[n,i+1]])),
+  ASKAAR=askRe(`twenty twenty (${ASKTALL.map(x=>x[0]).join('|')})|tjue ?tjue ?(${ASKTALL.map(x=>x[1]).join('|')})`,'g');
+// Navnet, og navnet med tallet sagt som et ord.
+const askNavn=n=>{const r=askRen(n),i=ASKTALL.findIndex((x,i)=>i&&r.split(' ').slice(1).some(o=>o===x[2]||o===String(i+1)));return i<0?[r]:[r,...ASKTALL[i].slice(0,2).map(o=>r.split(' ').map((x,j)=>j&&(x===ASKTALL[i][2]||x===String(i+1))?o:x).join(' '))]};
+const askRen=t=>String(t).toLowerCase().replace(/[™®©]/g,'').replace(/['’`´]s(?![\p{L}])/gu,' is').replace(/['’`´]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\bpc (?=en\b|n\b)/g,'pc').replace(/\bmaa?ned/g,'måned').replace(/\bi gar\b/g,'i går').replace(ASKAAR,(_,a,b)=>2020+ASKNR.get(a||b)).trim();
 // Ordene et spørsmål kan ha. De brukes bare til å se at et spørsmål ikke er skrevet ferdig, og at et ord ikke er navnet på et spill.
 const ASKFYLL=askOrd('a an the my mine min mitt mi did do does have has had i ive jeg meg me you du is was are been er var blir ble vært har hadde for of on in at to på av og and so far så langt hittil can kan could kunne tell si show vis please maya hei hey hi then da nå now egentlig actually time times tid tiden spent spend brukt bruke how hvor what hva which hvilken hvilket hvilke who hvem when når that det den with med til from fra this get gets går'),
   ASKORD={mye:askOrd('much many long mye mange lenge hours hour minutes timer time minutter spilletid playtime'),spill:askOrd('play played playing plays spill spille spilt spilte spiller spilling game games spillet spillene gaming gamet gama game spilletid playtime'),sist:askOrd('last sist siste latest lastly'),mest:askOrd('most mest top favourite favorite favoritt favorittspill favorittspillet favorittsang favorittsangen favorittartist favorittartisten'),
@@ -36,13 +41,17 @@ const ASKPER=[['Today','today'],['This week','this week'],['This month','this mo
 // Spillene du har spilt, og de du har. Skjulte spill finnes ikke her, så MAYA svarer som om den ikke kjenner dem.
 function askSpill(){const S=nSkjult(),N=toNavn().filter(svSpill),har=new Set(N.map(likt));for(const x of bibliotek()){const n=x.m||x.n;if(!har.has(likt(n))&&!S(n)&&!S(x.n)&&(!has(store.apps,n)||catOf(n)==='Spill')&&!skjultSpill(x.n)){har.add(likt(n));N.push(n)}}return N}
 // Det hele navnet, det lengste først: «Hades II» går foran «Hades».
-function askHelt(t,N){let b=null;for(const n of N)for(const r of new Set([askRen(n),askRen(vis(n))]))if(r&&(!b||r.length>b.r.length)&&(' '+t+' ').includes(' '+r+' ')&&!r.split(' ').every(o=>ASKALLE.has(o)))b={n,r};return b}
+function askHelt(t,N){let b=null;for(const n of N)for(const r of new Set([...askNavn(n),...askNavn(vis(n))]))if(r&&(!b||r.length>b.r.length)&&(' '+t+' ').includes(' '+r+' ')&&!r.split(' ').every(o=>ASKALLE.has(o)))b={n,r};return b}
+// Vanlige ord kan også være et stykke av et navn, som «it» i It Takes Two. Da spør MAYA om det var det spillet du mente.
+const ASKVANLIG=askOrd('it its they them we us he she him her his hers our your yours alone together phone friend friends again still just only here there home work school outside inside online offline dark light day night life world war city house man men woman girl boy people one two three four five six seven eight nine ten old new good bad best big small little long short fast slow hard easy up down out over under into back all any some no yes every everything something nothing anything stuff things thing fun free dead alive black white red blue green fire water story stories last left right end start stop go run walk fight kill call take takes make find keep love baby car cars money king kings gold star stars sky sea sun moon space way road room rooms hands party team solo co op multiplayer mobile console controller tv bed sofa vi oss han hun hen dere alene sammen venner venn telefon telefonen hjemme jobb jobben skolen ute inne igjen fortsatt bare her der ny nye gammel god bra stor liten lang kort alt alle ingen ingenting noe noen ja nei gøy moro bilen bil penger senga sofaen');
+// Slik navnet høres ut: talen skriver «selest» for Celeste og «star due valley» for Stardew Valley. Det gir bare et valg, aldri et svar.
+const askLyd=s=>s.split(' ').map((o,i)=>i&&ASKNR.get(o)||o).join('').replace(/ph/g,'f').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k').replace(/z/g,'s').replace(/(.)\1+/gu,'$1').replace(/[aeiouyæøåwh]/g,'');
 // Et stykke av navnet, forkortelsen, eller nesten riktig skrevet. sikker er sann når bare ett spill passer, og det ikke er skrevet feil.
 function askLikt(s,N){
   if(!/\p{L}/u.test(s))return{L:[],sikker:false}; // Bare et tall er ikke et navn.
   const k=s.replace(/ /g,''),g=GSNAVN.get(k),R=N.map(n=>[n,askRen(n)]);
-  for(const f of[([n])=>g&&gachaInfo(n)===g,([,r])=>(r+' ').startsWith(s+' '),([,r])=>(' '+r+' ').includes(' '+s+' '),([n])=>k.length>1&&(forbokst(n)===k||forbokst(n.replace(/[:\-–]/g,' '))===k),([,r])=>s.length>2&&r.startsWith(s)]){const L=R.filter(f);if(L.length)return{L:L.map(x=>x[0]),sikker:L.length===1}}
-  return{L:R.filter(([,r])=>nesten(s,r)).map(x=>x[0]),sikker:false};
+  for(const f of[([n])=>g&&gachaInfo(n)===g,([,r])=>(r+' ').startsWith(s+' '),([,r])=>(' '+r+' ').includes(' '+s+' '),([n])=>k.length>1&&(forbokst(n)===k||forbokst(n.replace(/[:\-–]/g,' '))===k),([,r])=>s.length>2&&r.startsWith(s)]){const L=R.filter(f);if(L.length)return{L:L.map(x=>x[0]),sikker:L.length===1&&!s.split(' ').every(o=>ASKVANLIG.has(o)||ASKALLE.has(o))}}
+  const L=R.filter(([,r])=>nesten(s,r)),lyd=askLyd(s);return{L:(L.length||lyd.length<3?L:R.filter(([,r])=>askLyd(r)===lyd)).map(x=>x[0]),sikker:false};
 }
 /* ---------- Svarene ---------- */
 // Et skjult spill teller med, og heter «Hidden game» som ellers i MAYA. Det navnet setter vis().
@@ -195,7 +204,7 @@ const ASKMAL=(()=>{
     (?:hva|hvilke spill) (?:spilte jeg|har jeg spilt)`)];
 })();
 // Høflige ord foran og bak sier ingenting om hva det spørres om.
-const ASKFORAN=/^(?:(?:hey|hi|hello|hei|hallo|ok|okay) )?(?:maya )?(?:please )?(?:(?:can|could) you |(?:kan|kunne) du )?(?:please )?(?:(?:tell|show) me |(?:si|vis|vise|fortell|fortelle) (?:til )?meg )?/u,ASKBAK=/ (?:please|maya|thanks|thank you|takk|er du snill)$/u;
+const ASKFORAN=/^(?:(?:um|uh|uhm|eh|øh|hm|hmm|so|well) )*(?:(?:hey|hi|hello|hei|hallo|ok|okay) )?(?:maya )?(?:please )?(?:(?:can|could) you |(?:kan|kunne) du )?(?:please )?(?:(?:tell|show) me |(?:si|vis|vise|fortell|fortelle) (?:til )?meg )?/u,ASKBAK=/ (?:please|maya|thanks|thank you|takk|er du snill)$/u;
 // Ord som aldri er et stykke av navnet på et spill. Står ett av dem der navnet skulle stått, spør du om noe annet.
 const ASKIKKENAVN=/(?:^| )(?:and|og|or|eller|except|uten|without|than|enn|with|med|from|fra|since|siden|until|til|before|før|after|etter|between|mellom|per|average|snitt|days?|dag|dager|weeks?|uke|uka|uken|uker|months?|måned|måneden|måneder|years?|år|weekends?|helg|helga|helgen|helgene|night|natt|natta|morning|evening|kveld|kvelden|midnight|midnatt|noon|today|yesterday|tomorrow|tonight|morgen|morges|ago|not|ikke|more|mer|less|mindre|least|minst|most|mest|first|første)(?= |$)/u;
 // Finner setningen. Gir slaget og ordene der navnet på et spill skulle stått, eller null.
