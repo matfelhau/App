@@ -119,12 +119,14 @@ module.exports=()=>{
   // Får det som sto i hvert bilde, og svarer med en kamp når den er vunnet. Tiden er med bare når kampen er sett fra begynnelsen til slutten uten opphold.
   const kampvakt=(K,fra=0)=>{let k=null,neste=0,tapt=-1e9;const tell=(M,x)=>M.set(x,(M.get(x)||0)+1);return{
     // Hva som skal leses nå. Utenfor en kamp holder det å se etter ordene to ganger i sekundet.
-    vil(t){if(t<neste)return[];neste=t+(k?.18:.45);return k?t-k.sist>.3?['merke','midt']:['merke','teller','hp','niva']:['merke']},
+    vil(t){if(t<neste)return k?['hp','niva']:[];neste=t+(k?.18:.45);return k?t-k.sist>.3?['merke','midt','hp','niva']:['merke','teller','hp','niva']:['merke']},
     // Tiden det er trygt å begynne på igjen fra, om lesingen blir avbrutt.
     til:t=>k?Math.min(t,Math.max(0,k.fra-1.5)):t,
+    // En som bare var på banen et øyeblikk, står der i noen få bilder. Derfor leses helsen i alle bildene, også i de siste før kampen er vunnet.
     se(t,x){
+      const inn=()=>{const hp=helse(x.hp||''),n=/^\W*(\d{1,3})\W*$/.exec(x.niva||'');if(hp&&n&&+n[1]>0&&+n[1]<=100)tell(k.H,n[1]+'|'+hp)};if(k)inn();if(x.merke===undefined)return null;
       if(/enem(y|ies)\s*left/i.test(x.merke||'')){if(!k)k={fra:t,sist:t,hel:t-fra>1&&t-tapt>600,F:new Map,H:new Map};else if(t-k.sist>2)k.hel=false;k.sist=t;
-        const f=/^\D*(\d{1,2})\s*\/\s*(\d{1,2})\D*$/.exec(x.teller||'');if(f&&+f[1]<=+f[2]&&+f[2]>0)tell(k.F,+f[2]);const hp=helse(x.hp||''),n=/^\W*(\d{1,3})\W*$/.exec(x.niva||'');if(hp&&n&&+n[1]>0&&+n[1]<=100)tell(k.H,n[1]+'|'+hp);return null}
+        const f=/^\D*(\d{1,2})\s*\/\s*(\d{1,2})\D*$/.exec(x.teller||'');if(f&&+f[1]<=+f[2]&&+f[2]>0)tell(k.F,+f[2]);return null}
       if(!k)return null;
       if(/challenge\s*successful/i.test(x.midt||'')){const F=[...k.F].filter(f=>f[1]>1).sort((a,b)=>b[1]-a[1]),hvem=[...k.H].filter(h=>h[1]>1).map(h=>h[0].split('|').map(Number)),d={...(k.hel?{sek:Math.round(k.sist-k.fra)}:{}),...(F.length?{fiender:F[0][0]}:{}),hvem},ut={type:'kamp',k:'Fight',d,ett:true,fra:k.fra};k=null;return hvem.length?ut:null}
       if(t-k.sist>6){k=null;tapt=t}return null}}};
