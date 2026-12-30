@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:44:47Z",
+ "updated": "2026-12-30T05:47:32Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Timely messages are approved, the new League banner is with Testing",
-   "updated": "2026-12-30T04:51:25Z",
+   "doing": "The new notifications work on Windows and are part of the next version",
+   "updated": "2026-12-30T05:47:31Z",
    "log": [
+    [
+     "waiting",
+     "Timely messages are approved, the new League banner is with Testing",
+     "2026-12-30T04:51:25Z"
+    ],
     [
      "waiting",
      "New timely notifications are being tested, a game banner waits for an answer",
@@ -472,11 +477,6 @@
      "waiting",
      "Fixed small bugs on Events, Wishlist and Artists, waiting for testing",
      "2026-12-29T22:17:02Z"
-    ],
-    [
-     "working",
-     "Going over the newest pages for common faults",
-     "2026-12-29T22:02:51Z"
     ]
    ]
   },
