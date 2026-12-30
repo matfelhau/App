@@ -21,7 +21,7 @@ function bildeSteam(x){if(nettSp(x.n)&&!x.sa)return;const s=steamPaa(x);if(s||!o
 // Svarer nettet ikke, prøves det spillet igjen om en halvtime. Tre feil på rad betyr at nettet er borte, og da venter alle. Bildene av spill MAYA kjenner, hentes likevel.
 const BNFEIL=new Map;let bnTell=0,bnVent=0,bnRad=0;
 async function bnFinn(x){
-  if(nettSp(x.n)||bnNei(x.n)||bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||Date.now()<bnVent||playing())return;const f=BNAVN.get(x.n);if(f&&Date.now()-f[1]<(f[0]?30:3)*864e5||Date.now()-BNFEIL.get(x.n)<18e5)return;bnTell++;
+  if(nettSp(x.n)||has(RIOTB,x.n)||bnNei(x.n)||bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||Date.now()<bnVent||playing())return;const f=BNAVN.get(x.n);if(f&&Date.now()-f[1]<(f[0]?30:3)*864e5||Date.now()-BNFEIL.get(x.n)<18e5)return;bnTell++;
   const id=await bnSpor(x);if(id===null){if(++bnRad>=3){bnRad=0;bnVent=Date.now()+18e5}}else{bnRad=0;if(id)soft()}
 }
 // Svaret er id-en, tomt når spillet ikke finnes på Steam, eller null når nettet ikke svarte.
@@ -44,11 +44,13 @@ function epicBilde(x,slag=''){
   const e=own&&!demo&&x.k.find(e=>e.b==='Epic');if(!e)return null;bnLes();const f=BNAVN.get(x.n);return f&&!f[0]?bilde('epic:'+e.id+slag,()=>desk.fs.readFile('epicbilde:'+e.id+slag),1):null;
 }
 // Mange spill med egen launcher er mobilspill, og finnes i App Store når de verken er på Steam eller Epic. Spørres sist, og bare med navnet (program/src/appbilde.js).
-const appMed=x=>{if(!own||demo||x.sa||!x.k.some(e=>!e.b)||nettSp(x.n)||hoyoId(x)||bildeSteam(x))return false;bnLes();const f=BNAVN.get(x.n);return!!f&&!f[0]&&f[2]!==1};
+const appMed=x=>{if(!own||demo||x.sa||!x.k.some(e=>!e.b)||nettSp(x.n)||hoyoId(x)||has(RIOTB,x.n)||bildeSteam(x))return false;bnLes();const f=BNAVN.get(x.n);return!!f&&!f[0]&&f[2]!==1};
 const appBilde=(x,slag='')=>appMed(x)?bilde('app:'+likt(x.n)+slag,()=>desk.fs.readFile('appbilde:'+x.n+slag),1):null;
+// League of Legends finnes ikke i noen av butikkene. Riot deler tegningene av figurene, og det står på About hvor de kommer fra (OMNETT i spillom.js).
+const RIOTB={'League of Legends':'Yasuo'},riotBilde=(x,slag='')=>own&&!demo&&!x.sa&&has(RIOTB,x.n)?bilde('riot:'+RIOTB[x.n]+slag,()=>desk.fs.readFile('appbilde:riot:'+RIOTB[x.n]+slag),1):null;
 // Er nettet tilbake, prøves alt som manglet med en gang, i stedet for om en halvtime.
 addEventListener('online',()=>{
-  if(!own||demo)return;BNFEIL.clear();BHFEIL.clear();bnVent=bnRad=bhVent=hoyoVent=0;for(const[k,i]of BIL)if(!i&&!BVENT.has(k)&&/^(steam|staa|vare|epic|app):/.test(k)){BIL.delete(k);BTOM.delete(k)}ikIgjen();soft();forhent();
+  if(!own||demo)return;BNFEIL.clear();BHFEIL.clear();bnVent=bnRad=bhVent=hoyoVent=0;for(const[k,i]of BIL)if(!i&&!BVENT.has(k)&&/^(steam|staa|vare|epic|app|riot):/.test(k)){BIL.delete(k);BTOM.delete(k)}ikIgjen();soft();forhent();
 });
 let bhSB=null,bhEgne=new Map;
 function bhSkjerm(x,stort){
