@@ -7,7 +7,7 @@ on:
     paths: ['.github/workflows/kopihent.yml', 'program/kopihent-test.js', 'program/winhjelp.js', 'program/src/bundle.json']
 permissions:
   contents: read
-concurrency: { group: kopihent, cancel-in-progress: true }
+concurrency: { group: "kopihent-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   windows:
     runs-on: windows-latest
