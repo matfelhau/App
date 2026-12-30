@@ -29,17 +29,15 @@ const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',pst
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
 const alsDato=k=>fmt(from(k),{day:'numeric',month:'long',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})});
 const alsNavn=x=>esc(x.n?vis(x.n):x.navn||''),alsIko=x=>x.ikon||(x.n?ico(x.n):'');
-// Datoen de fleste radene i en gruppe er målt fra, står i overskriften. En rad som er målt fra en annen dag, sier det selv.
-const alsSiden=g=>{const M=new Map;for(const r of g.rader)if(r.siden)M.set(r.siden,(M.get(r.siden)||0)+1);return[...M].sort((a,b)=>b[1]-a[1])[0]?.[0]||''};
-function alsNaar(r,siden){
-  const a=r.naar;if(!a)return r.siden&&siden&&r.siden!==siden?'Since '+alsDato(r.siden):'';
+function alsNaar(r){
+  const a=r.naar;if(!a)return'';
   const d=a.k?alsDato(a.k):'',t=a.tekst?esc(a.tekst):'';return`${alsIko(a)}<span class="el">${a.slutt?'Ended '+d:[t,d].filter(Boolean).join(', ')}</span>`;
 }
 /* ---------- Én rad, og tallet måned for måned ---------- */
 // Er tallet målt i bare én måned, sier månedene ikke mer enn raden selv, og da kan den ikke åpnes.
 const alsKan=r=>typeof r.mnd==='function'&&!!r.siden&&r.siden.slice(0,7)<key(Date.now()).slice(0,7);
-function alsRad(o,v,r,siden){
-  const id=[o,v,r.id].join('/'),kan=alsKan(r),apen=kan&&alsApen===id,u=r.uke===undefined||r.uke===null?'':(r.pluss&&typeof r.uke==='number'&&r.uke>0?'+':'')+alsT(r.uke,r.f),t=kan?'button':'div',naar=alsNaar(r,siden);
+function alsRad(o,v,r){
+  const id=[o,v,r.id].join('/'),kan=alsKan(r),apen=kan&&alsApen===id,u=r.uke===undefined||r.uke===null?'':(r.pluss&&typeof r.uke==='number'&&r.uke>0?'+':'')+alsT(r.uke,r.f),t=kan?'button':'div',naar=alsNaar(r);
   return`<${t} class="alsd${apen?' apen':''}${alsLys===id?' lys':''}" data-alsr="${esc(id)}" ${kan?`data-do="alsrad" data-id="${esc(id)}" aria-expanded="${apen}"`:''} ${r.tips?`data-tip="${esc(r.tips)}"`:''}><span class="el">${esc(r.navn)}</span><span class="alse m">${naar}</span><b>${esc(alsT(r.v,r.f))}</b><span class="m alsu">${esc(u)}</span></${t}>${apen?alsBoks(r):''}`;
 }
 function alsBoks(r){
@@ -73,8 +71,8 @@ function alsLister(g){
   return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
-  const s=alsSiden(g),[H,a]=alsLister(g),alle=g.rader.length?'':a; // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
-  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${s?'Since '+alsDato(s):''}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.rader.map(r=>alsRad(o,v,r,s)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
+  const s=g.rader.some(r=>r.siden),[H,a]=alsLister(g),alle=g.rader.length?'':a; // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
+  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${s?'In all':''}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
 }
 /* ---------- Ett område ---------- */
 // Er ett spill valgt, står gruppene for alle fortsatt i menyen, så ett trykk går tilbake dit. En gruppe spillet ikke har tall i, står på siden og sier det.
