@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T14:53:43Z",
+ "updated": "2026-12-30T14:54:51Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing an urgent fix, 0.186.0, on Windows",
-   "updated": "2026-12-30T14:51:52Z",
-   "next": "Fixes for notifications and for starting games",
+   "status": "idle",
+   "doing": "Approved 0.186.0",
+   "updated": "2026-12-30T14:54:51Z",
+   "version": "0.186.0",
    "log": [
+    [
+     "working",
+     "Testing an urgent fix, 0.186.0, on Windows",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "working",
      "Testing an urgent fix, 0.186.0",
@@ -175,11 +180,6 @@
      "idle",
      "Approved 0.181.0",
      "2026-12-30T11:33:26Z"
-    ],
-    [
-     "idle",
-     "Approved 0.180.0",
-     "2026-12-30T11:01:41Z"
     ]
    ]
   },
