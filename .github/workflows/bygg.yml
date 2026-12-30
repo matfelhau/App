@@ -74,7 +74,9 @@ jobs:
         run: ./last-test.ps1
       - name: Skrive til en økt i Claude Code, og svare ja eller nei
         run: node aichat-test.js
+      # I PowerShell avgjør bare den siste linjen om steget blir rødt. bash stopper ved den første som feiler.
       - name: New project, og reglene som gjelder overalt
+        shell: bash
         run: |
           node prosjekt-test.js
           node slettmappe-test.js

@@ -2,7 +2,7 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const DIR=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'funn-')),m=path.join(DIR,'opptak','funn');
 let låst='';
-const start=()=>require('./src/leseopptak')({DIR,path,opptak:{liste:()=>[]},oppskrifter:{finnSpill:navn=>({navn})},
+const start=()=>require('./src/leseopptak')({DIR,path,opptak:{liste:()=>[]},oppskrifter:{finnSpill:navn=>({navn}),enige:E=>E},
   fs:{...fs,readFileSync:(f,...a)=>{if(f===låst)throw Object.assign(Error('EBUSY'),{code:'EBUSY'});return fs.readFileSync(f,...a)}}});
 try{
   const rad={n:'Eksempel',v:1,s:3,l:20,e:[{felt:'energi',t:1,til:2,v:42,rettet:1}]};
