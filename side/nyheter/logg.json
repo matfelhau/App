@@ -1,7 +1,7 @@
 [
  {
   "v": "0.189.0",
-  "d": "2026-12-30T16:46Z",
+  "d": "2026-12-30T16:54Z",
   "n": [],
   "r": [
    "Library keeps games on a drive that isn’t connected, and doesn’t offer to install them again",
@@ -11,7 +11,8 @@
    "Game Market: deleting the hours of a game while you have a loan no longer gives you extra coins",
    "Game Market: a double press on Buy, Sell or Upgrade counts once, and Automatic waits when the clock on your PC is wrong",
    "Clips you bring back from the Recycle Bin, or move back to their folder, show up in Clips again",
-   "The same fight is no longer counted twice when two clips show it"
+   "The same fight is no longer counted twice when two clips show it",
+   "Compare counts a session that goes past midnight on the last day of a month"
   ]
  },
  {
