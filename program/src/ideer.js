@@ -30,9 +30,11 @@ module.exports=d=>{
   const mapper=async t=>{if(d.spiller())throw Error('EBUSY');const G=t.split(';').slice(0,400).map(g=>g.split(',').filter(x=>FRA.test(x)).slice(0,40)),sett=new Map;
     const fins=m=>{if(!sett.has(m))sett.set(m,P.stat(m).then(s=>s.isDirectory()&&d.erMappe(m),e=>e.code==='ENOENT'||e.code==='ENOTDIR'?false:null));return sett.get(m)};
     const forste=async(I,M)=>{let r='';for(const i of I){const m=M[i];if(!m)continue;const f=await fins(m);if(f)return i;if(f===null)r=null}return r};
-    const H=d.husket(),ut=await mange(G,I=>forste(I,H)),R=G.map((I,n)=>ut[n]===''?I.slice(0,3):[]);
+    let L=null;const H=d.husket(),ut=await mange(G,I=>forste(I,H)),R=G.map((I,n)=>ut[n]===''?I.slice(0,3):[]);
     // Loggene leses bare for prosjekter som ellers ville blitt borte. En ny økt der mappen ligger nå, kan mangle i det som er husket.
-    if(R.some(I=>I.length)){let L=null;try{L=await d.fraLogg([...new Set(R.flat())])}catch{}for(let n=0;n<G.length;n++)if(R[n].length)ut[n]=L?await forste(R[n],L):null}
+    if(R.some(I=>I.length)){try{L=await d.fraLogg([...new Set(R.flat())])}catch{}for(let n=0;n<G.length;n++)if(R[n].length)ut[n]=L?await forste(R[n],L):null}
+    // Er mappen bare flyttet, letes den opp i bakgrunnen, og er med neste gang siden spør.
+    d.borte?.(G.flatMap((I,n)=>ut[n]===''?I.map(i=>H[i]||L?.[i]):[]));
     return JSON.stringify(ut)};
   // Typen leses av de første tegnene i filen, aldri av navnet.
   const typen=b=>b.length>12&&b.toString('latin1',0,4)==='RIFF'&&b.toString('latin1',8,12)==='WEBP'?'webp':b.length>8&&b.readUInt32BE(0)===0x89504e47?'png':b.length>3&&b[0]===255&&b[1]===216&&b[2]===255?'jpeg':'';
