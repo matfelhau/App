@@ -14,17 +14,20 @@ const TLKAAPNE=/^(?:apnes?|apen|apna|apner|open|opens|opened|opening|hopen|vis|v
   TLKFYLL=/^(?:the |siden |side |page |min |mine |my |snarveien |snarvei |shortcuts? |programmet )+|(?: siden| page| please| takk)+$/g;
 // Navnene Mathias kan si om sidene, i tillegg til det som står på dem.
 const TLKSIDE={Overview:['oversikt','hjem','home'],Games:['spillene','biblioteket'],'PC time':['pc tid','pc tiden'],Clips:['klipp','klippene','clips'],Performance:['ytelse'],Music:['musikk'],Sessions:['okter','oktene'],Gacha:['gasja','gatsja','gatcha','gatcher','getcha','gotcha'],Cards:['kort','kortene'],Spending:['pengebruk','penger brukt'],Wishlist:['onskeliste','onskelisten'],Events:['hendelser'],Shortcuts:['snarveier','snarveiene'],Arcade:['arkade'],Settings:['innstillinger','setting','innstillingene'],'All stats':['stats','statistikk','statistikken','statistics','statistikksiden'],Compare:['sammenlign','sammenligning'],Achievements:['prestasjoner'],Screenshots:['skjermbilder','skjermbildene'],Library:['bibliotek','biblioteket'],Next:['neste side'],'Your week':['uka','uken','uka mi'],'Game Market':['game marked','spillmarkedet','markedet']};
-// Hele setninger. Den som ligner mest, vinner.
-const TLKFAST=[['pause',['pause','pause musikken','pause the music','pause music','sett pa pause','stopp musikken','stans musikken','stop the music','paus','pass the music']],['videre',['spill av musikken','spill av','spill musikken','spill musikk','spill videre','fortsett','fortsett musikken','play the music','play music','play','resume','resume the music']],
-  ['neste',['neste','neste sang','neste sangen','hopp over','next','next song','next track','skip','skip song','skip this song']],['forrige',['forrige','forrige sang','previous','previous song','previous track','last song','tidligere sang']],['daily',['start daily run','daily run','start daglig run','start dailies','start daglig runde','start dagens runde']]];
+// Hele setninger. Det første ordet sier hva som skal gjøres og må høres helt likt ut, for «start» og «stopp» ligner. Det samme må korte ord. Bare lange ord ellers kan avvike litt.
+const TLKFAST=[['pause',['pause','pause musikken','pause the music','pause music','sett pa pause','stopp musikken','stopp sangen','stans musikken','skru av musikken','sla av musikken','stop the music','stop the song','turn off the music','paus','pass the music']],['videre',['spill av musikken','spill av','spill musikken','spill musikk','spill videre','fortsett','fortsett musikken','play the music','play music','play','start musikken','start the music','start sangen','start the song','skru pa musikken','turn on the music','resume','resume the music']],
+  ['neste',['neste','neste sang','neste sangen','hopp over','next','next song','next track','skip','skip song','skip this song']],['forrige',['forrige','forrige sang','previous','previous song','previous track','last song','tidligere sang']],['daily',['start daily run','daily run','start the daily run','start dailyrun','dailyrun','start daglig run','start dailies','start daglig runde','start dagens runde']]];
 // Klipp leses ord for ord, for her skal noe slettes eller beholdes: et ord for hva som skal gjøres, kanskje «siste», og «klipp» til slutt. Er det et ord til, som «første» eller «alle», er det ikke en kommando.
 const TLKKLIPP={slett:['slett','slette','sletter','delete','deleted','fjern','fjerne','ta vekk','ta bort','remove'],behold:['ta vare pa','ta vare','behold','beholde','lagre','lagret','keep','save','saved','redd','spar','take care of'],vis:['vis','vise','viser','apne','apnes','show','open','spill','spill av','play']};
+const tlkSamme=(a,b)=>{const x=tlkLyd(a),y=tlkLyd(b);return x===y},tlkNesten=(a,b)=>tlkSamme(a,b)||Math.min(tlkLyd(a).length,tlkLyd(b).length)>4&&tlkLik(tlkLyd(a),tlkLyd(b))>=.7;
+const tlkUten=t=>t.replace(/(?: takk| please)+$/,'').replace(/^(?:please|kan du|can you) /,'');
+function tlkFast(T){for(const[k,F]of TLKFAST)for(const f of F)for(const t of T){const A=f.split(' '),B=tlkUten(t).split(' ');if(A.length===B.length&&tlkSamme(A[0],B[0])&&A.every((a,i)=>tlkNesten(a,B[i])&&(A.length>1||i)||tlkSamme(a,B[i])))return k}return''}
 function tlkKlippOrd(T){
   let V=[0,'',false],to=[0,''];for(const t of T){
-    const W=t.replace(/(?: takk| please)+$/,'').replace(/^(?:please|kan du|can you) /,'').split(' '),k=W.pop()||'';if(!/^[kc]l[iy]/.test(k)||Math.max(...['klipp','klippet','clip'].map(x=>tlkLik(tlkLyd(x),tlkLyd(k))))<.75)continue;
+    const W=tlkUten(t).split(' '),k=W.pop()||'';if(!/^[kc]l[iy]/.test(k)||Math.max(...['klipp','klippet','clip'].map(x=>tlkLik(tlkLyd(x),tlkLyd(k))))<.8)continue;
     if(/^(?:klippene|klippa|klipps|klips|clips)$/.test(k)||W.some(w=>/^(?:nest|neste|next|beste|best|forste|first|second|alle?|hver|every)$/.test(w)))return null;
     const siste=W.findLastIndex(w=>['siste','sist','last','latest','nyeste','newest'].some(x=>tlkLik(x,w)>=.75)),best=k==='klippet'||W.some(w=>/^(?:det|den|the|this|dette)$/.test(w)),R=W.filter((w,i)=>i!==siste&&!/^(?:det|den|the|this|dette|mitt|min|my|me|meg)$/.test(w));if(siste<0&&!best)continue;
-    for(const[n,L]of Object.entries(TLKKLIPP))for(const f of L){const F=f.split(' ');if(F.length!==R.length||n==='vis'&&siste<0)continue;const v=Math.min(...F.map((x,i)=>tlkLik(tlkLyd(x),tlkLyd(R[i]))));if(v<.7)continue;if(v>V[0]){if(V[1]!==n)to=V;V=[v,n,siste>=0]}else if(n!==V[1]&&v>to[0])to=[v,n,siste>=0]}
+    for(const[n,L]of Object.entries(TLKKLIPP))for(const f of L){const F=f.split(' ');if(F.length!==R.length||n==='vis'&&siste<0)continue;if(!F.every((x,i)=>tlkSamme(x,R[i])))continue;const v=1;if(v>V[0]){if(V[1]!==n)to=V;V=[v,n,siste>=0]}else if(n!==V[1]&&v>to[0])to=[v,n,siste>=0]}
   }
   if(!V[0])return null;const lag=([,n,siste])=>({b:{slett:'Delete',behold:'Keep',vis:'Open'}[n]+(siste?' the last clip':' the clip'),gjor:()=>TLKGJOR[n](!siste)}),a=lag(V);return to[0]>V[0]-.05?{velg:[a,lag(to)]}:{gjor:a.gjor,b0:a.b};
 }
@@ -44,20 +47,19 @@ function tlkMusikk(){
 }
 // De to som ligner mest. L er navnene, og Q er det som ble hørt, på begge språk.
 function tlkFinn(L,Q){
-  const q=Q.filter(Boolean).map(tlkLyd),U=[];for(const x of L){let v=0;for(const n of x.n){const a=tlkLyd(n);for(const b of q)v=Math.max(v,tlkLik(a,b));if(x.med){const m=a+tlkLyd(x.med);for(const b of q)v=Math.max(v,tlkLik(m,b),tlkLik(a+'av'+tlkLyd(x.med),b),tlkLik(a+'by'+tlkLyd(x.med),b))}}if(v>=.5)U.push([v,x])}
+  const q=Q.filter(Boolean).map(tlkLyd),U=[];for(const x of L){let v=0;for(const n of x.n){const a=tlkLyd(n);for(const b of q){const l=tlkLik(a,b);/* «Kart» er ikke «kort»: er korte navn bare nesten like, spør MAYA. */v=Math.max(v,l<1&&Math.max(a.length,b.length)<6?Math.min(l,.7):l)}if(x.med){const m=a+tlkLyd(x.med);for(const b of q)v=Math.max(v,tlkLik(m,b),tlkLik(a+'av'+tlkLyd(x.med),b),tlkLik(a+'by'+tlkLyd(x.med),b))}/* Bare en del av navnet: MAYA spør. */if(x.slag&&v<.6&&Q.some(t=>t&&t.length>2&&` ${tlkOrd(n)} `.includes(` ${t} `)))v=.6}if(v>=.5)U.push([v,x])}
   return U.sort((a,b)=>b[0]-a[0]).slice(0,6);
 }
 // Svaret er {gjor} når MAYA er sikker, {velg: to valg} når den ikke er det, og null når det ikke var en kommando.
 function tlkTolk(no,en){
-  const T=[no,en].map(tlkOrd).filter(Boolean);if(!T.length)return null;const nei=T.some(t=>TLKNEI.test(t));let fast=[0,''],to=0;
-  for(const[k,F]of TLKFAST){let v=0;for(const f of F)for(const t of T)v=Math.max(v,tlkLik(tlkLyd(f),tlkLyd(t)));if(v>fast[0]){to=fast[0];fast=[v,k]}else to=Math.max(to,v)}
+  const T=[no,en].map(tlkOrd).filter(Boolean);if(!T.length)return null;const nei=T.some(t=>TLKNEI.test(t)),fast=nei?'':tlkFast(T);
   const rest=(re)=>T.filter(t=>re.test(t+' ')).map(t=>(t+' ').replace(re,'').trim()),S=rest(TLKSPILL),A=rest(TLKAAPNE).map(t=>t.replace(TLKFYLL,'').trim()).filter(Boolean);let U=[];
-  if(!nei&&fast[0]===1)return{gjor:TLKGJOR[fast[1]]};const kl=nei?null:tlkKlippOrd(T);if(kl)return kl;
+  if(fast)return{gjor:TLKGJOR[fast]};const kl=nei?null:tlkKlippOrd(T);if(kl)return kl;
   if(S.length){const liste=S.map(t=>/^(?:the |min |my )?(?:spillelisten?|spille listen?|playlist|play list|play ?liss|playalist)[ ,]+/.exec(t)?.[0]),art=S.map(t=>/^(?:noe|noen|some|something|litt|sanger|songs|musikk|music)(?: av| by| of| fra| from| med| with)? (?:artisten )?|^(?:artisten|the artist) /.exec(t)?.[0]);
     const q=S.map((t,i)=>t.slice((liste[i]||art[i]||/^(?:sangen|the song) /.exec(t)?.[0]||'').length)),slag=liste.some(Boolean)?'liste':art.some(Boolean)?'artist':'',alle=tlkMusikk(),L=slag?alle.filter(x=>x.slag===slag):alle;U=tlkFinn(L,q);if(slag==='artist')U=U.map(([v,x])=>[Math.min(1,v+.04),x])}
   // Noen ganger skrives alt i ett ord, som «Åpnestats». Da sammenlignes hele setningen også.
-  if(!U.length||A.length){const s=tlkSteder(),B=tlkFinn(s,A),H=new Map(B.map(([v,x])=>[x.id,[v,x]]));if(!S.length)for(const[v,x]of tlkFinn(s.map(x=>({...x,n:x.n.flatMap(n=>['apne '+n,'open '+n])})),T))if(v>=.78&&v>(H.get(x.id)?.[0]||0))H.set(x.id,[v,x]);U=[...U,...H.values()].sort((a,b)=>b[0]-a[0])}
-  if(nei)return null;const best=U[0]?.[0]||0;if(fast[0]>=.74&&fast[0]>=best&&fast[0]-to>.05)return{gjor:TLKGJOR[fast[1]]};
+  if(!U.length||A.length){const s=tlkSteder(),B=tlkFinn(s,A),H=new Map(B.map(([v,x])=>[x.id,[v,x]]));if(!S.length)for(const[v,x]of tlkFinn(s.map(x=>({...x,n:x.n.flatMap(n=>['apne '+n,'open '+n])})),T.filter(t=>!TLKAAPNE.test(t+' '))))if(v>=.78&&v>(H.get(x.id)?.[0]||0))H.set(x.id,[v,x]);U=[...U,...H.values()].sort((a,b)=>b[0]-a[0])}
+  if(nei)return null;const best=U[0]?.[0]||0;
   if(best>=.72){const nær=U.filter(x=>best-x[0]<.06&&x[0]<1||x[0]===best);return nær.length>1?{velg:nær.slice(0,2).map(x=>x[1])}:{gjor:U[0][1].gjor,b0:U[0][1].b}}
   if(best>=.56)return{velg:U.slice(0,2).map(x=>x[1]),svak:true};
   // Bare et navn, uten «spill» eller «åpne»: MAYA spør i stedet for å gjette.

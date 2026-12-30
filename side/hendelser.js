@@ -42,6 +42,8 @@ const tip=$('tip'),show=(t,x,y)=>{if(grafStor&&t.matches('#plot>.col')&&gpLupe(k
   tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(n?y+20+h<innerHeight-8:y-h-14<8)?y+(n?20:18)+'px':Math.max(8,y-h-14)+'px'};
 document.fonts.load('600 20px Geist').then(()=>{skrift=true;if(page==='samlekort')soft()});
 let mx=0,my=0;const atMouse=()=>{const e=document.elementFromPoint(mx,my),t=e?.closest('[data-tip]')||pekSpill(e)||kuttNavn(e);if(pekHold(tip,e,t))return;t&&!TIPLAGT.test(t.dataset.tip)?show(t,mx,my):tip.hidden=true};
+// Står boksen der fordi du kom dit med tastaturet, blir den stående når siden tegnes på nytt.
+const tipTast=()=>!tip.hidden&&!!document.activeElement?.matches('[data-tip]:focus-visible');
 document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;atMouse();const b=page==='samlekort'&&document.querySelector('.big .kort')?.getBoundingClientRect(),i=b&&e.target.closest?.('.big'),S=$('view').style;if(i){S.setProperty('--gx',(mx-b.x)/b.width*100+'%');S.setProperty('--gy',(my-b.y)/b.height*100+'%')}S.setProperty('--ry',i?((mx-b.x)/b.width-.5)*26+'deg':'-13deg');S.setProperty('--rx',i?(.5-(my-b.y)/b.height)*20+'deg':'5deg')});document.documentElement.addEventListener('pointerleave',()=>tip.hidden=true);
 document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]')||kuttFokus(e.target);if(t&&!TIPLAGT.test(t.dataset.tip)){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
 // Boksen ved musa følger ikke med til neste side. Den kommer igjen når musa flyttes.
