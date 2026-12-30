@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T02:26:37Z",
+ "updated": "2026-12-30T02:26:41Z",
  "teams": [
   {
    "id": "development",
@@ -544,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Giving the time tracker more room to grow",
-   "updated": "2026-12-30T01:52:46Z",
+   "status": "waiting",
+   "doing": "The time measuring has room to grow, passed on Windows, waiting for Test",
+   "updated": "2026-12-30T02:26:36Z",
    "log": [
+    [
+     "working",
+     "Giving the time tracker more room to grow",
+     "2026-12-30T01:52:46Z"
+    ],
     [
      "idle",
      "The restart in 0.171.0 waits for games to close, and Testing said yes",
@@ -592,11 +597,6 @@
      "waiting",
      "Search in AI chats is with Test",
      "2026-12-29T17:46:48Z"
-    ],
-    [
-     "working",
-     "Cards and Frames are with Test, starting search in AI chats",
-     "2026-12-29T17:14:43Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
