@@ -15,7 +15,8 @@ function pcSpenn(k){
   }
   const d=key(dayAt(k));return store.pcti&&d>store.pcti?pcSpennM.get(d)||null:null; // eldre dager har bare hele timer
 }
-const pcNaa=(k,e)=>!k&&Date.now()-e<GAP,pcKlokke=k=>{const s=pcSpenn(k);return!s?'':s[1]-s[0]>=864e5?'All day':`${klok(s[0])}–${pcNaa(k,s[1])?'now':klok(s[1])}`};
+// Etter midnatt hører kvelden fortsatt til dagen før.
+const pcNaa=(k,e)=>k<2&&Date.now()-e<GAP,pcKlokke=k=>{const s=pcSpenn(k);return!s?'':s[1]-s[0]>=864e5?'All day':`${klok(s[0])}–${pcNaa(k,s[1])?'now':klok(s[1])}`};
 const pcUnder=(b,n,f)=>page==='pc-tid'&&!f&&n<=7&&b.a===b.b&&pcKlokke(b.a)?`<small>${pcKlokke(b.a)}</small>`:'';
 // Typene i dagene du peker på, med fargen foran, og når du satte deg og ga deg.
 function pcTips(a,b){

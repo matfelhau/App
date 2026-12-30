@@ -20,13 +20,13 @@ function laHopp(k,i,p,len){if(len>0&&Number.isFinite(len)&&p<len/2&&store.days[k
 function laTilfeldig(k,app){if(app!=='Spotify'||!MUS?.k?.[4])return;const L=day(+from(k)).tf||=[0,0];L[0]++;if(MUS.sh)L[1]++}
 /* ---------- Gacha ---------- */
 const laHak=(x,k,nokkel,på)=>{const H=x[k==='d'?'hd':'hu']||={};H[nokkel]=på?1:0},laEnergi=(x,v,t)=>{(x.he||=[]).push([t,v])};
-// Det som er lest fra opptakene. En dag du har svart på selv, endres aldri.
+// Det som er lest fra opptakene. En dag du har haket av, eller tatt bort haken fra opptaket for, endres aldri. En hake satt og tatt bort før noe var lest, er ikke et svar.
 function laLest(H){
   if(!loaded||demo)return;for(const h of H){
-    const k=h.type==='dailies'?'hd':h.type==='ukesboss'&&h.igjen===0?'hu':'';if(!k||!h.bevis||typeof h.spill!=='string'||laVenter(h.spill)||catOf(h.spill)===HIDE)continue;
-    let x=gqL().find(x=>likt(x.n)===likt(h.spill));if(x?.nei?.includes(h.nokkel))continue;const I=gqValg(h.spill,x);if(k==='hu'&&I.uk===null)continue;
-    const d=k==='hd'?gqDag(I.nt,h.kl):gqUke(I.nt,I.uk,h.kl);if(x?.[k]&&has(x[k],d))continue;
-    if(!x)(store.gacha||=[]).push(x={n:h.spill});(x[k]||={})[d]=2;dirty=true}
+    const k=h.type==='dailies'?'hd':h.type==='ukesboss'&&h.igjen===0?'hu':'';if(!k||!h.bevis||typeof h.spill!=='string'||laVenter(h.spill)||laVenter(gsNavn(h.spill))||catOf(gsNavn(h.spill))===HIDE)continue;
+    const n=gsNavn(h.spill);let x=gqL().find(x=>likt(x.n)===likt(n));if(x?.nei?.includes(h.nokkel))continue;const I=gqValg(n,x);if(k==='hu'&&I.uk===null)continue;
+    const d=k==='hd'?gqDag(I.nt,h.kl):gqUke(I.nt,I.uk,h.kl);if(x?.[k]?.[d])continue;
+    if(!x)(store.gacha||=[]).push(x={n});(x[k]||={})[d]=2;dirty=true}
 }
 // Én gang i døgnet, når du ikke spiller, også om du aldri åpner Gacha.
 let laLestDag='';function laDaglig(nå=Date.now()){const k=key(nå);if(laLestDag===k||!own||playing())return;laLestDag=k;gqLes()}
