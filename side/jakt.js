@@ -2,10 +2,15 @@
 // store.jakt={n: spill, r: rammen, til: 'ÅÅÅÅ-MM-DD', fri: [uker]} eller null er det første du følger, og store.jaktmer=[det samme] er de neste. Før kunne du bare følge ett.
 const jHvor=n=>aarets().find(x=>x.n===n),jDag=k=>fmt(from(k),Math.abs(until(k))<300?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'});
 const JMAKS=3,jGyldig=j=>j&&typeof j==='object'&&typeof j.n==='string'&&RANG.some(r=>r[0]===j.r)&&dekDato(j.til)&&!!jHvor(j.n);
-// std: datoen satte MAYA selv. Nådde du ikke rammen før nyttår, følger den kortet for det nye året.
-const jNyttAar=j=>{if(!j.std||j.til.slice(0,4)>=iAar())return j;const g=jSerie(j.n,j.til),r=RANG.find(r=>r[0]===j.r);if(g&&g.m>=r[1]*60)return j;const til=jStd(),ny=jRamme(j.n,til);return ny?{n:j.n,r:ny[0],til,std:true}:j};
-const jakter=()=>[store.jakt,...(Array.isArray(store.jaktmer)?store.jaktmer:[])].filter(jGyldig).map(jNyttAar).filter((j,i,L)=>L.findIndex(q=>q.n===j.n)===i).slice(0,JMAKS),jakten=()=>jakter()[0]||null,jFolger=n=>jakter().find(j=>j.n===n)||null;
-function jLagre(L){const a=store.jakt,b=store.jaktmer;store.jakt=L[0]||null;store.jaktmer=L.length>1?L.slice(1):undefined;undone=()=>{store.jakt=a;store.jaktmer=b};if(loaded)save()}
+// std: datoen satte MAYA selv. Nådde du ikke rammen før nyttår, følger den kortet for det nye året. Den nye rammen og datoen lagres én gang (jAarSjekk), ellers flytter de seg hver dag.
+const jNyttAar=j=>{if(!j.std||j.til.slice(0,4)>=iAar())return j;const g=jSerie(j.n,j.til),r=RANG.find(r=>r[0]===j.r);if(g&&Math.round(g.m)>=r[1]*60)return j;const til=jStd(),ny=jRamme(j.n,til);return ny?{n:j.n,r:ny[0],til,std:true}:j};
+const jValg=()=>[store.jakt,...(Array.isArray(store.jaktmer)?store.jaktmer:[])].filter(jGyldig).filter((j,i,L)=>L.findIndex(q=>q.n===j.n)===i),jSynlig=j=>!store.kskjul?.includes(j.n),jakter=()=>jValg().filter(jSynlig).slice(0,JMAKS),jakten=()=>jakter()[0]||null,jFolger=n=>jakter().find(j=>j.n===n)||null;
+function jAarSjekk(){
+  if(demo||!loaded)return;const ny=j=>jGyldig(j)?jNyttAar(j):j,a=ny(store.jakt),M=store.jaktmer,b=Array.isArray(M)?M.map(ny):M;
+  if(a!==store.jakt){store.jakt=a;dirty=true}if(Array.isArray(M)&&b.some((j,i)=>j!==M[i])){store.jaktmer=b;dirty=true}
+}
+// Et kort som er skjult under Cards, vises ikke her heller. Valget blir liggende bakerst til kortet vises igjen.
+function jLagre(L){L=[...L,...jValg().filter(j=>!jSynlig(j))];const a=store.jakt,b=store.jaktmer;store.jakt=L[0]||null;store.jaktmer=L.length>1?L.slice(1):undefined;undone=()=>{store.jakt=a;store.jaktmer=b};if(loaded)save()}
 // Kortet jakten gjelder, er det for året datoen er i. Er det neste år, begynner det på null, og dagene telles fra 1. januar.
 const jSerie=(n,k)=>{const x=jHvor(n),y=k.slice(0,4);if(!x||y===iAar())return x;const s=y<iAar()&&samling(y).find(q=>q.n===n);return{...x,...(s||{m:0,run:0,best:0,long:0,dg:0,ok:0,os:0}),serie:y}},jStart=k=>k.slice(0,4)>iAar()?until(k.slice(0,4)+'-01-01')-1:0;
 // Snittet per uke de siste fire ukene, eller null når MAYA har målt i mindre enn to uker.
@@ -44,6 +49,7 @@ function jRad(j){
 // Mer om det du følger: farten, uka, ukene du er borte, og timene de siste ukene.
 const jMer=j=>{const t=jTall(j);return`<section class="jak"><div><div class="t"><h2>${jTittel(t)}</h2>${jMerke(t)}</div><p class="m">${jTekst(t)}</p>${jUka(j,t)}${jUkene(j,t)}</div><div>${jUker(j.n,t.nådd||t.over?0:t.trengs)}</div></section>`};
 function jaktside(){
+  jAarSjekk();
   const L=jakter(),H=kortSynlig(aarets()).filter(x=>x.alt>=1||jFolger(x.n)),N=H.filter(x=>x.m>=1||jFolger(x.n)),A=N.length>5?N:[...N,...H.filter(x=>!N.includes(x)).sort((a,b)=>b.alt-a.alt).slice(0,12-N.length)],aapen=L.find(j=>j.n===jApen);
   if(!A.length)return`<section>${tomSide('layers','No cards yet','Play a game, and its card shows up here.')}</section>`;
   return`${L.length?`<section class="kzo">${L.map(jRad).join('')}</section>`:''}${aapen?jMer(aapen):''}<section class="kzl"><span class="m">Press a card to follow it</span>${krValg('alle')}</section>

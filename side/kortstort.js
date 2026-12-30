@@ -16,12 +16,12 @@ function kortStor(X,B,y,v0){
 }
 // De fem siste øktene, når du trykker på timene på kortet.
 function kortOkter(x,y){
-  const L=gameSess().filter(s=>s.n===x.n&&s.m>=1&&key(s.s).startsWith(y)).slice(-5).reverse();
-  return`<div class="kal meny ktm kok" role="group" aria-label="Last sessions"><b class="kot">${heleTimer(x.m)} in ${esc(visX(x))}</b>${L.map(s=>`<button data-do="ukokt" data-id="${key(s.s)}" aria-label="See ${kDag(key(s.s))} in Sessions"><span>${kDag(key(s.s))}</span><span class="m">${dur(s.m)}</span></button>`).join('')||'<p class="m">No sessions here yet</p>'}<button class="kob" data-do="ktbytt">${ic('sliders')}<span>Change this number</span></button></div>`;
+  const L=kOkter(x.n,y).slice(-5).reverse();
+  return`<div class="kal meny ktm kok" role="group" aria-label="Last sessions"><b class="kot">${x.m<600?dur(x.m):heleTimer(x.m)} in ${esc(visX(x))}</b>${L.map(s=>`<button data-do="ukokt" data-id="${key(s.s)}" aria-label="See ${kDag(key(s.s))} in Sessions"><span>${kDag(key(s.s))}</span><span class="m">${dur(s.m)}</span></button>`).join('')||'<p class="m">No sessions here yet</p>'}<button class="kob" data-do="ktbytt">${ic('sliders')}<span>Change this number</span></button></div>`;
 }
 /* Tallene om et kort, i fanen Numbers og ved siden av det store kortet. */
 function kortFaktaRader(x){
-  const y=x.serie||'',D=maalteDager().filter(k=>k.startsWith(y)&&store.days[k].a[x.n]>=1).sort(),S=gameSess().filter(s=>s.n===x.n&&key(s.s).startsWith(y)),U=Array(7).fill(0),W=new Map;let b='';
+  const y=x.serie||'',D=maalteDager().filter(k=>k.startsWith(y)&&store.days[k].a[x.n]>=1).sort(),S=kOkter(x.n,y),U=Array(7).fill(0),W=new Map;let b='';
   for(const k of D){const m=store.days[k].a[x.n],u=mandag(+from(k));if(!b||m>store.days[b].a[x.n])b=k;U[(from(k).getDay()+6)%7]+=m;W.set(u,(W.get(u)||0)+m)}
   const r=rang(x.m),q=r===TOM?null:kvLop(x.n,x.serie).nar[r[0]];
   return[['Hours played',Math.round(x.m)<600?dur(x.m):heleTimer(Math.round(x.m))],['Days played',nf(D.length)],['Sessions',nf(S.length)],['Usual session',S.length?dur(add(S.map(s=>s.m))/S.length):'–'],['Longest session',x.long?dur(x.long):'–'],['Days in a row',nf(x.best)],

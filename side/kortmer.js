@@ -21,7 +21,7 @@ const kmVelger=()=>`<div class="ss kmv" role="group" aria-label="Show months as"
 const KPLASS={'Hours played':x=>x.m,'Days played':x=>kpTall(x).d,'Sessions':x=>kpTall(x).s,'Usual session':x=>kpTall(x).v,'Longest session':x=>x.long,'Days in a row':x=>x.best,'Best week':x=>kpTall(x).u,'Best day':x=>kpTall(x).b},KPDUR=['Hours played','Usual session','Longest session','Best week','Best day'];
 function kpTall(x){
   const y=x.serie||'',W=new Map;let d=0,b=0;for(const k of maalteDager())if(k.startsWith(y)&&store.days[k].a[x.n]>=1){const m=store.days[k].a[x.n],u=mandag(+from(k));d++;b=Math.max(b,m);W.set(u,(W.get(u)||0)+m)}
-  const S=gameSess().filter(s=>s.n===x.n&&key(s.s).startsWith(y));return{d,b,u:Math.max(0,...W.values()),s:S.length,v:S.length?add(S.map(s=>s.m))/S.length:0};
+  const S=kOkter(x.n,y);return{d,b,u:Math.max(0,...W.values()),s:S.length,v:S.length?add(S.map(s=>s.m))/S.length:0};
 }
 function kortPlass(t,valgt){
   const f=KPLASS[t];if(!f)return'';const L=kortSynlig(serieKort(valgtSerie())).filter(x=>x.m>=1).map(x=>({n:x.n,v:f(x)||0})).filter(x=>x.v>=1).sort((a,b)=>b.v-a.v),i=L.findIndex(x=>x.n===valgt),V=L.slice(0,8),tall=v=>KPDUR.includes(t)?v<600?dur(v):heleTimer(Math.round(v)):nf(Math.round(v));if(!L.length)return'';if(i>7)V[7]=L[i];
@@ -36,7 +36,7 @@ function besteUker(n,y=''){
 const UKEPLASS=['Your best week','Your second best week','Your third best week'];
 // Økt nummer 100, 250 og 500, og den lengste økta: [dagen, teksten].
 function merkedager(n,y=''){
-  const S=gameSess().filter(s=>s.n===n&&s.m>=1&&key(s.s).startsWith(y)),M=[100,250,500].filter(i=>S.length>=i).map(i=>[key(S[i-1].s),`Session number ${i}`]);
+  const S=kOkter(n,y),M=[100,250,500].filter(i=>S.length>=i).map(i=>[key(S[i-1].s),`Session number ${i}`]);
   if(S.length>=5){const l=S.reduce((a,b)=>b.m>a.m?b:a);M.push([key(l.s),`Longest session, ${dur(l.m)}`])}return M;
 }
 /* ---------- Oppgavene i Mastery ---------- */
