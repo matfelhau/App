@@ -1,7 +1,7 @@
 name: Vinduet til Spotify
 on:
   push:
-    branches: ['claude/project-thread-fva5jk', 'prove/spotifyvindu', 'claude/project-thread-wuuan0']
+    branches: ['prove/spotifyvindu', 'claude/project-thread-wuuan0']
     paths: ['program/spotifyvindu-test.js', '.github/workflows/spotifyvindu.yml']
 permissions:
   contents: read
@@ -10,8 +10,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 26 }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
       - run: node program/spotifyvindu-test.js
       - run: node program/spotifystille-prove.js
