@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T12:55:46Z",
+ "updated": "2026-12-30T12:56:46Z",
  "teams": [
   {
    "id": "development",
@@ -66,9 +66,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Newer tools for the tests on GitHub are with the test team",
-   "updated": "2026-12-30T12:52:35Z",
+   "doing": "Nyere verktøy i prøvene på GitHub er sendt til Test",
+   "updated": "2026-12-30T12:56:45Z",
    "log": [
+    [
+     "waiting",
+     "Newer tools for the tests on GitHub are with the test team",
+     "2026-12-30T12:52:35Z"
+    ],
     [
      "working",
      "Moving the tests on GitHub to newer tools",
@@ -113,11 +118,6 @@
      "working",
      "Menyen folder bare ut siden du er på. Hos Test, sammen med Ask Maya og Music",
      "2026-12-30T05:43:02Z"
-    ],
-    [
-     "working",
-     "Music er egen knapp under Stats, og Ask Maya er klar. Begge er hos Test",
-     "2026-12-30T05:15:19Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
