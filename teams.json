@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T06:48:30Z",
+ "updated": "2026-12-30T06:51:40Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Putting 0.176.0 together",
-   "updated": "2026-12-30T06:21:24Z",
+   "status": "waiting",
+   "doing": "0.176.0 is with Testing",
+   "updated": "2026-12-30T06:51:36Z",
    "log": [
+    [
+     "working",
+     "Putting 0.176.0 together",
+     "2026-12-30T06:21:24Z"
+    ],
     [
      "idle",
      "0.175.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Putting 0.173.0 together",
      "2026-12-30T03:44:58Z"
-    ],
-    [
-     "idle",
-     "0.172.0 is out",
-     "2026-12-30T03:44:54Z"
     ]
    ]
   },
@@ -185,10 +185,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Torn bank steps are sent",
-   "updated": "2026-12-30T06:21:31Z",
+   "status": "idle",
+   "doing": "Looked over the new AI page, Events and Home",
+   "updated": "2026-12-30T06:51:37Z",
    "log": [
+    [
+     "waiting",
+     "Torn bank steps are sent",
+     "2026-12-30T06:21:31Z"
+    ],
     [
      "waiting",
      "The chosen sketches are handed to the builders",
@@ -233,14 +238,9 @@
      "idle",
      "Compared all the new pages with the sketches",
      "2026-12-29T23:51:36Z"
-    ],
-    [
-     "idle",
-     "New Codex chats are chosen and being tested",
-     "2026-12-29T22:51:35Z"
     ]
    ],
-   "asked": "2026-12-30T03:51:51Z"
+   "asked": "2026-12-30T06:51:37Z"
   },
   {
    "id": "research",
@@ -364,10 +364,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Sorting in Game Market is clearer, with Testing",
-   "updated": "2026-12-30T05:51:22Z",
+   "status": "idle",
+   "doing": "Checked every number across New Year, no faults found",
+   "updated": "2026-12-30T06:51:37Z",
    "log": [
+    [
+     "waiting",
+     "Sorting in Game Market is clearer, with Testing",
+     "2026-12-30T05:51:22Z"
+    ],
     [
      "waiting",
      "Asked Ask Maya 150 new questions, waiting for the fixes",
@@ -412,11 +417,6 @@
      "working",
      "Testing that everything works when the new year starts",
      "2026-12-29T22:28:37Z"
-    ],
-    [
-     "waiting",
-     "The new Game Market is with Test",
-     "2026-12-29T22:02:51Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -483,10 +483,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Voice commands for clips were checked, six faults were fixed",
-   "updated": "2026-12-30T05:51:22Z",
+   "status": "working",
+   "doing": "Making the tests on Windows catch real faults",
+   "updated": "2026-12-30T06:51:37Z",
    "log": [
+    [
+     "idle",
+     "Voice commands for clips were checked, six faults were fixed",
+     "2026-12-30T05:51:22Z"
+    ],
     [
      "idle",
      "Recordings survive MAYA closing in the middle of a game",
@@ -531,11 +536,6 @@
      "working",
      "Reading characters from a recording and checking each one",
      "2026-12-29T22:28:37Z"
-    ],
-    [
-     "working",
-     "Fixing how recordings are shown, and reading new characters",
-     "2026-12-29T22:02:50Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -598,7 +598,7 @@
      "2026-12-30T01:16:37Z"
     ]
    ],
-   "asked": "2026-12-28T21:52:36Z"
+   "asked": "2026-12-30T06:51:37Z"
   },
   {
    "id": "codex",
@@ -663,9 +663,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Running all tests on Windows once more",
-   "updated": "2026-12-30T05:51:38Z",
+   "doing": "Running the corrected tests on Windows",
+   "updated": "2026-12-30T06:51:37Z",
    "log": [
+    [
+     "working",
+     "Running all tests on Windows once more",
+     "2026-12-30T05:51:38Z"
+    ],
     [
      "working",
      "Testing voice commands on Windows",
@@ -710,11 +715,6 @@
      "working",
      "Fixing songs without names and songs added twice to playlists",
      "2026-12-29T22:02:51Z"
-    ],
-    [
-     "working",
-     "Measuring on Windows if the new pages make MAYA slower",
-     "2026-12-29T18:51:24Z"
     ]
    ]
   },
