@@ -24,4 +24,4 @@ function borteLinje(){
   const x=borteSist();if(!x)return'';const hv=x.A.size>1?'Claude Code and Codex':x.A.has('x')?'Codex':'Claude Code';
   return`<button class="dlrai" data-do="dlrai" data-id="${x.b}" aria-label="${hv} worked for ${dur(x.m)} while you were away. Open the timeline">${aiIkoner(x.A)}<span class="el">${dur(x.m)} while you were away</span></button>`;
 }
-const DLRDO={dlrai:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}store.aivis='linje';if(loaded)save();aiFane='ainaa';aiValgt='';location.hash='ai'}};
+const DLRDO={dlrai:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}store.aisyn='linje';if(loaded)save();aiFane='ainaa';aiValgt='';location.hash='ai'}};
