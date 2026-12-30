@@ -78,7 +78,7 @@ function bgMeny(){
 /* Hyllene. store.hyller=[{id, n: navnet, s: [spillene, uten tegn i navnet]}]. Et spill kan stå på flere. */
 const hyller=()=>store.hyller||[],hyPaa=(h,x)=>navnene(x).some(n=>h.s.includes(n)),hyFor=x=>hyller().filter(h=>hyPaa(h,x));
 const renskHyller=L=>{const S=new Set;return Array.isArray(L)?L.filter(h=>h&&typeof h==='object'&&typeof h.id==='string'&&/^\w+$/.test(h.id)&&!S.has(h.id)&&S.add(h.id)&&typeof h.n==='string'&&h.n.trim()&&Array.isArray(h.s)).slice(0,60).map(h=>({id:h.id,n:h.n.trim().slice(0,40),s:[...new Set(h.s.filter(n=>typeof n==='string'&&n))],...(typeof h.b==='string'&&h.b?{b:h.b}:{})})):[]};
-const hyLagre=(L,t)=>{const gml=store.hyller;store.hyller=L;undone=()=>store.hyller=gml;save();draw();if(t)say(t,true)};
+const hyLagre=(L,t)=>{const gml=store.hyller;store.hyller=L;undone=tilFør({hyller:gml});save();draw();if(t)say(t,true)};
 function hyBytt(id,x,paa){
   const h=hyller().find(h=>h.id===id);if(!h||venterPåFil())return;const N=navnene(x),har=hyPaa(h,x);if(har===paa)return paa&&say(`${visX(x)} is already on ${h.n}.`);
   hyLagre(hyller().map(g=>g===h?{...h,s:paa?[...h.s,fastNavn(x)]:h.s.filter(n=>!N.includes(n))}:g),paa?`${visX(x)} is on ${h.n}.`:`${visX(x)} is off ${h.n}.`);

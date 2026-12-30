@@ -65,7 +65,7 @@ function etTegn(){
 }
 // Vinduet begynner med det boksen viser nå.
 function etApne(i){const t=etPaa(+i)||{hva:ETFAST[i][0],naar:'d0',mot:'f'};etSok='';etV={plass:+i,hva:etFinnes(t.hva)?t.hva:null,naar:t.naar,mot:t.mot,mer:false};$('dlg').innerHTML=`<div class="f etd"><h2>What should this box show?</h2>${kryss}<div id="etv"></div></div>`;etTegn();if(!$('dlg').open)$('dlg').showModal()}
-function etSett(L,t){const før=store.egettall;store.egettall=L.length?L.sort((a,b)=>a.plass-b.plass):undefined;undone=()=>store.egettall=før;if($('dlg').open)$('dlg').close();save();draw();say(t,true)}
+function etSett(L,t){const før=store.egettall;store.egettall=L.length?L.sort((a,b)=>a.plass-b.plass):undefined;undone=tilFør({egettall:før});if($('dlg').open)$('dlg').close();save();draw();say(t,true)}
 const etLagre=({plass,hva,naar,mot})=>{const S=etS(hva),std=ETFAST[plass][0]===hva&&(S||naar==='d0'&&mot==='f');etSett([...etAlle().filter(t=>t.plass!==plass),...(std?[]:[{plass,hva,naar:S?'d0':naar,mot:S?'n':mot}])],`${etNavn(hva)} is on Overview.`)};
 /* ---------- Fra søket ---------- */
 // Et svar for et spill og en tid som går nå, kan stå på Overview.

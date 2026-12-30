@@ -72,8 +72,16 @@ function eoDelOkt(x,t){
   x.e=t;x.m=a;store.sess.push(ny);store.sess.sort((p,r)=>p.s-r.s);undone=()=>{const l=page==='okt'&&eoHer()===ny;eoSlaaSammen(ny,true);if(l)eoGaa(x)};save();draw();say(`Split into ${dur(a)} and ${dur(b)}.`,true);
 }
 function eoSlaaSammen(x,stille){
-  const y=eoNabo(x);if(!y)return;const[a,b]=x.s<y.s?[x,y]:[y,x];store.sess.splice(store.sess.indexOf(b),1);a.e=Math.max(a.e,b.e);a.m+=b.m;if(Array.isArray(a.b)||Array.isArray(b.b))a.b=[...(a.b||[]),...(b.b||[])].reduce((L,p)=>{const s=L.at(-1);if(s&&p[0]-s[1]<1)s[1]=p[1];else L.push([...p]);return L},[]);if(!a.k&&b.k)a.k=b.k;if(b.mu)a.mu=[...(a.mu||[]),...b.mu];
-  if(b.ap)for(const n in b.ap)(a.ap||={})[n]=(a.ap[n]||0)+b.ap[n];if(stille)return;undone=()=>eoDelOkt(a,b.s);save();if(page==='okt'&&!eoHer())eoGaa(a);else draw();say('The two parts are one session again.',true);
+  const y=eoNabo(x);if(!y)return;const[a,b]=x.s<y.s?[x,y]:[y,x],fra=structuredClone(a);store.sess.splice(store.sess.indexOf(b),1);a.e=Math.max(a.e,b.e);a.m+=b.m;if(Array.isArray(a.b)||Array.isArray(b.b))a.b=[...(a.b||[]),...(b.b||[])].reduce((L,p)=>{const s=L.at(-1);if(s&&p[0]-s[1]<1)s[1]=p[1];else L.push([...p]);return L},[]);if(!a.k&&b.k)a.k=b.k;if(b.mu)a.mu=[...(a.mu||[]),...b.mu];
+  if(b.ap)for(const n in b.ap)(a.ap||={})[n]=(a.ap[n]||0)+b.ap[n];if(stille)return;const til=structuredClone(a);undone=()=>eoSkill(a,b,fra,til);save();if(page==='okt'&&!eoHer())eoGaa(a);else draw();say('The two parts are one session again.',true);
+}
+// Undo etter at to deler ble én: begge blir slik de var. Er spillet spilt videre imens, hører det til den siste delen.
+function eoSkill(a,b,fra,til){
+  if(!store.sess.includes(a))return;const nyM=a.m-til.m,nyB=(a.b||[]).slice((til.b||[]).length),nyMu=(a.mu||[]).slice((til.mu||[]).length);
+  if(nyM>1e-9||a.e>til.e){b.e=Math.max(b.e,a.e);b.m+=nyM;if(nyB.length)b.b=[...(b.b||[]),...nyB]}if(nyMu.length)b.mu=[...(b.mu||[]),...nyMu];
+  for(const n in a.ap||{}){const d=a.ap[n]-(til.ap?.[n]||0);if(d>1e-9)(b.ap||={})[n]=(b.ap[n]||0)+d}
+  for(const k of['e','m','b','mu','ap','k'])if(fra[k]===undefined)delete a[k];else a[k]=fra[k];
+  store.sess.push(b);store.sess.sort((p,r)=>p.s-r.s);
 }
 function eoDelVindu(x){
   const T=Math.floor((x.e-x.s)/6e4),til=v=>x.s+v*6e4;if(x.m<2||T<2)return say('This session is too short to split.');

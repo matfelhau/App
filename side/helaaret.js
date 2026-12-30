@@ -44,7 +44,7 @@ let haAlle=false;
 // Alle rekordene fra den eldste dagen, og hver gang de ble slått. De første 30 dagene er alt rekord, så de settes bare som noe å slå.
 let haRMin=null;
 function haRekorder(){
-  const id=[key(Date.now()),store.sess.length,Object.keys(store.days).length,Math.floor(Date.now()/6e4),(store.skjulte||[]).length].join('|');if(haRMin?.id===id&&haRMin.d===store.days)return haRMin.R;
+  const id=[key(Date.now()),store.sess.length,Object.keys(store.days).length,Math.floor(Date.now()/6e4),(store.skjulte||[]).length,tdTyper()].join('|');if(haRMin?.id===id&&haRMin.d===store.days)return haRMin.R;
   const ok=haSpill,K=Object.keys(store.days).filter(k=>until(k)<=0).sort(),først=K.find(k=>Object.values(store.days[k].a).some(m=>m>=1));if(!først)return[];const grense=pluss(først,30),S=gameSess(),sp=k=>Object.entries(store.days[k]?.a||{}).filter(([n,m])=>m>=1&&ok(n)),R=[];
   // P er [dag, verdi, tekst under], eldst først.
   const reg=(id,navn,i,farge,P,vis,ekstra)=>{let b=null;const H=[];for(const p of P){if(b&&p[1]<=b[1])continue;if(!b&&!(p[1]>0))continue;if(b&&p[0]>grense)H.push({k:p[0],v:p[1],t:p[2],slo:b[1]});b=p}if(b)R.push({id,navn,i,farge,v:b[1],t:b[2],H,vis,slo:H.at(-1)?.slo,ekstra})};

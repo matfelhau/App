@@ -58,7 +58,7 @@ const mMndBoks=n=>{const d=mesterDatoer(n)[3];return`<div class="mopb"><span>Pla
 function mByttMeny(id){const b=trykket;
   const[n,i]=JSON.parse(id),R=mBytteRegn(n),r=b.getBoundingClientRect();
   meny([...Object.entries(MBYTTE).map(([k,[t,ikon]])=>[ikon,t,()=>{
-    const før=store.mbytt,førM=store.mester;store.mbytt={...før,[n]:[i,k]};const L=[...mesterDatoer(n)];L[i]=R[k][0];store.mester={...store.mester,[n]:L};undone=()=>{store.mbytt=før;store.mester=førM};save();draw();say(`${t} is one of the five tasks for ${vis(n)} now.`,true);
+    const før=store.mbytt,førM=store.mester;store.mbytt={...før,[n]:[i,k]};const L=[...mesterDatoer(n)];L[i]=R[k][0];store.mester={...store.mester,[n]:L};undone=tilFør({mbytt:før,mester:førM});save();draw();say(`${t} is one of the five tasks for ${vis(n)} now.`,true);
   },{h:R[k][0]?'Done':R[k][1]}]),null,['undo-2','Keep this one',()=>document.querySelector(`[data-do=mbytt][data-id="${CSS.escape(id)}"]`)?.focus()]],r.left,r.bottom+4);
 }
 /* ---------- Gjemte kort ---------- */
@@ -67,14 +67,14 @@ function kortSkjulte(y){
   const S=new Set(store.kskjul||[]),L=S.size?serieKort(y).filter(x=>S.has(x.n)&&x.m>=1):[];if(!L.length)return'';
   return`<div class="kgj"><button data-do="kgjemte" aria-expanded="${ksApen}"><span class="m">${L.length} hidden</span>${ic('chevron-down')}</button>${ksApen?L.map(x=>`<div>${ico(x.n)}<span><b class="el">${esc(vis(x.n))}</b><span class="m">${x.m<600?dur(x.m):heleTimer(x.m)}${y==='alle'?'':y===iAar()?' this year':' in '+y}</span></span><button class="bt" data-do="kvisigjen" data-id="${esc(x.n)}">Show again</button></div>`).join(''):''}</div>`;
 }
-function gjemKort(n){const før=store.kskjul;store.kskjul=[...new Set([...(før||[]),n])];if(valgt===n)valgt='';if(motN===n)motN='';undone=()=>store.kskjul=før;save();draw();say(`The ${vis(n)} card is hidden. The hours are still counted.`,true)}
+function gjemKort(n){const før=store.kskjul;store.kskjul=[...new Set([...(før||[]),n])];if(valgt===n)valgt='';if(motN===n)motN='';undone=tilFør({kskjul:før});save();draw();say(`The ${vis(n)} card is hidden. The hours are still counted.`,true)}
 /* ---------- Månedens kort ved siden av Finished games ---------- */
 // Ikonene under månedens kort: hvem som skal stå på det. Høyst fem, resten bak «More».
 function mVelg(ym){
   const L=samling(ym).filter(x=>x.m>=1),x=mKort(ym);if(L.length<2||!x)return'';let V=L.slice(0,5);if(!V.some(q=>q.n===x.n))V=[...V.slice(0,4),L.find(q=>q.n===x.n)];
   return`<div class="kby mvg" role="group" aria-label="Game on the card">${V.map(q=>`<button data-do="mndspill" data-id="${esc(q.n)}" aria-pressed="${q.n===x.n}" aria-label="${esc(vis(q.n))}" title="${esc(vis(q.n))}, ${dur(q.m)}">${ico(q.n)}</button>`).join('')}${L.length>V.length?`<button class="mvm" data-do="mndmer" aria-haspopup="menu">${L.length-V.length} more</button>`:''}</div>`;
 }
-const mndSett=n=>{const ym=mNaa(),før=store.mndvalg,L=samling(ym).filter(x=>x.m>=1);store.mndvalg={...før,[ym]:n};if(L[0]?.n===n)delete store.mndvalg[ym];undone=()=>store.mndvalg=før;save();draw();say(`${vis(n)} is on the ${mNavn(ym)} card.`,true)};
+const mndSett=n=>{const ym=mNaa(),før=store.mndvalg,L=samling(ym).filter(x=>x.m>=1);store.mndvalg={...før,[ym]:n};if(L[0]?.n===n)delete store.mndvalg[ym];undone=tilFør({mndvalg:før});save();draw();say(`${vis(n)} is on the ${mNavn(ym)} card.`,true)};
 // Finished games står bare her når det er noen i det du ser på. «Mark as finished» ligger i menyen til et spill og på Up next.
 const kortBunn=y=>{const[kort,L]=maaneder(y),f=synligFerdig().some(x=>y==='alle'||x.d.startsWith(y))?ferdige(y,!!L):'';return kort+(L&&f?`<div class="kto">${L}${f}</div>`:(L||'')+f)};
 const seAlle=(k,n)=>`<button class="lnk ksa" data-do="ktoalt" data-id="${k}" aria-expanded="${ktoAlt===k}">${ktoAlt===k?'Show fewer':`Show all ${n}`}</button>`;
@@ -93,5 +93,5 @@ function kortMerNavn(s,g,n){
 addEventListener('hashchange',()=>{ksApen=false;ktoAlt=''});
 const KMRDO={kmndvis:k=>{if(k)store.kmnd=k;else delete store.kmnd;if(loaded)save();draw()},kplass:id=>{const[t,n]=JSON.parse(id),v='plass'+id;if(tittVed===v&&tittFast)return tittBort();tittVis(trykket,v,kortPlass(t,n),true)},
   mbytt:mByttMeny,kvmnd:()=>krFane('mnd'),kgjemte:()=>{ksApen=!ksApen;draw()},
-  kvisigjen:n=>{const før=store.kskjul;store.kskjul=før.filter(x=>x!==n);undone=()=>store.kskjul=før;save();draw();say(`The ${vis(n)} card is back.`,true)},ktoalt:k=>{ktoAlt=ktoAlt===k?'':k;draw()},
+  kvisigjen:n=>{const før=store.kskjul;store.kskjul=før.filter(x=>x!==n);undone=tilFør({kskjul:før});save();draw();say(`The ${vis(n)} card is back.`,true)},ktoalt:k=>{ktoAlt=ktoAlt===k?'':k;draw()},
   mndspill:mndSett,mndmer:()=>{const b=trykket,ym=mNaa(),x=mKort(ym),r=b.getBoundingClientRect();meny(samling(ym).filter(q=>q.m>=1).slice(0,20).map(q=>[ico(q.n),vis(q.n),()=>mndSett(q.n),{h:dur(q.m),valgt:q.n===x.n}]),r.left,r.bottom+4)}};

@@ -6,8 +6,10 @@ const tsHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 /* ---------- Timene for alle spillene ---------- */
 // Minuttene for hvert spill, dag og time: [dag, spill, time, minutter]. Summen for en dag er alltid den som er målt, også for skjulte spill, som vis() kaller «Hidden game». h er -1 når timen ikke er kjent.
 let tdMin=null;
+// Typene er med i nøklene, så et spill som blir skjult eller får en annen type, er borte med en gang.
+const tdTyper=()=>Object.values(store.apps).map(a=>a?.c).join();
 function timeData(fra,til){
-  const id=[fra,til,store.sess.length,key(Date.now()),Math.floor(Date.now()/6e4),uten.size,(store.skjulte||[]).length].join('|');if(tdMin?.id===id&&tdMin.d===store.days)return tdMin.R;
+  const id=[fra,til,store.sess.length,key(Date.now()),Math.floor(Date.now()/6e4),uten.size,(store.skjulte||[]).length,tdTyper()].join('|');if(tdMin?.id===id&&tdMin.d===store.days)return tdMin.R;
   const ok=haSpill,N=new Map,R=[],T=new Map;for(const k in store.days)if(k>=fra&&k<=til)for(const n in store.days[k].a)if(store.days[k].a[n]>0&&ok(n))N.set(n,1);const O=new Map;for(const s of gameSess())if(N.has(s.n)&&s.e>=+from(fra))O.has(s.n)?O.get(s.n).push(s):O.set(s.n,[s]);
   for(const n of N.keys())T.set(n,sgTimene(n,O.get(n)||[],k=>k));
   for(const k in store.days)if(k>=fra&&k<=til)for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||!ok(n))continue;const L=T.get(n)?.[k],s=L?add(L):0;if(s<=0)R.push([k,n,-1,m]);else L.forEach((x,h)=>{if(x>0)R.push([k,n,h,x/s*m])})}

@@ -5,7 +5,7 @@ const hørerTil=(L,x)=>{const N=navnene(x);return L.findIndex(n=>N.includes(n))}
 function fest(x,foran=''){
   const N=navnene(x),L=(store.festet||[]).filter(n=>!N.includes(n)),i=foran?L.indexOf(foran):-1;L.splice(i<0?L.length:i,0,fastNavn(x));store.festet=L;save();draw();
 }
-function losne(x){const gml=store.festet||[],N=navnene(x);store.festet=gml.filter(n=>!N.includes(n));undone=()=>store.festet=gml;save();draw();say(`${visX(x)} is no longer pinned.`,true)}
+function losne(x){const gml=store.festet||[],N=navnene(x);store.festet=gml.filter(n=>!N.includes(n));undone=tilFør({festet:gml});save();draw();say(`${visX(x)} is no longer pinned.`,true)}
 // Når et spill ble sett på PC-en første gang: {'Steam:730':[tid, navn]}. Alt som ligger der første gang, er ikke nytt.
 let SETT=null;try{const o=JSON.parse(localStorage.getItem('altmulig-sett'));if(o&&typeof o==='object'&&!Array.isArray(o))SETT=Object.fromEntries(Object.entries(o).filter(([,v])=>Array.isArray(v)&&Number.isFinite(v[0])&&typeof v[1]==='string'))}catch{}
 function huskSett(){

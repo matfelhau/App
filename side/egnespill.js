@@ -12,7 +12,7 @@ function egneLag(G,S){
   for(const n of nettMed())inn(n,NETTSPILL[n]);for(const n of egneAlle()){if(nettSp(n)){inn(nettNavn(n),NETTSPILL[nettNavn(n)]);continue}const a=fraStart(n);inn(n);if(a){const x=[...G.values()].find(x=>x.k.some(e=>e.n===n&&!e.b&&!e.id&&!e.p&&!e.u));if(x)x.k[0]={...x.k[0],id:a.id}}}
 }
 function egneBort(x){
-  if(venterPåFil())return;const før=egneAlle(),N=egneFinn(x);store.egne=før.filter(n=>!N.includes(n));if(!store.egne.length)delete store.egne;undone=()=>{store.egne=før};save();draw();say(`${visX(x)} is removed from Library.`,true)}
+  if(venterPåFil())return;const før=egneAlle(),N=egneFinn(x);store.egne=før.filter(n=>!N.includes(n));if(!store.egne.length)delete store.egne;undone=tilFør({egne:før});save();draw();say(`${visX(x)} is removed from Library.`,true)}
 // Ikonet er bildet du valgte, kuttet til en firkant, så listene ikke viser et tomt tegn.
 async function egneIkon(u){const i=new Image;i.src=u;await i.decode();const s=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)/2,s,s,0,0,64,64);return c.toDataURL('image/png')}
 // Vinduet «Add a game»: skriv navnet og velg et bilde, eller hak av programmer MAYA har målt som ikke regnes som spill.
@@ -28,7 +28,7 @@ function manglerSkjema(){
   const knapp=$('egb'),aktiv=()=>knapp===$('egb')&&$('dlg').open;knapp.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';f.onchange=async()=>{try{const u=await new Promise((r,j)=>{const l=new FileReader;l.onload=()=>r(l.result);l.onerror=()=>j(Error('rart'));l.readAsDataURL(f.files[0])});const ikon=await egneIkon(u);if(!aktiv())return;egBilde={u,ikon};const i=new Image;i.src=u;i.alt='';$('egb').replaceChildren(i);$('egb').setAttribute('aria-label','Change the picture');$('egb').title='Change the picture'}catch{if(aktiv())$('egs').textContent='That file isn’t a picture MAYA can read.'}};f.click()};
   $('mgf').onsubmit=async e=>{e.preventDefault();sjekk();if($('mgk').disabled||venterPåFil())return;const N=V(),n=navn(),b=egBilde&&{ikon:egBilde.ikon},foerEgne=store.egne,før=N.map(n=>[n,store.apps[n]]);
     if(n)store.egne=[...egneAlle(),n];for(const n of N)store.apps[n]={...store.apps[n],c:'Spill',u:1};const ny=N.flatMap(oktFraFoer),alt=N.length+(n?1:0);
-    undone=()=>{if(n&&b){b.avbrutt=true;b.angre?.()}oktTilbake(ny);før.forEach(([n,a])=>store.apps[n]=a);if(foerEgne)store.egne=foerEgne;else delete store.egne};save();$('dlg').close();draw();say(alt>1?`${fl(alt,'game')} added.`:`${n||vis(N[0])} is in Library.`,true);
+    const E0=tilFør({egne:foerEgne});undone=()=>{if(n&&b){b.avbrutt=true;b.angre?.()}oktTilbake(ny);før.forEach(([n,a])=>{if(a)store.apps[n]=a;else delete store.apps[n]});E0()};save();$('dlg').close();draw();say(alt>1?`${fl(alt,'game')} added.`:`${n||vis(N[0])} is in Library.`,true);
     if(n&&b){const u=egBilde.u;egBilde=null;await settSpillbilde(medNavn(n),u,b)}};
   $('dlg').showModal();$('egnn').focus();
 }

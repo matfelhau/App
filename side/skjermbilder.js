@@ -61,7 +61,7 @@ async function sbKjenn(){
 async function sbNoter(I,o,tekst){
   if(venterPåFil())return 0;const st=store,H=[];for(const id of I){const h=await sbNokkel(id);if(store!==st)return 0;if(h)H.push([id,h])}if(!H.length){say('MAYA needs the file to remember this picture. If it is in the cloud, open it once first.');return 0}
   const før=store.bild,ny={...før};for(const[id,h]of H){const r={...(ny[h]||{i:id,b:SB.find(x=>x[0]===id)?.[5]}),...o};for(const k of['f','n','h'])if(!r[k])delete r[k];if(r.f||r.n||r.h)ny[h]=r;else delete ny[h];SBR.set(id,h);for(const x of SB)if(SBN.get(x[0])===h)SBR.set(x[0],h)}
-  store.bild=ny;if(tekst)undone=()=>store.bild=før;save();if('h'in o)glBort();draw();if(tekst)say(tekst(H.length),true);return H.length;
+  store.bild=ny;if(tekst)undone=tilFør({bild:før});save();if('h'in o)glBort();draw();if(tekst)say(tekst(H.length),true);return H.length;
 }
 
 /* En bunke er bildene fra én økt. Bilder uten en økt ligger sammen per dag. */
@@ -253,5 +253,5 @@ const GDO={sbapne:id=>{if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(
   sbkopi:()=>{const I=SBV.filter(x=>sbValgt.has(x.id)).map(x=>x.id);sbKopier(I).then(()=>{sbValgt.clear();sbMerk();say(I.length===1?'Picture copied.':`${nf(I.length)} pictures copied. Paste them in a folder or a chat.`)},sbUkjent)},sbskjul:()=>sbGjem([...sbValgt]),sbslett:()=>sbSlettSpor(SBV.filter(x=>sbValgt.has(x.id)).map(x=>x.id)),sbslett2:()=>{const x=SBV[sbApen];if(x)sbSlettSpor([x.id],sbApen)},sbslettja:sbSlettNaa,
   sbhjerte:id=>{const x=sbFinn(id);if(x)sbNoter([id],{f:x.f?0:1})},sbhjerte2:async()=>{const x=SBV[sbApen];if(x){await sbNoter([x.id],{f:x.f?0:1});sbIgjen(x.id)}},
   sbkopi2:()=>{const x=SBV[sbApen],s=$('sbkp')?.lastElementChild;if(x)sbKopier([x.id]).then(()=>s.textContent='Copied',sbUkjent)},
-  sbvanlige:()=>{store.vanlige=true;undone=()=>{store.vanlige=false};save();draw();say('Pictures outside games are shown too. You can change it in Settings.',true)},
+  sbvanlige:()=>{store.vanlige=true;undone=tilFør({vanlige:false});save();draw();say('Pictures outside games are shown too. You can change it in Settings.',true)},
   sbmappe:()=>{const x=SBV[sbApen];if(x)sbMappe(x.id)}};
