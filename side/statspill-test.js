@@ -24,7 +24,7 @@ async()=>{ // Regnet for hånd
   // Mandag 0: Valheim 60. Lørdag 2: Hades 100, Valheim 50. Fredag 3: ingen spill. Torsdag 4: Valheim 30. Onsdag 5 er ikke målt. Tirsdag 6: ingen spill.
   const p=await apne(enkel({0:{Valheim:60},2:{'Hades II':100,Valheim:50},3:{},4:{Valheim:30},6:{}})),A=await rader(p),V=await rader(p,'Valheim');
   ok('timene, og uka fra mandag',A.timer.v===240&&A.timer.uke===60&&A.timer.pluss===true&&A.timer.siden===dag(6),A.timer);ok('snittet går over de hele dagene som er målt',lik(A.snitt.v,180/4)&&A.snitt.uke===undefined,A.snitt);ok('mest på en dag, med datoen',A['mest-dag'].v===150&&A['mest-dag'].naar.k===dag(2),A['mest-dag']);
-  ok('helgen',lik(A.helg.v,62.5)&&A.helg.uke===0,A.helg);ok('spill, og spilt bare én dag',A.spill.v===2&&A.spill.uke===1&&A['en-gang'].v===1&&A['flest-spill'].v===2,[A.spill,A['en-gang']]);
+  ok('helgen',lik(A.helg.v,62.5)&&A.helg.uke===undefined,A.helg);ok('spill, og spilt bare én dag',A.spill.v===2&&A.spill.uke===1&&A['en-gang'].v===1&&A['flest-spill'].v===2,[A.spill,A['en-gang']]);
   ok('dager uten spill er bare de som er målt',A.uten.v===2,A.uten);ok('en dag uten måling bryter pausen',A.pause.v===1,A.pause);ok('ikke målt gir ingen rad',!('apnet'in A)&&!('pauser'in A)&&!('foer'in A)&&!('prest'in A),Object.keys(A));ok('favorittdagen venter til alle sju er målt',!('ukedag'in A),A.ukedag);
   ok('andelen til Valheim',lik(V.andel.v,140/240*100)&&V.andel.uke===100&&V.dager.v===3&&lik(V['snitt-spilt'].v,140/3),[V.andel,V.dager]);ok('ingen NaN eller uendelig',!Object.values({...A,...V}).some(r=>typeof r.v==='number'&&!Number.isFinite(r.v)),A);await p.context().close()},
 async()=>{ // Klokka: kveld, natt og morgen

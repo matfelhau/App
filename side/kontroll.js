@@ -10,10 +10,12 @@ module.exports=function fasit(s,naa){
   const maks=(L,min,forst)=>{let b=null;for(const q of L)if(!b||(min?q[1]<b[1]:q[1]>b[1])||q[1]===b[1]&&!forst)b=q;return b};
   const R=(L,min,forst)=>{const b=maks(L,min,forst);return b&&{v:b[1],uke:maks(L.filter(q=>q[0]>=man),min,forst)?.[1],siden:L[0][0],k:b[0],n:b[2],mnd:mndene(L[0][0]).map(m=>[m,maks(L.filter(q=>q[0].startsWith(m)),min,forst)?.[1]??null])}};
   const A=f=>L=>L.length&&f(L)!==null?{v:f(L),uke:f(L.filter(q=>q[0]>=man))??undefined,siden:L[0][0],mnd:mndene(L[0][0]).map(m=>{const M=L.filter(q=>q[0].startsWith(m));return[m,M.length?f(M):null]})}:null,helg=L=>{const t=sum(L.map(q=>q[1]));return t>0?100*sum(L.filter(q=>ukedag(q[0])>4).map(q=>q[1]))/t:null},gj=L=>snitt(L.map(q=>q[1]));
+  // Andelen i helgen har ikke noe tall for uka før det er lørdag.
+  const HL=f=>L=>{const o=A(f)(L);if(o&&ukedag(idag)<5)o.uke=undefined;return o};
   const pausedag=new Set(s.pausedag||[]);
   /* ---------- The PC ---------- */
   const pc={},alle=dager.map(k=>[k,sum(Object.entries(s.days[k].a).filter(([n,m])=>m>0&&!borte(n)).map(q=>q[1]))]),D=alle.filter(q=>q[1]>=1),H=D.filter(q=>q[0]<idag),px=dager.filter(k=>s.days[k].px),P=(f,g=1)=>px.filter(k=>s.days[k].px[f]>0).map(k=>[k,s.days[k].px[f]*g]),P0=(f,g=1)=>px.map(k=>[k,(s.days[k].px[f]||0)*g]);
-  pc.timer=S(D);pc.dager=S(D.map(q=>[q[0],1]));pc.snitt=A(gj)(H);pc.mest=R(D);pc.minst=R(H,true);pc.helg=A(helg)(D);
+  pc.timer=S(D);pc.dager=S(D.map(q=>[q[0],1]));pc.snitt=A(gj)(H);pc.mest=R(D);pc.minst=R(H,true);pc.helg=HL(helg)(D);
   {let r=0,b=0,kb='',f='';for(const[k]of D){let q=f&&pluss(f,1);while(q&&q<k&&pausedag.has(q))q=pluss(q,1);r=q===k?r+1:1;f=k;if(r>=b){b=r;kb=k}}pc.rekke={v:b,siden:D[0]?.[0]}}
   {const T=Array(7).fill(0);for(const[k,m]of D)T[ukedag(k)]+=m;pc.ukedag={v:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][T.indexOf(Math.max(...T))]}}
   {const O=dager.filter(k=>s.days[k].o).map(k=>[k,sum(Object.entries(s.days[k].o).filter(([n])=>!borte(n)).flatMap(([,t])=>Object.values(t)))]);pc.aapnet=S(O);
@@ -36,7 +38,7 @@ module.exports=function fasit(s,naa){
   /* ---------- Games. v er ett spill, eller '' for alle ---------- */
   const okter=s.sess.filter(x=>spill(x.n)&&x.m>=1).sort((a,b)=>a.e-b.e),games=(n='')=>{
     const g={},maalt=dager.filter(k=>sum(Object.values(s.days[k].a))>=1),T=maalt.map(k=>[k,sum(Object.entries(s.days[k].a).filter(([x,m])=>m>0&&(n?x===n:spill(x))).map(q=>q[1]))]),hele=T.filter(q=>q[0]<idag),spilt=T.filter(q=>q[1]>=1),siste=T[0]?.[0];if(!spilt.length)return g;
-    const TOT=sum(T.map(q=>q[1]));g.timer=S(T);g['mest-dag']=R(T,false,true);g['mest-dag'].uke??=0;g.helg=A(L=>{const t=sum(L.map(q=>q[1]));return t>=1?helg(L):null})(T);
+    const TOT=sum(T.map(q=>q[1]));g.timer=S(T);g['mest-dag']=R(T,false,true);g['mest-dag'].uke??=0;g.helg=HL(L=>{const t=sum(L.map(q=>q[1]));return t>=1?helg(L):null})(T);
     const U=new Map;for(const[k,m]of T){const u=pluss(k,-ukedag(k));U.set(u,(U.get(u)||0)+m)}g['mest-uke']={v:Math.max(...U.values()),uke:g.timer.uke};
     if(!n){g.snitt=A(gj)(hele);g.snitt.mnd=undefined;const N=k=>Object.entries(s.days[k].a).filter(([x,m])=>m>=1&&spill(x)).map(q=>q[0]),F={};for(const[k]of T)for(const x of N(k))F[x]=(F[x]||0)+1;g.spill={v:Object.keys(F).length,uke:new Set(T.filter(q=>q[0]>=man).flatMap(q=>N(q[0]))).size,mnd:mndene(siste).map(m=>{const M=T.filter(q=>q[0].startsWith(m));return[m,M.length?new Set(M.flatMap(q=>N(q[0]))).size:null]})};g['en-gang']={v:Object.values(F).filter(x=>x===1).length};g['flest-spill']=R(T.map(q=>[q[0],N(q[0]).length]),false,true);g['flest-spill'].uke??=0;
       g.uten={v:hele.filter(q=>q[1]<1).length,uke:hele.filter(q=>q[0]>=man&&q[1]<1).length};let r=0,b=0,f='';for(const[k,m]of T){if(f&&pluss(f,1)!==k)r=0;f=k;r=m>=1||k===idag?0:r+1;b=Math.max(b,r)}if(b)g.pause={v:b}}
@@ -107,7 +109,7 @@ module.exports=function fasit(s,naa){
   const coding={},EDIT=/^(visual studio code|vs code|visual studio|cursor|intellij idea|rider|pycharm|webstorm|android studio|zed)$/i,er=n=>EDIT.test(n)&&!skjult(n),fraF=L=>{const i=L.findIndex(q=>q[1]>0);return L.some(q=>q[1]>=1)?L.slice(i):[]},cl={};
   {const M1=new Map(AD.map(q=>[q.k,q]));let K=[...new Set([...M1.keys(),...dager])].sort().map(k=>{const d=s.days[k],q=M1.get(k),ed=sum(Object.entries(d?.a||{}).filter(([n,m])=>m>0&&er(n)).map(z=>z[1])),L=flat([...biter(q),...(ed?foran(d.f,er):[])]);return{k,d,ed,L,c:biter(q,'c'),x:biter(q,'x'),m:Math.max(lengde(L)/60,ed)}});while(K.length&&K[0].m<1)K.shift();
     if(K.length){const D=K.map(q=>[q.k,q.m]),P1=D.filter(q=>q[1]>=1),h=(id,f)=>{const L=fraF(K.map(q=>[q.k,f(q)]));if(L.length)coding[id]=S(L,T0)};coding.timer=S(D,T0);h('editor',q=>q.ed);h('claude',q=>lengde(q.c)/60);h('codex',q=>lengde(q.x)/60);if(coding.claude&&coding.codex)h('begge',q=>lengde(snittet(q.c,q.x))/60);
-      coding.dager=S(P1.map(q=>[q[0],1]),T0);coding.snitt=A(gj)(P1);coding.rekke=rekke(D,true);coding.mest=R(P1);coding.mestuke={v:uker(D),uke:sum(D.filter(q=>q[0]>=man).map(q=>q[1]))};coding.helg=A(helg)(P1);
+      coding.dager=S(P1.map(q=>[q[0],1]),T0);coding.snitt=A(gj)(P1);coding.rekke=rekke(D,true);coding.mest=R(P1);coding.mestuke={v:uker(D),uke:sum(D.filter(q=>q[0]>=man).map(q=>q[1]))};coding.helg=HL(helg)(P1);
       // Det siste stykket den kvelden der noe annet enn et spill var foran mens det ble kodet. Til kl. 04 hører til dagen før.
       const f1=K.find(q=>q.d?.f)?.k,V={},SL=[],SA=[];for(const q of K){if(!q.d?.f||!q.L.length)continue;const z=natt0(q.k);for(const[a,b]of flat(snittet(q.L,foran(q.d.f,n=>!spill(n)&&!borte(n))))){const e=(z+b)*1e3,d=new Date(e);SL.push([(z+a)*1e3,e]);if(naa-e<6e5)continue;const n=d.getHours()<4,k=n?pluss(dato(e),-1):dato(e);V[k]=Math.max(V[k]||0,d.getHours()*60+d.getMinutes()+(n?1440:0))}
         const n=M.filter(x=>x.k===q.k&&q.L.some(([a,b])=>x.s-z>=a&&x.s-z<b)).length;if(n)SA.push([q.k,n])}
