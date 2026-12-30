@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T14:00:43Z",
+ "updated": "2026-12-30T14:13:05Z",
  "teams": [
   {
    "id": "development",
@@ -723,9 +723,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "Less power use when MAYA is closed is out in 0.182.0",
-   "updated": "2026-12-30T12:52:36Z",
+   "doing": "Waiting for a check of sharper pictures and window position on every screen",
+   "updated": "2026-12-30T14:13:04Z",
    "log": [
+    [
+     "idle",
+     "Less power use when MAYA is closed is out in 0.182.0",
+     "2026-12-30T12:52:36Z"
+    ],
     [
      "waiting",
      "Less power use when MAYA is closed, with Testing",
@@ -770,11 +775,6 @@
      "waiting",
      "Checked the motion in Ask Maya, voice and the small cards",
      "2026-12-30T04:58:00Z"
-    ],
-    [
-     "working",
-     "Checking the motion of the new message cards and Ask Maya",
-     "2026-12-30T04:51:25Z"
     ]
    ]
   }
