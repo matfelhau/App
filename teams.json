@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:51:38Z",
+ "updated": "2026-12-30T05:54:40Z",
  "teams": [
   {
    "id": "development",
@@ -184,9 +184,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "New sketches are ready to choose from",
-   "updated": "2026-12-30T05:44:46Z",
+   "doing": "The chosen sketches are handed to the builders",
+   "updated": "2026-12-30T05:54:39Z",
    "log": [
+    [
+     "waiting",
+     "New sketches are ready to choose from",
+     "2026-12-30T05:44:46Z"
+    ],
     [
      "waiting",
      "Checked the new pages against the chosen sketches",
@@ -231,11 +236,6 @@
      "waiting",
      "New Codex chats: one choice left, on or off from the start",
      "2026-12-29T22:28:37Z"
-    ],
-    [
-     "waiting",
-     "The sketch of new Codex chats is ready to choose from",
-     "2026-12-29T18:51:57Z"
     ]
    ],
    "asked": "2026-12-30T03:51:51Z"
