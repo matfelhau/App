@@ -5,7 +5,7 @@
 // Settes til false for å skjule alt av Torn. Da spørres heller ingenting.
 const TNKLAR=true;let tnHar=null,tnInfo={},tnD=null,tnFeil='',tnHenter=false,tnLeser=false,tnNeste=0,tnTry=0,tnSist=0;
 // Fargene er bestemt av Mathias: energy grønn, nerve oransje, happy gul, life blå. Bruk klassene her overalt der tallene vises.
-const TNBAR=[['e','Energy','zap','tfe'],['n','Nerve','flame','tfn'],['h','Happy','sun','tfh'],['l','Life','heart','tfl']],TNAV=new Set(['h','booster','medical']),TNSI=[['land','Landed','When you arrive, and what is full when you get home'],['oc','Organized crime','When your OC is ready'],['drug','Drug cooldown','When it is over'],['booster','Booster cooldown','When it is over'],['medical','Medical cooldown','When it is over']],TNCD=[['drug','d'],['booster','b'],['medical','m']];
+const TNBAR=[['e','Energy','zap','tfe'],['n','Nerve','flame','tfn'],['h','Happy','sun','tfh'],['l','Life','heart','tfl']],TNAV=new Set(['h','booster','medical']),TNSI=[['land','Landed','When you arrive, and what is full when you get home'],['oc','Organized crime','When your OC is ready'],['drug','Drug cooldown','When it is over'],['booster','Booster cooldown','When it is over'],['medical','Medical cooldown','When it is over'],['bank','Torn bank','When your money can be collected']],TNCD=[['drug','d'],['booster','b'],['medical','m']];
 const TNFEIL={form:'That doesn’t look like a Torn key. It is 16 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Torn doesn’t accept this key. Make a new one on Torn and connect again.',nivaa:'This key can’t see your bars. Make a Minimal key, or a custom key with the choices MAYA lists.',full:'This is a Full Access key, and MAYA shouldn’t have one. Make a Minimal key instead.',nett:'Couldn’t reach Torn.',svar:'Torn didn’t answer the way it should.',mange:'Your tools have asked Torn too often. MAYA waits a little.',stengt:'Torn’s API is closed right now.',fengsel:'The key doesn’t work while you are in federal jail.',borte:'Torn has turned the key off because you haven’t been online for a while. Sign in on Torn.',pause:'You have paused this key on Torn.',mangler:'Connect Torn first.',laast:'Windows couldn’t unlock your Torn key. MAYA tries again soon.'};
 const tnKode=e=>/TORN: (\w+)/.exec(e?.message||'')?.[1]||'svar',tnVis=x=>x[0]!=='torn'||!!tnHar||tnVent(),tnNr=e=>/TORN: svar (\d+)/.exec(e?.message||'')?.[1]||'',
   // Før nøkkelen er lest, vet MAYA ikke om Torn er koblet til. Har Torn svart før (store.torn.m), regnes det som koblet til så lenge.
@@ -22,7 +22,7 @@ function tnNaar(b,x,t){const[c,,inn,hver,tikk]=b;if(c>=x)return t;if(!(inn>0&&hv
 function tnEst(d,nå=Date.now()){
   const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:tnGrens(k,m),full:tnNaar(b,m,d.t)}}
   const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':r.til,C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
-  const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
+  const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,bank:d.bk,bankKlar:d.bk>0&&d.bk*1e3<=nå,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
 }
 /* ---------- Beskjedene ---------- */
 // Er du borte, venter barene til du er hjemme, for der ute får du ikke brukt dem. Hvert varsel kommer én gang, og er klart igjen når tallet har vært under.
@@ -34,12 +34,16 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
   if(full.length&&!hjem)S.push({id:'bar-'+full.map(x=>x[0]).join(''),T:tekst(),s:full.length===1&&full[0][2].c<full[0][2].m&&full[0][2].full-nå<864e5?`Full at ${klok(full[0][2].full)}`:full.map(([,n,b])=>`${n} ${nf(b.c)} of ${nf(b.m)}`).join(', ')});
   if(E.ocKlar){if(M.oc!==E.o.id){M.oc=E.o.id;if(F)si('oc',{id:'oc',T:'Your organized crime is ready',s:E.o.n+(E.hjemme?'':', and you are not in Torn')})}}else if(E.o?.id!==M.oc)delete M.oc;
   for(const[k,c]of TNCD)if(E.C[c]>0)M[k]=1;else if(M[k]){delete M[k];if(F&&E.harC)si(k,{id:k,T:`Your ${k} cooldown is over`,s:''})}
+  // Banken: én gang for hver innskuddsperiode. Penger som alt venter når nøkkelen kobles til, sies også. d.bk er når de kan hentes, 0 uten innskudd, og 1 når de er klare uten at Torn sier fra når.
+  // Et spill som er åpent, også bak et annet vindu, gir ikke noe varsel i Windows. Vil du bare ha det derfra, venter saken til spillet er lukket.
+  const iSpill=E.bankKlar&&!!(playing()||aapentSpill());
+  if(E.bankKlar){if((M.bank===undefined||M.bank!==E.bank&&M.bank>1&&E.bank>1)&&!(iSpill&&!vValg('torn').m)){M.bank=E.bank;si('bank',{id:'bank',T:'Your Torn bank is ready',s:E.hjemme?'You can collect your money':'You can collect your money when you are back in Torn',kort:true,stille:iSpill})}}else if(E.bank!==undefined)delete M.bank;
   if(prøv)return JSON.stringify(M)!==JSON.stringify(F||{});
   varselBorte(i=>{const m=/^torn-bar-([enhl]+)-/.exec(i);return m&&![...m[1]].some(k=>M[k])});
   // Forbrytelsen er gjort, medisinen er tatt på nytt, eller du er på vei videre: da gjelder ikke beskjeden lenger.
-  varselBorte(i=>i.startsWith('torn-oc-')&&!E.ocKlar||i.startsWith('torn-land-')&&E.flyr||TNCD.some(([k,c])=>i.startsWith(`torn-${k}-`)&&E.C[c]>0));
+  varselBorte(i=>i.startsWith('torn-oc-')&&!E.ocKlar||i.startsWith('torn-land-')&&E.flyr||i.startsWith('torn-bank-')&&E.bank!==undefined&&!E.bankKlar||TNCD.some(([k,c])=>i.startsWith(`torn-${k}-`)&&E.C[c]>0));
   if(!F||JSON.stringify(M)!==JSON.stringify(F)){store.torn={...tnS(),m:M};dirty=true}
-  for(const x of S){varselBorte(i=>i.startsWith(`torn-${x.id.split('-')[0]}-`));varsle('torn',{id:`torn-${x.id}-${nå}`,T:x.T,s:x.s,k:['Show','#torn']})}
+  for(const x of S){varselBorte(i=>i.startsWith(`torn-${x.id.split('-')[0]}-`));varsle('torn',{id:`torn-${x.id}-${nå}`,T:x.T,s:x.s,k:['Show','#torn'],...(x.kort?{kort:true,stille:x.stille}:{})})}
 }
 // Du velger et nytt tall, og slår på beskjeden. Er du over det alt, sies det først fra neste gang.
 function tnVelgTall(k,v,paa){
@@ -73,7 +77,7 @@ const tnGlem=async()=>{await desk.fs.writeFile('tornnokkel:','','utf8');tnHar=fa
 /* ---------- Koble til ---------- */
 function tnSkjema(){
   if(demo||!own)return say('Available in the app on your PC.');
-  $('dlg').innerHTML=`<form id="tnf" class="stf"><h2>Connect Torn</h2><p class="m">MAYA reads your numbers from Torn’s own API and tells you when something is ready. It never does anything in the game.</p><ol><li><div><b>Make a key</b><span class="m">On Torn, open Settings and then API Keys. A Minimal key gives everything but money, points and battle stats. For those too, make a custom key with these under User: bars, cooldowns, travel, organizedcrime, refills, basic, merits, workstats, personalstats, money and battlestats. Add items under Torn to get item names suggested.</span></div><button type="button" class="bt" data-do="tnapne">Open Torn</button></li><li><div><b>Paste it here</b><input class="in" id="tnk" type="password" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Torn key" required></div></li></ol><dl class="tnv">${[['Data storage','Only on this PC, until you remove the key'],['Data sharing','Nobody'],['Purpose','Your own status and notifications'],['Key storage','Encrypted on this PC, used only to ask Torn, not shared'],['Key access','Minimal, or custom with the choices above']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="fm" id="tne" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="tng">Connect</button></div></form>`;
+  $('dlg').innerHTML=`<form id="tnf" class="stf"><h2>Connect Torn</h2><p class="m">MAYA reads your numbers from Torn’s own API and tells you when something is ready. It never does anything in the game.</p><ol><li><div><b>Make a key</b><span class="m">On Torn, open Settings and then API Keys. A Minimal key gives everything but money, points, the Torn bank and battle stats. For those too, make a custom key with these under User: bars, cooldowns, travel, organizedcrime, refills, basic, merits, workstats, personalstats, money and battlestats. Add items under Torn to get item names suggested.</span></div><button type="button" class="bt" data-do="tnapne">Open Torn</button></li><li><div><b>Paste it here</b><input class="in" id="tnk" type="password" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Torn key" required></div></li></ol><dl class="tnv">${[['Data storage','Only on this PC, until you remove the key'],['Data sharing','Nobody'],['Purpose','Your own status and notifications'],['Key storage','Encrypted on this PC, used only to ask Torn, not shared'],['Key access','Minimal, or custom with the choices above']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="fm" id="tne" role="alert" hidden></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk" id="tng">Connect</button></div></form>`;
   $('tnf').onsubmit=async e=>{e.preventDefault();const i=$('tnk'),k=i.value.trim(),g=$('tng');$('tne').hidden=true;g.disabled=true;g.textContent='Asking Torn…';
     try{await desk.fs.writeFile('tornnokkel:',k,'utf8');i.value='';tnInfo=JSON.parse(await desk.fs.readFile('torninfo:','utf8')||'{}');tnHar=true;tnFeil='';tnD=null;tnG={};tnNeste=tnTry=0;if(store.torn)delete store.torn.m;tnVirker();if($('tnf'))$('dlg').close();draw();say('Torn is connected.');tnHent()}
     catch(x){if(!$('tne'))return;$('tne').hidden=false;$('tne').textContent=TNFEIL[tnKode(x)];g.disabled=false;g.textContent='Connect'}};
@@ -88,7 +92,9 @@ function tnValg(k,n,m){
 function tnRader(row,sw){
   if(!own||!TNKLAR||!tnHar)return'';const B=tnD?.b||{};
   return[...TNBAR.filter(([k])=>!tnD||B[k]).map(([k,n])=>row(n,'',tnValg(k,n,B[k]?.[1])+sw('tn-'+k,tnPaa(k)),'tn-'+k)),
-    ...TNSI.filter(([k])=>!tnD||(k==='land'?tnD.r:k==='oc'?tnD.o!==null:tnD.c)).map(([k,n,s])=>row(n,s,sw('tn-'+k,tnPaa(k)),'tn-'+k))].join('');
+    ...TNSI.filter(([k])=>k!=='bank'&&(!tnD||(k==='land'?tnD.r:k==='oc'?tnD.o!==null:tnD.c))).map(([k,n,s])=>row(n,s,sw('tn-'+k,tnPaa(k)),'tn-'+k)),
+    // Banken trenger «money», som en Minimal-nøkkel ikke gir. Da står raden der, av, og sier hva som mangler.
+    ...TNSI.filter(([k])=>k==='bank').map(([k,n,s])=>tnInfo.v?.includes('money')?row(n,s,sw('tn-'+k,tnPaa(k)),'tn-'+k):row(n,'Needs a key that can see money',`<button class="bt" data-do="tnkoble">Change key</button><input type="checkbox" class="sw" role="switch" id="tn-bank" disabled>`,'tn-bank'))].join('');
 }
 /* ---------- Siden ---------- */
 // Over et døgn fram sier klokkeslettet ingenting uten dagen, så da står bare hvor lenge det er til.
