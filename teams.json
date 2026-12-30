@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T00:09:57Z",
+ "updated": "2026-12-30T00:13:29Z",
  "teams": [
   {
    "id": "development",
@@ -424,9 +424,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Wishlist says Out today on release day, waiting for testing",
-   "updated": "2026-12-29T23:02:20Z",
+   "doing": "Events is tidier in narrow windows, waiting for testing",
+   "updated": "2026-12-30T00:13:28Z",
    "log": [
+    [
+     "waiting",
+     "Wishlist says Out today on release day, waiting for testing",
+     "2026-12-29T23:02:20Z"
+    ],
     [
      "waiting",
      "Checked the next version, 0.168.0, and found nothing that should stop it",
@@ -471,11 +476,6 @@
      "working",
      "Building the Events timeline",
      "2026-12-29T16:17:53Z"
-    ],
-    [
-     "working",
-     "Torn background is with Test, building Daily run on Gacha",
-     "2026-12-29T15:45:17Z"
     ]
    ]
   },
