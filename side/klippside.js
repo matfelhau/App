@@ -78,6 +78,18 @@ addEventListener('hashchange',()=>{oqStopp();oqValgt.clear();oqAnker='';if(!/^#(
 /* ---------- Å velge flere ---------- */
 document.addEventListener('click',e=>{oqShift=e.shiftKey},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oqValgt.size&&oqPaaSiden()&&!$('dlg').open&&!$('smeny')){e.preventDefault();e.stopImmediatePropagation();oqTom()}},true);
+// Som i Music: Ctrl og trykk tar med ett til, Shift og trykk alle imellom blant klippene, og Ctrl og A alt i listen som vises.
+const clRuten=e=>{if(e.target.closest?.('.oqst,.oqme,.oqkr,.sbring,.sbhj,.sbmer,input,textarea'))return null;if(oqPaaSiden())return e.target.closest?.('.oqt[data-oqt]');const o=clBilder()&&!e.shiftKey&&(e.target.closest?.('.sbo')||e.target.closest?.('.sbt')?.querySelector('.sbo'));return o&&SBM.has(o.dataset.bunke)?o:null};
+document.addEventListener('mousedown',e=>{if(e.shiftKey&&clRuten(e))e.preventDefault()});
+document.addEventListener('click',e=>{const r=(e.ctrlKey||e.metaKey||e.shiftKey)&&clRuten(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();if(r.dataset.oqt)oqKryss(r.dataset.oqt);else GDO.sbring(r.dataset.bunke)},true);
+function clAlle(){
+  if(clBilder()){
+    if(!document.querySelector('.sbg .sbring')||!SBV.length)return false;
+    // Månedene som er foldet sammen, åpnes først, så du ser alt som blir valgt.
+    const F=[...document.querySelectorAll('[data-do=sballe].sbmer')].map(b=>b.dataset.id);if(F.length){for(const id of F)sbAlle.add(id);draw()}for(const x of SBV)sbValgt.add(x.id);sbMerk();return true}
+  const L=oqPaaSiden()?oqUtvalg(clAlt()).filter(x=>!x.q):[];if(!L.length)return false;for(const x of L)oqValgt.add(x.id);oqAnker=L[0].id;oqValgNytt();return true;
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='a'&&page==='clips'&&!$('smeny')&&!$('dlg').open&&!e.target.closest?.('input,textarea,select,[contenteditable]')&&clAlle())e.preventDefault()});
 document.addEventListener('change',e=>{if(e.target.id==='oqflere'&&e.target.value)KSDO.oqspill(e.target.value)});
 function oqKryss(id){
   const L=oqUtvalg(clAlt()).filter(x=>!x.q),i=L.findIndex(x=>x.id===id),a=oqShift?L.findIndex(x=>x.id===oqAnker):-1;if(i<0)return;
