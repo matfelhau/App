@@ -1,5 +1,22 @@
 [
  {
+  "v": "0.177.0",
+  "d": "2026-12-30T07:34Z",
+  "n": [
+   "The menu has new colors, from violet to pink, with a white button that glides to the page you open",
+   "Home shows your shortcuts with their names",
+   "Maya asks which game, song or artist you meant when it doesn’t catch the name"
+  ],
+  "r": [
+   "Clips always shows the newest first",
+   "The timeline on Events moves together with the panel, and long names are no longer cut off",
+   "List, Calendar and Live stay in the same place on Up next",
+   "Arcade and War show whole names of games",
+   "The date on Overview is readable in tall windows too",
+   "Escape in a menu no longer ends editing Overview"
+  ]
+ },
+ {
   "v": "0.176.0",
   "d": "2026-12-30T07:00Z",
   "n": [
